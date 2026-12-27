@@ -46,6 +46,15 @@ saltator_pictura_creare (
     constans SaltatorCampus* campus,
             constans Statua* persona);
 
+/* campum editum accipere: res quae formam servant (per ID) manent,
+ * novae struuntur, ablatae e pictrice dimittuntur. Campus prior adhuc
+ * vivat. FALSUM si memoria deest */
+b32
+saltator_pictura_campum_mutare (
+            SaltatorPictura* pictura,
+              StatuaPictrix* sp,
+    constans SaltatorCampus* campus);
+
 /* scaenam totam in rectangulum pingere, inter pictrix_quadrum_incipere
  * et praesentare */
 b32

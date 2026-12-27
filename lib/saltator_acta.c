@@ -4,7 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 
-#define LINEA_MAXIMA  XLVIII
+#define LINEA_MAXIMA    540
+#define LINEAE_GRADUUM  XLVIII
 
 interior s32
 _centesimae (
@@ -35,7 +36,8 @@ saltator_acta_creare (
     {
         redde FALSUM;
     }
-    acta->capacitas = SALTATOR_ACTA_MAXIMA;
+    acta->piscina    = piscina;
+    acta->capacitas  = SALTATOR_ACTA_MAXIMA;
     redde VERUM;
 }
 
@@ -48,9 +50,10 @@ saltator_acta_addere (
         ? &acta->acta[acta->numerus - I] : NIHIL;
               s32 centesimae = _centesimae(voluntas->x);
 
-    si (   !ultimum || ultimum->centesimae != centesimae
-        || ultimum->saltus  != (voluntas->saltus ? VERUM : FALSUM)
-        || ultimum->deorsum != (voluntas->deorsum ? VERUM : FALSUM))
+    si (   !ultimum || ultimum->editio
+        || ultimum->centesimae != centesimae
+        || ultimum->saltus     != (voluntas->saltus ? VERUM : FALSUM)
+        || ultimum->deorsum    != (voluntas->deorsum ? VERUM : FALSUM))
     {
         si (acta->numerus >= acta->capacitas)
         {
@@ -58,6 +61,7 @@ saltator_acta_addere (
         }
         ultimum              = &acta->acta[acta->numerus++];
         ultimum->gradus      = ZEPHYRUM;
+        ultimum->editio      = NIHIL;
         ultimum->centesimae  = centesimae;
         ultimum->saltus      = voluntas->saltus ? VERUM : FALSUM;
         ultimum->deorsum     = voluntas->deorsum ? VERUM : FALSUM;
@@ -68,6 +72,39 @@ saltator_acta_addere (
 }
 
 b32
+saltator_acta_editionem_addere (
+           SaltatorActa* acta,
+     constans character* linea)
+{
+    SaltatorActum* a;
+
+    si (acta->numerus >= acta->capacitas)
+    {
+        redde FALSUM;
+    }
+    a = &acta->acta[acta->numerus++];
+    memset(a, ZEPHYRUM, magnitudo(*a));
+    a->editio = chorda_ut_cstr(chorda_ex_literis(linea, acta->piscina),
+        acta->piscina);
+    redde VERUM;
+}
+
+constans character*
+saltator_acta_editio (
+    SaltatorActa* acta)
+{
+    si (acta->lecta >= acta->numerus)
+    {
+        redde NIHIL;
+    }
+    si (!acta->acta[acta->lecta].editio)
+    {
+        redde NIHIL;
+    }
+    redde acta->acta[acta->lecta++].editio;
+}
+
+b32
 saltator_acta_proxima (
         SaltatorActa* acta,
     SaltatorVoluntas* voluntas)
@@ -75,6 +112,10 @@ saltator_acta_proxima (
     constans SaltatorActum* a;
 
     memset(voluntas, ZEPHYRUM, magnitudo(*voluntas));
+    dum (saltator_acta_editio(acta))
+    {
+        perge;
+    }
     si (acta->lecta >= acta->numerus)
     {
         redde FALSUM;
@@ -171,6 +212,14 @@ saltator_acta_legere (
         }
         k++;
         linea[n] = '\0';
+        si (linea[ZEPHYRUM] == '!' && linea[I] == ' ')
+        {
+            si (!saltator_acta_editionem_addere(acta, linea + II))
+            {
+                redde FALSUM;
+            }
+            perge;
+        }
         si (!_lineam_legere(linea, &actum))
         {
             redde FALSUM;
@@ -195,13 +244,18 @@ saltator_acta_scribere (
 {
         chorda  exitus;
      character* textus;
-           i32  mensura = ZEPHYRUM;
+memoriae_index  capacitas  = I;
+           i32  mensura    = ZEPHYRUM;
            i32  k;
 
     exitus.datum    = NIHIL;
     exitus.mensura  = ZEPHYRUM;
-    textus = (character*)piscina_allocare(piscina,
-        (memoriae_index)(acta->numerus * LINEA_MAXIMA + I));
+    per (k = ZEPHYRUM; k < acta->numerus; k++)
+    {
+        capacitas += acta->acta[k].editio
+            ? strlen(acta->acta[k].editio) + IV : LINEAE_GRADUUM;
+    }
+    textus = (character*)piscina_allocare(piscina, capacitas);
     si (!textus)
     {
         redde exitus;
@@ -210,6 +264,12 @@ saltator_acta_scribere (
     {
         constans SaltatorActum* a = &acta->acta[k];
 
+        si (a->editio)
+        {
+            mensura += (i32)sprintf(textus + mensura, "! %s\n",
+                a->editio);
+            perge;
+        }
         mensura += (i32)sprintf(textus + mensura, "%u %d%s%s\n",
             a->gradus, (integer)a->centesimae,
             a->saltus ? " saltus" : "", a->deorsum ? " deorsum" : "");

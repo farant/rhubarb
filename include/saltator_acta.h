@@ -5,7 +5,9 @@
  *   90 100
  *   14 100 saltus
  *   30 0
- * GRADUS quot, CENTESIMAE directio (-100 .. 100). '#' commentum.
+ *   ! move tabula_a 42 3
+ * GRADUS quot, CENTESIMAE directio (-100 .. 100). '#' commentum. '!':
+ * EDITIO campi (saltator_editio.h) ante gradum sequentem.
  * Voluntas inscripta eadem ad bitum redit, ergo ludus quoque.
  */
 #ifndef SALTATOR_ACTA_H
@@ -21,13 +23,15 @@
 #define SALTATOR_ACTA_MAXIMA  16384u
 
 nomen structura {
-    i32 gradus;
-    s32 centesimae;
-    b32 saltus;
-    b32 deorsum;
+                   i32  gradus;
+                   s32  centesimae;
+                   b32  saltus;
+                   b32  deorsum;
+    constans character* editio;      /* NIHIL: voluntas */
 } SaltatorActum;
 
 nomen structura {
+          Piscina* piscina;      /* lineis editionum */
     SaltatorActum* acta;
               i32  numerus;
               i32  capacitas;
@@ -47,7 +51,20 @@ saltator_acta_addere (
                  SaltatorActa* acta,
     constans SaltatorVoluntas* voluntas);
 
-/* voluntas gradus proximi; FALSUM (et quies) post finem */
+/* editionem ante gradum proximum addere. FALSUM si plena */
+b32
+saltator_acta_editionem_addere (
+           SaltatorActa* acta,
+     constans character* linea);
+
+/* editio proxima ante gradum sequentem, aut NIHIL. Vocator eas omnes
+ * haurit antequam voluntatem petit */
+constans character*
+saltator_acta_editio (
+    SaltatorActa* acta);
+
+/* voluntas gradus proximi, editionibus nondum haustis praeteritis;
+ * FALSUM (et quies) post finem */
 b32
 saltator_acta_proxima (
         SaltatorActa* acta,

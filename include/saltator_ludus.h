@@ -62,6 +62,17 @@ saltator_ludus_gradi (
     constans SaltatorVoluntas* voluntas,
                           f32  dimidium);
 
+/* campum mutatum inter gradus accipere (editio). Prior adhuc vivat.
+ * Res per ID agnoscuntur: nummi capti capti manent, statio manet si
+ * adhuc adest, aliter initium. Lusor loco manet; si in re solida
+ * inclusus est, sursum in locum liberum proximum tollitur (redde
+ * VERUM); si solum ei ablatum est, cadit. Ante gradum primum ludus
+ * iterum incipit, ut campus ille ab initio fuisset */
+b32
+saltator_ludus_campum_mutare (
+              SaltatorLudus* ludus,
+    constans SaltatorCampus* campus);
+
 /* locus rei nunc: medium x et pes (vectores moventur) */
 vacuum
 saltator_ludus_rei_locus (

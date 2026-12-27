@@ -28,6 +28,7 @@ nomen structura {
 } Forma;
 
 structura SaltatorPictura {
+                    Piscina* piscina;
     constans SaltatorCampus* campus;
                       Forma  res[SALTATOR_RES_MAXIMAE];
                       Forma  statio_tacta;
@@ -405,7 +406,8 @@ saltator_pictura_creare (
         redde NIHIL;
     }
     memset(p, ZEPHYRUM, magnitudo(*p));
-    p->campus = campus;
+    p->piscina  = piscina;
+    p->campus   = campus;
     per (k = ZEPHYRUM; k < campus->numerus; k++)
     {
         si (   campus->res[k].genus != SALTATOR_INITIUM
@@ -447,6 +449,61 @@ saltator_pictura_creare (
         "fall");
     p->gyrus = PI * 0.5f;
     redde p;
+}
+
+interior b32
+_forma_eadem (
+    constans SaltatorRes* a,
+    constans SaltatorRes* b)
+{
+    redde  a->genus == b->genus && a->color == b->color
+        && a->latitudo == b->latitudo && a->altitudo == b->altitudo
+        && a->profunditas == b->profunditas;
+}
+
+b32
+saltator_pictura_campum_mutare (
+            SaltatorPictura* p,
+              StatuaPictrix* sp,
+    constans SaltatorCampus* campus)
+{
+    constans SaltatorCampus* prior = p->campus;
+                      Forma  novae[SALTATOR_RES_MAXIMAE];
+                        b32  servatae[SALTATOR_RES_MAXIMAE];
+                        i32  k;
+                        i32  j;
+
+    memset(novae, ZEPHYRUM, magnitudo(novae));
+    memset(servatae, ZEPHYRUM, magnitudo(servatae));
+    per (k = ZEPHYRUM; k < campus->numerus; k++)
+    {
+        constans SaltatorRes* res = &campus->res[k];
+
+        si (res->genus == SALTATOR_INITIUM)
+        {
+            perge;
+        }
+        j = saltator_campus_quaerere(prior, res->id);
+        si (j < prior->numerus && _forma_eadem(res, &prior->res[j]))
+        {
+            novae[k]     = p->res[j];
+            servatae[j]  = VERUM;
+        }
+        alioquin si (!_rem_struere(p->piscina, res, &novae[k]))
+        {
+            redde FALSUM;
+        }
+    }
+    per (j = ZEPHYRUM; j < prior->numerus; j++)
+    {
+        si (p->res[j].statua && !servatae[j])
+        {
+            statua_pictrix_dimittere(sp, p->res[j].statua);
+        }
+    }
+    memcpy(p->res, novae, magnitudo(novae));
+    p->campus = campus;
+    redde VERUM;
 }
 
 vacuum

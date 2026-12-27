@@ -9,13 +9,21 @@
  *                [-sine-rebus] [-res RADIX] [-persona TITULUS]
  *                [-acta VIA] [-inscribe VIA]
  *                [-fixus] [-occulta] [-quadra N] [-capturae A,B,C]
- *                [-basis VIA] [-rogationes 0|1]
+ *                [-basis VIA] [-rogationes 0|1] [-editio]
  *   bin/saltator -viam VIA       viam ad metam quaerere et inscribere
  *   bin/saltator -rogare VERBA   ludum currentem rogare
  *
  * Claves: sagittae aut A D; spatium, sursum aut W salit; deorsum cum
  * saltu per tabulatum tenue descendit; P aut Esc pausa; R iterum; Q in
  * pausa exit. Moderamen: baculus aut crux, bulla infera, initium.
+ *
+ * -editio: campus dum luditur per -rogare mutari licet
+ * (saltator_editio.h: adde move muta tolle revoca restitue); 'serva'
+ * plagulam campi scribit, nisi alius eam interim mutavit. Editiones
+ * omnes in build/saltator/editiones.txt notantur. Cum -inscribe acta
+ * eas quoque ferunt, et campus lectus iuxta ea ponitur (VIA.stml), quo
+ * cursus idem iterari potest:
+ *   bin/saltator -fixus -campus VIA.stml -acta VIA
  *
  * -fixus: quadrum quodque gradus unus est, claves negleguntur, nihil
  * exspectatur: cursus iteratus idem est. Sine -quadra cum actis finit.
@@ -41,6 +49,7 @@
 #include "saltator_acta.h"
 #include "saltator_campus.h"
 #include "saltator_constitutio.h"
+#include "saltator_editio.h"
 #include "saltator_fenestra.h"
 #include "saltator_ludus.h"
 #include "saltator_mores.h"
@@ -57,6 +66,7 @@ externus constans ProvenientiaRelatio provenientia_saltator;
 #define CAMPUS_ORDINARIUS     "campi/hortus_primus.stml"
 #define PERSONA_ORDINARIA     "rabbit-seamstress"
 #define DIRECTORIUM           "build/saltator"
+#define EDITIONUM_VIA         "build/saltator/editiones.txt"
 #define ROGATIONUM_VIA        "build/saltator/portus.txt"
 #define ADDITAMENTA_MAXIMA    VIII
 #define VIAE_MAXIMAE          1024
@@ -86,11 +96,15 @@ nomen structura {
                    b32  fixus;
                    b32  occulta;
                    b32  rogationes;
+                   b32  editio;
 } Optiones;
 
 nomen structura {
              Piscina* piscina;
-      SaltatorCampus  campus;
+      SaltatorEditio  editio;
+  constans character* via_campi;
+              chorda  servatum;       /* quod in plagula est */
+                 b32  licet;          /* editiones per portum */
        SaltatorLudus  ludus;
        SaltatorVisus  prior;
        SaltatorMores  mores;
@@ -109,6 +123,7 @@ nomen structura {
      TabulaPixelorum* scriptura;
      QuadrorumCensus  census;
                  b32  pausa;
+                 b32  exeundum;
                  b32  fractum;
                  i32  quadra;
 } Cursus;
@@ -127,7 +142,7 @@ _usus (vacuum)
         "                [-sine-rebus] [-acta FILE] [-inscribe FILE]\n"
         "                [-fixus] [-occulta] [-quadra N]\n"
         "                [-capturae A,B,C] [-basis PATH]\n"
-        "                [-rogationes 0|1]\n"
+        "                [-rogationes 0|1] [-editio]\n"
         "       saltator -viam FILE\n"
         "       saltator -rogare WORDS\n");
     redde II;
@@ -241,6 +256,10 @@ _optiones_legere (
         {
             o->occulta = VERUM;
         }
+        alioquin si (strcmp(argv[k], "-editio") == ZEPHYRUM)
+        {
+            o->editio = VERUM;
+        }
         alioquin si (strcmp(argv[k], "-sine-rebus") == ZEPHYRUM)
         {
             o->sine_rebus = VERUM;
@@ -334,11 +353,14 @@ _campum_legere (
         fprintf(stderr, "saltator: cannot read %s\n", o->campus);
         redde FALSUM;
     }
-    si (!saltator_campus_legere(textus, cursus->piscina,
-        &cursus->campus))
+    cursus->via_campi  = o->campus;
+    cursus->servatum   = textus;
+    cursus->licet      = o->editio;
+    si (!saltator_editio_initiare(&cursus->editio, textus,
+        cursus->piscina))
     {
         fprintf(stderr, "saltator: %s: %s\n", o->campus,
-            cursus->campus.causa);
+            cursus->editio.causa);
         redde FALSUM;
     }
     redde VERUM;
@@ -406,19 +428,171 @@ _acta_legere (
     redde VERUM;
 }
 
-/* ab initio campi; acta et inscriptio quoque */
+/* inscriptio ab initio: editiones iam factae ei praeponuntur, ut campus
+ * idem fiat (revocatae quoque, deinde revocantur, ut restitui
+ * possint) */
+interior vacuum
+_inscriptionem_incipere (
+    Cursus* cursus)
+{
+    SaltatorEditio* e     = &cursus->editio;
+               b32  bene  = VERUM;
+               i32  k;
+
+    cursus->inscripta.numerus  = ZEPHYRUM;
+    cursus->inscripta.gradus   = ZEPHYRUM;
+    si (!cursus->inscribitur)
+    {
+        redde;
+    }
+    per (k = I; k < e->numerus; k++)
+    {
+        bene = bene && saltator_acta_editionem_addere(
+            &cursus->inscripta, chorda_ut_cstr(e->lineae[k],
+            cursus->piscina));
+    }
+    per (k = e->nunc + I; k < e->numerus; k++)
+    {
+        bene = bene && saltator_acta_editionem_addere(
+            &cursus->inscripta, "revoca");
+    }
+    cursus->inscribitur = bene;
+}
+
+/* ab initio campi; acta et inscriptio quoque. Acta editiones suas
+ * ferunt: campus ad lectum redit */
 interior vacuum
 _incipere (
     Cursus* cursus)
 {
-    saltator_ludus_incipere(&cursus->ludus, &cursus->campus,
-        &cursus->mores);
+    si (cursus->acta_dantur && cursus->editio.nunc > ZEPHYRUM)
+    {
+        saltator_editio_ad_initium(&cursus->editio);
+        cursus->fractum = !saltator_pictura_campum_mutare(
+            cursus->pictura, cursus->fenestra.sp,
+            saltator_editio_campus(&cursus->editio));
+    }
+    saltator_ludus_incipere(&cursus->ludus,
+        saltator_editio_campus(&cursus->editio), &cursus->mores);
     saltator_visus_capere(&cursus->ludus, &cursus->prior);
-    cursus->acta.lecta         = ZEPHYRUM;
-    cursus->acta.peracta       = ZEPHYRUM;
-    cursus->inscripta.numerus  = ZEPHYRUM;
-    cursus->inscripta.gradus   = ZEPHYRUM;
-    cursus->pausa              = FALSUM;
+    cursus->acta.lecta    = ZEPHYRUM;
+    cursus->acta.peracta  = ZEPHYRUM;
+    cursus->pausa         = FALSUM;
+    _inscriptionem_incipere(cursus);
+}
+
+
+/* ==================================================
+ * Editio
+ * ================================================== */
+
+interior vacuum
+_editionem_notare (
+                 Cursus* cursus,
+     constans character* linea,
+     constans character* exitus)
+{
+    character textus[SALTATOR_EDITIO_LINEA + SALTATOR_CAUSA_MAXIMA
+        + C];
+
+    sprintf(textus, "gradus %u: %.511s -> %.250s\n",
+        cursus->ludus.gradus, linea, exitus);
+    (vacuum)filum_appendere_literis(EDITIONUM_VIA, textus);
+}
+
+/* inter gradus: aut tota fit aut nihil. FALSUM: causa in editione */
+interior b32
+_edere (
+                 Cursus* cursus,
+     constans character* linea,
+                    b32* sublatus)
+{
+    constans SaltatorCampus* campus;
+
+    si (!saltator_editio_facere(&cursus->editio, linea))
+    {
+        _editionem_notare(cursus, linea, cursus->editio.causa);
+        redde FALSUM;
+    }
+    campus     = saltator_editio_campus(&cursus->editio);
+    *sublatus  = saltator_ludus_campum_mutare(&cursus->ludus, campus);
+    cursus->fractum = cursus->fractum
+        || !saltator_pictura_campum_mutare(cursus->pictura,
+            cursus->fenestra.sp, campus);
+    saltator_visus_capere(&cursus->ludus, &cursus->prior);
+    si (   cursus->inscribitur && !saltator_acta_editionem_addere(
+        &cursus->inscripta, linea))
+    {
+        fprintf(stderr, "saltator: recording is full\n");
+        cursus->inscribitur = FALSUM;
+    }
+    _editionem_notare(cursus, linea, "ok");
+    redde VERUM;
+}
+
+/* plagulam campi scribere, nisi alius eam ex quo lecta est mutavit */
+interior constans character*
+_servare (
+    Cursus* cursus)
+{
+    chorda nunc   = filum_legere_totum(cursus->via_campi,
+        cursus->piscina);
+    chorda novus  = saltator_editio_textus(&cursus->editio);
+
+    si (!chorda_aequalis(nunc, cursus->servatum))
+    {
+        redde "error: the file was changed by someone else since it"
+            " was read; nothing written";
+    }
+    si (!filum_scribere(cursus->via_campi, novus))
+    {
+        redde "error: the file cannot be written";
+    }
+    cursus->servatum = novus;
+    redde "saved";
+}
+
+interior b32
+_respondere_editionem (
+                vacuum* datum,
+    constans character* linea,
+             character* responsum,
+                   i32  capacitas)
+{
+                 Cursus* cursus    = (Cursus*)datum;
+                    b32  servanda  = strcmp(linea, "serva") == ZEPHYRUM;
+     constans character* exitus;
+                    b32  sublatus = FALSUM;
+
+    (vacuum)capacitas;
+    si (!servanda && !saltator_editio_est_iussum(linea))
+    {
+        redde FALSUM;
+    }
+    si (!cursus->licet || cursus->acta_dantur)
+    {
+        sprintf(responsum, cursus->licet
+            ? "error: a recorded run is playing\n"
+            : "error: editing is off; start with -editio\n");
+        redde VERUM;
+    }
+    si (servanda)
+    {
+        exitus = _servare(cursus);
+        _editionem_notare(cursus, linea, exitus);
+        sprintf(responsum, "%s: %.300s\n", exitus, cursus->via_campi);
+        redde VERUM;
+    }
+    si (!_edere(cursus, linea, &sublatus))
+    {
+        sprintf(responsum, "error: %s\n", cursus->editio.causa);
+        redde VERUM;
+    }
+    sprintf(responsum, "ok: %u pieces, undo %u, redo %u%s\n",
+        cursus->ludus.campus->numerus, cursus->editio.nunc,
+        cursus->editio.numerus - I - cursus->editio.nunc, sublatus
+        ? "; the player was inside a piece and was lifted out" : "");
+    redde VERUM;
 }
 
 
@@ -541,12 +715,26 @@ _respondere_pausam (
     sprintf(responsum, "pausa %d\n", cursus->pausa);
 }
 
+interior vacuum
+_respondere_exitum (
+                vacuum* datum,
+    constans character* argumentum,
+             character* responsum,
+                   i32  capacitas)
+{
+    (vacuum)argumentum;
+    (vacuum)capacitas;
+    ((Cursus*)datum)->exeundum = VERUM;
+    sprintf(responsum, "ok\n");
+}
+
 hic_manens constans RogatioVerbum VERBA[] = {
     { "status", FALSUM, "status", _respondere_statum },
     { "res", VERUM, "res ID", _respondere_res },
     { "res", FALSUM, "res", _respondere_res },
     { "imago", VERUM, "imago NOMEN.png", _respondere_imaginem },
-    { "pausa", FALSUM, "pausa", _respondere_pausam }
+    { "pausa", FALSUM, "pausa", _respondere_pausam },
+    { "exi", FALSUM, "exi", _respondere_exitum }
 };
 
 interior vacuum
@@ -560,6 +748,10 @@ _portum_aperire (
     forma.verba     = VERBA;
     forma.verborum  = (i32)(magnitudo(VERBA)
         / magnitudo(VERBA[ZEPHYRUM]));
+    forma.iussum    = _respondere_editionem;
+    forma.iussa     =
+        "adde GENUS ID X Y [A=V], move ID X Y, muta ID A=V,"
+        " tolle ID, revoca, restitue, serva";
     forma.tabula  = cursus->tabula;
     forma.datum   = cursus;
     alter = rogationes_aperire(&cursus->rogationes, &forma,
@@ -695,12 +887,25 @@ interior b32
 _gradum_agere (
     Cursus* cursus)
 {
-    SaltatorVoluntas v;
-                 b32 dantur = VERUM;
+    SaltatorVoluntas  v;
+                 b32  dantur = VERUM;
+                 b32  sublatus;
+  constans character* linea;
 
     memset(&v, ZEPHYRUM, magnitudo(v));
     si (cursus->acta_dantur)
     {
+        dum ((linea = saltator_acta_editio(&cursus->acta)) != NIHIL)
+        {
+            si (!_edere(cursus, linea, &sublatus))
+            {
+                fprintf(stderr, "saltator: the run's edit '%s' does"
+                    " not fit this level: %s\n", linea,
+                    cursus->editio.causa);
+                cursus->fractum = VERUM;
+                redde FALSUM;
+            }
+        }
         dantur = saltator_acta_proxima(&cursus->acta, &v);
     }
     alioquin
@@ -741,7 +946,7 @@ _iussa_curare (
 {
     SaltatorFenestra* f = &cursus->fenestra;
 
-    si (!saltator_fenestra_curare(f))
+    si (!saltator_fenestra_curare(f) || cursus->exeundum)
     {
         redde FALSUM;
     }
@@ -851,7 +1056,8 @@ _viam_quaerere (
     i32 visi;
 
     si (   !saltator_acta_creare(&cursus->acta, cursus->piscina)
-        || !saltator_via_quaerere(&cursus->campus, &cursus->mores,
+        || !saltator_via_quaerere(saltator_editio_campus(
+            &cursus->editio), &cursus->mores,
             cursus->piscina, &cursus->acta, &visi))
     {
         fprintf(stderr, "saltator: no way to the goal found\n");
@@ -891,7 +1097,8 @@ _ludere (
         redde I;
     }
     cursus->pictura = saltator_pictura_creare(cursus->piscina,
-        &cursus->campus, _personam_legere(cursus, o));
+        saltator_editio_campus(&cursus->editio),
+        _personam_legere(cursus, o));
     cursus->scriptura = tabula_pixelorum_creare_nuda(cursus->piscina,
         TABULAE_LATITUDO, TABULAE_ALTITUDO);
     cursus->inscribitur = o->inscribe && saltator_acta_creare(
@@ -920,6 +1127,18 @@ _ludere (
     {
         fprintf(stderr, "saltator: cannot write %s\n", o->inscribe);
         cursus->fractum = VERUM;
+    }
+    si (o->inscribe && cursus->editio.numerus > I)
+    {
+        /* campus quo cursus coepit */
+        character via[VIAE_MAXIMAE];
+
+        sprintf(via, "%.1000s.stml", o->inscribe);
+        si (!filum_scribere(via, cursus->editio.textus[ZEPHYRUM]))
+        {
+            fprintf(stderr, "saltator: cannot write %s\n", via);
+            cursus->fractum = VERUM;
+        }
     }
     imprimere("saltator: finis: gradus %u quadra %u vicit %d nummi"
         " %u/%u mortes %u sigillum %08x quadrum_medium_ms %.2f"
@@ -976,6 +1195,7 @@ principale (
         exitus = o.viam ? _viam_quaerere(cursus, &o)
             : _ludere(cursus, &o);
     }
+    saltator_editio_finire(&cursus->editio);
     si (cursus->tabula)
     {
         constitutio_destruere(cursus->tabula);

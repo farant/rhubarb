@@ -40,6 +40,32 @@ _capsa_rei (
         res->latitudo, res->altitudo, res->profunditas);
 }
 
+/* e rebus solidis sursum. VERUM si motus est */
+interior b32
+_liberare (
+    SaltatorLudus* ludus)
+{
+    SaltatorLusor* l         = &ludus->lusor;
+              b32  sublatus  = FALSUM;
+              i32  k;
+              i32  n;
+
+    per (n = ZEPHYRUM; n < ludus->campus->numerus; n++)
+    {
+        k = collisio_tactum_quaerere(&l->corpus, ludus->capsae,
+            ludus->campus->numerus, COLLISIO_SOLIDA, ZEPHYRUM);
+        si (k == COLLISIO_NULLA)
+        {
+            frange;
+        }
+        l->corpus.minimum[COLLISIO_Y] =
+            ludus->capsae[k].maximum[COLLISIO_Y];
+        l->vy     = 0.0f;
+        sublatus  = VERUM;
+    }
+    redde sublatus;
+}
+
 interior vacuum
 _resurgere (
     SaltatorLudus* ludus)
@@ -47,6 +73,7 @@ _resurgere (
     constans SaltatorRes* res = &ludus->campus->res[ludus->statio];
 
     saltator_lusor_ponere(&ludus->lusor, res->x, res->y);
+    (vacuum)_liberare(ludus);
     saltator_oculus_ponere(&ludus->oculus, &ludus->mores,
         &ludus->lusor);
 }
@@ -72,6 +99,50 @@ saltator_ludus_incipere (
         }
     }
     _resurgere(ludus);
+}
+
+b32
+saltator_ludus_campum_mutare (
+              SaltatorLudus* ludus,
+    constans SaltatorCampus* campus)
+{
+    constans SaltatorCampus* prior = ludus->campus;
+              SaltatorMores  mores = ludus->mores;
+                        b32  captae[SALTATOR_RES_MAXIMAE];
+                        i32  statio = campus->initium;
+                        i32  k;
+                        i32  j;
+
+    si (ludus->gradus == ZEPHYRUM)
+    {
+        saltator_ludus_incipere(ludus, campus, &mores);
+        redde FALSUM;
+    }
+    memset(captae, ZEPHYRUM, magnitudo(captae));
+    ludus->nummi     = ZEPHYRUM;
+    ludus->nummorum  = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < campus->numerus; k++)
+    {
+        constans SaltatorRes* res = &campus->res[k];
+
+        j                 = saltator_campus_quaerere(prior, res->id);
+        ludus->capsae[k]  = _capsa_rei(res, k, ludus->gradus);
+        si (res->genus == SALTATOR_NUMMUS)
+        {
+            captae[k] = j < prior->numerus && ludus->captae[j];
+            ludus->nummorum++;
+            ludus->nummi += captae[k] ? I : ZEPHYRUM;
+        }
+        si (j == ludus->statio && res->genus == SALTATOR_STATIO)
+        {
+            statio = k;
+        }
+    }
+    memcpy(ludus->captae, captae, magnitudo(captae));
+    ludus->campus                   = campus;
+    ludus->statio                   = statio;
+    ludus->lusor.corpus.compressum  = FALSUM;
+    redde _liberare(ludus);
 }
 
 interior vacuum

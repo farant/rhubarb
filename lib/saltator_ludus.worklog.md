@@ -22,3 +22,21 @@ checks that. What the engine lacked: project-specs/saltator-impedimenta.md.
 - Drawing goes between the state before the last step and the state
   after it. A jump of more than 2 units in one step is a restart, not a
   movement, and is not smoothed.
+
+## 2026-12-26 - live level editing
+
+- The level file's TEXT is what an edit changes, not the structs. The
+  strict reader then judges the whole result, the same reader that
+  loads a level. So there is one set of rules, comments and order
+  survive, saving is writing the text, and undo is the text before.
+- An edit is taken between two steps. Pieces are matched by id, so a
+  collected coin stays collected when others are added. A coin that was
+  removed and put back is a new coin.
+- Before the first step an edit starts the level again, as if the file
+  had been like that. A recording restarted with R begins with the
+  edits already made, and this rule makes both give the same state.
+- An edited recording writes the starting level beside it (FILE.stml),
+  because the level file itself may be saved in between.
+- `serva` compares the file with what was read and refuses if someone
+  else changed it.
+- Editing is refused while a recorded run plays, and without -editio.

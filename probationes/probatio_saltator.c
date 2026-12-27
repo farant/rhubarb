@@ -11,6 +11,7 @@
 #include "saltator_acta.h"
 #include "saltator_campus.h"
 #include "saltator_constitutio.h"
+#include "saltator_editio.h"
 #include "saltator_ludus.h"
 #include "saltator_lusor.h"
 #include "saltator_mores.h"
@@ -487,6 +488,169 @@ _sectio_acta (
 }
 
 interior vacuum
+_sectio_editio (
+    CredoContextus* c)
+{
+    hic_manens constans character* constans PRAVA[] = {
+        "tolle nemo", "adde nubes n 1 1", "adde nummus n 1",
+        "adde nummus solum 1 1", "move solum 1", "move solum a b",
+        "muta solum color=viridis", "muta solum vola=1",
+        "muta solum id=aliud", "muta solum latitudo", "tolle meta",
+        "tolle initium", "adde initium alter 1 1", "vola solum",
+        "tolle solum ; tolle nemo", "muta solum color=\"x", "",
+        "revoca", "restitue", "tolle solum ; revoca",
+        "adde nummus N 1 1", "muta solum iter_x=3"
+    };
+    constans character* plagula =
+        "<campus titulus=\"p\" sinister=\"-8\" dexter=\"60\">\n"
+        "  <!-- <res id=\"solum\"/> non hoc -->\n"
+        "  <res id=\"initium\" genus=\"initium\" x=\"0\" y=\"0\"/>\n"
+        "  <res id=\"solum\" genus=\"solidum\" x=\"0\" y=\"-1\""
+        " latitudo=\"30\"/> <!-- humus -->\n"
+        "  <res id=\"n\" genus=\"nummus\" x=\"5\" y=\"0.5\"/>\n"
+        "  <res id=\"meta\" genus=\"meta\" x=\"14\" y=\"0\"/>\n"
+        "</campus>\n";
+      SaltatorMores  mores = saltator_mores_ordinarii();
+     SaltatorEditio* e = (SaltatorEditio*)piscina_allocare_ordinatum(
+         c->piscina, magnitudo(*e), VIII);
+      SaltatorLudus* l = (SaltatorLudus*)piscina_allocare_ordinatum(
+          c->piscina, magnitudo(*l), VIII);
+   SaltatorVoluntas  v;
+             chorda  prius;
+          character* t;
+                i32  k;
+
+    memset(&v, ZEPHYRUM, magnitudo(v));
+    CREDO_NECESSE(saltator_editio_initiare(e, chorda_ex_literis(plagula,
+        c->piscina), c->piscina));
+
+    CREDO_GRADUS("prava recusantur, causa data, nihil mutato");
+    prius = saltator_editio_textus(e);
+    per (k = ZEPHYRUM; k < (i32)(magnitudo(PRAVA)
+        / magnitudo(PRAVA[ZEPHYRUM])); k++)
+    {
+        si (saltator_editio_facere(e, PRAVA[k]))
+        {
+            imprimere("  acceptum: %s\n", PRAVA[k]);
+            CREDO_VERUM(FALSUM);
+        }
+        CREDO_VERUM(e->causa[ZEPHYRUM] != '\0');
+        CREDO_VERUM(chorda_aequalis(saltator_editio_textus(e), prius));
+        CREDO_AEQUALIS_I32(saltator_editio_campus(e)->numerus, IV);
+    }
+
+    CREDO_GRADUS("commenta et ordo manent, lineae solae mutantur");
+    CREDO_VERUM(saltator_editio_facere(e,
+        "adde pervium tabula 6 2 latitudo=5 ; move n 7 0.5 ;"
+        " muta solum color=saxum latitudo=32"));
+    t = chorda_ut_cstr(saltator_editio_textus(e), c->piscina);
+    CREDO_VERUM(strstr(t, "<!-- <res id=\"solum\"/> non hoc -->\n")
+        != NIHIL);
+    CREDO_VERUM(strstr(t, " y=\"-1\" latitudo=\"32\" color=\"saxum\"/>"
+        " <!-- humus -->\n") != NIHIL);
+    CREDO_VERUM(strstr(t, "  <res id=\"n\" genus=\"nummus\" x=\"7\""
+        " y=\"0.5\"/>\n") != NIHIL);
+    CREDO_VERUM(strstr(t, "  <res id=\"tabula\" genus=\"pervium\""
+        " x=\"6\" y=\"2\" latitudo=\"5\"/>\n</campus>\n") != NIHIL);
+    CREDO_AEQUALIS_I32(saltator_editio_campus(e)->numerus, V);
+
+    CREDO_GRADUS("attributum tollitur; revoca et restitue");
+    CREDO_VERUM(saltator_editio_facere(e, "muta solum color="));
+    CREDO_VERUM(strstr(chorda_ut_cstr(saltator_editio_textus(e),
+        c->piscina), "latitudo=\"32\"/>") != NIHIL);
+    CREDO_VERUM(saltator_editio_facere(e, "revoca"));
+    CREDO_VERUM(strcmp(chorda_ut_cstr(saltator_editio_textus(e),
+        c->piscina), t) == ZEPHYRUM);
+    CREDO_VERUM(saltator_editio_facere(e, "revoca"));
+    CREDO_VERUM(chorda_aequalis(saltator_editio_textus(e), prius));
+    CREDO_VERUM(saltator_editio_facere(e, "restitue"));
+    CREDO_VERUM(strcmp(chorda_ut_cstr(saltator_editio_textus(e),
+        c->piscina), t) == ZEPHYRUM);
+    CREDO_VERUM(saltator_editio_facere(e, "tolle tabula"));
+    CREDO_FALSUM(saltator_editio_facere(e, "restitue"));
+    CREDO_VERUM(strstr(chorda_ut_cstr(saltator_editio_textus(e),
+        c->piscina), "tabula") == NIHIL);
+
+    CREDO_GRADUS("ludus: nummus captus captus manet");
+    saltator_editio_ad_initium(e);
+    saltator_ludus_incipere(l, saltator_editio_campus(e), &mores);
+    v.x = 1.0f;
+    per (k = ZEPHYRUM; k < XLV; k++)
+    {
+        (vacuum)saltator_ludus_gradi(l, &v, 10.0f);
+    }
+    CREDO_AEQUALIS_I32(l->nummi, I);
+    CREDO_VERUM(saltator_editio_facere(e, "adde nummus b 9 0.5"));
+    CREDO_FALSUM(saltator_ludus_campum_mutare(l,
+        saltator_editio_campus(e)));
+    CREDO_AEQUALIS_I32(l->nummi, I);
+    CREDO_AEQUALIS_I32(l->nummorum, II);
+
+    CREDO_GRADUS("inclusus sursum tollitur, etiam per res plures");
+    v.x = 0.0f;
+    CREDO_VERUM(saltator_editio_facere(e,
+        "adde solidum m 4 0 latitudo=20 altitudo=2 ;"
+        " adde solidum o 4 1.5 latitudo=20 altitudo=3"));
+    CREDO_VERUM(saltator_ludus_campum_mutare(l,
+        saltator_editio_campus(e)));
+    CREDO_VERUM(saltator_lusor_pes(&l->lusor) == 4.5f);
+    (vacuum)saltator_ludus_gradi(l, &v, 10.0f);
+    CREDO_VERUM(l->lusor.in_solo);
+    CREDO_AEQUALIS_I32(l->mortes, ZEPHYRUM);
+
+    CREDO_GRADUS("solo ablato cadit, perit, resurgit");
+    CREDO_VERUM(saltator_editio_facere(e, "tolle m ; tolle o ;"
+        " muta solum latitudo=6"));
+    CREDO_FALSUM(saltator_ludus_campum_mutare(l,
+        saltator_editio_campus(e)));
+    per (k = ZEPHYRUM; k < CC; k++)
+    {
+        (vacuum)saltator_ludus_gradi(l, &v, 10.0f);
+    }
+    CREDO_AEQUALIS_I32(l->mortes, I);
+    CREDO_VERUM(l->lusor.in_solo);
+
+    CREDO_GRADUS("ante gradum primum: ut si campus ita fuisset");
+    saltator_editio_ad_initium(e);
+    saltator_ludus_incipere(l, saltator_editio_campus(e), &mores);
+    CREDO_VERUM(saltator_editio_facere(e, "move initium 3 0"));
+    (vacuum)saltator_ludus_campum_mutare(l, saltator_editio_campus(e));
+    CREDO_VERUM(saltator_lusor_x(&l->lusor) == 3.0f);
+
+    CREDO_GRADUS("editio in actis scribitur et legitur");
+    {
+              SaltatorActa  a;
+              SaltatorActa  b;
+                    chorda  textus;
+                       i32  linea;
+        constans character* editio;
+
+        CREDO_NECESSE(saltator_acta_creare(&a, c->piscina)
+            && saltator_acta_creare(&b, c->piscina));
+        v.x = 1.0f;
+        (vacuum)saltator_acta_addere(&a, &v);
+        (vacuum)saltator_acta_editionem_addere(&a, "move n 1 2");
+        (vacuum)saltator_acta_editionem_addere(&a, "revoca");
+        (vacuum)saltator_acta_addere(&a, &v);
+        textus = saltator_acta_scribere(&a, c->piscina);
+        CREDO_VERUM(chorda_aequalis_literis(textus,
+            "1 100\n! move n 1 2\n! revoca\n1 100\n"));
+        CREDO_VERUM(saltator_acta_legere(&b, textus, &linea));
+        CREDO_AEQUALIS_I32(b.gradus, II);
+        CREDO_VERUM(saltator_acta_editio(&b) == NIHIL);
+        CREDO_VERUM(saltator_acta_proxima(&b, &v));
+        editio = saltator_acta_editio(&b);
+        CREDO_VERUM(editio && strcmp(editio, "move n 1 2") == ZEPHYRUM);
+        editio = saltator_acta_editio(&b);
+        CREDO_VERUM(editio && strcmp(editio, "revoca") == ZEPHYRUM);
+        CREDO_VERUM(saltator_acta_editio(&b) == NIHIL);
+        CREDO_VERUM(saltator_acta_proxima(&b, &v));
+        CREDO_FALSUM(saltator_acta_proxima(&b, &v));
+    }
+    saltator_editio_finire(e);
+}
+
+interior vacuum
 _sectio_constitutio (
     CredoContextus* c)
 {
@@ -512,6 +676,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "lusor", _sectio_lusor, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ludus", _sectio_ludus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "acta", _sectio_acta, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "editio", _sectio_editio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "constitutio", _sectio_constitutio, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
