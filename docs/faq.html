@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2178 questions in 518 units · quomodo 1170 · quid 316 · possumne 390 · cur 302</p>
+<p class="nota">2183 questions in 521 units · quomodo 1172 · quid 317 · possumne 391 · cur 303</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -269,6 +269,7 @@
 <li><a href="#librarium_lector">librarium_lector</a> <span class="nota">3</span></li>
 <li><a href="#librarium_visus">librarium_visus</a> <span class="nota">3</span></li>
 <li><a href="#libro_paginarum">libro_paginarum</a> <span class="nota">3</span></li>
+<li><a href="#ligamina">ligamina</a> <span class="nota">2</span></li>
 <li><a href="#ludus_fenestra">ludus_fenestra</a> <span class="nota">8</span></li>
 <li><a href="#machina">machina</a> <span class="nota">3</span></li>
 <li><a href="#macho">macho</a> <span class="nota">3</span></li>
@@ -382,6 +383,7 @@
 <li><a href="#praeconium">praeconium</a> <span class="nota">6</span></li>
 <li><a href="#praeconium_cantus">praeconium_cantus</a> <span class="nota">2</span></li>
 <li><a href="#processus">processus</a> <span class="nota">1</span></li>
+<li><a href="#proscaenium">proscaenium</a> <span class="nota">2</span></li>
 <li><a href="#provenientia">provenientia</a> <span class="nota">5</span></li>
 <li><a href="#psalmodia">psalmodia</a> <span class="nota">5</span></li>
 <li><a href="#psalterium">psalterium</a> <span class="nota">2</span></li>
@@ -419,6 +421,7 @@
 <li><a href="#scaena">scaena</a> <span class="nota">4</span></li>
 <li><a href="#scaena_latus">scaena_latus</a> <span class="nota">3</span></li>
 <li><a href="#scaena_repositorium">scaena_repositorium</a> <span class="nota">3</span></li>
+<li><a href="#scaena_titulus">scaena_titulus</a> <span class="nota">1</span></li>
 <li><a href="#scriba_actiones">scriba_actiones</a> <span class="nota">2</span></li>
 <li><a href="#scriba_applicatio">scriba_applicatio</a> <span class="nota">8</span></li>
 <li><a href="#scriba_documentum">scriba_documentum</a> <span class="nota">8</span></li>
@@ -3871,6 +3874,15 @@
 <div class="responsum">Yes, when ctx-&gt;repo is not NIHIL. With no repo every save and load call returns FALSUM, or does nothing. libro_tractare_eventum marks the book dirty when a key press changed the page. libro_salvare_si_immundum, called from your loop, saves the current page once 2 seconds have passed since the last change. Moving to another page also saves the page you leave. Each page is stored as an entity of kind LibroPagina, tagged #LibroPagina, with an ordo property for its index. libro_carcare finds those entities by tag, creates pages up to the highest ordo, and loads titulus and contentum. It returns VERUM when there is nothing to load.<br><span class="nota">symbolum <code>libro_marcare_immundum</code> <code>libro_salvare_si_immundum</code> <code>libro_salvare_paginam</code> <code>libro_carcare</code> <code>libro_tractare_eventum</code> · via <a href="../lib/libro_paginarum.c"><code>lib/libro_paginarum.c</code></a></span></div></li>
 </ol>
 
+<h2 id="ligamina">ligamina</h2>
+<p class="nota"><a href="../include/ligamina.h"><code>include/ligamina.h</code></a> · <a href="../lib/ligamina.interrogationes.stml"><code>lib/ligamina.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ligamina-1"><span class="status">quomodo</span>how do I bind keys and gamepad buttons to named actions in a game?
+<div class="responsum">Give a table of {action, kind, code} with your own action numbers, pass every window event to ligamina_eventum_accipere and every gamepad notice to ligamina_notitiam_accipere, then ask ligamina_tenta (held) or ligamina_ictum (pressed since last asked).<br><span class="nota">symbolum <code>ligamina_initiare</code> <code>ligamina_tenta</code> <code>ligamina_ictum</code> · via <a href="../probationes/probatio_ligamina.c"><code>probationes/probatio_ligamina.c</code></a></span></div></li>
+<li id="ligamina-2"><span class="status">cur</span>why does ligamina_ictum return true only once per press?
+<div class="responsum">Reading clears it, so a press shorter than a frame is not lost and one press never acts twice. Holding a key does not press again. Losing focus clears held actions and unread presses.<br><span class="nota">symbolum <code>ligamina_ictum</code></span></div></li>
+</ol>
+
 <h2 id="ludus_fenestra">ludus_fenestra</h2>
 <p class="nota"><a href="../include/ludus_fenestra.h"><code>include/ludus_fenestra.h</code></a> · <a href="../lib/ludus_fenestra.interrogationes.stml"><code>lib/ludus_fenestra.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -5394,6 +5406,15 @@
 <div class="responsum">memset a ProcessusOptiones to zero, set memoria_maxima in bytes and call processus_exsequi_cum. The child's footprint (compressed pages included, not RSS) is read in the same loop that enforces mora_maxima_ms, at most once every 20 ms, so a child that loops without printing is caught too. Over the limit it gets SIGKILL and the result has successus FALSUM, error PROCESSUS_ERROR_MEMORIA and an error_descriptio naming the footprint seen; output captured so far is kept. 0 means no limit. processus_incipere (the incremental path) takes no options, so it has no memory limit. Always memset the options: a field added later would otherwise be read as stack garbage.<br><span class="nota">symbolum <code>processus_exsequi_cum</code> <code>ProcessusOptiones</code> <code>PROCESSUS_ERROR_MEMORIA</code></span></div></li>
 </ol>
 
+<h2 id="proscaenium">proscaenium</h2>
+<p class="nota"><a href="../include/proscaenium.h"><code>include/proscaenium.h</code></a> · <a href="../lib/proscaenium.interrogationes.stml"><code>lib/proscaenium.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="proscaenium-1"><span class="status">quomodo</span>how do I open a window, renderer and gamepad for a new game without the app framework?
+<div class="responsum">Zero a Proscaenium and call the three open functions in that order; skip the renderer or gamepad if you do not want it. Your game keeps its own loop, events and drawing. proscaenium_claudere closes everything in reverse order.<br><span class="nota">symbolum <code>proscaenium_fenestram_aperire</code> <code>proscaenium_pictricem_aperire</code> <code>proscaenium_moderamen_aperire</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<li id="proscaenium-2"><span class="status">quid</span>what does the number returned by proscaenium_claudere mean?
+<div class="responsum">How many GPU resources the game itself never freed (textures, for example). Zero is right.<br><span class="nota">symbolum <code>proscaenium_claudere</code></span></div></li>
+</ol>
+
 <h2 id="provenientia">provenientia</h2>
 <p class="nota"><a href="../include/provenientia.h"><code>include/provenientia.h</code></a> · <a href="../lib/provenientia.interrogationes.stml"><code>lib/provenientia.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -5847,6 +5868,13 @@
 <div class="responsum">Yes. Scenes use their own act kinds (scaena-addita, scaena-remota), separate from statuae_repositorium, so neither list sees the other's entries. Scene titles are stricter than model titles: scaena_titulus_validus allows 1 to 64 of a-z, 0-9, - and _, and never &quot;mundus&quot; (that word is the exit back to the world). Acts whose title fails the rule are skipped when the list is read.<br><span class="nota">symbolum <code>scaena_titulus_validus</code> <code>SCAENA_ACTUM_ADDITUM</code> <code>SCAENA_ACTUM_REMOTUM</code> · via <a href="../lib/scaena_repositorium.worklog.md"><code>lib/scaena_repositorium.worklog.md</code></a></span></div></li>
 <li id="scaena_repositorium-3"><span class="status">quomodo</span>how do I remove a scene view?
 <div class="responsum">bin/scaena removere -volumen V TITULUS, or scaena_removere(volumen, titulus) in code. Unlike statuae_removere it returns FALSUM when the title is not in the list (as well as for a bad title or a failed write), and the tool uses that to say the view was not there. The blob itself stays in the volume for history; adding the title again puts it at the end of the list. bin/scaena condere never removes anything.<br><span class="nota">symbolum <code>scaena_removere</code> · imperium <code>bin/scaena removere -volumen V TITULUS</code></span></div></li>
+</ol>
+
+<h2 id="scaena_titulus">scaena_titulus</h2>
+<p class="nota"><a href="../include/scaena_titulus.h"><code>include/scaena_titulus.h</code></a> · <a href="../lib/scaena_titulus.interrogationes.stml"><code>lib/scaena_titulus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="scaena_titulus-1"><span class="status">possumne</span>can a scene view be called &quot;mundus&quot;, or have capitals or spaces?
+<div class="responsum">No. A view title is 1 to 64 characters of a-z, 0-9, - and _, and &quot;mundus&quot; is reserved for the exit back to the world. Doorways use the same rule.<br><span class="nota">symbolum <code>scaena_titulus_validus</code></span></div></li>
 </ol>
 
 <h2 id="scriba_actiones">scriba_actiones</h2>
