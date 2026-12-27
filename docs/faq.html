@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2181 questions in 522 units · quomodo 1174 · quid 316 · possumne 389 · cur 302</p>
+<p class="nota">2185 questions in 524 units · quomodo 1177 · quid 317 · possumne 389 · cur 302</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -298,6 +298,7 @@
 <li><a href="#moderamen_fons">moderamen_fons</a> <span class="nota">4</span></li>
 <li><a href="#moderamen_fons_forma">moderamen_fons_forma</a> <span class="nota">2</span></li>
 <li><a href="#moderamen_fons_xinput">moderamen_fons_xinput</a> <span class="nota">2</span></li>
+<li><a href="#moderamen_frons">moderamen_frons</a> <span class="nota">1</span></li>
 <li><a href="#moderamen_instrumentum">moderamen_instrumentum</a> <span class="nota">3</span></li>
 <li><a href="#moderamen_intentum">moderamen_intentum</a> <span class="nota">3</span></li>
 <li><a href="#moderamen_introitus">moderamen_introitus</a> <span class="nota">3</span></li>
@@ -414,6 +415,7 @@
 <li><a href="#runae">runae</a> <span class="nota">7</span></li>
 <li><a href="#saltator_acta">saltator_acta</a> <span class="nota">1</span></li>
 <li><a href="#saltator_campus">saltator_campus</a> <span class="nota">1</span></li>
+<li><a href="#saltator_editio">saltator_editio</a> <span class="nota">3</span></li>
 <li><a href="#saltator_fenestra">saltator_fenestra</a> <span class="nota">1</span></li>
 <li><a href="#saltator_ludus">saltator_ludus</a> <span class="nota">2</span></li>
 <li><a href="#saltator_mores">saltator_mores</a> <span class="nota">1</span></li>
@@ -4262,6 +4264,13 @@
 <div class="responsum">moderamen_xinput_lectio maps the wButtons bits onto our button positions (0x1000 A to INFERA, 0x2000 B to DEXTRA, 0x4000 X to SINISTRA, 0x8000 Y to SUPERA, plus d-pad, start, back, stick presses and shoulders), and 0x0400 to DOMUS if it ever appears (the documented XInput call does not deliver it). Stick axes keep their sign (XInput is also up and right positive) but -32768 is clamped to -32767. Trigger values are copied as they are and the trigger button bits come from our threshold of 64. A NIHIL status gives an all-zero reading. No dead zone is applied: XInput rest values are raw noise. The identity is always family xbox, title XInput, no signum.<br><span class="nota">symbolum <code>moderamen_xinput_lectio</code> · via <a href="../lib/moderamen_fons_xinput.c"><code>lib/moderamen_fons_xinput.c</code></a></span></div></li>
 </ol>
 
+<h2 id="moderamen_frons">moderamen_frons</h2>
+<p class="nota"><a href="../include/moderamen_frons.h"><code>include/moderamen_frons.h</code></a> · <a href="../lib/moderamen_frons.interrogationes.stml"><code>lib/moderamen_frons.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="moderamen_frons-1"><span class="status">quomodo</span>how do I stop a game from following the gamepad while its window is not in front?
+<div class="responsum">Take gamepad messages with moderamen_frons_haurire instead of moderamen_anulus_haurire, and pass fenestra_habet_focus. When the window loses focus every stick and button is reported as released once, then nothing until it is in front again.<br><span class="nota">symbolum <code>moderamen_frons_haurire</code> <code>ModeramenFrons</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+</ol>
+
 <h2 id="moderamen_instrumentum">moderamen_instrumentum</h2>
 <p class="nota"><a href="../include/moderamen_instrumentum.h"><code>include/moderamen_instrumentum.h</code></a> · <a href="../lib/moderamen_instrumentum.interrogationes.stml"><code>lib/moderamen_instrumentum.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -5792,6 +5801,17 @@
 <ol class="quaestiones">
 <li id="saltator_campus-1"><span class="status">quomodo</span>how do I make a level for the platformer?
 <div class="responsum">Write an STML file like campi/hortus_primus.stml: every piece has an id, a middle x, a foot height y, and a size. The schema is saltator.canon. Then bin/saltator -campus FILE plays it, and -viam FILE tells whether the goal can be reached.<br><span class="nota">symbolum <code>saltator_campus_legere</code> · via <a href="../campi/hortus_primus.stml"><code>campi/hortus_primus.stml</code></a></span></div></li>
+</ol>
+
+<h2 id="saltator_editio">saltator_editio</h2>
+<p class="nota"><a href="../include/saltator_editio.h"><code>include/saltator_editio.h</code></a> · <a href="../lib/saltator_editio.interrogationes.stml"><code>lib/saltator_editio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="saltator_editio-1"><span class="status">quomodo</span>how do I change a platformer level while the game runs?
+<div class="responsum">Start bin/saltator -editio, then from another terminal send bin/saltator -rogare &quot;move tabula_a 42 3&quot;. The edits are adde, move, muta, tolle, revoca (undo) and restitue (redo); serva writes the level file. &quot;res&quot; lists the pieces and their ids.<br><span class="nota">symbolum <code>saltator_editio_facere</code> · via <a href="../tools/saltator.c"><code>tools/saltator.c</code></a></span></div></li>
+<li id="saltator_editio-2"><span class="status">quid</span>what happens to the player when an edit covers them or removes the ground?
+<div class="responsum">Inside a solid piece the player is lifted straight up to the first free place. Without ground the player falls, and below the level's imum starts again from the last checkpoint, or from the start if the checkpoint was removed.<br><span class="nota">symbolum <code>saltator_ludus_campum_mutare</code></span></div></li>
+<li id="saltator_editio-3"><span class="status">quomodo</span>how do I replay a run in which the level was edited?
+<div class="responsum">Record with -editio -inscribe FILE. The edits are in the recording, and the level as it was at the start is written to FILE.stml. Replay with -fixus -campus FILE.stml -acta FILE.<br><span class="nota">symbolum <code>saltator_acta_editio</code> · via <a href="../tools/saltator.c"><code>tools/saltator.c</code></a></span></div></li>
 </ol>
 
 <h2 id="saltator_fenestra">saltator_fenestra</h2>
