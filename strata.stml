@@ -123,6 +123,13 @@
                      castella_statua castella_terra muri muri_aureum
                      genitor_turris"/>
     <familia titulus="tormentum" moduli="tormentum"/>
+    <familia titulus="saltator"
+             descriptio="ludus alter: saltus in plano, oculus lateralis; ambulatorem et compagem applicationum nescit"
+             moduli="saltator_acta saltator_campus saltator_constitutio
+                     saltator_ludus saltator_lusor saltator_mores
+                     saltator_oculus saltator_via saltator_pictura
+                     saltator_fenestra"
+             plagulae="tools/saltator.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_castella ambulator_constitutio

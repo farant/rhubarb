@@ -73,3 +73,5 @@
 # Bibliotheca sanctorum (project-specs/sancti-plan.md par. II, 2026-10-17):
 # plagulae .sanctus, una per sanctum aut coetum.
 .sanctus	sancti.canon
+# Campi ludi saltator (campi/*.stml, 2026-12-27).
+<campus>	saltator.canon

@@ -1,0 +1,59 @@
+<!--
+  saltator.canon
+  Canon CAMPORUM ludi saltator (campi/*.stml): tabula ludi ut data -
+  res cum signis stabilibus, loco et mensura.
+
+  Lector lib/saltator_campus.c praeterea iudicat quod canon dicere non
+  potest: fines numerorum, id unica, initium unum, metam, iter solis
+  rebus solidis et perviis.
+
+  VERSIO 1 (2026-12-27).
+-->
+<canon dialectus="saltator" versio="1">
+
+  <elementum nomen="campus" radix="verum">
+    <liberum nomen="res" minimum="2"/>
+    <attributum nomen="titulus"  genus="textus" necessarium="verum"/>
+    <attributum nomen="sinister" genus="numerus" fractio="verum"
+      nota="fines quos lusor et oculus non excedunt"/>
+    <attributum nomen="dexter"   genus="numerus" fractio="verum"/>
+    <attributum nomen="imum"     genus="numerus" fractio="verum"
+      nota="infra hoc lusor perit"/>
+  </elementum>
+
+  <elementum nomen="res"
+    nota="x medium rei, y pes eius">
+    <attributum nomen="id"    genus="nomen" necessarium="verum"/>
+    <attributum nomen="genus" genus="electio" necessarium="verum">
+      <optio>solidum</optio>
+      <optio>pervium</optio>
+      <optio>nummus</optio>
+      <optio>meta</optio>
+      <optio>periculum</optio>
+      <optio>statio</optio>
+      <optio>initium</optio>
+    </attributum>
+    <attributum nomen="x" genus="numerus" fractio="verum"
+      necessarium="verum"/>
+    <attributum nomen="y" genus="numerus" fractio="verum"
+      necessarium="verum"/>
+    <attributum nomen="latitudo"    genus="numerus" fractio="verum"/>
+    <attributum nomen="altitudo"    genus="numerus" fractio="verum"/>
+    <attributum nomen="profunditas" genus="numerus" fractio="verum"/>
+    <attributum nomen="color" genus="electio">
+      <optio>herba</optio>
+      <optio>saxum</optio>
+      <optio>lignum</optio>
+      <optio>aurum</optio>
+      <optio>ruber</optio>
+      <optio>caeruleus</optio>
+    </attributum>
+    <attributum nomen="iter_x"   genus="numerus" fractio="verum"/>
+    <attributum nomen="iter_y"   genus="numerus" fractio="verum"/>
+    <attributum nomen="periodus" genus="numerus" fractio="verum"
+      nota="secundae circuli totius"/>
+    <attributum nomen="phasis"   genus="numerus" fractio="verum"
+      nota="0 .. 1"/>
+  </elementum>
+
+</canon>

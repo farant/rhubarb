@@ -1,0 +1,59 @@
+<!-- hortus_primus - campus primus saltatoris (canon saltator.canon).
+     x medium rei, y pes; summum soli plerumque 0. -->
+<campus titulus="Hortus primus" sinister="-8" dexter="180" imum="-9">
+
+  <!-- I: cursus, saltus primus, periculum primum -->
+  <res id="initium" genus="initium" x="0" y="0"/>
+  <res id="solum_a" genus="solidum" x="12" y="-3" latitudo="40" altitudo="3" profunditas="6"/>
+  <res id="nummus_a" genus="nummus" x="8" y="0.6"/>
+  <res id="nummus_b" genus="nummus" x="10" y="0.6"/>
+  <res id="gradus_a" genus="solidum" x="17" y="0" latitudo="3" altitudo="1.5" color="saxum"/>
+  <res id="nummus_c" genus="nummus" x="17" y="3.6"/>
+  <res id="spina_a" genus="periculum" x="26" y="0" latitudo="1.5"/>
+
+  <!-- II: fossa et tabulata pervia -->
+  <res id="solum_b" genus="solidum" x="44" y="-3" latitudo="16" altitudo="3" profunditas="6"/>
+  <res id="nummus_d" genus="nummus" x="34" y="2.4"/>
+  <res id="tabula_a" genus="pervium" x="42" y="2.2" latitudo="5"/>
+  <res id="tabula_b" genus="pervium" x="46" y="4.6" latitudo="5"/>
+  <res id="nummus_e" genus="nummus" x="42" y="3.1"/>
+  <res id="nummus_f" genus="nummus" x="45" y="5.5"/>
+  <res id="nummus_g" genus="nummus" x="47" y="5.5"/>
+
+  <!-- III: vector super fossam latam -->
+  <res id="vector_a" genus="solidum" x="54.5" y="-0.5" latitudo="3" altitudo="0.5" profunditas="3" color="lignum" iter_x="7" periodus="5"/>
+  <res id="nummus_h" genus="nummus" x="58" y="2"/>
+
+  <!-- IV: sub tecto humili, deinde elevator -->
+  <res id="solum_c" genus="solidum" x="74.5" y="-3" latitudo="21" altitudo="3" profunditas="6"/>
+  <res id="statio_a" genus="statio" x="66" y="0"/>
+  <res id="tectum" genus="solidum" x="75" y="2.4" latitudo="9" altitudo="2" color="saxum"/>
+  <res id="nummus_i" genus="nummus" x="73" y="0.6"/>
+  <res id="nummus_j" genus="nummus" x="77" y="0.6"/>
+  <res id="vector_b" genus="solidum" x="87" y="-0.5" latitudo="3" altitudo="0.5" profunditas="3" color="lignum" iter_y="6" periodus="6"/>
+
+  <!-- V: planum altum et descensus -->
+  <res id="solum_d" genus="solidum" x="99" y="-3" latitudo="20" altitudo="9" profunditas="6"/>
+  <res id="nummus_k" genus="nummus" x="94" y="6.6"/>
+  <res id="spina_b" genus="periculum" x="100" y="6" latitudo="2"/>
+  <res id="nummus_l" genus="nummus" x="100" y="8.4"/>
+  <res id="tabula_c" genus="pervium" x="112" y="4" latitudo="3"/>
+  <res id="tabula_d" genus="pervium" x="116" y="2" latitudo="3"/>
+
+  <!-- VI: pericula duo, lapides in fossa -->
+  <res id="solum_e" genus="solidum" x="130" y="-3" latitudo="22" altitudo="3" profunditas="6"/>
+  <res id="statio_b" genus="statio" x="121" y="0"/>
+  <res id="spina_c" genus="periculum" x="127" y="0" latitudo="1.5"/>
+  <res id="spina_d" genus="periculum" x="134" y="0" latitudo="1.5"/>
+  <res id="nummus_m" genus="nummus" x="130.5" y="0.6"/>
+  <res id="lapis" genus="solidum" x="146.5" y="-1" latitudo="3" altitudo="1.6" profunditas="3" color="saxum"/>
+  <res id="nummus_n" genus="nummus" x="146.5" y="2"/>
+
+  <!-- VII: scala ad metam -->
+  <res id="solum_f" genus="solidum" x="166" y="-3" latitudo="28" altitudo="3" profunditas="6"/>
+  <res id="scala_a" genus="solidum" x="159" y="0" latitudo="3" altitudo="1" color="saxum"/>
+  <res id="scala_b" genus="solidum" x="162" y="0" latitudo="3" altitudo="2" color="saxum"/>
+  <res id="scala_c" genus="solidum" x="165" y="0" latitudo="3" altitudo="3" color="saxum"/>
+  <res id="nummus_o" genus="nummus" x="165" y="5"/>
+  <res id="meta" genus="meta" x="174" y="0"/>
+</campus>
