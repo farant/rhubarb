@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2176 questions in 517 units · quomodo 1169 · quid 316 · possumne 389 · cur 302</p>
+<p class="nota">2178 questions in 518 units · quomodo 1170 · quid 316 · possumne 390 · cur 302</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -509,6 +509,7 @@
 <li><a href="#tonus">tonus</a> <span class="nota">2</span></li>
 <li><a href="#tormentum">tormentum</a> <span class="nota">2</span></li>
 <li><a href="#tractator">tractator</a> <span class="nota">2</span></li>
+<li><a href="#umbratores_conditi">umbratores_conditi</a> <span class="nota">2</span></li>
 <li><a href="#unitates">unitates</a> <span class="nota">13</span></li>
 <li><a href="#unitates_arboris">unitates_arboris</a> <span class="nota">2</span></li>
 <li><a href="#uri">uri</a> <span class="nota">3</span></li>
@@ -7086,6 +7087,15 @@
 <div class="responsum">Create the registry with registrum_tractatoris_creare(piscina, intern); both are required (NIHIL otherwise) and the names are interned in that InternamentumChorda. Register with registrum_tractatoris_registrare(reg, genus_entitatis, genus_nuntii, functio), e.g. (Page, open). A handler is a FunctioTractandi: it takes a ContextusTractandi (the receiving entity, the message, the repository, the cursus for sending more messages, a scratch piscina, and datum_custom) and returns VERUM when it handled the message. Look a handler up with registrum_tractatoris_invenire_literis, or with registrum_tractatoris_invenire when you already hold interned chorda pointers. Registering the same pair again replaces the handler.<br><span class="nota">symbolum <code>registrum_tractatoris_creare</code> <code>registrum_tractatoris_registrare</code> <code>registrum_tractatoris_invenire_literis</code> <code>FunctioTractandi</code> <code>ContextusTractandi</code> · via <a href="../include/tractator.h"><code>include/tractator.h</code></a> <a href="../probationes/probatio_tractator.c"><code>probationes/probatio_tractator.c</code></a></span></div></li>
 <li id="tractator-2"><span class="status">quid</span>what happens when no handler matches a message?
 <div class="responsum">invenire first looks for the exact (entity kind, message kind) pair, then for the fallback set with registrum_tractatoris_ponere_fallback for that entity kind, then returns NIHIL. Because registrum_tractatoris_habet just calls invenire, it also answers VERUM when only a fallback exists. registrum_tractatoris_numerus counts specific handlers only, not fallbacks.<br><span class="nota">symbolum <code>registrum_tractatoris_ponere_fallback</code> <code>registrum_tractatoris_invenire</code> <code>registrum_tractatoris_habet</code> <code>registrum_tractatoris_numerus</code> · via <a href="../lib/tractator.c"><code>lib/tractator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="umbratores_conditi">umbratores_conditi</h2>
+<p class="nota"><a href="../include/umbratores_conditi.h"><code>include/umbratores_conditi.h</code></a> · <a href="../lib/umbratores_conditi.interrogationes.stml"><code>lib/umbratores_conditi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="umbratores_conditi-1"><span class="status">quomodo</span>how do I make a game start faster by keeping compiled shaders?
+<div class="responsum">Set PictrixOptiones.umbratorum_sedes to a directory, such as build/umbratores. The first start compiles and stores, later starts read. Only Direct3D uses it.<br><span class="nota">symbolum <code>PictrixOptiones</code> <code>pictrix_umbratores_versi</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<li id="umbratores_conditi-2"><span class="status">possumne</span>can a stale or damaged shader file be used by mistake?
+<div class="responsum">No. The file holds its whole key (compiler, flags, entry, target, source), which is compared byte for byte, and a checksum. On any difference the answer is FALSUM and the shader is compiled. The directory can be deleted at any time.<br><span class="nota">symbolum <code>umbratores_conditi_legere</code></span></div></li>
 </ol>
 
 <h2 id="unitates">unitates</h2>
