@@ -1913,6 +1913,9 @@ _constitutionem_curare (
     Cursus* cursus)
 {
     (vacuum)ambulator_constitutionem_applicare(&cursus->constitutio);
+    cursus->ambulator.latus.lusor.mores  = cursus->constitutio.lusor;
+    cursus->ambulator.latus.iactor.mores =
+        cursus->constitutio.tormentum;
     si (cursus->constitutio.oves_mutatae && cursus->oves)
     {
         GrexMores mores = _mores_ovium(cursus);
