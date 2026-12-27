@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2158 questions in 512 units · quomodo 1153 · quid 314 · possumne 389 · cur 302</p>
+<p class="nota">2161 questions in 513 units · quomodo 1156 · quid 314 · possumne 389 · cur 302</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -36,6 +36,7 @@
 <li><a href="#agenda">agenda</a> <span class="nota">3</span></li>
 <li><a href="#agmen">agmen</a> <span class="nota">2</span></li>
 <li><a href="#ambulator">ambulator</a> <span class="nota">3</span></li>
+<li><a href="#ambulator_castella">ambulator_castella</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_constitutio">ambulator_constitutio</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
 <li><a href="#ansae">ansae</a> <span class="nota">2</span></li>
@@ -774,6 +775,17 @@
 <div class="responsum">The left stick or the d-pad walks; A goes through a nearby doorway; the shoulder buttons change the character and Y the ground. In a scene the stick or d-pad picks the next or previous thing, once per push, and A touches it. Menu leaves the program. B does nothing: a scene is left through its own door.<br><span class="nota">symbolum <code>ambulator_notitiam_accipere</code> <code>ambulator_pulsare</code> · via <a href="../include/ambulator.h"><code>include/ambulator.h</code></a></span></div></li>
 <li id="ambulator-3"><span class="status">quomodo</span>which gamepad controls switch to the third-person view and turn the camera?
 <div class="responsum">X (or the v key) switches between the fixed view and the eye behind the character. The right stick (or the arrow keys) turns that eye and tilts it; the left stick then walks relative to it. In the fixed view the right stick does nothing.<br><span class="nota">symbolum <code>ambulator_notitiam_accipere</code> <code>ambulator_pulsare</code> · via <a href="../lib/mundus_latus.c"><code>lib/mundus_latus.c</code></a></span></div></li>
+</ol>
+
+<h2 id="ambulator_castella">ambulator_castella</h2>
+<p class="nota"><a href="../include/ambulator_castella.h"><code>include/ambulator_castella.h</code></a> · <a href="../lib/ambulator_castella.interrogationes.stml"><code>lib/ambulator_castella.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_castella-1"><span class="status">quomodo</span>how do castles appear and disappear as the player walks?
+<div class="responsum">Every frame call ambulator_castella_cellas_curare, then ambulator_castella_muros_curare, with the places to keep ready. The first finds the sites and writes their ground shapes into your regions; the second takes in finished walls and deletes sites left behind.<br><span class="nota">symbolum <code>ambulator_castella_cellas_curare</code></span></div></li>
+<li id="ambulator_castella-2"><span class="status">quomodo</span>how do I place one particular castle instead of the endless ones?
+<div class="responsum">Fill an AmbulatorCastellumPraecepta with seed, kind, age and stone. A negative distance puts the start point in front of the gate.<br><span class="nota">symbolum <code>ambulator_castella_unum_ponere</code></span></div></li>
+<li id="ambulator_castella-3"><span class="status">quomodo</span>how do I start a game next to a castle?
+<div class="responsum">It searches the cells around a point and gives a place at the edge of the nearest site, or FALSUM when there is none close by.<br><span class="nota">symbolum <code>ambulator_castella_proximum</code></span></div></li>
 </ol>
 
 <h2 id="ambulator_constitutio">ambulator_constitutio</h2>
