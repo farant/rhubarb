@@ -1036,3 +1036,23 @@ terrenum does not know orbis: the walker wires
   cells keep the main (pine) recipe; no new tree or plant kinds yet;
   far trees and the horizon take the same recipes but were only
   looked at in pictures.
+
+## 2026-12-26 Water level by place (orbis step 4d)
+
+- Two optional hooks in `TerrenumFundamentum`: `aqua` (where water
+  stands at a point: flat per body, -1000 where there is none) and
+  `libra_lenis` (a continuous level used only to shape the ground).
+  `terrenum_aqua_loci` returns `aqua`, or `regio.aqua` without it.
+- `aqua` is read by `terrenum_altitudo_regulae` (height above LOCAL
+  water, expressed against `regio.aqua`, so every rule that compares
+  with `regio.aqua` keeps working unchanged) and by the walk grid's
+  swim surface per cell. `libra_lenis` is read only by the base blend
+  in `terrenum_altitudo_nuda` (ground at or below it minus 1 is the
+  base itself: smooth beds and shores).
+- They were one hook at first; a continuous field cannot also say
+  "no water here", and water appeared at several heights around a
+  lake (see the orbis worklog, same date).
+- `MundusSolum.aquae_altitudo` is still one number for the whole walk
+  grid; the walker sets it each drawn frame to the level at the
+  player (-1000 away from water). A run without the GPU path does not
+  update it.

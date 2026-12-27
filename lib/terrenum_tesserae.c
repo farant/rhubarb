@@ -606,6 +606,7 @@ _gressum_implere (
                      f32  h;
                      f32  g_x;
                      f32  g_z;
+                     f32  libra;
 
             u -= (f32)fi;
             v -= (f32)fj;
@@ -618,10 +619,13 @@ _gressum_implere (
             q->scandibilia[c] = (i8)(g_x * g_x + g_z * g_z
                 >= TERRENUM_RUPIS_CLIVUS * TERRENUM_RUPIS_CLIVUS);
             /* aqua alta natatur; vadum in fundo ambulatur */
-            si (h < regio->aqua - MUNDUS_VADUM)
+            /* libra aquae LOCI: lacus libram suam habet */
+            libra = terrenum_aqua_loci(regio, x0 + (f32)fi + u,
+                z0 + (f32)fj + v);
+            si (h < libra - MUNDUS_VADUM)
             {
                 q->genera[c]       = (i8)MUNDUS_SOLUM_AQUA;
-                q->altitudines[c]  = regio->aqua;
+                q->altitudines[c]  = libra;
             }
             alioquin
             {
