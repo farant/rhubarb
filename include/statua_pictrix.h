@@ -325,6 +325,16 @@ nomen structura {
      * 'horizon' caeli eunt; haec distantia (unitates) LXIII
      * centesimas tollit. Non positiva: nulla */
     f32 horizontis_caligo;
+    /* TABULA LIBRARUM (ansa 0: nulla; tum aquae_altitudo ubique):
+     * textura RGBA8 sine gradibus, latus x latus cellarum, linea
+     * prima z minima; libra cellae = (r * 256 + g) / 64 - 64
+     * (statua_pictrix_libram_scribere); b = 1: aqua quieta, sine
+     * spuma. Intra tabulam pixelum libram PLANAM cellae sub puncto
+     * scaenae sumit (cella proxima, non mixta; libra infima: nulla
+     * aqua); extra tabulam aquae_altitudo valet */
+    PictrixTextura aquae_librae;
+    f32 aquae_tabula[IV];   /* x, z anguli mundi; latus cellae;
+                             * cellae per latus */
 } StatuaPictrixLux;
 
 /* dies serenus */
@@ -363,5 +373,13 @@ statua_pictrix_scaenam_pingere (
 PictrixOrdo*
 statua_pictrix_ordo (
     StatuaPictrix* sp);
+
+/* libram (unitates mundi) in pixelum tabulae librarum vertere.
+ * Libra -64 aut inferior: NULLA aqua in cella. quieta: aqua stagni,
+ * sine spuma litoris */
+i32
+statua_pictrix_libram_scribere (
+    f32 libra,
+    b32 quieta);
 
 #endif /* STATUA_PICTRIX_H */

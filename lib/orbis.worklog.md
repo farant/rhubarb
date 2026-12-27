@@ -201,3 +201,42 @@ landmass is computed once.
 - The walker prints, per biome, the cell whose 7 x 7 neighbourhood
   holds the most cells of that biome ("orbis: plaga X latissima: x z
   (n ex 49)"), to go and look at it with `-initium-x X -initium-z Z`.
+
+## 2026-12-26 Water levels by place (step 4d)
+
+`orbis_libram_computare(piscina, aqua, solum)` gives TWO fields per
+cell. They were one field at first and that was the mistake.
+
+- First version: one smooth field (the body's level in and next to
+  water, falling 3 units per cell over 4 cells, "ground minus 30"
+  beyond), used for shaping the ground AND for drawing and swimming.
+  Result: every dip in the falling band filled at a lower height than
+  the lake, swamps (water table at each cell's own ground) were tilted
+  sheets, and from lower water the higher water vanished (the shader
+  draws nothing above the eye). Fran, 12-26: "it looks like water is
+  multiple heights right now?".
+- Now: `libra` (smooth, as above) only SHAPES the ground (smooth bed
+  and shore). `aqua` (flat) says where water IS: a body's cells carry
+  its one level; dry cells within 2 cells carry it too when their
+  ground is no more than 0.25 below it (so the shoreline falls where
+  the fine ground crosses the level, not on a cell edge); everything
+  else is `ORBIS_AQUA_NULLA`. Different heights are always separated
+  by land.
+- A body is a counted lake, the sea, or a small filled basin deeper
+  than 0.1 (`ORBIS_STAGNI_ALTITUDO`). The basins were measured before
+  choosing: seed 7, 512 island: 8820 uncounted filled cells, 4360 of
+  them in swamp (8274 swamp cells in all). They are flat and banked
+  by construction (pit filling), so they are the swamp's pools.
+  A "water table per swamp cell" and "terraces by flood fill" were
+  both rejected: each gives steps between neighbouring cells.
+- Swamp cells touching water take that level when their ground is
+  within -0.25 .. +0.5 of it (spreads through the swamp at the same
+  level).
+- `stagnum` marks still water (small basins, swamp): no shore foam.
+  The foam is a moving sine pattern wherever water is shallower than
+  0.14; over wide shallow water it showed as moving stripes.
+- Known gap: at a lake's outlet the lip cell carries the lake level
+  and the next cell downhill carries none, so water can end in a
+  vertical edge there until rivers (step 4e) take the outlet.
+- Planted faults: 12 of 12 caught in the orbis suite (one more
+  did not apply: the pattern matched twice).

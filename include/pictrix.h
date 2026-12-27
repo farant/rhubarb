@@ -43,6 +43,11 @@ nomen structura {
      * NIHIL reddit */
     i32 latitudo;
     i32 altitudo;
+    /* UMBRATORES CONDITI: directorium ubi codex umbratorum versus
+     * inter cursus manet (umbratores_conditi.h); NIHIL: semper
+     * vertuntur. Pictura eadem est. Direct3D solum utitur: Metal
+     * bibliothecam e fonte versam servari non sinit */
+    constans character* umbratorum_sedes;
 } PictrixOptiones;
 
 #define PICTRIX_META_FIXA_MAXIMA  8192
@@ -465,5 +470,11 @@ f64
 pictrix_horologium_ms (
     constans Pictrix* pictrix,
                  i32  locus);
+
+/* Umbratores quos compilator re vera vertit (non ex condito lecti);
+ * ad initium lentum explicandum et probandum */
+i32
+pictrix_umbratores_versi (
+    constans Pictrix* pictrix);
 
 #endif /* PICTRIX_H */

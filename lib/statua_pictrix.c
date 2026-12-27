@@ -130,6 +130,7 @@ structura StatuaPictrix {
       PropriaNebulae propria_nebulae;
         PropriaAquae propria_aquae;
                  b32 aqua_adest;
+      PictrixTextura aquae_librae;
          PropriaToni propria_toni;
         PropriaAciei propria_aciei;
                  b32 acies_adest;   /* lux eam petit */
@@ -496,8 +497,21 @@ _transitus_aquae (
 
     si (sp->aqua_adest)
     {
-        _triangulum_pingere(t, sp->aqua, &sp->propria_aquae,
-            (i32)magnitudo(sp->propria_aquae));
+        PictrixPictio pictio;
+
+        /* textura 1: tabula librarum; sine ea profunditas iterum
+         * (umbrator eam tum non legit) */
+        memset(&pictio, ZEPHYRUM, magnitudo(pictio));
+        pictio.apparatus    = sp->aqua;
+        pictio.numerus      = III;
+        pictio.texturae[0]  = t->lectae[ZEPHYRUM];
+        pictio.captores[0]  = PICTRIX_CAPTOR_PUNCTUM;
+        pictio.texturae[1]      = sp->aquae_librae.ansa
+            ? sp->aquae_librae : t->lectae[ZEPHYRUM];
+        pictio.captores[1]      = PICTRIX_CAPTOR_PUNCTUM;
+        pictio.propria          = &sp->propria_aquae;
+        pictio.propria_mensura  = (i32)magnitudo(sp->propria_aquae);
+        (vacuum)pictrix_pingere(t->pictrix, &pictio, I);
     }
 }
 
@@ -1709,7 +1723,9 @@ statua_pictrix_lux_ordinaria (vacuum)
         0.0f,                       /* nubium umbrae: nullae */
         { 0.0f, 0.0f, 0.0f, 0.0f }, /* foramen horizontis: nullum */
         0.0f,                       /* ora eius: dura */
-        0.0f                        /* caligo horizontis: nulla */
+        0.0f,                       /* caligo horizontis: nulla */
+        { ZEPHYRUM },               /* tabula librarum: nulla */
+        { 0.0f, 0.0f, 0.0f, 0.0f }  /* tabulae locus */
     };
 
     redde ORDINARIA;
@@ -2010,6 +2026,18 @@ statua_pictrix_scaenam_pingere (
         sp->propria_aquae.discus[k]  = sp->propria_caeli.lux_solis[k];
     }
     sp->propria_aquae.oculus[3]  = l.aquae_altitudo;
+    sp->aquae_librae             = l.aquae_librae;
+    si (l.aquae_librae.ansa && l.aquae_tabula[II] > 0.0f)
+    {
+        sp->propria_aquae.tabula[0] = l.aquae_tabula[0];
+        sp->propria_aquae.tabula[1] = l.aquae_tabula[I];
+        sp->propria_aquae.tabula[2] = 1.0f / l.aquae_tabula[II];
+        sp->propria_aquae.tabula[3] = l.aquae_tabula[III];
+    }
+    alioquin
+    {
+        sp->aquae_librae.ansa = ZEPHYRUM;
+    }
     sp->propria_aquae.sol[3]     = l.tempus;
     _tria_ponere(sp->propria_aquae.lumen, l.sol, 0.0f);
     _tria_ponere(sp->propria_aquae.caelum, l.caelum, 0.0f);
@@ -2059,4 +2087,18 @@ statua_pictrix_scaenam_pingere (
         *numeri = n;
     }
     redde VERUM;
+}
+
+i32
+statua_pictrix_libram_scribere (
+    f32 libra,
+    b32 quieta)
+{
+    f32 v = (libra + 64.0f) * 64.0f;
+    i32 n = v <= 0.0f ? ZEPHYRUM : v >= 65535.0f ? 65535U
+        : (i32)(v + 0.5f);
+
+    /* pixelum RGBA: r octetus superior, g inferior */
+    redde (n >> VIII) | ((n & 0xffU) << VIII)
+        | (quieta ? 0xff0000U : ZEPHYRUM) | 0xff000000U;
 }

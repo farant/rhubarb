@@ -30,8 +30,10 @@
 #include "pictrix.h"
 #include "ansae.h"
 #include "windows_nuntii.h"
+#include "umbratores_conditi.h"
 
 #ifdef _WIN32
+#include <stdio.h>
 #include <string.h>
 
 #pragma comment(lib, "d3d11")
@@ -125,6 +127,8 @@ structura Pictrix {
                          i32  visus_altitudo;
                          i32  errores;
                    character  error[ERROR_MAXIMUS];
+         constans character* umbratorum_sedes;   /* aut NIHIL */
+                         i32  umbratores_versi;
              ID3D11Texture2D* textura;
     ID3D11ShaderResourceView* textura_visa;
                          i32  textura_latitudo;
@@ -510,6 +514,100 @@ _umbratorem_vertere (
     redde codex;
 }
 
+/* COMPILATOR IPSE: signum temporis et mensura ex capite plagulae
+ * d3dcompiler oneratae. Systema renovatum compilatorem mutare potest,
+ * et tum omnia iterum vertuntur. Rector chartae hic nihil valet:
+ * codex DXBC ab eo non pendet. FALSUM si legi non potest (tum nihil
+ * conditur) */
+interior b32
+_compilatorem_nominare (
+    character* titulus)
+{
+    constans IMAGE_DOS_HEADER* dos = (constans IMAGE_DOS_HEADER*)
+        (constans vacuum*)GetModuleHandleA(D3DCOMPILER_DLL_A);
+    constans IMAGE_NT_HEADERS* nt;
+
+    si (!dos || dos->e_magic != IMAGE_DOS_SIGNATURE)
+    {
+        redde FALSUM;
+    }
+    nt = (constans IMAGE_NT_HEADERS*)(constans vacuum*)(
+        (constans character*)dos + dos->e_lfanew);
+    si (nt->Signature != IMAGE_NT_SIGNATURE)
+    {
+        redde FALSUM;
+    }
+    sprintf(titulus, "%s %08lx %08lx %08lx", D3DCOMPILER_DLL_A,
+        nt->FileHeader.TimeDateStamp, nt->OptionalHeader.SizeOfImage,
+        nt->OptionalHeader.CheckSum);
+    redde VERUM;
+}
+
+#define CLAVIS_PARTES  VI
+
+/* codicem umbratoris ex condito, aut verte et conde */
+interior ID3DBlob*
+_umbratorem_parare (
+               Pictrix* p,
+    constans character* fons,
+    constans character* titulus,
+    constans character* introitus,
+    constans character* scopus)
+{
+    character  compilator[CXXVIII];
+    character  vexilla[XXXII];
+       chorda  partes[CLAVIS_PARTES];
+       chorda  conditus;
+     ID3DBlob* codex   = NIHIL;
+      Piscina* piscina = p->umbratorum_sedes
+          && _compilatorem_nominare(compilator)
+          ? piscina_generare_dynamicum("pictrix_umbrator", 262144)
+          : NIHIL;
+
+    si (piscina)
+    {
+        sprintf(vexilla, "%08x",
+            (insignatus)D3DCOMPILE_WARNINGS_ARE_ERRORS);
+        partes[0]    = chorda_ex_literis("Direct3D DXBC", piscina);
+        partes[I]    = chorda_ex_literis(compilator, piscina);
+        partes[II]   = chorda_ex_literis(vexilla, piscina);
+        partes[III]  = chorda_ex_literis(introitus, piscina);
+        partes[IV]   = chorda_ex_literis(scopus, piscina);
+        partes[V]    = chorda_ex_literis(fons, piscina);
+        si (umbratores_conditi_legere(p->umbratorum_sedes, partes,
+                CLAVIS_PARTES, piscina, &conditus)
+            && SUCCEEDED(D3DCreateBlob(conditus.mensura, &codex)))
+        {
+            memcpy(ID3D10Blob_GetBufferPointer(codex), conditus.datum,
+                conditus.mensura);
+            piscina_destruere(piscina);
+            redde codex;
+        }
+    }
+    codex = _umbratorem_vertere(p, fons, titulus, introitus, scopus);
+    p->umbratores_versi++;
+    si (piscina)
+    {
+        si (codex)
+        {
+            conditus.datum    = (i8*)ID3D10Blob_GetBufferPointer(codex);
+            conditus.mensura  = (i32)ID3D10Blob_GetBufferSize(codex);
+            (vacuum)umbratores_conditi_scribere(p->umbratorum_sedes,
+                (i32)GetCurrentProcessId(), partes, CLAVIS_PARTES,
+                conditus);
+        }
+        piscina_destruere(piscina);
+    }
+    redde codex;
+}
+
+i32
+pictrix_umbratores_versi (
+    constans Pictrix* p)
+{
+    redde p ? p->umbratores_versi : ZEPHYRUM;
+}
+
 interior b32
 _captorem_creare (
     Pictrix* p,
@@ -655,7 +753,7 @@ _res_creare (
                        i32  pixelum_album = 0xFFFFFFFFu;
                        i32  k;
 
-    codex = _umbratorem_vertere(p, UMBRATORES, "pictrix", "vertices",
+    codex = _umbratorem_parare(p, UMBRATORES, "pictrix", "vertices",
         "vs_4_0");
     si (!codex)
     {
@@ -670,7 +768,7 @@ _res_creare (
     {
         redde FALSUM;
     }
-    codex = _umbratorem_vertere(p, UMBRATORES, "pictrix", "pixela",
+    codex = _umbratorem_parare(p, UMBRATORES, "pictrix", "pixela",
         "ps_4_0");
     si (!codex)
     {
@@ -1142,6 +1240,11 @@ pictrix_creare (
     p->sine_mora  = optiones->sine_mora;
     p->fixa_latitudo  = optiones->latitudo;
     p->fixa_altitudo  = optiones->altitudo;
+    si (optiones->umbratorum_sedes)
+    {
+        p->umbratorum_sedes = chorda_ut_cstr(chorda_ex_literis(
+            optiones->umbratorum_sedes, piscina), piscina);
+    }
     p->solvendae  = (IUnknown**)piscina_allocare_ordinatum(piscina,
         (memoriae_index)SOLVENDAE_MAXIMAE * magnitudo(IUnknown*),
         VIII);
@@ -1801,13 +1904,13 @@ pictrix_apparatum_creare (
             d ? d->titulus : NIHIL);
         redde apparatus;
     }
-    codex_verticum = _umbratorem_vertere(p, d->fons_hlsl, d->titulus,
+    codex_verticum = _umbratorem_parare(p, d->fons_hlsl, d->titulus,
         "vertices", "vs_4_0");
     si (!codex_verticum)
     {
         redde apparatus;
     }
-    codex_pixelorum = _umbratorem_vertere(p, d->fons_hlsl, d->titulus,
+    codex_pixelorum = _umbratorem_parare(p, d->fons_hlsl, d->titulus,
         "pixela", "ps_4_0");
     si (!codex_pixelorum)
     {

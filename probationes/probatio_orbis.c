@@ -438,6 +438,275 @@ _sectio_aqua (
         ZEPHYRUM, II));
 }
 
+/* corpus aquae: lacus numeratus, mare, aut stagnum parvum */
+interior b32
+_corpus_aquae (
+    constans OrbisAqua* a,
+                   s32  k)
+{
+    redde a->lacus[k] != ZEPHYRUM
+        || a->aqua[k] - a->altitudo[k] > ORBIS_STAGNI_ALTITUDO;
+}
+
+/* aqua proxima intra 'spatium' cellas (Chebyshev): distantia et
+ * libra altissima in ea distantia; -I si nulla */
+interior s32
+_aqua_proxima (
+    constans OrbisAqua* a,
+                   s32  q,
+                   s32  spatium,
+                   s32* libra)
+{
+    s32 c_x     = q % a->latus;
+    s32 c_z     = q / a->latus;
+    s32 optima  = -I;
+    s32 j;
+    s32 k;
+
+    per (j = -spatium; j <= spatium; j++)
+    {
+        per (k = -spatium; k <= spatium; k++)
+        {
+            s32 v_x  = c_x + k;
+            s32 v_z  = c_z + j;
+            s32 d_z  = j < ZEPHYRUM ? -j : j;
+            s32 d_x  = k < ZEPHYRUM ? -k : k;
+            s32 d    = d_z > d_x ? d_z : d_x;
+            s32 v;
+
+            si (   v_x < ZEPHYRUM || v_z < ZEPHYRUM || v_x >= a->latus
+                || v_z >= a->latus)
+            {
+                perge;
+            }
+            v = v_z * a->latus + v_x;
+            si (!_corpus_aquae(a, v))
+            {
+                perge;
+            }
+            si (optima < ZEPHYRUM || d < optima)
+            {
+                optima = d;
+                *libra = a->aqua[v];
+            }
+            alioquin si (d == optima && a->aqua[v] > *libra)
+            {
+                *libra = a->aqua[v];
+            }
+        }
+    }
+    redde optima;
+}
+
+/* estne cellae k vicina (VIII) cum aqua plana 'libra'? */
+interior b32
+_vicina_cum_aqua (
+    constans OrbisLibra* l,
+                    s32  k,
+                    s32  libra)
+{
+    s32 c_x = k % l->latus;
+    s32 c_z = k / l->latus;
+    s32 j;
+    s32 q;
+
+    per (j = -I; j <= I; j++)
+    {
+        per (q = -I; q <= I; q++)
+        {
+            s32 v_x = c_x + q;
+            s32 v_z = c_z + j;
+
+            si (   v_x < ZEPHYRUM || v_z < ZEPHYRUM || v_x >= l->latus
+                || v_z >= l->latus || (j == ZEPHYRUM && q == ZEPHYRUM))
+            {
+                perge;
+            }
+            si (l->aqua[v_z * l->latus + v_x] == libra)
+            {
+                redde VERUM;
+            }
+        }
+    }
+    redde FALSUM;
+}
+
+interior vacuum
+_sectio_libra (
+    CredoContextus* c)
+{
+    OrbisMundus  o = orbis_mundus(VII);
+      OrbisAqua* a = orbis_aquam_computare(c->piscina, &o, -DLX, -DLX,
+                     CCCXX);
+     OrbisSolum* s;
+     OrbisLibra* l;
+     OrbisLibra* sine;
+            s32  cellae         = CCCXX * CCCXX;
+            s32  mala_lenis     = ZEPHYRUM;
+            s32  mala_fundi     = ZEPHYRUM;
+            s32  mala_corporis  = ZEPHYRUM;
+            s32  mala_orae      = ZEPHYRUM;
+            s32  mala_paludis   = ZEPHYRUM;
+            s32  mala_stagni    = ZEPHYRUM;
+            s32  mala_sine      = ZEPHYRUM;
+            s32  mala_puncti    = ZEPHYRUM;
+            s32  corpora        = ZEPHYRUM;
+            s32  stagna         = ZEPHYRUM;
+            s32  orae           = ZEPHYRUM;
+            s32  siccae_orae    = ZEPHYRUM;
+            s32  paludes_udae   = ZEPHYRUM;
+            s32  cadentes       = ZEPHYRUM;
+            s32  k;
+
+    CREDO_NECESSE(a != NIHIL);
+    s = orbis_solum_computare(c->piscina, &o, a);
+    CREDO_NECESSE(s != NIHIL);
+    l     = orbis_libram_computare(c->piscina, a, s);
+    sine  = orbis_libram_computare(c->piscina, a, NIHIL);
+    CREDO_NECESSE(l != NIHIL);
+    CREDO_NECESSE(sine != NIHIL);
+    CREDO_AEQUALIS_S32(l->x0, a->x0);
+    CREDO_AEQUALIS_S32(l->latus, a->latus);
+
+    CREDO_GRADUS("libra lenis: in aqua et iuxta eam libra aquae; inde"
+        " cadit; longe solum minus siccum. Aqua plana: corpus libram"
+        " suam habet; ora eius eandem si solum prope libram; palus"
+        " contigua eandem; alibi NULLA");
+    per (k = ZEPHYRUM; k < cellae; k += III)
+    {
+        s32 fons   = ZEPHYRUM;
+        s32 d      = _aqua_proxima(a, k, ORBIS_LIBRAE_SPATIUM, &fons);
+        s32 sicca  = a->altitudo[k] - ORBIS_LIBRAE_SICCUM;
+        b32 palus  = s->plaga[k] == (i8)ORBIS_PLAGA_PALUS;
+        s32 lenis;
+        s32 plana;
+
+        mala_fundi  += l->libra[k] < sicca ? I : ZEPHYRUM;
+        mala_sine   += sine->libra[k] != l->libra[k] ? I : ZEPHYRUM;
+        si (_corpus_aquae(a, k))
+        {
+            b32 parvum = a->lacus[k] == ZEPHYRUM;
+
+            corpora++;
+            stagna         += parvum ? I : ZEPHYRUM;
+            mala_lenis     += l->libra[k] != a->aqua[k] ? I : ZEPHYRUM;
+            mala_corporis  += l->aqua[k] != a->aqua[k] ? I : ZEPHYRUM;
+            mala_stagni   += (l->stagnum[k] != ZEPHYRUM) != parvum
+                ? I : ZEPHYRUM;
+            mala_sine     += sine->aqua[k] != l->aqua[k]
+                ? I : ZEPHYRUM;
+            perge;
+        }
+        si (d < ZEPHYRUM)
+        {
+            lenis = sicca;
+        }
+        alioquin si (d <= I)
+        {
+            lenis = fons;
+        }
+        alioquin
+        {
+            lenis = fons - (d - I) * ORBIS_LIBRAE_CASUS;
+            lenis = lenis > sicca ? lenis : sicca;
+            cadentes++;
+        }
+        mala_lenis += l->libra[k] != lenis ? I : ZEPHYRUM;
+
+        plana = ORBIS_AQUA_NULLA;
+        si (   d              >= I && d <= ORBIS_AQUAE_ORA
+            && a->altitudo[k] >= fons - ORBIS_AQUAE_INFRA)
+        {
+            plana = fons;
+            orae++;
+        }
+        alioquin si (d >= I && d <= ORBIS_AQUAE_ORA)
+        {
+            siccae_orae++;
+        }
+        mala_sine += sine->aqua[k] != plana ? I : ZEPHYRUM;
+        si (plana != ORBIS_AQUA_NULLA)
+        {
+            mala_orae    += l->aqua[k] != plana ? I : ZEPHYRUM;
+            mala_stagni  += l->stagnum[k] != ZEPHYRUM ? I : ZEPHYRUM;
+        }
+        alioquin si (l->aqua[k] != ORBIS_AQUA_NULLA)
+        {
+            /* sola palus contigua aquam extra oram habet */
+            paludes_udae++;
+            mala_paludis += !palus ? I : ZEPHYRUM;
+            mala_paludis += a->altitudo[k] < l->aqua[k]
+                - ORBIS_AQUAE_INFRA ? I : ZEPHYRUM;
+            mala_paludis += a->altitudo[k] > l->aqua[k]
+                + ORBIS_PALUDIS_SUPRA ? I : ZEPHYRUM;
+            mala_paludis += !_vicina_cum_aqua(l, k, l->aqua[k])
+                ? I : ZEPHYRUM;
+            mala_stagni += l->stagnum[k] == ZEPHYRUM ? I : ZEPHYRUM;
+        }
+        alioquin
+        {
+            mala_stagni += l->stagnum[k] != ZEPHYRUM ? I : ZEPHYRUM;
+        }
+    }
+    CREDO_AEQUALIS_S32(mala_lenis, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(mala_fundi, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(mala_corporis, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(mala_orae, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(mala_paludis, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(mala_stagni, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(mala_sine, ZEPHYRUM);
+    CREDO_MAIOR_S32(corpora, C);
+    CREDO_MAIOR_S32(stagna, ZEPHYRUM);
+    CREDO_MAIOR_S32(orae, C);
+    CREDO_MAIOR_S32(siccae_orae, ZEPHYRUM);
+    CREDO_MAIOR_S32(paludes_udae, ZEPHYRUM);
+    CREDO_MAIOR_S32(cadentes, C);
+
+    CREDO_GRADUS("in puncto: libra lenis inter centra miscetur; aqua"
+        " plana cellae suae est, numquam mixta");
+    per (k = ZEPHYRUM; k < cellae - I; k += XLI)
+    {
+        s32 c_x  = k % CCCXX;
+        s32 c_z  = k / CCCXX;
+        f32 x    = ((f32)(l->x0 + c_x) + 0.5f) * (f32)ORBIS_CELLA;
+        f32 z    = ((f32)(l->z0 + c_z) + 0.5f) * (f32)ORBIS_CELLA;
+        f32 hic  = (f32)l->libra[k] / (f32)FIXUS_UNUM;
+        f32 uda  = (f32)l->aqua[k] / (f32)FIXUS_UNUM;
+        f32 d    = orbis_librae_in(l, x, z) - hic;
+
+        mala_puncti += d > 0.01f || d < -0.01f ? I : ZEPHYRUM;
+        mala_puncti += orbis_aquae_planae_in(l, x, z) != uda
+            ? I : ZEPHYRUM;
+        mala_puncti += orbis_aquae_planae_in(l, x + 7.5f, z - 7.5f)
+            != uda ? I : ZEPHYRUM;
+        si (c_x + I < CCCXX)
+        {
+            f32 media = (hic + (f32)l->libra[k + I] / (f32)FIXUS_UNUM)
+                * 0.5f;
+
+            d = orbis_librae_in(l, x + 0.5f * (f32)ORBIS_CELLA, z)
+                - media;
+            mala_puncti += d > 0.01f || d < -0.01f ? I : ZEPHYRUM;
+            mala_puncti += orbis_aquae_planae_in(l, x + 8.5f, z)
+                != (f32)l->aqua[k + I] / (f32)FIXUS_UNUM
+                ? I : ZEPHYRUM;
+        }
+        si (c_x == ZEPHYRUM)
+        {
+            d            = orbis_librae_in(l, x - 40.0f, z) - hic;
+            mala_puncti  += d > 0.01f || d < -0.01f ? I : ZEPHYRUM;
+            mala_puncti += orbis_aquae_planae_in(l, x - 40.0f, z)
+                != uda ? I : ZEPHYRUM;
+        }
+    }
+    CREDO_AEQUALIS_S32(mala_puncti, ZEPHYRUM);
+    CREDO_GRADUS("argumenta NIHIL");
+    CREDO_NIHIL(orbis_libram_computare(NIHIL, a, s));
+    CREDO_NIHIL(orbis_libram_computare(c->piscina, NIHIL, s));
+    CREDO_VERUM(orbis_librae_in(NIHIL, 3.0f, 4.0f) == 0.0f);
+    CREDO_VERUM(orbis_aquae_planae_in(NIHIL, 3.0f, 4.0f) == 0.0f);
+}
+
 interior vacuum
 _sectio_insula (
     CredoContextus* c)
@@ -789,6 +1058,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "solum", _sectio_solum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "insula", _sectio_insula, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "libra", _sectio_libra, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
