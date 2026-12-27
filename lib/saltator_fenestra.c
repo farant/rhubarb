@@ -128,6 +128,7 @@ saltator_fenestra_aperire (
     configuratio.altitudo  = altitudo;
     configuratio.vexilla   = occulta ? FENESTRA_OCCULTA
         : (FENESTRA_ORDINARIA | FENESTRA_CENTRATA);
+    optiones.umbratorum_sedes = "build/umbratores";
     si (occulta)
     {
         optiones.latitudo = latitudo;
