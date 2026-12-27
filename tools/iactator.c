@@ -104,7 +104,7 @@ hic_manens constans Ligamen LIGAMINA[] = {
 #define LIGAMINUM \
     ((i32)(magnitudo(LIGAMINA) / magnitudo(LIGAMINA[ZEPHYRUM])))
 
-/* quod in actis stat: axes (ambulatio, oculus), actiones ordine Actio */
+/* quod in actis stat: axes (ambulatio, oculus), actiones ex Actio */
 nomen enumeratio {
     AXIS_DEXTRORSUM = ZEPHYRUM,
     AXIS_SURSUM,

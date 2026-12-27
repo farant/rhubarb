@@ -108,6 +108,10 @@ nomen structura {
  * @pictionum_maximum: partes per quadrum summum; ultra id omittuntur
  *                     et numerantur
  *
+ * @piscina: tenetur, et in pictione quoque allocat (statua primum
+ *           visa): ne eam per piscina_reficere intra quadrum reficias;
+ *           quod quadri unius est piscinam suam habeat
+ *
  * Redde: NIHIL si pictrix aut piscina NIHIL, maximum ZEPHYRUM, memoria
  * deficit aut machina res negat
  */
