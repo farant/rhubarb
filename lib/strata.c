@@ -293,6 +293,7 @@ nomen structura {
        i32  ordo;          /* ab I, ab imo; externum: 0 */
        b32  declarandae;   /* familiae usus suos declarant */
        Xar* patet;         /* externum: strata quibus patet; chorda */
+    chorda  conspectus;    /* via documenti; vacua: nullum */
 } StrataStratum;
 
 nomen structura {
@@ -309,6 +310,7 @@ nomen structura {
     StrataFamilia* familia;
               b32  alienus;   /* extra include/ et lib/ (vendor/) */
               b32  visus;     /* plagula eius lecta */
+              b32  monstratus;   /* in conspectu scriptus */
 } StrataModulus;
 
 nomen structura {
@@ -448,7 +450,7 @@ hic_manens constans character* constans NOTA_PARTIUM[] = {
     "suffixa", NIHIL
 };
 hic_manens constans character* constans NOTA_STRATI[] = {
-    "titulus", "descriptio", "familiae", NIHIL
+    "titulus", "descriptio", "familiae", "conspectus", NIHIL
 };
 hic_manens constans character* constans NOTA_EXTERNI[] = {
     "titulus", "descriptio", "patet", NIHIL
@@ -485,6 +487,7 @@ _modulum_addere (
     m->familia                               = familia;
     m->alienus                               = alienus;
     m->visus                                 = FALSUM;
+    m->monstratus                            = FALSUM;
     *(StrataModulus**)xar_addere(o->moduli)  = m;
     (vacuum)tabula_dispersa_inserere(o->tabula, titulus, m);
     redde m;
@@ -607,7 +610,8 @@ _stratum_legere (
     s->ordo     = externum ? ZEPHYRUM : ++o->summum;
     s->declarandae  = chorda_aequalis_literis(_valor(nodus,
         "familiae"), "declarandae");
-    s->patet        = _verba(_valor(nodus, "patet"), o->piscina);
+    s->conspectus  = _valor(nodus, "conspectus");
+    s->patet       = _verba(_valor(nodus, "patet"), o->piscina);
     si (   !s->declarandae
         && _valor(nodus, "familiae").mensura > ZEPHYRUM)
     {
@@ -1086,6 +1090,295 @@ _vana_iudicare (
     }
 }
 
+
+/* ==================================================
+ * Conspectus: documentum pro homine (stratum conspectus="VIA")
+ * ================================================== */
+
+/* textus primus inter '`' a loco dato; vacuus si nullus. *finis: post
+ * '`' alterum */
+interior chorda
+_codex_proximus (
+    chorda  linea,
+       i32  initium,
+       i32* finis)
+{
+    i32 a = initium;
+    i32 b;
+
+    dum (a < linea.mensura && linea.datum[a] != '`')
+    {
+        a++;
+    }
+    b = a + I;
+    dum (b < linea.mensura && linea.datum[b] != '`')
+    {
+        b++;
+    }
+    si (b >= linea.mensura)
+    {
+        *finis = linea.mensura;
+        redde _valor(NIHIL, "");
+    }
+    *finis = b + I;
+    redde chorda_sectio(linea, a + I, b);
+}
+
+interior b32
+_littera_nominis (
+    i8 c)
+{
+    redde (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+        || (c >= '0' && c <= '9') || c == '_';
+}
+
+/* nomen integrum in textu capitis stat? */
+interior b32
+_nomen_continet (
+    chorda textus,
+    chorda titulus)
+{
+    i32 i;
+
+    per (i = ZEPHYRUM; i + titulus.mensura <= textus.mensura; i++)
+    {
+        si (   textus.datum[i] == titulus.datum[ZEPHYRUM]
+            && memcmp(textus.datum + i, titulus.datum,
+                (memoriae_index)titulus.mensura) == ZEPHYRUM
+            && (i == ZEPHYRUM || !_littera_nominis(textus.datum[i - I]))
+            && (   i + titulus.mensura == textus.mensura
+                || !_littera_nominis(
+                    textus.datum[i + titulus.mensura])))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+interior vacuum
+_conspectus_vitium (
+            StrataOpus* o,
+                chorda  via,
+                   i32  linea,
+    constans character* ante,
+                chorda  medium,
+    constans character* post)
+{
+    ChordaAedificator* a = chorda_aedificator_creare(o->piscina,
+        (memoriae_index)CXXVIII);
+
+    chorda_aedificator_appendere_literis(a, ante);
+    chorda_aedificator_appendere_chorda(a, medium);
+    chorda_aedificator_appendere_literis(a, post);
+    _vitium(o, STRATA_CONSPECTUS, via, linea, a);
+}
+
+/* exemplum ordinis: functio quaeque vocata in capite moduli est; sine
+ * functione, nomen primum. Modulus sine capite non iudicatur */
+interior vacuum
+_exemplum_iudicare (
+                 StrataOpus* o,
+    constans UnitatesSutura* sutura,
+                     chorda  via,
+                        i32  linea,
+                     chorda  titulus,
+                     chorda  exemplum)
+{
+    constans character* constans RADICES[] = { "include/", "lib/" };
+                         chorda caput;
+                            b32 lectum   = FALSUM;
+                            b32 functio  = FALSUM;
+                         chorda primum   = _valor(NIHIL, "");
+                            i32 i;
+                            i32 initium;
+
+    per (i = ZEPHYRUM; i < II && !lectum; i++)
+    {
+        ChordaAedificator* a = chorda_aedificator_creare(o->piscina,
+            (memoriae_index)CXXVIII);
+
+        chorda_aedificator_appendere_literis(a, RADICES[i]);
+        chorda_aedificator_appendere_chorda(a, titulus);
+        chorda_aedificator_appendere_literis(a, ".h");
+        lectum = sutura->plagulam_legere(sutura->datum,
+            chorda_aedificator_finire(a), o->piscina, &caput);
+    }
+    si (!lectum)
+    {
+        redde;
+    }
+    per (i = ZEPHYRUM; i < exemplum.mensura; i++)
+    {
+        chorda verbum;
+
+        si (!_littera_nominis(exemplum.datum[i]))
+        {
+            perge;
+        }
+        initium = i;
+        dum (   i < exemplum.mensura
+             && _littera_nominis(exemplum.datum[i]))
+        {
+            i++;
+        }
+        verbum = chorda_sectio(exemplum, initium, i);
+        si (primum.mensura == ZEPHYRUM)
+        {
+            primum = verbum;
+        }
+        si (i < exemplum.mensura && exemplum.datum[i] == '(')
+        {
+            functio = VERUM;
+            si (!_nomen_continet(caput, verbum))
+            {
+                _conspectus_vitium(o, via, linea, "exemplum '", verbum,
+                    "' vocat, quod in capite moduli non est");
+            }
+        }
+    }
+    si (   !functio
+        && (   primum.mensura == ZEPHYRUM
+            || !_nomen_continet(caput, primum)))
+    {
+        _conspectus_vitium(o, via, linea, "exemplum moduli ", titulus,
+            " nihil ex capite eius nominat");
+    }
+}
+
+/* ordo tabulae: "| `modulus` | quid agat | `exemplum` |" */
+interior vacuum
+_ordinem_iudicare (
+                 StrataOpus* o,
+    constans UnitatesSutura* sutura,
+                     chorda  via,
+                        i32  numerus,
+                     chorda  linea,
+                     chorda  stratum,
+                     chorda  familia)
+{
+              i32  finis;
+           chorda  titulus = _codex_proximus(linea, ZEPHYRUM, &finis);
+           chorda  exemplum;
+           vacuum* inventus;
+    StrataModulus* m;
+
+    si (!tabula_dispersa_invenire(o->tabula, titulus, &inventus))
+    {
+        _conspectus_vitium(o, via, numerus, "modulus ", titulus,
+            " non declaratus est");
+        redde;
+    }
+    m = (StrataModulus*)inventus;
+    si (m->monstratus)
+    {
+        _conspectus_vitium(o, via, numerus, "modulus ", titulus,
+            " bis scriptus");
+        redde;
+    }
+    m->monstratus = VERUM;
+    si (   !chorda_aequalis(m->stratum->titulus, stratum)
+        || !chorda_aequalis(m->familia->titulus, familia))
+    {
+        _conspectus_vitium(o, via, numerus, "modulus ", titulus,
+            " sub strato aut familia aliena stat");
+    }
+    exemplum = _codex_proximus(linea, finis, &finis);
+    _exemplum_iudicare(o, sutura, via, numerus, titulus, exemplum);
+}
+
+interior vacuum
+_conspectum_legere (
+                 StrataOpus* o,
+    constans UnitatesSutura* sutura,
+                     chorda  via)
+{
+    chorda textus;
+    chorda stratum = _valor(NIHIL, "");
+    chorda familia = _valor(NIHIL, "");
+       i32 numerus = I;
+       i32 initium = ZEPHYRUM;
+       i32 i;
+       i32 finis;
+
+    si (!sutura->plagulam_legere(sutura->datum, via, o->piscina,
+            &textus))
+    {
+        _conspectus_vitium(o, via, ZEPHYRUM, "conspectus ", via,
+            " abest");
+        redde;
+    }
+    per (i = ZEPHYRUM; i <= textus.mensura; i++)
+    {
+        chorda linea;
+
+        si (i < textus.mensura && textus.datum[i] != '\n')
+        {
+            perge;
+        }
+        linea = chorda_sectio(textus, initium, i);
+        si (chorda_incipit(linea, chorda_ex_literis("### `",
+                o->piscina)))
+        {
+            familia = _codex_proximus(linea, ZEPHYRUM, &finis);
+        }
+        alioquin si (chorda_incipit(linea, chorda_ex_literis("## `",
+                     o->piscina)))
+        {
+            stratum = _codex_proximus(linea, ZEPHYRUM, &finis);
+        }
+        alioquin si (chorda_incipit(linea, chorda_ex_literis("| `",
+                     o->piscina)))
+        {
+            _ordinem_iudicare(o, sutura, via, numerus, linea, stratum,
+                familia);
+        }
+        initium = i + I;
+        numerus++;
+    }
+}
+
+/* conspectus quisque semel legitur, deinde moduli strati eius quos
+ * nemo monstravit nominantur */
+interior vacuum
+_conspectus_iudicare (
+                 StrataOpus* o,
+    constans UnitatesSutura* sutura)
+{
+    i32 i;
+    i32 j;
+
+    per (i = ZEPHYRUM; i < xar_numerus(o->strata); i++)
+    {
+        StrataStratum* s = *(StrataStratum**)xar_obtinere(o->strata,
+            i);
+                  b32 lectus = s->conspectus.mensura == ZEPHYRUM;
+
+        per (j = ZEPHYRUM; j < i && !lectus; j++)
+        {
+            lectus = chorda_aequalis(s->conspectus,
+                (*(StrataStratum**)xar_obtinere(o->strata, j))
+                    ->conspectus);
+        }
+        si (!lectus)
+        {
+            _conspectum_legere(o, sutura, s->conspectus);
+        }
+    }
+    per (i = ZEPHYRUM; i < xar_numerus(o->moduli); i++)
+    {
+        StrataModulus* m = *(StrataModulus**)xar_obtinere(o->moduli,
+            i);
+
+        si (   m->stratum->conspectus.mensura > ZEPHYRUM
+            && !m->monstratus)
+        {
+            _conspectus_vitium(o, m->stratum->conspectus, ZEPHYRUM,
+                "modulus ", m->titulus, " in conspectu abest");
+        }
+    }
+}
+
 StrataIudicium*
 strata_iudicare (
     constans UnitatesSutura* sutura,
@@ -1219,6 +1512,7 @@ strata_iudicare (
         redde NIHIL;
     }
     _vana_iudicare(&o);
+    _conspectus_iudicare(&o, sutura);
     o.iudicium->moduli = xar_numerus(o.moduli);
     redde o.iudicium;
 }
@@ -1243,6 +1537,8 @@ strata_vitii_titulus (
             redde "usus-vanus";
         casus STRATA_MODULUS_ABSENS:
             redde "modulus-absens";
+        casus STRATA_CONSPECTUS:
+            redde "conspectus";
         ordinarius:
             redde "ignotum";
     }

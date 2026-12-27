@@ -17,6 +17,14 @@
  *   - exceptio, usus, modulus declaratus cui nihil verum respondet
  *     vitium est: index solum minuitur.
  *
+ *   - stratum cum conspectus="VIA" documentum pro homine habet:
+ *     modulus quisque eius semel ibi stat, sub strato et familia
+ *     suis, et exemplum functiones vocat quae in capite sunt.
+ *
+ * CONSPECTUS (Markdown): '## `stratum`', '### `familia`', et ordo
+ *   | `modulus` | quid agat | `exemplum(...)` |
+ * Cetera documenti libera sunt.
+ *
  * MODULUS = basis plagulae: include/X.h, lib/X.h, lib/X.c, lib/X.m et
  * partes hospitum (lib/X_windows.c ... per <partes suffixa=>).
  *
@@ -57,7 +65,9 @@ nomen enumeratio {
     STRATA_OBSCURA,          /* #include per macrum */
     STRATA_EXCEPTIO_VANA,        /* exceptio cui nihil respondet */
     STRATA_USUS_VANUS,           /* utitur= cui nihil respondet */
-    STRATA_MODULUS_ABSENS        /* declaratus sine plagula */
+    STRATA_MODULUS_ABSENS,       /* declaratus sine plagula */
+    STRATA_CONSPECTUS            /* documentum a declaratione aut
+                                  * capite discrepat */
 } StrataVitiumGenus;
 
 nomen structura {

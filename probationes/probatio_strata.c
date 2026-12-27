@@ -428,6 +428,83 @@ _sectio_recusatio (
     CONTINET(causa, "include/saxum.h");
 }
 
+#define CONSPECTUS_RECTUS \
+    "# Titulus\n\n## `nucleus`\n\n### `statua`\n\n" \
+    "| Modulus | Quid | Exemplum |\n|---|---|---|\n" \
+    "| `statua` | simulacrum | `statua_ponere(&s, x)` |\n"
+#define CAPUT_STATUAE \
+    "#include \"radix.h\"\nvacuum\nstatua_ponere (\n    s32 x);\n"
+
+/* arbor cuius nucleus documentum habet */
+interior constans StrataVitium*
+_conspectus_vitium_unum (
+        CredoContextus* c,
+    constans character* documentum,
+                   i32  linea)
+{
+    hic_manens constans character DECLARATA[] =
+        "<strata><stratum titulus=\"systema\">"
+        "<familia titulus=\"radix\" moduli=\"radix\"/></stratum>"
+        "<stratum titulus=\"nucleus\" conspectus=\"docs/index.md\">"
+        "<familia titulus=\"statua\" moduli=\"statua\"/></stratum>"
+        "</strata>";
+    ArborFicta a;
+        chorda causa;
+
+    _arborem_parare(&a, DECLARATA);
+    _ponere(&a, "include/statua.h", CAPUT_STATUAE);
+    _ponere(&a, "docs/index.md", documentum);
+    si (linea == MXXIV)   /* sanum exspectatur */
+    {
+        StrataIudicium* j = _iudicare(&a, c->piscina, &causa);
+
+        CREDO_NON_NIHIL(j);
+        CREDO_AEQUALIS_I32(xar_numerus(j->vitia), ZEPHYRUM);
+        redde NIHIL;
+    }
+    redde _vitium_unum(_iudicare(&a, c->piscina, &causa),
+        STRATA_CONSPECTUS, "docs/index.md", linea);
+}
+
+interior vacuum
+_sectio_conspectus (
+    CredoContextus* c)
+{
+    constans StrataVitium* v;
+
+    CREDO_GRADUS("documentum rectum; systema non poscitur");
+    (vacuum)_conspectus_vitium_unum(c, CONSPECTUS_RECTUS, MXXIV);
+
+    CREDO_GRADUS("modulus abest");
+    v = _conspectus_vitium_unum(c, "## `nucleus`\n", ZEPHYRUM);
+    CONTINET(v->causa, "statua in conspectu abest");
+
+    CREDO_GRADUS("modulus bis scriptus");
+    v = _conspectus_vitium_unum(c, CONSPECTUS_RECTUS
+        "| `statua` | iterum | `statua_ponere(x)` |\n", X);
+    CONTINET(v->causa, "bis scriptus");
+
+    CREDO_GRADUS("modulus ignotus");
+    v = _conspectus_vitium_unum(c, CONSPECTUS_RECTUS
+        "| `sttua` | error scripturae | `statua_ponere(x)` |\n", X);
+    CONTINET(v->causa, "sttua non declaratus");
+
+    CREDO_GRADUS("sub familia aliena");
+    v = _conspectus_vitium_unum(c, "## `nucleus`\n### `radix`\n"
+        "| `statua` | simulacrum | `statua_ponere(x)` |\n", III);
+    CONTINET(v->causa, "aliena");
+
+    CREDO_GRADUS("exemplum functionem quae abiit vocat");
+    v = _conspectus_vitium_unum(c, "## `nucleus`\n### `statua`\n"
+        "| `statua` | simulacrum | `statua_pone(x)` |\n", III);
+    CONTINET(v->causa, "statua_pone");
+
+    CREDO_GRADUS("ordo sine exemplo");
+    v = _conspectus_vitium_unum(c, "## `nucleus`\n### `statua`\n"
+        "| `statua` | simulacrum | |\n", III);
+    CONTINET(v->causa, "nihil ex capite");
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "lectio", _sectio_lectio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "licita", _sectio_licita, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -436,6 +513,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "exceptio", _sectio_exceptio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "usus", _sectio_usus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "conspectus", _sectio_conspectus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "recusatio", _sectio_recusatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

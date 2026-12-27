@@ -8,7 +8,8 @@
 
      MODULUS NOVUS: si declaratus eum includit, locum hic accipere
      debet - aliter iudex cadit et eum nominat. Bibliotheca generalis
-     nova: verbum unum in strato 'systema'.
+     nova: verbum unum in strato 'systema'. In ceteris stratis ordo
+     quoque in docs/ginger-ale.md (conspectus=): iudex eum poscit.
 
      In strato 'supellex' familia familiam aliam solum includit si
      utitur= eam nominat.
@@ -49,7 +50,7 @@
              moduli="sonus sonus_wav sonitus tibia"/>
   </stratum>
 
-  <stratum titulus="nucleus"
+  <stratum titulus="nucleus" conspectus="docs/ginger-ale.md"
            descriptio="machina ipsa: pictura, statuae, sonus, moderamen, opera">
     <familia titulus="constitutio"
              descriptio="tabula communis: valores declarati, strata, editiones, acta"
@@ -80,6 +81,7 @@
   </stratum>
 
   <stratum titulus="supellex" familiae="declarandae"
+           conspectus="docs/ginger-ale.md"
            descriptio="partes ludis pluribus utiles: mundus, terrenum, genitores, saxa, caelum">
     <familia titulus="mundus" moduli="mundus mundus_locus mundus_ostia
                                                scaena_titulus
@@ -124,7 +126,7 @@
     <familia titulus="textura_genita" moduli="textura_genita" utitur="fixus"/>
   </stratum>
 
-  <stratum titulus="ludus" descriptio="ambulator: ludus unus et quae eius sola sunt">
+  <stratum titulus="ludus" conspectus="docs/ginger-ale.md" descriptio="ambulator: ludus unus et quae eius sola sunt">
     <familia titulus="castella"
              moduli="castella castella_herbae castella_materia castella_situs
                      castella_statua castella_terra muri muri_aureum

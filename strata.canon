@@ -30,6 +30,9 @@
     <liberum nomen="familia" minimum="1"/>
     <attributum nomen="titulus"    genus="nomen" necessarium="verum"/>
     <attributum nomen="descriptio" genus="textus"/>
+    <attributum nomen="conspectus" genus="textus"
+      nota="via documenti Markdown quod omnes modulos strati
+            monstrat (include/strata.h, CONSPECTUS)"/>
     <attributum nomen="familiae"   genus="nomen"
       nota="declarandae: usus inter familias strati huius utitur=
             poscunt"/>
