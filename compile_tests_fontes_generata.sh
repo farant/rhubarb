@@ -516,6 +516,7 @@ declare -a SOURCE_FILES=(
     "lib/sonoritas.c"
     "lib/sonus.c"
     "lib/sonus_ambiens.c"
+    "lib/sonus_brevis.c"
     "lib/sonus_loci.c"
     "lib/sonus_terrae.c"
     "lib/sonus_wav.c"
