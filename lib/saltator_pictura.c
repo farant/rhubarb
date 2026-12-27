@@ -2,6 +2,7 @@
 
 #include "saltator_pictura.h"
 #include "sors.h"
+#include "statua_mensura.h"
 #include "statua_structor.h"
 #include "stereometria.h"
 #include <math.h>
@@ -70,31 +71,8 @@ _capsam_struere (
                f32  altitudo,
                f32  profunditas)
 {
-    hic_manens constans i8 facies[VI][IV] = {
-        { 0, 1, 3, 2 }, { 4, 5, 7, 6 }, { 0, 1, 5, 4 }, { 2, 3, 7, 6 },
-        { 0, 2, 6, 4 }, { 1, 3, 7, 5 }
-    };
-    StereometriaVector anguli[VIII];
-    StereometriaVector medium = stereometria_vector(0.0f,
-        y + altitudo * 0.5f, 0.0f);
-                   i32 k;
-
-    per (k = ZEPHYRUM; k < VIII; k++)
-    {
-        anguli[k] = stereometria_vector(
-            (k & I ? 0.5f : -0.5f) * latitudo,
-            y + (k & II ? altitudo : 0.0f),
-            (k & IV ? 0.5f : -0.5f) * profunditas);
-    }
-    per (k = ZEPHYRUM; k < VI; k++)
-    {
-        constans i8* f = facies[k];
-
-        statua_structor_triangulum(s, materia, anguli[f[ZEPHYRUM]],
-            anguli[f[I]], anguli[f[II]], medium, NIHIL);
-        statua_structor_triangulum(s, materia, anguli[f[ZEPHYRUM]],
-            anguli[f[II]], anguli[f[III]], medium, NIHIL);
-    }
+    statua_structor_capsa(s, materia, stereometria_vector(0.0f, y,
+        0.0f), stereometria_vector(latitudo, altitudo, profunditas));
 }
 
 /* pyramis basis quadratae */
@@ -313,80 +291,17 @@ _personam_struere (
     redde statua_structor_finire(s);
 }
 
-interior s32
-_cyclum_invenire (
-       constans Statua* statua,
-    constans character* fragmentum)
-{
-    i32 longitudo = (i32)strlen(fragmentum);
-    i32 k;
-    i32 j;
-
-    per (k = ZEPHYRUM; k < statua->cyclorum; k++)
-    {
-        chorda t = statua->cycli[k].titulus;
-
-        per (j = ZEPHYRUM; j + longitudo <= t.mensura; j++)
-        {
-            si (memcmp(t.datum + j, fragmentum, longitudo) == ZEPHYRUM)
-            {
-                redde (s32)k;
-            }
-        }
-    }
-    redde -I;
-}
-
-interior StereometriaVector
-_verticem (
-    constans Statua* statua,
-                i32  index)
-{
-    constans f32* p = &statua->positiones[statua->indices[index] * III];
-
-    redde stereometria_vector(p[ZEPHYRUM], p[I], p[II]);
-}
-
 /* extensio verticalis in quiete: reticuli omnes per nodos suos */
 interior vacuum
 _personam_metiri (
     SaltatorPictura* p)
 {
-        constans Statua* statua   = p->persona.statua;
-     StereometriaVector  q;
-                    f32  minimum = 1.0e9f;
-                    f32  maximum = -1.0e9f;
-                    i32  n;
-                    i32  k;
-                    i32  i;
+    StatuaMensura m;
 
-    per (n = ZEPHYRUM; n < statua->nodorum; n++)
-    {
-        constans StatuaRete* rete;
-
-        si (statua->nodi[n].rete < ZEPHYRUM)
-        {
-            perge;
-        }
-        rete = &statua->retia[statua->nodi[n].rete];
-        per (k = rete->pars_prima; k < rete->pars_prima + rete->partium;
-            k++)
-        {
-            constans StatuaPars* pars = &statua->partes[k];
-
-            per (i = ZEPHYRUM; i < pars->indicum; i++)
-            {
-                q = stereometria_punctum_transformare(
-                    p->persona.matrices[n], _verticem(statua,
-                    pars->index_primus + i), NIHIL);
-                minimum = q.y < minimum ? q.y : minimum;
-                maximum = q.y > maximum ? q.y : maximum;
-            }
-        }
-    }
-    p->pes    = maximum > minimum ? minimum : 0.0f;
-    p->scala  = maximum > minimum
-        ? PERSONAE_ALTITUDO / (maximum - minimum) : 1.0f;
+    (vacuum)statua_mensuram_capere(p->persona.statua,
+        p->persona.matrices, &m);
+    p->pes    = m.minimum.y;
+    p->scala  = statua_scala_ad_altitudinem(&m, PERSONAE_ALTITUDO);
 }
 
 SaltatorPictura*
@@ -439,14 +354,14 @@ saltator_pictura_creare (
     p->sphaerae = NIHIL;     /* cycli partes movent: sphaerae quietis
                               * fallerent */
     _personam_metiri(p);
-    p->cycli[CYCLUS_QUIES]   = _cyclum_invenire(p->persona.statua,
-        "idle");
-    p->cycli[CYCLUS_CURSUS]  = _cyclum_invenire(p->persona.statua,
-        "run");
-    p->cycli[CYCLUS_SALTUS]  = _cyclum_invenire(p->persona.statua,
-        "jump_takeoff");
-    p->cycli[CYCLUS_LAPSUS]  = _cyclum_invenire(p->persona.statua,
-        "fall");
+    p->cycli[CYCLUS_QUIES]   = statua_cyclum_invenire(p->persona.statua,
+        "idle", NIHIL);
+    p->cycli[CYCLUS_CURSUS]  = statua_cyclum_invenire(p->persona.statua,
+        "run", NIHIL);
+    p->cycli[CYCLUS_SALTUS]  = statua_cyclum_invenire(p->persona.statua,
+        "jump_takeoff", NIHIL);
+    p->cycli[CYCLUS_LAPSUS]  = statua_cyclum_invenire(p->persona.statua,
+        "fall", NIHIL);
     p->gyrus = PI * 0.5f;
     redde p;
 }

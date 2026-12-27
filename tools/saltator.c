@@ -38,7 +38,7 @@
 #include "captura.h"
 #include "chorda.h"
 #include "constitutio.h"
-#include "constitutio_lectio.h"
+#include "constitutio_additamenta.h"
 #include "delineare_mandata.h"
 #include "filum.h"
 #include "horologium_ludi.h"
@@ -111,9 +111,9 @@ nomen structura {
          Constitutio* tabula;
     SaltatorFenestra  fenestra;
      SaltatorPictura* pictura;
-        SaltatorActa  acta;
+            ActaLudi  acta;
                  b32  acta_dantur;
-        SaltatorActa  inscripta;
+            ActaLudi  inscripta;
                  b32  inscribitur;
       HorologiumLudi  tempus;
          PassusFixus  passus;         /* indices capturarum */
@@ -290,10 +290,8 @@ _tabulam_parare (
                Cursus* cursus,
     constans Optiones* o)
 {
-    ConstitutioPlagula  plagulae[ADDITAMENTA_MAXIMA];
       ConstitutioCausa  causa;
                    Xar* vitia;
-                   Xar* instituta;
                    b32  bene;
                    i32  k;
 
@@ -304,38 +302,16 @@ _tabulam_parare (
     {
         redde FALSUM;
     }
-    si (o->additamentorum == ZEPHYRUM)
-    {
-        redde VERUM;
-    }
-    per (k = ZEPHYRUM; k < o->additamentorum; k++)
-    {
-        plagulae[k].via     = o->additamenta[k];
-        plagulae[k].textus  = filum_legere_totum(o->additamenta[k],
-            cursus->piscina);
-    }
-    bene = constitutio_plagulas_instituere(cursus->tabula, plagulae,
-        o->additamentorum, cursus->piscina, &vitia, &instituta);
+    vitia = xar_creare(cursus->piscina, (i32)magnitudo(chorda));
+    bene = constitutio_additamenta_onerare(cursus->tabula,
+        o->additamenta,
+        o->additamentorum, cursus->piscina, vitia);
     per (k = ZEPHYRUM; k < xar_numerus(vitia); k++)
     {
         constans chorda* v = (constans chorda*)xar_obtinere(vitia, k);
 
         fprintf(stderr, "saltator: %.*s\n", (integer)v->mensura,
             (constans character*)v->datum);
-    }
-    per (k = ZEPHYRUM; bene && k < xar_numerus(instituta); k++)
-    {
-        constans ConstitutioInstitutum* x = (constans
-            ConstitutioInstitutum*)xar_obtinere(instituta, k);
-
-        si (   x->est_additamentum
-            && !constitutio_additamentum_hoc_cursu_ponere(
-                cursus->tabula, chorda_ut_cstr(x->titulus,
-                cursus->piscina), VERUM, &causa))
-        {
-            fprintf(stderr, "saltator: %s: %s\n", x->via, causa.textus);
-            bene = FALSUM;
-        }
     }
     (vacuum)constitutio_ligata_scribere(cursus->tabula, VERUM);
     redde bene;
@@ -418,7 +394,7 @@ _acta_legere (
     }
     textus = filum_legere_totum(o->acta, cursus->piscina);
     si (   !saltator_acta_creare(&cursus->acta, cursus->piscina)
-        || !saltator_acta_legere(&cursus->acta, textus, &linea)
+        || !acta_ludi_legere(&cursus->acta, textus, &linea)
         || cursus->acta.gradus == ZEPHYRUM)
     {
         fprintf(stderr, "saltator: %s: not a readable run\n", o->acta);
@@ -447,13 +423,13 @@ _inscriptionem_incipere (
     }
     per (k = I; k < e->numerus; k++)
     {
-        bene = bene && saltator_acta_editionem_addere(
+        bene = bene && acta_ludi_iussum_addere(
             &cursus->inscripta, chorda_ut_cstr(e->lineae[k],
             cursus->piscina));
     }
     per (k = e->nunc + I; k < e->numerus; k++)
     {
-        bene = bene && saltator_acta_editionem_addere(
+        bene = bene && acta_ludi_iussum_addere(
             &cursus->inscripta, "revoca");
     }
     cursus->inscribitur = bene;
@@ -520,7 +496,7 @@ _edere (
         || !saltator_pictura_campum_mutare(cursus->pictura,
             cursus->fenestra.pro.sp, campus);
     saltator_visus_capere(&cursus->ludus, &cursus->prior);
-    si (   cursus->inscribitur && !saltator_acta_editionem_addere(
+    si (   cursus->inscribitur && !acta_ludi_iussum_addere(
         &cursus->inscripta, linea))
     {
         fprintf(stderr, "saltator: recording is full\n");
@@ -897,7 +873,7 @@ _gradum_agere (
     memset(&v, ZEPHYRUM, magnitudo(v));
     si (cursus->acta_dantur)
     {
-        dum ((linea = saltator_acta_editio(&cursus->acta)) != NIHIL)
+        dum ((linea = acta_ludi_iussum(&cursus->acta)) != NIHIL)
         {
             si (!_edere(cursus, linea, &sublatus))
             {
@@ -1009,9 +985,12 @@ _ansa_vera (
                Cursus* cursus,
     constans Optiones* o)
 {
-    s64 reliquum = ZEPHYRUM;
-    s64 ms;
-    i32 gradus;
+    GradusAequi aequi;
+            s64 ms;
+            i32 gradus;
+
+    gradus_aequi_initiare(&aequi, SALTATOR_GRADUS_PER_SECUNDAM,
+        GRADUS_PER_QUADRUM);
 
     horologium_ludi_initiare(&cursus->tempus, NIHIL, IV, NIHIL);
     horologium_ludi_incipere(&cursus->tempus, ZEPHYRUM);
@@ -1023,19 +1002,21 @@ _ansa_vera (
                 (Mora)horologium_ludi_mora(&cursus->tempus));
             perge;
         }
-        reliquum = cursus->pausa ? ZEPHYRUM
-            : reliquum + ms * SALTATOR_GRADUS_PER_SECUNDAM;
-        per (gradus = ZEPHYRUM; reliquum >= 1000
-            && gradus < GRADUS_PER_QUADRUM; gradus++)
+        si (cursus->pausa)
+        {
+            aequi.reliquum  = ZEPHYRUM;
+            gradus          = ZEPHYRUM;
+        }
+        alioquin
+        {
+            gradus = gradus_aequi_quot(&aequi, ms);
+        }
+        per (; gradus > ZEPHYRUM; gradus--)
         {
             (vacuum)_gradum_agere(cursus);
-            reliquum -= 1000;
         }
-        /* machina tarda aut fenestra tracta: tempus amissum non
-         * recuperatur */
-        reliquum = reliquum >= 1000 ? ZEPHYRUM : reliquum;
         _pingere(cursus, cursus->pausa ? 1.0f
-            : (f32)reliquum / 1000.0f);
+            : gradus_aequi_pars(&aequi));
         rogationes_curare(&cursus->rogationes);
         cursus->quadra++;
         si (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
@@ -1065,7 +1046,7 @@ _viam_quaerere (
         fprintf(stderr, "saltator: no way to the goal found\n");
         redde I;
     }
-    si (!filum_scribere(o->viam, saltator_acta_scribere(&cursus->acta,
+    si (!filum_scribere(o->viam, acta_ludi_scribere(&cursus->acta,
         cursus->piscina)))
     {
         fprintf(stderr, "saltator: cannot write %s\n", o->viam);
@@ -1125,7 +1106,7 @@ _ludere (
         rogationes_claudere(&cursus->rogationes);
     }
     si (   o->inscribe && !filum_scribere(o->inscribe,
-        saltator_acta_scribere(&cursus->inscripta, cursus->piscina)))
+        acta_ludi_scribere(&cursus->inscripta, cursus->piscina)))
     {
         fprintf(stderr, "saltator: cannot write %s\n", o->inscribe);
         cursus->fractum = VERUM;

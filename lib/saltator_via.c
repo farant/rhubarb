@@ -138,7 +138,7 @@ interior vacuum
 _acta_implere (
     constans Quaesitio* q,
                    i32  finis,
-          SaltatorActa* acta)
+              ActaLudi* acta)
 {
     hic_manens constans i32  limes    = STATUS_MAXIMI;
                         i32* ordo     = q->acervus;    /* iam vacat */
@@ -170,7 +170,7 @@ saltator_via_quaerere (
     constans SaltatorCampus* campus,
      constans SaltatorMores* mores,
                     Piscina* piscina,
-               SaltatorActa* acta,
+                   ActaLudi* acta,
                         i32* status_visi)
 {
         Quaesitio  q;

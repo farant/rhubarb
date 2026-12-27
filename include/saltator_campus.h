@@ -37,7 +37,7 @@
 
 #define SALTATOR_RES_MAXIMAE    512u
 #define SALTATOR_ID_MAXIMUM     XXXII    /* cum fine */
-#define SALTATOR_CAUSA_MAXIMA   CC
+#define SALTATOR_CAUSA_MAXIMA   CC     /* STML_STRICTE_CAUSA */
 #define SALTATOR_LOCUS_MAXIMUS  4000.0f
 
 nomen enumeratio {

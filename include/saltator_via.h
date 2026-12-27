@@ -24,7 +24,7 @@ saltator_via_quaerere (
     constans SaltatorCampus* campus,
      constans SaltatorMores* mores,
                     Piscina* piscina,
-               SaltatorActa* acta,
+                   ActaLudi* acta,
                         i32* status_visi);
 
 #endif /* SALTATOR_VIA_H */

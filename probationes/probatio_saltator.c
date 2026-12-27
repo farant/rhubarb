@@ -101,7 +101,7 @@ _sectio_campus (
 
     CREDO_GRADUS("prava recusantur cum linea et causa");
     CREDO_VERUM(_recusatur(c, "<res id=\"m\" genus=\"nummus\" x=\"0\""
-        " y=\"0\"/>", "line 4: id used twice 'm'"));
+        " y=\"0\"/>", "line 4: <res> id used twice 'm'"));
     CREDO_VERUM(_recusatur(c, "<res id=\"9a\" genus=\"nummus\" x=\"0\""
         " y=\"0\"/>", "needs an id"));
     CREDO_VERUM(_recusatur(c, "<res id=\"a\" genus=\"nubes\" x=\"0\""
@@ -412,7 +412,7 @@ interior i32
 _iterare (
               SaltatorLudus* ludus,
     constans SaltatorCampus* campus,
-               SaltatorActa* acta)
+                   ActaLudi* acta)
 {
        SaltatorMores mores = saltator_mores_ordinarii();
     SaltatorVoluntas v;
@@ -438,8 +438,8 @@ _sectio_acta (
           piscina_allocare_ordinatum(c->piscina, magnitudo(*ludus),
               VIII);
       SaltatorMores mores = saltator_mores_ordinarii();
-       SaltatorActa acta;
-       SaltatorActa relecta;
+           ActaLudi acta;
+           ActaLudi relecta;
              chorda textus;
                 i32 linea;
                 i32 visi;
@@ -451,7 +451,7 @@ _sectio_acta (
         c->piscina), c->piscina, campus));
 
     CREDO_GRADUS("acta commissa campum perficiunt");
-    CREDO_NECESSE(saltator_acta_legere(&acta, filum_legere_totum(
+    CREDO_NECESSE(acta_ludi_legere(&acta, filum_legere_totum(
         VIA_ACTA, c->piscina), &linea));
     prius = _iterare(ludus, campus, &acta);
     CREDO_VERUM(ludus->vicit);
@@ -462,16 +462,16 @@ _sectio_acta (
     CREDO_AEQUALIS_I32(_iterare(ludus, campus, &acta), prius);
 
     CREDO_GRADUS("scripta et relecta: eadem");
-    textus = saltator_acta_scribere(&acta, c->piscina);
-    CREDO_VERUM(saltator_acta_legere(&relecta, textus, &linea));
+    textus = acta_ludi_scribere(&acta, c->piscina);
+    CREDO_VERUM(acta_ludi_legere(&relecta, textus, &linea));
     CREDO_AEQUALIS_I32(relecta.gradus, acta.gradus);
     CREDO_AEQUALIS_I32(_iterare(ludus, campus, &relecta), prius);
 
     CREDO_GRADUS("linea prava nominatur");
-    CREDO_FALSUM(saltator_acta_legere(&relecta, chorda_ex_literis(
+    CREDO_FALSUM(acta_ludi_legere(&relecta, chorda_ex_literis(
         "# ita\n5 100 saltus\n5 200\n", c->piscina), &linea));
     CREDO_AEQUALIS_I32(linea, III);
-    CREDO_FALSUM(saltator_acta_legere(&relecta, chorda_ex_literis(
+    CREDO_FALSUM(acta_ludi_legere(&relecta, chorda_ex_literis(
         "5 100 vola\n", c->piscina), &linea));
 
     CREDO_GRADUS("via ipsa inveniri potest: campus perfici potest");
@@ -619,8 +619,8 @@ _sectio_editio (
 
     CREDO_GRADUS("editio in actis scribitur et legitur");
     {
-              SaltatorActa  a;
-              SaltatorActa  b;
+                  ActaLudi  a;
+                  ActaLudi  b;
                     chorda  textus;
                        i32  linea;
         constans character* editio;
@@ -629,21 +629,21 @@ _sectio_editio (
             && saltator_acta_creare(&b, c->piscina));
         v.x = 1.0f;
         (vacuum)saltator_acta_addere(&a, &v);
-        (vacuum)saltator_acta_editionem_addere(&a, "move n 1 2");
-        (vacuum)saltator_acta_editionem_addere(&a, "revoca");
+        (vacuum)acta_ludi_iussum_addere(&a, "move n 1 2");
+        (vacuum)acta_ludi_iussum_addere(&a, "revoca");
         (vacuum)saltator_acta_addere(&a, &v);
-        textus = saltator_acta_scribere(&a, c->piscina);
+        textus = acta_ludi_scribere(&a, c->piscina);
         CREDO_VERUM(chorda_aequalis_literis(textus,
             "1 100\n! move n 1 2\n! revoca\n1 100\n"));
-        CREDO_VERUM(saltator_acta_legere(&b, textus, &linea));
+        CREDO_VERUM(acta_ludi_legere(&b, textus, &linea));
         CREDO_AEQUALIS_I32(b.gradus, II);
-        CREDO_VERUM(saltator_acta_editio(&b) == NIHIL);
+        CREDO_VERUM(acta_ludi_iussum(&b) == NIHIL);
         CREDO_VERUM(saltator_acta_proxima(&b, &v));
-        editio = saltator_acta_editio(&b);
+        editio = acta_ludi_iussum(&b);
         CREDO_VERUM(editio && strcmp(editio, "move n 1 2") == ZEPHYRUM);
-        editio = saltator_acta_editio(&b);
+        editio = acta_ludi_iussum(&b);
         CREDO_VERUM(editio && strcmp(editio, "revoca") == ZEPHYRUM);
-        CREDO_VERUM(saltator_acta_editio(&b) == NIHIL);
+        CREDO_VERUM(acta_ludi_iussum(&b) == NIHIL);
         CREDO_VERUM(saltator_acta_proxima(&b, &v));
         CREDO_FALSUM(saltator_acta_proxima(&b, &v));
     }
