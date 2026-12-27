@@ -8,7 +8,7 @@
  * ACTIONES: tabula una claves et bullas ad actiones ligat. Actio
  * TENETUR dum ligamen ullum eius tenetur; ICTUS manet donec legitur,
  * ergo ictus brevior quadro non perit. Baculus sinister ut directio.
- * Focus amissus omnia liberat.
+ * Focus amissus omnia liberat, et moderamen sine foco tacet.
  */
 #ifndef SALTATOR_FENESTRA_H
 #define SALTATOR_FENESTRA_H
@@ -49,6 +49,9 @@ nomen structura {
                b32  tentae[SALTATOR_LIGAMINA_MAXIMA];
                b32  ictus[SALTATOR_ACTIONES];
                b32  focus_amissus;   /* ab ultima lectione */
+               b32  in_fronte;       /* focum habet: systema
+                                      * moderamen etiam post alias
+                                      * fenestras legit */
                b32  initus;          /* FALSUM: claves negleguntur */
 } SaltatorFenestra;
 

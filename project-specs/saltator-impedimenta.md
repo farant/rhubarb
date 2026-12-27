@@ -34,6 +34,13 @@ without.
   wants "look at this point from there"; it had to work out the height
   itself.
 
+## Found on the way
+
+- **A gamepad reaches a game that is not in front.** Windows gives the
+  state of the controller to every program. `saltator` ignores it
+  without focus; the walker does not check. The gate belongs in the
+  shared action table.
+
 ## Not there yet
 
 - No sound: place and animal sounds are walker or world code. A jump, a

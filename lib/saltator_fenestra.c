@@ -95,7 +95,7 @@ _moderamen_curare (
     dum (moderamen_anulus_haurire(&f->moderamen.anulus, &notitia))
     {
         (vacuum)moderamen_lusor_accipere(&f->lusor, &notitia);
-        si (!f->initus)
+        si (!f->initus || !f->in_fronte)
         {
             perge;
         }
@@ -208,7 +208,11 @@ saltator_fenestra_curare (
                 frange;
             casus EVENTUS_DEFOCUS:
                 _omnia_liberare(f);
-                f->focus_amissus = VERUM;
+                f->focus_amissus  = VERUM;
+                f->in_fronte      = FALSUM;
+                frange;
+            casus EVENTUS_FOCUS:
+                f->in_fronte = VERUM;
                 frange;
             casus EVENTUS_CLAVIS_DEPRESSUS:
             casus EVENTUS_CLAVIS_LIBERATUS:
@@ -266,6 +270,6 @@ saltator_fenestra_directio (
     {
         redde dextra ? 1.0f : -1.0f;
     }
-    redde f->initus && !dextra
+    redde f->initus && f->in_fronte && !dextra
         ? moderamen_lusor_intentum(&f->lusor).dextrorsum : 0.0f;
 }
