@@ -1,0 +1,30 @@
+<interrogationes unitas="collisio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I move a box among solid boxes without tunnelling?
+    <responsum symbolum="collisio_movere" via="probationes/probatio_collisio.c">Fill
+      a CollisioCorpus and an array of CollisioCapsa, then call
+      collisio_movere with this step's motion. Each axis is swept along
+      its whole path, so speed does not matter. CollisioEffectus says
+      how far it went and which box stopped it on each side;
+      retro[COLLISIO_Y] is the floor.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a moving platform that carries the player?
+    <responsum symbolum="collisio_capsam_movere">Move the platform with
+      collisio_capsam_movere before you move the player. It carries
+      bodies that stand on it and pushes those in the way. A body
+      squeezed against another solid gets compressum set; the caller
+      decides what happens and clears it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a one-way platform or a pickup?
+    <responsum symbolum="collisio_tactum_quaerere">Give the box the genus
+      COLLISIO_PERVIA for a floor that stops only from above; pass
+      transit to drop through it. COLLISIO_TACTUS never stops anything:
+      find it with collisio_tactum_quaerere.</responsum>
+  </interrogatio>
+
+</interrogationes>
