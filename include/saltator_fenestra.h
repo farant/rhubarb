@@ -17,6 +17,7 @@
 
 #include "latina.h"
 #include "fenestra.h"
+#include "moderamen_frons.h"
 #include "moderamen_fons.h"
 #include "moderamen_introitus.h"
 #include "moderamen_lusor.h"
@@ -46,13 +47,11 @@ nomen structura {
          Moderamen  moderamen;
      ModeramenFons* fons;            /* NIHIL: sine moderamine */
     ModeramenLusor  lusor;
+    ModeramenFrons  frons;
                b32  tentae[SALTATOR_LIGAMINA_MAXIMA];
                b32  ictus[SALTATOR_ACTIONES];
                b32  focus_amissus;   /* ab ultima lectione */
-               b32  in_fronte;       /* focum habet: systema
-                                      * moderamen etiam post alias
-                                      * fenestras legit */
-               b32 initus;          /* FALSUM: claves negleguntur */
+               b32  initus;          /* FALSUM: claves negleguntur */
 } SaltatorFenestra;
 
 /* @occulta: fenestra non monstratur et imago mensuram datam exacte

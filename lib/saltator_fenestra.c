@@ -92,13 +92,10 @@ _moderamen_curare (
         redde;
     }
     moderamen_fons_colligere(f->fons);
-    dum (moderamen_anulus_haurire(&f->moderamen.anulus, &notitia))
+    dum (moderamen_frons_haurire(&f->frons, &f->moderamen.anulus,
+        f->initus && fenestra_habet_focus(f->fenestra), &notitia))
     {
         (vacuum)moderamen_lusor_accipere(&f->lusor, &notitia);
-        si (!f->initus || !f->in_fronte)
-        {
-            perge;
-        }
         per (k = ZEPHYRUM; k < LIGAMINUM; k++)
         {
             si (LIGAMINA[k].bulla)
@@ -208,11 +205,7 @@ saltator_fenestra_curare (
                 frange;
             casus EVENTUS_DEFOCUS:
                 _omnia_liberare(f);
-                f->focus_amissus  = VERUM;
-                f->in_fronte      = FALSUM;
-                frange;
-            casus EVENTUS_FOCUS:
-                f->in_fronte = VERUM;
+                f->focus_amissus = VERUM;
                 frange;
             casus EVENTUS_CLAVIS_DEPRESSUS:
             casus EVENTUS_CLAVIS_LIBERATUS:
@@ -233,14 +226,7 @@ interior ModeramenIntentum
 _baculus (
     constans SaltatorFenestra* f)
 {
-    ModeramenIntentum nullum;
-
-    si (f->initus && f->in_fronte)
-    {
-        redde moderamen_lusor_intentum(&f->lusor);
-    }
-    memset(&nullum, ZEPHYRUM, magnitudo(nullum));
-    redde nullum;
+    redde moderamen_lusor_intentum(&f->lusor);
 }
 
 b32

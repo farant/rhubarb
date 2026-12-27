@@ -36,10 +36,15 @@ without.
 
 ## Found on the way
 
-- **A gamepad reaches a game that is not in front.** Windows gives the
-  state of the controller to every program. `saltator` ignores it
-  without focus; the walker does not check. The gate belongs in the
-  shared action table.
+- **A gamepad reached a game that is not in front.** Windows gives the
+  state of the controller to every program. Fixed for both games by
+  `moderamen_frons` in the core.
+- **Start-up takes about 6 seconds, 94% of it compiling shaders**
+  (38 at every start, `_umbratorem_vertere` in
+  `lib/pictrix_windows.c`; four large ones take 5 seconds). The level
+  and the models take 20 ms. Suggestion: keep the compiled shader in a
+  file named by a hash of its text, the compiler's version and its
+  options. The walker uses the same renderer, but was not measured.
 
 ## Not there yet
 
