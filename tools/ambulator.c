@@ -248,6 +248,7 @@
 #include "moderamen_fictum.h"
 #include "moderamen_introitus.h"
 #include "moderamen_fons.h"
+#include "moderamen_frons.h"
 #include "ambulator.h"
 #include "lectiones.h"
 #include "imago.h"
@@ -519,6 +520,7 @@ nomen structura {
                 Captura captura;
               Ambulator ambulator;
               Moderamen moderamen;
+         ModeramenFrons frons;
     /* machina graphica: NIHIL = via vetus */
                 Pictrix* pictrix;
           StatuaPictrix* sp;
@@ -1178,12 +1180,13 @@ _clavem_pictoris (
 
 interior vacuum
 _moderamina_haurire (
-    Cursus* cursus)
+    Cursus* cursus,
+       b32  in_fronte)
 {
     ModeramenNotitia notitia;
 
-    dum (moderamen_anulus_haurire(&cursus->moderamen.anulus,
-        &notitia))
+    dum (moderamen_frons_haurire(&cursus->frons,
+        &cursus->moderamen.anulus, in_fronte, &notitia))
     {
         si (ambulator_officina_moderari(&cursus->officina, &notitia))
         {
@@ -4538,6 +4541,7 @@ _eventa_curare (
 interior b32
 _gradum_facere (
            Cursus* cursus,
+         Fenestra* fenestra,
     ModeramenFons* fons,
               s64  ms)
 {
@@ -4555,7 +4559,7 @@ _gradum_facere (
     si (fons)
     {
         moderamen_fons_colligere(fons);
-        _moderamina_haurire(cursus);
+        _moderamina_haurire(cursus, fenestra_habet_focus(fenestra));
     }
     si (cursus->fictum.series)
     {
@@ -4665,7 +4669,7 @@ _vivere (
         {
             perge;
         }
-        eventa = _gradum_facere(cursus, fons, ms) || eventa;
+        eventa = _gradum_facere(cursus, fenestra, fons, ms) || eventa;
         _quadrum(cursus, fenestra, eventa);
         eventa = FALSUM;
         rogationes_curare(&cursus->rogationes);
@@ -4674,7 +4678,7 @@ _vivere (
     si (fons)
     {
         moderamen_fons_claudere(fons);
-        _moderamina_haurire(cursus);
+        _moderamina_haurire(cursus, FALSUM);
     }
     rogationes_claudere(&cursus->rogationes);
     _finire(cursus, optiones);

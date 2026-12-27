@@ -1,0 +1,12 @@
+<interrogationes unitas="moderamen_frons">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I stop a game from following the gamepad while its window is not in front?
+    <responsum symbolum="moderamen_frons_haurire ModeramenFrons" via="tools/ambulator.c">Take
+      gamepad messages with moderamen_frons_haurire instead of
+      moderamen_anulus_haurire, and pass fenestra_habet_focus. When
+      the window loses focus every stick and button is reported as
+      released once, then nothing until it is in front
+      again.</responsum>
+  </interrogatio>
+</interrogationes>
