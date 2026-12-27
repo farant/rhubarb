@@ -275,8 +275,8 @@
 #include "provenientia.h"
 #include "opifices.h"
 #include "grex.h"
-#include "castella_herbae.h"
 #include "particulae.h"
+#include "ambulator_castella.h"
 #include "ambulator_constitutio.h"
 #include "arboretum.h"
 #include "cadentia_viva.h"
@@ -293,7 +293,6 @@
 #include "mundus.h"
 #include "castella_situs.h"
 #include "castella_terra.h"
-#include "castella_statua.h"
 #include "gramen.h"
 #include "sonus_ambiens.h"
 #include "sonus_loci.h"
@@ -359,9 +358,6 @@
                               + GREX_ANIMALIA_MAXIMA \
                               + TERRENUM_TESSERAE_OPERA_MAXIMA \
                               + TERRENUM_LONGINQUA_MAXIMAE)
-/* castellum (-castellum): initium tot unitates extra portam; sine
- * porta, tot extra murum extremum */
-#define CASTELLI_ANTE_PORTAM 16.0f
 /* oves: scala ad formam personae (alta II) relata; radius circa
  * personam intra quem greges vivunt */
 #define OVIS_SCALA           0.55f
@@ -567,7 +563,6 @@ nomen structura {
           TexturaGenita rupis_tabulae;   /* tegula rupium terreni */
                     f32 rupis_tegula;    /* latus eius in unitatibus;
                                            * ZEPHYRUM nondum genita */
-        CastellaMateria castelli_materia;    /* tegulae muri castelli */
                     s64 ms_tesserarum;   /* summa structionum */
                     s64 ms_tesserae_maximum;
                     s64 ms_molium;
@@ -575,38 +570,22 @@ nomen structura {
                                         * versus it (mensura sola) */
                     s64  iter_initium; /* ms; 0 nondum */
                Opifices* opifices;   /* aut NIHIL: moles in quadro */
-    /* castellum positum (castella_terra.h): NIHIL = nullum */
-          CastellaTerra* castellum;
-    /* SITUS CASTELLORUM terrae infinitae (-castella): index situum
-     * prope ambulantem; formae humi eorum in omnes regiones
-     * transcribuntur (tesserae, oves, sonus) */
-     CastellaSitusIndex* situs;
-    /* SITUS LONGINQUI (longinqua-spec gradus IV): index latior;
-     * colles eorum in terram longinquam eunt, et quisque formam
-     * simplicem murorum habet quae procul pingitur */
-          CastellaSitusIndex* situs_longe;
-    constans CastellaMateria* situs_texturae;  /* aut NIHIL */
-                         i32  situs_longe_onusti;  /* mutationes */
-                         i32  situs_longe_deleti;  /* cellae */
-    /* formae betulae luteae grallatoriae in castellis positae:
-     * positura et sphaerae per tempus anni, semel paratae */
-        constans Statua* situs_betulae[IV][II];
-     StereometriaMatrix* situs_betulae_matrices[IV][II];
-          StatuaSphaera* situs_betulae_sphaerae[IV][II];
-                 Pulvis  pulvis;             /* sub pedibus */
-          TerrenumRegio  pulveris_regio;     /* color soli */
-                    b32  pulveris_regio_valet;
-           CadentiaViva  cadentia;           /* nix, pluvia, folia */
-                   Aura  aura;               /* status caeli */
-                    b32  aura_valet;         /* terra infinita */
-                    b32  aura_coacta;        /* -aura: non mutatur */
-                    i32  aurae_semen;
-                    f32  ventus_basis;       /* ventus sine aura */
-                    f32  nubium_locus[II];   /* motus strati nubium */
-                    f32  nubium_phasis;      /* phasis formae */
-             Rogationes  rogationes;         /* portus */
-                    b32  iussa_licent;       /* -rogationes II */
-                    b32  aura_fluit;         /* iussum: aura coacta
+    /* castellum iussum, situs terrae infinitae, situs longinqui */
+      AmbulatorCastella castella;
+                 Pulvis pulvis;             /* sub pedibus */
+          TerrenumRegio pulveris_regio;     /* color soli */
+                    b32 pulveris_regio_valet;
+           CadentiaViva cadentia;           /* nix, pluvia, folia */
+                   Aura aura;               /* status caeli */
+                    b32 aura_valet;         /* terra infinita */
+                    b32 aura_coacta;        /* -aura: non mutatur */
+                    i32 aurae_semen;
+                    f32 ventus_basis;       /* ventus sine aura */
+                    f32 nubium_locus[II];   /* motus strati nubium */
+                    f32 nubium_phasis;      /* phasis formae */
+             Rogationes rogationes;         /* portus */
+                    b32 iussa_licent;       /* -rogationes II */
+                    b32 aura_fluit;         /* iussum: aura coacta
                                               * lente ad metam it */
                     i32 quadra_quieta;      /* quadra continua sine
                                               * opere structo */
@@ -966,10 +945,6 @@ interior vacuum
 _gramen_temporis_ponere (
     Cursus* cursus);
 
-interior vacuum
-_situs_opera_dare (
-    Cursus* cursus);
-
 #define VELUM_NULLUM      ZEPHYRUM
 #define VELUM_CLAUDITUR   I
 #define VELUM_APERITUR    II
@@ -987,7 +962,8 @@ _tempus_anni_ponere (
     cursus->dies_acti    = ZEPHYRUM;
     _arbores_temporis_ponere(cursus);
     _gramen_temporis_ponere(cursus);
-    _situs_opera_dare(cursus);
+    ambulator_castella_opera_dare(&cursus->castella,
+        cursus->tempus_anni);
 }
 
 /* mutatio temporis anni incipit: velum clauditur, sub nigro tempus
@@ -2580,290 +2556,6 @@ _limen_spirare (
         &cursus->limen_tabula);
 }
 
-/* CASTELLUM UNUM (castella-spec gradus IV): ante initium ponitur;
- * regio formam humi eius accipit ANTEQUAM copiatur (tesserae, oves,
- * sonus), ut omnes eandem altitudinem videant. Sine opere
- * operariorum: initium tardius fit. */
-interior vacuum
-_castellum_ponere (
-               Cursus* cursus,
-    constans Optiones* optiones,
-        TerrenumRegio* regio)
-{
-    CastellaTerraPraecepta p = castella_terra_praecepta_ordinaria();
-                       i32 triangula = ZEPHYRUM;
-                       s32 k;
-                       f32 c_x;
-                       f32 c_z;
-
-    si (optiones->castellum < ZEPHYRUM)
-    {
-        redde;
-    }
-    p.praecepta.semen  = (i32)optiones->castellum;
-    p.praecepta.genus  = (s32)optiones->castelli_genus;
-    p.aetas            = (s32)optiones->castelli_aetas;
-    p.lapis            = (s32)optiones->castelli_lapis;
-    si (p.lapis == CASTELLA_LAPIS_ARENARIUS)
-    {
-        p.praecepta.muri.lapis = muri_lapis_arenarius();
-    }
-    alioquin si (p.lapis == CASTELLA_LAPIS_CALCARIUS)
-    {
-        p.praecepta.muri.lapis = muri_lapis_calcarius();
-    }
-    c_x = (f32)optiones->initium_x;
-    c_z = (f32)optiones->initium_z - (f32)optiones->castelli_distantia;
-    si (optiones->castelli_distantia < ZEPHYRUM)
-    {
-        /* initium ANTE PORTAM: castellum semel in piscina temporaria
-         * struitur ut porta eius discatur */
-          Piscina* labor = piscina_generare_dynamicum(
-              "ambulator_castellum", 1048576);
-        Castellum* c = labor
-            ? castella_struere(labor, &p.praecepta) : NIHIL;
-              f64 o_x    = 0.0;
-              f64 o_z    = 1.0;
-              f64 longe  = 0.0;
-              s32 i;
-
-        si (c && c->porta)
-        {
-            longe = sqrt(c->porta_x * c->porta_x
-                + c->porta_z * c->porta_z);
-            si (longe > 1.0e-6)
-            {
-                o_x = c->porta_x / longe;
-                o_z = c->porta_z / longe;
-            }
-        }
-        alioquin si (c)
-        {
-            per (i = ZEPHYRUM; i < c->opera[ZEPHYRUM].murus->loci; i++)
-            {
-                constans MuriLocus* l
-                    = &c->opera[ZEPHYRUM].murus->locus[ZEPHYRUM][i];
-                               f64 d = sqrt(l->x * l->x + l->z * l->z);
-
-                longe = d > longe ? d : longe;
-            }
-        }
-        longe  += (f64)CASTELLI_ANTE_PORTAM;
-        c_x    = (f32)((f64)optiones->initium_x - o_x * longe);
-        c_z    = (f32)((f64)optiones->initium_z - o_z * longe);
-        si (labor)
-        {
-            piscina_destruere(labor);
-        }
-    }
-    /* opus lapideum ex petra loci: tegulae semel genitae, omnibus
-     * muris communes. Si deficiunt, colores plani manent */
-    si (   optiones->castelli_textura
-        && castella_materia_generare(cursus->piscina,
-            _rupis_tegulam_generare(cursus)
-                ? &cursus->rupis_tabulae.color : NIHIL,
-            cursus->rupis_tegula, (i32)optiones->castellum,
-            &cursus->castelli_materia))
-    {
-        p.texturae = &cursus->castelli_materia;
-    }
-    cursus->castellum = castella_terra_ponere(cursus->piscina, &p,
-        regio, c_x, c_z);
-    si (!cursus->castellum)
-    {
-        fprintf(stderr, "ambulator: castellum poni non potest\n");
-        redde;
-    }
-    per (k = ZEPHYRUM; k < cursus->castellum->numerus; k++)
-    {
-        si (cursus->castellum->picturae[k])
-        {
-            triangula += cursus->castellum->picturae[k]->indicum / III;
-        }
-    }
-    imprimere("ambulator: castellum: genus %s, semen %d, aetas %d,"
-        " opera %d, triangula %u, centrum %.0f,%.0f, basis %.1f,"
-        " radius %.0f\n",
-        castella_genus_titulus(cursus->castellum->castellum->genus),
-        (integer)optiones->castellum, (integer)p.aetas,
-        (integer)cursus->castellum->numerus,
-        (insignatus integer)triangula,
-        (duplex)cursus->castellum->x, (duplex)cursus->castellum->z,
-        (duplex)cursus->castellum->basis,
-        (duplex)cursus->castellum->radius);
-}
-
-/* muri castelli ut opera posita: picti et ambulati */
-interior vacuum
-_castellum_tesseris_dare (
-    Cursus* cursus)
-{
-    TerrenumTesseraeOpus opera[CASTELLA_OPERA_MAXIMA];
-                     s32 k;
-
-    si (!cursus->castellum)
-    {
-        redde;
-    }
-    per (k = ZEPHYRUM; k < cursus->castellum->numerus; k++)
-    {
-        opera[k].pictura = cursus->castellum->picturae[k];
-        opera[k].gressus = cursus->castellum->gressus[k];
-        opera[k].locatio = cursus->castellum->locatio;
-    }
-    (vacuum)terrenum_tesserae_opera_ponere(cursus->tesserae, opera,
-        (i32)cursus->castellum->numerus);
-}
-
-/* formae betulae luteae cum radicibus grallatoriis (k % III == II in
- * arboretum.c): iuvenis et adulta; scala ut arbor mensurae I
- * circa 1.5 unitates alta sit (forma k alta 6 + 11.5 k / IX) */
-hic_manens constans i32 SITUS_BETULAE_FORMA[II] = { II, V };
-hic_manens constans f32 SITUS_BETULAE_SCALA[II] = { 0.175f, 0.121f };
-
-/* formam q temporis praesentis parare (positura, sphaerae); FALSUM si
- * forma nondum genita aut memoria deficit */
-interior b32
-_situs_betulam_parare (
-    Cursus* cursus,
-       s32  q)
-{
-                i32  tempus  = cursus->tempus_anni;
-                i32  forma   = SITUS_BETULAE_FORMA[q];
-    constans Statua* statua;
-
-    si (   tempus >= IV
-        || cursus->arboretum.numeri[tempus][TERRENUM_ARBOR_LUTEA]
-            <= forma)
-    {
-        redde FALSUM;
-    }
-    statua = cursus->arboretum.formae[tempus][TERRENUM_ARBOR_LUTEA]
-        [forma].statua;
-    si (!statua)
-    {
-        redde FALSUM;
-    }
-    si (cursus->situs_betulae[tempus][q] != statua)
-    {
-        StereometriaMatrix* matrices = (StereometriaMatrix*)
-            piscina_conari_allocare(cursus->piscina,
-                ((memoriae_index)statua->nodorum + I)
-                    * magnitudo(StereometriaMatrix));
-             StatuaSphaera* sphaerae = statua_sphaerae_partium(statua,
-                 cursus->piscina);
-
-        si (!matrices || !sphaerae)
-        {
-            redde FALSUM;
-        }
-        statua_positura(statua, -I, 0.0f, matrices);
-        cursus->situs_betulae[tempus][q]           = statua;
-        cursus->situs_betulae_matrices[tempus][q]  = matrices;
-        cursus->situs_betulae_sphaerae[tempus][q]  = sphaerae;
-    }
-    redde VERUM;
-}
-
-/* statuas situum praesentium tesseris dare: picturae pinguntur,
- * superficies ambulandae in tabulam gressus tesserarum POSTEA
- * structarum eunt */
-interior vacuum
-_situs_opera_dare (
-    Cursus* cursus)
-{
-       StatuaLocata  picturae[TERRENUM_TESSERAE_OPERA_MAXIMA];
-    constans Statua* gressus[TERRENUM_TESSERAE_OPERA_MAXIMA];
-                s32  n = castella_situs_index_numerus(cursus->situs);
-                s32  numerus = ZEPHYRUM;
-                s32  k;
-
-    si (!cursus->situs || !cursus->tesserae)
-    {
-        redde;
-    }
-    per (k = ZEPHYRUM; k < n; k++)
-    {
-        constans CastellaSitusStatuae* s = castella_situs_index_locus(
-            cursus->situs, k)->statuae;
-                                  s32 i;
-
-        per (i = ZEPHYRUM; s && i < s->numerus
-            && numerus < TERRENUM_TESSERAE_OPERA_MAXIMA; i++)
-        {
-            si (!s->picturae[i] && !s->gressus[i])
-            {
-                perge;
-            }
-            /* plantae castelli tempus anni sequuntur; scandentes
-             * hieme nudae non pinguntur */
-            si (s->genera[i] == CASTELLA_SITUS_GENUS_HERBAE)
-            {
-                (vacuum)castella_herbae_tempus(s->picturae[i],
-                    (s32)cursus->tempus_anni);
-            }
-            alioquin si (s->genera[i] == CASTELLA_SITUS_GENUS_DUMI)
-            {
-                (vacuum)castella_herbae_dumorum_tempus(s->picturae[i],
-                    (s32)cursus->tempus_anni);
-            }
-            alioquin si (   s->genera[i]
-                         == CASTELLA_SITUS_GENUS_SCANDENTES
-                         && !castella_herbae_scandentium_tempus(
-                         s->picturae[i], (s32)cursus->tempus_anni))
-            {
-                perge;
-            }
-            picturae[numerus].statua    = s->picturae[i];
-            picturae[numerus].matrices  = s->matrices[i];
-            picturae[numerus].locatio   = s->locatio;
-            picturae[numerus].sphaerae  = s->sphaerae[i];
-            gressus[numerus]            = s->gressus[i];
-            numerus++;
-        }
-        /* betulae luteae in muris et acervis: formae grallatoriae
-         * terrae (tempus anni iam ferunt), minutae */
-        per (i = ZEPHYRUM; s && i < s->arborum_numerus
-            && numerus < TERRENUM_TESSERAE_OPERA_MAXIMA; i++)
-        {
-            constans CastellaHerbaeArbor* a = &s->arbores[i];
-                                     s32  q = (s32)(a->sors & I);
-                                     f32  angulus = (f32)(
-                                         (a->sors >> VIII) & 0xff)
-                                         * 0.0246f;
-                   StereometriaQuaternio conversio;
-
-            si (!_situs_betulam_parare(cursus, q))
-            {
-                perge;
-            }
-            conversio.x = 0.0f;
-            conversio.y = (f32)sin((f64)angulus * 0.5);
-            conversio.z = 0.0f;
-            conversio.w = (f32)cos((f64)angulus * 0.5);
-            picturae[numerus].statua
-                = cursus->situs_betulae[cursus->tempus_anni][q];
-            picturae[numerus].matrices
-                =
-                cursus->situs_betulae_matrices[cursus->tempus_anni][q];
-            picturae[numerus].sphaerae
-                =
-                cursus->situs_betulae_sphaerae[cursus->tempus_anni][q];
-            picturae[numerus].locatio = stereometria_multiplicare(
-                s->locatio, stereometria_ex_trs(
-                    stereometria_vector(a->x, a->y, a->z), conversio,
-                    stereometria_vector(
-                        a->mensura * SITUS_BETULAE_SCALA[q],
-                        a->mensura * SITUS_BETULAE_SCALA[q],
-                        a->mensura * SITUS_BETULAE_SCALA[q])));
-            gressus[numerus] = NIHIL;
-            numerus++;
-        }
-    }
-    (vacuum)terrenum_tesserae_opera_mutare(cursus->tesserae, picturae,
-        gressus, (i32)numerus);
-}
-
 /* statua situs deletur: res eius in machina solvuntur */
 interior vacuum
 _situs_statua_dimissa (
@@ -2878,237 +2570,85 @@ _situs_statua_dimissa (
     }
 }
 
-/* situs praesentes nuntiare */
+/* castellum iussum AUT situs terrae infinitae, ante copias regionis
+ * (tesserae, oves, sonus) */
 interior vacuum
-_situs_nuntiare (
-    constans Cursus* cursus)
+_castella_parare (
+               Cursus* cursus,
+    constans Optiones* optiones,
+        TerrenumRegio* regio)
 {
-    s32 n = castella_situs_index_numerus(cursus->situs);
-    s32 k;
+    AmbulatorCastella* c = &cursus->castella;
 
-    per (k = ZEPHYRUM; k < n; k++)
-    {
-        constans CastellaSitusLocus* l = castella_situs_index_locus(
-            cursus->situs, k);
-
-        imprimere("ambulator: castella: situs %s, centrum %.0f,%.0f,"
-            " basis %.1f, radius %.0f, aetas %d, discrepantia %.2f%s\n",
-            castella_genus_titulus(l->situs.genus), (f64)l->situs.x,
-            (f64)l->situs.z, (f64)l->situs.basis,
-            (f64)l->forma.radius, l->situs.aetas,
-            (f64)l->situs.discrepantia,
-            l->statuae ? ", muri adsunt" : "");
-    }
-}
-
-/* SITUS LONGINQUI (longinqua-spec gradus IV) */
-
-/* formas positas situum longinquorum terrae longinquae dare */
-interior vacuum
-_situs_longe_formas (
-    Cursus* cursus)
-{
-    TerrenumForma formae[TERRENUM_LONGINQUA_FORMAE];
-              s32 n = castella_situs_index_formas_omnes(
-                  cursus->situs_longe, formae,
-                  TERRENUM_LONGINQUA_FORMAE);
-
-    terrenum_longinqua_formas_ponere(cursus->longinqua, formae,
-        (i32)n);
-}
-
-/* fila operaria operibus situum: unum; passus fixus nulla - opus in
- * mittendo ipso perficitur (opifices.h R7), ergo semper eodem quadro
- * adest */
-interior s32
-_operarii_situum (
-    constans Cursus* cursus)
-{
-    redde cursus->tempus.passus.activus ? ZEPHYRUM : I;
-}
-
-/* index longinquus: fenestra anulum terrae longinquae et tesseram
- * unam ultra tenet (colles ANTE tesseras suas noti sint); cella una
- * nova per quadrum; forma simplex murorum in opere operarii */
-interior vacuum
-_situs_longe_parare (
-                 Cursus* cursus,
-      constans Optiones* optiones,
- constans TerrenumRegio* regio)
-{
-           CastellaSitusPraecepta lp;
-    CastellaSitusStatuaePraecepta sl;
-                              f32 x = (f32)optiones->initium_x;
-                              f32 z = (f32)optiones->initium_z;
-
-    si (!cursus->situs || !cursus->longinqua)
-    {
-        redde;
-    }
-    lp = castella_situs_praecepta_ordinaria();
-    lp.fenestra = ((f32)optiones->longinqua + 1.5f)
-        * TERRENUM_LONGINQUA_LATUS;
-    si (lp.fenestra > CASTELLA_SITUS_FENESTRA_MAXIMA)
-    {
-        lp.fenestra = CASTELLA_SITUS_FENESTRA_MAXIMA;
-    }
-    lp.novae_maximae = I;
-    cursus->situs_longe = castella_situs_index_creare(cursus->piscina,
-        regio, &lp);
-    si (!cursus->situs_longe)
-    {
-        redde;
-    }
-    memset(&sl, ZEPHYRUM, magnitudo(sl));
-    sl.lapis      = CASTELLA_LAPIS_GRANITUM;
-    sl.rudera     = LV;
-    sl.texturae   = cursus->situs_texturae;
-    sl.longinqua  = VERUM;
-    (vacuum)castella_situs_index_statuas_parare(cursus->situs_longe,
-        &sl, _operarii_situum(cursus), cursus->piscina);
-    castella_situs_index_dimissionem_ponere(cursus->situs_longe,
+    /* fila operibus situum: una; passus fixus nulla - opus in
+     * mittendo ipso perficitur (opifices.h R7), ergo semper eodem
+     * quadro adest */
+    ambulator_castella_initiare(c, cursus->piscina,
+        &cursus->arboretum,
+        cursus->tempus.passus.activus ? ZEPHYRUM : I,
         _situs_statua_dimissa, cursus);
-    /* initio cellae omnes statim */
-    fac
-    {
-        (vacuum)castella_situs_index_curare(cursus->situs_longe, x, z,
-            x, z);
-    }
-    dum (castella_situs_index_absentes(cursus->situs_longe)
-        > ZEPHYRUM);
-    _situs_longe_formas(cursus);
-    imprimere("ambulator: castella longinqua: situs %d\n",
-        castella_situs_index_numerus(cursus->situs_longe));
-}
-
-/* quoque quadro: cellae novae (una), formae si mutatae, statuae
- * finitae; cellae dimissae delentur cum nullum opus terrae
- * longinquae formam earum tenere potest */
-interior vacuum
-_situs_longe_curare (
-    Cursus* cursus,
-       f32  x,
-       f32  z)
-{
-    TerrenumLonginquaNumeri numeri;
-                        b32 quietum = VERUM;
-
-    si (!cursus->situs_longe)
+    si (optiones->castellum < ZEPHYRUM && !optiones->castella)
     {
         redde;
     }
-    si (castella_situs_index_curare(cursus->situs_longe, x, z, x, z))
+    si (optiones->castelli_textura)
     {
-        _situs_longe_formas(cursus);
-        cursus->situs_longe_onusti++;
-    }
-    (vacuum)castella_situs_index_metere(cursus->situs_longe);
-    terrenum_longinqua_numeri(cursus->longinqua, &numeri);
-    si (cursus->opifices)
-    {
-        OpificesNumeri operum;
+        b32 petra = _rupis_tegulam_generare(cursus);
 
-        /* opus abiectum currens formam adhuc legere potest */
-        opifices_numeri(cursus->opifices, &operum);
-        quietum = operum.exspectantia == ZEPHYRUM
-            && operum.laborantia == ZEPHYRUM;
+        (vacuum)ambulator_castella_tegulas_generare(c,
+            petra ? &cursus->rupis_tabulae.color : NIHIL,
+            cursus->rupis_tegula,
+            optiones->castellum < ZEPHYRUM ? (i32)optiones->terrenum
+                : (i32)optiones->castellum);
     }
-    si (numeri.pendentes == ZEPHYRUM && quietum)
+    si (optiones->castellum < ZEPHYRUM)
     {
-        cursus->situs_longe_deleti += (i32)
-            castella_situs_index_purgare(cursus->situs_longe);
+        ambulator_castella_situs_parare(c, regio,
+            (f32)optiones->initium_x, (f32)optiones->initium_z);
+    }
+    alioquin
+    {
+        AmbulatorCastellumPraecepta p;
+
+        p.semen      = (i32)optiones->castellum;
+        p.genus      = (s32)optiones->castelli_genus;
+        p.aetas      = (s32)optiones->castelli_aetas;
+        p.lapis      = (s32)optiones->castelli_lapis;
+        p.distantia  = (s32)optiones->castelli_distantia;
+        p.initium_x  = (f32)optiones->initium_x;
+        p.initium_z  = (f32)optiones->initium_z;
+        (vacuum)ambulator_castella_unum_ponere(c, &p, regio);
     }
 }
 
-/* formae simplices situum longinquorum ut locatae */
-interior i32
-_situs_longe_locare (
-    constans Cursus* cursus,
-       StatuaLocata* locatae,
-                i32  capacitas)
-{
-    s32 n        = castella_situs_index_numerus(cursus->situs_longe);
-    i32 numerus  = ZEPHYRUM;
-    s32 k;
-
-    per (k = ZEPHYRUM; k < n && numerus < capacitas; k++)
-    {
-        constans CastellaSitusStatuae* s = castella_situs_index_locus(
-            cursus->situs_longe, k)->statuae;
-
-        si (!s || s->numerus < I || !s->picturae[ZEPHYRUM])
-        {
-            perge;
-        }
-        locatae[numerus].statua    = s->picturae[ZEPHYRUM];
-        locatae[numerus].matrices  = s->matrices[ZEPHYRUM];
-        locatae[numerus].locatio   = s->locatio;
-        locatae[numerus].sphaerae  = s->sphaerae[ZEPHYRUM];
-        numerus++;
-    }
-    redde numerus;
-}
-
-/* tesserae fenestrae non ultra hoc a puncto (radius V: 192) */
-#define SITUS_PROPE  200.0f
-
-/* SITUS CURARE (castella-spec C16): cellae prope focum et personam;
- * si copia formarum mutata est, omnes regiones eam accipiunt -
- * tesserae (structae non mutantur: situs cellam suam non excedit et
- * fenestra cella minor est, ergo forma ante tesseram suam adest),
- * oves, sonus. Cellae dimissae delentur cum nullum opus pendet (opera
- * regionem priorem transcriptam tenent) */
+/* cellae et muri prope focum et personam; formae mutatae regiones
+ * ovium et soni sequuntur */
 interior vacuum
-_situs_curare (
+_castella_curare (
     Cursus* cursus,
        f32  x,
        f32  z,
        f32  alter_x,
        f32  alter_z)
 {
-    TerrenumTesseraeNumeri numeri;
-                       s64 ante;
-                       b32 nova;
+    TerrenumRegio* regiones[II];
+              s64  ante = fenestra_tempus_ms();
 
-    si (!cursus->situs)
+    regiones[ZEPHYRUM]  = &cursus->regio_ovium;
+    regiones[I]         = &cursus->sonus_terrae.regio;
+    si (ambulator_castella_cellas_curare(&cursus->castella,
+        cursus->tempus_anni, x, z, alter_x, alter_z, regiones, II))
     {
-        redde;
-    }
-    ante = fenestra_tempus_ms();
-    si (castella_situs_index_curare(cursus->situs, x, z, alter_x,
-        alter_z))
-    {
-        _situs_opera_dare(cursus);
-        (vacuum)castella_situs_index_formas(cursus->situs,
-            &cursus->regio_ovium);
-        (vacuum)castella_situs_index_formas(cursus->situs,
-            &cursus->sonus_terrae.regio);
-        terrenum_tesserae_formas_ponere(cursus->tesserae,
-            &cursus->regio_ovium);
         imprimere("ambulator: castella: situs mutati (%ld ms)\n",
             (longus)(fenestra_tempus_ms() - ante));
-        _situs_nuntiare(cursus);
+        ambulator_castella_nuntiare(&cursus->castella);
     }
-    /* MURI ANTE TESSERAS: situs cuius tesserae mox struentur statuas
-     * suas habeat (opus eius exspectatur si nondum finitum) */
     ante = fenestra_tempus_ms();
-    nova = castella_situs_index_metere(cursus->situs);
-    nova  = castella_situs_index_exspectare(cursus->situs, x, z,
-        SITUS_PROPE) || nova;
-    nova  = castella_situs_index_exspectare(cursus->situs, alter_x,
-        alter_z, SITUS_PROPE) || nova;
-    si (nova)
+    si (ambulator_castella_muros_curare(&cursus->castella,
+        cursus->tempus_anni, x, z, alter_x, alter_z))
     {
-        _situs_opera_dare(cursus);
         imprimere("ambulator: castella: muri accepti (%ld ms)\n",
             (longus)(fenestra_tempus_ms() - ante));
-    }
-    terrenum_tesserae_numeri(cursus->tesserae, &numeri);
-    si (   numeri.pendentes          == ZEPHYRUM
-        && numeri.soli_pendentes     == ZEPHYRUM
-        && numeri.graminis_pendentes == ZEPHYRUM)
-    {
-        (vacuum)castella_situs_index_purgare(cursus->situs);
     }
 }
 
@@ -3182,43 +2722,7 @@ _terrenum_parare (
     cursus->aquae_altitudo        = regio.aqua;
     cursus->pulveris_regio        = regio;
     cursus->pulveris_regio_valet  = VERUM;
-    _castellum_ponere(cursus, optiones, &regio);
-    si (optiones->castella && optiones->castellum < ZEPHYRUM)
-    {
-        /* situs prope initium ANTE copias regionis (tesserae, oves,
-         * sonus) */
-        CastellaSitusStatuaePraecepta sp;
-
-        cursus->situs = castella_situs_index_creare(cursus->piscina,
-            &regio, NIHIL);
-        /* muri: granitum loci, tegulae semel genitae (si deficiunt,
-         * colores plani); opus unum per situm, operarius unus */
-        memset(&sp, ZEPHYRUM, magnitudo(sp));
-        sp.lapis   = CASTELLA_LAPIS_GRANITUM;
-        sp.rudera  = LV;
-        si (   optiones->castelli_textura
-            && castella_materia_generare(cursus->piscina,
-                _rupis_tegulam_generare(cursus)
-                    ? &cursus->rupis_tabulae.color : NIHIL,
-                cursus->rupis_tegula, (i32)optiones->terrenum,
-                &cursus->castelli_materia))
-        {
-            sp.texturae = &cursus->castelli_materia;
-        }
-        cursus->situs_texturae = sp.texturae;
-        (vacuum)castella_situs_index_statuas_parare(cursus->situs, &sp,
-            _operarii_situum(cursus), cursus->piscina);
-        castella_situs_index_dimissionem_ponere(cursus->situs,
-            _situs_statua_dimissa, cursus);
-        (vacuum)castella_situs_index_curare(cursus->situs,
-            (f32)optiones->initium_x, (f32)optiones->initium_z,
-            (f32)optiones->initium_x, (f32)optiones->initium_z);
-        (vacuum)castella_situs_index_exspectare(cursus->situs,
-            (f32)optiones->initium_x, (f32)optiones->initium_z,
-            SITUS_PROPE);
-        (vacuum)castella_situs_index_formas(cursus->situs, &regio);
-        _situs_nuntiare(cursus);
-    }
+    _castella_parare(cursus, optiones, &regio);
 
     cursus->tesserae = terrenum_tesserae_creare(&regio,
         (i32)optiones->radius, I, cursus->piscina);
@@ -3226,8 +2730,10 @@ _terrenum_parare (
     {
         redde FALSUM;
     }
-    _castellum_tesseris_dare(cursus);
-    _situs_opera_dare(cursus);
+    ambulator_castella_tesseris_dare(&cursus->castella,
+        cursus->tesserae);
+    ambulator_castella_opera_dare(&cursus->castella,
+        cursus->tempus_anni);
     terrenum_tesserae_dimissionem_ponere(cursus->tesserae,
         _tessera_dimissa, cursus);
     si (optiones->longinqua > ZEPHYRUM)
@@ -3238,7 +2744,9 @@ _terrenum_parare (
             (i32)optiones->longinqua, cursus->piscina);
         terrenum_longinqua_dimissionem_ponere(cursus->longinqua,
             _tessera_dimissa, cursus);
-        _situs_longe_parare(cursus, optiones, &regio);
+        ambulator_castella_longe_parare(&cursus->castella,
+            cursus->longinqua, &regio, (i32)optiones->longinqua,
+            (f32)optiones->initium_x, (f32)optiones->initium_z);
     }
     _rupem_parare(cursus);
     _limen_spirare(cursus);
@@ -3247,7 +2755,8 @@ _terrenum_parare (
     cursus->tempus_anni = (i32)optiones->tempus_anni;
     cursus->tempus_dies = (i32)optiones->tempus_dies;
     /* plantae castellorum iam acceptorum tempus anni discant */
-    _situs_opera_dare(cursus);
+    ambulator_castella_opera_dare(&cursus->castella,
+        cursus->tempus_anni);
     cursus->hora_prior   = -1.0f;
     per (k = ZEPHYRUM; k < IV; k++)
     {
@@ -3256,7 +2765,8 @@ _terrenum_parare (
     }
     _arbores_temporis_ponere(cursus);
     /* formae arborum nunc adsunt: betulae castellorum poni possunt */
-    _situs_opera_dare(cursus);
+    ambulator_castella_opera_dare(&cursus->castella,
+        cursus->tempus_anni);
     _oves_parare(cursus, optiones, &regio);
     terrenum_tesserae_vestitum_ponere(cursus->tesserae,
         optiones->vestita);
@@ -3290,7 +2800,7 @@ _terrenum_parare (
     si (optiones->operarii != ZEPHYRUM)
     {
         /* passus fixus: ordo idem, fila nulla (vide
-         * _operarii_situum) */
+         * _castella_parare) */
         cursus->opifices = opifices_creare(cursus->tempus.passus.activus
             ? ZEPHYRUM : (s32)optiones->operarii, cursus->piscina);
         si (cursus->opifices)
@@ -3315,12 +2825,13 @@ _terrenum_parare (
     {
         redde FALSUM;
     }
-    si (cursus->castellum)
+    si (cursus->castella.castellum)
     {
         /* oculus ad castellum spectat */
-        f32 facies = (f32)(atan2(
-            (f64)cursus->castellum->x - (f64)optiones->initium_x,
-            (f64)cursus->castellum->z - (f64)optiones->initium_z)
+        constans CastellaTerra* t = cursus->castella.castellum;
+                           f32 facies = (f32)(atan2(
+            (f64)t->x - (f64)optiones->initium_x,
+            (f64)t->z - (f64)optiones->initium_z)
             * 180.0 / (f64)STEREOMETRIA_PI);
 
         cursus->ambulator.latus.oculi_gyrus = mundus_oculi_gyrus_post(
@@ -3743,45 +3254,6 @@ _statum_respondere (
     }
 }
 
-/* castella */
-interior vacuum
-_castella_respondere (
-                vacuum* datum,
-    constans character* argumentum,
-             character* r,
-                   i32  capacitas)
-{
-    constans MundusLatusMontatio* m;
-                          Cursus* cursus;
-                             s32  n;
-                             s32  k;
-                             s32  usus;
-
-    (vacuum)argumentum;
-    cursus  = (Cursus*)datum;
-    m       = &cursus->ambulator.latus;
-    n       = cursus->situs
-        ? castella_situs_index_numerus(cursus->situs) : ZEPHYRUM;
-    usus = sprintf(r, "situs %d\n", (integer)n);
-    per (k = ZEPHYRUM; k < n
-        && usus < (s32)capacitas - CCLVI; k++)
-    {
-        constans CastellaSitusLocus* l =
-            castella_situs_index_locus(cursus->situs, k);
-        duplex d_x        = (duplex)m->corpus.x - (duplex)l->situs.x;
-        duplex d_z        = (duplex)m->corpus.z - (duplex)l->situs.z;
-        duplex distantia  = sqrt(d_x * d_x + d_z * d_z);
-
-        usus += sprintf(r + usus, "situs %s centrum %.0f %.0f"
-            " radius %.0f aetas %d distantia %.0f%s%s\n",
-            castella_genus_titulus(l->situs.genus),
-            (duplex)l->situs.x, (duplex)l->situs.z,
-            (duplex)l->forma.radius, (integer)l->situs.aetas,
-            distantia, l->statuae ? " muri" : "",
-            distantia <= (duplex)l->forma.radius ? " HIC" : "");
-    }
-}
-
 /* imago NOMEN.png */
 interior vacuum
 _imaginem_respondere (
@@ -3834,6 +3306,21 @@ _iussum_respondere (
     }
     _iussum_perficere((Cursus*)datum, &iussum, r);
     redde VERUM;
+}
+
+interior vacuum
+_castella_respondere (
+                vacuum* datum,
+    constans character* argumentum,
+             character* r,
+                   i32  capacitas)
+{
+    constans Cursus* cursus = (constans Cursus*)datum;
+
+    (vacuum)argumentum;
+    ambulator_castella_describere(&cursus->castella,
+        cursus->ambulator.latus.corpus.x,
+        cursus->ambulator.latus.corpus.z, r, capacitas);
 }
 
 hic_manens constans RogatioVerbum VERBA_ROGATIONUM[] = {
@@ -4822,7 +4309,7 @@ _terrenum_curare (
         gressus_x  = x;
         gressus_z  = z;
     }
-    _situs_curare(cursus, x, z, gressus_x, gressus_z);
+    _castella_curare(cursus, x, z, gressus_x, gressus_z);
     si (cursus->longinqua)
     {
         /* terra longinqua circa focum; foramen eius: quadratum ubi
@@ -4833,7 +4320,8 @@ _terrenum_curare (
         f32 meta[IV];
         s64 ms_l;
 
-        _situs_longe_curare(cursus, x, z);
+        ambulator_castella_longe_curare(&cursus->castella,
+            cursus->opifices, x, z);
         (vacuum)terrenum_longinqua_curare(cursus->longinqua, x, z);
         memset(meta, ZEPHYRUM, magnitudo(meta));
         si (terrenum_tesserae_quadratum_vivum(cursus->tesserae, x, z,
@@ -5076,16 +4564,16 @@ _terrenum_notare (
             (insignatus longus)cursus->ms_longinquae_maximum);
         _notare(cursus, linea);
         imprimere("ambulator: %s\n", linea);
-        si (cursus->situs_longe)
+        si (cursus->castella.longe)
         {
             sprintf(linea, "castella longinqua: situs %d, absentes"
                 " %d, opera pendentia %d, cellae onustae %u,"
                 " deletae %u",
-                castella_situs_index_numerus(cursus->situs_longe),
-                castella_situs_index_absentes(cursus->situs_longe),
-                castella_situs_index_pendentia(cursus->situs_longe),
-                (insignatus integer)cursus->situs_longe_onusti,
-                (insignatus integer)cursus->situs_longe_deleti);
+                castella_situs_index_numerus(cursus->castella.longe),
+                castella_situs_index_absentes(cursus->castella.longe),
+                castella_situs_index_pendentia(cursus->castella.longe),
+                (insignatus integer)cursus->castella.longe_onusti,
+                (insignatus integer)cursus->castella.longe_deleti);
             _notare(cursus, linea);
             imprimere("ambulator: %s\n", linea);
         }
@@ -5202,8 +4690,8 @@ _scaenam_pingere (
             cursus->locatae + n, TERRENUM_TESSERAE_OPERA_MAXIMA);
         n += terrenum_longinqua_locatas(cursus->longinqua,
             cursus->locatae + n, TERRENUM_LONGINQUA_MAXIMAE);
-        n += _situs_longe_locare(cursus, cursus->locatae + n,
-            CASTELLA_SITUS_LOCI);
+        n += ambulator_castella_longe_locare(&cursus->castella,
+            cursus->locatae + n, CASTELLA_SITUS_LOCI);
         n += pulvis_locare(&cursus->pulvis, cursus->locatae + n,
             PULVIS_MAXIMUS);
         n += _cadentia_locare(cursus, cursus->locatae + n,
@@ -6174,59 +5662,6 @@ _passum_iudicare (
     redde causa == NIHIL;
 }
 
-/* -ad-castellum: initium ad oram situs proximi (cellae in anulis
- * crescentibus circa initium datum quaeruntur) */
-interior vacuum
-_initium_ad_castellum (
-    Optiones* optiones)
-{
-    TerrenumRegio regio = terrenum_regio((i32)optiones->terrenum,
-        optiones->plaga);
-              s32 media_x;
-              s32 media_z;
-              s32 anulus;
-
-    castella_situs_cellam((f32)optiones->initium_x,
-        (f32)optiones->initium_z, &media_x, &media_z);
-    per (anulus = ZEPHYRUM; anulus <= VI; anulus++)
-    {
-        s32 a;
-        s32 b;
-
-        per (b = -anulus; b <= anulus; b++)
-        {
-            per (a = -anulus; a <= anulus; a++)
-            {
-                           Piscina* labor;
-                CastellaSitusLocus  l;
-
-                si (   (a != -anulus && a != anulus)
-                    && (b != -anulus && b != anulus))
-                {
-                    perge;
-                }
-                labor = piscina_generare_dynamicum(
-                    "ambulator_situs", 1048576);
-                si (!labor)
-                {
-                    redde;
-                }
-                si (castella_situs_struere(labor, &regio, NIHIL,
-                    media_x + a, media_z + b, &l))
-                {
-                    optiones->initium_x = (s64)l.situs.x;
-                    optiones->initium_z = (s64)(l.situs.z
-                        + l.forma.radius + 8.0f);
-                    piscina_destruere(labor);
-                    redde;
-                }
-                piscina_destruere(labor);
-            }
-        }
-    }
-    fprintf(stderr, "ambulator: -ad-castellum: nullus situs prope\n");
-}
-
 interior b32
 _optiones_legere (
       integer   argc,
@@ -6896,7 +6331,16 @@ principale (
     }
     si (optiones.ad_castellum && optiones.terrenum >= ZEPHYRUM)
     {
-        _initium_ad_castellum(&optiones);
+        TerrenumRegio regio = terrenum_regio((i32)optiones.terrenum,
+            optiones.plaga);
+
+        si (!ambulator_castella_proximum(&regio,
+            (f32)optiones.initium_x, (f32)optiones.initium_z,
+            &optiones.initium_x, &optiones.initium_z))
+        {
+            fprintf(stderr, "ambulator: -ad-castellum: nullus situs"
+                " prope\n");
+        }
     }
     si (   optiones.acta
         && !filum_directorium_creare_si_necesse(optiones.acta))

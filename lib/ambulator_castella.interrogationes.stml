@@ -1,0 +1,28 @@
+<interrogationes unitas="ambulator_castella">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do castles appear and disappear as the player walks?
+    <responsum symbolum="ambulator_castella_cellas_curare">Every frame
+      call ambulator_castella_cellas_curare, then
+      ambulator_castella_muros_curare, with the places to keep ready. The
+      first finds the sites and writes their ground shapes into your
+      regions; the second takes in finished walls and deletes sites left
+      behind.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I place one particular castle instead of the endless ones?
+    <responsum symbolum="ambulator_castella_unum_ponere">Fill an
+      AmbulatorCastellumPraecepta with seed, kind, age and stone. A
+      negative distance puts the start point in front of the
+      gate.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I start a game next to a castle?
+    <responsum symbolum="ambulator_castella_proximum">It searches the
+      cells around a point and gives a place at the edge of the nearest
+      site, or FALSUM when there is none close by.</responsum>
+  </interrogatio>
+
+</interrogationes>
