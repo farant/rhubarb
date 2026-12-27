@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2169 questions in 515 units · quomodo 1163 · quid 315 · possumne 389 · cur 302</p>
+<p class="nota">2172 questions in 516 units · quomodo 1165 · quid 316 · possumne 389 · cur 302</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -456,6 +456,7 @@
 <li><a href="#statua_glb">statua_glb</a> <span class="nota">3</span></li>
 <li><a href="#statua_glb_scriptor">statua_glb_scriptor</a> <span class="nota">2</span></li>
 <li><a href="#statua_iunctio">statua_iunctio</a> <span class="nota">2</span></li>
+<li><a href="#statua_locatae">statua_locatae</a> <span class="nota">3</span></li>
 <li><a href="#statua_pictrix">statua_pictrix</a> <span class="nota">12</span></li>
 <li><a href="#statua_pictura">statua_pictura</a> <span class="nota">5</span></li>
 <li><a href="#statua_structor">statua_structor</a> <span class="nota">3</span></li>
@@ -6341,6 +6342,17 @@
 <div class="responsum">Fill an array of StatuaIungenda (statua, locus where its origin stands, gyrus in degrees about the up axis - same sense as gyrus in a plastica description - and scala greater than 0, I = own size) and call statua_coniungere(basis, addendae, numerus, piscina). The result is ONE new finished Statua that the world's walk table, the renderer and the GLB writer take unchanged. The base keeps every index, so its cycles still move the same nodes. Each prop hangs under a NEW root node carrying its place, turn and scale; node marks (walkable, solid) are kept. NIHIL comes back on a NIHIL base or piscina, a non-finite place / turn / scale, a scale not positive, or statua_finire refusing; the tables come from piscina_allocare, which ends the process if memory runs out.<br><span class="nota">symbolum <code>statua_coniungere</code> <code>StatuaIungenda</code> · via <a href="../lib/statua_iunctio.worklog.md"><code>lib/statua_iunctio.worklog.md</code></a></span></div></li>
 <li id="statua_iunctio-2"><span class="status">possumne</span>can I free the prop models after joining them?
 <div class="responsum">No. The new Statua's tables are its own, in the piscina you passed, but texture pixels and cycle keys are BORROWED from the input models, so those must live at least as long. Also: cycles of the added models are dropped (only the base's survive); the same model added several times carries its meshes, materials and textures once, only its nodes repeat; and a texture whose pixels equal one already present is not repeated.<br><span class="nota">symbolum <code>statua_coniungere</code> · via <a href="../include/statua_iunctio.h"><code>include/statua_iunctio.h</code></a></span></div></li>
+</ol>
+
+<h2 id="statua_locatae">statua_locatae</h2>
+<p class="nota"><a href="../include/statua_locatae.h"><code>include/statua_locatae.h</code></a> · <a href="../lib/statua_locatae.interrogationes.stml"><code>lib/statua_locatae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="statua_locatae-1"><span class="status">quomodo</span>how do I draw a scene of several models with light and shadows?
+<div class="responsum">Each frame: statua_locatae_vacare, one statua_locatae_addere per model, statua_locatae_parare, then statua_locatae_scaenam_pingere with camera, rectangle and light. No terrain or world is needed. The test's section &quot;pictura&quot; is the smallest complete example.<br><span class="nota">symbolum <code>statua_locatae_scaenam_pingere</code> · via <a href="../probationes/probatio_statua_locatae.c"><code>probationes/probatio_statua_locatae.c</code></a></span></div></li>
+<li id="statua_locatae-2"><span class="status">quomodo</span>how does a library write many placed models into the scene list without copying?
+<div class="responsum">Ask statua_locatae_spatium for room, write the placements there, then call statua_locatae_capere with the number written. Until then nothing has been added.<br><span class="nota">symbolum <code>statua_locatae_spatium</code> <code>statua_locatae_capere</code></span></div></li>
+<li id="statua_locatae-3"><span class="status">quid</span>what happens when the scene list is full?
+<div class="responsum">Further models are left out and counted in omissae. The list never allocates after it is created. maximus tells the most models any frame held, to choose the capacity by.<br><span class="nota">symbolum <code>statua_locatae_numeri</code></span></div></li>
 </ol>
 
 <h2 id="statua_pictrix">statua_pictrix</h2>
