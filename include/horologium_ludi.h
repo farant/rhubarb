@@ -111,7 +111,7 @@ horologium_ludi_quadrum (
  * integra ms non sunt, nihil tamen perit.
  *
  *   per (n = gradus_aequi_quot(&g, ms); n > ZEPHYRUM; n--) gradus;
- *   pingere inter statum priorem et praesentem, gradus_aequi_pars(&g) */
+ *   pingere inter gradus duos, gradus_aequi_pars(&g) */
 nomen structura {
     i32 per_secundam;
     i32 maximi;         /* in quadro */

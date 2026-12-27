@@ -33,7 +33,7 @@
 nomen structura {
                             i32 axium;      /* 0 .. ACTA_LUDI_AXES */
     constans character* constans* actiones;  /* NIHIL finiti;
-                                             * index bitum est; maneant */
+                                             * index = bitum */
 } ActaLudiForma;
 
 nomen structura {
