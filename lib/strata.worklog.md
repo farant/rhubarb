@@ -42,3 +42,12 @@ module so that including the index does not link every generator. The
 walker adds `genitor_turris` itself, so the castle code is no longer
 reachable from the supply layer. `arboretum` calls the generators it
 grows by name and needs no index.
+
+## 2026-12-27 - the module overview is checked against the declaration
+
+`<stratum conspectus="docs/ginger-ale.md">` makes the judge read that
+page. Every module of the layer must stand there once, under its own
+layer and family, and the example may only call functions named in the
+module's header. The page is written by hand (the purposes are English
+sentences); only its structure and names are judged, not the number of
+arguments.
