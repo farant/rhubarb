@@ -86,6 +86,7 @@
                      terrenum_tesserae"
              utitur="fixus gramen granitum polyhedrum solidum"/>
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
+    <familia titulus="arboretum" moduli="arboretum" utitur="genitor terrenum"/>
     <familia titulus="aura" moduli="aura aura_constitutio"/>
     <familia titulus="cadentia" moduli="cadentia cadentia_constitutio cadentia_viva"/>
     <familia titulus="diurnum" moduli="diurnum"/>

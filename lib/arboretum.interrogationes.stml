@@ -1,0 +1,35 @@
+<interrogationes unitas="arboretum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the trees of the generated terrain for a season?
+    <responsum symbolum="arboretum_genus_gignere">Call arboretum_initiare
+      once, then arboretum_genus_gignere for every tree kind and season
+      you need. Hand a season to the terrain tiles with
+      arboretum_tesseris_dare; call it again when the season changes and
+      the standing trees change shape at once.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do distant trees get the size and colour of the near ones?
+    <responsum symbolum="arboretum_longinquas_legere">It measures the
+      generated models and fills the TerrenumArboresLonginquae table for
+      a season; pass that to terrenum_longinqua_arbores_ponere. Generate
+      summer first: the sizes always come from the summer
+      models.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I generate the granite rocks of the terrain?
+    <responsum symbolum="arboretum_saxa_gignere">It makes the varied rock
+      models once and keeps them in the Arboretum. Give them to the tiles
+      with terrenum_tesserae_saxa_ponere.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does every season have the same number of tree models?
+    <responsum>Terrain tiles remember a tree by the number of its model.
+      With equal counts the same number is the same tree in another
+      season, so nothing has to be planted again.</responsum>
+  </interrogatio>
+
+</interrogationes>
