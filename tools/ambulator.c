@@ -519,15 +519,17 @@ nomen structura {
      constans character* acta;
     /* tempus ludi: verum, passus fixus (-passus), fictum (-fumus) */
          HorologiumLudi tempus;
+                    b32 motus;     /* persona aut latus gradu mutata:
+                                    * pingendum */
         QuadrorumCensus census;          /* quadra picta */
                 Captura captura;
               Ambulator ambulator;
     /* fenestra, moderamen, machina graphica (pictrix NIHIL = via
      * vetus), index scaenae quadri */
             Proscaenium pro;
-                    b32  machina;         /* pictor machinae electus */
-                    i32  pictor;          /* PICTOR_* */
-                    f64  ms_transituum[TRANSITUS_LUCIS];
+                    b32 machina;         /* pictor machinae electus */
+                    i32 pictor;          /* PICTOR_* */
+                    f64 ms_transituum[TRANSITUS_LUCIS];
                                           /* summae: umbrae, caelum,
                                            * scaena, nebula, tonus */
                     i32 generatio;       /* statuarum paratarum */
@@ -545,9 +547,9 @@ nomen structura {
       constans OrbisLibra* orbis_libra;      /* aut NIHIL */
            PictrixTextura  aquae_librae;
                       f32  aquae_maris;
-                    f32 transitus;      /* ora foraminis; 0 dura */
-          TexturaGenita rupis_tabulae;   /* tegula rupium terreni */
-                    f32 rupis_tegula;    /* latus eius in unitatibus;
+                      f32  transitus;      /* ora foraminis; 0 dura */
+            TexturaGenita  rupis_tabulae;   /* tegula rupium terreni */
+                      f32  rupis_tegula;    /* latus eius in unitatibus;
                                            * ZEPHYRUM nondum genita */
                     s64 iter;         /* centrum tesserarum orientem
                                         * versus it (mensura sola) */
@@ -3674,6 +3676,30 @@ _terrenum_notare (
     }
 }
 
+/* persona, oculus, latus: FINIS gradus. Oves, aer et sonus personam
+ * ergo ubi gradu priore stetit vident. Quid mutatum sit _motum_referre
+ * pictioni dicit */
+interior vacuum
+_personam_promovere (
+    Cursus* cursus)
+{
+    cursus->motus = ambulator_pulsare(&cursus->ambulator)
+        || cursus->motus;
+}
+
+/* pulsus fenestrae ludi: gradus iam actus est, hic solum refertur an
+ * quid moverit (semel) */
+interior b32
+_motum_referre (
+    vacuum* ctx)
+{
+    Cursus* cursus  = (Cursus*)ctx;
+       b32  motus   = cursus->motus;
+
+    cursus->motus = FALSUM;
+    redde motus;
+}
+
 /* ludum et ambulatorem super tabulam iam factam struere */
 interior b32
 _aedificare (
@@ -3702,8 +3728,7 @@ _aedificare (
         fprintf(stderr, "ambulator: memoria deest\n");
         redde FALSUM;
     }
-    ludus_fenestra_pulsum_ponere(cursus->ludus, ambulator_pulsare,
-        &cursus->ambulator);
+    ludus_fenestra_pulsum_ponere(cursus->ludus, _motum_referre, cursus);
     redde VERUM;
 }
 
@@ -3964,7 +3989,8 @@ _terram_locare (
     }
     locus = statua_locatae_spatium(cursus->pro.index,
         GREX_ANIMALIA_MAXIMA, &liberae);
-    (vacuum)statua_locatae_capere(cursus->pro.index, _oves_locare(cursus,
+    (vacuum)statua_locatae_capere(cursus->pro.index,
+        _oves_locare(cursus,
         locus, liberae));
     (vacuum)_e_tesseris_addere(cursus, terrenum_tesserae_opera_locatas,
         TERRENUM_TESSERAE_OPERA_MAXIMA);
@@ -4058,7 +4084,8 @@ _scaenam_pingere (
 
         _oculum_attollere(cursus, &scaena.oculus);
         si (statua_locatae_scaenam_pingere(cursus->pro.index,
-            cursus->pro.sp, &scaena.oculus, x, y, latitudo, altitudo, &lux,
+            cursus->pro.sp, &scaena.oculus, x, y, latitudo, altitudo,
+            &lux,
             &cursus->numeri))
         {
             cursus->quadra_machinae++;
@@ -4134,7 +4161,8 @@ _per_machinam_pingere (
         redde FALSUM;
     }
     _scaenam_pingere(cursus);
-    pictrix_horologium_incipere(cursus->pro.pictrix, HOROLOGIUM_TABULAE);
+    pictrix_horologium_incipere(cursus->pro.pictrix,
+        HOROLOGIUM_TABULAE);
     pictrix_tabulam_pingere(cursus->pro.pictrix, cursus->tabula, VERUM);
     _velum_pingere(cursus);
     pictrix_horologium_finire(cursus->pro.pictrix, HOROLOGIUM_TABULAE);
@@ -4298,6 +4326,7 @@ _fumare (
     {
         _ficte_movere(cursus);
         horologium_ludi_fictum_promovere(&cursus->tempus);
+        _personam_promovere(cursus);
         _quadrum(cursus, NIHIL, VERUM);
         _petitioni_respondere(cursus);
     }
@@ -4707,7 +4736,9 @@ _gradum_facere (
     _quietem_numerare(cursus, structum);
     _saltum_curare(cursus);
     eventa = structum || eventa;
-    redde ambulator_officina_curare(&cursus->officina) || eventa;
+    eventa = ambulator_officina_curare(&cursus->officina) || eventa;
+    _personam_promovere(cursus);
+    redde eventa;
 }
 
 /* imagines petitae quas quadrum ipsum non reddidit */
