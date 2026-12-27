@@ -229,6 +229,20 @@ saltator_fenestra_curare (
     redde manet && !fenestra_debet_claudere(f->fenestra);
 }
 
+interior ModeramenIntentum
+_baculus (
+    constans SaltatorFenestra* f)
+{
+    ModeramenIntentum nullum;
+
+    si (f->initus && f->in_fronte)
+    {
+        redde moderamen_lusor_intentum(&f->lusor);
+    }
+    memset(&nullum, ZEPHYRUM, magnitudo(nullum));
+    redde nullum;
+}
+
 b32
 saltator_fenestra_tenet (
     constans SaltatorFenestra* f,
@@ -243,7 +257,9 @@ saltator_fenestra_tenet (
             redde VERUM;
         }
     }
-    redde FALSUM;
+    /* baculus deorsum: plus quam oblique, ne currens descendat */
+    redde actio == SALTATOR_ACTIO_DEORSUM
+        && _baculus(f).sursum < -0.75f;
 }
 
 b32
@@ -270,6 +286,5 @@ saltator_fenestra_directio (
     {
         redde dextra ? 1.0f : -1.0f;
     }
-    redde f->initus && f->in_fronte && !dextra
-        ? moderamen_lusor_intentum(&f->lusor).dextrorsum : 0.0f;
+    redde dextra ? 0.0f : _baculus(f).dextrorsum;
 }
