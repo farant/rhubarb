@@ -1184,7 +1184,8 @@ _pictionem_componere (
         propria->varia[2] = materia->nitor;
         propria->tempestas[1]  = (materia->nivalis ? 1.0f : 0.0f)
             + (materia->viridis ? 2.0f : 0.0f)
-            + (materia->longinqua ? 4.0f : 0.0f);
+            + (materia->longinqua ? 4.0f : 0.0f)
+            + (materia->horizontis ? 8.0f : 0.0f);
         propria->tempestas[2]  = materia->ventosa;
         propria->tempestas[3]  = materia->tremula;
         propria->varia[3]      = materia->metallum;
@@ -1405,6 +1406,10 @@ _colligere (
                 }
                 /* res longinqua umbram non iacit */
                 si (c->umbrans && materia && materia->longinqua)
+                {
+                    perge;
+                }
+                si (c->umbrans && materia && materia->horizontis)
                 {
                     perge;
                 }
@@ -1701,7 +1706,10 @@ statua_pictrix_lux_ordinaria (vacuum)
         { 0.0f, 0.0f },             /* nubium locus */
         0.0f,                       /* nubium phasis */
         0.0f,                       /* nubium obscuritas */
-        0.0f                        /* nubium umbrae: nullae */
+        0.0f,                       /* nubium umbrae: nullae */
+        { 0.0f, 0.0f, 0.0f, 0.0f }, /* foramen horizontis: nullum */
+        0.0f,                       /* ora eius: dura */
+        0.0f                        /* caligo horizontis: nulla */
     };
 
     redde ORDINARIA;
@@ -1898,6 +1906,11 @@ statua_pictrix_scaenam_pingere (
         l.herbae_vis > 0.0f
             ? (l.herbae_vis < 1.0f ? l.herbae_vis : 1.0f) : 0.0f);
     memcpy(truncus.foramen, l.foramen, magnitudo(truncus.foramen));
+    memcpy(truncus.foramen_latum, l.foramen_horizontis,
+        magnitudo(truncus.foramen_latum));
+    truncus.foraminis_lati_ora[ZEPHYRUM] = l.foraminis_horizontis_ora;
+    _tria_ponere(truncus.horizontis_caligo, l.horizon,
+        l.horizontis_caligo > 0.0f ? 1.0f / l.horizontis_caligo : 0.0f);
     truncus.tabula[ZEPHYRUM]  = (f32)latitudo;
     truncus.tabula[I]         = (f32)altitudo;
     truncus.sursum[3]         = l.emissio;

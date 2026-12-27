@@ -25,12 +25,14 @@ nomen structura {
     TerrenumArboresLonginquae arbores;
                           s32 tx;
                           s32 t_z;
+     TerrenumLonginquaMensura mensura;
 } Ingressus;
 
 structura TerrenumLonginqua {
                 TerrenumRegio  regio;
     TerrenumArboresLonginquae  arbores;
                           i32  radius;
+     TerrenumLonginquaMensura  mensura;
                      Opifices* opifices;
     TerrenumLonginquaDimissio  dimissio;
                        vacuum* dimissionis_ctx;
@@ -125,18 +127,19 @@ _dimittere (
 interior b32
 _forma_tangit (
     constans TerrenumForma* f,
+                       f32  latus,
                        s32  tx,
                        s32  t_z)
 {
     f32 ambitus  = f->radius + f->margo;
-    f32 x0       = (f32)tx * TERRENUM_LONGINQUA_LATUS;
-    f32 z0       = (f32)t_z * TERRENUM_LONGINQUA_LATUS;
+    f32 x0       = (f32)tx * latus;
+    f32 z0       = (f32)t_z * latus;
 
     redde f->altitudo
         && f->x + ambitus >= x0
-        && f->x - ambitus <= x0 + TERRENUM_LONGINQUA_LATUS
+        && f->x - ambitus <= x0 + latus
         && f->z + ambitus >= z0
-        && f->z - ambitus <= z0 + TERRENUM_LONGINQUA_LATUS;
+        && f->z - ambitus <= z0 + latus;
 }
 
 interior b32
@@ -148,6 +151,59 @@ _formae_eaedem (
         && a->x == b->x && a->z == b->z && a->radius == b->radius
         && a->margo == b->margo && a->basis == b->basis
         && a->aetas_areae == b->aetas_areae;
+}
+
+/* SILVA IN HORIZONTE: procul arbores non pinguntur; ubi silva stat
+ * textura soli ad colorem comarum obscuratur (color unus, aestivus:
+ * tempus anni horizon nondum sequitur) */
+#define SILVAE_VIS  1.7f
+
+interior vacuum
+_silvam_tingere (
+    constans Ingressus* p,
+                Statua* statua)
+{
+    hic_manens constans f32 COMA[III]  = { 38.0f, 74.0f, 46.0f };
+                        f32 x0         =
+                            (f32)p->tx * p->mensura.latus;
+                        f32 z0         =
+                            (f32)p->t_z * p->mensura.latus;
+                        i32 k;
+
+    per (k = ZEPHYRUM; k < statua->texturarum; k++)
+    {
+        Imago* imago = &statua->texturae[k];
+          i32  x;
+          i32  y;
+
+        si (!imago->pixela || imago->latitudo < I)
+        {
+            perge;
+        }
+        per (y = ZEPHYRUM; y < imago->altitudo; y++)
+        {
+            per (x = ZEPHYRUM; x < imago->latitudo; x++)
+            {
+                 i8* c = imago->pixela + ((memoriae_index)y
+                     * (memoriae_index)imago->latitudo
+                     + (memoriae_index)x) * IV;
+                f32 d = terrenum_silva(&p->regio,
+                    x0 + ((f32)x + 0.5f) * p->mensura.latus
+                        / (f32)imago->latitudo,
+                    z0 + ((f32)y + 0.5f) * p->mensura.latus
+                        / (f32)imago->altitudo) * SILVAE_VIS;
+                i32 j;
+
+                d = d > 0.85f ? 0.85f : d;
+
+                per (j = ZEPHYRUM; j < III; j++)
+                {
+                    c[j] = (i8)((f32)c[j] + (COMA[j] - (f32)c[j]) * d
+                        + 0.5f);
+                }
+            }
+        }
+    }
 }
 
 /* OPUS (opifices.h): functio pura ingressus sui. Tessera tota in
@@ -173,14 +229,24 @@ _opus (
     q->tx   = p->tx;
     q->t_z  = p->t_z;
     q->statua  = terrenum_statuam_longinquam_arboream_struere(
-        &p->regio, (f32)p->tx * TERRENUM_LONGINQUA_LATUS,
-        (f32)p->t_z * TERRENUM_LONGINQUA_LATUS,
-        TERRENUM_LONGINQUA_LATUS, TERRENUM_LONGINQUA_FACIES,
-        TERRENUM_LONGINQUA_PIXELA, TERRENUM_LONGINQUA_DEMISSIO,
+        &p->regio, (f32)p->tx * p->mensura.latus,
+        (f32)p->t_z * p->mensura.latus, p->mensura.latus,
+        p->mensura.facies, p->mensura.pixela, p->mensura.demissio,
         &p->arbores, piscina);
     si (!q->statua)
     {
         redde NIHIL;
+    }
+    si (p->mensura.horizontis)
+    {
+        i32 k;
+
+        per (k = ZEPHYRUM; k < q->statua->materiarum; k++)
+        {
+            q->statua->materiae[k].longinqua   = FALSUM;
+            q->statua->materiae[k].horizontis  = VERUM;
+        }
+        _silvam_tingere(p, q->statua);
     }
     q->matrices  = (StereometriaMatrix*)piscina_allocare(piscina,
         ((memoriae_index)q->statua->nodorum + I)
@@ -207,6 +273,7 @@ _ingressum_implere (
     ingressus->arbores  = t->arbores;
     ingressus->tx       = tx;
     ingressus->t_z      = t_z;
+    ingressus->mensura  = t->mensura;
     /* formae positae quae tesseram tangunt */
     {
         i32 n = ZEPHYRUM;
@@ -217,7 +284,8 @@ _ingressum_implere (
         per (k = ZEPHYRUM; k < t->formarum
             && n < TERRENUM_FORMAE_MAXIMAE; k++)
         {
-            si (_forma_tangit(&t->formae[k], tx, t_z))
+            si (_forma_tangit(&t->formae[k], t->mensura.latus, tx,
+                t_z))
             {
                 ingressus->regio.formae[n++] = t->formae[k];
             }
@@ -403,10 +471,36 @@ terrenum_longinqua_creare (
                        i32  radius,
                    Piscina* piscina)
 {
+    TerrenumLonginquaMensura m;
+
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    m.latus     = TERRENUM_LONGINQUA_LATUS;
+    m.facies    = TERRENUM_LONGINQUA_FACIES;
+    m.pixela    = TERRENUM_LONGINQUA_PIXELA;
+    m.demissio  = TERRENUM_LONGINQUA_DEMISSIO;
+    redde terrenum_longinqua_creare_mensura(regio, radius, piscina, &m);
+}
+
+f32
+terrenum_longinqua_latus (
+    constans TerrenumLonginqua* t)
+{
+    redde t ? t->mensura.latus : 0.0f;
+}
+
+TerrenumLonginqua*
+terrenum_longinqua_creare_mensura (
+               constans TerrenumRegio* regio,
+                                  i32  radius,
+                              Piscina* piscina,
+    constans TerrenumLonginquaMensura* mensura)
+{
     TerrenumLonginqua* t;
 
     si (   !regio || !piscina || radius < I
-        || radius > TERRENUM_LONGINQUA_RADIUS_MAXIMUS)
+        || radius > TERRENUM_LONGINQUA_RADIUS_MAXIMUS || !mensura
+        || !(mensura->latus > 0.0f) || mensura->facies < I
+        || mensura->pixela < I)
     {
         redde NIHIL;
     }
@@ -416,8 +510,9 @@ terrenum_longinqua_creare (
         redde NIHIL;
     }
     memset(t, ZEPHYRUM, magnitudo(*t));
-    t->regio   = *regio;
-    t->radius  = radius;
+    t->regio    = *regio;
+    t->radius   = radius;
+    t->mensura  = *mensura;
     /* formae positae: situs procul nondum noti (gradus IV) */
     memset(t->regio.formae, ZEPHYRUM, magnitudo(t->regio.formae));
     redde t;
@@ -563,7 +658,7 @@ _formam_tangentes_dimittere (
         Longinqua* q = &t->tesserae[k];
 
         si (   (q->vivit || q->struitur)
-            && _forma_tangit(f, q->tx, q->t_z))
+            && _forma_tangit(f, t->mensura.latus, q->tx, q->t_z))
         {
             _dimittere(t, q);
         }
@@ -657,8 +752,8 @@ terrenum_longinqua_curare (
     {
         redde ZEPHYRUM;
     }
-    tx   = terrenum_longinqua_index(x);
-    t_z  = terrenum_longinqua_index(z);
+    tx   = (s32)floor((f64)(x / t->mensura.latus));
+    t_z  = (s32)floor((f64)(z / t->mensura.latus));
     per (k = ZEPHYRUM; k < TERRENUM_LONGINQUA_MAXIMAE; k++)
     {
         Longinqua* q = &t->tesserae[k];

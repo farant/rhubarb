@@ -45,7 +45,7 @@
 
   <interrogatio genus="cur">
     <quaestio! (>why is OrbisAqua.altitudo sometimes lower than orbis_altitudo?
-    <responsum symbolum="OrbisAqua lacus_summum">Standing water is never
+    <responsum symbolum="OrbisAqua OrbisFormula">Standing water is never
       deeper than formula.lacus_summum. A deeper basin is drained by
       cutting its outlet path down (a gorge), and altitudo holds the cut
       ground. Without this, whole valleys between ranges flood.</responsum>
