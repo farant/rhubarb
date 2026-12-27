@@ -1,0 +1,19 @@
+<interrogationes unitas="sonus_brevis">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I play a short sound effect such as a jump or a coin?
+    <responsum symbolum="sonus_brevis_parare sonus_brevis_sonare" via="tools/tempestas.c">Open
+      a SonusAmbiens first: it owns the one audio output. Prepare each
+      effect once with sonus_brevis_parare, then call
+      sonus_brevis_sonare whenever it happens. It returns FALSUM and
+      does nothing when there is no sound output.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a game have sound effects without any sound files?
+    <responsum symbolum="sonus_brevis_parare">Yes. Give a
+      SonitusParametra and the effect is computed. If a file with the
+      effect's name is found later it is used instead, with no code
+      change.</responsum>
+  </interrogatio>
+</interrogationes>

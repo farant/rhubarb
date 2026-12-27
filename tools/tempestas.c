@@ -35,7 +35,9 @@
 #include "proscaenium.h"
 #include "provenientia.h"
 #include "pulvis.h"
+#include "sonitus.h"
 #include "sonus_ambiens.h"
+#include "sonus_brevis.h"
 #include "statua_structor.h"
 #include <math.h>
 #include <stdio.h>
@@ -176,6 +178,7 @@ nomen structura {
         CadentiaViva  cadentia;
               Pulvis  pulvis;
         SonusAmbiens  sonus;
+         SonusBrevis  ictus;          /* pila solum tangit */
         PulvisCorpus  corpus;          /* pilae */
         PulvisCorpus  corpus_prius;    /* ante gradum ultimum */
                  f32  secundae;        /* pilae motae */
@@ -727,6 +730,12 @@ _gradi (
             (f32)ms / 1000.0f, DIES_SECUNDAE);
     }
     _pilam_movere(cursus, ms);
+    si (cursus->corpus_prius.in_aere && !cursus->corpus.in_aere)
+    {
+        (vacuum)sonus_brevis_sonare(&cursus->sonus, &cursus->ictus,
+            0.6f,
+            cursus->corpus.x / (2.0f * ORBITAE_RADIUS));
+    }
     (vacuum)pulvis_curare(&cursus->pulvis, &cursus->corpus,
         _pulveris_genus(cursus), -100.0f, cursus->ventus, ms);
 
@@ -992,6 +1001,8 @@ _sonum_parare (
     forma.contextus    = cursus;
     (vacuum)sonus_ambiens_initiare(&cursus->sonus, &forma,
         cursus->piscina);
+    (vacuum)sonus_brevis_parare(&cursus->sonus, NIHIL,
+        sonitus_praeparatum("tympanum_grave"), I, &cursus->ictus);
     (vacuum)sonus_ambiens_aperire(&cursus->sonus);
 }
 
