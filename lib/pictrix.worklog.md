@@ -446,4 +446,11 @@ written to a file; the supported ways are the offline `metallib` tool
 and still needs the library first. OpenGL: there is no such backend
 here, `pictrix_posix.c` is empty.
 
+Measured on the Alienware while another game ran (walker, hidden
+window, one frame): no store 6.1-6.6 s, empty store 4.8 s, full store
+1.25 s. Platformer: 2.8 s empty, 0.6 s full. An empty store is already
+faster than none because 16 of the 38 compilations are repeats of the
+same text (22 files). Three walkers started at once on an empty store,
+three times: same picture, 22 files, nothing left over.
+
 `pictrix_umbratores_versi` counts real compilations (warm start: 0).
