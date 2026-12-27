@@ -3567,6 +3567,195 @@ interior f32
 _aciem_longe_movere (
     Cursus* cursus);
 
+/* nix et color herbae: tempus anni aut quod iussum est */
+interior vacuum
+_annum_in_lucem (
+              Cursus* cursus,
+    StatuaPictrixLux* lux)
+{
+    si (cursus->nix_coacta >= 0.0f)
+    {
+        lux->nix = cursus->nix_coacta;
+    }
+    alioquin si (   cursus->officina.scaena
+                 && cursus->officina.plagula_valet)
+    {
+        lux->nix = cursus->officina.plagula.descriptio.nix;
+    }
+    alioquin si (   _in_terra(cursus)
+                 && cursus->tempus_anni == III)
+    {
+        /* hiems terrae infinitae: nix plena */
+        lux->nix = 1.0f;
+    }
+    si (   _in_terra(cursus)
+        && cursus->tempus_anni < IV)
+    {
+        constans f32* h = HERBAE_TEMPORIS[cursus->tempus_anni];
+
+        lux->herbae[ZEPHYRUM]  = h[ZEPHYRUM];
+        lux->herbae[I]         = h[I];
+        lux->herbae[II]        = h[II];
+        lux->herbae_vis        = h[III];
+    }
+}
+
+/* ubi terra propinqua longinquam, et longinqua horizontem tegit */
+interior vacuum
+_foramina_in_lucem (
+              Cursus* cursus,
+    StatuaPictrixLux* lux)
+{
+    si (cursus->terra.longinqua && !cursus->officina.scaena)
+    {
+        memcpy(lux->foramen, cursus->terra.foramen,
+            magnitudo(lux->foramen));
+        lux->foraminis_ora = cursus->transitus;
+    }
+    si (cursus->terra.horizon && !cursus->officina.scaena)
+    {
+        memcpy(lux->foramen_horizontis,
+            cursus->terra.foramen_horizontis,
+            magnitudo(lux->foramen_horizontis));
+        lux->foraminis_horizontis_ora  = TERRENUM_LONGINQUA_LATUS;
+        lux->horizontis_caligo         = HORIZONTIS_CALIGO;
+    }
+}
+
+/* acies visus ad personam */
+interior vacuum
+_aciem_in_lucem (
+                   Cursus* cursus,
+    constans StatuaOculus* oculus,
+         StatuaPictrixLux* lux)
+{
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+                             f32  via_x;
+                             f32  via_y;
+                             f32  via_z;
+                             f32  ad_personam;
+                             b32  dirigit;
+
+    si (cursus->acies == ACIES_NULLA)
+    {
+        redde;
+    }
+    via_x = m->corpus.x - oculus->locus.x;
+    via_y = m->corpus.y + 1.0f - oculus->locus.y;
+    via_z = m->corpus.z - oculus->locus.z;
+    ad_personam = (f32)sqrt((f64)(via_x * via_x + via_y * via_y
+        + via_z * via_z));
+    dirigit = m->tormentum.status == TORMENTUM_DIRIGIT
+        || m->tormentum.status == TORMENTUM_NUMERAT;
+    /* omnia ab oculo usque ad duplum distantiae personae
+     * acuta; ultra, hebetudo lente crescit */
+    lux->acies_distantia  = ad_personam;
+    lux->acies_zona       = ad_personam;
+    lux->acies_transitus  = 40.0f + 3.0f * ad_personam;
+    lux->acies_radius     = 0.007f;
+    /* tormentum dirigens: oculus altus et obliquus, ubi
+     * fascia optime legitur et profunditas fere una est */
+    si (cursus->acies == ACIES_EXEMPLAR && !dirigit)
+    {
+        /* zona acuta [citra, ultra]. Longe tenta: citra ad
+         * 2.5 distantias it; ultra per LOGARITHMUM ad finem
+         * (unda aciei foras currit, caelum ultimum acuitur) */
+        f32 p      = _aciem_longe_movere(cursus);
+        f32 citra  = (0.82f + 1.68f * p) * ad_personam;
+        f32 ultra  = 1.18f * ad_personam;
+
+        si (p > 0.0f)
+        {
+            ultra = (f32)((f64)ultra * exp((f64)p
+                * log((f64)(ACIES_LONGE_FINIS / ultra))));
+        }
+        lux->acies_distantia  = 0.5f * (citra + ultra);
+        lux->acies_zona       = 0.5f * (ultra - citra);
+        lux->acies_transitus  = (1.1f + 0.9f * p) * ad_personam;
+        lux->acies_radius     = 0.012f;
+        /* prospectus: margines leniter obscurantur */
+        lux->marginum_umbra   = 0.55f * p;
+    }
+    alioquin si (cursus->acies == ACIES_FASCIA || dirigit)
+    {
+        lux->acies_fascia             = 1.0f;
+        lux->acies_fasciae_centrum    = 0.5f;
+        lux->acies_fasciae_latitudo   = 0.14f;
+        lux->acies_fasciae_transitus  = 0.30f;
+        lux->acies_radius             = 0.012f;
+    }
+}
+
+/* aqua, ventus, caelum nocturnum terrae infinitae */
+interior vacuum
+_aquam_in_lucem (
+              Cursus* cursus,
+    StatuaPictrixLux* lux)
+{
+    si (_in_terra(cursus))
+    {
+        lux->aqua            = 1.0f;
+        lux->aquae_altitudo  = cursus->aquae_altitudo;
+        lux->tempus          = (f32)((f64)(_nunc(cursus)
+            - cursus->tempus.ludi_initium) / 1000.0);
+        /* ventus ab occidente et paulum a septentrione, idem
+         * ubique (postea: ex tempestate) */
+        lux->ventus[0]   = 0.8f * cursus->ventus;
+        lux->ventus[1]   = 0.6f * cursus->ventus;
+        lux->via_lactea  *= cursus->lactea;
+    }
+}
+
+/* lux quadri tota. Oculus quoque directionem lucis accipit */
+interior StatuaPictrixLux
+_lucem_quadri (
+          Cursus* cursus,
+    StatuaOculus* oculus)
+{
+    StatuaPictrixLux lux = statua_pictrix_lux_ordinaria();
+
+    si (cursus->horologium)
+    {
+        DiurnumStatus dies = diurnum_status(cursus->hora);
+
+        lux          = dies.lux;
+        oculus->lux  = dies.ad_lucem;
+    }
+    _auram_in_lucem(cursus, &lux);
+    si (cursus->sine_nitore)
+    {
+        lux.nitor = 0.0f;
+    }
+    lux.sine_tabulis = cursus->sine_tabulis;
+    _annum_in_lucem(cursus, &lux);
+    si (cursus->umbrarum_radius > 0.0f)
+    {
+        lux.umbrarum_distantia = cursus->umbrarum_radius;
+    }
+    _foramina_in_lucem(cursus, &lux);
+    _aciem_in_lucem(cursus, oculus, &lux);
+    _aquam_in_lucem(cursus, &lux);
+    redde lux;
+}
+
+/* oculus ad caelum aut e specula (optiones imaginum) */
+interior vacuum
+_oculum_attollere (
+    constans Cursus* cursus,
+       StatuaOculus* oculus)
+{
+    si (cursus->suspicere > 0.0f)
+    {
+        oculus->locus.y     += 30.0f;
+        oculus->inclinatio  = -cursus->suspicere;
+    }
+    si (cursus->specula > 0.0f)
+    {
+        oculus->locus.y     += cursus->specula;
+        oculus->inclinatio  = SPECULAE_INCLINATIO;
+    }
+}
+
 /* series rerum quas tesserae terrae ferunt; formam unam habent */
 nomen i32 (*TesseraeSeries)(
     constans TerrenumTesserae* tesserae,
@@ -3719,135 +3908,10 @@ _scaenam_pingere (
     (vacuum)statua_locatae_parare(cursus->index, cursus->sp);
     si (cursus->pictor == PICTOR_LUCIS)
     {
-        StatuaPictrixLux lux = statua_pictrix_lux_ordinaria();
+        StatuaPictrixLux lux = _lucem_quadri(cursus,
+            &scaena.oculus);
 
-        si (cursus->horologium)
-        {
-            DiurnumStatus dies = diurnum_status(cursus->hora);
-
-            lux                = dies.lux;
-            scaena.oculus.lux  = dies.ad_lucem;
-        }
-        _auram_in_lucem(cursus, &lux);
-        si (cursus->sine_nitore)
-        {
-            lux.nitor = 0.0f;
-        }
-        lux.sine_tabulis = cursus->sine_tabulis;
-        si (cursus->nix_coacta >= 0.0f)
-        {
-            lux.nix = cursus->nix_coacta;
-        }
-        alioquin si (   cursus->officina.scaena
-                     && cursus->officina.plagula_valet)
-        {
-            lux.nix = cursus->officina.plagula.descriptio.nix;
-        }
-        alioquin si (   _in_terra(cursus)
-                     && cursus->tempus_anni == III)
-        {
-            /* hiems terrae infinitae: nix plena */
-            lux.nix = 1.0f;
-        }
-        si (   _in_terra(cursus)
-            && cursus->tempus_anni < IV)
-        {
-            constans f32* h = HERBAE_TEMPORIS[cursus->tempus_anni];
-
-            lux.herbae[ZEPHYRUM]  = h[ZEPHYRUM];
-            lux.herbae[I]         = h[I];
-            lux.herbae[II]        = h[II];
-            lux.herbae_vis        = h[III];
-        }
-        si (cursus->umbrarum_radius > 0.0f)
-        {
-            lux.umbrarum_distantia = cursus->umbrarum_radius;
-        }
-        si (cursus->terra.longinqua && !cursus->officina.scaena)
-        {
-            memcpy(lux.foramen, cursus->terra.foramen,
-                magnitudo(lux.foramen));
-            lux.foraminis_ora = cursus->transitus;
-        }
-        si (cursus->terra.horizon && !cursus->officina.scaena)
-        {
-            memcpy(lux.foramen_horizontis,
-                cursus->terra.foramen_horizontis,
-                magnitudo(lux.foramen_horizontis));
-            lux.foraminis_horizontis_ora  = TERRENUM_LONGINQUA_LATUS;
-            lux.horizontis_caligo         = HORIZONTIS_CALIGO;
-        }
-        si (cursus->acies != ACIES_NULLA)
-        {
-            constans MundusLatusMontatio* m = &cursus->ambulator.latus;
-            f32 via_x = m->corpus.x - scaena.oculus.locus.x;
-            f32 via_y = m->corpus.y + 1.0f - scaena.oculus.locus.y;
-            f32 via_z = m->corpus.z - scaena.oculus.locus.z;
-            f32 ad_personam = (f32)sqrt((f64)(via_x * via_x
-                + via_y * via_y + via_z * via_z));
-            b32 dirigit = m->tormentum.status == TORMENTUM_DIRIGIT
-                || m->tormentum.status == TORMENTUM_NUMERAT;
-
-            /* omnia ab oculo usque ad duplum distantiae personae
-             * acuta; ultra, hebetudo lente crescit */
-            lux.acies_distantia  = ad_personam;
-            lux.acies_zona       = ad_personam;
-            lux.acies_transitus  = 40.0f + 3.0f * ad_personam;
-            lux.acies_radius     = 0.007f;
-            /* tormentum dirigens: oculus altus et obliquus, ubi
-             * fascia optime legitur et profunditas fere una est */
-            si (cursus->acies == ACIES_EXEMPLAR && !dirigit)
-            {
-                /* zona acuta [citra, ultra]. Longe tenta: citra ad
-                 * 2.5 distantias it; ultra per LOGARITHMUM ad finem
-                 * (unda aciei foras currit, caelum ultimum acuitur) */
-                f32 p      = _aciem_longe_movere(cursus);
-                f32 citra  = (0.82f + 1.68f * p) * ad_personam;
-                f32 ultra  = 1.18f * ad_personam;
-
-                si (p > 0.0f)
-                {
-                    ultra = (f32)((f64)ultra * exp((f64)p
-                        * log((f64)(ACIES_LONGE_FINIS / ultra))));
-                }
-                lux.acies_distantia  = 0.5f * (citra + ultra);
-                lux.acies_zona       = 0.5f * (ultra - citra);
-                lux.acies_transitus  = (1.1f + 0.9f * p) * ad_personam;
-                lux.acies_radius     = 0.012f;
-                /* prospectus: margines leniter obscurantur */
-                lux.marginum_umbra   = 0.55f * p;
-            }
-            alioquin si (cursus->acies == ACIES_FASCIA || dirigit)
-            {
-                lux.acies_fascia             = 1.0f;
-                lux.acies_fasciae_centrum    = 0.5f;
-                lux.acies_fasciae_latitudo   = 0.14f;
-                lux.acies_fasciae_transitus  = 0.30f;
-                lux.acies_radius             = 0.012f;
-            }
-        }
-        si (_in_terra(cursus))
-        {
-            lux.aqua            = 1.0f;
-            lux.aquae_altitudo  = cursus->aquae_altitudo;
-            lux.tempus          = (f32)((f64)(_nunc(cursus)
-                - cursus->tempus.ludi_initium) / 1000.0);
-            /* ventus ab occidente et paulum a septentrione, idem
-             * ubique (postea: ex tempestate) */
-            lux.ventus[0]   = 0.8f * cursus->ventus;
-            lux.ventus[1]   = 0.6f * cursus->ventus;
-            lux.via_lactea  *= cursus->lactea;
-        }
-        si (cursus->suspicere > 0.0f)
-        {
-            scaena.oculus.locus.y     += 30.0f;
-            scaena.oculus.inclinatio  = -cursus->suspicere;
-        }
-        si (cursus->specula > 0.0f)
-        {
-            scaena.oculus.locus.y     += cursus->specula;
-            scaena.oculus.inclinatio  = SPECULAE_INCLINATIO;
-        }
+        _oculum_attollere(cursus, &scaena.oculus);
         si (statua_locatae_scaenam_pingere(cursus->index, cursus->sp,
             &scaena.oculus, x, y, latitudo, altitudo, &lux,
             &cursus->numeri))
