@@ -55,7 +55,7 @@
              descriptio="tabula communis: valores declarati, strata, editiones, acta"
              moduli="constitutio constitutio_valor constitutio_acta
                      constitutio_lectio constitutio_additamenta constitutio_canon constitutio_mores
-                     constitutio_rogatio"/>
+                     constitutio_rogatio ludus_servatus"/>
     <familia titulus="pictrix"
              moduli="pictrix pictrix_ordo pictrix_ordo_umbratores
                      umbratores_conditi"/>
