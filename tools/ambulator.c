@@ -2808,7 +2808,7 @@ _terrenum_parare (
     {
         /* oculus ad castellum spectat */
         constans CastellaTerra* t = cursus->castella.castellum;
-                           f64 d_x = (f64)t->x
+                           f64  d_x = (f64)t->x
                                - (f64)optiones->initium_x;
                            f64  d_z = (f64)t->z
                                - (f64)optiones->initium_z;
