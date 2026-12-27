@@ -1,0 +1,9 @@
+<interrogationes unitas="mundus_lusor_constitutio">
+
+  <interrogatio genus="quid">
+    <quaestio! (>which camera settings can a plugin or the settings table change?
+    <responsum symbolum="mundus_lusor_constitutio_instituere">lusor.oculus.distantia, campus, celeritas,
+      celeritas_inclinationis, inclinatio_minima and
+      inclinatio_maxima. A change takes effect in the next step.</responsum>
+  </interrogatio>
+</interrogationes>

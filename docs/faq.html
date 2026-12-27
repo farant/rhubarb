@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2183 questions in 521 units · quomodo 1172 · quid 317 · possumne 391 · cur 303</p>
+<p class="nota">2188 questions in 525 units · quomodo 1175 · quid 319 · possumne 391 · cur 303</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -315,6 +315,8 @@
 <li><a href="#mundus">mundus</a> <span class="nota">11</span></li>
 <li><a href="#mundus_latus">mundus_latus</a> <span class="nota">10</span></li>
 <li><a href="#mundus_locus">mundus_locus</a> <span class="nota">4</span></li>
+<li><a href="#mundus_lusor">mundus_lusor</a> <span class="nota">2</span></li>
+<li><a href="#mundus_lusor_constitutio">mundus_lusor_constitutio</a> <span class="nota">1</span></li>
 <li><a href="#mundus_mappa">mundus_mappa</a> <span class="nota">2</span></li>
 <li><a href="#mundus_oculus">mundus_oculus</a> <span class="nota">3</span></li>
 <li><a href="#mundus_ostia">mundus_ostia</a> <span class="nota">4</span></li>
@@ -511,6 +513,8 @@
 <li><a href="#tls_tls13">tls_tls13</a> <span class="nota">2</span></li>
 <li><a href="#tonus">tonus</a> <span class="nota">2</span></li>
 <li><a href="#tormentum">tormentum</a> <span class="nota">2</span></li>
+<li><a href="#tormentum_lusor">tormentum_lusor</a> <span class="nota">1</span></li>
+<li><a href="#tormentum_lusor_constitutio">tormentum_lusor_constitutio</a> <span class="nota">1</span></li>
 <li><a href="#tractator">tractator</a> <span class="nota">2</span></li>
 <li><a href="#umbratores_conditi">umbratores_conditi</a> <span class="nota">2</span></li>
 <li><a href="#unitates">unitates</a> <span class="nota">13</span></li>
@@ -4488,6 +4492,22 @@
 <div class="responsum">Use a sparsio element: fons, numerus (1 to 256), area=&quot;x0 z0 x1 z1&quot;, semen, and optional distantia (default 1.5), magnitudo_varia (0 to under 1; scale varies between 1 - v and 1 + v), gyrus_varius=&quot;verum&quot; for random turns, and varietates (1 to 16; copy k gets seed k mod varietates). Placement comes from the seed, so the same sheet gives the same layout. A point is skipped if it is off the level, in water, not walkable, or closer than distantia to any other prop; if the scatter cannot place its full count, mundus_locus_explicare refuses it with the scatter's line.<br><span class="nota">symbolum <code>mundus_locus_explicare</code> <code>MundusLocusSparsio</code> <code>plastica_legere_seminis</code></span></div></li>
 </ol>
 
+<h2 id="mundus_lusor">mundus_lusor</h2>
+<p class="nota"><a href="../include/mundus_lusor.h"><code>include/mundus_lusor.h</code></a> · <a href="../lib/mundus_lusor.interrogationes.stml"><code>lib/mundus_lusor.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="mundus_lusor-1"><span class="status">quomodo</span>how do I put a player-driven character with a third person camera in my own game?
+<div class="responsum">Set up a MundusLusor, give it the ground and a start point, and set forma from mundus_forma. Each step write the player's input into tentae or manus_dextrorsum and manus_sursum, call mundus_lusor_oculum_curare and then mundus_lusor_gradi. Each frame ask mundus_lusor_oculum_ponere for the camera. It needs no window, renderer or app framework.<br><span class="nota">symbolum <code>mundus_lusor_initiare</code> <code>mundus_lusor_solum_ponere</code> <code>mundus_lusor_ponere</code> <code>mundus_lusor_oculum_curare</code> <code>mundus_lusor_gradi</code> <code>mundus_lusor_oculum_ponere</code> <code>MundusLusor</code></span></div></li>
+<li id="mundus_lusor-2"><span class="status">quomodo</span>how do I change the camera distance, turning speed or tilt limits?
+<div class="responsum">Change the fields of MundusLusor.mores. They are read every step, so a change works while the game runs.<br><span class="nota">symbolum <code>MundusLusorMores</code> <code>mundus_lusor_mores_ordinarii</code></span></div></li>
+</ol>
+
+<h2 id="mundus_lusor_constitutio">mundus_lusor_constitutio</h2>
+<p class="nota"><a href="../include/mundus_lusor_constitutio.h"><code>include/mundus_lusor_constitutio.h</code></a> · <a href="../lib/mundus_lusor_constitutio.interrogationes.stml"><code>lib/mundus_lusor_constitutio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="mundus_lusor_constitutio-1"><span class="status">quid</span>which camera settings can a plugin or the settings table change?
+<div class="responsum">lusor.oculus.distantia, campus, celeritas, celeritas_inclinationis, inclinatio_minima and inclinatio_maxima. A change takes effect in the next step.<br><span class="nota">symbolum <code>mundus_lusor_constitutio_instituere</code></span></div></li>
+</ol>
+
 <h2 id="mundus_mappa">mundus_mappa</h2>
 <p class="nota"><a href="../include/mundus_mappa.h"><code>include/mundus_mappa.h</code></a> · <a href="../lib/mundus_mappa.interrogationes.stml"><code>lib/mundus_mappa.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -7106,6 +7126,20 @@
 <div class="responsum">The library is pure: it knows no world, ground or picture. Keep a Tormentum (tormentum_initiare). tormentum_incipere with the character's position and facing starts aiming, with the target 40 units ahead. Move the target with tormentum_metam_movere (kept 15 to 142 units from the origin); after every move tell it the ground under the target with tormentum_solum_dare (height, and whether landing there is allowed). When iactus_valet is true the arc in t.iactus is the one to draw and tormentum_confirmare starts the countdown (tormentum_numerus gives 3, 2, 1). Call tormentum_gradi every frame: it returns EMISSUM when the flight starts and ADVENIT when it lands; during the flight tormentum_locus gives the position. tormentum_desinere cancels while aiming or counting down. After landing the power needs TORMENTUM_REFECTIO (5.33 s) before it can start again.<br><span class="nota">symbolum <code>Tormentum</code> <code>tormentum_incipere</code> <code>tormentum_metam_movere</code> <code>tormentum_solum_dare</code> <code>tormentum_confirmare</code> <code>tormentum_desinere</code> <code>tormentum_gradi</code> <code>tormentum_locus</code> <code>tormentum_numerus</code></span></div></li>
 <li id="tormentum-2"><span class="status">cur</span>why does a near cannon target get a higher arc than a far one?
 <div class="responsum">The muzzle speed is fixed (TORMENTUM_CELERITAS), and of the two launch angles that reach a target the HIGHER one is taken. A near target then needs a steep lob (close to 90 degrees), the farthest one 45 degrees, and the arc stays about the same length. iactus.elevatio is that angle, in degrees above the horizontal, for pointing the barrel. The longest shot on flat ground is speed squared over gravity (150 units); tormentum_iactus_maximus gives it for a target higher or lower than the origin.<br><span class="nota">symbolum <code>tormentum_iactum_computare</code> <code>TormentumIactus</code> <code>TORMENTUM_CELERITAS</code> <code>tormentum_iactus_maximus</code></span></div></li>
+</ol>
+
+<h2 id="tormentum_lusor">tormentum_lusor</h2>
+<p class="nota"><a href="../include/tormentum_lusor.h"><code>include/tormentum_lusor.h</code></a> · <a href="../lib/tormentum_lusor.interrogationes.stml"><code>lib/tormentum_lusor.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="tormentum_lusor-1"><span class="status">quomodo</span>how does the catapult take over the character and the camera while aiming?
+<div class="responsum">Call tormentum_lusor_curare between the camera step and mundus_lusor_gradi, and set MundusLusor.statur while the catapult is not at rest. The movement input then moves the target, the character stands still, and tormentum_lusor_oculum_ponere gives the high view over the whole throw.<br><span class="nota">symbolum <code>tormentum_lusor_curare</code> <code>tormentum_lusor_oculum_ponere</code> <code>TormentumLusor</code></span></div></li>
+</ol>
+
+<h2 id="tormentum_lusor_constitutio">tormentum_lusor_constitutio</h2>
+<p class="nota"><a href="../include/tormentum_lusor_constitutio.h"><code>include/tormentum_lusor_constitutio.h</code></a> · <a href="../lib/tormentum_lusor_constitutio.interrogationes.stml"><code>lib/tormentum_lusor_constitutio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="tormentum_lusor_constitutio-1"><span class="status">quid</span>which catapult settings can a plugin or the settings table change?
+<div class="responsum">tormentum.meta.celeritas and five tormentum.oculus settings for the aiming camera. The throw itself (speed, gravity, range) is fixed in tormentum.h.<br><span class="nota">symbolum <code>tormentum_lusor_constitutio_instituere</code></span></div></li>
 </ol>
 
 <h2 id="tractator">tractator</h2>

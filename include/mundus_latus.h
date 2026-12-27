@@ -128,14 +128,12 @@
 #include "mundus_ostia.h"
 #include "mundus_oculus.h"
 #include "tormentum.h"
+#include "mundus_lusor.h"
+#include "tormentum_lusor.h"
 #include "scaena_latus.h"
 
 /* solum procul: altitudo in (x, z) et licetne ibi descendere */
-nomen b32 (*MundusLatusSolumProcul) (
-    vacuum* ctx,
-       f32  x,
-       f32  z,
-       f32* y);
+nomen TormentumLusorSolum MundusLatusSolumProcul;
 
 /* pulsus (ms): dum movetur aut transitus inter cyclos restat; dum
  * stat et cyclum quietis habet; inspectio voluminis */
@@ -143,29 +141,16 @@ nomen b32 (*MundusLatusSolumProcul) (
 #define MUNDUS_LATUS_MORA_QUIETIS      LXVI
 #define MUNDUS_LATUS_MORA_INSPECTIONIS M
 
-/* oculus liber: gradus per secundam dum vertitur; fines
- * inclinationis; latitudo maxima quadri picti */
-#define MUNDUS_LATUS_OCULI_CELERITAS        120.0f
-/* tormentum dirigens: celeritas metae (unitates per s), oculus altus
- * (inclinatio deorsum; distantia a medio = basis + pars itineris),
- * radius signi metae */
-#define MUNDUS_LATUS_TORMENTI_CELERITAS           40.0f
-#define MUNDUS_LATUS_TORMENTI_INCLINATIO          52.0f
-#define MUNDUS_LATUS_TORMENTI_DISTANTIA           30.0f
-#define MUNDUS_LATUS_TORMENTI_DISTANTIA_PER_ITER  0.9f
+/* mores oculi et tormenti: MundusLusorMores (mundus_lusor.h),
+ * TormentumLusorMores (tormentum_lusor.h) */
+/* radius signi metae */
 #define MUNDUS_LATUS_TORMENTI_SIGNI_RADIUS        3.0f
-/* altitudo arcus: pars eius quae mensuram visus dat, et pars ad quam
- * scopus oculi tollitur */
-#define MUNDUS_LATUS_TORMENTI_ALTITUDINIS_PARS    1.5f
-#define MUNDUS_LATUS_TORMENTI_SCOPI_PARS          0.35f
 /* colores linearum ut pixela tabulae (a << 24 | b << 16 | g << 8 |
  * r): limbus obscurus sub linea, iactus validus, iactus vetitus */
 #define MUNDUS_LATUS_TORMENTI_COLOR_LIMBI   0xFF201818u
 #define MUNDUS_LATUS_TORMENTI_COLOR_VALIDI  0xFF78F0FFu
 #define MUNDUS_LATUS_TORMENTI_COLOR_VETITI  0xFF3C46F0u
-#define MUNDUS_LATUS_OCULI_CELERITAS_INCLINATIONIS 60.0f
-#define MUNDUS_LATUS_OCULI_INCLINATIO_MINIMA (-5.0f)
-#define MUNDUS_LATUS_OCULI_INCLINATIO_MAXIMA 60.0f
+/* latitudo maxima quadri picti */
 #define MUNDUS_LATUS_OCULI_LATITUDO         640
 
 #define MUNDUS_LATUS_SIGNUM           "[E]"
@@ -175,12 +160,6 @@ nomen b32 (*MundusLatusSolumProcul) (
 #define MUNDUS_LATUS_SIGNI_LIMBUS     III
 /* sub nuntio scaenae quae ostendi non potest */
 #define MUNDUS_LATUS_MONITUM          "E: go back"
-
-/* claves ambulandi: index in MundusLatusMontatio.tentae */
-#define MUNDUS_LATUS_SURSUM    ZEPHYRUM   /* w */
-#define MUNDUS_LATUS_SINISTRUM I          /* a */
-#define MUNDUS_LATUS_DEORSUM   II         /* s */
-#define MUNDUS_LATUS_DEXTRUM   III        /* d */
 
 /* horologium (ms); probationes fictum dant */
 nomen structura {
@@ -236,18 +215,10 @@ nomen structura {
                   Statua* persona;      /* NIHIL: nulla aut recusata */
                   chorda  sigillum_personae;
                   chorda  causa_personae;
-             MundusForma  forma;
-    /* mundus (kineticus) */
-                  Mundus mundus;
-            MundusCorpus corpus;
-                     b32 positum;      /* corpus in loco stat */
-                     b32 tentae[IV];   /* claves ambulandi tentae */
-                     f32 manus_dextrorsum;  /* intentum datum */
-                     f32 manus_sursum;      /* (moderamen) */
-                     b32 cursus_manus;  /* cursus a vocante datus */
-                     b32 cursus_clavis; /* Shift cum clave ambulandi */
-                     b32 saltus_manus;  /* bulla saltus tenta */
-                     b32 saltus_clavis; /* Spatium tentum */
+    /* persona ducta: corpus, iussa, oculus (kinetica);
+     * lusor.oculus_liber ex statu 'visus' ante usum scribitur */
+             MundusLusor lusor;
+          TormentumLusor iactor;  /* meta dirigitur, arcus pingitur */
                      s64 hora_visa;    /* horologium pulsus ultimi */
                      s64 hora_gradus;  /* horologium gradus mundi
                                          * ultimi */
@@ -255,15 +226,6 @@ nomen structura {
     /* oculus liber (kineticus) */
         MundusOculiLocus* oculi_locus;  /* in piscina_loci; NIHIL =
                                          * visus fixus solus */
-                     f32 oculi_gyrus;
-                     f32 oculi_inclinatio;
-                     f32 oculi_distantia;   /* lenita: impedimentum
-                                             * statim intro trahit,
-                                             * leniter foras redit */
-                     b32 versae[IV];   /* sagittae tentae (index ut
-                                         * claves ambulandi) */
-                     f32 versio_dextrorsum;  /* a vocante data */
-                     f32 versio_sursum;
             StatuaOculus oculus;       /* quadri ultimi */
                      b32 oculus_valet;
                      i32 oculi_divisor;  /* quadri ultimi */
@@ -280,10 +242,6 @@ nomen structura {
                    Imago  quadrum;      /* pixela NIHIL = nullum */
                   chorda  quadri_titulus;  /* "mundus:<id rami>" */
                character  quadri_clavis[CCXL];
-    /* tormentum (tormentum.h): meta dirigitur, arcus pingitur */
-                 Tormentum  tormentum;
-    MundusLatusSolumProcul  solum_procul;   /* NIHIL = solum loci */
-                    vacuum* solum_procul_ctx;
     /* scaena hospitata (ostium-spec 12) */
      ScaenaLatusMontatio scaena;       /* valet dum scaena_montata */
                      b32 scaena_montata;
@@ -426,7 +384,8 @@ mundus_latus_prosilire (
  * aeris inde fit (si paratus est) et refectio incipit. In meta
  * dimittitur et more solito descendit aut natat. Post adventum
  * tormentum 5.33 secundas reficitur: virga sub signis ictus
- * impletur. In claviario C incipit et desinit, Spatium confirmat. Solum oculo libero.
+ * impletur. In claviario C incipit et desinit, Spatium
+ * confirmat. Solum oculo libero.
 
  *
  * mundus_latus_tormentum_incipere - Redde: FALSUM si m NIHIL, latus

@@ -1,0 +1,12 @@
+<interrogationes unitas="tormentum_lusor">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the catapult take over the character and the camera while aiming?
+    <responsum symbolum="tormentum_lusor_curare tormentum_lusor_oculum_ponere TormentumLusor">Call
+      tormentum_lusor_curare between the camera step and
+      mundus_lusor_gradi, and set MundusLusor.statur while the catapult
+      is not at rest. The movement input then moves the target, the
+      character stands still, and tormentum_lusor_oculum_ponere gives
+      the high view over the whole throw.</responsum>
+  </interrogatio>
+</interrogationes>

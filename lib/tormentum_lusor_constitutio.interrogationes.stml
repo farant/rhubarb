@@ -1,0 +1,9 @@
+<interrogationes unitas="tormentum_lusor_constitutio">
+
+  <interrogatio genus="quid">
+    <quaestio! (>which catapult settings can a plugin or the settings table change?
+    <responsum symbolum="tormentum_lusor_constitutio_instituere">tormentum.meta.celeritas and five tormentum.oculus settings
+      for the aiming camera. The throw itself (speed, gravity,
+      range) is fixed in tormentum.h.</responsum>
+  </interrogatio>
+</interrogationes>

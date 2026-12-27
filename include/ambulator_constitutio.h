@@ -24,6 +24,8 @@
 #include "aura.h"
 #include "cadentia.h"
 #include "grex.h"
+#include "mundus_lusor.h"
+#include "tormentum_lusor.h"
 #include "constitutio.h"
 #include "constitutio_acta.h"
 
@@ -45,6 +47,9 @@ nomen structura {
            GrexMores  oves;
        CadentiaMores  cadentia;      /* quoque quadro lecti: signum
                                       * mutationis non opus est */
+    /* vocans quoque quadro in personam ductam transcribit */
+    MundusLusorMores lusor;
+ TormentumLusorMores tormentum;
                  b32 aura_mutata;   /* applicatione ultima */
                  b32 oves_mutatae;
 } AmbulatorConstitutio;

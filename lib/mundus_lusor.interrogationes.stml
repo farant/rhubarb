@@ -1,0 +1,20 @@
+<interrogationes unitas="mundus_lusor">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a player-driven character with a third person camera in my own game?
+    <responsum symbolum="mundus_lusor_initiare mundus_lusor_solum_ponere mundus_lusor_ponere mundus_lusor_oculum_curare mundus_lusor_gradi mundus_lusor_oculum_ponere MundusLusor">Set
+      up a MundusLusor, give it the ground and a start point, and set
+      forma from mundus_forma. Each step write the player's input into
+      tentae or manus_dextrorsum and manus_sursum, call
+      mundus_lusor_oculum_curare and then mundus_lusor_gradi. Each
+      frame ask mundus_lusor_oculum_ponere for the camera. It needs no
+      window, renderer or app framework.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change the camera distance, turning speed or tilt limits?
+    <responsum symbolum="MundusLusorMores mundus_lusor_mores_ordinarii">Change
+      the fields of MundusLusor.mores. They are read every step, so a
+      change works while the game runs.</responsum>
+  </interrogatio>
+</interrogationes>

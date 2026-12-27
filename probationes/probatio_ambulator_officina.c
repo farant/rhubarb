@@ -208,8 +208,8 @@ _sectio_mundus (
 
     CREDO_GRADUS("mundus probationis aperitur; status scribitur");
     ambulator_officina_terram_dare(&w->o, 128.0f);
-    x          = w->a.latus.corpus.x;
-    z          = w->a.latus.corpus.z;
+    x          = w->a.latus.lusor.corpus.x;
+    z          = w->a.latus.lusor.corpus.z;
     p.genitor  = "lapis";
     (vacuum)filum_delere(STATUS);
     CREDO_NECESSE (ambulator_officina_parare(&w->o, &p));
