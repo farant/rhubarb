@@ -85,6 +85,9 @@
                                                scaena_titulus
                                                mundus_forma mundus_oculi_situs
                                                mundus_lusor mundus_lusor_constitutio"/>
+    <familia titulus="tormentum" utitur="mundus"
+             descriptio="persona se in metam procul iacit"
+             moduli="tormentum tormentum_lusor tormentum_lusor_constitutio"/>
     <familia titulus="orbis" moduli="orbis" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
@@ -126,7 +129,6 @@
              moduli="castella castella_herbae castella_materia castella_situs
                      castella_statua castella_terra muri muri_aureum
                      genitor_turris"/>
-    <familia titulus="tormentum" moduli="tormentum tormentum_lusor tormentum_lusor_constitutio"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_castella ambulator_constitutio
