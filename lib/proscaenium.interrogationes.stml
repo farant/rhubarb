@@ -1,0 +1,18 @@
+<interrogationes unitas="proscaenium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open a window, renderer and gamepad for a new game without the app framework?
+    <responsum symbolum="proscaenium_fenestram_aperire proscaenium_pictricem_aperire proscaenium_moderamen_aperire" via="tools/ambulator.c">Zero
+      a Proscaenium and call the three open functions in that order;
+      skip the renderer or gamepad if you do not want it. Your game
+      keeps its own loop, events and drawing. proscaenium_claudere
+      closes everything in reverse order.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the number returned by proscaenium_claudere mean?
+    <responsum symbolum="proscaenium_claudere">How many GPU resources the
+      game itself never freed (textures, for example). Zero is
+      right.</responsum>
+  </interrogatio>
+</interrogationes>
