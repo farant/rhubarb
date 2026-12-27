@@ -254,4 +254,71 @@ constans character*
 orbis_plagae_titulus (
     s32 plaga);
 
+
+/* ==================================================
+ * Libra aquae propinquae (gradus IV d)
+ * ================================================== */
+
+/* Duo campi per cellam, ordine [z * latus + x], punctum fixum:
+ *
+ * AQUA (plana): superficies aquae quae in cella PINGITUR et NATATUR.
+ * Corpus aquae quodque (lacus, mare, stagnum parvum: pelvis impleta
+ * plus quam ORBIS_STAGNI_ALTITUDO alta) UNAM libram habet. Cella
+ * corporis eam fert; cella sicca intra ORBIS_AQUAE_ORA cellas
+ * quoque, si solum eius non plus quam
+ * ORBIS_AQUAE_INFRA sub libra est (ita litus ubi terra subtilis
+ * libram secat fit, non in margine cellae). Cella PALUDIS corpori
+ * aut tali cellae contigua eandem libram sumit si solum eius prope
+ * libram est (ORBIS_PALUDIS_SUPRA): palus ora uda lacus est.
+ * STAGNUM (1): aqua quieta (stagnum parvum aut palus): sine spuma.
+ * Alibi ORBIS_AQUA_NULLA: nulla aqua. Aqua extra corpus numquam
+ * inferior stat: altitudines diversae terra separantur.
+ *
+ * LIBRA (lenis): eadem in aqua et iuxta eam; longius cadit
+ * (ORBIS_LIBRAE_CASUS per cellam) usque ad ORBIS_LIBRAE_SPATIUM
+ * cellas; ultra solum cellae minus ORBIS_LIBRAE_SICCUM. CONTINUA cum
+ * inter centra cellarum miscetur: terram solum FORMAT (fundus lacus
+ * levis, litus lene), aquam non ponit. */
+#define ORBIS_LIBRAE_SPATIUM  IV
+#define ORBIS_LIBRAE_CASUS    (FIXUS_UNUM * III)
+#define ORBIS_LIBRAE_SICCUM   (FIXUS_UNUM * XXX)
+#define ORBIS_AQUAE_ORA       II
+#define ORBIS_AQUAE_INFRA     (FIXUS_UNUM / IV)
+#define ORBIS_PALUDIS_SUPRA   (FIXUS_UNUM / II)
+#define ORBIS_STAGNI_ALTITUDO (FIXUS_UNUM / X)
+#define ORBIS_AQUA_NULLA      (-FIXUS_UNUM * M)
+
+nomen structura {
+    s32  x0;
+    s32  z0;
+    s32  latus;
+    s32* libra;
+    s32* aqua;
+     i8* stagnum;
+} OrbisLibra;
+
+/* solum NIHIL licet (paludes tum siccae manent). NIHIL si memoria
+ * deest aut piscina vel aqua NIHIL */
+OrbisLibra*
+orbis_libram_computare (
+                Piscina* piscina,
+     constans OrbisAqua* aqua,
+    constans OrbisSolum* solum);
+
+/* libra LENIS in puncto mundi (unitates), inter quattuor centra
+ * cellarum mixta; extra fenestram cella proxima. libra NIHIL: 0 */
+f32
+orbis_librae_in (
+    constans OrbisLibra* libra,
+                    f32  x,
+                    f32  z);
+
+/* AQUA plana in puncto: libra cellae in qua punctum est (extra
+ * fenestram cella proxima); ubi nulla aqua, -1000. libra NIHIL: 0 */
+f32
+orbis_aquae_planae_in (
+    constans OrbisLibra* libra,
+                    f32  x,
+                    f32  z);
+
 #endif /* ORBIS_H */

@@ -940,3 +940,22 @@ pass is far too thin at these distances. Three new block fields at the
 end of `Quadrum` (`foramen_latum`, `foraminis_lati_ora`,
 `horizontis_caligo`). Seen only on Windows (Direct3D) by me so far; no
 automated test draws it; the CPU picture path ignores all of it.
+
+## 2026-12-26 Water level texture (orbis step 4d)
+
+- The water pass takes an optional level texture
+  (`StatuaPictrixLux.aquae_librae`, `aquae_tabula`): RGBA8, one texel
+  per world cell, level in two bytes (`statua_pictrix_libram_scribere`,
+  1/64 unit), blue = still water (no shore foam). The lowest level
+  (-64) means NO water in that cell. The shader takes the level of
+  the cell under the SCENE point of the pixel, the nearest texel,
+  never blended: a body of water has one level. (The first version
+  blended four texels; with levels that differ between neighbours
+  that drew water at in-between heights.)
+- Without a texture the depth image is bound to slot 1 again and the
+  shader never reads it.
+- New fields went at the END of `StatuaPictrixLux`: the default
+  initializer is positional (inserting in the middle broke it).
+- Known gaps: an eye below a lake's level sees no water of that lake
+  (only possible inside its basin); the CPU picture path ignores the
+  table.

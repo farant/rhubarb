@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2166 questions in 514 units · quomodo 1160 · quid 315 · possumne 389 · cur 302</p>
+<p class="nota">2169 questions in 514 units · quomodo 1163 · quid 315 · possumne 389 · cur 302</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -345,7 +345,7 @@
 <li><a href="#nuntium_schema">nuntium_schema</a> <span class="nota">2</span></li>
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
 <li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
-<li><a href="#orbis">orbis</a> <span class="nota">10</span></li>
+<li><a href="#orbis">orbis</a> <span class="nota">11</span></li>
 <li><a href="#organum">organum</a> <span class="nota">8</span></li>
 <li><a href="#organum_montatio">organum_montatio</a> <span class="nota">7</span></li>
 <li><a href="#pagina">pagina</a> <span class="nota">3</span></li>
@@ -456,7 +456,7 @@
 <li><a href="#statua_glb">statua_glb</a> <span class="nota">3</span></li>
 <li><a href="#statua_glb_scriptor">statua_glb_scriptor</a> <span class="nota">2</span></li>
 <li><a href="#statua_iunctio">statua_iunctio</a> <span class="nota">2</span></li>
-<li><a href="#statua_pictrix">statua_pictrix</a> <span class="nota">12</span></li>
+<li><a href="#statua_pictrix">statua_pictrix</a> <span class="nota">13</span></li>
 <li><a href="#statua_pictura">statua_pictura</a> <span class="nota">5</span></li>
 <li><a href="#statua_structor">statua_structor</a> <span class="nota">3</span></li>
 <li><a href="#statuae">statuae</a> <span class="nota">3</span></li>
@@ -481,7 +481,7 @@
 <li><a href="#tempestivum">tempestivum</a> <span class="nota">3</span></li>
 <li><a href="#tempus">tempus</a> <span class="nota">8</span></li>
 <li><a href="#terminale">terminale</a> <span class="nota">11</span></li>
-<li><a href="#terrenum">terrenum</a> <span class="nota">6</span></li>
+<li><a href="#terrenum">terrenum</a> <span class="nota">7</span></li>
 <li><a href="#terrenum_longinqua">terrenum_longinqua</a> <span class="nota">11</span></li>
 <li><a href="#terrenum_moles">terrenum_moles</a> <span class="nota">2</span></li>
 <li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">1</span></li>
@@ -4884,6 +4884,8 @@
 <div class="responsum">Set OrbisMundus.formula.insulae_latus (cells; 0 means endless land) and compute one window that covers it with orbis_aquam_computare(piscina, mundus, -latus / 2, -latus / 2, latus). orbis_aquae_solum_in(aqua, x, z) then gives the ground height at any point in world units, smooth between cells; the walker hands it to the terrain as TerrenumRegio.fundamentum (option -orbis N). vallis_clivus is the steepest step between neighbouring cells that the valley pass leaves.<br><span class="nota">symbolum <code>orbis_aquae_solum_in</code> <code>orbis_aquam_computare</code> <code>OrbisFormula</code></span></div></li>
 <li id="orbis-10"><span class="status">quomodo</span>how do I ask which biome a point in the world belongs to, smoothly?
 <div class="responsum">orbis_soli_pondera_in(solum, x, z, pondera) fills ORBIS_PLAGAE_NUMERUS weights that sum to 1: the share of each biome among the four nearest cell centres. At a cell centre its biome has weight 1. The walker prints where the widest patch of each biome is at start.<br><span class="nota">symbolum <code>orbis_soli_pondera_in</code> <code>orbis_solum_computare</code> <code>OrbisSolum</code></span></div></li>
+<li id="orbis-11"><span class="status">quomodo</span>how do lakes get their own water level instead of the one sea level?
+<div class="responsum">orbis_libram_computare(piscina, aqua, solum) builds two fields per cell. OrbisLibra.aqua is where water stands: each lake, small basin or the sea has ONE flat level, its shore cells carry it too, every other cell has none (ORBIS_AQUA_NULLA); read it with orbis_aquae_planae_in. OrbisLibra.libra is a smooth version that only shapes the ground; read it with orbis_librae_in. The walker gives both to the terrain and the flat one to the renderer as a texture.<br><span class="nota">symbolum <code>orbis_libram_computare</code> <code>orbis_aquae_planae_in</code> <code>orbis_librae_in</code> <code>OrbisLibra</code></span></div></li>
 </ol>
 
 <h2 id="organum">organum</h2>
@@ -6369,6 +6371,8 @@
 <div class="responsum">Set StatuaMateria.nitor (0 matte .. 1 mirror; it is 1 minus the roughness of a GLB file) and StatuaMateria.metallum (0 .. 1). A zeroed material is matte and not metal. GLB files bring their roughnessFactor and metallicFactor with them; for a model built in code call statua_structor_materiam_polire. The strength of the highlights for the whole picture is StatuaPictrixLux.nitor (1 by default, 0 gives the picture from before physical materials). In the walker the n key switches it. There are no relief or roughness maps yet, and the CPU dither renderer ignores both fields.<br><span class="nota">symbolum <code>StatuaMateria</code> <code>statua_structor_materiam_polire</code> <code>StatuaPictrixLux</code> · via <a href="../project-specs/materiae-spec.md"><code>project-specs/materiae-spec.md</code></a></span></div></li>
 <li id="statua_pictrix-12"><span class="status">quomodo</span>how do I give a material a relief (normal) map or a roughness map?
 <div class="responsum">Set StatuaMateria.tabula_normalium or tabula_physica to the texture index PLUS ONE (0 means none). The normal map is tangent space with green pointing up the image, as in GLB files; vis_normalium scales the tilt. The physical map carries roughness in green, metal in blue and occlusion in red; green is multiplied by the material roughness (1 - nitor) and blue by metallum, so a material with metallum 0 never turns to metal. obscuratio (0 .. 1) says how much red dims the fill light. GLB files bring normalTexture and metallicRoughnessTexture with them; for a model built in code call statua_structor_tabulam_normalium and statua_structor_tabulam_physicam. The model needs texture coordinates but no tangents. StatuaPictrixLux.sine_tabulis switches all maps off; in the walker the m key does.<br><span class="nota">symbolum <code>StatuaMateria</code> <code>statua_structor_tabulam_normalium</code> <code>statua_structor_tabulam_physicam</code> <code>StatuaPictrixLux</code> · via <a href="../project-specs/materiae-spec.md"><code>project-specs/materiae-spec.md</code></a></span></div></li>
+<li id="statua_pictrix-13"><span class="status">quomodo</span>how do I draw water at different heights in different places (lakes)?
+<div class="responsum">Make an RGBA8 texture without mips, one texel per world cell, each texel statua_pictrix_libram_scribere(level, still); a level of -64 or lower means no water in that cell. Put it in StatuaPictrixLux.aquae_librae and describe it in aquae_tabula (world x and z of the corner, cell side, cells per side). Inside the table each pixel takes the level of the one cell under its scene point (never blended); outside, aquae_altitudo.<br><span class="nota">symbolum <code>statua_pictrix_libram_scribere</code> <code>StatuaPictrixLux</code></span></div></li>
 </ol>
 
 <h2 id="statua_pictura">statua_pictura</h2>
@@ -6754,6 +6758,8 @@
 <div class="responsum">Fill TerrenumRegio.fundamentum: altitudo is a pure function of (datum, x, z) giving the base height, libra is the water level the recipes were written for (copy regio.aqua into it), then set regio.aqua to the sea level of the world. The bare height becomes base + recipe detail. A rule that asks &quot;how high above water is this&quot; must read terrenum_altitudo_regulae, not the raw height.<br><span class="nota">symbolum <code>TerrenumFundamentum</code> <code>terrenum_altitudo_regulae</code> <code>terrenum_altitudo_nuda</code></span></div></li>
 <li id="terrenum-6"><span class="status">quomodo</span>how do I make different places use different terrain recipes (meadow here, alpine there)?
 <div class="responsum">Set TerrenumRegio.loca: pondera is a pure function that fills up to TERRENUM_LOCI_MAXIMI weights (0 to 1) for a point, flexus bends the borders by that many units. Then call terrenum_minorem_loci_addere(regio, TERRENUM_LOCUS_ALPINA, k) for each place index k your function fills. Where weight k is 1 that recipe alone shapes and colours the ground; between places heights and colours blend. Without a host function such a recipe is nowhere.<br><span class="nota">symbolum <code>TerrenumLoca</code> <code>terrenum_minorem_loci_addere</code> <code>terrenum_pondera</code></span></div></li>
+<li id="terrenum-7"><span class="status">quomodo</span>how do I ask what the water level is at a point when lakes sit at different heights?
+<div class="responsum">terrenum_aqua_loci(regio, x, z): regio.aqua, or the value of TerrenumFundamentum.aqua when the host set it (flat per lake; -1000 where no water stands). Rules should not compare raw heights with it: terrenum_altitudo_regulae already returns a height measured against local water and expressed against regio.aqua.<br><span class="nota">symbolum <code>terrenum_aqua_loci</code> <code>TerrenumFundamentum</code> <code>terrenum_altitudo_regulae</code></span></div></li>
 </ol>
 
 <h2 id="terrenum_longinqua">terrenum_longinqua</h2>

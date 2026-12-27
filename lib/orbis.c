@@ -1324,3 +1324,300 @@ orbis_soli_pondera_in (
         }
     }
 }
+
+
+/* ==================================================
+ * Libra aquae propinquae
+ * ================================================== */
+
+OrbisLibra*
+orbis_libram_computare (
+               Piscina* piscina,
+    constans OrbisAqua* a,
+    constans OrbisSolum* solum)
+{
+    OrbisLibra* l;
+           s32* fons;      /* libra aquae proximae */
+           s32* gradus;    /* cellae ab aqua; -I ignotum */
+           s32  cellae;
+           s32  ordo;
+           s32  k;
+
+    si (!piscina || !a)
+    {
+        redde NIHIL;
+    }
+    cellae = a->latus * a->latus;
+    l      = (OrbisLibra*)piscina_allocare_ordinatum(piscina,
+        magnitudo(OrbisLibra), VIII);
+    si (!l)
+    {
+        redde NIHIL;
+    }
+    l->x0     = a->x0;
+    l->z0     = a->z0;
+    l->latus  = a->latus;
+    l->libra  = _numeros_allocare(piscina, cellae);
+    l->aqua   = _numeros_allocare(piscina, cellae);
+    fons      = _numeros_allocare(piscina, cellae);
+    gradus    = _numeros_allocare(piscina, cellae);
+    l->stagnum = (i8*)piscina_allocare(piscina,
+        (memoriae_index)cellae);
+    si (!l->libra || !l->aqua || !l->stagnum || !fons || !gradus)
+    {
+        redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < cellae; k++)
+    {
+        /* corpus aquae: lacus numeratus, mare, aut stagnum parvum
+         * non numeratum (pelvis impleta) */
+        l->stagnum[k] = ZEPHYRUM;
+        si (   a->lacus[k] != ZEPHYRUM
+            || a->aqua[k] - a->altitudo[k] > ORBIS_STAGNI_ALTITUDO)
+        {
+            gradus[k]      = ZEPHYRUM;
+            fons[k]        = a->aqua[k];
+            l->stagnum[k]  = a->lacus[k] == ZEPHYRUM ? I : ZEPHYRUM;
+        }
+        alioquin
+        {
+            gradus[k]  = -I;
+            fons[k]    = ZEPHYRUM;
+        }
+    }
+    /* anuli: cella ignota iuxta cellam ordinis prioris libram eius
+     * sumit; inter plures ALTISSIMAM (aqua superior terram inter
+     * lacus tenet) */
+    per (ordo = I; ordo <= ORBIS_LIBRAE_SPATIUM; ordo++)
+    {
+        per (k = ZEPHYRUM; k < cellae; k++)
+        {
+            s32 c_x      = k % a->latus;
+            s32 c_z      = k / a->latus;
+            b32 inventa  = FALSUM;
+            s32 optima   = ZEPHYRUM;
+            s32 j;
+            s32 q;
+
+            si (gradus[k] >= ZEPHYRUM)
+            {
+                perge;
+            }
+            per (j = -I; j <= I; j++)
+            {
+                per (q = -I; q <= I; q++)
+                {
+                    s32 v_x = c_x + q;
+                    s32 v_z = c_z + j;
+                    s32 v;
+
+                    si (   v_x < ZEPHYRUM || v_z < ZEPHYRUM
+                        || v_x >= a->latus || v_z >= a->latus)
+                    {
+                        perge;
+                    }
+                    v = v_z * a->latus + v_x;
+                    si (gradus[v] != ordo - I)
+                    {
+                        perge;
+                    }
+                    si (!inventa || fons[v] > optima)
+                    {
+                        optima   = fons[v];
+                        inventa  = VERUM;
+                    }
+                }
+            }
+            si (inventa)
+            {
+                /* ordo interim negativus, ne hoc ipso anulo
+                 * propagetur */
+                gradus[k]  = -(ordo + I);
+                fons[k]    = optima;
+            }
+        }
+        per (k = ZEPHYRUM; k < cellae; k++)
+        {
+            si (gradus[k] == -(ordo + I))
+            {
+                gradus[k] = ordo;
+            }
+        }
+    }
+    per (k = ZEPHYRUM; k < cellae; k++)
+    {
+        s32 sicca = a->altitudo[k] - ORBIS_LIBRAE_SICCUM;
+
+        si (gradus[k] < ZEPHYRUM)
+        {
+            l->libra[k] = sicca;
+        }
+        alioquin si (gradus[k] <= I)
+        {
+            l->libra[k] = fons[k];
+        }
+        alioquin
+        {
+            s32 cadens = fons[k] - (gradus[k] - I) * ORBIS_LIBRAE_CASUS;
+
+            /* numquam infra libram siccam: campus continuus manet */
+            l->libra[k] = cadens > sicca ? cadens : sicca;
+        }
+        /* AQUA plana: corpus; ora eius si solum prope libram */
+        si (gradus[k] == ZEPHYRUM)
+        {
+            l->aqua[k] = fons[k];
+        }
+        alioquin si (   gradus[k] > ZEPHYRUM
+                     && gradus[k]      <= ORBIS_AQUAE_ORA
+                     && a->altitudo[k] >= fons[k] - ORBIS_AQUAE_INFRA)
+        {
+            l->aqua[k] = fons[k];
+        }
+        alioquin
+        {
+            l->aqua[k] = ORBIS_AQUA_NULLA;
+        }
+    }
+    /* PALUS: cella paludis sine aqua, contigua cellae cum aqua, libram
+     * eius sumit si solum prope libram est; per paludem propagatur
+     * (libra eadem: aqua plana manet) */
+    si (solum)
+    {
+        b32 mutatum  = VERUM;
+        s32 gyri     = ZEPHYRUM;
+
+        dum (mutatum && gyri < LXIV)
+        {
+            mutatum = FALSUM;
+            gyri++;
+            per (k = ZEPHYRUM; k < cellae; k++)
+            {
+                s32 c_x     = k % a->latus;
+                s32 c_z     = k / a->latus;
+                s32 optima  = ORBIS_AQUA_NULLA;
+                s32 j;
+                s32 q;
+
+                si (   l->aqua[k]      != ORBIS_AQUA_NULLA
+                    || solum->plaga[k] != (i8)ORBIS_PLAGA_PALUS)
+                {
+                    perge;
+                }
+                per (j = -I; j <= I; j++)
+                {
+                    per (q = -I; q <= I; q++)
+                    {
+                        s32 v_x = c_x + q;
+                        s32 v_z = c_z + j;
+                        s32 v;
+
+                        si (   v_x < ZEPHYRUM || v_z < ZEPHYRUM
+                            || v_x >= a->latus || v_z >= a->latus)
+                        {
+                            perge;
+                        }
+                        v = v_z * a->latus + v_x;
+                        si (   l->aqua[v] != ORBIS_AQUA_NULLA
+                            && a->altitudo[k]
+                            >= l->aqua[v] - ORBIS_AQUAE_INFRA
+                            && a->altitudo[k]
+                            <= l->aqua[v] + ORBIS_PALUDIS_SUPRA
+                            && l->aqua[v] > optima)
+                        {
+                            optima = l->aqua[v];
+                        }
+                    }
+                }
+                si (optima != ORBIS_AQUA_NULLA)
+                {
+                    l->aqua[k]     = optima;
+                    l->stagnum[k]  = I;
+                    mutatum        = VERUM;
+                }
+            }
+        }
+    }
+    redde l;
+}
+
+f32
+orbis_aquae_planae_in (
+    constans OrbisLibra* l,
+                    f32  x,
+                    f32  z)
+{
+    f32 u;
+    f32 w;
+    s32 c_x;
+    s32 c_z;
+
+    si (!l)
+    {
+        redde 0.0f;
+    }
+    u    = x / (f32)ORBIS_CELLA - (f32)l->x0;
+    w    = z / (f32)ORBIS_CELLA - (f32)l->z0;
+    c_x  = (s32)u - (u < 0.0f ? I : ZEPHYRUM);
+    c_z  = (s32)w - (w < 0.0f ? I : ZEPHYRUM);
+    c_x = c_x < ZEPHYRUM ? ZEPHYRUM : c_x >= l->latus ? l->latus - I
+        : c_x;
+    c_z = c_z < ZEPHYRUM ? ZEPHYRUM : c_z >= l->latus ? l->latus - I
+        : c_z;
+    redde (f32)l->aqua[c_z * l->latus + c_x] / (f32)FIXUS_UNUM;
+}
+
+f32
+orbis_librae_in (
+    constans OrbisLibra* l,
+                    f32  x,
+                    f32  z)
+{
+    f32 u;
+    f32 w;
+    f32 f_x;
+    f32 f_z;
+    f32 summa = 0.0f;
+    s32 c_x;
+    s32 c_z;
+    s32 j;
+    s32 k;
+
+    si (!l)
+    {
+        redde 0.0f;
+    }
+    u    = x / (f32)ORBIS_CELLA - 0.5f - (f32)l->x0;
+    w    = z / (f32)ORBIS_CELLA - 0.5f - (f32)l->z0;
+    c_x  = (s32)u - (u < 0.0f ? I : ZEPHYRUM);
+    c_z  = (s32)w - (w < 0.0f ? I : ZEPHYRUM);
+    f_x  = u - (f32)c_x;
+    f_z  = w - (f32)c_z;
+    si (c_x < ZEPHYRUM || c_x >= l->latus - I)
+    {
+        f_x = 0.0f;
+    }
+    si (c_z < ZEPHYRUM || c_z >= l->latus - I)
+    {
+        f_z = 0.0f;
+    }
+    per (j = ZEPHYRUM; j < II; j++)
+    {
+        s32 s_z = c_z + j;
+
+        s_z = s_z < ZEPHYRUM ? ZEPHYRUM : s_z >= l->latus ? l->latus - I
+            : s_z;
+        per (k = ZEPHYRUM; k < II; k++)
+        {
+            s32 s_x = c_x + k;
+
+            s_x = s_x < ZEPHYRUM ? ZEPHYRUM : s_x >= l->latus
+                ? l->latus - I : s_x;
+            summa += (j == ZEPHYRUM ? 1.0f - f_z : f_z)
+                * (k == ZEPHYRUM ? 1.0f - f_x : f_x)
+                * ((f32)l->libra[s_z * l->latus + s_x]
+                / (f32)FIXUS_UNUM);
+        }
+    }
+    redde summa;
+}

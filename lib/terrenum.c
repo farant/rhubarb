@@ -877,6 +877,19 @@ _pondera_minorum (
 #define FUNDAMENTI_IMUM    1.5f
 
 f32
+terrenum_aqua_loci (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    si (regio->fundamentum.altitudo && regio->fundamentum.aqua)
+    {
+        redde regio->fundamentum.aqua(regio->fundamentum.datum, x, z);
+    }
+    redde regio->aqua;
+}
+
+f32
 terrenum_altitudo_regulae (
     constans TerrenumRegio* regio,
                        f32  x,
@@ -897,7 +910,7 @@ terrenum_altitudo_regulae (
     {
         supra_fundamentum = FUNDAMENTI_IMUM;
     }
-    supra_mare = altitudo - regio->aqua;
+    supra_mare = altitudo - terrenum_aqua_loci(regio, x, z);
     redde regio->aqua + (supra_mare < supra_fundamentum ? supra_mare
         : supra_fundamentum);
 }
@@ -915,6 +928,7 @@ terrenum_altitudo_nuda (
                        f32  z)
 {
     f32 fundamentum;
+    f32 libra;
     f32 pondus;
 
     si (!regio->fundamentum.altitudo)
@@ -924,8 +938,10 @@ terrenum_altitudo_nuda (
     fundamentum = regio->fundamentum.altitudo(regio->fundamentum.datum,
         x, z);
     /* sub mari fundus levis; subtilitas in litore crescit */
-    pondus = _gradus_lenis(regio->aqua - 1.0f, regio->aqua + 6.0f,
-        fundamentum);
+    libra  = regio->fundamentum.libra_lenis
+        ? regio->fundamentum.libra_lenis(regio->fundamentum.datum, x, z)
+        : terrenum_aqua_loci(regio, x, z);
+    pondus = _gradus_lenis(libra - 1.0f, libra + 6.0f, fundamentum);
     si (pondus <= 0.0f)
     {
         redde fundamentum;

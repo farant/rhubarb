@@ -3936,6 +3936,85 @@ _sectio_aqua (
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
     CREDO_VERUM(_prope(MEDIUM(&s), sicca));
 
+    /* TABULA LIBRARUM: IV x IV cellae X unitatum circa originem;
+     * altitudo una -2 (nulla aqua) extra tabulam valet */
+    CREDO_GRADUS("pixelum librae: duo octeti, 1/64 unitatis");
+    {
+        i32 p = statua_pictrix_libram_scribere(3.0f, FALSUM);
+        f32 lecta = (f32)((p & 0xffU) * 256U + ((p >> VIII) & 0xffU))
+            / 64.0f - 64.0f;
+
+        CREDO_VERUM(lecta > 2.98f && lecta < 3.02f);
+        CREDO_AEQUALIS_I32(statua_pictrix_libram_scribere(-500.0f,
+            FALSUM) & 0xffffffU, ZEPHYRUM);
+        CREDO_AEQUALIS_I32(statua_pictrix_libram_scribere(5000.0f,
+            FALSUM) & 0xffffffU, 0xffffU);
+        CREDO_AEQUALIS_I32(statua_pictrix_libram_scribere(3.0f, VERUM),
+            p | 0xff0000U);
+    }
+    CREDO_GRADUS("tabula librarum: lacus in libra sua pingitur, cella"
+        " sine aqua intacta (etiam si altitudo una aquam daret), extra"
+        " tabulam altitudo una; libra cellae non miscetur");
+    {
+        PictrixTextura plena;
+        PictrixTextura arida;
+                   i32 pixela[XVI];
+                   i32 k;
+
+        per (k = ZEPHYRUM; k < XVI; k++)
+        {
+            pixela[k] = statua_pictrix_libram_scribere(3.0f, FALSUM);
+        }
+        plena = pictrix_texturam_creare(s.pictrix, "librae plenae",
+            IV, IV, PICTRIX_TEXTURA_RGBA8, FALSUM, pixela);
+        per (k = ZEPHYRUM; k < XVI; k++)
+        {
+            /* nulla aqua; cella una (angulus, extra visum) altissima:
+             * si librae miscerentur, vicinae udae fierent */
+            pixela[k] = statua_pictrix_libram_scribere(
+                k == V ? 900.0f : -1000.0f, FALSUM);
+        }
+        arida = pictrix_texturam_creare(s.pictrix, "librae aridae",
+            IV, IV, PICTRIX_TEXTURA_RGBA8, FALSUM, pixela);
+        CREDO_VERUM(plena.ansa != ZEPHYRUM);
+        CREDO_VERUM(arida.ansa != ZEPHYRUM);
+
+        lux.aquae_librae       = plena;
+        lux.aquae_tabula[0]    = -20.0f;
+        lux.aquae_tabula[I]    = -20.0f;
+        lux.aquae_tabula[II]   = 10.0f;
+        lux.aquae_tabula[III]  = 4.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+        imprimere("    tabula: lacus %u (aqua IV alta %u)\n",
+            MEDIUM(&s), alta);
+        CREDO_VERUM(_prope(MEDIUM(&s), alta));
+
+        lux.aquae_librae = arida;
+        CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+        CREDO_VERUM(_prope(MEDIUM(&s), sicca));
+        /* cella sine aqua aquam altitudinis unius quoque negat */
+        lux.aquae_altitudo = 3.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+        CREDO_VERUM(_prope(MEDIUM(&s), sicca));
+        lux.aquae_altitudo = -2.0f;
+
+        /* tabula alibi: hic altitudo una valet */
+        lux.aquae_librae     = plena;
+        lux.aquae_tabula[0]  = 500.0f;
+        CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+        CREDO_VERUM(_prope(MEDIUM(&s), sicca));
+        lux.aquae_altitudo  = 3.0f;
+        lux.aquae_librae    = arida;
+        CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+        CREDO_VERUM(_prope(MEDIUM(&s), alta));
+
+        lux.aquae_librae.ansa  = ZEPHYRUM;
+        lux.aquae_tabula[III]  = 0.0f;
+        lux.aquae_altitudo     = -2.0f;
+        pictrix_texturam_solvere(s.pictrix, plena);
+        pictrix_texturam_solvere(s.pictrix, arida);
+    }
+
     CREDO_GRADUS("margo mollis: aqua tenuissima fere nihil mutat");
     lux.aquae_altitudo = -0.999f;
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));

@@ -396,6 +396,112 @@ _sectio_fundamentum (
     (vacuum)c;
 }
 
+/* libra lenis ficta: ubique L (terra sub ea levis manet) */
+interior f32
+_lenis_ficta (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    (vacuum)datum;
+    (vacuum)x;
+    (vacuum)z;
+    redde 50.0f;
+}
+
+/* aqua ficta: lacus in libra L ubi x > 0; alibi nulla (-1000) */
+interior f32
+_libra_ficta (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    (vacuum)datum;
+    (vacuum)z;
+    redde x > 0.0f ? 50.0f : -1000.0f;
+}
+
+interior vacuum
+_sectio_aqua_loci (
+    CredoContextus* c)
+{
+    TerrenumRegio sine = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio cum = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+              f32 clivus = 0.5f;
+              s32 mala_fundi = ZEPHYRUM;
+              s32 mala_regulae = ZEPHYRUM;
+              s32 arbores = ZEPHYRUM;
+              s32 siccae = ZEPHYRUM;
+              s32 k;
+
+    cum.fundamentum.altitudo  = _fundamentum_fictum;
+    cum.fundamentum.datum     = &clivus;
+    cum.fundamentum.libra     = cum.aqua;
+    cum.aqua                  = 0.0f;
+
+    CREDO_GRADUS("sine unco libra loci libra regionis est");
+    CREDO_VERUM(terrenum_aqua_loci(&sine, 5.0f, 5.0f) == sine.aqua);
+    CREDO_VERUM(terrenum_aqua_loci(&cum, 5.0f, 5.0f) == 0.0f);
+    sine.fundamentum.aqua = _libra_ficta;
+    CREDO_VERUM(terrenum_aqua_loci(&sine, 5.0f, 5.0f) == sine.aqua);
+
+    cum.fundamentum.aqua = _libra_ficta;
+    CREDO_GRADUS("cum unco: libra loci unci est");
+    CREDO_VERUM(terrenum_aqua_loci(&cum, 5.0f, 5.0f) == 50.0f);
+    CREDO_VERUM(terrenum_aqua_loci(&cum, -5.0f, 5.0f) == -1000.0f);
+
+    CREDO_GRADUS("fundus lacus (fundamentum sub libra loci) levis est;"
+        " ibi nullae arbores; altitudo regulae sub libra regionis");
+    per (k = ZEPHYRUM; k < CC; k++)
+    {
+        /* x in 10 .. 96: fundamentum 5 .. 48, sub libra 50 */
+        f32 x       = 10.0f + (f32)k * 0.43f;
+        f32 z       = (f32)k * 3.1f - 300.0f;
+        f32 h       = terrenum_altitudo_nuda(&cum, x, z);
+        f32 regula  = terrenum_altitudo_regulae(&cum, x, z, h);
+
+        mala_fundi    += h != x * clivus ? I : ZEPHYRUM;
+        mala_regulae  += regula >= cum.aqua ? I : ZEPHYRUM;
+        arbores      += terrenum_silva(&cum, x, z) > 0.0f
+            ? I : ZEPHYRUM;
+        /* supra lacum (fundamentum > 60) terra sicca et silvestris */
+        x = 130.0f + (f32)k * 2.0f;
+        h = terrenum_altitudo_nuda(&cum, x, z);
+        si (   terrenum_altitudo_regulae(&cum, x, z, h) > cum.aqua
+            && h > 50.0f)
+        {
+            siccae++;
+        }
+    }
+    CREDO_AEQUALIS_S32(mala_fundi, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(mala_regulae, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(arbores, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(siccae, CC);
+
+    /* aqua ubi x > 0 solum; libra lenis ubique L: terra occidentalis
+     * sub L LEVIS est (libra lenis format) sed SICCA (aqua plana
+     * regit leges) */
+    CREDO_GRADUS("libra lenis terram format, aquam non ponit");
+    cum.fundamentum.libra_lenis  = _lenis_ficta;
+    clivus                       = -0.5f;
+    mala_fundi                   = ZEPHYRUM;
+    mala_regulae                 = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < CC; k++)
+    {
+        /* x in -96 .. -10: fundamentum 5 .. 48, sub libra leni */
+        f32 x = -10.0f - (f32)k * 0.43f;
+        f32 z = (f32)k * 3.1f - 300.0f;
+        f32 h = terrenum_altitudo_nuda(&cum, x, z);
+
+        mala_fundi   += h != x * clivus ? I : ZEPHYRUM;
+        mala_regulae += terrenum_altitudo_regulae(&cum, x, z, h)
+            <= cum.aqua ? I : ZEPHYRUM;
+    }
+    CREDO_AEQUALIS_S32(mala_fundi, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(mala_regulae, ZEPHYRUM);
+    (vacuum)c;
+}
+
 /* loca ficta: locus III ab x = 0 ad x = 100 crescit, ultra totus */
 interior vacuum
 _loca_ficta (
@@ -1491,6 +1597,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "fundamentum", _sectio_fundamentum, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "loca", _sectio_loca, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "aquam loci", _sectio_aqua_loci, NIHIL, NIHIL, NIHIL, NIHIL },
     { "colorem", _sectio_color, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statuam", _sectio_statua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rupes", _sectio_rupes, NIHIL, NIHIL, NIHIL, NIHIL },
