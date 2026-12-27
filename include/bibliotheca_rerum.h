@@ -21,6 +21,12 @@
  * Bibliotheca haec nullum ludum novit: collectiones et viae a vocante
  * veniunt. Ambitum non legit (vocans lectiones_ambitus vocat), nihil
  * allocat, nihil scribit. Index rerum: bibliotheca_rerum_index.h.
+ *
+ * USUS:
+ *   bibliotheca_rerum_aperire(&b, optio_res, ambitus, NIHIL);
+ *   si (bibliotheca_rerum_invenire(&b, BIBLIOTHECA_RERUM_COMMUNIA,
+ *       "sonus/ventus.wav", NIHIL, via, magnitudo(via)))
+ *       plagulam 'via' aperire
  */
 #ifndef BIBLIOTHECA_RERUM_H
 #define BIBLIOTHECA_RERUM_H

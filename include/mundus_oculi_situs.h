@@ -4,6 +4,16 @@
  * Geometria sola: oculus post corpus, impedimenta inter eum et
  * scopum, reditus lenis. Quid oculus videat pictoris est
  * (mundus_oculus.h pictor programmatus, statua_pictrix machina).
+ *
+ * USUS:
+ *   situs = mundus_oculi_situs(gyrus);
+ *   libera = mundus_oculi_distantia_libera(&mundus, 0, altitudo,
+ *       &situs);
+ *   praesens = mundus_oculi_distantiam_lenire(praesens, libera,
+ *       secundae);
+ *   situs.distantia = praesens;
+ *   mundus_oculum_ponere(&mundus, 0, altitudo, &situs, &oculus);
+ *   Persona a lusore ducta: mundus_lusor.h haec ipse facit.
  */
 
 #ifndef MUNDUS_OCULI_SITUS_H

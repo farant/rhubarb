@@ -3,7 +3,14 @@
  * communi, et nexus ad TormentumLusorMores
  *
  * Arcus ipse (celeritas oris, gravitas, distantiae) in tormentum.h
- * stat: hic solum manus et oculus. */
+ * stat: hic solum manus et oculus.
+ *
+ * USUS:
+ *   tormentum_lusor_initiare(&i, NIHIL);
+ *   tormentum_lusor_constitutio_instituere(tabula, &i.mores,
+ *       &causa);
+ *   inter passus: constitutio_ligata_scribere(tabula, FALSUM);
+ */
 
 #ifndef TORMENTUM_LUSOR_CONSTITUTIO_H
 #define TORMENTUM_LUSOR_CONSTITUTIO_H

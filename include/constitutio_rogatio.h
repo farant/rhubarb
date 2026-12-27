@@ -7,6 +7,12 @@
  *   explica NOMEN         quae strata quid dicant, '*' ante victorem
  *
  * Solum LEGUNT. Portus (rogationes.h) ea ludo sine opere eius addit.
+ *
+ * USUS:
+ *   character responsum[4096];
+ *   si (constitutio_rogationi_respondere(tabula, "valor aura.vis",
+ *       responsum, magnitudo(responsum)))
+ *       responsum mittere
  */
 
 #ifndef CONSTITUTIO_ROGATIO_H

@@ -7,7 +7,14 @@
  * Species nova: GrexMores suus, tabula sua, praefixum suum.
  *
  * Copia gregum mores suos transcribit: valoribus mutatis vocans
- * grex_mores_ponere vocat (ibi dicitur quid animalia viva tangat). */
+ * grex_mores_ponere vocat (ibi dicitur quid animalia viva tangat).
+ *
+ * USUS:
+ *   mores = grex_mores_ovium();
+ *   grex_constitutio_instituere(tabula, &mores, &causa);
+ *   si (constitutio_ligata_scribere(tabula, FALSUM) > ZEPHYRUM)
+ *       grex_mores_ponere(grex, &mores);
+ */
 
 #ifndef GREX_CONSTITUTIO_H
 #define GREX_CONSTITUTIO_H

@@ -6,6 +6,7 @@
  * soni ambientis communicant. Ludus sine fundo sonoro sonum ambientem
  * cum strato quolibet aperit.
  *
+ * USUS:
  *   sonus_brevis_parare(&s, "nummus", &NUMMUS, I, &nummus);
  *   sonus_brevis_sonare(&s, &nummus, 1.0f, 0.0f);
  *

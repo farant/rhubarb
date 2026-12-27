@@ -7,6 +7,14 @@
  * ...") in alveum STML_STRICTE_CAUSA characterum, ut is qui plagulam
  * scripsit eam legat. Dialectum ipsum (quae elementa, qui fines)
  * lector cuiusque tenet; canon idem extra programma iudicat.
+ *
+ * USUS:
+ *   hic constans character* constans LICITA[] = { "vis", NIHIL };
+ *   character causa[STML_STRICTE_CAUSA];
+ *   si (   !stml_stricte_attributa_licita(causa, nodus, LICITA)
+ *       || !stml_stricte_numerus(causa, nodus, "vis", 0.5f, 0.0f,
+ *              1.0f, &vis))
+ *       redde FALSUM;      causa homini ostenditur
  */
 #ifndef STML_STRICTE_H
 #define STML_STRICTE_H

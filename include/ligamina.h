@@ -16,6 +16,15 @@
  * PURUM: nec fenestram nec machinam tangit; probationes eventus
  * manu faciunt. Actiones quas lector scriptus aut iterum lectus dat
  * ludus ipse miscet.
+ *
+ * USUS:
+ *   hic constans Ligamen TABULA[] = {
+ *       { ACTIO_SALIT, LIGAMEN_RUNA, ' ' },
+ *       { ACTIO_SALIT, LIGAMEN_BULLA, MODERAMEN_BULLA_INFERA } };
+ *   ligamina_initiare(&l, TABULA, II, ACTIONUM);
+ *   eventu quoque: ligamina_eventum_accipere(&l, &eventus);
+ *   notitia quaque: ligamina_notitiam_accipere(&l, &notitia);
+ *   gradu quoque:   si (ligamina_ictum(&l, ACTIO_SALIT)) salire
  */
 
 #ifndef LIGAMINA_H

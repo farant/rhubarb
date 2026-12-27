@@ -9,6 +9,17 @@
  *
  * ANSA: ludus semel per quadrum rogationes_curare vocat, quod numquam
  * exspectat. Portus ipse in 127.0.0.1 tantum auscultat.
+ *
+ * USUS:
+ *   hic constans RogatioVerbum VERBA[] = {
+ *       { "status", FALSUM, "status", _statum_respondere } };
+ *   forma.verba    = VERBA;
+ *   forma.verborum = I;
+ *   forma.tabula   = tabula;
+ *   forma.datum    = &ludus;
+ *   rogationes_aperire(&r, &forma, "build/ludus.portus");
+ *   quoque quadro: rogationes_curare(&r);
+ *   rogationes_claudere(&r);
  */
 
 #ifndef ROGATIONES_H

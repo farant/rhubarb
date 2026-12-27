@@ -5,8 +5,11 @@
  * Numeri soli et functiones purae: particulas vocans ipse creat,
  * emittit, promovet (particulae.h), et ubi quando cadant ipse decernit.
  *
- * Mores ordinarii ea ipsa recepta dant quae ambulator olim constantia
- * habebat, bito pro bito. */
+ * USUS:
+ *   mores  = cadentia_mores_ordinarii();
+ *   recepta = cadentia_nivis_receptum(&mores);
+ *   particulae_emittere(particulae, &recepta, x, y, z, n, NIHIL);
+ */
 
 #ifndef CADENTIA_H
 #define CADENTIA_H

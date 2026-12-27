@@ -8,12 +8,22 @@
  * cursus alterius comparari potest.
  *
  * Bibliotheca NUMEROS tantum tenet: horologium verum non legit, nihil
- * pingit, plagulas non tangit. Vocans (tools/ambulator.c) quoque
- * quadro semel promovet, tempus ludi hinc solum legit, et rogat num
+ * pingit, plagulas non tangit. Vocans quoque quadro
+ * semel promovet, tempus ludi hinc solum legit, et rogat num
  * quadrum capiendum aut cursus finitus sit.
  *
  * QUADRA AB I NUMERANTUR: ante promotionem primam quadrum est 0 et
  * tempus PASSUS_FIXUS_INITIUM; post eam quadrum I est.
+ *
+ * USUS:
+ *   passus_fixus_initiare(&p, PASSUS_FIXUS_ORDINARIUS);
+ *   passus_fixus_capturas_legere(&p, "30,60,120");
+ *   passus_fixus_finem_ponere(&p, CXX);
+ *   quoque quadro:
+ *     ms = passus_fixus_promovere(&p);
+ *     gradus ludi per ms; pictio
+ *     si (passus_fixus_capiendum(&p)) quadrum scribere
+ *   Ludus cum fenestra: horologium_ludi.h haec ipse facit.
  */
 
 #ifndef PASSUS_FIXUS_H

@@ -5,6 +5,13 @@
  * "walk", "run", "idle" ...) et qua scala statua corpori aptetur.
  * LOCARE: corpus nunc quale est ut statua locata, quam pictor quivis
  * accipit. Nec pictorem nec palettam novit.
+ *
+ * USUS:
+ *   forma = mundus_forma(statua, piscina);
+ *   quoque quadro:
+ *     si (mundus_corpus_locare(&corpus, &forma, &locata, quadri))
+ *         statua_locatae_addere(index, &locata);
+ *   'quadri': piscina quam quadrum quodque vacat.
  */
 
 #ifndef MUNDUS_FORMA_H

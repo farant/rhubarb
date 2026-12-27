@@ -2,7 +2,7 @@
  * sonet, ex tempore anni, hora et loco
  *
  * Bibliotheca PURA: nec instrumentum soni nec plagulas novit. Vocans
- * (ambulator) quoque quadro LOCUM dat - tempus anni, horam, factores
+ * quoque quadro LOCUM dat - tempus anni, horam, factores
  * loci inter 0 et 1 (ventus, silva, frondes, aqua, saxetum) - et
  * lucra stratorum legit, quae in voces mixturae ponit.
  *

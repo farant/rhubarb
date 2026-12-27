@@ -5,7 +5,17 @@
  * In arca circa spectatorem vivunt quae eum sequitur (quae per latus
  * exit per oppositum redit). Vocans quoque quadro dicit quantum cadat
  * (CadentiaStatus) et, pro foliis, ubi arbores sint
- * (CadentiaArborLegere). Umbram non iaciunt. */
+ * (CadentiaArborLegere). Umbram non iaciunt.
+ *
+ * USUS:
+ *   cadentia_viva_initiare(&v, piscina);
+ *   quoque quadro:
+ *     status.nix = aura_effectus(&aura).nix;    et cetera
+ *     cadentia_viva_curare(&v, &mores, &status, NIHIL, NIHIL,
+ *         NIHIL, ms);
+ *     n = cadentia_viva_locare(&v, &mores, ventus, &lux, &lux,
+ *         locatae, capacitas);
+ */
 
 #ifndef CADENTIA_VIVA_H
 #define CADENTIA_VIVA_H

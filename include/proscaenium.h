@@ -8,9 +8,10 @@
  * (p.fenestra, p.pictrix ...).
  *
  * TRES GRADUS, separati quia ludus inter eos aliquid facere potest
- * (ambulator limen pingit dum mundus paratur). Gradus omissus licet:
+ * (limen pingere dum mundus paratur). Gradus omissus licet:
  * sine pictrice, sine moderamine.
  *
+ * USUS:
  *   Proscaenium p;
  *   memset(&p, 0, sizeof p);
  *   proscaenium_fenestram_aperire(&p, piscina, &configuratio);

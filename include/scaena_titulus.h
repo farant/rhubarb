@@ -4,6 +4,9 @@
  * Regula una et parva, a scaenis (scaena.h, scaena_repositorium.h) et
  * ab ostiis mundi (mundus_ostia.h) communiter adhibita: ostium
  * prospectum NOMINAT, sed nec scaenam nec repositorium eius novit.
+ *
+ * USUS:
+ *   si (!scaena_titulus_validus(titulus)) recusare
  */
 
 #ifndef SCAENA_TITULUS_H

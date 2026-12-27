@@ -3,7 +3,7 @@
  * qui lente mutatur, et effectus eius in lucem
  *
  * Bibliotheca NUMEROS tantum tenet: nihil pingit, nihil sonat, mundum
- * non novit. Vocans (ambulator) effectus legit (aura_effectus) et
+ * non novit. Vocans effectus legit (aura_effectus) et
  * lucem, nebulam, ventum, particulas, sonos suos iis mutat.
  *
  * GENUS aurae (serena, nubila, pluvia, imber, nix) METAM dat: quattuor
@@ -25,6 +25,13 @@
  *
  * DETERMINATA: nulla series fortuita interna; idem status et idem
  * gradus eundem exitum dant.
+ *
+ * USUS:
+ *   aura_initiare(&aura, AURA_SERENA);
+ *   aura_metam_ponere(&aura, AURA_PLUVIA);
+ *   quoque quadro:
+ *     aura_gradi(&aura, secundae);
+ *     effectus = aura_effectus(&aura);    sol, ventus, pluvia ...
  */
 
 #ifndef AURA_H

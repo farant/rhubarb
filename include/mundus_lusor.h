@@ -6,6 +6,7 @@
  * nec claves ipsas novit: ludus iussa scribit, gradum vocat, oculum
  * petit.
  *
+ * USUS:
  *   MundusLusor l;
  *   mundus_lusor_initiare(&l, NIHIL);
  *   mundus_lusor_solum_ponere(&l, solum);

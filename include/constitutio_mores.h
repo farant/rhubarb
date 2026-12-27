@@ -14,7 +14,17 @@
  * (x_mores_ordinarii) et discrepare non potest.
  *
  * Deinde ludus inter passus constitutio_ligata_scribere vocat: tunc
- * solum structura mutatur. */
+ * solum structura mutatur.
+ *
+ * USUS:
+ *   hic constans ConstitutioMos MORES[] = {
+ *       { "aura.vis", CONSTITUTIO_FRACTUS,
+ *         offsetof(AuraMores, vis), "0", "1", "0.05",
+ *         "How strong the weather is" } };
+ *   constitutio_mores_instituere(tabula, "aura", I, MORES, I,
+ *       &mores, &causa);
+ *   inter passus: constitutio_ligata_scribere(tabula, FALSUM);
+ */
 
 #ifndef CONSTITUTIO_MORES_H
 #define CONSTITUTIO_MORES_H

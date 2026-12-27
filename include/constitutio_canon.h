@@ -1,6 +1,10 @@
 /* constitutio_canon.h - textus constitutio.canon infixus.
  * Corpus lib/constitutio_canon.c GENERATUM est per
- * tools/constitutio_canon_infigere.sh - numquam manu. */
+ * tools/constitutio_canon_infigere.sh - numquam manu.
+ *
+ * USUS:
+ *   textus = constitutio_canon_textus(piscina);
+ */
 #ifndef CONSTITUTIO_CANON_H
 #define CONSTITUTIO_CANON_H
 
