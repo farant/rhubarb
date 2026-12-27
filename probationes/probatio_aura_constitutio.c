@@ -345,8 +345,8 @@ _sectio_procella (
     (vacuum)constitutio_ligata_scribere(tabula, VERUM);
     plagula.via     = VIA_PROCELLAE;
     plagula.textus  = filum_legere_totum(VIA_PROCELLAE, c->piscina);
-    CREDO_NECESSE(constitutio_plagulas_onerare(tabula, &plagula, I,
-        c->piscina, &vitia));
+    CREDO_NECESSE(constitutio_plagulas_instituere(tabula, &plagula, I,
+        c->piscina, &vitia, NIHIL));
     grex = constitutio_gregem_incipere(tabula, CONSTITUTIO_MANUS,
         &auctor, c->piscina);
     constitutio_grex_activare(grex, "procella");

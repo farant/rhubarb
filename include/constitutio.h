@@ -46,6 +46,20 @@
  * vocatur.
  *
  * Tabulae plures simul vivunt; plagulis non eget.
+ *
+ * USUS:
+ *   modulum "aura" instituere; valores declarare
+ *     tabula = constitutio_creare(piscina);
+ *     constitutio_modulum_instituere(tabula, "aura", I, &causa);
+ *     constitutio_valores_declarare(tabula, "aura", valores, n,
+ *         &causa);
+ *   ansam semel quaerere, quoque quadro legere
+ *     ansa = constitutio_ansa(tabula, "aura.vis",
+ *         CONSTITUTIO_FRACTUS, &causa);
+ *     vis = constitutio_fractus(tabula, ansa);
+ *   editio hominis
+ *     constitutio_ponere(tabula, CONSTITUTIO_MANUS, &auctor,
+ *         "aura.vis", constitutio_valor_fractus(0.6f), &causa);
  */
 
 #ifndef CONSTITUTIO_H
@@ -601,11 +615,6 @@ constitutio_mutatio_proxima (
 i32
 constitutio_revisio (
     constans Constitutio* tabula);
-
-i32
-constitutio_revisio_ansae (
-    constans Constitutio* tabula,
-                     i32  ansa);
 
 
 /* ==================================================

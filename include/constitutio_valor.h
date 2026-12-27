@@ -17,6 +17,12 @@
  *
  * Textus valoris (constitutio_valorem_scribere) lectus valorem eundem
  * reddit, bito pro bito, in omni genere.
+ *
+ * USUS:
+ *   valor = constitutio_valor_fractus(0.6f);
+ *   si (!constitutio_valorem_iudicare(&forma, &valor, &causa))
+ *       causa.textus causam Anglice dicit
+ *   textus = constitutio_valorem_scribere(&valor, piscina);
  */
 
 #ifndef CONSTITUTIO_VALOR_H
@@ -101,17 +107,9 @@ ConstitutioValor
 constitutio_valor_textus (
     chorda v);
 
-ConstitutioValor
-constitutio_valor_referentia (
-    chorda id);
-
-/* index a iudicio impletur */
-ConstitutioValor
-constitutio_valor_electio (
-    chorda optio);
-
 /* textus nondum lectus (genus NULLUM): tabula eum per formam
- * declaratam legit. Ubi valor petitur, crudus quoque licet */
+ * declaratam legit; sic REFERENTIA et ELECTIO quoque scribuntur. Ubi
+ * valor petitur, crudus quoque licet */
 ConstitutioValor
 constitutio_valor_crudus (
     chorda textus);

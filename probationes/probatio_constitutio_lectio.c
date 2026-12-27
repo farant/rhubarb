@@ -46,7 +46,8 @@ _onerare (
 
     p.via     = "x.stml";
     p.textus  = _c(textus);
-    (vacuum)constitutio_plagulas_onerare(t, &p, I, c->piscina, &vitia);
+    (vacuum)constitutio_plagulas_instituere(t, &p, I, c->piscina,
+        &vitia, NIHIL);
     redde _nuntius(vitia, ZEPHYRUM);
 }
 

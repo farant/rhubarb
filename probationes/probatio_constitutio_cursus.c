@@ -45,8 +45,8 @@ _tabula (
     p[II].textus        = _c(c, ZEPHYRUS_PLAGULA);
     p[III].via          = "aura";
     p[III].textus       = _c(c, MODULUS);
-    CREDO_VERUM(constitutio_plagulas_onerare(t, p, IV, c->piscina,
-        NIHIL));
+    CREDO_VERUM(constitutio_plagulas_instituere(t, p, IV, c->piscina,
+        NIHIL, NIHIL));
     redde t;
 }
 
@@ -191,8 +191,9 @@ _sectio_locus (
 
         p.via     = "zephyrus";
         p.textus  = _c(c, ZEPHYRUS_PLAGULA);
-        CREDO_VERUM(constitutio_plagulas_onerare(t, &p, I, c->piscina,
-            NIHIL));
+        CREDO_VERUM(constitutio_plagulas_instituere(t, &p, I,
+            c->piscina,
+            NIHIL, NIHIL));
     }
     CREDO_F32_PROXIMUS(_vis(t), 0.75f, 0.0f);
     CREDO_VERUM(constitutio_probare(t, &causa));
