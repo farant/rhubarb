@@ -1,0 +1,19 @@
+<interrogationes unitas="ligamina">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I bind keys and gamepad buttons to named actions in a game?
+    <responsum symbolum="ligamina_initiare ligamina_tenta ligamina_ictum" via="probationes/probatio_ligamina.c">Give
+      a table of {action, kind, code} with your own action numbers, pass
+      every window event to ligamina_eventum_accipere and every gamepad
+      notice to ligamina_notitiam_accipere, then ask ligamina_tenta
+      (held) or ligamina_ictum (pressed since last asked).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does ligamina_ictum return true only once per press?
+    <responsum symbolum="ligamina_ictum">Reading clears it, so a press
+      shorter than a frame is not lost and one press never acts twice.
+      Holding a key does not press again. Losing focus clears held
+      actions and unread presses.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -163,6 +163,25 @@ _sectio_prima (
         CREDO_VERUM(ludus_fenestra_pingendum(lf, FALSUM, M + CD));
         ludus_quadrum(lf, M + CD);
         CREDO_FALSUM(ludus_fenestra_pingendum(lf, FALSUM, M + D));
+        /* partes separatae: agere non pingit; mutatum post agere
+         * ultimum pingendum manet, agere iterum id capit */
+        {
+            i32 quadra = lf->mensurae.quadra;
+
+            ludus_quadrum_agere(lf, M + D);
+            ludus_quadrum_agere(lf, M + D);
+            CREDO_AEQUALIS_I32(lf->mensurae.quadra, quadra);
+            ludus_quadrum_pingere(lf);
+            CREDO_AEQUALIS_I32(lf->mensurae.quadra, quadra + I);
+            CREDO_FALSUM(ludus_fenestra_pingendum(lf, FALSUM, M + D));
+            ludus_quadrum_agere(lf, M + D);
+            dispensator_tractare(lf->d, &e);
+            ludus_quadrum_pingere(lf);
+            CREDO_VERUM(ludus_fenestra_pingendum(lf, FALSUM, M + D));
+            ludus_quadrum_agere(lf, M + D);
+            ludus_quadrum_pingere(lf);
+            CREDO_FALSUM(ludus_fenestra_pingendum(lf, FALSUM, M + D));
+        }
         ludus_fenestra_pulsum_ponere(lf, NIHIL, NIHIL);
         CREDO_VERUM(ludus_fenestra_pingendum(lf, FALSUM, M + D));
 
