@@ -8,7 +8,8 @@
       tentae or manus_dextrorsum and manus_sursum, call
       mundus_lusor_oculum_curare and then mundus_lusor_gradi. Each
       frame ask mundus_lusor_oculum_ponere for the camera. It needs no
-      window, renderer or app framework.</responsum>
+      window, renderer or app framework. A complete small program is
+      tools/iactator.c (bin/iactator).</responsum>
   </interrogatio>
 
   <interrogatio genus="quomodo">
