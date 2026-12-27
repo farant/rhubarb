@@ -134,8 +134,8 @@ ludus_quadrum_agere (
     _magnitudinem_nuntiare(lf, nunc);
     ante = fenestra_tempus_ms();
     dispensator_pulsare(lf->d, nunc);
-    ms                              = fenestra_tempus_ms() - ante;
-    lf->versio_acta                 = versionem_summare(lf);
+    ms                             = fenestra_tempus_ms() - ante;
+    lf->versio_acta                = versionem_summare(lf);
     lf->ms_agendi                  += ms;
     lf->mensurae.ms_compositionis  += ms;
 }

@@ -68,8 +68,8 @@ nomen structura {
              vacuum* pulsator_ctx;
                 i32  versio_picta;        /* S1c: repositorii, quadro
                                            * ultimo */
-                i32  versio_acta;         /* repositorii, post agere */
-                s64  ms_agendi;           /* ex quadro ultimo picto */
+                i32 versio_acta;         /* repositorii, post agere */
+                s64 ms_agendi;           /* ex quadro ultimo picto */
     /* vicus quies T5 (ludus_fenestra_quietem_ponere) */
                 b32  quies;
    LudusMoraProxima  mora_proxima;        /* NIHIL licet */
