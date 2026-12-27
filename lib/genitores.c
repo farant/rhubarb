@@ -1,83 +1,64 @@
-/* genitores.c - index genitorum: vide genitores.h */
+/* genitores.c - index genitorum ludi: vide genitores.h */
 #include "genitores.h"
-#include "genitor_acer.h"
-#include "genitor_conifera.h"
-#include "genitor_betula.h"
-#include "genitor_cautes.h"
-#include "genitor_granitum.h"
-#include "genitor_lapis.h"
-#include "genitor_saxum.h"
-#include "genitor_scopulus.h"
-#include "genitor_turris.h"
 #include <string.h>
 
-#define GENITORES XII
-
-interior constans Genitor*
-_genitor (
-    i32 index)
+vacuum
+genitores_initiare (
+    Genitores* index)
 {
-    commutatio (index)
+    si (index)
     {
-        casus ZEPHYRUM:
-            redde genitor_betula();
-        casus I:
-            redde genitor_lapis();
-        casus II:
-            redde genitor_granitum();
-        casus III:
-            redde genitor_saxum();
-        casus IV:
-            redde genitor_scopulus();
-        casus V:
-            redde genitor_cautes();
-        casus VI:
-            redde genitor_acer();
-        casus VII:
-            redde genitor_picea();
-        casus VIII:
-            redde genitor_pinus();
-        casus IX:
-            redde genitor_betula_lutea();
-        casus X:
-            redde genitor_betula_in_saxo();
-        casus XI:
-            redde genitor_turris();
-        ordinarius:
-            redde NIHIL;
+        memset(index, ZEPHYRUM, magnitudo(*index));
     }
 }
 
-i32
-genitores_numerus (vacuum)
+b32
+genitores_addere (
+           Genitores* index,
+    constans Genitor* genitor)
 {
-    redde GENITORES;
+    si (   !index || !genitor || !genitor->titulus
+        || index->numerus >= GENITORES_MAXIMI
+        || genitores_invenire(index, genitor->titulus))
+    {
+        redde FALSUM;
+    }
+    index->genitores[index->numerus++] = genitor;
+    redde VERUM;
+}
+
+i32
+genitores_numerus (
+    constans Genitores* index)
+{
+    redde index ? index->numerus : ZEPHYRUM;
 }
 
 constans Genitor*
-genitores_index (
-    i32 index)
+genitores_obtinere (
+    constans Genitores* index,
+                   i32  locus)
 {
-    redde index < GENITORES ? _genitor(index) : NIHIL;
+    redde index && locus < index->numerus
+        ? index->genitores[locus] : NIHIL;
 }
 
 constans Genitor*
 genitores_invenire (
+    constans Genitores* index,
     constans character* titulus)
 {
     i32 k;
 
-    si (!titulus)
+    si (!index || !titulus)
     {
         redde NIHIL;
     }
-    per (k = ZEPHYRUM; k < GENITORES; k++)
+    per (k = ZEPHYRUM; k < index->numerus; k++)
     {
-        constans Genitor* g = _genitor(k);
-
-        si (g && strcmp(g->titulus, titulus) == ZEPHYRUM)
+        si (strcmp(index->genitores[k]->titulus, titulus) == ZEPHYRUM)
         {
-            redde g;
+            redde index->genitores[k];
         }
     }
     redde NIHIL;

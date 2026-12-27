@@ -181,7 +181,7 @@ _probare_latus (
     CREDO_NECESSE_NON_NIHIL(s->quadrum.pixela);
     CREDO_VERUM(vicus_imago_fons(s->quadri_titulus, v) == &s->quadrum);
     CREDO_VERUM(s->quadrum.latitudo > C && s->quadrum.altitudo > C);
-    CREDO_VERUM(s->positum);
+    CREDO_VERUM(s->lusor.positum);
 
     CREDO_GRADUS("persona stat: pulsus rari, quadrum stat");
     CREDO_VERUM(l->facies.mora(l->facies.pulsare_ctx)
@@ -192,10 +192,10 @@ _probare_latus (
     CREDO_VERUM(strcmp(clavis, s->quadri_clavis) == ZEPHYRUM);
 
     CREDO_GRADUS("d tenta: pulsus crebri, persona movetur");
-    x0 = s->corpus.x;
-    z0 = s->corpus.z;
+    x0 = s->lusor.corpus.x;
+    z0 = s->lusor.corpus.z;
     clavem_tenere(x, 'd');
-    CREDO_VERUM(s->tentae[MUNDUS_LATUS_DEXTRUM]);
+    CREDO_VERUM(s->lusor.tentae[MUNDUS_LUSOR_DEXTRUM]);
     CREDO_VERUM(l->facies.mora(l->facies.pulsare_ctx)
         == MUNDUS_LATUS_MORA_MOTUS);
     CREDO_VERUM(vicus_mora_proxima(v) <= MUNDUS_LATUS_MORA_MOTUS);
@@ -203,21 +203,21 @@ _probare_latus (
     CREDO_VERUM(vicus_pulsare(v));
     fenestra_dormire(60000);
     CREDO_VERUM(vicus_pulsare(v));
-    CREDO_VERUM(s->corpus.x > x0);
-    CREDO_VERUM(s->corpus.z > z0);
+    CREDO_VERUM(s->lusor.corpus.x > x0);
+    CREDO_VERUM(s->lusor.corpus.z > z0);
     CREDO_VERUM(strcmp(clavis, s->quadri_clavis) != ZEPHYRUM);
 
     CREDO_GRADUS("focus in latus sinistrum: claves purgatae, sistit");
     CREDO_NECESSE(vicus_focum_ponere(v, VICUS_SINISTRUM));
-    CREDO_FALSUM(s->tentae[MUNDUS_LATUS_DEXTRUM]);
+    CREDO_FALSUM(s->lusor.tentae[MUNDUS_LUSOR_DEXTRUM]);
     fenestra_dormire(40000);
     (vacuum)vicus_pulsare(v);
-    x0 = s->corpus.x;
-    z0 = s->corpus.z;
+    x0 = s->lusor.corpus.x;
+    z0 = s->lusor.corpus.z;
     fenestra_dormire(60000);
     (vacuum)vicus_pulsare(v);
-    CREDO_F32_PROXIMUS(s->corpus.x, x0, 0.0001f);
-    CREDO_F32_PROXIMUS(s->corpus.z, z0, 0.0001f);
+    CREDO_F32_PROXIMUS(s->lusor.corpus.x, x0, 0.0001f);
+    CREDO_F32_PROXIMUS(s->lusor.corpus.z, z0, 0.0001f);
     /* transitus inter cyclos (MUNDUS_TRANSITUS) finiatur */
     fenestra_dormire(100000);
     (vacuum)vicus_pulsare(v);
@@ -232,7 +232,7 @@ _probare_latus (
     (vacuum)vicus_pulsare(v);
     CREDO_NECESSE_NON_NIHIL(latus_frontis(v, "aetherophonum"));
     /* latus tectum focum amisit: clavis tenta purgata */
-    CREDO_FALSUM(s->tentae[MUNDUS_LATUS_DEXTRUM]);
+    CREDO_FALSUM(s->lusor.tentae[MUNDUS_LUSOR_DEXTRUM]);
     strcpy(clavis, s->quadri_clavis);
     fenestra_dormire(60000);
     (vacuum)vicus_pulsare(v);

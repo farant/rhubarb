@@ -5,8 +5,9 @@
 #include "arboretum.h"
 #include "genitor.h"
 #include "genitor_acer.h"
+#include "genitor_betula.h"
 #include "genitor_conifera.h"
-#include "genitores.h"
+#include "genitor_saxum.h"
 
 #include <math.h>
 #include <string.h>
@@ -57,13 +58,12 @@ _betulas_gignere (
              Arboretum* a,
                Piscina* piscina,
                    i32  tempus,
-    constans character* titulus,
+      constans Genitor* solitus,
                    i32  genus,
                    b32  lutea)
 {
-        constans Genitor* solitus = genitores_invenire(titulus);
         constans Genitor* in_saxo  = lutea
-            ? genitores_invenire("betula_in_saxo") : NIHIL;
+            ? genitor_betula_in_saxo() : NIHIL;
     TerrenumArborisForma formae[BETULARUM_FORMAE];
                      i32 numerus  = ZEPHYRUM;
                      i32 k;
@@ -154,16 +154,15 @@ _coniferas_gignere (
              Arboretum* a,
                Piscina* piscina,
                    i32  tempus,
-    constans character* titulus,
+      constans Genitor* g,
                    i32  genus,
                 vacuum (*mensor) (
                     constans GenitorPetitio*,
                     GenitorConiferaMensurae*))
 {
-        constans Genitor* g = genitores_invenire(titulus);
-    TerrenumArborisForma  formae[AETATES * GRADUS];
-                     i32  numerus  = ZEPHYRUM;
-                     i32  k;
+    TerrenumArborisForma formae[AETATES * GRADUS];
+                     i32 numerus  = ZEPHYRUM;
+                     i32 k;
 
     si (!g)
     {
@@ -210,7 +209,7 @@ _acera_gignere (
       Piscina* piscina,
           i32  tempus)
 {
-        constans Genitor* g = genitores_invenire("acer");
+        constans Genitor* g = genitor_acer();
     TerrenumArborisForma  formae[AETATES * GRADUS];
                      i32  numerus  = ZEPHYRUM;
                      i32  k;
@@ -438,19 +437,21 @@ arboretum_genus_gignere (
     commutatio (genus)
     {
         casus TERRENUM_ARBOR_LATA:
-            redde _betulas_gignere(a, piscina, tempus, "betula", genus,
-                FALSUM);
+            redde _betulas_gignere(a, piscina, tempus,
+                genitor_betula(), genus, FALSUM);
         casus TERRENUM_ARBOR_LUTEA:
-            redde _betulas_gignere(a, piscina, tempus, "betula_lutea",
-                genus, VERUM);
+            redde _betulas_gignere(a, piscina, tempus,
+                genitor_betula_lutea(), genus, VERUM);
         casus TERRENUM_ARBOR_ACER:
             redde _acera_gignere(a, piscina, tempus);
         casus TERRENUM_ARBOR_PICEA:
-            redde _coniferas_gignere(a, piscina, tempus, "picea",
-                genus, genitor_picea_mensurae);
+            redde _coniferas_gignere(a, piscina, tempus,
+                genitor_picea(), genus,
+                genitor_picea_mensurae);
         casus TERRENUM_ARBOR_PINUS:
-            redde _coniferas_gignere(a, piscina, tempus, "pinus",
-                genus, genitor_pinus_mensurae);
+            redde _coniferas_gignere(a, piscina, tempus,
+                genitor_pinus(), genus,
+                genitor_pinus_mensurae);
         ordinarius:
             redde ZEPHYRUM;
     }
@@ -461,7 +462,7 @@ arboretum_saxa_gignere (
     Arboretum* a,
       Piscina* piscina)
 {
-    constans Genitor* g        = genitores_invenire("saxum");
+    constans Genitor* g        = genitor_saxum();
                  i32  numerus  = ZEPHYRUM;
                  i32  k;
 

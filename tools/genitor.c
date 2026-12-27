@@ -54,7 +54,9 @@
 #include "statua_structor.h"
 #include "stereometria.h"
 #include "genitor.h"
+#include "genitor_turris.h"
 #include "genitores.h"
+#include "genitores_ordinarii.h"
 #include "textura_genita.h"
 #include "genitor_electa.h"
 #include "genitor_granitum.h"
@@ -85,6 +87,7 @@ nomen structura {
     constans character* electum;
                    f32  tegula;
                    i32  strata;
+             Genitores  index;     /* domus et turris */
 } Optiones;
 
 interior s32
@@ -434,8 +437,8 @@ _petitionem_parare (
         GenitorElectum e;
              character causa[GENITOR_LECTIO_CAUSA];
 
-        si (!genitor_electa_legere(GENITOR_ELECTA_RADIX, g, o->electum,
-            &e, causa))
+        si (!genitor_electa_legere(&o->index, GENITOR_ELECTA_RADIX,
+            g, o->electum, &e, causa))
         {
             fprintf(stderr, "genitor: electum %s: %s\n", o->electum,
                 causa);
@@ -840,12 +843,15 @@ principale (
     {
         redde _usus();
     }
+    genitores_initiare(&o.index);
+    (vacuum)genitores_ordinarios_addere(&o.index);
+    (vacuum)genitores_addere(&o.index, genitor_turris());
     si (strcmp(o.imperium, "enumerare") == ZEPHYRUM)
     {
-        per (k = ZEPHYRUM; k < genitores_numerus(); k++)
+        per (k = ZEPHYRUM; k < genitores_numerus(&o.index); k++)
         {
-            fprintf(stdout, "%s\t%s\n", genitores_index(k)->titulus,
-                genitores_index(k)->descriptio);
+            g = genitores_obtinere(&o.index, k);
+            fprintf(stdout, "%s\t%s\n", g->titulus, g->descriptio);
         }
         redde ZEPHYRUM;
     }
@@ -853,7 +859,7 @@ principale (
     {
         redde _texturam_agere(&o, parametra_sola);
     }
-    g = genitores_invenire(o.titulus);
+    g = genitores_invenire(&o.index, o.titulus);
     si (!g)
     {
         fprintf(stderr, "genitor: genitor ignotus: %s\n",

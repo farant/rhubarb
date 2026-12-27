@@ -14,7 +14,20 @@
 #include "genitor_scaena_plagula.h"
 #include "genitor_electa.h"
 #include "genitores.h"
+#include "genitores_ordinarii.h"
 #include <string.h>
+
+/* index probationis: genitores domus; ante sectionem impletur */
+hic_manens Genitores index_domus;
+
+interior vacuum
+_genitores_parare (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    genitores_initiare(&index_domus);
+    (vacuum)genitores_ordinarios_addere(&index_domus);
+}
 
 interior Piscina*
 _piscina (vacuum)
@@ -29,6 +42,7 @@ _piscina (vacuum)
 interior b32
 _electum_fictum (
                 vacuum* ctx,
+    constans Genitores* genitores,
       constans Genitor* g,
     constans character* clavis,
         GenitorElectum* e)
@@ -36,6 +50,7 @@ _electum_fictum (
     GenitorPetitio petitio;
                f32 dispersiones[GENITOR_PARAMETRA_MAXIMA];
 
+    (vacuum)genitores;
     si (ctx || !g || strcmp(clavis, "alta") != ZEPHYRUM)
     {
         redde FALSUM;
@@ -58,7 +73,8 @@ _legere (
       constans character* textus,
     GenitorScaenaPlagula* p)
 {
-    redde genitor_scaena_plagula_legere(chorda_ex_literis(textus,
+    redde genitor_scaena_plagula_legere(&index_domus,
+        chorda_ex_literis(textus,
         piscina), piscina, _electum_fictum, NIHIL, p);
 }
 
@@ -176,9 +192,11 @@ _sectio_recusationes (
     GenitorScaenaPlagula  p;
 
     (vacuum)c;
-    CREDO_FALSUM (genitor_scaena_plagula_legere(chorda_ex_literis("x",
+    CREDO_FALSUM (genitor_scaena_plagula_legere(&index_domus,
+        chorda_ex_literis("x",
         piscina), piscina, NIHIL, NIHIL, NIHIL));
-    CREDO_FALSUM (genitor_scaena_plagula_legere(chorda_ex_literis(
+    CREDO_FALSUM (genitor_scaena_plagula_legere(&index_domus,
+        chorda_ex_literis(
         "<mundus titulus=\"a\"/>", piscina), NIHIL, NIHIL, NIHIL, &p));
     CREDO_VERUM (_recusata(piscina, "<mundus titulus=\"a\"", "STML"));
     CREDO_VERUM (_recusata(piscina, "<locus titulus=\"a\"/>",
@@ -315,7 +333,7 @@ _sectio_electum (
     CredoContextus* c)
 {
                     Piscina* piscina  = _piscina();
-           constans Genitor* g        = genitores_invenire("betula");
+           constans Genitor* g        = genitor_betula();
        GenitorScaenaPlagula  p;
     GenitorScaenaDescriptio  d;
              GenitorPetitio  petitio;
@@ -396,18 +414,21 @@ _sectio_electum (
         "<mundus titulus=\"e\">"
         "<res genitor=\"betula\" electum=\"nulla\"/></mundus>",
         "unknown or unreadable favourite 'nulla'"));
-    CREDO_FALSUM (genitor_scaena_plagula_legere(chorda_ex_literis(
+    CREDO_FALSUM (genitor_scaena_plagula_legere(&index_domus,
+        chorda_ex_literis(
         "<mundus titulus=\"e\">"
         "<res genitor=\"betula\" electum=\"alta\"/></mundus>",
         piscina), piscina, NIHIL, NIHIL, &p));
     CREDO_VERUM (strstr(p.causa, "none can be looked up") != NIHIL);
     /* ctx ad quaesitorem pervenit (fictus cum ctx nihil novit) */
-    CREDO_FALSUM (genitor_scaena_plagula_legere(chorda_ex_literis(
+    CREDO_FALSUM (genitor_scaena_plagula_legere(&index_domus,
+        chorda_ex_literis(
         "<mundus titulus=\"e\">"
         "<res genitor=\"betula\" electum=\"alta\"/></mundus>",
         piscina), piscina, _electum_fictum, (vacuum*)&p, &p));
     /* sine electo quaesitor NIHIL licet */
-    CREDO_VERUM (genitor_scaena_plagula_legere(chorda_ex_literis(
+    CREDO_VERUM (genitor_scaena_plagula_legere(&index_domus,
+        chorda_ex_literis(
         "<mundus titulus=\"e\"><res genitor=\"betula\"/></mundus>",
         piscina), piscina, NIHIL, NIHIL, &p));
     piscina_destruere(piscina);
@@ -448,7 +469,8 @@ _sectio_repositorium (
                GenitorScaena* s;
 
         CREDO_VERUM (textus.mensura > ZEPHYRUM);
-        CREDO_VERUM (genitor_scaena_plagula_legere(textus, piscina,
+        CREDO_VERUM (genitor_scaena_plagula_legere(&index_domus,
+            textus, piscina,
             genitor_electa_quaerere, NIHIL, &p));
         CREDO_AEQUALIS_S32 ((s32)p.causa[ZEPHYRUM], ZEPHYRUM);
         CREDO_VERUM (p.titulus[ZEPHYRUM] != '\0');
@@ -462,13 +484,16 @@ _sectio_repositorium (
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
-    { "lectio", _sectio_lectio, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "recusationes", _sectio_recusationes, NIHIL, NIHIL, NIHIL,
-      NIHIL },
-    { "applicatio", _sectio_applicatio, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "electum", _sectio_electum, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "repositorium", _sectio_repositorium, NIHIL, NIHIL, NIHIL,
-      NIHIL },
+    { "lectio", _sectio_lectio, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "recusationes", _sectio_recusationes, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "applicatio", _sectio_applicatio, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "electum", _sectio_electum, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "repositorium", _sectio_repositorium, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

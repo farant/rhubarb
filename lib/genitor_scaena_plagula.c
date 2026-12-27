@@ -1,6 +1,5 @@
 /* genitor_scaena_plagula.c - vide genitor_scaena_plagula.h */
 #include "genitor_scaena_plagula.h"
-#include "genitores.h"
 #include "genitor_lectio.h"
 #include "internamentum.h"
 #include "stml.h"
@@ -24,6 +23,7 @@ hic_manens constans character* constans LICITA_SPARSIONIS[] = {
 
 interior b32
 _regulam_legere (
+         constans Genitores* genitores,
        GenitorScaenaPlagula* p,
          constans StmlNodus* nodus,
                         b32  sparsio,
@@ -58,7 +58,7 @@ _regulam_legere (
         redde genitor_lectio_recusare(p->causa, nodus,
             "needs the attribute", "genitor");
     }
-    r->genitor = genitores_invenire(titulus);
+    r->genitor = genitores_invenire(genitores, titulus);
     si (!r->genitor)
     {
         redde genitor_lectio_recusare(p->causa, nodus,
@@ -120,7 +120,7 @@ _regulam_legere (
                 "names a favourite, but none can be looked up here:",
                 titulus);
         }
-        si (!quaesitor(ctx, r->genitor, titulus, &e))
+        si (!quaesitor(ctx, genitores, r->genitor, titulus, &e))
         {
             redde genitor_lectio_recusare(p->causa, nodus,
                 "names an unknown or unreadable favourite", titulus);
@@ -151,6 +151,7 @@ _regulam_legere (
 
 b32
 genitor_scaena_plagula_legere (
+         constans Genitores* genitores,
                      chorda  textus,
                     Piscina* piscina,
     GenitorElectumQuaesitor  quaesitor,
@@ -266,7 +267,7 @@ genitor_scaena_plagula_legere (
         }
         alioquin si (genitor_lectio_elementum_est(liber, "res"))
         {
-            si (!_regulam_legere(plagula, liber, FALSUM,
+            si (!_regulam_legere(genitores, plagula, liber, FALSUM,
                 quaesitor, ctx))
             {
                 redde FALSUM;
@@ -274,7 +275,7 @@ genitor_scaena_plagula_legere (
         }
         alioquin si (genitor_lectio_elementum_est(liber, "sparsio"))
         {
-            si (!_regulam_legere(plagula, liber, VERUM,
+            si (!_regulam_legere(genitores, plagula, liber, VERUM,
                 quaesitor, ctx))
             {
                 redde FALSUM;

@@ -12,6 +12,7 @@
 #include "credo.h"
 #include "filum.h"
 #include "genitores.h"
+#include "genitores_ordinarii.h"
 #include "internamentum.h"
 #include "statuae_repositorium.h"
 #include "thema.h"
@@ -35,6 +36,18 @@ nomen structura {
                   f32  reditus_x;
                   f32  reditus_z;
 } Orbis;
+
+/* index probationis: genitores domus; ante sectionem impletur */
+hic_manens Genitores index_domus;
+
+interior vacuum
+_genitores_parare (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    genitores_initiare(&index_domus);
+    (vacuum)genitores_ordinarios_addere(&index_domus);
+}
 
 interior s64
 _nunc (
@@ -109,6 +122,7 @@ _orbem (
     }
     (vacuum)ambulator_pulsare(&w->a);
     hospes.contextus  = w;
+    hospes.genitores  = &index_domus;
     hospes.nunc       = _nunc;
     hospes.notare     = _notare;
     hospes.dimittere  = _dimittere;
@@ -208,8 +222,8 @@ _sectio_mundus (
 
     CREDO_GRADUS("mundus probationis aperitur; status scribitur");
     ambulator_officina_terram_dare(&w->o, 128.0f);
-    x          = w->a.latus.corpus.x;
-    z          = w->a.latus.corpus.z;
+    x          = w->a.latus.lusor.corpus.x;
+    z          = w->a.latus.lusor.corpus.z;
     p.genitor  = "lapis";
     (vacuum)filum_delere(STATUS);
     CREDO_NECESSE (ambulator_officina_parare(&w->o, &p));
@@ -244,7 +258,8 @@ _sectio_mundus (
     CREDO_VERUM (w->o.index.apertus);
     (vacuum)_clavem(w, EVENTUS_CODEX_RETRORSUM);
     (vacuum)_clavem(w, EVENTUS_CODEX_SAGITTA_SURSUM);
-    CREDO_AEQUALIS_S32 (w->o.index.electus, (s32)genitores_numerus());
+    CREDO_AEQUALIS_S32 (w->o.index.electus,
+        (s32)genitores_numerus(&index_domus));
     CREDO_AEQUALIS_I32 (w->reditus, ZEPHYRUM);
     (vacuum)_clavem(w, EVENTUS_CODEX_REDITUS);
     CREDO_AEQUALIS_I32 (w->reditus, I);
@@ -279,9 +294,12 @@ _sectio_nota (
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
-    { "index", _sectio_index, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "mundus", _sectio_mundus, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "nota", _sectio_nota, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "index", _sectio_index, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "mundus", _sectio_mundus, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "nota", _sectio_nota, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

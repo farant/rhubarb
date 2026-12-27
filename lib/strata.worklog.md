@@ -33,3 +33,12 @@ Two pairs of kits include each other, which the rules allow once both
 name the other: terrenum with gramen, genitor with granitum.
 
 Measured on 304 files, 910 includes: 0.1 s on Linux, 1.3 s on Windows.
+
+## 2026-12-27: no exceptions left
+
+The generator index (`genitores`) is now a value that each game owns
+and fills. `genitores_ordinarii` adds the house set; it is a separate
+module so that including the index does not link every generator. The
+walker adds `genitor_turris` itself, so the castle code is no longer
+reachable from the supply layer. `arboretum` calls the generators it
+grows by name and needs no index.

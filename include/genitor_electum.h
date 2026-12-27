@@ -27,6 +27,7 @@
 #include "chorda.h"
 #include "piscina.h"
 #include "genitor.h"
+#include "genitores.h"
 #include "genitor_lectio.h"
 
 #define GENITOR_ELECTUM_TITULUS  XLVIII
@@ -52,6 +53,7 @@ genitor_electum_componere (
 /*
  * genitor_electum_legere - plagulam electi legere
  *
+ * @genitores: ubi titulus genitoris quaeritur
  * @piscina: pro arbore STML (electum lectum nihil in ea tenet)
  * @causa: GENITOR_LECTIO_CAUSA characteres, aut NIHIL
  *
@@ -59,10 +61,11 @@ genitor_electum_componere (
  */
 b32
 genitor_electum_legere (
-            chorda  textus,
-           Piscina* piscina,
-    GenitorElectum* e,
-         character* causa);
+    constans Genitores* genitores,
+                chorda  textus,
+               Piscina* piscina,
+        GenitorElectum* e,
+             character* causa);
 
 /*
  * genitor_electum_scribere - electum ut plagulam scribere (omnia

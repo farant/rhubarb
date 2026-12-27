@@ -2,7 +2,7 @@
 
   <interrogatio genus="quomodo">
     <quaestio! (>how do I add a new procedural asset (a tree, a rock) that the preview and tools can show?
-    <responsum symbolum="Genitor GenitorParametrum GenitorPetitio genitor_gignere genitores_index statua_structor_creare statua_structor_finire">Write
+    <responsum symbolum="Genitor GenitorParametrum GenitorPetitio genitor_gignere genitores_addere genitores_ordinarios_addere statua_structor_creare statua_structor_finire">Write
       a generator: one file lib/genitor_X.c with a table of
       GenitorParametrum (name, English label, minimum, maximum,
       initial value, step) and a function that takes a GenitorPetitio
@@ -10,8 +10,10 @@
       returns a finished Statua. Build the shape with
       statua_structor.h (materials, triangles, tubes, faceted blobs).
       Return a static Genitor from genitor_X() and add it to
-      lib/genitores.c. bin/genitor then lists it, prints its
-      parameters and paints it; nothing else needs to know the asset.
+      lib/genitores_ordinarii.c if every game may want it, or let one
+      game add it to its own index with genitores_addere. bin/genitor
+      lists the house generators, prints their parameters and paints
+      them; nothing else needs to know the asset.
       The function must be pure: the same request gives the same
       model on every machine.</responsum>
   </interrogatio>

@@ -21,6 +21,7 @@
 #include "latina.h"
 #include "genitor.h"
 #include "genitor_electum.h"
+#include "genitores.h"
 
 #define GENITOR_ELECTA_CLAVIS  XLVIII
 #define GENITOR_ELECTA_RADIX   "genitores"
@@ -45,6 +46,7 @@ genitor_electa_clavis_licita (
  */
 i32
 genitor_electa_enumerare (
+         constans Genitores* genitores,
          constans character* radix,
            constans Genitor* g,
      GenitorElectaIntroitus* introitus,
@@ -55,6 +57,7 @@ genitor_electa_enumerare (
  * plagula ALIUS genitoris est */
 b32
 genitor_electa_legere (
+    constans Genitores* genitores,
     constans character* radix,
       constans Genitor* g,
     constans character* clavis,
@@ -83,6 +86,7 @@ genitor_electa_servare (
 b32
 genitor_electa_quaerere (
                 vacuum* ctx,
+    constans Genitores* genitores,
       constans Genitor* g,
     constans character* clavis,
         GenitorElectum* e);
