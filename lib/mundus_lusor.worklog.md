@@ -10,3 +10,16 @@ needed. The ranges of lowest and highest tilt do not touch, so the
 lowest can never pass the highest.
 
 See `lib/mundus_latus.worklog.md` of the same date for the split.
+
+## 2026-12-27: the walker moves the player at the end of its step
+
+Before, the paint decision (`ludus_fenestra_pingendum`) moved the
+player as a side effect. Now `_gradum_facere` does it last, and the
+paint decision only asks whether something moved. Order and elapsed
+time are the same, so every picture is identical, and sheep, weather
+and sound still see the player of the previous step.
+
+NOT A SPEED-UP: the frame time the walker reports (`quadrum medium`,
+`quadrum_medium_ms`) no longer includes moving the player, because the
+clock starts at the paint decision. Do not compare that number with
+runs from before this date.
