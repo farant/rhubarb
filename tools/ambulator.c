@@ -2677,6 +2677,19 @@ _orbis_fundamentum (
     redde orbis_aquae_solum_in((constans OrbisAqua*)datum, x, z);
 }
 
+/* PLAGAE ORBIS (gradus IV c): pondera plagarum insulae in puncto.
+ * Series terreni (TERRENUM_LOCI_MAXIMI) plagas orbis eodem indice
+ * tenet */
+interior vacuum
+_orbis_loca (
+    constans vacuum* datum,
+                f32  x,
+                f32  z,
+                f32* pondera)
+{
+    orbis_soli_pondera_in((constans OrbisSolum*)datum, x, z, pondera);
+}
+
 /* insulam orbis computare et regioni fundamentum dare. Piscina
  * insulae cum processu vivit (regio in operarios transcribitur et
  * datum legit dum ludus currit). */
@@ -2703,6 +2716,92 @@ _orbem_parare (
     {
         fprintf(stderr, "ambulator: orbis computari non potest\n");
         redde FALSUM;
+    }
+    /* plagae per locum: lacus et mare formulam principalem tenent
+     * (sub aqua sunt aut, donec lacus pingantur, cavae silvestres) */
+    {
+        OrbisSolum* solum = orbis_solum_computare(piscina, &mundus,
+            aqua);
+
+        si (solum)
+        {
+            /* ubi quaeque plaga LATISSIMA sit: cella cuius vicinia
+             * (7 x 7) plurimas eiusdem plagae tenet (ad eundum:
+             * -initium-x X -initium-z Z) */
+            {
+                s32 optima[ORBIS_PLAGAE_NUMERUS];
+                s32 ubi[ORBIS_PLAGAE_NUMERUS];
+                s32 p;
+                s32 q;
+
+                per (p = ZEPHYRUM; p < ORBIS_PLAGAE_NUMERUS; p++)
+                {
+                    optima[p]  = ZEPHYRUM;
+                    ubi[p]     = ZEPHYRUM;
+                }
+                per (q = ZEPHYRUM; q < latus * latus; q++)
+                {
+                    s32 c_x      = q % latus;
+                    s32 c_z      = q / latus;
+                    s32 numerus  = ZEPHYRUM;
+                    s32 j;
+                    s32 k;
+
+                    p = (s32)solum->plaga[q];
+                    si (   p   >= ORBIS_PLAGAE_NUMERUS || c_x < III
+                        || c_z < III || c_x >= latus - III
+                        || c_z >= latus - III)
+                    {
+                        perge;
+                    }
+                    per (j = -III; j <= III; j++)
+                    {
+                        per (k = -III; k <= III; k++)
+                        {
+                            si ((s32)solum->plaga[(c_z + j) * latus
+                                + c_x + k] == p)
+                            {
+                                numerus++;
+                            }
+                        }
+                    }
+                    si (numerus > optima[p])
+                    {
+                        optima[p]  = numerus;
+                        ubi[p]     = q;
+                    }
+                }
+                per (p = ZEPHYRUM; p < ORBIS_PLAGAE_NUMERUS; p++)
+                {
+                    si (optima[p] > ZEPHYRUM)
+                    {
+                        printf("orbis: plaga %s latissima: %.0f %.0f"
+                            " (%d ex 49)\n", orbis_plagae_titulus(p),
+                            (f64)(((f32)(solum->x0 + ubi[p] % latus)
+                            + 0.5f) * (f32)ORBIS_CELLA),
+                            (f64)(((f32)(solum->z0 + ubi[p] / latus)
+                            + 0.5f) * (f32)ORBIS_CELLA), optima[p]);
+                    }
+                }
+            }
+            regio->loca.pondera  = _orbis_loca;
+            regio->loca.datum    = solum;
+            regio->loca.flexus   = 9.0f;
+            (vacuum)terrenum_minorem_loci_addere(regio,
+                TERRENUM_LOCUS_PRATUM, ORBIS_PLAGA_PRATUM);
+            (vacuum)terrenum_minorem_loci_addere(regio,
+                TERRENUM_LOCUS_PALUS, ORBIS_PLAGA_PALUS);
+            (vacuum)terrenum_minorem_loci_addere(regio,
+                TERRENUM_LOCUS_LITUS, ORBIS_PLAGA_LITUS);
+            (vacuum)terrenum_minorem_loci_addere(regio,
+                TERRENUM_LOCUS_SILVA_ALTA, ORBIS_PLAGA_SILVA_ALTA);
+            (vacuum)terrenum_minorem_loci_addere(regio,
+                TERRENUM_LOCUS_ALPINA, ORBIS_PLAGA_ALPINA);
+            (vacuum)terrenum_minorem_loci_addere(regio,
+                TERRENUM_LOCUS_RUPES, ORBIS_PLAGA_RUPES);
+            (vacuum)terrenum_minorem_loci_addere(regio,
+                TERRENUM_LOCUS_NIX, ORBIS_PLAGA_NIX);
+        }
     }
     regio->fundamentum.altitudo  = _orbis_fundamentum;
     regio->fundamentum.datum     = aqua;
@@ -2864,9 +2963,9 @@ _terrenum_parare (
         constans CastellaTerra* t = cursus->castella.castellum;
                            f64  d_x = (f64)t->x
                                - (f64)optiones->initium_x;
-                           f64  d_z = (f64)t->z
+                           f64 d_z = (f64)t->z
                                - (f64)optiones->initium_z;
-                           f32  facies = (f32)(atan2(d_x, d_z)
+                           f32 facies = (f32)(atan2(d_x, d_z)
                                * 180.0 / (f64)STEREOMETRIA_PI);
 
         cursus->ambulator.latus.oculi_gyrus = mundus_oculi_gyrus_post(

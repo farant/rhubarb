@@ -231,6 +231,17 @@ orbis_aquae_solum_in (
                    f32  x,
                    f32  z);
 
+/* PONDERA PLAGARUM in puncto mundi (unitates): pondera[p] pars
+ * plagae p (ORBIS_PLAGA_*) inter quattuor centra cellarum proxima
+ * (bilineare; summa I). Extra fenestram cella proxima valet.
+ * pondera ORBIS_PLAGAE_NUMERUS numeros capiat. solum NIHIL: omnia 0 */
+vacuum
+orbis_soli_pondera_in (
+    constans OrbisSolum* solum,
+                    f32  x,
+                    f32  z,
+                    f32* pondera);
+
 /* solum fenestrae aquae computare; NIHIL si memoria deest */
 OrbisSolum*
 orbis_solum_computare (

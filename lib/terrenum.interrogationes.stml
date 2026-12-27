@@ -62,4 +62,17 @@
       height.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make different places use different terrain recipes (meadow here, alpine there)?
+    <responsum symbolum="TerrenumLoca terrenum_minorem_loci_addere terrenum_pondera">Set
+      TerrenumRegio.loca: pondera is a pure function that fills up to
+      TERRENUM_LOCI_MAXIMI weights (0 to 1) for a point, flexus bends
+      the borders by that many units. Then call
+      terrenum_minorem_loci_addere(regio, TERRENUM_LOCUS_ALPINA, k)
+      for each place index k your function fills. Where weight k is 1
+      that recipe alone shapes and colours the ground; between places
+      heights and colours blend. Without a host function such a
+      recipe is nowhere.</responsum>
+  </interrogatio>
+
 </interrogationes>

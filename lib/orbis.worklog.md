@@ -191,3 +191,13 @@ landmass is computed once.
 - NOT done: the outer window margin question is gone for a landmass
   (every exit is its own sea), but nothing checks that the window given
   to `orbis_aquam_computare` covers the whole landmass.
+
+## 2026-12-26 Biome weights at a point (step 4c)
+
+- `orbis_soli_pondera_in(solum, x, z, pondera)`: bilinear share of
+  each biome among the four nearest cell centres; sums to 1; clamps
+  to the window edge. The walker hands it to the terrain as the place
+  weights (`TerrenumRegio.loca`), biome index = place index.
+- The walker prints, per biome, the cell whose 7 x 7 neighbourhood
+  holds the most cells of that biome ("orbis: plaga X latissima: x z
+  (n ex 49)"), to go and look at it with `-initium-x X -initium-z Z`.

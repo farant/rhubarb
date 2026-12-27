@@ -455,6 +455,152 @@ _minorem_addere (
     m->infra    = infra;
 }
 
+
+/* ==================================================
+ * Plagae locorum (orbis-spec gradus IV c)
+ * ================================================== */
+
+interior TerrenumFormula
+_formula_litoris (vacuum)
+{
+    TerrenumFormula f = _formula_pineti();
+
+    f.altitudo_formae           = 1.2f;
+    f.altitudo_collium          = 0.7f;
+    f.unda_collium              = 26.0f;
+    f.altitudo_iugi             = 0.0f;
+    f.vis_graduum               = 0.0f;
+    f.rupes[ZEPHYRUM].altitudo  = 0.0f;
+    f.rupes[I].altitudo         = 0.0f;
+    f.copia_silvae              = 0.0f;
+    f.limen_silvae              = 2.0f;
+    f.copia_saxorum             = 0.06f;
+    f.copia_florum              = 0.0f;
+    _colorem_ponere(f.colores.gramen, 214.0f, 202.0f, 156.0f);
+    _colorem_ponere(f.colores.pratum, 206.0f, 196.0f, 148.0f);
+    _colorem_ponere(f.colores.siccum, 196.0f, 190.0f, 140.0f);
+    redde f;
+}
+
+interior TerrenumFormula
+_formula_silvae_altae (vacuum)
+{
+    TerrenumFormula f = _formula_pineti();
+
+    /* silva montana: piceae fere solae, rarior, saxa plura */
+    f.copia_silvae   = 0.5f;
+    f.limen_silvae   = 0.12f;
+    f.pars_latarum   = 0.06f;
+    f.pars_piceae    = 0.92f;
+    f.scala_arborum  = 0.85f;
+    f.copia_saxorum  = 0.6f;
+    _colorem_ponere(f.colores.gramen, 104.0f, 140.0f, 84.0f);
+    _colorem_ponere(f.colores.pratum, 128.0f, 148.0f, 92.0f);
+    _colorem_ponere(f.colores.siccum, 150.0f, 148.0f, 110.0f);
+    redde f;
+}
+
+interior TerrenumFormula
+_formula_alpina (vacuum)
+{
+    TerrenumFormula f = _formula_pineti();
+
+    /* supra arbores: herba brevis pallida, saxa; arbores nullae */
+    f.unda_collium      = 20.0f;
+    f.altitudo_collium  = 2.2f;
+    f.vis_graduum       = 0.0f;
+    f.copia_silvae      = 0.0f;
+    f.limen_silvae      = 2.0f;
+    f.copia_saxorum     = 0.9f;
+    f.scala_saxorum     = 1.2f;
+    f.copia_florum      = 0.12f;
+    _colorem_ponere(f.colores.gramen, 150.0f, 160.0f, 104.0f);
+    _colorem_ponere(f.colores.pratum, 162.0f, 164.0f, 112.0f);
+    _colorem_ponere(f.colores.siccum, 168.0f, 162.0f, 124.0f);
+    redde f;
+}
+
+interior TerrenumFormula
+_formula_rupis_nudae (vacuum)
+{
+    TerrenumFormula f = _formula_saxeti();
+
+    f.copia_silvae   = 0.0f;
+    f.limen_silvae   = 2.0f;
+    f.copia_saxorum  = 1.2f;
+    _colorem_ponere(f.colores.gramen, 140.0f, 136.0f, 126.0f);
+    _colorem_ponere(f.colores.pratum, 146.0f, 140.0f, 130.0f);
+    _colorem_ponere(f.colores.siccum, 150.0f, 144.0f, 134.0f);
+    redde f;
+}
+
+interior TerrenumFormula
+_formula_nivis (vacuum)
+{
+    TerrenumFormula f = _formula_saxeti();
+
+    f.copia_silvae   = 0.0f;
+    f.limen_silvae   = 2.0f;
+    f.copia_saxorum  = 0.5f;
+    _colorem_ponere(f.colores.gramen, 236.0f, 240.0f, 244.0f);
+    _colorem_ponere(f.colores.pratum, 240.0f, 243.0f, 246.0f);
+    _colorem_ponere(f.colores.siccum, 244.0f, 246.0f, 248.0f);
+    _colorem_ponere(f.colores.harena, 232.0f, 236.0f, 240.0f);
+    redde f;
+}
+
+b32
+terrenum_minorem_loci_addere (
+    TerrenumRegio* regio,
+              i32  genus,
+              i32  locus)
+{
+    hic_manens constans character* constans
+        TITULI[TERRENUM_LOCI_NUMERUS] = { "litus", "palus lata",
+            "pratum latum", "silva alta",
+            "alpina", "rupes nuda", "nix" };
+    TerrenumFormula f;
+
+    si (   !regio || genus >= TERRENUM_LOCI_NUMERUS
+        || locus                  >= TERRENUM_LOCI_MAXIMI
+        || regio->minorum_numerus >= TERRENUM_MINORES_MAXIMAE)
+    {
+        redde FALSUM;
+    }
+    commutatio (genus)
+    {
+        casus TERRENUM_LOCUS_LITUS:
+            f = _formula_litoris();
+            frange;
+        casus TERRENUM_LOCUS_PALUS:
+            f = _formula_paludis();
+            frange;
+        casus TERRENUM_LOCUS_PRATUM:
+            /* pratum LATUM: campus sine rupibus (pratum minus in
+             * pineto rupes pineti servat) */
+            f = _formula_prati();
+            f.rupes[ZEPHYRUM].altitudo  = 0.0f;
+            f.rupes[I].altitudo         = 0.0f;
+            frange;
+        casus TERRENUM_LOCUS_SILVA_ALTA:
+            f = _formula_silvae_altae();
+            frange;
+        casus TERRENUM_LOCUS_ALPINA:
+            f = _formula_alpina();
+            frange;
+        casus TERRENUM_LOCUS_RUPES:
+            f = _formula_rupis_nudae();
+            frange;
+        ordinarius:
+            f = _formula_nivis();
+            frange;
+    }
+    _minorem_addere(regio, TITULI[genus], f, 0.0f, 0.0f, -100.0f,
+        100.0f);
+    regio->minores[regio->minorum_numerus - I].locus = (i32)locus + I;
+    redde VERUM;
+}
+
 TerrenumRegio
 terrenum_regio (
     i32 semen,
@@ -675,6 +821,56 @@ _pondus_minoris (
     redde fines * _gradus_lenis(m->limen, m->limen + 0.30f, v);
 }
 
+/* pondera CRUDA minorum in puncto (quisque suum, ante mixtionem):
+ * minor loci pondus loci sui ab hospite accipit, ceteri larvam suam.
+ * Altitudo et terrenum_pondera EADEM legunt */
+interior vacuum
+_pondera_minorum (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32  princeps,
+                       f32* cruda)
+{
+    f32 loca[TERRENUM_LOCI_MAXIMI];
+    i32 k;
+
+    si (regio->loca.pondera)
+    {
+        f32 l_x = x;
+        f32 l_z = z;
+
+        si (regio->loca.flexus > 0.0f)
+        {
+            l_x += regio->loca.flexus * _undae(x / 37.0f, z / 37.0f,
+                regio->semen + 7100U, II);
+            l_z += regio->loca.flexus * _undae(x / 37.0f, z / 37.0f,
+                regio->semen + 7200U, II);
+        }
+        per (k = ZEPHYRUM; k < TERRENUM_LOCI_MAXIMI; k++)
+        {
+            loca[k] = 0.0f;
+        }
+        regio->loca.pondera(regio->loca.datum, l_x, l_z, loca);
+    }
+    per (k = ZEPHYRUM; k < regio->minorum_numerus; k++)
+    {
+        f32 w;
+
+        si (regio->minores[k].locus > ZEPHYRUM)
+        {
+            w = regio->loca.pondera
+                ? loca[regio->minores[k].locus - I] : 0.0f;
+            w = w < 0.0f ? 0.0f : w > 1.0f ? 1.0f : w;
+        }
+        alioquin
+        {
+            w = _pondus_minoris(regio, k, x, z, princeps);
+        }
+        cruda[k] = w;
+    }
+}
+
 /* terra supra fundamentum saltem tantum "supra aquam" legibus
  * videtur, et formulae tantum supra libram suam mediae sunt */
 #define FUNDAMENTI_MEDIUM  3.0f
@@ -747,11 +943,13 @@ _altitudo_formularum (
     f32 princeps = _altitudo_formulae(&regio->formula, regio->semen,
         _libra_formulae(regio), x, z);
     f32 h = princeps;
+    f32 cruda[TERRENUM_MINORES_MAXIMAE];
     i32 k;
 
+    _pondera_minorum(regio, x, z, princeps, cruda);
     per (k = ZEPHYRUM; k < regio->minorum_numerus; k++)
     {
-        f32 w = _pondus_minoris(regio, k, x, z, princeps);
+        f32 w = cruda[k];
 
         si (w > 0.0f)
         {
@@ -901,6 +1099,7 @@ terrenum_pondera (
 {
     f32 princeps = _altitudo_formulae(&regio->formula, regio->semen,
         _libra_formulae(regio), x, z);
+    f32 cruda[TERRENUM_MINORES_MAXIMAE];
     i32 k;
     i32 j;
 
@@ -909,9 +1108,10 @@ terrenum_pondera (
         pondera[k] = 0.0f;
     }
     pondera[ZEPHYRUM] = 1.0f;
+    _pondera_minorum(regio, x, z, princeps, cruda);
     per (k = ZEPHYRUM; k < regio->minorum_numerus; k++)
     {
-        f32 w = _pondus_minoris(regio, k, x, z, princeps);
+        f32 w = cruda[k];
 
         per (j = ZEPHYRUM; j <= k; j++)
         {
