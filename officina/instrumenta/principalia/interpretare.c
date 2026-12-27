@@ -953,6 +953,16 @@ _cursum_parentis (
         fprintf(stderr, "interpretare: piscina deest\n");
         redde II;
     }
+#ifdef _WIN32
+    /* M6 2b.4 (decretum B2): credo in Windows custodem per
+     * CreateProcessA agit, quem interpres non fert. Proles custodita
+     * huius instrumenti isolatio EST, ergo credo SINE custode currit.
+     * Ambitus iam positus (usor aliud vult) non mutatur. */
+    si (getenv("CREDO_ISOLATIO") == NIHIL)
+    {
+        (vacuum)_putenv_s("CREDO_ISOLATIO", "intra");
+    }
+#endif
     per (i = ZEPHYRUM; i < numerus; i++)
     {
         constans character* argumenta[VIII];

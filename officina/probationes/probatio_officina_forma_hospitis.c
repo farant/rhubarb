@@ -398,16 +398,19 @@ hic_manens constans character* constans PROPINQUA_WINDOWS[] = {
     ((s32)(magnitudo(PROPINQUA_WINDOWS) \
         / magnitudo(PROPINQUA_WINDOWS[0])))
 
-/* XXII nomina Windows sola (M6 2b.3: plagulae et viae): bibliotheca C
- * Microsoft (sub linea) et Win32. In tabula "windows" ADSUNT, in
- * tabula POSIX celantur. */
+/* XXVIII nomina Windows sola: bibliotheca C Microsoft (sub linea) et
+ * Win32 pro plagulis et viis (M6 2b.3), deinde sex quae credo sine
+ * custode attingit (M6 2b.4). In tabula "windows" ADSUNT, in tabula
+ * POSIX celantur. */
 hic_manens constans character* constans PROPRIA_WINDOWS[] = {
     "_open", "_close", "_write", "_lseek", "_commit", "_locking",
     "_chmod", "_mkdir", "_rmdir", "_getcwd", "FindFirstFileA",
     "FindNextFileA", "FindClose", "GetFileAttributesA",
     "GetFileAttributesExA", "GetFullPathNameA", "DeleteFileA",
     "MoveFileExA", "RemoveDirectoryA", "SetFileAttributesA",
-    "GetLastError", "Sleep"
+    "GetLastError", "Sleep", "GetSystemTimeAsFileTime",
+    "GetCurrentProcessId", "CreateDirectoryA", "GetCurrentProcess",
+    "GetProcessMemoryInfo", "_putenv_s"
 };
 #define PROPRIA_NUMERUS \
     ((s32)(magnitudo(PROPRIA_WINDOWS) \
@@ -1285,6 +1288,98 @@ hic_manens constans character* constans FONTES_MONSTRATORIS_MALI[] = {
     "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
     "    _rmdir((const char*)8);\n"
     "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    GetSystemTimeAsFileTime((FILETIME*)8);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    CreateDirectoryA((const char*)8, 0);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    CreateDirectoryA(\"abest_omnino\",\n"
+    "        (SECURITY_ATTRIBUTES*)8);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    GetProcessMemoryInfo(INVALID_HANDLE_VALUE,\n"
+    "        (PROCESS_MEMORY_COUNTERS*)8, 72);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _putenv_s((const char*)8, \"v\");\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _putenv_s(\"RHUBARB_PROBA_T\", (const char*)8);\n"
+    "    return 0;\n"
     "}\n"
 };
 #define MALI_NUMERUS \
@@ -1432,6 +1527,38 @@ hic_manens constans FonsNominatus FONTES_SESSIONIS[] = {
     "    char alveus[64]; char* pars;\n"
     "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
     "    _locking(77, _LK_UNLCK, 1L);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "CreateDirectoryA",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    CreateDirectoryA(\"abest_omnino\", 0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "_putenv_s",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _putenv_s(\"RHUBARB_PROBA_T\", \"v\");\n"
     "    return 0;\n"
     "}\n" }
 };
@@ -1621,6 +1748,86 @@ hic_manens constans FonsNominatus FONTES_HOSPITIS_ALIENI[] = {
     "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
     "    _locking(77, _LK_UNLCK, 1L);\n"
     "    return 0;\n"
+    "}\n" },
+    { "GetSystemTimeAsFileTime",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    FILETIME ft; GetSystemTimeAsFileTime(&ft);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "GetCurrentProcessId",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    GetCurrentProcessId();\n"
+    "    return 0;\n"
+    "}\n" },
+    { "CreateDirectoryA",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    CreateDirectoryA(\"abest_omnino\", 0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "GetCurrentProcess",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    GetCurrentProcess();\n"
+    "    return 0;\n"
+    "}\n" },
+    { "_putenv_s",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    _putenv_s(\"RHUBARB_PROBA_T\", \"v\");\n"
+    "    return 0;\n"
     "}\n" }
 };
 #define ALIENI_NUMERUS \
@@ -1659,6 +1866,42 @@ hic_manens constans character FONS_ANSA_IGNOTA_CLAUSA[] =
     "    FindClose((HANDLE)12345);\n"
     "    return 0;\n"
     "}\n";
+/* GetProcessMemoryInfo: ansa quae pseudo-ansa processus currentis non
+ * est NOMINE recusatur; mensura falsa item */
+hic_manens constans character FONS_MEMORIA_ANSA_ALIENA[] =
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    PROCESS_MEMORY_COUNTERS n;\n"
+    "    GetProcessMemoryInfo((HANDLE)12345, &n, sizeof(n));\n"
+    "    return 0;\n"
+    "}\n";
+/* tempus in sessione (MACHINULA_RECUSARE_TEMPUS) recusatur */
+hic_manens constans character FONS_TEMPUS_SESSIONIS[] =
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    FILETIME ft; GetSystemTimeAsFileTime(&ft);\n"
+    "    return 0;\n"
+    "}\n";
 /* GetLastError: valor SERVATUS machinulae, initio zephyrum */
 hic_manens constans character FONS_ERROR_INITIALIS[] =
     "#include <windows.h>\n"
@@ -1682,12 +1925,14 @@ hic_manens constans character FONS_ERROR_INITIALIS[] =
  * ERROR_FILE_NOT_FOUND 2, ERROR_NO_MORE_FILES 18. */
 hic_manens constans character FONS_CIRCUITUS_WIN32[] =
     "#include <windows.h>\n"
+    "#include <psapi.h>\n"
     "#include <io.h>\n"
     "#include <direct.h>\n"
     "#include <fcntl.h>\n"
     "#include <sys/stat.h>\n"
     "#include <sys/locking.h>\n"
     "#include <string.h>\n"
+    "#include <stdlib.h>\n"
     "static const char* AREA = \"%s\";\n"
     "static void via(char* v, const char* cauda) {\n"
     "    strcpy(v, AREA); strcat(v, cauda);\n"
@@ -1758,6 +2003,27 @@ hic_manens constans character FONS_CIRCUITUS_WIN32[] =
     "    if (_getcwd(cwd, 900) == 0) { return 33; }\n"
     "    if (strlen(cwd) == 0) { return 34; }\n"
     "    Sleep(1);\n"
+    "    {\n"
+    "        FILETIME ft; PROCESS_MEMORY_COUNTERS nm;\n"
+    "        ft.dwLowDateTime = 0; ft.dwHighDateTime = 0;\n"
+    "        GetSystemTimeAsFileTime(&ft);\n"
+    "        if (ft.dwHighDateTime < 30000000) { return 35; }\n"
+    "        if (GetCurrentProcessId() == 0) { return 36; }\n"
+    "        if (!CreateDirectoryA(dir2, 0)) { return 37; }\n"
+    "        if (CreateDirectoryA(dir2, 0)) { return 38; }\n"
+    "        if (GetLastError() != 183) { return 39; }\n"
+    "        if (!RemoveDirectoryA(dir2)) { return 40; }\n"
+    "        nm.WorkingSetSize = 0;\n"
+    "        if (!GetProcessMemoryInfo(GetCurrentProcess(), &nm,\n"
+    "            sizeof(nm))) { return 41; }\n"
+    "        if (nm.WorkingSetSize == 0) { return 42; }\n"
+    "        if (_putenv_s(\"RHUBARB_PROBA_T\", \"valor\") != 0)\n"
+    "            { return 43; }\n"
+    "        if (getenv(\"RHUBARB_PROBA_T\") == 0) { return 44; }\n"
+    "        if (strcmp(getenv(\"RHUBARB_PROBA_T\"), \"valor\") != 0)\n"
+    "            { return 45; }\n"
+    "        (void)_putenv_s(\"RHUBARB_PROBA_T\", \"\");\n"
+    "    }\n"
     "    return 99;\n"
     "}\n";
 #endif
@@ -1817,6 +2083,16 @@ _sectio_aedificata_windows (
         FONS_ANSA_IGNOTA_CLAUSA);
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
     CREDO_VERUM (_continet(exitus.nuntius, "FindClose"));
+
+    exitus = _cum_capitibus_currere(c, &lexicon,
+        FONS_MEMORIA_ANSA_ALIENA);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_VERUM (_continet(exitus.nuntius, "GetProcessMemoryInfo"));
+    exitus = _cum_capitibus_et_vexillis_currere(c, &lexicon,
+        FONS_TEMPUS_SESSIONIS, MACHINULA_RECUSARE_TEMPUS);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+    CREDO_VERUM (_continet(exitus.nuntius,
+        "GetSystemTimeAsFileTime in sessione recusatum"));
 
     exitus = _cum_capitibus_currere(c, &lexicon, FONS_ERROR_INITIALIS);
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);

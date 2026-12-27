@@ -232,3 +232,22 @@ timestamp put back so libradix.a is not seen as stale).
 Test: probatio_officina_proles "sistentia" (a clean closure gives 0
 in 4 files and runs nothing; a program returning an undeclared
 constant gives 1, naming `main` and the cause).
+
+## 2026-12-26 - M6 2b.4: `-cursus` on Windows sets CREDO_ISOLATIO=intra
+
+credo on Windows has no fork: a test program becomes a guardian that
+relaunches itself with CreateProcessA and job objects. The interpreter
+does not carry those calls and does not need them - the guarded child
+of `-cursus` already isolates each program. So `_cursum_parentis` puts
+`CREDO_ISOLATIO=intra` into the parent's environment (children inherit
+it) unless it is already set. A house test run WITHOUT the variable
+(for example `-infans` by hand) stops in the guardian at
+`GetCurrentProcessId`... no longer: that name now has a built-in, so
+it stops at the next guardian call, `CreateFileMappingA`. That stop
+means "the variable is missing", not "a built-in is missing".
+
+Native stored outputs (tools/windows/probationes.sh, acta/) mix stdout
+and stderr in one file. `-cursus` gives them back separately. A
+comparison against acta/ therefore reports a difference for any test
+that writes to stderr while passing (probatio_xar: one line about its
+segment table). Task 5's capture has to take stdout alone.

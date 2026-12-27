@@ -8895,3 +8895,56 @@ good").
   through as the program gives them; a session that allows
   descriptors but refuses writes still lets `_write` through, as
   `write` does today.
+
+## 2026-12-26 - M6 2b.4: credo interpreted without its guardian
+
+Plan 2b Task 4. Fran agreed the header text ("yes, that sounds
+good") and, after the stop below, the sixth built-in ("yes, that
+sounds good").
+
+- Measured first, natively on Windows, the whole root suite twice:
+  guardian on 500 pass / 19 fail / 94 not built; with
+  `CREDO_ISOLATIO=intra` 498 / 21 / 94. The two lost are
+  probatio_credo_processus and probatio_memoria_custodita (assertions
+  that expect a crash or a hang; credo names them failed, as
+  designed). Of the 498, 15 print differently between the two runs
+  and none of it is the guardian: timings, random ids, process ids
+  in paths, memory figures, uninitialised values (argon2id, commandi,
+  communio, conspectus, entitas, flatura_benchmark, gabc_pictura,
+  herbarium, indagatio, multipart, pictor_bibliotheca,
+  pictor_documentum, psalmodia_tabula, reactor, volumen). Those can
+  never be byte-equal to a stored native run - Task 5 must say so.
+- The mode: on Windows `interpretare -cursus` puts
+  `CREDO_ISOLATIO=intra` into its own environment before the children
+  start, unless the variable is already set. The guarded child is the
+  isolation (B2). Mac and Ubuntu untouched.
+- Six built-ins, Task 3 pattern: `GetSystemTimeAsFileTime`,
+  `GetCurrentProcessId`, `GetCurrentProcess`, `CreateDirectoryA`,
+  `GetProcessMemoryInfo`, `_putenv_s`. `GetProcessMemoryInfo` takes
+  only the pseudo-handle of the present process and the certified
+  size 72; anything else is refused by name. The memory meter
+  therefore reports the interpreter's process.
+- The stop: I had agreed five with Fran and listed `_putenv_s` as
+  guardian-only. Wrong - credo's Windows shim maps `setenv` to it and
+  credo points TMPDIR at the suite area. Every house test stopped
+  there. I stopped, tried it locally to see whether anything
+  followed (nothing did), and asked.
+- Everything the guardian itself calls stays a trap (CreateProcessA,
+  job objects, file mappings, WaitForSingleObject, _dup, SetErrorMode,
+  ...), also OpenProcess and CloseHandle.
+- Tests: probatio_officina_proles "suita domus" (a real house suite,
+  probatio_piscina, passes under -cursus on every host - red on
+  Windows until the sixth built-in existed) and "suita ruens" (a
+  credo suite with a planted null write gets a named line, the next
+  program runs); the six names in the table, bad-pointer, session,
+  other-host and round-trip tests of probatio_officina_forma_hospitis
+  and in probatio_officina_monstratores. Plants on the Mac (handle
+  check and one session refusal removed): red.
+- On Windows, interpreted, stdout against the native run:
+  probatio_piscina, probatio_chorda, probatio_tabula_dispersa,
+  probatio_via, probatio_internamentum, probatio_nuntium equal;
+  probatio_xar passes in 64 s (2.5 billion instructions);
+  probatio_filum stops by name (`unistd.h`; it does not build
+  natively there either).
+- Five idle suppression comments from Task 3 removed (the examiner
+  does not flag Win32 calls, so they absorbed nothing).

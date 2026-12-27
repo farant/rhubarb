@@ -34,6 +34,7 @@
 #include <direct.h>
 #include <process.h>
 #include <sys/locking.h>
+#include <psapi.h>
 #endif
 #if !defined(_WIN32)
 #include <unistd.h>
@@ -19824,6 +19825,9 @@ _aed_longjmp (
 
 #define FORMA_INVENTI_WINDOWS     320  /* WIN32_FIND_DATAA */
 #define FORMA_ATTRIBUTORUM_WINDOWS 36  /* WIN32_FILE_ATTRIBUTE_DATA */
+#define FORMA_TEMPORIS_WINDOWS      8  /* FILETIME */
+#define FORMA_SECURITATIS_WINDOWS  24  /* SECURITY_ATTRIBUTES */
+#define FORMA_MEMORIAE_WINDOWS     72  /* PROCESS_MEMORY_COUNTERS */
 
 #ifdef _WIN32
 nomen character _forma_inventi_certa[
@@ -19831,6 +19835,14 @@ nomen character _forma_inventi_certa[
 nomen character _forma_attributorum_certa[
     (magnitudo(WIN32_FILE_ATTRIBUTE_DATA)
         == FORMA_ATTRIBUTORUM_WINDOWS) ? I : -I];
+nomen character _forma_temporis_certa[
+    (magnitudo(FILETIME) == FORMA_TEMPORIS_WINDOWS) ? I : -I];
+nomen character _forma_securitatis_certa[
+    (magnitudo(SECURITY_ATTRIBUTES) == FORMA_SECURITATIS_WINDOWS)
+        ? I : -I];
+nomen character _forma_memoriae_certa[
+    (magnitudo(PROCESS_MEMORY_COUNTERS) == FORMA_MEMORIAE_WINDOWS)
+        ? I : -I];
 #endif
 
 #ifdef _WIN32
@@ -20302,8 +20314,6 @@ _aed_delere_windows (
 #ifdef _WIN32
     lectiones_notare(LECTIO_SCRIPSIT,
         (constans character*)(memoriae_index)a[ZEPHYRUM]);
-    /* <tolera codex="SCRIPTURA_PRAETERITA" (>machinula: Win32 hospitis
-     * exactum (GetLastError, valor BOOL) - notatur supra */
     *fr = (i64)(s64)DeleteFileA(
         (constans character*)(memoriae_index)a[ZEPHYRUM]);
     _error_retro(m);
@@ -20337,8 +20347,6 @@ _aed_movere_windows (
         (constans character*)(memoriae_index)a[ZEPHYRUM]);
     lectiones_notare(LECTIO_SCRIPSIT,
         (constans character*)(memoriae_index)a[I]);
-    /* <tolera codex="SCRIPTURA_PRAETERITA" (>machinula: Win32 hospitis
-     * exactum (GetLastError, valor BOOL) - notatur supra */
     *fr = (i64)(s64)MoveFileExA(
         (constans character*)(memoriae_index)a[ZEPHYRUM],
         (constans character*)(memoriae_index)a[I],
@@ -20372,8 +20380,6 @@ _aed_directorium_delere_windows (
 #ifdef _WIN32
     lectiones_notare(LECTIO_SCRIPSIT,
         (constans character*)(memoriae_index)a[ZEPHYRUM]);
-    /* <tolera codex="SCRIPTURA_PRAETERITA" (>machinula: Win32 hospitis
-     * exactum (GetLastError, valor BOOL) - notatur supra */
     *fr = (i64)(s64)RemoveDirectoryA(
         (constans character*)(memoriae_index)a[ZEPHYRUM]);
     _error_retro(m);
@@ -20405,8 +20411,6 @@ _aed_attributa_ponere (
 #ifdef _WIN32
     lectiones_notare(LECTIO_SCRIPSIT,
         (constans character*)(memoriae_index)a[ZEPHYRUM]);
-    /* <tolera codex="SCRIPTURA_PRAETERITA" (>machinula: Win32 hospitis
-     * exactum (GetLastError, valor BOOL) - notatur supra */
     *fr = (i64)(s64)SetFileAttributesA(
         (constans character*)(memoriae_index)a[ZEPHYRUM],
         (DWORD)_canonicum(a[I], MEDULLA_TYPUS_I32));
@@ -20415,6 +20419,191 @@ _aed_attributa_ponere (
 #else
     (vacuum)fr;
     redde _hospes_alienus(m, "SetFileAttributesA in hoc hospite abest");
+#endif
+}
+
+
+/* ==================================================
+ * WINDOWS: CREDO SINE CUSTODE (M6 2b.4)
+ *
+ * Sex vocationes quas credo sub CREDO_ISOLATIO=intra attingit
+ * (horologium, areae, ambitus TMPDIR, mensor memoriae). Vocationes custodis ipsius
+ * (CreateProcessA, opera, memoria communis...) decipulae MANENT.
+ * ================================================== */
+
+/* GetSystemTimeAsFileTime(tempus). Sessio: recusatur (tempus) */
+interior b32
+_aed_tempus_systematis_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_TEMPUS)
+    {
+        _recusare(m, "GetSystemTimeAsFileTime in sessione recusatum");
+        redde FALSUM;
+    }
+    si (!_memoriam_probare(m, a[ZEPHYRUM], FORMA_TEMPORIS_WINDOWS))
+    {
+        redde FALSUM;
+    }
+    *fr = ZEPHYRUM;
+#ifdef _WIN32
+    GetSystemTimeAsFileTime((FILETIME*)(memoriae_index)a[ZEPHYRUM]);
+    redde VERUM;
+#else
+    redde _hospes_alienus(m,
+        "GetSystemTimeAsFileTime in hoc hospite abest");
+#endif
+}
+
+/* GetCurrentProcessId(). Sessio: recusatur ut getpid */
+interior b32
+_aed_processus_identitas_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)a;
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_PROCESSUS)
+    {
+        _recusare(m, "GetCurrentProcessId in sessione recusatum");
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)GetCurrentProcessId();
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "GetCurrentProcessId in hoc hospite abest");
+#endif
+}
+
+/* GetCurrentProcess(): pseudo-ansa (-1 ut monstrator), numquam
+ * clauditur. Sessio: licet */
+interior b32
+_aed_processus_praesens_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)a;
+    (vacuum)n;
+#ifdef _WIN32
+    (vacuum)m;
+    *fr = (i64)(memoriae_index)GetCurrentProcess();
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "GetCurrentProcess in hoc hospite abest");
+#endif
+}
+
+/* CreateDirectoryA(via, securitas): securitas NIHIL licet. Sessio:
+ * recusatur */
+interior b32
+_aed_directorium_creare_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_scripturae_recusatae(m,
+        "CreateDirectoryA in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || (   a[I] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[I], FORMA_SECURITATIS_WINDOWS)))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    lectiones_notare(LECTIO_SCRIPSIT,
+        (constans character*)(memoriae_index)a[ZEPHYRUM]);
+    *fr = (i64)(s64)CreateDirectoryA(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (SECURITY_ATTRIBUTES*)(memoriae_index)a[I]);
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "CreateDirectoryA in hoc hospite abest");
+#endif
+}
+
+/* _putenv_s(titulus, valor): ambitus processus (ut setenv). Sessio:
+ * recusatur */
+interior b32
+_aed_ambitum_ponere_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_scripturae_recusatae(m, "_putenv_s in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_catenam_probare(m, a[I]))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    errno = ZEPHYRUM;
+    *fr = (i64)(s64)_putenv_s(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (constans character*)(memoriae_index)a[I]);
+    _errno_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "_putenv_s in hoc hospite abest");
+#endif
+}
+
+/* GetProcessMemoryInfo(processus, numeri, mensura): pseudo-ansa
+ * processus PRAESENTIS sola (ansam aliam machinula non dedit);
+ * mensura = forma certificata. Sessio: licet */
+interior b32
+_aed_memoria_processus_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (!_memoriam_probare(m, a[I], FORMA_MEMORIAE_WINDOWS))
+    {
+        redde FALSUM;
+    }
+    si (   a[ZEPHYRUM] != ~(i64)ZEPHYRUM
+        || _canonicum(a[II], MEDULLA_TYPUS_I32)
+            != (i64)FORMA_MEMORIAE_WINDOWS)
+    {
+        _vitium(m, "GetProcessMemoryInfo: ansa aut mensura insana");
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)GetProcessMemoryInfo(GetCurrentProcess(),
+        (PROCESS_MEMORY_COUNTERS*)(memoriae_index)a[I],
+        (DWORD)FORMA_MEMORIAE_WINDOWS);
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "GetProcessMemoryInfo in hoc hospite abest");
 #endif
 }
 
@@ -20641,7 +20830,15 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "DeleteFileA", _aed_delere_windows, NIHIL },
     { "MoveFileExA", _aed_movere_windows, NIHIL },
     { "RemoveDirectoryA", _aed_directorium_delere_windows, NIHIL },
-    { "SetFileAttributesA", _aed_attributa_ponere, NIHIL }
+    { "SetFileAttributesA", _aed_attributa_ponere, NIHIL },
+    /* M6 2b.4: credo sine custode */
+    { "GetSystemTimeAsFileTime", _aed_tempus_systematis_windows,
+        NIHIL },
+    { "GetCurrentProcessId", _aed_processus_identitas_windows, NIHIL },
+    { "GetCurrentProcess", _aed_processus_praesens_windows, NIHIL },
+    { "CreateDirectoryA", _aed_directorium_creare_windows, NIHIL },
+    { "GetProcessMemoryInfo", _aed_memoria_processus_windows, NIHIL },
+    { "_putenv_s", _aed_ambitum_ponere_windows, NIHIL }
 };
 /* structuralis - numerus falsus (44 vs 42 verae) lectiones extra
  * tabulam in ansa ligationis fecit; magnitudo drift vetat */
@@ -21308,7 +21505,7 @@ hic_manens constans character* constans NOMINA_POSIX_SOLA[] = {
     "nanosleep", "gettimeofday", "clock_gettime", "fsync", NIHIL
 };
 
-/* XXII nomina Windows sola (M6 2b.3). Lineae eorum in omni hospite
+/* XXVIII nomina Windows sola (M6 2b.3, 2b.4). Lineae eorum in omni hospite
  * stant; in hospite POSIX tabula nativa eas CELAT (programma POSIX
  * quod tale nomen ipsum definit suum habet), tabula "windows" posita
  * ostendit. */
@@ -21318,7 +21515,9 @@ hic_manens constans character* constans NOMINA_WINDOWS_SOLA[] = {
     "Sleep", "FindFirstFileA", "FindNextFileA", "FindClose",
     "GetFileAttributesA", "GetFileAttributesExA", "GetFullPathNameA",
     "DeleteFileA", "MoveFileExA", "RemoveDirectoryA",
-    "SetFileAttributesA", NIHIL
+    "SetFileAttributesA", "GetSystemTimeAsFileTime",
+    "GetCurrentProcessId", "GetCurrentProcess", "CreateDirectoryA",
+    "GetProcessMemoryInfo", "_putenv_s", NIHIL
 };
 
 /* tabula hospitis posita: VERUM = nomina POSIX sola celantur */

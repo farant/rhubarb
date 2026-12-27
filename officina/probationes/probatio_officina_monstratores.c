@@ -136,7 +136,12 @@ hic_manens constans AedificatumProbatum PROBATA_WINDOWS[] = {
     { "DeleteFileA", "s32", "S" },
     { "MoveFileExA", "s32", "SSi" },
     { "RemoveDirectoryA", "s32", "S" },
-    { "SetFileAttributesA", "s32", "Si" }
+    { "SetFileAttributesA", "s32", "Si" },
+    /* M6 2b.4: credo sine custode */
+    { "GetSystemTimeAsFileTime", "s32", "D" },
+    { "CreateDirectoryA", "s32", "Sq" },
+    { "GetProcessMemoryInfo", "s32", "nDn" },
+    { "_putenv_s", "s32", "SS" }
 };
 
 #define PROBATA_WINDOWS_NUMERUS \
@@ -147,7 +152,7 @@ hic_manens constans AedificatumProbatum PROBATA_WINDOWS[] = {
  * ipsa in catena sua quaerit) */
 hic_manens constans character* constans SINE_WINDOWS[] = {
     "_close", "_lseek", "_commit", "_locking", "GetLastError", "Sleep",
-    "FindClose"
+    "FindClose", "GetCurrentProcessId", "GetCurrentProcess"
 };
 
 #define SINE_WINDOWS_NUMERUS \

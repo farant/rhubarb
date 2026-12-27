@@ -289,8 +289,13 @@ When narrowing scope: name the deferred use case and the path back.
     and, since M6 2b.3, filum, via, iter_directoria and lectiones
     from their own Windows bodies; any other Win32 call is a trap by
     name until its built-in exists (plan
-    project-specs/officina-m6-plan-2b.md). House TESTS do not run
-    there yet: credo's first Win32 call stops them (Task 4).
+    project-specs/officina-m6-plan-2b.md). House TESTS run there
+    since M6 2b.4: `-cursus` sets `CREDO_ISOLATIO=intra` on Windows
+    (credo without its guardian; the guarded child is the isolation).
+    A stop at `CreateFileMappingA` or `CreateProcessA` means that
+    variable is missing, not that a built-in is. Two tests need the
+    guardian and fail by name without it (probatio_credo_processus,
+    probatio_memoria_custodita).
   - `windows.h` on Windows (M6 2b.2): the lexicon declares the PART
     of `windows.h`, `psapi.h` and `sys/locking.h` that the core
     libraries' Windows bodies use (sections in
