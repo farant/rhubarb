@@ -629,6 +629,44 @@ statua_structor_gleba (
     }
 }
 
+vacuum
+statua_structor_capsa (
+        StatuaStructor* s,
+                   s32  materia,
+    StereometriaVector  imum,
+    StereometriaVector  mensura)
+{
+    hic_manens constans i8 FACIES[VI][IV] = {
+        { 0, 1, 3, 2 }, { 4, 5, 7, 6 }, { 0, 1, 5, 4 }, { 2, 3, 7, 6 },
+        { 0, 2, 6, 4 }, { 1, 3, 7, 5 }
+    };
+    StereometriaVector p[VIII];
+    StereometriaVector medium = stereometria_vector(imum.x,
+        imum.y + mensura.y * 0.5f, imum.z);
+                   i32 k;
+
+    si (!s)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        p[k] = stereometria_vector(
+            imum.x + (k & I ? 0.5f : -0.5f) * mensura.x,
+            imum.y + (k & II ? mensura.y : 0.0f),
+            imum.z + (k & IV ? 0.5f : -0.5f) * mensura.z);
+    }
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        constans i8* f = FACIES[k];
+
+        statua_structor_triangulum(s, materia, p[f[ZEPHYRUM]], p[f[I]],
+            p[f[II]], medium, NIHIL);
+        statua_structor_triangulum(s, materia, p[f[ZEPHYRUM]],
+            p[f[II]], p[f[III]], medium, NIHIL);
+    }
+}
+
 i32
 statua_structor_triangula (
     constans StatuaStructor* s)

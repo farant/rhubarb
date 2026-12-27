@@ -41,11 +41,11 @@ _regulam_legere (
 
     si (d->regularum >= GENITOR_SCAENA_REGULAE_MAXIMAE)
     {
-        redde genitor_lectio_recusare(p->causa, nodus,
+        redde stml_stricte_recusare(p->causa, nodus,
             "is one rule too many (at most 8)",
             NIHIL);
     }
-    si (!genitor_lectio_attributa_licita(p->causa, nodus,
+    si (!stml_stricte_attributa_licita(p->causa, nodus,
         sparsio ? LICITA_SPARSIONIS
         : LICITA_REI))
     {
@@ -53,29 +53,29 @@ _regulam_legere (
     }
     r = &d->regulae[d->regularum];
     memset(r, ZEPHYRUM, magnitudo(*r));
-    si (!genitor_lectio_textus(nodus, "genitor", titulus, LXIV))
+    si (!stml_stricte_textus(nodus, "genitor", titulus, LXIV))
     {
-        redde genitor_lectio_recusare(p->causa, nodus,
+        redde stml_stricte_recusare(p->causa, nodus,
             "needs the attribute", "genitor");
     }
     r->genitor = genitores_invenire(genitores, titulus);
     si (!r->genitor)
     {
-        redde genitor_lectio_recusare(p->causa, nodus,
+        redde stml_stricte_recusare(p->causa, nodus,
             "names an unknown generator",
             titulus);
     }
     genitor_petitio_ordinaria(r->genitor, &r->petitio);
-    si (   !genitor_lectio_numerus(p->causa, nodus, "x", 0.0f,
+    si (   !stml_stricte_numerus(p->causa, nodus, "x", 0.0f,
         -dimidium, dimidium,
             &r->centrum_x)
-        || !genitor_lectio_numerus(p->causa, nodus, "z", 0.0f,
+        || !stml_stricte_numerus(p->causa, nodus, "z", 0.0f,
         -dimidium, dimidium,
             &r->centrum_z)
-        || !genitor_lectio_numerus(p->causa, nodus, "obstaculum", 0.35f,
+        || !stml_stricte_numerus(p->causa, nodus, "obstaculum", 0.35f,
         0.0f, 8.0f,
             &r->obstaculum)
-        || !genitor_lectio_numerus(p->causa, nodus, "forma",
+        || !stml_stricte_numerus(p->causa, nodus, "forma",
         (f32)d->regularum, 0.0f,
             1000.0f, &forma))
     {
@@ -83,19 +83,19 @@ _regulam_legere (
     }
     si (sparsio)
     {
-        si (   !genitor_lectio_numerus(p->causa, nodus, "numerus",
+        si (   !stml_stricte_numerus(p->causa, nodus, "numerus",
             20.0f, 1.0f,
                 (f32)GENITOR_SCAENA_RES_MAXIMAE, &numerus)
-            || !genitor_lectio_numerus(p->causa, nodus, "formae", 6.0f,
+            || !stml_stricte_numerus(p->causa, nodus, "formae", 6.0f,
             1.0f,
                 (f32)GENITOR_SCAENA_FORMAE_MAXIMAE, &formae)
-            || !genitor_lectio_numerus(p->causa, nodus, "radius", 12.0f,
+            || !stml_stricte_numerus(p->causa, nodus, "radius", 12.0f,
             0.5f, dimidium,
                 &r->radius)
-            || !genitor_lectio_numerus(p->causa, nodus, "spatium", 4.0f,
+            || !stml_stricte_numerus(p->causa, nodus, "spatium", 4.0f,
             0.0f, 64.0f,
                 &r->spatium)
-            || !genitor_lectio_numerus(p->causa, nodus, "semen", 7.0f,
+            || !stml_stricte_numerus(p->causa, nodus, "semen", 7.0f,
             0.0f,
                 (f32)GENITOR_SEMEN_MAXIMUM, &semen))
         {
@@ -109,20 +109,20 @@ _regulam_legere (
     r->petitio.semen               = (i32)forma;
     /* electum: omnia parametra figit (et semen); <par> post eum
      * singula superscribit */
-    si (genitor_lectio_textus(nodus, "electum", titulus, LXIV))
+    si (stml_stricte_textus(nodus, "electum", titulus, LXIV))
     {
         GenitorElectum e;
                    i32 q;
 
         si (!quaesitor)
         {
-            redde genitor_lectio_recusare(p->causa, nodus,
+            redde stml_stricte_recusare(p->causa, nodus,
                 "names a favourite, but none can be looked up here:",
                 titulus);
         }
         si (!quaesitor(ctx, genitores, r->genitor, titulus, &e))
         {
-            redde genitor_lectio_recusare(p->causa, nodus,
+            redde stml_stricte_recusare(p->causa, nodus,
                 "names an unknown or unreadable favourite", titulus);
         }
         per (q = ZEPHYRUM; q < genitor_parametra_numerus(r->genitor)
@@ -175,7 +175,7 @@ genitor_scaena_plagula_legere (
     d = &plagula->descriptio;
     si (!piscina)
     {
-        redde genitor_lectio_recusare(plagula->causa, NIHIL,
+        redde stml_stricte_recusare(plagula->causa, NIHIL,
             "no memory", NIHIL);
     }
     r = stml_legere(textus, piscina, internamentum_creare(piscina));
@@ -189,37 +189,37 @@ genitor_scaena_plagula_legere (
         redde FALSUM;
     }
     radix = r.elementum_radix;
-    si (!genitor_lectio_elementum_est(radix, "mundus"))
+    si (!stml_stricte_elementum_est(radix, "mundus"))
     {
-        redde genitor_lectio_recusare(plagula->causa, radix,
+        redde stml_stricte_recusare(plagula->causa, radix,
             "is the root element; it must be <mundus>", NIHIL);
     }
-    si (!genitor_lectio_attributa_licita(plagula->causa, radix,
+    si (!stml_stricte_attributa_licita(plagula->causa, radix,
         LICITA_MUNDI))
     {
         redde FALSUM;
     }
-    si (!genitor_lectio_textus(radix, "titulus", plagula->titulus,
+    si (!stml_stricte_textus(radix, "titulus", plagula->titulus,
         GENITOR_SCAENA_PLAGULA_TITULUS))
     {
-        redde genitor_lectio_recusare(plagula->causa, radix,
+        redde stml_stricte_recusare(plagula->causa, radix,
             "needs the attribute",
             "titulus");
     }
-    si (   !genitor_lectio_numerus(plagula->causa, radix, "latus",
+    si (   !stml_stricte_numerus(plagula->causa, radix, "latus",
         64.0f,
             GENITOR_SCAENA_LATUS_MINIMUM, GENITOR_SCAENA_LATUS_MAXIMUM,
             &d->latus)
-        || !genitor_lectio_numerus(plagula->causa, radix, "tumuli",
+        || !stml_stricte_numerus(plagula->causa, radix, "tumuli",
         1.6f, 0.0f, 8.0f,
             &d->tumuli)
-        || !genitor_lectio_numerus(plagula->causa, radix, "semen", 1.0f,
+        || !stml_stricte_numerus(plagula->causa, radix, "semen", 1.0f,
         0.0f,
             (f32)GENITOR_SEMEN_MAXIMUM, &semen)
-        || !genitor_lectio_numerus(plagula->causa, radix, "tempus",
+        || !stml_stricte_numerus(plagula->causa, radix, "tempus",
         GENITOR_AESTAS, 0.0f,
             3.0f, &tempus)
-        || !genitor_lectio_numerus(plagula->causa, radix, "nix",
+        || !stml_stricte_numerus(plagula->causa, radix, "nix",
             0.0f, 0.0f, 1.0f, &d->nix))
     {
         redde FALSUM;
@@ -240,32 +240,32 @@ genitor_scaena_plagula_legere (
         {
             perge;
         }
-        si (genitor_lectio_elementum_est(liber, "vacuum"))
+        si (stml_stricte_elementum_est(liber, "vacuum"))
         {
             si (vacuum_visum)
             {
-                redde genitor_lectio_recusare(plagula->causa, liber,
+                redde stml_stricte_recusare(plagula->causa, liber,
                     "appears twice (one clear spot only)", NIHIL);
             }
             vacuum_visum = VERUM;
-            si (   !genitor_lectio_attributa_licita(plagula->causa,
+            si (   !stml_stricte_attributa_licita(plagula->causa,
                 liber, LICITA_VACUI)
-                || !genitor_lectio_numerus(plagula->causa, liber, "x",
+                || !stml_stricte_numerus(plagula->causa, liber, "x",
                 0.0f,
                     -GENITOR_SCAENA_LATUS_MAXIMUM,
                     GENITOR_SCAENA_LATUS_MAXIMUM, &d->vacuum_x)
-                || !genitor_lectio_numerus(plagula->causa, liber, "z",
+                || !stml_stricte_numerus(plagula->causa, liber, "z",
                 7.0f,
                     -GENITOR_SCAENA_LATUS_MAXIMUM,
                     GENITOR_SCAENA_LATUS_MAXIMUM, &d->vacuum_z)
-                || !genitor_lectio_numerus(plagula->causa, liber,
+                || !stml_stricte_numerus(plagula->causa, liber,
                 "radius", 4.0f, 0.0f,
                     64.0f, &d->vacuum_radius))
             {
                 redde FALSUM;
             }
         }
-        alioquin si (genitor_lectio_elementum_est(liber, "res"))
+        alioquin si (stml_stricte_elementum_est(liber, "res"))
         {
             si (!_regulam_legere(genitores, plagula, liber, FALSUM,
                 quaesitor, ctx))
@@ -273,7 +273,7 @@ genitor_scaena_plagula_legere (
                 redde FALSUM;
             }
         }
-        alioquin si (genitor_lectio_elementum_est(liber, "sparsio"))
+        alioquin si (stml_stricte_elementum_est(liber, "sparsio"))
         {
             si (!_regulam_legere(genitores, plagula, liber, VERUM,
                 quaesitor, ctx))
@@ -283,7 +283,7 @@ genitor_scaena_plagula_legere (
         }
         alioquin
         {
-            redde genitor_lectio_recusare(plagula->causa, liber,
+            redde stml_stricte_recusare(plagula->causa, liber,
                 "is not known (use <vacuum>, <res>, <sparsio>)",
                 NIHIL);
         }

@@ -159,13 +159,13 @@ pulvis_genus_proximum (
 b32
 pulvis_curare (
                    Pulvis* p,
-    constans MundusCorpus* corpus,
+    constans PulvisCorpus* corpus,
                       s32  genus,
                       f32  aquae_altitudo,
                       f32  ventus,
                       s64  ms)
 {
-    constans MundusCorpus* q = corpus;
+    constans PulvisCorpus* q = corpus;
                       f32  flatus[II];
                       f32  d_x;
                       f32  d_z;
@@ -183,15 +183,10 @@ pulvis_curare (
             NIHIL, NIHIL);
         redde particulae_numerus(p->particulae) > ZEPHYRUM;
     }
-    d_x = q->x - p->x;
-    d_z = q->z - p->z;
-    via = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
-    in_solo = !q->in_aere && !q->fertur
-        && (   q->status == MUNDUS_STATUS_QUIES
-            || q->status == MUNDUS_STATUS_AMBULAT
-            || q->status == MUNDUS_STATUS_CURRIT
-            || q->status == MUNDUS_STATUS_DESCENDIT
-            || q->status == MUNDUS_STATUS_ICIT);
+    d_x      = q->x - p->x;
+    d_z      = q->z - p->z;
+    via      = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    in_solo  = q->in_solo;
     /* saltus loci (tormentum, persona mutata): nihil emittitur */
     si (p->valet && via < 4.0f)
     {
@@ -228,8 +223,8 @@ pulvis_curare (
                 q->z, (i32)(VI + (s32)(vis * 5.0f)), NIHIL);
             p->via = 0.0f;
         }
-        alioquin si (   q->status == MUNDUS_STATUS_ICIT
-                     && p->status != MUNDUS_STATUS_ICIT
+        alioquin si (   q->motus == PULVIS_MOTUS_ICIT
+                     && p->motus != PULVIS_MOTUS_ICIT
                      && !q->in_aere)
         {
             ParticulaeRecepta r = _receptum(genus, 1.8f);
@@ -238,10 +233,10 @@ pulvis_curare (
                 q->z, X, impetus);
         }
         alioquin si (   in_solo
-                     && (   q->status == MUNDUS_STATUS_AMBULAT
-                         || q->status == MUNDUS_STATUS_CURRIT))
+                     && (   q->motus == PULVIS_MOTUS_AMBULAT
+                         || q->motus == PULVIS_MOTUS_CURRIT))
         {
-            b32 currit = q->status == MUNDUS_STATUS_CURRIT;
+            b32 currit = q->motus == PULVIS_MOTUS_CURRIT;
             f32 passus = currit ? 1.25f : 0.95f;
 
             p->via += via;
@@ -256,8 +251,7 @@ pulvis_curare (
             }
         }
         alioquin si (   genus       == PULVIS_AQUA
-                     && (   q->status == MUNDUS_STATUS_NATAT
-                         || q->status == MUNDUS_STATUS_CADIT)
+                     && q->motus    == PULVIS_MOTUS_NATAT
                      && !p->in_aere == !q->in_aere)
         {
             /* natans: guttae rarae */
@@ -275,7 +269,7 @@ pulvis_curare (
     p->x        = q->x;
     p->z        = q->z;
     p->in_aere  = q->in_aere;
-    p->status   = q->status;
+    p->motus    = q->motus;
     si (q->in_aere)
     {
         p->celeritas_y = q->celeritas_y;

@@ -296,6 +296,15 @@ statua_structor_gleba (
                    f32  asperitas,
                    i32  semen);
 
+/* statua_structor_capsa - capsa recta:  medium faciei imae,
+ *  latitudo (x), altitudo (y), profunditas (z). XII triangula */
+vacuum
+statua_structor_capsa (
+        StatuaStructor* s,
+                   s32  materia,
+    StereometriaVector  imum,
+    StereometriaVector  mensura);
+
 /* triangula adhuc addita (0 si NIHIL) */
 i32
 statua_structor_triangula (

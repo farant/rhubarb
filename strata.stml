@@ -30,7 +30,7 @@
              moduli="postulata_posix postulata_macos postulata_atomica
                      postulata_neon systema_windows systema_pictrix"/>
     <familia titulus="plagulae"
-             moduli="filum iter_directoria lectiones flatura stml json tcp
+             moduli="filum iter_directoria lectiones flatura stml json tcp stml_stricte
                      hora_hybrida machina memoria_processus moneta processus
                      scrinium sigillum volumen historia canon similitudo stml_macros
                      provenientia"/>
@@ -54,7 +54,7 @@
     <familia titulus="constitutio"
              descriptio="tabula communis: valores declarati, strata, editiones, acta"
              moduli="constitutio constitutio_valor constitutio_acta
-                     constitutio_lectio constitutio_canon constitutio_mores
+                     constitutio_lectio constitutio_additamenta constitutio_canon constitutio_mores
                      constitutio_rogatio"/>
     <familia titulus="pictrix"
              moduli="pictrix pictrix_ordo pictrix_ordo_umbratores
@@ -63,7 +63,7 @@
              moduli="proscaenium ligamina"/>
     <familia titulus="statua"
              moduli="statua statua_pictura statua_glb statua_glb_scriptor
-                     statua_structor statua_iunctio statua_locatae statua_pictrix
+                     statua_structor statua_mensura statua_iunctio statua_locatae statua_pictrix
                      statua_pictrix_umbratores stereometria"/>
     <familia titulus="particulae" moduli="particulae"/>
     <familia titulus="auditus" moduli="mixtura auditus"/>
@@ -76,7 +76,7 @@
     <familia titulus="collisio" moduli="collisio"
              descriptio="capsae mobiles inter capsas: geometria sola"/>
     <familia titulus="opera" moduli="opifices stamen auscultator captura passus_fixus
-                     horologium_ludi rogationes"/>
+                     horologium_ludi acta_ludi rogationes"/>
     <familia titulus="res" descriptio="ubi plagulae extra git sint, et index earum"
              moduli="bibliotheca_rerum bibliotheca_rerum_index"/>
   </stratum>
@@ -98,7 +98,7 @@
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>
     <familia titulus="cadentia" moduli="cadentia cadentia_constitutio cadentia_viva"/>
     <familia titulus="diurnum" moduli="diurnum"/>
-    <familia titulus="pulvis" moduli="pulvis" utitur="mundus"/>
+    <familia titulus="pulvis" moduli="pulvis pulvis_mundus" utitur="mundus"/>
     <familia titulus="sonus_loci" moduli="sonus_loci sonus_ambiens"/>
     <familia titulus="sonus_terrae" moduli="sonus_terrae"
              utitur="sonus_loci terrenum"/>

@@ -1,6 +1,6 @@
 /* <aedilis corpus="lib/pulvis.c"/> */
 /* pulvis.h - PULVIS SUB PEDIBUS: gressus, descensus, ictus, natatio
- * corporis (mundus.h) particulas paucas emittunt; genus ex solo
+ * corporis cuiusvis particulas paucas emittunt; genus ex solo
  *
  * Vocans dicit cuius generis solum sit (pulvis_genus_proximum colorem
  * soli in genus vertit; nivem et aquam ipse iudicat) et particulas
@@ -10,7 +10,6 @@
 #define PULVIS_H
 
 #include "latina.h"
-#include "mundus.h"
 #include "particulae.h"
 #include "statua_pictrix.h"
 
@@ -25,6 +24,27 @@
 /* particulae simul vivae */
 #define PULVIS_MAXIMUS  DXII
 
+/* quid corpus agat, quantum pulveris interest */
+nomen enumeratio {
+    PULVIS_MOTUS_ALIUS = ZEPHYRUM,    /* stat, volat, scandit ... */
+    PULVIS_MOTUS_AMBULAT,
+    PULVIS_MOTUS_CURRIT,
+    PULVIS_MOTUS_ICIT,                /* ictus: nubes una cum incipit */
+    PULVIS_MOTUS_NATAT                /* natat aut in aquam cadit */
+} PulvisMotus;
+
+/* corpus quale vocans quadro quoque dicit; persona mundi:
+ * pulvis_mundus.h */
+nomen structura {
+            f32 x;
+            f32 y;             /* pedes */
+            f32 z;
+            f32 celeritas_y;
+            b32 in_aere;
+            b32 in_solo;       /* pedibus suis solum tangit */
+    PulvisMotus motus;
+} PulvisCorpus;
+
 /* campi lecti a vocante, scripti a bibliotheca sola. @particulae
  * NIHIL: pulvis nullus (structura vacua valet, nihil facit) */
 nomen structura {
@@ -35,7 +55,7 @@ nomen structura {
                     f32  x;              /* locus quadro priore */
                     f32  z;
                     b32  in_aere;
-                    s32  status;
+            PulvisMotus  motus;          /* quadro priore */
                     f32  celeritas_y;    /* in aere ultima */
                     f32  via;            /* a gressu ultimo */
                     i32  picta;          /* quadro ultimo */
@@ -62,7 +82,7 @@ pulvis_genus_proximum (
 b32
 pulvis_curare (
                    Pulvis* p,
-    constans MundusCorpus* corpus,
+    constans PulvisCorpus* corpus,
                       s32  genus,
                       f32  aquae_altitudo,
                       f32  ventus,

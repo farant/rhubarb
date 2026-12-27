@@ -1,0 +1,18 @@
+<interrogationes unitas="statua_mensura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I scale a character model to a given height and stand it on the ground?
+    <responsum symbolum="statua_mensuram_capere statua_scala_ad_altitudinem">Pose
+      it at rest with statua_positura (cycle -1), measure it with
+      statua_mensuram_capere, take the scale from
+      statua_scala_ad_altitudinem, and lower the model by minimum.y
+      times that scale.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find a model's run or idle animation by name?
+    <responsum symbolum="statua_cyclum_invenire">statua_cyclum_invenire
+      gives the first cycle whose name contains your text, or -1. The
+      last argument excludes names: "climb" without "ledge".</responsum>
+  </interrogatio>
+</interrogationes>
