@@ -238,6 +238,7 @@ declare -a SOURCE_FILES=(
     "lib/genitor_tabella.c"
     "lib/genitor_turris.c"
     "lib/genitores.c"
+    "lib/genitores_ordinarii.c"
     "lib/git.c"
     "lib/glyphae_ductae.c"
     "lib/gramen.c"
