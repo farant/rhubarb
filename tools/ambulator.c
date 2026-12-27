@@ -289,7 +289,7 @@
 #include "ambulator_constitutio.h"
 #include "arboretum.h"
 #include "cadentia_viva.h"
-#include "pulvis.h"
+#include "pulvis_mundus.h"
 #include "aura.h"
 #include "aura_lux.h"
 #include "auscultator.h"
@@ -554,20 +554,20 @@ nomen structura {
                                         * versus it (mensura sola) */
                     s64 iter_initium;  /* ms; 0 nondum */
     /* castellum iussum, situs terrae infinitae, situs longinqui */
-      AmbulatorCastella castella;
-                 Pulvis pulvis;             /* sub pedibus */
-          TerrenumRegio pulveris_regio;     /* color soli */
-                    b32 pulveris_regio_valet;
-           CadentiaViva cadentia;           /* nix, pluvia, folia */
-                   Aura aura;               /* status caeli */
-                    b32 aura_valet;         /* terra infinita */
-                    b32 aura_coacta;        /* -aura: non mutatur */
-                    i32 aurae_semen;
-                    f32 ventus_basis;       /* ventus sine aura */
+       AmbulatorCastella castella;
+                  Pulvis pulvis;             /* sub pedibus */
+           TerrenumRegio pulveris_regio;     /* color soli */
+                     b32 pulveris_regio_valet;
+            CadentiaViva cadentia;           /* nix, pluvia, folia */
+                    Aura aura;               /* status caeli */
+                     b32 aura_valet;         /* terra infinita */
+                     b32 aura_coacta;        /* -aura: non mutatur */
+                     i32 aurae_semen;
+                     f32 ventus_basis;       /* ventus sine aura */
                AuraNubes nubes;             /* motus nubium */
-             Rogationes rogationes;         /* portus */
-                    b32 iussa_licent;       /* -rogationes II */
-                    b32 aura_fluit;         /* iussum: aura coacta
+              Rogationes rogationes;         /* portus */
+                     b32 iussa_licent;       /* -rogationes II */
+                     b32 aura_fluit;         /* iussum: aura coacta
                                               * lente ad metam it */
                     i32 quadra_quieta;      /* quadra continua sine
                                               * opere structo */
@@ -1998,8 +1998,9 @@ _pulverem_curare (
     Cursus* cursus,
        s64  ms)
 {
-    constans MundusCorpus* q;
-                      s32  genus = PULVIS_TERRA;
+      constans MundusCorpus* q;
+               PulvisCorpus  corpus;
+                        s32  genus = PULVIS_TERRA;
 
     si (!cursus->pulvis.particulae)
     {
@@ -2009,8 +2010,9 @@ _pulverem_curare (
     si (q)
     {
         genus = _pulveris_genus(cursus, q->x, q->y, q->z);
+        pulvis_corpus_mundi(q, &corpus);
     }
-    redde pulvis_curare(&cursus->pulvis, q, genus,
+    redde pulvis_curare(&cursus->pulvis, q ? &corpus : NIHIL, genus,
         cursus->aquae_altitudo, cursus->ventus, ms);
 }
 

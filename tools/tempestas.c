@@ -155,7 +155,7 @@ nomen structura {
         CadentiaViva  cadentia;
               Pulvis  pulvis;
         SonusAmbiens  sonus;
-        MundusCorpus  corpus;          /* pilae */
+        PulvisCorpus  corpus;          /* pilae */
                  f32  secundae;        /* pilae motae */
                  f32  hora;
                  b32  dies_currit;
@@ -542,8 +542,9 @@ _pilam_movere (
     cursus->corpus.in_aere = cursus->corpus.y > 0.0f;
     cursus->corpus.celeritas_y  = (cursus->corpus.y - prior)
         / ((f32)ms / 1000.0f);
-    cursus->corpus.status = cursus->corpus.in_aere
-        ? MUNDUS_STATUS_SALIT : MUNDUS_STATUS_CURRIT;
+    cursus->corpus.in_solo  = !cursus->corpus.in_aere;
+    cursus->corpus.motus    = cursus->corpus.in_aere
+        ? PULVIS_MOTUS_ALIUS : PULVIS_MOTUS_CURRIT;
 }
 
 /* FALSUM: exeundum */

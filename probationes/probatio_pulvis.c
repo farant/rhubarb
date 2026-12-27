@@ -3,8 +3,21 @@
 
 #include "latina.h"
 #include "credo.h"
-#include "pulvis.h"
+#include "pulvis_mundus.h"
 #include <string.h>
+
+/* corpus mundi per nexum suum in pulverem */
+interior b32
+_curare (
+                   Pulvis* p,
+    constans MundusCorpus* q,
+                      s32  genus)
+{
+    PulvisCorpus corpus;
+
+    pulvis_corpus_mundi(q, &corpus);
+    redde pulvis_curare(p, &corpus, genus, 5.0f, 0.0f, XVI);
+}
 
 /* corpus ambulans per @vias ut in quoque quadro 0.2 unitates eat;
  * redde particulas vivas statim post quadrum ultimum */
@@ -20,7 +33,7 @@ _ambulare (
     per (k = ZEPHYRUM; k < quadra; k++)
     {
         q->x += 0.2f;
-        (vacuum)pulvis_curare(p, q, genus, 5.0f, 0.0f, XVI);
+        (vacuum)_curare(p, q, genus);
     }
 }
 
@@ -46,7 +59,7 @@ _sectio_gressus (
     CREDO_VERUM (pulvis_initiare(&p, c->piscina));
 
     CREDO_GRADUS("quadrum primum locum notat, nihil emittit");
-    CREDO_FALSUM (pulvis_curare(&p, &q, PULVIS_TERRA, 5.0f, 0.0f, XVI));
+    CREDO_FALSUM (_curare(&p, &q, PULVIS_TERRA));
     CREDO_VERUM (p.valet);
 
     CREDO_GRADUS("una unitas ambulata: gressus unus, particulae duae");
@@ -59,15 +72,15 @@ _sectio_gressus (
     CREDO_GRADUS("currens plures emittit");
     CREDO_VERUM (pulvis_initiare(&p, c->piscina));
     q.status = MUNDUS_STATUS_CURRIT;
-    (vacuum)pulvis_curare(&p, &q, PULVIS_NIX, 5.0f, 0.0f, XVI);
+    (vacuum)_curare(&p, &q, PULVIS_NIX);
     _ambulare(&p, &q, PULVIS_NIX, VII);
     CREDO_AEQUALIS_I32 (particulae_numerus(p.particulae), IV);
 
     CREDO_GRADUS("saltus loci (quattuor unitates) nihil emittit");
     CREDO_VERUM (pulvis_initiare(&p, c->piscina));
-    (vacuum)pulvis_curare(&p, &q, PULVIS_NIX, 5.0f, 0.0f, XVI);
+    (vacuum)_curare(&p, &q, PULVIS_NIX);
     q.x += 40.0f;
-    CREDO_FALSUM (pulvis_curare(&p, &q, PULVIS_NIX, 5.0f, 0.0f, XVI));
+    CREDO_FALSUM (_curare(&p, &q, PULVIS_NIX));
 
     CREDO_GRADUS("sub tecto status obliviscitur");
     (vacuum)pulvis_curare(&p, NIHIL, PULVIS_NIX, 5.0f, 0.0f, XVI);
@@ -88,26 +101,26 @@ _sectio_eventa (
     q.status       = MUNDUS_STATUS_CADIT;
     q.in_aere      = VERUM;
     q.celeritas_y  = -5.0f;
-    (vacuum)pulvis_curare(&p, &q, PULVIS_SAXUM, 5.0f, 0.0f, XVI);
+    (vacuum)_curare(&p, &q, PULVIS_SAXUM);
     q.status   = MUNDUS_STATUS_DESCENDIT;
     q.in_aere  = FALSUM;
-    (vacuum)pulvis_curare(&p, &q, PULVIS_SAXUM, 5.0f, 0.0f, XVI);
+    (vacuum)_curare(&p, &q, PULVIS_SAXUM);
     CREDO_AEQUALIS_I32 (particulae_numerus(p.particulae), XIV);
 
     CREDO_GRADUS("ictus: decem, semel");
     _corpus_parare(&q);
     CREDO_VERUM (pulvis_initiare(&p, c->piscina));
-    (vacuum)pulvis_curare(&p, &q, PULVIS_TERRA, 5.0f, 0.0f, XVI);
+    (vacuum)_curare(&p, &q, PULVIS_TERRA);
     q.status = MUNDUS_STATUS_ICIT;
-    (vacuum)pulvis_curare(&p, &q, PULVIS_TERRA, 5.0f, 0.0f, XVI);
-    (vacuum)pulvis_curare(&p, &q, PULVIS_TERRA, 5.0f, 0.0f, XVI);
+    (vacuum)_curare(&p, &q, PULVIS_TERRA);
+    (vacuum)_curare(&p, &q, PULVIS_TERRA);
     CREDO_AEQUALIS_I32 (particulae_numerus(p.particulae), X);
 
     CREDO_GRADUS("natans guttas in superficie emittit, in terra nihil");
     _corpus_parare(&q);
     CREDO_VERUM (pulvis_initiare(&p, c->piscina));
     q.status = MUNDUS_STATUS_NATAT;
-    (vacuum)pulvis_curare(&p, &q, PULVIS_AQUA, 5.0f, 0.0f, XVI);
+    (vacuum)_curare(&p, &q, PULVIS_AQUA);
     _ambulare(&p, &q, PULVIS_TERRA, IX);
     CREDO_AEQUALIS_I32 (particulae_numerus(p.particulae), ZEPHYRUM);
     _ambulare(&p, &q, PULVIS_AQUA, IX);
@@ -151,14 +164,14 @@ _sectio_locare (
     CREDO_GRADUS("structura vacua: nihil fit, nihil pingitur");
     memset(&p, ZEPHYRUM, magnitudo(p));
     _corpus_parare(&q);
-    CREDO_FALSUM (pulvis_curare(&p, &q, PULVIS_TERRA, 5.0f, 0.0f, XVI));
+    CREDO_FALSUM (_curare(&p, &q, PULVIS_TERRA));
     CREDO_AEQUALIS_I32 (pulvis_locare(&p, locatae, VIII), ZEPHYRUM);
     CREDO_FALSUM (pulvis_initiare(&p, NIHIL));
     CREDO_VERUM (p.particulae == NIHIL);
 
     CREDO_GRADUS("vivae locantur, capacitas tenetur, summa notatur");
     CREDO_VERUM (pulvis_initiare(&p, c->piscina));
-    (vacuum)pulvis_curare(&p, &q, PULVIS_HARENA, 5.0f, 0.0f, XVI);
+    (vacuum)_curare(&p, &q, PULVIS_HARENA);
     _ambulare(&p, &q, PULVIS_HARENA, XV);
     CREDO_AEQUALIS_I32 (pulvis_locare(&p, locatae, VIII), VI);
     CREDO_VERUM (locatae[ZEPHYRUM].statua == p.statuae[PULVIS_HARENA]);
