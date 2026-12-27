@@ -127,6 +127,42 @@ horologium_ludi_quadrum (
 }
 
 vacuum
+gradus_aequi_initiare (
+    GradusAequi* g,
+            i32  per_secundam,
+            i32  maximi)
+{
+    g->per_secundam  = per_secundam;
+    g->maximi        = maximi;
+    g->reliquum      = ZEPHYRUM;
+}
+
+i32
+gradus_aequi_quot (
+    GradusAequi* g,
+            s64  ms)
+{
+    s64 gradus;
+
+    g->reliquum  += ms * (s64)g->per_secundam;
+    gradus       = g->reliquum / (s64)M;
+    si (gradus > (s64)g->maximi)
+    {
+        g->reliquum = ZEPHYRUM;
+        redde g->maximi;
+    }
+    g->reliquum -= gradus * (s64)M;
+    redde (i32)gradus;
+}
+
+f32
+gradus_aequi_pars (
+    constans GradusAequi* g)
+{
+    redde (f32)g->reliquum / 1000.0f;
+}
+
+vacuum
 quadrorum_census_addere (
     QuadrorumCensus* census,
                 s64  ms,

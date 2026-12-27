@@ -1,0 +1,11 @@
+<interrogationes unitas="constitutio_additamenta">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a game load plugin files into the settings registry?
+    <responsum symbolum="constitutio_additamenta_onerare" via="lib/ambulator_constitutio.c">Declare
+      your own modules first, then call constitutio_additamenta_onerare
+      with the file paths. It reads, installs and switches them on for
+      this run only, in any order: a plugin may be named before the one
+      it needs. Causes are added to your list of errors.</responsum>
+  </interrogatio>
+</interrogationes>

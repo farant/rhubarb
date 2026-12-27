@@ -1,0 +1,11 @@
+<interrogationes unitas="stml_stricte">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read an STML data file so that a typing mistake is reported with its line?
+    <responsum symbolum="stml_stricte_attributa_licita stml_stricte_numerus" via="lib/genitor_electum.c">Parse
+      with stml, then for each element check its attributes against a
+      list with stml_stricte_attributa_licita and read values with
+      stml_stricte_numerus and stml_stricte_textus. The cause is
+      written as "line N: ..." into your buffer.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -169,11 +169,43 @@ _sectio_census (
     CREDO_VERUM(quadrorum_census_medium_praesentationis(&q) == 3.0);
 }
 
+interior vacuum
+_sectio_gradus_aequi (
+    CredoContextus* c)
+{
+    GradusAequi g;
+            i32 summa = ZEPHYRUM;
+            i32 k;
+
+    (vacuum)c;
+    gradus_aequi_initiare(&g, LX, V);
+    CREDO_GRADUS("decem ms: sex decimae gradus");
+    CREDO_AEQUALIS_I32(gradus_aequi_quot(&g, X), ZEPHYRUM);
+    CREDO_F32_PROXIMUS(gradus_aequi_pars(&g), 0.6f, 0.0f);
+    CREDO_AEQUALIS_I32(gradus_aequi_quot(&g, X), I);
+    CREDO_F32_PROXIMUS(gradus_aequi_pars(&g), 0.2f, 0.0f);
+
+    CREDO_GRADUS("in secunda una sexaginta, quocumque quadro");
+    gradus_aequi_initiare(&g, LX, V);
+    per (k = ZEPHYRUM; k < C + XXV; k++)
+    {
+        summa += gradus_aequi_quot(&g, VIII);
+    }
+    CREDO_AEQUALIS_I32(summa, LX);
+    CREDO_F32_PROXIMUS(gradus_aequi_pars(&g), 0.0f, 0.0f);
+
+    CREDO_GRADUS("mora longa: maximi, reliquum perit");
+    CREDO_AEQUALIS_I32(gradus_aequi_quot(&g, (s64)M * X), V);
+    CREDO_F32_PROXIMUS(gradus_aequi_pars(&g), 0.0f, 0.0f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "verum", _sectio_verum, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "fixum", _sectio_fixum, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "fictum", _sectio_fictum, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "census", _sectio_census, _horam_reponere, NIHIL, NIHIL, NIHIL },
+    { "gradus aequi", _sectio_gradus_aequi, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

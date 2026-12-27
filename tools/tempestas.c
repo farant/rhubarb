@@ -18,6 +18,7 @@
 /* <aedilis obiectum="build/fabrica/provenientia/tempestas.c"/> */
 
 #include "latina.h"
+#include "acta_ludi.h"
 #include "aura.h"
 #include "aura_lux.h"
 #include "bibliotheca_rerum.h"
@@ -58,6 +59,11 @@ externus constans ProvenientiaRelatio provenientia_tempestas;
 #define SALTUS_TEMPUS         1.1f    /* secundae */
 #define SALTUS_ALTITUDO       1.6f
 #define DIES_SECUNDAE         120.0f
+/* gradus aequi integras ms habent: bibliothecae ms accipiunt */
+#define GRADUS_PER_SECUNDAM   C
+#define GRADUS_MS             ((s64)(M / GRADUS_PER_SECUNDAM))
+#define GRADUS_PER_QUADRUM    X
+#define ACTA_MAXIMA           8192u
 
 nomen enumeratio {
     ACTIO_SERENA = ZEPHYRUM,          /* I .. V: genera aurae */
@@ -86,6 +92,15 @@ hic_manens constans Ligamen LIGAMINA[] = {
     { ACTIO_SINISTRORSUM, LIGAMEN_CLAVIS, CLAVIS_SINISTER },
     { ACTIO_DEXTRORSUM, LIGAMEN_CLAVIS, CLAVIS_DEXTER },
     { ACTIO_EXI, LIGAMEN_RUNA, 'q' }
+};
+
+/* quod in actis stat, ordine Actio */
+hic_manens constans character* constans ACTIONUM_TITULI[] = {
+    "serena", "nubila", "pluvia", "imber", "nix", "tempus", "hora",
+    "dies", NIHIL
+};
+hic_manens constans ActaLudiForma ACTORUM_FORMA = {
+    I, ACTIONUM_TITULI
 };
 
 #define LIGAMINUM \
@@ -122,6 +137,8 @@ nomen structura {
      constans character* res;
      constans character* capturae;
      constans character* basis;
+     constans character* acta;          /* iteranda */
+     constans character* inscribe;
                     i32  latitudo;
                     i32  altitudo;
                     i32  quadra;        /* 0: sine fine */
@@ -143,12 +160,16 @@ nomen structura {
          Proscaenium  pro;
             Ligamina  ligamina;
       HorologiumLudi  tempus;
+         GradusAequi  gradus;
+            ActaLudi  iterata;        /* capacitas 0: nulla */
+            ActaLudi  inscripta;
              Captura  captura;
      TabulaPixelorum* scriptura;
     BibliothecaRerum  bibliotheca;
                Forma  solum[TEMPORA];
                Forma  arbor[TEMPORA];
                Forma  pila;
+               Forma  arcae;
                 Aura  aura;
            AuraNubes  nubes;
        CadentiaMores  mores;
@@ -156,13 +177,16 @@ nomen structura {
               Pulvis  pulvis;
         SonusAmbiens  sonus;
         PulvisCorpus  corpus;          /* pilae */
+        PulvisCorpus  corpus_prius;    /* ante gradum ultimum */
                  f32  secundae;        /* pilae motae */
                  f32  hora;
                  b32  dies_currit;
                  i32  tempus_anni;
                  f32  ventus;
                  f32  gyrus;
+                 f32  gyrus_prior;
                  i32  quadra;
+                 b32  finitum;         /* acta exhausta */
                  b32  fractum;
 } Cursus;
 
@@ -179,8 +203,10 @@ _usus (vacuum)
         "                 [-volume 0..100] [-res DIR]\n"
         "                 [-magnitudo WxH] [-occulta] [-fixus]\n"
         "                 [-quadra N] [-capturae A,B] [-basis PATH]\n"
+        "                 [-inscribe FILE] [-acta FILE]\n"
         "Weather, falling things, dust and sound without the\n"
-        "walker. -fixus is silent and gives the same frames twice.\n");
+        "walker. -fixus is silent and gives the same frames twice.\n"
+        "-inscribe records the keys, -acta plays them back.\n");
     redde II;
 }
 
@@ -198,6 +224,16 @@ _optionem_legere (
     si (strcmp(titulus, "-capturae") == ZEPHYRUM)
     {
         o->capturae = valor;
+        redde VERUM;
+    }
+    si (strcmp(titulus, "-acta") == ZEPHYRUM)
+    {
+        o->acta = valor;
+        redde VERUM;
+    }
+    si (strcmp(titulus, "-inscribe") == ZEPHYRUM)
+    {
+        o->inscribe = valor;
         redde VERUM;
     }
     si (strcmp(titulus, "-basis") == ZEPHYRUM)
@@ -403,6 +439,23 @@ _arborem_struere (
     redde _formam_finire(piscina, s, forma);
 }
 
+/* arcae duae ligneae in medio orbis */
+interior b32
+_arcas_struere (
+    Piscina* piscina,
+      Forma* forma)
+{
+    StatuaStructor* s      = statua_structor_creare(piscina);
+               s32  lignum = statua_structor_materia(s, 168.0f, 122.0f,
+                   74.0f, FALSUM);
+
+    statua_structor_capsa(s, lignum, stereometria_vector(0.0f, 0.0f,
+        0.0f), stereometria_vector(1.5f, 0.9f, 1.1f));
+    statua_structor_capsa(s, lignum, stereometria_vector(-0.2f, 0.9f,
+        0.0f), stereometria_vector(0.8f, 0.6f, 0.8f));
+    redde _formam_finire(piscina, s, forma);
+}
+
 interior b32
 _statuas_struere (
     Cursus* cursus)
@@ -421,7 +474,8 @@ _statuas_struere (
     statua_structor_gleba(s, statua_structor_materia(s, 214.0f, 74.0f,
         58.0f, FALSUM), stereometria_vector(0.0f, 0.45f, 0.0f),
         stereometria_vector(0.45f, 0.45f, 0.45f), 0.0f, I);
-    redde _formam_finire(cursus->piscina, s, &cursus->pila);
+    redde _formam_finire(cursus->piscina, s, &cursus->pila)
+        && _arcas_struere(cursus->piscina, &cursus->arcae);
 }
 
 
@@ -554,7 +608,6 @@ _iussa_curare (
 {
     Ligamina* l = &cursus->ligamina;
      Eventus  e;
-         i32  k;
 
     fenestra_perscrutari_eventus(cursus->pro.fenestra);
     dum (fenestra_obtinere_eventus(cursus->pro.fenestra, &e))
@@ -565,27 +618,77 @@ _iussa_curare (
         }
         (vacuum)ligamina_eventum_accipere(l, &e);
     }
+    redde !ligamina_ictum(l, ACTIO_EXI)
+        && !fenestra_debet_claudere(cursus->pro.fenestra);
+}
+
+/* voluntas gradus: ex actis, aut ex clavibus (ictus lectus est) */
+interior vacuum
+_voluntatem_capere (
+              Cursus* cursus,
+    ActaLudiVoluntas* v)
+{
+    i32 k;
+
+    memset(v, ZEPHYRUM, magnitudo(*v));
+    si (cursus->iterata.capacitas > ZEPHYRUM)
+    {
+        cursus->finitum = !acta_ludi_proxima(&cursus->iterata, v);
+        si (cursus->finitum)
+        {
+            redde;
+        }
+    }
+    alioquin
+    {
+        v->axes[ZEPHYRUM] = acta_ludi_centesimae(ligamina_axis(
+            &cursus->ligamina, ACTIO_SINISTRORSUM, ACTIO_DEXTRORSUM,
+            0.0f));
+        per (k = ACTIO_SERENA; k <= ACTIO_DIES; k++)
+        {
+            si (ligamina_ictum(&cursus->ligamina, k))
+            {
+                v->actiones |= (i32)I << k;
+            }
+        }
+    }
+    si (   cursus->inscripta.capacitas > ZEPHYRUM
+        && !acta_ludi_addere(&cursus->inscripta, v))
+    {
+        fprintf(stderr, "tempestas: recording is full\n");
+        cursus->fractum = VERUM;
+    }
+}
+
+interior vacuum
+_voluntatem_exsequi (
+                       Cursus* cursus,
+    constans ActaLudiVoluntas* v)
+{
+    i32 k;
+
     per (k = ACTIO_SERENA; k <= ACTIO_NIX; k++)
     {
-        si (ligamina_ictum(l, k))
+        si (v->actiones & ((i32)I << k))
         {
             aura_metam_ponere(&cursus->aura, (s32)(k - ACTIO_SERENA));
         }
     }
-    si (ligamina_ictum(l, ACTIO_TEMPUS_ANNI))
+    si (v->actiones & (I << ACTIO_TEMPUS_ANNI))
     {
         cursus->tempus_anni = (cursus->tempus_anni + I) % TEMPORA;
     }
-    si (ligamina_ictum(l, ACTIO_HORA))
+    si (v->actiones & (I << ACTIO_HORA))
     {
         cursus->hora = diurnum_promovere(cursus->hora, 1.0f, 24.0f);
     }
-    si (ligamina_ictum(l, ACTIO_DIES))
+    si (v->actiones & (I << ACTIO_DIES))
     {
         cursus->dies_currit = !cursus->dies_currit;
     }
-    redde !ligamina_ictum(l, ACTIO_EXI)
-        && !fenestra_debet_claudere(cursus->pro.fenestra);
+    cursus->gyrus_prior = cursus->gyrus;
+    cursus->gyrus += (f32)v->axes[ZEPHYRUM] * 0.6f
+        * (f32)GRADUS_MS / 1000.0f;
 }
 
 interior s32
@@ -599,11 +702,20 @@ _pulveris_genus (
 
 interior vacuum
 _gradi (
-    Cursus* cursus,
-       s64  ms)
+    Cursus* cursus)
 {
-    CadentiaStatus status;
-      AuraEffectus e;
+        CadentiaStatus status;
+          AuraEffectus e;
+      ActaLudiVoluntas voluntas;
+                   s64 ms = GRADUS_MS;
+
+    _voluntatem_capere(cursus, &voluntas);
+    si (cursus->finitum)
+    {
+        redde;
+    }
+    _voluntatem_exsequi(cursus, &voluntas);
+    cursus->corpus_prius = cursus->corpus;
 
     aura_gradi(&cursus->aura, (f32)ms / 1000.0f);
     e               = aura_effectus(&cursus->aura);
@@ -614,9 +726,6 @@ _gradi (
         cursus->hora = diurnum_promovere(cursus->hora,
             (f32)ms / 1000.0f, DIES_SECUNDAE);
     }
-    cursus->gyrus += ligamina_axis(&cursus->ligamina,
-        ACTIO_SINISTRORSUM, ACTIO_DEXTRORSUM, 0.0f)
-        * 60.0f * (f32)ms / 1000.0f;
     _pilam_movere(cursus, ms);
     (vacuum)pulvis_curare(&cursus->pulvis, &cursus->corpus,
         _pulveris_genus(cursus), -100.0f, cursus->ventus, ms);
@@ -631,14 +740,22 @@ _gradi (
     status.folia   = cursus->tempus_anni == II;
     (vacuum)cadentia_viva_curare(&cursus->cadentia, &cursus->mores,
         &status, _arborem_legere, _solum_legere, cursus, ms);
-    (vacuum)sonus_ambiens_curare(&cursus->sonus, cursus->tempus_anni,
-        cursus->hora, ms, _locum_legere, cursus);
 }
 
 
 /* ==================================================
  * Pictura
  * ================================================== */
+
+/* inter gradum priorem et praesentem */
+interior f32
+_inter (
+    constans Cursus* cursus,
+                f32  a,
+                f32  b)
+{
+    redde a + (b - a) * gradus_aequi_pars(&cursus->gradus);
+}
 
 interior vacuum
 _formam_addere (
@@ -681,8 +798,11 @@ _scaenam_implere (
             LOCI_ARBORUM[k][ZEPHYRUM], 0.0f, LOCI_ARBORUM[k][I],
             LOCI_ARBORUM[k][II]);
     }
-    _formam_addere(cursus, &cursus->pila, cursus->corpus.x,
-        cursus->corpus.y, cursus->corpus.z, 1.0f);
+    _formam_addere(cursus, &cursus->arcae, 0.4f, 0.0f, -0.6f, 1.0f);
+    _formam_addere(cursus, &cursus->pila,
+        _inter(cursus, cursus->corpus_prius.x, cursus->corpus.x),
+        _inter(cursus, cursus->corpus_prius.y, cursus->corpus.y),
+        _inter(cursus, cursus->corpus_prius.z, cursus->corpus.z), 1.0f);
     spatium = statua_locatae_spatium(index, PULVIS_MAXIMUS, &licet);
     si (spatium)
     {
@@ -753,7 +873,9 @@ _pingere (
        DiurnumStatus dies  = diurnum_status(cursus->hora);
     StatuaPictrixLux lux   = dies.lux;
         StatuaOculus oculus;
-                 f32 angulus = cursus->gyrus * STEREOMETRIA_PI / 180.0f;
+                 f32 gyrus = _inter(cursus, cursus->gyrus_prior,
+                     cursus->gyrus);
+                 f32 angulus = gyrus * STEREOMETRIA_PI / 180.0f;
                  i32 latitudo;
                  i32 altitudo;
 
@@ -779,7 +901,7 @@ _pingere (
     memset(&oculus, ZEPHYRUM, magnitudo(oculus));
     oculus.locus = stereometria_vector(-15.0f * (f32)sin((f64)angulus),
         3.6f, 15.0f * (f32)cos((f64)angulus));
-    oculus.gyrus        = cursus->gyrus;
+    oculus.gyrus        = gyrus;
     oculus.inclinatio   = 2.0f;
     oculus.campus       = 45.0f;
     oculus.prope        = 0.1f;
@@ -879,10 +1001,12 @@ _ansa (
     constans Optiones* o)
 {
     s64 ms;
+    i32 gradus;
 
     horologium_ludi_incipere(&cursus->tempus, ZEPHYRUM);
     dum (   _iussa_curare(cursus) && !cursus->fractum
-         && !horologium_ludi_finitum(&cursus->tempus))
+         && !horologium_ludi_finitum(&cursus->tempus)
+         && !cursus->finitum)
     {
         si (!horologium_ludi_quadrum(&cursus->tempus, &ms))
         {
@@ -890,11 +1014,14 @@ _ansa (
                 (Mora)horologium_ludi_mora(&cursus->tempus));
             perge;
         }
-        ms = ms > C ? C : ms;
-        si (ms > ZEPHYRUM)
+        per (gradus = gradus_aequi_quot(&cursus->gradus, ms);
+            gradus > ZEPHYRUM && !cursus->finitum; gradus--)
         {
-            _gradi(cursus, ms);
+            _gradi(cursus);
         }
+        (vacuum)sonus_ambiens_curare(&cursus->sonus,
+            cursus->tempus_anni, cursus->hora, ms, _locum_legere,
+            cursus);
         _pingere(cursus);
         cursus->quadra++;
         si (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
@@ -902,6 +1029,31 @@ _ansa (
             frange;
         }
     }
+}
+
+interior b32
+_acta_parare (
+               Cursus* cursus,
+    constans Optiones* o)
+{
+    i32 linea = ZEPHYRUM;
+
+    si (o->acta)
+    {
+        chorda textus = filum_legere_totum(o->acta, cursus->piscina);
+
+        si (   textus.mensura == ZEPHYRUM
+            || !acta_ludi_creare(&cursus->iterata, &ACTORUM_FORMA,
+                ACTA_MAXIMA, cursus->piscina)
+            || !acta_ludi_legere(&cursus->iterata, textus, &linea))
+        {
+            fprintf(stderr, "tempestas: %s: cannot read, line %u\n",
+                o->acta, linea);
+            redde FALSUM;
+        }
+    }
+    redde !o->inscribe || acta_ludi_creare(&cursus->inscripta,
+        &ACTORUM_FORMA, ACTA_MAXIMA, cursus->piscina);
 }
 
 interior integer
@@ -921,9 +1073,17 @@ _ludere (
     }
     horologium_ludi_initiare(&cursus->tempus, &passus, XVI, NIHIL);
     cursus->captura.basis  = o->basis;
-    cursus->tempus_anni    = o->tempus_anni;
-    cursus->hora           = o->hora;
-    cursus->mores          = cadentia_mores_ordinarii();
+    gradus_aequi_initiare(&cursus->gradus, GRADUS_PER_SECUNDAM,
+        GRADUS_PER_QUADRUM);
+    si (!_acta_parare(cursus, o))
+    {
+        redde I;
+    }
+    cursus->tempus_anni   = o->tempus_anni;
+    cursus->hora          = o->hora;
+    cursus->mores         = cadentia_mores_ordinarii();
+    cursus->corpus.x      = ORBITAE_RADIUS;
+    cursus->corpus_prius  = cursus->corpus;
     aura_initiare(&cursus->aura, o->aura);
     cursus->scriptura = tabula_pixelorum_creare_nuda(cursus->piscina,
         TABULAE_LATITUDO, TABULAE_ALTITUDO);
@@ -940,6 +1100,12 @@ _ludere (
     }
     _sonum_parare(cursus, o);
     _ansa(cursus, o);
+    si (o->inscribe && !filum_scribere(o->inscribe, acta_ludi_scribere(
+        &cursus->inscripta, cursus->piscina)))
+    {
+        fprintf(stderr, "tempestas: %s: cannot write\n", o->inscribe);
+        cursus->fractum = VERUM;
+    }
     imprimere("tempestas: finis: quadra %u cadentia_maxima %u"
         " pulvis_maximus %u sonus %d plagulae %u voces %u sonatae %u"
         " apex %.4f\n", cursus->quadra, cursus->cadentia.maxima,

@@ -105,6 +105,38 @@ horologium_ludi_quadrum (
     HorologiumLudi* h,
                s64* transacta);
 
+/* GRADUS AEQUI: ludus cuius gradus semper aeque longus est, quacumque
+ * celeritate pingatur (ergo acta eadem ludum eundem dant,
+ * acta_ludi.h). Tempus in millesimis gradus tenetur: 60 per secundam
+ * integra ms non sunt, nihil tamen perit.
+ *
+ *   per (n = gradus_aequi_quot(&g, ms); n > ZEPHYRUM; n--) gradus;
+ *   pingere inter statum priorem et praesentem, gradus_aequi_pars(&g) */
+nomen structura {
+    i32 per_secundam;
+    i32 maximi;         /* in quadro */
+    s64 reliquum;       /* millesimae gradus proximi */
+} GradusAequi;
+
+/* : machina tarda aut fenestra tracta: plures non aguntur et
+ * tempus amissum non recuperatur */
+vacuum
+gradus_aequi_initiare (
+    GradusAequi* g,
+            i32  per_secundam,
+            i32  maximi);
+
+/*  transierunt: quot gradus agendi */
+i32
+gradus_aequi_quot (
+    GradusAequi* g,
+            s64  ms);
+
+/* quanta pars gradus proximi iam transierit, [0, 1) */
+f32
+gradus_aequi_pars (
+    constans GradusAequi* g);
+
 /* CENSUS QUADRORUM: tempora vera quadrorum pictorum. Structura
  * nullata: vacuus */
 nomen structura {
