@@ -550,6 +550,7 @@ declare -a SOURCE_FILES=(
     "lib/terrenum_moles.c"
     "lib/terrenum_statua.c"
     "lib/terrenum_tesserae.c"
+    "lib/terrenum_vivum.c"
     "lib/tessellatio.c"
     "lib/tessera_es256.c"
     "lib/testa_cursus.c"
