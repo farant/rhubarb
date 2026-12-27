@@ -256,6 +256,15 @@ nomen structura {
     TerrenumFormaAltitudo  altitudo;   /* NIHIL: fundamentum nullum */
           constans vacuum* datum;
                       f32  libra;
+    /* AQUA LOCI (lacus libram suam habent): superficies aquae quae in
+     * puncto STAT, PLANA per corpus aquae; ubi nulla aqua est, longe
+     * sub terra (-1000). Leges et gressus eam legunt
+     * (terrenum_aqua_loci). NIHIL: regio.aqua ubique */
+    TerrenumFormaAltitudo aqua;
+    /* LIBRA LENIS: eadem in aqua et iuxta eam, sed CONTINUA (ab aqua
+     * leniter cadit): solum terram FORMAT (fundus et litus leves sub
+     * ea). NIHIL: aqua loci adhibetur */
+    TerrenumFormaAltitudo libra_lenis;
 } TerrenumFundamentum;
 
 /* LOCA (orbis-spec gradus IV c): hospes pro puncto pondera
@@ -347,6 +356,14 @@ terrenum_minorem_loci_addere (
     TerrenumRegio* regio,
               i32  genus,
               i32  locus);
+
+/* superficies aquae quae in puncto valet: regio.aqua, aut cum
+ * fundamento quod libram loci dat (fundamentum.aqua) libra eius */
+f32
+terrenum_aqua_loci (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
 
 /* altitudo AD LEGES formularum: sine fundamento 'altitudo' ipsa. Cum
  * fundamento: quantum terra supra fundamentum eminet (ut formula eam

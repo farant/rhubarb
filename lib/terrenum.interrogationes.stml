@@ -75,4 +75,15 @@
       recipe is nowhere.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I ask what the water level is at a point when lakes sit at different heights?
+    <responsum symbolum="terrenum_aqua_loci TerrenumFundamentum terrenum_altitudo_regulae">terrenum_aqua_loci(regio,
+      x, z): regio.aqua, or the value of TerrenumFundamentum.aqua
+      when the host set it (flat per lake; -1000 where no water
+      stands). Rules should not compare raw heights
+      with it: terrenum_altitudo_regulae already returns a height
+      measured against local water and expressed against
+      regio.aqua.</responsum>
+  </interrogatio>
+
 </interrogationes>

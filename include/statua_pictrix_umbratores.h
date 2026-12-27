@@ -165,13 +165,14 @@ nomen structura {
     f32 horizon[IV];
     f32 vadum[IV];
     f32 altum[IV];
+    f32 tabula[IV];
 } UmbratorAquaAqua;
 
 #define UMBRATOR_AQUA_VERTEX "vertices"
 #define UMBRATOR_AQUA_PIXELUM "pixela"
 /* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
 #define UMBRATOR_AQUA_TRUNCI 8
-#define UMBRATOR_AQUA_TEXTURAE 1
+#define UMBRATOR_AQUA_TEXTURAE 3
 #define UMBRATOR_AQUA_CAPTORES 1
 externus constans character* constans UMBRATOR_AQUA_HLSL;
 externus constans character* constans UMBRATOR_AQUA_METAL;

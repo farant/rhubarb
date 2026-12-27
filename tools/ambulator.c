@@ -543,6 +543,11 @@ nomen structura {
                     b32 imago_scripta;   /* -imago ex machina */
     /* solum sine fine (-terrenum): NIHIL = locus voluminis */
           TerrenumVivum terra;
+      /* LACUS (orbis-spec gradus IV d): libra aquae per locum; cum
+       * -orbis sola. Textura librarum pictori semel fit */
+      constans OrbisLibra* orbis_libra;      /* aut NIHIL */
+           PictrixTextura  aquae_librae;
+                      f32  aquae_maris;
                     f32 transitus;      /* ora foraminis; 0 dura */
           TexturaGenita rupis_tabulae;   /* tegula rupium terreni */
                     f32 rupis_tegula;    /* latus eius in unitatibus;
@@ -2599,6 +2604,12 @@ _castella_curare (
 /* distantia qua caligo horizontis LXIII centesimas tollit */
 #define HORIZONTIS_CALIGO    6000.0f
 
+/* datum fundamenti: solum et libra aquae insulae */
+nomen structura {
+     constans OrbisAqua* aqua;
+    constans OrbisLibra* libra;
+} OrbisFundamenta;
+
 /* FUNDAMENTUM ORBIS (orbis-spec gradus IV): altitudo lata insulae */
 interior f32
 _orbis_fundamentum (
@@ -2606,7 +2617,104 @@ _orbis_fundamentum (
                 f32  x,
                 f32  z)
 {
-    redde orbis_aquae_solum_in((constans OrbisAqua*)datum, x, z);
+    redde orbis_aquae_solum_in(
+        ((constans OrbisFundamenta*)datum)->aqua, x, z);
+}
+
+/* LIBRA AQUAE LOCI (gradus IV d): lacus libram suam habet */
+interior f32
+_orbis_libra (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    redde orbis_librae_in(((constans OrbisFundamenta*)datum)->libra,
+        x, z);
+}
+
+/* AQUA PLANA loci: libra corporis aquae, aut nulla (-1000) */
+interior f32
+_orbis_aqua_plana (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    redde orbis_aquae_planae_in(
+        ((constans OrbisFundamenta*)datum)->libra, x, z);
+}
+
+/* libram aquae loci personae ponere (gressus, pulvis) et pictori
+ * tabulam librarum dare; textura prima vocatione fit. Sine orbe
+ * nihil mutat */
+interior vacuum
+_aquam_loci_ponere (
+              Cursus* cursus,
+    StatuaPictrixLux* lux)
+{
+    constans OrbisLibra* l = cursus->orbis_libra;
+            MundusSolum* solum;
+
+    si (!l)
+    {
+        redde;
+    }
+    cursus->aquae_altitudo = orbis_aquae_planae_in(l,
+        cursus->ambulator.latus.corpus.x,
+        cursus->ambulator.latus.corpus.z);
+    solum = terrenum_tesserae_solum(cursus->terra.tesserae);
+    si (solum)
+    {
+        solum->aquae_altitudo = cursus->aquae_altitudo;
+    }
+    si (!cursus->aquae_librae.ansa && cursus->pictrix)
+    {
+        Piscina* p = piscina_generare_dynamicum("ambulator_librae",
+            (memoriae_index)l->latus * (memoriae_index)l->latus
+            * magnitudo(i32) + MXXIV);
+            i32* pixela = p ? (i32*)piscina_allocare(p,
+                (memoriae_index)l->latus * (memoriae_index)l->latus
+                * magnitudo(i32)) : NIHIL;
+            s32 k;
+
+        si (pixela)
+        {
+            per (k = ZEPHYRUM; k < l->latus * l->latus; k++)
+            {
+                pixela[k] = statua_pictrix_libram_scribere(
+                    (f32)l->aqua[k] / (f32)FIXUS_UNUM,
+                    l->stagnum[k] != ZEPHYRUM);
+            }
+            cursus->aquae_librae = pictrix_texturam_creare(
+                cursus->pictrix, "librae aquae", (i32)l->latus,
+                (i32)l->latus, PICTRIX_TEXTURA_RGBA8, FALSUM, pixela);
+        }
+        si (p)
+        {
+            piscina_destruere(p);
+        }
+    }
+    lux->aquae_altitudo = cursus->aquae_maris;
+    si (cursus->aquae_librae.ansa)
+    {
+        lux->aquae_librae       = cursus->aquae_librae;
+        lux->aquae_tabula[0]    = (f32)l->x0 * (f32)ORBIS_CELLA;
+        lux->aquae_tabula[I]    = (f32)l->z0 * (f32)ORBIS_CELLA;
+        lux->aquae_tabula[II]   = (f32)ORBIS_CELLA;
+        lux->aquae_tabula[III]  = (f32)l->latus;
+    }
+}
+
+/* texturam librarum solvere; libra ipsa cum piscina orbis manet */
+interior vacuum
+_libras_solvere (
+    Cursus* cursus)
+{
+    si (cursus->aquae_librae.ansa && cursus->pictrix)
+    {
+        pictrix_texturam_solvere(cursus->pictrix, cursus->aquae_librae);
+    }
+    cursus->aquae_librae.ansa  = ZEPHYRUM;
+    cursus->orbis_libra        = NIHIL;
 }
 
 /* PLAGAE ORBIS (gradus IV c): pondera plagarum insulae in puncto.
@@ -2627,13 +2735,16 @@ _orbis_loca (
  * datum legit dum ludus currit). */
 interior b32
 _orbem_parare (
+               Cursus* cursus,
     constans Optiones* optiones,
         TerrenumRegio* regio)
 {
-    OrbisMundus  mundus = orbis_mundus(optiones->terrenum);
-        Piscina* piscina;
-      OrbisAqua* aqua;
-            s32  latus = (s32)optiones->orbis;
+    OrbisFundamenta* fundamenta;
+         OrbisSolum* plagae = NIHIL;
+        OrbisMundus  mundus = orbis_mundus(optiones->terrenum);
+            Piscina* piscina;
+          OrbisAqua* aqua;
+                s32  latus = (s32)optiones->orbis;
 
     mundus.formula.insulae_latus = latus;
     piscina = piscina_generare_dynamicum("ambulator_orbis",
@@ -2655,6 +2766,7 @@ _orbem_parare (
         OrbisSolum* solum = orbis_solum_computare(piscina, &mundus,
             aqua);
 
+        plagae = solum;
         si (solum)
         {
             /* ubi quaeque plaga LATISSIMA sit: cella cuius vicinia
@@ -2736,9 +2848,29 @@ _orbem_parare (
         }
     }
     regio->fundamentum.altitudo  = _orbis_fundamentum;
-    regio->fundamentum.datum     = aqua;
-    regio->fundamentum.libra     = regio->aqua;
-    regio->aqua                  = 0.0f;
+    /* lacus libram suam habent: libra per locum terreno et pictori */
+    fundamenta = (OrbisFundamenta*)piscina_allocare(piscina,
+        magnitudo(OrbisFundamenta));
+    si (!fundamenta)
+    {
+        redde FALSUM;
+    }
+    fundamenta->aqua   = aqua;
+    fundamenta->libra  = orbis_libram_computare(piscina, aqua,
+        plagae);
+    si (!fundamenta->libra)
+    {
+        fprintf(stderr,
+            "ambulator: libra orbis computari non potest\n");
+        redde FALSUM;
+    }
+    cursus->orbis_libra             = fundamenta->libra;
+    cursus->aquae_maris             = 0.0f;
+    regio->fundamentum.aqua         = _orbis_aqua_plana;
+    regio->fundamentum.libra_lenis  = _orbis_libra;
+    regio->fundamentum.datum        = fundamenta;
+    regio->fundamentum.libra        = regio->aqua;
+    regio->aqua                     = 0.0f;
     printf("orbis: insula %d cellarum, lacus %d, initium %.1f"
         " unitates supra mare\n", latus, aqua->lacuum,
         (f64)orbis_aquae_solum_in(aqua, (f32)optiones->initium_x,
@@ -2756,7 +2888,8 @@ _terrenum_parare (
     MundusSolum* solum;
             i32  k;
 
-    si (optiones->orbis > ZEPHYRUM && !_orbem_parare(optiones, &regio))
+    si (optiones->orbis > ZEPHYRUM && !_orbem_parare(cursus, optiones,
+        &regio))
     {
         redde FALSUM;
     }
@@ -3703,6 +3836,7 @@ _aquam_in_lucem (
     {
         lux->aqua            = 1.0f;
         lux->aquae_altitudo  = cursus->aquae_altitudo;
+        _aquam_loci_ponere(cursus, lux);
         lux->tempus          = (f32)((f64)(_nunc(cursus)
             - cursus->tempus.ludi_initium) / 1000.0);
         /* ventus ab occidente et paulum a septentrione, idem
@@ -4614,6 +4748,7 @@ _finire (
         }
         _machinam_notare(cursus);
         _terrenum_notare(cursus);
+        _libras_solvere(cursus);
         terrenum_vivum_claudere(&cursus->terra);
         statua_pictrix_destruere(cursus->sp);
         relictae         = pictrix_destruere(cursus->pictrix);
@@ -4626,6 +4761,7 @@ _finire (
         }
     }
     /* sine machina: tesserae hic solvuntur (iam solutae: nihil) */
+    _libras_solvere(cursus);
     terrenum_vivum_claudere(&cursus->terra);
     /* statuae scaenae: machina iam destructa */
     ambulator_officina_claudere(&cursus->officina);

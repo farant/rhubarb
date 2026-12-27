@@ -104,4 +104,16 @@
       where the widest patch of each biome is at start.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do lakes get their own water level instead of the one sea level?
+    <responsum symbolum="orbis_libram_computare orbis_aquae_planae_in orbis_librae_in OrbisLibra">orbis_libram_computare(piscina,
+      aqua, solum) builds two fields per cell. OrbisLibra.aqua is
+      where water stands: each lake, small basin or the sea has ONE
+      flat level, its shore cells carry it too, every other cell has
+      none (ORBIS_AQUA_NULLA); read it with orbis_aquae_planae_in.
+      OrbisLibra.libra is a smooth version that only shapes the
+      ground; read it with orbis_librae_in. The walker gives both to
+      the terrain and the flat one to the renderer as a texture.</responsum>
+  </interrogatio>
+
 </interrogationes>

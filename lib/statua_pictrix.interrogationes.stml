@@ -139,4 +139,17 @@
       switches all maps off; in the walker the m key does.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw water at different heights in different places (lakes)?
+    <responsum symbolum="statua_pictrix_libram_scribere StatuaPictrixLux">Make
+      an RGBA8 texture without mips, one texel per world cell, each
+      texel statua_pictrix_libram_scribere(level, still); a level of
+      -64 or lower means no water in that cell. Put it in
+      StatuaPictrixLux.aquae_librae and describe it in aquae_tabula
+      (world x and z of the corner, cell side, cells per side).
+      Inside the table each pixel takes the level of the one cell
+      under its scene point (never blended); outside,
+      aquae_altitudo.</responsum>
+  </interrogatio>
+
 </interrogationes>
