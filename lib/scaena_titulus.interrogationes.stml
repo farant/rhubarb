@@ -1,0 +1,9 @@
+<interrogationes unitas="scaena_titulus">
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a scene view be called "mundus", or have capitals or spaces?
+    <responsum symbolum="scaena_titulus_validus">No. A view title is 1 to
+      64 characters of a-z, 0-9, - and _, and "mundus" is reserved for
+      the exit back to the world. Doorways use the same rule.</responsum>
+  </interrogatio>
+</interrogationes>
