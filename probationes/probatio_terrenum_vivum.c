@@ -17,6 +17,15 @@ _metrum (vacuum)
     redde ++metri_hora;
 }
 
+/* metrum inter sectiones non manet */
+interior vacuum
+_metrum_parare (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    metri_hora = ZEPHYRUM;
+}
+
 interior vacuum
 _dimissa (
              vacuum* contextus,
@@ -49,14 +58,15 @@ interior vacuum
 _sectio_ambulat (
     CredoContextus* c)
 {
-     TerrenumRegio regio = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
-     TerrenumVivum v;
+             TerrenumRegio regio = terrenum_regio(VII,
+                 TERRENUM_PLAGA_PINETUM);
+             TerrenumVivum v;
     TerrenumTesseraeNumeri n;
-               i32 dimissae = ZEPHYRUM;
-               i32 structae = ZEPHYRUM;
-               i32 k;
-               f32 ora = TERRENUM_LONGINQUA_LATUS
-                   / (f32)TERRENUM_LONGINQUA_FACIES;
+                       i32 dimissae = ZEPHYRUM;
+                       i32 structae = ZEPHYRUM;
+                       i32 k;
+                       f32 ora = TERRENUM_LONGINQUA_LATUS
+                           / (f32)TERRENUM_LONGINQUA_FACIES;
 
     terrenum_vivum_initiare(&v, c->piscina, _dimissa, &dimissae,
         _metrum);
@@ -183,10 +193,14 @@ _sectio_operarii (
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
-    { "nulla", _sectio_nulla, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "ambulat", _sectio_ambulat, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "lene", _sectio_lene, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "operarii", _sectio_operarii, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "nulla", _sectio_nulla, _metrum_parare, NIHIL, NIHIL,
+        NIHIL },
+    { "ambulat", _sectio_ambulat, _metrum_parare, NIHIL, NIHIL,
+        NIHIL },
+    { "lene", _sectio_lene, _metrum_parare, NIHIL, NIHIL,
+        NIHIL },
+    { "operarii", _sectio_operarii, _metrum_parare, NIHIL, NIHIL,
+        NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
