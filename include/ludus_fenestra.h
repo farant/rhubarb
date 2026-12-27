@@ -68,6 +68,8 @@ nomen structura {
              vacuum* pulsator_ctx;
                 i32  versio_picta;        /* S1c: repositorii, quadro
                                            * ultimo */
+                i32  versio_acta;         /* repositorii, post agere */
+                s64  ms_agendi;           /* ex quadro ultimo picto */
     /* vicus quies T5 (ludus_fenestra_quietem_ponere) */
                 b32  quies;
    LudusMoraProxima  mora_proxima;        /* NIHIL licet */
@@ -99,7 +101,22 @@ ludus_fenestra_tractare (
     constans Eventus* ev,
                  s64  nunc);
 
-/* quadrum unum: pulsus, pingere, delineare (non praesentat) */
+/* Quadri partes separatae, ludo qui saepius agit quam pingit (gradus
+ * fixi, pictio interpolata) aut inter eas aliquid facit. AGERE:
+ * pulsus (horologia, compositio); quotiens libet. PINGERE: arbor
+ * ultima in tabulam, horologium non legit nisi ad mensuras. Quod
+ * post agere ultimum mutatum est pingendum manet
+ * (ludus_fenestra_pingendum). */
+vacuum
+ludus_quadrum_agere (
+    LudusFenestra* lf,
+              s64  nunc);
+
+vacuum
+ludus_quadrum_pingere (
+    LudusFenestra* lf);
+
+/* quadrum unum: agere semel, deinde pingere (non praesentat) */
 vacuum
 ludus_quadrum (
     LudusFenestra* lf,
