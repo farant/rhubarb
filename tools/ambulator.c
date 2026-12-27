@@ -277,6 +277,7 @@
 #include "grex.h"
 #include "particulae.h"
 #include "ambulator_castella.h"
+#include "ambulator_officina.h"
 #include "ambulator_constitutio.h"
 #include "arboretum.h"
 #include "cadentia_viva.h"
@@ -363,15 +364,6 @@
  * personam intra quem greges vivunt */
 #define OVIS_SCALA           0.55f
 #define OVIUM_RADIUS         90.0f
-#define SCAENAE_PISCINA      (XLVIII * MXXIV * MXXIV)
-/* tabella: margo; crux tenta post moram iterat (ms) */
-#define TABELLAE_MARGO       VIII
-#define TABELLAE_MORA        350
-#define TABELLAE_ITERATIO    70
-/* status tabellae: quaque mutatione scribitur (Claudius eum legit;
- * -resumere eum relegit) */
-#define STATUS_DIRECTORIUM   "build/genitor"
-#define STATUS_VIA           "build/genitor/status.txt"
 /* ROGATIONES: ambulator currens in portu locali (127.0.0.1 tantum)
  * rogationes textuales audit (auscultator.h); numerus portus hic
  * scribitur. Imagines rogatae in directorium idem tantum eunt */
@@ -384,15 +376,7 @@
 #define ADDITAMENTA_MAXIMA      VIII
 /* -inclinatio non data */
 #define INCLINATIO_NULLA        (-C)
-#define STATUS_CAPACITAS     (XVI * MXXIV)
-#define TRAHENS_TENTUS       C
-#define MUNDI_MAXIMI         XVI
-#define ELECTA_MAXIMA        XVI
-/* nota (servatum, recusatum) tot ms manet */
-#define NOTAE_MORA           6000
-#define PLAGULAE_VIA_MAXIMA  CLX
-#define PLAGULAE_PISCINA     (IV * MXXIV * MXXIV)
-#define FORMAE_LUCI          GENITOR_SCAENA_FORMAE_MAXIMAE
+#define TRAHENS_TENTUS       AMBULATOR_OFFICINA_TRAHENS
 
 nomen structura {
     constans character* via_voluminis;
@@ -671,42 +655,8 @@ nomen structura {
                     f32 hora;            /* 0 .. XXIV */
                     f32 dies_secundae;   /* 0: horologium stat */
                     f32 aquae_altitudo;  /* soli generati */
-    /* scaena probationis (-genitor): NIHIL = nulla */
-          GenitorScaena* scaena;
-                Piscina* scaenae_piscina;
-         GenitorTabella  tabella;
-           GenitorIndex  index;
-                    i32  indicis_gradus;    /* 0 projecta, I
-                                             * projectum */
-                    i32 indicis_projectum; /* in registro */
-              character mundi_viae[MUNDI_MAXIMI]
-                             [PLAGULAE_VIA_MAXIMA];
-              character mundi_tituli[MUNDI_MAXIMI][XLVIII];
-                    i32 mundorum;
-    /* electa projecti in indice; nota in angulo; clavis electi
-     * ultimo servati aut aperti */
- GenitorElectaIntroitus  electa[ELECTA_MAXIMA];
-                    i32  electorum;
-           GenitorIndex  nota;
-                    s64  notae_ms;
-              character  electum_recens[GENITOR_ELECTA_CLAVIS];
-   GenitorScaenaPlagula  plagula;
-                    b32  plagula_valet;
-              character  plagulae_via[PLAGULAE_VIA_MAXIMA];
-                 Statua* locus_vacuus;
-                    f32  reditus_x;        /* in solo generato */
-                    f32  reditus_z;
-                    b32  reditus_valet;
-                    i32  scaenae_versio;  /* tabellae, structa */
-            MundusSolum  scaenae_solum;   /* locum tenet dum
-                                           * scaenae mutantur */
-                    i32 bullae_priores;  /* moderaminis */
-                    s32 tabellae_gradus; /* crux tenta: -I 0 I */
-                    s64 tabellae_ms;     /* mutatio ultima */
-                    b32 tabellae_iterat; /* repetitio coepit */
-                    b32 tabellae_dispersio; /* trahens sinister
-                                              * tentus: crux
-                                              * dispersionem mutat */
+    /* tabella, index projectorum, mundi probationis (-genitor) */
+      AmbulatorOfficina officina;
     /* tabula communis: mores modulorum et quae additamenta mutant */
     AmbulatorConstitutio constitutio;
                      b32 oves_plenae;     /* -oves 2: mensura */
@@ -978,7 +928,7 @@ interior vacuum
 _tempus_mutare_incipere (
     Cursus* cursus)
 {
-    si (   !cursus->tesserae || cursus->scaena
+    si (   !cursus->tesserae || cursus->officina.scaena
         || cursus->veli_status != VELUM_NULLUM)
     {
         redde;
@@ -996,7 +946,7 @@ _bullam_temporis_capere (
     i32 signum = (i32)I << MODERAMEN_BULLA_SINISTRA;
 
     si (   notitia->genus != MODERAMEN_NOTITIA_MUTATA
-        || !cursus->tesserae || cursus->scaena)
+        || !cursus->tesserae || cursus->officina.scaena)
     {
         redde;
     }
@@ -1021,7 +971,7 @@ _tempus_curare (
     };
     f32 gradus = (f32)ms / 1000.0f / VELI_SECUNDAE;
 
-    si (!cursus->tesserae || cursus->scaena)
+    si (!cursus->tesserae || cursus->officina.scaena)
     {
         redde FALSUM;
     }
@@ -1158,7 +1108,7 @@ _horam_curare (
     si (!cursus->horologium || cursus->dies_secundae <= 0.0f)
     {
         /* undae aquae moventur: quadrum quoque denuo */
-        redde cursus->tesserae != NIHIL && !cursus->scaena;
+        redde cursus->tesserae != NIHIL && !cursus->officina.scaena;
     }
     cursus->hora = diurnum_promovere(cursus->hora,
         (f32)ms / 1000.0f, cursus->dies_secundae);
@@ -1237,11 +1187,6 @@ _clavem_pictoris (
     redde FALSUM;
 }
 
-interior b32
-_tabellam_moderari (
-                       Cursus* cursus,
-    constans ModeramenNotitia* notitia);
-
 interior vacuum
 _moderamina_haurire (
     Cursus* cursus)
@@ -1251,7 +1196,7 @@ _moderamina_haurire (
     dum (moderamen_anulus_haurire(&cursus->moderamen.anulus,
         &notitia))
     {
-        si (_tabellam_moderari(cursus, &notitia))
+        si (ambulator_officina_moderari(&cursus->officina, &notitia))
         {
             /* tabella notitiam cepit: ambulator lectionem vacuam
              * videt (baculi quiescunt, bullae solutae) */
@@ -1849,11 +1794,12 @@ _nix_adest (
     constans Cursus* cursus)
 {
     redde    cursus->nix_coacta > 0.5f
-          || (cursus->nix_coacta < 0.0f && cursus->scaena
-              && cursus->plagula_valet
-              && cursus->plagula.descriptio.nix > 0.5f)
+          || (cursus->nix_coacta < 0.0f && cursus->officina.scaena
+              && cursus->officina.plagula_valet
+              && cursus->officina.plagula.descriptio.nix > 0.5f)
           || (cursus->nix_coacta < 0.0f && cursus->tesserae
-              && !cursus->scaena && cursus->tempus_anni == III);
+              && !cursus->officina.scaena
+              && cursus->tempus_anni == III);
 }
 
 /* nix CADIT: in terra infinita solum cum aura ningit; alibi ubi nix
@@ -1918,7 +1864,7 @@ _auram_curare (
     Cursus* cursus,
        s64  ms)
 {
-    b32 valet = cursus->tesserae != NIHIL && !cursus->scaena;
+    b32 valet = cursus->tesserae != NIHIL && !cursus->officina.scaena;
 
     si (!valet)
     {
@@ -2078,7 +2024,7 @@ _pulveris_genus (
 {
     f32 rgb[III];
 
-    si (   cursus->tesserae && !cursus->scaena
+    si (   cursus->tesserae && !cursus->officina.scaena
         && y < cursus->aquae_altitudo - 0.05f)
     {
         redde PULVIS_AQUA;
@@ -2087,7 +2033,7 @@ _pulveris_genus (
     {
         redde PULVIS_NIX;
     }
-    si (   !cursus->tesserae || cursus->scaena
+    si (   !cursus->tesserae || cursus->officina.scaena
         || !cursus->pulveris_regio_valet)
     {
         redde PULVIS_TERRA;
@@ -2130,7 +2076,7 @@ _cadentium_solum (
     constans Cursus* cursus = (constans Cursus*)datum;
                 f32  y;
 
-    si (!cursus->tesserae || cursus->scaena)
+    si (!cursus->tesserae || cursus->officina.scaena)
     {
         redde -1e9f;
     }
@@ -2211,7 +2157,7 @@ _cadentia_curare (
         status.nix    = _nix_cadens(cursus);
         status.pluvia  = cursus->aura_valet
             ? aura_effectus(&cursus->aura).pluvia : 0.0f;
-        status.folia   = cursus->tesserae && !cursus->scaena
+        status.folia   = cursus->tesserae && !cursus->officina.scaena
             && cursus->pulveris_regio_valet
             && cursus->tempus_anni == II;
     }
@@ -2253,7 +2199,7 @@ _oves_curare (
     constans MundusLatusMontatio* m        = &cursus->ambulator.latus;
                              i32  numerus  = ZEPHYRUM;
 
-    si (!cursus->oves || !cursus->tesserae || cursus->scaena)
+    si (!cursus->oves || !cursus->tesserae || cursus->officina.scaena)
     {
         redde FALSUM;
     }
@@ -2862,7 +2808,7 @@ _terrenum_parare (
     {
         /* oculus ad castellum spectat */
         constans CastellaTerra* t = cursus->castella.castellum;
-                           f64  d_x = (f64)t->x
+                           f64 d_x = (f64)t->x
                                - (f64)optiones->initium_x;
                            f64  d_z = (f64)t->z
                                - (f64)optiones->initium_z;
@@ -2873,100 +2819,6 @@ _terrenum_parare (
             facies < 0.0f ? facies + 360.0f : facies);
     }
     redde VERUM;
-}
-
-/* pictor_superior lateris: tabella et index in angulo dextro superiore
- * picturae */
-interior vacuum
-_tabellam_pingere (
-    vacuum* ctx,
-    vacuum* mandata,
-       s32  x,
-       s32  y,
-       s32  latitudo,
-       s32  altitudo)
-{
-    Cursus* cursus  = (Cursus*)ctx;
-       s32  lata    = ZEPHYRUM;
-       s32  alta    = ZEPHYRUM;
-       i32  tabellae;
-       i32  scala;
-
-    /* ante tabellam primam (genitor nullus) tabella genitoris primi
-     * mensuram dat, ne index postea magnitudinem mutet */
-    si (   cursus->tabella.genitor == NIHIL
-        && genitores_numerus() > ZEPHYRUM)
-    {
-        GenitorTabella prima;
-
-        genitor_tabella_initiare(&prima, genitores_index(ZEPHYRUM),
-            NIHIL);
-        tabellae = genitor_tabella_scala(&prima, altitudo,
-            TABELLAE_MARGO);
-    }
-    alioquin
-    {
-        tabellae = genitor_tabella_scala(&cursus->tabella, altitudo,
-            TABELLAE_MARGO);
-    }
-    genitor_tabella_mensura(&cursus->tabella, tabellae, &lata, NIHIL);
-    genitor_tabella_pingere(&cursus->tabella, (Mandata*)mandata,
-        x + latitudo - lata - TABELLAE_MARGO, y + TABELLAE_MARGO,
-        tabellae);
-    /* index eadem scala ac tabella pingitur, nisi ipse non capitur */
-    scala = genitor_index_scala(&cursus->index, altitudo,
-        TABELLAE_MARGO);
-    scala = scala > tabellae ? tabellae : scala;
-    genitor_index_mensura(&cursus->index, scala, &lata, NIHIL);
-    genitor_index_pingere(&cursus->index, (Mandata*)mandata,
-        x + latitudo - lata - TABELLAE_MARGO, y + TABELLAE_MARGO,
-        scala);
-    /* nota in angulo sinistro inferiore, eadem scala */
-    scala = tabellae;
-    genitor_index_mensura(&cursus->nota, scala, NIHIL, &alta);
-    genitor_index_pingere(&cursus->nota, (Mandata*)mandata,
-        x + TABELLAE_MARGO, y + altitudo - alta - TABELLAE_MARGO,
-        scala);
-}
-
-/* notam brevem monstrare (NOTAE_MORA manet): titulus et lineae duae
- * fractae. @alter NIHIL licet */
-interior vacuum
-_notam_monstrare (
-                Cursus* cursus,
-    constans character* titulus,
-    constans character* textus,
-    constans character* alter)
-{
-    genitor_index_vacare(&cursus->nota, titulus);
-    (vacuum)genitor_index_textum_addere(&cursus->nota, textus);
-    (vacuum)genitor_index_textum_addere(&cursus->nota, alter);
-    cursus->nota.electus             = -I;
-    cursus->nota.auxilium[ZEPHYRUM]  = '\0';
-    cursus->nota.apertus             = VERUM;
-    cursus->notae_ms                 = _nunc(cursus);
-    ambulator_pingendum_ponere(&cursus->ambulator);
-}
-
-/* descriptio scaenae ex statu tabellae: res una exacta, lucus cum
- * dispersionibus et formis quam plurimis */
-interior vacuum
-_scaenam_describere (
-                     Cursus* cursus,
-    GenitorScaenaDescriptio* d)
-{
-    constans GenitorTabella* t = &cursus->tabella;
-
-    si (cursus->plagula_valet)
-    {
-        genitor_scaena_plagula_applicare(&cursus->plagula, t->genitor,
-            &t->petitio, t->dispersiones, d);
-        redde;
-    }
-    genitor_scaena_descriptio_ordinaria(t->genitor, &t->petitio, d);
-    memcpy(d->regulae[I].dispersiones, t->dispersiones,
-        magnitudo(t->dispersiones));
-    d->regulae[I].formae = FORMAE_LUCI;
 }
 
 interior b32
@@ -3052,7 +2904,7 @@ _saltum_curare (
         redde;
     }
     cursus->quadra_quieta = ZEPHYRUM;
-    solum = cursus->tesserae && !cursus->scaena
+    solum = cursus->tesserae && !cursus->officina.scaena
         ? terrenum_tesserae_solum(cursus->tesserae) : NIHIL;
     si (   solum
         && mundus_solum_genus(solum, cursus->saltus_x,
@@ -3098,7 +2950,8 @@ _iussum_perficere (
             " -rogationes 2 incipiendus)\n");
         redde;
     }
-    si (!cursus->tesserae || cursus->scaena || mundus_latus_intus(m))
+    si (   !cursus->tesserae || cursus->officina.scaena
+        || mundus_latus_intus(m))
     {
         strcpy(r, "error: iussa in solo sine fine tantum valent\n");
         redde;
@@ -3234,7 +3087,7 @@ _mandatum_respondere (
 
     (vacuum)argumentum;
     (vacuum)capacitas;
-    si (!cursus->tesserae || cursus->scaena)
+    si (!cursus->tesserae || cursus->officina.scaena)
     {
         sprintf(r, "error: mandatum in solo sine fine tantum"
             " valet\n");
@@ -3392,907 +3245,6 @@ _rogationes_aperire (
     }
 }
 
-/* status tabellae et locus personae in plagulam */
-interior vacuum
-_statum_scribere (
-    Cursus* cursus)
-{
-    character textus[STATUS_CAPACITAS];
-          i32 n = genitor_tabella_scribere(&cursus->tabella, textus,
-              STATUS_CAPACITAS - C);
-
-    si (n == ZEPHYRUM)
-    {
-        redde;
-    }
-    sprintf(textus + n,
-        "mundus %.200s\nlocus %.2f %.2f\nelectum %.47s\n",
-        cursus->plagula_valet ? cursus->plagulae_via : "(ordinarius)",
-        (duplex)cursus->ambulator.latus.corpus.x,
-        (duplex)cursus->ambulator.latus.corpus.z,
-        cursus->electum_recens[ZEPHYRUM] ? cursus->electum_recens
-            : "(nullum)");
-    (vacuum)filum_directorium_creare_si_necesse(STATUS_DIRECTORIUM);
-    (vacuum)filum_scribere_literis(STATUS_VIA, textus);
-}
-
-/* statuae scaenae ex machina solvere et scaenam delere */
-interior vacuum
-_scaenam_solvere (
-    Cursus* cursus)
-{
-    constans Statua* statuae[GENITOR_SCAENA_REGULAE_MAXIMAE
-        * GENITOR_SCAENA_FORMAE_MAXIMAE + I];
-                i32 n;
-                i32 k;
-
-    si (!cursus->scaena)
-    {
-        redde;
-    }
-    n = genitor_scaena_statuas(cursus->scaena, statuae,
-        GENITOR_SCAENA_REGULAE_MAXIMAE * GENITOR_SCAENA_FORMAE_MAXIMAE
-            + I);
-    per (k = ZEPHYRUM; k < n && cursus->sp; k++)
-    {
-        statua_pictrix_dimittere(cursus->sp, statuae[k]);
-    }
-    piscina_destruere(cursus->scaenae_piscina);
-    cursus->scaenae_piscina  = NIHIL;
-    cursus->scaena           = NIHIL;
-}
-
-/*
- * mundum probationis aperire: genitoris @g, ex plagula @via (NIHIL:
- * dispositio ordinaria). Persona in loco libero eius ponitur. Ex solo
- * generato veniens locum suum servat (_scaenam_relinquere eo redit).
- * FALSUM: nihil mutatum (causa notata)
- */
-interior b32
-_scaenam_aperire (
-                Cursus* cursus,
-      constans Genitor* g,
-    constans character* via)
-{
-    GenitorScaenaDescriptio  d;
-                    Piscina* piscina;
-              GenitorScaena* nova;
-                MundusSolum  solum;
-                        b32  ex_plagula = FALSUM;
-
-    si (!g)
-    {
-        redde FALSUM;
-    }
-    si (via)
-    {
-        GenitorScaenaPlagula  lecta;
-                     Piscina* lectionis = piscina_generare_dynamicum(
-                         "ambulator_plagula",
-                         (memoriae_index)PLAGULAE_PISCINA);
-                         b32 bene = FALSUM;
-
-        si (lectionis)
-        {
-            bene = genitor_scaena_plagula_legere(filum_legere_totum(
-                via, lectionis), lectionis, genitor_electa_quaerere,
-                NIHIL, &lecta);
-            piscina_destruere(lectionis);
-        }
-        si (!bene)
-        {
-            character linea[CD];
-
-            sprintf(linea, "plagula recusata: %.120s: %.200s", via,
-                lectionis ? lecta.causa : "memoria");
-            _notare(cursus, linea);
-            fprintf(stderr, "ambulator: %s\n", linea);
-            _notam_monstrare(cursus, "recipe refused",
-                strrchr(via, '/') ? strrchr(via, '/') + I : via,
-                lectionis ? lecta.causa : "no memory");
-            redde FALSUM;
-        }
-        cursus->plagula  = lecta;
-        ex_plagula       = VERUM;
-    }
-    si (cursus->tabella.genitor != g)
-    {
-        genitor_tabella_initiare(&cursus->tabella, g, NIHIL);
-    }
-    cursus->plagula_valet = ex_plagula;
-    sprintf(cursus->plagulae_via, "%.*s", PLAGULAE_VIA_MAXIMA - I,
-        via ? via : "");
-    si (ex_plagula)
-    {
-        /* tempus anni plagulae tabellam init; lusor inde mutat */
-        cursus->tabella.petitio.tempus_anni
-            = cursus->plagula.descriptio.tempus_anni;
-    }
-    cursus->tabella.versio++;
-    _scaenam_describere(cursus, &d);
-    piscina = piscina_generare_dynamicum("ambulator_scaena",
-        (memoriae_index)SCAENAE_PISCINA);
-    nova = piscina ? genitor_scaena_struere(&d, piscina) : NIHIL;
-    memset(&solum, ZEPHYRUM, magnitudo(solum));
-    si (   !nova
-        || !genitor_scaena_solum_transcribere(nova, &solum,
-            cursus->piscina))
-    {
-        si (piscina)
-        {
-            piscina_destruere(piscina);
-        }
-        redde FALSUM;
-    }
-    si (!cursus->scaena && cursus->tesserae)
-    {
-        cursus->reditus_x      = cursus->ambulator.latus.corpus.x;
-        cursus->reditus_z      = cursus->ambulator.latus.corpus.z;
-        cursus->reditus_valet  = cursus->ambulator.latus.positum;
-    }
-    _scaenam_solvere(cursus);
-    cursus->scaenae_piscina  = piscina;
-    cursus->scaena           = nova;
-    cursus->scaenae_versio   = cursus->tabella.versio;
-    /* latus tabulam gressus STABILEM et locum vacuum tenet: scaena
-     * ipsa cum parametris mutatis denuo struitur */
-    cursus->scaenae_solum    = solum;
-    si (!cursus->locus_vacuus)
-    {
-        cursus->locus_vacuus = genitor_scaena_locus_vacuus(
-            cursus->piscina);
-    }
-    mundus_latus_pictorem_superiorem_ponere(&cursus->ambulator.latus,
-        _tabellam_pingere, cursus);
-    mundus_latus_solum_procul_ponere(&cursus->ambulator.latus, NIHIL,
-        NIHIL);
-    si (!mundus_latus_locum_dare(&cursus->ambulator.latus,
-        cursus->locus_vacuus, &cursus->scaenae_solum, d.vacuum_x,
-        d.vacuum_z))
-    {
-        redde FALSUM;
-    }
-    _statum_scribere(cursus);
-    redde VERUM;
-}
-
-/* ex mundo probationis in mundum redire: solum generatum (in loco
- * unde ventum est) aut locus voluminis */
-interior vacuum
-_scaenam_relinquere (
-    Cursus* cursus)
-{
-    si (!cursus->scaena)
-    {
-        redde;
-    }
-    _scaenam_solvere(cursus);
-    genitor_tabella_initiare(&cursus->tabella, NIHIL, NIHIL);
-    cursus->plagula_valet = FALSUM;
-    si (cursus->tesserae)
-    {
-        f32 x = cursus->reditus_valet ? cursus->reditus_x
-            : TERRENI_INITIUM;
-        f32 z = cursus->reditus_valet ? cursus->reditus_z
-            : TERRENI_INITIUM;
-
-        (vacuum)_ad_locum_ponere(cursus, x, z);
-        redde;
-    }
-    mundus_latus_locum_reddere(&cursus->ambulator.latus);
-}
-
-/* scaena probationis ab initio (-genitor): tabella ex optionibus (et
- * ex statu ultimo si -resumere), dispositio ordinaria */
-interior b32
-_scaenam_parare (
-               Cursus* cursus,
-    constans Optiones* optiones)
-{
-    constans Genitor* g = genitores_invenire(optiones->genitor);
-      GenitorPetitio  petitio;
-
-    si (!g)
-    {
-        fprintf(stderr, "ambulator: genitor ignotus: %s\n",
-            optiones->genitor);
-        redde FALSUM;
-    }
-    genitor_petitio_ordinaria(g, &petitio);
-    petitio.semen        = (i32)optiones->semen;
-    petitio.tempus_anni  = (f32)optiones->tempus;
-    genitor_tabella_initiare(&cursus->tabella, g, &petitio);
-    si (optiones->resumere)
-    {
-        chorda status = filum_legere_totum(STATUS_VIA, cursus->piscina);
-
-        si (status.mensura > ZEPHYRUM)
-        {
-            (vacuum)genitor_tabella_legere(&cursus->tabella,
-                chorda_ut_cstr(status, cursus->piscina));
-        }
-    }
-    si (optiones->mundus)
-    {
-        character via[PLAGULAE_VIA_MAXIMA];
-
-        sprintf(via, "genitores/%.40s/mundi/%.60s.stml", g->titulus,
-            optiones->mundus);
-        redde _scaenam_aperire(cursus, g, via);
-    }
-    redde _scaenam_aperire(cursus, g, NIHIL);
-}
-
-/* plagulae projecti (genitores/TITULUS/mundi, .stml) ordine tituli
- * fili; titulus cuiusque ex plagula ipsa */
-interior vacuum
-_mundos_legere (
-             Cursus* cursus,
-    constans Genitor* g)
-{
-                 Piscina* piscina = piscina_generare_dynamicum(
-                     "ambulator_mundi",
-                     (memoriae_index)PLAGULAE_PISCINA);
-     DirectoriumIterator* iter;
-    DirectoriumIntroitus* introitus;
-               character  directorium[PLAGULAE_VIA_MAXIMA];
-                     i32  k;
-                     i32  j;
-
-    cursus->mundorum = ZEPHYRUM;
-    si (!piscina)
-    {
-        redde;
-    }
-    sprintf(directorium, "genitores/%.40s/mundi", g->titulus);
-    iter = directorium_iterator_aperire(directorium, piscina);
-    dum (   iter && (introitus = directorium_iterator_proximum(iter))
-        != NIHIL)
-    {
-        chorda t = introitus->titulus;
-
-        si (   cursus->mundorum >= MUNDI_MAXIMI
-            || introitus->genus != INTROITUS_FILUM
-            || t.mensura < VI || t.mensura > LX
-            || memcmp(t.datum + t.mensura - V, ".stml", V) != ZEPHYRUM)
-        {
-            perge;
-        }
-        sprintf(cursus->mundi_viae[cursus->mundorum++], "%s/%.*s",
-            directorium, (integer)t.mensura,
-            (constans character*)t.datum);
-    }
-    si (iter)
-    {
-        directorium_iterator_claudere(iter);
-    }
-    /* ordo stabilis (iterator ordinem non promittit) */
-    per (k = I; k < cursus->mundorum; k++)
-    {
-        per (j = k; j > ZEPHYRUM && strcmp(cursus->mundi_viae[j - I],
-            cursus->mundi_viae[j]) > ZEPHYRUM; j--)
-        {
-            character via[PLAGULAE_VIA_MAXIMA];
-
-            strcpy(via, cursus->mundi_viae[j]);
-            strcpy(cursus->mundi_viae[j], cursus->mundi_viae[j - I]);
-            strcpy(cursus->mundi_viae[j - I], via);
-        }
-    }
-    per (k = ZEPHYRUM; k < cursus->mundorum; k++)
-    {
-        GenitorScaenaPlagula p;
-
-        si (genitor_scaena_plagula_legere(filum_legere_totum(
-            cursus->mundi_viae[k], piscina), piscina,
-            genitor_electa_quaerere, NIHIL, &p))
-        {
-            sprintf(cursus->mundi_tituli[k], "%.36s", p.titulus);
-        }
-        alioquin
-        {
-            sprintf(cursus->mundi_tituli[k], "(unreadable) %.22s",
-                strrchr(cursus->mundi_viae[k], '/') + I);
-        }
-    }
-    piscina_destruere(piscina);
-}
-
-/* indicem gradus dati implere: 0 projecta, I projectum electum */
-interior vacuum
-_indicem_implere (
-    Cursus* cursus,
-       i32  gradus)
-{
-    character linea[LXXX];
-          i32 k;
-
-    cursus->indicis_gradus = gradus;
-    si (gradus == ZEPHYRUM)
-    {
-        genitor_index_vacare(&cursus->index, "projects");
-        per (k = ZEPHYRUM; k < genitores_numerus(); k++)
-        {
-            (vacuum)genitor_index_addere(&cursus->index,
-                genitores_index(k)->descriptio);
-        }
-        si (cursus->scaena)
-        {
-            (vacuum)genitor_index_addere(&cursus->index,
-                "back to the world");
-        }
-        redde;
-    }
-    {
-        constans Genitor* g =
-            genitores_index(cursus->indicis_projectum);
-
-        genitor_index_vacare(&cursus->index, g->descriptio);
-        (vacuum)genitor_index_addere(&cursus->index, "parameters");
-        _mundos_legere(cursus, g);
-        per (k = ZEPHYRUM; k < cursus->mundorum; k++)
-        {
-            sprintf(linea, "world: %.36s", cursus->mundi_tituli[k]);
-            (vacuum)genitor_index_addere(&cursus->index, linea);
-        }
-        cursus->electorum = genitor_electa_enumerare(NIHIL, g,
-            cursus->electa, ELECTA_MAXIMA);
-        si (cursus->electorum > GENITOR_INDEX_ORDINES - III
-            - cursus->mundorum)
-        {
-            cursus->electorum = GENITOR_INDEX_ORDINES - III
-                - cursus->mundorum;
-        }
-        per (k = ZEPHYRUM; k < cursus->electorum; k++)
-        {
-            sprintf(linea, cursus->electa[k].valet
-                ? "favourite: %.28s" : "(unreadable) %.26s",
-                cursus->electa[k].valet ? cursus->electa[k].titulus
-                    : cursus->electa[k].clavis);
-            (vacuum)genitor_index_addere(&cursus->index, linea);
-        }
-        (vacuum)genitor_index_addere(&cursus->index, "back");
-        si (cursus->scaena)
-        {
-            (vacuum)genitor_index_addere(&cursus->index,
-                "back to the world");
-        }
-    }
-}
-
-/* index genitoris in registro, aut 0 */
-interior i32
-_projectum_genitoris (
-    constans Genitor* g)
-{
-    i32 k;
-
-    per (k = ZEPHYRUM; k < genitores_numerus(); k++)
-    {
-        si (genitores_index(k) == g)
-        {
-            redde k;
-        }
-    }
-    redde ZEPHYRUM;
-}
-
-/* ordo indicis electus actus */
-/* statum tabellae ut electum novum servare, et notam monstrare */
-interior vacuum
-_electum_servare (
-    Cursus* cursus)
-{
-    constans GenitorTabella* t = &cursus->tabella;
-             GenitorElectum  e;
-                  character  clavis[GENITOR_ELECTA_CLAVIS];
-                  character  linea[CLX];
-
-    si (   !genitor_electum_componere(&e, "", t->genitor, &t->petitio,
-            t->dispersiones)
-        || !genitor_electa_servare(NIHIL, &e, clavis))
-    {
-        _notam_monstrare(cursus, "not saved",
-            "could not write the favourite file", NIHIL);
-        redde;
-    }
-    strcpy(cursus->electum_recens, clavis);
-    sprintf(linea, "genitores/%.40s/electa/%.47s.stml",
-        t->genitor->titulus, clavis);
-    _notam_monstrare(cursus, "saved", e.titulus, linea);
-    _statum_scribere(cursus);
-}
-
-/* electum in tabellam sumere; mundus projecti aperitur si nondum
- * apertus (mundus apertus eiusdem genitoris manet) */
-interior vacuum
-_electum_aperire (
-                Cursus* cursus,
-      constans Genitor* g,
-    constans character* clavis)
-{
-    GenitorElectum e;
-         character causa[GENITOR_LECTIO_CAUSA];
-
-    si (!genitor_electa_legere(NIHIL, g, clavis, &e, causa))
-    {
-        _notam_monstrare(cursus, "favourite refused", clavis, causa);
-        redde;
-    }
-    si (   !(cursus->scaena && cursus->tabella.genitor == g)
-        && !_scaenam_aperire(cursus, g, NIHIL))
-    {
-        redde;
-    }
-    (vacuum)genitor_tabella_statum_ponere(&cursus->tabella, &e.petitio,
-        e.dispersiones);
-    strcpy(cursus->electum_recens, clavis);
-    cursus->index.apertus   = FALSUM;
-    cursus->tabella.aperta  = VERUM;
-}
-
-interior vacuum
-_indicem_agere (
-    Cursus* cursus)
-{
-    s32 ordo = cursus->index.electus;
-
-    si (cursus->indicis_gradus == ZEPHYRUM)
-    {
-        si (ordo < (s32)genitores_numerus())
-        {
-            cursus->indicis_projectum = (i32)ordo;
-            _indicem_implere(cursus, I);
-            redde;
-        }
-        _scaenam_relinquere(cursus);
-        cursus->index.apertus = FALSUM;
-        redde;
-    }
-    {
-        constans Genitor* g =
-            genitores_index(cursus->indicis_projectum);
-
-        si (ordo == ZEPHYRUM)
-        {
-            /* parametra: mundus projecti, si nondum apertus */
-            si (   (cursus->scaena && cursus->tabella.genitor == g)
-                || _scaenam_aperire(cursus, g, NIHIL))
-            {
-                cursus->index.apertus   = FALSUM;
-                cursus->tabella.aperta  = VERUM;
-            }
-            redde;
-        }
-        si (ordo <= (s32)cursus->mundorum)
-        {
-            si (_scaenam_aperire(cursus, g,
-                cursus->mundi_viae[ordo - I]))
-            {
-                cursus->index.apertus = FALSUM;
-            }
-            redde;
-        }
-        si (ordo <= (s32)(cursus->mundorum + cursus->electorum))
-        {
-            _electum_aperire(cursus, g,
-                cursus->electa[ordo - I
-                    - (s32)cursus->mundorum].clavis);
-            redde;
-        }
-        si (ordo == (s32)(cursus->mundorum + cursus->electorum) + I)
-        {
-            _indicem_implere(cursus, ZEPHYRUM);
-            redde;
-        }
-        /* ultimus: ex mundo probationis in mundum redit */
-        _scaenam_relinquere(cursus);
-        cursus->index.apertus = FALSUM;
-    }
-}
-
-/* bulla selectionis aut Tab: quod apertum est claudit; aliter
- * tabellam (in mundo probationis) aut indicem projectorum aperit */
-interior vacuum
-_tabulas_commutare (
-    Cursus* cursus)
-{
-    cursus->tabellae_gradus = ZEPHYRUM;
-    si (cursus->tabella.aperta || cursus->index.apertus)
-    {
-        cursus->tabella.aperta  = FALSUM;
-        cursus->index.apertus   = FALSUM;
-        redde;
-    }
-    si (cursus->scaena)
-    {
-        cursus->tabella.aperta = VERUM;
-        redde;
-    }
-    cursus->index.apertus = VERUM;
-    _indicem_implere(cursus, ZEPHYRUM);
-}
-
-/* B aut Backspace in indice: gradus prior, aut clausura */
-interior vacuum
-_indicem_redire (
-    Cursus* cursus)
-{
-    si (cursus->indicis_gradus > ZEPHYRUM)
-    {
-        _indicem_implere(cursus, ZEPHYRUM);
-        redde;
-    }
-    cursus->index.apertus = FALSUM;
-}
-
-/* B in tabella: ad indicem projecti eius */
-interior vacuum
-_tabellam_relinquere (
-    Cursus* cursus)
-{
-    cursus->tabella.aperta   = FALSUM;
-    cursus->tabellae_gradus  = ZEPHYRUM;
-    cursus->indicis_projectum  = _projectum_genitoris(
-        cursus->tabella.genitor);
-    cursus->index.apertus      = VERUM;
-    _indicem_implere(cursus, I);
-}
-
-/* scaena restructa rem sub persona ponere potest: persona tunc in
- * locum proximum ubi stare licet movetur */
-interior vacuum
-_personam_liberare (
-    Cursus* cursus)
-{
-    MundusLatusMontatio* m       = &cursus->ambulator.latus;
-                    f32  x       = m->corpus.x;
-                    f32  z       = m->corpus.z;
-                    f32  radius  = m->corpus.radius;
-                    i32  anulus;
-                    i32  k;
-
-    si (   !m->positum
-        || mundus_solum_stare(&cursus->scaenae_solum, x, z, radius))
-    {
-        redde;
-    }
-    per (anulus = I; anulus <= XVI; anulus++)
-    {
-        per (k = ZEPHYRUM; k < XVI; k++)
-        {
-            f32 angulus = (f32)k * (6.2831853f / 16.0f);
-            f32 novus_x = x
-                + (f32)cos((duplex)angulus) * (f32)anulus * 0.75f;
-            f32 novus_z = z
-                + (f32)sin((duplex)angulus) * (f32)anulus * 0.75f;
-
-            si (mundus_solum_stare(&cursus->scaenae_solum, novus_x,
-                novus_z, radius))
-            {
-                (vacuum)mundus_latus_locum_dare(m, cursus->locus_vacuus,
-                    &cursus->scaenae_solum, novus_x, novus_z);
-                redde;
-            }
-        }
-    }
-}
-
-/* petitio tabellae mutata: scaena nova in piscina nova; vetus ex
- * machina solvitur et perit. VERUM si restructa */
-interior b32
-_scaenam_denuo_struere (
-    Cursus* cursus)
-{
-    GenitorScaenaDescriptio  d;
-            constans Statua* statuae[GENITOR_SCAENA_REGULAE_MAXIMAE
-                * GENITOR_SCAENA_FORMAE_MAXIMAE + I];
-                    Piscina* piscina;
-              GenitorScaena* nova;
-                        i32  n;
-                        i32  k;
-
-    si (   !cursus->scaena
-        || cursus->tabella.versio == cursus->scaenae_versio)
-    {
-        redde FALSUM;
-    }
-    cursus->scaenae_versio = cursus->tabella.versio;
-    _scaenam_describere(cursus, &d);
-    piscina = piscina_generare_dynamicum("ambulator_scaena",
-        (memoriae_index)SCAENAE_PISCINA);
-    nova = piscina ? genitor_scaena_struere(&d, piscina) : NIHIL;
-    si (   !nova
-        || !genitor_scaena_solum_transcribere(nova,
-            &cursus->scaenae_solum, NIHIL))
-    {
-        si (piscina)
-        {
-            piscina_destruere(piscina);
-        }
-        redde FALSUM;
-    }
-    n = genitor_scaena_statuas(cursus->scaena, statuae,
-        GENITOR_SCAENA_REGULAE_MAXIMAE * GENITOR_SCAENA_FORMAE_MAXIMAE
-            + I);
-    per (k = ZEPHYRUM; k < n && cursus->sp; k++)
-    {
-        statua_pictrix_dimittere(cursus->sp, statuae[k]);
-    }
-    piscina_destruere(cursus->scaenae_piscina);
-    cursus->scaenae_piscina  = piscina;
-    cursus->scaena           = nova;
-    _personam_liberare(cursus);
-    _statum_scribere(cursus);
-    redde VERUM;
-}
-
-/* quoque quadro: crux tenta valorem iterat; petitio mutata scaenam
- * restruit. VERUM si quid pingendum */
-interior b32
-_tabellam_curare (
-    Cursus* cursus)
-{
-    s64 nunc    = _nunc(cursus);
-    b32 mutata  = FALSUM;
-
-    si (   cursus->nota.apertus
-        && nunc - cursus->notae_ms >= (s64)NOTAE_MORA)
-    {
-        cursus->nota.apertus = FALSUM;
-        ambulator_pingendum_ponere(&cursus->ambulator);
-        mutata = VERUM;
-    }
-    si (!cursus->scaena)
-    {
-        redde mutata;
-    }
-    si (   cursus->tabella.aperta && cursus->tabellae_gradus != ZEPHYRUM
-        && nunc - cursus->tabellae_ms
-            >= (cursus->tabellae_iterat ? (s64)TABELLAE_ITERATIO
-                : (s64)TABELLAE_MORA))
-    {
-        cursus->tabellae_iterat  = VERUM;
-        cursus->tabellae_ms      = nunc;
-        si (cursus->tabellae_dispersio
-            ? genitor_tabella_dispersionem_mutare(&cursus->tabella,
-                cursus->tabellae_gradus)
-            : genitor_tabella_mutare(&cursus->tabella,
-                cursus->tabellae_gradus))
-        {
-            ambulator_pingendum_ponere(&cursus->ambulator);
-        }
-    }
-    redde _scaenam_denuo_struere(cursus) || mutata;
-}
-
-/* bullae modo pressae dum tabella aperta est; aut bulla selectionis
- * quae eam aperit et claudit. VERUM: notitia consumpta (ambulator
- * eam vacuam accipit: persona stat) */
-interior b32
-_tabellam_moderari (
-                       Cursus* cursus,
-    constans ModeramenNotitia* notitia)
-{
-    GenitorTabella* t = &cursus->tabella;
-               i32  bullae;
-               i32  pressae;
-
-    si (notitia->genus != MODERAMEN_NOTITIA_MUTATA)
-    {
-        redde FALSUM;
-    }
-    bullae                  = notitia->lectio.bullae;
-    pressae                 = bullae & ~cursus->bullae_priores;
-    cursus->bullae_priores  = bullae;
-    si (pressae & ((i32)I << MODERAMEN_BULLA_SELECTIO))
-    {
-        _tabulas_commutare(cursus);
-        ambulator_pingendum_ponere(&cursus->ambulator);
-        redde VERUM;
-    }
-    si (cursus->index.apertus)
-    {
-        si (pressae & ((i32)I << MODERAMEN_BULLA_CRUX_SURSUM))
-        {
-            genitor_index_movere(&cursus->index, -I);
-        }
-        si (pressae & ((i32)I << MODERAMEN_BULLA_CRUX_DEORSUM))
-        {
-            genitor_index_movere(&cursus->index, I);
-        }
-        si (pressae & ((i32)I << MODERAMEN_BULLA_INFERA))
-        {
-            _indicem_agere(cursus);
-        }
-        alioquin si (pressae & ((i32)I << MODERAMEN_BULLA_DEXTRA))
-        {
-            _indicem_redire(cursus);
-        }
-        ambulator_pingendum_ponere(&cursus->ambulator);
-        redde VERUM;
-    }
-    si (!t->aperta)
-    {
-        redde FALSUM;
-    }
-    si (pressae & ((i32)I << MODERAMEN_BULLA_DEXTRA))
-    {
-        _tabellam_relinquere(cursus);
-        ambulator_pingendum_ponere(&cursus->ambulator);
-        redde VERUM;
-    }
-    si (pressae & ((i32)I << MODERAMEN_BULLA_CRUX_SURSUM))
-    {
-        genitor_tabella_movere(t, -I);
-    }
-    si (pressae & ((i32)I << MODERAMEN_BULLA_CRUX_DEORSUM))
-    {
-        genitor_tabella_movere(t, I);
-    }
-    si (pressae & ((i32)I << MODERAMEN_BULLA_INFERA))
-    {
-        _electum_servare(cursus);
-    }
-    si (pressae & ((i32)I << MODERAMEN_BULLA_SINISTRA))
-    {
-        (vacuum)genitor_tabella_semen_novare(t);
-    }
-    si (pressae & ((i32)I << MODERAMEN_BULLA_SUPERA))
-    {
-        (vacuum)genitor_tabella_restituere(t);
-    }
-    si (pressae & ((i32)I << MODERAMEN_BULLA_UMERUS_SINISTER))
-    {
-        si (!genitor_tabella_coetum_movere(t, -I))
-        {
-            (vacuum)genitor_tabella_tempus_movere(t, -I);
-        }
-    }
-    si (pressae & ((i32)I << MODERAMEN_BULLA_UMERUS_DEXTER))
-    {
-        si (!genitor_tabella_coetum_movere(t, I))
-        {
-            (vacuum)genitor_tabella_tempus_movere(t, I);
-        }
-    }
-    /* crux sinistra et dextra: semel statim, deinde tenta iterat */
-    {
-        s32 gradus = (bullae & ((i32)I << MODERAMEN_BULLA_CRUX_DEXTRA))
-            ? I
-            : (bullae & ((i32)I << MODERAMEN_BULLA_CRUX_SINISTRA))
-                ? -I : ZEPHYRUM;
-
-        si (gradus != cursus->tabellae_gradus)
-        {
-            cursus->tabellae_gradus  = gradus;
-            cursus->tabellae_iterat  = FALSUM;
-            cursus->tabellae_ms      = _nunc(cursus);
-            cursus->tabellae_dispersio
-                = notitia->lectio.trahens_sinister > TRAHENS_TENTUS;
-            si (cursus->tabellae_dispersio)
-            {
-                (vacuum)genitor_tabella_dispersionem_mutare(t, gradus);
-            }
-            alioquin
-            {
-                (vacuum)genitor_tabella_mutare(t, gradus);
-            }
-        }
-    }
-    ambulator_pingendum_ponere(&cursus->ambulator);
-    redde VERUM;
-}
-
-/* claves tabellae: Tab aperit et claudit; aperta sagittas, r,
- * Backspace, virgulam et punctum capit. VERUM si consumpta */
-interior b32
-_tabellam_clavis (
-              Cursus* cursus,
-    constans Eventus* e)
-{
-    GenitorTabella* t      = &cursus->tabella;
-               s32  codex  = (s32)e->datum.clavis.codex;
-
-    si (e->genus != EVENTUS_CLAVIS_DEPRESSUS)
-    {
-        redde FALSUM;
-    }
-    si (codex == EVENTUS_CODEX_TABULA)
-    {
-        _tabulas_commutare(cursus);
-    }
-    alioquin si (cursus->index.apertus)
-    {
-        si (codex == EVENTUS_CODEX_SAGITTA_SURSUM)
-        {
-            genitor_index_movere(&cursus->index, -I);
-        }
-        alioquin si (codex == EVENTUS_CODEX_SAGITTA_DEORSUM)
-        {
-            genitor_index_movere(&cursus->index, I);
-        }
-        alioquin si (codex == EVENTUS_CODEX_REDITUS)
-        {
-            _indicem_agere(cursus);
-        }
-        alioquin si (codex == EVENTUS_CODEX_RETRORSUM)
-        {
-            _indicem_redire(cursus);
-        }
-        alioquin si (codex == EVENTUS_CODEX_EFFUGIUM)
-        {
-            cursus->index.apertus = FALSUM;
-        }
-        /* index apertus claves omnes capit (persona stat) */
-    }
-    alioquin si (!t->aperta)
-    {
-        redde FALSUM;
-    }
-    alioquin si (codex == EVENTUS_CODEX_SAGITTA_SURSUM)
-    {
-        genitor_tabella_movere(t, -I);
-    }
-    alioquin si (codex == EVENTUS_CODEX_SAGITTA_DEORSUM)
-    {
-        genitor_tabella_movere(t, I);
-    }
-    alioquin si (codex == EVENTUS_CODEX_SAGITTA_SINISTRA)
-    {
-        (vacuum)genitor_tabella_mutare(t, -I);
-    }
-    alioquin si (codex == EVENTUS_CODEX_SAGITTA_DEXTRA)
-    {
-        (vacuum)genitor_tabella_mutare(t, I);
-    }
-    alioquin si (codex == EVENTUS_CODEX_UNCUS_SINISTER)
-    {
-        (vacuum)genitor_tabella_dispersionem_mutare(t, -I);
-    }
-    alioquin si (codex == EVENTUS_CODEX_UNCUS_DEXTER)
-    {
-        (vacuum)genitor_tabella_dispersionem_mutare(t, I);
-    }
-    alioquin si (codex == EVENTUS_CODEX_REDITUS)
-    {
-        _electum_servare(cursus);
-    }
-    alioquin si (codex == EVENTUS_CODEX_RETRORSUM)
-    {
-        (vacuum)genitor_tabella_restituere(t);
-    }
-    alioquin si (codex == EVENTUS_CODEX_EFFUGIUM)
-    {
-        _tabellam_relinquere(cursus);
-    }
-    alioquin si (codex == EVENTUS_CODEX_VIRGULA)
-    {
-        si (!genitor_tabella_coetum_movere(t, -I))
-        {
-            (vacuum)genitor_tabella_tempus_movere(t, -I);
-        }
-    }
-    alioquin si (codex == EVENTUS_CODEX_PUNCTUM)
-    {
-        si (!genitor_tabella_coetum_movere(t, I))
-        {
-            (vacuum)genitor_tabella_tempus_movere(t, I);
-        }
-    }
-    alioquin si (codex == EVENTUS_CODEX_LITTERAE + XVII)
-    {
-        /* r: semen novum */
-        (vacuum)genitor_tabella_semen_novare(t);
-    }
-    alioquin
-    {
-        redde FALSUM;
-    }
-    ambulator_pingendum_ponere(&cursus->ambulator);
-    redde VERUM;
-}
-
 /* quoque quadro: tesserae circa personam; una summum struitur.
  * VERUM si qua structa (quadrum denuo pingendum) */
 interior b32
@@ -4311,7 +3263,7 @@ _terrenum_curare (
                              f32  gressus_x;
                              f32  gressus_z;
 
-    si (   !cursus->tesserae || cursus->scaena
+    si (   !cursus->tesserae || cursus->officina.scaena
         || !mundus_latus_focus(m, &x, &z))
     {
         redde FALSUM;
@@ -4708,7 +3660,7 @@ _scaenam_pingere (
         statua_pictrix_omnes_dimittere(cursus->sp);
         cursus->generatio = scaena.generatio;
     }
-    si (cursus->tesserae && !cursus->scaena)
+    si (cursus->tesserae && !cursus->officina.scaena)
     {
         /* solum tesserae ferunt; locatae[0] lateris (locus vacuus)
          * omittitur, corpora sequuntur */
@@ -4755,11 +3707,11 @@ _scaenam_pingere (
         scaena.locatae = cursus->locatae;
         scaena.numerus = n;
     }
-    alioquin si (cursus->scaena)
+    alioquin si (cursus->officina.scaena)
     {
         /* humus et res scaenae; locatae[0] lateris (humus eadem)
          * omittitur, corpora sequuntur */
-        i32 n = genitor_scaena_locatas(cursus->scaena,
+        i32 n = genitor_scaena_locatas(cursus->officina.scaena,
             cursus->locatae, LOCATAE_MAXIMAE - XVI - PULVIS_MAXIMUS
                 - CADENTIA_MAXIMA);
 
@@ -4801,17 +3753,18 @@ _scaenam_pingere (
         {
             lux.nix = cursus->nix_coacta;
         }
-        alioquin si (cursus->scaena && cursus->plagula_valet)
+        alioquin si (   cursus->officina.scaena
+                     && cursus->officina.plagula_valet)
         {
-            lux.nix = cursus->plagula.descriptio.nix;
+            lux.nix = cursus->officina.plagula.descriptio.nix;
         }
-        alioquin si (   cursus->tesserae && !cursus->scaena
+        alioquin si (   cursus->tesserae && !cursus->officina.scaena
                      && cursus->tempus_anni == III)
         {
             /* hiems terrae infinitae: nix plena */
             lux.nix = 1.0f;
         }
-        si (   cursus->tesserae && !cursus->scaena
+        si (   cursus->tesserae && !cursus->officina.scaena
             && cursus->tempus_anni < IV)
         {
             constans f32* h = HERBAE_TEMPORIS[cursus->tempus_anni];
@@ -4825,13 +3778,13 @@ _scaenam_pingere (
         {
             lux.umbrarum_distantia = cursus->umbrarum_radius;
         }
-        si (cursus->longinqua && !cursus->scaena)
+        si (cursus->longinqua && !cursus->officina.scaena)
         {
             memcpy(lux.foramen, cursus->foramen,
                 magnitudo(lux.foramen));
             lux.foraminis_ora = cursus->transitus;
         }
-        si (cursus->horizon && !cursus->scaena)
+        si (cursus->horizon && !cursus->officina.scaena)
         {
             memcpy(lux.foramen_horizontis, cursus->foramen_horizontis,
                 magnitudo(lux.foramen_horizontis));
@@ -4887,7 +3840,7 @@ _scaenam_pingere (
                 lux.acies_radius             = 0.012f;
             }
         }
-        si (cursus->tesserae && !cursus->scaena)
+        si (cursus->tesserae && !cursus->officina.scaena)
         {
             lux.aqua            = 1.0f;
             lux.aquae_altitudo  = cursus->aquae_altitudo;
@@ -5174,7 +4127,7 @@ _eventa_tractare (
             cursus->ambulator.exeundum = VERUM;
             perge;
         }
-        si (_tabellam_clavis(cursus, &e))
+        si (ambulator_officina_clavis(&cursus->officina, &e))
         {
             perge;
         }
@@ -5314,18 +4267,73 @@ _mores_ponere (
     }
 }
 
+/* quae officina ab ambulatore petit */
+interior vacuum
+_officinae_notare (
+                vacuum* ctx,
+    constans character* nuntius)
+{
+    _notare((Cursus*)ctx, nuntius);
+}
+
+interior vacuum
+_ex_officina_redire (
+    vacuum* ctx,
+       f32  x,
+       f32  z)
+{
+    (vacuum)_ad_locum_ponere((Cursus*)ctx, x, z);
+}
+
+interior vacuum
+_officinam_parare (
+    Cursus* cursus)
+{
+    AmbulatorOfficinaHospes hospes;
+
+    hospes.contextus  = cursus;
+    hospes.nunc       = _nunc;
+    hospes.notare     = _officinae_notare;
+    hospes.dimittere  = _tessera_dimissa;
+    hospes.redire     = _ex_officina_redire;
+    ambulator_officina_initiare(&cursus->officina, cursus->piscina,
+        &cursus->ambulator, &hospes);
+}
+
+/* scaena probationis ab initio (-genitor) */
+interior b32
+_officinam_aperire (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    AmbulatorOfficinaPraecepta p;
+
+    p.genitor   = optiones->genitor;
+    p.mundus    = optiones->mundus;
+    p.semen     = optiones->semen;
+    p.tempus    = optiones->tempus;
+    p.resumere  = optiones->resumere;
+    redde ambulator_officina_parare(&cursus->officina, &p);
+}
+
 /* solum generatum, oculus, scaena probationis, visus liber */
 interior b32
 _mundum_parare (
                Cursus* cursus,
     constans Optiones* optiones)
 {
+    _officinam_parare(cursus);
     si (   optiones->terrenum >= ZEPHYRUM
         && !_terrenum_parare(cursus, optiones))
     {
         fprintf(stderr, "ambulator: solum generatum parari non"
             " potest\n");
         redde FALSUM;
+    }
+    si (cursus->tesserae)
+    {
+        ambulator_officina_terram_dare(&cursus->officina,
+            TERRENI_INITIUM);
     }
     si (   optiones->gyrus      >= ZEPHYRUM
         || optiones->inclinatio != INCLINATIO_NULLA)
@@ -5338,8 +4346,8 @@ _mundum_parare (
     }
     /* tabella et index projectorum super picturam: semper */
     mundus_latus_pictorem_superiorem_ponere(&cursus->ambulator.latus,
-        _tabellam_pingere, cursus);
-    si (optiones->genitor && !_scaenam_parare(cursus, optiones))
+        ambulator_officina_pingere, &cursus->officina);
+    si (optiones->genitor && !_officinam_aperire(cursus, optiones))
     {
         fprintf(stderr, "ambulator: scaena probationis parari non"
             " potest\n");
@@ -5502,7 +4510,7 @@ _gradum_facere (
     _quietem_numerare(cursus, structum);
     _saltum_curare(cursus);
     eventa = structum || eventa;
-    redde _tabellam_curare(cursus) || eventa;
+    redde ambulator_officina_curare(&cursus->officina) || eventa;
 }
 
 /* imagines petitae quas quadrum ipsum non reddidit */
@@ -5566,13 +4574,8 @@ _finire (
     terrenum_tesserae_destruere(cursus->tesserae);
     opifices_destruere(cursus->opifices);
     cursus->opifices = NIHIL;
-    si (cursus->scaenae_piscina)
-    {
-        /* statuae scaenae: machina iam destructa */
-        piscina_destruere(cursus->scaenae_piscina);
-        cursus->scaenae_piscina  = NIHIL;
-        cursus->scaena           = NIHIL;
-    }
+    /* statuae scaenae: machina iam destructa */
+    ambulator_officina_claudere(&cursus->officina);
     sonus_ambiens_claudere(&cursus->sonus);
 }
 

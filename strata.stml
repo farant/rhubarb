@@ -124,7 +124,7 @@
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_castella ambulator_constitutio
-                     ambulator_iussum
+                     ambulator_iussum ambulator_officina
                      genitor_index genitor_tabella"
              plagulae="tools/ambulator.c"/>
   </stratum>
