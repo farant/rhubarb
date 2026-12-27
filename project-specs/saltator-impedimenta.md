@@ -12,9 +12,9 @@ without.
 | Fitting a character model to a height, and finding its clips by name ("run", "idle") | `mundus_forma`, `_scala_altitudinis` in `lib/mundus_pictura.c` (app code) | A small core module over `Statua`: extent in the rest pose, scale to a height, clip by name. Belongs in step 5. |
 | Reading a data file strictly (unknown attributes refused, line and cause named) | `include/genitor_lectio.h`, which includes `genitor.h` (generator kit) | Move the attribute reader into the core; it knows nothing about generators. `saltator_campus.c` has its own small copy. |
 | Recorded input that can be replayed | `lib/ambulator_iussum.c` (walker) | Core: a recording of (steps, axes, action bits). `saltator_acta` is the draft. |
-| Keys and buttons to named actions, held and pressed, released when focus is lost | The walker spreads this over several places | Core: an action table given as data. `lib/saltator_fenestra.c` is the draft. |
+| Keys and buttons to named actions, held and pressed, released when focus is lost | The walker spreads this over several places | DONE 2026-12-27: `ligamina` (core). The platformer uses it; the walker keeps its own key handling. |
 | Reading plugin files and switching them on in order | `lib/ambulator_constitutio.c` (walker) | Core, beside `constitutio_lectio`. My copy is simpler: a plugin must come after the ones it needs, and edits saved by the panel are not read. |
-| Opening window, renderer, model renderer, scene list and gamepad, and closing them in order | `ludus_fenestra` / `ludus_quadrum` (app framework) | Step 5: one "stage" struct with open, events, close. `saltator_fenestra_aperire` is 60 lines that every game will repeat. |
+| Opening window, renderer, model renderer, scene list and gamepad, and closing them in order | `ludus_fenestra` / `ludus_quadrum` (app framework) | DONE 2026-12-27: `proscaenium` (core), used by both games. `lib/saltator_fenestra.c` went from 276 lines to 135. |
 | Fixed steps from real time, with a fraction for drawing between steps | Each game's loop | A small addition to `passus_fixus` or `horologium_ludi`: milliseconds in, steps and fraction out, with a limit after a stall. |
 | A plain coloured box model | Nothing in `statua_structor` | `statua_structor_capsa`, next to `statua_structor_gleba`. |
 
@@ -39,7 +39,9 @@ without.
 - **A gamepad reached a game that is not in front.** Windows gives the
   state of the controller to every program. Fixed for both games by
   `moderamen_frons` in the core.
-- **Start-up takes about 6 seconds, 94% of it compiling shaders**
+- **DONE 2026-12-27: compiled shaders are kept in `build/umbratores`, a
+  start now takes 0.6 s.** Before: start-up took about 6 seconds, 94% of
+  it compiling shaders
   (38 at every start, `_umbratorem_vertere` in
   `lib/pictrix_windows.c`; four large ones take 5 seconds). The level
   and the models take 20 ms. Suggestion: keep the compiled shader in a

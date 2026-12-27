@@ -2,110 +2,45 @@
 
 #include "saltator_fenestra.h"
 #include "eventus.h"
+#include "fenestra.h"
 #include "moderamen.h"
 #include <string.h>
 
 #define PICTIONES_MAXIMAE  4096u
 #define LOCATAE_MAXIMAE    1024u
 
-nomen structura {
-    SaltatorActio actio;
-              b32 bulla;       /* VERUM: codex ModeramenBulla */
-              i32 codex;       /* aliter clavis aut runa */
-} Ligamen;
+/* baculus deorsum: plus quam oblique, ne currens descendat */
+#define BACULUS_DEORSUM    LXXV
 
 hic_manens constans Ligamen LIGAMINA[] = {
-    { SALTATOR_ACTIO_DEXTRORSUM, FALSUM, CLAVIS_DEXTER },
-    { SALTATOR_ACTIO_DEXTRORSUM, FALSUM, 'd' },
-    { SALTATOR_ACTIO_DEXTRORSUM, VERUM, MODERAMEN_BULLA_CRUX_DEXTRA },
-    { SALTATOR_ACTIO_SINISTRORSUM, FALSUM, CLAVIS_SINISTER },
-    { SALTATOR_ACTIO_SINISTRORSUM, FALSUM, 'a' },
-    { SALTATOR_ACTIO_SINISTRORSUM, VERUM,
+    { SALTATOR_ACTIO_DEXTRORSUM, LIGAMEN_CLAVIS, CLAVIS_DEXTER },
+    { SALTATOR_ACTIO_DEXTRORSUM, LIGAMEN_RUNA, 'd' },
+    { SALTATOR_ACTIO_DEXTRORSUM, LIGAMEN_BULLA,
+      MODERAMEN_BULLA_CRUX_DEXTRA },
+    { SALTATOR_ACTIO_SINISTRORSUM, LIGAMEN_CLAVIS, CLAVIS_SINISTER },
+    { SALTATOR_ACTIO_SINISTRORSUM, LIGAMEN_RUNA, 'a' },
+    { SALTATOR_ACTIO_SINISTRORSUM, LIGAMEN_BULLA,
       MODERAMEN_BULLA_CRUX_SINISTRA },
-    { SALTATOR_ACTIO_DEORSUM, FALSUM, CLAVIS_DEORSUM },
-    { SALTATOR_ACTIO_DEORSUM, FALSUM, 's' },
-    { SALTATOR_ACTIO_DEORSUM, VERUM, MODERAMEN_BULLA_CRUX_DEORSUM },
-    { SALTATOR_ACTIO_SALTUS, FALSUM, CLAVIS_SPATIUM },
-    { SALTATOR_ACTIO_SALTUS, FALSUM, CLAVIS_SURSUM },
-    { SALTATOR_ACTIO_SALTUS, FALSUM, 'w' },
-    { SALTATOR_ACTIO_SALTUS, VERUM, MODERAMEN_BULLA_INFERA },
-    { SALTATOR_ACTIO_PAUSA, FALSUM, CLAVIS_EFFUGIUM },
-    { SALTATOR_ACTIO_PAUSA, FALSUM, 'p' },
-    { SALTATOR_ACTIO_PAUSA, VERUM, MODERAMEN_BULLA_INITIUM },
-    { SALTATOR_ACTIO_ITERUM, FALSUM, 'r' },
-    { SALTATOR_ACTIO_ITERUM, VERUM, MODERAMEN_BULLA_SELECTIO },
-    { SALTATOR_ACTIO_EXI, FALSUM, 'q' }
+    { SALTATOR_ACTIO_DEORSUM, LIGAMEN_CLAVIS, CLAVIS_DEORSUM },
+    { SALTATOR_ACTIO_DEORSUM, LIGAMEN_RUNA, 's' },
+    { SALTATOR_ACTIO_DEORSUM, LIGAMEN_BULLA,
+      MODERAMEN_BULLA_CRUX_DEORSUM },
+    { SALTATOR_ACTIO_DEORSUM, LIGAMEN_BACULUS_DEORSUM,
+      BACULUS_DEORSUM },
+    { SALTATOR_ACTIO_SALTUS, LIGAMEN_CLAVIS, CLAVIS_SPATIUM },
+    { SALTATOR_ACTIO_SALTUS, LIGAMEN_CLAVIS, CLAVIS_SURSUM },
+    { SALTATOR_ACTIO_SALTUS, LIGAMEN_RUNA, 'w' },
+    { SALTATOR_ACTIO_SALTUS, LIGAMEN_BULLA, MODERAMEN_BULLA_INFERA },
+    { SALTATOR_ACTIO_PAUSA, LIGAMEN_CLAVIS, CLAVIS_EFFUGIUM },
+    { SALTATOR_ACTIO_PAUSA, LIGAMEN_RUNA, 'p' },
+    { SALTATOR_ACTIO_PAUSA, LIGAMEN_BULLA, MODERAMEN_BULLA_INITIUM },
+    { SALTATOR_ACTIO_ITERUM, LIGAMEN_RUNA, 'r' },
+    { SALTATOR_ACTIO_ITERUM, LIGAMEN_BULLA, MODERAMEN_BULLA_SELECTIO },
+    { SALTATOR_ACTIO_EXI, LIGAMEN_RUNA, 'q' }
 };
 
 #define LIGAMINUM \
     ((i32)(magnitudo(LIGAMINA) / magnitudo(LIGAMINA[ZEPHYRUM])))
-
-interior vacuum
-_omnia_liberare (
-    SaltatorFenestra* f)
-{
-    memset(f->tentae, ZEPHYRUM, magnitudo(f->tentae));
-    memset(f->ictus, ZEPHYRUM, magnitudo(f->ictus));
-}
-
-interior vacuum
-_tenere (
-    SaltatorFenestra* f,
-                 i32  ligamen,
-                 b32  tenta)
-{
-    si (tenta && !f->tentae[ligamen])
-    {
-        f->ictus[LIGAMINA[ligamen].actio] = VERUM;
-    }
-    f->tentae[ligamen] = tenta;
-}
-
-interior vacuum
-_clavem_accipere (
-    SaltatorFenestra* f,
-    constans Eventus* e)
-{
-    i32 clavis  = (i32)e->datum.clavis.clavis;
-    i32 runa    = (i32)e->datum.clavis.runa;
-    i32 k;
-
-    per (k = ZEPHYRUM; k < LIGAMINUM; k++)
-    {
-        si (   !LIGAMINA[k].bulla && (LIGAMINA[k].codex == clavis
-            || LIGAMINA[k].codex == runa))
-        {
-            _tenere(f, k, e->genus == EVENTUS_CLAVIS_DEPRESSUS);
-        }
-    }
-}
-
-interior vacuum
-_moderamen_curare (
-    SaltatorFenestra* f)
-{
-    ModeramenNotitia notitia;
-                 i32 k;
-
-    si (!f->fons)
-    {
-        redde;
-    }
-    moderamen_fons_colligere(f->fons);
-    dum (moderamen_frons_haurire(&f->frons, &f->moderamen.anulus,
-        f->initus && fenestra_habet_focus(f->fenestra), &notitia))
-    {
-        (vacuum)moderamen_lusor_accipere(&f->lusor, &notitia);
-        per (k = ZEPHYRUM; k < LIGAMINUM; k++)
-        {
-            si (LIGAMINA[k].bulla)
-            {
-                _tenere(f, k, moderamen_lusor_tenet(&f->lusor,
-                    LIGAMINA[k].codex));
-            }
-        }
-    }
-}
 
 b32
 saltator_fenestra_aperire (
@@ -118,7 +53,7 @@ saltator_fenestra_aperire (
                    b32  initus)
 {
     FenestraConfiguratio configuratio;
-         PictrixOptiones optiones;
+     ProscaeniumOptiones optiones;
 
     memset(f, ZEPHYRUM, magnitudo(*f));
     memset(&configuratio, ZEPHYRUM, magnitudo(configuratio));
@@ -128,150 +63,73 @@ saltator_fenestra_aperire (
     configuratio.altitudo  = altitudo;
     configuratio.vexilla   = occulta ? FENESTRA_OCCULTA
         : (FENESTRA_ORDINARIA | FENESTRA_CENTRATA);
-    optiones.umbratorum_sedes = "build/umbratores";
+    optiones.pictrix.umbratorum_sedes  = PROSCAENII_UMBRATORES;
+    optiones.pictiones                 = PICTIONES_MAXIMAE;
+    optiones.locatae                   = LOCATAE_MAXIMAE;
     si (occulta)
     {
-        optiones.latitudo = latitudo;
-        optiones.altitudo = altitudo;
+        optiones.pictrix.latitudo = latitudo;
+        optiones.pictrix.altitudo = altitudo;
     }
-    f->fenestra = fenestra_creare(piscina, &configuratio);
-    si (!f->fenestra)
+    si (   !ligamina_initiare(&f->ligamina, LIGAMINA, LIGAMINUM,
+            SALTATOR_ACTIONES)
+        || !proscaenium_fenestram_aperire(&f->pro, piscina,
+            &configuratio)
+        || !proscaenium_pictricem_aperire(&f->pro, piscina, &optiones))
     {
-        redde FALSUM;
-    }
-    f->pictrix = pictrix_creare(piscina, f->fenestra, &optiones);
-    si (f->pictrix)
-    {
-        f->sp = statua_pictrix_creare(piscina, f->pictrix,
-            PICTIONES_MAXIMAE);
-        f->index = statua_locatae_creare(piscina, LOCATAE_MAXIMAE);
-    }
-    si (!f->sp || !f->index)
-    {
-        saltator_fenestra_claudere(f);
+        (vacuum)proscaenium_claudere(&f->pro);
         redde FALSUM;
     }
     f->initus = initus;
-    moderamen_initiare(&f->moderamen);
     si (initus)
     {
-        f->fons = moderamen_fons_aperire(&f->moderamen, piscina,
-            FALSUM);
+        (vacuum)proscaenium_moderamen_aperire(&f->pro, piscina);
     }
     si (!occulta)
     {
-        fenestra_monstrare(f->fenestra);
-        fenestra_focus(f->fenestra);
+        fenestra_monstrare(f->pro.fenestra);
+        fenestra_focus(f->pro.fenestra);
     }
     redde VERUM;
-}
-
-vacuum
-saltator_fenestra_claudere (
-    SaltatorFenestra* f)
-{
-    si (f->fons)
-    {
-        moderamen_fons_claudere(f->fons);
-    }
-    si (f->sp)
-    {
-        statua_pictrix_destruere(f->sp);
-    }
-    si (f->pictrix)
-    {
-        (vacuum)pictrix_destruere(f->pictrix);
-    }
-    si (f->fenestra)
-    {
-        fenestra_destruere(f->fenestra);
-    }
-    memset(f, ZEPHYRUM, magnitudo(*f));
 }
 
 b32
 saltator_fenestra_curare (
     SaltatorFenestra* f)
 {
-    Eventus e;
-        b32 manet = VERUM;
+             Eventus e;
+    ModeramenNotitia notitia;
+                 b32 manet = VERUM;
 
-    fenestra_perscrutari_eventus(f->fenestra);
-    dum (fenestra_obtinere_eventus(f->fenestra, &e))
+    fenestra_perscrutari_eventus(f->pro.fenestra);
+    dum (fenestra_obtinere_eventus(f->pro.fenestra, &e))
     {
-        commutatio (e.genus)
+        si (e.genus == EVENTUS_CLAUDERE)
         {
-            casus EVENTUS_CLAUDERE:
-                manet = FALSUM;
-                frange;
-            casus EVENTUS_DEFOCUS:
-                _omnia_liberare(f);
-                f->focus_amissus = VERUM;
-                frange;
-            casus EVENTUS_CLAVIS_DEPRESSUS:
-            casus EVENTUS_CLAVIS_LIBERATUS:
-                si (f->initus)
-                {
-                    _clavem_accipere(f, &e);
-                }
-                frange;
-            ordinarius:
-                frange;
+            manet = FALSUM;
+        }
+        si (e.genus == EVENTUS_DEFOCUS)
+        {
+            f->focus_amissus = VERUM;
+        }
+        si (f->initus)
+        {
+            (vacuum)ligamina_eventum_accipere(&f->ligamina, &e);
         }
     }
-    _moderamen_curare(f);
-    redde manet && !fenestra_debet_claudere(f->fenestra);
-}
-
-interior ModeramenIntentum
-_baculus (
-    constans SaltatorFenestra* f)
-{
-    redde moderamen_lusor_intentum(&f->lusor);
-}
-
-b32
-saltator_fenestra_tenet (
-    constans SaltatorFenestra* f,
-                SaltatorActio  actio)
-{
-    i32 k;
-
-    per (k = ZEPHYRUM; k < LIGAMINUM; k++)
+    proscaenium_moderamen_colligere(&f->pro);
+    dum (proscaenium_notitiam_haurire(&f->pro, &notitia))
     {
-        si (f->tentae[k] && LIGAMINA[k].actio == actio)
-        {
-            redde VERUM;
-        }
+        ligamina_notitiam_accipere(&f->ligamina, &notitia);
     }
-    /* baculus deorsum: plus quam oblique, ne currens descendat */
-    redde actio == SALTATOR_ACTIO_DEORSUM
-        && _baculus(f).sursum < -0.75f;
-}
-
-b32
-saltator_fenestra_ictum (
-    SaltatorFenestra* f,
-       SaltatorActio  actio)
-{
-    b32 fuit = f->ictus[actio];
-
-    f->ictus[actio] = FALSUM;
-    redde fuit;
+    redde manet && !fenestra_debet_claudere(f->pro.fenestra);
 }
 
 f32
 saltator_fenestra_directio (
     constans SaltatorFenestra* f)
 {
-    b32 dextra   = saltator_fenestra_tenet(f,
-        SALTATOR_ACTIO_DEXTRORSUM);
-    b32 sinistra = saltator_fenestra_tenet(f,
-        SALTATOR_ACTIO_SINISTRORSUM);
-
-    si (dextra != sinistra)
-    {
-        redde dextra ? 1.0f : -1.0f;
-    }
-    redde dextra ? 0.0f : _baculus(f).dextrorsum;
+    redde ligamina_axis(&f->ligamina, SALTATOR_ACTIO_SINISTRORSUM,
+        SALTATOR_ACTIO_DEXTRORSUM,
+        ligamina_baculus(&f->ligamina).dextrorsum);
 }

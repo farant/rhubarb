@@ -469,7 +469,7 @@ _incipere (
     {
         saltator_editio_ad_initium(&cursus->editio);
         cursus->fractum = !saltator_pictura_campum_mutare(
-            cursus->pictura, cursus->fenestra.sp,
+            cursus->pictura, cursus->fenestra.pro.sp,
             saltator_editio_campus(&cursus->editio));
     }
     saltator_ludus_incipere(&cursus->ludus,
@@ -518,7 +518,7 @@ _edere (
     *sublatus  = saltator_ludus_campum_mutare(&cursus->ludus, campus);
     cursus->fractum = cursus->fractum
         || !saltator_pictura_campum_mutare(cursus->pictura,
-            cursus->fenestra.sp, campus);
+            cursus->fenestra.pro.sp, campus);
     saltator_visus_capere(&cursus->ludus, &cursus->prior);
     si (   cursus->inscribitur && !saltator_acta_editionem_addere(
         &cursus->inscripta, linea))
@@ -776,7 +776,7 @@ _capere (
     Cursus* cursus = (Cursus*)ctx;
 
     redde captura_quadrum_scribere(&cursus->captura,
-        cursus->fenestra.pictrix, cursus->piscina, via);
+        cursus->fenestra.pro.pictrix, cursus->piscina, via);
 }
 
 interior vacuum
@@ -823,7 +823,7 @@ _scripturam_pingere (
         _scribere(cursus, LX, VERUM,
             "Arrows or A D to run, Space to jump");
     }
-    (vacuum)pictrix_tabulam_pingere(cursus->fenestra.pictrix,
+    (vacuum)pictrix_tabulam_pingere(cursus->fenestra.pro.pictrix,
         cursus->scriptura, VERUM);
     piscina_reficere(cursus->piscina, nota);
 }
@@ -861,14 +861,16 @@ _pingere (
                 i32 latitudo;
                 i32 altitudo;
 
-    si (!pictrix_quadrum_incipere(cursus->fenestra.pictrix,
+    si (!pictrix_quadrum_incipere(cursus->fenestra.pro.pictrix,
         RGB(CXXX, CLXX, CCX)))
     {
         redde;       /* fenestra minuta */
     }
-    pictrix_magnitudo(cursus->fenestra.pictrix, &latitudo, &altitudo);
+    pictrix_magnitudo(cursus->fenestra.pro.pictrix, &latitudo,
+        &altitudo);
     si (!saltator_pictura_pingere(cursus->pictura,
-        cursus->fenestra.index, cursus->fenestra.sp, &cursus->ludus,
+        cursus->fenestra.pro.index, cursus->fenestra.pro.sp,
+        &cursus->ludus,
         &cursus->prior, pars, latitudo, altitudo, NIHIL))
     {
         cursus->fractum = VERUM;
@@ -876,7 +878,7 @@ _pingere (
     _scripturam_pingere(cursus);
     _capturas_curare(cursus);
     praesentatio = (f64)fenestra_tempus_ms();
-    (vacuum)pictrix_praesentare(cursus->fenestra.pictrix);
+    (vacuum)pictrix_praesentare(cursus->fenestra.pro.pictrix);
     quadrorum_census_addere(&cursus->census,
         fenestra_tempus_ms() - (s64)initium,
         fenestra_tempus_ms() - (s64)praesentatio);
@@ -912,11 +914,11 @@ _gradum_agere (
     {
         v.x = saltator_acta_directio(
             saltator_fenestra_directio(&cursus->fenestra));
-        v.saltus = saltator_fenestra_ictum(&cursus->fenestra,
+        v.saltus = ligamina_ictum(&cursus->fenestra.ligamina,
             SALTATOR_ACTIO_SALTUS)
-            || saltator_fenestra_tenet(&cursus->fenestra,
+            || ligamina_tenta(&cursus->fenestra.ligamina,
                 SALTATOR_ACTIO_SALTUS);
-        v.deorsum = saltator_fenestra_tenet(&cursus->fenestra,
+        v.deorsum = ligamina_tenta(&cursus->fenestra.ligamina,
             SALTATOR_ACTIO_DEORSUM);
     }
     si (!dantur)
@@ -956,15 +958,15 @@ _iussa_curare (
         cursus->pausa     = cursus->pausa || (f->initus
             && !cursus->ludus.vicit);
     }
-    si (saltator_fenestra_ictum(f, SALTATOR_ACTIO_PAUSA))
+    si (ligamina_ictum(&f->ligamina, SALTATOR_ACTIO_PAUSA))
     {
         cursus->pausa = !cursus->pausa;
     }
-    si (saltator_fenestra_ictum(f, SALTATOR_ACTIO_ITERUM))
+    si (ligamina_ictum(&f->ligamina, SALTATOR_ACTIO_ITERUM))
     {
         _incipere(cursus);
     }
-    si (   saltator_fenestra_ictum(f, SALTATOR_ACTIO_EXI)
+    si (   ligamina_ictum(&f->ligamina, SALTATOR_ACTIO_EXI)
         && cursus->pausa)
     {
         redde FALSUM;
@@ -972,7 +974,7 @@ _iussa_curare (
     si (cursus->pausa)
     {
         /* saltus in pausa pressus post eam non valet */
-        (vacuum)saltator_fenestra_ictum(f, SALTATOR_ACTIO_SALTUS);
+        (vacuum)ligamina_ictum(&f->ligamina, SALTATOR_ACTIO_SALTUS);
     }
     redde VERUM;
 }
@@ -1017,7 +1019,7 @@ _ansa_vera (
     {
         si (!horologium_ludi_quadrum(&cursus->tempus, &ms))
         {
-            fenestra_expectare_eventus(cursus->fenestra.fenestra,
+            fenestra_expectare_eventus(cursus->fenestra.pro.fenestra,
                 (Mora)horologium_ludi_mora(&cursus->tempus));
             perge;
         }
@@ -1105,7 +1107,7 @@ _ludere (
         &cursus->inscripta, cursus->piscina);
     si (!cursus->pictura || !cursus->scriptura)
     {
-        saltator_fenestra_claudere(&cursus->fenestra);
+        (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
         redde I;
     }
     _incipere(cursus);
@@ -1149,7 +1151,7 @@ _ludere (
         quadrorum_census_medium(&cursus->census),
         quadrorum_census_medium_praesentationis(&cursus->census),
         (longus)cursus->census.ms_maximum);
-    saltator_fenestra_claudere(&cursus->fenestra);
+    (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
     redde cursus->fractum ? I : ZEPHYRUM;
 }
 
