@@ -927,3 +927,16 @@ tightened (low-sun fade and one-axis drift escaped the first version).
 
 Not done: CPU picture tool ignores it; water does not show cloud
 shadow; cloud colour at sunset unchanged.
+
+## 2026-12-26 — horizon materials: second hole and distance haze
+
+`StatuaMateria.horizontis` (flag value 8 in `propria.tempestas.y`):
+pixels inside `StatuaPictrixLux.foramen_horizontis` are discarded, with
+a dithered edge `foraminis_horizontis_ora` units wide; such materials
+cast no shadow and ignore the near hole. `horizontis_caligo` (a
+distance; 0 = off) fades them toward the sky's horizon colour by
+1 - exp(-distance / caligo), in the lit shader itself, because the fog
+pass is far too thin at these distances. Three new block fields at the
+end of `Quadrum` (`foramen_latum`, `foraminis_lati_ora`,
+`horizontis_caligo`). Seen only on Windows (Direct3D) by me so far; no
+automated test draws it; the CPU picture path ignores all of it.

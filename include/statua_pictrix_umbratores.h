@@ -30,6 +30,9 @@ nomen structura {
     f32 tabula[IV];
     f32 nubium_umbra[IV];
     f32 nubium_vis[IV];
+    f32 foramen_latum[IV];
+    f32 foraminis_lati_ora[IV];
+    f32 horizontis_caligo[IV];
 } UmbratorCommunisQuadrum;
 
 /* sedes propria (b3) */

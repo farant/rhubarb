@@ -47,6 +47,12 @@ truncus Quadrum : quadrum {
                          * et via radii solis ad stratum), z phasis
                          * formae, w limen densitatis */
     f4 nubium_vis;      /* x vis umbrae nubium (0: nullae) */
+    f4 foramen_latum;   /* FORAMEN HORIZONTIS (xyzw = x0 z0 x1 z1):
+                         * materiae HORIZONTIS intra id non
+                         * pinguntur. Vacuum si x1 non supra x0 */
+    f4 foraminis_lati_ora;  /* x ora eius in unitatibus */
+    f4 horizontis_caligo;   /* rgb color caliginis rerum horizontis,
+                             * w densitas per unitatem (0: nulla) */
 }
 
 truncus Propria : propria {
@@ -152,6 +158,26 @@ f32 foraminis_pondus (f2 mundi)
             quadrum.foramen.w - mundi.y));
 
     redde satura(intus / maximum(quadrum.venti_unda.w, 0.0001));
+}
+
+/* VERUM (1) si pixelum rei HORIZONTIS excidendum est: intra foramen
+ * latum, per oram tremore pixelorum */
+f32 foramine_lato_excisum (f2 mundi, f2 pixeli)
+{
+    f32 intus = minimum(
+        minimum(mundi.x - quadrum.foramen_latum.x,
+            quadrum.foramen_latum.z - mundi.x),
+        minimum(mundi.y - quadrum.foramen_latum.y,
+            quadrum.foramen_latum.w - mundi.y));
+    f32 pondus = satura(intus
+        / maximum(quadrum.foraminis_lati_ora.x, 0.0001));
+    f32 tremor = satura(tremor_pixeli(pixeli)) * 0.999;
+
+    si (quadrum.foramen_latum.z <= quadrum.foramen_latum.x)
+    {
+        redde 0.0;
+    }
+    redde pondus > tremor ? 1.0 : 0.0;
 }
 
 /* VERUM (1) si pixelum rei excidendum est: res LONGINQUA ubi pondus

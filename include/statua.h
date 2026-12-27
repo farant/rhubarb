@@ -164,6 +164,12 @@ nomen structura {
     /* UMBRAM NON IACIT (res parvae cadentes: nix, folia): in via
      * lucis sola. Lucem et umbram aliarum rerum accipit ut ceterae */
     b32 sine_umbra;
+    /* RES HORIZONTIS (orbis-spec gradus IV b): terra ultra terram
+     * longinquam. Pixela eius intra FORAMEN HORIZONTIS scaenae
+     * (StatuaPictrixLux.foramen_horizontis: quadratum ubi terra
+     * longinqua vivit) non pinguntur, et umbram non iacit. Extra
+     * pictorem lucis nihil valet */
+    b32 horizontis;
 } StatuaMateria;
 
 

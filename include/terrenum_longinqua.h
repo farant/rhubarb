@@ -81,6 +81,34 @@ terrenum_longinqua_creare (
                        i32  radius,
                    Piscina* piscina);
 
+/* MENSURA tesserarum copiae. Ordinaria (terrenum_longinqua_creare):
+ * TERRENUM_LONGINQUA_LATUS, _FACIES, _PIXELA, _DEMISSIO, non
+ * horizontis. HORIZON (orbis-spec gradus IV b) copia altera est cum
+ * tesseris multo latioribus circa terram longinquam: materiae eius
+ * HORIZONTIS sunt (StatuaMateria.horizontis), non longinquae, et
+ * pictor eas intra StatuaPictrixLux.foramen_horizontis omittit. */
+nomen structura {
+    f32 latus;       /* unitates in latere tesserae, > 0 */
+    i32 facies;      /* facies soli in latere */
+    i32 pixela;      /* pixela texturae in latere */
+    f32 demissio;    /* vertices tot unitatibus demissi */
+    b32 horizontis;
+} TerrenumLonginquaMensura;
+
+/* ut terrenum_longinqua_creare, mensura data. NIHIL si mensura prava
+ * (latus non positivum, facies aut pixela nulla) */
+TerrenumLonginqua*
+terrenum_longinqua_creare_mensura (
+               constans TerrenumRegio* regio,
+                                  i32  radius,
+                              Piscina* piscina,
+    constans TerrenumLonginquaMensura* mensura);
+
+/* latus tesserae copiae (unitates); NIHIL: 0 */
+f32
+terrenum_longinqua_latus (
+    constans TerrenumLonginqua* t);
+
 /* opera pendentia abiciuntur, omnes tesserae dimittuntur (dimissio
  * vocatur). NIHIL: nihil fit */
 vacuum
@@ -121,7 +149,8 @@ terrenum_longinqua_arbores_ponere (
                      TerrenumLonginqua* t,
     constans TerrenumArboresLonginquae* arbores);
 
-/* index tesserae longinquae quae punctum tenet (pavimentum) */
+/* index tesserae longinquae quae punctum tenet (pavimentum), mensura
+ * ORDINARIA */
 s32
 terrenum_longinqua_index (
     f32 x);

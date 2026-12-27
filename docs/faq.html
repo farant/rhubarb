@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2146 questions in 507 units · quomodo 1143 · quid 313 · possumne 388 · cur 299 · quando 3</p>
+<p class="nota">2147 questions in 507 units · quomodo 1144 · quid 313 · possumne 388 · cur 299 · quando 3</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -475,7 +475,7 @@
 <li><a href="#tempus">tempus</a> <span class="nota">8</span></li>
 <li><a href="#terminale">terminale</a> <span class="nota">11</span></li>
 <li><a href="#terrenum">terrenum</a> <span class="nota">5</span></li>
-<li><a href="#terrenum_longinqua">terrenum_longinqua</a> <span class="nota">10</span></li>
+<li><a href="#terrenum_longinqua">terrenum_longinqua</a> <span class="nota">11</span></li>
 <li><a href="#terrenum_moles">terrenum_moles</a> <span class="nota">2</span></li>
 <li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">1</span></li>
 <li><a href="#terrenum_tesserae">terrenum_tesserae</a> <span class="nota">9</span></li>
@@ -4806,7 +4806,7 @@
 <li id="orbis-4"><span class="status">quomodo</span>where do rivers and lakes come from in the coarse world?
 <div class="responsum">Call orbis_aquam_computare for a window of coarse cells. It floods upward from the sea and the window edge, so every cell gets a flow direction (fluxus, decode with orbis_fluxus_vicinus), a water level (aqua), a drainage area in cells (area) and a lake number (lacus; ORBIS_MARE for sea). A river is a land cell whose area is at least formula.fluminis_limen. Take a window wider than the part you use: rivers entering at the edge do not know their area upstream.<br><span class="nota">symbolum <code>orbis_aquam_computare</code> <code>OrbisAqua</code></span></div></li>
 <li id="orbis-5"><span class="status">cur</span>why is OrbisAqua.altitudo sometimes lower than orbis_altitudo?
-<div class="responsum">Standing water is never deeper than formula.lacus_summum. A deeper basin is drained by cutting its outlet path down (a gorge), and altitudo holds the cut ground. Without this, whole valleys between ranges flood.<br><span class="nota">symbolum <code>OrbisAqua</code> <code>lacus_summum</code></span></div></li>
+<div class="responsum">Standing water is never deeper than formula.lacus_summum. A deeper basin is drained by cutting its outlet path down (a gorge), and altitudo holds the cut ground. Without this, whole valleys between ranges flood.<br><span class="nota">symbolum <code>OrbisAqua</code> <code>OrbisFormula</code></span></div></li>
 <li id="orbis-6"><span class="status">quomodo</span>how do I see the rivers and lakes as a picture?
 <div class="responsum">bin/orbis -imago out.png -semen 7 -latus 1024 -stratum aqua. -stratum area shows drainage area; -stratum mensura prints how much the result changes with the computed margin (-margo). -lacus-profundum, -lacus-summum and -fluminis-limen try other formula numbers.<br><span class="nota">symbolum <code>orbis_aquam_computare</code> · via <a href="../tools/orbis.c"><code>tools/orbis.c</code></a></span></div></li>
 <li id="orbis-7"><span class="status">quomodo</span>how do I find out what biome a place in the coarse world is?
@@ -6699,6 +6699,8 @@
 <div class="responsum">Keep your own hole rectangle and each frame call terrenum_longinqua_foramen_lenire(hole, live square, speed * seconds, slack); pass the result as StatuaPictrixLux.foramen with foraminis_ora set to a band width. The band sweeps over a new row of tiles instead of the row appearing whole.<br><span class="nota">symbolum <code>terrenum_longinqua_foramen_lenire</code></span></div></li>
 <li id="terrenum_longinqua-10"><span class="status">quomodo</span>how do I get castle hills (laid landforms) into the far ground?
 <div class="responsum">The far store ignores the landforms in the region you created it with. Give it its own list with terrenum_longinqua_formas_ponere (up to 48); each tile's job takes the ones that touch its square. Tiles touched by a landform that was added or removed are dropped and built again, so pass the list before the tiles come into range if you can. A landform's data must stay alive until no far job can still be reading it.<br><span class="nota">symbolum <code>terrenum_longinqua_formas_ponere</code></span></div></li>
+<li id="terrenum_longinqua-11"><span class="status">quomodo</span>how do I draw ground far beyond the far view (a horizon ring)?
+<div class="responsum">Create a second store with terrenum_longinqua_creare_mensura and a large TerrenumLonginquaMensura.latus (the walker uses 1024 units, 16 faces, 64 texels, horizontis VERUM). Its tiles get the material flag horizontis; give the renderer the far view's square in StatuaPictrixLux.foramen_horizontis so the horizon is not drawn where the far view stands, and a distance in horizontis_caligo for haze.<br><span class="nota">symbolum <code>terrenum_longinqua_creare_mensura</code> <code>TerrenumLonginquaMensura</code></span></div></li>
 </ol>
 
 <h2 id="terrenum_moles">terrenum_moles</h2>

@@ -106,4 +106,16 @@
       can still be reading it.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw ground far beyond the far view (a horizon ring)?
+    <responsum symbolum="terrenum_longinqua_creare_mensura TerrenumLonginquaMensura">Create
+      a second store with terrenum_longinqua_creare_mensura and a
+      large TerrenumLonginquaMensura.latus (the walker uses 1024
+      units, 16 faces, 64 texels, horizontis VERUM). Its tiles get
+      the material flag horizontis; give the renderer the far
+      view's square in StatuaPictrixLux.foramen_horizontis so the
+      horizon is not drawn where the far view stands, and a distance
+      in horizontis_caligo for haze.</responsum>
+  </interrogatio>
+
 </interrogationes>

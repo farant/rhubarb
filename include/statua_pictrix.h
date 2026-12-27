@@ -314,6 +314,17 @@ nomen structura {
      * idem ac caelum pictum; caelo fere toto tecto et sole humili
      * evanescunt (lux iam aequaliter minuta est) */
     f32 nubium_umbrae;
+    /* FORAMEN HORIZONTIS: quadratum mundi (ut 'foramen') intra quod
+     * materiae HORIZONTIS (StatuaMateria.horizontis) non pinguntur:
+     * ibi terra longinqua stat. Vacuum: omnia pinguntur */
+    f32 foramen_horizontis[IV];
+    /* ora eius in unitatibus: per eam intus res horizontis tremore
+     * pixelorum evanescunt. Non positiva: margo durus */
+    f32 foraminis_horizontis_ora;
+    /* CALIGO HORIZONTIS: res horizontis cum distantia ad colorem
+     * 'horizon' caeli eunt; haec distantia (unitates) LXIII
+     * centesimas tollit. Non positiva: nulla */
+    f32 horizontis_caligo;
 } StatuaPictrixLux;
 
 /* dies serenus */
