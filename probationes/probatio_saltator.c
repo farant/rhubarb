@@ -15,6 +15,7 @@
 #include "saltator_ludus.h"
 #include "saltator_lusor.h"
 #include "saltator_mores.h"
+#include "saltator_servata.h"
 #include "saltator_sonus.h"
 #include "saltator_via.h"
 #include "stml.h"
@@ -704,6 +705,208 @@ _sectio_sonus (
     saltator_sonum_claudere(s);
 }
 
+#define SERVATA_INITIUM "<campus titulus=\"p\">" \
+    "<res id=\"i\" genus=\"initium\" x=\"0\" y=\"0\"/>" \
+    "<res id=\"s\" genus=\"solidum\" x=\"20\" y=\"-1\"" \
+    " latitudo=\"60\"/>" \
+    "<res id=\"m\" genus=\"meta\" x=\"40\" y=\"0\"/>"
+#define SERVATA_NUMMI \
+    "<res id=\"na\" genus=\"nummus\" x=\"3\" y=\"0.5\"/>" \
+    "<res id=\"nb\" genus=\"nummus\" x=\"5\" y=\"0.5\"/>"
+#define SERVATA_STATIO \
+    "<res id=\"st\" genus=\"statio\" x=\"8\" y=\"0\"/>"
+#define SERVATA_FINIS "</campus>"
+
+nomen structura {
+     CredoContextus* c;
+          character  via[DXII];
+      SaltatorMores  mores;
+        Constitutio* tabula;
+    SaltatorServata  servata;
+      SaltatorLudus* ludus;
+             chorda  textus;
+} ScaenaServata;
+
+/* ludum in campo dato aperire et servatum in eum ponere */
+interior LudusServatusCampus
+_servatum_aperire (
+          ScaenaServata* s,
+     constans character* textus)
+{
+    LudusServatusNotitia  n;
+          SaltatorCampus* campus;
+                     b32  lectus;
+
+    campus     = _campum_legere(s->c, textus, &lectus);
+    s->textus  = chorda_ex_literis(textus, s->c->piscina);
+    s->mores   = saltator_mores_ordinarii();
+    s->tabula  = constitutio_creare(s->c->piscina);
+    CREDO_NECESSE(lectus && saltator_constitutio_instituere(s->tabula,
+        &s->mores, NIHIL));
+    CREDO_NECESSE(saltator_servata_declarare(s->tabula, NIHIL));
+    CREDO_NECESSE(saltator_servata_aperire(&s->servata, s->via,
+        "campi/p.stml", s->tabula, s->c->piscina, &n));
+    saltator_ludus_incipere(s->ludus, campus, &s->mores);
+    redde saltator_servata_legere(&s->servata, s->ludus, s->textus);
+}
+
+interior b32
+_servatum_scribere (
+    ScaenaServata* s)
+{
+    redde saltator_servata_scribere(&s->servata, s->ludus, s->textus,
+        FALSUM, I, NIHIL);
+}
+
+interior vacuum
+_servatum_claudere (
+    ScaenaServata* s)
+{
+    saltator_servata_claudere(&s->servata);
+    constitutio_destruere(s->tabula);
+}
+
+interior vacuum
+_dextrorsum (
+    SaltatorLudus* ludus,
+              i32  gradus)
+{
+    SaltatorVoluntas v;
+
+    memset(&v, ZEPHYRUM, magnitudo(v));
+    v.x = 1.0f;
+    per (; gradus > ZEPHYRUM; gradus--)
+    {
+        (vacuum)saltator_ludus_gradi(ludus, &v, 8.0f);
+    }
+}
+
+interior b32
+_ad_x (
+    constans SaltatorLudus* ludus,
+                       f32  x)
+{
+    f32 d = saltator_lusor_x(&ludus->lusor) - x;
+
+    redde d > -0.01f && d < 0.01f;
+}
+
+interior vacuum
+_sectio_servata (
+    CredoContextus* c)
+{
+    ScaenaServata* s = (ScaenaServata*)piscina_allocare_ordinatum(
+        c->piscina, magnitudo(*s), VIII);
+              i32 gradus;
+              b32 captae[II];
+
+    CREDO_NECESSE(s != NIHIL);
+    memset(s, ZEPHYRUM, magnitudo(*s));
+    s->c = c;
+    sprintf(s->via, "%.300s/1.ludus", credo_area(c));
+    s->ludus = (SaltatorLudus*)piscina_allocare_ordinatum(c->piscina,
+        magnitudo(*s->ludus), VIII);
+
+    CREDO_GRADUS("novus: nihil mutat");
+    CREDO_AEQUALIS_I32(_servatum_aperire(s, SERVATA_INITIUM
+        SERVATA_NUMMI SERVATA_STATIO SERVATA_FINIS),
+        LUDUS_SERVATUS_CAMPUS_NOVUS);
+    CREDO_AEQUALIS_I32(s->ludus->nummi, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(s->ludus->gradus, ZEPHYRUM);
+    _dextrorsum(s->ludus, C);
+    CREDO_AEQUALIS_I32(s->ludus->nummi, II);
+    s->ludus->mortes  = III;
+    gradus            = s->ludus->gradus;
+    CREDO_VERUM(_servatum_scribere(s));
+    _servatum_claudere(s);
+
+    CREDO_GRADUS("idem campus: nummi, statio, casus redeunt");
+    CREDO_AEQUALIS_I32(_servatum_aperire(s, SERVATA_INITIUM
+        SERVATA_NUMMI SERVATA_STATIO SERVATA_FINIS),
+        LUDUS_SERVATUS_CAMPUS_IDEM);
+    CREDO_AEQUALIS_I32(s->ludus->nummi, II);
+    CREDO_AEQUALIS_I32(s->ludus->mortes, III);
+    CREDO_AEQUALIS_I32(s->ludus->gradus, gradus);
+    CREDO_VERUM(_ad_x(s->ludus, 8.0f));
+    _servatum_claudere(s);
+
+    CREDO_GRADUS("statio et nummus remoti, nummus novus");
+    CREDO_AEQUALIS_I32(_servatum_aperire(s, SERVATA_INITIUM
+        "<res id=\"na\" genus=\"nummus\" x=\"3\" y=\"9\"/>"
+        "<res id=\"nc\" genus=\"nummus\" x=\"4\" y=\"9\"/>"
+        SERVATA_FINIS), LUDUS_SERVATUS_CAMPUS_MUTATUS);
+    CREDO_AEQUALIS_I32(s->ludus->nummi, I);
+    CREDO_AEQUALIS_I32(s->ludus->nummorum, II);
+    CREDO_VERUM(s->ludus->captae[III]);
+    CREDO_FALSUM(s->ludus->captae[IV]);
+    CREDO_VERUM(_ad_x(s->ludus, 0.0f));
+    CREDO_VERUM(_servatum_scribere(s));
+    _servatum_claudere(s);
+
+    CREDO_GRADUS("nummus renominatus: alius est");
+    CREDO_AEQUALIS_I32(_servatum_aperire(s, SERVATA_INITIUM
+        "<res id=\"nx\" genus=\"nummus\" x=\"3\" y=\"9\"/>"
+        SERVATA_STATIO SERVATA_FINIS), LUDUS_SERVATUS_CAMPUS_MUTATUS);
+    CREDO_AEQUALIS_I32(s->ludus->nummi, ZEPHYRUM);
+    CREDO_VERUM(_ad_x(s->ludus, 8.0f));
+    CREDO_VERUM(_servatum_scribere(s));
+    _servatum_claudere(s);
+
+    CREDO_GRADUS("statio nunc nummus: ab initio");
+    (vacuum)_servatum_aperire(s, SERVATA_INITIUM
+        "<res id=\"st\" genus=\"nummus\" x=\"8\" y=\"9\"/>"
+        SERVATA_FINIS);
+    CREDO_VERUM(_ad_x(s->ludus, 0.0f));
+    CREDO_AEQUALIS_I32(s->ludus->nummi, ZEPHYRUM);
+    _servatum_claudere(s);
+
+    CREDO_GRADUS("campus vetus rediit: omnia ut fuerant");
+    (vacuum)_servatum_aperire(s, SERVATA_INITIUM SERVATA_NUMMI
+        SERVATA_STATIO SERVATA_FINIS);
+    CREDO_AEQUALIS_I32(s->ludus->nummi, II);
+    CREDO_VERUM(_ad_x(s->ludus, 8.0f));
+
+    CREDO_GRADUS("editio revocata: nummi et statio recoluntur");
+    captae[ZEPHYRUM]       = s->ludus->captae[III];
+    captae[I]              = s->ludus->captae[IV];
+    s->ludus->captae[III]  = FALSUM;
+    s->ludus->nummi        = I;
+    s->ludus->statio       = s->ludus->campus->initium;
+    saltator_servata_recolere(&s->servata, s->ludus);
+    CREDO_VERUM(captae[ZEPHYRUM] && captae[I]);
+    CREDO_AEQUALIS_I32(s->ludus->nummi, II);
+    CREDO_VERUM(s->ludus->captae[III]);
+    CREDO_AEQUALIS_I32(s->ludus->campus->res[s->ludus->statio].genus,
+        SALTATOR_STATIO);
+
+    CREDO_GRADUS("ab initio: nummi vacantur, quod iterum captum manet");
+    saltator_ludus_incipere(s->ludus, s->ludus->campus, &s->mores);
+    saltator_servata_iterare(&s->servata);
+    s->ludus->captae[IV]  = VERUM;
+    s->ludus->nummi       = I;
+    CREDO_VERUM(_servatum_scribere(s));
+    _servatum_claudere(s);
+    (vacuum)_servatum_aperire(s, SERVATA_INITIUM SERVATA_NUMMI
+        SERVATA_STATIO SERVATA_FINIS);
+    CREDO_AEQUALIS_I32(s->ludus->nummi, I);
+    CREDO_VERUM(s->ludus->captae[IV] && !s->ludus->captae[III]);
+    CREDO_VERUM(_ad_x(s->ludus, 0.0f));
+
+    CREDO_GRADUS("perfectus: iterum ab initio, victoria numerata");
+    s->ludus->vicit = VERUM;
+    CREDO_VERUM(_servatum_scribere(s));
+    CREDO_VERUM(_servatum_scribere(s));
+    _servatum_claudere(s);
+    (vacuum)_servatum_aperire(s, SERVATA_INITIUM SERVATA_NUMMI
+        SERVATA_STATIO SERVATA_FINIS);
+    CREDO_AEQUALIS_I32(s->ludus->nummi, ZEPHYRUM);
+    CREDO_FALSUM(s->ludus->vicit);
+    CREDO_VERUM(_servatum_scribere(s));
+    _servatum_claudere(s);
+    CREDO_CHORDA_AEQUALIS_LITERIS(saltator_servata_inspicere(s->via,
+        c->piscina).index.summa, "p   coins 0/2   falls 0   won 1x");
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "sonus", _sectio_sonus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "campus", _sectio_campus, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -711,6 +914,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "ludus", _sectio_ludus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "acta", _sectio_acta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "editio", _sectio_editio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "servata", _sectio_servata, NIHIL, NIHIL, NIHIL, NIHIL },
     { "constitutio", _sectio_constitutio, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

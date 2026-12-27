@@ -286,6 +286,31 @@ saltator_ludus_gradum_ponere (
 }
 
 vacuum
+saltator_ludus_restituere (
+    SaltatorLudus* ludus,
+     constans b32* captae,
+              i32  statio,
+              i32  gradus,
+              i32  mortes)
+{
+    constans SaltatorCampus* campus = ludus->campus;
+                        i32  k;
+
+    ludus->nummi = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < campus->numerus; k++)
+    {
+        ludus->captae[k] = captae[k]
+            && campus->res[k].genus == SALTATOR_NUMMUS;
+        ludus->nummi += ludus->captae[k] ? I : ZEPHYRUM;
+    }
+    ludus->statio = statio < campus->numerus ? statio
+        : campus->initium;
+    ludus->mortes = mortes;
+    saltator_ludus_gradum_ponere(ludus, gradus);
+    _resurgere(ludus);
+}
+
+vacuum
 saltator_ludus_rei_locus (
     constans SaltatorLudus* ludus,
                        i32  index,

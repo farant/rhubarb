@@ -10,6 +10,8 @@
  *                [-acta VIA] [-inscribe VIA]
  *                [-fixus] [-occulta] [-quadra N] [-capturae A,B,C]
  *                [-basis VIA] [-rogationes 0|1] [-editio]
+ *                [-loculus 1..3] [-servata DIRECTORIUM]
+ *                [-sine-servatis]
  *   bin/saltator -viam VIA       viam ad metam quaerere et inscribere
  *   bin/saltator -rogare VERBA   ludum currentem rogare
  *
@@ -24,6 +26,13 @@
  * eas quoque ferunt, et campus lectus iuxta ea ponitur (VIA.stml), quo
  * cursus idem iterari potest:
  *   bin/saltator -fixus -campus VIA.stml -acta VIA
+ *
+ * LUDI SERVATI: loculi tres, plagula una per loculum
+ * (saltator_servata.h), initio eliguntur; -loculus electionem
+ * praeterit. Servatur ad stationem, in victoria, ante editionem, in
+ * exitu. Iacent in DOMUS/.rhubarb/servata/saltator aut in
+ * directorio dato. Cursus certi (-fixus, -acta, -inscribe) numquam
+ * servata tangunt; -occulta et -quadra solum si directorium datur.
  *
  * -fixus: quadrum quodque gradus unus est, claves negleguntur, nihil
  * exspectatur: cursus iteratus idem est. Sine -quadra cum actis finit.
@@ -41,6 +50,7 @@
 #include "constitutio_additamenta.h"
 #include "delineare_mandata.h"
 #include "filum.h"
+#include "hora_hybrida.h"
 #include "horologium_ludi.h"
 #include "lectiones.h"
 #include "piscina.h"
@@ -54,6 +64,7 @@
 #include "saltator_ludus.h"
 #include "saltator_mores.h"
 #include "saltator_pictura.h"
+#include "saltator_servata.h"
 #include "saltator_sonus.h"
 #include "saltator_via.h"
 #include "statua_glb.h"
@@ -75,6 +86,8 @@ externus constans ProvenientiaRelatio provenientia_saltator;
  * ludi a fenestra pendeat (XVI:IX, mores ordinarii) */
 #define DIMIDIUM_VISUS        10.0f
 #define GRADUS_PER_QUADRUM    V
+#define SERVATORUM_SEDES      ".rhubarb/servata/saltator"
+#define NUNTII_QUADRA         CCC
 #define TABULAE_LATITUDO      320u
 #define TABULAE_ALTITUDO      180u
 
@@ -90,6 +103,9 @@ nomen structura {
     constans character* rogare;
     constans character* capturae;
     constans character* basis;
+    constans character* servata;       /* directorium */
+                   i32  loculus;       /* I ..; 0: eligatur */
+                   b32  sine_servatis;
                    i32  latitudo;
                    i32  altitudo;
                    i32  quadra;
@@ -126,6 +142,16 @@ nomen structura {
      TabulaPixelorum* scriptura;
      QuadrorumCensus  census;
                  b32  pausa;
+                 b32  servatur;      /* loculi adhibentur */
+                 b32  eligitur;      /* index loculorum patet */
+                 b32  editus;        /* campus hoc cursu */
+                 i32  loculus;       /* ab ZEPHYRUM */
+                 i32  seponendus;    /* I + loculus, R semel pressa */
+           character  sedes[VIAE_MAXIMAE];
+LudusServatusNotitia  loculi[SALTATOR_LOCULI];
+     SaltatorServata  servata;
+           character  nuntius[C];
+                 i32  nuntius_quadra;
                  b32  exeundum;
                  b32  fractum;
                  i32  quadra;
@@ -146,7 +172,8 @@ _usus (vacuum)
         "                [-fixus] [-occulta] [-quadra N]\n"
         "                [-capturae A,B,C] [-basis PATH]\n"
         "                [-rogationes 0|1] [-editio]\n"
-        "                [-volume 0..100]\n"
+        "                [-volume 0..100] [-loculus 1..3]\n"
+        "                [-servata DIR] [-sine-servatis]\n"
         "       saltator -viam FILE\n"
         "       saltator -rogare WORDS\n");
     redde II;
@@ -162,7 +189,7 @@ _textus_optionis (
                    structura {
         constans character*  titulus;
         constans character** locus;
-    } tabula[IX];
+    } tabula[X];
     i32 k;
 
     tabula[ZEPHYRUM].titulus  = "-campus";
@@ -183,7 +210,9 @@ _textus_optionis (
     tabula[VII].locus         = &o->capturae;
     tabula[VIII].titulus      = "-basis";
     tabula[VIII].locus        = &o->basis;
-    per (k = ZEPHYRUM; k < IX; k++)
+    tabula[IX].titulus        = "-servata";
+    tabula[IX].locus          = &o->servata;
+    per (k = ZEPHYRUM; k < X; k++)
     {
         si (strcmp(titulus, tabula[k].titulus) == ZEPHYRUM)
         {
@@ -220,6 +249,12 @@ _numerus_optionis (
         latitudo   = atoi(valor);
         o->quadra  = (i32)latitudo;
         redde latitudo > ZEPHYRUM;
+    }
+    si (strcmp(titulus, "-loculus") == ZEPHYRUM)
+    {
+        latitudo    = atoi(valor);
+        o->loculus  = (i32)latitudo;
+        redde latitudo >= I && latitudo <= SALTATOR_LOCULI;
     }
     si (strcmp(titulus, "-volume") == ZEPHYRUM)
     {
@@ -270,6 +305,10 @@ _optiones_legere (
         {
             o->editio = VERUM;
         }
+        alioquin si (strcmp(argv[k], "-sine-servatis") == ZEPHYRUM)
+        {
+            o->sine_servatis = VERUM;
+        }
         alioquin si (strcmp(argv[k], "-sine-rebus") == ZEPHYRUM)
         {
             o->sine_rebus = VERUM;
@@ -285,6 +324,13 @@ _optiones_legere (
             fprintf(stderr, "saltator: %s ?\n", argv[k]);
             redde FALSUM;
         }
+    }
+    si (   (o->servata || o->loculus > ZEPHYRUM)
+        && (o->fixus || o->acta || o->inscribe || o->sine_servatis))
+    {
+        fprintf(stderr, "saltator: -fixus, -acta, -inscribe and"
+            " -sine-servatis run without saved games\n");
+        redde FALSUM;
     }
     redde VERUM;
 }
@@ -308,7 +354,8 @@ _tabulam_parare (
     cursus->mores   = saltator_mores_ordinarii();
     cursus->tabula  = constitutio_creare(cursus->piscina);
     si (   !cursus->tabula || !saltator_constitutio_instituere(
-        cursus->tabula, &cursus->mores, &causa))
+        cursus->tabula, &cursus->mores, &causa)
+        || !saltator_servata_declarare(cursus->tabula, &causa))
     {
         redde FALSUM;
     }
@@ -469,6 +516,241 @@ _incipere (
 
 
 /* ==================================================
+ * Ludi servati
+ * ================================================== */
+
+interior vacuum
+_nuntiare (
+                 Cursus* cursus,
+     constans character* textus)
+{
+    sprintf(cursus->nuntius, "%.90s", textus);
+    cursus->nuntius_quadra = NUNTII_QUADRA;
+}
+
+interior vacuum
+_viam_loculi (
+    constans Cursus* cursus,
+                i32  loculus,
+          character* via)
+{
+    sprintf(via, "%.900s/%u.ludus", cursus->sedes, loculus + I);
+}
+
+interior vacuum
+_loculos_inspicere (
+    Cursus* cursus)
+{
+    character via[VIAE_MAXIMAE];
+          i32 k;
+
+    per (k = ZEPHYRUM; k < SALTATOR_LOCULI; k++)
+    {
+        _viam_loculi(cursus, k, via);
+        cursus->loculi[k] = saltator_servata_inspicere(via,
+            cursus->piscina);
+    }
+}
+
+/* FALSUM: servata non adhibentur */
+interior b32
+_servata_parare (
+               Cursus* cursus,
+    constans Optiones* o)
+{
+    constans character* domus;
+
+    si (   o->sine_servatis || o->fixus || o->acta || o->inscribe
+        || (!o->servata && (o->occulta || o->quadra > ZEPHYRUM)))
+    {
+        redde FALSUM;
+    }
+    si (o->servata)
+    {
+        sprintf(cursus->sedes, "%.900s", o->servata);
+        redde VERUM;
+    }
+    domus = lectiones_ambitus("HOME");
+    domus = domus && domus[ZEPHYRUM] ? domus
+        : lectiones_ambitus("USERPROFILE");
+    si (!domus || !domus[ZEPHYRUM])
+    {
+        fprintf(stderr, "saltator: no home folder, playing without"
+            " saved games\n");
+        redde FALSUM;
+    }
+    sprintf(cursus->sedes, "%.800s/%s", domus, SERVATORUM_SEDES);
+    redde VERUM;
+}
+
+interior constans character*
+_status_verba (
+    LudusServatusStatus status)
+{
+    commutatio (status)
+    {
+        casus LUDUS_SERVATUS_VACUUS:
+            redde "new game";
+        casus LUDUS_SERVATUS_BONUS:
+            redde "saved game";
+        casus LUDUS_SERVATUS_OCCUPATUS:
+            redde "in use by another copy of the game";
+        casus LUDUS_SERVATUS_NOVIOR:
+            redde "saved by a newer version of the game";
+        casus LUDUS_SERVATUS_ALIENUS:
+            redde "belongs to another game";
+        casus LUDUS_SERVATUS_LAESUS:
+            redde "damaged";
+        casus LUDUS_SERVATUS_INACCESSUS:
+        ordinarius:
+            redde "cannot be read or written";
+    }
+}
+
+/* servatum prius manet si non succedit; ludus pergit */
+interior vacuum
+_progressum_servare (
+    Cursus* cursus)
+{
+    ConstitutioCausa causa;
+
+    si (!cursus->servata.s)
+    {
+        redde;
+    }
+    strcpy(causa.textus, "?");
+    si (!saltator_servata_scribere(&cursus->servata, &cursus->ludus,
+        saltator_editio_textus(&cursus->editio), cursus->editus,
+        (s64)hora_hybrida_physica(), &causa))
+    {
+        fprintf(stderr, "saltator: not saved: %s\n", causa.textus);
+        _nuntiare(cursus, "Could not save. Is the disk full?");
+    }
+}
+
+/* index clauditur solum si loculus aperitur */
+interior b32
+_loculum_eligere (
+    Cursus* cursus,
+       i32  loculus)
+{
+    LudusServatusNotitia notitia;
+     LudusServatusCampus campus;
+               character via[VIAE_MAXIMAE];
+               character textus[C];
+                     i32 seposita;
+
+    cursus->loculus = loculus;
+    _viam_loculi(cursus, loculus, via);
+    si (!saltator_servata_aperire(&cursus->servata, via,
+        cursus->via_campi, cursus->tabula, cursus->piscina, &notitia))
+    {
+        cursus->loculi[loculus] = notitia;
+        sprintf(textus, "Slot %u: %.70s", loculus + I, _status_verba(
+            notitia.status));
+        _nuntiare(cursus, textus);
+        redde FALSUM;
+    }
+    campus = saltator_servata_legere(&cursus->servata, &cursus->ludus,
+        saltator_editio_textus(&cursus->editio));
+    saltator_visus_capere(&cursus->ludus, &cursus->prior);
+    cursus->eligitur        = FALSUM;
+    cursus->nuntius_quadra  = ZEPHYRUM;
+    seposita = xar_numerus(constitutio_acta_suspensa(
+        ludus_servatus_acta(cursus->servata.s), cursus->piscina));
+    si (seposita > ZEPHYRUM)
+    {
+        _nuntiare(cursus, "Progress of a missing plugin is kept"
+            " aside");
+        imprimere("saltator: %u saved changes kept aside for missing"
+            " plugins\n", seposita);
+    }
+    alioquin si (campus == LUDUS_SERVATUS_CAMPUS_MUTATUS)
+    {
+        _nuntiare(cursus, "This level changed since you saved");
+    }
+    redde VERUM;
+}
+
+/* loculus vacatur; plagula eius iuxta manet */
+interior vacuum
+_loculum_seponere (
+    Cursus* cursus)
+{
+    character via[VIAE_MAXIMAE];
+    character textus[C];
+       chorda nova;
+          i32 k = cursus->loculus;
+
+    si (cursus->loculi[k].status == LUDUS_SERVATUS_VACUUS)
+    {
+        redde;
+    }
+    si (cursus->seponendus != k + I)
+    {
+        cursus->seponendus = k + I;
+        sprintf(textus, "R again empties slot %u (the file is kept)",
+            k + I);
+        _nuntiare(cursus, textus);
+        redde;
+    }
+    cursus->seponendus = ZEPHYRUM;
+    _viam_loculi(cursus, k, via);
+    si (!ludus_servatus_seponere(via, cursus->piscina, &nova))
+    {
+        _nuntiare(cursus, "The slot is in use or cannot be changed");
+        redde;
+    }
+    imprimere("saltator: the old save is now %.*s\n",
+        (integer)nova.mensura, (constans character*)nova.datum);
+    _loculos_inspicere(cursus);
+    _nuntiare(cursus, "Slot emptied");
+}
+
+/* claves dum index patet */
+interior vacuum
+_electionem_curare (
+    Cursus* cursus)
+{
+    Ligamina* l        = &cursus->fenestra.ligamina;
+         i32  k;
+         b32  electus  = FALSUM;
+
+    si (   ligamina_ictum(l, SALTATOR_ACTIO_DEORSUM)
+        && cursus->loculus + I < SALTATOR_LOCULI)
+    {
+        cursus->loculus++;
+        cursus->seponendus = ZEPHYRUM;
+    }
+    si (   ligamina_ictum(l, SALTATOR_ACTIO_SURSUM)
+        && cursus->loculus > ZEPHYRUM)
+    {
+        cursus->loculus--;
+        cursus->seponendus = ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < SALTATOR_LOCULI; k++)
+    {
+        si (ligamina_ictum(l, SALTATOR_ACTIO_LOCULUS_I + k))
+        {
+            cursus->loculus  = k;
+            electus          = VERUM;
+        }
+    }
+    si (ligamina_ictum(l, SALTATOR_ACTIO_ITERUM))
+    {
+        _loculum_seponere(cursus);
+    }
+    si (ligamina_ictum(l, SALTATOR_ACTIO_ELIGE) || electus)
+    {
+        (vacuum)_loculum_eligere(cursus, cursus->loculus);
+    }
+    /* ne idem ictus post electionem salire iubeat */
+    (vacuum)ligamina_ictum(l, SALTATOR_ACTIO_SALTUS);
+    (vacuum)ligamina_ictum(l, SALTATOR_ACTIO_PAUSA);
+}
+
+
+/* ==================================================
  * Editio
  * ================================================== */
 
@@ -495,6 +777,8 @@ _edere (
 {
     constans SaltatorCampus* campus;
 
+    /* quod nunc captum est editione revocata redire possit */
+    _progressum_servare(cursus);
     si (!saltator_editio_facere(&cursus->editio, linea))
     {
         _editionem_notare(cursus, linea, cursus->editio.causa);
@@ -502,6 +786,11 @@ _edere (
     }
     campus     = saltator_editio_campus(&cursus->editio);
     *sublatus  = saltator_ludus_campum_mutare(&cursus->ludus, campus);
+    si (cursus->servata.s)
+    {
+        saltator_servata_recolere(&cursus->servata, &cursus->ludus);
+    }
+    cursus->editus = VERUM;
     cursus->fractum = cursus->fractum
         || !saltator_pictura_campum_mutare(cursus->pictura,
             cursus->fenestra.pro.sp, campus);
@@ -714,7 +1003,66 @@ _respondere_exitum (
     sprintf(responsum, "ok\n");
 }
 
+interior vacuum
+_respondere_servatum (
+                vacuum* datum,
+    constans character* argumentum,
+             character* responsum,
+                   i32  capacitas)
+{
+    Cursus* cursus  = (Cursus*)datum;
+       i32  n       = ZEPHYRUM;
+       i32  k;
+
+    (vacuum)argumentum;
+    (vacuum)capacitas;
+    si (!cursus->servatur)
+    {
+        sprintf(responsum, "no saved games in this run\n");
+        redde;
+    }
+    si (!cursus->eligitur)
+    {
+        sprintf(responsum, "playing slot %u, %u saved changes\n",
+            cursus->loculus + I, constitutio_acta_numerus(
+            ludus_servatus_acta(cursus->servata.s)));
+        redde;
+    }
+    per (k = ZEPHYRUM; k < SALTATOR_LOCULI; k++)
+    {
+        constans LudusServatusNotitia* l = &cursus->loculi[k];
+
+        n += (i32)sprintf(responsum + n, "%s%u %s: %.*s\n",
+            k == cursus->loculus ? "> " : "  ", k + I,
+            _status_verba(l->status), (integer)l->index.summa.mensura,
+            (constans character*)l->index.summa.datum);
+    }
+}
+
+interior vacuum
+_respondere_electionem (
+                vacuum* datum,
+    constans character* argumentum,
+             character* responsum,
+                   i32  capacitas)
+{
+    Cursus* cursus  = (Cursus*)datum;
+   integer  k       = atoi(argumentum);
+
+    (vacuum)capacitas;
+    si (!cursus->eligitur || k < I || k > SALTATOR_LOCULI)
+    {
+        sprintf(responsum, "error: %s\n", cursus->eligitur
+            ? "a slot from 1 to 3" : "the slot list is not open");
+        redde;
+    }
+    sprintf(responsum, "%s\n", _loculum_eligere(cursus, (i32)k - I)
+        ? "ok" : cursus->nuntius);
+}
+
 hic_manens constans RogatioVerbum VERBA[] = {
+    { "servatum", FALSUM, "servatum", _respondere_servatum },
+    { "elige", VERUM, "elige LOCULUS", _respondere_electionem },
     { "status", FALSUM, "status", _respondere_statum },
     { "res", VERUM, "res ID", _respondere_res },
     { "res", FALSUM, "res", _respondere_res },
@@ -783,6 +1131,35 @@ _scribere (
 }
 
 interior vacuum
+_loculos_pingere (
+    Cursus* cursus)
+{
+    character textus[C];
+          i32 k;
+
+    _scribere(cursus, XXX, VERUM, "Choose a saved game");
+    per (k = ZEPHYRUM; k < SALTATOR_LOCULI; k++)
+    {
+        constans LudusServatusNotitia* l = &cursus->loculi[k];
+                                  b32  bonus = l->status
+                                      == LUDUS_SERVATUS_BONUS
+                                      && l->index.summa.mensura
+                                      > ZEPHYRUM;
+
+        sprintf(textus, "%s%u  %.*s", k == cursus->loculus ? "> "
+            : "  ", k + I, bonus && l->index.summa.mensura < XLVI
+            ? (integer)l->index.summa.mensura : XLVI, bonus
+            ? (constans character*)l->index.summa.datum
+            : _status_verba(l->status));
+        _scribere(cursus, L + k * XV, FALSUM, textus);
+    }
+    _scribere(cursus, CV, VERUM,
+        "Up Down or 1 2 3 choose   Space plays");
+    _scribere(cursus, CXVIII, VERUM,
+        "R empties a slot   Q quits");
+}
+
+interior vacuum
 _scripturam_pingere (
     Cursus* cursus)
 {
@@ -791,10 +1168,19 @@ _scripturam_pingere (
                  character  textus[C];
 
     tabula_pixelorum_vacare(cursus->scriptura, ZEPHYRUM);
+    si (cursus->nuntius_quadra > ZEPHYRUM)
+    {
+        cursus->nuntius_quadra--;
+        _scribere(cursus, CXL, VERUM, cursus->nuntius);
+    }
     sprintf(textus, "Coins %u/%u   Falls %u   Time %u.%u", l->nummi,
         l->nummorum, l->mortes, l->gradus / LX, l->gradus % LX / VI);
     _scribere(cursus, V, FALSUM, textus);
-    si (l->vicit)
+    si (cursus->eligitur)
+    {
+        _loculos_pingere(cursus);
+    }
+    alioquin si (l->vicit)
     {
         _scribere(cursus, LX, VERUM, "You made it!  R plays again");
     }
@@ -878,6 +1264,7 @@ _gradum_agere (
     SaltatorVoluntas  v;
                  b32  dantur = VERUM;
                  b32  sublatus;
+                 i32  vexilla;
   constans character* linea;
 
     memset(&v, ZEPHYRUM, magnitudo(v));
@@ -923,8 +1310,12 @@ _gradum_agere (
         cursus->ludus.mores = cursus->mores;
     }
     saltator_visus_capere(&cursus->ludus, &cursus->prior);
-    saltator_sonum_gradui(&cursus->sonus, &cursus->ludus,
-        saltator_ludus_gradi(&cursus->ludus, &v, DIMIDIUM_VISUS));
+    vexilla = saltator_ludus_gradi(&cursus->ludus, &v, DIMIDIUM_VISUS);
+    saltator_sonum_gradui(&cursus->sonus, &cursus->ludus, vexilla);
+    si (vexilla & (SALTATOR_STETIT | SALTATOR_VICIT))
+    {
+        _progressum_servare(cursus);
+    }
     redde VERUM;
 }
 
@@ -939,6 +1330,12 @@ _iussa_curare (
     {
         redde FALSUM;
     }
+    si (cursus->eligitur)
+    {
+        f->focus_amissus = FALSUM;
+        _electionem_curare(cursus);
+        redde !ligamina_ictum(&f->ligamina, SALTATOR_ACTIO_EXI);
+    }
     si (f->focus_amissus)
     {
         f->focus_amissus  = FALSUM;
@@ -952,6 +1349,7 @@ _iussa_curare (
     si (ligamina_ictum(&f->ligamina, SALTATOR_ACTIO_ITERUM))
     {
         _incipere(cursus);
+        saltator_servata_iterare(&cursus->servata);
     }
     si (   ligamina_ictum(&f->ligamina, SALTATOR_ACTIO_EXI)
         && cursus->pausa)
@@ -1013,7 +1411,7 @@ _ansa_vera (
                 (Mora)horologium_ludi_mora(&cursus->tempus));
             perge;
         }
-        si (cursus->pausa)
+        si (cursus->pausa || cursus->eligitur)
         {
             aequi.reliquum  = ZEPHYRUM;
             gradus          = ZEPHYRUM;
@@ -1027,7 +1425,7 @@ _ansa_vera (
             (vacuum)_gradum_agere(cursus);
         }
         saltator_sonum_curare(&cursus->sonus, ms);
-        _pingere(cursus, cursus->pausa ? 1.0f
+        _pingere(cursus, cursus->pausa || cursus->eligitur ? 1.0f
             : gradus_aequi_pars(&aequi));
         rogationes_curare(&cursus->rogationes);
         cursus->quadra++;
@@ -1110,6 +1508,16 @@ _ludere (
     }
     alioquin
     {
+        cursus->servatur = _servata_parare(cursus, o);
+        si (cursus->servatur)
+        {
+            cursus->eligitur = VERUM;
+            _loculos_inspicere(cursus);
+            si (o->loculus > ZEPHYRUM)
+            {
+                (vacuum)_loculum_eligere(cursus, o->loculus - I);
+            }
+        }
         si (o->rogationes)
         {
             _portum_aperire(cursus);
@@ -1120,6 +1528,8 @@ _ludere (
             imprimere("saltator: no sound\n");
         }
         _ansa_vera(cursus, o);
+        _progressum_servare(cursus);
+        saltator_servata_claudere(&cursus->servata);
         saltator_sonum_claudere(&cursus->sonus);
         si (cursus->sonus.ambiens.apex > 0.0f)
         {

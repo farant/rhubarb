@@ -23,6 +23,11 @@ nomen enumeratio {
     SALTATOR_ACTIO_PAUSA,
     SALTATOR_ACTIO_ITERUM,
     SALTATOR_ACTIO_EXI,
+    SALTATOR_ACTIO_SURSUM,       /* in indice loculorum */
+    SALTATOR_ACTIO_ELIGE,
+    SALTATOR_ACTIO_LOCULUS_I,    /* tres continuae */
+    SALTATOR_ACTIO_LOCULUS_II,
+    SALTATOR_ACTIO_LOCULUS_III,
     SALTATOR_ACTIONES
 } SaltatorActio;
 

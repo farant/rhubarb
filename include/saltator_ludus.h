@@ -73,6 +73,17 @@ saltator_ludus_campum_mutare (
               SaltatorLudus* ludus,
     constans SaltatorCampus* campus);
 
+/* post saltator_ludus_incipere: progressum servatum ponere, lusor a
+ * statione resurgit. @captae: per rem campi. @statio extra numerum
+ * rerum: ab initio campi */
+vacuum
+saltator_ludus_restituere (
+    SaltatorLudus* ludus,
+     constans b32* captae,
+              i32  statio,
+              i32  gradus,
+              i32  mortes);
+
 /* locus rei nunc: medium x et pes (vectores moventur) */
 vacuum
 saltator_ludus_rei_locus (
