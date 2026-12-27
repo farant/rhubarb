@@ -1415,6 +1415,133 @@ _sectio_arbores_copiae (
      * FORAMEN LENE
      * ================================================== */
 
+/* HORIZON: copia cum mensura lata; materiae horizontis, silva in
+ * textura obscurata */
+interior vacuum
+_sectio_horizon (
+    CredoContextus* c)
+{
+    Piscina* piscina = piscina_generare_dynamicum("longinqua horizon",
+        (memoriae_index)IV * MXXIV * MXXIV);
+               TerrenumRegio r = terrenum_regio(II,
+                   TERRENUM_PLAGA_PINETUM);
+    TerrenumLonginquaMensura  m;
+           TerrenumLonginqua* t;
+           TerrenumLonginqua* ordinaria;
+                StatuaLocata  locatae[XVI];
+                         i32  k;
+                         i32  horizontis  = ZEPHYRUM;
+                         i32  longinquae  = ZEPHYRUM;
+                         f32  x_minimum   = 1.0e9f;
+                         f32  x_maximum   = -1.0e9f;
+                         f32  obscura     = 0.0f;
+                         f32  clara       = 0.0f;
+                         s32  obscurae    = ZEPHYRUM;
+                         s32  clarae      = ZEPHYRUM;
+
+    (vacuum)c;
+    CREDO_NECESSE (piscina != NIHIL);
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    m.latus       = 1024.0f;
+    m.facies      = XVI;
+    m.pixela      = XXXII;
+    m.demissio    = 4.0f;
+    m.horizontis  = VERUM;
+
+    CREDO_GRADUS ("mensura prava reicitur");
+    CREDO_NIHIL (terrenum_longinqua_creare_mensura(&r, I, piscina,
+        NIHIL));
+    m.latus = 0.0f;
+    CREDO_NIHIL (terrenum_longinqua_creare_mensura(&r, I, piscina, &m));
+    m.latus   = 1024.0f;
+    m.facies  = ZEPHYRUM;
+    CREDO_NIHIL (terrenum_longinqua_creare_mensura(&r, I, piscina, &m));
+    m.facies = XVI;
+    m.pixela = ZEPHYRUM;
+    CREDO_NIHIL (terrenum_longinqua_creare_mensura(&r, I, piscina, &m));
+    m.pixela = XXXII;
+    CREDO_VERUM (terrenum_longinqua_latus(NIHIL) == 0.0f);
+
+    CREDO_GRADUS ("tessera horizontis: latus datum, circa punctum,"
+        " materiae horizontis non longinquae");
+    t = terrenum_longinqua_creare_mensura(&r, I, piscina, &m);
+    CREDO_NECESSE (t != NIHIL);
+    CREDO_VERUM (terrenum_longinqua_latus(t) == 1024.0f);
+    CREDO_AEQUALIS_I32 (terrenum_longinqua_curare(t, 1500.0f, -200.0f),
+        I);
+    CREDO_VERUM (terrenum_longinqua_vivit(t, I, -I));
+    CREDO_AEQUALIS_I32 (terrenum_longinqua_locatas(t, locatae, XVI), I);
+    {
+        constans Statua* s = locatae[ZEPHYRUM].statua;
+         constans Imago* imago;
+
+        CREDO_NECESSE (s != NIHIL && s->texturarum > ZEPHYRUM);
+        per (k = ZEPHYRUM; k < s->materiarum; k++)
+        {
+            horizontis += s->materiae[k].horizontis ? I : ZEPHYRUM;
+            longinquae += s->materiae[k].longinqua ? I : ZEPHYRUM;
+        }
+        per (k = ZEPHYRUM; k < s->verticum; k++)
+        {
+            f32 x = s->positiones[k * III];
+
+            x_minimum = x < x_minimum ? x : x_minimum;
+            x_maximum = x > x_maximum ? x : x_maximum;
+        }
+        CREDO_AEQUALIS_I32 (horizontis, s->materiarum);
+        CREDO_AEQUALIS_I32 (longinquae, ZEPHYRUM);
+        CREDO_VERUM (x_minimum >= 1023.0f && x_minimum <= 1025.0f);
+        CREDO_VERUM (x_maximum >= 2047.0f && x_maximum <= 2049.0f);
+
+        CREDO_GRADUS ("silva in textura: texela in silva densa"
+            " obscuriora quam extra silvam");
+        imago = &s->texturae[ZEPHYRUM];
+        per (k = ZEPHYRUM; k < imago->latitudo * imago->altitudo; k++)
+        {
+            f32 x = 1024.0f + ((f32)(k % imago->latitudo) + 0.5f)
+                * 1024.0f / (f32)imago->latitudo;
+            f32 z = -1024.0f + ((f32)(k / imago->latitudo) + 0.5f)
+                * 1024.0f / (f32)imago->altitudo;
+            f32 d = terrenum_silva(&r, x, z);
+            f32 v = (f32)imago->pixela[k * IV]
+                + (f32)imago->pixela[k * IV + I]
+                + (f32)imago->pixela[k * IV + II];
+
+            si (d > 0.5f)
+            {
+                obscura += v;
+                obscurae++;
+            }
+            alioquin si (d <= 0.0f)
+            {
+                clara += v;
+                clarae++;
+            }
+        }
+        CREDO_MAIOR_S32 (obscurae, X);
+        CREDO_MAIOR_S32 (clarae, X);
+        CREDO_VERUM (obscura / (f32)obscurae
+            < 0.75f * clara / (f32)clarae);
+    }
+    terrenum_longinqua_destruere(t);
+
+    CREDO_GRADUS ("copia ordinaria: materiae longinquae manent");
+    ordinaria = terrenum_longinqua_creare(&r, I, piscina);
+    CREDO_NECESSE (ordinaria != NIHIL);
+    CREDO_VERUM (terrenum_longinqua_latus(ordinaria)
+        == TERRENUM_LONGINQUA_LATUS);
+    CREDO_AEQUALIS_I32 (terrenum_longinqua_curare(ordinaria, 10.0f,
+        10.0f), I);
+    CREDO_AEQUALIS_I32 (terrenum_longinqua_locatas(ordinaria, locatae,
+        XVI), I);
+    CREDO_VERUM (
+        locatae[ZEPHYRUM].statua->materiae[ZEPHYRUM].longinqua);
+    CREDO_FALSUM (
+        locatae[ZEPHYRUM].statua->materiae[ZEPHYRUM].horizontis);
+    terrenum_longinqua_destruere(ordinaria);
+    piscina_destruere(piscina);
+}
+
 interior vacuum
 _sectio_foramen_lene (
     CredoContextus* c)
@@ -1506,6 +1633,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "arbores", _sectio_arbores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "silvam", _sectio_arbores_copiae, NIHIL, NIHIL, NIHIL,
       NIHIL },
+    { "horizontem", _sectio_horizon, NIHIL, NIHIL, NIHIL, NIHIL },
     { "foramen", _sectio_foramen_lene, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

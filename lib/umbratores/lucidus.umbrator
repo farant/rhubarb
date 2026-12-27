@@ -161,6 +161,8 @@ pixelum f4 pixela (Vertex v)
     f32 pondus;
     f32 sursum;
     f32 signa = propria.tempestas.y;
+    f32 caligo = 0.0;
+    f3  lucidum;
     f4  punctum = f4(v.oculi, 1.0);
     f2  mundi = f2(scalare(quadrum.mundi_x, punctum),
         scalare(quadrum.mundi_z, punctum));
@@ -169,6 +171,19 @@ pixelum f4 pixela (Vertex v)
     f2  tabulae = sectus.xy / sectus.w;
     f2  pixeli = locus_pixeli(tabulae);
 
+    /* RES HORIZONTIS: intra foramen latum evanescit; foramen
+     * propinquum eam non tangit */
+    si (signa > 7.5)
+    {
+        si (foramine_lato_excisum(mundi, pixeli) > 0.5)
+        {
+            excide;
+        }
+        signa = signa - 8.0;
+        caligo = 1.0 - exp(-mensura(v.oculi)
+            * quadrum.horizontis_caligo.w);
+    }
+    alioquin
     /* FORAMEN: res longinqua intus evanescit, res propinqua (non
      * emissiva) extra; in ora tremore pixelorum miscentur */
     si (   (signa > 3.5 || propria.varia.y <= 0.5)
@@ -366,9 +381,15 @@ pixelum f4 pixela (Vertex v)
         0.5 + 0.5 * scalare(n, quadrum.sursum.xyz)) * obscuratio;
     si (quadrum.sol.w <= 0.0)
     {
-        redde f4(albedo * (directa + ambiens), 1.0);
+        lucidum = albedo * (directa + ambiens);
     }
-    redde f4(physica(albedo, n, norma(-v.oculi), incidentia,
-        directa, ambiens, tp.rgb, obscuratio), 1.0);
+    alioquin
+    {
+        lucidum = physica(albedo, n, norma(-v.oculi), incidentia,
+            directa, ambiens, tp.rgb, obscuratio);
+    }
+    /* caligo horizontis: res procul ad colorem caeli eunt */
+    redde f4(misce(lucidum, quadrum.horizontis_caligo.rgb, caligo),
+        1.0);
 }
 

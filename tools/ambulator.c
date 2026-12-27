@@ -357,6 +357,7 @@
                               + ARBORES_LOCATAE_MAXIMAE \
                               + GREX_ANIMALIA_MAXIMA \
                               + TERRENUM_TESSERAE_OPERA_MAXIMA \
+                              + TERRENUM_LONGINQUA_MAXIMAE \
                               + TERRENUM_LONGINQUA_MAXIMAE)
 /* oves: scala ad formam personae (alta II) relata; radius circa
  * personam intra quem greges vivunt */
@@ -551,6 +552,11 @@ nomen structura {
     /* solum sine fine (-terrenum): NIHIL = locus voluminis */
        TerrenumTesserae* tesserae;
       TerrenumLonginqua* longinqua;      /* aut NIHIL */
+      /* HORIZON (orbis-spec gradus IV b): copia altera tesserarum
+       * latissimarum ultra terram longinquam; cum -orbis sola */
+      TerrenumLonginqua* horizon;        /* aut NIHIL */
+                    f32  foramen_horizontis[IV];
+                    s64  longinquae_radius;
                     f32  foramen[IV];    /* ubi tesserae propinquae
                                           * omnes vivunt, LENE: ad
                                           * quadratum vivum passibus
@@ -2652,6 +2658,15 @@ _castella_curare (
     }
 }
 
+/* HORIZON: tesserae MXXIV unitatum, VIII in quamque partem (circa
+ * 8700 unitates); vertices paulum demissi ne cum terra longinqua in
+ * ora foraminis certent */
+#define HORIZONTIS_LATUS     1024.0f
+#define HORIZONTIS_RADIUS    VIII
+#define HORIZONTIS_DEMISSIO  4.0f
+/* distantia qua caligo horizontis LXIII centesimas tollit */
+#define HORIZONTIS_CALIGO    6000.0f
+
 /* FUNDAMENTUM ORBIS (orbis-spec gradus IV): altitudo lata insulae */
 interior f32
 _orbis_fundamentum (
@@ -2742,11 +2757,27 @@ _terrenum_parare (
          * gradus I); deest: ambulator sine ea pergit */
         cursus->longinqua = terrenum_longinqua_creare(&regio,
             (i32)optiones->longinqua, cursus->piscina);
+        cursus->longinquae_radius = optiones->longinqua;
         terrenum_longinqua_dimissionem_ponere(cursus->longinqua,
             _tessera_dimissa, cursus);
         ambulator_castella_longe_parare(&cursus->castella,
             cursus->longinqua, &regio, (i32)optiones->longinqua,
             (f32)optiones->initium_x, (f32)optiones->initium_z);
+        si (optiones->orbis > ZEPHYRUM)
+        {
+            TerrenumLonginquaMensura m;
+
+            memset(&m, ZEPHYRUM, magnitudo(m));
+            m.latus       = HORIZONTIS_LATUS;
+            m.facies      = XVI;
+            m.pixela      = LXIV;
+            m.demissio    = HORIZONTIS_DEMISSIO;
+            m.horizontis  = VERUM;
+            cursus->horizon = terrenum_longinqua_creare_mensura(&regio,
+                HORIZONTIS_RADIUS, cursus->piscina, &m);
+            terrenum_longinqua_dimissionem_ponere(cursus->horizon,
+                _tessera_dimissa, cursus);
+        }
     }
     _rupem_parare(cursus);
     _limen_spirare(cursus);
@@ -2812,6 +2843,8 @@ _terrenum_parare (
                 cursus->opifices);
             terrenum_longinqua_opifices_ponere(cursus->longinqua,
                 cursus->opifices);
+            terrenum_longinqua_opifices_ponere(cursus->horizon,
+                cursus->opifices);
             imprimere("ambulator: operarii: %u\n",
                 (insignatus integer)operum.operarii);
         }
@@ -2829,10 +2862,12 @@ _terrenum_parare (
     {
         /* oculus ad castellum spectat */
         constans CastellaTerra* t = cursus->castella.castellum;
-                           f32 facies = (f32)(atan2(
-            (f64)t->x - (f64)optiones->initium_x,
-            (f64)t->z - (f64)optiones->initium_z)
-            * 180.0 / (f64)STEREOMETRIA_PI);
+                           f64 d_x = (f64)t->x
+                               - (f64)optiones->initium_x;
+                           f64 d_z = (f64)t->z
+                               - (f64)optiones->initium_z;
+                           f32 facies = (f32)(atan2(d_x, d_z)
+                               * 180.0 / (f64)STEREOMETRIA_PI);
 
         cursus->ambulator.latus.oculi_gyrus = mundus_oculi_gyrus_post(
             facies < 0.0f ? facies + 360.0f : facies);
@@ -4353,6 +4388,20 @@ _terrenum_curare (
         {
             memcpy(cursus->foramen, meta, magnitudo(meta));
         }
+        si (cursus->horizon)
+        {
+            /* horizon circa focum; foramen eius: quadratum tesserarum
+             * longinquarum circa focum, una tessera contractum (ibi
+             * terra longinqua fere semper iam vivit) */
+            f32 radius = ((f32)cursus->longinquae_radius - 0.5f)
+                * TERRENUM_LONGINQUA_LATUS;
+
+            (vacuum)terrenum_longinqua_curare(cursus->horizon, x, z);
+            cursus->foramen_horizontis[ZEPHYRUM]  = x - radius;
+            cursus->foramen_horizontis[I]         = z - radius;
+            cursus->foramen_horizontis[II]        = x + radius;
+            cursus->foramen_horizontis[III]       = z + radius;
+        }
         ms_l                   = fenestra_tempus_ms() - ante;
         cursus->ms_longinquae  += ms_l;
         si (ms_l > cursus->ms_longinquae_maximum)
@@ -4690,6 +4739,8 @@ _scaenam_pingere (
             cursus->locatae + n, TERRENUM_TESSERAE_OPERA_MAXIMA);
         n += terrenum_longinqua_locatas(cursus->longinqua,
             cursus->locatae + n, TERRENUM_LONGINQUA_MAXIMAE);
+        n += terrenum_longinqua_locatas(cursus->horizon,
+            cursus->locatae + n, TERRENUM_LONGINQUA_MAXIMAE);
         n += ambulator_castella_longe_locare(&cursus->castella,
             cursus->locatae + n, CASTELLA_SITUS_LOCI);
         n += pulvis_locare(&cursus->pulvis, cursus->locatae + n,
@@ -4779,6 +4830,13 @@ _scaenam_pingere (
             memcpy(lux.foramen, cursus->foramen,
                 magnitudo(lux.foramen));
             lux.foraminis_ora = cursus->transitus;
+        }
+        si (cursus->horizon && !cursus->scaena)
+        {
+            memcpy(lux.foramen_horizontis, cursus->foramen_horizontis,
+                magnitudo(lux.foramen_horizontis));
+            lux.foraminis_horizontis_ora  = TERRENUM_LONGINQUA_LATUS;
+            lux.horizontis_caligo         = HORIZONTIS_CALIGO;
         }
         si (cursus->acies != ACIES_NULLA)
         {
@@ -5484,6 +5542,8 @@ _finire (
         _terrenum_notare(cursus);
         terrenum_longinqua_destruere(cursus->longinqua);
         cursus->longinqua = NIHIL;
+        terrenum_longinqua_destruere(cursus->horizon);
+        cursus->horizon = NIHIL;
         terrenum_tesserae_destruere(cursus->tesserae);
         /* copia prius (opera pendentia abicit), deinde ordo */
         opifices_destruere(cursus->opifices);
@@ -5501,6 +5561,8 @@ _finire (
     /* sine machina: tesserae hic solvuntur (iam solutae: nihil) */
     terrenum_longinqua_destruere(cursus->longinqua);
     cursus->longinqua = NIHIL;
+    terrenum_longinqua_destruere(cursus->horizon);
+    cursus->horizon = NIHIL;
     terrenum_tesserae_destruere(cursus->tesserae);
     opifices_destruere(cursus->opifices);
     cursus->opifices = NIHIL;
