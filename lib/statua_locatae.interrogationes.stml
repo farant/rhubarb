@@ -1,0 +1,29 @@
+<interrogationes unitas="statua_locatae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw a scene of several models with light and shadows?
+    <responsum symbolum="statua_locatae_scaenam_pingere" via="probationes/probatio_statua_locatae.c">Each
+      frame: statua_locatae_vacare, one statua_locatae_addere per
+      model, statua_locatae_parare, then
+      statua_locatae_scaenam_pingere with camera, rectangle and light.
+      No terrain or world is needed. The test's section "pictura" is
+      the smallest complete example.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a library write many placed models into the scene list without copying?
+    <responsum symbolum="statua_locatae_spatium statua_locatae_capere">Ask
+      statua_locatae_spatium for room, write the placements there, then
+      call statua_locatae_capere with the number written. Until then
+      nothing has been added.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens when the scene list is full?
+    <responsum symbolum="statua_locatae_numeri">Further models are left
+      out and counted in omissae. The list never allocates after it is
+      created. maximus tells the most models any frame held, to choose
+      the capacity by.</responsum>
+  </interrogatio>
+
+</interrogationes>
