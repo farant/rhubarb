@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2178 questions in 518 units · quomodo 1170 · quid 316 · possumne 390 · cur 302</p>
+<p class="nota">2188 questions in 525 units · quomodo 1175 · quid 319 · possumne 391 · cur 303</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -269,6 +269,7 @@
 <li><a href="#librarium_lector">librarium_lector</a> <span class="nota">3</span></li>
 <li><a href="#librarium_visus">librarium_visus</a> <span class="nota">3</span></li>
 <li><a href="#libro_paginarum">libro_paginarum</a> <span class="nota">3</span></li>
+<li><a href="#ligamina">ligamina</a> <span class="nota">2</span></li>
 <li><a href="#ludus_fenestra">ludus_fenestra</a> <span class="nota">8</span></li>
 <li><a href="#machina">machina</a> <span class="nota">3</span></li>
 <li><a href="#macho">macho</a> <span class="nota">3</span></li>
@@ -314,6 +315,8 @@
 <li><a href="#mundus">mundus</a> <span class="nota">11</span></li>
 <li><a href="#mundus_latus">mundus_latus</a> <span class="nota">10</span></li>
 <li><a href="#mundus_locus">mundus_locus</a> <span class="nota">4</span></li>
+<li><a href="#mundus_lusor">mundus_lusor</a> <span class="nota">2</span></li>
+<li><a href="#mundus_lusor_constitutio">mundus_lusor_constitutio</a> <span class="nota">1</span></li>
 <li><a href="#mundus_mappa">mundus_mappa</a> <span class="nota">2</span></li>
 <li><a href="#mundus_oculus">mundus_oculus</a> <span class="nota">3</span></li>
 <li><a href="#mundus_ostia">mundus_ostia</a> <span class="nota">4</span></li>
@@ -382,6 +385,7 @@
 <li><a href="#praeconium">praeconium</a> <span class="nota">6</span></li>
 <li><a href="#praeconium_cantus">praeconium_cantus</a> <span class="nota">2</span></li>
 <li><a href="#processus">processus</a> <span class="nota">1</span></li>
+<li><a href="#proscaenium">proscaenium</a> <span class="nota">2</span></li>
 <li><a href="#provenientia">provenientia</a> <span class="nota">5</span></li>
 <li><a href="#psalmodia">psalmodia</a> <span class="nota">5</span></li>
 <li><a href="#psalterium">psalterium</a> <span class="nota">2</span></li>
@@ -419,6 +423,7 @@
 <li><a href="#scaena">scaena</a> <span class="nota">4</span></li>
 <li><a href="#scaena_latus">scaena_latus</a> <span class="nota">3</span></li>
 <li><a href="#scaena_repositorium">scaena_repositorium</a> <span class="nota">3</span></li>
+<li><a href="#scaena_titulus">scaena_titulus</a> <span class="nota">1</span></li>
 <li><a href="#scriba_actiones">scriba_actiones</a> <span class="nota">2</span></li>
 <li><a href="#scriba_applicatio">scriba_applicatio</a> <span class="nota">8</span></li>
 <li><a href="#scriba_documentum">scriba_documentum</a> <span class="nota">8</span></li>
@@ -508,6 +513,8 @@
 <li><a href="#tls_tls13">tls_tls13</a> <span class="nota">2</span></li>
 <li><a href="#tonus">tonus</a> <span class="nota">2</span></li>
 <li><a href="#tormentum">tormentum</a> <span class="nota">2</span></li>
+<li><a href="#tormentum_lusor">tormentum_lusor</a> <span class="nota">1</span></li>
+<li><a href="#tormentum_lusor_constitutio">tormentum_lusor_constitutio</a> <span class="nota">1</span></li>
 <li><a href="#tractator">tractator</a> <span class="nota">2</span></li>
 <li><a href="#umbratores_conditi">umbratores_conditi</a> <span class="nota">2</span></li>
 <li><a href="#unitates">unitates</a> <span class="nota">13</span></li>
@@ -3871,6 +3878,15 @@
 <div class="responsum">Yes, when ctx-&gt;repo is not NIHIL. With no repo every save and load call returns FALSUM, or does nothing. libro_tractare_eventum marks the book dirty when a key press changed the page. libro_salvare_si_immundum, called from your loop, saves the current page once 2 seconds have passed since the last change. Moving to another page also saves the page you leave. Each page is stored as an entity of kind LibroPagina, tagged #LibroPagina, with an ordo property for its index. libro_carcare finds those entities by tag, creates pages up to the highest ordo, and loads titulus and contentum. It returns VERUM when there is nothing to load.<br><span class="nota">symbolum <code>libro_marcare_immundum</code> <code>libro_salvare_si_immundum</code> <code>libro_salvare_paginam</code> <code>libro_carcare</code> <code>libro_tractare_eventum</code> · via <a href="../lib/libro_paginarum.c"><code>lib/libro_paginarum.c</code></a></span></div></li>
 </ol>
 
+<h2 id="ligamina">ligamina</h2>
+<p class="nota"><a href="../include/ligamina.h"><code>include/ligamina.h</code></a> · <a href="../lib/ligamina.interrogationes.stml"><code>lib/ligamina.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ligamina-1"><span class="status">quomodo</span>how do I bind keys and gamepad buttons to named actions in a game?
+<div class="responsum">Give a table of {action, kind, code} with your own action numbers, pass every window event to ligamina_eventum_accipere and every gamepad notice to ligamina_notitiam_accipere, then ask ligamina_tenta (held) or ligamina_ictum (pressed since last asked).<br><span class="nota">symbolum <code>ligamina_initiare</code> <code>ligamina_tenta</code> <code>ligamina_ictum</code> · via <a href="../probationes/probatio_ligamina.c"><code>probationes/probatio_ligamina.c</code></a></span></div></li>
+<li id="ligamina-2"><span class="status">cur</span>why does ligamina_ictum return true only once per press?
+<div class="responsum">Reading clears it, so a press shorter than a frame is not lost and one press never acts twice. Holding a key does not press again. Losing focus clears held actions and unread presses.<br><span class="nota">symbolum <code>ligamina_ictum</code></span></div></li>
+</ol>
+
 <h2 id="ludus_fenestra">ludus_fenestra</h2>
 <p class="nota"><a href="../include/ludus_fenestra.h"><code>include/ludus_fenestra.h</code></a> · <a href="../lib/ludus_fenestra.interrogationes.stml"><code>lib/ludus_fenestra.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -4474,6 +4490,22 @@
 <div class="responsum">struere names the line of the first bad prop and builds nothing. Causes: its point is outside the level, in water, or on ground that is not walkable (heights come from the BARE level's walk table, so a prop cannot stand on another prop); a prop with a solid tag that blocks no walkable cell (the table looks at cell centres a quarter unit apart, so a solid part under 0.5 wide covers nothing; add an invisible blocker); a NIHIL statue; a scale not positive. Props may touch each other.<br><span class="nota">symbolum <code>mundus_locus_struere</code> <code>MundusLocusInstructus</code> · via <a href="../include/mundus_locus.h"><code>include/mundus_locus.h</code></a></span></div></li>
 <li id="mundus_locus-4"><span class="status">quomodo</span>how do I scatter many copies of one prop over an area?
 <div class="responsum">Use a sparsio element: fons, numerus (1 to 256), area=&quot;x0 z0 x1 z1&quot;, semen, and optional distantia (default 1.5), magnitudo_varia (0 to under 1; scale varies between 1 - v and 1 + v), gyrus_varius=&quot;verum&quot; for random turns, and varietates (1 to 16; copy k gets seed k mod varietates). Placement comes from the seed, so the same sheet gives the same layout. A point is skipped if it is off the level, in water, not walkable, or closer than distantia to any other prop; if the scatter cannot place its full count, mundus_locus_explicare refuses it with the scatter's line.<br><span class="nota">symbolum <code>mundus_locus_explicare</code> <code>MundusLocusSparsio</code> <code>plastica_legere_seminis</code></span></div></li>
+</ol>
+
+<h2 id="mundus_lusor">mundus_lusor</h2>
+<p class="nota"><a href="../include/mundus_lusor.h"><code>include/mundus_lusor.h</code></a> · <a href="../lib/mundus_lusor.interrogationes.stml"><code>lib/mundus_lusor.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="mundus_lusor-1"><span class="status">quomodo</span>how do I put a player-driven character with a third person camera in my own game?
+<div class="responsum">Set up a MundusLusor, give it the ground and a start point, and set forma from mundus_forma. Each step write the player's input into tentae or manus_dextrorsum and manus_sursum, call mundus_lusor_oculum_curare and then mundus_lusor_gradi. Each frame ask mundus_lusor_oculum_ponere for the camera. It needs no window, renderer or app framework.<br><span class="nota">symbolum <code>mundus_lusor_initiare</code> <code>mundus_lusor_solum_ponere</code> <code>mundus_lusor_ponere</code> <code>mundus_lusor_oculum_curare</code> <code>mundus_lusor_gradi</code> <code>mundus_lusor_oculum_ponere</code> <code>MundusLusor</code></span></div></li>
+<li id="mundus_lusor-2"><span class="status">quomodo</span>how do I change the camera distance, turning speed or tilt limits?
+<div class="responsum">Change the fields of MundusLusor.mores. They are read every step, so a change works while the game runs.<br><span class="nota">symbolum <code>MundusLusorMores</code> <code>mundus_lusor_mores_ordinarii</code></span></div></li>
+</ol>
+
+<h2 id="mundus_lusor_constitutio">mundus_lusor_constitutio</h2>
+<p class="nota"><a href="../include/mundus_lusor_constitutio.h"><code>include/mundus_lusor_constitutio.h</code></a> · <a href="../lib/mundus_lusor_constitutio.interrogationes.stml"><code>lib/mundus_lusor_constitutio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="mundus_lusor_constitutio-1"><span class="status">quid</span>which camera settings can a plugin or the settings table change?
+<div class="responsum">lusor.oculus.distantia, campus, celeritas, celeritas_inclinationis, inclinatio_minima and inclinatio_maxima. A change takes effect in the next step.<br><span class="nota">symbolum <code>mundus_lusor_constitutio_instituere</code></span></div></li>
 </ol>
 
 <h2 id="mundus_mappa">mundus_mappa</h2>
@@ -5394,6 +5426,15 @@
 <div class="responsum">memset a ProcessusOptiones to zero, set memoria_maxima in bytes and call processus_exsequi_cum. The child's footprint (compressed pages included, not RSS) is read in the same loop that enforces mora_maxima_ms, at most once every 20 ms, so a child that loops without printing is caught too. Over the limit it gets SIGKILL and the result has successus FALSUM, error PROCESSUS_ERROR_MEMORIA and an error_descriptio naming the footprint seen; output captured so far is kept. 0 means no limit. processus_incipere (the incremental path) takes no options, so it has no memory limit. Always memset the options: a field added later would otherwise be read as stack garbage.<br><span class="nota">symbolum <code>processus_exsequi_cum</code> <code>ProcessusOptiones</code> <code>PROCESSUS_ERROR_MEMORIA</code></span></div></li>
 </ol>
 
+<h2 id="proscaenium">proscaenium</h2>
+<p class="nota"><a href="../include/proscaenium.h"><code>include/proscaenium.h</code></a> · <a href="../lib/proscaenium.interrogationes.stml"><code>lib/proscaenium.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="proscaenium-1"><span class="status">quomodo</span>how do I open a window, renderer and gamepad for a new game without the app framework?
+<div class="responsum">Zero a Proscaenium and call the three open functions in that order; skip the renderer or gamepad if you do not want it. Your game keeps its own loop, events and drawing. proscaenium_claudere closes everything in reverse order.<br><span class="nota">symbolum <code>proscaenium_fenestram_aperire</code> <code>proscaenium_pictricem_aperire</code> <code>proscaenium_moderamen_aperire</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<li id="proscaenium-2"><span class="status">quid</span>what does the number returned by proscaenium_claudere mean?
+<div class="responsum">How many GPU resources the game itself never freed (textures, for example). Zero is right.<br><span class="nota">symbolum <code>proscaenium_claudere</code></span></div></li>
+</ol>
+
 <h2 id="provenientia">provenientia</h2>
 <p class="nota"><a href="../include/provenientia.h"><code>include/provenientia.h</code></a> · <a href="../lib/provenientia.interrogationes.stml"><code>lib/provenientia.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -5847,6 +5888,13 @@
 <div class="responsum">Yes. Scenes use their own act kinds (scaena-addita, scaena-remota), separate from statuae_repositorium, so neither list sees the other's entries. Scene titles are stricter than model titles: scaena_titulus_validus allows 1 to 64 of a-z, 0-9, - and _, and never &quot;mundus&quot; (that word is the exit back to the world). Acts whose title fails the rule are skipped when the list is read.<br><span class="nota">symbolum <code>scaena_titulus_validus</code> <code>SCAENA_ACTUM_ADDITUM</code> <code>SCAENA_ACTUM_REMOTUM</code> · via <a href="../lib/scaena_repositorium.worklog.md"><code>lib/scaena_repositorium.worklog.md</code></a></span></div></li>
 <li id="scaena_repositorium-3"><span class="status">quomodo</span>how do I remove a scene view?
 <div class="responsum">bin/scaena removere -volumen V TITULUS, or scaena_removere(volumen, titulus) in code. Unlike statuae_removere it returns FALSUM when the title is not in the list (as well as for a bad title or a failed write), and the tool uses that to say the view was not there. The blob itself stays in the volume for history; adding the title again puts it at the end of the list. bin/scaena condere never removes anything.<br><span class="nota">symbolum <code>scaena_removere</code> · imperium <code>bin/scaena removere -volumen V TITULUS</code></span></div></li>
+</ol>
+
+<h2 id="scaena_titulus">scaena_titulus</h2>
+<p class="nota"><a href="../include/scaena_titulus.h"><code>include/scaena_titulus.h</code></a> · <a href="../lib/scaena_titulus.interrogationes.stml"><code>lib/scaena_titulus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="scaena_titulus-1"><span class="status">possumne</span>can a scene view be called &quot;mundus&quot;, or have capitals or spaces?
+<div class="responsum">No. A view title is 1 to 64 characters of a-z, 0-9, - and _, and &quot;mundus&quot; is reserved for the exit back to the world. Doorways use the same rule.<br><span class="nota">symbolum <code>scaena_titulus_validus</code></span></div></li>
 </ol>
 
 <h2 id="scriba_actiones">scriba_actiones</h2>
@@ -7078,6 +7126,20 @@
 <div class="responsum">The library is pure: it knows no world, ground or picture. Keep a Tormentum (tormentum_initiare). tormentum_incipere with the character's position and facing starts aiming, with the target 40 units ahead. Move the target with tormentum_metam_movere (kept 15 to 142 units from the origin); after every move tell it the ground under the target with tormentum_solum_dare (height, and whether landing there is allowed). When iactus_valet is true the arc in t.iactus is the one to draw and tormentum_confirmare starts the countdown (tormentum_numerus gives 3, 2, 1). Call tormentum_gradi every frame: it returns EMISSUM when the flight starts and ADVENIT when it lands; during the flight tormentum_locus gives the position. tormentum_desinere cancels while aiming or counting down. After landing the power needs TORMENTUM_REFECTIO (5.33 s) before it can start again.<br><span class="nota">symbolum <code>Tormentum</code> <code>tormentum_incipere</code> <code>tormentum_metam_movere</code> <code>tormentum_solum_dare</code> <code>tormentum_confirmare</code> <code>tormentum_desinere</code> <code>tormentum_gradi</code> <code>tormentum_locus</code> <code>tormentum_numerus</code></span></div></li>
 <li id="tormentum-2"><span class="status">cur</span>why does a near cannon target get a higher arc than a far one?
 <div class="responsum">The muzzle speed is fixed (TORMENTUM_CELERITAS), and of the two launch angles that reach a target the HIGHER one is taken. A near target then needs a steep lob (close to 90 degrees), the farthest one 45 degrees, and the arc stays about the same length. iactus.elevatio is that angle, in degrees above the horizontal, for pointing the barrel. The longest shot on flat ground is speed squared over gravity (150 units); tormentum_iactus_maximus gives it for a target higher or lower than the origin.<br><span class="nota">symbolum <code>tormentum_iactum_computare</code> <code>TormentumIactus</code> <code>TORMENTUM_CELERITAS</code> <code>tormentum_iactus_maximus</code></span></div></li>
+</ol>
+
+<h2 id="tormentum_lusor">tormentum_lusor</h2>
+<p class="nota"><a href="../include/tormentum_lusor.h"><code>include/tormentum_lusor.h</code></a> · <a href="../lib/tormentum_lusor.interrogationes.stml"><code>lib/tormentum_lusor.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="tormentum_lusor-1"><span class="status">quomodo</span>how does the catapult take over the character and the camera while aiming?
+<div class="responsum">Call tormentum_lusor_curare between the camera step and mundus_lusor_gradi, and set MundusLusor.statur while the catapult is not at rest. The movement input then moves the target, the character stands still, and tormentum_lusor_oculum_ponere gives the high view over the whole throw.<br><span class="nota">symbolum <code>tormentum_lusor_curare</code> <code>tormentum_lusor_oculum_ponere</code> <code>TormentumLusor</code></span></div></li>
+</ol>
+
+<h2 id="tormentum_lusor_constitutio">tormentum_lusor_constitutio</h2>
+<p class="nota"><a href="../include/tormentum_lusor_constitutio.h"><code>include/tormentum_lusor_constitutio.h</code></a> · <a href="../lib/tormentum_lusor_constitutio.interrogationes.stml"><code>lib/tormentum_lusor_constitutio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="tormentum_lusor_constitutio-1"><span class="status">quid</span>which catapult settings can a plugin or the settings table change?
+<div class="responsum">tormentum.meta.celeritas and five tormentum.oculus settings for the aiming camera. The throw itself (speed, gravity, range) is fixed in tormentum.h.<br><span class="nota">symbolum <code>tormentum_lusor_constitutio_instituere</code></span></div></li>
 </ol>
 
 <h2 id="tractator">tractator</h2>
