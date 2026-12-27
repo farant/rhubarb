@@ -61,6 +61,7 @@ declare -a SOURCE_FILES=(
     "lib/atrium.c"
     "lib/aura.c"
     "lib/aura_constitutio.c"
+    "lib/aura_lux.c"
     "lib/auris.c"
     "lib/auris_pictura.c"
     "lib/auris_relatio.c"

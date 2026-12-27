@@ -1,0 +1,20 @@
+<interrogationes unitas="aura_lux">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make the sky and light follow the weather in my game?
+    <responsum symbolum="aura_in_lucem aura_nubes_gradi AuraNubes">Each
+      frame step the weather (aura_gradi), move the clouds with
+      aura_nubes_gradi, take the light of the hour (diurnum_status) and
+      pass it through aura_in_lucem before you draw. tools/tempestas.c
+      is a complete small example.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is this not inside aura itself?
+    <responsum symbolum="aura_in_lucem aura_effectus">aura holds numbers
+      only and draws nothing. A game with another renderer reads
+      aura_effectus and applies it itself; this module does it for
+      StatuaPictrixLux.</responsum>
+  </interrogatio>
+
+</interrogationes>

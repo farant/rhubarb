@@ -291,6 +291,7 @@
 #include "cadentia_viva.h"
 #include "pulvis.h"
 #include "aura.h"
+#include "aura_lux.h"
 #include "auscultator.h"
 #include "rogationes.h"
 #include "bibliotheca_rerum.h"
@@ -353,11 +354,6 @@
 #define ARBORES_LOCATAE_MAXIMAE  8192
 /* quam umidus locus sit (aura): terra nondum loca umida et arida
  * distinguit, ergo ubique medius */
-/* nubes: unitates per secundam pro vento I; mutatio formae per
- * secundam */
-#define NUBIUM_CELERITAS 6.0f
-#define NUBIUM_UMBRAE    0.7f   /* vis umbrarum nubium in terra */
-#define NUBIUM_MUTATIO 0.004f
 #define LOCUS_UMIDUS         0.5f
 #define LOCATAE_MAXIMAE      (III * TERRENUM_TESSERAE_MAXIMAE + XXXII \
                               + PULVIS_MAXIMUS + CADENTIA_MAXIMA \
@@ -568,8 +564,7 @@ nomen structura {
                     b32 aura_coacta;        /* -aura: non mutatur */
                     i32 aurae_semen;
                     f32 ventus_basis;       /* ventus sine aura */
-                    f32 nubium_locus[II];   /* motus strati nubium */
-                    f32 nubium_phasis;      /* phasis formae */
+               AuraNubes nubes;             /* motus nubium */
              Rogationes rogationes;         /* portus */
                     b32 iussa_licent;       /* -rogationes II */
                     b32 aura_fluit;         /* iussum: aura coacta
@@ -1902,13 +1897,7 @@ _auram_curare (
     cursus->aura_valet  = VERUM;
     cursus->ventus      = cursus->ventus_basis
         * aura_effectus(&cursus->aura).ventus;
-    /* nubes vento feruntur (directio venti 0.8, 0.6) et formam
-     * lente mutant; locus strati contra ventum it */
-    cursus->nubium_locus[ZEPHYRUM] -= 0.8f * NUBIUM_CELERITAS
-        * cursus->ventus * (f32)ms / 1000.0f;
-    cursus->nubium_locus[I] -= 0.6f * NUBIUM_CELERITAS
-        * cursus->ventus * (f32)ms / 1000.0f;
-    cursus->nubium_phasis += NUBIUM_MUTATIO * (f32)ms / 1000.0f;
+    aura_nubes_gradi(&cursus->nubes, cursus->ventus, ms);
 }
 
 /* semel per quadrum, ante passum: valores tabulae communis mutati in
@@ -1943,22 +1932,6 @@ _constitutionem_curare (
     }
 }
 
-/* color ad griseum claritatis suae, parte data */
-interior vacuum
-_colorem_hebetare (
-    f32* color,
-    f32  pars)
-{
-    f32 g = 0.30f * color[ZEPHYRUM] + 0.59f * color[I]
-        + 0.11f * color[II];
-    i32 k;
-
-    per (k = ZEPHYRUM; k < III; k++)
-    {
-        color[k] += (g - color[k]) * pars;
-    }
-}
-
 /* aura in lucem quadri: sol et lux caeli obscurantur, caelum pictum
  * et nebula griseantur et aequantur, nebula densatur, discus et
  * stellae teguntur */
@@ -1967,41 +1940,15 @@ _auram_in_lucem (
      constans Cursus* cursus,
     StatuaPictrixLux* lux)
 {
-    AuraEffectus e;
-             i32 k;
-
     si (!cursus->aura_valet)
     {
         redde;
     }
-    e = aura_effectus(&cursus->aura);
-    _colorem_hebetare(lux->zenith, 0.85f * e.griseum);
-    _colorem_hebetare(lux->horizon, 0.85f * e.griseum);
-    _colorem_hebetare(lux->nebula, 0.85f * e.griseum);
-    per (k = ZEPHYRUM; k < III; k++)
+    aura_in_lucem(&cursus->aura, &cursus->nubes, lux);
+    si (cursus->nubes_coactae >= 0.0f)
     {
-        lux->sol[k]     *= e.sol;
-        lux->caelum[k]  *= e.caelum;
-        lux->humus[k]   *= e.caelum;
-        /* caelum tectum aequale est: zenith ad horizontem */
-        lux->zenith[k]  += (lux->horizon[k] - lux->zenith[k])
-            * 0.7f * e.griseum;
-        lux->zenith[k]   *= e.pictum;
-        lux->horizon[k]  *= e.pictum;
-        lux->nebula[k]   *= e.pictum;
-        lux->discus[k]   *= e.discus;
+        lux->nubes = cursus->nubes_coactae;
     }
-    lux->nebulae_densitas  *= e.nebula;
-    lux->stellae           *= e.discus;
-    lux->via_lactea        *= e.discus;
-    lux->umor              = e.umor;
-    lux->nubium_umbrae     = NUBIUM_UMBRAE;
-    lux->nubes              = cursus->nubes_coactae >= 0.0f
-        ? cursus->nubes_coactae : cursus->aura.status.nubes;
-    lux->nubium_locus[ZEPHYRUM]  = cursus->nubium_locus[ZEPHYRUM];
-    lux->nubium_locus[I]         = cursus->nubium_locus[I];
-    lux->nubium_phasis           = cursus->nubium_phasis;
-    lux->nubium_obscuritas       = cursus->aura.status.praecipitatio;
 }
 
 /* corpus personae; NIHIL si non posita est aut intus est */
