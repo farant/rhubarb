@@ -54,6 +54,7 @@
 #include "saltator_ludus.h"
 #include "saltator_mores.h"
 #include "saltator_pictura.h"
+#include "saltator_sonus.h"
 #include "saltator_via.h"
 #include "statua_glb.h"
 #include "xar.h"
@@ -92,6 +93,7 @@ nomen structura {
                    i32  latitudo;
                    i32  altitudo;
                    i32  quadra;
+                   f32  volumen;       /* 0: tacet */
                    b32  sine_rebus;
                    b32  fixus;
                    b32  occulta;
@@ -111,6 +113,7 @@ nomen structura {
          Constitutio* tabula;
     SaltatorFenestra  fenestra;
      SaltatorPictura* pictura;
+       SaltatorSonus  sonus;
             ActaLudi  acta;
                  b32  acta_dantur;
             ActaLudi  inscripta;
@@ -143,6 +146,7 @@ _usus (vacuum)
         "                [-fixus] [-occulta] [-quadra N]\n"
         "                [-capturae A,B,C] [-basis PATH]\n"
         "                [-rogationes 0|1] [-editio]\n"
+        "                [-volume 0..100]\n"
         "       saltator -viam FILE\n"
         "       saltator -rogare WORDS\n");
     redde II;
@@ -217,6 +221,11 @@ _numerus_optionis (
         o->quadra  = (i32)latitudo;
         redde latitudo > ZEPHYRUM;
     }
+    si (strcmp(titulus, "-volume") == ZEPHYRUM)
+    {
+        o->volumen = (f32)atof(valor) / 100.0f;
+        redde o->volumen >= 0.0f && o->volumen <= 1.0f;
+    }
     si (strcmp(titulus, "-rogationes") == ZEPHYRUM)
     {
         o->rogationes = strcmp(valor, "0") != ZEPHYRUM;
@@ -246,6 +255,7 @@ _optiones_legere (
     o->latitudo    = 1280u;
     o->altitudo    = 720u;
     o->rogationes  = VERUM;
+    o->volumen     = 0.5f;
     per (k = I; k < argc; k++)
     {
         si (strcmp(argv[k], "-fixus") == ZEPHYRUM)
@@ -913,7 +923,8 @@ _gradum_agere (
         cursus->ludus.mores = cursus->mores;
     }
     saltator_visus_capere(&cursus->ludus, &cursus->prior);
-    (vacuum)saltator_ludus_gradi(&cursus->ludus, &v, DIMIDIUM_VISUS);
+    saltator_sonum_gradui(&cursus->sonus, &cursus->ludus,
+        saltator_ludus_gradi(&cursus->ludus, &v, DIMIDIUM_VISUS));
     redde VERUM;
 }
 
@@ -1015,6 +1026,7 @@ _ansa_vera (
         {
             (vacuum)_gradum_agere(cursus);
         }
+        saltator_sonum_curare(&cursus->sonus, ms);
         _pingere(cursus, cursus->pausa ? 1.0f
             : gradus_aequi_pars(&aequi));
         rogationes_curare(&cursus->rogationes);
@@ -1102,7 +1114,24 @@ _ludere (
         {
             _portum_aperire(cursus);
         }
+        si (!saltator_sonum_aperire(&cursus->sonus, cursus->piscina,
+            o->res, o->sine_rebus, o->volumen))
+        {
+            imprimere("saltator: no sound\n");
+        }
         _ansa_vera(cursus, o);
+        saltator_sonum_claudere(&cursus->sonus);
+        si (cursus->sonus.ambiens.apex > 0.0f)
+        {
+            constans i32* n = cursus->sonus.sonati;
+
+            imprimere("saltator: sounds: jump %u land %u coin %u"
+                " checkpoint %u hurt %u goal %u, peak %.4f\n",
+                n[SALTATOR_SONUS_SALTUS], n[SALTATOR_SONUS_DESCENSUS],
+                n[SALTATOR_SONUS_NUMMUS], n[SALTATOR_SONUS_STATIO],
+                n[SALTATOR_SONUS_DAMNUM], n[SALTATOR_SONUS_VICTORIA],
+                (f64)cursus->sonus.ambiens.apex);
+        }
         rogationes_claudere(&cursus->rogationes);
     }
     si (   o->inscribe && !filum_scribere(o->inscribe,

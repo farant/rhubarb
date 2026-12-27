@@ -15,6 +15,7 @@
 #include "saltator_ludus.h"
 #include "saltator_lusor.h"
 #include "saltator_mores.h"
+#include "saltator_sonus.h"
 #include "saltator_via.h"
 #include "stml.h"
 #include "xar.h"
@@ -671,7 +672,40 @@ _sectio_constitutio (
     constitutio_destruere(tabula);
 }
 
+/* cursus inscriptus idem sonat quod facit; sonus clausus ludum non
+ * mutat */
+interior vacuum
+_sectio_sonus (
+    CredoContextus* c)
+{
+    SaltatorSonus* s = (SaltatorSonus*)piscina_allocare_ordinatum(
+        c->piscina, magnitudo(*s), VIII);
+
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_AEQUALIS_I32(saltator_soni_gradus(ZEPHYRUM, VERUM, VERUM,
+        20.0f), ZEPHYRUM);
+    CREDO_AEQUALIS_I32(saltator_soni_gradus(SALTATOR_SALUIT, VERUM,
+        FALSUM, 0.0f), I << SALTATOR_SONUS_SALTUS);
+    CREDO_AEQUALIS_I32(saltator_soni_gradus(SALTATOR_CEPIT, FALSUM,
+        VERUM, 9.0f), (I << SALTATOR_SONUS_NUMMUS)
+        | (I << SALTATOR_SONUS_DESCENSUS));
+    CREDO_GRADUS("gradus levis tacet; damnum et victoria sola sonant");
+    CREDO_AEQUALIS_I32(saltator_soni_gradus(ZEPHYRUM, FALSUM, VERUM,
+        1.0f), ZEPHYRUM);
+    CREDO_AEQUALIS_I32(saltator_soni_gradus(SALTATOR_MORTUUS
+        | SALTATOR_CEPIT, FALSUM, VERUM, 20.0f),
+        I << SALTATOR_SONUS_DAMNUM);
+    CREDO_AEQUALIS_I32(saltator_soni_gradus(SALTATOR_VICIT, FALSUM,
+        VERUM, 20.0f), I << SALTATOR_SONUS_VICTORIA);
+    CREDO_GRADUS("volumen nullum: tacet, nihil aperitur");
+    CREDO_FALSUM(saltator_sonum_aperire(s, c->piscina, NIHIL, VERUM,
+        0.0f));
+    CREDO_FALSUM(s->ambiens.apertus);
+    saltator_sonum_claudere(s);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "sonus", _sectio_sonus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "campus", _sectio_campus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lusor", _sectio_lusor, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ludus", _sectio_ludus, NIHIL, NIHIL, NIHIL, NIHIL },

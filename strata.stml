@@ -133,7 +133,7 @@
              descriptio="ludus alter: saltus in plano, oculus lateralis; ambulatorem et compagem applicationum nescit"
              moduli="saltator_acta saltator_campus saltator_constitutio
                      saltator_editio saltator_ludus saltator_lusor saltator_mores
-                     saltator_oculus saltator_via saltator_pictura
+                     saltator_oculus saltator_sonus saltator_via saltator_pictura
                      saltator_fenestra"
              plagulae="tools/saltator.c"/>
     <familia titulus="ambulator"
