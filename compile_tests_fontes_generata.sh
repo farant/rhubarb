@@ -341,6 +341,7 @@ declare -a SOURCE_FILES=(
     "lib/moderamen_fictum.c"
     "lib/moderamen_fons_forma.c"
     "lib/moderamen_fons_xinput.c"
+    "lib/moderamen_frons.c"
     "lib/moderamen_instrumentum.c"
     "lib/moderamen_intentum.c"
     "lib/moderamen_introitus.c"
