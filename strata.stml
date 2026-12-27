@@ -82,7 +82,8 @@
   <stratum titulus="supellex" familiae="declarandae"
            descriptio="partes ludis pluribus utiles: mundus, terrenum, genitores, saxa, caelum">
     <familia titulus="mundus" moduli="mundus mundus_locus mundus_ostia
-                                               scaena_titulus"/>
+                                               scaena_titulus
+                                               mundus_forma mundus_oculi_situs"/>
     <familia titulus="orbis" moduli="orbis" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
