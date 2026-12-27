@@ -256,6 +256,7 @@
 #include "imago_png.h"
 #include "pictrix.h"
 #include "statua_pictrix.h"
+#include "statua_locatae.h"
 #include "terrenum.h"
 #include "terrenum_tesserae.h"
 #include "terrenum_longinqua.h"
@@ -582,7 +583,7 @@ nomen structura {
                     s64  oves_mora;        /* ms ad curam proximam */
                     i32  oves_pictae;      /* quadro ultimo */
                     i32  oves_maximae;
-           StatuaLocata  locatae[LOCATAE_MAXIMAE];
+          StatuaLocatae* index;           /* scaena quadri */
     /* dies et nox (-hora, -dies, claves t T): FALSUM = lux fixa */
                     b32 horologium;
     /* clavis n: lux specularis (materiae physicae) tollitur */
@@ -3566,6 +3567,125 @@ interior f32
 _aciem_longe_movere (
     Cursus* cursus);
 
+/* series rerum quas tesserae terrae ferunt; formam unam habent */
+nomen i32 (*TesseraeSeries)(
+    constans TerrenumTesserae* tesserae,
+                 StatuaLocata* locatae,
+                          i32  capacitas);
+
+/* Redde: quot additae */
+interior i32
+_e_tesseris_addere (
+            Cursus* cursus,
+    TesseraeSeries  series,
+               i32  maximum)
+{
+             i32  liberae;
+    StatuaLocata* locus = statua_locatae_spatium(cursus->index, maximum,
+        &liberae);
+
+    redde statua_locatae_capere(cursus->index, series(
+        cursus->terra.tesserae, locus, liberae));
+}
+
+interior vacuum
+_longinquam_addere (
+                        Cursus* cursus,
+    constans TerrenumLonginqua* longinqua)
+{
+             i32  liberae;
+    StatuaLocata* locus = statua_locatae_spatium(cursus->index,
+        TERRENUM_LONGINQUA_MAXIMAE, &liberae);
+
+    (vacuum)statua_locatae_capere(cursus->index,
+        terrenum_longinqua_locatas(longinqua, locus, liberae));
+}
+
+/* index scaenae terrae infinitae: solum tesserae ferunt */
+interior vacuum
+_terram_locare (
+    Cursus* cursus)
+{
+    StatuaLocata* locus;
+             i32  liberae;
+             i32  k;
+
+    (vacuum)_e_tesseris_addere(cursus, terrenum_tesserae_locatas,
+        TERRENUM_TESSERAE_MAXIMAE);
+    (vacuum)_e_tesseris_addere(cursus, terrenum_tesserae_moles_locatas,
+        TERRENUM_TESSERAE_MAXIMAE);
+    (vacuum)_e_tesseris_addere(cursus, terrenum_tesserae_gramen_locatas,
+        TERRENUM_TESSERAE_MAXIMAE);
+    k = _e_tesseris_addere(cursus, terrenum_tesserae_saxa_locatas,
+        SAXA_LOCATA_MAXIMA);
+    si (k > cursus->saxa_maxima)
+    {
+        cursus->saxa_maxima = k;
+    }
+    k = _e_tesseris_addere(cursus, terrenum_tesserae_arbores_locatas,
+        ARBORES_LOCATAE_MAXIMAE);
+    si (k > cursus->arbores_maximae)
+    {
+        cursus->arbores_maximae = k;
+    }
+    locus = statua_locatae_spatium(cursus->index, GREX_ANIMALIA_MAXIMA,
+        &liberae);
+    (vacuum)statua_locatae_capere(cursus->index, _oves_locare(cursus,
+        locus, liberae));
+    (vacuum)_e_tesseris_addere(cursus, terrenum_tesserae_opera_locatas,
+        TERRENUM_TESSERAE_OPERA_MAXIMA);
+    _longinquam_addere(cursus, cursus->terra.longinqua);
+    _longinquam_addere(cursus, cursus->terra.horizon);
+    locus = statua_locatae_spatium(cursus->index, CASTELLA_SITUS_LOCI,
+        &liberae);
+    (vacuum)statua_locatae_capere(cursus->index,
+        ambulator_castella_longe_locare(&cursus->castella, locus,
+            liberae));
+}
+
+/* index scaenae: mundus (terra infinita aut scaena officinae), quae
+ * in aere sunt, corpora lateris. Mundo praesente locatae[0] lateris
+ * (humus sua) omittitur */
+interior vacuum
+_scaenam_implere (
+                               Cursus* cursus,
+    constans MundusLatusScaenaMachinae* scaena)
+{
+    StatuaLocatae* l = cursus->index;
+     StatuaLocata* locus;
+              i32  liberae;
+              i32  prima = ZEPHYRUM;
+
+    statua_locatae_vacare(l);
+    si (_in_terra(cursus))
+    {
+        _terram_locare(cursus);
+        prima = I;
+    }
+    alioquin si (cursus->officina.scaena)
+    {
+        locus = statua_locatae_spatium(l, LOCATAE_MAXIMAE - XVI
+            - PULVIS_MAXIMUS - CADENTIA_MAXIMA, &liberae);
+        (vacuum)statua_locatae_capere(l, genitor_scaena_locatas(
+            cursus->officina.scaena, locus, liberae));
+        prima = I;
+    }
+    si (prima > ZEPHYRUM)
+    {
+        locus = statua_locatae_spatium(l, PULVIS_MAXIMUS, &liberae);
+        (vacuum)statua_locatae_capere(l, pulvis_locare(&cursus->pulvis,
+            locus, liberae));
+        locus = statua_locatae_spatium(l, CADENTIA_MAXIMA, &liberae);
+        (vacuum)statua_locatae_capere(l, _cadentia_locare(cursus, locus,
+            liberae));
+    }
+    si (scaena->numerus > prima)
+    {
+        (vacuum)statua_locatae_seriem_addere(l, scaena->locatae + prima,
+            scaena->numerus - prima);
+    }
+}
+
 /* scaena lateris, si quadrum machinae est, in rectangulum picturae;
  * statuae ante paratae (iam paratae: nihil fit). Generatio mutata:
  * statuae priores mortuae sunt, omnes dimittuntur */
@@ -3578,7 +3698,6 @@ _scaenam_pingere (
                           i32 y         = ZEPHYRUM;
                           i32 latitudo  = ZEPHYRUM;
                           i32 altitudo  = ZEPHYRUM;
-                          i32 k;
 
     si (   !cursus->machina
         || !mundus_latus_scaena_machinae(&cursus->ambulator.latus,
@@ -3596,78 +3715,8 @@ _scaenam_pingere (
         statua_pictrix_omnes_dimittere(cursus->sp);
         cursus->generatio = scaena.generatio;
     }
-    si (_in_terra(cursus))
-    {
-        /* solum tesserae ferunt; locatae[0] lateris (locus vacuus)
-         * omittitur, corpora sequuntur */
-        i32 n = terrenum_tesserae_locatas(cursus->terra.tesserae,
-            cursus->locatae, TERRENUM_TESSERAE_MAXIMAE);
-
-        n += terrenum_tesserae_moles_locatas(cursus->terra.tesserae,
-            cursus->locatae + n, TERRENUM_TESSERAE_MAXIMAE);
-        n += terrenum_tesserae_gramen_locatas(cursus->terra.tesserae,
-            cursus->locatae + n, TERRENUM_TESSERAE_MAXIMAE);
-        k = terrenum_tesserae_saxa_locatas(cursus->terra.tesserae,
-            cursus->locatae + n, SAXA_LOCATA_MAXIMA);
-        n += k;
-        si (k > cursus->saxa_maxima)
-        {
-            cursus->saxa_maxima = k;
-        }
-        k = terrenum_tesserae_arbores_locatas(cursus->terra.tesserae,
-            cursus->locatae + n, ARBORES_LOCATAE_MAXIMAE);
-        n += k;
-        si (k > cursus->arbores_maximae)
-        {
-            cursus->arbores_maximae = k;
-        }
-        n += _oves_locare(cursus, cursus->locatae + n,
-            GREX_ANIMALIA_MAXIMA);
-        n += terrenum_tesserae_opera_locatas(cursus->terra.tesserae,
-            cursus->locatae + n, TERRENUM_TESSERAE_OPERA_MAXIMA);
-        n += terrenum_longinqua_locatas(cursus->terra.longinqua,
-            cursus->locatae + n, TERRENUM_LONGINQUA_MAXIMAE);
-        n += terrenum_longinqua_locatas(cursus->terra.horizon,
-            cursus->locatae + n, TERRENUM_LONGINQUA_MAXIMAE);
-        n += ambulator_castella_longe_locare(&cursus->castella,
-            cursus->locatae + n, CASTELLA_SITUS_LOCI);
-        n += pulvis_locare(&cursus->pulvis, cursus->locatae + n,
-            PULVIS_MAXIMUS);
-        n += _cadentia_locare(cursus, cursus->locatae + n,
-            CADENTIA_MAXIMA);
-
-        per (k = I; k < scaena.numerus && n < LOCATAE_MAXIMAE; k++)
-        {
-            cursus->locatae[n++] = scaena.locatae[k];
-        }
-        scaena.locatae = cursus->locatae;
-        scaena.numerus = n;
-    }
-    alioquin si (cursus->officina.scaena)
-    {
-        /* humus et res scaenae; locatae[0] lateris (humus eadem)
-         * omittitur, corpora sequuntur */
-        i32 n = genitor_scaena_locatas(cursus->officina.scaena,
-            cursus->locatae, LOCATAE_MAXIMAE - XVI - PULVIS_MAXIMUS
-                - CADENTIA_MAXIMA);
-
-        n += pulvis_locare(&cursus->pulvis, cursus->locatae + n,
-            PULVIS_MAXIMUS);
-        n += _cadentia_locare(cursus, cursus->locatae + n,
-            CADENTIA_MAXIMA);
-
-        per (k = I; k < scaena.numerus && n < LOCATAE_MAXIMAE; k++)
-        {
-            cursus->locatae[n++] = scaena.locatae[k];
-        }
-        scaena.locatae = cursus->locatae;
-        scaena.numerus = n;
-    }
-    per (k = ZEPHYRUM; k < scaena.numerus; k++)
-    {
-        (vacuum)statua_pictrix_parare(cursus->sp,
-            scaena.locatae[k].statua);
-    }
+    _scaenam_implere(cursus, &scaena);
+    (vacuum)statua_locatae_parare(cursus->index, cursus->sp);
     si (cursus->pictor == PICTOR_LUCIS)
     {
         StatuaPictrixLux lux = statua_pictrix_lux_ordinaria();
@@ -3799,18 +3848,17 @@ _scaenam_pingere (
             scaena.oculus.locus.y     += cursus->specula;
             scaena.oculus.inclinatio  = SPECULAE_INCLINATIO;
         }
-        si (statua_pictrix_scaenam_pingere(cursus->sp, scaena.locatae,
-            scaena.numerus, &scaena.oculus, x, y, latitudo, altitudo,
-            &lux, &cursus->numeri))
+        si (statua_locatae_scaenam_pingere(cursus->index, cursus->sp,
+            &scaena.oculus, x, y, latitudo, altitudo, &lux,
+            &cursus->numeri))
         {
             cursus->quadra_machinae++;
         }
         redde;
     }
     pictrix_visum_ponere(cursus->pictrix, x, y, latitudo, altitudo);
-    si (statua_pictrix_pingere(cursus->sp, scaena.locatae,
-        scaena.numerus, &scaena.oculus, latitudo, altitudo,
-        &cursus->numeri))
+    si (statua_locatae_pingere(cursus->index, cursus->sp,
+        &scaena.oculus, latitudo, altitudo, &cursus->numeri))
     {
         cursus->quadra_machinae++;
     }
@@ -4341,6 +4389,11 @@ _pictricem_parare (
     cursus->sp = cursus->pictrix ? statua_pictrix_creare(
         cursus->piscina, cursus->pictrix, PICTIONES_MAXIMAE)
         : NIHIL;
+    si (cursus->sp)
+    {
+        cursus->index = statua_locatae_creare(cursus->piscina,
+            LOCATAE_MAXIMAE);
+    }
     si (cursus->sp && optiones->pulvis > ZEPHYRUM)
     {
         (vacuum)pulvis_initiare(&cursus->pulvis, cursus->piscina);
