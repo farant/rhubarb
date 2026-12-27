@@ -86,6 +86,9 @@
  *                sonus et portus rogationum tacent; fenestra focum
  *                non rapit. -ficta et -secundae tempore ludi currunt
  *                (cum XVI: secunda = LXII.V quadra)
+ * -umbratores V  directorium ubi umbratores versi inter cursus manent
+ *                (ordinarie build/umbratores; "-": semper vertuntur).
+ *                Deleri semper potest; pictura eadem est
  * -quadra N      (cum -passus) post quadrum N exit (primum est I);
  *                sine eo post capturam ultimam
  * -capturae S    (cum -passus) quadra, ut 30,60,120, quae in
@@ -400,6 +403,7 @@ nomen structura {
                    s64  acies;       /* -acies: ACIES_* */
                    s64  umbrae;      /* -umbrae: radius, 0 ordinarius */
     constans character* ficta;      /* -ficta: series aut NIHIL */
+    constans character* umbratores; /* -umbratores: directorium */
                    s64  castellum;   /* -castellum: semen; -I nullum */
                    s64  castelli_genus;  /* -I e semine, 0 .. IV */
                    s64  castelli_aetas;  /* 0 .. XVI */
@@ -4445,6 +4449,8 @@ _pictricem_parare (
     memset(&pictricis, ZEPHYRUM, magnitudo(pictricis));
     pictricis.latitudo = (i32)optiones->occulta_latitudo;
     pictricis.altitudo = (i32)optiones->occulta_altitudo;
+    pictricis.umbratorum_sedes = strcmp(optiones->umbratores, "-")
+        == ZEPHYRUM ? NIHIL : optiones->umbratores;
     cursus->pictrix = pictrix_creare(cursus->piscina, fenestra,
         &pictricis);
     si (!cursus->pictrix && optiones->occulta_latitudo > ZEPHYRUM)
@@ -4785,6 +4791,7 @@ _optiones_legere (
     memset(optiones, ZEPHYRUM, magnitudo(*optiones));
     optiones->altitudo            = ALTITUDO_ORDINARIA;
     optiones->via_voluminis       = VOLUMEN_ORDINARIUM;
+    optiones->umbratores          = "build/umbratores";
     optiones->terrenum            = -I;
     optiones->orbis               = ZEPHYRUM;
     optiones->tempus              = I;
@@ -4878,6 +4885,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ALTITUDO_MINIMA,
                 ALTITUDO_MAXIMA, &optiones->altitudo);
+        }
+        alioquin si (strcmp(argv[k], "-umbratores") == ZEPHYRUM)
+        {
+            optiones->umbratores  = valor;
+            bene                  = VERUM;
         }
         alioquin si (strcmp(argv[k], "-secundae") == ZEPHYRUM)
         {
