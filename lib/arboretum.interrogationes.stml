@@ -27,9 +27,10 @@
 
   <interrogatio genus="cur">
     <quaestio! (>why does every season have the same number of tree models?
-    <responsum>Terrain tiles remember a tree by the number of its model.
-      With equal counts the same number is the same tree in another
-      season, so nothing has to be planted again.</responsum>
+    <responsum symbolum="arboretum_genus_gignere">Terrain tiles
+      remember a tree by the number of its model. With equal counts the
+      same number is the same tree in another season, so nothing has to
+      be planted again.</responsum>
   </interrogatio>
 
 </interrogationes>
