@@ -574,6 +574,7 @@ declare -a SOURCE_FILES=(
     "lib/tonus.c"
     "lib/tormentum.c"
     "lib/tractator.c"
+    "lib/umbratores_conditi.c"
     "lib/unitates.c"
     "lib/uri.c"
     "lib/url.c"
