@@ -41,7 +41,22 @@
 #define TERRENUM_RUPIUM_GENERA II
 
 /* quot plagae minores una regio habere potest */
-#define TERRENUM_MINORES_MAXIMAE IV
+#define TERRENUM_MINORES_MAXIMAE XII
+/* loca quae hospes ponderat (TerrenumLoca): numeri in serie */
+#define TERRENUM_LOCI_MAXIMI     XVI
+
+/* PLAGAE LOCORUM (orbis-spec gradus IV c): formulae quas terrenum pro
+ * plagis mundi lati habet (terrenum_minorem_loci_addere) */
+enumeratio {
+    TERRENUM_LOCUS_LITUS = 0,     /* harena, arbores nullae */
+    TERRENUM_LOCUS_PALUS,         /* palus: arbores latae sparsae */
+    TERRENUM_LOCUS_PRATUM,        /* pratum apertum floribus */
+    TERRENUM_LOCUS_SILVA_ALTA,    /* silva montana: piceae, rarior */
+    TERRENUM_LOCUS_ALPINA,        /* supra arbores: herba, saxa */
+    TERRENUM_LOCUS_RUPES,         /* saxum nudum */
+    TERRENUM_LOCUS_NIX,           /* nix perpetua */
+    TERRENUM_LOCI_NUMERUS
+};
 
 /* plagae: quaeque formulam regionis totius eligit (consilium T8) */
 enumeratio {
@@ -164,6 +179,11 @@ nomen structura {
                     f32  supra;   /* terra principalis saltem tot
                                   * unitates supra aquam */
                     f32 infra;   /* et non plus quam tot */
+    /* 0: ubique (larva et fines soli). k > 0: pondus minoris est
+     * pondus LOCI k - 1 quod hospes dat (TerrenumRegio.loca); sine
+     * hospite minor nusquam est. Larva strepitus et fines tum non
+     * valent */
+                    i32 locus;
 } TerrenumMinor;
 
 /* FORMA POSITA (castella-spec C13, C14): forma terrae quam hospes in
@@ -238,6 +258,24 @@ nomen structura {
                       f32  libra;
 } TerrenumFundamentum;
 
+/* LOCA (orbis-spec gradus IV c): hospes pro puncto pondera
+ * TERRENUM_LOCI_MAXIMI locorum dat (0 .. 1 quodque; plaga mundi lati
+ * quae ibi est). Minores cum 'locus' ea legunt. Vocatio PURA sit et
+ * datum non mutetur dum regio vivit. Punctum ante vocatum strepitu
+ * 'flexus' unitatibus movetur, ne fines plagarum cellas hospitis
+ * sequantur. */
+nomen vacuum (*TerrenumLocaPondera)(
+    constans vacuum* datum,
+                f32  x,
+                f32  z,
+                f32* pondera);
+
+nomen structura {
+    TerrenumLocaPondera  pondera;   /* NIHIL: loca nulla */
+        constans vacuum* datum;
+                    f32  flexus;
+} TerrenumLoca;
+
 /* Altitudines et colores per minores ORDINE miscentur (posterior
  * priorem tegit, pondere larvae suae); res a formula sumuntur cuius
  * pondus effectivum maximum est. */
@@ -266,6 +304,7 @@ nomen structura {
      * valet */
           TerrenumForma formae[TERRENUM_FORMAE_MAXIMAE];
     TerrenumFundamentum fundamentum;
+           TerrenumLoca loca;
 } TerrenumRegio;
 
 enumeratio {
@@ -298,6 +337,16 @@ terrenum_regio (
 constans character*
 terrenum_plagae_titulus (
     i32 plaga);
+
+/* minorem PLAGAE LOCI regioni addere: formula generis
+ * (TERRENUM_LOCUS_*) ubi pondus loci 'locus' (0 .. TERRENUM_LOCI_MAXIMI
+ * - 1 in serie hospitis) positivum est. Post minores priores ponitur:
+ * eos tegit. FALSUM: genus aut locus pravus, aut minores pleni */
+b32
+terrenum_minorem_loci_addere (
+    TerrenumRegio* regio,
+              i32  genus,
+              i32  locus);
 
 /* altitudo AD LEGES formularum: sine fundamento 'altitudo' ipsa. Cum
  * fundamento: quantum terra supra fundamentum eminet (ut formula eam

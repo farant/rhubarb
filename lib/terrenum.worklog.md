@@ -1002,3 +1002,37 @@ terrenum does not know orbis: the walker wires
   the far view's tree rule and the rock/cliff code were only looked at
   in pictures; lakes inside the land are not drawn (only the sea at
   level 0), so lake basins are dry hollows for now.
+
+## 2026-12-26 Recipes by place (orbis step 4c)
+
+- New hook `TerrenumRegio.loca` (`TerrenumLoca`): the host gives, for a
+  point, up to `TERRENUM_LOCI_MAXIMI` (16) place weights in 0..1. A
+  minor recipe with `locus = k + 1` takes weight k from the host
+  instead of its own noise mask and height limits. Added with
+  `terrenum_minorem_loci_addere(regio, genus, locus)`; seven recipe
+  kinds `TERRENUM_LOCUS_*` (beach, swamp, meadow, high forest, alpine,
+  bare rock, snow). `TERRENUM_MINORES_MAXIMAE` went from 4 to 12.
+- The walker passes the orbis biome index straight through as the
+  place index, so terrenum still knows nothing of orbis.
+- Bug found by picture, not by test: the first version changed only
+  `terrenum_pondera` (colours, trees) and left `_altitudo_formularum`
+  on the old weights, so a snow place was coloured white but shaped
+  like pine forest. Both now read one function, `_pondera_minorum`.
+  The new test section "loca" pins "no host = same ground as without
+  the minor" and "outside the place the ground is unchanged".
+- `loca.flexus` moves the sample point by up to that many units of
+  slow noise before asking the host, so borders do not follow the
+  host's 16-unit cells. The walker uses 9.
+- The wide meadow recipe drops the pine forest's cliff bands (the
+  small meadow minor inside the pine forest keeps them): the first
+  meadow picture was mostly a cliff.
+- Cost: one host call per height or weight query. Chunk build went
+  from about 60 ms to about 95 ms on the test island (another walker
+  was using the GPU during most runs, so frame times were not
+  measured cleanly).
+- Known gaps: the swamp recipe has no standing water away from the
+  sea (one water level per region until step 4d), so it is flat dark
+  grass with scattered broadleaf trees and no reeds; lake and sea
+  cells keep the main (pine) recipe; no new tree or plant kinds yet;
+  far trees and the horizon take the same recipes but were only
+  looked at in pictures.

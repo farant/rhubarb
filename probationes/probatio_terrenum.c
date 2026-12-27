@@ -396,6 +396,160 @@ _sectio_fundamentum (
     (vacuum)c;
 }
 
+/* loca ficta: locus III ab x = 0 ad x = 100 crescit, ultra totus */
+interior vacuum
+_loca_ficta (
+    constans vacuum* datum,
+                f32  x,
+                f32  z,
+                f32* pondera)
+{
+    (vacuum)datum;
+    (vacuum)z;
+    pondera[III] = x <= 0.0f ? 0.0f : x >= 100.0f ? 1.0f : x / 100.0f;
+}
+
+interior vacuum
+_sectio_loca (
+    CredoContextus* c)
+{
+    TerrenumRegio sine   = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio muta   = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio cum    = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio plena  = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+              f32 p[TERRENUM_MINORES_MAXIMAE + I];
+              i32 minor;
+              s32 mala_muta     = ZEPHYRUM;
+              s32 mala_summae   = ZEPHYRUM;
+              s32 mala_intus    = ZEPHYRUM;
+              s32 mala_extra    = ZEPHYRUM;
+              s32 mala_ordinis  = ZEPHYRUM;
+              s32 arbores       = ZEPHYRUM;
+              s32 saltus        = ZEPHYRUM;
+              s32 flexa         = ZEPHYRUM;
+              s32 k;
+
+    CREDO_GRADUS("minor loci: genus aut locus pravus aut regio NIHIL"
+        " recusatur; minores pleni recusant");
+    CREDO_FALSUM(terrenum_minorem_loci_addere(NIHIL,
+        TERRENUM_LOCUS_ALPINA, III));
+    CREDO_FALSUM(terrenum_minorem_loci_addere(&cum,
+        TERRENUM_LOCI_NUMERUS, III));
+    CREDO_FALSUM(terrenum_minorem_loci_addere(&cum,
+        TERRENUM_LOCUS_ALPINA, TERRENUM_LOCI_MAXIMI));
+    CREDO_AEQUALIS_I32(cum.minorum_numerus, sine.minorum_numerus);
+    CREDO_VERUM(terrenum_minorem_loci_addere(&cum,
+        TERRENUM_LOCUS_ALPINA, III));
+    CREDO_VERUM(terrenum_minorem_loci_addere(&muta,
+        TERRENUM_LOCUS_ALPINA, III));
+    minor = cum.minorum_numerus;
+    CREDO_AEQUALIS_I32(minor, sine.minorum_numerus + I);
+    CREDO_AEQUALIS_I32(cum.minores[minor - I].locus, IV);
+    per (k = ZEPHYRUM; k < TERRENUM_MINORES_MAXIMAE; k++)
+    {
+        (vacuum)terrenum_minorem_loci_addere(&plena,
+            (i32)k % TERRENUM_LOCI_NUMERUS, (i32)k);
+    }
+    CREDO_AEQUALIS_I32(plena.minorum_numerus,
+        TERRENUM_MINORES_MAXIMAE);
+    CREDO_FALSUM(terrenum_minorem_loci_addere(&plena,
+        TERRENUM_LOCUS_NIX, ZEPHYRUM));
+
+    cum.loca.pondera  = _loca_ficta;
+    cum.loca.flexus   = 0.0f;
+
+    CREDO_GRADUS("sine hospite minor loci nusquam est: terra eadem ac"
+        " sine eo");
+    per (k = ZEPHYRUM; k < CC; k++)
+    {
+        f32 x = (f32)k * 7.3f - 500.0f;
+        f32 z = (f32)k * 3.1f - 300.0f;
+
+        terrenum_pondera(&muta, x, z, p);
+        mala_muta += p[minor] != 0.0f
+            || terrenum_altitudo_nuda(&muta, x, z)
+            != terrenum_altitudo_nuda(&sine, x, z) ? I : ZEPHYRUM;
+    }
+    CREDO_AEQUALIS_S32(mala_muta, ZEPHYRUM);
+
+    CREDO_GRADUS("cum hospite: ubi locus totus est minor loci solus"
+        " valet, extra nullus; inter eos crescit; summa I");
+    per (k = ZEPHYRUM; k < CCC; k++)
+    {
+        f32 x      = (f32)k * 2.0f - 250.0f;
+        f32 z      = (f32)k * 3.1f - 300.0f;
+        f32 summa  = 0.0f;
+        f32 prior;
+        s32 j;
+
+        terrenum_pondera(&cum, x - 2.0f, z, p);
+        prior = p[minor];
+        terrenum_pondera(&cum, x, z, p);
+        per (j = ZEPHYRUM; j <= TERRENUM_MINORES_MAXIMAE; j++)
+        {
+            summa += p[j];
+        }
+        mala_summae  += summa < 0.999f || summa > 1.001f
+            ? I : ZEPHYRUM;
+        mala_ordinis += p[minor] < prior - 0.0001f ? I : ZEPHYRUM;
+        si (x >= 100.0f)
+        {
+            mala_intus += p[minor] != 1.0f ? I : ZEPHYRUM;
+            /* alpina: arbores nullae */
+            arbores += terrenum_silva(&cum, x, z) > 0.0f
+                ? I : ZEPHYRUM;
+        }
+        si (x <= 0.0f)
+        {
+            mala_extra += p[minor] != 0.0f
+                || terrenum_altitudo_nuda(&cum, x, z)
+                != terrenum_altitudo_nuda(&sine, x, z) ? I : ZEPHYRUM;
+        }
+        /* terra per fines continua: nullus saltus */
+        {
+            f32 d = terrenum_altitudo_nuda(&cum, x, z)
+                - terrenum_altitudo_nuda(&cum, x - 0.25f, z);
+
+            si (   x > 2.0f && x < 98.0f
+                && (d > 2.5f || d < -2.5f)
+                && terrenum_altitudo_nuda(&sine, x, z)
+                - terrenum_altitudo_nuda(&sine, x - 0.25f, z) < 2.0f
+                && terrenum_altitudo_nuda(&sine, x, z)
+                - terrenum_altitudo_nuda(&sine, x - 0.25f, z) > -2.0f)
+            {
+                saltus++;
+            }
+        }
+    }
+    CREDO_AEQUALIS_S32(mala_summae, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(mala_intus, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(mala_extra, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(mala_ordinis, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(arbores, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(saltus, ZEPHYRUM);
+
+    CREDO_GRADUS("flexus fines movet, pondera intra 0 .. 1 manent");
+    {
+        TerrenumRegio flexum = cum;
+
+        flexum.loca.flexus = 9.0f;
+        per (k = ZEPHYRUM; k < CC; k++)
+        {
+            f32 x = (f32)k * 0.5f;
+            f32 z = (f32)k * 3.1f - 300.0f;
+            f32 recta;
+
+            terrenum_pondera(&cum, x, z, p);
+            recta = p[minor];
+            terrenum_pondera(&flexum, x, z, p);
+            CREDO_VERUM(p[minor] >= 0.0f && p[minor] <= 1.0f);
+            flexa += p[minor] != recta ? I : ZEPHYRUM;
+        }
+    }
+    CREDO_MAIOR_S32(flexa, L);
+    (vacuum)c;
+}
+
 interior vacuum
 _sectio_color (
     CredoContextus* c)
@@ -1336,6 +1490,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "res", _sectio_res, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fundamentum", _sectio_fundamentum, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "loca", _sectio_loca, NIHIL, NIHIL, NIHIL, NIHIL },
     { "colorem", _sectio_color, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statuam", _sectio_statua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rupes", _sectio_rupes, NIHIL, NIHIL, NIHIL, NIHIL },

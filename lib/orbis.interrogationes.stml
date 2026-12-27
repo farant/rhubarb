@@ -95,4 +95,13 @@
       neighbouring cells that the valley pass leaves.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I ask which biome a point in the world belongs to, smoothly?
+    <responsum symbolum="orbis_soli_pondera_in orbis_solum_computare OrbisSolum">orbis_soli_pondera_in(solum,
+      x, z, pondera) fills ORBIS_PLAGAE_NUMERUS weights that sum to 1:
+      the share of each biome among the four nearest cell centres.
+      At a cell centre its biome has weight 1. The walker prints
+      where the widest patch of each biome is at start.</responsum>
+  </interrogatio>
+
 </interrogationes>

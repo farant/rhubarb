@@ -701,6 +701,80 @@ _sectio_solum (
         "nix"), ZEPHYRUM);
     CREDO_NIHIL(orbis_plagae_titulus(-I));
     CREDO_NIHIL(orbis_plagae_titulus(ORBIS_PLAGAE_NUMERUS));
+    CREDO_GRADUS("pondera plagarum in puncto: in centro cellae plaga"
+        " eius tota; inter duas cellas dimidia; summa I; extra"
+        " fenestram cella proxima");
+    {
+        f32 w[ORBIS_PLAGAE_NUMERUS];
+        s32 mala_centri  = ZEPHYRUM;
+        s32 mala_summae  = ZEPHYRUM;
+        s32 mala_medii   = ZEPHYRUM;
+        s32 media        = ZEPHYRUM;
+        s32 j;
+
+        per (k = ZEPHYRUM; k < cellae - I; k += XXXVII)
+        {
+            s32 c_x    = k % CCCXX;
+            s32 c_z    = k / CCCXX;
+            f32 x      = ((f32)(s->x0 + c_x) + 0.5f) * (f32)ORBIS_CELLA;
+            f32 z      = ((f32)(s->z0 + c_z) + 0.5f) * (f32)ORBIS_CELLA;
+            f32 summa  = 0.0f;
+
+            orbis_soli_pondera_in(s, x, z, w);
+            mala_centri += w[s->plaga[k]] < 0.999f ? I : ZEPHYRUM;
+            si (c_x + I < CCCXX && s->plaga[k] != s->plaga[k + I])
+            {
+                orbis_soli_pondera_in(s, x + 0.5f * (f32)ORBIS_CELLA,
+                    z, w);
+                media++;
+                mala_medii += w[s->plaga[k]] < 0.499f
+                    || w[s->plaga[k]] > 0.501f
+                    || w[s->plaga[k + I]] < 0.499f
+                    || w[s->plaga[k + I]] > 0.501f ? I : ZEPHYRUM;
+            }
+            orbis_soli_pondera_in(s, x + 3.7f, z - 5.1f, w);
+            per (j = ZEPHYRUM; j < ORBIS_PLAGAE_NUMERUS; j++)
+            {
+                summa += w[j];
+            }
+            mala_summae += summa < 0.999f || summa > 1.001f
+                ? I : ZEPHYRUM;
+        }
+        CREDO_AEQUALIS_S32(mala_centri, ZEPHYRUM);
+        CREDO_AEQUALIS_S32(mala_medii, ZEPHYRUM);
+        CREDO_AEQUALIS_S32(mala_summae, ZEPHYRUM);
+        CREDO_MAIOR_S32(media, V);
+        /* paulo extra oram occidentalem: cella orae ipsa valet, non
+         * vicina eius */
+        {
+            s32 orae       = ZEPHYRUM;
+            s32 mala_orae  = ZEPHYRUM;
+
+            per (k = ZEPHYRUM; k < CCCXX; k++)
+            {
+                s32 q = k * CCCXX;
+
+                si (s->plaga[q] == s->plaga[q + I])
+                {
+                    perge;
+                }
+                orae++;
+                orbis_soli_pondera_in(s,
+                    ((f32)(s->x0 - II) + 0.5f) * (f32)ORBIS_CELLA,
+                    ((f32)(s->z0 + k) + 0.5f) * (f32)ORBIS_CELLA, w);
+                mala_orae += w[s->plaga[q]] < 0.999f ? I : ZEPHYRUM;
+            }
+            CREDO_MAIOR_S32(orae, ZEPHYRUM);
+            CREDO_AEQUALIS_S32(mala_orae, ZEPHYRUM);
+        }
+        orbis_soli_pondera_in(s, -1.0e6f, -1.0e6f, w);
+        CREDO_VERUM(w[s->plaga[ZEPHYRUM]] > 0.999f);
+        orbis_soli_pondera_in(NIHIL, 0.0f, 0.0f, w);
+        per (j = ZEPHYRUM; j < ORBIS_PLAGAE_NUMERUS; j++)
+        {
+            CREDO_VERUM(w[j] == 0.0f);
+        }
+    }
     CREDO_GRADUS("argumenta NIHIL: solum nullum");
     CREDO_NIHIL(orbis_solum_computare(NIHIL, &o, a));
     CREDO_NIHIL(orbis_solum_computare(c->piscina, NIHIL, a));

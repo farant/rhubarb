@@ -1271,3 +1271,56 @@ orbis_aquae_solum_in (
     }
     redde summa;
 }
+
+vacuum
+orbis_soli_pondera_in (
+    constans OrbisSolum* s,
+                    f32  x,
+                    f32  z,
+                    f32* pondera)
+{
+    f32 u;
+    f32 w;
+    f32 f_x;
+    f32 f_z;
+    s32 c_x;
+    s32 c_z;
+    s32 j;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < ORBIS_PLAGAE_NUMERUS; k++)
+    {
+        pondera[k] = 0.0f;
+    }
+    si (!s)
+    {
+        redde;
+    }
+    u    = x / (f32)ORBIS_CELLA - 0.5f - (f32)s->x0;
+    w    = z / (f32)ORBIS_CELLA - 0.5f - (f32)s->z0;
+    c_x  = (s32)u - (u < 0.0f ? I : ZEPHYRUM);
+    c_z  = (s32)w - (w < 0.0f ? I : ZEPHYRUM);
+    f_x  = u - (f32)c_x;
+    f_z  = w - (f32)c_z;
+    per (j = ZEPHYRUM; j < II; j++)
+    {
+        s32 s_z = c_z + j;
+
+        s_z = s_z < ZEPHYRUM ? ZEPHYRUM : s_z >= s->latus ? s->latus - I
+            : s_z;
+        per (k = ZEPHYRUM; k < II; k++)
+        {
+            s32 s_x = c_x + k;
+             i8 p;
+
+            s_x = s_x < ZEPHYRUM ? ZEPHYRUM : s_x >= s->latus
+                ? s->latus - I : s_x;
+            p = s->plaga[s_z * s->latus + s_x];
+            si (p < ORBIS_PLAGAE_NUMERUS)
+            {
+                pondera[p] += (j == ZEPHYRUM ? 1.0f - f_z : f_z)
+                    * (k == ZEPHYRUM ? 1.0f - f_x : f_x);
+            }
+        }
+    }
+}
