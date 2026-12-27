@@ -5,7 +5,6 @@
 #include "chorda.h"
 #include "filum.h"
 #include "genitor_electum.h"
-#include "genitores.h"
 #include "iter_directoria.h"
 #include "mundus_latus.h"
 #include <math.h>
@@ -70,12 +69,12 @@ ambulator_officina_pingere (
     /* ante tabellam primam (genitor nullus) tabella genitoris primi
      * mensuram dat, ne index postea magnitudinem mutet */
     si (   o->tabella.genitor == NIHIL
-        && genitores_numerus() > ZEPHYRUM)
+        && genitores_numerus(o->hospes.genitores) > ZEPHYRUM)
     {
         GenitorTabella prima;
 
-        genitor_tabella_initiare(&prima, genitores_index(ZEPHYRUM),
-            NIHIL);
+        genitor_tabella_initiare(&prima, genitores_obtinere(
+            o->hospes.genitores, ZEPHYRUM), NIHIL);
         tabellae = genitor_tabella_scala(&prima, altitudo,
             TABELLAE_MARGO);
     }
@@ -226,7 +225,8 @@ _scaenam_aperire (
 
         si (lectionis)
         {
-            bene = genitor_scaena_plagula_legere(filum_legere_totum(
+            bene = genitor_scaena_plagula_legere(o->hospes.genitores,
+                filum_legere_totum(
                 via, lectionis), lectionis, genitor_electa_quaerere,
                 NIHIL, &lecta);
             piscina_destruere(lectionis);
@@ -341,8 +341,9 @@ ambulator_officina_parare (
                       AmbulatorOfficina* o,
     constans AmbulatorOfficinaPraecepta* p)
 {
-    constans Genitor* g = genitores_invenire(p->genitor);
-      GenitorPetitio  petitio;
+    constans Genitor* g = genitores_invenire(
+        o->hospes.genitores, p->genitor);
+      GenitorPetitio petitio;
 
     si (!g)
     {
@@ -435,7 +436,8 @@ _mundos_legere (
     {
         GenitorScaenaPlagula p;
 
-        si (genitor_scaena_plagula_legere(filum_legere_totum(
+        si (genitor_scaena_plagula_legere(o->hospes.genitores,
+            filum_legere_totum(
             o->mundi_viae[k], piscina), piscina,
             genitor_electa_quaerere, NIHIL, &p))
         {
@@ -463,10 +465,11 @@ _indicem_implere (
     si (gradus == ZEPHYRUM)
     {
         genitor_index_vacare(&o->index, "projects");
-        per (k = ZEPHYRUM; k < genitores_numerus(); k++)
+        per (k = ZEPHYRUM; k < genitores_numerus(o->hospes.genitores);
+            k++)
         {
             (vacuum)genitor_index_addere(&o->index,
-                genitores_index(k)->descriptio);
+                genitores_obtinere(o->hospes.genitores, k)->descriptio);
         }
         si (o->scaena)
         {
@@ -477,7 +480,8 @@ _indicem_implere (
     }
     {
         constans Genitor* g =
-            genitores_index(o->indicis_projectum);
+            genitores_obtinere(o->hospes.genitores,
+                o->indicis_projectum);
 
         genitor_index_vacare(&o->index, g->descriptio);
         (vacuum)genitor_index_addere(&o->index, "parameters");
@@ -487,7 +491,8 @@ _indicem_implere (
             sprintf(linea, "world: %.36s", o->mundi_tituli[k]);
             (vacuum)genitor_index_addere(&o->index, linea);
         }
-        o->electorum = genitor_electa_enumerare(NIHIL, g,
+        o->electorum = genitor_electa_enumerare(o->hospes.genitores,
+            NIHIL, g,
             o->electa, AMBULATOR_OFFICINA_ELECTA);
         si (o->electorum > GENITOR_INDEX_ORDINES - III
             - o->mundorum)
@@ -515,13 +520,14 @@ _indicem_implere (
 /* index genitoris in registro, aut 0 */
 interior i32
 _projectum_genitoris (
-    constans Genitor* g)
+    constans AmbulatorOfficina* o,
+              constans Genitor* g)
 {
     i32 k;
 
-    per (k = ZEPHYRUM; k < genitores_numerus(); k++)
+    per (k = ZEPHYRUM; k < genitores_numerus(o->hospes.genitores); k++)
     {
-        si (genitores_index(k) == g)
+        si (genitores_obtinere(o->hospes.genitores, k) == g)
         {
             redde k;
         }
@@ -565,7 +571,8 @@ _electum_aperire (
     GenitorElectum e;
          character causa[GENITOR_LECTIO_CAUSA];
 
-    si (!genitor_electa_legere(NIHIL, g, clavis, &e, causa))
+    si (!genitor_electa_legere(o->hospes.genitores,
+        NIHIL, g, clavis, &e, causa))
     {
         _notam_monstrare(o, "favourite refused", clavis, causa);
         redde;
@@ -591,7 +598,7 @@ _indicem_agere (
 
     si (o->indicis_gradus == ZEPHYRUM)
     {
-        si (ordo < (s32)genitores_numerus())
+        si (ordo < (s32)genitores_numerus(o->hospes.genitores))
         {
             o->indicis_projectum = (i32)ordo;
             _indicem_implere(o, I);
@@ -603,7 +610,8 @@ _indicem_agere (
     }
     {
         constans Genitor* g =
-            genitores_index(o->indicis_projectum);
+            genitores_obtinere(o->hospes.genitores,
+                o->indicis_projectum);
 
         si (ordo == ZEPHYRUM)
         {
@@ -685,7 +693,7 @@ _tabellam_relinquere (
 {
     o->tabella.aperta   = FALSUM;
     o->tabellae_gradus  = ZEPHYRUM;
-    o->indicis_projectum  = _projectum_genitoris(
+    o->indicis_projectum  = _projectum_genitoris(o,
         o->tabella.genitor);
     o->index.apertus      = VERUM;
     _indicem_implere(o, I);

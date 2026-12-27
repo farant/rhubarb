@@ -13,6 +13,7 @@
 #include "statua_structor.h"
 #include "genitor.h"
 #include "genitores.h"
+#include "genitores_ordinarii.h"
 #include "genitor_betula.h"
 #include "genitor_acer.h"
 #include "genitor_conifera.h"
@@ -31,6 +32,18 @@
 #include "textura_genita.h"
 #include <stdio.h>
 #include <string.h>
+
+/* index probationis: genitores domus; ante sectionem impletur */
+hic_manens Genitores index_domus;
+
+interior vacuum
+_genitores_parare (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    genitores_initiare(&index_domus);
+    (vacuum)genitores_ordinarios_addere(&index_domus);
+}
 
 interior Piscina*
 _piscina (vacuum)
@@ -612,6 +625,55 @@ _sectio_coactio (
     piscina_destruere(piscina);
 }
 
+/* index ludi: additio, ordo, recusationes */
+interior vacuum
+_indicem_probare (
+    CredoContextus* c)
+{
+    Genitores index;
+      Genitor alius;
+      Genitor multi[GENITORES_MAXIMI + I];
+    character tituli[GENITORES_MAXIMI + I][VIII];
+          i32 k;
+
+    (vacuum)c;
+    genitores_initiare(&index);
+    CREDO_AEQUALIS_I32 (genitores_numerus(&index), ZEPHYRUM);
+    CREDO_VERUM (genitores_obtinere(&index, ZEPHYRUM) == NIHIL);
+    CREDO_VERUM (genitores_invenire(&index, "betula") == NIHIL);
+    CREDO_VERUM (genitores_addere(&index, genitor_acer()));
+    CREDO_VERUM (genitores_addere(&index, genitor_betula()));
+    CREDO_VERUM (genitores_obtinere(&index, ZEPHYRUM)
+        == genitor_acer());
+    /* titulus iam adest: prior manet, etiam si genitor alius est */
+    alius          = *genitor_betula();
+    alius.functio  = NIHIL;
+    CREDO_FALSUM (genitores_addere(&index, &alius));
+    CREDO_VERUM (genitores_invenire(&index, "betula")
+        == genitor_betula());
+    CREDO_FALSUM (genitores_addere(&index, NIHIL));
+    CREDO_FALSUM (genitores_addere(NIHIL, genitor_acer()));
+    alius.titulus = NIHIL;
+    CREDO_FALSUM (genitores_addere(&index, &alius));
+    /* duo iam adsunt: ceteri adduntur, duo illi recusantur */
+    CREDO_FALSUM (genitores_ordinarios_addere(&index));
+    CREDO_AEQUALIS_I32 (genitores_numerus(&index),
+        genitores_numerus(&index_domus));
+    /* plenus */
+    genitores_initiare(&index);
+    per (k = ZEPHYRUM; k <= GENITORES_MAXIMI; k++)
+    {
+        sprintf(tituli[k], "g%u", (insignatus integer)k);
+        multi[k]          = *genitor_acer();
+        multi[k].titulus  = tituli[k];
+        CREDO_AEQUALIS_S32 (genitores_addere(&index, &multi[k]),
+            k < GENITORES_MAXIMI ? VERUM : FALSUM);
+    }
+    CREDO_AEQUALIS_I32 (genitores_numerus(&index), GENITORES_MAXIMI);
+    CREDO_AEQUALIS_I32 (genitores_numerus(NIHIL), ZEPHYRUM);
+}
+
+
 interior vacuum
 _sectio_index (
     CredoContextus* c)
@@ -619,20 +681,23 @@ _sectio_index (
     i32 k;
 
     (vacuum)c;
-    CREDO_VERUM (genitores_numerus() >= I);
-    CREDO_VERUM (genitores_index(genitores_numerus()) == NIHIL);
-    CREDO_VERUM (genitores_invenire("betula") == genitor_betula());
-    CREDO_VERUM (genitores_invenire("nemo") == NIHIL);
-    CREDO_VERUM (genitores_invenire(NIHIL) == NIHIL);
+    CREDO_VERUM (genitores_numerus(&index_domus) >= I);
+    CREDO_VERUM (genitores_obtinere(&index_domus,
+        genitores_numerus(&index_domus)) == NIHIL);
+    CREDO_VERUM (genitores_invenire(&index_domus, "betula")
+        == genitor_betula());
+    CREDO_VERUM (genitores_invenire(&index_domus, "nemo") == NIHIL);
+    CREDO_VERUM (genitores_invenire(&index_domus, NIHIL) == NIHIL);
+    _indicem_probare(c);
     /* declarationes omnium sanae: fines, initialis intra eos, gradus
      * positivus, tituli singuli */
-    per (k = ZEPHYRUM; k < genitores_numerus(); k++)
+    per (k = ZEPHYRUM; k < genitores_numerus(&index_domus); k++)
     {
-        constans Genitor* g = genitores_index(k);
+        constans Genitor* g = genitores_obtinere(&index_domus, k);
                      i32  p;
 
         CREDO_VERUM (g != NIHIL && g->functio != NIHIL);
-        CREDO_VERUM (genitores_invenire(g->titulus) == g);
+        CREDO_VERUM (genitores_invenire(&index_domus, g->titulus) == g);
         CREDO_VERUM (genitor_parametra_numerus(g)
             <= GENITOR_PARAMETRA_MAXIMA);
         per (p = ZEPHYRUM; p < genitor_parametra_numerus(g); p++)
@@ -868,7 +933,8 @@ _sectio_betula_in_saxo (
                  i32  k;
 
     (vacuum)c;
-    CREDO_VERUM (genitores_invenire("betula_in_saxo") == g);
+    CREDO_VERUM (genitores_invenire(&index_domus, "betula_in_saxo")
+        == g);
     CREDO_AEQUALIS_S32 ((s32)genitor_parametra_numerus(g),
         (s32)genitor_parametra_numerus(lutea) + III);
     per (k = ZEPHYRUM; k < genitor_parametra_numerus(lutea); k++)
@@ -1003,7 +1069,7 @@ _sectio_acer (
                     f32 viride_aureum;
 
     (vacuum)c;
-    CREDO_VERUM (genitores_invenire("acer") == g);
+    CREDO_VERUM (genitores_invenire(&index_domus, "acer") == g);
     CREDO_VERUM (aetas >= ZEPHYRUM && apertura >= ZEPHYRUM
         && color >= ZEPHYRUM && laminae >= ZEPHYRUM
         && scala >= ZEPHYRUM);
@@ -1209,7 +1275,7 @@ _sectio_lapis (
                                  s32  claritas;
 
     (vacuum)c;
-    CREDO_VERUM (genitores_invenire("lapis") == g);
+    CREDO_VERUM (genitores_invenire(&index_domus, "lapis") == g);
     /* parametra texturae PRIMA sunt, eodem ordine, titulo et valore
      * initiali quo textura_genita ea declarat (genitor valores recta
      * tradit) */
@@ -1368,7 +1434,7 @@ _sectio_familia (
         ZEPHYRUM);
     CREDO_NIHIL (genitor_parametrum(NIHIL, ZEPHYRUM));
     /* genitor familiae: parametra familiae PRIMA, deinde propria */
-    CREDO_VERUM (genitores_invenire("granitum") == g);
+    CREDO_VERUM (genitores_invenire(&index_domus, "granitum") == g);
     CREDO_VERUM (g->familia == f);
     CREDO_AEQUALIS_S32 ((s32)genitor_parametra_numerus(g),
         GRANITUM_PARAMETRA + III);
@@ -2251,7 +2317,7 @@ _sectio_saxum (
 
     (vacuum)c;
     CREDO_NECESSE (g != NIHIL);
-    CREDO_VERUM (genitores_invenire("saxum") == g);
+    CREDO_VERUM (genitores_invenire(&index_domus, "saxum") == g);
     CREDO_VERUM (g->familia == &GRANITUM_FAMILIA);
     CREDO_VERUM (g->familia == genitor_granitum()->familia);
     CREDO_AEQUALIS_S32 ((s32)genitor_parametra_numerus(g),
@@ -2824,7 +2890,7 @@ _sectio_scopulus (
 
     (vacuum)c;
     CREDO_NECESSE (g != NIHIL);
-    CREDO_VERUM (genitores_invenire("scopulus") == g);
+    CREDO_VERUM (genitores_invenire(&index_domus, "scopulus") == g);
     CREDO_VERUM (g->familia == &GRANITUM_FAMILIA);
     CREDO_AEQUALIS_S32 ((s32)genitor_parametra_numerus(g),
         GRANITUM_PARAMETRA + X);
@@ -3092,7 +3158,7 @@ _sectio_cautes (
 
     (vacuum)c;
     CREDO_NECESSE (g != NIHIL);
-    CREDO_VERUM (genitores_invenire("cautes") == g);
+    CREDO_VERUM (genitores_invenire(&index_domus, "cautes") == g);
     CREDO_VERUM (g->familia == &GRANITUM_FAMILIA);
     CREDO_VERUM (g->gressibilis);
     CREDO_AEQUALIS_S32 ((s32)genitor_parametra_numerus(g),
@@ -3520,8 +3586,8 @@ _sectio_conifera (
                         f32  radius;
 
     (vacuum)c;
-    CREDO_VERUM (genitores_invenire("picea") == picea);
-    CREDO_VERUM (genitores_invenire("pinus") == pinus);
+    CREDO_VERUM (genitores_invenire(&index_domus, "picea") == picea);
+    CREDO_VERUM (genitores_invenire(&index_domus, "pinus") == pinus);
     CREDO_VERUM (picea != pinus);
 
     _coniferam_probare(picea, genitor_picea_mensurae, "squamae");
@@ -3664,7 +3730,8 @@ _sectio_betula_lutea (
 
     (vacuum)c;
     CREDO_VERUM (lutea != alba);
-    CREDO_VERUM (genitores_invenire("betula_lutea") == lutea);
+    CREDO_VERUM (genitores_invenire(&index_domus, "betula_lutea")
+        == lutea);
     CREDO_AEQUALIS_S32 ((s32)genitor_parametra_numerus(lutea),
         (s32)genitor_parametra_numerus(alba));
     /* claves eaedem eodem ordine */
@@ -3838,26 +3905,41 @@ _sectio_betula_lutea (
 
 hic_manens constans CredoSectio SECTIONES[] = {
 
-    { "structor", _sectio_structor, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "figurae", _sectio_figurae, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "petitio", _sectio_petitio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "structor", _sectio_structor, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "figurae", _sectio_figurae, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "petitio", _sectio_petitio, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
     { "coactio", _sectio_coactio, _coactio_parare, NIHIL, NIHIL,
         NIHIL },
-    { "index", _sectio_index, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "betula", _sectio_betula, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "betula_lutea", _sectio_betula_lutea, NIHIL, NIHIL, NIHIL,
-      NIHIL },
-    { "betula_in_saxo", _sectio_betula_in_saxo, NIHIL, NIHIL, NIHIL,
-      NIHIL },
-    { "acer", _sectio_acer, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "coniferas", _sectio_conifera, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "lapis", _sectio_lapis, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "familia", _sectio_familia, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "granitum", _sectio_granitum, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "saxum", _sectio_saxum, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "scopulus", _sectio_scopulus, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "cautes", _sectio_cautes, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "ventum", _sectio_ventus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "index", _sectio_index, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "betula", _sectio_betula, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "betula_lutea", _sectio_betula_lutea, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "betula_in_saxo", _sectio_betula_in_saxo, _genitores_parare,
+        NIHIL,
+      NIHIL, NIHIL },
+    { "acer", _sectio_acer, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "coniferas", _sectio_conifera, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "lapis", _sectio_lapis, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "familia", _sectio_familia, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "granitum", _sectio_granitum, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "saxum", _sectio_saxum, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "scopulus", _sectio_scopulus, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "cautes", _sectio_cautes, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "ventum", _sectio_ventus, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

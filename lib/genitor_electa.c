@@ -62,6 +62,7 @@ _directorium (
 
 i32
 genitor_electa_enumerare (
+         constans Genitores* genitores,
          constans character* radix,
            constans Genitor* g,
      GenitorElectaIntroitus* introitus,
@@ -129,7 +130,7 @@ genitor_electa_enumerare (
     {
         GenitorElectum e;
 
-        introitus[k].valet = genitor_electa_legere(radix, g,
+        introitus[k].valet = genitor_electa_legere(genitores, radix, g,
             introitus[k].clavis, &e, NIHIL);
         si (introitus[k].valet)
         {
@@ -141,6 +142,7 @@ genitor_electa_enumerare (
 
 b32
 genitor_electa_legere (
+    constans Genitores* genitores,
     constans character* radix,
       constans Genitor* g,
     constans character* clavis,
@@ -181,7 +183,8 @@ genitor_electa_legere (
         sprintf(causa, "no memory");
         redde FALSUM;
     }
-    bene = genitor_electum_legere(filum_legere_totum(via, piscina),
+    bene = genitor_electum_legere(genitores,
+        filum_legere_totum(via, piscina),
         piscina, e, causa);
     piscina_destruere(piscina);
     si (   bene && e->genitor != g && g->familia
@@ -272,10 +275,12 @@ genitor_electa_servare (
 b32
 genitor_electa_quaerere (
                 vacuum* ctx,
+    constans Genitores* genitores,
       constans Genitor* g,
     constans character* clavis,
         GenitorElectum* e)
 {
-    redde genitor_electa_legere((constans character*)ctx, g, clavis, e,
+    redde genitor_electa_legere(genitores,
+        (constans character*)ctx, g, clavis, e,
         NIHIL);
 }

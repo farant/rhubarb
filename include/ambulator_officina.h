@@ -22,6 +22,7 @@
 #include "eventus.h"
 #include "genitor.h"
 #include "genitor_electa.h"
+#include "genitores.h"
 #include "genitor_index.h"
 #include "genitor_scaena.h"
 #include "genitor_scaena_plagula.h"
@@ -39,7 +40,8 @@
 
 /* quae officina ab hospite petit; omnia necessaria */
 nomen structura {
-    vacuum* contextus;
+                vacuum* contextus;
+    constans Genitores* genitores;       /* ludi; vivant dum officina */
     s64   (*nunc)(vacuum* contextus);    /* tempus ludi, ms */
     vacuum (*notare)(vacuum* contextus, constans character* nuntius);
     /* res statuae in machina solvere, dum statua adhuc vivit */

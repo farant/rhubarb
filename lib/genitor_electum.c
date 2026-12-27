@@ -1,6 +1,5 @@
 /* genitor_electum.c - vide genitor_electum.h */
 #include "genitor_electum.h"
-#include "genitores.h"
 #include "internamentum.h"
 #include "stml.h"
 #include <stdio.h>
@@ -90,10 +89,11 @@ genitor_electum_componere (
 
 b32
 genitor_electum_legere (
-            chorda  textus,
-           Piscina* piscina,
-    GenitorElectum* e,
-         character* causa)
+    constans Genitores* genitores,
+                chorda  textus,
+               Piscina* piscina,
+        GenitorElectum* e,
+             character* causa)
 {
                  character  propria[GENITOR_LECTIO_CAUSA];
                  character  titulus[LXIV];
@@ -143,7 +143,7 @@ genitor_electum_legere (
         redde genitor_lectio_recusare(causa, radix,
             "needs the attribute", "genitor");
     }
-    e->genitor = genitores_invenire(titulus);
+    e->genitor = genitores_invenire(genitores, titulus);
     si (!e->genitor)
     {
         redde genitor_lectio_recusare(causa, radix,

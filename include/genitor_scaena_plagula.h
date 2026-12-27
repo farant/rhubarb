@@ -65,6 +65,7 @@ nomen structura {
  * genitor_electa_quaerere). FALSUM: ignotum aut illegibile */
 nomen b32 (*GenitorElectumQuaesitor) (
                 vacuum* ctx,
+    constans Genitores* genitores,
       constans Genitor* g,
     constans character* clavis,
         GenitorElectum* e);
@@ -72,6 +73,7 @@ nomen b32 (*GenitorElectumQuaesitor) (
 /*
  * genitor_scaena_plagula_legere - plagulam legere
  *
+ * @genitores: genitores quos plagula nominare potest
  * @piscina: pro arbore STML (plagula lecta nihil in ea tenet)
  * @quaesitor, @ctx: unde electa veniant; NIHIL: plagula quae electum
  *     nominat recusatur
@@ -80,6 +82,7 @@ nomen b32 (*GenitorElectumQuaesitor) (
  */
 b32
 genitor_scaena_plagula_legere (
+         constans Genitores* genitores,
                      chorda  textus,
                     Piscina* piscina,
     GenitorElectumQuaesitor  quaesitor,

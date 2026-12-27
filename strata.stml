@@ -102,7 +102,7 @@
              utitur="sonus_loci terrenum"/>
     <familia titulus="grex" moduli="grex grex_constitutio"/>
     <familia titulus="genitor"
-             moduli="genitor genitores genitor_acer genitor_betula genitor_cautes
+             moduli="genitor genitores genitores_ordinarii genitor_acer genitor_betula genitor_cautes
                      genitor_conifera genitor_electa genitor_electum
                      genitor_granitum genitor_lapis genitor_lectio genitor_moles
                      genitor_saxum genitor_scaena genitor_scaena_plagula
@@ -148,8 +148,5 @@
                      scaena_repositorium statuae statuae_quadrum
                      statuae_repositorium"/>
   </externum>
-
-  <exceptio ex="genitores" ad="genitor_turris" gradus="VIII"
-            causa="index genitorum turrim ludi nominat, donec ludus genitores suos addere possit"/>
 
 </strata>

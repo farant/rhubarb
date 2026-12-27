@@ -11,6 +11,7 @@
 #include "genitor.h"
 #include "genitor_turris.h"
 #include "genitores.h"
+#include "genitores_ordinarii.h"
 #include "muri.h"
 #include "piscina.h"
 #include "statua.h"
@@ -648,6 +649,7 @@ _sectio_genitor (
     CredoContextus* c)
 {
     constans Genitor* g = genitor_turris();
+           Genitores  index;
       GenitorPetitio  p;
               Statua* ordinaria;
               Statua* iterum;
@@ -669,7 +671,12 @@ _sectio_genitor (
                  s32 rudera   = genitor_parametrum_invenire(g,
                      "rudera");
 
-    CREDO_VERUM(genitores_invenire("turris") == g);
+    /* ludus genitorem suum indici addit; ordinarii eum nesciunt */
+    genitores_initiare(&index);
+    CREDO_VERUM(genitores_ordinarios_addere(&index));
+    CREDO_VERUM(genitores_invenire(&index, "turris") == NIHIL);
+    CREDO_VERUM(genitores_addere(&index, g));
+    CREDO_VERUM(genitores_invenire(&index, "turris") == g);
     CREDO_VERUM(g->gressibilis);
     CREDO_AEQUALIS_S32((s32)genitor_parametra_numerus(g), IX);
     CREDO_NECESSE(aetas >= ZEPHYRUM && latus >= ZEPHYRUM

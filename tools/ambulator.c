@@ -267,7 +267,10 @@
 #include "orbis.h"
 #include "granitum_superficies.h"
 #include "genitor.h"
+#include "genitor_cautes.h"
+#include "genitor_turris.h"
 #include "genitores.h"
+#include "genitores_ordinarii.h"
 #include "genitor_acer.h"
 #include "genitor_scaena.h"
 #include "genitor_tabella.h"
@@ -645,6 +648,7 @@ nomen structura {
                     f32 dies_secundae;   /* 0: horologium stat */
                     f32 aquae_altitudo;  /* soli generati */
     /* tabella, index projectorum, mundi probationis (-genitor) */
+              Genitores genitores;
       AmbulatorOfficina officina;
     /* tabula communis: mores modulorum et quae additamenta mutant */
     AmbulatorConstitutio constitutio;
@@ -1327,7 +1331,7 @@ interior b32
 _rupis_tegulam_generare (
     Cursus* cursus)
 {
-              constans Genitor* g = genitores_invenire("cautes");
+              constans Genitor* g = genitor_cautes();
                 GenitorPetitio  petitio;
     GranitumSuperficiesPetitio  superficies;
 
@@ -4515,7 +4519,12 @@ _officinam_parare (
 {
     AmbulatorOfficinaHospes hospes;
 
+    /* domus omnes, deinde quae huius ludi solius sunt */
+    genitores_initiare(&cursus->genitores);
+    (vacuum)genitores_ordinarios_addere(&cursus->genitores);
+    (vacuum)genitores_addere(&cursus->genitores, genitor_turris());
     hospes.contextus  = cursus;
+    hospes.genitores  = &cursus->genitores;
     hospes.nunc       = _nunc;
     hospes.notare     = _officinae_notare;
     hospes.dimittere  = _tessera_dimissa;
