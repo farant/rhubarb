@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2163 questions in 513 units · quomodo 1158 · quid 314 · possumne 389 · cur 302</p>
+<p class="nota">2166 questions in 514 units · quomodo 1160 · quid 315 · possumne 389 · cur 302</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -39,6 +39,7 @@
 <li><a href="#ambulator_castella">ambulator_castella</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_constitutio">ambulator_constitutio</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
+<li><a href="#ambulator_officina">ambulator_officina</a> <span class="nota">3</span></li>
 <li><a href="#ansae">ansae</a> <span class="nota">2</span></li>
 <li><a href="#antiphonale">antiphonale</a> <span class="nota">2</span></li>
 <li><a href="#anulus">anulus</a> <span class="nota">8</span></li>
@@ -810,6 +811,17 @@
 <div class="responsum">bin/ambulator -rogare mandatum answers with two lines. The line initium is the command line that walker was started with; the line visus holds start options for its present position, camera, hour, season and weather (ambulator_visus_scribere writes it). Start another walker with both, visus after initium, because later options win. The question only reads and works without -rogationes 2.<br><span class="nota">symbolum <code>ambulator_visus_scribere</code></span></div></li>
 <li id="ambulator_iussum-4"><span class="status">cur</span>why does a forced weather change from the port happen slowly?
 <div class="responsum">So that the transition can be watched: aura N sets the target and the weather moves to it at its normal rate. aura N 1 fills it at once, as the start option -aura does. aura -1 hands the weather back to the seed, and it drifts to the natural state.<br><span class="nota">symbolum <code>ambulator_iussum_legere</code></span></div></li>
+</ol>
+
+<h2 id="ambulator_officina">ambulator_officina</h2>
+<p class="nota"><a href="../include/ambulator_officina.h"><code>include/ambulator_officina.h</code></a> · <a href="../lib/ambulator_officina.interrogationes.stml"><code>lib/ambulator_officina.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_officina-1"><span class="status">quomodo</span>how do I add the parameter panel and project menu to a game?
+<div class="responsum">Call ambulator_officina_initiare with an AmbulatorOfficinaHospes that gives it a clock, a log, a way to free a statue on the graphics card and a way back to the terrain. Then send it every event and call ambulator_officina_curare once a frame.<br><span class="nota">symbolum <code>ambulator_officina_initiare</code></span></div></li>
+<li id="ambulator_officina-2"><span class="status">quomodo</span>how do I open a preview world at start?
+<div class="responsum">Fill an AmbulatorOfficinaPraecepta with the generator's name, a seed and a season, and optionally the name of a recipe sheet.<br><span class="nota">symbolum <code>ambulator_officina_parare</code></span></div></li>
+<li id="ambulator_officina-3"><span class="status">quid</span>which keys does the workshop panel take away from the player?
+<div class="responsum">Tab always. While the panel or the menu is open also the arrows, Enter, Backspace, Escape and a few letters. The function returns VERUM for a key it used, and the player then stands still.<br><span class="nota">symbolum <code>ambulator_officina_clavis</code></span></div></li>
 </ol>
 
 <h2 id="ansae">ansae</h2>
