@@ -83,7 +83,7 @@
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
              moduli="terrenum terrenum_longinqua terrenum_moles terrenum_statua
-                     terrenum_tesserae"
+                     terrenum_tesserae terrenum_vivum"
              utitur="fixus gramen granitum polyhedrum solidum"/>
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
     <familia titulus="arboretum" moduli="arboretum" utitur="genitor terrenum"/>
