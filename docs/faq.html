@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2146 questions in 507 units · quomodo 1143 · quid 313 · possumne 388 · cur 299 · quando 3</p>
+<p class="nota">2153 questions in 511 units · quomodo 1149 · quid 314 · possumne 389 · cur 301</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -70,6 +70,9 @@
 <li><a href="#bibliotheca_rerum">bibliotheca_rerum</a> <span class="nota">2</span></li>
 <li><a href="#bibliotheca_rerum_index">bibliotheca_rerum_index</a> <span class="nota">3</span></li>
 <li><a href="#blake2b">blake2b</a> <span class="nota">2</span></li>
+<li><a href="#cadentia">cadentia</a> <span class="nota">2</span></li>
+<li><a href="#cadentia_constitutio">cadentia_constitutio</a> <span class="nota">1</span></li>
+<li><a href="#cadentia_viva">cadentia_viva</a> <span class="nota">2</span></li>
 <li><a href="#calendario_visus">calendario_visus</a> <span class="nota">2</span></li>
 <li><a href="#calendarium_liturgicum">calendarium_liturgicum</a> <span class="nota">3</span></li>
 <li><a href="#canon">canon</a> <span class="nota">11</span></li>
@@ -382,6 +385,7 @@
 <li><a href="#pulsus">pulsus</a> <span class="nota">4</span></li>
 <li><a href="#pulsus_forma">pulsus_forma</a> <span class="nota">3</span></li>
 <li><a href="#pulsus_missio">pulsus_missio</a> <span class="nota">2</span></li>
+<li><a href="#pulvis">pulvis</a> <span class="nota">2</span></li>
 <li><a href="#qr">qr</a> <span class="nota">3</span></li>
 <li><a href="#quadrans">quadrans</a> <span class="nota">8</span></li>
 <li><a href="#quadratum">quadratum</a> <span class="nota">2</span></li>
@@ -1161,6 +1165,31 @@
 <div class="responsum">One call: blake2b(exitus, exitus_n, octeti, n, clavis, clavis_n) - pass NIHIL and 0 for no key. In pieces: declare a Blake2b on the stack, blake2b_incipere(&amp;b, exitus_n, clavis, clavis_n), then blake2b_addere(&amp;b, octeti, n) as often as you like, then blake2b_finire(&amp;b, exitus), which writes exitus_n bytes. The result is the same however the input is split (the test checks every split). No allocation. The digest length is any value from 1 to 64 (BLAKE2B_EXITUS_MAXIMUS); it is part of the hash, so a 32-byte BLAKE2b is not the first 32 bytes of a 64-byte one.<br><span class="nota">symbolum <code>blake2b</code> <code>Blake2b</code> <code>blake2b_incipere</code> <code>blake2b_addere</code> <code>blake2b_finire</code> · via <a href="../include/blake2b.h"><code>include/blake2b.h</code></a></span></div></li>
 <li id="blake2b-2"><span class="status">possumne</span>can I use BLAKE2b as a MAC, and what if the parameters are wrong?
 <div class="responsum">Yes: give a key of up to 64 bytes (BLAKE2B_CLAVIS_MAXIMA) and the output is keyed BLAKE2b per RFC 7693. blake2b_incipere returns FALSUM when exitus_n is outside 1..64, clavis_n is above 64, or clavis is NIHIL with clavis_n above 0; check it. The one-call blake2b writes nothing at all for bad parameters, so it cannot tell you - validate first if the length comes from input. Do not use BLAKE2b to store passwords; the header points to argon2id for that (which uses BLAKE2b inside).<br><span class="nota">symbolum <code>blake2b_incipere</code> <code>blake2b</code> · via <a href="../include/blake2b.h"><code>include/blake2b.h</code></a></span></div></li>
+</ol>
+
+<h2 id="cadentia">cadentia</h2>
+<p class="nota"><a href="../include/cadentia.h"><code>include/cadentia.h</code></a> · <a href="../lib/cadentia.interrogationes.stml"><code>lib/cadentia.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="cadentia-1"><span class="status">quomodo</span>how do I change how snow, rain or leaves fall, for example bigger or slower flakes?
+<div class="responsum">Start from cadentia_mores_ordinarii and change its fields. With cadentia_constitutio_instituere the same fields are settings such as cadentia.nix.casus, which a plugin can set.<br><span class="nota">symbolum <code>CadentiaMores</code></span></div></li>
+<li id="cadentia-2"><span class="status">quid</span>what is the difference between aura and cadentia settings for snow?
+<div class="responsum">aura decides how much falls (aura.nix.praecipitatio). cadentia decides how it falls: speed, size, drift and wind.<br><span class="nota">symbolum <code>CadentiaMores</code></span></div></li>
+</ol>
+
+<h2 id="cadentia_constitutio">cadentia_constitutio</h2>
+<p class="nota"><a href="../include/cadentia_constitutio.h"><code>include/cadentia_constitutio.h</code></a> · <a href="../lib/cadentia_constitutio.interrogationes.stml"><code>lib/cadentia_constitutio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="cadentia_constitutio-1"><span class="status">quomodo</span>how can a plugin or a user file change how snow, rain and leaves fall?
+<div class="responsum">It adds the fields of CadentiaMores to the settings table under names like cadentia.nix.mensura. additamenta/nix_magna.stml is a small plugin that uses them.<br><span class="nota">symbolum <code>cadentia_constitutio_instituere</code></span></div></li>
+</ol>
+
+<h2 id="cadentia_viva">cadentia_viva</h2>
+<p class="nota"><a href="../include/cadentia_viva.h"><code>include/cadentia_viva.h</code></a> · <a href="../lib/cadentia_viva.interrogationes.stml"><code>lib/cadentia_viva.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="cadentia_viva-1"><span class="status">quomodo</span>how do I show falling snow, rain or autumn leaves around the camera?
+<div class="responsum">Call cadentia_viva_initiare once, then cadentia_viva_curare every frame with a CadentiaStatus: where the viewer is, the wind, and how strong snow and rain are. Draw the result with cadentia_viva_locare.<br><span class="nota">symbolum <code>cadentia_viva_curare</code></span></div></li>
+<li id="cadentia_viva-2"><span class="status">quomodo</span>how do falling leaves find the trees in my world?
+<div class="responsum">You pass a function that answers whether a cell near the viewer holds a broad-leaved tree and what kind of leaf it drops. The library does not know your terrain.<br><span class="nota">symbolum <code>CadentiaArborLegere</code></span></div></li>
 </ol>
 
 <h2 id="calendario_visus">calendario_visus</h2>
@@ -3044,7 +3073,7 @@
 <ol class="quaestiones">
 <li id="horologium_ludi-1"><span class="status">quomodo</span>how do I write a game loop that runs at a steady frame rate without spinning?
 <div class="responsum">Call horologium_ludi_incipere once. In the loop, wait for window events for at most horologium_ludi_mora milliseconds, handle them, then call horologium_ludi_quadrum: when it says FALSUM go round again, when it says VERUM step the game by the milliseconds it gave you and draw.<br><span class="nota">symbolum <code>horologium_ludi_quadrum</code></span></div></li>
-<li id="horologium_ludi-2"><span class="status">quando</span>which time do I use for game logic and which for measuring speed?
+<li id="horologium_ludi-2"><span class="status">cur</span>which time do I use for game logic and which for measuring speed?
 <div class="responsum">Game logic takes horologium_ludi_nunc, which follows the fixed step when there is one. Speed is always real time: horologium_ludi_transacta, or fenestra_tempus_ms before and after the work.<br><span class="nota">symbolum <code>horologium_ludi_nunc</code></span></div></li>
 <li id="horologium_ludi-3"><span class="status">quomodo</span>how do I test game timing without waiting for real time?
 <div class="responsum">Pass your own function as the clock source and let it return a variable that the test moves. Pass NIHIL for the platform clock.<br><span class="nota">symbolum <code>horologium_ludi_initiare</code></span></div></li>
@@ -4141,7 +4170,7 @@
 <div class="responsum">Left stick x and y, right stick x and y, each from -1 to 1 with right and up positive; the buttons as a hexadecimal mask where bit k is ModeramenBulla k; and how many seconds the segment holds.<br><span class="nota">symbolum <code>ModeramenFictum</code></span></div></li>
 <li id="moderamen_fictum-3"><span class="status">quomodo</span>how do I make a scripted run repeat exactly?
 <div class="responsum">Pass it the game time of a fixed step (passus_fixus) instead of the real clock. The series starts at the first time you pass, whatever that is, so the same frames get the same readings.<br><span class="nota">symbolum <code>moderamen_fictum_legere</code></span></div></li>
-<li id="moderamen_fictum-4"><span class="status">quando</span>what happens when the scripted series runs out or has a typo?
+<li id="moderamen_fictum-4"><span class="status">possumne</span>what happens when the scripted series runs out or has a typo?
 <div class="responsum">The gamepad stays connected with its sticks centred and no button held. A segment that cannot be read ends the series at that point, without a message.<br><span class="nota">symbolum <code>moderamen_fictum_legere</code></span></div></li>
 </ol>
 
@@ -5411,6 +5440,15 @@
 <div class="responsum">So the sender (apns_mittens, and the apns tool on top of it) can depend on the hand-off types without pulling in the whole communio server (volume, cives, hospitium) that pulsus.h includes.<br><span class="nota">symbolum <code>PulsusMittere</code> · via <a href="../include/pulsus_missio.h"><code>include/pulsus_missio.h</code></a> <a href="../lib/apns_mittens.c"><code>lib/apns_mittens.c</code></a></span></div></li>
 </ol>
 
+<h2 id="pulvis">pulvis</h2>
+<p class="nota"><a href="../include/pulvis.h"><code>include/pulvis.h</code></a> · <a href="../lib/pulvis.interrogationes.stml"><code>lib/pulvis.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="pulvis-1"><span class="status">quomodo</span>how do I make dust, snow or splashes come up under a character's feet?
+<div class="responsum">Call pulvis_initiare once, then pulvis_curare every frame with the character's MundusCorpus and the kind of ground under it. Steps, landings, lunges and swimming then emit particles. Put the living ones among your placed statues with pulvis_locare.<br><span class="nota">symbolum <code>pulvis_curare</code></span></div></li>
+<li id="pulvis-2"><span class="status">quomodo</span>how do I choose the dust colour from the ground colour?
+<div class="responsum">It returns earth, sand or rock, whichever is nearest to an sRGB colour. Snow and water are your decision: pass PULVIS_NIX or PULVIS_AQUA yourself.<br><span class="nota">symbolum <code>pulvis_genus_proximum</code></span></div></li>
+</ol>
+
 <h2 id="qr">qr</h2>
 <p class="nota"><a href="../include/qr.h"><code>include/qr.h</code></a> · <a href="../lib/qr.interrogationes.stml"><code>lib/qr.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -6117,7 +6155,7 @@
 <ol class="quaestiones">
 <li id="sonus_terrae-1"><span class="status">quomodo</span>how do I get forest, leaf, water and rock factors for ambient sound from generated terrain?
 <div class="responsum">Give sonus_terrae_initiare the terrain region, then call sonus_terrae_locum_legere with the listener's x and z. It writes those four factors and leaves wind, rain, hour and season to you.<br><span class="nota">symbolum <code>sonus_terrae_locum_legere</code></span></div></li>
-<li id="sonus_terrae-2"><span class="status">quando</span>why does the broad-leaf factor not change on every call?
+<li id="sonus_terrae-2"><span class="status">cur</span>why does the broad-leaf factor not change on every call?
 <div class="responsum">It walks the trees around the listener, so it is counted on every fourth call only. Keep the same SonusLociLocus between calls.<br><span class="nota">symbolum <code>sonus_terrae_locum_legere</code></span></div></li>
 </ol>
 
