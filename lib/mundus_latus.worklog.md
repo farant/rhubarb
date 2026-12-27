@@ -256,3 +256,24 @@ drawing; vicus never sets the switch and behaves as before.
 Test: section `machina` (hole instead of an image, scene contents,
 sign, generation, and the CPU picture byte-identical again after
 switching back).
+
+## 2026-12-27: the led character leaves the pane
+
+`mundus_lusor` now holds everything about the character the player
+leads: body, held keys and stick, sprint, jump, free camera (turn,
+tilt, distance) and its settings (`MundusLusorMores`). `tormentum_lusor`
+does the same for aiming the catapult. The pane keeps the volume, the
+level list, doorways, painting and the translation of keys. A game
+without panes uses the two modules directly; `probatio_mundus_lusor`
+does exactly that and is the smallest example.
+
+Two modules, not one, because of the layers: the catapult belongs to
+the game layer and a kit module may not include it.
+
+Order inside a pulse is fixed and matters: camera turn, catapult
+(it consumes the intent while aiming), `statur`, then `mundus_gradi`.
+Turning before reading the intent makes W follow this frame's camera.
+
+The camera distance is spring-like state (`oculi_distantia`), 0 means
+"jump straight to the wanted distance". Tests that check the distance
+set it to 0 first.
