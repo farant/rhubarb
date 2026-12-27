@@ -160,8 +160,8 @@ _statum_scribere (
     sprintf(textus + n,
         "mundus %.200s\nlocus %.2f %.2f\nelectum %.47s\n",
         o->plagula_valet ? o->plagulae_via : "(ordinarius)",
-        (duplex)o->ambulator->latus.corpus.x,
-        (duplex)o->ambulator->latus.corpus.z,
+        (duplex)o->ambulator->latus.lusor.corpus.x,
+        (duplex)o->ambulator->latus.lusor.corpus.z,
         o->electum_recens[ZEPHYRUM] ? o->electum_recens
             : "(nullum)");
     (vacuum)filum_directorium_creare_si_necesse(STATUS_DIRECTORIUM);
@@ -278,9 +278,9 @@ _scaenam_aperire (
     }
     si (!o->scaena && o->terra_adest)
     {
-        o->reditus_x      = o->ambulator->latus.corpus.x;
-        o->reditus_z      = o->ambulator->latus.corpus.z;
-        o->reditus_valet  = o->ambulator->latus.positum;
+        o->reditus_x      = o->ambulator->latus.lusor.corpus.x;
+        o->reditus_z      = o->ambulator->latus.lusor.corpus.z;
+        o->reditus_valet  = o->ambulator->latus.lusor.positum;
     }
     _scaenam_solvere(o);
     o->scaenae_piscina  = piscina;
@@ -698,13 +698,13 @@ _personam_liberare (
     AmbulatorOfficina* o)
 {
     MundusLatusMontatio* m       = &o->ambulator->latus;
-                    f32  x       = m->corpus.x;
-                    f32  z       = m->corpus.z;
-                    f32  radius  = m->corpus.radius;
+                    f32  x       = m->lusor.corpus.x;
+                    f32  z       = m->lusor.corpus.z;
+                    f32  radius  = m->lusor.corpus.radius;
                     i32  anulus;
                     i32  k;
 
-    si (   !m->positum
+    si (   !m->lusor.positum
         || mundus_solum_stare(&o->scaenae_solum, x, z, radius))
     {
         redde;
