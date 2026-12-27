@@ -1,11 +1,7 @@
 /*
- * genitor_lectio.h - adiutoria communia plagularum STML genitorum
- * (genitor_scaena_plagula.h, genitor_electum.h): lectio STRICTA
- *
- * Quod ignotum est RECUSATUR, numquam neglegitur: attributum ignotum,
- * numerus extra fines, parametrum ignotum. Causa Anglice scribitur
- * ("line N: <elementum> ...") in alveum GENITOR_LECTIO_CAUSA
- * characterum, ut is qui plagulam scripsit eam legat.
+ * genitor_lectio.h - parametra genitoris ex plagula STML
+ * (genitor_scaena_plagula.h, genitor_electum.h): lectio STRICTA, causis
+ * ut in stml_stricte.h; parametrum ignotum recusatur
  */
 #ifndef GENITOR_LECTIO_H
 #define GENITOR_LECTIO_H
@@ -14,53 +10,11 @@
 
 #include "latina.h"
 #include "stml.h"
+#include "stml_stricte.h"
 #include "genitor.h"
 
-#define GENITOR_LECTIO_CAUSA  CC
-
-/* causam scribere. Redde semper FALSUM:
- * 'redde genitor_lectio_recusare(...)'. @nodus, @res: NIHIL licet */
-b32
-genitor_lectio_recusare (
-             character* causa,
-    constans StmlNodus* nodus,
-    constans character* quid,
-    constans character* res);
-
-/* nodus elementum tituli dati est? */
-b32
-genitor_lectio_elementum_est (
-    constans StmlNodus* nodus,
-    constans character* titulus);
-
-/* omnia attributa nodi in indice @licita (NIHIL finito) sunt? Aliter
- * causa et FALSUM */
-b32
-genitor_lectio_attributa_licita (
-                       character* causa,
-              constans StmlNodus* nodus,
-    constans character* constans* licita);
-
-/* numerus attributi intra [minimum, maximum]; absens: @absens et
- * VERUM. Non numerus aut extra fines: causa et FALSUM */
-b32
-genitor_lectio_numerus (
-             character* causa,
-    constans StmlNodus* nodus,
-    constans character* titulus,
-                   f32  absens,
-                   f32  minimum,
-                   f32  maximum,
-                   f32* exitus);
-
-/* textus attributi in alveum (truncatus). FALSUM si absens aut
- * vacuum (alveus vacuus) */
-b32
-genitor_lectio_textus (
-    constans StmlNodus* nodus,
-    constans character* titulus,
-             character* alveus,
-                   i32  capacitas);
+/* causae ut in stml_stricte.h */
+#define GENITOR_LECTIO_CAUSA  STML_STRICTE_CAUSA
 
 /*
  * genitor_lectio_parametra - liberos <par titulus valor dispersio> nodi

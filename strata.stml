@@ -30,7 +30,7 @@
              moduli="postulata_posix postulata_macos postulata_atomica
                      postulata_neon systema_windows systema_pictrix"/>
     <familia titulus="plagulae"
-             moduli="filum iter_directoria lectiones flatura stml json tcp
+             moduli="filum iter_directoria lectiones flatura stml json tcp stml_stricte
                      hora_hybrida machina memoria_processus moneta processus
                      scrinium sigillum volumen historia canon similitudo stml_macros
                      provenientia"/>

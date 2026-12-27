@@ -110,7 +110,7 @@ genitor_electum_legere (
     memset(e, ZEPHYRUM, magnitudo(*e));
     si (!piscina)
     {
-        redde genitor_lectio_recusare(causa, NIHIL, "no memory", NIHIL);
+        redde stml_stricte_recusare(causa, NIHIL, "no memory", NIHIL);
     }
     r = stml_legere(textus, piscina, internamentum_creare(piscina));
     si (!r.successus || !r.elementum_radix)
@@ -123,34 +123,34 @@ genitor_electum_legere (
         redde FALSUM;
     }
     radix = r.elementum_radix;
-    si (!genitor_lectio_elementum_est(radix, "electum"))
+    si (!stml_stricte_elementum_est(radix, "electum"))
     {
-        redde genitor_lectio_recusare(causa, radix,
+        redde stml_stricte_recusare(causa, radix,
             "is the root element; it must be <electum>", NIHIL);
     }
-    si (!genitor_lectio_attributa_licita(causa, radix, LICITA_ELECTI))
+    si (!stml_stricte_attributa_licita(causa, radix, LICITA_ELECTI))
     {
         redde FALSUM;
     }
-    si (!genitor_lectio_textus(radix, "titulus", titulus, LXIV))
+    si (!stml_stricte_textus(radix, "titulus", titulus, LXIV))
     {
-        redde genitor_lectio_recusare(causa, radix,
+        redde stml_stricte_recusare(causa, radix,
             "needs the attribute", "titulus");
     }
     _titulum_ponere(e, titulus);
-    si (!genitor_lectio_textus(radix, "genitor", titulus, LXIV))
+    si (!stml_stricte_textus(radix, "genitor", titulus, LXIV))
     {
-        redde genitor_lectio_recusare(causa, radix,
+        redde stml_stricte_recusare(causa, radix,
             "needs the attribute", "genitor");
     }
     e->genitor = genitores_invenire(genitores, titulus);
     si (!e->genitor)
     {
-        redde genitor_lectio_recusare(causa, radix,
+        redde stml_stricte_recusare(causa, radix,
             "names an unknown generator", titulus);
     }
     genitor_petitio_ordinaria(e->genitor, &e->petitio);
-    si (!genitor_lectio_numerus(causa, radix, "semen", 0.0f, 0.0f,
+    si (!stml_stricte_numerus(causa, radix, "semen", 0.0f, 0.0f,
         (f32)GENITOR_SEMEN_MAXIMUM, &semen))
     {
         redde FALSUM;
