@@ -8,117 +8,9 @@
 #include "grex_constitutio.h"
 #include "mundus_lusor_constitutio.h"
 #include "tormentum_lusor_constitutio.h"
-#include "constitutio_lectio.h"
-#include "filum.h"
+#include "constitutio_additamenta.h"
 
-#include <stdio.h>
 #include <string.h>
-
-interior vacuum
-_vitium_addere (
-                    Xar* vitia,
-                Piscina* piscina,
-     constans character* praefixum,
-     constans character* causa)
-{
-    character textus[CONSTITUTIO_CAUSA_MENSURA * II];
-
-    sprintf(textus, "%.200s: %.255s", praefixum, causa);
-    *(chorda*)xar_addere(vitia) = chorda_ex_literis(textus, piscina);
-}
-
-/* additamenta lecta HOC CURSU activare. Postulatum post dependens
- * lectum esse potest: iteratur dum aliquid proficit */
-interior b32
-_additamenta_activare (
-    AmbulatorConstitutio* a,
-                     Xar* instituta,
-                     Xar* vitia)
-{
-    ConstitutioInstitutum* x;
-         ConstitutioCausa  causa;
-                      b32  profecit  = VERUM;
-                      b32  bene      = FALSUM;
-                      i32  i;
-
-    dum (profecit && !bene)
-    {
-        profecit  = FALSUM;
-        bene      = VERUM;
-        per (i = ZEPHYRUM; i < xar_numerus(instituta); i++)
-        {
-            x = (ConstitutioInstitutum*)xar_obtinere(instituta, i);
-            si (!x->est_additamentum)
-            {
-                perge;
-            }
-            si (constitutio_additamentum_hoc_cursu_ponere(a->tabula,
-                    chorda_ut_cstr(x->titulus, a->piscina), VERUM,
-                    &causa))
-            {
-                x->est_additamentum  = FALSUM;
-                profecit             = VERUM;
-                perge;
-            }
-            bene = FALSUM;
-        }
-    }
-    per (i = ZEPHYRUM; !bene && i < xar_numerus(instituta); i++)
-    {
-        x = (ConstitutioInstitutum*)xar_obtinere(instituta, i);
-        si (   x->est_additamentum
-            && !constitutio_additamentum_hoc_cursu_ponere(a->tabula,
-                chorda_ut_cstr(x->titulus, a->piscina), VERUM, &causa))
-        {
-            _vitium_addere(vitia, a->piscina, x->via, causa.textus);
-        }
-    }
-    redde bene;
-}
-
-interior b32
-_plagulas_onerare (
-                      AmbulatorConstitutio* a,
-     constans AmbulatorConstitutioOptiones* optiones,
-                                       Xar* vitia)
-{
-    ConstitutioPlagula* plagulae;
-                   Xar* vitia_lectionis;
-                   Xar* instituta;
-                   b32  bene = VERUM;
-                   i32  i;
-
-    si (optiones->viarum == ZEPHYRUM)
-    {
-        redde VERUM;
-    }
-    plagulae = (ConstitutioPlagula*)piscina_allocare(a->piscina,
-        (memoriae_index)optiones->viarum * magnitudo(*plagulae));
-    per (i = ZEPHYRUM; i < optiones->viarum; i++)
-    {
-        plagulae[i].via     = optiones->viae[i];
-        plagulae[i].textus  = filum_legere_totum(optiones->viae[i],
-            a->piscina);
-        si (plagulae[i].textus.mensura == ZEPHYRUM)
-        {
-            _vitium_addere(vitia, a->piscina, optiones->viae[i],
-                "plagula legi non potest aut vacua est");
-            bene = FALSUM;
-        }
-    }
-    si (!bene)
-    {
-        redde FALSUM;
-    }
-    bene = constitutio_plagulas_instituere(a->tabula, plagulae,
-        optiones->viarum, a->piscina, &vitia_lectionis, &instituta);
-    per (i = ZEPHYRUM; i < xar_numerus(vitia_lectionis); i++)
-    {
-        *(chorda*)xar_addere(vitia) =
-            *(chorda*)xar_obtinere(vitia_lectionis, i);
-    }
-    redde bene && _additamenta_activare(a, instituta, vitia);
-}
 
 /* acta deesse possunt: ludus sine editionibus currit, causa dicitur */
 interior vacuum
@@ -142,7 +34,7 @@ _acta_aperire (
     }
     si (!a->acta)
     {
-        _vitium_addere(vitia, a->piscina, via, causa.textus);
+        constitutio_vitium_addere(vitia, a->piscina, via, causa.textus);
     }
 }
 
@@ -166,38 +58,45 @@ ambulator_constitutionem_creare (
     a->tabula     = constitutio_creare(piscina);
     si (!a->tabula)
     {
-        _vitium_addere(*vitia, piscina, "tabula", "memoria deest");
+        constitutio_vitium_addere(*vitia, piscina, "tabula",
+            "memoria deest");
         redde FALSUM;
     }
     si (!aura_constitutio_instituere(a->tabula, &a->aura, &causa))
     {
-        _vitium_addere(*vitia, piscina, "aura", causa.textus);
+        constitutio_vitium_addere(*vitia, piscina, "aura",
+            causa.textus);
         redde FALSUM;
     }
     si (!grex_constitutio_instituere(a->tabula, &a->oves, &causa))
     {
-        _vitium_addere(*vitia, piscina, "grex", causa.textus);
+        constitutio_vitium_addere(*vitia, piscina, "grex",
+            causa.textus);
         redde FALSUM;
     }
     si (!cadentia_constitutio_instituere(a->tabula, &a->cadentia,
             &causa))
     {
-        _vitium_addere(*vitia, piscina, "cadentia", causa.textus);
+        constitutio_vitium_addere(*vitia, piscina, "cadentia",
+            causa.textus);
         redde FALSUM;
     }
     si (!mundus_lusor_constitutio_instituere(a->tabula, &a->lusor,
             &causa))
     {
-        _vitium_addere(*vitia, piscina, "lusor", causa.textus);
+        constitutio_vitium_addere(*vitia, piscina, "lusor",
+            causa.textus);
         redde FALSUM;
     }
     si (!tormentum_lusor_constitutio_instituere(a->tabula,
             &a->tormentum, &causa))
     {
-        _vitium_addere(*vitia, piscina, "tormentum", causa.textus);
+        constitutio_vitium_addere(*vitia, piscina, "tormentum",
+            causa.textus);
         redde FALSUM;
     }
-    si (!_plagulas_onerare(a, optiones, *vitia))
+    si (!constitutio_additamenta_onerare(a->tabula, optiones->viae,
+            optiones->viarum, piscina, *vitia))
     {
         redde FALSUM;
     }
