@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2172 questions in 516 units · quomodo 1165 · quid 316 · possumne 389 · cur 302</p>
+<p class="nota">2181 questions in 522 units · quomodo 1174 · quid 316 · possumne 389 · cur 302</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#actio">actio</a> <span class="nota">6</span></li>
@@ -106,6 +106,7 @@
 <li><a href="#codex">codex</a> <span class="nota">3</span></li>
 <li><a href="#codificator_a64">codificator_a64</a> <span class="nota">4</span></li>
 <li><a href="#codificator_terminalis">codificator_terminalis</a> <span class="nota">3</span></li>
+<li><a href="#collisio">collisio</a> <span class="nota">3</span></li>
 <li><a href="#colloquia">colloquia</a> <span class="nota">4</span></li>
 <li><a href="#colloquia_visus">colloquia_visus</a> <span class="nota">3</span></li>
 <li><a href="#color">color</a> <span class="nota">7</span></li>
@@ -411,6 +412,11 @@
 <li><a href="#router">router</a> <span class="nota">3</span></li>
 <li><a href="#rubrica">rubrica</a> <span class="nota">3</span></li>
 <li><a href="#runae">runae</a> <span class="nota">7</span></li>
+<li><a href="#saltator_acta">saltator_acta</a> <span class="nota">1</span></li>
+<li><a href="#saltator_campus">saltator_campus</a> <span class="nota">1</span></li>
+<li><a href="#saltator_fenestra">saltator_fenestra</a> <span class="nota">1</span></li>
+<li><a href="#saltator_ludus">saltator_ludus</a> <span class="nota">2</span></li>
+<li><a href="#saltator_mores">saltator_mores</a> <span class="nota">1</span></li>
 <li><a href="#sancti">sancti</a> <span class="nota">4</span></li>
 <li><a href="#sancti_canon">sancti_canon</a> <span class="nota">1</span></li>
 <li><a href="#sancti_visus">sancti_visus</a> <span class="nota">3</span></li>
@@ -1634,6 +1640,17 @@
 <div class="responsum">A deliberate divergence from Ghostty. Ghostty's table omits Ctrl-I, Ctrl-M and Ctrl-[ so they go out as CSI u, but the macOS window delivers those keys with control characters as their text, so in our encoder every branch fell through and nothing was sent; tmux and vim without kitty never saw Escape. Legacy now maps them to C0 (Tab, CR, ESC) like xterm and Terminal.app. Under kitty disambiguate they still go out as CSI u (Ctrl-[ is CSI 91;5u), as the kitty spec requires.<br><span class="nota">symbolum <code>codificator_eventa</code> · via <a href="../lib/codificator_terminalis.worklog.md"><code>lib/codificator_terminalis.worklog.md</code></a></span></div></li>
 <li id="codificator_terminalis-3"><span class="status">cur</span>why is the mouse format field zero for SGR when real terminals default to X10?
 <div class="responsum">Because every existing caller zero-fills CodificatorModi and sets only mus, expecting SGR, so CODIFICATOR_FORMA_SGR stays 0 for compatibility. A host that follows a real terminal (the terminale app) must set mus_forma explicitly from the emulator's modes, for example CODIFICATOR_FORMA_X10. Under X10 a cell past column or row 222 cannot be encoded and nothing is sent.<br><span class="nota">symbolum <code>CodificatorModi</code> <code>CODIFICATOR_FORMA_SGR</code> <code>CODIFICATOR_FORMA_X10</code> · via <a href="../lib/codificator_terminalis.worklog.md"><code>lib/codificator_terminalis.worklog.md</code></a></span></div></li>
+</ol>
+
+<h2 id="collisio">collisio</h2>
+<p class="nota"><a href="../include/collisio.h"><code>include/collisio.h</code></a> · <a href="../lib/collisio.interrogationes.stml"><code>lib/collisio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="collisio-1"><span class="status">quomodo</span>how do I move a box among solid boxes without tunnelling?
+<div class="responsum">Fill a CollisioCorpus and an array of CollisioCapsa, then call collisio_movere with this step's motion. Each axis is swept along its whole path, so speed does not matter. CollisioEffectus says how far it went and which box stopped it on each side; retro[COLLISIO_Y] is the floor.<br><span class="nota">symbolum <code>collisio_movere</code> · via <a href="../probationes/probatio_collisio.c"><code>probationes/probatio_collisio.c</code></a></span></div></li>
+<li id="collisio-2"><span class="status">quomodo</span>how do I make a moving platform that carries the player?
+<div class="responsum">Move the platform with collisio_capsam_movere before you move the player. It carries bodies that stand on it and pushes those in the way. A body squeezed against another solid gets compressum set; the caller decides what happens and clears it.<br><span class="nota">symbolum <code>collisio_capsam_movere</code></span></div></li>
+<li id="collisio-3"><span class="status">quomodo</span>how do I make a one-way platform or a pickup?
+<div class="responsum">Give the box the genus COLLISIO_PERVIA for a floor that stops only from above; pass transit to drop through it. COLLISIO_TACTUS never stops anything: find it with collisio_tactum_quaerere.<br><span class="nota">symbolum <code>collisio_tactum_quaerere</code></span></div></li>
 </ol>
 
 <h2 id="colloquia">colloquia</h2>
@@ -5761,6 +5778,43 @@
 <div class="responsum">Initialize a caller-owned RunaeRuptura with runae_rupturam_initiare, then call runae_rumpitur(prior, runa, &amp;ruptura) for EVERY adjacent pair in order; it returns VERUM where a boundary falls between them. The small state (regional-indicator parity, emoji ZWJ and Indic conjunct sequences) is updated from prior on each call, so skipping a pair or reusing the state on another string gives wrong answers. Invalid runes break on both sides, like controls.<br><span class="nota">symbolum <code>runae_rupturam_initiare</code> <code>runae_rumpitur</code> <code>RunaeRuptura</code></span></div></li>
 <li id="runae-7"><span class="status">possumne</span>can I get case mapping, normalization or line breaking from runae?
 <div class="responsum">Not yet: today runae holds cell width and grapheme breaks only. Normalization, case, line breaks and bidi are planned here when needed; locale behaviour (collation, forms) never will be. The tables are generated from fixed Unicode RUNAE_VERSIO (15.1.0) data by tools/runae_generare.sh and checked against an ICU snapshot on every codepoint. Nothing allocates and there is no global state; the only mutable state is the caller-owned RunaeRuptura.<br><span class="nota">symbolum <code>runae_latitudo</code> <code>RUNAE_VERSIO</code> · via <a href="../tools/runae_generare.sh"><code>tools/runae_generare.sh</code></a> <a href="../probationes/fixa/runae/aurum_icu.txt"><code>probationes/fixa/runae/aurum_icu.txt</code></a></span></div></li>
+</ol>
+
+<h2 id="saltator_acta">saltator_acta</h2>
+<p class="nota"><a href="../include/saltator_acta.h"><code>include/saltator_acta.h</code></a> · <a href="../lib/saltator_acta.interrogationes.stml"><code>lib/saltator_acta.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="saltator_acta-1"><span class="status">quomodo</span>how do I record a run of the platformer and play it again?
+<div class="responsum">bin/saltator -inscribe FILE records, -acta FILE plays it back. In code: saltator_acta_addere once per step while recording, and saltator_acta_proxima once per step while replaying.<br><span class="nota">symbolum <code>saltator_acta_addere</code> <code>saltator_acta_proxima</code> · via <a href="../tools/saltator.c"><code>tools/saltator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="saltator_campus">saltator_campus</h2>
+<p class="nota"><a href="../include/saltator_campus.h"><code>include/saltator_campus.h</code></a> · <a href="../lib/saltator_campus.interrogationes.stml"><code>lib/saltator_campus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="saltator_campus-1"><span class="status">quomodo</span>how do I make a level for the platformer?
+<div class="responsum">Write an STML file like campi/hortus_primus.stml: every piece has an id, a middle x, a foot height y, and a size. The schema is saltator.canon. Then bin/saltator -campus FILE plays it, and -viam FILE tells whether the goal can be reached.<br><span class="nota">symbolum <code>saltator_campus_legere</code> · via <a href="../campi/hortus_primus.stml"><code>campi/hortus_primus.stml</code></a></span></div></li>
+</ol>
+
+<h2 id="saltator_fenestra">saltator_fenestra</h2>
+<p class="nota"><a href="../include/saltator_fenestra.h"><code>include/saltator_fenestra.h</code></a> · <a href="../lib/saltator_fenestra.interrogationes.stml"><code>lib/saltator_fenestra.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="saltator_fenestra-1"><span class="status">quomodo</span>how does a game open a window and read keys and a gamepad without the app framework?
+<div class="responsum">See saltator_fenestra: it opens window, renderer, scene list and gamepad together, and one table joins keys and buttons to actions. tenet asks whether an action is held; ictum whether it was pressed since the last question.<br><span class="nota">symbolum <code>saltator_fenestra_aperire</code> <code>saltator_fenestra_tenet</code> <code>saltator_fenestra_ictum</code> · via <a href="../tools/saltator.c"><code>tools/saltator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="saltator_ludus">saltator_ludus</h2>
+<p class="nota"><a href="../include/saltator_ludus.h"><code>include/saltator_ludus.h</code></a> · <a href="../lib/saltator_ludus.interrogationes.stml"><code>lib/saltator_ludus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="saltator_ludus-1"><span class="status">quomodo</span>how do I run the platformer's rules without a window?
+<div class="responsum">Read a level with saltator_campus_legere, call saltator_ludus_incipere, then saltator_ludus_gradi once per sixtieth of a second with the wanted direction, jump and down. Nothing in the rules draws or reads the clock.<br><span class="nota">symbolum <code>saltator_ludus_incipere</code> <code>saltator_ludus_gradi</code> · via <a href="../probationes/probatio_saltator.c"><code>probationes/probatio_saltator.c</code></a></span></div></li>
+<li id="saltator_ludus-2"><span class="status">quomodo</span>how do I check that two runs of the platformer were the same?
+<div class="responsum">Compare saltator_ludus_sigillum after the same number of steps. It covers the player, the camera, the coins and the counters.<br><span class="nota">symbolum <code>saltator_ludus_sigillum</code></span></div></li>
+</ol>
+
+<h2 id="saltator_mores">saltator_mores</h2>
+<p class="nota"><a href="../include/saltator_mores.h"><code>include/saltator_mores.h</code></a> · <a href="../lib/saltator_mores.interrogationes.stml"><code>lib/saltator_mores.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="saltator_mores-1"><span class="status">quomodo</span>how do I change how the platformer's jump feels?
+<div class="responsum">Every number of the movement and the camera is in SaltatorMores and in the registry under saltator.*. Write a plugin like additamenta/luna.stml and start with -additamentum FILE. A running game shows its values with -rogare &quot;valores saltator&quot;.<br><span class="nota">symbolum <code>saltator_mores_ordinarii</code> · via <a href="../additamenta/luna.stml"><code>additamenta/luna.stml</code></a></span></div></li>
 </ol>
 
 <h2 id="sancti">sancti</h2>

@@ -52,7 +52,7 @@ nomen structura {
                b32  in_fronte;       /* focum habet: systema
                                       * moderamen etiam post alias
                                       * fenestras legit */
-               b32  initus;          /* FALSUM: claves negleguntur */
+               b32 initus;          /* FALSUM: claves negleguntur */
 } SaltatorFenestra;
 
 /* @occulta: fenestra non monstratur et imago mensuram datam exacte
