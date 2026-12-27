@@ -1,29 +1,10 @@
 /* mundus_forma.c - vide mundus_forma.h */
 
 #include "mundus_forma.h"
+#include "statua_mensura.h"
 #include "stereometria.h"
 #include <math.h>
 #include <string.h>
-
-/* titulus fragmentum continet? (litterae ut scriptae) */
-interior b32
-_titulus_continet (
-                chorda  titulus,
-    constans character* fragmentum)
-{
-    i32 longitudo = (i32)strlen(fragmentum);
-    i32 k;
-
-    per (k = ZEPHYRUM; k + longitudo <= titulus.mensura; k++)
-    {
-        si (memcmp(titulus.datum + k, fragmentum, longitudo)
-            == ZEPHYRUM)
-        {
-            redde VERUM;
-        }
-    }
-    redde FALSUM;
-}
 
 /* scala statuae cuius positura quietis 'altitudo' alta est (> 0):
  * statua mensurae ignotae ad altitudinem corporis aptatur; statua
@@ -48,150 +29,66 @@ _scala_altitudinis (
     redde 1.0f;
 }
 
+/* -1 quoque sine statua */
+interior s32
+_cyclus (
+       constans Statua* statua,
+    constans character* fragmentum)
+{
+    redde statua ? statua_cyclum_invenire(statua, fragmentum, NIHIL)
+        : -I;
+}
+
+/* cyclus prior duorum, quorum quisque deesse potest */
+interior s32
+_cyclus_prior (
+    s32 a,
+    s32 b)
+{
+    redde a < ZEPHYRUM || (b >= ZEPHYRUM && b < a) ? b : a;
+}
+
 MundusForma
 mundus_forma (
     constans Statua* statua,
             Piscina* piscina)
 {
-    constans StatuaRete* rete;
-    constans StatuaPars* pars;
             MundusForma  f;
      StereometriaMatrix* matrices = NIHIL;
-     StereometriaVector  p;
-                    f32  minima[III];
-                    f32  maxima[III];
+          StatuaMensura  mensura;
                     f32  altitudo;
                     f32  latitudo;
-                    f32  coordinata;
                     b32  aliquid = FALSUM;
-                    i32  n;
-                    i32  j;
-                    i32  k;
-                    i32  i;
-                    i32  vertex;
 
     memset(&f, ZEPHYRUM, magnitudo(f));
-    f.statua                   = statua;
-    f.cyclus_ambulandi         = -I;
-    f.cyclus_quietis           = -I;
-    f.cyclus_currendi          = -I;
-    f.cyclus_saltus            = -I;
-    f.cyclus_casus             = -I;
-    f.cyclus_descensus         = -I;
-    f.cyclus_volutionis        = -I;
-    f.cyclus_natandi           = -I;
-    f.cyclus_fluitandi         = -I;
-    f.cyclus_ictus             = -I;
-    f.cyclus_pendendi          = -I;
-    f.cyclus_prehensionis      = -I;
-    f.cyclus_scandendi         = -I;
-    f.cyclus_rependi_sinistra  = -I;
-    f.cyclus_rependi_dextra    = -I;
-    f.cyclus_prosilitionis     = -I;
-    f.cyclus_emersionis        = -I;
+    f.statua            = statua;
+    f.cyclus_ambulandi  = _cyclus(statua, "walk");
+    f.cyclus_quietis    = _cyclus(statua, "idle");
+    f.cyclus_currendi   = _cyclus(statua, "run");
+    f.cyclus_saltus     = _cyclus(statua, "takeoff");
+    f.cyclus_casus      = _cyclus(statua, "fall");
+    f.cyclus_descensus  = _cyclus(statua, "land");
+    f.cyclus_volutionis        = _cyclus_prior(
+        _cyclus(statua, "somersault"),
+        _cyclus(statua, "roll"));
+    f.cyclus_natandi           = _cyclus_prior(
+        _cyclus(statua, "breaststroke"),
+        _cyclus(statua, "swim"));
+    f.cyclus_fluitandi     = _cyclus(statua, "tread");
+    f.cyclus_ictus         = _cyclus(statua, "dash");
+    f.cyclus_pendendi      = _cyclus(statua, "hang");
+    f.cyclus_prehensionis  = _cyclus(statua, "grab");
+    f.cyclus_scandendi         = statua
+        ? statua_cyclum_invenire(statua, "climb", "ledge") : -I;
+    f.cyclus_rependi_sinistra  = _cyclus(statua, "shuffle_left");
+    f.cyclus_rependi_dextra    = _cyclus(statua, "shuffle_right");
+    f.cyclus_prosilitionis     = _cyclus(statua, "lunge");
+    f.cyclus_emersionis        = _cyclus(statua, "ledge");
     f.scala                    = 1.0f;
     f.altitudo                 = MUNDUS_CORPORIS_ALTITUDO;
     si (!statua)
     {
         redde f;
-    }
-    per (k = ZEPHYRUM; k < statua->cyclorum; k++)
-    {
-        si (   f.cyclus_ambulandi < ZEPHYRUM
-            && _titulus_continet(statua->cycli[k].titulus, "walk"))
-        {
-            f.cyclus_ambulandi = (s32)k;
-        }
-        si (   f.cyclus_currendi < ZEPHYRUM
-            && _titulus_continet(statua->cycli[k].titulus, "run"))
-        {
-            f.cyclus_currendi = (s32)k;
-        }
-        si (   f.cyclus_saltus < ZEPHYRUM
-            && _titulus_continet(statua->cycli[k].titulus, "takeoff"))
-        {
-            f.cyclus_saltus = (s32)k;
-        }
-        si (   f.cyclus_casus < ZEPHYRUM
-            && _titulus_continet(statua->cycli[k].titulus, "fall"))
-        {
-            f.cyclus_casus = (s32)k;
-        }
-        si (   f.cyclus_descensus < ZEPHYRUM
-            && _titulus_continet(statua->cycli[k].titulus, "land"))
-        {
-            f.cyclus_descensus = (s32)k;
-        }
-        si (   f.cyclus_volutionis < ZEPHYRUM
-            && (   _titulus_continet(statua->cycli[k].titulus,
-                       "somersault")
-                || _titulus_continet(statua->cycli[k].titulus,
-                       "roll")))
-        {
-            f.cyclus_volutionis = (s32)k;
-        }
-        si (   f.cyclus_natandi < ZEPHYRUM
-            && (   _titulus_continet(statua->cycli[k].titulus,
-                       "breaststroke")
-                || _titulus_continet(statua->cycli[k].titulus,
-                       "swim")))
-        {
-            f.cyclus_natandi = (s32)k;
-        }
-        si (   f.cyclus_fluitandi < ZEPHYRUM
-            && _titulus_continet(statua->cycli[k].titulus, "tread"))
-        {
-            f.cyclus_fluitandi = (s32)k;
-        }
-        si (   f.cyclus_ictus < ZEPHYRUM
-            && _titulus_continet(statua->cycli[k].titulus, "dash"))
-        {
-            f.cyclus_ictus = (s32)k;
-        }
-        si (   f.cyclus_pendendi < ZEPHYRUM
-            && _titulus_continet(statua->cycli[k].titulus, "hang"))
-        {
-            f.cyclus_pendendi = (s32)k;
-        }
-        si (   f.cyclus_prehensionis < ZEPHYRUM
-            && _titulus_continet(statua->cycli[k].titulus, "grab"))
-        {
-            f.cyclus_prehensionis = (s32)k;
-        }
-        si (   f.cyclus_emersionis < ZEPHYRUM
-            && _titulus_continet(statua->cycli[k].titulus, "ledge"))
-        {
-            f.cyclus_emersionis = (s32)k;
-        }
-        si (   f.cyclus_scandendi < ZEPHYRUM
-            && _titulus_continet(statua->cycli[k].titulus, "climb")
-            && !_titulus_continet(statua->cycli[k].titulus, "ledge"))
-        {
-            f.cyclus_scandendi = (s32)k;
-        }
-        si (   f.cyclus_rependi_sinistra < ZEPHYRUM
-            && _titulus_continet(statua->cycli[k].titulus,
-                   "shuffle_left"))
-        {
-            f.cyclus_rependi_sinistra = (s32)k;
-        }
-        si (   f.cyclus_rependi_dextra < ZEPHYRUM
-            && _titulus_continet(statua->cycli[k].titulus,
-                   "shuffle_right"))
-        {
-            f.cyclus_rependi_dextra = (s32)k;
-        }
-        si (   f.cyclus_prosilitionis < ZEPHYRUM
-            && _titulus_continet(statua->cycli[k].titulus, "lunge"))
-        {
-            f.cyclus_prosilitionis = (s32)k;
-        }
-        si (   f.cyclus_quietis < ZEPHYRUM
-            && _titulus_continet(statua->cycli[k].titulus, "idle"))
-
-        {
-            f.cyclus_quietis = (s32)k;
-        }
     }
     si (f.cyclus_ambulandi < ZEPHYRUM && statua->cyclorum > ZEPHYRUM)
     {
@@ -208,40 +105,7 @@ mundus_forma (
     si (matrices)
     {
         statua_positura(statua, -I, 0.0f, matrices);
-    }
-    per (n = ZEPHYRUM; matrices && n < statua->nodorum; n++)
-    {
-        si (statua->nodi[n].rete < ZEPHYRUM)
-        {
-            perge;
-        }
-        rete = &statua->retia[statua->nodi[n].rete];
-        per (j = ZEPHYRUM; j < rete->partium; j++)
-        {
-            pars = &statua->partes[rete->pars_prima + j];
-            per (k = ZEPHYRUM; k < pars->indicum; k++)
-            {
-                vertex  = statua->indices[pars->index_primus + k] * III;
-                p       = stereometria_punctum_transformare(matrices[n],
-                    stereometria_vector(statua->positiones[vertex],
-                        statua->positiones[vertex + I],
-                        statua->positiones[vertex + II]), NIHIL);
-                per (i = ZEPHYRUM; i < III; i++)
-                {
-                    coordinata = i == ZEPHYRUM ? p.x
-                        : (i == I ? p.y : p.z);
-                    si (!aliquid || coordinata < minima[i])
-                    {
-                        minima[i] = coordinata;
-                    }
-                    si (!aliquid || coordinata > maxima[i])
-                    {
-                        maxima[i] = coordinata;
-                    }
-                }
-                aliquid = VERUM;
-            }
-        }
+        aliquid = statua_mensuram_capere(statua, matrices, &mensura);
     }
     si (!aliquid)
     {
@@ -257,11 +121,11 @@ mundus_forma (
         }
         redde f;
     }
-    altitudo = maxima[I] - minima[I];
-    latitudo = maxima[ZEPHYRUM] - minima[ZEPHYRUM];
-    si (maxima[II] - minima[II] > latitudo)
+    altitudo = mensura.maximum.y - mensura.minimum.y;
+    latitudo = mensura.maximum.x - mensura.minimum.x;
+    si (mensura.maximum.z - mensura.minimum.z > latitudo)
     {
-        latitudo = maxima[II] - minima[II];
+        latitudo = mensura.maximum.z - mensura.minimum.z;
     }
     si (altitudo > 0.000001f)
     {
@@ -275,9 +139,9 @@ mundus_forma (
     {
         f.altitudo = altitudo * f.scala;
     }
-    f.imum      = minima[I];
-    f.medium_x  = (minima[ZEPHYRUM] + maxima[ZEPHYRUM]) * 0.5f;
-    f.medium_z  = (minima[II] + maxima[II]) * 0.5f;
+    f.imum      = mensura.minimum.y;
+    f.medium_x  = (mensura.minimum.x + mensura.maximum.x) * 0.5f;
+    f.medium_z  = (mensura.minimum.z + mensura.maximum.z) * 0.5f;
     redde f;
 }
 

@@ -63,7 +63,7 @@
              moduli="proscaenium ligamina"/>
     <familia titulus="statua"
              moduli="statua statua_pictura statua_glb statua_glb_scriptor
-                     statua_structor statua_iunctio statua_locatae statua_pictrix
+                     statua_structor statua_mensura statua_iunctio statua_locatae statua_pictrix
                      statua_pictrix_umbratores stereometria"/>
     <familia titulus="particulae" moduli="particulae"/>
     <familia titulus="auditus" moduli="mixtura auditus"/>
