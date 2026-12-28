@@ -126,8 +126,9 @@
     <familia titulus="solidum" moduli="solidum" utitur="fixus polyhedrum"/>
     <familia titulus="polyhedrum" moduli="polyhedrum"/>
     <familia titulus="corpora"
-             descriptio="corpora rigida: formae et moles, arbor capsarum, tactus"
-             moduli="corpora_forma corpora_index corpora_tactus"/>
+             descriptio="corpora rigida: formae et moles, arbor capsarum, tactus, mundus"
+             moduli="corpora corpora_forma corpora_index corpora_solutor
+                     corpora_tactus"/>
     <familia titulus="fixus" moduli="fixus"/>
     <familia titulus="superficies" moduli="superficies"
              utitur="fixus textura_genita"/>

@@ -330,15 +330,19 @@ Models made by code from a few parameters, a seed and a season.
 
 ### `corpora`
 
-Rigid bodies. So far only the geometry: nothing moves by itself yet.
+Rigid bodies that fall, collide, slide, roll, bounce and sleep. The same
+start gives the same bits on every machine and with any number of threads.
 
 | Module | What it is for | Start with |
 |---|---|---|
+| `corpora` | The world: add bodies, step it, read placements and hits, save and restore. | `corpora_creare(piscina, NIHIL, NIHIL)`, `corpora_gradi(mundus, opifices)` |
 | `corpora_forma` | Shapes (sphere, capsule, convex solid made from points) with volume, balance point and inertia. | `corpora_convexum_struere(puncta, n, &convexum)` |
 | `corpora_index` | Finds which bodies are near each other, in a box, or on a line. | `corpora_index_creare(piscina, foliorum, margo)` |
 | `corpora_tactus` | Where two shapes touch: up to four points, direction and depth. | `corpora_tactus_quaerere(&fa, &sa, &fb, &sb, margo, &memoria, &t)` |
 
-`bin/corpora_specimen` draws two shapes and their contacts to a PNG.
+`bin/corpora_specimen` draws two shapes and their contacts to a PNG. With
+`-scaena acervus -series build/pile` it runs a whole world and saves eight
+pictures; `-mensura` prints the time per step.
 
 ### `fixus`
 

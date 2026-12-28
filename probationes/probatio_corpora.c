@@ -714,6 +714,14 @@ _sectio_energia (
     CREDO_F32_PROXIMUS (summum_b, 1.5f, 0.1f);
     _claudere(&t);
 
+    /* infra limen resultus: pila elastica ex IV centimetris stat */
+    _aperire(&t, NIHIL, 0.6f);
+    a = _ponere(&t, CORPORA_MOBILE, _situs(0.0f, 0.54f, 0.0f),
+        corpora_forma_sphaera(_v(0.0f, 0.0f, 0.0f), 0.5f), &elastica);
+    _currere(&t, GRADUS_SECUNDAE);
+    CREDO_VERUM (corpora_quiescit(t.mundus, t.corpora[a]));
+    _claudere(&t);
+
     /* acervus sine resultu */
     _aperire(&t, NIHIL, 0.6f);
     _acervum_struere(&t, LX, SEMEN + I);
@@ -912,6 +920,89 @@ _sectio_quies (
         0.0f)));
     corpora_sopita(t.mundus, &numerus);
     CREDO_AEQUALIS_I32 (numerus, ZEPHYRUM);
+    _claudere(&t);
+}
+
+/* corpus formarum plurium: halter duarum sphaerarum, impar */
+interior vacuum
+_sectio_compositum (
+    CredoContextus* contextus)
+{
+          Theatrum t;
+      CorporaForma globus = corpora_forma_sphaera(_v(0.0f, 0.0f, 0.0f),
+        0.5f);
+      CorporaSitus situs  = _situs(0.0f, 0.5f, 0.0f);
+      CorporaMoles moles;
+      CorporaMores mores  = corpora_mores_ordinarii();
+  CorporaCapacitas c      = corpora_capacitas_ordinaria();
+     CorporaNumeri n;
+  CorporaManubrium halter;
+               f32 m      = 523.59878f;
+               i32 tabula;
+               i32 pila;
+               i32 k;
+
+    (vacuum)contextus;
+    _aperire(&t, NIHIL, 0.6f);
+    halter = corpora_addere(t.mundus, CORPORA_MOBILE, &situs);
+    situs  = _situs(0.0f, 0.0f, 0.0f);
+    CREDO_VERUM (corpora_formam_addere(t.mundus, halter, &globus,
+        &situs, NIHIL));
+    situs.positio.x = 2.0f;
+    CREDO_VERUM (corpora_formam_addere(t.mundus, halter, &globus,
+        &situs, NIHIL));
+    moles = corpora_moles(t.mundus, halter);
+    CREDO_F32_PROXIMUS (moles.moles, 2.0f * m, 0.1f);
+    CREDO_F32_PROXIMUS (moles.centrum.x, 1.0f, 1.0e-4f);
+    /* circa axem suum II/V m r r utrimque; transversa + m I I */
+    CREDO_F32_PROXIMUS (moles.inertia.e[ZEPHYRUM], 0.2f * m, 0.1f);
+    CREDO_F32_PROXIMUS (moles.inertia.e[IV], 2.2f * m, 0.5f);
+    CREDO_F32_PROXIMUS (moles.inertia.e[VIII], 2.2f * m, 0.5f);
+    /* origo manet ubi posita est, centrum molis aliud */
+    CREDO_F32_PROXIMUS (corpora_situs(t.mundus, halter).positio.x,
+        0.0f, 1.0e-5f);
+    _currere(&t, C);
+    CREDO_VERUM (corpora_quiescit(t.mundus, halter));
+    CREDO_F32_PROXIMUS (corpora_situs(t.mundus, halter).positio.y,
+        0.5f, 0.01f);
+    CREDO_VERUM (corpora_tollere(t.mundus, halter));
+
+    /* pila super tabulam quietam volvitur: nihil insulae dormit */
+    pila    = _ponere(&t, CORPORA_MOBILE, _situs(20.0f, 0.7f, 0.0f),
+        corpora_forma_sphaera(_v(0.0f, 0.0f, 0.0f), 0.3f), NIHIL);
+    tabula  = _ponere(&t, CORPORA_MOBILE, _situs(23.0f, 0.2f, 0.0f),
+        _capsa(&t, _v(5.0f, 0.2f, 1.0f)), NIHIL);
+    corpora_velocitatem_ponere(t.mundus, t.corpora[pila], _v(1.0f,
+        0.0f, 0.0f), _v(0.0f, 0.0f, -3.3333333f));
+    _currere(&t, CXX);
+    CREDO_F32_PROXIMUS (_locus(&t, pila).x, 22.0f, 0.05f);
+    CREDO_FALSUM (corpora_quiescit(t.mundus, t.corpora[tabula]));
+    _claudere(&t);
+
+    /* par quod capacitas negavit, loco vacuo facto statim invenitur */
+    memset(&t, ZEPHYRUM, magnitudo(t));
+    c.tactus        = I;
+    mores.gravitas  = _v(0.0f, 0.0f, 0.0f);
+    t.piscina  = piscina_generare_dynamicum("par_omissum", 65536u);
+    t.mundus   = corpora_creare(t.piscina, &c, &mores);
+    CREDO_NON_NIHIL (t.mundus);
+    _ponere(&t, CORPORA_FIXUM, _situs(0.0f, -1.0f, 0.0f), _capsa(&t,
+        _v(10.0f, 1.0f, 10.0f)), NIHIL);
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        _ponere(&t, CORPORA_MOBILE, _situs((f32)k * 3.0f, 0.5f, 0.0f),
+            globus, NIHIL);
+    }
+    _currere(&t, II);
+    corpora_numeri(t.mundus, &n);
+    CREDO_AEQUALIS_I32 (n.paria, I);
+    CREDO_MAIOR_I32 (n.paria_omissa, ZEPHYRUM);
+    CREDO_VERUM (corpora_tollere(t.mundus, t.corpora[I]));
+    corpora_numeri(t.mundus, &n);
+    CREDO_AEQUALIS_I32 (n.paria, ZEPHYRUM);
+    _currere(&t, I);
+    corpora_numeri(t.mundus, &n);
+    CREDO_AEQUALIS_I32 (n.paria, I);
     _claudere(&t);
 }
 
@@ -1180,6 +1271,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "energia", _sectio_energia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "celeria", _sectio_celeria, NIHIL, NIHIL, NIHIL, NIHIL },
     { "quies", _sectio_quies, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "compositum", _sectio_compositum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "eventus", _sectio_eventus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "prava", _sectio_prava, NIHIL, NIHIL, NIHIL, NIHIL },
     { "servatio", _sectio_servatio, NIHIL, NIHIL, NIHIL, NIHIL },
