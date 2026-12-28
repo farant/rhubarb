@@ -134,6 +134,8 @@
                      corpora_solutor_interna corpora_tactus
                      corpora_tactus_interna corpora_vector_interna"/>
     <familia titulus="fixus" moduli="fixus"/>
+    <familia titulus="hypogeum" moduli="hypogeum hypogeum_constitutio"
+             descriptio="consilium soli subterranei: cubicula, porta, clavis, incolae"/>
     <familia titulus="superficies" moduli="superficies"
              utitur="fixus textura_genita"/>
     <familia titulus="textura_genita" moduli="textura_genita" utitur="fixus"/>

@@ -1,0 +1,39 @@
+<interrogationes unitas="hypogeum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I generate a dungeon floor and its creatures?
+    <responsum symbolum="hypogeum_struere" via="tools/hypogeum.c">Call
+      hypogeum_struere with the island seed, the castle's grid square and
+      a depth of 1 or more. Then call hypogeum_incolas_distribuere with
+      the settings and the number of times the players have gone down.
+      Both return FALSUM and name a HypogeumVitium when something is
+      wrong; the result is then empty.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>which part of a dungeon floor changes between visits?
+    <responsum symbolum="hypogeum_incolas_distribuere">Only the
+      creatures: which ordinary room gets which group, where each one
+      stands and what it drops. Rooms, doorways, gate, key and hoist come
+      from hypogeum_struere, which does not know the visit.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change how many creatures a dungeon room has?
+    <responsum symbolum="HypogeumMores">Change HypogeumMores, or the
+      "hypogeum.*" values in the settings table after
+      hypogeum_constitutio_instituere. The next call to
+      hypogeum_incolas_distribuere uses them. A creature marked duorum
+      belongs only in a game with two players.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I print a dungeon floor as a text map?
+    <responsum symbolum="hypogeum_mappam_scribere">Use
+      hypogeum_mappam_scribere, or bin/hypogeum -semen N -castellum X Z.
+      A row of # is the gate, a gap in a wall is a doorway, 6f(-2) means
+      six sporelings of which one player meets four, 1l is one
+      slime.</responsum>
+  </interrogatio>
+
+</interrogationes>
