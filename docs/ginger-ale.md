@@ -23,10 +23,12 @@ the layers below it, never one above.
 4. `ludus`: the walker, one game, and what only it needs.
 
 Each header starts with its purpose and, for most modules, a block
-called `USUS` with a longer example. Three small programs show whole
+called `USUS` with a longer example. Four small programs show whole
 games without the walker:
 
 - `tools/iactator.c`: a character, its controls and camera, and throwing.
+- `tools/vulcanus.c`: terrain on its own height function, with its own lake
+  and its own list of plants.
 - `tools/tempestas.c`: sky, weather, light and ambient sound.
 - `probationes/probatio_statua_locatae.c`, section `pictura`: the
   smallest drawing of a scene.
