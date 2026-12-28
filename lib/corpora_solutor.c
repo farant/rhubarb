@@ -173,7 +173,7 @@ _impellere (
 
 interior vacuum
 _mobile_parare (
-                   Mobile* q,
+                    Mobile* q,
     constans CorporaCorpus* c)
 {
     StereometriaTernaria r;
@@ -267,8 +267,8 @@ _gyrare (
     constans CorporaCorpus* c,
                        f32  h)
 {
-    constans f32* e = c->inertia.e;
-    StereometriaVector w = _vertere(stereometria_quaternio_coniugare(
+          constans f32* e = c->inertia.e;
+    StereometriaVector  w = _vertere(stereometria_quaternio_coniugare(
         q->versio), q->angularis);
     StereometriaVector l = _applicare(&c->inertia, w);
     StereometriaVector f = _scalare(_crux(w, l), h);
@@ -366,9 +366,9 @@ _vinculum_solvere (
                    f32  laxitas,
                    f32  expulsio)
 {
-                Mobile* a = u->a;
-                Mobile* b = u->b;
-    StereometriaVector  motus = _subtrahere(b->motus, a->motus);
+                Mobile* a      = u->a;
+                Mobile* b      = u->b;
+    StereometriaVector  motus  = _subtrahere(b->motus, a->motus);
                    i32  i;
 
     si (u->resistentia > 0.0f)
@@ -377,8 +377,8 @@ _vinculum_solvere (
     }
     per (i = ZEPHYRUM; i < u->punctorum; i++)
     {
-        PunctumSoluti* s = &u->puncta[i];
-                  f32  finis = u->frictio * s->onus;
+        PunctumSoluti* s      = &u->puncta[i];
+                  f32  finis  = u->frictio * s->onus;
                   f32  prima;
                   f32  altera;
                   f32  quadratum;
@@ -394,8 +394,8 @@ _vinculum_solvere (
         {
             f32 pars = finis / (f32)sqrt((f64)quadratum);
 
-            prima  *= pars;
-            altera *= pars;
+            prima   *= pars;
+            altera  *= pars;
         }
         _impellere(&s->tangentes[ZEPHYRUM], a, b,
             u->tangentes[ZEPHYRUM], prima - s->frictio[ZEPHYRUM]);
@@ -425,9 +425,9 @@ _vinculum_solvere (
         {
             expellens = spatium + laxitas < 0.0f
                 ? lentor->celeritas * (spatium + laxitas) : 0.0f;
-            expellens = expellens < -expulsio ? -expulsio : expellens;
-            moles     = lentor->moles;
-            remissio  = lentor->impulsus;
+            expellens  = expellens < -expulsio ? -expulsio : expellens;
+            moles      = lentor->moles;
+            remissio   = lentor->impulsus;
         }
         impulsus = s->impulsus - s->normalis.moles * moles
             * (_velocitas_relativa(&s->normalis, a, b, u->normalis)
@@ -467,11 +467,11 @@ _resultum_solvere (
         impulsus = s->impulsus - s->normalis.moles
             * (_velocitas_relativa(&s->normalis, u->a, u->b,
             u->normalis) + u->resultus * s->accessus);
-        impulsus = impulsus > 0.0f ? impulsus : 0.0f;
-        s->maximus = impulsus > s->maximus ? impulsus : s->maximus;
+        impulsus    = impulsus > 0.0f ? impulsus : 0.0f;
+        s->maximus  = impulsus > s->maximus ? impulsus : s->maximus;
         _impellere(&s->normalis, u->a, u->b, u->normalis,
             impulsus - s->impulsus);
-        s->summa    += impulsus - s->impulsus;
+        s->summa     += impulsus - s->impulsus;
         s->impulsus  = impulsus;
     }
 }
@@ -528,11 +528,11 @@ corpora_solutor_solvere (
                       i32  k;
 
     /* vincula prima, quia indices tenent */
-    vincula  = (Vinculum*)memoria;
-    sedes    = (memoriae_index)pars->iunctionum * magnitudo(Vinculum);
-    mobilia  = (Mobile*)(vacuum*)((character*)memoria + sedes);
+    vincula = (Vinculum*)memoria;
+    sedes = (memoriae_index)pars->iunctionum * magnitudo(Vinculum);
+    mobilia = (Mobile*)(vacuum*)((character*)memoria + sedes);
     numerus_mobilium = pars->corporum + pars->iunctionum + I;
-    sedes   += (memoriae_index)numerus_mobilium * magnitudo(Mobile);
+    sedes += (memoriae_index)numerus_mobilium * magnitudo(Mobile);
     exitus.motus = (CorporaMotus*)(vacuum*)((character*)memoria
         + sedes);
     sedes   += (memoriae_index)pars->corporum * magnitudo(CorporaMotus);
@@ -559,7 +559,7 @@ corpora_solutor_solvere (
         constans CorporaIunctio* j =
             &pars->iunctiones[pars->ordo_iunctionum[i]];
           constans CorporaCorpus* c[II];
-                         Mobile* m[II];
+                          Mobile* m[II];
 
         c[ZEPHYRUM]  = &pars->corpora[j->corpus_a];
         c[I]         = &pars->corpora[j->corpus_b];

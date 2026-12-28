@@ -85,7 +85,7 @@ nomen structura {
                                                 praeparatur */
                    f32 laxitas;              /* penetratio quae manet */
                    f32 limen_resultus;       /* lentius non resilit */
-                   f32 limen_ictus;          /* lentius eventus non est */
+                   f32 limen_ictus;          /* lentius tacetur */
                    f32 quies_velocitas;
                    f32 quies_tempus;
                    f32 velocitas_maxima;
@@ -321,8 +321,8 @@ corpora_status_magnitudo (
 b32
 corpora_servare (
     constans CorporaMundus* mundus,
-                   vacuum* status,
-           memoriae_index  octeti);
+                    vacuum* status,
+            memoriae_index  octeti);
 
 /*
  * corpora_restituere - statum servatum reddere

@@ -87,10 +87,10 @@ nomen structura {
                constans i32* ordo_corporum;    /* MOBILIA partis */
                constans i32* ordo_iunctionum;  /* tangentes partis */
                constans i32* sedes;            /* corpus -> index in
-                                                  ordine totius gradus */
-                        i32  initium;          /* sedes prima partis */
-                        i32  corporum;
-                        i32  iunctionum;
+                                                  ordine gradus */
+                        i32 initium;          /* sedes prima partis */
+                        i32 corporum;
+                        i32 iunctionum;
 } CorporaPars;
 
 nomen structura {

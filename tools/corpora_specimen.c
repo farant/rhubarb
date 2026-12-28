@@ -567,14 +567,14 @@ _mundum_pingere (
                   constans i32* genera,
                            b32  strues,
                            i32  numerus,
-           constans character*  via)
+            constans character* via)
 {
      hic_manens constans f32 COLORES[VI][III] = {
         { 210.0f, 120.0f, 70.0f }, { 120.0f, 130.0f, 140.0f },
         { 80.0f, 150.0f, 200.0f }, { 200.0f, 90.0f, 120.0f },
         { 150.0f, 110.0f, 70.0f }, { 110.0f, 170.0f, 90.0f } };
                 Piscina* piscina = piscina_generare_dynamicum(
-        "pictura_mundi", M * M);
+                    "pictura_mundi", M * M);
          StatuaStructor* s;
     StatuaScaenaPictura  pictura;
            StatuaOculus  oculus;
@@ -622,10 +622,10 @@ _mundum_pingere (
         stereometria_vector(0.0f, o->distantia * 0.17f, 0.0f),
         stereometria_scalare(statua_oculi_axis(o->gyrus,
         o->inclinatio), o->distantia));
-    bene             = _statuam_pingere(s, &oculus, &pictura, piscina);
-    imago.pixela     = pictura.rgba;
-    imago.latitudo   = LATITUDO;
-    imago.altitudo   = ALTITUDO;
+    bene = _statuam_pingere(s, &oculus, &pictura, piscina);
+    imago.pixela = pictura.rgba;
+    imago.latitudo = LATITUDO;
+    imago.altitudo = ALTITUDO;
     bene = bene && imago_png_scribere(&imago, via, piscina).successus;
     piscina_destruere(piscina);
     redde bene;
@@ -652,8 +652,8 @@ _scaenam_currere (
                 hic_manens i32 genera[CORPORA_MAXIMA];
                 CorporaForma  formae[VI];
             CorporaCapacitas  capacitas = corpora_capacitas_ordinaria();
-                CorporaMores  mores     = corpora_mores_ordinarii();
-              CorporaMateria  materia   = corpora_materia_ordinaria();
+                CorporaMores  mores = corpora_mores_ordinarii();
+              CorporaMateria  materia = corpora_materia_ordinaria();
                CorporaNumeri  numeri;
              CorporaConvexum  solum;
                 CorporaForma  forma_soli;
@@ -669,7 +669,7 @@ _scaenam_currere (
                         Sors  s;
                          i32  i;
                          i32  strues = strcmp(o->scaena, "strues")
-        == ZEPHYRUM ? I : ZEPHYRUM;
+                             == ZEPHYRUM ? I : ZEPHYRUM;
 
     si (   (!strues && strcmp(o->scaena, "acervus") != ZEPHYRUM
         && strcmp(o->scaena, "saxa") != ZEPHYRUM
@@ -746,8 +746,8 @@ _scaenam_currere (
     materia.volutatio = 0.01f;
     per (i = ZEPHYRUM; i < o->numerus; i++)
     {
-        genera[i] = ZEPHYRUM;
-        situs     = corpora_situs_identitas();
+        genera[i]  = ZEPHYRUM;
+        situs      = corpora_situs_identitas();
         si (strues)
         {
             situs.positio.y = 0.4f + 0.81f * (f32)i;
@@ -762,9 +762,9 @@ _scaenam_currere (
             situs.positio.y = 1.0f + (f32)(i / (latus * latus)) * 1.3f;
             situs.positio.z = ((f32)(i / latus % latus) - (f32)(latus
                 - I) * 0.5f) * 1.3f + sors_f32(&s) * 0.2f;
-            situs.versio.x  = sors_f32(&s) - 0.5f;
-            situs.versio.y  = sors_f32(&s) - 0.5f;
-            situs.versio.z  = sors_f32(&s) - 0.5f;
+            situs.versio.x = sors_f32(&s) - 0.5f;
+            situs.versio.y = sors_f32(&s) - 0.5f;
+            situs.versio.z = sors_f32(&s) - 0.5f;
             situs.versio    = stereometria_quaternio_normalizare(
                 situs.versio);
         }
@@ -775,7 +775,7 @@ _scaenam_currere (
 
     per (i = ZEPHYRUM; i < o->gradus; i++)
     {
-        si (o->series && i * (PICTURAE_SERIEI - I) >= pictae
+        si (   o->series && i * (PICTURAE_SERIEI - I) >= pictae
             * (o->gradus - I))
         {
             character via[1024];
@@ -803,8 +803,8 @@ _scaenam_currere (
     si (o->mensura)
     {
         /* prima pars cadit: ultima dimidia pars cursus numeratur */
-        i32 dimidium = o->gradus / II;
-        i32 numerus  = o->gradus - dimidium;
+        i32 dimidium  = o->gradus / II;
+        i32 numerus   = o->gradus - dimidium;
 
         per (i = dimidium; i < o->gradus; i++)
         {

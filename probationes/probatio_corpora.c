@@ -104,8 +104,8 @@ _ponere (
 {
     i32 index = t->numerus++;
 
-    t->formae[index] = forma;
-    t->corpora[index] = corpora_addere(t->mundus, genus, &situs);
+    t->formae[index]   = forma;
+    t->corpora[index]  = corpora_addere(t->mundus, genus, &situs);
     CREDO_VERUM (corpora_formam_addere(t->mundus, t->corpora[index],
         &forma, NIHIL, materia));
     redde index;
@@ -163,8 +163,8 @@ _dolium (
     {
         puncta[i]        = _v(COS[i] * radius, COS[(i + IX) % XII]
             * radius, -dimidium);
-        puncta[i + XII]  = puncta[i];
-        puncta[i + XII].z = dimidium;
+        puncta[i + XII]    = puncta[i];
+        puncta[i + XII].z  = dimidium;
     }
     corpora_convexum_struere(puncta, XXIV, c);
     redde corpora_forma_convexum(c);
@@ -181,10 +181,10 @@ _aperire (
       CorporaMateria m = _materia(1000.0f, frictio, 0.0f, 0.0f);
 
     memset(t, ZEPHYRUM, magnitudo(*t));
-    c.corpora   = CORPORA_THEATRI;
-    c.formae    = CORPORA_THEATRI * II;
-    c.tactus    = 4096u;
-    c.convexa   = XXXII;
+    c.corpora  = CORPORA_THEATRI;
+    c.formae   = CORPORA_THEATRI * II;
+    c.tactus   = 4096u;
+    c.convexa  = XXXII;
     t->piscina  = piscina_generare_dynamicum("probatio_corpora",
         1048576u);
     t->mundus   = corpora_creare(t->piscina, &c, mores);
@@ -313,9 +313,9 @@ _acervum_struere (
          i32  numerus,
          i32  semen)
 {
-            Sors  s;
-    CorporaForma  formae[VI];
-             i32  i;
+            Sors s;
+    CorporaForma formae[VI];
+             i32 i;
 
     sors_seminare(&s, semen, ZEPHYRUM);
     formae[ZEPHYRUM]  = _capsa(t, _v(0.25f, 0.25f, 0.25f));
@@ -324,8 +324,8 @@ _acervum_struere (
         0.25f);
     formae[III]       = corpora_forma_capsula(_v(-0.2f, 0.0f, 0.0f),
         _v(0.2f, 0.0f, 0.0f), 0.15f);
-    formae[IV]        = _dolium(t, 0.25f, 0.3f);
-    formae[V]         = _capsa(t, _v(0.4f, 0.1f, 0.2f));
+    formae[IV]  = _dolium(t, 0.25f, 0.3f);
+    formae[V]   = _capsa(t, _v(0.4f, 0.1f, 0.2f));
     per (i = ZEPHYRUM; i < numerus; i++)
     {
           CorporaSitus situs;
@@ -452,12 +452,12 @@ interior f32
 _clivum_currere (
     f32 frictio)
 {
-          Theatrum t;
-      CorporaSitus situs;
-    CorporaMateria m = _materia(1000.0f, frictio, 0.0f, 0.0f);
-               i32 arca;
+              Theatrum t;
+          CorporaSitus situs;
+        CorporaMateria m = _materia(1000.0f, frictio, 0.0f, 0.0f);
+                   i32 arca;
     StereometriaVector ab;
-               f32 via;
+                   f32 via;
 
     _aperire(&t, NIHIL, 0.6f);
     situs         = _situs(0.0f, 20.0f, 0.0f);
@@ -480,8 +480,8 @@ interior vacuum
 _sectio_clivus (
     CredoContextus* contextus)
 {
-    f32 tenet  = _clivum_currere(0.40f);
-    f32 cadit  = _clivum_currere(0.20f);
+    f32 tenet = _clivum_currere(0.40f);
+    f32 cadit = _clivum_currere(0.20f);
     /* g (sin - mu cos) t t / II */
     f32 exspectata = GRAVITAS * (0.342020f - 0.20f * 0.939693f) * 2.0f;
 
@@ -577,8 +577,8 @@ _sectio_acervus (
          Theatrum t;
     CorporaNumeri n;
               i32 i;
-              i32 quies = ZEPHYRUM;
-              f32 imum  = 100.0f;
+              i32 quies  = ZEPHYRUM;
+              f32 imum   = 100.0f;
 
     (vacuum)contextus;
     _aperire(&t, NIHIL, 0.6f);
@@ -674,17 +674,17 @@ _sectio_energia (
     CredoContextus* contextus)
 {
           Theatrum t;
-      CorporaMores m = corpora_mores_ordinarii();
-    CorporaMateria elastica = _materia(1000.0f, 0.3f, 1.0f, 0.0f);
-    CorporaMateria dimidia  = _materia(1000.0f, 0.3f, 0.5f, 0.0f);
+      CorporaMores m         = corpora_mores_ordinarii();
+    CorporaMateria elastica  = _materia(1000.0f, 0.3f, 1.0f, 0.0f);
+    CorporaMateria dimidia   = _materia(1000.0f, 0.3f, 0.5f, 0.0f);
                i32 a;
                i32 b;
                i32 i;
                f64 initium;
                f64 prior;
-               f64 maxima_auctio = 0.0;
-               f32 summum_a = 0.0f;
-               f32 summum_b = 0.0f;
+               f64 maxima_auctio  = 0.0;
+               f32 summum_a       = 0.0f;
+               f32 summum_b       = 0.0f;
 
     (vacuum)contextus;
     /* resultus: pila elastica non altius redit */
@@ -773,8 +773,8 @@ _sectio_celeria (
     CredoContextus* contextus)
 {
              i32 k;
-             i32 retenta = ZEPHYRUM;
-             i32 transierunt = ZEPHYRUM;
+             i32 retenta      = ZEPHYRUM;
+             i32 ultra_murum  = ZEPHYRUM;
              i32 i;
             Sors s;
 
@@ -813,8 +813,8 @@ _sectio_celeria (
             forma = corpora_forma_capsula(_v(-0.3f, 0.0f, 0.0f),
                 _v(0.3f, 0.0f, 0.0f), 0.05f);
         }
-        situs         = _situs(a * 2.0f, 5.0f, 0.0f);
-        situs.versio  = _rotatio(_v(a, b, c));
+        situs = _situs(a * 2.0f, 5.0f, 0.0f);
+        situs.versio = _rotatio(_v(a, b, c));
         q = _ponere(&t, CORPORA_MOBILE, situs, forma, NIHIL);
         corpora_velocitatem_ponere(t.mundus, t.corpora[q], _v(20.0f
             + 170.0f * b, 0.0f, 20.0f * (c - 0.5f)), _v(10.0f * a,
@@ -831,14 +831,14 @@ _sectio_celeria (
                 ultra = p.x > 5.0f;
             }
         }
-        transierunt += ultra ? I : ZEPHYRUM;
+        ultra_murum += ultra ? I : ZEPHYRUM;
         corpora_numeri(t.mundus, &n);
         retenta += n.sistuntur > ZEPHYRUM ? I : ZEPHYRUM;
         _claudere(&t);
     }
-    imprimere("    celeria: retenta %u, transierunt %u ex CC\n",
-        retenta, transierunt);
-    CREDO_AEQUALIS_I32 (transierunt, ZEPHYRUM);
+    imprimere("    celeria: retenta %u, ultra_murum %u ex CC\n",
+        retenta, ultra_murum);
+    CREDO_AEQUALIS_I32 (ultra_murum, ZEPHYRUM);
     CREDO_MAIOR_I32 (retenta, C);
 }
 
@@ -850,7 +850,7 @@ _sectio_quies (
               CorporaForma cubus;
               CorporaSitus situs;
              CorporaNumeri n;
-                       i32 ima;
+                       i32 prima;
                        i32 summa;
                        i32 longinqua;
                        i32 raeda;
@@ -862,7 +862,7 @@ _sectio_quies (
     /* fulcro sublato quod super eo erat cadit; longinquum dormit */
     _aperire(&t, NIHIL, 0.6f);
     cubus      = _capsa(&t, _v(0.5f, 0.5f, 0.5f));
-    ima        = _ponere(&t, CORPORA_MOBILE, _situs(0.0f, 0.5f, 0.0f),
+    prima        = _ponere(&t, CORPORA_MOBILE, _situs(0.0f, 0.5f, 0.0f),
         cubus, NIHIL);
     summa      = _ponere(&t, CORPORA_MOBILE, _situs(0.0f, 1.5f, 0.0f),
         cubus, NIHIL);
@@ -872,7 +872,7 @@ _sectio_quies (
     CREDO_VERUM (_quiescunt(&t));
     corpora_numeri(t.mundus, &n);
     CREDO_AEQUALIS_I32 (n.vigilantia, ZEPHYRUM);
-    CREDO_VERUM (corpora_tollere(t.mundus, t.corpora[ima]));
+    CREDO_VERUM (corpora_tollere(t.mundus, t.corpora[prima]));
     CREDO_FALSUM (corpora_quiescit(t.mundus, t.corpora[summa]));
     CREDO_VERUM (corpora_quiescit(t.mundus, t.corpora[longinqua]));
     _currere(&t, CXX);
@@ -881,8 +881,9 @@ _sectio_quies (
 
     /* ictus excitat */
     situs           = _situs(9.0f, 6.0f, 0.0f);
-    t.corpora[ima]  = corpora_addere(t.mundus, CORPORA_MOBILE, &situs);
-    CREDO_VERUM (corpora_formam_addere(t.mundus, t.corpora[ima],
+    t.corpora[prima] = corpora_addere(t.mundus, CORPORA_MOBILE,
+        &situs);
+    CREDO_VERUM (corpora_formam_addere(t.mundus, t.corpora[prima],
         &cubus, NIHIL, NIHIL));
     _currere(&t, XXX);
     CREDO_VERUM (corpora_quiescit(t.mundus, t.corpora[longinqua]));
@@ -923,20 +924,20 @@ _sectio_quies (
     _claudere(&t);
 }
 
-/* corpus formarum plurium: halter duarum sphaerarum, impar */
+/* corpus formarum plurium: duae sphaerae iunctae */
 interior vacuum
 _sectio_compositum (
     CredoContextus* contextus)
 {
           Theatrum t;
       CorporaForma globus = corpora_forma_sphaera(_v(0.0f, 0.0f, 0.0f),
-        0.5f);
+          0.5f);
       CorporaSitus situs  = _situs(0.0f, 0.5f, 0.0f);
       CorporaMoles moles;
       CorporaMores mores  = corpora_mores_ordinarii();
   CorporaCapacitas c      = corpora_capacitas_ordinaria();
      CorporaNumeri n;
-  CorporaManubrium halter;
+  CorporaManubrium compositum;
                f32 m      = 523.59878f;
                i32 tabula;
                i32 pila;
@@ -944,14 +945,14 @@ _sectio_compositum (
 
     (vacuum)contextus;
     _aperire(&t, NIHIL, 0.6f);
-    halter = corpora_addere(t.mundus, CORPORA_MOBILE, &situs);
-    situs  = _situs(0.0f, 0.0f, 0.0f);
-    CREDO_VERUM (corpora_formam_addere(t.mundus, halter, &globus,
+    compositum  = corpora_addere(t.mundus, CORPORA_MOBILE, &situs);
+    situs   = _situs(0.0f, 0.0f, 0.0f);
+    CREDO_VERUM (corpora_formam_addere(t.mundus, compositum, &globus,
         &situs, NIHIL));
     situs.positio.x = 2.0f;
-    CREDO_VERUM (corpora_formam_addere(t.mundus, halter, &globus,
+    CREDO_VERUM (corpora_formam_addere(t.mundus, compositum, &globus,
         &situs, NIHIL));
-    moles = corpora_moles(t.mundus, halter);
+    moles = corpora_moles(t.mundus, compositum);
     CREDO_F32_PROXIMUS (moles.moles, 2.0f * m, 0.1f);
     CREDO_F32_PROXIMUS (moles.centrum.x, 1.0f, 1.0e-4f);
     /* circa axem suum II/V m r r utrimque; transversa + m I I */
@@ -959,13 +960,13 @@ _sectio_compositum (
     CREDO_F32_PROXIMUS (moles.inertia.e[IV], 2.2f * m, 0.5f);
     CREDO_F32_PROXIMUS (moles.inertia.e[VIII], 2.2f * m, 0.5f);
     /* origo manet ubi posita est, centrum molis aliud */
-    CREDO_F32_PROXIMUS (corpora_situs(t.mundus, halter).positio.x,
+    CREDO_F32_PROXIMUS (corpora_situs(t.mundus, compositum).positio.x,
         0.0f, 1.0e-5f);
     _currere(&t, C);
-    CREDO_VERUM (corpora_quiescit(t.mundus, halter));
-    CREDO_F32_PROXIMUS (corpora_situs(t.mundus, halter).positio.y,
+    CREDO_VERUM (corpora_quiescit(t.mundus, compositum));
+    CREDO_F32_PROXIMUS (corpora_situs(t.mundus, compositum).positio.y,
         0.5f, 0.01f);
-    CREDO_VERUM (corpora_tollere(t.mundus, halter));
+    CREDO_VERUM (corpora_tollere(t.mundus, compositum));
 
     /* pila super tabulam quietam volvitur: nihil insulae dormit */
     pila    = _ponere(&t, CORPORA_MOBILE, _situs(20.0f, 0.7f, 0.0f),
@@ -983,8 +984,8 @@ _sectio_compositum (
     memset(&t, ZEPHYRUM, magnitudo(t));
     c.tactus        = I;
     mores.gravitas  = _v(0.0f, 0.0f, 0.0f);
-    t.piscina  = piscina_generare_dynamicum("par_omissum", 65536u);
-    t.mundus   = corpora_creare(t.piscina, &c, &mores);
+    t.piscina       = piscina_generare_dynamicum("par_omissum", 65536u);
+    t.mundus        = corpora_creare(t.piscina, &c, &mores);
     CREDO_NON_NIHIL (t.mundus);
     _ponere(&t, CORPORA_FIXUM, _situs(0.0f, -1.0f, 0.0f), _capsa(&t,
         _v(10.0f, 1.0f, 10.0f)), NIHIL);
@@ -1018,8 +1019,8 @@ _sectio_eventus (
                           i32  extra;
                           i32  n;
                           i32  i;
-                          i32  ictuum  = ZEPHYRUM;
-                          i32  casuum  = ZEPHYRUM;
+                          i32  ictuum = ZEPHYRUM;
+                          i32  casuum = ZEPHYRUM;
 
     (vacuum)contextus;
     m.limes_cadendi = -5.0f;
@@ -1069,12 +1070,12 @@ _sectio_prava (
     CorporaManubrium  h[V];
     CorporaManubrium  vetus;
         CorporaForma  globus = corpora_forma_sphaera(_v(0.0f, 0.0f,
-        0.0f), 0.5f);
-     CorporaConvexum  solidum;
-        CorporaForma  cubus;
-       CorporaNumeri  n;
-        CorporaSitus  s = _situs(0.0f, 0.0f, 0.0f);
-                 i32  i;
+            0.0f), 0.5f);
+     CorporaConvexum solidum;
+        CorporaForma cubus;
+       CorporaNumeri n;
+        CorporaSitus s = _situs(0.0f, 0.0f, 0.0f);
+                 i32 i;
 
     (vacuum)contextus;
     c.corpora  = IV;
@@ -1115,8 +1116,8 @@ _sectio_prava (
     CREDO_AEQUALIS_I32 (n.convexa, I);
     CREDO_AEQUALIS_I32 (n.formae, III);
     /* manubrium vetus locum novum non tangit */
-    vetus  = h[II];
-    h[II]  = corpora_addere(mundus, CORPORA_MOBILE, &s);
+    vetus = h[II];
+    h[II] = corpora_addere(mundus, CORPORA_MOBILE, &s);
     CREDO_AEQUALIS_I32 (h[II].index, vetus.index);
     CREDO_FALSUM (corpora_vivit(mundus, vetus));
     CREDO_FALSUM (corpora_tollere(mundus, vetus));
@@ -1140,15 +1141,15 @@ _sectio_prava (
 }
 
 interior vacuum
-_sectio_servatio (
+_sectio_status (
     CredoContextus* contextus)
 {
-           Theatrum  t;
-     memoriae_index  octeti;
+            Theatrum  t;
+      memoriae_index  octeti;
 insignatus character* status;
-                i32  digesta[IV];
-                i32  k;
-       CorporaSitus  s = _situs(0.0f, 9.0f, 0.0f);
+                 i32  digesta[IV];
+                 i32  k;
+        CorporaSitus  s = _situs(0.0f, 9.0f, 0.0f);
 
     (vacuum)contextus;
     _aperire(&t, NIHIL, 0.6f);
@@ -1179,8 +1180,8 @@ insignatus character* status;
     CREDO_FALSUM (corpora_restituere(t.mundus, status, octeti - I));
     status[octeti / II] ^= I;
     CREDO_FALSUM (corpora_restituere(t.mundus, status, octeti));
-    status[octeti / II] ^= I;
-    status[IV] ^= I;
+    status[octeti / II]  ^= I;
+    status[IV]           ^= I;
     CREDO_FALSUM (corpora_restituere(t.mundus, status, octeti));
     CREDO_AEQUALIS_I32 (corpora_digestum(t.mundus), digesta[ZEPHYRUM]);
     _claudere(&t);
@@ -1274,7 +1275,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "compositum", _sectio_compositum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "eventus", _sectio_eventus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "prava", _sectio_prava, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "servatio", _sectio_servatio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "status", _sectio_status, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fila", _sectio_fila, NIHIL, NIHIL, NIHIL, NIHIL },
     { "bita", _sectio_bita, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

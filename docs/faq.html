@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2251 questions in 549 units · quomodo 1220 · quid 325 · cur 311 · possumne 395</p>
+<p class="nota">2258 questions in 550 units · quomodo 1223 · quid 327 · cur 313 · possumne 395</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -139,6 +139,7 @@
 <li><a href="#constitutio_valor">constitutio_valor</a> <span class="nota">1</span></li>
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
+<li><a href="#corpora">corpora</a> <span class="nota">7</span></li>
 <li><a href="#corpora_forma">corpora_forma</a> <span class="nota">4</span></li>
 <li><a href="#corpora_index">corpora_index</a> <span class="nota">4</span></li>
 <li><a href="#corpora_tactus">corpora_tactus</a> <span class="nota">4</span></li>
@@ -2052,6 +2053,25 @@
 <div class="responsum">Call copia_terminalis_componere(piscina, textus, mensura) and write the returned chorda to the terminal's output. It builds the OSC 52 sequence ESC ] 52 ; c ; then the text in base64, then ESC \ (ST), all in the piscina. Empty text gives the sequence with no payload. A NIHIL textus with mensura above 0 gives mensura 0. Allocation is piscina_allocare, so a piscina that runs out ends the process rather than returning an empty chorda. The library only composes bytes; reading the clipboard is bracketed paste (?2004) on the input side, not this.<br><span class="nota">symbolum <code>copia_terminalis_componere</code> · via <a href="../include/copia_terminalis.h"><code>include/copia_terminalis.h</code></a></span></div></li>
 <li id="copia_terminalis-2"><span class="status">possumne</span>can I know whether the clipboard write actually worked?
 <div class="responsum">No. The terminal sends no reply to OSC 52, and a terminal that does not support it silently ignores the sequence. So the capability can only ever be 'maybe', never certain. The module is kept separate from the input stream (rivus_terminalis) so that a program owning the stream, such as tessera, does not have to pull in base64.<br><span class="nota">symbolum <code>copia_terminalis_componere</code> · via <a href="../include/copia_terminalis.h"><code>include/copia_terminalis.h</code></a></span></div></li>
+</ol>
+
+<h2 id="corpora">corpora</h2>
+<p class="nota"><a href="../include/corpora.h"><code>include/corpora.h</code></a> · <a href="../lib/corpora.interrogationes.stml"><code>lib/corpora.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="corpora-1"><span class="status">quomodo</span>how do I make rigid bodies fall and collide?
+<div class="responsum">Make a world, add bodies, give each at least one shape, then call corpora_gradi once per fixed step (60 a second) and read the placement back with corpora_situs. The ground is a CORPORA_FIXUM body. passus_fixus.h turns real time into steps.<br><span class="nota">symbolum <code>corpora_creare</code> <code>corpora_addere</code> <code>corpora_formam_addere</code> <code>corpora_gradi</code> <code>corpora_situs</code></span></div></li>
+<li id="corpora-2"><span class="status">quid</span>what are the three kinds of body?
+<div class="responsum">FIXUM never moves. MOBILE falls, collides and sleeps. DUCTUM moves with the velocity your game gives it and nothing pushes it back: use it for lifts and moving platforms.<br><span class="nota">symbolum <code>CorporaCorporisGenus</code> <code>corpora_velocitatem_ponere</code></span></div></li>
+<li id="corpora-3"><span class="status">cur</span>why does my body stop being updated?
+<div class="responsum">It sleeps. Bodies that touch each other fall asleep together after half a second almost without motion. A hit, an impulse, a new velocity or a removed support wakes them. corpora_excitare wakes them by hand.<br><span class="nota">symbolum <code>corpora_quiescit</code> <code>corpora_excitare</code> <code>corpora_sopita</code></span></div></li>
+<li id="corpora-4"><span class="status">quomodo</span>how do I play a sound when something hits?
+<div class="responsum">After every step read corpora_ictus. Each entry is a new contact with its place, the speed of approach and the total impulse. Slower hits than mores.limen_ictus are left out.<br><span class="nota">symbolum <code>corpora_ictus</code> <code>CorporaIctus</code></span></div></li>
+<li id="corpora-5"><span class="status">quomodo</span>how do I save and restore the whole world?
+<div class="responsum">Ask for the size, give a buffer to corpora_servare, and later hand it to corpora_restituere on a world of the same capacities. It continues with the same bits. A blob of another size, version or capacity, or a damaged one, is refused and changes nothing.<br><span class="nota">symbolum <code>corpora_status_magnitudo</code> <code>corpora_servare</code> <code>corpora_restituere</code></span></div></li>
+<li id="corpora-6"><span class="status">cur</span>do more worker threads change the result?
+<div class="responsum">No. The bits are the same with any number of workers or none. Threads help finding the contacts of many pairs and solving separate groups. One big pile is one group, and its solving stays on one thread.<br><span class="nota">symbolum <code>corpora_gradi</code></span></div></li>
+<li id="corpora-7"><span class="status">quid</span>what happens when the world is full?
+<div class="responsum">Adding a body or shape fails with an empty handle or FALSUM. Contact pairs over the limit are left out and counted in paria_omissa: those bodies pass through each other until there is room, so watch that number while you tune the capacities.<br><span class="nota">symbolum <code>CorporaCapacitas</code> <code>corpora_numeri</code></span></div></li>
 </ol>
 
 <h2 id="corpora_forma">corpora_forma</h2>

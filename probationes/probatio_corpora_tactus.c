@@ -825,7 +825,8 @@ _sectio_fortuita (
             NIHIL, &t);
         /* via brevis et via tarda: octeti idem */
         si (   corpora_tactus_tarde(&fa, &sa, &fb, &sb, MARGO, NIHIL,
-            &versus) != tangit || memcmp(&versus, &t, magnitudo(t)) != ZEPHYRUM)
+            &versus) != tangit
+            || memcmp(&versus, &t, magnitudo(t)) != ZEPHYRUM)
         {
             tarda++;
         }
