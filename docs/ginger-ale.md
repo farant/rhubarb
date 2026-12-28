@@ -200,7 +200,9 @@ A character in a level.
 | Module | What it is for | Start with |
 |---|---|---|
 | `orbis` | The coarse shape of a generated world: land, sea, height, rivers, lakes. | `orbis_mundus(semen)` |
+| `orbis_alveus` | River beds and banks: how a river shapes the ground near it. | `orbis_alveos_parare(piscina, aqua, libra, flumina)` |
 | `orbis_flumen` | Rivers as smooth lines with a width and a water level, with stepped falls. | `orbis_flumina_computare(piscina, &mundus, aqua)` |
+| `orbis_taenia` | The river water as triangles for the renderer. | `orbis_taenias_facere(piscina, flumina)` |
 
 ### `terrenum`
 
@@ -217,7 +219,7 @@ A character in a level.
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes and biomes. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
+| `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes, rivers and biomes. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
 
 ### `gramen`
 
@@ -252,6 +254,12 @@ A character in a level.
 | Module | What it is for | Start with |
 |---|---|---|
 | `diurnum` | Day and night: sun, sky and light for an hour of the day. | `diurnum_status(hora)` |
+
+### `aspergo`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `aspergo` | Mist and droplets at waterfalls. | `aspergo_curare(&a, x, z, ventus, ms)` |
 
 ### `pulvis`
 

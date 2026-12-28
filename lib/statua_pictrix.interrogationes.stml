@@ -152,4 +152,23 @@
       aquae_altitudo.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw water that slopes or falls?
+    <responsum symbolum="fluminum_vertices fluminum_indices fluminum_indicum STATUA_PICTRIX_FLUMINUM_GRESSUS" via="lib/umbratores/flumen.umbrator">Flat
+      water has one level per cell. For a river give a mesh in the
+      fluminum_ members of StatuaPictrixLux: seven floats per vertex
+      (place, position across, path along, half width, whitewater 0 to
+      1). orbis_taenia.h makes it from river lines.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw see-through mist or spray?
+    <responsum symbolum="vapores vaporum StatuaVapor STATUA_PICTRIX_VAPORES_MAXIMI" via="lib/umbratores/vapor.umbrator">Fill
+      an array of StatuaVapor (place, radius, how much it covers) and
+      set vapores and vaporum in StatuaPictrixLux. They are soft round
+      puffs that face the camera, drawn after the water and only when
+      lux.aqua is on. The renderer copies them while it draws; those
+      past STATUA_PICTRIX_VAPORES_MAXIMI are left out.</responsum>
+  </interrogatio>
+
 </interrogationes>

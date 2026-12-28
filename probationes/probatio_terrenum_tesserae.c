@@ -1560,6 +1560,26 @@ _latas_numerare (
 #define ARBORUM_X            (-90.0f)
 #define ARBORUM_Z            40.0f
 
+/* quot plantae locatae plus quam XXI gradus a +x aversae sint */
+interior s32
+_aversas_numerare (
+    constans StatuaLocata* locatae,
+                      i32  numerus)
+{
+    s32 aversae = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        StereometriaVector v = stereometria_directionem_transformare(
+            locatae[k].locatio, stereometria_vector(1.0f, 0.0f, 0.0f));
+        f64 longitudo = sqrt((f64)(v.x * v.x + v.y * v.y + v.z * v.z));
+
+        aversae += (f64)v.x < 0.93 * longitudo ? I : ZEPHYRUM;
+    }
+    redde aversae;
+}
+
 /* ARBORES POSITAE: formae ex aetate, loco suo, truncus solidus */
 interior vacuum
 _sectio_arbores (
@@ -1600,6 +1620,7 @@ _sectio_arbores (
     {
         formae[k].statua   = _pyramis(piscina, 0.5f, 3.0f + (f32)k);
         formae[k].truncus  = 0.4f;
+        formae[k].ventosa  = FALSUM;
         CREDO_NECESSE (formae[k].statua != NIHIL);
     }
 
@@ -1608,8 +1629,8 @@ _sectio_arbores (
     CREDO_NECESSE (nuda != NIHIL);
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(NIHIL,
         AMBULATOR_ARBOR_BETULA, formae, II), ZEPHYRUM);
-    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(nuda, VII,
-        formae, II), ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(nuda,
+        AMBULATOR_SPECIERUM, formae, II), ZEPHYRUM);
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(nuda,
         AMBULATOR_ARBOR_BETULA, NIHIL, II), ZEPHYRUM);
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_locatas(NIHIL,
@@ -1655,6 +1676,21 @@ _sectio_arbores (
         III), III);
     n = terrenum_tesserae_arbores_locatas(t, locatae,
         ARBORES_PROBATIONIS);
+    /* gyrus: planta a vento figurata ad +x fere spectat, ceterae in
+     * partem quamlibet */
+    CREDO_VERUM (_aversas_numerare(locatae, n) > ZEPHYRUM);
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        formae[k].ventosa = VERUM;
+    }
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
+        AMBULATOR_ARBOR_BETULA, formae, VI), VI);
+    (vacuum)terrenum_tesserae_curare(t, ARBORUM_X + 400.0f, ARBORUM_Z,
+        IX);
+    (vacuum)terrenum_tesserae_curare(t, ARBORUM_X, ARBORUM_Z, IX);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_locatas(t, locatae,
+        ARBORES_PROBATIONIS), n);
+    CREDO_AEQUALIS_S32 (_aversas_numerare(locatae, n), ZEPHYRUM);
     solum = terrenum_tesserae_solum(t);
     CREDO_NECESSE (solum != NIHIL);
     per (k = ZEPHYRUM; k < n; k++)

@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2241 questions in 546 units · quomodo 1212 · quid 325 · cur 309 · possumne 395</p>
+<p class="nota">2251 questions in 549 units · quomodo 1220 · quid 325 · cur 311 · possumne 395</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -46,7 +46,7 @@
 <li><a href="#anulus">anulus</a> <span class="nota">8</span></li>
 <li><a href="#apns">apns</a> <span class="nota">2</span></li>
 <li><a href="#apns_mittens">apns_mittens</a> <span class="nota">3</span></li>
-<li><a href="#arboretum">arboretum</a> <span class="nota">6</span></li>
+<li><a href="#arboretum">arboretum</a> <span class="nota">7</span></li>
 <li><a href="#arca">arca</a> <span class="nota">4</span></li>
 <li><a href="#arca_anulus">arca_anulus</a> <span class="nota">3</span></li>
 <li><a href="#arca_forma">arca_forma</a> <span class="nota">3</span></li>
@@ -59,6 +59,7 @@
 <li><a href="#argumenta">argumenta</a> <span class="nota">3</span></li>
 <li><a href="#articulus">articulus</a> <span class="nota">2</span></li>
 <li><a href="#arx_caeli">arx_caeli</a> <span class="nota">2</span></li>
+<li><a href="#aspergo">aspergo</a> <span class="nota">2</span></li>
 <li><a href="#atomus">atomus</a> <span class="nota">2</span></li>
 <li><a href="#atrium">atrium</a> <span class="nota">4</span></li>
 <li><a href="#aura">aura</a> <span class="nota">7</span></li>
@@ -358,7 +359,9 @@
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
 <li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
 <li><a href="#orbis">orbis</a> <span class="nota">11</span></li>
+<li><a href="#orbis_alveus">orbis_alveus</a> <span class="nota">2</span></li>
 <li><a href="#orbis_flumen">orbis_flumen</a> <span class="nota">3</span></li>
+<li><a href="#orbis_taenia">orbis_taenia</a> <span class="nota">2</span></li>
 <li><a href="#orbis_terrenum">orbis_terrenum</a> <span class="nota">3</span></li>
 <li><a href="#organum">organum</a> <span class="nota">8</span></li>
 <li><a href="#organum_montatio">organum_montatio</a> <span class="nota">7</span></li>
@@ -467,7 +470,7 @@
 <li><a href="#sonus_ambiens">sonus_ambiens</a> <span class="nota">3</span></li>
 <li><a href="#sonus_brevis">sonus_brevis</a> <span class="nota">2</span></li>
 <li><a href="#sonus_loci">sonus_loci</a> <span class="nota">8</span></li>
-<li><a href="#sonus_terrae">sonus_terrae</a> <span class="nota">2</span></li>
+<li><a href="#sonus_terrae">sonus_terrae</a> <span class="nota">3</span></li>
 <li><a href="#sonus_wav">sonus_wav</a> <span class="nota">4</span></li>
 <li><a href="#sors">sors</a> <span class="nota">6</span></li>
 <li><a href="#specimen">specimen</a> <span class="nota">4</span></li>
@@ -483,7 +486,7 @@
 <li><a href="#statua_iunctio">statua_iunctio</a> <span class="nota">2</span></li>
 <li><a href="#statua_locatae">statua_locatae</a> <span class="nota">3</span></li>
 <li><a href="#statua_mensura">statua_mensura</a> <span class="nota">2</span></li>
-<li><a href="#statua_pictrix">statua_pictrix</a> <span class="nota">13</span></li>
+<li><a href="#statua_pictrix">statua_pictrix</a> <span class="nota">15</span></li>
 <li><a href="#statua_pictura">statua_pictura</a> <span class="nota">5</span></li>
 <li><a href="#statua_structor">statua_structor</a> <span class="nota">3</span></li>
 <li><a href="#statuae">statuae</a> <span class="nota">3</span></li>
@@ -939,6 +942,8 @@
 <div class="responsum">Append one entry to the game's ArboretumSpecies table: name, generator, number of ages, seasons, and where it grows. Its place in the table is its number, so add at the end. The table goes to arboretum_initiare (models) and arboretum_regioni_dare (where they stand). The header arboretum.h has the steps.<br><span class="nota">symbolum <code>arboretum_initiare</code> <code>arboretum_regioni_dare</code> <code>ArboretumSpecies</code> <code>TerrenumSedes</code> · via <a href="../lib/ambulator_silva.c"><code>lib/ambulator_silva.c</code></a></span></div></li>
 <li id="arboretum-6"><span class="status">possumne</span>can I plant grass, heath or reeds outside the forest?
 <div class="responsum">Yes. Give the species a seat with TERRENUM_CRESCIT_COPIA and the share of open cells it fills. aqua_supra and aqua_infra limit it by height over the water; negative values let it stand in the shallows. With truncus 0 the player walks through it.<br><span class="nota">symbolum <code>TERRENUM_CRESCIT_COPIA</code> <code>TerrenumSpecies</code></span></div></li>
+<li id="arboretum-7"><span class="status">quomodo</span>how do I make a plant that the wind has bent, all leaning one way?
+<div class="responsum">Set forma-&gt;ventosa = VERUM in the aptare function of its row. The tiles then turn the plant only a little from +x, the side generators bend towards. Without it every plant is turned at random.<br><span class="nota">symbolum <code>ArboretumForma</code> <code>ventosa</code> <code>ArboretumAptare</code> · via <a href="../lib/ambulator_silva.c"><code>lib/ambulator_silva.c</code></a></span></div></li>
 </ol>
 
 <h2 id="arca">arca</h2>
@@ -1077,6 +1082,15 @@
 <div class="responsum">arc = arx_caeli_creare(ctx) with a ContextusWidget (it supplies the piscina, intern and the entity repository; the header's EXEMPLUM showing three arguments is out of date). Then arx_caeli_navigare_ad(arc, NIHIL) opens the root screen (slug root); a screen is an entity tagged Schirma, created on first visit. Each frame pass events to arx_caeli_tractare_eventum (VERUM = handled) and draw with arx_caeli_reddere(arc, tabula, x, y, latitudo, altitudo, scala, focused). Edits only mark the board dirty; call arx_caeli_salvare_si_immundum(arc) regularly and it writes to the repository once 2 seconds have passed since the last change (wall clock, tempus_nunc). Navigating away also saves first. lib/schirmata.c is a working host.<br><span class="nota">symbolum <code>arx_caeli_creare</code> <code>arx_caeli_navigare_ad</code> <code>arx_caeli_tractare_eventum</code> <code>arx_caeli_reddere</code> <code>arx_caeli_salvare_si_immundum</code> <code>ArcCaeli</code> · via <a href="../lib/arx_caeli.c"><code>lib/arx_caeli.c</code></a> <a href="../lib/schirmata.c"><code>lib/schirmata.c</code></a></span></div></li>
 <li id="arx_caeli-2"><span class="status">possumne</span>can a screen hold more than 64 cards, and how do folders and back work?
 <div class="responsum">Not on one screen. The cartae array is only the working set of the current screen, fixed at CARTAE_MAXIMUS (64); arx_caeli_carta_creare silently does nothing when it is full. The repository can hold any number of cards across many screens. A card whose text starts with &gt; is a folder (est_folder) that navigates to another screen; arx_caeli_retro goes back through a history of HISTORIA_MAXIMUS (16) slugs, and further visits are not recorded once it is full. A #name link inside a card's text calls the function set with arx_caeli_ponere_link_callback. Card positions are widget-relative PIXELS in the code (arx_caeli_carta_creare takes px_x, px_y), though the header comment says characters. Edit mode holds at most 511 characters of text.<br><span class="nota">symbolum <code>CARTAE_MAXIMUS</code> <code>HISTORIA_MAXIMUS</code> <code>arx_caeli_carta_creare</code> <code>arx_caeli_retro</code> <code>arx_caeli_ponere_link_callback</code> <code>Carta</code> · via <a href="../include/arx_caeli.h"><code>include/arx_caeli.h</code></a> <a href="../lib/arx_caeli.c"><code>lib/arx_caeli.c</code></a></span></div></li>
+</ol>
+
+<h2 id="aspergo">aspergo</h2>
+<p class="nota"><a href="../include/aspergo.h"><code>include/aspergo.h</code></a> · <a href="../lib/aspergo.interrogationes.stml"><code>lib/aspergo.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="aspergo-1"><span class="status">quomodo</span>how do I put mist and droplets at a waterfall?
+<div class="responsum">Describe each fall as an AspergoFons and give the array to aspergo_fontes_ponere. Every frame call aspergo_curare with the viewer's place, the wind and the elapsed time, then aspergo_vapores and hand its puffs to the renderer (StatuaPictrixLux.vapores).<br><span class="nota">symbolum <code>aspergo_initiare</code> <code>aspergo_fontes_ponere</code> <code>aspergo_curare</code> <code>aspergo_vapores</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<li id="aspergo-2"><span class="status">cur</span>why does a waterfall give no spray?
+<div class="responsum">It is lower than ASPERGO_ALTITUDO_MINIMA or farther from the viewer than ASPERGO_PROCUL. In the walker, -pulvis 0 turns spray off too.<br><span class="nota">symbolum <code>ASPERGO_PROCUL</code> <code>ASPERGO_ALTITUDO_MINIMA</code></span></div></li>
 </ol>
 
 <h2 id="atomus">atomus</h2>
@@ -5042,6 +5056,15 @@
 <div class="responsum">orbis_libram_computare(piscina, aqua, solum) builds two fields per cell. OrbisLibra.aqua is where water stands: each lake, small basin or the sea has ONE flat level, its shore cells carry it too, every other cell has none (ORBIS_AQUA_NULLA); read it with orbis_aquae_planae_in. OrbisLibra.libra is a smooth version that only shapes the ground; read it with orbis_librae_in. The walker gives both to the terrain and the flat one to the renderer as a texture.<br><span class="nota">symbolum <code>orbis_libram_computare</code> <code>orbis_aquae_planae_in</code> <code>orbis_librae_in</code> <code>OrbisLibra</code></span></div></li>
 </ol>
 
+<h2 id="orbis_alveus">orbis_alveus</h2>
+<p class="nota"><a href="../include/orbis_alveus.h"><code>include/orbis_alveus.h</code></a> · <a href="../lib/orbis_alveus.interrogationes.stml"><code>lib/orbis_alveus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="orbis_alveus-1"><span class="status">quomodo</span>how does a river change the ground around it?
+<div class="responsum">Call orbis_alveos_parare once, then for any point orbis_ripam_quaerere: it returns FALSUM when no river is within ORBIS_RIPAE_SPATIUM units, else the distance to the bank and the water level there. orbis_alvei_solum turns that and the ground height into the carved height: a bed under the water, a bank that holds it, natural ground further out.<br><span class="nota">symbolum <code>orbis_alveos_parare</code> <code>orbis_ripam_quaerere</code> <code>orbis_alvei_solum</code> <code>OrbisRipa</code></span></div></li>
+<li id="orbis_alveus-2"><span class="status">quomodo</span>how do I know the water level at a point, rivers included?
+<div class="responsum">orbis_terrenum_aqua_in gives the surface of the sea, a lake or a river at a point, below -100 where there is none. orbis_ripam_quaerere alone knows only the rivers.<br><span class="nota">symbolum <code>orbis_terrenum_aqua_in</code></span></div></li>
+</ol>
+
 <h2 id="orbis_flumen">orbis_flumen</h2>
 <p class="nota"><a href="../include/orbis_flumen.h"><code>include/orbis_flumen.h</code></a> · <a href="../lib/orbis_flumen.interrogationes.stml"><code>lib/orbis_flumen.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -5051,6 +5074,15 @@
 <div class="responsum">A point with lapsus above 0 drops that far to the next point, about one unit away. Between falls the water never descends faster than fluminis_clivus (per 10000 units of path). lapsus_minimus and lapsus_maximus set the falls on gentle ground, lapsus_summus how much drop is gathered into one fall on steep ground.<br><span class="nota">symbolum <code>OrbisFluminisPunctum</code> <code>lapsus_minimus</code> <code>lapsus_maximus</code> <code>lapsus_summus</code> <code>fluminis_clivus</code></span></div></li>
 <li id="orbis_flumen-3"><span class="status">quomodo</span>how do I look at the rivers of a world?
 <div class="responsum">bin/orbis -imago out.png -semen 7 -latus 2048 -margo 0 -stratum flumina draws the map with rivers at their true width and falls of 2 units or more in white. -stratum decursus draws the side view of the river with the greatest descent; -ab and -spatium choose a stretch of it. For a close view keep the whole island computed with a large -margo.<br><span class="nota">symbolum <code>orbis_flumina_computare</code> · via <a href="../tools/orbis.c"><code>tools/orbis.c</code></a></span></div></li>
+</ol>
+
+<h2 id="orbis_taenia">orbis_taenia</h2>
+<p class="nota"><a href="../include/orbis_taenia.h"><code>include/orbis_taenia.h</code></a> · <a href="../lib/orbis_taenia.interrogationes.stml"><code>lib/orbis_taenia.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="orbis_taenia-1"><span class="status">quomodo</span>how do I draw the rivers of a generated world?
+<div class="responsum">orbis_taenias_facere makes one mesh of all the river water. Put its vertices and indices into two buffers (pictrix_copiam_creare) and give them to the renderer in StatuaPictrixLux: fluminum_vertices, fluminum_indices and fluminum_indicum. They are drawn with the water colours, and only when lux.aqua is on.<br><span class="nota">symbolum <code>orbis_taenias_facere</code> <code>OrbisTaeniae</code> <code>fluminum_vertices</code> <code>fluminum_indices</code> <code>fluminum_indicum</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<li id="orbis_taenia-2"><span class="status">quomodo</span>where are the waterfalls of a generated world, for spray or sound?
+<div class="responsum">orbis_lapsus_legere writes one record per fall: the middle of its foot, the direction of flow, width, height and how far the lip stands back. Call it with NIHIL and 0 first to get the count.<br><span class="nota">symbolum <code>orbis_lapsus_legere</code> <code>OrbisLapsus</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 </ol>
 
 <h2 id="orbis_terrenum">orbis_terrenum</h2>
@@ -6466,6 +6498,8 @@
 <div class="responsum">Give sonus_terrae_initiare the terrain region, then call sonus_terrae_locum_legere with the listener's x and z. It writes those four factors and leaves wind, rain, hour and season to you.<br><span class="nota">symbolum <code>sonus_terrae_locum_legere</code></span></div></li>
 <li id="sonus_terrae-2"><span class="status">cur</span>why does the broad-leaf factor not change on every call?
 <div class="responsum">It walks the trees around the listener, so it is counted on every fourth call only. Keep the same SonusLociLocus between calls.<br><span class="nota">symbolum <code>sonus_terrae_locum_legere</code></span></div></li>
+<li id="sonus_terrae-3"><span class="status">cur</span>is the water sound heard at rivers and lakes above sea level?
+<div class="responsum">Yes. The water factor compares the ground with the water level of that place, so the sea, lakes and rivers all count. It is 1 in the water and falls with distance, to 0 beyond 24 units.<br><span class="nota">symbolum <code>sonus_terrae_locum_legere</code> <code>terrenum_aqua_loci</code></span></div></li>
 </ol>
 
 <h2 id="sonus_wav">sonus_wav</h2>
@@ -6660,6 +6694,10 @@
 <div class="responsum">Set StatuaMateria.tabula_normalium or tabula_physica to the texture index PLUS ONE (0 means none). The normal map is tangent space with green pointing up the image, as in GLB files; vis_normalium scales the tilt. The physical map carries roughness in green, metal in blue and occlusion in red; green is multiplied by the material roughness (1 - nitor) and blue by metallum, so a material with metallum 0 never turns to metal. obscuratio (0 .. 1) says how much red dims the fill light. GLB files bring normalTexture and metallicRoughnessTexture with them; for a model built in code call statua_structor_tabulam_normalium and statua_structor_tabulam_physicam. The model needs texture coordinates but no tangents. StatuaPictrixLux.sine_tabulis switches all maps off; in the walker the m key does.<br><span class="nota">symbolum <code>StatuaMateria</code> <code>statua_structor_tabulam_normalium</code> <code>statua_structor_tabulam_physicam</code> <code>StatuaPictrixLux</code> · via <a href="../project-specs/materiae-spec.md"><code>project-specs/materiae-spec.md</code></a></span></div></li>
 <li id="statua_pictrix-13"><span class="status">quomodo</span>how do I draw water at different heights in different places (lakes)?
 <div class="responsum">Make an RGBA8 texture without mips, one texel per world cell, each texel statua_pictrix_libram_scribere(level, still); a level of -64 or lower means no water in that cell. Put it in StatuaPictrixLux.aquae_librae and describe it in aquae_tabula (world x and z of the corner, cell side, cells per side). Inside the table each pixel takes the level of the one cell under its scene point (never blended); outside, aquae_altitudo.<br><span class="nota">symbolum <code>statua_pictrix_libram_scribere</code> <code>StatuaPictrixLux</code></span></div></li>
+<li id="statua_pictrix-14"><span class="status">quomodo</span>how do I draw water that slopes or falls?
+<div class="responsum">Flat water has one level per cell. For a river give a mesh in the fluminum_ members of StatuaPictrixLux: seven floats per vertex (place, position across, path along, half width, whitewater 0 to 1). orbis_taenia.h makes it from river lines.<br><span class="nota">symbolum <code>fluminum_vertices</code> <code>fluminum_indices</code> <code>fluminum_indicum</code> <code>STATUA_PICTRIX_FLUMINUM_GRESSUS</code> · via <a href="../lib/umbratores/flumen.umbrator"><code>lib/umbratores/flumen.umbrator</code></a></span></div></li>
+<li id="statua_pictrix-15"><span class="status">quomodo</span>how do I draw see-through mist or spray?
+<div class="responsum">Fill an array of StatuaVapor (place, radius, how much it covers) and set vapores and vaporum in StatuaPictrixLux. They are soft round puffs that face the camera, drawn after the water and only when lux.aqua is on. The renderer copies them while it draws; those past STATUA_PICTRIX_VAPORES_MAXIMI are left out.<br><span class="nota">symbolum <code>vapores</code> <code>vaporum</code> <code>StatuaVapor</code> <code>STATUA_PICTRIX_VAPORES_MAXIMI</code> · via <a href="../lib/umbratores/vapor.umbrator"><code>lib/umbratores/vapor.umbrator</code></a></span></div></li>
 </ol>
 
 <h2 id="statua_pictura">statua_pictura</h2>

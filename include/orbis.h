@@ -124,7 +124,9 @@ nomen structura {
  * impletur: ita LACUS quisque libram suam habet, et ex omni cella via
  * ad exitum est. Pelvis profundior quam 'lacus_summum' non tota
  * impletur: via effusionis eius INCIDITUR (fauces), ut lacus in imo
- * solo maneat et vallis reliqua sicca sit. Ordine [z * latus + x].
+ * solo maneat et vallis reliqua sicca sit. Post incisionem inundatio
+ * ITERUM fit: cella uda vicinam infra libram suam numquam habet.
+ * Ordine [z * latus + x].
  *
  * MARGO: flumen quod fenestram intrat aream supra marginem non
  * numerat; fenestra ergo latior quam pars quae adhibetur sumenda est
@@ -279,7 +281,9 @@ orbis_plagae_titulus (
  * plus quam ORBIS_STAGNI_ALTITUDO alta) UNAM libram habet. Cella
  * corporis eam fert; cella sicca intra ORBIS_AQUAE_ORA cellas
  * quoque, si solum eius non plus quam
- * ORBIS_AQUAE_INFRA sub libra est (ita litus ubi terra subtilis
+ * ORBIS_AQUAE_INFRA sub libra est et terra aquam undique TENET (in
+ * nullo fine cum vicina inferiore solum sub libra: aliter aqua in
+ * clivo penderet; ita litus ubi terra subtilis
  * libram secat fit, non in margine cellae). Cella PALUDIS corpori
  * aut tali cellae contigua eandem libram sumit si solum eius prope
  * libram est (ORBIS_PALUDIS_SUPRA): palus ora uda lacus est.

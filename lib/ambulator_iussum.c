@@ -180,6 +180,11 @@ ambulator_visus_scribere (
         (longus)visus->semen, (integer)_rotundare(visus->x),
         (integer)_rotundare(visus->z), (integer)gyrus,
         (integer)inclinatio, (integer)visus->tempus_anni);
+    si (visus->orbis > ZEPHYRUM)
+    {
+        usus += sprintf(meta + usus, " -orbis %d",
+            (integer)visus->orbis);
+    }
     si (visus->horologium)
     {
         s32 minutae = _rotundare(visus->hora * 60.0f) % MCDXL;
