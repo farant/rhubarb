@@ -557,7 +557,7 @@ _tempora_imprimere (
  * SCAENAE
  * ================================================== */
 
-/* mundus una pictura: corpus quodque colore formae, dormiens pallet */
+/* mundus una pictura: corpus quodque colore formae, in strue alterno */
 interior b32
 _mundum_pingere (
              constans Optiones* o,
@@ -565,6 +565,7 @@ _mundum_pingere (
      constans CorporaManubrium* corpora,
          constans CorporaForma* formae,
                   constans i32* genera,
+                           b32  strues,
                            i32  numerus,
            constans character*  via)
 {
@@ -608,8 +609,8 @@ _mundum_pingere (
     {
         CorporaSitus situs = corpora_situs(mundus, corpora[i]);
 
-        _formam_pingere(s, materiae[genera[i]], &formae[genera[i]],
-            &situs, VERUM);
+        _formam_pingere(s, materiae[strues ? i % VI : genera[i]],
+            &formae[genera[i]], &situs, VERUM);
     }
     memset(&oculus, ZEPHYRUM, magnitudo(oculus));
     oculus.gyrus        = o->gyrus;
@@ -755,7 +756,7 @@ _scaenam_currere (
         {
             genera[i] = strcmp(o->scaena, "saxa") == ZEPHYRUM ? I
                 : strcmp(o->scaena, "capsae") == ZEPHYRUM ? ZEPHYRUM
-                : i % VI;
+                : sors_intra(&s, VI);
             situs.positio.x = ((f32)(i % latus) - (f32)(latus - I)
                 * 0.5f) * 1.3f + sors_f32(&s) * 0.2f;
             situs.positio.y = 1.0f + (f32)(i / (latus * latus)) * 1.3f;
@@ -781,7 +782,7 @@ _scaenam_currere (
 
             sprintf(via, "%.1000s-%u.png", o->series, ++pictae);
             si (!_mundum_pingere(o, mundus, corpora, formae, genera,
-                o->numerus, via))
+                (b32)strues, o->numerus, via))
             {
                 fprintf(stderr, "corpora_specimen: imago '%s' scribi "
                     "non potest\n", via);

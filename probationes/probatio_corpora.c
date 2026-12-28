@@ -9,6 +9,7 @@
 #include "latina.h"
 #include "corpora.h"
 #include "corpora_forma.h"
+#include "corpora_tactus.h"
 #include "credo.h"
 #include "opifices.h"
 #include "piscina.h"
@@ -30,6 +31,7 @@ nomen structura {
     CorporaMundus* mundus;
  CorporaManubrium  corpora[CORPORA_THEATRI];
               i32  numerus;
+     CorporaForma  formae[CORPORA_THEATRI];
   CorporaConvexum  solida[XVI];
               i32  solidorum;
 } Theatrum;
@@ -102,6 +104,7 @@ _ponere (
 {
     i32 index = t->numerus++;
 
+    t->formae[index] = forma;
     t->corpora[index] = corpora_addere(t->mundus, genus, &situs);
     CREDO_VERUM (corpora_formam_addere(t->mundus, t->corpora[index],
         &forma, NIHIL, materia));
@@ -270,6 +273,37 @@ _energia (
             &s, m.centrum).y;
     }
     redde summa;
+}
+
+/* penetratio maxima inter corpora theatri */
+interior f32
+_penetratio (
+    constans Theatrum* t)
+{
+    f32 maxima = 0.0f;
+    i32 i;
+    i32 k;
+    i32 n;
+
+    per (i = ZEPHYRUM; i < t->numerus; i++)
+    {
+        CorporaSitus a = corpora_situs(t->mundus, t->corpora[i]);
+
+        per (k = i + I; k < t->numerus; k++)
+        {
+             CorporaSitus b = corpora_situs(t->mundus, t->corpora[k]);
+            CorporaTactus tactus;
+
+            corpora_tactus_quaerere(&t->formae[i], &a, &t->formae[k],
+                &b, 0.0f, NIHIL, &tactus);
+            per (n = ZEPHYRUM; n < tactus.punctorum; n++)
+            {
+                maxima = tactus.puncta[n].profunditas > maxima
+                    ? tactus.puncta[n].profunditas : maxima;
+            }
+        }
+    }
+    redde maxima;
 }
 
 /* acervus capsarum, saxorum, sphaerarum, capsularum, doliorum */
@@ -562,6 +596,10 @@ _sectio_acervus (
     {
         imum = _locus(&t, i).y < imum ? _locus(&t, i).y : imum;
     }
+    imprimere("    penetratio in acervo quieto %.4f\n",
+        (f64)_penetratio(&t));
+    /* laxitas 0.005 et onus superiorum */
+    CREDO_VERUM (_penetratio(&t) < 0.02f);
     corpora_numeri(t.mundus, &n);
     imprimere("    acervus: quies post %u gradus, vigilant %u, "
         "imum %.3f, paria %u\n", quies, n.vigilantia, (f64)imum,
