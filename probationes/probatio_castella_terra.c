@@ -7,6 +7,7 @@
 
 #include "latina.h"
 #include "credo.h"
+#include "ambulator_silva.h"
 #include "castella.h"
 #include "castella_terra.h"
 #include "castella_statua.h"
@@ -113,7 +114,7 @@ interior vacuum
 _sectio_forma (
     CredoContextus* c)
 {
-    TerrenumRegio r     = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio r     = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
     TerrenumRegio nuda  = r;
               f32 h;
               s32 k;
@@ -222,7 +223,7 @@ interior vacuum
 _sectio_res (
     CredoContextus* c)
 {
-    TerrenumRegio r = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio r = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
               s32 intra;
               s32 omnes;
               s32 intra_nuda;
@@ -275,7 +276,7 @@ interior vacuum
 _sectio_ponere (
     CredoContextus* c)
 {
-     TerrenumRegio r = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+     TerrenumRegio r = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
      TerrenumRegio nuda = r;
      TerrenumRegio iterum = r;
     CastellaTerra* t;
@@ -349,7 +350,7 @@ _sectio_ponere (
 
     CREDO_GRADUS("situs in aqua: basis supra aquam tollitur");
     {
-         TerrenumRegio palus = terrenum_regio(VII,
+         TerrenumRegio palus = ambulator_regio(VII,
              TERRENUM_PLAGA_PALUS);
          TerrenumRegio palus_nuda = palus;
         CastellaTerraPraecepta q = castella_terra_praecepta_ordinaria();
@@ -454,7 +455,7 @@ interior vacuum
 _sectio_gressus (
     CredoContextus* c)
 {
-     TerrenumRegio  r = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+     TerrenumRegio  r = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
      CastellaTerra* t = _ponere(c->piscina, &r, CASTELLA_ANULUS, III,
          ZEPHYRUM, ZEPHYRUM);
      constans Murus* m;
@@ -564,7 +565,7 @@ interior vacuum
 _sectio_rupes (
     CredoContextus* c)
 {
-             TerrenumRegio r = terrenum_regio(VII,
+             TerrenumRegio r = ambulator_regio(VII,
                  TERRENUM_PLAGA_PINETUM);
     TerrenumMolesReticulum reticulum;
                        i32 tota;
@@ -623,7 +624,7 @@ _sectio_rupes (
 
     CREDO_GRADUS("color: in forma altitudinem terrae nudae sequitur");
     {
-        TerrenumRegio nuda = terrenum_regio(VII,
+        TerrenumRegio nuda = ambulator_regio(VII,
             TERRENUM_PLAGA_PINETUM);
         TerrenumRegio alta = nuda;
                   f32 a[III];
@@ -708,8 +709,8 @@ _aream_numerare (
                 perge;
             }
             n.arbores++;
-            si (   res.arbor == TERRENUM_ARBOR_ACER
-                || res.arbor == TERRENUM_ARBOR_PICEA)
+            si (   res.arbor == AMBULATOR_ARBOR_ACER
+                || res.arbor == AMBULATOR_ARBOR_PICEA)
             {
                 n.serae++;
             }
@@ -758,7 +759,7 @@ interior vacuum
 _sectio_area (
     CredoContextus* c)
 {
-    TerrenumRegio  r = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio  r = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
     TerrenumForma* f = &r.formae[ZEPHYRUM];
       AreaeNumeri  n;
       AreaeNumeri  vetus;
@@ -877,7 +878,7 @@ _sectio_area (
 
     CREDO_GRADUS("forma castelli: aream, viam portae, fasciam gerit");
     {
-        TerrenumRegio q = terrenum_regio(VII,
+        TerrenumRegio q = ambulator_regio(VII,
             TERRENUM_PLAGA_PINETUM);
         CastellaTerra* t = _ponere(c->piscina, &q, CASTELLA_ANULUS,
             V, XII, LV);
@@ -932,7 +933,7 @@ interior vacuum
 _sectio_tesserae (
     CredoContextus* c)
 {
-            TerrenumRegio r = terrenum_regio(VII,
+            TerrenumRegio r = ambulator_regio(VII,
                 TERRENUM_PLAGA_PINETUM);
             CastellaTerra* castellum = _ponere(c->piscina, &r,
                 CASTELLA_SPECULA, V, IV, LV);

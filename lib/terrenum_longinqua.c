@@ -303,11 +303,11 @@ _arbores_tingere (
     i32 g;
 
     si (   !statua || statua->materiarum
-        < TERRENUM_STATUAE_MATERIA_LONGINQUA + TERRENUM_ARBORES_NUMERUS)
+        < TERRENUM_STATUAE_MATERIA_LONGINQUA + t->regio.specierum)
     {
         redde;
     }
-    per (g = ZEPHYRUM; g < TERRENUM_ARBORES_NUMERUS; g++)
+    per (g = ZEPHYRUM; g < t->regio.specierum; g++)
     {
         constans TerrenumArborLonginqua* a = &t->arbores.genera[g];
                           StatuaMateria* m = &statua->materiae[
@@ -571,7 +571,7 @@ _arbores_formae_differunt (
     {
         redde FALSUM;
     }
-    per (g = ZEPHYRUM; g < TERRENUM_ARBORES_NUMERUS; g++)
+    per (g = ZEPHYRUM; g < TERRENUM_ARBORES_MAXIMAE; g++)
     {
         constans TerrenumArborLonginqua* p = &a->genera[g];
         constans TerrenumArborLonginqua* q = &b->genera[g];
@@ -608,7 +608,7 @@ terrenum_longinqua_arbores_ponere (
 
         /* per campos: octeti inter campos definiti maneant */
         novae.maximae = arbores->maximae;
-        per (g = ZEPHYRUM; g < TERRENUM_ARBORES_NUMERUS; g++)
+        per (g = ZEPHYRUM; g < TERRENUM_ARBORES_MAXIMAE; g++)
         {
             constans TerrenumArborLonginqua* a = &arbores->genera[g];
                      TerrenumArborLonginqua* n = &novae.genera[g];

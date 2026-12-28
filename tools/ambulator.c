@@ -286,6 +286,7 @@
 #include "particulae.h"
 #include "ambulator_castella.h"
 #include "ambulator_officina.h"
+#include "ambulator_silva.h"
 #include "ambulator_constitutio.h"
 #include "arboretum.h"
 #include "cadentia_viva.h"
@@ -1569,7 +1570,7 @@ _arbores_longinquas_ponere (
     }
     arboretum_longinquas_legere(&cursus->arboretum,
         cursus->tempus_anni, &tabula);
-    per (genus = ZEPHYRUM; genus < TERRENUM_ARBORES_NUMERUS; genus++)
+    per (genus = ZEPHYRUM; genus < cursus->arboretum.specierum; genus++)
     {
         constans TerrenumArborLonginqua* a = &tabula.genera[genus];
 
@@ -1608,24 +1609,18 @@ _arbores_parare (
     Cursus* cursus,
        i32  tempus)
 {
-    hic_manens constans i32 GENERA[V] = {
-        TERRENUM_ARBOR_LATA, TERRENUM_ARBOR_LUTEA, TERRENUM_ARBOR_ACER,
-        TERRENUM_ARBOR_PICEA, TERRENUM_ARBOR_PINUS
-    };
-    hic_manens constans character* constans TITULI[V] = {
-        "betula", "betula_lutea", "acera", "picea", "pinus"
-    };
     i32 k;
 
-    per (k = ZEPHYRUM; k < V; k++)
+    per (k = ZEPHYRUM; k < cursus->arboretum.specierum; k++)
     {
         s64 ante     = fenestra_tempus_ms();
         i32 numerus  = arboretum_genus_gignere(&cursus->arboretum,
-            cursus->piscina, GENERA[k], tempus);
+            cursus->piscina, k, tempus);
 
         si (tempus == cursus->tempus_anni)
         {
-            imprimere("ambulator: %s: formae %u, %ld ms\n", TITULI[k],
+            imprimere("ambulator: %s: formae %u, %ld ms\n",
+                AMBULATOR_SPECIES[k].terra.titulus,
                 (insignatus integer)numerus,
                 (longus)(fenestra_tempus_ms() - ante));
         }
@@ -2057,11 +2052,16 @@ _cadentium_arbor (
                             / TERRENUM_CELLA));
                         s32 c_z     = (s32)floor((f64)(q->z
                             / TERRENUM_CELLA));
-                TerrenumRes res;
+                 TerrenumRes  res;
+    constans TerrenumSpecies* species;
 
     si (   !terrenum_res_cellae(regio, cx + a, c_z + b, &res)
-        || res.genus != TERRENUM_RES_ARBOR
-        || !TERRENUM_ARBOR_EST_LATA(res.arbor))
+        || res.genus != TERRENUM_RES_ARBOR)
+    {
+        redde FALSUM;
+    }
+    species = terrenum_species(regio, res.arbor);
+    si (!species || !species->nuda_hieme)
     {
         redde FALSUM;
     }
@@ -2069,17 +2069,8 @@ _cadentium_arbor (
     arbor->z      = res.z;
     arbor->solum  = terrenum_altitudo(regio, res.x, res.z);
     arbor->scala  = res.scala;
-    arbor->genus  = CADENS_FOLIUM;
-    arbor->varia  = FALSUM;
-    si (res.arbor == TERRENUM_ARBOR_LUTEA)
-    {
-        arbor->genus = CADENS_FOLIUM + I;
-    }
-    alioquin si (res.arbor == TERRENUM_ARBOR_ACER)
-    {
-        arbor->genus = CADENS_FOLIUM + II;
-        arbor->varia = VERUM;
-    }
+    arbor->genus  = (s32)(CADENS_FOLIUM + species->folium);
+    arbor->varia  = species->folium_varium;
     redde VERUM;
 }
 
@@ -2840,7 +2831,7 @@ _terrenum_parare (
                Cursus* cursus,
     constans Optiones* optiones)
 {
-    TerrenumRegio regio = terrenum_regio((i32)optiones->terrenum,
+    TerrenumRegio regio = ambulator_regio((i32)optiones->terrenum,
         optiones->plaga);
     MundusSolum* solum;
             i32  k;
@@ -5575,7 +5566,7 @@ principale (
     }
     si (optiones.ad_castellum && optiones.terrenum >= ZEPHYRUM)
     {
-        TerrenumRegio regio = terrenum_regio((i32)optiones.terrenum,
+        TerrenumRegio regio = ambulator_regio((i32)optiones.terrenum,
             optiones.plaga);
 
         si (!ambulator_castella_proximum(&regio,
@@ -5603,6 +5594,8 @@ principale (
         redde I;
     }
     memset(cursus, ZEPHYRUM, magnitudo(*cursus));
+    arboretum_initiare(&cursus->arboretum, AMBULATOR_SPECIES,
+        AMBULATOR_SPECIERUM);
     cursus->piscina  = piscina;
     cursus->intern   = internamentum_creare(piscina);
     cursus->acta     = optiones.acta;

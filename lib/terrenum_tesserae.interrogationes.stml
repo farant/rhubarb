@@ -98,7 +98,7 @@
     <responsum symbolum="terrenum_tesserae_arbores_ponere terrenum_tesserae_arbores_locatas TerrenumArborisForma" via="tools/ambulator.c">Generate
       a set of tree models ordered young to old and give them to the
       store with terrenum_tesserae_arbores_ponere(t,
-      TERRENUM_ARBOR_LATA, formae, n) before any chunk is built. The
+      species number, formae, n) before any chunk is built. The
       ground model then leaves that kind of tree out; each tree of
       the terrain takes one of the forms by its age
       (TerrenumRes.aetas), with a turn and size from its cell. Draw

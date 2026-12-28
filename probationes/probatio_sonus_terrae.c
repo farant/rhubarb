@@ -2,6 +2,7 @@
 
 #include "latina.h"
 #include "credo.h"
+#include "ambulator_silva.h"
 #include "sonus_terrae.h"
 #include <string.h>
 
@@ -9,7 +10,7 @@ interior vacuum
 _sectio_factores (
     CredoContextus* c)
 {
-     TerrenumRegio regio = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+     TerrenumRegio regio = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
        SonusTerrae s;
     SonusLociLocus l;
                i32 k;

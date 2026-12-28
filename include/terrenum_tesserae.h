@@ -446,7 +446,7 @@ nomen structura {
  * Ante tesseras structas vocetur. 0 aut NIHIL: genus ad statuam soli
  * redit.
  *
- * @genus:   TERRENUM_ARBOR_*
+ * @genus:   numerus speciei in regione; ignotus recusatur
  * @formae:  statuae vivant quamdiu copia NEC MUTENTUR: copia
  *           quod de statua computat (matrices, sphaeras) per
  *           indicem statuae servat, ut eadem forma iterum data

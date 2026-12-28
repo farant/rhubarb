@@ -6,6 +6,7 @@
 #include "latina.h"
 #include "piscina.h"
 #include "credo.h"
+#include "ambulator_silva.h"
 #include "statua.h"
 #include "statua_pictura.h"
 #include "terrenum.h"
@@ -110,7 +111,7 @@ _sectio_statua (
 {
     Piscina* piscina = piscina_generare_dynamicum("longinqua statua",
         (memoriae_index)IV * MXXIV * MXXIV);
-              TerrenumRegio r = terrenum_regio(II,
+              TerrenumRegio r = ambulator_regio(II,
                   TERRENUM_PLAGA_PINETUM);
                      Statua* s;
                      Statua* alta;
@@ -249,7 +250,7 @@ _sectio_copia (
 {
     Piscina* piscina = piscina_generare_dynamicum("longinqua copia",
         (memoriae_index)IV * MXXIV * MXXIV);
-              TerrenumRegio r = terrenum_regio(II,
+              TerrenumRegio r = ambulator_regio(II,
                   TERRENUM_PLAGA_PINETUM);
           TerrenumLonginqua* t;
     TerrenumLonginquaNumeri  n;
@@ -382,7 +383,7 @@ _sectio_opifices (
 {
     Piscina* piscina = piscina_generare_dynamicum("longinqua opifices",
         (memoriae_index)IV * MXXIV * MXXIV);
-              TerrenumRegio r = terrenum_regio(VII,
+              TerrenumRegio r = ambulator_regio(VII,
                   TERRENUM_PLAGA_PINETUM);
           TerrenumLonginqua* t;
           TerrenumLonginqua* sola;
@@ -488,7 +489,7 @@ _sectio_quadratum (
 {
     Piscina* piscina = piscina_generare_dynamicum("longinqua foramen",
         (memoriae_index)IV * MXXIV * MXXIV);
-       TerrenumRegio  r = terrenum_regio(II, TERRENUM_PLAGA_PINETUM);
+       TerrenumRegio  r = ambulator_regio(II, TERRENUM_PLAGA_PINETUM);
     TerrenumTesserae* t;
                  f32  x0 = 7.0f;
                  f32  z0 = 7.0f;
@@ -616,7 +617,7 @@ _sectio_formae (
 {
     Piscina* piscina = piscina_generare_dynamicum("longinqua formae",
         (memoriae_index)IV * MXXIV * MXXIV);
-        TerrenumRegio nuda = terrenum_regio(II,
+        TerrenumRegio nuda = ambulator_regio(II,
             TERRENUM_PLAGA_PINETUM);
         TerrenumRegio  formata = nuda;
     TerrenumLonginqua* t;
@@ -764,7 +765,7 @@ _tabula (
 
     memset(&t, ZEPHYRUM, magnitudo(t));
     t.maximae = maximae;
-    per (g = ZEPHYRUM; g < TERRENUM_ARBORES_NUMERUS; g++)
+    per (g = ZEPHYRUM; g < AMBULATOR_SPECIERUM; g++)
     {
         t.genera[g].adest               = VERUM;
         t.genera[g].conica              = g == ZEPHYRUM;
@@ -795,7 +796,7 @@ _arbores_numerare (
     s32 c_z;
 
     memset(genera, ZEPHYRUM,
-        TERRENUM_ARBORES_NUMERUS * magnitudo(i32));
+        TERRENUM_ARBORES_MAXIMAE * magnitudo(i32));
     per (c_z = c_z_primus; c_z < c_z_primus + cellae; c_z++)
     {
         per (cx = cx_primus; cx < cx_primus + cellae; cx++)
@@ -804,7 +805,7 @@ _arbores_numerare (
 
             si (   terrenum_res_cellae(r, cx, c_z, &res)
                 && res.genus == TERRENUM_RES_ARBOR
-                && res.arbor < TERRENUM_ARBORES_NUMERUS
+                && res.arbor < AMBULATOR_SPECIERUM
                 && res.x     >= x0 && res.x < x0 + LATUS
                 && res.z     >= z0 && res.z < z0 + LATUS)
             {
@@ -851,7 +852,7 @@ _sectio_arbores (
 {
     Piscina* piscina = piscina_generare_dynamicum("longinqua arbores",
         (memoriae_index)VIII * MXXIV * MXXIV);
-                TerrenumRegio r = terrenum_regio(VII,
+                TerrenumRegio r = ambulator_regio(VII,
                     TERRENUM_PLAGA_PINETUM);
     TerrenumArboresLonginquae  tabula = _tabula(MM);
     TerrenumArboresLonginquae  altera;
@@ -860,7 +861,7 @@ _sectio_arbores (
                        Statua* iterum;
                        Statua* rara;
           constans StatuaPars* p;
-                          i32  genera[TERRENUM_ARBORES_NUMERUS];
+                          i32  genera[TERRENUM_ARBORES_MAXIMAE];
                           f32  x0       = 0.0f;
                           f32  z0       = 0.0f;
                           i32  arbores  = ZEPHYRUM;
@@ -927,11 +928,11 @@ _sectio_arbores (
         LATUS, XVI, LXIV, 1.0f, &tabula, piscina);
     CREDO_NECESSE (s != NIHIL);
     CREDO_AEQUALIS_I32 (s->materiarum,
-        MATERIA_ARBORIS + TERRENUM_ARBORES_NUMERUS);
+        MATERIA_ARBORIS + AMBULATOR_SPECIERUM);
     /* conus IV triangula, gleba XVI */
     CREDO_AEQUALIS_I32 (_triangula_materiae(s, MATERIA_ARBORIS),
         conicae * IV);
-    per (g = I; g < TERRENUM_ARBORES_NUMERUS; g++)
+    per (g = I; g < AMBULATOR_SPECIERUM; g++)
     {
         CREDO_AEQUALIS_I32 (_triangula_materiae(s,
             (s32)(MATERIA_ARBORIS + g)), genera[g] * XVI);
@@ -943,7 +944,7 @@ _sectio_arbores (
         (memoriae_index)nuda->verticum * III * magnitudo(f32));
 
     CREDO_GRADUS ("materiae: longinquae, unilaterales, colore tabulae");
-    per (g = ZEPHYRUM; g < TERRENUM_ARBORES_NUMERUS; g++)
+    per (g = ZEPHYRUM; g < AMBULATOR_SPECIERUM; g++)
     {
         constans StatuaMateria* m
             = &s->materiae[MATERIA_ARBORIS + g];
@@ -962,7 +963,7 @@ _sectio_arbores (
     CREDO_AEQUALIS_I32 (pravae, ZEPHYRUM);
 
     CREDO_GRADUS ("normales sursum inclinatae, formae prope quadratum");
-    per (g = ZEPHYRUM; g < TERRENUM_ARBORES_NUMERUS; g++)
+    per (g = ZEPHYRUM; g < AMBULATOR_SPECIERUM; g++)
     {
         p = _pars_materiae(s, (s32)(MATERIA_ARBORIS + g));
         si (!p)
@@ -1063,7 +1064,7 @@ _sectio_arbores (
     CREDO_AEQUALIS_I32 (iterum->verticum, nuda->verticum
         + glebae * XLVIII);
     CREDO_AEQUALIS_I32 (iterum->materiarum,
-        MATERIA_ARBORIS + TERRENUM_ARBORES_NUMERUS);
+        MATERIA_ARBORIS + AMBULATOR_SPECIERUM);
 
     CREDO_GRADUS ("nuda et nivalis: in materia");
     altera                     = tabula;
@@ -1094,7 +1095,7 @@ _sectio_arbores (
         LATUS, XVI, LXIV, 1.0f, &altera, piscina);
     CREDO_NECESSE (rara != NIHIL);
     k = ZEPHYRUM;
-    per (g = ZEPHYRUM; g < TERRENUM_ARBORES_NUMERUS; g++)
+    per (g = ZEPHYRUM; g < AMBULATOR_SPECIERUM; g++)
     {
         k += _triangula_materiae(rara, (s32)(MATERIA_ARBORIS + g))
             / (g == ZEPHYRUM ? IV : XVI);
@@ -1106,7 +1107,7 @@ _sectio_arbores (
         f32 z_minimum = 1.0e30f;
         f32 z_maximum = -1.0e30f;
 
-        per (g = ZEPHYRUM; g < TERRENUM_ARBORES_NUMERUS; g++)
+        per (g = ZEPHYRUM; g < AMBULATOR_SPECIERUM; g++)
         {
             p = _pars_materiae(rara, (s32)(MATERIA_ARBORIS + g));
             per (j = ZEPHYRUM; p && j < p->indicum; j++)
@@ -1123,7 +1124,7 @@ _sectio_arbores (
     /* amplificatio ad summum II: radius coni (ab apice) ultra III;
      * sine ea summum 2.24. Omnia genera conica: XII vertices per
      * arborem */
-    per (g = ZEPHYRUM; g < TERRENUM_ARBORES_NUMERUS; g++)
+    per (g = ZEPHYRUM; g < AMBULATOR_SPECIERUM; g++)
     {
         altera.genera[g].conica = VERUM;
     }
@@ -1131,7 +1132,7 @@ _sectio_arbores (
         LATUS, XVI, LXIV, 1.0f, &altera, piscina);
     CREDO_NECESSE (rara != NIHIL);
     latissima_rara = 1.0e30f;
-    per (g = ZEPHYRUM; g < TERRENUM_ARBORES_NUMERUS; g++)
+    per (g = ZEPHYRUM; g < AMBULATOR_SPECIERUM; g++)
     {
         p = _pars_materiae(rara, (s32)(MATERIA_ARBORIS + g));
         per (k = ZEPHYRUM; p && k + XII <= p->indicum; k += XII)
@@ -1186,11 +1187,11 @@ _tincta (
 {
     i32 g;
 
-    si (s->materiarum < MATERIA_ARBORIS + TERRENUM_ARBORES_NUMERUS)
+    si (s->materiarum < MATERIA_ARBORIS + AMBULATOR_SPECIERUM)
     {
         redde FALSUM;
     }
-    per (g = ZEPHYRUM; g < TERRENUM_ARBORES_NUMERUS; g++)
+    per (g = ZEPHYRUM; g < AMBULATOR_SPECIERUM; g++)
     {
         constans StatuaMateria* m
             = &s->materiae[MATERIA_ARBORIS + g];
@@ -1213,7 +1214,7 @@ _sectio_arbores_copiae (
 {
     Piscina* piscina = piscina_generare_dynamicum("longinqua silva",
         (memoriae_index)VIII * MXXIV * MXXIV);
-                TerrenumRegio r = terrenum_regio(VII,
+                TerrenumRegio r = ambulator_regio(VII,
                     TERRENUM_PLAGA_PINETUM);
     TerrenumArboresLonginquae  tabula = _tabula(MM);
     TerrenumArboresLonginquae  hiems;
@@ -1423,7 +1424,7 @@ _sectio_horizon (
 {
     Piscina* piscina = piscina_generare_dynamicum("longinqua horizon",
         (memoriae_index)IV * MXXIV * MXXIV);
-               TerrenumRegio r = terrenum_regio(II,
+               TerrenumRegio r = ambulator_regio(II,
                    TERRENUM_PLAGA_PINETUM);
     TerrenumLonginquaMensura  m;
            TerrenumLonginqua* t;

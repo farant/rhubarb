@@ -12,7 +12,7 @@
 #define FACIES  XXXII
 #define PISCINA_TESSERAE  ((memoriae_index)DXII * MXXIV)
 
-#define ARBORUM_GENERA  TERRENUM_ARBORES_NUMERUS
+#define ARBORUM_GENERA  TERRENUM_ARBORES_MAXIMAE
 #define ARBORES_TESSERAE  CCLVI
 /* formae arborum notae: quattuor tempora anni per genus */
 #define FORMAE_NOTAE  (IV * ARBORUM_GENERA \
@@ -2482,7 +2482,7 @@ terrenum_tesserae_arbores_ponere (
     i32 accepta = ZEPHYRUM;
     i32 k;
 
-    si (!t || genus >= ARBORUM_GENERA)
+    si (!t || genus >= t->mores.regio.specierum)
     {
         redde ZEPHYRUM;
     }
@@ -2548,7 +2548,7 @@ terrenum_tesserae_arborum_gradus_ponere (
                  i32  genus,
                  i32  gradus)
 {
-    si (   !t || genus >= ARBORUM_GENERA || gradus < I
+    si (   !t || genus >= t->mores.regio.specierum || gradus < I
         || t->mores.arborum[genus]          == ZEPHYRUM
         || t->mores.arborum[genus] % gradus != ZEPHYRUM)
     {

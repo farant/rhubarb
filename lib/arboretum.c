@@ -4,19 +4,16 @@
 
 #include "arboretum.h"
 #include "genitor.h"
-#include "genitor_acer.h"
-#include "genitor_betula.h"
-#include "genitor_conifera.h"
 #include "genitor_saxum.h"
 
 #include <math.h>
 #include <string.h>
 
-#define BETULARUM_FORMAE  X
-#define AETATES           VIII   /* per gradum aperturae */
-#define GRADUS            II     /* silvae, campi */
-#define FORMA_IN_SAXO    VII      /* inter BETULARUM_FORMAE */
-#define SAXI_OBSTACULUM  0.95f    /* radius saxi cum radicibus */
+/* apertura formarum: silvae (gradus primus), campi (ultimus) */
+#define APERTURA_SILVAE  0.15f
+#define APERTURA_CAMPI   0.9f
+/* gradus unus: forma media */
+#define APERTURA_MEDIA   0.5f
 
 /* ARBORES LONGINQUAE (longinqua-spec gradus II): summum in tessera
  * longinqua una */
@@ -26,229 +23,36 @@
 /* radius comae ad altitudinem: infra hoc arbor longinqua conus */
 #define ARBORIS_CONICAE_RATIO  0.14f
 
-/* formas generis in tempore anni servare. Redde: quot servatae */
-interior i32
-_formas_servare (
-                        Arboretum* a,
-                              i32  tempus,
-                              i32  genus,
-    constans TerrenumArborisForma* formae,
-                              i32  numerus,
-                              i32  gradus)
+/* sine 'aptare': aetas et apertura, si genitor ea habet */
+interior f32
+_formam_aptare (
+    constans ArboretumSpecies* s,
+               ArboretumForma* f)
 {
-    i32 k;
-
-    si (numerus > TERRENUM_TESSERAE_ARBORES_MAXIMAE)
-    {
-        numerus = TERRENUM_TESSERAE_ARBORES_MAXIMAE;
-    }
-    per (k = ZEPHYRUM; k < numerus; k++)
-    {
-        a->formae[tempus][genus][k] = formae[k];
-    }
-    a->numeri[tempus][genus]  = numerus;
-    a->gradus[genus]          = gradus;
-    redde numerus;
+    (vacuum)genitor_valorem_ponere(f->genitor, &f->petitio,
+        genitor_parametrum_invenire(f->genitor, "aetas"), f->aetas);
+    (vacuum)genitor_valorem_ponere(f->genitor, &f->petitio,
+        genitor_parametrum_invenire(f->genitor, "apertura"),
+        f->apertura);
+    redde s->truncus[ZEPHYRUM]
+        + (s->truncus[I] - s->truncus[ZEPHYRUM]) * f->aetas;
 }
 
-/* betulae: alba ("betula", TERRENUM_ARBOR_LATA) et lutea
- * ("betula_lutea", TERRENUM_ARBOR_LUTEA: altior, crassior, furcata) */
-interior i32
-_betulas_gignere (
-             Arboretum* a,
-               Piscina* piscina,
-                   i32  tempus,
-      constans Genitor* solitus,
-                   i32  genus,
-                   b32  lutea)
+interior f32
+_apertura_gradus (
+    i32 gradus,
+    i32 numerus)
 {
-        constans Genitor* in_saxo  = lutea
-            ? genitor_betula_in_saxo() : NIHIL;
-    TerrenumArborisForma formae[BETULARUM_FORMAE];
-                     i32 numerus  = ZEPHYRUM;
-                     i32 k;
-
-    si (!solitus)
+    si (numerus == I)
     {
-        redde ZEPHYRUM;
+        redde APERTURA_MEDIA;
     }
-    per (k = ZEPHYRUM; k < BETULARUM_FORMAE; k++)
+    si (gradus == numerus - I)
     {
-        /* forma una luteae (aetate provecta) SUPER SAXUM nata est:
-         * genitor alter, claves eaedem */
-        constans Genitor* g = (in_saxo && k == FORMA_IN_SAXO)
-            ? in_saxo : solitus;
-        GenitorPetitio  petitio;
-                Statua* statua;
-                   f32  aetas = (f32)k / (f32)(BETULARUM_FORMAE - I);
-                   f32  crassitudo = lutea
-                       ? 0.14f + 0.34f * aetas * aetas + 0.05f * aetas
-                       : 0.10f + 0.28f * aetas * aetas
-                           + 0.04f * aetas;
-
-        genitor_petitio_ordinaria(g, &petitio);
-        petitio.semen        = k * XLI + VII;
-        petitio.tempus_anni  = (f32)tempus;
-        (vacuum)genitor_valorem_ponere(g, &petitio,
-            genitor_parametrum_invenire(g, "altitudo"),
-            lutea ? 6.0f + 11.5f * aetas : 5.0f + 10.5f * aetas);
-        (vacuum)genitor_valorem_ponere(g, &petitio,
-            genitor_parametrum_invenire(g, "crassitudo"), crassitudo);
-        /* veteres interdum pluribus truncis */
-        (vacuum)genitor_valorem_ponere(g, &petitio,
-            genitor_parametrum_invenire(g, "trunci"),
-            lutea ? (k % V == IV ? 2.0f : 1.0f)
-                : (k % IV == III ? 2.0f + (f32)(k / VII) : 1.0f));
-        (vacuum)genitor_valorem_ponere(g, &petitio,
-            genitor_parametrum_invenire(g, "inclinatio"),
-            2.0f + (f32)((k * VII) % XI));
-        (vacuum)genitor_valorem_ponere(g, &petitio,
-            genitor_parametrum_invenire(g, "curvatura"),
-            0.15f + 0.07f * (f32)((k * III) % VII));
-        (vacuum)genitor_valorem_ponere(g, &petitio,
-            genitor_parametrum_invenire(g, "rami"),
-            6.0f + 13.0f * aetas);
-        (vacuum)genitor_valorem_ponere(g, &petitio,
-            genitor_parametrum_invenire(g, "coma_initium"),
-            0.26f + 0.22f * aetas);
-        (vacuum)genitor_valorem_ponere(g, &petitio,
-            genitor_parametrum_invenire(g, "folia_densitas"),
-            2.0f + (lutea ? 1.0f : 2.0f) * aetas);
-        si (lutea)
-        {
-            /* iuvenes minus furcantur */
-            (vacuum)genitor_valorem_ponere(g, &petitio,
-                genitor_parametrum_invenire(g, "furcae"),
-                0.35f + 0.5f * aetas);
-            /* tertia quaeque in radicibus grallatoriis stat */
-            si (k % III == II)
-            {
-                f32 radicum_altitudo = 0.5f + 0.9f * aetas;
-
-                (vacuum)genitor_valorem_ponere(g, &petitio,
-                    genitor_parametrum_invenire(g, "grallae"),
-                    radicum_altitudo);
-                crassitudo += 0.35f * radicum_altitudo;
-            }
-        }
-        si (g == in_saxo)
-        {
-            /* obstaculum: saxum totum, cylindrus unus */
-            crassitudo = SAXI_OBSTACULUM;
-        }
-        statua = genitor_gignere(g, &petitio, piscina);
-        si (statua)
-        {
-            formae[numerus].statua   = statua;
-            formae[numerus].truncus  = crassitudo;
-            numerus++;
-        }
+        redde APERTURA_CAMPI;
     }
-    redde _formas_servare(a, tempus, genus, formae, numerus, I);
-}
-
-/* coniferae (picea rubens, pinus strobus): ut acera, duo gradus
- * aperturae, in quoque formae ordine aetatis */
-interior i32
-_coniferas_gignere (
-             Arboretum* a,
-               Piscina* piscina,
-                   i32  tempus,
-      constans Genitor* g,
-                   i32  genus,
-                vacuum (*mensor) (
-                    constans GenitorPetitio*,
-                    GenitorConiferaMensurae*))
-{
-    TerrenumArborisForma formae[AETATES * GRADUS];
-                     i32 numerus  = ZEPHYRUM;
-                     i32 k;
-
-    si (!g)
-    {
-        redde ZEPHYRUM;
-    }
-    per (k = ZEPHYRUM; k < AETATES * GRADUS; k++)
-    {
-        GenitorConiferaMensurae  mensurae;
-                 GenitorPetitio  petitio;
-                         Statua* statua;
-                            f32  aetas = (f32)(k % AETATES)
-                                / (f32)(AETATES - I);
-
-        genitor_petitio_ordinaria(g, &petitio);
-        petitio.semen        = k * XLIII + genus * CI + XIII;
-        petitio.tempus_anni  = (f32)tempus;
-        (vacuum)genitor_valorem_ponere(g, &petitio,
-            genitor_parametrum_invenire(g, "aetas"), aetas);
-        (vacuum)genitor_valorem_ponere(g, &petitio,
-            genitor_parametrum_invenire(g, "apertura"),
-            k < AETATES ? 0.15f : 0.9f);
-        statua = genitor_gignere(g, &petitio, piscina);
-        mensor(&petitio, &mensurae);
-        si (!statua)
-        {
-            /* forma deest: gradus non iam dividerentur */
-            numerus = ZEPHYRUM;
-            frange;
-        }
-        formae[numerus].statua   = statua;
-        formae[numerus].truncus  = mensurae.radius_trunci;
-        numerus++;
-    }
-    redde _formas_servare(a, tempus, genus, formae, numerus,
-        GRADUS);
-}
-
-/* acera sacchara: duo gradus aperturae (arbor silvae alta et angusta;
- * arbor campi lata, rami humiles), in quoque formae ordine aetatis.
- * Radius trunci ex mensuris genitoris. */
-interior i32
-_acera_gignere (
-    Arboretum* a,
-      Piscina* piscina,
-          i32  tempus)
-{
-        constans Genitor* g = genitor_acer();
-    TerrenumArborisForma  formae[AETATES * GRADUS];
-                     i32  numerus  = ZEPHYRUM;
-                     i32  k;
-
-    si (!g)
-    {
-        redde ZEPHYRUM;
-    }
-    per (k = ZEPHYRUM; k < AETATES * GRADUS; k++)
-    {
-        GenitorAcerMensurae  mensurae;
-             GenitorPetitio  petitio;
-                     Statua* statua;
-                        f32  aetas = (f32)(k % AETATES)
-                            / (f32)(AETATES - I);
-                        f32 apertura = k < AETATES
-                            ? 0.15f : 0.9f;
-
-        genitor_petitio_ordinaria(g, &petitio);
-        petitio.semen        = k * XXXVII + XI;
-        petitio.tempus_anni  = (f32)tempus;
-        (vacuum)genitor_valorem_ponere(g, &petitio,
-            genitor_parametrum_invenire(g, "aetas"), aetas);
-        (vacuum)genitor_valorem_ponere(g, &petitio,
-            genitor_parametrum_invenire(g, "apertura"), apertura);
-        statua = genitor_gignere(g, &petitio, piscina);
-        genitor_acer_mensurae(&petitio, &mensurae);
-        si (!statua)
-        {
-            /* forma deest: gradus non iam dividerentur */
-            numerus = ZEPHYRUM;
-            frange;
-        }
-        formae[numerus].statua   = statua;
-        formae[numerus].truncus  = mensurae.radius_trunci;
-        numerus++;
-    }
-    redde _formas_servare(a, tempus, TERRENUM_ARBOR_ACER, formae,
-        numerus, GRADUS);
+    redde APERTURA_SILVAE + (APERTURA_CAMPI - APERTURA_SILVAE)
+        * (f32)gradus / (f32)(numerus - I);
 }
 
 /* color medius linearis texturae (per alpha); FALSUM si vacua */
@@ -418,9 +222,32 @@ _formam_metiri (
 
 vacuum
 arboretum_initiare (
-    Arboretum* a)
+                    Arboretum* a,
+    constans ArboretumSpecies* species,
+                          i32  numerus)
 {
     memset(a, ZEPHYRUM, magnitudo(*a));
+    a->species    = species;
+    a->specierum  = !species ? ZEPHYRUM
+        : (numerus > TERRENUM_ARBORES_MAXIMAE
+            ? TERRENUM_ARBORES_MAXIMAE : numerus);
+}
+
+b32
+arboretum_regioni_dare (
+    constans ArboretumSpecies* species,
+                          i32  numerus,
+                TerrenumRegio* regio)
+{
+    b32 omnes = VERUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; species && k < numerus; k++)
+    {
+        omnes = terrenum_speciem_addere(regio, &species[k].terra)
+            && omnes;
+    }
+    redde omnes;
 }
 
 i32
@@ -430,31 +257,54 @@ arboretum_genus_gignere (
           i32  genus,
           i32  tempus)
 {
-    si (tempus >= ARBORETUM_TEMPORA)
+    constans ArboretumSpecies* s;
+             constans Genitor* g;
+                          i32  numerus  = ZEPHYRUM;
+                          i32  k;
+
+    si (tempus >= ARBORETUM_TEMPORA || genus >= a->specierum)
     {
         redde ZEPHYRUM;
     }
-    commutatio (genus)
+    s = &a->species[genus];
+    g = s->genitor ? s->genitor() : NIHIL;
+    si (   !g || s->aetates < I || s->gradus < I
+        || s->aetates > TERRENUM_TESSERAE_ARBORES_MAXIMAE / s->gradus)
     {
-        casus TERRENUM_ARBOR_LATA:
-            redde _betulas_gignere(a, piscina, tempus,
-                genitor_betula(), genus, FALSUM);
-        casus TERRENUM_ARBOR_LUTEA:
-            redde _betulas_gignere(a, piscina, tempus,
-                genitor_betula_lutea(), genus, VERUM);
-        casus TERRENUM_ARBOR_ACER:
-            redde _acera_gignere(a, piscina, tempus);
-        casus TERRENUM_ARBOR_PICEA:
-            redde _coniferas_gignere(a, piscina, tempus,
-                genitor_picea(), genus,
-                genitor_picea_mensurae);
-        casus TERRENUM_ARBOR_PINUS:
-            redde _coniferas_gignere(a, piscina, tempus,
-                genitor_pinus(), genus,
-                genitor_pinus_mensurae);
-        ordinarius:
-            redde ZEPHYRUM;
+        redde ZEPHYRUM;
     }
+    per (k = ZEPHYRUM; k < s->aetates * s->gradus; k++)
+    {
+        TerrenumArborisForma* exitus  = &a->formae[tempus][genus][
+            numerus];
+              ArboretumForma  f;
+                      Statua* statua;
+
+        f.genitor  = g;
+        f.index    = k;
+        f.aetas     = s->aetates > I
+            ? (f32)(k % s->aetates) / (f32)(s->aetates - I) : 1.0f;
+        f.apertura  = _apertura_gradus(k / s->aetates, s->gradus);
+        genitor_petitio_ordinaria(g, &f.petitio);
+        f.petitio.semen        = k * s->semen_passus + s->semen;
+        f.petitio.tempus_anni  = (f32)tempus;
+        exitus->truncus        = s->aptare
+            ? s->aptare(&f) : _formam_aptare(s, &f);
+        statua = genitor_gignere(f.genitor, &f.petitio, piscina);
+        si (statua)
+        {
+            exitus->statua = statua;
+            numerus++;
+        }
+        alioquin si (s->gradus > I)
+        {
+            /* forma deest: gradus non iam dividerentur */
+            numerus = ZEPHYRUM;
+            frange;
+        }
+    }
+    a->numeri[tempus][genus] = numerus;
+    redde numerus;
 }
 
 i32
@@ -513,7 +363,7 @@ arboretum_tesseris_dare (
     {
         redde;
     }
-    per (genus = ZEPHYRUM; genus < TERRENUM_ARBORES_NUMERUS; genus++)
+    per (genus = ZEPHYRUM; genus < a->specierum; genus++)
     {
         i32 numerus
             = a->numeri[tempus][genus];
@@ -525,11 +375,11 @@ arboretum_tesseris_dare (
         (vacuum)terrenum_tesserae_arbores_ponere(tesserae,
             genus, a->formae[tempus][genus],
             numerus);
-        si (a->gradus[genus] > I)
+        si (a->species[genus].gradus > I)
         {
             (vacuum)terrenum_tesserae_arborum_gradus_ponere(
                 tesserae, genus,
-                a->gradus[genus]);
+                a->species[genus].gradus);
         }
     }
 }
@@ -548,12 +398,13 @@ arboretum_longinquas_legere (
     {
         redde;
     }
-    per (genus = ZEPHYRUM; genus < TERRENUM_ARBORES_NUMERUS; genus++)
+    per (genus = ZEPHYRUM; genus < a->specierum; genus++)
     {
-        TerrenumArborLonginqua* q = &tabula->genera[genus];
-                           i32  gradus
-                               = a->gradus[genus] > I
-                               ? a->gradus[genus] : I;
+         constans TerrenumSpecies* s = &a->species[genus].terra;
+           TerrenumArborLonginqua* q = &tabula->genera[genus];
+                              i32  gradus
+                                  = a->species[genus].gradus > I
+                                  ? a->species[genus].gradus : I;
                            i32 aestate
                                = a->numeri[I][genus]
                                    / gradus;
@@ -564,7 +415,8 @@ arboretum_longinquas_legere (
                            f32 color[III];
                            f32 ignotum;
 
-        si (   aestate == ZEPHYRUM || nunc == ZEPHYRUM
+        si (   !s->procul || aestate == ZEPHYRUM
+            || nunc == ZEPHYRUM
             || !_formam_metiri(
                    a->formae[I][genus][ZEPHYRUM].statua,
                    &q->altitudo[ZEPHYRUM], &q->latitudo[ZEPHYRUM],
@@ -581,12 +433,11 @@ arboretum_longinquas_legere (
             perge;
         }
         q->adest    = VERUM;
-        q->nivalis  = !TERRENUM_ARBOR_EST_LATA(genus);
+        q->nivalis  = !s->nuda_hieme;
         /* arbor angusta (picea) conus; ceterae glebae */
         q->conica   = q->latitudo[I]
             < ARBORIS_CONICAE_RATIO * q->altitudo[I];
-        si (   tempus == III
-            && TERRENUM_ARBOR_EST_LATA(genus))
+        si (tempus == III && s->nuda_hieme)
         {
             q->nuda = VERUM;
         }

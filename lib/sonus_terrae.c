@@ -54,8 +54,11 @@ sonus_terrae_locum_legere (
                 si (   terrenum_res_cellae(r, cx + a, c_z + b, &res)
                     && res.genus == TERRENUM_RES_ARBOR)
                 {
+                    constans TerrenumSpecies* species
+                        = terrenum_species(r, res.arbor);
+
                     arbores++;
-                    si (TERRENUM_ARBOR_EST_LATA(res.arbor))
+                    si (species && species->lata)
                     {
                         latae++;
                     }

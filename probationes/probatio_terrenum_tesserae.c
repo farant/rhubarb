@@ -5,6 +5,7 @@
 #include "latina.h"
 #include "piscina.h"
 #include "credo.h"
+#include "ambulator_silva.h"
 #include "statua.h"
 #include "statua_pictura.h"
 #include "mundus_solum.h"
@@ -60,7 +61,7 @@ _sectio_index (
 {
     Piscina* piscina = piscina_generare_dynamicum("tesserae",
         (memoriae_index)IV * MXXIV * MXXIV);
-    TerrenumRegio r = terrenum_regio(II, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio r = ambulator_regio(II, TERRENUM_PLAGA_PINETUM);
 
     (vacuum)c;
     CREDO_AEQUALIS_S32 (terrenum_tesserae_index(0.0f), ZEPHYRUM);
@@ -95,7 +96,7 @@ _sectio_struere (
 {
     Piscina* piscina = piscina_generare_dynamicum("tesserae",
         (memoriae_index)IV * MXXIV * MXXIV);
-       TerrenumRegio  r = terrenum_regio(II, TERRENUM_PLAGA_PINETUM);
+       TerrenumRegio  r = ambulator_regio(II, TERRENUM_PLAGA_PINETUM);
     TerrenumTesserae* t = terrenum_tesserae_creare(&r, II, I,
         piscina);
     TerrenumTesseraeNumeri  n;
@@ -357,7 +358,7 @@ _sectio_circa (
 {
     Piscina* piscina = piscina_generare_dynamicum("tesserae_circa",
         (memoriae_index)IV * MXXIV * MXXIV);
-       TerrenumRegio  r = terrenum_regio(II, TERRENUM_PLAGA_PINETUM);
+       TerrenumRegio  r = ambulator_regio(II, TERRENUM_PLAGA_PINETUM);
     TerrenumTesserae* t = terrenum_tesserae_creare(&r, II, I,
         piscina);
     TerrenumTesseraeNumeri ante;
@@ -404,7 +405,7 @@ _sectio_moveri (
 {
     Piscina* piscina = piscina_generare_dynamicum("tesserae",
         (memoriae_index)IV * MXXIV * MXXIV);
-       TerrenumRegio  r = terrenum_regio(II, TERRENUM_PLAGA_PINETUM);
+       TerrenumRegio  r = ambulator_regio(II, TERRENUM_PLAGA_PINETUM);
     TerrenumTesserae* t = terrenum_tesserae_creare(&r, II, I,
         piscina);
     TerrenumTesseraeNumeri  n;
@@ -493,7 +494,7 @@ _sectio_ordo (
 {
     Piscina* piscina = piscina_generare_dynamicum("tesserae",
         (memoriae_index)VIII * MXXIV * MXXIV);
-       TerrenumRegio  r = terrenum_regio(II, TERRENUM_PLAGA_PALUS);
+       TerrenumRegio  r = ambulator_regio(II, TERRENUM_PLAGA_PALUS);
     TerrenumTesserae* a = terrenum_tesserae_creare(&r, I, ZEPHYRUM,
         piscina);
     TerrenumTesserae* b = terrenum_tesserae_creare(&r, II, ZEPHYRUM,
@@ -556,7 +557,7 @@ _sectio_rupes (
 {
     Piscina* piscina = piscina_generare_dynamicum("tesserae rupes",
         (memoriae_index)IV * MXXIV * MXXIV);
-           TerrenumRegio r = terrenum_regio(II,
+           TerrenumRegio r = ambulator_regio(II,
                TERRENUM_PLAGA_PINETUM);
         TerrenumTesserae* t;
     TerrenumRupesMateria  rupes;
@@ -837,7 +838,7 @@ _vestigium (
           s32  modus,
     Vestigium* v)
 {
-             TerrenumRegio r = terrenum_regio(VII,
+             TerrenumRegio r = ambulator_regio(VII,
                  TERRENUM_PLAGA_PINETUM);
           TerrenumTesserae* t = terrenum_tesserae_creare(&r, I, I,
               piscina);
@@ -931,7 +932,7 @@ _sectio_opifices (
 {
     Piscina* piscina = piscina_generare_dynamicum("tesserae opifices",
         (memoriae_index)IV * MXXIV * MXXIV);
-             TerrenumRegio r = terrenum_regio(VII,
+             TerrenumRegio r = ambulator_regio(VII,
                  TERRENUM_PLAGA_PINETUM);
           TerrenumTesserae* t;
     TerrenumTesseraeNumeri  numeri;
@@ -1059,7 +1060,7 @@ _sectio_vestitae (
 {
     Piscina* piscina = piscina_generare_dynamicum("tesserae vestitae",
         (memoriae_index)IV * MXXIV * MXXIV);
-             TerrenumRegio r = terrenum_regio(VII,
+             TerrenumRegio r = ambulator_regio(VII,
                  TERRENUM_PLAGA_PINETUM);
           TerrenumTesserae* t;
     TerrenumTesseraeNumeri  numeri;
@@ -1357,7 +1358,7 @@ _sectio_saxa (
 {
     Piscina* piscina = piscina_generare_dynamicum("tesserae saxa",
         (memoriae_index)IV * MXXIV * MXXIV);
-           TerrenumRegio r = terrenum_regio(VII,
+           TerrenumRegio r = ambulator_regio(VII,
                TERRENUM_PLAGA_PINETUM);
         TerrenumTesserae* t;
         TerrenumTesserae* nuda;
@@ -1545,7 +1546,7 @@ _latas_numerare (
 
             si (   terrenum_res_cellae(r, i, j, &res)
                 && res.genus == TERRENUM_RES_ARBOR
-                && res.arbor == TERRENUM_ARBOR_LATA
+                && res.arbor == AMBULATOR_ARBOR_BETULA
                 && terrenum_tesserae_vivit(t,
                        terrenum_tesserae_index(res.x),
                        terrenum_tesserae_index(res.z)))
@@ -1566,7 +1567,7 @@ _sectio_arbores (
 {
     Piscina* piscina = piscina_generare_dynamicum("tesserae arbores",
         (memoriae_index)VIII * MXXIV * MXXIV);
-           TerrenumRegio r = terrenum_regio(VII,
+           TerrenumRegio r = ambulator_regio(VII,
                TERRENUM_PLAGA_PINETUM);
         TerrenumTesserae* t;
         TerrenumTesserae* nuda;
@@ -1590,10 +1591,10 @@ _sectio_arbores (
     CREDO_NECESSE (locatae != NIHIL);
     /* betulae luteae hic sublatae: gradus de betulis albis numeros
      * priores tenent; luteae infra regione propria probantur */
-    r.formula.pars_luteae = 0.0f;
+    r.formula.partes[AMBULATOR_ARBOR_LUTEA] = 0.0f;
     per (k = ZEPHYRUM; k < r.minorum_numerus; k++)
     {
-        r.minores[k].formula.pars_luteae = 0.0f;
+        r.minores[k].formula.partes[AMBULATOR_ARBOR_LUTEA] = 0.0f;
     }
     per (k = ZEPHYRUM; k < XX; k++)
     {
@@ -1606,11 +1607,11 @@ _sectio_arbores (
     nuda = terrenum_tesserae_creare(&r, I, I, piscina);
     CREDO_NECESSE (nuda != NIHIL);
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(NIHIL,
-        TERRENUM_ARBOR_LATA, formae, II), ZEPHYRUM);
+        AMBULATOR_ARBOR_BETULA, formae, II), ZEPHYRUM);
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(nuda, VII,
         formae, II), ZEPHYRUM);
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(nuda,
-        TERRENUM_ARBOR_LATA, NIHIL, II), ZEPHYRUM);
+        AMBULATOR_ARBOR_BETULA, NIHIL, II), ZEPHYRUM);
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_locatas(NIHIL,
         locatae, ARBORES_PROBATIONIS), ZEPHYRUM);
     (vacuum)terrenum_tesserae_curare(nuda, ARBORUM_X, ARBORUM_Z, IX);
@@ -1621,24 +1622,24 @@ _sectio_arbores (
     t = terrenum_tesserae_creare(&r, I, I, piscina);
     CREDO_NECESSE (t != NIHIL);
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
-        TERRENUM_ARBOR_LATA, formae, XX),
+        AMBULATOR_ARBOR_BETULA, formae, XX),
         TERRENUM_TESSERAE_ARBORES_MAXIMAE);
     formae[I].truncus = 0.0f;
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
-        TERRENUM_ARBOR_LATA, formae, III), II);
+        AMBULATOR_ARBOR_BETULA, formae, III), II);
     formae[I].truncus = 0.4f;
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
-        TERRENUM_ARBOR_LATA, formae, VI), VI);
+        AMBULATOR_ARBOR_BETULA, formae, VI), VI);
     /* formae eaedem iterum (tempus anni rediens): nihil allocatur */
     {
         memoriae_index usus = piscina_summa_usus(piscina);
 
         CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
-            TERRENUM_ARBOR_LATA, formae, VI), VI);
+            AMBULATOR_ARBOR_BETULA, formae, VI), VI);
         CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
-            TERRENUM_ARBOR_LATA, formae, III), III);
+            AMBULATOR_ARBOR_BETULA, formae, III), III);
         CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
-            TERRENUM_ARBOR_LATA, formae, VI), VI);
+            AMBULATOR_ARBOR_BETULA, formae, VI), VI);
         CREDO_VERUM (piscina_summa_usus(piscina) == usus);
     }
 
@@ -1672,7 +1673,7 @@ _sectio_arbores (
                    (s32)floor((f64)(p.x / TERRENUM_CELLA)),
                    (s32)floor((f64)(p.z / TERRENUM_CELLA)), &res)
             || res.genus != TERRENUM_RES_ARBOR
-            || res.arbor != TERRENUM_ARBOR_LATA
+            || res.arbor != AMBULATOR_ARBOR_BETULA
             || fabs((f64)(res.x - p.x)) > 0.001
             || fabs((f64)(res.z - p.z)) > 0.001
             || p.y > humus || p.y < humus - 0.5f
@@ -1747,19 +1748,19 @@ _sectio_arbores (
         CREDO_NECESSE (acera != NIHIL);
         /* sine formis, genus pravum, gradus 0, non divisus: FALSUM */
         CREDO_FALSUM (terrenum_tesserae_arborum_gradus_ponere(acera,
-            TERRENUM_ARBOR_ACER, II));
+            AMBULATOR_ARBOR_ACER, II));
         CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(acera,
-            TERRENUM_ARBOR_ACER, formae, VI), VI);
+            AMBULATOR_ARBOR_ACER, formae, VI), VI);
         CREDO_FALSUM (terrenum_tesserae_arborum_gradus_ponere(NIHIL,
-            TERRENUM_ARBOR_ACER, II));
+            AMBULATOR_ARBOR_ACER, II));
         CREDO_FALSUM (terrenum_tesserae_arborum_gradus_ponere(acera,
             VII, II));
         CREDO_FALSUM (terrenum_tesserae_arborum_gradus_ponere(acera,
-            TERRENUM_ARBOR_ACER, ZEPHYRUM));
+            AMBULATOR_ARBOR_ACER, ZEPHYRUM));
         CREDO_FALSUM (terrenum_tesserae_arborum_gradus_ponere(acera,
-            TERRENUM_ARBOR_ACER, IV));
+            AMBULATOR_ARBOR_ACER, IV));
         CREDO_VERUM (terrenum_tesserae_arborum_gradus_ponere(acera,
-            TERRENUM_ARBOR_ACER, II));
+            AMBULATOR_ARBOR_ACER, II));
         (vacuum)terrenum_tesserae_curare(acera, ARBORUM_X, ARBORUM_Z,
             IX);
         m = terrenum_tesserae_arbores_locatas(acera, locatae,
@@ -1782,7 +1783,7 @@ _sectio_arbores (
                        (s32)floor((f64)(p.x / TERRENUM_CELLA)),
                        (s32)floor((f64)(p.z / TERRENUM_CELLA)), &res)
                 || res.genus != TERRENUM_RES_ARBOR
-                || res.arbor != TERRENUM_ARBOR_ACER)
+                || res.arbor != AMBULATOR_ARBOR_ACER)
             {
                 pravae++;
                 perge;
@@ -1808,7 +1809,7 @@ _sectio_arbores (
 
     CREDO_GRADUS("betulae luteae: genus proprium, formis propriis");
     {
-           TerrenumRegio plena = terrenum_regio(VII,
+           TerrenumRegio plena = ambulator_regio(VII,
                TERRENUM_PLAGA_PINETUM);
         TerrenumTesserae* luteae = terrenum_tesserae_creare(&plena, I,
             I, piscina);
@@ -1818,7 +1819,7 @@ _sectio_arbores (
         CREDO_NECESSE (luteae != NIHIL);
         /* formae albis solis datae: luteae non locantur */
         CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(luteae,
-            TERRENUM_ARBOR_LATA, formae, III), III);
+            AMBULATOR_ARBOR_BETULA, formae, III), III);
         (vacuum)terrenum_tesserae_curare(luteae, ARBORUM_X, ARBORUM_Z,
             IX);
         m = terrenum_tesserae_arbores_locatas(luteae, locatae,
@@ -1833,7 +1834,7 @@ _sectio_arbores (
             si (   !terrenum_res_cellae(&plena,
                        (s32)floor((f64)(p.x / TERRENUM_CELLA)),
                        (s32)floor((f64)(p.z / TERRENUM_CELLA)), &res)
-                || res.arbor != TERRENUM_ARBOR_LATA)
+                || res.arbor != AMBULATOR_ARBOR_BETULA)
             {
                 pravae++;
             }
@@ -1844,7 +1845,7 @@ _sectio_arbores (
         luteae = terrenum_tesserae_creare(&plena, I, I, piscina);
         CREDO_NECESSE (luteae != NIHIL);
         CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(luteae,
-            TERRENUM_ARBOR_LUTEA, formae + III, III), III);
+            AMBULATOR_ARBOR_LUTEA, formae + III, III), III);
         (vacuum)terrenum_tesserae_curare(luteae, ARBORUM_X, ARBORUM_Z,
             IX);
         m = terrenum_tesserae_arbores_locatas(luteae, locatae,
@@ -1862,7 +1863,7 @@ _sectio_arbores (
                        (s32)floor((f64)(p.x / TERRENUM_CELLA)),
                        (s32)floor((f64)(p.z / TERRENUM_CELLA)), &res)
                 || res.genus != TERRENUM_RES_ARBOR
-                || res.arbor != TERRENUM_ARBOR_LUTEA
+                || res.arbor != AMBULATOR_ARBOR_LUTEA
                 || (   locatae[k].statua != formae[III].statua
                     && locatae[k].statua != formae[IV].statua
                     && locatae[k].statua != formae[V].statua))
@@ -1877,16 +1878,16 @@ _sectio_arbores (
     CREDO_GRADUS("statua soli arbores latas non fert; pinus fert");
     CREDO_MINOR_I32 (_indices_soli(t), _indices_soli(nuda));
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
-        TERRENUM_ARBOR_PINUS, formae, II), II);
+        AMBULATOR_ARBOR_PINUS, formae, II), II);
 
     CREDO_GRADUS("formae sublatae: tesserae novae ut initio");
     terrenum_tesserae_destruere(t);
     t = terrenum_tesserae_creare(&r, I, I, piscina);
     CREDO_NECESSE (t != NIHIL);
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
-        TERRENUM_ARBOR_LATA, formae, III), III);
+        AMBULATOR_ARBOR_BETULA, formae, III), III);
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
-        TERRENUM_ARBOR_LATA, NIHIL, ZEPHYRUM), ZEPHYRUM);
+        AMBULATOR_ARBOR_BETULA, NIHIL, ZEPHYRUM), ZEPHYRUM);
     (vacuum)terrenum_tesserae_curare(t, ARBORUM_X, ARBORUM_Z, IX);
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_locatas(t, locatae,
         ARBORES_PROBATIONIS), ZEPHYRUM);
@@ -1908,7 +1909,7 @@ _sectio_gramen (
 {
     Piscina* piscina = piscina_generare_dynamicum("tesserae gramen",
         (memoriae_index)IV * MXXIV * MXXIV);
-       TerrenumRegio  r = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+       TerrenumRegio  r = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
     TerrenumTesserae* t = terrenum_tesserae_creare(&r, III, I,
         piscina);
     TerrenumTesseraeNumeri n;
@@ -2086,7 +2087,7 @@ _vestigium_soli (
               s32  modus,
     VestigiumSoli* v)
 {
-             TerrenumRegio r = terrenum_regio(VII,
+             TerrenumRegio r = ambulator_regio(VII,
                  TERRENUM_PLAGA_PINETUM);
           TerrenumTesserae* t = terrenum_tesserae_creare(&r, II, I,
               piscina);
@@ -2198,7 +2199,7 @@ _sectio_opera_soli (
 {
     Piscina* piscina = piscina_generare_dynamicum("tesserae opera",
         (memoriae_index)IV * MXXIV * MXXIV);
-             TerrenumRegio r = terrenum_regio(VII,
+             TerrenumRegio r = ambulator_regio(VII,
                  TERRENUM_PLAGA_PINETUM);
                GramenMores  mores = gramen_mores_ordinarii();
              VestigiumSoli  sine;

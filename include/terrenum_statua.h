@@ -50,7 +50,8 @@ nomen structura {
 } TerrenumArborLonginqua;
 
 nomen structura {
-    TerrenumArborLonginqua genera[TERRENUM_ARBORES_NUMERUS];
+    /* numero speciei */
+    TerrenumArborLonginqua genera[TERRENUM_ARBORES_MAXIMAE];
     /* arbores summum in statua una; ZEPHYRUM = nullae. Si plures
      * nascuntur, maiores serventur et comae latiores fiunt ne silva
      * rarescat */
@@ -153,8 +154,8 @@ terrenum_statuam_longinquam_struere (
  * conicum conus quattuor laterum pede in solo demisso, cetera gleba
  * sedecim facierum (apex imus, cingulum, cingulum minus, apex
  * summus) supra solum pendens. Materiae LONGINQUAE, unilaterales, sine textura, colore
- * @arbores; materiae TERRENUM_ARBORES_NUMERUS post ceteras semper
- * adsunt (TERRENUM_STATUAE_MATERIA_LONGINQUA + genus), etiam generis
+ * @arbores; una per speciem regionis post ceteras semper adest
+ * (TERRENUM_STATUAE_MATERIA_LONGINQUA + genus), etiam generis
  * absentis: color earum postea mutari potest.
  *
  * @arbores: NIHIL aut maximae ZEPHYRUM: ut
