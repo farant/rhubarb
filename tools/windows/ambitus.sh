@@ -11,8 +11,9 @@
 
 msvc_ambitum_capere () {
     local plagula="$1"
-    cmd //c 'tools\windows\ambitus.bat' set > "$plagula" 2>/dev/null \
-        || { echo "ambitus.sh: ambitus MSVC defecit (Visual Studio cum onere C++ poscitur)" >&2
+    cmd //c 'tools\windows\ambitus.bat' set > "$plagula" 2> "$plagula.err" \
+        || { cat "$plagula.err" >&2
+             echo "ambitus.sh: ambitus MSVC defecit (Visual Studio cum onere C++ poscitur)" >&2
              return 1; }
     _msvc_valor () {
         grep -i "^$1=" "$plagula" | head -1 | cut -d= -f2- | tr -d '\r'

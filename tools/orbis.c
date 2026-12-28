@@ -30,6 +30,7 @@
  *   -cx -c_z   cella lata in centro imaginis (ordinarie 0 0)
  *   -latus     latus prospectus in cellis latis (ordinarie DXII =
  *              8192 unitates)
+ *   -insula    latus insulae in cellis (ut ambulator -orbis N)
  *   -pixela    latus imaginis in pixelis (ordinarie MXXIV)
  *   -ab -spatium  (decursus) solum pars viae: ab U unitatibus a fonte,
  *              U unitates longa (ordinarie totum)
@@ -89,6 +90,7 @@ nomen structura {
                    s32  lacus_profundum;   /* -I: ordinarium */
                    s32  fluminis_limen;    /* -I: ordinarium */
                    s32  lacus_summum;      /* -I: ordinarium */
+                   s32  insula;            /* 0: ordinaria */
 } Optiones;
 
 interior s32
@@ -122,6 +124,7 @@ _optiones_legere (
     o->lacus_profundum  = -I;
     o->fluminis_limen   = -I;
     o->lacus_summum     = -I;
+    o->insula           = ZEPHYRUM;
     per (k = I; k + I < argc; k += II)
     {
         constans character* valor = argv[k + I];
@@ -169,6 +172,10 @@ _optiones_legere (
         alioquin si (strcmp(argv[k], "-lacus-summum") == ZEPHYRUM)
         {
             o->lacus_summum = (s32)strtol(valor, NIHIL, X);
+        }
+        alioquin si (strcmp(argv[k], "-insula") == ZEPHYRUM)
+        {
+            o->insula = (s32)strtol(valor, NIHIL, X);
         }
         alioquin si (strcmp(argv[k], "-fluminis-limen") == ZEPHYRUM)
         {
@@ -1110,6 +1117,10 @@ principale (
     si (optiones.lacus_profundum >= ZEPHYRUM)
     {
         mundus.formula.lacus_profundum = optiones.lacus_profundum;
+    }
+    si (optiones.insula > ZEPHYRUM)
+    {
+        mundus.formula.insulae_latus = optiones.insula;
     }
     si (optiones.lacus_summum > ZEPHYRUM)
     {

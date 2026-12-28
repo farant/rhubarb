@@ -33,7 +33,7 @@ bash tools/provenientia_scribere.sh aedilis bin/aedilis > /dev/null 2>&1
 PROV="build/fabrica/provenientia/aedilis.c"
 [ -f "$PROV" ] || { echo "abest: $PROV" >&2; exit 2; }
 
-VEXILLA="/nologo /TC /W3 /we4013 /D_CRT_SECURE_NO_WARNINGS /Iinclude /Isilva/amalgama"
+VEXILLA="/nologo /TC /W3 /we4013 /fp:precise /D_CRT_SECURE_NO_WARNINGS /Iinclude /Isilva/amalgama"
 cl_currere () {
     # $1 = titulus gradus, $2 = plagula responsi
     if ! cmd //c 'tools\windows\ambitus.bat' cl "@$2" > "$EX/$1.txt" 2>&1; then

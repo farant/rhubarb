@@ -240,3 +240,30 @@ cell. They were one field at first and that was the mistake.
   vertical edge there until rivers (step 4e) take the outlet.
 - Planted faults: 12 of 12 caught in the orbis suite (one more
   did not apply: the pattern matched twice).
+
+## 2026-12-28 Water hanging in squares on slopes
+
+Fran found it in the walker (seed 7, `-orbis 256`, -1033 645): flat
+16 unit squares of water down a mountainside, up to 108 units over the
+ground beside them. Counted over that island: 1674 of 7639 water cells
+more than 4 units above a dry neighbour. Two causes:
+
+1. *Ponds (966).* The flood ran once, then gorges were cut and their
+   sides widened (`vallis_clivus`). The level was then rebuilt along the
+   OLD flow tree, so water stayed behind a ridge although a new, lower
+   valley lay beside it. Now `_inundare` runs a second time on the cut
+   ground. After a priority flood a wet cell never has a neighbour below
+   its level. The new level is never above the old one (the old path
+   still exists), so `lacus_summum` still holds.
+2. *Shore cells (708).* A dry cell within 2 cells of a body takes its
+   level so that the shoreline falls where the fine ground crosses it.
+   The rule looked at the cell's own centre only; past a narrow bank the
+   far half of the cell slopes away. `_ora_tenetur` now also wants the
+   ground at each common edge (mean of the two centres) not below the
+   level. Same rule for swamp cells.
+
+After: 0 cells more than 4 units, worst 3. The section "pendens" of
+the test counts them. Rivers and lakes moved a little and the pinned
+numbers changed: on the 1024 island 248 counted lakes became 130 (38503
+cells to 32897), 368 rivers became 337. Coast, ranges and the main
+rivers are as before.

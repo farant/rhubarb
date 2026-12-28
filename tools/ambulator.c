@@ -3099,6 +3099,8 @@ _mandatum_scribere (
 
     memset(&v, ZEPHYRUM, magnitudo(v));
     v.semen        = (s64)cursus->aurae_semen;
+    v.orbis        = cursus->orbis ? cursus->orbis->aqua->latus
+        : ZEPHYRUM;
     v.x            = m->lusor.corpus.x;
     v.z            = m->lusor.corpus.z;
     v.gyrus        = m->lusor.oculi_gyrus;

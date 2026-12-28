@@ -70,7 +70,7 @@ if [ "$HOSPES" = "windows" ]; then
     nativum_aedificare () {
         # $1 fons, $2 basis effectus; cl per plagulam responsi (Git
         # Bash argumenta '/x' in vias verteret)
-        echo "/nologo /TC /O2 /D_CRT_SECURE_NO_WARNINGS /Fe$2.exe /Fo$2.obj $1" \
+        echo "/nologo /TC /O2 /fp:precise /D_CRT_SECURE_NO_WARNINGS /Fe$2.exe /Fo$2.obj $1" \
             > "$2.rsp"
         cl "@$2.rsp" < /dev/null > "$2.aed.txt" 2>&1
     }

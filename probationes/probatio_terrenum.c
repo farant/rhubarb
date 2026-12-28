@@ -691,6 +691,111 @@ _sectio_color (
 
 
     /* ==================================================
+     * COLORES MIXTI: septem omnes, quisque ex suo
+     * ================================================== */
+
+/* color unus: summa formularum pondere mixtarum, a capite */
+interior b32
+_color_congruit (
+    constans TerrenumRegio* regio,
+              constans f32* pondera,
+              constans f32* datus,
+                       i32  color)
+{
+    i32 j;
+    i32 k;
+
+    per (j = ZEPHYRUM; j < III; j++)
+    {
+        f32 summa = 0.0f;
+
+        per (k = ZEPHYRUM; k <= regio->minorum_numerus; k++)
+        {
+            constans TerrenumColores* a = k == ZEPHYRUM
+                ? &regio->formula.colores
+                : &regio->minores[k - I].formula.colores;
+            constans f32* series[VII];
+
+            series[ZEPHYRUM]  = a->harena;
+            series[I]         = a->gramen;
+            series[II]        = a->pratum;
+            series[III]       = a->siccum;
+            series[IV]        = a->saxum;
+            series[V]         = a->aqua_vadosa;
+            series[VI]        = a->aqua_alta;
+            summa             += pondera[k] * series[color][j];
+        }
+        si (_absolutum(summa - datus[j]) > 0.01f)
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+interior vacuum
+_sectio_colores (
+    CredoContextus* c)
+{
+    TerrenumRegio r      = ambulator_regio(II, TERRENUM_PLAGA_PINETUM);
+              i32 pravi  = ZEPHYRUM;
+              i32 mixta  = ZEPHYRUM;
+              i32 locus;
+              i32 color;
+              i32 k;
+
+    (vacuum)c;
+    /* color omnis cuiusque formulae alius: permutatio non latet */
+    per (k = ZEPHYRUM; k <= r.minorum_numerus; k++)
+    {
+        TerrenumColores* a = k == ZEPHYRUM ? &r.formula.colores
+            : &r.minores[k - I].formula.colores;
+        f32 basis = (f32)(k * XXX);
+
+        a->harena[I]       = basis + 1.0f;
+        a->gramen[I]       = basis + 5.0f;
+        a->pratum[I]       = basis + 9.0f;
+        a->siccum[I]       = basis + 13.0f;
+        a->saxum[I]        = basis + 17.0f;
+        a->aqua_vadosa[I]  = basis + 21.0f;
+        a->aqua_alta[I]    = basis + 25.0f;
+    }
+    per (locus = ZEPHYRUM; locus < CD; locus++)
+    {
+        TerrenumColores  mixti;
+                    f32  p[TERRENUM_MINORES_MAXIMAE + I];
+           constans f32* series[VII];
+                    f32  x = (f32)locus * 3.1f;
+                    f32  z = (f32)locus * 1.7f;
+
+        memset(&mixti, 0xFF, magnitudo(mixti));
+        terrenum_pondera(&r, x, z, p);
+        terrenum_colores(&r, x, z, &mixti);
+        series[ZEPHYRUM]  = mixti.harena;
+        series[I]         = mixti.gramen;
+        series[II]        = mixti.pratum;
+        series[III]       = mixti.siccum;
+        series[IV]        = mixti.saxum;
+        series[V]         = mixti.aqua_vadosa;
+        series[VI]        = mixti.aqua_alta;
+        per (color = ZEPHYRUM; color < VII; color++)
+        {
+            si (!_color_congruit(&r, p, series[color], color))
+            {
+                pravi++;
+            }
+        }
+        si (p[ZEPHYRUM] > 0.1f && p[ZEPHYRUM] < 0.9f)
+        {
+            mixta++;
+        }
+    }
+    CREDO_AEQUALIS_I32 (pravi, ZEPHYRUM);
+    CREDO_VERUM (mixta > X);
+}
+
+
+    /* ==================================================
      * STATUA: regio ut locus quem mundus ambulat
      * ================================================== */
 
@@ -1813,6 +1918,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "loca", _sectio_loca, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aquam loci", _sectio_aqua_loci, NIHIL, NIHIL, NIHIL, NIHIL },
     { "colorem", _sectio_color, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "colores mixtos", _sectio_colores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statuam", _sectio_statua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rupes", _sectio_rupes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statuam rupis", _sectio_statua_rupis, NIHIL, NIHIL, NIHIL,

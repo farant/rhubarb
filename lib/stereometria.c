@@ -9,6 +9,12 @@
 /* longitudo infra quam vector aut columna nulla habetur */
 #define MINIMUM 0.00000001f
 
+/* matrix ternaria per elementum maximum divisa: determinans infra quem
+ * singularis habetur; elementum maximum infra quod nulla habetur
+ * (inversa f32 excederet) */
+#define DETERMINANS_MINIMUS 0.000001
+#define ELEMENTUM_MINIMUM   1.0e-30
+
 
 /* ==================================================
  * Vectores
@@ -177,6 +183,95 @@ stereometria_quaternio_slerp (
     q.y = a.y * pa + b.y * pb;
     q.z = a.z * pa + b.z * pb;
     q.w = a.w * pa + b.w * pb;
+    redde stereometria_quaternio_normalizare(q);
+}
+
+StereometriaQuaternio
+stereometria_quaternio_multiplicare (
+    StereometriaQuaternio a,
+    StereometriaQuaternio b)
+{
+    StereometriaQuaternio q;
+
+    q.x = a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y;
+    q.y = a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x;
+    q.z = a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w;
+    q.w = a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z;
+    redde q;
+}
+
+StereometriaQuaternio
+stereometria_quaternio_coniugare (
+    StereometriaQuaternio q)
+{
+    q.x = -q.x;
+    q.y = -q.y;
+    q.z = -q.z;
+    redde q;
+}
+
+/* u pars vectorialis: t = 2 (u x v); v + w t + u x t */
+StereometriaVector
+stereometria_quaternio_vertere (
+    StereometriaQuaternio q,
+       StereometriaVector v)
+{
+    StereometriaVector u = stereometria_vector(q.x, q.y, q.z);
+    StereometriaVector t =
+        stereometria_scalare(stereometria_crux(u, v), 2.0f);
+
+    redde stereometria_addere(stereometria_addere(v,
+        stereometria_scalare(t, q.w)), stereometria_crux(u, t));
+}
+
+StereometriaVector
+stereometria_quaternio_revertere (
+    StereometriaQuaternio q,
+       StereometriaVector v)
+{
+    redde stereometria_quaternio_vertere(
+        stereometria_quaternio_coniugare(q), v);
+}
+
+StereometriaQuaternio
+stereometria_quaternio_ex_axe (
+    StereometriaVector axis,
+                   f32 angulus)
+{
+    StereometriaQuaternio q;
+                      f32 longitudo = stereometria_longitudo(axis);
+                      f32 sinus;
+
+    si (longitudo < MINIMUM)
+    {
+        redde stereometria_quaternio_identitas();
+    }
+    sinus  = (f32)sin((f64)angulus * 0.5) / longitudo;
+    q.x    = axis.x * sinus;
+    q.y    = axis.y * sinus;
+    q.z    = axis.z * sinus;
+    q.w    = (f32)cos((f64)angulus * 0.5);
+    redde q;
+}
+
+StereometriaQuaternio
+stereometria_quaternio_provehere (
+    StereometriaQuaternio q,
+       StereometriaVector velocitas,
+                      f32 tempus)
+{
+    StereometriaQuaternio gradus;
+                      f32 dimidium = tempus * 0.5f;
+
+    gradus.x  = velocitas.x * dimidium;
+    gradus.y  = velocitas.y * dimidium;
+    gradus.z  = velocitas.z * dimidium;
+    gradus.w  = 0.0f;
+    gradus    = stereometria_quaternio_multiplicare(gradus, q);
+    q.x       = q.x + gradus.x;
+    q.y       = q.y + gradus.y;
+    q.z       = q.z + gradus.z;
+    q.w       = q.w + gradus.w;
     redde stereometria_quaternio_normalizare(q);
 }
 
@@ -462,4 +557,158 @@ stereometria_directionem_transformare (
         m.e[ZEPHYRUM] * d.x + m.e[IV] * d.y + m.e[VIII] * d.z,
         m.e[I] * d.x + m.e[V] * d.y + m.e[IX] * d.z,
         m.e[II] * d.x + m.e[VI] * d.y + m.e[X] * d.z);
+}
+
+
+/* ==================================================
+ * Matrices ternariae
+ * ================================================== */
+
+StereometriaTernaria
+stereometria_ternaria_ex_quaternione (
+    StereometriaQuaternio q)
+{
+    StereometriaTernaria m;
+                     f32 x_x = q.x * q.x;
+                     f32 y_y = q.y * q.y;
+                     f32 z_z = q.z * q.z;
+                     f32 x_y = q.x * q.y;
+                     f32 x_z = q.x * q.z;
+                     f32 y_z = q.y * q.z;
+                     f32 w_x = q.w * q.x;
+                     f32 w_y = q.w * q.y;
+                     f32 w_z = q.w * q.z;
+
+    m.e[ZEPHYRUM]  = 1.0f - 2.0f * (y_y + z_z);
+    m.e[I]         = 2.0f * (x_y + w_z);
+    m.e[II]        = 2.0f * (x_z - w_y);
+    m.e[III]       = 2.0f * (x_y - w_z);
+    m.e[IV]        = 1.0f - 2.0f * (x_x + z_z);
+    m.e[V]         = 2.0f * (y_z + w_x);
+    m.e[VI]        = 2.0f * (x_z + w_y);
+    m.e[VII]       = 2.0f * (y_z - w_x);
+    m.e[VIII]      = 1.0f - 2.0f * (x_x + y_y);
+    redde m;
+}
+
+StereometriaTernaria
+stereometria_ternaria_multiplicare (
+    StereometriaTernaria a,
+    StereometriaTernaria b)
+{
+    StereometriaTernaria m;
+                     i32 columna;
+                     i32 ordo;
+
+    per (columna = ZEPHYRUM; columna < III; columna++)
+    {
+        per (ordo = ZEPHYRUM; ordo < III; ordo++)
+        {
+            m.e[columna * III + ordo] =
+                  a.e[ordo] * b.e[columna * III]
+                + a.e[III + ordo] * b.e[columna * III + I]
+                + a.e[VI + ordo] * b.e[columna * III + II];
+        }
+    }
+    redde m;
+}
+
+StereometriaTernaria
+stereometria_ternaria_transponere (
+    StereometriaTernaria m)
+{
+    StereometriaTernaria t;
+                     i32 columna;
+                     i32 ordo;
+
+    per (columna = ZEPHYRUM; columna < III; columna++)
+    {
+        per (ordo = ZEPHYRUM; ordo < III; ordo++)
+        {
+            t.e[columna * III + ordo] = m.e[ordo * III + columna];
+        }
+    }
+    redde t;
+}
+
+StereometriaVector
+stereometria_ternaria_applicare (
+    StereometriaTernaria m,
+      StereometriaVector v)
+{
+    redde stereometria_vector(
+        m.e[ZEPHYRUM] * v.x + m.e[III] * v.y + m.e[VI] * v.z,
+        m.e[I] * v.x + m.e[IV] * v.y + m.e[VII] * v.z,
+        m.e[II] * v.x + m.e[V] * v.y + m.e[VIII] * v.z);
+}
+
+/* cofactores in f64: producta binorum f32 ibi exacta sunt. Divisio per
+ * elementum maximum prior: inertia lapilli (1e-9) et montis eodem
+ * limine iudicantur */
+b32
+stereometria_ternaria_symmetrica_inversa (
+     StereometriaTernaria  m,
+     StereometriaTernaria* inversa)
+{
+    f64 maximum;
+    f64 a;
+    f64 b;
+    f64 d;
+    f64 e;
+    f64 f;
+    f64 g;
+    f64 c_a;
+    f64 c_b;
+    f64 c_d;
+    f64 determinans;
+    f64 k;
+    i32 n;
+
+    maximum = 0.0;
+    per (n = ZEPHYRUM; n < IX; n++)
+    {
+        inversa->e[n] = 0.0f;
+    }
+    /* columna et ordo trianguli superioris */
+    per (n = ZEPHYRUM; n < IX; n++)
+    {
+        si (n % III > n / III) perge;
+        k = (f64)m.e[n];
+        si (k < 0.0) k = -k;
+        si (k > maximum) maximum = k;
+    }
+    si (maximum < ELEMENTUM_MINIMUM)
+    {
+        redde FALSUM;
+    }
+    /* | a b d |
+     * | b e f |
+     * | d f g | */
+    a            = (f64)m.e[ZEPHYRUM] / maximum;
+    b            = (f64)m.e[III] / maximum;
+    d            = (f64)m.e[VI] / maximum;
+    e            = (f64)m.e[IV] / maximum;
+    f            = (f64)m.e[VII] / maximum;
+    g            = (f64)m.e[VIII] / maximum;
+    c_a          = e * g - f * f;
+    c_b          = d * f - b * g;
+    c_d          = b * f - d * e;
+    determinans  = a * c_a + b * c_b + d * c_d;
+    /* forma negata: NaN quoque recusatur */
+    si (!(   determinans > DETERMINANS_MINIMUS
+          || determinans < -DETERMINANS_MINIMUS))
+    {
+        redde FALSUM;
+    }
+    k                     = 1.0 / (determinans * maximum);
+    inversa->e[ZEPHYRUM]  = (f32)(c_a * k);
+    inversa->e[I]         = (f32)(c_b * k);
+    inversa->e[II]        = (f32)(c_d * k);
+    inversa->e[III]       = inversa->e[I];
+    inversa->e[IV]        = (f32)((a * g - d * d) * k);
+    inversa->e[V]         = (f32)((b * d - a * f) * k);
+    inversa->e[VI]        = inversa->e[II];
+    inversa->e[VII]       = inversa->e[V];
+    inversa->e[VIII]      = (f32)((a * e - b * b) * k);
+    redde VERUM;
 }

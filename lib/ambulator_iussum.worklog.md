@@ -54,3 +54,8 @@ machine's network address is refused).
 Not checked: commands on macOS and Linux by hand; a jump onto water or
 rock (the walker's placement falls back to a free cell nearby); a
 jump while inside a scene interior is refused but was not tried.
+
+## 2026-12-28 -orbis in the view line
+
+The view line left out the island size, so "return here" loaded another
+world. `AmbulatorVisus.orbis` (0: no island) now writes `-orbis N`.

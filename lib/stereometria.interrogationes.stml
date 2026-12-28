@@ -42,9 +42,39 @@
       stereometria_quaternio_slerp(a, b, t) takes the shorter path (it
       flips b when a . b is negative) and falls back to a normalized
       linear mix when the two are nearly parallel (dot above 0.9995).
-      Only x and y axis rotation helpers exist (stereometria_rotatio_x,
-      stereometria_rotatio_y); there is no matrix inverse in this
-      header.</responsum>
+      4x4 rotation helpers exist for the x and y axes only
+      (stereometria_rotatio_x, stereometria_rotatio_y); there is no
+      inverse of a 4x4 matrix in this header. For 3x3 symmetric
+      matrices there is stereometria_ternaria_symmetrica_inversa.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a rigid body, one time step at a time, and get its inertia in world space?
+    <responsum symbolum="stereometria_quaternio_provehere stereometria_quaternio_vertere stereometria_quaternio_revertere stereometria_ternaria_ex_quaternione stereometria_ternaria_multiplicare stereometria_ternaria_transponere stereometria_ternaria_symmetrica_inversa" via="include/stereometria.h probationes/probatio_stereometria.c">Each
+      step, q = stereometria_quaternio_provehere(q, velocitas, tempus),
+      with the angular velocity in WORLD space, in radians per second;
+      the result is normalized. stereometria_quaternio_vertere(q, v)
+      takes a vector from body space to world space and
+      stereometria_quaternio_revertere(q, v) takes it back. For the
+      inertia, r = stereometria_ternaria_ex_quaternione(q), then
+      r * D * transposed r, where D is the body's diagonal inertia
+      (_inertia in the test does exactly this).
+      stereometria_ternaria_symmetrica_inversa inverts a symmetric
+      matrix; a singular one returns FALSUM and an all-zero matrix,
+      which in a solver means "cannot be moved".</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I rely on the same float bits on Mac, Linux and Windows?
+    <responsum symbolum="stereometria_quaternio_provehere stereometria_quaternio_ex_axe" via="include/stereometria.h probationes/probatio_stereometria.c tools/vexilla_fumus.sh issues/00650-fp-contract-unset-for-gcc-and-msvc.md">Yes,
+      for every function that uses only + - * / and sqrt, as long as the
+      build keeps -ffp-contract=off (clang, gcc) or /fp:precise without
+      /arch (MSVC). Section "bita" of probatio_stereometria pins the
+      bits of a 4000-step calculation. NOT for the six functions that
+      call the system's sin, cos, tan or acos: quaternio_ex_axe,
+      quaternio_slerp, rotatio_x, rotatio_y, perspectiva,
+      perspectiva_inversa. Use those to set a scene up, not inside a
+      simulation step that must replay the same elsewhere.</responsum>
   </interrogatio>
 
 </interrogationes>

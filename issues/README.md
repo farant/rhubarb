@@ -669,7 +669,7 @@ Verdicts on the tabularium tickets: still valid 405, partly done 134, cannot tel
 | [00647](00647-exact-compared-output-depends-on-system-libm.md) | Tests digest or byte-compare output that passes through the system math library | audit | defect | open | medium | read | 2026-12-15  |
 | [00648](00648-flatura-compressed-size-bound-too-small.md) | flatura_maxima_magnitudo_compressa can be smaller than the real compressed output | audit | defect | open | medium | read | 2026-12-15  |
 | [00649](00649-flatura-growing-mode-unchecked-distance.md) | flatura's growing inflate does not reject a distance before output start and reads uninitialised window bytes | audit | defect | open | medium | read | 2026-12-15  |
-| [00650](00650-fp-contract-unset-for-gcc-and-msvc.md) | The gcc and MSVC test builds do not forbid fused multiply-add by flag | audit | defect | open | medium | read | 2026-12-15  |
+| [00650](00650-fp-contract-unset-for-gcc-and-msvc.md) | The gcc and MSVC test builds do not forbid fused multiply-add by flag | audit | defect | closed | medium | reproduced | 2026-12-15  |
 | [00651](00651-genera-biblia-links-system-sqlite.md) | tools/genera_biblia.c builds against the system sqlite, not the vendored one | audit | defect | open | medium | read | 2026-12-15  |
 | [00652](00652-gesta-oratio-tests-outside-portability-gates.md) | gesta and oratio tests run on macOS only; no Linux or Windows gate runs them, and oratio's library is never compiled off the Mac | audit | defect | open | medium | read | 2026-12-15  |
 | [00653](00653-home-and-tmp-assumed-posix.md) | HOME, TMPDIR and /tmp are assumed, and no Windows equivalent is looked up | audit | defect | open | medium | read | 2026-12-15  |

@@ -1,8 +1,8 @@
 <!-- issue 00650 | source: audit of 2026-12-15 | written 2026-12-15 -->
 # The gcc and MSVC test builds do not forbid fused multiply-add by flag
 
-status: open
-evidence level: read (found by reading on 2026-12-15 at dd41b2c2e; not run)
+status: closed (fixed 2026-12-28 on branch ginger-ale/corpora-fundamenta; see Resolution)
+evidence level: reproduced (read on 2026-12-15 at dd41b2c2e; the effect of fusing run on 2026-12-28, see Resolution)
 severity: medium
 confidence: likely
 area: tools/linux, tools/windows (test and build runners)
@@ -75,6 +75,35 @@ table only.
   which is nonzero only when fused) under each runner's flags, with
   `-march=native` or `/arch:AVX2` added, and confirm it still gives
   the unfused result.
+
+## Resolution
+
+2026-12-28, branch `ginger-ale/corpora-fundamenta`.
+
+- `/fp:precise` on every MSVC flag line: `tools/windows/probationes.sh`
+  (house and vendored), `instrumentum_struere.sh`, `aedilis_struere.sh`,
+  `silva_instrumentum.sh`, `officina/windows_struere.sh`,
+  `officina/scripta_paria.sh`, `porta_windows.sh`.
+- `-ffp-contract=off` on every gcc line under `tools/linux`:
+  `probatio.sh`, `aedificare.sh`, `percursus.sh`, `fiducia_vivum.sh`,
+  `horreum_vivum.sh`, `fumus_tabulariumd.sh` (house and vendored).
+- `tools/windows/ambitus.bat` refuses `/arch:`, `/fp:fast` and
+  `/fp:contract` arriving through the variables `CL` and `_CL_`.
+- `tools/vexilla_fumus.sh` X reads all those lines and refuses flags
+  that allow fusing in any script.
+- Run, not only read: section "bita" of `probatio_stereometria` pins a
+  hash. gcc 13 with `-mfma -ffp-contract=fast` misses it
+  (`0x50B8F2AC` against `0x8BD8BA38`); with `-mfma -ffp-contract=off`
+  it meets it. Under MSVC 19.52 the hash
+  is met with no `/fp` flag, with `/fp:precise`, and with `/fp:precise
+  /arch:AVX2`; it is missed with `/fp:fast` (`0xD80A05C1`), `/fp:fast
+  /arch:AVX2` (`0x37CAF05D`) and `/fp:contract /arch:AVX2`
+  (`0x7E6822C2`). So `/arch:AVX2` alone is harmless today; it is
+  refused because it is what lets the other two fuse.
+
+Not changed: the lines were not derived from `VEXILLA_C89`; type-check
+runs that generate no code (`officina/auspex_*.sh`); the vendored
+sources as clang builds them.
 
 ## Further instances
 

@@ -36,8 +36,8 @@ VENDITI=$(bin/aedilis tools/horreum.c --varians posix --partes 2>/dev/null \
 docker run --rm -v "$PWD":/rhubarb:ro -v "$TABELLA":/profilum/$TITULUS.clavis:ro \
     -w /rhubarb "rhubarb-proba-$IMAGO" sh -c "
 VOBJ=''
-for v in $VENDITI; do b=\$(basename \$v .c); gcc -O2 -DBR_ENABLE_INTRINSICS=1 -c \$v -o /tmp/v_\$b.o || exit 2; VOBJ=\"\$VOBJ /tmp/v_\$b.o\"; done
-gcc -std=c89 -pedantic -Wall -Wextra -Werror -Wconversion -Wsign-conversion -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wwrite-strings -Wno-long-long -Wno-overlength-strings -Wno-type-limits -O2 $RADICES tools/horreum.c $PARTES \$VOBJ -lm -o /tmp/horreum || exit 2
+for v in $VENDITI; do b=\$(basename \$v .c); gcc -O2 -ffp-contract=off -DBR_ENABLE_INTRINSICS=1 -c \$v -o /tmp/v_\$b.o || exit 2; VOBJ=\"\$VOBJ /tmp/v_\$b.o\"; done
+gcc -std=c89 -pedantic -Wall -Wextra -Werror -Wconversion -Wsign-conversion -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wwrite-strings -Wno-long-long -Wno-overlength-strings -Wno-type-limits -ffp-contract=off -O2 $RADICES tools/horreum.c $PARTES \$VOBJ -lm -o /tmp/horreum || exit 2
 echo 'horreum_vivum ($IMAGO): inspicere horreum-probatio/nusquam-linux'
 /tmp/horreum -profilum /profilum/$TITULUS.clavis inspicere horreum-probatio/nusquam-linux
 echo \"exitus \$? (exspectatum: I cum 404 - TLS et signatura valent)\"
