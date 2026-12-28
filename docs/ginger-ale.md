@@ -196,6 +196,12 @@ A character in a level.
 | `terrenum_tesserae` | Endless ground: builds tiles near a point and drops distant ones. | `terrenum_tesserae_creare(&regio, pictura, gressus, piscina)` |
 | `terrenum_vivum` | Keeps near tiles, far land and horizon ready around a moving player. | `terrenum_vivum_parare(&v, &regio, radius)` |
 
+### `orbis_terrenum`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes and biomes. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
+
 ### `gramen`
 
 | Module | What it is for | Start with |

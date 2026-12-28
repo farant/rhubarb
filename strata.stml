@@ -96,6 +96,9 @@
              moduli="terrenum terrenum_longinqua terrenum_moles terrenum_statua
                      terrenum_tesserae terrenum_vivum"
              utitur="fixus gramen granitum polyhedrum solidum"/>
+    <familia titulus="orbis_terrenum" moduli="orbis_terrenum"
+             descriptio="mundus latus terram generatam regit"
+             utitur="orbis terrenum"/>
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
     <familia titulus="arboretum" moduli="arboretum" utitur="genitor terrenum"/>
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>
