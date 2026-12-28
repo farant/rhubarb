@@ -723,6 +723,11 @@ _rotundum_convexum (
  * CONVEXUM CUM CONVEXO
  * ======================================================================== */
 
+/* productum in loco scriptum: idem ac stereometria_productum, octetum
+ * pro octeto, sed sine vocatione - circuli infra milies id quaerunt */
+#define PRODUCTUM(p, q) \
+    ((p)->x * (q)->x + (p)->y * (q)->y + (p)->z * (q)->z)
+
 interior vacuum
 _solidum_parare (
     constans CorporaConvexum* c,
@@ -765,14 +770,16 @@ _separatio_faciei (
                  i32  i,
     constans Solidum* alterum)
 {
-    StereometriaVector n = s->normales[i];
-                   f32 minimum;
-                   i32 k;
+    constans StereometriaVector* n = &s->normales[i];
+    constans StereometriaVector* p = alterum->anguli;
+                            i32  numerus = alterum->forma->angulorum;
+                            f32  minimum;
+                            i32  k;
 
-    minimum = stereometria_productum(n, alterum->anguli[ZEPHYRUM]);
-    per (k = I; k < alterum->forma->angulorum; k++)
+    minimum = PRODUCTUM(n, p);
+    per (k = I; k < numerus; k++)
     {
-        f32 d = stereometria_productum(n, alterum->anguli[k]);
+        f32 d = PRODUCTUM(n, p + k);
 
         minimum = d < minimum ? d : minimum;
     }
@@ -791,35 +798,32 @@ _separatio_costarum (
     StereometriaVector* axis,
                   f32* separatio)
 {
-    constans CorporaCosta* p = &a->forma->costae[i];
-    constans CorporaCosta* q = &b->forma->costae[k];
-       StereometriaVector  e = a->costae[i];
-       StereometriaVector  g = b->costae[k];
-       StereometriaVector  m;
-                      f32  q_prima;
-                      f32  q_altera;
-                      f32  p_prima;
-                      f32  p_altera;
-                      f32  m_m;
+         constans CorporaCosta* p = &a->forma->costae[i];
+         constans CorporaCosta* q = &b->forma->costae[k];
+    constans StereometriaVector* e = &a->costae[i];
+    constans StereometriaVector* g = &b->costae[k];
+             StereometriaVector  m;
+                            f32  q_prima;
+                            f32  q_altera;
+                            f32  p_prima;
+                            f32  p_altera;
+                            f32  m_m;
 
-    q_prima   = stereometria_productum(b->normales[q->facies[ZEPHYRUM]],
-        e);
-    q_altera  = stereometria_productum(b->normales[q->facies[I]], e);
+    q_prima   = PRODUCTUM(&b->normales[q->facies[ZEPHYRUM]], e);
+    q_altera  = PRODUCTUM(&b->normales[q->facies[I]], e);
     si (!(q_prima * q_altera < 0.0f))
     {
         redde FALSUM;
     }
-    p_prima   = stereometria_productum(a->normales[p->facies[ZEPHYRUM]],
-        g);
-    p_altera  = stereometria_productum(a->normales[p->facies[I]], g);
+    p_prima   = PRODUCTUM(&a->normales[p->facies[ZEPHYRUM]], g);
+    p_altera  = PRODUCTUM(&a->normales[p->facies[I]], g);
     si (!(p_prima * p_altera < 0.0f) || !(q_prima * p_altera < 0.0f))
     {
         redde FALSUM;
     }
-    m    = stereometria_crux(e, g);
+    m    = stereometria_crux(*e, *g);
     m_m  = stereometria_productum(m, m);
-    si (m_m <= COSTAE_PARALLELAE * stereometria_productum(e, e)
-        * stereometria_productum(g, g))
+    si (m_m <= COSTAE_PARALLELAE * PRODUCTUM(e, e) * PRODUCTUM(g, g))
     {
         redde FALSUM;
     }

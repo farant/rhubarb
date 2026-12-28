@@ -1,0 +1,706 @@
+/* tools/corpora_specimen.c - bin/corpora_specimen: duae formae et
+ * tactus earum in pictura
+ *
+ * Demonstratio supellectilis corporum rigidorum: corpora_forma.h (formae
+ * et moles) et corpora_tactus.h (puncta, normalis, profunditas). Forma A
+ * in origine stat, B quolibet loco et angulo ponitur. Fructus ut textus
+ * imprimitur et, si petitur, ut PNG scribitur: solida pallida, costae
+ * et tactus super ea ut per vitrum.
+ *
+ * Colores: A caerulea, B aurantia, puncta rubra, normalis (ab A ad B)
+ * viridis.
+ *
+ * Usus: bin/corpora_specimen -usus. Fenestra nulla.
+ */
+
+/* <aedilis obiectum="build/fabrica/provenientia/corpora_specimen.c"/> */
+
+#include "latina.h"
+#include "corpora_forma.h"
+#include "corpora_tactus.h"
+#include "imago_png.h"
+#include "imago_typus.h"
+#include "piscina.h"
+#include "provenientia.h"
+#include "sors.h"
+#include "statua.h"
+#include "statua_pictura.h"
+#include "statua_structor.h"
+#include "stereometria.h"
+#include "tempus.h"
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+externus constans ProvenientiaRelatio provenientia_corpora_specimen;
+
+#define LATITUDO          960u
+#define ALTITUDO          720u
+#define RADIANTIA         0.017453292f    /* gradus unus */
+#define CIRCULI           XVI
+#define FILUM_RADIUS      0.008f
+#define PUNCTUM_RADIUS    0.03f
+#define SAGITTA           0.45f
+#define PARIA_MENSA       CXXVIII
+
+nomen structura {
+    constans character* genus_a;
+    constans character* genus_b;
+    constans character* via;
+    StereometriaVector  locus;
+    StereometriaVector  anguli;     /* gradus circa x, y, z */
+                   f32  margo;
+                   f32  gyrus;
+                   f32  inclinatio;
+                   f32  distantia;
+                   i32  semen;
+                   b32  mensura;
+} Optiones;
+
+interior integer
+_usum_imprimere (
+    vacuum)
+{
+    fprintf(stderr,
+        "usus: bin/corpora_specimen [optiones]\n"
+        "  -a FORMA -b FORMA   sphaera capsula cubus tabula cuneus saxum\n"
+        "  -locus X Y Z        medium B (A in origine)\n"
+        "  -anguli X Y Z       rotatio B, gradus circa x, tum y, tum z\n"
+        "  -margo M            etiam formae proximae (ordinarie 0.02)\n"
+        "  -semen N            saxa alia\n"
+        "  -oculus G I D       gyrus, inclinatio, distantia\n"
+        "  -imago VIA.png      picturam scribere\n"
+        "  -mensura            tempus per par, omnia genera\n");
+    redde II;
+}
+
+
+/* ========================================================================
+ * FORMAE
+ * ======================================================================== */
+
+/* FALSUM si titulus ignotus */
+interior b32
+_formam_facere (
+    constans character* titulus,
+                   i32  semen,
+      CorporaConvexum* convexum,
+          CorporaForma* forma)
+{
+    StereometriaVector p[XX];
+                  Sors s;
+                   i32 i;
+
+    memset(convexum, ZEPHYRUM, magnitudo(*convexum));
+    si (strcmp(titulus, "sphaera") == ZEPHYRUM)
+    {
+        *forma = corpora_forma_sphaera(stereometria_vector(0.0f, 0.0f,
+            0.0f), 0.6f);
+        redde VERUM;
+    }
+    si (strcmp(titulus, "capsula") == ZEPHYRUM)
+    {
+        *forma = corpora_forma_capsula(stereometria_vector(-0.7f, 0.0f,
+            0.0f), stereometria_vector(0.7f, 0.0f, 0.0f), 0.3f);
+        redde VERUM;
+    }
+    *forma = corpora_forma_convexum(convexum);
+    si (strcmp(titulus, "cubus") == ZEPHYRUM)
+    {
+        redde corpora_convexum_capsa(stereometria_vector(0.5f, 0.5f,
+            0.5f), convexum) == CORPORA_CONVEXUM_BONUM;
+    }
+    si (strcmp(titulus, "tabula") == ZEPHYRUM)
+    {
+        redde corpora_convexum_capsa(stereometria_vector(1.4f, 0.15f,
+            1.0f), convexum) == CORPORA_CONVEXUM_BONUM;
+    }
+    si (strcmp(titulus, "cuneus") == ZEPHYRUM)
+    {
+        per (i = ZEPHYRUM; i < VI; i++)
+        {
+            p[i] = stereometria_vector(i % III == I ? 0.8f : -0.8f,
+                i % III == II ? 0.5f : -0.3f, i < III ? -0.5f : 0.5f);
+        }
+        redde corpora_convexum_struere(p, VI, convexum)
+            == CORPORA_CONVEXUM_BONUM;
+    }
+    si (strcmp(titulus, "saxum") != ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    sors_seminare(&s, (i64)semen, ZEPHYRUM);
+    per (i = ZEPHYRUM; i < XX; i++)
+    {
+        p[i].x = sors_f32(&s) * 2.0f - 1.0f;
+        p[i].y = sors_f32(&s) * 2.0f - 1.0f;
+        p[i].z = sors_f32(&s) * 2.0f - 1.0f;
+        p[i]   = stereometria_normalizare(p[i]);
+        p[i].x *= 0.9f;
+        p[i].y *= 0.6f;
+        p[i].z *= 0.7f;
+    }
+    redde corpora_convexum_struere(p, XX, convexum)
+        == CORPORA_CONVEXUM_BONUM;
+}
+
+interior CorporaSitus
+_situs_ex_optionibus (
+    constans Optiones* o)
+{
+             CorporaSitus situs;
+    StereometriaQuaternio x;
+    StereometriaQuaternio y;
+    StereometriaQuaternio z;
+
+    x = stereometria_quaternio_ex_axe(stereometria_vector(1.0f, 0.0f,
+        0.0f), o->anguli.x * RADIANTIA);
+    y = stereometria_quaternio_ex_axe(stereometria_vector(0.0f, 1.0f,
+        0.0f), o->anguli.y * RADIANTIA);
+    z = stereometria_quaternio_ex_axe(stereometria_vector(0.0f, 0.0f,
+        1.0f), o->anguli.z * RADIANTIA);
+    situs.positio  = o->locus;
+    situs.versio   = stereometria_quaternio_normalizare(
+        stereometria_quaternio_multiplicare(z,
+        stereometria_quaternio_multiplicare(y, x)));
+    redde situs;
+}
+
+
+/* ========================================================================
+ * PICTURA
+ * ======================================================================== */
+
+/* punctum globi: gradus latitudinis i, circuli k; axis = u */
+interior StereometriaVector
+_globi_punctum (
+    StereometriaVector centrum,
+    StereometriaVector u,
+                   f32 radius,
+                   i32 i,
+                   i32 k)
+{
+    StereometriaVector v = stereometria_normalizare(stereometria_crux(u,
+        fabs((f64)u.y) < 0.9 ? stereometria_vector(0.0f, 1.0f, 0.0f)
+        : stereometria_vector(1.0f, 0.0f, 0.0f)));
+    StereometriaVector w = stereometria_crux(u, v);
+                   f64 a = 3.14159265 * (f64)i / (f64)(CIRCULI / II);
+                   f64 b = 6.28318531 * (f64)k / (f64)CIRCULI;
+    StereometriaVector p = stereometria_scalare(u, (f32)cos(a));
+
+    p = stereometria_addere(p, stereometria_scalare(v, (f32)(sin(a)
+        * cos(b))));
+    p = stereometria_addere(p, stereometria_scalare(w, (f32)(sin(a)
+        * sin(b))));
+    redde stereometria_addere(centrum, stereometria_scalare(p, radius));
+}
+
+interior vacuum
+_globum_addere (
+        StatuaStructor* s,
+                   s32  materia,
+    StereometriaVector  centrum,
+    StereometriaVector  axis,
+                   f32  radius)
+{
+    i32 i;
+    i32 k;
+
+    per (i = ZEPHYRUM; i < CIRCULI / II; i++)
+    {
+        per (k = ZEPHYRUM; k < CIRCULI; k++)
+        {
+            StereometriaVector a = _globi_punctum(centrum, axis, radius,
+                i, k);
+            StereometriaVector b = _globi_punctum(centrum, axis, radius,
+                i, k + I);
+            StereometriaVector c = _globi_punctum(centrum, axis, radius,
+                i + I, k);
+            StereometriaVector d = _globi_punctum(centrum, axis, radius,
+                i + I, k + I);
+
+            si (i > ZEPHYRUM)
+            {
+                statua_structor_triangulum(s, materia, a, b, c, centrum,
+                    NIHIL);
+            }
+            si (i + I < CIRCULI / II)
+            {
+                statua_structor_triangulum(s, materia, b, d, c, centrum,
+                    NIHIL);
+            }
+        }
+    }
+}
+
+interior vacuum
+_filum_addere (
+        StatuaStructor* s,
+                   s32  materia,
+    StereometriaVector  a,
+    StereometriaVector  b,
+                   f32  radius)
+{
+    statua_structor_tubus(s, materia, a, radius, b, radius, VI, 0.0f,
+        1.0f, VERUM);
+}
+
+/* forma ut solidum (@solida) aut ut costae eius */
+interior vacuum
+_formam_pingere (
+         StatuaStructor* s,
+                    s32  materia,
+    constans CorporaForma* forma,
+    constans CorporaSitus* situs,
+                    b32  solida)
+{
+    constans CorporaConvexum* c = forma->convexum;
+          StereometriaVector  a;
+          StereometriaVector  b;
+          StereometriaVector  u;
+                         i32  i;
+                         i32  k;
+
+    si (c)
+    {
+        per (i = ZEPHYRUM; !solida && i < c->costarum; i++)
+        {
+            _filum_addere(s, materia, corpora_situs_punctum(situs,
+                c->anguli[c->costae[i].a]), corpora_situs_punctum(situs,
+                c->anguli[c->costae[i].b]), FILUM_RADIUS);
+        }
+        per (i = ZEPHYRUM; solida && i < c->facierum; i++)
+        {
+            constans i8* orae = &c->orae[c->facies[i].initium];
+
+            per (k = I; k + I < (i32)c->facies[i].numerus; k++)
+            {
+                statua_structor_triangulum(s, materia,
+                    corpora_situs_punctum(situs,
+                    c->anguli[orae[ZEPHYRUM]]),
+                    corpora_situs_punctum(situs, c->anguli[orae[k]]),
+                    corpora_situs_punctum(situs,
+                    c->anguli[orae[k + I]]),
+                    corpora_situs_punctum(situs, c->medium), NIHIL);
+            }
+        }
+        redde;
+    }
+    a = corpora_situs_punctum(situs, forma->a);
+    b = corpora_situs_punctum(situs, forma->b);
+    u = forma->genus == CORPORA_CAPSULA ? stereometria_normalizare(
+        stereometria_subtrahere(b, a)) : stereometria_vector(0.0f, 1.0f,
+        0.0f);
+    si (solida)
+    {
+        _globum_addere(s, materia, a, u, forma->radius);
+        si (forma->genus == CORPORA_CAPSULA)
+        {
+            _globum_addere(s, materia, b, u, forma->radius);
+            statua_structor_tubus(s, materia, a, forma->radius, b,
+                forma->radius, XXIV, 0.0f, 1.0f, FALSUM);
+        }
+        redde;
+    }
+    /* circulus aequatoris in utroque capite, axis inter ea */
+    per (i = ZEPHYRUM; i < CIRCULI; i++)
+    {
+        _filum_addere(s, materia, _globi_punctum(a, u, forma->radius,
+            CIRCULI / IV, i), _globi_punctum(a, u, forma->radius,
+            CIRCULI / IV, i + I), FILUM_RADIUS);
+        si (forma->genus == CORPORA_CAPSULA)
+        {
+            _filum_addere(s, materia, _globi_punctum(b, u,
+                forma->radius, CIRCULI / IV, i), _globi_punctum(b, u,
+                forma->radius, CIRCULI / IV, i + I), FILUM_RADIUS);
+            si (i % IV == ZEPHYRUM)
+            {
+                _filum_addere(s, materia, _globi_punctum(a, u,
+                    forma->radius, CIRCULI / IV, i), _globi_punctum(b,
+                    u, forma->radius, CIRCULI / IV, i), FILUM_RADIUS);
+            }
+        }
+    }
+}
+
+interior b32
+_statuam_pingere (
+             StatuaStructor* s,
+       constans StatuaOculus* oculus,
+         StatuaScaenaPictura* pictura,
+                     Piscina* piscina)
+{
+          StatuaLocata  locata;
+    StereometriaMatrix* matrices;
+                Statua* statua;
+
+    statua = statua_structor_finire(s);
+    si (!statua)
+    {
+        redde FALSUM;
+    }
+    matrices = (StereometriaMatrix*)piscina_allocare(piscina,
+        statua->nodorum * magnitudo(StereometriaMatrix));
+    si (!matrices)
+    {
+        redde FALSUM;
+    }
+    statua_positura(statua, -I, 0.0f, matrices);
+    memset(&locata, ZEPHYRUM, magnitudo(locata));
+    locata.statua    = statua;
+    locata.matrices  = matrices;
+    locata.locatio   = stereometria_identitas();
+    redde statua_scaenam_pingere_oculo(&locata, I, oculus, LATITUDO,
+        ALTITUDO, pictura, piscina);
+}
+
+/* pictura solidorum pallida, fila et tactus super eam */
+interior b32
+_picturam_scribere (
+         constans Optiones* o,
+     constans CorporaForma* fa,
+     constans CorporaSitus* sa,
+     constans CorporaForma* fb,
+     constans CorporaSitus* sb,
+    constans CorporaTactus* t,
+                   Piscina* piscina)
+{
+         StatuaStructor* solida;
+         StatuaStructor* fila;
+    StatuaScaenaPictura  infra;
+    StatuaScaenaPictura  supra;
+           StatuaOculus  oculus;
+     StereometriaVector  meta;
+                  Imago  imago;
+                    s32  materiae[IV];
+                    i32  i;
+
+    solida  = statua_structor_creare(piscina);
+    fila    = statua_structor_creare(piscina);
+    si (!solida || !fila)
+    {
+        redde FALSUM;
+    }
+    _formam_pingere(solida, statua_structor_materia(solida, 90.0f,
+        140.0f, 210.0f, VERUM), fa, sa, VERUM);
+    _formam_pingere(solida, statua_structor_materia(solida, 230.0f,
+        150.0f, 70.0f, VERUM), fb, sb, VERUM);
+    materiae[ZEPHYRUM]  = statua_structor_materia(fila, 20.0f, 60.0f,
+        150.0f, VERUM);
+    materiae[I]         = statua_structor_materia(fila, 170.0f, 80.0f,
+        0.0f, VERUM);
+    materiae[II]        = statua_structor_materia(fila, 220.0f, 0.0f,
+        30.0f, VERUM);
+    materiae[III]       = statua_structor_materia(fila, 0.0f, 130.0f,
+        40.0f, VERUM);
+    _formam_pingere(fila, materiae[ZEPHYRUM], fa, sa, FALSUM);
+    _formam_pingere(fila, materiae[I], fb, sb, FALSUM);
+    per (i = ZEPHYRUM; i < t->punctorum; i++)
+    {
+        StereometriaVector p = t->puncta[i].locus;
+        StereometriaVector q = stereometria_addere(p,
+            stereometria_scalare(t->normalis, SAGITTA));
+
+        _globum_addere(fila, materiae[II], p, stereometria_vector(0.0f,
+            1.0f, 0.0f), PUNCTUM_RADIUS);
+        _filum_addere(fila, materiae[III], p, q, FILUM_RADIUS * 1.5f);
+        statua_structor_tubus(fila, materiae[III], q, 0.04f,
+            stereometria_addere(q, stereometria_scalare(t->normalis,
+            0.12f)), 0.0f, XII, 0.0f, 1.0f, VERUM);
+    }
+    meta                = stereometria_scalare(sb->positio, 0.5f);
+    memset(&oculus, ZEPHYRUM, magnitudo(oculus));
+    oculus.gyrus        = o->gyrus;
+    oculus.inclinatio   = o->inclinatio;
+    oculus.campus       = 35.0f;
+    oculus.prope        = 0.05f;
+    oculus.illuminatum  = VERUM;
+    oculus.locus        = stereometria_subtrahere(meta,
+        stereometria_scalare(statua_oculi_axis(o->gyrus,
+        o->inclinatio), o->distantia));
+    si (!_statuam_pingere(solida, &oculus, &infra, piscina)
+        || !_statuam_pingere(fila, &oculus, &supra, piscina))
+    {
+        redde FALSUM;
+    }
+    per (i = ZEPHYRUM; i < LATITUDO * ALTITUDO; i++)
+    {
+        i32 k;
+
+        per (k = ZEPHYRUM; k < III; k++)
+        {
+            i32 pallida = (i32)infra.rgba[i * IV + k] * II / V
+                + 255u * III / V;
+
+            infra.rgba[i * IV + k] = supra.tectum[i] != ZEPHYRUM
+                ? supra.rgba[i * IV + k] : (i8)pallida;
+        }
+    }
+    imago.pixela    = infra.rgba;
+    imago.latitudo  = LATITUDO;
+    imago.altitudo  = ALTITUDO;
+    redde imago_png_scribere(&imago, o->via, piscina).successus;
+}
+
+
+/* ========================================================================
+ * MENSURA
+ * ======================================================================== */
+
+/* tempus per par, medium multorum situum; cum memoria et sine ea */
+interior vacuum
+_tempora_imprimere (
+    i32 semen)
+{
+    hic_manens constans character* TITULI[] = { "sphaera", "capsula",
+        "cubus", "saxum" };
+      hic_manens CorporaConvexum convexa[IV];
+                    CorporaForma formae[IV];
+    CorporaTactusMemoria memoriae[PARIA_MENSA];
+            CorporaSitus situs[PARIA_MENSA];
+            CorporaSitus origo = corpora_situs_identitas();
+                    Sors s;
+                     i32 i;
+                     i32 k;
+                     i32 m;
+                     i32 n;
+
+    sors_seminare(&s, (i64)semen, I);
+    per (i = ZEPHYRUM; i < IV; i++)
+    {
+        _formam_facere(TITULI[i], semen, &convexa[i], &formae[i]);
+    }
+    imprimere("saxum: anguli %u, facies %u, costae %u\n",
+        convexa[III].angulorum, convexa[III].facierum,
+        convexa[III].costarum);
+    imprimere("%-10s %-10s %10s %14s %14s\n", "A", "B", "tangunt %",
+        "ns sine mem.", "ns cum mem.");
+    per (i = ZEPHYRUM; i < IV; i++)
+    {
+        per (k = i; k < IV; k++)
+        {
+            f64 tempora[II];
+            i32 tangunt = ZEPHYRUM;
+            i32 circuitus = i < II ? 4000u : 400u;
+
+            per (m = ZEPHYRUM; m < PARIA_MENSA; m++)
+            {
+                situs[m].positio.x = sors_f32(&s) * 2.0f - 1.0f;
+                situs[m].positio.y = sors_f32(&s) * 2.0f - 1.0f;
+                situs[m].positio.z = sors_f32(&s) * 2.0f - 1.0f;
+                situs[m].positio   = stereometria_scalare(
+                    stereometria_normalizare(situs[m].positio), 1.05f);
+                situs[m].versio.x  = sors_f32(&s) * 2.0f - 1.0f;
+                situs[m].versio.y  = sors_f32(&s) * 2.0f - 1.0f;
+                situs[m].versio.z  = sors_f32(&s) * 2.0f - 1.0f;
+                situs[m].versio.w  = 0.5f;
+                situs[m].versio    = stereometria_quaternio_normalizare(
+                    situs[m].versio);
+            }
+            memset(memoriae, ZEPHYRUM, magnitudo(memoriae));
+            per (n = ZEPHYRUM; n < II; n++)
+            {
+                f64 initium = tempus_nunc();
+                i32 c;
+
+                per (c = ZEPHYRUM; c < circuitus; c++)
+                {
+                    per (m = ZEPHYRUM; m < PARIA_MENSA; m++)
+                    {
+                        CorporaTactus t;
+
+                        tangunt += corpora_tactus_quaerere(&formae[i],
+                            &origo, &formae[k], &situs[m], 0.02f,
+                            n == I ? &memoriae[m] : NIHIL, &t) ? I
+                            : ZEPHYRUM;
+                    }
+                }
+                tempora[n] = (tempus_nunc() - initium) * 1.0e9
+                    / ((f64)circuitus * (f64)PARIA_MENSA);
+            }
+            imprimere("%-10s %-10s %10.0f %14.0f %14.0f\n", TITULI[i],
+                TITULI[k], 50.0 * (f64)tangunt / ((f64)circuitus
+                * (f64)PARIA_MENSA), tempora[ZEPHYRUM], tempora[I]);
+        }
+    }
+}
+
+
+/* ========================================================================
+ * CURSUS
+ * ======================================================================== */
+
+interior b32
+_optiones_legere (
+      integer   argc,
+    character** argv,
+     Optiones*  o)
+{
+    integer k;
+
+    memset(o, ZEPHYRUM, magnitudo(*o));
+    o->genus_a     = "tabula";
+    o->genus_b     = "cubus";
+    o->locus       = stereometria_vector(0.0f, 0.64f, 0.0f);
+    o->margo       = 0.02f;
+    o->gyrus       = 30.0f;
+    o->inclinatio  = 20.0f;
+    o->distantia   = 5.0f;
+    o->semen       = I;
+    per (k = I; k < argc; k++)
+    {
+        constans character* titulus = argv[k];
+                       f32* metae[III];
+                   integer  numerus = ZEPHYRUM;
+                   integer  m;
+
+        metae[ZEPHYRUM]  = NIHIL;
+        metae[I]         = NIHIL;
+        metae[II]        = NIHIL;
+        si (strcmp(titulus, "-mensura") == ZEPHYRUM)
+        {
+            o->mensura = VERUM;
+            perge;
+        }
+        si (k + I >= argc)
+        {
+            redde FALSUM;
+        }
+        si (strcmp(titulus, "-a") == ZEPHYRUM)
+        {
+            o->genus_a = argv[++k];
+        }
+        alioquin si (strcmp(titulus, "-b") == ZEPHYRUM)
+        {
+            o->genus_b = argv[++k];
+        }
+        alioquin si (strcmp(titulus, "-imago") == ZEPHYRUM)
+        {
+            o->via = argv[++k];
+        }
+        alioquin si (strcmp(titulus, "-semen") == ZEPHYRUM)
+        {
+            o->semen = (i32)strtoul(argv[++k], NIHIL, X);
+        }
+        alioquin si (strcmp(titulus, "-margo") == ZEPHYRUM)
+        {
+            metae[ZEPHYRUM]  = &o->margo;
+            numerus          = I;
+        }
+        alioquin si (strcmp(titulus, "-locus") == ZEPHYRUM)
+        {
+            metae[ZEPHYRUM]  = &o->locus.x;
+            metae[I]         = &o->locus.y;
+            metae[II]        = &o->locus.z;
+            numerus          = III;
+        }
+        alioquin si (strcmp(titulus, "-anguli") == ZEPHYRUM)
+        {
+            metae[ZEPHYRUM]  = &o->anguli.x;
+            metae[I]         = &o->anguli.y;
+            metae[II]        = &o->anguli.z;
+            numerus          = III;
+        }
+        alioquin si (strcmp(titulus, "-oculus") == ZEPHYRUM)
+        {
+            metae[ZEPHYRUM]  = &o->gyrus;
+            metae[I]         = &o->inclinatio;
+            metae[II]        = &o->distantia;
+            numerus          = III;
+        }
+        alioquin
+        {
+            redde FALSUM;
+        }
+        per (m = ZEPHYRUM; m < numerus; m++)
+        {
+            character* finis;
+
+            si (++k >= argc)
+            {
+                redde FALSUM;
+            }
+            *metae[m] = (f32)strtod(argv[k], &finis);
+            si (finis == argv[k] || *finis != '\0')
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    redde VERUM;
+}
+
+integer
+principale (
+      integer   argc,
+    character** argv)
+{
+     hic_manens CorporaConvexum convexum_a;
+     hic_manens CorporaConvexum convexum_b;
+                       Optiones o;
+                   CorporaForma fa;
+                   CorporaForma fb;
+                   CorporaSitus sa;
+                   CorporaSitus sb;
+                   CorporaMoles moles;
+                  CorporaTactus t;
+                        Piscina* piscina;
+                            b32 bene;
+                            i32 i;
+
+    si (provenientia_respondere((s32)argc, argv,
+        &provenientia_corpora_specimen))
+    {
+        redde ZEPHYRUM;
+    }
+    si (!_optiones_legere(argc, argv, &o))
+    {
+        redde _usum_imprimere();
+    }
+    si (o.mensura)
+    {
+        _tempora_imprimere(o.semen);
+        redde ZEPHYRUM;
+    }
+    si (!_formam_facere(o.genus_a, o.semen, &convexum_a, &fa)
+        || !_formam_facere(o.genus_b, o.semen + I, &convexum_b, &fb))
+    {
+        redde _usum_imprimere();
+    }
+    sa = corpora_situs_identitas();
+    sb = _situs_ex_optionibus(&o);
+    corpora_moles_formae(&fa, 1.0f, &moles);
+    imprimere("A %s: moles %.4f\n", o.genus_a, (f64)moles.moles);
+    corpora_moles_formae(&fb, 1.0f, &moles);
+    imprimere("B %s: moles %.4f\n", o.genus_b, (f64)moles.moles);
+    corpora_tactus_quaerere(&fa, &sa, &fb, &sb, o.margo, NIHIL, &t);
+    imprimere("puncta %u, normalis %.4f %.4f %.4f\n", t.punctorum,
+        (f64)t.normalis.x, (f64)t.normalis.y, (f64)t.normalis.z);
+    per (i = ZEPHYRUM; i < t.punctorum; i++)
+    {
+        imprimere("  %u: locus %.4f %.4f %.4f, profunditas %.4f, "
+            "vestigium %08x\n", i, (f64)t.puncta[i].locus.x,
+            (f64)t.puncta[i].locus.y, (f64)t.puncta[i].locus.z,
+            (f64)t.puncta[i].profunditas, t.puncta[i].vestigium);
+    }
+    si (!o.via)
+    {
+        redde ZEPHYRUM;
+    }
+    piscina = piscina_generare_dynamicum("corpora_specimen", M * M);
+    bene = piscina && _picturam_scribere(&o, &fa, &sa, &fb, &sb, &t,
+        piscina);
+    si (piscina)
+    {
+        piscina_destruere(piscina);
+    }
+    si (!bene)
+    {
+        fprintf(stderr, "corpora_specimen: imago '%s' scribi non "
+            "potest\n", o.via);
+        redde I;
+    }
+    imprimere("imago: %s\n", o.via);
+    redde ZEPHYRUM;
+}
