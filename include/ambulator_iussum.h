@@ -70,6 +70,7 @@ ambulator_iussum_legere (
 /* status ludi quem ambulator alter repetere potest */
 nomen structura {
     s64 semen;         /* -terrenum */
+    s32 orbis;         /* -orbis; 0: sine insula, non scribitur */
     f32 x;
     f32 z;
     f32 gyrus;         /* gradus */

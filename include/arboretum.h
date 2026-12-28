@@ -55,6 +55,8 @@ nomen structura {
                  i32  index;      /* formae inter omnes speciei */
                  f32  aetas;      /* 0 iuvenis .. 1 vetus */
                  f32  apertura;   /* 0 silvae .. 1 campi */
+                 b32  ventosa;    /* FALSUM datur; VERUM: a vento
+                                   * figurata, omnes in partem unam */
 } ArboretumForma;
 
 /* Redde: radius trunci ad pedem (corpus in tabula gressus); 0: corpus

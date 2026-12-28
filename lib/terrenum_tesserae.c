@@ -24,6 +24,7 @@ nomen structura {
     StereometriaMatrix* matrices;
          StatuaSphaera* sphaerae;
                    f32  radius;     /* in plano x z, a medio */
+                   b32  ventosa;    /* arbores: gyrus paene fixus */
 } SaxiForma;
 
 /* saxum positum: forma et locatio eius in mundo */
@@ -415,6 +416,8 @@ _molem_in_gressum (
 #define ARBORIS_SCALA_MINIMA  0.88f
 #define ARBORIS_SCALA_AUCTA   0.24f
 #define ARBORIS_SEPULTURA     0.08f
+/* planta vento figurata: quantum gyrus variet (radii, summa) */
+#define VENTOSAE_GYRUS        0.7f
 
 /* summa formarum arborum omnium generum */
 interior i32
@@ -475,7 +478,9 @@ _arborem_locare (
     index += gradus_electus * (s32)formae;
     exitus->forma = res->arbor * TERRENUM_TESSERAE_ARBORES_MAXIMAE
         + (i32)index;
-    gyrus = (f32)((h >> VIII) & 0xFFFFu) / 65536.0f * 6.2831853f;
+    gyrus = (f32)((h >> VIII) & 0xFFFFu) / 65536.0f;
+    gyrus = t->arbores[res->arbor][index].ventosa
+        ? (gyrus - 0.5f) * VENTOSAE_GYRUS : gyrus * 6.2831853f;
     scala = ARBORIS_SCALA_MINIMA
         + ARBORIS_SCALA_AUCTA * (f32)((h >> XXIV) & 0xFFu) / 255.0f;
     rotatio.x = 0.0f;
@@ -2512,8 +2517,9 @@ terrenum_tesserae_arbores_ponere (
                 frange;
             }
         }
-        f->statua = s;
-        f->radius = formae[k].truncus;
+        f->statua   = s;
+        f->radius   = formae[k].truncus;
+        f->ventosa  = formae[k].ventosa;
         si (nota < t->formarum_notarum)
         {
             f->matrices = t->formae_notae[nota].matrices;

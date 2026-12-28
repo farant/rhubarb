@@ -1,0 +1,102 @@
+/* undae.umbrator - quod aqua plana (aqua.umbrator) et
+ * flumen (flumen.umbrator) communicant: truncus et color aquae in
+ * puncto superficiei. Post captorem "proximus" includitur. */
+
+textura2 librae : 1;
+
+truncus Aqua : propria {
+    f4 dexter;
+    f4 sursum;
+    f4 ante;            /* w planum propinquum */
+    f4 oculus;          /* w altitudo aquae */
+    f4 sol;             /* xyz ad discum caeli, w tempus (secundae) */
+    f4 discus;          /* color disci (splendor in undis) */
+    f4 lumen;           /* lux directa */
+    f4 caelum;          /* lux caeli */
+    f4 zenith;
+    f4 horizon;
+    f4 vadum;           /* color aquae vadosae */
+    f4 altum;           /* color aquae altae */
+    f4 tabula;          /* xy angulus mundi (x, z); z 1 / cella;
+                         * w cellae per latus (0: nulla tabula) */
+    m4 mundi_proiectio;  /* mundus -> tabula visus (flumen) */
+}
+
+/* libra cellae tabulae */
+f32 libra_cellae (f2 c)
+{
+    f4 p = lege_gradu(librae, proximus,
+        (c + f2(0.5, 0.5)) / propria.tabula.w, 0.0);
+
+    redde (p.r * 65280.0 + p.g * 255.0) / 64.0 - 64.0;
+}
+
+/* clivus undae unius: directio, numerus undae, amplitudo, celeritas */
+f2 unda (f2 q, f2 directio, f32 k, f32 a, f32 w, f32 t)
+{
+    redde directio * (a * k * cosinus(k * scalare(directio, q) + w * t));
+}
+
+/* COLOR AQUAE: q locus superficiei (x z mundi), radius visus (longus
+ * ut profunditas I sit), t profunditas superficiei, z scaenae sub
+ * ea, profundum altitudo aquae, quies 1 sine spuma litoris, cursus
+ * clivus undarum additus, candor spuma addita (0 .. 1) */
+f4 aquae_color (f2 q, f3 radius, f32 t, f32 z, f32 profundum,
+    f32 quies, f2 cursus, f32 candor)
+{
+    f32 longitudo = mensura(radius);
+    f32 via       = (z - t) * longitudo;
+    f32 tempus    = propria.sol.w;
+    f2  clivus;
+    f3  n;
+    f3  ad_oculum;
+    f32 fresnel;
+    f3  redditus;
+    f3  caelum;
+    f3  lux;
+    f3  corpus;
+    f32 opacitas;
+    f32 spuma;
+    f3  c;
+    f32 alpha;
+
+    /* undae: quattuor, procul leniores ne scintillent */
+    clivus = unda(q, f2(0.80, 0.60), 0.9, 0.050, 1.1, tempus)
+        + unda(q, f2(-0.60, 0.80), 1.7, 0.030, 1.7, tempus)
+        + unda(q, f2(0.20, -0.98), 3.1, 0.015, 2.6, tempus)
+        + unda(q, f2(-0.95, -0.30), 5.3, 0.008, 3.9, tempus)
+        + cursus;
+    clivus = clivus / (1.0 + t * longitudo * 0.03);
+    n = norma(f3(-clivus.x, 1.0, -clivus.y));
+
+    ad_oculum = radius * (-1.0 / longitudo);
+    fresnel   = 0.02 + 0.98
+        * potentia(1.0 - satura(scalare(n, ad_oculum)), 5.0);
+    redditus   = n * (2.0 * scalare(n, ad_oculum)) - ad_oculum;
+    redditus.y = absolutum(redditus.y);
+    caelum = misce(propria.horizon.rgb, propria.zenith.rgb,
+        potentia(maximum(redditus.y, 0.0001), 0.45));
+    caelum += propria.discus.rgb * (potentia(maximum(
+        scalare(redditus, propria.sol.xyz), 0.0001), 500.0) * 3.0);
+
+    /* corpus aquae: color secundum profunditatem, luce scaenae */
+    lux     = propria.caelum.rgb + propria.lumen.rgb * 0.35;
+    corpus  = misce(propria.vadum.rgb, propria.altum.rgb,
+        1.0 - exp(-maximum(profundum, 0.0) * 1.1)) * lux;
+    opacitas = 1.0 - exp(-maximum(via, 0.0) * 0.9);
+
+    c     = misce(corpus, caelum, fresnel);
+    alpha = misce(opacitas, 1.0, fresnel);
+
+    /* spuma ad litus, undis mota */
+    spuma = satura(1.0 - profundum / 0.14)
+        * (0.55 + 0.45 * sinus(q.x * 2.3 + q.y * 1.7 + tempus * 1.6))
+        * (1.0 - quies);
+    spuma = maximum(spuma, candor);
+    c     = misce(c, lux * 0.9, spuma);
+    alpha = maximum(alpha, spuma);
+
+    /* margo mollis ubi aqua terram tangit */
+    alpha = alpha * satura(profundum / 0.03);
+    redde f4(c, alpha);
+}

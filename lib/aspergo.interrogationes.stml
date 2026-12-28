@@ -1,0 +1,21 @@
+<interrogationes unitas="aspergo">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put mist and droplets at a waterfall?
+    <responsum symbolum="aspergo_initiare aspergo_fontes_ponere aspergo_curare aspergo_vapores" via="tools/ambulator.c">Describe
+      each fall as an AspergoFons and give the array to
+      aspergo_fontes_ponere. Every frame call aspergo_curare with the
+      viewer's place, the wind and the elapsed time, then
+      aspergo_vapores and hand its puffs to the renderer
+      (StatuaPictrixLux.vapores).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a waterfall give no spray?
+    <responsum symbolum="ASPERGO_PROCUL ASPERGO_ALTITUDO_MINIMA">It is
+      lower than ASPERGO_ALTITUDO_MINIMA or farther from the viewer than
+      ASPERGO_PROCUL. In the walker, -pulvis 0 turns spray off
+      too.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -220,6 +220,160 @@ _sectio_tabula_aliena (
         ZEPHYRUM, I), ZEPHYRUM);
 }
 
+/* numerus speciei cuius titulus est */
+interior i32
+_species (
+    constans character* titulus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < AMBULATOR_SPECIERUM; k++)
+    {
+        si (strcmp(AMBULATOR_SPECIES[k].terra.titulus, titulus)
+            == ZEPHYRUM)
+        {
+            redde k;
+        }
+    }
+    CREDO_NECESSE (FALSUM);
+    redde ZEPHYRUM;
+}
+
+/* regio cuius formula tota plaga loci est */
+interior TerrenumRegio
+_regio_loci (
+    i32 locus)
+{
+    TerrenumRegio r = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
+
+    r.minorum_numerus = ZEPHYRUM;
+    CREDO_NECESSE (terrenum_minorem_loci_addere(&r, locus, ZEPHYRUM));
+    r.formula          = r.minores[ZEPHYRUM].formula;
+    r.minorum_numerus  = ZEPHYRUM;
+    redde r;
+}
+
+/* cellae LXXX x LXXX: quot plantae cuiusque speciei; *infima et
+ * *summa: altitudo speciei 'nota' supra aquam */
+interior vacuum
+_plantas_numerare (
+    constans TerrenumRegio* r,
+                       i32  nota,
+                       s32* numeri,
+                       f32* infima,
+                       f32* summa)
+{
+    s32 cx;
+    s32 c_z;
+
+    memset(numeri, ZEPHYRUM,
+        TERRENUM_ARBORES_MAXIMAE * magnitudo(*numeri));
+    *infima  = 1.0e9f;
+    *summa   = -1.0e9f;
+    per (c_z = -XL; c_z < XL; c_z++)
+    {
+        per (cx = -XL; cx < XL; cx++)
+        {
+            TerrenumRes res;
+                    f32 y;
+
+            si (   !terrenum_res_cellae(r, cx, c_z, &res)
+                || res.genus != TERRENUM_RES_ARBOR)
+            {
+                perge;
+            }
+            numeri[res.arbor]++;
+            si (res.arbor != nota)
+            {
+                perge;
+            }
+            y        = terrenum_altitudo(r, res.x, res.z) - r->aqua;
+            *infima  = y < *infima ? y : *infima;
+            *summa   = y > *summa ? y : *summa;
+        }
+    }
+}
+
+/* plantae sine silva: quaeque in plaga sua, non alibi */
+interior vacuum
+_sectio_plantae (
+    CredoContextus* c)
+{
+    TerrenumRegio  r;
+              s32  numeri[TERRENUM_ARBORES_MAXIMAE];
+              i32  abies      = _species("abies");
+              i32  curva      = _species("abies_curva");
+              i32  ammophila  = _species("ammophila");
+              i32  typha      = _species("typha");
+              i32  vaccinium  = _species("vaccinium");
+              i32  montanum   = _species("vaccinium_montanum");
+              f32  infima;
+              f32  summa;
+        Arboretum* a;
+
+    CREDO_GRADUS("litus: ammophila sola, in harena sicca");
+    r = _regio_loci(TERRENUM_LOCUS_LITUS);
+    _plantas_numerare(&r, ammophila, numeri, &infima, &summa);
+    CREDO_MAIOR_S32 (numeri[ammophila], C);
+    CREDO_AEQUALIS_S32 (numeri[abies] + numeri[curva] + numeri[typha]
+        + numeri[vaccinium] + numeri[montanum], ZEPHYRUM);
+    CREDO_VERUM (infima >= 0.7f);
+
+    CREDO_GRADUS("palus: typha in vado, vaccinium in sicco");
+    r       = _regio_loci(TERRENUM_LOCUS_PALUS);
+    r.aqua  = -0.3f;    /* formula paludis hanc aquam exspectat */
+    _plantas_numerare(&r, typha, numeri, &infima, &summa);
+    CREDO_MAIOR_S32 (numeri[typha], C);
+    CREDO_MAIOR_S32 (numeri[vaccinium], X);
+    CREDO_AEQUALIS_S32 (numeri[ammophila] + numeri[curva]
+        + numeri[montanum], ZEPHYRUM);
+    CREDO_VERUM (infima >= -0.7f && infima < -0.2f);
+    CREDO_VERUM (summa <= 0.25f);
+
+    CREDO_GRADUS("mons: abies in silva alta, curva supra eam");
+    r = _regio_loci(TERRENUM_LOCUS_SILVA_ALTA);
+    _plantas_numerare(&r, abies, numeri, &infima, &summa);
+    CREDO_MAIOR_S32 (numeri[abies], C);
+    CREDO_AEQUALIS_S32 (numeri[curva], ZEPHYRUM);
+    r = _regio_loci(TERRENUM_LOCUS_ALPINA);
+    _plantas_numerare(&r, curva, numeri, &infima, &summa);
+    CREDO_MAIOR_S32 (numeri[curva], C);
+    CREDO_MAIOR_S32 (numeri[montanum], C);
+    CREDO_AEQUALIS_S32 (numeri[abies] + numeri[ammophila]
+        + numeri[vaccinium], ZEPHYRUM);
+
+    CREDO_GRADUS("formae: ventus curvam et ammophilam flectit;"
+        " herbas et frutices persona transit");
+    a = (Arboretum*)piscina_allocare(c->piscina, magnitudo(Arboretum));
+    arboretum_initiare(a, AMBULATOR_SPECIES, AMBULATOR_SPECIERUM);
+    CREDO_AEQUALIS_I32 (arboretum_genus_gignere(a, c->piscina, abies,
+        I), XVI);
+    CREDO_AEQUALIS_I32 (arboretum_genus_gignere(a, c->piscina, curva,
+        I), VIII);
+    CREDO_AEQUALIS_I32 (arboretum_genus_gignere(a, c->piscina,
+        ammophila, I), VI);
+    CREDO_AEQUALIS_I32 (arboretum_genus_gignere(a, c->piscina, typha,
+        I), VI);
+    CREDO_AEQUALIS_I32 (arboretum_genus_gignere(a, c->piscina,
+        vaccinium, I), VI);
+    CREDO_AEQUALIS_I32 (arboretum_genus_gignere(a, c->piscina,
+        montanum, I), VI);
+    CREDO_FALSUM (a->formae[I][abies][ZEPHYRUM].ventosa);
+    CREDO_FALSUM (a->formae[I][typha][ZEPHYRUM].ventosa);
+    CREDO_VERUM (a->formae[I][curva][ZEPHYRUM].ventosa);
+    CREDO_VERUM (a->formae[I][ammophila][V].ventosa);
+    CREDO_VERUM (a->formae[I][abies][VII].truncus > 0.0f);
+    CREDO_VERUM (a->formae[I][curva][VII].truncus > 0.0f);
+    CREDO_VERUM (a->formae[I][curva][ZEPHYRUM].truncus == 0.0f);
+    CREDO_VERUM (a->formae[I][typha][V].truncus == 0.0f);
+    CREDO_VERUM (a->formae[I][vaccinium][V].truncus == 0.0f);
+    /* supra limitem silvae omnia humilia; frutex montanus genu infra */
+    CREDO_VERUM (_altitudo(a->formae[I][curva][VII].statua)
+        < 0.6f * _altitudo(a->formae[I][abies][VII].statua));
+    CREDO_VERUM (_altitudo(a->formae[I][montanum][V].statua)
+        < 0.7f * _altitudo(a->formae[I][vaccinium][ZEPHYRUM].statua));
+}
+
 /* formae semel gignuntur: sectiones omnes idem arboretum legunt */
 interior vacuum
 _sectio_omnia (
@@ -239,6 +393,7 @@ _sectio_omnia (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "arboretum", _sectio_omnia, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "plantas", _sectio_plantae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tabulam alienam", _sectio_tabula_aliena, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

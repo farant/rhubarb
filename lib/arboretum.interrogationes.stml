@@ -52,4 +52,13 @@
       shallows. With truncus 0 the player walks through it.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a plant that the wind has bent, all leaning one way?
+    <responsum symbolum="ArboretumForma ventosa ArboretumAptare" via="lib/ambulator_silva.c">Set
+      forma->ventosa = VERUM in the aptare function of its row. The
+      tiles then turn the plant only a little from +x, the side
+      generators bend towards. Without it every plant is turned at
+      random.</responsum>
+  </interrogatio>
+
 </interrogationes>
