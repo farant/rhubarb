@@ -89,8 +89,26 @@ pugna_mores_ordinarii (vacuum)
     m.limax_damnum             = I;
     m.limax_laesa              = 0.35f;
     m.limax_frictio            = 7.0f;
+    m.spora_vita               = IV;
+    m.spora_celeritas          = 2.5f;
+    m.spora_propior            = 1.9f;
+    m.spora_ulterior           = 2.8f;
+    m.spora_mora               = 0.7f;
+    m.spora_mora_varia         = 1.0f;
+    m.spora_admonitio          = 0.6f;
+    m.spora_impetus            = 0.2f;
+    m.spora_impetus_iter       = 1.9f;
+    m.spora_quies              = 0.6f;
+    m.spora_damnum             = I;
+    m.spora_laesa              = 0.4f;
+    m.spora_timida             = VERUM;
+    m.spora_timoris_celeritas  = 3.6f;
+    m.doni_sors                = 0.25f;
+    m.doni_tempus              = 8.0f;
+    m.doni_vita                = I;
     m.oppugnantes              = II;
-    m.undae                    = III;
+    m.undae                    = IV;
+    m.sporarum                 = III;
     m.undarum_mora             = 1.0f;
     redde m;
 }

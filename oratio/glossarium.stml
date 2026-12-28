@@ -2439,4 +2439,11 @@
     <forma textus="typhae" casus="genitivus" numerus="singularis" genus="femininum"/>
     <forma textus="typham" casus="accusativus" numerus="singularis" genus="femininum"/>
   </vocabulum>
+
+  <vocabulum lemma="spora" lingua="latina" classis="substantivum" nota="Neolatina ex Graeco (spora, -ae): semen fungi; creatura fungina parva (Anglice 'sporeling'); pugna.h 2026-12-28">
+    <forma textus="spora" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="sporae" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="sporam" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="sporarum" casus="genitivus" numerus="pluralis" genus="femininum"/>
+  </vocabulum>
 </glossarium>

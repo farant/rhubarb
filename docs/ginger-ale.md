@@ -40,8 +40,8 @@ settings table, all without the walker. Start in `tools/saltator.c`; its
 libraries are listed under `ludus` below.
 
 For a fight seen from above at an angle, read `harena`: one room, waves of
-slimes, exact replays, and every combat number adjustable in the game.
-Start in `tools/harena.c`.
+slimes and sporelings, exact replays, and every combat number adjustable
+in the game. Start in `tools/harena.c`.
 
 Short words used in the examples: `p` or `piscina` is a memory arena,
 `tabula` the table of settings, `ms` milliseconds since the last frame,
@@ -453,7 +453,7 @@ walker.
 ### `harena`
 
 The fight room: one hand-made room, a fixed camera from above at an angle,
-waves of slimes.
+waves of slimes and sporelings.
 
 | Module | What it is for | Start with |
 |---|---|---|

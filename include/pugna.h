@@ -35,6 +35,7 @@
 #define PUGNA_CREATURAE   XXIV
 #define PUGNA_CAPSAE      XXXII
 #define PUGNA_EVENTUS     LXIV
+#define PUGNA_DONA        VIII
 #define PUGNA_NEMO        0xFFFFFFFFu
 
 /* directio mundi (longitudo ad I) et bullae TENTAE; pressio in gradu
@@ -89,7 +90,9 @@ nomen structura {
 } PugnaAthleta;
 
 nomen enumeratio {
-    PUGNA_LIMAX = ZEPHYRUM
+    PUGNA_LIMAX = ZEPHYRUM,
+    PUGNA_SPORA,
+    PUGNA_GENERA
 } PugnaGenus;
 
 nomen enumeratio {
@@ -102,7 +105,9 @@ nomen enumeratio {
     PUGNA_RESPIRAT,              /* post impetum */
     PUGNA_DOLET,
     PUGNA_PARTITUR,              /* post gelu in duas */
-    PUGNA_MORITUR
+    PUGNA_MORITUR,
+    PUGNA_AMBULAT,               /* spora: in anulo */
+    PUGNA_TIMET                  /* spora ultima: fugit */
 } PugnaMotus;
 
 nomen structura {
@@ -127,6 +132,14 @@ nomen structura {
            b32 tetigit;          /* hoc impetu iam laesit */
 } PugnaCreatura;
 
+/* cor in solo: tangens sanatur */
+nomen structura {
+    b32 adest;
+    f32 x;
+    f32 z;
+    f32 tempus;                  /* residuum */
+} PugnaDonum;
+
 nomen enumeratio {
     PUGNA_EVENTUS_VIBRAT = I,    /* ictus coepit; vis: index catenae */
     PUGNA_EVENTUS_PERCUTIT,      /* creatura percussa; vis: damnum */
@@ -144,7 +157,9 @@ nomen enumeratio {
     PUGNA_EVENTUS_LAEDITUR,      /* athleta; vis: damnum */
     PUGNA_EVENTUS_CECIDIT,
     PUGNA_EVENTUS_UNDA,          /* vis: numerus undae ab I */
-    PUGNA_EVENTUS_VICTORIA
+    PUGNA_EVENTUS_VICTORIA,
+    PUGNA_EVENTUS_DONUM,         /* cor apparet */
+    PUGNA_EVENTUS_SANAT          /* athleta cor cepit; vis: vita */
 } PugnaEventusGenus;
 
 nomen structura {
@@ -171,6 +186,7 @@ nomen structura {
               i32 athletarum;
     PugnaCreatura creaturae[PUGNA_CREATURAE];
               i32 id_proximum;
+       PugnaDonum dona[PUGNA_DONA];
     CollisioCapsa capsae[PUGNA_CAPSAE];
               i32 capsarum;
      PugnaEventus eventus[PUGNA_EVENTUS];

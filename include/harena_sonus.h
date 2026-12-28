@@ -15,7 +15,7 @@
 #include "sonus_ambiens.h"
 #include "sonus_brevis.h"
 
-#define HARENA_SONI  XIX             /* index: genus eventus, plus
+#define HARENA_SONI  XXI             /* index: genus eventus, plus
                                       * ictus tertius */
 
 nomen structura {

@@ -30,13 +30,14 @@
 nomen structura HarenaPictura HarenaPictura;
 
 /* @personae: fructus legendi (statua NIHIL: forma prima), HARENAE_
- * PERSONAE numero, vivant dum pictura. @limax: textus figurae
- * plasticae. NIHIL si memoria deest aut figura prava est */
+ * PERSONAE numero, vivant dum pictura. @bestiae: textus
+ * figurarum plasticarum, PUGNA_GENERA numero. NIHIL si
+ * memoria deest aut figura prava est */
 HarenaPictura*
 harena_pictura_creare (
                    Piscina* piscina,
     constans StatuaFructus* personae,
-                    chorda  limax);
+           constans chorda* bestiae);
 
 /* ornatus et oculus ad initium pugnae */
 vacuum

@@ -87,9 +87,29 @@ nomen structura {
     s32 limax_damnum;
     f32 limax_laesa;                 /* percussa haeret */
     f32 limax_frictio;
+    /* spora: anulo circumit, retro nititur, capite ferit */
+    s32 spora_vita;
+    f32 spora_celeritas;
+    f32 spora_propior;               /* anulus quem servat */
+    f32 spora_ulterior;
+    f32 spora_mora;                  /* inter impetus */
+    f32 spora_mora_varia;
+    f32 spora_admonitio;
+    f32 spora_impetus;
+    f32 spora_impetus_iter;
+    f32 spora_quies;
+    s32 spora_damnum;
+    f32 spora_laesa;
+    b32 spora_timida;                /* ultima fugit */
+    f32 spora_timoris_celeritas;
+    /* donum: cor quod creatura mortua relinquit */
+    f32 doni_sors;                   /* 0 .. I */
+    f32 doni_tempus;
+    s32 doni_vita;
     s32 oppugnantes;                 /* summa simul oppugnantium */
     /* undae */
     s32 undae;
+    s32 sporarum;                    /* in unda pari; 0: nullae */
     f32 undarum_mora;
 } PugnaMores;
 

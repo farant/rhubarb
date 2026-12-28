@@ -15,6 +15,8 @@
 #define SERIEI_MORA     1.4f
 #define GELU_VULNERIS   0.08f
 #define PARS_SEQUENS    0.6f           /* admonitionis: se vertit */
+#define SPORAE_SCALA    0.85f
+#define DONI_TACTUS     0.64f          /* quadratum distantiae */
 #define NIHIL_FERE      0.0001f
 
 
@@ -263,6 +265,80 @@ _actum_ponere (
  * Vulnera
  * ================================================== */
 
+/* cor interdum relinquitur */
+interior vacuum
+_donum_relinquere (
+                     Pugna* p,
+       constans PugnaMores* m,
+    constans PugnaCreatura* c)
+{
+    i32 k;
+
+    si (sors_f32(&p->sors) >= m->doni_sors)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < PUGNA_DONA; k++)
+    {
+        PugnaDonum* d = &p->dona[k];
+
+        si (d->adest)
+        {
+            perge;
+        }
+        d->adest   = VERUM;
+        d->x       = c->x;
+        d->z       = c->z;
+        d->tempus  = m->doni_tempus;
+        _nuntiare(p, PUGNA_EVENTUS_DONUM, k, d->x, 0.0f, d->z, 0.0f,
+            1.0f, 0.0f);
+        redde;
+    }
+}
+
+/* corda senescunt; vulneratus tangens sanatur */
+interior vacuum
+_dona_curare (
+                  Pugna* p,
+    constans PugnaMores* m,
+                    f32  dt)
+{
+    i32 j;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_DONA; k++)
+    {
+        PugnaDonum* d = &p->dona[k];
+
+        si (!d->adest)
+        {
+            perge;
+        }
+        d->tempus -= dt;
+        per (j = ZEPHYRUM; j < p->athletarum && d->adest; j++)
+        {
+            PugnaAthleta* a = &p->athletae[j];
+                     f32  x = a->x - d->x;
+                     f32  z = a->z - d->z;
+
+            si (   a->actus == PUGNA_IACET || a->vita >= m->vita
+                || a->y > 1.0f || x * x + z * z > DONI_TACTUS)
+            {
+                perge;
+            }
+            a->vita   += m->doni_vita;
+            a->vita   = a->vita > m->vita ? m->vita : a->vita;
+            d->adest  = FALSUM;
+            _athleta_nuntiat(p, PUGNA_EVENTUS_SANAT, j,
+                (f32)m->doni_vita);
+        }
+        si (d->tempus <= 0.0f)
+        {
+            d->adest = FALSUM;
+        }
+    }
+}
+
 interior vacuum
 _creaturam_ferire (
                   Pugna* p,
@@ -300,6 +376,7 @@ _creaturam_ferire (
     }
     _creaturae_motum_ponere(c, PUGNA_MORITUR);
     _creatura_nuntiat(p, PUGNA_EVENTUS_MORITUR, index, c->scala);
+    _donum_relinquere(p, m, c);
 }
 
 interior vacuum
@@ -872,6 +949,25 @@ _athletam_gradi (
  * Creaturae
  * ================================================== */
 
+/* motus solitus inter impetus, mora nova */
+interior vacuum
+_quiescere (
+                  Pugna* p,
+    constans PugnaMores* m,
+          PugnaCreatura* c)
+{
+    f32 sors = sors_f32(&p->sors);
+
+    si (c->genus == PUGNA_SPORA)
+    {
+        _creaturae_motum_ponere(c, PUGNA_AMBULAT);
+        c->mora = m->spora_mora + sors * m->spora_mora_varia;
+        redde;
+    }
+    _creaturae_motum_ponere(c, PUGNA_QUIESCIT);
+    c->mora = m->limax_mora + sors * m->limax_mora_varia;
+}
+
 i32
 pugna_creaturam_addere (
                   Pugna* pugna,
@@ -899,11 +995,10 @@ pugna_creaturam_addere (
         c->x       = x;
         c->z       = z;
         c->ante_z  = 1.0f;
-        c->vita   = scala > 0.9f ? mores->limax_vita
-            : mores->limax_vita_parva;
-        c->mora   = mores->limax_mora * 0.5f
-            + sors_f32(&pugna->sors) * mores->limax_mora_varia;
-        _creaturae_motum_ponere(c, PUGNA_QUIESCIT);
+        c->vita   = genus == PUGNA_SPORA ? mores->spora_vita
+            : (scala > 0.9f ? mores->limax_vita
+                : mores->limax_vita_parva);
+        _quiescere(pugna, mores, c);
         redde k;
     }
     redde PUGNA_NEMO;
@@ -966,16 +1061,6 @@ _oppugnantes (
         }
     }
     redde numerus;
-}
-
-interior vacuum
-_quiescere (
-                  Pugna* p,
-    constans PugnaMores* m,
-          PugnaCreatura* c)
-{
-    _creaturae_motum_ponere(c, PUGNA_QUIESCIT);
-    c->mora = m->limax_mora + sors_f32(&p->sors) * m->limax_mora_varia;
 }
 
 interior vacuum
@@ -1049,9 +1134,110 @@ _impetu_tangere (
         si (l < tactus)
         {
             c->tetigit = VERUM;
-            _athletam_laedere(p, m, k, m->limax_damnum, x, z);
+            _athletam_laedere(p, m, k, c->genus == PUGNA_SPORA
+                ? m->spora_damnum : m->limax_damnum, x, z);
         }
     }
+}
+
+/* numeri impetus secundum genus */
+nomen structura {
+    f32 admonitio;
+    f32 tempus;
+    f32 iter;
+    f32 quies;
+    f32 laesa;
+} Impetus;
+
+interior Impetus
+_impetus (
+    constans PugnaMores* m,
+             PugnaGenus  genus)
+{
+    Impetus i;
+        b32 spora = genus == PUGNA_SPORA;
+
+    i.admonitio  = spora ? m->spora_admonitio : m->limax_admonitio;
+    i.tempus     = spora ? m->spora_impetus : m->limax_impetus;
+    i.iter =
+        spora ? m->spora_impetus_iter : m->limax_impetus_iter;
+    i.quies = spora ? m->spora_quies : m->limax_quies;
+    i.laesa = spora ? m->spora_laesa : m->limax_laesa;
+    redde i;
+}
+
+interior b32
+_oppugnare_licet (
+         constans Pugna* p,
+    constans PugnaMores* m)
+{
+    redde m->oppugnantes > ZEPHYRUM
+        && _oppugnantes(p) < (i32)m->oppugnantes;
+}
+
+/* spora in anulo circumit donec oppugnare liceat; sola fugit. (ad_x,
+ * ad_z) ad hostem,  distantia */
+interior vacuum
+_sporam_ambulare (
+                  Pugna* p,
+    constans PugnaMores* m,
+                    i32  index,
+                    f32  ad_x,
+                    f32  ad_z,
+                    f32  l,
+                    f32  dt)
+{
+    PugnaCreatura* c      = &p->creaturae[index];
+              f32  gyrus  = c->id % II ? 1.0f : -1.0f;
+              f32  ante   = 0.0f;
+              f32  latus  = 0.45f;
+              f32  x;
+              f32  z;
+
+    si (   m->spora_timida && pugna_vivae(p) == I
+        && p->id_proximum > I)
+    {
+        /* a muro ad medium flectit, ne in angulo haereat */
+        x = -ad_x - 0.9f * c->x / (p->latitudo * 0.5f)
+            - ad_z * gyrus * 0.4f;
+        z = -ad_z - 0.9f * c->z / (p->profunditas * 0.5f)
+            + ad_x * gyrus * 0.4f;
+        si (c->motus != PUGNA_TIMET)
+        {
+            _creaturae_motum_ponere(c, PUGNA_TIMET);
+        }
+        si (_normare(&x, &z, NIHIL))
+        {
+            _convertere(&c->ante_x, &c->ante_z, x, z, 9.0f, dt);
+        }
+        c->vx = c->ante_x * m->spora_timoris_celeritas;
+        c->vz = c->ante_z * m->spora_timoris_celeritas;
+        redde;
+    }
+    _convertere(&c->ante_x, &c->ante_z, ad_x, ad_z, 7.0f, dt);
+    c->mora -= dt;
+    si (   l < m->spora_ulterior + 0.2f && c->mora <= 0.0f
+        && _oppugnare_licet(p, m))
+    {
+        c->vx = 0.0f;
+        c->vz = 0.0f;
+        _creaturae_motum_ponere(c, PUGNA_ADMONET);
+        _creatura_nuntiat(p, PUGNA_EVENTUS_ADMONET, index, 0.0f);
+        redde;
+    }
+    si (l > m->spora_ulterior)
+    {
+        ante   = 1.0f;
+        latus  = 0.35f;
+    }
+    alioquin si (l < m->spora_propior)
+    {
+        ante = -0.7f;
+    }
+    x      = ad_x * ante - ad_z * gyrus * latus;
+    z      = ad_z * ante + ad_x * gyrus * latus;
+    c->vx  = x * m->spora_celeritas;
+    c->vz  = z * m->spora_celeritas;
 }
 
 interior vacuum
@@ -1061,12 +1247,13 @@ _creaturam_gradi (
                     i32  index,
                     f32  dt)
 {
-    PugnaCreatura* c       = &p->creaturae[index];
-              f32  ad_x    = c->ante_x;
-              f32  ad_z    = c->ante_z;
-              f32  l       = 0.0f;
-              b32  hostis  = _hostis(p, c, &ad_x, &ad_z, &l);
-              b32  agit    = FALSUM;     /* motum ipsa regit */
+    PugnaCreatura* c        = &p->creaturae[index];
+              f32  ad_x     = c->ante_x;
+              f32  ad_z     = c->ante_z;
+              f32  l        = 0.0f;
+              b32  hostis   = _hostis(p, c, &ad_x, &ad_z, &l);
+              b32  agit     = FALSUM;     /* motum ipsa regit */
+          Impetus  impetus  = _impetus(m, c->genus);
               b32  solum;
 
     c->candor = _maximum(c->candor - dt, 0.0f);
@@ -1089,8 +1276,7 @@ _creaturam_gradi (
             _convertere(&c->ante_x, &c->ante_z, ad_x, ad_z, 5.0f, dt);
             si (   l < m->limax_conspectus
                 && c->mora < m->limax_mora * 0.6f
-                && _oppugnantes(p) < (i32)_maximum(
-                    (f32)m->oppugnantes, 0.0f))
+                && _oppugnare_licet(p, m))
             {
                 _creaturae_motum_ponere(c, PUGNA_ADMONET);
                 _creatura_nuntiat(p, PUGNA_EVENTUS_ADMONET, index,
@@ -1099,6 +1285,14 @@ _creaturam_gradi (
             alioquin si (c->mora <= 0.0f)
             {
                 _creaturae_motum_ponere(c, PUGNA_COMPRIMITUR);
+            }
+            frange;
+        casus PUGNA_AMBULAT:
+        casus PUGNA_TIMET:
+            si (hostis)
+            {
+                _sporam_ambulare(p, m, index, ad_x, ad_z, l, dt);
+                agit = c->motus != PUGNA_ADMONET;
             }
             frange;
         casus PUGNA_COMPRIMITUR:
@@ -1126,12 +1320,12 @@ _creaturam_gradi (
             }
             frange;
         casus PUGNA_ADMONET:
-            si (hostis && c->tempus < m->limax_admonitio * PARS_SEQUENS)
+            si (hostis && c->tempus < impetus.admonitio * PARS_SEQUENS)
             {
                 _convertere(&c->ante_x, &c->ante_z, ad_x, ad_z, 10.0f,
                     dt);
             }
-            si (c->tempus >= m->limax_admonitio)
+            si (c->tempus >= impetus.admonitio)
             {
                 _creaturae_motum_ponere(c, PUGNA_IRRUIT);
                 c->tetigit = FALSUM;
@@ -1141,13 +1335,12 @@ _creaturam_gradi (
             frange;
         casus PUGNA_IRRUIT:
         {
-            f32 celeritas = m->limax_impetus_iter
-                / _maximum(m->limax_impetus, dt);
+            f32 celeritas = impetus.iter / _maximum(impetus.tempus, dt);
 
             agit   = VERUM;
             c->vx  = c->ante_x * celeritas;
             c->vz  = c->ante_z * celeritas;
-            si (c->tempus >= m->limax_impetus)
+            si (c->tempus >= impetus.tempus)
             {
                 c->vx = 0.0f;
                 c->vz = 0.0f;
@@ -1156,15 +1349,16 @@ _creaturam_gradi (
             frange;
         }
         casus PUGNA_RESPIRAT:
-            si (c->tempus >= m->limax_quies)
+            si (c->tempus >= impetus.quies)
             {
                 _quiescere(p, m, c);
             }
             frange;
         casus PUGNA_DOLET:
-            si (c->tempus >= m->limax_laesa && c->y <= 0.001f)
+            si (c->tempus >= impetus.laesa && c->y <= 0.001f)
             {
-                _creaturae_motum_ponere(c, PUGNA_QUIESCIT);
+                _creaturae_motum_ponere(c, c->genus == PUGNA_SPORA
+                    ? PUGNA_AMBULAT : PUGNA_QUIESCIT);
                 c->mora = _maximum(c->mora, 0.3f);
             }
             frange;
@@ -1364,18 +1558,28 @@ _locus_liber (
     redde VERUM;
 }
 
-/* unda n habet n limaces */
+/* unda impar limaces, par sporas (et inde a quarta limaces quoque)
+ * fert; sine sporis unda n habet n limaces */
 interior vacuum
 _undam_mittere (
                   Pugna* p,
     constans PugnaMores* m)
 {
+    i32 limaces;
+    i32 sporae = ZEPHYRUM;
     i32 k;
 
     p->unda++;
+    limaces = p->unda;
+    si (m->sporarum > ZEPHYRUM)
+    {
+        sporae   = p->unda % II ? ZEPHYRUM : (i32)m->sporarum;
+        limaces  = p->unda % II ? (p->unda + I) / II : p->unda / II - I;
+    }
     _nuntiare(p, PUGNA_EVENTUS_UNDA, ZEPHYRUM, 0.0f, 0.0f, 0.0f, 0.0f,
         1.0f, (f32)p->unda);
-    per (k = ZEPHYRUM; k < p->unda && k < PUGNA_CREATURAE / II; k++)
+    per (k = ZEPHYRUM; k < limaces + sporae
+        && k < PUGNA_CREATURAE / II; k++)
     {
         i32 conatus;
         i32 nova;
@@ -1391,10 +1595,11 @@ _undam_mittere (
                 frange;
             }
         }
-        nova = pugna_creaturam_addere(p, m, PUGNA_LIMAX, 1.0f, x, z);
+        nova = pugna_creaturam_addere(p, m, k < limaces ? PUGNA_LIMAX
+            : PUGNA_SPORA, k < limaces ? 1.0f : SPORAE_SCALA, x, z);
         si (nova != PUGNA_NEMO)
         {
-            p->creaturae[nova].y = NATALIS_ALTITUDO + (f32)k * 1.5f;
+            p->creaturae[nova].y = NATALIS_ALTITUDO + (f32)k;
             _creaturae_motum_ponere(&p->creaturae[nova],
                 PUGNA_NASCITUR);
         }
@@ -1541,6 +1746,7 @@ pugna_gradi (
         }
     }
     _corpora_separare(pugna, mores);
+    _dona_curare(pugna, mores, dt);
     _undas_curare(pugna, mores, dt);
 }
 
@@ -1608,6 +1814,16 @@ pugna_signatura (
         _miscere_fractum(&summa, c->tempus);
         _miscere_numerum(&summa, (i32)c->motus);
         _miscere_numerum(&summa, (i32)c->vita);
+    }
+    per (k = ZEPHYRUM; k < PUGNA_DONA; k++)
+    {
+        si (pugna->dona[k].adest)
+        {
+            _miscere_numerum(&summa, k);
+            _miscere_fractum(&summa, pugna->dona[k].x);
+            _miscere_fractum(&summa, pugna->dona[k].z);
+            _miscere_fractum(&summa, pugna->dona[k].tempus);
+        }
     }
     redde summa;
 }

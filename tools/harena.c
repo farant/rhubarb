@@ -66,7 +66,7 @@ externus constans ProvenientiaRelatio provenientia_harena;
 #define ROGATIONUM_VIA        "build/harena/portus.txt"
 #define NUMERORUM_VIA         "build/harena/numeri.volumen"
 #define COLLECTIO             "assets__harena"
-#define LIMACIS_VIA           "plastica/figurae/limax.stml"
+#define BESTIARUM_VIAE        "plastica/figurae"
 #define GRADUS_PER_SECUNDAM   LX
 #define GRADUS_PER_QUADRUM    V
 #define TABULAE_LATITUDO      320u
@@ -1274,6 +1274,7 @@ _ludere (
     constans Optiones* o)
 {
     StatuaFructus personae[HARENAE_PERSONAE];
+           chorda bestiae[PUGNA_GENERA];
 
     si (   !passus_fixus_initiare(&cursus->passus, XVI)
         || (o->capturae && !passus_fixus_capturas_legere(
@@ -1298,8 +1299,12 @@ _ludere (
     }
     _numeros_aperire(cursus, o);
     _personas_legere(cursus, o, personae);
+    bestiae[PUGNA_LIMAX] = filum_legere_totum(BESTIARUM_VIAE
+        "/limax.stml", cursus->piscina);
+    bestiae[PUGNA_SPORA] = filum_legere_totum(BESTIARUM_VIAE
+        "/spora.stml", cursus->piscina);
     cursus->pictura = harena_pictura_creare(cursus->piscina, personae,
-        filum_legere_totum(LIMACIS_VIA, cursus->piscina));
+        bestiae);
     cursus->scriptura = tabula_pixelorum_creare_nuda(cursus->piscina,
         TABULAE_LATITUDO, TABULAE_ALTITUDO);
     cursus->inscribitur = o->inscribe && harena_acta_creare(
@@ -1308,7 +1313,7 @@ _ludere (
     {
         fprintf(stderr,
             "harena: cannot build the room (is %s there?)\n",
-            LIMACIS_VIA);
+            BESTIARUM_VIAE);
         (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
         redde I;
     }

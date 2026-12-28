@@ -273,6 +273,114 @@ _sectio_limax (
 }
 
 interior vacuum
+_sectio_spora (
+    CredoContextus* c)
+{
+            Pugna p;
+       PugnaMores m;
+    PugnaVoluntas quies      = _voluntas(0.0f, 0.0f, FALSUM, FALSUM,
+        FALSUM);
+              i32 gradus;
+              i32 k;
+              i32 admonitio  = ZEPHYRUM;
+              i32 vulnus     = ZEPHYRUM;
+              i32 simul      = ZEPHYRUM;
+              f32 initium;
+
+    (vacuum)c;
+    CREDO_GRADUS("spora retro nititur, deinde ferit; duae simul summa");
+    _conclave(&p, &m);
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        CREDO_VERUM(pugna_creaturam_addere(&p, &m, PUGNA_SPORA, 0.85f,
+            (f32)k - 2.0f, 4.0f) != PUGNA_NEMO);
+    }
+    per (gradus = I; gradus < DC && !vulnus; gradus++)
+    {
+        i32 oppugnant = ZEPHYRUM;
+
+        pugna_gradi(&p, &m, &quies, PUGNA_DT);
+        per (k = ZEPHYRUM; k < p.eventuum; k++)
+        {
+            si (   p.eventus[k].genus == PUGNA_EVENTUS_ADMONET
+                && !admonitio)
+            {
+                admonitio = gradus;
+            }
+            si (p.eventus[k].genus == PUGNA_EVENTUS_LAEDITUR)
+            {
+                vulnus = gradus;
+            }
+        }
+        per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+        {
+            si (   p.creaturae[k].adest
+                && (p.creaturae[k].motus == PUGNA_ADMONET
+                    || p.creaturae[k].motus == PUGNA_IRRUIT))
+            {
+                oppugnant++;
+            }
+        }
+        simul = oppugnant > simul ? oppugnant : simul;
+    }
+    CREDO_VERUM(admonitio > ZEPHYRUM && vulnus >= admonitio + XXXV);
+    CREDO_AEQUALIS_I32(simul, II);
+
+    CREDO_GRADUS("ultima fugit, sola nata non fugit");
+    _conclave(&p, &m);
+    (vacuum)pugna_creaturam_addere(&p, &m, PUGNA_SPORA, 0.85f, 0.0f,
+        2.0f);
+    pugna_gradi(&p, &m, &quies, PUGNA_DT);
+    CREDO_VERUM(p.creaturae[ZEPHYRUM].motus == PUGNA_AMBULAT);
+    k = pugna_creaturam_addere(&p, &m, PUGNA_SPORA, 0.85f, 1.0f, 2.0f);
+    p.creaturae[k].adest = FALSUM;
+    pugna_gradi(&p, &m, &quies, PUGNA_DT);
+    CREDO_VERUM(p.creaturae[ZEPHYRUM].motus == PUGNA_TIMET);
+    initium = p.creaturae[ZEPHYRUM].z;
+    CREDO_AEQUALIS_I32(_gradus(&p, &m, quies, LX,
+        PUGNA_EVENTUS_ADMONET), ZEPHYRUM);
+    CREDO_VERUM(p.creaturae[ZEPHYRUM].z > initium + 1.0f);
+}
+
+interior vacuum
+_sectio_donum (
+    CredoContextus* c)
+{
+            Pugna p;
+       PugnaMores m;
+    PugnaVoluntas quies = _voluntas(0.0f, 0.0f, FALSUM, FALSUM,
+        FALSUM);
+
+    (vacuum)c;
+    CREDO_GRADUS("mors cor relinquit; vulneratus solus capit");
+    _conclave(&p, &m);
+    m.doni_sors    = 1.0f;
+    m.spora_vita   = I;
+    m.oppugnantes  = ZEPHYRUM;
+    (vacuum)pugna_creaturam_addere(&p, &m, PUGNA_SPORA, 0.85f, 0.0f,
+        1.2f);
+    CREDO_AEQUALIS_I32(_gradus(&p, &m, _voluntas(0.0f, 0.0f, VERUM,
+        FALSUM, FALSUM), XXX, PUGNA_EVENTUS_DONUM), I);
+    CREDO_VERUM(p.dona[ZEPHYRUM].adest);
+    p.athletae[ZEPHYRUM].x = p.dona[ZEPHYRUM].x;
+    p.athletae[ZEPHYRUM].z = p.dona[ZEPHYRUM].z;
+    CREDO_AEQUALIS_I32(_gradus(&p, &m, quies, X,
+        PUGNA_EVENTUS_SANAT), ZEPHYRUM);
+    p.athletae[ZEPHYRUM].vita = II;
+    CREDO_AEQUALIS_I32(_gradus(&p, &m, quies, X,
+        PUGNA_EVENTUS_SANAT), I);
+    CREDO_AEQUALIS_S32(p.athletae[ZEPHYRUM].vita, III);
+    CREDO_FALSUM(p.dona[ZEPHYRUM].adest);
+
+    CREDO_GRADUS("cor neglectum evanescit; sors nulla nihil dat");
+    p.dona[ZEPHYRUM].adest   = VERUM;
+    p.dona[ZEPHYRUM].x       = 5.0f;
+    p.dona[ZEPHYRUM].tempus  = 0.5f;
+    (vacuum)_gradus(&p, &m, quies, XL, PUGNA_EVENTUS_SANAT);
+    CREDO_FALSUM(p.dona[ZEPHYRUM].adest);
+}
+
+interior vacuum
 _sectio_cursus (
     CredoContextus* c)
 {
@@ -310,7 +418,7 @@ _sectio_cursus (
         }
     }
     CREDO_VERUM(p.exitus == PUGNA_VICTA);
-    CREDO_AEQUALIS_I32(undae, III);
+    CREDO_AEQUALIS_I32(undae, IV);
 
     CREDO_GRADUS("cursus idem idem dat, in omni machina");
     CREDO_AEQUALIS_I32(discrimen, ZEPHYRUM);
@@ -350,6 +458,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "motus", _sectio_motus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ictus", _sectio_ictus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "limax", _sectio_limax, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "spora", _sectio_spora, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "donum", _sectio_donum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cursus", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "constitutio", _sectio_constitutio, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
