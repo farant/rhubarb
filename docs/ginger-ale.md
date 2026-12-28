@@ -270,7 +270,7 @@ Models made by code from a few parameters, a seed and a season.
 | `genitor_acer` | Sugar maples. | `genitor_acer()` |
 | `genitor_betula` | White birches, yellow birches, and birches growing on rock. | `genitor_betula()` |
 | `genitor_cautes` | A granite outcrop carved as one solid mass. | `genitor_cautes()` |
-| `genitor_conifera` | Red spruces and white pines. | `genitor_picea()` |
+| `genitor_conifera` | Red spruces, white pines, and balsam firs (upright or wind-stunted). | `genitor_picea()` |
 | `genitor_electa` | The folder of saved favourites of a generator. | `genitor_electa_servare(radix, &electum, clavis)` |
 | `genitor_electum` | One saved favourite: parameters and seed as a file. | `genitor_electum_legere(&index, textus, piscina, &electum, causa)` |
 | `genitor_granitum` | A block that shows the granite surface. | `genitor_granitum()` |

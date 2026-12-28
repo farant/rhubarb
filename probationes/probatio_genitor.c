@@ -3412,6 +3412,46 @@ _sectio_cautes (
     piscina_destruere(piscina);
 }
 
+/* partes duarum materiarum supra altitudinem datam: x minima et
+ * maxima (0, 0 si nullae) */
+interior vacuum
+_partes_in_latus (
+    constans Statua* s,
+                s32  materia_a,
+                s32  materia_b,
+                f32  supra,
+                f32* sinistrum,
+                f32* dextrum)
+{
+    i32 p;
+    i32 k;
+
+    *sinistrum  = 0.0f;
+    *dextrum    = 0.0f;
+    per (p = ZEPHYRUM; p < s->partium; p++)
+    {
+        si (   s->partes[p].materia != materia_a
+            && s->partes[p].materia != materia_b)
+        {
+            perge;
+        }
+        per (k = ZEPHYRUM; k < s->partes[p].indicum; k++)
+        {
+            constans f32* v = s->positiones
+                + s->indices[s->partes[p].index_primus + k] * III;
+
+            si (v[I] < supra)
+            {
+                perge;
+            }
+            *sinistrum  = v[ZEPHYRUM] < *sinistrum ? v[ZEPHYRUM]
+                : *sinistrum;
+            *dextrum    = v[ZEPHYRUM] > *dextrum ? v[ZEPHYRUM]
+                : *dextrum;
+        }
+    }
+}
+
 /* quod piceae et pino commune est: mensurae contra aetatem,
  * aperturam et scalam; statua determinata in mensuris suis; semper
  * virens (acus per annum eaedem numero, lignum idem, hiems
@@ -3573,8 +3613,14 @@ interior vacuum
 _sectio_conifera (
     CredoContextus* c)
 {
-           constans Genitor* picea    = genitor_picea();
-           constans Genitor* pinus    = genitor_pinus();
+           constans Genitor* picea = genitor_picea();
+           constans Genitor* pinus = genitor_pinus();
+           constans Genitor* abies = genitor_abies();
+                        s32  ventus;
+    GenitorConiferaMensurae  m_abietis;
+    GenitorConiferaMensurae  m_venti;
+                        f32  sinistrum;
+                        f32  dextrum;
                     Piscina* piscina  = _piscina();
              GenitorPetitio  p;
     GenitorConiferaMensurae  m_piceae;
@@ -3589,9 +3635,12 @@ _sectio_conifera (
     CREDO_VERUM (genitores_invenire(&index_domus, "picea") == picea);
     CREDO_VERUM (genitores_invenire(&index_domus, "pinus") == pinus);
     CREDO_VERUM (picea != pinus);
+    CREDO_VERUM (genitores_invenire(&index_domus, "abies") == abies);
+    CREDO_VERUM (abies != picea && abies != pinus);
 
     _coniferam_probare(picea, genitor_picea_mensurae, "squamae");
     _coniferam_probare(pinus, genitor_pinus_mensurae, "iuga");
+    _coniferam_probare(abies, genitor_abies_mensurae, "vesiculae");
 
     CREDO_GRADUS("genera: pinus altior, picea angustior");
     genitor_petitio_ordinaria(picea, &p);
@@ -3651,6 +3700,95 @@ _sectio_conifera (
         genitor_parametrum_invenire(pinus, "folia_densitas"), 1.5f));
     b = genitor_gignere(pinus, &p, piscina);
     CREDO_VERUM (_folia(b) > _folia(a));
+
+    CREDO_GRADUS("abies: minor et angustior quam picea");
+    ventus = genitor_parametrum_invenire(abies, "ventus");
+    CREDO_NECESSE (ventus >= ZEPHYRUM);
+    genitor_petitio_ordinaria(picea, &p);
+    genitor_picea_mensurae(&p, &m_piceae);
+    genitor_petitio_ordinaria(abies, &p);
+    genitor_abies_mensurae(&p, &m_abietis);
+    CREDO_VERUM (m_abietis.altitudo < m_piceae.altitudo);
+    CREDO_VERUM (m_abietis.coma_radius < m_piceae.coma_radius);
+    CREDO_F32_PROXIMUS (p.valores[ventus], 0.0f, 0.0001f);
+
+    CREDO_GRADUS("abies: ventus arborem premit, tapes crescit");
+    CREDO_VERUM (genitor_valorem_ponere(abies, &p, ventus, 0.5f));
+    genitor_abies_mensurae(&p, &m_venti);
+    CREDO_VERUM (m_venti.altitudo < m_abietis.altitudo * 0.7f);
+    CREDO_VERUM (m_venti.altitudo > m_abietis.altitudo * 0.3f);
+    CREDO_F32_PROXIMUS (m_venti.coma_initium, 0.0f, 0.0001f);
+    CREDO_VERUM (genitor_valorem_ponere(abies, &p, ventus, 1.0f));
+    genitor_abies_mensurae(&p, &m_venti);
+    /* tapes: humilior quam persona (II), latior quam alta */
+    CREDO_VERUM (m_venti.altitudo < 2.0f);
+    CREDO_VERUM (m_venti.altitudo > 0.8f);
+    CREDO_VERUM (m_venti.coma_radius > m_venti.altitudo * 0.8f);
+    CREDO_VERUM (m_venti.radius_trunci
+        < m_abietis.radius_trunci * 0.6f);
+    b = genitor_gignere(abies, &p, piscina);
+    CREDO_NECESSE (b != NIHIL);
+    CREDO_VERUM (_summum_materiae(b, CORTEX) < 2.0f);
+    _fines_foliorum(b, &imum_a, &radius);
+    CREDO_VERUM (radius > m_venti.altitudo);
+    CREDO_VERUM (radius < m_venti.coma_radius * 1.8f);
+    /* apex mortuus: folia infra apicem trunci manent */
+    CREDO_VERUM (_summum_materiae(b, FOLIA_CLARA)
+        < _summum_materiae(b, CORTEX));
+    CREDO_VERUM (_summum_materiae(b, FOLIA_OBSCURA)
+        < _summum_materiae(b, CORTEX));
+
+    CREDO_GRADUS("abies: vexillum in latus tutum (+x)");
+    genitor_petitio_ordinaria(abies, &p);
+    p.semen  = VII;
+    a        = genitor_gignere(abies, &p, piscina);
+    CREDO_NECESSE (a != NIHIL);
+    _partes_in_latus(a, FOLIA_CLARA, FOLIA_OBSCURA, 2.0f, &sinistrum,
+        &dextrum);
+    /* sine vento: coma circa truncum aequa, sine stipitibus supra
+     * comae initium in arbore campi */
+    CREDO_VERUM (dextrum < -sinistrum * 1.5f);
+    CREDO_VERUM (-sinistrum < dextrum * 1.5f);
+    CREDO_VERUM (genitor_valorem_ponere(abies, &p, ventus, 0.6f));
+    genitor_abies_mensurae(&p, &m_venti);
+    b = genitor_gignere(abies, &p, piscina);
+    CREDO_NECESSE (b != NIHIL);
+    CREDO_VERUM (_statuae_aequales(b,
+        genitor_gignere(abies, &p, piscina)));
+    _partes_in_latus(b, FOLIA_CLARA, FOLIA_OBSCURA, 1.8f, &sinistrum,
+        &dextrum);
+    CREDO_VERUM (dextrum > 1.0f);
+    CREDO_VERUM (dextrum > -sinistrum * 2.0f);
+    /* stipites nudi in latere venti */
+    CREDO_VERUM (_triangula_materiae(b, VIRGAE) > ZEPHYRUM);
+    CREDO_VERUM (_summum_materiae(b, CORTEX)
+        > m_venti.altitudo * 0.85f);
+    /* tapes sub nive: folia humi latiora quam conus */
+    _fines_foliorum(b, &imum_a, &radius);
+    CREDO_VERUM (imum_a < 0.6f);
+    CREDO_VERUM (radius > 1.2f);
+    /* semper virens etiam cum vento */
+    p.tempus_anni  = GENITOR_HIEMS;
+    a              = genitor_gignere(abies, &p, piscina);
+    CREDO_NECESSE (a != NIHIL);
+    CREDO_VERUM (memcmp(a->positiones, b->positiones,
+        (memoriae_index)b->verticum * III * magnitudo(f32))
+        == ZEPHYRUM);
+
+    CREDO_GRADUS("abies: truncus a vento inclinatur, apex nudus");
+    genitor_petitio_ordinaria(abies, &p);
+    p.semen = VII;
+    CREDO_VERUM (genitor_valorem_ponere(abies, &p, ventus, 0.8f));
+    genitor_abies_mensurae(&p, &m_venti);
+    b = genitor_gignere(abies, &p, piscina);
+    CREDO_NECESSE (b != NIHIL);
+    _partes_in_latus(b, CORTEX, CORTEX, m_venti.altitudo * 0.9f,
+        &sinistrum, &dextrum);
+    CREDO_VERUM (dextrum > m_venti.altitudo * 0.15f);
+    CREDO_VERUM (_summum_materiae(b, FOLIA_CLARA)
+        < m_venti.altitudo * 0.82f);
+    CREDO_VERUM (_summum_materiae(b, FOLIA_OBSCURA)
+        < m_venti.altitudo * 0.82f);
     piscina_destruere(piscina);
 }
 

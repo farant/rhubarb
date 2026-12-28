@@ -1,7 +1,7 @@
 /*
- * genitor_conifera.h - arbores coniferae: picea rubens et pinus
- * strobus (genitor.h). Duo genitores, machinatio communis (truncus,
- * cortex, stipites mortui, tempora anni).
+ * genitor_conifera.h - arbores coniferae: picea rubens, pinus
+ * strobus et abies balsamea (genitor.h). Tres genitores, machinatio
+ * communis (truncus, cortex, stipites mortui, tempora anni).
  *
  * PICEA RUBENS ("picea"): conus angustus et densus. Rami in ORDINIBUS
  * circa truncum; quisque ramus FRONS una est (lamina acuum crassa):
@@ -16,6 +16,15 @@
  * Iuvenis conus regularis; vetus coma inaequalis, rami summi longi
  * in unam partem ("vexillum"). Cortex iuveni levis cinereo-viridis,
  * veteri in iuga lata obscura fissus.
+ *
+ * ABIES BALSAMEA ("abies"): conus rectus acutus, ordines crebri et
+ * aequi, rami fere plani; acus obscurae paulum caeruleae; cortex
+ * levis cinereus vesiculis resinae. Minor quam picea. Parametrum
+ * VENTUS (0 .. 1) eam ad limitem arborum ducit: arbor humilis,
+ * truncus inclinatus, rami in latere venti perempti ("vexillum"),
+ * tapes ramorum longorum humi (sub nive tutus); vento summo tapes
+ * fere solus, minor quam persona. Ventus ad +x flat: qui arborem
+ * ponit eam gyrat.
  *
  * AETAS et APERTURA (0 .. 1) ut in genitor_acer.h: terra eas petit.
  *
@@ -48,6 +57,9 @@ genitor_picea (vacuum);
 constans Genitor*
 genitor_pinus (vacuum);
 
+constans Genitor*
+genitor_abies (vacuum);
+
 /*
  * mensuras arboris ex petitione computare (truncus solidus in tabula
  * gressus, spatium inter arbores). Valores petitionis intra fines
@@ -56,6 +68,12 @@ genitor_pinus (vacuum);
  */
 vacuum
 genitor_picea_mensurae (
+        constans GenitorPetitio* petitio,
+        GenitorConiferaMensurae* mensurae);
+
+/* cum vento coma_radius tapetem tegit et coma_initium ad 0 it */
+vacuum
+genitor_abies_mensurae (
         constans GenitorPetitio* petitio,
         GenitorConiferaMensurae* mensurae);
 

@@ -23,7 +23,8 @@ hic_manens constans GenitorNominator ORDINARII[] = {
     genitor_picea,
     genitor_pinus,
     genitor_betula_lutea,
-    genitor_betula_in_saxo
+    genitor_betula_in_saxo,
+    genitor_abies
 };
 
 b32
