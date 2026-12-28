@@ -1186,8 +1186,8 @@ _super_saxum_gignere (
     /* SEDES: prope medium, in summo saxi */
     /* z ANTE x trahitur: ordo argumentorum in C liber est, et MSVC
      * et gcc hunc sequebantur */
-    sedes_z  = _inter(&o.radices, -0.15f, 0.15f);
-    sedes_x  = _inter(&o.radices, -0.15f, 0.15f);
+    sedes_z = _inter(&o.radices, -0.15f, 0.15f);
+    sedes_x = _inter(&o.radices, -0.15f, 0.15f);
     si (!_rupis_superficies(&rupes, sedes_x, sedes_z, &sedes, &normalis)
         && !_rupis_superficies(&rupes, 0.0f, 0.0f, &sedes, &normalis))
     {

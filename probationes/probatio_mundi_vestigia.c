@@ -21,9 +21,9 @@
 #define VIA_AUREA  "probationes/fixa/mundi_vestigia.txt"
 
 nomen structura {
-            chorda  aurea;
-               i32  positio;   /* linea proxima: ordo idem est */
-               i32  visa;
+            chorda aurea;
+               i32 positio;   /* linea proxima: ordo idem est */
+               i32 visa;
 } Audita;
 
 /* linea exspectata plagulae et linea computata octetim eaedem */
@@ -90,7 +90,9 @@ _sectio_usus (
     auditor.vestigium = _audire;
     CREDO_FALSUM(mundi_vestigia_computare("ignota", &auditor));
     CREDO_AEQUALIS_I32(audita.visa, ZEPHYRUM);
-    per (k = ZEPHYRUM; mundi_vestigiorum_sectio(k); k++) {}
+    per (k = ZEPHYRUM; mundi_vestigiorum_sectio(k); k++)
+    {
+    }
     CREDO_AEQUALIS_I32(k, VII);
 }
 

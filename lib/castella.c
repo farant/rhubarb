@@ -92,8 +92,9 @@ _linguae_dimidium (
     constans CastellaSolum* g,
                        f64  u)
 {
-    f64 latitudo  = 0.62 + 0.10 * mathematica_sinus(u * 0.09 + g->phasis_a);
-    f64 acumen    = 1.0;
+    f64 latitudo = 0.62 + 0.10 * mathematica_sinus(u * 0.09
+        + g->phasis_a);
+    f64 acumen = 1.0;
 
     si (u > 0.0)
     {
@@ -768,7 +769,8 @@ _consilia_facere (
                         f64 c = mathematica_cosinus((f64)i / 8.0
                             * PI_NUMERUS);
                         f64 u = -4.0 - (g->apex * 0.9 - 4.0)
-                            * mathematica_sinus((f64)i / 8.0 * PI_NUMERUS);
+                            * mathematica_sinus((f64)i
+                                / 8.0 * PI_NUMERUS);
                                f64 v = _linguae_dimidium(g, u) - 2.5;
                         MuriVertex p;
 
