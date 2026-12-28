@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2201 questions in 532 units · quomodo 1183 · quid 321 · cur 305 · possumne 392</p>
+<p class="nota">2207 questions in 533 units · quomodo 1186 · quid 321 · cur 306 · possumne 394</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -46,7 +46,7 @@
 <li><a href="#anulus">anulus</a> <span class="nota">8</span></li>
 <li><a href="#apns">apns</a> <span class="nota">2</span></li>
 <li><a href="#apns_mittens">apns_mittens</a> <span class="nota">3</span></li>
-<li><a href="#arboretum">arboretum</a> <span class="nota">4</span></li>
+<li><a href="#arboretum">arboretum</a> <span class="nota">6</span></li>
 <li><a href="#arca">arca</a> <span class="nota">4</span></li>
 <li><a href="#arca_anulus">arca_anulus</a> <span class="nota">3</span></li>
 <li><a href="#arca_forma">arca_forma</a> <span class="nota">3</span></li>
@@ -354,6 +354,7 @@
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
 <li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
 <li><a href="#orbis">orbis</a> <span class="nota">11</span></li>
+<li><a href="#orbis_terrenum">orbis_terrenum</a> <span class="nota">3</span></li>
 <li><a href="#organum">organum</a> <span class="nota">8</span></li>
 <li><a href="#organum_montatio">organum_montatio</a> <span class="nota">7</span></li>
 <li><a href="#pagina">pagina</a> <span class="nota">3</span></li>
@@ -495,7 +496,7 @@
 <li><a href="#tempestivum">tempestivum</a> <span class="nota">3</span></li>
 <li><a href="#tempus">tempus</a> <span class="nota">8</span></li>
 <li><a href="#terminale">terminale</a> <span class="nota">11</span></li>
-<li><a href="#terrenum">terrenum</a> <span class="nota">7</span></li>
+<li><a href="#terrenum">terrenum</a> <span class="nota">8</span></li>
 <li><a href="#terrenum_longinqua">terrenum_longinqua</a> <span class="nota">11</span></li>
 <li><a href="#terrenum_moles">terrenum_moles</a> <span class="nota">2</span></li>
 <li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">1</span></li>
@@ -921,6 +922,10 @@
 <div class="responsum">It makes the varied rock models once and keeps them in the Arboretum. Give them to the tiles with terrenum_tesserae_saxa_ponere.<br><span class="nota">symbolum <code>arboretum_saxa_gignere</code></span></div></li>
 <li id="arboretum-4"><span class="status">cur</span>why does every season have the same number of tree models?
 <div class="responsum">Terrain tiles remember a tree by the number of its model. With equal counts the same number is the same tree in another season, so nothing has to be planted again.<br><span class="nota">symbolum <code>arboretum_genus_gignere</code></span></div></li>
+<li id="arboretum-5"><span class="status">quomodo</span>how do I add a new tree or shrub species to a game?
+<div class="responsum">Append one entry to the game's ArboretumSpecies table: name, generator, number of ages, seasons, and where it grows. Its place in the table is its number, so add at the end. The table goes to arboretum_initiare (models) and arboretum_regioni_dare (where they stand). The header arboretum.h has the steps.<br><span class="nota">symbolum <code>arboretum_initiare</code> <code>arboretum_regioni_dare</code> <code>ArboretumSpecies</code> <code>TerrenumSedes</code> · via <a href="../lib/ambulator_silva.c"><code>lib/ambulator_silva.c</code></a></span></div></li>
+<li id="arboretum-6"><span class="status">possumne</span>can I plant grass, heath or reeds outside the forest?
+<div class="responsum">Yes. Give the species a seat with TERRENUM_CRESCIT_COPIA and the share of open cells it fills. aqua_supra and aqua_infra limit it by height over the water; negative values let it stand in the shallows. With truncus 0 the player walks through it.<br><span class="nota">symbolum <code>TERRENUM_CRESCIT_COPIA</code> <code>TerrenumSpecies</code></span></div></li>
 </ol>
 
 <h2 id="arca">arca</h2>
@@ -4974,6 +4979,17 @@
 <div class="responsum">orbis_libram_computare(piscina, aqua, solum) builds two fields per cell. OrbisLibra.aqua is where water stands: each lake, small basin or the sea has ONE flat level, its shore cells carry it too, every other cell has none (ORBIS_AQUA_NULLA); read it with orbis_aquae_planae_in. OrbisLibra.libra is a smooth version that only shapes the ground; read it with orbis_librae_in. The walker gives both to the terrain and the flat one to the renderer as a texture.<br><span class="nota">symbolum <code>orbis_libram_computare</code> <code>orbis_aquae_planae_in</code> <code>orbis_librae_in</code> <code>OrbisLibra</code></span></div></li>
 </ol>
 
+<h2 id="orbis_terrenum">orbis_terrenum</h2>
+<p class="nota"><a href="../include/orbis_terrenum.h"><code>include/orbis_terrenum.h</code></a> · <a href="../lib/orbis_terrenum.interrogationes.stml"><code>lib/orbis_terrenum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="orbis_terrenum-1"><span class="status">quomodo</span>how do I make the generated terrain follow the coarse world?
+<div class="responsum">Make an OrbisMundus and a TerrenumRegio, then call orbis_terrenum_parare. The region then takes its wide height, its lakes and its biomes from the coarse world. Give the region to the tiles after that, and keep the piscina alive as long as the region is read.<br><span class="nota">symbolum <code>orbis_terrenum_parare</code> <code>OrbisTerrenum</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<li id="orbis_terrenum-2"><span class="status">quomodo</span>how do I find a good place to start in a certain biome?
+<div class="responsum">It returns the middle of the cell with the most neighbours of the same biome, and 0 when the island has none of it.<br><span class="nota">symbolum <code>orbis_terrenum_plagam_quaerere</code></span></div></li>
+<li id="orbis_terrenum-3"><span class="status">possumne</span>can I use the terrain without the coarse world?
+<div class="responsum">Yes. Leave this module out. A region works alone, or you fill regio.fundamentum and regio.loca with functions of your own.<br><span class="nota">symbolum <code>TerrenumFundamentum</code> <code>TerrenumLoca</code> · via <a href="../include/terrenum.h"><code>include/terrenum.h</code></a></span></div></li>
+</ol>
+
 <h2 id="organum">organum</h2>
 <p class="nota"><a href="../include/organum.h"><code>include/organum.h</code></a> · <a href="../lib/organum.interrogationes.stml"><code>lib/organum.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -6898,6 +6914,8 @@
 <div class="responsum">Set TerrenumRegio.loca: pondera is a pure function that fills up to TERRENUM_LOCI_MAXIMI weights (0 to 1) for a point, flexus bends the borders by that many units. Then call terrenum_minorem_loci_addere(regio, TERRENUM_LOCUS_ALPINA, k) for each place index k your function fills. Where weight k is 1 that recipe alone shapes and colours the ground; between places heights and colours blend. Without a host function such a recipe is nowhere.<br><span class="nota">symbolum <code>TerrenumLoca</code> <code>terrenum_minorem_loci_addere</code> <code>terrenum_pondera</code></span></div></li>
 <li id="terrenum-7"><span class="status">quomodo</span>how do I ask what the water level is at a point when lakes sit at different heights?
 <div class="responsum">terrenum_aqua_loci(regio, x, z): regio.aqua, or the value of TerrenumFundamentum.aqua when the host set it (flat per lake; -1000 where no water stands). Rules should not compare raw heights with it: terrenum_altitudo_regulae already returns a height measured against local water and expressed against regio.aqua.<br><span class="nota">symbolum <code>terrenum_aqua_loci</code> <code>TerrenumFundamentum</code> <code>terrenum_altitudo_regulae</code></span></div></li>
+<li id="terrenum-8"><span class="status">cur</span>why does my generated terrain have no trees?
+<div class="responsum">terrenum_regio knows no species. Add the game's own with terrenum_speciem_addere, or a whole table with arboretum_regioni_dare, before the region is given to the tiles. terrenum_species(regio, res.arbor) then tells what a tree is.<br><span class="nota">symbolum <code>terrenum_speciem_addere</code> <code>terrenum_species</code></span></div></li>
 </ol>
 
 <h2 id="terrenum_longinqua">terrenum_longinqua</h2>
@@ -6961,7 +6979,7 @@
 <li id="terrenum_tesserae-7"><span class="status">quomodo</span>how do I keep the rock cladding build off the frame?
 <div class="responsum">Make a job queue with opifices_creare(-1, piscina) (cores minus one worker threads) and give it to the store with terrenum_tesserae_opifices_ponere. Each call of terrenum_tesserae_curare then submits rock jobs (as many at a time as there are workers) and collects the finished ones; the mesh is built on a worker thread, the model and the walk table on the calling thread. The result is the same bytes as without a queue. TerrenumTesseraeNumeri.pendentes counts jobs not yet collected. Destroy the store before the queue. In the walker: -operarii N (0 builds on the frame as before).<br><span class="nota">symbolum <code>terrenum_tesserae_opifices_ponere</code> <code>opifices_creare</code> <code>TerrenumTesseraeNumeri</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 <li id="terrenum_tesserae-8"><span class="status">quomodo</span>how do I replace the terrain's placeholder trees with generated tree models?
-<div class="responsum">Generate a set of tree models ordered young to old and give them to the store with terrenum_tesserae_arbores_ponere(t, TERRENUM_ARBOR_LATA, formae, n) before any chunk is built. The ground model then leaves that kind of tree out; each tree of the terrain takes one of the forms by its age (TerrenumRes.aetas), with a turn and size from its cell. Draw them with terrenum_tesserae_arbores_locatas. The trunk is solid in the walk table with the radius given per form.<br><span class="nota">symbolum <code>terrenum_tesserae_arbores_ponere</code> <code>terrenum_tesserae_arbores_locatas</code> <code>TerrenumArborisForma</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<div class="responsum">Generate a set of tree models ordered young to old and give them to the store with terrenum_tesserae_arbores_ponere(t, species number, formae, n) before any chunk is built. The ground model then leaves that kind of tree out; each tree of the terrain takes one of the forms by its age (TerrenumRes.aetas), with a turn and size from its cell. Draw them with terrenum_tesserae_arbores_locatas. The trunk is solid in the walk table with the radius given per form.<br><span class="nota">symbolum <code>terrenum_tesserae_arbores_ponere</code> <code>terrenum_tesserae_arbores_locatas</code> <code>TerrenumArborisForma</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 <li id="terrenum_tesserae-9"><span class="status">quomodo</span>How do I give forest trees and open-grown trees different shapes?
 <div class="responsum">Give the forms in rows: all forest-grown forms young to old, then all open-grown forms young to old, with terrenum_tesserae_arbores_ponere. Then call terrenum_tesserae_arborum_gradus_ponere(t, genus, 2). Each tree takes its row from how open its spot is (TerrenumRes.apertura) and its form within the row from its age. The number of forms must divide by the number of rows.<br><span class="nota">symbolum <code>terrenum_tesserae_arborum_gradus_ponere</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 </ol>
