@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2239 questions in 546 units · quomodo 1212 · quid 323 · cur 309 · possumne 395</p>
+<p class="nota">2241 questions in 547 units · quomodo 1214 · quid 323 · cur 309 · possumne 395</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -360,6 +360,7 @@
 <li><a href="#orbis_flumen">orbis_flumen</a> <span class="nota">3</span></li>
 <li><a href="#orbis_taenia">orbis_taenia</a> <span class="nota">2</span></li>
 <li><a href="#orbis_terrenum">orbis_terrenum</a> <span class="nota">3</span></li>
+<li><a href="#ordo_cursuum">ordo_cursuum</a> <span class="nota">2</span></li>
 <li><a href="#organum">organum</a> <span class="nota">8</span></li>
 <li><a href="#organum_montatio">organum_montatio</a> <span class="nota">7</span></li>
 <li><a href="#pagina">pagina</a> <span class="nota">3</span></li>
@@ -5052,6 +5053,15 @@
 <div class="responsum">It returns the middle of the cell with the most neighbours of the same biome, and 0 when the island has none of it.<br><span class="nota">symbolum <code>orbis_terrenum_plagam_quaerere</code></span></div></li>
 <li id="orbis_terrenum-3"><span class="status">possumne</span>can I use the terrain without the coarse world?
 <div class="responsum">Yes. Leave this module out. A region works alone, or you fill regio.fundamentum and regio.loca with functions of your own.<br><span class="nota">symbolum <code>TerrenumFundamentum</code> <code>TerrenumLoca</code> · via <a href="../include/terrenum.h"><code>include/terrenum.h</code></a></span></div></li>
+</ol>
+
+<h2 id="ordo_cursuum">ordo_cursuum</h2>
+<p class="nota"><a href="../include/ordo_cursuum.h"><code>include/ordo_cursuum.h</code></a> · <a href="../lib/ordo_cursuum.interrogationes.stml"><code>lib/ordo_cursuum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ordo_cursuum-1"><span class="status">quomodo</span>how do I run tests without colliding with other sessions on this machine?
+<div class="responsum">Put tools/ordo.sh in front of the usual command: tools/ordo.sh ./compile_tests.sh sors. It waits its turn, passes output and exit code through, and the run goes on if your session or ssh connection ends; tools/ordo.sh -sequi N reads it again. tools/ordo.sh -quis says what runs and who waits.<br><span class="nota">symbolum <code>ordo_licet</code> · via <a href="../tools/ordo.sh"><code>tools/ordo.sh</code></a></span></div></li>
+<li id="ordo_cursuum-2"><span class="status">quomodo</span>how does the test queue decide what is heavy?
+<div class="responsum">Only a known test runner with suite names that touch 1 to 20 suites is light. Everything else is heavy and runs alone. Say -levis or -gravis before the command to override. Machine load is never measured.<br><span class="nota">symbolum <code>ordo_pondus_derivare</code></span></div></li>
 </ol>
 
 <h2 id="organum">organum</h2>
