@@ -1,0 +1,13 @@
+<!-- luna - additamentum exemplare saltatoris: gravitas lunaris. Saltus
+     altior et longior, casus lentus.
+
+     bin/saltator -additamentum additamenta/luna.stml -->
+<additamentum titulus="luna" versio="1"
+  descriptio="Moon jumps: higher, longer and slower">
+  <postulatum titulus="saltator" versio="1"/>
+
+  <pone titulus="saltator.saltus.altitudo" valor="5"/>
+  <pone titulus="saltator.saltus.tempus" valor="0.75"/>
+  <pone titulus="saltator.lapsus.gravitas" valor="1"/>
+  <pone titulus="saltator.lapsus.maximus" valor="9"/>
+</additamentum>

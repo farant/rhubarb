@@ -1,0 +1,11 @@
+<interrogationes unitas="saltator_sonus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I replace one of the platformer's computed sounds with a recording?
+    <responsum symbolum="saltator_sonum_aperire">Put
+      saltator_saltus.wav (or _descensus, _nummus, _statio, _damnum,
+      _victoria) in the shared library's soni folder and list it in
+      bibliotheca_rerum.stml with its source and licence. It is used at
+      the next start.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2213 questions in 534 units · quomodo 1191 · quid 321 · cur 306 · possumne 395</p>
+<p class="nota">2227 questions in 543 units · quomodo 1203 · quid 323 · cur 307 · possumne 394</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -108,6 +108,7 @@
 <li><a href="#codex">codex</a> <span class="nota">3</span></li>
 <li><a href="#codificator_a64">codificator_a64</a> <span class="nota">4</span></li>
 <li><a href="#codificator_terminalis">codificator_terminalis</a> <span class="nota">3</span></li>
+<li><a href="#collisio">collisio</a> <span class="nota">3</span></li>
 <li><a href="#colloquia">colloquia</a> <span class="nota">4</span></li>
 <li><a href="#colloquia_visus">colloquia_visus</a> <span class="nota">3</span></li>
 <li><a href="#color">color</a> <span class="nota">7</span></li>
@@ -422,6 +423,14 @@
 <li><a href="#router">router</a> <span class="nota">3</span></li>
 <li><a href="#rubrica">rubrica</a> <span class="nota">3</span></li>
 <li><a href="#runae">runae</a> <span class="nota">7</span></li>
+<li><a href="#saltator_acta">saltator_acta</a> <span class="nota">1</span></li>
+<li><a href="#saltator_campus">saltator_campus</a> <span class="nota">1</span></li>
+<li><a href="#saltator_editio">saltator_editio</a> <span class="nota">3</span></li>
+<li><a href="#saltator_fenestra">saltator_fenestra</a> <span class="nota">1</span></li>
+<li><a href="#saltator_ludus">saltator_ludus</a> <span class="nota">2</span></li>
+<li><a href="#saltator_mores">saltator_mores</a> <span class="nota">1</span></li>
+<li><a href="#saltator_servata">saltator_servata</a> <span class="nota">3</span></li>
+<li><a href="#saltator_sonus">saltator_sonus</a> <span class="nota">1</span></li>
 <li><a href="#sancti">sancti</a> <span class="nota">4</span></li>
 <li><a href="#sancti_canon">sancti_canon</a> <span class="nota">1</span></li>
 <li><a href="#sancti_visus">sancti_visus</a> <span class="nota">3</span></li>
@@ -478,7 +487,7 @@
 <li><a href="#statuae_quadrum">statuae_quadrum</a> <span class="nota">4</span></li>
 <li><a href="#statuae_repositorium">statuae_repositorium</a> <span class="nota">3</span></li>
 <li><a href="#status_instrumentum">status_instrumentum</a> <span class="nota">2</span></li>
-<li><a href="#stereometria">stereometria</a> <span class="nota">5</span></li>
+<li><a href="#stereometria">stereometria</a> <span class="nota">3</span></li>
 <li><a href="#stilus_terminalis">stilus_terminalis</a> <span class="nota">3</span></li>
 <li><a href="#stml">stml</a> <span class="nota">14</span></li>
 <li><a href="#stml_html">stml_html</a> <span class="nota">3</span></li>
@@ -1674,6 +1683,17 @@
 <div class="responsum">A deliberate divergence from Ghostty. Ghostty's table omits Ctrl-I, Ctrl-M and Ctrl-[ so they go out as CSI u, but the macOS window delivers those keys with control characters as their text, so in our encoder every branch fell through and nothing was sent; tmux and vim without kitty never saw Escape. Legacy now maps them to C0 (Tab, CR, ESC) like xterm and Terminal.app. Under kitty disambiguate they still go out as CSI u (Ctrl-[ is CSI 91;5u), as the kitty spec requires.<br><span class="nota">symbolum <code>codificator_eventa</code> · via <a href="../lib/codificator_terminalis.worklog.md"><code>lib/codificator_terminalis.worklog.md</code></a></span></div></li>
 <li id="codificator_terminalis-3"><span class="status">cur</span>why is the mouse format field zero for SGR when real terminals default to X10?
 <div class="responsum">Because every existing caller zero-fills CodificatorModi and sets only mus, expecting SGR, so CODIFICATOR_FORMA_SGR stays 0 for compatibility. A host that follows a real terminal (the terminale app) must set mus_forma explicitly from the emulator's modes, for example CODIFICATOR_FORMA_X10. Under X10 a cell past column or row 222 cannot be encoded and nothing is sent.<br><span class="nota">symbolum <code>CodificatorModi</code> <code>CODIFICATOR_FORMA_SGR</code> <code>CODIFICATOR_FORMA_X10</code> · via <a href="../lib/codificator_terminalis.worklog.md"><code>lib/codificator_terminalis.worklog.md</code></a></span></div></li>
+</ol>
+
+<h2 id="collisio">collisio</h2>
+<p class="nota"><a href="../include/collisio.h"><code>include/collisio.h</code></a> · <a href="../lib/collisio.interrogationes.stml"><code>lib/collisio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="collisio-1"><span class="status">quomodo</span>how do I move a box among solid boxes without tunnelling?
+<div class="responsum">Fill a CollisioCorpus and an array of CollisioCapsa, then call collisio_movere with this step's motion. Each axis is swept along its whole path, so speed does not matter. CollisioEffectus says how far it went and which box stopped it on each side; retro[COLLISIO_Y] is the floor.<br><span class="nota">symbolum <code>collisio_movere</code> · via <a href="../probationes/probatio_collisio.c"><code>probationes/probatio_collisio.c</code></a></span></div></li>
+<li id="collisio-2"><span class="status">quomodo</span>how do I make a moving platform that carries the player?
+<div class="responsum">Move the platform with collisio_capsam_movere before you move the player. It carries bodies that stand on it and pushes those in the way. A body squeezed against another solid gets compressum set; the caller decides what happens and clears it.<br><span class="nota">symbolum <code>collisio_capsam_movere</code></span></div></li>
+<li id="collisio-3"><span class="status">quomodo</span>how do I make a one-way platform or a pickup?
+<div class="responsum">Give the box the genus COLLISIO_PERVIA for a floor that stops only from above; pass transit to drop through it. COLLISIO_TACTUS never stops anything: find it with collisio_tactum_quaerere.<br><span class="nota">symbolum <code>collisio_tactum_quaerere</code></span></div></li>
 </ol>
 
 <h2 id="colloquia">colloquia</h2>
@@ -5886,6 +5906,72 @@
 <div class="responsum">Not yet: today runae holds cell width and grapheme breaks only. Normalization, case, line breaks and bidi are planned here when needed; locale behaviour (collation, forms) never will be. The tables are generated from fixed Unicode RUNAE_VERSIO (15.1.0) data by tools/runae_generare.sh and checked against an ICU snapshot on every codepoint. Nothing allocates and there is no global state; the only mutable state is the caller-owned RunaeRuptura.<br><span class="nota">symbolum <code>runae_latitudo</code> <code>RUNAE_VERSIO</code> · via <a href="../tools/runae_generare.sh"><code>tools/runae_generare.sh</code></a> <a href="../probationes/fixa/runae/aurum_icu.txt"><code>probationes/fixa/runae/aurum_icu.txt</code></a></span></div></li>
 </ol>
 
+<h2 id="saltator_acta">saltator_acta</h2>
+<p class="nota"><a href="../include/saltator_acta.h"><code>include/saltator_acta.h</code></a> · <a href="../lib/saltator_acta.interrogationes.stml"><code>lib/saltator_acta.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="saltator_acta-1"><span class="status">quomodo</span>how do I record a run of the platformer and play it again?
+<div class="responsum">bin/saltator -inscribe FILE records, -acta FILE plays it back. In code: saltator_acta_addere once per step while recording, and saltator_acta_proxima once per step while replaying.<br><span class="nota">symbolum <code>saltator_acta_addere</code> <code>saltator_acta_proxima</code> · via <a href="../tools/saltator.c"><code>tools/saltator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="saltator_campus">saltator_campus</h2>
+<p class="nota"><a href="../include/saltator_campus.h"><code>include/saltator_campus.h</code></a> · <a href="../lib/saltator_campus.interrogationes.stml"><code>lib/saltator_campus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="saltator_campus-1"><span class="status">quomodo</span>how do I make a level for the platformer?
+<div class="responsum">Write an STML file like campi/hortus_primus.stml: every piece has an id, a middle x, a foot height y, and a size. The schema is saltator.canon. Then bin/saltator -campus FILE plays it, and -viam FILE tells whether the goal can be reached.<br><span class="nota">symbolum <code>saltator_campus_legere</code> · via <a href="../campi/hortus_primus.stml"><code>campi/hortus_primus.stml</code></a></span></div></li>
+</ol>
+
+<h2 id="saltator_editio">saltator_editio</h2>
+<p class="nota"><a href="../include/saltator_editio.h"><code>include/saltator_editio.h</code></a> · <a href="../lib/saltator_editio.interrogationes.stml"><code>lib/saltator_editio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="saltator_editio-1"><span class="status">quomodo</span>how do I change a platformer level while the game runs?
+<div class="responsum">Start bin/saltator -editio, then from another terminal send bin/saltator -rogare &quot;move tabula_a 42 3&quot;. The edits are adde, move, muta, tolle, revoca (undo) and restitue (redo); serva writes the level file. &quot;res&quot; lists the pieces and their ids.<br><span class="nota">symbolum <code>saltator_editio_facere</code> · via <a href="../tools/saltator.c"><code>tools/saltator.c</code></a></span></div></li>
+<li id="saltator_editio-2"><span class="status">quid</span>what happens to the player when an edit covers them or removes the ground?
+<div class="responsum">Inside a solid piece the player is lifted straight up to the first free place. Without ground the player falls, and below the level's imum starts again from the last checkpoint, or from the start if the checkpoint was removed.<br><span class="nota">symbolum <code>saltator_ludus_campum_mutare</code></span></div></li>
+<li id="saltator_editio-3"><span class="status">quomodo</span>how do I replay a run in which the level was edited?
+<div class="responsum">Record with -editio -inscribe FILE. The edits are in the recording, and the level as it was at the start is written to FILE.stml. Replay with -fixus -campus FILE.stml -acta FILE.<br><span class="nota">symbolum <code>saltator_acta_editio</code> · via <a href="../tools/saltator.c"><code>tools/saltator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="saltator_fenestra">saltator_fenestra</h2>
+<p class="nota"><a href="../include/saltator_fenestra.h"><code>include/saltator_fenestra.h</code></a> · <a href="../lib/saltator_fenestra.interrogationes.stml"><code>lib/saltator_fenestra.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="saltator_fenestra-1"><span class="status">quomodo</span>how does a game open a window and read keys and a gamepad without the app framework?
+<div class="responsum">See saltator_fenestra: it opens window, renderer, scene list and gamepad together, and one table joins keys and buttons to actions. tenet asks whether an action is held; ictum whether it was pressed since the last question.<br><span class="nota">symbolum <code>saltator_fenestra_aperire</code> <code>saltator_fenestra_tenet</code> <code>saltator_fenestra_ictum</code> · via <a href="../tools/saltator.c"><code>tools/saltator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="saltator_ludus">saltator_ludus</h2>
+<p class="nota"><a href="../include/saltator_ludus.h"><code>include/saltator_ludus.h</code></a> · <a href="../lib/saltator_ludus.interrogationes.stml"><code>lib/saltator_ludus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="saltator_ludus-1"><span class="status">quomodo</span>how do I run the platformer's rules without a window?
+<div class="responsum">Read a level with saltator_campus_legere, call saltator_ludus_incipere, then saltator_ludus_gradi once per sixtieth of a second with the wanted direction, jump and down. Nothing in the rules draws or reads the clock.<br><span class="nota">symbolum <code>saltator_ludus_incipere</code> <code>saltator_ludus_gradi</code> · via <a href="../probationes/probatio_saltator.c"><code>probationes/probatio_saltator.c</code></a></span></div></li>
+<li id="saltator_ludus-2"><span class="status">quomodo</span>how do I check that two runs of the platformer were the same?
+<div class="responsum">Compare saltator_ludus_sigillum after the same number of steps. It covers the player, the camera, the coins and the counters.<br><span class="nota">symbolum <code>saltator_ludus_sigillum</code></span></div></li>
+</ol>
+
+<h2 id="saltator_mores">saltator_mores</h2>
+<p class="nota"><a href="../include/saltator_mores.h"><code>include/saltator_mores.h</code></a> · <a href="../lib/saltator_mores.interrogationes.stml"><code>lib/saltator_mores.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="saltator_mores-1"><span class="status">quomodo</span>how do I change how the platformer's jump feels?
+<div class="responsum">Every number of the movement and the camera is in SaltatorMores and in the registry under saltator.*. Write a plugin like additamenta/luna.stml and start with -additamentum FILE. A running game shows its values with -rogare &quot;valores saltator&quot;.<br><span class="nota">symbolum <code>saltator_mores_ordinarii</code> · via <a href="../additamenta/luna.stml"><code>additamenta/luna.stml</code></a></span></div></li>
+</ol>
+
+<h2 id="saltator_servata">saltator_servata</h2>
+<p class="nota"><a href="../include/saltator_servata.h"><code>include/saltator_servata.h</code></a> · <a href="../lib/saltator_servata.interrogationes.stml"><code>lib/saltator_servata.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="saltator_servata-1"><span class="status">quomodo</span>how do I choose a save slot in the platformer, or play without saves?
+<div class="responsum">bin/saltator opens on a list of three slots. -loculus 2 goes straight to slot 2, -servata DIR keeps the files in another folder, and -sine-servatis plays without saves. Runs with -fixus, -acta or -inscribe never touch saves; hidden runs only with -servata.<br><span class="nota">symbolum <code>saltator_servata_aperire</code> · via <a href="../tools/saltator.c"><code>tools/saltator.c</code></a></span></div></li>
+<li id="saltator_servata-2"><span class="status">quid</span>what happens to a saved platformer game when the level changes?
+<div class="responsum">Pieces are matched by id. A coin you had stays collected, a new or renamed coin is uncollected, a removed one is ignored but remembered in case it comes back. If the checkpoint is gone you start at the beginning of the level.<br><span class="nota">symbolum <code>saltator_servata_legere</code></span></div></li>
+<li id="saltator_servata-3"><span class="status">cur</span>why does undoing a level edit not undo the player's progress?
+<div class="responsum">Edits change the level layer, coins and checkpoints live in the progress layer. The game saves before each edit and puts the saved coins and checkpoint back when a removed piece returns.<br><span class="nota">symbolum <code>saltator_servata_recolere</code></span></div></li>
+</ol>
+
+<h2 id="saltator_sonus">saltator_sonus</h2>
+<p class="nota"><a href="../include/saltator_sonus.h"><code>include/saltator_sonus.h</code></a> · <a href="../lib/saltator_sonus.interrogationes.stml"><code>lib/saltator_sonus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="saltator_sonus-1"><span class="status">quomodo</span>how do I replace one of the platformer's computed sounds with a recording?
+<div class="responsum">Put saltator_saltus.wav (or _descensus, _nummus, _statio, _damnum, _victoria) in the shared library's soni folder and list it in bibliotheca_rerum.stml with its source and licence. It is used at the next start.<br><span class="nota">symbolum <code>saltator_sonum_aperire</code></span></div></li>
+</ol>
+
 <h2 id="sancti">sancti</h2>
 <p class="nota"><a href="../include/sancti.h"><code>include/sancti.h</code></a> · <a href="../lib/sancti.interrogationes.stml"><code>lib/sancti.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -6612,11 +6698,7 @@
 <li id="stereometria-2"><span class="status">quomodo</span>how do I build a model-view-projection and project a point to the screen?
 <div class="responsum">Build the model matrix with stereometria_ex_trs(translatio, rotatio, scala), which is translation times rotation times scale (scale applied first) and expects a normalized quaternion (stereometria_quaternio_normalizare). Make the projection with stereometria_perspectiva(campus_y, ratio, prope, procul): campus_y is the full vertical field of view, ratio is width over height, and 0 &lt; prope &lt; procul. Combine right to left, e.g. multiplicare(projection, multiplicare(view, model)). Then stereometria_punctum_transformare(m, p, pointer to w) transforms the point with w = 1 and hands back w WITHOUT dividing: divide x, y, z by w yourself. After that, visible x and y are in -1 to 1, and z runs from -1 at the near plane to +1 at the far plane. Use stereometria_directionem_transformare for directions (no translation).<br><span class="nota">symbolum <code>stereometria_ex_trs</code> <code>stereometria_perspectiva</code> <code>stereometria_multiplicare</code> <code>stereometria_punctum_transformare</code> <code>stereometria_quaternio_normalizare</code> · via <a href="../include/stereometria.h"><code>include/stereometria.h</code></a> <a href="../probationes/probatio_stereometria.c"><code>probationes/probatio_stereometria.c</code></a></span></div></li>
 <li id="stereometria-3"><span class="status">possumne</span>can I break a glTF node matrix back into translation, rotation and scale?
-<div class="responsum">Yes, stereometria_in_trs(m, pointer to translatio, pointer to rotatio, pointer to scala). Scale comes from the column lengths; a negative determinant negates the x scale; a zero column gives scale 0 and identity rotation; shear is lost. For animation, stereometria_quaternio_slerp(a, b, t) takes the shorter path (it flips b when a . b is negative) and falls back to a normalized linear mix when the two are nearly parallel (dot above 0.9995). 4x4 rotation helpers exist for the x and y axes only (stereometria_rotatio_x, stereometria_rotatio_y); there is no inverse of a 4x4 matrix in this header. For 3x3 symmetric matrices there is stereometria_ternaria_symmetrica_inversa.<br><span class="nota">symbolum <code>stereometria_in_trs</code> <code>stereometria_quaternio_slerp</code> · via <a href="../include/stereometria.h"><code>include/stereometria.h</code></a> <a href="../lib/stereometria.worklog.md"><code>lib/stereometria.worklog.md</code></a></span></div></li>
-<li id="stereometria-4"><span class="status">quomodo</span>how do I turn a rigid body, one time step at a time, and get its inertia in world space?
-<div class="responsum">Each step, q = stereometria_quaternio_provehere(q, velocitas, tempus), with the angular velocity in WORLD space, in radians per second; the result is normalized. stereometria_quaternio_vertere(q, v) takes a vector from body space to world space and stereometria_quaternio_revertere(q, v) takes it back. For the inertia, r = stereometria_ternaria_ex_quaternione(q), then r * D * transposed r, where D is the body's diagonal inertia (_inertia in the test does exactly this). stereometria_ternaria_symmetrica_inversa inverts a symmetric matrix; a singular one returns FALSUM and an all-zero matrix, which in a solver means &quot;cannot be moved&quot;.<br><span class="nota">symbolum <code>stereometria_quaternio_provehere</code> <code>stereometria_quaternio_vertere</code> <code>stereometria_quaternio_revertere</code> <code>stereometria_ternaria_ex_quaternione</code> <code>stereometria_ternaria_multiplicare</code> <code>stereometria_ternaria_transponere</code> <code>stereometria_ternaria_symmetrica_inversa</code> · via <a href="../include/stereometria.h"><code>include/stereometria.h</code></a> <a href="../probationes/probatio_stereometria.c"><code>probationes/probatio_stereometria.c</code></a></span></div></li>
-<li id="stereometria-5"><span class="status">possumne</span>can I rely on the same float bits on Mac, Linux and Windows?
-<div class="responsum">Yes, for every function that uses only + - * / and sqrt, as long as the build keeps -ffp-contract=off (clang, gcc) or /fp:precise without /arch (MSVC). Section &quot;bita&quot; of probatio_stereometria pins the bits of a 4000-step calculation. NOT for the six functions that call the system's sin, cos, tan or acos: quaternio_ex_axe, quaternio_slerp, rotatio_x, rotatio_y, perspectiva, perspectiva_inversa. Use those to set a scene up, not inside a simulation step that must replay the same elsewhere.<br><span class="nota">symbolum <code>stereometria_quaternio_provehere</code> <code>stereometria_quaternio_ex_axe</code> · via <a href="../include/stereometria.h"><code>include/stereometria.h</code></a> <a href="../probationes/probatio_stereometria.c"><code>probationes/probatio_stereometria.c</code></a> <a href="../tools/vexilla_fumus.sh"><code>tools/vexilla_fumus.sh</code></a> <a href="../issues/00650-fp-contract-unset-for-gcc-and-msvc.md"><code>issues/00650-fp-contract-unset-for-gcc-and-msvc.md</code></a></span></div></li>
+<div class="responsum">Yes, stereometria_in_trs(m, pointer to translatio, pointer to rotatio, pointer to scala). Scale comes from the column lengths; a negative determinant negates the x scale; a zero column gives scale 0 and identity rotation; shear is lost. For animation, stereometria_quaternio_slerp(a, b, t) takes the shorter path (it flips b when a . b is negative) and falls back to a normalized linear mix when the two are nearly parallel (dot above 0.9995). Only x and y axis rotation helpers exist (stereometria_rotatio_x, stereometria_rotatio_y); there is no matrix inverse in this header.<br><span class="nota">symbolum <code>stereometria_in_trs</code> <code>stereometria_quaternio_slerp</code> · via <a href="../include/stereometria.h"><code>include/stereometria.h</code></a> <a href="../lib/stereometria.worklog.md"><code>lib/stereometria.worklog.md</code></a></span></div></li>
 </ol>
 
 <h2 id="stilus_terminalis">stilus_terminalis</h2>

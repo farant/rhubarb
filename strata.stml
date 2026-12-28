@@ -74,6 +74,8 @@
                      moderamen_frons moderamen_intentum moderamen_introitus moderamen_lusor
                      moderamen_sedes moderamen_stml moderamen_zona"/>
     <familia titulus="solum" moduli="mundus_solum"/>
+    <familia titulus="collisio" moduli="collisio"
+             descriptio="capsae mobiles inter capsas: geometria sola"/>
     <familia titulus="opera" moduli="opifices stamen auscultator captura passus_fixus
                      horologium_ludi acta_ludi rogationes"/>
     <familia titulus="res" descriptio="ubi plagulae extra git sint, et index earum"
@@ -134,6 +136,13 @@
              moduli="castella castella_herbae castella_materia castella_situs
                      castella_statua castella_terra muri muri_aureum
                      genitor_turris"/>
+    <familia titulus="saltator"
+             descriptio="ludus alter: saltus in plano, oculus lateralis; ambulatorem et compagem applicationum nescit"
+             moduli="saltator_acta saltator_campus saltator_constitutio
+                     saltator_editio saltator_ludus saltator_lusor saltator_mores
+                     saltator_oculus saltator_servata saltator_sonus saltator_via saltator_pictura
+                     saltator_fenestra"
+             plagulae="tools/saltator.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_castella ambulator_constitutio ambulator_silva
