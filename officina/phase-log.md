@@ -9017,3 +9017,23 @@ Built on f8f5f2088.
   Ubuntu 23 / 0 / 1 omitted, comparison list 22 equal, gate list 234
   sane; Windows 18 / 0 / 6 omitted by name, comparison list 22
   equal.
+
+## 2026-12-28 - M6 2b.6 (i): decimal constants converted wrongly
+
+- The two faults of the Windows sweep, neither about Windows (both
+  reproduce on the Mac):
+  - probatio_quadratum: a real lowering bug. A decimal constant
+    converted to an integer type kept its floating bytes
+    (`(int)8.0f` = 0, `int a = 8.9` = -858993459), a `float` constant
+    widened to `double` was not rounded, and static initialisers
+    ignored types (`static double x = 1 / 2` = 0.5). Fixed;
+    officina_demissio.worklog.md has the detail. The suite passes.
+  - probatio_processus: the interpreter calls `main` without argc and
+    argv, and the suite reads argv[0]. A gap, not a bug; open.
+- Why nothing caught it: a wrong number seldom stops a program, and
+  the comparison with native output covers only what passes.
+- Test: fixa/constantes.c, 14 functions with clang's values, 11 wrong
+  before. No older golden file changed.
+- Checked: Mac 24 / 0; Ubuntu 23 / 0 / 1 omitted, list 22 equal, gate
+  list 234 sane; Windows 18 / 0 / 6 omitted, list 22 equal,
+  probatio_quadratum equal to native.

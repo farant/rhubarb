@@ -563,3 +563,28 @@ files and the teardown resets to native. To repaint a Windows file:
 delete it and run the suite on any host (it prints AUREUM FIXUM).
 probatio_officina_machinula's qsort section runs
 ordinatio.windows.medulla on Windows.
+
+## 2026-12-28 - a decimal constant converted to another type (M6 2b.6)
+
+`(int)8.0f` was 0, `int a = 8.9;` was -858993459. `_ut_operandum`
+returned the literal as a bare floating immediate whatever the final
+type was; the caller then moved it with an integer type and got the
+low bytes of the double. Implicit conversions (initialiser,
+assignment, argument, return, compound assignment) and casts were all
+hit. Second half of the same bug: a `float` literal widened to
+`double` kept the double's digits (`0.1f == 0.1` was true), and the
+static evaluator ignored types altogether (`static double x = 1 / 2;`
+was 0.5, `= (int)8.9` was 8.9).
+
+- Found through probatio_quadratum: `altitudo / (i32)LATUS_PARS` with
+  `#define LATUS_PARS 8.0f` stopped as a division by zero. Present on
+  every host since M1; no passing suite showed it.
+- Now `_fluitantem_convertere`: same type or final f32 = immediate
+  as before (no older golden file changed); f32 to f64 = rounded
+  immediate; to an integer = a visible `integrare`. The static
+  evaluator rounds or truncates by the type of every node.
+- Tests: fixa/constantes.c (values from clang), run in
+  probatio_officina_machinula "constantes fluitantes"; 11 of its 14
+  functions were wrong before.
+- Still refused by name, not wrong: `static int k = (int)8.9;` and
+  `int v[(int)4.0f];` (silva's constant evaluator is integer only).

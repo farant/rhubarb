@@ -2152,6 +2152,66 @@ _sectio_magnitudines (
 
 
 /* ==================================================
+ * PROBARE: constans fluitans conversa (M6 2b.6) - aureum
+ * demissionis fixa/constantes.medulla currit; valores = quos clang
+ * pro fixa/constantes.c dat
+ * ================================================== */
+
+interior vacuum
+_sectio_constantes (
+    CredoContextus* c)
+{
+    hic_manens constans structura {
+        constans character* titulus;
+                       s64  codex;
+    } casus_clang[] = {
+        { "scripta_f", 8 },
+        { "scripta_d", 8 },
+        { "scripta_negativa", 8 },
+        { "scripta_signo_carens", 67 },
+        { "scripta_brevis", 65 },
+        { "scripta_duplex", 8 },
+        { "tacita_initiator", 8 },
+        { "tacita_assignatio", 5 },
+        { "tacita_argumentum", 3 },
+        { "tacita_fructus", 7 },
+        { "tacita_composita", 6 },
+        { "dilatata", 1 },
+        { "dilatata_statica", 1 },
+        { "integra_statica", 1 }
+    };
+              Regio* regio = NIHIL;
+             chorda  textus = _plagulam_legere(c->piscina,
+                 "officina/probationes/fixa/constantes.medulla");
+          Machinula* machinula;
+    MachinulaExitus  exitus;
+                s32  k;
+
+    CREDO_NECESSE (textus.mensura > ZEPHYRUM);
+    machinula = _machinulam_parare(c->piscina, textus, &regio);
+    CREDO_NECESSE_NON_NIHIL (machinula);
+    per (k = ZEPHYRUM;
+        k < (s32)(magnitudo(casus_clang)
+            / magnitudo(casus_clang[ZEPHYRUM]));
+        k++)
+    {
+        exitus = machinula_currere(machinula,
+            _ch(casus_clang[k].titulus));
+        si (   exitus.genus != MACHINULA_BENE
+            || exitus.codex != casus_clang[k].codex)
+        {
+            imprimere("DISPAR %s: genus %d codex %ld (clang %ld)\n",
+                casus_clang[k].titulus, (int)exitus.genus,
+                (long)exitus.codex, (long)casus_clang[k].codex);
+        }
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+        CREDO_VERUM (exitus.codex == casus_clang[k].codex);
+    }
+    regio_destruere(regio);
+}
+
+
+/* ==================================================
  * PROBARE: constantes inscriptionis staticae (M5b II.1) - aureum
  * fixa/inscriptiones.medulla currit; valores = quos clang pro
  * fixa/inscriptiones.c dat (extra arborem computati, hic fixi)
@@ -2763,6 +2823,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "magnitudines", _sectio_magnitudines, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "constantes fluitantes", _sectio_constantes, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { "inscriptiones", _sectio_inscriptiones, NIHIL, NIHIL, NIHIL,
         NIHIL },
 #ifndef _WIN32
