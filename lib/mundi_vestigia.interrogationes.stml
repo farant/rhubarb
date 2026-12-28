@@ -20,9 +20,10 @@
   <interrogatio genus="quomodo">
     <quaestio! (>I changed a generator on purpose and probatio_mundi_vestigia fails. what do I do?
     <responsum symbolum="mundi_vestigia_computare" via="probationes/probatio_mundi_vestigia.c">Run
-      bin/mundi_vestigia for the section and copy the new hash into the
-      table AUREA in the test. If you did not mean to change the world,
-      the failure is a real one.</responsum>
+      bin/mundi_vestigia > probationes/fixa/mundi_vestigia.txt and look
+      at git diff: it names the parts that changed. If
+      you did not mean to change the world, the failure is a real
+      one.</responsum>
   </interrogatio>
 
 </interrogationes>

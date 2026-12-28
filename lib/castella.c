@@ -2,6 +2,7 @@
  * castella.h */
 #include "castella.h"
 #include "fixus.h"
+#include "mathematica.h"
 #include <math.h>
 #include <string.h>
 
@@ -91,16 +92,16 @@ _linguae_dimidium (
     constans CastellaSolum* g,
                        f64  u)
 {
-    f64 latitudo  = 0.62 + 0.10 * sin(u * 0.09 + g->phasis_a);
+    f64 latitudo  = 0.62 + 0.10 * mathematica_sinus(u * 0.09 + g->phasis_a);
     f64 acumen    = 1.0;
 
     si (u > 0.0)
     {
-        latitudo += pow(u / g->amplitudo, 2.0) * 0.9;
+        latitudo += mathematica_potentia(u / g->amplitudo, 2.0) * 0.9;
     }
     si (u < 0.0)
     {
-        f64 r = 1.0 - pow(-u / g->apex, 2.6);
+        f64 r = 1.0 - mathematica_potentia(-u / g->apex, 2.6);
 
         si (r < 0.02)
         {
@@ -189,8 +190,8 @@ castella_solum_parare (
     g->ovalis_b  = 0.08 + 0.34 * _unitas(IV, ZEPHYRUM, k);
     g->ovalis_c  = 0.04 + 0.18 * _unitas(V, ZEPHYRUM, k);
     levatio      = _unitas(VI, ZEPHYRUM, k);
-    g->cosinus   = cos(g->facilis);
-    g->sinus     = sin(g->facilis);
+    g->cosinus   = mathematica_cosinus(g->facilis);
+    g->sinus     = mathematica_sinus(g->facilis);
     commutatio (genus)
     {
         casus CASTELLA_PROBA:
@@ -250,11 +251,14 @@ castella_altitudo (
         casus CASTELLA_ANULUS:
         {
             f64 d        = _hypotenusa(x, z);
-            f64 angulus  = atan2(z, x);
+            f64 angulus  = mathematica_arcus_tangens(z, x);
             f64 margo  = g->amplitudo * (1.0
-                + g->ovalis_b * cos(2.0 * angulus + g->phasis_a)
-                + g->ovalis_c * cos(3.0 * angulus + g->phasis_b));
-            f64 prope  = 0.5 + 0.5 * cos(angulus - g->facilis);
+                + g->ovalis_b * mathematica_cosinus(
+                    2.0 * angulus + g->phasis_a)
+                + g->ovalis_c * mathematica_cosinus(
+                    3.0 * angulus + g->phasis_b));
+            f64 prope  = 0.5 + 0.5
+                * mathematica_cosinus(angulus - g->facilis);
             f64 t      = _gradus((d - margo)
                 / (g->amplitudo * (0.28 + 0.75 * prope * prope)));
 
@@ -295,8 +299,8 @@ castella_altitudo (
         {
             /* tuber saxi nudi cum pluteo uno a latere leni */
             f64 d        = _hypotenusa(x, z);
-            f64 angulus  = atan2(z, x);
-            f64 prope    = cos(angulus - g->facilis);
+            f64 angulus  = mathematica_arcus_tangens(z, x);
+            f64 prope    = mathematica_cosinus(angulus - g->facilis);
             f64 dens   = (_cancelli(x, z, 6.0, g->rivus_humi + II)
                 - 0.5) * 4.0;
             f64 tuber  = g->summum * (1.0 - _gradus((d
@@ -392,8 +396,8 @@ _marginem_ducere (
     per (i = ZEPHYRUM; i < n; i++)
     {
         f64 angulus  = (f64)i / (f64)n * 2.0 * PI_NUMERUS;
-        f64 c        = cos(angulus);
-        f64 s        = sin(angulus);
+        f64 c        = mathematica_cosinus(angulus);
+        f64 s        = mathematica_sinus(angulus);
         f64 r        = 14.0;
 
         dum (   r < g->amplitudo * 1.7
@@ -761,9 +765,10 @@ _consilia_facere (
 
                     per (i = ZEPHYRUM; i <= VIII; i++)
                     {
-                        f64 c = cos((f64)i / 8.0 * PI_NUMERUS);
+                        f64 c = mathematica_cosinus((f64)i / 8.0
+                            * PI_NUMERUS);
                         f64 u = -4.0 - (g->apex * 0.9 - 4.0)
-                            * sin((f64)i / 8.0 * PI_NUMERUS);
+                            * mathematica_sinus((f64)i / 8.0 * PI_NUMERUS);
                                f64 v = _linguae_dimidium(g, u) - 2.5;
                         MuriVertex p;
 
@@ -816,7 +821,9 @@ _consilia_facere (
                         : g->radius_plutei * (0.86 + 0.16
                             * _unitas((i32)CLAVES[i], V, k));
 
-                    polygonum[i] = _punctum(g, cos(a) * d, sin(a) * d);
+                    polygonum[i] = _punctum(g,
+                        mathematica_cosinus(a) * d,
+                        mathematica_sinus(a) * d);
                 }
                 o.porta     = VERUM;
                 o.porta_ad  = II;

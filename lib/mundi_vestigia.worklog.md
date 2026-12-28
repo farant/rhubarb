@@ -38,5 +38,17 @@ birch, whose draw order was swapped in the experiment. If the order
 "last first" is written down instead, Windows and Linux keep their
 birches and the Mac takes them over.
 
-Pinned in probatio_mundi_vestigia: terrain heights and castle sites.
+Pinned at first: terrain heights and castle sites only.
 Castles and the birch join when their files are converted.
+
+## 2026-12-28 - castles and birch converted, all 587 pinned
+
+lib/castella.c uses mathematica; lib/genitor_betula.c draws z before x
+in two statements, the order MSVC and gcc already followed. On Windows
+no castle, wall or birch key changed. Linux changes in 17 keys, the Mac
+in 35, to the Windows values.
+
+The suite now compares the whole output with
+probationes/fixa/mundi_vestigia.txt. Rewrite that file with
+bin/mundi_vestigia when a generator changes on purpose; the diff names
+the parts that moved.

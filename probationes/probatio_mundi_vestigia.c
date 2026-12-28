@@ -1,104 +1,75 @@
 /* probatio_mundi_vestigia.c - idem mundus in omni machina: friationes
- * partium mundi, quae in MSVC, gcc, clang eaedem inventae sunt.
+ * partium mundi cum plagula AUREA comparantur, quae in MSVC, gcc,
+ * clang eadem est (probationes/fixa/mundi_vestigia.txt; effusio
+ * instrumenti bin/mundi_vestigia ipsa).
  *
- * FRIATIO MUTATA: aut generator de industria mutatus est (tunc valor
- * novus ex 'bin/mundi_vestigia -sectio S' huc scribitur) aut machina
- * haec mundum alium gignit (tunc in alia machina eadem linea curratur
- * et per -valores comparetur). Illud in UNA machina non discernitur.
- *
- * CASTELLA et betula_in_saxo hic DESUNT: consilia eorum 2026-12-28
- * inter machinas differebant (lib/mundi_vestigia.worklog.md).
- * Addantur cum lib/castella.c et lib/genitor_betula.c convertuntur. */
+ * FRIATIO MUTATA: aut generator de industria mutatus est (tunc plagula
+ * iterum scribitur: bin/mundi_vestigia > probationes/fixa/
+ * mundi_vestigia.txt, et 'git diff' dicit quid mutatum sit) aut machina
+ * haec mundum alium gignit (tunc in alia machina eadem sectio curratur
+ * et per -valores comparetur). Illud in UNA machina non discernitur. */
 
 #include "latina.h"
+#include "chorda.h"
 #include "credo.h"
+#include "filum.h"
 #include "mundi_vestigia.h"
+#include "piscina.h"
+#include <stdio.h>
 #include <string.h>
 
-nomen structura {
-    constans character* clavis;
-                   i32  altum;
-                   i32  imum;
-} Aureum;
-
-/* terra: ALTITUDINES solae; res et colores cum speciebus plantarum
- * saepe de industria mutantur */
-hic_manens constans Aureum AUREA[] = {
-    { "situs/pinetum/7/genera",
-        0x38C29544UL, 0xF3597CC8UL },
-    { "situs/pinetum/7/loca",
-        0xE9350997UL, 0x4D5F3A05UL },
-    { "situs/pinetum/8/genera",
-        0x57CB6041UL, 0x04A6E318UL },
-    { "situs/pinetum/8/loca",
-        0x972D6DC4UL, 0x91C9BDCEUL },
-    { "situs/palus/7/genera",
-        0xBE80C4F0UL, 0x86B52174UL },
-    { "situs/palus/7/loca",
-        0xA47835F0UL, 0xFDB2E1F1UL },
-    { "situs/palus/8/genera",
-        0xF95C19F0UL, 0xDBC17CE8UL },
-    { "situs/palus/8/loca",
-        0xDB4ADF15UL, 0x591EDA04UL },
-    { "terra/pinetum/7/altitudo",
-        0x30277438UL, 0x9737035FUL },
-    { "terra/pinetum/8/altitudo",
-        0x12F6AE4BUL, 0xD7F56BE6UL },
-    { "terra/pinetum/9/altitudo",
-        0x641ECB83UL, 0xA1F2F23EUL },
-    { "terra/palus/7/altitudo",
-        0x6F4862D1UL, 0x07A79FA2UL },
-    { "terra/palus/8/altitudo",
-        0x573526C8UL, 0x8B589A73UL },
-    { "terra/palus/9/altitudo",
-        0xD0A9E01CUL, 0x90A98CF4UL }
-};
-
-#define AUREORUM  ((i32)(magnitudo(AUREA) / magnitudo(AUREA[0])))
+#define VIA_AUREA  "probationes/fixa/mundi_vestigia.txt"
 
 nomen structura {
-    i32 inventa;
-    i32 omnia;
+            chorda  aurea;
+               i32  positio;   /* linea proxima: ordo idem est */
+               i32  visa;
 } Audita;
 
+/* linea exspectata plagulae et linea computata octetim eaedem */
 interior vacuum
 _audire (
                      vacuum* datum,
     constans MundiVestigium* v)
 {
-    Audita* a = (Audita*)datum;
-       i32  k;
+              Audita* a = (Audita*)datum;
+           character  linea[CXXVIII];
+                 i32  n;
+                 i32  finis  = a->positio;
 
-    a->omnia++;
-    per (k = ZEPHYRUM; k < AUREORUM; k++)
+    n = (i32)sprintf(linea, "%s\t%08lX%08lX\t%u", v->clavis,
+        (insignatus longus)(v->friatio >> XXXII),
+        (insignatus longus)(v->friatio & (i64)0xFFFFFFFFUL),
+        (insignatus integer)v->numerus);
+    dum (finis < a->aurea.mensura && a->aurea.datum[finis] != (i8)'\n')
     {
-        si (strcmp(AUREA[k].clavis, v->clavis) == ZEPHYRUM)
-        {
-            CREDO_GRADUS(AUREA[k].clavis);
-            CREDO_AEQUALIS_I64(v->friatio,
-                ((i64)AUREA[k].altum << XXXII) | (i64)AUREA[k].imum);
-            a->inventa++;
-        }
+        finis++;
     }
+    CREDO_GRADUS(v->clavis);
+    CREDO_VERUM(finis - a->positio == n
+        && memcmp(a->aurea.datum + a->positio, linea, n) == ZEPHYRUM);
+    a->positio = finis + I;
+    a->visa++;
 }
 
 interior vacuum
-_sectio_aurea (
+_aurea (
     CredoContextus* c)
 {
     MundiVestigiorumAuditor auditor;
                      Audita audita;
 
-    (vacuum)c;
-    audita.inventa     = ZEPHYRUM;
-    audita.omnia       = ZEPHYRUM;
+    audita.aurea       = filum_legere_totum(VIA_AUREA, c->piscina);
+    audita.positio     = ZEPHYRUM;
+    audita.visa        = ZEPHYRUM;
     auditor.vestigium  = _audire;
     auditor.valor      = NIHIL;
     auditor.datum      = &audita;
-    CREDO_VERUM(mundi_vestigia_computare("terra", &auditor));
-    CREDO_VERUM(mundi_vestigia_computare("situs", &auditor));
-    CREDO_GRADUS("omnis clavis aurea visa");
-    CREDO_AEQUALIS_I32(audita.inventa, AUREORUM);
+    CREDO_NECESSE(audita.aurea.mensura > ZEPHYRUM);
+    CREDO_VERUM(mundi_vestigia_computare(NIHIL, &auditor));
+    CREDO_GRADUS("plagula tota lecta");
+    CREDO_AEQUALIS_I32(audita.positio, audita.aurea.mensura);
+    CREDO_MAIOR_I32(audita.visa, D);
 }
 
 interior vacuum
@@ -110,8 +81,7 @@ _sectio_usus (
                         i32 k;
 
     (vacuum)c;
-    audita.inventa     = ZEPHYRUM;
-    audita.omnia       = ZEPHYRUM;
+    memset(&audita, ZEPHYRUM, magnitudo(audita));
     auditor.vestigium  = NIHIL;
     auditor.valor      = NIHIL;
     auditor.datum      = &audita;
@@ -119,15 +89,13 @@ _sectio_usus (
     CREDO_FALSUM(mundi_vestigia_computare("terra", &auditor));
     auditor.vestigium = _audire;
     CREDO_FALSUM(mundi_vestigia_computare("ignota", &auditor));
-    CREDO_AEQUALIS_I32(audita.omnia, ZEPHYRUM);
-    per (k = ZEPHYRUM; mundi_vestigiorum_sectio(k); k++)
-    {
-    }
+    CREDO_AEQUALIS_I32(audita.visa, ZEPHYRUM);
+    per (k = ZEPHYRUM; mundi_vestigiorum_sectio(k); k++) {}
     CREDO_AEQUALIS_I32(k, VII);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
-    { "aurea", _sectio_aurea, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "aurea", _aurea, NIHIL, NIHIL, NIHIL, NIHIL },
     { "usus", _sectio_usus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
