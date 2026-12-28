@@ -23,7 +23,7 @@
 #define FORTUITA             4000u
 #define SOLIDORUM            XXIV
 #define MARGO                0.05f
-#define BITORUM_DIGESTUM     0x7528CCC4u
+#define BITORUM_DIGESTUM     0xC72C268Au
 /* praelatio: quingentesima mensurae minoris, et rotundatio */
 #define PRAELATIO            0.0021
 #define EPSILON_F            1.0e-4f
