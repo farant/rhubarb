@@ -44,7 +44,7 @@ nomen structura {
 } CorporaTactusPunctum;
 
 nomen structura {
-      StereometriaVector normalis;    /* unitaria, in mundo, ab A ad B */
+      StereometriaVector normalis;    /* unitaria, mundi, ab A ad B */
                      i32 punctorum;
     CorporaTactusPunctum puncta[CORPORA_TACTUS_PUNCTA_MAXIMA];
 } CorporaTactus;

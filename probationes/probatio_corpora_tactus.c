@@ -780,7 +780,7 @@ interior vacuum
 _sectio_fortuita (
     CredoContextus* c)
 {
-    CorporaConvexum solida[SOLIDORUM];
+               CorporaConvexum solida[SOLIDORUM];
                           Sors s;
                            i32 vitia[X];
                            i32 penetrantia  = ZEPHYRUM;
@@ -1051,7 +1051,7 @@ interior vacuum
 _sectio_bita (
     CredoContextus* c)
 {
-    CorporaConvexum solida[SOLIDORUM];
+               CorporaConvexum solida[SOLIDORUM];
                           Sors s;
                            i32 digestum  = 0x811C9DC5u;
                            i32 tactus    = ZEPHYRUM;

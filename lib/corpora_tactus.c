@@ -265,17 +265,17 @@ _rotunda (
     {
         f32 t_q = stereometria_productum(stereometria_subtrahere(q, p),
             u) / u_u;
-        f32 t_v           = t_q + stereometria_productum(v, u) / u_u;
-        b32 recta         = t_q < t_v;
-        f32 imum          = recta ? t_q : t_v;
-        f32 summum        = recta ? t_v : t_q;
-        i32 signum_minimi    = recta ? I : II;
-        i32 signum_summi  = recta ? II : I;
+        f32 t_v            = t_q + stereometria_productum(v, u) / u_u;
+        b32 recta          = t_q < t_v;
+        f32 imum           = recta ? t_q : t_v;
+        f32 summum         = recta ? t_v : t_q;
+        i32 signum_minimi  = recta ? I : II;
+        i32 signum_summi   = recta ? II : I;
         i32 i;
 
         si (imum < 0.0f)
         {
-            imum        = 0.0f;
+            imum           = 0.0f;
             signum_minimi  = ZEPHYRUM;
         }
         si (summum > 1.0f)

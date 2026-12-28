@@ -1358,7 +1358,8 @@ corpora_forma_capsa (
  * MOLES
  * ================================================== */
 
-/* moles in f64: volumen et momenta secunda (quadrata x y z, producta x y, x z, y z) */
+/* moles in f64: volumen et momenta secunda (quadrata x y z,
+ * producta x y, x z, y z) */
 nomen structura {
         f64 volumen;
     Triplex centrum;      /* volumine multiplicatum */
@@ -1453,12 +1454,12 @@ _moles_convexi (
                 + k + I]]), medium));
         }
     }
-    g.x  = m.centrum.x / m.volumen;
-    g.y  = m.centrum.y / m.volumen;
-    g.z  = m.centrum.z / m.volumen;
-    secunda_x   = m.secunda[ZEPHYRUM] - m.volumen * g.x * g.x;
-    secunda_y   = m.secunda[I] - m.volumen * g.y * g.y;
-    secunda_z   = m.secunda[II] - m.volumen * g.z * g.z;
+    g.x        = m.centrum.x / m.volumen;
+    g.y        = m.centrum.y / m.volumen;
+    g.z        = m.centrum.z / m.volumen;
+    secunda_x  = m.secunda[ZEPHYRUM] - m.volumen * g.x * g.x;
+    secunda_y  = m.secunda[I] - m.volumen * g.y * g.y;
+    secunda_z  = m.secunda[II] - m.volumen * g.z * g.z;
     _inertiam_ponere(&moles->inertia,
         densitas * (secunda_y + secunda_z),
         densitas * (secunda_x + secunda_z),
@@ -1504,9 +1505,9 @@ _moles_capsulae (
         u.y /= h;
         u.z /= h;
     }
-    cylindri  = densitas * PI_DUPLEX * r * r * h;
-    globi     = densitas * PI_DUPLEX * r * r * r * 4.0 / 3.0;
-    circa_axem   = cylindri * r * r * 0.5 + globi * r * r * 0.4;
+    cylindri    = densitas * PI_DUPLEX * r * r * h;
+    globi       = densitas * PI_DUPLEX * r * r * r * 4.0 / 3.0;
+    circa_axem  = cylindri * r * r * 0.5 + globi * r * r * 0.4;
     transversa  = cylindri * (h * h / 12.0 + r * r * 0.25)
         + globi * (r * r * 0.4 + h * h * 0.25 + h * r * 0.375);
     d             = circa_axem - transversa;

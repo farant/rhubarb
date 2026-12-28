@@ -1,9 +1,9 @@
 /* tools/corpora_specimen.c - bin/corpora_specimen: duae formae et
  * tactus earum in pictura
  *
- * Demonstratio supellectilis corporum rigidorum: corpora_forma.h (formae
- * et moles) et corpora_tactus.h (puncta, normalis, profunditas). Forma A
- * in origine stat, B quolibet loco et angulo ponitur. Fructus ut textus
+ * Demonstratio corporum rigidorum: corpora_forma.h (formae et moles) et
+ * corpora_tactus.h (puncta, normalis, profunditas). Forma A in origine
+ * stat, B quolibet loco et angulo ponitur. Fructus ut textus
  * imprimitur et, si petitur, ut PNG scribitur: solida pallida, costae
  * et tactus super ea ut per vitrum.
  *
@@ -64,9 +64,11 @@ _usum_imprimere (
 {
     fprintf(stderr,
         "usus: bin/corpora_specimen [optiones]\n"
-        "  -a FORMA -b FORMA   sphaera capsula cubus tabula cuneus saxum\n"
+        "  -a FORMA -b FORMA   sphaera capsula cubus tabula"
+        " cuneus saxum\n"
         "  -locus X Y Z        medium B (A in origine)\n"
-        "  -anguli X Y Z       rotatio B, gradus circa x, tum y, tum z\n"
+        "  -anguli X Y Z       rotatio B, gradus circa x, tum y,"
+        " tum z\n"
         "  -margo M            etiam formae proximae (ordinarie 0.02)\n"
         "  -semen N            saxa alia\n"
         "  -oculus G I D       gyrus, inclinatio, distantia\n"

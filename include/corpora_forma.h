@@ -105,7 +105,7 @@ nomen enumeratio {
 nomen structura {
                 CorporaGenus  genus;
           StereometriaVector  a;         /* centrum; caput capsulae */
-          StereometriaVector  b;         /* caput alterum; sphaerae: a */
+          StereometriaVector  b;         /* caput alterum; sphaera: a */
                          f32  radius;    /* convexi: ZEPHYRUM */
     constans CorporaConvexum* convexum;  /* vocantis; sphaerae et
                                             capsulae NIHIL */

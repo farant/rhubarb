@@ -15,4 +15,4 @@
   triangle of that group then stands alone.
 - More than 32 corners is a refusal, not a simplification.
 - A random cloud of points very close to a plane is refused as TENUE:
-  1 of 300 in the test, 9 of 30000 in a longer run.
+  9 of 30000 in a long run, none of the 300 in the test.
