@@ -8,6 +8,7 @@
 
 #include "latina.h"
 #include "credo.h"
+#include "ambulator_silva.h"
 #include "castella.h"
 #include "castella_herbae.h"
 #include "castella_situs.h"
@@ -76,9 +77,9 @@ interior vacuum
 _sectio_quaerere (
     CredoContextus* c)
 {
-             TerrenumRegio r = terrenum_regio(VII,
+             TerrenumRegio r = ambulator_regio(VII,
                  TERRENUM_PLAGA_PINETUM);
-             TerrenumRegio palus = terrenum_regio(VII,
+             TerrenumRegio palus = ambulator_regio(VII,
                  TERRENUM_PLAGA_PALUS);
     CastellaSitusPraecepta p = castella_situs_praecepta_ordinaria();
              CastellaSitus s;
@@ -239,7 +240,7 @@ interior vacuum
 _sectio_struere (
     CredoContextus* c)
 {
-         TerrenumRegio r = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+         TerrenumRegio r = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
          TerrenumRegio posita = r;
          CastellaSitus s;
     CastellaSitusLocus l;
@@ -336,7 +337,7 @@ interior vacuum
 _sectio_formae_plures (
     CredoContextus* c)
 {
-         TerrenumRegio r = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+         TerrenumRegio r = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
          TerrenumRegio ambae = r;
          TerrenumRegio prima = r;
          TerrenumRegio altera = r;
@@ -382,7 +383,8 @@ interior vacuum
 _sectio_index (
     CredoContextus* c)
 {
-         TerrenumRegio  r = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+         TerrenumRegio r = ambulator_regio(VII,
+             TERRENUM_PLAGA_PINETUM);
          TerrenumRegio  scripta = r;
     CastellaSitusIndex* index;
          CastellaSitus  s;
@@ -515,7 +517,8 @@ interior vacuum
 _sectio_tesserae (
     CredoContextus* c)
 {
-         TerrenumRegio  r = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+         TerrenumRegio r = ambulator_regio(VII,
+             TERRENUM_PLAGA_PINETUM);
          TerrenumRegio  posita = r;
          CastellaSitus  s;
     CastellaSitusLocus  l;
@@ -628,7 +631,7 @@ interior vacuum
 _sectio_statuae (
     CredoContextus* c)
 {
-                    TerrenumRegio r = terrenum_regio(VII,
+                    TerrenumRegio r = ambulator_regio(VII,
                         TERRENUM_PLAGA_PINETUM);
     CastellaSitusStatuaePraecepta  p = _statuarum_praecepta();
                     CastellaSitus  s;
@@ -813,7 +816,7 @@ interior vacuum
 _sectio_index_statuae (
     CredoContextus* c)
 {
-                    TerrenumRegio r = terrenum_regio(VII,
+                    TerrenumRegio r = ambulator_regio(VII,
                         TERRENUM_PLAGA_PINETUM);
     CastellaSitusStatuaePraecepta  p      = _statuarum_praecepta();
     CastellaSitusStatuaePraecepta  prava  = _statuarum_praecepta();
@@ -981,7 +984,7 @@ interior vacuum
 _sectio_longinqua (
     CredoContextus* c)
 {
-                    TerrenumRegio r = terrenum_regio(VII,
+                    TerrenumRegio r = ambulator_regio(VII,
                         TERRENUM_PLAGA_PINETUM);
     CastellaSitusStatuaePraecepta p = _statuarum_praecepta();
     CastellaSitusStatuaePraecepta q = _statuarum_praecepta();
@@ -1246,7 +1249,7 @@ interior vacuum
 _sectio_index_longinquus (
     CredoContextus* c)
 {
-                    TerrenumRegio r = terrenum_regio(VII,
+                    TerrenumRegio r = ambulator_regio(VII,
                         TERRENUM_PLAGA_PINETUM);
            CastellaSitusPraecepta p
                = castella_situs_praecepta_ordinaria();
@@ -1383,7 +1386,7 @@ interior vacuum
 _sectio_opera_mutare (
     CredoContextus* c)
 {
-                    TerrenumRegio r = terrenum_regio(VII,
+                    TerrenumRegio r = ambulator_regio(VII,
                         TERRENUM_PLAGA_PINETUM);
                     TerrenumRegio  posita  = r;
     CastellaSitusStatuaePraecepta  p       = _statuarum_praecepta();

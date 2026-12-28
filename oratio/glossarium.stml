@@ -2429,6 +2429,14 @@
   <vocabulum lemma="deactivo" lingua="latina" classis="verbum" nota="vox domus: vim adimere additamento (Anglice 'disable'); constitutio.h 2026-12-26">
     <forma textus="deactivare" tempus="praesens" modus="infinitivus" vox="activa" forma-verbi="infinitivum"/>
   </vocabulum>
+  <vocabulum lemma="ammophila" lingua="latina" classis="substantivum" nota="Neolatina ex Graeco (ammophila, -ae): gramen harenarum litoris (Ammophila breviligulata; Anglice 'beachgrass'); genitor_culmus.h 2026-12-28">
+    <forma textus="ammophila" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="ammophilae" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="ammophilam" casus="accusativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="typha" lingua="latina" classis="substantivum" nota="Neolatina ex Graeco (typha, -ae): herba paludis clavata (Typha latifolia; Anglice 'cattail'); genitor_culmus.h 2026-12-28">
+    <forma textus="typha" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="typhae" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="typham" casus="accusativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
 </glossarium>
-
-

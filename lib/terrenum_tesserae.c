@@ -12,7 +12,7 @@
 #define FACIES  XXXII
 #define PISCINA_TESSERAE  ((memoriae_index)DXII * MXXIV)
 
-#define ARBORUM_GENERA  TERRENUM_ARBORES_NUMERUS
+#define ARBORUM_GENERA  TERRENUM_ARBORES_MAXIMAE
 #define ARBORES_TESSERAE  CCLVI
 /* formae arborum notae: quattuor tempora anni per genus */
 #define FORMAE_NOTAE  (IV * ARBORUM_GENERA \
@@ -657,8 +657,11 @@ _gressum_implere (
                          f32 truncus;
 
                 _arborem_locare(t, cx, c_z, &res, &arbor, &truncus);
-                _solidum_signare(q, x0, z0, res.x, res.z,
-                    truncus < 0.15f ? 0.15f : truncus, h + 3.0f);
+                si (truncus > 0.0f)
+                {
+                    _solidum_signare(q, x0, z0, res.x, res.z,
+                        truncus < 0.15f ? 0.15f : truncus, h + 3.0f);
+                }
                 si (   q->arbores && q->arborum < ARBORES_TESSERAE
                     && res.x >= x0 && res.z >= z0
                     && res.x < x0 + TERRENUM_TESSERAE_LATUS
@@ -2482,7 +2485,7 @@ terrenum_tesserae_arbores_ponere (
     i32 accepta = ZEPHYRUM;
     i32 k;
 
-    si (!t || genus >= ARBORUM_GENERA)
+    si (!t || genus >= t->mores.regio.specierum)
     {
         redde ZEPHYRUM;
     }
@@ -2498,7 +2501,7 @@ terrenum_tesserae_arbores_ponere (
                     i32  nota;
 
         si (   !s || !s->positiones || !s->indices || s->indicum < III
-            || s->verticum < III || !(formae[k].truncus > 0.0f))
+            || s->verticum < III || !(formae[k].truncus >= 0.0f))
         {
             perge;
         }
@@ -2548,7 +2551,7 @@ terrenum_tesserae_arborum_gradus_ponere (
                  i32  genus,
                  i32  gradus)
 {
-    si (   !t || genus >= ARBORUM_GENERA || gradus < I
+    si (   !t || genus >= t->mores.regio.specierum || gradus < I
         || t->mores.arborum[genus]          == ZEPHYRUM
         || t->mores.arborum[genus] % gradus != ZEPHYRUM)
     {

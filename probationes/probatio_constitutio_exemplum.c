@@ -51,8 +51,8 @@ _sectio_exemplum (
     plagulae[I].via            = VIA_AURAE;
     plagulae[I].textus         = filum_legere_totum(VIA_AURAE,
         c->piscina);
-    CREDO_NECESSE(constitutio_plagulas_onerare(tabula, plagulae, II,
-        c->piscina, &vitia));
+    CREDO_NECESSE(constitutio_plagulas_instituere(tabula, plagulae, II,
+        c->piscina, &vitia, NIHIL));
 
     CREDO_GRADUS("II. nomen semel in ansam vertere, deinde legere");
     vis = constitutio_ansa(tabula, "aura.vis", CONSTITUTIO_FRACTUS,

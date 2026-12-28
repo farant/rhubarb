@@ -2,9 +2,9 @@
 
   <interrogatio genus="quomodo">
     <quaestio! (>how do I load plugin files into the value table?
-    <responsum symbolum="constitutio_plagulas_onerare ConstitutioPlagula" via="probationes/fixa/constitutio/boreas.stml">Read
+    <responsum symbolum="constitutio_plagulas_instituere ConstitutioPlagula" via="probationes/fixa/constitutio/boreas.stml">Read
       the files yourself and pass their texts together to
-      constitutio_plagulas_onerare; the order does not matter, because
+      constitutio_plagulas_instituere; the order does not matter, because
       all declarations are taken before any statement. A plugin with a
       bad statement is installed but marked faulty, cannot be enabled
       and does not touch the table; the reason names file and line.
@@ -14,9 +14,9 @@
   <interrogatio genus="quomodo">
     <quaestio! (>how do I find out which plugins the loader added?
     <responsum symbolum="constitutio_plagulas_instituere ConstitutioInstitutum">Use
-      constitutio_plagulas_instituere. It loads like
-      constitutio_plagulas_onerare and also returns every module and
-      plugin it added, in the order of the files, with the path and
+      constitutio_plagulas_instituere and pass a
+      place for its last argument, "instituta". It then returns every
+      module and plugin it added, in the order of the files, with the path and
       whether it is sound. Files that added nothing are not in the
       list; their reasons are among the faults.</responsum>
   </interrogatio>

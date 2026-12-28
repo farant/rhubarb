@@ -33,4 +33,23 @@
       be planted again.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a new tree or shrub species to a game?
+    <responsum symbolum="arboretum_initiare arboretum_regioni_dare ArboretumSpecies TerrenumSedes" via="lib/ambulator_silva.c">Append
+      one entry to the game's ArboretumSpecies table: name, generator,
+      number of ages, seasons, and where it grows. Its place in the table
+      is its number, so add at the end. The table goes to
+      arboretum_initiare (models) and arboretum_regioni_dare (where they
+      stand). The header arboretum.h has the steps.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I plant grass, heath or reeds outside the forest?
+    <responsum symbolum="TERRENUM_CRESCIT_COPIA TerrenumSpecies">Yes.
+      Give the species a seat with TERRENUM_CRESCIT_COPIA and the share
+      of open cells it fills. aqua_supra and aqua_infra limit it by
+      height over the water; negative values let it stand in the
+      shallows. With truncus 0 the player walks through it.</responsum>
+  </interrogatio>
+
 </interrogationes>

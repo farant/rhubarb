@@ -86,4 +86,24 @@
       regio.aqua.</responsum>
   </interrogatio>
 
+  <interrogatio genus="cur">
+    <quaestio! (>why does my generated terrain have no trees?
+    <responsum symbolum="terrenum_speciem_addere terrenum_species">terrenum_regio
+      knows no species. Add the game's own with
+      terrenum_speciem_addere, or a whole table with
+      arboretum_regioni_dare, before the region is given to the tiles.
+      terrenum_species(regio, res.arbor) then tells what a tree
+      is.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I use the terrain with my own height function?
+    <responsum symbolum="TerrenumFundamentum TerrenumLoca terrenum_minorem_loci_addere" via="tools/vulcanus.c">Fill
+      regio.fundamentum with pure functions of (x, z): the wide height,
+      the level of the water standing there, and the same level without
+      steps. Fill regio.loca with a function that weighs your biomes, and
+      give each a recipe with terrenum_minorem_loci_addere. bin/vulcanus
+      is a small program that does only this.</responsum>
+  </interrogatio>
+
 </interrogationes>

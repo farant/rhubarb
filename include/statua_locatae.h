@@ -14,6 +14,16 @@
  * Terrenum aut mundus non requiritur: vide
  * probationes/probatio_statua_locatae.c, sectionem 'pictura', exemplum
  * minimum.
+ *
+ * USUS:
+ *   l = statua_locatae_creare(piscina, M);
+ *   quoque quadro:
+ *     statua_locatae_vacare(l);
+ *     statua_locatae_addere(l, &persona);
+ *     statua_locatae_addere(l, &solum);
+ *     statua_locatae_parare(l, sp);
+ *     statua_locatae_scaenam_pingere(l, sp, &oculus, 0, 0,
+ *         latitudo, altitudo, &lux, &numeri);
  */
 
 #ifndef STATUA_LOCATAE_H

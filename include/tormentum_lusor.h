@@ -6,7 +6,7 @@
  * super medium iactus stat, bulla saltus metam confirmat, bulla ictus
  * desinit. Volans persona per arcum fertur.
  *
- * GRADUS (ordo servandus):
+ * USUS, gradu quoque (ordo servandus):
  *   mundus_lusor_oculum_curare(l, dt);
  *   tormentum_lusor_curare(i, l, dt);     dt > 0 solum
  *   l->statur = i->tormentum.status != TORMENTUM_QUIES;

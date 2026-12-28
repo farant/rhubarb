@@ -455,15 +455,3 @@ constitutio_plagulas_instituere (
     }
     redde xar_numerus(onus.vitia) == ZEPHYRUM;
 }
-
-b32
-constitutio_plagulas_onerare (
-                    Constitutio*  tabula,
-    constans ConstitutioPlagula*  plagulae,
-                            i32   numerus,
-                        Piscina*  piscina,
-                            Xar** vitia)
-{
-    redde constitutio_plagulas_instituere(tabula, plagulae, numerus,
-        piscina, vitia, NIHIL);
-}

@@ -3,12 +3,14 @@
 
 #include "latina.h"
 #include "credo.h"
+#include "ambulator_silva.h"
+#include "genitor_acer.h"
 #include "arboretum.h"
 #include <string.h>
 
 hic_manens constans i32 GENERA[V] = {
-    TERRENUM_ARBOR_LATA, TERRENUM_ARBOR_LUTEA, TERRENUM_ARBOR_ACER,
-    TERRENUM_ARBOR_PICEA, TERRENUM_ARBOR_PINUS
+    AMBULATOR_ARBOR_BETULA, AMBULATOR_ARBOR_LUTEA, AMBULATOR_ARBOR_ACER,
+    AMBULATOR_ARBOR_PICEA, AMBULATOR_ARBOR_PINUS
 };
 
 interior f32
@@ -64,13 +66,13 @@ _sectio_formae (
     CREDO_GRADUS("ordo aetatis: prima humilior quam ultima gradus");
     per (g = ZEPHYRUM; g < V; g++)
     {
-        i32 n = a->numeri[I][GENERA[g]] / a->gradus[GENERA[g]];
+        i32 n = a->numeri[I][GENERA[g]] / a->species[GENERA[g]].gradus;
 
         CREDO_VERUM (_altitudo(a->formae[I][GENERA[g]][ZEPHYRUM].statua)
             < _altitudo(a->formae[I][GENERA[g]][n - I].statua));
     }
-    CREDO_AEQUALIS_I32 (a->gradus[TERRENUM_ARBOR_LATA], I);
-    CREDO_AEQUALIS_I32 (a->gradus[TERRENUM_ARBOR_ACER], II);
+    CREDO_AEQUALIS_I32 (a->species[AMBULATOR_ARBOR_BETULA].gradus, I);
+    CREDO_AEQUALIS_I32 (a->species[AMBULATOR_ARBOR_ACER].gradus, II);
 }
 
 interior vacuum
@@ -100,13 +102,13 @@ _sectio_longinquae (
     }
 
     CREDO_GRADUS("hieme latae nudae, coniferae nive albidae");
-    CREDO_FALSUM (aestas.genera[TERRENUM_ARBOR_LATA].nuda);
-    CREDO_VERUM (hiems.genera[TERRENUM_ARBOR_LATA].nuda);
-    CREDO_FALSUM (hiems.genera[TERRENUM_ARBOR_PICEA].nuda);
-    CREDO_VERUM (hiems.genera[TERRENUM_ARBOR_PICEA].color[II]
-        > aestas.genera[TERRENUM_ARBOR_PICEA].color[II] + 0.3f);
-    CREDO_VERUM (aestas.genera[TERRENUM_ARBOR_PICEA].nivalis);
-    CREDO_FALSUM (aestas.genera[TERRENUM_ARBOR_LATA].nivalis);
+    CREDO_FALSUM (aestas.genera[AMBULATOR_ARBOR_BETULA].nuda);
+    CREDO_VERUM (hiems.genera[AMBULATOR_ARBOR_BETULA].nuda);
+    CREDO_FALSUM (hiems.genera[AMBULATOR_ARBOR_PICEA].nuda);
+    CREDO_VERUM (hiems.genera[AMBULATOR_ARBOR_PICEA].color[II]
+        > aestas.genera[AMBULATOR_ARBOR_PICEA].color[II] + 0.3f);
+    CREDO_VERUM (aestas.genera[AMBULATOR_ARBOR_PICEA].nivalis);
+    CREDO_FALSUM (aestas.genera[AMBULATOR_ARBOR_BETULA].nivalis);
 }
 
 interior vacuum
@@ -118,15 +120,15 @@ _sectio_limites (
 
     CREDO_GRADUS("genus et tempus ignota: nihil");
     CREDO_AEQUALIS_I32 (arboretum_genus_gignere(a, c->piscina,
-        TERRENUM_ARBORES_NUMERUS, I), ZEPHYRUM);
+        AMBULATOR_SPECIERUM, I), ZEPHYRUM);
     CREDO_AEQUALIS_I32 (arboretum_genus_gignere(a, c->piscina,
-        TERRENUM_ARBOR_LATA, ARBORETUM_TEMPORA), ZEPHYRUM);
+        AMBULATOR_ARBOR_BETULA, ARBORETUM_TEMPORA), ZEPHYRUM);
 
     CREDO_GRADUS("tempus non genitum: arbor longinqua nulla");
     arboretum_longinquas_legere(a, ZEPHYRUM, &tabula);
-    CREDO_FALSUM (tabula.genera[TERRENUM_ARBOR_LATA].adest);
+    CREDO_FALSUM (tabula.genera[AMBULATOR_ARBOR_BETULA].adest);
     arboretum_longinquas_legere(a, ARBORETUM_TEMPORA, &tabula);
-    CREDO_FALSUM (tabula.genera[TERRENUM_ARBOR_LATA].adest);
+    CREDO_FALSUM (tabula.genera[AMBULATOR_ARBOR_BETULA].adest);
     arboretum_tesseris_dare(a, I, NIHIL);
 }
 
@@ -148,6 +150,76 @@ _sectio_saxa (
     }
 }
 
+/* LINEA UNA: species ludi alterius sine functione propria */
+hic_manens constans ArboretumSpecies ALIAE[] = {
+    { { "arbor", NIHIL, VERUM, FALSUM, VERUM, 0, FALSUM,
+        0, 0, 40.0f, -0.4f, 0.4f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, 1.0f, 0.0f,
+        { { TERRENUM_FORMULA_PINETUM, TERRENUM_CRESCIT_DOMINANS,
+            0.0f } } },
+      genitor_acer, III, II, V, I, { 0.1f, 0.3f }, NIHIL },
+    { { "frutex", NIHIL, VERUM, VERUM, FALSUM, 0, FALSUM,
+        0, 0, 40.0f, -0.4f, 0.4f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, 0.0f, 0.0f,
+        { { TERRENUM_FORMULA_ALPINA, TERRENUM_CRESCIT_COPIA,
+            0.3f } } },
+      genitor_acer, II, I, V, I, { 0.0f, 0.0f }, NIHIL },
+    /* plures formae quam capiuntur: nullae */
+    { { "nimia", NIHIL, VERUM, VERUM, FALSUM, 0, FALSUM,
+        0, 0, 40.0f, -0.4f, 0.4f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, 0.0f, 0.0f,
+        { { TERRENUM_FORMULA_ALPINA, TERRENUM_CRESCIT_COPIA,
+            0.3f } } },
+      genitor_acer, IX, II, V, I, { 0.0f, 0.0f }, NIHIL }
+};
+
+interior vacuum
+_sectio_tabula_aliena (
+    CredoContextus* c)
+{
+                Arboretum* a = (Arboretum*)piscina_allocare(c->piscina,
+                    magnitudo(Arboretum));
+            TerrenumRegio r = terrenum_regio(VII,
+                TERRENUM_PLAGA_PINETUM);
+    TerrenumArboresLonginquae tabula;
+
+    CREDO_NECESSE (a != NIHIL);
+    CREDO_GRADUS("tabula aliena regioni datur, bis non");
+    CREDO_VERUM (arboretum_regioni_dare(ALIAE, III, &r));
+    CREDO_AEQUALIS_I32 (r.specierum, III);
+    CREDO_FALSUM (arboretum_regioni_dare(ALIAE, III, &r));
+    CREDO_AEQUALIS_I32 (r.specierum, III);
+
+    CREDO_GRADUS("sine 'aptare': aetas formam, truncus radium dat");
+    arboretum_initiare(a, ALIAE, III);
+    CREDO_AEQUALIS_I32 (arboretum_genus_gignere(a, c->piscina,
+        ZEPHYRUM, I), VI);
+    CREDO_VERUM (a->formae[I][ZEPHYRUM][ZEPHYRUM].truncus == 0.1f);
+    CREDO_VERUM (a->formae[I][ZEPHYRUM][V].truncus > 0.29f);
+    CREDO_VERUM (_altitudo(a->formae[I][ZEPHYRUM][ZEPHYRUM].statua)
+        < _altitudo(a->formae[I][ZEPHYRUM][II].statua));
+    CREDO_AEQUALIS_I32 (arboretum_genus_gignere(a, c->piscina, I, I),
+        II);
+    CREDO_AEQUALIS_I32 (arboretum_genus_gignere(a, c->piscina, II, I),
+        ZEPHYRUM);
+
+    CREDO_GRADUS("frutex procul non pingitur; semper virens hieme"
+        " non nudatur");
+    CREDO_AEQUALIS_I32 (arboretum_genus_gignere(a, c->piscina,
+        ZEPHYRUM, III), VI);
+    arboretum_longinquas_legere(a, I, &tabula);
+    CREDO_VERUM (tabula.genera[ZEPHYRUM].adest);
+    CREDO_FALSUM (tabula.genera[I].adest);
+    arboretum_longinquas_legere(a, III, &tabula);
+    CREDO_VERUM (tabula.genera[ZEPHYRUM].nivalis);
+    CREDO_FALSUM (tabula.genera[ZEPHYRUM].nuda);
+
+    CREDO_GRADUS("sine tabula: saxa sola");
+    arboretum_initiare(a, NIHIL, V);
+    CREDO_AEQUALIS_I32 (arboretum_genus_gignere(a, c->piscina,
+        ZEPHYRUM, I), ZEPHYRUM);
+}
+
 /* formae semel gignuntur: sectiones omnes idem arboretum legunt */
 interior vacuum
 _sectio_omnia (
@@ -156,7 +228,8 @@ _sectio_omnia (
     Arboretum* a = (Arboretum*)piscina_allocare(c->piscina,
         magnitudo(Arboretum));
 
-    arboretum_initiare(a);
+    arboretum_initiare(a, AMBULATOR_SPECIES,
+        AMBULATOR_SPECIERUM);
     CREDO_AEQUALIS_I32 (a->saxorum, ZEPHYRUM);
     _sectio_formae(c, a);
     _sectio_longinquae(a);
@@ -166,6 +239,8 @@ _sectio_omnia (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "arboretum", _sectio_omnia, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "tabulam alienam", _sectio_tabula_aliena, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

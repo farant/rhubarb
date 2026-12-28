@@ -15,6 +15,14 @@
  * quae quadrum PRAESENS in viam scribit (CapturaScriptor). Ubi pictrix
  * praesentat, captura_quadrum_scribere hoc facit; ANTE praesentationem
  * vocanda est.
+ *
+ * USUS:
+ *   c.directorium = "build/petitiones";
+ *   c.titulus     = "ludus.png";
+ *   quoque quadro, post pictionem et ANTE praesentationem:
+ *     captura_petitioni_respondere(&c, scriptor, ctx);
+ *   scriptor ipse: captura_quadrum_scribere(&c, pictrix, piscina,
+ *       via);
  */
 
 #ifndef CAPTURA_H

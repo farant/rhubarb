@@ -1,0 +1,35 @@
+<interrogationes unitas="orbis_flumen">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the rivers of a generated world as lines?
+    <responsum symbolum="orbis_flumina_computare OrbisFlumina OrbisCursus OrbisFluminisPunctum" via="lib/orbis_flumen.worklog.md">Compute
+      the water first (orbis_aquam_computare), then
+      orbis_flumina_computare(piscina, mundus, aqua). Each OrbisCursus
+      is a run of points from its source down to the sea, a lake or a
+      larger river. A point has x and z (world units times
+      ORBIS_FLUMINIS_UNITAS), the water level and the width (both
+      times FIXUS_UNUM).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do waterfalls appear in the river data, and how do I change their height?
+    <responsum symbolum="OrbisFluminisPunctum lapsus_minimus lapsus_maximus lapsus_summus fluminis_clivus">A
+      point with lapsus above 0 drops that far to the next point, about
+      one unit away. Between falls the water never descends faster than
+      fluminis_clivus (per 10000 units of path). lapsus_minimus and
+      lapsus_maximus set the falls on gentle ground, lapsus_summus how
+      much drop is gathered into one fall on steep ground.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I look at the rivers of a world?
+    <responsum symbolum="orbis_flumina_computare" via="tools/orbis.c">bin/orbis
+      -imago out.png -semen 7 -latus 2048 -margo 0 -stratum flumina
+      draws the map with rivers at their true width and falls of 2
+      units or more in white. -stratum decursus draws the side view of
+      the river with the greatest descent; -ab and -spatium choose a
+      stretch of it. For a close view keep the whole island computed
+      with a large -margo.</responsum>
+  </interrogatio>
+
+</interrogationes>

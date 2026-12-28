@@ -8,7 +8,8 @@
 
      MODULUS NOVUS: si declaratus eum includit, locum hic accipere
      debet - aliter iudex cadit et eum nominat. Bibliotheca generalis
-     nova: verbum unum in strato 'systema'.
+     nova: verbum unum in strato 'systema'. In ceteris stratis ordo
+     quoque in docs/ginger-ale.md (conspectus=): iudex eum poscit.
 
      In strato 'supellex' familia familiam aliam solum includit si
      utitur= eam nominat.
@@ -49,7 +50,7 @@
              moduli="sonus sonus_wav sonitus tibia"/>
   </stratum>
 
-  <stratum titulus="nucleus"
+  <stratum titulus="nucleus" conspectus="docs/ginger-ale.md"
            descriptio="machina ipsa: pictura, statuae, sonus, moderamen, opera">
     <familia titulus="constitutio"
              descriptio="tabula communis: valores declarati, strata, editiones, acta"
@@ -82,17 +83,24 @@
   </stratum>
 
   <stratum titulus="supellex" familiae="declarandae"
+           conspectus="docs/ginger-ale.md"
            descriptio="partes ludis pluribus utiles: mundus, terrenum, genitores, saxa, caelum">
     <familia titulus="mundus" moduli="mundus mundus_locus mundus_ostia
                                                scaena_titulus
                                                mundus_forma mundus_oculi_situs
                                                mundus_lusor mundus_lusor_constitutio"/>
-    <familia titulus="orbis" moduli="orbis" utitur="fixus"
+    <familia titulus="tormentum" utitur="mundus"
+             descriptio="persona se in metam procul iacit"
+             moduli="tormentum tormentum_lusor tormentum_lusor_constitutio"/>
+    <familia titulus="orbis" moduli="orbis orbis_flumen" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
              moduli="terrenum terrenum_longinqua terrenum_moles terrenum_statua
                      terrenum_tesserae terrenum_vivum"
              utitur="fixus gramen granitum polyhedrum solidum"/>
+    <familia titulus="orbis_terrenum" moduli="orbis_terrenum"
+             descriptio="mundus latus terram generatam regit"
+             utitur="orbis terrenum"/>
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
     <familia titulus="arboretum" moduli="arboretum" utitur="genitor terrenum"/>
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>
@@ -105,8 +113,8 @@
     <familia titulus="grex" moduli="grex grex_constitutio"/>
     <familia titulus="genitor"
              moduli="genitor genitores genitores_ordinarii genitor_acer genitor_betula genitor_cautes
-                     genitor_conifera genitor_electa genitor_electum
-                     genitor_granitum genitor_lapis genitor_lectio genitor_moles
+                     genitor_conifera genitor_culmus genitor_electa genitor_electum
+                     genitor_frutex genitor_granitum genitor_lapis genitor_lectio genitor_moles
                      genitor_saxum genitor_scaena genitor_scaena_plagula
                      genitor_scopulus"
              utitur="fixus granitum polyhedrum solidum superficies
@@ -123,12 +131,11 @@
     <familia titulus="textura_genita" moduli="textura_genita" utitur="fixus"/>
   </stratum>
 
-  <stratum titulus="ludus" descriptio="ambulator: ludus unus et quae eius sola sunt">
+  <stratum titulus="ludus" conspectus="docs/ginger-ale.md" descriptio="ambulator: ludus unus et quae eius sola sunt">
     <familia titulus="castella"
              moduli="castella castella_herbae castella_materia castella_situs
                      castella_statua castella_terra muri muri_aureum
                      genitor_turris"/>
-    <familia titulus="tormentum" moduli="tormentum tormentum_lusor tormentum_lusor_constitutio"/>
     <familia titulus="saltator"
              descriptio="ludus alter: saltus in plano, oculus lateralis; ambulatorem et compagem applicationum nescit"
              moduli="saltator_acta saltator_campus saltator_constitutio
@@ -138,7 +145,7 @@
              plagulae="tools/saltator.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator ambulator_castella ambulator_constitutio
+             moduli="ambulator ambulator_castella ambulator_constitutio ambulator_silva
                      ambulator_iussum ambulator_officina
                      genitor_index genitor_tabella"
              plagulae="tools/ambulator.c"/>

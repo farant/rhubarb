@@ -16,6 +16,15 @@
  * duo ludi simul incipientes plagulam dimidiam numquam vident.
  *
  * PURUM: nihil de machina graphica scit.
+ *
+ * USUS:
+ *   si (!umbratores_conditi_legere("build/umbratores", partes, n,
+ *       piscina, &codex))
+ *   {
+ *       codicem vertere;
+ *       umbratores_conditi_scribere("build/umbratores", pid,
+ *           partes, n, codex);
+ *   }
  */
 
 #ifndef UMBRATORES_CONDITI_H

@@ -368,6 +368,36 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/tempestas" provenientia="relatio"/>
   </actio>
+  <!-- iactator: demonstratio personae, clavium, oculi, iactus
+       (machina Ginger Ale sine ambulatore) -->
+  <actio titulus="iactator" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/iactator_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/iactator"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/iactator/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/iactator_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/iactator" provenientia="relatio"/>
+  </actio>
+  <!-- vulcanus: demonstratio terrae ex forma propria
+       (machina Ginger Ale sine orbe, sine ambulatore) -->
+  <actio titulus="vulcanus" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/vulcanus_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/vulcanus"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/vulcanus/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/vulcanus_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/vulcanus" provenientia="relatio"/>
+  </actio>
   <!-- scaena (graphis-plan T7): plagulae scaenarum
        (apps/scaena/loci) in prospectus compositae et in volumen
        vici conditae (condere), remotae (removere), enumeratae

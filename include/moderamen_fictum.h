@@ -15,6 +15,13 @@
  * Post finem moderamen conexum manet, baculis mediis, nulla bulla.
  *
  * Bibliotheca horologium non legit et ludum non novit.
+ *
+ * USUS:
+ *   dextrorsum II secundas, deinde bulla 0 per dimidiam:
+ *   moderamen_fictum_ponere(&f, "1 0 0 0 0 2;0 0 0 0 1 0.5");
+ *   quoque quadro:
+ *     si (moderamen_fictum_legere(&f, nunc, &notitia))
+ *         ligamina_notitiam_accipere(&l, &notitia);
  */
 
 #ifndef MODERAMEN_FICTUM_H

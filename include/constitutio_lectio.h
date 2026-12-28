@@ -24,7 +24,15 @@
  * activari non potest, tabula eo non tangitur. Plagula quae legi
  * nequit aut canoni repugnat nihil instituit.
  *
- * Plagulas ipse vocans legit: hic textus solus accipitur. */
+ * Plagulas ipse vocans legit: hic textus solus accipitur.
+ *
+ * USUS:
+ *   plagula.via    = "additamenta/boreas.stml";
+ *   plagula.textus = textus plagulae;
+ *   si (!constitutio_plagulas_instituere(tabula, &plagula, I,
+ *       piscina, &vitia, NIHIL))
+ *       vitia legere: "via:linea: causa"
+ */
 
 #ifndef CONSTITUTIO_LECTIO_H
 #define CONSTITUTIO_LECTIO_H
@@ -40,16 +48,6 @@ nomen structura {
                 chorda  textus;
 } ConstitutioPlagula;
 
-/* vitia: Xar de chorda "via:linea: causa" (NIHIL licet).
- * Redde: VERUM si nullum */
-b32
-constitutio_plagulas_onerare (
-                    Constitutio*  tabula,
-    constans ConstitutioPlagula*  plagulae,
-                            i32   numerus,
-                        Piscina*  piscina,
-                            Xar** vitia);
-
 /* possessor quem plagula instituit */
 nomen structura {
                 chorda  titulus;
@@ -59,7 +57,9 @@ nomen structura {
                                           * vitiatum */
 } ConstitutioInstitutum;
 
-/* idem, et dicit quid institutum sit. instituta: Xar de
+/* plagulas onerare. Redde: VERUM si nullum vitium.
+ * vitia: Xar de chorda "via:linea: causa" (NIHIL licet).
+ * instituta: quid institutum sit, Xar de
  * ConstitutioInstitutum ordine plagularum (NIHIL licet); plagula quae
  * nihil instituit (illecta, canoni repugnans, nomine iam tento) abest
  * et causa eius in vitiis est. Nihil hic activatur */

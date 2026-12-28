@@ -49,6 +49,7 @@
 #include "piscina.h"
 #include "imago.h"
 #include "imago_png.h"
+#include "ambulator_silva.h"
 #include "terrenum.h"
 #include "castella_situs.h"
 #include "muri.h"
@@ -426,11 +427,21 @@ _ex_colore (
     redde _tinctura(c[ZEPHYRUM], c[I], c[II]);
 }
 
+interior b32
+_lata (
+    constans TerrenumRegio* regio,
+                       i32  arbor)
+{
+    constans TerrenumSpecies* s = terrenum_species(regio, arbor);
+
+    redde s && s->lata;
+}
+
 interior TerrenumRegio
 _regionem_parare (
     constans Optiones* o)
 {
-    TerrenumRegio regio = terrenum_regio(o->semen, o->plaga);
+    TerrenumRegio regio = ambulator_regio(o->semen, o->plaga);
 
     si (o->sine_minore)
     {
@@ -734,10 +745,10 @@ _pingere (
                     _discum_pingere(&imago, res.x / passus,
                         res.z / passus,
                         1.25f * res.scala / passus + 0.5f,
-                        TERRENUM_ARBOR_EST_LATA(res.arbor)
+                        _lata(&regio, res.arbor)
                             ? _tinctura(104.0f, 152.0f, 60.0f)
                             : _tinctura(52.0f, 104.0f, 58.0f),
-                        TERRENUM_ARBOR_EST_LATA(res.arbor)
+                        _lata(&regio, res.arbor)
                             ? _tinctura(56.0f, 92.0f, 40.0f)
                             : _tinctura(28.0f, 64.0f, 38.0f));
                 }
@@ -1441,7 +1452,7 @@ _obliquum_pingere (
                 }
                 y = terrenum_altitudo(&regio, res.x, res.z);
                 si (   res.genus == TERRENUM_RES_ARBOR
-                    && TERRENUM_ARBOR_EST_LATA(res.arbor))
+                    && _lata(&regio, res.arbor))
                 {
                     _arborem_latam_pingere(&p, res.x, y, res.z,
                         res.scala);

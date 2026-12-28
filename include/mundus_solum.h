@@ -112,16 +112,6 @@ mundus_solum_altitudo (
                      f32* y);
 
 /*
- * mundus_solum_stare - corpus radii dati in (x, z) stare potest?
- *
- * Cella centri et omnes cellae quarum centrum intra radium a centro
- * CELLAE illius iacet gressibiles sunt et gradu a centro attinguntur
- * (corpus nec in parietem rupis intrat nec super marginem eius
- * pendet). Vestigium a centro cellae metitur, non a puncto ipso:
- * iudicium intra cellam idem est, ergo corpus secundum parietem
- * rectum sine haesitatione labitur.
- */
-/*
  * mundus_solum_summum - altitudo superficiei summae cellae in (x, z),
  * cuiusvis generis (solum, aqua, solidum), sine interpolatione
  *
@@ -192,6 +182,16 @@ mundus_solum_natandi (
                      f32  radius,
                      b32* aquam_tangit);
 
+/*
+ * mundus_solum_stare - corpus radii dati in (x, z) stare potest?
+ *
+ * Cella centri et omnes cellae quarum centrum intra radium a centro
+ * CELLAE illius iacet gressibiles sunt et gradu a centro attinguntur
+ * (corpus nec in parietem rupis intrat nec super marginem eius
+ * pendet). Vestigium a centro cellae metitur, non a puncto ipso:
+ * iudicium intra cellam idem est, ergo corpus secundum parietem
+ * rectum sine haesitatione labitur.
+ */
 b32
 mundus_solum_stare (
     constans MundusSolum* s,

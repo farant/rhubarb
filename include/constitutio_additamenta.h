@@ -4,7 +4,14 @@
  *
  * HOC CURSU SOLUM activantur: acta id nesciunt. Ordo plagularum nihil
  * refert: postulatum post dependens nominari potest. Modulus in plagula
- * declaratus instituitur, non activatur. */
+ * declaratus instituitur, non activatur.
+ *
+ * USUS:
+ *   vitia = xar_creare(piscina, magnitudo(chorda));
+ *   si (!constitutio_additamenta_onerare(tabula, viae, viarum,
+ *       piscina, vitia))
+ *       vitia homini ostendere: "via: causa"
+ */
 
 #ifndef CONSTITUTIO_ADDITAMENTA_H
 #define CONSTITUTIO_ADDITAMENTA_H

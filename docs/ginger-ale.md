@@ -1,0 +1,403 @@
+# Ginger Ale: every module
+
+Ginger Ale is the game engine in this repository: a set of C89 libraries
+that a game calls. It is not a framework. The game owns `main` and the
+loop, and picks the modules it wants.
+
+This page lists every module once: its layer, what it is for, and one
+call to start from. `./tools/strata.sh` compares the page with
+`strata.stml` and with the headers. It fails when a module is missing,
+listed twice, in the wrong layer or family, or when an example calls a
+function that its header does not declare.
+
+## How to read it
+
+The layers, from the bottom up. A module may include its own layer and
+the layers below it, never one above.
+
+1. `systema`: the general rhubarb libraries (memory, strings, files,
+   windows, images). They know nothing about games and are not listed
+   here; see `docs/faq.html` for how to use them.
+2. `nucleus`: the core of the engine.
+3. `supellex`: kits that several games can use.
+4. `ludus`: the two games, the walker and the platformer `saltator`, each
+   with what only it needs.
+
+Each header starts with its purpose and, for most modules, a block
+called `USUS` with a longer example. Four small programs show whole
+games without the walker:
+
+- `tools/iactator.c`: a character, its controls and camera, and throwing.
+- `tools/vulcanus.c`: terrain on its own height function, with its own lake
+  and its own list of plants.
+- `tools/tempestas.c`: sky, weather, light and ambient sound.
+- `probationes/probatio_statua_locatae.c`, section `pictura`: the
+  smallest drawing of a scene.
+
+For a complete second game, read `saltator`: a side-on platformer with
+levels in text files, live level editing, sound, saved games and a
+settings table, all without the walker. Start in `tools/saltator.c`; its
+libraries are listed under `ludus` below.
+
+Short words used in the examples: `p` or `piscina` is a memory arena,
+`tabula` the table of settings, `ms` milliseconds since the last frame,
+`dt` or `secundae` the same in seconds.
+
+## `nucleus`
+
+### `constitutio`
+
+Settings that the game, plugins and the player can change while it runs,
+with undo and saved games.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `constitutio` | One table of declared values. Defaults, generators, plugins, hand edits and player progress are stacked in layers, and the highest layer that says something wins. | `constitutio_ansa(tabula, "aura.vis", CONSTITUTIO_FRACTUS, &causa)` |
+| `constitutio_valor` | One value with its type, and the rule for which values are allowed. | `constitutio_valor_fractus(0.6f)` |
+| `constitutio_acta` | Keeps edits in a file, with undo and redo. | `constitutio_acta_aperire(tabula, CONSTITUTIO_MANUS, volumen, NIHIL, piscina, &causa)` |
+| `constitutio_lectio` | Turns the text of plugin files into declarations and values. | `constitutio_plagulas_instituere(tabula, plagulae, n, piscina, &vitia, NIHIL)` |
+| `constitutio_additamenta` | Reads plugin files from disk and turns them on for this run. | `constitutio_additamenta_onerare(tabula, viae, viarum, piscina, vitia)` |
+| `constitutio_canon` | The schema for plugin files, built into the program. Generated. | `constitutio_canon_textus(piscina)` |
+| `constitutio_mores` | Declares the fields of a module's settings struct and keeps the struct up to date. | `constitutio_mores_instituere(tabula, "aura", I, MORES, n, &mores, &causa)` |
+| `constitutio_rogatio` | Answers text questions about the table (list, one value, why). | `constitutio_rogationi_respondere(tabula, linea, responsum, capacitas)` |
+| `ludus_servatus` | Saved games: one file per save, written all or nothing, damage detected. | `ludus_servatus_aperire(via, &forma, tabula, piscina, &notitia)` |
+
+### `pictrix`
+
+The graphics card.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pictrix` | Draws in a window with the graphics card (Metal or Direct3D 11). | `pictrix_creare(piscina, fenestra, &optiones)` |
+| `pictrix_ordo` | Runs the drawing passes of a frame in order and creates the targets between them. | `pictrix_ordo_creare(piscina, pictrix, horologium)` |
+| `pictrix_ordo_umbratores` | The shader text of the passes. Generated. | `UMBRATOR_MONSTRATOR_HLSL` |
+| `umbratores_conditi` | Keeps compiled shaders on disk, so that later starts are quick. | `umbratores_conditi_legere(sedes, partes, n, piscina, &codex)` |
+
+### `scaena ludi`
+
+What a game opens at the start, and its controls.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `proscaenium` | Opens window, graphics and gamepad in the right order, and closes them again. | `proscaenium_fenestram_aperire(&p, piscina, &configuratio)` |
+| `ligamina` | Binds keys and buttons to named actions: held, or just pressed. | `ligamina_ictum(&l, ACTIO_SALIT)` |
+
+### `statua`
+
+3D models and drawing them.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `statua` | A 3D model with its skeleton and animations, and its pose at a moment. | `statua_positura(statua, cyclus, tempus, matrices)` |
+| `statua_pictura` | Draws models on the processor, without a graphics card. | `statua_scaenam_pingere(locatae, n, &visus, latitudo, altitudo, &exitus, piscina)` |
+| `statua_glb` | Reads a GLB model file. | `statua_glb_legere(octeti, piscina)` |
+| `statua_glb_scriptor` | Writes a model as a GLB file. | `statua_glb_scribere(statua, tituli, piscina)` |
+| `statua_structor` | Builds a model from triangles, boxes and other shapes in code. | `statua_structor_capsa(s, materia, imum, mensura)` |
+| `statua_mensura` | Measures a model, scales it to a height and finds an animation by name. | `statua_cyclum_invenire(statua, "run", NIHIL)` |
+| `statua_iunctio` | Joins several models into one. | `statua_coniungere(basis, addendae, n, piscina)` |
+| `statua_locatae` | The list of everything to draw this frame. | `statua_locatae_addere(l, &locata)` |
+| `statua_pictrix` | Draws placed models with the graphics card: light, shadows, sky, fog, water. | `statua_pictrix_creare(piscina, pictrix, pictiones)` |
+| `statua_pictrix_umbratores` | The shader text for models. Generated. | `UMBRATOR_PLANUS_HLSL` |
+| `stereometria` | Vectors, rotations and matrices. | `stereometria_vector(x, y, z)` |
+
+### `particulae`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `particulae` | Small short-lived things: dust, snow, leaves, sparks. | `particulae_emittere(p, &recepta, x, y, z, n, NIHIL)` |
+
+### `auditus`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `mixtura` | Mixes many sounds into one stream, with volume, position and loops. | `mixtura_creare(piscina, &forma)` |
+| `auditus` | Plays the mix through the computer's sound output. | `auditus_aperire(mixtura, &forma, piscina)` |
+
+### `moderamen`
+
+Gamepads. A game normally uses `proscaenium` and `ligamina`, which use
+these.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `moderamen` | What a gamepad reports: sticks, triggers, buttons, connected or not. | `moderamen_lectio_bulla(&lectio, MODERAMEN_BULLA_INFERA)` |
+| `moderamen_fictum` | A pretend gamepad played from a line of text, for tests. | `moderamen_fictum_ponere(&f, "1 0 0 0 0 2")` |
+| `moderamen_fons` | Reads the real gamepads of this computer. | `moderamen_fons_aperire(&moderamen, piscina, FALSUM)` |
+| `moderamen_fons_forma` | Converts each system's numbers into one common form. | `moderamen_forma_axis(valor)` |
+| `moderamen_fons_xinput` | The testable half of the Windows reader. | `moderamen_xinput_lectio(&status)` |
+| `moderamen_instrumentum` | The testable half of the `bin/moderamen` tool. | `moderamen_instrumentum_linea(&notitia, &identitas, initium, linea)` |
+| `moderamen_frons` | Silences gamepads while the game's window is not in front. | `moderamen_frons_haurire(&frons, &moderamen.anulus, in_fronte, &notitia)` |
+| `moderamen_intentum` | Turns a reading into what the player wants: a direction and actions. | `moderamen_intentum(&lectio)` |
+| `moderamen_introitus` | The one entrance through which every reading comes in. | `moderamen_initiare(&moderamen)` |
+| `moderamen_lusor` | Treats all connected gamepads as one player. | `moderamen_lusor_intentum(&lusor)` |
+| `moderamen_sedes` | Remembers which gamepad sits in which seat. | `moderamen_sedilia_assidere(&sedilia, &identitas)` |
+| `moderamen_stml` | Saves recorded gamepad input as a file and reads it back. | `moderamen_legere_stml(textus, piscina, intern)` |
+| `moderamen_zona` | Ignores small stick movements near the centre. | `moderamen_zona_applicare(&lectio, zona)` |
+
+### `solum`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `mundus_solum` | A map of where a body can walk, stand and swim, made from a level model. | `mundus_solum_struere(locus, piscina)` |
+
+### `collisio`
+
+Moving boxes among boxes: geometry only, no gravity and no drawing.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `collisio` | Moves a box, stops it at walls and floors, carries it on moving platforms. | `collisio_movere(&corpus, capsae, numerus, motus, FALSUM, &effectus)` |
+
+### `opera`
+
+Time, background work, and tools for testing a running game.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `opifices` | Runs work on background threads, with no shared memory. | `opifices_mittere(o, opus, &ingressus, octeti, memoria)` |
+| `stamen` | Threads and locks, the same on every system. Used by `opifices`. | `stamen_incipere(functio, ctx)` |
+| `auscultator` | A local port on which a running game can be asked things. | `auscultator_creare(via_portus)` |
+| `captura` | Saves pictures of a running game when asked or at set frames. | `captura_petitioni_respondere(&c, scriptor, ctx)` |
+| `passus_fixus` | Counts time in frames, so that a test run is always the same. | `passus_fixus_promovere(&p)` |
+| `horologium_ludi` | The game clock: when the next frame starts, equal steps, frame statistics. | `horologium_ludi_quadrum(&h, &ms)` |
+| `acta_ludi` | Records what the player wanted at each step and plays it back. | `acta_ludi_addere(&acta, &voluntas)` |
+| `rogationes` | Gives a game its own question words on the local port. | `rogationes_curare(&r)` |
+
+### `res`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `bibliotheca_rerum` | Finds models and sounds that live outside git. | `bibliotheca_rerum_invenire(&b, collectio, via, NIHIL, exitus, mensura)` |
+| `bibliotheca_rerum_index` | The list of those files with origin and licence, and a check against the disk. | `index_rerum_iudicare(index, radix, piscina, &causa)` |
+
+## `supellex`
+
+### `mundus`
+
+A character in a level.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `mundus` | Bodies that walk, jump, climb and swim on the ground. | `mundus_gradi(&mundus, dt)` |
+| `mundus_locus` | Places things in a level from a level file. | `mundus_locus_legere(textus, piscina)` |
+| `mundus_ostia` | Doors that lead from the level into a picture scene. | `mundus_ostia_legere(volumen, locus, piscina)` |
+| `scaena_titulus` | The rule for a valid scene name. | `scaena_titulus_validus(titulus)` |
+| `mundus_forma` | Fits a model to a body: scale, and which animation for which state. | `mundus_forma(statua, piscina)` |
+| `mundus_oculi_situs` | Places the camera behind a body and keeps it out of walls. | `mundus_oculum_ponere(&mundus, 0, altitudo, &situs, &oculus)` |
+| `mundus_lusor` | The character that the player controls, with its camera. | `mundus_lusor_gradi(&l, dt)` |
+| `mundus_lusor_constitutio` | Camera settings of that character in the settings table. | `mundus_lusor_constitutio_instituere(tabula, &l.mores, &causa)` |
+
+### `tormentum`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `tormentum` | A character throws itself to a far target: the arc, countdown and flight. | `tormentum_incipere(&t, x, y, z, facies)` |
+| `tormentum_lusor` | Aiming, high camera and buttons for the player's character. | `tormentum_lusor_curare(&i, &l, dt)` |
+| `tormentum_lusor_constitutio` | Its settings in the settings table. | `tormentum_lusor_constitutio_instituere(tabula, &i.mores, &causa)` |
+
+### `orbis`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `orbis` | The coarse shape of a generated world: land, sea, height, rivers, lakes. | `orbis_mundus(semen)` |
+| `orbis_flumen` | Rivers as smooth lines with a width and a water level, with stepped falls. | `orbis_flumina_computare(piscina, &mundus, aqua)` |
+
+### `terrenum`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `terrenum` | Generated ground from a seed: height, material and colour at any point. | `terrenum_regio(semen, plaga)` |
+| `terrenum_longinqua` | The far land around the near tiles, in less detail. | `terrenum_longinqua_creare(&regio, radius, piscina)` |
+| `terrenum_moles` | Solid rock faces on steep ground. | `terrenum_molem_struere(&regio, x0, z0, latus, &forma, piscina, &exitus)` |
+| `terrenum_statua` | A piece of ground as a model. | `terrenum_statuam_struere(&regio, x0, z0, latus, passus, piscina)` |
+| `terrenum_tesserae` | Endless ground: builds tiles near a point and drops distant ones. | `terrenum_tesserae_creare(&regio, pictura, gressus, piscina)` |
+| `terrenum_vivum` | Keeps near tiles, far land and horizon ready around a moving player. | `terrenum_vivum_parare(&v, &regio, radius)` |
+
+### `orbis_terrenum`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes and biomes. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
+
+### `gramen`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `gramen` | Grass for one tile of ground, as a single model. | `gramen_copia(&regio, x, z, altitudo, clivus)` |
+
+### `arboretum`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `arboretum` | The tree and boulder models that generated ground uses, for each season. | `arboretum_genus_gignere(&a, piscina, genus, tempus)` |
+
+### `aura`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `aura` | Weather that changes slowly: clouds, rain, snow, wetness, wind. | `aura_gradi(&aura, dt)` |
+| `aura_constitutio` | Weather settings in the settings table. | `aura_constitutio_instituere(tabula, &mores, &causa)` |
+| `aura_lux` | Applies the weather to the light, fog and drawn clouds. | `aura_in_lucem(&aura, &nubes, &lux)` |
+
+### `cadentia`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `cadentia` | How snow, rain and leaves fall: sizes, speeds, numbers. | `cadentia_mores_ordinarii()` |
+| `cadentia_constitutio` | Those numbers in the settings table. | `cadentia_constitutio_instituere(tabula, &mores, &causa)` |
+| `cadentia_viva` | Snow, rain and leaves falling around the viewer. | `cadentia_viva_curare(&v, &mores, &status, NIHIL, NIHIL, NIHIL, ms)` |
+
+### `diurnum`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `diurnum` | Day and night: sun, sky and light for an hour of the day. | `diurnum_status(hora)` |
+
+### `pulvis`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pulvis` | Dust, snow or splashes under the feet of any body. | `pulvis_curare(&p, &corpus, PULVIS_TERRA, 0.0f, ventus, ms)` |
+| `pulvis_mundus` | Lets `pulvis` read a body from `mundus`. | `pulvis_corpus_mundi(&persona, &corpus)` |
+
+### `sonus_loci`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `sonus_loci` | How loud each background sound should be, from season, hour and place. | `sonus_loci_promovere(&s, &locus, dt)` |
+| `sonus_ambiens` | Plays the background sounds, and calls placed in the world. | `sonus_ambiens_curare(&s, tempus_anni, hora, ms, legere, ctx)` |
+| `sonus_brevis` | Plays one short sound: a jump, a coin, a landing. | `sonus_brevis_sonare(&s, &nummus, 1.0f, 0.0f)` |
+
+### `sonus_terrae`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `sonus_terrae` | Tells `sonus_loci` how much forest, water and rock is near on generated ground. | `sonus_terrae_locum_legere(&t, x, z, &locus)` |
+
+### `grex`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `grex` | Animals that live by themselves: sheep that graze, flock and flee. | `grex_curare(grex, x, z, radius, aptus, ctx)` |
+| `grex_constitutio` | Sheep settings in the settings table. | `grex_constitutio_instituere(tabula, &mores, &causa)` |
+
+### `genitor`
+
+Models made by code from a few parameters, a seed and a season.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `genitor` | What a generator is: its parameters, their limits and defaults. | `genitor_petitio_ordinaria(g, &petitio)` |
+| `genitores` | The list of generators that one game has. | `genitores_addere(&index, g)` |
+| `genitores_ordinarii` | Adds all the generators below to that list. | `genitores_ordinarios_addere(&index)` |
+| `genitor_acer` | Sugar maples. | `genitor_acer()` |
+| `genitor_betula` | White birches, yellow birches, and birches growing on rock. | `genitor_betula()` |
+| `genitor_cautes` | A granite outcrop carved as one solid mass. | `genitor_cautes()` |
+| `genitor_conifera` | Red spruces, white pines, and balsam firs (upright or wind-stunted). | `genitor_picea()` |
+| `genitor_culmus` | Dune grass and cattails. | `genitor_ammophila()` |
+| `genitor_electa` | The folder of saved favourites of a generator. | `genitor_electa_servare(radix, &electum, clavis)` |
+| `genitor_electum` | One saved favourite: parameters and seed as a file. | `genitor_electum_legere(&index, textus, piscina, &electum, causa)` |
+| `genitor_frutex` | Blueberry shrubs, from a low heath mat to a tall bush. | `genitor_vaccinium()` |
+| `genitor_granitum` | A block that shows the granite surface. | `genitor_granitum()` |
+| `genitor_lapis` | A block that shows a generated stone texture. | `genitor_lapis()` |
+| `genitor_lectio` | Reads generator parameters from a file, strictly. | `genitor_lectio_parametra(causa, nodus, g, &petitio, dispersiones, fixa, FALSUM)` |
+| `genitor_moles` | Adds the plain block that the two block generators use. | `genitor_moles_addere(s, materia, latitudo, altitudo, crassitudo, tegula)` |
+| `genitor_saxum` | Granite boulders. | `genitor_saxum()` |
+| `genitor_scaena` | A small test place with generated things standing in it. | `genitor_scaena_struere(&descriptio, piscina)` |
+| `genitor_scaena_plagula` | Reads such a test place from a file. | `genitor_scaena_plagula_legere(&index, textus, piscina, quaesitor, ctx, &plagula)` |
+| `genitor_scopulus` | Granite outcrops made of separate blocks. | `genitor_scopulus()` |
+
+### `granitum`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `granitum` | The parameters that all granite things share. | `granitum_unitates(pedes)` |
+| `granitum_campus` | The mineral grains inside the rock, at any point in space. | `granitum_campus_parare(valores, semen, texellum, strata, &campus)` |
+| `granitum_iuncturae` | Where the rock is cracked into blocks. | `granitum_iuncturae_parare(valores, semen, &iuncturae)` |
+| `granitum_superficies` | A granite texture for flat surfaces. | `granitum_superficies_generare(&petitio, piscina, &textura)` |
+
+### `solidum`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `solidum` | A solid that can be added to, cut and worn down, then turned into a mesh. | `solidum_creare(piscina, lata, alta, longa, gradus, origo)` |
+
+### `polyhedrum`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `polyhedrum` | The faces of a convex shape given by planes. | `polyhedrum_facies(plana, n, ambitus, facies)` |
+
+### `fixus`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `fixus` | Whole-number arithmetic and noise, equal on every computer. | `fixus_misce(a, b, t)` |
+
+### `superficies`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `superficies` | Builds a texture by painting layers over each other. | `superficies_creare(piscina, latus)` |
+
+### `textura_genita`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `textura_genita` | Generated textures such as bark and stone, with relief and roughness. | `textura_genita_generare(&petitio, piscina, &textura)` |
+
+## `ludus`
+
+### `castella`
+
+Ruined castles.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `castella` | Plans one ruined castle: where it stands, its ground and its walls. | `castella_struere(piscina, &praecepta)` |
+| `castella_herbae` | Turf, ferns, climbers and shrubs on the ruins. | `castella_herbae_struere(piscina, castellum, aetas, semen, &numeri)` |
+| `castella_materia` | The stone and brick textures. | `castella_materia_generare(piscina, petra, tegula, semen, &materia)` |
+| `castella_situs` | Decides where castles stand in endless ground. | `castella_situs_quaerere(&regio, &praecepta, cella_x, cella_z, &situs)` |
+| `castella_statua` | Turns a ruined wall into a model. | `castella_statua_murum_longinquum_addere(s, materia, murus, &facies)` |
+| `castella_terra` | Sets a castle into generated ground. | `castella_terra_ponere(piscina, &praecepta, &regio, x, z)` |
+| `muri` | One wall, stone by stone, and how it falls down over the ages. | `muri_creare(piscina, loci, ordines)` |
+| `muri_aureum` | Reads the reference walls that the tests compare with. | `muri_aureum_legere(piscina, via, &aureum)` |
+| `genitor_turris` | A generator for a single ruined tower. | `genitor_turris()` |
+
+### `ambulator`
+
+The walker itself.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `ambulator` | The `$world` pane of the desktop app as a program of its own. | `ambulator_pulsare(&ambulator)` |
+| `ambulator_castella` | The castles near the walking player. | `ambulator_castella_situs_parare(&c, &regio, x, z)` |
+| `ambulator_constitutio` | The walker's settings table, with its plugins and edits. | `ambulator_constitutionem_creare(&a, &optiones, piscina, &vitia)` |
+| `ambulator_silva` | The walker's own list of tree species: sizes, seasons, where each one grows. | `ambulator_regio(semen, plaga)` |
+| `ambulator_iussum` | The commands that a running walker accepts on its port. | `ambulator_iussum_legere(linea, &iussum)` |
+| `ambulator_officina` | The generator workshop in the walker: panel, projects, favourites. | `ambulator_officina_curare(&o)` |
+| `genitor_index` | The menu of projects in that workshop. | `genitor_index_addere(&index, textus)` |
+| `genitor_tabella` | The panel of generator parameters in that workshop. | `genitor_tabella_initiare(&t, g, petitio)` |
+| `tools/ambulator` | The program: its options, loop and drawing. | `bin/ambulator -h` |
+
+### `saltator`
+
+A complete second game: a side-on platformer that knows nothing of the
+walker.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `saltator_ludus` | The state of the game, advanced one fixed step at a time. | `saltator_ludus_gradi(&ludus, &voluntas, dimidium)` |
+| `saltator_lusor` | The player's run and jump. | `saltator_lusor_gradi(&lusor, &mores, &voluntas, capsae, numerus, dt)` |
+| `saltator_mores` | All numbers of movement and camera in one place. | `saltator_mores_ordinarii()` |
+| `saltator_constitutio` | The same numbers in the settings table. | `saltator_constitutio_instituere(tabula, &mores, &causa)` |
+| `saltator_campus` | Reads a level from a text file. | `saltator_campus_legere(textus, piscina, &campus)` |
+| `saltator_editio` | Edits the level while the game runs, with undo. | `saltator_editio_facere(&editio, "move tabula_a 42 3")` |
+| `saltator_via` | Searches for a way to the goal, to prove a level can be finished. | `saltator_via_quaerere(&campus, &mores, piscina, acta, &status_visi)` |
+| `saltator_acta` | Records and replays the player's input and the edits. | `saltator_acta_addere(acta, &voluntas)` |
+| `saltator_oculus` | The camera that follows from the side. | `saltator_oculus_gradi(&oculus, &mores, &lusor, sinister, dexter, dimidium, dt)` |
+| `saltator_pictura` | Draws the level and the player. | `saltator_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, &numeri)` |
+| `saltator_sonus` | Sound effects and quiet background sound. | `saltator_sonum_aperire(&sonus, piscina, res, FALSUM, volumen)` |
+| `saltator_servata` | Saved games: coins, checkpoint, wins. | `saltator_servata_aperire(&servata, via, via_campi, tabula, piscina, &notitia)` |
+| `saltator_fenestra` | The window and which key does what. | `saltator_fenestra_aperire(&f, piscina, "Saltator", latitudo, altitudo, FALSUM, VERUM)` |
+| `tools/saltator` | The program: its options and loop. | `bin/saltator -h` |

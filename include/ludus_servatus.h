@@ -6,6 +6,7 @@
  * (MANUS) alibi sunt, ergo revocatio earum progressum non tangit.
  * Quot loculi sint, ubi iaceant et quid servetur, ludus dicit.
  *
+ * USUS:
  *   s = ludus_servatus_aperire(via, &forma, tabula, piscina, &nota);
  *   grex = ludus_servatus_gregem_incipere(s, "", tempus, piscina);
  *   constitutio_grex_ponere(grex, "ludus.nummi", ...);

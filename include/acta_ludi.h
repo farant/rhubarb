@@ -15,7 +15,15 @@
  * '#' commentum. '!': IUSSUM ludi ante gradum sequentem; quid
  * significet ludus scit. Quod legi nequit recusatur, linea nominata.
  *
- * PURUM: nec plagulas nec fenestram tangit */
+ * PURUM: nec plagulas nec fenestram tangit
+ *
+ * USUS:
+ *   acta_ludi_creare(&acta, &forma, M, piscina);
+ *   inscribere, gradu quoque: acta_ludi_addere(&acta, &voluntas);
+ *       in fine: textus = acta_ludi_scribere(&acta, piscina);
+ *   iterare: acta_ludi_legere(&acta, textus, &linea_prava);
+ *       gradu quoque: acta_ludi_proxima(&acta, &voluntas);
+ */
 
 #ifndef ACTA_LUDI_H
 #define ACTA_LUDI_H

@@ -4,7 +4,13 @@
  * aura_constitutio.h)
  *
  * Quantum cadat aura decernit ("aura.nix.praecipitatio"); hic dicitur
- * quomodo cadat ("cadentia.nix.casus"). */
+ * quomodo cadat ("cadentia.nix.casus").
+ *
+ * USUS:
+ *   mores = cadentia_mores_ordinarii();
+ *   cadentia_constitutio_instituere(tabula, &mores, &causa);
+ *   inter passus: constitutio_ligata_scribere(tabula, FALSUM);
+ */
 
 #ifndef CADENTIA_CONSTITUTIO_H
 #define CADENTIA_CONSTITUTIO_H

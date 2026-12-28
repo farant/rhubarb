@@ -6,6 +6,7 @@
 
 #include "latina.h"
 #include "credo.h"
+#include "ambulator_silva.h"
 #include "terrenum_vivum.h"
 #include <string.h>
 
@@ -58,7 +59,7 @@ interior vacuum
 _sectio_ambulat (
     CredoContextus* c)
 {
-             TerrenumRegio regio = terrenum_regio(VII,
+             TerrenumRegio regio = ambulator_regio(VII,
                  TERRENUM_PLAGA_PINETUM);
              TerrenumVivum v;
     TerrenumTesseraeNumeri n;
@@ -136,7 +137,7 @@ interior vacuum
 _sectio_lene (
     CredoContextus* c)
 {
-    TerrenumRegio regio = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio regio = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
     TerrenumVivum v;
               f32 prius;
               i32 k;
@@ -165,7 +166,7 @@ interior vacuum
 _sectio_operarii (
     CredoContextus* c)
 {
-    TerrenumRegio regio = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio regio = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
     TerrenumVivum v;
               i32 k;
 

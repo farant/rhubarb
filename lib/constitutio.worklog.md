@@ -184,3 +184,12 @@ that copies its settings must be told. `AmbulatorConstitutio` now has a
 "changed" flag per module, set by `ambulator_constitutionem_applicare`,
 and the walker hands the new settings over when the herd flag is set.
 Aura holds a pointer to its settings and needs no call.
+
+## 2026-12-27 - header pass: three functions and a wrapper removed
+
+Nothing called `constitutio_valor_electio`, `constitutio_valor_referentia`
+or `constitutio_revisio_ansae`, not even a test. An ELECTIO or REFERENTIA
+value is written with `constitutio_valor_crudus`: the table reads the text
+by the declared form. `constitutio_plagulas_onerare` was
+`constitutio_plagulas_instituere` with NIHIL as the last argument; only
+tests used it, and they now call the latter.

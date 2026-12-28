@@ -4,7 +4,15 @@
  *
  * Vocans dicit cuius generis solum sit (pulvis_genus_proximum colorem
  * soli in genus vertit; nivem et aquam ipse iudicat) et particulas
- * vivas inter res locatas ponit (pulvis_locare). Umbram non iaciunt. */
+ * vivas inter res locatas ponit (pulvis_locare). Umbram non iaciunt.
+ *
+ * USUS:
+ *   pulvis_initiare(&p, piscina);
+ *   quoque quadro:
+ *     pulvis_corpus_mundi(&persona, &corpus);   (pulvis_mundus.h)
+ *     pulvis_curare(&p, &corpus, PULVIS_TERRA, 0.0f, ventus, ms);
+ *     n = pulvis_locare(&p, locatae, capacitas);
+ */
 
 #ifndef PULVIS_H
 #define PULVIS_H

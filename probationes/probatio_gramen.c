@@ -5,6 +5,7 @@
 #include "latina.h"
 #include "piscina.h"
 #include "credo.h"
+#include "ambulator_silva.h"
 #include "gramen.h"
 #include <math.h>
 #include <stdio.h>
@@ -85,7 +86,7 @@ interior vacuum
 _sectio_argumenta (
     CredoContextus* c)
 {
-    TerrenumRegio r      = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio r      = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
       GramenMores mores  = gramen_mores_ordinarii();
       GramenMores prava;
             Imago solum  = _solum(c->piscina);
@@ -199,9 +200,10 @@ interior vacuum
 _sectio_tessera (
     CredoContextus* c)
 {
-    TerrenumRegio  r      = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
-      GramenMores  mores  = gramen_mores_ordinarii();
-            Imago  solum  = _solum(c->piscina);
+    TerrenumRegio r = ambulator_regio(VII,
+        TERRENUM_PLAGA_PINETUM);
+      GramenMores  mores = gramen_mores_ordinarii();
+            Imago  solum = _solum(c->piscina);
      GramenNumeri  numeri;
      GramenNumeri  iterum;
            Statua* s;
@@ -319,9 +321,10 @@ interior vacuum
 _sectio_copia (
     CredoContextus* c)
 {
-    TerrenumRegio  r      = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
-      GramenMores  mores  = gramen_mores_ordinarii();
-            Imago  solum  = _solum(c->piscina);
+    TerrenumRegio r = ambulator_regio(VII,
+        TERRENUM_PLAGA_PINETUM);
+      GramenMores  mores = gramen_mores_ordinarii();
+            Imago  solum = _solum(c->piscina);
      GramenNumeri  numeri;
            Statua* s      = NIHIL;
               f32  px     = 0.0f;
@@ -479,7 +482,7 @@ interior vacuum
 _sectio_densitas (
     CredoContextus* c)
 {
-    TerrenumRegio r      = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio r      = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
       GramenMores mores  = gramen_mores_ordinarii();
       GramenMores rara;
       GramenMores densa;

@@ -4,7 +4,14 @@
  *
  * Aura ipsa tabulam nescit; hic nexus solus utrumque novit. EXEMPLUM
  * modulis ceteris: tabula una in lib/aura_constitutio.c, functio una
- * hic (vide constitutio_mores.h). */
+ * hic (vide constitutio_mores.h).
+ *
+ * USUS:
+ *   mores = aura_mores_ordinarii();
+ *   aura_constitutio_instituere(tabula, &mores, &causa);
+ *   aura_initiare_morum(&aura, &mores, AURA_SERENA);
+ *   inter passus: constitutio_ligata_scribere(tabula, FALSUM);
+ */
 
 #ifndef AURA_CONSTITUTIO_H
 #define AURA_CONSTITUTIO_H

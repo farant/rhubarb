@@ -22,7 +22,17 @@
  * aperiuntur. Quod non intellegitur - operatio aut versio nova, actum
  * nomine additamenti absentis, valor non iam declaratus - SUSPENDITUR:
  * in actis manet, numeratur, enumeratur, et constitutio_acta_renovare
- * (additamento reverso) iterum temptat. */
+ * (additamento reverso) iterum temptat.
+ *
+ * USUS:
+ *   acta = constitutio_acta_aperire(tabula, CONSTITUTIO_MANUS,
+ *       volumen, NIHIL, piscina, &causa);
+ *   constitutio_ponere(tabula, CONSTITUTIO_MANUS, &auctor,
+ *       "aura.vis", valor, &causa);      et scribit et applicat
+ *   constitutio_acta_revocare(acta);     gradum unum retro
+ *   constitutio_acta_reficere(acta);     et iterum ante
+ *   constitutio_acta_claudere(acta);
+ */
 
 #ifndef CONSTITUTIO_ACTA_H
 #define CONSTITUTIO_ACTA_H

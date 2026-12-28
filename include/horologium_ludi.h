@@ -9,7 +9,12 @@
  *   FICTUM  sine fenestra: vocans ipse quadra numerat
  *           (horologium_ludi_fictum_promovere)
  *
- * ANSA (ludus eam ipse tenet; bibliotheca nihil vocat):
+ * Hic quoque GRADUS AEQUI (gradus_aequi: gradus ludi semper aeque
+ * longi) et CENSUS QUADRORUM (quadrorum_census: quam diu quadra
+ * constiterint); neutrum horologio ipso eget.
+ *
+ * USUS (ansam ludus ipse tenet; bibliotheca nihil vocat):
+ *   horologium_ludi_initiare(h, NIHIL, XVI, NIHIL);
  *   horologium_ludi_incipere(h, secundae);
  *   dum (!horologium_ludi_finitum(h))
  *   {
@@ -118,7 +123,7 @@ nomen structura {
     s64 reliquum;       /* millesimae gradus proximi */
 } GradusAequi;
 
-/* : machina tarda aut fenestra tracta: plures non aguntur et
+/* @maximi: machina tarda aut fenestra tracta: plures non aguntur et
  * tempus amissum non recuperatur */
 vacuum
 gradus_aequi_initiare (
@@ -126,7 +131,7 @@ gradus_aequi_initiare (
             i32  per_secundam,
             i32  maximi);
 
-/*  transierunt: quot gradus agendi */
+/* @ms transierunt: quot gradus agendi */
 i32
 gradus_aequi_quot (
     GradusAequi* g,

@@ -19,3 +19,15 @@ autumn, winter, spring) are byte-identical.
 - Known coupling, left as it was: the walker's castle plants use yellow
   birch models 2 and 5 by number (`SITUS_BETULAE_FORMA`), so they depend
   on the order of ages here.
+
+## 2026-12-28 species come from the game's table
+
+- The five species are no longer known here. A game passes an array of
+  `ArboretumSpecies`; the walker's own list is `lib/ambulator_silva.c`.
+- The order in that array IS the species number (models, distant tree
+  materials, castle plants). Append new rows, never insert.
+- `aptare` may be NIHIL: the generator then gets "aetas" and "apertura"
+  and the trunk radius runs between `truncus[0]` and `truncus[1]`.
+- Radius 0 means the player walks through the plant (grass, shrubs).
+- Proof of the move: every tree, size and age in 36 test areas equal
+  before and after, and all walker picture sets byte-identical.

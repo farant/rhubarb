@@ -16,7 +16,7 @@
 #
 # Usus: ./tools/strata.sh [-radix DIR] [-machina]
 # Exitus: 0 strata servantur | 1 vitia (nominata) | 2 nihil iudicatum
-# <porta titulus="strata" genus="praeiudicium" tegit="strata.stml strata.canon include/* lib/*.c lib/*.m lib/*.h tools/ambulator.c tools/strata.sh tools/strata_struere.sh" currit="tools/strata.c"/>
+# <porta titulus="strata" genus="praeiudicium" tegit="strata.stml strata.canon docs/ginger-ale.md include/* lib/*.c lib/*.m lib/*.h tools/ambulator.c tools/strata.sh tools/strata_struere.sh" currit="tools/strata.c"/>
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
 

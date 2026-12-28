@@ -6,6 +6,7 @@
 
 #include "latina.h"
 #include "credo.h"
+#include "ambulator_silva.h"
 #include "ambulator_castella.h"
 #include <string.h>
 
@@ -22,7 +23,7 @@ _dimissa (
 interior TerrenumRegio
 _regio (vacuum)
 {
-    redde terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    redde ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
 }
 
 interior vacuum
@@ -35,7 +36,8 @@ _sectio_nulla (
          StatuaLocata l;
             character r[CCLVI * II];
 
-    arboretum_initiare(arbores);
+    arboretum_initiare(arbores, AMBULATOR_SPECIES,
+        AMBULATOR_SPECIERUM);
     ambulator_castella_initiare(&k, c->piscina, arbores, ZEPHYRUM,
         NIHIL, NIHIL);
 
@@ -69,7 +71,8 @@ _sectio_situs (
                 s64  z         = ZEPHYRUM;
           character  r[MXXIV * II];
 
-    arboretum_initiare(arbores);
+    arboretum_initiare(arbores, AMBULATOR_SPECIES,
+        AMBULATOR_SPECIERUM);
     CREDO_GRADUS("situs proximus initio invenitur");
     CREDO_NECESSE (ambulator_castella_proximum(&regio, 128.0f, 128.0f,
         &x, &z));
@@ -120,7 +123,8 @@ _sectio_unum (
                     Arboretum* arbores = (Arboretum*)piscina_allocare(
                         c->piscina, magnitudo(Arboretum));
 
-    arboretum_initiare(arbores);
+    arboretum_initiare(arbores, AMBULATOR_SPECIES,
+        AMBULATOR_SPECIERUM);
     ambulator_castella_initiare(&k, c->piscina, arbores, ZEPHYRUM,
         NIHIL, NIHIL);
     p.semen      = III;

@@ -4396,15 +4396,6 @@ constitutio_revisio (
     redde tabula->revisio;
 }
 
-i32
-constitutio_revisio_ansae (
-    constans Constitutio* tabula,
-                     i32  ansa)
-{
-    redde ansa < tabula->cellarum ? tabula->cellae[ansa].revisio
-        : ZEPHYRUM;
-}
-
 
 /* ==================================================
  * Ligamina

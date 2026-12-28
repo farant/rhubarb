@@ -4,7 +4,13 @@
  *
  * NOMINA: "lusor.oculus.mos". Mores quoque gradu leguntur: valores
  * mutati statim valent. Fines inclinationis minimae et maximae se non
- * tangunt, ergo minima numquam supra maximam cadit. */
+ * tangunt, ergo minima numquam supra maximam cadit.
+ *
+ * USUS:
+ *   mundus_lusor_initiare(&l, NIHIL);
+ *   mundus_lusor_constitutio_instituere(tabula, &l.mores, &causa);
+ *   inter passus: constitutio_ligata_scribere(tabula, FALSUM);
+ */
 
 #ifndef MUNDUS_LUSOR_CONSTITUTIO_H
 #define MUNDUS_LUSOR_CONSTITUTIO_H

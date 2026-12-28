@@ -10,6 +10,11 @@
  * MUTATA est (mensura aut sigillum), plagula NON INSCRIPTA. Solum
  * collectiones in indice nominatae ambulantur: quod in radice extra eas
  * iacet non iudicatur. Nihil scribitur.
+ *
+ * USUS:
+ *   index = index_rerum_legere(textus, piscina, &causa);
+ *   vitia = index_rerum_iudicare(index, b.radix, piscina, &causa);
+ *   xar_numerus(vitia) == ZEPHYRUM: omnia sana
  */
 #ifndef BIBLIOTHECA_RERUM_INDEX_H
 #define BIBLIOTHECA_RERUM_INDEX_H

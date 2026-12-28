@@ -9,6 +9,7 @@
 #include "latina.h"
 #include "piscina.h"
 #include "credo.h"
+#include "ambulator_silva.h"
 #include "statua.h"
 #include "mundus_solum.h"
 #include "terrenum.h"
@@ -33,9 +34,9 @@ interior vacuum
 _sectio_puritas (
     CredoContextus* c)
 {
-    TerrenumRegio a = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
-    TerrenumRegio b = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
-    TerrenumRegio d = terrenum_regio(VIII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio a = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio b = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio d = ambulator_regio(VIII, TERRENUM_PLAGA_PINETUM);
               f32 prima[XVI];
               i32 pares     = ZEPHYRUM;
               i32 diversae  = ZEPHYRUM;
@@ -81,9 +82,9 @@ interior vacuum
 _sectio_plagae (
     CredoContextus* c)
 {
-    TerrenumRegio pinetum = terrenum_regio(II, TERRENUM_PLAGA_PINETUM);
-    TerrenumRegio palus = terrenum_regio(II, TERRENUM_PLAGA_PALUS);
-    TerrenumRegio ignota = terrenum_regio(II, 99U);
+    TerrenumRegio pinetum = ambulator_regio(II, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio palus = ambulator_regio(II, TERRENUM_PLAGA_PALUS);
+    TerrenumRegio ignota = ambulator_regio(II, 99U);
               f32 maxima_pineti = -1.0e9f;
               f32 maxima_paludis = -1.0e9f;
               i32 x;
@@ -140,7 +141,7 @@ _sectio_continuitas (
     (vacuum)c;
     per (plaga = ZEPHYRUM; plaga < TERRENUM_PLAGAE_NUMERUS; plaga++)
     {
-        TerrenumRegio r       = terrenum_regio(II, plaga);
+        TerrenumRegio r       = ambulator_regio(II, plaga);
                   f32 saltus  = 0.0f;
                   i32 k;
 
@@ -184,7 +185,7 @@ _sectio_pondera (
     (vacuum)c;
     per (plaga = ZEPHYRUM; plaga < TERRENUM_PLAGAE_NUMERUS; plaga++)
     {
-        TerrenumRegio r              = terrenum_regio(II, plaga);
+        TerrenumRegio r              = ambulator_regio(II, plaga);
         TerrenumRegio nuda           = r;
                   i32 prava          = ZEPHYRUM;
                   i32 minores_visae  = ZEPHYRUM;
@@ -248,7 +249,7 @@ _sectio_res (
     (vacuum)c;
     per (plaga = ZEPHYRUM; plaga < TERRENUM_PLAGAE_NUMERUS; plaga++)
     {
-        TerrenumRegio r = terrenum_regio(II, plaga);
+        TerrenumRegio r = ambulator_regio(II, plaga);
                   i32 numeri[V];
                   i32 prava = ZEPHYRUM;
                   s32 cx;
@@ -344,8 +345,8 @@ interior vacuum
 _sectio_fundamentum (
     CredoContextus* c)
 {
-    TerrenumRegio sine = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
-    TerrenumRegio cum = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio sine = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio cum = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
               f32 clivus = 0.5f;
               s32 mala = ZEPHYRUM;
               s32 mala_maris = ZEPHYRUM;
@@ -425,8 +426,8 @@ interior vacuum
 _sectio_aqua_loci (
     CredoContextus* c)
 {
-    TerrenumRegio sine = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
-    TerrenumRegio cum = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio sine = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio cum = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
               f32 clivus = 0.5f;
               s32 mala_fundi = ZEPHYRUM;
               s32 mala_regulae = ZEPHYRUM;
@@ -519,10 +520,10 @@ interior vacuum
 _sectio_loca (
     CredoContextus* c)
 {
-    TerrenumRegio sine   = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
-    TerrenumRegio muta   = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
-    TerrenumRegio cum    = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
-    TerrenumRegio plena  = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio sine   = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio muta   = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio cum    = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio plena  = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
               f32 p[TERRENUM_MINORES_MAXIMAE + I];
               i32 minor;
               s32 mala_muta     = ZEPHYRUM;
@@ -660,7 +661,7 @@ interior vacuum
 _sectio_color (
     CredoContextus* c)
 {
-    TerrenumRegio r      = terrenum_regio(II, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio r      = ambulator_regio(II, TERRENUM_PLAGA_PINETUM);
               i32 prava  = ZEPHYRUM;
               i32 k;
 
@@ -693,7 +694,7 @@ _sectio_statua (
 {
     Piscina* piscina = piscina_generare_dynamicum("terrenum",
         (memoriae_index)XVI * MXXIV * MXXIV);
-    TerrenumRegio  r = terrenum_regio(II, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio  r = ambulator_regio(II, TERRENUM_PLAGA_PINETUM);
            Statua* statua;
       MundusSolum* solum;
               i32  gressibiles  = ZEPHYRUM;
@@ -890,10 +891,11 @@ interior vacuum
 _sectio_rupes (
     CredoContextus* c)
 {
-    TerrenumRegio pinetum  = terrenum_regio(II, TERRENUM_PLAGA_PINETUM);
-    TerrenumRegio nudum    = pinetum;
-    TerrenumRegio humile   = pinetum;
-    TerrenumRegio palus    = terrenum_regio(II, TERRENUM_PLAGA_PALUS);
+    TerrenumRegio pinetum = ambulator_regio(II,
+        TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio nudum   = pinetum;
+    TerrenumRegio humile  = pinetum;
+    TerrenumRegio palus   = ambulator_regio(II, TERRENUM_PLAGA_PALUS);
               f32 maximus;
               f32 g_x;
               f32 g_z;
@@ -1145,9 +1147,9 @@ _sectio_statua_rupis (
 {
     Piscina* piscina = piscina_generare_dynamicum("terrenum rupes",
         (memoriae_index)XVI * MXXIV * MXXIV);
-           TerrenumRegio r = terrenum_regio(II,
+           TerrenumRegio r = ambulator_regio(II,
                TERRENUM_PLAGA_PINETUM);
-           TerrenumRegio palus = terrenum_regio(II,
+           TerrenumRegio palus = ambulator_regio(II,
                TERRENUM_PLAGA_PALUS);
        TerrenumRupesMateria  rupes;
                       Imago  color;
@@ -1282,6 +1284,8 @@ nomen structura {
     f64 aetas;       /* summa aetatum */
 } Silva;
 
+/* quinque species primae ambulatoris solae: lineae postea additae
+ * numeros non movent */
 interior vacuum
 _silvam_numerare (
     constans TerrenumRegio* r,
@@ -1302,18 +1306,19 @@ _silvam_numerare (
 
             si (   !terrenum_res_cellae(r, cella_x0 + i, cella_z0 + j,
                        &res)
-                || res.genus != TERRENUM_RES_ARBOR)
+                || res.genus != TERRENUM_RES_ARBOR
+                || res.arbor > AMBULATOR_ARBOR_LUTEA)
             {
                 perge;
             }
             s->arbores++;
-            s->latae    += TERRENUM_ARBOR_EST_LATA(res.arbor)
+            s->latae    += terrenum_species(r, res.arbor)->lata
                 ? I : ZEPHYRUM;
-            s->piceae   += res.arbor == TERRENUM_ARBOR_PICEA
+            s->piceae   += res.arbor == AMBULATOR_ARBOR_PICEA
                 ? I : ZEPHYRUM;
-            s->acera    += res.arbor == TERRENUM_ARBOR_ACER
+            s->acera    += res.arbor == AMBULATOR_ARBOR_ACER
                 ? I : ZEPHYRUM;
-            s->luteae   += res.arbor == TERRENUM_ARBOR_LUTEA
+            s->luteae   += res.arbor == AMBULATOR_ARBOR_LUTEA
                 ? I : ZEPHYRUM;
             s->aperta   += res.apertura > 0.6f ? I : ZEPHYRUM;
             s->extra    += res.apertura < 0.0f || res.apertura > 1.0f
@@ -1332,7 +1337,7 @@ interior vacuum
 _sectio_latae (
     CredoContextus* c)
 {
-    TerrenumRegio r      = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio r      = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
     TerrenumRegio sine   = r;
     TerrenumRegio omnes  = r;
     TerrenumRegio vetus  = r;
@@ -1383,19 +1388,19 @@ _sectio_latae (
     CREDO_MAIOR_I32 (tota.veteres * C, tota.arbores * V);
 
     CREDO_GRADUS("pars 0: nulla lata; arbores eaedem numero");
-    sine.formula.pars_latarum = 0.0f;
+    sine.formula.partes[AMBULATOR_ARBOR_BETULA] = 0.0f;
     per (k = ZEPHYRUM; k < sine.minorum_numerus; k++)
     {
-        sine.minores[k].formula.pars_latarum = 0.0f;
+        sine.minores[k].formula.partes[AMBULATOR_ARBOR_BETULA] = 0.0f;
         /* minores quae ipsae latas ferunt: pinus */
-        sine.minores[k].formula.arbor = TERRENUM_ARBOR_PINUS;
+        sine.minores[k].formula.arbor = AMBULATOR_ARBOR_PINUS;
     }
     _silvam_numerare(&sine, -CC, -CC, CD, &pars);
     CREDO_AEQUALIS_I32 (pars.latae, ZEPHYRUM);
     CREDO_AEQUALIS_I32 (pars.arbores, tota.arbores);
 
     CREDO_GRADUS("pars maior: plures latae");
-    omnes.formula.pars_latarum = 0.6f;
+    omnes.formula.partes[AMBULATOR_ARBOR_BETULA] = 0.6f;
     _silvam_numerare(&omnes, -CC, -CC, CD, &pars);
     CREDO_MAIOR_I32 (pars.latae, tota.latae + tota.arbores / X);
 
@@ -1416,17 +1421,18 @@ _sectio_latae (
         CREDO_MAIOR_I32 (tota.aperta, ZEPHYRUM);
         CREDO_MINOR_I32 (tota.aperta, tota.arbores);
         /* pars 0: nulla acera; latae eaedem numero */
-        nulla.formula.pars_acerum = 0.0f;
+        nulla.formula.partes[AMBULATOR_ARBOR_ACER] = 0.0f;
         per (k = ZEPHYRUM; k < nulla.minorum_numerus; k++)
         {
-            nulla.minores[k].formula.pars_acerum = 0.0f;
+            nulla.minores[k].formula.partes[AMBULATOR_ARBOR_ACER] =
+                0.0f;
         }
         _silvam_numerare(&nulla, -CC, -CC, CD, &s);
         CREDO_AEQUALIS_I32 (s.acera, ZEPHYRUM);
         CREDO_AEQUALIS_I32 (s.latae, tota.latae);
         CREDO_AEQUALIS_I32 (s.arbores, tota.arbores);
         /* pars maior: plura acera */
-        multa.formula.pars_acerum = 1.0f;
+        multa.formula.partes[AMBULATOR_ARBOR_ACER] = 1.0f;
         _silvam_numerare(&multa, -CC, -CC, CD, &s);
         CREDO_MAIOR_I32 (s.acera, tota.acera + tota.latae / X);
         CREDO_AEQUALIS_I32 (s.latae, tota.latae);
@@ -1443,10 +1449,11 @@ _sectio_latae (
             tota.acera, tota.luteae);
         CREDO_MAIOR_I32 (tota.luteae * C, betulae * X);
         CREDO_MINOR_I32 (tota.luteae * C, betulae * LXXX);
-        nulla.formula.pars_luteae = 0.0f;
+        nulla.formula.partes[AMBULATOR_ARBOR_LUTEA] = 0.0f;
         per (k = ZEPHYRUM; k < nulla.minorum_numerus; k++)
         {
-            nulla.minores[k].formula.pars_luteae = 0.0f;
+            nulla.minores[k].formula.partes[AMBULATOR_ARBOR_LUTEA] =
+                0.0f;
         }
         _silvam_numerare(&nulla, -CC, -CC, CD, &s);
         CREDO_AEQUALIS_I32 (s.luteae, ZEPHYRUM);
@@ -1454,7 +1461,7 @@ _sectio_latae (
         CREDO_AEQUALIS_I32 (s.acera, tota.acera);
         CREDO_AEQUALIS_I32 (s.piceae, tota.piceae);
         CREDO_AEQUALIS_I32 (s.arbores, tota.arbores);
-        multa.formula.pars_luteae = 1.0f;
+        multa.formula.partes[AMBULATOR_ARBOR_LUTEA] = 1.0f;
         _silvam_numerare(&multa, -CC, -CC, CD, &s);
         CREDO_MAIOR_I32 (s.luteae, tota.luteae + betulae / XX);
         CREDO_AEQUALIS_I32 (s.latae, tota.latae);
@@ -1470,17 +1477,18 @@ _sectio_latae (
 
         CREDO_MAIOR_I32 (tota.piceae * C, coniferae * XX);
         CREDO_MINOR_I32 (tota.piceae * C, coniferae * XC);
-        nulla.formula.pars_piceae = 0.0f;
+        nulla.formula.partes[AMBULATOR_ARBOR_PICEA] = 0.0f;
         per (k = ZEPHYRUM; k < nulla.minorum_numerus; k++)
         {
-            nulla.minores[k].formula.pars_piceae = 0.0f;
+            nulla.minores[k].formula.partes[AMBULATOR_ARBOR_PICEA] =
+                0.0f;
         }
         _silvam_numerare(&nulla, -CC, -CC, CD, &s);
         CREDO_AEQUALIS_I32 (s.piceae, ZEPHYRUM);
         CREDO_AEQUALIS_I32 (s.latae, tota.latae);
         CREDO_AEQUALIS_I32 (s.acera, tota.acera);
         CREDO_AEQUALIS_I32 (s.arbores, tota.arbores);
-        multa.formula.pars_piceae = 1.0f;
+        multa.formula.partes[AMBULATOR_ARBOR_PICEA] = 1.0f;
         _silvam_numerare(&multa, -CC, -CC, CD, &s);
         CREDO_MAIOR_I32 (s.piceae, tota.piceae + coniferae / XX);
         CREDO_AEQUALIS_I32 (s.latae, tota.latae);
@@ -1508,16 +1516,16 @@ _sectio_latae (
                 piscina);
             CREDO_NECESSE (s != NIHIL);
             plena                 += s->indicum;
-            nuda.arbores_omissae  = (I << TERRENUM_ARBOR_LATA)
-                | (I << TERRENUM_ARBOR_ACER);
+            nuda.arbores_omissae  = (I << AMBULATOR_ARBOR_BETULA)
+                | (I << AMBULATOR_ARBOR_ACER);
             s = terrenum_statuam_struere(&nuda, x0, z0, 32.0f, 1.0f,
                 piscina);
             CREDO_NECESSE (s != NIHIL);
             omissa += s->indicum;
-            nuda.arbores_omissae = (I << TERRENUM_ARBOR_LATA)
-                | (I << TERRENUM_ARBOR_ACER)
-                | (I << TERRENUM_ARBOR_PINUS)
-                | (I << TERRENUM_ARBOR_PICEA);
+            nuda.arbores_omissae = (I << AMBULATOR_ARBOR_BETULA)
+                | (I << AMBULATOR_ARBOR_ACER)
+                | (I << AMBULATOR_ARBOR_PINUS)
+                | (I << AMBULATOR_ARBOR_PICEA);
             s = terrenum_statuam_struere(&nuda, x0, z0, 32.0f, 1.0f,
                 piscina);
             CREDO_NECESSE (s != NIHIL);
@@ -1553,7 +1561,7 @@ _regionem_post_sordes (
     vacuum (*volatilis inquinare)(i32) = _pilam_inquinare;
 
     inquinare(exemplum);
-    redde terrenum_regio(II, plaga);
+    redde ambulator_regio(II, plaga);
 }
 
 /* FORMULAE PLENAE: nulla pars formulae ex memoria priore pendet.
@@ -1584,7 +1592,195 @@ _sectio_formulae_plenae (
     }
 }
 
+/* SPECIES a ludo datae: tabula alia quam ambulatoris */
+#define SINE_VIS  FALSUM, FALSUM, FALSUM, 0, FALSUM, 0, 0, 40.0f, \
+    -0.4f, 0.4f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f
+
+hic_manens constans TerrenumSpecies QUERCUS = {
+    "quercus", NIHIL, SINE_VIS, 0.0f, 0.0f, 1.0f, 0.0f,
+    { { TERRENUM_FORMULA_PINETUM, TERRENUM_CRESCIT_DOMINANS, 0.0f } }
+};
+hic_manens constans TerrenumSpecies FAGUS = {
+    "fagus", "quercus", SINE_VIS, 0.0f, 0.0f, 0.0f, 0.0f,
+    { { TERRENUM_FORMULA_PINETUM, TERRENUM_CRESCIT_PARS, 0.5f } }
+};
+/* frutex pineti extra silvam; in palude in vado solo */
+hic_manens constans TerrenumSpecies FRUTEX = {
+    "frutex", NIHIL, SINE_VIS, 0.0f, 0.0f, 0.0f, 0.0f,
+    { { TERRENUM_FORMULA_PINETUM, TERRENUM_CRESCIT_COPIA, 0.2f } }
+};
+hic_manens constans TerrenumSpecies IUNCUS = {
+    "iuncus", NIHIL, SINE_VIS, -0.6f, -0.1f, 0.0f, 0.0f,
+    { { TERRENUM_FORMULA_PALUS, TERRENUM_CRESCIT_COPIA, 0.5f } }
+};
+
+/* res regionis per species; reliquae in ultimo. Redde: arbores */
+interior i32
+_species_numerare (
+    constans TerrenumRegio* r,
+                       i32* numeri,
+                       i32* ceterae,
+                       f32* summa_supra_aquam)
+{
+    i32 arbores = ZEPHYRUM;
+    s32 i;
+    s32 j;
+
+    memset(numeri, ZEPHYRUM,
+        TERRENUM_ARBORES_MAXIMAE * magnitudo(i32));
+    *ceterae            = ZEPHYRUM;
+    *summa_supra_aquam  = -1000.0f;
+    per (j = -LX; j < LX; j++)
+    {
+        per (i = -LX; i < LX; i++)
+        {
+            TerrenumRes res;
+                    f32 h;
+
+            si (!terrenum_res_cellae(r, i, j, &res))
+            {
+                perge;
+            }
+            si (res.genus != TERRENUM_RES_ARBOR)
+            {
+                (*ceterae)++;
+                perge;
+            }
+            arbores++;
+            numeri[res.arbor]++;
+            h = terrenum_altitudo(r, res.x, res.z) - r->aqua;
+            si (h > *summa_supra_aquam)
+            {
+                *summa_supra_aquam = h;
+            }
+        }
+    }
+    redde arbores;
+}
+
+interior vacuum
+_sectio_species (
+    CredoContextus* c)
+{
+      TerrenumRegio r = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+      TerrenumRegio duae;
+      TerrenumRegio tres;
+      TerrenumRegio palus = terrenum_regio(VII, TERRENUM_PLAGA_PALUS);
+    TerrenumSpecies prava;
+                i32 numeri[TERRENUM_ARBORES_MAXIMAE];
+                i32 priores[TERRENUM_ARBORES_MAXIMAE];
+                i32 ceterae;
+                i32 arbores;
+                i32 k;
+                f32 summa;
+
+    /* formula una: numeri plani */
+    r.minorum_numerus      = ZEPHYRUM;
+    palus.minorum_numerus  = ZEPHYRUM;
+
+    CREDO_GRADUS ("sine speciebus: nulla arbor, saxa manent");
+    CREDO_AEQUALIS_I32 (_species_numerare(&r, numeri, &ceterae,
+        &summa), ZEPHYRUM);
+    CREDO_MAIOR_I32 (ceterae, ZEPHYRUM);
+    CREDO_NIHIL (terrenum_species(&r, ZEPHYRUM));
+    CREDO_NIHIL (terrenum_species(NIHIL, ZEPHYRUM));
+
+    CREDO_GRADUS ("species prava recusatur, nihil mutatur");
+    CREDO_FALSUM (terrenum_speciem_addere(NIHIL, &QUERCUS));
+    CREDO_FALSUM (terrenum_speciem_addere(&r, NIHIL));
+    CREDO_FALSUM (terrenum_speciem_addere(&r, &FAGUS));
+    prava          = QUERCUS;
+    prava.titulus  = NIHIL;
+    CREDO_FALSUM (terrenum_speciem_addere(&r, &prava));
+    prava                   = QUERCUS;
+    prava.sedes[I].formula  = TERRENUM_FORMULAE_NUMERUS;
+    CREDO_FALSUM (terrenum_speciem_addere(&r, &prava));
+    prava                 = QUERCUS;
+    prava.sedes[I].modus  = TERRENUM_CRESCIT_COPIA + I;
+    CREDO_FALSUM (terrenum_speciem_addere(&r, &prava));
+    prava     = FAGUS;
+    prava.ex  = NIHIL;
+    CREDO_FALSUM (terrenum_speciem_addere(&r, &prava));
+    CREDO_AEQUALIS_I32 (r.specierum, ZEPHYRUM);
+
+    CREDO_GRADUS ("dominans silvam totam tenet");
+    CREDO_VERUM (terrenum_speciem_addere(&r, &QUERCUS));
+    CREDO_FALSUM (terrenum_speciem_addere(&r, &QUERCUS));
+    CREDO_AEQUALIS_PTR (terrenum_species(&r, ZEPHYRUM), &QUERCUS);
+    arbores = _species_numerare(&r, priores, &ceterae, &summa);
+    CREDO_MAIOR_I32 (arbores, C);
+    CREDO_AEQUALIS_I32 (priores[ZEPHYRUM], arbores);
+
+    CREDO_GRADUS ("pars: arbores totidem, aliae speciei secundae");
+    duae = r;
+    CREDO_VERUM (terrenum_speciem_addere(&duae, &FAGUS));
+    CREDO_AEQUALIS_I32 (_species_numerare(&duae, numeri, &ceterae,
+        &summa), arbores);
+    CREDO_AEQUALIS_I32 (numeri[ZEPHYRUM] + numeri[I], arbores);
+    CREDO_MAIOR_I32 (numeri[I] * V, arbores);
+    CREDO_MAIOR_I32 (numeri[ZEPHYRUM] * V, arbores);
+
+    CREDO_GRADUS ("copia: extra silvam, arbores priores manent");
+    tres = duae;
+    CREDO_VERUM (terrenum_speciem_addere(&tres, &FRUTEX));
+    (vacuum)_species_numerare(&tres, priores, &ceterae, &summa);
+    CREDO_AEQUALIS_I32 (priores[ZEPHYRUM], numeri[ZEPHYRUM]);
+    CREDO_AEQUALIS_I32 (priores[I], numeri[I]);
+    CREDO_MAIOR_I32 (priores[II], C);
+
+    CREDO_GRADUS ("copia in vado: intra fines aquae solum");
+    CREDO_VERUM (terrenum_speciem_addere(&palus, &IUNCUS));
+    CREDO_MAIOR_I32 (_species_numerare(&palus, numeri, &ceterae,
+        &summa), X);
+    CREDO_VERUM (summa <= -0.1f + 1.0e-4f);
+
+    CREDO_GRADUS ("minor postea additus species iam positas habet");
+    CREDO_VERUM (terrenum_minorem_loci_addere(&duae,
+        TERRENUM_LOCUS_PALUS, ZEPHYRUM));
+    CREDO_AEQUALIS_I32 (duae.minores[ZEPHYRUM].formula.arbor,
+        TERRENUM_ARBOR_NULLA);
+    CREDO_VERUM (terrenum_speciem_addere(&duae, &IUNCUS));
+    CREDO_VERUM (duae.minores[ZEPHYRUM].formula.copiae[II] == 0.5f);
+    CREDO_VERUM (terrenum_minorem_loci_addere(&duae,
+        TERRENUM_LOCUS_PALUS, I));
+    CREDO_VERUM (duae.minores[I].formula.copiae[II] == 0.5f);
+
+    CREDO_GRADUS ("species ultra maximum recusatur");
+    {
+        TerrenumSpecies* plures = (TerrenumSpecies*)piscina_allocare(
+            c->piscina, TERRENUM_ARBORES_MAXIMAE
+                * magnitudo(TerrenumSpecies));
+        character* tituli = (character*)piscina_allocare(c->piscina,
+            TERRENUM_ARBORES_MAXIMAE * IV);
+
+        CREDO_NECESSE (plures != NIHIL && tituli != NIHIL);
+
+        per (k = ZEPHYRUM; k < TERRENUM_ARBORES_MAXIMAE; k++)
+        {
+            tituli[k * IV] = (character)('a' + (character)(k
+                % X));
+            tituli[k * IV + I] = (character)('a' + (character)(k
+                / X));
+            tituli[k * IV + II]  = '\0';
+            plures[k]            = QUERCUS;
+            plures[k].titulus    = &tituli[k * IV];
+        }
+        per (k = r.specierum; k < TERRENUM_ARBORES_MAXIMAE; k++)
+        {
+            CREDO_VERUM (terrenum_speciem_addere(&r, &plures[k]));
+        }
+        CREDO_FALSUM (terrenum_speciem_addere(&r,
+            &plures[ZEPHYRUM]));
+        CREDO_AEQUALIS_I32 (r.specierum, TERRENUM_ARBORES_MAXIMAE);
+        /* posterior dominans priorem pellit */
+        CREDO_AEQUALIS_I32 (r.formula.arbor,
+            TERRENUM_ARBORES_MAXIMAE - I);
+        CREDO_NIHIL (terrenum_species(&r, TERRENUM_ARBOR_NULLA));
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "species", _sectio_species, NIHIL, NIHIL, NIHIL, NIHIL },
     { "formulas plenas", _sectio_formulae_plenae, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "latas", _sectio_latae, NIHIL, NIHIL, NIHIL, NIHIL },

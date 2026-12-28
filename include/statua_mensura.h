@@ -1,7 +1,14 @@
 /* <aedilis corpus="lib/statua_mensura.c"/> */
 /* statua_mensura.h - statuam ludo aptare: quantum in positura data
  * occupet, qua scala ad altitudinem veniat, et qui cyclus titulum
- * quaesitum ferat ("run", "idle") */
+ * quaesitum ferat ("run", "idle")
+ *
+ * USUS:
+ *   statua_positura(statua, -1, 0.0f, matrices);
+ *   statua_mensuram_capere(statua, matrices, &mensura);
+ *   scala  = statua_scala_ad_altitudinem(&mensura, 2.0f);
+ *   cyclus = statua_cyclum_invenire(statua, "run", NIHIL);
+ */
 
 #ifndef STATUA_MENSURA_H
 #define STATUA_MENSURA_H

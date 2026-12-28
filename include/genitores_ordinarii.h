@@ -3,6 +3,11 @@
  *
  * Seorsum a genitores.h ut solus qui eos vult eos liget. Genitor domus
  * novus in tabula corporis additur.
+ *
+ * USUS:
+ *   genitores_initiare(&index);
+ *   genitores_ordinarios_addere(&index);
+ *   betula = genitores_invenire(&index, "betula");
  */
 
 #ifndef GENITORES_ORDINARII_H

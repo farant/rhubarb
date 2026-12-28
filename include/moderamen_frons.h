@@ -16,6 +16,11 @@
  *
  * PURUM: vocator dicit utrum in fronte sit (fenestra_habet_focus).
  * Notitiae fictae (moderamen_fictum.h) per portam non transeunt.
+ *
+ * USUS, loco moderamen_anulus_haurire:
+ *   dum (moderamen_frons_haurire(&frons, &moderamen.anulus,
+ *       fenestra_habet_focus(fenestra), &notitia))
+ *       ligamina_notitiam_accipere(&l, &notitia);
  */
 
 #ifndef MODERAMEN_FRONS_H
@@ -36,10 +41,7 @@ nomen structura {
                                          * solvuntur */
 } ModeramenFrons;
 
-/* Loco moderamen_anulus_haurire, in ansa eadem:
- *   dum (moderamen_frons_haurire(&frons, &moderamen.anulus,
- *       fenestra_habet_focus(fenestra), &notitia)) { ... }
- * FALSUM si nihil restat */
+/* notitiam proximam haurire. FALSUM si nihil restat */
 b32
 moderamen_frons_haurire (
       ModeramenFrons* frons,

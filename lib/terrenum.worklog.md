@@ -1056,3 +1056,20 @@ terrenum does not know orbis: the walker wires
   grid; the walker sets it each drawn frame to the level at the
   player (-1000 away from water). A run without the GPU path does not
   update it.
+
+## 2026-12-28 tree species as data
+
+- `terrenum_regio` returns a region WITHOUT species, so without trees.
+  The game adds its own with `terrenum_speciem_addere` (or all at once
+  with `arboretum_regioni_dare`). The walker does it in
+  `ambulator_regio`.
+- The share arithmetic branches on `ora > 0` on purpose: adding a term
+  that is zero would change the last bits of the old results.
+- `turmae_semen` and `turmae_sors` 0 are filled from a hash of the name.
+  The five old species keep their old numbers in the table.
+- `TERRENUM_CRESCIT_COPIA` is for plants outside the forest. It is tried
+  after the forest and before rocks and flowers, so such a plant can take
+  the place of a rock or flower but never of a tree. Below the waterline
+  only species with negative `aqua_supra` grow. Reed cells come first.
+- A species with COPIA counts as an ARBOR resource: it is drawn by the
+  tree path and shows in counts of trees.

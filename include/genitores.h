@@ -1,13 +1,13 @@
 /*
  * genitores.h - index genitorum quos ludus unus habet (genitor.h)
  *
- * LUDUS indicem suum tenet et implet; hic nihil commune latet:
+ * LUDUS indicem suum tenet et implet; hic nihil commune latet.
  *
- *     Genitores index;
- *
- *     genitores_initiare(&index);
- *     genitores_ordinarios_addere(&index);     (genitores_ordinarii.h)
- *     genitores_addere(&index, genitor_meus());
+ * USUS:
+ *   Genitores index;
+ *   genitores_initiare(&index);
+ *   genitores_ordinarios_addere(&index);     (genitores_ordinarii.h)
+ *   genitores_addere(&index, genitor_meus());
  *
  * Qui titulum genitoris ex plagula legunt (genitor_electum,
  * genitor_electa, genitor_scaena_plagula) indicem accipiunt: titulus

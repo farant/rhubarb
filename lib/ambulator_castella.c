@@ -3,6 +3,7 @@
  */
 
 #include "ambulator_castella.h"
+#include "ambulator_silva.h"
 #include "castella_herbae.h"
 #include "castella_statua.h"
 
@@ -33,12 +34,12 @@ _betulam_parare (
     constans Statua* statua;
 
     si (   tempus_anni >= IV
-        || c->arboretum->numeri[tempus_anni][TERRENUM_ARBOR_LUTEA]
+        || c->arboretum->numeri[tempus_anni][AMBULATOR_ARBOR_LUTEA]
             <= forma)
     {
         redde FALSUM;
     }
-    statua = c->arboretum->formae[tempus_anni][TERRENUM_ARBOR_LUTEA]
+    statua = c->arboretum->formae[tempus_anni][AMBULATOR_ARBOR_LUTEA]
         [forma].statua;
     si (!statua)
     {

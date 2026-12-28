@@ -19,21 +19,20 @@ enumeratio {
     ACERVUS_FLOS_FLAVUS,
     ACERVUS_FLOS_ROSEUS,
     ACERVUS_RUPES,      /* facies soli praeruptae */
-    /* arbores longinquae: plus TERRENUM_ARBOR_* */
+    /* arbores longinquae: plus numerus speciei */
     ACERVUS_LONGE,
-    ACERVI = ACERVUS_LONGE + TERRENUM_ARBORES_NUMERUS
+    ACERVI = ACERVUS_LONGE + TERRENUM_ARBORES_MAXIMAE
 };
 
 /* materia in capite promissa */
 nomen character _materia_longinqua_congruit[
     ACERVUS_LONGE == TERRENUM_STATUAE_MATERIA_LONGINQUA ? I : -I];
 
-/* nodus cuiusque acervi */
-hic_manens constans i32 NODUS_ACERVI[ACERVI] = {
-    0, 1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 0,
-    /* arbores longinquae */
-    4, 4, 4, 4, 4
+/* nodus cuiusque acervi; arborum longinquarum NODUS_LONGE */
+hic_manens constans i32 NODUS_ACERVI[ACERVUS_LONGE] = {
+    0, 1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 0
 };
+#define NODUS_LONGE IV
 
 /* signa nodorum */
 hic_manens constans i32 SIGNA_NODI[TERRENUM_STATUAE_NODI] = {
@@ -41,8 +40,9 @@ hic_manens constans i32 SIGNA_NODI[TERRENUM_STATUAE_NODI] = {
     STATUA_SIGNUM_SOLIDUM, STATUA_SIGNUM_SOLIDUM, 0
 };
 
-/* colores acervorum (sRGB 0 .. 255); solum et aqua aliunde */
-hic_manens constans f32 COLOR_ACERVI[ACERVI][III] = {
+/* colores acervorum (sRGB 0 .. 255); solum, aqua et arbores
+ * longinquae aliunde */
+hic_manens constans f32 COLOR_ACERVI[ACERVUS_LONGE][III] = {
     { 255.0f, 255.0f, 255.0f }, { 100.0f, 170.0f, 190.0f },
     { 104.0f, 80.0f, 58.0f },   { 168.0f, 164.0f, 158.0f },
     { 58.0f, 118.0f, 64.0f },   { 70.0f, 134.0f, 72.0f },
@@ -269,6 +269,16 @@ _saxum (
     }
 }
 
+interior b32
+_lata (
+    constans TerrenumRegio* regio,
+                       i32  arbor)
+{
+    constans TerrenumSpecies* s = terrenum_species(regio, arbor);
+
+    redde s && s->lata;
+}
+
 interior vacuum
 _res (
                    Structor* s,
@@ -286,7 +296,7 @@ _res (
         /* qui regionem pingit arborem ipse ponit */
     }
     alioquin si (   res->genus == TERRENUM_RES_ARBOR
-                 && TERRENUM_ARBOR_EST_LATA(res->arbor))
+                 && _lata(regio, res->arbor))
     {
         _arca(s, ACERVUS_TRUNCI, x, y - 0.3f, z, 0.20f * m,
             y + 1.8f * m, 0.20f * m);
@@ -403,7 +413,7 @@ _arbores_longinquas_legere (
 
             si (   !terrenum_res_cellae(regio, cx, c_z, &res)
                 || res.genus != TERRENUM_RES_ARBOR
-                || res.arbor >= TERRENUM_ARBORES_NUMERUS
+                || res.arbor >= regio->specierum
                 || !arbores->genera[res.arbor].adest
                 || res.x < x0 || res.x >= x0 + latus
                 || res.z < z0 || res.z >= z0 + latus)
@@ -828,6 +838,7 @@ _statuam_struere (
          i32  summa   = ZEPHYRUM;
          i32  partes  = ZEPHYRUM;
          i32  nodus;
+         i32  acervi;
 
     si (   !regio || !piscina || !(latus > 0.0f) || !(passus > 0.0f)
         || latus / passus > 2048.0f)
@@ -870,7 +881,8 @@ _statuam_struere (
         s.longe          = longe;
     }
     _generare(&s, regio, altitudines, n, passus);
-    per (k = ZEPHYRUM; k < ACERVI; k++)
+    acervi = ACERVUS_LONGE + (arborea ? regio->specierum : ZEPHYRUM);
+    per (k = ZEPHYRUM; k < acervi; k++)
     {
         s.initium[k]  = summa;
         summa         += s.numerus[k];
@@ -897,11 +909,11 @@ _statuam_struere (
     statua->retia       = (StatuaRete*)piscina_allocare(piscina,
         TERRENUM_STATUAE_NODI * magnitudo(StatuaRete));
     statua->partes      = (StatuaPars*)piscina_allocare(piscina,
-        ACERVI * magnitudo(StatuaPars));
+        acervi * magnitudo(StatuaPars));
     /* materiae arborum longinquarum solum in statua arborea */
-    statua->materiarum  = arborea ? ACERVI : ACERVUS_LONGE;
+    statua->materiarum  = acervi;
     statua->materiae    = (StatuaMateria*)piscina_allocare(piscina,
-        ACERVI * magnitudo(StatuaMateria));
+        acervi * magnitudo(StatuaMateria));
     statua->texturarum  = I;
     statua->texturae    = (Imago*)piscina_allocare(piscina,
         IV * magnitudo(Imago));
@@ -954,7 +966,7 @@ _statuam_struere (
             m->color[II]       = _lineare((c->aqua_vadosa[II]
                 + c->aqua_alta[II]) * 0.5f);
         }
-        alioquin
+        alioquin si (k < ACERVUS_LONGE)
         {
             m->color[ZEPHYRUM]  = _lineare(COLOR_ACERVI[k][ZEPHYRUM]);
             m->color[I]         = _lineare(COLOR_ACERVI[k][I]);
@@ -1029,9 +1041,12 @@ _statuam_struere (
         nd->scala.z       = 1.0f;
         rete->pars_prima  = partes;
         rete->partium     = ZEPHYRUM;
-        per (k = ZEPHYRUM; k < ACERVI; k++)
+        per (k = ZEPHYRUM; k < acervi; k++)
         {
-            si (NODUS_ACERVI[k] != nodus || s.numerus[k] == ZEPHYRUM)
+            i32 nodus_acervi = k < ACERVUS_LONGE
+                ? NODUS_ACERVI[k] : NODUS_LONGE;
+
+            si (nodus_acervi != nodus || s.numerus[k] == ZEPHYRUM)
             {
                 perge;
             }

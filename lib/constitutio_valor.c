@@ -172,30 +172,6 @@ constitutio_valor_textus (
 }
 
 ConstitutioValor
-constitutio_valor_referentia (
-    chorda id)
-{
-    ConstitutioValor r;
-
-    r         = constitutio_valor_nullus();
-    r.genus   = CONSTITUTIO_REFERENTIA;
-    r.textus  = id;
-    redde r;
-}
-
-ConstitutioValor
-constitutio_valor_electio (
-    chorda optio)
-{
-    ConstitutioValor r;
-
-    r         = constitutio_valor_nullus();
-    r.genus   = CONSTITUTIO_ELECTIO;
-    r.textus  = optio;
-    redde r;
-}
-
-ConstitutioValor
 constitutio_valor_crudus (
     chorda textus)
 {
