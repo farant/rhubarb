@@ -138,8 +138,9 @@ _pinum_aptare (
  *
  * Ordo: titulus, ex; lata, nuda_hieme, procul, folium, varium;
  * turmae semen, sors, unda, infra, supra; favor: basis, densitas,
- * altum, humidum, ora; area nova, vetus; sedes. Deinde genitor,
- * aetates, gradus, seminis passus et initium, truncus, aptare.
+ * altum, humidum, ora; aqua supra, infra; area nova, vetus; sedes.
+ * Deinde genitor, aetates, gradus, seminis passus et initium,
+ * truncus, aptare.
  * ================================================== */
 
 #define DOMINANS(f)    { TERRENUM_FORMULA_##f, \
@@ -153,6 +154,7 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         FALSUM, FALSUM, VERUM, 0, FALSUM,
         0, 0, 60.0f, -0.4f, 0.4f,
         1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f,
         0.45f, 0.0f,
         { DOMINANS(PINETUM), DOMINANS(LUCUS), DOMINANS(PRATUM),
           DOMINANS(SAXETUM), DOMINANS(SILVA_ALTA) } },
@@ -165,6 +167,7 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         VERUM, VERUM, VERUM, 0, FALSUM,
         6000, VIII, 55.0f, -0.35f, 0.45f,
         1.0f, 0.0f, 0.0f, 0.0f, 0.8f,
+        0.0f, 0.0f,
         0.55f, 0.25f,
         { PARS(PINETUM, 0.18f), PARS(LUCUS, 0.22f),
           PARS(PRATUM, 0.75f), PARS(SAXETUM, 0.18f),
@@ -179,6 +182,7 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         VERUM, VERUM, VERUM, II, VERUM,
         8000, X, 70.0f, -0.4f, 0.4f,
         0.45f, 0.75f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f,
         0.0f, 0.45f,
         { PARS(PINETUM, 0.5f), PARS(LUCUS, 0.92f),
           PARS(PRATUM, 0.2f), PARS(SAXETUM, 0.5f),
@@ -191,6 +195,7 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         FALSUM, FALSUM, VERUM, 0, FALSUM,
         9000, XI, 90.0f, -0.4f, 0.4f,
         0.35f, 0.45f, 0.45f, 0.0f, 0.0f,
+        0.0f, 0.0f,
         0.0f, 0.30f,
         { PARS(PINETUM, 0.6f), PARS(LUCUS, 0.85f),
           PARS(PRATUM, 0.25f), PARS(SAXETUM, 0.6f),
@@ -204,6 +209,7 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         VERUM, VERUM, VERUM, I, FALSUM,
         10000, XII, 80.0f, -0.4f, 0.4f,
         0.25f, 0.6f, 0.0f, 0.5f, 0.0f,
+        0.0f, 0.0f,
         0.0f, 0.0f,
         { PARS(PINETUM, 0.40f), PARS(LUCUS, 0.55f),
           PARS(PRATUM, 0.10f), PARS(SAXETUM, 0.40f),

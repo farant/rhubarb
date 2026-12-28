@@ -101,7 +101,12 @@ enumeratio {
      * posterior priorem pellit */
     TERRENUM_CRESCIT_DOMINANS,
     /* numerus: quota pars arborum speciei 'ex' haec fiat (0 .. 1) */
-    TERRENUM_CRESCIT_PARS
+    TERRENUM_CRESCIT_PARS,
+    /* numerus: quota pars cellarum quas silva non tenet hanc plantam
+     * ferat (0 .. 1; frutices, gramina alta, arbores ubi formula
+     * silvam non habet). Inter 'aqua_supra' et 'aqua_infra' crescit;
+     * ante saxa et flores locum occupat, numquam in pariete rupis */
+    TERRENUM_CRESCIT_COPIA
 };
 
 nomen structura {
@@ -115,7 +120,7 @@ nomen structura {
 /* SPECIES una arborum. Series ludi viva maneat quamdiu regio (et
  * copiae ex ea factae) vivit.
  *
- * PARS in loco (modus PARS): numerus sedis * favor * turma, ubi
+ * PARS in loco (modi PARS et COPIA): numerus sedis * favor * turma, ubi
  *     favor = basis + densitas * D + altum * A + humidum * H
  * D densitas silvae in loco (0 .. 1), A altitudo supra aquam (0 ad I
  * unitatem, 1 ad IX), H prope aquam (1 ad I unitatem, 0 ad VII).
@@ -151,6 +156,11 @@ nomen structura {
     f32 altum;
     f32 humidum;
     f32 ora;
+
+    /* modus COPIA: altitudo soli supra aquam unde et quousque
+     * crescat; negativa: in vado. Ambo 0: a 0.2 sursum sine fine */
+    f32 aqua_supra;
+    f32 aqua_infra;
 
     /* AREA DESERTA (TerrenumForma.aetas_areae): pondus inter species
      * quae primo redeunt, et inter eas quae postea */
@@ -219,6 +229,7 @@ nomen structura {
      * dominans aut TERRENUM_ARBOR_NULLA, et numerus PARTIS cuiusque */
     i32 arbor;
     f32 partes[TERRENUM_ARBORES_MAXIMAE];
+    f32 copiae[TERRENUM_ARBORES_MAXIMAE];   /* modus COPIA */
     /* saxa */
     f32 copia_saxorum;
     f32 scala_saxorum;     /* 1 ordinaria */

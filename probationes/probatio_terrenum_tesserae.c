@@ -1624,7 +1624,7 @@ _sectio_arbores (
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
         AMBULATOR_ARBOR_BETULA, formae, XX),
         TERRENUM_TESSERAE_ARBORES_MAXIMAE);
-    formae[I].truncus = 0.0f;
+    formae[I].truncus = -0.1f;
     CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(t,
         AMBULATOR_ARBOR_BETULA, formae, III), II);
     formae[I].truncus = 0.4f;
@@ -1735,6 +1735,54 @@ _sectio_arbores (
     CREDO_MAIOR_I32 (veterum, ZEPHYRUM);
     CREDO_VERUM (aetas_veterum / (f64)veterum
         > aetas_iuvenum / (f64)iuvenum + 0.2);
+
+    CREDO_GRADUS("truncus 0: planta locatur, corpus transit");
+    {
+              TerrenumTesserae* molles = terrenum_tesserae_creare(&r,
+                  I, I, piscina);
+                           i32 liberae = ZEPHYRUM;
+                           i32 m;
+
+        CREDO_NECESSE (molles != NIHIL);
+        per (k = ZEPHYRUM; k < VI; k++)
+        {
+            formae[k].truncus = 0.0f;
+        }
+        CREDO_AEQUALIS_I32 (terrenum_tesserae_arbores_ponere(molles,
+            AMBULATOR_ARBOR_BETULA, formae, VI), VI);
+        per (k = ZEPHYRUM; k < VI; k++)
+        {
+            formae[k].truncus = 0.4f;
+        }
+        (vacuum)terrenum_tesserae_curare(molles, ARBORUM_X, ARBORUM_Z,
+            IX);
+        m = terrenum_tesserae_arbores_locatas(molles, locatae,
+            ARBORES_PROBATIONIS);
+        CREDO_AEQUALIS_I32 (m, n);
+        solum = terrenum_tesserae_solum(molles);
+        CREDO_NECESSE (solum != NIHIL);
+        per (k = ZEPHYRUM; k < m; k++)
+        {
+            StereometriaVector p = stereometria_punctum_transformare(
+                locatae[k].locatio,
+                stereometria_vector(0.0f, 0.0f, 0.0f), NIHIL);
+            s32 i = (s32)floor((f64)((p.x - solum->origo_x)
+                * (f32)MUNDUS_CELLAE_PER_UNITATEM));
+            s32 j = (s32)floor((f64)((p.z - solum->origo_z)
+                * (f32)MUNDUS_CELLAE_PER_UNITATEM));
+
+            si (   i >= ZEPHYRUM && j >= ZEPHYRUM
+                && i < (s32)solum->latitudo && j < (s32)solum->altitudo
+                && solum->genera[(memoriae_index)j * solum->latitudo
+                    + (memoriae_index)i] != (i8)MUNDUS_SOLUM_SOLIDUM)
+            {
+                liberae++;
+            }
+        }
+        /* paucae iuxta truncum aut rupem alienam stare possunt */
+        CREDO_MAIOR_I32 (liberae * X, intra * IX);
+        terrenum_tesserae_destruere(molles);
+    }
 
     CREDO_GRADUS("acera: gradus aperturae formam eligunt");
     {

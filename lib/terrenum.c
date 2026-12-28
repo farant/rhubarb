@@ -431,6 +431,10 @@ _speciem_in_formulam (
         {
             f->partes[k] = sedes->numerus;
         }
+        alioquin si (sedes->modus == TERRENUM_CRESCIT_COPIA)
+        {
+            f->copiae[k] = sedes->numerus;
+        }
     }
 }
 
@@ -485,7 +489,7 @@ terrenum_speciem_addere (
 
         /* pars sine parente nihil valeret: error scribentis */
         si (   sedes->formula >= TERRENUM_FORMULAE_NUMERUS
-            || sedes->modus > TERRENUM_CRESCIT_PARS
+            || sedes->modus > TERRENUM_CRESCIT_COPIA
             || (   sedes->modus == TERRENUM_CRESCIT_PARS
                 && !species->ex))
         {
@@ -1638,6 +1642,86 @@ _speciem_eligere (
     redde arbor;
 }
 
+/* locum arboris describere */
+interior LocusArboris
+_locus_arboris (
+    f32 x,
+    f32 z,
+    f32 silva,
+    f32 supra_aquam,
+    i32 h)
+{
+    LocusArboris q;
+
+    q.x         = x;
+    q.z         = z;
+    q.densitas  = _gradus_lenis(0.15f, 0.6f, silva);
+    q.altum     = _gradus_lenis(1.0f, 9.0f, supra_aquam);
+    q.humidum   = 1.0f - _gradus_lenis(1.0f, 7.0f, supra_aquam);
+    q.h         = h;
+    redde q;
+}
+
+/* aetas arboris: cohors loci (campus lentus) et sors sua */
+interior f32
+_aetas_arboris (
+      constans TerrenumRegio* regio,
+    constans TerrenumFormula* f,
+                         f32  x,
+                         f32  z,
+                         i32  h)
+{
+    f32 cohors = _undae(x / 45.0f, z / 45.0f, regio->semen + 7000U, II);
+    f32 aetas  = f->aetas_arborum + 0.30f * cohors
+        + 0.5f * (_unitas(_miscere(h, IX, X)) - 0.5f);
+
+    redde aetas < 0.0f ? 0.0f : (aetas > 1.0f ? 1.0f : aetas);
+}
+
+/* species quae extra silvam sua copia crescunt: prima ordine suo quae
+ * hic nascitur */
+interior b32
+_copiam_nasci (
+      constans TerrenumRegio* regio,
+    constans TerrenumFormula* f,
+       constans LocusArboris* q,
+                         f32  supra_aquam,
+                         f32  scala,
+                 TerrenumRes* res)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < regio->specierum; k++)
+    {
+        constans TerrenumSpecies* s = regio->species[k].species;
+                             b32  sine_finibus;
+
+        si (!(f->copiae[k] > 0.0f))
+        {
+            perge;
+        }
+        sine_finibus = s->aqua_supra == 0.0f && s->aqua_infra == 0.0f;
+        si (   supra_aquam < (sine_finibus ? 0.2f : s->aqua_supra)
+            || (!sine_finibus && supra_aquam > s->aqua_infra)
+            || !_species_nascitur(regio, &regio->species[k], q,
+                   f->copiae[k]))
+        {
+            perge;
+        }
+        si (_praeruptum(regio, q->x, q->z))
+        {
+            redde FALSUM;
+        }
+        res->genus     = TERRENUM_RES_ARBOR;
+        res->arbor     = k;
+        res->scala     = scala;
+        res->apertura  = 1.0f - q->densitas;
+        res->aetas     = _aetas_arboris(regio, f, q->x, q->z, q->h);
+        redde VERUM;
+    }
+    redde FALSUM;
+}
+
 b32
 terrenum_res_cellae (
     constans TerrenumRegio* regio,
@@ -1655,9 +1739,11 @@ terrenum_res_cellae (
     f32 y;
     f32 silva;
     f32 saxa;
+    f32 scala;
 
     constans TerrenumFormula* f;
       constans TerrenumForma* posita;
+                LocusArboris  q;
 
     res->genus     = TERRENUM_RES_NULLA;
     res->x         = x;
@@ -1667,7 +1753,8 @@ terrenum_res_cellae (
     res->aetas     = 0.5f;
     res->apertura  = 0.5f;
 
-    f = _formula_loci(regio, x, z);
+    f      = _formula_loci(regio, x, z);
+    scala  = (0.75f + 0.6f * m) * f->scala_arborum;
     y = terrenum_altitudo_regulae(regio, x, z,
         terrenum_altitudo(regio, x, z));
 
@@ -1707,7 +1794,10 @@ terrenum_res_cellae (
     }
     si (y < regio->aqua + 0.2f)
     {
-        redde FALSUM;
+        /* in vado: solae species quae id poscunt */
+        q = _locus_arboris(x, z, 0.0f, y - regio->aqua, h);
+        redde _copiam_nasci(regio, f, &q, y - regio->aqua, scala,
+            res);
     }
     silva = f->arbor == TERRENUM_ARBOR_NULLA ? 0.0f
         : _silva_formulae(regio, f, x, z);
@@ -1717,32 +1807,18 @@ terrenum_res_cellae (
         {
             redde FALSUM;
         }
-        res->genus = TERRENUM_RES_ARBOR;
-        res->scala = (0.75f + 0.6f * m) * f->scala_arborum;
-        {
-            LocusArboris q;
-
-            q.x         = x;
-            q.z         = z;
-            q.densitas  = _gradus_lenis(0.15f, 0.6f, silva);
-            q.altum     = _gradus_lenis(1.0f, 9.0f, y - regio->aqua);
-            q.humidum   = 1.0f - _gradus_lenis(1.0f, 7.0f,
-                y - regio->aqua);
-            q.h         = h;
-            /* apertura: densitas silvae loci inversa */
-            res->apertura  = 1.0f - q.densitas;
-            res->arbor     = _speciem_eligere(regio, f, &q);
-        }
-        {
-            /* aetas: cohors loci (campus lentus) et sors arboris */
-            f32 cohors = _undae(x / 45.0f, z / 45.0f,
-                regio->semen + 7000U, II);
-            f32 aetas = f->aetas_arborum + 0.30f * cohors
-                + 0.5f * (_unitas(_miscere(h, IX, X)) - 0.5f);
-
-            res->aetas = aetas < 0.0f ? 0.0f
-                : (aetas > 1.0f ? 1.0f : aetas);
-        }
+        res->genus  = TERRENUM_RES_ARBOR;
+        res->scala  = scala;
+        q           = _locus_arboris(x, z, silva, y - regio->aqua, h);
+        /* apertura: densitas silvae loci inversa */
+        res->apertura  = 1.0f - q.densitas;
+        res->arbor     = _speciem_eligere(regio, f, &q);
+        res->aetas     = _aetas_arboris(regio, f, x, z, h);
+        redde VERUM;
+    }
+    q = _locus_arboris(x, z, silva, y - regio->aqua, h);
+    si (_copiam_nasci(regio, f, &q, y - regio->aqua, scala, res))
+    {
         redde VERUM;
     }
     u    = _unitas(_miscere(h, IV, V));

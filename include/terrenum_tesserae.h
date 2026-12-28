@@ -428,7 +428,8 @@ terrenum_tesserae_gramen_locatas (
  * trunci ad pedem (corpus in tabula gressus) */
 nomen structura {
     constans Statua* statua;
-                f32  truncus;
+                f32  truncus;    /* 0: corpus transit (gramen,
+                                  * frutex); negativus recusatur */
 } TerrenumArborisForma;
 
 #define TERRENUM_TESSERAE_ARBORES_MAXIMAE  XVI

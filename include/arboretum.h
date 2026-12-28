@@ -28,7 +28,8 @@
  *      eius in tabula est, priores ergo manent.
  *   3. sedes: quota pars arborum speciei 'ex' in quaque formula nova
  *      fiat (TERRENUM_CRESCIT_PARS), aut ubi ipsa silvam teneat
- *      (TERRENUM_CRESCIT_DOMINANS).
+ *      (TERRENUM_CRESCIT_DOMINANS), aut quam densa extra silvam
+ *      crescat (TERRENUM_CRESCIT_COPIA: frutex, gramen altum).
  * Nihil aliud mutatur: terra, tesserae, arbores longinquae, sonus
  * frondium, tempora anni tabulam legunt. */
 
@@ -56,7 +57,8 @@ nomen structura {
                  f32  apertura;   /* 0 silvae .. 1 campi */
 } ArboretumForma;
 
-/* Redde: radius trunci ad pedem (corpus in tabula gressus) */
+/* Redde: radius trunci ad pedem (corpus in tabula gressus); 0: corpus
+ * plantam transit */
 nomen f32 (*ArboretumAptare) (
     ArboretumForma* forma);
 

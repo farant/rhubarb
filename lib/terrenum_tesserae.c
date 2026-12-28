@@ -657,8 +657,11 @@ _gressum_implere (
                          f32 truncus;
 
                 _arborem_locare(t, cx, c_z, &res, &arbor, &truncus);
-                _solidum_signare(q, x0, z0, res.x, res.z,
-                    truncus < 0.15f ? 0.15f : truncus, h + 3.0f);
+                si (truncus > 0.0f)
+                {
+                    _solidum_signare(q, x0, z0, res.x, res.z,
+                        truncus < 0.15f ? 0.15f : truncus, h + 3.0f);
+                }
                 si (   q->arbores && q->arborum < ARBORES_TESSERAE
                     && res.x >= x0 && res.z >= z0
                     && res.x < x0 + TERRENUM_TESSERAE_LATUS
@@ -2498,7 +2501,7 @@ terrenum_tesserae_arbores_ponere (
                     i32  nota;
 
         si (   !s || !s->positiones || !s->indices || s->indicum < III
-            || s->verticum < III || !(formae[k].truncus > 0.0f))
+            || s->verticum < III || !(formae[k].truncus >= 0.0f))
         {
             perge;
         }

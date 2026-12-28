@@ -86,4 +86,14 @@
       regio.aqua.</responsum>
   </interrogatio>
 
+  <interrogatio genus="cur">
+    <quaestio! (>why does my generated terrain have no trees?
+    <responsum symbolum="terrenum_speciem_addere terrenum_species">terrenum_regio
+      knows no species. Add the game's own with
+      terrenum_speciem_addere, or a whole table with
+      arboretum_regioni_dare, before the region is given to the tiles.
+      terrenum_species(regio, res.arbor) then tells what a tree
+      is.</responsum>
+  </interrogatio>
+
 </interrogationes>
