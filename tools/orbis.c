@@ -21,12 +21,18 @@
  *              mensura: nulla imago utilis; aqua cum margine dato et
  *                cum margine quadruplo computatur, et quot cellae
  *                fluminis in parte media differant imprimitur
+ *              flumina: cursus fluminum (orbis_flumen.h) lati ut in
+ *                mundo; album = aqua desiliens (II unitates et plus)
+ *              decursus: latus fluminis quod altissime descendit et in
+ *                prospectu desinit, a fonte ad finem: solum et aqua
  *   -margo     (aqua, area, mensura) cellae circum prospectum quae
  *              computantur sed non pinguntur (ordinarie LXIV)
  *   -cx -c_z   cella lata in centro imaginis (ordinarie 0 0)
  *   -latus     latus prospectus in cellis latis (ordinarie DXII =
  *              8192 unitates)
  *   -pixela    latus imaginis in pixelis (ordinarie MXXIV)
+ *   -ab -spatium  (decursus) solum pars viae: ab U unitatibus a fonte,
+ *              U unitates longa (ordinarie totum)
  *   -exaggeratio  (sectio) altitudo N-plo aucta (ordinarie IV)
  *
  * Septentrio sursum; x ad dextram, z deorsum. Numeri mundi quoque
@@ -42,6 +48,7 @@
 #include "imago.h"
 #include "imago_png.h"
 #include "orbis.h"
+#include "orbis_flumen.h"
 #include "provenientia.h"
 #include <math.h>
 #include <stdio.h>
@@ -59,6 +66,8 @@ enumeratio {
     STRATUM_AQUA,
     STRATUM_AREA,
     STRATUM_MENSURA,
+    STRATUM_FLUMINA,
+    STRATUM_DECURSUS,
     STRATUM_PLAGA,
     STRATUM_UMOR,
     STRATUM_EXPOSITIO,
@@ -75,6 +84,8 @@ nomen structura {
                    s32  pixela;
                    s32  exaggeratio;
                    s32  margo;
+                   s32  ab;                /* decursus: unitates */
+                   s32  spatium;           /* 0: totum */
                    s32  lacus_profundum;   /* -I: ordinarium */
                    s32  fluminis_limen;    /* -I: ordinarium */
                    s32  lacus_summum;      /* -I: ordinarium */
@@ -86,9 +97,11 @@ usum_imprimere (vacuum)
     fprintf(stderr,
         "usus: orbis -imago VIA [-semen N] [-cx X] [-c_z Z]\n"
         "             [-stratum altitudo|elevatio|terra|sectio|aqua|"
-        "area|mensura]\n"
+        "area|mensura|flumina|\n"
+        "              decursus|plaga|umor|expositio|calor]\n"
         "             [-latus C] [-pixela P] [-exaggeratio N]"
-        " [-margo C]\n");
+        " [-margo C]\n"
+        "             [-ab U] [-spatium U]\n");
     redde II;
 }
 
@@ -141,6 +154,14 @@ _optiones_legere (
         {
             o->margo = (s32)strtol(valor, NIHIL, X);
         }
+        alioquin si (strcmp(argv[k], "-ab") == ZEPHYRUM)
+        {
+            o->ab = (s32)strtol(valor, NIHIL, X);
+        }
+        alioquin si (strcmp(argv[k], "-spatium") == ZEPHYRUM)
+        {
+            o->spatium = (s32)strtol(valor, NIHIL, X);
+        }
         alioquin si (strcmp(argv[k], "-lacus-profundum") == ZEPHYRUM)
         {
             o->lacus_profundum = (s32)strtol(valor, NIHIL, X);
@@ -186,6 +207,14 @@ _optiones_legere (
             alioquin si (strcmp(valor, "mensura") == ZEPHYRUM)
             {
                 o->stratum = STRATUM_MENSURA;
+            }
+            alioquin si (strcmp(valor, "flumina") == ZEPHYRUM)
+            {
+                o->stratum = STRATUM_FLUMINA;
+            }
+            alioquin si (strcmp(valor, "decursus") == ZEPHYRUM)
+            {
+                o->stratum = STRATUM_DECURSUS;
             }
             alioquin si (strcmp(valor, "plaga") == ZEPHYRUM)
             {
@@ -391,12 +420,249 @@ _numeros_imprimere (
         maris * C / omnes, montes * C / omnes, alti * C / omnes);
 }
 
+/* orbis plenus circa (x, y), pixela */
+interior vacuum
+_guttam_pingere (
+    Imago* imago,
+      f32  x,
+      f32  y,
+      f32  radius,
+      f32  r,
+      f32  g,
+      f32  b)
+{
+    s32 a_x = (s32)(x - radius);
+    s32 a_y = (s32)(y - radius);
+    s32 j;
+    s32 k;
+
+    si (radius <= 0.5f)
+    {
+        _pixelum(imago, (s32)x, (s32)y, r, g, b);
+        redde;
+    }
+    per (j = a_y; j <= (s32)(y + radius); j++)
+    {
+        per (k = a_x; k <= (s32)(x + radius); k++)
+        {
+            f32 dx = (f32)k + 0.5f - x;
+            f32 dy = (f32)j + 0.5f - y;
+
+            si (dx * dx + dy * dy <= radius * radius)
+            {
+                _pixelum(imago, k, j, r, g, b);
+            }
+        }
+    }
+}
+
+/* flumina lata ut in mundo (minime pixelum unum); deinde lapsus */
+interior vacuum
+_flumina_pingere (
+        constans Optiones* o,
+    constans OrbisFlumina* f,
+                    Imago* imago)
+{
+    f32 scala  = (f32)o->pixela / (f32)(o->latus * ORBIS_CELLA);
+    f32 x0     = (f32)((o->centrum_x - o->latus / II) * ORBIS_CELLA);
+    f32 z0     = (f32)((o->centrum_z - o->latus / II) * ORBIS_CELLA);
+    s32 transitus;
+    s32 c;
+    s32 k;
+
+    per (transitus = ZEPHYRUM; transitus < II; transitus++)
+    {
+        per (c = ZEPHYRUM; c < f->cursuum; c++)
+        {
+            per (k = ZEPHYRUM; k + I < f->cursus[c].numerus; k++)
+            {
+                constans OrbisFluminisPunctum* p =
+                    &f->puncta[f->cursus[c].primum + k];
+                f32 a_x = ((f32)p->x / (f32)ORBIS_FLUMINIS_UNITAS - x0)
+                       * scala;
+                f32 a_y = ((f32)p->z / (f32)ORBIS_FLUMINIS_UNITAS - z0)
+                       * scala;
+                f32 b_x = ((f32)p[I].x / (f32)ORBIS_FLUMINIS_UNITAS
+                       - x0) * scala;
+                f32 b_y = ((f32)p[I].z / (f32)ORBIS_FLUMINIS_UNITAS
+                       - z0) * scala;
+                f32 radius   = _unitates(p->latitudo) * scala * 0.5f;
+                f32 longa = (f32)sqrt((f64)((b_x - a_x) * (b_x - a_x)
+                    + (b_y - a_y) * (b_y - a_y)));
+                s32 gradus   = (s32)(longa * 2.0f) + I;
+                s32 g;
+
+                si (transitus == I)
+                {
+                    si (p->lapsus >= II * FIXUS_UNUM)
+                    {
+                        _guttam_pingere(imago, a_x, a_y, radius, 250.0f,
+                            250.0f, 255.0f);
+                    }
+                    perge;
+                }
+                per (g = ZEPHYRUM; g <= gradus; g++)
+                {
+                    f32 t = (f32)g / (f32)gradus;
+
+                    _guttam_pingere(imago, a_x + (b_x - a_x) * t,
+                        a_y + (b_y - a_y) * t, radius, 28.0f, 74.0f,
+                        160.0f);
+                }
+            }
+        }
+    }
+}
+
+/* latus fluminis quod altissime descendit et in prospectu desinit: x = via ab
+ * fonte, caeruleum = aqua, viride = solum cellae latae */
+interior b32
+_decursum_pingere (
+        constans Optiones* o,
+       constans OrbisAqua* a,
+    constans OrbisFlumina* f,
+                  Piscina* piscina)
+{
+                            Imago  imago;
+                              s32  n           = o->pixela;
+                              s32  alta        = n * III / VIII;
+                              s32  optimus     = -I;
+                              s32  maximus     = ZEPHYRUM;
+                              s32  altissimus  = ZEPHYRUM;
+                              s32  primum      = ZEPHYRUM;
+                              s32  ultimum     = I;
+                              f32  via         = 0.0f;
+                              f32  longa       = 0.0f;
+                              f32  summa;
+                              f32  imum;
+                              s32  k;
+                              s32  x;
+                              s32  y;
+    constans OrbisFluminisPunctum* p;
+
+    per (k = ZEPHYRUM; k < f->cursuum; k++)
+    {
+                 constans OrbisCursus* c = &f->cursus[k];
+        constans OrbisFluminisPunctum* u =
+            &f->puncta[c->primum + c->numerus - I];
+        s32 d_x = u->x / ORBIS_FLUMINIS_UNITAS / ORBIS_CELLA
+                - o->centrum_x;
+        s32 d_z = u->z / ORBIS_FLUMINIS_UNITAS / ORBIS_CELLA
+                - o->centrum_z;
+
+        si (   f->puncta[c->primum].libra - u->libra > altissimus
+            && abs(d_x) <= o->latus / II
+            && abs(d_z) <= o->latus / II)
+        {
+            altissimus  = f->puncta[c->primum].libra - u->libra;
+            maximus     = c->numerus;
+            optimus     = k;
+        }
+    }
+    si (optimus < ZEPHYRUM)
+    {
+        fprintf(stderr, "orbis: nullum flumen in prospectu\n");
+        redde FALSUM;
+    }
+    p = &f->puncta[f->cursus[optimus].primum];
+    per (k = ZEPHYRUM; k + I < maximus; k++)
+    {
+        f32 dx   = (f32)(p[k + I].x - p[k].x);
+        f32 d_z  = (f32)(p[k + I].z - p[k].z);
+
+        longa += (f32)sqrt((f64)(dx * dx + d_z * d_z))
+            / (f32)ORBIS_FLUMINIS_UNITAS;
+        /* pars picta: libra eius sola altitudinem imaginis dat */
+        si (longa < (f32)o->ab)
+        {
+            primum = k;
+        }
+        si (   o->spatium <= ZEPHYRUM
+            || longa      <= (f32)(o->ab + o->spatium))
+        {
+            ultimum = k + I;
+        }
+    }
+    summa  = _unitates(p[primum].libra) + 6.0f;
+    imum   = _unitates(p[ultimum].libra) - 6.0f;
+    printf("decursus: cursus %d, via %.0f unitates, descendit %.0f;"
+        " fons in cella %d %d, finis in cella %d %d\n", optimus,
+        (f64)longa, (f64)_unitates(p[ZEPHYRUM].libra - p[maximus
+            - I].libra),
+        p[ZEPHYRUM].x / ORBIS_FLUMINIS_UNITAS / ORBIS_CELLA,
+        p[ZEPHYRUM].z / ORBIS_FLUMINIS_UNITAS / ORBIS_CELLA,
+        p[maximus - I].x / ORBIS_FLUMINIS_UNITAS / ORBIS_CELLA,
+        p[maximus - I].z / ORBIS_FLUMINIS_UNITAS / ORBIS_CELLA);
+    memset(&imago, ZEPHYRUM, magnitudo(imago));
+    imago.latitudo = (i32)n;
+    imago.altitudo = (i32)alta;
+    imago.pixela   = (i8*)piscina_allocare(piscina,
+        (memoriae_index)n * (memoriae_index)alta * IV);
+    si (!imago.pixela)
+    {
+        redde FALSUM;
+    }
+    k = ZEPHYRUM;
+    per (x = ZEPHYRUM; x < n; x++)
+    {
+        f32 ad = (f32)o->ab + (o->spatium > ZEPHYRUM
+               ? (f32)o->spatium : longa - (f32)o->ab)
+               * ((f32)x + 0.5f) / (f32)n;
+        f32 d  = 0.0f;
+        f32 libra;
+        f32 solum;
+
+        per (; k + I < maximus; k++)
+        {
+            f32 dx   = (f32)(p[k + I].x - p[k].x);
+            f32 d_z  = (f32)(p[k + I].z - p[k].z);
+
+            d = (f32)sqrt((f64)(dx * dx + d_z * d_z))
+                / (f32)ORBIS_FLUMINIS_UNITAS;
+            si (via + d >= ad)
+            {
+                frange;
+            }
+            via += d;
+        }
+        si (k + I >= maximus)
+        {
+            k = maximus - II;
+        }
+        libra = _unitates(p[k].libra) + (d > 0.0f ? (ad - via) / d
+            : 0.0f) * _unitates(p[k + I].libra - p[k].libra);
+        solum = orbis_aquae_solum_in(a,
+            (f32)p[k].x / (f32)ORBIS_FLUMINIS_UNITAS,
+            (f32)p[k].z / (f32)ORBIS_FLUMINIS_UNITAS);
+        per (y = ZEPHYRUM; y < alta; y++)
+        {
+            f32 h = summa - (summa - imum) * ((f32)y + 0.5f)
+                  / (f32)alta;
+
+            si (h <= libra)
+            {
+                _pixelum(&imago, x, y, 52.0f, 108.0f, 190.0f);
+            }
+            alioquin si (h <= solum)
+            {
+                _pixelum(&imago, x, y, 150.0f, 172.0f, 104.0f);
+            }
+            alioquin
+            {
+                _pixelum(&imago, x, y, 226.0f, 232.0f, 238.0f);
+            }
+        }
+    }
+    redde imago_png_scribere(&imago, o->via, piscina).successus;
+}
+
 interior b32
 _tabulam_pingere (
        constans Optiones* o,
     constans OrbisMundus* mundus,
       constans OrbisAqua* aqua,
      constans OrbisSolum* solum,
+   constans OrbisFlumina* flumina,
                  Piscina* piscina)
 {
     Imago  imago;
@@ -532,7 +798,8 @@ _tabulam_pingere (
                     g = 176.0f;
                     b = 222.0f;
                 }
-                alioquin si (   h >= 0.0f && (area >= limen
+                alioquin si (   o->stratum != STRATUM_FLUMINA
+                             && h          >= 0.0f && (area >= limen
                              || _fluminis_area(aqua, cx - gradus, c_z,
                              gradus)
                              >= limen * XVI
@@ -547,6 +814,10 @@ _tabulam_pingere (
             }
             _pixelum(&imago, x, y, r, g, b);
         }
+    }
+    si (flumina)
+    {
+        _flumina_pingere(o, flumina, &imago);
     }
     si (!imago_png_scribere(&imago, o->via, piscina).successus)
     {
@@ -762,6 +1033,54 @@ _sectionem_pingere (
     redde VERUM;
 }
 
+interior OrbisFlumina*
+_flumina_parare (
+    constans OrbisMundus* mundus,
+      constans OrbisAqua* aqua,
+                 Piscina* piscina)
+{
+         clock_t  initium  = clock();
+    OrbisFlumina* f        = orbis_flumina_computare(piscina, mundus,
+        aqua);
+    s32 fines[V]    = { 0, 0, 0, 0, 0 };
+    s32 lapsus[V]   = { 0, 0, 0, 0, 0 };
+    s32 maximus     = ZEPHYRUM;
+    s32 latissimum  = ZEPHYRUM;
+    s32 k;
+
+    si (!f)
+    {
+        redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < f->cursuum; k++)
+    {
+        fines[f->cursus[k].finis]++;
+    }
+    per (k = ZEPHYRUM; k < f->punctorum; k++)
+    {
+        s32 l = f->puncta[k].lapsus / FIXUS_UNUM;
+
+        latissimum = f->puncta[k].latitudo > latissimum
+            ? f->puncta[k].latitudo : latissimum;
+        maximus = l > maximus ? l : maximus;
+        si (f->puncta[k].lapsus > ZEPHYRUM)
+        {
+            lapsus[l < I ? ZEPHYRUM : l < II ? I : l < IV ? II
+                : l < VIII ? III : IV]++;
+        }
+    }
+    printf("flumina: %.2f s; cursus %d (in lacum %d, mare %d, flumen"
+        " %d, marginem %d); puncta %d; latitudo maxima %.1f\n",
+        (f64)(clock() - initium) / (f64)CLOCKS_PER_SEC, f->cursuum,
+        fines[ORBIS_FINIS_LACUS], fines[ORBIS_FINIS_MARE],
+        fines[ORBIS_FINIS_FLUMEN], fines[ORBIS_FINIS_MARGO],
+        f->punctorum, (f64)_unitates(latissimum));
+    printf("lapsus per altitudinem: <1 %d, <2 %d, <4 %d, <8 %d, plus"
+        " %d; maximus %d\n", lapsus[ZEPHYRUM], lapsus[I], lapsus[II],
+        lapsus[III], lapsus[IV], maximus);
+    redde f;
+}
+
 s32
 principale (
       integer   argc,
@@ -809,6 +1128,19 @@ principale (
     {
         bene = _sectionem_pingere(&optiones, &mundus, piscina);
     }
+    alioquin si (   optiones.stratum == STRATUM_FLUMINA
+                 || optiones.stratum == STRATUM_DECURSUS)
+    {
+        OrbisAqua* aqua = _aquam_parare(&optiones, &mundus,
+            piscina, optiones.margo);
+        OrbisFlumina* flumina = aqua ? _flumina_parare(&mundus, aqua,
+            piscina) : NIHIL;
+
+        bene = flumina && (optiones.stratum == STRATUM_FLUMINA
+            ? _tabulam_pingere(&optiones, &mundus, aqua, NIHIL,
+            flumina, piscina)
+            : _decursum_pingere(&optiones, aqua, flumina, piscina));
+    }
     alioquin si (optiones.stratum >= STRATUM_PLAGA)
     {
         OrbisAqua* aqua = _aquam_parare(&optiones, &mundus, piscina,
@@ -836,7 +1168,7 @@ principale (
             printf("\n");
         }
         bene = solum && _tabulam_pingere(&optiones, &mundus, aqua,
-            solum, piscina);
+            solum, NIHIL, piscina);
     }
     alioquin si (   optiones.stratum == STRATUM_AQUA
                  || optiones.stratum == STRATUM_AREA)
@@ -845,12 +1177,12 @@ principale (
             optiones.margo);
 
         bene = aqua && _tabulam_pingere(&optiones, &mundus, aqua,
-            NIHIL, piscina);
+            NIHIL, NIHIL, piscina);
     }
     alioquin
     {
         bene = _tabulam_pingere(&optiones, &mundus, NIHIL, NIHIL,
-            piscina);
+            NIHIL, piscina);
     }
     piscina_destruere(piscina);
     redde bene ? ZEPHYRUM : I;
