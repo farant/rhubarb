@@ -5,7 +5,7 @@
 #include "orbis_terrenum.h"
 #include <math.h>
 
-#define LATUS_INSULAE  64
+#define LATUS_INSULAE  128
 
 interior vacuum
 _sectio_iunctura (
