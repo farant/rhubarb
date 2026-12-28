@@ -4,6 +4,8 @@
 #include "genitor_conifera.h"
 #include "genitor_betula.h"
 #include "genitor_cautes.h"
+#include "genitor_culmus.h"
+#include "genitor_frutex.h"
 #include "genitor_granitum.h"
 #include "genitor_lapis.h"
 #include "genitor_saxum.h"
@@ -24,7 +26,10 @@ hic_manens constans GenitorNominator ORDINARII[] = {
     genitor_pinus,
     genitor_betula_lutea,
     genitor_betula_in_saxo,
-    genitor_abies
+    genitor_abies,
+    genitor_ammophila,
+    genitor_typha,
+    genitor_vaccinium
 };
 
 b32
