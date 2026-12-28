@@ -1405,6 +1405,18 @@
     <ingressus genus="fasciculus" via="tools/fontes_generare.sh"/>
     <exitus via="tools/aedilis_fontes_generata.sh" provenientia="regeneratio"/>
   </actio>
+  <actio titulus="fragmentum_ordo" genus="generator" lectiones="verum">
+    <mandatum>
+      <verbum! (>./tools/fontes_generare.sh
+      <verbum! (>tools/ordo_fontes_generata.sh
+      <verbum! (>tools/ordo.c
+    </mandatum>
+    <vestigium via="build/fabrica/clausurae/tools__ordo_fontes_generata"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="manifestum" via="build/aedilis/aedilis/manifestum.stml"/>
+    <ingressus genus="fasciculus" via="tools/fontes_generare.sh"/>
+    <exitus via="tools/ordo_fontes_generata.sh" provenientia="regeneratio"/>
+  </actio>
   <actio titulus="fragmentum_gesta" genus="generator" lectiones="verum">
     <mandatum>
       <verbum! (>./gesta/fontes_generare.sh
