@@ -121,14 +121,14 @@ _sectio_nota (
     corpora_solum_quaerere(&s, &f, &situs, NIHIL, MARGO, &t);
     CREDO_AEQUALIS_I32 (t.punctorum, ZEPHYRUM);
     /* tabula foramen iungit: anguli quattuor extra, costae orae */
-    f     = corpora_forma_convexum(&tabula);
-    situs = _situs(0.0f, 0.1f, 0.0f);
+    f      = corpora_forma_convexum(&tabula);
+    situs  = _situs(0.0f, 0.1f, 0.0f);
     corpora_solum_quaerere(&s, &f, &situs, NIHIL, MARGO, &t);
     CREDO_AEQUALIS_I32 (t.planorum, IV);
     CREDO_AEQUALIS_I32 (_partis(&t, CORPORA_SOLI_ORA), IV);
     /* capsa infra oram paene parietem tangens: medium versus */
-    f     = corpora_forma_convexum(&capsa);
-    situs = _situs(0.4f, -3.0f, 0.0f);
+    f      = corpora_forma_convexum(&capsa);
+    situs  = _situs(0.4f, -3.0f, 0.0f);
     corpora_solum_quaerere(&s, &f, &situs, NIHIL, 0.3f, &t);
     CREDO_AEQUALIS_I32 (_partis(&t, CORPORA_SOLI_PLANUM), ZEPHYRUM);
     CREDO_AEQUALIS_I32 (_partis(&t, CORPORA_SOLI_PARIES), IV);
@@ -157,8 +157,8 @@ _sectio_rotunda (
                   i32 i;
 
     (vacuum)contextus;
-    f = corpora_forma_sphaera(_v(0.0f, 0.0f, 0.0f), 0.5f);
-    situs = _situs(3.0f, 0.49f, 0.0f);
+    f      = corpora_forma_sphaera(_v(0.0f, 0.0f, 0.0f), 0.5f);
+    situs  = _situs(3.0f, 0.49f, 0.0f);
     corpora_solum_quaerere(&s, &f, &situs, NIHIL, MARGO, &t);
     CREDO_AEQUALIS_I32 (t.punctorum, I);
     CREDO_F32_PROXIMUS (t.puncta[ZEPHYRUM].profunditas, 0.01f,
@@ -233,7 +233,7 @@ _iudicare (
     {
         f64 angulus  = 6.283185307179586 * (f64)n
             / (f64)PUNCTA_IUDICIS;
-        f64 minima   = 1.0e9;
+                       f64 minima   = 1.0e9;
         StereometriaVector q = _v((f32)cos(angulus)
             * s->foramen.radius, 0.0f, (f32)sin(angulus)
             * s->foramen.radius);
@@ -294,9 +294,9 @@ _fortuitum (
     /* locus in ora: directio ex quadrato, sine functionibus */
     fac
     {
-        a  = sors_f32(s) * 2.0f - 1.0f;
-        b  = sors_f32(s) * 2.0f - 1.0f;
-        d  = a * a + b * b;
+        a = sors_f32(s) * 2.0f - 1.0f;
+        b = sors_f32(s) * 2.0f - 1.0f;
+        d = a * a + b * b;
     }
     dum (d < 0.01f || d > 1.0f);
     d = (solum->foramen.radius + sors_f32(s) * 1.6f - 0.8f)
@@ -304,10 +304,10 @@ _fortuitum (
     situs->positio.x  = a * d;
     situs->positio.z  = b * d;
     situs->positio.y  = sors_f32(s) * 1.4f - 0.5f;
-    situs->versio.x = sors_f32(s) * 2.0f - 1.0f;
-    situs->versio.y = sors_f32(s) * 2.0f - 1.0f;
-    situs->versio.z = sors_f32(s) * 2.0f - 1.0f;
-    situs->versio.w = sors_f32(s) * 2.0f - 1.001f;
+    situs->versio.x   = sors_f32(s) * 2.0f - 1.0f;
+    situs->versio.y   = sors_f32(s) * 2.0f - 1.0f;
+    situs->versio.z   = sors_f32(s) * 2.0f - 1.0f;
+    situs->versio.w   = sors_f32(s) * 2.0f - 1.001f;
     si (sors_f32(s) < 0.3f)
     {
         /* iacens: costae et facies horae fere parallelae */

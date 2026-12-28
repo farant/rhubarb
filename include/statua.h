@@ -170,6 +170,10 @@ nomen structura {
      * longinqua vivit) non pinguntur, et umbram non iacit. Extra
      * pictorem lucis nihil valet */
     b32 horizontis;
+    /* RES PERFORABILIS (solum): pixela eius intra PUTEUM scaenae
+     * (StatuaPictrixLux.puteus: circulus in mundo) non pinguntur
+     * neque umbram iaciunt. In via lucis sola */
+    b32 perforabilis;
 } StatuaMateria;
 
 

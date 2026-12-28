@@ -567,8 +567,8 @@ corpora_solutor_solvere (
         si (j->forma_b == FORMA_SOLI)
         {
             /* solum: in normali sola movetur, frictioni stat */
-            k = I;
-            m[ZEPHYRUM] = &mobilia[pars->corporum];
+            k            = I;
+            m[ZEPHYRUM]  = &mobilia[pars->corporum];
             si (j->celeritas != 0.0f)
             {
                 liberum++;

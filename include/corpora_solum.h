@@ -103,8 +103,8 @@ corpora_solum_quaerere (
 /* capsa foramen eiusque oram attingit? (altitudine neglecta infra) */
 b32
 corpora_solum_attingit (
-    constans CorporaSolum* solum,
+     constans CorporaSolum* solum,
      constans CorporaCapsa* capsa,
-                      f32  margo);
+                       f32  margo);
 
 #endif /* CORPORA_SOLUM_H */

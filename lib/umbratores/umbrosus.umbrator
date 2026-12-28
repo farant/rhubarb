@@ -1,10 +1,19 @@
 /* umbrosus.umbrator - tabula umbrarum: profunditas sola; umbrator
- * pixelorum nihil reddit et tantum per alpha excidit (folia) */
+ * pixelorum nihil reddit et tantum excidit: per alpha (folia) et ubi
+ * solum PUTEUS aperit (sol per eum in parietes cadit) */
 
 includere "communis.umbrator"
 includere "vertices.umbrator"
 
 pixelum vacuum pixela (Vertex v)
 {
+    f4 punctum = f4(v.oculi, 1.0);
+
     materia(v);
+    si (propria.tempestas.y > 15.5
+        && puteo_excisum(f2(scalare(quadrum.mundi_x, punctum),
+            scalare(quadrum.mundi_z, punctum))) > 0.5)
+    {
+        excide;
+    }
 }

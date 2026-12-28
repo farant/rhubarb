@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2258 questions in 550 units · quomodo 1223 · quid 327 · cur 313 · possumne 395</p>
+<p class="nota">2263 questions in 551 units · quomodo 1225 · quid 329 · cur 314 · possumne 395</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -139,9 +139,10 @@
 <li><a href="#constitutio_valor">constitutio_valor</a> <span class="nota">1</span></li>
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
-<li><a href="#corpora">corpora</a> <span class="nota">7</span></li>
+<li><a href="#corpora">corpora</a> <span class="nota">9</span></li>
 <li><a href="#corpora_forma">corpora_forma</a> <span class="nota">4</span></li>
 <li><a href="#corpora_index">corpora_index</a> <span class="nota">4</span></li>
+<li><a href="#corpora_solum">corpora_solum</a> <span class="nota">3</span></li>
 <li><a href="#corpora_tactus">corpora_tactus</a> <span class="nota">4</span></li>
 <li><a href="#credentialia">credentialia</a> <span class="nota">3</span></li>
 <li><a href="#credo">credo</a> <span class="nota">15</span></li>
@@ -2072,6 +2073,10 @@
 <div class="responsum">No. The bits are the same with any number of workers or none. Threads help finding the contacts of many pairs and solving separate groups. One big pile is one group, and its solving stays on one thread.<br><span class="nota">symbolum <code>corpora_gradi</code></span></div></li>
 <li id="corpora-7"><span class="status">quid</span>what happens when the world is full?
 <div class="responsum">Adding a body or shape fails with an empty handle or FALSUM. Contact pairs over the limit are left out and counted in paria_omissa: those bodies pass through each other until there is room, so watch that number while you tune the capacities.<br><span class="nota">symbolum <code>CorporaCapacitas</code> <code>corpora_numeri</code></span></div></li>
+<li id="corpora-8"><span class="status">quomodo</span>how do I open a hole in the ground and move it?
+<div class="responsum">Put a ground down with corpora_solum_ponere, then tell the hole each step where to go and how wide to be with corpora_foramen_petere. It moves and grows no faster than the limits in CorporaSoliMores; corpora_foramen tells where it is now. Radius 0 closes it.<br><span class="nota">symbolum <code>corpora_solum_ordinarium</code> <code>corpora_solum_ponere</code> <code>corpora_foramen_petere</code> <code>corpora_foramen</code></span></div></li>
+<li id="corpora-9"><span class="status">quid</span>what happens to bodies that fall into the hole?
+<div class="responsum">They fall freely below the rim. A body under mores.limes_cadendi is listed by corpora_lapsa after that step. Read the list, then remove the body.<br><span class="nota">symbolum <code>corpora_lapsa</code> <code>CorporaMores</code></span></div></li>
 </ol>
 
 <h2 id="corpora_forma">corpora_forma</h2>
@@ -2098,6 +2103,17 @@
 <div class="responsum">Copy corpora_index_magnitudo(foliorum) bytes with memcpy. The tree holds numbers instead of pointers, so the copy works at once in another tree of the same capacity and continues exactly like the original.<br><span class="nota">symbolum <code>corpora_index_magnitudo</code></span></div></li>
 <li id="corpora_index-4"><span class="status">quomodo</span>how do I find what a line or a mouse click hits first?
 <div class="responsum">Give it a start and a vector to the end of the line. The numbers come back sorted by where the line enters each widened box. That is only a list of candidates: a body whose box is hit first need not be the one whose shape is hit first.<br><span class="nota">symbolum <code>corpora_index_radius</code></span></div></li>
+</ol>
+
+<h2 id="corpora_solum">corpora_solum</h2>
+<p class="nota"><a href="../include/corpora_solum.h"><code>include/corpora_solum.h</code></a> · <a href="../lib/corpora_solum.interrogationes.stml"><code>lib/corpora_solum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="corpora_solum-1"><span class="status">quid</span>what kinds of contact does a hole in the ground give?
+<div class="responsum">Three. The ground pushes corners outside the circle straight up. The rim pushes an edge that crosses it, somewhere between up and toward the middle. The wall pushes corners below the rim toward the middle.<br><span class="nota">symbolum <code>CorporaSoliPars</code> <code>corpora_solum_quaerere</code></span></div></li>
+<li id="corpora_solum-2"><span class="status">cur</span>why does a moving hole not drag the things above it?
+<div class="responsum">The ground itself stands still. Only the rim and the wall have a speed, and only along the direction in which they push, so friction never sees the hole move.<br><span class="nota">symbolum <code>CorporaSoliPunctum</code></span></div></li>
+<li id="corpora_solum-3"><span class="status">quomodo</span>how do I use a hole without a physics world?
+<div class="responsum">Fill a CorporaSolum with height, middle and radius and ask with your shape and placement. It allocates nothing. Most callers want corpora_solum_ponere of the world instead.<br><span class="nota">symbolum <code>corpora_solum_quaerere</code> <code>CorporaSolum</code></span></div></li>
 </ol>
 
 <h2 id="corpora_tactus">corpora_tactus</h2>

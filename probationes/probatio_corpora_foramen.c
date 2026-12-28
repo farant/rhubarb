@@ -64,12 +64,12 @@ _aperire (
     CorporaSoliMores s = corpora_solum_ordinarium();
 
     memset(t, ZEPHYRUM, magnitudo(*t));
-    c.corpora                = CORPORA_THEATRI;
-    c.formae                 = CORPORA_THEATRI;
-    c.tactus                 = 4096u;
-    c.convexa                = CXXVIII;
-    m.limes_cadendi          = LIMES;
-    s.solum.foramen.radius   = radius;
+    c.corpora               = CORPORA_THEATRI;
+    c.formae                = CORPORA_THEATRI;
+    c.tactus                = 4096u;
+    c.convexa               = CXXVIII;
+    m.limes_cadendi         = LIMES;
+    s.solum.foramen.radius  = radius;
     t->piscina = piscina_generare_dynamicum("probatio_corpora_foramen",
         1048576u);
     t->mundus  = corpora_creare(t->piscina, &c, &m);
@@ -273,9 +273,9 @@ _sectio_transitus (
 {
     hic_manens constans f32 CELERITATES[IV] = { 0.5f, 2.0f, 5.0f,
         10.0f };
-    hic_manens constans f32 LATERA[III] = { 0.0f, 0.35f, 0.6f };
-                        f64 salit  = 0.0;
-                        f64 mota   = 0.0;
+    hic_manens constans f32 LATERA[III]  = { 0.0f, 0.35f, 0.6f };
+                        f64 salit        = 0.0;
+                        f64 mota         = 0.0;
                         i32 i;
                         i32 k;
                         i32 g;
@@ -334,7 +334,7 @@ _sectio_tabula (
     Theatrum t;
          i32 c;
          i32 i;
-         f64 ima = 1.0;
+         f64 minima = 1.0;
 
     (vacuum)contextus;
     _aperire(&t, 1.0f);
@@ -347,11 +347,11 @@ _sectio_tabula (
         corpora_foramen_petere(t.mundus, i % CC < C ? 0.3f : -0.3f,
             0.0f, 1.0f);
         corpora_gradi(t.mundus, NIHIL);
-        ima = (f64)_locus(&t, c).y < ima ? (f64)_locus(&t, c).y : ima;
+        minima = (f64)_locus(&t, c).y < minima ? (f64)_locus(&t, c).y : minima;
     }
-    imprimere("\n    tabula: ima %.4f (0.05), inclinata %.6f\n", ima,
+    imprimere("\n    tabula: ima %.4f (0.05), inclinata %.6f\n", minima,
         1.0 - _rectum(&t, c));
-    CREDO_VERUM (ima > 0.042);
+    CREDO_VERUM (minima > 0.042);
     CREDO_VERUM (_rectum(&t, c) > COS_UNIUS);
     CREDO_F32_PROXIMUS (_locus(&t, c).x, 0.0f, 0.02f);
     _claudere(&t);
@@ -507,7 +507,7 @@ _sectio_celeria (
         Sors s;
          i32 i;
          i32 k;
-         f64 ima = 1.0;
+         f64 minima = 1.0;
 
     (vacuum)contextus;
     _aperire(&t, 0.0f);
@@ -528,12 +528,12 @@ _sectio_celeria (
         corpora_gradi(t.mundus, NIHIL);
         per (k = ZEPHYRUM; k < t.numerus; k++)
         {
-            ima = (f64)_locus(&t, k).y < ima ? (f64)_locus(&t, k).y
-                : ima;
+            minima = (f64)_locus(&t, k).y < minima ? (f64)_locus(&t, k).y
+                : minima;
         }
     }
-    imprimere("\n    celeria: centrum imum %.4f (ad 109 m/s)\n", ima);
-    CREDO_VERUM (ima > -0.05);
+    imprimere("\n    celeria: centrum imum %.4f (ad 109 m/s)\n", minima);
+    CREDO_VERUM (minima > -0.05);
     _claudere(&t);
 }
 
@@ -603,10 +603,10 @@ _campum_struere (
     sors_seminare(&s, SEMEN + III, ZEPHYRUM);
     per (i = ZEPHYRUM; i < CXX; i++)
     {
-                 f32 x     = (sors_f32(&s) - 0.5f) * 20.0f;
-                 f32 z     = (sors_f32(&s) - 0.5f) * 20.0f;
-                 f32 r     = 0.25f + 0.35f * sors_f32(&s);
-        CorporaSitus situs = _situs(x, 1.0f + (f32)(i % V), z);
+                 f32 x      = (sors_f32(&s) - 0.5f) * 20.0f;
+                 f32 z      = (sors_f32(&s) - 0.5f) * 20.0f;
+                 f32 r      = 0.25f + 0.35f * sors_f32(&s);
+        CorporaSitus situs  = _situs(x, 1.0f + (f32)(i % V), z);
 
         si (i % IV == ZEPHYRUM)
         {
@@ -655,16 +655,16 @@ interior vacuum
 _sectio_status (
     CredoContextus* contextus)
 {
-          Theatrum t;
-           vacuum* status;
-    memoriae_index octeti;
-               i32 digestum;
+          Theatrum  t;
+            vacuum* status;
+    memoriae_index  octeti;
+               i32  digestum;
 
     (vacuum)contextus;
     _campum_struere(&t);
     _errare(&t, NIHIL, ZEPHYRUM, CCC);
-    octeti  = corpora_status_magnitudo(t.mundus);
-    status  = piscina_allocare(t.piscina, octeti);
+    octeti = corpora_status_magnitudo(t.mundus);
+    status = piscina_allocare(t.piscina, octeti);
     CREDO_VERUM (corpora_servare(t.mundus, status, octeti));
     _errare(&t, NIHIL, CCC, DC);
     digestum = corpora_digestum(t.mundus);

@@ -289,6 +289,7 @@ corpora_quiescit (
     constans CorporaMundus* mundus,
           CorporaManubrium  corpus);
 
+
 /* ==================================================
  * SOLUM
  * ================================================== */

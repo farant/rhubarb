@@ -82,8 +82,8 @@ _colligere (
           CorporaSoliPunctum* p;
           StereometriaVector  intus;
                          f32  distantia;
-                         f32  accessus = 0.0f;
-                         f32  celeritas = 0.0f;
+                         f32  accessus   = 0.0f;
+                         f32  celeritas  = 0.0f;
 
     si (pars != CORPORA_SOLI_PLANUM)
     {
@@ -140,7 +140,7 @@ _sphaera_plana (
 
     intus = _medium_versus(s, p, &distantia);
     extra = distantia - s->foramen.radius;
-    si (!(s->foramen.radius > 0.0f) || (extra >= 0.0f
+    si (   !(s->foramen.radius > 0.0f) || (extra >= 0.0f
         && sub <= extra))
     {
         _colligere(c, CORPORA_SOLI_PLANUM, _vector(p.x, p.y - radius,
@@ -164,14 +164,14 @@ _sphaera_orae (
                    f32  radius,
                    i32  vestigium)
 {
-    StereometriaVector q  = _in_ora(c->solum, intus);
-    StereometriaVector n  = _subtrahere(p, q);
-                   f32 d  = (f32)sqrt((f64)_productum(n, n));
+    StereometriaVector q = _in_ora(c->solum, intus);
+    StereometriaVector n = _subtrahere(p, q);
+                   f32 d = (f32)sqrt((f64)_productum(n, n));
 
     si (!(d > 1.0e-6f))
     {
-        n  = intus;
-        d  = 0.0f;
+        n = intus;
+        d = 0.0f;
     }
     alioquin
     {
@@ -219,10 +219,10 @@ _transitus (
        StereometriaVector  e,
                       f32* t)
 {
-    f32 x  = a.x - s->foramen.x;
-    f32 z  = a.z - s->foramen.z;
-    f32 ee = e.x * e.x + e.z * e.z;
-    f32 pe = x * e.x + z * e.z;
+    f32 x   = a.x - s->foramen.x;
+    f32 z   = a.z - s->foramen.z;
+    f32 ee  = e.x * e.x + e.z * e.z;
+    f32 pe  = x * e.x + z * e.z;
     f32 d  = pe * pe - ee * (x * x + z * z
         - s->foramen.radius * s->foramen.radius);
 
@@ -244,9 +244,9 @@ _latus_capsulae (
     StereometriaVector  b,
                    f32  radius)
 {
-    constans CorporaSolum* s      = c->solum;
-       StereometriaVector  e      = _subtrahere(b, a);
-                      f32  ee     = _productum(e, e);
+    constans CorporaSolum* s   = c->solum;
+       StereometriaVector  e   = _subtrahere(b, a);
+                      f32  ee  = _productum(e, e);
                       f32  initia[III];
                       f32  fines[III];
                       b32  valent[III];
@@ -258,12 +258,12 @@ _latus_capsulae (
     {
         redde;
     }
-    valent[ZEPHYRUM] = _transitus(s, a, e, bina);
-    valent[I]        = valent[ZEPHYRUM];
+    valent[ZEPHYRUM]  = _transitus(s, a, e, bina);
+    valent[I]         = valent[ZEPHYRUM];
     initia[ZEPHYRUM]  = valent[ZEPHYRUM] ? bina[ZEPHYRUM] : 0.0f;
     initia[I]         = valent[I] ? bina[I] : 0.0f;
-    valent[II]  = e.y * e.y > 1.0e-8f * ee;
-    initia[II]  = valent[II] ? (s->altitudo - a.y) / e.y : 0.0f;
+    valent[II]        = e.y * e.y > 1.0e-8f * ee;
+    initia[II]        = valent[II] ? (s->altitudo - a.y) / e.y : 0.0f;
     per (i = ZEPHYRUM; i < III; i++)
     {
         StereometriaVector p;
@@ -330,15 +330,15 @@ _anguli_tactus (
     }
     per (i = ZEPHYRUM; i < k->angulorum; i++)
     {
-        StereometriaVector p      = anguli[i];
-                       f32 sub    = s->altitudo - p.y;
+        StereometriaVector p    = anguli[i];
+                       f32 sub  = s->altitudo - p.y;
         StereometriaVector intus;
                        f32 distantia;
                        f32 extra;
                        b32 planum;
 
-        intus  = _medium_versus(s, p, &distantia);
-        extra  = distantia - s->foramen.radius;
+        intus = _medium_versus(s, p, &distantia);
+        extra = distantia - s->foramen.radius;
         si (!(s->foramen.radius > 0.0f))
         {
             planum = VERUM;
@@ -385,9 +385,9 @@ _normalis_orae (
 {
     StereometriaVector sursum = _vector(0.0f, 1.0f, 0.0f);
     StereometriaVector n = _crux(e, _vector(-intus.z, 0.0f, intus.x));
-                   f32 altum    = n.y;
-                   f32 medium   = _productum(n, intus);
-                   f32 q        = altum * altum + medium * medium;
+                   f32 altum = n.y;
+                   f32 medium = _productum(n, intus);
+                   f32 q = altum * altum + medium * medium;
 
     /* costa orae parallela: iacet */
     si (!(q > 1.0e-6f * _productum(e, e)))
@@ -460,10 +460,10 @@ _costae_tactus (
 
     per (i = ZEPHYRUM; i < k->costarum; i++)
     {
-        constans CorporaCosta* costa    = &k->costae[i];
-           StereometriaVector  a        = anguli[costa->a];
-           StereometriaVector  b        = anguli[costa->b];
-           StereometriaVector  e        = _subtrahere(b, a);
+        constans CorporaCosta* costa  = &k->costae[i];
+           StereometriaVector  a      = anguli[costa->a];
+           StereometriaVector  b      = anguli[costa->b];
+           StereometriaVector  e      = _subtrahere(b, a);
            StereometriaVector  prima;
            StereometriaVector  altera;
                           f32  imus     = a.y < b.y ? a.y : b.y;
@@ -530,7 +530,7 @@ _costae_tactus (
                     exterior  = ramus == ZEPHYRUM ? a : b;
                     (vacuum)_medium_versus(s, exterior, &distantia);
                     distantia -= s->foramen.radius;
-                    si (_in_cono(n, prima, altera)
+                    si (   _in_cono(n, prima, altera)
                         && (profunditas <= LIMEN_PLANI
                         || exterior.y >= s->altitudo
                         || distantia >= profunditas))
@@ -546,10 +546,10 @@ _costae_tactus (
             {
                 perge;
             }
-            p      = _secundum(a, e, t_plani);
-            intus  = _medium_versus(s, p, &distantia);
-            n      = _normalis_orae(e, intus);
-            distantia -= s->foramen.radius;
+            p          = _secundum(a, e, t_plani);
+            intus      = _medium_versus(s, p, &distantia);
+            n          = _normalis_orae(e, intus);
+            distantia  -= s->foramen.radius;
             /* costa tota extra foramen: angulus eius imus iudicat */
             si (   (!circuli && distantia > s->altitudo - imus)
                 || !_in_cono(n, prima, altera))
@@ -631,9 +631,9 @@ _plana_eligere (
                 electa[I]  = i;
             }
         }
-        optima      = 0.0f;
-        electa[II]  = electa[ZEPHYRUM];
-        electa[III] = electa[ZEPHYRUM];
+        optima       = 0.0f;
+        electa[II]   = electa[ZEPHYRUM];
+        electa[III]  = electa[ZEPHYRUM];
         per (i = ZEPHYRUM; i < c->planorum; i++)
         {
             f32 a = _area(c->plana[electa[ZEPHYRUM]].locus,
@@ -685,8 +685,8 @@ _latera_eligere (
     per (numerus = ZEPHYRUM; numerus < CORPORA_SOLI_LATERA_MAXIMA
         && numerus < c->laterum; numerus++)
     {
-        i32 optimum  = c->laterum;
-        f32 maximum  = -1.0f;
+        i32 optimum = c->laterum;
+        f32 maximum = -1.0f;
 
         per (i = ZEPHYRUM; i < c->laterum; i++)
         {
@@ -699,8 +699,8 @@ _latera_eligere (
             m = merita[i] * (m > 0.0f ? 1.0f + 100.0f * m : 1.0f);
             si (m > maximum)
             {
-                maximum  = m;
-                optimum  = i;
+                maximum = m;
+                optimum = i;
             }
         }
         si (optimum == c->laterum)
@@ -737,7 +737,7 @@ corpora_solum_attingit (
     f32 x;
     f32 z;
 
-    si (!s || !capsa || !(s->foramen.radius > 0.0f)
+    si (   !s || !capsa || !(s->foramen.radius > 0.0f)
         || capsa->imum.y > s->altitudo + margo)
     {
         redde FALSUM;
@@ -772,7 +772,7 @@ corpora_solum_quaerere (
         redde FALSUM;
     }
     memset(tactus, ZEPHYRUM, magnitudo(*tactus));
-    si (!solum || !situs || !corpora_forma_valida(forma)
+    si (   !solum || !situs || !corpora_forma_valida(forma)
         || !(margo >= 0.0f))
     {
         redde FALSUM;
