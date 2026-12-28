@@ -12,6 +12,7 @@
 
 #include "corpora.h"
 #include "corpora_index.h"
+#include "corpora_solum.h"
 #include "corpora_solutor_interna.h"
 #include "corpora_tactus.h"
 #include "corpora_tactus_interna.h"
@@ -20,7 +21,7 @@
 #include <math.h>
 #include <string.h>
 
-#define VERSIO_STATUS        I
+#define VERSIO_STATUS        II
 #define SIGNUM_STATUS        0x43525055u    /* "CRPU" */
 #define CAPACITAS_MAXIMA     1000000u
 #define FINITUM_MAXIMUM      1.0e12f
@@ -51,6 +52,7 @@ nomen structura {
                    s32 sequens;        /* eiusdem corporis; aut inter
                                           liberas */
                    s32 folium;
+                   s32 solum;          /* tactus soli primus; -I */
                    i32 viva;
                    i32 mota;           /* paria eius quaerenda */
 } FormaStatus;
@@ -76,9 +78,15 @@ CorporaCapacitas capacitas;
              i32 corporum_summa;       /* loci umquam adhibiti */
              i32 formarum_summa;
              i32 iunctiones_liberae;   /* in acervo */
+             i32 iunctiones_soli;      /* extra ordinem */
              i32 ictus;
              i32 sopita;
              i32 lapsa;
+             i32 solum_adest;
+CorporaSoliMores solum;
+             f32 petitum_x;
+             f32 petitum_z;
+             f32 petitum_radius;
    CorporaNumeri numeri;
 } Caput;
 
@@ -893,6 +901,7 @@ corpora_formam_addere (
     s.moles     = corpora_moles_locare(&s.moles, &s.situs);
     s.corpus    = (i32)c;
     s.convexum  = -I;
+    s.solum     = -I;
     s.viva      = I;
     s.mota      = I;
     si (   m->caput->forma_libera < ZEPHYRUM
@@ -936,6 +945,26 @@ corpora_formam_addere (
     _moles_computare(m, (i32)c);
     _vicina_excitare(m, (i32)c);
     redde VERUM;
+}
+
+/* tactus soli formae omnes in acervum */
+interior vacuum
+_solum_formae_dimittere (
+    CorporaMundus* m,
+              i32  forma)
+{
+    s32 locus = m->formae[forma].solum;
+
+    dum (locus >= ZEPHYRUM)
+    {
+        s32 sequens = m->iunctiones[locus].sequens;
+
+        m->nodi[locus].punctorum = ZEPHYRUM;
+        m->liberae[m->caput->iunctiones_liberae++] = (i32)locus;
+        m->caput->iunctiones_soli--;
+        locus = sequens;
+    }
+    m->formae[forma].solum = -I;
 }
 
 /* iunctiones notatas (forma mortua aut capsae seiunctae) tollere;
@@ -993,6 +1022,7 @@ corpora_tollere (
     {
         s32 sequens = m->formae[f].sequens;
 
+        _solum_formae_dimittere(m, (i32)f);
         corpora_index_tollere(m->index, m->formae[f].folium);
         _convexum_dimittere(m, m->formae[f].convexum);
         memset(&m->formae[f], ZEPHYRUM, magnitudo(FormaStatus));
@@ -1657,6 +1687,356 @@ _tactus_renovare (
 
 
 /* ==================================================
+ * SOLUM
+ * ================================================== */
+
+CorporaSoliMores
+corpora_solum_ordinarium (
+    vacuum)
+{
+    CorporaSoliMores s;
+
+    memset(&s, ZEPHYRUM, magnitudo(s));
+    s.solum.recessus     = 0.05f;
+    s.materia            = corpora_materia_ordinaria();
+    s.frictio_parietis   = 0.1f;
+    s.celeritas_maxima   = 10.0f;
+    s.accretio_maxima    = 2.0f;
+    redde s;
+}
+
+b32
+corpora_solum_ponere (
+                CorporaMundus* m,
+    constans CorporaSoliMores* s)
+{
+    i32 i;
+
+    si (!m)
+    {
+        redde FALSUM;
+    }
+    si (   s && (!_finitus(s->solum.altitudo)
+        || !(s->solum.recessus >= 0.0f) || !(s->solum.recessus <= 1.0f)
+        || !_finitus(s->solum.foramen.x) || !_finitus(
+        s->solum.foramen.z) || !(s->solum.foramen.radius >= 0.0f)
+        || !_finitus(s->solum.foramen.radius)
+        || !(s->materia.frictio >= 0.0f)
+        || !_finitus(s->materia.frictio)
+        || !(s->materia.resultus >= 0.0f)
+        || !(s->materia.resultus <= 1.0f)
+        || !(s->materia.volutatio >= 0.0f)
+        || !_finitus(s->materia.volutatio)
+        || !(s->frictio_parietis >= 0.0f)
+        || !_finitus(s->frictio_parietis)
+        || !(s->celeritas_maxima >= 0.0f)
+        || !_finitus(s->celeritas_maxima)
+        || !(s->accretio_maxima >= 0.0f)
+        || !_finitus(s->accretio_maxima)))
+    {
+        redde FALSUM;
+    }
+    memset(&m->caput->solum, ZEPHYRUM, magnitudo(m->caput->solum));
+    m->caput->solum_adest = s ? I : ZEPHYRUM;
+    si (s)
+    {
+        m->caput->solum                            = *s;
+        m->caput->solum.solum.foramen.velocitas_x  = 0.0f;
+        m->caput->solum.solum.foramen.velocitas_z  = 0.0f;
+        m->caput->solum.solum.foramen.accretio     = 0.0f;
+    }
+    m->caput->petitum_x       = m->caput->solum.solum.foramen.x;
+    m->caput->petitum_z       = m->caput->solum.solum.foramen.z;
+    m->caput->petitum_radius  = m->caput->solum.solum.foramen.radius;
+    per (i = ZEPHYRUM; i < m->caput->formarum_summa; i++)
+    {
+        si (m->formae[i].viva)
+        {
+            _solum_formae_dimittere(m, i);
+        }
+    }
+    per (i = ZEPHYRUM; i < m->caput->corporum_summa; i++)
+    {
+        m->corpora[i].vexilla  &= ~CORPUS_QUIESCENS;
+        m->corpora[i].quies    = 0.0f;
+    }
+    redde VERUM;
+}
+
+b32
+corpora_foramen_petere (
+    CorporaMundus* m,
+              f32  x,
+              f32  z,
+              f32  radius)
+{
+    si (   !m || m->caput->solum_adest == ZEPHYRUM || !_finitus(x)
+        || !_finitus(z) || !(radius >= 0.0f) || !_finitus(radius))
+    {
+        redde FALSUM;
+    }
+    m->caput->petitum_x       = x;
+    m->caput->petitum_z       = z;
+    m->caput->petitum_radius  = radius;
+    redde VERUM;
+}
+
+CorporaForamen
+corpora_foramen (
+    constans CorporaMundus* m)
+{
+    CorporaForamen f;
+
+    si (m)
+    {
+        redde m->caput->solum.solum.foramen;
+    }
+    memset(&f, ZEPHYRUM, magnitudo(f));
+    redde f;
+}
+
+/* velocitates foraminis hoc gradu; quae attingit excitantur.
+ * Redde: VERUM si hoc gradu pervenit */
+interior b32
+_foramen_dirigere (
+    CorporaMundus* m)
+{
+             Caput* caput  = m->caput;
+    CorporaForamen* f      = &caput->solum.solum.foramen;
+               f32  h      = caput->mores.tempus;
+               f32  x      = caput->petitum_x - f->x;
+               f32  z      = caput->petitum_z - f->z;
+               f32  r      = caput->petitum_radius - f->radius;
+               f32  d      = (f32)sqrt((f64)(x * x + z * z));
+               f32  via    = caput->solum.celeritas_maxima * h;
+               f32  auctus = caput->solum.accretio_maxima * h;
+               b32  pervenit = VERUM;
+      CorporaCapsa  capsa;
+               i32  inventa;
+               i32  i;
+
+    f->velocitas_x  = 0.0f;
+    f->velocitas_z  = 0.0f;
+    f->accretio     = 0.0f;
+    si (!(d > 0.0f) && r == 0.0f)
+    {
+        redde VERUM;
+    }
+    si (d > via)
+    {
+        x         *= via / d;
+        z         *= via / d;
+        pervenit  = FALSUM;
+    }
+    si (r > auctus || r < -auctus)
+    {
+        r         = r > 0.0f ? auctus : -auctus;
+        pervenit  = FALSUM;
+    }
+    f->velocitas_x  = x / h;
+    f->velocitas_z  = z / h;
+    f->accretio     = r / h;
+    /* via gradus intra marginem auctam */
+    via           = via + auctus + caput->mores.margo;
+    capsa.imum    = _vector(f->x - f->radius - via, -FINITUM_MAXIMUM,
+        f->z - f->radius - via);
+    capsa.summum  = _vector(f->x + f->radius + via,
+        caput->solum.solum.altitudo + caput->mores.margo,
+        f->z + f->radius + via);
+    inventa = corpora_index_quaerere(m->index, capsa, m->opus.signa,
+        caput->capacitas.formae);
+    per (i = ZEPHYRUM; i < inventa; i++)
+    {
+        constans FormaStatus* s = &m->formae[m->opus.signa[i]];
+
+        si (corpora_solum_attingit(&caput->solum.solum, &s->capsa, via))
+        {
+            m->corpora[s->corpus].quies = 0.0f;
+            _notare_excitandum(m, s->corpus);
+        }
+    }
+    si (inventa > ZEPHYRUM)
+    {
+        _insulas_excitare(m);
+    }
+    redde pervenit;
+}
+
+interior vacuum
+_foramen_promovere (
+    CorporaMundus* m,
+              b32  pervenit)
+{
+    CorporaForamen* f = &m->caput->solum.solum.foramen;
+               f32  h = m->caput->mores.tempus;
+
+    f->x       = pervenit ? m->caput->petitum_x
+        : f->x + f->velocitas_x * h;
+    f->z       = pervenit ? m->caput->petitum_z
+        : f->z + f->velocitas_z * h;
+    f->radius  = pervenit ? m->caput->petitum_radius
+        : f->radius + f->accretio * h;
+    f->radius  = f->radius > 0.0f ? f->radius : 0.0f;
+}
+
+/* tactus formae novi loco veterum; impulsus per vestigia manent */
+interior vacuum
+_solum_formae_renovare (
+               CorporaMundus* m,
+                         i32  forma,
+  constans CorporaSoliTactus* t)
+{
+          CorporaTactusStatus vetera[CORPORA_SOLI_PUNCTA_MAXIMA];
+         constans FormaStatus* s        = &m->formae[forma];
+      constans CorporaMateria* solum    = &m->caput->solum.materia;
+           StereometriaVector  volutatio = _vector(0.0f, 0.0f, 0.0f);
+                          i32  numerus  = ZEPHYRUM;
+                          s32  locus;
+                          s32  ultimus  = -I;
+                          i32  i;
+                          i32  k;
+                          i32  n;
+
+    per (locus = s->solum; locus >= ZEPHYRUM;
+        locus = m->iunctiones[locus].sequens)
+    {
+        constans CorporaIunctio* j = &m->iunctiones[locus];
+
+        volutatio = _addere(volutatio, j->volutatio);
+        per (k = ZEPHYRUM; k < j->punctorum
+            && numerus < CORPORA_SOLI_PUNCTA_MAXIMA; k++)
+        {
+            vetera[numerus++] = j->puncta[k];
+        }
+    }
+    _solum_formae_dimittere(m, forma);
+    per (i = ZEPHYRUM; i < t->punctorum; i += n)
+    {
+         constans CorporaSoliPunctum* p = &t->puncta[i];
+                      CorporaIunctio* j;
+
+        n = i < t->planorum ? t->planorum : I;
+        si (m->caput->iunctiones_liberae == ZEPHYRUM)
+        {
+            m->caput->numeri.paria_omissa++;
+            redde;
+        }
+        locus  = (s32)m->liberae[--m->caput->iunctiones_liberae];
+        j      = &m->iunctiones[locus];
+        m->caput->iunctiones_soli++;
+        memset(j, ZEPHYRUM, magnitudo(*j));
+        j->forma_a    = forma;
+        j->forma_b    = FORMA_SOLI;
+        j->corpus_a   = s->corpus;
+        j->corpus_b   = s->corpus;
+        j->normalis   = p->normalis;
+        j->celeritas  = p->celeritas;
+        j->sequens    = -I;
+        j->punctorum  = n;
+        j->novus      = numerus == ZEPHYRUM ? I : ZEPHYRUM;
+        j->frictio    = p->pars == CORPORA_SOLI_PARIES
+            ? m->caput->solum.frictio_parietis
+            : (f32)sqrt((f64)(s->materia.frictio * solum->frictio));
+        j->resultus   = s->materia.resultus > solum->resultus
+            ? s->materia.resultus : solum->resultus;
+        j->resistentia = p->pars == CORPORA_SOLI_PARIES ? 0.0f
+            : s->materia.volutatio > solum->volutatio
+            ? s->materia.volutatio : solum->volutatio;
+        si (i == ZEPHYRUM && j->resistentia > 0.0f)
+        {
+            j->volutatio = volutatio;
+        }
+        per (k = ZEPHYRUM; k < n; k++)
+        {
+            i32 v;
+
+            j->puncta[k].vestigium    = p[k].vestigium;
+            j->puncta[k].locus        = p[k].locus;
+            j->puncta[k].profunditas  = p[k].profunditas;
+            per (v = ZEPHYRUM; v < numerus; v++)
+            {
+                si (vetera[v].vestigium == p[k].vestigium)
+                {
+                    j->puncta[k].impulsus = vetera[v].impulsus;
+                    j->puncta[k].impulsus_frictio =
+                        vetera[v].impulsus_frictio;
+                    frange;
+                }
+            }
+        }
+        m->nodi[locus].corpus_a   = s->corpus;
+        m->nodi[locus].corpus_b   = s->corpus;
+        m->nodi[locus].punctorum  = n;
+        si (ultimus < ZEPHYRUM)
+        {
+            m->formae[forma].solum = locus;
+        }
+        alioquin
+        {
+            m->iunctiones[ultimus].sequens = locus;
+        }
+        ultimus = locus;
+        m->opus.tangentes[m->opus.tangentium++] = (i32)locus;
+    }
+}
+
+/* vigilantium tactus cum solo, post tactus inter corpora */
+interior vacuum
+_solum_renovare (
+    CorporaMundus* m)
+{
+    constans CorporaMores* mores     = &m->caput->mores;
+                      f32  altitudo  = m->caput->solum.solum.altitudo;
+                      i32  i;
+
+    per (i = ZEPHYRUM; i < m->caput->corporum_summa; i++)
+    {
+        constans CorporaCorpus* c = &m->corpora[i];
+               CorporaSoliMotus motus;
+                   CorporaSitus situs;
+                            f32 descensus;
+                            s32 f;
+
+        si (m->opus.agunt[i] == ZEPHYRUM)
+        {
+            perge;
+        }
+        descensus = (f32)sqrt((f64)_productum(c->angularis, c->angularis))
+            * c->radius - c->velocitas.y;
+        descensus = descensus > 0.0f ? descensus * mores->tempus
+            : 0.0f;
+        motus.centrum    = c->centrum;
+        motus.velocitas  = c->velocitas;
+        motus.angularis  = c->angularis;
+        motus.tempus     = mores->tempus;
+        situs            = _situs_corporis(c);
+        per (f = c->forma_prima; f >= ZEPHYRUM;
+            f = m->formae[f].sequens)
+        {
+            CorporaSoliTactus tactus;
+                 CorporaForma forma;
+                 CorporaSitus mundi;
+
+            tactus.punctorum = ZEPHYRUM;
+            si (m->formae[f].capsa.imum.y - descensus
+                <= altitudo)
+            {
+                forma  = _forma(m, &m->formae[f]);
+                mundi  = _situs_formae(&situs, &m->formae[f]);
+                corpora_solum_quaerere(&m->caput->solum.solum, &forma,
+                    &mundi, &motus, mores->margo, &tactus);
+            }
+            si (   tactus.punctorum   > ZEPHYRUM
+                || m->formae[f].solum >= ZEPHYRUM)
+            {
+                _solum_formae_renovare(m, (i32)f, &tactus);
+            }
+        }
+    }
+}
+
+
+/* ==================================================
  * INSULAE
  * ================================================== */
 
@@ -2143,6 +2523,11 @@ _partem_finire (
         }
         t             = &m->ictus[m->caput->ictus++];
         t->a          = _manubrium(m, j->corpus_a);
+        si (j->forma_b == FORMA_SOLI)
+        {
+            t->a.index      = ZEPHYRUM;
+            t->a.generatio  = ZEPHYRUM;
+        }
         t->b          = _manubrium(m, j->corpus_b);
         t->normalis   = j->normalis;
         t->velocitas  = e->velocitas;
@@ -2297,6 +2682,7 @@ corpora_gradi (
 {
     CorporaNumeri* numeri;
               i32  insulae;
+              b32  pervenit = VERUM;
               i32  i;
 
     si (!m)
@@ -2308,8 +2694,16 @@ corpora_gradi (
     m->caput->sopita  = ZEPHYRUM;
     m->caput->lapsa   = ZEPHYRUM;
     numeri->gradus++;
+    si (m->caput->solum_adest != ZEPHYRUM)
+    {
+        pervenit = _foramen_dirigere(m);
+    }
     _paria_renovare(m);
     _tactus_renovare(m, opifices);
+    si (m->caput->solum_adest != ZEPHYRUM)
+    {
+        _solum_renovare(m);
+    }
     insulae                = _insulas_struere(m);
     numeri->insulae        = insulae;
     numeri->insula_maxima  = ZEPHYRUM;
@@ -2339,6 +2733,10 @@ corpora_gradi (
         _corpus_finire(m, i);
     }
     _quietem_curare(m, insulae);
+    si (m->caput->solum_adest != ZEPHYRUM)
+    {
+        _foramen_promovere(m, pervenit);
+    }
 }
 
 
@@ -2481,6 +2879,7 @@ corpora_sani (
     constans Caput* caput;
                i32  corpora  = ZEPHYRUM;
                i32  formae   = ZEPHYRUM;
+               i32  soli     = ZEPHYRUM;
                i32  i;
 
     si (!m || !corpora_index_sanus(m->index))
@@ -2492,6 +2891,7 @@ corpora_sani (
     {
         constans CorporaCorpus* c = &m->corpora[i];
                            s32  f;
+                           s32  s;
 
         si ((c->vexilla & CORPUS_VIVUM) == ZEPHYRUM)
         {
@@ -2513,6 +2913,16 @@ corpora_sani (
                 || ++formae > caput->formae)
             {
                 redde FALSUM;
+            }
+            per (s = m->formae[f].solum; s >= ZEPHYRUM;
+                s = m->iunctiones[s].sequens)
+            {
+                si (   m->iunctiones[s].forma_b != FORMA_SOLI
+                    || m->iunctiones[s].forma_a != (i32)f
+                    || ++soli > caput->iunctiones_soli)
+                {
+                    redde FALSUM;
+                }
             }
         }
     }
@@ -2544,7 +2954,8 @@ corpora_sani (
         }
     }
     redde corpora == caput->corpora && formae == caput->formae
-        && caput->iunctiones + caput->iunctiones_liberae
+        && soli == caput->iunctiones_soli
+        && caput->iunctiones + soli + caput->iunctiones_liberae
         == caput->capacitas.tactus
         && corpora_index_numerus(m->index) == caput->formae;
 }

@@ -47,6 +47,7 @@
 
 #include "latina.h"
 #include "corpora_forma.h"
+#include "corpora_solum.h"
 #include "opifices.h"
 #include "piscina.h"
 #include "stereometria.h"
@@ -103,13 +104,23 @@ nomen structura {
 } CorporaMateria;
 
 nomen structura {
-      CorporaManubrium a;
+      CorporaManubrium a;            /* nullum: solum */
       CorporaManubrium b;
     StereometriaVector locus;
     StereometriaVector normalis;     /* ab a ad b */
                    f32 velocitas;    /* accessus ante ictum */
                    f32 impulsus;     /* summa gradus */
 } CorporaIctus;
+
+/* solum planum infinitum cum foramine: unum in mundo, corpus non est.
+ * solum.foramen: initium, sine velocitate */
+nomen structura {
+      CorporaSolum solum;
+    CorporaMateria materia;             /* densitas neglegitur */
+               f32 frictio_parietis;    /* loco materiae frictionis */
+               f32 celeritas_maxima;    /* foraminis */
+               f32 accretio_maxima;     /* radii, per secundam */
+} CorporaSoliMores;
 
 /* gradus ultimus et status praesens */
 nomen structura {
@@ -277,6 +288,49 @@ b32
 corpora_quiescit (
     constans CorporaMundus* mundus,
           CorporaManubrium  corpus);
+
+/* ==================================================
+ * SOLUM
+ * ================================================== */
+
+/* altitudo ZEPHYRUM, foramen clausum */
+CorporaSoliMores
+corpora_solum_ordinarium (
+    vacuum);
+
+/*
+ * corpora_solum_ponere - solum mundo dare aut mutare
+ *
+ * @mores: NIHIL = solum tollere
+ *
+ * Foramen statim ibi est. MOBILIA omnia excitantur.
+ *
+ * Redde: FALSUM (nihil mutato) si argumenta prava
+ */
+b32
+corpora_solum_ponere (
+                CorporaMundus* mundus,
+    constans CorporaSoliMores* mores);
+
+/*
+ * corpora_foramen_petere - quo foramen eat et quantum fiat
+ *
+ * Quoque gradu eo progreditur, non celerius quam mores sinunt; manet
+ * dum aliud petitur. Sola corpora quae foramen attingit excitantur.
+ *
+ * Redde: FALSUM si solum deest aut argumenta prava
+ */
+b32
+corpora_foramen_petere (
+    CorporaMundus* mundus,
+              f32  x,
+              f32  z,
+              f32  radius);
+
+/* foramen nunc; velocitates gradus ultimi. Nullum si solum deest */
+CorporaForamen
+corpora_foramen (
+    constans CorporaMundus* mundus);
 
 /* moles; inertia circa centrum axibus corporis. Nullata nisi MOBILE */
 CorporaMoles

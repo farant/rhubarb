@@ -63,6 +63,10 @@ nomen structura {
                    f32 profunditas;
 } CorporaTactusStatus;
 
+/* forma_b in tactu soli: a est solum, corpus_a et corpus_b idem
+ * corpus */
+#define FORMA_SOLI         0xFFFFFFFFu
+
 nomen structura {
                      i32 forma_a;         /* minor */
                      i32 forma_b;
@@ -76,6 +80,9 @@ nomen structura {
                      f32 frictio;
                      f32 resultus;
                      f32 resistentia;
+                     f32 celeritas;       /* soli secundum normalem */
+                     s32 sequens;         /* tactus soli eiusdem
+                                             formae; -I: ultimus */
      CorporaTactusStatus puncta[CORPORA_TACTUS_PUNCTA_MAXIMA];
 } CorporaIunctio;
 
