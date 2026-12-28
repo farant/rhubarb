@@ -39,7 +39,9 @@
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 2
 
-OPERARII=8
+# numerus operariorum: -operarii, aut PROBATIONES_FILA (ut compile_tests.sh;
+# tools/ordo.sh cursui levi dimidium dat)
+OPERARII="${PROBATIONES_FILA:-8}"
 if [ "${1:-}" = "-operarii" ]; then
     OPERARII="${2:?usus: -operarii N}"
     shift 2
@@ -52,6 +54,15 @@ fi
 }
 
 EX="build/porta_windows/probationes"
+
+# SERA (tools/sera.sh, ut compile_tests.sh): cursus duo in arbore una
+# olim fructus alter alterius delebant (rm -rf infra). Secundus exspectat,
+# post SERA_TECTUM (ordinarie DC s) exitus 2 = NIHIL cucurrit. Sera EXTRA
+# $EX stat, quod deletur.
+source tools/sera.sh
+mkdir -p build/porta_windows
+sera_capere "$(pwd)/build/porta_windows/probationes.sera" || exit 2
+
 rm -rf "$EX"
 mkdir -p "$EX/partes" "$EX/acta" "$EX/fontes" "$EX/obi" "$EX/exe" "$EX/rsp"
 
@@ -137,7 +148,7 @@ while read -r dir; do
         [ -s "$EX/rsp/fontes_${planum}_$genus.lista" ] || continue
         {
             if [ "$genus" = "O" ]; then echo "$VEXILLA"; else echo "$VEXILLA_VENDITA"; fi
-            echo "/MP /c /Fo$EX/obi/$planum/"
+            echo "/MP$OPERARII /c /Fo$EX/obi/$planum/"
             cat "$EX/rsp/fontes_${planum}_$genus.lista"
         } > "$EX/rsp/fontes_${planum}_$genus.rsp"
         cl "@$EX/rsp/fontes_${planum}_$genus.rsp" \
@@ -152,6 +163,8 @@ echo "fontes clausurarum: $FONTES_BONI/$FONTES_OMNES compilati"
 probatio_una () {
     local f t partes desunt o obi
     f="$1"
+    # sera iuvenis manet: sera.sh tenentem vivum post LX min derelinquit
+    [ -d "${SERA_TENTA:-}" ] && touch "$SERA_TENTA"
     t="$(basename "$f" .c)"
     if [ -f "$EX/partes/$t.fracta" ]; then
         echo "$t NON_AEDIFICATA aedilis: $(head -1 "$EX/partes/$t.err" | cut -c1-120)" \

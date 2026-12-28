@@ -35,6 +35,8 @@
                      hora_hybrida machina memoria_processus moneta processus
                      scrinium sigillum volumen historia canon similitudo stml_macros
                      provenientia"/>
+    <familia titulus="ordo" moduli="ordo_cursuum ordo_hospes"
+             descriptio="cursus probationum per machinam: quis nunc currat"/>
     <familia titulus="venditum" aliena descriptio="vendor/: extra lib et include"
              moduli="sqlite3"/>
     <familia titulus="imagines"

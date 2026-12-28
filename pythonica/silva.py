@@ -1712,6 +1712,8 @@ PORTAE = {
     # sera una per machinam (cursus pleni ex arboribus pluribus)
     'sera-machinae': (['./tools/sera_machinae_fumus.sh'],
                       r'fumus sera-machinae: (sanum|FRACTUM)'),
+    # ordo cursuum per machinam (tesserae; Windows et mini)
+    'ordo': (['./tools/ordo_fumus.sh'], r'fumus ordo: (sanum|FRACTUM)'),
     # custos staleness (budget B2 H2: via angusta filtri; olim nulla
     # porta verdicta eius asserebat)
     'excubitor': (['./tools/excubitor_fumus.sh'],

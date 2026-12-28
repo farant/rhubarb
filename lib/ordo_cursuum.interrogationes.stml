@@ -1,0 +1,21 @@
+<interrogationes unitas="ordo_cursuum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run tests without colliding with other sessions on this machine?
+    <responsum symbolum="ordo_licet" via="tools/ordo.sh">Put tools/ordo.sh
+      in front of the usual command: tools/ordo.sh ./compile_tests.sh
+      sors. It waits its turn, passes output and exit code through, and
+      the run goes on if your session or ssh connection ends;
+      tools/ordo.sh -sequi N reads it again. tools/ordo.sh -quis says
+      what runs and who waits.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the test queue decide what is heavy?
+    <responsum symbolum="ordo_pondus_derivare">Only a known test runner
+      with suite names that touch 1 to 20 suites is light. Everything
+      else is heavy and runs alone. Say -levis or -gravis before the
+      command to override. Machine load is never measured.</responsum>
+  </interrogatio>
+
+</interrogationes>

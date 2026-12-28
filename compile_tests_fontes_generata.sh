@@ -410,6 +410,7 @@ declare -a SOURCE_FILES=(
     "lib/orbis.c"
     "lib/orbis_flumen.c"
     "lib/orbis_terrenum.c"
+    "lib/ordo_cursuum.c"
     "lib/organa_infixa.c"
     "lib/organum.c"
     "lib/organum_canon.c"
