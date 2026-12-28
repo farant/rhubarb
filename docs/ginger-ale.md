@@ -354,6 +354,16 @@ Rigid bodies. So far only the geometry: nothing moves by itself yet.
 |---|---|---|
 | `fixus` | Whole-number arithmetic and noise, equal on every computer. | `fixus_misce(a, b, t)` |
 
+### `hypogeum`
+
+The plan of a dungeon floor under a castle, with no drawing and no
+fighting in it. `bin/hypogeum -semen N` prints floors as text maps.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `hypogeum` | Plans a floor from a seed: rooms, doorways, a locked gate, key and hoist, then where the creatures start. | `hypogeum_struere(semen, castellum_x, castellum_z, 1, &solum, &vitium)` |
+| `hypogeum_constitutio` | The creature numbers in the settings table. | `hypogeum_constitutio_instituere(tabula, &mores, &causa)` |
+
 ### `superficies`
 
 | Module | What it is for | Start with |
