@@ -1,0 +1,11 @@
+<interrogationes unitas="saltator_campus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a level for the platformer?
+    <responsum symbolum="saltator_campus_legere" via="campi/hortus_primus.stml">Write
+      an STML file like campi/hortus_primus.stml: every piece has an
+      id, a middle x, a foot height y, and a size. The schema is
+      saltator.canon. Then bin/saltator -campus FILE plays it, and
+      -viam FILE tells whether the goal can be reached.</responsum>
+  </interrogatio>
+</interrogationes>

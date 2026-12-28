@@ -20,7 +20,8 @@ the layers below it, never one above.
    here; see `docs/faq.html` for how to use them.
 2. `nucleus`: the core of the engine.
 3. `supellex`: kits that several games can use.
-4. `ludus`: the walker, one game, and what only it needs.
+4. `ludus`: the two games, the walker and the platformer `saltator`, each
+   with what only it needs.
 
 Each header starts with its purpose and, for most modules, a block
 called `USUS` with a longer example. Four small programs show whole
@@ -32,6 +33,11 @@ games without the walker:
 - `tools/tempestas.c`: sky, weather, light and ambient sound.
 - `probationes/probatio_statua_locatae.c`, section `pictura`: the
   smallest drawing of a scene.
+
+For a complete second game, read `saltator`: a side-on platformer with
+levels in text files, live level editing, sound, saved games and a
+settings table, all without the walker. Start in `tools/saltator.c`; its
+libraries are listed under `ludus` below.
 
 Short words used in the examples: `p` or `piscina` is a memory arena,
 `tabula` the table of settings, `ms` milliseconds since the last frame,
@@ -133,6 +139,14 @@ these.
 | Module | What it is for | Start with |
 |---|---|---|
 | `mundus_solum` | A map of where a body can walk, stand and swim, made from a level model. | `mundus_solum_struere(locus, piscina)` |
+
+### `collisio`
+
+Moving boxes among boxes: geometry only, no gravity and no drawing.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `collisio` | Moves a box, stops it at walls and floors, carries it on moving platforms. | `collisio_movere(&corpus, capsae, numerus, motus, FALSUM, &effectus)` |
 
 ### `opera`
 
@@ -365,3 +379,25 @@ The walker itself.
 | `genitor_index` | The menu of projects in that workshop. | `genitor_index_addere(&index, textus)` |
 | `genitor_tabella` | The panel of generator parameters in that workshop. | `genitor_tabella_initiare(&t, g, petitio)` |
 | `tools/ambulator` | The program: its options, loop and drawing. | `bin/ambulator -h` |
+
+### `saltator`
+
+A complete second game: a side-on platformer that knows nothing of the
+walker.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `saltator_ludus` | The state of the game, advanced one fixed step at a time. | `saltator_ludus_gradi(&ludus, &voluntas, dimidium)` |
+| `saltator_lusor` | The player's run and jump. | `saltator_lusor_gradi(&lusor, &mores, &voluntas, capsae, numerus, dt)` |
+| `saltator_mores` | All numbers of movement and camera in one place. | `saltator_mores_ordinarii()` |
+| `saltator_constitutio` | The same numbers in the settings table. | `saltator_constitutio_instituere(tabula, &mores, &causa)` |
+| `saltator_campus` | Reads a level from a text file. | `saltator_campus_legere(textus, piscina, &campus)` |
+| `saltator_editio` | Edits the level while the game runs, with undo. | `saltator_editio_facere(&editio, "move tabula_a 42 3")` |
+| `saltator_via` | Searches for a way to the goal, to prove a level can be finished. | `saltator_via_quaerere(&campus, &mores, piscina, acta, &status_visi)` |
+| `saltator_acta` | Records and replays the player's input and the edits. | `saltator_acta_addere(acta, &voluntas)` |
+| `saltator_oculus` | The camera that follows from the side. | `saltator_oculus_gradi(&oculus, &mores, &lusor, sinister, dexter, dimidium, dt)` |
+| `saltator_pictura` | Draws the level and the player. | `saltator_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, &numeri)` |
+| `saltator_sonus` | Sound effects and quiet background sound. | `saltator_sonum_aperire(&sonus, piscina, res, FALSUM, volumen)` |
+| `saltator_servata` | Saved games: coins, checkpoint, wins. | `saltator_servata_aperire(&servata, via, via_campi, tabula, piscina, &notitia)` |
+| `saltator_fenestra` | The window and which key does what. | `saltator_fenestra_aperire(&f, piscina, "Saltator", latitudo, altitudo, FALSUM, VERUM)` |
+| `tools/saltator` | The program: its options and loop. | `bin/saltator -h` |

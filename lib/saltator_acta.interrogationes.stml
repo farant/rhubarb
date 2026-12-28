@@ -1,0 +1,10 @@
+<interrogationes unitas="saltator_acta">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I record a run of the platformer and play it again?
+    <responsum symbolum="saltator_acta_addere saltator_acta_proxima" via="tools/saltator.c">bin/saltator
+      -inscribe FILE records, -acta FILE plays it back. In code:
+      saltator_acta_addere once per step while recording, and
+      saltator_acta_proxima once per step while replaying.</responsum>
+  </interrogatio>
+</interrogationes>

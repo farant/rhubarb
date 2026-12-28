@@ -1,0 +1,11 @@
+<interrogationes unitas="saltator_mores">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change how the platformer's jump feels?
+    <responsum symbolum="saltator_mores_ordinarii" via="additamenta/luna.stml">Every
+      number of the movement and the camera is in SaltatorMores and in
+      the registry under saltator.*. Write a plugin like
+      additamenta/luna.stml and start with -additamentum FILE. A
+      running game shows its values with -rogare "valores saltator".</responsum>
+  </interrogatio>
+</interrogationes>

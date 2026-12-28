@@ -1,0 +1,29 @@
+<interrogationes unitas="saltator_servata">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I choose a save slot in the platformer, or play without saves?
+    <responsum symbolum="saltator_servata_aperire" via="tools/saltator.c">bin/saltator
+      opens on a list of three slots. -loculus 2 goes straight to slot
+      2, -servata DIR keeps the files in another folder, and
+      -sine-servatis plays without saves. Runs with -fixus, -acta or
+      -inscribe never touch saves; hidden runs only with
+      -servata.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens to a saved platformer game when the level changes?
+    <responsum symbolum="saltator_servata_legere">Pieces are matched by
+      id. A coin you had stays collected, a new or renamed coin is
+      uncollected, a removed one is ignored but remembered in case it
+      comes back. If the checkpoint is gone you start at the beginning
+      of the level.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does undoing a level edit not undo the player's progress?
+    <responsum symbolum="saltator_servata_recolere">Edits change the
+      level layer, coins and checkpoints live in the progress layer.
+      The game saves before each edit and puts the saved coins and
+      checkpoint back when a removed piece returns.</responsum>
+  </interrogatio>
+</interrogationes>
