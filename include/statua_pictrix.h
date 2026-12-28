@@ -339,7 +339,18 @@ nomen structura {
     PictrixTextura aquae_librae;
     f32 aquae_tabula[IV];   /* x, z anguli mundi; latus cellae;
                              * cellae per latus */
+    /* TAENIAE FLUMINUM (indicum 0: nullae): superficies aquae quae
+     * declivis est et cadit, triangula in mundo. Vertex f32 VII: x y
+     * z; trans cursum (-1 .. 1), via secundum cursum, dimidium,
+     * ruina (0 .. 1: lapsus albus); vide orbis_taenia.h. Coloribus
+     * aquae pinguntur, si aqua adest. Copiae vocantis sunt */
+    PictrixCopia fluminum_vertices;
+    PictrixCopia fluminum_indices;
+             i32 fluminum_indicum;
 } StatuaPictrixLux;
+
+/* octeti verticis taeniae */
+#define STATUA_PICTRIX_FLUMINUM_GRESSUS    XXVIII
 
 /* dies serenus */
 StatuaPictrixLux

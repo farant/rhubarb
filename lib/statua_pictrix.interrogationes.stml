@@ -152,4 +152,13 @@
       aquae_altitudo.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw water that slopes or falls?
+    <responsum symbolum="fluminum_vertices fluminum_indices fluminum_indicum STATUA_PICTRIX_FLUMINUM_GRESSUS" via="lib/umbratores/flumen.umbrator">Flat
+      water has one level per cell. For a river give a mesh in the
+      fluminum_ members of StatuaPictrixLux: seven floats per vertex
+      (place, position across, path along, half width, whitewater 0 to
+      1). orbis_taenia.h makes it from river lines.</responsum>
+  </interrogatio>
+
 </interrogationes>

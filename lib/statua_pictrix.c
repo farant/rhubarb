@@ -83,7 +83,8 @@ nomen UmbratorCommunisQuadrum  TruncusQuadri;    /* b0 */
 nomen UmbratorCommunisPropria  Propria;          /* b3: materia */
 nomen UmbratorCaelumCaelum     PropriaCaeli;     /* b3: caelum */
 nomen UmbratorNebulaNebula     PropriaNebulae;   /* b3: nebula */
-nomen UmbratorAquaAqua         PropriaAquae;     /* b3: aqua */
+nomen UmbratorUndaeAqua PropriaAquae;    /* b3: aqua,
+                                                  * flumen */
 nomen UmbratorTonusTonus       PropriaToni;      /* b3: tonus */
 nomen UmbratorAciesAcies       PropriaAciei;     /* b3: acies */
 
@@ -104,6 +105,7 @@ structura StatuaPictrix {
     PictrixApparatus  caelum;
     PictrixApparatus  nebula;
     PictrixApparatus  aqua;
+    PictrixApparatus  flumen;
     PictrixApparatus  tonus;
     PictrixApparatus  acies;
          PictrixOrdo* ordo;
@@ -131,6 +133,9 @@ structura StatuaPictrix {
         PropriaAquae propria_aquae;
                  b32 aqua_adest;
       PictrixTextura aquae_librae;
+        PictrixCopia fluminum_vertices;
+        PictrixCopia fluminum_indices;
+                 i32 fluminum_indicum;
          PropriaToni propria_toni;
         PropriaAciei propria_aciei;
                  b32 acies_adest;   /* lux eam petit */
@@ -512,6 +517,23 @@ _transitus_aquae (
         pictio.propria          = &sp->propria_aquae;
         pictio.propria_mensura  = (i32)magnitudo(sp->propria_aquae);
         (vacuum)pictrix_pingere(t->pictrix, &pictio, I);
+        si (sp->fluminum_indicum > ZEPHYRUM)
+        {
+            memset(&pictio, ZEPHYRUM, magnitudo(pictio));
+            pictio.apparatus    = sp->flumen;
+            pictio.vertices     = sp->fluminum_vertices;
+            pictio.indices      = sp->fluminum_indices;
+            pictio.numerus      = sp->fluminum_indicum;
+            pictio.texturae[0]  = t->lectae[ZEPHYRUM];
+            pictio.captores[0]  = PICTRIX_CAPTOR_PUNCTUM;
+            pictio.texturae[1]      = sp->aquae_librae.ansa
+                ? sp->aquae_librae : t->lectae[ZEPHYRUM];
+            pictio.captores[1]  = PICTRIX_CAPTOR_PUNCTUM;
+            pictio.propria      = &sp->propria_aquae;
+            pictio.propria_mensura  = (i32)magnitudo(
+                sp->propria_aquae);
+            (vacuum)pictrix_pingere(t->pictrix, &pictio, I);
+        }
     }
 }
 
@@ -637,6 +659,29 @@ _apparatum_trianguli (
     d.fons_metal  = fons_metal;
     d.mixtio      = mixtio;
     d.facies      = PICTRIX_FACIES_AMBAE;
+    redde pictrix_apparatum_creare(sp->pictrix, &d);
+}
+
+/* taeniae fluminum: reticulum in mundo, aquae mixtum; meta
+ * profunditatis legitur, ergo non probatur */
+interior PictrixApparatus
+_apparatum_fluminum (
+    StatuaPictrix* sp)
+{
+    PictrixApparatusDescriptio d;
+
+    memset(&d, ZEPHYRUM, magnitudo(d));
+    d.titulus              = "statua lucis: flumen";
+    d.fons_hlsl            = UMBRATOR_FLUMEN_HLSL;
+    d.fons_metal           = UMBRATOR_FLUMEN_METAL;
+    d.attributa[0].forma   = PICTRIX_FORMA_F32_III;
+    d.attributa[1].forma   = PICTRIX_FORMA_F32_IV;
+    d.attributa[1].offset  = XII;
+    d.attributorum         = II;
+    d.gressus              = STATUA_PICTRIX_FLUMINUM_GRESSUS;
+    d.mixtio               = PICTRIX_MIXTIO_ALPHA;
+    d.profunditas          = PICTRIX_PROFUNDITAS_NULLA;
+    d.facies               = PICTRIX_FACIES_AMBAE;
     redde pictrix_apparatum_creare(sp->pictrix, &d);
 }
 
@@ -827,6 +872,7 @@ statua_pictrix_creare (
         UMBRATOR_AQUA_HLSL,
         UMBRATOR_AQUA_METAL,
         PICTRIX_MIXTIO_ALPHA);
+    sp->flumen = _apparatum_fluminum(sp);
     sp->tonus = _apparatum_trianguli(sp, "statua lucis: tonus",
         UMBRATOR_TONUS_HLSL,
         UMBRATOR_TONUS_METAL,
@@ -851,6 +897,7 @@ statua_pictrix_creare (
         || !sp->pictiones_umbrarum || !sp->propria_umbrarum
         || sp->nebula.ansa == ZEPHYRUM
         || sp->aqua.ansa == ZEPHYRUM
+        || sp->flumen.ansa == ZEPHYRUM
         || sp->truncus_umbrarum.ansa == ZEPHYRUM
         || sp->instantiae_umbrarum.ansa == ZEPHYRUM
         || !sp->matrices || !sp->matrices_ordinatae
@@ -886,6 +933,7 @@ statua_pictrix_destruere (
     }
     pictrix_apparatum_solvere(sp->pictrix, sp->nebula);
     pictrix_apparatum_solvere(sp->pictrix, sp->aqua);
+    pictrix_apparatum_solvere(sp->pictrix, sp->flumen);
     pictrix_copiam_solvere(sp->pictrix, sp->truncus_umbrarum);
     pictrix_copiam_solvere(sp->pictrix, sp->instantiae_umbrarum);
     pictrix_apparatum_solvere(sp->pictrix, sp->caelum);
@@ -1725,7 +1773,10 @@ statua_pictrix_lux_ordinaria (vacuum)
         0.0f,                       /* ora eius: dura */
         0.0f,                       /* caligo horizontis: nulla */
         { ZEPHYRUM },               /* tabula librarum: nulla */
-        { 0.0f, 0.0f, 0.0f, 0.0f }  /* tabulae locus */
+        { 0.0f, 0.0f, 0.0f, 0.0f }, /* tabulae locus */
+        { ZEPHYRUM },               /* taeniae fluminum: nullae */
+        { ZEPHYRUM },
+        ZEPHYRUM
     };
 
     redde ORDINARIA;
@@ -2025,6 +2076,18 @@ statua_pictrix_scaenam_pingere (
         sp->propria_aquae.sol[k]     = sp->propria_caeli.sol[k];
         sp->propria_aquae.discus[k]  = sp->propria_caeli.lux_solis[k];
     }
+    {
+        StereometriaMatrix m;
+
+        memcpy(m.e, truncus.proiectio, magnitudo(m.e));
+        m = stereometria_multiplicare(m, visus);
+        memcpy(sp->propria_aquae.mundi_proiectio, m.e,
+            magnitudo(m.e));
+    }
+    sp->fluminum_vertices  = l.fluminum_vertices;
+    sp->fluminum_indices   = l.fluminum_indices;
+    sp->fluminum_indicum   = l.fluminum_vertices.ansa
+        && l.fluminum_indices.ansa ? l.fluminum_indicum : ZEPHYRUM;
     sp->propria_aquae.oculus[3]  = l.aquae_altitudo;
     sp->aquae_librae             = l.aquae_librae;
     si (l.aquae_librae.ansa && l.aquae_tabula[II] > 0.0f)

@@ -1,5 +1,9 @@
 #include "orbis_terrenum.h"
 
+/* unitates a ripa ubi solum subtile solum latum non mutat (ex toto
+ * prope aquam, paulatim ultra) */
+#define RIPAE_TUTELA 4.0f
+
 /* FUNDAMENTUM ORBIS (orbis-spec gradus IV): altitudo lata insulae */
 interior f32
 _fundamentum (
@@ -7,8 +11,16 @@ _fundamentum (
                 f32  x,
                 f32  z)
 {
-    redde orbis_aquae_solum_in(
-        ((constans OrbisTerrenum*)datum)->aqua, x, z);
+    constans OrbisTerrenum* o = (constans OrbisTerrenum*)datum;
+                       f32  solum = orbis_aquae_solum_in(o->aqua, x, z);
+                 OrbisRipa  ripa;
+
+    si (!orbis_ripam_quaerere(o->alvei, x, z, &ripa))
+    {
+        redde solum;
+    }
+    redde orbis_alvei_solum(&ripa, solum,
+        orbis_librae_in(o->libra, x, z));
 }
 
 /* LIBRA AQUAE LOCI (gradus IV d): lacus libram suam habet */
@@ -18,8 +30,40 @@ _libra (
                 f32  x,
                 f32  z)
 {
-    redde orbis_librae_in(((constans OrbisTerrenum*)datum)->libra,
-        x, z);
+    constans OrbisTerrenum* o      = (constans OrbisTerrenum*)datum;
+                       f32  libra  = orbis_librae_in(o->libra, x, z);
+                 OrbisRipa  ripa;
+                       f32  pondus;
+                       f32  d;
+
+    si (!orbis_ripam_quaerere(o->alvei, x, z, &ripa))
+    {
+        redde libra;
+    }
+    /* prope flumen libra eius, et in ripa ipsa supra eam: solum
+     * subtile ibi evanescit, ne alveum impleat aut ripam sub aquam
+     * deprimat */
+    d       = ripa.ripa > 0.0f ? ripa.ripa : 0.0f;
+    pondus  = 1.0f - d / ORBIS_RIPAE_SPATIUM;
+    redde libra + (ripa.libra - libra) * pondus
+        + (d < RIPAE_TUTELA ? 2.5f * (1.0f - d / RIPAE_TUTELA) : 0.0f);
+}
+
+f32
+orbis_terrenum_aqua_in (
+    constans OrbisTerrenum* o,
+                       f32  x,
+                       f32  z)
+{
+          f32 plana = orbis_aquae_planae_in(o->libra, x, z);
+    OrbisRipa ripa;
+
+    si (   orbis_ripam_quaerere(o->alvei, x, z, &ripa)
+        && ripa.ripa <= 0.0f && ripa.libra > plana)
+    {
+        redde ripa.libra;
+    }
+    redde plana;
 }
 
 /* AQUA PLANA loci: libra corporis aquae, aut nulla (-1000) */
@@ -29,8 +73,7 @@ _aqua_plana (
                 f32  x,
                 f32  z)
 {
-    redde orbis_aquae_planae_in(
-        ((constans OrbisTerrenum*)datum)->libra, x, z);
+    redde orbis_terrenum_aqua_in((constans OrbisTerrenum*)datum, x, z);
 }
 
 /* PLAGAE ORBIS (gradus IV c): pondera plagarum insulae in puncto.
@@ -83,6 +126,7 @@ orbis_terrenum_parare (
     constans character* causa = NIHIL;
          OrbisTerrenum* o;
              OrbisAqua* aqua;
+            OrbisLibra* libra;
 
     si (vitium)
     {
@@ -110,10 +154,18 @@ orbis_terrenum_parare (
         o->solum  = orbis_solum_computare(piscina, mundus, aqua);
         /* lacus libram suam habent: libra per locum terreno et
          * pictori */
-        o->libra  = orbis_libram_computare(piscina, aqua, o->solum);
-        si (!o->libra)
+        libra       = orbis_libram_computare(piscina, aqua, o->solum);
+        o->libra    = libra;
+        o->flumina  = orbis_flumina_computare(piscina, mundus, aqua);
+        o->alvei    = orbis_alveos_parare(piscina, aqua, libra,
+            o->flumina);
+        si (!libra)
         {
             causa = "libra orbis computari non potest";
+        }
+        alioquin si (!o->flumina || !o->alvei)
+        {
+            causa = "flumina orbis computari non possunt";
         }
     }
     si (causa)

@@ -1,0 +1,13 @@
+<interrogationes unitas="orbis_taenia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw the rivers of a generated world?
+    <responsum symbolum="orbis_taenias_facere OrbisTaeniae fluminum_vertices fluminum_indices fluminum_indicum" via="tools/ambulator.c">orbis_taenias_facere
+      makes one mesh of all the river water. Put its vertices and
+      indices into two buffers (pictrix_copiam_creare) and give them to
+      the renderer in StatuaPictrixLux: fluminum_vertices,
+      fluminum_indices and fluminum_indicum. They are drawn with the
+      water colours, and only when lux.aqua is on.</responsum>
+  </interrogatio>
+
+</interrogationes>

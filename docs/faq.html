@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2210 questions in 534 units · quomodo 1189 · quid 321 · cur 306 · possumne 394</p>
+<p class="nota">2214 questions in 536 units · quomodo 1193 · quid 321 · cur 306 · possumne 394</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -354,7 +354,9 @@
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
 <li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
 <li><a href="#orbis">orbis</a> <span class="nota">11</span></li>
+<li><a href="#orbis_alveus">orbis_alveus</a> <span class="nota">2</span></li>
 <li><a href="#orbis_flumen">orbis_flumen</a> <span class="nota">3</span></li>
+<li><a href="#orbis_taenia">orbis_taenia</a> <span class="nota">1</span></li>
 <li><a href="#orbis_terrenum">orbis_terrenum</a> <span class="nota">3</span></li>
 <li><a href="#organum">organum</a> <span class="nota">8</span></li>
 <li><a href="#organum_montatio">organum_montatio</a> <span class="nota">7</span></li>
@@ -471,7 +473,7 @@
 <li><a href="#statua_iunctio">statua_iunctio</a> <span class="nota">2</span></li>
 <li><a href="#statua_locatae">statua_locatae</a> <span class="nota">3</span></li>
 <li><a href="#statua_mensura">statua_mensura</a> <span class="nota">2</span></li>
-<li><a href="#statua_pictrix">statua_pictrix</a> <span class="nota">13</span></li>
+<li><a href="#statua_pictrix">statua_pictrix</a> <span class="nota">14</span></li>
 <li><a href="#statua_pictura">statua_pictura</a> <span class="nota">5</span></li>
 <li><a href="#statua_structor">statua_structor</a> <span class="nota">3</span></li>
 <li><a href="#statuae">statuae</a> <span class="nota">3</span></li>
@@ -4980,6 +4982,15 @@
 <div class="responsum">orbis_libram_computare(piscina, aqua, solum) builds two fields per cell. OrbisLibra.aqua is where water stands: each lake, small basin or the sea has ONE flat level, its shore cells carry it too, every other cell has none (ORBIS_AQUA_NULLA); read it with orbis_aquae_planae_in. OrbisLibra.libra is a smooth version that only shapes the ground; read it with orbis_librae_in. The walker gives both to the terrain and the flat one to the renderer as a texture.<br><span class="nota">symbolum <code>orbis_libram_computare</code> <code>orbis_aquae_planae_in</code> <code>orbis_librae_in</code> <code>OrbisLibra</code></span></div></li>
 </ol>
 
+<h2 id="orbis_alveus">orbis_alveus</h2>
+<p class="nota"><a href="../include/orbis_alveus.h"><code>include/orbis_alveus.h</code></a> · <a href="../lib/orbis_alveus.interrogationes.stml"><code>lib/orbis_alveus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="orbis_alveus-1"><span class="status">quomodo</span>how does a river change the ground around it?
+<div class="responsum">Call orbis_alveos_parare once, then for any point orbis_ripam_quaerere: it returns FALSUM when no river is within ORBIS_RIPAE_SPATIUM units, else the distance to the bank and the water level there. orbis_alvei_solum turns that and the ground height into the carved height: a bed under the water, a bank that holds it, natural ground further out.<br><span class="nota">symbolum <code>orbis_alveos_parare</code> <code>orbis_ripam_quaerere</code> <code>orbis_alvei_solum</code> <code>OrbisRipa</code></span></div></li>
+<li id="orbis_alveus-2"><span class="status">quomodo</span>how do I know the water level at a point, rivers included?
+<div class="responsum">orbis_terrenum_aqua_in gives the surface of the sea, a lake or a river at a point, below -100 where there is none. orbis_ripam_quaerere alone knows only the rivers.<br><span class="nota">symbolum <code>orbis_terrenum_aqua_in</code></span></div></li>
+</ol>
+
 <h2 id="orbis_flumen">orbis_flumen</h2>
 <p class="nota"><a href="../include/orbis_flumen.h"><code>include/orbis_flumen.h</code></a> · <a href="../lib/orbis_flumen.interrogationes.stml"><code>lib/orbis_flumen.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -4989,6 +5000,13 @@
 <div class="responsum">A point with lapsus above 0 drops that far to the next point, about one unit away. Between falls the water never descends faster than fluminis_clivus (per 10000 units of path). lapsus_minimus and lapsus_maximus set the falls on gentle ground, lapsus_summus how much drop is gathered into one fall on steep ground.<br><span class="nota">symbolum <code>OrbisFluminisPunctum</code> <code>lapsus_minimus</code> <code>lapsus_maximus</code> <code>lapsus_summus</code> <code>fluminis_clivus</code></span></div></li>
 <li id="orbis_flumen-3"><span class="status">quomodo</span>how do I look at the rivers of a world?
 <div class="responsum">bin/orbis -imago out.png -semen 7 -latus 2048 -margo 0 -stratum flumina draws the map with rivers at their true width and falls of 2 units or more in white. -stratum decursus draws the side view of the river with the greatest descent; -ab and -spatium choose a stretch of it. For a close view keep the whole island computed with a large -margo.<br><span class="nota">symbolum <code>orbis_flumina_computare</code> · via <a href="../tools/orbis.c"><code>tools/orbis.c</code></a></span></div></li>
+</ol>
+
+<h2 id="orbis_taenia">orbis_taenia</h2>
+<p class="nota"><a href="../include/orbis_taenia.h"><code>include/orbis_taenia.h</code></a> · <a href="../lib/orbis_taenia.interrogationes.stml"><code>lib/orbis_taenia.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="orbis_taenia-1"><span class="status">quomodo</span>how do I draw the rivers of a generated world?
+<div class="responsum">orbis_taenias_facere makes one mesh of all the river water. Put its vertices and indices into two buffers (pictrix_copiam_creare) and give them to the renderer in StatuaPictrixLux: fluminum_vertices, fluminum_indices and fluminum_indicum. They are drawn with the water colours, and only when lux.aqua is on.<br><span class="nota">symbolum <code>orbis_taenias_facere</code> <code>OrbisTaeniae</code> <code>fluminum_vertices</code> <code>fluminum_indices</code> <code>fluminum_indicum</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 </ol>
 
 <h2 id="orbis_terrenum">orbis_terrenum</h2>
@@ -6532,6 +6550,8 @@
 <div class="responsum">Set StatuaMateria.tabula_normalium or tabula_physica to the texture index PLUS ONE (0 means none). The normal map is tangent space with green pointing up the image, as in GLB files; vis_normalium scales the tilt. The physical map carries roughness in green, metal in blue and occlusion in red; green is multiplied by the material roughness (1 - nitor) and blue by metallum, so a material with metallum 0 never turns to metal. obscuratio (0 .. 1) says how much red dims the fill light. GLB files bring normalTexture and metallicRoughnessTexture with them; for a model built in code call statua_structor_tabulam_normalium and statua_structor_tabulam_physicam. The model needs texture coordinates but no tangents. StatuaPictrixLux.sine_tabulis switches all maps off; in the walker the m key does.<br><span class="nota">symbolum <code>StatuaMateria</code> <code>statua_structor_tabulam_normalium</code> <code>statua_structor_tabulam_physicam</code> <code>StatuaPictrixLux</code> · via <a href="../project-specs/materiae-spec.md"><code>project-specs/materiae-spec.md</code></a></span></div></li>
 <li id="statua_pictrix-13"><span class="status">quomodo</span>how do I draw water at different heights in different places (lakes)?
 <div class="responsum">Make an RGBA8 texture without mips, one texel per world cell, each texel statua_pictrix_libram_scribere(level, still); a level of -64 or lower means no water in that cell. Put it in StatuaPictrixLux.aquae_librae and describe it in aquae_tabula (world x and z of the corner, cell side, cells per side). Inside the table each pixel takes the level of the one cell under its scene point (never blended); outside, aquae_altitudo.<br><span class="nota">symbolum <code>statua_pictrix_libram_scribere</code> <code>StatuaPictrixLux</code></span></div></li>
+<li id="statua_pictrix-14"><span class="status">quomodo</span>how do I draw water that slopes or falls?
+<div class="responsum">Flat water has one level per cell. For a river give a mesh in the fluminum_ members of StatuaPictrixLux: seven floats per vertex (place, position across, path along, half width, whitewater 0 to 1). orbis_taenia.h makes it from river lines.<br><span class="nota">symbolum <code>fluminum_vertices</code> <code>fluminum_indices</code> <code>fluminum_indicum</code> <code>STATUA_PICTRIX_FLUMINUM_GRESSUS</code> · via <a href="../lib/umbratores/flumen.umbrator"><code>lib/umbratores/flumen.umbrator</code></a></span></div></li>
 </ol>
 
 <h2 id="statua_pictura">statua_pictura</h2>

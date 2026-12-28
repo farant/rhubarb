@@ -264,6 +264,7 @@
 #include "terrenum_tesserae.h"
 #include "terrenum_longinqua.h"
 #include "terrenum_vivum.h"
+#include "orbis_taenia.h"
 #include "orbis_terrenum.h"
 #include "granitum_superficies.h"
 #include "genitor.h"
@@ -545,6 +546,10 @@ nomen structura {
       /* LACUS (orbis-spec gradus IV d): libra aquae per locum; cum
        * -orbis sola. Textura librarum pictori semel fit */
       constans OrbisLibra* orbis_libra;      /* aut NIHIL */
+   constans OrbisTerrenum* orbis;            /* aut NIHIL */
+             PictrixCopia  fluminum_vertices;
+             PictrixCopia  fluminum_indices;
+                      i32  fluminum_indicum;
            PictrixTextura  aquae_librae;
                       f32  aquae_maris;
                       f32  transitus;      /* ora foraminis; 0 dura */
@@ -2551,6 +2556,37 @@ _castella_curare (
 /* distantia qua caligo horizontis LXIII centesimas tollit */
 #define HORIZONTIS_CALIGO    6000.0f
 
+/* taenias fluminum (orbis_taenia.h) semel pictrici dare. Piscina
+ * numerorum tantum hic vivit. Deest: flumina sine aqua picta sunt */
+interior vacuum
+_flumina_parare (
+    Cursus* cursus)
+{
+         Piscina* p = piscina_generare_dynamicum("ambulator_flumina",
+             (memoriae_index)IV * MXXIV * MXXIV);
+    OrbisTaeniae* t = p ? orbis_taenias_facere(p,
+        cursus->orbis->flumina) : NIHIL;
+
+    si (t && t->indicum > ZEPHYRUM)
+    {
+        cursus->fluminum_vertices = pictrix_copiam_creare(
+            cursus->pro.pictrix, "flumina: vertices",
+            PICTRIX_COPIA_VERTICUM, t->vertices,
+            t->verticum * STATUA_PICTRIX_FLUMINUM_GRESSUS, FALSUM);
+        cursus->fluminum_indices = pictrix_copiam_creare(
+            cursus->pro.pictrix, "flumina: indices",
+            PICTRIX_COPIA_INDICUM, t->indices,
+            t->indicum * (i32)magnitudo(i32), FALSUM);
+        cursus->fluminum_indicum = t->indicum;
+        printf("orbis: flumina %d, triangula aquae %u\n",
+            cursus->orbis->flumina->cursuum, t->indicum / III);
+    }
+    si (p)
+    {
+        piscina_destruere(p);
+    }
+}
+
 /* libram aquae loci personae ponere (gressus, pulvis) et pictori
  * tabulam librarum dare; textura prima vocatione fit. Sine orbe
  * nihil mutat */
@@ -2566,7 +2602,7 @@ _aquam_loci_ponere (
     {
         redde;
     }
-    cursus->aquae_altitudo = orbis_aquae_planae_in(l,
+    cursus->aquae_altitudo = orbis_terrenum_aqua_in(cursus->orbis,
         cursus->ambulator.latus.lusor.corpus.x,
         cursus->ambulator.latus.lusor.corpus.z);
     solum = terrenum_tesserae_solum(cursus->terra.tesserae);
@@ -2601,7 +2637,14 @@ _aquam_loci_ponere (
             piscina_destruere(p);
         }
     }
-    lux->aquae_altitudo = cursus->aquae_maris;
+    si (!cursus->fluminum_vertices.ansa && cursus->pro.pictrix)
+    {
+        _flumina_parare(cursus);
+    }
+    lux->fluminum_vertices  = cursus->fluminum_vertices;
+    lux->fluminum_indices   = cursus->fluminum_indices;
+    lux->fluminum_indicum   = cursus->fluminum_indicum;
+    lux->aquae_altitudo     = cursus->aquae_maris;
     si (cursus->aquae_librae.ansa)
     {
         lux->aquae_librae       = cursus->aquae_librae;
@@ -2623,7 +2666,18 @@ _libras_solvere (
             cursus->aquae_librae);
     }
     cursus->aquae_librae.ansa  = ZEPHYRUM;
-    cursus->orbis_libra        = NIHIL;
+    si (cursus->fluminum_vertices.ansa && cursus->pro.pictrix)
+    {
+        pictrix_copiam_solvere(cursus->pro.pictrix,
+            cursus->fluminum_vertices);
+        pictrix_copiam_solvere(cursus->pro.pictrix,
+            cursus->fluminum_indices);
+    }
+    cursus->fluminum_vertices.ansa  = ZEPHYRUM;
+    cursus->fluminum_indices.ansa   = ZEPHYRUM;
+    cursus->fluminum_indicum        = ZEPHYRUM;
+    cursus->orbis                   = NIHIL;
+    cursus->orbis_libra             = NIHIL;
 }
 
 /* insulam orbis computare et regioni fundamentum dare. Piscina
@@ -2670,8 +2724,9 @@ _orbem_parare (
                 (f64)z, numerus);
         }
     }
-    cursus->orbis_libra = o->libra;
-    cursus->aquae_maris = 0.0f;
+    cursus->orbis_libra  = o->libra;
+    cursus->orbis        = o;
+    cursus->aquae_maris  = 0.0f;
     printf("orbis: insula %d cellarum, lacus %d, initium %.1f"
         " unitates supra mare\n", latus, o->aqua->lacuum,
         (f64)orbis_aquae_solum_in(o->aqua, (f32)optiones->initium_x,

@@ -90,7 +90,7 @@
     <familia titulus="tormentum" utitur="mundus"
              descriptio="persona se in metam procul iacit"
              moduli="tormentum tormentum_lusor tormentum_lusor_constitutio"/>
-    <familia titulus="orbis" moduli="orbis orbis_flumen" utitur="fixus"
+    <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
              moduli="terrenum terrenum_longinqua terrenum_moles terrenum_statua

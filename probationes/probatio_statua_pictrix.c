@@ -812,10 +812,10 @@ _sectio_praeparatio (
     ambae[ZEPHYRUM]  = a;
     ambae[I]         = b;
     basis            = pictrix_res_vivae(s.pictrix);
-    /* duodecim apparatus statuarum, caelum, aqua, nebula, tonus,
+    /* duodecim apparatus statuarum, caelum, aqua, flumen, nebula, tonus,
      * acies, monstrator ordinis, duo trunci et duae copiae
      * instantiarum; metae nondum creatae */
-    CREDO_AEQUALIS_I32(basis, XXII);
+    CREDO_AEQUALIS_I32(basis, XXIII);
 
     CREDO_GRADUS("imparata: non pingitur, numeratur, error non est");
     l = _locatas(c, ambae, NIHIL, II, FALSUM);
@@ -4116,6 +4116,113 @@ _sectio_aqua (
     _scaenam_claudere(&s);
 }
 
+/* TAENIAE FLUMINUM: reticulum II latum secundum x, in aqua nigra;
+ * oculus desuper ut supra. Latera picturae extra taeniam sunt */
+interior vacuum
+_sectio_flumina (
+    CredoContextus* c)
+{
+    hic_manens constans i32  INDICES[VI] = { 0, 1, 2, 2, 1, 3 };
+                     Scaena  s;
+                     Statua* q = _statuam_parare(c, I, Z_UNUM);
+               StatuaLocata* l;
+         StereometriaMatrix  locatio;
+           StatuaPictrixLux  lux;
+               StatuaOculus  o;
+                        f32  v[IV * VII];
+                        i32  sicca;
+                        i32  margo;
+                        i32  vadosa;
+                        i32  k;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    locatio        = _supinum(40.0f, 0.0f, -1.0f);
+    l              = _locatas(c, &q, &locatio, I, FALSUM);
+    o              = _oculus(0.0f, 6.0f, 0.0f, 0.0f, 90.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 1.0f, 0.0f);
+    lux            = _lux_nulla();
+    _tria(lux.caelum, 1.0f);
+    lux.aqua            = 1.0f;
+    lux.aquae_altitudo  = -2.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    sicca = MEDIUM(&s);
+    margo = ANGULUS(&s);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        f32* p = &v[k * VII];
+
+        p[ZEPHYRUM]  = k < II ? -1.0f : 1.0f;
+        p[I]         = 1.0f;
+        p[II]        = (k & I) ? 1.0f : -1.0f;
+        p[III]       = (k & I) ? 1.0f : -1.0f;
+        p[IV]        = p[ZEPHYRUM];
+        p[V]         = 1.0f;
+        p[VI]        = 0.0f;
+    }
+    lux.fluminum_vertices = pictrix_copiam_creare(s.pictrix,
+        "probatio: taenia", PICTRIX_COPIA_VERTICUM, v,
+        (i32)magnitudo(v), FALSUM);
+    lux.fluminum_indices = pictrix_copiam_creare(s.pictrix,
+        "probatio: indices taeniae", PICTRIX_COPIA_INDICUM, INDICES,
+        (i32)magnitudo(INDICES), FALSUM);
+    CREDO_VERUM(lux.fluminum_vertices.ansa != ZEPHYRUM);
+    CREDO_VERUM(lux.fluminum_indices.ansa != ZEPHYRUM);
+
+    CREDO_GRADUS("sine indicibus: nihil");
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), sicca);
+
+    CREDO_GRADUS("taenia nigra medium obscurat, angulum non tangit");
+    lux.fluminum_indicum = VI;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    vadosa = MEDIUM(&s);
+    imprimere("    sicca %u, in taenia %u\n", sicca, vadosa);
+    CREDO_VERUM(vadosa + XX < sicca);
+    CREDO_AEQUALIS_I32(ANGULUS(&s), margo);
+
+    CREDO_GRADUS("sine aqua taeniae non pinguntur");
+    lux.aqua = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), sicca);
+    lux.aqua = 1.0f;
+
+    CREDO_GRADUS("lapsus albus: clarior quam aqua plana");
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        v[k * VII + VI] = 1.0f;
+    }
+    pictrix_copiam_solvere(s.pictrix, lux.fluminum_vertices);
+    lux.fluminum_vertices = pictrix_copiam_creare(s.pictrix,
+        "probatio: lapsus", PICTRIX_COPIA_VERTICUM, v,
+        (i32)magnitudo(v), FALSUM);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    imprimere("    lapsus %u\n", MEDIUM(&s));
+    CREDO_VERUM(MEDIUM(&s) > vadosa + XX);
+
+    CREDO_GRADUS("sub solo: nihil");
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        v[k * VII + I] = -1.5f;
+    }
+    pictrix_copiam_solvere(s.pictrix, lux.fluminum_vertices);
+    lux.fluminum_vertices = pictrix_copiam_creare(s.pictrix,
+        "probatio: taenia sub solo", PICTRIX_COPIA_VERTICUM, v,
+        (i32)magnitudo(v), FALSUM);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), sicca);
+
+    pictrix_copiam_solvere(s.pictrix, lux.fluminum_vertices);
+    pictrix_copiam_solvere(s.pictrix, lux.fluminum_indices);
+    _scaenam_claudere(&s);
+}
+
 /* FORAMEN TERRAE LONGINQUAE (StatuaPictrixLux.foramen,
  * StatuaMateria.longinqua). Quadratum griseum in plano z = 0, x et y
  * in [-1, 1], ex adverso. Pixela materiae LONGINQUAE intra rectangulum
@@ -4393,6 +4500,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "umbrae", _sectio_umbrae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nebula", _sectio_nebula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "flumina", _sectio_flumina, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -3,6 +3,7 @@
 #include "latina.h"
 #include "credo.h"
 #include "orbis_terrenum.h"
+#include <math.h>
 
 #define LATUS_INSULAE  64
 
@@ -20,6 +21,8 @@ _sectio_iunctura (
                    s32  terra   = ZEPHYRUM;
                    s32  mare    = ZEPHYRUM;
                    s32  mutata  = ZEPHYRUM;
+                   s32  ripae   = ZEPHYRUM;
+             OrbisRipa  ripa;
          OrbisTerrenum* o;
                    s32  j;
                    s32  k;
@@ -40,7 +43,8 @@ _sectio_iunctura (
     CREDO_AEQUALIS_I32 (regio.minorum_numerus,
         sola.minorum_numerus + VII);
 
-    CREDO_GRADUS ("puncta: eadem quae orbis ipse dicit");
+    CREDO_GRADUS ("puncta: eadem quae orbis ipse dicit, alveis"
+        " fluminum fossis");
     per (j = -XV; j <= XV; j++)
     {
         per (k = -XV; k <= XV; k++)
@@ -50,14 +54,27 @@ _sectio_iunctura (
             f32 plana  = orbis_aquae_planae_in(o->libra, x, z);
             f32 w[ORBIS_PLAGAE_NUMERUS];
             f32 v[ORBIS_PLAGAE_NUMERUS];
+            f32 solum  = orbis_aquae_solum_in(o->aqua, x, z);
+            f32 lenis  = orbis_librae_in(o->libra, x, z);
+            f32 aqua   = plana;
             s32 p;
 
+            si (orbis_ripam_quaerere(o->alvei, x, z, &ripa))
+            {
+                ripae++;
+                solum = orbis_alvei_solum(&ripa, solum, lenis);
+                /* libra inter flumen et corpora vicina */
+                lenis = regio.fundamentum.libra_lenis(
+                    regio.fundamentum.datum, x, z);
+                aqua  = ripa.ripa <= 0.0f && ripa.libra > plana
+                    ? ripa.libra : plana;
+            }
             si (   regio.fundamentum.altitudo(regio.fundamentum.datum,
-                       x, z) != orbis_aquae_solum_in(o->aqua, x, z)
+                       x, z) != solum
                 || regio.fundamentum.libra_lenis(
-                       regio.fundamentum.datum, x, z)
-                    != orbis_librae_in(o->libra, x, z)
-                || terrenum_aqua_loci(&regio, x, z) != plana)
+                       regio.fundamentum.datum, x, z) != lenis
+                || orbis_terrenum_aqua_in(o, x, z)  != aqua
+                || terrenum_aqua_loci(&regio, x, z) != aqua)
             {
                 mali++;
             }
@@ -76,9 +93,93 @@ _sectio_iunctura (
     }
     CREDO_AEQUALIS_S32 (mali, ZEPHYRUM);
     CREDO_MAIOR_S32 (mutata, D);
+    CREDO_MAIOR_S32 (ripae, ZEPHYRUM);
     CREDO_MAIOR_S32 (mare, ZEPHYRUM);
     CREDO_MAIOR_S32 (terra, ZEPHYRUM);
     CREDO_MAIOR_AUT_AEQUALIS_S32 (lacus, ZEPHYRUM);
+}
+
+/* per flumina omnia: fundus terreni subtilis sub aqua est, libra lenis
+ * ibi non infra flumen est, ripae aquam tenent */
+interior vacuum
+_sectio_flumina (
+    CredoContextus* c)
+{
+      OrbisMundus mundus   = orbis_mundus(VII);
+    TerrenumRegio regio    = terrenum_regio(VII,
+        TERRENUM_PLAGA_PINETUM);
+              s32  siccae     = ZEPHYRUM;
+              s32  librae     = ZEPHYRUM;
+              s32  visae      = ZEPHYRUM;
+              s32  margines   = ZEPHYRUM;
+              s32  pendentes  = ZEPHYRUM;
+    OrbisTerrenum* o;
+        OrbisRipa  ripa;
+              s32  j;
+              s32  k;
+
+    mundus.formula.insulae_latus = LATUS_INSULAE;
+    o = orbis_terrenum_parare(c->piscina, &mundus, LATUS_INSULAE,
+        &regio, NIHIL);
+    CREDO_NECESSE (o != NIHIL && o->flumina != NIHIL);
+    CREDO_MAIOR_S32 (o->flumina->cursuum, ZEPHYRUM);
+    per (j = ZEPHYRUM; j < o->flumina->cursuum; j++)
+    {
+        per (k = ZEPHYRUM; k + I < o->flumina->cursus[j].numerus; k++)
+        {
+            constans OrbisFluminisPunctum* p =
+                &o->flumina->puncta[o->flumina->cursus[j].primum + k];
+            f32 x = ((f32)p->x + (f32)p[I].x) * 0.5f
+                / (f32)ORBIS_FLUMINIS_UNITAS;
+            f32 z = ((f32)p->z + (f32)p[I].z) * 0.5f
+                / (f32)ORBIS_FLUMINIS_UNITAS;
+
+            si (!orbis_ripam_quaerere(o->alvei, x, z, &ripa))
+            {
+                perge;
+            }
+            visae++;
+            {
+                /* margo taeniae utrimque, ubi ripa huius fluminis est */
+                f32 d_x    = (f32)(p[I].x - p->x);
+                f32 d_z    = (f32)(p[I].z - p->z);
+                f32 longa  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+                f32 semi   = ripa.dimidium + 0.9f;
+                f32 libra  = ripa.libra;
+                s32 l;
+
+                per (l = -I; l <= I && longa > 1.0f; l += II)
+                {
+                          f32 m_x = x - d_z / longa * semi * (f32)l;
+                          f32 m_z = z + d_x / longa * semi * (f32)l;
+                    OrbisRipa margo;
+
+                    si (   orbis_ripam_quaerere(o->alvei, m_x, m_z,
+                               &margo)
+                        && !margo.aperta && margo.ripa > 0.7f
+                        && margo.libra > libra - 0.05f)
+                    {
+                        margines++;
+                        pendentes += terrenum_altitudo(&regio, m_x, m_z)
+                            < margo.libra ? I : ZEPHYRUM;
+                    }
+                }
+            }
+            siccae += terrenum_altitudo(&regio, x, z)
+                > terrenum_aqua_loci(&regio, x, z) - 0.2f ? I
+                : ZEPHYRUM;
+            librae += regio.fundamentum.libra_lenis(
+                regio.fundamentum.datum, x, z) < ripa.libra
+                && ripa.ripa <= 0.0f ? I : ZEPHYRUM;
+        }
+    }
+    CREDO_GRADUS ("in medio flumine fundus sub aqua est");
+    CREDO_MAIOR_S32 (visae, C);
+    CREDO_AEQUALIS_S32 (siccae, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (librae, ZEPHYRUM);
+    CREDO_GRADUS ("ripae supra aquam sunt: margo aquae non pendet");
+    CREDO_MAIOR_S32 (margines, C);
+    CREDO_AEQUALIS_S32 (pendentes, ZEPHYRUM);
 }
 
 interior vacuum
@@ -165,6 +266,7 @@ _sectio_vitia (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "iuncturam", _sectio_iunctura, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "flumina", _sectio_flumina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "plagas", _sectio_plagae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vitia", _sectio_vitia, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

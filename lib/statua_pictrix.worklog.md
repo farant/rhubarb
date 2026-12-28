@@ -959,3 +959,13 @@ automated test draws it; the CPU picture path ignores all of it.
 - Known gaps: an eye below a lake's level sees no water of that lake
   (only possible inside its basin); the CPU picture path ignores the
   table.
+
+## 2026-12-28 river ribbons in the water pass
+
+- `StatuaPictrixLux.fluminum_*`: one mesh in world space, 28 bytes per
+  vertex, drawn after the flat water with the same colour function
+  (`lib/umbratores/undae.umbrator`). The pass has no depth
+  target, it READS the depth image, so the shader compares depths
+  itself.
+- `Aqua` gained the world-to-screen matrix; only the ribbons use it.
+- Whitewater comes from the vertex value `ruina`, 1 on a fall.

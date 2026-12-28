@@ -1,0 +1,22 @@
+<interrogationes unitas="orbis_alveus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a river change the ground around it?
+    <responsum symbolum="orbis_alveos_parare orbis_ripam_quaerere orbis_alvei_solum OrbisRipa">Call
+      orbis_alveos_parare once, then for any point
+      orbis_ripam_quaerere: it returns FALSUM when no river is within
+      ORBIS_RIPAE_SPATIUM units, else the distance to the bank and the
+      water level there. orbis_alvei_solum turns that and the ground
+      height into the carved height: a bed under the water, a bank that
+      holds it, natural ground further out.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I know the water level at a point, rivers included?
+    <responsum symbolum="orbis_terrenum_aqua_in">orbis_terrenum_aqua_in
+      gives the surface of the sea, a lake or a river at a point, below
+      -100 where there is none. orbis_ripam_quaerere alone knows only
+      the rivers.</responsum>
+  </interrogatio>
+
+</interrogationes>
