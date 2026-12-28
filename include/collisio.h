@@ -44,7 +44,7 @@ nomen enumeratio {
 } CollisioGenus;
 
 nomen structura {
-              i32 id;                     /* vocantis; hic non legitur */
+              i32 id;                     /* vocantis; non legitur */
     CollisioGenus genus;
               f32 minimum[COLLISIO_AXES];
               f32 maximum[COLLISIO_AXES];
