@@ -34,6 +34,12 @@ source "$(dirname "${BASH_SOURCE[0]}")/cursus.sh"
 #      hac porta vexillum in una sede additum alteram tacite
 #      relinquebat (M5b II.3: -ffp-contract=off in vexilla.sh solo -
 #      porta radix per fabricam valores fusos adhuc dabat).
+# X.   ARITHMETICA STRICTA EXTRA TABULAM (issues/00650): lineae
+#      vexillorum MSVC (cl) et gcc (tools/linux) tabulam VEXILLA_C89 non
+#      legunt; quaeque /fp:precise aut -ffp-contract=off ipsa ferre
+#      debet, et nullum scriptum vexillum instructorum fusorum aut
+#      arithmeticae laxae addit (/arch:, /fp:fast, -march=, -ffast-math).
+#      Iudicium textus est: compilatores illi hic non adsunt.
 # Exitus 0 sanum | 1 FRACTUM | 2 nihil actum.
 # <porta titulus="vexilla" genus="praeiudicium" tegit="*.sh" legit="*unitas.stml include/unitates*.h"/>
 set -u
@@ -137,6 +143,22 @@ vexilla_aedilis=$(sed -n '/<vexilla>/,/<\/vexilla>/p' aedilis.stml | sed -n 's/^
 vexilla_tabulae=$(printf '%s\n' "${VEXILLA_C89[@]}")
 [ -n "$vexilla_aedilis" ] && [ "$vexilla_aedilis" = "$vexilla_tabulae" ]
 credo $? "IX aedilis.stml <vexilla> == VEXILLA_C89 ($(echo "$vexilla_aedilis" | grep -c .) et ${#VEXILLA_C89[@]})"
+
+# X. lineae vexillorum extra tabulam: MSVC et gcc
+#    (commentaria omissa; numerus minimus ne quaestio vacua viridis sit)
+lineae_nudae () { grep -HnE "$@" 2>/dev/null | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(#|rem )'; }
+msvc=$(lineae_nudae '/D_CRT_SECURE_NO_WARNINGS' $(git ls-files '*.sh' '*.bat' | grep -v '^tools/vexilla_fumus.sh$'))
+sine=$(echo "$msvc" | grep . | grep -v '/fp:precise')
+[ "$(echo "$msvc" | grep -c .)" -ge 8 ] && [ -z "$sine" ]; credo $? "X omnis linea vexillorum MSVC /fp:precise fert ($(echo "$msvc" | grep -c .))"
+[ -n "$sine" ] && echo "$sine" | cut -c1-120 | sed 's/^/    sine: /'
+gccae=$(lineae_nudae 'FLAGS=|gcc -' $(git ls-files 'tools/linux/*.sh') | grep -v 'gcc --version')
+sine=$(echo "$gccae" | grep . | grep -v -e '-ffp-contract=off')
+[ "$(echo "$gccae" | grep -c .)" -ge 10 ] && [ -z "$sine" ]; credo $? "X omnis linea vexillorum gcc -ffp-contract=off fert ($(echo "$gccae" | grep -c .))"
+[ -n "$sine" ] && echo "$sine" | cut -c1-120 | sed 's/^/    sine: /'
+laxa=$(lineae_nudae '[-/]arch:|/fp:(fast|contract)|-march=|-mfma|-ffast-math|-Ofast|-ffp-contract=(fast|on)' \
+    $(git ls-files '*.sh' '*.bat' | grep -vE '^(tools/vexilla_fumus.sh|tools/windows/ambitus.bat|knotapel/|vendor/)'))
+[ -z "$laxa" ]; credo $? "X nullum scriptum instructa fusa aut arithmeticam laxam poscit"
+[ -n "$laxa" ] && echo "$laxa" | cut -c1-120 | sed 's/^/    vetitum: /'
 
 echo
 if [ "$fracta" -eq 0 ]; then echo "fumus vexilla: sanum"; exit 0; fi

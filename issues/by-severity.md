@@ -2,7 +2,7 @@
 
 A second index beside [README.md](README.md), for finding what is serious. It covers the 248 defects found by reading the code on 2026-12-15 (issues 00634 onward) and the tabularium tickets recorded as defects. The other tabularium tickets are wanted features, parked work and questions; they are in the README with their audit verdicts.
 
-**Severity** is the judgement written in each issue file. **Type** is sorted here by rule from the title and file name, so some are misfiled; the issue file is the authority. **Evidence** is `reproduced`, `read` or `reported`, as the README explains; across all 883 issues: read 841, reported 42. Nothing has been reproduced yet, so the high and medium tables below are the queue for it.
+**Severity** is the judgement written in each issue file. **Type** is sorted here by rule from the title and file name, so some are misfiled; the issue file is the authority. **Evidence** is `reproduced`, `read` or `reported`, as the README explains; across all 883 issues: read 840, reported 42, reproduced 1 (00650, closed). Nothing else has been reproduced yet, so the high and medium tables below are the queue for it.
 
 | Type | High | Medium | Low | All |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ A second index beside [README.md](README.md), for finding what is serious. It co
 | [00647](00647-exact-compared-output-depends-on-system-libm.md) | Tests digest or byte-compare output that passes through the system math library | test gap | read |
 | [00648](00648-flatura-compressed-size-bound-too-small.md) | flatura_maxima_magnitudo_compressa can be smaller than the real compressed output | bug or hazard | read |
 | [00649](00649-flatura-growing-mode-unchecked-distance.md) | flatura's growing inflate does not reject a distance before output start and reads uninitialised window bytes | bug or hazard | read |
-| [00650](00650-fp-contract-unset-for-gcc-and-msvc.md) | The gcc and MSVC test builds do not forbid fused multiply-add by flag | test gap | read |
+| [00650](00650-fp-contract-unset-for-gcc-and-msvc.md) | The gcc and MSVC test builds do not forbid fused multiply-add by flag (closed 2026-12-28) | test gap | reproduced |
 | [00651](00651-genera-biblia-links-system-sqlite.md) | tools/genera_biblia.c builds against the system sqlite, not the vendored one | bug or hazard | read |
 | [00652](00652-gesta-oratio-tests-outside-portability-gates.md) | gesta and oratio tests run on macOS only; no Linux or Windows gate runs them, and oratio's library is never compiled off the Mac | test gap | read |
 | [00653](00653-home-and-tmp-assumed-posix.md) | HOME, TMPDIR and /tmp are assumed, and no Windows equivalent is looked up | portability | read |
