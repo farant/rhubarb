@@ -946,7 +946,7 @@ _sectio_compositum (
     (vacuum)contextus;
     _aperire(&t, NIHIL, 0.6f);
     compositum  = corpora_addere(t.mundus, CORPORA_MOBILE, &situs);
-    situs   = _situs(0.0f, 0.0f, 0.0f);
+    situs       = _situs(0.0f, 0.0f, 0.0f);
     CREDO_VERUM (corpora_formam_addere(t.mundus, compositum, &globus,
         &situs, NIHIL));
     situs.positio.x = 2.0f;
