@@ -59,6 +59,7 @@ declare -a SOURCE_FILES=(
     "lib/argumenta.c"
     "lib/articulus.c"
     "lib/arx_caeli.c"
+    "lib/aspergo.c"
     "lib/atomus.c"
     "lib/atrium.c"
     "lib/aura.c"

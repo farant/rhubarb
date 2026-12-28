@@ -111,6 +111,62 @@ _sectio_confluentes (
     CREDO_MAIOR_S32 ((s32)r.taeniae->verticum, summa);
 }
 
+/* lapsus ut fontes: numerus idem ac in fluminibus, pes sub labro */
+interior vacuum
+_sectio_lapsus (
+    CredoContextus* c)
+{
+            Res r     = _rem_parare(c);
+            i32 n     = orbis_lapsus_legere(r.flumina, NIHIL, ZEPHYRUM);
+            s32 mali  = ZEPHYRUM;
+    OrbisLapsus* q;
+            i32 k     = ZEPHYRUM;
+            s32 g;
+            s32 p;
+
+    CREDO_AEQUALIS_I32 (orbis_lapsus_legere(NIHIL, NIHIL, ZEPHYRUM),
+        ZEPHYRUM);
+    CREDO_MAIOR_I32 (n, V);
+    CREDO_AEQUALIS_I32 (n, (i32)r.flumina->lapsuum);
+    q = (OrbisLapsus*)piscina_allocare(c->piscina,
+        ((memoriae_index)n + I) * magnitudo(OrbisLapsus));
+    q[n].altitudo = -7.0f;
+    CREDO_AEQUALIS_I32 (orbis_lapsus_legere(r.flumina, q, n), n);
+    CREDO_VERUM (q[n].altitudo == -7.0f);
+    per (g = ZEPHYRUM; g < r.flumina->cursuum; g++)
+    {
+        constans OrbisCursus* cursus = &r.flumina->cursus[g];
+
+        per (p = ZEPHYRUM; p + I < cursus->numerus; p++)
+        {
+            constans OrbisFluminisPunctum* a =
+                &r.flumina->puncta[cursus->primum + p];
+            f32 x;
+            f32 y;
+            f32 z;
+
+            si (a->lapsus <= ZEPHYRUM || k >= n)
+            {
+                perge;
+            }
+            /* a pede contra fluxum et sursum: labrum */
+            x = q[k].x - q[k].fluxus_x * q[k].proiectum;
+            y = q[k].y + q[k].altitudo;
+            z = q[k].z - q[k].fluxus_z * q[k].proiectum;
+            mali += fabs((f64)(x - (f32)a->x
+                    / (f32)ORBIS_FLUMINIS_UNITAS)) > 0.01
+                || fabs((f64)(y - (f32)a->libra
+                    / (f32)FIXUS_UNUM)) > 0.01
+                || fabs((f64)(z - (f32)a->z
+                    / (f32)ORBIS_FLUMINIS_UNITAS)) > 0.01
+                || !(q[k].latitudo > 0.0f) ? I : ZEPHYRUM;
+            k++;
+        }
+    }
+    CREDO_AEQUALIS_I32 (k, n);
+    CREDO_AEQUALIS_S32 (mali, ZEPHYRUM);
+}
+
 interior vacuum
 _sectio_vitia (
     CredoContextus* c)
@@ -124,6 +180,7 @@ _sectio_vitia (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "reticulum", _sectio_reticulum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "confluentes", _sectio_confluentes, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "lapsus", _sectio_lapsus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vitia", _sectio_vitia, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

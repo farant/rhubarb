@@ -815,7 +815,7 @@ _sectio_praeparatio (
     /* duodecim apparatus statuarum, caelum, aqua, flumen, nebula, tonus,
      * acies, monstrator ordinis, duo trunci et duae copiae
      * instantiarum; metae nondum creatae */
-    CREDO_AEQUALIS_I32(basis, XXIII);
+    CREDO_AEQUALIS_I32(basis, XXVI);
 
     CREDO_GRADUS("imparata: non pingitur, numeratur, error non est");
     l = _locatas(c, ambae, NIHIL, II, FALSUM);
@@ -4475,6 +4475,99 @@ _sectio_foramen (
     _scaenam_claudere(&s);
 }
 
+/* VAPORES: globuli molles post aquam picti */
+interior vacuum
+_sectio_vapores (
+    CredoContextus* c)
+{
+                 Scaena  s;
+                 Statua* q = _statuam_parare(c, I, Z_UNUM);
+           StatuaLocata* l;
+     StereometriaMatrix  locatio;
+       StatuaPictrixLux  lux;
+           StatuaOculus  o;
+            StatuaVapor* v;
+                    i32  sine;
+                    i32  margo;
+                    i32  plenus;
+                    i32  k;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    v = (StatuaVapor*)piscina_allocare(c->piscina,
+        (memoriae_index)(STATUA_PICTRIX_VAPORES_MAXIMI + X)
+            * magnitudo(StatuaVapor));
+    per (k = ZEPHYRUM; k < STATUA_PICTRIX_VAPORES_MAXIMI + X; k++)
+    {
+        v[k].x       = 0.0f;
+        v[k].y       = 1.0f;
+        v[k].z       = 0.0f;
+        v[k].radius  = 0.8f;
+        v[k].candor  = 0.0f;
+    }
+    v[ZEPHYRUM].candor = 1.0f;
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    locatio        = _supinum(40.0f, 0.0f, -1.0f);
+    l              = _locatas(c, &q, &locatio, I, FALSUM);
+    o              = _oculus(0.0f, 6.0f, 0.0f, 0.0f, 90.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 1.0f, 0.0f);
+    lux            = _lux_nulla();
+    /* solum sine luce caeli obscurum: lux directa a tergo eius */
+    _tria(lux.caelum, 0.05f);
+    _tria(lux.sol, 1.0f);
+    o.lux               = stereometria_vector(0.0f, -1.0f, 0.0f);
+    lux.aqua            = 1.0f;
+    lux.aquae_altitudo  = -2.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    sine   = MEDIUM(&s);
+    margo  = ANGULUS(&s);
+
+    CREDO_GRADUS("unus: medium clarum, angulus intactus");
+    lux.vapores = v;
+    lux.vaporum = I;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    plenus = MEDIUM(&s);
+    imprimere("    sine %u, in vapore %u\n", sine, plenus);
+    CREDO_VERUM(plenus > sine + XL);
+    CREDO_AEQUALIS_I32(ANGULUS(&s), margo);
+
+    CREDO_GRADUS("candor dimidius minus tegit");
+    v[ZEPHYRUM].candor = 0.3f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(MEDIUM(&s) < plenus);
+    CREDO_VERUM(MEDIUM(&s) > sine);
+
+    CREDO_GRADUS("sub solo et sine aqua: nihil");
+    v[ZEPHYRUM].candor  = 1.0f;
+    v[ZEPHYRUM].y       = -3.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), sine);
+    v[ZEPHYRUM].y  = 1.0f;
+    lux.aqua       = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), sine);
+    lux.aqua = 1.0f;
+
+    CREDO_GRADUS("ultra maximum: primi manent, ultimi omittuntur");
+    lux.vaporum = STATUA_PICTRIX_VAPORES_MAXIMI + X;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), plenus);
+    v[ZEPHYRUM].candor                           = 0.0f;
+    v[STATUA_PICTRIX_VAPORES_MAXIMI + I].candor  = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), sine);
+    v[STATUA_PICTRIX_VAPORES_MAXIMI - I].candor    = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), plenus);
+
+    _scaenam_claudere(&s);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "quadratum", _sectio_quadratum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lux", _sectio_lux, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -4501,6 +4594,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "nebula", _sectio_nebula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "flumina", _sectio_flumina, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "vapores", _sectio_vapores, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

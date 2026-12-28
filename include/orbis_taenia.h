@@ -42,4 +42,24 @@ orbis_taenias_facere (
                   Piscina* piscina,
     constans OrbisFlumina* flumina);
 
+/* LAPSUS unus: ubi aqua praeceps cadit */
+nomen structura {
+    f32 x;              /* medium pedis, unitates mundi */
+    f32 y;              /* superficies aquae ad pedem */
+    f32 z;
+    f32 fluxus_x;       /* quo aqua fluit, longitudinis I */
+    f32 fluxus_z;
+    f32 latitudo;
+    f32 altitudo;       /* labrum supra pedem */
+    f32 proiectum;      /* a labro ad pedem in plano */
+} OrbisLapsus;
+
+/* numerus lapsuum; ex eis primi  in  scribuntur
+ * (NIHIL et 0: numerantur soli) */
+i32
+orbis_lapsus_legere (
+    constans OrbisFlumina* flumina,
+              OrbisLapsus* lapsus,
+                      i32  capacitas);
+
 #endif /* ORBIS_TAENIA_H */

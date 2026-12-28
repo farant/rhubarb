@@ -192,6 +192,16 @@ statua_pictrix_pingere (
                       i32  altitudo,
       StatuaPictrixNumeri* numeri);
 
+/* globulus mollis translucidus (nebula lapsus, gutta): semper ad
+ * oculum versus, albus sub luce scaenae */
+nomen structura {
+    f32 x;              /* mundus */
+    f32 y;
+    f32 z;
+    f32 radius;
+    f32 candor;         /* 0 .. 1: quantum tegat */
+} StatuaVapor;
+
 /* Lux viae lucis: omnes colores LINEARES (non colores schirmi), vis
  * in eis inclusa; supra I licet. Directio solis ex oculo venit
  * (StatuaOculus.lux), ut in via plana. */
@@ -347,7 +357,14 @@ nomen structura {
     PictrixCopia fluminum_vertices;
     PictrixCopia fluminum_indices;
              i32 fluminum_indicum;
+    /* VAPORES (vaporum 0: nulli): globuli molles translucidi, post
+     * aquam picti si aqua adest; ultra STATUA_PICTRIX_VAPORES_MAXIMI
+     * omittuntur. Series vocantis usque ad picturam vivat */
+    constans StatuaVapor* vapores;
+                     i32  vaporum;
 } StatuaPictrixLux;
+
+#define STATUA_PICTRIX_VAPORES_MAXIMI      2048
 
 /* octeti verticis taeniae */
 #define STATUA_PICTRIX_FLUMINUM_GRESSUS    XXVIII

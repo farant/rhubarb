@@ -6,6 +6,19 @@
 
 #define SONUS_TERRAE_RADIUS  12.0f  /* unitates circa auditorem */
 
+/* solum in puncto sub aqua quae ibi stat aut fluit */
+interior b32
+_aqua_tegit (
+    constans TerrenumRegio* r,
+                       f32  x,
+                       f32  z)
+{
+    f32 aqua = terrenum_aqua_loci(r, x, z);
+
+    /* nulla aqua (-1000): altitudo cara non quaeritur */
+    redde aqua > -500.0f && terrenum_altitudo(r, x, z) < aqua;
+}
+
 vacuum
 sonus_terrae_initiare (
                SonusTerrae* s,
@@ -26,11 +39,14 @@ sonus_terrae_locum_legere (
         { 0.0f, 0.0f }, { 1.0f, 0.0f }, { -1.0f, 0.0f },
         { 0.0f, 1.0f }, { 0.0f, -1.0f }
     };
-    hic_manens constans f32  RADII[III]  = { 6.0f, 14.0f, 24.0f };
-     constans TerrenumRegio* r           = &s->regio;
-                        f32  silva       = 0.0f;
-                        f32  saxa        = 0.0f;
-                        f32  aqua        = 0.0f;
+    /* anuli densi: rivus angustus inter eos non lateat */
+    hic_manens constans f32 RADII[VIII] = {
+        3.0f, 6.0f, 9.0f, 12.0f, 15.0f, 18.0f, 21.0f, 24.0f
+    };
+     constans TerrenumRegio* r      = &s->regio;
+                        f32  silva  = 0.0f;
+                        f32  saxa   = 0.0f;
+                        f32  aqua   = 0.0f;
                         i32  j;
                         i32  k;
 
@@ -77,21 +93,23 @@ sonus_terrae_locum_legere (
         silva  += terrenum_silva(r, punctum_x, punctum_z) * 0.2f;
         saxa   += terrenum_saxetum(r, punctum_x, punctum_z) * 0.2f;
     }
-    /* aqua: anulus proximus in quo solum sub aqua est (VIII
-     * directiones); in aqua ipsa plena */
-    si (terrenum_altitudo(r, x, z) < r->aqua)
+    /* aqua: anulus proximus in quo solum sub aqua LOCI est (mare,
+     * lacus, flumen), XII directiones, anulus quisque paulum versus;
+     * in aqua ipsa plena */
+    si (_aqua_tegit(r, x, z))
     {
         aqua = 1.0f;
     }
-    per (j = ZEPHYRUM; j < III && aqua == 0.0f; j++)
+    per (j = ZEPHYRUM; j < VIII && aqua == 0.0f; j++)
     {
-        per (k = ZEPHYRUM; k < VIII; k++)
+        per (k = ZEPHYRUM; k < XII; k++)
         {
-            f64 angulus    = (f64)k * 0.7853981633974483;
-            f32 punctum_x  = x + RADII[j] * (f32)cos(angulus);
-            f32 punctum_z  = z + RADII[j] * (f32)sin(angulus);
+            f64 angulus    = ((f64)k + (f64)j * 0.4)
+                * 0.5235987755982988;
+            f32 punctum_x = x + RADII[j] * (f32)cos(angulus);
+            f32 punctum_z = z + RADII[j] * (f32)sin(angulus);
 
-            si (terrenum_altitudo(r, punctum_x, punctum_z) < r->aqua)
+            si (_aqua_tegit(r, punctum_x, punctum_z))
             {
                 aqua = 1.0f - RADII[j] / 30.0f;
                 frange;

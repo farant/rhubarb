@@ -239,6 +239,12 @@ A character in a level.
 |---|---|---|
 | `diurnum` | Day and night: sun, sky and light for an hour of the day. | `diurnum_status(hora)` |
 
+### `aspergo`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `aspergo` | Mist and droplets at waterfalls. | `aspergo_curare(&a, x, z, ventus, ms)` |
+
 ### `pulvis`
 
 | Module | What it is for | Start with |

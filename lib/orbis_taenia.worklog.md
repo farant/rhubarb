@@ -13,3 +13,9 @@
   geometry (blended twice it would be darker).
 - Known: where the flat level is more than 0.1 under the river both are
   drawn and a seam shows.
+
+## 2026-12-28 - orbis_lapsus_legere
+
+- Lists the falls (foot, flow direction, width, height, throw) for the
+  spray in `aspergo`. Same count and order as the drops in the river
+  points.

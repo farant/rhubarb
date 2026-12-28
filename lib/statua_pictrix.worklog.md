@@ -969,3 +969,12 @@ automated test draws it; the CPU picture path ignores all of it.
   itself.
 - `Aqua` gained the world-to-screen matrix; only the ribbons use it.
 - Whitewater comes from the vertex value `ruina`, 1 on a fall.
+
+## 2026-12-28 - vapores: soft see-through puffs
+
+- `StatuaPictrixLux.vapores`: camera-facing discs drawn last in the
+  water pass (`lib/umbratores/vapor.umbrator`). They fade where they
+  meet solid things and close to the camera, so no cut line shows.
+- Not sorted: all are white under the same light, so order hardly
+  shows.
+- Vertices are rewritten each frame into one buffer; indices are fixed.

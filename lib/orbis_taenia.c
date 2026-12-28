@@ -229,3 +229,55 @@ orbis_taenias_facere (
     }
     redde t;
 }
+
+i32
+orbis_lapsus_legere (
+    constans OrbisFlumina* flumina,
+              OrbisLapsus* lapsus,
+                      i32  capacitas)
+{
+    i32 numerus = ZEPHYRUM;
+    s32 c;
+    s32 k;
+
+    per (c = ZEPHYRUM; flumina && c < flumina->cursuum; c++)
+    {
+        constans OrbisCursus* cursus = &flumina->cursus[c];
+
+        per (k = ZEPHYRUM; k + I < cursus->numerus; k++)
+        {
+            constans OrbisFluminisPunctum* p =
+                &flumina->puncta[cursus->primum + k];
+            Locus labrum;
+            Locus pes;
+              f32 via;
+
+            si (p->lapsus <= ZEPHYRUM)
+            {
+                perge;
+            }
+            labrum  = _locum(p);
+            pes     = _locum(p + I);
+            via     = _viam(&labrum, &pes);
+            si (via < 1.0e-3f)
+            {
+                perge;
+            }
+            si (lapsus && numerus < capacitas)
+            {
+                OrbisLapsus* q = &lapsus[numerus];
+
+                q->x          = pes.x;
+                q->y          = pes.y;
+                q->z          = pes.z;
+                q->fluxus_x   = (pes.x - labrum.x) / via;
+                q->fluxus_z   = (pes.z - labrum.z) / via;
+                q->latitudo   = 2.0f * pes.semi;
+                q->altitudo   = (f32)p->lapsus / (f32)FIXUS_UNUM;
+                q->proiectum  = via;
+            }
+            numerus++;
+        }
+    }
+    redde numerus;
+}

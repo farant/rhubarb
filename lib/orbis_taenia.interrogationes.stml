@@ -10,4 +10,12 @@
       water colours, and only when lux.aqua is on.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>where are the waterfalls of a generated world, for spray or sound?
+    <responsum symbolum="orbis_lapsus_legere OrbisLapsus" via="tools/ambulator.c">orbis_lapsus_legere
+      writes one record per fall: the middle of its foot, the direction
+      of flow, width, height and how far the lip stands back. Call it
+      with NIHIL and 0 first to get the count.</responsum>
+  </interrogatio>
+
 </interrogationes>

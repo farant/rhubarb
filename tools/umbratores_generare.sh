@@ -66,6 +66,7 @@ generare () {
                 nebula="$FONTES/nebula.umbrator" \
                 aqua="$FONTES/aqua.umbrator" \
                 flumen="$FONTES/flumen.umbrator" \
+                vapor="$FONTES/vapor.umbrator" \
                 acies="$FONTES/acies.umbrator" \
                 tonus="$FONTES/tonus.umbrator" >/dev/null ;;
         pictrix_ordo_umbratores)
