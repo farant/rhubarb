@@ -1,0 +1,28 @@
+<interrogationes unitas="mundi_vestigia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check that two machines generate the same world?
+    <responsum symbolum="mundi_vestigia_computare" via="tools/mundi_vestigia.c">Build
+      bin/mundi_vestigia on both (tools/mundi_vestigia_struere.sh), run
+      it on both and compare the two outputs with diff. Each line is
+      one part of the world with its hash. -sectio castella limits it to
+      one section.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>two machines give a different hash for one part of the world. how do I find the first number that differs?
+    <responsum symbolum="MundiVestigiorumAuditor mundi_vestigia_computare" via="tools/mundi_vestigia.c">Run
+      bin/mundi_vestigia -sectio S -valores KEY on both and compare: it
+      prints the bits of every number that went into that
+      hash.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>I changed a generator on purpose and probatio_mundi_vestigia fails. what do I do?
+    <responsum symbolum="mundi_vestigia_computare" via="probationes/probatio_mundi_vestigia.c">Run
+      bin/mundi_vestigia for the section and copy the new hash into the
+      table AUREA in the test. If you did not mean to change the world,
+      the failure is a real one.</responsum>
+  </interrogatio>
+
+</interrogationes>
