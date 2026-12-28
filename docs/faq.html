@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2207 questions in 533 units · quomodo 1186 · quid 321 · cur 306 · possumne 394</p>
+<p class="nota">2208 questions in 533 units · quomodo 1187 · quid 321 · cur 306 · possumne 394</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -496,7 +496,7 @@
 <li><a href="#tempestivum">tempestivum</a> <span class="nota">3</span></li>
 <li><a href="#tempus">tempus</a> <span class="nota">8</span></li>
 <li><a href="#terminale">terminale</a> <span class="nota">11</span></li>
-<li><a href="#terrenum">terrenum</a> <span class="nota">8</span></li>
+<li><a href="#terrenum">terrenum</a> <span class="nota">9</span></li>
 <li><a href="#terrenum_longinqua">terrenum_longinqua</a> <span class="nota">11</span></li>
 <li><a href="#terrenum_moles">terrenum_moles</a> <span class="nota">2</span></li>
 <li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">1</span></li>
@@ -6916,6 +6916,8 @@
 <div class="responsum">terrenum_aqua_loci(regio, x, z): regio.aqua, or the value of TerrenumFundamentum.aqua when the host set it (flat per lake; -1000 where no water stands). Rules should not compare raw heights with it: terrenum_altitudo_regulae already returns a height measured against local water and expressed against regio.aqua.<br><span class="nota">symbolum <code>terrenum_aqua_loci</code> <code>TerrenumFundamentum</code> <code>terrenum_altitudo_regulae</code></span></div></li>
 <li id="terrenum-8"><span class="status">cur</span>why does my generated terrain have no trees?
 <div class="responsum">terrenum_regio knows no species. Add the game's own with terrenum_speciem_addere, or a whole table with arboretum_regioni_dare, before the region is given to the tiles. terrenum_species(regio, res.arbor) then tells what a tree is.<br><span class="nota">symbolum <code>terrenum_speciem_addere</code> <code>terrenum_species</code></span></div></li>
+<li id="terrenum-9"><span class="status">quomodo</span>how do I use the terrain with my own height function?
+<div class="responsum">Fill regio.fundamentum with pure functions of (x, z): the wide height, the level of the water standing there, and the same level without steps. Fill regio.loca with a function that weighs your biomes, and give each a recipe with terrenum_minorem_loci_addere. bin/vulcanus is a small program that does only this.<br><span class="nota">symbolum <code>TerrenumFundamentum</code> <code>TerrenumLoca</code> <code>terrenum_minorem_loci_addere</code> · via <a href="../tools/vulcanus.c"><code>tools/vulcanus.c</code></a></span></div></li>
 </ol>
 
 <h2 id="terrenum_longinqua">terrenum_longinqua</h2>
