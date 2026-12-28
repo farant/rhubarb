@@ -83,8 +83,8 @@ _iungere (
            s32  b,
            b32  iuncta)
 {
-    f->iuncta[a][b]  = iuncta;
-    f->iuncta[b][a]  = iuncta;
+    f->iuncta[a][b] = iuncta;
+    f->iuncta[b][a] = iuncta;
 }
 
 /* distantiae ostiis numeratae; NULLUM: non attingitur */
@@ -95,8 +95,8 @@ _distantias_computare (
                     s32* distantiae)
 {
     s32 cauda[HYPOGEUM_QUADRA];
-    s32 caput  = ZEPHYRUM;
-    s32 finis  = ZEPHYRUM;
+    s32 caput = ZEPHYRUM;
+    s32 finis = ZEPHYRUM;
     s32 k;
 
     per (k = ZEPHYRUM; k < HYPOGEUM_QUADRA; k++)
@@ -150,8 +150,8 @@ _cubicula_ponere (
     s32 a;
     s32 b;
 
-    electum = _sortiri(sors, HYPOGEUM_QUADRA);
-    f->adest[electum] = VERUM;
+    electum            = _sortiri(sors, HYPOGEUM_QUADRA);
+    f->adest[electum]  = VERUM;
     per (k = I; k < f->cubiculorum; k++)
     {
         numerus = ZEPHYRUM;
@@ -161,19 +161,20 @@ _cubicula_ponere (
             {
                 si (f->adest[a] && !f->adest[b] && _vicina(a, b))
                 {
-                    paria[numerus].a  = a;
-                    paria[numerus].b  = b;
+                    paria[numerus].a = a;
+                    paria[numerus].b = b;
                     numerus++;
                 }
             }
         }
-        electum = _sortiri(sors, numerus);
-        f->adest[paria[electum].b] = VERUM;
+        electum                     = _sortiri(sors, numerus);
+        f->adest[paria[electum].b]  = VERUM;
         _iungere(f, paria[electum].a, paria[electum].b, VERUM);
     }
 }
 
-/* (II) porta: ostium ultra quod exacte 'ultra_portam' cubicula sunt. par.a = vestibulum, par.b = demersum */
+/* (II) porta: ostium ultra quod exacte 'ultra_portam' cubicula sunt.
+ * par.a = vestibulum, par.b = demersum */
 interior b32
 _portam_eligere (
     Adumbratio* f,
@@ -206,8 +207,8 @@ _portam_eligere (
             }
             si (attacta == f->ultra_portam)
             {
-                paria[numerus].a  = a;
-                paria[numerus].b  = b;
+                paria[numerus].a = a;
+                paria[numerus].b = b;
                 numerus++;
             }
         }
@@ -312,8 +313,8 @@ _ansas_addere (
                 _iungere(f, a, b, FALSUM);
                 si (licet)
                 {
-                    paria[numerus].a  = a;
-                    paria[numerus].b  = b;
+                    paria[numerus].a = a;
+                    paria[numerus].b = b;
                     numerus++;
                 }
             }
@@ -471,28 +472,28 @@ hypogeum_mores_ordinarii (vacuum)
 {
     HypogeumMores m;
 
-    m.vestibulum.funguli          = VI;
-    m.vestibulum.limi             = ZEPHYRUM;
-    m.clavis.funguli              = ZEPHYRUM;
-    m.clavis.limi                 = I;
-    m.demersum.funguli            = VI;
-    m.demersum.limi               = I;
-    m.trochlea.funguli            = ZEPHYRUM;
-    m.trochlea.limi               = ZEPHYRUM;
-    m.communia[ZEPHYRUM].funguli  = IV;
-    m.communia[ZEPHYRUM].limi     = ZEPHYRUM;
-    m.communia[I].funguli         = ZEPHYRUM;
-    m.communia[I].limi            = I;
-    m.communia[II].funguli        = ZEPHYRUM;
-    m.communia[II].limi           = I;
-    m.communia[III].funguli       = IV;
-    m.communia[III].limi          = ZEPHYRUM;
-    m.funguli_soli                = IV;
-    m.remedii_numerator           = I;
-    m.remedii_denominator         = IV;
-    m.margo                       = II;
-    m.spatium                     = II;
-    m.spatium_ostii               = III;
+    m.vestibulum.fungi          = VI;
+    m.vestibulum.limi           = ZEPHYRUM;
+    m.clavis.fungi              = ZEPHYRUM;
+    m.clavis.limi               = I;
+    m.demersum.fungi            = VI;
+    m.demersum.limi             = I;
+    m.trochlea.fungi            = ZEPHYRUM;
+    m.trochlea.limi             = ZEPHYRUM;
+    m.communia[ZEPHYRUM].fungi  = IV;
+    m.communia[ZEPHYRUM].limi   = ZEPHYRUM;
+    m.communia[I].fungi         = ZEPHYRUM;
+    m.communia[I].limi          = I;
+    m.communia[II].fungi        = ZEPHYRUM;
+    m.communia[II].limi         = I;
+    m.communia[III].fungi       = IV;
+    m.communia[III].limi        = ZEPHYRUM;
+    m.fungi_soli                = IV;
+    m.remedii_numerator         = I;
+    m.remedii_denominator       = IV;
+    m.margo                     = II;
+    m.spatium                   = II;
+    m.spatium_ostii             = III;
     redde m;
 }
 
@@ -500,8 +501,8 @@ interior b32
 _portio_valida (
     constans HypogeumPortio* p)
 {
-    redde p->funguli >= ZEPHYRUM
-        && p->funguli <= HYPOGEUM_FUNGULI_MAXIMI
+    redde p->fungi >= ZEPHYRUM
+        && p->fungi <= HYPOGEUM_FUNGI_MAXIMI
         && p->limi >= ZEPHYRUM
         && p->limi <= HYPOGEUM_LIMI_MAXIMI;
 }
@@ -524,7 +525,7 @@ _mores_validi (
         && _portio_valida(&m->clavis)
         && _portio_valida(&m->demersum)
         && _portio_valida(&m->trochlea)
-        && m->funguli_soli >= ZEPHYRUM
+        && m->fungi_soli >= ZEPHYRUM
         && m->remedii_numerator >= ZEPHYRUM
         && m->remedii_denominator >= I
         && m->remedii_numerator <= m->remedii_denominator
@@ -587,8 +588,8 @@ _miscere (
 
     per (k = ZEPHYRUM; k < VIII; k++)
     {
-        h     = (h ^ (valor & 0xFFULL)) * 0x100000001B3ULL;
-        valor = valor >> VIII;
+        h      = (h ^ (valor & 0xFFULL)) * 0x100000001B3ULL;
+        valor  = valor >> VIII;
     }
     redde h;
 }
@@ -673,8 +674,8 @@ _loca_colligere (
             }
             si (licet)
             {
-                loca[numerus].a  = x;
-                loca[numerus].b  = z;
+                loca[numerus].a = x;
+                loca[numerus].b = z;
                 numerus++;
             }
         }
@@ -753,16 +754,16 @@ _portiones_ponere (
     }
     per (k = numerus - I; k > ZEPHYRUM; k--)
     {
-                   s32 alter = _sortiri(sors, k + I);
-        HypogeumPortio p     = communia[k];
+                   s32 alter  = _sortiri(sors, k + I);
+        HypogeumPortio p      = communia[k];
 
         communia[k]      = communia[alter];
         communia[alter]  = p;
     }
     per (k = ZEPHYRUM; k < solum->cubiculorum; k++)
     {
-        portiones[k].funguli  = ZEPHYRUM;
-        portiones[k].limi     = ZEPHYRUM;
+        portiones[k].fungi  = ZEPHYRUM;
+        portiones[k].limi   = ZEPHYRUM;
         commutatio (solum->cubicula[k].munus)
         {
             casus HYPOGEUM_VESTIBULUM:
@@ -792,18 +793,18 @@ _portiones_ponere (
  * remedia non mutant, et cubiculum alterum alterum non tangit */
 interior b32
 _cubiculum_implere (
-         constans Hypogeum* solum,
-    constans HypogeumMores* mores,
-                       s32  cubiculum,
+          constans Hypogeum* solum,
+     constans HypogeumMores* mores,
+                        s32  cubiculum,
     constans HypogeumPortio* portio,
-             constans Sors* basis,
-           HypogeumIncolae* exitus)
+              constans Sors* basis,
+            HypogeumIncolae* exitus)
 {
      Par loca[LOCI_MAXIMI];
-     Par electa[HYPOGEUM_FUNGULI_MAXIMI + HYPOGEUM_LIMI_MAXIMI];
+     Par electa[HYPOGEUM_FUNGI_MAXIMI + HYPOGEUM_LIMI_MAXIMI];
     Sors rivus_locorum;
     Sors rivus_remediorum;
-     s32 petita = portio->funguli + portio->limi;
+     s32 petita = portio->fungi + portio->limi;
      s32 numerus;
      s32 conatus;
      s32 k;
@@ -830,13 +831,13 @@ _cubiculum_implere (
     {
         HypogeumIncola* n = &exitus->incolae[exitus->numerus];
 
-        n->genus = k < portio->funguli
-            ? HYPOGEUM_FUNGULUS : HYPOGEUM_LIMUS;
+        n->genus = k < portio->fungi
+            ? HYPOGEUM_FUNGUS : HYPOGEUM_LIMUS;
         n->cubiculum  = cubiculum;
         n->x          = electa[k].a;
         n->z          = electa[k].b;
-        n->duorum     = n->genus == HYPOGEUM_FUNGULUS
-            && k >= mores->funguli_soli;
+        n->duorum     = n->genus == HYPOGEUM_FUNGUS
+            && k >= mores->fungi_soli;
         n->remedia[ZEPHYRUM] = sors_casu(&rivus_remediorum,
             (i32)mores->remedii_numerator,
             (i32)mores->remedii_denominator);
@@ -907,8 +908,8 @@ hypogeum_medium (
 {
     constans HypogeumCubiculum* c = &solum->cubicula[cubiculum];
 
-    *x  = c->quadrum_x * HYPOGEUM_LATUS + HYPOGEUM_LATUS / II;
-    *z  = c->quadrum_z * HYPOGEUM_LATUS + HYPOGEUM_LATUS / II;
+    *x = c->quadrum_x * HYPOGEUM_LATUS + HYPOGEUM_LATUS / II;
+    *z = c->quadrum_z * HYPOGEUM_LATUS + HYPOGEUM_LATUS / II;
 }
 
 
@@ -981,13 +982,13 @@ constans HypogeumIncolae* incolae,
                    s32  cubiculum)
 {
     constans HypogeumCubiculum* c = &solum->cubicula[cubiculum];
-    character textus[LXIV];
-          s32 x0       = c->quadrum_x * CELLA_LATA;
-          s32 z0       = c->quadrum_z * CELLA_ALTA;
-          s32 funguli  = ZEPHYRUM;
-          s32 duorum   = ZEPHYRUM;
-          s32 limi     = ZEPHYRUM;
-          s32 k;
+                     character  textus[LXIV];
+                           s32  x0      = c->quadrum_x * CELLA_LATA;
+                           s32  z0      = c->quadrum_z * CELLA_ALTA;
+                           s32  fungi   = ZEPHYRUM;
+                           s32  duorum  = ZEPHYRUM;
+                           s32  limi    = ZEPHYRUM;
+                           s32  k;
 
     per (k = ZEPHYRUM; k <= CELLA_LATA; k++)
     {
@@ -1019,14 +1020,14 @@ constans HypogeumIncolae* incolae,
         }
         alioquin
         {
-            funguli++;
+            fungi++;
             duorum += n->duorum ? I : ZEPHYRUM;
         }
     }
     k = ZEPHYRUM;
-    si (funguli > ZEPHYRUM)
+    si (fungi > ZEPHYRUM)
     {
-        k += sprintf(textus + k, "%df", funguli);
+        k += sprintf(textus + k, "%df", fungi);
     }
     si (duorum > ZEPHYRUM)
     {
@@ -1064,9 +1065,9 @@ hypogeum_mappam_scribere (
     {
         constans HypogeumCubiculum* c =
             &solum->cubicula[solum->ostia[k].a];
-        character signum = k == solum->porta ? '#' : ' ';
-              s32 x0     = c->quadrum_x * CELLA_LATA;
-              s32 z0     = c->quadrum_z * CELLA_ALTA;
+        character signum  = k == solum->porta ? '#' : ' ';
+              s32 x0      = c->quadrum_x * CELLA_LATA;
+              s32 z0      = c->quadrum_z * CELLA_ALTA;
 
         si (solum->cubicula[solum->ostia[k].b].quadrum_z
             == c->quadrum_z)

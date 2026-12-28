@@ -56,7 +56,7 @@
 #define HYPOGEUM_CONATUS_MAXIMI      256
 /* cubicula sine munere: numerus omnium minus V munera */
 #define HYPOGEUM_COMMUNIA_MAXIMA     4
-#define HYPOGEUM_FUNGULI_MAXIMI      8      /* per cubiculum */
+#define HYPOGEUM_FUNGI_MAXIMI      8      /* per cubiculum */
 #define HYPOGEUM_LIMI_MAXIMI         4
 #define HYPOGEUM_INCOLAE_MAXIMI      96     /* octo cubicula plena */
 
@@ -123,7 +123,7 @@ nomen structura {
 
 /* quot in cubiculo sint */
 nomen structura {
-    s32 funguli;
+    s32 fungi;
     s32 limi;
 } HypogeumPortio;
 
@@ -136,8 +136,8 @@ nomen structura {
     /* cubicula communia sunt II .. IV: tot primae portiones sumuntur
      * et quoque descensu inter ea miscentur */
     HypogeumPortio communia[HYPOGEUM_COMMUNIA_MAXIMA];
-    /* tot funguli cubiculi uni lusori; ceteri 'duorum' notantur */
-               s32 funguli_soli;
+    /* tot fungi cubiculi uni lusori; ceteri 'duorum' notantur */
+               s32 fungi_soli;
     /* sors remedii: numerator / denominator */
                s32 remedii_numerator;
                s32 remedii_denominator;
@@ -148,7 +148,7 @@ nomen structura {
 } HypogeumMores;
 
 nomen enumeratio {
-    HYPOGEUM_FUNGULUS = ZEPHYRUM,
+    HYPOGEUM_FUNGUS = ZEPHYRUM,
     HYPOGEUM_LIMUS
 } HypogeumGenus;
 
@@ -158,12 +158,12 @@ nomen structura {
               s32 x;                  /* in unitatibus soli */
               s32 z;
               b32 duorum;             /* solum cum duobus lusoribus */
-    /* victus remedium relinquit? Fungulus: [0]. Limus in duos parvos
+    /* victus remedium relinquit? Fungus: [0]. Limus in duos parvos
      * scinditur: responsum utriusque */
               b32 remedia[II];
 } HypogeumIncola;
 
-/* ordine cubiculorum; in cubiculo funguli, deinde limi */
+/* ordine cubiculorum; in cubiculo fungi, deinde limi */
 nomen structura {
                s32 descensus;
                s32 numerus;

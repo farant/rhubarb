@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2241 questions in 547 units · quomodo 1214 · quid 323 · cur 309 · possumne 395</p>
+<p class="nota">2257 questions in 551 units · quomodo 1226 · quid 325 · cur 311 · possumne 395</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -235,6 +235,7 @@
 <li><a href="#http2_forma">http2_forma</a> <span class="nota">3</span></li>
 <li><a href="#http2_nexus">http2_nexus</a> <span class="nota">3</span></li>
 <li><a href="#http_vocatio">http_vocatio</a> <span class="nota">3</span></li>
+<li><a href="#hypogeum">hypogeum</a> <span class="nota">4</span></li>
 <li><a href="#ianua">ianua</a> <span class="nota">3</span></li>
 <li><a href="#icones">icones</a> <span class="nota">4</span></li>
 <li><a href="#imago">imago</a> <span class="nota">6</span></li>
@@ -3419,6 +3420,19 @@
 <div class="responsum">No. Code of the call still runs after finis returns (the reader checks its finished flag after the callback), so destroying the call's piscina in finis is a use-after-free. Release it on the next pass of your loop instead. Also: the serialized request is zeroed after sending and at finis, because it may carry an API key.<br><span class="nota">symbolum <code>http_vocare</code> <code>HttpVocatioFinis</code> · via <a href="../lib/http_vocatio.worklog.md"><code>lib/http_vocatio.worklog.md</code></a></span></div></li>
 <li id="http_vocatio-3"><span class="status">quid</span>what timeouts, streaming and redirect behaviour does a call have?
 <div class="responsum">Two timeouts, no total one: mora_connexionis_ms covers DNS + TCP connect + TLS handshake together (0 = the request's own timeout, or 30 s when the request has none) and mora_otii_ms is an idle limit reset on every byte (0 = 60 s). The rivus callback gets body bytes as they arrive but ONLY for 2xx; the whole body is also collected into the response anyway, and rivus may be NIHIL. Redirects are not followed unless redirectiones_maximae is above 0; then 301, 302, 303, 307 and 308 with Location are followed, Authorization and Cookie are dropped when the origin changes, and too many give IRRITA. http_vocatio_url gives the current URL after redirects. http_vocationem_abrumpere is idempotent and calls finis (ABRUPTA) before it returns.<br><span class="nota">symbolum <code>HttpVocatioOptiones</code> <code>http_vocationem_abrumpere</code> <code>http_vocatio_url</code> · via <a href="../include/http_vocatio.h"><code>include/http_vocatio.h</code></a></span></div></li>
+</ol>
+
+<h2 id="hypogeum">hypogeum</h2>
+<p class="nota"><a href="../include/hypogeum.h"><code>include/hypogeum.h</code></a> · <a href="../lib/hypogeum.interrogationes.stml"><code>lib/hypogeum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="hypogeum-1"><span class="status">quomodo</span>how do I generate a dungeon floor and its creatures?
+<div class="responsum">Call hypogeum_struere with the island seed, the castle's grid square and a depth of 1 or more. Then call hypogeum_incolas_distribuere with the settings and the number of times the players have gone down. Both return FALSUM and name a HypogeumVitium when something is wrong; the result is then empty.<br><span class="nota">symbolum <code>hypogeum_struere</code> · via <a href="../tools/hypogeum.c"><code>tools/hypogeum.c</code></a></span></div></li>
+<li id="hypogeum-2"><span class="status">quomodo</span>which part of a dungeon floor changes between visits?
+<div class="responsum">Only the creatures: which ordinary room gets which group, where each one stands and what it drops. Rooms, doorways, gate, key and hoist come from hypogeum_struere, which does not know the visit.<br><span class="nota">symbolum <code>hypogeum_incolas_distribuere</code></span></div></li>
+<li id="hypogeum-3"><span class="status">quomodo</span>how do I change how many creatures a dungeon room has?
+<div class="responsum">Change HypogeumMores, or the &quot;hypogeum.*&quot; values in the settings table after hypogeum_constitutio_instituere. The next call to hypogeum_incolas_distribuere uses them. A creature marked duorum belongs only in a game with two players.<br><span class="nota">symbolum <code>HypogeumMores</code></span></div></li>
+<li id="hypogeum-4"><span class="status">quomodo</span>how do I print a dungeon floor as a text map?
+<div class="responsum">Use hypogeum_mappam_scribere, or bin/hypogeum -semen N -castellum X Z. A row of # is the gate, a gap in a wall is a doorway, 6f(-2) means six sporelings of which one player meets four, 1l is one slime.<br><span class="nota">symbolum <code>hypogeum_mappam_scribere</code></span></div></li>
 </ol>
 
 <h2 id="ianua">ianua</h2>

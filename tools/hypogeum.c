@@ -9,7 +9,7 @@
  *   -mensura    N sola a semine dato struere et conatus numerare;
  *               nulla mappa
  *
- * In mappa: ### porta, hiatus ostium; Nf funguli, (-N) quot uni
+ * In mappa: ### porta, hiatus ostium; Nf fungi, (-N) quot uni
  * lusori desint, Nl limi.
  * Codex exitus: 0 bene; 1 fractum; 2 usus.
  *
@@ -60,8 +60,8 @@ _numerum_legere (
     constans character* textus,
                    s32* valor)
 {
-    character* finis;
-        longus n;
+     character* finis;
+        longus  n;
 
     si (!textus)
     {
@@ -69,7 +69,7 @@ _numerum_legere (
     }
     errno  = ZEPHYRUM;
     n      = strtol(textus, &finis, X);
-    si (   finis == textus
+    si (   finis  == textus
         || *finis != '\0'
         || errno  != ZEPHYRUM
         || n > INT_MAX
@@ -84,8 +84,8 @@ _numerum_legere (
 /* argv NIHIL finitur: _numerum_legere finem ipsum recusat */
 interior b32
 _optiones_legere (
-    character** argv,
-      Optiones* o)
+     character** argv,
+      Optiones*  o)
 {
     s32 k = I;
 
@@ -95,8 +95,8 @@ _optiones_legere (
     o->descensus    = I;
     dum (argv[k])
     {
-        constans character* titulus = argv[k++];
-                       s32* locus   = NIHIL;
+        constans character* titulus  = argv[k++];
+                       s32* locus    = NIHIL;
 
         si (strcmp(titulus, "-loca") == ZEPHYRUM)
         {
@@ -145,9 +145,9 @@ _metiri (
      HypogeumIncolae incolae;
             Hypogeum solum;
       HypogeumVitium vitium;
-                 s64 summa_conatuum = ZEPHYRUM;
-                 s32 maximus        = ZEPHYRUM;
-                 s32 incolarum      = ZEPHYRUM;
+                 s64 summa_conatuum  = ZEPHYRUM;
+                 s32 maximus         = ZEPHYRUM;
+                 s32 incolarum       = ZEPHYRUM;
                  s32 k;
 
     per (k = ZEPHYRUM; k < o->mensura; k++)
@@ -221,7 +221,7 @@ principale (
         constans HypogeumIncola* i = &incolae.incolae[k];
 
         imprimere("  %d %s (%d, %d)%s%s%s\n", i->cubiculum,
-            i->genus == HYPOGEUM_LIMUS ? "limus" : "fungulus",
+            i->genus == HYPOGEUM_LIMUS ? "limus" : "fungus",
             i->x, i->z, i->duorum ? " duorum" : "",
             i->remedia[ZEPHYRUM] ? " remedium" : "",
             i->remedia[I] ? " remedium alterum" : "");

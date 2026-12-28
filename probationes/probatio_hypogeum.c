@@ -254,7 +254,7 @@ _munera_iudicare (
     redde NIHIL;
 }
 
-/* quot funguli et limi in quoque cubiculo; loca */
+/* quot fungi et limi in quoque cubiculo; loca */
 interior constans character*
 _incolas_iudicare (
            constans Hypogeum* s,
@@ -262,13 +262,13 @@ _incolas_iudicare (
     constans HypogeumIncolae* incolae)
 {
     b32 visa[IV];
-    s32 funguli[IX];
+    s32 fungi[IX];
     s32 limi[IX];
     s32 soli[IX];
     s32 k;
     s32 n;
 
-    memset(funguli, ZEPHYRUM, magnitudo(funguli));
+    memset(fungi, ZEPHYRUM, magnitudo(fungi));
     memset(limi, ZEPHYRUM, magnitudo(limi));
     memset(soli, ZEPHYRUM, magnitudo(soli));
     per (k = ZEPHYRUM; k < incolae->numerus; k++)
@@ -288,7 +288,7 @@ _incolas_iudicare (
         }
         alioquin
         {
-            funguli[c]++;
+            fungi[c]++;
             soli[c] += i->duorum ? ZEPHYRUM : I;
         }
         si (i->genus == HYPOGEUM_LIMUS && i->duorum)
@@ -314,7 +314,7 @@ _incolas_iudicare (
             s32 d_x = incolae->incolae[n].x - i->x;
             s32 d_z = incolae->incolae[n].z - i->z;
 
-            si (d_x * d_x + d_z * d_z < m->spatium * m->spatium
+            si (   d_x * d_x + d_z * d_z < m->spatium * m->spatium
                 && incolae->incolae[n].cubiculum == c)
             {
                 redde "incola in incola";
@@ -347,8 +347,8 @@ _incolas_iudicare (
             && n < s->cubiculorum - V; n++)
         {
             si (   !visa[n]
-                && m->communia[n].funguli == funguli[k]
-                && m->communia[n].limi    == limi[k])
+                && m->communia[n].fungi == fungi[k]
+                && m->communia[n].limi  == limi[k])
             {
                 visa[n]  = VERUM;
                 p        = &m->communia[n];
@@ -358,14 +358,14 @@ _incolas_iudicare (
         {
             perge;
         }
-        si (!p || p->funguli != funguli[k] || p->limi != limi[k])
+        si (!p || p->fungi != fungi[k] || p->limi != limi[k])
         {
             redde "portio cubiculi";
         }
-        si (soli[k] != (funguli[k] < m->funguli_soli ? funguli[k]
-                : m->funguli_soli))
+        si (soli[k] != (fungi[k] < m->fungi_soli ? fungi[k]
+                : m->fungi_soli))
         {
-            redde "funguli uni lusori";
+            redde "fungi uni lusori";
         }
     }
     redde NIHIL;
@@ -453,18 +453,18 @@ interior vacuum
 _sectio_mille (
     CredoContextus* c)
 {
-         HypogeumMores mores = hypogeum_mores_ordinarii();
-       HypogeumIncolae incolae;
-              Hypogeum solum;
+         HypogeumMores  mores = hypogeum_mores_ordinarii();
+       HypogeumIncolae  incolae;
+              Hypogeum  solum;
     constans character* causa;
              character  textus[CCLVI];
                    s32  cubicula[X];
-                   s32  conatus_soli      = ZEPHYRUM;
-                   s32  conatus_incolarum = ZEPHYRUM;
-                   s32  pravi             = ZEPHYRUM;
-                   s32  victi             = ZEPHYRUM;
-                   s32  remedia           = ZEPHYRUM;
-                   i64  summa             = I;
+                   s32  conatus_soli       = ZEPHYRUM;
+                   s32  conatus_incolarum  = ZEPHYRUM;
+                   s32  pravi              = ZEPHYRUM;
+                   s32  victi              = ZEPHYRUM;
+                   s32  remedia            = ZEPHYRUM;
+                   i64  summa              = I;
                    s32  k;
                    s32  n;
 
@@ -483,7 +483,7 @@ _sectio_mille (
         si (!causa)  causa = _ostia_iudicare(&solum);
         si (!causa)  causa = _munera_iudicare(&solum);
         si (!causa)  causa = _incolas_iudicare(&solum, &mores,
-            &incolae);
+                         &incolae);
         si (causa)
         {
             si (pravi < V)
@@ -507,8 +507,8 @@ _sectio_mille (
             remedia  += i->remedia[ZEPHYRUM] ? I : ZEPHYRUM;
             remedia  += i->remedia[I] ? I : ZEPHYRUM;
         }
-        summa  = _structuram_addere(summa, &solum);
-        summa  = _incolas_addere(summa, &incolae);
+        summa = _structuram_addere(summa, &solum);
+        summa = _incolas_addere(summa, &incolae);
     }
     CREDO_AEQUALIS_S32(pravi, ZEPHYRUM);
     imprimere("cubicula VII %d, VIII %d, IX %d; conatus maximi: solum "
@@ -539,7 +539,7 @@ _sectio_iterum (
 {
       HypogeumMores mores = hypogeum_mores_ordinarii();
     HypogeumIncolae primi;
-    HypogeumIncolae iidem;
+    HypogeumIncolae pares;
     HypogeumIncolae alteri;
            Hypogeum solum;
            Hypogeum idem;
@@ -556,13 +556,13 @@ _sectio_iterum (
         /* memoria prior diversa: nullus campus non scriptus */
         memset(&solum, ZEPHYRUM, magnitudo(solum));
         memset(&idem, 0x5A, magnitudo(idem));
-        memset(&iidem, 0x5A, magnitudo(iidem));
+        memset(&pares, 0x5A, magnitudo(pares));
         (vacuum)_solum_facere(k, &solum);
         (vacuum)_solum_facere(k, &idem);
         ante = solum;
         (vacuum)hypogeum_incolas_distribuere(&solum, &mores, I, &primi,
             NIHIL);
-        (vacuum)hypogeum_incolas_distribuere(&idem, &mores, I, &iidem,
+        (vacuum)hypogeum_incolas_distribuere(&idem, &mores, I, &pares,
             NIHIL);
         (vacuum)hypogeum_incolas_distribuere(&solum, &mores, II,
             &alteri, NIHIL);
@@ -571,7 +571,7 @@ _sectio_iterum (
             || _structuram_addere(I, &solum)
                 != _structuram_addere(I, &ante)
             || memcmp(&solum, &ante, magnitudo(solum)) != ZEPHYRUM
-            || _incolas_addere(I, &primi) != _incolas_addere(I, &iidem))
+            || _incolas_addere(I, &primi) != _incolas_addere(I, &pares))
         {
             dissimilia++;
         }
@@ -591,9 +591,9 @@ _sectio_iterum (
 
         (vacuum)hypogeum_struere(k, V, -II, I, &solum, NIHIL);
         (vacuum)hypogeum_struere(k, -II, V, I, &idem, NIHIL);
-        idem.castellum_x  = solum.castellum_x;
-        idem.castellum_z  = solum.castellum_z;
-        a                 = _structuram_addere(I, &solum);
+        idem.castellum_x = solum.castellum_x;
+        idem.castellum_z = solum.castellum_z;
+        a = _structuram_addere(I, &solum);
         vicina += a != _structuram_addere(I, &idem) ? I : ZEPHYRUM;
         (vacuum)hypogeum_struere(k, V, -II, II, &idem, NIHIL);
         idem.profunditas = I;
@@ -610,21 +610,21 @@ _sectio_mores (
     HypogeumIncolae priores;
     HypogeumIncolae incolae;
            Hypogeum solum;
-                s32 pravi         = ZEPHYRUM;
-                s32 eadem_loca    = ZEPHYRUM;
-                s32 omnia         = ZEPHYRUM;
+                s32 pravi       = ZEPHYRUM;
+                s32 eadem_loca  = ZEPHYRUM;
+                s32 omnia       = ZEPHYRUM;
                 s32 k;
                 s32 n;
 
     (vacuum)c;
     CREDO_GRADUS("mores mutati distributionem mutant");
-    mores.vestibulum.funguli      = VIII;
-    mores.clavis.limi             = II;
-    mores.trochlea.funguli        = I;
-    mores.communia[ZEPHYRUM].limi = I;
-    mores.funguli_soli            = V;
-    mores.margo                   = I;
-    mores.spatium_ostii           = II;
+    mores.vestibulum.fungi         = VIII;
+    mores.clavis.limi              = II;
+    mores.trochlea.fungi           = I;
+    mores.communia[ZEPHYRUM].limi  = I;
+    mores.fungi_soli               = V;
+    mores.margo                    = I;
+    mores.spatium_ostii            = II;
     per (k = ZEPHYRUM; k < CC; k++)
     {
         si (   !_solum_facere(k, &solum)
@@ -671,12 +671,12 @@ _sectio_mores (
     CREDO_AEQUALIS_S32(omnia, ZEPHYRUM);
 
     CREDO_GRADUS("maximi mores capiuntur");
-    mores = hypogeum_mores_ordinarii();
-    mores.vestibulum.funguli  = HYPOGEUM_FUNGULI_MAXIMI;
-    mores.vestibulum.limi     = HYPOGEUM_LIMI_MAXIMI;
-    mores.clavis              = mores.vestibulum;
-    mores.demersum            = mores.vestibulum;
-    mores.trochlea            = mores.vestibulum;
+    mores                   = hypogeum_mores_ordinarii();
+    mores.vestibulum.fungi  = HYPOGEUM_FUNGI_MAXIMI;
+    mores.vestibulum.limi   = HYPOGEUM_LIMI_MAXIMI;
+    mores.clavis            = mores.vestibulum;
+    mores.demersum          = mores.vestibulum;
+    mores.trochlea          = mores.vestibulum;
     per (n = ZEPHYRUM; n < HYPOGEUM_COMMUNIA_MAXIMA; n++)
     {
         mores.communia[n] = mores.vestibulum;

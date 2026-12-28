@@ -281,6 +281,8 @@ declare -a SOURCE_FILES=(
     "lib/http2_forma.c"
     "lib/http2_nexus.c"
     "lib/http_vocatio.c"
+    "lib/hypogeum.c"
+    "lib/hypogeum_constitutio.c"
     "lib/ianua.c"
     "lib/icones.c"
     "lib/imago.c"
