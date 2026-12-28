@@ -5,6 +5,8 @@
 #include "genitor_acer.h"
 #include "genitor_betula.h"
 #include "genitor_conifera.h"
+#include "genitor_culmus.h"
+#include "genitor_frutex.h"
 
 /* forma una luteae (aetate provecta) SUPER SAXUM nata est */
 #define FORMA_IN_SAXO    VII
@@ -132,6 +134,75 @@ _pinum_aptare (
     redde mensurae.radius_trunci;
 }
 
+interior f32
+_abietem_aptare (
+    ArboretumForma* f)
+{
+    GenitorConiferaMensurae mensurae;
+
+    _ponere(f, "aetas", f->aetas);
+    _ponere(f, "apertura", f->apertura);
+    genitor_abies_mensurae(&f->petitio, &mensurae);
+    redde mensurae.radius_trunci;
+}
+
+/* abies supra limitem silvae: gradus primus arbor curva quae vexillum
+ * fert, secundus tapes humilis quem persona transit */
+interior f32
+_abietem_curvam_aptare (
+    ArboretumForma* f)
+{
+    GenitorConiferaMensurae mensurae;
+
+    f->ventosa = VERUM;
+    _ponere(f, "aetas", 0.35f + 0.5f * f->aetas);
+    _ponere(f, "apertura", 1.0f);
+    _ponere(f, "ventus", 1.0f - 0.4f * f->aetas);
+    genitor_abies_mensurae(&f->petitio, &mensurae);
+    redde f->aetas < 0.5f ? 0.0f : mensurae.radius_trunci;
+}
+
+interior f32
+_ammophilam_aptare (
+    ArboretumForma* f)
+{
+    f->ventosa = VERUM;
+    _ponere(f, "altitudo", 0.8f + 0.5f * f->aetas);
+    _ponere(f, "folia", 34.0f + 26.0f * f->aetas);
+    _ponere(f, "diffusio", 1.2f + 0.8f * f->aetas);
+    _ponere(f, "ventus", 0.45f);
+    redde 0.0f;
+}
+
+interior f32
+_typham_aptare (
+    ArboretumForma* f)
+{
+    _ponere(f, "altitudo", 0.8f + 0.35f * f->aetas);
+    _ponere(f, "folia", 26.0f + 20.0f * f->aetas);
+    _ponere(f, "diffusio", 1.4f + 0.9f * f->aetas);
+    redde 0.0f;
+}
+
+/* frutex prati et ripae */
+interior f32
+_vaccinium_aptare (
+    ArboretumForma* f)
+{
+    _ponere(f, "statura", 0.45f + 0.5f * f->aetas);
+    redde 0.0f;
+}
+
+/* tapes montanus */
+interior f32
+_vaccinium_montanum_aptare (
+    ArboretumForma* f)
+{
+    _ponere(f, "statura", 0.22f * f->aetas);
+    _ponere(f, "latitudo", 1.0f + 0.5f * f->aetas);
+    redde 0.0f;
+}
+
 
 /* ==================================================
  * Tabula
@@ -147,6 +218,8 @@ _pinum_aptare (
     TERRENUM_CRESCIT_DOMINANS, 0.0f }
 #define PARS(f, n)     { TERRENUM_FORMULA_##f, \
     TERRENUM_CRESCIT_PARS, n }
+#define COPIA(f, n)    { TERRENUM_FORMULA_##f, \
+    TERRENUM_CRESCIT_COPIA, n }
 
 constans ArboretumSpecies AMBULATOR_SPECIES[] = {
     /* PINUS STROBUS: solum siccum, loca humilia et aperta */
@@ -215,7 +288,79 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
           PARS(PRATUM, 0.10f), PARS(SAXETUM, 0.40f),
           PARS(SILVA_ALTA, 0.40f), PARS(ULIGO, 0.50f) } },
       genitor_betula_lutea, X, I, XLI, VII,
-      { 0.0f, 0.0f }, _luteam_aptare }
+      { 0.0f, 0.0f }, _luteam_aptare },
+
+    /* ABIES BALSAMEA: cum picea in silva montana, rara infra */
+    { { "abies", "picea",
+        FALSUM, FALSUM, VERUM, 0, FALSUM,
+        0, 0, 70.0f, -0.4f, 0.4f,
+        0.5f, 0.2f, 0.3f, 0.2f, 0.0f,
+        0.0f, 0.0f,
+        0.0f, 0.15f,
+        { PARS(SILVA_ALTA, 0.65f), PARS(PINETUM, 0.2f),
+          PARS(LUCUS, 0.2f), PARS(ULIGO, 0.3f) } },
+      genitor_abies, VIII, II, XLVII, XIX,
+      { 0.0f, 0.0f }, _abietem_aptare },
+
+    /* eadem vento curvata: insulae humiles in prato alpino */
+    { { "abies_curva", NIHIL,
+        FALSUM, FALSUM, FALSUM, 0, FALSUM,
+        0, 0, 26.0f, -0.1f, 0.6f,
+        1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f,
+        0.0f, 0.0f,
+        { COPIA(ALPINA, 0.16f), COPIA(RUPES, 0.03f) } },
+      genitor_abies, VIII, I, XXXI, V,
+      { 0.0f, 0.0f }, _abietem_curvam_aptare },
+
+    /* AMMOPHILA: harena sicca litoris, in caespitibus */
+    { { "ammophila", NIHIL,
+        FALSUM, VERUM, FALSUM, 0, FALSUM,
+        0, 0, 18.0f, -0.35f, 0.45f,
+        1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.7f, 200.0f,
+        0.0f, 0.0f,
+        { COPIA(LITUS, 0.42f) } },
+      genitor_ammophila, VI, I, XXIX, III,
+      { 0.0f, 0.0f }, _ammophilam_aptare },
+
+    /* TYPHA: in vado et in ora aquae dulcis */
+    { { "typha", NIHIL,
+        FALSUM, VERUM, FALSUM, 0, FALSUM,
+        0, 0, 20.0f, -0.4f, 0.4f,
+        1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        -0.7f, 0.25f,
+        0.0f, 0.0f,
+        { COPIA(PALUS, 0.45f), COPIA(HARUNDINETUM, 0.3f),
+          COPIA(STAGNUM, 0.35f), COPIA(ULIGO, 0.4f),
+          COPIA(PRATUM, 0.2f) } },
+      genitor_typha, VI, I, XXIII, IX,
+      { 0.0f, 0.0f }, _typham_aptare },
+
+    /* VACCINIUM: frutex prati, oras silvae et paludis amat */
+    { { "vaccinium", NIHIL,
+        VERUM, VERUM, FALSUM, 0, FALSUM,
+        0, 0, 25.0f, -0.4f, 0.4f,
+        1.0f, 0.0f, 0.0f, 0.5f, 0.0f,
+        0.3f, 200.0f,
+        0.0f, 0.0f,
+        { COPIA(PRATUM, 0.06f), COPIA(PALUS, 0.08f),
+          COPIA(ULIGO, 0.12f), COPIA(TUMULUS, 0.12f),
+          COPIA(PINETUM, 0.02f) } },
+      genitor_vaccinium, VI, I, XXXVII, XV,
+      { 0.0f, 0.0f }, _vaccinium_aptare },
+
+    /* idem humile: tapes inter saxa montis */
+    { { "vaccinium_montanum", NIHIL,
+        VERUM, VERUM, FALSUM, 0, FALSUM,
+        0, 0, 22.0f, -0.4f, 0.4f,
+        1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.5f, 200.0f,
+        0.0f, 0.0f,
+        { COPIA(ALPINA, 0.22f), COPIA(SAXETUM, 0.08f),
+          COPIA(RUPES, 0.05f), COPIA(SILVA_ALTA, 0.04f) } },
+      genitor_vaccinium, VI, I, XLI, XXV,
+      { 0.0f, 0.0f }, _vaccinium_montanum_aptare }
 };
 
 constans i32 AMBULATOR_SPECIERUM = (i32)(magnitudo(AMBULATOR_SPECIES)

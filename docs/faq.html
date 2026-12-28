@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2214 questions in 536 units · quomodo 1193 · quid 321 · cur 306 · possumne 394</p>
+<p class="nota">2215 questions in 536 units · quomodo 1194 · quid 321 · cur 306 · possumne 394</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -46,7 +46,7 @@
 <li><a href="#anulus">anulus</a> <span class="nota">8</span></li>
 <li><a href="#apns">apns</a> <span class="nota">2</span></li>
 <li><a href="#apns_mittens">apns_mittens</a> <span class="nota">3</span></li>
-<li><a href="#arboretum">arboretum</a> <span class="nota">6</span></li>
+<li><a href="#arboretum">arboretum</a> <span class="nota">7</span></li>
 <li><a href="#arca">arca</a> <span class="nota">4</span></li>
 <li><a href="#arca_anulus">arca_anulus</a> <span class="nota">3</span></li>
 <li><a href="#arca_forma">arca_forma</a> <span class="nota">3</span></li>
@@ -929,6 +929,8 @@
 <div class="responsum">Append one entry to the game's ArboretumSpecies table: name, generator, number of ages, seasons, and where it grows. Its place in the table is its number, so add at the end. The table goes to arboretum_initiare (models) and arboretum_regioni_dare (where they stand). The header arboretum.h has the steps.<br><span class="nota">symbolum <code>arboretum_initiare</code> <code>arboretum_regioni_dare</code> <code>ArboretumSpecies</code> <code>TerrenumSedes</code> · via <a href="../lib/ambulator_silva.c"><code>lib/ambulator_silva.c</code></a></span></div></li>
 <li id="arboretum-6"><span class="status">possumne</span>can I plant grass, heath or reeds outside the forest?
 <div class="responsum">Yes. Give the species a seat with TERRENUM_CRESCIT_COPIA and the share of open cells it fills. aqua_supra and aqua_infra limit it by height over the water; negative values let it stand in the shallows. With truncus 0 the player walks through it.<br><span class="nota">symbolum <code>TERRENUM_CRESCIT_COPIA</code> <code>TerrenumSpecies</code></span></div></li>
+<li id="arboretum-7"><span class="status">quomodo</span>how do I make a plant that the wind has bent, all leaning one way?
+<div class="responsum">Set forma-&gt;ventosa = VERUM in the aptare function of its row. The tiles then turn the plant only a little from +x, the side generators bend towards. Without it every plant is turned at random.<br><span class="nota">symbolum <code>ArboretumForma</code> <code>ventosa</code> <code>ArboretumAptare</code> · via <a href="../lib/ambulator_silva.c"><code>lib/ambulator_silva.c</code></a></span></div></li>
 </ol>
 
 <h2 id="arca">arca</h2>
