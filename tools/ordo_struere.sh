@@ -42,7 +42,9 @@ _ordo_struere () {
             cl "@$opus/ordo.rsp" < /dev/null > "$opus/cl.txt" 2>&1
         else
             source tools/vexilla.sh
-            "${CC:-cc}" "${VEXILLA_C89[@]}" -Iinclude -Ilib -o "$opus/ordo" \
+            # CPATH, non vexilla radicum: vexilla_radices bin/aedilis
+            # poscit, quod ovum hoc nondum habet
+            CPATH=include:lib "${CC:-cc}" "${VEXILLA_C89[@]}" -o "$opus/ordo" \
                 tools/ordo.c "${fontes[@]}" > "$opus/cl.txt" 2>&1
         fi
     ) < /dev/null

@@ -7,7 +7,25 @@ rem
 rem   tools\windows\ambitus.bat cl -nologo ...
 rem
 rem Sine argumentis: ambitum solum ponit (per 'call' ex alia plagula).
-rem Exitus: mandati ipsius | 2 = apparatus (Visual Studio deest)
+rem Exitus: mandati ipsius | 2 = apparatus (Visual Studio deest) aut
+rem vexillum fluitans vetitum
+rem
+rem FLUITANTIA STRICTA (issues/00650): cl ex variabilibus CL et _CL_
+rem vexilla tacite addit. /arch (AVX2 et supra) instructa fusa
+rem permittit, /fp:fast et /fp:contract ea et ordinem alium poscunt -
+rem fructus ultimo bito differrent et digesta fixa domus caderent.
+rem Hic, ubi omnis aedificatio MSVC transit, recusantur.
+
+set "VETITA="
+rem "if defined", non "set CL 2>nul |": in ductu cmd spatium post nomen
+rem addit et variabilem "CL " quaerit - custos tacite taceret
+for %%v in (CL _CL_) do if defined %%v (
+    set %%v| findstr /i /b "%%v=" | findstr /i /r /c:"[-/;]arch[:;]" /c:"fp[:;]fast" /c:"fp[:;]contract" >nul && set "VETITA=%%v"
+)
+if defined VETITA (
+    echo ambitus: variabilis %VETITA% vexillum fluitans vetitum fert ^(/arch, /fp:fast, /fp:contract^) - vide issues/00650 1>&2
+    exit /b 2
+)
 
 set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
 if not exist "%VSWHERE%" (

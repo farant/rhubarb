@@ -50,7 +50,7 @@ bin/aedilis "$FONS" --varians windows --partes \
     exit 2
 }
 RADICES="$(bin/aedilis --radices | tr -d '\r' | sed 's|^|/I|' | tr '\n' ' ')"
-VEXILLA="/nologo /TC /W3 /we4013 /O2 /D_CRT_SECURE_NO_WARNINGS $RADICES"
+VEXILLA="/nologo /TC /W3 /we4013 /O2 /fp:precise /D_CRT_SECURE_NO_WARNINGS $RADICES"
 
 cl_currere () {
     # $1 = titulus gradus, $2 = plagula responsi

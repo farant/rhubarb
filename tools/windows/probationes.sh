@@ -127,10 +127,14 @@ xargs -P "$OPERARII" -I{} bash -c 'clausura_una {}' < "$EX/electae.txt"
 RADICES="$(bin/aedilis --radices | tr -d '\r' | sed 's|^|/I|' | tr '\n' ' ')"
 # /O2: par cum compile_tests.sh (-O2); sine eo probationes graves
 # (cellae, extensio) sub VIII operariis terminum superabant.
-VEXILLA_COMMUNIA="/nologo /W3 /we4013 /O2 /D_CRT_SECURE_NO_WARNINGS $RADICES"
+# /fp:precise: par cum -ffp-contract=off (tools/vexilla.sh) - 'a * b + c'
+# bis rotundatur. NUMQUAM addenda: /arch:AVX2 et supra, /fp:fast,
+# /fp:contract (instructa fusa; digesta fluitantia fixa caderent).
+# Porta: tools/vexilla_fumus.sh X; ratio: issues/00650.
+VEXILLA_COMMUNIA="/nologo /W3 /we4013 /O2 /fp:precise /D_CRT_SECURE_NO_WARNINGS $RADICES"
 VEXILLA="/TC $VEXILLA_COMMUNIA"
 VEXILLA_PROBATIONIS="$VEXILLA_COMMUNIA"   # sine /TC: vide gradum IV
-VEXILLA_VENDITA="/nologo /TC /W0 /O2 /D_CRT_SECURE_NO_WARNINGS /DBR_ENABLE_INTRINSICS=1 /DSQLITE_ENABLE_FTS5 /DSQLITE_THREADSAFE=0 /DSQLITE_DQS=0 /DSQLITE_DEFAULT_MEMSTATUS=0 /DSQLITE_OMIT_LOAD_EXTENSION /DSQLITE_OMIT_DEPRECATED /DSQLITE_DEFAULT_WAL_SYNCHRONOUS=1 /Ivendor"
+VEXILLA_VENDITA="/nologo /TC /W0 /O2 /fp:precise /D_CRT_SECURE_NO_WARNINGS /DBR_ENABLE_INTRINSICS=1 /DSQLITE_ENABLE_FTS5 /DSQLITE_THREADSAFE=0 /DSQLITE_DQS=0 /DSQLITE_DEFAULT_MEMSTATUS=0 /DSQLITE_OMIT_LOAD_EXTENSION /DSQLITE_OMIT_DEPRECATED /DSQLITE_DEFAULT_WAL_SYNCHRONOUS=1 /Ivendor"
 
 # ---- III. fontes clausurarum semel ------------------------------------
 # lib/x.c -> obi/lib/x.obj ; gesta/fontes/y.c -> obi/gesta__fontes/y.obj

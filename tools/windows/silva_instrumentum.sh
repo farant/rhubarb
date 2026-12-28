@@ -38,7 +38,7 @@ mkdir -p "$OBI"
 RSP="$EX/$TITULUS.rsp"
 
 {
-    echo "/nologo /TC /W3 /we4013 /MP /D_CRT_SECURE_NO_WARNINGS"
+    echo "/nologo /TC /W3 /we4013 /fp:precise /MP /D_CRT_SECURE_NO_WARNINGS"
     echo "/Iinclude /Isilva/fontes /Imateria/fontes /Isilva/instrumenta"
     echo "/Fo$OBI/ /Fe$EX/$TITULUS.exe"
     echo "$PRINCIPALE"

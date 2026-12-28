@@ -430,6 +430,9 @@ nomen structura {
     constans Statua* statua;
                 f32  truncus;    /* 0: corpus transit (gramen,
                                   * frutex); negativus recusatur */
+                b32 ventosa;    /* vento figurata: latus tutum (+x)
+                                  * ubique fere eodem spectat.
+                                  * FALSUM: gyrus quilibet */
 } TerrenumArborisForma;
 
 #define TERRENUM_TESSERAE_ARBORES_MAXIMAE  XVI

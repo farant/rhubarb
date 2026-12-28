@@ -8,8 +8,8 @@
 #include "piscina.h"
 
 #define LATUS          CCC
-#define AUREUS_CURSUUM  CCII
-#define AUREUS_SUMMA    528105245u
+#define AUREUS_CURSUUM  CXCII
+#define AUREUS_SUMMA    2693293869u
 
 nomen structura {
      OrbisMundus  mundus;

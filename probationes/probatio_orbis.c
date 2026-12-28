@@ -8,15 +8,16 @@
 
 #define AREA  M       /* cellae per latus areae scrutatae */
 #define SALTUS XX
+#include <stdio.h>
 #include <string.h>
-#define AUREUS_SUMMA_PLAGAE  61257018u
-#define AUREUS_SUMMA_UMORIS  4031582113u
+#define AUREUS_SUMMA_PLAGAE  61261434u
+#define AUREUS_SUMMA_UMORIS  3924400687u
 #define AUREUS_SUMMA_CALORIS 2930946403u
-#define AUREUS_LACUUM       XXI
-#define AUREUS_AREA         40904
-#define AUREUS_SUMMA_AREAE  9717108u
-#define AUREUS_SUMMA_AQUAE  3616036546u
-#define AUREUS_SUMMA_FLUXUS 63269917u
+#define AUREUS_LACUUM       XVII
+#define AUREUS_AREA         40935
+#define AUREUS_SUMMA_AREAE  9727820u
+#define AUREUS_SUMMA_AQUAE  3428761671u
+#define AUREUS_SUMMA_FLUXUS 63266076u
 
 nomen structura {
     s32 summa;      /* altitudo summa, unitates */
@@ -531,6 +532,36 @@ _vicina_cum_aqua (
     redde FALSUM;
 }
 
+/* solum in finibus cellae siccae k aquam librae  tenet: ad
+ * nullam vicinam aqua inferiore solum medium plus quam
+ * ORBIS_AQUAE_INFRA sub ea iacet */
+interior b32
+_terra_tenet (
+    constans OrbisAqua* a,
+                   s32  k,
+                   s32  fons)
+{
+    s32 x;
+    s32 z;
+
+    per (z = k / a->latus - I; z <= k / a->latus + I; z++)
+    {
+        per (x = k % a->latus - I; x <= k % a->latus + I; x++)
+        {
+            s32 q = z * a->latus + x;
+
+            si (   x >= ZEPHYRUM && z >= ZEPHYRUM && x < a->latus
+                && z < a->latus && q != k && a->aqua[q] < fons
+                && (a->altitudo[k] + a->altitudo[q]) / II
+                    < fons - ORBIS_AQUAE_INFRA)
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    redde VERUM;
+}
+
 interior vacuum
 _sectio_libra (
     CredoContextus* c)
@@ -615,7 +646,8 @@ _sectio_libra (
 
         plana = ORBIS_AQUA_NULLA;
         si (   d              >= I && d <= ORBIS_AQUAE_ORA
-            && a->altitudo[k] >= fons - ORBIS_AQUAE_INFRA)
+            && a->altitudo[k] >= fons - ORBIS_AQUAE_INFRA
+            && _terra_tenet(a, k, fons))
         {
             plana = fons;
             orae++;
@@ -635,6 +667,8 @@ _sectio_libra (
             /* sola palus contigua aquam extra oram habet */
             paludes_udae++;
             mala_paludis += !palus ? I : ZEPHYRUM;
+            mala_paludis += !_terra_tenet(a, k, l->aqua[k])
+                ? I : ZEPHYRUM;
             mala_paludis += a->altitudo[k] < l->aqua[k]
                 - ORBIS_AQUAE_INFRA ? I : ZEPHYRUM;
             mala_paludis += a->altitudo[k] > l->aqua[k]
@@ -705,6 +739,128 @@ _sectio_libra (
     CREDO_NIHIL(orbis_libram_computare(c->piscina, NIHIL, s));
     CREDO_VERUM(orbis_librae_in(NIHIL, 3.0f, 4.0f) == 0.0f);
     CREDO_VERUM(orbis_aquae_planae_in(NIHIL, 3.0f, 4.0f) == 0.0f);
+}
+
+/* AQUA PENDENS: cella cum aqua plana supra vicinam siccam */
+nomen structura {
+    s32 udae;            /* cellae terrae cum aqua */
+    s32 corporum;        /* pendentes in corpore */
+    s32 orae;            /* pendentes in ora aut palude */
+    s32 rectae;          /* pendentes per latus commune (non angulum) */
+    s32 fines;           /* solum in fine communi sub aqua */
+    s32 maxima;          /* unitates */
+} NumeriPendentes;
+
+interior NumeriPendentes
+_pendentes_numerare (
+     constans OrbisAqua* a,
+    constans OrbisLibra* l,
+                    s32  limen)
+{
+    NumeriPendentes n;
+                s32 k;
+
+    n.udae      = ZEPHYRUM;
+    n.corporum  = ZEPHYRUM;
+    n.orae      = ZEPHYRUM;
+    n.rectae    = ZEPHYRUM;
+    n.fines     = ZEPHYRUM;
+    n.maxima    = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < l->latus * l->latus; k++)
+    {
+        s32 c_x     = k % l->latus;
+        s32 c_z     = k / l->latus;
+        s32 peior   = ZEPHYRUM;
+        s32 rectus  = ZEPHYRUM;
+        s32 finis   = ZEPHYRUM;
+        s32 v;
+
+        si (   l->aqua[k]  == ORBIS_AQUA_NULLA
+            || a->lacus[k] == ORBIS_MARE)
+        {
+            perge;
+        }
+        n.udae++;
+        per (v = ZEPHYRUM; v < IX; v++)
+        {
+            s32 v_x  = c_x + v % III - I;
+            s32 v_z  = c_z + v / III - I;
+            s32 q    = v_z * l->latus + v_x;
+            s32 casura;
+
+            si (   v_x < ZEPHYRUM || v_z < ZEPHYRUM || v_x >= l->latus
+                || v_z >= l->latus || l->aqua[q] != ORBIS_AQUA_NULLA)
+            {
+                perge;
+            }
+            casura  = l->aqua[k] - a->altitudo[q];
+            peior   = casura > peior ? casura : peior;
+            casura  = l->aqua[k] - (a->altitudo[k] + a->altitudo[q])
+                / II;
+            finis   = casura > finis ? casura : finis;
+            casura  = l->aqua[k] - a->altitudo[q];
+            si (v % II == I && casura > rectus)
+            {
+                rectus = casura;
+            }
+        }
+        si (peior > limen)
+        {
+            si (_corpus_aquae(a, k))
+            {
+                n.corporum++;
+            }
+            alioquin
+            {
+                n.orae++;
+            }
+        }
+        n.fines   += finis > limen ? I : ZEPHYRUM;
+        n.rectae  += rectus > limen ? I : ZEPHYRUM;
+        n.maxima = peior / FIXUS_UNUM > n.maxima ? peior / FIXUS_UNUM
+            : n.maxima;
+    }
+    redde n;
+}
+
+interior vacuum
+_sectio_pendens (
+    CredoContextus* c)
+{
+        OrbisMundus  o = orbis_mundus(VII);
+          OrbisAqua* a;
+         OrbisSolum* s;
+         OrbisLibra* l;
+    NumeriPendentes  n;
+                s32  k;
+
+    o.formula.insulae_latus = CCLVI;
+    a = orbis_aquam_computare(c->piscina, &o, -CXXVIII, -CXXVIII,
+        CCLVI);
+    s = orbis_solum_computare(c->piscina, &o, a);
+    l = orbis_libram_computare(c->piscina, a, s);
+    CREDO_NECESSE(a != NIHIL && s != NIHIL && l != NIHIL);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        hic_manens constans s32 LIMINA[III] = { 4, 1, 0 };
+
+        n = _pendentes_numerare(a, l, LIMINA[k] * FIXUS_UNUM
+            + FIXUS_UNUM / II);
+        imprimere("    supra %d.5: udae %d, corporum %d, orae %d,"
+            " per latus %d, in fine %d, maxima %d\n",
+            (integer)LIMINA[k],
+            (integer)n.udae, (integer)n.corporum, (integer)n.orae,
+            (integer)n.rectae, (integer)n.fines,
+            (integer)n.maxima);
+        /* ante regulam: 966 in corporibus, 708 in oris */
+        CREDO_AEQUALIS_S32(n.corporum, ZEPHYRUM);
+        si (k < II)
+        {
+            CREDO_AEQUALIS_S32(n.fines, ZEPHYRUM);
+        }
+        CREDO_MINOR_S32(n.maxima, IV);
+    }
+    CREDO_MAIOR_S32(n.udae, M);
 }
 
 interior vacuum
@@ -1057,6 +1213,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "tegula", _sectio_tegula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "solum", _sectio_solum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "pendens", _sectio_pendens, NIHIL, NIHIL, NIHIL, NIHIL },
     { "insula", _sectio_insula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "libra", _sectio_libra, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

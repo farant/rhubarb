@@ -13,10 +13,12 @@
 #                      unused-result - SOLUM sub optimizatione dat.
 #                      Sine eo percursus viridis erat et CC
 #                      probationes non aedificabantur)
+#   -ffp-contract=off (ut tools/vexilla.sh: 'a * b + c' bis rotundatur;
+#                      issues/00650)
 # Fractae in TSV; comparatio contra pinnas HOSPITIS fit.
 set -u
 
-FLAGS="-std=c89 -O2 -pedantic -Wall -Wextra -Werror -Wconversion -Wsign-conversion -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wwrite-strings -Wno-long-long -Wno-overlength-strings -Wno-type-limits -Iinclude -Igesta/fontes -Isilva/amalgama -Ixml/fontes -Imateria/fontes -Icrusta/fontes -Imd/fontes -Ihtml/fontes"
+FLAGS="-std=c89 -O2 -pedantic -Wall -Wextra -Werror -Wconversion -Wsign-conversion -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wwrite-strings -Wno-long-long -Wno-overlength-strings -Wno-type-limits -ffp-contract=off -Iinclude -Igesta/fontes -Isilva/amalgama -Ixml/fontes -Imateria/fontes -Icrusta/fontes -Imd/fontes -Ihtml/fontes"
 SUMMA=/ex/percursus_summa.tsv
 : > "$SUMMA"
 mkdir -p /ex/errores

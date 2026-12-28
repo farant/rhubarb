@@ -129,7 +129,7 @@ gramen_copia (
     {
         redde 0.0f;
     }
-    c = _copia_loci(altitudo - regio->aqua, clivus);
+    c = _copia_loci(altitudo - terrenum_aqua_loci(regio, x, z), clivus);
     si (c <= 0.0f)
     {
         redde 0.0f;
@@ -308,7 +308,8 @@ _percurrere (
             h    = terrenum_faciei_altitudo(a[ZEPHYRUM], a[I],
                 a[m + I], a[m], fx - (f32)cx, f_z - (f32)c_z,
                 &g_x, &g_z);
-            copia = _copia_loci(h - o->regio->aqua,
+            /* aqua LOCI: in lacu et flumine nullum gramen */
+            copia = _copia_loci(h - terrenum_aqua_loci(o->regio, x, z),
                 (f32)sqrt((f64)(g_x * g_x + g_z * g_z)) / o->passus);
             si (copia <= 0.0f)
             {
