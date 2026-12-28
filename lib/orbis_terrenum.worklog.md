@@ -10,3 +10,9 @@
   the same.
 - The biome weights reach the terrain by index: ORBIS_PLAGA_* is the
   position in the TERRENUM_LOCI_MAXIMI array.
+
+## 2026-12-28 rivers
+
+- The region's height, water level and smooth level now include the
+  rivers (orbis_alveus). `libra` is computed first and then edited by
+  orbis_alveos_parare, so the walker's level texture has the cuts too.

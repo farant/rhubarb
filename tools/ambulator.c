@@ -117,7 +117,8 @@
  * -pulvis N      PULVIS SUB PEDIBUS: I (ordinarium) glebae parvae
  *                surgunt ubi persona ambulat, currit, descendit aut
  *                icit - pulvis coloris soli, nix hieme, guttae in
- *                vado; 0 nullus.
+ *                vado; et nebula cum guttis ad lapsus fluminum; 0
+ *                nullus.
  * -cadentia N    RES CADENTES: I (ordinarium) nix hieme cadit et
  *                folia autumno ex arboribus latifoliis; in arca
  *                circa personam vivunt et eam sequuntur; 0 nullae.
@@ -264,6 +265,7 @@
 #include "terrenum_tesserae.h"
 #include "terrenum_longinqua.h"
 #include "terrenum_vivum.h"
+#include "orbis_taenia.h"
 #include "orbis_terrenum.h"
 #include "granitum_superficies.h"
 #include "genitor.h"
@@ -290,6 +292,7 @@
 #include "ambulator_constitutio.h"
 #include "arboretum.h"
 #include "cadentia_viva.h"
+#include "aspergo.h"
 #include "pulvis_mundus.h"
 #include "aura.h"
 #include "aura_lux.h"
@@ -545,6 +548,10 @@ nomen structura {
       /* LACUS (orbis-spec gradus IV d): libra aquae per locum; cum
        * -orbis sola. Textura librarum pictori semel fit */
       constans OrbisLibra* orbis_libra;      /* aut NIHIL */
+   constans OrbisTerrenum* orbis;            /* aut NIHIL */
+             PictrixCopia  fluminum_vertices;
+             PictrixCopia  fluminum_indices;
+                      i32  fluminum_indicum;
            PictrixTextura  aquae_librae;
                       f32  aquae_maris;
                       f32  transitus;      /* ora foraminis; 0 dura */
@@ -557,6 +564,8 @@ nomen structura {
     /* castellum iussum, situs terrae infinitae, situs longinqui */
        AmbulatorCastella castella;
                   Pulvis pulvis;             /* sub pedibus */
+                 Aspergo aspergo;            /* lapsuum fluminum */
+             StatuaVapor vapores[ASPERGO_MAXIMA];
            TerrenumRegio pulveris_regio;     /* color soli */
                      b32 pulveris_regio_valet;
             CadentiaViva cadentia;           /* nix, pluvia, folia */
@@ -2551,6 +2560,78 @@ _castella_curare (
 /* distantia qua caligo horizontis LXIII centesimas tollit */
 #define HORIZONTIS_CALIGO    6000.0f
 
+/* lapsus fluminum aspergini fontes dare; cum processu vivunt ut
+ * insula */
+interior vacuum
+_lapsus_parare (
+    Cursus* cursus)
+{
+            i32 numerus = orbis_lapsus_legere(cursus->orbis->flumina,
+                NIHIL, ZEPHYRUM);
+    OrbisLapsus* lapsus;
+    AspergoFons* fontes;
+            i32  k;
+
+    si (!cursus->aspergo.particulae || numerus == ZEPHYRUM)
+    {
+        redde;
+    }
+    lapsus = (OrbisLapsus*)piscina_conari_allocare(cursus->piscina,
+        (memoriae_index)numerus * magnitudo(OrbisLapsus));
+    fontes = (AspergoFons*)piscina_conari_allocare(cursus->piscina,
+        (memoriae_index)numerus * magnitudo(AspergoFons));
+    si (!lapsus || !fontes)
+    {
+        redde;
+    }
+    (vacuum)orbis_lapsus_legere(cursus->orbis->flumina, lapsus,
+        numerus);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        fontes[k].x          = lapsus[k].x;
+        fontes[k].y          = lapsus[k].y;
+        fontes[k].z          = lapsus[k].z;
+        fontes[k].fluxus_x   = lapsus[k].fluxus_x;
+        fontes[k].fluxus_z   = lapsus[k].fluxus_z;
+        fontes[k].latitudo   = lapsus[k].latitudo;
+        fontes[k].altitudo   = lapsus[k].altitudo;
+        fontes[k].proiectum  = lapsus[k].proiectum;
+    }
+    aspergo_fontes_ponere(&cursus->aspergo, fontes, numerus);
+}
+
+/* taenias fluminum (orbis_taenia.h) semel pictrici dare. Piscina
+ * numerorum tantum hic vivit. Deest: flumina sine aqua picta sunt */
+interior vacuum
+_flumina_parare (
+    Cursus* cursus)
+{
+         Piscina* p = piscina_generare_dynamicum("ambulator_flumina",
+             (memoriae_index)IV * MXXIV * MXXIV);
+    OrbisTaeniae* t = p ? orbis_taenias_facere(p,
+        cursus->orbis->flumina) : NIHIL;
+
+    si (t && t->indicum > ZEPHYRUM)
+    {
+        cursus->fluminum_vertices = pictrix_copiam_creare(
+            cursus->pro.pictrix, "flumina: vertices",
+            PICTRIX_COPIA_VERTICUM, t->vertices,
+            t->verticum * STATUA_PICTRIX_FLUMINUM_GRESSUS, FALSUM);
+        cursus->fluminum_indices = pictrix_copiam_creare(
+            cursus->pro.pictrix, "flumina: indices",
+            PICTRIX_COPIA_INDICUM, t->indices,
+            t->indicum * (i32)magnitudo(i32), FALSUM);
+        cursus->fluminum_indicum = t->indicum;
+        _lapsus_parare(cursus);
+        printf("orbis: flumina %d, triangula aquae %u\n",
+            cursus->orbis->flumina->cursuum, t->indicum / III);
+    }
+    si (p)
+    {
+        piscina_destruere(p);
+    }
+}
+
 /* libram aquae loci personae ponere (gressus, pulvis) et pictori
  * tabulam librarum dare; textura prima vocatione fit. Sine orbe
  * nihil mutat */
@@ -2566,7 +2647,7 @@ _aquam_loci_ponere (
     {
         redde;
     }
-    cursus->aquae_altitudo = orbis_aquae_planae_in(l,
+    cursus->aquae_altitudo = orbis_terrenum_aqua_in(cursus->orbis,
         cursus->ambulator.latus.lusor.corpus.x,
         cursus->ambulator.latus.lusor.corpus.z);
     solum = terrenum_tesserae_solum(cursus->terra.tesserae);
@@ -2601,7 +2682,17 @@ _aquam_loci_ponere (
             piscina_destruere(p);
         }
     }
-    lux->aquae_altitudo = cursus->aquae_maris;
+    si (!cursus->fluminum_vertices.ansa && cursus->pro.pictrix)
+    {
+        _flumina_parare(cursus);
+    }
+    lux->fluminum_vertices  = cursus->fluminum_vertices;
+    lux->fluminum_indices   = cursus->fluminum_indices;
+    lux->fluminum_indicum   = cursus->fluminum_indicum;
+    lux->vapores            = cursus->vapores;
+    lux->vaporum            = aspergo_vapores(&cursus->aspergo,
+        cursus->vapores, ASPERGO_MAXIMA);
+    lux->aquae_altitudo     = cursus->aquae_maris;
     si (cursus->aquae_librae.ansa)
     {
         lux->aquae_librae       = cursus->aquae_librae;
@@ -2623,7 +2714,19 @@ _libras_solvere (
             cursus->aquae_librae);
     }
     cursus->aquae_librae.ansa  = ZEPHYRUM;
-    cursus->orbis_libra        = NIHIL;
+    si (cursus->fluminum_vertices.ansa && cursus->pro.pictrix)
+    {
+        pictrix_copiam_solvere(cursus->pro.pictrix,
+            cursus->fluminum_vertices);
+        pictrix_copiam_solvere(cursus->pro.pictrix,
+            cursus->fluminum_indices);
+    }
+    cursus->fluminum_vertices.ansa  = ZEPHYRUM;
+    cursus->fluminum_indices.ansa   = ZEPHYRUM;
+    cursus->fluminum_indicum        = ZEPHYRUM;
+    cursus->orbis                   = NIHIL;
+    cursus->orbis_libra             = NIHIL;
+    aspergo_fontes_ponere(&cursus->aspergo, NIHIL, ZEPHYRUM);
 }
 
 /* insulam orbis computare et regioni fundamentum dare. Piscina
@@ -2670,8 +2773,9 @@ _orbem_parare (
                 (f64)z, numerus);
         }
     }
-    cursus->orbis_libra = o->libra;
-    cursus->aquae_maris = 0.0f;
+    cursus->orbis_libra  = o->libra;
+    cursus->orbis        = o;
+    cursus->aquae_maris  = 0.0f;
     printf("orbis: insula %d cellarum, lacus %d, initium %.1f"
         " unitates supra mare\n", latus, o->aqua->lacuum,
         (f64)orbis_aquae_solum_in(o->aqua, (f32)optiones->initium_x,
@@ -3339,6 +3443,17 @@ _terrenum_notare (
             (insignatus integer)PULVIS_MAXIMUS,
             (insignatus integer)particulae_omissae(
                 cursus->pulvis.particulae));
+    }
+    si (cursus->aspergo.fontium > ZEPHYRUM)
+    {
+        imprimere("ambulator: aspergo: lapsus %u, particulae quadro"
+            " ultimo %u, maxime %u ex %u, omissae %u\n",
+            (insignatus integer)cursus->aspergo.fontium,
+            (insignatus integer)cursus->aspergo.picta,
+            (insignatus integer)cursus->aspergo.maxima,
+            (insignatus integer)ASPERGO_MAXIMA,
+            (insignatus integer)particulae_omissae(
+                cursus->aspergo.particulae));
     }
     si (cursus->oves)
     {
@@ -4434,6 +4549,7 @@ _pictricem_parare (
     si (cursus->pro.sp && optiones->pulvis > ZEPHYRUM)
     {
         (vacuum)pulvis_initiare(&cursus->pulvis, cursus->piscina);
+        (vacuum)aspergo_initiare(&cursus->aspergo, cursus->piscina);
     }
     si (cursus->pro.sp && optiones->cadentia > ZEPHYRUM)
     {
@@ -4520,6 +4636,10 @@ _gradum_facere (
     eventa = _tempus_curare(cursus, ms) || eventa;
     eventa = _oves_curare(cursus, ms) || eventa;
     eventa = _pulverem_curare(cursus, ms) || eventa;
+    eventa = aspergo_curare(&cursus->aspergo,
+        cursus->ambulator.latus.lusor.corpus.x,
+        cursus->ambulator.latus.lusor.corpus.z, cursus->ventus, ms)
+        || eventa;
     _constitutionem_curare(cursus);
     _auram_curare(cursus, ms);
     eventa = _cadentia_curare(cursus, ms) || eventa;
