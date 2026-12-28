@@ -181,8 +181,8 @@ _statuam_friare (
     _incipere(&f, auditor, pars, titulus, semen, "textura");
     per (k = ZEPHYRUM; k < s->texturarum; k++)
     {
-        constans Imago* imago  = &s->texturae[k];
-                    i32 n;
+         constans Imago* imago  = &s->texturae[k];
+                    i32  n;
 
         n = imago->latitudo * imago->altitudo * IV;
         per (m = ZEPHYRUM; imago->pixela && m < n; m++)

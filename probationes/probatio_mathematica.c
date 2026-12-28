@@ -181,10 +181,10 @@ interior vacuum
 _sectio_speciales (
     CredoContextus* c)
 {
-    f64 inf  = _infinitum();
-    f64 nn   = _ex_bitis((i64)0x7FF80000UL << XXXII);
-    f64 nulla = _ex_bitis((i64)0x80000000UL << XXXII);     /* -0 */
-    f64 pi   = 3.141592653589793;
+    f64 inf    = _infinitum();
+    f64 nn     = _ex_bitis((i64)0x7FF80000UL << XXXII);
+    f64 nulla  = _ex_bitis((i64)0x80000000UL << XXXII);     /* -0 */
+    f64 pi     = 3.141592653589793;
     f64 s;
     f64 k;
 
