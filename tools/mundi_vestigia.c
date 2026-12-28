@@ -11,12 +11,18 @@
  * Linea quaeque: clavis TAB friatio TAB quot numeri. Duae machinae
  * per 'diff' comparantur.
  *
- * Codex exitus: 0 bene; 1 fractum; 2 usus. */
-
+ * Codex exitus: 0 bene; 1 fractum; 2 usus.
+ *
+ * Aedificatio: ./tools/mundi_vestigia_struere.sh; in Windows
+ * ./tools/windows/instrumentum_struere.sh mundi_vestigia */
+/* <aedilis obiectum="build/fabrica/provenientia/mundi_vestigia.c"/> */
 #include "latina.h"
 #include "mundi_vestigia.h"
+#include "provenientia.h"
 #include <stdio.h>
 #include <string.h>
+
+externus constans ProvenientiaRelatio provenientia_mundi_vestigia;
 
 interior vacuum
 _bita_imprimere (
@@ -66,6 +72,11 @@ principale (
     MundiVestigiorumAuditor  auditor;
                     integer  k;
 
+    si (provenientia_respondere((s32)argc, argv,
+            &provenientia_mundi_vestigia))
+    {
+        redde ZEPHYRUM;
+    }
     per (k = I; k < argc; k += II)
     {
         si (k + I < argc && strcmp(argv[k], "-sectio") == ZEPHYRUM)
