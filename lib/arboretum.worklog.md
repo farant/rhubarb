@@ -31,3 +31,18 @@ autumn, winter, spring) are byte-identical.
 - Radius 0 means the player walks through the plant (grass, shrubs).
 - Proof of the move: every tree, size and age in 36 test areas equal
   before and after, and all walker picture sets byte-identical.
+
+## 2026-12-28 six new rows: fir, beach grass, cattail, blueberry
+
+- Fir and blueberry each have TWO rows with one generator: a forest fir
+  and a wind-bent one above the trees, a tall bush and a mountain mat.
+  A row has one set of models for all its places, so a plant that looks
+  different in two biomes needs two rows.
+- `ventosa` (set in `aptare`, off by default): the plant was shaped by
+  the wind, so the tiles turn it by at most 20 degrees from +x instead
+  of at random. Bent firs and beach grass use it.
+- Cattails stand 0.7 below to 0.25 above the local water, lakes and
+  river shallows included. Known: the terrain does not know salt water,
+  so a few stand in the sea where a meadow or swamp reaches the shore.
+- probatio_terrenum's forest counts use the first five rows only: fir
+  takes a share of the spruces and moved them.

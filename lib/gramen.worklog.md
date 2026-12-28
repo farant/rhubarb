@@ -123,3 +123,8 @@ part (forest shade, rock fields).
 Not caught by the suite: a wrong interpolation weight (plant G2: u
 fixed at 0, masks blocky at 4 units). Leaving every other corner
 unfilled IS caught.
+
+## 2026-12-28 no grass under lakes and rivers
+
+- Height above water was measured from the sea (`regio->aqua`), so
+  grass grew on lake beds. It now uses `terrenum_aqua_loci`.

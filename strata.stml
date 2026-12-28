@@ -92,7 +92,7 @@
     <familia titulus="tormentum" utitur="mundus"
              descriptio="persona se in metam procul iacit"
              moduli="tormentum tormentum_lusor tormentum_lusor_constitutio"/>
-    <familia titulus="orbis" moduli="orbis orbis_flumen" utitur="fixus"
+    <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
              moduli="terrenum terrenum_longinqua terrenum_moles terrenum_statua
@@ -103,6 +103,7 @@
              utitur="orbis terrenum"/>
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
     <familia titulus="arboretum" moduli="arboretum" utitur="genitor terrenum"/>
+    <familia titulus="aspergo" moduli="aspergo"/>
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>
     <familia titulus="cadentia" moduli="cadentia cadentia_constitutio cadentia_viva"/>
     <familia titulus="diurnum" moduli="diurnum"/>

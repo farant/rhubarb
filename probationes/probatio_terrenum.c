@@ -300,9 +300,15 @@ _sectio_res (
                     prava++;
                 }
                 y = terrenum_altitudo(&r, res.x, res.z);
-                /* harundines solae in aqua stant */
+                /* in aqua stant harundines et species quae vadum
+                 * poscunt, intra fines suos */
                 si (   res.genus != TERRENUM_RES_HARUNDO
-                    && y < r.aqua + 0.2f)
+                    && y < r.aqua + 0.2f
+                    && !(res.genus == TERRENUM_RES_ARBOR
+                        && terrenum_species(&r, res.arbor)->aqua_supra
+                            < 0.0f
+                        && y >= r.aqua + terrenum_species(&r,
+                            res.arbor)->aqua_supra - 0.01f))
                 {
                     prava++;
                 }
@@ -1332,12 +1338,24 @@ _silvam_numerare (
     }
 }
 
+/* pinetum cum quinque speciebus primis solis: abies partem picearum
+ * caperet */
+interior TerrenumRegio
+_regio_specierum_primarum (vacuum)
+{
+    TerrenumRegio r = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+
+    CREDO_VERUM (arboretum_regioni_dare(AMBULATOR_SPECIES,
+        AMBULATOR_ARBOR_LUTEA + I, &r));
+    redde r;
+}
+
 /* ARBORES LATAE inter pinus (turmae) et AETAS arborum */
 interior vacuum
 _sectio_latae (
     CredoContextus* c)
 {
-    TerrenumRegio r      = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio r      = _regio_specierum_primarum();
     TerrenumRegio sine   = r;
     TerrenumRegio omnes  = r;
     TerrenumRegio vetus  = r;

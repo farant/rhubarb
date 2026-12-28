@@ -16,4 +16,12 @@
       Keep the same SonusLociLocus between calls.</responsum>
   </interrogatio>
 
+  <interrogatio genus="cur">
+    <quaestio! (>is the water sound heard at rivers and lakes above sea level?
+    <responsum symbolum="sonus_terrae_locum_legere terrenum_aqua_loci">Yes.
+      The water factor compares the ground with the water level of that
+      place, so the sea, lakes and rivers all count. It is 1 in the
+      water and falls with distance, to 0 beyond 24 units.</responsum>
+  </interrogatio>
+
 </interrogationes>
