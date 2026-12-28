@@ -1,6 +1,6 @@
 /*
- * corpora_tactus_interna.h - ianua PRIVATA corpora_tactus, pro
- * probatione sola
+ * corpora_tactus_interna.h - ianuae PRIVATAE corpora_tactus: solutori
+ * et probationi
  *
  * corpora_tactus_quaerere facies et costas quae axem optimum dare non
  * possunt omittit. corpora_tactus_tarde nihil omittit. Fructus et
@@ -26,5 +26,20 @@ corpora_tactus_tarde (
                          f32  margo,
         CorporaTactusMemoria* memoria,
                CorporaTactus* tactus);
+
+/*
+ * corpora_tactus_separatio - spatium inter formas, quantumvis longe
+ *
+ * Limes INFERIOR distantiae verae cum directione quae eum probat:
+ * formae motae minus quam spatium secundum *normalem (ab A ad B) se
+ * tangere non possunt. Negativum si se penetrant.
+ */
+f32
+corpora_tactus_separatio (
+    constans CorporaForma* forma_a,
+    constans CorporaSitus* situs_a,
+    constans CorporaForma* forma_b,
+    constans CorporaSitus* situs_b,
+       StereometriaVector* normalis);
 
 #endif /* CORPORA_TACTUS_INTERNA_H */

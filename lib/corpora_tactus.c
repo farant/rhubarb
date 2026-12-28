@@ -1761,3 +1761,104 @@ corpora_tactus_tarde (
     redde _quaerere(forma_a, situs_a, forma_b, situs_b, margo, memoria,
         VERUM, tactus);
 }
+
+/* quam longe forma secundum @directionem mundi pateat */
+interior f32
+_extremum (
+    constans CorporaForma* forma,
+    constans CorporaSitus* situs,
+       StereometriaVector  directio)
+{
+    StereometriaVector d = _vertere(stereometria_quaternio_coniugare(
+        situs->versio), directio);
+                   f32 summa = _productum(directio, situs->positio);
+                   f32 a;
+                   f32 b;
+
+    si (forma->genus == CORPORA_CONVEXUM)
+    {
+        redde summa + _productum(d, forma->convexum->anguli[
+            corpora_convexum_extremus(forma->convexum, d)]);
+    }
+    a = _productum(d, forma->a);
+    b = _productum(d, forma->b);
+    redde summa + (a > b ? a : b) + forma->radius;
+}
+
+f32
+corpora_tactus_separatio (
+    constans CorporaForma* forma_a,
+    constans CorporaSitus* situs_a,
+    constans CorporaForma* forma_b,
+    constans CorporaSitus* situs_b,
+       StereometriaVector* normalis)
+{
+          CorporaSitus relativus;
+               Solidum a;
+               Solidum b;
+              Iudicium facies_a;
+              Iudicium facies_b;
+               Limites limites;
+    StereometriaVector n;
+    StereometriaVector e;
+    StereometriaVector g;
+    StereometriaVector m;
+                   f32 maxima;
+                   f32 separatio;
+                   i32 i;
+                   i32 k;
+
+    si (   forma_a->genus != CORPORA_CONVEXUM
+        || forma_b->genus != CORPORA_CONVEXUM)
+    {
+        CorporaTactus tactus;
+
+        si (!corpora_tactus_quaerere(forma_a, situs_a, forma_b, situs_b,
+            MARGO_MAXIMA, NIHIL, &tactus))
+        {
+            *normalis = _vector(0.0f, 1.0f, 0.0f);
+            redde 0.0f;
+        }
+        /* axis quilibet limitem inferiorem dat: extrema ambarum
+         * secundum eum */
+        *normalis = tactus.normalis;
+        redde -_extremum(forma_b, situs_b, _scalare(tactus.normalis,
+            -1.0f)) - _extremum(forma_a, situs_a, tactus.normalis);
+    }
+    relativus = corpora_situs_relativus(situs_a, situs_b);
+    _solidum_parare(forma_a->convexum, NIHIL, &a);
+    _solidum_parare(forma_b->convexum, &relativus, &b);
+    per (i = ZEPHYRUM; i < a.forma->facierum; i++)
+    {
+        _faciem_parare(NIHIL, &a, i);
+    }
+    per (i = ZEPHYRUM; i < b.forma->facierum; i++)
+    {
+        _faciem_parare(&relativus, &b, i);
+    }
+    _facies_iudicare(&a, &b, FALSUM, &limites, &facies_a);
+    _facies_iudicare(&b, &a, FALSUM, &limites, &facies_b);
+    n       = a.normales[facies_a.index];
+    maxima  = facies_a.separatio;
+    si (facies_b.separatio > maxima)
+    {
+        n       = _scalare(b.normales[facies_b.index], -1.0f);
+        maxima  = facies_b.separatio;
+    }
+    per (i = ZEPHYRUM; i < a.forma->costarum; i++)
+    {
+        e = _costa(&a, i);
+        per (k = ZEPHYRUM; k < b.forma->costarum; k++)
+        {
+            g = _costa(&b, k);
+            si (   _separatio_costarum(&a, i, &e, &b, k, &g, &m,
+                &separatio) && separatio > maxima)
+            {
+                maxima  = separatio;
+                n       = m;
+            }
+        }
+    }
+    *normalis = _vertere(situs_a->versio, n);
+    redde maxima;
+}
