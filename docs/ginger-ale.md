@@ -100,6 +100,12 @@ What a game opens at the start, and its controls.
 | `statua_pictrix_umbratores` | The shader text for models. Generated. | `UMBRATOR_PLANUS_HLSL` |
 | `stereometria` | Vectors, rotations and matrices. | `stereometria_vector(x, y, z)` |
 
+### `mathematica`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `mathematica` | Sine, cosine, arctangent, power, exponential and logarithm with the same bits on every machine. For generated worlds and physics. | `mathematica_sinus(angulus)` |
+
 ### `particulae`
 
 | Module | What it is for | Start with |
@@ -439,3 +445,10 @@ walker.
 | `saltator_servata` | Saved games: coins, checkpoint, wins. | `saltator_servata_aperire(&servata, via, via_campi, tabula, piscina, &notitia)` |
 | `saltator_fenestra` | The window and which key does what. | `saltator_fenestra_aperire(&f, piscina, "Saltator", latitudo, altitudo, FALSUM, VERUM)` |
 | `tools/saltator` | The program: its options and loop. | `bin/saltator -h` |
+
+### `mundi_vestigia`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `mundi_vestigia` | Hashes of the parts of a generated world, to compare two machines. | `mundi_vestigia_computare("terra", &auditor)` |
+| `tools/mundi_vestigia` | The program: prints the hashes, one line for each part. | `bin/mundi_vestigia -sectio castella` |
