@@ -16,18 +16,18 @@ nomen structura {
     f64 imum;
 } Par;
 
-#define SEMIPI_SUMMUM  1.5707963267948966
-#define SEMIPI_IMUM    6.123233995736766e-17
+#define QUADRANS_SUMMUM  1.5707963267948966
+#define QUADRANS_IMUM    6.123233995736766e-17
 #define PI_SUMMUM      3.141592653589793
 #define PI_IMUM        1.2246467991473532e-16
 
 /* pi / 2 in quattuor partes; tres primae XXXIII bitorum, ut k * pars
  * exacta sit dum k infra 2^20 */
-#define SEMIPI_A       1.5707963267341256
-#define SEMIPI_B       6.077100506303966e-11
-#define SEMIPI_C       2.0222662487111665e-21
-#define SEMIPI_D       8.4784276603689e-32
-#define PER_SEMIPI     0.6366197723675814
+#define QUADRANS_A       1.5707963267341256
+#define QUADRANS_B       6.077100506303966e-11
+#define QUADRANS_C       2.0222662487111665e-21
+#define QUADRANS_D       8.4784276603689e-32
+#define PER_QUADRANTEM     0.6366197723675814
 
 /* log 2 in tres partes, duae primae XL bitorum */
 #define LOG_DUO_A      0.6931471805592082
@@ -210,7 +210,7 @@ _dividere (
 
 /* 2 / pi in binario: verbum k + 2 bita 32k + 1 .. 32k + 32 post
  * punctum tenet; duo verba prima nulla sunt */
-hic_manens constans i32 PER_SEMIPI_VERBA[] = {
+hic_manens constans i32 PER_QUADRANTEM_VERBA[] = {
     0x00000000UL, 0x00000000UL, 0xA2F9836EUL, 0x4E441529UL,
     0xFC2757D1UL, 0xF534DDC0UL, 0xDB629599UL, 0x3C439041UL,
     0xFE5163ABUL, 0xDEBBC561UL, 0xB7246E3AUL, 0x424DD2E0UL,
@@ -231,17 +231,17 @@ _reducere_ingentem (
     f64  x,
     Par* residuum)
 {
-    i64 mantissa  = (_bita(x) & _verba(0x000FFFFFUL, 0xFFFFFFFFUL))
+    i64 fractio  = (_bita(x) & _verba(0x000FFFFFUL, 0xFFFFFFFFUL))
         | _verba(0x00100000UL, ZEPHYRUM);
     s32 locus     = _exponens(x) - 52 + 62;  /* bitum primum in serie:
                                               * e - 2 + LXIV */
-    i32 verbum    = (i32)locus / XXXII;
-    i32 motus     = (i32)locus % XXXII;
+    i32 verbum  = (i32)locus / XXXII;
+    i32 motus   = (i32)locus % XXXII;
     i32 fenestra[VI];     /* [0] imum */
     i32 productum[VI];
-    i64 m_imum    = mantissa & (i64)0xFFFFFFFFUL;
-    i64 m_altum   = mantissa >> XXXII;
-    i64 vectura   = ZEPHYRUM;
+    i64 m_imum   = fractio & (i64)0xFFFFFFFFUL;
+    i64 m_altum  = fractio >> XXXII;
+    i64 vectura  = ZEPHYRUM;
     Par f;
     f64 pondus;
     s32 quadrans;
@@ -250,8 +250,8 @@ _reducere_ingentem (
 
     per (k = ZEPHYRUM; k < VI; k++)
     {
-        i64 duo = _verba(PER_SEMIPI_VERBA[verbum + k],
-            PER_SEMIPI_VERBA[verbum + k + I]);
+        i64 duo = _verba(PER_QUADRANTEM_VERBA[verbum + k],
+            PER_QUADRANTEM_VERBA[verbum + k + I]);
 
         fenestra[V - k] = (i32)((duo >> (XXXII - motus))
             & (i64)0xFFFFFFFFUL);
@@ -274,9 +274,9 @@ _reducere_ingentem (
         vectura       = t >> XXXII;
     }
     /* bita duo summa quadrans, cetera pars fracta */
-    quadrans       = (s32)(productum[V] >> XXX);
+    quadrans      = (s32)(productum[V] >> XXX);
     productum[V]  &= 0x3FFFFFFFUL;
-    inversus       = (productum[V] & 0x20000000UL) != ZEPHYRUM;
+    inversus      = (productum[V] & 0x20000000UL) != ZEPHYRUM;
     si (inversus)
     {
         /* 1 - pars: residuum negativum, quadrans proximus */
@@ -288,8 +288,8 @@ _reducere_ingentem (
             productum[k]  = (i32)(t & (i64)0xFFFFFFFFUL);
             vectura       = t >> XXXII;
         }
-        productum[V] &= 0x3FFFFFFFUL;
-        quadrans = (quadrans + I) & III;
+        productum[V]  &= 0x3FFFFFFFUL;
+        quadrans      = (quadrans + I) & III;
     }
     f.summum  = 0.0;
     f.imum    = 0.0;
@@ -299,11 +299,11 @@ _reducere_ingentem (
         Par s = _summa(f.summum, (f64)productum[V - k] * pondus);
 
         f.summum  = s.summum;
-        f.imum   += s.imum;
-        pondus   *= _binarius(-32);
+        f.imum    += s.imum;
+        pondus    *= _binarius(-32);
     }
     f          = _summa(f.summum, f.imum);
-    *residuum  = _ducere(f, _par(SEMIPI_SUMMUM, SEMIPI_IMUM));
+    *residuum  = _ducere(f, _par(QUADRANS_SUMMUM, QUADRANS_IMUM));
     si (inversus)
     {
         residuum->summum  = -residuum->summum;
@@ -333,11 +333,11 @@ _reducere (
     {
         redde _reducere_ingentem(x, residuum);
     }
-    quadrantes  = (s32)(x * PER_SEMIPI + 0.5);
+    quadrantes  = (s32)(x * PER_QUADRANTEM + 0.5);
     k           = (f64)quadrantes;
-    t           = _summa(x - k * SEMIPI_A, -(k * SEMIPI_B));
-    u           = _summa(t.summum, -(k * SEMIPI_C));
-    *residuum   = _summa(u.summum, (t.imum + u.imum) - k * SEMIPI_D);
+    t           = _summa(x - k * QUADRANS_A, -(k * QUADRANS_B));
+    u           = _summa(t.summum, -(k * QUADRANS_C));
+    *residuum   = _summa(u.summum, (t.imum + u.imum) - k * QUADRANS_D);
     redde quadrantes & III;
 }
 
@@ -346,8 +346,8 @@ interior f64
 _sinus_nucleus (
     Par r)
 {
-    f64 x  = r.summum;
-    f64 z  = x * x;
+    f64 x = r.summum;
+    f64 z = x * x;
     f64 p;
 
     p = -1.0 / 6.0 + z * (8.333333333333333e-03
@@ -364,10 +364,10 @@ interior f64
 _cosinus_nucleus (
     Par r)
 {
-    f64 x        = r.summum;
-    f64 z        = x * x;
-    f64 semis    = 0.5 * z;
-    f64 fere     = 1.0 - semis;
+    f64 x      = r.summum;
+    f64 z      = x * x;
+    f64 semis  = 0.5 * z;
+    f64 fere   = 1.0 - semis;
     f64 p;
 
     p = 0.041666666666666664 + z * (-1.388888888888889e-03
@@ -478,7 +478,7 @@ _arcus (
     f64 numerator,
     f64 denominator)
 {
-    s32 k    = (s32)(numerator / denominator * 16.0 + 0.5);
+    s32 k      = (s32)(numerator / denominator * 16.0 + 0.5);
     f64 basis  = (f64)k / 16.0;
     Par p      = _productum(basis, denominator);
     Par q      = _productum(basis, numerator);
@@ -504,10 +504,10 @@ mathematica_arcus_tangens (
     f64 y,
     f64 x)
 {
-    b32 infra      = _negativus(y);
-    b32 sinister   = _negativus(x);
-    f64 altitudo   = _absolutus(y);
-    f64 latitudo   = _absolutus(x);
+    b32 infra     = _negativus(y);
+    b32 sinister  = _negativus(x);
+    f64 altitudo  = _absolutus(y);
+    f64 latitudo  = _absolutus(x);
     b32 permutatum;
     f64 maior;
     f64 minor;
@@ -519,16 +519,16 @@ mathematica_arcus_tangens (
         redde _non_numerus();
     }
     /* duo infinita: diagonalis */
-    si (altitudo > 1.7976931348623157e+308
+    si (   altitudo > 1.7976931348623157e+308
         && latitudo > 1.7976931348623157e+308)
     {
-        altitudo  = 1.0;
-        latitudo  = 1.0;
+        altitudo = 1.0;
+        latitudo = 1.0;
     }
     permutatum  = altitudo > latitudo;
     maior       = permutatum ? altitudo : latitudo;
     minor       = permutatum ? latitudo : altitudo;
-    si (   minor == 0.0
+    si (   minor            == 0.0
         || _exponens(maior) == 1024
         || _exponens(maior) - _exponens(minor) > 60)
     {
@@ -540,13 +540,13 @@ mathematica_arcus_tangens (
     {
         si (_exponens(maior) > 500)
         {
-            maior  *= _binarius(-600);
-            minor  *= _binarius(-600);
+            maior *= _binarius(-600);
+            minor *= _binarius(-600);
         }
         alioquin si (_exponens(maior) < -400)
         {
-            maior  *= _binarius(600);
-            minor  *= _binarius(600);
+            maior *= _binarius(600);
+            minor *= _binarius(600);
         }
         r = _arcus(minor, maior);
     }
@@ -554,7 +554,7 @@ mathematica_arcus_tangens (
     {
         r.summum  = -r.summum;
         r.imum    = -r.imum;
-        r         = _addere(_par(SEMIPI_SUMMUM, SEMIPI_IMUM), r);
+        r         = _addere(_par(QUADRANS_SUMMUM, QUADRANS_IMUM), r);
     }
     si (sinister)
     {
@@ -595,10 +595,10 @@ _elevare (
     }
     gradus  = (s32)(x.summum * PER_LOG_DUO
         + (x.summum < 0.0 ? -0.5 : 0.5));
-    k       = (f64)gradus;
-    t       = _summa(x.summum - k * LOG_DUO_A, -(k * LOG_DUO_B));
-    r       = _summa(t.summum, t.imum + (x.imum - k * LOG_DUO_C));
-    z       = r.summum;
+    k = (f64)gradus;
+    t = _summa(x.summum - k * LOG_DUO_A, -(k * LOG_DUO_B));
+    r = _summa(t.summum, t.imum + (x.imum - k * LOG_DUO_C));
+    z = r.summum;
     p       = 0.5 + z * (0.16666666666666666
         + z * (0.041666666666666664
         + z * (8.333333333333333e-03
@@ -669,8 +669,8 @@ _logarithmus (
 
     si (_exponens(x) == -1023)
     {
-        x  *= _binarius(54);
-        k   = -54;
+        x *= _binarius(54);
+        k = -54;
     }
     k  += _exponens(x);
     m   = _ex_bitis((_bita(x) & _verba(0x000FFFFFUL, 0xFFFFFFFFUL))
@@ -680,22 +680,22 @@ _logarithmus (
         m *= 0.5;
         k++;
     }
-    s  = _dividere(_summa(m, -1.0), _summa(m, 1.0));
-    q  = _ducere(s, s);
-    z  = q.summum;
+    s = _dividere(_summa(m, -1.0), _summa(m, 1.0));
+    q = _ducere(s, s);
+    z = q.summum;
     /* s^9/9 et ultra: f64 satis est */
     p  = _par(z * (1.0 / 9.0 + z * (1.0 / 11.0 + z * (1.0 / 13.0
         + z * (1.0 / 15.0 + z * (1.0 / 17.0 + z * (1.0 / 19.0
         + z * (1.0 / 21.0 + z * (1.0 / 23.0 + z * (1.0 / 25.0
         + z * (1.0 / 27.0)))))))))), 0.0);
-    p  = _addere(SEPTIMA, p);
-    p  = _addere(QUINTA, _ducere(q, p));
-    p  = _addere(TERTIA, _ducere(q, p));
-    p  = _ducere(_ducere(q, s), p);
-    r  = _addere(s, p);
+    p         = _addere(SEPTIMA, p);
+    p         = _addere(QUINTA, _ducere(q, p));
+    p         = _addere(TERTIA, _ducere(q, p));
+    p         = _ducere(_ducere(q, s), p);
+    r         = _addere(s, p);
     r.summum  *= 2.0;
     r.imum    *= 2.0;
-    g          = (f64)k;
+    g         = (f64)k;
     redde _addere(_summa(g * LOG_DUO_A, g * LOG_DUO_B),
         _summa(r.summum, r.imum + g * LOG_DUO_C));
 }

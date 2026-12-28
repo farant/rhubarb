@@ -33,8 +33,8 @@
 
 /* friatio dum colligitur */
 nomen structura {
-    constans MundiVestigiorumAuditor* auditor;
-                       MundiVestigium vestigium;
+     constans MundiVestigiorumAuditor* auditor;
+                       MundiVestigium  vestigium;
 } Friatio;
 
 hic_manens constans character* PLAGAE[] = { "pinetum", "palus" };
@@ -182,8 +182,9 @@ _statuam_friare (
     per (k = ZEPHYRUM; k < s->texturarum; k++)
     {
         constans Imago* imago  = &s->texturae[k];
-                    i32 n      = imago->latitudo * imago->altitudo * IV;
+                    i32 n;
 
+        n = imago->latitudo * imago->altitudo * IV;
         per (m = ZEPHYRUM; imago->pixela && m < n; m++)
         {
             _bita(&f, (i64)imago->pixela[m], I);
@@ -265,12 +266,12 @@ _regionem_friare (
                                  i32  semen,
               constans TerrenumRegio* regio)
 {
-    Friatio     f;
-    Friatio     g;
+        Friatio f;
+        Friatio g;
     TerrenumRes res;
-        s32     j;
-        s32     k;
-        i32     m;
+            s32 j;
+            s32 k;
+            i32 m;
 
     _incipere(&f, auditor, "terra", titulus, semen, "altitudo");
     _incipere(&g, auditor, "terra", titulus, semen, "color");
@@ -459,18 +460,18 @@ _castellum_friare (
                                  s32  genus,
                                  i32  semen)
 {
-    CastellaPraecepta praecepta = castella_praecepta_ordinaria();
+    CastellaPraecepta  praecepta = castella_praecepta_ordinaria();
             Castellum* c;
-              Friatio f;
-              Friatio g;
-              Friatio h;
-                  s32 k;
-                  s32 m;
-                  s32 n;
+              Friatio  f;
+              Friatio  g;
+              Friatio  h;
+                  s32  k;
+                  s32  m;
+                  s32  n;
 
     praecepta.genus  = genus;
     praecepta.semen  = semen;
-    c = castella_struere(piscina, &praecepta);
+    c                = castella_struere(piscina, &praecepta);
     si (!c)
     {
         redde FALSUM;
@@ -483,8 +484,8 @@ _castellum_friare (
     _duplex(&f, c->porta_z);
     per (k = ZEPHYRUM; k < c->opera_numerus; k++)
     {
-        constans MuriConsilium* consilium = &c->opera[k].consilium;
-                         Murus* murus = c->opera[k].murus;
+        constans MuriConsilium* consilium  = &c->opera[k].consilium;
+                         Murus* murus      = c->opera[k].murus;
 
         per (m = ZEPHYRUM; m < consilium->vertices_numerus; m++)
         {
@@ -546,12 +547,12 @@ _muros (
 {
     CastellaTerraPraecepta praecepta
         = castella_terra_praecepta_ordinaria();
-             TerrenumRegio regio;
+             TerrenumRegio  regio;
              CastellaTerra* terra;
-                 character titulus[XXXII];
-                       s32 genus;
-                       i32 semen;
-                       s32 k;
+                 character  titulus[XXXII];
+                       s32  genus;
+                       i32  semen;
+                       s32  k;
 
     praecepta.aetas = AETAS_CASTELLI;
     per (genus = CASTELLA_ANULUS; genus <= CASTELLA_SPECULA; genus++)
@@ -559,8 +560,8 @@ _muros (
         per (semen = I; semen <= SEMINA_MURORUM; semen++)
         {
             regio = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
-            praecepta.praecepta.genus  = genus;
-            praecepta.praecepta.semen  = semen;
+            praecepta.praecepta.genus = genus;
+            praecepta.praecepta.semen = semen;
             terra = castella_terra_ponere(piscina, &praecepta, &regio,
                 200.0f, -140.0f);
             si (!terra)
@@ -587,10 +588,10 @@ _res (
                              Piscina* piscina,
     constans MundiVestigiorumAuditor* auditor)
 {
-        Genitores index;
+         Genitores index;
     GenitorPetitio petitio;
-              i32 k;
-              i32 semen;
+               i32 k;
+               i32 semen;
 
     (vacuum)piscina;
     genitores_initiare(&index);

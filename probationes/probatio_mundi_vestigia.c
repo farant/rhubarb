@@ -17,8 +17,8 @@
 
 nomen structura {
     constans character* clavis;
-                   i32  alta;
-                   i32  ima;
+                   i32  altum;
+                   i32  imum;
 } Aureum;
 
 /* terra: ALTITUDINES solae; res et colores cum speciebus plantarum
@@ -67,7 +67,7 @@ _audire (
     constans MundiVestigium* v)
 {
     Audita* a = (Audita*)datum;
-    i32     k;
+       i32  k;
 
     a->omnia++;
     per (k = ZEPHYRUM; k < AUREORUM; k++)
@@ -76,7 +76,7 @@ _audire (
         {
             CREDO_GRADUS(AUREA[k].clavis);
             CREDO_AEQUALIS_I64(v->friatio,
-                ((i64)AUREA[k].alta << XXXII) | (i64)AUREA[k].ima);
+                ((i64)AUREA[k].altum << XXXII) | (i64)AUREA[k].imum);
             a->inventa++;
         }
     }
@@ -120,7 +120,9 @@ _sectio_usus (
     auditor.vestigium = _audire;
     CREDO_FALSUM(mundi_vestigia_computare("ignota", &auditor));
     CREDO_AEQUALIS_I32(audita.omnia, ZEPHYRUM);
-    per (k = ZEPHYRUM; mundi_vestigiorum_sectio(k); k++) {}
+    per (k = ZEPHYRUM; mundi_vestigiorum_sectio(k); k++)
+    {
+    }
     CREDO_AEQUALIS_I32(k, VII);
 }
 

@@ -9,8 +9,8 @@
 
 /* Friatio cursus friationis (_friare): eadem in MSVC, gcc, clang.
  * Mutata = MUNDI GENITI MUTANTUR: non hic corrigatur nisi id volumus */
-#define FRIATIO_ALTA   0xCA8B0BC8UL
-#define FRIATIO_IMA    0xBD78957CUL
+#define FRIATIO_ALTUM   0xCA8B0BC8UL
+#define FRIATIO_IMUM    0xBD78957CUL
 #define CURSUS_NUMERUS  20000
 
 nomen structura {
@@ -139,7 +139,8 @@ _sectio_valores (
 
     (vacuum)c;
     CREDO_GRADUS("sinus et cosinus");
-    per (k = ZEPHYRUM; k < magnitudo(ANGULI) / magnitudo(ANGULI[0]); k++)
+    per (k = ZEPHYRUM; k < magnitudo(ANGULI)
+        / magnitudo(ANGULI[0]); k++)
     {
         CREDO_F64_ULP(mathematica_sinus(ANGULI[k].a), ANGULI[k].b, I);
         CREDO_F64_ULP(mathematica_cosinus(ANGULI[k].a), ANGULI[k].c, I);
@@ -182,14 +183,14 @@ _sectio_speciales (
 {
     f64 inf  = _infinitum();
     f64 nn   = _ex_bitis((i64)0x7FF80000UL << XXXII);
-    f64 nz   = _ex_bitis((i64)0x80000000UL << XXXII);     /* -0 */
+    f64 nulla = _ex_bitis((i64)0x80000000UL << XXXII);     /* -0 */
     f64 pi   = 3.141592653589793;
     f64 s;
     f64 k;
 
     (vacuum)c;
     CREDO_GRADUS("sinus, cosinus");
-    CREDO_VERUM(_bita(mathematica_sinus(nz)) == _bita(nz));
+    CREDO_VERUM(_bita(mathematica_sinus(nulla)) == _bita(nulla));
     CREDO_VERUM(mathematica_sinus(1e-310) == 1e-310);
     CREDO_VERUM(mathematica_cosinus(0.0) == 1.0);
     CREDO_VERUM(_non_numerus(mathematica_sinus(inf)));
@@ -201,11 +202,12 @@ _sectio_speciales (
 
     CREDO_GRADUS("arcus tangens: quadrantes, nulla, infinita");
     CREDO_VERUM(mathematica_arcus_tangens(0.0, 1.0) == 0.0);
-    CREDO_VERUM(_bita(mathematica_arcus_tangens(nz, 1.0)) == _bita(nz));
+    CREDO_VERUM(_bita(mathematica_arcus_tangens(nulla, 1.0))
+        == _bita(nulla));
     CREDO_VERUM(mathematica_arcus_tangens(0.0, -1.0) == pi);
-    CREDO_VERUM(mathematica_arcus_tangens(nz, -1.0) == -pi);
+    CREDO_VERUM(mathematica_arcus_tangens(nulla, -1.0) == -pi);
     CREDO_VERUM(mathematica_arcus_tangens(0.0, 0.0) == 0.0);
-    CREDO_VERUM(mathematica_arcus_tangens(0.0, nz) == pi);
+    CREDO_VERUM(mathematica_arcus_tangens(0.0, nulla) == pi);
     CREDO_VERUM(mathematica_arcus_tangens(2.0, 0.0) == pi / 2.0);
     CREDO_VERUM(mathematica_arcus_tangens(-2.0, 0.0) == -pi / 2.0);
     CREDO_VERUM(mathematica_arcus_tangens(1e300, inf) == 0.0);
@@ -240,7 +242,7 @@ _sectio_speciales (
     CREDO_VERUM(mathematica_potentia(7.0, 1.0) == 7.0);
     CREDO_VERUM(mathematica_potentia(0.0, 2.0) == 0.0);
     CREDO_VERUM(mathematica_potentia(0.0, -2.0) == inf);
-    CREDO_VERUM(mathematica_potentia(nz, -3.0) == -inf);
+    CREDO_VERUM(mathematica_potentia(nulla, -3.0) == -inf);
     CREDO_VERUM(mathematica_potentia(-inf, 3.0) == -inf);
     CREDO_VERUM(mathematica_potentia(-inf, 2.0) == inf);
     CREDO_VERUM(mathematica_potentia(inf, -1.0) == 0.0);
@@ -276,8 +278,8 @@ _friare (
     i64 friatio,
     f64 x)
 {
-    i64 b  = x != x ? (i64)I : _bita(x);
-    i64 p  = ((i64)0x100UL << XXXII) | (i64)0x1B3UL;
+    i64 b = x != x ? (i64)I : _bita(x);
+    i64 p = ((i64)0x100UL << XXXII) | (i64)0x1B3UL;
     i32 k;
 
     per (k = ZEPHYRUM; k < VIII; k++)
@@ -293,14 +295,14 @@ _sectio_bita (
 {
     i64 status   = ((i64)0x01393840UL << XXXII) | (i64)0x2FDE12B3UL;
     i64 friatio  = ((i64)0xCBF29CE4UL << XXXII) | (i64)0x84222325UL;
-    i64 aurea    = ((i64)FRIATIO_ALTA << XXXII) | (i64)FRIATIO_IMA;
+    i64 aurea    = ((i64)FRIATIO_ALTUM << XXXII) | (i64)FRIATIO_IMUM;
     i32 k;
 
     (vacuum)c;
     per (k = ZEPHYRUM; k < CURSUS_NUMERUS; k++)
     {
-        f64 u  = _unitas(&status);
-        f64 v  = _unitas(&status);
+        f64 u = _unitas(&status);
+        f64 v = _unitas(&status);
         f64 s;
         f64 n;
 
@@ -308,9 +310,9 @@ _sectio_bita (
         mathematica_sinus_cosinus(u * ((k & III) == 0u ? 1.0
             : (k & III) == I ? 20.0
             : (k & III) == II ? 1e6 : 1e18), &s, &n);
-        friatio  = _friare(friatio, s);
-        friatio  = _friare(friatio, n);
-        friatio  = _friare(friatio, mathematica_arcus_tangens(u, v));
+        friatio = _friare(friatio, s);
+        friatio = _friare(friatio, n);
+        friatio = _friare(friatio, mathematica_arcus_tangens(u, v));
         friatio  = _friare(friatio,
             mathematica_exponentialis(u * ((k & I) ? 750.0 : 3.0)));
         friatio  = _friare(friatio,

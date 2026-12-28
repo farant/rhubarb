@@ -58,7 +58,7 @@ _valor (
 
 s32
 principale (
-    integer    argc,
+      integer   argc,
     character** argv)
 {
          constans character* sectio   = NIHIL;

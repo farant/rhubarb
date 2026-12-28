@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2229 questions in 543 units · quomodo 1204 · quid 323 · cur 307 · possumne 395</p>
+<p class="nota">2235 questions in 545 units · quomodo 1209 · quid 323 · cur 308 · possumne 395</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -282,6 +282,7 @@
 <li><a href="#mandatum">mandatum</a> <span class="nota">8</span></li>
 <li><a href="#manus">manus</a> <span class="nota">4</span></li>
 <li><a href="#manus_ludus">manus_ludus</a> <span class="nota">8</span></li>
+<li><a href="#mathematica">mathematica</a> <span class="nota">3</span></li>
 <li><a href="#matrix">matrix</a> <span class="nota">10</span></li>
 <li><a href="#mcp_servus">mcp_servus</a> <span class="nota">3</span></li>
 <li><a href="#mcp_servus_canalis">mcp_servus_canalis</a> <span class="nota">2</span></li>
@@ -317,6 +318,7 @@
 <li><a href="#multipart">multipart</a> <span class="nota">3</span></li>
 <li><a href="#multipartita">multipartita</a> <span class="nota">3</span></li>
 <li><a href="#multiplexor">multiplexor</a> <span class="nota">3</span></li>
+<li><a href="#mundi_vestigia">mundi_vestigia</a> <span class="nota">3</span></li>
 <li><a href="#mundus">mundus</a> <span class="nota">11</span></li>
 <li><a href="#mundus_latus">mundus_latus</a> <span class="nota">10</span></li>
 <li><a href="#mundus_locus">mundus_locus</a> <span class="nota">4</span></li>
@@ -4079,6 +4081,17 @@
 <div class="responsum">Not always. causa is never cleared, not even by a success, and manus_ludus_premere writes 'selector nihil invenit' only when causa is still empty, so after an earlier bad selector a later premere that finds nothing keeps reporting the old cause (manus_ludus_trahere, by contrast, overwrites it on every failure). A dispensator with no tree makes manus_ludus_invenire return NIHIL without setting any cause. Use a fresh hand per scenario when you assert on the cause.<br><span class="nota">symbolum <code>manus_ludus_causa</code> <code>manus_ludus_premere</code> <code>manus_ludus_invenire</code> <code>manus_ludus_trahere</code></span></div></li>
 </ol>
 
+<h2 id="mathematica">mathematica</h2>
+<p class="nota"><a href="../include/mathematica.h"><code>include/mathematica.h</code></a> · <a href="../lib/mathematica.interrogationes.stml"><code>lib/mathematica.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="mathematica-1"><span class="status">quomodo</span>how do I compute a sine, cosine or angle in a generator so that every machine builds the same world?
+<div class="responsum">Call mathematica_sinus, mathematica_cosinus and mathematica_arcus_tangens(y, x) instead of sin, cos and atan2 from math.h. They take and return f64; for f32 convert at the call. When you need both the sine and the cosine of one angle, mathematica_sinus_cosinus does the work once.<br><span class="nota">symbolum <code>mathematica_sinus</code> <code>mathematica_cosinus</code> <code>mathematica_arcus_tangens</code> <code>mathematica_sinus_cosinus</code></span></div></li>
+<li id="mathematica-2"><span class="status">cur</span>why not use sin and cos from math.h?
+<div class="responsum">The C standard lets each system round their last bit its own way, and Windows, Mac and Linux do differ (about 2 to 5 results in 100). In a chain of f64 steps that ends in a decision, such as how many stones fit in a wall, the last bit can change the result. sqrt, fabs, floor, ceil and fmod are exact everywhere and are safe.<br><span class="nota">symbolum <code>mathematica_sinus</code> · via <a href="../lib/mathematica.worklog.md"><code>lib/mathematica.worklog.md</code></a></span></div></li>
+<li id="mathematica-3"><span class="status">quomodo</span>how do I raise a number to a power the same way on every machine?
+<div class="responsum">mathematica_potentia(basis, exponens) replaces pow, mathematica_exponentialis replaces exp and mathematica_logarithmus replaces log. The special cases (zero, infinity, a negative base) are those of the C standard.<br><span class="nota">symbolum <code>mathematica_potentia</code> <code>mathematica_exponentialis</code> <code>mathematica_logarithmus</code></span></div></li>
+</ol>
+
 <h2 id="matrix">matrix</h2>
 <p class="nota"><a href="../include/matrix.h"><code>include/matrix.h</code></a> · <a href="../lib/matrix.interrogationes.stml"><code>lib/matrix.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -4494,6 +4507,17 @@
 <div class="responsum">Use multiplexor_panellos_incipere or multiplexor_clientes_incipere: they start the tmux process and return the Processus at once (NIHIL if tmux is not found). Poll it with processus_pulsare, reap it with processus_metere, and parse the output with the pure readers multiplexor_panellos_legere(effusio, piscina) or multiplexor_clientes_legere(effusio, piscina), which skip malformed lines. The pure readers are also how tests check parsing from fixture text without running tmux.<br><span class="nota">symbolum <code>multiplexor_panellos_incipere</code> <code>multiplexor_clientes_incipere</code> <code>multiplexor_panellos_legere</code> <code>multiplexor_clientes_legere</code> · via <a href="../include/multiplexor.h"><code>include/multiplexor.h</code></a></span></div></li>
 <li id="multiplexor-3"><span class="status">quomodo</span>how do I bring a pane to the front or attach a new terminal to a session?
 <div class="responsum">multiplexor_panellum_eligere(m, id, piscina) makes the pane's window active in its session and the pane active in its window. multiplexor_clientem_vertere(m, tty, id, piscina) switches the client on that tty to the pane's session. For a new terminal, multiplexor_argumenta_adhaerendi(m, sessio, piscina) builds a NIHIL-terminated argv for tmux -u attach -t =SESSION. Sessions are always targeted exactly with a leading =, since tmux otherwise matches prefixes, and -u is always passed so tabs in the output are not turned into underscores when LANG is unset. Commands run as an argument vector, never through a shell.<br><span class="nota">symbolum <code>multiplexor_panellum_eligere</code> <code>multiplexor_clientem_vertere</code> <code>multiplexor_argumenta_adhaerendi</code> <code>multiplexor_sessio_exsistit</code> · via <a href="../include/multiplexor.h"><code>include/multiplexor.h</code></a></span></div></li>
+</ol>
+
+<h2 id="mundi_vestigia">mundi_vestigia</h2>
+<p class="nota"><a href="../include/mundi_vestigia.h"><code>include/mundi_vestigia.h</code></a> · <a href="../lib/mundi_vestigia.interrogationes.stml"><code>lib/mundi_vestigia.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="mundi_vestigia-1"><span class="status">quomodo</span>how do I check that two machines generate the same world?
+<div class="responsum">Build bin/mundi_vestigia on both (tools/mundi_vestigia_struere.sh), run it on both and compare the two outputs with diff. Each line is one part of the world with its hash. -sectio castella limits it to one section.<br><span class="nota">symbolum <code>mundi_vestigia_computare</code> · via <a href="../tools/mundi_vestigia.c"><code>tools/mundi_vestigia.c</code></a></span></div></li>
+<li id="mundi_vestigia-2"><span class="status">quomodo</span>two machines give a different hash for one part of the world. how do I find the first number that differs?
+<div class="responsum">Run bin/mundi_vestigia -sectio S -valores KEY on both and compare: it prints the bits of every number that went into that hash.<br><span class="nota">symbolum <code>MundiVestigiorumAuditor</code> <code>mundi_vestigia_computare</code> · via <a href="../tools/mundi_vestigia.c"><code>tools/mundi_vestigia.c</code></a></span></div></li>
+<li id="mundi_vestigia-3"><span class="status">quomodo</span>I changed a generator on purpose and probatio_mundi_vestigia fails. what do I do?
+<div class="responsum">Run bin/mundi_vestigia for the section and copy the new hash into the table AUREA in the test. If you did not mean to change the world, the failure is a real one.<br><span class="nota">symbolum <code>mundi_vestigia_computare</code> · via <a href="../probationes/probatio_mundi_vestigia.c"><code>probationes/probatio_mundi_vestigia.c</code></a></span></div></li>
 </ol>
 
 <h2 id="mundus">mundus</h2>

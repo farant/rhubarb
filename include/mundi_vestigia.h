@@ -67,7 +67,7 @@ mundi_vestigiorum_sectio (
  */
 b32
 mundi_vestigia_computare (
-                 constans character* sectio,
+                  constans character* sectio,
     constans MundiVestigiorumAuditor* auditor);
 
 #endif /* MUNDI_VESTIGIA_H */
