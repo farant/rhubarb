@@ -1,0 +1,41 @@
+<interrogationes unitas="corpora_forma">
+
+  <interrogatio genus="quid">
+    <quaestio! (>which shapes can a rigid body have?
+    <responsum symbolum="CorporaForma">Sphere, capsule and convex solid.
+      Make one with corpora_forma_sphaera, corpora_forma_capsula or
+      corpora_forma_convexum. A hollow or bent object is several of
+      these, each with its own placement. The shape only points to its
+      CorporaConvexum, so many bodies can share one solid and you must
+      keep it alive.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a convex solid from a cloud of points?
+    <responsum symbolum="corpora_convexum_struere">Call
+      corpora_convexum_struere(puncta, numerus, &amp;convexum) and compare
+      the result with CORPORA_CONVEXUM_BONUM. Duplicate points and
+      points inside are dropped and triangles in one plane become one
+      face. For a plain box use corpora_convexum_capsa with half
+      sizes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why was my convex solid refused?
+    <responsum symbolum="corpora_convexum_causa">Print
+      corpora_convexum_causa(exitus). The usual reasons are points that
+      are all nearly in one plane (TENUE) and more than
+      CORPORA_ANGULI_MAXIMI corners (ANGULI). Too many corners are
+      refused, not simplified: thin out the points first.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the mass and inertia of a body made of several shapes?
+    <responsum symbolum="corpora_moles_componere">For each shape call
+      corpora_moles_formae with its density, then corpora_moles_locare
+      with its placement in the body, and give the array to
+      corpora_moles_componere. The inertia is about the balance point
+      centrum, not about the origin.</responsum>
+  </interrogatio>
+
+</interrogationes>

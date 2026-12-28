@@ -1,0 +1,39 @@
+<interrogationes unitas="corpora_index">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find which bodies may touch without testing every pair?
+    <responsum symbolum="corpora_index_paria">Put the box of every body
+      in the tree with corpora_index_inserere and call
+      corpora_index_paria. It lists each pair of overlapping boxes once,
+      smaller number first and sorted, so the order never depends on
+      memory addresses. Then ask corpora_tactus_quaerere for each
+      pair.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I update the tree when bodies move?
+    <responsum symbolum="corpora_index_movere">Call it every step with
+      the new box and the expected motion. It returns FALSUM and does
+      nothing while the body stays inside its widened box, so most
+      calls are cheap.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I save or copy the tree for a replay?
+    <responsum symbolum="corpora_index_magnitudo">Copy
+      corpora_index_magnitudo(foliorum) bytes with memcpy. The tree
+      holds numbers instead of pointers, so the copy works at once in
+      another tree of the same capacity and continues exactly like the
+      original.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find what a line or a mouse click hits first?
+    <responsum symbolum="corpora_index_radius">Give it a start and a
+      vector to the end of the line. The numbers come back sorted by
+      where the line enters each widened box. That is only a list of
+      candidates: a body whose box is hit first need not be the one
+      whose shape is hit first.</responsum>
+  </interrogatio>
+
+</interrogationes>

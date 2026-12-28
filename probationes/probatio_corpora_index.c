@@ -260,6 +260,20 @@ _sectio_argumenta (
     CREDO_FALSUM (corpora_index_movere(index, a, capsa, capsa.imum));
     /* intra latam: nihil fit */
     CREDO_FALSUM (corpora_index_movere(index, b, capsa, capsa.imum));
+    /* extra latam: lata nova motum quoque continet */
+    {
+        CorporaCapsa longe;
+        CorporaCapsa lata;
+
+        longe.imum    = stereometria_vector(5.0f, 5.0f, 5.0f);
+        longe.summum  = stereometria_vector(6.0f, 6.0f, 6.0f);
+        CREDO_VERUM (corpora_index_movere(index, b, longe,
+            stereometria_vector(-2.0f, 3.0f, 4.0f)));
+        lata = corpora_index_capsa(index, b);
+        CREDO_VERUM (lata.imum.x <= 3.0f && lata.imum.y <= 5.0f
+            && lata.imum.z <= 5.0f && lata.summum.x >= 6.0f
+            && lata.summum.y >= 9.0f && lata.summum.z >= 10.0f);
+    }
     CREDO_VERUM (corpora_index_sanus(index));
     CREDO_VERUM (corpora_index_tollere(index, b));
     CREDO_AEQUALIS_I32 (corpora_index_numerus(index), ZEPHYRUM);

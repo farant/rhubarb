@@ -1,0 +1,38 @@
+<interrogationes unitas="corpora_tactus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find where two shapes touch?
+    <responsum symbolum="corpora_tactus_quaerere">Give it both shapes
+      with their placements. It returns up to four points, one common
+      direction from A to B, and the depth at each point. It works for
+      every pair of sphere, capsule and convex solid and allocates
+      nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the depth of a contact negative?
+    <responsum symbolum="CorporaTactusPunctum">The shapes do not touch
+      yet but are closer than the margin you gave. A solver uses such
+      points to stop a fast body in time. Pass a margin of 0 to get
+      only shapes that touch or overlap.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the memory argument for?
+    <responsum symbolum="CorporaTactusMemoria">It remembers which face
+      or edges separated this pair in the last step. The next step
+      keeps that choice unless another one is clearly better, so a
+      resting body does not flicker between two directions. Keep one
+      per pair, start with zeros, or pass NIHIL.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I recognise the same contact point in the next step?
+    <responsum symbolum="CorporaTactusPunctum">Compare vestigium. It is
+      built from the faces, edges and corners that make the point, not
+      from its position, so it stays equal while a body rests or
+      trembles. Swapping A and B gives other numbers: always ask in the
+      same order.</responsum>
+  </interrogatio>
+
+</interrogationes>

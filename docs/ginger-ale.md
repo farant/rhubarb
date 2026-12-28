@@ -328,6 +328,18 @@ Models made by code from a few parameters, a seed and a season.
 |---|---|---|
 | `polyhedrum` | The faces of a convex shape given by planes. | `polyhedrum_facies(plana, n, ambitus, facies)` |
 
+### `corpora`
+
+Rigid bodies. So far only the geometry: nothing moves by itself yet.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `corpora_forma` | Shapes (sphere, capsule, convex solid made from points) with volume, balance point and inertia. | `corpora_convexum_struere(puncta, n, &convexum)` |
+| `corpora_index` | Finds which bodies are near each other, in a box, or on a line. | `corpora_index_creare(piscina, foliorum, margo)` |
+| `corpora_tactus` | Where two shapes touch: up to four points, direction and depth. | `corpora_tactus_quaerere(&fa, &sa, &fb, &sb, margo, &memoria, &t)` |
+
+`bin/corpora_specimen` draws two shapes and their contacts to a PNG.
+
 ### `fixus`
 
 | Module | What it is for | Start with |

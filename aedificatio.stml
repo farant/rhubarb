@@ -383,6 +383,20 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/iactator" provenientia="relatio"/>
   </actio>
+  <!-- corpora_specimen: duae formae et tactus earum in pictura -->
+  <actio titulus="corpora_specimen" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/corpora_specimen_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/corpora_specimen"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/corpora_specimen/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/corpora_specimen_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/corpora_specimen" provenientia="relatio"/>
+  </actio>
   <!-- vulcanus: demonstratio terrae ex forma propria
        (machina Ginger Ale sine orbe, sine ambulatore) -->
   <actio titulus="vulcanus" genus="institutio">
