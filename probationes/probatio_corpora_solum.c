@@ -241,7 +241,7 @@ _iudicare (
         q = stereometria_quaternio_vertere(
             stereometria_quaternio_coniugare(situs->versio),
             stereometria_subtrahere(q, situs->positio));
-        per (i = ZEPHYRUM; i < k->facierum; i++)
+        per (i = ZEPHYRUM; i < k->facierum && minima > maxima; i++)
         {
             f64 d = (f64)k->facies[i].distantia
                 - (f64)stereometria_productum(k->facies[i].normalis,

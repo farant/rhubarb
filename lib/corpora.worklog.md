@@ -40,3 +40,32 @@ engine's source was read.
   state.
 - A ground box may be at most 1000 times wider than thick
   (corpora_forma refuses thinner solids).
+
+## 2026-12-28 - ground with a hole (step 4)
+
+- `corpora_solum` finds the contacts, the world keeps them in the common
+  pool with `forma_b == FORMA_SOLI`, and the solver treats the ground as
+  a massless body that moves only along the contact direction. That is
+  why a moving hole gives no friction.
+- Seen from a body the rim is concave, so a flat-faced solid can only
+  touch it with corners and edges. No face test is needed and every
+  contact is exact.
+- The corner rule matters most: a bottom corner less than 15 mm in the
+  ground always counts as ground, also when the rim passes over it. An
+  earlier version let the vertical edge above such a corner touch the
+  rim. The push was sideways, and a hole at 5 m/s threw a crate 1.2 m.
+- A corner between the circle and the receding wall misses the circle.
+  Its edges are clamped onto the rim (`_sub_ora`), else 3 of 3021 random
+  solids had no contact at all.
+- The judge in probatio_corpora_solum walks the rim in 2000 points and
+  measures depth against every face. It finds a graze late by about 5 mm,
+  so contacts reported up to 2 mm early are not errors.
+- Crate on the rim: tips at 1.370 m from the middle, computed 1.414. The
+  hole moves on while the crate starts to lean, and one degree of lean
+  is what counts as tipped.
+- The saved state grew (version II), so the fixed hash of probatio_corpora
+  changed. Hash over placements and velocities alone, old and new
+  library: both 0x2F516CB9. The motion did not change.
+- Planted faults, each caught by a named scene: corner rule removed, cone
+  test open, rim always up, no rim, ground always up, no waking, no top
+  speed, no growth limit.

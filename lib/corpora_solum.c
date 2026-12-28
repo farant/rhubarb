@@ -441,7 +441,9 @@ _sub_ora (
 
     (vacuum)_medium_versus(s, p, &distantia);
     distantia -= s->foramen.radius;
-    redde sub > 0.0f && distantia >= 0.0f
+    /* angulus summae terrae proximus solo fertur, non ora: aliter
+     * foramen transiens costas verticales secum traheret */
+    redde sub > LIMEN_PLANI && distantia >= 0.0f
         && distantia <= s->recessus * sub + LIMEN_PLANI;
 }
 
