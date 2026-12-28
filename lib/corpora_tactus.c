@@ -10,6 +10,7 @@
  */
 
 #include "corpora_tactus.h"
+#include "corpora_tactus_interna.h"
 
 #include <math.h>
 #include <string.h>
@@ -23,6 +24,8 @@
 #define IACENS_SINUS         0.1f
 #define IACENS_COSINUS       0.99f
 #define MARGO_MAXIMA         1.0e12f
+/* pars mensurarum qua limes costae rotundationem vincit */
+#define LIMINIS_MARGO        1.0e-3f
 /* polygonum facie incisum: anguli incidentis et latera secantia */
 #define ANGULI_INCISI        LXIV
 
@@ -53,12 +56,18 @@ nomen structura {
 /* convexum in spatio basis */
 nomen structura {
     constans CorporaConvexum* forma;
-          StereometriaVector  anguli[CORPORA_ANGULI_MAXIMI];
-          StereometriaVector  normales[CORPORA_FACIES_MAXIMAE];
-                         f32  distantiae[CORPORA_FACIES_MAXIMAE];
-          StereometriaVector  costae[CORPORA_COSTAE_MAXIMAE];
-          StereometriaVector  medium;
+    constans StereometriaVector* anguli;    /* formae, aut loci */
+             StereometriaVector  loci[CORPORA_ANGULI_MAXIMI];
+             StereometriaVector  normales[CORPORA_FACIES_MAXIMAE];
+                            f32  distantiae[CORPORA_FACIES_MAXIMAE];
+             StereometriaVector  medium;
 } Solidum;
+
+/* quantum testis duo (anguli alterius solidi) supra facies stent */
+nomen structura {
+    f32 primi[CORPORA_FACIES_MAXIMAE];
+    f32 alterius[CORPORA_FACIES_MAXIMAE];
+} Limites;
 
 nomen structura {
     f32 separatio;
@@ -730,6 +739,24 @@ _rotundum_convexum (
 #define PRODUCTUM(p, q) \
     ((p)->x * (q)->x + (p)->y * (q)->y + (p)->z * (q)->z)
 
+/* ut stereometria_quaternio_vertere, eodem ordine terminorum */
+interior StereometriaVector
+_vertere (
+         constans StereometriaQuaternio* q,
+            constans StereometriaVector* v)
+{
+    StereometriaVector r;
+                   f32 x = (q->y * v->z - q->z * v->y) * 2.0f;
+                   f32 y = (q->z * v->x - q->x * v->z) * 2.0f;
+                   f32 z = (q->x * v->y - q->y * v->x) * 2.0f;
+
+    r.x = v->x + x * q->w + (q->y * z - q->z * y);
+    r.y = v->y + y * q->w + (q->z * x - q->x * z);
+    r.z = v->z + z * q->w + (q->x * y - q->y * x);
+    redde r;
+}
+
+/* anguli soli: ad axem prioris gradus fere sufficiunt */
 interior vacuum
 _solidum_parare (
     constans CorporaConvexum* c,
@@ -738,39 +765,66 @@ _solidum_parare (
 {
     i32 i;
 
-    s->forma = c;
+    s->forma   = c;
+    s->anguli  = c->anguli;
+    s->medium  = c->medium;
+    si (!situs)
+    {
+        redde;
+    }
+    s->anguli = s->loci;
+    s->medium = corpora_situs_punctum(situs, c->medium);
     per (i = ZEPHYRUM; i < c->angulorum; i++)
     {
-        s->anguli[i] = situs ? corpora_situs_punctum(situs,
-            c->anguli[i]) : c->anguli[i];
+        StereometriaVector p = _vertere(&situs->versio, &c->anguli[i]);
+
+        s->loci[i].x = p.x + situs->positio.x;
+        s->loci[i].y = p.y + situs->positio.y;
+        s->loci[i].z = p.z + situs->positio.z;
     }
-    per (i = ZEPHYRUM; i < c->facierum; i++)
-    {
-        s->normales[i]    = c->facies[i].normalis;
-        s->distantiae[i]  = c->facies[i].distantia;
-        si (situs)
-        {
-            s->normales[i]    = stereometria_quaternio_vertere(
-                situs->versio, s->normales[i]);
-            s->distantiae[i] += stereometria_productum(s->normales[i],
-                situs->positio);
-        }
-    }
-    per (i = ZEPHYRUM; i < c->costarum; i++)
-    {
-        s->costae[i] = stereometria_subtrahere(
-            s->anguli[c->costae[i].b], s->anguli[c->costae[i].a]);
-    }
-    s->medium = situs ? corpora_situs_punctum(situs, c->medium)
-        : c->medium;
 }
 
-/* quantum @alterum supra faciem @i stet */
+interior vacuum
+_faciem_parare (
+    constans CorporaSitus* situs,
+                  Solidum* s,
+                      i32  i)
+{
+    constans CorporaFacies* facies = &s->forma->facies[i];
+
+    s->normales[i]    = facies->normalis;
+    s->distantiae[i]  = facies->distantia;
+    si (situs)
+    {
+        s->normales[i]    = _vertere(&situs->versio, &facies->normalis);
+        s->distantiae[i] += PRODUCTUM(&s->normales[i], &situs->positio);
+    }
+}
+
+interior StereometriaVector
+_costa (
+    constans Solidum* s,
+                 i32  i)
+{
+     constans CorporaCosta* c = &s->forma->costae[i];
+    constans StereometriaVector* a = &s->anguli[c->a];
+    constans StereometriaVector* b = &s->anguli[c->b];
+             StereometriaVector  e;
+
+    e.x = b->x - a->x;
+    e.y = b->y - a->y;
+    e.z = b->z - a->z;
+    redde e;
+}
+
+/* quantum @alterum supra faciem @i stet; *infimus: angulus eius
+ * primus qui minimum tenet */
 interior f32
 _separatio_faciei (
     constans Solidum* s,
                  i32  i,
-    constans Solidum* alterum)
+    constans Solidum* alterum,
+                 i32* infimus)
 {
     constans StereometriaVector* n        = &s->normales[i];
     constans StereometriaVector* p        = alterum->anguli;
@@ -778,12 +832,17 @@ _separatio_faciei (
                             f32  minimum;
                             i32  k;
 
-    minimum = PRODUCTUM(n, p);
+    *infimus  = ZEPHYRUM;
+    minimum   = PRODUCTUM(n, p);
     per (k = I; k < numerus; k++)
     {
         f32 d = PRODUCTUM(n, p + k);
 
-        minimum = d < minimum ? d : minimum;
+        si (d < minimum)
+        {
+            minimum   = d;
+            *infimus  = k;
+        }
     }
     redde minimum - s->distantiae[i];
 }
@@ -793,17 +852,17 @@ _separatio_faciei (
  * B, unitaria). FALSUM: hoc par nihil dicit */
 interior b32
 _separatio_costarum (
-     constans Solidum* a,
-                  i32  i,
-     constans Solidum* b,
-                  i32  k,
-    StereometriaVector* axis,
-                  f32* separatio)
+            constans Solidum* a,
+                         i32  i,
+    constans StereometriaVector* e,       /* costa i */
+            constans Solidum* b,
+                         i32  k,
+    constans StereometriaVector* g,       /* costa k */
+          StereometriaVector* axis,
+                         f32* separatio)
 {
           constans CorporaCosta* p = &a->forma->costae[i];
           constans CorporaCosta* q = &b->forma->costae[k];
-    constans StereometriaVector* e = &a->costae[i];
-    constans StereometriaVector* g = &b->costae[k];
              StereometriaVector  m;
                             f32  q_prima;
                             f32  q_altera;
@@ -839,6 +898,112 @@ _separatio_costarum (
     *separatio  = stereometria_productum(m, stereometria_subtrahere(
         b->anguli[q->a], a->anguli[p->a]));
     redde VERUM;
+}
+
+/* costae quae axem optimum dare possunt */
+nomen structura {
+    StereometriaVector vectores[CORPORA_COSTAE_MAXIMAE];
+                    i8 costae[CORPORA_COSTAE_MAXIMAE];
+                   i32 numerus;
+} Electae;
+
+/* Facies cuius separatio maxima est (prima inter pares).
+ *
+ * Angulus unus alterius solidi faciei cuique limitem dat: separatio
+ * eius infra testem numquam stat. Facies quarum limes optimam non
+ * attingit omittuntur; fructus idem ac omnibus computatis (@tarde) */
+interior vacuum
+_facies_iudicare (
+    constans Solidum* s,
+    constans Solidum* alterum,
+                 b32  tarde,
+             Limites* limites,
+            Iudicium* optima)
+{
+    constans StereometriaVector* testis;
+             StereometriaVector  ad;
+                            f32  separatio;
+                            f32  minimum;
+                            i32  numerus = s->forma->facierum;
+                            i32  infimus;
+                            i32  i;
+
+    /* testis primus: angulus alterius ad medium huius versus */
+    ad       = stereometria_subtrahere(alterum->medium, s->medium);
+    infimus  = ZEPHYRUM;
+    minimum  = PRODUCTUM(&ad, alterum->anguli);
+    per (i = I; i < alterum->forma->angulorum; i++)
+    {
+        separatio = PRODUCTUM(&ad, &alterum->anguli[i]);
+        si (separatio < minimum)
+        {
+            minimum  = separatio;
+            infimus  = i;
+        }
+    }
+    testis         = &alterum->anguli[infimus];
+    optima->index  = ZEPHYRUM;
+    per (i = ZEPHYRUM; i < numerus; i++)
+    {
+        limites->primi[i] = PRODUCTUM(&s->normales[i], testis)
+            - s->distantiae[i];
+        si (limites->primi[i] > limites->primi[optima->index])
+        {
+            optima->index = i;
+        }
+    }
+    optima->separatio = _separatio_faciei(s, optima->index, alterum,
+        &infimus);
+    testis = &alterum->anguli[infimus];
+    per (i = ZEPHYRUM; i < numerus; i++)
+    {
+        f32 limes = PRODUCTUM(&s->normales[i], testis)
+            - s->distantiae[i];
+
+        limites->alterius[i] = limes;
+        limes = limites->primi[i] < limes ? limites->primi[i] : limes;
+        si (!tarde && limes < optima->separatio)
+        {
+            perge;
+        }
+        separatio = _separatio_faciei(s, i, alterum, &infimus);
+        si (   separatio > optima->separatio
+            || (separatio >= optima->separatio && i < optima->index))
+        {
+            optima->separatio  = separatio;
+            optima->index      = i;
+        }
+    }
+}
+
+/* Axis costarum inter normales duarum facierum costae iacet, ergo
+ * separatio eius infra maiorem duorum limitum testis EIUSDEM stat, dum
+ * is negativus est. Costae infra @limen omittuntur */
+interior vacuum
+_costas_eligere (
+    constans Solidum* s,
+    constans Limites* limites,
+                 f32  limen,
+             Electae* electae)
+{
+    i32 i;
+
+    electae->numerus = ZEPHYRUM;
+    per (i = ZEPHYRUM; i < s->forma->costarum; i++)
+    {
+        constans i8* facies = s->forma->costae[i].facies;
+
+        si (   (limites->primi[facies[ZEPHYRUM]] < limen
+            && limites->primi[facies[I]] < limen)
+            || (limites->alterius[facies[ZEPHYRUM]] < limen
+            && limites->alterius[facies[I]] < limen))
+        {
+            perge;
+        }
+        electae->costae[electae->numerus]    = (i8)i;
+        electae->vectores[electae->numerus]  = _costa(s, i);
+        electae->numerus++;
+    }
 }
 
 /* angulus polygoni incisi: costae quae intrat et exit */
@@ -1000,27 +1165,47 @@ _memorare (
 interior b32
 _separatio_prior (
     constans CorporaTactusMemoria* memoria,
-                 constans Solidum* a,
-                 constans Solidum* b,
+            constans CorporaSitus* relativus,
+                          Solidum* a,
+                          Solidum* b,
                StereometriaVector* axis,
                               f32* separatio)
 {
+    StereometriaVector e;
+    StereometriaVector g;
+                   i32 infimus;
+                   i32 i;
+
     si (   memoria->axis == CORPORA_AXIS_FACIES_A
         && memoria->a < a->forma->facierum)
     {
-        *separatio = _separatio_faciei(a, memoria->a, b);
+        _faciem_parare(NIHIL, a, memoria->a);
+        *separatio = _separatio_faciei(a, memoria->a, b, &infimus);
         redde VERUM;
     }
     si (   memoria->axis == CORPORA_AXIS_FACIES_B
         && memoria->a < b->forma->facierum)
     {
-        *separatio = _separatio_faciei(b, memoria->a, a);
+        _faciem_parare(relativus, b, memoria->a);
+        *separatio = _separatio_faciei(b, memoria->a, a, &infimus);
         redde VERUM;
     }
-    redde memoria->axis == CORPORA_AXIS_COSTAE
-        && memoria->a < a->forma->costarum
-        && memoria->b < b->forma->costarum
-        && _separatio_costarum(a, memoria->a, b, memoria->b, axis,
+    si (   memoria->axis != CORPORA_AXIS_COSTAE
+        || memoria->a >= a->forma->costarum
+        || memoria->b >= b->forma->costarum)
+    {
+        redde FALSUM;
+    }
+    per (i = ZEPHYRUM; i < II; i++)
+    {
+        _faciem_parare(NIHIL, a, (i32)a->forma->costae[memoria->a]
+            .facies[i]);
+        _faciem_parare(relativus, b, (i32)b->forma->costae[memoria->b]
+            .facies[i]);
+    }
+    e = _costa(a, memoria->a);
+    g = _costa(b, memoria->b);
+    redde _separatio_costarum(a, memoria->a, &e, b, memoria->b, &g, axis,
         separatio);
 }
 
@@ -1041,6 +1226,8 @@ _axem_exsequi (
     StereometriaVector p;
     StereometriaVector q;
     StereometriaVector r;
+    StereometriaVector e;
+    StereometriaVector g;
                    f32 s;
                    f32 t;
                    f32 distantia;
@@ -1060,10 +1247,11 @@ _axem_exsequi (
     }
     p = a->anguli[a->forma->costae[electa.a].a];
     q = b->anguli[b->forma->costae[electa.b].a];
-    _segmenta_proxima(p, a->costae[electa.a], q, b->costae[electa.b],
-        &s, &t);
-    p            = _secundum(p, a->costae[electa.a], s);
-    q            = _secundum(q, b->costae[electa.b], t);
+    e = _costa(a, electa.a);
+    g = _costa(b, electa.b);
+    _segmenta_proxima(p, e, q, g, &s, &t);
+    p            = _secundum(p, e, s);
+    q            = _secundum(q, g, t);
     r            = stereometria_subtrahere(q, p);
     distantia    = stereometria_longitudo(r);
     f->normalis  = axis;
@@ -1087,12 +1275,17 @@ _convexa (
        constans CorporaSitus* relativus,
                          f32  margo,
         CorporaTactusMemoria* memoria,
+                         b32  tarde,
                      Fructus* f)
 {
                  Solidum a;
                  Solidum b;
                 Iudicium facies_a;
                 Iudicium facies_b;
+                 Limites limites_a;
+                 Limites limites_b;
+                 Electae electae_a;
+                 Electae electae_b;
     CorporaTactusMemoria optima;
       StereometriaVector axis;
       StereometriaVector axis_prior;
@@ -1102,6 +1295,7 @@ _convexa (
                      f32 costarum;
                      f32 praelatio;
                      f32 maxima;
+                     f32 limen;
                      b32 valet;
                      i32 costa_a;
                      i32 costa_b;
@@ -1113,24 +1307,17 @@ _convexa (
     axis        = stereometria_vector(0.0f, 1.0f, 0.0f);
     axis_prior  = axis;
     prior       = 0.0f;
-    valet       = memoria && _separatio_prior(memoria, &a, &b,
-        &axis_prior, &prior);
+    valet       = memoria && _separatio_prior(memoria, relativus, &a,
+        &b, &axis_prior, &prior);
     si (valet && prior > margo)
     {
         redde;    /* idem axis adhuc separat */
     }
-    facies_a.separatio  = -MARGO_MAXIMA;
-    facies_a.index      = ZEPHYRUM;
-    facies_b            = facies_a;
     per (i = ZEPHYRUM; i < forma_a->facierum; i++)
     {
-        separatio = _separatio_faciei(&a, i, &b);
-        si (separatio > facies_a.separatio)
-        {
-            facies_a.separatio  = separatio;
-            facies_a.index      = i;
-        }
+        _faciem_parare(NIHIL, &a, i);
     }
+    _facies_iudicare(&a, &b, tarde, &limites_a, &facies_a);
     si (facies_a.separatio > margo)
     {
         _memorare(memoria, CORPORA_AXIS_FACIES_A, facies_a.index,
@@ -1139,35 +1326,42 @@ _convexa (
     }
     per (i = ZEPHYRUM; i < forma_b->facierum; i++)
     {
-        separatio = _separatio_faciei(&b, i, &a);
-        si (separatio > facies_b.separatio)
-        {
-            facies_b.separatio  = separatio;
-            facies_b.index      = i;
-        }
+        _faciem_parare(relativus, &b, i);
     }
+    _facies_iudicare(&b, &a, tarde, &limites_b, &facies_b);
     si (facies_b.separatio > margo)
     {
         _memorare(memoria, CORPORA_AXIS_FACIES_B, facies_b.index,
             ZEPHYRUM);
         redde;
     }
-    costarum  = -MARGO_MAXIMA;
+    /* costae solum valent si omnem faciem superant: infra id quaerere
+     * nihil mutat */
+    costarum  = facies_a.separatio > facies_b.separatio
+        ? facies_a.separatio : facies_b.separatio;
     costa_a   = ZEPHYRUM;
     costa_b   = ZEPHYRUM;
-    per (i = ZEPHYRUM; i < forma_a->costarum; i++)
+    limen     = (costarum < 0.0f ? costarum : 0.0f) - LIMINIS_MARGO
+        * (forma_a->mensura + forma_b->mensura);
+    _costas_eligere(&a, &limites_a, tarde ? -MARGO_MAXIMA : limen,
+        &electae_a);
+    _costas_eligere(&b, &limites_b, tarde ? -MARGO_MAXIMA : limen,
+        &electae_b);
+    per (i = ZEPHYRUM; i < electae_a.numerus; i++)
     {
-        per (k = ZEPHYRUM; k < forma_b->costarum; k++)
+        per (k = ZEPHYRUM; k < electae_b.numerus; k++)
         {
             StereometriaVector m;
 
-            si (   _separatio_costarum(&a, i, &b, k, &m, &separatio)
+            si (   _separatio_costarum(&a, (i32)electae_a.costae[i],
+                &electae_a.vectores[i], &b, (i32)electae_b.costae[k],
+                &electae_b.vectores[k], &m, &separatio)
                 && separatio > costarum)
             {
                 costarum  = separatio;
                 axis      = m;
-                costa_a   = i;
-                costa_b   = k;
+                costa_a   = (i32)electae_a.costae[i];
+                costa_b   = (i32)electae_b.costae[k];
             }
         }
     }
@@ -1352,14 +1546,15 @@ _minuere (
  * INTERFACIES
  * ================================================== */
 
-b32
-corpora_tactus_quaerere (
+interior b32
+_quaerere (
        constans CorporaForma* forma_a,
        constans CorporaSitus* situs_a,
        constans CorporaForma* forma_b,
        constans CorporaSitus* situs_b,
                          f32  margo,
         CorporaTactusMemoria* memoria,
+                         b32  tarde,
                CorporaTactus* tactus)
 {
     constans CorporaSitus* basis;
@@ -1398,7 +1593,7 @@ corpora_tactus_quaerere (
         basis      = situs_a;
         relativus  = corpora_situs_relativus(situs_a, situs_b);
         _convexa(forma_a->convexum, forma_b->convexum, &relativus,
-            margo, memoria, &f);
+            margo, memoria, tarde, &f);
     }
     alioquin
     {
@@ -1442,4 +1637,32 @@ corpora_tactus_quaerere (
         tactus->puncta[i].vestigium    = f.puncta[i].vestigium;
     }
     redde VERUM;
+}
+
+b32
+corpora_tactus_quaerere (
+       constans CorporaForma* forma_a,
+       constans CorporaSitus* situs_a,
+       constans CorporaForma* forma_b,
+       constans CorporaSitus* situs_b,
+                         f32  margo,
+        CorporaTactusMemoria* memoria,
+               CorporaTactus* tactus)
+{
+    redde _quaerere(forma_a, situs_a, forma_b, situs_b, margo, memoria,
+        FALSUM, tactus);
+}
+
+b32
+corpora_tactus_tarde (
+       constans CorporaForma* forma_a,
+       constans CorporaSitus* situs_a,
+       constans CorporaForma* forma_b,
+       constans CorporaSitus* situs_b,
+                         f32  margo,
+        CorporaTactusMemoria* memoria,
+               CorporaTactus* tactus)
+{
+    redde _quaerere(forma_a, situs_a, forma_b, situs_b, margo, memoria,
+        VERUM, tactus);
 }

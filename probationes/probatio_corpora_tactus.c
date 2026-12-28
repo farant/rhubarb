@@ -11,6 +11,7 @@
 #include "latina.h"
 #include "corpora_forma.h"
 #include "corpora_tactus.h"
+#include "corpora_tactus_interna.h"
 #include "credo.h"
 #include "sors.h"
 #include "stereometria.h"
@@ -787,6 +788,7 @@ _sectio_fortuita (
                            i32 vicina       = ZEPHYRUM;
                            i32 aversa       = ZEPHYRUM;
                            i32 dissentiunt  = ZEPHYRUM;
+                           i32 tarda        = ZEPHYRUM;
                            i32 quattuor     = ZEPHYRUM;
                            i32 i;
 
@@ -821,6 +823,12 @@ _sectio_fortuita (
         }
         tangit = corpora_tactus_quaerere(&fa, &sa, &fb, &sb, MARGO,
             NIHIL, &t);
+        /* via brevis et via tarda: octeti idem */
+        si (   corpora_tactus_tarde(&fa, &sa, &fb, &sb, MARGO, NIHIL,
+            &versus) != tangit || memcmp(&versus, &t, magnitudo(t)) != ZEPHYRUM)
+        {
+            tarda++;
+        }
         vitium = _iudicare(&fa, &sa, &fb, &sb, tangit, &t, &separatio);
         si (vitium != ZEPHYRUM && vitia[vitium] < III)
         {
@@ -859,6 +867,7 @@ _sectio_fortuita (
         CREDO_AEQUALIS_I32 (vitia[i], ZEPHYRUM);
     }
     CREDO_AEQUALIS_I32 (dissentiunt, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (tarda, ZEPHYRUM);
     imprimere("\n    fortuita: penetrantia %u, vicina %u, quattuor "
         "punctorum %u, normalis alia ordine verso %u\n", penetrantia,
         vicina, quattuor, aversa);
