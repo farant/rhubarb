@@ -339,6 +339,7 @@ start gives the same bits on every machine and with any number of threads.
 | `corpora_forma` | Shapes (sphere, capsule, convex solid made from points) with volume, balance point and inertia. | `corpora_convexum_struere(puncta, n, &convexum)` |
 | `corpora_index` | Finds which bodies are near each other, in a box, or on a line. | `corpora_index_creare(piscina, foliorum, margo)` |
 | `corpora_tactus` | Where two shapes touch: up to four points, direction and depth. | `corpora_tactus_quaerere(&fa, &sa, &fb, &sb, margo, &memoria, &t)` |
+| `corpora_solutor` | Internal: moves groups of touching bodies. Private headers of the kit: `corpora_solutor_interna`, `corpora_tactus_interna`, `corpora_vector_interna`. | use `corpora` |
 
 `bin/corpora_specimen` draws two shapes and their contacts to a PNG. With
 `-scaena acervus -series build/pile` it runs a whole world and saves eight
