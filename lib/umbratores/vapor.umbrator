@@ -1,0 +1,48 @@
+/* vapor.umbrator - VAPORES: globuli molles (nebula lapsuum, guttae)
+ * super scaenam mixti, semper ad oculum versi. Meta profunditatis
+ * LEGITUR: res propior vaporem tegit, et ubi vapor rem tangit leniter
+ * evanescit, ne linea secetur.
+ *
+ * data: x y angulus quadrati (-1 .. 1), z radius, w candor (0 .. 1) */
+
+textura2 imago    : 0;
+captor   proximus : 0;
+
+includere "undae.umbrator"
+
+structura Vertex {
+    f4 locus : positio;
+    f4 data;
+    f4 tabula;
+}
+
+vertex Vertex vertices (f3 locus, f4 data)
+{
+    Vertex v;
+    f3 p = locus + norma(propria.dexter.xyz) * (data.x * data.z)
+        + norma(propria.sursum.xyz) * (data.y * data.z);
+
+    v.locus  = propria.mundi_proiectio * f4(p, 1.0);
+    v.data   = data;
+    v.tabula = v.locus;
+    redde v;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f32 t = v.tabula.w;
+    f2  uv = f2(v.tabula.x / t * 0.5 + 0.5,
+        0.5 - v.tabula.y / t * 0.5);
+    f32 d = lege_gradu(imago, proximus, uv, 0.0).r;
+    f32 z = d > 0.0 ? propria.ante.w / d : 100000.0;
+    f32 plenum = satura(1.0 - scalare(v.data.xy, v.data.xy));
+    f32 alpha;
+    f3  lux;
+
+    /* centrum densum, margo mollis; ad rem et ad oculum evanescit */
+    alpha = v.data.w * plenum * (2.0 - plenum)
+        * satura((z - t) / (v.data.z + 0.02))
+        * satura((t - 0.4) / 1.2);
+    lux = propria.caelum.rgb + propria.lumen.rgb * 0.7;
+    redde f4(lux * (0.90 + 0.10 * satura(v.data.y)), alpha);
+}

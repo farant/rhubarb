@@ -221,6 +221,12 @@ _sectio_visus (
     CREDO_VERUM(strstr(meta, " -inclinatio -5 ") != NIHIL);
     CREDO_VERUM(strstr(meta, " -hora 0 -minuta 0") != NIHIL);
 
+    CREDO_GRADUS("insula: latus eius scribitur, aliter mundus alius");
+    CREDO_VERUM(strstr(meta, "-orbis") == NIHIL);
+    v.orbis = CCLVI;
+    (vacuum)ambulator_visus_scribere(&v, meta, (s32)magnitudo(meta));
+    CREDO_VERUM(strstr(meta, " -orbis 256") != NIHIL);
+
     CREDO_GRADUS("nubes extra [0, 1] ad limitem");
     v.aura_valet  = VERUM;
     v.nubes       = 1.4f;

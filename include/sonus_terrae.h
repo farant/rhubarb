@@ -1,6 +1,8 @@
 /* sonus_terrae.h - SONUS TERRAE: factores sonus_loci (silva, frondes,
  * aqua, saxetum) ex terra generata circa auditorem
  *
+ * Aqua: mare, lacus, flumina (libra loci, terrenum_aqua_loci).
+ *
  * Ventum, pluviam, horam, tempus anni non tangit: vocans ea ponit.
  * Regionem ipse tenet: formae in ea positae (castella) altitudinem
  * mutant, ut in ceteris regionis exemplaribus.

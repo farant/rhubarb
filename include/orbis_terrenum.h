@@ -2,9 +2,9 @@
  *
  * Orbis dicit ubi montes, mare, lacus et plagae sint; terrenum ex
  * his solum subtile, saxa, plantas facit. Hic campi eorum iunguntur:
- * altitudo lata fit fundamentum regionis, libra cuiusque lacus fit
- * aqua loci, plagae orbis fiunt loca quibus formulae minores
- * respondent. Ludus alius terram sine orbe habere potest
+ * altitudo lata fit fundamentum regionis (alveis fluminum fossis),
+ * libra cuiusque lacus et fluminis fit aqua loci, plagae orbis fiunt
+ * loca quibus formulae minores respondent. Ludus alius terram sine orbe habere potest
  * (TerrenumFundamentum, TerrenumLoca ipse implet).
  *
  * USUS:
@@ -26,6 +26,8 @@
 
 #include "latina.h"
 #include "orbis.h"
+#include "orbis_alveus.h"
+#include "orbis_flumen.h"
 #include "piscina.h"
 #include "terrenum.h"
 
@@ -34,6 +36,8 @@ nomen structura {
     constans OrbisLibra* libra;
     constans OrbisSolum* solum;   /* NIHIL: plagae non computatae;
                                    * regio tunc loca nulla habet */
+  constans OrbisFlumina* flumina;
+    constans OrbisAlvei* alvei;   /* flumina in solo: alvei, ripae */
 } OrbisTerrenum;
 
 /* fenestram 'latus' x 'latus' cellarum circa initium computare et
@@ -47,6 +51,14 @@ orbis_terrenum_parare (
                      s32   latus,
            TerrenumRegio*  regio,
       constans character** vitium);
+
+/* superficies aquae in puncto: lacus, maris aut fluminis (quae
+ * altior); infra -100: nulla. Eadem quam regio terreno dicit */
+f32
+orbis_terrenum_aqua_in (
+    constans OrbisTerrenum* o,
+                       f32  x,
+                       f32  z);
 
 /* ubi plaga (ORBIS_PLAGA_*) LATISSIMA sit: medium cellae cuius
  * vicinia (7 x 7) plurimas eiusdem plagae tenet. Redde: quot ex 49;

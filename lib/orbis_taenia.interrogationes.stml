@@ -1,0 +1,21 @@
+<interrogationes unitas="orbis_taenia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw the rivers of a generated world?
+    <responsum symbolum="orbis_taenias_facere OrbisTaeniae fluminum_vertices fluminum_indices fluminum_indicum" via="tools/ambulator.c">orbis_taenias_facere
+      makes one mesh of all the river water. Put its vertices and
+      indices into two buffers (pictrix_copiam_creare) and give them to
+      the renderer in StatuaPictrixLux: fluminum_vertices,
+      fluminum_indices and fluminum_indicum. They are drawn with the
+      water colours, and only when lux.aqua is on.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>where are the waterfalls of a generated world, for spray or sound?
+    <responsum symbolum="orbis_lapsus_legere OrbisLapsus" via="tools/ambulator.c">orbis_lapsus_legere
+      writes one record per fall: the middle of its foot, the direction
+      of flow, width, height and how far the lip stands back. Call it
+      with NIHIL and 0 first to get the count.</responsum>
+  </interrogatio>
+
+</interrogationes>

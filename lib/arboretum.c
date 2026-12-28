@@ -282,6 +282,7 @@ arboretum_genus_gignere (
 
         f.genitor  = g;
         f.index    = k;
+        f.ventosa  = FALSUM;
         f.aetas     = s->aetates > I
             ? (f32)(k % s->aetates) / (f32)(s->aetates - I) : 1.0f;
         f.apertura  = _apertura_gradus(k / s->aetates, s->gradus);
@@ -290,6 +291,7 @@ arboretum_genus_gignere (
         f.petitio.tempus_anni  = (f32)tempus;
         exitus->truncus        = s->aptare
             ? s->aptare(&f) : _formam_aptare(s, &f);
+        exitus->ventosa = f.ventosa;
         statua = genitor_gignere(f.genitor, &f.petitio, piscina);
         si (statua)
         {

@@ -6,7 +6,7 @@
 # introituum, larvae rerum et textus HLSL, in quattuor paria plagularum
 # (include/T.h, lib/T.c):
 #
-#   statua_pictrix_umbratores    sex umbratores scaenae
+#   statua_pictrix_umbratores    umbratores scaenae
 #   pictrix_ordo_umbratores      monstrator metarum
 #   pictrix_specimen_umbratores  statua speciminis
 #   pictrix_probatio_umbratores  umbratores probationum machinae
@@ -65,6 +65,8 @@ generare () {
                 caelum="$FONTES/caelum.umbrator" \
                 nebula="$FONTES/nebula.umbrator" \
                 aqua="$FONTES/aqua.umbrator" \
+                flumen="$FONTES/flumen.umbrator" \
+                vapor="$FONTES/vapor.umbrator" \
                 acies="$FONTES/acies.umbrator" \
                 tonus="$FONTES/tonus.umbrator" >/dev/null ;;
         pictrix_ordo_umbratores)
