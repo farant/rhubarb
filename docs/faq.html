@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2208 questions in 533 units · quomodo 1187 · quid 321 · cur 306 · possumne 394</p>
+<p class="nota">2210 questions in 534 units · quomodo 1189 · quid 321 · cur 306 · possumne 394</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -354,6 +354,7 @@
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
 <li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
 <li><a href="#orbis">orbis</a> <span class="nota">11</span></li>
+<li><a href="#orbis_flumen">orbis_flumen</a> <span class="nota">3</span></li>
 <li><a href="#orbis_terrenum">orbis_terrenum</a> <span class="nota">3</span></li>
 <li><a href="#organum">organum</a> <span class="nota">8</span></li>
 <li><a href="#organum_montatio">organum_montatio</a> <span class="nota">7</span></li>
@@ -4977,6 +4978,17 @@
 <div class="responsum">orbis_soli_pondera_in(solum, x, z, pondera) fills ORBIS_PLAGAE_NUMERUS weights that sum to 1: the share of each biome among the four nearest cell centres. At a cell centre its biome has weight 1. The walker prints where the widest patch of each biome is at start.<br><span class="nota">symbolum <code>orbis_soli_pondera_in</code> <code>orbis_solum_computare</code> <code>OrbisSolum</code></span></div></li>
 <li id="orbis-11"><span class="status">quomodo</span>how do lakes get their own water level instead of the one sea level?
 <div class="responsum">orbis_libram_computare(piscina, aqua, solum) builds two fields per cell. OrbisLibra.aqua is where water stands: each lake, small basin or the sea has ONE flat level, its shore cells carry it too, every other cell has none (ORBIS_AQUA_NULLA); read it with orbis_aquae_planae_in. OrbisLibra.libra is a smooth version that only shapes the ground; read it with orbis_librae_in. The walker gives both to the terrain and the flat one to the renderer as a texture.<br><span class="nota">symbolum <code>orbis_libram_computare</code> <code>orbis_aquae_planae_in</code> <code>orbis_librae_in</code> <code>OrbisLibra</code></span></div></li>
+</ol>
+
+<h2 id="orbis_flumen">orbis_flumen</h2>
+<p class="nota"><a href="../include/orbis_flumen.h"><code>include/orbis_flumen.h</code></a> · <a href="../lib/orbis_flumen.interrogationes.stml"><code>lib/orbis_flumen.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="orbis_flumen-1"><span class="status">quomodo</span>how do I get the rivers of a generated world as lines?
+<div class="responsum">Compute the water first (orbis_aquam_computare), then orbis_flumina_computare(piscina, mundus, aqua). Each OrbisCursus is a run of points from its source down to the sea, a lake or a larger river. A point has x and z (world units times ORBIS_FLUMINIS_UNITAS), the water level and the width (both times FIXUS_UNUM).<br><span class="nota">symbolum <code>orbis_flumina_computare</code> <code>OrbisFlumina</code> <code>OrbisCursus</code> <code>OrbisFluminisPunctum</code> · via <a href="../lib/orbis_flumen.worklog.md"><code>lib/orbis_flumen.worklog.md</code></a></span></div></li>
+<li id="orbis_flumen-2"><span class="status">quomodo</span>how do waterfalls appear in the river data, and how do I change their height?
+<div class="responsum">A point with lapsus above 0 drops that far to the next point, about one unit away. Between falls the water never descends faster than fluminis_clivus (per 10000 units of path). lapsus_minimus and lapsus_maximus set the falls on gentle ground, lapsus_summus how much drop is gathered into one fall on steep ground.<br><span class="nota">symbolum <code>OrbisFluminisPunctum</code> <code>lapsus_minimus</code> <code>lapsus_maximus</code> <code>lapsus_summus</code> <code>fluminis_clivus</code></span></div></li>
+<li id="orbis_flumen-3"><span class="status">quomodo</span>how do I look at the rivers of a world?
+<div class="responsum">bin/orbis -imago out.png -semen 7 -latus 2048 -margo 0 -stratum flumina draws the map with rivers at their true width and falls of 2 units or more in white. -stratum decursus draws the side view of the river with the greatest descent; -ab and -spatium choose a stretch of it. For a close view keep the whole island computed with a large -margo.<br><span class="nota">symbolum <code>orbis_flumina_computare</code> · via <a href="../tools/orbis.c"><code>tools/orbis.c</code></a></span></div></li>
 </ol>
 
 <h2 id="orbis_terrenum">orbis_terrenum</h2>

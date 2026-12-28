@@ -407,6 +407,7 @@ declare -a SOURCE_FILES=(
     "lib/oceanus.c"
     "lib/opifices.c"
     "lib/orbis.c"
+    "lib/orbis_flumen.c"
     "lib/orbis_terrenum.c"
     "lib/organa_infixa.c"
     "lib/organum.c"

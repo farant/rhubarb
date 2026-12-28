@@ -204,6 +204,12 @@ orbis_mundus (
     m.formula.terrae_clivus          = C;
     m.formula.asperitas              = II;
     m.formula.fluminis_limen         = D;
+    m.formula.fluminis_latitudo      = III;
+    m.formula.fluminis_latissimum    = XL;
+    m.formula.fluminis_clivus        = CC;
+    m.formula.lapsus_minimus         = I;
+    m.formula.lapsus_maximus         = IV;
+    m.formula.lapsus_summus          = XII;
     m.formula.lacus_profundum        = V;
     m.formula.lacus_cellae           = XII;
     m.formula.lacus_summum           = X;

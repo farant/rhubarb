@@ -186,6 +186,7 @@ A character in a level.
 | Module | What it is for | Start with |
 |---|---|---|
 | `orbis` | The coarse shape of a generated world: land, sea, height, rivers, lakes. | `orbis_mundus(semen)` |
+| `orbis_flumen` | Rivers as smooth lines with a width and a water level, with stepped falls. | `orbis_flumina_computare(piscina, &mundus, aqua)` |
 
 ### `terrenum`
 

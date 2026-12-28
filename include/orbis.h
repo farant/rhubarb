@@ -55,6 +55,19 @@ nomen structura {
                            * (unitates, +-): sine ea aqua in clivis
                            * levibus lineis rectis currit */
     s32 fluminis_limen;   /* cellae per hanc fluentes: flumen */
+    /* CURSUS FLUMINUM (orbis_flumen.h) */
+    s32 fluminis_latitudo;   /* unitates ubi area = fluminis_limen;
+                              * crescit cum radice areae */
+    s32 fluminis_latissimum; /* unitates: numquam latius */
+    s32 fluminis_clivus;     /* aqua lenis: descensus in 10000
+                              * unitatibus viae */
+    s32 lapsus_minimus;      /* aqua desiliens: altitudo minima
+                              * lapsus (unitates) ... */
+    s32 lapsus_maximus;      /* ... et ubi in clivo leni certe
+                              * desilit */
+    s32 lapsus_summus;       /* in clivo arduo lapsus altiores
+                              * colliguntur usque ad hoc; ultra,
+                              * ut solum ipsum cadit */
     s32 lacus_profundum;  /* lacus minus profundus (unitates) non
                            * numeratur: humus uda manet */
     s32 lacus_cellae;     /* lacus paucioribus cellis non numeratur */
