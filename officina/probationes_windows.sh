@@ -30,6 +30,7 @@ FILTRUM="${1:-}"
 # OMISSAE: suita | causa. Quaeque res EXTRA gradum 2 poscit.
 OMISSAE="\
 probatio_officina_nativum|tergum nativum in Windows deest (gradus 3)
+probatio_officina_tabula_cursus|scripta .sh per /bin/bash lanceat (via POSIX); in Windows cursus plenus ipse (officina/cursor.sh) testis est
 probatio_officina_vindex|lib/credo.c interpretatam poscit: bibliothecae domus in Windows nondum interpretantur (decretum A, planum proprium)
 probatio_officina_vindex_visum|tessera corpus Windows non habet (linea portae)
 probatio_officina_renovatio|renovatio residentis per exec POSIX est (fork, fistulae, stipula bash); in Windows via nulla

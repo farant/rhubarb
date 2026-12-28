@@ -188,9 +188,9 @@ When narrowing scope: name the deferred use case and the path back.
 - THREE HOSTS (M6 stages 1 and 2, 2026-12): the interpreter runs on
   macOS arm64, Linux x86-64 (Ubuntu 24.04 in WSL2) and native
   Windows 11 x64 (built with `cl`). The native backend is arm64
-  only. On Windows only SCRIPTS are interpreted - programs against
-  the Microsoft C runtime; house libraries are not loaded there
-  yet, so `cursor`'s sweep and gate are refused by name. Code is
+  only. On Windows scripts and house suites are interpreted (M6
+  2b); the POSIX `cursor` does not run there, its sweep has a
+  Windows form (below, M6 2b.5) and there is no gate. Code is
   written and committed on the Mac and only RUN on the other two
   (a commit made on Windows skips the house gates).
   What is per host, and where:
@@ -243,9 +243,10 @@ When narrowing scope: name the deferred use case and the path back.
   - Windows tools (M6 II.7a): `interpretare -cursus <via>...` runs each
     program as a child of itself with the time limit in the parent
     (officina/instrumenta/proles_custodita.h); same code on every
-    host. On Windows that is the cursor: `officina/cursor.sh -plagula
-    <via>` hands over to cursor_windows.sh; the full sweep and -porta
-    are refused by name. Build there: `officina/windows_struere.sh`.
+    host. On Windows that is the cursor: `officina/cursor.sh` hands
+    over to cursor_windows.sh (`-plagula <via>` = named programs; the
+    gate `-porta` is refused by name). Build there:
+    `officina/windows_struere.sh`.
     Suite there: `officina/probationes_windows.sh` (omitted suites
     printed with their cause and counted). Test:
     probatio_officina_proles (all hosts).
@@ -296,6 +297,18 @@ When narrowing scope: name the deferred use case and the path back.
     variable is missing, not that a built-in is. Two tests need the
     guardian and fail by name without it (probatio_credo_processus,
     probatio_memoria_custodita).
+  - THE SWEEP ON WINDOWS (M6 2b.5), a measurement, not a gate:
+    1. `./tools/windows/probationes.sh` (native exes, ~28 min; every
+       run wipes the last, officina's suite runner too),
+    2. `bash officina/cursor.sh -captare` (native stdout, twice each,
+       120 s limit; into officina/build/nativa_windows/),
+    3. `bash officina/cursor.sh` (all root suites interpreted, 8 at a
+       time, 60 s limit; `-mora n`, `-index <file>` for a part).
+    officina/tabula_cursus.sh writes officina/build/cursus_windows/
+    tabula.txt (class, comparison, native status, cause per suite)
+    and causae.txt (first causes, most frequent first). Steps 1 and 2
+    again after the tree changes. Keep the machine quiet: load turns
+    slow suites into TEMPUS. Test: probatio_officina_tabula_cursus.
   - `windows.h` on Windows (M6 2b.2): the lexicon declares the PART
     of `windows.h`, `psapi.h` and `sys/locking.h` that the core
     libraries' Windows bodies use (sections in
@@ -330,7 +343,8 @@ When narrowing scope: name the deferred use case and the path back.
   pass / 0 red / 1 omitted; Windows 18 / 0 / 5 omitted by name.
   Comparison list: 20 equal to native on each host. House suites:
   Ubuntu sweep 292 of 547 pass (Mac 293), Linux gate list 234;
-  Windows none (546 of 601 stop at the first house-library call).
+  Windows (2026-12-28, M6 2b.5) 251 of 625 at 60 s, 248 of them equal
+  to native; 19 more pass with 300 s.
   Run on Ubuntu: `./officina/compile_probationes.sh`,
   `./officina/scripta_paria.sh`, `./officina/cursor_porta.sh`. Run on
   Windows (Git Bash): `bash officina/probationes_windows.sh`,

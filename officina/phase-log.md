@@ -8948,3 +8948,72 @@ sounds good").
   natively there either).
 - Five idle suppression comments from Task 3 removed (the examiner
   does not flag Win32 calls, so they absorbed nothing).
+
+## 2026-12-28 - M6 2b.5: the sweep on Windows
+
+Built on f8f5f2088.
+
+- `officina/cursor.sh` without arguments now sweeps on Windows
+  (cursor_windows.sh): every root suite as a guarded child, 8 at a
+  time, 60 s each. `-captare` stores the native stdout from the port
+  runner's programs, two runs each, to name the suites that never
+  print the same twice. officina/tabula_cursus.sh sorts the result
+  into tabula.txt and causae.txt. Test:
+  probatio_officina_tabula_cursus (written first, red, then green;
+  four planted faults caught). Still a measurement, not a gate:
+  `-porta` is refused by name.
+- Two things beyond the header text: `-captare` has its own limit of
+  120 s (two natives ran past 600 s without the guardian), and a
+  suite with no native output has its own class (SINE_NATIVA in the
+  comparison, "sine fructu nativo" in the summary) instead of
+  counting as different.
+- FULL SWEEP, 625 suites, Alienware quiet (23 to 43 % at the marks,
+  at most one `cl` seen), capture 6 min, sweep 15 min:
+
+      251  pass (248 equal to native, 2 different, 1 that differs
+           from itself natively)
+      238  refused before running (sqlite3 136, bearssl 62, fenestra
+           24, data files over 4 MB 9, macOS-only 5, absent object 2)
+       53  stop by name (unknown local shape 23, unistd.h 12,
+           incomplete struct 8, other 10)
+       49  over 60 s
+       24  trap (tan 8, tanh 4, performance counter 4, other 8)
+        5  exit code 1 (4 also fail natively, 1 has no native result)
+        3  need the guardian
+        2  fault
+
+- WHAT A HIGHER LIMIT GAINS, only the 49 slow suites again:
+
+      120 s   +8 pass, all equal to native       13 min for the 49
+      300 s  +11 pass (10 equal, 1 different),   26 min for the 41
+             +3 reach a trap (tan, tanh, pseudoterminal)
+      27 still run past 300 s
+
+  No new cause appeared except the pseudoterminal one. So 60 s is
+  enough for the daily list; the slow ones can be rerun by `-index`
+  (command in cursor_windows.sh).
+- The three that differ are not interpreter faults:
+  probatio_psalmodia_tabula prints a duration;
+  probatio_norma_gignere (line 181) and probatio_matrix (lines
+  3099-3107) call two functions with side effects inside one
+  expression (printing; drawing random numbers). C leaves that order
+  open and `cl` chooses the other one. For matrix the Mac's native
+  run and the interpreter on both hosts agree (24208), `cl` alone
+  prints 24252.
+- AGAINST THE OTHER HOSTS: 191 of the 234 suites on the Ubuntu gate
+  list are equal to native on Windows at 60 s, and 57 are equal here
+  that are not on that list. The 43 missing: sqlite3 12, bearssl 10,
+  fenestra 6, incomplete struct 5, data size 2, guardian 2, six
+  single causes. None prints something wrong; one ends with exit
+  code 1, natively too.
+- To look at in Task 6: probatio_quadratum (`divisio per zephyrum`)
+  and probatio_processus (null pointer) pass natively and FAULT
+  interpreted. Causes not examined.
+- LESSON: `Win32_Processor.LoadPercentage` read 81 to 90 while the
+  performance counter showed 14 to 28 %. A wait built on it held the
+  sweep back for over an hour. Use `Get-Counter
+  '\Processor(_Total)\% Processor Time'`.
+- Checked on the uncommitted tree: Mac officina suite 24 / 0;
+  Ubuntu 23 / 0 / 1 omitted, comparison list 22 equal, gate list 234
+  sane; Windows 18 / 0 / 6 omitted by name, comparison list 22
+  equal.
