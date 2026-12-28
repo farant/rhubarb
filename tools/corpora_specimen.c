@@ -76,16 +76,16 @@ _usum_imprimere (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * FORMAE
- * ======================================================================== */
+ * ================================================== */
 
 /* FALSUM si titulus ignotus */
 interior b32
 _formam_facere (
     constans character* titulus,
                    i32  semen,
-      CorporaConvexum* convexum,
+       CorporaConvexum* convexum,
           CorporaForma* forma)
 {
     StereometriaVector p[XX];
@@ -133,13 +133,13 @@ _formam_facere (
     sors_seminare(&s, (i64)semen, ZEPHYRUM);
     per (i = ZEPHYRUM; i < XX; i++)
     {
-        p[i].x = sors_f32(&s) * 2.0f - 1.0f;
-        p[i].y = sors_f32(&s) * 2.0f - 1.0f;
-        p[i].z = sors_f32(&s) * 2.0f - 1.0f;
-        p[i]   = stereometria_normalizare(p[i]);
-        p[i].x *= 0.9f;
-        p[i].y *= 0.6f;
-        p[i].z *= 0.7f;
+        p[i].x  = sors_f32(&s) * 2.0f - 1.0f;
+        p[i].y  = sors_f32(&s) * 2.0f - 1.0f;
+        p[i].z  = sors_f32(&s) * 2.0f - 1.0f;
+        p[i]    = stereometria_normalizare(p[i]);
+        p[i].x  *= 0.9f;
+        p[i].y  *= 0.6f;
+        p[i].z  *= 0.7f;
     }
     redde corpora_convexum_struere(p, XX, convexum)
         == CORPORA_CONVEXUM_BONUM;
@@ -168,9 +168,9 @@ _situs_ex_optionibus (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * PICTURA
- * ======================================================================== */
+ * ================================================== */
 
 /* punctum globi: gradus latitudinis i, circuli k; axis = u */
 interior StereometriaVector
@@ -249,11 +249,11 @@ _filum_addere (
 /* forma ut solidum (@solida) aut ut costae eius */
 interior vacuum
 _formam_pingere (
-         StatuaStructor* s,
-                    s32  materia,
+           StatuaStructor* s,
+                      s32  materia,
     constans CorporaForma* forma,
     constans CorporaSitus* situs,
-                    b32  solida)
+                      b32  solida)
 {
     constans CorporaConvexum* c = forma->convexum;
           StereometriaVector  a;
@@ -326,7 +326,7 @@ _formam_pingere (
 
 interior b32
 _statuam_pingere (
-             StatuaStructor* s,
+              StatuaStructor* s,
        constans StatuaOculus* oculus,
          StatuaScaenaPictura* pictura,
                      Piscina* piscina)
@@ -419,7 +419,7 @@ _picturam_scribere (
     oculus.locus        = stereometria_subtrahere(meta,
         stereometria_scalare(statua_oculi_axis(o->gyrus,
         o->inclinatio), o->distantia));
-    si (!_statuam_pingere(solida, &oculus, &infra, piscina)
+    si (   !_statuam_pingere(solida, &oculus, &infra, piscina)
         || !_statuam_pingere(fila, &oculus, &supra, piscina))
     {
         redde FALSUM;
@@ -444,9 +444,9 @@ _picturam_scribere (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * MENSURA
- * ======================================================================== */
+ * ================================================== */
 
 /* tempus per par, medium multorum situum; cum memoria et sine ea */
 interior vacuum
@@ -457,14 +457,14 @@ _tempora_imprimere (
         "cubus", "saxum" };
       hic_manens CorporaConvexum convexa[IV];
                     CorporaForma formae[IV];
-    CorporaTactusMemoria memoriae[PARIA_MENSA];
-            CorporaSitus situs[PARIA_MENSA];
-            CorporaSitus origo = corpora_situs_identitas();
-                    Sors s;
-                     i32 i;
-                     i32 k;
-                     i32 m;
-                     i32 n;
+            CorporaTactusMemoria memoriae[PARIA_MENSA];
+                    CorporaSitus situs[PARIA_MENSA];
+                    CorporaSitus origo = corpora_situs_identitas();
+                            Sors s;
+                             i32 i;
+                             i32 k;
+                             i32 m;
+                             i32 n;
 
     sors_seminare(&s, (i64)semen, I);
     per (i = ZEPHYRUM; i < IV; i++)
@@ -481,8 +481,8 @@ _tempora_imprimere (
         per (k = i; k < IV; k++)
         {
             f64 tempora[II];
-            i32 tangunt = ZEPHYRUM;
-            i32 circuitus = i < II ? 4000u : 400u;
+            i32 tangunt    = ZEPHYRUM;
+            i32 circuitus  = i < II ? 4000u : 400u;
 
             per (m = ZEPHYRUM; m < PARIA_MENSA; m++)
             {
@@ -491,10 +491,10 @@ _tempora_imprimere (
                 situs[m].positio.z = sors_f32(&s) * 2.0f - 1.0f;
                 situs[m].positio   = stereometria_scalare(
                     stereometria_normalizare(situs[m].positio), 1.05f);
-                situs[m].versio.x  = sors_f32(&s) * 2.0f - 1.0f;
-                situs[m].versio.y  = sors_f32(&s) * 2.0f - 1.0f;
-                situs[m].versio.z  = sors_f32(&s) * 2.0f - 1.0f;
-                situs[m].versio.w  = 0.5f;
+                situs[m].versio.x = sors_f32(&s) * 2.0f - 1.0f;
+                situs[m].versio.y = sors_f32(&s) * 2.0f - 1.0f;
+                situs[m].versio.z = sors_f32(&s) * 2.0f - 1.0f;
+                situs[m].versio.w = 0.5f;
                 situs[m].versio    = stereometria_quaternio_normalizare(
                     situs[m].versio);
             }
@@ -527,9 +527,9 @@ _tempora_imprimere (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * CURSUS
- * ======================================================================== */
+ * ================================================== */
 
 interior b32
 _optiones_legere (
@@ -636,18 +636,18 @@ principale (
       integer   argc,
     character** argv)
 {
-     hic_manens CorporaConvexum convexum_a;
-     hic_manens CorporaConvexum convexum_b;
-                       Optiones o;
-                   CorporaForma fa;
-                   CorporaForma fb;
-                   CorporaSitus sa;
-                   CorporaSitus sb;
-                   CorporaMoles moles;
-                  CorporaTactus t;
+     hic_manens CorporaConvexum  convexum_a;
+     hic_manens CorporaConvexum  convexum_b;
+                       Optiones  o;
+                   CorporaForma  fa;
+                   CorporaForma  fb;
+                   CorporaSitus  sa;
+                   CorporaSitus  sb;
+                   CorporaMoles  moles;
+                  CorporaTactus  t;
                         Piscina* piscina;
-                            b32 bene;
-                            i32 i;
+                            b32  bene;
+                            i32  i;
 
     si (provenientia_respondere((s32)argc, argv,
         &provenientia_corpora_specimen))
@@ -663,7 +663,7 @@ principale (
         _tempora_imprimere(o.semen);
         redde ZEPHYRUM;
     }
-    si (!_formam_facere(o.genus_a, o.semen, &convexum_a, &fa)
+    si (   !_formam_facere(o.genus_a, o.semen, &convexum_a, &fa)
         || !_formam_facere(o.genus_b, o.semen + I, &convexum_b, &fb))
     {
         redde _usum_imprimere();

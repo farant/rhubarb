@@ -35,14 +35,14 @@ nomen structura {
 
 /* convexum in mundo, f64; rotundum: anguli duo et radius */
 nomen structura {
-    Triplex anguli[CORPORA_ANGULI_MAXIMI];
-        i32 angulorum;
-    Triplex normales[CORPORA_FACIES_MAXIMAE];
-        i32 facierum;
-    Triplex costae[CORPORA_COSTAE_MAXIMAE][II];
-        i32 costarum;
-        f64 radius;
-        f64 mensura;
+                     Triplex  anguli[CORPORA_ANGULI_MAXIMI];
+                         i32  angulorum;
+                     Triplex  normales[CORPORA_FACIES_MAXIMAE];
+                         i32  facierum;
+                     Triplex  costae[CORPORA_COSTAE_MAXIMAE][II];
+                         i32  costarum;
+                         f64  radius;
+                         f64  mensura;
     constans CorporaConvexum* convexum;
 } Brutum;
 
@@ -103,11 +103,11 @@ _situs_craticulae (
         (f32)sors_inter(s, -(s32)VI, VI) * 0.25f,
         (f32)sors_inter(s, -(s32)VI, VI) * 0.25f,
         (f32)sors_inter(s, -(s32)VI, VI) * 0.25f);
-    situs.versio.x = (f32)sors_inter(s, -I, I);
-    situs.versio.y = (f32)sors_inter(s, -I, I);
-    situs.versio.z = (f32)sors_inter(s, -I, I);
-    situs.versio.w = 1.0f;
-    situs.versio   = stereometria_quaternio_normalizare(situs.versio);
+    situs.versio.x  = (f32)sors_inter(s, -I, I);
+    situs.versio.y  = (f32)sors_inter(s, -I, I);
+    situs.versio.z  = (f32)sors_inter(s, -I, I);
+    situs.versio.w  = 1.0f;
+    situs.versio    = stereometria_quaternio_normalizare(situs.versio);
     redde situs;
 }
 
@@ -124,9 +124,9 @@ _situs (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * VIS BRUTA
- * ======================================================================== */
+ * ================================================== */
 
 interior Triplex
 _triplex (
@@ -203,9 +203,9 @@ _brutum_struere (
             forma->b));
         si (forma->genus == CORPORA_CAPSULA)
         {
-            b->costarum               = I;
-            b->costae[ZEPHYRUM][ZEPHYRUM] = b->anguli[ZEPHYRUM];
-            b->costae[ZEPHYRUM][I]    = b->anguli[I];
+            b->costarum                    = I;
+            b->costae[ZEPHYRUM][ZEPHYRUM]  = b->anguli[ZEPHYRUM];
+            b->costae[ZEPHYRUM][I]         = b->anguli[I];
         }
         redde;
     }
@@ -273,9 +273,9 @@ _spatium_axis (
     {
         redde maximum;
     }
-    n.x /= longitudo;
-    n.y /= longitudo;
-    n.z /= longitudo;
+    n.x      /= longitudo;
+    n.y      /= longitudo;
+    n.z      /= longitudo;
     d        = _spatium(a, b, n);
     maximum  = d > maximum ? d : maximum;
     n.x      = -n.x;
@@ -382,9 +382,9 @@ _anguli_supra (
     per (i = ZEPHYRUM; i < f->facierum; i++)
     {
         constans CorporaFacies* facies = &f->convexum->facies[i];
-                 constans i8*  orae = &f->convexum->orae[
-            facies->initium];
-                     Triplex  n = f->normales[i];
+                   constans i8* orae = &f->convexum->orae[
+                       facies->initium];
+                     Triplex n = f->normales[i];
 
         per (k = ZEPHYRUM; k < p->angulorum; k++)
         {
@@ -470,9 +470,9 @@ _extra (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * SECTIONES
- * ======================================================================== */
+ * ================================================== */
 
 #define CREDO_VECTOR(v, ex, ey, ez) \
     fac { \
@@ -490,8 +490,8 @@ _sectio_nota (
        CorporaConvexum tabula;
           CorporaForma globus = corpora_forma_sphaera(o, 1.0f);
           CorporaForma baculum = corpora_forma_capsula(
-        stereometria_vector(-1.0f, 0.0f, 0.0f),
-        stereometria_vector(1.0f, 0.0f, 0.0f), 0.5f);
+              stereometria_vector(-1.0f, 0.0f, 0.0f),
+              stereometria_vector(1.0f, 0.0f, 0.0f), 0.5f);
           CorporaForma f_cubi;
           CorporaForma f_tabulae;
           CorporaSitus a = corpora_situs_identitas();
@@ -614,9 +614,9 @@ _sectio_nota (
 
 interior vacuum
 _formam_fortuitam (
-                       Sors* s,
+                        Sors* s,
     constans CorporaConvexum* solida,
-               CorporaForma* f)
+                CorporaForma* f)
 {
     StereometriaVector a;
     StereometriaVector b;
@@ -725,7 +725,7 @@ _iudicare (
     {
         redde ZEPHYRUM;
     }
-    si (t->punctorum == ZEPHYRUM || t->punctorum > IV
+    si (   t->punctorum == ZEPHYRUM || t->punctorum > IV
         || fabs(_punctum(_triplex(t->normalis), _triplex(t->normalis))
         - 1.0) > 1.0e-5)
     {
@@ -742,7 +742,7 @@ _iudicare (
             redde IV;
         }
         /* punctum medium inter superficies: a neutra longius dimidio */
-        si (_extra(&a, _triplex(t->puncta[i].locus)) > fabs(p) * 0.5
+        si (   _extra(&a, _triplex(t->puncta[i].locus)) > fabs(p) * 0.5
             + praelatio || _extra(&b, _triplex(t->puncta[i].locus))
             > fabs(p) * 0.5 + praelatio)
         {
@@ -768,8 +768,8 @@ _iudicare (
             redde VIII;
         }
     }
-    alioquin si (-profunditas > vera + praelatio
-        && !(fa->convexum && fb->convexum))
+    alioquin si (   -profunditas > vera + praelatio
+                 && !(fa->convexum && fb->convexum))
     {
         redde IX;
     }
@@ -780,7 +780,7 @@ interior vacuum
 _sectio_fortuita (
     CredoContextus* c)
 {
-    hic_manens CorporaConvexum solida[SOLIDORUM];
+    CorporaConvexum solida[SOLIDORUM];
                           Sors s;
                            i32 vitia[X];
                            i32 penetrantia  = ZEPHYRUM;
@@ -882,9 +882,9 @@ _sectio_vestigia (
     CorporaTactusMemoria memoria;
                     Sors s;
                      i32 prima[IV];
-                     i32 mutata  = ZEPHYRUM;
-                     i32 saltus_cum = ZEPHYRUM;
-                     i32 saltus_sine = ZEPHYRUM;
+                     i32 mutata       = ZEPHYRUM;
+                     i32 saltus_cum   = ZEPHYRUM;
+                     i32 saltus_sine  = ZEPHYRUM;
                      f32 imum;
                      f32 summum;
                      i32 i;
@@ -980,8 +980,8 @@ _sectio_vestigia (
                 &sine, &t);
             si (i > ZEPHYRUM)
             {
-                saltus_cum  += memoria.axis != axis_cum ? I : ZEPHYRUM;
-                saltus_sine += sine.axis != axis_sine ? I : ZEPHYRUM;
+                saltus_cum   += memoria.axis != axis_cum ? I : ZEPHYRUM;
+                saltus_sine  += sine.axis != axis_sine ? I : ZEPHYRUM;
             }
             axis_cum   = memoria.axis;
             axis_sine  = sine.axis;
@@ -998,9 +998,9 @@ _sectio_prava (
     CredoContextus* c)
 {
             CorporaForma f = corpora_forma_sphaera(stereometria_vector(
-        0.0f, 0.0f, 0.0f), 1.0f);
-            CorporaForma nulla = corpora_forma_convexum(NIHIL);
-            CorporaSitus s = corpora_situs_identitas();
+                0.0f, 0.0f, 0.0f), 1.0f);
+            CorporaForma nulla  = corpora_forma_convexum(NIHIL);
+            CorporaSitus s      = corpora_situs_identitas();
            CorporaTactus t;
          CorporaConvexum cubus;
             CorporaForma f_cubi;
@@ -1037,7 +1037,7 @@ _digerere (
 {
     constans insignatus character* p =
         (constans insignatus character*)data;
-                   memoriae_index  i;
+                   memoriae_index i;
 
     per (i = ZEPHYRUM; i < octeti; i++)
     {
@@ -1051,10 +1051,10 @@ interior vacuum
 _sectio_bita (
     CredoContextus* c)
 {
-    hic_manens CorporaConvexum solida[SOLIDORUM];
+    CorporaConvexum solida[SOLIDORUM];
                           Sors s;
-                           i32 digestum = 0x811C9DC5u;
-                           i32 tactus   = ZEPHYRUM;
+                           i32 digestum  = 0x811C9DC5u;
+                           i32 tactus    = ZEPHYRUM;
                            i32 i;
                            i32 k;
 

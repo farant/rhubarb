@@ -41,9 +41,9 @@ structura CorporaIndex {
 };
 
 
-/* ========================================================================
+/* ==================================================
  * CAPSAE
- * ======================================================================== */
+ * ================================================== */
 
 interior Nodus*
 _nodi (
@@ -129,9 +129,9 @@ _capsa_lata (
                    f32 margo,
     StereometriaVector motus)
 {
-    c.imum.x    = c.imum.x - margo + (motus.x < 0.0f ? motus.x : 0.0f);
-    c.imum.y    = c.imum.y - margo + (motus.y < 0.0f ? motus.y : 0.0f);
-    c.imum.z    = c.imum.z - margo + (motus.z < 0.0f ? motus.z : 0.0f);
+    c.imum.x = c.imum.x - margo + (motus.x < 0.0f ? motus.x : 0.0f);
+    c.imum.y = c.imum.y - margo + (motus.y < 0.0f ? motus.y : 0.0f);
+    c.imum.z = c.imum.z - margo + (motus.z < 0.0f ? motus.z : 0.0f);
     c.summum.x  = c.summum.x + margo + (motus.x > 0.0f ? motus.x
         : 0.0f);
     c.summum.y  = c.summum.y + margo + (motus.y > 0.0f ? motus.y
@@ -142,9 +142,9 @@ _capsa_lata (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * ARBOR
- * ======================================================================== */
+ * ================================================== */
 
 interior b32
 _est_folium (
@@ -290,8 +290,8 @@ _folium_nectere (
              s32  novus;
              s32  parens;
 
-    nodi  = _nodi(index);
-    capsa = nodi[folium].capsa;
+    nodi   = _nodi(index);
+    capsa  = nodi[folium].capsa;
     si (index->radix == NULLUS)
     {
         index->radix         = folium;
@@ -404,15 +404,15 @@ _proximus (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * INTERFACIES
- * ======================================================================== */
+ * ================================================== */
 
 memoriae_index
 corpora_index_magnitudo (
     i32 foliorum)
 {
-    si (foliorum == ZEPHYRUM
+    si (   foliorum == ZEPHYRUM
         || foliorum > CORPORA_INDEX_CAPACITAS_MAXIMA)
     {
         redde ZEPHYRUM;
@@ -431,7 +431,7 @@ corpora_index_creare (
     memoriae_index  octeti;
 
     octeti = corpora_index_magnitudo(foliorum);
-    si (!piscina || octeti == ZEPHYRUM || !(margo >= 0.0f)
+    si (   !piscina || octeti == ZEPHYRUM || !(margo >= 0.0f)
         || !((f64)margo <= FINITUM_MAXIMUM))
     {
         redde NIHIL;
@@ -477,13 +477,13 @@ corpora_index_inserere (
     Nodus* n;
       s32  folium;
 
-    si (!index || index->foliorum >= index->capacitas
+    si (   !index || index->foliorum >= index->capacitas
         || !_capsa_valida(&capsa))
     {
         redde CORPORA_FOLIUM_NULLUM;
     }
-    folium     = _nodum_sumere(index);
-    n          = &_nodi(index)[folium];
+    folium  = _nodum_sumere(index);
+    n       = &_nodi(index)[folium];
     n->capsa   = _capsa_lata(capsa, index->margo,
         stereometria_vector(0.0f, 0.0f, 0.0f));
     n->signum  = signum;
@@ -623,14 +623,14 @@ corpora_index_sanus (
             folia++;
             perge;
         }
-        si (nodi[nodi[i].filii[ZEPHYRUM]].parens != i
-            || nodi[nodi[i].filii[I]].parens != i)
+        si (   nodi[nodi[i].filii[ZEPHYRUM]].parens != i
+            || nodi[nodi[i].filii[I]].parens        != i)
         {
             redde FALSUM;
         }
         capsa = _unio_capsarum(nodi[nodi[i].filii[ZEPHYRUM]].capsa,
             nodi[nodi[i].filii[I]].capsa);
-        si (!_continet(&nodi[i].capsa, &capsa)
+        si (   !_continet(&nodi[i].capsa, &capsa)
             || !_continet(&capsa, &nodi[i].capsa))
         {
             redde FALSUM;
@@ -638,7 +638,7 @@ corpora_index_sanus (
     }
     per (i = index->liberi; i != NULLUS; i = nodi[i].parens)
     {
-        si (++liberi > index->nodorum
+        si (   ++liberi > index->nodorum
             || nodi[i].filii[ZEPHYRUM] != LIBER)
         {
             redde FALSUM;
@@ -681,8 +681,8 @@ corpora_index_quaerere (
             {
                 scripta++;
             }
-            alioquin si (scripta == ZEPHYRUM
-                || signa[scripta - I] < nodi[i].signum)
+            alioquin si (   scripta == ZEPHYRUM
+                         || signa[scripta - I] < nodi[i].signum)
             {
                 i = _proximus(nodi, i, FALSUM);
                 perge;
@@ -816,7 +816,7 @@ corpora_index_radius (
                 {
                     numerus++;
                 }
-                si ((scripta == ZEPHYRUM || t > prior_t
+                si (   (scripta == ZEPHYRUM || t > prior_t
                     || (t >= prior_t && s > prior_signum))
                     && (!inventum || t < minimum
                     || (t <= minimum && s < signum)))
@@ -893,7 +893,7 @@ _paria_ordinare (
         per (filius = parens * II + I; filius < finis;
             filius = parens * II + I)
         {
-            si (filius + I < finis && _par_prius(p[filius],
+            si (   filius + I < finis && _par_prius(p[filius],
                 p[filius + I]))
             {
                 filius++;

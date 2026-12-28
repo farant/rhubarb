@@ -42,7 +42,7 @@
 /* ubi forma sit: x mundi = vertere(versio, x formae) + positio */
 nomen structura {
         StereometriaVector positio;
-    StereometriaQuaternio  versio;    /* unitaria */
+     StereometriaQuaternio versio;    /* unitaria */
 } CorporaSitus;
 
 /* capsa axibus parallela */
@@ -112,16 +112,16 @@ nomen structura {
 } CorporaForma;
 
 nomen structura {
-                    f32 moles;
-     StereometriaVector centrum;   /* punctum aequilibrii */
+                     f32 moles;
+      StereometriaVector centrum;   /* punctum aequilibrii */
     StereometriaTernaria inertia;  /* circa centrum, axibus formae;
                                       symmetrica */
 } CorporaMoles;
 
 
-/* =====================================================================
+/* ==================================================
  * SITUS
- * ================================================================== */
+ * ================================================== */
 
 CorporaSitus
 corpora_situs_identitas (
@@ -131,7 +131,7 @@ corpora_situs_identitas (
 StereometriaVector
 corpora_situs_punctum (
       constans CorporaSitus* situs,
-    StereometriaVector  punctum);
+         StereometriaVector  punctum);
 
 /* situs filii in parente: x = parens(filius(x)) */
 CorporaSitus
@@ -146,9 +146,9 @@ corpora_situs_relativus (
     constans CorporaSitus* b);
 
 
-/* =====================================================================
+/* ==================================================
  * CONVEXUM
- * ================================================================== */
+ * ================================================== */
 
 /*
  * corpora_convexum_struere - solidum convexum punctorum
@@ -186,9 +186,9 @@ corpora_convexum_extremus (
           StereometriaVector  directio);
 
 
-/* =====================================================================
+/* ==================================================
  * FORMAE
- * ================================================================== */
+ * ================================================== */
 
 CorporaForma
 corpora_forma_sphaera (
@@ -220,9 +220,9 @@ corpora_forma_capsa (
                       f32  margo);
 
 
-/* =====================================================================
+/* ==================================================
  * MOLES
- * ================================================================== */
+ * ================================================== */
 
 /*
  * corpora_moles_formae - moles, centrum, inertia ex densitate

@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2229 questions in 543 units · quomodo 1204 · quid 323 · cur 307 · possumne 395</p>
+<p class="nota">2241 questions in 546 units · quomodo 1212 · quid 325 · cur 309 · possumne 395</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -138,6 +138,9 @@
 <li><a href="#constitutio_valor">constitutio_valor</a> <span class="nota">1</span></li>
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
+<li><a href="#corpora_forma">corpora_forma</a> <span class="nota">4</span></li>
+<li><a href="#corpora_index">corpora_index</a> <span class="nota">4</span></li>
+<li><a href="#corpora_tactus">corpora_tactus</a> <span class="nota">4</span></li>
 <li><a href="#credentialia">credentialia</a> <span class="nota">3</span></li>
 <li><a href="#credo">credo</a> <span class="nota">15</span></li>
 <li><a href="#crustula">crustula</a> <span class="nota">3</span></li>
@@ -2035,6 +2038,45 @@
 <div class="responsum">Call copia_terminalis_componere(piscina, textus, mensura) and write the returned chorda to the terminal's output. It builds the OSC 52 sequence ESC ] 52 ; c ; then the text in base64, then ESC \ (ST), all in the piscina. Empty text gives the sequence with no payload. A NIHIL textus with mensura above 0 gives mensura 0. Allocation is piscina_allocare, so a piscina that runs out ends the process rather than returning an empty chorda. The library only composes bytes; reading the clipboard is bracketed paste (?2004) on the input side, not this.<br><span class="nota">symbolum <code>copia_terminalis_componere</code> · via <a href="../include/copia_terminalis.h"><code>include/copia_terminalis.h</code></a></span></div></li>
 <li id="copia_terminalis-2"><span class="status">possumne</span>can I know whether the clipboard write actually worked?
 <div class="responsum">No. The terminal sends no reply to OSC 52, and a terminal that does not support it silently ignores the sequence. So the capability can only ever be 'maybe', never certain. The module is kept separate from the input stream (rivus_terminalis) so that a program owning the stream, such as tessera, does not have to pull in base64.<br><span class="nota">symbolum <code>copia_terminalis_componere</code> · via <a href="../include/copia_terminalis.h"><code>include/copia_terminalis.h</code></a></span></div></li>
+</ol>
+
+<h2 id="corpora_forma">corpora_forma</h2>
+<p class="nota"><a href="../include/corpora_forma.h"><code>include/corpora_forma.h</code></a> · <a href="../lib/corpora_forma.interrogationes.stml"><code>lib/corpora_forma.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="corpora_forma-1"><span class="status">quid</span>which shapes can a rigid body have?
+<div class="responsum">Sphere, capsule and convex solid. Make one with corpora_forma_sphaera, corpora_forma_capsula or corpora_forma_convexum. A hollow or bent object is several of these, each with its own placement. The shape only points to its CorporaConvexum, so many bodies can share one solid and you must keep it alive.<br><span class="nota">symbolum <code>CorporaForma</code></span></div></li>
+<li id="corpora_forma-2"><span class="status">quomodo</span>how do I make a convex solid from a cloud of points?
+<div class="responsum">Call corpora_convexum_struere(puncta, numerus, &amp;convexum) and compare the result with CORPORA_CONVEXUM_BONUM. Duplicate points and points inside are dropped and triangles in one plane become one face. For a plain box use corpora_convexum_capsa with half sizes.<br><span class="nota">symbolum <code>corpora_convexum_struere</code></span></div></li>
+<li id="corpora_forma-3"><span class="status">cur</span>why was my convex solid refused?
+<div class="responsum">Print corpora_convexum_causa(exitus). The usual reasons are points that are all nearly in one plane (TENUE) and more than CORPORA_ANGULI_MAXIMI corners (ANGULI). Too many corners are refused, not simplified: thin out the points first.<br><span class="nota">symbolum <code>corpora_convexum_causa</code></span></div></li>
+<li id="corpora_forma-4"><span class="status">quomodo</span>how do I get the mass and inertia of a body made of several shapes?
+<div class="responsum">For each shape call corpora_moles_formae with its density, then corpora_moles_locare with its placement in the body, and give the array to corpora_moles_componere. The inertia is about the balance point centrum, not about the origin.<br><span class="nota">symbolum <code>corpora_moles_componere</code></span></div></li>
+</ol>
+
+<h2 id="corpora_index">corpora_index</h2>
+<p class="nota"><a href="../include/corpora_index.h"><code>include/corpora_index.h</code></a> · <a href="../lib/corpora_index.interrogationes.stml"><code>lib/corpora_index.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="corpora_index-1"><span class="status">quomodo</span>how do I find which bodies may touch without testing every pair?
+<div class="responsum">Put the box of every body in the tree with corpora_index_inserere and call corpora_index_paria. It lists each pair of overlapping boxes once, smaller number first and sorted, so the order never depends on memory addresses. Then ask corpora_tactus_quaerere for each pair.<br><span class="nota">symbolum <code>corpora_index_paria</code></span></div></li>
+<li id="corpora_index-2"><span class="status">quomodo</span>how do I update the tree when bodies move?
+<div class="responsum">Call it every step with the new box and the expected motion. It returns FALSUM and does nothing while the body stays inside its widened box, so most calls are cheap.<br><span class="nota">symbolum <code>corpora_index_movere</code></span></div></li>
+<li id="corpora_index-3"><span class="status">quomodo</span>how do I save or copy the tree for a replay?
+<div class="responsum">Copy corpora_index_magnitudo(foliorum) bytes with memcpy. The tree holds numbers instead of pointers, so the copy works at once in another tree of the same capacity and continues exactly like the original.<br><span class="nota">symbolum <code>corpora_index_magnitudo</code></span></div></li>
+<li id="corpora_index-4"><span class="status">quomodo</span>how do I find what a line or a mouse click hits first?
+<div class="responsum">Give it a start and a vector to the end of the line. The numbers come back sorted by where the line enters each widened box. That is only a list of candidates: a body whose box is hit first need not be the one whose shape is hit first.<br><span class="nota">symbolum <code>corpora_index_radius</code></span></div></li>
+</ol>
+
+<h2 id="corpora_tactus">corpora_tactus</h2>
+<p class="nota"><a href="../include/corpora_tactus.h"><code>include/corpora_tactus.h</code></a> · <a href="../lib/corpora_tactus.interrogationes.stml"><code>lib/corpora_tactus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="corpora_tactus-1"><span class="status">quomodo</span>how do I find where two shapes touch?
+<div class="responsum">Give it both shapes with their placements. It returns up to four points, one common direction from A to B, and the depth at each point. It works for every pair of sphere, capsule and convex solid and allocates nothing.<br><span class="nota">symbolum <code>corpora_tactus_quaerere</code></span></div></li>
+<li id="corpora_tactus-2"><span class="status">cur</span>why is the depth of a contact negative?
+<div class="responsum">The shapes do not touch yet but are closer than the margin you gave. A solver uses such points to stop a fast body in time. Pass a margin of 0 to get only shapes that touch or overlap.<br><span class="nota">symbolum <code>CorporaTactusPunctum</code></span></div></li>
+<li id="corpora_tactus-3"><span class="status">quid</span>what is the memory argument for?
+<div class="responsum">It remembers which face or edges separated this pair in the last step. The next step keeps that choice unless another one is clearly better, so a resting body does not flicker between two directions. Keep one per pair, start with zeros, or pass NIHIL.<br><span class="nota">symbolum <code>CorporaTactusMemoria</code></span></div></li>
+<li id="corpora_tactus-4"><span class="status">quomodo</span>how do I recognise the same contact point in the next step?
+<div class="responsum">Compare vestigium. It is built from the faces, edges and corners that make the point, not from its position, so it stays equal while a body rests or trembles. Swapping A and B gives other numbers: always ask in the same order.<br><span class="nota">symbolum <code>CorporaTactusPunctum</code></span></div></li>
 </ol>
 
 <h2 id="credentialia">credentialia</h2>

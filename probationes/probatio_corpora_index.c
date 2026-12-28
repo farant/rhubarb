@@ -96,7 +96,7 @@ _digerere (
 {
     constans insignatus character* p =
         (constans insignatus character*)data;
-                   memoriae_index  i;
+                   memoriae_index i;
 
     per (i = ZEPHYRUM; i < octeti; i++)
     {
@@ -144,10 +144,10 @@ _conferre (
     {
         per (k = i + I; k < CORPORUM; k++)
         {
-            si (testes[i].vivum && testes[k].vivum
+            si (   testes[i].vivum && testes[k].vivum
                 && _tangunt(testes[i].lata, testes[k].lata))
             {
-                si (brutus >= numerus || paria[brutus].minor != i
+                si (   brutus >= numerus || paria[brutus].minor != i
                     || paria[brutus].maior != k)
                 {
                     vitia++;
@@ -165,9 +165,9 @@ _conferre (
 /* segmentum contra testem per partes minutas non: per latera */
 interior b32
 _segmentum_tangit (
-          CorporaCapsa c,
-    StereometriaVector o,
-    StereometriaVector d,
+          CorporaCapsa  c,
+    StereometriaVector  o,
+    StereometriaVector  d,
                    f64* t)
 {
     f64 a = 0.0;
@@ -176,8 +176,8 @@ _segmentum_tangit (
 
     per (i = ZEPHYRUM; i < III; i++)
     {
-        f64 q   = (f64)(i == ZEPHYRUM ? o.x : i == I ? o.y : o.z);
-        f64 v   = (f64)(i == ZEPHYRUM ? d.x : i == I ? d.y : d.z);
+        f64 q = (f64)(i == ZEPHYRUM ? o.x : i == I ? o.y : o.z);
+        f64 v = (f64)(i == ZEPHYRUM ? d.x : i == I ? d.y : d.z);
         f64 im  = (f64)(i == ZEPHYRUM ? c.imum.x : i == I ? c.imum.y
             : c.imum.z);
         f64 su  = (f64)(i == ZEPHYRUM ? c.summum.x : i == I
@@ -203,9 +203,9 @@ _segmentum_tangit (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * SECTIONES
- * ======================================================================== */
+ * ================================================== */
 
 interior vacuum
 _sectio_argumenta (
@@ -292,12 +292,12 @@ _sectio_contra_brutam (
     CorporaIndex* copia;
           Testis  testes[CORPORUM];
             Sors  s;
-  memoriae_index  octeti  = corpora_index_magnitudo(CORPORUM);
-             i32  digestum = 0x811C9DC5u;
-             i32  vitia   = ZEPHYRUM;
-             i32  aegra   = ZEPHYRUM;
-             i32  radii   = ZEPHYRUM;
-             i32  copiae  = ZEPHYRUM;
+  memoriae_index  octeti    = corpora_index_magnitudo(CORPORUM);
+             i32  digestum  = 0x811C9DC5u;
+             i32  vitia     = ZEPHYRUM;
+             i32  aegra     = ZEPHYRUM;
+             i32  radii     = ZEPHYRUM;
+             i32  copiae    = ZEPHYRUM;
              i32  k;
 
     (vacuum)c;
@@ -307,14 +307,14 @@ _sectio_contra_brutam (
         * magnitudo(CorporaPar));
     paria_altera  = (CorporaPar*)piscina_allocare(p, PARIA_MAXIMA
         * magnitudo(CorporaPar));
-    index         = corpora_index_creare(p, CORPORUM, MARGO);
-    copia         = corpora_index_creare(p, CORPORUM, MARGO);
+    index = corpora_index_creare(p, CORPORUM, MARGO);
+    copia = corpora_index_creare(p, CORPORUM, MARGO);
     CREDO_NECESSE (index && copia && paria && paria_altera);
     per (k = ZEPHYRUM; k < MM; k++)
     {
-        Testis* t = &testes[_signum(sors_intra(&s, CORPORUM))];
-           i32  signum = (i32)(t - testes);
-           i32  consilium = sors_intra(&s, X);
+        Testis* t          = &testes[_signum(sors_intra(&s, CORPORUM))];
+           i32  signum     = (i32)(t - testes);
+           i32  consilium  = sors_intra(&s, X);
 
         si (!t->vivum)
         {
@@ -348,7 +348,7 @@ _sectio_contra_brutam (
 
             t->lata = lata;
             /* lata datam continet */
-            si (lata.imum.x > t->capsa.imum.x
+            si (   lata.imum.x > t->capsa.imum.x
                 || lata.imum.y > t->capsa.imum.y
                 || lata.imum.z > t->capsa.imum.z
                 || lata.summum.x < t->capsa.summum.x
@@ -385,7 +385,7 @@ _sectio_contra_brutam (
             {
                 f64 t_verum;
 
-                si (!testes[i].vivum || !_segmentum_tangit(
+                si (   !testes[i].vivum || !_segmentum_tangit(
                     testes[i].lata, origo, directio, &t_verum))
                 {
                     perge;
@@ -394,7 +394,7 @@ _sectio_contra_brutam (
                 per (m = ZEPHYRUM; m < numerus && signa[m] != i; m++)
                 {
                 }
-                si (m == numerus || (f64)introitus[m] - t_verum
+                si (   m == numerus || (f64)introitus[m] - t_verum
                     > 1.0e-5 || t_verum - (f64)introitus[m] > 1.0e-5)
                 {
                     radii++;
@@ -415,7 +415,7 @@ _sectio_contra_brutam (
             {
                 i32 primum;
 
-                si (corpora_index_radius(index, origo, directio,
+                si (   corpora_index_radius(index, origo, directio,
                     &primum, NIHIL, I) != numerus
                     || primum != signa[ZEPHYRUM])
                 {
@@ -440,7 +440,7 @@ _sectio_contra_brutam (
         corpora_index_movere(copia, t->folium, t->capsa,
             t->capsa.imum);
     }
-    si (memcmp(copia, index, octeti) != ZEPHYRUM
+    si (   memcmp(copia, index, octeti) != ZEPHYRUM
         || corpora_index_paria(copia, paria_altera, PARIA_MAXIMA)
         != corpora_index_paria(index, paria, PARIA_MAXIMA)
         || memcmp(paria, paria_altera, C * magnitudo(CorporaPar))

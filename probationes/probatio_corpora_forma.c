@@ -5,7 +5,7 @@
  * cuique. fortuita: omnia puncta intra omnia plana, Euler, costae
  * bis percursae, volumen contra vim brutam (omnia trina punctorum).
  * complanata: puncta fere in planis numquam superficiem apertam dant.
- * moles: capsa, sphaera, capsula, tetraedron notae; partes sectae
+ * moles: capsa, sphaera, capsula, pyramis nota; partes sectae
  * totum reddunt; situs. situs: compositio et relativus. bita:
  * digestum fixum in omni machina.
  */
@@ -74,8 +74,8 @@ _versio_fortuita (
 interior i32
 _vitia (
          constans CorporaConvexum* c,
-    constans StereometriaVector* puncta,
-                            i32  numerus)
+      constans StereometriaVector* puncta,
+                              i32  numerus)
 {
     i32 vitia = ZEPHYRUM;
     i32 percursae[CORPORA_COSTAE_MAXIMAE];
@@ -83,8 +83,8 @@ _vitia (
     i32 k;
 
     memset(percursae, ZEPHYRUM, magnitudo(percursae));
-    si (c->angulorum + c->facierum != c->costarum + II
-        || c->orarum != c->costarum * II)
+    si (   c->angulorum + c->facierum != c->costarum + II
+        || c->orarum                  != c->costarum * II)
     {
         vitia++;
     }
@@ -132,7 +132,7 @@ _vitia (
     {
         constans CorporaCosta* e = &c->costae[i];
 
-        si (e->a >= e->b || (i32)e->b >= c->angulorum
+        si (   e->a >= e->b || (i32)e->b >= c->angulorum
             || e->facies[ZEPHYRUM] == e->facies[I]
             || (i32)e->facies[ZEPHYRUM] >= c->facierum
             || (i32)e->facies[I] >= c->facierum)
@@ -148,15 +148,15 @@ _capsam_struere (
                  f32  x,
                  f32  y,
                  f32  z,
-    CorporaConvexum* c)
+     CorporaConvexum* c)
 {
     redde corpora_convexum_capsa(stereometria_vector(x, y, z), c);
 }
 
 
-/* ========================================================================
+/* ==================================================
  * SECTIONES
- * ======================================================================== */
+ * ================================================== */
 
 interior vacuum
 _sectio_capsae (
@@ -279,7 +279,7 @@ _sectio_recusatio (
         &convexum), (s32)CORPORA_CONVEXUM_BONUM);
     /* non finita */
     infinitum  = 1.0e30f;
-    infinitum *= infinitum;
+    infinitum  *= infinitum;
     p[III].y   = infinitum;
     CREDO_AEQUALIS_S32 ((s32)corpora_convexum_struere(p, XX, &convexum),
         (s32)CORPORA_CONVEXUM_NON_FINITUM);
@@ -333,8 +333,9 @@ _volumen_brutum (
                 v[I]         = (f64)p[m].y - (f64)p[i].y;
                 v[II]        = (f64)p[m].z - (f64)p[i].z;
                 w[ZEPHYRUM]  = u[I] * v[II] - u[II] * v[I];
-                w[I]         = u[II] * v[ZEPHYRUM] - u[ZEPHYRUM] * v[II];
-                w[II]        = u[ZEPHYRUM] * v[I] - u[I] * v[ZEPHYRUM];
+                w[I] = u[II] * v[ZEPHYRUM]
+                    - u[ZEPHYRUM] * v[II];
+                w[II] = u[ZEPHYRUM] * v[I] - u[I] * v[ZEPHYRUM];
                 d = w[ZEPHYRUM] * (f64)p[i].x + w[I] * (f64)p[i].y
                     + w[II] * (f64)p[i].z;
                 per (q = ZEPHYRUM; q < n; q++)
@@ -466,8 +467,8 @@ _sectio_complanata (
           CorporaConvexum convexum;
     CorporaConvexumExitus exitus;
        StereometriaVector p[XXXII];
-    StereometriaQuaternio q = _versio_fortuita(&s);
-                      f32 tremor = 1.0e-5f;
+    StereometriaQuaternio q       = _versio_fortuita(&s);
+                      f32 tremor  = 1.0e-5f;
                       i32 i;
 
         /* 1e-5, 3e-5 .. 1e-2 */
@@ -477,8 +478,8 @@ _sectio_complanata (
         }
         per (i = ZEPHYRUM; i < XXXII; i++)
         {
-            StereometriaVector v = _vector_fortuitus(&s, 1.0f);
-                           i32 latus = sors_intra(&s, VI);
+            StereometriaVector v      = _vector_fortuitus(&s, 1.0f);
+                           i32 latus  = sors_intra(&s, VI);
 
             /* facies capsae; interdum angulus aut costa eius */
             si (latus < II || sors_casu(&s, I, III))
@@ -562,7 +563,7 @@ _sectio_moles (
     CREDO_F32_PROXIMUS (m.inertia.e[IV], m.moles * 1.6f, 1.0e-4f);
     CREDO_F32_PROXIMUS (m.inertia.e[I], 0.0f, 1.0e-6f);
     /* capsula radii 1, altitudinis 2, axis x: moles 10/3 pi;
-     * axialis 2 pi / 2 + 4/3 pi 2/5 = 23/15 pi */
+     * circa axem 2 pi / 2 + 4/3 pi 2/5 = 23/15 pi */
     f = corpora_forma_capsula(stereometria_vector(-1.0f, 0.0f, 0.0f),
         stereometria_vector(1.0f, 0.0f, 0.0f), 1.0f);
     CREDO_VERUM (corpora_moles_formae(&f, 1.0f, &m));
@@ -573,7 +574,7 @@ _sectio_moles (
     CREDO_F32_PROXIMUS (m.inertia.e[IV], 121.0f / 30.0f * PI_F,
         1.0e-4f);
     CREDO_F32_PROXIMUS (m.inertia.e[VIII], m.inertia.e[IV], 1.0e-5f);
-    /* tetraedron rectum: volumen 1/6, centrum 1/4, Ixy = -(1/120
+    /* pyramis recta: volumen 1/6, centrum 1/4, Ixy = -(1/120
      * - 1/96), Ixx = 2 (1/60 - 1/96) */
     memset(p, ZEPHYRUM, magnitudo(p));
     p[I].x    = 1.0f;
@@ -593,10 +594,10 @@ _sectio_moles (
     {
         p[i] = stereometria_vector(-1.0f, i % II == ZEPHYRUM ? -2.0f
             : 2.0f, i / II == ZEPHYRUM ? -0.5f : 0.5f);
-        p[IV + i]    = p[i];
-        p[IV + i].x  = 0.3f * p[i].y - 0.2f * p[i].z;
-        p[VIII + i]  = p[i];
-        p[VIII + i].x = 1.0f;
+        p[IV + i]      = p[i];
+        p[IV + i].x    = 0.3f * p[i].y - 0.2f * p[i].z;
+        p[VIII + i]    = p[i];
+        p[VIII + i].x  = 1.0f;
     }
     CREDO_AEQUALIS_S32 ((s32)corpora_convexum_struere(p, VIII,
         &pars_prima), (s32)CORPORA_CONVEXUM_BONUM);
@@ -615,13 +616,13 @@ _sectio_moles (
     CREDO_F32_PROXIMUS (tota.inertia.e[VIII], 40.0f, 1.0e-3f);
     CREDO_F32_PROXIMUS (tota.inertia.e[III], 0.0f, 1.0e-3f);
     /* primum locare, deinde componere = componere, deinde locare */
-    situs.positio  = stereometria_vector(3.0f, -1.0f, 2.0f);
-    situs.versio.x = 0.2f;
-    situs.versio.y = -0.5f;
-    situs.versio.z = 0.4f;
-    situs.versio.w = 0.7f;
-    situs.versio   = stereometria_quaternio_normalizare(situs.versio);
-    mota                = corpora_moles_locare(&tota, &situs);
+    situs.positio   = stereometria_vector(3.0f, -1.0f, 2.0f);
+    situs.versio.x  = 0.2f;
+    situs.versio.y  = -0.5f;
+    situs.versio.z  = 0.4f;
+    situs.versio.w  = 0.7f;
+    situs.versio    = stereometria_quaternio_normalizare(situs.versio);
+    mota            = corpora_moles_locare(&tota, &situs);
     partes[ZEPHYRUM]    = corpora_moles_locare(&partes[ZEPHYRUM],
         &situs);
     partes[I]           = corpora_moles_locare(&partes[I], &situs);
@@ -671,7 +672,7 @@ _sectio_situs (
         r          = corpora_situs_relativus(&a, &b);
         ambo       = corpora_situs_componere(&a, &r);
         q          = corpora_situs_punctum(&b, p);
-        si (stereometria_longitudo(stereometria_subtrahere(q,
+        si (   stereometria_longitudo(stereometria_subtrahere(q,
             corpora_situs_punctum(&ambo, p))) > 1.0e-5f
             || stereometria_longitudo(stereometria_subtrahere(q,
             corpora_situs_punctum(&a, corpora_situs_punctum(&r, p))))
@@ -680,12 +681,12 @@ _sectio_situs (
             vitia++;
         }
         /* capsa capsulae: puncta superficiei intus */
-        forma  = corpora_forma_capsula(p, a.positio, 0.5f);
-        capsa  = corpora_forma_capsa(&forma, &b, 0.01f);
+        forma = corpora_forma_capsula(p, a.positio, 0.5f);
+        capsa = corpora_forma_capsa(&forma, &b, 0.01f);
         q      = stereometria_addere(q, stereometria_scalare(
             stereometria_normalizare(_vector_fortuitus(&s, 1.0f)),
             0.5f));
-        si (q.x < capsa.imum.x || q.y < capsa.imum.y
+        si (   q.x < capsa.imum.x || q.y < capsa.imum.y
             || q.z < capsa.imum.z || q.x > capsa.summum.x
             || q.y > capsa.summum.y || q.z > capsa.summum.z)
         {
@@ -704,7 +705,7 @@ _digerere (
 {
     constans insignatus character* p =
         (constans insignatus character*)data;
-                   memoriae_index  i;
+                   memoriae_index i;
 
     per (i = ZEPHYRUM; i < octeti; i++)
     {

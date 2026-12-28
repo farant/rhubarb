@@ -4,7 +4,7 @@
  *
  * CONVEXUM in f64 struitur, gradibus quattuor:
  *   I    puncta fere eadem coniunguntur
- *   II   tetraedron primum ex punctis extremis
+ *   II   pyramis prima ex punctis extremis
  *   III  punctum remotissimum extra additur, triangula quae videt
  *        tolluntur, foramen ab eo clauditur; iteratur donec nullum
  *        extra tolerantiam maneat
@@ -30,9 +30,9 @@
 #define TRIANGULA_MAXIMA       DXII
 
 
-/* ========================================================================
+/* ==================================================
  * AUXILIA
- * ======================================================================== */
+ * ================================================== */
 
 nomen structura {
     f64 x;
@@ -106,9 +106,9 @@ _vector_finitus (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * SITUS
- * ======================================================================== */
+ * ================================================== */
 
 CorporaSitus
 corpora_situs_identitas (
@@ -116,8 +116,8 @@ corpora_situs_identitas (
 {
     CorporaSitus s;
 
-    s.positio = stereometria_vector(0.0f, 0.0f, 0.0f);
-    s.versio  = stereometria_quaternio_identitas();
+    s.positio  = stereometria_vector(0.0f, 0.0f, 0.0f);
+    s.versio   = stereometria_quaternio_identitas();
     redde s;
 }
 
@@ -158,9 +158,9 @@ corpora_situs_relativus (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * CONVEXUM: triangula
- * ======================================================================== */
+ * ================================================== */
 
 nomen structura {
         s32 anguli[III];
@@ -174,14 +174,14 @@ nomen structura {
 } Triangulum;
 
 nomen structura {
-       Triplex  puncta[CORPORA_PUNCTA_MAXIMA];
-           i32  punctorum;
-    Triangulum  triangula[TRIANGULA_MAXIMA];
-           i32  triangulorum;    /* loci adhibiti, vivi et mortui */
-           f64  tolerantia;      /* puncta et facies */
-           f64  rotundatio;      /* visio: fere ZEPHYRUM, ne cavitates
+       Triplex puncta[CORPORA_PUNCTA_MAXIMA];
+           i32 punctorum;
+    Triangulum triangula[TRIANGULA_MAXIMA];
+           i32 triangulorum;    /* loci adhibiti, vivi et mortui */
+           f64 tolerantia;      /* puncta et facies */
+           f64 rotundatio;      /* visio: fere ZEPHYRUM, ne cavitates
                                     parvae crescant */
-           s32  semina[TRIANGULA_MAXIMA];    /* primum cuiusque gregis */
+           s32 semina[TRIANGULA_MAXIMA];    /* primum cuiusque gregis */
 } Officina;
 
 /* costa horizontis: triangulum extra eam et locus in eo */
@@ -244,19 +244,19 @@ _triangulum_addere (
     n.x                  /= longitudo;
     n.y                  /= longitudo;
     n.z                  /= longitudo;
-    t                     = &o->triangula[i];
-    t->anguli[ZEPHYRUM]   = a;
-    t->anguli[I]          = b;
-    t->anguli[II]         = c;
-    t->vicini[ZEPHYRUM]   = -I;
-    t->vicini[I]          = -I;
-    t->vicini[II]         = -I;
-    t->normalis           = n;
-    t->distantia          = _productum(n, o->puncta[a]);
-    t->facies             = -I;
-    t->vivum              = VERUM;
-    t->visum              = FALSUM;
-    t->solum              = FALSUM;
+    t                    = &o->triangula[i];
+    t->anguli[ZEPHYRUM]  = a;
+    t->anguli[I]         = b;
+    t->anguli[II]        = c;
+    t->vicini[ZEPHYRUM]  = -I;
+    t->vicini[I]         = -I;
+    t->vicini[II]        = -I;
+    t->normalis          = n;
+    t->distantia         = _productum(n, o->puncta[a]);
+    t->facies            = -I;
+    t->vivum             = VERUM;
+    t->visum             = FALSUM;
+    t->solum             = FALSUM;
     redde (s32)i;
 }
 
@@ -272,7 +272,7 @@ _vicinum_ponere (
 
     per (i = ZEPHYRUM; i < III; i++)
     {
-        si (t->anguli[i] == a
+        si (   t->anguli[i]                         == a
             && t->anguli[_proximus_in_triangulo(i)] == b)
         {
             t->vicini[i] = vicinus;
@@ -313,9 +313,9 @@ _puncta_coniungere (
     }
 }
 
-/* tetraedron ex punctis extremis; FALSUM si puncta fere in plano */
+/* pyramis ex punctis extremis; FALSUM si puncta fere in plano */
 interior b32
-_tetraedron (
+_pyramis (
     Officina* o,
          f64  crassitudo)
 {
@@ -381,9 +381,9 @@ _tetraedron (
                 o->puncta[extremi[i]]);
             si (_productum(d, d) > maximum)
             {
-                maximum     = _productum(d, d);
-                v[ZEPHYRUM] = extremi[i];
-                v[I]        = extremi[k];
+                maximum      = _productum(d, d);
+                v[ZEPHYRUM]  = extremi[i];
+                v[I]         = extremi[k];
             }
         }
     }
@@ -405,8 +405,8 @@ _tetraedron (
         altitudo = sqrt(_productum(c, c)) / longitudo;
         si (altitudo > maximum)
         {
-            maximum = altitudo;
-            v[II]   = (s32)i;
+            maximum  = altitudo;
+            v[II]    = (s32)i;
         }
     }
     si (v[II] < ZEPHYRUM || maximum < crassitudo)
@@ -416,17 +416,17 @@ _tetraedron (
     /* remotissimum a plano */
     n = _crux(u, _differentia(o->puncta[v[II]],
         o->puncta[v[ZEPHYRUM]]));
-    longitudo = sqrt(_productum(n, n));
-    maximum   = 0.0;
-    v[III]    = -I;
+    longitudo  = sqrt(_productum(n, n));
+    maximum    = 0.0;
+    v[III]     = -I;
     per (i = ZEPHYRUM; i < o->punctorum; i++)
     {
         altitudo = _productum(n, _differentia(o->puncta[i],
             o->puncta[v[ZEPHYRUM]])) / longitudo;
         si (fabs(altitudo) > fabs(maximum))
         {
-            maximum = altitudo;
-            v[III]  = (s32)i;
+            maximum  = altitudo;
+            v[III]   = (s32)i;
         }
     }
     si (v[III] < ZEPHYRUM || fabs(maximum) < crassitudo)
@@ -443,9 +443,9 @@ _tetraedron (
     }
     o->triangulorum = ZEPHYRUM;
     t[ZEPHYRUM] = _triangulum_addere(o, v[ZEPHYRUM], v[I], v[II]);
-    t[I]        = _triangulum_addere(o, v[I], v[ZEPHYRUM], v[III]);
-    t[II]       = _triangulum_addere(o, v[II], v[I], v[III]);
-    t[III]      = _triangulum_addere(o, v[ZEPHYRUM], v[II], v[III]);
+    t[I] = _triangulum_addere(o, v[I], v[ZEPHYRUM], v[III]);
+    t[II] = _triangulum_addere(o, v[II], v[I], v[III]);
+    t[III] = _triangulum_addere(o, v[ZEPHYRUM], v[II], v[III]);
     per (i = ZEPHYRUM; i < IV; i++)
     {
         si (t[i] < ZEPHYRUM)
@@ -495,9 +495,9 @@ _punctum_addere (
         o->triangula[i].visum = FALSUM;
     }
     /* quae ab p videntur, a primo contigua */
-    acervi                       = I;
-    horizontis                   = ZEPHYRUM;
-    acervus[ZEPHYRUM]            = primum;
+    acervi                      = I;
+    horizontis                  = ZEPHYRUM;
+    acervus[ZEPHYRUM]           = primum;
     o->triangula[primum].visum  = VERUM;
     dum (acervi > ZEPHYRUM)
     {
@@ -507,11 +507,11 @@ _punctum_addere (
         {
             Triangulum* v = &o->triangula[t->vicini[i]];
 
-            si (!v->visum && _altitudo_super(v, o->puncta[p])
+            si (   !v->visum && _altitudo_super(v, o->puncta[p])
                 > o->rotundatio)
             {
-                v->visum          = VERUM;
-                acervus[acervi++] = t->vicini[i];
+                v->visum           = VERUM;
+                acervus[acervi++]  = t->vicini[i];
             }
         }
     }
@@ -549,8 +549,8 @@ _punctum_addere (
             {
                 Horizon h = horizon[k];
 
-                horizon[k]     = horizon[i + I];
-                horizon[i + I] = h;
+                horizon[k]      = horizon[i + I];
+                horizon[i + I]  = h;
                 frange;
             }
         }
@@ -559,7 +559,7 @@ _punctum_addere (
             redde FALSUM;
         }
     }
-    si (horizontis < III
+    si (   horizontis < III
         || horizon[horizontis - I].b != horizon[ZEPHYRUM].a)
     {
         redde FALSUM;
@@ -595,13 +595,13 @@ _punctum_addere (
     redde VERUM;
 }
 
-/* tetraedron augere donec omnia puncta intus sint */
+/* pyramis augere donec omnia puncta intus sint */
 interior b32
 _triangula_struere (
     Officina* o,
          f64  crassitudo)
 {
-    si (!_tetraedron(o, crassitudo))
+    si (!_pyramis(o, crassitudo))
     {
         redde FALSUM;
     }
@@ -648,9 +648,9 @@ _triangula_struere (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * CONVEXUM: facies
- * ======================================================================== */
+ * ================================================== */
 
 /* triangulis vicinis fere in plano eodem gregem eundem dare.
  * Redde: greges */
@@ -715,7 +715,7 @@ _greges_facere (
                 Triangulum* v = &o->triangula[t->vicini[i]];
                        i32  k;
 
-                si (v->facies >= ZEPHYRUM || v->solum
+                si (   v->facies >= ZEPHYRUM || v->solum
                     || _productum(v->normalis, semen->normalis) <= 0.0)
                 {
                     perge;
@@ -730,8 +730,8 @@ _greges_facere (
                 }
                 si (k == III)
                 {
-                    v->facies         = greges;
-                    acervus[acervi++] = t->vicini[i];
+                    v->facies          = greges;
+                    acervus[acervi++]  = t->vicini[i];
                 }
             }
         }
@@ -753,8 +753,8 @@ _orbis_gregis (
     i32 k;
     s32 a;
 
-    costae  = ZEPHYRUM;
-    *primus = -I;
+    costae   = ZEPHYRUM;
+    *primus  = -I;
     per (i = ZEPHYRUM; i < o->punctorum; i++)
     {
         sequens[i] = -I;
@@ -837,9 +837,9 @@ _planum_ponere (
     {
         redde FALSUM;
     }
-    n.x         /= longitudo;
-    n.y         /= longitudo;
-    n.z         /= longitudo;
+    n.x          /= longitudo;
+    n.y          /= longitudo;
+    n.z          /= longitudo;
     f->normalis  = _vector(n);
     n            = _triplex(f->normalis);
     distantia    = _productum(n, origo);
@@ -873,8 +873,8 @@ _facies_convexa (
         Triplex a = _triplex(c->anguli[c->orae[f->initium + i]]);
         Triplex u = _differentia(_triplex(c->anguli[c->orae[f->initium
             + (i + I) % (i32)f->numerus]]), a);
-        Triplex m = _crux(n, u);
-            f64 longitudo = sqrt(_productum(m, m));
+        Triplex m          = _crux(n, u);
+            f64 longitudo  = sqrt(_productum(m, m));
 
         per (k = ZEPHYRUM; k < (i32)f->numerus; k++)
         {
@@ -945,7 +945,7 @@ _convexum_scribere (
         c->anguli[c->angulorum]  = _vector(o->puncta[i]);
         c->angulorum++;
     }
-    si (c->angulorum < IV || greges < IV
+    si (   c->angulorum < IV || greges < IV
         || greges > CORPORA_FACIES_MAXIMAE)
     {
         redde CORPORA_CONVEXUM_ARGUMENTUM;
@@ -1006,7 +1006,7 @@ _convexum_scribere (
 
                 per (n = ZEPHYRUM; n < (i32)g->numerus; n++)
                 {
-                    si (c->orae[g->initium + n] == q
+                    si (   c->orae[g->initium + n] == q
                         && c->orae[g->initium + (n + I
                         == (i32)g->numerus ? ZEPHYRUM : n + I)] == p)
                     {
@@ -1017,11 +1017,11 @@ _convexum_scribere (
                             redde CORPORA_CONVEXUM_ARGUMENTUM;
                         }
                         costa = &c->costae[c->costarum++];
-                        costa->a                 = p;
-                        costa->b                 = q;
-                        costa->facies[ZEPHYRUM]  = (i8)i;
-                        costa->facies[I]         = (i8)m;
-                        inventa                  = VERUM;
+                        costa->a = p;
+                        costa->b = q;
+                        costa->facies[ZEPHYRUM] = (i8)i;
+                        costa->facies[I] = (i8)m;
+                        inventa = VERUM;
                         frange;
                     }
                 }
@@ -1034,7 +1034,7 @@ _convexum_scribere (
     }
     *culpa = -I;
     /* Euler, et quaeque costa bis percursa */
-    si (c->costarum * II != c->orarum
+    si (   c->costarum * II           != c->orarum
         || c->angulorum + c->facierum != c->costarum + II)
     {
         redde CORPORA_CONVEXUM_ARGUMENTUM;
@@ -1043,9 +1043,9 @@ _convexum_scribere (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * CONVEXUM: interfacies
- * ======================================================================== */
+ * ================================================== */
 
 CorporaConvexumExitus
 corpora_convexum_struere (
@@ -1068,7 +1068,7 @@ corpora_convexum_struere (
         redde CORPORA_CONVEXUM_ARGUMENTUM;
     }
     memset(convexum, ZEPHYRUM, magnitudo(*convexum));
-    si (!puncta || numerus == ZEPHYRUM
+    si (   !puncta || numerus == ZEPHYRUM
         || numerus > CORPORA_PUNCTA_MAXIMA)
     {
         redde CORPORA_CONVEXUM_ARGUMENTUM;
@@ -1123,7 +1123,7 @@ corpora_convexum_struere (
         {
             frange;
         }
-        si (culpa >= ZEPHYRUM
+        si (   culpa >= ZEPHYRUM
             && !o.triangula[o.semina[culpa]].solum)
         {
             o.triangula[o.semina[culpa]].solum = VERUM;
@@ -1134,8 +1134,8 @@ corpora_convexum_struere (
         {
             si (o.triangula[i].vivum && !o.triangula[i].solum)
             {
-                o.triangula[i].solum = VERUM;
-                integra              = VERUM;
+                o.triangula[i].solum  = VERUM;
+                integra               = VERUM;
             }
         }
         si (!integra)
@@ -1158,9 +1158,9 @@ corpora_convexum_struere (
         summa.y += (f64)convexum->anguli[i].y;
         summa.z += (f64)convexum->anguli[i].z;
     }
-    summa.x           /= (f64)convexum->angulorum;
-    summa.y           /= (f64)convexum->angulorum;
-    summa.z           /= (f64)convexum->angulorum;
+    summa.x            /= (f64)convexum->angulorum;
+    summa.y            /= (f64)convexum->angulorum;
+    summa.z            /= (f64)convexum->angulorum;
     convexum->medium   = _vector(summa);
     convexum->mensura  = (f32)mensura;
     redde CORPORA_CONVEXUM_BONUM;
@@ -1233,9 +1233,9 @@ corpora_convexum_extremus (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * FORMAE
- * ======================================================================== */
+ * ================================================== */
 
 CorporaForma
 corpora_forma_sphaera (
@@ -1343,7 +1343,7 @@ corpora_forma_capsa (
         _capsam_extendere(&capsa, corpora_situs_punctum(situs,
             forma->b));
     }
-    r                = forma->radius + margo;
+    r               = forma->radius + margo;
     capsa.imum.x    -= r;
     capsa.imum.y    -= r;
     capsa.imum.z    -= r;
@@ -1354,20 +1354,20 @@ corpora_forma_capsa (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * MOLES
- * ======================================================================== */
+ * ================================================== */
 
-/* moles in f64: volumen et momenta secunda (xx yy zz xy xz yz) */
+/* moles in f64: volumen et momenta secunda (quadrata x y z, producta x y, x z, y z) */
 nomen structura {
         f64 volumen;
     Triplex centrum;      /* volumine multiplicatum */
         f64 secunda[VI];
 } Momenta;
 
-/* tetraedron ab origine ad a, b, c */
+/* pyramis ab origine ad a, b, c */
 interior vacuum
-_momenta_tetraedri (
+_momenta_pyramidis (
     Momenta* m,
     Triplex  a,
     Triplex  b,
@@ -1377,11 +1377,11 @@ _momenta_tetraedri (
         f64 d;
         f64 q;
 
-    d     = _productum(a, _crux(b, c));
-    q     = d / 120.0;
-    s.x   = a.x + b.x + c.x;
-    s.y   = a.y + b.y + c.y;
-    s.z   = a.z + b.z + c.z;
+    d             = _productum(a, _crux(b, c));
+    q             = d / 120.0;
+    s.x           = a.x + b.x + c.x;
+    s.y           = a.y + b.y + c.y;
+    s.z           = a.z + b.z + c.z;
     m->volumen    += d / 6.0;
     m->centrum.x  += d / 24.0 * s.x;
     m->centrum.y  += d / 24.0 * s.y;
@@ -1403,22 +1403,22 @@ _momenta_tetraedri (
 interior vacuum
 _inertiam_ponere (
     StereometriaTernaria* t,
-                     f64  xx,
-                     f64  yy,
-                     f64  zz,
-                     f64  xy,
-                     f64  xz,
-                     f64  yz)
+                     f64  secunda_x,
+                     f64  secunda_y,
+                     f64  secunda_z,
+                     f64  mixta_z,
+                     f64  mixta_y,
+                     f64  mixta_x)
 {
-    t->e[ZEPHYRUM]  = (f32)xx;
-    t->e[I]         = (f32)xy;
-    t->e[II]        = (f32)xz;
-    t->e[III]       = (f32)xy;
-    t->e[IV]        = (f32)yy;
-    t->e[V]         = (f32)yz;
-    t->e[VI]        = (f32)xz;
-    t->e[VII]       = (f32)yz;
-    t->e[VIII]      = (f32)zz;
+    t->e[ZEPHYRUM]  = (f32)secunda_x;
+    t->e[I]         = (f32)mixta_z;
+    t->e[II]        = (f32)mixta_y;
+    t->e[III]       = (f32)mixta_z;
+    t->e[IV]        = (f32)secunda_y;
+    t->e[V]         = (f32)mixta_x;
+    t->e[VI]        = (f32)mixta_y;
+    t->e[VII]       = (f32)mixta_x;
+    t->e[VIII]      = (f32)secunda_z;
 }
 
 interior vacuum
@@ -1430,9 +1430,9 @@ _moles_convexi (
     Momenta m;
     Triplex medium;
     Triplex g;
-        f64 xx;
-        f64 yy;
-        f64 zz;
+        f64 secunda_x;
+        f64 secunda_y;
+        f64 secunda_z;
         i32 i;
         i32 k;
 
@@ -1447,7 +1447,7 @@ _moles_convexi (
             medium);
         per (k = I; k + I < (i32)f->numerus; k++)
         {
-            _momenta_tetraedri(&m, a, _differentia(_triplex(
+            _momenta_pyramidis(&m, a, _differentia(_triplex(
                 c->anguli[c->orae[f->initium + k]]), medium),
                 _differentia(_triplex(c->anguli[c->orae[f->initium
                 + k + I]]), medium));
@@ -1456,21 +1456,21 @@ _moles_convexi (
     g.x  = m.centrum.x / m.volumen;
     g.y  = m.centrum.y / m.volumen;
     g.z  = m.centrum.z / m.volumen;
-    xx   = m.secunda[ZEPHYRUM] - m.volumen * g.x * g.x;
-    yy   = m.secunda[I] - m.volumen * g.y * g.y;
-    zz   = m.secunda[II] - m.volumen * g.z * g.z;
+    secunda_x   = m.secunda[ZEPHYRUM] - m.volumen * g.x * g.x;
+    secunda_y   = m.secunda[I] - m.volumen * g.y * g.y;
+    secunda_z   = m.secunda[II] - m.volumen * g.z * g.z;
     _inertiam_ponere(&moles->inertia,
-        densitas * (yy + zz),
-        densitas * (xx + zz),
-        densitas * (xx + yy),
+        densitas * (secunda_y + secunda_z),
+        densitas * (secunda_x + secunda_z),
+        densitas * (secunda_x + secunda_y),
         -densitas * (m.secunda[III] - m.volumen * g.x * g.y),
         -densitas * (m.secunda[IV] - m.volumen * g.x * g.z),
         -densitas * (m.secunda[V] - m.volumen * g.y * g.z));
-    moles->moles  = (f32)(densitas * m.volumen);
-    g.x          += medium.x;
-    g.y          += medium.y;
-    g.z          += medium.z;
-    moles->centrum = _vector(g);
+    moles->moles    = (f32)(densitas * m.volumen);
+    g.x             += medium.x;
+    g.y             += medium.y;
+    g.z             += medium.z;
+    moles->centrum  = _vector(g);
 }
 
 /* capsula; sphaera est capsula altitudinis nullae */
@@ -1486,14 +1486,14 @@ _moles_capsulae (
         f64 h;
         f64 cylindri;
         f64 globi;
-        f64 axialis;
+        f64 circa_axem;
         f64 transversa;
         f64 d;
 
-    a  = _triplex(f->a);
-    u  = _differentia(_triplex(f->b), a);
-    r  = (f64)f->radius;
-    h  = sqrt(_productum(u, u));
+    a = _triplex(f->a);
+    u = _differentia(_triplex(f->b), a);
+    r = (f64)f->radius;
+    h = sqrt(_productum(u, u));
     moles->centrum = stereometria_vector(
         (f32)(a.x + u.x * 0.5),
         (f32)(a.y + u.y * 0.5),
@@ -1504,13 +1504,13 @@ _moles_capsulae (
         u.y /= h;
         u.z /= h;
     }
-    cylindri    = densitas * PI_DUPLEX * r * r * h;
-    globi       = densitas * PI_DUPLEX * r * r * r * 4.0 / 3.0;
-    axialis     = cylindri * r * r * 0.5 + globi * r * r * 0.4;
+    cylindri  = densitas * PI_DUPLEX * r * r * h;
+    globi     = densitas * PI_DUPLEX * r * r * r * 4.0 / 3.0;
+    circa_axem   = cylindri * r * r * 0.5 + globi * r * r * 0.4;
     transversa  = cylindri * (h * h / 12.0 + r * r * 0.25)
         + globi * (r * r * 0.4 + h * h * 0.25 + h * r * 0.375);
-    d           = axialis - transversa;
-    moles->moles = (f32)(cylindri + globi);
+    d             = circa_axem - transversa;
+    moles->moles  = (f32)(cylindri + globi);
     _inertiam_ponere(&moles->inertia,
         transversa + d * u.x * u.x,
         transversa + d * u.y * u.y,
@@ -1531,7 +1531,7 @@ corpora_moles_formae (
         redde FALSUM;
     }
     memset(moles, ZEPHYRUM, magnitudo(*moles));
-    si (!corpora_forma_valida(forma) || !_finitus(densitas)
+    si (   !corpora_forma_valida(forma) || !_finitus(densitas)
         || !(densitas > 0.0f))
     {
         redde FALSUM;
@@ -1562,9 +1562,9 @@ corpora_moles_locare (
         stereometria_ternaria_multiplicare(r, moles->inertia),
         stereometria_ternaria_transponere(r));
     /* rotundatio symmetriam non laedat */
-    m.inertia.e[I]    = m.inertia.e[III];
-    m.inertia.e[II]   = m.inertia.e[VI];
-    m.inertia.e[V]    = m.inertia.e[VII];
+    m.inertia.e[I]   = m.inertia.e[III];
+    m.inertia.e[II]  = m.inertia.e[VI];
+    m.inertia.e[V]   = m.inertia.e[VII];
     redde m;
 }
 
@@ -1596,10 +1596,10 @@ corpora_moles_componere (
     {
         f64 m = (f64)partes[i].moles;
 
-        summa += m;
-        g.x   += m * (f64)partes[i].centrum.x;
-        g.y   += m * (f64)partes[i].centrum.y;
-        g.z   += m * (f64)partes[i].centrum.z;
+        summa  += m;
+        g.x    += m * (f64)partes[i].centrum.x;
+        g.y    += m * (f64)partes[i].centrum.y;
+        g.z    += m * (f64)partes[i].centrum.z;
     }
     si (!(summa > 0.0))
     {
@@ -1611,16 +1611,16 @@ corpora_moles_componere (
     memset(e, ZEPHYRUM, magnitudo(e));
     per (i = ZEPHYRUM; i < numerus; i++)
     {
-        constans f32* t = partes[i].inertia.e;
-              Triplex d = _differentia(_triplex(partes[i].centrum), g);
-                  f64 m = (f64)partes[i].moles;
+         constans f32* t = partes[i].inertia.e;
+              Triplex  d = _differentia(_triplex(partes[i].centrum), g);
+                  f64  m = (f64)partes[i].moles;
 
-        e[ZEPHYRUM] += (f64)t[ZEPHYRUM] + m * (d.y * d.y + d.z * d.z);
-        e[I]        += (f64)t[IV] + m * (d.x * d.x + d.z * d.z);
-        e[II]       += (f64)t[VIII] + m * (d.x * d.x + d.y * d.y);
-        e[III]      += (f64)t[III] - m * d.x * d.y;
-        e[IV]       += (f64)t[VI] - m * d.x * d.z;
-        e[V]        += (f64)t[VII] - m * d.y * d.z;
+        e[ZEPHYRUM]  += (f64)t[ZEPHYRUM] + m * (d.y * d.y + d.z * d.z);
+        e[I]         += (f64)t[IV] + m * (d.x * d.x + d.z * d.z);
+        e[II]        += (f64)t[VIII] + m * (d.x * d.x + d.y * d.y);
+        e[III]       += (f64)t[III] - m * d.x * d.y;
+        e[IV]        += (f64)t[VI] - m * d.x * d.z;
+        e[V]         += (f64)t[VII] - m * d.y * d.z;
     }
     tota->moles    = (f32)summa;
     tota->centrum  = _vector(g);

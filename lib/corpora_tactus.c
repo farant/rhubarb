@@ -28,8 +28,8 @@
 
 /* genera vestigiorum: tria bita summa */
 #define VESTIGIUM_ROTUNDA    ((i32)I << XXIX)
-#define VESTIGIUM_ROT_FACIES ((i32)II << XXIX)
-#define VESTIGIUM_ROT_COSTA  ((i32)III << XXIX)
+#define VESTIGIUM_ROTUNDI_FACIES ((i32)II << XXIX)
+#define VESTIGIUM_ROTUNDI_COSTA  ((i32)III << XXIX)
 #define VESTIGIUM_FACIES_A   ((i32)IV << XXIX)
 #define VESTIGIUM_FACIES_B   ((i32)V << XXIX)
 #define VESTIGIUM_COSTAE     ((i32)VI << XXIX)
@@ -66,9 +66,9 @@ nomen structura {
 } Iudicium;
 
 
-/* ========================================================================
+/* ==================================================
  * AUXILIA
- * ======================================================================== */
+ * ================================================== */
 
 /* a + u * t */
 interior StereometriaVector
@@ -94,7 +94,7 @@ _rectus_ad (
 {
     StereometriaVector axis;
 
-    si (fabs((f64)u.x) <= fabs((f64)u.y)
+    si (   fabs((f64)u.x) <= fabs((f64)u.y)
         && fabs((f64)u.x) <= fabs((f64)u.z))
     {
         axis = stereometria_vector(1.0f, 0.0f, 0.0f);
@@ -121,12 +121,12 @@ _segmenta_proxima (
                    f32* s,
                    f32* t)
 {
-    StereometriaVector r = stereometria_subtrahere(p, q);
-                   f32 u_u = stereometria_productum(u, u);
-                   f32 v_v = stereometria_productum(v, v);
-                   f32 u_v = stereometria_productum(u, v);
-                   f32 u_r = stereometria_productum(u, r);
-                   f32 v_r = stereometria_productum(v, r);
+    StereometriaVector r    = stereometria_subtrahere(p, q);
+                   f32 u_u  = stereometria_productum(u, u);
+                   f32 v_v  = stereometria_productum(v, v);
+                   f32 u_v  = stereometria_productum(u, v);
+                   f32 u_r  = stereometria_productum(u, r);
+                   f32 v_r  = stereometria_productum(v, r);
                    f32 discrimen;
 
     si (!(u_u > 0.0f) && !(v_v > 0.0f))
@@ -181,9 +181,9 @@ _punctum_ponere (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * ROTUNDUM CUM ROTUNDO
- * ======================================================================== */
+ * ================================================== */
 
 interior i32
 _finis_segmenti (
@@ -234,7 +234,7 @@ _rotunda (
     {
         /* media segmenta se secant: normalis certa eligitur */
         distantia = 0.0f;
-        si (u_u > 0.0f && v_v > 0.0f
+        si (   u_u > 0.0f && v_v > 0.0f
             && stereometria_productum(c, c) > PARALLELUM * u_u * v_v)
         {
             n = stereometria_normalizare(c);
@@ -260,23 +260,23 @@ _rotunda (
     f->normalis = n;
     /* capsulae fere parallelae iuxta: duo puncta in finibus partis
      * communis */
-    si (u_u > 0.0f && v_v > 0.0f
+    si (   u_u > 0.0f && v_v > 0.0f
         && stereometria_productum(c, c) <= PARALLELUM * u_u * v_v)
     {
         f32 t_q = stereometria_productum(stereometria_subtrahere(q, p),
             u) / u_u;
-        f32 t_v = t_q + stereometria_productum(v, u) / u_u;
-        b32 recta = t_q < t_v;
-        f32 imum = recta ? t_q : t_v;
-        f32 summum = recta ? t_v : t_q;
-        i32 signum_imi = recta ? I : II;
-        i32 signum_summi = recta ? II : I;
+        f32 t_v           = t_q + stereometria_productum(v, u) / u_u;
+        b32 recta         = t_q < t_v;
+        f32 imum          = recta ? t_q : t_v;
+        f32 summum        = recta ? t_v : t_q;
+        i32 signum_minimi    = recta ? I : II;
+        i32 signum_summi  = recta ? II : I;
         i32 i;
 
         si (imum < 0.0f)
         {
             imum        = 0.0f;
-            signum_imi  = ZEPHYRUM;
+            signum_minimi  = ZEPHYRUM;
         }
         si (summum > 1.0f)
         {
@@ -302,7 +302,7 @@ _rotunda (
                     _punctum_ponere(f, _secundum(a, n, radius_p
                         + spatium * 0.5f), spatium, VESTIGIUM_ROTUNDA
                         | ((i32)XVI << (i * II)) | (i == ZEPHYRUM
-                        ? signum_imi : signum_summi));
+                        ? signum_minimi : signum_summi));
                 }
             }
         }
@@ -318,19 +318,19 @@ _rotunda (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * ROTUNDUM CUM CONVEXO
- * ======================================================================== */
+ * ================================================== */
 
 /* planum lateris k faciei: normalis extra, non unitaria */
 interior StereometriaVector
 _lateris_normalis (
-    constans StereometriaVector* anguli,
+      constans StereometriaVector* anguli,
          constans CorporaConvexum* c,
                               i32  facies,
                               i32  k,
-              StereometriaVector  normalis,
-              StereometriaVector* initium)
+               StereometriaVector  normalis,
+               StereometriaVector* initium)
 {
     constans CorporaFacies* f = &c->facies[facies];
         StereometriaVector  finis;
@@ -404,16 +404,16 @@ _segmentum_in_facie (
         {
             si (-a < fines[I] * d)
             {
-                fines[I]  = -a / d;
-                signa[I]  = LATUS + k;
+                fines[I] = -a / d;
+                signa[I] = LATUS + k;
             }
         }
         alioquin si (d < 0.0f)
         {
             si (-a < fines[ZEPHYRUM] * d)
             {
-                fines[ZEPHYRUM]  = -a / d;
-                signa[ZEPHYRUM]  = LATUS + k;
+                fines[ZEPHYRUM] = -a / d;
+                signa[ZEPHYRUM] = LATUS + k;
             }
         }
         alioquin si (a > 0.0f)
@@ -430,12 +430,12 @@ _segmentum_in_facie (
     {
         StereometriaVector s = _secundum(p, u, fines[k]);
                        f32 altitudo = stereometria_productum(n, s)
-            - c->facies[facies].distantia;
+                           - c->facies[facies].distantia;
 
         si (altitudo - radius <= margo)
         {
             _punctum_ponere(f, _secundum(s, n, -(altitudo + radius)
-                * 0.5f), altitudo - radius, VESTIGIUM_ROT_FACIES
+                * 0.5f), altitudo - radius, VESTIGIUM_ROTUNDI_FACIES
                 | (facies << VIII) | signa[k]);
         }
     }
@@ -519,8 +519,8 @@ _rotundum_profundum (
         StereometriaVector a = c->anguli[c->costae[i].a];
         StereometriaVector e = stereometria_subtrahere(
             c->anguli[c->costae[i].b], a);
-        StereometriaVector m = stereometria_crux(u, e);
-                       f32 m_m = stereometria_productum(m, m);
+        StereometriaVector m    = stereometria_crux(u, e);
+                       f32 m_m  = stereometria_productum(m, m);
                        f32 finis;
                        f32 separatio;
 
@@ -569,7 +569,7 @@ _rotundum_profundum (
         f->normalis = stereometria_scalare(normalis_costae, -1.0f);
         _punctum_ponere(f, _secundum(_secundum(p, u, s),
             normalis_costae, -(costa.separatio + radius) * 0.5f),
-            costa.separatio - radius, VESTIGIUM_ROT_COSTA
+            costa.separatio - radius, VESTIGIUM_ROTUNDI_COSTA
             | costa.index);
         redde;
     }
@@ -586,12 +586,12 @@ _rotundum_profundum (
         }
     }
     {
-        StereometriaVector n = c->facies[facies.index].normalis;
-                       b32 finis = stereometria_productum(n, u) < 0.0f;
+        StereometriaVector n      = c->facies[facies.index].normalis;
+                       b32 finis  = stereometria_productum(n, u) < 0.0f;
 
         _punctum_ponere(f, _secundum(finis ? q : p, n,
             -(facies.separatio + radius) * 0.5f),
-            facies.separatio - radius, VESTIGIUM_ROT_FACIES
+            facies.separatio - radius, VESTIGIUM_ROTUNDI_FACIES
             | (facies.index << VIII) | (finis ? I : ZEPHYRUM));
     }
 }
@@ -634,14 +634,14 @@ _rotundum_convexum (
 
             d = stereometria_productum(c->facies[i].normalis, s)
                 - c->facies[i].distantia;
-            si (d > 0.0f && d * d < minimum
+            si (   d > 0.0f && d * d < minimum
                 && _supra_faciem(c, i, s))
             {
-                minimum    = d * d;
-                proximum   = s;
+                minimum   = d * d;
+                proximum  = s;
                 normalis   = stereometria_scalare(
                     c->facies[i].normalis, d);
-                vestigium  = VESTIGIUM_ROT_FACIES | (i << VIII) | k;
+                vestigium  = VESTIGIUM_ROTUNDI_FACIES | (i << VIII) | k;
             }
         }
     }
@@ -662,7 +662,7 @@ _rotundum_convexum (
             minimum    = stereometria_productum(r, r);
             proximum   = _secundum(p, u, s);
             normalis   = r;
-            vestigium  = VESTIGIUM_ROT_COSTA | i;
+            vestigium  = VESTIGIUM_ROTUNDI_COSTA | i;
         }
     }
     d = (f32)sqrt((f64)minimum);
@@ -688,16 +688,18 @@ _rotundum_convexum (
         }
     }
     {
-        StereometriaVector n = c->facies[facies].normalis;
-                       f32 u_n = stereometria_productum(u, n);
-                       f32 u_u = stereometria_productum(u, u);
+        StereometriaVector n    = c->facies[facies].normalis;
+                       f32 u_n  = stereometria_productum(u, n);
+                       f32 u_u  = stereometria_productum(u, u);
                        f32 imum = stereometria_productum(n, p)
-            + (u_n < 0.0f ? u_n : 0.0f) - c->facies[facies].distantia;
+                           + (u_n < 0.0f ? u_n : 0.0f)
+                           - c->facies[facies].distantia;
 
         /* normalis faciei fere aeque bene separare debet: caput ultra
          * oram demissum id vetat */
-        si (imum >= d - PRAELATIO * c->mensura
-            && u_u > 0.0f && u_n * u_n < IACENS_SINUS * IACENS_SINUS * u_u
+        si (   imum >= d - PRAELATIO * c->mensura
+            && u_u > 0.0f
+            && u_n * u_n < IACENS_SINUS * IACENS_SINUS * u_u
             && stereometria_productum(n, normalis) > IACENS_COSINUS)
         {
             f->normalis = stereometria_scalare(n, -1.0f);
@@ -719,9 +721,9 @@ _rotundum_convexum (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * CONVEXUM CUM CONVEXO
- * ======================================================================== */
+ * ================================================== */
 
 /* productum in loco scriptum: idem ac stereometria_productum, octetum
  * pro octeto, sed sine vocatione - circuli infra milies id quaerunt */
@@ -770,9 +772,9 @@ _separatio_faciei (
                  i32  i,
     constans Solidum* alterum)
 {
-    constans StereometriaVector* n = &s->normales[i];
-    constans StereometriaVector* p = alterum->anguli;
-                            i32  numerus = alterum->forma->angulorum;
+    constans StereometriaVector* n        = &s->normales[i];
+    constans StereometriaVector* p        = alterum->anguli;
+                            i32  numerus  = alterum->forma->angulorum;
                             f32  minimum;
                             i32  k;
 
@@ -798,8 +800,8 @@ _separatio_costarum (
     StereometriaVector* axis,
                   f32* separatio)
 {
-         constans CorporaCosta* p = &a->forma->costae[i];
-         constans CorporaCosta* q = &b->forma->costae[k];
+          constans CorporaCosta* p = &a->forma->costae[i];
+          constans CorporaCosta* q = &b->forma->costae[k];
     constans StereometriaVector* e = &a->costae[i];
     constans StereometriaVector* g = &b->costae[k];
              StereometriaVector  m;
@@ -936,7 +938,7 @@ _facies_incidere (
     {
         constans Incisus* p = &tabulae[hic][i];
                      f32  altitudo = stereometria_productum(n, p->locus)
-            - s->distantiae[basis];
+                         - s->distantiae[basis];
 
         si (altitudo <= margo)
         {
@@ -1003,13 +1005,13 @@ _separatio_prior (
                StereometriaVector* axis,
                               f32* separatio)
 {
-    si (memoria->axis == CORPORA_AXIS_FACIES_A
+    si (   memoria->axis == CORPORA_AXIS_FACIES_A
         && memoria->a < a->forma->facierum)
     {
         *separatio = _separatio_faciei(a, memoria->a, b);
         redde VERUM;
     }
-    si (memoria->axis == CORPORA_AXIS_FACIES_B
+    si (   memoria->axis == CORPORA_AXIS_FACIES_B
         && memoria->a < b->forma->facierum)
     {
         *separatio = _separatio_faciei(b, memoria->a, a);
@@ -1065,7 +1067,7 @@ _axem_exsequi (
     r            = stereometria_subtrahere(q, p);
     distantia    = stereometria_longitudo(r);
     f->normalis  = axis;
-    si (separatio <= 0.0f && !ultima
+    si (   separatio <= 0.0f && !ultima
         && distantia > praelatio - separatio)
     {
         redde FALSUM;    /* costae se non decussant */
@@ -1159,7 +1161,7 @@ _convexa (
         {
             StereometriaVector m;
 
-            si (_separatio_costarum(&a, i, &b, k, &m, &separatio)
+            si (   _separatio_costarum(&a, i, &b, k, &m, &separatio)
                 && separatio > costarum)
             {
                 costarum  = separatio;
@@ -1204,7 +1206,8 @@ _convexa (
         separatio  = prior;
         axis       = axis_prior;
     }
-    si (!_axem_exsequi(&a, &b, optima, axis, separatio, praelatio, margo,
+    si (!_axem_exsequi(&a, &b, optima, axis, separatio, praelatio,
+        margo,
         FALSUM, f))
     {
         /* praelatio fefellit: axis vere optimus */
@@ -1234,9 +1237,9 @@ _convexa (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * PUNCTA PAUCA
- * ======================================================================== */
+ * ================================================== */
 
 /* area duplex trianguli a b p circa n, cum signo */
 interior f32
@@ -1285,8 +1288,8 @@ _minuere (
 
         si (stereometria_productum(r, r) > maxima)
         {
-            maxima = stereometria_productum(r, r);
-            q[I]   = (s32)i;
+            maxima  = stereometria_productum(r, r);
+            q[I]    = (s32)i;
         }
     }
     maxima = 0.0f;
@@ -1298,8 +1301,8 @@ _minuere (
 
         si ((f32)fabs((f64)area) > (f32)fabs((f64)maxima))
         {
-            maxima = area;
-            q[II]  = (s32)i;
+            maxima  = area;
+            q[II]   = (s32)i;
         }
     }
     si (q[II] >= ZEPHYRUM)
@@ -1345,9 +1348,9 @@ _minuere (
 }
 
 
-/* ========================================================================
+/* ==================================================
  * INTERFACIES
- * ======================================================================== */
+ * ================================================== */
 
 b32
 corpora_tactus_quaerere (
@@ -1370,7 +1373,7 @@ corpora_tactus_quaerere (
         redde FALSUM;
     }
     memset(tactus, ZEPHYRUM, magnitudo(*tactus));
-    si (!situs_a || !situs_b || !corpora_forma_valida(forma_a)
+    si (   !situs_a || !situs_b || !corpora_forma_valida(forma_a)
         || !corpora_forma_valida(forma_b) || !(margo >= 0.0f)
         || !(margo <= MARGO_MAXIMA))
     {
@@ -1385,10 +1388,10 @@ corpora_tactus_quaerere (
         constans CorporaForma* forma = forma_a;
         constans CorporaSitus* situs = situs_a;
 
-        forma_a  = forma_b;
-        situs_a  = situs_b;
-        forma_b  = forma;
-        situs_b  = situs;
+        forma_a = forma_b;
+        situs_a = situs_b;
+        forma_b = forma;
+        situs_b = situs;
     }
     si (forma_a->genus == CORPORA_CONVEXUM)
     {
