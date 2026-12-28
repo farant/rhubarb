@@ -1,0 +1,234 @@
+/* pugna.h - PUGNA: certamen in conclavi, sine pictura et sine sono
+ *
+ * Athletae (I aut II) creaturas feriunt et ab eis feriuntur. Status
+ * totus in structura una est: copiatur, confertur, servatur. Gradus
+ * fixus semel per vocationem: status, mores et voluntates eadem eadem
+ * dant ad bitum (sola + - * / et radix quadrata; nullus sinus).
+ *
+ * AXES: x, z planum, y sursum; solum y = 0. Aspectus (ante_x, ante_z):
+ * unitas est.
+ *
+ * QUOQUE GRADU eventus novi in serie stant (ictus, vulnus, mors ...):
+ * inde vocans sonat, micat, oculum quatit. Status ipse picturae satis
+ * est: actus et tempus eius positurae respondent.
+ *
+ * GELU: percutiens et percussus soli haerent, cetera moventur.
+ *
+ * USUS:
+ *   pugna_incipere(&p, &mores, 16.0f, 12.0f, I, semen);
+ *   (vacuum)pugna_capsam_addere(&p, 3.0f, 2.0f, 1.5f, 1.5f);
+ *   quoque gradu: pugna_gradi(&p, &mores, voluntates, PUGNA_DT);
+ *       per (k = ZEPHYRUM; k < p.eventuum; k++) { p.eventus[k] ... }
+ */
+#ifndef PUGNA_H
+#define PUGNA_H
+
+/* <aedilis corpus="lib/pugna.c"/> */
+
+#include "latina.h"
+#include "collisio.h"
+#include "pugna_mores.h"
+#include "sors.h"
+
+#define PUGNA_DT          (1.0f / 60.0f)
+#define PUGNA_ATHLETAE    II
+#define PUGNA_CREATURAE   XXIV
+#define PUGNA_CAPSAE      XXXII
+#define PUGNA_EVENTUS     LXIV
+#define PUGNA_NEMO        0xFFFFFFFFu
+
+/* directio mundi (longitudo ad I) et bullae TENTAE; pressio in gradu
+ * ipso agnoscitur */
+nomen structura {
+    f32 x;
+    f32 z;
+    b32 ictus;
+    b32 saltus;
+    b32 fuga;
+} PugnaVoluntas;
+
+nomen enumeratio {
+    PUGNA_LIBER = ZEPHYRUM,      /* stat, currit, volat */
+    PUGNA_FERIT,
+    PUGNA_FUGIT,
+    PUGNA_PENDET,                /* impressio: ante casum */
+    PUGNA_CADIT,
+    PUGNA_IMPRESSIT,             /* impressio: in solo */
+    PUGNA_LAESUS,
+    PUGNA_IACET
+} PugnaActus;
+
+nomen structura {
+           f32 x;
+           f32 y;
+           f32 z;
+           f32 vx;
+           f32 vy;
+           f32 vz;
+           f32 ante_x;
+           f32 ante_z;
+    PugnaActus actus;
+           f32 tempus;           /* in actu */
+           i32 ictus;            /* index catenae */
+           b32 percussit;        /* ictus iam tulit */
+           i32 meta;             /* creatura petita aut PUGNA_NEMO */
+           f32 iter;             /* ad metam hoc ictu iam factum */
+           b32 in_solo;
+           s32 vita;
+           f32 gelu;
+           f32 tutum;
+           f32 fugae_mora;
+           f32 petit_ictum;      /* memoria bullarum, residua */
+           f32 petit_saltum;
+           f32 petit_fugam;
+           b32 prior_ictus;      /* bulla gradu priore */
+           b32 prior_saltus;
+           b32 prior_fuga;
+           i32 series;           /* ictus continui */
+           f32 seriei_tempus;
+} PugnaAthleta;
+
+nomen enumeratio {
+    PUGNA_LIMAX = ZEPHYRUM
+} PugnaGenus;
+
+nomen enumeratio {
+    PUGNA_NASCITUR = ZEPHYRUM,   /* desuper cadit */
+    PUGNA_QUIESCIT,
+    PUGNA_COMPRIMITUR,           /* ante saltum */
+    PUGNA_SALIT,
+    PUGNA_ADMONET,               /* ictum ostendit */
+    PUGNA_IRRUIT,
+    PUGNA_RESPIRAT,              /* post impetum */
+    PUGNA_DOLET,
+    PUGNA_PARTITUR,              /* post gelu in duas */
+    PUGNA_MORITUR
+} PugnaMotus;
+
+nomen structura {
+           b32 adest;
+           i32 id;               /* per pugnam unicum, ab I */
+    PugnaGenus genus;
+           f32 scala;
+           f32 x;
+           f32 y;
+           f32 z;
+           f32 vx;
+           f32 vy;
+           f32 vz;
+           f32 ante_x;
+           f32 ante_z;
+    PugnaMotus motus;
+           f32 tempus;           /* in motu */
+           f32 mora;             /* usque ad saltum aut impetum */
+           s32 vita;
+           f32 gelu;
+           f32 candor;           /* secundae albae residuae */
+           b32 tetigit;          /* hoc impetu iam laesit */
+} PugnaCreatura;
+
+nomen enumeratio {
+    PUGNA_EVENTUS_VIBRAT = I,    /* ictus coepit; vis: index catenae */
+    PUGNA_EVENTUS_PERCUTIT,      /* creatura percussa; vis: damnum */
+    PUGNA_EVENTUS_PARTITUR,
+    PUGNA_EVENTUS_MORITUR,
+    PUGNA_EVENTUS_NASCITUR,      /* creatura solum tetigit */
+    PUGNA_EVENTUS_SALIT,
+    PUGNA_EVENTUS_DESCENDIT,
+    PUGNA_EVENTUS_FUGIT,
+    PUGNA_EVENTUS_PENDET,
+    PUGNA_EVENTUS_IMPRIMIT,      /* vis: quot percussit */
+    PUGNA_EVENTUS_LIMAX_SALIT,
+    PUGNA_EVENTUS_ADMONET,
+    PUGNA_EVENTUS_IRRUIT,
+    PUGNA_EVENTUS_LAEDITUR,      /* athleta; vis: damnum */
+    PUGNA_EVENTUS_CECIDIT,
+    PUGNA_EVENTUS_UNDA,          /* vis: numerus undae ab I */
+    PUGNA_EVENTUS_VICTORIA
+} PugnaEventusGenus;
+
+nomen structura {
+    PugnaEventusGenus genus;
+                  i32 index;     /* athleta aut creatura */
+                  f32 x;
+                  f32 y;
+                  f32 z;
+                  f32 ante_x;        /* directio */
+                  f32 ante_z;
+                  f32 vis;
+} PugnaEventus;
+
+nomen enumeratio {
+    PUGNA_PUGNATUR = ZEPHYRUM,
+    PUGNA_VICTA,                 /* undae omnes victae */
+    PUGNA_PERDITA                /* athletae omnes iacent */
+} PugnaExitus;
+
+nomen structura {
+              f32 latitudo;      /* conclavis, centro in origine */
+              f32 profunditas;
+     PugnaAthleta athletae[PUGNA_ATHLETAE];
+              i32 athletarum;
+    PugnaCreatura creaturae[PUGNA_CREATURAE];
+              i32 id_proximum;
+    CollisioCapsa capsae[PUGNA_CAPSAE];
+              i32 capsarum;
+     PugnaEventus eventus[PUGNA_EVENTUS];
+              i32 eventuum;
+             Sors sors;
+              i32 unda;          /* ab I; 0: nondum */
+              f32 undae_mora;
+      PugnaExitus exitus;
+              i32 passus;
+} Pugna;
+
+/* conclave vacuum cum solo et muris quattuor; unda prima post moram
+ * venit. @athletarum I aut II */
+vacuum
+pugna_incipere (
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+                    f32  latitudo,
+                    f32  profunditas,
+                    i32  athletarum,
+                    i64  semen);
+
+/* columna aut murus in conclavi, centro (x, z). FALSUM: series plena */
+b32
+pugna_capsam_addere (
+    Pugna* pugna,
+      f32  x,
+      f32  z,
+      f32  latitudo,
+      f32  profunditas);
+
+/* index creaturae novae in solo quietae; PUGNA_NEMO si plena */
+i32
+pugna_creaturam_addere (
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+             PugnaGenus  genus,
+                    f32  scala,
+                    f32  x,
+                    f32  z);
+
+/* gradus unus. @voluntates: una per athletam. Post exitum mundus
+ * adhuc movetur, undae novae non veniunt */
+vacuum
+pugna_gradi (
+                     Pugna* pugna,
+       constans PugnaMores* mores,
+    constans PugnaVoluntas* voluntates,
+                       f32  dt);
+
+/* creaturae vivae (morientes non numerantur) */
+i32
+pugna_vivae (
+    constans Pugna* pugna);
+
+/* status totus in numero uno: cursus iterum actus confertur */
+i32
+pugna_signatura (
+    constans Pugna* pugna);
+
+#endif /* PUGNA_H */

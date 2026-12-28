@@ -1,0 +1,9 @@
+<interrogationes unitas="pugna_automaton">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how can the fight be played without a person, for a test or a demonstration?
+    <responsum symbolum="pugna_automaton_voluntas" via="probationes/probatio_pugna.c">pugna_automaton_voluntas
+      looks at the fight and answers what a simple player would press in
+      this step; hand that to pugna_gradi.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -353,6 +353,20 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/saltator" provenientia="relatio"/>
   </actio>
+  <!-- harena: conclave certaminis machinae Ginger Ale -->
+  <actio titulus="harena" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/harena_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/harena"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/harena/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/harena_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/harena" provenientia="relatio"/>
+  </actio>
   <!-- tempestas: demonstratio caeli, rerum cadentium, pulveris, soni
        (machina Ginger Ale sine ambulatore) -->
   <actio titulus="tempestas" genus="institutio">

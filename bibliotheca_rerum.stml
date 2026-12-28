@@ -17,8 +17,28 @@
              descriptio="statuae et soni quibus ludus quivis uti potest"/>
   <collectio titulus="assets__ambulator"
              descriptio="loca et volumina solius ambulatoris"/>
+  <collectio titulus="assets__harena"
+             descriptio="personae cum cyclis pugnae: harena sola"/>
 
   <!-- statuae -->
+  <res titulus="fox-tinkerer-pugnans" genus="persona" collectio="assets__harena"
+       via="statuae/fox-tinkerer.glb"
+       mensura="1289688"
+       sigillum="bf8796cf47a19a5c4dfcf2779f9d7994e28f15d0f3eab28f36fe12cdf79abb7f"
+       fons="forma: assets__communia/statuae/fox-tinkerer.glb (Retro Diffusion); cycli pugnae in Blender additi 2026-12-28"
+       auctor="ignota"
+       licentia="confirmanda: ut forma ipsa"
+       redistributio="ignota"
+       derivatio="cycli saltus, fugae, impressionis, ictuum trium, doloris, casus additi" exemplar="verum"/>
+  <res titulus="rabbit-seamstress-pugnans" genus="persona" collectio="assets__harena"
+       via="statuae/rabbit-seamstress.glb"
+       mensura="1175120"
+       sigillum="b003a7fc2e107bbe1322d07056b10c22ea94ff5a8b342a6380b74ee7cfd7fb9f"
+       fons="forma: assets__communia/statuae/rabbit-seamstress.glb (Retro Diffusion); cycli pugnae in Blender additi 2026-12-28"
+       auctor="ignota"
+       licentia="confirmanda: ut forma ipsa"
+       redistributio="ignota"
+       derivatio="cycli saltus, fugae, impressionis, ictuum trium, doloris, casus additi" exemplar="verum"/>
   <res titulus="child-aviator" genus="persona" collectio="assets__communia"
        via="statuae/child-aviator.glb"
        mensura="716680"

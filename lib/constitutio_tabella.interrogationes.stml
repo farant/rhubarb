@@ -1,0 +1,11 @@
+<interrogationes unitas="constitutio_tabella">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a game a panel where the player changes settings while playing?
+    <responsum symbolum="constitutio_tabella_initiare constitutio_tabella_movere constitutio_tabella_mutare constitutio_tabella_pingere" via="tools/harena.c">constitutio_tabella_initiare
+      collects the numeric and yes/no settings of the modules you name.
+      Bind keys to constitutio_tabella_movere (choose) and
+      constitutio_tabella_mutare (change by one step, within the limits),
+      and draw it with constitutio_tabella_pingere on the text overlay.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -1,0 +1,1407 @@
+/* tools/harena.c - HARENA: conclave certaminis
+ *
+ * Ludus parvus machinae Ginger Ale: conclave unum, oculus fixus
+ * obliquus, athleta unus, limaces quae in duas partiuntur. Certamen
+ * ipsum in lib/pugna.c est (sine pictura); hic main, ansa, scriptura.
+ *
+ * Usus:
+ *   bin/harena [-persona fox|rabbit] [-magnitudo LxA] [-res RADIX]
+ *              [-numeri VIA] [-acta VIA] [-inscribe VIA] [-semen N]
+ *              [-automaton] [-fixus] [-occulta] [-quadra N]
+ *              [-capturae A,B,C] [-basis VIA] [-rogationes 0|1]
+ *              [-volume 0..100]
+ *   bin/harena -rogare VERBA   ludum currentem rogare aut mutare
+ *
+ * Claves: sagittae aut WASD; J aut X ferit; spatium salit (et in aere
+ * J: impressio); K aut C fugit; F personam mutat; Tab numeros aperit; P
+ * aut Esc pausa; R iterum; Q in pausa exit. Moderamen: baculus, X
+ * ferit, A salit, B fugit, Y persona, view numeri, menu pausa.
+ *
+ * NUMERI certaminis dum luditur mutantur: in tabella (Tab) aut per
+ *   bin/harena -rogare "pone pugna.limax.vita 6"
+ * Mutata in build/harena/numeri.volumen manent (-numeri VIA: alibi).
+ * Cursus certi (-fixus, -acta, -automaton cum -quadra) ea non tangunt.
+ *
+ * -inscribe acta scribit quae cursum eundem ad bitum iterant, cum
+ * semine et numeris mutatis.
+ * Exitus: 0 | 1 fractum | 2 usus pravus.
+ */
+
+/* <aedilis obiectum="build/fabrica/provenientia/harena.c"/> */
+
+#include "latina.h"
+#include "auscultator.h"
+#include "bibliotheca_rerum.h"
+#include "captura.h"
+#include "chorda.h"
+#include "constitutio.h"
+#include "constitutio_acta.h"
+#include "constitutio_tabella.h"
+#include "delineare_mandata.h"
+#include "filum.h"
+#include "harena_acta.h"
+#include "harena_conclave.h"
+#include "harena_fenestra.h"
+#include "harena_mores.h"
+#include "harena_pictura.h"
+#include "harena_sonus.h"
+#include "hora_hybrida.h"
+#include "horologium_ludi.h"
+#include "lectiones.h"
+#include "piscina.h"
+#include "provenientia.h"
+#include "pugna.h"
+#include "pugna_automaton.h"
+#include "pugna_constitutio.h"
+#include "rogationes.h"
+#include "statua_glb.h"
+#include "volumen.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+externus constans ProvenientiaRelatio provenientia_harena;
+
+#define DIRECTORIUM           "build/harena"
+#define ROGATIONUM_VIA        "build/harena/portus.txt"
+#define NUMERORUM_VIA         "build/harena/numeri.volumen"
+#define COLLECTIO             "assets__harena"
+#define LIMACIS_VIA           "plastica/figurae/limax.stml"
+#define GRADUS_PER_SECUNDAM   LX
+#define GRADUS_PER_QUADRUM    V
+#define TABULAE_LATITUDO      320u
+#define TABULAE_ALTITUDO      180u
+#define TABELLAE_LINEAE       XIII
+#define IUSSUM_MAXIMUM        CC
+/* post finem: tot gradus antequam bulla iterum incipiat */
+#define FINIS_GRADUS          XLV
+/* clavis tenta in tabella: post moram repetit */
+#define REPETITIO_MORA        XX
+#define REPETITIO_GRADUS      III
+
+nomen structura {
+    constans character* persona;
+    constans character* res;
+    constans character* numeri;
+    constans character* acta;
+    constans character* inscribe;
+    constans character* rogare;
+    constans character* capturae;
+    constans character* basis;
+                   i32  latitudo;
+                   i32  altitudo;
+                   i32  quadra;
+                   i32  semen;         /* 0: ex tempore */
+                   f32  volumen;
+                   b32  automaton;
+                   b32  fixus;
+                   b32  occulta;
+                   b32  rogationes;
+} Optiones;
+
+nomen structura {
+               Piscina* piscina;
+                 Pugna  pugna;
+                 Pugna  prior;
+            PugnaMores  mores;
+           HarenaMores  visus;
+           Constitutio* tabula;
+       ConstitutioActa* numeri;
+               Volumen* volumen;
+    ConstitutioTabella  tabella;
+        HarenaFenestra  fenestra;
+         HarenaPictura* pictura;
+           HarenaSonus  sonus;
+              ActaLudi  acta;
+                   b32  acta_dantur;
+              ActaLudi  inscripta;
+                   b32  inscribitur;
+        HorologiumLudi  tempus;
+           PassusFixus  passus;        /* indices capturarum */
+               Captura  captura;
+            Rogationes  rogationes;
+             character  petita[CAPTURA_TITULUS_MAXIMUS];
+       TabulaPixelorum* scriptura;
+       QuadrorumCensus  census;
+                   b32  automaton;
+                   b32  pausa;
+                   b32  tabella_patet;
+                   i32  tenta_gradus;  /* clavis tabellae */
+                   i32  persona[PUGNA_ATHLETAE];
+                   i32  semen;
+                   b32  semen_datum;
+                   i32  finis_gradus;  /* post exitum pugnae */
+                   i32  victoriae;
+                   b32  exeundum;
+                   b32  fractum;
+                   i32  quadra;
+} Cursus;
+
+
+/* ==================================================
+ * Optiones
+ * ================================================== */
+
+interior integer
+_usus (vacuum)
+{
+    fprintf(stderr,
+        "usage: harena [-persona fox|rabbit] [-magnitudo WxH]\n"
+        "              [-res DIR] [-numeri FILE] [-acta FILE]\n"
+        "              [-inscribe FILE] [-semen N] [-automaton]\n"
+        "              [-fixus] [-occulta] [-quadra N]\n"
+        "              [-capturae A,B,C] [-basis PATH]\n"
+        "              [-rogationes 0|1] [-volume 0..100]\n"
+        "       harena -rogare WORDS\n");
+    redde II;
+}
+
+interior b32
+_textus_optionis (
+               Optiones* o,
+     constans character* titulus,
+     constans character* valor)
+{
+                   structura {
+        constans character*  titulus;
+        constans character** locus;
+    } tabula[VIII];
+    i32 k;
+
+    tabula[ZEPHYRUM].titulus  = "-persona";
+    tabula[ZEPHYRUM].locus    = &o->persona;
+    tabula[I].titulus         = "-res";
+    tabula[I].locus           = &o->res;
+    tabula[II].titulus        = "-numeri";
+    tabula[II].locus          = &o->numeri;
+    tabula[III].titulus       = "-acta";
+    tabula[III].locus         = &o->acta;
+    tabula[IV].titulus        = "-inscribe";
+    tabula[IV].locus          = &o->inscribe;
+    tabula[V].titulus         = "-rogare";
+    tabula[V].locus           = &o->rogare;
+    tabula[VI].titulus        = "-capturae";
+    tabula[VI].locus          = &o->capturae;
+    tabula[VII].titulus       = "-basis";
+    tabula[VII].locus         = &o->basis;
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        si (strcmp(titulus, tabula[k].titulus) == ZEPHYRUM)
+        {
+            *tabula[k].locus = valor;
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+interior b32
+_numerus_optionis (
+               Optiones* o,
+     constans character* titulus,
+     constans character* valor)
+{
+    integer a = atoi(valor);
+    integer b;
+
+    si (strcmp(titulus, "-magnitudo") == ZEPHYRUM)
+    {
+        si (   sscanf(valor, "%dx%d", &a, &b) != II || a < 160
+            || b < 90
+            || a > 7680 || b > 4320)
+        {
+            redde FALSUM;
+        }
+        o->latitudo = (i32)a;
+        o->altitudo = (i32)b;
+        redde VERUM;
+    }
+    si (strcmp(titulus, "-quadra") == ZEPHYRUM)
+    {
+        o->quadra = (i32)a;
+        redde a > ZEPHYRUM;
+    }
+    si (strcmp(titulus, "-semen") == ZEPHYRUM)
+    {
+        o->semen = (i32)a;
+        redde a > ZEPHYRUM;
+    }
+    si (strcmp(titulus, "-volume") == ZEPHYRUM)
+    {
+        o->volumen = (f32)atof(valor) / 100.0f;
+        redde o->volumen >= 0.0f && o->volumen <= 1.0f;
+    }
+    si (strcmp(titulus, "-rogationes") == ZEPHYRUM)
+    {
+        o->rogationes = strcmp(valor, "0") != ZEPHYRUM;
+        redde VERUM;
+    }
+    redde FALSUM;
+}
+
+interior b32
+_optiones_legere (
+       Optiones*  o,
+        integer   argc,
+      character** argv)
+{
+    integer k;
+
+    memset(o, ZEPHYRUM, magnitudo(*o));
+    o->persona     = "fox";
+    o->basis       = DIRECTORIUM "/quadrum";
+    o->latitudo    = 1280u;
+    o->altitudo    = 720u;
+    o->rogationes  = VERUM;
+    o->volumen     = 0.6f;
+    per (k = I; k < argc; k++)
+    {
+        si (strcmp(argv[k], "-fixus") == ZEPHYRUM)
+        {
+            o->fixus = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-occulta") == ZEPHYRUM)
+        {
+            o->occulta = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-automaton") == ZEPHYRUM)
+        {
+            o->automaton = VERUM;
+        }
+        alioquin si (   k + I < argc
+                     && (_textus_optionis(o, argv[k], argv[k + I])
+                     || _numerus_optionis(o, argv[k], argv[k + I])))
+        {
+            k++;
+        }
+        alioquin
+        {
+            fprintf(stderr, "harena: %s ?\n", argv[k]);
+            redde FALSUM;
+        }
+    }
+    si (   strcmp(o->persona, "fox")    != ZEPHYRUM
+        && strcmp(o->persona, "rabbit") != ZEPHYRUM)
+    {
+        fprintf(stderr, "harena: -persona fox or rabbit\n");
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+
+/* ==================================================
+ * Numeri
+ * ================================================== */
+
+interior s64
+_nunc (vacuum)
+{
+    redde (s64)hora_hybrida_physica();
+}
+
+interior b32
+_tabulam_parare (
+    Cursus* cursus)
+{
+    ConstitutioCausa causa;
+
+    causa.textus[ZEPHYRUM]  = '\0';
+    cursus->mores           = pugna_mores_ordinarii();
+    cursus->visus           = harena_mores_ordinarii();
+    cursus->tabula          = constitutio_creare(cursus->piscina);
+    si (   !cursus->tabula
+        || !pugna_constitutio_instituere(cursus->tabula, &cursus->mores,
+            &causa)
+        || !harena_mores_instituere(cursus->tabula, &cursus->visus,
+            &causa)
+        || !constitutio_tabella_initiare(&cursus->tabella,
+            cursus->tabula, "pugna harena"))
+    {
+        fprintf(stderr, "harena: %s\n", causa.textus);
+        redde FALSUM;
+    }
+    (vacuum)constitutio_ligata_scribere(cursus->tabula, VERUM);
+    redde VERUM;
+}
+
+/* numeri antea mutati redeunt; sine plagula ludus ordinariis pergit */
+interior vacuum
+_numeros_aperire (
+               Cursus* cursus,
+    constans Optiones* o)
+{
+    ConstitutioCausa causa;
+
+    si (o->fixus || o->acta || (o->occulta && !o->numeri))
+    {
+        redde;
+    }
+    causa.textus[ZEPHYRUM] = '\0';
+    cursus->volumen = volumen_aperire_aut_creare(cursus->piscina,
+        o->numeri ? o->numeri : NUMERORUM_VIA);
+    si (cursus->volumen)
+    {
+        cursus->numeri = constitutio_acta_aperire(cursus->tabula,
+            CONSTITUTIO_MANUS, cursus->volumen, NIHIL, cursus->piscina,
+            &causa);
+    }
+    si (!cursus->numeri)
+    {
+        imprimere("harena: changed numbers will not be kept: %s\n",
+            causa.textus);
+    }
+    (vacuum)constitutio_ligata_scribere(cursus->tabula, VERUM);
+}
+
+interior vacuum
+_iussum_inscribere (
+                 Cursus* cursus,
+     constans character* linea)
+{
+    si (   cursus->inscribitur && !acta_ludi_iussum_addere(
+        &cursus->inscripta, linea))
+    {
+        fprintf(stderr, "harena: recording is full\n");
+        cursus->inscribitur = FALSUM;
+    }
+}
+
+/* "pone NOMEN VALOR"; valor "ordinarius": editio tollitur */
+interior b32
+_ponere (
+                 Cursus* cursus,
+     constans character* linea,
+       ConstitutioCausa* causa)
+{
+  ConstitutioAuctor  auctor;
+    ConstitutioGrex* grex;
+          character  titulus[C];
+          character  valor[C];
+                b32  bene;
+
+    si (sscanf(linea, "pone %99s %99s", titulus, valor) != II)
+    {
+        sprintf(causa->textus, "pone NAME VALUE");
+        redde FALSUM;
+    }
+    memset(&auctor, ZEPHYRUM, magnitudo(auctor));
+    auctor.auctor = chorda_ex_literis("iussum", cursus->piscina);
+    auctor.tempus = _nunc();
+    grex = constitutio_gregem_incipere(cursus->tabula,
+        CONSTITUTIO_MANUS, &auctor, cursus->piscina);
+    si (!grex)
+    {
+        sprintf(causa->textus, "out of memory");
+        redde FALSUM;
+    }
+    si (strcmp(valor, "ordinarius") == ZEPHYRUM)
+    {
+        constitutio_grex_tollere(grex, titulus);
+    }
+    alioquin
+    {
+        constitutio_grex_ponere(grex, titulus, constitutio_valor_crudus(
+            chorda_ex_literis(valor, cursus->piscina)));
+    }
+    bene = constitutio_gregem_committere(grex, causa);
+    si (bene)
+    {
+        _iussum_inscribere(cursus, linea);
+    }
+    redde bene;
+}
+
+
+/* ==================================================
+ * Initium
+ * ================================================== */
+
+interior vacuum
+_personas_legere (
+               Cursus* cursus,
+    constans Optiones* o,
+        StatuaFructus* fructus)
+{
+    hic_manens constans character* constans VIAE[HARENAE_PERSONAE] = {
+        "statuae/fox-tinkerer.glb", "statuae/rabbit-seamstress.glb"
+    };
+    BibliothecaRerum bibliotheca;
+           character via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
+                 i32 k;
+
+    (vacuum)bibliotheca_rerum_aperire(&bibliotheca, o->res,
+        lectiones_ambitus(BIBLIOTHECA_RERUM_AMBITUS), NIHIL);
+    per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
+    {
+        memset(&fructus[k], ZEPHYRUM, magnitudo(fructus[k]));
+        si (!bibliotheca_rerum_invenire(&bibliotheca, COLLECTIO,
+            VIAE[k], NIHIL, via, BIBLIOTHECA_RERUM_VIA_MAXIMA))
+        {
+            imprimere("harena: no model %s, drawing a simple figure\n",
+                VIAE[k]);
+            perge;
+        }
+        fructus[k] = statua_glb_legere(filum_legere_totum(via,
+            cursus->piscina), cursus->piscina);
+        si (!fructus[k].successus)
+        {
+            fprintf(stderr, "harena: %s: %.*s\n", via,
+                (integer)fructus[k].error.mensura,
+                (constans character*)fructus[k].error.datum);
+            fructus[k].statua = NIHIL;
+        }
+    }
+}
+
+interior b32
+_acta_legere (
+               Cursus* cursus,
+    constans Optiones* o)
+{
+    chorda textus;
+       i32 linea;
+
+    si (!o->acta)
+    {
+        redde VERUM;
+    }
+    textus = filum_legere_totum(o->acta, cursus->piscina);
+    si (   !harena_acta_creare(&cursus->acta, cursus->piscina)
+        || !acta_ludi_legere(&cursus->acta, textus, &linea)
+        || cursus->acta.gradus == ZEPHYRUM)
+    {
+        fprintf(stderr, "harena: %s: not a readable run\n", o->acta);
+        redde FALSUM;
+    }
+    cursus->acta_dantur = VERUM;
+    redde VERUM;
+}
+
+interior vacuum
+_pugnam_novam (
+    Cursus* cursus)
+{
+    harena_conclave_incipere(&cursus->pugna, &cursus->mores, I,
+        (i64)cursus->semen);
+    cursus->prior         = cursus->pugna;
+    cursus->finis_gradus  = ZEPHYRUM;
+    harena_picturam_incipere(cursus->pictura, &cursus->pugna,
+        &cursus->visus);
+}
+
+/* inscriptio ab initio: numeri mutati, deinde semen quod pugnam
+ * incipit */
+interior vacuum
+_inscriptionem_incipere (
+    Cursus* cursus)
+{
+    character linea[IUSSUM_MAXIMUM];
+          i32 k;
+
+    cursus->inscripta.numerus  = ZEPHYRUM;
+    cursus->inscripta.gradus   = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < cursus->tabella.numerus; k++)
+    {
+        ConstitutioDescriptio d;
+             ConstitutioValor v = constitutio_valor_ansae(
+                 cursus->tabula, cursus->tabella.ansae[k]);
+                       chorda t = constitutio_valorem_scribere(&v,
+                           cursus->piscina);
+
+        si (   constitutio_describere(cursus->tabula,
+            cursus->tabella.ansae[k], &d)
+            && !constitutio_valores_aequales(&v, &d.praestitutum))
+        {
+            sprintf(linea, "pone %.*s %.*s", (integer)d.titulus.mensura,
+                (constans character*)d.titulus.datum,
+                (integer)t.mensura, (constans character*)t.datum);
+            _iussum_inscribere(cursus, linea);
+        }
+    }
+    sprintf(linea, "semen %u", cursus->semen);
+    _iussum_inscribere(cursus, linea);
+}
+
+interior vacuum
+_incipere (
+    Cursus* cursus)
+{
+    si (!cursus->semen_datum && !cursus->acta_dantur)
+    {
+        cursus->semen = (i32)(_nunc() % 1000000) + I;
+    }
+    (vacuum)constitutio_ligata_scribere(cursus->tabula, FALSUM);
+    _pugnam_novam(cursus);
+    cursus->acta.lecta    = ZEPHYRUM;
+    cursus->acta.peracta  = ZEPHYRUM;
+    cursus->pausa         = FALSUM;
+    si (cursus->inscribitur)
+    {
+        _inscriptionem_incipere(cursus);
+    }
+}
+
+
+/* ==================================================
+ * Rogationes
+ * ================================================== */
+
+interior b32
+_respondere_iussum (
+                vacuum* datum,
+    constans character* linea,
+             character* responsum,
+                   i32  capacitas)
+{
+               Cursus* cursus = (Cursus*)datum;
+     ConstitutioCausa  causa;
+
+    (vacuum)capacitas;
+    si (strncmp(linea, "pone ", V) != ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    si (cursus->acta_dantur)
+    {
+        sprintf(responsum, "error: a recorded run is playing\n");
+        redde VERUM;
+    }
+    causa.textus[ZEPHYRUM] = '\0';
+    si (   strlen(linea) >= IUSSUM_MAXIMUM || !_ponere(cursus, linea,
+        &causa))
+    {
+        sprintf(responsum, "error: %.250s\n", causa.textus);
+        redde VERUM;
+    }
+    sprintf(responsum, "ok\n");
+    redde VERUM;
+}
+
+interior vacuum
+_respondere_statum (
+                vacuum* datum,
+    constans character* argumentum,
+             character* responsum,
+                   i32  capacitas)
+{
+          constans Cursus* cursus  = (constans Cursus*)datum;
+           constans Pugna* p       = &cursus->pugna;
+    constans PugnaAthleta* a       = &p->athletae[ZEPHYRUM];
+
+    (vacuum)argumentum;
+    (vacuum)capacitas;
+    sprintf(responsum,
+        "passus %u unda %u vivae %u vita %d x %.3f y %.3f"
+        " z %.3f actus %d exitus %d series %u pausa %d semen %u"
+        " signatura %08x quadrum_medium_ms %.2f\n", p->passus, p->unda,
+        pugna_vivae(p), a->vita, (f64)a->x, (f64)a->y, (f64)a->z,
+        (integer)a->actus, (integer)p->exitus, a->series, cursus->pausa,
+        cursus->semen, pugna_signatura(p),
+        quadrorum_census_medium(&cursus->census));
+}
+
+interior vacuum
+_respondere_imaginem (
+                vacuum* datum,
+    constans character* argumentum,
+             character* responsum,
+                   i32  capacitas)
+{
+    Cursus* cursus = (Cursus*)datum;
+
+    (vacuum)capacitas;
+    si (!captura_titulus_valet(argumentum))
+    {
+        sprintf(responsum, "error: a file name ending in .png,"
+            " without a path\n");
+        redde;
+    }
+    strcpy(cursus->petita, argumentum);
+    sprintf(responsum, "%s/%s\n", DIRECTORIUM, argumentum);
+}
+
+interior vacuum
+_respondere_pausam (
+                vacuum* datum,
+    constans character* argumentum,
+             character* responsum,
+                   i32  capacitas)
+{
+    Cursus* cursus = (Cursus*)datum;
+
+    (vacuum)argumentum;
+    (vacuum)capacitas;
+    cursus->pausa = !cursus->pausa;
+    sprintf(responsum, "pausa %d\n", cursus->pausa);
+}
+
+interior vacuum
+_respondere_tabellam (
+                vacuum* datum,
+    constans character* argumentum,
+             character* responsum,
+                   i32  capacitas)
+{
+    Cursus* cursus = (Cursus*)datum;
+
+    (vacuum)argumentum;
+    (vacuum)capacitas;
+    cursus->tabella_patet = !cursus->tabella_patet;
+    sprintf(responsum, "tabella %d\n", cursus->tabella_patet);
+}
+
+interior vacuum
+_respondere_initium (
+                vacuum* datum,
+    constans character* argumentum,
+             character* responsum,
+                   i32  capacitas)
+{
+    (vacuum)argumentum;
+    (vacuum)capacitas;
+    _incipere((Cursus*)datum);
+    sprintf(responsum, "ok\n");
+}
+
+interior vacuum
+_respondere_exitum (
+                vacuum* datum,
+    constans character* argumentum,
+             character* responsum,
+                   i32  capacitas)
+{
+    (vacuum)argumentum;
+    (vacuum)capacitas;
+    ((Cursus*)datum)->exeundum = VERUM;
+    sprintf(responsum, "ok\n");
+}
+
+hic_manens constans RogatioVerbum VERBA[] = {
+    { "status", FALSUM, "status", _respondere_statum },
+    { "imago", VERUM, "imago NOMEN.png", _respondere_imaginem },
+    { "pausa", FALSUM, "pausa", _respondere_pausam },
+    { "tabella", FALSUM, "tabella", _respondere_tabellam },
+    { "iterum", FALSUM, "iterum", _respondere_initium },
+    { "exi", FALSUM, "exi", _respondere_exitum }
+};
+
+interior vacuum
+_portum_aperire (
+    Cursus* cursus)
+{
+    RogationesForma forma;
+                s32 alter;
+
+    memset(&forma, ZEPHYRUM, magnitudo(forma));
+    forma.verba     = VERBA;
+    forma.verborum  = (i32)(magnitudo(VERBA)
+        / magnitudo(VERBA[ZEPHYRUM]));
+    forma.iussum  = _respondere_iussum;
+    forma.iussa   = "pone NOMEN VALOR, pone NOMEN ordinarius";
+    forma.tabula  = cursus->tabula;
+    forma.datum   = cursus;
+    alter = rogationes_aperire(&cursus->rogationes, &forma,
+        ROGATIONUM_VIA);
+    si (alter != ZEPHYRUM)
+    {
+        imprimere("harena: another harena (process %d) already"
+            " answers -rogare\n", (integer)alter);
+    }
+}
+
+
+/* ==================================================
+ * Quadrum
+ * ================================================== */
+
+interior b32
+_capere (
+                vacuum* ctx,
+    constans character* via)
+{
+    Cursus* cursus = (Cursus*)ctx;
+
+    redde captura_quadrum_scribere(&cursus->captura,
+        cursus->fenestra.pro.pictrix, cursus->piscina, via);
+}
+
+interior vacuum
+_scribere (
+                Cursus* cursus,
+                   i32  y,
+                   b32  medium,
+                   i32  color,
+    constans character* textus)
+{
+    i32 longitudo  = (i32)strlen(textus) * VI;
+    i32 x          = medium ? (TABULAE_LATITUDO - longitudo) / II : VI;
+ chorda c          = chorda_ex_literis(textus, cursus->piscina);
+
+    tabula_pixelorum_pingere_chordam(cursus->scriptura, x + I, y + I, c,
+        RGB(X, XIV, XX));
+    tabula_pixelorum_pingere_chordam(cursus->scriptura, x, y, c, color);
+}
+
+/* cor septem pixelorum */
+interior vacuum
+_cor_pingere (
+    Cursus* cursus,
+       i32  x,
+       i32  y,
+       b32  plenum)
+{
+    hic_manens constans character* constans FORMA[] = {
+        ".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."
+    };
+    i32 j;
+    i32 k;
+
+    per (j = ZEPHYRUM; j < VI; j++)
+    {
+        per (k = ZEPHYRUM; k < VII; k++)
+        {
+            si (FORMA[j][k] != '#')
+            {
+                perge;
+            }
+            tabula_pixelorum_ponere_pixelum(cursus->scriptura,
+                x + k + I, y + j + I, RGB(X, XIV, XX));
+        }
+    }
+    per (j = ZEPHYRUM; j < VI; j++)
+    {
+        per (k = ZEPHYRUM; k < VII; k++)
+        {
+            si (FORMA[j][k] == '#')
+            {
+                tabula_pixelorum_ponere_pixelum(cursus->scriptura,
+                    x + k, y + j, plenum ? RGB(CCXXX, LX, LXX)
+                    : RGB(LXX, LXXV, LXXXV));
+            }
+        }
+    }
+}
+
+interior vacuum
+_statum_scribere (
+    Cursus* cursus)
+{
+           constans Pugna* p = &cursus->pugna;
+    constans PugnaAthleta* a = &p->athletae[ZEPHYRUM];
+                      s32  summa = a->vita > cursus->mores.vita
+                          ? a->vita : cursus->mores.vita;
+                      i32 albus = RGB(CCL, CCL, CCXL);
+                character textus[C];
+                      s32 k;
+
+    per (k = ZEPHYRUM; k < summa && k < XX; k++)
+    {
+        _cor_pingere(cursus, VI + (i32)k * IX, VI, k < a->vita);
+    }
+    si (p->unda > ZEPHYRUM)
+    {
+        sprintf(textus, "Wave %u of %d", p->unda, cursus->mores.undae);
+        tabula_pixelorum_pingere_chordam(cursus->scriptura,
+            TABULAE_LATITUDO - VI - (i32)strlen(textus) * VI, VI,
+            chorda_ex_literis(textus, cursus->piscina), albus);
+    }
+    si (a->series > I && !cursus->tabella_patet)
+    {
+        sprintf(textus, "%u hits", a->series);
+        _scribere(cursus, XVIII, FALSUM, RGB(CCLV, CCXX, CXX), textus);
+    }
+    si (cursus->tabella_patet)
+    {
+        redde;
+    }
+    si (cursus->pausa)
+    {
+        _scribere(cursus, LX, VERUM, albus, "Paused");
+        _scribere(cursus, LXXV, VERUM, albus,
+            "P goes on   R starts again   Tab numbers   Q quits");
+    }
+    alioquin si (p->exitus == PUGNA_VICTA)
+    {
+        _scribere(cursus, L, VERUM, RGB(CCLV, CCXX, CXX),
+            "Room cleared!");
+        _scribere(cursus, LXV, VERUM, albus, "Strike to play again");
+    }
+    alioquin si (p->exitus == PUGNA_PERDITA)
+    {
+        _scribere(cursus, L, VERUM, RGB(CCXL, C, C), "You are down");
+        _scribere(cursus, LXV, VERUM, albus, "Strike to try again");
+    }
+    alioquin si (   p->passus < CDXX && !cursus->acta_dantur
+                 && !cursus->automaton && cursus->victoriae == ZEPHYRUM)
+    {
+        _scribere(cursus, CL, VERUM, albus,
+            "Move: arrows, WASD   Strike: J   Jump: Space");
+        _scribere(cursus, CLXI, VERUM, albus,
+            "Dash: K   Stomp: strike in the air   Numbers: Tab");
+    }
+}
+
+/* tabella legi debet: ludus sub ea obscuratur */
+interior vacuum
+_fundum_obscurare (
+    Cursus* cursus)
+{
+    i32 x;
+    i32 y;
+
+    per (y = XVI; y < TABULAE_ALTITUDO; y++)
+    {
+        per (x = ZEPHYRUM; x < TABULAE_LATITUDO; x++)
+        {
+            tabula_pixelorum_ponere_pixelum(cursus->scriptura, x, y,
+                RGBA(X, XIV, XX, CLXXX));
+        }
+    }
+}
+
+interior vacuum
+_scripturam_pingere (
+    Cursus* cursus)
+{
+    PiscinaNotatio nota = piscina_notare(cursus->piscina);
+
+    tabula_pixelorum_vacare(cursus->scriptura, ZEPHYRUM);
+    _statum_scribere(cursus);
+    si (cursus->tabella_patet)
+    {
+        _fundum_obscurare(cursus);
+        constitutio_tabella_pingere(&cursus->tabella, cursus->scriptura,
+            XVIII, TABELLAE_LINEAE, cursus->piscina);
+        _scribere(cursus, CLXVIII, FALSUM, RGB(CC, CCVIII, CCXII),
+            "Up Down   Left Right change   O default   Tab plays");
+    }
+    (vacuum)pictrix_tabulam_pingere(cursus->fenestra.pro.pictrix,
+        cursus->scriptura, VERUM);
+    piscina_reficere(cursus->piscina, nota);
+}
+
+interior vacuum
+_capturas_curare (
+    Cursus* cursus)
+{
+    character via[CC];
+
+    si (captura_indicis_curare(&cursus->captura, &cursus->passus,
+        _capere, cursus) == CAPTURA_FRACTA)
+    {
+        cursus->fractum = VERUM;
+    }
+    si (cursus->petita[ZEPHYRUM])
+    {
+        sprintf(via, "%s/%s", DIRECTORIUM, cursus->petita);
+        si (!_capere(cursus, via))
+        {
+            fprintf(stderr, "harena: cannot write %s\n", via);
+        }
+        cursus->petita[ZEPHYRUM] = '\0';
+    }
+}
+
+/* @pars: ubi inter gradum priorem et praesentem */
+interior vacuum
+_pingere (
+    Cursus* cursus,
+       f32  pars)
+{
+    s64 initium = (s64)fenestra_tempus_ms();
+    s64 praesentatio;
+    i32 latitudo;
+    i32 altitudo;
+
+    si (!pictrix_quadrum_incipere(cursus->fenestra.pro.pictrix,
+        RGB(X, XVI, XX)))
+    {
+        redde;       /* fenestra minuta */
+    }
+    pictrix_magnitudo(cursus->fenestra.pro.pictrix, &latitudo,
+        &altitudo);
+    si (!harena_pictura_pingere(cursus->pictura,
+        cursus->fenestra.pro.index, cursus->fenestra.pro.sp,
+        &cursus->pugna, &cursus->prior, &cursus->mores, &cursus->visus,
+        cursus->persona, pars, latitudo, altitudo))
+    {
+        cursus->fractum = VERUM;
+    }
+    _scripturam_pingere(cursus);
+    _capturas_curare(cursus);
+    praesentatio = (s64)fenestra_tempus_ms();
+    (vacuum)pictrix_praesentare(cursus->fenestra.pro.pictrix);
+    quadrorum_census_addere(&cursus->census,
+        (s64)fenestra_tempus_ms() - initium,
+        (s64)fenestra_tempus_ms() - praesentatio);
+}
+
+/* iussa actorum ante gradum; FALSUM: fracta */
+interior b32
+_iussa_actorum (
+    Cursus* cursus)
+{
+    constans character* linea;
+      ConstitutioCausa  causa;
+
+    dum ((linea = acta_ludi_iussum(&cursus->acta)) != NIHIL)
+    {
+        insignatus semen;
+
+        si (sscanf(linea, "semen %u", &semen) == I)
+        {
+            (vacuum)constitutio_ligata_scribere(cursus->tabula, FALSUM);
+            cursus->semen = (i32)semen;
+            _pugnam_novam(cursus);
+            perge;
+        }
+        causa.textus[ZEPHYRUM] = '\0';
+        si (!_ponere(cursus, linea, &causa))
+        {
+            fprintf(stderr, "harena: the run's '%s' is refused: %s\n",
+                linea, causa.textus);
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+interior PugnaVoluntas
+_voluntas (
+    Cursus* cursus)
+{
+         Ligamina* l = &cursus->fenestra.ligamina;
+    PugnaVoluntas  v;
+              f32  dextrorsum;
+              f32  sursum;
+
+    si (cursus->automaton)
+    {
+        redde harena_acta_voluntas(pugna_automaton_voluntas(
+            &cursus->pugna, ZEPHYRUM));
+    }
+    harena_fenestra_directio(&cursus->fenestra, &dextrorsum, &sursum);
+    harena_directio_mundi(dextrorsum, sursum, &v.x, &v.z);
+    /* ictus brevior gradu quoque valet */
+    v.ictus   = ligamina_ictum(l, HARENA_ACTIO_ICTUS)
+        || ligamina_tenta(l, HARENA_ACTIO_ICTUS);
+    v.saltus  = ligamina_ictum(l, HARENA_ACTIO_SALTUS)
+        || ligamina_tenta(l, HARENA_ACTIO_SALTUS);
+    v.fuga    = ligamina_ictum(l, HARENA_ACTIO_FUGA)
+        || ligamina_tenta(l, HARENA_ACTIO_FUGA);
+    redde harena_acta_voluntas(v);
+}
+
+/* gradus unus; FALSUM si acta finita sunt */
+interior b32
+_gradum_agere (
+    Cursus* cursus)
+{
+    PugnaVoluntas voluntates[PUGNA_ATHLETAE];
+              b32 dantur = VERUM;
+
+    memset(voluntates, ZEPHYRUM, magnitudo(voluntates));
+    si (cursus->acta_dantur)
+    {
+        si (!_iussa_actorum(cursus))
+        {
+            cursus->fractum = VERUM;
+            redde FALSUM;
+        }
+        dantur = harena_acta_proxima(&cursus->acta,
+            &voluntates[ZEPHYRUM]);
+    }
+    alioquin
+    {
+        voluntates[ZEPHYRUM] = _voluntas(cursus);
+    }
+    si (!dantur)
+    {
+        redde FALSUM;
+    }
+    si (   cursus->inscribitur && !harena_acta_addere(
+        &cursus->inscripta, &voluntates[ZEPHYRUM]))
+    {
+        fprintf(stderr, "harena: recording is full\n");
+        cursus->inscribitur = FALSUM;
+    }
+    (vacuum)constitutio_ligata_scribere(cursus->tabula, FALSUM);
+    cursus->prior = cursus->pugna;
+    pugna_gradi(&cursus->pugna, &cursus->mores, voluntates, PUGNA_DT);
+    harena_picturam_gradui(cursus->pictura, &cursus->pugna,
+        &cursus->mores, &cursus->visus);
+    harena_sonum_gradui(&cursus->sonus, &cursus->pugna);
+    si (cursus->pugna.exitus != PUGNA_PUGNATUR)
+    {
+        si (   cursus->finis_gradus == ZEPHYRUM
+            && cursus->pugna.exitus == PUGNA_VICTA)
+        {
+            cursus->victoriae++;
+        }
+        cursus->finis_gradus++;
+        si (   !cursus->acta_dantur && !cursus->automaton
+            && cursus->finis_gradus > FINIS_GRADUS
+            && voluntates[ZEPHYRUM].ictus
+            && cursus->prior.athletae[ZEPHYRUM].prior_ictus == FALSUM)
+        {
+            _incipere(cursus);
+            /* idem ictus in pugna nova non ferit */
+            cursus->pugna.athletae[ZEPHYRUM].prior_ictus = FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+/* clavis tenta: statim, deinde post moram celeriter */
+interior b32
+_repetita (
+    Cursus* cursus,
+       i32  actio,
+       b32* ulla)
+{
+    Ligamina* l = &cursus->fenestra.ligamina;
+
+    si (ligamina_ictum(l, actio))
+    {
+        cursus->tenta_gradus  = ZEPHYRUM;
+        *ulla                 = VERUM;
+        redde VERUM;
+    }
+    si (!ligamina_tenta(l, actio))
+    {
+        redde FALSUM;
+    }
+    *ulla = VERUM;
+    redde cursus->tenta_gradus > REPETITIO_MORA
+        && cursus->tenta_gradus % REPETITIO_GRADUS == ZEPHYRUM;
+}
+
+interior vacuum
+_tabellam_curare (
+    Cursus* cursus)
+{
+    ConstitutioTabella* t        = &cursus->tabella;
+              Ligamina* l        = &cursus->fenestra.ligamina;
+                   b32  ulla     = FALSUM;
+                   b32  mutatum  = FALSUM;
+             character  linea[IUSSUM_MAXIMUM];
+
+    si (_repetita(cursus, HARENA_ACTIO_DEORSUM, &ulla))
+    {
+        constitutio_tabella_movere(t, I);
+    }
+    si (_repetita(cursus, HARENA_ACTIO_SURSUM, &ulla))
+    {
+        constitutio_tabella_movere(t, -I);
+    }
+    si (_repetita(cursus, HARENA_ACTIO_DEXTRORSUM, &ulla))
+    {
+        mutatum = constitutio_tabella_mutare(t, I, _nunc(),
+            cursus->piscina);
+    }
+    si (_repetita(cursus, HARENA_ACTIO_SINISTRORSUM, &ulla))
+    {
+        mutatum = constitutio_tabella_mutare(t, -I, _nunc(),
+            cursus->piscina);
+    }
+    /* partes: K et J, B et X */
+    si (ligamina_ictum(l, HARENA_ACTIO_FUGA))
+    {
+        constitutio_tabella_saltare(t, I);
+    }
+    si (ligamina_ictum(l, HARENA_ACTIO_ICTUS))
+    {
+        constitutio_tabella_saltare(t, -I);
+    }
+    si (   ligamina_ictum(l, HARENA_ACTIO_ORDINARIUS)
+        || ligamina_ictum(l, HARENA_ACTIO_PERSONA))
+    {
+        mutatum = constitutio_tabella_ordinare(t, _nunc(),
+            cursus->piscina);
+    }
+    (vacuum)ligamina_ictum(l, HARENA_ACTIO_SALTUS);
+    cursus->tenta_gradus = ulla ? cursus->tenta_gradus + I : ZEPHYRUM;
+    si (mutatum)
+    {
+        sprintf(linea, "pone %s", t->mutata);
+        _iussum_inscribere(cursus, linea);
+        (vacuum)constitutio_ligata_scribere(cursus->tabula, FALSUM);
+    }
+}
+
+/* FALSUM: exeundum */
+interior b32
+_iussa_curare (
+    Cursus* cursus)
+{
+    HarenaFenestra* f = &cursus->fenestra;
+
+    si (!harena_fenestra_curare(f) || cursus->exeundum)
+    {
+        redde FALSUM;
+    }
+    si (f->focus_amissus)
+    {
+        f->focus_amissus  = FALSUM;
+        cursus->pausa     = cursus->pausa || (f->initus
+            && !cursus->automaton);
+    }
+    si (ligamina_ictum(&f->ligamina, HARENA_ACTIO_TABELLA))
+    {
+        cursus->tabella_patet  = !cursus->tabella_patet;
+        cursus->pausa          = FALSUM;
+    }
+    si (cursus->tabella_patet)
+    {
+        si (ligamina_ictum(&f->ligamina, HARENA_ACTIO_PAUSA))
+        {
+            cursus->tabella_patet = FALSUM;
+        }
+        _tabellam_curare(cursus);
+        redde VERUM;
+    }
+    si (ligamina_ictum(&f->ligamina, HARENA_ACTIO_PAUSA))
+    {
+        cursus->pausa = !cursus->pausa;
+    }
+    si (ligamina_ictum(&f->ligamina, HARENA_ACTIO_PERSONA))
+    {
+        cursus->persona[ZEPHYRUM] = (cursus->persona[ZEPHYRUM] + I)
+            % HARENAE_PERSONAE;
+    }
+    si (   ligamina_ictum(&f->ligamina, HARENA_ACTIO_ITERUM)
+        && !cursus->acta_dantur)
+    {
+        _incipere(cursus);
+    }
+    si (ligamina_ictum(&f->ligamina, HARENA_ACTIO_EXI) && cursus->pausa)
+    {
+        redde FALSUM;
+    }
+    si (cursus->pausa)
+    {
+        /* bullae in pausa pressae post eam non valent */
+        (vacuum)ligamina_ictum(&f->ligamina, HARENA_ACTIO_ICTUS);
+        (vacuum)ligamina_ictum(&f->ligamina, HARENA_ACTIO_SALTUS);
+        (vacuum)ligamina_ictum(&f->ligamina, HARENA_ACTIO_FUGA);
+    }
+    redde VERUM;
+}
+
+/* quadrum quodque gradus unus; nihil exspectatur */
+interior vacuum
+_ansa_fixa (
+               Cursus* cursus,
+    constans Optiones* o)
+{
+    dum (_iussa_curare(cursus) && !cursus->fractum)
+    {
+        si (!_gradum_agere(cursus))
+        {
+            frange;
+        }
+        (vacuum)passus_fixus_promovere(&cursus->passus);
+        _pingere(cursus, 1.0f);
+        cursus->quadra++;
+        si (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
+        {
+            frange;
+        }
+    }
+}
+
+/* tempus verum: LX gradus per secundam, pictura quot schirmus vult */
+interior vacuum
+_ansa_vera (
+               Cursus* cursus,
+    constans Optiones* o)
+{
+    GradusAequi aequi;
+            s64 ms;
+            i32 gradus;
+
+    gradus_aequi_initiare(&aequi, GRADUS_PER_SECUNDAM,
+        GRADUS_PER_QUADRUM);
+    horologium_ludi_initiare(&cursus->tempus, NIHIL, IV, NIHIL);
+    horologium_ludi_incipere(&cursus->tempus, ZEPHYRUM);
+    dum (_iussa_curare(cursus) && !cursus->fractum)
+    {
+        b32 stat = cursus->pausa || cursus->tabella_patet;
+
+        si (!horologium_ludi_quadrum(&cursus->tempus, &ms))
+        {
+            fenestra_expectare_eventus(cursus->fenestra.pro.fenestra,
+                (Mora)horologium_ludi_mora(&cursus->tempus));
+            perge;
+        }
+        si (stat)
+        {
+            aequi.reliquum  = ZEPHYRUM;
+            gradus          = ZEPHYRUM;
+        }
+        alioquin
+        {
+            gradus = gradus_aequi_quot(&aequi, ms);
+        }
+        per (; gradus > ZEPHYRUM; gradus--)
+        {
+            si (!_gradum_agere(cursus))
+            {
+                cursus->exeundum = VERUM;
+                frange;
+            }
+        }
+        harena_sonum_curare(&cursus->sonus, ms);
+        _pingere(cursus, stat ? 1.0f : gradus_aequi_pars(&aequi));
+        rogationes_curare(&cursus->rogationes);
+        cursus->quadra++;
+        si (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
+        {
+            frange;
+        }
+    }
+}
+
+
+/* ==================================================
+ * Principale
+ * ================================================== */
+
+interior integer
+_ludere (
+               Cursus* cursus,
+    constans Optiones* o)
+{
+    StatuaFructus personae[HARENAE_PERSONAE];
+
+    si (   !passus_fixus_initiare(&cursus->passus, XVI)
+        || (o->capturae && !passus_fixus_capturas_legere(
+            &cursus->passus, o->capturae)))
+    {
+        redde _usus();
+    }
+    cursus->captura.basis  = o->basis;
+    cursus->automaton      = o->automaton;
+    cursus->semen          = o->semen ? o->semen : I;
+    cursus->semen_datum    = o->semen > ZEPHYRUM || o->fixus;
+    cursus->persona[ZEPHYRUM] = strcmp(o->persona, "rabbit")
+        == ZEPHYRUM ? I : ZEPHYRUM;
+    cursus->persona[I]        = I - cursus->persona[ZEPHYRUM];
+    si (   !filum_directorium_creare_cum_parentibus(DIRECTORIUM)
+        || !harena_fenestra_aperire(&cursus->fenestra, cursus->piscina,
+            "Harena", o->latitudo, o->altitudo, o->occulta, !o->fixus))
+    {
+        fprintf(stderr, "harena: cannot open a window with the"
+            " graphics card\n");
+        redde I;
+    }
+    _numeros_aperire(cursus, o);
+    _personas_legere(cursus, o, personae);
+    cursus->pictura = harena_pictura_creare(cursus->piscina, personae,
+        filum_legere_totum(LIMACIS_VIA, cursus->piscina));
+    cursus->scriptura = tabula_pixelorum_creare_nuda(cursus->piscina,
+        TABULAE_LATITUDO, TABULAE_ALTITUDO);
+    cursus->inscribitur = o->inscribe && harena_acta_creare(
+        &cursus->inscripta, cursus->piscina);
+    si (!cursus->pictura || !cursus->scriptura)
+    {
+        fprintf(stderr,
+            "harena: cannot build the room (is %s there?)\n",
+            LIMACIS_VIA);
+        (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
+        redde I;
+    }
+    _incipere(cursus);
+    si (o->fixus)
+    {
+        _ansa_fixa(cursus, o);
+    }
+    alioquin
+    {
+        si (o->rogationes)
+        {
+            _portum_aperire(cursus);
+        }
+        si (!harena_sonum_aperire(&cursus->sonus, cursus->piscina,
+            o->res, o->volumen))
+        {
+            imprimere("harena: no sound\n");
+        }
+        _ansa_vera(cursus, o);
+        harena_sonum_claudere(&cursus->sonus);
+        rogationes_claudere(&cursus->rogationes);
+    }
+    si (   o->inscribe && !filum_scribere(o->inscribe,
+        acta_ludi_scribere(&cursus->inscripta, cursus->piscina)))
+    {
+        fprintf(stderr, "harena: cannot write %s\n", o->inscribe);
+        cursus->fractum = VERUM;
+    }
+    imprimere("harena: finis: passus %u quadra %u unda %u exitus %d"
+        " vita %d signatura %08x quadrum_medium_ms %.2f (praesentatio"
+        " %.2f) maximum %ld\n", cursus->pugna.passus, cursus->quadra,
+        cursus->pugna.unda, (integer)cursus->pugna.exitus,
+        cursus->pugna.athletae[ZEPHYRUM].vita,
+        pugna_signatura(&cursus->pugna),
+        quadrorum_census_medium(&cursus->census),
+        quadrorum_census_medium_praesentationis(&cursus->census),
+        (longus)cursus->census.ms_maximum);
+    (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
+    redde cursus->fractum ? I : ZEPHYRUM;
+}
+
+s32
+principale (
+      integer   argc,
+    character** argv)
+{
+    hic_manens character  responsum[ROGATIONES_RESPONSUM * II];
+                Optiones  o;
+                 Piscina* piscina;
+                  Cursus* cursus;
+                 integer  exitus = I;
+
+    si (provenientia_respondere((s32)argc, argv, &provenientia_harena))
+    {
+        redde ZEPHYRUM;
+    }
+    si (!_optiones_legere(&o, argc, argv))
+    {
+        redde _usus();
+    }
+    si (o.rogare)
+    {
+        si (auscultator_rogare(ROGATIONUM_VIA, o.rogare, responsum,
+            ROGATIONES_RESPONSUM * II) < ZEPHYRUM)
+        {
+            fprintf(stderr, "harena: no running harena answers\n");
+            redde I;
+        }
+        imprimere("%s", responsum);
+        redde ZEPHYRUM;
+    }
+    piscina  = piscina_generare_dynamicum("harena", M * M);
+    cursus   = (Cursus*)piscina_allocare_ordinatum(piscina,
+        magnitudo(*cursus), VIII);
+    memset(cursus, ZEPHYRUM, magnitudo(*cursus));
+    cursus->piscina = piscina;
+    si (_tabulam_parare(cursus) && _acta_legere(cursus, &o))
+    {
+        exitus = _ludere(cursus, &o);
+    }
+    si (cursus->numeri)
+    {
+        constitutio_acta_claudere(cursus->numeri);
+    }
+    si (cursus->volumen)
+    {
+        volumen_claudere(cursus->volumen);
+    }
+    si (cursus->tabula)
+    {
+        constitutio_destruere(cursus->tabula);
+    }
+    piscina_destruere(piscina);
+    redde exitus;
+}

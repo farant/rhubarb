@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2241 questions in 547 units · quomodo 1214 · quid 323 · cur 309 · possumne 395</p>
+<p class="nota">2261 questions in 558 units · quomodo 1230 · quid 325 · cur 311 · possumne 395</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -136,6 +136,7 @@
 <li><a href="#constitutio_lectio">constitutio_lectio</a> <span class="nota">2</span></li>
 <li><a href="#constitutio_mores">constitutio_mores</a> <span class="nota">3</span></li>
 <li><a href="#constitutio_rogatio">constitutio_rogatio</a> <span class="nota">1</span></li>
+<li><a href="#constitutio_tabella">constitutio_tabella</a> <span class="nota">1</span></li>
 <li><a href="#constitutio_valor">constitutio_valor</a> <span class="nota">1</span></li>
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
@@ -217,6 +218,9 @@
 <li><a href="#graphis_specimen">graphis_specimen</a> <span class="nota">3</span></li>
 <li><a href="#grex">grex</a> <span class="nota">4</span></li>
 <li><a href="#grex_constitutio">grex_constitutio</a> <span class="nota">3</span></li>
+<li><a href="#harena_acta">harena_acta</a> <span class="nota">1</span></li>
+<li><a href="#harena_fenestra">harena_fenestra</a> <span class="nota">1</span></li>
+<li><a href="#harena_pictura">harena_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harmonia">harmonia</a> <span class="nota">3</span></li>
 <li><a href="#herbarium">herbarium</a> <span class="nota">3</span></li>
 <li><a href="#historia">historia</a> <span class="nota">11</span></li>
@@ -404,6 +408,10 @@
 <li><a href="#psalmodia">psalmodia</a> <span class="nota">5</span></li>
 <li><a href="#psalterium">psalterium</a> <span class="nota">2</span></li>
 <li><a href="#pseudoterminale">pseudoterminale</a> <span class="nota">11</span></li>
+<li><a href="#pugna">pugna</a> <span class="nota">1</span></li>
+<li><a href="#pugna_automaton">pugna_automaton</a> <span class="nota">1</span></li>
+<li><a href="#pugna_constitutio">pugna_constitutio</a> <span class="nota">1</span></li>
+<li><a href="#pugna_mores">pugna_mores</a> <span class="nota">1</span></li>
 <li><a href="#pulsus">pulsus</a> <span class="nota">4</span></li>
 <li><a href="#pulsus_forma">pulsus_forma</a> <span class="nota">3</span></li>
 <li><a href="#pulsus_missio">pulsus_missio</a> <span class="nota">2</span></li>
@@ -2028,6 +2036,13 @@
 <div class="responsum">Give it the table and a line: &quot;valores PREFIX&quot; lists values, &quot;valor NAME&quot; gives one with its default and range, &quot;explica NAME&quot; lists every layer that gives a value and marks the winner. rogationes.h calls it for you when the form carries the table.<br><span class="nota">symbolum <code>constitutio_rogationi_respondere</code></span></div></li>
 </ol>
 
+<h2 id="constitutio_tabella">constitutio_tabella</h2>
+<p class="nota"><a href="../include/constitutio_tabella.h"><code>include/constitutio_tabella.h</code></a> · <a href="../lib/constitutio_tabella.interrogationes.stml"><code>lib/constitutio_tabella.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="constitutio_tabella-1"><span class="status">quomodo</span>how do I give a game a panel where the player changes settings while playing?
+<div class="responsum">constitutio_tabella_initiare collects the numeric and yes/no settings of the modules you name. Bind keys to constitutio_tabella_movere (choose) and constitutio_tabella_mutare (change by one step, within the limits), and draw it with constitutio_tabella_pingere on the text overlay.<br><span class="nota">symbolum <code>constitutio_tabella_initiare</code> <code>constitutio_tabella_movere</code> <code>constitutio_tabella_mutare</code> <code>constitutio_tabella_pingere</code> · via <a href="../tools/harena.c"><code>tools/harena.c</code></a></span></div></li>
+</ol>
+
 <h2 id="constitutio_valor">constitutio_valor</h2>
 <p class="nota"><a href="../include/constitutio_valor.h"><code>include/constitutio_valor.h</code></a> · <a href="../lib/constitutio_valor.interrogationes.stml"><code>lib/constitutio_valor.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -3159,6 +3174,27 @@
 <div class="responsum">A GrexMores holds the numbers of one species, and sheep are the only one today. A second species gets its own struct, its own table and its own prefix, and no sheep name changes.<br><span class="nota">symbolum <code>grex_constitutio_instituere</code> <code>GrexMores</code></span></div></li>
 <li id="grex_constitutio-3"><span class="status">quomodo</span>does a change reach herds that are already there?
 <div class="responsum">Yes. Speeds, body radius, grazing spread and fear apply to living animals from the next step. Cell size, share of cells and herd size decide which herds exist, so changing one dismisses all herds and the next grex_curare makes them again from the seed.<br><span class="nota">symbolum <code>grex_mores_ponere</code></span></div></li>
+</ol>
+
+<h2 id="harena_acta">harena_acta</h2>
+<p class="nota"><a href="../include/harena_acta.h"><code>include/harena_acta.h</code></a> · <a href="../lib/harena_acta.interrogationes.stml"><code>lib/harena_acta.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_acta-1"><span class="status">quomodo</span>how do I record a fight in the fight room and play it again?
+<div class="responsum">bin/harena -inscribe FILE records, with the seed and every changed number; bin/harena -acta FILE plays it back to the same end. In code: harena_acta_addere once per step, harena_acta_proxima once per step while replaying.<br><span class="nota">symbolum <code>harena_acta_addere</code> <code>harena_acta_proxima</code> · via <a href="../tools/harena.c"><code>tools/harena.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_fenestra">harena_fenestra</h2>
+<p class="nota"><a href="../include/harena_fenestra.h"><code>include/harena_fenestra.h</code></a> · <a href="../lib/harena_fenestra.interrogationes.stml"><code>lib/harena_fenestra.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_fenestra-1"><span class="status">quomodo</span>which keys and gamepad buttons does the fight room use?
+<div class="responsum">The table LIGAMINA in lib/harena_fenestra.c binds them: arrows or WASD and the stick move, J or X strikes, Space jumps, K or C dashes, Tab opens the numbers.<br><span class="nota">symbolum <code>harena_fenestra_directio</code> <code>HarenaActio</code> · via <a href="../lib/harena_fenestra.c"><code>lib/harena_fenestra.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_pictura">harena_pictura</h2>
+<p class="nota"><a href="../include/harena_pictura.h"><code>include/harena_pictura.h</code></a> · <a href="../lib/harena_pictura.interrogationes.stml"><code>lib/harena_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_pictura-1"><span class="status">quomodo</span>how does the fight room keep a character's strike in time with the blow?
+<div class="responsum">The time of the action is stretched piece by piece: from the start to the moment &quot;ictus&quot; marked in the animation, and from there to its end. So the picture lands on the same step as the blow, whatever numbers are in the settings.<br><span class="nota">symbolum <code>harena_pictura_pingere</code> · via <a href="../lib/harena_pictura.c"><code>lib/harena_pictura.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harmonia">harmonia</h2>
@@ -5674,6 +5710,34 @@
 <div class="responsum">It is the slave device name returned by openpty, such as &quot;/dev/ttys011&quot;, NUL-terminated and copied into the piscina. It was added for the colloquia plan (T4c) because tmux identifies its clients by tty; lib/terminale.c copies it into the terminal's state. It is NIHIL for the memoriae bridge.<br><span class="nota">symbolum <code>Pseudoterminale</code> <code>pseudoterminale_posix_creare</code> · via <a href="../lib/terminale.c"><code>lib/terminale.c</code></a></span></div></li>
 <li id="pseudoterminale-11"><span class="status">possumne</span>can signals my host ignores or blocks leak into the child program?
 <div class="responsum">Partly. A disposition set to SIG_IGN survives exec, so the child resets HUP, INT, QUIT, PIPE, ALRM, TERM, CHLD, TSTP, TTIN, TTOU and WINCH to SIG_DFL before execvp (a host that ignores SIGPIPE does not pass that on). Any other signal the host ignores stays ignored, and the signal MASK is not touched: anything the host blocked with sigprocmask is still blocked in the program running in the terminal.<br><span class="nota">symbolum <code>pseudoterminale_posix_creare</code> · via <a href="../lib/pseudoterminale.worklog.md"><code>lib/pseudoterminale.worklog.md</code></a> <a href="../lib/pseudoterminale_posix.c"><code>lib/pseudoterminale_posix.c</code></a></span></div></li>
+</ol>
+
+<h2 id="pugna">pugna</h2>
+<p class="nota"><a href="../include/pugna.h"><code>include/pugna.h</code></a> · <a href="../lib/pugna.interrogationes.stml"><code>lib/pugna.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="pugna-1"><span class="status">quomodo</span>how do I run a fight between a player and enemies on a flat floor?
+<div class="responsum">pugna_incipere sets the room size, the number of players and the seed; pugna_capsam_addere adds pillars. Then call pugna_gradi once per fixed step (PUGNA_DT) with what each player wants. It draws nothing: read the positions, and the list of events of that step (hit, split, hurt, wave cleared) for effects and sound. The same seed and input give the same fight on every machine; compare pugna_signatura.<br><span class="nota">symbolum <code>pugna_incipere</code> <code>pugna_capsam_addere</code> <code>pugna_creaturam_addere</code> <code>pugna_gradi</code> <code>pugna_signatura</code> · via <a href="../probationes/probatio_pugna.c"><code>probationes/probatio_pugna.c</code></a></span></div></li>
+</ol>
+
+<h2 id="pugna_automaton">pugna_automaton</h2>
+<p class="nota"><a href="../include/pugna_automaton.h"><code>include/pugna_automaton.h</code></a> · <a href="../lib/pugna_automaton.interrogationes.stml"><code>lib/pugna_automaton.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="pugna_automaton-1"><span class="status">quomodo</span>how can the fight be played without a person, for a test or a demonstration?
+<div class="responsum">pugna_automaton_voluntas looks at the fight and answers what a simple player would press in this step; hand that to pugna_gradi.<br><span class="nota">symbolum <code>pugna_automaton_voluntas</code> · via <a href="../probationes/probatio_pugna.c"><code>probationes/probatio_pugna.c</code></a></span></div></li>
+</ol>
+
+<h2 id="pugna_constitutio">pugna_constitutio</h2>
+<p class="nota"><a href="../include/pugna_constitutio.h"><code>include/pugna_constitutio.h</code></a> · <a href="../lib/pugna_constitutio.interrogationes.stml"><code>lib/pugna_constitutio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="pugna_constitutio-1"><span class="status">quomodo</span>how do I change the combat numbers while the game runs?
+<div class="responsum">Call pugna_constitutio_instituere on the settings table with your PugnaMores: every number becomes a setting such as pugna.limax.vita, with limits and a step. Call constitutio_ligata_scribere before each step so that changes reach the struct.<br><span class="nota">symbolum <code>pugna_constitutio_instituere</code> <code>constitutio_ligata_scribere</code> · via <a href="../tools/harena.c"><code>tools/harena.c</code></a></span></div></li>
+</ol>
+
+<h2 id="pugna_mores">pugna_mores</h2>
+<p class="nota"><a href="../include/pugna_mores.h"><code>include/pugna_mores.h</code></a> · <a href="../lib/pugna_mores.interrogationes.stml"><code>lib/pugna_mores.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="pugna_mores-1"><span class="status">quomodo</span>where are the combat numbers (damage, timing, health) and their usual values?
+<div class="responsum">In the struct PugnaMores; pugna_mores_ordinarii gives the usual values. pugna_constitutio puts the same numbers in the settings table.<br><span class="nota">symbolum <code>PugnaMores</code> <code>pugna_mores_ordinarii</code> · via <a href="../lib/pugna_mores.c"><code>lib/pugna_mores.c</code></a></span></div></li>
 </ol>
 
 <h2 id="pulsus">pulsus</h2>

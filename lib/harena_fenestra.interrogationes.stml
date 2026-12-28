@@ -1,0 +1,9 @@
+<interrogationes unitas="harena_fenestra">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>which keys and gamepad buttons does the fight room use?
+    <responsum symbolum="harena_fenestra_directio HarenaActio" via="lib/harena_fenestra.c">The table LIGAMINA in
+      lib/harena_fenestra.c binds them: arrows or WASD and the stick move,
+      J or X strikes, Space jumps, K or C dashes, Tab opens the numbers.</responsum>
+  </interrogatio>
+</interrogationes>

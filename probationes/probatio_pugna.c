@@ -1,0 +1,362 @@
+/* probatio_pugna.c - certamen sine pictura: ictus, catena, fuga,
+ * impressio, limaces, undae, cursus iterum actus */
+
+#include "latina.h"
+#include "constitutio.h"
+#include "piscina.h"
+#include "pugna.h"
+#include "pugna_automaton.h"
+#include "pugna_constitutio.h"
+#include "pugna_mores.h"
+#include "credo.h"
+#include <stdio.h>
+#include <string.h>
+
+/* conclave sine undis: creaturae manu ponuntur */
+interior vacuum
+_conclave (
+         Pugna* p,
+    PugnaMores* m)
+{
+    *m               = pugna_mores_ordinarii();
+    m->undarum_mora  = 1000.0f;
+    pugna_incipere(p, m, 16.0f, 12.0f, I, VII);
+}
+
+/* @numerum gradus eadem voluntate; redde quot eventus @genus */
+interior i32
+_gradus (
+             Pugna* p,
+        PugnaMores* m,
+     PugnaVoluntas  v,
+               i32  numerus,
+ PugnaEventusGenus  genus)
+{
+    i32 visi = ZEPHYRUM;
+    i32 j;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        pugna_gradi(p, m, &v, PUGNA_DT);
+        per (j = ZEPHYRUM; j < p->eventuum; j++)
+        {
+            si (p->eventus[j].genus == genus)
+            {
+                visi++;
+            }
+        }
+    }
+    redde visi;
+}
+
+interior PugnaVoluntas
+_voluntas (
+    f32 x,
+    f32 z,
+    b32 ictus,
+    b32 saltus,
+    b32 fuga)
+{
+    PugnaVoluntas v;
+
+    v.x       = x;
+    v.z       = z;
+    v.ictus   = ictus;
+    v.saltus  = saltus;
+    v.fuga    = fuga;
+    redde v;
+}
+
+/* limax quae nihil agit */
+interior i32
+_limacem_quietam (
+         Pugna* p,
+    PugnaMores* m,
+           f32  x,
+           f32  z)
+{
+    i32 k = pugna_creaturam_addere(p, m, PUGNA_LIMAX, 1.0f, x, z);
+
+    p->creaturae[k].mora = 1000.0f;
+    redde k;
+}
+
+interior vacuum
+_sectio_motus (
+    CredoContextus* c)
+{
+         Pugna p;
+    PugnaMores m;
+           f32 z;
+
+    (vacuum)c;
+    CREDO_GRADUS("cursus: celeritas summa, deinde stat");
+    _conclave(&p, &m);
+    (vacuum)_gradus(&p, &m, _voluntas(0.0f, 1.0f, FALSUM, FALSUM,
+        FALSUM), XXX, PUGNA_EVENTUS_SALIT);
+    CREDO_VERUM(p.athletae[ZEPHYRUM].vz > 6.3f
+        && p.athletae[ZEPHYRUM].vz < 6.5f);
+    CREDO_VERUM(p.athletae[ZEPHYRUM].z > 2.5f);
+    (vacuum)_gradus(&p, &m, _voluntas(0.0f, 0.0f, FALSUM, FALSUM,
+        FALSUM), XV, PUGNA_EVENTUS_SALIT);
+    CREDO_VERUM(p.athletae[ZEPHYRUM].vz == 0.0f);
+
+    CREDO_GRADUS("murus sistit");
+    (vacuum)_gradus(&p, &m, _voluntas(0.0f, 1.0f, FALSUM, FALSUM,
+        FALSUM), CC, PUGNA_EVENTUS_SALIT);
+    CREDO_VERUM(p.athletae[ZEPHYRUM].z < 5.66f
+        && p.athletae[ZEPHYRUM].z > 5.6f);
+
+    CREDO_GRADUS("saltus: bulla tenta semel salit");
+    CREDO_AEQUALIS_I32(_gradus(&p, &m, _voluntas(0.0f, 0.0f, FALSUM,
+        VERUM, FALSUM), C, PUGNA_EVENTUS_SALIT), I);
+    CREDO_VERUM(p.athletae[ZEPHYRUM].in_solo);
+
+    CREDO_GRADUS("fuga: circa 4.3, deinde mora");
+    _conclave(&p, &m);
+    z = p.athletae[ZEPHYRUM].z;
+    CREDO_AEQUALIS_I32(_gradus(&p, &m, _voluntas(0.0f, 0.0f, FALSUM,
+        FALSUM, VERUM), XX, PUGNA_EVENTUS_FUGIT), I);
+    z = p.athletae[ZEPHYRUM].z - z;
+    CREDO_VERUM(z > 4.0f && z < 4.8f);
+}
+
+interior vacuum
+_sectio_ictus (
+    CredoContextus* c)
+{
+            Pugna p;
+       PugnaMores m;
+    PugnaVoluntas quies   = _voluntas(0.0f, 0.0f, FALSUM, FALSUM,
+        FALSUM);
+    PugnaVoluntas ferit   = _voluntas(0.0f, 0.0f, VERUM, FALSUM,
+        FALSUM);
+              i32 k;
+              i32 percussa;
+
+    (vacuum)c;
+    CREDO_GRADUS("ictus unus: ad metam accedit, laedit, propellit");
+    _conclave(&p, &m);
+    k         = _limacem_quietam(&p, &m, 1.5f, 1.8f);
+    percussa  = _gradus(&p, &m, ferit, II, PUGNA_EVENTUS_PERCUTIT);
+    percussa  += _gradus(&p, &m, quies, XXX, PUGNA_EVENTUS_PERCUTIT);
+    CREDO_AEQUALIS_I32(percussa, I);
+    CREDO_AEQUALIS_S32(p.creaturae[k].vita, III);
+    CREDO_VERUM(p.creaturae[k].z > 1.9f);
+    CREDO_VERUM(p.athletae[ZEPHYRUM].ante_x > 0.5f);
+
+    CREDO_GRADUS("sine auxilio ictus creaturam a latere non invenit");
+    _conclave(&p, &m);
+    m.auxilium_distantia = 0.0f;
+    k = _limacem_quietam(&p, &m, 2.0f, -0.5f);
+    percussa = _gradus(&p, &m, ferit, II, PUGNA_EVENTUS_PERCUTIT);
+    percussa += _gradus(&p, &m, quies, XXX, PUGNA_EVENTUS_PERCUTIT);
+    CREDO_AEQUALIS_I32(percussa, ZEPHYRUM);
+
+    CREDO_GRADUS("catena trium limacem plenam partitur");
+    _conclave(&p, &m);
+    k         = _limacem_quietam(&p, &m, 0.0f, 2.0f);
+    percussa  = ZEPHYRUM;
+    {
+        i32 partita = ZEPHYRUM;
+        i32 j;
+
+        per (j = ZEPHYRUM; j < XV; j++)
+        {
+            partita += _gradus(&p, &m, ferit, III,
+                PUGNA_EVENTUS_PARTITUR);
+            partita += _gradus(&p, &m, quies, III,
+                PUGNA_EVENTUS_PARTITUR);
+            si (partita)
+            {
+                frange;
+            }
+        }
+        CREDO_AEQUALIS_I32(partita, I);
+        CREDO_AEQUALIS_I32(pugna_vivae(&p), II);
+        CREDO_AEQUALIS_I32(p.athletae[ZEPHYRUM].ictus, II);
+        per (j = ZEPHYRUM; j < PUGNA_CREATURAE; j++)
+        {
+            si (p.creaturae[j].adest)
+            {
+                CREDO_VERUM(p.creaturae[j].scala < 0.7f);
+                CREDO_AEQUALIS_S32(p.creaturae[j].vita, II);
+            }
+        }
+    }
+
+    CREDO_GRADUS("gelu: percutiens haeret, alia limax movetur");
+    _conclave(&p, &m);
+    (vacuum)_limacem_quietam(&p, &m, 0.0f, 1.6f);
+    k                    = _limacem_quietam(&p, &m, 6.0f, -4.0f);
+    p.creaturae[k].mora  = 0.0f;
+    dum (   !_gradus(&p, &m, ferit, I, PUGNA_EVENTUS_PERCUTIT)
+         && p.passus < C)
+    {
+        perge;
+    }
+    CREDO_VERUM(p.athletae[ZEPHYRUM].gelu > 0.0f);
+    {
+        f32 tempus  = p.athletae[ZEPHYRUM].tempus;
+        f32 aliae   = p.creaturae[k].tempus;
+
+        (vacuum)_gradus(&p, &m, quies, II, PUGNA_EVENTUS_PERCUTIT);
+        CREDO_VERUM(p.athletae[ZEPHYRUM].tempus == tempus);
+        CREDO_VERUM(p.creaturae[k].tempus != aliae);
+    }
+
+    CREDO_GRADUS("impressio: ex aere prope tria damna");
+    _conclave(&p, &m);
+    k = _limacem_quietam(&p, &m, 0.0f, 1.0f);
+    (vacuum)_gradus(&p, &m, _voluntas(0.0f, 0.0f, FALSUM, VERUM,
+        FALSUM), XV, PUGNA_EVENTUS_SALIT);
+    CREDO_AEQUALIS_I32(_gradus(&p, &m, ferit, XL,
+        PUGNA_EVENTUS_IMPRIMIT), I);
+    CREDO_AEQUALIS_S32(p.creaturae[k].vita, I);
+}
+
+interior vacuum
+_sectio_limax (
+    CredoContextus* c)
+{
+            Pugna p;
+       PugnaMores m;
+    PugnaVoluntas quies   = _voluntas(0.0f, 0.0f, FALSUM, FALSUM,
+        FALSUM);
+              i32 k;
+              i32 gradus;
+              i32 admonitio  = ZEPHYRUM;
+              i32 vulnus     = ZEPHYRUM;
+
+    (vacuum)c;
+    CREDO_GRADUS("limax ante ictum admonet, semel laedit");
+    _conclave(&p, &m);
+    k = pugna_creaturam_addere(&p, &m, PUGNA_LIMAX, 1.0f, 0.0f, 2.0f);
+    per (gradus = I; gradus < DC && !vulnus; gradus++)
+    {
+        i32 j;
+
+        pugna_gradi(&p, &m, &quies, PUGNA_DT);
+        per (j = ZEPHYRUM; j < p.eventuum; j++)
+        {
+            si (p.eventus[j].genus == PUGNA_EVENTUS_ADMONET)
+            {
+                admonitio = gradus;
+            }
+            si (p.eventus[j].genus == PUGNA_EVENTUS_LAEDITUR)
+            {
+                vulnus = gradus;
+            }
+        }
+    }
+    CREDO_VERUM(admonitio > ZEPHYRUM && vulnus > ZEPHYRUM);
+    CREDO_VERUM(vulnus - admonitio >= XXX);
+    CREDO_AEQUALIS_S32(p.athletae[ZEPHYRUM].vita, IV);
+    CREDO_VERUM(p.athletae[ZEPHYRUM].tutum > 0.0f);
+
+    CREDO_GRADUS("fuga per impetum tuta est");
+    _conclave(&p, &m);
+    m.fuga_tempus = 100.0f;
+    k = pugna_creaturam_addere(&p, &m, PUGNA_LIMAX, 1.0f, 0.0f, 1.0f);
+    m.fuga_celeritas = 0.0f;
+    CREDO_AEQUALIS_I32(_gradus(&p, &m, _voluntas(0.0f, 0.0f, FALSUM,
+        FALSUM, VERUM), CCC, PUGNA_EVENTUS_LAEDITUR), ZEPHYRUM);
+    CREDO_VERUM(p.creaturae[k].adest);
+
+    CREDO_GRADUS("athleta quietus tandem perdit");
+    m = pugna_mores_ordinarii();
+    pugna_incipere(&p, &m, 16.0f, 12.0f, I, III);
+    CREDO_AEQUALIS_I32(_gradus(&p, &m, quies, 7200u,
+        PUGNA_EVENTUS_CECIDIT), I);
+    CREDO_VERUM(p.exitus == PUGNA_PERDITA);
+}
+
+interior vacuum
+_sectio_cursus (
+    CredoContextus* c)
+{
+         Pugna p;
+         Pugna q;
+    PugnaMores m = pugna_mores_ordinarii();
+           i32 k;
+           i32 undae      = ZEPHYRUM;
+           i32 discrimen  = ZEPHYRUM;
+
+    (vacuum)c;
+    CREDO_GRADUS("automaton undas omnes vincit");
+    m.vita = L;
+    pugna_incipere(&p, &m, 16.0f, 12.0f, I, XLII);
+    CREDO_VERUM(pugna_capsam_addere(&p, 4.0f, 2.0f, 1.5f, 1.5f));
+    pugna_incipere(&q, &m, 16.0f, 12.0f, I, XLII);
+    CREDO_VERUM(pugna_capsam_addere(&q, 4.0f, 2.0f, 1.5f, 1.5f));
+    per (k = ZEPHYRUM; k < 18000u && p.exitus == PUGNA_PUGNATUR; k++)
+    {
+        PugnaVoluntas v = pugna_automaton_voluntas(&p, ZEPHYRUM);
+                  i32 j;
+
+        pugna_gradi(&p, &m, &v, PUGNA_DT);
+        pugna_gradi(&q, &m, &v, PUGNA_DT);
+        si (pugna_signatura(&p) != pugna_signatura(&q))
+        {
+            discrimen++;
+        }
+        per (j = ZEPHYRUM; j < p.eventuum; j++)
+        {
+            si (p.eventus[j].genus == PUGNA_EVENTUS_UNDA)
+            {
+                undae++;
+            }
+        }
+    }
+    CREDO_VERUM(p.exitus == PUGNA_VICTA);
+    CREDO_AEQUALIS_I32(undae, III);
+
+    CREDO_GRADUS("cursus idem idem dat, in omni machina");
+    CREDO_AEQUALIS_I32(discrimen, ZEPHYRUM);
+    imprimere("  gradus %u, vita %d, signatura %u\n", p.passus,
+        p.athletae[ZEPHYRUM].vita, pugna_signatura(&p));
+}
+
+interior vacuum
+_sectio_constitutio (
+    CredoContextus* c)
+{
+          Constitutio* tabula = constitutio_creare(c->piscina);
+    ConstitutioAuctor  auctor;
+     ConstitutioCausa  causa;
+           PugnaMores  m      = pugna_mores_ordinarii();
+
+    CREDO_GRADUS("mores in tabula communi");
+    causa.textus[ZEPHYRUM] = '\0';
+    si (!pugna_constitutio_instituere(tabula, &m, &causa))
+    {
+        imprimere("  causa: %s\n", causa.textus);
+        CREDO_VERUM(FALSUM);
+        redde;
+    }
+    (vacuum)constitutio_ligata_scribere(tabula, VERUM);
+    CREDO_VERUM(m.ictus[II].damnum == II);
+    memset(&auctor, ZEPHYRUM, magnitudo(auctor));
+    auctor.auctor = chorda_ex_literis("probatio", c->piscina);
+    CREDO_VERUM(constitutio_ponere(tabula, CONSTITUTIO_MANUS, &auctor,
+        "pugna.ictus.tertius.damnum", constitutio_valor_numerus(IX),
+        &causa));
+    (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
+    CREDO_AEQUALIS_S32(m.ictus[II].damnum, IX);
+}
+
+hic_manens constans CredoSectio SECTIONES[] = {
+    { "motus", _sectio_motus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ictus", _sectio_ictus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "limax", _sectio_limax, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "cursus", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "constitutio", _sectio_constitutio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
+};
+
+s32
+principale (vacuum)
+{
+    redde credo_suitam_currere("pugna", SECTIONES);
+}

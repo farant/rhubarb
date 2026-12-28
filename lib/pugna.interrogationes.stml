@@ -1,0 +1,13 @@
+<interrogationes unitas="pugna">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run a fight between a player and enemies on a flat floor?
+    <responsum symbolum="pugna_incipere pugna_capsam_addere pugna_creaturam_addere pugna_gradi pugna_signatura" via="probationes/probatio_pugna.c">pugna_incipere sets the room size, the
+      number of players and the seed; pugna_capsam_addere adds pillars.
+      Then call pugna_gradi once per fixed step (PUGNA_DT) with what each
+      player wants. It draws nothing: read the positions, and the list of
+      events of that step (hit, split, hurt, wave cleared) for effects and
+      sound. The same seed and input give the same fight on every machine;
+      compare pugna_signatura.</responsum>
+  </interrogatio>
+</interrogationes>
