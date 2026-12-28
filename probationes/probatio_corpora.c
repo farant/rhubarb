@@ -20,7 +20,7 @@
 
 #define SEMEN                0xC0F0u
 #define GRAVITAS             9.81f
-#define BITORUM_DIGESTUM     0x75597DC4u
+#define BITORUM_DIGESTUM     0xB0667671u
 #define CORPORA_THEATRI      CCLVI
 #define GRADUS_SECUNDAE      LX
 
@@ -743,6 +743,7 @@ _sectio_celeria (
                   f32 b = sors_f32(&s);
                   f32 c = sors_f32(&s);
                   i32 q;
+                  b32 ultra = FALSUM;
         CorporaNumeri n;
 
         _aperire(&t, NIHIL, 0.6f);
@@ -774,18 +775,17 @@ _sectio_celeria (
             20.0f * b, 30.0f * c));
         per (i = ZEPHYRUM; i < XXX; i++)
         {
-            StereometriaVector prior = _locus(&t, q);
             StereometriaVector p;
 
             corpora_gradi(t.mundus, NIHIL);
             p = _locus(&t, q);
             /* supra murum aut iuxta transire licet */
-            si (   prior.x < 5.0f && p.x >= 5.0f && p.y < 14.5f
-                && p.z > -9.5f && p.z < 9.5f)
+            si (p.y < 14.5f && p.z > -9.5f && p.z < 9.5f)
             {
-                transierunt++;
+                ultra = p.x > 5.0f;
             }
         }
+        transierunt += ultra ? I : ZEPHYRUM;
         corpora_numeri(t.mundus, &n);
         retenta += n.sistuntur > ZEPHYRUM ? I : ZEPHYRUM;
         _claudere(&t);

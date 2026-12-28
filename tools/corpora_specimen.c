@@ -7,6 +7,10 @@
  * imprimitur et, si petitur, ut PNG scribitur: solida pallida, costae
  * et tactus super ea ut per vitrum.
  *
+ * Cum -scaena mundus totus (corpora.h) movetur: strues, acervus, saxa,
+ * capsae. -series picturas octo per cursum scribit, -mensura tempus
+ * graduum imprimit.
+ *
  * Colores: A caerulea, B aurantia, puncta rubra, normalis (ab A ad B)
  * viridis.
  *
@@ -16,10 +20,12 @@
 /* <aedilis obiectum="build/fabrica/provenientia/corpora_specimen.c"/> */
 
 #include "latina.h"
+#include "corpora.h"
 #include "corpora_forma.h"
 #include "corpora_tactus.h"
 #include "imago_png.h"
 #include "imago_typus.h"
+#include "opifices.h"
 #include "piscina.h"
 #include "provenientia.h"
 #include "sors.h"
@@ -43,11 +49,20 @@ externus constans ProvenientiaRelatio provenientia_corpora_specimen;
 #define PUNCTUM_RADIUS    0.03f
 #define SAGITTA           0.45f
 #define PARIA_MENSA       CXXVIII
+#define CORPORA_MAXIMA    8192u
+#define PICTURAE_SERIEI   VIII
 
 nomen structura {
     constans character* genus_a;
     constans character* genus_b;
     constans character* via;
+    constans character* scaena;
+    constans character* series;
+                   i32  numerus;
+                   i32  dormientia;
+                   i32  gradus;
+                   i32  fila;
+                   b32  vigilia;
     StereometriaVector  locus;
     StereometriaVector  anguli;     /* gradus circa x, y, z */
                    f32  margo;
@@ -73,7 +88,16 @@ _usum_imprimere (
         "  -semen N            saxa alia\n"
         "  -oculus G I D       gyrus, inclinatio, distantia\n"
         "  -imago VIA.png      picturam scribere\n"
-        "  -mensura            tempus per par, omnia genera\n");
+        "  -mensura            tempus per par, omnia genera\n"
+        "cum mundo toto:\n"
+        "  -scaena NOMEN       strues acervus saxa capsae\n"
+        "  -numerus N          corpora mobilia\n"
+        "  -dormientia N       cubi in solo dormientes, praeterea\n"
+        "  -gradus N           longitudo cursus (LX per secundam)\n"
+        "  -fila N             operarii\n"
+        "  -vigilia            nihil dormit\n"
+        "  -series VIA         VIA-1.png .. VIA-8.png\n"
+        "  -mensura            tempus graduum\n");
     redde II;
 }
 
@@ -530,6 +554,278 @@ _tempora_imprimere (
 
 
 /* ==================================================
+ * SCAENAE
+ * ================================================== */
+
+/* mundus una pictura: corpus quodque colore formae, dormiens pallet */
+interior b32
+_mundum_pingere (
+             constans Optiones* o,
+        constans CorporaMundus* mundus,
+     constans CorporaManubrium* corpora,
+         constans CorporaForma* formae,
+                  constans i32* genera,
+                           i32  numerus,
+           constans character*  via)
+{
+     hic_manens constans f32 COLORES[VI][III] = {
+        { 210.0f, 120.0f, 70.0f }, { 120.0f, 130.0f, 140.0f },
+        { 80.0f, 150.0f, 200.0f }, { 200.0f, 90.0f, 120.0f },
+        { 150.0f, 110.0f, 70.0f }, { 110.0f, 170.0f, 90.0f } };
+                Piscina* piscina = piscina_generare_dynamicum(
+        "pictura_mundi", M * M);
+         StatuaStructor* s;
+    StatuaScaenaPictura  pictura;
+           StatuaOculus  oculus;
+                  Imago  imago;
+                    s32  materiae[VII];
+                    i32  i;
+                    b32  bene;
+
+    s = piscina ? statua_structor_creare(piscina) : NIHIL;
+    si (!s)
+    {
+        redde FALSUM;
+    }
+    per (i = ZEPHYRUM; i < VI; i++)
+    {
+        materiae[i] = statua_structor_materia(s, COLORES[i][ZEPHYRUM],
+            COLORES[i][I], COLORES[i][II], VERUM);
+    }
+    materiae[VI] = statua_structor_materia(s, 190.0f, 190.0f, 180.0f,
+        VERUM);
+    statua_structor_triangulum(s, materiae[VI],
+        stereometria_vector(-9.0f, 0.0f, -9.0f),
+        stereometria_vector(-9.0f, 0.0f, 9.0f),
+        stereometria_vector(9.0f, 0.0f, 9.0f),
+        stereometria_vector(0.0f, -1.0f, 0.0f), NIHIL);
+    statua_structor_triangulum(s, materiae[VI],
+        stereometria_vector(-9.0f, 0.0f, -9.0f),
+        stereometria_vector(9.0f, 0.0f, 9.0f),
+        stereometria_vector(9.0f, 0.0f, -9.0f),
+        stereometria_vector(0.0f, -1.0f, 0.0f), NIHIL);
+    per (i = ZEPHYRUM; i < numerus; i++)
+    {
+        CorporaSitus situs = corpora_situs(mundus, corpora[i]);
+
+        _formam_pingere(s, materiae[genera[i]], &formae[genera[i]],
+            &situs, VERUM);
+    }
+    memset(&oculus, ZEPHYRUM, magnitudo(oculus));
+    oculus.gyrus        = o->gyrus;
+    oculus.inclinatio   = o->inclinatio;
+    oculus.campus       = 35.0f;
+    oculus.prope        = 0.05f;
+    oculus.illuminatum  = VERUM;
+    oculus.locus        = stereometria_subtrahere(
+        stereometria_vector(0.0f, o->distantia * 0.17f, 0.0f),
+        stereometria_scalare(statua_oculi_axis(o->gyrus,
+        o->inclinatio), o->distantia));
+    bene             = _statuam_pingere(s, &oculus, &pictura, piscina);
+    imago.pixela     = pictura.rgba;
+    imago.latitudo   = LATITUDO;
+    imago.altitudo   = ALTITUDO;
+    bene = bene && imago_png_scribere(&imago, via, piscina).successus;
+    piscina_destruere(piscina);
+    redde bene;
+}
+
+interior integer
+_tempora_comparare (
+    constans vacuum* a,
+    constans vacuum* b)
+{
+    f64 x = *(constans f64*)a;
+    f64 y = *(constans f64*)b;
+
+    redde (x > y) - (x < y);
+}
+
+/* Redde: exitus processus */
+interior integer
+_scaenam_currere (
+    constans Optiones* o)
+{
+    hic_manens CorporaConvexum convexa[VI];
+   hic_manens CorporaManubrium corpora[CORPORA_MAXIMA];
+                hic_manens i32 genera[CORPORA_MAXIMA];
+                CorporaForma  formae[VI];
+            CorporaCapacitas  capacitas = corpora_capacitas_ordinaria();
+                CorporaMores  mores     = corpora_mores_ordinarii();
+              CorporaMateria  materia   = corpora_materia_ordinaria();
+               CorporaNumeri  numeri;
+             CorporaConvexum  solum;
+                CorporaForma  forma_soli;
+                CorporaSitus  situs = corpora_situs_identitas();
+            CorporaManubrium  corpus;
+               CorporaMundus* mundus;
+                     Piscina* piscina;
+                    Opifices* opifices = NIHIL;
+                         f64* tempora;
+                         f64  summa   = 0.0;
+                         i32  latus   = I;
+                         i32  pictae  = ZEPHYRUM;
+                        Sors  s;
+                         i32  i;
+                         i32  strues = strcmp(o->scaena, "strues")
+        == ZEPHYRUM ? I : ZEPHYRUM;
+
+    si (   (!strues && strcmp(o->scaena, "acervus") != ZEPHYRUM
+        && strcmp(o->scaena, "saxa") != ZEPHYRUM
+        && strcmp(o->scaena, "capsae") != ZEPHYRUM)
+        || o->numerus > CORPORA_MAXIMA / II
+        || o->dormientia > CORPORA_MAXIMA || o->gradus == ZEPHYRUM)
+    {
+        redde _usum_imprimere();
+    }
+    sors_seminare(&s, (i64)o->semen, II);
+    corpora_convexum_capsa(stereometria_vector(0.4f, 0.4f, 0.4f),
+        &convexa[ZEPHYRUM]);
+    _formam_facere("saxum", o->semen, &convexa[I], &formae[I]);
+    formae[II]   = corpora_forma_sphaera(stereometria_vector(0.0f, 0.0f,
+        0.0f), 0.4f);
+    formae[III]  = corpora_forma_capsula(stereometria_vector(-0.35f,
+        0.0f, 0.0f), stereometria_vector(0.35f, 0.0f, 0.0f), 0.25f);
+    _formam_facere("cuneus", o->semen, &convexa[IV], &formae[IV]);
+    corpora_convexum_capsa(stereometria_vector(0.7f, 0.15f, 0.35f),
+        &convexa[V]);
+    formae[ZEPHYRUM]  = corpora_forma_convexum(&convexa[ZEPHYRUM]);
+    formae[V]         = corpora_forma_convexum(&convexa[V]);
+
+    capacitas.corpora  = CORPORA_MAXIMA * II;
+    capacitas.formae   = CORPORA_MAXIMA * II;
+    capacitas.tactus   = 65536u;
+    si (o->vigilia)
+    {
+        mores.quies_velocitas = 0.0f;
+    }
+    piscina  = piscina_generare_dynamicum("corpora_scaena", M * M);
+    mundus   = piscina ? corpora_creare(piscina, &capacitas, &mores)
+        : NIHIL;
+    tempora  = piscina ? (f64*)piscina_allocare(piscina, o->gradus
+        * magnitudo(f64)) : NIHIL;
+    si (!mundus || !tempora)
+    {
+        fprintf(stderr, "corpora_specimen: memoria deficit\n");
+        redde I;
+    }
+    si (o->fila > ZEPHYRUM)
+    {
+        opifices = opifices_creare((s32)o->fila, piscina);
+    }
+    corpora_convexum_capsa(stereometria_vector(200.0f, 1.0f, 200.0f),
+        &solum);
+    forma_soli       = corpora_forma_convexum(&solum);
+    situs.positio.y  = -1.0f;
+    corpus           = corpora_addere(mundus, CORPORA_FIXUM, &situs);
+    corpora_formam_addere(mundus, corpus, &forma_soli, NIHIL, NIHIL);
+
+    /* dormientia longe a ceteris, donec quiescant currunt */
+    per (i = ZEPHYRUM; i < o->dormientia; i++)
+    {
+        situs.positio = stereometria_vector(40.0f + (f32)(i % C),
+            0.4f, (f32)(i / C) - 25.0f);
+        corpus = corpora_addere(mundus, CORPORA_MOBILE, &situs);
+        corpora_formam_addere(mundus, corpus, &formae[ZEPHYRUM], NIHIL,
+            NIHIL);
+    }
+    si (o->dormientia > ZEPHYRUM)
+    {
+        per (i = ZEPHYRUM; i < LX; i++)
+        {
+            corpora_gradi(mundus, NIHIL);
+        }
+    }
+
+    /* figura acervi: altior quam latior non fit */
+    dum (latus * latus * latus < o->numerus * II)
+    {
+        latus++;
+    }
+    materia.volutatio = 0.01f;
+    per (i = ZEPHYRUM; i < o->numerus; i++)
+    {
+        genera[i] = ZEPHYRUM;
+        situs     = corpora_situs_identitas();
+        si (strues)
+        {
+            situs.positio.y = 0.4f + 0.81f * (f32)i;
+        }
+        alioquin
+        {
+            genera[i] = strcmp(o->scaena, "saxa") == ZEPHYRUM ? I
+                : strcmp(o->scaena, "capsae") == ZEPHYRUM ? ZEPHYRUM
+                : i % VI;
+            situs.positio.x = ((f32)(i % latus) - (f32)(latus - I)
+                * 0.5f) * 1.3f + sors_f32(&s) * 0.2f;
+            situs.positio.y = 1.0f + (f32)(i / (latus * latus)) * 1.3f;
+            situs.positio.z = ((f32)(i / latus % latus) - (f32)(latus
+                - I) * 0.5f) * 1.3f + sors_f32(&s) * 0.2f;
+            situs.versio.x  = sors_f32(&s) - 0.5f;
+            situs.versio.y  = sors_f32(&s) - 0.5f;
+            situs.versio.z  = sors_f32(&s) - 0.5f;
+            situs.versio    = stereometria_quaternio_normalizare(
+                situs.versio);
+        }
+        corpora[i] = corpora_addere(mundus, CORPORA_MOBILE, &situs);
+        corpora_formam_addere(mundus, corpora[i], &formae[genera[i]],
+            NIHIL, &materia);
+    }
+
+    per (i = ZEPHYRUM; i < o->gradus; i++)
+    {
+        si (o->series && i * (PICTURAE_SERIEI - I) >= pictae
+            * (o->gradus - I))
+        {
+            character via[1024];
+
+            sprintf(via, "%.1000s-%u.png", o->series, ++pictae);
+            si (!_mundum_pingere(o, mundus, corpora, formae, genera,
+                o->numerus, via))
+            {
+                fprintf(stderr, "corpora_specimen: imago '%s' scribi "
+                    "non potest\n", via);
+                redde I;
+            }
+            imprimere("imago: %s (gradus %u)\n", via, i);
+        }
+        tempora[i] = tempus_nunc();
+        corpora_gradi(mundus, opifices);
+        tempora[i] = (tempus_nunc() - tempora[i]) * 1000.0;
+    }
+    corpora_numeri(mundus, &numeri);
+    imprimere("%s: mobilia %u, vigilant %u, paria %u, tangunt %u, "
+        "insulae %u (maxima %u), omissa %u, digestum %08x\n",
+        o->scaena, o->numerus, numeri.vigilantia, numeri.paria,
+        numeri.tangentia, numeri.insulae, numeri.insula_maxima,
+        numeri.paria_omissa, corpora_digestum(mundus));
+    si (o->mensura)
+    {
+        /* prima pars cadit: ultima dimidia pars cursus numeratur */
+        i32 dimidium = o->gradus / II;
+        i32 numerus  = o->gradus - dimidium;
+
+        per (i = dimidium; i < o->gradus; i++)
+        {
+            summa += tempora[i];
+        }
+        qsort(tempora + dimidium, numerus, magnitudo(f64),
+            _tempora_comparare);
+        imprimere("ms per gradum: medium %.3f, medianum %.3f, 95%% "
+            "%.3f, maximum %.3f (fila %u)\n", summa / (f64)numerus,
+            tempora[dimidium + numerus / II], tempora[dimidium + numerus
+            * XCV / C], tempora[o->gradus - I], o->fila);
+    }
+    si (opifices)
+    {
+        opifices_destruere(opifices);
+    }
+    piscina_destruere(piscina);
+    redde ZEPHYRUM;
+}
+
+
+/* ==================================================
  * CURSUS
  * ================================================== */
 
@@ -550,6 +846,8 @@ _optiones_legere (
     o->inclinatio  = 20.0f;
     o->distantia   = 5.0f;
     o->semen       = I;
+    o->numerus     = LX;
+    o->gradus      = CCXL;
     per (k = I; k < argc; k++)
     {
         constans character* titulus = argv[k];
@@ -563,6 +861,11 @@ _optiones_legere (
         si (strcmp(titulus, "-mensura") == ZEPHYRUM)
         {
             o->mensura = VERUM;
+            perge;
+        }
+        si (strcmp(titulus, "-vigilia") == ZEPHYRUM)
+        {
+            o->vigilia = VERUM;
             perge;
         }
         si (k + I >= argc)
@@ -584,6 +887,30 @@ _optiones_legere (
         alioquin si (strcmp(titulus, "-semen") == ZEPHYRUM)
         {
             o->semen = (i32)strtoul(argv[++k], NIHIL, X);
+        }
+        alioquin si (strcmp(titulus, "-scaena") == ZEPHYRUM)
+        {
+            o->scaena = argv[++k];
+        }
+        alioquin si (strcmp(titulus, "-series") == ZEPHYRUM)
+        {
+            o->series = argv[++k];
+        }
+        alioquin si (strcmp(titulus, "-numerus") == ZEPHYRUM)
+        {
+            o->numerus = (i32)strtoul(argv[++k], NIHIL, X);
+        }
+        alioquin si (strcmp(titulus, "-dormientia") == ZEPHYRUM)
+        {
+            o->dormientia = (i32)strtoul(argv[++k], NIHIL, X);
+        }
+        alioquin si (strcmp(titulus, "-gradus") == ZEPHYRUM)
+        {
+            o->gradus = (i32)strtoul(argv[++k], NIHIL, X);
+        }
+        alioquin si (strcmp(titulus, "-fila") == ZEPHYRUM)
+        {
+            o->fila = (i32)strtoul(argv[++k], NIHIL, X);
         }
         alioquin si (strcmp(titulus, "-margo") == ZEPHYRUM)
         {
@@ -659,6 +986,10 @@ principale (
     si (!_optiones_legere(argc, argv, &o))
     {
         redde _usum_imprimere();
+    }
+    si (o.scaena)
+    {
+        redde _scaenam_currere(&o);
     }
     si (o.mensura)
     {
