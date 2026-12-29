@@ -231,6 +231,7 @@ _sectio_limax (
         }
         CREDO_VERUM(l->adest);
         q->corpus.locus     = stereometria_vector(l->x, l->y, l->z);
+        q->corpus.vestigium = -I;            /* longe positus: ubique quaere */
         q->corpus.impulsus  = modus ? 1.0f : 0.0f;
         _gradus(r);
         CREDO_VERUM((q->res & (modus ? HARENA_CIRCUS_LIMACEM

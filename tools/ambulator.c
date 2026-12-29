@@ -2633,6 +2633,8 @@ _visorem_gradui (
     q.iactuum            = &cursus->constitutio.iactuum;
     q.pugnae             = mores;
     q.modi[TELUM_GLANS]  = cursus->possessiones.artes.nodi[ZEPHYRUM];
+    q.modi[TELUM_ARCUS]  =
+        cursus->possessiones.artes.nodi[ARTES_ARCUS(ZEPHYRUM)];
     ambulator_visor_gradui(&cursus->visor, &q, pugna, PUGNA_DT);
 }
 
