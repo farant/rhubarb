@@ -1454,8 +1454,8 @@ _tactus_computare (
             m->opus.activae[opus->initium + i]];
          constans FormaStatus* a        = &m->formae[j->forma_a];
          constans FormaStatus* b        = &m->formae[j->forma_b];
-                 CorporaForma  forma_a  = _forma(m, a);
-                 CorporaForma  forma_b  = _forma(m, b);
+                 CorporaForma  forma_a;
+                 CorporaForma  forma_b;
                  CorporaSitus  situs_a;
                  CorporaSitus  situs_b;
 
@@ -1468,6 +1468,8 @@ _tactus_computare (
                 magnitudo(exitus[i].tactus));
             perge;
         }
+        forma_a = _forma(m, a);
+        forma_b = _forma(m, b);
         situs_a = _situs_corporis(&m->corpora[j->corpus_a]);
         situs_a = _situs_formae(&situs_a, a);
         situs_b = _situs_corporis(&m->corpora[j->corpus_b]);

@@ -10,6 +10,7 @@
  */
 
 #include "corpora_tactus.h"
+#include "corpora_quaterna_interna.h"
 #include "corpora_tactus_interna.h"
 #include "corpora_vector_interna.h"
 
@@ -54,14 +55,23 @@ nomen structura {
                    i32 numerus;
 } Fructus;
 
+/* vectores multi, coordinatis seiunctis, ut quaterni computentur:
+ * post ultimum quaternio imperfectus ultimo repetito impletur */
+#define ACIES_MAXIMA         XCII    /* costae, ad IV auctae */
+
+nomen structura {
+    f32 x[ACIES_MAXIMA];
+    f32 y[ACIES_MAXIMA];
+    f32 z[ACIES_MAXIMA];
+} Acies;
+
 /* convexum in spatio basis */
 nomen structura {
-       constans CorporaConvexum* forma;
-    constans StereometriaVector* anguli;    /* formae, aut loci */
-             StereometriaVector  loci[CORPORA_ANGULI_MAXIMI];
-             StereometriaVector  normales[CORPORA_FACIES_MAXIMAE];
-                            f32  distantiae[CORPORA_FACIES_MAXIMAE];
-             StereometriaVector  medium;
+    constans CorporaConvexum* forma;
+                       Acies  anguli;
+                       Acies  normales;
+                         f32  distantiae[CORPORA_FACIES_MAXIMAE];
+          StereometriaVector  medium;
 } Solidum;
 
 /* quantum testis duo (anguli alterius solidi) supra facies stent */
@@ -85,6 +95,200 @@ _artare (
     f32 t)
 {
     redde t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+}
+
+interior StereometriaVector
+_ex_acie (
+    constans Acies* a,
+               i32  i)
+{
+    redde _vector(a->x[i], a->y[i], a->z[i]);
+}
+
+interior vacuum
+_aciem_implere (
+    Acies* a,
+      i32  numerus)
+{
+    i32 i;
+
+    per (i = numerus; (i & III) != ZEPHYRUM; i++)
+    {
+        a->x[i]  = a->x[numerus - I];
+        a->y[i]  = a->y[numerus - I];
+        a->z[i]  = a->z[numerus - I];
+    }
+}
+
+/* index primus in quo bitum stat; @signa non ZEPHYRUM */
+interior i32
+_bitum_primum (
+    i32 signa)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; (signa & I) == ZEPHYRUM; k++)
+    {
+        signa >>= I;
+    }
+    redde k;
+}
+
+/* fructus[i] = v . a[i]; quaterni pleni scribuntur */
+interior vacuum
+_producta (
+         constans Acies* a,
+     StereometriaVector  v,
+                    i32  numerus,
+                    f32* fructus)
+{
+    Quaterna x = QUATERNA_OMNIA(v.x);
+    Quaterna y = QUATERNA_OMNIA(v.y);
+    Quaterna z = QUATERNA_OMNIA(v.z);
+         i32 i;
+
+    per (i = ZEPHYRUM; i < numerus; i += IV)
+    {
+        QUATERNA_SCRIBERE(fructus + i, QUATERNA_PRODUCTUM(x, y, z,
+            QUATERNA_LEGERE(a->x + i), QUATERNA_LEGERE(a->y + i),
+            QUATERNA_LEGERE(a->z + i)));
+    }
+}
+
+interior f32
+_minimum_quaternum (
+    Quaterna q)
+{
+    f32 m[IV];
+    f32 a;
+    f32 b;
+
+    QUATERNA_SCRIBERE(m, q);
+    a  = m[ZEPHYRUM] < m[I] ? m[ZEPHYRUM] : m[I];
+    b  = m[II] < m[III] ? m[II] : m[III];
+    redde a < b ? a : b;
+}
+
+/* index primus ubi @valor stat (+0 et -0 pares) */
+interior i32
+_valorem_invenire (
+    constans f32* valores,
+             i32  numerus,
+             f32  valor)
+{
+    Quaterna q = QUATERNA_OMNIA(valor);
+         i32 i;
+
+    per (i = ZEPHYRUM; i < numerus; i += IV)
+    {
+        i32 signa = QUATERNA_PARIA(QUATERNA_LEGERE(valores + i), q);
+
+        si (signa != ZEPHYRUM)
+        {
+            redde i + _bitum_primum(signa);
+        }
+    }
+    redde ZEPHYRUM;
+}
+
+/* minimum inter producta v . a[i]; *index: primus qui id tenet */
+interior f32
+_productum_minimum (
+         constans Acies* a,
+     StereometriaVector  v,
+                    i32  numerus,
+                    i32* index)
+{
+         f32 producta[ACIES_MAXIMA];
+    Quaterna minima;
+         i32 i;
+
+    _producta(a, v, numerus, producta);
+    minima = QUATERNA_LEGERE(producta);
+    per (i = IV; i < numerus; i += IV)
+    {
+        minima = QUATERNA_MINIMA(QUATERNA_LEGERE(producta + i), minima);
+    }
+    *index = _valorem_invenire(producta, numerus,
+        _minimum_quaternum(minima));
+    redde producta[*index];
+}
+
+/* minimum solum, sine tabula */
+interior f32
+_productum_minimum_solum (
+         constans Acies* a,
+     StereometriaVector  v,
+                    i32  numerus)
+{
+    Quaterna x       = QUATERNA_OMNIA(v.x);
+    Quaterna y       = QUATERNA_OMNIA(v.y);
+    Quaterna z       = QUATERNA_OMNIA(v.z);
+    Quaterna minima  = QUATERNA_PRODUCTUM(x, y, z,
+        QUATERNA_LEGERE(a->x), QUATERNA_LEGERE(a->y),
+        QUATERNA_LEGERE(a->z));
+         f32 minimum;
+         i32 i;
+
+    per (i = IV; i < numerus; i += IV)
+    {
+        minima = QUATERNA_MINIMA(QUATERNA_PRODUCTUM(x, y, z,
+            QUATERNA_LEGERE(a->x + i), QUATERNA_LEGERE(a->y + i),
+            QUATERNA_LEGERE(a->z + i)), minima);
+    }
+    minimum = _minimum_quaternum(minima);
+    si (minimum == 0.0f)
+    {
+        /* +0 aut -0: primum valet, ut cum indice */
+        minimum = _productum_minimum(a, v, numerus, &i);
+    }
+    redde minimum;
+}
+
+/* ut _vertere pro omnibus, terminis eodem ordine */
+interior vacuum
+_aciem_vertere (
+           constans Acies* a,
+    StereometriaQuaternio  q,
+                      i32  numerus,
+                    Acies* fructus)
+{
+    Quaterna q_x  = QUATERNA_OMNIA(q.x);
+    Quaterna q_y  = QUATERNA_OMNIA(q.y);
+    Quaterna q_z  = QUATERNA_OMNIA(q.z);
+    Quaterna q_w  = QUATERNA_OMNIA(q.w);
+    Quaterna duo  = QUATERNA_OMNIA(2.0f);
+         i32 i;
+
+#define CRUCIS_PARS(a_y, a_z, b_y, b_z) \
+    QUATERNA_SUBTRAHERE(QUATERNA_MULTIPLICARE(a_y, b_z), \
+        QUATERNA_MULTIPLICARE(a_z, b_y))
+#define VERSI_PARS(v, t, crux) \
+    QUATERNA_ADDERE(QUATERNA_ADDERE(v, QUATERNA_MULTIPLICARE(t, q_w)), \
+        crux)
+
+    per (i = ZEPHYRUM; i < numerus; i += IV)
+    {
+        Quaterna x    = QUATERNA_LEGERE(a->x + i);
+        Quaterna y    = QUATERNA_LEGERE(a->y + i);
+        Quaterna z    = QUATERNA_LEGERE(a->z + i);
+        Quaterna t_x  = QUATERNA_MULTIPLICARE(CRUCIS_PARS(q_y, q_z, y,
+            z), duo);
+        Quaterna t_y  = QUATERNA_MULTIPLICARE(CRUCIS_PARS(q_z, q_x, z,
+            x), duo);
+        Quaterna t_z  = QUATERNA_MULTIPLICARE(CRUCIS_PARS(q_x, q_y, x,
+            y), duo);
+
+        QUATERNA_SCRIBERE(fructus->x + i, VERSI_PARS(x, t_x,
+            CRUCIS_PARS(q_y, q_z, t_y, t_z)));
+        QUATERNA_SCRIBERE(fructus->y + i, VERSI_PARS(y, t_y,
+            CRUCIS_PARS(q_z, q_x, t_z, t_x)));
+        QUATERNA_SCRIBERE(fructus->z + i, VERSI_PARS(z, t_z,
+            CRUCIS_PARS(q_x, q_y, t_x, t_y)));
+    }
+
+#undef CRUCIS_PARS
+#undef VERSI_PARS
 }
 
 /* vector unitarius ad @u rectus, certus */
@@ -857,24 +1061,32 @@ _solidum_parare (
        constans CorporaSitus* situs,    /* NIHIL: basis ipsa */
                      Solidum* s)
 {
-    i32 i;
+     Acies  proprii;
+     Acies* p        = situs ? &proprii : &s->anguli;
+       i32  numerus  = c->angulorum;
+       i32  i;
 
     s->forma   = c;
-    s->anguli  = c->anguli;
     s->medium  = c->medium;
+    per (i = ZEPHYRUM; i < numerus; i++)
+    {
+        p->x[i]  = c->anguli[i].x;
+        p->y[i]  = c->anguli[i].y;
+        p->z[i]  = c->anguli[i].z;
+    }
+    _aciem_implere(p, numerus);
     si (!situs)
     {
         redde;
     }
-    s->anguli = s->loci;
-    s->medium = corpora_situs_punctum(situs, c->medium);
-    per (i = ZEPHYRUM; i < c->angulorum; i++)
+    s->medium = _addere(_vertere(situs->versio, c->medium),
+        situs->positio);
+    _aciem_vertere(p, situs->versio, numerus, &s->anguli);
+    per (i = ZEPHYRUM; i < numerus || (i & III) != ZEPHYRUM; i++)
     {
-        StereometriaVector p = _vertere(situs->versio, c->anguli[i]);
-
-        s->loci[i].x = p.x + situs->positio.x;
-        s->loci[i].y = p.y + situs->positio.y;
-        s->loci[i].z = p.z + situs->positio.z;
+        s->anguli.x[i]  += situs->positio.x;
+        s->anguli.y[i]  += situs->positio.y;
+        s->anguli.z[i]  += situs->positio.z;
     }
 }
 
@@ -885,13 +1097,54 @@ _faciem_parare (
                       i32  i)
 {
     constans CorporaFacies* facies = &s->forma->facies[i];
+        StereometriaVector  n      = facies->normalis;
 
-    s->normales[i]    = facies->normalis;
-    s->distantiae[i]  = facies->distantia;
+    s->distantiae[i] = facies->distantia;
     si (situs)
     {
-        s->normales[i]    = _vertere(situs->versio, facies->normalis);
-        s->distantiae[i]  += _productum(s->normales[i], situs->positio);
+        n                 = _vertere(situs->versio, n);
+        s->distantiae[i]  += _productum(n, situs->positio);
+    }
+    s->normales.x[i]  = n.x;
+    s->normales.y[i]  = n.y;
+    s->normales.z[i]  = n.z;
+}
+
+/* omnes simul: idem ac _faciem_parare singulis */
+interior vacuum
+_facies_parare (
+    constans CorporaSitus* situs,
+                  Solidum* s)
+{
+     Acies  propriae;
+     Acies* p        = situs ? &propriae : &s->normales;
+       i32  numerus  = s->forma->facierum;
+       i32  i;
+
+    per (i = ZEPHYRUM; i < numerus; i++)
+    {
+        constans CorporaFacies* facies = &s->forma->facies[i];
+
+        p->x[i]           = facies->normalis.x;
+        p->y[i]           = facies->normalis.y;
+        p->z[i]           = facies->normalis.z;
+        s->distantiae[i]  = facies->distantia;
+    }
+    _aciem_implere(p, numerus);
+    per (i = numerus; (i & III) != ZEPHYRUM; i++)
+    {
+        s->distantiae[i] = s->distantiae[numerus - I];
+    }
+    si (situs)
+    {
+        f32 altitudines[CORPORA_FACIES_MAXIMAE];
+
+        _aciem_vertere(p, situs->versio, numerus, &s->normales);
+        _producta(&s->normales, situs->positio, numerus, altitudines);
+        per (i = ZEPHYRUM; i < numerus; i++)
+        {
+            s->distantiae[i] += altitudines[i];
+        }
     }
 }
 
@@ -900,15 +1153,10 @@ _costa (
     constans Solidum* s,
                  i32  i)
 {
-          constans CorporaCosta* c = &s->forma->costae[i];
-    constans StereometriaVector* a = &s->anguli[c->a];
-    constans StereometriaVector* b = &s->anguli[c->b];
-             StereometriaVector  e;
+    constans CorporaCosta* c = &s->forma->costae[i];
 
-    e.x = b->x - a->x;
-    e.y = b->y - a->y;
-    e.z = b->z - a->z;
-    redde e;
+    redde _subtrahere(_ex_acie(&s->anguli, (i32)c->b),
+        _ex_acie(&s->anguli, (i32)c->a));
 }
 
 /* quantum @alterum supra faciem @i stet; *infimus: angulus eius
@@ -920,25 +1168,42 @@ _separatio_faciei (
     constans Solidum* alterum,
                  i32* infimus)
 {
-    constans StereometriaVector* n        = &s->normales[i];
-    constans StereometriaVector* p        = alterum->anguli;
-                            i32  numerus  = alterum->forma->angulorum;
-                            f32  minimum;
-                            i32  k;
+    redde _productum_minimum(&alterum->anguli, _ex_acie(&s->normales,
+        i), alterum->forma->angulorum, infimus) - s->distantiae[i];
+}
 
-    *infimus  = ZEPHYRUM;
-    minimum   = _productum(*n, p[ZEPHYRUM]);
-    per (k = I; k < numerus; k++)
+/* axis costarum i (A) et k (B) quarum arcus se secant, unitaria ab A ad
+ * B, et separatio. FALSUM: fere parallelae */
+interior b32
+_axis_costarum (
+               constans Solidum* a,
+                            i32  i,
+    constans StereometriaVector* e,       /* costa i */
+               constans Solidum* b,
+                            i32  k,
+    constans StereometriaVector* g,       /* costa k */
+             StereometriaVector* axis,
+                            f32* separatio)
+{
+    StereometriaVector p    = _ex_acie(&a->anguli,
+        (i32)a->forma->costae[i].a);
+    StereometriaVector m    = _crux(*e, *g);
+                   f32 m_m  = _productum(m, m);
+
+    si (m_m <= COSTAE_PARALLELAE * _productum(*e, *e)
+        * _productum(*g, *g))
     {
-        f32 d = _productum(*n, p[k]);
-
-        si (d < minimum)
-        {
-            minimum   = d;
-            *infimus  = k;
-        }
+        redde FALSUM;
     }
-    redde minimum - s->distantiae[i];
+    m = _scalare(m, 1.0f / (f32)sqrt((f64)m_m));
+    si (_productum(m, _subtrahere(p, a->medium)) < 0.0f)
+    {
+        m = _scalare(m, -1.0f);
+    }
+    *axis       = m;
+    *separatio  = _productum(m, _subtrahere(_ex_acie(&b->anguli,
+        (i32)b->forma->costae[k].a), p));
+    redde VERUM;
 }
 
 /* costae i (A) et k (B) faciem summae Minkowskianae faciunt si arcus
@@ -957,50 +1222,82 @@ _separatio_costarum (
 {
           constans CorporaCosta* p = &a->forma->costae[i];
           constans CorporaCosta* q = &b->forma->costae[k];
-             StereometriaVector  m;
                             f32  q_prima;
                             f32  q_altera;
                             f32  p_prima;
                             f32  p_altera;
-                            f32  m_m;
 
-    q_prima   = _productum(b->normales[q->facies[ZEPHYRUM]], *e);
-    q_altera  = _productum(b->normales[q->facies[I]], *e);
+    q_prima = _productum(_ex_acie(&b->normales,
+        (i32)q->facies[ZEPHYRUM]), *e);
+    q_altera = _productum(_ex_acie(&b->normales,
+        (i32)q->facies[I]), *e);
     si (!(q_prima * q_altera < 0.0f))
     {
         redde FALSUM;
     }
-    p_prima   = _productum(a->normales[p->facies[ZEPHYRUM]], *g);
-    p_altera  = _productum(a->normales[p->facies[I]], *g);
+    p_prima = _productum(_ex_acie(&a->normales,
+        (i32)p->facies[ZEPHYRUM]), *g);
+    p_altera = _productum(_ex_acie(&a->normales,
+        (i32)p->facies[I]), *g);
     si (!(p_prima * p_altera < 0.0f) || !(q_prima * p_altera < 0.0f))
     {
         redde FALSUM;
     }
-    m    = _crux(*e, *g);
-    m_m  = _productum(m, m);
-    si (m_m <= COSTAE_PARALLELAE * _productum(*e, *e)
-        * _productum(*g, *g))
-    {
-        redde FALSUM;
-    }
-    m = _scalare(m, 1.0f / (f32)sqrt((f64)m_m));
-    si (_productum(m, _subtrahere(
-        a->anguli[p->a], a->medium)) < 0.0f)
-    {
-        m = _scalare(m, -1.0f);
-    }
-    *axis       = m;
-    *separatio  = _productum(m, _subtrahere(
-        b->anguli[q->a], a->anguli[p->a]));
-    redde VERUM;
+    redde _axis_costarum(a, i, e, b, k, g, axis, separatio);
 }
 
 /* costae quae axem optimum dare possunt */
 nomen structura {
-    StereometriaVector vectores[CORPORA_COSTAE_MAXIMAE];
-                    i8 costae[CORPORA_COSTAE_MAXIMAE];
-                   i32 numerus;
+    Acies vectores;
+    Acies primae;      /* normales facierum costae */
+    Acies alterae;
+       i8 costae[CORPORA_COSTAE_MAXIMAE + I];
+      i32 numerus;
 } Electae;
+
+/* quantum @testis supra facies omnes stet; Redde: maximum */
+interior f32
+_limites_ponere (
+      constans Solidum* s,
+    StereometriaVector  testis,
+                   f32* limites)
+{
+    constans Acies* n        = &s->normales;
+          Quaterna  x        = QUATERNA_OMNIA(testis.x);
+          Quaterna  y        = QUATERNA_OMNIA(testis.y);
+          Quaterna  z        = QUATERNA_OMNIA(testis.z);
+          Quaterna  maxima   = QUATERNA_OMNIA(-MARGO_MAXIMA);
+               i32  numerus  = s->forma->facierum;
+               f32  m[IV];
+               i32  i;
+
+    per (i = ZEPHYRUM; i < numerus; i += IV)
+    {
+        Quaterna q = QUATERNA_SUBTRAHERE(QUATERNA_PRODUCTUM(
+            QUATERNA_LEGERE(n->x + i), QUATERNA_LEGERE(n->y + i),
+            QUATERNA_LEGERE(n->z + i), x, y, z),
+            QUATERNA_LEGERE(s->distantiae + i));
+
+        QUATERNA_SCRIBERE(limites + i, q);
+        maxima = QUATERNA_MAXIMA(q, maxima);
+    }
+    QUATERNA_SCRIBERE(m, maxima);
+    m[ZEPHYRUM]  = m[ZEPHYRUM] > m[I] ? m[ZEPHYRUM] : m[I];
+    m[II]        = m[II] > m[III] ? m[II] : m[III];
+    redde m[ZEPHYRUM] > m[II] ? m[ZEPHYRUM] : m[II];
+}
+
+/* separatio faciei, ut _separatio_faciei sine angulo */
+interior f32
+_separatio_sola (
+    constans Solidum* s,
+                 i32  i,
+    constans Solidum* alterum)
+{
+    redde _productum_minimum_solum(&alterum->anguli,
+        _ex_acie(&s->normales, i), alterum->forma->angulorum)
+        - s->distantiae[i];
+}
 
 /* Facies cuius separatio maxima est (prima inter pares).
  *
@@ -1015,58 +1312,50 @@ _facies_iudicare (
              Limites* limites,
             Iudicium* optima)
 {
-    constans StereometriaVector* testis;
-             StereometriaVector  ad;
-                            f32  separatio;
-                            f32  minimum;
-                            i32  numerus = s->forma->facierum;
-                            i32  infimus;
-                            i32  i;
+    f32 maximus;
+    f32 separatio;
+    i32 numerus = s->forma->facierum;
+    i32 infimus;
+    i32 i;
+    i32 k;
 
     /* testis primus: angulus alterius ad medium huius versus */
-    ad       = _subtrahere(alterum->medium, s->medium);
-    infimus  = ZEPHYRUM;
-    minimum  = _productum(ad, alterum->anguli[ZEPHYRUM]);
-    per (i = I; i < alterum->forma->angulorum; i++)
-    {
-        separatio = _productum(ad, alterum->anguli[i]);
-        si (separatio < minimum)
-        {
-            minimum = separatio;
-            infimus = i;
-        }
-    }
-    testis         = &alterum->anguli[infimus];
-    optima->index  = ZEPHYRUM;
-    per (i = ZEPHYRUM; i < numerus; i++)
-    {
-        limites->primi[i] = _productum(s->normales[i], *testis)
-            - s->distantiae[i];
-        si (limites->primi[i] > limites->primi[optima->index])
-        {
-            optima->index = i;
-        }
-    }
+    _productum_minimum(&alterum->anguli, _subtrahere(alterum->medium,
+        s->medium), alterum->forma->angulorum, &infimus);
+    maximus = _limites_ponere(s, _ex_acie(&alterum->anguli, infimus),
+        limites->primi);
+    optima->index = _valorem_invenire(limites->primi, numerus, maximus);
     optima->separatio = _separatio_faciei(s, optima->index, alterum,
         &infimus);
-    testis = &alterum->anguli[infimus];
-    per (i = ZEPHYRUM; i < numerus; i++)
+    _limites_ponere(s, _ex_acie(&alterum->anguli, infimus),
+        limites->alterius);
+    per (i = ZEPHYRUM; i < numerus; i += IV)
     {
-        f32 limes = _productum(s->normales[i], *testis)
-            - s->distantiae[i];
+        Quaterna limen = QUATERNA_OMNIA(optima->separatio);
+             i32 signa;
 
-        limites->alterius[i] = limes;
-        limes = limites->primi[i] < limes ? limites->primi[i] : limes;
-        si (!tarde && limes < optima->separatio)
+        /* limes utriusque testis; quaterni toti fere semper cadunt */
+        signa = QUATERNA_MINORA(QUATERNA_MINIMA(
+            QUATERNA_LEGERE(limites->primi + i),
+            QUATERNA_LEGERE(limites->alterius + i)), limen);
+        signa = tarde ? XV : ~signa & XV;
+        per (k = i; signa != ZEPHYRUM && k < numerus; k++)
         {
-            perge;
-        }
-        separatio = _separatio_faciei(s, i, alterum, &infimus);
-        si (   separatio > optima->separatio
-            || (separatio >= optima->separatio && i < optima->index))
-        {
-            optima->separatio  = separatio;
-            optima->index      = i;
+            b32 petenda = (signa & I) != ZEPHYRUM;
+
+            signa >>= I;
+            si (!petenda)
+            {
+                perge;
+            }
+            separatio = _separatio_sola(s, k, alterum);
+            si (   separatio > optima->separatio
+                || (separatio >= optima->separatio
+                && k < optima->index))
+            {
+                optima->separatio  = separatio;
+                optima->index      = k;
+            }
         }
     }
 }
@@ -1081,23 +1370,112 @@ _costas_eligere (
                  f32  limen,
              Electae* electae)
 {
+          i8 infra[CORPORA_FACIES_MAXIMAE];
+    Quaterna limina;
+         i32 numerus = s->forma->facierum;
+    i32 n;
     i32 i;
 
-    electae->numerus = ZEPHYRUM;
-    per (i = ZEPHYRUM; i < s->forma->costarum; i++)
+    limina = QUATERNA_OMNIA(limen);
+    per (i = ZEPHYRUM; i < numerus; i += IV)
+    {
+        i32 primi     = QUATERNA_MINORA(QUATERNA_LEGERE(limites->primi
+            + i), limina);
+        i32 alterius  = QUATERNA_MINORA(QUATERNA_LEGERE(
+            limites->alterius + i), limina);
+
+        /* bitum I: infra limitem primum; bitum II: infra alterum */
+        per (n = ZEPHYRUM; n < IV; n++)
+        {
+            infra[i + n] = (i8)(((primi >> n) & I)
+                | (((alterius >> n) & I) << I));
+        }
+    }
+    /* sine ramis: utra costa cadat praevideri non potest */
+    n        = ZEPHYRUM;
+    numerus  = s->forma->costarum;
+    per (i = ZEPHYRUM; i < numerus; i++)
     {
         constans i8* facies = s->forma->costae[i].facies;
 
-        si (   (limites->primi[facies[ZEPHYRUM]] < limen
-            && limites->primi[facies[I]] < limen)
-            || (limites->alterius[facies[ZEPHYRUM]] < limen
-            && limites->alterius[facies[I]] < limen))
-        {
-            perge;
-        }
-        electae->costae[electae->numerus]    = (i8)i;
-        electae->vectores[electae->numerus]  = _costa(s, i);
-        electae->numerus++;
+        electae->costae[n]  = (i8)i;
+        n                   += (i32)((infra[facies[ZEPHYRUM]]
+            & infra[facies[I]]) == ZEPHYRUM);
+    }
+    electae->numerus = n;
+    per (i = ZEPHYRUM; i < n; i++)
+    {
+              constans i8* facies;
+        StereometriaVector e = _costa(s, (i32)electae->costae[i]);
+
+        facies = s->forma->costae[electae->costae[i]].facies;
+        electae->vectores.x[i]  = e.x;
+        electae->vectores.y[i]  = e.y;
+        electae->vectores.z[i]  = e.z;
+        electae->primae.x[i]    = s->normales.x[facies[ZEPHYRUM]];
+        electae->primae.y[i]    = s->normales.y[facies[ZEPHYRUM]];
+        electae->primae.z[i]    = s->normales.z[facies[ZEPHYRUM]];
+        electae->alterae.x[i]   = s->normales.x[facies[I]];
+        electae->alterae.y[i]   = s->normales.y[facies[I]];
+        electae->alterae.z[i]   = s->normales.z[facies[I]];
+    }
+    si (n > ZEPHYRUM)
+    {
+        _aciem_implere(&electae->vectores, n);
+        _aciem_implere(&electae->primae, n);
+        _aciem_implere(&electae->alterae, n);
+    }
+}
+
+/* costa @i ex A contra omnes electas ex B: bitum k (IV per signum)
+ * dicit arcus se secare (conditiones _separatio_costarum, simul et
+ * sine ramis) */
+interior vacuum
+_arcus_conferre (
+    constans Electae* a,
+                 i32  i,
+    constans Electae* b,
+                  i8* signa)
+{
+    StereometriaVector e       = _ex_acie(&a->vectores, i);
+    StereometriaVector prima   = _ex_acie(&a->primae, i);
+    StereometriaVector altera  = _ex_acie(&a->alterae, i);
+    Quaterna e_x       = QUATERNA_OMNIA(e.x);
+    Quaterna e_y       = QUATERNA_OMNIA(e.y);
+    Quaterna e_z       = QUATERNA_OMNIA(e.z);
+    Quaterna prima_x   = QUATERNA_OMNIA(prima.x);
+    Quaterna prima_y   = QUATERNA_OMNIA(prima.y);
+    Quaterna prima_z   = QUATERNA_OMNIA(prima.z);
+    Quaterna altera_x  = QUATERNA_OMNIA(altera.x);
+    Quaterna altera_y  = QUATERNA_OMNIA(altera.y);
+    Quaterna altera_z  = QUATERNA_OMNIA(altera.z);
+    Quaterna nihil     = QUATERNA_OMNIA(0.0f);
+         i32 k;
+
+    per (k = ZEPHYRUM; k < b->numerus; k += IV)
+    {
+        Quaterna g_x       = QUATERNA_LEGERE(b->vectores.x + k);
+        Quaterna g_y       = QUATERNA_LEGERE(b->vectores.y + k);
+        Quaterna g_z       = QUATERNA_LEGERE(b->vectores.z + k);
+        Quaterna q_prima   = QUATERNA_PRODUCTUM(
+            QUATERNA_LEGERE(b->primae.x + k),
+            QUATERNA_LEGERE(b->primae.y + k),
+            QUATERNA_LEGERE(b->primae.z + k), e_x, e_y, e_z);
+        Quaterna q_altera  = QUATERNA_PRODUCTUM(
+            QUATERNA_LEGERE(b->alterae.x + k),
+            QUATERNA_LEGERE(b->alterae.y + k),
+            QUATERNA_LEGERE(b->alterae.z + k), e_x, e_y, e_z);
+        Quaterna p_prima   = QUATERNA_PRODUCTUM(prima_x, prima_y,
+            prima_z, g_x, g_y, g_z);
+        Quaterna p_altera  = QUATERNA_PRODUCTUM(altera_x, altera_y,
+            altera_z, g_x, g_y, g_z);
+
+        signa[k >> II] = (i8)(QUATERNA_MINORA(QUATERNA_MULTIPLICARE(
+            q_prima, q_altera), nihil)
+            & QUATERNA_MINORA(QUATERNA_MULTIPLICARE(p_prima, p_altera),
+            nihil)
+            & QUATERNA_MINORA(QUATERNA_MULTIPLICARE(q_prima, p_altera),
+            nihil));
     }
 }
 
@@ -1126,7 +1504,7 @@ _facies_incidere (
     constans CorporaConvexum* c = s->forma;
     constans CorporaConvexum* g = alterum->forma;
       constans CorporaFacies* incidens;
-          StereometriaVector  n = s->normales[basis];
+          StereometriaVector  n = _ex_acie(&s->normales, basis);
                      Incisus  tabulae[II][ANGULI_INCISI];
                          i32  numerus;
                          i32  hic;
@@ -1134,22 +1512,14 @@ _facies_incidere (
                          i32  i;
                          i32  k;
 
-    index = ZEPHYRUM;
-    per (i = I; i < g->facierum; i++)
-    {
-        si (_productum(n, alterum->normales[i])
-            < _productum(n, alterum->normales[index]))
-        {
-            index = i;
-        }
-    }
+    _productum_minimum(&alterum->normales, n, g->facierum, &index);
     incidens  = &g->facies[index];
     numerus   = (i32)incidens->numerus;
     hic       = ZEPHYRUM;
     per (i = ZEPHYRUM; i < numerus; i++)
     {
-        tabulae[ZEPHYRUM][i].locus    =
-            alterum->anguli[g->orae[incidens->initium + i]];
+        tabulae[ZEPHYRUM][i].locus    = _ex_acie(&alterum->anguli,
+            (i32)g->orae[incidens->initium + i]);
         tabulae[ZEPHYRUM][i].intrans  = i == ZEPHYRUM ? numerus - I
             : i - I;
         tabulae[ZEPHYRUM][i].exiens   = i;
@@ -1164,7 +1534,12 @@ _facies_incidere (
                      f32  a;
                      i32  novi;
 
-        m     = _lateris_normalis(s->anguli, c, basis, k, n, &initium);
+        initium  = _ex_acie(&s->anguli, (i32)c->orae[
+            c->facies[basis].initium + k]);
+        m = _crux(_subtrahere(_ex_acie(&s->anguli, (i32)c->orae[
+            c->facies[basis].initium
+            + (k + I == (i32)c->facies[basis].numerus ? ZEPHYRUM
+            : k + I)]), initium), n);
         novi  = ZEPHYRUM;
         a     = _productum(m, _subtrahere(
             prius[ZEPHYRUM].locus, initium));
@@ -1224,16 +1599,8 @@ _facies_incidere (
         {
             redde FALSUM;
         }
-        extremus = ZEPHYRUM;
-        per (i = I; i < g->angulorum; i++)
-        {
-            si (_productum(n, alterum->anguli[i])
-                < _productum(n, alterum->anguli[extremus]))
-            {
-                extremus = i;
-            }
-        }
-        _punctum_ponere(f, _secundum(alterum->anguli[extremus], n,
+        _productum_minimum(&alterum->anguli, n, g->angulorum, &extremus);
+        _punctum_ponere(f, _secundum(_ex_acie(&alterum->anguli, extremus), n,
             separatio * -0.5f), separatio, VESTIGIUM_EXTREMUS
             | (genus == VESTIGIUM_FACIES_B ? (I << XX) : ZEPHYRUM)
             | (basis << VIII) | extremus);
@@ -1330,19 +1697,19 @@ _axem_exsequi (
 
     si (electa.axis == CORPORA_AXIS_FACIES_A)
     {
-        f->normalis = a->normales[electa.a];
+        f->normalis = _ex_acie(&a->normales, electa.a);
         redde _facies_incidere(a, electa.a, b, separatio, margo,
             VESTIGIUM_FACIES_A, ultima, f);
     }
     si (electa.axis == CORPORA_AXIS_FACIES_B)
     {
-        f->normalis = _scalare(b->normales[electa.a],
+        f->normalis = _scalare(_ex_acie(&b->normales, electa.a),
             -1.0f);
         redde _facies_incidere(b, electa.a, a, separatio, margo,
             VESTIGIUM_FACIES_B, ultima, f);
     }
-    p = a->anguli[a->forma->costae[electa.a].a];
-    q = b->anguli[b->forma->costae[electa.b].a];
+    p = _ex_acie(&a->anguli, (i32)a->forma->costae[electa.a].a);
+    q = _ex_acie(&b->anguli, (i32)b->forma->costae[electa.b].a);
     e = _costa(a, electa.a);
     g = _costa(b, electa.b);
     _segmenta_proxima(p, e, q, g, &s, &t);
@@ -1382,6 +1749,7 @@ _convexa (
                  Limites limites_b;
                  Electae electae_a;
                  Electae electae_b;
+                      i8 signa[ACIES_MAXIMA / IV];
     CorporaTactusMemoria optima;
       StereometriaVector axis;
       StereometriaVector axis_prior;
@@ -1409,10 +1777,7 @@ _convexa (
     {
         redde;    /* idem axis adhuc separat */
     }
-    per (i = ZEPHYRUM; i < forma_a->facierum; i++)
-    {
-        _faciem_parare(NIHIL, &a, i);
-    }
+    _facies_parare(NIHIL, &a);
     _facies_iudicare(&a, &b, tarde, &limites_a, &facies_a);
     si (facies_a.separatio > margo)
     {
@@ -1420,10 +1785,7 @@ _convexa (
             ZEPHYRUM);
         redde;
     }
-    per (i = ZEPHYRUM; i < forma_b->facierum; i++)
-    {
-        _faciem_parare(relativus, &b, i);
-    }
+    _facies_parare(relativus, &b);
     _facies_iudicare(&b, &a, tarde, &limites_b, &facies_b);
     si (facies_b.separatio > margo)
     {
@@ -1445,13 +1807,27 @@ _convexa (
         &electae_b);
     per (i = ZEPHYRUM; i < electae_a.numerus; i++)
     {
+        StereometriaVector e = _ex_acie(&electae_a.vectores, i);
+
+        _arcus_conferre(&electae_a, i, &electae_b, signa);
         per (k = ZEPHYRUM; k < electae_b.numerus; k++)
         {
+            StereometriaVector g;
             StereometriaVector m;
 
-            si (   _separatio_costarum(&a, (i32)electae_a.costae[i],
-                &electae_a.vectores[i], &b, (i32)electae_b.costae[k],
-                &electae_b.vectores[k], &m, &separatio)
+            si (signa[k >> II] == ZEPHYRUM)
+            {
+                k |= III;    /* quaternio totus cadit */
+                perge;
+            }
+            si ((((i32)signa[k >> II] >> (k & III)) & I) == ZEPHYRUM
+                || k >= electae_b.numerus)
+            {
+                perge;
+            }
+            g = _ex_acie(&electae_b.vectores, k);
+            si (   _axis_costarum(&a, (i32)electae_a.costae[i], &e, &b,
+                (i32)electae_b.costae[k], &g, &m, &separatio)
                 && separatio > costarum)
             {
                 costarum  = separatio;
@@ -1829,21 +2205,16 @@ corpora_tactus_separatio (
     relativus = corpora_situs_relativus(situs_a, situs_b);
     _solidum_parare(forma_a->convexum, NIHIL, &a);
     _solidum_parare(forma_b->convexum, &relativus, &b);
-    per (i = ZEPHYRUM; i < a.forma->facierum; i++)
-    {
-        _faciem_parare(NIHIL, &a, i);
-    }
-    per (i = ZEPHYRUM; i < b.forma->facierum; i++)
-    {
-        _faciem_parare(&relativus, &b, i);
-    }
+    _facies_parare(NIHIL, &a);
+    _facies_parare(&relativus, &b);
     _facies_iudicare(&a, &b, FALSUM, &limites, &facies_a);
     _facies_iudicare(&b, &a, FALSUM, &limites, &facies_b);
-    n       = a.normales[facies_a.index];
+    n       = _ex_acie(&a.normales, facies_a.index);
     maxima  = facies_a.separatio;
     si (facies_b.separatio > maxima)
     {
-        n       = _scalare(b.normales[facies_b.index], -1.0f);
+        n       = _scalare(_ex_acie(&b.normales, facies_b.index),
+            -1.0f);
         maxima  = facies_b.separatio;
     }
     per (i = ZEPHYRUM; i < a.forma->costarum; i++)

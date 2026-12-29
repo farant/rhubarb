@@ -43,3 +43,19 @@
 - Two capsules whose centre lines almost cross got a direction that was
   slightly off (1 of 300000): the difference of two nearly equal points
   is noise. The product of the two directions is used there now.
+
+## 2026-12-29 - four numbers at once, same bits
+
+- Coordinates of corners, normals and edges now lie in separate arrays
+  (`Acies`), filled up to a multiple of four with the last one repeated.
+  `corpora_quaterna_interna.h` works on four at once: SSE2 on x86-64,
+  plain C elsewhere. Each lane is the old formula in the old order.
+- MSVC does not vectorize loops over arrays that are members of a
+  structure (reason 1200), so the layout alone gained nothing. Asking for
+  the instructions did.
+- Which face or edge drops out cannot be predicted, so those tests are
+  done without branches; only the survivors are looked at.
+- A minimum over four lanes may pick -0 where the old loop had +0. The
+  index search takes the first equal value, as before.
+- 2989 pairs (500 rocks in a heap), Alienware, one thread, best of 60
+  passes, other work running: 2.31 to 1.41 ms.
