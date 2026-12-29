@@ -1710,6 +1710,81 @@ _sectio_scansio (
     CREDO_FALSUM (p->scandit);
 }
 
+/* altitudo summa cum saltus quoties descendere incipit iteratur */
+interior f32
+_altitudo_saltuum (
+    Scaena* s,
+       i32  petitiones)
+{
+    f32 summum = 0.0f;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < CD; k++)
+    {
+        si (petitiones > ZEPHYRUM && (!s->corpus.in_aere
+            || s->corpus.celeritas_y <= 0.0f))
+        {
+            petitiones--;
+            s->corpus.salire_vult = VERUM;
+        }
+        mundus_gradi(&s->mundus, 0.01f);
+        summum = s->corpus.y > summum ? s->corpus.y : summum;
+        si (!s->corpus.in_aere)
+        {
+            frange;
+        }
+    }
+    redde summum;
+}
+
+/* res emptae in hypogeo hic quoque valent */
+interior vacuum
+_sectio_auctus (
+    CredoContextus* c)
+{
+          Scaena* s = _scaena(c, 6.0f, 4.0f);
+    MundusAuctus  a;
+
+    memset(&a, ZEPHYRUM, magnitudo(a));
+    CREDO_GRADUS("altior saltus; altitudo ut data");
+    CREDO_F32_PROXIMUS (_altitudo_saltuum(s, I), 2.4f, 0.05f);
+    a.saltus = 0.5f;
+    mundus_corpus_augere(&s->corpus, &a);
+    CREDO_F32_PROXIMUS (_altitudo_saltuum(s, I), 3.6f, 0.05f);
+
+    CREDO_GRADUS("saltus in aere: solitus unus, deinde additi");
+    a.saltus = 0.0f;
+    mundus_corpus_augere(&s->corpus, &a);
+    CREDO_F32_PROXIMUS (_altitudo_saltuum(s, V), 4.8f, 0.1f);
+    a.saltus_aeris = II;
+    mundus_corpus_augere(&s->corpus, &a);
+    CREDO_F32_PROXIMUS (_altitudo_saltuum(s, V), 9.6f, 0.2f);
+
+    CREDO_GRADUS("cursus celerior, ambulatio eadem");
+    s = _scaena(c, 3.55f, 1.5f);
+    a.cursus = 0.6f;
+    mundus_corpus_augere(&s->corpus, &a);
+    _intendere(s, 0.0f, 1.0f);
+    _currere(s, X, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.celeritas, MUNDUS_CELERITAS, 0.001f);
+    s->corpus.currere_vult = VERUM;
+    _currere(s, L, 0.01f);
+    CREDO_F32_PROXIMUS (s->corpus.celeritas, 14.4f, 0.01f);
+
+    CREDO_GRADUS("ictus additi pleni veniunt, ablati abeunt");
+    a.ictus = II;
+    mundus_corpus_augere(&s->corpus, &a);
+    CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 7.0f, 0.0001f);
+    mundus_corpus_augere(&s->corpus, &a);
+    CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 7.0f, 0.0001f);
+    CREDO_VERUM (mundus_corpus_ponere(&s->mundus, &s->corpus, 3.55f,
+        1.5f));
+    CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 7.0f, 0.0001f);
+    a.ictus = ZEPHYRUM;
+    mundus_corpus_augere(&s->corpus, &a);
+    CREDO_F32_PROXIMUS (s->corpus.ictus_copia, 5.0f, 0.0001f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
 
     { "celeritas", _sectio_celeritas, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -1731,6 +1806,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "vacua", _sectio_vacua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "murus", _sectio_murus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "scansio", _sectio_scansio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "auctus", _sectio_auctus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

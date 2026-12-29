@@ -325,6 +325,15 @@ game that uses `pugna` can have it.
 | `praeda` | Beaten creatures scatter coins, which fly to a player who comes near. | after `pugna_gradi`: `praeda_gradi(&praeda, &mores, &pugna, PUGNA_DT)` |
 | `asseclae` | Pets that follow the players and attack awake enemies. | `asseclae_gradi(&a, &mores, numerus, &pugna, &pugna_mores, PUGNA_DT)` |
 
+### `possessiones`
+
+What the player owns in every part of a game: one plain record that the
+overworld keeps, a dungeon borrows and gives back, and one file remembers.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `possessiones` | The purse, the bought items, the pets and the skill tree, saved between play sessions. Writing happens only when something changed. | `possessiones_aperire(via, piscina, &p, &status)`, later `possessiones_servare(s, &p, tempus)` |
+
 ### `pedisequi`
 
 | Module | What it is for | Start with |
@@ -683,6 +692,7 @@ third floor. A second player can join there too.
 | `harena_merces_pictura` | Draws the camp, the merchant, wares, acorns and pets, all built from code. | `harena_merces_locare(mp, &merces, &h, index, mundi)` |
 | `harena_merces_scriptura` | Writes the acorn count, dash charges, prices and messages. | `harena_merces_scribere(&merces, &mores, &pugna, tabula, piscina, VERUM)` |
 | `harena_artes` | Watches the fight for combinations of skills and elements and writes new ones into the notebook of `artes`. | after each step: `harena_artes_gradi(&h, &artes, &d->iactus.missilia, &d->elementa.leges)` |
+| `harena_arbor` | Works the skill tree screen with the dungeon's keys and left stick, and writes the "New in your notebook" message. Used by the dungeon game and by the walker's caves. | `harena_arborem_aperire(&a, player)`, then every step `harena_arborem_curare(&a, &ligamina, &artes)` |
 | `harena_iactus` | Joins the thrown acorn to the dungeon: throws in hand that come back one by one, the nearest enemy when nobody aims, barrels, the switches as settings. | put `d->iactus.voluntates[k]` before `harena_descensus_gradi` |
 | `harena_elementa` | Joins the elements to the dungeon; with the setting `elementa.dolia` every barrel is a frost barrel, and a thrown acorn with `iactus.frigida`, `iactus.ignea` or `iactus.fulgens` brings its element to whoever it hits and to the floor. | `harena_elementa_gradi` last, after everything that hurts |
 | `harena_elementa_pictura` | Draws frozen enemies' crystals, ice and fire on the floor, flames on burning enemies, lightning, what an acorn or sprout carries, and frosted barrels; throws shards, plays the sounds. It reads only the state of `pugna_elementa`, so frost from any source looks the same. | `harena_elementa_locare(p, &elementa, hypogeum, missilia, pugna, index, mundi, pars)` |
