@@ -1351,14 +1351,14 @@ _capsa_convexi (
              f32 x[CORPORA_ANGULI_MAXIMI + III];
              f32 y[CORPORA_ANGULI_MAXIMI + III];
              f32 z[CORPORA_ANGULI_MAXIMI + III];
-        Quaterna ux    = QUATERNA_OMNIA(situs->versio.x);
-        Quaterna uy    = QUATERNA_OMNIA(situs->versio.y);
-        Quaterna uz    = QUATERNA_OMNIA(situs->versio.z);
-        Quaterna w     = QUATERNA_OMNIA(situs->versio.w);
-        Quaterna px    = QUATERNA_OMNIA(situs->positio.x);
-        Quaterna py    = QUATERNA_OMNIA(situs->positio.y);
-        Quaterna pz    = QUATERNA_OMNIA(situs->positio.z);
-        Quaterna duo   = QUATERNA_OMNIA(2.0f);
+        Quaterna u_x   = QUATERNA_OMNIA(situs->versio.x);
+        Quaterna u_y   = QUATERNA_OMNIA(situs->versio.y);
+        Quaterna u_z   = QUATERNA_OMNIA(situs->versio.z);
+        Quaterna w    = QUATERNA_OMNIA(situs->versio.w);
+        Quaterna p_x   = QUATERNA_OMNIA(situs->positio.x);
+        Quaterna p_y   = QUATERNA_OMNIA(situs->positio.y);
+        Quaterna p_z   = QUATERNA_OMNIA(situs->positio.z);
+        Quaterna duo  = QUATERNA_OMNIA(2.0f);
         Quaterna imum[III];
         Quaterna summum[III];
              i32 n     = c->angulorum;
@@ -1366,61 +1366,61 @@ _capsa_convexi (
 
     per (i = ZEPHYRUM; i < n; i++)
     {
-        x[i]  = c->anguli[i].x;
-        y[i]  = c->anguli[i].y;
-        z[i]  = c->anguli[i].z;
+        x[i] = c->anguli[i].x;
+        y[i] = c->anguli[i].y;
+        z[i] = c->anguli[i].z;
     }
     /* ultimus repetitur: capsam non mutat */
     per (; i % IV != ZEPHYRUM; i++)
     {
-        x[i]  = x[n - I];
-        y[i]  = y[n - I];
-        z[i]  = z[n - I];
+        x[i] = x[n - I];
+        y[i] = y[n - I];
+        z[i] = z[n - I];
     }
     n = i;
     per (i = ZEPHYRUM; i < n; i += IV)
     {
-        Quaterna vx  = QUATERNA_LEGERE(&x[i]);
-        Quaterna vy  = QUATERNA_LEGERE(&y[i]);
-        Quaterna vz  = QUATERNA_LEGERE(&z[i]);
-        Quaterna tx  = QUATERNA_MULTIPLICARE(QUATERNA_SUBTRAHERE(
-            QUATERNA_MULTIPLICARE(uy, vz),
-            QUATERNA_MULTIPLICARE(uz, vy)), duo);
-        Quaterna ty  = QUATERNA_MULTIPLICARE(QUATERNA_SUBTRAHERE(
-            QUATERNA_MULTIPLICARE(uz, vx),
-            QUATERNA_MULTIPLICARE(ux, vz)), duo);
-        Quaterna tz  = QUATERNA_MULTIPLICARE(QUATERNA_SUBTRAHERE(
-            QUATERNA_MULTIPLICARE(ux, vy),
-            QUATERNA_MULTIPLICARE(uy, vx)), duo);
+        Quaterna v_x = QUATERNA_LEGERE(&x[i]);
+        Quaterna v_y = QUATERNA_LEGERE(&y[i]);
+        Quaterna v_z = QUATERNA_LEGERE(&z[i]);
+        Quaterna t_x  = QUATERNA_MULTIPLICARE(QUATERNA_SUBTRAHERE(
+            QUATERNA_MULTIPLICARE(u_y, v_z),
+            QUATERNA_MULTIPLICARE(u_z, v_y)), duo);
+        Quaterna t_y  = QUATERNA_MULTIPLICARE(QUATERNA_SUBTRAHERE(
+            QUATERNA_MULTIPLICARE(u_z, v_x),
+            QUATERNA_MULTIPLICARE(u_x, v_z)), duo);
+        Quaterna t_z  = QUATERNA_MULTIPLICARE(QUATERNA_SUBTRAHERE(
+            QUATERNA_MULTIPLICARE(u_x, v_y),
+            QUATERNA_MULTIPLICARE(u_y, v_x)), duo);
 
-        vx = QUATERNA_ADDERE(QUATERNA_ADDERE(QUATERNA_ADDERE(vx,
-            QUATERNA_MULTIPLICARE(tx, w)), QUATERNA_SUBTRAHERE(
-            QUATERNA_MULTIPLICARE(uy, tz),
-            QUATERNA_MULTIPLICARE(uz, ty))), px);
-        vy = QUATERNA_ADDERE(QUATERNA_ADDERE(QUATERNA_ADDERE(vy,
-            QUATERNA_MULTIPLICARE(ty, w)), QUATERNA_SUBTRAHERE(
-            QUATERNA_MULTIPLICARE(uz, tx),
-            QUATERNA_MULTIPLICARE(ux, tz))), py);
-        vz = QUATERNA_ADDERE(QUATERNA_ADDERE(QUATERNA_ADDERE(vz,
-            QUATERNA_MULTIPLICARE(tz, w)), QUATERNA_SUBTRAHERE(
-            QUATERNA_MULTIPLICARE(ux, ty),
-            QUATERNA_MULTIPLICARE(uy, tx))), pz);
+        v_x = QUATERNA_ADDERE(QUATERNA_ADDERE(QUATERNA_ADDERE(v_x,
+            QUATERNA_MULTIPLICARE(t_x, w)), QUATERNA_SUBTRAHERE(
+            QUATERNA_MULTIPLICARE(u_y, t_z),
+            QUATERNA_MULTIPLICARE(u_z, t_y))), p_x);
+        v_y = QUATERNA_ADDERE(QUATERNA_ADDERE(QUATERNA_ADDERE(v_y,
+            QUATERNA_MULTIPLICARE(t_y, w)), QUATERNA_SUBTRAHERE(
+            QUATERNA_MULTIPLICARE(u_z, t_x),
+            QUATERNA_MULTIPLICARE(u_x, t_z))), p_y);
+        v_z = QUATERNA_ADDERE(QUATERNA_ADDERE(QUATERNA_ADDERE(v_z,
+            QUATERNA_MULTIPLICARE(t_z, w)), QUATERNA_SUBTRAHERE(
+            QUATERNA_MULTIPLICARE(u_x, t_y),
+            QUATERNA_MULTIPLICARE(u_y, t_x))), p_z);
         si (i == ZEPHYRUM)
         {
-            imum[ZEPHYRUM]    = vx;
-            imum[I]           = vy;
-            imum[II]          = vz;
-            summum[ZEPHYRUM]  = vx;
-            summum[I]         = vy;
-            summum[II]        = vz;
+            imum[ZEPHYRUM]    = v_x;
+            imum[I]           = v_y;
+            imum[II]          = v_z;
+            summum[ZEPHYRUM]  = v_x;
+            summum[I]         = v_y;
+            summum[II]        = v_z;
             perge;
         }
-        imum[ZEPHYRUM]    = QUATERNA_MINIMA(vx, imum[ZEPHYRUM]);
-        imum[I]           = QUATERNA_MINIMA(vy, imum[I]);
-        imum[II]          = QUATERNA_MINIMA(vz, imum[II]);
-        summum[ZEPHYRUM]  = QUATERNA_MAXIMA(vx, summum[ZEPHYRUM]);
-        summum[I]         = QUATERNA_MAXIMA(vy, summum[I]);
-        summum[II]        = QUATERNA_MAXIMA(vz, summum[II]);
+        imum[ZEPHYRUM]    = QUATERNA_MINIMA(v_x, imum[ZEPHYRUM]);
+        imum[I]           = QUATERNA_MINIMA(v_y, imum[I]);
+        imum[II]          = QUATERNA_MINIMA(v_z, imum[II]);
+        summum[ZEPHYRUM]  = QUATERNA_MAXIMA(v_x, summum[ZEPHYRUM]);
+        summum[I]         = QUATERNA_MAXIMA(v_y, summum[I]);
+        summum[II]        = QUATERNA_MAXIMA(v_z, summum[II]);
     }
     capsa.imum.x    = _minimum_quaternae(imum[ZEPHYRUM]);
     capsa.imum.y    = _minimum_quaternae(imum[I]);

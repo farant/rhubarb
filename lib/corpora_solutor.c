@@ -58,15 +58,15 @@ nomen structura {
                   Mobile* b;
            PunctumSoluti* puncta;           /* contigua, ordine
                                                vinculorum */
-              Quadruplex  normalis;
-              Quadruplex  tangentes[II];
-                     f32  frictio;
-                     f32  resultus;
-                     f32  resistentia;
-                     i32  punctorum;
-                     b32  durum;            /* alterum non MOBILE */
-      StereometriaVector  volutatio;
-    StereometriaTernaria  volutationis_moles;
+              Quadruplex normalis;
+              Quadruplex tangentes[II];
+                     f32 frictio;
+                     f32 resultus;
+                     f32 resistentia;
+                     i32 punctorum;
+                     b32 durum;            /* alterum non MOBILE */
+      StereometriaVector volutatio;
+    StereometriaTernaria volutationis_moles;
 } Vinculum;
 
 /* velocitates vinculi dum solvitur */
@@ -278,10 +278,10 @@ _vinculum_parare (
      constans CorporaCorpus* corpus_a,
      constans CorporaCorpus* corpus_b)
 {
-    StereometriaVector  tangentes[II];
-           Velocitates  v = _velocitates_legere(u);
-                   i32  i;
-                   i32  k;
+    StereometriaVector tangentes[II];
+           Velocitates v = _velocitates_legere(u);
+                   i32 i;
+                   i32 k;
 
     u->normalis     = _quadruplicare(j->normalis);
     u->frictio      = j->frictio;
@@ -466,15 +466,15 @@ _vinculum_solvere (
                    f32  expulsio)
 {
     Velocitates v;
-       Quaterna normalis  = QUATERNA_LEGERE(u->normalis.e);
-       Quaterna t_prima   = QUATERNA_LEGERE(u->tangentes[ZEPHYRUM].e);
-       Quaterna t_altera  = QUATERNA_LEGERE(u->tangentes[I].e);
-       Quaterna a_motus   = QUATERNA_LEGERE(u->a->motus.e);
-       Quaterna b_motus   = QUATERNA_LEGERE(u->b->motus.e);
+       Quaterna normalis   = QUATERNA_LEGERE(u->normalis.e);
+       Quaterna t_prima    = QUATERNA_LEGERE(u->tangentes[ZEPHYRUM].e);
+       Quaterna t_altera   = QUATERNA_LEGERE(u->tangentes[I].e);
+       Quaterna a_motus    = QUATERNA_LEGERE(u->a->motus.e);
+       Quaterna b_motus    = QUATERNA_LEGERE(u->b->motus.e);
        Quaterna a_rotatio  = QUATERNA_LEGERE(u->a->rotatio.e);
        Quaterna b_rotatio  = QUATERNA_LEGERE(u->b->rotatio.e);
-            f32 moles_a   = u->a->moles_inversa;
-            f32 moles_b   = u->b->moles_inversa;
+            f32 moles_a    = u->a->moles_inversa;
+            f32 moles_b    = u->b->moles_inversa;
             i32 i;
 
     si (u->resistentia > 0.0f)
@@ -650,9 +650,9 @@ corpora_solutor_solvere (
                       i32  k;
 
     /* vincula prima, quia indices tenent */
-    vincula = (Vinculum*)memoria;
-    sedes = (memoriae_index)pars->iunctionum * magnitudo(Vinculum);
-    puncta = (PunctumSoluti*)(vacuum*)((character*)memoria + sedes);
+    vincula  = (Vinculum*)memoria;
+    sedes    = (memoriae_index)pars->iunctionum * magnitudo(Vinculum);
+    puncta   = (PunctumSoluti*)(vacuum*)((character*)memoria + sedes);
     sedes += (memoriae_index)pars->iunctionum
         * CORPORA_TACTUS_PUNCTA_MAXIMA * magnitudo(PunctumSoluti);
     mobilia = (Mobile*)(vacuum*)((character*)memoria + sedes);
@@ -722,10 +722,10 @@ corpora_solutor_solvere (
                 m[k] = liberum;
             }
         }
-        vincula[i].a = m[ZEPHYRUM];
-        vincula[i].b = m[I];
-        vincula[i].puncta = puncta;
-        puncta += j->punctorum;
+        vincula[i].a       = m[ZEPHYRUM];
+        vincula[i].b       = m[I];
+        vincula[i].puncta  = puncta;
+        puncta             += j->punctorum;
         _vinculum_parare(&vincula[i], j, c[ZEPHYRUM], c[I]);
     }
     numerus_mobilium = (i32)(liberum - mobilia) + I;

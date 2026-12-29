@@ -408,7 +408,7 @@ start gives the same bits on every machine and with any number of threads.
 | `corpora_index` | Finds which bodies are near each other, in a box, or on a line. | `corpora_index_creare(piscina, foliorum, margo)` |
 | `corpora_tactus` | Where two shapes touch: up to four points, direction and depth. | `corpora_tactus_quaerere(&fa, &sa, &fb, &sb, margo, &memoria, &t)` |
 | `corpora_solum` | Flat ground with one round hole: where a shape touches ground, rim and wall. | `corpora_solum_quaerere(&solum, &forma, &situs, NIHIL, margo, &t)`; in a world: `corpora_foramen_petere` |
-| `corpora_quaterna_interna` | Private header: four numbers at once (SSE2 on Intel, plain C elsewhere, same bits). | use `stereometria` |
+| `corpora_quaterna_interna` | Private header: four numbers at once (`QUATERNA_ADDERE` and others; SSE2 on Intel, NEON on Apple and ARM, plain C elsewhere, same bits). | use `stereometria` |
 | `corpora_solutor` | Internal: moves groups of touching bodies. | use `corpora` |
 | `corpora_solutor_interna` | Private header: the state of the world, for `corpora` and `corpora_solutor`. | use `corpora` |
 | `corpora_tactus_interna` | Private header: distance between shapes, and the slow contact search for tests. | use `corpora_tactus` |

@@ -59,3 +59,12 @@
   index search takes the first equal value, as before.
 - 2989 pairs (500 rocks in a heap), Alienware, one thread, best of 60
   passes, other work running: 2.31 to 1.41 ms.
+
+## 2026-12-29 - NEON branch, and unused helpers
+
+The first version fell back to plain C on every Mac. The private header
+now has three branches: SSE2, NEON (arm64), plain C. `vminq_f32` is not
+used: between +0 and -0 it always picks -0, while the other branches do
+`a < b ? a : b`. Helpers that only some files use carry a GNU `unused`
+attribute (clang -Wunused-function counts static functions in headers;
+MSVC says nothing, so only the Mac build shows it).

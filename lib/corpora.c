@@ -1348,8 +1348,8 @@ _locus_paris (
     {
         CorporaPar vetus;
 
-        vetus.minor  = m->iunctiones[m->ordo[ultra]].forma_a;
-        vetus.maior  = m->iunctiones[m->ordo[ultra]].forma_b;
+        vetus.minor = m->iunctiones[m->ordo[ultra]].forma_a;
+        vetus.maior = m->iunctiones[m->ordo[ultra]].forma_b;
         si (!_par_minus(&vetus, par))
         {
             finis = ultra;
@@ -1364,8 +1364,8 @@ _locus_paris (
                i32 medium = initium + (finis - initium) / II;
         CorporaPar vetus;
 
-        vetus.minor  = m->iunctiones[m->ordo[medium]].forma_a;
-        vetus.maior  = m->iunctiones[m->ordo[medium]].forma_b;
+        vetus.minor = m->iunctiones[m->ordo[medium]].forma_a;
+        vetus.maior = m->iunctiones[m->ordo[medium]].forma_b;
         si (_par_minus(&vetus, par))
         {
             initium = medium + I;
@@ -1508,8 +1508,8 @@ _tactus_computare (
     {
         constans CorporaIunctio* j = &m->iunctiones[
             m->opus.activae[opus->initium + i]];
-         constans FormaStatus* a        = &m->formae[j->forma_a];
-         constans FormaStatus* b        = &m->formae[j->forma_b];
+         constans FormaStatus* a = &m->formae[j->forma_a];
+         constans FormaStatus* b = &m->formae[j->forma_b];
                  CorporaForma  forma_a;
                  CorporaForma  forma_b;
                  CorporaSitus  situs_a;
