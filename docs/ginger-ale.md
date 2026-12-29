@@ -381,6 +381,13 @@ new modifier needs no new code. `missilia` makes the thrown things fly.
 |---|---|---|
 | `missilia` | Thrown things in a fight: flight, hits, bounces between enemies and off walls, little turrets, and where a throw would land. | `missilia_iacere(&m, &throw, player, x, y, z, ground, dx, dz)`, then `missilia_gradi` after `pugna_gradi` |
 
+### `corvi`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `corvi` | A flock of crows at one place: most circle in a column above it, some sit at the perches the caller gives, all sit at night, and sitting ones fly up when somebody comes close. Knows no ground and draws nothing. | `corvi_incipere(&g, semen, &mores, &sedes, nox)`, then `corvi_gradi(&g, &mores, dt, nox, x, z)` each step |
+| `corvi_pictura` | The crow itself, built in code: twelve wing poses, gliding, sitting, pecking. Drawn at any distance and never blurred. | `corvi_picturam_struere(&p, piscina)`, then `corvi_picturam_locare(&p, &avis, scala, index)` |
+
 ### `antrum`
 
 | Module | What it is for | Start with |
@@ -616,6 +623,7 @@ The walker itself.
 | `ambulator` | The `$world` pane of the desktop app as a program of its own. | `ambulator_pulsare(&ambulator)` |
 | `ambulator_antra` | The cave entrances near the walking player, ready to draw, and the one the player stands in front of. | `ambulator_antra_propinquum(&a, x, y, z)` |
 | `ambulator_castella` | The castles near the walking player. | `ambulator_castella_situs_parare(&c, &regio, x, z)` |
+| `ambulator_corvi` | A flock of crows over every dungeon entrance and nowhere else, up to 700 units away, so that an entrance is found by looking at the sky. | `ambulator_corvi_curare(&a, &regio, &antra.antra, x, z, puncta)`, `ambulator_corvi_gradui(&a, &mores, x, z, hora, secundae)`, then `ambulator_corvi_locare` |
 | `ambulator_castra` | The merchant camps near the walking player: a tent of its own shape for each, the badger, fire and crate, and boxes that stop the walker. | `ambulator_castra_curare(&a, &regio, x, z)` each frame, then `ambulator_castra_locare(&a, index)` |
 | `ambulator_hypogeum` | The whole dungeon game inside the walker: give it keys and time, draw it instead of the world, until it says the player is outside again. | `ambulator_hypogeum_intrare(h, os->semen, player)` |
 | `ambulator_constitutio` | The walker's settings table, with its plugins and edits. | `ambulator_constitutionem_creare(&a, &optiones, piscina, &vitia)` |

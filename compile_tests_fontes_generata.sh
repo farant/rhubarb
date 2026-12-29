@@ -785,8 +785,11 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
         ) ;;
     linux|Linux)
         SOURCE_FILES+=(
+            "lib/ambulator_corvi.c"
             "lib/auditus_posix.c"
             "lib/clonatio_posix.c"
+            "lib/corvi.c"
+            "lib/corvi_pictura.c"
             "lib/energia_posix.c"
             "lib/fenestra_tempus_posix.c"
             "lib/fiducia_posix.c"
@@ -810,8 +813,11 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
         ) ;;
     windows|MINGW*|MSYS*|CYGWIN*)
         SOURCE_FILES+=(
+            "lib/ambulator_corvi.c"
             "lib/auditus_windows.c"
             "lib/clipboard_platform_windows.c"
+            "lib/corvi.c"
+            "lib/corvi_pictura.c"
             "lib/fenestra_tempus_windows.c"
             "lib/fenestra_windows.c"
             "lib/fiducia_windows.c"

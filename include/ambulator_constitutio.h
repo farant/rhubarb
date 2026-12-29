@@ -23,6 +23,7 @@
 #include "volumen.h"
 #include "acies_visus.h"
 #include "ambulator_castra.h"
+#include "ambulator_corvi.h"
 #include "ambulator_gigas.h"
 #include "aura.h"
 #include "cadentia.h"
@@ -60,6 +61,7 @@ nomen structura {
                 GigasMores gigantis;      /* quoque gradu lecti */
     AmbulatorGigantesMores gigantes;  /* ubi et quam crebro */
                CastraMores castra;        /* mercatores vagi */
+       AmbulatorCorviMores corvi;         /* supra ora antrorum */
            AciesVisusMores acies;         /* quoque quadro lecti */
                        b32 aura_mutata;   /* applicatione ultima */
                        b32 oves_mutatae;

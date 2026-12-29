@@ -10,7 +10,7 @@ pixelum vacuum pixela (Vertex v)
     f4 punctum = f4(v.oculi, 1.0);
 
     materia(v);
-    si (propria.tempestas.y > 15.5
+    si (propria.tempestas.y > 15.5 && propria.tempestas.y < 31.5
         && puteo_excisum(f2(scalare(quadrum.mundi_x, punctum),
             scalare(quadrum.mundi_z, punctum))) > 0.5)
     {
