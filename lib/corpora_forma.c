@@ -14,6 +14,7 @@
  */
 
 #include "corpora_forma.h"
+#include "corpora_quaterna_interna.h"
 
 #include <math.h>
 #include <string.h>
@@ -1313,6 +1314,123 @@ _capsam_extendere (
     capsa->summum.z  = p.z > capsa->summum.z ? p.z : capsa->summum.z;
 }
 
+/* numeri quattuor primum inter se, bini deinde */
+interior f32
+_minimum_quaternae (
+    Quaterna q)
+{
+    f32 e[IV];
+
+    QUATERNA_SCRIBERE(e, q);
+    e[ZEPHYRUM]  = e[I] < e[ZEPHYRUM] ? e[I] : e[ZEPHYRUM];
+    e[II]        = e[III] < e[II] ? e[III] : e[II];
+    redde e[II] < e[ZEPHYRUM] ? e[II] : e[ZEPHYRUM];
+}
+
+interior f32
+_maximum_quaternae (
+    Quaterna q)
+{
+    f32 e[IV];
+
+    QUATERNA_SCRIBERE(e, q);
+    e[ZEPHYRUM]  = e[I] > e[ZEPHYRUM] ? e[I] : e[ZEPHYRUM];
+    e[II]        = e[III] > e[II] ? e[III] : e[II];
+    redde e[II] > e[ZEPHYRUM] ? e[II] : e[ZEPHYRUM];
+}
+
+/* capsa angulorum versorum, quattuor simul: computatio eadem quam
+ * corpora_situs_punctum facit, eodem ordine. Inter 0 et -0 aequales
+ * alterutrum manet: margo addita discrimen tollit */
+interior CorporaCapsa
+_capsa_convexi (
+    constans CorporaConvexum* c,
+       constans CorporaSitus* situs)
+{
+    CorporaCapsa capsa;
+             f32 x[CORPORA_ANGULI_MAXIMI + III];
+             f32 y[CORPORA_ANGULI_MAXIMI + III];
+             f32 z[CORPORA_ANGULI_MAXIMI + III];
+        Quaterna ux    = QUATERNA_OMNIA(situs->versio.x);
+        Quaterna uy    = QUATERNA_OMNIA(situs->versio.y);
+        Quaterna uz    = QUATERNA_OMNIA(situs->versio.z);
+        Quaterna w     = QUATERNA_OMNIA(situs->versio.w);
+        Quaterna px    = QUATERNA_OMNIA(situs->positio.x);
+        Quaterna py    = QUATERNA_OMNIA(situs->positio.y);
+        Quaterna pz    = QUATERNA_OMNIA(situs->positio.z);
+        Quaterna duo   = QUATERNA_OMNIA(2.0f);
+        Quaterna imum[III];
+        Quaterna summum[III];
+             i32 n     = c->angulorum;
+             i32 i;
+
+    per (i = ZEPHYRUM; i < n; i++)
+    {
+        x[i]  = c->anguli[i].x;
+        y[i]  = c->anguli[i].y;
+        z[i]  = c->anguli[i].z;
+    }
+    /* ultimus repetitur: capsam non mutat */
+    per (; i % IV != ZEPHYRUM; i++)
+    {
+        x[i]  = x[n - I];
+        y[i]  = y[n - I];
+        z[i]  = z[n - I];
+    }
+    n = i;
+    per (i = ZEPHYRUM; i < n; i += IV)
+    {
+        Quaterna vx  = QUATERNA_LEGERE(&x[i]);
+        Quaterna vy  = QUATERNA_LEGERE(&y[i]);
+        Quaterna vz  = QUATERNA_LEGERE(&z[i]);
+        Quaterna tx  = QUATERNA_MULTIPLICARE(QUATERNA_SUBTRAHERE(
+            QUATERNA_MULTIPLICARE(uy, vz),
+            QUATERNA_MULTIPLICARE(uz, vy)), duo);
+        Quaterna ty  = QUATERNA_MULTIPLICARE(QUATERNA_SUBTRAHERE(
+            QUATERNA_MULTIPLICARE(uz, vx),
+            QUATERNA_MULTIPLICARE(ux, vz)), duo);
+        Quaterna tz  = QUATERNA_MULTIPLICARE(QUATERNA_SUBTRAHERE(
+            QUATERNA_MULTIPLICARE(ux, vy),
+            QUATERNA_MULTIPLICARE(uy, vx)), duo);
+
+        vx = QUATERNA_ADDERE(QUATERNA_ADDERE(QUATERNA_ADDERE(vx,
+            QUATERNA_MULTIPLICARE(tx, w)), QUATERNA_SUBTRAHERE(
+            QUATERNA_MULTIPLICARE(uy, tz),
+            QUATERNA_MULTIPLICARE(uz, ty))), px);
+        vy = QUATERNA_ADDERE(QUATERNA_ADDERE(QUATERNA_ADDERE(vy,
+            QUATERNA_MULTIPLICARE(ty, w)), QUATERNA_SUBTRAHERE(
+            QUATERNA_MULTIPLICARE(uz, tx),
+            QUATERNA_MULTIPLICARE(ux, tz))), py);
+        vz = QUATERNA_ADDERE(QUATERNA_ADDERE(QUATERNA_ADDERE(vz,
+            QUATERNA_MULTIPLICARE(tz, w)), QUATERNA_SUBTRAHERE(
+            QUATERNA_MULTIPLICARE(ux, ty),
+            QUATERNA_MULTIPLICARE(uy, tx))), pz);
+        si (i == ZEPHYRUM)
+        {
+            imum[ZEPHYRUM]    = vx;
+            imum[I]           = vy;
+            imum[II]          = vz;
+            summum[ZEPHYRUM]  = vx;
+            summum[I]         = vy;
+            summum[II]        = vz;
+            perge;
+        }
+        imum[ZEPHYRUM]    = QUATERNA_MINIMA(vx, imum[ZEPHYRUM]);
+        imum[I]           = QUATERNA_MINIMA(vy, imum[I]);
+        imum[II]          = QUATERNA_MINIMA(vz, imum[II]);
+        summum[ZEPHYRUM]  = QUATERNA_MAXIMA(vx, summum[ZEPHYRUM]);
+        summum[I]         = QUATERNA_MAXIMA(vy, summum[I]);
+        summum[II]        = QUATERNA_MAXIMA(vz, summum[II]);
+    }
+    capsa.imum.x    = _minimum_quaternae(imum[ZEPHYRUM]);
+    capsa.imum.y    = _minimum_quaternae(imum[I]);
+    capsa.imum.z    = _minimum_quaternae(imum[II]);
+    capsa.summum.x  = _maximum_quaternae(summum[ZEPHYRUM]);
+    capsa.summum.y  = _maximum_quaternae(summum[I]);
+    capsa.summum.z  = _maximum_quaternae(summum[II]);
+    redde capsa;
+}
+
 CorporaCapsa
 corpora_forma_capsa (
     constans CorporaForma* forma,
@@ -1321,20 +1439,10 @@ corpora_forma_capsa (
 {
     CorporaCapsa capsa;
              f32 r;
-             i32 i;
 
     si (forma->genus == CORPORA_CONVEXUM)
     {
-        constans CorporaConvexum* c = forma->convexum;
-
-        capsa.imum    = corpora_situs_punctum(situs,
-            c->anguli[ZEPHYRUM]);
-        capsa.summum  = capsa.imum;
-        per (i = I; i < c->angulorum; i++)
-        {
-            _capsam_extendere(&capsa, corpora_situs_punctum(situs,
-                c->anguli[i]));
-        }
+        capsa = _capsa_convexi(forma->convexum, situs);
     }
     alioquin
     {
