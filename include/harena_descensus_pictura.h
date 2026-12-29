@@ -24,6 +24,7 @@
 #include "harena_merces_pictura.h"
 #include "harena_mores.h"
 #include "harena_pictura.h"
+#include "harena_carrus_pictura.h"
 #include "harena_saltus_pictura.h"
 #include "harena_sonus.h"
 #include "piscina.h"
@@ -35,6 +36,7 @@ nomen structura {
              StatuaPictrix* pictrix;
      HarenaHypogeumPictura* hypogei;
        HarenaSaltusPictura* saltus;
+       HarenaCarrusPictura* carrus;
         HarenaGigasPictura* gigantis;
        HarenaMercesPictura* mercium;
   constans HarenaDescensus* descensus;

@@ -31,6 +31,7 @@ _parare (
 {
     (vacuum)c;
     _piscina = piscina_generare_dynamicum("descensus", CDXCIX * M);
+    memset(&_ludus, ZEPHYRUM, magnitudo(_ludus));
 }
 
 interior vacuum
@@ -225,7 +226,69 @@ _sectio_semen (
     CREDO_VERUM(a != harena_descensus_semen(VI, I, II));
 }
 
+/* ex solo quarto in carrum, inde in sextum; glandes viae in
+ * peculium communem eunt */
+interior vacuum
+_sectio_carrus (
+    CredoContextus* c)
+{
+             Ludus* l       = _ludum_parare(IV);
+    HarenaViaticum  v;
+               b32  vectus  = FALSUM;
+               s32  ante    = ZEPHYRUM;
+               s32  post    = ZEPHYRUM;
+               i32  summa   = ZEPHYRUM;
+               i32  k;
+
+    (vacuum)c;
+    l->mores.carrus_per  = II;
+    harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
+    v.profunditas        = IV;
+    CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, IV,
+        &v));
+    per (k = ZEPHYRUM; k < GRADUS_MAXIMI
+        && harena_descensus_profunditas(&l->d) < VI; k++)
+    {
+        si (_gradus(l, harena_descensus_automaton(&l->d, &l->p,
+            ZEPHYRUM)) == HARENA_DESCENSUS_FRACTUS)
+        {
+            frange;
+        }
+        si (l->d.in_carro && !vectus)
+        {
+            vectus  = VERUM;
+            ante    = l->d.merces.peculium.nummi;
+            CREDO_AEQUALIS_S32(harena_descensus_profunditas(&l->d),
+                (s32)V);
+        }
+        si (l->d.in_carro)
+        {
+            CREDO_FALSUM(l->d.in_saltu);
+            summa  = l->d.carrus->summa;
+            post   = l->d.merces.peculium.nummi;
+        }
+    }
+    CREDO_VERUM(vectus);
+    CREDO_FALSUM(l->d.in_carro);
+    CREDO_AEQUALIS_S32(harena_descensus_profunditas(&l->d), (s32)VI);
+    CREDO_MAIOR_I32(summa, X);
+    CREDO_AEQUALIS_S32(post, ante + (s32)summa);
+
+    /* sine mercibus glandes nihil addunt, solum manet */
+    l->mores.mercium = NIHIL;
+    CREDO_VERUM(harena_descensus_in_carrum(&l->d, &l->p, &l->mores, V));
+    CREDO_VERUM(l->d.in_carro);
+    ante = l->d.merces.peculium.nummi;
+    per (k = ZEPHYRUM; k < CD; k++)
+    {
+        (vacuum)_gradus(l, harena_descensus_automaton(&l->d, &l->p,
+            ZEPHYRUM));
+    }
+    CREDO_AEQUALIS_S32(l->d.merces.peculium.nummi, ante);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "carrus", _sectio_carrus, _parare, _purgare, NIHIL, NIHIL },
     { "cursus", _sectio_cursus, _parare, _purgare, NIHIL, NIHIL },
     { "exitus", _sectio_exitus, _parare, _purgare, NIHIL, NIHIL },
     { "casus", _sectio_casus, _parare, _purgare, NIHIL, NIHIL },

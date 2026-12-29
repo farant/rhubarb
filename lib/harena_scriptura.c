@@ -287,6 +287,62 @@ harena_scriptura_saltus (
 }
 
 vacuum
+harena_scriptura_carrus (
+               HarenaScriptura* s,
+         constans HarenaCarrus* carrus,
+                constans Pugna* p,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium,
+                           i32  adventus)
+{
+          i32 color = RGB(CCLV, CCXX, CXX);
+    character textus[C];
+
+    sprintf(textus, "Floor %d", carrus->profunditas);
+    tabula_pixelorum_pingere_chordam(s->tabula,
+        LATITUDO - VI - (i32)strlen(textus) * VI, VI,
+        chorda_ex_literis(textus, s->piscina), RGB(CCL, CCL, CCXL));
+    si (merces && mercium)
+    {
+        harena_merces_scribere(merces, mercium, p, s->tabula,
+            s->piscina, FALSUM);
+    }
+    si (s->tacet || s->pausa || p->exitus != PUGNA_PUGNATUR)
+    {
+        redde;
+    }
+    si (   p->athletarum > I && (p->athletae[ZEPHYRUM].actus
+        == PUGNA_IACET || p->athletae[I].actus == PUGNA_IACET))
+    {
+        harena_scriptura_linea(s, L, VERUM, RGB(CCXL, C, C),
+            "Your friend comes back at the next lantern");
+    }
+    alioquin si (adventus < MONITI_GRADUS)
+    {
+        harena_scriptura_linea(s, CL, VERUM, color,
+            "Jump the gaps and the rocks");
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "Hold the button to jump higher");
+    }
+}
+
+i32
+harena_scripturae_vis_carri (
+    constans HarenaCarrus* carrus,
+                      i32  adventus)
+{
+    i32 vis;
+
+    si (carrus->finis > ZEPHYRUM)
+    {
+        vis = carrus->finis * CCLV / (HARENA_CARRUS_FINIS + I);
+        redde vis > CCLV ? CCLV : vis;
+    }
+    redde adventus < ADVENTUS_GRADUS
+        ? CCLV - adventus * CCLV / ADVENTUS_GRADUS : ZEPHYRUM;
+}
+
+vacuum
 harena_scriptura_hypogeum (
             HarenaScriptura* s,
     constans HarenaHypogeum* h,

@@ -1,0 +1,9 @@
+<interrogationes unitas="harena_lateris_formae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I place a shape tilted in the plane of a side view?
+    <responsum symbolum="harena_formam_inclinare" via="lib/harena_lateris_formae.c">Use harena_formam_inclinare: it turns the shape around
+      the z axis, as a cart on a slope needs. harena_formam_locare turns
+      around the y axis.</responsum>
+  </interrogatio>
+</interrogationes>
