@@ -27,7 +27,8 @@
  * redit. Creaturae in hiatum non cadunt. In CISTERNA hiatus aqua est:
  * qui incidit natat (sine ictu et fuga), nihil perdit, et contra oram
  * humilem pergens ipse ascendit; saltus ex aqua quoque licet.
- * Capsae omnes hic tenentur (pugna eas per PugnaTerra legit): series pugnae non sufficit.
+ * Capsae omnes hic tenentur (pugna eas per PugnaTerra legit): series
+ * pugnae non sufficit.
  *
  * DOLIA. Ictus aut impressio dolium accendit; post moram explodit,
  * creaturas laedit (et athletas, si mores volunt), dolia vicina brevi
