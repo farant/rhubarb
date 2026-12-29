@@ -48,8 +48,9 @@ harena_descensus_creare (
         memset(d->vorago, ZEPHYRUM, magnitudo(*d->vorago));
     }
     d->dolia    = harena_dolia_creare(piscina);
+    d->fauces   = harena_fauces_creare(piscina);
     redde d->saltus != NIHIL && d->carrus != NIHIL
-        && d->vorago != NIHIL && d->dolia != NIHIL;
+        && d->vorago != NIHIL && d->dolia != NIHIL && d->fauces != NIHIL;
 }
 
 interior vacuum
@@ -62,6 +63,7 @@ _locum_novum (
     d->exitus_petitur  = FALSUM;
     harena_iactus_incipere(&d->iactus);
     harena_elementa_incipere(&d->elementa);
+    harena_fauces_vacare(d->fauces);
 }
 
 b32
@@ -405,10 +407,11 @@ _hypogeum_agere (
                   HarenaDescensus* d,
                             Pugna* pugna,
     constans HarenaDescensusMores* mores,
-           constans PugnaVoluntas* voluntates,
+           constans PugnaVoluntas* datae,
                               b32  petitur)
 {
     HarenaHypogeum* h            = &d->hypogeum;
+     PugnaVoluntas  voluntates[PUGNA_ATHLETAE];
                s32  profunditas  = h->solum.profunditas;
       PugnaAthleta  priores[PUGNA_ATHLETAE];
      HypogeumMores  incolarum    = harena_elementa_incolae(
@@ -434,6 +437,21 @@ _hypogeum_agere (
     {
         redde HARENA_DESCENSUS_LOCUS_NOVUS;
     }
+    memcpy(voluntates, datae, magnitudo(voluntates));
+    si (mores->fauces)
+    {
+        si (d->exitus_petitur)
+        {
+            harena_fauces_finire(d->fauces, mores->fauces, h, pugna,
+                mores->pugnae);
+        }
+        harena_fauces_ante(d->fauces, mores->fauces, h, pugna,
+            mores->pugnae, voluntates);
+        si (harena_fauces_lusor(d->fauces) != HARENA_FAUCES_NEMO)
+        {
+            d->iactus.voluntates[d->fauces->lusor].iacit = FALSUM;
+        }
+    }
     memcpy(priores, pugna->athletae, magnitudo(priores));
     si (mores->mercium)
     {
@@ -442,6 +460,11 @@ _hypogeum_agere (
     }
     harena_hypogeum_gradi(h, pugna, mores->pugnae, &incolarum,
         voluntates, PUGNA_DT);
+    si (mores->fauces && h->solum.profunditas == profunditas)
+    {
+        harena_fauces_post(d->fauces, mores->fauces, h, pugna,
+            mores->pugnae, PUGNA_DT);
+    }
     si (mores->mercium)
     {
         harena_merces_post(&d->merces, mores->mercium, h, pugna,
@@ -575,6 +598,10 @@ harena_descensus_automaton (
         redde harena_saltus_automaton(d->saltus);
     }
     v = harena_hypogeum_automaton(&d->hypogeum, pugna, athleta);
+    si (harena_fauces_lusor(d->fauces) == athleta)
+    {
+        redde harena_fauces_automaton(d->fauces, &d->hypogeum, pugna);
+    }
     si (pugna->exitus == PUGNA_PERDITA)
     {
         /* post casum surgit: ictus novus */

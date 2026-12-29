@@ -26,6 +26,7 @@
 #include "harena_carrus.h"
 #include "harena_dolia.h"
 #include "harena_elementa.h"
+#include "harena_fauces.h"
 #include "harena_hypogeum.h"
 #include "harena_iactus.h"
 #include "harena_merces.h"
@@ -48,6 +49,7 @@ nomen structura {
                                                * mercator */
     constans HarenaIactusMores* iactus;       /* NIHIL: nemo iacit */
   constans HarenaElementaMores* elementa;     /* NIHIL: nulla */
+    constans HarenaFaucesMores* fauces;      /* NIHIL: nemo foramen fit */
                            s32  saltus_per;   /* HarenaMores */
                            s32  carrus_per;
                            s32  vorago_per;
@@ -66,6 +68,8 @@ nomen structura {
       HarenaIactus iactus;         /* 'voluntates' vocans ante gradum
                                      * quemque ponit */
     HarenaElementa  elementa;
+      HarenaFauces* fauces;        /* 'petunt' ut iactus.voluntates;
+                                    * 'copia' per descensum manet */
       HarenaSaltus* saltus;
            Piscina* piscina;
        HarenaDolia* dolia;         /* corpora doliorum, soli cuiusque */

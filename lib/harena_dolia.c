@@ -29,6 +29,7 @@
 #define MOTUM_MINIMUM     0.01f
 
 structura HarenaDolia {
+        CorporaConvexum  solidum;
           CorporaMundus* mundus;
        CorporaManubrium  capsae[HARENA_DOLIA_CAPSAE];
        CorporaManubrium  corpora[HARENA_DOLIA_MAXIMA];
@@ -42,51 +43,6 @@ structura HarenaDolia {
          ExplosioTactus  tacti[METAE * HARENA_DOLIA_MAXIMA];
     HarenaDoliiExplosio  explosiones[HARENA_DOLIA_MAXIMA];
 };
-
-HarenaDolia*
-harena_dolia_creare (
-    Piscina* piscina)
-{
-     HarenaDolia* d = (HarenaDolia*)piscina_allocare_ordinatum(piscina,
-         magnitudo(HarenaDolia), VIII);
-    CorporaCapacitas c      = corpora_capacitas_ordinaria();
-        CorporaMores mores  = corpora_mores_ordinarii();
-
-    si (!d)
-    {
-        redde NIHIL;
-    }
-    memset(d, ZEPHYRUM, magnitudo(*d));
-    c.corpora     = HARENA_DOLIA_CAPSAE + HARENA_DOLIA_MAXIMA;
-    c.formae      = c.corpora;
-    c.convexa     = c.corpora;
-    c.tactus      = 1024u;
-    c.eventus     = CXXVIII;
-    mores.tempus  = PUGNA_DT;
-    d->mundus     = corpora_creare(piscina, &c, &mores);
-    redde d->mundus ? d : NIHIL;
-}
-
-interior CorporaManubrium
-_corpus_addere (
-                 CorporaMundus* mundus,
-          CorporaCorporisGenus  genus,
-      constans CorporaConvexum* solidum,
-            StereometriaVector  locus,
-                           b32* bene)
-{
-      CorporaMateria materia  = corpora_materia_ordinaria();
-        CorporaSitus situs    = corpora_situs_identitas();
-        CorporaForma forma    = corpora_forma_convexum(solidum);
-    CorporaManubrium m;
-
-    materia.densitas  = DENSITAS;
-    situs.positio     = locus;
-    m                 = corpora_addere(mundus, genus, &situs);
-    *bene = corpora_formam_addere(mundus, m, &forma, NIHIL, &materia)
-        && *bene;
-    redde m;
-}
 
 interior b32
 _dolii_solidum (
@@ -112,6 +68,51 @@ _dolii_solidum (
     }
     redde corpora_convexum_struere(puncta, LATERA * II, solidum)
         == CORPORA_CONVEXUM_BONUM;
+}
+
+HarenaDolia*
+harena_dolia_creare (
+    Piscina* piscina)
+{
+     HarenaDolia* d = (HarenaDolia*)piscina_allocare_ordinatum(piscina,
+         magnitudo(HarenaDolia), VIII);
+    CorporaCapacitas c      = corpora_capacitas_ordinaria();
+        CorporaMores mores  = corpora_mores_ordinarii();
+
+    si (!d)
+    {
+        redde NIHIL;
+    }
+    memset(d, ZEPHYRUM, magnitudo(*d));
+    c.corpora     = HARENA_DOLIA_CAPSAE + HARENA_DOLIA_MAXIMA;
+    c.formae      = c.corpora;
+    c.convexa     = c.corpora;
+    c.tactus      = 1024u;
+    c.eventus     = CXXVIII;
+    mores.tempus  = PUGNA_DT;
+    d->mundus     = corpora_creare(piscina, &c, &mores);
+    redde d->mundus && _dolii_solidum(&d->solidum) ? d : NIHIL;
+}
+
+interior CorporaManubrium
+_corpus_addere (
+                 CorporaMundus* mundus,
+          CorporaCorporisGenus  genus,
+      constans CorporaConvexum* solidum,
+            StereometriaVector  locus,
+                           b32* bene)
+{
+      CorporaMateria materia  = corpora_materia_ordinaria();
+        CorporaSitus situs    = corpora_situs_identitas();
+        CorporaForma forma    = corpora_forma_convexum(solidum);
+    CorporaManubrium m;
+
+    materia.densitas  = DENSITAS;
+    situs.positio     = locus;
+    m                 = corpora_addere(mundus, genus, &situs);
+    *bene = corpora_formam_addere(mundus, m, &forma, NIHIL, &materia)
+        && *bene;
+    redde m;
 }
 
 interior b32
@@ -156,7 +157,6 @@ harena_dolia_struere (
               HarenaDolium* series,
                        i32  numerus)
 {
-    CorporaConvexum solidum;
                 b32 est_dolium[HARENA_DOLIA_CAPSAE];
                 b32 bene;
                 i32 k;
@@ -172,7 +172,7 @@ harena_dolia_struere (
     memset(dolia->capsae, ZEPHYRUM, magnitudo(dolia->capsae));
     memset(dolia->corpora, ZEPHYRUM, magnitudo(dolia->corpora));
     memset(est_dolium, ZEPHYRUM, magnitudo(est_dolium));
-    bene = _dolii_solidum(&solidum);
+    bene = VERUM;
     per (k = ZEPHYRUM; bene && k < numerus; k++)
     {
         est_dolium[series[k].capsa]  = VERUM;
@@ -180,10 +180,11 @@ harena_dolia_struere (
         series[k].situs              = corpora_situs_identitas();
         series[k].situs.positio      = stereometria_vector(series[k].x,
             HARENA_DOLII_DIMIDIUM, series[k].z);
-        si (series[k].status != HARENA_DOLIUM_ABEST)
+        si (   series[k].status == HARENA_DOLIUM_STAT
+            || series[k].status == HARENA_DOLIUM_ARDET)
         {
             dolia->corpora[k] = _corpus_addere(dolia->mundus,
-                CORPORA_MOBILE, &solidum, series[k].situs.positio,
+                CORPORA_MOBILE, &dolia->solidum, series[k].situs.positio,
                 &bene);
         }
     }
@@ -318,6 +319,54 @@ _sequi (
     capsa->maximum[COLLISIO_Z] = s->z + HARENA_DOLII_DIMIDIUM;
 }
 
+constans CorporaConvexum*
+harena_dolia_solidum (
+    constans HarenaDolia* dolia)
+{
+    redde &dolia->solidum;
+}
+
+vacuum
+harena_dolia_demittere (
+     HarenaDolia* dolia,
+    HarenaDolium* series,
+             i32  index)
+{
+    HarenaDolium* s = &series[index];
+
+    (vacuum)corpora_tollere(dolia->mundus, dolia->corpora[index]);
+    memset(&dolia->corpora[index], ZEPHYRUM,
+        magnitudo(dolia->corpora[index]));
+    /* quod in eo nitebatur */
+    dolia->agitata  = dolia->agitata || dolia->mota;
+    s->status       = HARENA_DOLIUM_CADIT;
+    s->motum        = VERUM;
+}
+
+b32
+harena_dolia_reponere (
+              HarenaDolia* dolia,
+             HarenaDolium* series,
+                      i32  index,
+            CollisioCapsa* capsae,
+    constans CorporaSitus* situs)
+{
+       HarenaDolium* s     = &series[index];
+                b32  bene  = VERUM;
+
+    dolia->corpora[index] = _corpus_addere(dolia->mundus,
+        CORPORA_MOBILE, &dolia->solidum, situs->positio, &bene);
+    bene = corpora_situm_ponere(dolia->mundus, dolia->corpora[index],
+        situs) && bene;
+    s->status       = HARENA_DOLIUM_STAT;
+    s->mora         = ZEPHYRUM;
+    s->motum        = VERUM;
+    dolia->agitata  = VERUM;
+    dolia->mota     = VERUM;
+    _sequi(dolia, s, index, &capsae[s->capsa]);
+    redde bene;
+}
+
 i32
 harena_dolia_gradi (
          HarenaDolia* dolia,
@@ -348,7 +397,8 @@ harena_dolia_gradi (
         dolia->agitata = n.vigilantia > ZEPHYRUM;
         per (k = ZEPHYRUM; k < numerus; k++)
         {
-            si (series[k].status != HARENA_DOLIUM_ABEST)
+            si (   series[k].status == HARENA_DOLIUM_STAT
+                || series[k].status == HARENA_DOLIUM_ARDET)
             {
                 _sequi(dolia, &series[k], k, &capsae[series[k].capsa]);
             }
@@ -411,6 +461,10 @@ harena_dolia_gradi (
     {
         constans Ignis* i = &dolia->ignes[k];
 
+        si (series[k].status == HARENA_DOLIUM_CADIT)
+        {
+            perge;
+        }
         series[k].mora    = (s32)i->mora;
         series[k].status  = i->status == IGNIS_STAT
             ? HARENA_DOLIUM_STAT : (i->status == IGNIS_ARDET
