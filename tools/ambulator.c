@@ -1282,6 +1282,27 @@ _telum_commutare (
     ambulator_pingendum_ponere(&cursus->ambulator);
 }
 
+/* telum in manu idem sub caelo et sub terra est: arbor artium id tenet
+ * et cum ea servatur */
+interior vacuum
+_telum_sequi (
+    Cursus* cursus)
+{
+    telum_mutare(&cursus->visor.manus,
+        (Telum)cursus->possessiones.artes.tela[ZEPHYRUM]);
+}
+
+interior vacuum
+_telum_aliud (
+    Cursus* cursus,
+       b32  prius)
+{
+    artes_telum_mutare(&cursus->possessiones.artes, ZEPHYRUM, prius);
+    _telum_sequi(cursus);
+    _possessiones_condere(cursus);
+    ambulator_pingendum_ponere(&cursus->ambulator);
+}
+
 /* BULLAE SUB CAELO, quas ambulator aliter legit (@pressae: modo
  * depressae). Y telum promit et condit, LB et RB telum mutant; crux
  * deorsum tormentum est (Y ambulatori), crux sinistra et dextra
@@ -1308,9 +1329,8 @@ _bullas_teli (
     }
     si (pressae & (BITUM(UMERUS_SINISTER) | BITUM(UMERUS_DEXTER)))
     {
-        ambulator_visor_telum_mutare(&cursus->visor,
-            (pressae & BITUM(UMERUS_DEXTER)) != ZEPHYRUM);
-        ambulator_pingendum_ponere(&cursus->ambulator);
+        _telum_aliud(cursus,
+            (pressae & BITUM(UMERUS_SINISTER)) != ZEPHYRUM);
     }
     fructus |= (aliae & BITUM(CRUX_DEORSUM)) ? BITUM(SUPERA) : ZEPHYRUM;
     fructus |= (aliae & BITUM(CRUX_SINISTRA)) ? BITUM(UMERUS_SINISTER)
@@ -1386,9 +1406,7 @@ _clavem_teli (
         casus '.':
             si (nova)
             {
-                ambulator_visor_telum_mutare(&cursus->visor,
-                    e->datum.clavis.runa == '.');
-                ambulator_pingendum_ponere(&cursus->ambulator);
+                _telum_aliud(cursus, e->datum.clavis.runa == ',');
             }
             redde VERUM;
         casus 'h':
@@ -2633,8 +2651,8 @@ _visorem_gradui (
     q.iactuum            = &cursus->constitutio.iactuum;
     q.pugnae             = mores;
     q.modi[TELUM_GLANS]  = cursus->possessiones.artes.nodi[ZEPHYRUM];
-    q.modi[TELUM_ARCUS]  =
-        cursus->possessiones.artes.nodi[ARTES_ARCUS(ZEPHYRUM)];
+    q.modi[TELUM_ARCUS]  = cursus->possessiones.artes.nodi[
+        ARTES_ARCUS(ZEPHYRUM)];
     ambulator_visor_gradui(&cursus->visor, &q, pugna, PUGNA_DT);
 }
 
@@ -2938,6 +2956,7 @@ _pugnam_curare (
         * (1.0f + m->lusor.corpus.auctus.cursus);
     q.praeda          = cursus->praeda_pingitur
         ? &cursus->constitutio.praeda : NIHIL;
+    _telum_sequi(cursus);
     cursus->visor.tenet    = cursus->iactus_bulla
         || cursus->iactus_clavis;
     cursus->visor.adducit  = cursus->adductus_bulla
@@ -4695,34 +4714,6 @@ _mandatum_respondere (
     }
 }
 
-/* creatura personae proxima: locus et vita */
-interior s32
-_proximam_scribere (
-    constans Cursus* cursus,
-          character* r)
-{
-    constans PugnaCreatura* optima = NIHIL;
-              constans Pugna* p     = &cursus->pugna.pugna;
-                        f32  minimum = 0.0f;
-                        i32  k;
-
-    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
-    {
-        constans PugnaCreatura* c = &p->creaturae[k];
-                           f32  x = c->x - p->athletae[ZEPHYRUM].x;
-                           f32  z = c->z - p->athletae[ZEPHYRUM].z;
-
-        si (c->adest && (!optima || x * x + z * z < minimum))
-        {
-            optima   = c;
-            minimum  = x * x + z * z;
-        }
-    }
-    redde optima ? sprintf(r, "proxima %d %.1f %.1f %.1f vita %d\n",
-        (integer)optima->id, (duplex)optima->x, (duplex)optima->y,
-        (duplex)optima->z, (integer)optima->vita) : ZEPHYRUM;
-}
-
 /* status */
 interior vacuum
 _statum_respondere (
@@ -4788,7 +4779,6 @@ _statum_respondere (
             ambulator_pugna_pugnatur(&cursus->pugna) ? I : ZEPHYRUM,
             (insignatus integer)ambulator_pugna_limaces(
                 &cursus->pugna));
-        usus += _proximam_scribere(cursus, r + usus);
         si (cursus->pugna.gigas.gigas.adest)
         {
             constans Gigas* g = &cursus->pugna.gigas.gigas;
@@ -4803,9 +4793,11 @@ _statum_respondere (
         {
             si (p->creaturae[k].adest && !p->creaturae[k].aliena)
             {
-                usus += sprintf(r + usus, "limax %.1f %.1f\n",
+                usus += sprintf(r + usus, "limax %.1f %.1f %.1f %d\n",
                     (duplex)p->creaturae[k].x,
-                    (duplex)p->creaturae[k].z);
+                    (duplex)p->creaturae[k].z,
+                    (duplex)p->creaturae[k].y,
+                    (integer)p->creaturae[k].vita);
             }
         }
     }
