@@ -14,7 +14,9 @@
  *   - causae primae numeratae et ordinatae;
  *   - captura: stdout solum, sine custode credonis, bis, sub termino;
  *   - cursus verus per interpretem: terminus nominatur, proximum
- *     programma currit. */
+ *     programma currit;
+ *   - index transitus (-transitus): suita quae non iam par praeterit
+ *     REGRESSA nominatur, exitus 1. */
 
 #include "latina.h"
 #include "piscina.h"
@@ -222,6 +224,50 @@ _sectio_cursus (
         chorda_ex_literis("vetus.err", c->piscina)));
 }
 
+/* suitae indicis quae PRAETERIERUNT PAR transeunt; ceterae nomine
+ * cum causa dicuntur, etiam sine effusione nativa */
+#define INDEX_FICTUS \
+    "mkdir $A/n; F () { printf '%s\\n' \"$2\" > $A/$1.c; " \
+    "echo $A/$1.c >> $A/index.txt; }; " \
+    "echo '# commentarium' > $A/index.txt; " \
+    "F bona 'int main(void) { return 0; }'; " \
+    "echo CAPTA > $A/n/bona.status; : > $A/n/bona.stdout; "
+
+#define TRANSITUM_CURRERE \
+    "./officina/cursor_windows.sh -transitus -index $A/index.txt " \
+    "-opus $A/o -nativa $A/n"
+
+interior vacuum
+_sectio_transitus (
+    CredoContextus* c)
+{
+    ProcessusResultus r = _testam_currere(c, INDEX_FICTUS
+        TRANSITUM_CURRERE);
+
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CONTINET(r.effusio, "TRANSITUS WINDOWS: 1 sanae | 0 regressae / 1");
+
+    r = _testam_currere(c,
+        "rm -rf $A/n $A/o; " INDEX_FICTUS
+        "F tres 'int main(void) { return 3; }'; "
+        "F alia 'int main(void) { return 0; }'; "
+        "echo CAPTA > $A/n/alia.status; echo x > $A/n/alia.stdout; "
+        "F sola 'int main(void) { return 0; }'; "
+        "echo $A/nulla.c >> $A/index.txt; "
+        TRANSITUM_CURRERE);
+    CREDO_AEQUALIS_I32(r.codex_exitus, I);
+    CONTINET(r.effusio, "REGRESSA tres: EXITUS 3\n");
+    CONTINET(r.effusio, "REGRESSA alia: PRAETERIIT DISPAR\n");
+    CONTINET(r.effusio, "REGRESSA sola: PRAETERIIT SINE_NATIVA\n");
+    CONTINET(r.effusio, "REGRESSA nulla: ");
+    CONTINET(r.effusio, "TRANSITUS WINDOWS: 1 sanae | 4 regressae / 5");
+
+    r = _testam_currere(c,
+        "./officina/cursor_windows.sh -transitus -index $A/nullus.txt");
+    CREDO_AEQUALIS_I32(r.codex_exitus, II);
+    CONTINET(r.erratum, "index deest");
+}
+
 interior vacuum
 _sectio_optiones (
     CredoContextus* c)
@@ -249,6 +295,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "captare sine porta", _sectio_captare_sine_porta, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { "cursus", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "optiones", _sectio_optiones, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

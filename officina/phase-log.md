@@ -9239,3 +9239,19 @@ Cursor gate 229 on the Mac, Linux list 234.
 - Whether a list of suites that must keep passing on Windows is kept:
   asked, not answered.
 - Totals move by about 6 from run to run at the 60 s limit.
+
+## 2026-12-29 - M6 2b: a list of suites that must keep passing on Windows
+
+- `bash officina/cursor.sh -transitus` on Windows runs the suites of
+  probationes/fixa/cursor_transitus_windows.txt and exits 1 when one
+  no longer passes with its native output. Run by hand, not a gate.
+- 233 suites: of the 260 equal to native, those that passed three
+  times in a row under 30 s with eight running at once. The check
+  itself allows 60 s, so a loaded machine does not turn it red.
+- The native outputs come from the last `-captare`; after a change to
+  the tree steps 1 and 2 of the sweep come first, or a change in what
+  a suite prints shows as DISPAR.
+- This settles the open question of the RELATIO above (the
+  coordinator's pick, 2026-12-29; Fran can change it).
+- First real run (Alienware, queue run 141): 233 sane, 0 regressed,
+  158 s.

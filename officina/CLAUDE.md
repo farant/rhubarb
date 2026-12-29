@@ -308,7 +308,12 @@ When narrowing scope: name the deferred use case and the path back.
     officina/tabula_cursus.sh writes officina/build/cursus_windows/
     tabula.txt (class, comparison, native status, cause per suite)
     and causae.txt (first causes, most frequent first). Steps 1 and 2
-    again after the tree changes. Keep the machine quiet: load turns
+    again after the tree changes.
+    THE LIST: `bash officina/cursor.sh -transitus` runs the 233 suites
+    of fixa/cursor_transitus_windows.txt (~5 min), names each one that
+    no longer passes equal to native (`REGRESSA`) and exits 1. Run it
+    after a change that can touch Windows; by hand, not a house gate.
+    For a full sweep keep the machine quiet: load turns
     slow suites into TEMPUS. Test: probatio_officina_tabula_cursus.
   - `windows.h` on Windows (M6 2b.2): the lexicon declares the PART
     of `windows.h`, `psapi.h` and `sys/locking.h` that the core

@@ -16,6 +16,13 @@
 #         awk -F'\t' '$2=="TEMPUS" {print "probationes/" $1 ".c"}' \
 #             officina/build/cursus_windows/tabula.txt > tardae.txt
 #         ./officina/cursor.sh -mora 300 -index tardae.txt -opus <dir>
+#   ./officina/cursor.sh -transitus [-index via]
+#       INDEX TRANSITUS: suitae indicis (ordinarie
+#       officina/probationes/fixa/cursor_transitus_windows.txt)
+#       currunt; quaeque PRAETERIIT cum effusione = nativa (PAR), aut
+#       REGRESSA nominatur. Exitus 1 si qua regressa. Manu currit, non
+#       est porta domus. Effusiones nativae ex -captare: post arborem
+#       mutatam prius iterandae.
 #   ./officina/cursor.sh -captare [-mora n]
 #       effusiones NATIVAS capere (stdout solum, credo sine custode ut
 #       sub interprete) ex programmatis quae tools/windows/
@@ -29,11 +36,13 @@
 #
 # Directoria (optiones -opus, -nativa, -porta ea mutant):
 #   officina/build/cursus_windows/        index, int/, tabula, causae
+#   officina/build/transitus_windows/     idem, sub -transitus
 #   officina/build/nativa_windows/        <suita>.stdout, <suita>.status
 #   build/porta_windows/probationes/      summa.txt, exe/
 #
 # Exitus: 0 cursus peractus (suitae rubrae licent: MENSURA est, non
-#         porta - decretum D6) | 2 apparatus aut optio non sustenta.
+#         porta - decretum D6) | 1 sub -transitus: suita regressa |
+#         2 apparatus aut optio non sustenta.
 #         -plagula: exitus interpretis.
 #
 # Extra Windows cursus plenus per officina/build/interpretare currit
@@ -48,19 +57,21 @@ cd "$RADIX_DIR" || exit 2
 OPERARII=8
 MORA=""
 CAPTARE=0
+TRANSITUS=0
 INDEX=""
-OPUS="officina/build/cursus_windows"
+OPUS=""
 NATIVA="officina/build/nativa_windows"
 PORTA="build/porta_windows/probationes"
 declare -a PLAGULAE=()
 while [ $# -gt 0 ]; do
     case "$1" in
         -captare) CAPTARE=1; shift; continue ;;
+        -transitus) TRANSITUS=1; shift; continue ;;
         -plagula|-mora|-index|-opus|-nativa|-porta) ;;
         *)
             echo "cursor: in Windows optio non sustinetur: $1" >&2
-            echo "  (cursus plenus sine optionibus; -captare, -plagula" >&2
-            echo "  <via>, -mora <n>, -index <via>)" >&2
+            echo "  (cursus plenus sine optionibus; -transitus, -captare," >&2
+            echo "  -plagula <via>, -mora <n>, -index <via>)" >&2
             exit 2 ;;
     esac
     # '-porta' sine directorio est porta POSIX cursoris: hic nulla
@@ -176,13 +187,23 @@ fi
 
 # ---- cursus plenus ---------------------------------------------------
 MORA="${MORA:-60}"
+if [ "$TRANSITUS" -eq 1 ]; then
+    INDEX="${INDEX:-officina/probationes/fixa/cursor_transitus_windows.txt}"
+    OPUS="${OPUS:-officina/build/transitus_windows}"
+fi
+OPUS="${OPUS:-officina/build/cursus_windows}"
 if [ -n "$INDEX" ] && [ ! -f "$INDEX" ]; then
     echo "cursor: index deest: $INDEX" >&2
     exit 2
 fi
 mkdir -p "$OPUS/int" || exit 2
 if [ -n "$INDEX" ]; then
-    tr -d '\r' < "$INDEX" | grep -v -e '^$' -e '^#' > "$OPUS/index.novus"
+    # titulus nudus (forma indicum transitus) = probationes/<titulus>.c
+    tr -d '\r' < "$INDEX" | awk '
+        $0 == "" || /^#/ { next }
+        /\//             { print; next }
+                         { print "probationes/" $0 ".c" }' \
+        > "$OPUS/index.novus"
 else
     ls probationes/probatio_*.c > "$OPUS/index.novus"
 fi
@@ -217,4 +238,14 @@ export -f suitam_currere
 INITIUM="$(date +%s)"
 xargs -P "$OPERARII" -I{} bash -c 'suitam_currere "{}"' < "$OPUS/index.txt"
 echo "cursus: $(($(date +%s) - INITIUM)) s, terminus $MORA s per suitam"
-exec ./officina/tabula_cursus.sh "$OPUS" "$NATIVA"
+[ "$TRANSITUS" -eq 1 ] || exec ./officina/tabula_cursus.sh "$OPUS" "$NATIVA"
+./officina/tabula_cursus.sh "$OPUS" "$NATIVA" > /dev/null || exit 2
+awk -F'\t' '
+    $2 == "PRAETERIIT" && $3 == "PAR" { s++; next }
+    { r++; causa = ($2 == "PRAETERIIT") ? $3 : $5
+      print "REGRESSA " $1 ": " $2 (causa == "-" ? "" : " " causa) }
+    END {
+        printf "TRANSITUS WINDOWS: %d sanae | %d regressae / %d\n",
+            s, r, NR
+        exit (r > 0 || NR == 0)
+    }' "$OPUS/tabula.txt"
