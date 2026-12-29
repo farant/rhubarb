@@ -143,9 +143,18 @@ ambulator_castra_emere (
                        s32  plena,
                        b32* emptum);
 
-/* prope castra: nummi, merx apud quam stat, nuntius. @bulla: qua
- * emitur */
+/* nummi peculii supra dextra */
 vacuum
+ambulator_nummos_pingere (
+    constans Peculium* peculium,
+              Mandata* md,
+                  s32  x,
+                  s32  y,
+                  s32  latitudo);
+
+/* prope castra: nummi, merx apud quam stat, nuntius. @bulla: qua
+ * emitur. VERUM: nummi picti */
+b32
 ambulator_castra_pingere (
     constans AmbulatorCastra* a,
            constans Peculium* peculium,

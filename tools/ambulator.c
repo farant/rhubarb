@@ -341,6 +341,7 @@
 #include "ambulator_castella.h"
 #include "ambulator_castra.h"
 #include "ambulator_hypogeum.h"
+#include "praeda_pictura.h"
 #include "ambulator_officina.h"
 #include "ambulator_pugna.h"
 #include "ambulator_pugna_pictura.h"
@@ -798,6 +799,10 @@ nomen structura {
         AmbulatorHypogeum* hypogeum;
              Possessiones  possessiones;
           AsseclaePictura* asseclarum_pictura;   /* aut NIHIL */
+            PraedaPictura  praedae_pictura;
+                      b32  praeda_pingitur;
+                      f32  nummi_conspicui;  /* secundae */
+                      b32  nummi_servandi;
         HarenaMercesMores  mercium;       /* quid res emptae valeant */
      PossessionesServatae* servatae;      /* NIHIL: non servantur */
                       s32  servata_profunditas;
@@ -2154,6 +2159,7 @@ _oves_parare (
 #define FORAS_LONGE         3.4f         /* a limine, post hypogeum */
 #define GIGANTIS_AUDITUS    45.0f
 #define ACIES_GIGANTIS      0.6f         /* pars hebetudinis ablata */
+#define NUMMI_CONSPICUI          4.0f   /* secundae post captas */
 #define GIGANTIS_LINEA      320          /* vita, pixela */
 
 /* limaces in campis apertis habitant: non in aqua, silva, saxeto,
@@ -2305,6 +2311,11 @@ _pugnae_gradum_ornare (
     {
         ambulator_pugna_sonum_gradui(&cursus->pugnae_soni,
             &cursus->sonus, pugna);
+        si (cursus->pugna.praeda.capti > ZEPHYRUM)
+        {
+            ambulator_pugna_nummum_sonare(&cursus->pugnae_soni,
+                &cursus->sonus);
+        }
     }
     _gigantis_gradum_ornare(cursus, pugna);
 }
@@ -2320,16 +2331,22 @@ _superiora_pingere (
        s32  altitudo)
 {
     Cursus* cursus = (Cursus*)contextus;
+    b32 nummi = FALSUM;
 
     ambulator_officina_pingere(&cursus->officina, mandata, x, y,
         latitudo, altitudo);
     si (_in_terra(cursus))
     {
-        ambulator_castra_pingere(&cursus->castra,
+        nummi = ambulator_castra_pingere(&cursus->castra,
             &cursus->possessiones.peculium,
             &cursus->mercium.peculium, (Mandata*)mandata, x, y,
             latitudo, altitudo, cursus->ambulator.per_moderamen
             ? "[X]" : "[J]");
+    }
+    si (!nummi && cursus->nummi_conspicui > 0.0f)
+    {
+        ambulator_nummos_pingere(&cursus->possessiones.peculium,
+            (Mandata*)mandata, x, y, latitudo);
     }
     si (cursus->corda_picta)
     {
@@ -2436,6 +2453,8 @@ _pugnam_parare (
     cursus->pugna.contextus    = cursus;
     _gigantem_parare(cursus);
     _asseclas_parare(cursus);
+    cursus->praeda_pingitur = praedae_picturam_struere(
+        &cursus->praedae_pictura, cursus->piscina);
     /* passus fixus tacet (vide _sonum_parare) */
     si (   optiones->sonus > ZEPHYRUM
         && cursus->tempus.genus == HOROLOGIUM_LUDI_VERUM)
@@ -2509,6 +2528,44 @@ _auctus_ferre (
     mundus_corpus_augere(&cursus->ambulator.latus.lusor.corpus, &m);
 }
 
+/* glandes captae in peculium. Servantur cum nihil iam iacet aut
+ * numerus evanuit, ne plagula ad singulas scribatur. Redde:
+ * pingendum */
+interior b32
+_nummos_curare (
+    Cursus* cursus,
+       f32  secundae)
+{
+    s32 capti        = ambulator_praedam_tradere(&cursus->pugna.praeda);
+    b32 conspicuum   = cursus->nummi_conspicui > 0.0f;
+
+    si (capti > ZEPHYRUM)
+    {
+        peculium_nummos_addere(&cursus->possessiones.peculium, capti);
+        cursus->nummi_conspicui  = NUMMI_CONSPICUI;
+        cursus->nummi_servandi   = VERUM;
+        ambulator_pingendum_ponere(&cursus->ambulator);
+        redde VERUM;
+    }
+    si (   cursus->nummi_servandi
+        && (!conspicuum || praeda_numerus(
+               &cursus->pugna.praeda.praeda) == ZEPHYRUM))
+    {
+        cursus->nummi_servandi = FALSUM;
+        _possessiones_condere(cursus);
+    }
+    si (!conspicuum)
+    {
+        redde FALSUM;
+    }
+    cursus->nummi_conspicui -= secundae;
+    si (cursus->nummi_conspicui <= 0.0f)
+    {
+        ambulator_pingendum_ponere(&cursus->ambulator);
+    }
+    redde VERUM;
+}
+
 /* ante mundum (_personam_promovere). Redde: pingendum */
 interior b32
 _pugnam_curare (
@@ -2542,6 +2599,8 @@ _pugnam_curare (
     q.peculium        = &cursus->possessiones.peculium;
     q.celeritas       = MUNDUS_CELERITAS_CURSUS
         * (1.0f + m->lusor.corpus.auctus.cursus);
+    q.praeda          = cursus->praeda_pingitur
+        ? &cursus->constitutio.praeda : NIHIL;
     agitur       = ambulator_pugna_curare(&cursus->pugna, &m->lusor,
         &q);
     corda        = cursus->pugna.conspicua > 0.0f;
@@ -2553,6 +2612,7 @@ _pugnam_curare (
         ambulator_pingendum_ponere(&cursus->ambulator);
         agitur = VERUM;
     }
+    agitur = _nummos_curare(cursus, q.secundae) || agitur;
     redde _lineam_gigantis_curare(cursus) || agitur;
 }
 
@@ -2619,6 +2679,12 @@ _pugnam_locare (
     {
         ambulator_asseclas_locare(&a->asseclae,
             cursus->asseclarum_pictura, cursus->pro.index, a->pars);
+    }
+    si (cursus->praeda_pingitur)
+    {
+        praedam_locare(&cursus->praedae_pictura, cursus->pro.index,
+            &a->praeda.prior, &a->praeda.praeda, a->pars,
+            ((f32)a->pugna.passus - 1.0f + a->pars) * PUGNA_DT);
     }
     si (   a->gigas.gigas.adest && cursus->gigantis_id
         == a->pugna.creaturae[a->gigas.gigas.index].id)

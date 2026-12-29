@@ -507,6 +507,23 @@ _lineam_pingere (
 }
 
 vacuum
+ambulator_nummos_pingere (
+    constans Peculium* peculium,
+              Mandata* md,
+                  s32  x,
+                  s32  y,
+                  s32  latitudo)
+{
+    character linea[XXXII];
+
+    sprintf(linea, "%d %s", peculium->nummi,
+        peculium_nummi_titulus(peculium->nummi));
+    _lineam_pingere(md, x + latitudo - (s32)strlen(linea)
+        * SIGNI_LITTERA - XVIII, y + XL, linea,
+        figura_color_thematis(COLOR_TEXT));
+}
+
+b32
 ambulator_castra_pingere (
     constans AmbulatorCastra* a,
            constans Peculium* peculium,
@@ -531,13 +548,9 @@ ambulator_castra_pingere (
     si (   !c || a->proxima != c->semen
         || !_propinqua(c, a->persona_x, a->persona_z, EMPTURUS))
     {
-        redde;
+        redde FALSUM;
     }
-    sprintf(linea, "%d %s", peculium->nummi,
-        peculium_nummi_titulus(peculium->nummi));
-    _lineam_pingere(md, x + latitudo - (s32)strlen(linea)
-        * SIGNI_LITTERA - XVIII, y + XL, linea,
-        figura_color_thematis(COLOR_TEXT));
+    ambulator_nummos_pingere(peculium, md, x, y, latitudo);
     lineae = mercatura_textus(&a->mercatura, peculium, mores, &t);
     per (k = ZEPHYRUM; k < lineae; k++)
     {
@@ -554,4 +567,5 @@ ambulator_castra_pingere (
             + (s32)k * (SIGNI_LINEA + II), linea,
             figura_color_thematis(COLORES[t.colores[k]]));
     }
+    redde VERUM;
 }

@@ -83,6 +83,14 @@ hic_manens constans SonitusParametra MAGNUS = { 4.0f,
         0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 1500.0f, 0.0f, 0.0f, 0.0f,
         0.80f, 0.05f };
 
+/* idem ac in hypogeo (harena_sonus.c) */
+hic_manens constans SonitusParametra NUMMUS = { 1.0f,
+        0.001f, 0.03f, 0.3f, 0.12f, 1320.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 1.5f, 0.04f, 0.5f, 0.0f, 6000.0f, 200.0f, 0.0f, 0.0f,
+        0.40f, 0.08f };
+
+#define NUMMI_LUCRUM  0.45f
+
 #define EFFECTUUM  ((i32)(magnitudo(EFFECTUS)                          \
     / magnitudo(EFFECTUS[ZEPHYRUM])))
 
@@ -102,6 +110,17 @@ ambulator_pugna_sonum_parare (
     }
     (vacuum)sonus_brevis_parare(ambiens, "pugna_magnus", &MAGNUS, XCIX,
         &s->breves[SONUS_MAGNUS]);
+    (vacuum)sonus_brevis_parare(ambiens, "pugna_nummus", &NUMMUS, XCVIII,
+        &s->nummus);
+}
+
+vacuum
+ambulator_pugna_nummum_sonare (
+    constans AmbulatorPugnaSonus* s,
+                    SonusAmbiens* ambiens)
+{
+    (vacuum)sonus_brevis_sonare(ambiens, &s->nummus, NUMMI_LUCRUM,
+        0.0f);
 }
 
 /* I prope personam, 0 ultra AUDITUM */
