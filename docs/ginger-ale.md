@@ -365,6 +365,21 @@ The bow: a straight shot, beside the thrown acorn. It uses the rules of
 |---|---|---|
 | `arcus` | What one arrow does, and what each of the 21 bow skills changes. | `arcus_sagitta(&base)`, then `arcus_componere(&base, IACTUS_VEXILLUM(ARCUS_IGNEA), &shot)` |
 
+### `ictus`
+
+Skills for the melee swing. The tree has the same shape as those of the
+acorn and the bow; `artes` holds the points for all three.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `ictus` | The names and one-line descriptions of the 21 melee skills, in the order of the tree. | `ictus_modi_descriptio(ICTUS_FALX)` |
+
+### `pugna_ictus`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pugna_ictus` | What the melee skills do in a fight: longer and wider swings, longer combos, flying blades, the whirlwind, the frost ring, the line of fire, thunder on a slam. Works in the dungeon and in the open world; without skills the fight stays exactly as it was. | set `ictus.lusores[k].modi`, then `pugna_ictus_ante(&ictus, &pugna)` before and `pugna_ictus_gradi(&ictus, &pugna, &mores, &elementa, PUGNA_DT)` after every step |
+
 ### `telum`
 
 | Module | What it is for | Start with |
@@ -818,6 +833,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_elementa` | Joins the elements to the dungeon; with the setting `elementa.dolia` every barrel is a frost barrel, and a thrown acorn with `iactus.frigida`, `iactus.ignea` or `iactus.fulgens` brings its element to whoever it hits and to the floor. | `harena_elementa_gradi` last, after everything that hurts |
 | `harena_elementa_pictura` | Draws frozen enemies' crystals, ice and fire on the floor, flames on burning enemies, lightning, what an acorn or sprout carries, and frosted barrels; throws shards, plays the sounds. It reads only the state of `pugna_elementa`, so frost from any source looks the same. | `harena_elementa_locare(p, &elementa, hypogeum, missilia, pugna, index, mundi, pars)` |
 | `harena_iactus_pictura` | Draws acorns, turrets, the aimed path with its landing circle, and the throws left above the head. | `harena_iactus_locare(ip, &iactus, index, mundi)` |
+| `harena_ictus_pictura` | Draws what the melee skills do: flying blades, the whirlwind, the frost ring, the shaken ground, and swings in the colour of their element. The dungeon and the open world both use it. | `harena_ictus_locare(p, &ictus, &pugna, index, pars)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
 | `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |
 | `harena_acta` | Records and replays the player's input. | `harena_acta_addere(&acta, voluntates)` |

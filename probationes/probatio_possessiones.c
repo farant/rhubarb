@@ -378,6 +378,7 @@ _sectio_aedificatio_vetus (
     s = possessiones_aperire(via, c->piscina, &lecta, &status);
     CREDO_NECESSE(s != NIHIL);
     lecta.artes.nodi[ARTES_ARCUS(ZEPHYRUM)]  = XVI;
+    lecta.artes.nodi[ARTES_ICTUS(ZEPHYRUM)]  = XVI;
     lecta.artes.tela[ZEPHYRUM]               = (i32)TELUM_ARCUS;
     CREDO_VERUM(possessiones_servare(s, &lecta, (s64)M));
     possessiones_claudere(s);
@@ -391,12 +392,14 @@ _sectio_aedificatio_vetus (
     CREDO_NECESSE(s != NIHIL);
     CREDO_FALSUM(possessiones_artes_ignotae(s));
     CREDO_AEQUALIS_S32(lecta.artes.merita, (s32)IX);
+    CREDO_AEQUALIS_I32(lecta.artes.nodi[ARTES_ICTUS(ZEPHYRUM)], XVI);
     CREDO_AEQUALIS_I32(lecta.artes.nodi[ARTES_ARCUS(ZEPHYRUM)], XVI);
     CREDO_AEQUALIS_I32(lecta.artes.tela[ZEPHYRUM], (i32)TELUM_ARCUS);
     possessiones_claudere(s);
     CREDO_AEQUALIS_I32(_exemplaria_tituli(c, ".ante-"), I);
 
-    CREDO_GRADUS("linea versionis tertiae in duas dividitur");
+    CREDO_GRADUS("linea versionis tertiae in duas dividitur; ictuum"
+        " vacua");
     via = _via(c, "b.volumen");
     _artes_crudae(c, via, TERTIA, linea);
     s = possessiones_aperire(via, c->piscina, &lecta, &status);

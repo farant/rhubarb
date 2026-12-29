@@ -127,7 +127,7 @@ _sectio_praemium (
     CREDO_AEQUALIS_S32(artes_puncta(&a), (s32)ARTES_PUNCTA_SUMMA);
 }
 
-/* linea artium et linea arcus, ut in plagula iacent */
+/* lineae artium, arcus, ictuum, ut in plagula iacent */
 interior b32
 _per_lineas (
     constans Artes* a,
@@ -135,12 +135,16 @@ _per_lineas (
 {
     character linea[ARTES_LINEA_MAXIMA];
     character arcus[ARTES_LINEA_MAXIMA];
+    character ictus[ARTES_LINEA_MAXIMA];
 
     artes_scribere(a, linea);
     artes_arcum_scribere(a, arcus);
+    artes_ictus_scribere(a, ictus);
     redde strlen(linea) < ARTES_LINEA_MAXIMA
         && strlen(arcus) < ARTES_LINEA_MAXIMA
-        && artes_legere(b, linea) && artes_arcum_legere(b, arcus);
+        && strlen(ictus) < ARTES_LINEA_MAXIMA
+        && artes_legere(b, linea) && artes_arcum_legere(b, arcus)
+        && artes_ictus_legere(b, ictus);
 }
 
 interior vacuum
@@ -310,6 +314,45 @@ _sectio_arcus (
         (s32)IV);
 }
 
+/* arbor tertia: ictus comminus */
+interior vacuum
+_sectio_ictus (
+    CredoContextus* c)
+{
+        Artes a;
+        Artes b;
+          i32 turbo = IACTUS_VEXILLUM(ICTUS_PANDE)
+              | IACTUS_VEXILLUM(ICTUS_ORBIS);
+    character titulus[ARTES_TITULUS_MAXIMUS];
+
+    (vacuum)c;
+    CREDO_GRADUS("numeri congruunt; puncta hic quoque tota sunt");
+    CREDO_AEQUALIS_I32((i32)ICTUS_MODI, ARTES_NODI);
+    _incipere(&a);
+    (vacuum)artes_ponere(&a, ZEPHYRUM, IACTUS_VEXILLUM(ARTES_NODI) - I);
+    CREDO_AEQUALIS_S32(artes_residua(&a, ARTES_ICTUS(ZEPHYRUM)),
+        (s32)PUNCTA);
+    CREDO_AEQUALIS_I32(artes_ponere(&a, ARTES_ICTUS(ZEPHYRUM), turbo),
+        turbo);
+
+    CREDO_GRADUS("servata ictus solos tenens titulum suum habet");
+    artes_reddere_omnes(&a, ZEPHYRUM);
+    artes_servare(&a, ZEPHYRUM, VII);
+    artes_titulus(&a, VII, titulus);
+    CREDO_VERUM(strlen(titulus) > III);
+    artes_reddere_omnes(&a, ARTES_ICTUS(ZEPHYRUM));
+    CREDO_VERUM(artes_revocare(&a, ZEPHYRUM, VII));
+    CREDO_AEQUALIS_I32(a.nodi[ARTES_ICTUS(ZEPHYRUM)], turbo);
+
+    CREDO_GRADUS("linea redit; prava nihil mutat");
+    CREDO_VERUM(_per_lineas(&a, &b));
+    CREDO_AEQUALIS_I32((i32)memcmp(&a, &b, magnitudo(a)), ZEPHYRUM);
+    CREDO_FALSUM(artes_ictus_legere(&b, ""));
+    CREDO_FALSUM(artes_ictus_legere(&b, "ictus 2 0 0"));
+    CREDO_FALSUM(artes_ictus_legere(&b, "ictus 1 2 0 0"));
+    CREDO_AEQUALIS_I32((i32)memcmp(&a, &b, magnitudo(a)), ZEPHYRUM);
+}
+
 interior vacuum
 _sectio_tabella (
     CredoContextus* c)
@@ -418,6 +461,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "praemium", _sectio_praemium, NIHIL, NIHIL, NIHIL, NIHIL },
     { "servatae", _sectio_servatae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "arcus", _sectio_arcus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ictus", _sectio_ictus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tabella", _sectio_tabella, NIHIL, NIHIL, NIHIL, NIHIL },
     { "liber", _sectio_liber, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

@@ -1110,7 +1110,7 @@ _arcum_locare (
     }
     gradus = (i32)(u * (f32)ARCUS_GRADUS);
     /* ictus latior bis pingitur, utrimque versus */
-    per (k = ZEPHYRUM; k < (a->ictus_latior > 0.0f ? II : I); k++)
+    per (k = ZEPHYRUM; k <= (i32)(a->ictus_latior > 0.0f); k++)
     {
         f32 v = a->ictus_latior > 0.0f ? (k ? LATIOR : -LATIOR) : 0.0f;
 

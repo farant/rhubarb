@@ -1,6 +1,7 @@
 /* harena_ictus_pictura.c - vide harena_ictus_pictura.h */
 
 #include "harena_ictus_pictura.h"
+#include "iactus.h"
 #include "ictus.h"
 #include "statua.h"
 #include "statua_structor.h"
