@@ -24,6 +24,7 @@
 #include "acies_visus.h"
 #include "ambulator_castra.h"
 #include "ambulator_gigas.h"
+#include "artes_praemium.h"
 #include "aura.h"
 #include "cadentia.h"
 #include "grex.h"
@@ -61,6 +62,7 @@ nomen structura {
     AmbulatorGigantesMores gigantes;  /* ubi et quam crebro */
                CastraMores castra;        /* mercatores vagi */
            AciesVisusMores acies;         /* quoque quadro lecti */
+                ArtesMores artes;         /* item, etiam in antris */
                        b32 aura_mutata;   /* applicatione ultima */
                        b32 oves_mutatae;
 } AmbulatorConstitutio;

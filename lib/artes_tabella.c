@@ -436,7 +436,7 @@ _arborem (
         _capsam(p, t, artes, k);
     }
     sprintf(textus, "%d of %d points left", artes_residua(artes,
-        t->lusor), artes->puncta);
+        t->lusor), artes_puncta(artes));
     _medium(p, LATITUDO / II, XLIX - XXXVI + VI, AURUM, textus);
     /* "Split: three acorns at once": titulus et quid faciat */
     sprintf(descriptio, "%.90s", iactus_modi_descriptio(
@@ -455,7 +455,7 @@ _arborem (
             quid = "Jump: give it back";
             frange;
         casus ARTES_PAUPER:
-            quid = "Not enough points. Give one back!";
+            quid = "Too few points: beat a golem, or give one back";
             frange;
         casus ARTES_CLAUSA:
             quid = "Take the one below it first";
@@ -505,6 +505,9 @@ _servatas (
     }
     _medium(p, LATITUDO / II, CXLVIII, t->servavit ? AURUM : CLARUS,
         t->servavit ? "Saved!"
+        : artes_sumptus(artes->servatae[t->sedes].nodi)
+            > artes_puncta(artes)
+        ? "Jump: take what your points allow   F, Y: save here"
         : "Jump: use this build   F or Y: save yours here");
     _medium(p, LATITUDO / II, CLVIII, PALLIDUS,
         "Left Right: change its name");
