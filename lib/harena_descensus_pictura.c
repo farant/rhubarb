@@ -199,6 +199,32 @@ harena_descensus_picturam_locare (
     redde VERUM;
 }
 
+/* pulvis sub pede currentis; densior dum contra motum vertitur */
+interior vacuum
+_pulverem_cursus (
+    HarenaDescensusPictura* p,
+            constans Pugna* pugna)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < pugna->athletarum; k++)
+    {
+        constans SaltatorLusor* l = &p->descensus->saltus->ludi[k]
+            .lusor;
+                           f32  v = l->vx < 0.0f ? -l->vx : l->vx;
+                           b32  vertitur = l->vx * l->facies < 0.0f;
+
+        si (   !l->in_solo || v < (vertitur ? 1.5f : 6.0f)
+            || pugna->passus % (vertitur ? II : IX) != ZEPHYRUM)
+        {
+            perge;
+        }
+        harena_picturam_spargere(p->pictura, HARENA_FRUSTUM_PULVERIS,
+            pugna->athletae[k].x, pugna->athletae[k].y + 0.1f, 0.0f,
+            vertitur ? II : I, 1.0f, vertitur ? 0.24f : 0.16f, 0.35f);
+    }
+}
+
 vacuum
 harena_descensus_picturam_gradui (
     HarenaDescensusPictura* p,
@@ -208,6 +234,7 @@ harena_descensus_picturam_gradui (
     si (p->descensus->in_saltu)
     {
         harena_saltus_picturam_gradui(p->saltus);
+        _pulverem_cursus(p, pugna);
         redde;
     }
     si (p->descensus->in_carro)

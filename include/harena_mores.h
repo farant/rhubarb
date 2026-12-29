@@ -22,6 +22,8 @@ nomen structura {
     f32 portata[PERSONAE_LUDI];
     b32 vestigium;           /* arcus teli */
     b32 candor;              /* percussa albescit */
+    f32 elastica;            /* figura saltu tenditur, descensu
+                              * premitur; 0: numquam */
     b32 admonitio;           /* limax ante ictum rubescit */
     s32 saltus_per;          /* hypogeum: ex solis tot unum a latere
                               * luditur (harena_saltus_solum_est);

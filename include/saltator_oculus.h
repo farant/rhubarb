@@ -3,7 +3,9 @@
  * HORIZONTALITER: lusor in ZONA sine motu oculi it; extra eam ancora
  * trahitur, et oculus ante ancoram spectat quo lusor it (PRAEVISIO).
  * VERTICALITER: altitudinem soli sequitur, non saltus; lusorem qui
- * longe abit etiam volantem sequitur. Fines campi numquam excedit.
+ * longe abit etiam volantem sequitur. CADENTEM celerius sequitur et
+ * ante eum deorsum spectat; stans qui deorsum tenet infra spectat.
+ * Fines campi numquam excedit.
  *
  * Purum: gradu fixo cum ludo procedit, ergo cum eo iterari potest.
  */
