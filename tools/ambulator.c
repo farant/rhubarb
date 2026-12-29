@@ -480,6 +480,9 @@
 #define ORDINARII_INITIUM_Z  1386
 #define ORDINARII_GYRUS      327
 #define ELECTIONIS_VELUM     0.35f      /* secundae */
+/* mundus qui sine optionibus luditur: loca lusorum huius servantur */
+#define MUNDI_COMMUNIS_SEMEN  VII
+#define MUNDI_COMMUNIS_LATUS  CCLVI
 
 #define POSSESSIONUM_VIA \
     ".rhubarb/servata/ambulator/possessiones.volumen"
@@ -856,6 +859,13 @@ nomen structura {
                       b32  electio_intrat;     /* velum clauditur */
                       b32  electio_lusa;       /* mundus iam ab alia
                                                 * persona calcatus */
+                      s32  electio_ponit;      /* sub velo nigro persona
+                                                * ad locum suum it (I)
+                                                * aut ad initium (II);
+                                                * ZEPHYRUM: neutrum */
+                      b32  mundus_communis;    /* mundus hominis: ibi
+                                                * solum locus lusoris
+                                                * servatur */
                       b32 fenestra_clausa;
                       s32 servata_profunditas;
                       i32 antrorum_modus;
@@ -6242,6 +6252,47 @@ _possessiones_condere (
     }
 }
 
+/* locus personae cum possessionibus servandus */
+interior vacuum
+_locum_notare (
+    Cursus* cursus)
+{
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+           constans MundusCorpus* c = &m->lusor.corpus;
+               PossessionesLocus* l = &cursus->possessiones.locus;
+
+    si (!cursus->mundus_communis || !cursus->servatae)
+    {
+        redde;
+    }
+    l->notus     = I;
+    l->terrenum  = MUNDI_COMMUNIS_SEMEN;
+    l->orbis     = MUNDI_COMMUNIS_LATUS;
+    l->x         = (s32)floor((f64)c->x * 100.0 + 0.5);
+    l->z         = (s32)floor((f64)c->z * 100.0 + 0.5);
+    l->gyrus     = (s32)m->lusor.oculi_gyrus;
+}
+
+/* quoque quadro, ubi persona in solo stat. In aere, muro, aqua, antro:
+ * locus prior manet */
+interior vacuum
+_locum_curare (
+    Cursus* cursus)
+{
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+           constans MundusCorpus* c = &m->lusor.corpus;
+
+    si (   _in_terra(cursus) && !mundus_latus_intus(m)
+        && !cursus->in_electione && !cursus->in_hypogeo
+        && !cursus->intrandum && !cursus->saltus_pendet
+        && (   c->status == MUNDUS_STATUS_QUIES
+            || c->status == MUNDUS_STATUS_AMBULAT
+            || c->status == MUNDUS_STATUS_CURRIT))
+    {
+        _locum_notare(cursus);
+    }
+}
+
 interior vacuum
 _hypogeum_intrare (
     Cursus* cursus)
@@ -6281,6 +6332,9 @@ _hypogeum_intrare (
         &cursus->ambulator.latus.lusor);
     mundus_latus_focus_amissus(&cursus->ambulator.latus);
     cursus->longe_tenta  = FALSUM;
+    /* qui intus desinit ante os incipit, non in ipso ore */
+    _ante_os_ponere(cursus);
+    _locum_notare(cursus);
     cursus->in_hypogeo   = VERUM;
     cursus->velum        = 0.0f;       /* hypogeum ex tenebris venit */
     cursus->veli_status  = VELUM_NULLUM;
@@ -6929,8 +6983,70 @@ _personam_ludi_ponere (
     }
 }
 
-/* mundus ut initio: locus, oculus, limaces, vita, tabernae. Tempus anni
- * et hora manent */
+/* locus in quo lusor ultimum stetit huius mundi est */
+interior b32
+_locus_valet (
+    constans Cursus* cursus)
+{
+    constans PossessionesLocus* l = &cursus->possessiones.locus;
+
+    redde l->notus && cursus->mundus_communis
+        && l->terrenum == MUNDI_COMMUNIS_SEMEN
+        && l->orbis == MUNDI_COMMUNIS_LATUS
+        && l->gyrus >= ZEPHYRUM && l->gyrus < 360;
+}
+
+/* saltus sub velo nigro (_saltum_curare): tesserae loci longinqui per
+ * quadra struuntur. Fenestra gressus statim moveri non potest: donec
+ * tesserae adsunt vetus manet, et persona in cella eius proxima staret */
+interior vacuum
+_positionem_incipere (
+               Cursus* cursus,
+    constans Optiones* optiones,
+                  s32  quo)
+{
+    constans PossessionesLocus* l = &cursus->possessiones.locus;
+
+    cursus->electio_ponit   = quo;
+    cursus->saltus_x        = quo == I ? (f32)l->x / 100.0f
+        : (f32)optiones->initium_x;
+    cursus->saltus_z        = quo == I ? (f32)l->z / 100.0f
+        : (f32)optiones->initium_z;
+    cursus->saltus_initium  = _nunc(cursus);
+    cursus->saltus_pendet   = VERUM;
+    cursus->saltus_fractus  = FALSUM;
+}
+
+/* quoque quadro. FALSUM: tesserae adhuc exspectantur. Locus lusoris ubi
+ * stari non potest: initium; hoc quoque negato persona manet ubi est */
+interior b32
+_positionem_curare (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    s32 gyrus = cursus->electio_ponit == I
+        ? cursus->possessiones.locus.gyrus : (s32)optiones->gyrus;
+
+    _saltum_curare(cursus);
+    si (cursus->saltus_pendet)
+    {
+        redde FALSUM;
+    }
+    si (cursus->saltus_fractus && cursus->electio_ponit == I)
+    {
+        _positionem_incipere(cursus, optiones, II);
+        redde FALSUM;
+    }
+    si (gyrus >= ZEPHYRUM)
+    {
+        _oculum_ponere(cursus, (f32)gyrus, FALSUM, 0.0f);
+    }
+    cursus->electio_ponit = ZEPHYRUM;
+    redde VERUM;
+}
+
+/* mundus ut initio: oculus, limaces, vita, tabernae. Tempus anni et hora
+ * manent */
 interior vacuum
 _mundum_renovare (
                Cursus* cursus,
@@ -6939,12 +7055,6 @@ _mundum_renovare (
     si (!cursus->terra.tesserae)
     {
         redde;
-    }
-    (vacuum)_ad_locum_ponere(cursus, (f32)optiones->initium_x,
-        (f32)optiones->initium_z);
-    si (optiones->gyrus >= ZEPHYRUM)
-    {
-        _oculum_ponere(cursus, (f32)optiones->gyrus, FALSUM, 0.0f);
     }
     si (cursus->pugna_valet)
     {
@@ -6996,7 +7106,21 @@ _ad_electionem_redire (
     _notare(cursus, "initium ludi");
 }
 
-/* sub velo nigro: servatum aperitur, mundus eius personae incipit */
+interior vacuum
+_velum_electi_aperire (
+    Cursus* cursus)
+{
+    cursus->electio_lusa    = VERUM;
+    cursus->electio_intrat  = FALSUM;
+    cursus->in_electione    = FALSUM;
+    cursus->velum           = 1.0f;
+    cursus->veli_status     = VELUM_APERITUR;
+    ambulator_pingendum_ponere(&cursus->ambulator);
+    _notare(cursus, "persona intrat");
+}
+
+/* sub velo nigro: servatum aperitur, mundus eius personae incipit; velum
+ * aperitur cum persona in loco suo stat */
 interior vacuum
 _electum_intrare (
                Cursus* cursus,
@@ -7016,13 +7140,17 @@ _electum_intrare (
         _mundum_renovare(cursus, optiones);
     }
     _personam_ludi_ponere(cursus, cursus->possessiones.persona);
-    cursus->electio_lusa    = VERUM;
-    cursus->electio_intrat  = FALSUM;
-    cursus->in_electione    = FALSUM;
-    cursus->velum           = 1.0f;
-    cursus->veli_status     = VELUM_APERITUR;
-    ambulator_pingendum_ponere(&cursus->ambulator);
-    _notare(cursus, "persona intrat");
+    si (cursus->terra.tesserae && _locus_valet(cursus))
+    {
+        _positionem_incipere(cursus, optiones, I);
+        redde;
+    }
+    si (cursus->terra.tesserae && cursus->electio_lusa)
+    {
+        _positionem_incipere(cursus, optiones, II);
+        redde;
+    }
+    _velum_electi_aperire(cursus);
 }
 
 /* gradus quadri dum index patet; terra circa locum initii interim
@@ -7047,6 +7175,15 @@ _electionem_agere (
     }
     _quietem_numerare(cursus, _terrenum_curare(cursus));
     cursus->electionis_mundi += (f32)ms / 1000.0f;
+    si (cursus->electio_ponit != ZEPHYRUM)
+    {
+        cursus->velum = 1.0f;
+        si (_positionem_curare(cursus, optiones))
+        {
+            _velum_electi_aperire(cursus);
+        }
+        redde;
+    }
     si (cursus->electio_intrat)
     {
         cursus->velum += (f32)ms / 1000.0f / ELECTIONIS_VELUM;
@@ -7207,6 +7344,7 @@ _gradum_facere (
     eventa = _victoriam_curare(cursus, victus, ms) || eventa;
     eventa = _undam_curare(cursus, ms) || eventa;
     _personam_promovere(cursus);
+    _locum_curare(cursus);
     eventa = _os_curare(cursus) || eventa;
     redde eventa;
 }
@@ -8275,8 +8413,8 @@ _electionem_iudicare (
     {
         redde;
     }
-    optiones->terrenum     = VII;
-    optiones->orbis        = CCLVI;
+    optiones->terrenum     = MUNDI_COMMUNIS_SEMEN;
+    optiones->orbis        = MUNDI_COMMUNIS_LATUS;
     optiones->vestita      = VERUM;
     optiones->machina      = VERUM;
     optiones->visus_liber  = VERUM;
@@ -8515,6 +8653,9 @@ principale (
     si (bene)
     {
         _possessiones_parare(cursus, &optiones);
+        cursus->mundus_communis
+            = optiones.terrenum == MUNDI_COMMUNIS_SEMEN
+            && optiones.orbis == MUNDI_COMMUNIS_LATUS;
         bene = _currere(cursus, &optiones);
         _servatum_claudere(cursus);
     }
