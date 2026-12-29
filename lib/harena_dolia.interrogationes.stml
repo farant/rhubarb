@@ -1,0 +1,27 @@
+<interrogationes unitas="harena_dolia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do the barrels of a dungeon floor get their physics?
+    <responsum symbolum="harena_dolia_creare harena_hypogeum_dolia_dare">Make
+      the bodies once with harena_dolia_creare and hand them over with
+      harena_hypogeum_dolia_dare after harena_hypogeum_incipere. Every
+      later floor reuses them; nothing is allocated after that.
+      harena_descensus does both for you.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why can a barrel on my dungeon floor not be lit?
+    <responsum symbolum="harena_hypogeum_dolia_dare">The floor has no
+      bodies: harena_hypogeum_dolia_dare was not called after
+      harena_hypogeum_incipere, or it returned FALSUM. Barrels then only
+      stand in the way.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>does a barrel pushed by a blast still block the way?
+    <responsum symbolum="HarenaDolium harena_dolia_gradi">Yes, where it now
+      lies: its box and the free cells around it follow. It can still be
+      lit and blown up.</responsum>
+  </interrogatio>
+
+</interrogationes>
