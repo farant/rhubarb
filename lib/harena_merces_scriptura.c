@@ -6,7 +6,7 @@
 #include <string.h>
 
 #define NUMMORUM_Y   XXXVIII
-#define MERCIS_Y     LXIV
+#define MERCIS_Y     CXII
 #define FUGARUM_X    VI
 #define FLAVUS       RGB(CCLV, CCXX, CXX)
 #define VIRIDIS      RGB(CXC, CCXL, CC)

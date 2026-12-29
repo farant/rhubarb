@@ -7,7 +7,7 @@
 #include <stddef.h>
 #include <string.h>
 
-#define PROPE_MERCEM   1.0f
+#define PROPE_MERCEM   1.5f
 #define NUNTIUS        2.5f        /* secundae */
 
 #define REI(series, res)                                             \

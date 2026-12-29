@@ -23,7 +23,8 @@
  * (pillars narrow ledges bridges hall barrels shrine treasure jumps
  * boss gate key hoist stairs camp): semen proximum quod tale habet.
  * Creaturae victae glandes spargunt; mercator in castris res tres
- * vendit (lib/harena_merces.c). -glandes N: cum N glandibus incipit.
+ * vendit (lib/harena_merces.c). -glandes N: cum N glandibus incipit,
+ * -asseclae N: cum N bestiolis.
  * Leges in lib/harena_hypogeum.c, pictura in harena_hypogeum_pictura.
  *
  * SOLA A LATERE: ex solis hypogei quaedam (numerus harena.saltus.per)
@@ -148,6 +149,7 @@ nomen structura {
                    b32  duo;
                    s32  solum;          /* profunditas initii */
                    s32  glandes;
+                   s32  asseclae;
     constans character* cubiculum;     /* ubi incipiendum; NIHIL */
 } Optiones;
 
@@ -178,6 +180,7 @@ nomen structura {
      HarenaMercesMores  mercium;
    HarenaMercesPictura* mercium_pictura;
                    s32  glandes;        /* initio ludi */
+                   s32  asseclae;       /* item */
                    i32  athletarum;
                    b32  socius_abest;   /* moderamen eius seiunctum */
                    f32  recessus;       /* oculi, cum duo distant */
@@ -231,7 +234,8 @@ _usus (vacuum)
         "              [-capturae A,B,C] [-basis PATH]\n"
         "              [-rogationes 0|1|FILE] [-volume 0..100]\n"
         "              [-hypogeum [-duo] [-solum N]\n"
-        "               [-cubiculum ROOM | -saltus] [-glandes N]]\n"
+        "               [-cubiculum ROOM | -saltus] [-glandes N]\n"
+        "               [-asseclae N]]\n"
         "              [-gigas [-duo]]\n"
         "       harena -rogare WORDS\n"
         "characters: fox rabbit golem raccoon giraffe mushroom"
@@ -316,6 +320,11 @@ _numerus_optionis (
         o->solum = (s32)a;
         redde a > ZEPHYRUM && a <= M;
     }
+    si (strcmp(titulus, "-asseclae") == ZEPHYRUM)
+    {
+        o->asseclae = (s32)a;
+        redde a >= ZEPHYRUM && a <= (integer)ASSECLAE_MAXIMUS;
+    }
     si (strcmp(titulus, "-glandes") == ZEPHYRUM)
     {
         o->glandes = (s32)a;
@@ -396,11 +405,11 @@ _optiones_legere (
             redde FALSUM;
         }
     }
-    si (   (o->solum || o->cubiculum || o->glandes)
+    si (   (o->solum || o->cubiculum || o->glandes || o->asseclae)
         && (!o->hypogeum || o->inscribe))
     {
-        fprintf(stderr, "harena: -solum, -cubiculum and -glandes need"
-            " -hypogeum and cannot be recorded\n");
+        fprintf(stderr, "harena: -solum, -cubiculum, -glandes and"
+            " -asseclae need -hypogeum and cannot be recorded\n");
         redde FALSUM;
     }
     si (o->gigas && o->hypogeum)
@@ -443,6 +452,7 @@ _tabulam_parare (
     cursus->in_gigante      = o->gigas;
     cursus->mercium         = harena_merces_mores_ordinarii();
     cursus->glandes         = o->glandes;
+    cursus->asseclae        = o->asseclae;
     cursus->tabula          = constitutio_creare(cursus->piscina);
     si (   !cursus->tabula
         || !pugna_constitutio_instituere(cursus->tabula, &cursus->mores,
@@ -829,6 +839,7 @@ _pugnam_novam (
     }
     harena_merces_incipere(&cursus->merces, cursus->glandes,
         (i64)cursus->semen);
+    cursus->merces.peculium.res[PECULIUM_ASSECLA] = cursus->asseclae;
     cursus->hypogeum.gigantis  = &cursus->gigantis;
     cursus->in_saltu           = FALSUM;
     si (cursus->ab_saltu && cursus->in_hypogeo && !cursus->fractum)
