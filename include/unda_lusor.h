@@ -12,6 +12,14 @@
  * superficies recedit (crepido, dorsum collis) unda in aerem fertur,
  * per arcum cadit et iterum terram tangens pergit.
  *
+ * ONUS: bulla saltus tenta undam onerat, dimissa eam ERUMPERE facit:
+ * celeritas ultra ordinariam crescit et paulatim redit. Bulla breviter
+ * tacta: saltus parvus, unda pergit. In aere dimissa: terram tangens
+ * erumpit. Quo celerior unda, eo altius de crepidine volat; quae paulo
+ * ante crepidinem (aut paulo post) erumpit altissime (LABRUM). Clivus
+ * proclivis celeritatem auget; in clivum proclivem descendens casus in
+ * celeritatem vertitur.
+ *
  * SAXA angusta (latitudine infra IV unitates) unda tegit usque ad
  * mores.tegit: in agro saxorum aequa manet. Rupes et colles tota
  * altitudine manent.
@@ -30,7 +38,9 @@
  * USUS, gradu quoque ANTE mundus_lusor_gradi:
  *   bulla: si (!unda_lusor_vehitur(&u)) unda_lusor_incipere(&u, &l);
  *          alioquin unda_lusor_desinere(&u);
- *   saltus: unda_lusor_salire(&u), aut l.corpus.salire_vult
+ *   desilire: unda_lusor_salire(&u)
+ *   onus: l.corpus.salire_vult incipit, manet dum saltus_manus aut
+ *         saltus_clavis tenetur
  *   unda_lusor_curare(&u, &l, dt);
  *   pictura: u.x u.y u.z (locus undae in superficie), u.inclinatio
  */
@@ -68,7 +78,11 @@ nomen structura {
                               * unda evanescit; altior tanto minus alta
                               * est. Infra altitudinem maneat */
     f32 saltus;              /* desiliens: celeritas sursum */
-    f32 volatus;             /* de crepidine: celeritas sursum summa */
+    f32 volatus;             /* de crepidine: celeritas sursum summa,
+                              * unda celeritate ordinaria vecta */
+    f32 onerandi_tempus;     /* secundae usque ad onus plenum */
+    f32 impetus;             /* onus plenum: celeritas addita */
+    f32 summa;               /* celeritas quam nihil superat */
     f32 oculi_recessus;      /* distantia oculi multiplicatur */
     f32 oculi_sequela;       /* quam cito oculus post undam vertatur
                               * (0: numquam) */
@@ -97,6 +111,14 @@ nomen structura {
                                     * lenita */
                 f32 via;           /* unitates ab initio */
                 f32 tempus;        /* secundae ab initio */
+                b32 onerat;        /* bulla tenetur */
+                f32 onus;          /* 0 .. 1 */
+                f32 oneris_tempus;
+                f32 onus_servatum; /* in aere dimissum: terram exspectat */
+                f32 labrum;        /* secundae: crepido adhuc iuvat */
+                f32 aeris_tempus;  /* secundae ex quo volat */
+                f32 festinatio;    /* 0 .. 1: quantum ultra ordinariam,
+                                    * lenita */
                 f32 recessus;      /* oculi, 0 .. 1, lenitus */
                 f32 oculi_quies;   /* secundae ex quo manus oculum
                                     * vertit */
@@ -106,6 +128,8 @@ nomen structura {
                 b32 incepit;
                 b32 emissa;        /* superficiem reliquit */
                 b32 descendit;
+                b32 erumpit;
+                b32 labro;         /* a crepidine adiuta est */
                 b32 finita;
                 b32 desiluit;      /* finita saltu */
 } UndaLusor;

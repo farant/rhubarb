@@ -58,3 +58,23 @@
   `_limaces_iactare` now throws it to the side (alternating when it
   stands in the middle) and a little up. Traced in a hidden run: 2.8
   units aside, 2.1 above the ground; the crest gives `vy` 9.
+
+## 2026-12-29 - charge, burst, ramps (Fran: "lean into the skateboard")
+
+- The jump button belongs to the wave while it carries the player: held =
+  charge (`onus`), released = burst (`_erumpere`), a tap under 0.15 s = a
+  small hop. The wave is left with its own button; pressed during a charge
+  it leaps off as the jump button used to.
+- `salire_vult` arrives BEFORE this step, `saltus_manus` is written by the
+  walker AFTER it (`ambulator_pulsare`). So the step that sees the press
+  must not look at the held flag yet, otherwise every press is a tap.
+- Speed above `mores.celeritas` fades (`IMPETUS_OCCASUS`), grows downhill
+  (`PROCLIVITAS`), never passes `mores.summa`.
+- Ramps: the highest upward speed off an edge (`volatus`) grows with the
+  speed of the wave. A burst up to 0.3 s before the edge or 0.15 s after
+  it multiplies it (`labrum`, `LABRI_VIS`).
+- A charge released in the air is kept and bursts on landing.
+- Landing: speed along the slope that is landed on, so a fall onto a
+  downhill slope becomes speed; never below the ordinary speed.
+- Lake cliff, seed 7: about 2 units above the edge without a charge,
+  about 9 with a full one released just after the edge.

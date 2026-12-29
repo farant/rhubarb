@@ -36,6 +36,7 @@ nomen enumeratio {
     AMBULATOR_UNDAE_FREMIT,
     AMBULATOR_UNDAE_DESCENDIT,
     AMBULATOR_UNDAE_FINITUR,
+    AMBULATOR_UNDAE_ERUMPIT,
     AMBULATOR_UNDAE_SONI
 } AmbulatorUndaeSonus;
 
@@ -74,7 +75,7 @@ ambulator_undam_sonare (
     AmbulatorUnda* a,
      SonusAmbiens* ambiens);
 
-/* bulla: undam incipere aut finire */
+/* bulla: undam incipere aut finire; dum oneratur: desilire */
 vacuum
 ambulator_undam_premere (
     AmbulatorUnda* a,

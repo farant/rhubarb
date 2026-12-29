@@ -366,10 +366,11 @@ _glebam_addere (
     g->z           = u->z + s_z * ante * (f32)cos(c) - s_x * dextrorsum;
     g->facies      = u->facies + 24.0f * (sors_f32(&p->sors) - 0.5f);
     g->inclinatio  = u->inclinatio;
-    g->scala       = 0.9f + 0.25f * sors_f32(&p->sors);
-    g->tempus      = 0.0f;
-    g->manet       = MANENDI_TEMPUS;
-    g->cadit       = CADENDI_TEMPUS;
+    g->scala       = (0.9f + 0.25f * sors_f32(&p->sors))
+        * (1.0f + 0.4f * u->festinatio);
+    g->tempus  = 0.0f;
+    g->manet   = MANENDI_TEMPUS;
+    g->cadit   = CADENDI_TEMPUS;
     redde g;
 }
 
@@ -483,6 +484,20 @@ unda_picturam_gradui (
     alioquin
     {
         p->via = u->via;
+    }
+    si (u->erumpit && !u->volat)
+    {
+        /* utrimque terra exilit */
+        per (k = ZEPHYRUM; k < IV; k++)
+        {
+              f32  latus = k & I ? 1.0f : -1.0f;
+            Gleba* g = _glebam_addere(p, u, genus, latus * (1.7f
+                + 0.5f * (f32)(k >> I)), 0.4f - 1.1f * (f32)(k >> I));
+
+            g->facies  += latus * 30.0f;
+            g->scala   *= 1.3f;
+        }
+        vivunt = VERUM;
     }
     si (u->finita && (u->desiluit || !u->volat))
     {
