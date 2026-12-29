@@ -614,7 +614,6 @@ _ictum_incipere (
     _athleta_nuntiat(p, PUGNA_EVENTUS_VIBRAT, index, (f32)ordo);
 }
 
-/* bullae memoratae quae in hoc actu licent. Redde: actus novus */
 /* fuga solita aut, dum ea reficitur, una ex additis */
 interior b32
 _fugam_sumere (
@@ -690,6 +689,7 @@ _fugae_celeritas (
     redde _maximum(m->fuga_celeritas, cursus);
 }
 
+/* bullae memoratae quae in hoc actu licent. Redde: actus novus */
 interior b32
 _petita_facere (
                      Pugna* p,
