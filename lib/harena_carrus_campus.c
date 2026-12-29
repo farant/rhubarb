@@ -42,6 +42,11 @@
 #define VOLATUS_MAXIMUS  180u           /* gradus */
 #define CURSUS_MAXIMUS   150u           /* donec impetus evanescat */
 #define VELOCITAS_EADEM  0.15f
+#define SEMITARUM_CELERITAS 1.25f       /* via triplex citat */
+#define SEMITARUM_TENENDI X             /* et saltus ibi humiles */
+#define SEMITAE_PER      III            /* sectio quarta, septima */
+#define SEMITARUM_FERRUM 24.0f          /* tractus breves pinguntur */
+#define GLANDES_SALTUUM  24u            /* reliquae viae triplicis */
 #define NULLUM           0xFFFFFFFFu
 #define SALTUS_GLANDIUM  VIII           /* tot saltus glandes habent */
 #define GLANDES_PER      III
@@ -81,6 +86,23 @@ harena_carrus_libra (
     redde VERUM;
 }
 
+constans HarenaSemitae*
+harena_carrus_semitae (
+    constans HarenaCarrusCampus* c,
+                            f32  x)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < c->semitarum; k++)
+    {
+        si (x >= c->semitae[k].x_initii && x < c->semitae[k].x_finis)
+        {
+            redde &c->semitae[k];
+        }
+    }
+    redde NIHIL;
+}
+
 interior f32
 _clivus_tractus (
     constans HarenaCarrusTractus* t)
@@ -94,8 +116,9 @@ harena_carrus_velocitas (
                             f32  x,
                             i32* tractus)
 {
-    f32 clivus;
-    f32 pars;
+    constans HarenaSemitae* semitae;
+                       f32  clivus;
+                       f32  pars;
 
     dum (*tractus + I < c->tractuum && c->tractus[*tractus].x_finis < x)
     {
@@ -106,6 +129,11 @@ harena_carrus_velocitas (
         : DEORSUM_CITAT);
     pars    = pars < CELERITAS_MINIMA ? CELERITAS_MINIMA : pars;
     pars    = pars > CELERITAS_SUMMA ? CELERITAS_SUMMA : pars;
+    semitae = harena_carrus_semitae(c, x);
+    si (semitae && x < semitae->x_clausa)
+    {
+        pars = SEMITARUM_CELERITAS;
+    }
     redde c->celeritas * pars;
 }
 
@@ -205,7 +233,8 @@ _volatum_gradi (
                             b32  ferrum;
 
     k->levat = k->levat && saltus && relativa > 0.0f
-        && k->tenti < HARENA_CARRUS_TENENDI_SUMMUM;
+        && k->tenti < (harena_carrus_semitae(c, k->x)
+        ? SEMITARUM_TENENDI : HARENA_CARRUS_TENENDI_SUMMUM);
     k->vy  -= (k->levat ? (relativa > TRACTUM_VIS ? GRAVITAS_LEVIS
         : GRAVITAS_TRACTUS) : GRAVITAS) * PUGNA_DT;
     k->vy  = k->vy < casus_vy ? casus_vy : k->vy;
@@ -662,6 +691,27 @@ _montes_struere (
     }
 }
 
+/* post lucernam: plana et a principio et in fine */
+interior vacuum
+_semitas_struere (
+    Structor* s)
+{
+    HarenaSemitae* semitae = &s->c->semitae[s->c->semitarum];
+
+    harena_semitas_generare(&s->sors, s->x, s->y, s->c->celeritas
+        * SEMITARUM_CELERITAS, s->difficultas, s->c->semitarum
+        == ZEPHYRUM, semitae);
+    s->c->semitarum++;
+    dum (s->x < semitae->x_finis)
+    {
+        f32 restat = semitae->x_finis - s->x;
+
+        _ferrum(s, restat < SEMITARUM_FERRUM * 1.5f ? restat
+            : SEMITARUM_FERRUM, 0.0f);
+    }
+    _quies(s);
+}
+
 vacuum
 harena_carrus_campum_generare (
                    i64  semen,
@@ -699,6 +749,12 @@ harena_carrus_campum_generare (
         si (j % MONTES_PER == I)
         {
             _montes_struere(&s);
+            perge;
+        }
+        si (   j > ZEPHYRUM && j % SEMITAE_PER == ZEPHYRUM
+            && j + I < sectiones && c->semitarum < HARENA_CARRUS_SEMITAE)
+        {
+            _semitas_struere(&s);
             perge;
         }
         per (k = ZEPHYRUM; k < partes; k++)
@@ -1006,18 +1062,34 @@ _viam_agere (
     constans HarenaCarrusCampus* c,
                             f32  x)
 {
-    HarenaCarrusCorpus corpus;
+    HarenaCarrusCorpus  corpus;
+    HarenaSemitaeCorpus latus;
 
+    memset(&latus, ZEPHYRUM, magnitudo(latus));
     si (!harena_carrus_corpus_ponere(c, x, &corpus))
     {
         redde FALSUM;
     }
     dum (corpus.x < c->finis_x)
     {
-        i32 vexilla = harena_carrus_corpus_gradi(c, &corpus,
-            harena_carrus_corporis_automaton(c, &corpus), FALSUM, 1.0f);
+        constans HarenaSemitae* s = harena_carrus_semitae(c, corpus.x);
+            HarenaSemitaeMotus  m;
+                           i32  vexilla;
 
-        si (vexilla & (HARENA_CARRUS_CECIDIT | HARENA_CARRUS_OFFENDIT))
+        memset(&m, ZEPHYRUM, magnitudo(m));
+        m.saltus = harena_carrus_corporis_automaton(c, &corpus);
+        si (s)
+        {
+            m = harena_semitarum_automaton(s, &latus, corpus.x,
+                corpus.velocitas, corpus.in_ferro);
+        }
+        vexilla = harena_carrus_corpus_gradi(c, &corpus, m.saltus,
+            FALSUM, 1.0f);
+        harena_semitae_corpus_gradi(s, &latus, corpus.x, &m);
+        si (   (vexilla & (HARENA_CARRUS_CECIDIT
+            | HARENA_CARRUS_OFFENDIT))
+            || (s && harena_semitas_tangere(s, &latus, corpus.x,
+            corpus.y, VERUM) != HARENA_SEMITAE_NULLUM))
         {
             redde FALSUM;
         }
@@ -1051,10 +1123,25 @@ _glandes_spargere (
         }
         si (   !prior && !corpus.in_ferro
             && corpus.tenti % IX == IV && corpus.tenti < IX * GLANDES_PER
-            && c->glandium < HARENA_CARRUS_GLANDES)
+            && c->glandium < GLANDES_SALTUUM)
         {
             c->glandes[c->glandium].x  = corpus.x;
             c->glandes[c->glandium].y  = corpus.y + 1.0f;
+            c->glandes[c->glandium].z  = 0.0f;
+            c->glandium++;
+        }
+    }
+    per (saltus = ZEPHYRUM; saltus < c->semitarum; saltus++)
+    {
+        constans HarenaSemitae* s = &c->semitae[saltus];
+                           i32  k;
+
+        per (k = ZEPHYRUM; k < s->glandium
+            && c->glandium < HARENA_CARRUS_GLANDES; k++)
+        {
+            c->glandes[c->glandium].x  = s->glandes[k].x;
+            c->glandes[c->glandium].y  = s->y + s->glandes[k].y;
+            c->glandes[c->glandium].z  = s->glandes[k].z;
             c->glandium++;
         }
     }

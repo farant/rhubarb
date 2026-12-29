@@ -32,6 +32,8 @@
 #define VOLUTIO            0.5f            /* ut MUNDUS_VOLUTIO */
 #define ELASTICA_VIS       300.0f
 #define ELASTICA_FRENUM    20.0f
+#define DEMISSI_ELASTICA   (-0.45f)
+#define TENEBRARUM_DENSITAS 0.022f
 
 nomen enumeratio {
     CYCLUS_QUIES = ZEPHYRUM,
@@ -152,6 +154,7 @@ structura HarenaPictura {
                                                        * addita */
                   f32  elastica_prior[PUGNA_ATHLETAE];
                   f32  elastica_v[PUGNA_ATHLETAE];
+                  b32  demissi[PUGNA_ATHLETAE];
                   f32  focus_x;
                   f32  focus_z;
                   f32  focus_pars;         /* 0: nullus */
@@ -181,6 +184,9 @@ _v (
 {
     redde stereometria_vector(x, y, z);
 }
+
+/* color longinquorum in cavea */
+hic_manens constans f32 TENEBRAE[III] = { 0.012f, 0.016f, 0.026f };
 
 interior StereometriaMatrix*
 _matrices (
@@ -1386,6 +1392,15 @@ _eventum_ornare (
     }
 }
 
+vacuum
+harena_picturam_demittere (
+    HarenaPictura* p,
+              i32  lusor,
+              b32  demissus)
+{
+    p->demissi[lusor] = demissus;
+}
+
 /* fibra elastica: saltus tendit, descensus premit, deinde quiescit */
 interior vacuum
 _elasticam_agere (
@@ -1397,7 +1412,8 @@ _elasticam_agere (
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
         p->elastica_prior[k]  = p->elastica[k];
-        p->elastica_v[k]      -= (p->elastica[k] * ELASTICA_VIS
+        p->elastica_v[k]      -= ((p->elastica[k]
+            - (p->demissi[k] ? DEMISSI_ELASTICA : 0.0f)) * ELASTICA_VIS
             + p->elastica_v[k] * ELASTICA_FRENUM) * PUGNA_DT;
         p->elastica[k]        += p->elastica_v[k] * PUGNA_DT;
     }
@@ -2201,15 +2217,31 @@ _oculum_lateralem (
                       StatuaOculus* oculus,
                   StatuaPictrixLux* lux)
 {
-    oculus->locus = _v(l->x + qx, l->y + qy + l->distantia
-        * (f32)tan((f64)(l->inclinatio * PI / 180.0f)),
-        l->z + l->distantia);
-    oculus->gyrus       = 0.0f;
+    f32 c = (f32)cos((f64)(l->gyrus * PI / 180.0f));
+    f32 s = (f32)sin((f64)(l->gyrus * PI / 180.0f));
+    i32 k;
+
+    oculus->locus = _v(l->x + qx * c - l->distantia * s, l->y + qy
+        + l->distantia * (f32)tan((f64)(l->inclinatio * PI / 180.0f)),
+        l->z + qx * s + l->distantia * c);
+    oculus->gyrus       = l->gyrus;
     oculus->inclinatio  = l->inclinatio;
     oculus->campus      = l->campus;
     /* frontes ad spectantem lucere debent */
-    oculus->lux              = _v(-0.35f, 1.0f, 0.75f);
-    lux->umbrarum_distantia  = l->distantia * 2.0f;
+    /* a tergo per longum ipsum: muri laterales nihil obumbrent */
+    oculus->lux              = _v(-0.35f * c - 0.75f * s, 1.0f,
+        0.75f * c);
+    lux->umbrarum_distantia  = l->distantia * (2.0f + 2.0f * l
+        ->tenebrae);
+    si (l->tenebrae > 0.0f)
+    {
+        lux->nebulae_densitas  = TENEBRARUM_DENSITAS * l->tenebrae;
+        lux->nebulae_casus     = 0.0f;
+        per (k = ZEPHYRUM; k < III; k++)
+        {
+            lux->nebula[k] = TENEBRAE[k];
+        }
+    }
 }
 
 /* tremor dextrorsum et sursum */

@@ -12,6 +12,10 @@
  * lucernam proximam attigerit. Ambo sine vita (aut solus):
  * PUGNA_PERDITA, et vocans harena_carrus_resurgere vocat.
  *
+ * VIA TRIPLEX (harena_semitae.h): oculus post carrum it; x voluntatis
+ * ferrum mutat, z negativum quoque salit, z positivum aut fuga demittit.
+ * Quisque lusor suum latus regit.
+ *
  * GLANDES communes sunt; vocans captas gradus cuiusque legit et in
  * peculium ponit. Semel capta numquam redit.
  */
@@ -32,6 +36,7 @@
 nomen structura {
     HarenaCarrusCampus campus;
     HarenaCarrusCorpus corpora[PUGNA_ATHLETAE];
+   HarenaSemitaeCorpus latera[PUGNA_ATHLETAE];
                    i32 quies[PUGNA_ATHLETAE];   /* gradus ante reditum */
                    b32 abest[PUGNA_ATHLETAE];   /* extra viam: non
                                                  * pingitur; secundus
@@ -47,6 +52,8 @@ nomen structura {
                    f32 oculus_y;
                    f32 oculus_amplitudo;   /* I: solita; in montibus
                                             * ipsa crescit */
+                   f32 oculus_z;
+                   f32 conversio;          /* 0: a latere; 1: a tergo */
 } HarenaCarrus;
 
 /* suntne ex solis a latere quaedam carri? quodque @per_carros-um eorum
@@ -68,7 +75,15 @@ harena_carrus_incipere (
                      s32  profunditas,
                  Piscina* piscina);
 
-/* gradus unus; ex voluntatibus saltus solus legitur */
+/* ad lucernam ante viam triplicem primam: ut statim ludatur. FALSUM:
+ * nulla est */
+b32
+harena_carrus_ad_semitas (
+    HarenaCarrus* carrus,
+           Pugna* pugna);
+
+/* gradus unus; extra viam triplicem ex voluntatibus saltus solus
+ * legitur */
 vacuum
 harena_carrus_gradi (
               HarenaCarrus* carrus,

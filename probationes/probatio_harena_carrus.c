@@ -565,6 +565,69 @@ _sectio_rotae (
     CREDO_VERUM(harena_carrus_rotae(&r->carrus, I) == 0.0f);
 }
 
+/* via triplex: oculus a tergo venit et redit; sine actione damna, cum
+ * automate nulla */
+interior vacuum
+_sectio_semitae (
+    CredoContextus* c)
+{
+    i32 s;
+
+    per (s = I; s <= VI; s++)
+    {
+        Res* r        = _parare(c, (i64)s, V, I);
+        b32  a_tergo  = FALSUM;
+        f32  subito   = 0.0f;
+        i32  extra    = ZEPHYRUM;
+        i32  demissi  = ZEPHYRUM;
+        i32  n;
+
+        CREDO_AEQUALIS_I32(r->carrus.campus.semitarum, I);
+        CREDO_VERUM(harena_carrus_ad_semitas(&r->carrus, &r->pugna));
+        CREDO_VERUM(r->carrus.corpora[ZEPHYRUM].x
+            < r->carrus.campus.semitae[ZEPHYRUM].x_initii);
+        r->automaton[ZEPHYRUM] = VERUM;
+        per (n = ZEPHYRUM; n < GRADUS_MAXIMI
+            && !harena_carrus_peractum(&r->carrus); n++)
+        {
+            f32 prior = r->carrus.conversio;
+            f32 d;
+
+            _gradus(r);
+            d        = r->carrus.conversio - prior;
+            d        = d < 0.0f ? -d : d;
+            subito   = d > subito ? d : subito;
+            a_tergo  = a_tergo || r->carrus.conversio >= 1.0f;
+            extra    += r->carrus.conversio == 0.0f
+                && r->pugna.athletae[ZEPHYRUM].z != 0.0f;
+            demissi  += r->carrus.latera[ZEPHYRUM].demissus
+                > ZEPHYRUM;
+        }
+        CREDO_VERUM(harena_carrus_peractum(&r->carrus));
+        CREDO_VERUM(a_tergo);
+        CREDO_VERUM(subito < 0.05f);
+        CREDO_AEQUALIS_I32(extra, ZEPHYRUM);
+        CREDO_VERUM(demissi > XX);
+        CREDO_VERUM(r->carrus.conversio == 0.0f);
+        CREDO_AEQUALIS_S32(r->pugna.athletae[ZEPHYRUM].vita,
+            r->mores.vita);
+    }
+
+    CREDO_GRADUS("qui nihil agit laeditur, et a lucerna eadem redit");
+    {
+        Res* r = _parare(c, I, V, I);
+        i32  statio;
+
+        CREDO_VERUM(harena_carrus_ad_semitas(&r->carrus, &r->pugna));
+        statio = r->carrus.statio;
+        CREDO_VERUM(_usque(r, PUGNA_EVENTUS_CECIDIT) < GRADUS_MAXIMI);
+        CREDO_VERUM(r->pugna.exitus == PUGNA_PERDITA);
+        harena_carrus_resurgere(&r->carrus, &r->pugna, &r->mores);
+        CREDO_AEQUALIS_I32(r->carrus.statio, statio);
+        CREDO_VERUM(r->pugna.athletae[ZEPHYRUM].z == 0.0f);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "viae", _sectio_viae_perficiuntur, NIHIL, NIHIL, NIHIL, NIHIL },
     { "semen", _sectio_semen_idem, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -580,6 +643,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "accedit", _sectio_accedit, NIHIL, NIHIL, NIHIL, NIHIL },
     { "frequentia", _sectio_frequentia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rotae", _sectio_rotae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "semitae", _sectio_semitae, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

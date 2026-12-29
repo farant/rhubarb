@@ -151,8 +151,14 @@ harena_descensus_picturam_locare (
       HarenaDescensusPictura* p,
     constans HarenaDescensus* d)
 {
+    i32 k;
+
     p->descensus       = d;
     p->gigas_pingitur  = FALSUM;
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+        harena_picturam_demittere(p->pictura, k, FALSUM);
+    }
     harena_gigas_picturam_dimittere(p->gigantis, p->pictura);
     harena_picturam_athletas_celare(p->pictura, d->in_voragine
         || d->in_circo);
@@ -268,6 +274,8 @@ harena_descensus_picturam_gradui (
     HarenaDescensusPictura* p,
             constans Pugna* pugna)
 {
+    i32 k;
+
     p->pugna = pugna;
     si (p->descensus->in_saltu)
     {
@@ -279,6 +287,11 @@ harena_descensus_picturam_gradui (
     {
         harena_carrus_picturam_gradui(p->carrus);
         harena_carrus_picturam_scintillare(p->carrus, p->pictura);
+        per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+        {
+            harena_picturam_demittere(p->pictura, k,
+                p->descensus->carrus->latera[k].demissus > ZEPHYRUM);
+        }
         redde;
     }
     si (p->descensus->in_circo)

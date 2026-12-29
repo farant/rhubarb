@@ -362,6 +362,8 @@ harena_scriptura_carrus (
 {
           i32 color = RGB(CCLV, CCXX, CXX);
     character textus[C];
+    constans HarenaSemitae* semitae = harena_carrus_semitae(
+        &carrus->campus, carrus->corpora[ZEPHYRUM].x);
 
     sprintf(textus, "Floor %d", carrus->profunditas);
     tabula_pixelorum_pingere_chordam(s->tabula,
@@ -381,6 +383,14 @@ harena_scriptura_carrus (
     {
         harena_scriptura_linea(s, L, VERUM, RGB(CCXL, C, C),
             "Your friend comes back at the next lantern");
+    }
+    alioquin si (semitae && carrus->corpora[ZEPHYRUM].x
+        < semitae->ordines[ZEPHYRUM].x)
+    {
+        harena_scriptura_linea(s, CL, VERUM, color,
+            "Left and right change rails");
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "Jump the rocks, hold down to duck, dodge the wagons");
     }
     alioquin si (adventus < MONITI_GRADUS)
     {

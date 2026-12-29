@@ -27,6 +27,12 @@
 #define LIBRA_MORA       0.09f
 #define CARRUS_IN_QUADRO 2.8f       /* a margine quadri saltem */
 #define PROFUNDUM_ABSENTIS 60.0f
+#define GLANDIS_Z        1.0f
+#define OCULUS_ANTE_TERGO 1.5f      /* a tergo carrus prope medium est */
+#define CONVERSIO_GRADUS 0.04f      /* post reditum: non subito */
+#define OCULI_SEQUELA    0.6f       /* pars lateris quam oculus sequitur */
+#define BACULI_LIMEN     0.5f
+#define BACULI_REDITUS   0.35f
 
 interior b32
 _iacet (
@@ -74,7 +80,7 @@ _athletam_scribere (
     a->x        = corpus->x;
     a->y        = corpus->y + HARENA_CARRUS_SEDES
         - (c->abest[k] ? PROFUNDUM_ABSENTIS : 0.0f);
-    a->z        = 0.0f;
+    a->z        = c->latera[k].z;
     a->vx       = 0.0f;
     a->vy       = corpus->in_ferro ? 0.0f : corpus->vy;
     a->vz       = 0.0f;
@@ -102,6 +108,7 @@ _ad_lucernam (
     (vacuum)harena_carrus_corpus_ponere(&c->campus,
         c->campus.stationes[c->statio].x + _locus_in_ordine(k),
         &c->corpora[k]);
+    memset(&c->latera[k], ZEPHYRUM, magnitudo(c->latera[k]));
     c->quies[k]  = quies;
     c->abest[k]  = FALSUM;
     _athletam_scribere(c, p, k);
@@ -178,6 +185,33 @@ harena_carrus_incipere (
     redde VERUM;
 }
 
+b32
+harena_carrus_ad_semitas (
+    HarenaCarrus* c,
+           Pugna* p)
+{
+    i32 j;
+    i32 k;
+
+    si (c->campus.semitarum == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    per (j = ZEPHYRUM; j + I < c->campus.stationum
+        && c->campus.stationes[j + I].x < c->campus.semitae[ZEPHYRUM]
+        .x_initii; j++)
+    {
+    }
+    c->statio = j;
+    per (k = ZEPHYRUM; k < p->athletarum; k++)
+    {
+        _ad_lucernam(c, p, k, QUIES_INITII);
+    }
+    c->oculus_x  = c->corpora[ZEPHYRUM].x + OCULUS_ANTE;
+    c->oculus_y  = c->corpora[ZEPHYRUM].y + OCULUS_SUPRA;
+    redde VERUM;
+}
+
 /* vita una perit. VERUM: nulla restat */
 interior b32
 _laedere (
@@ -213,15 +247,34 @@ _glandes_capere (
     {
         f32 x = c->campus.glandes[k].x - corpus->x;
         f32 y = c->campus.glandes[k].y - corpus->y - 1.0f;
+        f32 z = c->campus.glandes[k].z - c->latera[lusor].z;
 
         si (   !c->captae[k] && x < GLANDIS_X && x > -GLANDIS_X
-            && y < GLANDIS_Y && y > -GLANDIS_Y)
+            && y < GLANDIS_Y && y > -GLANDIS_Y
+            && z < GLANDIS_Z && z > -GLANDIS_Z)
         {
             c->captae[k] = VERUM;
             c->capti++;
             c->summa++;
         }
     }
+}
+
+/* in via triplici baculus quoque salit et demittit */
+interior HarenaSemitaeMotus
+_motus (
+      constans HarenaSemitae* s,
+constans HarenaSemitaeCorpus* latus,
+      constans PugnaVoluntas* v)
+{
+    HarenaSemitaeMotus m;
+                   f32 limen = latus->latus_prior ? BACULI_REDITUS
+                       : BACULI_LIMEN;
+
+    m.latus     = v->x > limen ? I : v->x < -limen ? -I : ZEPHYRUM;
+    m.saltus    = v->saltus || (s && v->z < -BACULI_LIMEN);
+    m.demittit  = v->fuga || v->z > BACULI_LIMEN;
+    redde m;
 }
 
 interior vacuum
@@ -235,10 +288,19 @@ _volvere (
           PugnaAthleta* a       = &p->athletae[k];
                    f32  impetus = 1.0f - (f32)c->finis
                        / (f32)HARENA_CARRUS_FINIS;
-                   i32  vexilla;
+    constans HarenaSemitae* s = harena_carrus_semitae(&c->campus,
+        corpus->x);
+        HarenaSemitaeMotus  m = _motus(s, &c->latera[k], petita);
+                       i32  vexilla;
 
     vexilla = harena_carrus_corpus_gradi(&c->campus, corpus,
-        petita->saltus, FALSUM, impetus < 0.0f ? 0.0f : impetus);
+        m.saltus, FALSUM, impetus < 0.0f ? 0.0f : impetus);
+    harena_semitae_corpus_gradi(s, &c->latera[k], corpus->x, &m);
+    si (s && harena_semitas_tangere(s, &c->latera[k], corpus->x,
+        corpus->y, FALSUM) != HARENA_SEMITAE_NULLUM)
+    {
+        vexilla |= HARENA_CARRUS_OFFENDIT;
+    }
     _athletam_scribere(c, p, k);
     si (vexilla & HARENA_CARRUS_CECIDIT)
     {
@@ -313,6 +375,7 @@ _iuxta_redire (
     /* impetus communis, ne statim distent */
     novum.velocitas        = c->corpora[alter].velocitas;
     c->corpora[k]          = novum;
+    c->latera[k]           = c->latera[alter];
     c->abest[k]            = FALSUM;
     p->athletae[k].tutum   = TUTUM_REDITUS;
     _athletam_scribere(c, p, k);
@@ -443,6 +506,8 @@ _oculum_movere (
     f32 summum = 0.0f;
     f32 pars;
     f32 latum;
+    constans HarenaSemitae* s;
+    f32 conversio;
     f32 x;
     f32 y;
     b32 alte;
@@ -470,7 +535,17 @@ _oculum_movere (
     pars  = pars > 1.0f ? 1.0f : pars;
     y     = c->corpora[dux].libra + OCULUS_SUPRA;
     y     += ((imum + summum) * 0.5f + 1.0f - y) * pars;
-    x     += OCULUS_ANTE * c->oculus_amplitudo;
+    s          = harena_carrus_semitae(&c->campus,
+        c->corpora[dux].x);
+    conversio  = (s ? harena_semitarum_conversio(s, c->corpora[dux].x)
+        : 0.0f) - c->conversio;
+    conversio  = conversio > CONVERSIO_GRADUS ? CONVERSIO_GRADUS
+        : conversio < -CONVERSIO_GRADUS ? -CONVERSIO_GRADUS : conversio;
+    c->conversio  += conversio;
+    c->oculus_z   += (c->latera[dux].z * OCULI_SEQUELA - c->oculus_z)
+        * 0.12f;
+    x             += OCULUS_ANTE * c->oculus_amplitudo
+        * (1.0f - c->conversio) + OCULUS_ANTE_TERGO * c->conversio;
     /* cum carro fertur, ergo sine mora; post casum festinat */
     c->oculus_x  += _volvitur(c, p, dux) && c->finis == ZEPHYRUM
         ? c->corpora[dux].velocitas * PUGNA_DT : 0.0f;
@@ -633,9 +708,22 @@ harena_carrus_automaton (
     constans HarenaCarrus* c,
                       i32  athleta)
 {
-    PugnaVoluntas v;
+    constans HarenaSemitae* s;
+             PugnaVoluntas  v;
 
     memset(&v, ZEPHYRUM, magnitudo(v));
+    s = harena_carrus_semitae(&c->campus, c->corpora[athleta].x);
+    si (   s && !c->abest[athleta] && c->quies[athleta] == ZEPHYRUM)
+    {
+        HarenaSemitaeMotus m = harena_semitarum_automaton(s,
+            &c->latera[athleta], c->corpora[athleta].x,
+            c->corpora[athleta].velocitas, c->corpora[athleta].in_ferro);
+
+        v.x       = (f32)m.latus;
+        v.saltus  = m.saltus;
+        v.fuga    = m.demittit;
+        redde v;
+    }
     v.saltus = !c->abest[athleta] && c->quies[athleta] == ZEPHYRUM
         && c->finis == ZEPHYRUM
         && harena_carrus_corporis_automaton(&c->campus,
