@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2413 questions in 637 units · quomodo 1342 · cur 331 · quid 337 · possumne 403</p>
+<p class="nota">2424 questions in 642 units · quomodo 1349 · cur 334 · quid 338 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -49,6 +49,8 @@
 <li><a href="#ambulator_pugna">ambulator_pugna</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_pictura">ambulator_pugna_pictura</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_sonus">ambulator_pugna_sonus</a> <span class="nota">1</span></li>
+<li><a href="#ambulator_visor">ambulator_visor</a> <span class="nota">2</span></li>
+<li><a href="#ambulator_visor_pictura">ambulator_visor_pictura</a> <span class="nota">1</span></li>
 <li><a href="#ansae">ansae</a> <span class="nota">2</span></li>
 <li><a href="#antiphonale">antiphonale</a> <span class="nota">2</span></li>
 <li><a href="#antrum">antrum</a> <span class="nota">1</span></li>
@@ -153,7 +155,7 @@
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
 <li><a href="#corpora">corpora</a> <span class="nota">10</span></li>
-<li><a href="#corpora_articuli">corpora_articuli</a> <span class="nota">7</span></li>
+<li><a href="#corpora_articuli">corpora_articuli</a> <span class="nota">10</span></li>
 <li><a href="#corpora_clivus">corpora_clivus</a> <span class="nota">5</span></li>
 <li><a href="#corpora_forma">corpora_forma</a> <span class="nota">4</span></li>
 <li><a href="#corpora_index">corpora_index</a> <span class="nota">4</span></li>
@@ -260,7 +262,7 @@
 <li><a href="#harena_hypogeum">harena_hypogeum</a> <span class="nota">5</span></li>
 <li><a href="#harena_hypogeum_pictura">harena_hypogeum_pictura</a> <span class="nota">2</span></li>
 <li><a href="#harena_lateris_formae">harena_lateris_formae</a> <span class="nota">1</span></li>
-<li><a href="#harena_machinae">harena_machinae</a> <span class="nota">4</span></li>
+<li><a href="#harena_machinae">harena_machinae</a> <span class="nota">6</span></li>
 <li><a href="#harena_merces">harena_merces</a> <span class="nota">1</span></li>
 <li><a href="#harena_merces_pictura">harena_merces_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_merces_scriptura">harena_merces_scriptura</a> <span class="nota">1</span></li>
@@ -268,6 +270,7 @@
 <li><a href="#harena_saltus">harena_saltus</a> <span class="nota">3</span></li>
 <li><a href="#harena_saltus_campus">harena_saltus_campus</a> <span class="nota">1</span></li>
 <li><a href="#harena_saltus_pictura">harena_saltus_pictura</a> <span class="nota">1</span></li>
+<li><a href="#harena_semitae">harena_semitae</a> <span class="nota">1</span></li>
 <li><a href="#harena_vorago">harena_vorago</a> <span class="nota">2</span></li>
 <li><a href="#harena_vorago_aula">harena_vorago_aula</a> <span class="nota">1</span></li>
 <li><a href="#harena_vorago_campus">harena_vorago_campus</a> <span class="nota">2</span></li>
@@ -296,6 +299,7 @@
 <li><a href="#hypogeum_castra">hypogeum_castra</a> <span class="nota">1</span></li>
 <li><a href="#ianua">ianua</a> <span class="nota">3</span></li>
 <li><a href="#icones">icones</a> <span class="nota">4</span></li>
+<li><a href="#ictus">ictus</a> <span class="nota">1</span></li>
 <li><a href="#ignis">ignis</a> <span class="nota">3</span></li>
 <li><a href="#imago">imago</a> <span class="nota">6</span></li>
 <li><a href="#imago_collatio">imago_collatio</a> <span class="nota">4</span></li>
@@ -474,6 +478,7 @@
 <li><a href="#pugna">pugna</a> <span class="nota">3</span></li>
 <li><a href="#pugna_automaton">pugna_automaton</a> <span class="nota">1</span></li>
 <li><a href="#pugna_constitutio">pugna_constitutio</a> <span class="nota">1</span></li>
+<li><a href="#pugna_ictus">pugna_ictus</a> <span class="nota">1</span></li>
 <li><a href="#pugna_mores">pugna_mores</a> <span class="nota">1</span></li>
 <li><a href="#pugna_solum">pugna_solum</a> <span class="nota">1</span></li>
 <li><a href="#pulsus">pulsus</a> <span class="nota">4</span></li>
@@ -1020,6 +1025,22 @@
 <ol class="quaestiones">
 <li id="ambulator_pugna_sonus-1"><span class="status">quomodo</span>how do combat events make a sound in the walker?
 <div class="responsum">ambulator_pugna_sonum_parare builds the short sounds for an ambient sound that is already started; ambulator_pugna_sonum_gradui after each fight step plays one per kind of event, quieter with distance.<br><span class="nota">symbolum <code>ambulator_pugna_sonum_parare</code> <code>ambulator_pugna_sonum_gradui</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="ambulator_visor">ambulator_visor</h2>
+<p class="nota"><a href="../include/ambulator_visor.h"><code>include/ambulator_visor.h</code></a> · <a href="../lib/ambulator_visor.interrogationes.stml"><code>lib/ambulator_visor.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_visor-1"><span class="status">quomodo</span>how do i shoot at what the middle of the screen shows?
+<div class="responsum">ambulator_visor_commutare takes the weapon out or puts it away. Write tenet (shoot) and adducit (aim closer), call ambulator_visor_curare once per frame and ambulator_visor_gradui in every fight step.<br><span class="nota">symbolum <code>ambulator_visor_commutare</code> <code>ambulator_visor_curare</code> <code>ambulator_visor_gradui</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<li id="ambulator_visor-2"><span class="status">cur</span>why does a shot miss although the crosshair is grey?
+<div class="responsum">Grey means that the target is farther than the weapon reaches (attingitur is false): it is out of range, or something between the hand and the target stops the shot, such as a boulder the camera sees over.<br><span class="nota">symbolum <code>AmbulatorVisorMeta</code> · via <a href="../include/ambulator_visor.h"><code>include/ambulator_visor.h</code></a></span></div></li>
+</ol>
+
+<h2 id="ambulator_visor_pictura">ambulator_visor_pictura</h2>
+<p class="nota"><a href="../include/ambulator_visor_pictura.h"><code>include/ambulator_visor_pictura.h</code></a> · <a href="../lib/ambulator_visor_pictura.interrogationes.stml"><code>lib/ambulator_visor_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_visor_pictura-1"><span class="status">quomodo</span>how do i draw the crosshair, the ammunition and the shots?
+<div class="responsum">ambulator_visor_locare puts shots and elements among the statues of a frame, ambulator_visor_signum_pingere draws the crosshair, the ammunition and the held weapon on the screen, and ambulator_visor_picturam_gradui adds sparks after a fight step.<br><span class="nota">symbolum <code>ambulator_visor_signum_pingere</code> <code>ambulator_visor_locare</code> <code>ambulator_visor_picturam_gradui</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 </ol>
 
 <h2 id="ansae">ansae</h2>
@@ -2278,13 +2299,19 @@
 <li id="corpora_articuli-3"><span class="status">cur</span>why do two jointed bodies pass through each other?
 <div class="responsum">By default jointed bodies do not collide, so that a gate may overlap its post. Set collidunt to VERUM. If a pair has several joints, one that forbids is enough.<br><span class="nota">symbolum <code>CorporaArticulusMores</code></span></div></li>
 <li id="corpora_articuli-4"><span class="status">cur</span>why does my joint stretch visibly?
-<div class="responsum">The heavier body weighs much more than the lighter one. Up to about 10 to 1 the error stays near 5 mm, at 30 to 1 1.5 cm, at 100 to 1 over 3 cm. Table in lib/corpora.worklog.md.<br><span class="nota">symbolum <code>corpora_articulum_addere</code></span></div></li>
-<li id="corpora_articuli-5"><span class="status">quomodo</span>how do I limit a gate, close a door by itself, or drive a lift or a wheel?
+<div class="responsum">The heavier body weighs much more than the lighter one. Up to about 10 to 1 the error stays near 5 mm, at 30 to 1 1.5 cm, at 100 to 1 over 3 cm. Long chains add up. Solve such joints exactly instead: see the next question. Table in lib/corpora.worklog.md.<br><span class="nota">symbolum <code>corpora_articulum_addere</code></span></div></li>
+<li id="corpora_articuli-5"><span class="status">quomodo</span>how do I hang something heavy on a long chain, or build a shelf or bridge that does not sag?
+<div class="responsum">Call corpora_articulos_exactos_parare once, then corpora_articulum_exacte_solvere(mundus, articulus, VERUM) for every joint of the chain. A 20-link chain with a load of 100 links then stays within its length (it stretched 48 percent before), a welded shelf of eight boxes sags under 1 mm (67 cm before). A falling chain costs two to five times more, a resting one nothing. A motor, spring or limit on an exact joint feels the whole weight behind it; a chain with a limit in every hinge still goes past them under heavy load. To see it: bin/corpora_specimen -scaena catenae -oculus 0 8 23 -gradus 400 -series build/chain.<br><span class="nota">symbolum <code>corpora_articulum_exacte_solvere</code> <code>corpora_articulos_exactos_parare</code> · via <a href="../probationes/probatio_corpora_exacti.c"><code>probationes/probatio_corpora_exacti.c</code></a></span></div></li>
+<li id="corpora_articuli-6"><span class="status">cur</span>why are some of my exact joints counted in omissi?
+<div class="responsum">Too many joints meet in one body, or every body is tied to far ones, so the shared system no longer fits its fixed memory. That group is solved the ordinary way for the step. Thirteen joints on one body still fit, fourteen do not.<br><span class="nota">symbolum <code>CorporaArticulorumNumeri</code></span></div></li>
+<li id="corpora_articuli-7"><span class="status">quomodo</span>how do I limit a gate, close a door by itself, or drive a lift or a wheel?
 <div class="responsum">Fill a CorporaArticulusRegimen (all zero is a free joint) and call corpora_articulum_regere, at any time between steps. Limits: cum_finibus, imum, summum. Self-closing door: frequentia 0.4, tarditas 1, petitum 0. Wheel or lift: velocitas and vis_impulsoris. Rope: INTERVALLUM with imum 0 and summum its length. Lantern: GLOBUS with cum_axe and conus. To see them: bin/corpora_specimen -scaena regimen -oculus 0.35 0.25 17 -series build/regimen.<br><span class="nota">symbolum <code>corpora_articulum_regere</code> <code>CorporaArticulusRegimen</code> · via <a href="../tools/corpora_specimen.c"><code>tools/corpora_specimen.c</code></a></span></div></li>
-<li id="corpora_articuli-6"><span class="status">cur</span>why does my gate swing for ever and never sleep?
-<div class="responsum">Joints have no friction of their own. Give a hinge or slider a motor with velocitas 0 and a small vis_impulsoris: that is friction. Ball joints have no motor yet.<br><span class="nota">symbolum <code>CorporaArticulusRegimen</code></span></div></li>
-<li id="corpora_articuli-7"><span class="status">cur</span>why did a limit, spring or motor break my joint?
+<li id="corpora_articuli-8"><span class="status">cur</span>why does my gate swing for ever and never sleep?
+<div class="responsum">Joints have no friction of their own. Give a hinge or slider a motor with velocitas 0 and a small vis_impulsoris: that is friction. On a ball joint vis_impulsoris is friction too, with velocitas left at 0; a 400 g lantern sleeps after 2.5 seconds with 0.05 N m.<br><span class="nota">symbolum <code>CorporaArticulusRegimen</code></span></div></li>
+<li id="corpora_articuli-9"><span class="status">cur</span>why did a limit, spring or motor break my joint?
 <div class="responsum">Their force counts: the joint breaks by the vector sum of everything it does in a step. On a hinge or ball they add torque (momentum_maximum), on a slider or distance force (vis_maxima). A gate slammed into its limit gives a large torque for one step.<br><span class="nota">symbolum <code>corpora_rupturae</code></span></div></li>
+<li id="corpora_articuli-10"><span class="status">cur</span>why does my motor shake, or not lift, a heavy load through a light axle?
+<div class="responsum">The joints between the light axle and the load give way. Mark all of them exact, also the one with the motor: a 1 kg axle then turns 100 kg on a 1 m arm at the asked speed from 1200 N m. Or put the motor between the world and the load itself.<br><span class="nota">symbolum <code>corpora_articulum_exacte_solvere</code> · via <a href="../probationes/probatio_corpora_exacti.c"><code>probationes/probatio_corpora_exacti.c</code></a></span></div></li>
 </ol>
 
 <h2 id="corpora_clivus">corpora_clivus</h2>
@@ -3656,6 +3683,10 @@
 <div class="responsum">The setting harena.machinae is 0, or the floor has no barrel bodies. Lanterns hang only in rooms with pillars, and the locked gate and wide halls never get swinging doors.<br><span class="nota">symbolum <code>HarenaMachinae</code> <code>harena_machinae_ante</code></span></div></li>
 <li id="harena_machinae-4"><span class="status">quid</span>what happens when a dungeon lantern is hit?
 <div class="responsum">The first ordinary hit makes it swing. The second one, the last hit of a combo, an acorn or a barrel's blast breaks the chain: it flies the way it was hit, hurts what is near where it lands, lights barrels and leaves fire on the floor.<br><span class="nota">symbolum <code>HarenaLucerna</code> <code>harena_machinae_post</code></span></div></li>
+<li id="harena_machinae-5"><span class="status">quomodo</span>how does a dungeon lift carry a player up to a platform?
+<div class="responsum">The board is a body on a sliding joint with limits and a motor. harena_machinae_ante copies its height into a collision box of the floor and moves whoever stands on it by the same amount. A player who stays on it makes it rise; left empty it goes down again. The first ride puts a heart on the platform.<br><span class="nota">symbolum <code>HarenaPegma</code> <code>harena_machinae_ante</code></span></div></li>
+<li id="harena_machinae-6"><span class="status">quid</span>what does the turning mill on a dungeon bridge do?
+<div class="responsum">Its beam turns slowly while a player is near and shoves players and creatures that it touches, also over an edge. It can be jumped over. A hit, an acorn or a blast whirls it, and while it is fast it hurts creatures, never players.<br><span class="nota">symbolum <code>HarenaMola</code> <code>harena_machinae_post</code></span></div></li>
 </ol>
 
 <h2 id="harena_merces">harena_merces</h2>
@@ -3709,6 +3740,13 @@
 <ol class="quaestiones">
 <li id="harena_saltus_pictura-1"><span class="status">quomodo</span>how do I draw a platforming floor with a camera from the side?
 <div class="responsum">Build the shapes of the floor with harena_saltus_picturam_incipere, give harena_saltus_locare to harena_picturam_locum_ponere, and before each frame pass the camera from harena_saltus_oculus to harena_picturam_a_latere.<br><span class="nota">symbolum <code>harena_saltus_picturam_incipere</code> · via <a href="../lib/harena_saltus_pictura.c"><code>lib/harena_saltus_pictura.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_semitae">harena_semitae</h2>
+<p class="nota"><a href="../include/harena_semitae.h"><code>include/harena_semitae.h</code></a> · <a href="../lib/harena_semitae.interrogationes.stml"><code>lib/harena_semitae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_semitae-1"><span class="status">quomodo</span>how do I make a stretch with three rails, seen from behind?
+<div class="responsum">Call harena_semitas_generare with a place, a speed and a difficulty. It fills in the obstacles, one written path through them, and the acorns on that path. harena_semitarum_conversio then says how far the camera has turned, harena_semitarum_apertura how far apart the rails are.<br><span class="nota">symbolum <code>harena_semitas_generare</code> · via <a href="../lib/harena_semitae.c"><code>lib/harena_semitae.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harena_vorago">harena_vorago</h2>
@@ -4063,6 +4101,13 @@
 <div class="responsum">Yes, sizes larger than the cropped square are simply skipped and reported as flag bits in fructus.omissa; fructus.latera_fontis holds the square's side. If NONE of the requested sizes fits, or the side is under 16, icones_reddere refuses with ICONES_ERROR_MINIMUS and sedes_vitii lists the requested sizes, because an icon set with no parts would be no icon. To enlarge instead, icones_amplificare takes a SQUARE source: integer factors use nearest neighbour so pixel art stays sharp, other factors scale smoothly, and the result is made opaque over white.<br><span class="nota">symbolum <code>icones_reddere</code> <code>IconesStatus</code> · via <a href="../include/icones.h"><code>include/icones.h</code></a></span></div></li>
 <li id="icones-4"><span class="status">cur</span>why are the ic04 and ic05 chunks in the .icns not PNG?
 <div class="responsum">Finder and iconutil misread PNG in the ic04 and ic05 slots and show noise (measured 2026-09-12), so for those two codes onus_icns carries ARGB of the same pixels, while the .iconset file still holds the PNG. The two outputs agree in pixels, not always in bytes. Ten .iconset files come from seven renders, since three sizes appear twice under different logical names with identical bytes.<br><span class="nota">symbolum <code>IconesPars</code> <code>icones_icns_codificare</code> · via <a href="../lib/icones.worklog.md"><code>lib/icones.worklog.md</code></a></span></div></li>
+</ol>
+
+<h2 id="ictus">ictus</h2>
+<p class="nota"><a href="../include/ictus.h"><code>include/ictus.h</code></a> · <a href="../lib/ictus.interrogationes.stml"><code>lib/ictus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ictus-1"><span class="status">quomodo</span>how do I get the name and description of a melee skill?
+<div class="responsum">ictus_modi_titulus gives the short name, ictus_modi_descriptio one line of the form &quot;Title: text&quot;. What a skill does in the fight is in lib/pugna_ictus.c.<br><span class="nota">symbolum <code>ictus_modi_titulus</code> <code>ictus_modi_descriptio</code> <code>IctusModus</code> · via <a href="../probationes/probatio_pugna_ictus.c"><code>probationes/probatio_pugna_ictus.c</code></a></span></div></li>
 </ol>
 
 <h2 id="ignis">ignis</h2>
@@ -6391,6 +6436,13 @@
 <ol class="quaestiones">
 <li id="pugna_constitutio-1"><span class="status">quomodo</span>how do I change the combat numbers while the game runs?
 <div class="responsum">Call pugna_constitutio_instituere on the settings table with your PugnaMores: every number becomes a setting such as pugna.limax.vita, with limits and a step. Call constitutio_ligata_scribere before each step so that changes reach the struct.<br><span class="nota">symbolum <code>pugna_constitutio_instituere</code> <code>constitutio_ligata_scribere</code> · via <a href="../tools/harena.c"><code>tools/harena.c</code></a></span></div></li>
+</ol>
+
+<h2 id="pugna_ictus">pugna_ictus</h2>
+<p class="nota"><a href="../include/pugna_ictus.h"><code>include/pugna_ictus.h</code></a> · <a href="../lib/pugna_ictus.interrogationes.stml"><code>lib/pugna_ictus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="pugna_ictus-1"><span class="status">quomodo</span>how do I add or change a melee skill?
+<div class="responsum">a skill is a name in IctusModus and a title in the table of lib/ictus.c. If it changes the swing itself (reach, angle, combo, throw, slam) pugna_ictus_ante writes it into the fields of PugnaAthleta and pugna.c reads them. Everything that comes after a hit (blades, rings, fire, lightning) happens in pugna_ictus_gradi. The picture is lib/harena_ictus_pictura.c. The same number is the node in the skill tree of artes.h.<br><span class="nota">symbolum <code>IctusModus</code> <code>pugna_ictus_ante</code> <code>pugna_ictus_gradi</code> · via <a href="../probationes/probatio_pugna_ictus.c"><code>probationes/probatio_pugna_ictus.c</code></a></span></div></li>
 </ol>
 
 <h2 id="pugna_mores">pugna_mores</h2>
