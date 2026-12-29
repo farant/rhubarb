@@ -816,10 +816,13 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
         SOURCE_FILES+=(
             "lib/auditus_posix.c"
             "lib/clonatio_posix.c"
+            "lib/curriculum.c"
             "lib/energia_posix.c"
             "lib/fenestra_tempus_posix.c"
             "lib/fiducia_posix.c"
             "lib/fossa_posix.c"
+            "lib/harena_circus.c"
+            "lib/harena_circus_campus.c"
             "lib/machina_posix.c"
             "lib/memoria_custodita_posix.c"
             "lib/memoria_exsecutabilis_posix.c"
@@ -836,15 +839,19 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
             "lib/status_lector_posix.c"
             "lib/tcp_posix.c"
             "lib/tls_securetransport_posix.c"
+            "lib/vehiculum.c"
         ) ;;
     windows|MINGW*|MSYS*|CYGWIN*)
         SOURCE_FILES+=(
             "lib/auditus_windows.c"
             "lib/clipboard_platform_windows.c"
+            "lib/curriculum.c"
             "lib/fenestra_tempus_windows.c"
             "lib/fenestra_windows.c"
             "lib/fiducia_windows.c"
             "lib/fossa_windows.c"
+            "lib/harena_circus.c"
+            "lib/harena_circus_campus.c"
             "lib/machina_windows.c"
             "lib/memoria_custodita_windows.c"
             "lib/memoria_exsecutabilis_windows.c"
@@ -858,6 +865,7 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
             "lib/status_lector_windows.c"
             "lib/tcp_windows.c"
             "lib/tls_securetransport_windows.c"
+            "lib/vehiculum.c"
         ) ;;
 esac
 declare -a OBJC_SOURCES=(
