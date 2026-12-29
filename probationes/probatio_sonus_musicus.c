@@ -230,6 +230,65 @@ _sectio_mutare (
 }
 
 interior vacuum
+_sectio_redire (
+    CredoContextus* c)
+{
+    SonusAmbiens s;
+          Fundus f;
+    SonusMusicus m;
+             s64 mensura = IV * CANTUS_PULSUS_QUARTAE;
+             s64 cadens;
+             i32 k;
+
+    _parare(c, &s, &f, &m);
+    sonus_musicus_petere(&m, "fodina");
+    (vacuum)_ludere(&f, &m, CDL);
+
+    CREDO_GRADUS("evanescentia a vocante: longior diutius sonat");
+    sonus_musicus_evanescentiam_ponere(&m, MM);
+    sonus_musicus_petere(&m, "korobeiniki");
+    (vacuum)_ludere(&f, &m, C);
+    CREDO_VERUM(m.nunc != m.petitum);
+    cadens = m.cadens;
+    CREDO_VERUM(cadens > ZEPHYRUM && cadens % mensura == ZEPHYRUM);
+    CREDO_VERUM(cadens <= cantor_pulsus(m.cantor));
+    (vacuum)_ludere(&f, &m, L);
+    CREDO_VERUM(m.nunc == m.petitum);
+    CREDO_VERUM(cantor_pulsus(m.cantor) < cadens);
+
+    CREDO_GRADUS("intermissum ad mensuram suam redit, lente crescens");
+    sonus_musicus_evanescentiam_ponere(&m, ZEPHYRUM);
+    sonus_musicus_petere(&m, "fodina");
+    per (k = ZEPHYRUM; k < C && m.nunc != m.petitum; k++)
+    {
+        (vacuum)_ludere(&f, &m, I);
+    }
+    CREDO_VERUM(m.nunc == m.petitum);
+    (vacuum)_ludere(&f, &m, II);
+    CREDO_VERUM(cantor_pulsus(m.cantor) >= cadens);
+    CREDO_VERUM(cantor_pulsus(m.cantor) < cadens + mensura);
+    CREDO_VERUM(f.apex < 0.05f);
+    CREDO_VERUM(_ludere(&f, &m, CXX) > 0.02f);
+
+    CREDO_GRADUS("quod interea sonuit denuo ab initio incipit");
+    sonus_musicus_petere(&m, "korobeiniki");
+    per (k = ZEPHYRUM; k < C && m.nunc != m.petitum; k++)
+    {
+        (vacuum)_ludere(&f, &m, I);
+    }
+    CREDO_VERUM(m.nunc == m.petitum);
+    CREDO_VERUM(cantor_pulsus(m.cantor) < CANTUS_PULSUS_QUARTAE);
+
+    CREDO_GRADUS("post silentium quoque redit; sistere obliviscitur");
+    sonus_musicus_petere(&m, NIHIL);
+    (vacuum)_ludere(&f, &m, C);
+    CREDO_NIHIL(m.nunc);
+    CREDO_VERUM(m.intermissum != NIHIL);
+    sonus_musicus_sistere(&m);
+    CREDO_NIHIL(m.intermissum);
+}
+
+interior vacuum
 _sectio_tacere (
     CredoContextus* c)
 {
@@ -268,6 +327,7 @@ _sectio_tacere (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "sonare", _sectio_sonare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mutare", _sectio_mutare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "redire", _sectio_redire, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tacere", _sectio_tacere, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

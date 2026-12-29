@@ -793,7 +793,15 @@ one in how many, and the option `-saltus` starts on one. Some of these are
 minecart rides, where the cart rolls by itself and you jump: the setting
 `harena.carrus.per` says one in how many, and `-carrus` starts on one. There the wheels throw sparks
 and rumble on the rails, and the piece `fodina` from the song book plays
-(`harena.musica` is its volume; `harena.carrus.illisus` picks one of three landing sounds; `bin/auditio -carmen fodina` plays it alone).
+(`harena.musica` is the volume of all music in the dungeon; `harena.carrus.illisus` picks one of three landing sounds; `bin/auditio -carmen fodina` plays it alone).
+
+Every other place seen from above has its own piece too. `harena_musica`
+picks it: `cella`, `cisterna` or `caverna` by the look of the floor,
+`gigas` or `truces` while a boss is awake, and `bellum` on the warzone
+floors. A change fades, slowly after a boss falls. The floor's piece then
+goes on from the bar where the boss interrupted it. `bin/harena -gigas` and
+`bin/harena -truces` play the boss pieces in the boss's room alone.
+
 Once or twice in a ride the camera swings behind the cart and there are three
 rails side by side: left and right change rails, rocks are jumped, beams are
 ducked under (hold down, or the dodge button), and wagons have to be steered
@@ -866,6 +874,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_machinae` | Things on joints in the dungeon, in the same physics world as the barrels: double doors in ordinary doorways that swing when somebody walks through, a hit, an acorn or a blast moves them, and close by themselves; lanterns on chains at the pillars that fall and burn when hit again or hard. They never block the way. The setting harena.machinae says how many doorways get doors, in percent; 0 removes doors and lanterns. | `harena_machinae_ante(m, partes, &h, &pugna)` before `harena_hypogeum_gradi`; after the acorns and before `harena_elementa_gradi`: `harena_machinae_post(...)`; `harena_descensus` does both |
 | `harena_machinae_pictura` | Draws doors, lanterns, chains and brackets, smoothly between two steps; throws sparks and plays the sounds. | `harena_machinae_locare(p, machinae, hypogeum, index, pars)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
+| `harena_musica` | Which piece of music the place wants: one for each look of the floors, one for each boss while it is awake. | `harena_musica_carmen(&d)` |
 | `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |
 | `harena_acta` | Records and replays the player's input. | `harena_acta_addere(&acta, voluntates)` |
 | `harena_fenestra` | The window and which key does what. | `harena_fenestra_aperire(&f, piscina, "Harena", latitudo, altitudo, FALSUM, VERUM)` |

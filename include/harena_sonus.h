@@ -128,11 +128,13 @@ harena_sonum_illisus_eligere (
     HarenaSonus* s,
             s32  forma);
 
-/* quoque gradu: carmen loci (sonus_musicus_petere), NIHIL: nullum */
+/* quoque gradu: carmen loci (harena_musica.h), NIHIL: nullum;
+ * @transitus: ms quibus prius evanescit */
 vacuum
 harena_sonum_musicae (
            HarenaSonus* s,
-    constans character* titulus);
+    constans character* titulus,
+                   s64  transitus);
 
 /* 0 .. 1, ex moribus (HarenaMores.musica) */
 vacuum

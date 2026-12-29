@@ -626,8 +626,10 @@ harena_sonum_rotarum (
 vacuum
 harena_sonum_musicae (
            HarenaSonus* s,
-    constans character* titulus)
+    constans character* titulus,
+                   s64  transitus)
 {
+    sonus_musicus_evanescentiam_ponere(&s->musica, transitus);
     sonus_musicus_petere(&s->musica, titulus);
 }
 
