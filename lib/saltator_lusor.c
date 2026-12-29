@@ -111,6 +111,15 @@ saltator_lusor_gradi (
         lusor->ascendit  = VERUM;
         saluit           = VERUM;
     }
+    alioquin si (   pressus && !lusor->in_solo && !transit
+                 && lusor->saltus_usi < (i32)mores->saltus_aeris)
+    {
+        lusor->saltus_usi++;
+        lusor->vy        = gravitas * tempus;
+        lusor->petitus   = 0.0f;
+        lusor->ascendit  = VERUM;
+        saluit           = VERUM;
+    }
     si (lusor->ascendit && !voluntas->saltus)
     {
         lusor->ascendit = FALSUM;
@@ -145,7 +154,8 @@ saltator_lusor_gradi (
     {
         lusor->vx = 0.0f;
     }
-    lusor->in_solo = effectus.retro[COLLISIO_Y] != COLLISIO_NULLA;
+    lusor->in_solo     = effectus.retro[COLLISIO_Y] != COLLISIO_NULLA;
+    lusor->saltus_usi  = lusor->in_solo ? ZEPHYRUM : lusor->saltus_usi;
     si (lusor->in_solo || effectus.ante[COLLISIO_Y] != COLLISIO_NULLA)
     {
         lusor->vy        = 0.0f;

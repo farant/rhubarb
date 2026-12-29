@@ -213,12 +213,20 @@ _sectio_auctus (
     alta              = _altitudo_saltus(&p, &m, I);
     CREDO_VERUM(alta > solita * 1.9f && alta < solita * 2.1f);
 
-    CREDO_GRADUS("sine pinna saltus in aere nullus, cum pinna unus");
+    CREDO_GRADUS("saltus in aere solitus unus, pinna alterum addit");
     _conclave(&p, &m);
-    CREDO_VERUM(_altitudo_saltus(&p, &m, III) < solita * 1.05f);
-    a->saltus_additi = I;
-    alta = _altitudo_saltus(&p, &m, III);
+    CREDO_AEQUALIS_S32(m.saltus_aeris, (s32)I);
+    alta = _altitudo_saltus(&p, &m, IV);
     CREDO_VERUM(alta > solita * 1.7f && alta < solita * 2.05f);
+    a->saltus_additi = I;
+    alta = _altitudo_saltus(&p, &m, IV);
+    CREDO_VERUM(alta > solita * 2.4f && alta < solita * 3.05f);
+
+    CREDO_GRADUS("numerus solitus nullus: sine pinna nihil in aere");
+    m.saltus_aeris    = ZEPHYRUM;
+    a->saltus_additi  = ZEPHYRUM;
+    CREDO_VERUM(_altitudo_saltus(&p, &m, IV) < solita * 1.05f);
+    m.saltus_aeris = I;
     CREDO_AEQUALIS_I32(a->saltus_usi, ZEPHYRUM);
 
     CREDO_GRADUS("cursus: quisque auctus celeritatem solitam addit");

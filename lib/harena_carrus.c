@@ -76,6 +76,7 @@ _athletam_scribere (
     a->vy       = corpus->in_ferro ? 0.0f : corpus->vy;
     a->vz       = 0.0f;
     a->in_solo  = corpus->in_ferro;
+    a->saltus_usi = ZEPHYRUM;
     a->solum    = a->y;
     a->ante_x   = 1.0f;
     a->ante_z   = 0.0f;

@@ -8,7 +8,8 @@
  * summum liberata ascensum incidit (saltus brevis). MORA MARGINIS:
  * paulo post marginem adhuc salire licet; MORA SALTUS: clavis paulo
  * ante solum pressa in tactu valet. Ad summum gravitas minuitur dum
- * clavis tenetur.
+ * clavis tenetur. IN AERE saltus tot licent quot mores dant
+ * (saltus_aeris): clavis denuo pressa.
  */
 #ifndef SALTATOR_LUSOR_H
 #define SALTATOR_LUSOR_H
@@ -39,6 +40,7 @@ nomen structura {
                b32 in_solo;
                b32 ascendit;    /* saltus nondum incisus */
                b32 saltus_prior;    /* clavis gradu priore */
+               i32 saltus_usi;      /* in aere, ex quo solum reliquit */
 } SaltatorLusor;
 
 /* lusorem quietum ponere: @x medium, @pes imum. Clavis saltus pro
