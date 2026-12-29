@@ -26,6 +26,8 @@
 #include <string.h>
 
 #define VERSIO_STATUS        II
+/* status cum clivo: summa eius in octetis tribus superioribus */
+#define VERSIO_CUM_CLIVO     0x82u
 #define SIGNUM_STATUS        0x43525055u    /* "CRPU" */
 #define CAPACITAS_MAXIMA     1000000u
 #define FINITUM_MAXIMUM      1.0e12f
@@ -3905,6 +3907,42 @@ corpora_digestum (
         && *m->articuli->adhibita != ZEPHYRUM) : ZEPHYRUM;
 }
 
+/* @corpora: octeti tabulae, qui ordinati non esse possunt. Redde:
+ * versio cum summa clivi */
+interior i32
+_versio_clivi (
+             constans CorporaMundus* m,
+    constans insignatus character*  corpora,
+                                i32  numerus)
+{
+    i32 summa  = corpora_clivus_summa(m->clivus);
+    i32 i;
+    i32 k;
+
+    per (i = ZEPHYRUM; i < numerus; i++)
+    {
+        CorporaCorpus c;
+
+        memcpy(&c, corpora + i * magnitudo(c), magnitudo(c));
+        si ((c.vexilla & CORPUS_VIVUM) != ZEPHYRUM)
+        {
+            summa = corpora_clivus_summam_augere(m->clivus, summa,
+                c.centrum.x, c.centrum.z);
+        }
+    }
+    per (i = ZEPHYRUM; i < m->materiarum; i++)
+    {
+        i32 verba[magnitudo(CorporaMateria) / magnitudo(i32)];
+
+        memcpy(verba, &m->materiae[i], magnitudo(verba));
+        per (k = ZEPHYRUM; k < magnitudo(verba) / magnitudo(i32); k++)
+        {
+            summa = (summa ^ verba[k]) * DIGESTUM_FACTOR;
+        }
+    }
+    redde ((summa ^ (summa >> XXIV)) << VIII) | VERSIO_CUM_CLIVO;
+}
+
 b32
 corpora_servare (
     constans CorporaMundus* m,
@@ -3919,7 +3957,9 @@ corpora_servare (
         redde FALSUM;
     }
     caput[ZEPHYRUM]  = SIGNUM_STATUS;
-    caput[I]         = VERSIO_STATUS;
+    caput[I]         = m->caput->solum_adest == SOLUM_CLIVUS
+        ? _versio_clivi(m, (constans insignatus character*)m->corpora,
+        m->caput->corporum_summa) : VERSIO_STATUS;
     caput[II]        = (i32)(m->octeti + m->octeti_indicis);
     caput[III]       = _digerere_statum(m, m->articuli != NIHIL,
         m->articuli != NIHIL);
@@ -3937,11 +3977,11 @@ corpora_servare (
     redde VERUM;
 }
 
-b32
-corpora_restituere (
-      CorporaMundus* m,
-    constans vacuum* status,
-     memoriae_index  octeti)
+CorporaRestitutionisCausa
+corpora_restitutionis_causa (
+    constans CorporaMundus* m,
+           constans vacuum* status,
+            memoriae_index  octeti)
 {
     constans insignatus character* p =
         (constans insignatus character*)status;
@@ -3952,19 +3992,23 @@ corpora_restituere (
 
     si (!m || !status || octeti != corpora_status_magnitudo(m))
     {
-        redde FALSUM;
+        redde CORPORA_RESTITUTIO_ALIENA;
     }
     memcpy(caput, p, OCTETI_CAPITIS);
     memcpy(&servatum, p + OCTETI_CAPITIS, magnitudo(servatum));
     si (   caput[ZEPHYRUM] != SIGNUM_STATUS
-        || caput[I]        != VERSIO_STATUS
+        || (caput[I]       != VERSIO_STATUS
+        && (caput[I] & 0xFFu) != VERSIO_CUM_CLIVO)
         || caput[II]       != (i32)(m->octeti + m->octeti_indicis)
         || servatum.octeti != m->caput->octeti
-        || (servatum.solum_adest == SOLUM_CLIVUS && !m->clivus)
         || memcmp(&servatum.capacitas, &m->caput->capacitas,
         magnitudo(CorporaCapacitas)) != ZEPHYRUM)
     {
-        redde FALSUM;
+        redde CORPORA_RESTITUTIO_ALIENA;
+    }
+    si (servatum.solum_adest == SOLUM_CLIVUS && !m->clivus)
+    {
+        redde CORPORA_RESTITUTIO_SINE_CLIVO;
     }
     /* octeti vocantis ordinati non esse possunt */
     per (i = OCTETI_CAPITIS; i + magnitudo(i32) <= octeti;
@@ -3975,14 +4019,40 @@ corpora_restituere (
         memcpy(&verbum, p + i, magnitudo(verbum));
         digestum = (digestum ^ verbum) * DIGESTUM_FACTOR;
     }
-    si (digestum != caput[III])
+    si (   digestum != caput[III]
+        || servatum.corporum_summa > m->caput->capacitas.corpora)
     {
-        redde FALSUM;
+        redde CORPORA_RESTITUTIO_CORRUPTA;
     }
     /* signum, octeti, capacitates tabulae */
     si (   m->articuli && memcmp(p + OCTETI_CAPITIS + m->octeti
         + m->octeti_indicis, m->articuli->caput, IV * magnitudo(i32))
         != ZEPHYRUM)
+    {
+        redde CORPORA_RESTITUTIO_ALIENA;
+    }
+    si (   servatum.solum_adest == SOLUM_CLIVUS
+        && caput[I] != VERSIO_STATUS && caput[I] != _versio_clivi(m, p
+        + OCTETI_CAPITIS + (memoriae_index)((constans character*)
+        m->corpora - (constans character*)m->caput),
+        servatum.corporum_summa))
+    {
+        redde CORPORA_RESTITUTIO_CLIVUS_ALIUS;
+    }
+    redde CORPORA_RESTITUTIO_LICET;
+}
+
+b32
+corpora_restituere (
+      CorporaMundus* m,
+    constans vacuum* status,
+     memoriae_index  octeti)
+{
+    constans insignatus character* p =
+        (constans insignatus character*)status;
+
+    si (corpora_restitutionis_causa(m, status, octeti)
+        != CORPORA_RESTITUTIO_LICET)
     {
         redde FALSUM;
     }

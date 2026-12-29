@@ -297,3 +297,23 @@ the public limit 1e9 therefore has a margin of 1000.
 Finite is not the same as pretty: 1000 Hz with a step that turns the body
 by half a radian per substep still shakes. For such springs take more
 substeps.
+
+## 2026-12-29: a saved world knows its ground
+
+Uneven ground is not in the saved state; the game builds it again. If it
+built another one, bodies woke up inside a hill and nothing said so. The
+version word of the state now carries, for worlds with uneven ground only,
+24 bits of a checksum: grid, heights and kinds, materials of the ground.
+`corpora_restitutionis_causa` names the reason of a refusal.
+
+What is honestly checked: a table completely. A height function has no
+end, so only the cell under every body, plus grid position and cell size; a
+change far from all bodies is not found. Two worlds with the same heights,
+one from a table and one from a function, are different to the check.
+
+A height function that gives other bits on another machine is now refused
+there. The replay would have differed anyway, but a player's save would
+not open: such games must keep their heights as a table.
+
+States saved before this check (plain version 2) are accepted without it.
+Saves without uneven ground are the same bytes as before.

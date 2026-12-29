@@ -24,6 +24,8 @@
 /* normales tam similes unum tactum faciunt (cosinus) */
 #define NORMALIS_EADEM       0.9999f
 #define FINITUM              1.0e12f
+#define SUMMAE_INITIUM       0x811C9DC5u
+#define SUMMAE_FACTOR        0x01000193u
 /* vestigia */
 #define VESTIGIUM_FACIEI     0x4000u
 #define VESTIGIUM_COSTAE     0x10000u
@@ -50,6 +52,8 @@ structura CorporaClivus {
                     i32  ultima;
                     i32  tempus;       /* petitiones: vetustas */
                     i32  impletae;
+                    i32  summa;        /* tabulae */
+                    b32  summata;
 };
 
 /* triangulum in mundo; anguli in ordine, normalis sursum */
@@ -1466,6 +1470,87 @@ corpora_clivus_oblivisci (
     {
         c->tesserae[i].usus = ZEPHYRUM;
     }
+    si (c)
+    {
+        c->summata = FALSUM;
+    }
+}
+
+interior i32
+_summare (
+    i32 summa,
+    i32 verbum)
+{
+    redde (summa ^ verbum) * SUMMAE_FACTOR;
+}
+
+interior i32
+_summare_f32 (
+    i32 summa,
+    f32 x)
+{
+    i32 verbum;
+
+    /* zerum negativum idem solum est */
+    x = x == 0.0f ? 0.0f : x;
+    memcpy(&verbum, &x, magnitudo(verbum));
+    redde _summare(summa, verbum);
+}
+
+i32
+corpora_clivus_summa (
+    CorporaClivus* c)
+{
+    constans CorporaClivusTabula* t = &c->tabula;
+                             i32  summa;
+                             i32  i;
+
+    si (c->summata)
+    {
+        redde c->summa;
+    }
+    summa  = _summare_f32(SUMMAE_INITIUM, c->fons.x);
+    summa  = _summare_f32(summa, c->fons.z);
+    summa  = _summare_f32(summa, c->fons.latus);
+    summa  = _summare(summa, t->columnae);
+    summa  = _summare(summa, t->ordines);
+    /* functio: columnae ZEPHYRUM */
+    per (i = ZEPHYRUM; i < t->columnae * t->ordines; i++)
+    {
+        summa = _summare_f32(summa, _altitudo_tabulae(&c->tabula,
+            (s32)(i % t->columnae), (s32)(i / t->columnae)));
+    }
+    per (i = ZEPHYRUM; t->genera && i < (t->columnae - I)
+        * (t->ordines - I); i++)
+    {
+        summa = _summare(summa, (i32)t->genera[i] + I);
+    }
+    c->summa    = summa;
+    c->summata  = VERUM;
+    redde summa;
+}
+
+i32
+corpora_clivus_summam_augere (
+    CorporaClivus* c,
+              i32  summa,
+              f32  x,
+              f32  z)
+{
+    f32 h[IV];
+    i32 i;
+
+    si (c->tabula.columnae != ZEPHYRUM)
+    {
+        redde summa;
+    }
+    _cellam_legere(c, _cella(c->fons.x, c->fons.latus, x),
+        _cella(c->fons.z, c->fons.latus, z), h);
+    per (i = ZEPHYRUM; i < IV; i++)
+    {
+        summa = _summare_f32(summa, h[i]);
+    }
+    redde _summare(summa, corpora_clivus_genus(c, x, z) + I);
 }
 
 i32

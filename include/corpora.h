@@ -142,6 +142,15 @@ nomen enumeratio {
     CORPORA_FORAMEN_IN_CLIVO        /* ora solum planum poscit */
 } CorporaForaminisCausa;
 
+/* cur status reddi non possit */
+nomen enumeratio {
+    CORPORA_RESTITUTIO_LICET = ZEPHYRUM,
+    CORPORA_RESTITUTIO_ALIENA,        /* magnitudo, versio, capacitas */
+    CORPORA_RESTITUTIO_CORRUPTA,      /* summa probatoria */
+    CORPORA_RESTITUTIO_SINE_CLIVO,    /* mundo clivus deest */
+    CORPORA_RESTITUTIO_CLIVUS_ALIUS   /* altitudines aliae */
+} CorporaRestitutionisCausa;
+
 /* gradus ultimus et status praesens */
 nomen structura {
     i32 corpora;
@@ -451,14 +460,31 @@ corpora_servare (
  *
  * Mundus eiusdem capacitatis esse debet; mores servati redeunt.
  *
- * Redde: FALSUM (mundo intacto) si magnitudo, versio, capacitas aut
- * summa probatoria non convenit
+ * CLIVUS: status servatus summam altitudinum tenet, et mundus cuius
+ * clivus alius est recusatur. Probatur
+ *   tabula       tota, cum generibus
+ *   functio      cella sub quoque corpore, et locus reticuli. Quod
+ *                procul a corporibus differt NON invenitur
+ *   utraque      materiae clivi
+ * Functio quae in alia machina alia bita dat (vide corpora_clivus.h)
+ * ibi ergo recusatur: talis altitudines suas ut tabulam servet.
+ * Status ante hanc probationem servati sine ea accipiuntur.
+ *
+ * Redde: FALSUM (mundo intacto) si magnitudo, versio, capacitas,
+ * summa probatoria aut clivus non convenit
  */
 b32
 corpora_restituere (
       CorporaMundus* mundus,
     constans vacuum* status,
      memoriae_index  octeti);
+
+/* quid corpora_restituere de hoc statu iudicet; nihil mutat */
+CorporaRestitutionisCausa
+corpora_restitutionis_causa (
+    constans CorporaMundus* mundus,
+           constans vacuum* status,
+            memoriae_index  octeti);
 
 /* digestum status totius: duo mundi pares idem dant */
 i32
