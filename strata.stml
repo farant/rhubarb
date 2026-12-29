@@ -151,7 +151,7 @@
              utitur="terrenum"
              descriptio="ora antrorum in rupibus: ubi, ex semine, et qua forma"/>
     <familia titulus="mercator_pictura"
-             moduli="forma_locanda mercator_pictura merces_pictura asseclae_pictura praeda_pictura" utitur="merces"
+             moduli="forma_locanda mercator_pictura merces_pictura asseclae_pictura asseclae_effectus praeda_pictura" utitur="merces pugna"
              descriptio="mercator, focus, cista: res pictae quas ludi plures locant"/>
     <familia titulus="nidi" moduli="nidi"
              descriptio="ubi hostes mundi domi sint, ex semine"/>

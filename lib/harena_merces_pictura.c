@@ -1,6 +1,7 @@
 /* harena_merces_pictura.c - vide harena_merces_pictura.h */
 
 #include "harena_merces_pictura.h"
+#include "asseclae_effectus.h"
 #include "asseclae_pictura.h"
 #include "genitor_tentorium.h"
 #include "hypogeum_castra.h"
@@ -22,6 +23,7 @@ structura HarenaMercesPictura {
     FormaLocanda tentoria[TENTORIA];     /* alia in alio solo */
    MercesPictura merces;
  AsseclaePictura asseclae;
+AsseclaeEffectus effectus;
  MercatorPictura mercator;
              s32 profunditas;            /* castrorum quae acta sunt */
 };
@@ -111,6 +113,7 @@ harena_merces_pictura_creare (
         || !_tentoria_struere(piscina, p)
         || !mercator_picturam_struere(&p->mercator, piscina)
         || !asseclae_picturam_struere(&p->asseclae, piscina)
+        || !asseclae_effectus_struere(&p->effectus, piscina)
         || !merces_picturam_struere(&p->merces, piscina))
     {
         redde NIHIL;
@@ -288,4 +291,6 @@ harena_merces_locare (
         asseclam_locare(&pictura->asseclae, index, k,
             &merces->asseclae.comites[k], mundi);
     }
+    (vacuum)asseclae_effectus_locare(&pictura->effectus, index,
+        &merces->asseclae, NIHIL, 1.0f, AD_OCULUM);
 }

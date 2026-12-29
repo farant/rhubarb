@@ -20,6 +20,8 @@
 #define HAESIT          0.6f
 #define HAERENTIS       2.6f       /* haerens propius manet */
 #define ALTITUDO_PAR    1.2f
+#define SOLI_SUPRA      0.8f       /* solum circa nubem hinc quaeritur, */
+#define SOLI_INFRA      1.8f       /* huc usque */
 
 AsseclaeMores
 asseclae_mores_ordinarii (vacuum)
@@ -297,6 +299,89 @@ _sequi (
         : pedisequi_haeret(&asseclae->grex[index]);
 }
 
+/* locus vetustissimi; NUMQUAM deest */
+interior AsseclaeEventus*
+_eventum_addere (
+                Asseclae* asseclae,
+    AsseclaeEventusGenus  genus,
+        constans Assecla* c,
+                     f32  x,
+                     f32  y,
+                     f32  z)
+{
+    AsseclaeEventus* e = &asseclae->eventus[asseclae->eventuum
+        % ASSECLAE_EVENTUS_MAXIMI];
+
+    memset(e, ZEPHYRUM, magnitudo(*e));
+    e->adest   = VERUM;
+    e->genus   = genus;
+    e->forma   = c->forma;
+    e->signum  = asseclae->eventuum++;
+    e->x       = x;
+    e->y       = y;
+    e->z       = z;
+    e->ab_x    = c->x;
+    e->ab_y    = c->y;
+    e->ab_z    = c->z;
+    e->ante_x  = c->ante_x;
+    e->ante_z  = c->ante_z;
+    redde e;
+}
+
+/* ne anulus nubis in clivo lateat */
+interior vacuum
+_solum_metiri (
+    AsseclaeEventus* e,
+     constans Pugna* pugna)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < ASSECLAE_EVENTUS_PARTES; k++)
+    {
+        f64 a = (f64)k * 6.2831853 / (f64)ASSECLAE_EVENTUS_PARTES;
+        f32 x = e->x + e->radius * (f32)cos(a);
+        f32 y = e->y + SOLI_SUPRA;
+        f32 z = e->z + e->radius * (f32)sin(a);
+
+        /* nihil infra: hiatus; margo in libra medii manet */
+        si (pugna_corpus_movere(pugna, &x, &y, &z, 0.05f, 0.1f, 0.0f,
+            -(SOLI_SUPRA + SOLI_INFRA), 0.0f))
+        {
+            e->solum[k] = y - e->y;
+        }
+    }
+}
+
+/* senescunt; sanatio ducem sequitur */
+interior vacuum
+_eventus_curare (
+          Asseclae* asseclae,
+    constans Pugna* pugna,
+               f32  dt)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < ASSECLAE_EVENTUS_MAXIMI; k++)
+    {
+        AsseclaeEventus* e = &asseclae->eventus[k];
+
+        si (!e->adest)
+        {
+            perge;
+        }
+        e->aetas  += dt;
+        e->adest  = e->aetas < ASSECLAE_EVENTUS_VITA;
+        si (e->genus == ASSECLAE_SANATIO)
+        {
+            constans PugnaAthleta* dux = &pugna->athletae[e->athleta];
+
+            e->x = dux->x;
+            e->y = dux->y;
+            e->z = dux->z;
+        }
+    }
+}
+
 /* BOLETUS: nubes ceteros circa petitum tangit */
 interior vacuum
 _nubem_spargere (
@@ -381,6 +466,7 @@ _comitem_gradi (
     si (c->actus == ASSECLA_INSILIT)
     {
         constans PugnaCreatura* b     = &pugna->creaturae[c->meta];
+               AsseclaeEventus* eventus;
                            b32  tulit = FALSUM;
 
         si (!_hostis(b))
@@ -392,6 +478,7 @@ _comitem_gradi (
             ARCUS_ALTITUDO))
         {
             f32 x_petiti = b->x;
+            f32 y_petiti = b->y;
             f32 z_petiti = b->z;
 
             tulit = pugna_creaturam_percutere(pugna, pugna_mores,
@@ -402,6 +489,15 @@ _comitem_gradi (
             {
                 _nubem_spargere(pugna, pugna_mores, mores, c->meta,
                     x_petiti, z_petiti);
+                eventus = _eventum_addere(asseclae, ASSECLAE_NUBES, c,
+                    x_petiti, y_petiti, z_petiti);
+                eventus->radius = mores->boleti_radius;
+                _solum_metiri(eventus, pugna);
+            }
+            si (tulit)
+            {
+                (vacuum)_eventum_addere(asseclae, ASSECLAE_ICTUS, c,
+                    x_petiti, y_petiti, z_petiti);
             }
             /* unde venit resilit: ibi certe stare potest */
             c->x     = c->ab_x;
@@ -526,11 +622,13 @@ asseclae_gradi (
     }
     asseclae->numerus  = numerus;
     asseclae->sanati   = ZEPHYRUM;
+    _eventus_curare(asseclae, pugna, dt);
     per (k = ZEPHYRUM; k < numerus; k++)
     {
         Assecla* c     = &asseclae->comites[k];
              f32 ante_x = c->x;
              f32 ante_z = c->z;
+             b32 volat  = c->actus != ASSECLA_SEQUITUR;
 
         dux_loci = _ducem_monstrare(_dux(pugna, k));
         pedisequi_sentire(&asseclae->grex[k], &dux_loci,
@@ -538,7 +636,12 @@ asseclae_gradi (
         c->forma = formae ? formae[k] : ASSECLA_SIMPLEX;
         si (_sanare(c, k, mores, plena, pugna, dt))
         {
+            i32 dux = k % pugna->athletarum;
+
             asseclae->sanati++;
+            _eventum_addere(asseclae, ASSECLAE_SANATIO, c,
+                pugna->athletae[dux].x, pugna->athletae[dux].y,
+                pugna->athletae[dux].z)->athleta = dux;
         }
         si (_comitem_gradi(asseclae, k, mores, pugna, pugna_mores,
             dt))
@@ -546,6 +649,13 @@ asseclae_gradi (
             ictus++;
         }
         pedisequi_renuntiare(&asseclae->grex[k], c->x, c->z, dt);
+        si (volat)
+        {
+            /* arcus impetum non dat: aliter duce stante praetervolat et
+             * iterum relicta redit, sine fine */
+            asseclae->grex[k].vx = 0.0f;
+            asseclae->grex[k].vz = 0.0f;
+        }
         asseclae->grex[k].humi    = c->actus == ASSECLA_SEQUITUR;
         asseclae->grex[k].ante_x  = c->ante_x;
         asseclae->grex[k].ante_z  = c->ante_z;

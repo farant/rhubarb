@@ -78,6 +78,7 @@ declare -a SOURCE_FILES=(
     "lib/arx_caeli.c"
     "lib/aspergo.c"
     "lib/asseclae.c"
+    "lib/asseclae_effectus.c"
     "lib/asseclae_pictura.c"
     "lib/atomus.c"
     "lib/atrium.c"

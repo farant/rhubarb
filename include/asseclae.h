@@ -12,6 +12,9 @@
  * OBSTACULA. Ut creaturae in capsis sistuntur et in hiatum non cadunt.
  * Quae a duce relicta est arcu ad eum salit: numquam amittitur.
  *
+ * EVENTUS. Ictus, nubes boleti et sanatio breviter servantur (ubi,
+ * quando, quam late), ut pictura eos ostendat: asseclae_effectus.h.
+ *
  * USUS:
  *   asseclae_incipere(&c);           solum novum quoque
  *   post pugna_gradi:
@@ -29,6 +32,9 @@
 #include "pugna_mores.h"
 
 #define ASSECLAE_MAXIMUS 12
+#define ASSECLAE_EVENTUS_MAXIMI  XXIV      /* recentissimi servantur */
+#define ASSECLAE_EVENTUS_VITA    2.0f      /* secundae */
+#define ASSECLAE_EVENTUS_PARTES  VIII      /* directiones circum */
 
 nomen structura {
     s32 damnum;
@@ -78,11 +84,41 @@ nomen structura {
              f32 passus;         /* pictori: secundae gressus pleni */
 } Assecla;
 
+nomen enumeratio {
+    ASSECLAE_ICTUS = ZEPHYRUM,   /* forma: quae percusserit */
+    ASSECLAE_NUBES,              /* boleti: @radius */
+    ASSECLAE_SANATIO             /* floris: ab eo ad ducem */
+} AsseclaeEventusGenus;
+
+nomen structura {
+                    b32  adest;
+   AsseclaeEventusGenus  genus;
+           AsseclaForma  forma;
+                    i32  signum;     /* ordo ab initio: sors pictoris */
+                    f32  aetas;
+                    f32  x;          /* ubi; SANATIO: dux, quem
+                                      * sequitur */
+                    f32  y;
+                    f32  z;
+                    f32  ab_x;       /* unde: comes ipse */
+                    f32  ab_y;
+                    f32  ab_z;
+                    f32  ante_x;     /* ICTUS: quo */
+                    f32  ante_z;
+                    f32  radius;
+                    f32  solum[ASSECLAE_EVENTUS_PARTES]; /* NUBES:
+                                      * solum in margine supra y, a +x
+                                      * ad +z circum */
+                    i32  athleta;    /* SANATIO */
+} AsseclaeEventus;
+
 nomen structura {
     Assecla comites[ASSECLAE_MAXIMUS];
       Pedisequus grex[ASSECLAE_MAXIMUS];  /* motus eorundem */
       i32 numerus;
       i32 sanati;                /* hoc gradu */
+      AsseclaeEventus eventus[ASSECLAE_EVENTUS_MAXIMI];
+      i32 eventuum;              /* ab initio; proximus locus */
 } Asseclae;
 
 AsseclaeMores
