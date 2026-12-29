@@ -668,7 +668,9 @@ _artes_aperire (
             cursus->piscina)))
         {
             fprintf(stderr, "harena: %s: not readable, starting with"
-                " a new skill tree\n", ARTIUM_VIA);
+                " a new skill tree; the file stays as it is and skills"
+                " are not saved in this run\n", ARTIUM_VIA);
+            cursus->artes_manent = FALSUM;
         }
     }
     si (o->artes)
