@@ -8,7 +8,8 @@
 hic_manens constans character* constans TITULI[PARTES_GENERA] = {
     "solum", "aqua", "murus", "ostium", "angulus", "columna",
     "stalagmitae", "suggestus", "moles", "pons", "ripa", "ripae_angulus",
-    "fungi", "rudera", "dolium", "arca", "ara"
+    "fungi", "rudera", "dolium", "arca", "ara", "crystalli", "ossa",
+    "filices"
 };
 
 PartisForma
