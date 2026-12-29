@@ -27,8 +27,9 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     git status --short --untracked-files=no | head -5 >&2
     exit 2
 fi
-ACTA="build/clone_praeparare"
-mkdir -p "$ACTA" || exit 2
+# acta EXTRA arborem: fabrica scripturam omnem intra eam observat, et
+# plagula quae dum sanat crescit 'scripsit extra vestigium' fit
+ACTA="$(mktemp -d "${TMPDIR:-/tmp}/clone_praeparare.XXXXXX")" || exit 2
 for instrumentum in ferramenta fabrica aedilis; do
     "./tools/${instrumentum}_struere.sh" > "$ACTA/$instrumentum.txt" 2>&1 || {
         echo "clone_praeparare: $instrumentum non structum ($ACTA/$instrumentum.txt)" >&2
@@ -75,7 +76,8 @@ if [ -n "$MUTATAE" ]; then
     malae=1
 fi
 if [ "$malae" -ne 0 ]; then
-    echo "clone_praeparare: FRACTUM"
+    echo "clone_praeparare: FRACTUM (acta: $ACTA)"
     exit 1
 fi
+rm -rf "$ACTA"
 echo "clone_praeparare: paratum"
