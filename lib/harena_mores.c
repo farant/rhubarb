@@ -133,7 +133,7 @@ harena_mores_ordinarii (vacuum)
     m.circus_per        = II;
     m.machinae          = LX;
     m.musica            = 0.7f;
-    m.carri_illisus     = II;
+    m.carri_illisus     = I;
     per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
     {
         m.portata[k] = persona_ludi(k)->portata;

@@ -93,3 +93,5 @@
 - The first landing sound was a sawtooth at 310 Hz, a buzz. Now three
   layered versions (`ILLISUS` in harena_sonus.c), chosen by the setting
   `harena.carrus.illisus` 1..3 while playing, louder after longer flights.
+
+Fran chose version 1, the soft wooden thud (2026-12-29). It is the default; 2 and 3 stay behind the setting.
