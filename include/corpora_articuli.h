@@ -45,7 +45,8 @@
  *                numerus newtoniorum: molem vocans nescire potest.
  *                Supra 10 per secundam paulo tardius est; tarditatem
  *                quoque sui gradus addit, circa 0.012 per unitatem
- *                frequentiae.
+ *                frequentiae (gradibus ordinariis). Idem valet quantumvis
+ *                longe corpus ab articulo iacet.
  *                INTERVALLUM cum elastro non iam rigidum est
  *   impulsor     velocitatem cursus tenet, vi non maiore quam data
  *                (CARDO, SULCUS). Velocitas 0: frictio. In fine cursus
@@ -54,15 +55,29 @@
  * VIRES: elastrum, impulsor, finis per subgradum non plus dant quam
  * corpora duo a velocitate maxima unius in contrariam vertit; ita
  * omnia finita manent, quidquid regimen licitum petit. Vis maxima
- * impulsoris CORPORA_REGIMEN_VIS_MAXIMA est.
+ * impulsoris CORPORA_REGIMEN_VIS_MAXIMA est. In usu communi terminus hic
+ * non tangitur.
+ *
+ * ELASTRA IN CATENA: quodque elastrum duo corpora sua sola novit. Ubi
+ * complures articuli deinceps elastra habent, frequentia usque ad
+ * decimam sextam partem subgraduum per secundam tuta est: XV, si gradus
+ * ordinarii sunt; a XXX catena tremit. Plures subgradus plus sinunt.
+ * Articulus solus usque ad maximam frequentiam quiescit.
+ *
+ * IMPULSOR IN CORPORE LEVI: corpus 100 kg in brachio metri unius tolli
+ * vult. Si impulsor axem 1-3 kg vertit cui onus ferruminatum est, onus
+ * nulla vi tollitur: ferrumen inter tam inaequalia molle est et metra
+ * aperitur. Axis 10 kg tollit, sed ferrumen 20-30 cm cedit. Impulsorem
+ * ergo inter mundum et ONUS IPSUM pone: tum 1200 N m satis sunt, et axis
+ * quantuslibet levis esse potest.
  *
  * IMPULSOR CELER SINE FINIBUS articulum divellit: a centris longe
  * abit, et error anguli parvus ibi magnus fit. Apertura per quattuor
  * secundas mensa, duobus corporibus liberis similis molis:
- *   SULCUS  10 m/s: 1-2 cm; 100 m/s: 0.3 m usque ad 1.0e4 N, a 1.0e5 N
- *           50-110 m; 1000 m/s: centena metra iam a 1.0e3 N
- *   CARDO   10 rad/s: 1 mm; 100 rad/s: 4 cm; 1000 rad/s: 0.1-1 m
- * Articulus ad mundum fixus minus: SULCUS 100 m/s infra 1 cm. Velocem
+ *   SULCUS  10 m/s: 1 cm; 100 m/s: 0.2-0.7 m; 1000 m/s: centena metra
+ *           iam a 1.0e3 N
+ *   CARDO   10 rad/s: 1 mm; 100 rad/s: 5 cm; 1000 rad/s: 0.1-1.2 m
+ * Articulus ad mundum fixus minus: SULCUS 1000 m/s infra 1 mm. Velocem
  * ergo finibus cohibe.
  *
  * Anguli ultra semigyrum numerantur: porta quae bis vertit 4 pi habet.

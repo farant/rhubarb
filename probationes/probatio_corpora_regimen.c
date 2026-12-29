@@ -24,7 +24,7 @@
 
 #define SEMEN                0x2E61u
 #define GRAVITAS             9.81
-#define BITORUM_DIGESTUM     0xC9595727u
+#define BITORUM_DIGESTUM     0xC331A790u
 #define CORPORA_THEATRI      CXXVIII
 #define ARTICULI_THEATRI     CXXVIII
 #define SOLIDA               LXIV
@@ -1064,16 +1064,17 @@ _sectio_frictio (
  * ================================================== */
 
 /* capsa ex mundo aut ex altera pendens, elastro et impulsore simul
- * acta. Redde: omnia finita manent */
+ * acta. Redde: omnia finita manent. @celeritas: articuli in fine */
 interior b32
 _finite_currit (
       CorporaArticulusGenus  genus,
     CorporaArticulusRegimen  r,
                         f32  densitas,
                         f32  tempus,
-                        i32  subgradus,
+                        i32  partes,
                         f32  velocitas_maxima,
-                        b32  duo)
+                        b32  duo,
+                        f64* celeritas)
 {
                      Piscina* piscina = piscina_generare_dynamicum(
                          "probatio_finita", 65536u);
@@ -1096,9 +1097,10 @@ _finite_currit (
     c.convexa           = II;
     c.eventus           = IV;
     m.tempus            = tempus;
-    m.subgradus         = subgradus;
+    m.subgradus         = partes;
     m.velocitas_maxima  = velocitas_maxima;
     mundus              = corpora_creare(piscina, &c, &m);
+    memset(&status, ZEPHYRUM, magnitudo(status));
     CREDO_NECESSE (mundus != NIHIL);
     CREDO_VERUM (corpora_articulos_parare(mundus, piscina, II));
     corpora_convexum_capsa(_v(0.1f, 0.1f, 0.1f), &solida[ZEPHYRUM]);
@@ -1134,6 +1136,7 @@ _finite_currit (
             && fabs((f64)nunc.positio.y) < 1.0e20
             && fabs((f64)nunc.versio.w) <= 1.001;
     }
+    *celeritas = bene ? fabs((f64)status.velocitas) : 1.0e30;
     piscina_destruere(piscina);
     redde bene;
 }
@@ -1151,6 +1154,8 @@ _sectio_finita (
         0.0166666667f, 0.0166666667f, 1.0f };
     hic_manens constans i32 PARTES[VI]  = { I, I, IV, IV, LXIV, I };
                         i32 prava          = ZEPHYRUM;
+                        i32 mota           = ZEPHYRUM;
+                        f64 v;
                         i32 i;
 
     (vacuum)contextus;
@@ -1174,7 +1179,15 @@ _sectio_finita (
         prava += _finite_currit((optio & VIII) != ZEPHYRUM
             ? CORPORA_ARTICULUS_CARDO : CORPORA_ARTICULUS_SULCUS, r,
             DENSITATES[i / III % III], TEMPORA[k], PARTES[k],
-            200.0f, FALSUM) ? ZEPHYRUM : I;
+            200.0f, FALSUM, &v) ? ZEPHYRUM : I;
+        /* finita non sufficiunt: quod tenetur stat, quod movetur
+         * velocitatem petitam non excedit. Decimae millisecundae nimis
+         * breves sunt, secunda integra nimis longa */
+        si (k != ZEPHYRUM && k != V && !(v < (r.velocitas == 0.0f
+            || r.cum_finibus ? 1.0 : 30.1)))
+        {
+            mota++;
+        }
     }
     /* mundus qui velocitates immodicas sinit */
     {
@@ -1183,14 +1196,361 @@ _sectio_finita (
         r.vis_impulsoris  = 1.0e6f;
         r.velocitas       = 30.0f;
         prava += _finite_currit(CORPORA_ARTICULUS_SULCUS, r, 1000.0f,
-            1.0f, I, 1.0e6f, VERUM) ? ZEPHYRUM : I;
+            1.0f, I, 1.0e6f, VERUM, &v) ? ZEPHYRUM : I;
         r                 = _elastrum(1.0f, 100.0f, 0.3f);
         r.vis_impulsoris  = 3.16228e7f;
         r.velocitas       = 1000.0f;
         prava += _finite_currit(CORPORA_ARTICULUS_SULCUS, r, 10000.0f,
-            1.0f, VIII, 1.0e4f, VERUM) ? ZEPHYRUM : I;
+            1.0f, VIII, 1.0e4f, VERUM, &v) ? ZEPHYRUM : I;
+        /* sine terminis impulsoris et finis haec non finita fiunt */
+        r.cum_finibus  = VERUM;
+        r.imum         = -0.2f;
+        r.summum       = 0.4f;
+        r.frequentia   = 500.0f;
+        r.tarditas     = 0.1f;
+        prava += _finite_currit(CORPORA_ARTICULUS_SULCUS, r, 10000.0f,
+            0.25f, XVI, 200.0f, VERUM, &v) ? ZEPHYRUM : I;
+        r.frequentia      = 0.001f;
+        r.tarditas        = 1.0f;
+        r.vis_impulsoris  = 1.0e7f;
+        prava += _finite_currit(CORPORA_ARTICULUS_SULCUS, r, 10000.0f,
+            0.004f, II, 1.0e6f, VERUM, &v) ? ZEPHYRUM : I;
     }
     CREDO_AEQUALIS_I32 (prava, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (mota, ZEPHYRUM);
+}
+
+/* ==================================================
+ * BRACHIA
+ *
+ * Elastrum in corpore parvo longe ab articulo: numeri finiti non
+ * sufficiunt, corpus quiescere debet, et frequentia tarditasque eae esse
+ * quae petitae sunt.
+ * ================================================== */
+
+nomen structura {
+    f64 error;        /* maximus contra elastrum ideale, partes viae */
+    f64 celeritas;    /* maxima in parte ultima */
+    f64 auctus;       /* maxima distantia a meta, partes viae */
+    f64 energia;      /* maximus auctus energiae, partes primae */
+} Mensura;
+
+hic_manens constans f32 FREQUENTIAE[IX]    = { 0.5f, 1.0f, 2.0f, 5.0f,
+    10.0f, 15.0f, 20.0f, 30.0f, 60.0f };
+hic_manens constans f32 TARDITATES[IV]  = { 0.3f, 1.0f, 3.0f, 0.0f };
+hic_manens constans f32 BRACHIA[VI]    = { 0.0f, 0.25f, 0.5f, 1.0f,
+    2.0f, 5.0f };
+
+/* capsa @k in brachio longitudinis @b, elastro ex quiete acta. @lapsus:
+ * gravitas per momentum inertiae, m g b / I; ZEPHYRUM si non adest */
+interior Mensura
+_brachium_metiri (
+    CorporaArticulusGenus genus,
+                      b32 duo,
+                      b32 cum_pondere,
+                      i32 k,
+                      f32 b,
+                      f32 frequentia,
+                      f32 tarditas)
+{
+    hic_manens constans f32 LATERA[III][III]  = {
+        { 0.25f, 0.25f, 0.25f }, { 0.1f, 0.6f, 0.25f },
+        { 0.5f, 0.1f, 0.1f } };
+                   Theatrum t;
+                    Mensura m;
+           CorporaManubrium a = MUNDUS;
+           CorporaManubrium onus;
+               CorporaMoles moles;
+  CorporaArticulusManubrium h;
+     CorporaArticulusStatus s;
+                        f64 temporis  = 1.0 / (60.0 * 4.0);
+                        f64 omega  = 6.283185307179586
+                            * (f64)frequentia;
+                        f64 x;
+                        f64 v         = 0.0;
+                        f64 meta;
+                        f64 via;
+                        f64 prima     = 0.0;
+                        f64 minima    = 0.0;
+                        f64 lapsus;
+                        i32 i;
+                        i32 j;
+
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    _aperire(&t, FALSUM, cum_pondere);
+    si (duo)
+    {
+        a = _ponere(&t, CORPORA_MOBILE, _situs(-b, 0.0f, 0.0f),
+            _capsa(&t, LATERA[k][ZEPHYRUM], LATERA[k][I],
+            LATERA[k][II]), 100.0f);
+    }
+    onus = _ponere(&t, CORPORA_MOBILE, _situs(b, 0.0f, 0.0f), _capsa(&t,
+        LATERA[k][ZEPHYRUM], LATERA[k][I], LATERA[k][II]), 100.0f);
+    h = _iungere(&t, genus, a, onus, _v(0.0f, 0.0f, 0.0f),
+        genus == CORPORA_ARTICULUS_SULCUS ? _v(0.0f, 1.0f, 0.0f)
+        : _v(0.0f, 0.0f, 1.0f));
+    x     = (f64)_status(&t, h).cursus;
+    via   = 0.2;
+    meta  = x + via;
+    _regere(&t, h, _elastrum(frequentia, tarditas, (f32)meta));
+    moles   = corpora_moles(t.mundus, onus);
+    lapsus  = cum_pondere ? GRAVITAS * (f64)moles.moles * (f64)b
+        / ((f64)moles.inertia.e[VIII] + (f64)moles.moles * (f64)b
+        * (f64)b) : 0.0;
+    per (i = ZEPHYRUM; i < DC; i++)
+    {
+        f64 e;
+        f64 d;
+
+        corpora_gradi(t.mundus, NIHIL);
+        si (!corpora_articulum_legere(t.mundus, h, &s))
+        {
+            m.error = 1.0e9;
+            frange;
+        }
+        /* idem elastrum, solum, eisdem subgradibus */
+        per (j = ZEPHYRUM; j < IV; j++)
+        {
+            v = (v - temporis * omega * omega * (x - meta)) / (1.0
+                + 2.0 * (f64)tarditas * omega * temporis + omega * omega
+                * temporis * temporis);
+            x += temporis * v;
+        }
+        d        = fabs((f64)s.cursus - x) / via;
+        m.error  = d <= m.error ? m.error : d;
+        d        = fabs((f64)s.cursus - meta) / via;
+        m.auctus = d <= m.auctus ? m.auctus : d;
+        d        = fabs((f64)s.velocitas);
+        si (i >= D && !(d <= m.celeritas))
+        {
+            m.celeritas = d;
+        }
+        e = 0.5 * d * d + 0.5 * omega * omega * ((f64)s.cursus - meta)
+            * ((f64)s.cursus - meta) + lapsus * sin((f64)s.cursus);
+        si (i == ZEPHYRUM)
+        {
+            prima   = 0.5 * omega * omega * via * via + lapsus;
+            minima  = e;
+        }
+        d          = (e - minima) / prima;
+        m.energia  = d <= m.energia ? m.energia : d;
+        minima     = e < minima ? e : minima;
+    }
+    _claudere(&t);
+    redde m;
+}
+
+interior vacuum
+_sectio_brachia (
+    CredoContextus* contextus)
+{
+    Mensura pessima;
+        i32 mota   = ZEPHYRUM;
+        i32 casus_brachiorum;
+
+    (vacuum)contextus;
+    memset(&pessima, ZEPHYRUM, magnitudo(pessima));
+    per (casus_brachiorum = ZEPHYRUM; casus_brachiorum < IX * IV * VI
+        * III * II; casus_brachiorum++)
+    {
+            i32 n        = casus_brachiorum / XXXVI;
+            f32 tardum  = TARDITATES[casus_brachiorum / IX % IV];
+            b32 pondus  = n / XVIII != ZEPHYRUM;
+        Mensura m       = _brachium_metiri(CORPORA_ARTICULUS_CARDO,
+            FALSUM, pondus, n % III, BRACHIA[n / III % VI],
+            FREQUENTIAE[casus_brachiorum % IX], tardum);
+
+        si (!pondus)
+        {
+            pessima.error = m.error <= pessima.error ? pessima.error
+                : m.error;
+        }
+        pessima.energia = m.energia <= pessima.energia
+            ? pessima.energia : m.energia;
+        si (tardum > 0.0f && !(m.celeritas < 0.02))
+        {
+            mota++;
+        }
+    }
+    si (!(pessima.error < 0.025) || !(pessima.energia < 0.02)
+        || mota != ZEPHYRUM)
+    {
+        imprimere("\n    brachia: error %.4f energia %.4f mota %u\n",
+            pessima.error, pessima.energia, mota);
+    }
+    CREDO_VERUM (pessima.error < 0.025);
+    CREDO_VERUM (pessima.energia < 0.02);
+    CREDO_AEQUALIS_I32 (mota, ZEPHYRUM);
+}
+
+/* sulcus extra centrum, intervallum, duo corpora libera */
+interior vacuum
+_sectio_brachia_cetera (
+    CredoContextus* contextus)
+{
+    Mensura pessima;
+        i32 i;
+
+    (vacuum)contextus;
+    memset(&pessima, ZEPHYRUM, magnitudo(pessima));
+    per (i = ZEPHYRUM; i < IX * III * VI * III * III; i++)
+    {
+          i32 n = i / XXVII;
+          i32 q = n / XVIII;
+      Mensura m;
+
+        /* centra non coniuncta: intervallum brevissimum nihil docet */
+        si (q == I && n / III % VI < II)
+        {
+            perge;
+        }
+        m = _brachium_metiri(q == ZEPHYRUM ? CORPORA_ARTICULUS_SULCUS
+            : q == I ? CORPORA_ARTICULUS_INTERVALLUM
+            : CORPORA_ARTICULUS_CARDO, q == II, FALSUM, n % III,
+            BRACHIA[n / III % VI], FREQUENTIAE[i % IX],
+            TARDITATES[i / IX % III]);
+        /* duorum inertia cum angulo mutatur: ideale non est */
+        si (q != II)
+        {
+            pessima.error = m.error <= pessima.error ? pessima.error
+                : m.error;
+        }
+        pessima.auctus     = m.auctus <= pessima.auctus ? pessima.auctus
+            : m.auctus;
+        pessima.celeritas  = m.celeritas <= pessima.celeritas
+            ? pessima.celeritas : m.celeritas;
+    }
+    si (!(pessima.error < 0.025) || !(pessima.auctus < 1.01)
+        || !(pessima.celeritas < 0.02))
+    {
+        imprimere("\n    cetera: error %.4f auctus %.4f celeritas"
+            " %.4f\n", pessima.error, pessima.auctus,
+            pessima.celeritas);
+    }
+    CREDO_VERUM (pessima.error < 0.025);
+    CREDO_VERUM (pessima.auctus < 1.01);
+    CREDO_VERUM (pessima.celeritas < 0.02);
+}
+
+/* catena ubi quisque cardo elastrum habet, sine pondere: usque ad XV per
+ * secundam quiescit */
+interior vacuum
+_sectio_brachia_catenae (
+    CredoContextus* contextus)
+{
+    hic_manens constans f32 HERTZ[IV]  = { 2.0f, 5.0f, 10.0f, 15.0f };
+                    i32 mota       = ZEPHYRUM;
+                    i32 i;
+
+    (vacuum)contextus;
+    per (i = ZEPHYRUM; i < IV * III * III * II; i++)
+    {
+                  Theatrum t;
+          CorporaManubrium prior    = MUNDUS;
+ CorporaArticulusManubrium h[X];
+                       f32 b        = 0.5f * (f32)(I << (i / XII % III));
+                       i32 nodi     = i / IV % III == ZEPHYRUM ? II
+                           : i / IV % III == I ? IV : X;
+                       f64 maxima   = 0.0;
+                       f64 ultima   = 0.0;
+                       i32 k;
+                       i32 j;
+
+        _aperire(&t, FALSUM, FALSUM);
+        per (k = ZEPHYRUM; k < nodi; k++)
+        {
+            CorporaManubrium hoc = _ponere(&t, CORPORA_MOBILE, _situs(b
+                * (f32)(k + I), 0.0f, 0.0f), _capsa(&t, 0.1f, 0.1f,
+                0.1f), i / XXXVI != ZEPHYRUM && k == nodi - I
+                ? 10000.0f : 1000.0f);
+
+            h[k] = _iungere(&t, CORPORA_ARTICULUS_CARDO, prior, hoc,
+                _v(b * (f32)k, 0.0f, 0.0f), _v(0.0f, 0.0f, 1.0f));
+            _regere(&t, h[k], _elastrum(HERTZ[i % IV], 1.0f, 0.1f));
+            prior = hoc;
+        }
+        per (j = ZEPHYRUM; j < MCC; j++)
+        {
+            corpora_gradi(t.mundus, NIHIL);
+            per (k = ZEPHYRUM; k < nodi; k++)
+            {
+                CorporaArticulusStatus s;
+                                   f64 v;
+
+                v = corpora_articulum_legere(t.mundus, h[k], &s)
+                    ? fabs((f64)s.velocitas) : 1.0e9;
+
+                si (j < CC)
+                {
+                    maxima = v <= maxima ? maxima : v;
+                }
+                alioquin si (j > M)
+                {
+                    ultima = v <= ultima ? ultima : v;
+                }
+            }
+        }
+        si (!(ultima < 0.1 * maxima))
+        {
+            mota++;
+            imprimere("\n    catena %u: %.4f, primo %.4f\n", i, ultima,
+                maxima);
+        }
+        _claudere(&t);
+    }
+    CREDO_AEQUALIS_I32 (mota, ZEPHYRUM);
+}
+
+
+/* capsa parva in cono longe ab ancora iacet; impulsor rapidissimus non
+ * plus vis dat quam velocitas mundi poscit */
+interior vacuum
+_sectio_brachia_reliqua (
+    CredoContextus* contextus)
+{
+                   Theatrum t;
+      CorporaArticulusMores s = corpora_articulus_ordinarius(
+          CORPORA_ARTICULUS_GLOBUS);
+    CorporaArticulusRegimen r = _liberum();
+  CorporaArticulusManubrium h;
+     CorporaArticulusStatus status;
+                        i32 i;
+
+    (vacuum)contextus;
+    _aperire(&t, FALSUM, VERUM);
+    s.b = _ponere(&t, CORPORA_MOBILE, _situs(2.0f, 0.0f, 0.0f),
+        _capsa(&t, 0.25f, 0.25f, 0.25f), 100.0f);
+    s.axis     = _v(1.0f, 0.0f, 0.0f);
+    s.cum_axe  = VERUM;
+    h          = corpora_articulum_addere(t.mundus, &s);
+    r.conus    = 0.3f;
+    _regere(&t, h, r);
+    per (i = ZEPHYRUM; i < DC; i++)
+    {
+        _currere(&t, I);
+    }
+    status = _status(&t, h);
+    CREDO_VERUM (fabs((f64)status.conus - 0.3) < 0.01);
+    CREDO_VERUM (stereometria_longitudo(stereometria_subtrahere(
+        status.locus_b, status.locus_a)) < 0.001);
+    CREDO_VERUM (stereometria_longitudo(corpora_velocitas(t.mundus,
+        s.b)) < 0.01);
+    /* momentum quod pondus in brachio tenet: m g b cos */
+    CREDO_VERUM (fabs((f64)status.momentum / (12.5 * GRAVITAS * 2.0
+        * cos(0.3)) - 1.0) < 0.05);
+    _claudere(&t);
+
+    _aperire(&t, FALSUM, FALSUM);
+    s.b = _ponere(&t, CORPORA_MOBILE, _situs(0.0f, 0.0f, 0.0f),
+        _capsa(&t, 0.25f, 0.25f, 0.25f), 8.0f);
+    h = _iungere(&t, CORPORA_ARTICULUS_SULCUS, MUNDUS, s.b, _v(0.0f,
+        0.0f, 0.0f), _v(1.0f, 0.0f, 0.0f));
+    _regere(&t, h, _impulsor(1.0e4f, CORPORA_REGIMEN_VIS_MAXIMA));
+    _currere(&t, I);
+    /* 1 kg, bis 200 m/s, CCXL subgradus per secundam */
+    CREDO_VERUM (fabs((f64)_status(&t, h).vis_impulsoris) < 1.01
+        * 400.0 * 240.0);
+    _claudere(&t);
 }
 
 interior vacuum
@@ -1573,6 +1933,13 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "frictio", _sectio_frictio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mores", _sectio_mores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "finita", _sectio_finita, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "brachia", _sectio_brachia, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "brachia cetera", _sectio_brachia_cetera, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "brachia catenae", _sectio_brachia_catenae, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "brachia reliqua", _sectio_brachia_reliqua, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { "ruptura", _sectio_ruptura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "status", _sectio_status, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fila", _sectio_fila, NIHIL, NIHIL, NIHIL, NIHIL },
