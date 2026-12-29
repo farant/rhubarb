@@ -61,4 +61,21 @@
       while you tune the capacities.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open a hole in the ground and move it?
+    <responsum symbolum="corpora_solum_ordinarium corpora_solum_ponere corpora_foramen_petere corpora_foramen">Put
+      a ground down with corpora_solum_ponere, then tell the hole each
+      step where to go and how wide to be with corpora_foramen_petere.
+      It moves and grows no faster than the limits in CorporaSoliMores;
+      corpora_foramen tells where it is now. Radius 0 closes it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens to bodies that fall into the hole?
+    <responsum symbolum="corpora_lapsa CorporaMores">They fall freely
+      below the rim. A body under mores.limes_cadendi is listed by
+      corpora_lapsa after that step. Read the list, then
+      remove the body.</responsum>
+  </interrogatio>
+
 </interrogationes>

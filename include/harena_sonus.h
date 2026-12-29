@@ -26,11 +26,22 @@ nomen enumeratio {
     HARENA_SONUS_EMPTIO,
     HARENA_SONUS_NEGAT,              /* emi non potuit */
     HARENA_SONUS_SANAT,              /* assecla ducem */
+    HARENA_SONUS_VORAT,              /* foramen rem parvam */
+    HARENA_SONUS_VORAT_MAGNUM,
     HARENA_SONUS_ASPERGO,            /* aliquis in aquam cecidit */
     HARENA_SONUS_IACTUS,
     HARENA_SONUS_RUMPITUR,           /* glans iacta */
     HARENA_SONUS_RESILIT,
     HARENA_SONUS_GERMINAT,
+    HARENA_SONUS_RIGET,              /* frigus */
+    HARENA_SONUS_FRANGITUR,
+    HARENA_SONUS_SOLVITUR,
+    HARENA_SONUS_GLACIES,
+    HARENA_SONUS_ACCENDITUR,         /* ignis */
+    HARENA_SONUS_EXSTINGUITUR,
+    HARENA_SONUS_VAPOR,
+    HARENA_SONUS_FLAGRAT,
+    HARENA_SONUS_FULMEN,
     HARENA_SONI_RERUM
 } HarenaSonusRei;
 

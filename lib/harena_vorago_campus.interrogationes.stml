@@ -1,0 +1,10 @@
+<interrogationes unitas="harena_vorago_campus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a new thing to the table or the room of a hole floor?
+    <responsum symbolum="harena_res_forma" via="lib/harena_vorago_campus.c">Add a kind to HarenaResGenus, its solid
+      parts to the table behind harena_res_forma, its number to
+      harena_vorago_mensam_instruere or harena_vorago_cameram_instruere,
+      and its model to lib/harena_vorago_pictura.c.</responsum>
+  </interrogatio>
+</interrogationes>

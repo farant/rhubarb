@@ -66,8 +66,12 @@
 #include "pictrix.h"
 #include "pictrix_ordo.h"
 
-#define STATUA_PICTRIX_STATUAE_MAXIMAE   MXXIV
-#define STATUA_PICTRIX_TEXTURAE_MAXIMAE  MXXIV
+/* Insula vestita una sola tempestate anni ad mille statuas venit;
+ * formae arborum temporum priorum manent. Si augentur: bita clavis
+ * (statua_pictrix.c) et tabulae pictricis (pictrix_*: II copiae per
+ * statuam) sequantur */
+#define STATUA_PICTRIX_STATUAE_MAXIMAE   4096
+#define STATUA_PICTRIX_TEXTURAE_MAXIMAE  4096
 #define STATUA_PICTRIX_HOROLOGIUM        XV    /* locus horologii
                                                 * pictricis quem
                                                 * pingere occupat */
@@ -101,6 +105,15 @@ nomen structura {
                          * (visae et umbrantes simul) */
     i32 umbrantes;      /* partes in tabulam umbrarum pictae */
 } StatuaPictrixNumeri;
+
+/* quam plenae tabulae statuarum paratarum sint */
+nomen structura {
+    i32 statuae;            /* nunc paratae */
+    i32 statuae_maximae;    /* STATUA_PICTRIX_STATUAE_MAXIMAE */
+    i32 geometriae;         /* idem limes ac statuarum */
+    i32 texturae;
+    i32 texturae_maximae;   /* STATUA_PICTRIX_TEXTURAE_MAXIMAE */
+} StatuaPictrixOnus;
 
 /*
  * statua_pictrix_creare - apparatus et truncos semel creare
@@ -168,6 +181,14 @@ statua_pictrix_geometriae (
 i32
 statua_pictrix_texturae (
     constans StatuaPictrix* sp);
+
+/* Tabulae plenae statuam novam recusant (statua_pictrix_parare FALSUM
+ * reddit) et locata eius non pingitur: hic videtur quam prope limes
+ * sit */
+vacuum
+statua_pictrix_onus (
+    constans StatuaPictrix* sp,
+         StatuaPictrixOnus* onus);
 
 /*
  * statua_pictrix_pingere - locatas oculo dato in visum currentem
@@ -362,6 +383,12 @@ nomen structura {
      * omittuntur. Series vocantis usque ad picturam vivat */
     constans StatuaVapor* vapores;
                      i32  vaporum;
+    /* PUTEUS: foramen rotundum in solo (centrum x, centrum z,
+     * radius; mundus). Materiae PERFORABILES
+     * (StatuaMateria.perforabilis) intra circulum neque pinguntur
+     * neque umbram iaciunt; parietes putei statua ordinaria sunt.
+     * Radius ZEPHYRUS (ordinarius): nullus, pictura eadem */
+    f32 puteus[III];
 } StatuaPictrixLux;
 
 #define STATUA_PICTRIX_VAPORES_MAXIMI      2048

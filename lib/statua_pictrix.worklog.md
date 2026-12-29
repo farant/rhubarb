@@ -978,3 +978,21 @@ automated test draws it; the CPU picture path ignores all of it.
 - Not sorted: all are white under the same light, so order hardly
   shows.
 - Vertices are rewritten each frame into one buffer; indices are fixed.
+
+## 2026-12-28 - registry: 4096 models, pointer hash
+
+- 1024 models were not enough for the clad island with castles; see
+  `ambulator_defectus.worklog.md`. Now 4096 models and 4096 textures;
+  sort key 2 + 12 + 18 bits; device tables 16384 buffers and 8192
+  textures on both platforms.
+- `_inscriptionem_quaerere` was a linear scan, called for every placed
+  model several times a frame. It is a chained hash by pointer now.
+- Geometry and texture searches stop at the highest slot ever used.
+
+## 2026-12-28 puteus: a round cut in the ground
+
+- `StatuaPictrixLux.puteus` = x, z, radius. Pixels of materials marked
+  `perforabilis` inside that circle are discarded, in the colour pass
+  and in the shadow pass. Radius 0: nothing is cut.
+- The circle is vertical and endless, so mark only the ground and what
+  grows on it.

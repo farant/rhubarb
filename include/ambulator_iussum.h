@@ -18,6 +18,7 @@
  *   aura N [S]     -1: aura ex semine redit; 0 .. IV: genus coactum,
  *                  ad quod aura LENTE tendit; S = 1: statim plena
  *   nubes N        -1: ex aura; 0 .. C: centesimae coactae
+ *   persona G      persona proxima (I) aut prior (-1), ut claves ] [
  *
  * VISUS (ambulator_visus_scribere): status ludi praesens ut optiones
  * initii, quibus ambulator alter in eodem loco, eadem hora et aura
@@ -44,7 +45,8 @@ nomen enumeratio {
     AMBULATOR_IUSSUM_HORA,
     AMBULATOR_IUSSUM_TEMPUS_ANNI,
     AMBULATOR_IUSSUM_AURA,
-    AMBULATOR_IUSSUM_NUBES
+    AMBULATOR_IUSSUM_NUBES,
+    AMBULATOR_IUSSUM_PERSONA
 } AmbulatorIussumGenus;
 
 nomen structura {

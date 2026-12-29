@@ -955,8 +955,8 @@ _athletam_gradi (
         a->gelu -= dt;
         redde;
     }
-    a->tutum          = _maximum(a->tutum - dt, 0.0f);
-    a->fugae_mora     = _maximum(a->fugae_mora - dt, 0.0f);
+    a->tutum       = _maximum(a->tutum - dt, 0.0f);
+    a->fugae_mora  = _maximum(a->fugae_mora - dt, 0.0f);
     _fugas_reficere(m, a, dt);
     a->seriei_tempus  = _maximum(a->seriei_tempus - dt, 0.0f);
     si (a->seriei_tempus <= 0.0f)
@@ -1661,6 +1661,14 @@ _creaturam_gradi (
     {
         c->gelu -= dt;
         redde;
+    }
+    si (c->tarditas > 0.0f)
+    {
+        si (c->tarditas >= 1.0f)
+        {
+            redde;
+        }
+        dt *= 1.0f - c->tarditas;
     }
     c->tempus += dt;
     commutatio (c->motus)

@@ -174,6 +174,10 @@ _sectio_limites (
     CREDO_VERUM(_recusatur("nubes 101", AMBULATOR_IUSSUM_NUBES));
     CREDO_VERUM(_recusatur("nubes -2", AMBULATOR_IUSSUM_NUBES));
     CREDO_VERUM(_recusatur("nubes 12.5", AMBULATOR_IUSSUM_NUBES));
+    CREDO_GRADUS("persona proxima et prior");
+    CREDO_VERUM(_valet("persona -1", AMBULATOR_IUSSUM_PERSONA, I,
+        -1.0f, 0.0f));
+    CREDO_VERUM(_recusatur("persona 2", AMBULATOR_IUSSUM_PERSONA));
 }
 
 interior vacuum

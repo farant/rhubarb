@@ -1,0 +1,13 @@
+<interrogationes unitas="harena_vorago_scaena">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a new kind of level to the hole floor?
+    <responsum symbolum="harena_scaena_agere" via="lib/harena_vorago_scaena.c">Fill res and numerus of a HarenaVoragoScaena, call
+      harena_scaena_incipere, add walls with harena_scaena_murum_addere,
+      then harena_scaena_componere, and start its hole with
+      fauces_incipere. Each step move the hole and call
+      harena_scaena_agere; it reports what was swallowed.
+      lib/harena_vorago_aula.c is an example with a rule of its
+      own.</responsum>
+  </interrogatio>
+</interrogationes>

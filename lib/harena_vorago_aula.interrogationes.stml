@@ -1,0 +1,11 @@
+<interrogationes unitas="harena_vorago_aula">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the hole get big enough to swallow the stone golem?
+    <responsum symbolum="harena_aula_gradi" via="lib/harena_vorago_aula.c">Everything it swallows in the hall makes it grow, and
+      the golem throws boulders at it without end, so there is always
+      enough. At radius HARENA_AULAE_GIGANTIS the golem falls in. Only
+      then can the hole grow large enough for the rubble over the
+      stairs.</responsum>
+  </interrogatio>
+</interrogationes>

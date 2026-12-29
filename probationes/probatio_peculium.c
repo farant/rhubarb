@@ -3,6 +3,7 @@
 #include "latina.h"
 #include "credo.h"
 #include "peculium.h"
+#include <math.h>
 #include <string.h>
 
 interior vacuum
@@ -188,14 +189,14 @@ _sectio_auctus (
     peculium_augere(&p, &m, &a);
     CREDO_VERUM(memcmp(&a, &b, magnitudo(a)) == ZEPHYRUM);
 
-    CREDO_GRADUS("par calceorum quodque centum centesimas addit");
+    CREDO_GRADUS("par calceorum quodque triginta centesimas addit");
     p.res[PECULIUM_CALCEI] = II;
     p.res[PECULIUM_CALIGAE] = I;
     p.res[PECULIUM_PINNA] = III;
     p.res[PECULIUM_CRYSTALLUS] = II;
     peculium_augere(&p, &m, &a);
-    CREDO_VERUM(a.cursus_auctus == 2.0f);
-    CREDO_VERUM(a.saltus_auctus == 1.0f);
+    CREDO_VERUM(fabs((f64)a.cursus_auctus - 0.6) < 1.0e-4);
+    CREDO_VERUM(fabs((f64)a.saltus_auctus - 0.5) < 1.0e-4);
     CREDO_AEQUALIS_I32(a.saltus_additi, (i32)III);
     CREDO_AEQUALIS_I32(a.fugae_additae, (i32)II);
     CREDO_AEQUALIS_I32(a.fugae_paratae, (i32)II);
