@@ -229,16 +229,40 @@ _perficere (
             i32* casus_,
             i32* gradus)
 {
+    f32 ante_x = 0.0f;
+    f32 ante_z = 0.0f;
+    i32 pressus = ZEPHYRUM;
+    i32 vitat   = ZEPHYRUM;
+    f64 quo     = 0.0;
     i32 k;
 
     per (k = ZEPHYRUM; k < GRADUS_MAXIMI
         && l->h.solum.profunditas < II; k++)
     {
         constans PugnaAthleta* a = &l->p.athletae[ZEPHYRUM];
+                PugnaVoluntas  v = harena_hypogeum_automaton(&l->h,
+                    &l->p, ZEPHYRUM);
                           i32  j;
 
-        _gradus(l, harena_hypogeum_automaton(&l->h, &l->p, ZEPHYRUM),
-            I);
+        /* in hostem post columnam recta it: qui secundam totam haeret
+         * paulisper aliorsum it, ut lusor quivis */
+        pressus = fabs((f64)(a->x - ante_x)) + fabs((f64)(a->z
+            - ante_z)) < 0.005 ? pressus + I : ZEPHYRUM;
+        ante_x = a->x;
+        ante_z = a->z;
+        si (pressus > LX)
+        {
+            pressus  = ZEPHYRUM;
+            vitat    = XXX;
+            quo      = (f64)k;
+        }
+        si (vitat > ZEPHYRUM)
+        {
+            vitat--;
+            v.x = (f32)cos(quo);
+            v.z = (f32)sin(quo);
+        }
+        _gradus(l, v, I);
         *foris += _foris(l, a->x, a->y, a->z) ? I : ZEPHYRUM;
         per (j = ZEPHYRUM; j < l->merces.asseclae.numerus; j++)
         {

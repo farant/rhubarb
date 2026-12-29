@@ -32,6 +32,7 @@
 /* corpora sistunt altius quam pinguntur: caligae et pinnae supra murum
  * pictum tollerent, unde lusor extra solum caderet */
 #define MURI_VERI      80.0f
+#define MURI_IMUM      -20.0f
 #define EXCELSUM       5.5f            /* hinc murus, non suggestus */
 #define SOLI_IMUM      (-2.0f)
 #define ASCENDI_POTEST 2.5f            /* altior: non solum */
@@ -307,6 +308,25 @@ _murum_addere (
 {
     redde _capsam_addere(h, x, z, latitudo, profunditas, 0.0f,
         MURI_VERI);
+}
+
+/* murus infra solum quoque stat: in hiatum lapsus sub eo non transit */
+interior vacuum
+_muros_fundare (
+    HarenaHypogeum* h)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < h->capsarum; k++)
+    {
+        CollisioCapsa* c = &h->capsae[k];
+
+        si (   c->maximum[COLLISIO_Y] >= MURI_VERI
+            && c->minimum[COLLISIO_Y] < 0.01f)
+        {
+            c->minimum[COLLISIO_Y] = MURI_IMUM;
+        }
+    }
 }
 
 /* res mercatoris corpora sistunt; merces ipsae non */
@@ -741,6 +761,7 @@ _capsas_ponere (
     (vacuum)_murum_addere(h, x, z, TROCHLEAE_LATUS,
         TROCHLEAE_LATUS);
     _castra_addere(h);
+    _muros_fundare(h);
     _cellas_computare(h);
 }
 
@@ -2353,8 +2374,16 @@ harena_hypogeum_automaton (
     l = (f32)sqrt((f64)(x * x + z * z));
     si (l > 0.05f)
     {
-        v.x = x / l;
-        v.z = z / l;
+        f32 pars = 1.0f;
+
+        si (a->cursus_auctus > 0.0f)
+        {
+            /* velox prope metam lentius it, ne semper transiliat */
+            pars = (1.0f + l) / (1.0f + a->cursus_auctus);
+            pars = pars > 1.0f ? 1.0f : pars;
+        }
+        v.x = x / l * pars;
+        v.z = z / l * pars;
     }
     redde v;
 }

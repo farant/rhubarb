@@ -30,3 +30,14 @@ heart every 30 s. They are only offered while a plain pet is left.
 `res[PECULIUM_ASSECLA]`. Healing sits in asseclae.c, which is why
 asseclae_gradi now takes the full health. The wares follow what you own
 at the moment the floor is entered (or a purchase refreshes them).
+
+## 2026-12-28: under the walls
+
+The wild jumper in probatio_harena_merces left the floor and passed the
+locked gate, not over the walls (they are 80 high) but UNDER them: it
+fell into a pit, and wall boxes began at y 0, so an upgraded dash could
+cross below before the fall was noticed. `_muros_fundare` now extends
+every full wall down to -20. The other failing checks were the test's
+own: the fight robot and a slime can balance on the two sides of one
+pillar for ever (the test now steps aside after a second), and a slime
+of size 1 splits instead of dying.

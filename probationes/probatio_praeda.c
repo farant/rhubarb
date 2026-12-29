@@ -100,6 +100,7 @@ _sectio_mors (
          Pugna q;
     PugnaMores m;
         Praeda praeda;
+   PraedaMores mores    = praeda_mores_ordinarii();
            i32 spargunt = ZEPHYRUM;
            i32 nummi    = ZEPHYRUM;
            i32 k;
@@ -112,7 +113,8 @@ _sectio_mors (
     {
         i32 numerus;
         i32 j;
-        i32 b = pugna_creaturam_addere(&p, &m, PUGNA_LIMAX, 1.0f, 6.0f,
+        /* parva: magna in duas partitur, non moritur */
+        i32 b = pugna_creaturam_addere(&p, &m, PUGNA_LIMAX, 0.6f, 6.0f,
             6.0f);
 
         CREDO_NECESSE(b != PUGNA_NEMO);
@@ -120,6 +122,8 @@ _sectio_mors (
         (vacuum)pugna_creaturam_percutere(&p, &m, b, L, 1.0f, 0.0f,
             0.0f);
         q = p;
+        /* ut in ludo: quem alius vicit eodem gradu spargit */
+        (vacuum)praeda_gradi(&praeda, &mores, &p, PUGNA_DT);
         (vacuum)_gradus(&praeda, &p, &m, LX);
         per (j = ZEPHYRUM; j < LX; j++)
         {
