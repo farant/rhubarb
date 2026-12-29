@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2388 questions in 625 units · quomodo 1327 · cur 326 · quid 335 · possumne 400</p>
+<p class="nota">2389 questions in 625 units · quomodo 1327 · cur 326 · quid 335 · possumne 401</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -235,7 +235,7 @@
 <li><a href="#gigas">gigas</a> <span class="nota">2</span></li>
 <li><a href="#gigas_pictura">gigas_pictura</a> <span class="nota">1</span></li>
 <li><a href="#gigas_sonus">gigas_sonus</a> <span class="nota">1</span></li>
-<li><a href="#git">git</a> <span class="nota">4</span></li>
+<li><a href="#git">git</a> <span class="nota">5</span></li>
 <li><a href="#glyphae_ductae">glyphae_ductae</a> <span class="nota">3</span></li>
 <li><a href="#gramen">gramen</a> <span class="nota">4</span></li>
 <li><a href="#graphis">graphis</a> <span class="nota">4</span></li>
@@ -3391,7 +3391,9 @@
 <div class="responsum">Yes to all three. It accepts a full 40-hex sha, HEAD (or CAPUT), a name under refs/ (loose or in packed-refs), a bare name tried as refs/heads/X and then refs/tags/X, and finally a short sha of 4 to 39 hex digits, which must match exactly one object across loose objects and packs (refs win over a prefix that looks like hex). A ~N suffix walks N first parents, peeling tags. Not supported: ^, ranges, @{...}. Input of 250 characters or more is refused. Note the header comment in include/git.h still says short shas are not supported; the code does resolve them.<br><span class="nota">symbolum <code>git_ref_resolvere</code> · via <a href="../lib/git.c"><code>lib/git.c</code></a> <a href="../lib/git.worklog.md"><code>lib/git.worklog.md</code></a></span></div></li>
 <li id="git-3"><span class="status">quomodo</span>how do I list which paths changed between two commits?
 <div class="responsum">Read each commit with git_commissum_legere(repo, sha, piscina) and check successus; its arbor field is the tree sha. Pass the two tree shas (as C strings) to git_arbores_differre(repo, vetus, novum, piscina). It returns a Xar of GitViaMutata sorted by path, each with genus MUTATA, ADDITA or REMOTA and the old and new blob shas, or NIHIL if a tree could not be read. Unchanged subtrees are skipped by comparing shas, so no file content is read. A path that changed from file to directory (or back) appears as one REMOTA plus one ADDITA. To test only one path, git_sha_per_viam gives the entry sha at a commit without reading the content.<br><span class="nota">symbolum <code>git_commissum_legere</code> <code>git_arbores_differre</code> <code>GitViaMutata</code> <code>GitCommissum</code> · via <a href="../include/git.h"><code>include/git.h</code></a></span></div></li>
-<li id="git-4"><span class="status">possumne</span>can I read the staging index, like git ls-files -s?
+<li id="git-4"><span class="status">possumne</span>does it work in a clone with borrowed objects, and how do I tell a missing path from a missing object?
+<div class="responsum">Yes. git_aperire reads objects/info/alternates, so a clone made with git clone --shared or --reference works, also when the lender borrows in turn. The lookup functions return FALSUM both when the path is not in the commit and when an object could not be read. To tell the two apart, look at repo-&gt;deficit afterwards: it is VERUM if any object asked for since git_aperire was absent or corrupt, and repo-&gt;sha_deficiens names the first one. The flag is never cleared. Quoted lines in the alternates file are not understood; objects from there count as missing.<br><span class="nota">symbolum <code>GitRepositorium</code> <code>git_massam_per_viam</code> <code>git_sha_per_viam</code> · via <a href="../include/git.h"><code>include/git.h</code></a> <a href="../lib/git.worklog.md"><code>lib/git.worklog.md</code></a></span></div></li>
+<li id="git-5"><span class="status">possumne</span>can I read the staging index, like git ls-files -s?
 <div class="responsum">Yes, git_indicem_legere(repo, piscina) returns a Xar of GitIndexIntroitus in index order (path, mode, stage 0 to 3, size, mtime in nanoseconds, sha). A missing index gives an empty Xar. Index versions 2 and 3 are read (3 covers entries added with git add -N); version 4 is refused with NIHIL, as are a bad signature, truncated entries or a wrong SHA-1 trailer. In a worktree the index read is that worktree's own.<br><span class="nota">symbolum <code>git_indicem_legere</code> <code>GitIndexIntroitus</code> · via <a href="../include/git.h"><code>include/git.h</code></a></span></div></li>
 </ol>
 
