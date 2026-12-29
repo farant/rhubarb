@@ -4681,34 +4681,6 @@ _mandatum_respondere (
     }
 }
 
-/* creatura personae proxima: locus et vita */
-interior s32
-_proximam_scribere (
-    constans Cursus* cursus,
-          character* r)
-{
-    constans PugnaCreatura* optima = NIHIL;
-              constans Pugna* p     = &cursus->pugna.pugna;
-                        f32  minimum = 0.0f;
-                        i32  k;
-
-    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
-    {
-        constans PugnaCreatura* c = &p->creaturae[k];
-                           f32  x = c->x - p->athletae[ZEPHYRUM].x;
-                           f32  z = c->z - p->athletae[ZEPHYRUM].z;
-
-        si (c->adest && (!optima || x * x + z * z < minimum))
-        {
-            optima   = c;
-            minimum  = x * x + z * z;
-        }
-    }
-    redde optima ? sprintf(r, "proxima %d %.1f %.1f %.1f vita %d\n",
-        (integer)optima->id, (duplex)optima->x, (duplex)optima->y,
-        (duplex)optima->z, (integer)optima->vita) : ZEPHYRUM;
-}
-
 /* status */
 interior vacuum
 _statum_respondere (
@@ -4774,7 +4746,6 @@ _statum_respondere (
             ambulator_pugna_pugnatur(&cursus->pugna) ? I : ZEPHYRUM,
             (insignatus integer)ambulator_pugna_limaces(
                 &cursus->pugna));
-        usus += _proximam_scribere(cursus, r + usus);
         si (cursus->pugna.gigas.gigas.adest)
         {
             constans Gigas* g = &cursus->pugna.gigas.gigas;
