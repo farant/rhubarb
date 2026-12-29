@@ -7,7 +7,7 @@
  * USUS, gradu quoque (LX in secunda; repetitio clavis tentae gradus
  * numerat):
  *   si (ligamina_ictum(l, HARENA_ACTIO_ARBOR))
- *       harena_arborem_aperire(&a, ZEPHYRUM);
+ *       harena_arborem_aperire(&a, &l, ZEPHYRUM);
  *   si (a.patet && harena_arborem_curare(&a, l, &artes)) mutatae sunt
  *   quoque quadro: harena_arborem_pingere(&a, &artes, &scriptor)
  */
@@ -33,9 +33,13 @@ nomen structura {
              b32 claudit;          /* fuga pressa: soluta claudet */
 } HarenaArbor;
 
+/* @l claves lusoris: ictus ante pressi, quos ludus non legit (F, Y in
+ * antro), delentur, aliter tabella eos sequeretur (artes omnes
+ * redderet) */
 vacuum
 harena_arborem_aperire (
     HarenaArbor* a,
+       Ligamina* l,
             i32  lusor);
 
 /* claves lusoris qui eam aperuit; pausa, tabella, ipsa clavis aut fuga

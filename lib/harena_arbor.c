@@ -12,8 +12,15 @@
 vacuum
 harena_arborem_aperire (
     HarenaArbor* a,
+       Ligamina* l,
             i32  lusor)
 {
+    i32 k;
+
+    per (k = ZEPHYRUM; k < (i32)HARENA_ACTIONES; k++)
+    {
+        (vacuum)ligamina_ictum(l, k);
+    }
     memset(a, ZEPHYRUM, magnitudo(*a));
     artes_tabella_aperire(&a->tabella, lusor);
     a->patet = VERUM;

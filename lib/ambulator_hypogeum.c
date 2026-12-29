@@ -402,7 +402,7 @@ ambulator_hypogeum_agere (
         || (h->pausa
         && ligamina_ictum(&h->ligamina, HARENA_ACTIO_ICTUS)))
     {
-        harena_arborem_aperire(&h->arbor, ZEPHYRUM);
+        harena_arborem_aperire(&h->arbor, &h->ligamina, ZEPHYRUM);
         h->praemium.restat  = 0.0f;
         h->pausa            = FALSUM;
         redde VERUM;

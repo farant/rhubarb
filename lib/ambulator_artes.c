@@ -28,8 +28,6 @@ ambulator_artes_aperire (
              constans Eventus* eventus,
     constans ModeramenNotitia* notitia)
 {
-    i32 k;
-
     ligamina_liberare(&a->ligamina);
     si (eventus)
     {
@@ -39,16 +37,12 @@ ambulator_artes_aperire (
     {
         ligamina_notitiam_accipere(&a->ligamina, notitia);
     }
-    /* quae iam tenentur ictus non sunt */
-    per (k = ZEPHYRUM; k < (i32)HARENA_ACTIONES; k++)
-    {
-        (vacuum)ligamina_ictum(&a->ligamina, k);
-    }
     gradus_aequi_initiare(&a->aequi, GRADUS_PER_SECUNDAM,
         GRADUS_PER_QUADRUM);
     a->mutatae          = FALSUM;
     a->praemium.restat  = 0.0f;
-    harena_arborem_aperire(&a->arbor, ZEPHYRUM);
+    /* quae iam tenentur ictus non sunt */
+    harena_arborem_aperire(&a->arbor, &a->ligamina, ZEPHYRUM);
 }
 
 vacuum
