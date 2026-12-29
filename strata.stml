@@ -170,6 +170,7 @@
              descriptio="corpora rigida: formae et moles, arbor capsarum, tactus, mundus"
              moduli="corpora corpora_forma corpora_index corpora_interna
                      corpora_iter corpora_solum
+                      corpora_quaterna_interna
                      corpora_solutor corpora_solutor_interna
                      corpora_tactus corpora_tactus_interna
                      corpora_vector_interna corpora_vis"/>
