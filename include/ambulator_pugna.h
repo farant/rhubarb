@@ -59,6 +59,13 @@ nomen vacuum (*AmbulatorPugnaeGradus) (
             vacuum* contextus,
     constans Pugna* pugna);
 
+/* in gradu ipso, post creaturas et gigantem, ante comites et praedam:
+ * hic missilia volant, et quos vincunt eodem gradu nummos spargunt */
+nomen vacuum (*AmbulatorPugnaeMissilia) (
+                 vacuum* contextus,
+                  Pugna* pugna,
+    constans PugnaMores* mores);
+
 nomen structura {
                     Pugna pugna;
                     Pugna prior;          /* ante gradum ultimum */
@@ -82,6 +89,7 @@ nomen structura {
                       f32 quies;          /* secundae sine certamine */
                       f32 sanatio;
                       f32 conspicua;      /* secundae: corda pinguntur */
+  AmbulatorPugnaeMissilia missilia;       /* NIHIL licet */
     AmbulatorPugnaeGradus post_gradum;    /* NIHIL licet */
                   vacuum* contextus;
 } AmbulatorPugna;

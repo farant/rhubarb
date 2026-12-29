@@ -1,0 +1,24 @@
+# ambulator_visor worklog
+
+## 2026-12-29 - aiming in the open world
+
+- Buttons live in `tools/ambulator.c` (`_bullas_teli`, `_clavem_teli`), not
+  here. `lib/ambulator.c` still thinks Y is the catapult and LB/RB change the
+  character: the pad reading is translated before it gets there, so that file
+  did not have to change.
+- The aim ray starts at the player, not at the eye. With the camera behind the
+  shoulder an enemy between the eye and the player would otherwise be "hit"
+  first, and the shot would go backwards.
+- A creature near the ray counts by its distance beside the ray in degrees
+  (`adiutorium`). One that the ray really touches always wins over a nearer
+  one beside it.
+- Acorns fly in an arc to a target POINT, so the target height matters: the
+  middle of a creature is where the crosshair sits on it, kept within 20 to
+  80 percent of its height.
+- `pugna_solum.c`: anything thinner than 0.3 now keeps its own radius. Before,
+  a thrown acorn collided with the ground as wide as the player.
+- A creature that is hit from far away gets its sight raised to the distance
+  plus 6, otherwise slimes stood still and died. The golem heals to full while
+  it sleeps, so a hit wakes it (`_visum_ponere` in ambulator_gigas.c).
+- The weapon is suspended, not put away, while the character swims, climbs or
+  sits at the catapult (`licet` false).

@@ -1,0 +1,17 @@
+<interrogationes unitas="ambulator_visor">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do i shoot at what the middle of the screen shows?
+    <responsum symbolum="ambulator_visor_commutare ambulator_visor_curare ambulator_visor_gradui" via="tools/ambulator.c">ambulator_visor_commutare
+      takes the weapon out or puts it away. Write tenet (shoot) and
+      adducit (aim closer), call ambulator_visor_curare once per frame
+      and ambulator_visor_gradui in every fight step.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a shot miss although the crosshair is grey?
+    <responsum symbolum="AmbulatorVisorMeta" via="include/ambulator_visor.h">Grey
+      means that the target is farther than the weapon reaches
+      (attingitur is false): the shot lands on the way there.</responsum>
+  </interrogatio>
+</interrogationes>

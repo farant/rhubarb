@@ -132,7 +132,7 @@ tormentum_lusor_oculum_ponere (
        constans MundusLusor* l,
                StatuaOculus* oculus)
 {
-    MundusOculiSitus situs;
+    MundusOculiSitus situs = mundus_oculi_situs(l->oculi_gyrus);
 
     si (   i->tormentum.status == TORMENTUM_DIRIGIT
         || i->tormentum.status == TORMENTUM_NUMERAT)
