@@ -51,6 +51,5 @@
   dungeon; in the walker it changed the season, which is now d-pad up (key k
   as before). The left stick press is taken by surfing. Keyboard: T in the
   dungeon, U everywhere (T moves the hour in the open world).
-- Trolls count per fight, not per troll (`ARTES_VICTUS_TRUX`,
-  `artes.puncta.trux`): `harena_merces_post` looks at the kind of the first
-  boss on the floor when all of them are down.
+- Trolls: one point for each one beaten (`artes.puncta.troll`), so a floor with
+  three gives three.

@@ -18,14 +18,14 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "artes.puncta.gigas", CONSTITUTIO_NUMERUS,
       VICTI(ARTES_VICTUS_GIGAS), "0", "28", "1",
       "Skill points for beating a golem" },
-    { "artes.puncta.trux", CONSTITUTIO_NUMERUS,
-      VICTI(ARTES_VICTUS_TRUX), "0", "28", "1",
-      "Skill points for a won troll fight, however many trolls" }
+    { "artes.puncta.troll", CONSTITUTIO_NUMERUS,
+      VICTI(ARTES_VICTUS_TROLL), "0", "28", "1",
+      "Skill points for beating a troll" }
 };
 
 hic_manens constans character* constans TITULI[ARTES_VICTI] = {
-    "Golem beaten",
-    "Troll fight won"
+    "golem",
+    "troll"
 };
 
 ArtesMores
@@ -36,7 +36,7 @@ artes_mores_ordinarii (vacuum)
     memset(&m, ZEPHYRUM, magnitudo(m));
     m.initium                    = (s32)ARTES_PUNCTA;
     m.victi[ARTES_VICTUS_GIGAS]  = I;
-    m.victi[ARTES_VICTUS_TRUX]   = I;
+    m.victi[ARTES_VICTUS_TROLL]  = I;
     redde m;
 }
 
@@ -93,6 +93,6 @@ artes_praemii_textus (
     constans ArtesPraemium* p,
                  character* textus)
 {
-    sprintf(textus, "%s: %d new skill point%s!",
+    sprintf(textus, "The %s fell: %d new skill point%s!",
         TITULI[p->victus], p->puncta, p->puncta == I ? "" : "s");
 }

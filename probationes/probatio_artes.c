@@ -109,11 +109,11 @@ _sectio_praemium (
     CREDO_AEQUALIS_S32(artes_puncta(&a), (s32)ARTES_PUNCTA + I);
     artes_praemii_textus(&p, textus);
     CREDO_AEQUALIS_I32((i32)strcmp(textus,
-        "Golem beaten: 1 new skill point!"), ZEPHYRUM);
+        "The golem fell: 1 new skill point!"), ZEPHYRUM);
     CREDO_VERUM(artes_praemium_dare(&p, &a, &m, ARTES_VICTUS_GIGAS));
     artes_praemii_textus(&p, textus);
     CREDO_AEQUALIS_I32((i32)strcmp(textus,
-        "Golem beaten: 2 new skill points!"), ZEPHYRUM);
+        "The golem fell: 2 new skill points!"), ZEPHYRUM);
     artes_praemium_promovere(&p, 100.0f);
     CREDO_VERUM(p.restat == 0.0f);
 
