@@ -169,56 +169,56 @@ nomen structura {
 HarenaDescensusPictura  descensus_pictura;
                    b32  ab_saltu;       /* ludus a solo a latere
                                          * incipit */
-                   s32  saltus_primus;  /* profunditas eius */
-                   b32  ab_carro;       /* item in carro */
-                   b32  ab_voragine;    /* item foramine */
-                   b32  in_gigante;     /* pro conclavi */
-                 Gigas  gigas;
-            GigasMores  gigantis;
-    HarenaGigasPictura* gigantis_pictura;
+                    s32  saltus_primus;  /* profunditas eius */
+                    b32  ab_carro;       /* item in carro */
+                    b32  ab_voragine;    /* item foramine */
+                    b32  in_gigante;     /* pro conclavi */
+                  Gigas  gigas;
+             GigasMores  gigantis;
+     HarenaGigasPictura* gigantis_pictura;
         HarenaScriptura  scriptor;
-     HarenaMercesMores  mercium;
-                   s32  glandes;        /* initio ludi */
-                   s32  asseclae;       /* item */
-                   b32  formae;         /* item: variae */
-                   i32  athletarum;
-                   b32  socius_abest;   /* moderamen eius seiunctum */
-                   f32  recessus;       /* oculi, cum duo distant */
-           Constitutio* tabula;
-       ConstitutioActa* numeri;
-               Volumen* volumen;
-    ConstitutioTabella  tabella;
-        HarenaFenestra  fenestra;
-         HarenaPictura* pictura;
-           HarenaSonus  sonus;
-              ActaLudi  acta;
-                   b32  acta_dantur;
-              ActaLudi  inscripta;
-                   b32  inscribitur;
-        HorologiumLudi  tempus;
-           PassusFixus  passus;        /* indices capturarum */
-               Captura  captura;
-            Rogationes  rogationes;
-             character  petita[CAPTURA_TITULUS_MAXIMUS];
-       TabulaPixelorum* scriptura;
-       QuadrorumCensus  census;
-                   b32  automaton;
-                   b32  automaton_iacit;
-                   b32  pausa;
-                   b32  tabella_patet;
-                   i32  tenta_gradus;  /* clavis tabellae */
-     HarenaIactusMores  iactuum;
-                   i32  mus_gradus;    /* mus adhuc petit; 0: non */
-                   i32  persona[PUGNA_ATHLETAE];
-                   i32  persona_quadra;  /* titulus adhuc monstratur */
-                   i32  persona_mutata;  /* cuius titulus */
-                   i32  semen;
-                   b32  semen_datum;
-                   i32  finis_gradus;  /* post exitum pugnae */
-                   i32  victoriae;
-                   b32  exeundum;
-                   b32  fractum;
-                   i32  quadra;
+      HarenaMercesMores  mercium;
+                    s32  glandes;        /* initio ludi */
+                    s32  asseclae;       /* item */
+                    b32  formae;         /* item: variae */
+                    i32  athletarum;
+                    b32  socius_abest;   /* moderamen eius seiunctum */
+                    f32  recessus;       /* oculi, cum duo distant */
+            Constitutio* tabula;
+        ConstitutioActa* numeri;
+                Volumen* volumen;
+     ConstitutioTabella  tabella;
+         HarenaFenestra  fenestra;
+          HarenaPictura* pictura;
+            HarenaSonus  sonus;
+               ActaLudi  acta;
+                    b32  acta_dantur;
+               ActaLudi  inscripta;
+                    b32  inscribitur;
+         HorologiumLudi  tempus;
+            PassusFixus  passus;        /* indices capturarum */
+                Captura  captura;
+             Rogationes  rogationes;
+              character  petita[CAPTURA_TITULUS_MAXIMUS];
+        TabulaPixelorum* scriptura;
+        QuadrorumCensus  census;
+                    b32  automaton;
+                    b32  automaton_iacit;
+                    b32  pausa;
+                    b32  tabella_patet;
+                    i32  tenta_gradus;  /* clavis tabellae */
+      HarenaIactusMores  iactuum;
+                    i32  mus_gradus;    /* mus adhuc petit; 0: non */
+                    i32  persona[PUGNA_ATHLETAE];
+                    i32  persona_quadra;  /* titulus adhuc monstratur */
+                    i32  persona_mutata;  /* cuius titulus */
+                    i32  semen;
+                    b32  semen_datum;
+                    i32  finis_gradus;  /* post exitum pugnae */
+                    i32  victoriae;
+                    b32  exeundum;
+                    b32  fractum;
+                    i32  quadra;
 } Cursus;
 
 
@@ -627,7 +627,7 @@ _modos_ponere (
             }
         }
         causa.textus[ZEPHYRUM] = '\0';
-        si (k == IACTUS_MODI || !_ponere(cursus, MODI[k].iussum,
+        si (   k == IACTUS_MODI || !_ponere(cursus, MODI[k].iussum,
             &causa))
         {
             fprintf(stderr, "harena: -modi %s? %s\n", modi,
@@ -1687,7 +1687,7 @@ _iussa_actorum (
             cursus->saltus_primus  = profunditas;
             perge;
         }
-        si (cursus->in_hypogeo && sscanf(linea, "vorago %d",
+        si (   cursus->in_hypogeo && sscanf(linea, "vorago %d",
             &profunditas) == I)
         {
             cursus->ab_voragine    = VERUM;
@@ -2407,7 +2407,8 @@ _ludere (
         redde I;
     }
     _incipere(cursus);
-    si (   !o->saltus && !o->carrus && !o->vorago && (o->solum || o->cubiculum)
+    si (   !o->saltus && !o->carrus && !o->vorago
+        && (o->solum || o->cubiculum)
         && !_initium_ponere(cursus, o))
     {
         fprintf(stderr, "harena: no room called %s\n", o->cubiculum

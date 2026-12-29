@@ -59,15 +59,15 @@ harena_vorago_solum_est (
 
 interior i32
 _latera (
-    b32    mensae,
+      b32  mensae,
     Latus* latera)
 {
     f32 a  = mensae ? HARENA_MENSAE_LONGA / HARENA_VORAGO_SCALA
         : HARENA_CAMERAE_LONGA;
     f32 c  = mensae ? HARENA_MENSAE_LATA / HARENA_VORAGO_SCALA
         : HARENA_CAMERAE_LATA;
-    f32 s  = HARENA_MENSAE_ANGULUS / HARENA_VORAGO_SCALA;
-    i32 n  = mensae ? VIII : IV;
+    f32 s = HARENA_MENSAE_ANGULUS / HARENA_VORAGO_SCALA;
+    i32 n = mensae ? VIII : IV;
     i32 k;
 
     per (k = ZEPHYRUM; k < n; k++)
@@ -77,14 +77,14 @@ _latera (
 
         si (k < IV)
         {
-            latera[k].x  = k < II ? u : 0.0f;
-            latera[k].z  = k < II ? 0.0f : u;
-            latera[k].d  = k < II ? a : c;
+            latera[k].x = k < II ? u : 0.0f;
+            latera[k].z = k < II ? 0.0f : u;
+            latera[k].d = k < II ? a : c;
             perge;
         }
-        latera[k].x  = u * 0.70710678f;
-        latera[k].z  = w * 0.70710678f;
-        latera[k].d  = (a + c - s) * 0.70710678f;
+        latera[k].x = u * 0.70710678f;
+        latera[k].z = w * 0.70710678f;
+        latera[k].d = (a + c - s) * 0.70710678f;
     }
     redde n;
 }
@@ -125,9 +125,9 @@ _rem_addere (
     HarenaVoragoScaena* s,
                    i32  k)
 {
-         constans HarenaRes* r = &s->res[k];
-    constans HarenaResForma* f = harena_res_forma(r->genus);
-             CorporaMateria  materia = corpora_materia_ordinaria();
+         constans HarenaRes* r        = &s->res[k];
+    constans HarenaResForma* f        = harena_res_forma(r->genus);
+             CorporaMateria  materia  = corpora_materia_ordinaria();
                CorporaSitus  situs;
                         i32  j;
 
@@ -135,11 +135,11 @@ _rem_addere (
     {
         redde VERUM;              /* creatura */
     }
-    situs.positio  = stereometria_vector(r->x, r->y, r->z);
-    situs.versio   = r->versio;
-    s->corpora[k]  = corpora_addere(s->mundus, CORPORA_MOBILE, &situs);
-    materia.densitas   = f->densitas;
-    materia.volutatio  = VOLUTATIO;
+    situs.positio = stereometria_vector(r->x, r->y, r->z);
+    situs.versio = r->versio;
+    s->corpora[k] = corpora_addere(s->mundus, CORPORA_MOBILE, &situs);
+    materia.densitas = f->densitas;
+    materia.volutatio = VOLUTATIO;
     per (j = ZEPHYRUM; j < f->partium; j++)
     {
         CorporaConvexum convexum;
@@ -234,7 +234,7 @@ _scaenam_struere (
     capacitas.tactus     = M;
     leges.gravitas       = stereometria_vector(0.0f, -GRAVITAS, 0.0f);
     leges.limes_cadendi  = -mores.profunditas;
-    s->mundus = corpora_creare(piscina, &capacitas, &leges);
+    s->mundus            = corpora_creare(piscina, &capacitas, &leges);
     si (   !s->mundus || !corpora_solum_ponere(s->mundus, &solum)
         || !_muros_addere(s, mensae))
     {
@@ -367,15 +367,15 @@ harena_vorago_incipere (
     {
         PugnaAthleta* a = &p->athletae[k];
 
-        a->vita  = a->vita < I ? I : a->vita;
-        a->vita  = a->vita > mores->vita ? mores->vita : a->vita;
+        a->vita = a->vita < I ? I : a->vita;
+        a->vita = a->vita > mores->vita ? mores->vita : a->vita;
         _athletam_celare(a);
     }
     _capsas_ponere(v, p);
     per (k = ZEPHYRUM; k < v->camera.numerus; k++)
     {
-        constans HarenaRes* r = &v->camera.res[k];
-                       b32  limax = r->genus == HARENA_RES_LIMAX;
+        constans HarenaRes* r      = &v->camera.res[k];
+                       b32  limax  = r->genus == HARENA_RES_LIMAX;
                        i32  index;
 
         v->creaturae[k] = PUGNA_NEMO;
@@ -393,9 +393,9 @@ harena_vorago_incipere (
             v->camera.reliquae--;
             perge;
         }
-        p->creaturae[index].vagatio  = VAGATIO;
-        p->creaturae[index].sedes_x  = r->x;
-        p->creaturae[index].sedes_z  = r->z;
+        p->creaturae[index].vagatio = VAGATIO;
+        p->creaturae[index].sedes_x = r->x;
+        p->creaturae[index].sedes_z = r->z;
         /* ad mensam spectant */
         p->creaturae[index].ante_x   = r->x > 0.0f ? -0.8f : 0.8f;
         p->creaturae[index].ante_z   = r->z > HARENA_MENSAE_Z ? -0.6f
@@ -438,8 +438,8 @@ _scaenam_agere (
         s->numerus, indices);
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-        HarenaResGenus genus = s->res[indices[k]].genus;
-                   f32 latitudo = harena_res_latitudo(genus) * scala;
+        HarenaResGenus genus     = s->res[indices[k]].genus;
+                   f32 latitudo  = harena_res_latitudo(genus) * scala;
 
         s->devorata[indices[k]] = VERUM;
         s->reliquae--;
@@ -462,7 +462,7 @@ _cadentes_sequi (
         PugnaCreatura* c;
          CorporaSitus  situs;
 
-        si (   v->creaturae[k] == PUGNA_NEMO
+        si (   v->creaturae[k]                == PUGNA_NEMO
             || v->camera.corpora[k].generatio == ZEPHYRUM)
         {
             perge;
@@ -500,7 +500,7 @@ _creaturas_curare (
                        f32  z;
                        f32  d;
 
-        si (   v->creaturae[k] == PUGNA_NEMO
+        si (   v->creaturae[k]                == PUGNA_NEMO
             || v->camera.corpora[k].generatio != ZEPHYRUM)
         {
             perge;
@@ -518,9 +518,9 @@ _creaturas_curare (
             c->ducitur  = FALSUM;
             perge;
         }
-        x           = c->x - f->x;
-        z           = c->z - f->z;
-        d           = (f32)sqrt((f64)(x * x + z * z));
+        x = c->x - f->x;
+        z = c->z - f->z;
+        d = (f32)sqrt((f64)(x * x + z * z));
         c->ducitur  = !fauces_clausae(f) && d < f->radius + TIMOR
             && d > 0.01f;
         si (c->ducitur)
@@ -528,8 +528,8 @@ _creaturas_curare (
             f32 a = HARENA_CAMERAE_LONGA - 0.8f;
             f32 b = HARENA_CAMERAE_LATA - 0.8f;
 
-            x  = c->x + x / d * III;
-            z  = c->z + z / d * III;
+            x = c->x + x / d * III;
+            z = c->z + z / d * III;
             /* contra murum: secundum eum fugit */
             si (x > a || x < -a)
             {
@@ -577,7 +577,7 @@ _ducere (
         x += voluntates[k].x;
         z += voluntates[k].z;
     }
-    si (v->phasis != HARENA_VORAGO_MENSA
+    si (   v->phasis != HARENA_VORAGO_MENSA
         && v->phasis != HARENA_VORAGO_CAMERA)
     {
         x = 0.0f;
@@ -653,8 +653,8 @@ harena_vorago_gradi (
             _phasim_ponere(v, HARENA_VORAGO_CAMERA);
         }
     }
-    alioquin si (v->phasis == HARENA_VORAGO_CAMERA
-        && !v->camera.reliquae)
+    alioquin si (   v->phasis == HARENA_VORAGO_CAMERA
+                 && !v->camera.reliquae)
     {
         v->camera.fauces.mores.radii_celeritas = RADIUS_CELER;
         fauces_claudere(&v->camera.fauces);
@@ -701,17 +701,17 @@ harena_vorago_foramen (
        StereometriaVector* locus,
                       f32* radius)
 {
-             b32  mensae = !fauces_clausae(&v->mensa.fauces);
+                b32  mensae = !fauces_clausae(&v->mensa.fauces);
     constans Fauces* f   = mensae ? &v->mensa.fauces
         : &v->camera.fauces;
-             f32  scala  = mensae ? HARENA_VORAGO_SCALA : 1.0f;
+             f32 scala  = mensae ? HARENA_VORAGO_SCALA : 1.0f;
 
     *locus = stereometria_vector(f->x * scala, 0.0f, f->z * scala);
     si (mensae)
     {
-        locus->x  += HARENA_MENSAE_X;
-        locus->y  = HARENA_MENSAE_ALTA;
-        locus->z  += HARENA_MENSAE_Z;
+        locus->x += HARENA_MENSAE_X;
+        locus->y = HARENA_MENSAE_ALTA;
+        locus->z += HARENA_MENSAE_Z;
     }
     *radius = f->radius * scala;
     redde !fauces_clausae(f);
@@ -772,8 +772,8 @@ harena_vorago_automaton (
            constans Pugna* p,
                       i32  athleta)
 {
-    b32 mensae = v->phasis == HARENA_VORAGO_MENSA;
-    constans HarenaVoragoScaena* s = mensae ? &v->mensa : &v->camera;
+    b32 mensae                      = v->phasis == HARENA_VORAGO_MENSA;
+    constans HarenaVoragoScaena* s  = mensae ? &v->mensa : &v->camera;
                   PugnaVoluntas  voluntas;
              StereometriaVector  meta;
                             f32  prior = -1.0f;
@@ -784,7 +784,7 @@ harena_vorago_automaton (
                             b32 inventa = FALSUM;
 
     memset(&voluntas, ZEPHYRUM, magnitudo(voluntas));
-    si (athleta > ZEPHYRUM || (!mensae
+    si (   athleta > ZEPHYRUM || (!mensae
         && v->phasis != HARENA_VORAGO_CAMERA))
     {
         redde voluntas;
@@ -807,9 +807,9 @@ harena_vorago_automaton (
             {
                 perge;
             }
-            x  = locus.x - s->fauces.x;
-            z  = locus.z - s->fauces.z;
-            x  = x * x + z * z;
+            x = locus.x - s->fauces.x;
+            z = locus.z - s->fauces.z;
+            x = x * x + z * z;
             si (x > prior && x < minima)
             {
                 minima   = x;
@@ -831,14 +831,14 @@ harena_vorago_automaton (
         meta.x += pars == ZEPHYRUM ? d : pars == II ? -d : 0.0f;
         meta.z += pars == I ? d : pars == III ? -d : 0.0f;
     }
-    voluntas.x  = (meta.x - s->fauces.x) * 2.0f;
-    voluntas.z  = (meta.z - s->fauces.z) * 2.0f;
+    voluntas.x = (meta.x - s->fauces.x) * 2.0f;
+    voluntas.z = (meta.z - s->fauces.z) * 2.0f;
     l           = (f32)sqrt((f64)(voluntas.x * voluntas.x
         + voluntas.z * voluntas.z));
     si (l > 1.0f)
     {
-        voluntas.x  /= l;
-        voluntas.z  /= l;
+        voluntas.x /= l;
+        voluntas.z /= l;
     }
     redde voluntas;
 }
@@ -863,8 +863,8 @@ i32
 harena_vorago_signatura (
     constans HarenaVorago* v)
 {
-    constans HarenaVoragoScaena* s = &v->mensa;
-                            i32  summa = 2166136261u;
+    constans HarenaVoragoScaena* s      = &v->mensa;
+                            i32  summa  = 2166136261u;
                             i32  k;
 
     per (k = ZEPHYRUM; k < II; k++)
@@ -872,14 +872,14 @@ harena_vorago_signatura (
         f32 numeri[IV];
         i32 digestum = corpora_digestum(s->mundus);
 
-        numeri[ZEPHYRUM]  = s->fauces.x;
-        numeri[I]         = s->fauces.z;
-        numeri[II]        = s->fauces.radius;
-        numeri[III]       = s->fauces.volumen;
-        summa  = _miscere(summa, numeri, (i32)magnitudo(numeri));
-        summa  = _miscere(summa, &digestum, IV);
-        summa  = _miscere(summa, &s->reliquae, IV);
-        s      = &v->camera;
+        numeri[ZEPHYRUM] = s->fauces.x;
+        numeri[I] = s->fauces.z;
+        numeri[II] = s->fauces.radius;
+        numeri[III] = s->fauces.volumen;
+        summa = _miscere(summa, numeri, (i32)magnitudo(numeri));
+        summa = _miscere(summa, &digestum, IV);
+        summa = _miscere(summa, &s->reliquae, IV);
+        s = &v->camera;
     }
     redde _miscere(summa, &v->gradus, IV);
 }

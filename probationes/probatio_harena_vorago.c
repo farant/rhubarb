@@ -94,14 +94,14 @@ _sectio_omnia_devorantur (
 
     per (k = I; k <= SEMINA; k++)
     {
-           Res* r = _parare(c, (i64)k, I);
-           i32  nummi = ZEPHYRUM;
-           i32  in_mensa = ZEPHYRUM;
-           i32  devorati = ZEPHYRUM;
+           Res* r         = _parare(c, (i64)k, I);
+           i32  nummi     = ZEPHYRUM;
+           i32  in_mensa  = ZEPHYRUM;
+           i32  devorati  = ZEPHYRUM;
            i32  tota = r->vorago.mensa.numerus
                + r->vorago.camera.numerus;
-           i32  n;
-           i32  j;
+           i32 n;
+           i32 j;
 
         per (j = ZEPHYRUM; j < r->vorago.mensa.numerus; j++)
         {
@@ -134,7 +134,7 @@ _sectio_idem (
 {
     Res* a = _parare(c, VII, I);
     Res* b = _parare(c, VII, I);
-    i32 k;
+    i32  k;
 
     per (k = ZEPHYRUM; k < MMM; k++)
     {

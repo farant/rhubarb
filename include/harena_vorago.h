@@ -45,13 +45,13 @@ nomen enumeratio {
 nomen structura {
        CorporaMundus* mundus;
               Fauces  fauces;
-          HarenaRes  res[HARENA_VORAGO_RES];
+           HarenaRes  res[HARENA_VORAGO_RES];
     CorporaManubrium  corpora[HARENA_VORAGO_RES]; /* creaturae: post
                                                    * casum demum */
-         FaucesCibus  cibi[HARENA_VORAGO_RES];
-                 b32  devorata[HARENA_VORAGO_RES];
-                 i32  numerus;
-                 i32  reliquae;
+         FaucesCibus cibi[HARENA_VORAGO_RES];
+                 b32 devorata[HARENA_VORAGO_RES];
+                 i32 numerus;
+                 i32 reliquae;
 } HarenaVoragoScaena;
 
 nomen structura {
@@ -64,9 +64,9 @@ nomen structura {
                    i32  ieiunium;        /* gradus ex re devorata */
                    i32  creaturae[HARENA_VORAGO_RES]; /* res camerae ->
                                           * index creaturae */
-                   i32  devorati;        /* hoc gradu */
-                   i32  nummi;           /* hoc gradu */
-                   f32  maxima;          /* latitudo rei hoc gradu
+                   i32 devorati;        /* hoc gradu */
+                   i32 nummi;           /* hoc gradu */
+                   f32 maxima;          /* latitudo rei hoc gradu
                                           * devoratae, unitates mundi */
 } HarenaVorago;
 
