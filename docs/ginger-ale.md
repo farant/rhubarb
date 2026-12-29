@@ -312,7 +312,8 @@ health, enemies and waves. It draws nothing and gives the same result on every m
 | `pugna_elementa` | Elements in a fight, whoever brings them. Frost slows, then freezes; a hit on a frozen enemy shatters it, hurts it more and chills its neighbours; ice on the floor chills whoever stands on it. Fire burns over time and spreads; an enemy that dies burning leaves flames. Lightning jumps to four more enemies and stuns. They react: fire on a frozen or chilled enemy is a steam burst, lightning on a burning one explodes, ice carries lightning to everyone standing on it, ice and fire on the floor put each other out. | `pugna_elementa_tangere(&e, pugna, PUGNA_ELEMENTUM_FRIGUS, index, 0.5f)`, `pugna_elementa_maculam_ponere(...)`, then `pugna_elementa_gradi` each step |
 | `pugna_solum` | Real ground for the fight, read from the walk table: slopes, cliffs, water. | `pugna_solum_incipere(&s); pugna_in_terra_incipere(&pugna, &mores, &s.terra, I, semen)` |
 | `gigas` | The mossy golem boss: boulder, ground slam with waves, sweep, openings, three stages. Works in its own room, in another room, or on hills. | `gigas_incipere(&g, &pugna, &mores, &gigantis, I, semen)`, elsewhere `gigas_ponere` and `gigas_curare` |
-| `gigas_mores` | Its size, health, warnings and speeds, as settings. | `gigas_mores_instituere(tabula, &gigantis, &causa)` |
+| `gigas_mores` | Size, health, warnings and speeds of the golem (`gigas`) and the troll (`trux`), as settings. | `gigas_mores_instituere(tabula, &gigantis, &causa)`, `trux_mores_instituere` |
+| `gigantes` | One to three bosses at once: they take turns, keep apart and wake together. The troll clubs a strip, leaps, whirls and charges; a wall stuns it. | `gigantes_ponere(&gg, &pugna, &mores, &truces, II, x, z, ax, az)`, then `gigantes_curare` |
 
 ### `merces`
 
@@ -665,6 +666,10 @@ swallow the things on a table, then the whole room, then a hall with a
 stone golem and the rubble over the stairs; `-vorago` starts there. With `-gigas` you
 fight one huge mossy golem instead; it also waits in the boss hall on every
 third floor. A second player can join there too.
+
+Trolls guard the hoist from floor 6: one on floor 6, two on 9, three on 12 and below
+(`harena_hypogeum_trucum`). `-truces 1`, `-truces 2` and `-truces 3` start in a room with
+them; `-hypogeum -solum 9 -cubiculum boss` starts in the hall of a floor.
 
 | Module | What it is for | Start with |
 |---|---|---|

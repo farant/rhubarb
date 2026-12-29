@@ -274,6 +274,7 @@ declare -a SOURCE_FILES=(
     "lib/genitor_turris.c"
     "lib/genitores.c"
     "lib/genitores_ordinarii.c"
+    "lib/gigantes.c"
     "lib/gigas.c"
     "lib/gigas_mores.c"
     "lib/gigas_pictura.c"

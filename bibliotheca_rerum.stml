@@ -57,6 +57,15 @@
        licentia="confirmanda: ut forma ipsa"
        redistributio="ignota"
        derivatio="saxum solum, medio in origine" exemplar="verum"/>
+  <res titulus="troll-gigas" genus="persona" collectio="assets__harena"
+       via="statuae/troll.glb"
+       mensura="784932"
+       sigillum="fb37cbf6b4d7c57c45f787482728b471a6b42cbec1faf9562e3f72cd128aa7c1"
+       fons="forma: Retro Diffusion; cycli per codicem additi 2026-12-29, assets__harena/fontes/troll"
+       auctor="ignota"
+       licentia="confirmanda: ut forma ipsa"
+       redistributio="ignota"
+       derivatio="cycli idle, walk, wake, roar, smash, leap, windup, whirl, dizzy, paw, charge, bonk, tired, rise, die" exemplar="verum"/>
   <res titulus="rabbit-seamstress-pugnans" genus="persona" collectio="assets__harena"
        via="statuae/rabbit-seamstress.glb"
        mensura="1175120"

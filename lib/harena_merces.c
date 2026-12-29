@@ -423,11 +423,17 @@ harena_merces_post (
     }
     si (h->gigas_victus && !merces->gigas)
     {
-        constans PugnaCreatura* g = &pugna->creaturae[h->gigas.index];
+        i32 k;
 
         merces->gigas = VERUM;
-        praeda_spargere(&merces->praeda, g->x, 0.0f, g->z,
-            mores->gigantis);
+        per (k = ZEPHYRUM; k < h->gigantes.numerus; k++)
+        {
+            constans PugnaCreatura* g = &pugna->creaturae[
+                h->gigantes.singuli[k].index];
+
+            praeda_spargere(&merces->praeda, g->x, 0.0f, g->z,
+                mores->gigantis);
+        }
     }
     merces->nuntii_tempus  = merces->nuntii_tempus > dt
         ? merces->nuntii_tempus - dt : 0.0f;
