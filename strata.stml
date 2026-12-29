@@ -115,7 +115,7 @@
              descriptio="certamen in plano: ictus, fuga, impressio, creaturae, undae; sine pictura"
              moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_solum
                      gigas gigas_mores"/>
-    <familia titulus="merces" utitur="pugna"
+    <familia titulus="merces" utitur="pugna pedisequi"
              descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
              moduli="peculium praeda asseclae"/>
     <familia titulus="pedisequi" moduli="pedisequi"
