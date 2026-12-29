@@ -44,7 +44,8 @@
 #include "piscina.h"
 #include "pugna.h"
 
-#define HARENA_FAUCES_CADENTES  (PUGNA_CREATURAE + HARENA_HYPOGEUM_DOLIA)
+#define HARENA_FAUCES_CADENTES  \
+    (PUGNA_CREATURAE + HARENA_HYPOGEUM_DOLIA)
 #define HARENA_FAUCES_NEMO      0xFFFFFFFFu
 
 nomen structura {

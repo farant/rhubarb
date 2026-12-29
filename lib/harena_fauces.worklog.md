@@ -34,3 +34,20 @@
   save file and back. It needs the window layer to link; on Linux it was
   linked with unresolved window symbols, which it never calls.
 - The -fauces N start option now simply owns N items (N uses a floor).
+
+## 2026-12-29 - joined with the dungeon round (warzone floors); held presses
+
+- The hole runs on ordinary floors only. On the special floors (hole
+  house, minecart, side-scroller, warzone) `harena_fauces_recusare`
+  answers a press with the refusal sound and costs nothing.
+- The left stick means earth surfing outside and the hole inside.
+  `ligamina_liberare` forgets what is held, so a button held through the
+  cave gate looked like a new press on the first notice inside.
+  `ligamina_bullam_tacere` marks it as held until it is seen released.
+  Price: a stick pressed as the very first notice after entering counts
+  as held. In practice a stick sends many notices before that.
+- A held key was the same trap: the system repeats it, and the first
+  repeat after `ligamina_liberare` was a press. A repeat
+  (EVENTUS_ACTIO_ITERATA) now only means "held", for every action.
+- A press during a pause, the character table or the skill panel is
+  thrown away, for both players.

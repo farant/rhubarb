@@ -70,8 +70,8 @@ ligamina_eventum_accipere (
             || (g->genus == LIGAMEN_RUNA
                 && g->codex == (i32)eventus->datum.clavis.runa))
         {
-            si (pressa && eventus->datum.clavis.actio
-                == EVENTUS_ACTIO_ITERATA)
+            si (   pressa
+                && eventus->datum.clavis.actio == EVENTUS_ACTIO_ITERATA)
             {
                 /* tenta iam ante: ex.gr. alibi pressa */
                 l->tentae[k] = VERUM;

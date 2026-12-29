@@ -548,7 +548,7 @@ _hypogeum_agere (
      HypogeumMores  incolarum    = harena_elementa_incolae(
          mores->elementa, mores->incolarum);
 
-    si (h->transitus == I
+    si (   h->transitus == I
         && _locum_proprium_incipere(d, pugna, mores, profunditas + I))
     {
         /* hypogeum in fine scalae exspectat */

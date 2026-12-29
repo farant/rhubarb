@@ -203,7 +203,7 @@ HarenaDescensusPictura  descensus_pictura;
       HarenaFaucesMores  faucium;
                     s32  glandes;        /* initio ludi */
                     s32  asseclae;       /* item */
-                    s32  usus_faucium;   /* item: quotiens foramen fit */
+                    s32  usus_faucium;   /* item: quotiens foramen */
                     b32  formae;         /* item: variae */
                     i32  athletarum;
                     b32  socius_abest;   /* moderamen eius seiunctum */
@@ -272,7 +272,7 @@ _usus (vacuum)
         "              [-hypogeum [-duo] [-solum N]\n"
         "               [-cubiculum ROOM | -saltus | -carrus"
         " | -vorago | -bellum]\n"
-        "               [-fauces N (H: become a hole, N times a floor)]\n"
+        "               [-fauces N (H: be a hole, N times a floor)]\n"
         "               [-glandes N] [-modi split,bounce,big,sprout,\n"
         "                frost,fire,electric,frost-barrels]\n"
         "               [-artes SKILLS] [-pagina 1|2|3]\n"
@@ -1881,8 +1881,8 @@ _pingere (
     _scripturam_pingere(cursus);
     capturae = (s64)fenestra_tempus_ms();
     _capturas_curare(cursus);
-    praesentatio = (s64)fenestra_tempus_ms();
-    initium += praesentatio - capturae; /* imaginem scribere ludi non est */
+    praesentatio  = (s64)fenestra_tempus_ms();
+    initium       += praesentatio - capturae; /* imaginem scribere ludi non est */
     (vacuum)pictrix_praesentare(cursus->fenestra.pro.pictrix);
     quadrorum_census_addere(&cursus->census,
         (s64)fenestra_tempus_ms() - initium,

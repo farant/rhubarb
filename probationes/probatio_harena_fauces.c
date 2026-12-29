@@ -690,12 +690,12 @@ _in_proprium (
                       s32  profunditas,
                       b32  petit)
 {
-    HarenaMores   visus  = harena_mores_ordinarii();
-    HarenaFauces* f      = l->d.fauces;
-            i64   semen;
-            i32   k;
-            b32   patet = FALSUM;
-           character vestigium[LXIV];
+         HarenaMores  visus  = harena_mores_ordinarii();
+        HarenaFauces* f      = l->d.fauces;
+                 i64  semen;
+                 i32  k;
+                 b32  patet = FALSUM;
+           character  vestigium[LXIV];
 
     sprintf(vestigium, "locus %u ex solo %d", (i32)locus, profunditas);
     CREDO_GRADUS(vestigium);
@@ -722,10 +722,10 @@ _in_proprium (
         (vacuum)_gradus(l);
     }
     CREDO_AEQUALIS_I32(harena_fauces_lusor(f), ZEPHYRUM);
-    l->mores.saltus_per     = visus.saltus_per;
-    l->mores.carrus_per     = visus.carrus_per;
-    l->mores.vorago_per     = visus.vorago_per;
-    l->mores.bellum_per     = visus.bellum_per;
+    l->mores.saltus_per = visus.saltus_per;
+    l->mores.carrus_per = visus.carrus_per;
+    l->mores.vorago_per = visus.vorago_per;
+    l->mores.bellum_per = visus.bellum_per;
     CREDO_VERUM(harena_descensus_locus(&l->mores, profunditas + (s32)I)
         == locus);
     l->d.hypogeum.transitus = HARENA_HYPOGEUM_TRANSITUS;
@@ -794,7 +794,7 @@ _sectio_propria (
         HARENA_DESCENSUS_VORAGO, HARENA_DESCENSUS_BELLUM
     };
     hic_manens constans s32 SOLA_ANTE[IV] = { 1, 4, 3, 6 };
-    i32 k;
+                        i32 k;
 
     (vacuum)c;
     per (k = ZEPHYRUM; k < IV; k++)
