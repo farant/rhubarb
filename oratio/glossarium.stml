@@ -2465,9 +2465,8 @@
     <forma textus="vagationis" casus="genitivus" numerus="singularis" genus="femininum"/>
   </vocabulum>
   <vocabulum lemma="propior" lingua="latina" classis="adiectivum" nota="comparativus sine positivo (Anglice 'nearer'); nidi.c 2026-12-28">
-    <forma textus="propior" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="propior" casus="nominativus" numerus="singularis"/>
   </vocabulum>
-  <vocabulum lemma="nz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: numerus partium per axem z, par nx; partes_faber.c, partes_cella.c 2026-12-28"/>
   <vocabulum lemma="ux" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus primum trianguli, axis x; partes_faber.c, partes_cella.c 2026-12-28"/>
   <vocabulum lemma="uy" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus primum trianguli, axis y; partes_faber.c, partes_cella.c 2026-12-28"/>
   <vocabulum lemma="uz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus primum trianguli, axis z; partes_faber.c, partes_cella.c 2026-12-28"/>
