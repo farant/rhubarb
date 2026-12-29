@@ -2,8 +2,9 @@
 # tools/mundus_volumen.sh - volumen mundi ex repositorio solo: res et
 # figurae (plastica), loci (apps/mundus/loci), scaenae
 # (apps/scaena/loci) et persona "mushroom" (probationes/fixa/statuae).
-# bin/ambulator id ordinarie legit. Iterum cursum: solum mutata
-# scribuntur, nihil removetur.
+# Personae recentes hic NON sunt: ambulator ordinarie volumen
+# bibliothecae rerum legit (hoc solum per -volumen). Iterum cursum:
+# solum mutata scribuntur, nihil removetur.
 #
 # Usus: ./tools/mundus_volumen.sh [VIA]     (ordinaria build/mundus.volumen)
 set -u

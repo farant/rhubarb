@@ -107,6 +107,12 @@ What a game opens at the start, and its controls.
 | `statua_pictrix_umbratores` | The shader text for models. Generated. | `UMBRATOR_PLANUS_HLSL` |
 | `stereometria` | Vectors, rotations and matrices. | `stereometria_vector(x, y, z)` |
 
+### `mathematica`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `mathematica` | Sine, cosine, arctangent, power, exponential and logarithm with the same bits on every machine. For generated worlds and physics. | `mathematica_sinus(angulus)` |
+
 ### `particulae`
 
 | Module | What it is for | Start with |
@@ -377,15 +383,23 @@ Models made by code from a few parameters, a seed and a season.
 
 ### `corpora`
 
-Rigid bodies. So far only the geometry: nothing moves by itself yet.
+Rigid bodies that fall, collide, slide, roll, bounce and sleep. The same
+start gives the same bits on every machine and with any number of threads.
 
 | Module | What it is for | Start with |
 |---|---|---|
+| `corpora` | The world: add bodies, step it, read placements and hits, save and restore. | `corpora_creare(piscina, NIHIL, NIHIL)`, `corpora_gradi(mundus, opifices)` |
 | `corpora_forma` | Shapes (sphere, capsule, convex solid made from points) with volume, balance point and inertia. | `corpora_convexum_struere(puncta, n, &convexum)` |
 | `corpora_index` | Finds which bodies are near each other, in a box, or on a line. | `corpora_index_creare(piscina, foliorum, margo)` |
 | `corpora_tactus` | Where two shapes touch: up to four points, direction and depth. | `corpora_tactus_quaerere(&fa, &sa, &fb, &sb, margo, &memoria, &t)` |
+| `corpora_solutor` | Internal: moves groups of touching bodies. | use `corpora` |
+| `corpora_solutor_interna` | Private header: the state of the world, for `corpora` and `corpora_solutor`. | use `corpora` |
+| `corpora_tactus_interna` | Private header: distance between shapes, and the slow contact search for tests. | use `corpora_tactus` |
+| `corpora_vector_interna` | Private header: small vector functions as static copies, for speed. | use `stereometria` |
 
-`bin/corpora_specimen` draws two shapes and their contacts to a PNG.
+`bin/corpora_specimen` draws two shapes and their contacts to a PNG. With
+`-scaena acervus -series build/pile` it runs a whole world and saves eight
+pictures; `-mensura` prints the time per step.
 
 ### `fixus`
 
@@ -527,6 +541,7 @@ third floor. A second player can join there too.
 | `harena_saltus` | The rules of a platforming floor: hearts, lanterns to come back to, two players. | `harena_saltus_incipere(&saltus, &pugna, &mores, semen, profunditas, piscina)` |
 | `harena_saltus_campus` | Makes such a floor from a seed and a depth, and proves that it can be finished. | `harena_saltus_campum_generare(semen, profunditas, 0, &campus)` |
 | `harena_saltus_pictura` | Draws it: stones, planks, spikes, lanterns, and the camera from the side. | `harena_saltus_picturam_incipere(p, pictrix, &saltus)` |
+| `harena_scriptura` | Writes over the picture: hearts, map, key, golem health, hints, the fade on the stairs. Knows no window. | `harena_scriptura_hypogeum(&s, &h, &pugna, &gigantis)` |
 | `harena_gigas_pictura` | Draws the boss, its mossy room, boulders, floor warnings and waves. | `harena_picturam_locum_ponere(pictura, harena_gigas_locare, gp)` |
 | `harena_sedes` | Decides which gamepad belongs to which player. | `harena_sedes_accipere(&sedes, &notitia, VERUM)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
@@ -534,3 +549,10 @@ third floor. A second player can join there too.
 | `harena_acta` | Records and replays the player's input. | `harena_acta_addere(&acta, voluntates)` |
 | `harena_fenestra` | The window and which key does what. | `harena_fenestra_aperire(&f, piscina, "Harena", latitudo, altitudo, FALSUM, VERUM)` |
 | `tools/harena` | The program: its options and loop. | `bin/harena -persona rabbit` |
+
+### `mundi_vestigia`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `mundi_vestigia` | Hashes of the parts of a generated world, to compare two machines. | `mundi_vestigia_computare("terra", &auditor)` |
+| `tools/mundi_vestigia` | The program: prints the hashes, one line for each part. | `bin/mundi_vestigia -sectio castella` |
