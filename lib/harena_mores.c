@@ -4,6 +4,10 @@
 #include "constitutio_mores.h"
 #include <stddef.h>
 
+#define PORTATA(persona)                                             \
+    (offsetof(HarenaMores, portata)                                    \
+        + (memoriae_index)(persona) * magnitudo(f32))
+
 hic_manens constans ConstitutioMos MORES[] = {
     { "harena.oculus.altitudo", CONSTITUTIO_FRACTUS,
       offsetof(HarenaMores, oculi_altitudo),
@@ -33,6 +37,27 @@ hic_manens constans ConstitutioMos MORES[] = {
       offsetof(HarenaMores, spora_altitudo),
       "0.3", "3", "0.05",
       "Sporeling: height; you are 2" },
+    { "harena.portata.vulpis", CONSTITUTIO_FRACTUS,
+      PORTATA(ZEPHYRUM), "-1.5", "1.5", "0.05",
+      "Reach of the fox, added to the strike" },
+    { "harena.portata.cuniculae", CONSTITUTIO_FRACTUS,
+      PORTATA(I), "-1.5", "1.5", "0.05",
+      "Reach of the rabbit, added to the strike" },
+    { "harena.portata.golem", CONSTITUTIO_FRACTUS,
+      PORTATA(II), "-1.5", "1.5", "0.05",
+      "Reach of the stone golem, added to the strike" },
+    { "harena.portata.procyonis", CONSTITUTIO_FRACTUS,
+      PORTATA(III), "-1.5", "1.5", "0.05",
+      "Reach of the raccoon, added to the strike" },
+    { "harena.portata.camelopardalis", CONSTITUTIO_FRACTUS,
+      PORTATA(IV), "-1.5", "1.5", "0.05",
+      "Reach of the giraffe, added to the strike" },
+    { "harena.portata.fungi", CONSTITUTIO_FRACTUS,
+      PORTATA(V), "-1.5", "1.5", "0.05",
+      "Reach of the mushroom man, added to the strike" },
+    { "harena.portata.aviatoris", CONSTITUTIO_FRACTUS,
+      PORTATA(VI), "-1.5", "1.5", "0.05",
+      "Reach of the aviator, added to the strike" },
     { "harena.vestigium", CONSTITUTIO_VERITAS,
       offsetof(HarenaMores, vestigium),
       NIHIL, NIHIL, NIHIL,
@@ -51,6 +76,7 @@ HarenaMores
 harena_mores_ordinarii (vacuum)
 {
     HarenaMores m;
+            i32 k;
 
     m.oculi_altitudo    = 9.5f;
     m.oculi_campus      = 16.0f;
@@ -62,6 +88,10 @@ harena_mores_ordinarii (vacuum)
     m.vestigium         = VERUM;
     m.candor            = VERUM;
     m.admonitio         = VERUM;
+    per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
+    {
+        m.portata[k] = harena_persona(k)->portata;
+    }
     redde m;
 }
 

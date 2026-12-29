@@ -7,6 +7,7 @@
 /* <aedilis corpus="lib/harena_fenestra.c"/> */
 
 #include "latina.h"
+#include "harena_personae.h"
 #include "ligamina.h"
 #include "piscina.h"
 #include "proscaenium.h"
@@ -25,6 +26,10 @@ nomen enumeratio {
     HARENA_ACTIO_TABELLA,        /* numeri mutandi */
     HARENA_ACTIO_ORDINARIUS,     /* in tabella: numerus ad ordinarium */
     HARENA_ACTIO_EXI,
+    HARENA_ACTIO_PERSONA_PRIOR,
+    HARENA_ACTIO_PERSONA_I,      /* haec et sex sequentes: 1 .. 7 */
+    HARENA_ACTIO_PERSONA_ULTIMA = HARENA_ACTIO_PERSONA_I
+        + (integer)HARENAE_PERSONAE - I,
     HARENA_ACTIONES
 } HarenaActio;
 
