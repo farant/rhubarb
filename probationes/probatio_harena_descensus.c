@@ -343,7 +343,7 @@ _sectio_circus (
     CREDO_FALSUM(l->d.in_circo);
     CREDO_AEQUALIS_S32(harena_descensus_profunditas(&l->d), (s32)IX);
     CREDO_VERUM(l->d.merces.peculium.nummi >= ante
-        + harena_circi_praemium(ZEPHYRUM + V));
+        + (s32)harena_circi_praemium(V));
     CREDO_VERUM((i32)l->p.athletae[ZEPHYRUM].vita >= vita);
     CREDO_FALSUM(l->p.athletae[ZEPHYRUM].alienus);
 }
