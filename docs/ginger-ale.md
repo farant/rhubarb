@@ -433,6 +433,7 @@ The first of four parts of a tower defence map (with `caterva`, `turres` and
 |---|---|---|
 | `forma_locanda` | A model with its standing pose, height and foot point, ready to be placed anywhere. | `forma_locanda_facere(piscina, statua, &forma)`, then `forma_locanda_addere(index, &forma, x, y, z, angulus)` |
 | `asseclae_pictura` | The pets, for any game: four forms that walk, leap at a foe and hurry back. | `asseclae_picturam_struere(&p, piscina)`, then `asseclam_locare(&p, index, k, &pet, seconds)` for each |
+| `asseclae_effectus` | What the pets just did, for any game: hit sparks by kind, the puffling's cloud with a ring to its true edge, the bloomling's heal flying to you. | `asseclae_effectus_struere(&e, piscina)`, then `asseclae_effectus_locare` each frame |
 | `mercator_pictura` | The merchant badger, the campfire and the crate, for any game: he greets, looks at the player and nods. | `mercator_picturam_struere(&p, piscina)`, then `mercator_actum_gradui` and `mercator_locare` |
 | `praeda_pictura` | Dropped acorns as models that spin on the ground and fly to you, smooth between fight steps. | `praedae_picturam_struere(&p, piscina)`, then `praedam_locare` each frame |
 | `merces_pictura` | The wares as models (crystal, boots, feather, shoes, berry), with a rug and a small table to lie on. | `merces_picturam_struere(&p, piscina)`, then `mercem_locare` |

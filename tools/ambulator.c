@@ -814,6 +814,7 @@ nomen structura {
         AmbulatorHypogeum* hypogeum;
              Possessiones  possessiones;
           AsseclaePictura* asseclarum_pictura;   /* aut NIHIL */
+         AsseclaeEffectus  asseclarum_effectus;
             PraedaPictura  praedae_pictura;
                       b32  praeda_pingitur;
                       f32  nummi_conspicui;  /* secundae */
@@ -2518,6 +2519,8 @@ _asseclas_parare (
             magnitudo(AsseclaePictura), VIII);
     si (   !cursus->asseclarum_pictura
         || !asseclae_picturam_struere(cursus->asseclarum_pictura,
+               cursus->piscina)
+        || !asseclae_effectus_struere(&cursus->asseclarum_effectus,
                cursus->piscina))
     {
         cursus->asseclarum_pictura = NIHIL;
@@ -2783,6 +2786,10 @@ _pugnam_locare (
     {
         ambulator_asseclas_locare(&a->asseclae,
             cursus->asseclarum_pictura, cursus->pro.index, a->pars);
+        ambulator_asseclarum_effectus_locare(&a->asseclae,
+            &cursus->asseclarum_effectus, cursus->pro.index, a->pars,
+            -cursus->ambulator.latus.lusor.oculi_gyrus
+                * STEREOMETRIA_PI / 180.0f);
     }
     si (cursus->praeda_pingitur)
     {

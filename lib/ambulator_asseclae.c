@@ -108,3 +108,15 @@ ambulator_asseclas_locare (
             + (pars - 1.0f) * PUGNA_DT);
     }
 }
+
+vacuum
+ambulator_asseclarum_effectus_locare (
+    constans AmbulatorAsseclae* a,
+     constans AsseclaeEffectus* effectus,
+                 StatuaLocatae* index,
+                           f32  pars,
+                           f32  ad_oculum)
+{
+    (vacuum)asseclae_effectus_locare(effectus, index, &a->asseclae,
+        &a->priores, pars, ad_oculum);
+}
