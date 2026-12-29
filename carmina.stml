@@ -97,7 +97,16 @@
      TRUCES: custodes duo tresve; F minor, 12/8, 216 (quartae cum puncto
      144), XXXVI mensurae = 60 s. Saltatio rudis; 29-32 tritonus Fm Bm.
      BELLUM: solum belli; E minor, 4/4, 126, XL mensurae = 76 s. Agmen:
-     bassus gradatim cadens, F ante B7; 21-28 G maior. -->
+     bassus gradatim cadens, F ante B7; 21-28 G maior.
+     SALTUS: solum a latere; F maior, 4/4, 138, XL mensurae = 70 s. Bassus
+     salit, marimba post ictum; 5-20 clarinetum, 21-28 fistula, 29-36
+     cornu longe a F (Bbm Abmaj7 Dbmaj7 Eb), 37-40 reditus.
+     VORAGO: foramen edax; B minor, 4/4, 112, XL mensurae = 86 s. Digitis
+     suspensis: pizzicato et clarinetum imum, F ante F# consultum; 21-28
+     bassus per semitonia cadit (D C# C B Bb A G#), 29-36 acorda ipsa
+     cadunt (Bm Bbm Am G#m G F#7).
+     CIRCUS: certamen vehiculorum; E maior cum D (mixolydius), 4/4, 168,
+     XLVIII mensurae = 69 s. 5-20 cornu, 21-36 chordae, 37-44 C D E. -->
 <carmina>
 
   <!-- stili censurae: popularis - septima acordi color est, resolutio
@@ -1136,6 +1145,178 @@
     <pars titulus="tympana" instrumentum="aether" lucrum="0.6" reverberatio="0.2">
       <frustum mensura="5"><textus!>v95 @tympanum_grave o3 c8 @laqueus o6 v45 c16 v35 c16 v75 c8 v45 c16 v35 c16 v85 @tympanum_grave o3 c8 @laqueus o6 v45 c16 v35 c16 v75 c8 v55 c8 | v95 @tympanum_grave o3 c8 @laqueus o6 v45 c16 v35 c16 v75 c8 v45 c16 v35 c16 v85 @tympanum_grave o3 c8 @laqueus o6 v45 c16 v35 c16 v75 c8 v55 c8 | v95 @tympanum_grave o3 c8 @laqueus o6 v45 c16 v35 c16 v75 c8 v45 c16 v35 c16 v85 @tympanum_grave o3 c8 @laqueus o6 v45 c16 v35 c16 v75 c8 v55 c8 | v95 @tympanum_grave o3 c8 @laqueus o6 v45 c16 v35 c16 v75 c8 v45 c16 v35 c16 v85 @tympanum_grave o3 c8 c8 @laqueus o6 v55 c16 v65 c16 v75 c16 v88 c16</textus></frustum>
       <frustum mensura="29"><textus!>v80 @tympanum_grave o3 c4 r2 v45 c8 c8 | v70 c4 r2 v45 c8 c8 | v80 c4 r2 v45 c8 c8 | v70 c4 r2 v45 c8 c8 | v80 c4 v50 c4 v70 c4 v50 c4 | v80 c4 v50 c4 v70 c4 v50 c4 | v85 c4 v60 c4 v80 c4 v60 c4 | @laqueus o6 v35 c16 v38 c16 v41 c16 v44 c16 v48 c16 v52 c16 v56 c16 v60 c16 v64 c16 v68 c16 v72 c16 v76 c16 v80 c16 v86 c16 v92 c16 v98 c16</textus></frustum>
+    </pars>
+  </carmen>
+
+  <carmen titulus="saltus" stylus="popularis" tempus="138" metrum="4/4" clavis="f maior">
+    <reverberatio aula="0.55" mollities="0.5" latitudo="1" lucrum="0.25"/>
+    <figura titulus="pila" textus="v100 B:8 r:8 v75 Q:8 r:8 v90 B:8 r:8 v75 Q:8 v65 B:8"/>
+    <figura titulus="resultus" textus="r:8 v80 [1 2 3]:8 r:8 v65 [1 2 3]:8 r:8 v80 [1 2 3]:8 v55 [1 2 3]:8 r:8"/>
+    <figura titulus="scintillae" textus="v80 1:8 v60 2 3 v75 4 v60 3 2 v70 4 v55 3"/>
+    <figura titulus="umbra" textus="v85 [1 2 3]:1"/>
+    <sectio titulus="pulsus" mensura="5" usque="9"/>
+    <acorda mensura="1" textus="F | Eb/F | F | Eb/F | F | Eb/F | Dm7 | Bbmaj7 | Gm7 | C7 | F | C7 | F | Eb/F | Dm7 | Bbmaj7 | Gm7 | C7 | F | C7 | Bb | C/Bb | Am7 | Dm7 | Gm7 | C7 | Am7b5 | D7 | Gm | Bbm | F/A | Abmaj7 | Dbmaj7 | Eb | C7sus4 | C7 | F | Eb/F | F | C7"/>
+    <repetitio sectio="pulsus" mensura="9" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="13" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="17" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="21" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="25" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="37" partes="tympana"/>
+    <dynamica mensura="1" valor="0.6"/>
+    <dynamica mensura="21" valor="0.68" usque="28"/>
+    <dynamica mensura="29" valor="0.52"/>
+    <dynamica mensura="33" valor="0.54" usque="36"/>
+    <dynamica mensura="37" valor="0.6"/>
+    <pars titulus="clarinetum" instrumentum="clarinetum" lucrum="0.62" positio="-0.15" reverberatio="0.35">
+      <frustum mensura="5"><textus!>o4 c8 f8 r8 a8 g8 f8 c4 | e-8 g8 r8 b-8 a8 g8 e-4 | f8 a8 r8 >c8 d8 c8 <a4 | b-4 a8 f8 d4 r8 c8 | d8 g8 r8 b-8 a8 g8 d4 | e8 g8 r8 >c8 <b-8 g8 e4 | f4 a8 g8 f8 c8 <a8 >c8 | e4 c8 e8 g4 r4</textus></frustum>
+      <frustum mensura="13"><textus!>o4 c8 f8 r8 a8 g8 f8 c4 | e-8 g8 r8 b-8 a8 g8 e-4 | f8 a8 r8 >c8 d8 c8 <a4 | b-4 a8 f8 d4 r8 c8 | d8 g8 r8 b-8 a8 g8 d4 | e8 g8 r8 >c8 <b-8 g8 e4 | f4 a8 g8 f8 c8 <a8 >c8 | e4 c8 e8 g4 r4</textus></frustum>
+      <frustum mensura="37"><textus!>o4 c8 f8 r8 a8 g8 f8 c4 | e-8 g8 r8 b-8 a8 g8 e-4 | c8 f8 r8 a8 >c8 <a8 f4 | e4 g8 b-8 g8 e8 c4</textus></frustum>
+    </pars>
+    <pars titulus="fistula" instrumentum="fistula" lucrum="0.8" positio="0.15" reverberatio="0.45">
+      <frustum mensura="13"><textus!>o5 c2 a2 | b-2 g2 | f2 >c2 | <b-2 f2 | g2 d2 | e4 g4 b-4 >c4 | c2 <a4 f4 | e2 r2</textus></frustum>
+      <frustum mensura="21"><textus!>o5 d4. c8 <b-4 f4 | g4 >c4 e4 c4 | e4. d8 c4 <a4 | a4 >d4 f4 d4 | f4. e8 d4 <b-4 | >c4 e4 g4 e4 | e-4. d8 c4 <a4 | f#4 a4 >c4 <a4</textus></frustum>
+    </pars>
+    <pars titulus="cornu" instrumentum="cornu" lucrum="1" positio="-0.05" reverberatio="0.5">
+      <frustum mensura="29"><textus!>o5 d2 <b-4 >d4 | d-2 <b-4 >d-4 | c2 <a4 >c4 | c2 <a-4 >e-4 | f2 d-4 <a-4 | b-4. g8 >e-2 | f2 c4 <b-4 | b-4 g4 e2</textus></frustum>
+    </pars>
+    <pars titulus="ligna" instrumentum="marimba" lucrum="0.5" positio="0.35" reverberatio="0.2">
+      <comitatus figura="resultus" mensura="1" usque="29" ambitus="57..77"/>
+      <comitatus figura="scintillae" mensura="29" usque="37" ambitus="57..79"/>
+      <comitatus figura="resultus" mensura="37" usque="41" ambitus="57..77"/>
+    </pars>
+    <pars titulus="gemmae" instrumentum="glockenspiel" lucrum="0.5" positio="0.5" reverberatio="0.7">
+      <frustum mensura="2"><textus!>o6 r2 g8 b-8 >e-4 | r1 | <r2 b-8 g8 e-4</textus></frustum>
+      <comitatus figura="scintillae" mensura="21" usque="29" ambitus="79..96"/>
+    </pars>
+    <pars titulus="chordae" instrumentum="chordae" lucrum="0.6" positio="0.1" reverberatio="0.45">
+      <comitatus figura="umbra" mensura="13" usque="37" ambitus="55..76"/>
+    </pars>
+    <pars titulus="bassus" instrumentum="pizzicato" lucrum="1" reverberatio="0.15">
+      <comitatus figura="pila" mensura="1" usque="41" bassus="31..48"/>
+    </pars>
+    <pars titulus="bassus_imus" instrumentum="triangulum" lucrum="0.32">
+      <comitatus figura="pila" mensura="1" usque="41" bassus="31..48"/>
+    </pars>
+    <pars titulus="tympana" instrumentum="aether" lucrum="0.45" reverberatio="0.18">
+      <frustum mensura="5"><textus!>v95 @tympanum_grave o3 c8 @quassatio o7 v40 c8 @baculum o6 v75 c8 @quassatio o7 v40 c8 v85 @tympanum_grave o3 c8 c8 @baculum o6 v75 c8 @quassatio o7 v40 c8 | v95 @tympanum_grave o3 c8 @quassatio o7 v40 c8 @baculum o6 v75 c8 @quassatio o7 v40 c8 v85 @tympanum_grave o3 c8 c8 @baculum o6 v75 c8 @quassatio o7 v40 c8 | v95 @tympanum_grave o3 c8 @quassatio o7 v40 c8 @baculum o6 v75 c8 @quassatio o7 v40 c8 v85 @tympanum_grave o3 c8 c8 @baculum o6 v75 c8 @quassatio o7 v40 c8 | v95 @tympanum_grave o3 c8 @quassatio o7 v40 c8 @baculum o6 v75 c8 @quassatio o7 v40 c8 v85 @tympanum_grave o3 c8 @baculum o6 v60 c8 v75 c16 v60 c16 v85 c8</textus></frustum>
+      <frustum mensura="29"><textus!>v75 @tympanum_grave o3 c4 r4 r4 @baculum o6 v45 c8 c8 | v70 @tympanum_grave o3 c4 r4 r4 @baculum o6 v45 c8 c8 | v70 @tympanum_grave o3 c4 r4 r4 @baculum o6 v45 c8 c8 | v70 @tympanum_grave o3 c4 r4 r4 @baculum o6 v45 c8 c8 | v80 @tympanum_grave o3 c4 @quassatio o7 v40 c8 c8 v75 @tympanum_grave o3 c4 @quassatio o7 v40 c8 c8 | v80 @tympanum_grave o3 c4 @quassatio o7 v45 c8 c8 v75 @tympanum_grave o3 c4 @quassatio o7 v45 c8 c8 | v85 @tympanum_grave o3 c4 v65 c4 v80 c4 v65 c4 | @laqueus o6 v45 c8 v52 c8 v60 c8 v66 c8 v72 c8 v80 c8 v88 c8 v96 c8</textus></frustum>
+    </pars>
+  </carmen>
+
+  <carmen titulus="vorago" stylus="popularis" tempus="112" metrum="4/4" clavis="b minor">
+    <reverberatio aula="0.6" mollities="0.5" latitudo="1" lucrum="0.28"/>
+    <figura titulus="digiti" textus="v95 B:8 r:8 v75 Q:8 r:8 v90 B:8 r:8 v75 Q:8 v60 B:8"/>
+    <figura titulus="furtum" textus="r:4 v75 [1 2 3]:8 r:8 r:4 v80 [1 2 3]:8 v55 [1 2 3]:8"/>
+    <figura titulus="lapsus" textus="v85 5:16 v60 4 3 2 v75 4:16 v55 3 2 1 v80 5:16 v60 4 3 2 v70 4:16 v55 3 2 1"/>
+    <figura titulus="umbra" textus="v85 [1 2 3]:1"/>
+    <sectio titulus="pulsus" mensura="5" usque="9"/>
+    <acorda mensura="1" textus="Bm | Bm | C/B | Bm | Bm | Bm | C | Bm | G7 | F#7 | Bm | F#7 | Bm | Bm | C | Bm | G7 | F#7 | Bm | F#7 | D | A7/C# | D7/C | G/B | Gm/Bb | D/A | E7/G# | A7 | Bm | Bbm | Am | G#m | G | F#7 | F#dim7 | F#7 | Bm | C/B | Bm | F#7"/>
+    <repetitio sectio="pulsus" mensura="9" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="13" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="17" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="21" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="25" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="37" partes="tympana"/>
+    <dynamica mensura="1" valor="0.55"/>
+    <dynamica mensura="13" valor="0.62"/>
+    <dynamica mensura="21" valor="0.66" usque="28"/>
+    <dynamica mensura="29" valor="0.6"/>
+    <dynamica mensura="36" valor="0.68" usque="37"/>
+    <dynamica mensura="37" valor="0.56"/>
+    <pars titulus="clarinetum" instrumentum="clarinetum" lucrum="0.7" positio="-0.15" reverberatio="0.35">
+      <frustum mensura="5"><textus!>o3 b8 r8 b8 >d8 f#4 r4 | f8 f#8 d8 <b8 r8 >c#8 d8 r8 | e8 r8 e8 g8 >c4 r4 | <b8 a#8 b8 f#8 d4 r4 | g8 r8 g8 b8 >d8 c8 <b8 g8 | a#8 r8 a#8 g8 f#8 e8 c#4 | d8 c#8 <b8 >d8 f#8 d8 <b8 r8 | a#8 >c#8 e8 c#8 <a#4 r4</textus></frustum>
+      <frustum mensura="13"><textus!>o3 b8 r8 b8 >d8 f#4 r4 | f8 f#8 d8 <b8 r8 >c#8 d8 r8 | e8 r8 e8 g8 >c4 r4 | <b8 a#8 b8 f#8 d4 r4 | g8 r8 g8 b8 >d8 c8 <b8 g8 | a#8 r8 a#8 g8 f#8 e8 c#4 | d8 c#8 <b8 >d8 f#8 d8 <b8 r8 | a#8 >c#8 e8 c#8 <a#4 r4</textus></frustum>
+      <frustum mensura="37"><textus!>o3 b8 r8 b8 >d8 f#4 r4 | g8 r8 g8 e8 c4 r4 | f8 f#8 d8 <b8 r4 f#4 | a#4 r4 >c#4 r4</textus></frustum>
+    </pars>
+    <pars titulus="ossa" instrumentum="marimba" lucrum="0.6" positio="0.3" reverberatio="0.2">
+      <frustum mensura="13"><textus!>o4 b8 r8 b8 >d8 f#4 r4 | f8 f#8 d8 <b8 r8 >c#8 d8 r8 | e8 r8 e8 g8 >c4 r4 | <b8 a#8 b8 f#8 d4 r4 | g8 r8 g8 b8 >d8 c8 <b8 g8 | a#8 r8 a#8 g8 f#8 e8 c#4 | d8 c#8 <b8 >d8 f#8 d8 <b8 r8 | a#8 >c#8 e8 c#8 <a#4 r4</textus></frustum>
+      <comitatus figura="lapsus" mensura="29" usque="37" ambitus="59..83"/>
+    </pars>
+    <pars titulus="fistula" instrumentum="fistula" lucrum="0.8" positio="0.1" reverberatio="0.45">
+      <frustum mensura="21"><textus!>o5 f#2 a4 f#4 | e2 g4 e4 | d2 f#4 a4 | b2 g4 d4 | b-2 g4 d4 | a2 f#4 d4 | g#2 e4 <b4 | >c#4 e4 g4 e4</textus></frustum>
+    </pars>
+    <pars titulus="cornu" instrumentum="cornu" lucrum="0.8" positio="-0.1" reverberatio="0.45">
+      <frustum mensura="29"><textus!>o4 f#2 d2 | f2 d-2 | e2 c2 | d#2 <b2 | >d2 <b2 | >c#2 <a#2 | >c2 <a2 | >c#4 e4 f#4 a#4</textus></frustum>
+    </pars>
+    <pars titulus="furtum" instrumentum="pizzicato" lucrum="0.6" positio="0.35" reverberatio="0.25">
+      <comitatus figura="furtum" mensura="1" usque="29" ambitus="55..76"/>
+      <comitatus figura="furtum" mensura="37" usque="41" ambitus="55..76"/>
+    </pars>
+    <pars titulus="chordae" instrumentum="chordae" lucrum="0.65" positio="0.15" reverberatio="0.45">
+      <comitatus figura="umbra" mensura="13" usque="37" ambitus="54..75"/>
+    </pars>
+    <pars titulus="gemmae" instrumentum="glockenspiel" lucrum="0.55" positio="0.5" reverberatio="0.8">
+      <frustum mensura="2"><textus!>o6 r2 r8 f#8 d8 <b8 | r1 | r2 r8 >d8 c#8 <b8</textus></frustum>
+      <frustum mensura="8"><textus!>o6 r2 r8 f#8 d8 <b8 | r1 | r1 | r1 | r2 r8 >e8 c#8 <a#8</textus></frustum>
+    </pars>
+    <pars titulus="bassus" instrumentum="pizzicato" lucrum="1" reverberatio="0.15">
+      <comitatus figura="digiti" mensura="1" usque="41" bassus="31..47"/>
+    </pars>
+    <pars titulus="bassus_imus" instrumentum="triangulum" lucrum="0.34">
+      <comitatus figura="digiti" mensura="1" usque="41" bassus="31..47"/>
+    </pars>
+    <pars titulus="tympana" instrumentum="aether" lucrum="0.45" reverberatio="0.2">
+      <frustum mensura="5"><textus!>v90 @tympanum_grave o3 c8 r8 @baculum o6 v60 c8 @quassatio o7 v35 c8 v80 @tympanum_grave o3 c8 r8 @baculum o6 v60 c8 @quassatio o7 v35 c8 | v90 @tympanum_grave o3 c8 r8 @baculum o6 v60 c8 @quassatio o7 v35 c8 v80 @tympanum_grave o3 c8 r8 @baculum o6 v60 c8 @quassatio o7 v35 c8 | v90 @tympanum_grave o3 c8 r8 @baculum o6 v60 c8 @quassatio o7 v35 c8 v80 @tympanum_grave o3 c8 r8 @baculum o6 v60 c8 @quassatio o7 v35 c8 | v90 @tympanum_grave o3 c8 r8 @baculum o6 v60 c8 @quassatio o7 v35 c8 v80 @tympanum_grave o3 g8 e8 c8 @baculum o6 v70 c8</textus></frustum>
+      <frustum mensura="29"><textus!>v95 @tympanum_grave o3 c4 v60 c4 v80 c4 v60 c4 | v95 @tympanum_grave o3 c4 v60 c4 v80 c4 v60 c4 | v95 @tympanum_grave o3 c4 v60 c4 v80 c4 v60 c4 | v95 @tympanum_grave o3 c4 v60 c4 v80 c4 v60 c4 | v95 @tympanum_grave o3 c4 v65 c4 v85 c4 v65 c4 | v95 @tympanum_grave o3 c4 v65 c4 v85 c4 v65 c4 | v95 @tympanum_grave o3 c4 v65 c4 v85 c4 v65 c4 | @laqueus o6 v40 c8 v48 c8 v56 c8 v64 c8 v72 c8 v80 c8 v88 c8 v96 c8</textus></frustum>
+    </pars>
+  </carmen>
+
+  <carmen titulus="circus" stylus="popularis" tempus="168" metrum="4/4" clavis="e maior">
+    <reverberatio aula="0.4" mollities="0.45" latitudo="1" lucrum="0.18"/>
+    <figura titulus="machina" textus="v100 B:8 v70 B v80 B v70 B v90 Q v70 B v85 Q v70 B"/>
+    <figura titulus="pistilli" textus="v85 [1 2 3]:8 r:8 v60 [1 2 3]:8 v80 [1 2 3]:8 r:8 v60 [1 2 3]:8 v80 [1 2 3]:8 r:8"/>
+    <figura titulus="rotae" textus="v80 1:8 v60 2 v70 3 v60 2 v75 4 v60 3 v70 2 v60 3"/>
+    <figura titulus="umbra" textus="v85 [1 2 3]:1"/>
+    <sectio titulus="pulsus" mensura="5" usque="9"/>
+    <acorda mensura="1" textus="E | D/E | E | D/E | E | E | D | A | E | E | C | D | E | E | D | A | E | E | C | D | A | B | G#m | C#m | A | B | E | E7 | A | B | G#m | C#m | F | G | B7sus4 | B7 | C | D | E | E | C | D | B7sus4 | B7 | E | D/E | E | B7"/>
+    <repetitio sectio="pulsus" mensura="1" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="9" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="13" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="17" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="21" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="25" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="29" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="33" partes="tympana"/>
+    <repetitio sectio="pulsus" mensura="45" partes="tympana"/>
+    <dynamica mensura="1" valor="0.62"/>
+    <dynamica mensura="21" valor="0.68" usque="36"/>
+    <dynamica mensura="37" valor="0.58"/>
+    <dynamica mensura="43" valor="0.66" usque="45"/>
+    <dynamica mensura="45" valor="0.62"/>
+    <pars titulus="dux" instrumentum="cornu" lucrum="0.95" positio="-0.1" reverberatio="0.25">
+      <frustum mensura="5"><textus!>o4 e8 g#8 b8 b8 r8 a8 g#8 a8 | b4 g#8 e8 r8 f#8 g#8 b8 | a4. f#8 d4 f#8 a8 | >c#4 <b8 a8 r8 e8 f#8 g#8 | e8 g#8 b8 b8 r8 a8 g#8 a8 | b4 >e4 d8 <b8 g#8 b8 | >c4. <g8 e4 g8 >c8 | d4 <a4 f#8 a8 >d4</textus></frustum>
+      <frustum mensura="13"><textus!>o4 e8 g#8 b8 b8 r8 a8 g#8 a8 | b4 g#8 e8 r8 f#8 g#8 b8 | a4. f#8 d4 f#8 a8 | >c#4 <b8 a8 r8 e8 f#8 g#8 | e8 g#8 b8 b8 r8 a8 g#8 a8 | b4 >e4 d8 <b8 g#8 b8 | >c4. <g8 e4 g8 >c8 | d4 <a4 f#8 a8 >d4</textus></frustum>
+      <frustum mensura="37"><textus!>o4 g4 g8 g8 >c4 <g4 | a4 a8 a8 >d4 <a4 | b2. g#4 | e2 r2 | g4 g8 g8 >c4 e4 | d4 <a8 a8 >d4 <a4 | >e2 <b2 | >d#2 <f#2 | e8 g#8 b8 b8 r4 b4 | a8 f#8 d8 d8 r4 d4 | e8 g#8 b8 b8 r4 >e4 | d#4 <b4 a4 f#4</textus></frustum>
+    </pars>
+    <pars titulus="fistula" instrumentum="fistula" lucrum="0.75" positio="0.15" reverberatio="0.3">
+      <frustum mensura="13"><textus!>o5 e8 g#8 b8 b8 r8 a8 g#8 a8 | b4 g#8 e8 r8 f#8 g#8 b8 | a4. f#8 d4 f#8 a8 | >c#4 <b8 a8 r8 e8 f#8 g#8 | e8 g#8 b8 b8 r8 a8 g#8 a8 | b4 >e4 d8 <b8 g#8 b8 | >c4. <g8 e4 g8 >c8 | d4 <a4 f#8 a8 >d4</textus></frustum>
+    </pars>
+    <pars titulus="chordae" instrumentum="chordae" lucrum="0.95" positio="0.05" reverberatio="0.35">
+      <frustum mensura="21"><textus!>o5 c#4. <b8 a4 >c#4 | d#4. c#8 <b4 >d#4 | d#4. <b8 g#4 b4 | >c#2 e4 c#4 | e4. c#8 <a4 >c#4 | f#4. d#8 <b4 >d#4 | g#4. f#8 e4 <b4 | >d4 <b4 g#4 b4 | >c#4. <b8 a4 >c#4 | d#4. c#8 <b4 >d#4 | d#4. <b8 g#4 b4 | >c#2 e4 c#4 | c4. <a8 f4 a4 | b4. g8 d4 g4 | e4 f#4 b4 >e4 | d#2 <b4 r4</textus></frustum>
+      <comitatus figura="umbra" mensura="37" usque="45" ambitus="55..76"/>
+    </pars>
+    <pars titulus="clarinetum" instrumentum="clarinetum" lucrum="0.6" positio="-0.2" reverberatio="0.25">
+      <frustum mensura="21"><textus!>o4 c#4. <b8 a4 >c#4 | d#4. c#8 <b4 >d#4 | d#4. <b8 g#4 b4 | >c#2 e4 c#4 | e4. c#8 <a4 >c#4 | f#4. d#8 <b4 >d#4 | g#4. f#8 e4 <b4 | >d4 <b4 g#4 b4 | >c#4. <b8 a4 >c#4 | d#4. c#8 <b4 >d#4 | d#4. <b8 g#4 b4 | >c#2 e4 c#4 | c4. <a8 f4 a4 | b4. g8 d4 g4 | e4 f#4 b4 >e4 | d#2 <b4 r4</textus></frustum>
+    </pars>
+    <pars titulus="pistilli" instrumentum="piano_electricum" lucrum="0.32" positio="0.3" reverberatio="0.15">
+      <comitatus figura="pistilli" mensura="1" usque="49" ambitus="54..75"/>
+    </pars>
+    <pars titulus="rotae" instrumentum="marimba" lucrum="0.6" positio="-0.4" reverberatio="0.15">
+      <comitatus figura="rotae" mensura="1" usque="5" ambitus="60..81"/>
+      <comitatus figura="rotae" mensura="21" usque="49" ambitus="60..81"/>
+    </pars>
+    <pars titulus="gemmae" instrumentum="glockenspiel" lucrum="0.45" positio="0.45" reverberatio="0.5">
+      <comitatus figura="rotae" mensura="29" usque="37" ambitus="79..96"/>
+    </pars>
+    <pars titulus="bassus" instrumentum="pizzicato" lucrum="1" reverberatio="0.1">
+      <comitatus figura="machina" mensura="1" usque="49" bassus="31..47"/>
+    </pars>
+    <pars titulus="bassus_imus" instrumentum="triangulum" lucrum="0.36">
+      <comitatus figura="machina" mensura="1" usque="49" bassus="31..47"/>
+    </pars>
+    <pars titulus="tympana" instrumentum="aether" lucrum="0.6" reverberatio="0.12">
+      <frustum mensura="5"><textus!>v100 @tympanum_grave o3 c8 @quassatio o7 v45 c8 @laqueus o6 v88 c8 @quassatio o7 v45 c8 v95 @tympanum_grave o3 c8 c8 @laqueus o6 v88 c8 @quassatio o7 v45 c8 | v100 @tympanum_grave o3 c8 @quassatio o7 v45 c8 @laqueus o6 v88 c8 @quassatio o7 v45 c8 v95 @tympanum_grave o3 c8 c8 @laqueus o6 v88 c8 @quassatio o7 v45 c8 | v100 @tympanum_grave o3 c8 @quassatio o7 v45 c8 @laqueus o6 v88 c8 @quassatio o7 v45 c8 v95 @tympanum_grave o3 c8 c8 @laqueus o6 v88 c8 @quassatio o7 v45 c8 | v100 @tympanum_grave o3 c8 @quassatio o7 v45 c8 @laqueus o6 v88 c8 @quassatio o7 v45 c8 v95 @tympanum_grave o3 c8 @laqueus o6 v65 c8 v80 c16 v70 c16 v95 c8</textus></frustum>
+      <frustum mensura="37"><textus!>v95 @tympanum_grave o3 c4 @quassatio o7 v45 c8 c8 v85 @tympanum_grave o3 c4 @quassatio o7 v45 c8 c8 | v95 @tympanum_grave o3 c4 @quassatio o7 v45 c8 c8 v85 @tympanum_grave o3 c4 @quassatio o7 v45 c8 c8 | v95 @tympanum_grave o3 c4 @quassatio o7 v45 c8 c8 v85 @tympanum_grave o3 c4 @quassatio o7 v45 c8 c8 | v95 @tympanum_grave o3 c4 @quassatio o7 v45 c8 c8 v85 @tympanum_grave o3 c4 @laqueus o6 v55 c8 v70 c8 | v95 @tympanum_grave o3 c4 @quassatio o7 v45 c8 c8 v85 @tympanum_grave o3 c4 @quassatio o7 v45 c8 c8 | v95 @tympanum_grave o3 c4 @quassatio o7 v45 c8 c8 v85 @tympanum_grave o3 c4 @quassatio o7 v45 c8 c8 | v95 @tympanum_grave o3 c4 v80 c4 v90 c4 v80 c4 | @laqueus o6 v50 c8 v56 c8 v62 c8 v68 c8 v74 c8 v82 c8 v90 c8 v98 c8</textus></frustum>
     </pars>
   </carmen>
 </carmina>

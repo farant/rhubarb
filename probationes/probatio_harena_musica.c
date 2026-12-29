@@ -5,7 +5,9 @@
 #include "credo.h"
 #include "gigas_mores.h"
 #include "harena_descensus.h"
+#include "harena_circus.h"
 #include "harena_hypogeum.h"
+#include "harena_vorago.h"
 #include "harena_musica.h"
 #include "pugna_mores.h"
 #include <string.h>
@@ -114,16 +116,62 @@ _sectio_sola (
             == HARENA_MUSICAE_TRANSITUS);
     }
 
-    CREDO_GRADUS("bellum suum, carrus fodinam, foramen silentium");
+    CREDO_GRADUS("bellum suum, carrus fodinam");
     l->d.in_bello = VERUM;
     _in_libro(c, &liber, harena_musica_carmen(&l->d));
     l->d.in_bello = FALSUM;
     l->d.in_carro = VERUM;
     CREDO_VERUM(strcmp(harena_musica_carmen(&l->d), "fodina")
         == ZEPHYRUM);
-    l->d.in_carro     = FALSUM;
-    l->d.in_voragine  = VERUM;
+}
+
+/* carmen locum totum tenet, aut partem eius */
+interior vacuum
+_sectio_alia (
+    CredoContextus* c)
+{
+           Carmina liber;
+    CarminisVitium vitium;
+             Ludus* l;
+
+    CREDO_NECESSE(carmina_ordinaria(c->piscina, &liber, &vitium));
+    l = _ludum_parare(c, I);
+
+    CREDO_GRADUS("solum a latere");
+    l->d.in_saltu = VERUM;
+    _in_libro(c, &liber, harena_musica_carmen(&l->d));
+    CREDO_VERUM(strcmp(harena_musica_carmen(&l->d), "saltus")
+        == ZEPHYRUM);
+    l->d.in_saltu = FALSUM;
+
+    CREDO_GRADUS("vorago: donec foramen clauditur");
+    l->d.in_voragine     = VERUM;
+    l->d.vorago->phasis  = HARENA_VORAGO_MENSA;
+    _in_libro(c, &liber, harena_musica_carmen(&l->d));
+    l->d.vorago->phasis = HARENA_VORAGO_AULA;
+    CREDO_VERUM(strcmp(harena_musica_carmen(&l->d), "vorago")
+        == ZEPHYRUM);
+    CREDO_VERUM(harena_musica_transitus(&l->d)
+        == HARENA_MUSICAE_TRANSITUS);
+    l->d.vorago->phasis = HARENA_VORAGO_FINIS;
     CREDO_NIHIL(harena_musica_carmen(&l->d));
+    CREDO_VERUM(harena_musica_transitus(&l->d)
+        == HARENA_MUSICAE_TRANSITUS_VICTIS);
+    l->d.in_voragine = FALSUM;
+
+    CREDO_GRADUS("circus: a signo ad metam");
+    l->d.in_circo        = VERUM;
+    l->d.circus->finis   = ZEPHYRUM;
+    l->d.circus->passus  = HARENA_CIRCI_PRAELUDIUM - I;
+    CREDO_NIHIL(harena_musica_carmen(&l->d));
+    l->d.circus->passus = HARENA_CIRCI_PRAELUDIUM;
+    _in_libro(c, &liber, harena_musica_carmen(&l->d));
+    CREDO_VERUM(strcmp(harena_musica_carmen(&l->d), "circus")
+        == ZEPHYRUM);
+    l->d.circus->finis = I;
+    CREDO_NIHIL(harena_musica_carmen(&l->d));
+    CREDO_VERUM(harena_musica_transitus(&l->d)
+        == HARENA_MUSICAE_TRANSITUS_VICTIS);
 }
 
 /* solum @profunditas aulam habet: custos eius carmen reddit */
@@ -194,6 +242,7 @@ _sectio_custos (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "sola", _sectio_sola, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "alia", _sectio_alia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "custos", _sectio_custos, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
