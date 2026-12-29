@@ -135,10 +135,12 @@ _sectio_figurae (
 }
 
 /* radius ex oculo per ostium: quot triangula inter z I et procul
- * punctum (0, y) tegant (os apertum: nullum) */
+ * punctum (x, y) tegant (os apertum: nullum). alae clausae in x 0
+ * marginem communem habent: x ergo iuxta, non in ipsa commissura */
 interior i32
 _tegentia (
     constans Statua* s,
+                f32  x,
                 f32  y)
 {
     i32 numerus = ZEPHYRUM;
@@ -150,11 +152,11 @@ _tegentia (
          constans f32* b = s->positiones + s->indices[k + I] * III;
          constans f32* d = s->positiones + s->indices[k + II] * III;
                   f32  e = (b[ZEPHYRUM] - a[ZEPHYRUM]) * (y - a[I])
-                      - (b[I] - a[I]) * (0.0f - a[ZEPHYRUM]);
+                      - (b[I] - a[I]) * (x - a[ZEPHYRUM]);
                   f32 g = (d[ZEPHYRUM] - b[ZEPHYRUM]) * (y - b[I])
-                      - (d[I] - b[I]) * (0.0f - b[ZEPHYRUM]);
+                      - (d[I] - b[I]) * (x - b[ZEPHYRUM]);
                   f32 h = (a[ZEPHYRUM] - d[ZEPHYRUM]) * (y - d[I])
-                      - (a[I] - d[I]) * (0.0f - d[ZEPHYRUM]);
+                      - (a[I] - d[I]) * (x - d[ZEPHYRUM]);
 
         si (   a[II] > 0.8f && b[II] > 0.8f && d[II] > 0.8f
             && (   (e > 0.0f && g > 0.0f && h > 0.0f)
@@ -172,6 +174,7 @@ _sectio_ostium (
 {
            Piscina* piscina = _piscina();
     GenitorPetitio  p;
+            Statua* s;
                s32  forma;
 
     (vacuum)c;
@@ -189,11 +192,13 @@ _sectio_ostium (
         _ponere(&p, "altitudo", 3.0f);
         _ponere(&p, "attritus", 0.0f);
         _ponere(&p, "apertura", 1.0f);
-        CREDO_AEQUALIS_I32 (_tegentia(_gignere(&p, piscina), 0.83f),
-            ZEPHYRUM);
+        s = _gignere(&p, piscina);
+        CREDO_AEQUALIS_I32 (_tegentia(s, -0.02f, 0.83f), ZEPHYRUM);
+        CREDO_AEQUALIS_I32 (_tegentia(s, 0.02f, 0.83f), ZEPHYRUM);
         _ponere(&p, "apertura", 0.0f);
-        CREDO_VERUM (_tegentia(_gignere(&p, piscina), 0.83f)
-            > ZEPHYRUM);
+        s = _gignere(&p, piscina);
+        CREDO_MAIOR_I32 (_tegentia(s, -0.02f, 0.83f), ZEPHYRUM);
+        CREDO_MAIOR_I32 (_tegentia(s, 0.02f, 0.83f), ZEPHYRUM);
     }
     piscina_destruere(piscina);
 }
