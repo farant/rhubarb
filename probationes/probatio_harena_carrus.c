@@ -205,6 +205,43 @@ _sectio_altitudo_saltus (
     CREDO_VERUM(summa[IV] == summa[III]);
 }
 
+/* post finem ferri saltus paulum adhuc licet, sed semel solum */
+interior vacuum
+_sectio_mora (
+    CredoContextus* c)
+{
+    HarenaCarrusCampus campus;
+                   i32 post;
+
+    (vacuum)c;
+    memset(&campus, ZEPHYRUM, magnitudo(campus));
+    campus.tractuum            = I;
+    campus.tractus[0].x_finis  = 10.0f;
+    campus.celeritas           = 9.0f;
+    per (post = I; post < XV; post++)
+    {
+        HarenaCarrusCorpus corpus;
+                       i32 extra   = ZEPHYRUM;
+                       i32 saltus  = ZEPHYRUM;
+                       i32 n;
+
+        CREDO_VERUM(harena_carrus_corpus_ponere(&campus, 2.0f,
+            &corpus));
+        per (n = ZEPHYRUM; n < CC && extra < XXX; n++)
+        {
+            /* bulla bis pressa: alter saltus numquam datur */
+            i32 vexilla = harena_carrus_corpus_gradi(&campus, &corpus,
+                extra == post || extra == post + III, FALSUM, 1.0f);
+
+            saltus  += vexilla & HARENA_CARRUS_SALUIT ? I : ZEPHYRUM;
+            extra   += corpus.in_ferro ? ZEPHYRUM : I;
+        }
+        CREDO_AEQUALIS_I32(extra, XXX);
+        /* VIII gradus post discessum: 0.13 s */
+        CREDO_AEQUALIS_I32(saltus, post <= VIII ? I : ZEPHYRUM);
+    }
+}
+
 /* clivus: sursum tardius, deorsum citius. Deorsum saltus super locum
  * suum tam altus est quam in plano, sursum super ferrum */
 interior vacuum
@@ -640,6 +677,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "semen", _sectio_semen_idem, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fracta", _sectio_via_fracta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "altitudo", _sectio_altitudo_saltus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "mora", _sectio_mora, NIHIL, NIHIL, NIHIL, NIHIL },
     { "clivus", _sectio_clivus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "impetus", _sectio_impetus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "oculus", _sectio_oculus, NIHIL, NIHIL, NIHIL, NIHIL },

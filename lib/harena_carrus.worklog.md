@@ -117,3 +117,27 @@ Fran chose version 1, the soft wooden thud (2026-12-29). It is the default; 2 an
 - Beams had planks up to 3.4 and hid the cart when the camera passed; now
   2.4, and jumps in a stretch are capped below that.
 - Straight there: `bin/harena -semitae`.
+
+## 2026-12-29 - longer grace after the end of the rails (Fran: "a little more tolerance for coyote time")
+
+Compared with https://learning-minecart.netlify.app/ (read only, nothing
+copied). Its numbers depend on the display: it steps per frame, and as read
+its loop is started three times, so 180 steps/s at 60 Hz.
+
+| | theirs (60 Hz) | ours |
+|---|---|---|
+| speed, carts/s | 6.6 | 4.4 to 5.5 on the flat |
+| last jump | when the whole cart is off the track, 0.076 s after its middle | was 0.07 to 0.08 s after the middle, now 0.13 to 0.15 |
+| press before landing | not kept | kept 0.12 s |
+| jump, short press | 0.8 cart, 0.2 s | 0.8 cart, 0.5 s |
+| jump, full press | 3.6 carts, 0.6 s | 2.3 carts, 1.2 s |
+| landing | any part of the cart, up to 0.2 cart too low | middle of the cart, up to 0.3 cart too low |
+
+- Their cart stays level until its rear is off; ours starts to drop when
+  the middle passes the edge. The back wheels (0.58 behind the middle) leave
+  after about 0.06 s, so the old grace (`MORA` 5) ended just as they did.
+- `MORA` is now 9. Measured on 120 tracks (floors 1 to 13, 2155 gaps):
+  at every step of the grace some length of press still crosses the gap,
+  with 5, 7, 9 and 11 alike, and the generated tracks are identical, since
+  the robot never uses the grace.
+- Not changed: their landing is more generous (the front corner is enough).
