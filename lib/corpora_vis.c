@@ -135,10 +135,11 @@ _metam_temptare (
       constans CorporaMeta* m,
           CorporaVisTactus* t)
 {
-    StereometriaVector u   = stereometria_subtrahere(m->b, m->a);
-    StereometriaVector o   = stereometria_subtrahere(v->locus, m->a);
-                   f32 quadratum  = stereometria_productum(u, u);
-                   f32 s = quadratum > 0.0f ? stereometria_productum(o, u)
+    StereometriaVector u = stereometria_subtrahere(m->b, m->a);
+    StereometriaVector o = stereometria_subtrahere(v->locus, m->a);
+                   f32 quadratum = stereometria_productum(u, u);
+                   f32 s = quadratum > 0.0f ? stereometria_productum(o,
+                       u)
                        / quadratum : 0.0f;
     StereometriaVector medium;
     StereometriaVector d;

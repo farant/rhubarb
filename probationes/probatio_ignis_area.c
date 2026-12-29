@@ -99,7 +99,7 @@ _sectio_muri (
     memset(&v, ZEPHYRUM, magnitudo(v));
     CREDO_VERUM (ignis_aream_creare(area, piscina));
     area->personae[IGNIS_AREAE_METAE - I].vx  = -300.0f;
-    v.z                                      = -1.0f;
+    v.z                                       = -1.0f;
     per (k = ZEPHYRUM; k < CCC; k++)
     {
         ignis_aream_gradi(area, &v);

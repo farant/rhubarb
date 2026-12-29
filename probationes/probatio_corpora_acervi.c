@@ -64,12 +64,12 @@ _acervum_agere (
 {
              Piscina* piscina = piscina_generare_dynamicum(
                  "corpora_acervi", 1048576u);
-       CorporaMundus* mundus = corpora_creare(piscina, NIHIL, mores);
-    CorporaSoliMores  solum  = corpora_solum_ordinarium();
+       CorporaMundus* mundus  = corpora_creare(piscina, NIHIL, mores);
+    CorporaSoliMores  solum   = corpora_solum_ordinarium();
      CorporaConvexum  convexum;
         CorporaForma  forma;
     CorporaManubrium  corpora[PLURIMI];
-     CorporaNumeri  numeri;
+       CorporaNumeri  numeri;
              Acervus  a;
                  f32  prior = 0.0f;
                  i32  k;
@@ -100,14 +100,14 @@ _acervum_agere (
             corpora[k]).positio;
                        f32 d = p.x * p.x + p.z * p.z;
 
-        a.declinat   = d > a.declinat ? d : a.declinat;
+        a.declinat  = d > a.declinat ? d : a.declinat;
         a.inversi   += p.y > prior ? ZEPHYRUM : I;
-        a.subsidit   = CRASSITUDO * ((f32)k + 0.5f) - p.y;
-        prior        = p.y;
+        a.subsidit  = CRASSITUDO * ((f32)k + 0.5f) - p.y;
+        prior       = p.y;
     }
     corpora_numeri(mundus, &numeri);
-    a.vigilantia = numeri.vigilantia;
-    a.digestum = corpora_digestum(mundus);
+    a.vigilantia  = numeri.vigilantia;
+    a.digestum    = corpora_digestum(mundus);
     piscina_destruere(piscina);
     redde a;
 }
@@ -119,11 +119,11 @@ _iudicare (
                    i32  numerus,
                    i32  digestum)
 {
-    CorporaMores  ordinarii  = corpora_mores_ordinarii();
-    CorporaMores  minuti     = corpora_mores_minuti();
-             f32  limes      = PER_SUPERFICIEM * (f32)numerus;
-         Acervus  a = _acervum_agere(&minuti, radius, numerus);
-         Acervus  b = _acervum_agere(&ordinarii, radius, numerus);
+    CorporaMores ordinarii = corpora_mores_ordinarii();
+    CorporaMores minuti = corpora_mores_minuti();
+             f32 limes = PER_SUPERFICIEM * (f32)numerus;
+         Acervus a = _acervum_agere(&minuti, radius, numerus);
+         Acervus b = _acervum_agere(&ordinarii, radius, numerus);
 
     imprimere("\n    %s: minuti %.1f mm (limes %.0f), ordinarii %.1f"
         " mm, digestum 0x%08Xu\n", titulus, (f64)a.subsidit * 1000.0,

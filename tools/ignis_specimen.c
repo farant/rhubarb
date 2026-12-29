@@ -445,9 +445,10 @@ _personas_locare (
     per (k = ZEPHYRUM; k < IGNIS_AREAE_METAE; k++)
     {
         constans IgnisPersona* p = &c->area.personae[k];
-        StereometriaQuaternio q;
-        constans Figura* f = k == LUSOR ? &c->lusor : &c->straminea;
+        StereometriaQuaternio  q;
+              constans Figura* f;
 
+        f = k == LUSOR ? &c->lusor : &c->straminea;
         q = stereometria_quaternio_identitas();
         si (k == LUSOR)
         {

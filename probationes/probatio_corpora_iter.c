@@ -228,7 +228,7 @@ _sectio_linea_iudex (
         (vacuum)_addere_formam(&t, CORPORA_FIXUM, situs, forma);
         per (i = ZEPHYRUM; i <= PASSUS; i++)
         {
-            f32 q = (f32)i / (f32)PASSUS;
+                           f32 q = (f32)i / (f32)PASSUS;
             StereometriaVector p;
             StereometriaVector locus = _v(a.x + (b.x - a.x) * q,
                 a.y + (b.y - a.y) * q, a.z + (b.z - a.z) * q);
@@ -409,9 +409,11 @@ _sectio_iter_iudex (
         si (inventa)
         {
             StereometriaVector p;
-            i32 ictum = o.corpus.index;
-            f32 d = corpora_proximum(&formae[ictum], &situs[ictum], o.centrum,
-                1.0f, &p);
+                           i32 ictum = o.corpus.index;
+                           f32 d;
+
+            d = corpora_proximum(&formae[ictum], &situs[ictum],
+                o.centrum, 1.0f, &p);
 
             /* ibi vere tangit */
             si (d < iter.radius - 0.003f || d > iter.radius + 0.003f)

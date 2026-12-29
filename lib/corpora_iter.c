@@ -120,13 +120,14 @@ _linea_capsulam (
           StereometriaVector  d,
        constans CorporaForma* f)
 {
-    StereometriaVector u   = _subtrahere(f->b, f->a);
-    StereometriaVector o   = _subtrahere(a, f->a);
+    StereometriaVector u          = _subtrahere(f->b, f->a);
+    StereometriaVector o          = _subtrahere(a, f->a);
                    f32 quadratum  = _productum(u, u);
-                   f32 d_in_u  = _productum(d, u);
-                   f32 o_in_u  = _productum(o, u);
-                   f32 rr  = f->radius * f->radius;
-                   f32 t   = quadratum > 0.0f ? o_in_u / quadratum : 0.0f;
+                   f32 d_in_u     = _productum(d, u);
+                   f32 o_in_u     = _productum(o, u);
+                   f32 rr         = f->radius * f->radius;
+                   f32 t = quadratum > 0.0f ? o_in_u
+                       / quadratum : 0.0f;
                    f32 p;
                    f32 q;
                    f32 s;
@@ -151,7 +152,8 @@ _linea_capsulam (
     /* latus cylindri */
     p = _productum(d, d) - d_in_u * d_in_u / quadratum;
     q = _productum(o, d) - o_in_u * d_in_u / quadratum;
-    s = q * q - p * (_productum(o, o) - o_in_u * o_in_u / quadratum - rr);
+    s = q * q - p * (_productum(o, o) - o_in_u * o_in_u / quadratum
+        - rr);
     si (!(p > 0.0f) || !(s > 0.0f))
     {
         redde FALSUM;
