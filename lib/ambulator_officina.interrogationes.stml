@@ -1,0 +1,28 @@
+<interrogationes unitas="ambulator_officina">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add the parameter panel and project menu to a game?
+    <responsum symbolum="ambulator_officina_initiare">Call
+      ambulator_officina_initiare with an AmbulatorOfficinaHospes that
+      gives it a clock, a log, a way to free a statue on the graphics
+      card and a way back to the terrain. Then send it every event and
+      call ambulator_officina_curare once a frame.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I open a preview world at start?
+    <responsum symbolum="ambulator_officina_parare">Fill an
+      AmbulatorOfficinaPraecepta with the generator's name, a seed and a
+      season, and optionally the name of a recipe
+      sheet.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>which keys does the workshop panel take away from the player?
+    <responsum symbolum="ambulator_officina_clavis">Tab always. While
+      the panel or the menu is open also the arrows, Enter, Backspace,
+      Escape and a few letters. The function returns VERUM for a key it
+      used, and the player then stands still.</responsum>
+  </interrogatio>
+
+</interrogationes>

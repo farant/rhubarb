@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Castle ruin workbench</title>
+<meta name="claude:search" content="A 3D workbench that generates ruined castles from a seed, on a knoll, spur, crag or lake shore. A solver places its hall, well, stables and chapel. You slide a castle through sixteen generations of decay and overgrowth, set the weather, stone robbing and collapse it suffers, pick stone, bands and season, and compare twelve seeds side by side. Plum panel beside a hill with ruined round towers. Also: procedural castle generator, ruin simulator, three.js tower builder.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze:wght@600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#38243f;--deep:#2a1a30;--ink:#f6eef2;--soft:#cdb8cb;--line:#5d4465;--hot:#d9e06b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--deep);border-radius:6px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--soft)}
+button[aria-pressed=true]{background:var(--hot);color:#241629;border-color:var(--hot);font-weight:700}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 350px;height:100%}
+#stage{position:relative;overflow:hidden;background:linear-gradient(#8d7ba6,#e9b9a4 72%,#d9a893)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#what{position:absolute;left:18px;top:12px;font:600 24px/1.1 Grenze,Georgia,serif;color:#241629;pointer-events:none}
+#wait{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;color:#2a1a30}
+#sheet{position:absolute;inset:0;display:none;grid-template:repeat(3,1fr)/repeat(4,1fr)}
+#sheet button{background:none;border:1px solid #2a1a3055;border-radius:0;display:flex;align-items:flex-end;color:#241629;font-weight:700;padding:4px 8px}
+#sheet button:hover{background:#ffffff22}
+#time{position:absolute;left:0;right:0;bottom:0;padding:10px 18px 14px;background:#2a1a30e6;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center}
+#time output{grid-column:2;font-size:17px;font-weight:700}
+#time button{grid-row:1/3}
+#panel{overflow-y:auto;padding:20px 20px 32px}
+h1{font:600 38px/1 Grenze,Georgia,serif;margin:0 0 6px}
+h2{font:600 23px/1.1 Grenze,Georgia,serif;margin:26px 0 8px}
+p{margin:0 0 12px}.soft{color:var(--soft);font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.row>button{flex:1 1 auto}
+label{display:block}
+.s{margin-bottom:12px}
+.s div{display:flex;justify-content:space-between;font-weight:500}
+.s output{color:var(--hot);font-weight:700}
+.s small{display:block;color:var(--soft);font-size:14px;line-height:1.3}
+input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--hot)}
+#seed{width:104px;min-height:44px;background:var(--deep);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+#bar{display:flex;height:16px;border-radius:3px;overflow:hidden;margin:6px 0}
+#bar i{display:block}
+#tally{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+#tally b{display:block;font-size:21px;line-height:1.1}
+.list,#log{list-style:none;margin:0;padding:0}
+.list li{padding:7px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}.list b{display:block;font-size:16px}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#tags span{position:absolute;left:0;top:0;background:#2a1a30e0;color:var(--ink);padding:2px 9px;border-radius:4px;font-size:14px;font-weight:700;white-space:nowrap}
+#log li{display:grid;grid-template-columns:34px minmax(0,1fr);padding:6px 0;border-top:1px solid var(--line)}
+#log li b{color:var(--hot)}#log li.later{opacity:.45}
+@media(max-width:760px){
+ html,body{height:auto}
+ main{display:block;height:auto}
+ #stage{height:62vh;height:62svh;min-height:360px;position:sticky;top:0;z-index:1}
+ #sheet{grid-template:repeat(4,1fr)/repeat(3,1fr)}
+ #panel{overflow:visible;padding-bottom:60px}
+}
+</style>
+<main>
+<section id="stage" aria-label="The castle">
+  <div id="tags"></div><div id="what"></div><div id="wait">Quarrying stone…</div>
+  <div id="sheet"></div>
+  <div id="time"><button id="play">Let time pass</button><output id="when" for="age"></output>
+  <input type="range" id="age" min="0" max="16" step="1" aria-label="Generations since it was left"></div>
+</section>
+<section id="panel">
+  <h1>Castle ruin workbench</h1>
+  <p class="soft">Drag to turn, pinch or scroll to zoom. The small red figure is as tall as a game character.</p>
+  <h2>Where it stands</h2>
+  <div class="row"><button data-k="plan" data-v="ring">Knoll</button><button data-k="plan" data-v="spur">Spur</button><button data-k="plan" data-v="crag">Crag</button><button data-k="plan" data-v="shore">Shore</button><button data-k="plan" data-v="watch">Watchtower</button><button data-k="plan" data-v="tower">Test piece</button><button data-k="plan" data-v="any">Let the seed choose</button></div>
+  <div class="row"><button id="prev" aria-label="Previous seed">Back</button><input id="seed" inputmode="numeric" aria-label="Seed"><button id="next">Next seed</button></div>
+  <div class="row"><button id="twelve" aria-pressed="false">Show me 12 seeds</button></div>
+  <h2>What happened to it</h2>
+  <div class="row" id="presets"></div>
+  <div id="fate"></div>
+  <div class="row"><button data-k="season" data-v="spring">Spring</button><button data-k="season" data-v="summer">Summer</button><button data-k="season" data-v="autumn">Autumn</button><button data-k="season" data-v="winter">Winter</button></div>
+  <h2>Who held it</h2>
+  <div class="row"><button data-k="owner" data-v="lord">A lord</button><button data-k="owner" data-v="garrison">A garrison</button><button data-k="owner" data-v="horse">Horsemen</button><button data-k="owner" data-v="any">Let the seed choose</button></div>
+  <div id="busy"></div>
+  <div class="row"><button id="peek">Look into the yard</button><button id="names" aria-pressed="false">Name the buildings</button></div>
+  <ul id="parts" class="list"></ul>
+  <h2>Where the stone went</h2>
+  <div id="bar"></div><div id="tally"></div>
+  <h2>Its story</h2>
+  <ul id="log"></ul>
+  <h2>How it was built</h2>
+  <label class="soft">Wall stone</label>
+  <div class="row"><button data-k="stone" data-v="granite">Granite</button><button data-k="stone" data-v="sandstone">Sandstone</button><button data-k="stone" data-v="limestone">Limestone</button></div>
+  <label class="soft">Level bands</label>
+  <div class="row"><button data-k="bands" data-v="brick">Brick</button><button data-k="bands" data-v="slab">Slabs</button><button data-k="bands" data-v="none">None</button></div>
+  <div id="made"></div>
+  <h2>Keep this one</h2>
+  <p class="soft">Copies the settings as text. Paste them to Claude with what you like or dislike about it.</p>
+  <div class="row"><button id="copy">Copy settings</button><button id="reset">Start over</button></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="muri.js"></script>
+<script src="growth.js"></script>
+<script src="yard.js"></script>
+<script src="view.js"></script>
+<script src="page.js"></script>
+</body></html>

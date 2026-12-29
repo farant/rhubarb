@@ -1,7 +1,7 @@
 /* statua_pictrix_umbratores.h - GENERATUM, NE MANU EDITES
  *
  * Ab bin/umbrator ex fontibus linguae umbratorum:
- * planus umbrosus lucidus herbosus caelum nebula aqua acies tonus.
+ * planus umbrosus lucidus herbosus caelum nebula aqua flumen vapor acies tonus.
  */
 
 #ifndef STATUA_PICTRIX_UMBRATORES_H
@@ -25,7 +25,14 @@ nomen structura {
     f32 venti_unda[IV];
     f32 mundi_x[IV];
     f32 mundi_z[IV];
+    f32 foramen[IV];
     f32 herbae[IV];
+    f32 tabula[IV];
+    f32 nubium_umbra[IV];
+    f32 nubium_vis[IV];
+    f32 foramen_latum[IV];
+    f32 foraminis_lati_ora[IV];
+    f32 horizontis_caligo[IV];
 } UmbratorCommunisQuadrum;
 
 /* sedes propria (b3) */
@@ -106,6 +113,10 @@ nomen structura {
     f32 gyrus_x[IV];
     f32 gyrus_y[IV];
     f32 gyrus_z[IV];
+    f32 nubes[IV];
+    f32 nubium_locus[IV];
+    f32 lux_nubium[IV];
+    f32 lux_caeli[IV];
 } UmbratorCaelumCaelum;
 
 #define UMBRATOR_CAELUM_VERTEX "vertices"
@@ -154,16 +165,44 @@ nomen structura {
     f32 horizon[IV];
     f32 vadum[IV];
     f32 altum[IV];
-} UmbratorAquaAqua;
+    f32 tabula[IV];
+    f32 mundi_proiectio[XVI];
+} UmbratorUndaeAqua;
 
 #define UMBRATOR_AQUA_VERTEX "vertices"
 #define UMBRATOR_AQUA_PIXELUM "pixela"
 /* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
 #define UMBRATOR_AQUA_TRUNCI 8
-#define UMBRATOR_AQUA_TEXTURAE 1
+#define UMBRATOR_AQUA_TEXTURAE 3
 #define UMBRATOR_AQUA_CAPTORES 1
 externus constans character* constans UMBRATOR_AQUA_HLSL;
 externus constans character* constans UMBRATOR_AQUA_METAL;
+
+/* ---- flumen ---- */
+
+/* sedes propria (b3): UmbratorUndaeAqua (supra) */
+
+#define UMBRATOR_FLUMEN_VERTEX "vertices"
+#define UMBRATOR_FLUMEN_PIXELUM "pixela"
+/* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
+#define UMBRATOR_FLUMEN_TRUNCI 8
+#define UMBRATOR_FLUMEN_TEXTURAE 3
+#define UMBRATOR_FLUMEN_CAPTORES 1
+externus constans character* constans UMBRATOR_FLUMEN_HLSL;
+externus constans character* constans UMBRATOR_FLUMEN_METAL;
+
+/* ---- vapor ---- */
+
+/* sedes propria (b3): UmbratorUndaeAqua (supra) */
+
+#define UMBRATOR_VAPOR_VERTEX "vertices"
+#define UMBRATOR_VAPOR_PIXELUM "pixela"
+/* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
+#define UMBRATOR_VAPOR_TRUNCI 8
+#define UMBRATOR_VAPOR_TEXTURAE 1
+#define UMBRATOR_VAPOR_CAPTORES 1
+externus constans character* constans UMBRATOR_VAPOR_HLSL;
+externus constans character* constans UMBRATOR_VAPOR_METAL;
 
 /* ---- acies ---- */
 

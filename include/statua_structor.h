@@ -70,6 +70,37 @@ statua_structor_materia_texturae (
     constans Imago* imago);
 
 /*
+ * statua_structor_texturas_alienas - an imagines ALIENAE maneant
+ *
+ * Initio (FALSUM) structor quamque imaginem transcribit. Cum VERUM,
+ * imagines postea datae (statua_structor_materia_texturae, tabulae)
+ * NON transcribuntur: statua pixela vocantis monstrat, quae vivere
+ * debent dum statua vivit et mutari non debent. Sic multae statuae
+ * easdem texturas habent et pictor machinae eas semel onerat (per
+ * locum pixelorum numerat).
+ */
+vacuum
+statua_structor_texturas_alienas (
+    StatuaStructor* s,
+               b32  alienae);
+
+/*
+ * statua_structor_materia_similis - materiam iam additam iterare cum
+ * colore alio: eandem texturam et tabulas (nullae imagines novae) et
+ * eosdem mores habet; color (sRGB 0 .. 255) texturam multiplicat.
+ *
+ * Redde: index materiae novae, aut -I si structor NIHIL, materia extra
+ *        fines aut materiae nimis multae
+ */
+s32
+statua_structor_materia_similis (
+    StatuaStructor* s,
+               s32  materia,
+               f32  rubrum,
+               f32  viride,
+               f32  caeruleum);
+
+/*
  * statua_structor_tabulam_normalium - tabulam relevi materiae iam
  * additae dare (imago copiatur): rgb normalis in spatio tangente,
  * viride sursum imaginis. Materia sine textura coloris utrimque
@@ -264,6 +295,16 @@ statua_structor_gleba (
     StereometriaVector  radii,
                    f32  asperitas,
                    i32  semen);
+
+/* statua_structor_capsa - capsa recta: @imum medium faciei imae,
+ * @mensura latitudo (x), altitudo (y), profunditas (z). XII
+ * triangula */
+vacuum
+statua_structor_capsa (
+        StatuaStructor* s,
+                   s32  materia,
+    StereometriaVector  imum,
+    StereometriaVector  mensura);
 
 /* triangula adhuc addita (0 si NIHIL) */
 i32

@@ -536,6 +536,36 @@ _sectio_nona (
 }
 
 
+/* via in area sectionis (credo_area): cursus duo simul (sessiones,
+ * arbores duae) plagulas alterius non tangunt */
+interior constans character*
+_in_area (
+         CredoContextus* c,
+     constans character* titulus)
+{
+    redde chorda_ut_cstr(chorda_concatenare(chorda_ex_literis(
+        credo_area(c), c->piscina), chorda_ex_literis(titulus,
+        c->piscina), c->piscina), c->piscina);
+}
+
+/* textus tres in unum (viae in mandata et scripta inserendae) */
+interior constans character*
+_iungere (
+         CredoContextus* c,
+     constans character* ante,
+     constans character* medium,
+     constans character* post)
+{
+    ChordaAedificator* a = chorda_aedificator_creare(c->piscina,
+        (memoriae_index)CCLVI);
+
+    chorda_aedificator_appendere_literis(a, ante);
+    chorda_aedificator_appendere_literis(a, medium);
+    chorda_aedificator_appendere_literis(a, post);
+    redde chorda_ut_cstr(chorda_aedificator_finire(a), c->piscina);
+}
+
+
     /* ========================================================
      * PROBARE: End-to-end - variabiles ambitus
      * ======================================================== */
@@ -554,7 +584,7 @@ _sectio_decima (
 
         /* Scribere filum .c cum directiva in linea 3 */
         scriptum = filum_scribere_literis(
-            "/tmp/probatio_generare_env.c",
+            _in_area(c, "/env.c"),
             "#include <stdio.h>\n"
             "\n"
             "/* generare: env_probatio */\n"
@@ -565,30 +595,32 @@ _sectio_decima (
         CREDO_VERUM(filum_directorium_creare_cum_parentibus(INSTRUMENTA));
         scriptum = filum_scribere_literis(
             INSTRUMENTA "/env_probatio",
-            "#!/bin/sh\n"
-            "echo \"FILUM=$GENERARE_FILUM\" > /tmp/probatio_generare_env_out\n"
-            "echo \"VERSUS=$GENERARE_VERSUS\" >> /tmp/probatio_generare_env_out\n");
+            _iungere(c, "#!/bin/sh\n"
+                "{ echo \"FILUM=$GENERARE_FILUM\"; "
+                "echo \"VERSUS=$GENERARE_VERSUS\"; } > '",
+                _in_area(c, "/env_out"), "'\n"));
         CREDO_VERUM(scriptum);
 
         codex = system("chmod +x " INSTRUMENTA "/env_probatio");
         CREDO_AEQUALIS_S32(codex, ZEPHYRUM);
 
-        filum_delere("/tmp/probatio_generare_env_out");
+        filum_delere(_in_area(c, "/env_out"));
 
-        codex = system(GENERARE "/tmp/probatio_generare_env.c");
+        codex = system(_iungere(c, GENERARE "'",
+            _in_area(c, "/env.c"), "'"));
         CREDO_AEQUALIS_S32(codex, ZEPHYRUM);
 
         /* Legere et verificare output */
-        CREDO_VERUM(filum_existit("/tmp/probatio_generare_env_out"));
+        CREDO_VERUM(filum_existit(_in_area(c, "/env_out")));
         indicator_contentum = filum_legere_totum(
-            "/tmp/probatio_generare_env_out", piscina);
+            _in_area(c, "/env_out"), piscina);
         CREDO_VERUM(indicator_contentum.mensura > ZEPHYRUM);
 
         /* Verificare GENERARE_FILUM */
         {
             chorda filum_acus;
-            filum_acus = chorda_ex_literis(
-                "FILUM=/tmp/probatio_generare_env.c", piscina);
+            filum_acus = chorda_ex_literis(_iungere(c, "FILUM=",
+                _in_area(c, "/env.c"), ""), piscina);
             CREDO_VERUM(chorda_continet(indicator_contentum,
                 filum_acus));
         }
@@ -602,8 +634,8 @@ _sectio_decima (
         }
 
         /* Purgare */
-        filum_delere("/tmp/probatio_generare_env.c");
-        filum_delere("/tmp/probatio_generare_env_out");
+        filum_delere(_in_area(c, "/env.c"));
+        filum_delere(_in_area(c, "/env_out"));
         filum_delere(INSTRUMENTA "/env_probatio");
     }
 }
@@ -623,28 +655,30 @@ _sectio_decima_prima (
         s32 codex;
 
         scriptum = filum_scribere_literis(
-            "/tmp/probatio_generare_test.c",
+            _in_area(c, "/test.c"),
             "/* generare: echo_test */\n"
             "int main(void) { return 0; }\n");
         CREDO_VERUM(scriptum);
 
         scriptum = filum_scribere_literis(
             INSTRUMENTA "/echo_test",
-            "#!/bin/sh\ntouch /tmp/probatio_generare_indicator\n");
+            _iungere(c, "#!/bin/sh\ntouch '",
+                _in_area(c, "/indicator"), "'\n"));
         CREDO_VERUM(scriptum);
 
         codex = system("chmod +x " INSTRUMENTA "/echo_test");
         CREDO_AEQUALIS_S32(codex, ZEPHYRUM);
 
-        filum_delere("/tmp/probatio_generare_indicator");
+        filum_delere(_in_area(c, "/indicator"));
 
-        codex = system(GENERARE "/tmp/probatio_generare_test.c");
+        codex = system(_iungere(c, GENERARE "'",
+            _in_area(c, "/test.c"), "'"));
         CREDO_AEQUALIS_S32(codex, ZEPHYRUM);
 
-        CREDO_VERUM(filum_existit("/tmp/probatio_generare_indicator"));
+        CREDO_VERUM(filum_existit(_in_area(c, "/indicator")));
 
-        filum_delere("/tmp/probatio_generare_test.c");
-        filum_delere("/tmp/probatio_generare_indicator");
+        filum_delere(_in_area(c, "/test.c"));
+        filum_delere(_in_area(c, "/indicator"));
         filum_delere(INSTRUMENTA "/echo_test");
     }
 }
@@ -664,15 +698,16 @@ _sectio_decima_secunda (
         s32 codex;
 
         scriptum = filum_scribere_literis(
-            "/tmp/probatio_generare_error.c",
+            _in_area(c, "/error.c"),
             "/* generare: instrumentum_non_existens arg1 */\n");
         CREDO_VERUM(scriptum);
 
         codex =
-            system(GENERARE "/tmp/probatio_generare_error.c 2>/dev/null");
+            system(_iungere(c, GENERARE "'",
+                _in_area(c, "/error.c"), "' 2>/dev/null"));
         CREDO_INAEQUALITAS_S32(codex, ZEPHYRUM);
 
-        filum_delere("/tmp/probatio_generare_error.c");
+        filum_delere(_in_area(c, "/error.c"));
     }
 }
 

@@ -19,13 +19,20 @@ enumeratio {
     ACERVUS_FLOS_FLAVUS,
     ACERVUS_FLOS_ROSEUS,
     ACERVUS_RUPES,      /* facies soli praeruptae */
-    ACERVI
+    /* arbores longinquae: plus numerus speciei */
+    ACERVUS_LONGE,
+    ACERVI = ACERVUS_LONGE + TERRENUM_ARBORES_MAXIMAE
 };
 
-/* nodus cuiusque acervi */
-hic_manens constans i32 NODUS_ACERVI[ACERVI] = {
+/* materia in capite promissa */
+nomen character _materia_longinqua_congruit[
+    ACERVUS_LONGE == TERRENUM_STATUAE_MATERIA_LONGINQUA ? I : -I];
+
+/* nodus cuiusque acervi; arborum longinquarum NODUS_LONGE */
+hic_manens constans i32 NODUS_ACERVI[ACERVUS_LONGE] = {
     0, 1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 0
 };
+#define NODUS_LONGE IV
 
 /* signa nodorum */
 hic_manens constans i32 SIGNA_NODI[TERRENUM_STATUAE_NODI] = {
@@ -33,8 +40,9 @@ hic_manens constans i32 SIGNA_NODI[TERRENUM_STATUAE_NODI] = {
     STATUA_SIGNUM_SOLIDUM, STATUA_SIGNUM_SOLIDUM, 0
 };
 
-/* colores acervorum (sRGB 0 .. 255); solum et aqua aliunde */
-hic_manens constans f32 COLOR_ACERVI[ACERVI][III] = {
+/* colores acervorum (sRGB 0 .. 255); solum, aqua et arbores
+ * longinquae aliunde */
+hic_manens constans f32 COLOR_ACERVI[ACERVUS_LONGE][III] = {
     { 255.0f, 255.0f, 255.0f }, { 100.0f, 170.0f, 190.0f },
     { 104.0f, 80.0f, 58.0f },   { 168.0f, 164.0f, 158.0f },
     { 58.0f, 118.0f, 64.0f },   { 70.0f, 134.0f, 72.0f },
@@ -55,7 +63,24 @@ nomen structura {
     f32  x0;
     f32  z0;
     f32  latus;
+    b32  longinqua;          /* solum unum sine rebus */
+    /* arbores longinquae servatae (aut NIHIL) */
+    constans structura ArborLonge* longe;
+                              i32 longe_numerus;
 } Structor;
+
+/* arbor longinqua servata */
+nomen structura ArborLonge {
+    f32 x;
+    f32 y;          /* pes (solum demissum) */
+    f32 z;
+    f32 altitudo;
+    f32 radius;
+    f32 gyrus;
+    i32 genus;
+    b32 conica;
+    i32 ordo;       /* 0 .. 255: maior prius servatur */
+} ArborLonge;
 
 constans character*
 terrenum_statuae_nodi_titulus (
@@ -81,6 +106,8 @@ _punctum (
     p.z = z;
     redde p;
 }
+
+#define LONGE_NORMALIS_SURSUM  1.2f
 
 /* triangulum facie plana in acervum; 'intus' punctum est a quo
  * facies AVERSA esse debet (ordo verticum inde corrigitur) */
@@ -119,6 +146,16 @@ _triangulum (
         v[I]   = c;
         v[II]  = b;
         l      = -l;
+    }
+    si (acervus >= ACERVUS_LONGE)
+    {
+        /* arbor longinqua: normalis faciei sursum inclinata, ut coma
+         * lucem caeli accipiat sicut coma vera (latus a sole aversum
+         * ne nigrescat) */
+        nx   /= l;
+        ny   = ny / l + LONGE_NORMALIS_SURSUM;
+        n_z  /= l;
+        l    = (f32)sqrt((f64)(nx * nx + ny * ny + n_z * n_z));
     }
     per (k = ZEPHYRUM; k < III; k++)
     {
@@ -232,6 +269,16 @@ _saxum (
     }
 }
 
+interior b32
+_lata (
+    constans TerrenumRegio* regio,
+                       i32  arbor)
+{
+    constans TerrenumSpecies* s = terrenum_species(regio, arbor);
+
+    redde s && s->lata;
+}
+
 interior vacuum
 _res (
                    Structor* s,
@@ -249,7 +296,7 @@ _res (
         /* qui regionem pingit arborem ipse ponit */
     }
     alioquin si (   res->genus == TERRENUM_RES_ARBOR
-                 && TERRENUM_ARBOR_EST_LATA(res->arbor))
+                 && _lata(regio, res->arbor))
     {
         _arca(s, ACERVUS_TRUNCI, x, y - 0.3f, z, 0.20f * m,
             y + 1.8f * m, 0.20f * m);
@@ -286,6 +333,236 @@ _res (
     {
         _conus(s, ACERVUS_FLOS_ALBUS + res->arbor % III, III, x, y, z,
             0.20f, y + 0.5f * m);
+    }
+}
+
+/* sors cellae (cx, c_z) et sali: 0 .. 0xFFFFFFFF */
+interior i32
+_sors_cellae (
+    s32 cx,
+    s32 c_z,
+    i32 sal)
+{
+    i32 h = (i32)cx * 0x9E3779B1u ^ (i32)c_z * 0x85EBCA6Bu
+        ^ sal * 0xC2B2AE35u;
+
+    h ^= h >> XV;
+    h *= 0x2C1B3C6Du;
+    h ^= h >> XII;
+    h *= 0x297A2D39u;
+    h ^= h >> XV;
+    redde h;
+}
+
+#define LONGE_AMPLIFICATIO_MAXIMA  2.0f
+/* gleba: altitudines (pars altitudinis arboris) et radius cinguli
+ * minoris (pars radii) */
+#define GLEBA_PES       0.26f
+#define GLEBA_CINGULUM  0.50f
+#define GLEBA_MINUS     0.84f
+#define GLEBA_MINOR     0.62f
+#define CONI_PES        0.10f
+
+/* arbores longinquas quadrati legere et ad @arbores->maximae
+ * rarefacere: maiores (aetate) prius, sorte mixta; comae servatarum
+ * latiores (radix rationis, summum LONGE_AMPLIFICATIO_MAXIMA) ne
+ * silva rarescat. Redde: numerus servatarum (@exitus in piscina) */
+interior i32
+_arbores_longinquas_legere (
+                constans TerrenumRegio*  regio,
+    constans TerrenumArboresLonginquae*  arbores,
+                                   f32   x0,
+                                   f32   z0,
+                                   f32   latus,
+                                   f32   demissio,
+                               Piscina*  piscina,
+                            ArborLonge** exitus)
+{
+           s32  cella_x0  = (s32)floor((f64)(x0 / TERRENUM_CELLA));
+           s32  cella_z0  = (s32)floor((f64)(z0 / TERRENUM_CELLA));
+           s32  cellae    = (s32)(latus / TERRENUM_CELLA) + II;
+    ArborLonge* series;
+           i32  numeri[CCLVI];
+           i32  lectae        = ZEPHYRUM;
+           i32  servatae      = ZEPHYRUM;
+           i32  limen         = ZEPHYRUM;
+           i32  in_limine     = ZEPHYRUM;
+           i32  supra         = ZEPHYRUM;
+           f32  amplificatio  = 1.0f;
+           s32  cx;
+           s32  c_z;
+           i32  k;
+
+    *exitus = NIHIL;
+    series = (ArborLonge*)piscina_allocare(piscina,
+        (memoriae_index)cellae * (memoriae_index)cellae
+            * magnitudo(ArborLonge));
+    si (!series)
+    {
+        redde ZEPHYRUM;
+    }
+    memset(numeri, ZEPHYRUM, magnitudo(numeri));
+    per (c_z = cella_z0; c_z < cella_z0 + cellae; c_z++)
+    {
+        per (cx = cella_x0; cx < cella_x0 + cellae; cx++)
+        {
+            TerrenumRes  res;
+             ArborLonge* a;
+                    f32  aetas;
+                    f32  ordo;
+
+            si (   !terrenum_res_cellae(regio, cx, c_z, &res)
+                || res.genus != TERRENUM_RES_ARBOR
+                || res.arbor >= regio->specierum
+                || !arbores->genera[res.arbor].adest
+                || res.x < x0 || res.x >= x0 + latus
+                || res.z < z0 || res.z >= z0 + latus)
+            {
+                perge;
+            }
+            aetas = res.aetas < 0.0f ? 0.0f
+                : res.aetas > 1.0f ? 1.0f : res.aetas;
+            ordo = 0.6f * aetas + 0.4f
+                * (f32)(_sors_cellae(cx, c_z, I) >> XXIV) / 255.0f;
+            a         = &series[lectae++];
+            a->x      = res.x;
+            a->z      = res.z;
+            a->genus  = res.arbor;
+            a->ordo   = (i32)(ordo * 255.0f);
+            /* interim: aetas et sors cellae (mensurae post
+             * rarefactionem) */
+            a->altitudo  = aetas;
+            a->gyrus     = (f32)(_sors_cellae(cx, c_z, II) >> VIII)
+                / 16777216.0f;
+            a->radius    = (f32)(_sors_cellae(cx, c_z, III) >> VIII)
+                / 16777216.0f;
+            numeri[a->ordo]++;
+        }
+    }
+    si (lectae > arbores->maximae)
+    {
+        /* limen: ordo supra quem omnes servantur */
+        per (limen = CCLV; limen > ZEPHYRUM; limen--)
+        {
+            si (supra + numeri[limen] > arbores->maximae)
+            {
+                frange;
+            }
+            supra += numeri[limen];
+        }
+        in_limine = arbores->maximae - supra;
+    }
+    per (k = ZEPHYRUM; k < lectae; k++)
+    {
+        ArborLonge a = series[k];
+
+        si (lectae > arbores->maximae)
+        {
+            si (a.ordo < limen)
+            {
+                perge;
+            }
+            /* in limine ipso: sorte, non ordine loci */
+            si (a.ordo == limen)
+            {
+                si (   in_limine == ZEPHYRUM
+                    || a.radius * (f32)numeri[limen]
+                        >= (f32)in_limine)
+                {
+                    perge;
+                }
+            }
+        }
+        si (servatae >= arbores->maximae)
+        {
+            frange;
+        }
+        series[servatae++] = a;
+    }
+    si (servatae > ZEPHYRUM && lectae > servatae)
+    {
+        amplificatio = (f32)sqrt((f64)lectae / (f64)servatae);
+        si (amplificatio > LONGE_AMPLIFICATIO_MAXIMA)
+        {
+            amplificatio = LONGE_AMPLIFICATIO_MAXIMA;
+        }
+    }
+    per (k = ZEPHYRUM; k < servatae; k++)
+    {
+                               ArborLonge* a = &series[k];
+          constans TerrenumArborLonginqua* g
+              = &arbores->genera[a->genus];
+                                      f32 aetas  = a->altitudo;
+                                      f32 scala  = 0.88f
+                                          + 0.24f * a->radius;
+
+        a->y         = terrenum_altitudo(regio, a->x, a->z) - demissio;
+        a->altitudo  = (g->altitudo[ZEPHYRUM] + (g->altitudo[I]
+            - g->altitudo[ZEPHYRUM]) * aetas) * scala;
+        a->radius    = (g->latitudo[ZEPHYRUM] + (g->latitudo[I]
+            - g->latitudo[ZEPHYRUM]) * aetas) * scala * amplificatio;
+        a->gyrus   *= 6.2831853f;
+        a->conica  = g->conica;
+    }
+    *exitus = series;
+    redde servatae;
+}
+
+/* arbor longinqua sine trunco: genus conicum conus quattuor
+ * laterum; cetera gleba (apex imus, cingulum latum, cingulum minus
+ * superius, apex summus) */
+interior vacuum
+_arbor_longinqua (
+               Structor* s,
+    constans ArborLonge* a)
+{
+                   i32 acervus  = ACERVUS_LONGE + a->genus;
+                   b32 gleba    = !a->conica;
+                   f32 y_pedis  = a->y + GLEBA_PES * a->altitudo;
+                   f32 y_cinguli = a->y + (gleba ? GLEBA_CINGULUM
+                       : CONI_PES) * a->altitudo;
+                   f32 y_minoris  = a->y + GLEBA_MINUS * a->altitudo;
+                   f32 y_summa    = a->y + a->altitudo;
+    StereometriaVector intus    = _punctum(a->x,
+        (y_cinguli + y_minoris) * 0.5f, a->z);
+    StereometriaVector cingulum[IV];
+    StereometriaVector minus[IV];
+                   i32 k;
+
+    si (!(a->altitudo > 0.0f) || !(a->radius > 0.0f))
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        f32 angulus = a->gyrus + (f32)k * 1.5707963f;
+
+        cingulum[k] = _punctum(
+            a->x + a->radius * (f32)cos((f64)angulus), y_cinguli,
+            a->z + a->radius * (f32)sin((f64)angulus));
+        minus[k] = _punctum(
+            a->x + GLEBA_MINOR * a->radius * (f32)cos((f64)angulus),
+            y_minoris,
+            a->z + GLEBA_MINOR * a->radius * (f32)sin((f64)angulus));
+    }
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        i32 j = (k + I) % IV;
+
+        si (!gleba)
+        {
+            _triangulum(s, acervus, cingulum[k], cingulum[j],
+                _punctum(a->x, y_summa, a->z), intus);
+            perge;
+        }
+        _triangulum(s, acervus, cingulum[k], cingulum[j],
+            _punctum(a->x, y_pedis, a->z), intus);
+        _triangulum(s, acervus, cingulum[k], cingulum[j], minus[j],
+            intus);
+        _triangulum(s, acervus, cingulum[k], minus[j], minus[k],
+            intus);
+        _triangulum(s, acervus, minus[k], minus[j],
+            _punctum(a->x, y_summa, a->z), intus);
     }
 }
 
@@ -349,6 +626,11 @@ _generare (
             {
                 prior = _acervus_faciei(b.y - a.y, c.y - b.y, passus);
                 alter = _acervus_faciei(c.y - d.y, d.y - a.y, passus);
+                si (s->longinqua)
+                {
+                    prior = ACERVUS_SOLUM;
+                    alter = ACERVUS_SOLUM;
+                }
                 _triangulum(s, prior, a, b, c, infra);
                 _triangulum(s, alter, a, c, d, infra);
             }
@@ -356,6 +638,11 @@ _generare (
             {
                 prior = _acervus_faciei(b.y - a.y, d.y - a.y, passus);
                 alter = _acervus_faciei(c.y - d.y, c.y - b.y, passus);
+                si (s->longinqua)
+                {
+                    prior = ACERVUS_SOLUM;
+                    alter = ACERVUS_SOLUM;
+                }
                 _triangulum(s, prior, a, b, d, infra);
                 _triangulum(s, alter, b, c, d, infra);
             }
@@ -376,6 +663,16 @@ _generare (
             _punctum(s->x0, regio->aqua, z1), infra);
     }
 
+    si (s->longinqua)
+    {
+        i32 k;
+
+        per (k = ZEPHYRUM; k < s->longe_numerus; k++)
+        {
+            _arbor_longinqua(s, &s->longe[k]);
+        }
+        redde;
+    }
     per (c_z = cella_z0; c_z < cella_z0 + cellae; c_z++)
     {
         per (cx = cella_x0; cx < cella_x0 + cellae; cx++)
@@ -399,7 +696,7 @@ _generare (
     }
 }
 
-/* textura soli: colores desuper, II texela per unitatem. Altitudo
+/* textura soli: colores desuper, II pixela per unitatem. Altitudo
  * et clivus texeli ex FACIE PICTA sumuntur (altitudines angulorum
  * facierum, n facies in latere), non ex generatore: generator semel
  * per texelum rogatur (colores formularum), non septies */
@@ -411,6 +708,7 @@ _texturam_pingere (
                        f32  latus,
               constans f32* anguli,
                        i32  facies,
+                       i32  pixela,
                      Imago* imago,
                    Piscina* piscina)
 {
@@ -419,6 +717,12 @@ _texturam_pingere (
     i32 x;
     i32 y;
 
+    /* pixela data (res longinqua): tot in latere, et color EXACTUS
+     * ex generatore (rupes in facie lata non evanescat) */
+    si (pixela > ZEPHYRUM)
+    {
+        n = pixela;
+    }
     si (n > MXXIV)
     {
         n = MXXIV;
@@ -456,6 +760,17 @@ _texturam_pingere (
             f32 g_z;
             f32 h;
 
+            si (pixela > ZEPHYRUM)
+            {
+                terrenum_color_soli(regio,
+                    x0 + ((f32)x + 0.5f) * latus / (f32)n,
+                    z0 + ((f32)y + 0.5f) * latus / (f32)n, rgb);
+                p[ZEPHYRUM]  = (i8)(rgb[ZEPHYRUM] + 0.5f);
+                p[I]         = (i8)(rgb[I] + 0.5f);
+                p[II]        = (i8)(rgb[II] + 0.5f);
+                p[III]       = (i8)255;
+                perge;
+            }
             u -= (f32)fi;
             v -= (f32)fj;
             /* facies ut _generare eam secat */
@@ -495,18 +810,26 @@ terrenum_statuam_struere (
         NIHIL, piscina);
 }
 
-Statua*
-terrenum_statuam_rupis_struere (
-           constans TerrenumRegio* regio,
-                              f32  x0,
-                              f32  z0,
-                              f32  latus,
-                              f32  passus,
-    constans TerrenumRupesMateria* rupes,
-                          Piscina* piscina)
+/* corpus commune: @pixela supra 0 statuam LONGINQUAM facit (solum
+ * unum sine rebus et aqua, tot pixela in latere, altitudines
+ * @demissio demissae, materiae longinquae) */
+interior Statua*
+_statuam_struere (
+                constans TerrenumRegio* regio,
+                                   f32  x0,
+                                   f32  z0,
+                                   f32  latus,
+                                   f32  passus,
+         constans TerrenumRupesMateria* rupes,
+                                   i32  pixela,
+                                   f32  demissio,
+    constans TerrenumArboresLonginquae* arbores,
+                               Piscina* piscina)
 {
     Structor  s;
       Statua* statua;
+  ArborLonge* longe = NIHIL;
+         b32  arborea;
          f32* altitudines;
          i32  n;
          i32  ix;
@@ -515,6 +838,7 @@ terrenum_statuam_rupis_struere (
          i32  summa   = ZEPHYRUM;
          i32  partes  = ZEPHYRUM;
          i32  nodus;
+         i32  acervi;
 
     si (   !regio || !piscina || !(latus > 0.0f) || !(passus > 0.0f)
         || latus / passus > 2048.0f)
@@ -540,16 +864,25 @@ terrenum_statuam_rupis_struere (
         {
             altitudines[(memoriae_index)i_z * (n + I) + ix]
                 = terrenum_altitudo(regio, x0 + (f32)ix * passus,
-                    z0 + (f32)i_z * passus);
+                    z0 + (f32)i_z * passus) - demissio;
         }
     }
 
     memset(&s, ZEPHYRUM, magnitudo(s));
-    s.x0     = x0;
-    s.z0     = z0;
-    s.latus  = latus;
+    s.x0 = x0;
+    s.z0 = z0;
+    s.latus = latus;
+    s.longinqua = pixela > ZEPHYRUM;
+    arborea = s.longinqua && arbores && arbores->maximae > ZEPHYRUM;
+    si (arborea)
+    {
+        s.longe_numerus  = _arbores_longinquas_legere(regio, arbores,
+            x0, z0, latus, demissio, piscina, &longe);
+        s.longe          = longe;
+    }
     _generare(&s, regio, altitudines, n, passus);
-    per (k = ZEPHYRUM; k < ACERVI; k++)
+    acervi = ACERVUS_LONGE + (arborea ? regio->specierum : ZEPHYRUM);
+    per (k = ZEPHYRUM; k < acervi; k++)
     {
         s.initium[k]  = summa;
         summa         += s.numerus[k];
@@ -576,10 +909,11 @@ terrenum_statuam_rupis_struere (
     statua->retia       = (StatuaRete*)piscina_allocare(piscina,
         TERRENUM_STATUAE_NODI * magnitudo(StatuaRete));
     statua->partes      = (StatuaPars*)piscina_allocare(piscina,
-        ACERVI * magnitudo(StatuaPars));
-    statua->materiarum  = ACERVI;
+        acervi * magnitudo(StatuaPars));
+    /* materiae arborum longinquarum solum in statua arborea */
+    statua->materiarum  = acervi;
     statua->materiae    = (StatuaMateria*)piscina_allocare(piscina,
-        ACERVI * magnitudo(StatuaMateria));
+        acervi * magnitudo(StatuaMateria));
     statua->texturarum  = I;
     statua->texturae    = (Imago*)piscina_allocare(piscina,
         IV * magnitudo(Imago));
@@ -602,13 +936,14 @@ terrenum_statuam_rupis_struere (
     }
 
     /* materiae: una per acervum */
-    per (k = ZEPHYRUM; k < ACERVI; k++)
+    per (k = ZEPHYRUM; k < statua->materiarum; k++)
     {
         StatuaMateria* m = &statua->materiae[k];
 
         memset(m, ZEPHYRUM, magnitudo(*m));
         m->textura      = k == ACERVUS_SOLUM ? ZEPHYRUM : -I;
         m->limen_alpha  = -1.0f;
+        m->longinqua    = pixela > ZEPHYRUM;
         m->color[III]   = 1.0f;
         si (k == ACERVUS_SOLUM)
         {
@@ -631,7 +966,7 @@ terrenum_statuam_rupis_struere (
             m->color[II]       = _lineare((c->aqua_vadosa[II]
                 + c->aqua_alta[II]) * 0.5f);
         }
-        alioquin
+        alioquin si (k < ACERVUS_LONGE)
         {
             m->color[ZEPHYRUM]  = _lineare(COLOR_ACERVI[k][ZEPHYRUM]);
             m->color[I]         = _lineare(COLOR_ACERVI[k][I]);
@@ -646,6 +981,20 @@ terrenum_statuam_rupis_struere (
         /* comae, harundines, flores: tergum quoque (coni aperti) */
         m->bilateralis = k >= ACERVUS_PINUS_INFRA
             && k != ACERVUS_RUPES;
+        si (k >= ACERVUS_LONGE)
+        {
+            constans TerrenumArborLonginqua* g
+                = &arbores->genera[k - ACERVUS_LONGE];
+
+            m->bilateralis      = FALSUM;
+            m->nivalis          = g->nivalis;
+            m->color[ZEPHYRUM]  = g->color[ZEPHYRUM];
+            m->color[I]         = g->color[I];
+            m->color[II]        = g->color[II];
+            /* nuda: omne pixelum exciditur */
+            m->color[III]   = g->nuda ? 0.0f : 1.0f;
+            m->limen_alpha  = g->nuda ? 0.5f : -1.0f;
+        }
     }
     /* rupes: tegula proiecta, si data est et facies praeruptae sunt */
     si (   rupes && rupes->color && rupes->color->pixela
@@ -692,9 +1041,12 @@ terrenum_statuam_rupis_struere (
         nd->scala.z       = 1.0f;
         rete->pars_prima  = partes;
         rete->partium     = ZEPHYRUM;
-        per (k = ZEPHYRUM; k < ACERVI; k++)
+        per (k = ZEPHYRUM; k < acervi; k++)
         {
-            si (NODUS_ACERVI[k] != nodus || s.numerus[k] == ZEPHYRUM)
+            i32 nodus_acervi = k < ACERVUS_LONGE
+                ? NODUS_ACERVI[k] : NODUS_LONGE;
+
+            si (nodus_acervi != nodus || s.numerus[k] == ZEPHYRUM)
             {
                 perge;
             }
@@ -710,7 +1062,7 @@ terrenum_statuam_rupis_struere (
     statua->partium  = partes;
 
     si (!_texturam_pingere(regio, x0, z0, latus, altitudines, n,
-        &statua->texturae[0], piscina))
+        pixela, &statua->texturae[0], piscina))
     {
         redde NIHIL;
     }
@@ -720,4 +1072,57 @@ terrenum_statuam_rupis_struere (
         redde NIHIL;
     }
     redde statua;
+}
+
+Statua*
+terrenum_statuam_rupis_struere (
+           constans TerrenumRegio* regio,
+                              f32  x0,
+                              f32  z0,
+                              f32  latus,
+                              f32  passus,
+    constans TerrenumRupesMateria* rupes,
+                          Piscina* piscina)
+{
+    redde _statuam_struere(regio, x0, z0, latus, passus, rupes,
+        ZEPHYRUM, 0.0f, NIHIL, piscina);
+}
+
+Statua*
+terrenum_statuam_longinquam_arboream_struere (
+                constans TerrenumRegio* regio,
+                                   f32  x0,
+                                   f32  z0,
+                                   f32  latus,
+                                   i32  facies,
+                                   i32  pixela,
+                                   f32  demissio,
+    constans TerrenumArboresLonginquae* arbores,
+                               Piscina* piscina)
+{
+    TerrenumRegio nuda;
+
+    si (!regio || facies < I || pixela < I || !(latus > 0.0f))
+    {
+        redde NIHIL;
+    }
+    nuda                   = *regio;
+    nuda.sine_plano_aquae  = VERUM;
+    redde _statuam_struere(&nuda, x0, z0, latus, latus / (f32)facies,
+        NIHIL, pixela, demissio, arbores, piscina);
+}
+
+Statua*
+terrenum_statuam_longinquam_struere (
+    constans TerrenumRegio* regio,
+                       f32  x0,
+                       f32  z0,
+                       f32  latus,
+                       i32  facies,
+                       i32  pixela,
+                       f32  demissio,
+                   Piscina* piscina)
+{
+    redde terrenum_statuam_longinquam_arboream_struere(regio, x0, z0,
+        latus, facies, pixela, demissio, NIHIL, piscina);
 }

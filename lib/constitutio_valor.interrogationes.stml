@@ -1,0 +1,12 @@
+<interrogationes unitas="constitutio_valor">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens with NaN or an out-of-range number in a declared value?
+    <responsum symbolum="constitutio_valorem_iudicare constitutio_valorem_legere">Both
+      are refused with a readable reason and nothing changes. NaN and
+      infinity are refused even when no range is declared, and a value
+      outside its range is never clamped. -0 is stored as +0, so equal
+      values have equal bits.</responsum>
+  </interrogatio>
+
+</interrogationes>

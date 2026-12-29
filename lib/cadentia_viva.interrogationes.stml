@@ -1,0 +1,20 @@
+<interrogationes unitas="cadentia_viva">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I show falling snow, rain or autumn leaves around the camera?
+    <responsum symbolum="cadentia_viva_curare">Call
+      cadentia_viva_initiare once, then cadentia_viva_curare every frame
+      with a CadentiaStatus: where the viewer is, the wind, and how
+      strong snow and rain are. Draw the result with
+      cadentia_viva_locare.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do falling leaves find the trees in my world?
+    <responsum symbolum="CadentiaArborLegere">You pass a function that
+      answers whether a cell near the viewer holds a broad-leaved tree
+      and what kind of leaf it drops. The library does not know your
+      terrain.</responsum>
+  </interrogatio>
+
+</interrogationes>

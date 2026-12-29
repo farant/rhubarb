@@ -1,0 +1,28 @@
+<interrogationes unitas="orbis_terrenum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make the generated terrain follow the coarse world?
+    <responsum symbolum="orbis_terrenum_parare OrbisTerrenum" via="tools/ambulator.c">Make an
+      OrbisMundus and a TerrenumRegio, then call orbis_terrenum_parare.
+      The region then takes its wide height, its lakes and its biomes
+      from the coarse world. Give the region to the tiles after that,
+      and keep the piscina alive as long as the region is
+      read.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find a good place to start in a certain biome?
+    <responsum symbolum="orbis_terrenum_plagam_quaerere">It returns the
+      middle of the cell with the most neighbours of the same biome, and
+      0 when the island has none of it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I use the terrain without the coarse world?
+    <responsum symbolum="TerrenumFundamentum TerrenumLoca" via="include/terrenum.h">Yes.
+      Leave this module out. A region works alone, or you fill
+      regio.fundamentum and regio.loca with functions of your
+      own.</responsum>
+  </interrogatio>
+
+</interrogationes>

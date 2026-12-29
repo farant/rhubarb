@@ -811,3 +811,170 @@ look).
 - Not done: no moon; band does not reflect in water (the water pass
   has its own sky colour); value noise is lattice-aligned if you look
   for it; brightness is not tied to moonlight.
+
+## 2026-12-24 — hole for far ground; world rows without wind
+
+`StatuaPictrixLux.foramen` + `StatuaMateria.longinqua`: the lit
+pixel shader discards pixels of a far material whose world x/z lies
+inside the rectangle; far materials are left out of the shadow pass.
+The material flags in `propria.tempestas.y` are now a sum of 1
+(nivalis), 2 (viridis), 4 (longinqua), decoded in the shader.
+
+Bug caught by the new test section `foramen`: `quadrum.mundi_x` and
+`mundi_z` were only filled inside `_ventum_ponere` AFTER its early
+return for zero wind, so with no wind every pixel's world position
+read as (0, 0). Wind sway did not care (no wind, no sway), but the
+hole would have cut all or nothing. The rows are now filled before
+the early return. The test runs with no wind on purpose.
+
+Model and texture limits 512 -> 1,024; sort key bits: model 10,
+part 20 (see lib/terrenum.worklog.md, same date).
+
+## 2026-12-25 - scene wetness (StatuaPictrixLux.umor)
+
+`umor` (0..1) rides in the spare fourth component of the packed
+ground light (`quadrum.humus.w`), the same way scene snow rides in
+`caelum.w`. In the lit shader, after the snow block: a weight of
+`umor * (0.45 + 0.55 * up-facing)` darkens the albedo (down to 0.68)
+and scales the roughness map value (down to 0.3), so up-facing
+surfaces are wetter than walls. The grass shader only darkens (0.80).
+Emissive materials return before this and are unchanged. The field is
+the last one in the struct; the positional default initialiser in
+`statua_pictrix_lux_ordinaria` must name every field (clang on
+Linux and Mac refuses a missing one; MSVC does not, so Windows
+built it and the first Ubuntu run failed at the library compile).
+
+First values (albedo 0.58, grass 0.72) made rain scenes read as night
+again on top of the weather's dimming; eased.
+
+The sheen is weak in practice: under cloud the direct sun (and its
+highlight) is nearly gone and the ambient reflection is a flat grey
+sky, so wet mostly reads as "darker". A real sky reflection would
+need a sky map.
+
+Deliberate breakages: wetness never packed, wetness not clamped -
+caught. "No extra weight on up-facing faces" escaped the first test
+(the tone curve made the ratio check pass anyway) and got two bounds:
+an upright face stays above 92 percent, a tilted one drops below 90.
+The CPU picture tool ignores wetness.
+
+## 2026-12-25 - cloud sheet in the painted sky (StatuaPictrixLux.nubes)
+
+Clouds are drawn inside `caelum.umbrator`, after the gradient, disc,
+stars and Milky Way, and mixed over them by density, so they hide
+all of those. The view ray meets a plane 420 units above the eye;
+the divisor is `radius.y + 0.10`, which bends the sheet down towards
+the horizon so the hit point never runs to infinity (no aliasing
+shimmer low in the sky). The hit point plus the eye's world x z plus
+a drift offset is the noise coordinate, scaled by 1/380: clouds are
+fixed in the world and pass overhead as the walker moves.
+
+Density: four octaves of the sky shader's own value noise, with the
+"phase" as the third coordinate so shapes evolve; cover sets the
+threshold (0.80 at none, 0.22 at full), slope 5. Shading: a second
+two-octave sample offset towards the sun; where density falls away
+towards the sun the cloud is lit. Sky light is desaturated 70
+percent for cloud colour (blue sky light made blue clouds). Rain
+darkness lowers the base colour and the lit share. Clouds fade out
+between elevation 0.015 and about 0.16.
+
+New fields are appended to StatuaPictrixLux AND to the positional
+initialiser in statua_pictrix_lux_ordinaria (see the wetness entry).
+The generated C struct of the sky block (`UmbratorCaelumCaelum`)
+gets the new members only after `umbratores_generare`.
+
+Not done: cloud shadows on the ground; clouds in water reflections;
+the CPU picture tool. Sunset clouds come out grey against the pink
+sky, not warm: the low sun's light is weak in the mix.
+
+Deliberate breakages (renderer fill): cover not clamped above 1,
+phase dropped, drift dropped, sky light not passed - caught. Lower
+clamp removed - not caught and cannot be: the shader itself ignores
+cover at or below zero.
+
+## 2026-12-26 - cloud shadows on the ground (aura step IV part 2)
+
+`StatuaPictrixLux.nubium_umbrae` (0 .. 1). Where a cloud of the sky's
+cloud sheet stands between a point and the sun, direct sunlight is
+reduced; ambient light is untouched.
+
+- The sky's noise (`sors_cellae`, `strepitus`) moved to a shared
+  include `strepitus.umbrator` and was renamed `strepitus_caeli`
+  (with `fractio_caeli`): `lucidus.umbrator` has its own, different
+  `strepitus` for weathering, which must not change.
+- Two new values in the shared per-frame block: `nubium_umbra` (xy =
+  what to add to a point's world x z to get its place in the cloud
+  field: sheet drift plus the sun ray's travel up to the sheet; z =
+  shape phase; w = density threshold) and `nubium_vis` (x strength).
+- `nubium_umbra()` in `umbra.umbrator` samples two octaves of the
+  same field (the sky uses four): shadows are soft and cheaper. Used
+  by `lucidus` and `herbosus`, multiplied into the shadow-map factor.
+- Same height (420) and divisor (`sol.y + 0.10`) as the painted sky,
+  so in principle a shadow lies under the cloud that casts it. NOT
+  verified by eye against a particular cloud.
+- Strength fades to zero as cover passes ~0.9 (overcast already dims
+  the sun evenly through the aura factors; a second uniform dimming
+  would double count) and as the sun drops below ~12 degrees (the
+  ray's travel goes to infinity).
+- A new `StatuaPictrixLux` field must be named in the positional
+  initialiser (done).
+
+Tests: section "umbrae nubium" (120 sheet positions: some shadowed,
+some not; half strength lighter; clamps; no clouds / no strength /
+full cover / sun on horizon change nothing; drift along each axis
+moves the shadows). Planted faults: 6, all caught after the test was
+tightened (low-sun fade and one-axis drift escaped the first version).
+
+Not done: CPU picture tool ignores it; water does not show cloud
+shadow; cloud colour at sunset unchanged.
+
+## 2026-12-26 — horizon materials: second hole and distance haze
+
+`StatuaMateria.horizontis` (flag value 8 in `propria.tempestas.y`):
+pixels inside `StatuaPictrixLux.foramen_horizontis` are discarded, with
+a dithered edge `foraminis_horizontis_ora` units wide; such materials
+cast no shadow and ignore the near hole. `horizontis_caligo` (a
+distance; 0 = off) fades them toward the sky's horizon colour by
+1 - exp(-distance / caligo), in the lit shader itself, because the fog
+pass is far too thin at these distances. Three new block fields at the
+end of `Quadrum` (`foramen_latum`, `foraminis_lati_ora`,
+`horizontis_caligo`). Seen only on Windows (Direct3D) by me so far; no
+automated test draws it; the CPU picture path ignores all of it.
+
+## 2026-12-26 Water level texture (orbis step 4d)
+
+- The water pass takes an optional level texture
+  (`StatuaPictrixLux.aquae_librae`, `aquae_tabula`): RGBA8, one texel
+  per world cell, level in two bytes (`statua_pictrix_libram_scribere`,
+  1/64 unit), blue = still water (no shore foam). The lowest level
+  (-64) means NO water in that cell. The shader takes the level of
+  the cell under the SCENE point of the pixel, the nearest texel,
+  never blended: a body of water has one level. (The first version
+  blended four texels; with levels that differ between neighbours
+  that drew water at in-between heights.)
+- Without a texture the depth image is bound to slot 1 again and the
+  shader never reads it.
+- New fields went at the END of `StatuaPictrixLux`: the default
+  initializer is positional (inserting in the middle broke it).
+- Known gaps: an eye below a lake's level sees no water of that lake
+  (only possible inside its basin); the CPU picture path ignores the
+  table.
+
+## 2026-12-28 river ribbons in the water pass
+
+- `StatuaPictrixLux.fluminum_*`: one mesh in world space, 28 bytes per
+  vertex, drawn after the flat water with the same colour function
+  (`lib/umbratores/undae.umbrator`). The pass has no depth
+  target, it READS the depth image, so the shader compares depths
+  itself.
+- `Aqua` gained the world-to-screen matrix; only the ribbons use it.
+- Whitewater comes from the vertex value `ruina`, 1 on a fall.
+
+## 2026-12-28 - vapores: soft see-through puffs
+
+- `StatuaPictrixLux.vapores`: camera-facing discs drawn last in the
+  water pass (`lib/umbratores/vapor.umbrator`). They fade where they
+  meet solid things and close to the camera, so no cut line shows.
+- Not sorted: all are white under the same light, so order hardly
+  shows.
+- Vertices are rewritten each frame into one buffer; indices are fixed.

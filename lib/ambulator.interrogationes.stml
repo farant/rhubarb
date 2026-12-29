@@ -4,13 +4,14 @@
     <quaestio! (>how do I run $world on its own, outside vicus?
     <responsum symbolum="ambulator_aedificare" via="tools/ambulator.c tools/mundus_volumen.sh">Build
       it with tools/ambulator_struere.sh on a Mac, or
-      tools/windows/instrumentum_struere.sh ambulator on Windows; make
-      a world once with tools/mundus_volumen.sh (build/mundus.volumen,
-      from the sheets in this repository); then run bin/ambulator from
-      the repository root: full screen, or -fenestra for a window.
-      -volumen V reads another volume, such as vicus's; nothing is
-      written to it. Escape or Menu leaves. -acta DIR and -fumus N work
-      as in bin/quadratum.</responsum>
+      tools/windows/instrumentum_struere.sh ambulator on Windows; then
+      run bin/ambulator from the repository root: full screen, or
+      -fenestra for a window. By default it reads the world file of the
+      asset library (assets__ambulator/volumina/mundus.volumen; see
+      -res) and stops with a message if that is missing. -volumen V
+      reads another volume, such as vicus's or one made with
+      tools/ambulator_volumen.sh; nothing is written to it. Escape or
+      Menu leaves. -acta DIR and -fumus N work as in bin/quadratum.</responsum>
   </interrogatio>
 
   <interrogatio genus="quid">
@@ -30,6 +31,23 @@
       turns that eye and tilts it; the left stick then walks
       relative to it. In the fixed view the right stick does
       nothing.</responsum>
+  </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>which keys and gamepad buttons fight the slimes in the walker?
+    <responsum symbolum="ambulator_pugna_ferire" via="tools/ambulator.c">Gamepad
+      X, key j, or key x away from a wall strikes; three presses make a
+      chain; in the air it is a stomp. B or f dodges while a slime hunts
+      you and is the long dash otherwise. The season is then on the right
+      stick click (or k) and the focus mode on b. -pugna 0 turns slimes
+      and combat off.</responsum>
+  </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn down or turn off the blur in the walker?
+    <responsum symbolum="acies_visus_in_lucem" via="tools/ambulator.c">Keys
+      - and = make it weaker and stronger, and the walker remembers it.
+      -acies-vis N starts with a strength in percent: 0 off, 50 the
+      default, 100 the small-model look. -passus runs use 100, so
+      reference pictures do not change.</responsum>
   </interrogatio>
 
 </interrogationes>

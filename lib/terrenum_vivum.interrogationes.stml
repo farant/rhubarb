@@ -1,0 +1,26 @@
+<interrogationes unitas="terrenum_vivum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep endless terrain loaded around a moving player?
+    <responsum symbolum="terrenum_vivum_prope_curare">Once a frame call
+      terrenum_vivum_incipere, terrenum_vivum_longe_curare and then
+      terrenum_vivum_prope_curare with the player's position. At most
+      one near tile is finished per frame.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put the player somewhere else in endless terrain at once?
+    <responsum symbolum="terrenum_vivum_solum_circa">It builds the
+      ground around the new point before it returns, and gives you the
+      walk table, or NIHIL when there is none.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build terrain tiles on worker threads?
+    <responsum symbolum="terrenum_vivum_operarios_parare">Call it after
+      the near, far and horizon rings are set up. All of them then share
+      one job queue. With 0 workers the queue keeps its order but uses
+      no threads, which scripted runs need.</responsum>
+  </interrogatio>
+
+</interrogationes>

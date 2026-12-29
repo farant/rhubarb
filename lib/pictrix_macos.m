@@ -135,10 +135,15 @@ structura Pictrix {
                             i32  visus_latitudo;   /* 0: meta tota */
                             i32  visus_altitudo;
                             i32  errores;
+                            i32  umbratores_versi;
                       character  error[ERROR_MAXIMUS];
                             i32  latitudo;     /* metae, pixela vera */
                             i32  altitudo;
                             b32  sine_mora;
+      /* META FIXA (PictrixOptiones): supra 0 meta hanc magnitudinem
+       * tenet, stratum non creatur et nihil praesentatur */
+                            i32  fixa_latitudo;
+                            i32  fixa_altitudo;
       /* meta CURRENS (pictrix_metam_ponere); fenestra post
        * quadrum_incipere */
                  id<MTLTexture>  color_currens;      /* aut nil */
@@ -401,6 +406,13 @@ _aream_legere (
     {
         scala = 1.0;
     }
+    si (p->fixa_latitudo > ZEPHYRUM)
+    {
+        /* meta fixa: area fenestrae non legitur */
+        *latitudo = p->fixa_latitudo;
+        *altitudo = p->fixa_altitudo;
+        redde;
+    }
     *latitudo = (i32)(area.size.width * scala + 0.5);
     *altitudo = (i32)(area.size.height * scala + 0.5);
 }
@@ -491,6 +503,7 @@ _umbratorem_vertere (
     bibliotheca  = [p->machina newLibraryWithSource:textus
         options:optiones error:&error];
     [optiones release];
+    p->umbratores_versi++;
     /* error cum bibliotheca: monita, hic ut errores */
     si (!bibliotheca || error)
     {
@@ -864,6 +877,15 @@ pictrix_creare (
     {
         optiones = &nullae;
     }
+    si (   (   optiones->latitudo != ZEPHYRUM
+            || optiones->altitudo != ZEPHYRUM)
+        && (   optiones->latitudo == ZEPHYRUM
+            || optiones->altitudo == ZEPHYRUM
+            || optiones->latitudo > PICTRIX_META_FIXA_MAXIMA
+            || optiones->altitudo > PICTRIX_META_FIXA_MAXIMA))
+    {
+        redde NIHIL;        /* meta fixa: magnitudo non valet */
+    }
     p = (Pictrix*)piscina_allocare_ordinatum(piscina,
         magnitudo(Pictrix), VIII);
     si (!p)
@@ -873,6 +895,8 @@ pictrix_creare (
     memset(p, ZEPHYRUM, magnitudo(Pictrix));
     p->piscina    = piscina;
     p->sine_mora  = optiones->sine_mora;
+    p->fixa_latitudo  = optiones->latitudo;
+    p->fixa_altitudo  = optiones->altitudo;
     p->solvendae  = (id*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)SOLVENDAE_MAXIMAE * magnitudo(id), VIII);
     @autoreleasepool {
@@ -883,6 +907,10 @@ pictrix_creare (
         si (p->visus && p->machina && p->solvendae)
         {
             p->agmen    = [p->machina newCommandQueue];
+          /* meta fixa: stratum (via ad schirmum) non creatur; meta
+           * propria pingitur et relegitur */
+          si (p->fixa_latitudo == ZEPHYRUM)
+          {
             p->stratum  = [[CAMetalLayer alloc] init];
             [p->stratum setDevice:p->machina];
             [p->stratum setPixelFormat:MTLPixelFormatBGRA8Unorm];
@@ -893,8 +921,10 @@ pictrix_creare (
                 [p->fenestra backingScaleFactor]];
             [p->visus setLayer:p->stratum];
             [p->visus setWantsLayer:YES];
-            bene = p->agmen && p->stratum && _res_creare(p)
-                && _metam_aptare(p);
+          }
+            bene = p->agmen
+                && (p->stratum || p->fixa_latitudo > ZEPHYRUM)
+                && _res_creare(p) && _metam_aptare(p);
         }
     }
     si (!bene)
@@ -2186,6 +2216,13 @@ pictrix_tabulae_locus (
     *metae_latitudo  = dexter - *metae_x;
     *metae_altitudo  = imus_margo - *metae_y;
     redde VERUM;
+}
+
+i32
+pictrix_umbratores_versi (
+    constans Pictrix* p)
+{
+    redde p ? p->umbratores_versi : ZEPHYRUM;
 }
 
 i32

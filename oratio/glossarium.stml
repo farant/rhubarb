@@ -2518,6 +2518,66 @@
   </vocabulum>
   <vocabulum lemma="linux" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars macri __linux__ (hospes: praedefinitum compilatoris, quod interpres non praebet); systema_linux.h 2026-12-15 pro officina M6 I.4"/>
   <vocabulum lemma="band" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis POSIX si_band (siginfo_t, signal.h) - campus et macrum glibc in silva/fontes/systema_linux.h"/>
+  <vocabulum lemma="activo" lingua="latina" classis="verbum" nota="vox domus: vim dare additamento (Anglice 'enable'); constitutio.h 2026-12-26">
+    <forma textus="activare" tempus="praesens" modus="infinitivus" vox="activa" forma-verbi="infinitivum"/>
+  </vocabulum>
+  <vocabulum lemma="deactivo" lingua="latina" classis="verbum" nota="vox domus: vim adimere additamento (Anglice 'disable'); constitutio.h 2026-12-26">
+    <forma textus="deactivare" tempus="praesens" modus="infinitivus" vox="activa" forma-verbi="infinitivum"/>
+  </vocabulum>
+  <vocabulum lemma="ammophila" lingua="latina" classis="substantivum" nota="Neolatina ex Graeco (ammophila, -ae): gramen harenarum litoris (Ammophila breviligulata; Anglice 'beachgrass'); genitor_culmus.h 2026-12-28">
+    <forma textus="ammophila" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="ammophilae" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="ammophilam" casus="accusativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="typha" lingua="latina" classis="substantivum" nota="Neolatina ex Graeco (typha, -ae): herba paludis clavata (Typha latifolia; Anglice 'cattail'); genitor_culmus.h 2026-12-28">
+    <forma textus="typha" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="typhae" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="typham" casus="accusativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+
+  <vocabulum lemma="spora" lingua="latina" classis="substantivum" nota="Neolatina ex Graeco (spora, -ae): semen fungi; creatura fungina parva (Anglice 'sporeling'); pugna.h 2026-12-28">
+    <forma textus="spora" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="sporae" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="sporam" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="sporarum" casus="genitivus" numerus="pluralis" genus="femininum"/>
+    <forma textus="sporas" casus="accusativus" numerus="pluralis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="solutor" lingua="latina" classis="substantivum" nota="vox domus: qui aequationes aut vincula solvit (Anglice 'solver'); corpora_solutor.c 2026-12-28">
+    <forma textus="solutor" casus="nominativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="iunctio" lingua="latina" classis="substantivum" nota="vox domus: par formarum vicinarum cum tactu suo (Anglice 'contact pair'); corpora_solutor_interna.h 2026-12-28">
+    <forma textus="iunctionem" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="iunctiones" casus="nominativus" numerus="pluralis" genus="femininum"/>
+    <forma textus="iunctionum" casus="genitivus" numerus="pluralis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="volutatio" lingua="latina" classis="substantivum" nota="actus volvendi; hic resistentia volutationis corporum (Anglice 'rolling'); corpora.h 2026-12-28">
+    <forma textus="volutatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="volutationem" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="volutationis" casus="genitivus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="vagatio" lingua="latina" classis="substantivum" nota="actus vagandi (Anglice 'wandering'); pugna.c, ambulator_pugna.c 2026-12-28">
+    <forma textus="vagatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="vagationis" casus="genitivus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="propior" lingua="latina" classis="adiectivum" nota="comparativus sine positivo (Anglice 'nearer'); nidi.c 2026-12-28">
+    <forma textus="propior" casus="nominativus" numerus="singularis"/>
+  </vocabulum>
+  <vocabulum lemma="ux" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus primum trianguli, axis x; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="uy" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus primum trianguli, axis y; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="uz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus primum trianguli, axis z; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="vx" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus alterum trianguli, axis x; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="vy" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus alterum trianguli, axis y; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="vz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus alterum trianguli, axis z; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="gx" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: gradus cancelli per axem x; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="gz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: gradus cancelli per axem z; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="stalagmites" lingua="latina" classis="substantivum" nota="columna calcis e solo cavernae crescens (Latine nova, ex Graeco); partes_caverna.c 2026-12-28">
+    <forma textus="stalagmitae" casus="nominativus" numerus="pluralis" genus="masculinum"/>
+    <forma textus="stalagmitas" casus="accusativus" numerus="pluralis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="verticalis" lingua="latina" classis="adiectivum" nota="ad verticem directus (Latine nova); harena_hypogeum.c: muri secundum axem z, 2026-12-28">
+    <forma textus="verticalia" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="elevator" lingua="latina" classis="substantivum" nota="qui elevat (Vulg.); hic pulpitum quod ascendit; harena_saltus_campus.c 2026-12-28">
+    <forma textus="elevatorem" casus="accusativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
 </glossarium>
-
-

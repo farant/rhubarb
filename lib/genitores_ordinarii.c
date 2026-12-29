@@ -1,0 +1,48 @@
+/* genitores_ordinarii.c - vide genitores_ordinarii.h */
+#include "genitores_ordinarii.h"
+#include "genitor_acer.h"
+#include "genitor_conifera.h"
+#include "genitor_betula.h"
+#include "genitor_cautes.h"
+#include "genitor_culmus.h"
+#include "genitor_frutex.h"
+#include "genitor_granitum.h"
+#include "genitor_lapis.h"
+#include "genitor_saxum.h"
+#include "genitor_scopulus.h"
+
+nomen constans Genitor* (*GenitorNominator)(vacuum);
+
+/* ordo hic ordo indicis est (visus ambulatoris eum monstrat) */
+hic_manens constans GenitorNominator ORDINARII[] = {
+    genitor_betula,
+    genitor_lapis,
+    genitor_granitum,
+    genitor_saxum,
+    genitor_scopulus,
+    genitor_cautes,
+    genitor_acer,
+    genitor_picea,
+    genitor_pinus,
+    genitor_betula_lutea,
+    genitor_betula_in_saxo,
+    genitor_abies,
+    genitor_ammophila,
+    genitor_typha,
+    genitor_vaccinium
+};
+
+b32
+genitores_ordinarios_addere (
+    Genitores* index)
+{
+    b32 omnes = VERUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < (i32)(magnitudo(ORDINARII)
+        / magnitudo(ORDINARII[ZEPHYRUM])); k++)
+    {
+        omnes = genitores_addere(index, ORDINARII[k]()) && omnes;
+    }
+    redde omnes;
+}

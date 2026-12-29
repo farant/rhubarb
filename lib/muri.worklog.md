@@ -1,0 +1,89 @@
+# muri worklog
+
+## 2026-12-24 - step 1 of the castle plan: the decay
+
+Spec: `project-specs/castella-spec.md` (sequence IX step 1), general
+method `project-specs/aedificia-spec.md`. Reference material lives in
+`exemplaria/castella/` (the JavaScript workbench Fran approved, a
+plain C reference `decay.c.txt`, 50 test walls in `aurea/`, pictures).
+When the spec and the JavaScript disagree, the JavaScript wins.
+
+What exists: `muri_creare`, `muri_incipere`, `muri_aetatem_agere`,
+`muri_sustinere`, `muri_numerare`, `muri_digestum`. The caller hands
+over FINISHED cells (kinds, first states, resistances, the two places
+each place rests on). The plan, the path and the building of cells
+(`raise` in `muri.js`) are step 2 and use floating point; the test
+walls begin where the decay begins.
+
+Port notes:
+
+- `decay.c` uses `double` as its wide type; here the products are
+  `s64` (and `fixus_duc`). Both truncate toward zero, and all values
+  in question are non-negative, so they agree. All 50 walls matched
+  on the first run on Windows.
+- The slow line's node count is round(places / step), written in
+  integers as `(2n + step) / (2 step)`.
+- The half shift of odd courses appears in two places: in the data
+  (`MuriLocus.sub`, from the caller) and in the weather step, which
+  asks which two cells lie ABOVE a cell. The second is in this
+  library and must change with the first if the bond ever changes.
+- `muri_incipere` does not run support. Per the spec (C10) what could
+  never have stood is removed from the plan by the builder, before
+  round 1; the test walls' `first` states already have that applied.
+- A buried cell (`MURI_SEPULTA`) carries load and never changes.
+
+Tests (`probationes/probatio_muri.c`): the 50 walls, every round
+(counts, digest, and the full states the files give for rounds 8 and
+16); the properties of spec X; hand-built cases for the three support
+rules. 18 deliberate breakages, all caught (one only after a test was
+added: a wall started a second time must forget its old damage).
+
+Not done here: rubble counts per place (spec C12; they are derived
+from fallen cells and belong with the drawing step), leaning (C11,
+drawn only), plan and path.
+
+The reference `decay.c` from the bundle is stored as
+`exemplaria/castella/decay.c.txt`: as a `.c` file its English
+identifiers were 29 new words to the Latin word check (which blocks
+commits) and the formatter rewrote it. The content is unchanged.
+
+## 2026-12-24 - paths and building (castle step 2)
+
+The library now also BUILDS a wall. `muri_viam_ducere` turns a plan
+(corners with an optional tower radius, or one round tower) into a
+path of straight and arc segments with openings; `muri_struere` walks
+that path, sets places over a ground-height callback, and fills
+kinds, first states and resistances. This is a port of `trace` /
+`raise` in `exemplaria/castella/fabrica/muri.js`, in `f64` where the
+page used numbers, so the results can be compared byte for byte.
+
+- The ground callback (`MuriAltitudo`) is the only tie to terrain.
+  In step 6 it must be a prepared region, never the live terrain
+  query (castella-spec C16).
+- A wall with 60 places or fewer gets a third of the big collapses
+  (rounded up). The page does this inside decay; here it is done once
+  at build time and stored in `Murus.ruinae`, which is the value the
+  test walls carry in their headers.
+- A course-below neighbour farther than 0.75 x the place spacing is
+  not a support. This is what leaves the ends of an open wall with
+  one support instead of two.
+- After the cells are placed, one support pass runs and whatever fell
+  is removed (`MURI_LAPSA -> MURI_NULLA`): what could never have stood
+  was never built.
+- `Murus.latus` records which way a collapse threw its stones
+  (outward / inward). Nothing reads it yet; the drawing step will.
+- Sandstone and limestone numbers (`muri_lapis_arenarius`,
+  `muri_lapis_calcarius`) are the page's guesses. They exist because
+  three test walls were made with them.
+- The test-wall reader moved out of the test into `lib/muri_aureum.c`
+  so the site test can use it too.
+
+## 2026-12-24 — muri_rudera
+
+`muri_rudera(m, copia, foris, intus)`: rubble height per place on each
+side, a port of `rubble` in muri.js. Only FALLEN cells count; each
+gives its share to the side the collapse threw it (`Murus.latus`) or
+by its layer; three smoothing passes over neighbours (wrapping on a
+closed wall); height = min(8, sqrt(sum * 2 * 1.35 * copia/100 * 0.7)).
+Used by castella_statua for the heaps. Tested in
+`probatio_castella_statua.c` (section rudera).

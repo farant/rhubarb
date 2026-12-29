@@ -1,0 +1,8 @@
+<mundus titulus="ruined lone tower beside a granite outcrop, with birches" latus="96" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="34" radius="4"/>
+  <res genitor="turris" x="0" z="0" obstaculum="8" forma="6"/>
+  <res genitor="cautes" x="20" z="4" obstaculum="6" forma="2"><par titulus="latitudo" valor="3"/><par titulus="longitudo" valor="3"/><par titulus="altitudo" valor="3"/></res>
+  <sparsio genitor="betula" numerus="12" formae="6" x="-6" z="-24"
+           radius="20" spatium="6" semen="5" obstaculum="0.35"
+           forma="1"/>
+</mundus>

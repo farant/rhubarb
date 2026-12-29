@@ -8,6 +8,7 @@
 #include "latina.h"
 #include "piscina.h"
 #include "credo.h"
+#include "ambulator_silva.h"
 #include "terrenum.h"
 #include "terrenum_moles.h"
 #include <math.h>
@@ -97,9 +98,9 @@ _sectio_recusationes (
 {
                    Piscina* piscina = piscina_generare_dynamicum(
                        "probatio_terrenum_moles", MXXIV * MXXIV);
-             TerrenumRegio pinetum = terrenum_regio(VII,
+             TerrenumRegio pinetum = ambulator_regio(VII,
                  TERRENUM_PLAGA_PINETUM);
-             TerrenumRegio palus = terrenum_regio(VII,
+             TerrenumRegio palus = ambulator_regio(VII,
                  TERRENUM_PLAGA_PALUS);
         TerrenumMolesForma forma = terrenum_moles_forma_ordinaria();
     TerrenumMolesReticulum moles;
@@ -138,7 +139,7 @@ _sectio_moles (
 {
                    Piscina* piscina = piscina_generare_dynamicum(
                        "probatio_terrenum_moles", MXXIV * MXXIV);
-             TerrenumRegio regio = terrenum_regio(VII,
+             TerrenumRegio regio = ambulator_regio(VII,
                  TERRENUM_PLAGA_PINETUM);
         TerrenumMolesForma forma = terrenum_moles_forma_ordinaria();
     TerrenumMolesReticulum moles;

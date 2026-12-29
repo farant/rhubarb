@@ -27,7 +27,8 @@
  *   pixelum            ->  'fragment'; parametrum [[stage_in]]
  *   functio adiutrix   ->  'static'
  *   m4 * f4            ->  a * b
- *   excide             ->  discard_fragment();
+ *   excide             ->  { discard_fragment(); return T(0); }
+ *                          (functio finitur, ut 'discard' HLSL)
  *
  * LINEAE: ut in umbrator_hlsl.h ('#line N "via"').
  *

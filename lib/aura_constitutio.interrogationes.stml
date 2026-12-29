@@ -1,0 +1,21 @@
+<interrogationes unitas="aura_constitutio">
+
+  <interrogatio genus="quid">
+    <quaestio! (>which weather numbers can a plugin change?
+    <responsum symbolum="aura_constitutio_instituere">Targets per kind
+      of weather (aura.imber.ventus), chances per season
+      (aura.hiems.nix), how long changes take (aura.tempus.nubium), how
+      varied clear days are, when cloud starts to dim the sky, and how
+      strongly cloud and rain act on light and fog. Humidity per kind
+      is not there: that rain is wet and snow is dry is a rule, not a
+      setting.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is this not inside aura itself?
+    <responsum symbolum="aura_constitutio_instituere AuraMores">aura
+      must work without a registry. It reads an AuraMores struct, or
+      its defaults, and never includes constitutio.</responsum>
+  </interrogatio>
+
+</interrogationes>

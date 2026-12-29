@@ -1,0 +1,11 @@
+<interrogationes unitas="saltator_fenestra">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a game open a window and read keys and a gamepad without the app framework?
+    <responsum symbolum="saltator_fenestra_aperire ligamina_tenta ligamina_ictum" via="tools/saltator.c">See
+      saltator_fenestra: it opens window, renderer, scene list and
+      gamepad together, and one table joins keys and buttons to
+      actions. ligamina_tenta asks whether an action is held; ligamina_ictum whether it
+      was pressed since the last question.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -1,0 +1,104 @@
+<!--
+  constitutio.canon - canon plagularum tabulae communis
+  (lib/constitutio_lectio.c): MODULUS (declarationes solae) et
+  ADDITAMENTUM (declarationes, deinde quae de tabula dicit).
+
+  Hic canon formam iudicat; valores ipsos tabula iudicat contra
+  declarationes suas (genus, fines, optiones, id), non canon. Radices
+  duae sunt (modulus, additamentum) et canon unam solam nominare potest:
+  radicem ergo lector ipse iudicat.
+
+  Infixus in lib/constitutio_canon.c per
+  tools/constitutio_canon_infigere.sh (GENERATUM).
+-->
+<canon dialectus="constitutio" versio="1">
+
+  <elementum nomen="modulus">
+    <attributum nomen="titulus" genus="nomen"   necessarium="verum"/>
+    <attributum nomen="versio"  genus="numerus" ordinarius="1"/>
+    <liberum nomen="declaratio"/>
+    <liberum nomen="genus"/>
+  </elementum>
+
+  <elementum nomen="additamentum">
+    <attributum nomen="titulus"    genus="nomen"   necessarium="verum"/>
+    <attributum nomen="versio"     genus="numerus" ordinarius="1"/>
+    <attributum nomen="descriptio" genus="textus"/>
+    <liberum nomen="postulatum"/>
+    <liberum nomen="declaratio"/>
+    <liberum nomen="genus"/>
+    <liberum nomen="pone"/>
+    <liberum nomen="recordum"/>
+    <liberum nomen="muta"/>
+    <liberum nomen="remove"/>
+  </elementum>
+
+  <!-- modulus aut additamentum quod adesse et activum esse debet -->
+  <elementum nomen="postulatum">
+    <attributum nomen="titulus" genus="nomen"   necessarium="verum"/>
+    <attributum nomen="versio"  genus="numerus" ordinarius="1"
+      nota="minima"/>
+  </elementum>
+
+  <!-- valor: titulus a possessore incipit ("aura.vis") -->
+  <elementum nomen="declaratio">
+    <attributum nomen="titulus" genus="textus" necessarium="verum"/>
+    <attributum nomen="genus"   genus="electio" necessarium="verum">
+      <optio>veritas</optio>
+      <optio>numerus</optio>
+      <optio>fractus</optio>
+      <optio>fixus</optio>
+      <optio>textus</optio>
+      <optio>referentia</optio>
+      <optio>electio</optio>
+    </attributum>
+    <attributum nomen="praestitutum" genus="textus"/>
+    <attributum nomen="minimum"      genus="numerus" fractio="verum"/>
+    <attributum nomen="maximum"      genus="numerus" fractio="verum"/>
+    <attributum nomen="gradus"       genus="numerus" fractio="verum"/>
+    <attributum nomen="optiones"     genus="textus"
+      nota="electio: optiones spatiis divisae; referentia: genus
+            recordi"/>
+    <attributum nomen="descriptio"   genus="textus"/>
+    <attributum nomen="veteres"      genus="textus"
+      nota="nomina priora spatiis divisa"/>
+    <attributum nomen="versio"       genus="numerus" ordinarius="1"/>
+    <attributum nomen="progreditur"  genus="veritas"
+      ordinarius="falsum"/>
+  </elementum>
+
+  <!-- genus recordorum -->
+  <elementum nomen="genus">
+    <attributum nomen="titulus"     genus="textus" necessarium="verum"/>
+    <attributum nomen="descriptio"  genus="textus"/>
+    <attributum nomen="veteres"     genus="textus"/>
+    <attributum nomen="progreditur" genus="veritas"
+      ordinarius="falsum"/>
+    <liberum nomen="declaratio" minimum="1"/>
+  </elementum>
+
+  <!-- quae additamentum dicit -->
+  <elementum nomen="pone">
+    <attributum nomen="titulus" genus="textus" necessarium="verum"/>
+    <attributum nomen="valor"   genus="textus" necessarium="verum"/>
+  </elementum>
+
+  <elementum nomen="recordum">
+    <attributum nomen="genus" genus="textus" necessarium="verum"/>
+    <attributum nomen="id"    genus="textus" necessarium="verum"
+      nota="additamentum.nomen"/>
+    <liberum nomen="pone"/>
+  </elementum>
+
+  <!-- recordum alienum: campi, aut remotio -->
+  <elementum nomen="muta">
+    <attributum nomen="genus" genus="textus" necessarium="verum"/>
+    <attributum nomen="id"    genus="textus" necessarium="verum"/>
+    <liberum nomen="pone" minimum="1"/>
+  </elementum>
+
+  <elementum nomen="remove">
+    <attributum nomen="genus" genus="textus" necessarium="verum"/>
+    <attributum nomen="id"    genus="textus" necessarium="verum"/>
+  </elementum>
+</canon>

@@ -1709,6 +1709,11 @@ PORTAE = {
     'silva-m3': (['./silva/m3_probare.sh'],
                  r'VERDICTUM: M3 (\d/6|NIHIL CURSUM)'),
     'sera': (['./tools/sera_fumus.sh'], r'fumus sera: (sanum|FRACTUM)'),
+    # sera una per machinam (cursus pleni ex arboribus pluribus)
+    'sera-machinae': (['./tools/sera_machinae_fumus.sh'],
+                      r'fumus sera-machinae: (sanum|FRACTUM)'),
+    # ordo cursuum per machinam (tesserae; Windows et mini)
+    'ordo': (['./tools/ordo_fumus.sh'], r'fumus ordo: (sanum|FRACTUM)'),
     # custos staleness (budget B2 H2: via angusta filtri; olim nulla
     # porta verdicta eius asserebat)
     'excubitor': (['./tools/excubitor_fumus.sh'],
@@ -1754,6 +1759,9 @@ PORTAE = {
     # veram - canon, lectio sine recusatione, responsa nota, iudex
     'unitates': (['./tools/unitates_fumus.sh'],
                  r'fumus unitatum: (sanum|FRACTUM)'),
+    # strata machinae ludorum (strata.stml): nullus modulus stratum
+    # superius includit; exceptiones solum minuuntur
+    'strata': (['./tools/strata.sh'], r'strata: \d+ moduli'),
     # interrogationes (U5b gradus 3): responsum mortuum - omnis ancora
     # (symbolum in fonte manu scripto, via, imperium) rem veram nominat
     'interrogationes': (['./tools/interrogationes_fumus.sh'],

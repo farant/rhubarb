@@ -1,0 +1,20 @@
+<interrogationes unitas="acies_visus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make the walker's depth of field blur weaker, or turn it off?
+    <responsum symbolum="acies_visus_in_lucem">Start it with
+      -acies-vis N, percent: 100 is the small-model look, lower keeps
+      more of the picture sharp, 0 is off. In the walker the keys - and
+      = change it by 25; the choice is kept as the setting acies.vis.
+      </responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the blur go away when the camera looks up?
+    <responsum symbolum="acies_visus_sursum">The sharp distance is the
+      character's. Looking up, the character leaves the picture and
+      everything left would be blurred, so between 5 and 30 degrees
+      above level the sharp zone moves out to the sky.</responsum>
+  </interrogatio>
+
+</interrogationes>

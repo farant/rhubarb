@@ -78,7 +78,7 @@ if [ "$HOSPES" = "windows" ]; then
         # plures: /Fo directorium poscit)
         mkdir -p "$2.obi"
         # radices inclusionum: eaedem quas vexilla_radices dat, forma cl
-        echo "/nologo /TC /O2 /D_CRT_SECURE_NO_WARNINGS $RADICES_CL /Fe$2.exe /Fo$2.obi/ $1 $3" \
+        echo "/nologo /TC /O2 /fp:precise /D_CRT_SECURE_NO_WARNINGS $RADICES_CL /Fe$2.exe /Fo$2.obi/ $1 $3" \
             > "$2.rsp"
         cl "@$2.rsp" < /dev/null > "$2.aed.txt" 2>&1
     }

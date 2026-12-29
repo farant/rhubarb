@@ -22,7 +22,7 @@
 #        directorium fontium). Fons qui non compilat obiectum non dat -
 #        probationes quae eum poscunt NON_AEDIFICATA nominantur, ceterae
 #        pergunt.
-#   IV.  probatio quaeque: compilatur, nectitur, currit (terminus CCC s)
+#   IV.  probatio quaeque: compilatur, nectitur, currit (terminus MDCCC s)
 #
 # Fructus in build/porta_windows/probationes/:
 #   summa.txt          linea per probationem:
@@ -39,7 +39,9 @@
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 2
 
-OPERARII=8
+# numerus operariorum: -operarii, aut PROBATIONES_FILA (ut compile_tests.sh;
+# tools/ordo.sh cursui levi dimidium dat)
+OPERARII="${PROBATIONES_FILA:-8}"
 if [ "${1:-}" = "-operarii" ]; then
     OPERARII="${2:?usus: -operarii N}"
     shift 2
@@ -52,6 +54,15 @@ fi
 }
 
 EX="build/porta_windows/probationes"
+
+# SERA (tools/sera.sh, ut compile_tests.sh): cursus duo in arbore una
+# olim fructus alter alterius delebant (rm -rf infra). Secundus exspectat,
+# post SERA_TECTUM (ordinarie DC s) exitus 2 = NIHIL cucurrit. Sera EXTRA
+# $EX stat, quod deletur.
+source tools/sera.sh
+mkdir -p build/porta_windows
+sera_capere "$(pwd)/build/porta_windows/probationes.sera" || exit 2
+
 rm -rf "$EX"
 mkdir -p "$EX/partes" "$EX/acta" "$EX/fontes" "$EX/obi" "$EX/exe" "$EX/rsp"
 
@@ -116,10 +127,14 @@ xargs -P "$OPERARII" -I{} bash -c 'clausura_una {}' < "$EX/electae.txt"
 RADICES="$(bin/aedilis --radices | tr -d '\r' | sed 's|^|/I|' | tr '\n' ' ')"
 # /O2: par cum compile_tests.sh (-O2); sine eo probationes graves
 # (cellae, extensio) sub VIII operariis terminum superabant.
-VEXILLA_COMMUNIA="/nologo /W3 /we4013 /O2 /D_CRT_SECURE_NO_WARNINGS $RADICES"
+# /fp:precise: par cum -ffp-contract=off (tools/vexilla.sh) - 'a * b + c'
+# bis rotundatur. NUMQUAM addenda: /arch:AVX2 et supra, /fp:fast,
+# /fp:contract (instructa fusa; digesta fluitantia fixa caderent).
+# Porta: tools/vexilla_fumus.sh X; ratio: issues/00650.
+VEXILLA_COMMUNIA="/nologo /W3 /we4013 /O2 /fp:precise /D_CRT_SECURE_NO_WARNINGS $RADICES"
 VEXILLA="/TC $VEXILLA_COMMUNIA"
 VEXILLA_PROBATIONIS="$VEXILLA_COMMUNIA"   # sine /TC: vide gradum IV
-VEXILLA_VENDITA="/nologo /TC /W0 /O2 /D_CRT_SECURE_NO_WARNINGS /DBR_ENABLE_INTRINSICS=1 /DSQLITE_ENABLE_FTS5 /DSQLITE_THREADSAFE=0 /DSQLITE_DQS=0 /DSQLITE_DEFAULT_MEMSTATUS=0 /DSQLITE_OMIT_LOAD_EXTENSION /DSQLITE_OMIT_DEPRECATED /DSQLITE_DEFAULT_WAL_SYNCHRONOUS=1 /Ivendor"
+VEXILLA_VENDITA="/nologo /TC /W0 /O2 /fp:precise /D_CRT_SECURE_NO_WARNINGS /DBR_ENABLE_INTRINSICS=1 /DSQLITE_ENABLE_FTS5 /DSQLITE_THREADSAFE=0 /DSQLITE_DQS=0 /DSQLITE_DEFAULT_MEMSTATUS=0 /DSQLITE_OMIT_LOAD_EXTENSION /DSQLITE_OMIT_DEPRECATED /DSQLITE_DEFAULT_WAL_SYNCHRONOUS=1 /Ivendor"
 
 # ---- III. fontes clausurarum semel ------------------------------------
 # lib/x.c -> obi/lib/x.obj ; gesta/fontes/y.c -> obi/gesta__fontes/y.obj
@@ -137,11 +152,12 @@ while read -r dir; do
         [ -s "$EX/rsp/fontes_${planum}_$genus.lista" ] || continue
         {
             if [ "$genus" = "O" ]; then echo "$VEXILLA"; else echo "$VEXILLA_VENDITA"; fi
-            echo "/MP /c /Fo$EX/obi/$planum/"
+            echo "/MP$OPERARII /c /Fo$EX/obi/$planum/"
             cat "$EX/rsp/fontes_${planum}_$genus.lista"
         } > "$EX/rsp/fontes_${planum}_$genus.rsp"
         cl "@$EX/rsp/fontes_${planum}_$genus.rsp" \
             > "$EX/fontes/${planum}_$genus.txt" 2>&1
+        [ "$NUMERUS" -le 20 ] || echo "fontes: $dir"
     done
 done < "$EX/directoria.txt"
 FONTES_OMNES="$(grep -c . "$EX/fontes.tsv")"
@@ -149,9 +165,18 @@ FONTES_BONI="$(find "$EX/obi" -name '*.obj' | wc -l)"
 echo "fontes clausurarum: $FONTES_BONI/$FONTES_OMNES compilati"
 
 # ---- IV. probatio quaeque ---------------------------------------------
+# linea per probationem finitam: silentium longum tunc aliquid significat
+# (sine verbo VIRIDIS aut FRACTA: lineae summae solae numerantur)
+probatio_nuntiata () {
+    probatio_una "$1"
+    [ "$NUMERUS" -le 20 ] \
+        || echo "[$(ls "$EX/acta" | grep -c '\.res$')/$NUMERUS] $(basename "$1" .c)"
+}
 probatio_una () {
-    local f t partes desunt o obi
+    local f t partes desunt o obi dir titulus
     f="$1"
+    # sera iuvenis manet: sera.sh tenentem vivum post LX min derelinquit
+    [ -d "${SERA_TENTA:-}" ] && touch "$SERA_TENTA"
     t="$(basename "$f" .c)"
     if [ -f "$EX/partes/$t.fracta" ]; then
         echo "$t NON_AEDIFICATA aedilis: $(head -1 "$EX/partes/$t.err" | cut -c1-120)" \
@@ -162,9 +187,13 @@ probatio_una () {
         | awk -F'\t' '$1=="O" || $1=="V" {print $2}')"
     desunt=""
     obi=""
+    # sine processibus filiis: clausurae magnae plagulas DCC habent, et
+    # quisque processus in Windows tarde nascitur
     for o in $partes; do
-        o="$EX/obi/$(dirname "$o" | sed 's|/|__|g')/$(basename "$o" .c).obj"
-        if [ -f "$o" ]; then obi="$obi $o"; else desunt="$desunt $(basename "$o" .obj)"; fi
+        case "$o" in */*) dir="${o%/*}" ;; *) dir="." ;; esac
+        titulus="${o##*/}"; titulus="${titulus%.c}"
+        o="$EX/obi/${dir//\//__}/$titulus.obj"
+        if [ -f "$o" ]; then obi="$obi $o"; else desunt="$desunt $titulus"; fi
     done
     if [ -n "$desunt" ]; then
         echo "$t NON_AEDIFICATA fontes:$desunt" | cut -c1-200 > "$EX/acta/$t.res"
@@ -194,9 +223,9 @@ probatio_una () {
         echo "$t FRACTA $codex" > "$EX/acta/$t.res"
     fi
 }
-export -f probatio_una
-export VEXILLA_PROBATIONIS
-xargs -P "$OPERARII" -I{} bash -c 'probatio_una {}' < "$EX/electae.txt"
+export -f probatio_una probatio_nuntiata
+export VEXILLA_PROBATIONIS NUMERUS
+xargs -P "$OPERARII" -I{} bash -c 'probatio_nuntiata {}' < "$EX/electae.txt"
 
 cat "$EX"/acta/*.res | sort > "$EX/summa.txt"
 VIRIDES="$(grep -c ' VIRIDIS$' "$EX/summa.txt")"

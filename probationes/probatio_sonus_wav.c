@@ -13,6 +13,8 @@
  * lectio ex plagula.
  */
 #include "latina.h"
+#include "piscina.h"
+#include "chorda.h"
 #include "credo.h"
 #include "filum.h"
 #include "sonus.h"
@@ -21,6 +23,18 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+
+/* via in area sectionis (credo_area): cursus duo simul (sessiones,
+ * arbores duae) plagulas alterius non tangunt */
+interior constans character*
+_in_area (
+         CredoContextus* c,
+     constans character* titulus)
+{
+    redde chorda_ut_cstr(chorda_concatenare(chorda_ex_literis(
+        credo_area(c), c->piscina), chorda_ex_literis(titulus,
+        c->piscina), c->piscina), c->piscina);
+}
 
 interior b32
 _octeti_pares (
@@ -154,7 +168,7 @@ interior vacuum
 _sectio_scribere (
     CredoContextus* c)
 {
-     constans character* via = "/tmp/probatio_sonus_wav.wav";
+     constans character* via = _in_area(c, "/probatio_sonus_wav.wav");
                  chorda  relecta;
 
     CREDO_VERUM (sonus_wav_scribere(via, EXEMPLA_UNICA, VI, I,

@@ -120,23 +120,41 @@ ludus_fenestra_tractare (
 }
 
 vacuum
-ludus_quadrum (
+ludus_quadrum_agere (
     LudusFenestra* lf,
               s64  nunc)
 {
-    s64 t0;
-    s64 t1;
-    s64 t2;
-    s64 t3;
+    s64 ante;
+    s64 ms;
 
     si (!lf)
     {
         redde;
     }
     _magnitudinem_nuntiare(lf, nunc);
-    t0 = fenestra_tempus_ms();
+    ante = fenestra_tempus_ms();
     dispensator_pulsare(lf->d, nunc);
-    t1 = fenestra_tempus_ms();
+    ms                             = fenestra_tempus_ms() - ante;
+    lf->versio_acta                = versionem_summare(lf);
+    lf->ms_agendi                  += ms;
+    lf->mensurae.ms_compositionis  += ms;
+}
+
+vacuum
+ludus_quadrum_pingere (
+    LudusFenestra* lf)
+{
+    s64 t1;
+    s64 t2;
+    s64 t3;
+    b32 recens;
+
+    si (!lf)
+    {
+        redde;
+    }
+    recens  = versionem_summare(lf) == lf->versio_acta;
+    t1      = fenestra_tempus_ms();
     piscina_vacare(lf->piscina_quadri);
     lf->mandata = mandata_creare(lf->piscina_quadri, lf->d->intern);
     pingere(dispensator_arbor(lf->d), lf->figurae, lf->thema,
@@ -147,14 +165,26 @@ ludus_quadrum (
     delineare_mandata(lf->mandata, lf->tabula, lf->fons, lf->fons_ctx);
     t3 = fenestra_tempus_ms();
     lf->mensurae.quadra++;
-    lf->versio_picta               = versionem_summare(lf);
-    lf->mensurae.ms_compositionis  += t1 - t0;
-    lf->mensurae.ms_pingendi       += t2 - t1;
-    lf->mensurae.ms_delineandi     += t3 - t2;
-    si (t3 - t0 > lf->mensurae.ms_quadri_maximum)
+    /* mutatum ante pictionem, post agere: adhuc pingendum. Quod pictio
+     * ipsa mutat (figurae) quadrum novum non poscit */
+    lf->versio_picta             = recens ? versionem_summare(lf)
+        : lf->versio_acta;
+    lf->mensurae.ms_pingendi    += t2 - t1;
+    lf->mensurae.ms_delineandi  += t3 - t2;
+    si (lf->ms_agendi + t3 - t1 > lf->mensurae.ms_quadri_maximum)
     {
-        lf->mensurae.ms_quadri_maximum = t3 - t0;
+        lf->mensurae.ms_quadri_maximum = lf->ms_agendi + t3 - t1;
     }
+    lf->ms_agendi = ZEPHYRUM;
+}
+
+vacuum
+ludus_quadrum (
+    LudusFenestra* lf,
+              s64  nunc)
+{
+    ludus_quadrum_agere(lf, nunc);
+    ludus_quadrum_pingere(lf);
 }
 
 vacuum

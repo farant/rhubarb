@@ -122,3 +122,182 @@ O now walks every target the plan has (lit picture, depth, shadow
 map) instead of a fixed list, so a new target shows up without a
 change here. The end-of-run line gives five pass times and the
 number of shadow-caster parts. Keys simulated only.
+
+## 2026-12-26 - fixed step mode (-passus)
+
+`-passus MS` advances game time by the same step every frame and
+paints every frame; `-capturae` and `-capturae-via` save chosen frames
+and the program exits after the last (or after `-quadra N`). It runs
+without worker threads, sound, query port, gamepad, keyboard or mouse,
+and its window stays behind the others. `tools/ambulator_scaenae.sh`
+captures a fixed set of scenes and compares two sets. The reasons and
+the measurements are in lib/passus_fixus.worklog.md.
+
+Not covered by the scenes: the genitor panel (`-ficta` does not reach
+it), and the real "sheep" statue, which is not in the repository's
+volume (the script puts another figure in its place).
+
+## 2026-12-26: the walker has a registry
+
+`ambulator_constitutio` creates the registry, installs the weather's
+settings, loads plugin files (`-additamentum`), opens the edit log and
+answers three read-only questions on the port (`valores`, `valor`,
+`explica`). Values reach the game once per frame, before the weather
+steps (`_constitutionem_curare`).
+
+The edit log (`build/ambulator/editiones.volumen`) is off with
+`-passus` and with the smoke run: reference pictures must depend on the
+code and the options only. A log that cannot be opened is reported and
+the walker runs without it; a plugin that does not load stops the
+start. A plugin named in the log whose file is not given again is
+simply absent, and its hand edits stay.
+
+## 2026-12-26: plugins from the option are for that run only; herds
+
+`-additamentum` no longer writes to the edit log: starting once with a
+plugin does not switch it on for the next start. The loader says which
+plugins it added, and they are switched on in whatever order their
+requirements allow. A plugin whose requirement is missing stops the
+start with the reason.
+
+Sheep settings come from the registry (`grex.oves.*`). After a change
+the walker hands them to the herds (`grex_mores_ponere`) and lets the
+herds be looked at again at once instead of within the second.
+
+## 2026-12-26 - query port: commands and the `mandatum` question
+
+`-rogationes 2` lets the port accept commands that change the running
+game (`i X Z`, `specta G [I]`, `hora H`, `tempus-anni N`, `aura N [1]`,
+`nubes N`); the default `1` stays read-only. `mandatum` (read-only)
+answers with the start line of this walker and the start options for
+its present view. New start options `-gyrus`, `-inclinatio`, `-minuta`.
+`status` gained `iussa`, `opera_pendentia`, `quadra_quieta`, `saltus`,
+`saltus_fractus`. The parser, the reasons and what was checked are in
+lib/ambulator_iussum.worklog.md.
+
+## 2026-12-26: merge of the port's commands with the registry
+
+`_auram_cogere` (command `aura N`, option `-aura`) started the weather
+with `aura_initiare`, which means the built-in settings: a plugin's
+weather values were lost from then on, without any git conflict. It now
+uses `aura_initiare_morum` with the registry's settings. While a
+commanded weather is still flowing to its target, a changed setting
+moves the target and does not jump.
+
+## 2026-12-26 - `-occulta LxA`: pictures with no visible window
+
+`-occulta 1920x1080` (64 .. 8192 each way) implies `-fenestra
+-machina`, opens the window with `FENESTRA_OCCULTA` and creates the
+GPU renderer with a fixed target of that size. Nothing appears on
+screen, no focus is taken, and the picture size no longer depends on
+the screen. Use with `-imago`, `-capturae` or the `imago` question.
+If the GPU renderer cannot be created the run stops with a message
+(no silent fall back to the CPU painter, which would give a different
+picture).
+
+The 2D overlay table takes its width from the PICTURE's aspect
+(`altitudo * L / A`), not from the window. Known wart: on a narrow
+picture (800x1400) the top bar and health circles are squeezed,
+because the overlay is laid out for a wide table.
+
+Frame time is the same as windowed at 1080p (6.3 ms on the mini);
+4K costs 18 ms there.
+
+## 2026-12-26 - `tools/ambulator_imago.sh`: one repeatable picture
+
+Wrapper for the standard picture: fixed step (`-passus 16`) + hidden
+window (`-occulta`, default 1920x1080) + one capture (default frame
+180), then the file is moved to the name asked for. Walker options
+pass through unchanged, so a `visus:` line from the `mandatum`
+question can be pasted in. The walker's output stays beside the
+picture as `NAME.png.acta.txt`.
+
+Measured on the Alienware (Direct3D): the same command twice gives a
+byte-identical PNG; about 25 s per picture, nearly all of it start-up
+and building the world in-frame (fixed step builds without threads).
+
+Why frame 180 and not earlier: at frame 2 the far view's hand-over is
+still mid-fade over the whole near area, at frame 60 a strip of far
+trees at the picture's edge is still dithered; at 180 nothing is.
+Pictures are comparable only on the same machine (see the note in
+tools/ambulator_scaenae.sh).
+
+## 2026-12-28 - picture sets are taken with a hidden window
+
+`tools/ambulator_scaenae.sh` opened a visible window (`-fenestra`),
+while the reference set in use had been taken hidden (`-occulta
+1920x1080`). A visible set differs from it in 18 of 32 pictures, by 1 to
+6 pixels and one step of 255. It is always the same difference, so
+repeating the run does not show it. The proof: one binary, run hidden,
+gave all 32 pictures identical to the reference.
+
+The script now takes pictures hidden unless `-visibilis` is given, and
+writes the mode to `modus.txt` in the set. `conferre` refuses two sets
+taken in different ways, and warns if a set has no `modus.txt`. Why a
+visible window rounds differently is not known.
+
+## 2026-12-28 - default world file comes from the asset library
+
+Fran: "not seeing double jump animation". Not a code fault: without
+`-volumen` the walker read `build/mundus.volumen`, whose character
+models on the Alienware were the first ones, with walk clips only. A
+model without a clip shows its rest pose, silently.
+
+Default is now `assets__ambulator/volumina/mundus.volumen` in the asset
+library (`-res`, RHUBARB_ASSETS, ../rhubarb-assets). If it is missing
+the walker stops and names the path. It does not look at
+`build/mundus.volumen`: that quiet choice was the fault. `-volumen` wins
+as before. `tools/ambulator_imago.sh` had its own list of defaults and
+now leaves the choice to the walker; `tools/ambulator_scaenae.sh` always
+passes a copy of an explicit file, so reference pictures are unaffected.
+
+Consequence: checkouts share this file. Opening it leaves the bytes
+unchanged today, but `volumen_aperire` runs migrations, so a branch that
+adds one would write to it. Work on such a branch with a copy and
+`-volumen`.
+
+## 2026-12-28 - slimes and combat (ambulator_pugna*)
+
+The fight is `pugna` as in the fight room, on real ground (`pugna_solum`),
+with slimes from `nidi`. Decisions:
+
+- Two owners of the character. While the athlete is LIBER the walker
+  moves the body and `ambulator_pugna` copies it in before each 60 Hz
+  step; in every other state the fight moves it and writes it back with
+  `mundus_corpus_ferre`. Jump and dash presses are read from the body
+  (`salire_vult`, `icere_vult`) before the world sees them, so no input
+  code changed.
+- The dash becomes the short safe dodge only while a slime hunts you
+  within 7 units; otherwise it stays the long dash.
+- Fight clips come from `assets__harena/statuae/<title>.glb`, which
+  replaces the volume's model of the same title
+  (`mundus_latus_fontem_personae_ponere`). They are supersets: same
+  skeleton, same first 17 clips. A character without the clips (the
+  sheep) turns its whole body instead.
+- Keys: X on the gamepad strikes, so the season moved to the right stick
+  click (key k stays); f dashes, so the focus mode moved to key b.
+- `-pugna` is 0 by default with `-passus`: the reference pictures stay
+  without slimes, and the scene that presses X still changes the season.
+- The sound table in `ambulator_pugna_sonus.c` is a copy of the one in
+  `harena_sonus.c` (that one opens its own output). Join them in a
+  `pugna_sonus` when the fight room files are free.
+
+## 2026-12-28 - blur strength; looking up
+
+Fran: the blur is too extreme, and the camera does not look up far.
+
+- `acies_visus` (new) holds the numbers that were inside
+  `_aciem_in_lucem`. One strength moves three of them like closing a
+  lens: smaller blur, wider sharp zone, longer transition. At 1 the
+  fields are exactly the old ones; the walker's picture at
+  `-acies-vis 100` is byte-identical to the build before (one view,
+  1920x1080).
+- Default 0.5, setting `acies.vis`. With `-passus` the default stays
+  100, so the 32 reference pictures keep their look and stay
+  comparable with older builds.
+- Keys - and = read the strength from the table, not from the struct:
+  the struct changes only between steps, so two presses in one frame
+  counted once.
+- Looking up steeply moves the sharp zone out to the sky: the character
+  is out of the picture then. It reads the player's own tilt, not
+  `-suspicere`, so the scenes that use that option do not change.

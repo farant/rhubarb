@@ -33,6 +33,35 @@
 
 #define TERRENUM_STATUAE_NODI V
 
+/* ARBORES LONGINQUAE (project-specs/longinqua-spec.md gradus II):
+ * forma simplex pro quaque arbore procul visa. Mensurae ex formis
+ * veris hospitis; color linearis temporis anni. */
+nomen structura {
+    b32 adest;          /* FALSUM: genus procul non pingitur */
+    b32 nivalis;        /* StatuaMateria.nivalis */
+    b32 nuda;           /* VERUM: forma non pingitur (arbor lata
+                         * hieme: rami nudi procul vix apparent);
+                         * materia alpha ZEPHYRUM cum limine */
+    b32 conica;         /* VERUM: conus acutus (picea); FALSUM: gleba
+                         * rotundior (comae latae, pinus) */
+    f32 altitudo[II];   /* arboris iuvenis (aetas 0), veteris (1) */
+    f32 latitudo[II];   /* radius comae: iuvenis, veteris */
+    f32 color[III];
+} TerrenumArborLonginqua;
+
+nomen structura {
+    /* numero speciei */
+    TerrenumArborLonginqua genera[TERRENUM_ARBORES_MAXIMAE];
+    /* arbores summum in statua una; ZEPHYRUM = nullae. Si plures
+     * nascuntur, maiores serventur et comae latiores fiunt ne silva
+     * rarescat */
+                       i32 maximae;
+} TerrenumArboresLonginquae;
+
+/* materia arborum longinquarum generis g in statua longinqua
+ * arborea: haec plus g */
+#define TERRENUM_STATUAE_MATERIA_LONGINQUA XIII
+
 /* MATERIA RUPIS: tegula (color, relevum, tabula physica) quae in
  * facies praeruptas proicitur. Imagines NON copiantur: pixela
  * earum vivere debent quamdiu statua vivit. */
@@ -89,5 +118,59 @@ terrenum_statuam_rupis_struere (
                               f32  passus,
     constans TerrenumRupesMateria* rupes,
                           Piscina* piscina);
+
+/*
+ * terrenum_statuam_longinquam_struere - quadratum regionis ut RES
+ * LONGINQUA (project-specs/longinqua-spec.md gradus I): solum SOLUM,
+ * @facies facies in latere, sine aqua, sine rebus (arbores, saxa,
+ * flores), sine rupe separata - pars una, materia una. Textura
+ * @pixela texelorum in latere, color cuiusque EX GENERATORE (altitudo
+ * et clivus veri, non faciei latae: rupes in colore manet). Vertices
+ * @demissio unitatibus DEMISSI (ne cum solo propinquo certent ubi
+ * utrumque pingitur). Materiae LONGINQUAE (StatuaMateria.longinqua),
+ * nivales et virides ut solum propinquum.
+ *
+ * Eadem terrenum_altitudo ac solum propinquum: in angulis facierum
+ * latarum altitudo eadem (minus demissionem).
+ *
+ * Redde: NIHIL si argumenta prava aut memoria deficit
+ */
+Statua*
+terrenum_statuam_longinquam_struere (
+    constans TerrenumRegio* regio,
+                       f32  x0,
+                       f32  z0,
+                       f32  latus,
+                       i32  facies,
+                       i32  pixela,
+                       f32  demissio,
+                   Piscina* piscina);
+
+/*
+ * terrenum_statuam_longinquam_arboream_struere - idem cum ARBORIBUS
+ * LONGINQUIS: arbores cellarum rerum (terrenum_res_cellae: loca,
+ * genera, aetates eaedem ac propinquarum) ut formae simplices sine
+ * trunco in eadem statua, pars una per genus praesens: genus
+ * conicum conus quattuor laterum pede in solo demisso, cetera gleba
+ * sedecim facierum (apex imus, cingulum, cingulum minus, apex
+ * summus) supra solum pendens. Materiae LONGINQUAE, unilaterales, sine textura, colore
+ * @arbores; una per speciem regionis post ceteras semper adest
+ * (TERRENUM_STATUAE_MATERIA_LONGINQUA + genus), etiam generis
+ * absentis: color earum postea mutari potest.
+ *
+ * @arbores: NIHIL aut maximae ZEPHYRUM: ut
+ *           terrenum_statuam_longinquam_struere
+ */
+Statua*
+terrenum_statuam_longinquam_arboream_struere (
+                constans TerrenumRegio* regio,
+                                   f32  x0,
+                                   f32  z0,
+                                   f32  latus,
+                                   i32  facies,
+                                   i32  pixela,
+                                   f32  demissio,
+    constans TerrenumArboresLonginquae* arbores,
+                               Piscina* piscina);
 
 #endif /* TERRENUM_STATUA_H */

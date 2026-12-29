@@ -418,6 +418,27 @@ volumen_scrinium (
     redde volumen ? volumen->scrinium : NIHIL;
 }
 
+b32
+volumen_novius (
+    Volumen* volumen)
+{
+    ScriniumEnuntiatum* e;
+                   b32  novius = FALSUM;
+
+    e = scrinium_praeparare(volumen->scrinium,
+        "SELECT COALESCE(MAX(versio), -1) FROM _migrationes");
+    si (e && scrinium_gradi(e) == SCRINIUM_ORDO)
+    {
+        novius = scrinium_columna_numerus(e, ZEPHYRUM)
+            >= (s64)MIGRATIONES_VOLUMINIS_NUMERUS;
+    }
+    si (e)
+    {
+        scrinium_finire(e);
+    }
+    redde novius;
+}
+
 vacuum
 volumen_claudere (
     Volumen* volumen)
@@ -1091,7 +1112,14 @@ volumen_transactionem_committere (
         redde FALSUM;
     }
     volumen->in_transactione = FALSUM;
-    redde scrinium_committere(volumen->scrinium);
+    si (scrinium_committere(volumen->scrinium))
+    {
+        redde VERUM;
+    }
+    /* sqlite transactionem quae committi non potuit apertam relinquere
+     * potest: BEGIN sequens omne recusaretur */
+    (vacuum)scrinium_revolvere(volumen->scrinium);
+    redde FALSUM;
 }
 
 b32

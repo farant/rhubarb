@@ -83,7 +83,8 @@ nomen UmbratorCommunisQuadrum  TruncusQuadri;    /* b0 */
 nomen UmbratorCommunisPropria  Propria;          /* b3: materia */
 nomen UmbratorCaelumCaelum     PropriaCaeli;     /* b3: caelum */
 nomen UmbratorNebulaNebula     PropriaNebulae;   /* b3: nebula */
-nomen UmbratorAquaAqua         PropriaAquae;     /* b3: aqua */
+nomen UmbratorUndaeAqua PropriaAquae;    /* b3: aqua,
+                                                  * flumen */
 nomen UmbratorTonusTonus       PropriaToni;      /* b3: tonus */
 nomen UmbratorAciesAcies       PropriaAciei;     /* b3: acies */
 
@@ -104,6 +105,8 @@ structura StatuaPictrix {
     PictrixApparatus  caelum;
     PictrixApparatus  nebula;
     PictrixApparatus  aqua;
+    PictrixApparatus  flumen;
+    PictrixApparatus  vapor;
     PictrixApparatus  tonus;
     PictrixApparatus  acies;
          PictrixOrdo* ordo;
@@ -123,17 +126,25 @@ structura StatuaPictrix {
                  f32* matrices_ordinatae;
                  i32  pictionum_maximum;
                  /* quadrum lucis currens (transitus ea legunt) */
-                 i32 pictionum;
-                 i32 pictae;
-                 i32 umbrantium;
-        PropriaCaeli propria_caeli;
-      PropriaNebulae propria_nebulae;
-        PropriaAquae propria_aquae;
-                 b32 aqua_adest;
-         PropriaToni propria_toni;
-        PropriaAciei propria_aciei;
-                 b32 acies_adest;   /* lux eam petit */
-                 b32 acies_picta;   /* transitus hoc quadro pinxit:
+                 i32  pictionum;
+                 i32  pictae;
+                 i32  umbrantium;
+        PropriaCaeli  propria_caeli;
+      PropriaNebulae  propria_nebulae;
+        PropriaAquae  propria_aquae;
+                 b32  aqua_adest;
+      PictrixTextura  aquae_librae;
+        PictrixCopia  fluminum_vertices;
+        PictrixCopia  fluminum_indices;
+                 i32  fluminum_indicum;
+        PictrixCopia  vaporum_vertices;    /* nostrae */
+        PictrixCopia  vaporum_indices;
+                 f32* vaporum_numeri;      /* vertices quadri */
+                 i32  vaporum;
+         PropriaToni  propria_toni;
+        PropriaAciei  propria_aciei;
+                 b32  acies_adest;   /* lux eam petit */
+                 b32  acies_picta;   /* transitus hoc quadro pinxit:
                                      * tonus metam hebetem legit */
 };
 
@@ -496,8 +507,54 @@ _transitus_aquae (
 
     si (sp->aqua_adest)
     {
-        _triangulum_pingere(t, sp->aqua, &sp->propria_aquae,
-            (i32)magnitudo(sp->propria_aquae));
+        PictrixPictio pictio;
+
+        /* textura 1: tabula librarum; sine ea profunditas iterum
+         * (umbrator eam tum non legit) */
+        memset(&pictio, ZEPHYRUM, magnitudo(pictio));
+        pictio.apparatus    = sp->aqua;
+        pictio.numerus      = III;
+        pictio.texturae[0]  = t->lectae[ZEPHYRUM];
+        pictio.captores[0]  = PICTRIX_CAPTOR_PUNCTUM;
+        pictio.texturae[1]      = sp->aquae_librae.ansa
+            ? sp->aquae_librae : t->lectae[ZEPHYRUM];
+        pictio.captores[1]      = PICTRIX_CAPTOR_PUNCTUM;
+        pictio.propria          = &sp->propria_aquae;
+        pictio.propria_mensura  = (i32)magnitudo(sp->propria_aquae);
+        (vacuum)pictrix_pingere(t->pictrix, &pictio, I);
+        si (sp->fluminum_indicum > ZEPHYRUM)
+        {
+            memset(&pictio, ZEPHYRUM, magnitudo(pictio));
+            pictio.apparatus    = sp->flumen;
+            pictio.vertices     = sp->fluminum_vertices;
+            pictio.indices      = sp->fluminum_indices;
+            pictio.numerus      = sp->fluminum_indicum;
+            pictio.texturae[0]  = t->lectae[ZEPHYRUM];
+            pictio.captores[0]  = PICTRIX_CAPTOR_PUNCTUM;
+            pictio.texturae[1]      = sp->aquae_librae.ansa
+                ? sp->aquae_librae : t->lectae[ZEPHYRUM];
+            pictio.captores[1]  = PICTRIX_CAPTOR_PUNCTUM;
+            pictio.propria      = &sp->propria_aquae;
+            pictio.propria_mensura  = (i32)magnitudo(
+                sp->propria_aquae);
+            (vacuum)pictrix_pingere(t->pictrix, &pictio, I);
+        }
+        si (sp->vaporum > ZEPHYRUM)
+        {
+            memset(&pictio, ZEPHYRUM, magnitudo(pictio));
+            pictio.apparatus    = sp->vapor;
+            pictio.vertices     = sp->vaporum_vertices;
+            pictio.indices      = sp->vaporum_indices;
+            pictio.numerus      = sp->vaporum * VI;
+            pictio.texturae[0]  = t->lectae[ZEPHYRUM];
+            pictio.captores[0]  = PICTRIX_CAPTOR_PUNCTUM;
+            pictio.texturae[1]  = t->lectae[ZEPHYRUM];
+            pictio.captores[1]  = PICTRIX_CAPTOR_PUNCTUM;
+            pictio.propria      = &sp->propria_aquae;
+            pictio.propria_mensura = (i32)magnitudo(
+                sp->propria_aquae);
+            (vacuum)pictrix_pingere(t->pictrix, &pictio, I);
+        }
     }
 }
 
@@ -624,6 +681,112 @@ _apparatum_trianguli (
     d.mixtio      = mixtio;
     d.facies      = PICTRIX_FACIES_AMBAE;
     redde pictrix_apparatum_creare(sp->pictrix, &d);
+}
+
+/* reticulum in mundo aquae mixtum (taeniae fluminum, vapores): locus
+ * f32 III et data f32 IV; meta profunditatis legitur, ergo non
+ * probatur */
+interior PictrixApparatus
+_apparatum_mixtum (
+         StatuaPictrix* sp,
+    constans character* titulus,
+    constans character* fons_hlsl,
+    constans character* fons_metal)
+{
+    PictrixApparatusDescriptio d;
+
+    memset(&d, ZEPHYRUM, magnitudo(d));
+    d.titulus              = titulus;
+    d.fons_hlsl            = fons_hlsl;
+    d.fons_metal           = fons_metal;
+    d.attributa[0].forma   = PICTRIX_FORMA_F32_III;
+    d.attributa[1].forma   = PICTRIX_FORMA_F32_IV;
+    d.attributa[1].offset  = XII;
+    d.attributorum         = II;
+    d.gressus              = STATUA_PICTRIX_FLUMINUM_GRESSUS;
+    d.mixtio               = PICTRIX_MIXTIO_ALPHA;
+    d.profunditas          = PICTRIX_PROFUNDITAS_NULLA;
+    d.facies               = PICTRIX_FACIES_AMBAE;
+    redde pictrix_apparatum_creare(sp->pictrix, &d);
+}
+
+/* copias vaporum struere: vertices quoque quadro renovantur, indices
+ * semper iidem (duo triangula per globulum) */
+interior b32
+_vapores_struere (
+    StatuaPictrix* sp)
+{
+    i32* indices = (i32*)piscina_conari_allocare(sp->piscina,
+        (memoriae_index)(STATUA_PICTRIX_VAPORES_MAXIMI * VI)
+            * magnitudo(i32));
+    i32 k;
+
+    sp->vaporum_numeri = (f32*)piscina_conari_allocare(sp->piscina,
+        (memoriae_index)STATUA_PICTRIX_VAPORES_MAXIMI * IV
+            * STATUA_PICTRIX_FLUMINUM_GRESSUS);
+    si (!indices || !sp->vaporum_numeri)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < STATUA_PICTRIX_VAPORES_MAXIMI; k++)
+    {
+        i32* q = &indices[k * VI];
+
+        q[ZEPHYRUM]  = k * IV;
+        q[I]         = k * IV + I;
+        q[II]        = k * IV + II;
+        q[III]       = k * IV + II;
+        q[IV]        = k * IV + I;
+        q[V]         = k * IV + III;
+    }
+    sp->vaporum_vertices = pictrix_copiam_creare(sp->pictrix,
+        "statua: vapores", PICTRIX_COPIA_VERTICUM, NIHIL,
+        STATUA_PICTRIX_VAPORES_MAXIMI * IV
+            * STATUA_PICTRIX_FLUMINUM_GRESSUS, VERUM);
+    sp->vaporum_indices = pictrix_copiam_creare(sp->pictrix,
+        "statua: indices vaporum", PICTRIX_COPIA_INDICUM, indices,
+        STATUA_PICTRIX_VAPORES_MAXIMI * VI * (i32)magnitudo(i32),
+        FALSUM);
+    redde sp->vaporum_vertices.ansa != ZEPHYRUM
+        && sp->vaporum_indices.ansa != ZEPHYRUM;
+}
+
+/* vapores lucis in copiam: quattuor anguli per globulum */
+interior vacuum
+_vapores_ponere (
+                  StatuaPictrix* sp,
+      constans StatuaPictrixLux* l)
+{
+    i32 k;
+    i32 j;
+
+    sp->vaporum = !l->vapores || !sp->aqua_adest ? ZEPHYRUM
+        : (l->vaporum > STATUA_PICTRIX_VAPORES_MAXIMI
+            ? STATUA_PICTRIX_VAPORES_MAXIMI : l->vaporum);
+    per (k = ZEPHYRUM; k < sp->vaporum; k++)
+    {
+        constans StatuaVapor* v = &l->vapores[k];
+
+        per (j = ZEPHYRUM; j < IV; j++)
+        {
+            f32* p = &sp->vaporum_numeri[(k * IV + j) * VII];
+
+            p[ZEPHYRUM]  = v->x;
+            p[I]         = v->y;
+            p[II]        = v->z;
+            p[III]       = (j & I) ? 1.0f : -1.0f;
+            p[IV]        = (j & II) ? 1.0f : -1.0f;
+            p[V]         = v->radius;
+            p[VI]        = v->candor;
+        }
+    }
+    si (   sp->vaporum > ZEPHYRUM
+        && !pictrix_copiam_renovare(sp->pictrix, sp->vaporum_vertices,
+               sp->vaporum_numeri, sp->vaporum * IV
+                   * STATUA_PICTRIX_FLUMINUM_GRESSUS))
+    {
+        sp->vaporum = ZEPHYRUM;
+    }
 }
 
 interior b32
@@ -813,6 +976,10 @@ statua_pictrix_creare (
         UMBRATOR_AQUA_HLSL,
         UMBRATOR_AQUA_METAL,
         PICTRIX_MIXTIO_ALPHA);
+    sp->flumen = _apparatum_mixtum(sp, "statua lucis: flumen",
+        UMBRATOR_FLUMEN_HLSL, UMBRATOR_FLUMEN_METAL);
+    sp->vapor = _apparatum_mixtum(sp, "statua lucis: vapor",
+        UMBRATOR_VAPOR_HLSL, UMBRATOR_VAPOR_METAL);
     sp->tonus = _apparatum_trianguli(sp, "statua lucis: tonus",
         UMBRATOR_TONUS_HLSL,
         UMBRATOR_TONUS_METAL,
@@ -837,6 +1004,8 @@ statua_pictrix_creare (
         || !sp->pictiones_umbrarum || !sp->propria_umbrarum
         || sp->nebula.ansa == ZEPHYRUM
         || sp->aqua.ansa == ZEPHYRUM
+        || sp->flumen.ansa == ZEPHYRUM
+        || sp->vapor.ansa == ZEPHYRUM || !_vapores_struere(sp)
         || sp->truncus_umbrarum.ansa == ZEPHYRUM
         || sp->instantiae_umbrarum.ansa == ZEPHYRUM
         || !sp->matrices || !sp->matrices_ordinatae
@@ -872,6 +1041,10 @@ statua_pictrix_destruere (
     }
     pictrix_apparatum_solvere(sp->pictrix, sp->nebula);
     pictrix_apparatum_solvere(sp->pictrix, sp->aqua);
+    pictrix_apparatum_solvere(sp->pictrix, sp->flumen);
+    pictrix_apparatum_solvere(sp->pictrix, sp->vapor);
+    pictrix_copiam_solvere(sp->pictrix, sp->vaporum_vertices);
+    pictrix_copiam_solvere(sp->pictrix, sp->vaporum_indices);
     pictrix_copiam_solvere(sp->pictrix, sp->truncus_umbrarum);
     pictrix_copiam_solvere(sp->pictrix, sp->instantiae_umbrarum);
     pictrix_apparatum_solvere(sp->pictrix, sp->caelum);
@@ -1094,10 +1267,10 @@ _speculat (
  * una pictio fiunt. Bita statuae
  * STATUA_PICTRIX_STATUAE_MAXIMAE capere debent: limes auctus sine
  * his bitis inscriptionem FALSAM legit (ruina, 2026-12-22) */
-#define CLAVIS_PARTIS_BITA    XXI
-#define CLAVIS_PARS_MAXIMA    0x1FFFFFu
-#define CLAVIS_STATUAE_BITA   IX
-#define CLAVIS_STATUA_MAXIMA  0x1FFu
+#define CLAVIS_PARTIS_BITA    XX
+#define CLAVIS_PARS_MAXIMA    0xFFFFFu
+#define CLAVIS_STATUAE_BITA   X
+#define CLAVIS_STATUA_MAXIMA  0x3FFu
 
 nomen character clavis_statuas_capit[
     STATUA_PICTRIX_STATUAE_MAXIMAE <= CLAVIS_STATUA_MAXIMA + I
@@ -1183,7 +1356,9 @@ _pictionem_componere (
         propria->varia[0] = materia->limen_alpha;
         propria->varia[2] = materia->nitor;
         propria->tempestas[1]  = (materia->nivalis ? 1.0f : 0.0f)
-            + (materia->viridis ? 2.0f : 0.0f);
+            + (materia->viridis ? 2.0f : 0.0f)
+            + (materia->longinqua ? 4.0f : 0.0f)
+            + (materia->horizontis ? 8.0f : 0.0f);
         propria->tempestas[2]  = materia->ventosa;
         propria->tempestas[3]  = materia->tremula;
         propria->varia[3]      = materia->metallum;
@@ -1402,6 +1577,19 @@ _colligere (
                 {
                     perge;
                 }
+                /* res longinqua umbram non iacit */
+                si (c->umbrans && materia && materia->longinqua)
+                {
+                    perge;
+                }
+                si (c->umbrans && materia && materia->horizontis)
+                {
+                    perge;
+                }
+                si (c->umbrans && materia && materia->sine_umbra)
+                {
+                    perge;
+                }
                 /* gramen umbram non iacit */
                 si (   c->umbrans && materia
                     && materia->herbosa > 0.0f)
@@ -1556,11 +1744,47 @@ statua_pictrix_pingere (
     redde VERUM;
 }
 
+/* UMBRAE NUBIUM in truncum: locus campi nubium loci mundi est locus
+ * ipse, motus strati, et via radii solis a terra ad stratum (altitudo
+ * et divisor idem ac in caelo picto: umbra sub nube visa iacet). Vis
+ * evanescit caelo fere toto tecto (lux solis iam aequaliter minuta) et
+ * sole humili (via in infinitum it) */
+interior vacuum
+_umbras_nubium_ponere (
+                     TruncusQuadri* truncus,
+         constans StatuaPictrixLux* l,
+                StereometriaVector  sol)
+{
+    f32 tegumen = l->nubes > 0.0f ? (l->nubes < 1.0f ? l->nubes : 1.0f)
+        : 0.0f;
+    f32 vis = l->nubium_umbrae > 0.0f
+        ? (l->nubium_umbrae < 1.0f ? l->nubium_umbrae : 1.0f) : 0.0f;
+    f32 tectum  = (0.92f - tegumen) * 2.5f;
+    f32 altus   = (sol.y - 0.05f) * 6.0f;
+    f32 via;
+
+    tectum  = tectum > 0.0f ? (tectum < 1.0f ? tectum : 1.0f) : 0.0f;
+    altus   = altus > 0.0f ? (altus < 1.0f ? altus : 1.0f) : 0.0f;
+    vis     *= tectum * altus;
+    si (tegumen <= 0.0f || vis <= 0.0f)
+    {
+        /* truncus iam ZEPHYRUM: nullae umbrae */
+        redde;
+    }
+    via                         = 420.0f / (sol.y + 0.10f);
+    truncus->nubium_umbra[0]    = l->nubium_locus[0] + sol.x * via;
+    truncus->nubium_umbra[I]    = l->nubium_locus[I] + sol.z * via;
+    truncus->nubium_umbra[II]   = l->nubium_phasis;
+    truncus->nubium_umbra[III]  = 0.80f + (0.22f - 0.80f) * tegumen;
+    truncus->nubium_vis[0]      = vis;
+}
+
 /* VENTUS in truncum quadri: vector in spatio oculi (longitudo vis),
  * phasis flatuum in cyclis (ad M cyclos involuta, ne sinus
  * praecisionem perdat: multiplicatores umbratoris 1.7 et 9 cyclos
  * integros servant), directio in mundo et cycli per unitatem. Ventus
- * nullus truncum ZEPHYRUM relinquit */
+ * nullus haec ZEPHYRUM relinquit; ordines mundi_x et mundi_z semper
+ * ponuntur */
 interior vacuum
 _ventum_ponere (
                  TruncusQuadri* truncus,
@@ -1575,6 +1799,19 @@ _ventum_ponere (
         = l->venti_celeritas > 0.0f ? l->venti_celeritas : 5.0f;
     StereometriaVector v;
 
+    /* ordines mundi SEMPER: foramen terrae longinquae iis utitur
+     * etiam sine vento */
+    truncus->mundi_x[0] = inversa.e[ZEPHYRUM];
+    truncus->mundi_x[1] = inversa.e[IV];
+    truncus->mundi_x[2] = inversa.e[VIII];
+    truncus->mundi_x[3] = inversa.e[XII];
+    truncus->mundi_z[0] = inversa.e[II];
+    truncus->mundi_z[1] = inversa.e[VI];
+    truncus->mundi_z[2] = inversa.e[X];
+    truncus->mundi_z[3] = inversa.e[XIV];
+    /* ora foraminis item sine vento */
+    truncus->venti_unda[3] = l->foraminis_ora > 0.0f
+        ? l->foraminis_ora : 0.0f;
     si (!(vis > 0.0f))
     {
         redde;
@@ -1586,17 +1823,9 @@ _ventum_ponere (
     truncus->ventus[2] = v.z;
     truncus->ventus[3]      = (f32)fmod(
         (f64)l->tempus * (f64)celeritas / (f64)unda, 1000.0);
-    truncus->venti_unda[0]  = l->ventus[0] / vis;
-    truncus->venti_unda[1]  = l->ventus[1] / vis;
-    truncus->venti_unda[2]  = 1.0f / unda;
-    truncus->mundi_x[0]     = inversa.e[ZEPHYRUM];
-    truncus->mundi_x[1]     = inversa.e[IV];
-    truncus->mundi_x[2]     = inversa.e[VIII];
-    truncus->mundi_x[3]     = inversa.e[XII];
-    truncus->mundi_z[0]     = inversa.e[II];
-    truncus->mundi_z[1]     = inversa.e[VI];
-    truncus->mundi_z[2]     = inversa.e[X];
-    truncus->mundi_z[3]     = inversa.e[XIV];
+    truncus->venti_unda[0] = l->ventus[0] / vis;
+    truncus->venti_unda[1] = l->ventus[1] / vis;
+    truncus->venti_unda[2] = 1.0f / unda;
 }
 
 StatuaPictrixLux
@@ -1642,7 +1871,25 @@ statua_pictrix_lux_ordinaria (vacuum)
         0.0f,                        /* venti celeritas: ordinaria */
         { 1.0f, 1.0f, 1.0f },       /* herbae: color */
         0.0f,                       /* herbae vis: nulla */
-        0.0f                        /* via lactea: nulla */
+        0.0f,                       /* via lactea: nulla */
+        { 0.0f, 0.0f, 0.0f, 0.0f }, /* foramen: nullum */
+        0.0f,                       /* foraminis ora: nulla */
+        0.0f,                       /* umor: nullus */
+        0.0f,                       /* nubes: nullae */
+        { 0.0f, 0.0f },             /* nubium locus */
+        0.0f,                       /* nubium phasis */
+        0.0f,                       /* nubium obscuritas */
+        0.0f,                       /* nubium umbrae: nullae */
+        { 0.0f, 0.0f, 0.0f, 0.0f }, /* foramen horizontis: nullum */
+        0.0f,                       /* ora eius: dura */
+        0.0f,                       /* caligo horizontis: nulla */
+        { ZEPHYRUM },               /* tabula librarum: nulla */
+        { 0.0f, 0.0f, 0.0f, 0.0f }, /* tabulae locus */
+        { ZEPHYRUM },               /* taeniae fluminum: nullae */
+        { ZEPHYRUM },
+        ZEPHYRUM,
+        NIHIL,                      /* vapores: nulli */
+        ZEPHYRUM
     };
 
     redde ORDINARIA;
@@ -1833,11 +2080,20 @@ statua_pictrix_scaenam_pingere (
     _tria_ponere(truncus.sol, l.sol, l.nitor > 0.0f ? l.nitor : 0.0f);
     _tria_ponere(truncus.caelum, l.caelum,
         l.nix > 0.0f ? (l.nix < 1.0f ? l.nix : 1.0f) : 0.0f);
-    _tria_ponere(truncus.humus, l.humus, 0.0f);
+    _tria_ponere(truncus.humus, l.humus,
+        l.umor > 0.0f ? (l.umor < 1.0f ? l.umor : 1.0f) : 0.0f);
     _tria_ponere(truncus.herbae, l.herbae,
         l.herbae_vis > 0.0f
             ? (l.herbae_vis < 1.0f ? l.herbae_vis : 1.0f) : 0.0f);
-    truncus.sursum[3] = l.emissio;
+    memcpy(truncus.foramen, l.foramen, magnitudo(truncus.foramen));
+    memcpy(truncus.foramen_latum, l.foramen_horizontis,
+        magnitudo(truncus.foramen_latum));
+    truncus.foraminis_lati_ora[ZEPHYRUM] = l.foraminis_horizontis_ora;
+    _tria_ponere(truncus.horizontis_caligo, l.horizon,
+        l.horizontis_caligo > 0.0f ? 1.0f / l.horizontis_caligo : 0.0f);
+    truncus.tabula[ZEPHYRUM]  = (f32)latitudo;
+    truncus.tabula[I]         = (f32)altitudo;
+    truncus.sursum[3]         = l.emissio;
     /* axes oculi in mundo sunt columnae inversae visus; directio ad
      * solem ex spatio oculi in mundum redit */
     visus    = statua_oculi_matrix(oculus);
@@ -1846,6 +2102,7 @@ statua_pictrix_scaenam_pingere (
         stereometria_directionem_transformare(inversa,
             stereometria_vector(truncus.lux[0], truncus.lux[1],
                 truncus.lux[2])));
+    _umbras_nubium_ponere(&truncus, &l, sol);
     _ventum_ponere(&truncus, &l, visus, inversa);
     si (   l.umbrarum_distantia > 0.0f && oculus->illuminatum
         && !_umbras_parare(sp, locatae, numerus, inversa, sol,
@@ -1892,6 +2149,20 @@ statua_pictrix_scaenam_pingere (
     sp->propria_caeli.nox[1] = l.via_lactea
         > 0.0f ? l.via_lactea : 0.0f;
     _gyrum_stellarum(&sp->propria_caeli, &l);
+    sp->propria_caeli.nubes[0] = l.nubes > 0.0f
+        ? (l.nubes < 1.0f ? l.nubes : 1.0f) : 0.0f;
+    sp->propria_caeli.nubes[I] = l.nubium_obscuritas > 0.0f
+        ? (l.nubium_obscuritas < 1.0f ? l.nubium_obscuritas : 1.0f)
+        : 0.0f;
+    sp->propria_caeli.nubes[II] = l.nubium_phasis;
+    /* locus oculi in mundo (x z) cum motu strati: nubes mundo
+     * affixae sunt, non oculo */
+    sp->propria_caeli.nubium_locus[0] = inversa.e[XII]
+        + l.nubium_locus[0];
+    sp->propria_caeli.nubium_locus[I] = inversa.e[XIV]
+        + l.nubium_locus[I];
+    _tria_ponere(sp->propria_caeli.lux_nubium, l.sol, 0.0f);
+    _tria_ponere(sp->propria_caeli.lux_caeli, l.caelum, 0.0f);
     _tria_ponere(sp->propria_caeli.zenith, l.zenith, 0.0f);
     _tria_ponere(sp->propria_caeli.horizon, l.horizon, 0.0f);
     memcpy(sp->propria_nebulae.dexter, sp->propria_caeli.dexter,
@@ -1918,7 +2189,32 @@ statua_pictrix_scaenam_pingere (
         sp->propria_aquae.sol[k]     = sp->propria_caeli.sol[k];
         sp->propria_aquae.discus[k]  = sp->propria_caeli.lux_solis[k];
     }
+    {
+        StereometriaMatrix m;
+
+        memcpy(m.e, truncus.proiectio, magnitudo(m.e));
+        m = stereometria_multiplicare(m, visus);
+        memcpy(sp->propria_aquae.mundi_proiectio, m.e,
+            magnitudo(m.e));
+    }
+    sp->fluminum_vertices  = l.fluminum_vertices;
+    sp->fluminum_indices   = l.fluminum_indices;
+    sp->fluminum_indicum   = l.fluminum_vertices.ansa
+        && l.fluminum_indices.ansa ? l.fluminum_indicum : ZEPHYRUM;
+    _vapores_ponere(sp, &l);
     sp->propria_aquae.oculus[3]  = l.aquae_altitudo;
+    sp->aquae_librae             = l.aquae_librae;
+    si (l.aquae_librae.ansa && l.aquae_tabula[II] > 0.0f)
+    {
+        sp->propria_aquae.tabula[0] = l.aquae_tabula[0];
+        sp->propria_aquae.tabula[1] = l.aquae_tabula[I];
+        sp->propria_aquae.tabula[2] = 1.0f / l.aquae_tabula[II];
+        sp->propria_aquae.tabula[3] = l.aquae_tabula[III];
+    }
+    alioquin
+    {
+        sp->aquae_librae.ansa = ZEPHYRUM;
+    }
     sp->propria_aquae.sol[3]     = l.tempus;
     _tria_ponere(sp->propria_aquae.lumen, l.sol, 0.0f);
     _tria_ponere(sp->propria_aquae.caelum, l.caelum, 0.0f);
@@ -1968,4 +2264,18 @@ statua_pictrix_scaenam_pingere (
         *numeri = n;
     }
     redde VERUM;
+}
+
+i32
+statua_pictrix_libram_scribere (
+    f32 libra,
+    b32 quieta)
+{
+    f32 v = (libra + 64.0f) * 64.0f;
+    i32 n = v <= 0.0f ? ZEPHYRUM : v >= 65535.0f ? 65535U
+        : (i32)(v + 0.5f);
+
+    /* pixelum RGBA: r octetus superior, g inferior */
+    redde (n >> VIII) | ((n & 0xffU) << VIII)
+        | (quieta ? 0xff0000U : ZEPHYRUM) | 0xff000000U;
 }

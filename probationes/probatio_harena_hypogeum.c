@@ -1,0 +1,1069 @@
+/* probatio_harena_hypogeum.c - sola generata ut campus certaminis:
+ * capsae, incolae, clavis, porta, descensus, resurrectio, automaton */
+
+#include "latina.h"
+#include "credo.h"
+#include "explosio.h"
+#include "harena_hypogeum.h"
+#include "harena_sedes.h"
+#include "pugna.h"
+#include "pugna_mores.h"
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+#define SOLA           CC
+#define CURSUS         XII
+#define CURSUS_DUORUM  IV
+#define GRADUS_MAXIMI  36000u          /* X minuta */
+
+nomen structura {
+    HarenaHypogeum h;
+             Pugna p;
+        PugnaMores m;
+     HypogeumMores incolarum;
+} Ludus;
+
+interior b32
+_incipere (
+    Ludus* l,
+      i64  semen)
+{
+    l->m          = pugna_mores_ordinarii();
+    l->incolarum  = hypogeum_mores_ordinarii();
+    redde harena_hypogeum_incipere(&l->h, &l->p, &l->m, &l->incolarum,
+        I, semen);
+}
+
+interior vacuum
+_gradus (
+            Ludus* l,
+    PugnaVoluntas  v,
+              i32  numerus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        harena_hypogeum_gradi(&l->h, &l->p, &l->m, &l->incolarum, &v,
+            PUGNA_DT);
+    }
+}
+
+interior PugnaVoluntas
+_quies (vacuum)
+{
+    PugnaVoluntas v;
+
+    memset(&v, ZEPHYRUM, magnitudo(v));
+    redde v;
+}
+
+interior vacuum
+_athletam_ponere (
+    Ludus* l,
+      f32  x,
+      f32  z)
+{
+    l->p.athletae[ZEPHYRUM].x = x;
+    l->p.athletae[ZEPHYRUM].z = z;
+}
+
+interior i32
+_vigiles (
+    constans Pugna* p)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+    {
+        si (p->creaturae[k].adest && !p->creaturae[k].dormit)
+        {
+            numerus++;
+        }
+    }
+    redde numerus;
+}
+
+interior vacuum
+_sectio_capsae (
+    CredoContextus* c)
+{
+    Ludus l;
+      i64 semen;
+      i32 plurimae  = ZEPHYRUM;
+      i32 prava     = ZEPHYRUM;
+      i32 k;
+
+    (vacuum)c;
+    CREDO_GRADUS("sola multa: capsae omnes capiuntur");
+    per (semen = I; semen <= M; semen++)
+    {
+        si (!_incipere(&l, semen))
+        {
+            prava++;
+            perge;
+        }
+        plurimae = l.h.capsarum > plurimae ? l.h.capsarum : plurimae;
+        /* ultima est trochlea: si series plena esset, deesset */
+        si (l.h.capsarum >= HARENA_HYPOGEUM_CAPSAE)
+        {
+            prava++;
+        }
+    }
+    CREDO_AEQUALIS_I32(prava, ZEPHYRUM);
+    imprimere("capsae plurimae: %u ex %u\n", plurimae,
+        HARENA_HYPOGEUM_CAPSAE);
+
+    prava = ZEPHYRUM;
+    CREDO_GRADUS("latera: ostia tot quot in consilio, porta una");
+    per (semen = I; semen <= SOLA; semen++)
+    {
+        s32 ostia   = ZEPHYRUM;
+        s32 portae  = ZEPHYRUM;
+
+        (vacuum)_incipere(&l, semen);
+        per (k = ZEPHYRUM; k < HARENA_HYPOGEUM_MURI; k++)
+        {
+            HarenaMurus m = harena_hypogeum_murus(&l.h, k);
+
+            ostia   += m.ostium ? I : ZEPHYRUM;
+            portae  += m.porta ? I : ZEPHYRUM;
+        }
+        si (ostia != l.h.solum.ostiorum || portae != I)
+        {
+            prava++;
+        }
+    }
+    CREDO_AEQUALIS_I32(prava, ZEPHYRUM);
+}
+
+interior vacuum
+_sectio_incolae (
+    CredoContextus* c)
+{
+    Ludus l;
+      f32 x;
+      f32 z;
+      i32 k;
+
+    (vacuum)c;
+    CREDO_GRADUS("apud scalam nemo vigilat, nemo accedit");
+    CREDO_VERUM(_incipere(&l, III));
+    _gradus(&l, _quies(), DC);
+    CREDO_AEQUALIS_I32(_vigiles(&l.p), ZEPHYRUM);
+    CREDO_VERUM(pugna_vivae(&l.p) > ZEPHYRUM);
+    CREDO_AEQUALIS_S32(l.p.athletae[ZEPHYRUM].vita, l.m.vita);
+
+    CREDO_GRADUS("intrans incolas cubiculi excitat, solos eius");
+    harena_hypogeum_medium(&l.h, l.h.solum.vestibulum, &x, &z);
+    _athletam_ponere(&l, x, z);
+    _gradus(&l, _quies(), II);
+    CREDO_AEQUALIS_I32(_vigiles(&l.p),
+        (i32)l.incolarum.fungi_soli);
+    CREDO_VERUM(l.h.visa[l.h.solum.vestibulum]);
+
+    CREDO_GRADUS("procul relicti iterum dormiunt, non pereunt");
+    per (k = ZEPHYRUM; k < (i32)l.h.solum.cubiculorum; k++)
+    {
+        si (   !harena_hypogeum_iuncta(&l.h, l.h.solum.vestibulum,
+                (s32)k)
+            && (s32)k != l.h.solum.vestibulum)
+        {
+            harena_hypogeum_medium(&l.h, (s32)k, &x, &z);
+            frange;
+        }
+    }
+    l.m.vita                     = C;
+    l.p.athletae[ZEPHYRUM].vita  = C;
+    _athletam_ponere(&l, x, z);
+    _gradus(&l, _quies(), II);
+    harena_hypogeum_medium(&l.h, l.h.solum.vestibulum, &x, &z);
+    _athletam_ponere(&l, x, z);
+    _gradus(&l, _quies(), II);
+    CREDO_AEQUALIS_I32(_vigiles(&l.p),
+        (i32)l.incolarum.fungi_soli);
+}
+
+interior vacuum
+_sectio_res (
+    CredoContextus* c)
+{
+                      Ludus  l;
+    constans HypogeumOstium* o;
+                        f32  x;
+                        f32  z;
+                        f32  porta_x;
+                        f32  porta_z;
+
+    (vacuum)c;
+    CREDO_GRADUS("porta sine clave clausa manet");
+    CREDO_VERUM(_incipere(&l, III));
+    o        = &l.h.solum.ostia[l.h.solum.porta];
+    porta_x  = (f32)o->x - 24.0f;
+    porta_z  = (f32)o->z - 18.0f;
+    harena_hypogeum_medium(&l.h, l.h.solum.vestibulum, &x, &z);
+    porta_x += (x - porta_x) * 0.2f;
+    porta_z += (z - porta_z) * 0.2f;
+    _athletam_ponere(&l, porta_x, porta_z);
+    _gradus(&l, _quies(), I);
+    CREDO_VERUM(l.h.obstat);
+    CREDO_FALSUM(l.h.porta);
+    CREDO_FALSUM(harena_hypogeum_patet(&l.h, l.h.solum.demersum));
+
+    CREDO_GRADUS("clavis tacta capitur, portam aperit");
+    harena_hypogeum_medium(&l.h, l.h.solum.clavis, &x, &z);
+    _athletam_ponere(&l, x, z);
+    _gradus(&l, _quies(), I);
+    CREDO_VERUM(l.h.clavis);
+    _athletam_ponere(&l, porta_x, porta_z);
+    _gradus(&l, _quies(), I);
+    CREDO_VERUM(l.h.porta);
+    CREDO_FALSUM(l.h.obstat);
+    CREDO_VERUM(harena_hypogeum_patet(&l.h, l.h.solum.demersum));
+
+    CREDO_GRADUS("scala obruta donec trochlea movetur");
+    harena_hypogeum_medium(&l.h, l.h.solum.demersum, &x, &z);
+    _athletam_ponere(&l, x, z + 1.6f);
+    _gradus(&l, _quies(), I);
+    CREDO_VERUM(l.h.ruderibus);
+    CREDO_AEQUALIS_I32(l.h.transitus, ZEPHYRUM);
+    harena_hypogeum_medium(&l.h, l.h.solum.trochlea, &x, &z);
+    _athletam_ponere(&l, x, z + 1.4f);
+    _gradus(&l, _quies(), I);
+    CREDO_VERUM(l.h.trochlea);
+
+    CREDO_GRADUS("resurgens: solum idem, porta aperta, vita plena");
+    l.p.athletae[ZEPHYRUM].vita = I;
+    CREDO_VERUM(harena_hypogeum_resurgere(&l.h, &l.p, &l.m,
+        &l.incolarum));
+    CREDO_VERUM(l.h.porta && l.h.clavis && l.h.trochlea);
+    CREDO_AEQUALIS_S32(l.h.descensus, I);
+    CREDO_AEQUALIS_S32(l.h.solum.profunditas, I);
+    CREDO_AEQUALIS_S32(l.p.athletae[ZEPHYRUM].vita, l.m.vita);
+
+    CREDO_GRADUS("scala: profunditas crescit, vita manet et reficitur");
+    l.p.athletae[ZEPHYRUM].vita = II;
+    harena_hypogeum_medium(&l.h, l.h.solum.demersum, &x, &z);
+    _athletam_ponere(&l, x, z);
+    _gradus(&l, _quies(), HARENA_HYPOGEUM_TRANSITUS + I);
+    CREDO_AEQUALIS_S32(l.h.solum.profunditas, II);
+    CREDO_FALSUM(l.h.clavis);
+    CREDO_FALSUM(l.h.porta);
+    CREDO_AEQUALIS_S32(l.p.athletae[ZEPHYRUM].vita, IV);
+}
+
+interior vacuum
+_sectio_profunda (
+    CredoContextus* c)
+{
+     HypogeumMores m = hypogeum_mores_ordinarii();
+     HypogeumMores n = harena_hypogeum_mores_profundi(&m, I);
+          Hypogeum solum;
+   HypogeumIncolae incolae;
+               s32 k;
+               s32 j;
+               i32 prava = ZEPHYRUM;
+
+    (vacuum)c;
+    CREDO_GRADUS("solum primum mores ipsos habet");
+    CREDO_AEQUALIS_I32((i32)memcmp(&m, &n, magnitudo(m)), ZEPHYRUM);
+
+    CREDO_GRADUS("inferius plures, ad solum octavum semper omnes");
+    per (j = I; j <= C; j++)
+    {
+        per (k = I; k <= VIII; k++)
+        {
+            n = harena_hypogeum_mores_profundi(&m, k);
+            si (   !hypogeum_struere(j, ZEPHYRUM, ZEPHYRUM, k, &solum,
+                    NIHIL)
+                || !hypogeum_incolas_distribuere(&solum, &n, ZEPHYRUM,
+                    &incolae, NIHIL))
+            {
+                imprimere("semen %d profunditas %d non capitur\n", j,
+                    k);
+                prava++;
+            }
+        }
+    }
+    CREDO_AEQUALIS_I32(prava, ZEPHYRUM);
+    n = harena_hypogeum_mores_profundi(&m, III);
+    CREDO_AEQUALIS_S32(n.fungi_soli, m.fungi_soli + I);
+    CREDO_AEQUALIS_S32(n.clavis.limi, m.clavis.limi + I);
+    CREDO_AEQUALIS_S32(n.clavis.fungi, ZEPHYRUM);
+}
+
+/* machina a scala ad solum secundum: via semper patet, et ex eodem
+ * semine cursus idem */
+interior vacuum
+_sectio_cursus (
+    CredoContextus* c)
+{
+    Ludus l;
+      i64 semen;
+      i32 finita   = ZEPHYRUM;
+      i32 maximum  = ZEPHYRUM;
+      i32 casus_   = ZEPHYRUM;
+      i32 prima    = ZEPHYRUM;
+      i32 secunda  = ZEPHYRUM;
+      i32 k;
+
+    (vacuum)c;
+    CREDO_GRADUS("automaton sola perficit");
+    per (semen = I; semen <= CURSUS + I; semen++)
+    {
+        /* ultimus cursus primum iterat */
+        i64 verum = semen > CURSUS ? I : semen;
+
+        (vacuum)_incipere(&l, verum);
+        per (k = ZEPHYRUM; k < GRADUS_MAXIMI
+            && l.h.solum.profunditas < II; k++)
+        {
+            _gradus(&l, harena_hypogeum_automaton(&l.h, &l.p, ZEPHYRUM),
+                I);
+            si (l.p.exitus == PUGNA_PERDITA)
+            {
+                casus_++;
+                (vacuum)harena_hypogeum_resurgere(&l.h, &l.p, &l.m,
+                    &l.incolarum);
+            }
+        }
+        si (l.h.solum.profunditas == II)
+        {
+            finita++;
+        }
+        alioquin
+        {
+            imprimere("semen %u haeret: clavis %d porta %d cubiculum %d"
+                " x %.2f z %.2f\n", (insignatus)verum, l.h.clavis,
+                l.h.porta, l.h.cubiculum,
+                (f64)l.p.athletae[ZEPHYRUM].x,
+                (f64)l.p.athletae[ZEPHYRUM].z);
+        }
+        maximum  = k > maximum ? k : maximum;
+        prima    = semen == I ? pugna_signatura(&l.p) ^ k : prima;
+        secunda  = semen > CURSUS ? pugna_signatura(&l.p) ^ k : secunda;
+    }
+    imprimere("gradus plurimi %u, casus %u\n", maximum, casus_);
+    CREDO_AEQUALIS_I32(finita, CURSUS + I);
+    CREDO_AEQUALIS_I32(prima, secunda);
+}
+
+interior vacuum
+_duo_gradus (
+            Ludus* l,
+    PugnaVoluntas  primi,
+    PugnaVoluntas  secundi,
+              i32  numerus)
+{
+    PugnaVoluntas v[PUGNA_ATHLETAE];
+              i32 k;
+
+    v[ZEPHYRUM]  = primi;
+    v[I]         = secundi;
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        harena_hypogeum_gradi(&l->h, &l->p, &l->m, &l->incolarum, v,
+            PUGNA_DT);
+    }
+}
+
+interior f32
+_distantia (
+    constans Pugna* p)
+{
+    f32 x = p->athletae[I].x - p->athletae[ZEPHYRUM].x;
+    f32 z = p->athletae[I].z - p->athletae[ZEPHYRUM].z;
+
+    redde (f32)sqrt((f64)(x * x + z * z));
+}
+
+interior vacuum
+_sectio_duo (
+    CredoContextus* c)
+{
+            Ludus l;
+    PugnaVoluntas ad;
+              f32 x;
+              f32 z;
+              f32 ante;
+              i32 k;
+
+    (vacuum)c;
+    CREDO_VERUM(_incipere(&l, V));
+    _gradus(&l, _quies(), I);
+
+    CREDO_GRADUS("secundus iuxta primum accedit, vita plena");
+    CREDO_AEQUALIS_S32(l.h.cubiculum_socii, HARENA_HYPOGEUM_NULLUM);
+    harena_hypogeum_socium_ponere(&l.h, &l.p, &l.m, VERUM);
+    CREDO_AEQUALIS_I32(l.p.athletarum, II);
+    CREDO_AEQUALIS_S32(l.p.athletae[I].vita, l.m.vita);
+    CREDO_VERUM(_distantia(&l.p) > 0.5f && _distantia(&l.p) < 2.0f);
+    _duo_gradus(&l, _quies(), _quies(), X);
+    CREDO_AEQUALIS_S32(l.h.cubiculum_socii, l.h.solum.scala);
+
+    CREDO_GRADUS("qui cecidit post secundas duas levatur");
+    l.p.athletae[I].actus  = PUGNA_IACET;
+    l.p.athletae[I].vita   = ZEPHYRUM;
+    x                      = l.p.athletae[I].x;
+    z                      = l.p.athletae[I].z;
+    _athletam_ponere(&l, x + 1.0f, z);
+    _duo_gradus(&l, _quies(), _quies(), C);
+    CREDO_VERUM(l.p.athletae[I].actus == PUGNA_IACET);
+    CREDO_VERUM(l.h.levatio > 1.0f);
+    _athletam_ponere(&l, x + 4.0f, z);
+    _duo_gradus(&l, _quies(), _quies(), II);
+    CREDO_VERUM(l.h.levatio == 0.0f);
+    _athletam_ponere(&l, x + 1.0f, z);
+    _duo_gradus(&l, _quies(), _quies(), CXXX);
+    CREDO_VERUM(l.p.athletae[I].actus == PUGNA_LIBER);
+    CREDO_AEQUALIS_S32(l.p.athletae[I].vita, (s32)II);
+    CREDO_VERUM(l.p.exitus == PUGNA_PUGNATUR);
+
+    CREDO_GRADUS("ultra distantiam nemo abit, nemo trahitur");
+    /* sine muris: solum unum, planum */
+    l.h.capsae[ZEPHYRUM] = collisio_capsa(ZEPHYRUM, COLLISIO_SOLIDA,
+        0.0f, -1.0f, 0.0f, 60.0f, 2.0f, 60.0f);
+    l.h.capsarum = I;
+    memset(l.p.creaturae, ZEPHYRUM, magnitudo(l.p.creaturae));
+    memset(l.h.status, ZEPHYRUM, magnitudo(l.h.status));
+    l.h.incolae.numerus       = ZEPHYRUM;
+    l.p.athletae[I].x         = -15.0f;
+    l.p.athletae[I].z         = 0.0f;
+    l.p.athletae[ZEPHYRUM].x  = 0.0f;
+    l.p.athletae[ZEPHYRUM].z  = 0.0f;
+    ad                        = _quies();
+    ad.x                      = 1.0f;
+    _duo_gradus(&l, ad, _quies(), DC);
+    CREDO_VERUM(_distantia(&l.p) < HARENA_HYPOGEUM_DISTANTIA + 0.05f);
+    CREDO_VERUM(_distantia(&l.p) > HARENA_HYPOGEUM_DISTANTIA - 0.5f);
+    CREDO_VERUM(l.p.athletae[I].x > -15.01f
+        && l.p.athletae[I].x < -14.99f);
+    ante = l.p.athletae[ZEPHYRUM].z;
+    ad.x = 0.0f;
+    ad.z = 1.0f;
+    _duo_gradus(&l, ad, _quies(), XXX);
+    CREDO_VERUM(l.p.athletae[ZEPHYRUM].z > ante + 0.5f);
+
+    CREDO_GRADUS("secundus abit");
+    harena_hypogeum_socium_ponere(&l.h, &l.p, &l.m, FALSUM);
+    CREDO_AEQUALIS_I32(l.p.athletarum, I);
+    CREDO_AEQUALIS_S32(l.h.cubiculum_socii, HARENA_HYPOGEUM_NULLUM);
+
+    CREDO_GRADUS("duae machinae sola finiunt");
+    per (k = ZEPHYRUM; k < CURSUS_DUORUM; k++)
+    {
+        i32 j;
+
+        CREDO_VERUM(_incipere(&l, (i64)k + I));
+        harena_hypogeum_socium_ponere(&l.h, &l.p, &l.m, VERUM);
+        per (j = ZEPHYRUM; j < GRADUS_MAXIMI
+            && l.h.solum.profunditas < II; j++)
+        {
+            _duo_gradus(&l, harena_hypogeum_automaton(&l.h, &l.p,
+                ZEPHYRUM), harena_hypogeum_automaton(&l.h, &l.p, I), I);
+            si (l.p.exitus == PUGNA_PERDITA)
+            {
+                (vacuum)harena_hypogeum_resurgere(&l.h, &l.p, &l.m,
+                    &l.incolarum);
+            }
+        }
+        CREDO_AEQUALIS_S32(l.h.solum.profunditas, (s32)II);
+        CREDO_AEQUALIS_I32(l.p.athletarum, II);
+    }
+}
+
+/* solum primum quod cubiculum @munus habet, ab @semen */
+interior i64
+_solum_cum (
+            Ludus* l,
+    HypogeumMunus  munus,
+              i64  semen)
+{
+    s32 k;
+
+    per (; semen < M; semen++)
+    {
+        (vacuum)_incipere(l, semen);
+        per (k = ZEPHYRUM; k < l->h.solum.cubiculorum; k++)
+        {
+            si (l->h.solum.cubicula[k].munus == munus)
+            {
+                redde semen;
+            }
+        }
+    }
+    redde ZEPHYRUM;
+}
+
+/* per pulpita SALTUS currit et ad oram salit, sicut lusor. Redde:
+ * mercedem cepit sine lapsu */
+interior b32
+_saltare (
+    Ludus* l)
+{
+    PugnaAthleta* a = &l->p.athletae[ZEPHYRUM];
+    HypogeumPars  partes[HYPOGEUM_PARTES_MAXIMAE];
+             s32  cubiculum  = l->h.solum.saltus;
+             s32  numerus    = hypogeum_partes(&l->h.solum, cubiculum,
+                 partes);
+             s32 vita = a->vita;
+             s32 meta = I;
+             f32 medium_x;
+             f32 medium_z;
+             i32 k;
+
+    harena_hypogeum_medium(&l->h, cubiculum, &medium_x, &medium_z);
+    a->x = medium_x + (f32)partes[ZEPHYRUM].x * 0.25f;
+    a->z = medium_z + (f32)partes[ZEPHYRUM].z * 0.25f;
+    per (k = ZEPHYRUM; k < M && !l->h.merces; k++)
+    {
+        constans HypogeumPars* p = &partes[meta];
+                PugnaVoluntas  v = _quies();
+                          f32  x = medium_x + (f32)p->x * 0.25f - a->x;
+                          f32  z = medium_z + (f32)p->z * 0.25f - a->z;
+                          f32  d = (f32)sqrt((f64)(x * x + z * z));
+                          f32  y = 0.0f;
+
+        si (d < 0.3f && a->in_solo && meta < numerus - I)
+        {
+            meta++;
+            perge;
+        }
+        si (d > 0.05f)
+        {
+            v.x = x / d * (d < 0.8f ? d : 1.0f);
+            v.z = z / d * (d < 0.8f ? d : 1.0f);
+            (vacuum)l->h.terra.solum(l->h.terra.contextus,
+                a->x + x / d * 0.45f, a->z + z / d * 0.45f, &y);
+            v.saltus = (a->in_solo && y != a->y)
+                || (!a->in_solo && a->vy > 0.0f);
+        }
+        _gradus(l, v, I);
+        si (a->vita < vita)
+        {
+            redde FALSUM;
+        }
+    }
+    redde l->h.merces;
+}
+
+interior vacuum
+_sectio_saltus (
+    CredoContextus* c)
+{
+    Ludus l;
+      b32 visae[VI][IV];
+      b32 latera[IV];
+      i64 semen       = I;
+      i32 formae      = ZEPHYRUM;
+      i32 fractae     = ZEPHYRUM;
+      f32 altissima   = 0.0f;
+      f32 longissima  = 0.0f;
+      s32 k;
+      s32 n;
+
+    (vacuum)c;
+    CREDO_GRADUS("iter quodque in directione quaque saliri potest");
+    memset(visae, ZEPHYRUM, magnitudo(visae));
+    per (; formae < XXIV; semen++)
+    {
+        semen = _solum_cum(&l, HYPOGEUM_SALTUS, semen);
+        si (!semen)
+        {
+            frange;
+        }
+        (vacuum)hypogeum_ostia_cubiculi(&l.h.solum, l.h.solum.saltus,
+            latera);
+        k = ZEPHYRUM;
+        dum (k < III && !latera[k])
+        {
+            k++;
+        }
+        n = l.h.solum.cubicula[l.h.solum.saltus].varietas;
+        si (visae[n][k])
+        {
+            perge;
+        }
+        visae[n][k] = VERUM;
+        formae++;
+        si (!_saltare(&l))
+        {
+            fractae++;
+            imprimere("iter %d directio %d: lapsus aut haesit\n", n, k);
+        }
+    }
+    CREDO_AEQUALIS_I32(formae, XXIV);
+    CREDO_AEQUALIS_I32(fractae, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(l.h.amuleta, I);
+
+    /* salire idem omnibus personis est: mores communes sunt */
+    CREDO_GRADUS("saltus ipse spatium superat quod formae poscunt");
+    (vacuum)_solum_cum(&l, HYPOGEUM_SALTUS, I);
+    {
+         PugnaAthleta* a = &l.p.athletae[ZEPHYRUM];
+                  f32  x = a->x;
+        PugnaVoluntas  v = _quies();
+
+        v.x       = 1.0f;
+        v.saltus  = VERUM;
+        /* campus longus sine muris */
+        l.h.capsae[ZEPHYRUM] = collisio_capsa(ZEPHYRUM, COLLISIO_SOLIDA,
+            0.0f, -1.0f, 0.0f, 90.0f, 2.0f, 90.0f);
+        l.h.capsarum = I;
+        _gradus(&l, v, I);
+        per (n = ZEPHYRUM; n < C && !a->in_solo; n++)
+        {
+            altissima = a->y > altissima ? a->y : altissima;
+            _gradus(&l, v, I);
+        }
+        longissima = a->x - x;
+    }
+    imprimere("saltus: altus %.2f, longus %.2f\n", (f64)altissima,
+        (f64)longissima);
+    CREDO_VERUM(altissima > 2.0f * (f32)HYPOGEUM_SALTUS_ALTUS * 0.25f);
+    CREDO_VERUM(longissima
+        > 1.5f * (f32)HYPOGEUM_SALTUS_LATUS * 0.25f);
+}
+
+interior vacuum
+_sectio_hiatus (
+    CredoContextus* c)
+{
+            Ludus  l;
+     PugnaAthleta* a = &l.p.athletae[ZEPHYRUM];
+              f32  x;
+              f32  z;
+              f32  tutus_x;
+              f32  tutus_z;
+              i32  k;
+              i32  intus = ZEPHYRUM;
+
+    (vacuum)c;
+    CREDO_GRADUS("lapsus cor adimit et in locum tutum reddit");
+    CREDO_VERUM(_solum_cum(&l, HYPOGEUM_SALTUS, I) > ZEPHYRUM);
+    harena_hypogeum_medium(&l.h, l.h.solum.scala, &x, &z);
+    _gradus(&l, _quies(), V);
+    tutus_x = a->x;
+    tutus_z = a->z;
+    /* infra solum, sub nullo pulpito: sicut iam lapsus */
+    a->y     = -5.0f;
+    _gradus(&l, _quies(), I);
+    CREDO_AEQUALIS_S32(a->vita, l.m.vita - I);
+    CREDO_VERUM(a->x == tutus_x && a->z == tutus_z && a->y > -0.1f);
+    CREDO_VERUM(a->actus == PUGNA_LIBER);
+
+    CREDO_GRADUS("ultimum cor: iacet, et cursus finitur");
+    a->vita  = I;
+    a->y     = -5.0f;
+    _gradus(&l, _quies(), II);
+    CREDO_VERUM(a->actus == PUGNA_IACET);
+    CREDO_VERUM(l.p.exitus == PUGNA_PERDITA);
+
+    CREDO_GRADUS("amuletum semel erigit");
+    CREDO_VERUM(harena_hypogeum_resurgere(&l.h, &l.p, &l.m,
+        &l.incolarum));
+    l.h.amuleta  = I;
+    a->vita      = I;
+    a->y         = -5.0f;
+    _gradus(&l, _quies(), II);
+    CREDO_VERUM(a->actus == PUGNA_LIBER);
+    CREDO_VERUM(l.p.exitus == PUGNA_PUGNATUR);
+    CREDO_AEQUALIS_S32(l.h.amuleta, ZEPHYRUM);
+
+    CREDO_GRADUS("creatura in hiatum non cadit");
+    per (k = ZEPHYRUM; k < XX; k++)
+    {
+        PugnaCreatura* s;
+                  i32  n;
+                  s32  pontes = HARENA_HYPOGEUM_NULLUM;
+                  s32  j;
+
+        (vacuum)_incipere(&l, (i64)k + I);
+        per (j = ZEPHYRUM; j < l.h.solum.cubiculorum; j++)
+        {
+            si (l.h.solum.cubicula[j].forma == HYPOGEUM_PONTES)
+            {
+                pontes = j;
+            }
+        }
+        si (pontes == HARENA_HYPOGEUM_NULLUM)
+        {
+            perge;
+        }
+        harena_hypogeum_medium(&l.h, pontes, &x, &z);
+        _athletam_ponere(&l, x, z);
+        l.p.athletae[ZEPHYRUM].tutum = 100.0f;
+        _gradus(&l, _quies(), M);
+        per (n = ZEPHYRUM; n < PUGNA_CREATURAE; n++)
+        {
+            s      = &l.p.creaturae[n];
+            intus  += s->adest && s->y < -0.1f ? I : ZEPHYRUM;
+        }
+    }
+    CREDO_AEQUALIS_I32(intus, ZEPHYRUM);
+}
+
+interior vacuum
+_sectio_addita (
+    CredoContextus* c)
+{
+             Ludus  l;
+      PugnaAthleta* a = &l.p.athletae[ZEPHYRUM];
+    HarenaViaticum  v;
+               f32  x;
+               f32  z;
+               s32  k;
+
+    (vacuum)c;
+    CREDO_GRADUS("sacellum integris servatur, laesos semel sanat");
+    CREDO_VERUM(_solum_cum(&l, HYPOGEUM_SACELLUM, I) > ZEPHYRUM);
+    harena_hypogeum_medium(&l.h, l.h.solum.sacellum, &x, &z);
+    _athletam_ponere(&l, x, z + 1.5f);
+    _gradus(&l, _quies(), I);
+    CREDO_FALSUM(l.h.sacellum);
+    CREDO_VERUM(l.h.ad_sacellum);
+    a->vita = I;
+    _gradus(&l, _quies(), I);
+    CREDO_VERUM(l.h.sacellum);
+    CREDO_AEQUALIS_S32(a->vita, l.m.vita);
+    a->vita = I;
+    _gradus(&l, _quies(), II);
+    CREDO_AEQUALIS_S32(a->vita, (s32)I);
+
+    CREDO_GRADUS("arca custodibus victis cor addit");
+    CREDO_VERUM(_solum_cum(&l, HYPOGEUM_THESAURUS, I) > ZEPHYRUM);
+    harena_hypogeum_medium(&l.h, l.h.solum.thesaurus, &x, &z);
+    _athletam_ponere(&l, x, z + 1.5f);
+    a->tutum = 100.0f;
+    _gradus(&l, _quies(), I);
+    CREDO_VERUM(l.h.custodes);
+    CREDO_FALSUM(l.h.thesaurus);
+    per (k = ZEPHYRUM; k < l.h.incolae.numerus; k++)
+    {
+        l.h.status[k].victa  = VERUM;
+        l.h.status[k].id     = ZEPHYRUM;
+    }
+    memset(l.p.creaturae, ZEPHYRUM, magnitudo(l.p.creaturae));
+    _athletam_ponere(&l, x, z + 1.5f);
+    _gradus(&l, _quies(), I);
+    CREDO_VERUM(l.h.thesaurus);
+    CREDO_AEQUALIS_S32(a->vita, l.m.vita + I);
+
+    CREDO_GRADUS("solum alienum: exspectat, viaticum redit");
+    l.h.alia_per  = II;
+    l.h.amuleta   = II;
+    l.h.trochlea  = VERUM;
+    a->vita       = II;
+    harena_hypogeum_medium(&l.h, l.h.solum.demersum, &x, &z);
+    _athletam_ponere(&l, x, z);
+    l.h.capsae[l.h.ruderum_capsa].minimum[COLLISIO_Y] = -20.0f;
+    l.h.capsae[l.h.ruderum_capsa].maximum[COLLISIO_Y] = -18.0f;
+    _gradus(&l, _quies(), HARENA_HYPOGEUM_TRANSITUS + X);
+    CREDO_VERUM(l.h.exspectat);
+    CREDO_AEQUALIS_S32(l.h.solum.profunditas, (s32)I);
+    harena_hypogeum_viaticum(&l.h, &l.p, &v);
+    CREDO_AEQUALIS_S32(v.profunditas, (s32)II);
+    CREDO_AEQUALIS_S32(v.vita[ZEPHYRUM], (s32)II);
+    CREDO_AEQUALIS_S32(v.vita_addita, (s32)I);
+    v.profunditas++;
+    CREDO_VERUM(harena_hypogeum_ex_viatico(&l.h, &l.p, &l.m,
+        &l.incolarum, &v));
+    CREDO_FALSUM(l.h.exspectat);
+    CREDO_AEQUALIS_S32(l.h.solum.profunditas, (s32)III);
+    CREDO_AEQUALIS_S32(a->vita, (s32)II + HARENA_HYPOGEUM_REFECTIO);
+    CREDO_AEQUALIS_S32(l.h.amuleta, (s32)II);
+    CREDO_AEQUALIS_I32(l.h.alia_per, (i32)II);
+    CREDO_VERUM(l.h.solum.arena != HYPOGEUM_ABEST);
+}
+
+interior HarenaNotitiaFructus
+_notitia (
+              HarenaSedes* s,
+                      i32  sedes,
+    ModeramenNotitiaGenus  genus,
+                      i32  bullae)
+{
+    ModeramenNotitia n;
+
+    memset(&n, ZEPHYRUM, magnitudo(n));
+    n.sedes          = sedes;
+    n.genus          = genus;
+    n.lectio.bullae  = bullae;
+    redde harena_sedes_accipere(s, &n, VERUM);
+}
+
+interior vacuum
+_sectio_sedes (
+    CredoContextus* c)
+{
+    HarenaSedes s;
+            i32 initium  = I << MODERAMEN_BULLA_INITIUM;
+            i32 ictus    = I << MODERAMEN_BULLA_SINISTRA;
+
+    (vacuum)c;
+    CREDO_GRADUS("moderamen solum: initium ludum sistit");
+    harena_sedes_initiare(&s);
+    CREDO_VERUM(_notitia(&s, ZEPHYRUM, MODERAMEN_NOTITIA_CONEXA,
+        ZEPHYRUM) == HARENA_NOTITIA_PRIMI);
+    CREDO_VERUM(_notitia(&s, ZEPHYRUM, MODERAMEN_NOTITIA_MUTATA,
+        initium) == HARENA_NOTITIA_PRIMI);
+    CREDO_VERUM(_notitia(&s, ZEPHYRUM, MODERAMEN_NOTITIA_MUTATA, ictus)
+        == HARENA_NOTITIA_PRIMI);
+    CREDO_AEQUALIS_S32(s.prima, (s32)ZEPHYRUM);
+    CREDO_VERUM(_notitia(&s, ZEPHYRUM, MODERAMEN_NOTITIA_MUTATA,
+        initium) == HARENA_NOTITIA_PRIMI);
+
+    CREDO_GRADUS("moderamen alterum initio accedit");
+    CREDO_VERUM(_notitia(&s, I, MODERAMEN_NOTITIA_CONEXA, ZEPHYRUM)
+        == HARENA_NOTITIA_PRIMI);
+    CREDO_VERUM(_notitia(&s, I, MODERAMEN_NOTITIA_MUTATA, initium)
+        == HARENA_NOTITIA_ACCEDIT);
+    CREDO_VERUM(_notitia(&s, I, MODERAMEN_NOTITIA_MUTATA, ictus)
+        == HARENA_NOTITIA_SECUNDI);
+    CREDO_VERUM(_notitia(&s, ZEPHYRUM, MODERAMEN_NOTITIA_MUTATA, ictus)
+        == HARENA_NOTITIA_PRIMI);
+
+    CREDO_GRADUS("seiunctum redit");
+    CREDO_VERUM(_notitia(&s, I, MODERAMEN_NOTITIA_SEIUNCTA, ZEPHYRUM)
+        == HARENA_NOTITIA_ABEST);
+    CREDO_VERUM(s.exspectat);
+    CREDO_VERUM(_notitia(&s, II, MODERAMEN_NOTITIA_MUTATA, initium)
+        == HARENA_NOTITIA_ACCEDIT);
+    harena_sedes_dimittere(&s);
+    CREDO_VERUM(_notitia(&s, II, MODERAMEN_NOTITIA_MUTATA, ictus)
+        == HARENA_NOTITIA_PRIMI);
+
+    CREDO_GRADUS("primus clavibus: moderamen unum secundi est");
+    harena_sedes_initiare(&s);
+    s.claviatura = VERUM;
+    CREDO_VERUM(_notitia(&s, ZEPHYRUM, MODERAMEN_NOTITIA_MUTATA,
+        initium) == HARENA_NOTITIA_ACCEDIT);
+}
+
+/* solum ubi dolia bina iuxta stant et in latere x muro clausa; index
+ * prioris, creaturis remotis */
+interior s32
+_dolia_bina (
+    Ludus* l)
+{
+    i64 semen;
+    i32 k;
+
+    per (semen = I; semen < M; semen++)
+    {
+        (vacuum)_incipere(l, semen);
+        per (k = ZEPHYRUM; k + I < l->h.doliorum; k++)
+        {
+                 constans HarenaDolium* d = &l->h.dolia[k];
+            constans HypogeumCubiculum* q
+                = &l->h.solum.cubicula[d->cubiculum];
+
+            si (   q->forma       == HYPOGEUM_PLANA && q->dolia == II
+                && q->dolii_locus == ZEPHYRUM
+                && q->munus       == HYPOGEUM_COMMUNE)
+            {
+                i32 j;
+                b32 amplum = FALSUM;
+
+                per (j = ZEPHYRUM; j < HARENA_HYPOGEUM_MURI; j++)
+                {
+                    HarenaMurus m = harena_hypogeum_murus(&l->h, j);
+
+                    amplum = amplum || (m.amplum && (m.a
+                        == d->cubiculum || m.b == d->cubiculum));
+                }
+                si (!amplum)
+                {
+                    l->h.incolae.numerus = ZEPHYRUM;
+                    redde (s32)k;
+                }
+            }
+        }
+    }
+    redde -I;
+}
+
+interior vacuum
+_sectio_dolia (
+    CredoContextus* c)
+{
+             Ludus  l;
+      PugnaAthleta* a = &l.p.athletae[ZEPHYRUM];
+      HarenaDolium* d;
+     PugnaVoluntas  ferit = _quies();
+    ExplosioTactus  tacti[EXPLOSIO_TACTI];
+               s32  hic;
+               i32  prope;
+               i32  trans;
+               i32  k;
+               s32  vita;
+
+    (vacuum)c;
+    CREDO_GRADUS("vis cum distantia decrescit");
+    CREDO_VERUM(explosio_pars(0.0f, 3.0f) == 1.0f);
+    CREDO_VERUM(explosio_pars(3.1f, 3.0f) == 0.0f);
+    CREDO_VERUM(explosio_pars(2.0f, 3.0f) < explosio_pars(1.0f, 3.0f));
+
+    CREDO_GRADUS("ictus accendit, mora numeratur, deinde explodit");
+    hic = _dolia_bina(&l);
+    CREDO_NECESSE(hic >= ZEPHYRUM);
+    d = &l.h.dolia[hic];
+    _athletam_ponere(&l, d->x, d->z + 1.1f);
+    a->ante_x    = 0.0f;
+    a->ante_z    = -1.0f;
+    ferit.ictus  = VERUM;
+    _gradus(&l, ferit, I);
+    per (k = ZEPHYRUM; k < XXX && d->status == HARENA_DOLIUM_STAT; k++)
+    {
+        _gradus(&l, _quies(), I);
+    }
+    CREDO_AEQUALIS_S32((s32)d->status, (s32)HARENA_DOLIUM_ARDET);
+    CREDO_AEQUALIS_S32(d->mora, l.incolarum.dolii_mora);
+    /* prope: moritur; trans murum: intacta */
+    prope = pugna_creaturam_addere(&l.p, &l.m, PUGNA_LIMAX, 1.0f,
+        d->x + 1.5f, d->z);
+    trans = pugna_creaturam_addere(&l.p, &l.m, PUGNA_LIMAX, 1.0f,
+        d->x - 4.0f, d->z);
+    CREDO_NECESSE(prope != PUGNA_NEMO && trans != PUGNA_NEMO);
+    l.p.creaturae[prope].y  = 0.0f;
+    l.p.creaturae[trans].y  = 0.0f;
+    d->mora                 = I;
+    vita                    = a->vita;
+    CREDO_VERUM(explosio_tangere(&l.p, d->x, 0.0f, d->z, 5.0f, 1.0f,
+        tacti) == III);
+    l.incolarum.dolii_radius = XX;
+    _gradus(&l, _quies(), I);
+    CREDO_AEQUALIS_S32((s32)d->status, (s32)HARENA_DOLIUM_ABEST);
+    CREDO_VERUM(l.h.capsae[d->capsa].maximum[COLLISIO_Y] < -10.0f);
+    CREDO_VERUM(l.p.creaturae[prope].vita <= ZEPHYRUM);
+    CREDO_AEQUALIS_S32(l.p.creaturae[trans].vita, l.m.limax_vita);
+    CREDO_AEQUALIS_S32(a->vita, vita - I);
+
+    CREDO_GRADUS("dolium vicinum paulo post sequitur");
+    CREDO_AEQUALIS_S32((s32)l.h.dolia[hic + I].status,
+        (s32)HARENA_DOLIUM_ARDET);
+    _gradus(&l, _quies(), XIV);
+    CREDO_AEQUALIS_S32((s32)l.h.dolia[hic + I].status,
+        (s32)HARENA_DOLIUM_ABEST);
+
+    CREDO_GRADUS("damnum athletae 0: tutus");
+    hic                                = _dolia_bina(&l);
+    d                                  = &l.h.dolia[hic];
+    l.incolarum.dolii_damnum_athletae  = ZEPHYRUM;
+    _athletam_ponere(&l, d->x, d->z + 1.1f);
+    vita       = a->vita;
+    d->status  = HARENA_DOLIUM_ARDET;
+    d->mora    = I;
+    _gradus(&l, _quies(), I);
+    CREDO_AEQUALIS_S32((s32)d->status, (s32)HARENA_DOLIUM_ABEST);
+    CREDO_AEQUALIS_S32(a->vita, vita);
+}
+
+interior vacuum
+_sectio_gigas (
+    CredoContextus* c)
+{
+      GigasMores  gigantis = gigas_mores_ordinarii();
+           Ludus  l;
+    PugnaAthleta* a = &l.p.athletae[ZEPHYRUM];
+             f32  x;
+             f32  z;
+             i32  k;
+
+    (vacuum)c;
+    CREDO_GRADUS("in arena dormit, incolae alii absunt");
+    (vacuum)_incipere(&l, VII);
+    l.h.gigantis = &gigantis;
+    CREDO_NECESSE(hypogeum_struere(VII, ZEPHYRUM, ZEPHYRUM, III,
+        &l.h.solum, NIHIL));
+    CREDO_NECESSE(harena_hypogeum_resurgere(&l.h, &l.p, &l.m,
+        &l.incolarum));
+    _gradus(&l, _quies(), CC);
+    CREDO_VERUM(l.h.gigas.adest);
+    CREDO_AEQUALIS_S32((s32)l.h.gigas.actus, (s32)GIGAS_DORMIT);
+    /* fines undarum: tota aula, ubicumque in hypogeo est, nec ultra */
+    per (k = ZEPHYRUM; (s32)k < l.h.solum.cubiculorum; k++)
+    {
+        f32 m_x;
+        f32 m_z;
+
+        harena_hypogeum_medium(&l.h, (s32)k, &m_x, &m_z);
+        CREDO_AEQUALIS_I32((i32)gigas_intra_fines(&l.h.gigas, m_x, m_z),
+            (i32)((s32)k == l.h.solum.arena
+            || (s32)k == l.h.solum.trochlea));
+    }
+    CREDO_AEQUALIS_S32(harena_hypogeum_cubiculum(&l.h,
+        l.p.creaturae[l.h.gigas.index].x,
+        l.p.creaturae[l.h.gigas.index].z, 0.0f), l.h.solum.arena);
+
+    CREDO_GRADUS("lusor intrat: surgit; trochlea clausa est");
+    harena_hypogeum_medium(&l.h, l.h.solum.trochlea, &x, &z);
+    _athletam_ponere(&l, x, z);
+    _gradus(&l, _quies(), II);
+    CREDO_VERUM(l.h.ad_gigantem);
+    CREDO_FALSUM(l.h.trochlea);
+    per (k = ZEPHYRUM; k < CC; k++)
+    {
+        a->vita = V;
+        _gradus(&l, _quies(), I);
+    }
+    CREDO_VERUM(l.h.gigas.actus != GIGAS_DORMIT);
+    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+    {
+        CREDO_VERUM(!l.p.creaturae[k].adest || k == l.h.gigas.index
+            || !(harena_hypogeum_cubiculum(&l.h, l.p.creaturae[k].x,
+                l.p.creaturae[k].z, 0.0f) == l.h.solum.arena));
+    }
+
+    CREDO_GRADUS("qui abit tutus est, et gigas redormit in aula");
+    harena_hypogeum_medium(&l.h, l.h.solum.scala, &x, &z);
+    per (k = ZEPHYRUM; k < M; k++)
+    {
+        si (k == ZEPHYRUM)
+        {
+            _athletam_ponere(&l, x, z + 3.0f);
+        }
+        _gradus(&l, _quies(), I);
+    }
+    CREDO_AEQUALIS_S32((s32)l.h.gigas.actus, (s32)GIGAS_DORMIT);
+    CREDO_VERUM(harena_hypogeum_cubiculum(&l.h,
+        l.p.creaturae[l.h.gigas.index].x,
+        l.p.creaturae[l.h.gigas.index].z, 0.0f) == l.h.solum.arena
+        || harena_hypogeum_cubiculum(&l.h,
+        l.p.creaturae[l.h.gigas.index].x,
+        l.p.creaturae[l.h.gigas.index].z, 0.0f) == l.h.solum.trochlea);
+
+    CREDO_GRADUS("victus: trochlea movetur");
+    l.h.gigas.vita = ZEPHYRUM;
+    _gradus(&l, _quies(), II);
+    CREDO_VERUM(l.h.gigas_victus);
+    CREDO_AEQUALIS_S32((s32)l.h.nuntius, (s32)HARENA_NUNTIUS_GIGAS);
+    harena_hypogeum_medium(&l.h, l.h.solum.trochlea, &x, &z);
+    _athletam_ponere(&l, x, z);
+    _gradus(&l, _quies(), II);
+    CREDO_VERUM(l.h.trochlea);
+}
+
+hic_manens constans CredoSectio SECTIONES[] = {
+    { "capsae", _sectio_capsae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "incolae", _sectio_incolae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "res", _sectio_res, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "profunda", _sectio_profunda, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "cursus", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "duo", _sectio_duo, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "saltus", _sectio_saltus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "hiatus", _sectio_hiatus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "addita", _sectio_addita, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "dolia", _sectio_dolia, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "gigas", _sectio_gigas, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sedes", _sectio_sedes, NIHIL, NIHIL, NIHIL, NIHIL },
+    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
+};
+
+s32
+principale (vacuum)
+{
+    redde credo_suitam_currere("harena_hypogeum", SECTIONES);
+}

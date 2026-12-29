@@ -33,6 +33,9 @@ nomen structura {
                           b32 initium;    /* in initio lineae */
                           i32 altitudo;
                           b32 defecit;
+                          i32 typus_functionis;  /* typus quem
+                                            * functio currens reddit
+                                            * (excide) */
 } Scriptor;
 
 interior vacuum
@@ -789,7 +792,20 @@ _sententia (
             frange;
         casus UMBRATOR_GENUS_EXCIDE:
             _unitas(s, _tok(n, (i32)UMBRATOR_EXCIDE_TOK_EXCIDE));
-            _lit(s, "discard_fragment();");
+            /* excide functionem quoque FINIT, ut 'discard' HLSL:
+             * discard_fragment Metal pixelum notat sed functio
+             * pergit, et in machinis Apple pixelum sic excisum
+             * profunditatem nihilominus scribebat (res post eum
+             * evanescebant: 2026-12-25) */
+            _lit(s, "{ discard_fragment(); return");
+            si (s->typus_functionis != (i32)UMBRATOR_TYPUS_VACUUM)
+            {
+                _lit(s, " ");
+                _typus_numeri(s, s->typus_functionis);
+                _lit(s, s->typus_functionis
+                    >= (i32)UMBRATOR_TYPUS_STRUCTURA ? "{}" : "(0)");
+            }
+            _lit(s, "; }");
             frange;
         casus UMBRATOR_GENUS_CLAUSUS:
             _clausus(s, n, NIHIL);
@@ -940,6 +956,7 @@ _functionem (
     s->initium   = VERUM;
     s->altitudo  = ZEPHYRUM;
 
+    s->typus_functionis = f->typus;
     _lit(s, vertex ? "vertex " : pixelum ? "fragment " : "static ");
     _typus_numeri(s, f->typus);
     _lit(s, " ");

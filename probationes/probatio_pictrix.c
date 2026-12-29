@@ -8,6 +8,7 @@
 #include "piscina.h"
 #include "fenestra.h"
 #include "tabula_pixelorum.h"
+#include "filum.h"
 #include "pictrix.h"
 #include "pictrix_probatio_umbratores.h"
 #include "credo.h"
@@ -47,18 +48,20 @@ _fenestram (
 
 /* FALSUM = pictrix hic corpus non habet */
 interior b32
-_scaenam (
-    CredoContextus* c,
-            Scaena* s)
+_scaenam_cum (
+        CredoContextus* c,
+                Scaena* s,
+    constans character* sedes)
 {
     PictrixOptiones optiones;
 
     memset(s, ZEPHYRUM, magnitudo(*s));
     memset(&optiones, ZEPHYRUM, magnitudo(optiones));
-    optiones.mollis     = VERUM;
-    optiones.vigil      = VERUM;
-    optiones.sine_mora  = VERUM;
-    s->fenestra         = _fenestram(c, FENESTRA_LATA, FENESTRA_ALTA);
+    optiones.mollis = VERUM;
+    optiones.vigil = VERUM;
+    optiones.sine_mora = VERUM;
+    optiones.umbratorum_sedes = sedes;
+    s->fenestra = _fenestram(c, FENESTRA_LATA, FENESTRA_ALTA);
     si (!s->fenestra)
     {
         redde FALSUM;
@@ -73,6 +76,14 @@ _scaenam (
     s->quadrum = (i32*)piscina_allocare_ordinatum(c->piscina,
         (memoriae_index)CAPACITAS * magnitudo(i32), VIII);
     redde s->quadrum ? VERUM : FALSUM;
+}
+
+interior b32
+_scaenam (
+    CredoContextus* c,
+            Scaena* s)
+{
+    redde _scaenam_cum(c, s, NIHIL);
 }
 
 /* scaena creari non potuit: in Windows et macOS culpa (corpus ibi
@@ -1856,7 +1867,164 @@ _sectio_dilata (
     _scaenam_claudere(&s);
 }
 
+/* META FIXA in fenestra OCCULTA: imagines sine fenestra visa */
+#define FIXA_LATA   2561u
+#define FIXA_ALTA   1441u
+
+interior vacuum
+_sectio_meta_fixa (
+    CredoContextus* c)
+{
+    FenestraConfiguratio configuratio;
+         PictrixOptiones optiones;
+                  Scaena s;
+                     i32 latitudo = ZEPHYRUM;
+                     i32 altitudo = ZEPHYRUM;
+
+    memset(&s, ZEPHYRUM, magnitudo(s));
+    memset(&configuratio, ZEPHYRUM, magnitudo(configuratio));
+    configuratio.titulus   = "probatio_pictrix occulta";
+    configuratio.x         = C;
+    configuratio.y         = C;
+    configuratio.latitudo  = FENESTRA_LATA;
+    configuratio.altitudo  = FENESTRA_ALTA;
+    configuratio.vexilla   = FENESTRA_RETRO | FENESTRA_OCCULTA;
+    memset(&optiones, ZEPHYRUM, magnitudo(optiones));
+    optiones.mollis     = VERUM;
+    optiones.vigil      = VERUM;
+    optiones.sine_mora  = VERUM;
+    optiones.latitudo   = FIXA_LATA;
+    optiones.altitudo   = FIXA_ALTA;
+    s.fenestra          = fenestra_creare(c->piscina, &configuratio);
+    s.pictrix  = s.fenestra ? pictrix_creare(c->piscina, s.fenestra,
+        &optiones) : NIHIL;
+    si (!s.pictrix)
+    {
+        si (s.fenestra)
+        {
+            fenestra_destruere(s.fenestra);
+        }
+        _sine_corpore(c);
+        redde;
+    }
+    s.quadrum = (i32*)piscina_allocare_ordinatum(c->piscina,
+        (memoriae_index)CAPACITAS * magnitudo(i32), VIII);
+    CREDO_NECESSE(s.quadrum != NIHIL);
+
+    CREDO_GRADUS("fenestra occulta non monstratur");
+    CREDO_FALSUM(fenestra_est_visibilis(s.fenestra));
+
+    CREDO_GRADUS("meta magnitudinem petitam habet, non fenestrae");
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    pictrix_magnitudo(s.pictrix, &latitudo, &altitudo);
+    CREDO_AEQUALIS_I32(latitudo, FIXA_LATA);
+    CREDO_AEQUALIS_I32(altitudo, FIXA_ALTA);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(s.latitudo, FIXA_LATA);
+    CREDO_AEQUALIS_I32(s.altitudo, FIXA_ALTA);
+    CREDO_AEQUALIS_I32(_alieni(&s, COLOR_FUNDI), ZEPHYRUM);
+
+    CREDO_GRADUS("praesentare bene reddit; quadrum sequens novum est");
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix,
+        RGBA(200u, 100u, 50u, 255u)));
+    pictrix_magnitudo(s.pictrix, &latitudo, &altitudo);
+    CREDO_AEQUALIS_I32(latitudo, FIXA_LATA);
+    CREDO_AEQUALIS_I32(altitudo, FIXA_ALTA);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_alieni(&s, RGBA(200u, 100u, 50u, 255u)),
+        ZEPHYRUM);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+    CREDO_FALSUM(fenestra_est_visibilis(s.fenestra));
+
+    CREDO_GRADUS("magnitudo non valida recusatur");
+    optiones.latitudo = ZEPHYRUM;
+    optiones.altitudo = C;
+    CREDO_NIHIL(pictrix_creare(c->piscina, s.fenestra, &optiones));
+    optiones.latitudo = C;
+    optiones.altitudo = ZEPHYRUM;
+    CREDO_NIHIL(pictrix_creare(c->piscina, s.fenestra, &optiones));
+    optiones.latitudo = PICTRIX_META_FIXA_MAXIMA + I;
+    optiones.altitudo = C;
+    CREDO_NIHIL(pictrix_creare(c->piscina, s.fenestra, &optiones));
+    optiones.latitudo = C;
+    optiones.altitudo = PICTRIX_META_FIXA_MAXIMA + I;
+    CREDO_NIHIL(pictrix_creare(c->piscina, s.fenestra, &optiones));
+    _scaenam_claudere(&s);
+}
+
+interior vacuum
+_sectio_conditi (
+    CredoContextus* c)
+{
+    hic_manens constans character* constans SEDES
+        = "build/probatio_pictrix_umbratores";
+                        Scaena  s;
+    PictrixApparatusDescriptio  d;
+               TabulaPixelorum  t        = _tabulam(c, XXXII, XVI);
+                           i32* primum   = NIHIL;
+                           i32  frigidi  = ZEPHYRUM;
+                           i32  k;
+                           i32  cursus;
+
+    per (k = ZEPHYRUM; k < t.capacitas; k++)
+    {
+        t.pixela[k] = _signum(k % t.latitudo, k / t.latitudo);
+    }
+    (vacuum)filum_arborem_delere(SEDES);
+    /* 0 sine condito, I frigidus, II calidus */
+    per (cursus = ZEPHYRUM; cursus < III; cursus++)
+    {
+        si (!_scaenam_cum(c, &s, cursus == ZEPHYRUM ? NIHIL : SEDES))
+        {
+            _sine_corpore(c);
+            redde;
+        }
+        CREDO_GRADUS("apparatus sanus et fractus");
+        CREDO_VERUM(_apparatum(&s, "conditus", PICTRIX_MIXTIO_NULLA,
+            ZEPHYRUM, ZEPHYRUM).ansa != ZEPHYRUM);
+        memset(&d, ZEPHYRUM, magnitudo(d));
+        d.titulus       = "fractus";
+        d.fons_hlsl     = "nihil";
+        d.fons_metal    = "nihil";
+        d.attributorum  = ZEPHYRUM;
+        CREDO_AEQUALIS_I32(pictrix_apparatum_creare(s.pictrix,
+            &d).ansa, ZEPHYRUM);
+        CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), I);
+
+        CREDO_GRADUS("quadrum idem");
+        CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+        CREDO_VERUM(pictrix_tabulam_pingere(s.pictrix, &t,
+            FALSUM));
+        CREDO_NECESSE(_relegere(&s));
+        si (!primum)
+        {
+            primum   = s.quadrum;
+            frigidi  = pictrix_umbratores_versi(s.pictrix);
+        }
+        alioquin
+        {
+            CREDO_VERUM(memcmp(primum, s.quadrum,
+                (memoriae_index)(s.latitudo * s.altitudo)
+                * magnitudo(i32)) == ZEPHYRUM);
+        }
+        CREDO_GRADUS("calidus solum fractum iterum vertit");
+#ifdef _WIN32
+        CREDO_AEQUALIS_I32(pictrix_umbratores_versi(s.pictrix),
+            cursus == II ? I : V);
+#else
+        CREDO_AEQUALIS_I32(pictrix_umbratores_versi(s.pictrix),
+            frigidi);
+#endif
+        CREDO_VERUM(frigidi > ZEPHYRUM);
+        (vacuum)pictrix_destruere(s.pictrix);
+        fenestra_destruere(s.fenestra);
+    }
+    (vacuum)filum_arborem_delere(SEDES);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "conditi", _sectio_conditi, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vacua", _sectio_vacua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "purgatio", _sectio_purgatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tabula", _sectio_tabula, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -1876,6 +2044,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
       NIHIL },
     { "instantiae", _sectio_instantiae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "dilata", _sectio_dilata, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "meta_fixa", _sectio_meta_fixa, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

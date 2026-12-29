@@ -1,0 +1,46 @@
+<interrogationes unitas="strata">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check that the engine modules respect their layers?
+    <responsum symbolum="strata_iudicare">Run ./tools/strata.sh (Mac,
+      Linux, or Git Bash on Windows). It builds bin/strata when needed,
+      reads the real #include lines and prints file, line, both modules
+      and both layers for every violation. Exit 0 is clean, 1 is
+      violations, 2 means nothing was judged.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>I added a new engine module and the layer check says non-declaratus. What now?
+    <responsum symbolum="STRATA_NON_DECLARATUS" via="strata.stml">Give the
+      module a place in strata.stml: add its name to the moduli list
+      of a family, in the lowest layer whose modules may use
+      everything it includes. A general library goes in the layer
+      systema.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let one kit use another kit?
+    <responsum symbolum="STRATA_USUS_NON_DECLARATUS">In the layer
+      supellex every family names the other families it includes in
+      utitur="...". A name there that no include uses is an error
+      too.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the layer check fail after I removed a bad include?
+    <responsum symbolum="STRATA_EXCEPTIO_VANA">The pair had an exceptio
+      line in strata.stml and nothing matches it any more. Delete the
+      line: the list of known debts can only shrink.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does it not read includes through silva like aedilis does?
+    <responsum symbolum="strata_inclusiones_legere">aedilis follows
+      the #ifdef branches of the machine it runs on, and asks clang
+      about .m files. The layer check must see the Windows, Mac and
+      POSIX branches on every machine, so it scans the text and only
+      skips comments and strings. An include under #if 0 counts
+      too.</responsum>
+  </interrogatio>
+
+</interrogationes>

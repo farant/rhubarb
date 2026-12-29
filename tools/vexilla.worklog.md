@@ -99,3 +99,29 @@ step. Keep such logs outside the tree.
 
 Not covered: knotapel demos carry their own clang line (research
 tree, own snapshots); untouched.
+
+## 2026-12-28 - the flag lines that do not read the table (issue 00650)
+
+The MSVC and Linux gcc scripts spell their flags out by hand. All of
+them now carry the setting themselves: `/fp:precise` (8 lines, 7
+scripts) or `-ffp-contract=off` (11 lines, 6 scripts under tools/linux). It was
+true by compiler default before; now it is written down and gate X of
+`vexilla_fumus.sh` reads it as text. The gate also refuses `/arch:`,
+`/fp:fast`, `-march=`, `-mfma`, `-ffast-math`.
+
+`cl` also takes flags from the environment variables `CL` and `_CL_`,
+which no text check sees, so `tools/windows/ambitus.bat` (every MSVC
+build passes through it) refuses them there.
+
+Batch trap met on the way: `set CL 2>nul | findstr ...` never matches.
+Inside a pipe cmd rebuilds the line and leaves a space after the name,
+so it looks for a variable called "CL ". The first two versions of the
+guard therefore let everything through; seen only because it was tried
+with a forbidden flag.
+
+Measured with the pinned hash of `probatio_stereometria` under MSVC
+19.52: `/fp:fast` and `/fp:contract /arch:AVX2` change the bits,
+`/fp:precise /arch:AVX2` does not. Numbers in issue 00650.
+
+Left alone: vendored sqlite and BearSSL as built by CLANG (the
+VENDOR_FLAGS lists) still have no setting; house code there does.

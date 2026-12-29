@@ -37,6 +37,7 @@
 #include "chorda.h"
 #include "xar.h"
 #include "volumen.h"
+#include "scaena_titulus.h"
 
 #define SCAENA_ACTUM_ADDITUM  "scaena-addita"
 #define SCAENA_ACTUM_REMOTUM  "scaena-remota"
@@ -45,12 +46,6 @@ nomen structura {
     chorda titulus;
     chorda sigillum_hex;   /* massa: volumen_massam_promere */
 } ScaenaInscriptio;
-
-/* titulus prospectus: I .. LXIV litterae ex a-z, 0-9, '-' et '_',
- * non "mundus" (regula scaena.h) */
-b32
-scaena_titulus_validus (
-    chorda titulus);
 
 /*
  * scaena_addere - prospectum addere aut substituere

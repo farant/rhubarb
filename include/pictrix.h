@@ -33,7 +33,24 @@ nomen structura {
     b32 vigil;       /* stratum vigilis systematis petitur; si deest,
                       * pictrix sine eo creatur (pictrix_vigilat) */
     b32 sine_mora;   /* praesentare schirmum non expectat */
+    /* META FIXA (ambo supra 0, summum PICTRIX_META_FIXA_MAXIMA):
+     * quadrum hanc magnitudinem in pixelis veris habet, quantacumque
+     * fenestra est, et pictrix_praesentare NIHIL in fenestram
+     * mittit: quadrum relegendum est (pictrix_quadrum_legere). Cum
+     * fenestra occulta (FENESTRA_OCCULTA) imagines dat sine fenestra
+     * visa et magnitudine quam schirmus non capit. Ambo 0: meta
+     * aream fenestrae sequitur. Alterum solum 0 aut nimium: creare
+     * NIHIL reddit */
+    i32 latitudo;
+    i32 altitudo;
+    /* UMBRATORES CONDITI: directorium ubi codex umbratorum versus
+     * inter cursus manet (umbratores_conditi.h); NIHIL: semper
+     * vertuntur. Pictura eadem est. Direct3D solum utitur: Metal
+     * bibliothecam e fonte versam servari non sinit */
+    constans character* umbratorum_sedes;
 } PictrixOptiones;
+
+#define PICTRIX_META_FIXA_MAXIMA  8192
 
 /* Creare pictricem in fenestra. optiones NIHIL = omnia FALSUM.
  *
@@ -453,5 +470,11 @@ f64
 pictrix_horologium_ms (
     constans Pictrix* pictrix,
                  i32  locus);
+
+/* Umbratores quos compilator re vera vertit (non ex condito lecti);
+ * ad initium lentum explicandum et probandum */
+i32
+pictrix_umbratores_versi (
+    constans Pictrix* pictrix);
 
 #endif /* PICTRIX_H */

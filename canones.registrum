@@ -33,6 +33,7 @@
 <fabrica>	fabrica.canon
 <unitates>	unitates.canon
 <unitas>	unitas.canon
+<strata>	strata.canon
 <interrogationes>	interrogationes.canon
 <consilium>	consilium.canon
 <aedificatio>	aedificatio.canon
@@ -58,6 +59,12 @@
 # (tools/norma_canon_infigere.sh) - lector sine plagula vivit.
 <normae>	norma.canon
 <organum>	organum.canon
+# Tabula communis: plagulae modulorum et additamentorum; canon in
+# lib/constitutio_canon.c INFIXUS (tools/constitutio_canon_infigere.sh).
+<additamentum>	constitutio.canon
+<modulus>	constitutio.canon
+# Index rerum extra git (bibliotheca_rerum.stml, 2026-12-26).
+<bibliotheca>	bibliotheca_rerum.canon
 # Conspectus (proiectiones D4a): declaratio exemplaris visus; canon in
 # lib/conspectus_canon.c INFIXUS (tools/conspectus_canon_infigere.sh).
 <conspectus>	conspectus.canon
@@ -66,3 +73,5 @@
 # Bibliotheca sanctorum (project-specs/sancti-plan.md par. II, 2026-10-17):
 # plagulae .sanctus, una per sanctum aut coetum.
 .sanctus	sancti.canon
+# Campi ludi saltator (campi/*.stml, 2026-12-27).
+<campus>	saltator.canon

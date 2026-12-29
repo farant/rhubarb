@@ -41,3 +41,25 @@ does it), spruce boughs are flat-shaded plates and read coarse up
 close, the pine's bark ridges are the maple's plate painter with
 another palette, the mixed-stand preview sheet was dropped (the
 spruces did not appear in it and I did not find out why).
+
+## 2026-12-28 - balsam fir, from forest spire to tree line mat
+
+Third generator, "abies", for the alpine plants Fran asked for. Same
+ten parameters in the same order; the eighth is `ventus` (wind
+exposure, 0 forest .. 1 tree line).
+
+Wind does five things: shrinks the tree (to 0.14 of its height), leans
+the trunk toward +x, sweeps the boughs downwind above the snow line
+(`ABIETIS_TUTUM`, 0.9 units), grows a mat of long boughs under that
+line, and leaves the top dead and bare. Wind always blows to +x: the
+placer turns the tree. First try deleted the windward boughs and read
+as a bare stick; sweeping them round keeps the flag full.
+
+Shapes are from my own knowledge, no reference photos. Not placed in
+the terrain yet: that waits for the species table.
+
+Ten planted breakages on Windows. Two escaped the first tests (the
+lean and the dead top); both now have checks at wind 0.8.
+
+Known gap: near wind 0.9 there are only four whorls, so for some seeds
+the topmost one covers most of the dead top.

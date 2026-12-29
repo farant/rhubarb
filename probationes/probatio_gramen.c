@@ -5,6 +5,7 @@
 #include "latina.h"
 #include "piscina.h"
 #include "credo.h"
+#include "ambulator_silva.h"
 #include "gramen.h"
 #include <math.h>
 #include <stdio.h>
@@ -85,7 +86,7 @@ interior vacuum
 _sectio_argumenta (
     CredoContextus* c)
 {
-    TerrenumRegio r      = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio r      = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
       GramenMores mores  = gramen_mores_ordinarii();
       GramenMores prava;
             Imago solum  = _solum(c->piscina);
@@ -199,9 +200,10 @@ interior vacuum
 _sectio_tessera (
     CredoContextus* c)
 {
-    TerrenumRegio  r      = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
-      GramenMores  mores  = gramen_mores_ordinarii();
-            Imago  solum  = _solum(c->piscina);
+    TerrenumRegio r = ambulator_regio(VII,
+        TERRENUM_PLAGA_PINETUM);
+      GramenMores  mores = gramen_mores_ordinarii();
+            Imago  solum = _solum(c->piscina);
      GramenNumeri  numeri;
      GramenNumeri  iterum;
            Statua* s;
@@ -319,9 +321,10 @@ interior vacuum
 _sectio_copia (
     CredoContextus* c)
 {
-    TerrenumRegio  r      = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
-      GramenMores  mores  = gramen_mores_ordinarii();
-            Imago  solum  = _solum(c->piscina);
+    TerrenumRegio r = ambulator_regio(VII,
+        TERRENUM_PLAGA_PINETUM);
+      GramenMores  mores = gramen_mores_ordinarii();
+            Imago  solum = _solum(c->piscina);
      GramenNumeri  numeri;
            Statua* s      = NIHIL;
               f32  px     = 0.0f;
@@ -479,7 +482,7 @@ interior vacuum
 _sectio_densitas (
     CredoContextus* c)
 {
-    TerrenumRegio r      = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio r      = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
       GramenMores mores  = gramen_mores_ordinarii();
       GramenMores rara;
       GramenMores densa;
@@ -535,10 +538,88 @@ _sectio_densitas (
     CREDO_AEQUALIS_I32 (magna.caespites, summa);
 }
 
+/* fundus planus X supra mare; ubi x infra XVI, lacus II altus */
+interior f32
+_fundus_planus (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    (vacuum)datum;
+    (vacuum)x;
+    (vacuum)z;
+    redde 10.0f;
+}
+
+interior f32
+_lacus_dimidius (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    (vacuum)datum;
+    (vacuum)z;
+    redde x < 16.0f ? 12.0f : -1000.0f;
+}
+
+interior f32
+_libra_alta (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    (vacuum)datum;
+    (vacuum)x;
+    (vacuum)z;
+    redde 20.0f;
+}
+
+/* aqua LOCI, non maris: in lacu supra mare gramen non crescit */
+interior vacuum
+_sectio_aqua (
+    CredoContextus* c)
+{
+    TerrenumRegio r = terrenum_regio(VII,
+        TERRENUM_PLAGA_PINETUM);
+      GramenMores  mores   = gramen_mores_ordinarii();
+            Imago  solum   = _solum(c->piscina);
+              s32  mersae  = ZEPHYRUM;
+              s32  siccae  = ZEPHYRUM;
+           Statua* s;
+              i32  k;
+
+    r.aqua                     = 0.0f;
+    r.fundamentum.altitudo     = _fundus_planus;
+    r.fundamentum.aqua         = _lacus_dimidius;
+    r.fundamentum.libra_lenis  = _libra_alta;
+    r.formula.limen_silvae     = 2.0f;
+    CREDO_GRADUS ("copia in lacu nulla, extra aliqua");
+    CREDO_VERUM (gramen_copia(&r, 8.0f, 8.0f, 10.0f, 0.0f) == 0.0f);
+
+    CREDO_GRADUS ("tessera: nullus caespes in dimidio merso");
+    s = gramen_tesseram_struere(&r, 0.0f, 0.0f, LATUS, 1.0f, &mores,
+        &solum, c->piscina, NIHIL);
+    CREDO_NECESSE (s != NIHIL);
+    per (k = ZEPHYRUM; k < s->verticum; k++)
+    {
+        si (s->positiones[k * III] < 15.0f)
+        {
+            mersae++;
+        }
+        alioquin
+        {
+            siccae++;
+        }
+    }
+    CREDO_AEQUALIS_S32 (mersae, ZEPHYRUM);
+    CREDO_MAIOR_S32 (siccae, C);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "argumenta", _sectio_argumenta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tesseram", _sectio_tessera, NIHIL, NIHIL, NIHIL, NIHIL },
     { "copiam", _sectio_copia, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "aquam", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "densitatem", _sectio_densitas, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

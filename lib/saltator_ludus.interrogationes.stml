@@ -1,0 +1,18 @@
+<interrogationes unitas="saltator_ludus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run the platformer's rules without a window?
+    <responsum symbolum="saltator_ludus_incipere saltator_ludus_gradi" via="probationes/probatio_saltator.c">Read
+      a level with saltator_campus_legere, call
+      saltator_ludus_incipere, then saltator_ludus_gradi once per
+      sixtieth of a second with the wanted direction, jump and down.
+      Nothing in the rules draws or reads the clock.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check that two runs of the platformer were the same?
+    <responsum symbolum="saltator_ludus_sigillum">Compare
+      saltator_ludus_sigillum after the same number of steps. It covers
+      the player, the camera, the coins and the counters.</responsum>
+  </interrogatio>
+</interrogationes>

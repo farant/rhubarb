@@ -9255,3 +9255,16 @@ Cursor gate 229 on the Mac, Linux list 234.
   coordinator's pick, 2026-12-29; Fran can change it).
 - First real run (Alienware, queue run 141): 233 sane, 0 regressed,
   158 s.
+
+## 2026-12-29 - joining origin/main 4d64e4a72
+
+- One conflict (scripta_paria.sh: main's `/fp:precise` kept together
+  with our include roots). Root suite green, officina 23/24 at first.
+- Red: probatio_officina_legatus, "macra": the phantom file's macro
+  was named GRADUS and exactly two references were expected; two test
+  files from main define a GRADUS too. The macro is now LEMURA, a
+  name that occurs nowhere else in any letter case (the symbol search
+  ignores case). The reference count itself was right.
+- Found on the way, not fixed: the symbol search (similitudo_optima)
+  does not put an exact match first. Asked for PHASMA it answered
+  PHASIS_N_MAXIMUS before PHASMA.

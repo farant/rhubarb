@@ -1,0 +1,78 @@
+/* harena_fenestra.h - INITUS harenae: actiones eius et eventus in
+ * proscaenio (exemplum: saltator_fenestra.h)
+ */
+#ifndef HARENA_FENESTRA_H
+#define HARENA_FENESTRA_H
+
+/* <aedilis corpus="lib/harena_fenestra.c"/> */
+
+#include "latina.h"
+#include "harena_personae.h"
+#include "harena_sedes.h"
+#include "ligamina.h"
+#include "piscina.h"
+#include "proscaenium.h"
+
+nomen enumeratio {
+    HARENA_ACTIO_DEXTRORSUM = ZEPHYRUM,
+    HARENA_ACTIO_SINISTRORSUM,
+    HARENA_ACTIO_SURSUM,
+    HARENA_ACTIO_DEORSUM,
+    HARENA_ACTIO_ICTUS,
+    HARENA_ACTIO_SALTUS,
+    HARENA_ACTIO_FUGA,
+    HARENA_ACTIO_PAUSA,
+    HARENA_ACTIO_ITERUM,
+    HARENA_ACTIO_PERSONA,        /* alia persona */
+    HARENA_ACTIO_TABELLA,        /* numeri mutandi */
+    HARENA_ACTIO_ORDINARIUS,     /* in tabella: numerus ad ordinarium */
+    HARENA_ACTIO_EXI,
+    HARENA_ACTIO_PERSONA_PRIOR,
+    HARENA_ACTIO_PERSONA_I,      /* haec et sex sequentes: 1 .. 7 */
+    HARENA_ACTIO_PERSONA_ULTIMA = HARENA_ACTIO_PERSONA_I
+        + (integer)HARENAE_PERSONAE - I,
+    HARENA_ACTIONES
+} HarenaActio;
+
+nomen structura {
+    Proscaenium pro;
+       Ligamina ligamina;
+       Ligamina secunda;         /* lusoris secundi; solum moderamen */
+    HarenaSedes sedes;
+            b32 socius_licet;    /* vocans: secundus accedere potest */
+            b32 accessit;        /* ab ultima lectione */
+            b32 abest;           /* moderamen eius modo seiunctum */
+            b32 focus_amissus;   /* ab ultima lectione */
+            b32 initus;          /* FALSUM: claves negleguntur */
+} HarenaFenestra;
+
+/* ut saltator_fenestra_aperire */
+b32
+harena_fenestra_aperire (
+        HarenaFenestra* f,
+               Piscina* piscina,
+    constans character* titulus,
+                   i32  latitudo,
+                   i32  altitudo,
+                   b32  occulta,
+                   b32  initus);
+
+/* eventus haurire. FALSUM si fenestra clauditur */
+b32
+harena_fenestra_curare (
+    HarenaFenestra* f);
+
+/* lusor secundus abit; moderamen eius iterum primi est */
+vacuum
+harena_fenestra_socium_dimittere (
+    HarenaFenestra* f);
+
+/* in SCHIRMO: @dextrorsum et @sursum, -1 .. 1. @lusor: 0 aut I */
+vacuum
+harena_fenestra_directio (
+    constans HarenaFenestra* f,
+                        i32  lusor,
+                        f32* dextrorsum,
+                        f32* sursum);
+
+#endif /* HARENA_FENESTRA_H */

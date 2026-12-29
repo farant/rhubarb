@@ -1,0 +1,31 @@
+<interrogationes unitas="constitutio_acta">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make edits to the value table permanent and undoable?
+    <responsum symbolum="constitutio_acta_aperire constitutio_acta_revocare constitutio_acta_reficere">Declare
+      modules and plugins first, then call constitutio_acta_aperire with
+      the layer and a volumen: it replays the log and from then on every
+      committed group is written before it is applied.
+      constitutio_acta_revocare and constitutio_acta_reficere undo and
+      redo one group at a time.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does undoing an edit never undo the player's progress?
+    <responsum symbolum="constitutio_acta_aperire">Hand edits and progress
+      are two layers with two logs in two files: open one with
+      CONSTITUTIO_MANUS, the other with CONSTITUTIO_PROGRESSUS and the
+      save's own volumen. Each has its own undo position.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens to logged edits when their plugin is missing?
+    <responsum symbolum="constitutio_acta_suspensa constitutio_acta_renovare">They
+      are suspended: kept in the log, left out of the table, and listed
+      with a reason by constitutio_acta_suspensa. After the plugin is
+      installed again, constitutio_acta_renovare applies them. Acts with
+      an unknown operation or a newer version are treated the same
+      way.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -220,6 +220,35 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/moderamen" provenientia="relatio"/>
   </actio>
+  <!-- strata (consilium Ginger Ale, gradus II): strata machinae
+       ludorum contra lineas #include veras (strata.stml) -->
+  <actio titulus="strata" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/strata_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/strata"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/strata/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/strata_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/strata" provenientia="relatio"/>
+  </actio>
+  <!-- bibliotheca rerum: res extra git contra indicem -->
+  <actio titulus="bibliotheca_rerum" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/bibliotheca_rerum_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/bibliotheca_rerum"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/bibliotheca_rerum/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/bibliotheca_rerum_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/bibliotheca_rerum" provenientia="relatio"/>
+  </actio>
   <!-- quadratum (issues/00634): quadratum coloratum quod moderamen
        movet, schirmo toto; primus ludus in Windows -->
   <actio titulus="quadratum" genus="institutio">
@@ -265,6 +294,36 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/terrenum" provenientia="relatio"/>
   </actio>
+  <!-- orbis (project-specs/orbis-spec.md): imagines stratorum latorum
+       mundi generati -->
+  <actio titulus="orbis" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/orbis_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/orbis"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/orbis/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/orbis_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/orbis" provenientia="relatio"/>
+  </actio>
+  <!-- mundi_vestigia (include/mundi_vestigia.h): friationes mundi
+       generati, ut machinae comparentur -->
+  <actio titulus="mundi_vestigia" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/mundi_vestigia_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/mundi_vestigia"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/mundi_vestigia/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/mundi_vestigia_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/mundi_vestigia" provenientia="relatio"/>
+  </actio>
   <!-- genitor (include/genitor.h): res genitas (betula) pingere et
        enumerare -->
   <actio titulus="genitor" genus="institutio">
@@ -294,6 +353,107 @@
     <ingressus genus="fasciculus" via="tools/ambulator_struere.sh"/>
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/ambulator" provenientia="relatio"/>
+  </actio>
+  <!-- saltator: ludus alter machinae Ginger Ale (saltus in plano) -->
+  <actio titulus="saltator" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/saltator_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/saltator"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/saltator/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/saltator_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/saltator" provenientia="relatio"/>
+  </actio>
+  <!-- harena: conclave certaminis machinae Ginger Ale -->
+  <actio titulus="harena" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/harena_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/harena"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/harena/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/harena_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/harena" provenientia="relatio"/>
+  </actio>
+  <!-- tempestas: demonstratio caeli, rerum cadentium, pulveris, soni
+       (machina Ginger Ale sine ambulatore) -->
+  <actio titulus="tempestas" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/tempestas_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/tempestas"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/tempestas/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/tempestas_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/tempestas" provenientia="relatio"/>
+  </actio>
+  <!-- iactator: demonstratio personae, clavium, oculi, iactus
+       (machina Ginger Ale sine ambulatore) -->
+  <actio titulus="iactator" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/iactator_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/iactator"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/iactator/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/iactator_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/iactator" provenientia="relatio"/>
+  </actio>
+  <!-- corpora_specimen: duae formae et tactus earum in pictura -->
+  <actio titulus="corpora_specimen" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/corpora_specimen_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/corpora_specimen"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/corpora_specimen/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/corpora_specimen_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/corpora_specimen" provenientia="relatio"/>
+  </actio>
+  <!-- hypogeum: solum subterraneum ut mappa literis picta -->
+  <actio titulus="hypogeum" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/hypogeum_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/hypogeum"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/hypogeum/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/hypogeum_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/hypogeum" provenientia="relatio"/>
+  </actio>
+  <!-- vulcanus: demonstratio terrae ex forma propria
+       (machina Ginger Ale sine orbe, sine ambulatore) -->
+  <actio titulus="vulcanus" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/vulcanus_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/vulcanus"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/vulcanus/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/vulcanus_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/vulcanus" provenientia="relatio"/>
   </actio>
   <!-- scaena (graphis-plan T7): plagulae scaenarum
        (apps/scaena/loci) in prospectus compositae et in volumen
@@ -1002,6 +1162,16 @@
     <ingressus genus="fasciculus" via="organum.canon"/>
     <exitus via="lib/organum_canon.c" provenientia="regeneratio"/>
   </actio>
+  <!-- canon tabulae communis infixus (mos organum_canon) -->
+  <actio titulus="constitutio_canon" genus="generator">
+    <mandatum>
+      <verbum! (>./tools/constitutio_canon_infigere.sh
+    </mandatum>
+    <ingressus genus="fasciculus" via="tools/constitutio_canon_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
+    <ingressus genus="fasciculus" via="constitutio.canon"/>
+    <exitus via="lib/constitutio_canon.c" provenientia="regeneratio"/>
+  </actio>
   <!-- canon conspectus infixus (proiectiones D4a, mos organum_canon):
        conspectus.canon -> lib/conspectus_canon.c -->
   <actio titulus="conspectus_canon" genus="generator">
@@ -1277,6 +1447,18 @@
     <ingressus genus="manifestum" via="build/aedilis/aedilis/manifestum.stml"/>
     <ingressus genus="fasciculus" via="tools/fontes_generare.sh"/>
     <exitus via="tools/aedilis_fontes_generata.sh" provenientia="regeneratio"/>
+  </actio>
+  <actio titulus="fragmentum_ordo" genus="generator" lectiones="verum">
+    <mandatum>
+      <verbum! (>./tools/fontes_generare.sh
+      <verbum! (>tools/ordo_fontes_generata.sh
+      <verbum! (>tools/ordo.c
+    </mandatum>
+    <vestigium via="build/fabrica/clausurae/tools__ordo_fontes_generata"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="manifestum" via="build/aedilis/aedilis/manifestum.stml"/>
+    <ingressus genus="fasciculus" via="tools/fontes_generare.sh"/>
+    <exitus via="tools/ordo_fontes_generata.sh" provenientia="regeneratio"/>
   </actio>
   <actio titulus="fragmentum_gesta" genus="generator" lectiones="verum">
     <mandatum>

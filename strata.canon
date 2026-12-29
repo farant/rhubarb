@@ -1,0 +1,75 @@
+<!--
+  strata.canon
+  Canon dialecti STRATA (strata.stml, radix repositorii): strata
+  machinae ludorum - quis modulus quem includere possit. Ordo
+  elementorum <stratum> ordo stratorum est, ab imo.
+
+  Lector lib/strata.c praeterea iudicat quod canon dicere non potest:
+  modulus bis declaratus, utitur= et patet= nomina ignota, et omnia
+  contra lineas #include veras (exceptio, usus, modulus vanus).
+
+  VERSIO 1 (2026-12-26, consilium Ginger Ale, gradus II).
+-->
+<canon dialectus="strata" versio="1">
+
+  <elementum nomen="strata" radix="verum">
+    <liberum nomen="partes"   maximum="1"/>
+    <liberum nomen="stratum"  minimum="1"/>
+    <liberum nomen="externum"/>
+    <liberum nomen="exceptio"/>
+  </elementum>
+
+  <elementum nomen="partes"
+    nota="suffixa hospitum: lib/X_windows.c ad modulum X pertinet, nisi
+          X_windows ipse declaratus est">
+    <attributum nomen="suffixa" genus="textus" necessarium="verum"/>
+  </elementum>
+
+  <elementum nomen="stratum"
+    nota="stratum suum et inferiora includit, superiora numquam">
+    <liberum nomen="familia" minimum="1"/>
+    <attributum nomen="titulus"    genus="nomen" necessarium="verum"/>
+    <attributum nomen="descriptio" genus="textus"/>
+    <attributum nomen="conspectus" genus="textus"
+      nota="via documenti Markdown quod omnes modulos strati
+            monstrat (include/strata.h, CONSPECTUS)"/>
+    <attributum nomen="familiae"   genus="nomen"
+      nota="declarandae: usus inter familias strati huius utitur=
+            poscunt"/>
+  </elementum>
+
+  <elementum nomen="externum"
+    nota="extra strata: moduli eius non iudicantur, et solis stratis
+          in patet= nominatis patent">
+    <liberum nomen="familia" minimum="1"/>
+    <attributum nomen="titulus"    genus="nomen" necessarium="verum"/>
+    <attributum nomen="descriptio" genus="textus"/>
+    <attributum nomen="patet"      genus="textus"
+      nota="tituli stratorum, spatiis divisi"/>
+  </elementum>
+
+  <elementum nomen="familia"
+    nota="moduli qui una pertinent: intra familiam inclusio libera est">
+    <attributum nomen="titulus"    genus="nomen" necessarium="verum"/>
+    <attributum nomen="descriptio" genus="textus"/>
+    <attributum nomen="moduli"     genus="textus"
+      nota="bases plagularum in include/ et lib/, spatiis divisae"/>
+    <attributum nomen="plagulae"   genus="textus"
+      nota="viae extra include/ et lib/ (tools/ambulator.c)"/>
+    <attributum nomen="utitur"     genus="textus"
+      nota="familiae strati eiusdem quas haec includit"/>
+    <attributum nomen="aliena"
+      nota="moduli extra include/ et lib/ (vendor/): non leguntur"/>
+  </elementum>
+
+  <elementum nomen="exceptio"
+    nota="debitum notum: par modulorum quod regulam frangit; cum par
+          sanatum est exceptio ipsa vitium fit">
+    <attributum nomen="ex"     genus="nomen"  necessarium="verum"/>
+    <attributum nomen="ad"     genus="nomen"  necessarium="verum"/>
+    <attributum nomen="gradus" genus="textus" necessarium="verum"
+      nota="gradus consilii qui eam tollit"/>
+    <attributum nomen="causa"  genus="textus" necessarium="verum"/>
+  </elementum>
+
+</canon>

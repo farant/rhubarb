@@ -1,0 +1,265 @@
+#include "orbis_terrenum.h"
+
+/* unitates a ripa ubi solum subtile solum latum non mutat (ex toto
+ * prope aquam, paulatim ultra) */
+#define RIPAE_TUTELA 4.0f
+
+/* FUNDAMENTUM ORBIS (orbis-spec gradus IV): altitudo lata insulae */
+interior f32
+_fundamentum (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    constans OrbisTerrenum* o = (constans OrbisTerrenum*)datum;
+                       f32  solum = orbis_aquae_solum_in(o->aqua, x, z);
+                 OrbisRipa  ripa;
+
+    si (!orbis_ripam_quaerere(o->alvei, x, z, &ripa))
+    {
+        redde solum;
+    }
+    redde orbis_alvei_solum(&ripa, solum,
+        orbis_librae_in(o->libra, x, z));
+}
+
+/* LIBRA AQUAE LOCI (gradus IV d): lacus libram suam habet */
+interior f32
+_libra (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    constans OrbisTerrenum* o      = (constans OrbisTerrenum*)datum;
+                       f32  libra  = orbis_librae_in(o->libra, x, z);
+                 OrbisRipa  ripa;
+                       f32  pondus;
+                       f32  d;
+
+    si (!orbis_ripam_quaerere(o->alvei, x, z, &ripa))
+    {
+        redde libra;
+    }
+    /* prope flumen libra eius, et in ripa ipsa supra eam: solum
+     * subtile ibi evanescit, ne alveum impleat aut ripam sub aquam
+     * deprimat */
+    d       = ripa.ripa > 0.0f ? ripa.ripa : 0.0f;
+    pondus  = 1.0f - d / ORBIS_RIPAE_SPATIUM;
+    redde libra + (ripa.libra - libra) * pondus
+        + (d < RIPAE_TUTELA ? 2.5f * (1.0f - d / RIPAE_TUTELA) : 0.0f);
+}
+
+f32
+orbis_terrenum_aqua_in (
+    constans OrbisTerrenum* o,
+                       f32  x,
+                       f32  z)
+{
+          f32 plana = orbis_aquae_planae_in(o->libra, x, z);
+    OrbisRipa ripa;
+
+    si (   orbis_ripam_quaerere(o->alvei, x, z, &ripa)
+        && ripa.ripa <= 0.0f && ripa.libra > plana)
+    {
+        redde ripa.libra;
+    }
+    redde plana;
+}
+
+/* AQUA PLANA loci: libra corporis aquae, aut nulla (-1000) */
+interior f32
+_aqua_plana (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    redde orbis_terrenum_aqua_in((constans OrbisTerrenum*)datum, x, z);
+}
+
+/* PLAGAE ORBIS (gradus IV c): pondera plagarum insulae in puncto.
+ * Series terreni (TERRENUM_LOCI_MAXIMI) plagas orbis eodem indice
+ * tenet */
+interior vacuum
+_loca (
+    constans vacuum* datum,
+                f32  x,
+                f32  z,
+                f32* pondera)
+{
+    orbis_soli_pondera_in((constans OrbisSolum*)datum, x, z, pondera);
+}
+
+/* plagae per locum: lacus et mare formulam principalem tenent (sub
+ * aqua sunt aut, donec lacus pingantur, cavae silvestres) */
+interior vacuum
+_loca_dare (
+       constans OrbisSolum* solum,
+             TerrenumRegio* regio)
+{
+    regio->loca.pondera  = _loca;
+    regio->loca.datum    = solum;
+    regio->loca.flexus   = 9.0f;
+    (vacuum)terrenum_minorem_loci_addere(regio,
+        TERRENUM_LOCUS_PRATUM, ORBIS_PLAGA_PRATUM);
+    (vacuum)terrenum_minorem_loci_addere(regio,
+        TERRENUM_LOCUS_PALUS, ORBIS_PLAGA_PALUS);
+    (vacuum)terrenum_minorem_loci_addere(regio,
+        TERRENUM_LOCUS_LITUS, ORBIS_PLAGA_LITUS);
+    (vacuum)terrenum_minorem_loci_addere(regio,
+        TERRENUM_LOCUS_SILVA_ALTA, ORBIS_PLAGA_SILVA_ALTA);
+    (vacuum)terrenum_minorem_loci_addere(regio,
+        TERRENUM_LOCUS_ALPINA, ORBIS_PLAGA_ALPINA);
+    (vacuum)terrenum_minorem_loci_addere(regio,
+        TERRENUM_LOCUS_RUPES, ORBIS_PLAGA_RUPES);
+    (vacuum)terrenum_minorem_loci_addere(regio,
+        TERRENUM_LOCUS_NIX, ORBIS_PLAGA_NIX);
+}
+
+OrbisTerrenum*
+orbis_terrenum_parare (
+                 Piscina*  piscina,
+    constans OrbisMundus*  mundus,
+                     s32   latus,
+           TerrenumRegio*  regio,
+      constans character** vitium)
+{
+    constans character* causa = NIHIL;
+         OrbisTerrenum* o;
+             OrbisAqua* aqua;
+            OrbisLibra* libra;
+
+    si (vitium)
+    {
+        *vitium = NIHIL;
+    }
+    si (!piscina || !mundus || !regio)
+    {
+        si (vitium)
+        {
+            *vitium = "argumentum deest";
+        }
+        redde NIHIL;
+    }
+    o     = (OrbisTerrenum*)piscina_allocare(piscina,
+        magnitudo(OrbisTerrenum));
+    aqua  = o ? orbis_aquam_computare(piscina, mundus, -latus / II,
+        -latus / II, latus) : NIHIL;
+    si (!aqua)
+    {
+        causa = "orbis computari non potest";
+    }
+    alioquin
+    {
+        o->aqua   = aqua;
+        o->solum  = orbis_solum_computare(piscina, mundus, aqua);
+        /* lacus libram suam habent: libra per locum terreno et
+         * pictori */
+        libra       = orbis_libram_computare(piscina, aqua, o->solum);
+        o->libra    = libra;
+        o->flumina  = orbis_flumina_computare(piscina, mundus, aqua);
+        o->alvei    = orbis_alveos_parare(piscina, aqua, libra,
+            o->flumina);
+        si (!libra)
+        {
+            causa = "libra orbis computari non potest";
+        }
+        alioquin si (!o->flumina || !o->alvei)
+        {
+            causa = "flumina orbis computari non possunt";
+        }
+    }
+    si (causa)
+    {
+        si (vitium)
+        {
+            *vitium = causa;
+        }
+        redde NIHIL;
+    }
+    si (o->solum)
+    {
+        _loca_dare(o->solum, regio);
+    }
+    regio->fundamentum.altitudo     = _fundamentum;
+    regio->fundamentum.aqua         = _aqua_plana;
+    regio->fundamentum.libra_lenis  = _libra;
+    regio->fundamentum.datum        = o;
+    regio->fundamentum.libra        = regio->aqua;
+    regio->aqua                     = 0.0f;
+    redde o;
+}
+
+/* quot cellae viciniae (7 x 7) cellae q eiusdem plagae sint; 0 si
+ * vicinia extra fenestram exit */
+interior s32
+_viciniam_numerare (
+    constans OrbisSolum* solum,
+                    s32  q,
+                    s32  plaga)
+{
+    s32 latus    = solum->latus;
+    s32 c_x      = q % latus;
+    s32 c_z      = q / latus;
+    s32 numerus  = ZEPHYRUM;
+    s32 j;
+    s32 k;
+
+    si (   c_x < III || c_z < III || c_x >= latus - III
+        || c_z >= latus - III)
+    {
+        redde ZEPHYRUM;
+    }
+    per (j = -III; j <= III; j++)
+    {
+        per (k = -III; k <= III; k++)
+        {
+            si ((s32)solum->plaga[(c_z + j) * latus + c_x + k]
+                == plaga)
+            {
+                numerus++;
+            }
+        }
+    }
+    redde numerus;
+}
+
+s32
+orbis_terrenum_plagam_quaerere (
+    constans OrbisTerrenum* o,
+                       s32  plaga,
+                       f32* x,
+                       f32* z)
+{
+    constans OrbisSolum* solum   = o ? o->solum : NIHIL;
+                    s32  optima  = ZEPHYRUM;
+                    s32  ubi     = ZEPHYRUM;
+                    s32  q;
+
+    si (!solum || !x || !z)
+    {
+        redde ZEPHYRUM;
+    }
+    per (q = ZEPHYRUM; q < solum->latus * solum->latus; q++)
+    {
+        s32 numerus;
+
+        si ((s32)solum->plaga[q] != plaga)
+        {
+            perge;
+        }
+        numerus = _viciniam_numerare(solum, q, plaga);
+        si (numerus > optima)
+        {
+            optima  = numerus;
+            ubi     = q;
+        }
+    }
+    si (optima > ZEPHYRUM)
+    {
+        *x = ((f32)(solum->x0 + ubi % solum->latus) + 0.5f)
+            * (f32)ORBIS_CELLA;
+        *z = ((f32)(solum->z0 + ubi / solum->latus) + 0.5f)
+            * (f32)ORBIS_CELLA;
+    }
+    redde optima;
+}

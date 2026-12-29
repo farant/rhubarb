@@ -1,0 +1,9 @@
+<mundus titulus="row: six boulders" latus="72" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="12" radius="3"/>
+  <res genitor="betula_in_saxo" x="-25" z="0" forma="0"/>
+  <res genitor="betula_in_saxo" x="-15" z="0" forma="1"/>
+  <res genitor="betula_in_saxo" x="-5" z="0" forma="2"/>
+  <res genitor="betula_in_saxo" x="5" z="0" forma="3"/>
+  <res genitor="betula_in_saxo" x="15" z="0" forma="4"/>
+  <res genitor="betula_in_saxo" x="25" z="0" forma="5"/>
+</mundus>

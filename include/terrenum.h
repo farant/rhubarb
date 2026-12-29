@@ -41,7 +41,22 @@
 #define TERRENUM_RUPIUM_GENERA II
 
 /* quot plagae minores una regio habere potest */
-#define TERRENUM_MINORES_MAXIMAE IV
+#define TERRENUM_MINORES_MAXIMAE XII
+/* loca quae hospes ponderat (TerrenumLoca): numeri in serie */
+#define TERRENUM_LOCI_MAXIMI     XVI
+
+/* PLAGAE LOCORUM (orbis-spec gradus IV c): formulae quas terrenum pro
+ * plagis mundi lati habet (terrenum_minorem_loci_addere) */
+enumeratio {
+    TERRENUM_LOCUS_LITUS = 0,     /* harena, arbores nullae */
+    TERRENUM_LOCUS_PALUS,         /* palus: arbores latae sparsae */
+    TERRENUM_LOCUS_PRATUM,        /* pratum apertum floribus */
+    TERRENUM_LOCUS_SILVA_ALTA,    /* silva montana: piceae, rarior */
+    TERRENUM_LOCUS_ALPINA,        /* supra arbores: herba, saxa */
+    TERRENUM_LOCUS_RUPES,         /* saxum nudum */
+    TERRENUM_LOCUS_NIX,           /* nix perpetua */
+    TERRENUM_LOCI_NUMERUS
+};
 
 /* plagae: quaeque formulam regionis totius eligit (consilium T8) */
 enumeratio {
@@ -50,27 +65,110 @@ enumeratio {
     TERRENUM_PLAGAE_NUMERUS
 };
 
-/* genera arborum */
+/* SPECIES ARBORUM: terrenum nullam nominat. Ludus species suas regioni
+ * addit (terrenum_speciem_addere); numerus speciei (TerrenumRes.arbor)
+ * locus eius in ordine additionis est. Sine speciebus nulla arbor
+ * nascitur. Maximum e bitis TerrenumRegio.arbores_omissae */
+#define TERRENUM_ARBORES_MAXIMAE XXXII
+
+/* formula sine arbore dominante */
+#define TERRENUM_ARBOR_NULLA TERRENUM_ARBORES_MAXIMAE
+
+/* FORMULAE quas terrenum habet: ubi species crescat (TerrenumSedes).
+ * Plaga loci eandem formulam habet quam plaga cuius nomen gerit */
 enumeratio {
-    TERRENUM_ARBOR_PINUS = 0,     /* conifera: pinus strobus (solum
-                                   * siccum, loca humilia et aperta,
-                                   * super silvam eminens) */
-    TERRENUM_ARBOR_LATA,          /* arbor foliis latis: betula, locum
-                                   * apertum prima occupat */
-    TERRENUM_ARBOR_ACER,          /* acer saccharum: folia lata, umbram
-                                   * fert, silvam interiorem tenet */
-    TERRENUM_ARBOR_PICEA,         /* conifera: picea rubens (loca
-                                   * alta, frigida, silva densa) */
-    TERRENUM_ARBOR_LUTEA,         /* betula lutea: folia lata, silvam
-                                   * densam et loca humida tenet */
-    TERRENUM_ARBORES_NUMERUS
+    TERRENUM_FORMULA_PINETUM = 0,
+    TERRENUM_FORMULA_LUCUS,         /* silva vetus in pineto */
+    TERRENUM_FORMULA_PRATUM,        /* apertum, floribus */
+    TERRENUM_FORMULA_SAXETUM,       /* campus saxorum */
+    TERRENUM_FORMULA_ULIGO,         /* locus udus in pineto */
+    TERRENUM_FORMULA_PALUS,
+    TERRENUM_FORMULA_TUMULUS,       /* terra sicca in palude */
+    TERRENUM_FORMULA_STAGNUM,       /* aqua aperta in palude */
+    TERRENUM_FORMULA_HARUNDINETUM,
+    TERRENUM_FORMULA_LITUS,         /* harena; silva nulla */
+    TERRENUM_FORMULA_SILVA_ALTA,    /* silva montana */
+    TERRENUM_FORMULA_ALPINA,        /* supra silvam */
+    TERRENUM_FORMULA_RUPES,         /* saxum nudum */
+    TERRENUM_FORMULA_NIX,
+    TERRENUM_FORMULAE_NUMERUS
 };
 
-/* an genus arboris folia lata ferat (betulae, acer) */
-#define TERRENUM_ARBOR_EST_LATA(genus)                                 \
-    (   (genus) == TERRENUM_ARBOR_LATA                                 \
-     || (genus) == TERRENUM_ARBOR_ACER                                 \
-     || (genus) == TERRENUM_ARBOR_LUTEA)
+/* quomodo species in formula crescat */
+enumeratio {
+    TERRENUM_CRESCIT_NUSQUAM = 0,
+    /* arbor DOMINANS silvae formulae; numerus neglegitur. Species
+     * posterior priorem pellit */
+    TERRENUM_CRESCIT_DOMINANS,
+    /* numerus: quota pars arborum speciei 'ex' haec fiat (0 .. 1) */
+    TERRENUM_CRESCIT_PARS,
+    /* numerus: quota pars cellarum quas silva non tenet hanc plantam
+     * ferat (0 .. 1; frutices, gramina alta, arbores ubi formula
+     * silvam non habet). Inter 'aqua_supra' et 'aqua_infra' crescit;
+     * ante saxa et flores locum occupat, numquam in pariete rupis */
+    TERRENUM_CRESCIT_COPIA
+};
+
+nomen structura {
+    i32 formula;    /* TERRENUM_FORMULA_* */
+    i32 modus;      /* TERRENUM_CRESCIT_* */
+    f32 numerus;
+} TerrenumSedes;
+
+#define TERRENUM_SEDES_MAXIMAE XII
+
+/* SPECIES una arborum. Series ludi viva maneat quamdiu regio (et
+ * copiae ex ea factae) vivit.
+ *
+ * PARS in loco (modi PARS et COPIA): numerus sedis * favor * turma, ubi
+ *     favor = basis + densitas * D + altum * A + humidum * H
+ * D densitas silvae in loco (0 .. 1), A altitudo supra aquam (0 ad I
+ * unitatem, 1 ad IX), H prope aquam (1 ad I unitatem, 0 ad VII).
+ * TURMA (0 .. 2, media I): campus lentus speciei proprius, ut arbores
+ * eiusdem speciei una stent. 'ora' in ora silvae (1 - D) additur. */
+nomen structura {
+    constans character* titulus;    /* unicus: "acer" */
+    /* species cuius arbores pro parte haec fiunt; ANTE hanc addita.
+     * NIHIL: species nullas PARTES habet */
+    constans character* ex;
+
+    /* facies */
+    b32 lata;           /* folia lata (sonus frondium, forma
+                         * simplex); FALSUM: conifera */
+    b32 nuda_hieme;     /* folia hieme amittit: procul non pingitur,
+                         * nivem non gerit */
+    b32 procul;         /* e longinquo pingitur; FALSUM: frutex */
+    i32 folium;         /* forma folii autumno cadentis, quam hospes
+                         * legit */
+    b32 folium_varium;  /* folia coloris varii */
+
+    /* turma: semen campi et sortis (0: ambo ex titulo), longitudo
+     * undae, limites campi inter quos turma a 0 ad 2 crescit */
+    i32 turmae_semen;
+    i32 turmae_sors;
+    f32 turmae_unda;
+    f32 turmae_infra;
+    f32 turmae_supra;
+
+    /* favor loci */
+    f32 basis;
+    f32 densitas;
+    f32 altum;
+    f32 humidum;
+    f32 ora;
+
+    /* modus COPIA: altitudo soli supra aquam unde et quousque
+     * crescat; negativa: in vado. Ambo 0: a 0.2 sursum sine fine */
+    f32 aqua_supra;
+    f32 aqua_infra;
+
+    /* AREA DESERTA (TerrenumForma.aetas_areae): pondus inter species
+     * quae primo redeunt, et inter eas quae postea */
+    f32 area_nova;
+    f32 area_vetus;
+
+    TerrenumSedes sedes[TERRENUM_SEDES_MAXIMAE];
+} TerrenumSpecies;
 
 /* GENUS RUPIUM: fasciae praeruptae. Campus strepitus proprius; ubi
  * limen transit, terra altitudine rupis ascendit (paries) et supra
@@ -124,24 +222,14 @@ nomen structura {
     f32 copia_silvae;      /* 0 .. 1: quota pars cellarum silvae
                             * arborem fert */
     f32 limes_arborum;     /* supra hanc altitudinem nulla arbor */
-    i32 arbor;             /* TERRENUM_ARBOR_* */
+    i32 genus;             /* TERRENUM_FORMULA_* */
     f32 scala_arborum;     /* 1 ordinaria */
-    /* ARBORES LATAE INTER PINUS (solum si arbor = PINUS): quota pars
-     * arborum lata sit, in turmis (campus strepitus lentus) et magis
-     * in ora silvae - betula terram apertam prima occupat */
-    f32 pars_latarum;      /* 0 nulla .. 1 omnes */
-    f32 unda_latarum;      /* longitudo undae turmarum */
     f32 aetas_arborum;     /* 0 iuvenes .. 1 veteres: aetas media */
-    f32 pars_piceae;       /* pars CONIFERARUM quae piceae sunt:
-                            * in locis altis et silva densa plures,
-                            * in turmis; ceterae pinus */
-    f32 pars_acerum;       /* pars arborum LATARUM quae acera sunt:
-                            * in silva interiore plures, in ora
-                            * pauciores, in turmis */
-    f32 pars_luteae;       /* pars BETULARUM (latarum non acerum)
-                            * quae luteae sunt: in silva densa et
-                            * prope aquam plures, in turmis; ceterae
-                            * betulae albae (ora et aperta) */
+    /* ex speciebus regionis (terrenum_speciem_addere): species
+     * dominans aut TERRENUM_ARBOR_NULLA, et numerus PARTIS cuiusque */
+    i32 arbor;
+    f32 partes[TERRENUM_ARBORES_MAXIMAE];
+    f32 copiae[TERRENUM_ARBORES_MAXIMAE];   /* modus COPIA */
     /* saxa */
     f32 copia_saxorum;
     f32 scala_saxorum;     /* 1 ordinaria */
@@ -164,7 +252,119 @@ nomen structura {
                     f32  supra;   /* terra principalis saltem tot
                                   * unitates supra aquam */
                     f32 infra;   /* et non plus quam tot */
+    /* 0: ubique (larva et fines soli). k > 0: pondus minoris est
+     * pondus LOCI k - 1 quod hospes dat (TerrenumRegio.loca); sine
+     * hospite minor nusquam est. Larva strepitus et fines tum non
+     * valent */
+                    i32 locus;
 } TerrenumMinor;
+
+/* FORMA POSITA (castella-spec C13, C14): forma terrae quam hospes in
+ * terram ponit (collis castelli). Altitudo NUDA est quam formulae
+ * dant; altitudo FINALIS (terrenum_altitudo) intra 'radius' est
+ * basis + altitudo(datum, x - forma.x, z - forma.z), et per 'margo'
+ * leniter in nudam redit. 'spatium' (aut NIHIL) distantiam ad opus
+ * proximum dicit (negativa intra opus): res propius quam
+ * 'spatium_rerum' non ponuntur, gramen propius quam
+ * 'spatium_graminis' non crescit. Res nec intra 'area_rerum' a centro
+ * ponuntur.
+ *
+ * Vocationes PURAE sint (idem datum, idem responsum) et datum non
+ * mutetur dum regio vivit: regio in operarios TRANSCRIBITUR et
+ * datum inter fila communicatur. */
+#define TERRENUM_FORMAE_MAXIMAE VIII
+
+nomen f32 (*TerrenumFormaAltitudo) (
+    constans vacuum* datum,
+                f32  x,
+                f32  z);
+
+nomen structura {
+    TerrenumFormaAltitudo  altitudo;   /* NIHIL: forma nulla */
+    TerrenumFormaAltitudo  spatium;    /* aut NIHIL */
+          constans vacuum* datum;
+                      f32  x;          /* centrum in mundo */
+                      f32  z;
+                      f32  radius;
+                      f32  margo;
+                      f32  basis;      /* y plani formae in mundo */
+                      f32  spatium_rerum;
+                      f32  spatium_graminis;
+    /* rupes vestita (terrenum_moles) non propius operi */
+                f32 spatium_rupis;
+    /* res terrae nec intra hunc radium a centro (area operis: plantae
+     * eius propriae sunt); 0: nulla area */
+                      f32 area_rerum;
+    /* AREA DESERTA (castella-spec C24): aetas operis relicti, 0 ..
+     * XVI. Supra 0 arbores in aream REDEUNT, aetate: primo betula et
+     * pinus (lucem et solum nudum amant), ab aetate VIII acer et
+     * picea; quo vetustior area, eo plures et maiores. Non propius
+     * operi quam 'spatium_areae', nec intra 'via_radius' a puncto
+     * (via_x, via_z) formae (porta: via pateat). Saxa et flores in
+     * aream non redeunt. */
+                      f32 aetas_areae;
+                      f32 spatium_areae;
+                      f32 via_x;
+                      f32 via_z;
+                      f32 via_radius;
+    /* FASCIA LAETA: intra hoc spatium ab opere gramen altius,
+     * densius, viridius (calx ex caemento solum acidum dulcat); 0:
+     * nulla */
+                      f32 luxuria;
+} TerrenumForma;
+
+/* FUNDAMENTUM (orbis-spec, gradus IV): altitudo LATA quam hospes dat
+ * (montes, planities, fundus maris). Cum fundamento altitudo nuda est
+ *     fundamentum(x, z) + (altitudo formularum - libra) * pondus
+ * ubi pondus sub mari 0 est et in terra 1: formulae SUBTILITATEM
+ * dant, non formam latam. 'libra' est libra aquae ad quam formulae
+ * scriptae sunt; regio.aqua tunc libra MARIS mundi est.
+ *
+ * Leges formularum (ubi arbores, harundines, colores) altitudinem
+ * supra aquam SUAM exspectant: terrenum_altitudo_regulae eam reddit.
+ *
+ * Vocatio PURA sit et datum non mutetur dum regio vivit (ut formae
+ * positae). */
+nomen structura {
+    TerrenumFormaAltitudo  altitudo;   /* NIHIL: fundamentum nullum */
+          constans vacuum* datum;
+                      f32  libra;
+    /* AQUA LOCI (lacus libram suam habent): superficies aquae quae in
+     * puncto STAT, PLANA per corpus aquae; ubi nulla aqua est, longe
+     * sub terra (-1000). Leges et gressus eam legunt
+     * (terrenum_aqua_loci). NIHIL: regio.aqua ubique */
+    TerrenumFormaAltitudo aqua;
+    /* LIBRA LENIS: eadem in aqua et iuxta eam, sed CONTINUA (ab aqua
+     * leniter cadit): solum terram FORMAT (fundus et litus leves sub
+     * ea). NIHIL: aqua loci adhibetur */
+    TerrenumFormaAltitudo libra_lenis;
+} TerrenumFundamentum;
+
+/* LOCA (orbis-spec gradus IV c): hospes pro puncto pondera
+ * TERRENUM_LOCI_MAXIMI locorum dat (0 .. 1 quodque; plaga mundi lati
+ * quae ibi est). Minores cum 'locus' ea legunt. Vocatio PURA sit et
+ * datum non mutetur dum regio vivit. Punctum ante vocatum strepitu
+ * 'flexus' unitatibus movetur, ne fines plagarum cellas hospitis
+ * sequantur. */
+nomen vacuum (*TerrenumLocaPondera)(
+    constans vacuum* datum,
+                f32  x,
+                f32  z,
+                f32* pondera);
+
+nomen structura {
+    TerrenumLocaPondera  pondera;   /* NIHIL: loca nulla */
+        constans vacuum* datum;
+                    f32  flexus;
+} TerrenumLoca;
+
+/* species regioni addita, seminibus et parente iam inventis */
+nomen structura {
+    constans TerrenumSpecies* species;
+                         i32  ex;     /* aut TERRENUM_ARBOR_NULLA */
+                         i32  semen;
+                         i32  sors;
+} TerrenumArbor;
 
 /* Altitudines et colores per minores ORDINE miscentur (posterior
  * priorem tegit, pondere larvae suae); res a formula sumuntur cuius
@@ -182,12 +382,22 @@ nomen structura {
      * terrenum_tesserae_saxa_ponere); terrenum_res_cellae immutata */
                 b32 sine_saxis;
     /* statua soli arbores horum generum NON fert (bitum I <<
-     * TERRENUM_ARBOR_*): qui regionem pingit eas ipse ponit
+     * numerus speciei): qui regionem pingit eas ipse ponit
      * (terrenum_tesserae_arbores_ponere) */
                 i32 arbores_omissae;
     TerrenumFormula formula;
                 i32 minorum_numerus;
       TerrenumMinor minores[TERRENUM_MINORES_MAXIMAE];
+    /* formae positae (castella-spec C16: situs prope tesseram); locus
+     * vacuus (altitudo NIHIL) neglegitur. Formae inter se NON
+     * tegantur (radius + margo): in puncto prima cuius pondus > 0
+     * valet */
+          TerrenumForma formae[TERRENUM_FORMAE_MAXIMAE];
+    TerrenumFundamentum fundamentum;
+           TerrenumLoca loca;
+    /* species arborum: terrenum_speciem_addere sola scribit */
+                   i32 specierum;
+         TerrenumArbor species[TERRENUM_ARBORES_MAXIMAE];
 } TerrenumRegio;
 
 enumeratio {
@@ -203,23 +413,74 @@ nomen structura {
     f32 x;
     f32 z;
     f32 scala;       /* circa 1 */
-    i32 arbor;       /* TERRENUM_ARBOR_*, si genus ARBOR */
+    i32 arbor;       /* numerus speciei, si genus ARBOR */
     f32 aetas;       /* si genus ARBOR: 0 iuvenis .. 1 vetus; arbores
                       * vicinae aetate similes (cohortes) */
     f32 apertura;    /* si genus ARBOR: 0 in silva densa .. 1 in
                       * aperto (forma arboris: silvae aut campi) */
 } TerrenumRes;
 
-/* regio plagae datae cum formula sua et plaga minore sua */
+/* regio plagae datae cum formula sua et plagis minoribus suis; sine
+ * speciebus arborum (terrenum_speciem_addere) */
 TerrenumRegio
 terrenum_regio (
     i32 semen,
     i32 plaga);
 
+/*
+ * terrenum_speciem_addere - species in regione crescere incipit
+ *
+ * Minores iam additos et postea addendos aeque tenet. Numerus speciei
+ * numerus earum quae antea additae sunt est.
+ *
+ * Redde: FALSUM (nihil mutatum) si argumentum NIHIL, titulus deest aut
+ * iam adest, 'ex' nondum addita est, sedes prava est, aut
+ * TERRENUM_ARBORES_MAXIMAE iam adsunt
+ */
+b32
+terrenum_speciem_addere (
+               TerrenumRegio* regio,
+    constans TerrenumSpecies* species);
+
+/* species numeri dati; NIHIL si ignota */
+constans TerrenumSpecies*
+terrenum_species (
+    constans TerrenumRegio* regio,
+                       i32  arbor);
+
 /* titulus plagae ("pinetum", "palus"); NIHIL si ignota */
 constans character*
 terrenum_plagae_titulus (
     i32 plaga);
+
+/* minorem PLAGAE LOCI regioni addere: formula generis
+ * (TERRENUM_LOCUS_*) ubi pondus loci 'locus' (0 .. TERRENUM_LOCI_MAXIMI
+ * - 1 in serie hospitis) positivum est. Post minores priores ponitur:
+ * eos tegit. FALSUM: genus aut locus pravus, aut minores pleni */
+b32
+terrenum_minorem_loci_addere (
+    TerrenumRegio* regio,
+              i32  genus,
+              i32  locus);
+
+/* superficies aquae quae in puncto valet: regio.aqua, aut cum
+ * fundamento quod libram loci dat (fundamentum.aqua) libra eius */
+f32
+terrenum_aqua_loci (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
+/* altitudo AD LEGES formularum: sine fundamento 'altitudo' ipsa. Cum
+ * fundamento: quantum terra supra fundamentum eminet (ut formula eam
+ * dedit), relata ad regio.aqua; prope mare altitudo vera supra mare,
+ * ne arbores in aqua stent */
+f32
+terrenum_altitudo_regulae (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32  altitudo);
 
 /* pondera effectiva in puncto: pondera[0] formulae principalis,
  * pondera[k + 1] minoris k; summa I. Series TERRENUM_MINORES_MAXIMAE
@@ -239,9 +500,53 @@ terrenum_colores (
                        f32  z,
            TerrenumColores* colores);
 
-/* altitudo soli in puncto (sub aqua quoque: fundus) */
+/* altitudo soli in puncto (sub aqua quoque: fundus); FINALIS: cum
+ * forma posita, si regio eam habet */
 f32
 terrenum_altitudo (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
+/* altitudo NUDA: sine forma posita (qui formam ponit basim eius hinc
+ * sumit) */
+f32
+terrenum_altitudo_nuda (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
+/* forma posita quae punctum tenet (pondus > 0), aut NIHIL; pondus
+ * (aut NIHIL) scribitur */
+constans TerrenumForma*
+terrenum_forma_loci (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32* pondus);
+
+/* pondus formae positae in puncto: 0 extra, I intra radium, leniter
+ * per marginem; 0 si forma nulla */
+f32
+terrenum_formae_pondus (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
+/* fascia laeta formae positae in puncto: I ad pedem operis, leniter
+ * in 0 ad 'luxuria' ab eo; 0 intra opus, extra fasciam, aut forma
+ * sine 'spatium' vel sine 'luxuria' */
+f32
+terrenum_formae_luxuria (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
+/* distantia ad opus proximum formae positae (negativa intra opus);
+ * numerus magnus si forma nulla, sine 'spatium', aut punctum extra
+ * radium et marginem */
+f32
+terrenum_formae_spatium (
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);

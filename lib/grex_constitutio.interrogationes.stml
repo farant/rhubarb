@@ -1,0 +1,29 @@
+<interrogationes unitas="grex_constitutio">
+
+  <interrogatio genus="quid">
+    <quaestio! (>which herd numbers can a plugin change?
+    <responsum symbolum="grex_constitutio_instituere">For sheep, nine:
+      body radius, walking and running speed, how far they graze from
+      the herd's centre, how close you can come before they flee, the
+      cell size, the share of cells with a herd, and the fewest and
+      most animals in one (grex.oves.metus and so on).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the species part of the name?
+    <responsum symbolum="grex_constitutio_instituere GrexMores">A
+      GrexMores holds the numbers of one species, and sheep are the
+      only one today. A second species gets its own struct, its own
+      table and its own prefix, and no sheep name changes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>does a change reach herds that are already there?
+    <responsum symbolum="grex_mores_ponere">Yes. Speeds, body radius,
+      grazing spread and fear apply to living animals from the next
+      step. Cell size, share of cells and herd size decide which herds
+      exist, so changing one dismisses all herds and the next
+      grex_curare makes them again from the seed.</responsum>
+  </interrogatio>
+
+</interrogationes>

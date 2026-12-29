@@ -12,7 +12,7 @@
 #define FACIES  XXXII
 #define PISCINA_TESSERAE  ((memoriae_index)DXII * MXXIV)
 
-#define ARBORUM_GENERA  TERRENUM_ARBORES_NUMERUS
+#define ARBORUM_GENERA  TERRENUM_ARBORES_MAXIMAE
 #define ARBORES_TESSERAE  CCLVI
 /* formae arborum notae: quattuor tempora anni per genus */
 #define FORMAE_NOTAE  (IV * ARBORUM_GENERA \
@@ -24,6 +24,7 @@ nomen structura {
     StereometriaMatrix* matrices;
          StatuaSphaera* sphaerae;
                    f32  radius;     /* in plano x z, a medio */
+                   b32  ventosa;    /* arbores: gyrus paene fixus */
 } SaxiForma;
 
 /* saxum positum: forma et locatio eius in mundo */
@@ -77,6 +78,20 @@ nomen structura {
        OpificisTessera soli_opus;
 } Tessera;
 
+/* OPUS POSITUM (terrenum_tesserae_opera_ponere): statua hospitis in
+ * loco fixo; circulus (x, z, radius) superficiem ambulandam in mundo
+ * tegit */
+nomen structura {
+                constans Statua* pictura;
+                constans Statua* gressus;
+             StereometriaMatrix  locatio;
+    constans StereometriaMatrix* matrices;
+         constans StatuaSphaera* sphaerae;
+                            f32  x;
+                            f32  z;
+                            f32  radius;
+} OpusPositum;
+
 /* MORES STRUCTIONIS: quidquid opus soli legit. COPIA TOTA in ingressu
  * operis transit (opifices.h R1). Indices in ea - statuae formarum
  * saxorum, imagines rupis - data monstrant quae vocans vivere et non
@@ -94,6 +109,9 @@ nomen structura {
                      i32 arborum[ARBORUM_GENERA];
     /* gradus aperturae per genus (I: aetas sola formam eligit) */
                      i32 arborum_gradus[ARBORUM_GENERA];
+    /* opera posita hospitis (muri castelli) */
+             OpusPositum opera[TERRENUM_TESSERAE_OPERA_MAXIMA];
+                     i32 operum;
 } SoliMores;
 
 structura TerrenumTesserae {
@@ -398,6 +416,8 @@ _molem_in_gressum (
 #define ARBORIS_SCALA_MINIMA  0.88f
 #define ARBORIS_SCALA_AUCTA   0.24f
 #define ARBORIS_SEPULTURA     0.08f
+/* planta vento figurata: quantum gyrus variet (radii, summa) */
+#define VENTOSAE_GYRUS        0.7f
 
 /* summa formarum arborum omnium generum */
 interior i32
@@ -458,7 +478,9 @@ _arborem_locare (
     index += gradus_electus * (s32)formae;
     exitus->forma = res->arbor * TERRENUM_TESSERAE_ARBORES_MAXIMAE
         + (i32)index;
-    gyrus = (f32)((h >> VIII) & 0xFFFFu) / 65536.0f * 6.2831853f;
+    gyrus = (f32)((h >> VIII) & 0xFFFFu) / 65536.0f;
+    gyrus = t->arbores[res->arbor][index].ventosa
+        ? (gyrus - 0.5f) * VENTOSAE_GYRUS : gyrus * 6.2831853f;
     scala = ARBORIS_SCALA_MINIMA
         + ARBORIS_SCALA_AUCTA * (f32)((h >> XXIV) & 0xFFu) / 255.0f;
     rotatio.x = 0.0f;
@@ -589,6 +611,7 @@ _gressum_implere (
                      f32  h;
                      f32  g_x;
                      f32  g_z;
+                     f32  libra;
 
             u -= (f32)fi;
             v -= (f32)fj;
@@ -601,10 +624,13 @@ _gressum_implere (
             q->scandibilia[c] = (i8)(g_x * g_x + g_z * g_z
                 >= TERRENUM_RUPIS_CLIVUS * TERRENUM_RUPIS_CLIVUS);
             /* aqua alta natatur; vadum in fundo ambulatur */
-            si (h < regio->aqua - MUNDUS_VADUM)
+            /* libra aquae LOCI: lacus libram suam habet */
+            libra = terrenum_aqua_loci(regio, x0 + (f32)fi + u,
+                z0 + (f32)fj + v);
+            si (h < libra - MUNDUS_VADUM)
             {
                 q->genera[c]       = (i8)MUNDUS_SOLUM_AQUA;
-                q->altitudines[c]  = regio->aqua;
+                q->altitudines[c]  = libra;
             }
             alioquin
             {
@@ -636,8 +662,11 @@ _gressum_implere (
                          f32 truncus;
 
                 _arborem_locare(t, cx, c_z, &res, &arbor, &truncus);
-                _solidum_signare(q, x0, z0, res.x, res.z,
-                    truncus < 0.15f ? 0.15f : truncus, h + 3.0f);
+                si (truncus > 0.0f)
+                {
+                    _solidum_signare(q, x0, z0, res.x, res.z,
+                        truncus < 0.15f ? 0.15f : truncus, h + 3.0f);
+                }
                 si (   q->arbores && q->arborum < ARBORES_TESSERAE
                     && res.x >= x0 && res.z >= z0
                     && res.x < x0 + TERRENUM_TESSERAE_LATUS
@@ -677,6 +706,48 @@ _gressum_implere (
                 _solidum_signare(q, x0, z0, res.x, res.z,
                     0.6f * res.scala, h + 0.6f * res.scala);
             }
+        }
+    }
+}
+
+/* superficies ambulandae operum positorum in tabulam gressus tesserae,
+ * ut saxa: summum ambulatur, latera scanduntur */
+interior vacuum
+_opera_in_gressum (
+    constans SoliMores* t,
+               Tessera* q)
+{
+    f32 x0 = (f32)q->tx * TERRENUM_TESSERAE_LATUS;
+    f32 z0 = (f32)q->t_z * TERRENUM_TESSERAE_LATUS;
+    i32 i;
+
+    per (i = ZEPHYRUM; i < t->operum; i++)
+    {
+        constans OpusPositum* o = &t->opera[i];
+             constans Statua* s = o->gressus;
+                         i32  j;
+
+        si (   !s || o->x + o->radius < x0 || o->z + o->radius < z0
+            || o->x - o->radius > x0 + TERRENUM_TESSERAE_LATUS
+            || o->z - o->radius > z0 + TERRENUM_TESSERAE_LATUS)
+        {
+            perge;
+        }
+        per (j = ZEPHYRUM; j + II < s->indicum; j += III)
+        {
+            StereometriaVector p[III];
+                           i32 k;
+
+            per (k = ZEPHYRUM; k < III; k++)
+            {
+                constans f32* v = &s->positiones[
+                    (memoriae_index)s->indices[j + k] * III];
+
+                p[k] = stereometria_punctum_transformare(o->locatio,
+                    stereometria_vector(v[ZEPHYRUM], v[I], v[II]),
+                    NIHIL);
+            }
+            _triangulum_in_gressum(q, p);
         }
     }
 }
@@ -766,6 +837,7 @@ _soli_opus (
     }
     statua_positura(q->statua, -I, 0.0f, q->matrices);
     _gressum_implere(t, q);
+    _opera_in_gressum(t, q);
     redde q;
 }
 
@@ -1860,6 +1932,153 @@ terrenum_tesserae_saxa_ponere (
     redde t->mores.formarum;
 }
 
+i32
+terrenum_tesserae_opera_ponere (
+                     TerrenumTesserae* t,
+        constans TerrenumTesseraeOpus* opera,
+                                  i32  numerus)
+{
+    i32 k;
+
+    si (!t)
+    {
+        redde ZEPHYRUM;
+    }
+    _opera_exspectare(t);
+    t->mores.operum = ZEPHYRUM;
+    per (k = ZEPHYRUM; opera && k < numerus
+        && t->mores.operum < TERRENUM_TESSERAE_OPERA_MAXIMA; k++)
+    {
+             OpusPositum* o = &t->mores.opera[t->mores.operum];
+         constans Statua* p = opera[k].pictura;
+         constans Statua* g = opera[k].gressus;
+
+        si (!p && !g)
+        {
+            perge;
+        }
+        memset(o, ZEPHYRUM, magnitudo(*o));
+        o->pictura = p;
+        o->gressus = g;
+        o->locatio = opera[k].locatio;
+        si (p)
+        {
+            StereometriaMatrix* matrices
+                = (StereometriaMatrix*)piscina_allocare(t->piscina,
+                    ((memoriae_index)p->nodorum + I)
+                        * magnitudo(StereometriaMatrix));
+
+            o->sphaerae = statua_sphaerae_partium(p, t->piscina);
+            si (!matrices || !o->sphaerae)
+            {
+                perge;
+            }
+            statua_positura(p, -I, 0.0f, matrices);
+            o->matrices = matrices;
+        }
+        si (g)
+        {
+            /* circulus superficiei ambulandae in mundo */
+            StereometriaVector c = stereometria_punctum_transformare(
+                o->locatio, g->centrum, NIHIL);
+
+            o->x       = c.x;
+            o->z       = c.z;
+            o->radius  = g->radius;
+        }
+        t->mores.operum++;
+    }
+    redde t->mores.operum;
+}
+
+i32
+terrenum_tesserae_opera_mutare (
+             TerrenumTesserae* t,
+        constans StatuaLocata* picturae,
+    constans Statua* constans* gressus,
+                          i32  numerus)
+{
+    i32 k;
+
+    si (!t)
+    {
+        redde ZEPHYRUM;
+    }
+    t->mores.operum = ZEPHYRUM;
+    per (k = ZEPHYRUM; picturae && k < numerus
+        && t->mores.operum < TERRENUM_TESSERAE_OPERA_MAXIMA; k++)
+    {
+             OpusPositum* o = &t->mores.opera[t->mores.operum];
+         constans Statua* p = picturae[k].statua;
+         constans Statua* g = gressus ? gressus[k] : NIHIL;
+
+        si ((!p && !g) || (p && !picturae[k].matrices))
+        {
+            perge;
+        }
+        memset(o, ZEPHYRUM, magnitudo(*o));
+        o->pictura   = p;
+        o->gressus   = g;
+        o->locatio   = picturae[k].locatio;
+        o->matrices  = picturae[k].matrices;
+        o->sphaerae  = picturae[k].sphaerae;
+        si (g)
+        {
+            StereometriaVector c = stereometria_punctum_transformare(
+                o->locatio, g->centrum, NIHIL);
+
+            o->x       = c.x;
+            o->z       = c.z;
+            o->radius  = g->radius;
+        }
+        t->mores.operum++;
+    }
+    redde t->mores.operum;
+}
+
+i32
+terrenum_tesserae_opera_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+
+    si (!t || !locatae)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < t->mores.operum && numerus < capacitas; k++)
+    {
+        constans OpusPositum* o = &t->mores.opera[k];
+
+        si (!o->pictura)
+        {
+            perge;
+        }
+        locatae[numerus].statua    = o->pictura;
+        locatae[numerus].matrices  = o->matrices;
+        locatae[numerus].locatio   = o->locatio;
+        locatae[numerus].sphaerae  = o->sphaerae;
+        numerus++;
+    }
+    redde numerus;
+}
+
+vacuum
+terrenum_tesserae_formas_ponere (
+          TerrenumTesserae* t,
+    constans TerrenumRegio* regio)
+{
+    si (t && regio)
+    {
+        /* opera pendentia copiam suam tenent: nihil exspectatur */
+        memcpy(t->mores.regio.formae, regio->formae,
+            magnitudo(t->mores.regio.formae));
+    }
+}
+
 vacuum
 terrenum_tesserae_dimissionem_ponere (
             TerrenumTesserae* t,
@@ -2016,6 +2235,56 @@ terrenum_tesserae_vivit (
                           s32  t_z)
 {
     redde t && _invenire(t, tx, t_z) != NIHIL;
+}
+
+b32
+terrenum_tesserae_quadratum_vivum (
+    constans TerrenumTesserae* t,
+                          f32  x,
+                          f32  z,
+                          f32* x0,
+                          f32* z0,
+                          f32* x1,
+                          f32* z1)
+{
+    s32 tx;
+    s32 t_z;
+    s32 r;
+    s32 maximus;
+    s32 dx;
+    s32 d_z;
+
+    si (!t || !x0 || !z0 || !x1 || !z1)
+    {
+        redde FALSUM;
+    }
+    tx       = terrenum_tesserae_index(x);
+    t_z      = terrenum_tesserae_index(z);
+    r        = (s32)t->radius_picturae;
+    maximus  = r;
+    si (!terrenum_tesserae_vivit(t, tx, t_z))
+    {
+        redde FALSUM;
+    }
+    /* quaeque tessera absens radium infra distantiam suam cogit */
+    per (d_z = -maximus; d_z <= maximus; d_z++)
+    {
+        per (dx = -maximus; dx <= maximus; dx++)
+        {
+            s32 d = _distantia(dx, d_z);
+
+            si (   d <= r && !terrenum_tesserae_vivit(t, tx + dx,
+                t_z + d_z))
+            {
+                r = d - I;
+            }
+        }
+    }
+    *x0 = (f32)(tx - r) * TERRENUM_TESSERAE_LATUS;
+    *z0 = (f32)(t_z - r) * TERRENUM_TESSERAE_LATUS;
+    *x1 = (f32)(tx + r + I) * TERRENUM_TESSERAE_LATUS;
+    *z1 = (f32)(t_z + r + I) * TERRENUM_TESSERAE_LATUS;
+    redde VERUM;
 }
 
 b32
@@ -2221,7 +2490,7 @@ terrenum_tesserae_arbores_ponere (
     i32 accepta = ZEPHYRUM;
     i32 k;
 
-    si (!t || genus >= ARBORUM_GENERA)
+    si (!t || genus >= t->mores.regio.specierum)
     {
         redde ZEPHYRUM;
     }
@@ -2237,7 +2506,7 @@ terrenum_tesserae_arbores_ponere (
                     i32  nota;
 
         si (   !s || !s->positiones || !s->indices || s->indicum < III
-            || s->verticum < III || !(formae[k].truncus > 0.0f))
+            || s->verticum < III || !(formae[k].truncus >= 0.0f))
         {
             perge;
         }
@@ -2248,8 +2517,9 @@ terrenum_tesserae_arbores_ponere (
                 frange;
             }
         }
-        f->statua = s;
-        f->radius = formae[k].truncus;
+        f->statua   = s;
+        f->radius   = formae[k].truncus;
+        f->ventosa  = formae[k].ventosa;
         si (nota < t->formarum_notarum)
         {
             f->matrices = t->formae_notae[nota].matrices;
@@ -2287,7 +2557,7 @@ terrenum_tesserae_arborum_gradus_ponere (
                  i32  genus,
                  i32  gradus)
 {
-    si (   !t || genus >= ARBORUM_GENERA || gradus < I
+    si (   !t || genus >= t->mores.regio.specierum || gradus < I
         || t->mores.arborum[genus]          == ZEPHYRUM
         || t->mores.arborum[genus] % gradus != ZEPHYRUM)
     {

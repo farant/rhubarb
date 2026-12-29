@@ -5,6 +5,7 @@
 #include "../include/capsula.h"
 #include "../include/chorda.h"
 #include "../include/filum.h"
+#include "../include/moneta.h"
 #include "capsula_assets.h"
 
 #include <stdio.h>
@@ -307,8 +308,24 @@ proba_indexum (
  * videret - lectio prima recens est utroque modo.
  */
 
-#define AREA_DISCI "/tmp/probatio_capsula_disci"
-#define RADIX_DISCI AREA_DISCI "/radix"
+/* Haec probatio suitam credo non habet, ergo nec credo_area: area
+ * nomen fortuitum habet (cursus duo simul se non tangunt), in fine
+ * deletur.
+ * Textus literalis additur: IN_RADICE("/index.html") */
+hic_manens character area_disci[CXXVIII];
+hic_manens character via_disci[CCLVI];
+
+interior constans character*
+_in_disco (
+     constans character* titulus)
+{
+    sprintf(via_disci, "%.120s%.100s", area_disci, titulus);
+    redde via_disci;
+}
+
+#define AREA_DISCI     _in_disco("")
+#define RADIX_DISCI    _in_disco("/radix")
+#define IN_RADICE(t)   _in_disco("/radix" t)
 
 interior b32
 _aream_parare (vacuum);
@@ -318,15 +335,15 @@ _aream_parare (vacuum)
 {
     si (   !filum_directorium_creare_si_necesse(AREA_DISCI)
         || !filum_directorium_creare_si_necesse(RADIX_DISCI)
-        || !filum_directorium_creare_si_necesse(RADIX_DISCI "/sub"))
+        || !filum_directorium_creare_si_necesse(IN_RADICE("/sub")))
     {
         redde FALSUM;
     }
-    si (   !filum_scribere_literis(RADIX_DISCI "/index.html", "SALVE")
-        || !filum_scribere_literis(RADIX_DISCI "/vacuum.txt", "")
-        || !filum_scribere_literis(RADIX_DISCI "/sub/intus.txt",
+    si (   !filum_scribere_literis(IN_RADICE("/index.html"), "SALVE")
+        || !filum_scribere_literis(IN_RADICE("/vacuum.txt"), "")
+        || !filum_scribere_literis(IN_RADICE("/sub/intus.txt"),
         "INTUS")
-        || !filum_scribere_literis(AREA_DISCI "/extra.txt", "EXTRA"))
+        || !filum_scribere_literis(_in_disco("/extra.txt"), "EXTRA"))
     {
         redde FALSUM;
     }
@@ -414,7 +431,7 @@ proba_disci_recens(Piscina* piscina)
     }
 
     /* Disco muta - capsulam NON reaperi */
-    si (!filum_scribere_literis(RADIX_DISCI "/index.html", "MUTATUM!"))
+    si (!filum_scribere_literis(IN_RADICE("/index.html"), "MUTATUM!"))
     {
         printf("FALSUM - scriptio fracta\n");
         redde FALSUM;
@@ -437,7 +454,7 @@ proba_disci_recens(Piscina* piscina)
     }
 
     /* pristinum restituere ne probationes aliae pendeant ab ordine */
-    (vacuum)filum_scribere_literis(RADIX_DISCI "/index.html", "SALVE");
+    (vacuum)filum_scribere_literis(IN_RADICE("/index.html"), "SALVE");
 
     printf("VERUM\n");
     redde VERUM;
@@ -638,7 +655,7 @@ proba_disci_plagula_nova(Piscina* piscina)
         printf("FALSUM - area probationis parari non potuit\n");
         redde FALSUM;
     }
-    (vacuum)filum_delere(RADIX_DISCI "/postnata.txt");
+    (vacuum)filum_delere(IN_RADICE("/postnata.txt"));
 
     capsula = capsula_aperire_e_disco(RADIX_DISCI, piscina);
     si (capsula == NIHIL)
@@ -649,7 +666,7 @@ proba_disci_plagula_nova(Piscina* piscina)
     numerus_ante = capsula_numerus(capsula);
 
     /* POST aperturam nascitur */
-    si (!filum_scribere_literis(RADIX_DISCI "/postnata.txt", "NOVA"))
+    si (!filum_scribere_literis(IN_RADICE("/postnata.txt"), "NOVA"))
     {
         printf("FALSUM - scriptio fracta\n");
         redde FALSUM;
@@ -663,13 +680,13 @@ proba_disci_plagula_nova(Piscina* piscina)
         printf("FALSUM - plagula postnata legi NON potest"
                " (status %s) - limes latior est quam creditum\n",
                capsula_status_nuntium(fructus.status));
-        (vacuum)filum_delere(RADIX_DISCI "/postnata.txt");
+        (vacuum)filum_delere(IN_RADICE("/postnata.txt"));
         redde FALSUM;
     }
     si (!capsula_habet(capsula, "postnata.txt"))
     {
         printf("FALSUM - habet() plagulam postnatam negat\n");
-        (vacuum)filum_delere(RADIX_DISCI "/postnata.txt");
+        (vacuum)filum_delere(IN_RADICE("/postnata.txt"));
         redde FALSUM;
     }
 
@@ -679,11 +696,11 @@ proba_disci_plagula_nova(Piscina* piscina)
     {
         printf("FALSUM - enumeratio mutata est; caput contrarium"
                " dicit (photographia aperiendo)\n");
-        (vacuum)filum_delere(RADIX_DISCI "/postnata.txt");
+        (vacuum)filum_delere(IN_RADICE("/postnata.txt"));
         redde FALSUM;
     }
 
-    (vacuum)filum_delere(RADIX_DISCI "/postnata.txt");
+    (vacuum)filum_delere(IN_RADICE("/postnata.txt"));
     printf("VERUM\n");
     redde VERUM;
 }
@@ -702,7 +719,7 @@ proba_disci_radix_prava(Piscina* piscina)
 
     /* radix quae directorium non est - RECUSATIO LOQUAX, non capsula
      * vacua quae postea silentio omnia CDIV redderet */
-    si (capsula_aperire_e_disco(RADIX_DISCI "/index.html",
+    si (capsula_aperire_e_disco(IN_RADICE("/index.html"),
             piscina) != NIHIL)
     {
         printf("FALSUM - filum ut radix acceptum\n");
@@ -735,8 +752,12 @@ principale (vacuum)
     Piscina* piscina;
         i32  successus;
         i32  fallitae;
+  character  fortuitum[MONETA_NANOID_PLAGULAE_MENSURA];
 
     piscina = piscina_generare_dynamicum("probatio_capsula", IV * M);
+
+    (vacuum)moneta_nanoid_plagulae(fortuitum);
+    sprintf(area_disci, "/tmp/probatio_capsula_%s", fortuitum);
 
     printf("\nProbationes Capsula\n");
     printf("===================\n\n");
@@ -760,6 +781,8 @@ principale (vacuum)
     si (proba_disci_enumerare(piscina)) successus++; alioquin fallitae++;
     si (proba_disci_plagula_nova(piscina)) successus++; alioquin fallitae++;
     si (proba_disci_radix_prava(piscina)) successus++; alioquin fallitae++;
+
+    (vacuum)filum_arborem_delere(area_disci);
 
     printf("\n");
     printf("Summa: %d successus, %d fallitae\n", successus, fallitae);

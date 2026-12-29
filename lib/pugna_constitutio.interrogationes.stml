@@ -1,0 +1,12 @@
+<interrogationes unitas="pugna_constitutio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change the combat numbers while the game runs?
+    <responsum symbolum="pugna_constitutio_instituere constitutio_ligata_scribere" via="tools/harena.c">Call
+      pugna_constitutio_instituere on the settings table with your
+      PugnaMores: every number becomes a setting such as
+      pugna.limax.vita, with limits and a step. Call
+      constitutio_ligata_scribere before each step so that changes reach
+      the struct.</responsum>
+  </interrogatio>
+</interrogationes>

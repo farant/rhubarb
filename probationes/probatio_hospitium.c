@@ -16,8 +16,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#define STATICA_RADIX "/tmp/probatio_hospitium_static"
-
 
 /* ========================================================================
  * AUXILIA
@@ -483,6 +481,18 @@ _sectio_octava (
  * PROBATIONES - DIRECTORIUM STATICUM
  * ======================================================================== */
 
+/* via in area sectionis (credo_area): cursus duo simul (sessiones,
+ * arbores duae) plagulas alterius non tangunt */
+interior constans character*
+_in_area (
+         CredoContextus* c,
+     constans character* titulus)
+{
+    redde chorda_ut_cstr(chorda_concatenare(chorda_ex_literis(
+        credo_area(c), c->piscina), chorda_ex_literis(titulus,
+        c->piscina), c->piscina), c->piscina);
+}
+
 interior vacuum
 _sectio_nona (
     CredoContextus* c)
@@ -497,20 +507,25 @@ _sectio_nona (
     piscina = c->piscina;
 
     /* figere directorium probationis */
-    CREDO_VERUM(filum_directorium_creare_si_necesse(STATICA_RADIX));
-    CREDO_VERUM(filum_directorium_creare_si_necesse(STATICA_RADIX "/sub"));
-    CREDO_VERUM(filum_scribere_literis(STATICA_RADIX "/index.html",
+    CREDO_VERUM(filum_directorium_creare_si_necesse(_in_area(c,
+        "/statica")));
+    CREDO_VERUM(filum_directorium_creare_si_necesse(_in_area(c,
+        "/statica/sub")));
+    CREDO_VERUM(filum_scribere_literis(_in_area(c,
+        "/statica/index.html"),
                                        "<h1>salve statica</h1>"));
-    CREDO_VERUM(filum_scribere_literis(STATICA_RADIX "/stilus.css",
+    CREDO_VERUM(filum_scribere_literis(_in_area(c,
+        "/statica/stilus.css"),
                                        "body{color:red}"));
-    CREDO_VERUM(filum_scribere_literis(STATICA_RADIX "/sub/res.txt",
+    CREDO_VERUM(filum_scribere_literis(_in_area(c,
+        "/statica/sub/res.txt"),
                                        "contentum subdirectorii"));
 
     memset(&cfg, 0, magnitudo(cfg));
     h = hospitium_creare(piscina, &cfg);
     CREDO_NON_NIHIL(h);
     CREDO_VERUM(hospitium_directorium_servire(h, "/static",
-        STATICA_RADIX));
+        _in_area(c, "/statica")));
 
     cliens = _cliens_connectere(piscina, hospitium_portus(h));
     CREDO_NON_NIHIL(cliens);

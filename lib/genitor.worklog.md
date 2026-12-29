@@ -333,3 +333,32 @@ age) and its obstacle radius grows by 0.35 x the gap. No terrain
 knowledge: on a slope the downhill roots may hang short of the
 ground or the uphill ones sink. Layer 2 (roots draped over a boulder,
 combined asset) not started. All numbers Claude's.
+
+## 2026-12-24 - birch on a boulder (generator "betula_in_saxo")
+
+Fran: "great! yes, lets go ahead with birch on the bolder". Layer 2
+of the root plan, as a COMBINED asset: the generator makes its own
+granite boulder (one joint cell through `genitor_saxum_cellulam`,
+the boulder generator's defaults except size and roundness, no late
+breaks), seats a yellow birch on top, and leads roots over the rock
+into the soil. It lives in lib/genitor_betula.c because it needs the
+birch internals; `_opus_parare` was split out of `_speciem_gignere`
+for it (paper birch picture hash unchanged).
+
+Roots: `_rupis_superficies` casts straight down onto the rock's
+triangles (highest hit + its normal). A root walks outward from the
+trunk in 0.28 steps with a little wander, each point pushed 0.4 x its
+radius out along the normal. Where the height changes by more than
+0.10 between samples, or the sample falls off the rock, the step is
+halved (down to ~0.04) - without that the chord cut through the
+rounded shoulder and the root vanished into the rock. Past the edge:
+one point half way down beside the face, then 0.35 under the ground.
+A straight-down cast cannot see under an overhang: there the root
+hangs free.
+
+Materials: tree as yellow birch (wind), then a second bark material
+WITHOUT wind for the roots, then the rock's baked material. Keys:
+the yellow birch keys in order ("grallae" here = trunk base above
+the rock, "trunci" ignored), then "saxum" (size), "rotunditas",
+"radices" (count). Not in the terrain or the walker yet; no collision
+story yet. All numbers Claude's.

@@ -66,8 +66,8 @@
 #include "pictrix.h"
 #include "pictrix_ordo.h"
 
-#define STATUA_PICTRIX_STATUAE_MAXIMAE   DXII
-#define STATUA_PICTRIX_TEXTURAE_MAXIMAE  DXII
+#define STATUA_PICTRIX_STATUAE_MAXIMAE   MXXIV
+#define STATUA_PICTRIX_TEXTURAE_MAXIMAE  MXXIV
 #define STATUA_PICTRIX_HOROLOGIUM        XV    /* locus horologii
                                                 * pictricis quem
                                                 * pingere occupat */
@@ -107,6 +107,10 @@ nomen structura {
  *
  * @pictionum_maximum: partes per quadrum summum; ultra id omittuntur
  *                     et numerantur
+ *
+ * @piscina: tenetur, et in pictione quoque allocat (statua primum
+ *           visa): ne eam per piscina_reficere intra quadrum reficias;
+ *           quod quadri unius est piscinam suam habeat
  *
  * Redde: NIHIL si pictrix aut piscina NIHIL, maximum ZEPHYRUM, memoria
  * deficit aut machina res negat
@@ -187,6 +191,16 @@ statua_pictrix_pingere (
                       i32  latitudo,
                       i32  altitudo,
       StatuaPictrixNumeri* numeri);
+
+/* globulus mollis translucidus (nebula lapsus, gutta): semper ad
+ * oculum versus, albus sub luce scaenae */
+nomen structura {
+    f32 x;              /* mundus */
+    f32 y;
+    f32 z;
+    f32 radius;
+    f32 candor;         /* 0 .. 1: quantum tegat */
+} StatuaVapor;
 
 /* Lux viae lucis: omnes colores LINEARES (non colores schirmi), vis
  * in eis inclusa; supra I licet. Directio solis ex oculo venit
@@ -282,7 +296,78 @@ nomen structura {
                              * stellis gyrans; per 'stellae'
                              * multiplicatur): I ordinaria;
                              * ZEPHYRUM: nulla, pictura eadem */
+    /* FORAMEN: quadratum mundi (x minimum, z minimum, x maximum, z
+     * maximum) intra quod materiae LONGINQUAE
+     * (StatuaMateria.longinqua) non pinguntur: ibi res propinquae
+     * stant. Vacuum (maximum non supra minimum): omnia pinguntur */
+    f32 foramen[IV];
+    /* ORA FORAMINIS in unitatibus mundi. ZEPHYRUM: margo durus, res
+     * ceterae ubique pinguntur. Supra: per oram intra marginem res
+     * longinquae tremore pixelorum evanescunt et res ceterae (non
+     * emissivae) apparent; EXTRA foramen res ceterae non pinguntur
+     * (transitus mollis inter terram propinquam et longinquam) */
+    f32 foraminis_ora;
+    /* UMOR scaenae, 0 (sicca) .. 1 (madida): res illuminatae
+     * obscuriores fiunt (facies sursum spectantes maxime) et
+     * leviores, ut caelum in eis niteat. Gramen quoque obscuratur.
+     * Materiae emissivae non mutantur */
+    f32 umor;
+    /* NUBES in caelo picto: stratum planum supra oculum, mundo
+     * affixum. 'nubes' 0 (nullae; pictura eadem ac sine eis) .. 1
+     * (caelum tectum). Solem, stellas, viam lacteam tegunt; luce
+     * solis et caeli illuminantur; ad horizontem evanescunt */
+    f32 nubes;
+    /* motus strati in unitatibus mundi (x z): ventus nubes fert */
+    f32 nubium_locus[II];
+    /* phasis formae: crescens formas lente mutat */
+    f32 nubium_phasis;
+    /* obscuritas basis nubium, 0 .. 1 (nubes pluviae) */
+    f32 nubium_obscuritas;
+    /* UMBRAE NUBIUM in terra, 0 .. 1 (0: nullae): ubi nubes inter
+     * locum et solem stat lux solis directa tantum minuitur. Campus
+     * idem ac caelum pictum; caelo fere toto tecto et sole humili
+     * evanescunt (lux iam aequaliter minuta est) */
+    f32 nubium_umbrae;
+    /* FORAMEN HORIZONTIS: quadratum mundi (ut 'foramen') intra quod
+     * materiae HORIZONTIS (StatuaMateria.horizontis) non pinguntur:
+     * ibi terra longinqua stat. Vacuum: omnia pinguntur */
+    f32 foramen_horizontis[IV];
+    /* ora eius in unitatibus: per eam intus res horizontis tremore
+     * pixelorum evanescunt. Non positiva: margo durus */
+    f32 foraminis_horizontis_ora;
+    /* CALIGO HORIZONTIS: res horizontis cum distantia ad colorem
+     * 'horizon' caeli eunt; haec distantia (unitates) LXIII
+     * centesimas tollit. Non positiva: nulla */
+    f32 horizontis_caligo;
+    /* TABULA LIBRARUM (ansa 0: nulla; tum aquae_altitudo ubique):
+     * textura RGBA8 sine gradibus, latus x latus cellarum, linea
+     * prima z minima; libra cellae = (r * 256 + g) / 64 - 64
+     * (statua_pictrix_libram_scribere); b = 1: aqua quieta, sine
+     * spuma. Intra tabulam pixelum libram PLANAM cellae sub puncto
+     * scaenae sumit (cella proxima, non mixta; libra infima: nulla
+     * aqua); extra tabulam aquae_altitudo valet */
+    PictrixTextura aquae_librae;
+    f32 aquae_tabula[IV];   /* x, z anguli mundi; latus cellae;
+                             * cellae per latus */
+    /* TAENIAE FLUMINUM (indicum 0: nullae): superficies aquae quae
+     * declivis est et cadit, triangula in mundo. Vertex f32 VII: x y
+     * z; trans cursum (-1 .. 1), via secundum cursum, dimidium,
+     * ruina (0 .. 1: lapsus albus); vide orbis_taenia.h. Coloribus
+     * aquae pinguntur, si aqua adest. Copiae vocantis sunt */
+    PictrixCopia fluminum_vertices;
+    PictrixCopia fluminum_indices;
+             i32 fluminum_indicum;
+    /* VAPORES (vaporum 0: nulli): globuli molles translucidi, post
+     * aquam picti si aqua adest; ultra STATUA_PICTRIX_VAPORES_MAXIMI
+     * omittuntur. Series vocantis usque ad picturam vivat */
+    constans StatuaVapor* vapores;
+                     i32  vaporum;
 } StatuaPictrixLux;
+
+#define STATUA_PICTRIX_VAPORES_MAXIMI      2048
+
+/* octeti verticis taeniae */
+#define STATUA_PICTRIX_FLUMINUM_GRESSUS    XXVIII
 
 /* dies serenus */
 StatuaPictrixLux
@@ -320,5 +405,13 @@ statua_pictrix_scaenam_pingere (
 PictrixOrdo*
 statua_pictrix_ordo (
     StatuaPictrix* sp);
+
+/* libram (unitates mundi) in pixelum tabulae librarum vertere.
+ * Libra -64 aut inferior: NULLA aqua in cella. quieta: aqua stagni,
+ * sine spuma litoris */
+i32
+statua_pictrix_libram_scribere (
+    f32 libra,
+    b32 quieta);
 
 #endif /* STATUA_PICTRIX_H */

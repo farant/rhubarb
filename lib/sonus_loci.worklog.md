@@ -167,3 +167,26 @@ loudness weighting; good enough to stop 20 dB errors.
 lib/mundus_latus.c turns the stick into world motion (screen right =
 (cos a, sin a), screen up = (sin a, -cos a)). Not heard by anyone
 yet, so left and right could still be swapped in practice.
+
+## 2026-12-25 - rain: a sixth place factor and two beds
+
+New factor `SONUS_LOCI_PLUVIA` (strength of falling rain, 0..1; the
+walker passes `aura_effectus().pluvia`). Two continuous layers:
+`pluvia` (from 0.03, full at 0.5) and `imber` (from 0.5, full at 1.0),
+so heavy rain is the forest rain with the downpour on top. Both are
+silent in winter (precipitation is snow then).
+
+Birds stop in rain: `aves_mane`, `avis`, `turdus_mane`,
+`turdus_vesperi` carry a falling threshold `{ 0.35, 0 }` on the rain
+factor (full with no rain, silent from 0.35). Owls, crows, insects and
+frogs are unchanged; that is a guess about what reads right, not from
+a source.
+
+Rows written before the factor existed have five thresholds; the
+sixth is zero-initialised, which is `{0, 0}` = "ignore this factor".
+That is why adding a factor at the END of the enum touches no old row.
+
+The forest rain recording is very quiet with loud single drips, so
+the level pass can only raise it about 42 times before the drips hit
+the peak limit. If the bed sounds hissy, pick another minute or
+another recording.

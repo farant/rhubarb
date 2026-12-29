@@ -1,0 +1,89 @@
+<interrogationes unitas="castella">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is castella and how does it differ from muri?
+    <responsum symbolum="castella_struere" via="lib/castella.c">castella
+      plans one ruined castle: it picks a site kind, shapes a stand-in
+      hill, and lays out the plan of every wall and tower. muri builds
+      each wall's cells along that plan and ruins them. castella knows
+      no graphics.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a castle at a given age?
+    <responsum symbolum="castella_praecepta_ordinaria castella_struere muri_incipere muri_aetatem_agere" via="tools/castella.c">take
+      castella_praecepta_ordinaria, set genus and semen, call
+      castella_struere. For each work call muri_incipere on its murus
+      and then muri_aetatem_agere once per round. tools/castella.c
+      does exactly this.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see a castle without the walker?
+    <responsum symbolum="castella_struere" via="tools/castella.c">bin/castella
+      pingere ring -semen 14 -aetas 10 -o out.png draws the site from
+      above and every wall unrolled, one rectangle per cell.
+      bin/castella enumerare prints the works and their counts.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does castella have its own ground instead of the terrain?
+    <responsum symbolum="castella_altitudo castella_solum_parare" via="lib/castella.c">the
+      ground is the workbench's hill, kept so that walls built here
+      can be compared cell for cell with the workbench's test walls.
+      muri_struere takes the ground as a callback, so the real terrain
+      replaces it later without changing the wall code.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>which site kinds exist?
+    <responsum symbolum="castella_genus castella_genus_titulus" via="include/castella.h">ring
+      on a knoll, spur, crag, shore fort and lone watchtower, plus a
+      test kind (a straight wall with one tower). CASTELLA_QUODLIBET
+      lets the seed choose among the five.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a 3D model of a ruined wall?
+    <responsum symbolum="castella_statua_materias_parare castella_statua_murum_addere" via="include/castella_statua.h">create
+      a statua_structor, call castella_statua_materias_parare once for
+      the stone kind, then castella_statua_murum_addere for each wall
+      (it draws the wall at its present age and its rubble), then
+      statua_structor_finire. The generator "turris" does exactly this
+      for one tower. Colours are flat; lean is not drawn yet.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a castle ruin onto generated terrain?
+    <responsum symbolum="castella_terra_ponere terrenum_tesserae_opera_ponere" via="include/castella_terra.h">fill
+      CastellaTerraPraecepta (castella_terra_praecepta_ordinaria, then
+      kind, seed, age), and call castella_terra_ponere with the region
+      and a centre BEFORE the region is copied anywhere: it sets the
+      site's hill into the region (TerrenumRegio.forma) and returns one
+      picture model and one walking model per wall plus the transform
+      that places them. Hand those to terrenum_tesserae_opera_ponere
+      before any chunk is built. The walker does this for
+      "-castellum SEED".</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are there no trees inside the castle walls?
+    <responsum symbolum="CASTELLA_TERRA_SPATIUM_RERUM" via="include/castella_terra.h">the
+      site keeps terrain trees and boulders ten units from masonry and
+      out of the whole enclosure (TerrenumForma.area_rerum); the
+      castle's own plants are a later step. Grass grows everywhere but
+      in the masonry itself.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give castle walls stone textures instead of flat colours?
+    <responsum symbolum="castella_materia_generare castella_statua_materias_parare" via="include/castella_materia.h">call
+      castella_materia_generare ONCE (pass the terrain's granite colour
+      image and its tile size to quarry the stones from the local
+      rock, or NIHIL for plain grey) and hand the result to
+      castella_statua_materias_parare, or set
+      CastellaTerraPraecepta.texturae. The images are shared, not
+      copied: keep them alive as long as any wall model.</responsum>
+  </interrogatio>
+
+</interrogationes>

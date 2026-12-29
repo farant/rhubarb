@@ -16,6 +16,7 @@
  * movetur et pictura eadem est. */
 
 includere "communis.umbrator"
+includere "strepitus.umbrator"
 includere "umbra.umbrator"
 
 f3 in_lucem (f3 c)
@@ -61,7 +62,18 @@ pixelum f4 pixela (Vertex v)
     f32 incidentia = maximum(scalare(sursum, quadrum.lux.xyz), 0.0);
     f3  albedo;
     f3  directa;
+    f4  punctum = f4(v.oculi, 1.0);
+    f2  mundi = f2(scalare(quadrum.mundi_x, punctum),
+        scalare(quadrum.mundi_z, punctum));
+    f4  sectus = quadrum.proiectio * punctum;
+    f2  tabulae = sectus.xy / sectus.w;
+    f2  pixeli = locus_pixeli(tabulae);
 
+    /* FORAMEN: herba extra foramen non pingitur (communis) */
+    si (foramine_excisum(mundi, pixeli, 0.0) > 0.5)
+    {
+        excide;
+    }
     t = t - pavimentum(t);
     albedo = in_lucem(lege_gradu(imago, proximus, t, 0.0).rgb);
     si (quadrum.herbae.w > 0.0)
@@ -71,11 +83,13 @@ pixelum f4 pixela (Vertex v)
     albedo = albedo
         * propria.color.rgb * misce(0.50, 1.30, v.uv.y)
         * (0.88 + 0.24 * v.uv.x)
-        * (1.0 + 0.35 * v.situs.y * v.uv.y);
+        * (1.0 + 0.35 * v.situs.y * v.uv.y)
+        * misce(1.0, 0.80, quadrum.humus.w);
     directa = quadrum.sol.rgb * incidentia;
     si (incidentia > 0.0)
     {
-        directa *= sol_attingit(v.oculi, sursum, incidentia);
+        directa *= sol_attingit(v.oculi, sursum, incidentia)
+            * nubium_umbra(mundi);
     }
     redde f4(albedo * (directa + quadrum.caelum.rgb), 1.0);
 }

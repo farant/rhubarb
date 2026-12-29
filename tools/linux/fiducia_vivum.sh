@@ -41,8 +41,8 @@ HOSPITES="+nyc3.digitaloceanspaces.com +cloudflare.com ~r2.cloudflarestorage.com
 
 docker run --rm -v "$PWD":/rhubarb:ro -w /rhubarb "rhubarb-proba-$IMAGO" sh -c "
 VOBJ=''
-for v in $VENDITI; do b=\$(basename \$v .c); gcc -O2 -DBR_ENABLE_INTRINSICS=1 -c \$v -o /tmp/v_\$b.o || exit 2; VOBJ=\"\$VOBJ /tmp/v_\$b.o\"; done
-gcc -std=c89 -pedantic -Wall -Wextra -Werror -Wconversion -Wsign-conversion -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wwrite-strings -Wno-long-long -Wno-overlength-strings -Wno-type-limits -O2 $RADICES tools/fiducia_vivum.c $PARTES \$VOBJ -lm -o /tmp/fiducia_vivum || exit 2
+for v in $VENDITI; do b=\$(basename \$v .c); gcc -O2 -ffp-contract=off -DBR_ENABLE_INTRINSICS=1 -c \$v -o /tmp/v_\$b.o || exit 2; VOBJ=\"\$VOBJ /tmp/v_\$b.o\"; done
+gcc -std=c89 -pedantic -Wall -Wextra -Werror -Wconversion -Wsign-conversion -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wwrite-strings -Wno-long-long -Wno-overlength-strings -Wno-type-limits -ffp-contract=off -O2 $RADICES tools/fiducia_vivum.c $PARTES \$VOBJ -lm -o /tmp/fiducia_vivum || exit 2
 fractae=0
 for vectura in tls13 bearssl; do
     RHUBARB_TLS=\$vectura /tmp/fiducia_vivum $HOSPITES || fractae=1

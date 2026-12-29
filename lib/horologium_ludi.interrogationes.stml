@@ -1,0 +1,35 @@
+<interrogationes unitas="horologium_ludi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I write a game loop that runs at a steady frame rate without spinning?
+    <responsum symbolum="horologium_ludi_quadrum">Call
+      horologium_ludi_incipere once. In the loop, wait for window events
+      for at most horologium_ludi_mora milliseconds, handle them, then
+      call horologium_ludi_quadrum: when it says FALSUM go round again,
+      when it says VERUM step the game by the milliseconds it gave you
+      and draw.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>which time do I use for game logic and which for measuring speed?
+    <responsum symbolum="horologium_ludi_nunc">Game logic takes
+      horologium_ludi_nunc, which follows the fixed step when there is
+      one. Speed is always real time: horologium_ludi_transacta, or
+      fenestra_tempus_ms before and after the work.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I test game timing without waiting for real time?
+    <responsum symbolum="horologium_ludi_initiare">Pass your own function
+      as the clock source and let it return a variable that the test
+      moves. Pass NIHIL for the platform clock.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>how do I get the average and the worst frame time of a run?
+    <responsum symbolum="quadrorum_census_addere">Zero a QuadrorumCensus,
+      add every frame with its total and presentation time, then read
+      quadrorum_census_medium and the field ms_maximum.</responsum>
+  </interrogatio>
+
+</interrogationes>

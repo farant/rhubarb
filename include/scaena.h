@@ -64,9 +64,8 @@
 #include "piscina.h"
 #include "chorda.h"
 #include "graphis.h"
+#include "scaena_titulus.h"
 
-#define SCAENA_EXITUS_MUNDUS       "mundus"
-#define SCAENA_TITULUS_MAXIMUS     LXIV
 #define SCAENA_DESCRIPTIO_MAXIMA   (II * MXXIV)
 #define SCAENA_TEXTUS_MAXIMUS      DXII
 #define SCAENA_PROSPECTUS_MAXIMI   LXIV

@@ -1,0 +1,36 @@
+<interrogationes unitas="moderamen_fictum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I drive a game without a person holding the gamepad?
+    <responsum symbolum="moderamen_fictum_ponere">Give
+      moderamen_fictum_ponere a text such as "0 1 0 0 0 2;0 0 0 0 1 0.2"
+      (stick forward for two seconds, then the lower button), and call
+      moderamen_fictum_legere once a frame. Pass what it fills in down
+      the same path as a real gamepad reading.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what do the six numbers in a scripted input segment mean?
+    <responsum symbolum="ModeramenFictum">Left stick x and y, right
+      stick x and y, each from -1 to 1 with right and up positive; the
+      buttons as a hexadecimal mask where bit k is ModeramenBulla k;
+      and how many seconds the segment holds.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a scripted run repeat exactly?
+    <responsum symbolum="moderamen_fictum_legere">Pass it the game time
+      of a fixed step (passus_fixus) instead of the real clock. The
+      series starts at the first time you pass, whatever that is, so
+      the same frames get the same readings.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>what happens when the scripted series runs out or has a typo?
+    <responsum symbolum="moderamen_fictum_legere">The gamepad stays
+      connected with its sticks centred and no button held. A segment
+      that cannot be read ends the series at that point, without a
+      message.</responsum>
+  </interrogatio>
+
+</interrogationes>

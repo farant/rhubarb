@@ -1,0 +1,29 @@
+<interrogationes unitas="bibliotheca_rerum_index">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check that my copy of the asset library is complete?
+    <responsum symbolum="index_rerum_iudicare">Run
+      ./tools/bibliotheca_rerum.sh. It compares the folder with the
+      manifest bibliotheca_rerum.stml and lists files that are
+      missing, changed or not in the manifest. It writes
+      nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a model or sound to the asset library?
+    <responsum symbolum="index_rerum_legere">Put the file in a
+      collection folder and add a res element to
+      bibliotheca_rerum.stml with its size, SHA-256, source and
+      licence. Write ignota for anything you do not know; never guess
+      a licence.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I rebuild the walker's world file from the library?
+    <responsum symbolum="index_rerum_iudicare">Yes, into a new file:
+      ./tools/ambulator_volumen.sh PATH. It refuses a path that
+      already exists, because places made by hand and the history live
+      only in the world file.</responsum>
+  </interrogatio>
+
+</interrogationes>

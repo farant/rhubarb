@@ -1,0 +1,11 @@
+<interrogationes unitas="cadentia_constitutio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how can a plugin or a user file change how snow, rain and leaves fall?
+    <responsum symbolum="cadentia_constitutio_instituere">It adds the
+      fields of CadentiaMores to the settings table under names like
+      cadentia.nix.mensura. additamenta/nix_magna.stml is a small
+      plugin that uses them.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1759,6 +1759,42 @@ _sectio_replicarum_selectarum (
     volumen_claudere(d);
 }
 
+/* COMMIT recusatum (hic: clavis aliena dilata) transactionem apertam ne
+ * relinquat; codex vetus migrationem ignotam agnoscit */
+interior vacuum
+_sectio_committere_fracti (
+    CredoContextus* c)
+{
+     Volumen* vol = volumen_creare(c->piscina, _in_area(c, "/fk.db"));
+      chorda  clavis = chorda_ex_literis("clavis", c->piscina);
+      chorda  valor;
+         b32  inventum;
+
+    CREDO_NECESSE_NON_NIHIL(vol);
+    CREDO_VERUM(volumen_transactionem_incipere(vol));
+    CREDO_VERUM(scrinium_exsequi(volumen_scrinium(vol),
+        "PRAGMA defer_foreign_keys = ON"));
+    CREDO_VERUM(volumen_praesens_ponere(vol, clavis, clavis));
+    CREDO_VERUM(scrinium_exsequi(volumen_scrinium(vol),
+        "INSERT INTO plagulae (via, sigillum, origo)"
+        " VALUES ('x', 'nullum', 'y')"));
+    CREDO_FALSUM(volumen_transactionem_committere(vol));
+    CREDO_FALSUM(volumen_in_transactione(vol));
+    (vacuum)volumen_praesens_legere(vol, clavis, c->piscina, &inventum);
+    CREDO_FALSUM(inventum);
+    CREDO_VERUM(volumen_transactionem_incipere(vol));
+    CREDO_VERUM(volumen_praesens_ponere(vol, clavis, clavis));
+    CREDO_VERUM(volumen_transactionem_committere(vol));
+    valor = volumen_praesens_legere(vol, clavis, c->piscina, &inventum);
+    CREDO_VERUM(inventum && chorda_aequalis(valor, clavis));
+
+    CREDO_FALSUM(volumen_novius(vol));
+    CREDO_VERUM(scrinium_exsequi(volumen_scrinium(vol),
+        "INSERT INTO _migrationes (versio) VALUES (999)"));
+    CREDO_VERUM(volumen_novius(vol));
+    volumen_claudere(vol);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "volumen_creare", _sectio_prima, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aperire_aut_creare", _sectio_secunda, NIHIL, NIHIL, NIHIL,
@@ -1811,6 +1847,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL, NIHIL, NIHIL, NIHIL },
     { "volumen ordinarium SUPERSTES", _sectio_decima_prima, NIHIL,
         NIHIL, NIHIL, NIHIL },
+    { "committere fractum, versio novior", _sectio_committere_fracti,
+        NIHIL, NIHIL, NIHIL, NIHIL },
     { "in_transactione", _sectio_in_transactione, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

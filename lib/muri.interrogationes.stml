@@ -1,0 +1,50 @@
+<interrogationes unitas="muri">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is muri and what does it not do?
+    <responsum symbolum="muri_aetatem_agere muri_sustinere" via="lib/muri.c">muri
+      holds one wall of a building as cells (place along the wall,
+      course upward, layer through the wall) and ruins it over sixteen
+      rounds in integers: weather, stone robbing, the collapse of whole
+      stretches, and a support rule. It knows no graphics and no
+      terrain. It also builds the cells from a plan (muri_struere);
+      the ground comes in as a callback.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a wall at a given age?
+    <responsum symbolum="muri_creare muri_incipere muri_aetatem_agere" via="lib/muri.c">call
+      muri_creare, fill the fields, the places and the cell arrays,
+      call muri_incipere once, then muri_aetatem_agere once per round
+      up to MURI_AETATES. The array status is the wall at that age.
+      Round n + 1 is round n with more gone, so a younger ruin is the
+      same wall stopped earlier.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I tell rubble from stone that was carted away?
+    <responsum symbolum="muri_numerare" via="lib/muri.c">a cell that
+      fell has the state MURI_LAPSA and leaves rubble; one taken by
+      neighbours has MURI_ABLATA and leaves none. muri_numerare counts
+      standing, fallen and taken; their sum never changes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do the test walls in exemplaria/castella/aurea matter?
+    <responsum symbolum="muri_digestum" via="probationes/probatio_muri.c">they
+      were written by the JavaScript workbench whose look was approved.
+      The library must give the same states after every round, byte for
+      byte, so a change to any rule shows as a failing wall.
+      muri_digestum is the same hash the files carry.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a wall from a plan?
+    <responsum symbolum="muri_struere muri_viam_ducere muri_praecepta_ordinaria" via="lib/muri.c">fill
+      a MuriConsilium with corners (a corner with a radius gets a
+      tower) or one round tower, take muri_praecepta_ordinaria, and
+      call muri_struere with a ground-height callback. The wall comes
+      back ready for muri_incipere.</responsum>
+  </interrogatio>
+
+</interrogationes>

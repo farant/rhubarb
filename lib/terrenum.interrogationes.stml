@@ -50,4 +50,60 @@
       (three steps of 9); the marsh has none.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put the terrain on top of a large-scale height (mountains, sea) from another layer?
+    <responsum symbolum="TerrenumFundamentum terrenum_altitudo_regulae terrenum_altitudo_nuda">Fill
+      TerrenumRegio.fundamentum: altitudo is a pure function of
+      (datum, x, z) giving the base height, libra is the water level
+      the recipes were written for (copy regio.aqua into it), then
+      set regio.aqua to the sea level of the world. The bare height
+      becomes base + recipe detail. A rule that asks "how high above
+      water is this" must read terrenum_altitudo_regulae, not the raw
+      height.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make different places use different terrain recipes (meadow here, alpine there)?
+    <responsum symbolum="TerrenumLoca terrenum_minorem_loci_addere terrenum_pondera">Set
+      TerrenumRegio.loca: pondera is a pure function that fills up to
+      TERRENUM_LOCI_MAXIMI weights (0 to 1) for a point, flexus bends
+      the borders by that many units. Then call
+      terrenum_minorem_loci_addere(regio, TERRENUM_LOCUS_ALPINA, k)
+      for each place index k your function fills. Where weight k is 1
+      that recipe alone shapes and colours the ground; between places
+      heights and colours blend. Without a host function such a
+      recipe is nowhere.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I ask what the water level is at a point when lakes sit at different heights?
+    <responsum symbolum="terrenum_aqua_loci TerrenumFundamentum terrenum_altitudo_regulae">terrenum_aqua_loci(regio,
+      x, z): regio.aqua, or the value of TerrenumFundamentum.aqua
+      when the host set it (flat per lake; -1000 where no water
+      stands). Rules should not compare raw heights
+      with it: terrenum_altitudo_regulae already returns a height
+      measured against local water and expressed against
+      regio.aqua.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does my generated terrain have no trees?
+    <responsum symbolum="terrenum_speciem_addere terrenum_species">terrenum_regio
+      knows no species. Add the game's own with
+      terrenum_speciem_addere, or a whole table with
+      arboretum_regioni_dare, before the region is given to the tiles.
+      terrenum_species(regio, res.arbor) then tells what a tree
+      is.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I use the terrain with my own height function?
+    <responsum symbolum="TerrenumFundamentum TerrenumLoca terrenum_minorem_loci_addere" via="tools/vulcanus.c">Fill
+      regio.fundamentum with pure functions of (x, z): the wide height,
+      the level of the water standing there, and the same level without
+      steps. Fill regio.loca with a function that weighs your biomes, and
+      give each a recipe with terrenum_minorem_loci_addere. bin/vulcanus
+      is a small program that does only this.</responsum>
+  </interrogatio>
+
 </interrogationes>

@@ -896,6 +896,40 @@ Requested by the source:
 - downloaded: 2026-12-23
 - sha256: 5ac7646f440873504498acaa21336752742db0ed6b74fddc4a4355e74399eced
 
+### bed_rain_forest
+- layer: bed
+- season: spring, summer, fall
+- time: any
+- trees: any
+- weather: rain
+- source: https://freesound.org/people/Garuda1982/sounds/536843/
+- author: Garuda1982
+- license: CC0
+- credit: optional
+- license checked: sound page (by Fran when downloading, 2026-12-25)
+- length: 10:03
+- notes: steady quiet rain on leaves with single loud drips (peaks up to 0.2 against an average of 0.003); the working copy is the minute with the lowest peaks; the walker amplifies it about 42 times, so its noise floor may be audible; in use as the rain bed
+- status: downloaded
+- downloaded: 2026-12-25 (by Fran, on the laptop; copied to the Windows originals folder)
+- sha256: fb24efbf9a80de84a9a41c0b6dbfd68d97d922b74d9aef9c67f2783e2a0f5505
+
+### bed_rain_heavy
+- layer: bed
+- season: spring, summer, fall
+- time: any
+- trees: any
+- weather: heavy rain
+- source: https://freesound.org/people/KaleidacousticsAudio/sounds/630424/
+- author: KaleidacousticsAudio
+- license: CC0
+- credit: optional
+- license checked: sound page (by Fran when downloading, 2026-12-25)
+- length: 1:18
+- notes: pouring rain recorded from an open window; level rises slowly over the take; a loud click in the last second (not in the working copy); in use as the heavy rain bed, on top of the rain bed
+- status: downloaded
+- downloaded: 2026-12-25 (by Fran, on the laptop; copied to the Windows originals folder)
+- sha256: 62b969909aa4e6bd79d55d124b4640b66dee8fcd6f4c1b2125d865ff4a4d8acd
+
 ## Working copies
 
 The walker (`bin/ambulator`) loads `<name>.wav` from `build/soni` (option `-soni`), where the name is the `fons` of a layer in `lib/sonus_loci.c`. These are plain copies of the originals; the walker folds them to mono, converts to 48 kHz, keeps the first 45 seconds of a bed and cuts calls out of the first 120 seconds of a call file.
@@ -919,6 +953,8 @@ The walker (`bin/ambulator`) loads `<name>.wav` from `build/soni` (option `-soni
 - `rivus.wav`: bed_stream_close, one minute from 0:10
 - `aves_mane.wav`: chorus_morning_deep_forest, one minute from 0:10
 - `corvus.wav`: call_crow, whole
+- `pluvia.wav`: bed_rain_forest, one minute from 7:00
+- `imber.wav`: bed_rain_heavy, one minute from 0:08
 - `ovis.wav`: the six "Sheep bleating" takes (Zoom H6 versions) of the purchased pack below, joined end to end
 
 Not downloaded: bed_pine_wind_strong and bed_night_air_summer (both MP3), and every National Park Service entry.

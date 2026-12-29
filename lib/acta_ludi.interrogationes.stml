@@ -1,0 +1,20 @@
+<interrogationes unitas="acta_ludi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I record a player's input and replay the same run?
+    <responsum symbolum="acta_ludi_addere acta_ludi_proxima" via="tools/tempestas.c">Run
+      the game in equal steps (gradus_aequi). Each step fill one
+      ActaLudiVoluntas and pass it to acta_ludi_addere; write the text
+      from acta_ludi_scribere to a file. To replay, acta_ludi_legere the
+      text and take each step's input from acta_ludi_proxima.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does my replay drift away from the recorded run?
+    <responsum symbolum="acta_ludi_centesimae">Axes are stored in
+      hundredths. The recording run must use the rounded value itself,
+      not the raw stick. Drift also comes from steps whose length
+      follows the frame rate, or from random numbers with no fixed
+      seed.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -150,3 +150,16 @@ changes (scriba, pictor, iOS/Android shells).
 
 Not unit-testable: the cap decision in `ludus_fenestra_currere` (needs a
 real window). T6 checks it in vicus via `excitationes`.
+
+## 2026-12-27 - ludus_quadrum in two halves
+
+`ludus_quadrum_agere` (clocks, composition) and `ludus_quadrum_pingere`
+(last tree into the pixel table); `ludus_quadrum` calls one after the
+other, so vicus, pictor and the phone shells are unchanged. A game with
+fixed steps can now step several times and paint once.
+
+The trap was `versio_picta`. It is read after painting, so that a figure
+which writes to the store while painting does not ask for a new frame
+for ever. With the halves apart, an event BETWEEN them would be counted
+as painted. So painting compares the store version with the one after the
+last step, and if they differ records the older one.

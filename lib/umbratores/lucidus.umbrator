@@ -9,6 +9,7 @@
 
 includere "communis.umbrator"
 includere "vertices.umbrator"
+includere "strepitus.umbrator"
 includere "umbra.umbrator"
 
 /* TABULAE materiae (gradus II): leniter et cum gradibus lectae per
@@ -159,7 +160,39 @@ pixelum f4 pixela (Vertex v)
     f3  magna;
     f32 pondus;
     f32 sursum;
+    f32 signa = propria.tempestas.y;
+    f32 caligo = 0.0;
+    f3  lucidum;
+    f4  punctum = f4(v.oculi, 1.0);
+    f2  mundi = f2(scalare(quadrum.mundi_x, punctum),
+        scalare(quadrum.mundi_z, punctum));
+    /* locus pixeli ex loco tabulae et mensura eius */
+    f4  sectus = quadrum.proiectio * punctum;
+    f2  tabulae = sectus.xy / sectus.w;
+    f2  pixeli = locus_pixeli(tabulae);
 
+    /* RES HORIZONTIS: intra foramen latum evanescit; foramen
+     * propinquum eam non tangit */
+    si (signa > 7.5)
+    {
+        si (foramine_lato_excisum(mundi, pixeli) > 0.5)
+        {
+            excide;
+        }
+        signa = signa - 8.0;
+        caligo = 1.0 - exp(-mensura(v.oculi)
+            * quadrum.horizontis_caligo.w);
+    }
+    alioquin
+    /* FORAMEN: res longinqua intus evanescit, res propinqua (non
+     * emissiva) extra; in ora tremore pixelorum miscentur */
+    si (   (signa > 3.5 || propria.varia.y <= 0.5)
+        && foramine_excisum(mundi, pixeli,
+            signa > 3.5 ? 1.0 : 0.0) > 0.5)
+    {
+        excide;
+    }
+    signa = signa - 4.0 * pavimentum(signa * 0.25);
     si (propria.varia.y > 0.5)
     {
         redde f4(albedo * quadrum.sursum.w, 1.0);
@@ -302,13 +335,12 @@ pixelum f4 pixela (Vertex v)
     {
         n = relevum(n, oculi_x, oculi_y, d1, d2, tn.rgb);
     }
-    si (quadrum.herbae.w > 0.0 && propria.tempestas.y > 1.5)
+    si (quadrum.herbae.w > 0.0 && signa > 1.5)
     {
         albedo = herba_temporis(albedo);
     }
     si (   quadrum.caelum.w > 0.0
-        && propria.tempestas.y
-            - 2.0 * pavimentum(propria.tempestas.y * 0.5) > 0.5)
+        && signa - 2.0 * pavimentum(signa * 0.5) > 0.5)
     {
         /* NIX: facies sursum spectantes tegit; quo plus nivis, eo
          * arduiores. Ora strepitu fracta; sub tectis (expositio
@@ -327,21 +359,37 @@ pixelum f4 pixela (Vertex v)
         n      = norma(misce(n, plana, pondus));
         tp     = misce(tp, f4(1.0, 0.92, 0.0, 1.0), pondus);
     }
+    si (quadrum.humus.w > 0.0)
+    {
+        /* UMOR: res madida obscurior et levior; facies sursum
+         * spectantes magis quam parietes (aqua in eis manet) */
+        pondus = quadrum.humus.w * (0.45 + 0.55 * satura(
+            scalare(plana, quadrum.sursum.xyz)));
+        albedo = albedo * misce(1.0, 0.68, pondus);
+        tp.g   = tp.g * misce(1.0, 0.3, pondus);
+    }
     incidentia = maximum(scalare(n, quadrum.lux.xyz), 0.0);
     directa = quadrum.sol.rgb * incidentia;
     si (incidentia > 0.0)
     {
         directa *= sol_attingit(v.oculi, plana,
-            maximum(scalare(plana, quadrum.lux.xyz), 0.0));
+            maximum(scalare(plana, quadrum.lux.xyz), 0.0))
+            * nubium_umbra(mundi);
     }
     obscuratio = misce(1.0, tp.r, propria.tabulae.y);
     ambiens = misce(quadrum.humus.rgb, quadrum.caelum.rgb,
         0.5 + 0.5 * scalare(n, quadrum.sursum.xyz)) * obscuratio;
     si (quadrum.sol.w <= 0.0)
     {
-        redde f4(albedo * (directa + ambiens), 1.0);
+        lucidum = albedo * (directa + ambiens);
     }
-    redde f4(physica(albedo, n, norma(-v.oculi), incidentia,
-        directa, ambiens, tp.rgb, obscuratio), 1.0);
+    alioquin
+    {
+        lucidum = physica(albedo, n, norma(-v.oculi), incidentia,
+            directa, ambiens, tp.rgb, obscuratio);
+    }
+    /* caligo horizontis: res procul ad colorem caeli eunt */
+    redde f4(misce(lucidum, quadrum.horizontis_caligo.rgb, caligo),
+        1.0);
 }
 

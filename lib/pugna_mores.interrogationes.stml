@@ -1,0 +1,9 @@
+<interrogationes unitas="pugna_mores">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>where are the combat numbers (damage, timing, health) and their usual values?
+    <responsum symbolum="PugnaMores pugna_mores_ordinarii" via="lib/pugna_mores.c">In the struct PugnaMores;
+      pugna_mores_ordinarii gives the usual values. pugna_constitutio puts
+      the same numbers in the settings table.</responsum>
+  </interrogatio>
+</interrogationes>

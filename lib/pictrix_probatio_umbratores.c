@@ -152,7 +152,7 @@ constans character* constans UMBRATOR_EXCISOR_METAL =
     "{\n"
     "    if (v.uv.x - 0.5 < 0.0)\n"
     "    {\n"
-    "        discard_fragment();\n"
+    "        { discard_fragment(); return; }\n"
     "    }\n"
     "}\n"
     ;

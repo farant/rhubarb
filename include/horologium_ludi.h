@@ -1,0 +1,170 @@
+/*
+ * horologium_ludi.h - HOROLOGIUM LUDI: quid nunc in ludo sit, quando
+ * quadrum proximum incipiat, et quanti quadra constiterint
+ *
+ * Tria genera, vocanti eadem:
+ *   VERUM   tempus horologii veri; quadrum post moram incipit
+ *   FIXUM   passus fixus (passus_fixus.h): quadrum quodque idem addit,
+ *           nihil exspectat
+ *   FICTUM  sine fenestra: vocans ipse quadra numerat
+ *           (horologium_ludi_fictum_promovere)
+ *
+ * Hic quoque GRADUS AEQUI (gradus_aequi: gradus ludi semper aeque
+ * longi) et CENSUS QUADRORUM (quadrorum_census: quam diu quadra
+ * constiterint); neutrum horologio ipso eget.
+ *
+ * USUS (ansam ludus ipse tenet; bibliotheca nihil vocat):
+ *   horologium_ludi_initiare(h, NIHIL, XVI, NIHIL);
+ *   horologium_ludi_incipere(h, secundae);
+ *   dum (!horologium_ludi_finitum(h))
+ *   {
+ *       eventus ad summum horologium_ludi_mora(h) ms exspectare
+ *       si (!horologium_ludi_quadrum(h, &ms)) perge;
+ *       gradus ludi per ms; pictio
+ *   }
+ */
+
+#ifndef HOROLOGIUM_LUDI_H
+#define HOROLOGIUM_LUDI_H
+
+/* <aedilis corpus="lib/horologium_ludi.c"/> */
+
+#include "latina.h"
+#include "passus_fixus.h"
+
+/* tempus fictum ante quadrum primum (ms) */
+#define HOROLOGIUM_LUDI_FICTI_INITIUM  ((s64)M)
+
+nomen enumeratio {
+    HOROLOGIUM_LUDI_VERUM = ZEPHYRUM,
+    HOROLOGIUM_LUDI_FIXUM,
+    HOROLOGIUM_LUDI_FICTUM
+} HorologiumLudiGenus;
+
+/* horologium verum: ms monotona (fenestra_tempus_ms) */
+nomen s64 (*HorologiumLudiFons)(vacuum);
+
+/* campi legendi solum */
+nomen structura {
+    HorologiumLudiGenus genus;
+            PassusFixus passus;        /* activus solum si FIXUM */
+     HorologiumLudiFons fons;
+                    s64 mora;          /* ms inter quadra vera */
+                    s64 fictum;
+                    s64 initium;       /* verum, ms creationis */
+                    s64 ludi_initium;  /* tempus ludi eo momento */
+                    s64 prius;         /* quadri ultimi */
+                    s64 finis;         /* 0: sine fine */
+} HorologiumLudi;
+
+/* @passus activus: FIXUM, aliter (aut NIHIL) VERUM. @mora: ms inter
+ * quadra vera. @fons NIHIL: fenestra_tempus_ms */
+vacuum
+horologium_ludi_initiare (
+          HorologiumLudi* h,
+    constans PassusFixus* passus,
+                     s64  mora,
+      HorologiumLudiFons  fons);
+
+/* in FICTUM vertere: tempus HOROLOGIUM_LUDI_FICTI_INITIUM. initium
+ * et ludi_initium manent */
+vacuum
+horologium_ludi_fingere (
+    HorologiumLudi* h);
+
+/* quadrum fictum: mora una additur */
+vacuum
+horologium_ludi_fictum_promovere (
+    HorologiumLudi* h);
+
+/* tempus ludi (ms) */
+s64
+horologium_ludi_nunc (
+    constans HorologiumLudi* h);
+
+/* ms VERA ab initio (acta), quodcumque genus */
+s64
+horologium_ludi_transacta (
+    constans HorologiumLudi* h);
+
+/* ansa incipit; quadrum primum statim. @secundae 0: sine fine */
+vacuum
+horologium_ludi_incipere (
+    HorologiumLudi* h,
+               s64  secundae);
+
+/* secundae transactae, aut quadrum ultimum passus fixi actum */
+b32
+horologium_ludi_finitum (
+    constans HorologiumLudi* h);
+
+/* quot ms ad quadrum proximum; 0: iam */
+s64
+horologium_ludi_mora (
+    constans HorologiumLudi* h);
+
+/* Quadrum incipit? VERUM: @transacta = ms ludi ab ultimo, et
+ * horologium promotum est. FALSUM (nihil mutatum) si nondum tempus */
+b32
+horologium_ludi_quadrum (
+    HorologiumLudi* h,
+               s64* transacta);
+
+/* GRADUS AEQUI: ludus cuius gradus semper aeque longus est, quacumque
+ * celeritate pingatur (ergo acta eadem ludum eundem dant,
+ * acta_ludi.h). Tempus in millesimis gradus tenetur: 60 per secundam
+ * integra ms non sunt, nihil tamen perit.
+ *
+ *   per (n = gradus_aequi_quot(&g, ms); n > ZEPHYRUM; n--) gradus;
+ *   pingere inter gradus duos, gradus_aequi_pars(&g) */
+nomen structura {
+    i32 per_secundam;
+    i32 maximi;         /* in quadro */
+    s64 reliquum;       /* millesimae gradus proximi */
+} GradusAequi;
+
+/* @maximi: machina tarda aut fenestra tracta: plures non aguntur et
+ * tempus amissum non recuperatur */
+vacuum
+gradus_aequi_initiare (
+    GradusAequi* g,
+            i32  per_secundam,
+            i32  maximi);
+
+/* @ms transierunt: quot gradus agendi */
+i32
+gradus_aequi_quot (
+    GradusAequi* g,
+            s64  ms);
+
+/* quanta pars gradus proximi iam transierit, [0, 1) */
+f32
+gradus_aequi_pars (
+    constans GradusAequi* g);
+
+/* CENSUS QUADRORUM: tempora vera quadrorum pictorum. Structura
+ * nullata: vacuus */
+nomen structura {
+    i32 quadra;
+    s64 ms;                 /* summa: pulsus, pictio, praesentatio */
+    s64 ms_praesentationis;
+    s64 ms_maximum;
+} QuadrorumCensus;
+
+/* quadrum unum @ms, quorum @praesentationis in praesentando */
+vacuum
+quadrorum_census_addere (
+    QuadrorumCensus* census,
+                s64  ms,
+                s64  praesentationis);
+
+/* 0.0 si nullum quadrum */
+f64
+quadrorum_census_medium (
+    constans QuadrorumCensus* census);
+
+f64
+quadrorum_census_medium_praesentationis (
+    constans QuadrorumCensus* census);
+
+#endif /* HOROLOGIUM_LUDI_H */

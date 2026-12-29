@@ -1,5 +1,7 @@
 /* genitor_betula.c - betula: vide genitor_betula.h */
 #include "genitor_betula.h"
+#include "fixus.h"
+#include "genitor_saxum.h"
 #include "statua_structor.h"
 #include "sors.h"
 #include "stereometria.h"
@@ -67,6 +69,43 @@ hic_manens constans GenitorParametrum PARAMETRA_LUTEAE[PARAMETRA] = {
     { "grallae", "stilt root height", 0.0f, 2.0f, 0.0f, 0.1f }
 };
 
+/* BETULA IN SAXO: lutea super saxum graniti nata. Claves luteae
+ * eaedem eodem ordine ("grallae" hic: quantum pes trunci supra
+ * saxum stat), deinde tres propriae */
+enumeratio {
+    PAR_SAXI_MENSURA = PARAMETRA,
+    PAR_SAXI_ROTUNDITAS,
+    PAR_RADICES,
+    PARAMETRA_SUPER
+};
+
+hic_manens constans GenitorParametrum
+    PARAMETRA_SUPER_SAXUM[PARAMETRA_SUPER] = {
+    { "altitudo", "height", 6.0f, 18.0f, 9.5f, 0.5f },
+    { "trunci", "stems (ignored: always one)", 1.0f, 2.0f, 1.0f,
+        1.0f },
+    { "crassitudo", "trunk radius", 0.14f, 0.60f, 0.26f, 0.02f },
+    { "inclinatio", "lean (degrees)", 0.0f, 20.0f, 4.0f, 1.0f },
+    { "curvatura", "trunk curve", 0.0f, 1.0f, 0.4f, 0.05f },
+    { "rami", "branches per stem", 4.0f, 24.0f, 14.0f, 1.0f },
+    { "coma_initium", "crown starts at", 0.2f, 0.7f, 0.42f, 0.02f },
+    { "rami_angulus", "branch angle (degrees)", 15.0f, 85.0f, 58.0f,
+        1.0f },
+    { "rami_longitudo", "branch length", 0.10f, 0.55f, 0.34f, 0.02f },
+    { "flexus", "droop", 0.0f, 1.0f, 0.3f, 0.05f },
+    { "folia_densitas", "leaf clumps per branch", 1.0f, 6.0f, 3.0f,
+        1.0f },
+    { "folia_magnitudo", "leaf clump size", 0.4f, 2.0f, 1.15f, 0.05f },
+    { "maculae", "bark curls", 0.0f, 1.0f, 0.5f, 0.05f },
+    { "furcae", "forking", 0.0f, 1.0f, 0.6f, 0.05f },
+    { "grallae", "trunk base above the rock", 0.0f, 1.0f, 0.3f,
+        0.05f },
+    { "saxum", "boulder size (share of joint cell)", 0.2f, 1.0f, 0.8f,
+        0.05f },
+    { "rotunditas", "boulder roundness", 0.0f, 1.0f, 0.55f, 0.05f },
+    { "radices", "roots over the rock", 3.0f, 9.0f, 6.0f, 1.0f }
+};
+
 #define TRUNCI_PARTES     VIII
 #define TRUNCI_LATERA     VI
 #define RAMI_PARTES       III
@@ -83,6 +122,9 @@ hic_manens constans GenitorParametrum PARAMETRA_LUTEAE[PARAMETRA] = {
 #define RIVUS_FURCARUM    IV    /* proprius: furcae 0 nihil mutat */
 #define RIVUS_RADICUM     V     /* proprius: radicum_altitudo 0 nihil mutat */
 #define RADICIS_LATERA    V
+#define RIVUS_SAXI        977u  /* cellula petrae ex semine */
+#define RADICIS_PUNCTA    LXIV
+#define RADICIS_GRADUS    0.28f /* passus radicis super saxum */
 
 /* SPECIES: quae betulam albam a lutea distinguunt. Colores foliorum
  * (sRGB) clarus et obscurus per tempus (ver, aestas, autumnus, hiems
@@ -706,6 +748,77 @@ _colorem_miscere (
     }
 }
 
+/* opus parare: structor, cortex, materiae, rivi fortuitorum.
+ * @cortex: imago vocantis (materiae eam tenent). Redde: FALSUM si
+ * memoria deficit */
+interior b32
+_opus_parare (
+                       Opus* o,
+                      Imago* cortex,
+    constans GenitorPetitio* petitio,
+     constans BetulaSpecies* species,
+                    Piscina* piscina)
+{
+    constans f32* v = petitio->valores;
+             f32  pondera[IV];
+             f32  clarus[III];
+             f32  obscurus[III];
+             i32  k;
+
+    memset(o, ZEPHYRUM, magnitudo(*o));
+    o->structor  = statua_structor_creare(piscina);
+    o->species   = species;
+    si (!o->structor)
+    {
+        redde FALSUM;
+    }
+    si (species->cortex_luteus
+        ? !_corticem_luteum_pingere(cortex, v[PAR_MACULAE],
+            petitio->semen, piscina)
+        : !_corticem_pingere(cortex, v[PAR_MACULAE], petitio->semen,
+            piscina))
+    {
+        redde FALSUM;
+    }
+    genitor_temporum_pondera(petitio->tempus_anni, pondera);
+    _colorem_miscere(species->folia_clara, pondera, clarus);
+    _colorem_miscere(species->folia_obscura, pondera, obscurus);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        o->folia_magnitudo  += species->folia_magnitudo[k]
+            * pondera[k];
+        o->folia_lapsa      += species->folia_lapsa[k] * pondera[k];
+    }
+    o->cortex         = statua_structor_materia_texturae(o->structor,
+        cortex);
+    o->virgae         = statua_structor_materia(o->structor,
+        species->virgae[ZEPHYRUM], species->virgae[I],
+        species->virgae[II], FALSUM);
+    o->folia_clara    = statua_structor_materia(o->structor,
+        clarus[ZEPHYRUM], clarus[I], clarus[II], FALSUM);
+    o->folia_obscura  = statua_structor_materia(o->structor,
+        obscurus[ZEPHYRUM], obscurus[I], obscurus[II], FALSUM);
+    /* VENTUS: arbor tota flectitur (omnes materiae pariter, ne
+     * partes discedant); folia insuper tremunt */
+    (vacuum)statua_structor_materiam_ventilare(o->structor, o->cortex,
+        1.0f, 0.0f);
+    (vacuum)statua_structor_materiam_ventilare(o->structor, o->virgae,
+        1.0f, 0.0f);
+    (vacuum)statua_structor_materiam_ventilare(o->structor,
+        o->folia_clara, 1.0f, 1.0f);
+    (vacuum)statua_structor_materiam_ventilare(o->structor,
+        o->folia_obscura, 1.0f, 1.0f);
+    sors_seminare(&o->figura, (i64)petitio->semen,
+        (i64)RIVUS_STRUCTURAE);
+    sors_seminare(&o->lapsus, (i64)petitio->semen, (i64)RIVUS_LAPSUS);
+    sors_seminare(&o->furcatio, (i64)petitio->semen,
+        (i64)RIVUS_FURCARUM);
+    o->furcae = v[PAR_FURCAE];
+    sors_seminare(&o->radices, (i64)petitio->semen,
+        (i64)RIVUS_RADICUM);
+    redde VERUM;
+}
+
 interior Statua*
 _speciem_gignere (
     constans GenitorPetitio* petitio,
@@ -715,63 +828,14 @@ _speciem_gignere (
     constans f32* v = petitio->valores;
             Opus  o;
            Imago  cortex;
-             f32  pondera[IV];
-             f32  clarus[III];
-             f32  obscurus[III];
              i32  trunci = (i32)(v[PAR_TRUNCI] + 0.5f);
              f32  gyrus;
              i32  k;
 
-    memset(&o, ZEPHYRUM, magnitudo(o));
-    o.structor  = statua_structor_creare(piscina);
-    o.species   = species;
-    si (!o.structor)
+    si (!_opus_parare(&o, &cortex, petitio, species, piscina))
     {
         redde NIHIL;
     }
-    si (species->cortex_luteus
-        ? !_corticem_luteum_pingere(&cortex, v[PAR_MACULAE],
-            petitio->semen, piscina)
-        : !_corticem_pingere(&cortex, v[PAR_MACULAE], petitio->semen,
-            piscina))
-    {
-        redde NIHIL;
-    }
-    genitor_temporum_pondera(petitio->tempus_anni, pondera);
-    _colorem_miscere(species->folia_clara, pondera, clarus);
-    _colorem_miscere(species->folia_obscura, pondera, obscurus);
-    per (k = ZEPHYRUM; k < IV; k++)
-    {
-        o.folia_magnitudo  += species->folia_magnitudo[k] * pondera[k];
-        o.folia_lapsa      += species->folia_lapsa[k] * pondera[k];
-    }
-    o.cortex         = statua_structor_materia_texturae(o.structor,
-        &cortex);
-    o.virgae         = statua_structor_materia(o.structor,
-        species->virgae[ZEPHYRUM], species->virgae[I],
-        species->virgae[II], FALSUM);
-    o.folia_clara    = statua_structor_materia(o.structor,
-        clarus[ZEPHYRUM], clarus[I], clarus[II], FALSUM);
-    o.folia_obscura  = statua_structor_materia(o.structor,
-        obscurus[ZEPHYRUM], obscurus[I], obscurus[II], FALSUM);
-    /* VENTUS: arbor tota flectitur (omnes materiae pariter, ne
-     * partes discedant); folia insuper tremunt */
-    (vacuum)statua_structor_materiam_ventilare(o.structor, o.cortex,
-        1.0f, 0.0f);
-    (vacuum)statua_structor_materiam_ventilare(o.structor, o.virgae,
-        1.0f, 0.0f);
-    (vacuum)statua_structor_materiam_ventilare(o.structor,
-        o.folia_clara, 1.0f, 1.0f);
-    (vacuum)statua_structor_materiam_ventilare(o.structor,
-        o.folia_obscura, 1.0f, 1.0f);
-    sors_seminare(&o.figura, (i64)petitio->semen,
-        (i64)RIVUS_STRUCTURAE);
-    sors_seminare(&o.lapsus, (i64)petitio->semen, (i64)RIVUS_LAPSUS);
-    sors_seminare(&o.furcatio, (i64)petitio->semen,
-        (i64)RIVUS_FURCARUM);
-    o.furcae = v[PAR_FURCAE];
-    sors_seminare(&o.radices, (i64)petitio->semen,
-        (i64)RIVUS_RADICUM);
 
     gyrus = _inter(&o.figura, 0.0f, 2.0f * PI_NUMERUS);
     per (k = ZEPHYRUM; k < trunci; k++)
@@ -836,6 +900,359 @@ _luteam_gignere (
                     Piscina* piscina)
 {
     redde _speciem_gignere(petitio, &SPECIES_LUTEA, piscina);
+}
+
+
+/* ================================================================
+ * BETULA IN SAXO
+ * ================================================================ */
+
+/* saxum ut triangula (III anguli per triangulum), iam in loco */
+nomen structura {
+    constans StereometriaVector* anguli;
+                            i32  numerus;   /* triangulorum */
+} Rupes;
+
+/* superficies saxi desuper: punctum summum supra (x, z) et normalis
+ * eius (sursum versa). Redde: FALSUM si saxum ibi non est */
+interior b32
+_rupis_superficies (
+        constans Rupes* r,
+                   f32  x,
+                   f32  z,
+    StereometriaVector* locus,
+    StereometriaVector* normalis)
+{
+    b32 inventum = FALSUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < r->numerus; k++)
+    {
+        StereometriaVector a = r->anguli[k * III];
+        StereometriaVector b = r->anguli[k * III + I];
+        StereometriaVector c = r->anguli[k * III + II];
+        StereometriaVector n;
+                       f32 divisor = (b.z - c.z) * (a.x - c.x)
+                           + (c.x - b.x) * (a.z - c.z);
+                       f32 u;
+                       f32 w;
+                       f32 y;
+
+        si (divisor > -1.0e-9f && divisor < 1.0e-9f)
+        {
+            perge;
+        }
+        u = ((b.z - c.z) * (x - c.x) + (c.x - b.x) * (z - c.z))
+            / divisor;
+        w = ((c.z - a.z) * (x - c.x) + (a.x - c.x) * (z - c.z))
+            / divisor;
+        si (u < 0.0f || w < 0.0f || u + w > 1.0f)
+        {
+            perge;
+        }
+        y = u * a.y + w * b.y + (1.0f - u - w) * c.y;
+        si (inventum && y <= locus->y)
+        {
+            perge;
+        }
+        n = stereometria_normalizare(stereometria_crux(
+            stereometria_subtrahere(b, a),
+            stereometria_subtrahere(c, a)));
+        si (n.y < 0.0f)
+        {
+            n = stereometria_scalare(n, -1.0f);
+        }
+        *locus     = stereometria_vector(x, y, z);
+        *normalis  = n;
+        inventum   = VERUM;
+    }
+    redde inventum;
+}
+
+/* radix una super saxum: a pede trunci foras graditur, superficiem
+ * sequitur (in saxum paulum pressa), ad marginem saxi descendit et
+ * in humum mergitur */
+interior vacuum
+_radicem_super_saxum (
+                  Opus* o,
+                   s32  materia,
+        constans Rupes* r,
+    StereometriaVector  pes,
+                   f32  pedis_radius,
+                   f32  angulus,
+                   f32  crassa)
+{
+    StereometriaVector puncta[RADICIS_PUNCTA];
+                   f32 radii[RADICIS_PUNCTA];
+    StereometriaVector locus;
+    StereometriaVector normalis;
+                   f32 x = pes.x + (f32)cos((f64)angulus)
+                       * pedis_radius;
+                   f32 z = pes.z + (f32)sin((f64)angulus)
+                       * pedis_radius;
+                   f32 prior_x  = x;
+                   f32 prior_z  = z;
+                   f32 prior_y  = pes.y;
+                   f32 gradus   = RADICIS_GRADUS;
+                   i32 numerus  = ZEPHYRUM;
+                   i32 k;
+
+    /* in trunco, supra pedem */
+    puncta[numerus]  = stereometria_vector(
+        pes.x + (f32)cos((f64)angulus) * pedis_radius * 0.4f,
+        pes.y + 0.35f + crassa,
+        pes.z + (f32)sin((f64)angulus) * pedis_radius * 0.4f);
+    radii[numerus++] = crassa;
+    per (k = ZEPHYRUM; numerus < RADICIS_PUNCTA - III; k++)
+    {
+        f32 tenuis = crassa * (1.0f - 0.03f * (f32)numerus);
+
+        si (tenuis < crassa * 0.45f)
+        {
+            tenuis = crassa * 0.45f;
+        }
+        si (   _rupis_superficies(r, x, z, &locus, &normalis)
+            && locus.y > 0.04f)
+        {
+            f32 lapsus_y = locus.y - prior_y;
+
+            /* ad costam saxi altitudo cito mutatur: passus
+             * dimidiatur, ne chorda per saxum eat */
+            si (   numerus > I && gradus > 0.05f
+                && (lapsus_y > 0.10f || lapsus_y < -0.10f))
+            {
+                gradus  *= 0.5f;
+                x       = prior_x + (f32)cos((f64)angulus) * gradus;
+                z       = prior_z + (f32)sin((f64)angulus) * gradus;
+                perge;
+            }
+            puncta[numerus]  = stereometria_addere(locus,
+                stereometria_scalare(normalis, tenuis * 0.4f));
+            radii[numerus++]  = tenuis;
+            prior_x           = x;
+            prior_z           = z;
+            prior_y           = locus.y;
+            angulus  += _inter(&o->radices, -0.14f, 0.14f)
+                * gradus / RADICIS_GRADUS;
+            gradus   = gradus * 1.6f > RADICIS_GRADUS
+                ? RADICIS_GRADUS : gradus * 1.6f;
+            x += (f32)cos((f64)angulus) * gradus;
+            z += (f32)sin((f64)angulus) * gradus;
+            perge;
+        }
+        /* extra saxum: passus dimidiatur donec margo prope sit */
+        si (gradus > 0.04f)
+        {
+            gradus  *= 0.5f;
+            x       = prior_x + (f32)cos((f64)angulus) * gradus;
+            z       = prior_z + (f32)sin((f64)angulus) * gradus;
+            perge;
+        }
+        frange;
+    }
+    /* extra marginem: per latus saxi deorsum, deinde in humum */
+    {
+        f32 cosinus  = (f32)cos((f64)angulus);
+        f32 sinus    = (f32)sin((f64)angulus);
+        f32 tenuis   = radii[numerus - I] * 0.9f;
+
+        si (prior_y > 0.35f)
+        {
+            puncta[numerus]  = stereometria_vector(
+                x + cosinus * tenuis * 0.7f, prior_y * 0.4f,
+                z + sinus * tenuis * 0.7f);
+            radii[numerus++] = tenuis;
+        }
+        puncta[numerus]  = stereometria_vector(
+            x + cosinus * (tenuis * 0.7f + 0.3f), -0.35f,
+            z + sinus * (tenuis * 0.7f + 0.3f));
+        radii[numerus++] = tenuis * 0.8f;
+    }
+    per (k = ZEPHYRUM; k + I < numerus; k++)
+    {
+        statua_structor_tubus(o->structor, materia, puncta[k],
+            radii[k], puncta[k + I], radii[k + I], RADICIS_LATERA,
+            0.90f + 0.004f * (f32)k, 0.904f + 0.004f * (f32)k,
+            FALSUM);
+    }
+}
+
+/* valor parametri saxi ex titulo (0 si ignotus) */
+interior f32
+_saxi_valor (
+    constans GenitorPetitio* p,
+         constans character* titulus)
+{
+    s32 k = genitor_parametrum_invenire(genitor_saxum(), titulus);
+
+    redde k < ZEPHYRUM ? 0.0f : p->valores[k];
+}
+
+interior Statua*
+_super_saxum_gignere (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+              constans f32* v      = petitio->valores;
+          constans Genitor* saxum  = genitor_saxum();
+                      Opus  o;
+                     Imago  cortex;
+            GenitorPetitio  ps;
+       GenitorSaxumCellula  c;
+          GenitorSaxumRete  rete;
+                     Rupes  rupes;
+                   Truncus  t;
+        StereometriaVector  intus;
+        StereometriaVector  sedes;
+        StereometriaVector  normalis;
+        StereometriaVector  foras;
+                       s32  radix_materia;
+                       f32  imum;
+                       f32  summum;
+                       f32  motus;
+                       f32  inclinatio;
+                       f32  gyrus;
+                       f32  pedis_radius;
+                       f32  sedes_x;
+                       f32  sedes_z;
+                       i32  radices  = (i32)(v[PAR_RADICES] + 0.5f);
+                       i32  semen    = petitio->semen;
+                       i32  k;
+
+    si (!_opus_parare(&o, &cortex, petitio, &SPECIES_LUTEA, piscina))
+    {
+        redde NIHIL;
+    }
+    /* radices: cortex idem sed VENTO NON MOTUS (saxum tenent) */
+    radix_materia = statua_structor_materia_texturae(o.structor,
+        &cortex);
+
+    /* SAXUM: cellula una petrae, ordinaria genitoris saxi praeter
+     * mensuram et rotunditatem */
+    genitor_petitio_ordinaria(saxum, &ps);
+    (vacuum)genitor_valorem_ponere(saxum, &ps,
+        genitor_parametrum_invenire(saxum, "mensura"),
+        v[PAR_SAXI_MENSURA]);
+    (vacuum)genitor_valorem_ponere(saxum, &ps,
+        genitor_parametrum_invenire(saxum, "rotunditas"),
+        v[PAR_SAXI_ROTUNDITAS]);
+    c.valores           = ps.valores;
+    c.indices[ZEPHYRUM] = (s32)(fixus_dispersio(semen, I, RIVUS_SAXI)
+        & 63u) - XXXII;
+    c.indices[I]        = (s32)(fixus_dispersio(semen, II, RIVUS_SAXI)
+        & 63u) - XXXII;
+    c.indices[II]       = (s32)(fixus_dispersio(semen, III, RIVUS_SAXI)
+        & 7u);
+    c.mensura     = _saxi_valor(&ps, "mensura");
+    c.rotunditas  = _saxi_valor(&ps, "rotunditas");
+    c.obliquitas  = _saxi_valor(&ps, "obliquitas");
+    c.facies      = (s32)(_saxi_valor(&ps, "facies") + 0.5f);
+    c.fracturae   = ZEPHYRUM;
+    c.fragmenta   = (s32)(_saxi_valor(&ps, "fragmenta") + 0.5f);
+    c.tabula      = (s32)(_saxi_valor(&ps, "tabula") + 0.5f);
+    c.tecta       = ZEPHYRUM;
+    si (!genitor_saxum_cellulam(o.structor, piscina, &c, &rete))
+    {
+        redde NIHIL;
+    }
+    /* in loco: medium saxi supra originem, pars sexta sub humo */
+    imum    = rete.anguli[ZEPHYRUM].y;
+    summum  = imum;
+    per (k = ZEPHYRUM; k < (i32)rete.numerus * III; k++)
+    {
+        f32 y = rete.anguli[k].y;
+
+        imum    = y < imum ? y : imum;
+        summum  = y > summum ? y : summum;
+    }
+    motus = -imum - 0.16f * (summum - imum);
+    per (k = ZEPHYRUM; k < (i32)rete.numerus * III; k++)
+    {
+        rete.anguli[k].x -= rete.medium.x;
+        rete.anguli[k].y += motus;
+        rete.anguli[k].z -= rete.medium.z;
+    }
+    intus = stereometria_vector(0.0f, rete.medium.y + motus, 0.0f);
+    per (k = ZEPHYRUM; k < (i32)rete.numerus; k++)
+    {
+        statua_structor_triangulum(o.structor, rete.materia,
+            rete.anguli[k * III], rete.anguli[k * III + I],
+            rete.anguli[k * III + II], intus,
+            &rete.coordinatae[k * VI]);
+    }
+    rupes.anguli   = rete.anguli;
+    rupes.numerus  = (i32)rete.numerus;
+
+    /* SEDES: prope medium, in summo saxi */
+    /* z ANTE x trahitur: ordo argumentorum in C liber est, et MSVC
+     * et gcc hunc sequebantur */
+    sedes_z = _inter(&o.radices, -0.15f, 0.15f);
+    sedes_x = _inter(&o.radices, -0.15f, 0.15f);
+    si (!_rupis_superficies(&rupes, sedes_x, sedes_z, &sedes, &normalis)
+        && !_rupis_superficies(&rupes, 0.0f, 0.0f, &sedes, &normalis))
+    {
+        sedes = stereometria_vector(0.0f, summum + motus, 0.0f);
+    }
+
+    /* TRUNCUS unus, ut luteae */
+    gyrus       = _inter(&o.figura, 0.0f, 2.0f * PI_NUMERUS);
+    inclinatio  = (v[PAR_INCLINATIO] + _inter(&o.figura, -2.0f, 2.0f))
+        * PI_NUMERUS / 180.0f;
+    si (inclinatio < 0.0f)
+    {
+        inclinatio = 0.0f;
+    }
+    foras = stereometria_vector((f32)cos((f64)gyrus), 0.0f,
+        (f32)sin((f64)gyrus));
+    memset(&t, ZEPHYRUM, magnitudo(t));
+    t.dilatatio  = SPECIES_LUTEA.pes_dilatatio;
+    t.altitudo   = v[PAR_ALTITUDO];
+    t.radius     = v[PAR_CRASSITUDO];
+    t.pes        = sedes;
+    t.pes.y      += v[PAR_RADICUM_ALTITUDO];
+    t.axis       = stereometria_vector(
+        foras.x * (f32)sin((f64)inclinatio),
+        (f32)cos((f64)inclinatio),
+        foras.z * (f32)sin((f64)inclinatio));
+    t.latus_a    = _transversum(stereometria_vector(-foras.z, 0.0f,
+        foras.x), t.axis);
+    t.latus_b    = stereometria_crux(t.axis, t.latus_a);
+    t.curva_a    = v[PAR_CURVATURA] * t.altitudo * 0.07f
+        * _inter(&o.figura, -1.0f, 1.0f);
+    t.curva_b    = v[PAR_CURVATURA] * t.altitudo * 0.035f
+        * _inter(&o.figura, -1.0f, 1.0f);
+    _truncum_struere(&o, &t, v, t.altitudo);
+    pedis_radius = _trunci_radius(&t, 0.0f);
+    /* pes deorsum in saxum clauditur */
+    statua_structor_tubus(o.structor, o.cortex, t.pes, pedis_radius,
+        stereometria_vector(t.pes.x,
+            sedes.y - 0.3f, t.pes.z),
+        pedis_radius * 0.35f, TRUNCI_LATERA, 1.0f, 0.95f, FALSUM);
+
+    /* RADICES super saxum */
+    gyrus = _inter(&o.radices, 0.0f, 2.0f * PI_NUMERUS);
+    per (k = ZEPHYRUM; k < radices; k++)
+    {
+        f32 a = gyrus + (f32)k * 2.0f * PI_NUMERUS / (f32)radices
+            + _inter(&o.radices, -0.25f, 0.25f);
+        f32 crassa = t.radius * _inter(&o.radices, 0.45f, 0.72f);
+
+        _radicem_super_saxum(&o, radix_materia, &rupes, t.pes,
+            pedis_radius, a, crassa);
+    }
+    redde statua_structor_finire(o.structor);
+}
+
+constans Genitor*
+genitor_betula_in_saxo (vacuum)
+{
+    hic_manens constans Genitor IN_SAXO = {
+        "betula_in_saxo", "yellow birch on a granite boulder",
+        PARAMETRA_SUPER_SAXUM, PARAMETRA_SUPER, _super_saxum_gignere,
+        NIHIL, NIHIL, FALSUM
+    };
+
+    redde &IN_SAXO;
 }
 
 constans Genitor*

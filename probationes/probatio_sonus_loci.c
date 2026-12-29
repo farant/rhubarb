@@ -280,6 +280,53 @@ _sectio_ordinaria (
     CREDO_VERUM (sonus_loci_meta(_stratum("ventus_apertus"), &l)
         < sonus_loci_meta(_stratum("ventus_apertus"), &pratum));
 
+    CREDO_GRADUS ("pluvia: sine pluvia tacet, cum ea crescit; imber"
+        " solum in pluvia gravi; hieme neutra");
+    l              = pratum;
+    l.tempus_anni  = I;
+    CREDO_VERUM (sonus_loci_meta(_stratum("pluvia"), &l) == 0.0f);
+    CREDO_VERUM (sonus_loci_meta(_stratum("imber"), &l) == 0.0f);
+    l.factores[SONUS_LOCI_PLUVIA] = 0.45f;
+    CREDO_VERUM (sonus_loci_meta(_stratum("pluvia"), &l) > 0.3f);
+    CREDO_VERUM (sonus_loci_meta(_stratum("imber"), &l) == 0.0f);
+    {
+        f32 lenis = sonus_loci_meta(_stratum("pluvia"), &l);
+
+        l.factores[SONUS_LOCI_PLUVIA] = 0.2f;
+        CREDO_VERUM (sonus_loci_meta(_stratum("pluvia"), &l) > 0.0f);
+        CREDO_VERUM (sonus_loci_meta(_stratum("pluvia"), &l) < lenis);
+    }
+    l.factores[SONUS_LOCI_PLUVIA] = 1.0f;
+    CREDO_VERUM (sonus_loci_meta(_stratum("pluvia"), &l) > 0.5f);
+    CREDO_VERUM (sonus_loci_meta(_stratum("imber"), &l) > 0.5f);
+    l.tempus_anni = III;
+    CREDO_VERUM (sonus_loci_meta(_stratum("pluvia"), &l) == 0.0f);
+    CREDO_VERUM (sonus_loci_meta(_stratum("imber"), &l) == 0.0f);
+
+    CREDO_GRADUS ("aves in pluvia tacent; ventus non mutatur");
+    l              = silva;
+    l.tempus_anni  = I;
+    l.hora         = 6.0f;
+    CREDO_VERUM (sonus_loci_meta(_stratum("aves_mane"), &l) > 0.1f);
+    CREDO_VERUM (sonus_loci_meta(_stratum("avis"), &l) > 0.1f);
+    CREDO_VERUM (sonus_loci_meta(_stratum("turdus_mane"), &l) > 0.1f);
+    {
+        f32 ventus  = sonus_loci_meta(_stratum("ventus_silvae"), &l);
+        f32 aves    = sonus_loci_meta(_stratum("aves_mane"), &l);
+
+        l.factores[SONUS_LOCI_PLUVIA] = 0.15f;
+        CREDO_VERUM (sonus_loci_meta(_stratum("aves_mane"), &l) > 0.0f);
+        CREDO_VERUM (sonus_loci_meta(_stratum("aves_mane"), &l) < aves);
+        l.factores[SONUS_LOCI_PLUVIA] = 0.45f;
+        CREDO_VERUM (sonus_loci_meta(_stratum("aves_mane"), &l)
+            == 0.0f);
+        CREDO_VERUM (sonus_loci_meta(_stratum("avis"), &l) == 0.0f);
+        CREDO_VERUM (sonus_loci_meta(_stratum("turdus_mane"), &l)
+            == 0.0f);
+        CREDO_VERUM (sonus_loci_meta(_stratum("ventus_silvae"), &l)
+            == ventus);
+    }
+
     CREDO_GRADUS ("rivus: procul nullus, prope sonat, hieme lenior");
     CREDO_VERUM (sonus_loci_meta(_stratum("rivus"), &pratum) == 0.0f);
     l                            = pratum;

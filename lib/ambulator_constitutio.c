@@ -1,0 +1,173 @@
+/* ambulator_constitutio.c - tabula communis ambulatoris; caput
+ * include/ambulator_constitutio.h
+ */
+
+#include "ambulator_constitutio.h"
+#include "acies_visus_constitutio.h"
+#include "aura_constitutio.h"
+#include "cadentia_constitutio.h"
+#include "grex_constitutio.h"
+#include "mundus_lusor_constitutio.h"
+#include "pugna_constitutio.h"
+#include "tormentum_lusor_constitutio.h"
+#include "constitutio_additamenta.h"
+
+#include <string.h>
+
+/* acta deesse possunt: ludus sine editionibus currit, causa dicitur */
+interior vacuum
+_acta_aperire (
+     AmbulatorConstitutio* a,
+       constans character* via,
+                      Xar* vitia)
+{
+    ConstitutioCausa causa;
+
+    si (!via)
+    {
+        redde;
+    }
+    strcpy(causa.textus, "volumen aperiri non potest");
+    a->volumen = volumen_aperire_aut_creare(a->piscina, via);
+    si (a->volumen)
+    {
+        a->acta = constitutio_acta_aperire(a->tabula,
+            CONSTITUTIO_MANUS, a->volumen, NIHIL, a->piscina, &causa);
+    }
+    si (!a->acta)
+    {
+        constitutio_vitium_addere(vitia, a->piscina, via, causa.textus);
+    }
+}
+
+b32
+ambulator_constitutionem_creare (
+                          AmbulatorConstitutio*  a,
+         constans AmbulatorConstitutioOptiones*  optiones,
+                                       Piscina*  piscina,
+                                           Xar** vitia)
+{
+    ConstitutioCausa causa;
+
+    memset(a, ZEPHYRUM, magnitudo(*a));
+    a->piscina    = piscina;
+    a->aura       = aura_mores_ordinarii();
+    a->oves       = grex_mores_ovium();
+    a->cadentia   = cadentia_mores_ordinarii();
+    a->lusor      = mundus_lusor_mores_ordinarii();
+    a->tormentum  = tormentum_lusor_mores_ordinarii();
+    a->pugna      = pugna_mores_ordinarii();
+    a->acies      = acies_visus_mores_ordinarii();
+    *vitia        = xar_creare(piscina, (i32)magnitudo(chorda));
+    a->tabula     = constitutio_creare(piscina);
+    si (!a->tabula)
+    {
+        constitutio_vitium_addere(*vitia, piscina, "tabula",
+            "memoria deest");
+        redde FALSUM;
+    }
+    si (!aura_constitutio_instituere(a->tabula, &a->aura, &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "aura",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!grex_constitutio_instituere(a->tabula, &a->oves, &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "grex",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!cadentia_constitutio_instituere(a->tabula, &a->cadentia,
+            &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "cadentia",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!mundus_lusor_constitutio_instituere(a->tabula, &a->lusor,
+            &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "lusor",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!tormentum_lusor_constitutio_instituere(a->tabula,
+            &a->tormentum, &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "tormentum",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!pugna_constitutio_instituere(a->tabula, &a->pugna, &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "pugna",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!acies_visus_constitutio_instituere(a->tabula, &a->acies,
+            &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "acies",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!constitutio_additamenta_onerare(a->tabula, optiones->viae,
+            optiones->viarum, piscina, *vitia))
+    {
+        redde FALSUM;
+    }
+    _acta_aperire(a, optiones->via_editionum, *vitia);
+    (vacuum)constitutio_ligata_scribere(a->tabula, VERUM);
+    redde VERUM;
+}
+
+vacuum
+ambulator_constitutionem_destruere (
+    AmbulatorConstitutio* a)
+{
+    si (a->acta)
+    {
+        constitutio_acta_claudere(a->acta);
+        a->acta = NIHIL;
+    }
+    si (a->volumen)
+    {
+        volumen_claudere(a->volumen);
+        a->volumen = NIHIL;
+    }
+    si (a->tabula)
+    {
+        constitutio_destruere(a->tabula);
+        a->tabula = NIHIL;
+    }
+}
+
+i32
+ambulator_constitutionem_applicare (
+    AmbulatorConstitutio* a)
+{
+    AuraMores aura;
+    GrexMores oves;
+          i32 scripti;
+
+    a->aura_mutata   = FALSUM;
+    a->oves_mutatae  = FALSUM;
+    si (!a->tabula)
+    {
+        redde ZEPHYRUM;
+    }
+    aura     = a->aura;
+    oves     = a->oves;
+    scripti  = constitutio_ligata_scribere(a->tabula, FALSUM);
+    a->aura_mutata = memcmp(&aura, &a->aura, magnitudo(aura))
+        != ZEPHYRUM;
+    a->oves_mutatae = memcmp(&oves, &a->oves, magnitudo(oves))
+        != ZEPHYRUM;
+    redde scripti;
+}
+
+
+/* ==================================================
+ * Rogationes
+ * ================================================== */

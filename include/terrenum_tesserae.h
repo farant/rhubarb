@@ -210,6 +210,79 @@ terrenum_tesserae_saxa_ponere (
     constans Statua* constans* saxa,
                           i32  numerus);
 
+/*
+ * terrenum_tesserae_opera_ponere - OPERA POSITA hospitis: statuae in
+ * locis fixis mundi (muri castelli), non per tesseram
+ *
+ * 'pictura' pingitur (terrenum_tesserae_opera_locatas) dum copia
+ * vivit, ubicumque media est. 'gressus' in TABULAM GRESSUS scribitur
+ * ut saxum positum: cella altitudinem summam triangulorum super
+ * centrum suum accipit, si solum superat, et scandibilis fit. Alterum
+ * NIHIL esse licet (opus solum pictum, aut solum ambulatum).
+ *
+ * Ante tesseras structas vocetur: tessera iam structa tabulam suam
+ * non rescribit. Statuae vivant quamdiu copia NEC MUTENTUR.
+ *
+ * @numerus: 0 (aut opera NIHIL): opera tolluntur
+ * Redde: numerus acceptorum (summum TERRENUM_TESSERAE_OPERA_MAXIMA)
+ */
+#define TERRENUM_TESSERAE_OPERA_MAXIMA LXIV
+
+nomen structura {
+       constans Statua* pictura;
+       constans Statua* gressus;
+    StereometriaMatrix  locatio;    /* statua -> mundus */
+} TerrenumTesseraeOpus;
+
+i32
+terrenum_tesserae_opera_ponere (
+                 TerrenumTesserae* t,
+    constans TerrenumTesseraeOpus* opera,
+                              i32  numerus);
+
+/* opera posita ut locatae, ut terrenum_tesserae_saxa_locatas; Redde:
+ * numerus scriptarum */
+i32
+terrenum_tesserae_opera_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas);
+
+/*
+ * terrenum_tesserae_opera_mutare - opera posita DUM AMBULATUR mutare
+ * (castella terrae infinitae). Non exspectat nec memoriam sumit:
+ * positura et sphaerae cuiusque picturae a vocante dantur
+ * (StatuaLocata; statua NIHIL = sine pictura), @gressus[k]
+ * superficies ambulanda eiusdem (aut NIHIL; index totus NIHIL licet).
+ *
+ * Tesserae IAM structae tabulam gressus non rescribunt: vocans curet
+ * ut opus ante tesseras quas tangit adsit. Opera soli pendentia
+ * copiam PRIOREM tenent: statuae sublatae vivant dum
+ * terrenum_tesserae_numeri pendentia dicit.
+ *
+ * Redde: numerus acceptorum (summum TERRENUM_TESSERAE_OPERA_MAXIMA)
+ */
+i32
+terrenum_tesserae_opera_mutare (
+             TerrenumTesserae* t,
+        constans StatuaLocata* picturae,
+    constans Statua* constans* gressus,
+                          i32  numerus);
+
+/*
+ * terrenum_tesserae_formas_ponere - FORMAS POSITAS regionis mutare
+ * (castella-spec C16: situs prope tesseras, dum ambulatur). Formae
+ * ex @regio transcribuntur; tesserae IAM structae non mutantur
+ * (vocans curet ut forma quae tesseram tangit ante eam structam
+ * adsit et eadem maneat). Opera pendentia copiam priorem tenent:
+ * data ad quae formae monstrant vivant dum
+ * terrenum_tesserae_numeri pendentia dicit.
+ */
+vacuum
+terrenum_tesserae_formas_ponere (
+          TerrenumTesserae* t,
+    constans TerrenumRegio* regio);
+
 /* dimissio NIHIL: nemo audit */
 vacuum
 terrenum_tesserae_dimissionem_ponere (
@@ -254,6 +327,25 @@ terrenum_tesserae_vivit (
     constans TerrenumTesserae* t,
                           s32  tx,
                           s32  t_z);
+
+/*
+ * terrenum_tesserae_quadratum_vivum - quadratum MAXIMUM tesserarum
+ * circa tesseram puncti (x, z) cuius OMNES tesserae vivunt (latus 2
+ * r + 1 tesserae, r summum radius picturae), in unitatibus mundi:
+ * (x0, z0) angulus minimus, (x1, z1) maximus. Hospes inde FORAMEN
+ * rerum longinquarum ponit (terrenum_longinqua.h).
+ *
+ * Redde: FALSUM si tessera media non vivit (exitus non scribuntur)
+ */
+b32
+terrenum_tesserae_quadratum_vivum (
+    constans TerrenumTesserae* t,
+                          f32  x,
+                          f32  z,
+                          f32* x0,
+                          f32* z0,
+                          f32* x1,
+                          f32* z1);
 
 /* index tesserae quae punctum tenet (pavimentum, etiam negativum) */
 s32
@@ -336,7 +428,11 @@ terrenum_tesserae_gramen_locatas (
  * trunci ad pedem (corpus in tabula gressus) */
 nomen structura {
     constans Statua* statua;
-                f32  truncus;
+                f32  truncus;    /* 0: corpus transit (gramen,
+                                  * frutex); negativus recusatur */
+                b32 ventosa;    /* vento figurata: latus tutum (+x)
+                                  * ubique fere eodem spectat.
+                                  * FALSUM: gyrus quilibet */
 } TerrenumArborisForma;
 
 #define TERRENUM_TESSERAE_ARBORES_MAXIMAE  XVI
@@ -354,7 +450,7 @@ nomen structura {
  * Ante tesseras structas vocetur. 0 aut NIHIL: genus ad statuam soli
  * redit.
  *
- * @genus:   TERRENUM_ARBOR_*
+ * @genus:   numerus speciei in regione; ignotus recusatur
  * @formae:  statuae vivant quamdiu copia NEC MUTENTUR: copia
  *           quod de statua computat (matrices, sphaeras) per
  *           indicem statuae servat, ut eadem forma iterum data

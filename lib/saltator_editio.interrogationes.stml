@@ -1,0 +1,29 @@
+<interrogationes unitas="saltator_editio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change a platformer level while the game runs?
+    <responsum symbolum="saltator_editio_facere" via="tools/saltator.c">Start
+      bin/saltator -editio, then from another terminal send
+      bin/saltator -rogare "move tabula_a 42 3". The edits are adde,
+      move, muta, tolle, revoca (undo) and restitue (redo); serva
+      writes the level file. "res" lists the pieces and their
+      ids.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens to the player when an edit covers them or removes the ground?
+    <responsum symbolum="saltator_ludus_campum_mutare">Inside a solid
+      piece the player is lifted straight up to the first free place.
+      Without ground the player falls, and below the level's imum
+      starts again from the last checkpoint, or from the start if the
+      checkpoint was removed.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I replay a run in which the level was edited?
+    <responsum symbolum="saltator_acta_addere" via="tools/saltator.c">Record
+      with -editio -inscribe FILE. The edits are in the recording, and
+      the level as it was at the start is written to FILE.stml. Replay
+      with -fixus -campus FILE.stml -acta FILE.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -7,8 +7,8 @@
 #include <math.h>
 #include <string.h>
 
-/* parametra utriusque generis eodem ordine; PAR_HABITUS piceae
- * declinatio ramorum est, pino inaequalitas comae */
+/* parametra omnium generum eodem ordine; PAR_HABITUS piceae
+ * declinatio ramorum est, pino inaequalitas comae, abieti ventus */
 enumeratio {
     PAR_AETAS = 0,
     PAR_APERTURA,
@@ -52,12 +52,30 @@ hic_manens constans GenitorParametrum PARAMETRA_PINUS[PARAMETRA] = {
     { "iuga", "bark ridges", 0.0f, 1.0f, 0.8f, 0.05f }
 };
 
+hic_manens constans GenitorParametrum PARAMETRA_ABIETIS[PARAMETRA] = {
+    { "aetas", "age (sapling 0 .. old 1)", 0.0f, 1.0f, 0.6f, 0.05f },
+    { "apertura", "openness (forest 0 .. field 1)", 0.0f, 1.0f, 0.5f,
+        0.05f },
+    { "altitudo", "height scale", 0.7f, 1.4f, 1.0f, 0.05f },
+    { "crassitudo", "trunk scale", 0.7f, 1.5f, 1.0f, 0.05f },
+    { "coma_latitudo", "crown width scale", 0.6f, 1.5f, 1.0f, 0.05f },
+    { "ordines", "whorl density", 0.6f, 1.6f, 1.0f, 0.05f },
+    { "rami", "boughs per whorl", 4.0f, 8.0f, 5.0f, 1.0f },
+    { "ventus", "wind exposure (forest 0 .. tree line 1)", 0.0f, 1.0f,
+        0.0f, 0.05f },
+    { "folia_densitas", "bough fullness", 0.6f, 1.5f, 1.0f, 0.05f },
+    { "vesiculae", "bark blisters", 0.0f, 1.0f, 0.7f, 0.05f }
+};
+
 #define TRUNCI_PARTES     X
 #define TRUNCI_LATERA     VII
 #define RAMI_PARTES       III
 #define RAMI_LATERA       IV
 #define ORDINES_PICEAE    XXVIII
 #define ORDINES_PINUS     XVI
+#define ORDINES_ABIETIS   XXXII
+/* altitudo sub qua nix hiemalis ramos abietis a vento tegit */
+#define ABIETIS_TUTUM     0.9f
 #define TEXTURA_LATITUDO  LXIV
 #define TEXTURA_ALTITUDO  CCLVI
 #define TEXTURA_UNITATES  6.0f    /* textura semel per tot unitates */
@@ -87,6 +105,16 @@ hic_manens constans f32 PINUS_INTERIORA[IV][III] = {
     { 72.0f, 100.0f, 68.0f },   { 46.0f, 82.0f, 70.0f }
 };
 
+/* abies: obscura, paulum caerulea */
+hic_manens constans f32 ABIETIS_EXTERIORA[IV][III] = {
+    { 96.0f, 150.0f, 84.0f },   { 52.0f, 98.0f, 64.0f },
+    { 50.0f, 94.0f, 62.0f },    { 42.0f, 82.0f, 60.0f }
+};
+hic_manens constans f32 ABIETIS_INTERIORA[IV][III] = {
+    { 54.0f, 96.0f, 60.0f },    { 34.0f, 70.0f, 50.0f },
+    { 34.0f, 68.0f, 48.0f },    { 30.0f, 60.0f, 46.0f }
+};
+
 /* cortex: fundus, facies laminae, sulcus, ora clara; mensurae
  * laminarum in pixelis */
 nomen structura {
@@ -111,6 +139,13 @@ hic_manens constans Cortex CORTEX_PINUS = {
     VII, XII, XL, CX
 };
 
+/* abies: levis et cinereus, vesiculis resinae parvis */
+hic_manens constans Cortex CORTEX_ABIETIS = {
+    { 134.0f, 134.0f, 126.0f }, { 126.0f, 126.0f, 118.0f },
+    { 72.0f, 70.0f, 64.0f },    { 154.0f, 154.0f, 146.0f },
+    III, VI, III, VII
+};
+
 nomen structura {
     StereometriaVector pes;
     StereometriaVector latus_a;   /* curvatura: duo latera */
@@ -119,6 +154,8 @@ nomen structura {
                    f32 radius;
                    f32 curva_a;
                    f32 curva_b;
+                   f32 inclinatio;  /* apex tantum versus latus_a
+                                     * motus (ventus); 0: nulla */
 } Truncus;
 
 nomen structura {
@@ -165,6 +202,10 @@ _trunci_punctum (
     f32 a = t->curva_a * (f32)sin((f64)(PI_NUMERUS * pars));
     f32 b = t->curva_b * (f32)sin((f64)(2.0f * PI_NUMERUS * pars));
 
+    si (t->inclinatio != 0.0f)
+    {
+        a += t->inclinatio * pars * pars;
+    }
     redde stereometria_vector(
         t->pes.x + t->latus_a.x * a + t->latus_b.x * b,
         t->pes.y + t->altitudo * pars,
@@ -209,6 +250,68 @@ genitor_picea_mensurae (
     mensurae->coma_radius = mensurae->altitudo
         * _miscere(0.19f, 0.26f, apertura) * (0.85f + 0.15f * aetas)
         * v[PAR_COMA_LATITUDO];
+}
+
+/* radius tapetis: rami imi longi quos nix tegit, vento crescente */
+interior f32
+_abietis_tapete (
+    constans f32* v)
+{
+    f32 ventus = v[PAR_HABITUS];
+
+    redde (0.8f + 1.4f * v[PAR_AETAS])
+        * (f32)sqrt((f64)ventus)
+        * _cogere((ventus - 0.05f) / 0.15f, 0.0f, 1.0f)
+        * v[PAR_COMA_LATITUDO];
+}
+
+/* radius coni comae (sine tapete) */
+interior f32
+_abietis_conus (
+    constans f32* v,
+             f32  altitudo)
+{
+    redde altitudo * _miscere(0.18f, 0.25f, v[PAR_APERTURA])
+        * (0.85f + 0.15f * v[PAR_AETAS]) * v[PAR_COMA_LATITUDO];
+}
+
+vacuum
+genitor_abies_mensurae (
+        constans GenitorPetitio* petitio,
+        GenitorConiferaMensurae* mensurae)
+{
+    constans f32* v;
+             f32  aetas;
+             f32  apertura;
+             f32  ventus;
+             f32  tapete;
+
+    si (!petitio || !mensurae)
+    {
+        redde;
+    }
+    v         = petitio->valores;
+    aetas     = v[PAR_AETAS];
+    apertura  = v[PAR_APERTURA];
+    ventus    = v[PAR_HABITUS];
+
+    mensurae->altitudo = (4.0f + 11.0f * (f32)pow((f64)aetas, 0.8))
+        * (1.0f - 0.12f * apertura) * v[PAR_ALTITUDO]
+        * _miscere(1.0f, 0.14f, (f32)pow((f64)ventus, 0.8));
+    mensurae->radius_trunci = (0.06f
+        + 0.26f * (f32)pow((f64)aetas, 1.2))
+        * (1.0f + 0.25f * apertura) * v[PAR_CRASSITUDO]
+        * _miscere(1.0f, 0.5f, ventus);
+    mensurae->coma_initium = mensurae->altitudo
+        * _miscere(0.10f + 0.38f * aetas, 0.04f + 0.04f * aetas,
+            apertura)
+        * _cogere(1.0f - 2.0f * ventus, 0.0f, 1.0f);
+    mensurae->coma_radius  = _abietis_conus(v, mensurae->altitudo);
+    tapete                 = _abietis_tapete(v);
+    si (tapete > mensurae->coma_radius)
+    {
+        mensurae->coma_radius = tapete;
+    }
 }
 
 vacuum
@@ -429,16 +532,15 @@ _opus_parare (
 }
 
 /* truncus: rectus, paulum curvus; pes sub humo. Apex trunci paulum
- * infra apicem arboris (acus eum tegunt). */
+ * infra apicem arboris (acus eum tegunt). Formam solam parat. */
 interior vacuum
-_truncum_struere (
+_truncum_parare (
                                 Opus* o,
                              Truncus* t,
     constans GenitorConiferaMensurae* mensurae,
                                  f32  curvatura)
 {
     f32 gyrus = _inter(&o->figura, 0.0f, 2.0f * PI_NUMERUS);
-    i32 k;
 
     memset(t, ZEPHYRUM, magnitudo(*t));
     t->pes      = stereometria_vector(0.0f, -0.3f, 0.0f);
@@ -452,6 +554,16 @@ _truncum_struere (
         * _inter(&o->figura, -1.0f, 1.0f);
     t->curva_b  = mensurae->altitudo * curvatura * 0.5f
         * _inter(&o->figura, -1.0f, 1.0f);
+}
+
+/* tubi trunci parati */
+interior vacuum
+_truncum_tubos (
+                Opus* o,
+    constans Truncus* t)
+{
+    i32 k;
+
     per (k = ZEPHYRUM; k < TRUNCI_PARTES; k++)
     {
         f32 p0 = (f32)k / (f32)TRUNCI_PARTES;
@@ -464,6 +576,17 @@ _truncum_struere (
             p1 * t->altitudo / TEXTURA_UNITATES,
             k == TRUNCI_PARTES - I);
     }
+}
+
+interior vacuum
+_truncum_struere (
+                                Opus* o,
+                             Truncus* t,
+    constans GenitorConiferaMensurae* mensurae,
+                                 f32  curvatura)
+{
+    _truncum_parare(o, t, mensurae, curvatura);
+    _truncum_tubos(o, t);
 }
 
 /* pars trunci (0 .. 1) in altitudine data */
@@ -706,6 +829,232 @@ _piceam_gignere (
     redde statua_structor_finire(o.structor);
 }
 
+/* angulus in [-pi, pi] */
+interior f32
+_angulum_involvere (
+    f32 angulus)
+{
+    f32 gyri = (f32)floor((f64)((angulus + PI_NUMERUS)
+        / (2.0f * PI_NUMERUS)));
+
+    redde angulus - gyri * 2.0f * PI_NUMERUS;
+}
+
+/* linea comae abietis: conus rectus acutus, imum paulum contractum */
+interior f32
+_linea_abietis (
+    f32 t)
+{
+    f32 imum = t < 0.10f ? 0.70f + 0.30f * t / 0.10f : 1.0f;
+
+    si (t >= 1.0f)
+    {
+        redde 0.0f;
+    }
+    redde imum * (f32)pow((f64)(1.0f - _cogere(t, 0.0f, 1.0f)), 1.05);
+}
+
+/*
+ * ABIES. Sine vento: conus rectus, ordines crebri et aequi, rami fere
+ * plani. VENTUS (ad +x flat) arborem premit: truncus eo inclinatur;
+ * supra altitudinem quam nix tegit rami in latere venti pereunt
+ * (stipites nudi manent) et in latere tuto longiores sunt
+ * ("vexillum"); infra eam TAPES ramorum longorum humi iacet; vento
+ * summo apex ipse nudus et mortuus est.
+ */
+interior Statua*
+_abietem_gignere (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+               constans f32* v = petitio->valores;
+    GenitorConiferaMensurae  mensurae;
+                       Opus  o;
+                    Truncus  t;
+                        f32  aetas     = v[PAR_AETAS];
+                        f32  apertura  = v[PAR_APERTURA];
+                        f32  ventus    = v[PAR_HABITUS];
+                        f32  tapete    = _abietis_tapete(v);
+                        f32  conus;
+                        f32  alta;
+                        f32  gyrus;
+                        f32  nudum;
+                        i32  ordines;
+                        i32  rami;
+                        i32  k;
+
+    genitor_abies_mensurae(petitio, &mensurae);
+    conus = _abietis_conus(v, mensurae.altitudo);
+    si (!_opus_parare(&o, petitio, &CORTEX_ABIETIS,
+        v[PAR_CORTEX] * (0.45f + 0.5f * aetas), ABIETIS_EXTERIORA,
+        ABIETIS_INTERIORA, piscina))
+    {
+        redde NIHIL;
+    }
+    _truncum_parare(&o, &t, &mensurae, 0.008f);
+    si (ventus > 0.0f)
+    {
+        t.latus_a     = stereometria_vector(1.0f, 0.0f, 0.0f);
+        t.latus_b     = stereometria_vector(0.0f, 0.0f, 1.0f);
+        t.inclinatio  = mensurae.altitudo * 0.30f * ventus;
+    }
+    _truncum_tubos(&o, &t);
+    si (mensurae.coma_initium > 0.3f)
+    {
+        _stipites_struere(&o, &t, mensurae.coma_initium,
+            (i32)((1.0f - apertura) * aetas * 9.0f + 0.5f));
+    }
+
+    alta     = mensurae.altitudo - mensurae.coma_initium;
+    ordines  = (i32)(alta * v[PAR_ORDINES]
+        / (0.36f + 0.26f * aetas) + 0.5f);
+    ordines  = ordines < IV ? IV
+        : (ordines > ORDINES_ABIETIS ? ORDINES_ABIETIS : ordines);
+    rami     = (i32)(v[PAR_RAMI] + 0.5f);
+    /* pars summa comae nuda (apex mortuus) */
+    nudum    = 0.30f * _cogere((ventus - 0.35f) / 0.65f, 0.0f, 1.0f);
+
+    /* nucleus obscurus: truncum intra comam tegit */
+    statua_structor_tubus(o.structor, o.folia_interiora,
+        _trunci_punctum(&t, _trunci_pars(&t,
+            mensurae.coma_initium + 0.04f * alta)),
+        conus * 0.45f * (1.0f - 0.7f * ventus),
+        _trunci_punctum(&t, _trunci_pars(&t,
+            mensurae.altitudo - (0.10f + nudum) * alta
+                - 0.5f * ventus * alta)), 0.0f, VI,
+        0.0f, 1.0f, VERUM);
+
+    gyrus = _inter(&o.figura, 0.0f, 2.0f * PI_NUMERUS);
+    per (k = ZEPHYRUM; k < ordines; k++)
+    {
+        f32 pars_comae = 0.95f
+            * ((f32)k + _inter(&o.figura, 0.0f, 0.25f))
+            / (f32)ordines;
+        f32 altum   = mensurae.coma_initium + pars_comae * alta;
+        f32 radius  = conus * _linea_abietis(pars_comae);
+        f32 versus  = gyrus + (f32)k * 0.9f;
+        /* rami fere plani; summi paulum ascendunt */
+        f32 elevatio = _miscere(-4.0f, 30.0f,
+            (f32)pow((f64)pars_comae, 0.9));
+        /* quantum ventus hunc ordinem tangit */
+        f32 expositus = ventus
+            * _cogere((altum - ABIETIS_TUTUM) / 0.8f, 0.0f, 1.0f);
+        i32 numerus  = pars_comae > 0.8f && rami > IV ? rami - I
+            : rami;
+        i32 r;
+
+        StereometriaVector origo = _trunci_punctum(&t,
+            _trunci_pars(&t, altum));
+
+        per (r = ZEPHYRUM; r < numerus; r++)
+        {
+            f32 nativus = versus
+                + (f32)r * 2.0f * PI_NUMERUS / (f32)numerus
+                + _inter(&o.figura, -0.15f, 0.15f);
+            /* ventus ramos in latus tutum (+x) flectit */
+            f32 a = _angulum_involvere(nativus)
+                * (1.0f - 0.75f * expositus);
+            f32 e = (elevatio + _inter(&o.figura, -4.0f, 4.0f))
+                * GRADUS_IN_RADIOS;
+            f32 planum = (f32)cos((f64)e);
+            f32 longa = radius / (planum < 0.5f ? 0.5f : planum)
+                * _inter(&o.figura, 0.88f, 1.08f)
+                * (1.0f + 1.3f * expositus)
+                + 0.5f * expositus;
+            f32 lata      = longa * 0.80f * v[PAR_FOLIA_DENSITAS];
+            b32 exterior  = ((k + r) & I) == ZEPHYRUM;
+
+            si (sors_f32(&o.figura) < 0.15f)
+            {
+                exterior = !exterior;
+            }
+            si (pars_comae > 1.0f - nudum)
+            {
+                perge;
+            }
+            /* in latere venti stipes nudus manet, non semper */
+            si (   (f32)cos((f64)nativus) < -0.3f
+                && sors_f32(&o.figura) < expositus)
+            {
+                statua_structor_tubus(o.structor, o.virgae, origo,
+                    0.022f, stereometria_addere(origo,
+                        stereometria_scalare(_directio(nativus, e),
+                            0.3f + 0.3f * radius)), 0.010f, III,
+                    0.0f, 1.0f, VERUM);
+            }
+            si (longa < 0.3f)
+            {
+                longa = 0.3f;
+            }
+            _frondem_struere(&o,
+                exterior ? o.folia_exteriora : o.folia_interiora,
+                origo, a, e, longa, lata < 0.3f ? 0.3f : lata,
+                (0.11f * longa + 0.06f) * v[PAR_FOLIA_DENSITAS],
+                0.0f);
+        }
+    }
+    /* tapes: ordines ramorum longorum sub nive, in latus tutum
+     * longiores */
+    si (tapete > 0.0f)
+    {
+        i32 strata = II + (i32)(ventus * 2.0f);
+        f32 summum = mensurae.altitudo * 0.7f < ABIETIS_TUTUM
+            ? mensurae.altitudo * 0.7f : ABIETIS_TUTUM;
+        i32 s;
+
+        per (s = ZEPHYRUM; s < strata; s++)
+        {
+            f32 pars     = (f32)s / (f32)strata;
+            f32 altum    = 0.12f + (summum - 0.12f) * pars;
+            i32 numerus  = rami * II;
+            i32 r;
+
+            StereometriaVector origo = _trunci_punctum(&t,
+                _trunci_pars(&t, altum));
+
+            per (r = ZEPHYRUM; r < numerus; r++)
+            {
+                f32 a = gyrus + (f32)s * 0.5f
+                    + (f32)r * 2.0f * PI_NUMERUS / (f32)numerus
+                    + _inter(&o.figura, -0.2f, 0.2f);
+                f32 e = (4.0f + 12.0f * pars
+                    + _inter(&o.figura, -3.0f, 3.0f))
+                    * GRADUS_IN_RADIOS;
+                f32 longa = tapete * (1.0f - 0.3f * pars)
+                    * (1.0f + 0.35f * ventus * (f32)cos((f64)a))
+                    * _inter(&o.figura, 0.85f, 1.1f);
+                f32 lata = longa * 0.60f * v[PAR_FOLIA_DENSITAS];
+
+                si (longa < 0.3f)
+                {
+                    longa = 0.3f;
+                }
+                _frondem_struere(&o,
+                    ((s + r) & I) == ZEPHYRUM ? o.folia_exteriora
+                        : o.folia_interiora,
+                    origo, a, e, longa, lata < 0.3f ? 0.3f : lata,
+                    (0.10f * longa + 0.08f) * v[PAR_FOLIA_DENSITAS],
+                    0.0f);
+            }
+        }
+    }
+    /* apex: conus acutus longus; vento summo nullus (truncus nudus) */
+    si (nudum <= 0.0f)
+    {
+        f32 basis = conus * 0.10f;
+
+        StereometriaVector summus = _trunci_punctum(&t, 1.0f);
+
+        statua_structor_tubus(o.structor, o.folia_exteriora,
+            _trunci_punctum(&t, _trunci_pars(&t,
+                mensurae.altitudo - 0.14f * alta)),
+            basis < 0.12f ? 0.12f : basis,
+            stereometria_vector(summus.x, mensurae.altitudo,
+                summus.z), 0.0f, V, 0.0f, 1.0f, VERUM);
+    }
+    redde statua_structor_finire(o.structor);
+}
+
 /* linea comae pinus: iuvenis conus, vetus ovum latum summo plano */
 interior f32
 _linea_pinus (
@@ -898,6 +1247,17 @@ genitor_picea (vacuum)
     };
 
     redde &PICEA;
+}
+
+constans Genitor*
+genitor_abies (vacuum)
+{
+    hic_manens constans Genitor ABIES = {
+        "abies", "balsam fir", PARAMETRA_ABIETIS, PARAMETRA,
+        _abietem_gignere, NIHIL, NIHIL, FALSUM
+    };
+
+    redde &ABIES;
 }
 
 constans Genitor*

@@ -1,0 +1,31 @@
+<interrogationes unitas="sonus_ambiens">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I play the ambient layers of sonus_loci in a game?
+    <responsum symbolum="sonus_ambiens_aperire">Fill a SonusAmbiensForma
+      (title, seed, volume, a function that finds a sound file by name),
+      call sonus_ambiens_initiare and sonus_ambiens_aperire once, then
+      sonus_ambiens_curare every frame with the season, the hour, the
+      milliseconds and a function that fills in the place. Close with
+      sonus_ambiens_claudere. When there is no sound device it says so
+      once and every later call does nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make an animal call from a place in the world?
+    <responsum symbolum="sonus_ambiens_clamare">Name the sound file in
+      forma.clamores, then call sonus_ambiens_clamare with its index, the
+      offset from listener to animal and the direction the listener
+      faces. It picks a random call from the file and sets loudness and
+      left-right position.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens when a sound file is missing?
+    <responsum symbolum="sonus_ambiens_circulum_legere">A looping layer
+      falls back to the generated sound of the same name; any name that
+      starts with "ventus" falls back to generated wind. Otherwise the
+      layer is silent. A missing call file means no calls.</responsum>
+  </interrogatio>
+
+</interrogationes>

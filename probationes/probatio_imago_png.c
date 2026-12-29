@@ -18,6 +18,7 @@
 
 #include "latina.h"
 #include "piscina.h"
+#include "chorda.h"
 #include "credo.h"
 #include "imago.h"
 #include "imago_png.h"
@@ -30,6 +31,18 @@
 /* ============================================================
  * Auxilia
  * ============================================================ */
+
+/* via in area sectionis (credo_area): cursus duo simul (sessiones,
+ * arbores duae) plagulas alterius non tangunt */
+interior constans character*
+_in_area (
+         CredoContextus* c,
+     constans character* titulus)
+{
+    redde chorda_ut_cstr(chorda_concatenare(chorda_ex_literis(
+        credo_area(c), c->piscina), chorda_ex_literis(titulus,
+        c->piscina), c->piscina), c->piscina);
+}
 
 interior Imago
 _imago_ficta (
@@ -384,7 +397,8 @@ _sectio_octava (
               ImagoFructus  reductus;
             CollatioRegula  regula;
            CollatioFructus  collatio;
-        constans character* via = "/tmp/probatio_imago_png.png";
+        constans character* via = _in_area(c,
+            "/probatio_imago_png.png");
 
         fons = _imago_ficta(piscina, XXXII, XVI, FALSUM);
 
@@ -434,8 +448,9 @@ _sectio_nona (
                 PngFructus  png;
                        i32  latitudo = I;
                        i32  altitudo = I;
-        constans character* via = "/tmp/probatio_imago_mensurae.png";
-                        i8  purgamentum[XVI];
+        constans character* via = _in_area(c,
+            "/probatio_imago_mensurae.png");
+                        i8 purgamentum[XVI];
 
         fons  = _imago_ficta(piscina, XXXII, XVI, FALSUM);
         png   = imago_png_scribere(&fons, via, piscina);

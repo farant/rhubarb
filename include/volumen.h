@@ -87,6 +87,12 @@ Scrinium*
 volumen_scrinium (
     Volumen* volumen);
 
+/* plagula migrationes fert quas codex hic nescit: a versione noviore
+ * scripta est. Aperiri tamen potuit; vocans iudicat */
+b32
+volumen_novius (
+    Volumen* volumen);
+
 /* VOLUMEN SCRATCH - status qui probationem non superstat.
  *
  * Plagula unica sub $TMPDIR (aliter /tmp; virgulae finales
@@ -200,6 +206,7 @@ b32
 volumen_transactionem_incipere (
     Volumen* volumen);
 
+/* FALSUM: transactio revoluta est, nova incipi potest */
 b32
 volumen_transactionem_committere (
     Volumen* volumen);
