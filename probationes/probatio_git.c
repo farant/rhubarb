@@ -1125,6 +1125,8 @@ _sectio_antecessio (
               ProcessusResultus  r;
                             b32  continet = FALSUM;
                             b32  oraculum;
+                 memoriae_index  usus_ante;
+                 memoriae_index  usus_mundi;
 
             argumenta[ZEPHYRUM] = "git";
             argumenta[I] = "merge-base";
@@ -1136,9 +1138,18 @@ _sectio_antecessio (
             CREDO_NECESSE(r.successus
                 && (r.codex_exitus == ZEPHYRUM || r.codex_exitus == I));
             oraculum = r.codex_exitus == ZEPHYRUM;
+            usus_ante   = piscina_summa_usus(piscina);
+            usus_mundi  = piscina_summa_usus(
+                m->repositorium->piscina);
             /* <tolera codex="CREDO_SUITA_MUTATA" (>idem: arena repositorii (parcum ...TA47) */
             CREDO_VERUM(git_continet(m->repositorium, shas[i], shas[j],
                 piscina, &continet));
+            /* ambulatio historiae nihil post se relinquit: olim quaeque
+             * lectio commissi in piscina vocantis manebat, et sectio
+             * cum historia ad tectum CCLVI MiB crevit (2026-12-29) */
+            CREDO_VERUM(piscina_summa_usus(piscina) == usus_ante);
+            CREDO_VERUM(piscina_summa_usus(
+                m->repositorium->piscina) == usus_mundi);
             si (continet != oraculum)
             {
                 imprimere("  continet(%s, %s) = %d, git %d\n", shas[i],
