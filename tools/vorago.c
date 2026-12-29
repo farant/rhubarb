@@ -1229,6 +1229,10 @@ _ludere (
         quadrorum_census_medium_praesentationis(&cursus->census),
         (longus)cursus->census.ms_maximum);
     vorago_tempora_claudere(&cursus->tempora);
+    si (cursus->tempora.tabula)
+    {
+        constitutio_destruere(cursus->tempora.tabula);
+    }
     (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
     redde cursus->fractum ? I : ZEPHYRUM;
 }

@@ -584,6 +584,8 @@ _forum_cingere (
         {
             f32 angulus = ((f32)k + 0.3f * (f32)ordo) * 2.0f * PI
                 / (f32)domus;
+            f32 latitudo = 5.2f + sors_f32(sors) * 1.0f;
+            f32 altitudo = 3.4f + sors_f32(sors) * 2.0f;
             Locus l;
 
             l.cosinus  = (f32)cos((f64)angulus);
@@ -591,8 +593,7 @@ _forum_cingere (
             l.x        = l.cosinus * radius;
             l.z        = l.sinus * radius;
             _domum_addere(s, &l, parietes[(k * III + ordo) % IV],
-                tecta[k % II], fenestra, 5.2f + sors_f32(sors) * 1.0f,
-                3.4f + sors_f32(sors) * 2.0f, 5.0f);
+                tecta[k % II], fenestra, latitudo, altitudo, 5.0f);
         }
     }
     redde statua_structor_finire(s);

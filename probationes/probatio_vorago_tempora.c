@@ -26,6 +26,18 @@ _aperire (
 }
 
 interior vacuum
+_claudere (
+    VoragoTempora* t)
+{
+    vorago_tempora_claudere(t);
+    si (t->tabula)
+    {
+        constitutio_destruere(t->tabula);
+        t->tabula = NIHIL;
+    }
+}
+
+interior vacuum
 _sectio_circuitus (
     CredoContextus* c)
 {
@@ -57,8 +69,8 @@ _sectio_circuitus (
     CREDO_VERUM(vorago_tempora_addere(&altera, I, 100u, VI, &servatum));
     CREDO_VERUM(servatum);
     CREDO_AEQUALIS_I32(altera.optima[I], 100u);
-    vorago_tempora_claudere(&altera);
-    vorago_tempora_claudere(&t);
+    _claudere(&altera);
+    _claudere(&t);
 
     CREDO_GRADUS("iterum aperta eadem tenet");
     CREDO_NECESSE(_aperire(c, &t, via, &n));
@@ -71,8 +83,8 @@ _sectio_circuitus (
     CREDO_GRADUS("campus extra seriem ignoratur");
     CREDO_FALSUM(vorago_tempora_addere(&t, vorago_campi_numerus(), I,
         VI, &servatum));
-    vorago_tempora_claudere(&t);
-    vorago_tempora_claudere(&t);
+    _claudere(&t);
+    _claudere(&t);
 }
 
 interior vacuum
@@ -90,7 +102,7 @@ _sectio_damni (
     CREDO_VERUM(vorago_tempora_addere(&t, ZEPHYRUM, 10u, I, NIHIL));
     CREDO_AEQUALIS_I32(filum_legere_totum(via, c->piscina).mensura,
         XIII);
-    vorago_tempora_claudere(&t);
+    _claudere(&t);
 }
 
 /* tempus sub campo alio factum optimum non est, victoriae manent */
@@ -118,12 +130,12 @@ _sectio_campi_mutati (
     index.summa     = id;
     index.tempus    = II;
     CREDO_VERUM(ludus_servatus_committere(t.s, grex, &index, NIHIL));
-    vorago_tempora_claudere(&t);
+    _claudere(&t);
     CREDO_NECESSE(_aperire(c, &t, via, &n));
     CREDO_AEQUALIS_I32(t.optima[I], ZEPHYRUM);
     CREDO_AEQUALIS_I32(t.victoriae[I], I);
     CREDO_VERUM(vorago_tempora_addere(&t, I, 9000u, III, NIHIL));
-    vorago_tempora_claudere(&t);
+    _claudere(&t);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

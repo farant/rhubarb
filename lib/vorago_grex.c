@@ -84,8 +84,10 @@ _consilium_capere (
         o->modus = o->modus == VORAGO_OVIS_PASCITUR
             ? VORAGO_OVIS_AMBULAT : VORAGO_OVIS_PASCITUR;
         o->morae = sors_intra(&g->sors, CLXXX) + LXXX;
-        _spectare(o, sors_f32(&g->sors) - 0.5f,
-            sors_f32(&g->sors) - 0.5f);
+        /* bis ducere in una vocatione ordinem compilatori relinquit */
+        x  = sors_f32(&g->sors) - 0.5f;
+        z  = sors_f32(&g->sors) - 0.5f;
+        _spectare(o, x, z);
     }
     d = campus->radius * MARGO_CAMPI;
     si (p.x * p.x + p.z * p.z > d * d && o->x * p.x + o->z * p.z > 0.0f)

@@ -131,3 +131,12 @@ the speed and the camera feel right has to be judged by hand.
 - A level lives in its own arena. Before that is freed the renderer must
   forget all models (`statua_pictrix_omnes_dimittere`), because it knows
   them by address.
+
+## 2026-12-29 sheep that walked differently per compiler
+
+- The sheepfold ended with three different hashes: clang one way, gcc
+  and Windows another. Two random draws stood in ONE call,
+  `f(sors_f32(s), sors_f32(s))`, and C does not say which argument is
+  worked out first. Each draw now has its own statement.
+- The pinned hashes were first only checked with clang (Linux and Mac),
+  which agree with each other. Always run gcc too before pinning.
