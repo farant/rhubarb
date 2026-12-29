@@ -465,6 +465,7 @@ declare -a SOURCE_FILES=(
     "lib/peculium.c"
     "lib/pecunia.c"
     "lib/pecunia_monetae.c"
+    "lib/pedisequi.c"
     "lib/pensa.c"
     "lib/persistentia_memoria.c"
     "lib/persistentia_nuntium.c"
