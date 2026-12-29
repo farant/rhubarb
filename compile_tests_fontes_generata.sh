@@ -267,6 +267,7 @@ declare -a SOURCE_FILES=(
     "lib/harena_conclave.c"
     "lib/harena_hypogeum.c"
     "lib/harena_mores.c"
+    "lib/harena_sedes.c"
     "lib/harmonia.c"
     "lib/herbarium.c"
     "lib/historia.c"

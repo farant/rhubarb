@@ -42,7 +42,8 @@ libraries are listed under `ludus` below.
 For a fight seen from above at an angle, read `harena`: one room, waves of
 slimes and sporelings, exact replays, and every combat number adjustable
 in the game. Start in `tools/harena.c`. With `-hypogeum` it is a
-dungeon crawl instead: generated floors with a key, a gate and stairs down.
+dungeon crawl instead, for one or two players: generated floors with a
+key, a gate, a hoist and stairs down.
 
 Short words used in the examples: `p` or `piscina` is a memory arena,
 `tabula` the table of settings, `ms` milliseconds since the last frame,
@@ -473,17 +474,19 @@ walker.
 The fight room: one hand-made room, a fixed camera from above at an angle,
 waves of slimes and sporelings, which turn from kind to dark. Seven
 characters can fight there. With the option `-hypogeum` the room is replaced by floors from
-`hypogeum`, which you explore and leave by the stairs down.
+`hypogeum`, which you explore and leave by the stairs down. There a second
+player can join by pressing Start on another gamepad.
 
 | Module | What it is for | Start with |
 |---|---|---|
 | `harena_conclave` | The room: its size and pillars. | `harena_conclave_incipere(&pugna, &mores, I, semen)` |
 | `harena_personae` | The characters you can play: name, model file, reach. | `harena_personam_invenire("golem")` |
 | `harena_pictura` | Draws the room, the figures, sparks and dust. | `harena_pictura_pingere(pictura, index, sp, &pugna, &prior, &mores, &visus, personae, pars, latitudo, altitudo)` |
-| `harena_hypogeum` | The rules of walking a generated floor: rooms, key, gate, stairs, sleeping creatures. | `harena_hypogeum_incipere(&h, &pugna, &mores, &incolarum, I, semen)` |
+| `harena_hypogeum` | The rules of walking a generated floor: rooms, key, gate, hoist, stairs, sleeping creatures, and what two players do together. | `harena_hypogeum_incipere(&h, &pugna, &mores, &incolarum, I, semen)` |
 | `harena_hypogeum_pictura` | Draws a generated floor; walls in front of the player sink. | `harena_picturam_locum_ponere(pictura, harena_hypogeum_locare, hp)` |
+| `harena_sedes` | Decides which gamepad belongs to which player. | `harena_sedes_accipere(&sedes, &notitia, VERUM)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
 | `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |
-| `harena_acta` | Records and replays the player's input. | `harena_acta_addere(&acta, &voluntas)` |
+| `harena_acta` | Records and replays the player's input. | `harena_acta_addere(&acta, voluntates)` |
 | `harena_fenestra` | The window and which key does what. | `harena_fenestra_aperire(&f, piscina, "Harena", latitudo, altitudo, FALSUM, VERUM)` |
 | `tools/harena` | The program: its options and loop. | `bin/harena -persona rabbit` |

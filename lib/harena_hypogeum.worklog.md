@@ -16,3 +16,19 @@
   on a floor that would be nearly every lone sporeling.
 - The key, gate and stairs put events into pugna's list (SANAT, IMPRIMIT,
   VICTORIA), so the existing sounds and effects play.
+
+## 2026-12-28 hoist and second player
+
+- The stairs down start under rubble. Touching the hoist, in the last room
+  beyond the gate, removes the rubble box the same way the gate goes: the
+  box is moved under the floor so the other box indices stay valid.
+- A second player is added to a running fight by hand-filling
+  `athletae[I]`. Creatures marked `duorum` in rooms already seen are
+  counted as beaten, or they would appear out of nowhere beside you.
+- `_coniungere` takes back only the outward part of a step, so at the
+  limit you can still walk around the other player and nobody is dragged.
+- Which gamepad is whose lives in `harena_sedes`, without any device, so it
+  is tested. A lone gamepad never becomes player 2 of its own player:
+  Start joins only when the first player already plays on something else.
+- Recordings of one player keep two axes; a second player adds two more
+  axes and `ictus_ii` etc. The reader tries both forms.

@@ -8,6 +8,7 @@
 
 #include "latina.h"
 #include "harena_personae.h"
+#include "harena_sedes.h"
 #include "ligamina.h"
 #include "piscina.h"
 #include "proscaenium.h"
@@ -36,6 +37,11 @@ nomen enumeratio {
 nomen structura {
     Proscaenium pro;
        Ligamina ligamina;
+       Ligamina secunda;         /* lusoris secundi; solum moderamen */
+    HarenaSedes sedes;
+            b32 socius_licet;    /* vocans: secundus accedere potest */
+            b32 accessit;        /* ab ultima lectione */
+            b32 abest;           /* moderamen eius modo seiunctum */
             b32 focus_amissus;   /* ab ultima lectione */
             b32 initus;          /* FALSUM: claves negleguntur */
 } HarenaFenestra;
@@ -56,10 +62,16 @@ b32
 harena_fenestra_curare (
     HarenaFenestra* f);
 
-/* in SCHIRMO: @dextrorsum et @sursum, -1 .. 1 */
+/* lusor secundus abit; moderamen eius iterum primi est */
+vacuum
+harena_fenestra_socium_dimittere (
+    HarenaFenestra* f);
+
+/* in SCHIRMO: @dextrorsum et @sursum, -1 .. 1. @lusor: 0 aut I */
 vacuum
 harena_fenestra_directio (
     constans HarenaFenestra* f,
+                        i32  lusor,
                         f32* dextrorsum,
                         f32* sursum);
 

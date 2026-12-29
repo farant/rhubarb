@@ -607,7 +607,12 @@ _meta_demissionis (
 {
     HarenaMurus m = harena_hypogeum_murus(h, index);
 
-    redde m.adest && _ultra(p, &m) == h->cubiculum ? 1.0f : 0.0f;
+    s32 ultra      = _ultra(p, &m);
+
+    /* cubicula sine persona NULLUM sunt, ut ultra muros externos */
+    redde m.adest && (ultra == h->cubiculum || (ultra
+        != HARENA_HYPOGEUM_NULLUM && ultra == h->cubiculum_socii))
+        ? 1.0f : 0.0f;
 }
 
 vacuum

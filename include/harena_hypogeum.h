@@ -13,14 +13,18 @@
  *
  * QUID MANEAT. Descendens vitam servat et HARENA_HYPOGEUM_REFECTIO
  * accipit; clavis solo suo servit. Qui cadit, a scala eiusdem soli
- * resurgit: cubicula visa, clavis, porta, trochlea manent, incolae iterum
- * distribuuntur.
+ * resurgit: cubicula visa, clavis, porta, trochlea manent, incolae
+ * iterum distribuuntur.
  *
  * PROFUNDITAS. Solum quodque inferius plures incolas habet: vide
  * harena_hypogeum_mores_profundi.
  *
  * Origo mundi in medio soli est: x = x soli - HYPOGEUM_COLUMNAE * VI.
  * Status copiari potest; eadem data eundem cursum dant.
+ *
+ * DUO: qui cecidit surgit cum alter secundas duas iuxta eum stat;
+ * longius quam HARENA_HYPOGEUM_DISTANTIA non discedunt (qui abit
+ * sistitur, nemo trahitur); uno in scala ambo descendunt.
  *
  * USUS:
  *   harena_hypogeum_incipere(&h, &pugna, &mores, &incolarum, I, semen);
@@ -44,6 +48,8 @@
 #define HARENA_HYPOGEUM_MURI       31      /* latera omnia craticulae */
 #define HARENA_HYPOGEUM_REFECTIO   II      /* vita descendenti data */
 #define HARENA_HYPOGEUM_TRANSITUS  36      /* gradus descensus */
+#define HARENA_HYPOGEUM_DISTANTIA  20.0f   /* duorum, maxima */
+#define HARENA_HYPOGEUM_LEVATIO    2.0f    /* secundae */
 #define HARENA_HYPOGEUM_NULLUM     (-1)
 
 nomen structura {
@@ -70,6 +76,8 @@ nomen structura {
                 s32 descensus;
                 b32 visa[HYPOGEUM_CUBICULA_MAXIMA];
                 s32 cubiculum;    /* lusoris primi; ultimum notum */
+                s32 cubiculum_socii;  /* secundi; NULLUM si abest */
+                f32 levatio;      /* secundae ex quo alter levatur */
                 b32 clavis;       /* capta */
                 b32 porta;        /* aperta */
                 i32 portae_capsa;
@@ -98,6 +106,14 @@ harena_hypogeum_incipere (
     constans HypogeumMores* incolarum,
                        i32  athletarum,
                        i64  semen);
+
+/* lusor secundus accedit (iuxta primum) aut abit */
+vacuum
+harena_hypogeum_socium_ponere (
+         HarenaHypogeum* h,
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+                    b32  adest);
 
 /* post casum: solum idem, incolae novi, vita plena */
 b32

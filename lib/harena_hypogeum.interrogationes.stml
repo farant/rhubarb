@@ -14,4 +14,13 @@
       floor from the third one sporeling to each room that already has that
       kind, up to the limits of hypogeum.h.</responsum>
   </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a second player join a dungeon floor?
+    <responsum symbolum="harena_hypogeum_socium_ponere" via="lib/harena_hypogeum.c">Call harena_hypogeum_socium_ponere with VERUM; the
+      second player appears beside the first. FALSUM takes them away. Two
+      players stay within HARENA_HYPOGEUM_DISTANTIA of each other, and one
+      who is down gets up when the other stands beside them for two
+      seconds.</responsum>
+  </interrogatio>
 </interrogationes>
