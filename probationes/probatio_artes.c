@@ -127,6 +127,22 @@ _sectio_praemium (
     CREDO_AEQUALIS_S32(artes_puncta(&a), (s32)ARTES_PUNCTA_SUMMA);
 }
 
+/* linea artium et linea arcus, ut in plagula iacent */
+interior b32
+_per_lineas (
+    constans Artes* a,
+             Artes* b)
+{
+    character linea[ARTES_LINEA_MAXIMA];
+    character arcus[ARTES_LINEA_MAXIMA];
+
+    artes_scribere(a, linea);
+    artes_arcum_scribere(a, arcus);
+    redde strlen(linea) < ARTES_LINEA_MAXIMA
+        && strlen(arcus) < ARTES_LINEA_MAXIMA
+        && artes_legere(b, linea) && artes_arcum_legere(b, arcus);
+}
+
 interior vacuum
 _sectio_servatae (
     CredoContextus* c)
@@ -165,9 +181,9 @@ _sectio_servatae (
     CREDO_GRADUS("linea eadem reddit; prava recusatur");
     CREDO_VERUM(artes_invenire(&a, ARTES_CONCURSUS_PILA));
     CREDO_FALSUM(artes_invenire(&a, ARTES_CONCURSUS_PILA));
-    artes_scribere(&a, linea);
-    CREDO_VERUM(artes_legere(&b, linea));
+    CREDO_VERUM(_per_lineas(&a, &b));
     CREDO_AEQUALIS_I32((i32)memcmp(&a, &b, magnitudo(a)), ZEPHYRUM);
+    artes_scribere(&a, linea);
     CREDO_FALSUM(artes_legere(&b, ""));
     CREDO_FALSUM(artes_legere(&b, "artes 2 10 0"));
     CREDO_FALSUM(artes_legere(&b, "artes 3 10 0 0 0 0"));
@@ -248,9 +264,18 @@ _sectio_arcus (
     CREDO_GRADUS("linea arcum et telum tenet, plenissima capit");
     artes_telum_mutare(&a, I, FALSUM);
     CREDO_AEQUALIS_I32(a.tela[I], (i32)TELUM_ARCUS);
-    artes_scribere(&a, linea);
-    CREDO_VERUM(artes_legere(&b, linea));
+    CREDO_VERUM(_per_lineas(&a, &b));
     CREDO_AEQUALIS_I32((i32)memcmp(&a, &b, magnitudo(a)), ZEPHYRUM);
+
+    CREDO_GRADUS("prima linea versionis secundae est; altera prava"
+        " nihil mutat");
+    artes_scribere(&a, linea);
+    CREDO_AEQUALIS_I32((i32)strncmp(linea, "artes 2 ", VIII), ZEPHYRUM);
+    CREDO_FALSUM(artes_arcum_legere(&b, ""));
+    CREDO_FALSUM(artes_arcum_legere(&b, "arcus 2 0 0"));
+    CREDO_FALSUM(artes_arcum_legere(&b, "arcus 1 1 0 0"));
+    CREDO_AEQUALIS_I32((i32)memcmp(&a, &b, magnitudo(a)), ZEPHYRUM);
+
     (vacuum)artes_initium_ponere(&a, (s32)ARTES_PUNCTA_SUMMA);
     a.merita   = (s32)ARTES_PUNCTA_SUMMA;
     a.inventa  = ((i32)I << (i32)ARTES_CONCURSUUM) - I;
@@ -264,9 +289,16 @@ _sectio_arcus (
         a.servatae[k].primum   = XV;
         a.servatae[k].alterum  = XV;
     }
-    artes_scribere(&a, linea);
-    CREDO_VERUM(strlen(linea) < ARTES_LINEA_MAXIMA);
-    CREDO_VERUM(artes_legere(&b, linea));
+    CREDO_VERUM(_per_lineas(&a, &b));
+    CREDO_AEQUALIS_I32((i32)memcmp(&a, &b, magnitudo(a)), ZEPHYRUM);
+
+    CREDO_GRADUS("linea versionis tertiae, quae arcum tenebat, legitur");
+    CREDO_VERUM(artes_legere(&b, "artes 3 1 3 5 16 0 16 1 2 0 0 0 0 0"
+        " 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 16 0 16 0 0 0 0 0 0 0 1 0"));
+    CREDO_AEQUALIS_I32(b.nodi[ZEPHYRUM], XVI);
+    CREDO_AEQUALIS_I32(b.nodi[ARTES_ARCUS(ZEPHYRUM)], XVI);
+    CREDO_AEQUALIS_I32(b.servatae[ZEPHYRUM].arci, XVI);
+    CREDO_AEQUALIS_I32(b.tela[ZEPHYRUM], (i32)TELUM_ARCUS);
 
     CREDO_GRADUS("linea ante arcum scripta: arbor arcus vacua");
     CREDO_VERUM(artes_legere(&b, "artes 2 1 3 5 16 0 16 1 2 0 0 0 0 0"

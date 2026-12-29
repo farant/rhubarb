@@ -5,9 +5,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* I: "puncta" una, X gratis, nulla adhuc parta; II: sine arcu */
-#define VERSIO          III
-#define VERSIO_SINE_ARCU II
+/* I: "puncta" una, X gratis, nulla adhuc parta. III: arcum in eadem linea
+ * tenebat, quod aedificationes priores legere non poterant; legitur
+ * adhuc, non iam scribitur */
+#define VERSIO          II
+#define VERSIO_CUM_ARCU III
+#define VERSIO_ARCUS    I
 #define VERSIO_PRIOR    I
 #define NODI_OMNES      (((i32)I << ARTES_NODI) - I)
 #define CONCURSUS_OMNES (((i32)I << (i32)ARTES_CONCURSUUM) - I)
@@ -467,6 +470,16 @@ artes_scribere (
         linea += sprintf(linea, " %u %u %u", a->servatae[k].nodi,
             a->servatae[k].primum, a->servatae[k].alterum);
     }
+}
+
+vacuum
+artes_arcum_scribere (
+    constans Artes* a,
+         character* linea)
+{
+    i32 k;
+
+    linea += sprintf(linea, "arcus %u", VERSIO_ARCUS);
     per (k = ZEPHYRUM; k < ARTES_LUSORES; k++)
     {
         linea += sprintf(linea, " %u", a->nodi[ARTES_ARCUS(k)]);
@@ -505,6 +518,62 @@ _numerum_legere (
     redde VERUM;
 }
 
+/* numeri post titulum et versionem; @a semiplena manere potest */
+interior b32
+_arcum_legere (
+                 Artes* a,
+    constans character* linea)
+{
+    i32 nodi;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < ARTES_LUSORES; k++)
+    {
+        si (!_numerum_legere(&linea, NODI_OMNES, &nodi))
+        {
+            redde FALSUM;
+        }
+        (vacuum)artes_ponere(a, ARTES_ARCUS(k), nodi);
+    }
+    per (k = ZEPHYRUM; k < ARTES_SERVATAE; k++)
+    {
+        si (!_numerum_legere(&linea, NODI_OMNES, &a->servatae[k].arci))
+        {
+            redde FALSUM;
+        }
+    }
+    per (k = ZEPHYRUM; k < ARTES_LUSORES; k++)
+    {
+        si (!_numerum_legere(&linea, (i32)TELA - I, &a->tela[k]))
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+b32
+artes_arcum_legere (
+                 Artes* a,
+    constans character* linea)
+{
+    Artes nova = *a;
+      i32 versio;
+
+    si (strncmp(linea, "arcus", V) != ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    linea += V;
+    si (   !_numerum_legere(&linea, VERSIO_ARCUS, &versio)
+        || versio == ZEPHYRUM || !_arcum_legere(&nova, linea))
+    {
+        redde FALSUM;
+    }
+    *a = nova;
+    redde VERUM;
+}
+
 b32
 artes_legere (
                  Artes* a,
@@ -514,7 +583,7 @@ artes_legere (
       i32 versio;
       i32 initium  = ARTES_PUNCTA;
       i32 merita   = ZEPHYRUM;
-      i32 nodi[ARTES_ARBORES];
+      i32 nodi[ARTES_LUSORES];
       i32 k;
 
     artes_incipere(&nova);
@@ -523,7 +592,7 @@ artes_legere (
         redde FALSUM;
     }
     linea += V;
-    si (   !_numerum_legere(&linea, VERSIO, &versio)
+    si (   !_numerum_legere(&linea, VERSIO_CUM_ARCU, &versio)
         || versio < VERSIO_PRIOR
         || !_numerum_legere(&linea, ARTES_PUNCTA_SUMMA, &initium)
         || (versio != VERSIO_PRIOR
@@ -570,31 +639,9 @@ artes_legere (
         }
         s->arci = ZEPHYRUM;
     }
-    per (k = ARTES_LUSORES; versio > VERSIO_SINE_ARCU
-        && k < ARTES_ARBORES; k++)
+    si (versio == VERSIO_CUM_ARCU && !_arcum_legere(&nova, linea))
     {
-        si (!_numerum_legere(&linea, NODI_OMNES, &nodi[k]))
-        {
-            redde FALSUM;
-        }
-        (vacuum)artes_ponere(&nova, k, nodi[k]);
-    }
-    per (k = ZEPHYRUM; versio > VERSIO_SINE_ARCU && k < ARTES_SERVATAE;
-        k++)
-    {
-        si (!_numerum_legere(&linea, NODI_OMNES,
-            &nova.servatae[k].arci))
-        {
-            redde FALSUM;
-        }
-    }
-    per (k = ZEPHYRUM; versio > VERSIO_SINE_ARCU && k < ARTES_LUSORES;
-        k++)
-    {
-        si (!_numerum_legere(&linea, (i32)TELA - I, &nova.tela[k]))
-        {
-            redde FALSUM;
-        }
+        redde FALSUM;
     }
     *a = nova;
     redde VERUM;
