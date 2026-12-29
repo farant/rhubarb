@@ -47,6 +47,35 @@
 #define RECESSUS          (-50.0f)  /* ducta vacua infra solum */
 #define LAPSUM            (-4.0f)
 #define GRADUS_RADIANTIS  0.01745329252f
+#define SORS_LUCERNAE     C
+#define SORS_PEGMATIS     CC
+#define SORS_MOLAE        CCC
+#define PULPITUM          4.0f      /* a medio cubiculi */
+#define PEGMATIS_LOCUS    1.75f     /* secundum z, iuxta pulpitum */
+#define TABULAE_MARGO     0.03f     /* corpus pulpitum non terit */
+#define TABULAE_IMUM      0.02f
+#define TABULAE_CRASSITUDO 0.1f
+#define PEGMATIS_VIS      6000.0f
+#define PEGMATIS_ASCENSUS 1.3f      /* metra per secundam */
+#define PEGMATIS_DESCENSUS 1.0f
+#define PEGMATIS_MORA     24u       /* gradus insessae */
+#define PEGMATIS_VACUI    90u
+#define PEGMATIS_FINIS    0.01f
+#define STANTIS_MARGO     0.1f
+#define INSESSAE_MARGO    0.15f     /* pes paulo extra tabulam */
+#define DONI_TEMPUS       30.0f
+#define MOLAE_PROPE       13.0f
+#define MOLAE_VIS         260.0f    /* N m */
+#define MOLAE_CELERITAS   0.9f      /* radiantes per secundam */
+#define MOLAE_ICTUS       8.0f
+#define MOLAE_GLANDIS     6.0f
+#define MOLAE_CITATA      3.5f      /* hinc ferit */
+#define MOLAE_MORA        XII
+#define MOLAE_DAMNUM      I
+#define MOLAE_IMPULSUS    8.0f
+#define MOLAE_SUMMUM      0.7f      /* qui altior est transilit */
+#define ATHLETAE_RADIUS   0.35f
+#define ATHLETAE_ALTITUDO 1.4f
 #define COLUMNA           3.0f      /* a medio cubiculi */
 
 interior StereometriaVector
@@ -286,12 +315,131 @@ _ducta_struere (
     }
 }
 
+/* tabula corporis paulo supra capsam est: solum non terit */
+interior vacuum
+_pegma_struere (
+    HarenaMachinae* m,
+     CorporaMundus* mundus,
+    HarenaHypogeum* h,
+               s32  cubiculum)
+{
+              HarenaPegma* g = &m->pegmata[m->pegmatum];
+    CorporaArticulusMores  mores;
+             CorporaSitus  situs = corpora_situs_identitas();
+                      f32  x;
+                      f32  z;
+                      f32  latus = h->solum.cubicula[cubiculum].varietas
+                          ? 1.0f : -1.0f;
+
+    memset(g, ZEPHYRUM, magnitudo(*g));
+    harena_hypogeum_medium(h, cubiculum, &x, &z);
+    g->cubiculum  = cubiculum;
+    g->x          = x + latus * PULPITUM;
+    g->z          = z - PEGMATIS_LOCUS;
+    g->donum_x    = x + latus * PULPITUM;
+    g->donum_z    = z - PULPITUM;
+    situs.positio  = _v(g->x, TABULAE_IMUM + TABULAE_CRASSITUDO * 0.5f,
+        g->z);
+    g->corpus      = corpora_addere(mundus, CORPORA_MOBILE, &situs);
+    si (!_formam_dare(mundus, g->corpus, _v(HARENA_PEGMATIS_LATUS * 0.5f
+        - TABULAE_MARGO, TABULAE_CRASSITUDO * 0.5f,
+        HARENA_PEGMATIS_LATUS * 0.5f - TABULAE_MARGO)))
+    {
+        (vacuum)corpora_tollere(mundus, g->corpus);
+        redde;
+    }
+    mores         = corpora_articulus_ordinarius(
+        CORPORA_ARTICULUS_SULCUS);
+    mores.b       = g->corpus;
+    mores.locus   = situs.positio;
+    mores.axis    = _v(0.0f, 1.0f, 0.0f);
+    g->articulus  = corpora_articulum_addere(mundus, &mores);
+    g->capsa      = g->articulus.generatio == ZEPHYRUM
+        ? HARENA_HYPOGEUM_CAPSAE
+        : harena_hypogeum_rem_addere(h, g->x, g->z,
+            HARENA_PEGMATIS_LATUS, HARENA_PEGMATIS_LATUS, 0.0f, FALSUM);
+    si (g->capsa == HARENA_HYPOGEUM_CAPSAE)
+    {
+        (vacuum)corpora_tollere(mundus, g->corpus);
+        redde;
+    }
+    m->pegmatum++;
+}
+
+/* qui in ipso stipite nasceretur iuxta nascitur: incolae in pugnam
+ * nondum venerunt */
+interior vacuum
+_stipitem_vacare (
+    HarenaHypogeum* h,
+               s32  cubiculum)
+{
+    s32 medium_x;
+    s32 medium_z;
+    s32 k;
+
+    hypogeum_medium(&h->solum, cubiculum, &medium_x, &medium_z);
+    per (k = ZEPHYRUM; k < h->incolae.numerus; k++)
+    {
+        HypogeumIncola* n = &h->incolae.incolae[k];
+
+        si (   n->cubiculum == cubiculum && n->x == medium_x
+            && n->z         == medium_z)
+        {
+            n->x += I;
+        }
+    }
+}
+
+interior vacuum
+_molam_struere (
+    HarenaMachinae* m,
+     CorporaMundus* mundus,
+    HarenaHypogeum* h,
+               s32  cubiculum)
+{
+               HarenaMola* r = &m->molae[m->molarum];
+    CorporaArticulusMores  mores;
+
+    memset(r, ZEPHYRUM, magnitudo(*r));
+    harena_hypogeum_medium(h, cubiculum, &r->x, &r->z);
+    r->cubiculum      = cubiculum;
+    r->signum         = _sors(h, SORS_MOLAE + (i32)cubiculum) % II
+        ? 1.0f : -1.0f;
+    r->situs = corpora_situs_identitas();
+    r->situs.positio = _v(r->x, HARENA_MOLAE_TRABIS_Y, r->z);
+    r->prior = r->situs;
+    r->corpus = corpora_addere(mundus, CORPORA_MOBILE, &r->situs);
+    si (!_formam_dare(mundus, r->corpus, _v(HARENA_MOLAE_TRABS,
+        HARENA_MOLAE_CRASSITUDO * 0.5f, HARENA_MOLAE_CRASSITUDO
+        * 0.5f)))
+    {
+        (vacuum)corpora_tollere(mundus, r->corpus);
+        redde;
+    }
+    mores         = corpora_articulus_ordinarius(
+        CORPORA_ARTICULUS_CARDO);
+    mores.b       = r->corpus;
+    mores.locus   = r->situs.positio;
+    mores.axis    = _v(0.0f, 1.0f, 0.0f);
+    r->articulus  = corpora_articulum_addere(mundus, &mores);
+    si (   r->articulus.generatio == ZEPHYRUM
+        || harena_hypogeum_rem_addere(h, r->x, r->z,
+            HARENA_MOLAE_STIPES, HARENA_MOLAE_STIPES,
+            HARENA_MOLAE_ALTITUDO, VERUM) == HARENA_HYPOGEUM_CAPSAE)
+    {
+        (vacuum)corpora_tollere(mundus, r->corpus);
+        redde;
+    }
+    _stipitem_vacare(h, cubiculum);
+    m->molarum++;
+}
+
 /* solum novum: corpora priora cum mundo abierunt */
 interior vacuum
 _struere (
-             HarenaMachinae* m,
-                        s32  partes,
-    constans HarenaHypogeum* h)
+    HarenaMachinae* m,
+               s32  partes,
+    HarenaHypogeum* h)
 {
     CorporaMundus* mundus = harena_dolia_mundus(h->corpora_doliorum);
               i32  k;
@@ -328,11 +476,28 @@ _struere (
         }
         /* duae ex adverso: ad columnas oppositas */
         harena_hypogeum_medium(h, (s32)k, &x, &z);
-        latus = _sors(h, C + k) % II ? 1.0f : -1.0f;
+        latus = _sors(h, SORS_LUCERNAE + k) % II ? 1.0f : -1.0f;
         _lucernam_struere(m, mundus, (s32)k, x - COLUMNA,
             z - latus * COLUMNA, 1.0f);
         _lucernam_struere(m, mundus, (s32)k, x + COLUMNA,
             z + latus * COLUMNA, -1.0f);
+    }
+    per (k = ZEPHYRUM; k < (i32)h->solum.cubiculorum; k++)
+    {
+        constans HypogeumCubiculum* c = &h->solum.cubicula[k];
+
+        si (   c->forma == HYPOGEUM_PULPITA
+            && m->pegmatum < HARENA_MACHINAE_PEGMATA
+            && (s32)_sors(h, SORS_PEGMATIS + k) < partes)
+        {
+            _pegma_struere(m, mundus, h, (s32)k);
+        }
+        si (   c->forma == HYPOGEUM_PONTES
+            && m->molarum < HARENA_MACHINAE_MOLAE
+            && (s32)_sors(h, SORS_MOLAE + C + k) < partes)
+        {
+            _molam_struere(m, mundus, h, (s32)k);
+        }
     }
     _ducta_struere(m, mundus);
 }
@@ -455,12 +620,395 @@ _sedes (
     redde vacua;
 }
 
-vacuum
-harena_machinae_ante (
-             HarenaMachinae* m,
-                        s32  partes,
+
+/* ==================================================
+ * Pegmata
+ * ================================================== */
+
+interior b32
+_in_tabula (
+    constans HarenaPegma* g,
+                     f32  x,
+                     f32  z,
+                     f32  radius)
+{
+    f32 latus = HARENA_PEGMATIS_LATUS * 0.5f + radius;
+
+    redde x > g->x - latus && x < g->x + latus
+        && z > g->z - latus && z < g->z + latus;
+}
+
+/* quid praeter tabulam corpus sustineat, non supra @y */
+interior f32
+_fulcrum (
+    constans HarenaHypogeum* h,
+                        i32  praeter,
+                        f32  x,
+                        f32  y,
+                        f32  z,
+                        f32  radius)
+{
+    f32 summum = -100.0f;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < h->capsarum; k++)
+    {
+        constans CollisioCapsa* c = &h->capsae[k];
+
+        si (   k != praeter && c->maximum[COLLISIO_Y] > summum
+            && c->maximum[COLLISIO_Y] <= y + STANTIS_MARGO
+            && x + radius > c->minimum[COLLISIO_X]
+            && x - radius < c->maximum[COLLISIO_X]
+            && z + radius > c->minimum[COLLISIO_Z]
+            && z - radius < c->maximum[COLLISIO_Z])
+        {
+            summum = c->maximum[COLLISIO_Y];
+        }
+    }
+    redde summum;
+}
+
+interior vacuum
+_ferre (
+       constans HarenaPegma* g,
+    constans HarenaHypogeum* h,
+                        f32  x,
+                        f32* y,
+                        f32  z,
+                        f32  vy,
+                        f32  radius)
+{
+    si (!_in_tabula(g, x, z, radius) || *y < g->prior - STANTIS_MARGO)
+    {
+        redde;
+    }
+    si (g->altitudo >= g->prior)
+    {
+        *y = *y < g->altitudo ? g->altitudo : *y;
+    }
+    alioquin si (vy <= 0.0f && *y < g->prior + STANTIS_MARGO * 0.5f)
+    {
+        f32 fulcrum = _fulcrum(h, g->capsa, x, *y, z, radius);
+
+        *y = fulcrum > g->altitudo ? fulcrum : g->altitudo;
+    }
+}
+
+interior b32
+_insessa (
+    constans HarenaPegma* g,
+          constans Pugna* pugna)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < pugna->athletarum; k++)
+    {
+        constans PugnaAthleta* a = &pugna->athletae[k];
+                          f32  d = a->y - g->altitudo;
+
+        si (   a->actus != PUGNA_IACET && _in_tabula(g, a->x, a->z,
+                INSESSAE_MARGO)
+            && d < STANTIS_MARGO && d > -STANTIS_MARGO)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+interior vacuum
+_donare (
+    HarenaPegma* g,
+          Pugna* pugna)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_DONA && !g->donatum; k++)
+    {
+        PugnaDonum* d = &pugna->dona[k];
+
+        si (!d->adest)
+        {
+            d->adest    = VERUM;
+            d->x        = g->donum_x;
+            d->y        = HARENA_PEGMATIS_SUMMUM;
+            d->z        = g->donum_z;
+            d->tempus   = DONI_TEMPUS;
+            g->donatum  = VERUM;
+        }
+    }
+}
+
+/* velocitas 0: tabula loco tenetur et dormit */
+interior vacuum
+_pegma_impellere (
+    constans HarenaPegma* g,
+           CorporaMundus* mundus,
+                     f32  velocitas)
+{
+    CorporaArticulusRegimen regimen;
+
+    memset(&regimen, ZEPHYRUM, magnitudo(regimen));
+    regimen.cum_finibus     = VERUM;
+    regimen.summum          = HARENA_PEGMATIS_SUMMUM;
+    regimen.vis_impulsoris  = PEGMATIS_VIS;
+    regimen.velocitas       = velocitas;
+    (vacuum)corpora_articulum_regere(mundus, g->articulus, &regimen);
+}
+
+/* tabula capsam suam et stantes movet, ante gradum eorum */
+interior vacuum
+_pegma_agere (
+    HarenaMachinae* m,
+       HarenaPegma* g,
+     CorporaMundus* mundus,
+    HarenaHypogeum* h,
+             Pugna* pugna)
+{
+    CorporaArticulusStatus status;
+                       b32 insessa;
+                       i32 k;
+
+    g->prior = g->altitudo;
+    si (corpora_articulum_legere(mundus, g->articulus, &status))
+    {
+        g->altitudo = status.cursus;
+    }
+    g->altitudo = g->altitudo < PEGMATIS_FINIS ? 0.0f : g->altitudo;
+    g->altitudo = g->altitudo > HARENA_PEGMATIS_SUMMUM - PEGMATIS_FINIS
+        ? HARENA_PEGMATIS_SUMMUM : g->altitudo;
+    si (g->altitudo != g->prior)
+    {
+        harena_hypogeum_rem_movere(h, g->capsa, g->altitudo);
+        per (k = ZEPHYRUM; k < pugna->athletarum; k++)
+        {
+            PugnaAthleta* a = &pugna->athletae[k];
+
+            _ferre(g, h, a->x, &a->y, a->z, a->vy, ATHLETAE_RADIUS);
+        }
+        per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+        {
+            PugnaCreatura* c = &pugna->creaturae[k];
+
+            si (c->adest && !c->aliena)
+            {
+                _ferre(g, h, c->x, &c->y, c->z, c->vy, c->scala * 0.5f);
+            }
+        }
+    }
+    insessa = _insessa(g, pugna);
+    si (   g->movetur && g->altitudo == (g->ascendit
+        ? HARENA_PEGMATIS_SUMMUM : 0.0f))
+    {
+        g->movetur  = FALSUM;
+        g->mora     = ZEPHYRUM;
+        _pegma_impellere(g, mundus, 0.0f);
+        _nuntiare(m, HARENA_MACHINAE_PEGMA_SISTIT,
+            _v(g->x, g->altitudo, g->z));
+    }
+    si (g->movetur)
+    {
+        redde;
+    }
+    /* infra: insessa tollitur; supra: vacua redit */
+    g->mora = insessa != g->ascendit ? g->mora + I : ZEPHYRUM;
+    si (g->mora >= (g->ascendit ? PEGMATIS_VACUI : PEGMATIS_MORA))
+    {
+        g->ascendit  = !g->ascendit;
+        g->movetur   = VERUM;
+        _pegma_impellere(g, mundus, g->ascendit ? PEGMATIS_ASCENSUS
+            : -PEGMATIS_DESCENSUS);
+        harena_dolia_agitare(h->corpora_doliorum);
+        si (g->ascendit)
+        {
+            _donare(g, pugna);
+        }
+        _nuntiare(m, HARENA_MACHINAE_PEGMA_MOVETUR,
+            _v(g->x, g->altitudo, g->z));
+    }
+}
+
+
+/* ==================================================
+ * Molae
+ * ================================================== */
+
+/* nemine prope frictio sola: trabs stat, mundus dormit */
+interior vacuum
+_molam_impellere (
+        constans HarenaMola* r,
+              CorporaMundus* mundus,
     constans HarenaHypogeum* h,
              constans Pugna* pugna)
+{
+    CorporaArticulusRegimen regimen;
+                        b32 prope = FALSUM;
+                        i32 k;
+
+    per (k = ZEPHYRUM; k < pugna->athletarum; k++)
+    {
+        f32 x = pugna->athletae[k].x - r->x;
+        f32 z = pugna->athletae[k].z - r->z;
+
+        prope = prope || x * x + z * z < MOLAE_PROPE * MOLAE_PROPE;
+    }
+    memset(&regimen, ZEPHYRUM, magnitudo(regimen));
+    regimen.vis_impulsoris  = MOLAE_VIS;
+    regimen.velocitas       = prope ? r->signum * MOLAE_CELERITAS
+        : 0.0f;
+    (vacuum)corpora_articulum_regere(mundus, r->articulus, &regimen);
+    si (prope)
+    {
+        harena_dolia_agitare(h->corpora_doliorum);
+    }
+}
+
+/* via qua corpus @radii e trabe exeat; FALSUM: non tangit */
+interior b32
+_trabe_tangitur (
+    constans HarenaMola* r,
+                    f32  x,
+                    f32  y,
+                    f32  z,
+                    f32  radius,
+                    f32* via_x,
+                    f32* via_z)
+{
+    StereometriaVector d = stereometria_quaternio_vertere(
+        r->situs.versio, _v(1.0f, 0.0f, 0.0f));
+                   f32 secus;
+                   f32 trans;
+                   f32 spatium = radius + HARENA_MOLAE_CRASSITUDO
+                       * 0.5f;
+
+    x      -= r->x;
+    z      -= r->z;
+    secus  = x * d.x + z * d.z;
+    trans  = z * d.x - x * d.z;
+    si (   y     >= MOLAE_SUMMUM || y < -STANTIS_MARGO
+        || secus >= HARENA_MOLAE_TRABS || secus <= -HARENA_MOLAE_TRABS
+        || trans >= spatium || trans <= -spatium)
+    {
+        redde FALSUM;
+    }
+    trans   = trans >= 0.0f ? spatium - trans : -spatium - trans;
+    *via_x  = -d.z * trans;
+    *via_z  = d.x * trans;
+    redde VERUM;
+}
+
+interior vacuum
+_molam_iactare (
+    HarenaMachinae* m,
+        HarenaMola* r,
+     CorporaMundus* mundus,
+               f32  x,
+               f32  z,
+               f32  ad_x,
+               f32  ad_z,
+               f32  celeritas)
+{
+    x        -= r->x;
+    z        -= r->z;
+    r->mora  = ZEPHYRUM;
+    (vacuum)corpora_velocitatem_ponere(mundus, r->corpus,
+        _v(0.0f, 0.0f, 0.0f), _v(0.0f, z * ad_x - x * ad_z > 0.0f
+        ? celeritas : -celeritas, 0.0f));
+    _nuntiare(m, HARENA_MACHINAE_MOLA_ICITUR, _v(r->x + x,
+        HARENA_MOLAE_TRABIS_Y, r->z + z));
+}
+
+/* punctum trabis proximum */
+interior vacuum
+_molae_punctum (
+    constans HarenaMola* r,
+                    f32  x,
+                    f32  z,
+                    f32* p_x,
+                    f32* p_z)
+{
+    StereometriaVector d = stereometria_quaternio_vertere(
+        r->situs.versio, _v(1.0f, 0.0f, 0.0f));
+                   f32 t = (x - r->x) * d.x + (z - r->z) * d.z;
+
+    t     = t > HARENA_MOLAE_TRABS ? HARENA_MOLAE_TRABS : t;
+    t     = t < -HARENA_MOLAE_TRABS ? -HARENA_MOLAE_TRABS : t;
+    *p_x  = r->x + d.x * t;
+    *p_z  = r->z + d.z * t;
+}
+
+/* quos trabs tangit, muris et hiatu coercentibus, loco pellit */
+interior vacuum
+_mola_pellere (
+         HarenaMachinae* m,
+             HarenaMola* r,
+          CorporaMundus* mundus,
+                  Pugna* pugna,
+    constans PugnaMores* mores)
+{
+    f32 celeritas = corpora_velocitas_angularis(mundus, r->corpus).y;
+    b32 citata = r->mora == ZEPHYRUM
+        && fabs((f64)celeritas) > (f64)MOLAE_CITATA;
+    b32 tetigit = FALSUM;
+    f32 via_x;
+    f32 via_z;
+    i32 k;
+
+    r->mora = r->mora ? r->mora - I : ZEPHYRUM;
+    si (!pugna->terra)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < pugna->athletarum; k++)
+    {
+        PugnaAthleta* a = &pugna->athletae[k];
+
+        si (_trabe_tangitur(r, a->x, a->y, a->z, ATHLETAE_RADIUS,
+            &via_x, &via_z))
+        {
+            (vacuum)pugna->terra->movere(pugna->terra->contextus, VERUM,
+                &a->x, &a->y, &a->z, ATHLETAE_RADIUS, ATHLETAE_ALTITUDO,
+                via_x, 0.0f, via_z);
+        }
+    }
+    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+    {
+        PugnaCreatura* c = &pugna->creaturae[k];
+
+        si (   !c->adest || c->aliena || c->motus == PUGNA_MORITUR
+            || !_trabe_tangitur(r, c->x, c->y, c->z, c->scala * 0.5f,
+                &via_x, &via_z))
+        {
+            perge;
+        }
+        si (citata)
+        {
+            f32 x = celeritas * (c->z - r->z);
+            f32 z = -celeritas * (c->x - r->x);
+            f32 l = (f32)sqrt((f64)(x * x + z * z));
+
+            pugna_creaturam_percutere(pugna, mores, k, MOLAE_DAMNUM,
+                l > 0.001f ? x / l : 0.0f, l > 0.001f ? z / l : 1.0f,
+                MOLAE_IMPULSUS);
+            tetigit = VERUM;
+        }
+        (vacuum)pugna->terra->movere(pugna->terra->contextus, FALSUM,
+            &c->x, &c->y, &c->z, c->scala * 0.5f, c->scala, via_x, 0.0f,
+            via_z);
+    }
+    si (tetigit)
+    {
+        r->mora = MOLAE_MORA;
+        _nuntiare(m, HARENA_MACHINAE_MOLA_FERIT, r->situs.positio);
+    }
+}
+
+vacuum
+harena_machinae_ante (
+    HarenaMachinae* m,
+               s32  partes,
+    HarenaHypogeum* h,
+             Pugna* pugna)
 {
     CorporaMundus* mundus;
               b32  adhuc[HARENA_MACHINAE_DUCTA];
@@ -471,17 +1019,28 @@ harena_machinae_ante (
     {
         m->valvarum    = ZEPHYRUM;
         m->lucernarum  = ZEPHYRUM;
+        m->pegmatum    = ZEPHYRUM;
+        m->molarum     = ZEPHYRUM;
         redde;
     }
+    m->eventuum = ZEPHYRUM;
     si (!harena_machinae_praesentes(m, h))
     {
         _struere(m, partes, h);
+    }
+    mundus = harena_dolia_mundus(h->corpora_doliorum);
+    per (k = ZEPHYRUM; k < m->pegmatum; k++)
+    {
+        _pegma_agere(m, &m->pegmata[k], mundus, h, pugna);
+    }
+    per (k = ZEPHYRUM; k < m->molarum; k++)
+    {
+        _molam_impellere(&m->molae[k], mundus, h, pugna);
     }
     si (m->valvarum == ZEPHYRUM && m->lucernarum == ZEPHYRUM)
     {
         redde;
     }
-    mundus = harena_dolia_mundus(h->corpora_doliorum);
     memset(adhuc, ZEPHYRUM, magnitudo(adhuc));
     per (k = ZEPHYRUM; k < pugna->athletarum; k++)
     {
@@ -959,6 +1518,20 @@ _vim_ferre (
                 d > 0.001f ? c / d : 1.0f, VERUM);
         }
     }
+    per (k = ZEPHYRUM; k < m->molarum; k++)
+    {
+        HarenaMola* r = &m->molae[k];
+               f32  p_x;
+               f32  p_z;
+
+        _molae_punctum(r, x, z, &p_x, &p_z);
+        si ((p_x - x) * (p_x - x) + (p_z - z) * (p_z - z)
+            < radius * radius)
+        {
+            _molam_iactare(m, r, mundus, p_x, p_z, p_x - x, p_z - z,
+                MOLAE_GLANDIS);
+        }
+    }
 }
 
 interior vacuum
@@ -1008,6 +1581,18 @@ _ictus_curare (
                     a->ictus + I == PUGNA_ICTUUM);
             }
         }
+        per (k = ZEPHYRUM; k < m->molarum; k++)
+        {
+            f32 x;
+            f32 z;
+
+            _molae_punctum(&m->molae[k], a->x, a->z, &x, &z);
+            si (_in_arcu(a, mores, x, z))
+            {
+                _molam_iactare(m, &m->molae[k], mundus, x, z, a->ante_x,
+                    a->ante_z, MOLAE_ICTUS);
+            }
+        }
     }
     per (k = ZEPHYRUM; k < pugna->eventuum; k++)
     {
@@ -1054,9 +1639,9 @@ harena_machinae_post (
     CorporaMundus* mundus;
               i32  k;
 
-    m->eventuum = ZEPHYRUM;
     si (!h->corpora_doliorum)
     {
+        m->eventuum = ZEPHYRUM;
         redde;
     }
     si (!harena_machinae_praesentes(m, h))
@@ -1111,7 +1696,15 @@ harena_machinae_post (
                 elementa);
         }
     }
-    si (m->valvarum || m->lucernarum)
+    per (k = ZEPHYRUM; k < m->molarum; k++)
+    {
+        HarenaMola* r = &m->molae[k];
+
+        r->prior = r->situs;
+        r->situs = corpora_situs(mundus, r->corpus);
+        _mola_pellere(m, r, mundus, pugna, mores);
+    }
+    si (m->valvarum || m->lucernarum || m->molarum)
     {
         i32 ante = m->eventuum;
 

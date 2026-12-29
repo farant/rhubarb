@@ -724,6 +724,43 @@ _capsam_tollere (
     _cellas_computare(h);
 }
 
+i32
+harena_hypogeum_rem_addere (
+    HarenaHypogeum* h,
+               f32  x,
+               f32  z,
+               f32  latitudo,
+               f32  profunditas,
+               f32  summum,
+               b32  fixa)
+{
+    i32 index;
+
+    si (h->capsarum >= HARENA_HYPOGEUM_CAPSAE)
+    {
+        redde HARENA_HYPOGEUM_CAPSAE;
+    }
+    index = _capsam_addere(h, x, z, latitudo, profunditas, SOLI_IMUM,
+        summum);
+    si (fixa)
+    {
+        _cellas_computare(h);
+    }
+    redde index;
+}
+
+vacuum
+harena_hypogeum_rem_movere (
+    HarenaHypogeum* h,
+               i32  index,
+               f32  summum)
+{
+    si (index < h->capsarum)
+    {
+        h->capsae[index].maximum[COLLISIO_Y] = summum;
+    }
+}
+
 /* murus continuus: pars lineae unius craticulae */
 nomen structura {
     b32 secundum_x;

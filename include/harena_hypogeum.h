@@ -328,6 +328,27 @@ harena_hypogeum_dolium_reponere (
                       i32  index,
     constans CorporaSitus* situs);
 
+/* res in solo stans, quam vocans regit (harena_machinae.h): capsa a
+ * solo fundata ad @summum, @fixa etiam viis automati obstat. Solum
+ * iterum structum eam perdit. Redde: index, aut HARENA_HYPOGEUM_CAPSAE
+ * si plenum est */
+i32
+harena_hypogeum_rem_addere (
+    HarenaHypogeum* h,
+               f32  x,
+               f32  z,
+               f32  latitudo,
+               f32  profunditas,
+               f32  summum,
+               b32  fixa);
+
+/* summum rei mutare; qui in ea stant vocanti curandi sunt */
+vacuum
+harena_hypogeum_rem_movere (
+    HarenaHypogeum* h,
+               i32  index,
+               f32  summum);
+
 /* cubiculum ad locum mundi, muris @margo ablatis; NULLUM licet */
 s32
 harena_hypogeum_cubiculum (

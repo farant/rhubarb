@@ -9,10 +9,20 @@
  * catenam rumpit: lucerna eo volat quo percussa est, in solo frangitur,
  * circa se laedit, dolia accendit, ignem relinquit.
  *
+ * PEGMATA iuxta pulpita altiora: qui in tabulam ascendit post moram
+ * brevem tollitur (SULCUS, impulsor); vacua redit. Primus qui eo venit
+ * cor in pulpito invenit. Creaturae quoque feruntur.
+ *
+ * MOLAE in mediis pontibus: trabs circa stipitem lente vertitur (CARDO,
+ * impulsor), et quos tangit loco pellit; transiliri potest. Ictus eam
+ * iactat: citata creaturas ferit, deinde ad velocitatem suam redit.
+ * Nemine prope stat.
+ *
  * Corpora in mundo doliorum (harena_dolia.h) habitant: muros eosdem
  * habent, et dolia valvaeque se pellunt. Athletae et creaturae ibi
  * capsulae DUCTAE sunt, solae quae prope machinam stant; a machinis non
- * moventur. Viae et collisiones ludi machinas nesciunt.
+ * moventur. Viae et collisiones ludi valvas et lucernas nesciunt;
+ * pegmata et stipites molarum capsae soli sunt.
  *
  * Clausae et quietae nihil constant: mundus dormit.
  *
@@ -40,6 +50,8 @@
 
 #define HARENA_MACHINAE_VALVAE    28
 #define HARENA_MACHINAE_LUCERNAE  XVI
+#define HARENA_MACHINAE_PEGMATA   VI
+#define HARENA_MACHINAE_MOLAE     VI
 #define HARENA_MACHINAE_DUCTA     18   /* athletae et creaturae prope */
 #define HARENA_MACHINAE_EVENTUS   XXIV
 
@@ -51,6 +63,13 @@
 #define HARENA_LUCERNAE_UNCUS     2.1f   /* altitudo */
 #define HARENA_LUCERNAE_BRACHIUM  1.0f   /* a medio columnae */
 #define HARENA_LUCERNAE_DIMIDIUM  0.2f
+#define HARENA_PEGMATIS_LATUS     1.5f
+#define HARENA_PEGMATIS_SUMMUM    1.5f   /* pulpiti altioris */
+#define HARENA_MOLAE_STIPES       0.5f   /* latus */
+#define HARENA_MOLAE_ALTITUDO     1.05f  /* stipitis */
+#define HARENA_MOLAE_TRABS        1.75f  /* dimidia longitudo */
+#define HARENA_MOLAE_TRABIS_Y     0.5f   /* medium */
+#define HARENA_MOLAE_CRASSITUDO   0.24f
 
 nomen enumeratio {
     HARENA_MACHINA_ABEST = ZEPHYRUM,
@@ -89,6 +108,35 @@ nomen structura {
                  CorporaSitus situs;
 } HarenaLucerna;
 
+nomen structura {
+             CorporaManubrium corpus;
+    CorporaArticulusManubrium articulus;
+                          i32 capsa;     /* in h->capsae */
+                          s32 cubiculum;
+                          f32 x;
+                          f32 z;
+                          f32 donum_x;   /* medium pulpiti */
+                          f32 donum_z;
+                          b32 ascendit;  /* quo impellatur */
+                          b32 movetur;
+                          b32 donatum;
+                          i32 mora;      /* gradus: insessa aut vacua */
+                          f32 prior;     /* altitudo tabulae */
+                          f32 altitudo;
+} HarenaPegma;
+
+nomen structura {
+             CorporaManubrium corpus;
+    CorporaArticulusManubrium articulus;
+                          s32 cubiculum;
+                          f32 x;
+                          f32 z;
+                          f32 signum;    /* quo vertatur */
+                          i32 mora;      /* gradus ad ictum alterum */
+                 CorporaSitus prior;
+                 CorporaSitus situs;
+} HarenaMola;
+
 nomen enumeratio {
     HARENA_MACHINAE_VALVA_APERITUR = ZEPHYRUM,
     HARENA_MACHINAE_VALVA_ICITUR,
@@ -96,7 +144,11 @@ nomen enumeratio {
     HARENA_MACHINAE_VALVA_AVELLITUR,
     HARENA_MACHINAE_LUCERNA_ICITUR,
     HARENA_MACHINAE_LUCERNA_SOLVITUR,
-    HARENA_MACHINAE_LUCERNA_FRANGITUR
+    HARENA_MACHINAE_LUCERNA_FRANGITUR,
+    HARENA_MACHINAE_PEGMA_MOVETUR,
+    HARENA_MACHINAE_PEGMA_SISTIT,
+    HARENA_MACHINAE_MOLA_ICITUR,
+    HARENA_MACHINAE_MOLA_FERIT           /* creaturam */
 } HarenaMachinaeEventusGenus;
 
 nomen structura {
@@ -118,6 +170,10 @@ nomen structura {
                       i32 valvarum;
             HarenaLucerna lucernae[HARENA_MACHINAE_LUCERNAE];
                       i32 lucernarum;
+              HarenaPegma pegmata[HARENA_MACHINAE_PEGMATA];
+                      i32 pegmatum;
+               HarenaMola molae[HARENA_MACHINAE_MOLAE];
+                      i32 molarum;
      HarenaMachinaeDuctum ducta[HARENA_MACHINAE_DUCTA];
     HarenaMachinaeEventus eventus[HARENA_MACHINAE_EVENTUS];
                       i32 eventuum;      /* gradus huius */
@@ -131,13 +187,14 @@ harena_machinae_creare (
     Piscina* piscina);
 
 /* ante harena_hypogeum_gradi. @partes: centesimae ostiorum quae valvas
- * habeant; 0: nec valvae nec lucernae */
+ * habeant, et pulpitorum pontiumque quae pegma aut molam; 0: nulla
+ * machina. Qui in pegmate stant hic feruntur */
 vacuum
 harena_machinae_ante (
              HarenaMachinae* m,
                         s32  partes,
-    constans HarenaHypogeum* h,
-             constans Pugna* pugna);
+             HarenaHypogeum* h,
+                      Pugna* pugna);
 
 /* post glandes, ante elementa. @priores: athletae ante gradum.
  * @missilia, @elementa: NIHIL licet */

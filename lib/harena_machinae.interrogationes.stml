@@ -34,4 +34,23 @@
       on the floor.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a dungeon lift carry a player up to a platform?
+    <responsum symbolum="HarenaPegma harena_machinae_ante">The board is a
+      body on a sliding joint with limits and a motor. harena_machinae_ante
+      copies its height into a collision box of the floor and moves whoever
+      stands on it by the same amount. A player who stays on it makes it
+      rise; left empty it goes down again. The first ride puts a heart on
+      the platform.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the turning mill on a dungeon bridge do?
+    <responsum symbolum="HarenaMola harena_machinae_post">Its beam turns
+      slowly while a player is near and shoves players and creatures that
+      it touches, also over an edge. It can be jumped over. A hit, an acorn
+      or a blast whirls it, and while it is fast it hurts creatures, never
+      players.</responsum>
+  </interrogatio>
+
 </interrogationes>
