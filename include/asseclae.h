@@ -102,4 +102,9 @@ asseclae_gradi (
         constans PugnaMores* pugna_mores,
                         f32  dt);
 
+/* pars actus peracta, 0..1 (saltus et reditus; aliter 0): pictori */
+f32
+asseclae_pars (
+    constans Assecla* assecla);
+
 #endif /* ASSECLAE_H */
