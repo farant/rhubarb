@@ -132,7 +132,7 @@ ambulator_visor_mores_oculi (
                 MundusLusorMores* lusoris)
 {
     f32 via       = _lenis(v->via);
-    f32 adductus  = _lenis(v->adductio) * via;
+    f32 adductus  = _lenis(v->adductus) * via;
     f32 versio    = _inter(1.0f, mores->versio, adductus);
 
     si (!(via > 0.0f))
