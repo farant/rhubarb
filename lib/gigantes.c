@@ -43,18 +43,18 @@ _mores_singulorum (
  * tribus duo */
 interior i32
 _vices (
-    constans Gigantes* gg)
+    constans Gigantes* grex)
 {
-    i32 vivi = gigantes_vivi(gg);
+    i32 vivi = gigantes_vivi(grex);
     i32 k;
 
     si (vivi != II)
     {
         redde vivi > II ? II : I;
     }
-    per (k = ZEPHYRUM; k < gg->numerus; k++)
+    per (k = ZEPHYRUM; k < grex->numerus; k++)
     {
-        si (_vivit(&gg->singuli[k]) && gg->singuli[k].gradus >= II)
+        si (_vivit(&grex->singuli[k]) && grex->singuli[k].gradus >= II)
         {
             redde II;
         }
@@ -65,19 +65,19 @@ _vices (
 /* corpora viva, nec volantia nec currentia, inter se pelluntur */
 interior vacuum
 _dirimere (
-               Gigantes* gg,
+               Gigantes* grex,
                   Pugna* p,
     constans GigasMores* m)
 {
     i32 j;
     i32 k;
 
-    per (j = ZEPHYRUM; j < gg->numerus; j++)
+    per (j = ZEPHYRUM; j < grex->numerus; j++)
     {
-        per (k = j + I; k < gg->numerus; k++)
+        per (k = j + I; k < grex->numerus; k++)
         {
-            PugnaCreatura* a    = &p->creaturae[gg->singuli[j].index];
-            PugnaCreatura* b    = &p->creaturae[gg->singuli[k].index];
+            PugnaCreatura* a    = &p->creaturae[grex->singuli[j].index];
+            PugnaCreatura* b    = &p->creaturae[grex->singuli[k].index];
                       f32  x    = b->x - a->x;
                       f32  z    = b->z - a->z;
                       f32  l    = (f32)sqrt((f64)(x * x + z * z));
@@ -85,10 +85,10 @@ _dirimere (
                       f32  a_y  = a->y;
                       f32  b_y  = b->y;
 
-            si (   d <= 0.0f || !_vivit(&gg->singuli[j])
-                || !_vivit(&gg->singuli[k])
-                || gg->singuli[j].altum > 0.0f
-                || gg->singuli[k].altum > 0.0f)
+            si (   d <= 0.0f || !_vivit(&grex->singuli[j])
+                || !_vivit(&grex->singuli[k])
+                || grex->singuli[j].altum > 0.0f
+                || grex->singuli[k].altum > 0.0f)
             {
                 perge;
             }
@@ -114,7 +114,7 @@ _dirimere (
 
 b32
 gigantes_ponere (
-               Gigantes* gg,
+               Gigantes* grex,
                   Pugna* pugna,
     constans PugnaMores* pugnae,
     constans GigasMores* mores,
@@ -127,7 +127,7 @@ gigantes_ponere (
     GigasMores m;
            i32 k;
 
-    memset(gg, ZEPHYRUM, magnitudo(*gg));
+    memset(grex, ZEPHYRUM, magnitudo(*grex));
     numerus = numerus < I ? I : (numerus > GIGANTES_MAXIMI
         ? GIGANTES_MAXIMI : numerus);
     m = _mores_singulorum(mores, numerus);
@@ -136,23 +136,23 @@ gigantes_ponere (
         f32 latus = ((f32)k - 0.5f * (f32)(numerus - I)) * INTERVALLUM
             * m.altitudo;
 
-        si (!gigas_ponere(&gg->singuli[k], pugna, pugnae, &m,
+        si (!gigas_ponere(&grex->singuli[k], pugna, pugnae, &m,
             x + ante_z * latus, z - ante_x * latus, ante_x, ante_z))
         {
-            gg->numerus = k;
-            gigantes_tollere(gg, pugna);
+            grex->numerus = k;
+            gigantes_tollere(grex, pugna);
             redde FALSUM;
         }
         /* alius alium petit, si duo ludunt */
-        gg->singuli[k].petitus = k % pugna->athletarum;
+        grex->singuli[k].petitus = k % pugna->athletarum;
     }
-    gg->numerus = numerus;
+    grex->numerus = numerus;
     redde VERUM;
 }
 
 vacuum
 gigantes_fines_ponere (
-    Gigantes* gg,
+    Gigantes* grex,
          f32  minimum_x,
          f32  maximum_x,
          f32  minimum_z,
@@ -160,77 +160,77 @@ gigantes_fines_ponere (
 {
     i32 k;
 
-    per (k = ZEPHYRUM; k < gg->numerus; k++)
+    per (k = ZEPHYRUM; k < grex->numerus; k++)
     {
-        gigas_fines_ponere(&gg->singuli[k], minimum_x, maximum_x,
+        gigas_fines_ponere(&grex->singuli[k], minimum_x, maximum_x,
             minimum_z, maximum_z);
     }
 }
 
 vacuum
 gigantes_visum_ponere (
-    Gigantes* gg,
+    Gigantes* grex,
          f32  visus,
          f32  finis)
 {
     i32 k;
 
-    per (k = ZEPHYRUM; k < gg->numerus; k++)
+    per (k = ZEPHYRUM; k < grex->numerus; k++)
     {
-        gg->singuli[k].visus        = visus;
-        gg->singuli[k].visus_finis  = finis;
+        grex->singuli[k].visus        = visus;
+        grex->singuli[k].visus_finis  = finis;
     }
 }
 
 vacuum
 gigantes_tollere (
-    Gigantes* gg,
+    Gigantes* grex,
        Pugna* pugna)
 {
     i32 k;
 
-    per (k = ZEPHYRUM; k < gg->numerus; k++)
+    per (k = ZEPHYRUM; k < grex->numerus; k++)
     {
-        gigas_tollere(&gg->singuli[k], pugna);
+        gigas_tollere(&grex->singuli[k], pugna);
     }
-    memset(gg, ZEPHYRUM, magnitudo(*gg));
+    memset(grex, ZEPHYRUM, magnitudo(*grex));
 }
 
 vacuum
 gigantes_curare (
-               Gigantes* gg,
+               Gigantes* grex,
                   Pugna* pugna,
     constans PugnaMores* pugnae,
     constans GigasMores* mores,
                     f32  dt)
 {
-    GigasMores m          = _mores_singulorum(mores, gg->numerus);
-           i32 vices      = _vices(gg);
+    GigasMores m          = _mores_singulorum(mores, grex->numerus);
+           i32 vices      = _vices(grex);
            i32 oppugnant  = ZEPHYRUM;
            b32 vigilat    = FALSUM;
            i32 j;
            i32 k;
 
-    gg->mora = gg->mora > dt ? gg->mora - dt : 0.0f;
-    per (k = ZEPHYRUM; k < gg->numerus; k++)
+    grex->mora = grex->mora > dt ? grex->mora - dt : 0.0f;
+    per (k = ZEPHYRUM; k < grex->numerus; k++)
     {
-        constans Gigas* g = &gg->singuli[k];
+        constans Gigas* g = &grex->singuli[k];
 
         oppugnant  += _vivit(g) && gigas_oppugnat(g) ? I : ZEPHYRUM;
         vigilat    = vigilat || g->actus == GIGAS_SURGIT;
     }
-    per (j = ZEPHYRUM; j < gg->numerus; j++)
+    per (j = ZEPHYRUM; j < grex->numerus; j++)
     {
         Gigas* g;
           b32  prius;
 
         /* qui primus eligit per gradum mutatur */
-        k      = (j + pugna->passus) % gg->numerus;
-        g      = &gg->singuli[k];
+        k      = (j + pugna->passus) % grex->numerus;
+        g      = &grex->singuli[k];
         prius  = gigas_oppugnat(g);
-        si (gg->numerus > I)
+        si (grex->numerus > I)
         {
-            g->cedit = oppugnant >= vices || gg->mora > 0.0f;
+            g->cedit = oppugnant >= vices || grex->mora > 0.0f;
             si (vigilat && g->actus == GIGAS_DORMIT)
             {
                 g->visus = 0.0f;
@@ -240,40 +240,40 @@ gigantes_curare (
         si (!prius && gigas_oppugnat(g))
         {
             oppugnant++;
-            gg->mora = MORA_VICIS;
+            grex->mora = MORA_VICIS;
         }
     }
-    si (gg->numerus > I)
+    si (grex->numerus > I)
     {
-        _dirimere(gg, pugna, &m);
+        _dirimere(grex, pugna, &m);
     }
 }
 
 b32
 gigantes_dormiunt (
-    constans Gigantes* gg)
+    constans Gigantes* grex)
 {
     i32 k;
 
-    per (k = ZEPHYRUM; k < gg->numerus; k++)
+    per (k = ZEPHYRUM; k < grex->numerus; k++)
     {
-        si (gg->singuli[k].actus != GIGAS_DORMIT)
+        si (grex->singuli[k].actus != GIGAS_DORMIT)
         {
             redde FALSUM;
         }
     }
-    redde gg->numerus > ZEPHYRUM;
+    redde grex->numerus > ZEPHYRUM;
 }
 
 b32
 gigantes_integri (
-    constans Gigantes* gg)
+    constans Gigantes* grex)
 {
     i32 k;
 
-    per (k = ZEPHYRUM; k < gg->numerus; k++)
+    per (k = ZEPHYRUM; k < grex->numerus; k++)
     {
-        si (gg->singuli[k].vita != gg->singuli[k].vita_summa)
+        si (grex->singuli[k].vita != grex->singuli[k].vita_summa)
         {
             redde FALSUM;
         }
@@ -283,39 +283,39 @@ gigantes_integri (
 
 i32
 gigantes_vivi (
-    constans Gigantes* gg)
+    constans Gigantes* grex)
 {
     i32 vivi = ZEPHYRUM;
     i32 k;
 
-    per (k = ZEPHYRUM; k < gg->numerus; k++)
+    per (k = ZEPHYRUM; k < grex->numerus; k++)
     {
-        vivi += _vivit(&gg->singuli[k]) ? I : ZEPHYRUM;
+        vivi += _vivit(&grex->singuli[k]) ? I : ZEPHYRUM;
     }
     redde vivi;
 }
 
 b32
 gigantes_victi (
-    constans Gigantes* gg)
+    constans Gigantes* grex)
 {
-    redde gg->numerus > ZEPHYRUM && gigantes_vivi(gg) == ZEPHYRUM;
+    redde grex->numerus > ZEPHYRUM && gigantes_vivi(grex) == ZEPHYRUM;
 }
 
 b32
 gigantes_ceciderunt (
-    constans Gigantes* gg)
+    constans Gigantes* grex)
 {
     i32 k;
 
-    per (k = ZEPHYRUM; k < gg->numerus; k++)
+    per (k = ZEPHYRUM; k < grex->numerus; k++)
     {
-        si (!gg->singuli[k].cecidit)
+        si (!grex->singuli[k].cecidit)
         {
             redde FALSUM;
         }
     }
-    redde gg->numerus > ZEPHYRUM;
+    redde grex->numerus > ZEPHYRUM;
 }
 
 
@@ -325,7 +325,7 @@ gigantes_ceciderunt (
 
 vacuum
 gigantes_incipere (
-               Gigantes* gg,
+               Gigantes* grex,
                   Pugna* pugna,
     constans PugnaMores* pugnae,
     constans GigasMores* mores,
@@ -335,47 +335,47 @@ gigantes_incipere (
 {
     f32 r = 0.70710678f;
 
-    memset(gg, ZEPHYRUM, magnitudo(*gg));
-    gigas_incipere(&gg->singuli[ZEPHYRUM], pugna, pugnae, mores,
+    memset(grex, ZEPHYRUM, magnitudo(*grex));
+    gigas_incipere(&grex->singuli[ZEPHYRUM], pugna, pugnae, mores,
         athletarum, semen);
-    gg->numerus = I;
+    grex->numerus = I;
     si (numerus < II)
     {
         redde;
     }
-    gigantes_tollere(gg, pugna);
+    gigantes_tollere(grex, pugna);
     /* series vacua est: locus semper datur */
-    (vacuum)gigantes_ponere(gg, pugna, pugnae, mores, numerus,
+    (vacuum)gigantes_ponere(grex, pugna, pugnae, mores, numerus,
         SEDES_BINI * GIGAS_SEDES_X, SEDES_BINI * GIGAS_SEDES_Z,
         -r * GIGAS_SEDES_X, -r * GIGAS_SEDES_Z);
-    gigantes_fines_ponere(gg, -GIGAS_LATITUDO * 0.5f,
+    gigantes_fines_ponere(grex, -GIGAS_LATITUDO * 0.5f,
         GIGAS_LATITUDO * 0.5f, -GIGAS_PROFUNDITAS * 0.5f,
         GIGAS_PROFUNDITAS * 0.5f);
 }
 
 vacuum
 gigantes_socium_ponere (
-               Gigantes* gg,
+               Gigantes* grex,
                   Pugna* pugna,
     constans PugnaMores* pugnae,
     constans GigasMores* mores,
                     b32  adest)
 {
-    GigasMores m           = _mores_singulorum(mores, gg->numerus);
+    GigasMores m           = _mores_singulorum(mores, grex->numerus);
            i32 athletarum  = pugna->athletarum;
            i32 k;
 
-    per (k = ZEPHYRUM; k < gg->numerus; k++)
+    per (k = ZEPHYRUM; k < grex->numerus; k++)
     {
         /* athletam primus addit; ceteris vita sola mutatur */
         pugna->athletarum = athletarum;
-        gigas_socium_ponere(&gg->singuli[k], pugna, pugnae, &m, adest);
+        gigas_socium_ponere(&grex->singuli[k], pugna, pugnae, &m, adest);
     }
 }
 
 vacuum
 gigantes_gradi (
-                 Gigantes* gg,
+                 Gigantes* grex,
                     Pugna* pugna,
       constans PugnaMores* pugnae,
       constans GigasMores* mores,
@@ -383,28 +383,28 @@ gigantes_gradi (
                       f32  dt)
 {
     pugna_gradi(pugna, pugnae, voluntates, dt);
-    gigantes_curare(gg, pugna, pugnae, mores, dt);
-    gigas_exitum_curare(&gg->singuli[ZEPHYRUM], pugna, pugnae,
-        gigantes_ceciderunt(gg), dt);
+    gigantes_curare(grex, pugna, pugnae, mores, dt);
+    gigas_exitum_curare(&grex->singuli[ZEPHYRUM], pugna, pugnae,
+        gigantes_ceciderunt(grex), dt);
 }
 
 i32
 gigantes_signatura (
-    constans Gigantes* gg)
+    constans Gigantes* grex)
 {
-    i32 summa = gigas_signatura(&gg->singuli[ZEPHYRUM]);
+    i32 summa = gigas_signatura(&grex->singuli[ZEPHYRUM]);
     i32 k;
 
-    per (k = I; k < gg->numerus; k++)
+    per (k = I; k < grex->numerus; k++)
     {
-        summa = (summa * 16777619u) ^ gigas_signatura(&gg->singuli[k]);
+        summa = (summa * 16777619u) ^ gigas_signatura(&grex->singuli[k]);
     }
     redde summa;
 }
 
 PugnaVoluntas
 gigantes_automaton (
-      constans Gigantes* gg,
+      constans Gigantes* grex,
          constans Pugna* pugna,
     constans GigasMores* mores,
                     i32  athleta)
@@ -416,9 +416,9 @@ gigantes_automaton (
                        b32  inventus  = FALSUM;
                        i32  k;
 
-    per (k = ZEPHYRUM; k < gg->numerus; k++)
+    per (k = ZEPHYRUM; k < grex->numerus; k++)
     {
-                constans Gigas* g = &gg->singuli[k];
+                constans Gigas* g = &grex->singuli[k];
         constans PugnaCreatura* c = &pugna->creaturae[g->index];
                            f32  x = c->x - a->x;
                            f32  z = c->z - a->z;
@@ -428,7 +428,7 @@ gigantes_automaton (
         {
             perge;
         }
-        si (   gg->numerus > I
+        si (   grex->numerus > I
             && gigas_automaton_vitat(g, pugna, mores, athleta, &v))
         {
             redde v;
@@ -441,5 +441,5 @@ gigantes_automaton (
             inventus  = VERUM;
         }
     }
-    redde gigas_automaton(&gg->singuli[electus], pugna, mores, athleta);
+    redde gigas_automaton(&grex->singuli[electus], pugna, mores, athleta);
 }
