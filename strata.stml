@@ -143,7 +143,7 @@
              utitur="terrenum"
              descriptio="ora antrorum in rupibus: ubi, ex semine, et qua forma"/>
     <familia titulus="mercator_pictura"
-             moduli="forma_locanda mercator_pictura merces_pictura asseclae_pictura" utitur="merces"
+             moduli="forma_locanda mercator_pictura merces_pictura asseclae_pictura praeda_pictura" utitur="merces"
              descriptio="mercator, focus, cista: res pictae quas ludi plures locant"/>
     <familia titulus="nidi" moduli="nidi"
              descriptio="ubi hostes mundi domi sint, ex semine"/>
@@ -172,6 +172,7 @@
     <familia titulus="corpora"
              descriptio="corpora rigida: formae et moles, arbor capsarum, tactus, mundus"
              moduli="corpora corpora_forma corpora_index corpora_solum
+                     corpora_quaterna_interna
                      corpora_solutor corpora_solutor_interna
                      corpora_tactus corpora_tactus_interna
                      corpora_vector_interna"/>
@@ -225,14 +226,15 @@
     <familia titulus="vorago"
              descriptio="ludus quartus: foramen in prato res devorat; ambulatorem et saltatorem nescit"
              moduli="vorago_acta vorago_campus vorago_dux vorago_fenestra
-                     vorago_ludus vorago_mores vorago_pictura"
+                     vorago_ludus vorago_mores vorago_oculus vorago_pictura
+                     vorago_sagitta"
              plagulae="tools/vorago.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_silva
                      ambulator_defectus ambulator_iussum ambulator_officina
                      ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda
-                     ambulator_pugna_pictura ambulator_pugna_sonus
+                     ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      genitor_index genitor_tabella"
              plagulae="tools/ambulator.c"/>
     <familia titulus="mundi_vestigia"

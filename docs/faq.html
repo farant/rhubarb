@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2358 questions in 611 units · quomodo 1309 · cur 318 · quid 332 · possumne 398 · quando 1</p>
+<p class="nota">2361 questions in 614 units · quomodo 1312 · cur 318 · quid 332 · possumne 398 · quando 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -225,6 +225,7 @@
 <li><a href="#gabc_visus">gabc_visus</a> <span class="nota">2</span></li>
 <li><a href="#genitor">genitor</a> <span class="nota">11</span></li>
 <li><a href="#genitor_scaena">genitor_scaena</a> <span class="nota">7</span></li>
+<li><a href="#gigantes">gigantes</a> <span class="nota">1</span></li>
 <li><a href="#gigas">gigas</a> <span class="nota">2</span></li>
 <li><a href="#gigas_pictura">gigas_pictura</a> <span class="nota">1</span></li>
 <li><a href="#gigas_sonus">gigas_sonus</a> <span class="nota">1</span></li>
@@ -624,7 +625,9 @@
 <li><a href="#vorago_fenestra">vorago_fenestra</a> <span class="nota">1</span></li>
 <li><a href="#vorago_ludus">vorago_ludus</a> <span class="nota">2</span></li>
 <li><a href="#vorago_mores">vorago_mores</a> <span class="nota">1</span></li>
+<li><a href="#vorago_oculus">vorago_oculus</a> <span class="nota">1</span></li>
 <li><a href="#vorago_pictura">vorago_pictura</a> <span class="nota">1</span></li>
+<li><a href="#vorago_sagitta">vorago_sagitta</a> <span class="nota">1</span></li>
 <li><a href="#widget">widget</a> <span class="nota">6</span></li>
 <li><a href="#windows_imago">windows_imago</a> <span class="nota">1</span></li>
 <li><a href="#xar">xar</a> <span class="nota">5</span></li>
@@ -3274,6 +3277,13 @@
 <div class="responsum">Each parameter has a spread next to its value. In the panel hold the left trigger and press left or right (keys [ and ]) to change it; the grove then draws every tree's value within value plus or minus spread, up to 16 distinct shapes, while the centre tree keeps the exact values. In code the spreads are GenitorScaenaRegula.dispersiones. The walker writes the current values, spreads, seed, season, the open world and the character's position to build/genitor/status.txt on every change, with a ready bin/genitor command line; bin/ambulator ... -genitor betula -resumere starts from that file again.<br><span class="nota">symbolum <code>GenitorScaenaRegula</code> <code>genitor_tabella_dispersionem_mutare</code> <code>genitor_tabella_scribere</code> <code>genitor_tabella_legere</code></span></div></li>
 <li id="genitor_scaena-7"><span class="status">quomodo</span>how do I keep a set of generator settings I like (a favourite) and use it in a preview world?
 <div class="responsum">In the parameter panel press A (Enter): the walker writes the current values, spreads and seed to genitores/TITULUS/electa/electum_NNN.stml (an electum element with par children; the season is not stored, the world gives it) and shows the name in a notice. The file name without .stml is the favourite's key; the titulus inside is only for display, so rename the title freely, or rename the file to a better key (lower case letters, digits, _ and - only). The project list shows every favourite; choosing one loads it into the panel. A recipe sheet names one with electum=&quot;KEY&quot; on a res (that exact thing: values and seed) or a sparsio (a population using the favourite's spreads); par children after it override single parameters, and the panel no longer changes that rule. A sheet that names a missing favourite is refused with its line number.<br><span class="nota">symbolum <code>GenitorElectum</code> <code>genitor_electa_servare</code> <code>genitor_electa_legere</code> <code>genitor_electa_enumerare</code> <code>genitor_scaena_plagula_legere</code> <code>genitor_tabella_statum_ponere</code></span></div></li>
+</ol>
+
+<h2 id="gigantes">gigantes</h2>
+<p class="nota"><a href="../include/gigantes.h"><code>include/gigantes.h</code></a> · <a href="../lib/gigantes.interrogationes.stml"><code>lib/gigantes.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="gigantes-1"><span class="status">quomodo</span>how do I put one, two or three trolls in a fight as one boss?
+<div class="responsum">gigantes_ponere with trux_mores_ordinarii and the number lays them asleep side by side; gigantes_fines_ponere says where the walls are. Each step call pugna_gradi, then gigantes_curare. gigantes_victi is true when the last one falls. They take turns: of two one attacks until either gets angry, of three at most two. With number 1 it is exactly the single boss of gigas.h.<br><span class="nota">symbolum <code>gigantes_ponere</code> <code>gigantes_curare</code> <code>gigantes_victi</code> · via <a href="../lib/harena_hypogeum.c"><code>lib/harena_hypogeum.c</code></a></span></div></li>
 </ol>
 
 <h2 id="gigas">gigas</h2>
@@ -8355,11 +8365,25 @@
 <div class="responsum">Take vorago_mores_ordinarii, change fauces.celeritas or fauces.incrementum, and give the struct to vorago_ludus_creare. The gravity and the camera are in the same struct.<br><span class="nota">symbolum <code>vorago_mores_ordinarii</code> <code>VoragoMores</code></span></div></li>
 </ol>
 
+<h2 id="vorago_oculus">vorago_oculus</h2>
+<p class="nota"><a href="../include/vorago_oculus.h"><code>include/vorago_oculus.h</code></a> · <a href="../lib/vorago_oculus.interrogationes.stml"><code>lib/vorago_oculus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_oculus-1"><span class="status">quomodo</span>how do I change the angle from which the meadow is seen?
+<div class="responsum">Change oculi_inclinatio (degrees downwards) or oculi_campus in VoragoMores. The picture and the arrow to the last things both take their camera from vorago_oculus.<br><span class="nota">symbolum <code>vorago_oculus</code> <code>VoragoMores</code></span></div></li>
+</ol>
+
 <h2 id="vorago_pictura">vorago_pictura</h2>
 <p class="nota"><a href="../include/vorago_pictura.h"><code>include/vorago_pictura.h</code></a> · <a href="../lib/vorago_pictura.interrogationes.stml"><code>lib/vorago_pictura.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
 <li id="vorago_pictura-1"><span class="status">cur</span>why is the grass cut at the edge of the hole?
 <div class="responsum">Ground and grass are marked perforabilis, and the renderer leaves out their pixels inside StatuaPictrixLux.puteus, in the shadow map too. The shaft is an ordinary model.<br><span class="nota">symbolum <code>vorago_pictura_creare</code></span></div></li>
+</ol>
+
+<h2 id="vorago_sagitta">vorago_sagitta</h2>
+<p class="nota"><a href="../include/vorago_sagitta.h"><code>include/vorago_sagitta.h</code></a> · <a href="../lib/vorago_sagitta.interrogationes.stml"><code>lib/vorago_sagitta.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_sagitta-1"><span class="status">quomodo</span>how does the player find the last things in the meadow?
+<div class="responsum">When no more than VoragoMores.sagittae_reliquae things are left and none of them is on the screen, an arrow at the edge points along the straight way from the hole to the nearest one. Set the number to 0 for no arrow.<br><span class="nota">symbolum <code>vorago_sagittam_quaerere</code> <code>VoragoMores</code></span></div></li>
 </ol>
 
 <h2 id="widget">widget</h2>

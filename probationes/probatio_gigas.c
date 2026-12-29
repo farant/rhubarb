@@ -74,27 +74,27 @@ _parare (
     PugnaCreatura* b;
 
     _incipere(c, I);
-    b                             = _corpus(c);
-    b->x                          = 0.0f;
-    b->z                          = -5.0f;
-    b->ante_x                     = 0.0f;
-    b->ante_z                     = 1.0f;
-    c->p.athletae[ZEPHYRUM].x     = 0.0f;
-    c->p.athletae[ZEPHYRUM].z     = -5.0f + distantia;
-    c->g.actus                    = actus;
-    c->g.tempus                   = 0.0f;
-    c->g.admonitio                = admonitio;
-    c->g.meta_x                   = 0.0f;
-    c->g.meta_z                   = -5.0f + distantia;
+    b                          = _corpus(c);
+    b->x                       = 0.0f;
+    b->z                       = -5.0f;
+    b->ante_x                  = 0.0f;
+    b->ante_z                  = 1.0f;
+    c->p.athletae[ZEPHYRUM].x  = 0.0f;
+    c->p.athletae[ZEPHYRUM].z  = -5.0f + distantia;
+    c->g.actus                 = actus;
+    c->g.tempus                = 0.0f;
+    c->g.admonitio             = admonitio;
+    c->g.meta_x                = 0.0f;
+    c->g.meta_z                = -5.0f + distantia;
 }
 
 interior vacuum
 _sectio_iactus (
     CredoContextus* contextus)
 {
-    Certamen c;
+        Certamen  c;
     PugnaAthleta* a = &c.p.athletae[ZEPHYRUM];
-         s32 vita;
+             s32  vita;
 
     (vacuum)contextus;
     CREDO_GRADUS("dormit, surgit, rugit; dum surgit laedi nequit");
@@ -128,10 +128,10 @@ interior vacuum
 _sectio_unda (
     CredoContextus* contextus)
 {
-    Certamen c;
+        Certamen  c;
     PugnaAthleta* a = &c.p.athletae[ZEPHYRUM];
-         s32 vita;
-         i32 k;
+             s32  vita;
+             i32  k;
 
     (vacuum)contextus;
     CREDO_GRADUS("unda stantem ferit, semel");
@@ -176,9 +176,9 @@ interior vacuum
 _sectio_verrere (
     CredoContextus* contextus)
 {
-    Certamen c;
+        Certamen  c;
     PugnaAthleta* a = &c.p.athletae[ZEPHYRUM];
-         s32 vita;
+             s32  vita;
 
     (vacuum)contextus;
     CREDO_GRADUS("bracchium frontem verrit, deinde respirat");
@@ -225,8 +225,8 @@ _sectio_vita (
 
     CREDO_GRADUS("ictus lusoris eum inveniunt");
     _parare(&c, GIGAS_HAERET, 9.0f, 2.2f);
-    c.p.athletae[ZEPHYRUM].ante_x  = 0.0f;
-    c.p.athletae[ZEPHYRUM].ante_z  = -1.0f;
+    c.p.athletae[ZEPHYRUM].ante_x = 0.0f;
+    c.p.athletae[ZEPHYRUM].ante_z = -1.0f;
     {
         PugnaVoluntas v[PUGNA_ATHLETAE];
                   i32 k;
@@ -351,12 +351,12 @@ interior vacuum
 _sectio_terra (
     CredoContextus* contextus)
 {
-         Certamen c;
-       PugnaTerra terra;
-    PugnaVoluntas v[PUGNA_ATHLETAE];
+         Certamen  c;
+       PugnaTerra  terra;
+    PugnaVoluntas  v[PUGNA_ATHLETAE];
      PugnaAthleta* a = &c.p.athletae[ZEPHYRUM];
-              i32 k;
-              i32 saxa = ZEPHYRUM;
+              i32  k;
+              i32  saxa = ZEPHYRUM;
 
     (vacuum)contextus;
     memset(v, ZEPHYRUM, magnitudo(v));
@@ -425,10 +425,10 @@ interior vacuum
 _sectio_cursus (
     CredoContextus* contextus)
 {
-        Certamen c;
-             i32 signaturae[II];
-             i32 k;
-             i32 n;
+         Certamen c;
+              i32 signaturae[II];
+              i32 k;
+              i32 n;
     PugnaVoluntas v[PUGNA_ATHLETAE];
 
     (vacuum)contextus;
@@ -454,7 +454,7 @@ interior vacuum
 _sectio_moles (
     CredoContextus* contextus)
 {
-     Certamen c;
+      Certamen c;
     GigasMores minor = gigas_mores_ordinarii();
     GigasMores maior;
 

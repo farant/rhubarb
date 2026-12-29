@@ -6,6 +6,7 @@
  */
 
 #include "corpora_solutor_interna.h"
+#include "corpora_quaterna_interna.h"
 #include "corpora_vector_interna.h"
 
 #include <math.h>
@@ -13,30 +14,36 @@
 
 #define BIS_PI              6.28318531f
 
+/* vector in quattuor numeris (quartus ZEPHYRUM), ut simul tractetur */
+nomen structura {
+    f32 e[IV];
+} Quadruplex;
+
 /* corpus dum movetur. Fixa unum commune habent, ducta suum cuique
  * iunctioni: impulsus ea non mutant */
 nomen structura {
-        StereometriaVector velocitas;
-        StereometriaVector angularis;
-        StereometriaVector motus;           /* ab initio gradus */
-        StereometriaVector rotatio;
-                       f32 moles_inversa;
-      StereometriaTernaria inversa;         /* in mundo */
-     StereometriaQuaternio versio;
+               Quadruplex velocitas;
+               Quadruplex angularis;
+               Quadruplex motus;          /* ab initio gradus */
+               Quadruplex rotatio;
+                      f32 moles_inversa;
+     StereometriaTernaria inversa;        /* in mundo */
+    StereometriaQuaternio versio;
 } Mobile;
 
 /* productum anchorae cum directione, et idem per inertiam inversam */
 nomen structura {
-    StereometriaVector a;
-    StereometriaVector b;
-    StereometriaVector a_mota;
-    StereometriaVector b_mota;
-                   f32 moles;
+    Quadruplex a;
+    Quadruplex b;
+    Quadruplex a_mota;
+    Quadruplex b_mota;
 } Ordo;
 
 nomen structura {
     Ordo normalis;
     Ordo tangentes[II];
+     f32 normalis_moles;
+     f32 tangentium_moles[II];
      f32 spatium;           /* initio gradus */
      f32 impulsus;
      f32 frictio[II];
@@ -47,19 +54,28 @@ nomen structura {
 } PunctumSoluti;
 
 nomen structura {
-                Mobile* a;
-                Mobile* b;
-    StereometriaVector  normalis;
-    StereometriaVector  tangentes[II];
-                   f32  frictio;
-                   f32  resultus;
-                   f32  resistentia;
-                   i32  punctorum;
-                   b32  durum;            /* alterum non MOBILE */
-         PunctumSoluti  puncta[CORPORA_TACTUS_PUNCTA_MAXIMA];
-    StereometriaVector  volutatio;
-  StereometriaTernaria  volutationis_moles;
+                  Mobile* a;
+                  Mobile* b;
+           PunctumSoluti* puncta;           /* contigua, ordine
+                                               vinculorum */
+              Quadruplex normalis;
+              Quadruplex tangentes[II];
+                     f32 frictio;
+                     f32 resultus;
+                     f32 resistentia;
+                     i32 punctorum;
+                     b32 durum;            /* alterum non MOBILE */
+      StereometriaVector volutatio;
+    StereometriaTernaria volutationis_moles;
 } Vinculum;
+
+/* velocitates vinculi dum solvitur */
+nomen structura {
+    Quaterna a;
+    Quaterna a_angularis;
+    Quaterna b;
+    Quaterna b_angularis;
+} Velocitates;
 
 /* elastrum lentum pro subgradu */
 nomen structura {
@@ -67,6 +83,26 @@ nomen structura {
     f32 moles;
     f32 impulsus;
 } Lentor;
+
+interior StereometriaVector
+_ex_quadruplici (
+    constans Quadruplex* q)
+{
+    redde _vector(q->e[ZEPHYRUM], q->e[I], q->e[II]);
+}
+
+interior Quadruplex
+_quadruplicare (
+    StereometriaVector v)
+{
+    Quadruplex q;
+
+    q.e[ZEPHYRUM]  = v.x;
+    q.e[I]         = v.y;
+    q.e[II]        = v.z;
+    q.e[III]       = 0.0f;
+    redde q;
+}
 
 interior StereometriaVector
 _applicare (
@@ -118,52 +154,94 @@ _tangentes_ponere (
     t[I] = _crux(n, t[ZEPHYRUM]);
 }
 
-interior vacuum
-_ordinem_parare (
-               Ordo* o,
-    constans Mobile* a,
-    constans Mobile* b,
- StereometriaVector  anchora_a,
- StereometriaVector  anchora_b,
- StereometriaVector  d)
-{
-    f32 k;
-
-    o->a       = _crux(anchora_a, d);
-    o->b       = _crux(anchora_b, d);
-    o->a_mota  = _applicare(&a->inversa, o->a);
-    o->b_mota  = _applicare(&b->inversa, o->b);
-    k          = a->moles_inversa + b->moles_inversa
-        + _productum(o->a, o->a_mota) + _productum(o->b, o->b_mota);
-    o->moles   = k > 0.0f ? 1.0f / k : 0.0f;
-}
-
+/* Redde: moles efficax secundum @d */
 interior f32
-_velocitas_relativa (
-         constans Ordo* o,
+_ordinem_parare (
+                  Ordo* o,
        constans Mobile* a,
        constans Mobile* b,
+    StereometriaVector  anchora_a,
+    StereometriaVector  anchora_b,
     StereometriaVector  d)
 {
-    redde _productum(d, _subtrahere(b->velocitas, a->velocitas))
-        + _productum(o->b, b->angularis)
-        - _productum(o->a, a->angularis);
+    StereometriaVector p       = _crux(anchora_a, d);
+    StereometriaVector q       = _crux(anchora_b, d);
+    StereometriaVector p_mota  = _applicare(&a->inversa, p);
+    StereometriaVector q_mota  = _applicare(&b->inversa, q);
+                   f32 k;
+
+    o->a       = _quadruplicare(p);
+    o->b       = _quadruplicare(q);
+    o->a_mota  = _quadruplicare(p_mota);
+    o->b_mota  = _quadruplicare(q_mota);
+    k          = a->moles_inversa + b->moles_inversa
+        + _productum(p, p_mota) + _productum(q, q_mota);
+    redde k > 0.0f ? 1.0f / k : 0.0f;
+}
+
+interior Velocitates
+_velocitates_legere (
+    constans Vinculum* u)
+{
+    Velocitates v;
+
+    v.a            = QUATERNA_LEGERE(u->a->velocitas.e);
+    v.a_angularis  = QUATERNA_LEGERE(u->a->angularis.e);
+    v.b            = QUATERNA_LEGERE(u->b->velocitas.e);
+    v.b_angularis  = QUATERNA_LEGERE(u->b->angularis.e);
+    redde v;
+}
+
+interior vacuum
+_velocitates_scribere (
+    constans Velocitates* v,
+                Vinculum* u)
+{
+    QUATERNA_SCRIBERE(u->a->velocitas.e, v->a);
+    QUATERNA_SCRIBERE(u->a->angularis.e, v->a_angularis);
+    QUATERNA_SCRIBERE(u->b->velocitas.e, v->b);
+    QUATERNA_SCRIBERE(u->b->angularis.e, v->b_angularis);
+}
+
+/* d . (b - a) + o->b . b_angularis - o->a . a_angularis */
+interior f32
+_relativa (
+    constans Ordo* o,
+         Quaterna  d,
+         Quaterna  a,
+         Quaterna  a_angularis,
+         Quaterna  b,
+         Quaterna  b_angularis)
+{
+         f32 s[IV];
+    Quaterna p = QUATERNA_MULTIPLICARE(d, QUATERNA_SUBTRAHERE(b, a));
+
+    QUATERNA_SCRIBERE(s, QUATERNA_SUMMAE(p,
+        QUATERNA_MULTIPLICARE(QUATERNA_LEGERE(o->b.e), b_angularis),
+        QUATERNA_MULTIPLICARE(QUATERNA_LEGERE(o->a.e), a_angularis),
+        p));
+    redde s[ZEPHYRUM] + s[I] - s[II];
 }
 
 interior vacuum
 _impellere (
-         constans Ordo* o,
-                Mobile* a,
-                Mobile* b,
-    StereometriaVector  d,
-                   f32  impulsus)
+    constans Ordo* o,
+      Velocitates* v,
+         Quaterna  d,
+              f32  moles_a,
+              f32  moles_b,
+              f32  impulsus)
 {
-    a->velocitas = _secundum(a->velocitas, d, -impulsus
-        * a->moles_inversa);
-    a->angularis = _secundum(a->angularis, o->a_mota, -impulsus);
-    b->velocitas = _secundum(b->velocitas, d, impulsus
-        * b->moles_inversa);
-    b->angularis = _secundum(b->angularis, o->b_mota, impulsus);
+    v->a = QUATERNA_ADDERE(v->a, QUATERNA_MULTIPLICARE(d,
+        QUATERNA_OMNIA(-impulsus * moles_a)));
+    v->a_angularis = QUATERNA_ADDERE(v->a_angularis,
+        QUATERNA_MULTIPLICARE(QUATERNA_LEGERE(o->a_mota.e),
+        QUATERNA_OMNIA(-impulsus)));
+    v->b = QUATERNA_ADDERE(v->b, QUATERNA_MULTIPLICARE(d,
+        QUATERNA_OMNIA(impulsus * moles_b)));
+    v->b_angularis = QUATERNA_ADDERE(v->b_angularis,
+        QUATERNA_MULTIPLICARE(QUATERNA_LEGERE(o->b_mota.e),
+        QUATERNA_OMNIA(impulsus)));
 }
 
 
@@ -179,8 +257,8 @@ _mobile_parare (
     StereometriaTernaria r;
 
     memset(q, ZEPHYRUM, magnitudo(*q));
-    q->velocitas  = c->velocitas;
-    q->angularis  = c->angularis;
+    q->velocitas  = _quadruplicare(c->velocitas);
+    q->angularis  = _quadruplicare(c->angularis);
     q->versio     = c->versio;
     si (c->genus != (i32)CORPORA_MOBILE)
     {
@@ -200,17 +278,21 @@ _vinculum_parare (
      constans CorporaCorpus* corpus_a,
      constans CorporaCorpus* corpus_b)
 {
-    i32 i;
-    i32 k;
+    StereometriaVector tangentes[II];
+           Velocitates v = _velocitates_legere(u);
+                   i32 i;
+                   i32 k;
 
-    u->normalis     = j->normalis;
+    u->normalis     = _quadruplicare(j->normalis);
     u->frictio      = j->frictio;
     u->resultus     = j->resultus;
     u->resistentia  = j->resistentia;
     u->punctorum    = j->punctorum;
     u->durum        = !(u->a->moles_inversa > 0.0f)
         || !(u->b->moles_inversa > 0.0f);
-    _tangentes_ponere(u->normalis, u->tangentes);
+    _tangentes_ponere(j->normalis, tangentes);
+    u->tangentes[ZEPHYRUM]  = _quadruplicare(tangentes[ZEPHYRUM]);
+    u->tangentes[I]         = _quadruplicare(tangentes[I]);
     per (i = ZEPHYRUM; i < u->punctorum; i++)
     {
         constans CorporaTactusStatus* p = &j->puncta[i];
@@ -220,22 +302,23 @@ _vinculum_parare (
 
         anchora_a = _subtrahere(p->locus, corpus_a->centrum);
         anchora_b = _subtrahere(p->locus, corpus_b->centrum);
-        _ordinem_parare(&s->normalis, u->a, u->b, anchora_a, anchora_b,
-            u->normalis);
+        s->normalis_moles = _ordinem_parare(&s->normalis, u->a, u->b,
+            anchora_a, anchora_b, j->normalis);
         per (k = ZEPHYRUM; k < II; k++)
         {
-            _ordinem_parare(&s->tangentes[k], u->a, u->b, anchora_a,
-                anchora_b, u->tangentes[k]);
+            s->tangentium_moles[k] = _ordinem_parare(&s->tangentes[k],
+                u->a, u->b, anchora_a, anchora_b, tangentes[k]);
             s->frictio[k] = _productum(p->impulsus_frictio,
-                u->tangentes[k]);
+                tangentes[k]);
         }
         s->spatium   = -p->profunditas;
         s->impulsus  = p->impulsus;
         s->maximus   = 0.0f;
         s->onus      = p->impulsus;
         s->summa     = 0.0f;
-        s->accessus  = _velocitas_relativa(&s->normalis, u->a, u->b,
-            u->normalis);
+        s->accessus  = _relativa(&s->normalis,
+            QUATERNA_LEGERE(u->normalis.e), v.a, v.a_angularis, v.b,
+            v.b_angularis);
     }
     u->volutatio = j->volutatio;
     si (u->resistentia > 0.0f)
@@ -269,7 +352,7 @@ _gyrare (
 {
           constans f32* e = c->inertia.e;
     StereometriaVector  w = _vertere(stereometria_quaternio_coniugare(
-        q->versio), q->angularis);
+        q->versio), _ex_quadruplici(&q->angularis));
     StereometriaVector l = _applicare(&c->inertia, w);
     StereometriaVector f = _scalare(_crux(w, l), h);
     StereometriaVector x;
@@ -296,31 +379,50 @@ _gyrare (
     w  = _subtrahere(w, _vector(_productum(f, _crux(y, z)) * d,
         _productum(x, _crux(f, z)) * d,
         _productum(x, _crux(y, f)) * d));
-    q->angularis = _vertere(q->versio, w);
+    q->angularis = _quadruplicare(_vertere(q->versio, w));
+}
+
+/* impulsus angularis: -@d in a, @d in b */
+interior vacuum
+_rotationem_impellere (
+              Vinculum* u,
+    StereometriaVector  d)
+{
+    u->a->angularis = _quadruplicare(_subtrahere(
+        _ex_quadruplici(&u->a->angularis),
+        _applicare(&u->a->inversa, d)));
+    u->b->angularis = _quadruplicare(_addere(
+        _ex_quadruplici(&u->b->angularis),
+        _applicare(&u->b->inversa, d)));
 }
 
 interior vacuum
 _impulsus_iterare (
     Vinculum* u)
 {
-    i32 i;
+    Velocitates v         = _velocitates_legere(u);
+       Quaterna normalis  = QUATERNA_LEGERE(u->normalis.e);
+       Quaterna prima     = QUATERNA_LEGERE(u->tangentes[ZEPHYRUM].e);
+       Quaterna altera    = QUATERNA_LEGERE(u->tangentes[I].e);
+            f32 moles_a   = u->a->moles_inversa;
+            f32 moles_b   = u->b->moles_inversa;
+            i32 i;
 
     per (i = ZEPHYRUM; i < u->punctorum; i++)
     {
-        PunctumSoluti* s = &u->puncta[i];
+        constans PunctumSoluti* s = &u->puncta[i];
 
-        _impellere(&s->normalis, u->a, u->b, u->normalis, s->impulsus);
-        _impellere(&s->tangentes[ZEPHYRUM], u->a, u->b,
-            u->tangentes[ZEPHYRUM], s->frictio[ZEPHYRUM]);
-        _impellere(&s->tangentes[I], u->a, u->b, u->tangentes[I],
+        _impellere(&s->normalis, &v, normalis, moles_a, moles_b,
+            s->impulsus);
+        _impellere(&s->tangentes[ZEPHYRUM], &v, prima, moles_a, moles_b,
+            s->frictio[ZEPHYRUM]);
+        _impellere(&s->tangentes[I], &v, altera, moles_a, moles_b,
             s->frictio[I]);
     }
+    _velocitates_scribere(&v, u);
     si (u->resistentia > 0.0f)
     {
-        u->a->angularis = _subtrahere(u->a->angularis,
-            _applicare(&u->a->inversa, u->volutatio));
-        u->b->angularis = _addere(u->b->angularis,
-            _applicare(&u->b->inversa, u->volutatio));
+        _rotationem_impellere(u, u->volutatio);
     }
 }
 
@@ -341,8 +443,9 @@ _volutationem_solvere (
         finis += u->puncta[i].onus;
     }
     finis *= u->resistentia;
-    d = _applicare(&u->volutationis_moles, _subtrahere(u->b->angularis,
-        u->a->angularis));
+    d = _applicare(&u->volutationis_moles, _subtrahere(
+        _ex_quadruplici(&u->b->angularis),
+        _ex_quadruplici(&u->a->angularis)));
     u->volutatio  = _subtrahere(vetus, d);
     quadratum     = _productum(u->volutatio, u->volutatio);
     si (quadratum > finis * finis)
@@ -350,11 +453,7 @@ _volutationem_solvere (
         u->volutatio = _scalare(u->volutatio, finis
             / (f32)sqrt((f64)quadratum));
     }
-    d                = _subtrahere(u->volutatio, vetus);
-    u->a->angularis  = _subtrahere(u->a->angularis,
-        _applicare(&u->a->inversa, d));
-    u->b->angularis  = _addere(u->b->angularis,
-        _applicare(&u->b->inversa, d));
+    _rotationem_impellere(u, _subtrahere(u->volutatio, vetus));
 }
 
 /* @lentor NIHIL: remissio, sine vi expellendi */
@@ -366,15 +465,23 @@ _vinculum_solvere (
                    f32  laxitas,
                    f32  expulsio)
 {
-                Mobile* a      = u->a;
-                Mobile* b      = u->b;
-    StereometriaVector  motus  = _subtrahere(b->motus, a->motus);
-                   i32  i;
+    Velocitates v;
+       Quaterna normalis   = QUATERNA_LEGERE(u->normalis.e);
+       Quaterna t_prima    = QUATERNA_LEGERE(u->tangentes[ZEPHYRUM].e);
+       Quaterna t_altera   = QUATERNA_LEGERE(u->tangentes[I].e);
+       Quaterna a_motus    = QUATERNA_LEGERE(u->a->motus.e);
+       Quaterna b_motus    = QUATERNA_LEGERE(u->b->motus.e);
+       Quaterna a_rotatio  = QUATERNA_LEGERE(u->a->rotatio.e);
+       Quaterna b_rotatio  = QUATERNA_LEGERE(u->b->rotatio.e);
+            f32 moles_a    = u->a->moles_inversa;
+            f32 moles_b    = u->b->moles_inversa;
+            i32 i;
 
     si (u->resistentia > 0.0f)
     {
         _volutationem_solvere(u);
     }
+    v = _velocitates_legere(u);
     per (i = ZEPHYRUM; i < u->punctorum; i++)
     {
         PunctumSoluti* s      = &u->puncta[i];
@@ -383,12 +490,12 @@ _vinculum_solvere (
                   f32  altera;
                   f32  quadratum;
 
-        prima = s->frictio[ZEPHYRUM] - s->tangentes[ZEPHYRUM].moles
-            * _velocitas_relativa(&s->tangentes[ZEPHYRUM], a, b,
-            u->tangentes[ZEPHYRUM]);
-        altera = s->frictio[I] - s->tangentes[I].moles
-            * _velocitas_relativa(&s->tangentes[I], a, b,
-            u->tangentes[I]);
+        prima = s->frictio[ZEPHYRUM] - s->tangentium_moles[ZEPHYRUM]
+            * _relativa(&s->tangentes[ZEPHYRUM], t_prima, v.a,
+            v.a_angularis, v.b, v.b_angularis);
+        altera = s->frictio[I] - s->tangentium_moles[I]
+            * _relativa(&s->tangentes[I], t_altera, v.a, v.a_angularis,
+            v.b, v.b_angularis);
         quadratum = prima * prima + altera * altera;
         si (quadratum > finis * finis)
         {
@@ -397,9 +504,9 @@ _vinculum_solvere (
             prima   *= pars;
             altera  *= pars;
         }
-        _impellere(&s->tangentes[ZEPHYRUM], a, b,
-            u->tangentes[ZEPHYRUM], prima - s->frictio[ZEPHYRUM]);
-        _impellere(&s->tangentes[I], a, b, u->tangentes[I],
+        _impellere(&s->tangentes[ZEPHYRUM], &v, t_prima, moles_a,
+            moles_b, prima - s->frictio[ZEPHYRUM]);
+        _impellere(&s->tangentes[I], &v, t_altera, moles_a, moles_b,
             altera - s->frictio[I]);
         s->frictio[ZEPHYRUM]  = prima;
         s->frictio[I]         = altera;
@@ -407,15 +514,21 @@ _vinculum_solvere (
     per (i = ZEPHYRUM; i < u->punctorum; i++)
     {
         PunctumSoluti* s = &u->puncta[i];
+                  f32  motus[IV];
                   f32  spatium;
                   f32  impulsus;
                   f32  expellens  = 0.0f;
                   f32  moles      = 1.0f;
                   f32  remissio   = 0.0f;
 
-        spatium = s->spatium + _productum(u->normalis, motus)
-            + _productum(s->normalis.b, b->rotatio)
-            - _productum(s->normalis.a, a->rotatio);
+        QUATERNA_SCRIBERE(motus, QUATERNA_SUMMAE(
+            QUATERNA_MULTIPLICARE(normalis,
+            QUATERNA_SUBTRAHERE(b_motus, a_motus)),
+            QUATERNA_MULTIPLICARE(QUATERNA_LEGERE(s->normalis.b.e),
+            b_rotatio),
+            QUATERNA_MULTIPLICARE(QUATERNA_LEGERE(s->normalis.a.e),
+            a_rotatio), a_rotatio));
+        spatium = s->spatium + motus[ZEPHYRUM] + motus[I] - motus[II];
         si (spatium > 0.0f)
         {
             /* nondum tangunt: tantum accedere licet */
@@ -429,12 +542,12 @@ _vinculum_solvere (
             moles      = lentor->moles;
             remissio   = lentor->impulsus;
         }
-        impulsus = s->impulsus - s->normalis.moles * moles
-            * (_velocitas_relativa(&s->normalis, a, b, u->normalis)
-            + expellens) - remissio * s->impulsus;
+        impulsus = s->impulsus - s->normalis_moles * moles
+            * (_relativa(&s->normalis, normalis, v.a, v.a_angularis,
+            v.b, v.b_angularis) + expellens) - remissio * s->impulsus;
         impulsus    = impulsus > 0.0f ? impulsus : 0.0f;
         s->maximus  = impulsus > s->maximus ? impulsus : s->maximus;
-        _impellere(&s->normalis, a, b, u->normalis,
+        _impellere(&s->normalis, &v, normalis, moles_a, moles_b,
             impulsus - s->impulsus);
         /* elastrum lentum partem impulsus remittit: frictioni
          * redditur, aliter corpora in clivo celerius laberentur */
@@ -446,6 +559,7 @@ _vinculum_solvere (
             s->summa += impulsus;
         }
     }
+    _velocitates_scribere(&v, u);
 }
 
 interior vacuum
@@ -453,7 +567,9 @@ _resultum_solvere (
     Vinculum* u,
          f32  limen)
 {
-    i32 i;
+    Velocitates v         = _velocitates_legere(u);
+       Quaterna normalis  = QUATERNA_LEGERE(u->normalis.e);
+            i32 i;
 
     per (i = ZEPHYRUM; i < u->punctorum; i++)
     {
@@ -464,28 +580,31 @@ _resultum_solvere (
         {
             perge;
         }
-        impulsus = s->impulsus - s->normalis.moles
-            * (_velocitas_relativa(&s->normalis, u->a, u->b,
-            u->normalis) + u->resultus * s->accessus);
+        impulsus = s->impulsus - s->normalis_moles
+            * (_relativa(&s->normalis, normalis, v.a, v.a_angularis,
+            v.b, v.b_angularis) + u->resultus * s->accessus);
         impulsus    = impulsus > 0.0f ? impulsus : 0.0f;
         s->maximus  = impulsus > s->maximus ? impulsus : s->maximus;
-        _impellere(&s->normalis, u->a, u->b, u->normalis,
-            impulsus - s->impulsus);
+        _impellere(&s->normalis, &v, normalis, u->a->moles_inversa,
+            u->b->moles_inversa, impulsus - s->impulsus);
         s->summa     += impulsus - s->impulsus;
         s->impulsus  = impulsus;
     }
+    _velocitates_scribere(&v, u);
 }
 
 interior vacuum
 _artare (
-    StereometriaVector* v,
-                   f32  maxima)
+    Quadruplex* q,
+           f32  maxima)
 {
-    f32 quadratum = _productum(*v, *v);
+    StereometriaVector v          = _ex_quadruplici(q);
+                   f32 quadratum  = _productum(v, v);
 
     si (quadratum > maxima * maxima)
     {
-        *v = _scalare(*v, maxima / (f32)sqrt((f64)quadratum));
+        *q = _quadruplicare(_scalare(v, maxima
+            / (f32)sqrt((f64)quadratum)));
     }
 }
 
@@ -504,7 +623,9 @@ corpora_solutor_magnitudo (
         + (memoriae_index)iunctionum * magnitudo(CorporaImpulsus)
         + ((memoriae_index)corporum + (memoriae_index)iunctionum + I)
         * magnitudo(Mobile)
-        + (memoriae_index)iunctionum * magnitudo(Vinculum) + XVI;
+        + (memoriae_index)iunctionum * (magnitudo(Vinculum)
+        + CORPORA_TACTUS_PUNCTA_MAXIMA * magnitudo(PunctumSoluti))
+        + XVI;
 }
 
 CorporaExitus
@@ -517,6 +638,7 @@ corpora_solutor_solvere (
                    Mobile* mobilia;
                    Mobile* liberum;
                  Vinculum* vincula;
+            PunctumSoluti* puncta;
            memoriae_index  sedes;
                    Lentor  lentor;
                    Lentor  lentor_duri;
@@ -528,8 +650,11 @@ corpora_solutor_solvere (
                       i32  k;
 
     /* vincula prima, quia indices tenent */
-    vincula = (Vinculum*)memoria;
-    sedes = (memoriae_index)pars->iunctionum * magnitudo(Vinculum);
+    vincula  = (Vinculum*)memoria;
+    sedes    = (memoriae_index)pars->iunctionum * magnitudo(Vinculum);
+    puncta   = (PunctumSoluti*)(vacuum*)((character*)memoria + sedes);
+    sedes += (memoriae_index)pars->iunctionum
+        * CORPORA_TACTUS_PUNCTA_MAXIMA * magnitudo(PunctumSoluti);
     mobilia = (Mobile*)(vacuum*)((character*)memoria + sedes);
     numerus_mobilium = pars->corporum + pars->iunctionum + I;
     sedes += (memoriae_index)numerus_mobilium * magnitudo(Mobile);
@@ -573,8 +698,8 @@ corpora_solutor_solvere (
             {
                 liberum++;
                 memset(liberum, ZEPHYRUM, magnitudo(*liberum));
-                liberum->velocitas = _scalare(j->normalis,
-                    j->celeritas);
+                liberum->velocitas = _quadruplicare(_scalare(
+                    j->normalis, j->celeritas));
                 m[ZEPHYRUM] = liberum;
             }
         }
@@ -597,8 +722,10 @@ corpora_solutor_solvere (
                 m[k] = liberum;
             }
         }
-        vincula[i].a = m[ZEPHYRUM];
-        vincula[i].b = m[I];
+        vincula[i].a       = m[ZEPHYRUM];
+        vincula[i].b       = m[I];
+        vincula[i].puncta  = puncta;
+        puncta             += j->punctorum;
         _vinculum_parare(&vincula[i], j, c[ZEPHYRUM], c[I]);
     }
     numerus_mobilium = (i32)(liberum - mobilia) + I;
@@ -610,8 +737,9 @@ corpora_solutor_solvere (
             constans CorporaCorpus* c =
                 &pars->corpora[pars->ordo_corporum[i]];
 
-            mobilia[i].velocitas = _secundum(mobilia[i].velocitas,
-                mores->gravitas, h);
+            mobilia[i].velocitas = _quadruplicare(_secundum(
+                _ex_quadruplici(&mobilia[i].velocitas),
+                mores->gravitas, h));
             si ((c->vexilla & CORPUS_GYRANS) != ZEPHYRUM)
             {
                 _gyrare(&mobilia[i], c, h);
@@ -637,10 +765,14 @@ corpora_solutor_solvere (
                 /* octava pars circuli per subgradum satis est */
                 _artare(&q->angularis, 0.125f * BIS_PI / h);
                 q->versio = stereometria_quaternio_provehere(q->versio,
-                    q->angularis, h);
+                    _ex_quadruplici(&q->angularis), h);
             }
-            q->motus    = _secundum(q->motus, q->velocitas, h);
-            q->rotatio  = _secundum(q->rotatio, q->angularis, h);
+            QUATERNA_SCRIBERE(q->motus.e, QUATERNA_ADDERE(
+                QUATERNA_LEGERE(q->motus.e), QUATERNA_MULTIPLICARE(
+                QUATERNA_LEGERE(q->velocitas.e), QUATERNA_OMNIA(h))));
+            QUATERNA_SCRIBERE(q->rotatio.e, QUATERNA_ADDERE(
+                QUATERNA_LEGERE(q->rotatio.e), QUATERNA_MULTIPLICARE(
+                QUATERNA_LEGERE(q->angularis.e), QUATERNA_OMNIA(h))));
         }
         per (i = ZEPHYRUM; i < pars->iunctionum; i++)
         {
@@ -660,10 +792,12 @@ corpora_solutor_solvere (
     {
         exitus.motus[i].centrum = _addere(
             pars->corpora[pars->ordo_corporum[i]].centrum,
-            mobilia[i].motus);
+            _ex_quadruplici(&mobilia[i].motus));
         exitus.motus[i].versio     = mobilia[i].versio;
-        exitus.motus[i].velocitas  = mobilia[i].velocitas;
-        exitus.motus[i].angularis  = mobilia[i].angularis;
+        exitus.motus[i].velocitas  = _ex_quadruplici(
+            &mobilia[i].velocitas);
+        exitus.motus[i].angularis  = _ex_quadruplici(
+            &mobilia[i].angularis);
     }
     per (i = ZEPHYRUM; i < pars->iunctionum; i++)
     {
@@ -678,9 +812,10 @@ corpora_solutor_solvere (
             constans PunctumSoluti* s = &u->puncta[k];
 
             e->impulsus[k]  = s->impulsus;
-            e->frictio[k]   = _addere(_scalare(u->tangentes[ZEPHYRUM],
-                s->frictio[ZEPHYRUM]), _scalare(u->tangentes[I],
-                s->frictio[I]));
+            e->frictio[k]   = _addere(_scalare(
+                _ex_quadruplici(&u->tangentes[ZEPHYRUM]),
+                s->frictio[ZEPHYRUM]), _scalare(
+                _ex_quadruplici(&u->tangentes[I]), s->frictio[I]));
             e->summa       += s->summa;
             si (s->maximus > 0.0f && -s->accessus > e->velocitas)
             {

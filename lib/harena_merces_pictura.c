@@ -6,8 +6,8 @@
 #include "hypogeum_castra.h"
 #include "mercator_pictura.h"
 #include "merces_pictura.h"
+#include "praeda_pictura.h"
 #include "sors.h"
-#include "statua_structor.h"
 #include <math.h>
 #include <string.h>
 
@@ -18,7 +18,7 @@
 #define SERIES_TENTORII 0x7E47ULL
 
 structura HarenaMercesPictura {
-    FormaLocanda nummus;
+   PraedaPictura praeda;
     FormaLocanda tentoria[TENTORIA];     /* alia in alio solo */
    MercesPictura merces;
  AsseclaePictura asseclae;
@@ -101,16 +101,13 @@ harena_merces_pictura_creare (
 {
     HarenaMercesPictura* p = (HarenaMercesPictura*)
         piscina_allocare_ordinatum(piscina, magnitudo(*p), VIII);
-         StatuaStructor* s;
 
     si (!p)
     {
         redde NIHIL;
     }
     memset(p, ZEPHYRUM, magnitudo(*p));
-    s = statua_structor_creare(piscina);
-    mercator_glandem_addere(s, 0.0f, 1.0f);
-    si (   !forma_locanda_finire(piscina, s, &p->nummus)
+    si (   !praedae_picturam_struere(&p->praeda, piscina)
         || !_tentoria_struere(piscina, p)
         || !mercator_picturam_struere(&p->mercator, piscina)
         || !asseclae_picturam_struere(&p->asseclae, piscina)
@@ -284,17 +281,8 @@ harena_merces_locare (
         }
         _castra_locare(pictura, merces, h, index, mundi);
     }
-    per (k = ZEPHYRUM; k < PRAEDA_NUMMI; k++)
-    {
-        constans PraedaNummus* n = &merces->praeda.nummi[k];
-
-        si (n->adest)
-        {
-            forma_locanda_addere(index, &pictura->nummus, n->x, n->y
-                + 0.28f, n->z,
-                mundi * 3.0f + (f32)k);
-        }
-    }
+    praedam_locare(&pictura->praeda, index, NIHIL, &merces->praeda,
+        0.0f, mundi);
     per (k = ZEPHYRUM; k < merces->asseclae.numerus; k++)
     {
         asseclam_locare(&pictura->asseclae, index, k,

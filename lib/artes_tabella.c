@@ -90,7 +90,7 @@ hic_manens constans character* constans ICONES[ARTES_NODI] = {
     "....ddd....""...ddddd...""...........",
     /* Ring */
     ".....o....."".o...o...o.""..o.....o..""...www....."
-    "...wwww...."".oowwwwoo.""....wwww...""...www....."
+    "...wwww...."".oowwwwwoo.""....wwww...""...www....."
     "..o.....o.."".o...o...o."".....o.....",
     /* Boomerang */
     "...wwww....""..ww..ww..."".ww....ww..""......w.ww."
@@ -455,7 +455,7 @@ _arborem (
             quid = "Jump: give it back";
             frange;
         casus ARTES_PAUPER:
-            quid = "Too few points: beat a golem, or give one back";
+            quid = "Too few points: beat a boss, or give one back";
             frange;
         casus ARTES_CLAUSA:
             quid = "Take the one below it first";

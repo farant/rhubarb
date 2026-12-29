@@ -6,6 +6,7 @@
 #include "sors.h"
 #include "statua_structor.h"
 #include "stereometria.h"
+#include "vorago_oculus.h"
 #include <math.h>
 #include <string.h>
 
@@ -529,6 +530,18 @@ _rem_locare (
     _figuram_locare(index, &p->formae[r->forma], m);
 }
 
+StatuaOculus
+vorago_pictura_oculus (
+    constans VoragoLudus* ludus,
+    constans VoragoVisus* prior,
+                     f32  pars)
+{
+    redde vorago_oculus(&ludus->mores,
+        _inter(prior->oculus_x, ludus->oculus_x, pars),
+        _inter(prior->oculus_z, ludus->oculus_z, pars),
+        _inter(prior->oculus_distantia, ludus->oculus_distantia, pars));
+}
+
 interior StatuaPictrixLux
 _lux (
     f32 distantia,
@@ -563,8 +576,6 @@ vorago_pictura_pingere (
         StatuaOculus oculus;
          VoragoVisus nunc;
     StatuaPictrixLux lux;
-                 f64 angulus = (f64)(ludus->mores.oculi_inclinatio * PI
-                     / 180.0f);
                  f32 x;
                  f32 z;
                  f32 radius;
@@ -593,18 +604,8 @@ vorago_pictura_pingere (
         }
     }
 
-    memset(&oculus, ZEPHYRUM, magnitudo(oculus));
-    oculus.locus = _v(
-        _inter(prior->oculus_x, nunc.oculus_x, pars),
-        distantia * (f32)sin(angulus),
-        _inter(prior->oculus_z, nunc.oculus_z, pars)
-            + distantia * (f32)cos(angulus));
-    oculus.inclinatio   = ludus->mores.oculi_inclinatio;
-    oculus.campus       = ludus->mores.oculi_campus;
-    oculus.prope        = 0.1f;
-    oculus.illuminatum  = VERUM;
-    oculus.lux          = _v(-0.55f, 1.0f, 0.35f);
-    lux                 = _lux(distantia, x, z, radius);
+    oculus  = vorago_pictura_oculus(ludus, prior, pars);
+    lux     = _lux(distantia, x, z, radius);
     redde statua_locatae_parare(index, sp) == ZEPHYRUM
         && statua_locatae_scaenam_pingere(index, sp, &oculus, ZEPHYRUM,
             ZEPHYRUM, latitudo, altitudo, &lux, numeri);
