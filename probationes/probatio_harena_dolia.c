@@ -133,8 +133,8 @@ interior vacuum
 _sectio_pulsum (
     CredoContextus* c)
 {
-            Area a;
-    HarenaDolium* t = &a.series[II];
+             Area  a;
+     HarenaDolium* t = &a.series[II];
     CollisioCapsa* q;
 
     (vacuum)c;
@@ -235,9 +235,9 @@ _sectio_metae (
         a.pugna.creaturae[k].x      = 2.0f;
         a.pugna.creaturae[k].z      = (f32)k - 1.0f;
     }
-    a.pugna.creaturae[II].motus    = PUGNA_MORITUR;
-    a.pugna.athletae[ZEPHYRUM].x   = -2.0f;
-    a.pugna.athletae[ZEPHYRUM].z   = 0.0f;
+    a.pugna.creaturae[II].motus   = PUGNA_MORITUR;
+    a.pugna.athletae[ZEPHYRUM].x  = -2.0f;
+    a.pugna.athletae[ZEPHYRUM].z  = 0.0f;
     CREDO_VERUM(_struere(&a));
     _accendere(&a.series[ZEPHYRUM]);
     CREDO_AEQUALIS_I32(_gradus(&a, 3.5f, I), I);
@@ -250,15 +250,15 @@ _sectio_metae (
     infra = harena_dolia_tactus(a.dolia, ZEPHYRUM)->vis;
 
     CREDO_GRADUS("saliens minus patitur, alte saliens nihil");
-    a.series[ZEPHYRUM].status      = HARENA_DOLIUM_STAT;
-    a.pugna.athletae[ZEPHYRUM].y   = 2.0f;
+    a.series[ZEPHYRUM].status     = HARENA_DOLIUM_STAT;
+    a.pugna.athletae[ZEPHYRUM].y  = 2.0f;
     CREDO_VERUM(_struere(&a));
     _accendere(&a.series[ZEPHYRUM]);
     CREDO_AEQUALIS_I32(_gradus(&a, 3.5f, I), I);
     CREDO_VERUM(harena_dolia_tactus(a.dolia, ZEPHYRUM)->athleta);
     CREDO_VERUM(harena_dolia_tactus(a.dolia, ZEPHYRUM)->vis < infra);
-    a.series[ZEPHYRUM].status      = HARENA_DOLIUM_STAT;
-    a.pugna.athletae[ZEPHYRUM].y   = 5.0f;
+    a.series[ZEPHYRUM].status     = HARENA_DOLIUM_STAT;
+    a.pugna.athletae[ZEPHYRUM].y  = 5.0f;
     CREDO_VERUM(_struere(&a));
     _accendere(&a.series[ZEPHYRUM]);
     CREDO_AEQUALIS_I32(_gradus(&a, 3.5f, I), I);

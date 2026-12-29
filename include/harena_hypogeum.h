@@ -30,8 +30,8 @@
  * DOLIA. Ictus aut impressio dolium accendit; post moram explodit,
  * creaturas laedit (et athletas, si mores volunt), dolia vicina brevi
  * post se accendit et pellit. Muri vim sistunt. Numeri in
- * HypogeumMores. Corpora eorum in HarenaDolia sunt (harena_dolia.h), quae vocans dat;
- * sine eis dolia stant, sed non accenduntur.
+ * HypogeumMores. Corpora eorum in HarenaDolia sunt (harena_dolia.h),
+ * quae vocans dat; sine eis dolia stant, sed non accenduntur.
  *
  * SOLA ALIA. Si alia_per N > 0, solum N-um quodque ab alia_prima (nisi
  * aulam habeat: illa vincit) hic non struitur:

@@ -46,14 +46,14 @@ nomen structura {
 } AmbulatorGigantesMores;
 
 nomen structura {
-    Gigas gigas;
-     Nidi nidi;
-      s32 cella_x;       /* nidus eius qui adest */
-      s32 cella_z;
-      b32 victus;        /* cadaver: nidus iam vastatus */
+      Gigas gigas;
+       Nidi nidi;
+        s32 cella_x;       /* nidus eius qui adest */
+        s32 cella_z;
+        b32 victus;        /* cadaver: nidus iam vastatus */
  GigasMores mores;        /* secundum molem aucti */
-      f32 via;           /* oculi recedentis: 0 .. I */
-      f32 tremor;        /* unitates */
+        f32 via;           /* oculi recedentis: 0 .. I */
+        f32 tremor;        /* unitates */
 } AmbulatorGigas;
 
 /* quae vocans ad quaerendum dat */
