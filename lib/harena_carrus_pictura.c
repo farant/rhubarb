@@ -300,11 +300,15 @@ _ferra_ducere (
     {
         f32 d = k ? FERRI_Z : -FERRI_Z;
 
-        statua_structor_tubus(s, materiae[ZEPHYRUM], _v(x_initii, -0.07f,
-            z_initii + d), 0.09f, _v(x_finis, -0.07f, z_finis + d), 0.09f, IV, 0.0f,
+        statua_structor_tubus(s, materiae[ZEPHYRUM], _v(x_initii,
+            -0.07f,
+            z_initii + d), 0.09f, _v(x_finis, -0.07f, z_finis + d),
+            0.09f, IV, 0.0f,
             1.0f, VERUM);
-        statua_structor_tubus(s, materiae[I], _v(x_initii, -0.42f, z_initii + d),
-            0.17f, _v(x_finis, -0.42f, z_finis + d), 0.17f, IV, 0.0f, 1.0f,
+        statua_structor_tubus(s, materiae[I], _v(x_initii, -0.42f,
+            z_initii + d),
+            0.17f, _v(x_finis, -0.42f, z_finis + d), 0.17f, IV, 0.0f,
+            1.0f,
             VERUM);
     }
 }
