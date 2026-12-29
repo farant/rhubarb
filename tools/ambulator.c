@@ -1302,6 +1302,8 @@ _telum_aliud (
     ambulator_pingendum_ponere(&cursus->ambulator);
 }
 
+#define BITUM(b)  ((i32)I << MODERAMEN_BULLA_##b)
+
 /* BULLAE SUB CAELO, quas ambulator aliter legit (@pressae: modo
  * depressae). Y telum promit et condit, LB et RB telum mutant; crux
  * deorsum tormentum est (Y ambulatori), crux sinistra et dextra
@@ -1314,7 +1316,6 @@ _bullas_teli (
                         i32  bullae,
                         i32  pressae)
 {
-#define BITUM(b)  ((i32)I << MODERAMEN_BULLA_##b)
     i32 aliae = bullae & (BITUM(SUPERA) | BITUM(UMERUS_SINISTER)
         | BITUM(UMERUS_DEXTER) | BITUM(CRUX_DEORSUM)
         | BITUM(CRUX_SINISTRA) | BITUM(CRUX_DEXTRA));
@@ -1352,7 +1353,6 @@ _bullas_teli (
         }
     }
     redde fructus;
-#undef BITUM
 }
 
 /* Q telum promit et condit, C iacit (conditum promit), Z adducit,
