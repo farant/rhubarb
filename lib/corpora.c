@@ -968,22 +968,48 @@ _solum_formae_dimittere (
 }
 
 /* iunctiones notatas (forma mortua aut capsae seiunctae) tollere;
- * ordo manet */
+ * ordo manet. @mortuum: corpus cuius formae iam mortuae sunt; -I:
+ * nullum. Iunctio inter corpora quorum nulla forma mota est ex nodo
+ * brevi agnoscitur: ipsa (magna) non legitur */
 interior vacuum
 _iunctiones_purgare (
-    CorporaMundus* m)
+    CorporaMundus* m,
+              s32  mortuum)
 {
-    i32 scripta = ZEPHYRUM;
-    i32 i;
+     i8* mota     = m->opus.agunt;
+    i32  scripta  = ZEPHYRUM;
+    i32  i;
 
+    memset(mota, ZEPHYRUM, m->caput->capacitas.corpora);
+    per (i = ZEPHYRUM; i < m->caput->formarum_summa; i++)
+    {
+        si (m->formae[i].mota)
+        {
+            mota[m->formae[i].corpus] = I;
+        }
+    }
+    si (mortuum >= ZEPHYRUM)
+    {
+        mota[mortuum] = I;
+    }
     per (i = ZEPHYRUM; i < m->caput->iunctiones; i++)
     {
                             i32  locus  = m->ordo[i];
-        constans CorporaIunctio* j      = &m->iunctiones[locus];
-           constans FormaStatus* a      = &m->formae[j->forma_a];
-           constans FormaStatus* b      = &m->formae[j->forma_b];
-                            b32  manet  = a->viva && b->viva;
+                 constans Nodus* v      = &m->nodi[locus];
+        constans CorporaIunctio* j;
+           constans FormaStatus* a;
+           constans FormaStatus* b;
+                            b32  manet;
 
+        si (!mota[v->corpus_a] && !mota[v->corpus_b])
+        {
+            m->ordo[scripta++] = locus;
+            perge;
+        }
+        j      = &m->iunctiones[locus];
+        a      = &m->formae[j->forma_a];
+        b      = &m->formae[j->forma_b];
+        manet  = a->viva && b->viva;
         si (manet && (a->mota || b->mota))
         {
             CorporaCapsa p = corpora_index_capsa(m->index, a->folium);
@@ -1031,7 +1057,7 @@ corpora_tollere (
         m->caput->formae--;
         f = sequens;
     }
-    _iunctiones_purgare(m);
+    _iunctiones_purgare(m, c);
     generatio = m->corpora[c].generatio;
     memset(&m->corpora[c], ZEPHYRUM, magnitudo(CorporaCorpus));
     m->corpora[c].generatio    = generatio;
@@ -1306,6 +1332,52 @@ _iunctionem_creare (
     m->nodi[locus].punctorum  = ZEPHYRUM;
 }
 
+/* primus locus ordinis in [@initium, @finis) cuius par non minus est
+ * quam @par; passibus crescentibus ab initio, deinde bisectione */
+interior i32
+_locus_paris (
+    constans CorporaMundus* m,
+       constans CorporaPar* par,
+                       i32  initium,
+                       i32  finis)
+{
+    i32 passus  = I;
+    i32 ultra   = initium;
+
+    dum (ultra < finis)
+    {
+        CorporaPar vetus;
+
+        vetus.minor = m->iunctiones[m->ordo[ultra]].forma_a;
+        vetus.maior = m->iunctiones[m->ordo[ultra]].forma_b;
+        si (!_par_minus(&vetus, par))
+        {
+            finis = ultra;
+            frange;
+        }
+        initium  = ultra + I;
+        ultra    = finis - initium > passus ? initium + passus : finis;
+        passus   *= II;
+    }
+    dum (initium < finis)
+    {
+               i32 medium = initium + (finis - initium) / II;
+        CorporaPar vetus;
+
+        vetus.minor = m->iunctiones[m->ordo[medium]].forma_a;
+        vetus.maior = m->iunctiones[m->ordo[medium]].forma_b;
+        si (_par_minus(&vetus, par))
+        {
+            initium = medium + I;
+        }
+        alioquin
+        {
+            finis = medium;
+        }
+    }
+    redde initium;
+}
+
 /* formae motae: paria vetera purgare, nova quaerere, inserere */
 interior vacuum
 _paria_renovare (
@@ -1329,7 +1401,7 @@ _paria_renovare (
     {
         redde;
     }
-    _iunctiones_purgare(m);
+    _iunctiones_purgare(m, -I);
     per (i = ZEPHYRUM; i < caput->formarum_summa; i++)
     {
            FormaStatus* a = &m->formae[i];
@@ -1373,21 +1445,10 @@ _paria_renovare (
     k        = ZEPHYRUM;
     per (i = ZEPHYRUM; i < numerus; i++)
     {
-        CorporaPar vetus;
-
-        vetus.minor = ZEPHYRUM;
-        vetus.maior = ZEPHYRUM;
-        per (; k < caput->iunctiones; k++)
-        {
-            vetus.minor = m->iunctiones[m->ordo[k]].forma_a;
-            vetus.maior = m->iunctiones[m->ordo[k]].forma_b;
-            si (!_par_minus(&vetus, &nova[i]))
-            {
-                frange;
-            }
-        }
-        si (   k < caput->iunctiones && vetus.minor == nova[i].minor
-            && vetus.maior == nova[i].maior)
+        k = _locus_paris(m, &nova[i], k, caput->iunctiones);
+        si (   k < caput->iunctiones
+            && m->iunctiones[m->ordo[k]].forma_a == nova[i].minor
+            && m->iunctiones[m->ordo[k]].forma_b == nova[i].maior)
         {
             perge;
         }
@@ -1406,18 +1467,13 @@ _paria_renovare (
     n                  = caput->iunctiones;
     dum (k > ZEPHYRUM)
     {
-        CorporaPar vetus;
+        i32 locus = _locus_paris(m, &nova[k - I], ZEPHYRUM, i);
 
-        si (i > ZEPHYRUM)
-        {
-            vetus.minor = m->iunctiones[m->ordo[i - I]].forma_a;
-            vetus.maior = m->iunctiones[m->ordo[i - I]].forma_b;
-            si (_par_minus(&nova[k - I], &vetus))
-            {
-                m->ordo[--n] = m->ordo[--i];
-                perge;
-            }
-        }
+        /* nova iam non adsunt: quae post locum sunt omnia maiora */
+        n -= i - locus;
+        memmove(&m->ordo[n], &m->ordo[locus],
+            (memoriae_index)(i - locus) * magnitudo(i32));
+        i = locus;
         k--;
         m->ordo[--n] = m->liberae[--caput->iunctiones_liberae];
         _iunctionem_creare(m, m->ordo[n], nova[k]);
@@ -1452,10 +1508,10 @@ _tactus_computare (
     {
         constans CorporaIunctio* j = &m->iunctiones[
             m->opus.activae[opus->initium + i]];
-         constans FormaStatus* a        = &m->formae[j->forma_a];
-         constans FormaStatus* b        = &m->formae[j->forma_b];
-                 CorporaForma  forma_a  = _forma(m, a);
-                 CorporaForma  forma_b  = _forma(m, b);
+         constans FormaStatus* a = &m->formae[j->forma_a];
+         constans FormaStatus* b = &m->formae[j->forma_b];
+                 CorporaForma  forma_a;
+                 CorporaForma  forma_b;
                  CorporaSitus  situs_a;
                  CorporaSitus  situs_b;
 
@@ -1468,6 +1524,8 @@ _tactus_computare (
                 magnitudo(exitus[i].tactus));
             perge;
         }
+        forma_a = _forma(m, a);
+        forma_b = _forma(m, b);
         situs_a = _situs_corporis(&m->corpora[j->corpus_a]);
         situs_a = _situs_formae(&situs_a, a);
         situs_b = _situs_corporis(&m->corpora[j->corpus_b]);
