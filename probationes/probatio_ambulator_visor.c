@@ -14,16 +14,16 @@
 #define QUADRUM         (1.0f / 60.0f)
 
 nomen structura {
-             AmbulatorPugna a;
-             AmbulatorVisor v;
-        AmbulatorVisorMores mores_visoris;
-          HarenaIactusMores iactuum;
-                MundusLusor lusor;
-               MundusSolum* campus;
-           MundusLusorMores mores_lusoris;    /* ordinarii */
-                 PugnaMores mores;
-     AmbulatorPugnaeQuadrum q;
-                        b32 licet;
+             AmbulatorPugna  a;
+             AmbulatorVisor  v;
+        AmbulatorVisorMores  mores_visoris;
+          HarenaIactusMores  iactuum;
+                MundusLusor  lusor;
+                MundusSolum* campus;
+           MundusLusorMores  mores_lusoris;    /* ordinarii */
+                 PugnaMores  mores;
+     AmbulatorPugnaeQuadrum  q;
+                        b32  licet;
 } Ludus;
 
 interior MundusSolum*
@@ -90,7 +90,7 @@ _incipere (
     mundus_lusor_initiare(&l->lusor, NIHIL);
     l->mores_lusoris         = l->lusor.mores;
     l->lusor.forma.altitudo  = 1.6f;    /* sine statua */
-    l->campus = _campus(c->piscina);
+    l->campus                = _campus(c->piscina);
     mundus_lusor_solum_ponere(&l->lusor, l->campus);
     (vacuum)mundus_lusor_ponere(&l->lusor, 0.0f, 0.0f);
     ambulator_pugna_incipere(&l->a, &l->mores, VII);
@@ -240,7 +240,7 @@ _saxum_ponere (
       f32  altitudo)
 {
     MundusSolum* s = l->campus;
-    i32 k;
+            i32  k;
 
     per (k = ZEPHYRUM; k < s->latitudo * s->altitudo; k++)
     {

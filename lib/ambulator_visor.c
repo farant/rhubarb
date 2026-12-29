@@ -288,8 +288,8 @@ _via_libera (
       constans MundusCorpus* c,
                         f32  l)
 {
-    f32 manus  = c->y + MISSILIA_MANUS;
-    f32 tempus = l / v->forma.campi[IACTUS_CELERITAS];
+    f32 manus   = c->y + MISSILIA_MANUS;
+    f32 tempus  = l / v->forma.campi[IACTUS_CELERITAS];
     f32 arcus  = v->manus.telum == TELUM_ARCUS ? 0.0f
         : 0.5f * v->forma.campi[IACTUS_GRAVITAS] * tempus * tempus;
     f32 s;
