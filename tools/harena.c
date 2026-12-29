@@ -212,6 +212,7 @@ HarenaDescensusPictura  descensus_pictura;
       AmbulatorDefectus  defectus;
                     i32  nimiae_dictae;    /* plurimae nuntiatae */
                     i32  omissae_dictae;
+                    i32  omissae_priores;  /* summa quadri prioris */
           HarenaPictura* pictura;
             HarenaSonus  sonus;
                ActaLudi  acta;
@@ -1885,10 +1886,11 @@ _defectus_curare (
         &cursus->nimiae_dictae);
     statua_locatae_numeri(cursus->fenestra.pro.index, &index);
     _defectum_nuntiare(cursus, AMBULATOR_DEFECTUS_INDEX, "models",
-        index.capacitas, index.omissae,
+        index.capacitas, index.omissae - cursus->omissae_priores,
         ambulator_defectus_summam_videre(&cursus->defectus,
             AMBULATOR_DEFECTUS_INDEX, index.capacitas, index.omissae),
         &cursus->omissae_dictae);
+    cursus->omissae_priores = index.omissae;
 }
 
 /* @pars: ubi inter gradum priorem et praesentem */
