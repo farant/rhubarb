@@ -440,8 +440,8 @@ _sectio_concursus (
 
     (vacuum)c;
     _incipere(&l);
-    a  = _limacem(&l, 5.0f, 5.0f);
-    b  = _limacem(&l, 6.5f, 5.0f);
+    a = _limacem(&l, 5.0f, 5.0f);
+    b = _limacem(&l, 6.5f, 5.0f);
     CREDO_GRADUS("rigens calefacta in vaporem erumpit, non frangitur");
     (vacuum)_tangere(&l, PUGNA_ELEMENTUM_FRIGUS, a, 1.0f);
     _gradus(&l, I);

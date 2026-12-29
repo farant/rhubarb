@@ -308,8 +308,8 @@ _rumpere (
             ad_z / l, v->forma.campi[IACTUS_IMPULSUS]);
         si (m->tactorum < MISSILIA_EVENTUS)
         {
-            m->tacti[m->tactorum].index  = k;
-            m->tacti[m->tactorum].forma  = v->forma;
+            m->tacti[m->tactorum].index = k;
+            m->tacti[m->tactorum].forma = v->forma;
             m->tactorum++;
         }
     }

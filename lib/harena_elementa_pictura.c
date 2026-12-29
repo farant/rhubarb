@@ -441,10 +441,10 @@ _fulgur_locare (
                 f32  d_z   = f->b.z - f->a.z;
                 f32  error = (f32)sqrt((f64)(d_x * d_x + d_y * d_y
                     + d_z * d_z)) * FULGURIS_ERROR;
-                i32  figura = f->semen * 977u
+                i32 figura = f->semen * 977u
                     + (i32)(mundi * FULGURIS_CREBRITAS) * 131u;
-                i32  j;
-                i32  k;
+                i32 j;
+                i32 k;
 
     error = error > 0.42f ? 0.42f : error;
     per (j = ZEPHYRUM; j < II; j++)
@@ -453,9 +453,9 @@ _fulgur_locare (
 
         per (k = I; k <= FULGURIS_PARTES; k++)
         {
-            f32 u = (f32)k / (f32)FULGURIS_PARTES;
-            f32 e = k == FULGURIS_PARTES ? 0.0f : error;
-            i32 h = figura + k * XXXI + j * 1009u;
+                           f32 u = (f32)k / (f32)FULGURIS_PARTES;
+                           f32 e = k == FULGURIS_PARTES ? 0.0f : error;
+                           i32 h = figura + k * XXXI + j * 1009u;
             StereometriaVector post = _v(
                 f->a.x + d_x * u + (_fors(h) - 0.5f) * 2.0f * e,
                 f->a.y + d_y * u + (_fors(h + VII) - 0.5f) * 2.0f * e,
@@ -497,7 +497,7 @@ _auram_locare (
         i32 figura = semen * 389u
             + (i32)(mundi * FULGURIS_CREBRITAS) * 57u;
         StereometriaVector ante = _v(0.0f, 0.0f, 0.0f);
-        i32 k;
+                       i32 k;
 
         per (k = ZEPHYRUM; k < VII; k++)
         {
@@ -586,7 +586,7 @@ _maculas_locare (
                 perge;
             }
             pugna_elementa_laminae_locus(j, &x, &z, &mensura);
-            si (   m->genus == PUGNA_ELEMENTUM_IGNIS
+            si (   m->genus      == PUGNA_ELEMENTUM_IGNIS
                 && j % FLAMMARUM == ZEPHYRUM)
             {
                 _flammam_locare(p, index, m->x + x * m->radius * pars,
@@ -698,7 +698,7 @@ harena_elementa_locare (
 
 interior vacuum
 _fulgur_addere (
-           HarenaElementaPictura* p,
+            HarenaElementaPictura* p,
     constans PugnaElementaEventus* v)
 {
     Fulgur* f = &p->fulgura[p->fulgur];

@@ -161,9 +161,9 @@ nomen structura {
            f32 tarditas;         /* vocans ponit; pars temporis eius
                                   * ablata: 0 ut solet, 1 rigida stat */
     PugnaAffectus affectus;
-           b32 irata;            /* spora: mitis non oppugnat */
-           b32 tetigit;          /* hoc impetu iam laesit */
-           f32 solum;            /* altitudo soli sub ea */
+              b32 irata;            /* spora: mitis non oppugnat */
+              b32 tetigit;          /* hoc impetu iam laesit */
+              f32 solum;            /* altitudo soli sub ea */
            /* quae vocans post additionem scribit; ZEPHYRUM: ut in
             * conclavi, hostem semper petit */
            b32 dormit;           /* stat, neminem petit */

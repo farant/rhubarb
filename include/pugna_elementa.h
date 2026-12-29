@@ -98,6 +98,9 @@ nomen structura {
     f32 immunis;
     s32 vita;                    /* cum rigere coepit */
     f32 ardor;                   /* secundae residuae */
+    f32 ardens_x;                /* ubi novissime arsit: limax quae */
+    f32 ardens_y;                /* partitur gradu proximo iam abest */
+    f32 ardens_z;
     f32 ardoris_mora;            /* usque ad damnum proximum */
     f32 ustus;                   /* nondum iterum ardere potest */
     f32 stupor;

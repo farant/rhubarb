@@ -154,8 +154,8 @@ _calefacere (
     PugnaElementaCorpus* b,
                     f32  vis)
 {
-    f32* frigus = &b->onus[PUGNA_ELEMENTUM_FRIGUS];
-    f32* calor  = &b->onus[PUGNA_ELEMENTUM_IGNIS];
+    f32* frigus  = &b->onus[PUGNA_ELEMENTUM_FRIGUS];
+    f32* calor   = &b->onus[PUGNA_ELEMENTUM_IGNIS];
 
     si (b->rigor > 0.0f)
     {
@@ -173,9 +173,9 @@ _calefacere (
     /* ictus calidus in valde frigidam: item vapor */
     si (*frigus >= CONTRARII_ONUS && vis >= CONTRARII_ONUS)
     {
-        *frigus    = 0.0f;
-        *calor     = 0.0f;
-        b->vapor   = VERUM;
+        *frigus   = 0.0f;
+        *calor    = 0.0f;
+        b->vapor  = VERUM;
         redde VERUM;
     }
     si (*frigus > vis)
@@ -301,7 +301,8 @@ _laminas_locare (
 
             iacet = pugna->terra->solum(pugna->terra->contextus,
                 x + d_x * radius, z + d_z * radius, &solum)
-                && _pervenitur(pugna->terra, FALSUM, x, y, z, d_x * q, d_z * q);
+                && _pervenitur(pugna->terra, FALSUM, x, y, z, d_x * q,
+                d_z * q);
         }
         si (   iacet && solum - y < LAMINAE_TERRA
             && y - solum < LAMINAE_TERRA)
@@ -370,9 +371,9 @@ _contrariam_delere (
         PugnaElementaMacula* m      = &e->maculae[k];
                         f32  finis  = FORMAE[m->genus].maculae_tempus
                             - PUGNA_ELEMENTA_ABIT;
-                        f32  d_x    = m->x - x;
-                        f32  d_z    = m->z - z;
-                        f32  l      = (m->radius > radius ? m->radius
+                        f32 d_x = m->x - x;
+                        f32 d_z = m->z - z;
+                        f32 l      = (m->radius > radius ? m->radius
                             : radius) * CONTRARIA;
 
         si (   m->adest && m->genus != genus && m->tempus < finis
@@ -468,8 +469,8 @@ _in_macula (
     }
     per (k = ZEPHYRUM; k < PUGNA_ELEMENTA_LAMINAE; k++)
     {
-        f32 d_x  = m->x + LAMINAE[k][ZEPHYRUM] * m->radius - x;
-        f32 d_z  = m->z + LAMINAE[k][I] * m->radius - z;
+        f32 d_x = m->x + LAMINAE[k][ZEPHYRUM] * m->radius - x;
+        f32 d_z = m->z + LAMINAE[k][I] * m->radius - z;
         f32 r    = LAMINAE[k][II] * m->radius
             * PUGNA_ELEMENTA_LAMINAE_LATUS;
 
@@ -692,8 +693,8 @@ _catenae_addere (
            Catena* catena,
               i32  index)
 {
-    catena->tactae[index]                = VERUM;
-    catena->indices[catena->numerus++]   = index;
+    catena->tactae[index]               = VERUM;
+    catena->indices[catena->numerus++]  = index;
 }
 
 interior vacuum
@@ -724,8 +725,8 @@ _conducere (
                  Catena* catena,
                     i32  ab)
 {
-    constans PugnaCreatura* a        = &pugna->creaturae[ab];
-                       b32  conducit = FALSUM;
+    constans PugnaCreatura* a         = &pugna->creaturae[ab];
+                       b32  conducit  = FALSUM;
                        i32  k;
                        i32  j;
 
@@ -762,9 +763,9 @@ _proxima (
                i32  ab,
                f32  radius)
 {
-    constans PugnaCreatura* a        = &pugna->creaturae[ab];
-                       i32  optima   = PUGNA_NEMO;
-                       f32  minima   = radius * radius;
+    constans PugnaCreatura* a       = &pugna->creaturae[ab];
+                       i32  optima  = PUGNA_NEMO;
+                       f32  minima  = radius * radius;
                        i32  k;
 
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
@@ -779,8 +780,8 @@ _proxima (
             && (!pugna->terra || _pervenitur(pugna->terra, VERUM, a->x,
                 a->y + 0.5f, a->z, d_x, d_z)))
         {
-            minima  = d_x * d_x + d_z * d_z;
-            optima  = k;
+            minima = d_x * d_x + d_z * d_z;
+            optima = k;
         }
     }
     redde optima;
@@ -798,8 +799,8 @@ _ferire (
     constans PugnaElementumForma* f = &FORMAE[PUGNA_ELEMENTUM_FULMEN];
                    PugnaCreatura* c = &pugna->creaturae[index];
                           Catena  catena;
-                             b32  conducit = FALSUM;
-                             i32  caput    = index;
+                             b32  conducit  = FALSUM;
+                             i32  caput     = index;
                              i32  k;
 
     memset(&catena, ZEPHYRUM, magnitudo(catena));
@@ -835,8 +836,8 @@ _ferire (
     }
     per (k = ZEPHYRUM; k < catena.numerus; k++)
     {
-                        i32  j  = catena.indices[k];
-        PugnaElementaCorpus* b  = _corpus(e, pugna, j);
+                        i32  j = catena.indices[k];
+        PugnaElementaCorpus* b = _corpus(e, pugna, j);
 
         b->onus[PUGNA_ELEMENTUM_FULMEN]  = 0.0f;
         b->tactus                        = f->immunitas;
@@ -897,7 +898,8 @@ _frigus_curare (
     constans PugnaElementumForma* f = &FORMAE[PUGNA_ELEMENTUM_FRIGUS];
              PugnaElementaCorpus* b = &e->corpora[index];
                    PugnaCreatura* c = &pugna->creaturae[index];
-                             f32* onus = &b->onus[PUGNA_ELEMENTUM_FRIGUS];
+                             f32* onus =
+                                 &b->onus[PUGNA_ELEMENTUM_FRIGUS];
 
     si (b->rigor > 0.0f)
     {
@@ -934,8 +936,9 @@ _ignem_curare (
     constans PugnaElementumForma* f = &FORMAE[PUGNA_ELEMENTUM_IGNIS];
              PugnaElementaCorpus* b = &e->corpora[index];
                    PugnaCreatura* c = &pugna->creaturae[index];
-                             f32* onus = &b->onus[PUGNA_ELEMENTUM_IGNIS];
-                             i32  k;
+                             f32* onus =
+                                 &b->onus[PUGNA_ELEMENTUM_IGNIS];
+                             i32 k;
 
     b->ustus = b->ustus > dt ? b->ustus - dt : 0.0f;
     si (!_viva(c))
@@ -966,7 +969,10 @@ _ignem_curare (
             : 0.0f;
         redde;
     }
-    b->ardor -= dt;
+    b->ardens_x  = c->x;
+    b->ardens_y  = c->solum;
+    b->ardens_z  = c->z;
+    b->ardor    -= dt;
     si (b->ardor <= 0.0f)
     {
         b->ardor  = 0.0f;
@@ -1053,6 +1059,17 @@ pugna_elementa_gradi (
     _maculas_curare(e, pugna, dt);
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
     {
+        PugnaElementaCorpus* b = &e->corpora[k];
+
+        /* ardens partita est: proles in ignem nascitur */
+        si (b->ardor > 0.0f && (!pugna->creaturae[k].adest
+            || pugna->creaturae[k].id != b->id))
+        {
+            b->ardor = 0.0f;
+            pugna_elementa_maculam_ponere(e, pugna,
+                PUGNA_ELEMENTUM_IGNIS, b->ardens_x, b->ardens_y,
+                b->ardens_z, CINIS);
+        }
         si (!pugna->creaturae[k].adest)
         {
             perge;

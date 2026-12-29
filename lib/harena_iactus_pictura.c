@@ -386,8 +386,8 @@ _vias_locare (
                 StatuaLocatae* index,
                           f32  mundi)
 {
-    f32 pulsus = 1.0f + 0.02f * (f32)sin((f64)(mundi * 7.0f));
-    i32 forma  = ZEPHYRUM;
+    f32 pulsus  = 1.0f + 0.02f * (f32)sin((f64)(mundi * 7.0f));
+    i32 forma   = ZEPHYRUM;
     f32 scala;
     i32 k;
     i32 j;

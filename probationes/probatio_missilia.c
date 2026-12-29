@@ -201,7 +201,7 @@ _sectio_volatus (
         0.0f, 0.0f, 1.2f, 0.0f);
     per (gradus = ZEPHYRUM; gradus < CXX && !l.s.tactorum; gradus++)
     {
-        _gradus(&l, I);
+        missilia_gradi(&l.s, &l.p, &l.m, PUGNA_DT);
     }
     CREDO_AEQUALIS_I32(l.s.tactorum, I);
     CREDO_AEQUALIS_I32(l.s.tacti[ZEPHYRUM].index, k);

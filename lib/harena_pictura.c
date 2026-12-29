@@ -483,7 +483,7 @@ _frusta_struere (
 
     per (k = ZEPHYRUM; k < FRUSTA; k++)
     {
-                   b32  lucet = k == HARENA_FRUSTUM_SCINTILLAE
+                   b32 lucet = k == HARENA_FRUSTUM_SCINTILLAE
                        || k == HARENA_FRUSTUM_STELLAE
                        || k == HARENA_FRUSTUM_FULGORIS;
         StatuaStructor* s     = statua_structor_creare(p->piscina);
