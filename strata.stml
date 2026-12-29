@@ -200,7 +200,8 @@
                      harena_merces harena_merces_pictura harena_merces_scriptura harena_mores
                      harena_pictura harena_saltus harena_saltus_campus
                      harena_saltus_pictura harena_scriptura harena_sedes harena_sonus
-                     harena_vorago harena_vorago_campus harena_vorago_pictura"
+                     harena_vorago harena_vorago_aula harena_vorago_campus
+                     harena_vorago_pictura harena_vorago_scaena"
              plagulae="tools/harena.c"/>
     <familia titulus="vorago"
              descriptio="ludus quartus: foramen in prato res devorat; ambulatorem et saltatorem nescit"

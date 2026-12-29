@@ -381,6 +381,21 @@ harena_scriptura_vorago (
         harena_scriptura_linea(s, CLXI, VERUM, color,
             "Now the whole room");
     }
+    si (   vorago->phasis == HARENA_VORAGO_AULA
+        && !vorago->aula.gigas_cadit
+        && vorago->gradus < MONITI_GRADUS)
+    {
+        harena_scriptura_linea(s, CL, VERUM, color,
+            "A stone golem guards the hall");
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "Swallow the boulders it throws");
+    }
+    si (   vorago->phasis == HARENA_VORAGO_AULA
+        && vorago->aula.gigas_devoratus)
+    {
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "Pull down the rubble above the stairs");
+    }
 }
 
 i32
@@ -397,6 +412,15 @@ harena_scripturae_vis_voraginis (
             ? (vorago->gradus * II - HARENA_VORAGO_FINIS_GRADUS) * CCLV
             / HARENA_VORAGO_FINIS_GRADUS : ZEPHYRUM;
         redde vis > CCLV ? CCLV : vis;
+    }
+    si (vorago->phasis == HARENA_VORAGO_SCALAE)
+    {
+        vis = vorago->descendit * CCLV / HARENA_SCALARUM_GRADUS;
+        si (vis > ZEPHYRUM)
+        {
+            redde vis > CCLV ? CCLV : vis;
+        }
+        adventus = vorago->gradus;
     }
     redde adventus < ADVENTUS_GRADUS
         ? CCLV - adventus * CCLV / ADVENTUS_GRADUS : ZEPHYRUM;

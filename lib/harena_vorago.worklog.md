@@ -21,3 +21,22 @@
   sunlight outside the range of the shadow map showed as a grey patch.
 - No sacred objects or signs among the things the hole eats: no crosses, no
   chalices, no altar things. The books carry a plain gold ring.
+
+## 2026-12-29
+
+- Stage 2: the room opens into three (golem hall right, stair room left).
+  `harena_vorago_scaena` now holds what table, room and hall share;
+  `harena_vorago_aula` holds the hall's own rule. A later level type with
+  its own rule should be a module like `_aula`.
+- In the hall growth is a number per kind (`_cibus`), not volume, and is
+  capped: 4.2 while the golem stands, 5.4 after. The rubble is 4.5 wide, so
+  the order golem, then rubble cannot be broken.
+- The golem is the ordinary `gigas`. It aims at athletes, so for the length
+  of `gigas_curare` athlete 0 stands at the hole, and is then put back.
+  Just before a boulder lands it is taken from `gigas` and becomes a body.
+  When the golem falls, `gigas_curare` must not be called any more: it
+  resets the height to the floor.
+- The stairs go down through a gap in the floor (three floor pieces around
+  it). The steps are perforable, or they would float in the hole.
+- The dark planes outside the walls lie just above floor height, otherwise
+  the rim of a large hole shows outside the wall.

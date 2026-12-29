@@ -9,7 +9,8 @@
  *              [-numeri VIA] [-acta VIA] [-inscribe VIA] [-semen N]
  *              [-automaton] [-fixus] [-occulta] [-quadra N]
  *              [-capturae A,B,C] [-basis VIA] [-rogationes 0|1|VIA]
- *              [-volume 0..100] [-hypogeum | -gigas] [-saltus] [-vorago] [-duo]
+ *              [-volume 0..100] [-hypogeum | -gigas] [-saltus]
+ *              [-vorago] [-duo]
  *   bin/harena -rogare VERBA   ludum currentem rogare aut mutare
  *
  * Claves: sagittae aut WASD; J aut X ferit; spatium salit (et in aere
@@ -38,7 +39,7 @@
  * statim a tali solo incipit (cum -solum N: profunditate N).
  * -carrus: item, sed in carro fossorio (lib/harena_carrus.c).
  * -vorago: item, sed lusor foramen est quod mensam, deinde cameram
- * devorat (lib/harena_vorago.c; numerus harena.vorago.per).
+ * et aulam gigantis devorat (lib/harena_vorago.c; numerus harena.vorago.per).
  *
  * -gigas: hostis unus ingens in conclavi suo (lib/gigas.c, pictura in
  * harena_gigas_pictura): saxa vita, undas transsili, fessum feri.
@@ -1172,10 +1173,15 @@ _respondere_statum (
         constans HarenaVorago* v = cursus->descensus.vorago;
 
         sprintf(responsum + strlen(responsum) - I, " vorago %d"
-            " phasis %u mensa %u camera %u radius %.2f\n",
+            " phasis %u mensa %u camera %u aula %u gigas %u"
+            " radius %.2f\n",
             v->profunditas, (i32)v->phasis, v->mensa.reliquae,
-            v->camera.reliquae, (f64)(v->phasis == HARENA_VORAGO_MENSA
-            ? v->mensa.fauces.radius : v->camera.fauces.radius));
+            v->camera.reliquae, v->aula.scaena.reliquae,
+            (i32)(v->aula.gigas.adest != FALSUM),
+            (f64)(v->phasis == HARENA_VORAGO_MENSA
+            ? v->mensa.fauces.radius
+            : v->phasis < HARENA_VORAGO_RECESSUS
+            ? v->camera.fauces.radius : v->aula.scaena.fauces.radius));
     }
     si (cursus->descensus.in_carro)
     {

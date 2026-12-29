@@ -8,6 +8,7 @@
 #define CONATUS         4096u
 #define RIVUS_MENSAE    XVII
 #define RIVUS_CAMERAE   XIX
+#define RIVUS_AULAE     XXIII
 #define ORDO_MENSAE     (i32)(magnitudo(MENSAE) \
     / magnitudo(MENSAE[ZEPHYRUM]))
 #define ORDO_CAMERAE    (i32)(magnitudo(CAMERAE) \
@@ -21,6 +22,7 @@
 #define VITRUM    900.0f
 #define FIGLINUM  900.0f
 #define LIGNUM    600.0f
+#define SAXEUM    1500.0f
 
 /* ordo: HarenaResGenus */
 hic_manens constans HarenaResForma FORMAE[HARENA_RES_FORMAE] = {
@@ -83,7 +85,20 @@ hic_manens constans HarenaResForma FORMAE[HARENA_RES_FORMAE] = {
         { C_, 0.0f, 0.0f, 0.0f, 1.6f, 1.9f, 0.46f } }, I, LIGNUM },
     { "mensa", {
         { T_, 0.0f, 0.0f, 0.0f, HARENA_MENSAE_LONGA * 2.0f,
-        HARENA_MENSAE_ALTA, HARENA_MENSAE_LATA * 2.0f } }, I, LIGNUM }
+        HARENA_MENSAE_ALTA, HARENA_MENSAE_LATA * 2.0f } }, I, LIGNUM },
+    { "columna", {
+        { P_, 0.0f, 0.0f, 0.0f, 0.86f, 0.4f, 0.8f },
+        { P_, 0.0f, 0.4f, 0.0f, 0.62f, 2.0f, 0.56f } }, II, SAXEUM },
+    { "crystallus", {
+        { P_, 0.0f, 0.0f, 0.0f, 0.6f, 0.5f, 0.5f },
+        { P_, 0.0f, 0.5f, 0.0f, 0.4f, 1.0f, 0.12f } }, II, VITRUM },
+    { "saxum", {
+        { P_, 0.0f, 0.0f, 0.0f, 0.55f, 0.55f, 0.95f },
+        { P_, 0.0f, 0.55f, 0.0f, 0.95f, 0.65f, 0.95f },
+        { P_, 0.0f, 1.2f, 0.0f, 0.95f, 0.45f, 0.5f } }, III, SAXEUM },
+    { "rudera", {
+        { P_, 0.0f, 0.0f, 0.0f, 4.5f, 1.1f, 3.9f },
+        { P_, 0.0f, 1.1f, 0.0f, 3.9f, 1.7f, 1.6f } }, II, SAXEUM }
 };
 
 /* res eiusdem generis: acervi numero, quisque ex quot */
@@ -150,6 +165,51 @@ hic_manens constans structura {
     { HARENA_RES_SELLA, 1.0f, HARENA_MENSAE_Z - 2.1f, ZEPHYRUM },
     { HARENA_RES_CANDELABRUM, -3.2f, HARENA_MENSAE_Z - 1.6f, ZEPHYRUM },
     { HARENA_RES_CANDELABRUM, 3.2f, HARENA_MENSAE_Z - 1.6f, ZEPHYRUM }
+};
+
+/* aula gigantis (I) et cella scalarum (II) */
+nomen structura {
+    f32 minimum_x;
+    f32 maximum_x;
+    f32 minimum_z;
+    f32 maximum_z;
+} Cella;
+
+hic_manens constans Cella CELLAE[II] = {
+    { 10.0f, 32.0f, -9.0f, 7.0f }, { -26.0f, -10.0f, -6.0f, 6.0f }
+};
+
+hic_manens constans structura {
+    HarenaResGenus genus;
+               f32 x;
+               f32 z;
+} AULAE_CERTAE[] = {
+    { HARENA_RES_RUDERA, HARENA_RUDERUM_X, HARENA_RUDERUM_Z },
+    { HARENA_RES_COLUMNA, 15.0f, -6.6f },
+    { HARENA_RES_COLUMNA, 29.0f, -6.6f },
+    { HARENA_RES_COLUMNA, 15.0f, 4.6f },
+    { HARENA_RES_COLUMNA, 29.0f, 4.6f },
+    { HARENA_RES_CRYSTALLUS, 22.0f, -8.0f },
+    { HARENA_RES_CRYSTALLUS, 30.8f, -1.0f },
+    { HARENA_RES_CRYSTALLUS, -25.0f, -5.0f }
+};
+
+/* maxima prima; creaturae ubique, cetera iuxta muros */
+hic_manens constans structura {
+    HarenaResGenus genus;
+               i32 cella;
+               i32 numerus;
+} AULAE[] = {
+    { HARENA_RES_ARCA, ZEPHYRUM, II },
+    { HARENA_RES_CISTA, ZEPHYRUM, IV },
+    { HARENA_RES_DOLIUM, ZEPHYRUM, V },
+    { HARENA_RES_LIMAX, ZEPHYRUM, III },
+    { HARENA_RES_SPORA, ZEPHYRUM, II },
+    { HARENA_RES_URNA, ZEPHYRUM, IV },
+    { HARENA_RES_CISTA, I, II },
+    { HARENA_RES_DOLIUM, I, II },
+    { HARENA_RES_LIMAX, I, I },
+    { HARENA_RES_URNA, I, II }
 };
 
 /* circulus in XII partes sine sin et cos */
@@ -510,6 +570,85 @@ harena_vorago_cameram_instruere (
                 si (   x * x + z * z > (latitudo + 1.0f)
                     * (latitudo + 1.0f)
                     && _vacat(res, numerus, &r, 0.12f))
+                {
+                    frange;
+                }
+            }
+            si (conatus == CONATUS)
+            {
+                redde ZEPHYRUM;
+            }
+            res[numerus++] = r;
+        }
+    }
+    redde numerus;
+}
+
+i32
+harena_vorago_aulam_instruere (
+    HarenaRes* res,
+          i64  semen)
+{
+    Sors sors;
+     i32 numerus = ZEPHYRUM;
+     i32 k;
+     i32 j;
+
+    memset(res, ZEPHYRUM, HARENA_VORAGO_RES * magnitudo(*res));
+    sors_seminare(&sors, semen, RIVUS_AULAE);
+    per (k = ZEPHYRUM; k < (i32)(magnitudo(AULAE_CERTAE)
+        / magnitudo(AULAE_CERTAE[ZEPHYRUM])); k++)
+    {
+        HarenaRes* r = &res[numerus++];
+
+        r->genus     = AULAE_CERTAE[k].genus;
+        r->x         = AULAE_CERTAE[k].x;
+        r->z         = AULAE_CERTAE[k].z;
+        r->varietas  = sors_intra(&sors, XII);
+        r->versio    = k == ZEPHYRUM ? _versio_quartae(ZEPHYRUM)
+            : _versio(&sors);
+    }
+    per (k = ZEPHYRUM; k < (i32)(magnitudo(AULAE)
+        / magnitudo(AULAE[ZEPHYRUM])); k++)
+    {
+                      f32  latitudo  =
+                          harena_res_latitudo(AULAE[k].genus);
+           constans Cella* c         = &CELLAE[AULAE[k].cella];
+                      b32  ad_murum = AULAE[k].genus
+                          < HARENA_RES_FORMAE;
+
+        per (j = ZEPHYRUM; j < AULAE[k].numerus; j++)
+        {
+            HarenaRes r;
+                  i32 conatus;
+
+            memset(&r, ZEPHYRUM, magnitudo(r));
+            r.genus     = AULAE[k].genus;
+            r.varietas  = sors_intra(&sors, XII);
+            r.versio    = _versio(&sors);
+            per (conatus = ZEPHYRUM; conatus < CONATUS; conatus++)
+            {
+                f32 margo  = latitudo + 0.1f;
+                f32 a_porta;
+
+                r.x = _inter(&sors, c->minimum_x + margo, c->maximum_x
+                    - margo);
+                r.z = _inter(&sors, c->minimum_z + margo, c->maximum_z
+                    - margo);
+                /* viae portarum patent */
+                a_porta = r.x > 0.0f ? r.x - 9.5f : -9.5f - r.x;
+                si (a_porta < 3.5f && r.z > -3.2f && r.z < 3.2f)
+                {
+                    perge;
+                }
+                si (   ad_murum && r.z > c->minimum_z + 2.6f
+                    && r.z < c->maximum_z - 2.6f
+                    && r.x > c->minimum_x + 2.6f
+                    && r.x < c->maximum_x - 2.6f)
+                {
+                    perge;
+                }
+                si (_vacat(res, numerus, &r, 0.15f))
                 {
                     frange;
                 }
