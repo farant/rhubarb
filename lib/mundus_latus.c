@@ -1516,6 +1516,23 @@ personam_mutare (
     redde campum_scribere(m, "persona", titulus);
 }
 
+b32
+mundus_latus_personam_ponere (
+    MundusLatusMontatio* m,
+     constans character* titulus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; m && k < personarum_numerus(m); k++)
+    {
+        si (chorda_aequalis_literis(inscriptio(m, k)->titulus, titulus))
+        {
+            redde campum_scribere(m, "persona", titulus);
+        }
+    }
+    redde FALSUM;
+}
+
 interior b32
 fac_personam_priorem (
     vacuum* ctx)

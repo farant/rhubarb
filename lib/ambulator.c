@@ -141,14 +141,8 @@ ambulator_notitiam_accipere (
             (vacuum)mundus_latus_icere(&a->latus);
         }
     }
-    si (actiones & MODERAMEN_ACTIO_PRIOR)
-    {
-        _premere(a, '[');
-    }
-    si (actiones & MODERAMEN_ACTIO_PROXIMA)
-    {
-        _premere(a, ']');
-    }
+    /* PRIOR et PROXIMA (umeri) vacant: persona in initio ludi eligitur
+     * (ambulator_electio.h), non inter ludendum */
     si (actiones & MODERAMEN_ACTIO_MODUS)
     {
         /* Y: tormentum (modus humi in claviario manet: g) */

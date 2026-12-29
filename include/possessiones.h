@@ -29,9 +29,19 @@
 #include "peculium.h"
 #include "piscina.h"
 
+#define POSSESSIONES_PERSONA_MENSURA  XLVIII  /* cum fine */
+#define POSSESSIONES_TITULUS_MENSURA  XXXII
+
+/* textus post finem zephyris impletur (possessiones_nominare):
+ * structurae octetis conferuntur */
 nomen structura {
     Peculium peculium;
        Artes artes;
+   character persona[POSSESSIONES_PERSONA_MENSURA];  /* figura lusoris
+                            * (PersonaLudi.titulus); vacua: servatum
+                            * vetus, nondum electa */
+   character titulus[POSSESSIONES_TITULUS_MENSURA];  /* nomen lusoris;
+                            * vacuum licet */
 } Possessiones;
 
 nomen structura PossessionesServatae PossessionesServatae;   /* opacum */
@@ -40,6 +50,27 @@ nomen structura PossessionesServatae PossessionesServatae;   /* opacum */
 vacuum
 possessiones_incipere (
     Possessiones* p);
+
+/* NIHIL: textus ille manet. Textus nimis longus deciditur */
+vacuum
+possessiones_nominare (
+           Possessiones* p,
+    constans character* persona,
+    constans character* titulus);
+
+nomen structura {
+    LudusServatusStatus status;   /* VACUUS: nulla, aut nihil umquam in
+                                   * ea scriptum est */
+           Possessiones p;        /* solum si BONUS */
+                    s64 tempus;   /* scriptionis ultimae, ms */
+} PossessionesConspectus;
+
+/* quid in plagula sit, neque eam creans neque tenens. Quae ab alio
+ * ludo tenetur OCCUPATA est: contentum nescitur */
+vacuum
+possessiones_inspicere (
+        constans character* via,
+    PossessionesConspectus* conspectus);
 
 /* plagulam aperire, aut creare, et in @p legere. NIHIL: @p vacuum est
  * et @status causam dicit */

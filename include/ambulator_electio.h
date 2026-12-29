@@ -1,0 +1,117 @@
+/* ambulator_electio.h - INITIUM LUDI: personae servatae, persona nova
+ *
+ * Status et textus indicis qui ante mundum patet: homo personam
+ * servatam eligit, novam creat (figura et nomen), veterem seponit.
+ * Persona ipsa et asseclae eius in scaena a vocante pinguntur
+ * (ambulator_electio_scaena.h); hic solum dicitur quae spectentur.
+ *
+ * Servatum ante hunc indicem factum figuram non nominat: cum primum
+ * eligitur, figura et nomen semel quaeruntur, cetera manent.
+ *
+ * USUS:
+ *   ambulator_electio_aperire(&e, prima, NIHIL);
+ *   gradu quoque (LX per secundam):
+ *       exitus = ambulator_electio_curare(&e, &ligamina, tempus);
+ *       AMBULATOR_ELECTIO_INTRAT: plagula e.via aperienda
+ *   post scaenam: ambulator_electio_pingere(&e, tabula, piscina);
+ */
+#ifndef AMBULATOR_ELECTIO_H
+#define AMBULATOR_ELECTIO_H
+
+/* <aedilis corpus="lib/ambulator_electio.c"/> */
+
+#include "latina.h"
+#include "ambulator_servata.h"
+#include "ligamina.h"
+#include "peculium.h"
+#include "piscina.h"
+#include "tabula_pixelorum.h"
+
+nomen enumeratio {
+    AMBULATOR_ELECTIO_INDEX = ZEPHYRUM,   /* servata, deinde "nova" */
+    AMBULATOR_ELECTIO_SEPONENDA,          /* certusne es? */
+    AMBULATOR_ELECTIO_CREATIO             /* figura et nomen */
+} AmbulatorElectioModus;
+
+nomen enumeratio {
+    ELECTIO_ACTIO_SURSUM = ZEPHYRUM,
+    ELECTIO_ACTIO_DEORSUM,
+    ELECTIO_ACTIO_PRIOR,                  /* sinistrorsum */
+    ELECTIO_ACTIO_PROXIMA,
+    ELECTIO_ACTIO_ELIGERE,
+    ELECTIO_ACTIO_REDIRE,
+    ELECTIO_ACTIO_SEPONERE,
+    ELECTIO_ACTIO_EXIRE,                  /* in indice: finis ludi */
+    ELECTIO_ACTIONES
+} ElectioActio;
+
+nomen enumeratio {
+    AMBULATOR_ELECTIO_MANET = ZEPHYRUM,
+    AMBULATOR_ELECTIO_INTRAT,
+    AMBULATOR_ELECTIO_EXIT
+} AmbulatorElectioExitus;
+
+nomen structura {
+          AmbulatorServata servata;
+     AmbulatorElectioModus modus;
+                       i32 electa;        /* linea; servata.numerus:
+                                           * persona nova */
+                       i32 persona;       /* dum creatur */
+                       i32 titulus;       /* index nominum */
+                       b32 vetus;         /* creatio servato veteri
+                                           * figuram dat */
+        constans character* monitum;      /* aut NIHIL */
+                 character via[AMBULATOR_SERVATORUM_VIA];
+                       b32 per_moderamen; /* monita: bullae */
+    /* directio tenta repetitur */
+                       i32 tenta;
+                       i32 tenta_gradus;
+} AmbulatorElectio;
+
+/* @via: servatum modo relictum, quod eligitur; NIHIL: novissimum. Ambae
+ * viae ex ipso @e esse possunt. Sine servatis creatio statim patet.
+ * FALSUM: via nimis longa */
+b32
+ambulator_electio_aperire (
+      AmbulatorElectio* e,
+    constans character* prima,
+    constans character* via);
+
+AmbulatorElectioExitus
+ambulator_electio_agere (
+    AmbulatorElectio* e,
+        ElectioActio  actio,
+                 s64  tempus);
+
+/* gradus unus: claves et bullae in actiones. Ligamina harenae
+ * (harena_ligamina_initiare) */
+AmbulatorElectioExitus
+ambulator_electio_curare (
+    AmbulatorElectio* e,
+            Ligamina* l,
+                 s64  tempus);
+
+/* index figurae quae nunc spectatur (personae_ludi.h); PERSONAE_LUDI:
+ * nemo */
+i32
+ambulator_electio_persona (
+    constans AmbulatorElectio* e);
+
+/* asseclae spectatae; NIHIL: nullae */
+constans Peculium*
+ambulator_electio_peculium (
+    constans AmbulatorElectio* e);
+
+/* nomen servati quod homo legit */
+constans character*
+ambulator_electio_titulus (
+    constans AmbulatorServatum* s);
+
+/* tabula CCCXX x CLXXX; fundum non delet */
+vacuum
+ambulator_electio_pingere (
+    constans AmbulatorElectio* e,
+              TabulaPixelorum* tabula,
+                      Piscina* piscina);
+
+#endif /* AMBULATOR_ELECTIO_H */
