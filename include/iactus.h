@@ -33,6 +33,7 @@ nomen structura {
     f32 x;
     f32 z;
     b32 iacit;                   /* bulla tenta */
+    i32 telum;                   /* Telum (telum.h); 0: glans */
 } IactusVoluntas;
 
 nomen enumeratio {
@@ -61,6 +62,19 @@ nomen enumeratio {
     IACTUS_VESTIGIUM_IGNIS,      /* sub se relinquit; ordo ut onera */
     IACTUS_FULMEN_CADENS,        /* ubi cadit, proximum intra hoc */
     IACTUS_FULMEN_VOLANS,        /* volans proximum intra hoc ferit */
+    /* quae sequuntur sagittae sunt (arcus.h); in glande omnia 0 */
+    IACTUS_RECTA,                /* supra 0: sine arcu, recta volat */
+    IACTUS_PARALLELA,            /* spatium inter vicinas iuxta */
+    IACTUS_PENETRAT,             /* quot hostes transeat */
+    IACTUS_TRAHIT,               /* supra 0: tactos secum fert */
+    IACTUS_FIGIT,                /* secundae: portatos muro affigit */
+    IACTUS_FRAGMENTA,            /* quot novae quoque saltu */
+    IACTUS_QUAERIT,              /* quam celeriter ad hostem flectat */
+    IACTUS_PLUVIA,               /* quot in fine desuper cadant */
+    IACTUS_SCINTILLAE,           /* quot in fine circum volent */
+    IACTUS_SERIES,               /* arcu pleno: quot ultra primam */
+    IACTUS_TENDIT,               /* quotiens celerius tendatur */
+    IACTUS_TRABS,                /* arcu pleno: quotiens maior */
     IACTUS_CAMPI
 } IactusCampus;
 
@@ -97,6 +111,30 @@ nomen enumeratio {
     IACTUS_MODI
 } IactusModus;
 
+/* MUTATIO: unus campus, una operatio. Omne telum modos suos tali
+ * tabula describit */
+#define IACTUS_MUTATIONES  IV        /* summa per modum */
+
+nomen enumeratio {
+    IACTUS_MUTATIO_NULLA = ZEPHYRUM, /* finis seriei */
+    IACTUS_MUTATIO_PONE,
+    IACTUS_MUTATIO_ADDE,
+    IACTUS_MUTATIO_MULTIPLICA,
+    IACTUS_MUTATIONUM
+} IactusOperatio;
+
+nomen structura {
+    IactusOperatio operatio;
+      IactusCampus campus;
+               f32 valor;
+} IactusMutatio;
+
+nomen structura {
+    constans character* titulus;     /* Anglice: "Split" */
+    constans character* descriptio;  /* "Split: three acorns at once" */
+         IactusMutatio  mutationes[IACTUS_MUTATIONES];
+} IactusModusForma;
+
 #define IACTUS_VEXILLUM(modus)  ((i32)I << (i32)(modus))
 
 /* glans simplex */
@@ -120,6 +158,15 @@ iactus_componere (
     constans IactusForma* forma,
                      i32  modi,
              IactusForma* exitus);
+
+/* idem modis tabulae cuiuslibet (@numerus eorum): arcus.h */
+vacuum
+iactus_modos_componere (
+         constans IactusForma* forma,
+    constans IactusModusForma* tabula,
+                          i32  numerus,
+                          i32  modi,
+                  IactusForma* exitus);
 
 /* campus ut numerus integer, ad proximum; infra 0: 0 */
 i32

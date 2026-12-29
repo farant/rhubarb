@@ -19,6 +19,15 @@
 #define VERTIGO        11.0f       /* glandis volantis, per secundam */
 #define REPULSUS       0.22f       /* turris iaciens retro nutat */
 #define MAGNA          1.5f        /* area: iam terra tremit */
+#define TRUNCUS        0.3f        /* corpus: iam trabs est */
+#define SAGITTA_LONGA  1.0f        /* a cuspide ad pennas */
+#define SAGITTAE_TELA  IV          /* simplex, frigus, ignis, fulmen */
+#define VESTIGIUM_LONGUM 0.07f     /* secundae: linea post volantem */
+#define ARCUS_ALTUS    0.98f       /* manus supra pedes */
+#define ARCUS_ANTE     0.42f
+#define NERVI_Z        (-0.14f)    /* nervus laxus */
+#define NERVI_Y        0.68f
+#define NERVI_TRACTUS  0.42f
 
 /* glans simplex 0.9, magna 1.8: hae ipsae */
 hic_manens constans f32 ANULI_RADII[ANULI] = {
@@ -39,6 +48,11 @@ structura HarenaIactusPictura {
     Forma plenum;                  /* segmentum */
     Forma crescens;
     Forma vacuum_segmentum;
+    Forma sagitta[SAGITTAE_TELA];  /* cuspis in origine, volat +z */
+    Forma vestigium[SAGITTAE_TELA];
+    Forma truncus;
+    Forma arcus;                   /* manubrium in origine, frons +z */
+    Forma nervus;
 };
 
 interior StereometriaVector
@@ -229,6 +243,88 @@ _anulum_struere (
     redde _finire(piscina, s, forma, II, VERUM);
 }
 
+/* cuspis in origine, sagitta retro iacet */
+interior b32
+_sagittam_struere (
+         Piscina* piscina,
+           Forma* forma,
+    constans f32* color)
+{
+    StatuaStructor* s        = statua_structor_creare(piscina);
+               s32  cuspis   = _color(s, color[ZEPHYRUM], color[I],
+                   color[II]);
+               s32  lignum   = _color(s, 214.0f, 164.0f, 96.0f);
+               s32  penna    = _color(s, 250.0f, 246.0f, 236.0f);
+               i32  k;
+
+    statua_structor_tubus(s, cuspis, _v(0.0f, 0.0f, -0.26f), 0.095f,
+        _v(0.0f, 0.0f, 0.02f), 0.004f, VI, 0.0f, 1.0f, VERUM);
+    statua_structor_tubus(s, lignum, _v(0.0f, 0.0f, -SAGITTA_LONGA),
+        0.032f, _v(0.0f, 0.0f, -0.24f), 0.032f, VI, 0.0f, 1.0f, VERUM);
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        f32 latum  = k ? 0.22f : 0.026f;
+        f32 altum  = k ? 0.026f : 0.22f;
+
+        statua_structor_capsa(s, penna, _v(0.0f, -altum * 0.5f,
+            -SAGITTA_LONGA + 0.13f), _v(latum, altum, 0.24f));
+    }
+    redde _finire(piscina, s, forma, I, VERUM);
+}
+
+/* trabs ex arbore: cuspis in origine, retro iacet, radius I ad corpus
+ * suum augetur */
+interior b32
+_truncum_struere (
+    Piscina* piscina,
+      Forma* forma)
+{
+    StatuaStructor* s       = statua_structor_creare(piscina);
+               s32  cortex  = _color(s, 118.0f, 78.0f, 48.0f);
+               s32  lignum  = _color(s, 226.0f, 184.0f, 122.0f);
+               s32  folium  = _color(s, 122.0f, 196.0f, 82.0f);
+
+    statua_structor_tubus(s, lignum, _v(0.0f, 0.0f, -1.2f), 0.8f,
+        _v(0.0f, 0.0f, 0.1f), 0.06f, VIII, 0.0f, 1.0f, VERUM);
+    statua_structor_tubus(s, cortex, _v(0.0f, 0.0f, -5.4f), 0.84f,
+        _v(0.0f, 0.0f, -1.1f), 0.84f, VIII, 0.0f, 1.0f, VERUM);
+    statua_structor_tubus(s, cortex, _v(0.3f, 0.3f, -2.8f), 0.2f,
+        _v(1.1f, 1.0f, -3.6f), 0.12f, VI, 0.0f, 1.0f, VERUM);
+    _gleba(s, folium, 1.2f, 1.15f, -3.8f, 0.5f, 0.42f);
+    redde _finire(piscina, s, forma, ZEPHYRUM, FALSUM);
+}
+
+/* brachia duo in plano YZ, cornua retro flexa */
+interior b32
+_arcum_struere (
+    Piscina* piscina,
+      Forma* forma)
+{
+    StatuaStructor* s       = statua_structor_creare(piscina);
+               s32  lignum  = _color(s, 176.0f, 108.0f, 54.0f);
+               s32  corium  = _color(s, 88.0f, 52.0f, 36.0f);
+               s32  cornu   = _color(s, 250.0f, 220.0f, 140.0f);
+               i32  k;
+
+    statua_structor_capsa(s, corium, _v(0.0f, -0.13f, 0.05f), _v(0.1f,
+        0.26f, 0.12f));
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        f32 u = k ? 1.0f : -1.0f;
+
+        statua_structor_tubus(s, lignum, _v(0.0f, u * 0.1f, 0.05f),
+            0.055f, _v(0.0f, u * 0.4f, 0.0f), 0.05f, VI, 0.0f, 1.0f,
+            VERUM);
+        statua_structor_tubus(s, lignum, _v(0.0f, u * 0.38f, 0.005f),
+            0.05f, _v(0.0f, u * NERVI_Y, NERVI_Z), 0.034f, VI, 0.0f,
+            1.0f, VERUM);
+        statua_structor_tubus(s, cornu, _v(0.0f, u * NERVI_Y, NERVI_Z),
+            0.036f, _v(0.0f, u * 0.8f, NERVI_Z + 0.08f), 0.02f, VI,
+            0.0f, 1.0f, VERUM);
+    }
+    redde _finire(piscina, s, forma, ZEPHYRUM, FALSUM);
+}
+
 interior b32
 _capsam_struere (
     Piscina* piscina,
@@ -253,6 +349,12 @@ harena_iactus_pictura_creare (
         { 255.0f, 214.0f, 92.0f },
         { 120.0f, 206.0f, 255.0f }
     };
+    hic_manens constans f32 CUSPIDES[SAGITTAE_TELA][III] = {
+        { 236.0f, 240.0f, 248.0f },
+        { 120.0f, 220.0f, 255.0f },
+        { 255.0f, 128.0f, 36.0f },
+        { 255.0f, 244.0f, 96.0f }
+    };
     HarenaIactusPictura* p = (HarenaIactusPictura*)piscina_allocare(
         piscina, magnitudo(HarenaIactusPictura));
     i32 k;
@@ -271,9 +373,24 @@ harena_iactus_pictura_creare (
         || !_capsam_struere(piscina, &p->crescens, 255.0f, 240.0f,
             196.0f)
         || !_capsam_struere(piscina, &p->vacuum_segmentum, 40.0f, 34.0f,
-            40.0f))
+            40.0f)
+        || !_truncum_struere(piscina, &p->truncus)
+        || !_arcum_struere(piscina, &p->arcus)
+        || !_capsam_struere(piscina, &p->nervus, 250.0f, 246.0f,
+            230.0f))
     {
         redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < SAGITTAE_TELA; k++)
+    {
+        constans f32* c = CUSPIDES[k];
+
+        si (   !_sagittam_struere(piscina, &p->sagitta[k], c)
+            || !_capsam_struere(piscina, &p->vestigium[k], c[ZEPHYRUM],
+            c[I], c[II]))
+        {
+            redde NIHIL;
+        }
     }
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
@@ -325,6 +442,204 @@ _gyrus (
     redde stereometria_quaternio_ex_axe(_v(0.0f, 1.0f, 0.0f), angulus);
 }
 
+/* quod +z spectat in directionem vertere */
+interior StereometriaQuaternio
+_versus (
+    f32 x,
+    f32 y,
+    f32 z)
+{
+    f32 planum = (f32)sqrt((f64)(x * x + z * z));
+
+    redde stereometria_quaternio_multiplicare(
+        _gyrus((f32)atan2((f64)x, (f64)z)),
+        stereometria_quaternio_ex_axe(_v(1.0f, 0.0f, 0.0f),
+            (f32)atan2(-(f64)y, (f64)planum)));
+}
+
+/* capsa tenuis a puncto ad punctum; : 0 nihil */
+interior vacuum
+_lineam_locare (
+        StatuaLocatae* index,
+       constans Forma* forma,
+   StereometriaVector  a,
+   StereometriaVector  b,
+                  f32  latum)
+{
+    f32 x = b.x - a.x;
+    f32 y = b.y - a.y;
+    f32 z = b.z - a.z;
+    f32 l = (f32)sqrt((f64)(x * x + y * y + z * z));
+
+    si (l > 0.01f)
+    {
+        _locare(index, forma, _v((a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f,
+            (a.z + b.z) * 0.5f), _versus(x, y, z), _v(latum, latum, l));
+    }
+}
+
+/* index formae: elementum quod sagitta portat */
+interior i32
+_elementum_sagittae (
+    constans IactusForma* forma)
+{
+    constans f32* c = forma->campi;
+
+    si (c[IACTUS_ONUS_IGNIS] > 0.0f || c[IACTUS_VESTIGIUM_IGNIS] > 0.0f)
+    {
+        redde II;
+    }
+    si (   c[IACTUS_ONUS_FULMINIS] > 0.0f
+        || c[IACTUS_FULMEN_VOLANS] > 0.0f)
+    {
+        redde III;
+    }
+    redde c[IACTUS_ONUS_FRIGORIS] > 0.0f
+        || c[IACTUS_VESTIGIUM_FRIGORIS] > 0.0f ? I : ZEPHYRUM;
+}
+
+interior vacuum
+_sagittam_locare (
+    HarenaIactusPictura* p,
+       constans Missile* v,
+          StatuaLocatae* index,
+                    f32  pars)
+{
+                   f32  x      = v->prior_x + (v->x - v->prior_x) * pars;
+                   f32  y      = v->prior_y + (v->y - v->prior_y) * pars;
+                   f32  z      = v->prior_z + (v->z - v->prior_z) * pars;
+                   f32  r      = v->forma.campi[IACTUS_CORPUS];
+                   i32  genus  = _elementum_sagittae(&v->forma);
+    StereometriaVector  cuspis;
+    StereometriaVector  cauda;
+
+    si (v->mora > 0.0f)
+    {
+        redde;
+    }
+    cuspis = _v(x, y, z);
+    si (v->fixa <= 0.0f)
+    {
+        cauda = _v(x - v->vx * VESTIGIUM_LONGUM, y - v->vy
+            * VESTIGIUM_LONGUM, z - v->vz * VESTIGIUM_LONGUM);
+        _lineam_locare(index, &p->vestigium[genus], cuspis, cauda, r
+            > TRUNCUS ? r * 0.5f : 0.05f);
+    }
+    si (r > TRUNCUS)
+    {
+        _locare(index, &p->truncus, cuspis, _versus(v->vx, v->vy,
+            v->vz), _v(r, r, r));
+        redde;
+    }
+    _locare(index, &p->sagitta[genus], cuspis, _versus(v->vx, v->vy,
+        v->vz), _v(1.0f, 1.0f, 1.0f));
+}
+
+/* arcus in manu dum petitur, aliter in tergo */
+interior vacuum
+_arcum_locare (
+          HarenaIactusPictura* p,
+   constans HarenaIactusLusor* l,
+         constans IactusForma* forma,
+                StatuaLocatae* index,
+                          f32  pars)
+{
+                      f32  x = l->locus[ZEPHYRUM][ZEPHYRUM]
+                          + (l->locus[I][ZEPHYRUM]
+                          - l->locus[ZEPHYRUM][ZEPHYRUM]) * pars;
+                      f32  y = l->locus[ZEPHYRUM][I] + (l->locus[I][I]
+                          - l->locus[ZEPHYRUM][I]) * pars
+                          + ARCUS_ALTUS;
+                      f32  z = l->locus[ZEPHYRUM][II] + (l->locus[I][II]
+                          - l->locus[ZEPHYRUM][II]) * pars;
+                      f32  ax      = l->spectat_x;
+                      f32  az      = l->spectat_z;
+                      f32  tensio  = l->manus.tensio;
+                      f32  z_nervi = NERVI_Z - NERVI_TRACTUS * tensio;
+                      b32  tendit  = l->manus.tendit || l->manus.series;
+    StereometriaQuaternio  gyrus   = _gyrus((f32)atan2((f64)ax,
+        (f64)az));
+       StereometriaVector  tractus;
+                      i32  k;
+
+    si (!l->gerit || l->manus.telum != TELUM_ARCUS)
+    {
+        redde;
+    }
+    si (tendit || l->vultus > 0.0f)
+    {
+        x  += ax * ARCUS_ANTE;
+        z  += az * ARCUS_ANTE;
+    }
+    alioquin
+    {
+        x        -= ax * 0.3f;
+        z        -= az * 0.3f;
+        gyrus    = stereometria_quaternio_multiplicare(gyrus,
+            stereometria_quaternio_multiplicare(
+            stereometria_quaternio_ex_axe(_v(0.0f, 0.0f, 1.0f), 0.6f),
+            _gyrus(PI)));
+        z_nervi  = NERVI_Z;
+    }
+    _locare(index, &p->arcus, _v(x, y, z), gyrus, _v(1.0f, 1.0f, 1.0f));
+    tractus = stereometria_quaternio_vertere(gyrus, _v(0.0f, 0.0f,
+        z_nervi));
+    tractus = _v(x + tractus.x, y + tractus.y, z + tractus.z);
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        StereometriaVector cornu = stereometria_quaternio_vertere(gyrus,
+            _v(0.0f, k ? NERVI_Y : -NERVI_Y, NERVI_Z));
+
+        _lineam_locare(index, &p->nervus, _v(x + cornu.x, y + cornu.y, z
+            + cornu.z), tractus, 0.022f);
+    }
+    si (!l->manus.tendit)
+    {
+        redde;
+    }
+    si (tensio >= 1.0f && forma->campi[IACTUS_TRABS] > 0.0f)
+    {
+        f32 r = forma->campi[IACTUS_CORPUS] * forma->campi[IACTUS_TRABS];
+
+        _locare(index, &p->truncus, _v(tractus.x + ax * r * 5.4f,
+            tractus.y, tractus.z + az * r * 5.4f), gyrus, _v(r, r, r));
+        redde;
+    }
+    _locare(index, &p->sagitta[_elementum_sagittae(forma)],
+        _v(tractus.x + ax * SAGITTA_LONGA, tractus.y, tractus.z
+        + az * SAGITTA_LONGA), gyrus, _v(1.0f, 1.0f, 1.0f));
+}
+
+/* linea recta: tenuis dum arcus tenditur, plena aurea aut caerulea;
+ * in fine nota */
+interior vacuum
+_lineas_locare (
+          HarenaIactusPictura* p,
+   constans HarenaIactusLusor* l,
+                          i32  lusor,
+                StatuaLocatae* index)
+{
+               b32  plenus = l->manus.tensio >= 1.0f;
+    constans Forma* forma  = plenus ? &p->gutta[lusor] : &p->crescens;
+               i32  k;
+
+    per (k = ZEPHYRUM; k < l->viarum; k++)
+    {
+        constans HarenaIactusVia* via = &l->viae[k];
+
+        si (via->punctorum)
+        {
+            _lineam_locare(index, forma, _v(via->puncta[ZEPHYRUM].x,
+                via->puncta[ZEPHYRUM].y, via->puncta[ZEPHYRUM].z),
+                _v(via->meta.x, via->meta.y, via->meta.z), plenus
+                ? 0.06f : 0.03f);
+        }
+        _locare(index, forma, _v(via->meta.x, via->meta.y,
+            via->meta.z), _versus(l->ad_x, 1.0f, l->ad_z), _v(0.15f,
+            0.15f, 0.15f));
+    }
+}
+
 interior vacuum
 _missilia_locare (
      HarenaIactusPictura* p,
@@ -341,6 +656,11 @@ _missilia_locare (
 
         si (!v->adest)
         {
+            perge;
+        }
+        si (v->forma.campi[IACTUS_RECTA] > 0.0f)
+        {
+            _sagittam_locare(p, v, index, pars);
             perge;
         }
         r = v->forma.campi[IACTUS_CORPUS];
@@ -436,27 +756,37 @@ _copiam_locare (
         - l->locus[ZEPHYRUM][I]) * pars + CAPUT;
     f32 z      = l->locus[ZEPHYRUM][II] + (l->locus[I][II]
         - l->locus[ZEPHYRUM][II]) * pars;
-    f32 latus  = (f32)copia * (SEGMENTUM + INTERVALLUM) - INTERVALLUM;
+    b32 arcus  = l->manus.telum == TELUM_ARCUS;
+    f32 latus;
     f32 dextra_x;
     f32 dextra_z;
     s32 k;
 
     StereometriaQuaternio gyrus;
 
-    si (   !l->stat || (l->glandes >= copia && l->otium > OTIUM
+    si (   !l->stat || (arcus && !l->manus.tendit)
+        || (!arcus && l->manus.glandes >= copia && l->otium > OTIUM
         && l->viarum == ZEPHYRUM))
     {
         redde;
     }
+    /* arcus: segmenta tria tensionem monstrant */
+    copia  = arcus ? III : copia;
+    latus  = (f32)copia * (SEGMENTUM + INTERVALLUM) - INTERVALLUM;
     harena_directio_mundi(1.0f, 0.0f, &dextra_x, &dextra_z);
     gyrus = _gyrus((f32)atan2(-(f64)dextra_z, (f64)dextra_x));
     per (k = ZEPHYRUM; k < copia; k++)
     {
         f32 ab = (f32)k * (SEGMENTUM + INTERVALLUM) - latus * 0.5f;
-        f32 q  = k < l->glandes ? 1.0f
-            : (k == l->glandes ? l->refectio : 0.0f);
+        f32 q  = k < l->manus.glandes ? 1.0f
+            : (k == l->manus.glandes ? l->manus.refectio : 0.0f);
         f32 medium = ab + SEGMENTUM * 0.5f;
 
+        si (arcus)
+        {
+            q  = l->manus.tensio * 3.0f - (f32)k;
+            q  = q < 0.0f ? 0.0f : (q > 1.0f ? 1.0f : q);
+        }
         _locare(index, &p->vacuum_segmentum, _v(x + dextra_x * medium,
             y, z + dextra_z * medium), gyrus, _v(SEGMENTUM + 0.04f,
             0.14f, 0.04f));
@@ -497,8 +827,17 @@ harena_iactus_locare (
     _missilia_locare(p, &iactus->missilia, index, pars);
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
-        _vias_locare(p, &iactus->lusores[k], k,
-            iactus->formae[k].campi[IACTUS_AREA], index, mundi);
+        si (iactus->lusores[k].manus.telum == TELUM_ARCUS)
+        {
+            _lineas_locare(p, &iactus->lusores[k], k, index);
+            _arcum_locare(p, &iactus->lusores[k], &iactus->formae[k],
+                index, pars);
+        }
+        alioquin
+        {
+            _vias_locare(p, &iactus->lusores[k], k,
+                iactus->formae[k].campi[IACTUS_AREA], index, mundi);
+        }
         _copiam_locare(p, &iactus->lusores[k], iactus->copia, index,
             pars);
     }
@@ -541,6 +880,12 @@ harena_iactus_picturam_gradui (
             harena_picturam_spargere(pictura, HARENA_FRUSTUM_SCINTILLAE,
                 e->x, e->y + 0.2f, e->z, IV, 3.0f, 0.08f, 0.25f);
         }
+        si (e->genus == MISSILIA_EVENTUS_FIGITUR)
+        {
+            harena_picturam_spargere(pictura, HARENA_FRUSTUM_SCINTILLAE,
+                e->x, e->y, e->z, XII, 6.0f, 0.12f, 0.35f);
+            harena_picturam_quatere(pictura, 0.09f);
+        }
         si (   e->genus == MISSILIA_EVENTUS_GERMINAT
             || e->genus == MISSILIA_EVENTUS_MARCESCIT)
         {
@@ -556,6 +901,7 @@ harena_iactus_sonare (
               HarenaSonus* sonus)
 {
     b32 adest[MISSILIA_EVENTUUM_GENERA];
+    b32 arcus = FALSUM;
     i32 k;
 
     /* genus semel per gradum; turres iacientes tacent */
@@ -567,9 +913,19 @@ harena_iactus_sonare (
         adest[e->genus] = adest[e->genus]
             || e->genus != MISSILIA_EVENTUS_IACTUM || e->vis > 0.5f;
     }
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+        arcus = arcus || (iactus->lusores[k].manus.telum == TELUM_ARCUS
+            && iactus->lusores[k].otium <= 0.0f);
+    }
     si (adest[MISSILIA_EVENTUS_IACTUM])
     {
-        harena_sonum_rei(sonus, HARENA_SONUS_IACTUS);
+        harena_sonum_rei(sonus, arcus ? HARENA_SONUS_ARCUS
+            : HARENA_SONUS_IACTUS);
+    }
+    si (adest[MISSILIA_EVENTUS_FIGITUR])
+    {
+        harena_sonum_rei(sonus, HARENA_SONUS_FIGITUR);
     }
     si (adest[MISSILIA_EVENTUS_RUMPITUR])
     {
