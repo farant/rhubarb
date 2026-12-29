@@ -58,3 +58,12 @@ kinds (jars, water lilies).
   A plain "every third floor" would have given the caverns only side floors.
 - The per-room piece cache of the dungeon drawing grew from 192 to 512 entries:
   when it is full, a piece has a body but is not drawn.
+
+## 2026-12-28: splash and water sound
+
+- harena_descensus_aquam_gradui compares heights before and after a step; a
+  crossing of PARTES_AQUAE_LIBRA makes one splash. No rule changes.
+- The slime-blue drops alone vanish against the lake; the white ones carry it.
+- The stream loop (soni/rivus.wav, or the generated one) runs as a second layer
+  of the arena background, at gain 0 away from cistern floors. Its level (0.13)
+  and the generated splash were set by numbers, not by ear.

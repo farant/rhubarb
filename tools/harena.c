@@ -1742,6 +1742,8 @@ _gradum_agere (
         harena_descensus_gigantem_gradui(&cursus->descensus_pictura,
             &cursus->pugna, &cursus->gigantis, &visus);
         harena_descensus_sonare(&cursus->descensus, &cursus->sonus);
+        harena_descensus_aquam_gradui(&cursus->descensus_pictura,
+            &cursus->prior, &cursus->pugna, &cursus->sonus);
     }
     si (cursus->in_gigante)
     {

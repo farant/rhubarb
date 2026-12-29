@@ -173,10 +173,14 @@ hic_manens constans SonusLociStratum STRATA[] = {
     { "ventus", "ventus", SONUS_LOCI_CONTINUUM, 0.07f,
         { 1.0f, 1.0f, 1.0f, 1.0f }, 0.0f, 0.0f, 0.0f,
         { SEMPER, SEMPER, SEMPER, SEMPER, SEMPER, SEMPER }, 0.0f,
-        0.0f }
+        0.0f },
+    { "rivus", "rivus", SONUS_LOCI_CONTINUUM, 0.13f,
+        { 1.0f, 1.0f, 1.0f, 1.0f }, 0.0f, 0.0f, 0.0f,
+        { SEMPER, SEMPER, SEMPER, { 0.0f, 1.0f }, SEMPER, SEMPER },
+        0.0f, 0.0f }
 };
 
-/* contextus: BibliothecaRerum */
+/* contextus hic: BibliothecaRerum; in _locum_legere: HarenaSonus */
 interior b32
 _viam_soni (
               vacuum* contextus,
@@ -202,8 +206,9 @@ _locum_legere (
            vacuum* contextus,
    SonusLociLocus* locus)
 {
-    (vacuum)contextus;
     memset(locus->factores, ZEPHYRUM, magnitudo(locus->factores));
+    locus->factores[SONUS_LOCI_AQUA]
+        = ((constans HarenaSonus*)contextus)->aqua;
 }
 
 hic_manens constans structura {
@@ -226,7 +231,11 @@ hic_manens constans structura {
     { "harena_sanat", 0.5f, { 1.0f,
         0.02f, 0.15f, 0.1f, 0.4f, 520.0f, 1.5f, 0.0f, 0.0f,
         0.0f, 1.25f, 0.12f, 0.5f, 0.0f, 4000.0f, 100.0f, 0.0f, 0.0f,
-        0.42f, 0.02f } }
+        0.42f, 0.02f } },
+    { "harena_aspergo", 0.75f, { 4.0f,
+        0.004f, 0.07f, 0.6f, 0.45f, 1400.0f, -3.5f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 1900.0f, 160.0f, 0.0f, 0.0f,
+        0.70f, 0.1f } }
 };
 
 vacuum
@@ -359,12 +368,20 @@ harena_sonum_gigantis (
 }
 
 vacuum
+harena_sonum_aquae (
+    HarenaSonus* s,
+            f32  pars)
+{
+    s->aqua = pars;
+}
+
+vacuum
 harena_sonum_curare (
     HarenaSonus* s,
             s64  ms)
 {
     (vacuum)sonus_ambiens_curare(&s->ambiens, TEMPUS_ANNI, (f32)HORA,
-        ms, _locum_legere, NIHIL);
+        ms, _locum_legere, s);
 }
 
 vacuum

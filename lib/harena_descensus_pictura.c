@@ -1,6 +1,7 @@
 /* harena_descensus_pictura.c - vide harena_descensus_pictura.h */
 
 #include "harena_descensus_pictura.h"
+#include "partes_forma.h"
 #include <math.h>
 #include <string.h>
 
@@ -169,6 +170,56 @@ harena_descensus_sonare (
     si (d->merces.negat)
     {
         harena_sonum_rei(sonus, HARENA_SONUS_NEGAT);
+    }
+}
+
+interior vacuum
+_aspergere (
+    HarenaDescensusPictura* p,
+               HarenaSonus* sonus,
+                       f32  x,
+                       f32  z)
+{
+    harena_picturam_spargere(p->pictura, HARENA_FRUSTUM_LIMACIS, x,
+        PARTES_AQUAE_LIBRA, z, XII, 7.0f, 0.26f, 0.7f);
+    harena_picturam_spargere(p->pictura, HARENA_FRUSTUM_STELLAE, x,
+        PARTES_AQUAE_LIBRA + 0.1f, z, XXVI, 9.0f, 0.2f, 0.6f);
+    harena_hypogeum_anulos_ponere(p->hypogei, x, z);
+    harena_sonum_rei(sonus, HARENA_SONUS_ASPERGO);
+}
+
+vacuum
+harena_descensus_aquam_gradui (
+    HarenaDescensusPictura* p,
+            constans Pugna* prior,
+            constans Pugna* pugna,
+               HarenaSonus* sonus)
+{
+    b32 aqua = !p->descensus->in_saltu && !p->descensus->in_carro
+        && harena_hypogeum_aquosum(&p->descensus->hypogeum);
+    i32 k;
+
+    harena_sonum_aquae(sonus, aqua ? 1.0f : 0.0f);
+    per (k = ZEPHYRUM; aqua && k < pugna->athletarum; k++)
+    {
+        constans PugnaAthleta* a = &pugna->athletae[k];
+
+        si (   prior->athletae[k].y >= PARTES_AQUAE_LIBRA
+            && a->y < PARTES_AQUAE_LIBRA)
+        {
+            _aspergere(p, sonus, a->x, a->z);
+        }
+    }
+    per (k = ZEPHYRUM; aqua && k < PUGNA_CREATURAE; k++)
+    {
+        constans PugnaCreatura* c = &pugna->creaturae[k];
+
+        si (   c->id != ZEPHYRUM && c->id == prior->creaturae[k].id
+            && prior->creaturae[k].y >= PARTES_AQUAE_LIBRA
+            && c->y < PARTES_AQUAE_LIBRA)
+        {
+            _aspergere(p, sonus, c->x, c->z);
+        }
     }
 }
 
