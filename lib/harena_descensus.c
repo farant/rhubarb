@@ -286,9 +286,9 @@ harena_descensus_in_bellum (
         HARENA_DESCENSUS_BELLUM);
 }
 
-/* solum @profunditas aliud est quam hypogeum, et incipit. Unde quisque
+/* solum proprium quod @profunditas habet, et incipit. Unde quisque
  * veniat nihil refert: scala hypogei et finis soli alius hinc ambo
- * eligunt. FALSUM: hypogeum ibi est */
+ * eligunt. FALSUM: hypogeum solitum */
 interior b32
 _locum_proprium_incipere (
                   HarenaDescensus* d,
