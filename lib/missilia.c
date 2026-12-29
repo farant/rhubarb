@@ -590,10 +590,17 @@ _scintillare (
         f32 dx = 0.92387953f;     /* octava dimidia: nulla recta in
                                    * murum */
         f32 dz = 0.38268343f;
+        Missile* filia;
 
         iactus_directio(&f, k, &dx, &dz);
-        (vacuum)_sagittam_gignere(m, v, &f, v->x - v->vx * retro, v->y,
+        filia = _sagittam_gignere(m, v, &f, v->x - v->vx * retro, v->y,
             v->z - v->vz * retro, dx, 0.0f, dz);
+        si (filia)
+        {
+            /* aliter omnes in creatura modo tacta perirent */
+            filia->tactarum = v->tactarum;
+            memcpy(filia->tactae, v->tactae, magnitudo(v->tactae));
+        }
     }
 }
 

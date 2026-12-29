@@ -283,7 +283,7 @@ _sectio_modi (
 
     CREDO_GRADUS("Ricochet redit; Splinter numerum auget");
     _incipere(&l);
-    prima = _limacem(&l, -4.0f, 0.0f);
+    prima = _limacem(&l, 4.0f, 0.0f);
     {
         IactusForma f = telum_forma(TELUM_ARCUS, V_(ARCUS_RESULTA));
 
@@ -333,6 +333,8 @@ _sectio_modi (
         | V_(ARCUS_SCINTILLAE));
     _gradus(&l, LX);
     CREDO_VERUM(l.plurimae >= VIII);
+    CREDO_AEQUALIS_S32(_vulnera(&l, prima), II);
+    CREDO_VERUM(_vulnera(&l, altera) > ZEPHYRUM);
 }
 
 /* modi omnes simul, hostes multi: finitur et iterum idem est */
