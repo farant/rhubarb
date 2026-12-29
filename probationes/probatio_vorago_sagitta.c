@@ -173,6 +173,57 @@ _sectio_circuli (vacuum)
     CREDO_VERUM (saltus < 60.0f);
 }
 
+/* foramen procul a medio picturae: index est particula eiusdem lineae
+ * proxima foramini, quae semper ante oculum est */
+interior vacuum
+_sectio_lateris (vacuum)
+{
+          StatuaOculus oculus  = _oculus(12.0f);
+    StereometriaVector a       = stereometria_vector(4.0f, 0.0f, -3.0f);
+         VoragoSagitta s;
+                   f32 x;
+                   f32 y;
+                   f32 basis_x;
+                   f32 basis_y;
+                   f32 profunditas;
+                   i32 post    = ZEPHYRUM;
+                   i32 rectae  = ZEPHYRUM;
+                   i32 k;
+
+    imprimere("--- latus ---\n");
+    CREDO_VERUM (statua_oculus_proicere(&oculus, LATITUDO, ALTITUDO, a,
+        &basis_x, &basis_y, &profunditas));
+    per (k = ZEPHYRUM; k < 360u; k++)
+    {
+                       f32 angulus  = (f32)k * PI / 180.0f;
+                       f32 dx       = 40.0f * (f32)cos((f64)angulus);
+                       f32 dz       = 40.0f * (f32)sin((f64)angulus);
+        StereometriaVector ad = stereometria_vector(a.x + dx, 0.0f,
+            a.z + dz);
+                       f32 l;
+
+        si (   statua_oculus_proicere(&oculus, LATITUDO, ALTITUDO, ad,
+                &x, &y, &profunditas)
+            || !vorago_sagittam_ponere(&oculus, LATITUDO, ALTITUDO,
+                &AREA, a, ad, &s))
+        {
+            perge;
+        }
+        post++;
+        ad = stereometria_vector(a.x + dx * 0.01f, 0.0f,
+            a.z + dz * 0.01f);
+        (vacuum)statua_oculus_proicere(&oculus, LATITUDO, ALTITUDO, ad,
+            &x, &y, &profunditas);
+        x       -= basis_x;
+        y       -= basis_y;
+        l       = (f32)sqrt((f64)(x * x + y * y));
+        rectae  += (x * s.directio_x + y * s.directio_y) / l > 0.999f;
+    }
+    imprimere("    post oculum %u, rectae %u\n", post, rectae);
+    CREDO_MAIOR_I32 (post, L);
+    CREDO_AEQUALIS_I32 (rectae, post);
+}
+
 interior vacuum
 _sectio_pravorum (vacuum)
 {
@@ -327,6 +378,7 @@ principale (vacuum)
     credo_aperire(piscina);
     _sectio_partium();
     _sectio_circuli();
+    _sectio_lateris();
     _sectio_pravorum();
     _sectio_ludi(piscina);
     _sectio_quando();
