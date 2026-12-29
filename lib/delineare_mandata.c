@@ -292,39 +292,20 @@ _exemplar_secare (
                   Color  color,
                     i32  exemplar)
 {
-            s32  x0 = x;
-            s32  y0 = y;
-            s32  x1 = x + latitudo;
-            s32  y1 = y + altitudo;
-            s32  a;
-            s32  b;
-    constans i8* octeti   = exemplar_obtinere(exemplar);
-            i32  pixelum  = color_ad_pixelum(color);
-            i32  octetus;
-            i32* ordo;
+    s32 x0 = x;
+    s32 y0 = y;
+    s32 x1 = x + latitudo;
+    s32 y1 = y + altitudo;
+    s32 a;
+    s32 b;
 
-    si (!octeti || !t->pixela)
+    si (x0 < ZEPHYRUM)
     {
-        redde;
+        x0 = ZEPHYRUM;
     }
-    /* sectio cum tabula ET praecisione semel (praecisio numquam
-     * negativa), deinde octetus unus per ordinem et pixela directe:
-     * modus hic semper solidus est */
-    si (x0 < (s32)ctx->praecisio_x)
+    si (y0 < ZEPHYRUM)
     {
-        x0 = (s32)ctx->praecisio_x;
-    }
-    si (y0 < (s32)ctx->praecisio_y)
-    {
-        y0 = (s32)ctx->praecisio_y;
-    }
-    si (x1 > (s32)(ctx->praecisio_x + ctx->praecisio_latitudo))
-    {
-        x1 = (s32)(ctx->praecisio_x + ctx->praecisio_latitudo);
-    }
-    si (y1 > (s32)(ctx->praecisio_y + ctx->praecisio_altitudo))
-    {
-        y1 = (s32)(ctx->praecisio_y + ctx->praecisio_altitudo);
+        y0 = ZEPHYRUM;
     }
     si (x1 > (s32)t->latitudo)
     {
@@ -336,13 +317,11 @@ _exemplar_secare (
     }
     per (b = y0; b < y1; b++)
     {
-        octetus  = (i32)octeti[b & VII];
-        ordo     = t->pixela + (i32)b * t->latitudo;
         per (a = x0; a < x1; a++)
         {
-            si (octetus & (I << (VII - (a & VII))))
+            si (exemplar_punctum(exemplar, a, b))
             {
-                ordo[a] = pixelum;
+                delineare_pixelum(ctx, (i32)a, (i32)b, color);
             }
         }
     }
