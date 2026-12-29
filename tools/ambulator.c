@@ -2919,6 +2919,24 @@ _asseclas_parare (
     }
 }
 
+/* pugna nova, et ludi initio et cum alia persona e servatis intrat:
+ * incipere omnia delet, ergo vocanda hic solum iunguntur */
+interior vacuum
+_pugnam_incipere (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    ambulator_visor_incipere(&cursus->visor,
+        &cursus->constitutio.iactuum);
+    ambulator_pugna_incipere(&cursus->pugna, &cursus->constitutio.pugna,
+        (i64)optiones->terrenum);
+    cursus->pugna.missilia     = _telum_gradui;
+    cursus->pugna.post_gradum  = _pugnae_gradum_ornare;
+    cursus->pugna.contextus    = cursus;
+    cursus->gigantis_id        = ZEPHYRUM;
+    cursus->gigantis_vita      = -I;
+}
+
 /* post solum paratum. Figura limacis deest: ludus sine certamine */
 interior vacuum
 _pugnam_parare (
@@ -2947,13 +2965,7 @@ _pugnam_parare (
         imprimere("ambulator: telum: memoria deest\n");
         redde;
     }
-    ambulator_visor_incipere(&cursus->visor,
-        &cursus->constitutio.iactuum);
-    ambulator_pugna_incipere(&cursus->pugna, &cursus->constitutio.pugna,
-        (i64)optiones->terrenum);
-    cursus->pugna.missilia     = _telum_gradui;
-    cursus->pugna.post_gradum  = _pugnae_gradum_ornare;
-    cursus->pugna.contextus    = cursus;
+    _pugnam_incipere(cursus, optiones);
     _gigantem_parare(cursus);
     _asseclas_parare(cursus);
     cursus->praeda_pingitur = praedae_picturam_struere(
@@ -5798,10 +5810,14 @@ _scaenam_implere (
     {
         constans MundusLusor* lusor = &cursus->ambulator.latus.lusor;
 
-        unda_picturam_spectare(cursus->unda.pictura,
-            scaena->oculus.locus, stereometria_vector(lusor->corpus.x,
-                lusor->corpus.y + lusor->forma.altitudo * 0.5f,
-                lusor->corpus.z));
+        si (cursus->unda.pictura)
+        {
+            unda_picturam_spectare(cursus->unda.pictura,
+                scaena->oculus.locus, stereometria_vector(
+                    lusor->corpus.x, lusor->corpus.y
+                        + lusor->forma.altitudo * 0.5f,
+                    lusor->corpus.z));
+        }
         (vacuum)ambulator_undam_locare(&cursus->unda, l);
     }
     si (_in_terra(cursus))
@@ -7430,12 +7446,7 @@ _mundum_renovare (
     }
     si (cursus->pugna_valet)
     {
-        ambulator_pugna_incipere(&cursus->pugna,
-            &cursus->constitutio.pugna, (i64)optiones->terrenum);
-        cursus->pugna.post_gradum  = _pugnae_gradum_ornare;
-        cursus->pugna.contextus    = cursus;
-        cursus->gigantis_id        = ZEPHYRUM;
-        cursus->gigantis_vita      = -I;
+        _pugnam_incipere(cursus, optiones);
     }
     memset(cursus->castra.tabernae, ZEPHYRUM,
         magnitudo(cursus->castra.tabernae));

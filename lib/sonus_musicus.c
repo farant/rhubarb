@@ -158,6 +158,7 @@ sonus_musicus_parare (
     m->piscina  = piscina;
     m->lucrum   = 1.0f;
     m->missum   = -1.0f;
+    m->evanescentia  = SONUS_MUSICUS_EVANESCENTIA;
     si (!s || !piscina)
     {
         redde FALSUM;
@@ -206,8 +207,9 @@ sonus_musicus_petere (
     {
         redde;
     }
-    m->titulus  = titulus;
-    m->petitum  = NIHIL;
+    m->titulus      = titulus;
+    m->petitum      = NIHIL;
+    m->incipiendus  = ZEPHYRUM;
     si (!titulus || !m->cantor)
     {
         redde;
@@ -254,11 +256,38 @@ _gregem_ponere (
 }
 
 vacuum
+sonus_musicus_evanescentiam_ponere (
+    SonusMusicus* m,
+             s64  ms)
+{
+    m->evanescentia = ms > ZEPHYRUM ? ms : SONUS_MUSICUS_EVANESCENTIA;
+}
+
+/* initium mensurae in qua carmen nunc est */
+interior s64
+_mensurae_initium (
+    SonusMusicus* m)
+{
+    s64 pulsus   = cantor_pulsus(m->cantor);
+    s64 initium  = ZEPHYRUM;
+    s64 proxima;
+    i32 k;
+
+    per (k = II; (proxima = carmen_pulsus_mensurae(m->nunc, k))
+        <= pulsus && proxima > initium; k++)
+    {
+        initium = proxima;
+    }
+    redde initium;
+}
+
+vacuum
 sonus_musicus_sistere (
     SonusMusicus* m)
 {
-    m->titulus  = NIHIL;
-    m->petitum  = NIHIL;
+    m->titulus      = NIHIL;
+    m->petitum      = NIHIL;
+    m->intermissum  = NIHIL;
     si (!m->nunc)
     {
         redde;
@@ -287,9 +316,10 @@ sonus_musicus_curare (
     {
         si (m->cadit <= ZEPHYRUM)
         {
-            m->cadit = SONUS_MUSICUS_EVANESCENTIA;
+            m->cadit   = m->evanescentia;
+            m->cadens  = _mensurae_initium(m);
             _gregem_ponere(m, 0.0f, SONUS_FREQUENTIA / M
-                * SONUS_MUSICUS_EVANESCENTIA);
+                * (i32)m->evanescentia);
         }
         alioquin
         {
@@ -297,11 +327,20 @@ sonus_musicus_curare (
             si (m->cadit <= ZEPHYRUM)
             {
                 constans Carmen* petitum     = m->petitum;
+                constans Carmen* finitum     = m->nunc;
+                            b32  redit       = petitum
+                    && petitum == m->intermissum;
+                            s64  pulsus      = m->intermissi_pulsus;
              constans character* titulus  = m->titulus;
 
                 sonus_musicus_sistere(m);
-                m->petitum  = petitum;
-                m->titulus  = titulus;
+                m->petitum            = petitum;
+                m->titulus            = titulus;
+                /* quod inter carmen et reditum eius sonuit, iterum
+                 * petitum ab initio incipit */
+                m->intermissum        = redit ? NIHIL : finitum;
+                m->intermissi_pulsus  = m->cadens;
+                m->incipiendus        = redit ? pulsus : ZEPHYRUM;
             }
         }
     }
@@ -312,10 +351,27 @@ sonus_musicus_curare (
     }
     si (!m->nunc && m->petitum && concentus_aperire(m->concentus))
     {
-        _gregem_ponere(m, lucrum, ZEPHYRUM);
-        si (cantor_incipere(m->cantor, m->petitum, ZEPHYRUM))
+        s64 initium = m->incipiendus;
+
+        si (m->petitum == m->intermissum)
         {
-            m->nunc = m->petitum;
+            initium         = m->intermissi_pulsus;  /* post silentium */
+            m->intermissum  = NIHIL;
+        }
+        si (initium > ZEPHYRUM)
+        {
+            _gregem_ponere(m, 0.0f, ZEPHYRUM);
+            _gregem_ponere(m, lucrum, SONUS_FREQUENTIA / M
+                * SONUS_MUSICUS_REDITUS);
+        }
+        alioquin
+        {
+            _gregem_ponere(m, lucrum, ZEPHYRUM);
+        }
+        si (cantor_incipere(m->cantor, m->petitum, initium))
+        {
+            m->nunc         = m->petitum;
+            m->incipiendus  = ZEPHYRUM;
         }
     }
     si (   m->nunc && m->nunc == m->petitum

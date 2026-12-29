@@ -73,3 +73,13 @@ plain one from about 3); `ambulator_visor_locare` draws from a copy, so the
 fight and the dungeon keep the real size. Sparks and smoke closer than 3.6
 units shrink and vanish at 1.2 (`ambulator_pugna_picturam_tenuare`). Both
 follow `visor.via`, so nothing changes with the weapon away.
+
+## 2026-12-29: the second character of a session could not shoot
+
+Leaving to the start menu and entering any other character calls
+`_mundum_renovare` (tools/ambulator.c), which began the fight anew and put back
+two of the three hooks: `missilia` was missing, so the crosshair stood there and
+nothing flew, neither acorn nor arrow. The menu and the weapon were written on
+separate branches and met in a merge without conflict. Now `_pugnam_incipere` is
+the only place that begins the fight and joins the hooks. The weapon also starts
+put away and with full acorns, not as the character before left it.

@@ -255,6 +255,7 @@ _sectio_reddere (
     _bullam(&l, MODERAMEN_BULLA_SUPERA, FALSUM);
 
     CREDO_GRADUS("in pagina arcus arcum solum reddit");
+    CREDO_VERUM(artes_punctum_addere(&artes));
     (vacuum)artes_ponere(&artes, ZEPHYRUM, nodi);
     (vacuum)artes_ponere(&artes, ARTES_ARCUS(ZEPHYRUM), I);
     a.tabella.pagina = ARTES_PAGINA_ARCUS;

@@ -20,6 +20,7 @@
 #include "sonus_perpetuus.h"
 
 #define HARENA_SONUS_ILLISUS_VARIAE  III
+#define HARENA_SONUS_SCALAE          XVI
 
 #define HARENA_SONI  XXIV              /* index: genus eventus, plus
                                       * ictus tertius */
@@ -69,6 +70,7 @@ nomen structura {
          /* carrus in ferrum recidit: formae tres, una eligitur */
          SonusBrevis  illisus[HARENA_SONUS_ILLISUS_VARIAE];
                  i32  illisus_electus;
+         SonusBrevis  scala[HARENA_SONUS_SCALAE];
         SonusMusicus  musica;
 } HarenaSonus;
 
@@ -99,6 +101,13 @@ harena_sonum_rei (
        HarenaSonus* s,
     HarenaSonusRei  res);
 
+/* notae catenae ascendentes: @gradus a ZEPHYRUM; ultra summam octava
+ * summa iteratur */
+vacuum
+harena_sonum_scalae (
+    HarenaSonus* s,
+            i32  gradus);
+
 /* idem ex eventibus gigantis, ubi is adest */
 vacuum
 harena_sonum_gigantis (
@@ -128,11 +137,13 @@ harena_sonum_illisus_eligere (
     HarenaSonus* s,
             s32  forma);
 
-/* quoque gradu: carmen loci (sonus_musicus_petere), NIHIL: nullum */
+/* quoque gradu: carmen loci (harena_musica.h), NIHIL: nullum;
+ * @transitus: ms quibus prius evanescit */
 vacuum
 harena_sonum_musicae (
            HarenaSonus* s,
-    constans character* titulus);
+    constans character* titulus,
+                   s64  transitus);
 
 /* 0 .. 1, ex moribus (HarenaMores.musica) */
 vacuum

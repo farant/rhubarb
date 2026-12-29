@@ -43,11 +43,13 @@
 #define ARTES_ORDINES    III
 #define ARTES_NODI       XXI
 #define ARTES_LUSORES    II
-#define ARTES_ARBORES    VI         /* per lusorem tres */
+#define ARTES_GENERA     III        /* glandis, arcus, ictuum */
+#define ARTES_ARBORES    (ARTES_GENERA * ARTES_LUSORES)
 #define ARTES_ARCUS(lusor)  ((lusor) + ARTES_LUSORES)
 #define ARTES_ICTUS(lusor)  ((lusor) + II * ARTES_LUSORES)
 #define ARTES_PUNCTA     I          /* initio; vide artes_praemium.h */
-#define ARTES_PUNCTA_SUMMA  XXVIII  /* arbor tota */
+#define ARTES_PUNCTA_ARBORIS  XXVIII    /* arbor tota */
+#define ARTES_PUNCTA_SUMMA  (ARTES_GENERA * ARTES_PUNCTA_ARBORIS)
 #define ARTES_SERVATAE   VIII
 #define ARTES_VERBA      XVI        /* tituli: quot prima, quot altera */
 #define ARTES_TITULUS_MAXIMUS  XXXII
@@ -69,6 +71,9 @@ nomen structura {
     ArtesServata servatae[ARTES_SERVATAE];
              i32 inventa;           /* vexilla ArtesConcursus */
              i32 tela[ARTES_LUSORES];   /* Telum (telum.h) in manu */
+             i32 redditae;          /* vexilla lusorum quibus omnia
+                                     * puncta reddita sunt; emptio
+                                     * prima delet */
 } Artes;
 
 nomen enumeratio {
@@ -101,19 +106,26 @@ vacuum
 artes_incipere (
     Artes* a);
 
-/* quot habeantur; quisque lusor tot habet */
+/* quot habeantur; quisque lusor tot habet, in OMNES arbores suas */
 s32
 artes_puncta (
     constans Artes* a);
 
-/* puncta gratis: numerus mutari potest, tunc nodi qui iam constare
- * nequeunt cadunt. VERUM: nodi alicuius mutati sunt */
+/* puncta gratis: numerus mutari potest, deinde artes_conciliare. VERUM:
+ * nodi alicuius mutati sunt */
 b32
 artes_initium_ponere (
     Artes* a,
       s32  initium);
 
-/* punctum lusori utrique; FALSUM si arbor tota iam emi potest */
+/* lusor qui plus impendit quam habet omnia puncta recipit, arboribus
+ * vacatis, et in 'redditae' notatur. POST lineas omnes lectas: puncta
+ * olim in arbore quaque tota erant. VERUM: aliquis recepit */
+b32
+artes_conciliare (
+    Artes* a);
+
+/* punctum lusori utrique; FALSUM si arbores omnes iam emi possunt */
 b32
 artes_punctum_addere (
     Artes* a);
@@ -127,7 +139,8 @@ s32
 artes_sumptus (
     i32 nodi);
 
-/* puncta nondum impensa */
+/* puncta nondum impensa: eadem in arboribus omnibus lusoris eiusdem.
+ * @lusor: numerus arboris quilibet */
 s32
 artes_residua (
     constans Artes* a,
@@ -186,7 +199,8 @@ b32
 artes_servata_plena (
     constans ArtesServata* s);
 
-/* FALSUM: sedes vacua */
+/* arbores omnes pro servata mutantur, quatenus puncta sufficiunt.
+ * FALSUM: sedes vacua */
 b32
 artes_revocare (
     Artes* a,
@@ -241,7 +255,8 @@ artes_scribere (
     constans Artes* a,
          character* linea);
 
-/* linea prava aut versionis alienae: FALSUM, @a intacta */
+/* linea prava aut versionis alienae: FALSUM, @a intacta. Nodi leguntur
+ * etiam si puncta non sufficiunt: vide artes_conciliare */
 b32
 artes_legere (
                  Artes* a,

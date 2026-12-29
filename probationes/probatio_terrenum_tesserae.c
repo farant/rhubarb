@@ -1279,6 +1279,7 @@ _sectio_aperturae (
                        i32  k;
 
     (vacuum)c;
+    memset(&via, ZEPHYRUM, magnitudo(via));
     CREDO_NECESSE (piscina != NIHIL);
     memset(&via, ZEPHYRUM, magnitudo(via));
     /* 0 vestita, via postea; I via ante; II nuda */

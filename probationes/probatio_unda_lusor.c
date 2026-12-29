@@ -101,6 +101,25 @@ _gradi (
     }
 }
 
+/* locus medius locatarum */
+interior StereometriaVector
+_medium_cristae (
+    constans StatuaLocatae* l)
+{
+                      i32  numerus;
+                      i32  k;
+    constans StatuaLocata* s = statua_locatae_omnes(l, &numerus);
+       StereometriaVector  m = stereometria_vector(0.0f, 0.0f, 0.0f);
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        m.x += s[k].locatio.e[XII] / (f32)numerus;
+        m.y += s[k].locatio.e[XIII] / (f32)numerus;
+        m.z += s[k].locatio.e[XIV] / (f32)numerus;
+    }
+    redde m;
+}
+
 interior vacuum
 _sectio_planum (
     CredoContextus* c)
@@ -689,25 +708,6 @@ _sectio_scintillarum (
     statua_locatae_vacare(l);
     CREDO_AEQUALIS_I32(unda_scintillas_locare(s, l), ZEPHYRUM);
     unda_lusor_purgare(&t->u, &t->l);
-}
-
-/* locus medius locatarum */
-interior StereometriaVector
-_medium_cristae (
-    constans StatuaLocatae* l)
-{
-                      i32  numerus;
-                      i32  k;
-    constans StatuaLocata* s = statua_locatae_omnes(l, &numerus);
-       StereometriaVector  m = stereometria_vector(0.0f, 0.0f, 0.0f);
-
-    per (k = ZEPHYRUM; k < numerus; k++)
-    {
-        m.x += s[k].locatio.e[XII] / (f32)numerus;
-        m.y += s[k].locatio.e[XIII] / (f32)numerus;
-        m.z += s[k].locatio.e[XIV] / (f32)numerus;
-    }
-    redde m;
 }
 
 interior vacuum
