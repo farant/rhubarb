@@ -54,3 +54,5 @@ for wires, and a detonator line.
 - A player who lets go while running slides past the new box and faces away
   from it, and the strike itself lunges further, so a box can be struck from 2.6 on any
   side.
+- Bubbles rise until they touch neither a label nor another bubble, and one
+  that finds no place stays hidden for that frame (`_voces_scribere`).

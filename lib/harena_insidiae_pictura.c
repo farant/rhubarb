@@ -55,6 +55,14 @@ nomen structura {
     i32 gradus;                   /* residui; 0: vacat */
 } Flamma;
 
+/* in tabula scripturae */
+nomen structura {
+    s32 laeva;
+    s32 summa;
+    s32 dextra;
+    s32 ima;
+} Fines;
+
 structura HarenaInsidiarumPictura {
                     Piscina* piscina;
     constans HarenaInsidiae* h;
@@ -1164,7 +1172,7 @@ _tabellam_ponere (
                 && a < (s32)s->tabula->latitudo
                 && b < (s32)s->tabula->altitudo)
             {
-                tabula_pixelorum_ponere_pixelum(s->tabula, a, b,
+                tabula_pixelorum_ponere_pixelum(s->tabula, (i32)a, (i32)b,
                     RGBA(X, XIV, XX, CC));
             }
         }
@@ -1228,45 +1236,6 @@ _in_tabula (
     redde VERUM;
 }
 
-interior vacuum
-_voces_scribere (
-    constans HarenaInsidiae* h,
-     constans HarenaPictura* pictura,
-       constans HarenaMores* visus,
-           constans Pictrix* pictrix,
-            HarenaScriptura* s)
-{
-    s32 pictae_x[HARENA_INSIDIARUM_VOCES];
-    s32 pictae_y[HARENA_INSIDIARUM_VOCES];
-    i32 pictae = ZEPHYRUM;
-    i32 j;
-    i32 k;
-
-    per (k = ZEPHYRUM; k < HARENA_INSIDIARUM_VOCES; k++)
-    {
-        constans HarenaVox* vox = &h->voces[k];
-
-        si (   vox->adest && _in_tabula(pictura, visus, pictrix, s,
-            vox->x, vox->y, vox->z, &pictae_x[pictae],
-            &pictae_y[pictae]))
-        {
-            /* supra vicinam ascendit */
-            per (j = ZEPHYRUM; j < pictae; j++)
-            {
-                si (   fabs((f64)(pictae_x[j] - pictae_x[pictae]))
-                        < 56.0
-                    && fabs((f64)(pictae_y[j] - pictae_y[pictae]))
-                        < 30.0)
-                {
-                    pictae_y[pictae] = pictae_y[j] - XXX;
-                }
-            }
-            harena_scriptura_vocem(s, vox, pictae_x[pictae],
-                pictae_y[pictae]);
-            pictae++;
-        }
-    }
-}
 
 interior b32
 _iuxta_cistam (
@@ -1290,13 +1259,15 @@ _iuxta_cistam (
 }
 
 /* quid ageret id quod in manu est, aut cur poni nequeat */
-interior vacuum
+/* VERUM: nota scripta est, in @fines */
+interior b32
 _propositum_scribere (
     HarenaInsidiarumPictura* p,
      constans HarenaPictura* pictura,
        constans HarenaMores* visus,
            constans Pictrix* pictrix,
-            HarenaScriptura* s)
+            HarenaScriptura* s,
+                      Fines* fines)
 {
     constans HarenaInsidiaePropositum* q = &p->h->propositum;
                             character  textus[XXXII];
@@ -1315,7 +1286,7 @@ _propositum_scribere (
     }
     alioquin si (!q->adest)
     {
-        redde;
+        redde FALSUM;
     }
     alioquin si (q->res.genus == INSIDIA_LINEA && q->meta == INSIDIA_NULLA)
     {
@@ -1343,10 +1314,12 @@ _propositum_scribere (
     }
     alioquin
     {
-        redde;
+        redde FALSUM;
     }
-    x = q->cistae_locus && !cista ? (q->res.x + q->res.ad_x) * 0.5f : p->lusor_x;
-    z = q->cistae_locus && !cista ? (q->res.z + q->res.ad_z) * 0.5f : p->lusor_z;
+    x = q->cistae_locus && !cista ? (q->res.x + q->res.ad_x) * 0.5f
+        : p->lusor_x;
+    z = q->cistae_locus && !cista ? (q->res.z + q->res.ad_z) * 0.5f
+        : p->lusor_z;
     y = q->res.genus == INSIDIA_SAXUM ? 2.7f : 2.2f;
     si (q->res.genus == INSIDIA_LINEA && q->cistae_locus && !cista)
     {
@@ -1363,6 +1336,104 @@ _propositum_scribere (
             _tabellam_ponere(s, (i32)picta_x, (i32)picta_y, (i32)
                 strlen(textus) * VI);
             _scribere(s, (i32)picta_x, (i32)picta_y, color, I, textus);
+            fines->laeva   = picta_x - V;
+            fines->dextra  = picta_x + (s32)strlen(textus) * VI + V;
+            fines->summa   = picta_y - III;
+            fines->ima     = picta_y + XI;
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+interior b32
+_tangunt (
+    constans Fines* a,
+    constans Fines* b)
+{
+    redde a->laeva < b->dextra && b->laeva < a->dextra
+        && a->summa < b->ima && b->summa < a->ima;
+}
+
+/* ubi harena_scriptura_vocem bullam plenam ponat */
+interior Fines
+_bullae_fines (
+     constans HarenaVox* vox,
+    constans HarenaScriptura* s,
+                    s32  x,
+                    s32  y)
+{
+    s32 longissima  = ZEPHYRUM;
+    s32 longitudo   = ZEPHYRUM;
+    s32 linearum    = I;
+    s32 latitudo    = (s32)s->tabula->latitudo;
+    Fines f;
+    i32 k;
+
+    per (k = ZEPHYRUM; vox->textus[k]; k++)
+    {
+        longitudo   = vox->textus[k] == '|' ? ZEPHYRUM : longitudo + I;
+        linearum    += vox->textus[k] == '|' ? I : ZEPHYRUM;
+        longissima  = longitudo > longissima ? longitudo : longissima;
+    }
+    longissima  = longissima * VI + XI;
+    f.summa     = y - linearum * IX - XV;
+    f.summa     = f.summa < XVII ? XVII : f.summa;
+    f.ima       = f.summa + linearum * IX + XV;
+    f.laeva     = x - longissima / II;
+    f.laeva     = f.laeva > latitudo - longissima - II ? latitudo
+        - longissima - II : f.laeva;
+    f.laeva     = f.laeva < II ? II : f.laeva;
+    f.dextra    = f.laeva + longissima;
+    redde f;
+}
+
+/* @occupata: notae, quas bullae non tegunt; nec bulla bullam. Bulla
+ * ascendit donec locus vacet; si nusquam, hoc quadro tacet */
+interior vacuum
+_voces_scribere (
+    constans HarenaInsidiae* h,
+     constans HarenaPictura* pictura,
+       constans HarenaMores* visus,
+           constans Pictrix* pictrix,
+            HarenaScriptura* s,
+                      Fines* occupata,
+                        i32  numerus)
+{
+    i32 j;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < HARENA_INSIDIARUM_VOCES; k++)
+    {
+        constans HarenaVox* vox = &h->voces[k];
+                     Fines  f;
+                       s32  x;
+                       s32  y;
+                       b32  vacat = FALSUM;
+
+        si (   !vox->adest || !_in_tabula(pictura, visus, pictrix, s,
+            vox->x, vox->y, vox->z, &x, &y))
+        {
+            perge;
+        }
+        dum (!vacat)
+        {
+            f      = _bullae_fines(vox, s, x, y);
+            vacat  = VERUM;
+            per (j = ZEPHYRUM; j < numerus && vacat; j++)
+            {
+                vacat = !_tangunt(&f, &occupata[j]);
+            }
+            si (!vacat && f.summa <= XVII)
+            {
+                frange;
+            }
+            y -= vacat ? ZEPHYRUM : II;
+        }
+        si (vacat)
+        {
+            harena_scriptura_vocem(s, vox, x, y);
+            occupata[numerus++] = f;
         }
     }
 }
@@ -1426,12 +1497,33 @@ harena_insidias_scribere (
 {
     constans HarenaInsidiae* h = p->h;
                   character  textus[LXIV];
+                      Fines  occupata[HARENA_INSIDIARUM_VOCES + II];
+                        i32  numerus = ZEPHYRUM;
 
     si (s->tacet)
     {
         redde;
     }
-    _voces_scribere(h, pictura, visus, pictrix, s);
+    si (!s->pausa && pugna->exitus == PUGNA_PUGNATUR)
+    {
+        /* numerus catenae summus in medio */
+        si (h->phasis != HARENA_INSIDIAE_STRUIT || p->nuntius
+            || h->praevisa > I)
+        {
+            b32 currit  = h->phasis != HARENA_INSIDIAE_STRUIT;
+            s32 medium  = (s32)s->tabula->latitudo / II;
+            s32 semi    = currit ? XXX : p->nuntius ? XCV : LXXII;
+
+            occupata[ZEPHYRUM].laeva   = medium - semi;
+            occupata[ZEPHYRUM].dextra  = medium + semi;
+            occupata[ZEPHYRUM].summa   = XIV;
+            occupata[ZEPHYRUM].ima     = currit ? LII : XXXII;
+            numerus                    = I;
+        }
+        numerus += _propositum_scribere(p, pictura, visus, pictrix, s,
+            &occupata[numerus]) ? I : ZEPHYRUM;
+    }
+    _voces_scribere(h, pictura, visus, pictrix, s, occupata, numerus);
     sprintf(textus, "Round %u   %u left", h->circuitus,
         pugna_vivae(pugna));
     _scribere(s, s->tabula->latitudo - VI - (i32)strlen(textus) * VI,
@@ -1442,7 +1534,6 @@ harena_insidias_scribere (
     {
         redde;
     }
-    _propositum_scribere(p, pictura, visus, pictrix, s);
     si (h->phasis != HARENA_INSIDIAE_STRUIT && h->nexus)
     {
         sprintf(textus, "%u", h->nexus);
