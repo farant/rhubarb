@@ -38,6 +38,8 @@
 /* apertio: minima vicinitatis, deinde maxima minimorum */
 #define APERTIONIS_RADIUS II        /* exempla in quamque partem */
 #define APERTIONIS_LATUS  V
+#define STANDI_PLENUS     25.0f     /* gradus: eousque ut terra */
+#define STANDI_PARS       0.2f      /* ultra */
 #define EXITUS_CELERITAS  9.0f      /* sine saltu */
 
 UndaLusorMores
@@ -77,6 +79,19 @@ unda_lusor_vehitur (
     constans UndaLusor* u)
 {
     redde u && u->vehitur;
+}
+
+f32
+unda_lusor_clivus_standi (
+    f32 inclinatio)
+{
+    f32 a = inclinatio < 0.0f ? -inclinatio : inclinatio;
+
+    si (a > STANDI_PLENUS)
+    {
+        a = STANDI_PLENUS + (a - STANDI_PLENUS) * STANDI_PARS;
+    }
+    redde inclinatio < 0.0f ? -a : a;
 }
 
 f32

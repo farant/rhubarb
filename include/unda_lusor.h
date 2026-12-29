@@ -166,6 +166,12 @@ unda_lusor_superficies (
                      f32* y,
                      b32* aqua);
 
+/* clivus (gradus) eius in quo persona STAT: in colle ut terra, in rupe
+ * multo minor (scopulus e muro eminet), ne iuxta parietem pendeat */
+f32
+unda_lusor_clivus_standi (
+    f32 inclinatio);
+
 /* quo multiplicanda sit distantia oculi nunc */
 f32
 unda_lusor_recessus (

@@ -411,7 +411,7 @@ _saxum_curare (
             u->libra + (f32)cos(c) * u->mores.altitudo,
             u->z + (f32)cos(r) * retro);
         p->saxi_facies      = u->facies;
-        p->saxi_inclinatio  = u->inclinatio;
+        p->saxi_inclinatio  = unda_lusor_clivus_standi(u->inclinatio);
         p->saxi_eminet      += SAXI_ORTUS * dt;
         p->saxi_eminet      = p->saxi_eminet > 1.0f ? 1.0f
             : p->saxi_eminet;

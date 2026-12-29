@@ -169,6 +169,9 @@ _sectio_rupes (
         _gradi(t, I);
     }
     CREDO_VERUM(k < CC);
+    CREDO_F32_PROXIMUS(unda_lusor_clivus_standi(-10.0f), -10.0f,
+        0.001f);
+    CREDO_VERUM(unda_lusor_clivus_standi(90.0f) < 45.0f);
     CREDO_VERUM(t->u.z > 9.5f && t->u.z < 11.5f);
     per (k = ZEPHYRUM; k < CC && t->u.z > 6.0f; k++)
     {

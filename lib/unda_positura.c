@@ -8,8 +8,6 @@
 
 #define VERSIO_BIPEDIS     70.0f    /* gradus: latus viae obvertit */
 #define VERSIO_QUADRUPEDIS 28.0f
-#define CLIVUS_PARS        0.4f     /* corpus minus quam terra
-                                     * inclinatur */
 #define PRONUM             -8.0f    /* paulum in viam nutat */
 #define VERSURAE_CLIVUS    20.0f    /* gradus: intro in versura */
 #define ORIENS             9.0f     /* celeritates lenitatum, per s */
@@ -65,7 +63,7 @@ hic_manens constans character* BRACHIA[LATERA][III] = {
     { "upper_arm_l", "arm_l", "wing_l" },
     { "upper_arm_r", "arm_r", "wing_r" }
 };
-hic_manens constans character* ANTEBRACHIA[LATERA] = {
+hic_manens constans character* BRACHIA_INFERIORA[LATERA] = {
     "forearm_l", "forearm_r"
 };
 hic_manens constans character* MANUS[LATERA][II] = {
@@ -324,7 +322,7 @@ unda_posituram_personae (
     per (n = ZEPHYRUM; n < LATERA; n++)
     {
           s32  superius  = _invenire(statua, tituli, BRACHIA[n], III);
-          s32  inferius  = _invenire(statua, tituli, &ANTEBRACHIA[n],
+          s32  inferius  = _invenire(statua, tituli, &BRACHIA_INFERIORA[n],
               I);
           s32  extremum  = _invenire(statua, tituli, MANUS[n], II);
         Artus* a         = &p->brachia[n];
@@ -572,16 +570,16 @@ _altitudo_pedis (
 
 interior StereometriaVector
 _inter (
-    f32 ax,
-    f32 ay,
-    f32 az,
-    f32 bx,
-    f32 by,
-    f32 bz,
+    f32 prius_x,
+    f32 prius_y,
+    f32 prius_z,
+    f32 alter_x,
+    f32 alter_y,
+    f32 alter_z,
     f32 pars)
 {
-    redde stereometria_vector(ax + (bx - ax) * pars,
-        ay + (by - ay) * pars, az + (bz - az) * pars);
+    redde stereometria_vector(prius_x + (alter_x - prius_x) * pars,
+        prius_y + (alter_y - prius_y) * pars, prius_z + (alter_z - prius_z) * pars);
 }
 
 interior vacuum
@@ -718,7 +716,8 @@ unda_posituram_locare (
     pes     = _locus(&locata->locatio);
     m = stereometria_multiplicare(
         stereometria_rotatio_y(p->facies * gradus),
-        stereometria_rotatio_x(-w * gradus * (p->clivus * CLIVUS_PARS
+        stereometria_rotatio_x(-w * gradus * (
+            unda_lusor_clivus_standi(p->clivus)
             * (1.0f - 0.6f * p->aer) + PRONUM)));
     m = stereometria_multiplicare(m, stereometria_ex_trs(
         stereometria_vector(0.0f, 0.0f, 0.0f),
