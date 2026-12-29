@@ -1153,8 +1153,8 @@ _sectio_finita (
     hic_manens constans f32 TEMPORA[VI]    = { 0.0001f, 0.001f, 0.001f,
         0.0166666667f, 0.0166666667f, 1.0f };
     hic_manens constans i32 PARTES[VI]  = { I, I, IV, IV, LXIV, I };
-                        i32 prava          = ZEPHYRUM;
-                        i32 mota           = ZEPHYRUM;
+                        i32 prava       = ZEPHYRUM;
+                        i32 mota        = ZEPHYRUM;
                         f64 v;
                         i32 i;
 
@@ -1183,7 +1183,7 @@ _sectio_finita (
         /* finita non sufficiunt: quod tenetur stat, quod movetur
          * velocitatem petitam non excedit. Decimae millisecundae nimis
          * breves sunt, secunda integra nimis longa */
-        si (k != ZEPHYRUM && k != V && !(v < (r.velocitas == 0.0f
+        si (   k != ZEPHYRUM && k != V && !(v < (r.velocitas == 0.0f
             || r.cum_finibus ? 1.0 : 30.1)))
         {
             mota++;
@@ -1220,12 +1220,13 @@ _sectio_finita (
     CREDO_AEQUALIS_I32 (mota, ZEPHYRUM);
 }
 
+
 /* ==================================================
  * BRACHIA
  *
  * Elastrum in corpore parvo longe ab articulo: numeri finiti non
- * sufficiunt, corpus quiescere debet, et frequentia tarditasque eae esse
- * quae petitae sunt.
+ * sufficiunt, corpus quiescere debet, et frequentia tarditasque eae
+ * esse quae petitae sunt.
  * ================================================== */
 
 nomen structura {
@@ -1270,8 +1271,8 @@ _brachium_metiri (
                         f64 v         = 0.0;
                         f64 meta;
                         f64 via;
-                        f64 prima     = 0.0;
-                        f64 minima    = 0.0;
+                        f64 prima   = 0.0;
+                        f64 minima  = 0.0;
                         f64 lapsus;
                         i32 i;
                         i32 j;
@@ -1316,11 +1317,11 @@ _brachium_metiri (
                 * temporis * temporis);
             x += temporis * v;
         }
-        d        = fabs((f64)s.cursus - x) / via;
-        m.error  = d <= m.error ? m.error : d;
-        d        = fabs((f64)s.cursus - meta) / via;
-        m.auctus = d <= m.auctus ? m.auctus : d;
-        d        = fabs((f64)s.velocitas);
+        d         = fabs((f64)s.cursus - x) / via;
+        m.error   = d <= m.error ? m.error : d;
+        d         = fabs((f64)s.cursus - meta) / via;
+        m.auctus  = d <= m.auctus ? m.auctus : d;
+        d         = fabs((f64)s.velocitas);
         si (i >= D && !(d <= m.celeritas))
         {
             m.celeritas = d;
@@ -1353,7 +1354,7 @@ _sectio_brachia (
     per (casus_brachiorum = ZEPHYRUM; casus_brachiorum < IX * IV * VI
         * III * II; casus_brachiorum++)
     {
-            i32 n        = casus_brachiorum / XXXVI;
+            i32 n       = casus_brachiorum / XXXVI;
             f32 tardum  = TARDITATES[casus_brachiorum / IX % IV];
             b32 pondus  = n / XVIII != ZEPHYRUM;
         Mensura m       = _brachium_metiri(CORPORA_ARTICULUS_CARDO,
@@ -1372,7 +1373,7 @@ _sectio_brachia (
             mota++;
         }
     }
-    si (!(pessima.error < 0.025) || !(pessima.energia < 0.02)
+    si (   !(pessima.error < 0.025) || !(pessima.energia < 0.02)
         || mota != ZEPHYRUM)
     {
         imprimere("\n    brachia: error %.4f energia %.4f mota %u\n",
@@ -1420,7 +1421,7 @@ _sectio_brachia_cetera (
         pessima.celeritas  = m.celeritas <= pessima.celeritas
             ? pessima.celeritas : m.celeritas;
     }
-    si (!(pessima.error < 0.025) || !(pessima.auctus < 1.01)
+    si (   !(pessima.error < 0.025) || !(pessima.auctus < 1.01)
         || !(pessima.celeritas < 0.02))
     {
         imprimere("\n    cetera: error %.4f auctus %.4f celeritas"
@@ -1432,15 +1433,15 @@ _sectio_brachia_cetera (
     CREDO_VERUM (pessima.celeritas < 0.02);
 }
 
-/* catena ubi quisque cardo elastrum habet, sine pondere: usque ad XV per
- * secundam quiescit */
+/* catena ubi quisque cardo elastrum habet, sine pondere: usque ad XV
+ * per secundam quiescit */
 interior vacuum
 _sectio_brachia_catenae (
     CredoContextus* contextus)
 {
     hic_manens constans f32 HERTZ[IV]  = { 2.0f, 5.0f, 10.0f, 15.0f };
-                    i32 mota       = ZEPHYRUM;
-                    i32 i;
+                        i32 mota       = ZEPHYRUM;
+                        i32 i;
 
     (vacuum)contextus;
     per (i = ZEPHYRUM; i < IV * III * III * II; i++)
@@ -1448,11 +1449,12 @@ _sectio_brachia_catenae (
                   Theatrum t;
           CorporaManubrium prior    = MUNDUS;
  CorporaArticulusManubrium h[X];
-                       f32 b        = 0.5f * (f32)(I << (i / XII % III));
+                       f32 b        = 0.5f * (f32)(I << (i / XII
+                           % III));
                        i32 nodi     = i / IV % III == ZEPHYRUM ? II
                            : i / IV % III == I ? IV : X;
-                       f64 maxima   = 0.0;
-                       f64 ultima   = 0.0;
+                       f64 maxima = 0.0;
+                       f64 ultima = 0.0;
                        i32 k;
                        i32 j;
 

@@ -45,8 +45,8 @@
  *                numerus newtoniorum: molem vocans nescire potest.
  *                Supra 10 per secundam paulo tardius est; tarditatem
  *                quoque sui gradus addit, circa 0.012 per unitatem
- *                frequentiae (gradibus ordinariis). Idem valet quantumvis
- *                longe corpus ab articulo iacet.
+ *                frequentiae (gradibus ordinariis). Idem valet
+ *                quantumvis longe corpus ab articulo iacet.
  *                INTERVALLUM cum elastro non iam rigidum est
  *   impulsor     velocitatem cursus tenet, vi non maiore quam data
  *                (CARDO, SULCUS). Velocitas 0: frictio. In fine cursus
@@ -55,8 +55,8 @@
  * VIRES: elastrum, impulsor, finis per subgradum non plus dant quam
  * corpora duo a velocitate maxima unius in contrariam vertit; ita
  * omnia finita manent, quidquid regimen licitum petit. Vis maxima
- * impulsoris CORPORA_REGIMEN_VIS_MAXIMA est. In usu communi terminus hic
- * non tangitur.
+ * impulsoris CORPORA_REGIMEN_VIS_MAXIMA est. In usu communi terminus
+ * hic non tangitur.
  *
  * ELASTRA IN CATENA: quodque elastrum duo corpora sua sola novit. Ubi
  * complures articuli deinceps elastra habent, frequentia usque ad
@@ -68,8 +68,8 @@
  * vult. Si impulsor axem 1-3 kg vertit cui onus ferruminatum est, onus
  * nulla vi tollitur: ferrumen inter tam inaequalia molle est et metra
  * aperitur. Axis 10 kg tollit, sed ferrumen 20-30 cm cedit. Impulsorem
- * ergo inter mundum et ONUS IPSUM pone: tum 1200 N m satis sunt, et axis
- * quantuslibet levis esse potest.
+ * ergo inter mundum et ONUS IPSUM pone: tum 1200 N m satis sunt, et
+ * axis quantuslibet levis esse potest.
  *
  * IMPULSOR CELER SINE FINIBUS articulum divellit: a centris longe
  * abit, et error anguli parvus ibi magnus fit. Apertura per quattuor
