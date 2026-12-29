@@ -102,3 +102,14 @@ Frequency is capped at a quarter of the substep rate, so 120 Hz needs 8
 substeps. Cost with 200 touching crates: 0.97 ms at 4, 1.47 at 8, 2.21 at
 16 substeps. All three are fields of CorporaMores: a world of small things
 can have them today, without any change to the kit.
+
+### Same day: corpora_mores_minuti (12 substeps, not 8)
+
+The table above ended after 15 s and hid something: with 8 substeps ten
+coins never sleep and creep sideways, 21 mm after 30 s and 83 mm after two
+minutes. With 12 substeps they sleep after 2.4 s and stay (2 mm). 15 coins
+need 14 s and stay too; 20 are too many. Step time about double the
+ordinary one (measured on a busy machine, 2.0 to 2.3 times). So the ready
+settings use 0.5 mm / 120 Hz / 12. probatio_corpora_acervi demands sleep
+after 30 s: that check fails with 8 substeps. LESSON: "awake 10" in a
+table of resting stacks is a finding, not a remark.

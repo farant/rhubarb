@@ -328,6 +328,18 @@ corpora_mores_ordinarii (
     redde m;
 }
 
+CorporaMores
+corpora_mores_minuti (
+    vacuum)
+{
+    CorporaMores m = corpora_mores_ordinarii();
+
+    m.laxitas            = 0.0005f;
+    m.tactus_frequentia  = 120.0f;
+    m.subgradus          = XII;
+    redde m;
+}
+
 CorporaMateria
 corpora_materia_ordinaria (
     vacuum)

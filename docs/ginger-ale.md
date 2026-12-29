@@ -416,6 +416,10 @@ start gives the same bits on every machine and with any number of threads.
 | `corpora_tactus_interna` | Private header: distance between shapes, and the slow contact search for tests. | use `corpora_tactus` |
 | `corpora_vector_interna` | Private header: small vector functions as static copies, for speed. | use `stereometria` |
 
+For a world of small or thin things (coins, plates, cups) create it with
+`corpora_mores_minuti()` instead of `NIHIL`: stacks then keep their height,
+for about twice the step time.
+
 `bin/corpora_specimen` draws two shapes and their contacts to a PNG. With
 `-scaena acervus -series build/pile` it runs a whole world and saves eight
 pictures; `-mensura` prints the time per step.
