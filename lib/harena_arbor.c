@@ -19,6 +19,36 @@ harena_arborem_aperire (
     a->patet = VERUM;
 }
 
+vacuum
+harena_arborem_teli_aperire (
+       HarenaArbor* a,
+    constans Artes* artes,
+               i32  lusor)
+{
+    harena_arborem_aperire(a, lusor);
+    si (artes->tela[a->tabella.lusor] == (i32)TELUM_ARCUS)
+    {
+        a->tabella.pagina = ARTES_PAGINA_ARCUS;
+    }
+}
+
+b32
+harena_arbor_telum_curare (
+    Ligamina* l,
+       Artes* artes,
+         i32  lusor)
+{
+    b32 proximum  = ligamina_ictum(l, HARENA_ACTIO_TELUM);
+    b32 prius     = ligamina_ictum(l, HARENA_ACTIO_TELUM_PRIUS);
+
+    si (proximum == prius)
+    {
+        redde FALSUM;
+    }
+    artes_telum_mutare(artes, lusor, prius);
+    redde VERUM;
+}
+
 /* directio clavibus aut baculo sinistro nunc tenta */
 interior b32
 _directionem_legere (

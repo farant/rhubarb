@@ -38,9 +38,23 @@ harena_arborem_aperire (
     HarenaArbor* a,
             i32  lusor);
 
+/* idem, pagina teli quod lusor in manu habet */
+vacuum
+harena_arborem_teli_aperire (
+       HarenaArbor* a,
+    constans Artes* artes,
+               i32  lusor);
+
+/* bulla teli pressa: @artes mutantur. VERUM: servandae sunt */
+b32
+harena_arbor_telum_curare (
+    Ligamina* l,
+       Artes* artes,
+         i32  lusor);
+
 /* claves lusoris qui eam aperuit; pausa, tabella, ipsa clavis aut fuga
  * (B, K) eam claudit. Fuga cum solvitur claudit: aliter bulla adhuc
- * tenta statim in ludo fugeret. Umeri aut I .. III paginam mutant.
+ * tenta statim in ludo fugeret. Umeri aut I .. IV paginam mutant.
  * Ictus hic pressi in ludo non valent. VERUM: @artes mutatae sunt */
 b32
 harena_arborem_curare (

@@ -285,6 +285,7 @@ _iactus_voluntas (
 
     b = moderamen_lusor_intentum_dexter(&l->lusor);
     memset(&v, ZEPHYRUM, magnitudo(v));
+    v.telum = h->possessiones->artes.tela[ZEPHYRUM];
     si (h->automaton)
     {
         redde v;
@@ -402,7 +403,8 @@ ambulator_hypogeum_agere (
         || (h->pausa
         && ligamina_ictum(&h->ligamina, HARENA_ACTIO_ICTUS)))
     {
-        harena_arborem_aperire(&h->arbor, ZEPHYRUM);
+        harena_arborem_teli_aperire(&h->arbor, &h->possessiones->artes,
+            ZEPHYRUM);
         h->praemium.restat  = 0.0f;
         h->pausa            = FALSUM;
         redde VERUM;
@@ -425,8 +427,12 @@ ambulator_hypogeum_agere (
     }
     (vacuum)ligamina_ictum(&h->ligamina, HARENA_ACTIO_EXI);
     (vacuum)ligamina_ictum(&h->ligamina, HARENA_ACTIO_TABELLA);
+    h->artes_mutatae = harena_arbor_telum_curare(&h->ligamina,
+        &h->possessiones->artes, ZEPHYRUM) || h->artes_mutatae;
     h->descensus.iactus.modi[ZEPHYRUM] =
         h->possessiones->artes.nodi[ZEPHYRUM];
+    h->descensus.iactus.arci[ZEPHYRUM] =
+        h->possessiones->artes.nodi[ARTES_ARCUS(ZEPHYRUM)];
     per (; gradus > ZEPHYRUM && intus; gradus--)
     {
         intus = _gradi(h, ratio);
@@ -494,6 +500,8 @@ _scribere (
             "Gamepad: Start goes on, View climbs out");
         harena_scriptura_linea(s, CI, VERUM, aurum,
             "Skill tree: T, or press the right stick");
+        harena_scriptura_linea(s, CXXIII, VERUM, aurum,
+            "Acorn or bow: E, or LB and RB");
         si (d->merces.peculium.res[PECULIUM_FAUCES] > ZEPHYRUM)
         {
             harena_scriptura_linea(s, CXII, VERUM, aurum,

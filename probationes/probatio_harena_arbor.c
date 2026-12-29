@@ -76,11 +76,11 @@ _sectio_claves (
     }
 
     CREDO_GRADUS("numerus paginam eligit, personam non mutat");
-    _premere(&l, '2');
+    _premere(&l, '3');
     (vacuum)harena_arborem_curare(&a, &l, &artes);
     CREDO_AEQUALIS_I32((i32)a.tabella.pagina,
         (i32)ARTES_PAGINA_SERVATAE);
-    CREDO_FALSUM(ligamina_ictum(&l, HARENA_ACTIO_PERSONA_I + I));
+    CREDO_FALSUM(ligamina_ictum(&l, HARENA_ACTIO_PERSONA_I + II));
 
     CREDO_GRADUS("T claudit; ictus glandis hic pressus perit");
     _premere(&l, 'l');
