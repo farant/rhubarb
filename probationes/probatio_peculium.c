@@ -3,6 +3,7 @@
 #include "latina.h"
 #include "credo.h"
 #include "peculium.h"
+#include <math.h>
 #include <string.h>
 
 interior vacuum
