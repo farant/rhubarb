@@ -27,28 +27,28 @@
 #define PROSPECTUS           1.2f
 
 structura AmbulatorHypogeum {
-             Piscina* piscina;
-       StatuaPictrix* sp;
-     HarenaApparatus  apparatus;
-     HarenaDescensus  descensus;
-               Pugna  pugna;
-               Pugna  prior;
-AmbulatorHypogeumMores mores;         /* vocantis */
-   HarenaFaucesMores faucium;
-            Ligamina  ligamina;
-         GradusAequi  aequi;
-         HarenaSonus  sonus;
-                 b32  sonat;
-     HarenaScriptura  scriptor;
-     TabulaPixelorum* scriptura;
-                 i32  persona[PUGNA_ATHLETAE];
-                 f32  recessus;
-                 b32  pausa;
-                 b32  automaton;
-                 b32  per_moderamen;  /* manus ultima: monita */
-                 b32  exitus_petitur; /* ad gradum proximum */
-                 b32  bulla_infera;   /* A in notitia ultima */
-                 b32  bulla_exitus;   /* A tenta exitum petivit: donec
+               Piscina* piscina;
+         StatuaPictrix* sp;
+       HarenaApparatus  apparatus;
+       HarenaDescensus  descensus;
+                 Pugna  pugna;
+                 Pugna  prior;
+AmbulatorHypogeumMores  mores;         /* vocantis */
+     HarenaFaucesMores  faucium;
+              Ligamina  ligamina;
+           GradusAequi  aequi;
+           HarenaSonus  sonus;
+                   b32  sonat;
+       HarenaScriptura  scriptor;
+       TabulaPixelorum* scriptura;
+                   i32  persona[PUGNA_ATHLETAE];
+                   f32  recessus;
+                   b32  pausa;
+                   b32  automaton;
+                   b32  per_moderamen;  /* manus ultima: monita */
+                   b32  exitus_petitur; /* ad gradum proximum */
+                   b32  bulla_infera;   /* A in notitia ultima */
+                   b32  bulla_exitus;   /* A tenta exitum petivit: donec
                                        * solvitur non salit */
         Possessiones* possessiones;   /* vocantis */
          HarenaArbor  arbor;
@@ -72,9 +72,9 @@ ambulator_hypogeum_creare (
         redde NIHIL;
     }
     memset(h, ZEPHYRUM, magnitudo(*h));
-    h->piscina      = piscina;
-    h->sp           = sp;
-    h->faucium      = harena_fauces_mores_ordinarii();
+    h->piscina  = piscina;
+    h->sp       = sp;
+    h->faucium  = harena_fauces_mores_ordinarii();
     h->scriptura  = tabula_pixelorum_creare_nuda(piscina,
         HARENA_SCRIPTURAE_LATITUDO, HARENA_SCRIPTURAE_ALTITUDO);
     si (   !h->scriptura
@@ -137,10 +137,10 @@ _picturam_novam (
 
 b32
 ambulator_hypogeum_intrare (
-                 AmbulatorHypogeum* h,
-                               i64  semen,
-                               i32  persona,
-                      Possessiones* possessiones,
+                  AmbulatorHypogeum* h,
+                                i64  semen,
+                                i32  persona,
+                       Possessiones* possessiones,
     constans AmbulatorHypogeumMores* mores)
 {
     HarenaDescensusMores descensus;

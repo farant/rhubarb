@@ -175,10 +175,10 @@ _solum_adest (
 
         si (   c->maximum[COLLISIO_Y] <= RES_ALTA
             && c->maximum[COLLISIO_Y] >= -RES_ALTA
-            && x >= c->minimum[COLLISIO_X]
-            && x <= c->maximum[COLLISIO_X]
-            && z >= c->minimum[COLLISIO_Z]
-            && z <= c->maximum[COLLISIO_Z])
+            && x                      >= c->minimum[COLLISIO_X]
+            && x                      <= c->maximum[COLLISIO_X]
+            && z                      >= c->minimum[COLLISIO_Z]
+            && z                      <= c->maximum[COLLISIO_Z])
         {
             redde VERUM;
         }
@@ -202,7 +202,7 @@ harena_fauces_licet (
     {
         constans CollisioCapsa* c = &h->capsae[k];
 
-        si (_circulus_tangit(x, z, radius, c->minimum[COLLISIO_X],
+        si (   _circulus_tangit(x, z, radius, c->minimum[COLLISIO_X],
                 c->maximum[COLLISIO_X], c->minimum[COLLISIO_Z],
                 c->maximum[COLLISIO_Z])
             && _obstat(h, k))
@@ -272,13 +272,13 @@ _locum_quaerere (
             f32 q_z = *z + VERSUS[k][I] * (f32)j * QUAERENDI_PASSUS;
 
             /* non trans murum aut hiatum: linea ipsa libera sit */
-            si (harena_fauces_licet(h, q_x, q_z, radius)
+            si (   harena_fauces_licet(h, q_x, q_z, radius)
                 && harena_hypogeum_cubiculum(h, q_x, q_z, 0.0f)
                     == harena_hypogeum_cubiculum(h, *x, *z, 0.0f)
                 && harena_hypogeum_linea_patet(h, *x, *z, q_x, q_z))
             {
-                *x  = q_x;
-                *z  = q_z;
+                *x = q_x;
+                *z = q_z;
                 redde VERUM;
             }
         }
@@ -296,8 +296,8 @@ _mundum_struere (
               HarenaFauces* f,
     constans HarenaHypogeum* h)
 {
-    CorporaSoliMores solum = fauces_solum(0.0f);
-      CorporaMateria materia = corpora_materia_ordinaria();
+    CorporaSoliMores solum    = fauces_solum(0.0f);
+      CorporaMateria materia  = corpora_materia_ordinaria();
                  b32 bene;
                  i32 k;
 
@@ -366,10 +366,10 @@ _cadentem_ponere (
              f32  x,
              f32  z)
 {
-    HarenaFaucesCadens* c = &f->cadentes[k];
-                   f32  d_x = x - f->fauces.x;
-                   f32  d_z = z - f->fauces.z;
-                   f32  l   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    HarenaFaucesCadens* c    = &f->cadentes[k];
+                   f32  d_x  = x - f->fauces.x;
+                   f32  d_z  = z - f->fauces.z;
+                   f32  l    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
 
     memset(c, ZEPHYRUM, magnitudo(*c));
     c->adest   = VERUM;
@@ -386,11 +386,11 @@ _dolium_accipere (
     HarenaHypogeum* h,
                i32  index)
 {
-    constans HarenaDolium* d = &h->dolia[index];
-    CorporaMateria materia = corpora_materia_ordinaria();
-      CorporaSitus situs   = d->situs;
-      CorporaForma forma   = corpora_forma_convexum(
-          harena_dolia_solidum(h->corpora_doliorum));
+    constans HarenaDolium* d        = &h->dolia[index];
+           CorporaMateria  materia  = corpora_materia_ordinaria();
+             CorporaSitus  situs    = d->situs;
+             CorporaForma  forma   = corpora_forma_convexum(
+                 harena_dolia_solidum(h->corpora_doliorum));
        FaucesCibus* cibus  = &f->cibi[PUGNA_CREATURAE + index];
 
     materia.densitas  = DENSITAS;
@@ -470,15 +470,15 @@ _necare (
     constans PugnaMores* pugnae,
                     i32  k)
 {
-             PugnaMores  hic  = *pugnae;
-          PugnaCreatura* c    = &p->creaturae[k];
-constans HarenaFaucesCadens* cadens = &f->cadentes[k];
+                 PugnaMores  hic     = *pugnae;
+              PugnaCreatura* c       = &p->creaturae[k];
+constans HarenaFaucesCadens* cadens  = &f->cadentes[k];
 
-    hic.limax_partitur = FALSUM;
-    c->x   = f->fauces.x + cadens->ad_x * f->fauces.radius;
-    c->y   = 0.0f;
-    c->z   = f->fauces.z + cadens->ad_z * f->fauces.radius;
-    c->vy  = 0.0f;
+    hic.limax_partitur  = FALSUM;
+    c->x                = f->fauces.x + cadens->ad_x * f->fauces.radius;
+    c->y                = 0.0f;
+    c->z                = f->fauces.z + cadens->ad_z * f->fauces.radius;
+    c->vy               = 0.0f;
     (vacuum)pugna_creaturam_percutere(p, &hic, k, c->vita,
         cadens->ad_x, cadens->ad_z, 0.0f);
     /* mors in imo fuit: super solum non videtur */
@@ -498,8 +498,8 @@ _dimittere (
            FaucesCibus* cibus   = &f->cibi[k];
                    b32  vivit   = corpora_vivit(f->mundus,
                        cibus->corpus);
-          CorporaSitus  situs   = corpora_situs_identitas();
-                   b32  perit;
+          CorporaSitus situs   = corpora_situs_identitas();
+                   b32 perit;
 
     si (vivit)
     {
@@ -552,16 +552,16 @@ _sequi (
         HarenaFaucesCadens* cadens  = &f->cadentes[k];
              PugnaCreatura* c       = cadens->dolium ? NIHIL
                  : &p->creaturae[k];
-              CorporaSitus  situs;
-                       f32  x;
-                       f32  z;
-                       f32  r;
+              CorporaSitus situs;
+                       f32 x;
+                       f32 z;
+                       f32 r;
 
         si (!cadens->adest)
         {
             perge;
         }
-        si (c && (!c->adest || c->id != cadens->id
+        si (   c && (!c->adest || c->id != cadens->id
             || c->motus == PUGNA_MORITUR
             || c->motus == PUGNA_PARTITUR))
         {
@@ -709,7 +709,7 @@ _incipere (
 
     si (   f->copia == ZEPHYRUM || a->actus == PUGNA_IACET
         || a->alienus || !a->in_solo || a->y > IN_SOLO
-        || a->y                         < -IN_SOLO
+        || a->y < -IN_SOLO
         || h->transitus || h->exspectat || !h->corpora_doliorum
         || !_locum_quaerere(h, mores->fauces.radius_initialis, &x, &z)
         || !_mundum_struere(f, h))
@@ -742,7 +742,7 @@ harena_fauces_ante (
 
     f->modo     = ZEPHYRUM;
     f->negatum  = FALSUM;
-    si (h->transitus || h->exspectat || (f->phasis
+    si (   h->transitus || h->exspectat || (f->phasis
         != HARENA_FAUCES_NULLAE && f->lusor >= pugna->athletarum))
     {
         harena_fauces_finire(f, mores, h, pugna, pugnae);
@@ -760,8 +760,8 @@ harena_fauces_ante (
     {
         redde;
     }
-    f->voluntas_x  = voluntates[f->lusor].x;
-    f->voluntas_z  = voluntates[f->lusor].z;
+    f->voluntas_x = voluntates[f->lusor].x;
+    f->voluntas_z = voluntates[f->lusor].z;
     memset(&voluntates[f->lusor], ZEPHYRUM,
         magnitudo(voluntates[f->lusor]));
     _athletam_tenere(f, pugna);
@@ -784,12 +784,12 @@ _ire_licet (
 {
     si (p->athletarum > I)
     {
-        constans PugnaAthleta* b  = &p->athletae[I - f->lusor];
-                          f32  x_i = x - b->x;
-                          f32  z_i = z - b->z;
-                          f32  x_o = f->fauces.x - b->x;
-                          f32  z_o = f->fauces.z - b->z;
-                          f32  d   = x_i * x_i + z_i * z_i;
+        constans PugnaAthleta* b    = &p->athletae[I - f->lusor];
+                          f32  x_i  = x - b->x;
+                          f32  z_i  = z - b->z;
+                          f32  x_o  = f->fauces.x - b->x;
+                          f32  z_o  = f->fauces.z - b->z;
+                          f32  d    = x_i * x_i + z_i * z_i;
 
         si (   d > DISTANTIA_DUORUM * DISTANTIA_DUORUM
             && d > x_o * x_o + z_o * z_o)
@@ -822,14 +822,14 @@ _ducere (
        i32  k;
 
     fauces_ducere(s, f->voluntas_x, f->voluntas_z, dt);
-    ad_x  = s->x;
-    ad_z  = s->z;
-    s->x  = x;
-    s->z  = z;
+    ad_x = s->x;
+    ad_z = s->z;
+    s->x = x;
+    s->z = z;
     si (_ire_licet(f, h, p, ad_x, ad_z, tenet))
     {
-        x  = ad_x;
-        z  = ad_z;
+        x = ad_x;
+        z = ad_z;
     }
     alioquin
     {
@@ -846,12 +846,12 @@ _ducere (
         }
         alioquin
         {
-            s->vx  = 0.0f;
-            s->vz  = 0.0f;
+            s->vx = 0.0f;
+            s->vz = 0.0f;
         }
     }
-    s->x  = x;
-    s->z  = z;
+    s->x = x;
+    s->z = z;
     si (sistitur && r > mores->radius_ostii)
     {
         r -= mores->contractio * dt;
@@ -869,8 +869,8 @@ _ducere (
 
         si (_ire_licet(f, h, p, q_x, q_z, ad_x))
         {
-            s->x  = q_x;
-            s->z  = q_z;
+            s->x = q_x;
+            s->z = q_z;
             redde ad_x;
         }
     }
@@ -912,10 +912,10 @@ harena_fauces_post (
 
         petitus = petitus > mores->radius_maximus
             ? mores->radius_maximus : petitus;
-        r          = _ducere(f, mores, h, pugna, petitus, dt);
-        s->radius  = r > RADIUS_MINIMUS ? r : RADIUS_MINIMUS;
-        s->volumen = _volumen_radii(&s->mores, s->radius);
-        f->tempus  -= dt;
+        r           = _ducere(f, mores, h, pugna, petitus, dt);
+        s->radius   = r > RADIUS_MINIMUS ? r : RADIUS_MINIMUS;
+        s->volumen  = _volumen_radii(&s->mores, s->radius);
+        f->tempus   -= dt;
         si (f->tempus <= 0.0f)
         {
             f->phasis = HARENA_FAUCES_CLAUDUNTUR;

@@ -43,6 +43,7 @@ _parare (
 
     (vacuum)c;
     _piscina = piscina_generare_dynamicum("fauces", CDXCIX * M);
+    memset(&_ante, ZEPHYRUM, magnitudo(_ante));
     memset(l, ZEPHYRUM, magnitudo(*l));
     l->pugnae           = pugna_mores_ordinarii();
     l->incolarum        = hypogeum_mores_ordinarii();
@@ -77,8 +78,8 @@ _solum (
     HarenaViaticum v;
 
     memset(&v, ZEPHYRUM, magnitudo(v));
-    v.profunditas  = profunditas;
-    v.athletarum   = athletarum;
+    v.profunditas     = profunditas;
+    v.athletarum      = athletarum;
     v.vita[ZEPHYRUM]  = l->pugnae.vita;
     v.vita[I]         = l->pugnae.vita;
     memset(l->voluntates, ZEPHYRUM, magnitudo(l->voluntates));
@@ -162,9 +163,9 @@ _creaturam_ponere (
         z);
 
     CREDO_NECESSE(k != PUGNA_NEMO);
-    l->p.creaturae[k].y       = 0.0f;
-    l->p.creaturae[k].motus   = PUGNA_QUIESCIT;
-    l->p.creaturae[k].mora    = 9.0f;
+    l->p.creaturae[k].y      = 0.0f;
+    l->p.creaturae[k].motus  = PUGNA_QUIESCIT;
+    l->p.creaturae[k].mora   = 9.0f;
     redde &l->p.creaturae[k];
 }
 
@@ -222,9 +223,9 @@ interior vacuum
 _sectio_devorat (
     CredoContextus* c)
 {
-             Ludus* l      = &_ludus;
-      HarenaFauces* f      = l->d.fauces;
-      PugnaAthleta* a      = &l->p.athletae[ZEPHYRUM];
+             Ludus* l = &_ludus;
+      HarenaFauces* f = l->d.fauces;
+      PugnaAthleta* a = &l->p.athletae[ZEPHYRUM];
      PugnaCreatura* b;
                i32  id;
                i32  mortes = ZEPHYRUM;
@@ -234,8 +235,8 @@ _sectio_devorat (
                s32  vita;
                f32  x;
                f32  z;
-               f32  imum   = 0.0f;
-               f32  mors_x = 0.0f;
+               f32  imum    = 0.0f;
+               f32  mors_x  = 0.0f;
 
     (vacuum)c;
     CREDO_GRADUS("sine copia nihil fit; cum copia celatur");
@@ -314,7 +315,7 @@ _sectio_dolium (
       HarenaFauces* f = l->d.fauces;
     HarenaHypogeum* h = &l->d.hypogeum;
                i64  semen;
-               i32  viderunt = ZEPHYRUM;
+               i32  viderunt  = ZEPHYRUM;
                i32  lapsus    = ZEPHYRUM;
                i32  k;
                i32  j;
@@ -375,10 +376,10 @@ interior vacuum
 _sectio_loca (
     CredoContextus* c)
 {
-               Ludus* l         = &_ludus;
-        HarenaFauces* f         = l->d.fauces;
-      HarenaHypogeum* h         = &l->d.hypogeum;
-        PugnaAthleta* a         = &l->p.athletae[ZEPHYRUM];
+               Ludus* l = &_ludus;
+        HarenaFauces* f = l->d.fauces;
+      HarenaHypogeum* h = &l->d.hypogeum;
+        PugnaAthleta* a = &l->p.athletae[ZEPHYRUM];
                 Sors  sors;
                  i32  aperta    = ZEPHYRUM;
                  i32  sacella   = ZEPHYRUM;
@@ -604,9 +605,9 @@ _sectio_duo (
     {
         (vacuum)_gradus(l);
     }
-    b->x  = f->fauces.x - 2.0f;
-    b->z  = f->fauces.z;
-    l->voluntates[I].x = 1.0f;
+    b->x                = f->fauces.x - 2.0f;
+    b->z                = f->fauces.z;
+    l->voluntates[I].x  = 1.0f;
     per (k = ZEPHYRUM; k < XLV; k++)
     {
         (vacuum)_gradus(l);
@@ -714,9 +715,9 @@ _sectio_iteratio (
     i32  numerus  = 5000u;
     i32* a        = (i32*)piscina_allocare(_piscina, numerus
         * magnitudo(i32));
-    i32  usus;
-    i32  usus_ii;
-    i32  finis;
+    i32 usus;
+    i32 usus_ii;
+    i32 finis;
 
     CREDO_NECESSE(a != NIHIL);
     finis = _cursus(&_ludus, a, numerus, &usus);

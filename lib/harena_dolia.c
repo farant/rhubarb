@@ -184,7 +184,8 @@ harena_dolia_struere (
             || series[k].status == HARENA_DOLIUM_ARDET)
         {
             dolia->corpora[k] = _corpus_addere(dolia->mundus,
-                CORPORA_MOBILE, &dolia->solidum, series[k].situs.positio,
+                CORPORA_MOBILE, &dolia->solidum,
+                series[k].situs.positio,
                 &bene);
         }
     }

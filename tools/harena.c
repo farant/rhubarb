@@ -1351,7 +1351,7 @@ _respondere_statum (
         sprintf(responsum + strlen(responsum) - I, " gigas_vita %d/%d"
             " gigas_gradus %u gigas_actus %d gigas_signatura %08x"
             " lusores %u vita_ii %d\n", g->vita, g->vita_summa,
-            g->gradus, (integer)g->actus, 
+            g->gradus, (integer)g->actus,
             gigantes_signatura(&cursus->gigantes),
             p->athletarum, p->athletarum > I ? p->athletae[I].vita
             : ZEPHYRUM);
@@ -1636,7 +1636,7 @@ _statum_scribere (
         harena_scriptura_linea(s, LXV, VERUM, albus,
             "Strike to try again");
     }
-    alioquin si (cursus->in_gigante
+    alioquin si (   cursus->in_gigante
                  && cursus->gigantes.singuli[ZEPHYRUM].levatio > 0.0f)
     {
         harena_scriptura_linea(s, L, VERUM, RGB(CCLV, CCXX, CXX),
@@ -2077,7 +2077,7 @@ _fauces_petuntur (
     }
     si (   !cursus->in_hypogeo
         || cursus->descensus.fauces->copia == ZEPHYRUM
-        || cursus->pugna.passus % XX != lusor)
+        || cursus->pugna.passus % XX       != lusor)
     {
         redde FALSUM;
     }

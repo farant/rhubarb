@@ -118,8 +118,8 @@ harena_fauces_picturam_ponere (
           HarenaPictura* pictura,
                     f32  pars)
 {
-    p->visum.x       = p->prior.x + (p->nunc.x - p->prior.x) * pars;
-    p->visum.z       = p->prior.z + (p->nunc.z - p->prior.z) * pars;
+    p->visum.x = p->prior.x + (p->nunc.x - p->prior.x) * pars;
+    p->visum.z = p->prior.z + (p->nunc.z - p->prior.z) * pars;
     p->visum.radius  = p->prior.radius + (p->nunc.radius
         - p->prior.radius) * pars;
     harena_picturam_fauces_ponere(pictura, p->visum.x, p->visum.z,

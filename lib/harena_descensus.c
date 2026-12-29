@@ -47,10 +47,11 @@ harena_descensus_creare (
     {
         memset(d->vorago, ZEPHYRUM, magnitudo(*d->vorago));
     }
-    d->dolia    = harena_dolia_creare(piscina);
-    d->fauces   = harena_fauces_creare(piscina);
+    d->dolia   = harena_dolia_creare(piscina);
+    d->fauces  = harena_fauces_creare(piscina);
     redde d->saltus != NIHIL && d->carrus != NIHIL
-        && d->vorago != NIHIL && d->dolia != NIHIL && d->fauces != NIHIL;
+        && d->vorago != NIHIL && d->dolia != NIHIL
+        && d->fauces != NIHIL;
 }
 
 interior vacuum

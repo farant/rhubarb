@@ -220,9 +220,11 @@ _ex_partibus (
     f.varietas   = varietas;
     statua       = partes_hypogei_struere(p->piscina,
         THEMA_PARTIUM[thema], &f);
-    si (statua && genus == PARS_SOLUM)
+    si (statua && (genus == PARS_SOLUM || genus == PARS_AQUA))
     {
-        fauces_solum_aperire(statua);     /* harena_fauces.h */
+        /* lusor qui foramen est (harena_fauces.h): puteus et per
+         * aquam infra solum patet */
+        fauces_solum_aperire(statua);
     }
     redde _formare(p->piscina, statua, forma);
 }
