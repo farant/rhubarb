@@ -95,9 +95,9 @@ _optiones_legere (
                     i32   k;
 
     memset(o, ZEPHYRUM, magnitudo(*o));
-    o->exspecta  = -I;
-    o->commissum = "";
-    v            = ordo_argumenta_legere(via, &n, piscina);
+    o->exspecta   = -I;
+    o->commissum  = "";
+    v             = ordo_argumenta_legere(via, &n, piscina);
     per (k = ZEPHYRUM; k < n; k++)
     {
         constans character* a = v[k];
@@ -606,7 +606,7 @@ _sequi (
         (vacuum)_transmittere(&der, via_er, II);
         si (finitus)
         {
-            OrdoTessera         t;
+                   OrdoTessera  t;
             constans character* q;
 
             si (   !tace
@@ -653,9 +653,11 @@ _sequi (
                 filum_seram_liberare(porta);
                 per (k = ZEPHYRUM; k < n; k++)
                 {
-                    s64 silet = ordo_silentium(sedes, &v[k], _nunc(), g);
+                    s64 silet = ordo_silentium(sedes, &v[k], _nunc(),
+                        g);
 
-                    si (silet >= ORDO_SILENTIUM_S && v[k].numerus != monita)
+                    si (   silet        >= ORDO_SILENTIUM_S
+                        && v[k].numerus != monita)
                     {
                         fprintf(stderr, "ordo: MONITUM: cursus %u (%s)"
                             " diu silet (%s): fortasse pendet\n",
@@ -780,8 +782,8 @@ _quis (
     }
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-        constans character* pondus = v[k].gravis ? "gravis" : "levis";
-                       s64 silet  = ZEPHYRUM;
+        constans character* pondus  = v[k].gravis ? "gravis" : "levis";
+                       s64  silet   = ZEPHYRUM;
 
         si (v[k].currit)
         {

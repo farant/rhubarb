@@ -152,8 +152,8 @@ _sectio_transitus (
     /* gravis currens numquam transitur; gravis gravem numquam */
     t[0].currit = VERUM;
     CREDO_FALSUM (ordo_licet(t, II, 1U, &obstat));
-    t[0].currit  = FALSUM;
-    t[1].gravis  = VERUM;
+    t[0].currit = FALSUM;
+    t[1].gravis = VERUM;
     CREDO_FALSUM (ordo_licet(t, II, 1U, &obstat));
     CREDO_FALSUM (ordo_cedit(t, II, 0U));
     t[1].gravis = FALSUM;
@@ -308,7 +308,8 @@ _sectio_tabula (
     CREDO_VERUM (strcmp(ordo_commissum_scribere(&lecta, p), "abc")
         == ZEPHYRUM);
     CREDO_NECESSE (ordo_plagulam_scribere(
-        ordo_via(sedes, "cursus", n, "coeptum", p), "coeptum=abc\n", p));
+        ordo_via(sedes, "cursus", n, "coeptum", p), "coeptum=abc\n",
+        p));
     CREDO_NECESSE (ordo_tesseram_legere(sedes, n, &lecta, p));
     CREDO_VERUM (strcmp(ordo_commissum_scribere(&lecta, p), "abc")
         == ZEPHYRUM);

@@ -11,8 +11,9 @@
 # Exitus 0 sanum | 1 FRACTUM.
 set -u
 RADIX="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PRIUS_RADIX="${1:?usus: ordo_mixtus_fumus.sh ARBOR_PRIOR [semen]}"
 NOVUM="$RADIX/tools/ordo.sh"
-PRIUS="${1:?usus: ordo_mixtus_fumus.sh ARBOR_PRIOR [semen]}/tools/ordo.sh"
+PRIUS="$PRIUS_RADIX/tools/ordo.sh"
 RANDOM="${2:-7}"
 "$RADIX/tools/ordo_struere.sh" > /dev/null || exit 1
 T="$(mktemp -d)"
@@ -54,6 +55,21 @@ awk '$1 == "I" {n++; g += ($3 == "gravis"); if (n > 2 || (g && n > 1)) mala = 1}
 awk '$1 == "I" {if ($3 == "gravis") {t = 0; for (k in coepit) if (k + 0 > $2 + 0) t++; if (t > max) max = t}; coepit[$2] = 1} END {print max + 0; exit max > 3}' "$ACTA" > "$T/max"; credo $? "gravis ad summum ter transita (hic $(cat "$T/max"))"
 "$NOVUM" -quis | grep -q liber; credo $? "ordo liber"
 echo "ordo: $(awk '$1 == "I" {printf "%s%s ", $2, substr($3, 1, 1)}' "$ACTA")"
-echo "missae: $(awk '{printf "%s%s%s ", $1, substr($3, 1, 1), $2 == "prius" ? "*" : ""}' "$T/missae")(* = programma prius)"
+echo "missae: $(awk '{printf "%s%s%s ", $1, substr($3, 1, 1), ($2 == "prius" ? "*" : "")}' "$T/missae")(* = programma prius)"
+# translatio: tools/ordo.sh arboris prioris uno gradu (mv) fit versus qui
+# novum vocat; tesserae prius missae in programmate suo manent
+: > "$ACTA"; mkdir "$T/arbor prior"; cp -R "$PRIUS_RADIX/tools" "$PRIUS_RADIX/lib" "$PRIUS_RADIX/include" "$T/arbor prior/"
+V="$T/arbor prior/tools/ordo.sh"
+mittere_v () { n="$(cd "$T/a$1" && "$V" -tace -dimitte "-$2" bash "$T/opus.sh" "$3" "$2" "$4")"; }
+"$T/arbor prior/tools/ordo_struere.sh" > /dev/null
+mittere_v 1 gravis 101 12; mittere_v 2 gravis 102 1; mittere_v 3 levis 103 1; ultima_prior="$n"
+( cd "$T/a4" && "$V" -tace -gravis bash "$T/opus.sh" 104 gravis 1; echo "$?" > "$T/sequens" ) & sequens=$!
+until [ -f "$ORDO_SEDES/cursus/$((ultima_prior + 1))/tessera" ]; do sleep 0.2; done
+printf "#!/bin/bash\nexec \"%s\" \"\$@\"\n" "$NOVUM" > "$V.nova"; chmod +x "$V.nova"; mv -f "$V.nova" "$V"
+mittere_v 5 levis 105 1
+wait "$sequens"; fin=$((SECONDS + 60)); until "$NOVUM" -quis | grep -q liber || [ $SECONDS -ge $fin ]; do sleep 0.5; done
+[ "$(cat "$T/sequens")" = 0 ] && [ "$(grep -c "^F" "$ACTA")" -eq 5 ] && [ "$(grep -c "^I" "$ACTA")" -eq 5 ]; credo $? "translatio: quinque cursus, quisque semel, vocans exspectans pergit"
+[ "$(sed -n "s/^I \(10[1-4]\) .*/\1/p" "$ACTA" | tr "\n" " ")" = "101 102 103 104 " ]; credo $? "priores ordine suo: $(awk "/^I/" "$ACTA" | cut -d" " -f2 | tr "\n" " ")"
+grep -q "^transit=1" "$ORDO_SEDES/cursus/$n/tessera"; credo $? "post translationem programma novum"
 [ "$fracta" -eq 0 ] && echo "fumus ordo mixtus: sanum" || echo "fumus ordo mixtus: FRACTUM"
 exit "$fracta"

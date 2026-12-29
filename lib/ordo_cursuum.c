@@ -213,7 +213,7 @@ ordo_commissum_scribere (
     {
         redde tessera->currit ? "" : tessera->petitum;
     }
-    si (   tessera->petitum[0] == '\0'
+    si (   tessera->petitum[0]                        == '\0'
         || strcmp(tessera->petitum, tessera->coeptum) == ZEPHYRUM)
     {
         redde tessera->coeptum;
@@ -224,10 +224,10 @@ ordo_commissum_scribere (
 
 s64
 ordo_silentium (
-    constans character* sedes,
+      constans character* sedes,
     constans OrdoTessera* tessera,
-                    s64  nunc,
-               Piscina* piscina)
+                     s64  nunc,
+                 Piscina* piscina)
 {
     constans character* via;
                    s64  ultimum = tessera->coepta;
@@ -746,7 +746,8 @@ ordo_tesseram_creare (
         "fixae=%s\ntransit=1\npetitum=%s\n", (integer)forma->gravis,
         forma->petita,
         forma->terminus, _versum_facere(forma->arbor, piscina),
-        _versum_facere(forma->scopus, piscina), forma->fixae, forma->petitum);
+        _versum_facere(forma->scopus, piscina), forma->fixae,
+        forma->petitum);
     si (!ordo_plagulam_scribere(
             ordo_via(sedes, "cursus", n, "tessera", piscina), textus,
             piscina))
@@ -779,10 +780,10 @@ ordo_tesseram_legere (
         _campum_legere(t, "petita", piscina));
     tessera->terminus  = _numerum_legere(
         _campum_legere(t, "terminus", piscina));
-    tessera->arbor   = _campum_legere(t, "arbor", piscina);
-    tessera->scopus  = _campum_legere(t, "scopus", piscina);
-    tessera->fixae   = _campum_legere(t, "fixae", piscina);
-    tessera->petitum = _campum_legere(t, "petitum", piscina);
+    tessera->arbor    = _campum_legere(t, "arbor", piscina);
+    tessera->scopus   = _campum_legere(t, "scopus", piscina);
+    tessera->fixae    = _campum_legere(t, "fixae", piscina);
+    tessera->petitum  = _campum_legere(t, "petitum", piscina);
     tessera->coeptum = _campum_legere(
         _plagulam_legere(ordo_via(sedes, "cursus", numerus, "coeptum",
             piscina), piscina),

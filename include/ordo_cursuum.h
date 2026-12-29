@@ -64,12 +64,12 @@ nomen structura {
      constans character* scopus;      /* aut mandatum ipsum */
      constans character* fixae;       /* suitae quae "/tmp/" manu
                                       * scribunt: ' a b ' aut "" */
-    constans character* causa;       /* cur exspectet */
+     constans character* causa;       /* cur exspectet */
                     b32  transit;    /* custos eius transitum novit;
                                       * programma prius: FALSUM */
     constans character* petitum;    /* commissum cum petita est; "" =
                                       * ignotum */
-    constans character* coeptum;    /* commissum cum coepit; "" */
+     constans character* coeptum;    /* commissum cum coepit; "" */
                     i32  transitus;  /* quot posteriores iam coeperint
                                       * (ordo_transitus_numerare) */
 } OrdoTessera;
@@ -234,10 +234,10 @@ ordo_commissum_scribere (
  * si non currit */
 s64
 ordo_silentium (
-    constans character* sedes,
+      constans character* sedes,
     constans OrdoTessera* tessera,
-                    s64  nunc,
-               Piscina* piscina);
+                     s64  nunc,
+                 Piscina* piscina);
 
 /* Mora hominibus: "3h04m", "4m09s", "12s" */
 constans character*
