@@ -8,7 +8,10 @@
  * "truncus_medius", "truncus_altus", "truncus_humilis" (diametrus),
  * "palus" (altitudo).
  *
- * Geometria sola: de motu nihil scit.
+ * "malus" (arbor cum pomis; altitudo circa 3.2).
+ *
+ * Quaeque res COMPAGES est (compages.h): partes convexae et statua ex
+ * eisdem punctis. Moles et frictio formae sunt; motum ludus tenet.
  */
 
 #ifndef VORAGO_FORMAE_H
@@ -17,6 +20,7 @@
 /* <aedilis corpus="lib/vorago_formae.c"/> */
 
 #include "latina.h"
+#include "compages.h"
 #include "corpora_forma.h"
 #include "piscina.h"
 #include "statua.h"
@@ -27,20 +31,27 @@
 nomen enumeratio {
     VORAGO_SAXUM = ZEPHYRUM,
     VORAGO_TRUNCUS,
-    VORAGO_PALUS
+    VORAGO_PALUS,
+    VORAGO_COMPOSITA        /* cetera */
 } VoragoGenus;
 
 /* origo formae: medium imi */
 nomen structura {
              character titulus[VORAGO_FORMAE_TITULUS];
            VoragoGenus genus;
-    StereometriaVector puncta[CORPORA_ANGULI_MAXIMI];
-                   i32 numerus;
+          CompagesPars* partes;
+                   i32  partium;
                    f32 latitudo;    /* radius circuli circa originem
                                      * qui formam desuper tegit */
                    f32 extensio;    /* punctum ab origine
                                      * remotissimum */
-                Statua* statua;      /* saxi; ceterarum NIHIL */
+                   f32  densitas;    /* chiliogrammata per metrum
+                                      * cubicum */
+                   f32  frictio;
+    StereometriaVector medium;       /* compositae: compages.h; ceterarum
+                                      * origo */
+                   f32  ambitus;     /* circa medium */
+                Statua* statua;
     StereometriaVector  origo;       /* in statua */
                    f32  scala;       /* statua -> forma */
 } VoragoForma;

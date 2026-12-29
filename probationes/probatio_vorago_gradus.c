@@ -1,0 +1,128 @@
+/* probatio_vorago_gradus.c - quisque campus infixus solo ductu
+ * perficitur, eisdem bitis in omni machina; arbor subruta cadit */
+
+#include "latina.h"
+#include "corpora.h"
+#include "credo.h"
+#include "piscina.h"
+#include "stereometria.h"
+#include "vorago_acta.h"
+#include "vorago_campi.h"
+#include "vorago_campus.h"
+#include "vorago_dux.h"
+#include "vorago_ludus.h"
+#include <stdio.h>
+#include <string.h>
+
+/* X minuta: dux multo citius finire debet */
+#define GRADUS_MAXIMI  36000u
+
+/* status post quietem et in fine; pratum in probatio_vorago.c est */
+hic_manens constans structura {
+    constans character* titulus;
+                   i32  initium;
+                   i32  finis;
+} CAMPI[] = {
+    { "pratum", 0xEEAA0651u, 0x9B4250B6u },
+    { "pomarium", 0xCACD8866u, 0xDEFE2D12u }
+};
+
+hic_manens VoragoCampus campus;
+hic_manens  VoragoLudus ludus;
+
+interior vacuum
+_sectio_camporum (
+    Piscina* piscina)
+{
+    i32 k;
+
+    imprimere("--- campi ---\n");
+    CREDO_AEQUALIS_I32 ((i32)(magnitudo(CAMPI)
+        / magnitudo(CAMPI[ZEPHYRUM])), vorago_campi_numerus());
+    per (k = ZEPHYRUM; k < vorago_campi_numerus(); k++)
+    {
+        CorporaNumeri numeri;
+            VoragoDux dux;
+                  i32 initium;
+                  i32 finis;
+
+        CREDO_AEQUALIS_S32 (strcmp(CAMPI[k].titulus,
+            vorago_campi_titulus(k)), ZEPHYRUM);
+        CREDO_NECESSE (vorago_campus_legere(vorago_campi_textus(k),
+            &campus, piscina));
+        CREDO_NECESSE (vorago_ludus_creare(&ludus, &campus, NIHIL,
+            piscina));
+        /* omnia quiescunt: nihil per se ruit aut tremit */
+        corpora_numeri(ludus.mundus, &numeri);
+        CREDO_AEQUALIS_I32 (numeri.vigilantia, ZEPHYRUM);
+        initium = vorago_ludus_sigillum(&ludus);
+        memset(&dux, ZEPHYRUM, magnitudo(dux));
+        dum (!ludus.vicit && ludus.gradus < GRADUS_MAXIMI)
+        {
+            VoragoVoluntas v = vorago_acta_rotundare(
+                vorago_dux_voluntas(&dux, &ludus));
+
+            (vacuum)vorago_ludus_gradi(&ludus, &v, NIHIL);
+        }
+        finis = vorago_ludus_sigillum(&ludus);
+        imprimere("  %s: gradus %u, reliquae %u, radius %.2f, sigilla"
+            " %08x %08x\n", vorago_campi_titulus(k), ludus.gradus,
+            ludus.reliquae, (f64)ludus.fauces.radius, initium, finis);
+        CREDO_VERUM (ludus.vicit);
+        CREDO_AEQUALIS_I32 (initium, CAMPI[k].initium);
+        CREDO_AEQUALIS_I32 (finis, CAMPI[k].finis);
+    }
+}
+
+/* foramen arbore multo angustius sub radicem it: arbor inclinatur et
+ * cadit, non devoratur */
+interior vacuum
+_sectio_arboris (
+    Piscina* piscina)
+{
+        VoragoVoluntas v;
+    StereometriaVector sursum = stereometria_vector(0.0f, 1.0f, 0.0f);
+                   f32 minima = 1.0f;
+                   i32 k;
+
+    imprimere("--- arbor ---\n");
+    CREDO_NECESSE (vorago_campus_legere(chorda_ex_literis(
+        "<campus titulus=\"t\" aspectus=\"pomarium\" radius=\"20\">"
+        "<foramen x=\"3\" z=\"0\" radius=\"0.5\" incrementum=\"1\"/>"
+        "<res forma=\"malus\"/></campus>", piscina), &campus,
+        piscina));
+    CREDO_NECESSE (vorago_ludus_creare(&ludus, &campus, NIHIL,
+        piscina));
+    per (k = ZEPHYRUM; k < 600u; k++)
+    {
+        StereometriaVector axis;
+
+        v.x  = ludus.fauces.x > 0.35f ? -0.3f : 0.0f;
+        v.z  = 0.0f;
+        (vacuum)vorago_ludus_gradi(&ludus, &v, NIHIL);
+        axis    = stereometria_quaternio_vertere(corpora_situs(
+            ludus.mundus, ludus.corpora[ZEPHYRUM]).versio, sursum);
+        minima  = axis.y < minima ? axis.y : minima;
+    }
+    imprimere("  axis y minima %.3f\n", (f64)minima);
+    CREDO_VERUM (minima < 0.6f);
+    CREDO_AEQUALIS_I32 (ludus.reliquae, I);
+}
+
+s32
+principale (vacuum)
+{
+    Piscina* piscina;
+        b32  praeteritus;
+
+    piscina = piscina_generare_dynamicum("probatio_vorago_gradus",
+        M * M);
+    credo_aperire(piscina);
+    _sectio_camporum(piscina);
+    _sectio_arboris(piscina);
+    credo_imprimere_compendium();
+    praeteritus = credo_omnia_praeterierunt();
+    credo_claudere();
+    piscina_destruere(piscina);
+    redde praeteritus ? ZEPHYRUM : I;
+}

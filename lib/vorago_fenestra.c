@@ -6,8 +6,8 @@
 #include "moderamen.h"
 #include <string.h>
 
-#define PICTIONES_MAXIMAE  1024u
-#define LOCATAE_MAXIMAE    CCLVI
+#define PICTIONES_MAXIMAE  4096u
+#define LOCATAE_MAXIMAE    (VORAGO_RES_MAXIMAE + VIII)
 
 hic_manens constans Ligamen LIGAMINA[] = {
     { VORAGO_ACTIO_DEXTRORSUM, LIGAMEN_CLAVIS, CLAVIS_DEXTER },

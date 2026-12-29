@@ -67,3 +67,23 @@ the speed and the camera feel right has to be judged by hand.
   Changing them changes the hash without changing the game.
 - `gradus` goes through `mathematica_sinus_cosinus`, not `<math.h>`:
   the same bits everywhere.
+
+## 2026-12-29 things made of several blocks, checks, the orchard
+
+- `compages` builds a thing once: every block gives triangles and one
+  convex solid from the same points, so what is seen is what is touched.
+  The meadow's things are now one-block things of the same kind; same
+  end hash.
+- The scripted hole aims at the middle of a thing's enclosing sphere, not
+  at its origin: a toppled tree has its origin at the foot, two metres
+  beside where it lies. One-block things keep their origin (same hash).
+- The proof that a level can always be finished: find an order in which
+  each free thing fits, however it lies, the hole of that moment. The
+  hole never shrinks, so the first thing of that order that is still
+  there always fits, whatever the player did before.
+- Trees never came to rest at first. A foot with eight corners rocks for
+  ever on four contact points at 0.03 m/s, because the four are chosen
+  anew among the eight. Six corners (or four) rest within a second.
+  A tall light thing needs a foot with few corners.
+- Every level must be fully asleep when it starts;
+  `probatio_vorago_gradus` checks that and plays each level to the end.

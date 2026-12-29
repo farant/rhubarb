@@ -21,6 +21,7 @@
     <attributum nomen="aspectus" genus="electio" necessarium="verum"
       nota="solum et quid circa campum sit">
       <optio>pratum</optio>
+      <optio>pomarium</optio>
     </attributum>
     <attributum nomen="radius"   genus="numerus" fractio="verum"
       necessarium="verum" nota="res et foramen intra hunc manent"/>

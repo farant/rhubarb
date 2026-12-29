@@ -15,7 +15,7 @@
 #define ERROR_VERSIONIS  0.0001f
 
 hic_manens constans character* constans ASPECTUS[] = {
-    "pratum", NIHIL
+    "pratum", "pomarium", NIHIL
 };
 hic_manens constans character* constans LICITA_CAMPI[] = {
     "titulus", "aspectus", "radius", NIHIL
@@ -487,21 +487,17 @@ vorago_campus_legere (
 }
 
 CorporaConvexumExitus
-vorago_rei_solidum (
+vorago_rei_pars (
     constans VoragoCampus* campus,
                       i32  res,
-          CorporaConvexum* convexum)
+                      i32  pars,
+          CorporaConvexum* convexum,
+             CorporaForma* forma)
 {
-       constans VoragoRes* r = &campus->res[res];
-     constans VoragoForma* f = &campus->formae[r->forma];
-       StereometriaVector  puncta[CORPORA_ANGULI_MAXIMI];
-                      i32  k;
+    constans VoragoRes* r = &campus->res[res];
 
-    per (k = ZEPHYRUM; k < f->numerus; k++)
-    {
-        puncta[k] = stereometria_scalare(f->puncta[k], r->mensura);
-    }
-    redde corpora_convexum_struere(puncta, f->numerus, convexum);
+    redde compages_pars_forma(&campus->formae[r->forma].partes[pars],
+        r->mensura, convexum, forma);
 }
 
 f32
@@ -510,5 +506,14 @@ vorago_rei_latitudo (
                       i32  res)
 {
     redde campus->formae[campus->res[res].forma].latitudo
+        * campus->res[res].mensura;
+}
+
+f32
+vorago_rei_ambitus (
+    constans VoragoCampus* campus,
+                      i32  res)
+{
+    redde campus->formae[campus->res[res].forma].ambitus
         * campus->res[res].mensura;
 }

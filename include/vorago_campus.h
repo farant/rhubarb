@@ -51,6 +51,7 @@
 /* quale solum et quid circa campum: picturae solius */
 nomen enumeratio {
     VORAGO_ASPECTUS_PRATUM = ZEPHYRUM,
+    VORAGO_ASPECTUS_POMARIUM,
     VORAGO_ASPECTUS_NUMERUS
 } VoragoAspectus;
 
@@ -86,16 +87,26 @@ vorago_campus_legere (
     VoragoCampus* campus,
          Piscina* piscina);
 
-/* solidum rei, origine in medio imi */
+/* pars solida rei, magnitudine sua, origine in medio imi. @pars infra
+ * campus->formae[...].partium; @convexum vivat dum forma */
 CorporaConvexumExitus
-vorago_rei_solidum (
+vorago_rei_pars (
     constans VoragoCampus* campus,
                       i32  res,
-          CorporaConvexum* convexum);
+                      i32  pars,
+          CorporaConvexum* convexum,
+             CorporaForma* forma);
 
 /* radius foraminis per quod res recta cadere possit */
 f32
 vorago_rei_latitudo (
+    constans VoragoCampus* campus,
+                      i32  res);
+
+/* idem circa medium formae, quomodocumque res iacet; rei simplicis:
+ * latitudo */
+f32
+vorago_rei_ambitus (
     constans VoragoCampus* campus,
                       i32  res);
 

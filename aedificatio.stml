@@ -382,6 +382,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/harena" provenientia="relatio"/>
   </actio>
+  <!-- vorago_specimen: formae et campi voraginis probati -->
+  <actio titulus="vorago_specimen" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/vorago_specimen_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/vorago_specimen"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/vorago_specimen/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/vorago_specimen_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/vorago_specimen" provenientia="relatio"/>
+  </actio>
+
   <!-- vorago: foramen in prato res devorat (machina Ginger Ale) -->
   <actio titulus="vorago" genus="institutio">
     <mandatum>
@@ -1208,6 +1223,7 @@
     <ingressus genus="fasciculus" via="tools/vorago_campos_infigere.sh"/>
     <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="campi/vorago/pratum.stml"/>
+    <ingressus genus="fasciculus" via="campi/vorago/pomarium.stml"/>
     <exitus via="lib/vorago_campi.c" provenientia="regeneratio"/>
   </actio>
   <!-- canon conspectus infixus (proiectiones D4a, mos organum_canon):

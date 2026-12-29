@@ -25,6 +25,7 @@
 #include "fauces.h"
 #include "opifices.h"
 #include "piscina.h"
+#include "stereometria.h"
 #include "vorago_campus.h"
 #include "vorago_mores.h"
 
@@ -78,6 +79,12 @@ vorago_ludus_gradi (
                 VoragoLudus* ludus,
     constans VoragoVoluntas* voluntas,
                    Opifices* opifices);
+
+/* ubi nunc sit rei medium, circa quod per foramen cadit */
+StereometriaVector
+vorago_ludus_rei_locus (
+    constans VoragoLudus* ludus,
+                     i32  res);
 
 i32
 vorago_ludus_sigillum (

@@ -4,8 +4,6 @@
 #include <math.h>
 #include <string.h>
 
-#define DENSITAS_SAXI     2600.0f
-#define DENSITAS_LIGNI    650.0f
 /* res ante ludum considunt */
 #define GRADUS_QUIETIS    MM
 /* capacitas mundi in sigillo est: noli mutare */
@@ -20,41 +18,48 @@ _minor (
     redde a < b ? a : b;
 }
 
+interior i32
+_maior (
+    i32 a,
+    i32 b)
+{
+    redde a > b ? a : b;
+}
+
 interior b32
 _rem_addere (
     VoragoLudus* l,
             i32  k)
 {
-     constans VoragoRes* r     = &l->campus->res[k];
-                    b32  saxum = l->campus->formae[r->forma].genus
-                        == VORAGO_SAXUM;
-        CorporaConvexum convexum;
-           CorporaForma forma;
-           CorporaSitus situs;
-         CorporaMateria materia = corpora_materia_ordinaria();
+      constans VoragoRes* r = &l->campus->res[k];
+    constans VoragoForma* f = &l->campus->formae[r->forma];
+         CorporaConvexum  convexum;
+            CorporaForma  forma;
+            CorporaSitus  situs;
+          CorporaMateria  materia = corpora_materia_ordinaria();
+                     i32  j;
 
-    si (vorago_rei_solidum(l->campus, k, &convexum)
-        != CORPORA_CONVEXUM_BONUM)
-    {
-        redde FALSUM;
-    }
     situs.positio      = stereometria_vector(r->x, r->y, r->z);
     situs.versio       = r->versio;
-    materia.densitas   = saxum ? DENSITAS_SAXI : DENSITAS_LIGNI;
+    materia.frictio    = f->frictio;
     materia.volutatio  = l->mores.volutatio;
-    forma              = corpora_forma_convexum(&convexum);
-    l->corpora[k]     = corpora_addere(l->mundus, CORPORA_MOBILE,
+    l->corpora[k]      = corpora_addere(l->mundus, CORPORA_MOBILE,
         &situs);
-    si (!corpora_formam_addere(l->mundus, l->corpora[k], &forma, NIHIL,
-        &materia))
+    per (j = ZEPHYRUM; j < f->partium; j++)
     {
-        redde FALSUM;
+        materia.densitas = f->densitas * f->partes[j].densitas;
+        si (   vorago_rei_pars(l->campus, k, j, &convexum, &forma)
+               != CORPORA_CONVEXUM_BONUM
+            || !corpora_formam_addere(l->mundus, l->corpora[k], &forma,
+                NIHIL, &materia))
+        {
+            redde FALSUM;
+        }
     }
     l->cibi[k].corpus    = l->corpora[k];
     l->cibi[k].volumen   = corpora_moles(l->mundus, l->corpora[k]).moles
-        / materia.densitas;
-    l->cibi[k].extensio  = l->campus->formae[r->forma].extensio
-        * r->mensura;
+        / f->densitas;
+    l->cibi[k].extensio  = f->extensio * r->mensura;
     redde VERUM;
 }
 
@@ -69,16 +74,20 @@ vorago_ludus_creare (
     CorporaCapacitas capacitas  = corpora_capacitas_ordinaria();
         CorporaMores leges      = corpora_mores_ordinarii();
        CorporaNumeri numeri;
+                 i32 partes = ZEPHYRUM;
                  i32 k;
 
     memset(l, ZEPHYRUM, magnitudo(*l));
-    l->mores   = mores ? *mores : campus->mores;
-    l->campus  = campus;
-    k = campus->numerus > CAPACITAS_MINIMA ? campus->numerus
-        : CAPACITAS_MINIMA;
-    capacitas.corpora    = k;
-    capacitas.formae     = k;
-    capacitas.convexa    = k;
+    l->mores             = mores ? *mores : campus->mores;
+    l->campus            = campus;
+    per (k = ZEPHYRUM; k < campus->numerus; k++)
+    {
+        partes += campus->formae[campus->res[k].forma].partium;
+    }
+    capacitas.corpora  = _maior(campus->numerus, CAPACITAS_MINIMA);
+    k                  = _maior(partes, CAPACITAS_MINIMA);
+    capacitas.formae   = k;
+    capacitas.convexa  = k;
     capacitas.tactus     = k > CAPACITAS_MINIMA ? k * VIII : M;
     leges.limes_cadendi  = -l->mores.fauces.profunditas;
     leges.gravitas       = stereometria_vector(0.0f, -l->mores.gravitas,
@@ -216,6 +225,19 @@ vorago_ludus_gradi (
     }
     l->vicit = l->reliquae == ZEPHYRUM;
     redde numerus;
+}
+
+StereometriaVector
+vorago_ludus_rei_locus (
+    constans VoragoLudus* l,
+                     i32  k)
+{
+    constans VoragoRes* r = &l->campus->res[k];
+          CorporaSitus  s = corpora_situs(l->mundus, l->corpora[k]);
+
+    redde stereometria_addere(s.positio, stereometria_quaternio_vertere(
+        s.versio, stereometria_scalare(
+        l->campus->formae[r->forma].medium, r->mensura)));
 }
 
 interior i32

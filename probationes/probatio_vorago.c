@@ -29,6 +29,7 @@ _sectio_campi (
     Piscina* piscina)
 {
     CorporaConvexum convexum;
+       CorporaForma forma;
                 i32 genera[III];
                 i32 bona = ZEPHYRUM;
                 i32 k;
@@ -43,7 +44,8 @@ _sectio_campi (
     per (k = ZEPHYRUM; k < campus.numerus; k++)
     {
         genera[campus.formae[campus.res[k].forma].genus]++;
-        bona += vorago_rei_solidum(&campus, k, &convexum)
+        bona += vorago_rei_pars(&campus, k, ZEPHYRUM, &convexum,
+            &forma)
             == CORPORA_CONVEXUM_BONUM
             && convexum.angulorum <= CORPORA_ANGULI_MAXIMI;
         per (j = ZEPHYRUM; j < k; j++)
@@ -64,7 +66,7 @@ _sectio_campi (
     per (k = ZEPHYRUM; k < campus.formarum; k++)
     {
         imprimere("    forma %u: puncta %u latitudo %.4f extensio"
-            " %.4f\n", k, campus.formae[k].numerus,
+            " %.4f\n", k, campus.formae[k].partes->numerus,
             (f64)campus.formae[k].latitudo,
             (f64)campus.formae[k].extensio);
     }

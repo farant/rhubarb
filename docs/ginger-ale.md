@@ -532,6 +532,7 @@ start gives the same bits on every machine and with any number of threads.
 |---|---|---|
 | `corpora` | The world: add bodies, step it, read placements and hits, save and restore. | `corpora_creare(piscina, NIHIL, NIHIL)`, `corpora_gradi(mundus, opifices)` |
 | `corpora_forma` | Shapes (sphere, capsule, convex solid made from points) with volume, balance point and inertia. | `corpora_convexum_struere(puncta, n, &convexum)` |
+| `compages` | Things made of several blocks: model and collision shapes from the same points. | `compages_conum(&s, COMPAGES_UTRUMQUE, materia, a, ra, b, rb, 8)` |
 | `corpora_index` | Finds which bodies are near each other, in a box, or on a line. | `corpora_index_creare(piscina, foliorum, margo)` |
 | `corpora_tactus` | Where two shapes touch: up to four points, direction and depth. | `corpora_tactus_quaerere(&fa, &sa, &fb, &sb, margo, &memoria, &t)` |
 | `corpora_iter` | What a small fast thing meets on its way in one step, also things that move, the ground and targets that are not bodies; whether a straight line is free of walls; the nearest point of a shape. | `corpora_iter_quaerere(mundus, &iter, metae, n, &offensio)`, `corpora_linea_patet` |
@@ -829,6 +830,8 @@ lost.
 | `vorago_campus` | A level: which things stand where, how fast the hole grows, the camera. Read from an STML file. | `vorago_campus_legere(textus, &campus, piscina)` |
 | `vorago_campi` | The levels built into the program, in the order they are played. Generated from `campi/vorago/`. | `vorago_campi_textus(k)` |
 | `vorago_formae` | The things a hole can swallow, by name: their solid shape and their model. | `vorago_formam_struere("saxum_3", &forma, piscina)` |
+| `vorago_structurae` | The things that are more than one block: trees, baskets, carts. One table row each. | `vorago_structuram_struere("malus", &forma, piscina)` |
+| `vorago_mensurae` | The smallest hole a shape fits through, and whether a level can always be finished. | `vorago_campum_iudicare(&ludus, &iudicium)` |
 | `vorago_dux` | A player that plays itself, to prove the level can be finished. | `vorago_dux_voluntas(&dux, &ludus)` |
 | `vorago_acta` | Records and replays the player's steering. | `vorago_acta_addere(&acta, &voluntas)` |
 | `vorago_pictura` | Draws the meadow, the hole and its shaft. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, NIHIL)` |
