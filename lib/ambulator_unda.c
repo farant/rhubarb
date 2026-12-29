@@ -248,7 +248,8 @@ ambulator_undam_initiare (
     a->lusor.procul_ctx  = a;
     a->pictura           = unda_pictura_creare(piscina);
     a->positura          = unda_positura_creare(piscina);
-    redde a->pictura && a->positura;
+    a->scintillae        = unda_scintillas_creare(piscina);
+    redde a->pictura && a->positura && a->scintillae;
 }
 
 vacuum
@@ -338,7 +339,32 @@ ambulator_undam_curare (
     {
         agitur = VERUM;
     }
+    si (   a->scintillae
+        && unda_scintillas_gradui(a->scintillae, &a->lusor,
+               lusor->corpus.x, lusor->corpus.y, lusor->corpus.z,
+               lusor->forma.altitudo, q->secundae))
+    {
+        agitur = VERUM;
+    }
     redde agitur;
+}
+
+i32
+ambulator_undam_locare (
+    constans AmbulatorUnda* a,
+             StatuaLocatae* index)
+{
+    i32 n = ZEPHYRUM;
+
+    si (a->pictura)
+    {
+        n += unda_picturam_locare(a->pictura, index);
+    }
+    si (a->scintillae)
+    {
+        n += unda_scintillas_locare(a->scintillae, index);
+    }
+    redde n;
 }
 
 vacuum

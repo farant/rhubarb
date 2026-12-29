@@ -98,9 +98,10 @@
     <familia titulus="tormentum" utitur="mundus"
              descriptio="persona se in metam procul iacit"
              moduli="tormentum tormentum_lusor tormentum_lusor_constitutio"/>
-    <familia titulus="unda" utitur="mundus"
+    <familia titulus="unda" utitur="mundus particulae"
              descriptio="persona in unda terrae vehitur"
-             moduli="unda_lusor unda_lusor_constitutio unda_pictura unda_positura"/>
+             moduli="unda_lusor unda_lusor_constitutio unda_pictura unda_positura
+                      unda_scintillae"/>
     <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"

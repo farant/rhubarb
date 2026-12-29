@@ -5793,9 +5793,9 @@ _scaenam_implere (
         (vacuum)statua_locatae_capere(l, _cadentia_locare(cursus, locus,
             liberae));
     }
-    si (cursus->unda.pictura && _in_terra(cursus))
+    si (cursus->undae_valet && _in_terra(cursus))
     {
-        (vacuum)unda_picturam_locare(cursus->unda.pictura, l);
+        (vacuum)ambulator_undam_locare(&cursus->unda, l);
     }
     si (_in_terra(cursus))
     {

@@ -14,6 +14,7 @@
 #include "unda_lusor_constitutio.h"
 #include "unda_pictura.h"
 #include "unda_positura.h"
+#include "unda_scintillae.h"
 #include "constitutio.h"
 #include "chorda.h"
 #include "stereometria.h"
@@ -525,6 +526,96 @@ _sectio_elationis (
     unda_lusor_purgare(&t->u, &t->l);
 }
 
+/* unus gradus undae et scintillarum. Redde: scintillae pictae */
+interior i32
+_scintillare (
+          Theatrum* t,
+    UndaScintillae* s,
+     StatuaLocatae* l,
+               b32  tenta)
+{
+    si (tenta && !t->u.onerat)
+    {
+        t->l.corpus.salire_vult = VERUM;
+    }
+    t->l.saltus_manus = tenta;
+    _gradi(t, I);
+    (vacuum)unda_scintillas_gradui(s, &t->u, t->l.corpus.x,
+        t->l.corpus.y, t->l.corpus.z, 2.0f, GRADUS);
+    statua_locatae_vacare(l);
+    redde unda_scintillas_locare(s, l);
+}
+
+interior vacuum
+_sectio_scintillarum (
+    CredoContextus* c)
+{
+          Theatrum* t        = _theatrum(c);
+    UndaScintillae* s        = unda_scintillas_creare(c->piscina);
+     StatuaLocatae* l        = statua_locatae_creare(c->piscina, CC);
+               i32  anuli    = ZEPHYRUM;
+               i32  dimidio  = ZEPHYRUM;
+               i32  n        = ZEPHYRUM;
+               i32  k;
+
+    CREDO_NON_NIHIL(s);
+    CREDO_NON_NIHIL(l);
+    t->u.mores.celeritas = 1.0f;
+    _ponere(t, 20.0f, 20.0f, 90.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    per (k = ZEPHYRUM; k < XXX; k++)
+    {
+        n += _scintillare(t, s, l, FALSUM);
+    }
+    CREDO_GRADUS("sine onere et post tactum brevem nihil videtur");
+    CREDO_AEQUALIS_I32(n, ZEPHYRUM);
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        n += _scintillare(t, s, l, VERUM);
+    }
+    per (k = ZEPHYRUM; k < XC; k++)
+    {
+        n += _scintillare(t, s, l, FALSUM);
+    }
+    CREDO_AEQUALIS_I32(n, ZEPHYRUM);
+
+    CREDO_GRADUS("onus crescit: plura; plenum: anulus semel");
+    per (k = ZEPHYRUM; k < CXX; k++)
+    {
+        n      = _scintillare(t, s, l, VERUM);
+        anuli  += unda_scintillae_plenae(s) ? I : ZEPHYRUM;
+        si (k == XXIV)
+        {
+            dimidio = n;
+            CREDO_AEQUALIS_I32(anuli, ZEPHYRUM);
+        }
+    }
+    CREDO_VERUM(dimidio > ZEPHYRUM);
+    CREDO_VERUM(n > dimidio);
+    CREDO_AEQUALIS_I32(anuli, I);
+
+    CREDO_GRADUS("dimissum: erumpit, deinde omnia exstinguuntur");
+    n = _scintillare(t, s, l, FALSUM);
+    CREDO_VERUM(t->u.erumpit);
+    CREDO_VERUM(n > XX);
+    per (k = ZEPHYRUM; k < CXX; k++)
+    {
+        n = _scintillare(t, s, l, FALSUM);
+    }
+    CREDO_AEQUALIS_I32(n, ZEPHYRUM);
+
+    CREDO_GRADUS("purgatae statim tacent");
+    per (k = ZEPHYRUM; k < XL; k++)
+    {
+        n = _scintillare(t, s, l, VERUM);
+    }
+    CREDO_VERUM(n > ZEPHYRUM);
+    unda_scintillas_purgare(s);
+    statua_locatae_vacare(l);
+    CREDO_AEQUALIS_I32(unda_scintillas_locare(s, l), ZEPHYRUM);
+    unda_lusor_purgare(&t->u, &t->l);
+}
+
 interior vacuum
 _sectio_pictura (
     CredoContextus* c)
@@ -766,6 +857,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "gyri", _sectio_gyri, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sectio", _sectio_sectionis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "elatio", _sectio_elationis, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "scintillae", _sectio_scintillarum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pictura", _sectio_pictura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saxa", _sectio_saxa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "positura", _sectio_positura, NIHIL, NIHIL, NIHIL, NIHIL },
