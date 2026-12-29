@@ -50,14 +50,34 @@ possessiones_aperire (
           Possessiones* p,
    LudusServatusStatus* status);
 
-/* plagula @vetus in @nova, si @nova nondum est et @vetus legi potest;
- * @vetus manet. VERUM: translata est */
+/* VERUM: linea artium in plagula laesa est aut versionis novioris.
+ * Lusor cum arbore nova ludit; linea ipsa in plagula manet, nec artes
+ * hoc cursu servantur. Exemplar plagulae iuxta iacet,
+ * "VIA.artes-HEX", semel per lineam quamque; quod si fieri non potuit,
+ * possessiones_aperire NIHIL reddit. NIHIL tolerat */
 b32
+possessiones_artes_ignotae (
+    constans PossessionesServatae* s);
+
+nomen enumeratio {
+    POSSESSIONES_NIHIL_TRANSFERENDUM = ZEPHYRUM,  /* @nova iam est aut
+                                                   * @vetus nulla */
+    POSSESSIONES_TRANSLATAE,
+    POSSESSIONES_TRANSLATIO_FRACTA                /* iterum temptandum;
+                                                   * @nova NON est */
+} PossessionesTranslatio;
+
+/* plagula @vetus in @nova, si @nova nondum est; @vetus manet. Sub
+ * nomine "NOVA.transitus" perficitur et relegitur, deinde nominatur:
+ * @nova semifacta aut vacua numquam relinquitur. @status (NIHIL licet)
+ * causam FRACTAE dicit */
+PossessionesTranslatio
 possessiones_transferre (
     constans character* vetus,
     constans character* nova,
                Piscina* piscina,
-                   s64  tempus);
+                   s64  tempus,
+   LudusServatusStatus* status);
 
 /* scribitur solum quod mutatum est; nihil mutatum: statim redit.
  * @s NIHIL: VERUM. FALSUM: servatum prius manet, iterum temptari

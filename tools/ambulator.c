@@ -7656,6 +7656,27 @@ _currere (
     redde bene;
 }
 
+interior constans character*
+_servati_causa (
+    LudusServatusStatus status)
+{
+    commutatio (status)
+    {
+        casus LUDUS_SERVATUS_OCCUPATUS:
+            redde "alius ambulator tenet";
+        casus LUDUS_SERVATUS_NOVIOR:
+            redde "a versione noviore scripta";
+        casus LUDUS_SERVATUS_LAESUS:
+        casus LUDUS_SERVATUS_ALIENUS:
+            redde "laesa aut aliena est";
+        casus LUDUS_SERVATUS_VACUUS:
+        casus LUDUS_SERVATUS_BONUS:
+        casus LUDUS_SERVATUS_INACCESSUS:
+        ordinarius:
+            redde "legi aut scribi non potest";
+    }
+}
+
 /* servatum hominis, solum si homo ludit. FALSUM: hoc cursu nullum */
 interior b32
 _possessionum_via (
@@ -7663,6 +7684,8 @@ _possessionum_via (
     constans Optiones* optiones,
             character  via[M])
 {
+    LudusServatusStatus status;
+
     /* servata ante domum: primum quod adest semel transfertur */
     hic_manens constans character* constans VETERA[] = {
         "build/ambulator/possessiones-plenae.volumen",
@@ -7690,14 +7713,26 @@ _possessionum_via (
     per (k = ZEPHYRUM; k < (i32)(magnitudo(VETERA)
         / magnitudo(VETERA[ZEPHYRUM])); k++)
     {
-        /* translato uno cetera nihil agunt: 'via' iam est */
-        si (!possessiones_transferre(VETERA[k], via, cursus->piscina,
-            (s64)hora_hybrida_physica()))
+        /* translato uno cetera nihil agunt: 'via' iam est. Fracta
+         * translatione plagula nova NON creatur, ne vetus relinquatur:
+         * cursus proximus iterum temptat */
+        commutatio (possessiones_transferre(VETERA[k], via,
+            cursus->piscina, (s64)hora_hybrida_physica(), &status))
         {
-            perge;
+            casus POSSESSIONES_TRANSLATAE:
+                fprintf(stderr, "ambulator: %s in %s translatum\n",
+                    VETERA[k], via);
+                frange;
+            casus POSSESSIONES_TRANSLATIO_FRACTA:
+                fprintf(stderr, "ambulator: servata vetera (%s) in %s"
+                    " transferri non possunt: %s; hoc cursu nihil"
+                    " servatur, proximo iterum temptabitur\n",
+                    VETERA[k], via, _servati_causa(status));
+                redde FALSUM;
+            casus POSSESSIONES_NIHIL_TRANSFERENDUM:
+            ordinarius:
+                frange;
         }
-        fprintf(stderr, "ambulator: %s in %s translatum\n",
-            VETERA[k], via);
     }
     redde VERUM;
 }
@@ -7728,8 +7763,13 @@ _possessiones_parare (
     si (!cursus->servatae)
     {
         fprintf(stderr, "ambulator: %s: %s; hoc cursu nihil servatur\n",
-            via, status == LUDUS_SERVATUS_OCCUPATUS
-            ? "alius ambulator tenet" : "legi non potest");
+            via, _servati_causa(status));
+    }
+    si (possessiones_artes_ignotae(cursus->servatae))
+    {
+        fprintf(stderr, "ambulator: %s: artes legi non possunt (laesae"
+            " aut versionis novioris): manent ut sunt, exemplar iuxta"
+            " est; hoc cursu artes novae non servantur\n", via);
     }
 }
 
