@@ -78,6 +78,16 @@ harena_descensus_sonare (
     constans HarenaDescensus* d,
                  HarenaSonus* sonus);
 
+/* cisterna: qui inter @prior et @pugna libram aquae transiit guttas,
+ * anulos, sonum facit; rivus in fundo ubi aqua est. Post
+ * harena_picturam_gradui, in quoque solo */
+vacuum
+harena_descensus_aquam_gradui (
+    HarenaDescensusPictura* p,
+            constans Pugna* prior,
+            constans Pugna* pugna,
+               HarenaSonus* sonus);
+
 /* in solo a latere oculum eius ponit; aliter nihil */
 vacuum
 harena_descensus_oculus (

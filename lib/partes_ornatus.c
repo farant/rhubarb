@@ -1,6 +1,7 @@
 /* partes_ornatus.c - vide partes_ornatus.h */
 
 #include "partes_ornatus.h"
+#include "partes_forma.h"
 #include "stereometria.h"
 #include <math.h>
 
@@ -205,4 +206,157 @@ partes_filices (
         _virga(f, gemma, _v(x, h + 0.05f, z), _v(x, h + 0.13f, z),
             0.055f, 0.0f, V);
     }
+}
+
+vacuum
+partes_fungos_pallidos (
+    PartesFaber* f)
+{
+    PartesColor stipes  = partes_color(f, 190.0f, 184.0f, 168.0f, 0.05f);
+    PartesColor pileus  = partes_color(f, 172.0f, 120.0f, 84.0f, 0.1f);
+            i32 k;
+
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        PartesAnulus anuli[III];
+                 f32 a     = (f32)k * PI / 3.0f + partes_tremor(f, 0.4f);
+                 f32 d     = k ? 0.36f + sors_f32(&f->sors) * 0.2f : 0.0f;
+                 f32 alta  = k ? 0.22f + sors_f32(&f->sors) * 0.3f
+                     : 0.7f;
+                 f32 x     = d * (f32)cos((f64)a);
+                 f32 z     = d * (f32)sin((f64)a);
+
+        anuli[ZEPHYRUM].y       = -0.03f;
+        anuli[ZEPHYRUM].radius  = alta * 0.12f;
+        anuli[I].y              = alta * 0.7f;
+        anuli[I].radius         = alta * 0.09f;
+        partes_tornus(f, stipes, stipes, x, z, anuli, II, VI, 0.05f);
+        anuli[ZEPHYRUM].y       = alta * 0.62f;
+        anuli[ZEPHYRUM].radius  = alta * 0.38f;
+        anuli[I].y              = alta * 0.85f;
+        anuli[I].radius         = alta * 0.28f;
+        anuli[II].y             = alta;
+        anuli[II].radius        = alta * 0.08f;
+        partes_tornus(f, pileus, pileus, x, z, anuli, III, VII, 0.05f);
+    }
+}
+
+vacuum
+partes_amphoras (
+    PartesFaber* f)
+{
+    hic_manens constans PartesAnulus ANULI[] = {
+        { -0.02f, 0.07f }, { 0.22f, 0.2f }, { 0.42f, 0.22f },
+        { 0.58f, 0.09f }, { 0.7f, 0.08f }, { 0.74f, 0.12f }
+    };
+    PartesColor testa  = partes_color(f, 188.0f, 112.0f, 76.0f, 0.09f);
+    PartesColor umbra  = partes_color(f, 62.0f, 40.0f, 36.0f, 0.05f);
+            i32 k;
+
+    partes_tornus(f, testa, umbra, -0.12f, -0.1f, ANULI, VI, VIII,
+        0.02f);
+    /* ansae */
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        f32 s = k ? 1.0f : -1.0f;
+
+        _virga(f, testa, _v(-0.12f + s * 0.19f, 0.46f, -0.1f), _v(-0.12f
+            + s * 0.2f, 0.66f, -0.1f), 0.025f, 0.025f, IV);
+        _virga(f, testa, _v(-0.12f + s * 0.2f, 0.66f, -0.1f), _v(-0.12f
+            + s * 0.08f, 0.68f, -0.1f), 0.025f, 0.025f, IV);
+    }
+    /* altera iacet, collo aperto */
+    _virga(f, testa, _v(0.0f, 0.15f, 0.34f), _v(0.2f, 0.17f, 0.36f),
+        0.05f, 0.18f, VIII);
+    _virga(f, testa, _v(0.2f, 0.17f, 0.36f), _v(0.42f, 0.17f, 0.38f),
+        0.18f, 0.17f, VIII);
+    _virga(f, testa, _v(0.42f, 0.17f, 0.38f), _v(0.54f, 0.15f, 0.39f),
+        0.17f, 0.08f, VIII);
+    _virga(f, umbra, _v(0.54f, 0.15f, 0.39f), _v(0.62f, 0.14f, 0.4f),
+        0.08f, 0.1f, VIII);
+    partes_lapis(f, testa, -0.42f, -0.01f, 0.3f, 0.16f, 0.05f, 0.1f);
+    partes_lapis(f, testa, -0.3f, -0.01f, 0.46f, 0.1f, 0.05f, 0.13f);
+}
+
+/* folium planum cum incisura, paulo supra libram aquae */
+interior vacuum
+_folium_nymphaeae (
+    PartesFaber* f,
+    PartesColor  color,
+            f32  x,
+            f32  z,
+            f32  radius)
+{
+                   f32 initium = sors_f32(&f->sors) * 2.0f * PI;
+                   f32 y       = PARTES_AQUAE_LIBRA + 0.03f
+                       + sors_f32(&f->sors) * 0.015f;
+    StereometriaVector infra   = _v(x, y - 1.0f, z);
+                   i32 k;
+
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        f32 a  = initium + (f32)k * 0.7f;
+        f32 b  = a + 0.7f;
+
+        partes_triangulum(f, color, color, _v(x, y - 0.012f, z), _v(x
+            + radius * (f32)cos((f64)a), y, z + radius
+            * (f32)sin((f64)a)), _v(x + radius * (f32)cos((f64)b), y, z
+            + radius * (f32)sin((f64)b)), infra);
+    }
+}
+
+vacuum
+partes_nymphaeas (
+    PartesFaber* f,
+            i32  varietas)
+{
+    PartesColor folium  = partes_color(f, 72.0f, 138.0f, 84.0f, 0.14f);
+            b32 rosea   = varietas % II;
+    PartesColor flos    = partes_color(f, 238.0f, rosea ? 156.0f
+        : 230.0f, rosea ? 196.0f : 214.0f, 0.05f);
+    PartesColor medium;
+            i32 n = III + sors_intra(&f->sors, III);
+            f32 x = 0.0f;
+            f32 z = 0.0f;
+            i32 k;
+            i32 j;
+
+    medium.prima = partes_lucem(f, 250.0f, 214.0f, 110.0f);
+    per (k = I; k < PARTES_COLORES; k++)
+    {
+        (vacuum)partes_lucem(f, 250.0f, 214.0f - (f32)k * 6.0f, 110.0f);
+    }
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        f32 angulus  = (f32)k * 2.0f * PI / (f32)n + partes_tremor(f,
+            0.4f);
+        f32 r        = 0.24f + sors_f32(&f->sors) * 0.16f;
+
+        x  = 0.46f * (f32)cos((f64)angulus);
+        z  = 0.46f * (f32)sin((f64)angulus);
+        _folium_nymphaeae(f, folium, x, z, r);
+    }
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        f32 alta    = k ? 0.2f : 0.12f;
+        f32 latior  = k ? 0.09f : 0.19f;
+
+        per (j = ZEPHYRUM; j < VI; j++)
+        {
+            f32 a  = ((f32)j + (f32)k * 0.5f) * PI / 3.0f;
+            f32 c  = (f32)cos((f64)a);
+            f32 s  = (f32)sin((f64)a);
+
+            _virga(f, flos, _v(x + c * 0.03f, PARTES_AQUAE_LIBRA + 0.04f,
+                z + s * 0.03f), _v(x + c * latior * 0.7f,
+                PARTES_AQUAE_LIBRA + alta * 0.6f, z + s * latior
+                * 0.7f), 0.015f, 0.055f, III);
+            _virga(f, flos, _v(x + c * latior * 0.7f, PARTES_AQUAE_LIBRA
+                + alta * 0.6f, z + s * latior * 0.7f), _v(x + c
+                * latior, PARTES_AQUAE_LIBRA + alta, z + s * latior),
+                0.055f, 0.0f, III);
+        }
+    }
+    _virga(f, medium, _v(x, PARTES_AQUAE_LIBRA + 0.05f, z), _v(x,
+        PARTES_AQUAE_LIBRA + 0.15f, z), 0.045f, 0.0f, V);
 }

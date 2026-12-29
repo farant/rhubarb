@@ -6,4 +6,12 @@
       player's room sink into the floor, a little each step, until only a
       low edge is left. All other walls stay at full height.</responsum>
   </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add an effect when somebody falls into the water of the cistern?
+    <responsum symbolum="harena_descensus_aquam_gradui" via="lib/harena_descensus_pictura.c">Each step it compares the player and creature heights before and
+      after. Whoever passes PARTES_AQUAE_LIBRA downwards gets drops, foam,
+      rings (harena_hypogeum_anulos_ponere) and the splash sound. It only
+      draws and sounds; the rules of the game do not know about water.</responsum>
+  </interrogatio>
 </interrogationes>

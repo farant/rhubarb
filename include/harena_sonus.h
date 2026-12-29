@@ -26,6 +26,7 @@ nomen enumeratio {
     HARENA_SONUS_EMPTIO,
     HARENA_SONUS_NEGAT,              /* emi non potuit */
     HARENA_SONUS_SANAT,              /* assecla ducem */
+    HARENA_SONUS_ASPERGO,            /* aliquis in aquam cecidit */
     HARENA_SONI_RERUM
 } HarenaSonusRei;
 
@@ -35,6 +36,7 @@ nomen structura {
          SonusBrevis rerum[HARENA_SONI_RERUM];
           GigasSonus gigantis;
     BibliothecaRerum bibliotheca;
+                 f32 aqua;           /* 0 .. 1: rivus in fundo */
 } HarenaSonus;
 
 /* @res: radix bibliothecae aut NIHIL. @volumen 0 .. 1. Structura suo
@@ -62,6 +64,12 @@ vacuum
 harena_sonum_gigantis (
        HarenaSonus* s,
     constans Gigas* gigas);
+
+/* quantum aqua currens in fundo audiatur, 0 .. 1; lenitur */
+vacuum
+harena_sonum_aquae (
+    HarenaSonus* s,
+            f32  pars);
 
 /* quoque quadro */
 vacuum
