@@ -3749,6 +3749,15 @@ _castra_parare (
 
     (vacuum)ambulator_castra_incipere(&cursus->castra, cursus->piscina,
         (i64)optiones->terrenum, mercator.statua);
+    si (!cursus->asseclarum_pictura)
+    {
+        _asseclas_parare(cursus);
+    }
+    si (cursus->asseclarum_pictura)
+    {
+        cursus->castra.bestiae  = cursus->asseclarum_pictura->simulacra;
+        cursus->castra.vivunt   = cursus->asseclarum_pictura->vivit;
+    }
     castra_mores_ponere(&cursus->castra.index,
         &cursus->constitutio.castra);
     /* tentoria ante tesseras primas adsint (gressus) */
@@ -5041,6 +5050,13 @@ _terram_locare (
     _partem_finire(cursus, PARS_OVES);
     (vacuum)_e_tesseris_addere(cursus, terrenum_tesserae_opera_locatas,
         TERRENUM_TESSERAE_OPERA_MAXIMA);
+    per (k = ZEPHYRUM; cursus->asseclarum_pictura
+        && cursus->castra.proxima != ZEPHYRUM && k < ASSECLAE_FORMAE;
+        k++)
+    {
+        asseclae_simulacrum_movere(cursus->asseclarum_pictura,
+            (AsseclaForma)k, cursus->castra.mundi);
+    }
     ambulator_castra_locare(&cursus->castra, cursus->pro.index);
     _partem_finire(cursus, PARS_OPERA);
     _longinquam_addere(cursus, cursus->terra.longinqua);

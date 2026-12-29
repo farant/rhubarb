@@ -122,7 +122,7 @@
                      gigas gigas_mores"/>
     <familia titulus="merces" utitur="pugna pedisequi"
              descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
-             moduli="peculium praeda asseclae"/>
+             moduli="peculium praeda asseclae mercatura"/>
     <familia titulus="possessiones" utitur="merces artes" moduli="possessiones"
              descriptio="quidquid lusor in omni parte ludi secum fert, et plagula eius"/>
     <familia titulus="iactus" moduli="iactus"
@@ -140,7 +140,7 @@
              utitur="terrenum"
              descriptio="ora antrorum in rupibus: ubi, ex semine, et qua forma"/>
     <familia titulus="mercator_pictura"
-             moduli="forma_locanda mercator_pictura asseclae_pictura" utitur="merces"
+             moduli="forma_locanda mercator_pictura merces_pictura asseclae_pictura" utitur="merces"
              descriptio="mercator, focus, cista: res pictae quas ludi plures locant"/>
     <familia titulus="nidi" moduli="nidi"
              descriptio="ubi hostes mundi domi sint, ex semine"/>
