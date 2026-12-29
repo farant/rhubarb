@@ -1149,7 +1149,7 @@ _sectio_finita (
     hic_manens constans f32 DENSITATES[III]  = { 0.01f, 1.0f, 1000.0f };
     hic_manens constans f32 TEMPORA[VI]    = { 0.0001f, 0.001f, 0.001f,
         0.0166666667f, 0.0166666667f, 1.0f };
-    hic_manens constans i32 SUBGRADUS[VI]  = { I, I, IV, IV, LXIV, I };
+    hic_manens constans i32 PARTES[VI]  = { I, I, IV, IV, LXIV, I };
                         i32 prava          = ZEPHYRUM;
                         i32 i;
 
@@ -1173,7 +1173,7 @@ _sectio_finita (
         }
         prava += _finite_currit((optio & VIII) != ZEPHYRUM
             ? CORPORA_ARTICULUS_CARDO : CORPORA_ARTICULUS_SULCUS, r,
-            DENSITATES[i / III % III], TEMPORA[k], SUBGRADUS[k],
+            DENSITATES[i / III % III], TEMPORA[k], PARTES[k],
             200.0f, FALSUM) ? ZEPHYRUM : I;
     }
     /* mundus qui velocitates immodicas sinit */
