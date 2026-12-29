@@ -471,8 +471,8 @@ _optiones_legere (
         }
         alioquin si (strcmp(argv[k], "-alchemista") == ZEPHYRUM)
         {
-            o->hypogeum    = VERUM;
-            o->vorago      = VERUM;
+            o->hypogeum  = VERUM;
+            o->vorago    = VERUM;
             o->officina  = VERUM;
         }
         alioquin si (strcmp(argv[k], "-gigas") == ZEPHYRUM)
