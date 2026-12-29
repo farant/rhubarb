@@ -29,7 +29,9 @@
  *
  * DOLIA. Ictus aut impressio dolium accendit; post moram explodit,
  * creaturas laedit (et athletas, si mores volunt), dolia vicina brevi
- * post se accendit. Muri vim sistunt. Numeri in HypogeumMores.
+ * post se accendit et pellit. Muri vim sistunt. Numeri in HypogeumMores.
+ * Corpora eorum in HarenaDolia sunt (harena_dolia.h), quae vocans dat;
+ * sine eis dolia stant, sed non accenduntur.
  *
  * SOLA ALIA. Si alia_per N > 0, solum N-um quodque ab alia_prima (nisi
  * aulam habeat: illa vincit) hic non struitur:
@@ -37,7 +39,8 @@
  * legit, ludum suum agit, harena_hypogeum_ex_viatico redit.
  *
  * Origo mundi in medio soli est: x = x soli - HYPOGEUM_COLUMNAE * VI.
- * Status copiari potest; eadem data eundem cursum dant.
+ * Eadem data eundem cursum dant. Status copiari potest, sed corpora
+ * doliorum communia manent: copia sola legatur, non agatur.
  *
  * DUO: qui cecidit surgit cum alter secundas duas iuxta eum stat;
  * longius quam HARENA_HYPOGEUM_DISTANTIA non discedunt (qui abit
@@ -59,6 +62,7 @@
 #include "gigantes.h"
 #include "gigas.h"
 #include "collisio.h"
+#include "harena_dolia.h"
 #include "hypogeum.h"
 #include "hypogeum_partes.h"
 #include "pugna.h"
@@ -72,11 +76,11 @@
 #define HARENA_HYPOGEUM_DISTANTIA  20.0f   /* duorum, maxima */
 #define HARENA_HYPOGEUM_LEVATIO    2.0f    /* secundae */
 #define HARENA_HYPOGEUM_NULLUM     (-1)
-#define HARENA_HYPOGEUM_CAPSAE     192
+#define HARENA_HYPOGEUM_CAPSAE     HARENA_DOLIA_CAPSAE
 #define HARENA_HYPOGEUM_CELLAE     1728    /* XLVIII x XXXVI unitates */
 #define HARENA_HYPOGEUM_CORDA      5       /* addita, maxima */
 #define HARENA_HYPOGEUM_AMULETA    3
-#define HARENA_HYPOGEUM_DOLIA      36      /* in solo toto */
+#define HARENA_HYPOGEUM_DOLIA      HARENA_DOLIA_MAXIMA
 #define HARENA_HYPOGEUM_NUNTIUS    3.0f    /* secundae */
 
 /* quid modo factum sit, lusori dicendum */
@@ -115,21 +119,6 @@ nomen structura {
     b32 victa;
 } HarenaIncola;
 
-nomen enumeratio {
-    HARENA_DOLIUM_STAT = ZEPHYRUM,
-    HARENA_DOLIUM_ARDET,
-    HARENA_DOLIUM_ABEST
-} HarenaDoliiStatus;
-
-nomen structura {
-                  f32 x;
-                  f32 z;
-                  s32 cubiculum;
-    HarenaDoliiStatus status;
-                  s32 mora;       /* gradus residui dum ardet */
-                  i32 capsa;
-} HarenaDolium;
-
 nomen structura {
            Hypogeum solum;
     HypogeumIncolae incolae;
@@ -167,6 +156,7 @@ nomen structura {
        HarenaDolium dolia[HARENA_HYPOGEUM_DOLIA];
                 i32 doliorum;
                 f32 dolii_radius; /* pictori: quo vis perveniat */
+        HarenaDolia* corpora_doliorum;  /* harena_hypogeum_dolia_dare */
                 i32 alia_per;     /* vocans ponit; 0: numquam */
                 s32 alia_prima;   /* vocans ponit; ab hoc solo */
                 s32 castra;       /* vocans ponit: quot sola ex C
@@ -283,6 +273,13 @@ harena_hypogeum_gradi (
     constans HypogeumMores* incolarum,
     constans PugnaVoluntas* voluntates,
                        f32  dt);
+
+/* post incipere: corpora doliorum huic solo et omnibus sequentibus.
+ * FALSUM: solum non capiunt */
+b32
+harena_hypogeum_dolia_dare (
+    HarenaHypogeum* h,
+       HarenaDolia* corpora);
 
 /* dolia intra @radium loci accenduntur, ut ab ictu */
 vacuum

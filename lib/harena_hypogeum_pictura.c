@@ -1413,6 +1413,32 @@ _partes_locare (
     }
 }
 
+/* motum: ut corpus iacet; forma a fundo incipit, corpus a medio */
+interior vacuum
+_dolium_locare (
+            StatuaLocatae* index,
+           constans Forma* forma,
+    constans HarenaDolium* d,
+                      f32  angulus)
+{
+    StatuaLocata l;
+
+    si (!d->motum)
+    {
+        _locare(index, forma, d->x, 0.0f, d->z, angulus);
+        redde;
+    }
+    memset(&l, ZEPHYRUM, magnitudo(l));
+    l.statua    = forma->statua;
+    l.matrices  = forma->matrices;
+    l.locatio   = stereometria_multiplicare(stereometria_ex_trs(
+        d->situs.positio, d->situs.rotatio, _v(1.0f, 1.0f, 1.0f)),
+        stereometria_multiplicare(stereometria_translatio(_v(0.0f,
+        -HARENA_DOLII_DIMIDIUM, 0.0f)),
+        stereometria_rotatio_y(angulus)));
+    (vacuum)statua_locatae_addere(index, &l);
+}
+
 /* ardentis candor celerius micat quo propior finis; circulus in solo
  * monstrat quo vis perveniat */
 interior vacuum
@@ -1438,13 +1464,13 @@ _dolia_locare (
         candet = d->status == HARENA_DOLIUM_ARDET
             && (d->mora / (d->mora > XXX ? VIII : III)) % II
                 == ZEPHYRUM;
-        _locare(index, candet ? &p->dolium_ardens : &p->dolium, d->x,
-            0.0f, d->z, (f32)k * 0.7f);
+        _dolium_locare(index, candet ? &p->dolium_ardens : &p->dolium,
+            d, (f32)k * 0.7f);
         si (d->status != HARENA_DOLIUM_ARDET)
         {
             perge;
         }
-        _locare(index, &p->scintilla, d->x, 1.22f, d->z, mundi * 9.0f);
+        _locare(index, &p->scintilla, d->x, d->situs.positio.y + 0.72f, d->z, mundi * 9.0f);
         per (j = ZEPHYRUM; j < XX; j++)
         {
             f32 angulus = (f32)j * PI * 0.1f + mundi * 0.5f;

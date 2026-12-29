@@ -4,10 +4,13 @@
 #include "latina.h"
 #include "credo.h"
 #include "explosio.h"
+#include "harena_dolia.h"
 #include "harena_hypogeum.h"
 #include "harena_sedes.h"
+#include "piscina.h"
 #include "pugna.h"
 #include "pugna_mores.h"
+#include "sors.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -890,6 +893,9 @@ _sectio_dolia (
     CredoContextus* c)
 {
              Ludus  l;
+           Piscina* piscina  = piscina_generare_dynamicum("dolia",
+               M * CCLVI);
+       HarenaDolia* corpora  = harena_dolia_creare(piscina);
       PugnaAthleta* a = &l.p.athletae[ZEPHYRUM];
       HarenaDolium* d;
      PugnaVoluntas  ferit = _quies();
@@ -909,6 +915,8 @@ _sectio_dolia (
     CREDO_GRADUS("ictus accendit, mora numeratur, deinde explodit");
     hic = _dolia_bina(&l);
     CREDO_NECESSE(hic >= ZEPHYRUM);
+    CREDO_NECESSE(corpora != NIHIL);
+    CREDO_VERUM(harena_hypogeum_dolia_dare(&l.h, corpora));
     d = &l.h.dolia[hic];
     _athletam_ponere(&l, d->x, d->z + 1.1f);
     a->ante_x    = 0.0f;
@@ -950,6 +958,7 @@ _sectio_dolia (
 
     CREDO_GRADUS("damnum athletae 0: tutus");
     hic                                = _dolia_bina(&l);
+    CREDO_VERUM(harena_hypogeum_dolia_dare(&l.h, corpora));
     d                                  = &l.h.dolia[hic];
     l.incolarum.dolii_damnum_athletae  = ZEPHYRUM;
     _athletam_ponere(&l, d->x, d->z + 1.1f);
@@ -959,6 +968,197 @@ _sectio_dolia (
     _gradus(&l, _quies(), I);
     CREDO_AEQUALIS_S32((s32)d->status, (s32)HARENA_DOLIUM_ABEST);
     CREDO_AEQUALIS_S32(a->vita, vita);
+    piscina_destruere(piscina);
+}
+
+/* regula prior (explosio.h et linea supra res humiles) oraculum est:
+ * in solis planis eadem vis eosdem tangit. Redde: discrepantiae */
+interior i32
+_regulam_priorem_conferre (
+            Ludus* l,
+      HarenaDolia* corpora,
+             Sors* sors,
+              i32* collata)
+{
+    i32 prava = ZEPHYRUM;
+    i32 j;
+    i32 k;
+
+    per (j = ZEPHYRUM; j < l->h.doliorum; j++)
+    {
+         ExplosioTactus tacti[EXPLOSIO_TACTI];
+         ExplosioTactus boni[EXPLOSIO_TACTI];
+          HarenaDolium* d = &l->h.dolia[j];
+                    i32 numerus;
+                    i32 bonorum = ZEPHYRUM;
+
+        si (l->h.solum.cubicula[d->cubiculum].forma >= HYPOGEUM_PULPITA)
+        {
+            perge;
+        }
+        CREDO_VERUM(harena_hypogeum_dolia_dare(&l->h, corpora));
+        per (k = ZEPHYRUM; k < X; k++)
+        {
+            PugnaCreatura* c = &l->p.creaturae[k];
+
+            memset(c, ZEPHYRUM, magnitudo(*c));
+            c->adest  = VERUM;
+            c->vita   = M;
+            c->scala  = k % II ? 1.0f : 0.6f;
+            c->x      = d->x + (sors_f32(sors) - 0.5f) * 9.0f;
+            c->z      = d->z + (sors_f32(sors) - 0.5f) * 9.0f;
+        }
+        l->p.athletae[ZEPHYRUM].x  = d->x + (sors_f32(sors) - 0.5f)
+            * 6.0f;
+        l->p.athletae[ZEPHYRUM].z  = d->z + (sors_f32(sors) - 0.5f)
+            * 6.0f;
+        l->p.athletae[ZEPHYRUM].y  = 0.0f;
+        numerus = explosio_tangere(&l->p, d->x, 0.0f, d->z, 3.5f, 1.0f,
+            tacti);
+        per (k = ZEPHYRUM; k < numerus; k++)
+        {
+            f32 x = tacti[k].athleta
+                ? l->p.athletae[tacti[k].index].x
+                : l->p.creaturae[tacti[k].index].x;
+            f32 z = tacti[k].athleta
+                ? l->p.athletae[tacti[k].index].z
+                : l->p.creaturae[tacti[k].index].z;
+
+            si (harena_hypogeum_linea_patet(&l->h, d->x, d->z, x, z))
+            {
+                boni[bonorum++] = tacti[k];
+            }
+        }
+        d->status  = HARENA_DOLIUM_ARDET;
+        d->mora    = I;
+        si (harena_dolia_gradi(corpora, l->h.dolia, l->h.doliorum,
+            l->h.capsae, 3.5f, XII, &l->p) != I)
+        {
+            prava++;
+            perge;
+        }
+        numerus    = harena_dolia_explosio(corpora, ZEPHYRUM)->tactorum;
+        *collata  += bonorum;
+        si (numerus != bonorum)
+        {
+            prava++;
+            perge;
+        }
+        per (k = ZEPHYRUM; k < numerus; k++)
+        {
+            constans ExplosioTactus* t = harena_dolia_tactus(corpora,
+                harena_dolia_explosio(corpora, ZEPHYRUM)->primus + k);
+
+            si (   t->athleta != boni[k].athleta
+                || t->index != boni[k].index
+                || t->ad_x  != boni[k].ad_x || t->ad_z != boni[k].ad_z
+                || fabs((f64)(t->vis - boni[k].vis)) > 0.001)
+            {
+                prava++;
+            }
+        }
+    }
+    redde prava;
+}
+
+interior vacuum
+_sectio_dolia_mota (
+    CredoContextus* c)
+{
+        Ludus  l;
+      Piscina* piscina  = piscina_generare_dynamicum("dolia mota",
+          M * CCLVI);
+  HarenaDolia* corpora  = harena_dolia_creare(piscina);
+  HarenaDolia* altera   = harena_dolia_creare(piscina);
+         Sors  sors;
+          i64  semen;
+          i32  collata  = ZEPHYRUM;
+          i32  prava    = ZEPHYRUM;
+          i32  sola     = ZEPHYRUM;
+          i32  mota     = ZEPHYRUM;
+          i32  manent   = ZEPHYRUM;
+          i32  k;
+
+    (vacuum)c;
+    CREDO_NECESSE(corpora != NIHIL && altera != NIHIL);
+    sors_seminare(&sors, VII, ZEPHYRUM);
+
+    CREDO_GRADUS("vis in plano eadem ac regula prior");
+    per (semen = I; semen <= SOLA; semen++)
+    {
+        (vacuum)_incipere(&l, semen);
+        prava += _regulam_priorem_conferre(&l, corpora, &sors, &collata);
+    }
+    imprimere("tactus collati: %u, discrepantiae: %u\n", collata, prava);
+    CREDO_MAIOR_I32(collata, D);
+    /* radius nunc ad latus proximum tendit, non ad medium: iuxta
+     * columnas et angulos murorum discrepant, alibi non */
+    CREDO_VERUM(prava * XX <= collata);
+
+    CREDO_GRADUS("dolium pulsum: capsa et cellae sequuntur; quod manet"
+        " iterum accenditur; mundus iam usus et novus idem dant");
+    prava = ZEPHYRUM;
+    per (semen = I; semen <= SOLA; semen++)
+    {
+        HarenaDolium finis[HARENA_HYPOGEUM_DOLIA];
+                 i32 cursus;
+
+        per (cursus = ZEPHYRUM; cursus < II; cursus++)
+        {
+            HarenaDolia* hic = cursus ? altera : corpora;
+
+            (vacuum)_incipere(&l, semen);
+            l.h.incolae.numerus = ZEPHYRUM;
+            si (l.h.doliorum == ZEPHYRUM)
+            {
+                frange;
+            }
+            CREDO_VERUM(harena_hypogeum_dolia_dare(&l.h, hic));
+            per (k = ZEPHYRUM; k < l.h.doliorum; k += II)
+            {
+                l.h.dolia[k].status  = HARENA_DOLIUM_ARDET;
+                l.h.dolia[k].mora    = (s32)(I + k * III);
+            }
+            _gradus(&l, _quies(), CCC);
+            si (cursus == ZEPHYRUM)
+            {
+                memcpy(finis, l.h.dolia, magnitudo(finis));
+                sola++;
+                perge;
+            }
+            prava += memcmp(finis, l.h.dolia, magnitudo(finis))
+                != ZEPHYRUM;
+        }
+        per (k = ZEPHYRUM; k < l.h.doliorum; k++)
+        {
+            HarenaDolium* d = &l.h.dolia[k];
+           CollisioCapsa* q = &l.h.capsae[d->capsa];
+
+            mota += d->motum ? I : ZEPHYRUM;
+            si (d->status != HARENA_DOLIUM_STAT)
+            {
+                prava += q->maximum[COLLISIO_Y] > -10.0f;
+                perge;
+            }
+            manent++;
+            prava += q->minimum[COLLISIO_X] != d->x - 0.5f
+                || q->maximum[COLLISIO_Z]   != d->z + 0.5f;
+            harena_hypogeum_dolia_accendere(&l.h, &l.p, &l.incolarum,
+                d->x, d->z, 0.1f);
+            prava += d->status != HARENA_DOLIUM_ARDET;
+        }
+    }
+    imprimere("sola: %u, mota: %u, manent: %u\n", sola, mota, manent);
+    CREDO_AEQUALIS_I32(prava, ZEPHYRUM);
+    CREDO_MAIOR_I32(mota, ZEPHYRUM);
+    CREDO_MAIOR_I32(manent, ZEPHYRUM);
+
+    CREDO_GRADUS("sine corporibus dolia non accenduntur");
+    CREDO_NECESSE(_dolia_bina(&l) >= ZEPHYRUM);
+    harena_hypogeum_dolia_accendere(&l.h, &l.p, &l.incolarum,
+        l.h.dolia[ZEPHYRUM].x, l.h.dolia[ZEPHYRUM].z, 1.0f);
+    CREDO_VERUM(l.h.dolia[ZEPHYRUM].status == HARENA_DOLIUM_STAT);
+    piscina_destruere(piscina);
 }
 
 interior vacuum
@@ -1057,6 +1257,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "hiatus", _sectio_hiatus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "addita", _sectio_addita, NIHIL, NIHIL, NIHIL, NIHIL },
     { "dolia", _sectio_dolia, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "dolia mota", _sectio_dolia_mota, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gigas", _sectio_gigas, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sedes", _sectio_sedes, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

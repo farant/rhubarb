@@ -494,11 +494,18 @@ start gives the same bits on every machine and with any number of threads.
 | `corpora_forma` | Shapes (sphere, capsule, convex solid made from points) with volume, balance point and inertia. | `corpora_convexum_struere(puncta, n, &convexum)` |
 | `corpora_index` | Finds which bodies are near each other, in a box, or on a line. | `corpora_index_creare(piscina, foliorum, margo)` |
 | `corpora_tactus` | Where two shapes touch: up to four points, direction and depth. | `corpora_tactus_quaerere(&fa, &sa, &fb, &sb, margo, &memoria, &t)` |
+| `corpora_iter` | What a small fast thing meets on its way in one step, also things that move, the ground and targets that are not bodies; whether a straight line is free of walls; the nearest point of a shape. | `corpora_iter_quaerere(mundus, &iter, metae, n, &offensio)`, `corpora_linea_patet` |
+| `corpora_vis` | A blast: pushes and spins bodies near a place, stopped by walls, and lists all it reached, also targets that are not bodies. | `corpora_vim_effundere(mundus, &vis, metae, n, tacti, capacitas)` |
 | `corpora_solum` | Flat ground with one round hole: where a shape touches ground, rim and wall. | `corpora_solum_quaerere(&solum, &forma, &situs, NIHIL, margo, &t)`; in a world: `corpora_foramen_petere` |
 | `corpora_solutor` | Internal: moves groups of touching bodies. | use `corpora` |
+| `corpora_interna` | Private header: reads places and shapes of a world, for `corpora_iter` and `corpora_vis`. | use `corpora` |
 | `corpora_solutor_interna` | Private header: the state of the world, for `corpora` and `corpora_solutor`. | use `corpora` |
 | `corpora_tactus_interna` | Private header: distance between shapes, and the slow contact search for tests. | use `corpora_tactus` |
 | `corpora_vector_interna` | Private header: small vector functions as static copies, for speed. | use `stereometria` |
+
+For a world of small or thin things (coins, plates, cups) create it with
+`corpora_mores_minuti()` instead of `NIHIL`: stacks then keep their height,
+for about twice the step time.
 
 `bin/corpora_specimen` draws two shapes and their contacts to a PNG. With
 `-scaena acervus -series build/pile` it runs a whole world and saves eight
@@ -513,6 +520,21 @@ built on it; any game with a `corpora` world and a flat floor can use it.
 |---|---|---|
 | `fauces` | The rules: steering, opening and closing, growth, what was swallowed, handing over a character. | `fauces_incipere(&fauces, NIHIL, altitudo, x, z)`, then the five calls under `USUS` |
 | `fauces_pictura` | What is seen: the shaft, and marking a floor so that the hole can be cut in it. | `fauces_solum_aperire(statua)`, `fauces_puteum_struere(piscina, NIHIL, 0)` |
+
+### `ignis`
+
+Things that burn on a fuse and explode; one blast lights the next, a few
+steps later, so a chain ripples. The game turns the list of what was
+reached into damage by its own rules.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `ignis` | Fuse, chain and explosion of any body in a `corpora` world. | `ignis_ponere(&ignis, corpus)`, `ignis_accendere(&ignis, mora)`, `ignes_gradi(...)` each step |
+| `ignis_area` | The demo yard without pictures: barrels, crates, dummies, a player who lights, pushes and throws. | `ignis_aream_creare(&area, piscina)`, `ignis_aream_gradi(&area, &voluntas)` |
+
+`bin/ignis_specimen` is the yard in a window (`./tools/ignis_specimen_struere.sh`):
+W A S D walk, F lights the nearest barrel, E lifts and throws, R starts
+again. `-dux` plays a script, `-mensura` runs it without a window.
 
 ### `fixus`
 
@@ -677,6 +699,7 @@ them; `-hypogeum -solum 9 -cubiculum boss` starts in the hall of a floor.
 | `harena_pictura` | Draws the room, the figures, sparks and dust. | `harena_pictura_pingere(pictura, index, sp, &pugna, &prior, &mores, &visus, personae, pars, latitudo, altitudo)` |
 | `harena_hypogeum` | The rules of walking a generated floor: rooms, key, gate, hoist, stairs, sleeping creatures, and what two players do together. | `harena_hypogeum_incipere(&h, &pugna, &mores, &incolarum, I, semen)` |
 | `explosio` | Whom a blast reaches and how strongly; hurting them is a second call. | `explosio_tangere(&pugna, x, y, z, 3.5f, 1.0f, tacti)` |
+| `harena_dolia` | The barrels of a floor as rigid bodies: fuse, chain, blast, and a pushed barrel that rolls. | `harena_hypogeum_dolia_dare(&h, harena_dolia_creare(piscina))` after `harena_hypogeum_incipere` |
 | `harena_hypogeum_pictura` | Draws a generated floor; walls in front of the player sink. | `harena_picturam_locum_ponere(pictura, harena_hypogeum_locare, hp)` |
 | `harena_saltus` | The rules of a platforming floor: hearts, lanterns to come back to, two players. | `harena_saltus_incipere(&saltus, &pugna, &mores, semen, profunditas, piscina)` |
 | `harena_saltus_campus` | Makes such a floor from a seed and a depth, and proves that it can be finished. | `harena_saltus_campum_generare(semen, profunditas, 0, &campus)` |
@@ -725,6 +748,8 @@ lost.
 | `vorago_dux` | A player that plays itself, to prove the level can be finished. | `vorago_dux_voluntas(&dux, &ludus)` |
 | `vorago_acta` | Records and replays the player's steering. | `vorago_acta_addere(&acta, &voluntas)` |
 | `vorago_pictura` | Draws the meadow, the hole and its shaft. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, NIHIL)` |
+| `vorago_oculus` | The camera that looks at the meadow. | `vorago_oculus(&mores, x, z, distantia)` |
+| `vorago_sagitta` | An arrow at the edge of the screen to the last things, when none is in view. | `vorago_sagittam_quaerere(&ludus, &oculus, latitudo, altitudo, &area, &sagitta)` |
 | `vorago_fenestra` | The window and which key does what. | `vorago_fenestra_aperire(&f, piscina, "Vorago", latitudo, altitudo, FALSUM, VERUM)` |
 | `tools/vorago` | The program: its options and loop. | `bin/vorago -dux` |
 

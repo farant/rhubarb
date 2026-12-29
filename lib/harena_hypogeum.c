@@ -45,7 +45,7 @@
 #define VITA_SERVATI   III
 #define TACTUS_ARAE    1.9f
 #define TACTUS_MERCEDIS 1.0f
-#define DOLII_LATUS    0.5f
+#define DOLII_LATUS    HARENA_DOLII_DIMIDIUM
 #define DOLII_SUMMUM   1.0f
 #define DOLII_IUXTA    1.3f            /* qui tangit, undique ferit */
 #define GIGANTIS_MARGO 2.4f            /* a muris aulae */
@@ -584,6 +584,10 @@ _capsam_tollere (
 
     c->minimum[COLLISIO_Y] = -20.0f;
     c->maximum[COLLISIO_Y] = -18.0f;
+    si (h->corpora_doliorum)
+    {
+        harena_dolia_capsam_tollere(h->corpora_doliorum, index);
+    }
     _cellas_computare(h);
 }
 
@@ -672,6 +676,19 @@ _partes_ponere (
             }
         }
     }
+}
+
+/* corpora quae solum non capiunt abeunt: dolia tum non accenduntur */
+interior b32
+_dolia_struere (
+    HarenaHypogeum* h)
+{
+    si (h->corpora_doliorum && !harena_dolia_struere(h->corpora_doliorum,
+        h->capsae, h->capsarum, h->dolia, h->doliorum))
+    {
+        h->corpora_doliorum = NIHIL;
+    }
+    redde h->corpora_doliorum != NIHIL;
 }
 
 /* muri inter cubicula, quadra vacua plena, res in mediis */
@@ -766,6 +783,7 @@ _capsas_ponere (
     _castra_addere(h);
     _muros_fundare(h);
     _cellas_computare(h);
+    (vacuum)_dolia_struere(h);
 }
 
 interior b32
@@ -882,6 +900,7 @@ _solum_novum (
                     s32  alia_prima  = h->alia_prima;
     constans GigasMores* gigantis    = h->gigantis;
     constans GigasMores* truces      = h->truces;
+           HarenaDolia* corpora     = h->corpora_doliorum;
                     s32  castra      = h->castra;
 
     memset(h, ZEPHYRUM, magnitudo(*h));
@@ -891,6 +910,7 @@ _solum_novum (
     h->castra       = castra;
     h->gigantis     = gigantis;
     h->truces       = truces;
+    h->corpora_doliorum = corpora;
     h->vita_addita  = viaticum->vita_addita;
     h->amuleta      = viaticum->amuleta;
     si (!hypogeum_struere((s64)semen, ZEPHYRUM, ZEPHYRUM,
@@ -922,6 +942,7 @@ harena_hypogeum_incipere (
     h->castra      = ZEPHYRUM;
     h->gigantis    = NIHIL;
     h->truces      = NIHIL;
+    h->corpora_doliorum = NIHIL;
     redde _solum_novum(h, pugna, mores, incolarum, semen, &v);
 }
 
@@ -2118,41 +2139,28 @@ _ictu_tangitur (
 
 interior vacuum
 _explodere (
-              HarenaHypogeum* h,
-                       Pugna* p,
-         constans PugnaMores* m,
-      constans HypogeumMores* n,
-                HarenaDolium* d)
+                   HarenaHypogeum* h,
+                            Pugna* p,
+              constans PugnaMores* m,
+           constans HypogeumMores* n,
+     constans HarenaDoliiExplosio* e)
 {
-    ExplosioTactus tacti[EXPLOSIO_TACTI];
-               f32 radius  = (f32)n->dolii_radius
-                   / (f32)HYPOGEUM_QUARTAE;
-               i32 numerus = explosio_tangere(p, d->x, 0.0f, d->z,
-                   radius, 1.0f, tacti);
-               i32 k;
+    i32 k;
 
-    d->status = HARENA_DOLIUM_ABEST;
-    _capsam_tollere(h, d->capsa);
     si (p->eventuum < PUGNA_EVENTUS)
     {
-        _nuntiare(p, PUGNA_EVENTUS_EXPLODIT, d->x, d->z);
-        p->eventus[p->eventuum - I].vis = radius;
+        _nuntiare(p, PUGNA_EVENTUS_EXPLODIT, e->x, e->z);
+        p->eventus[p->eventuum - I].vis = h->dolii_radius;
     }
-    per (k = ZEPHYRUM; k < numerus; k++)
+    per (k = ZEPHYRUM; k < e->tactorum; k++)
     {
-        constans ExplosioTactus* t = &tacti[k];
+        constans ExplosioTactus* t = harena_dolia_tactus(
+            h->corpora_doliorum, e->primus + k);
                             s32  damnum = t->athleta
                                 ? n->dolii_damnum_athletae
                                 : n->dolii_damnum;
-                            f32 x = t->athleta
-                                ? p->athletae[t->index].x
-                                : p->creaturae[t->index].x;
-                            f32 z = t->athleta
-                                ? p->athletae[t->index].z
-                                : p->creaturae[t->index].z;
 
-        si (   damnum <= ZEPHYRUM
-            || !harena_hypogeum_linea_patet(h, d->x, d->z, x, z))
+        si (damnum <= ZEPHYRUM)
         {
             perge;
         }
@@ -2161,18 +2169,72 @@ _explodere (
         (vacuum)explosio_ferre(p, m, t, damnum < I ? I : damnum,
             DOLII_IMPULSUS * t->vis);
     }
+}
+
+/* cellae circa locum: dolium motum viam mutat */
+interior vacuum
+_cellas_circa (
+    HarenaHypogeum* h,
+               f32  x,
+               f32  z)
+{
+    s32 c_x = (s32)floor((f64)(x + MEDIUM_X));
+    s32 c_z = (s32)floor((f64)(z + MEDIUM_Z));
+    s32 j;
+    s32 k;
+
+    per (j = c_z - II; j <= c_z + II; j++)
+    {
+        per (k = c_x - II; k <= c_x + II; k++)
+        {
+            si (   j >= ZEPHYRUM && j < CELLAE_Z && k >= ZEPHYRUM
+                && k < CELLAE_X)
+            {
+                h->cellae[j * CELLAE_X + k] = (i8)_locus_liber(h,
+                    (f32)k + 0.5f - MEDIUM_X, (f32)j + 0.5f - MEDIUM_Z);
+            }
+        }
+    }
+}
+
+/* mora, vis, catena: harena_dolia.h; hic pugna et cellae sequuntur */
+interior vacuum
+_ignes_curare (
+           HarenaHypogeum* h,
+                    Pugna* p,
+      constans PugnaMores* m,
+   constans HypogeumMores* n)
+{
+    HarenaDolium priora[HARENA_HYPOGEUM_DOLIA];
+             i32 quot;
+             i32 k;
+
+    memcpy(priora, h->dolia, magnitudo(priora));
+    quot = harena_dolia_gradi(h->corpora_doliorum, h->dolia,
+        h->doliorum, h->capsae, h->dolii_radius, DOLII_CATENA, p);
+    per (k = ZEPHYRUM; k < quot; k++)
+    {
+        _explodere(h, p, m, n, harena_dolia_explosio(
+            h->corpora_doliorum, k));
+    }
     per (k = ZEPHYRUM; k < h->doliorum; k++)
     {
-        HarenaDolium* v = &h->dolia[k];
-                 f32  x = v->x - d->x;
-                 f32  z = v->z - d->z;
+        constans HarenaDolium* d = &h->dolia[k];
 
-        si (   v->status != HARENA_DOLIUM_ABEST
-            && explosio_pars((f32)sqrt((f64)(x * x + z * z)), radius)
-                > 0.0f
-            && harena_hypogeum_linea_patet(h, d->x, d->z, v->x, v->z))
+        si (   d->status         == HARENA_DOLIUM_ABEST
+            && priora[k].status  != HARENA_DOLIUM_ABEST)
         {
-            _accendere(v, p, DOLII_CATENA);
+            _capsam_tollere(h, d->capsa);
+        }
+        alioquin si (d->x != priora[k].x || d->z != priora[k].z)
+        {
+            _cellas_circa(h, priora[k].x, priora[k].z);
+            _cellas_circa(h, d->x, d->z);
+        }
+        si (   d->status         == HARENA_DOLIUM_ARDET
+            && priora[k].status  == HARENA_DOLIUM_STAT)
+        {
+            _nuntiare(p, PUGNA_EVENTUS_ADMONET, d->x, d->z);
         }
     }
 }
@@ -2190,18 +2252,15 @@ _dolia_curare (
     i32 k;
 
     h->dolii_radius = (f32)n->dolii_radius / (f32)HYPOGEUM_QUARTAE;
+    si (!h->corpora_doliorum)
+    {
+        redde;
+    }
+    _ignes_curare(h, p, m, n);
     per (j = ZEPHYRUM; j < h->doliorum; j++)
     {
         HarenaDolium* d = &h->dolia[j];
 
-        si (d->status == HARENA_DOLIUM_ARDET)
-        {
-            d->mora--;
-            si (d->mora <= ZEPHYRUM)
-            {
-                _explodere(h, p, m, n, d);
-            }
-        }
         si (d->status != HARENA_DOLIUM_STAT)
         {
             perge;
@@ -2237,6 +2296,15 @@ _dolia_curare (
     }
 }
 
+b32
+harena_hypogeum_dolia_dare (
+    HarenaHypogeum* h,
+       HarenaDolia* corpora)
+{
+    h->corpora_doliorum = corpora;
+    redde _dolia_struere(h);
+}
+
 vacuum
 harena_hypogeum_dolia_accendere (
             HarenaHypogeum* h,
@@ -2249,7 +2317,7 @@ harena_hypogeum_dolia_accendere (
     f32 r = radius + DOLII_LATUS;
     i32 j;
 
-    per (j = ZEPHYRUM; j < h->doliorum; j++)
+    per (j = ZEPHYRUM; h->corpora_doliorum && j < h->doliorum; j++)
     {
         HarenaDolium* d   = &h->dolia[j];
                  f32  d_x  = d->x - x;

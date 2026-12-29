@@ -1,0 +1,10 @@
+<interrogationes unitas="vorago_oculus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change the angle from which the meadow is seen?
+    <responsum symbolum="vorago_oculus VoragoMores">Change oculi_inclinatio (degrees downwards) or
+      oculi_campus in VoragoMores. The picture and the arrow to the
+      last things both take their camera from vorago_oculus.</responsum>
+  </interrogatio>
+
+</interrogationes>

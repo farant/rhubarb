@@ -168,14 +168,18 @@
     <familia titulus="polyhedrum" moduli="polyhedrum"/>
     <familia titulus="corpora"
              descriptio="corpora rigida: formae et moles, arbor capsarum, tactus, mundus"
-             moduli="corpora corpora_forma corpora_index corpora_solum
+             moduli="corpora corpora_forma corpora_index corpora_interna
+                     corpora_iter corpora_solum
                      corpora_solutor corpora_solutor_interna
                      corpora_tactus corpora_tactus_interna
-                     corpora_vector_interna"/>
+                     corpora_vector_interna corpora_vis"/>
     <familia titulus="fauces" utitur="corpora"
              descriptio="foramen quod ducitur, res devorat, crescit; puteus eius"
              moduli="fauces fauces_pictura"/>
     <familia titulus="fixus" moduli="fixus"/>
+    <familia titulus="ignis" utitur="corpora"
+             descriptio="dolia: fomes, catena, explosio; area demonstrationis"
+             moduli="ignis ignis_area"/>
     <familia titulus="hypogeum" moduli="hypogeum hypogeum_castra hypogeum_constitutio hypogeum_partes"
              descriptio="consilium soli subterranei: cubicula, porta, clavis, incolae"/>
     <familia titulus="personae_ludi" moduli="personae_ludi"
@@ -206,7 +210,7 @@
              plagulae="tools/saltator.c"/>
     <familia titulus="harena"
              descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
-             moduli="explosio harena_acta harena_apparatus harena_arbor harena_artes harena_carrus harena_carrus_campus
+             moduli="explosio harena_dolia harena_acta harena_apparatus harena_arbor harena_artes harena_carrus harena_carrus_campus
                      harena_carrus_pictura harena_conclave harena_descensus
                      harena_descensus_pictura harena_elementa
                      harena_elementa_pictura harena_fenestra
@@ -222,7 +226,8 @@
     <familia titulus="vorago"
              descriptio="ludus quartus: foramen in prato res devorat; ambulatorem et saltatorem nescit"
              moduli="vorago_acta vorago_campus vorago_dux vorago_fenestra
-                     vorago_ludus vorago_mores vorago_pictura"
+                     vorago_ludus vorago_mores vorago_oculus vorago_pictura
+                     vorago_sagitta"
              plagulae="tools/vorago.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"

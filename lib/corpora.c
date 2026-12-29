@@ -12,6 +12,7 @@
 
 #include "corpora.h"
 #include "corpora_index.h"
+#include "corpora_interna.h"
 #include "corpora_solum.h"
 #include "corpora_solutor_interna.h"
 #include "corpora_tactus.h"
@@ -324,6 +325,18 @@ corpora_mores_ordinarii (
     m.quies_tempus          = 0.5f;
     m.velocitas_maxima      = 200.0f;
     m.limes_cadendi         = -100.0f;
+    redde m;
+}
+
+CorporaMores
+corpora_mores_minuti (
+    vacuum)
+{
+    CorporaMores m = corpora_mores_ordinarii();
+
+    m.laxitas            = 0.0005f;
+    m.tactus_frequentia  = 120.0f;
+    m.subgradus          = XII;
     redde m;
 }
 
@@ -2970,4 +2983,91 @@ corpora_sani (
         && caput->iunctiones + soli + caput->iunctiones_liberae
         == caput->capacitas.tactus
         && corpora_index_numerus(m->index) == caput->formae;
+}
+
+
+/* ==================================================
+ * IANUAE PRIVATAE (corpora_interna.h)
+ * ================================================== */
+
+i32
+corpora_loci (
+    constans CorporaMundus* m)
+{
+    redde m ? m->caput->corporum_summa : ZEPHYRUM;
+}
+
+b32
+corpora_locum_legere (
+    constans CorporaMundus* m,
+                       i32  index,
+              CorporaLocus* locus)
+{
+    constans CorporaCorpus* c;
+
+    si (   !m || index >= m->caput->corporum_summa
+        || (m->corpora[index].vexilla & CORPUS_VIVUM) == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    c                   = &m->corpora[index];
+    locus->manubrium    = _manubrium(m, index);
+    locus->genus        = (CorporaCorporisGenus)c->genus;
+    locus->centrum      = c->centrum;
+    locus->velocitas    = c->velocitas;
+    locus->moles        = c->moles;
+    locus->radius       = c->radius;
+    locus->forma_prima  = c->forma_prima;
+    redde VERUM;
+}
+
+s32
+corpora_formam_legere (
+    constans CorporaMundus* m,
+                       s32  forma,
+              CorporaForma* exitus,
+              CorporaSitus* situs)
+{
+    constans FormaStatus* s = &m->formae[forma];
+
+    *exitus  = _forma(m, s);
+    *situs   = _situs_corporis(&m->corpora[s->corpus]);
+    *situs   = _situs_formae(situs, s);
+    redde s->sequens;
+}
+
+constans i32*
+corpora_fixa_quaerere (
+    constans CorporaMundus* m,
+              CorporaCapsa  capsa,
+                       i32* numerus)
+{
+    i32* signa    = m->opus.signa;
+    i32  inventa  = corpora_index_quaerere(m->index, capsa, signa,
+        m->caput->capacitas.formae);
+    i32 i;
+
+    *numerus = ZEPHYRUM;
+    per (i = ZEPHYRUM; i < inventa; i++)
+    {
+        si (m->corpora[m->formae[signa[i]].corpus].genus
+            == (i32)CORPORA_FIXUM)
+        {
+            signa[(*numerus)++] = signa[i];
+        }
+    }
+    redde signa;
+}
+
+b32
+corpora_solum_legere (
+    constans CorporaMundus* m,
+              CorporaSolum* solum)
+{
+    si (!m || m->caput->solum_adest == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    *solum = m->caput->solum.solum;
+    redde VERUM;
 }
