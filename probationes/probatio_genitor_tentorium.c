@@ -187,7 +187,7 @@ _sectio_ostium (
         _ponere(&p, "latitudo", 3.0f);
         _ponere(&p, "profunditas", 3.0f);
         _ponere(&p, "altitudo", 3.0f);
-        _ponere(&p, "detritio", 0.0f);
+        _ponere(&p, "attritus", 0.0f);
         _ponere(&p, "apertura", 1.0f);
         CREDO_AEQUALIS_I32 (_tegentia(_gignere(&p, piscina), 0.83f),
             ZEPHYRUM);
@@ -252,7 +252,7 @@ _sectio_parametra (
     _ponere(&q, "flexus", 1.0f);
     CREDO_FALSUM (_aequales(a, _gignere(&q, piscina)));
     q = p;
-    _ponere(&q, "detritio", 0.5f);
+    _ponere(&q, "attritus", 0.5f);
     b        = _gignere(&q, piscina);
     q.semen  = XXXIII;
     CREDO_FALSUM (_aequales(b, _gignere(&q, piscina)));

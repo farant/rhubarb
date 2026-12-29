@@ -19,7 +19,7 @@ enumeratio {
     PAR_FLEXUS,
     PAR_FASCIAE,
     PAR_LIMBUS,
-    PAR_DETRITIO,
+    PAR_ATTRITUS,
     PAR_PANNICULI,
     PAR_FUNES,
     PAR_VEXILLUM,
@@ -47,7 +47,7 @@ hic_manens constans GenitorParametrum PARAMETRA_TENTORII[PARAMETRA] = {
     { "fasciae", "stripes (0 plain)", 0.0f, 24.0f, 16.0f, 1.0f },
     { "limbus", "hanging trim along the eaves", 0.0f, 1.0f, 0.5f,
         0.05f },
-    { "detritio", "wear (dirt, frayed hem, holes)", 0.0f, 1.0f, 0.2f,
+    { "attritus", "wear (dirt, frayed hem, holes)", 0.0f, 1.0f, 0.2f,
         0.05f },
     { "panniculi", "patches", 0.0f, 10.0f, 2.0f, 1.0f },
     { "funes", "guy ropes and pegs (0 no, 1 yes)", 0.0f, 1.0f, 1.0f,
@@ -124,7 +124,7 @@ nomen structura {
                f32  flexus;
                s32  fasciae;
                f32  limbus;
-               f32  detritio;
+               f32  attritus;
                s32  pannus[II][TONI];
                s32  intus[II];
                s32  ornatus;
@@ -500,7 +500,7 @@ _intus (
  * ================================================== */
 
 /* @fasciae: ZEPHYRUM = color primus ubique
- * @ora:     ordo imus ornatu tingitur et detritione laceratur */
+ * @ora:     ordo imus ornatu tingitur et attritu laceratur */
 interior vacuum
 _velum (
           Opus* o,
@@ -543,7 +543,7 @@ _velum (
         /* ora lacera; fines columnarum manent, vela vicina tangunt */
         per (i = I; i < columnae; i++)
         {
-            puncta[ordines][i].y += sors_f32(&sors) * o->detritio
+            puncta[ordines][i].y += sors_f32(&sors) * o->attritus
                 * 0.22f;
         }
     }
@@ -553,7 +553,7 @@ _velum (
             ? ((i * fasciae) / columnae) % (s32)II : ZEPHYRUM;
         s32 tonus  = (s32)sors_intra(&sors, TONUS_SORDIDUS);
         /* lutum ab ora per columnam ascendit */
-        s32 lutum  = ordines - I - (s32)(sors_f32(&sors) * o->detritio
+        s32 lutum  = ordines - I - (s32)(sors_f32(&sors) * o->attritus
             * 0.6f * (f32)ordines + 0.5f);
 
         per (j = ZEPHYRUM; j < ordines; j++)
@@ -569,8 +569,8 @@ _velum (
                            s32 materia;
                            f32 x = sors_f32(&sors);
 
-            /* foramina in panno valde detrito, numquam in margine */
-            si (   o->detritio > 0.5f && x > 1.0f - 0.07f * o->detritio
+            /* foramina in panno valde attrito, numquam in margine */
+            si (   o->attritus > 0.5f && x > 1.0f - 0.07f * o->attritus
                 && j > ZEPHYRUM && j < ordines - I && i > ZEPHYRUM
                 && i < columnae - I && columnae > (s32)V)
             {
@@ -680,9 +680,9 @@ _panniculos_assuere (
             ? 0.12f + 0.3f * sors_f32(&sors)
             : 0.3f + 0.45f * sors_f32(&sors);
         /* latera fere aequalia in unitatibus, quamvis velum latum */
-        f32 du     = genus == VELUM_TECTUM || genus == VELUM_CONUS
+        f32 latum     = genus == VELUM_TECTUM || genus == VELUM_CONUS
             ? 0.035f : 0.09f;
-        f32 dv     = 0.1f + 0.05f * sors_f32(&sors);
+        f32 altum     = 0.1f + 0.05f * sors_f32(&sors);
         s32 materia = sors_intra(&sors, III) ? o->pannus[sors_intra(
             &sors, II)][TONUS_SORDIDUS] : o->ornatus;
         StereometriaVector p[IV];
@@ -691,13 +691,13 @@ _panniculos_assuere (
         StereometriaVector normalis;
                        s32 i;
 
-        du           *= 0.8f + 0.4f * sors_f32(&sors);
+        latum           *= 0.8f + 0.4f * sors_f32(&sors);
         p[ZEPHYRUM]  = _punctum(o, genus, signum, u, v);
-        p[I]         = _punctum(o, genus, signum, u + du, v
+        p[I]         = _punctum(o, genus, signum, u + latum, v
             + 0.03f * sors_f32(&sors));
-        p[II]        = _punctum(o, genus, signum, u + du, v + dv);
+        p[II]        = _punctum(o, genus, signum, u + latum, v + altum);
         p[III]       = _punctum(o, genus, signum, u
-            + 0.2f * du * sors_f32(&sors), v + dv);
+            + 0.2f * latum * sors_f32(&sors), v + altum);
         m = stereometria_scalare(stereometria_addere(
             stereometria_addere(p[ZEPHYRUM], p[I]),
             stereometria_addere(p[II], p[III])), 0.25f);
@@ -1161,7 +1161,7 @@ _gignere (
     o.flexus         = v[PAR_FLEXUS];
     o.fasciae        = _integer(v[PAR_FASCIAE]);
     o.limbus         = v[PAR_LIMBUS];
-    o.detritio       = v[PAR_DETRITIO];
+    o.attritus       = v[PAR_ATTRITUS];
     si (o.forma == GENITOR_TENTORIUM_PAPILIO && o.paries < 1.2f)
     {
         /* papilio sine pariete ostium non habet */
@@ -1172,12 +1172,12 @@ _gignere (
         per (k = ZEPHYRUM; k < (s32)TONI; k++)
         {
             o.pannus[c][k] = _materia(&o, COLORES[pannus][c], VIRES[k],
-                k == (s32)TONUS_SORDIDUS ? 0.2f : 0.10f * o.detritio);
+                k == (s32)TONUS_SORDIDUS ? 0.2f : 0.10f * o.attritus);
         }
         o.intus[c] = _materia(&o, COLORES[pannus][c], 0.5f, 0.1f);
     }
     o.ornatus  = _materia(&o, COLORES[pannus][II], 1.0f,
-        0.15f * o.detritio);
+        0.15f * o.attritus);
     o.lignum   = statua_structor_materia(o.s, 122.0f, 84.0f, 52.0f,
         FALSUM);
     o.funis    = statua_structor_materia(o.s, 206.0f, 184.0f, 138.0f,
@@ -1327,7 +1327,7 @@ genitor_tentorium_variare (
     v[PAR_FLEXUS]     = 0.35f + 0.05f * (f32)sors_intra(&sors, X);
     v[PAR_FASCIAE]    = (f32)f->fasciae[sors_intra(&sors, IV)];
     v[PAR_LIMBUS]     = 0.3f + 0.1f * (f32)sors_intra(&sors, VI);
-    v[PAR_DETRITIO]   = 0.05f * (f32)sors_intra(&sors, XII);
+    v[PAR_ATTRITUS]   = 0.05f * (f32)sors_intra(&sors, XII);
     v[PAR_PANNICULI]  = (f32)sors_intra(&sors, V);
     v[PAR_FUNES]      = 1.0f;
     v[PAR_VEXILLUM]   = (f32)sors_intra(&sors, II);
