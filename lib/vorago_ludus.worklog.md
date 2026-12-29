@@ -39,3 +39,18 @@ the speed and the camera feel right has to be judged by hand.
   edge went back to 21 m and the hole jumped inside in one step (8.9 m
   in the test). Now the hole stays where it is and can only not go
   further out. The scripted game never gets there: same end hash.
+
+## 2026-12-28 arrow to the last things
+
+- `vorago_sagitta`: with 5 or fewer things left (`sagittae_reliquae`) and
+  none of them on the screen, an arrow at the edge points to the nearest.
+- "On the screen" means a sphere of half the thing's radius touches the
+  picture; a sliver at the edge does not count as seen.
+- The arrow lies on the picture of the straight ground line from hole to
+  thing. The point is used undivided (X, Y, weight), so a thing behind
+  the camera needs no special case and the arrow never jumps.
+- It reads the state only: same end hash. The camera moved to its own
+  module `vorago_oculus`, so that tests need no renderer.
+- On Windows the text layer grows by whole numbers only, so at window
+  sizes that are not a multiple of 320 x 180 the arrow stands a little
+  inside the edge.

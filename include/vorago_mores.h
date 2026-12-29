@@ -26,6 +26,9 @@ nomen structura {
     f32 oculi_distantia_radii;    /* insuper, per metrum radii */
     f32 oculi_celeritas;      /* sequendi, pars per secundam */
     f32 oculi_recessus;       /* recedendi, pars per secundam */
+    /* sagitta (vorago_sagitta.h) */
+    i32 sagittae_reliquae;    /* monstrat cum non plures restant; 0:
+                               * numquam */
 } VoragoMores;
 
 VoragoMores

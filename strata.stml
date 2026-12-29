@@ -162,7 +162,8 @@
     <familia titulus="vorago"
              descriptio="ludus tertius: foramen in prato res devorat; ambulatorem et saltatorem nescit"
              moduli="vorago_acta vorago_campus vorago_dux vorago_fenestra
-                     vorago_ludus vorago_mores vorago_pictura"
+                     vorago_ludus vorago_mores vorago_oculus vorago_pictura
+                     vorago_sagitta"
              plagulae="tools/vorago.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"

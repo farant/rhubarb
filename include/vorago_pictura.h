@@ -45,6 +45,13 @@ vorago_pictura_creare (
                   Piscina* piscina,
     constans VoragoCampus* campus);
 
+/* oculus quo vorago_pictura_pingere cum eisdem @prior et @pars pingit */
+StatuaOculus
+vorago_pictura_oculus (
+    constans VoragoLudus* ludus,
+    constans VoragoVisus* prior,
+                     f32  pars);
+
 /* scaenam totam pingere, inter pictrix_quadrum_incipere et
  * pictrix_praesentare. @pars: ubi inter @prior et statum praesentem,
  * 0 .. 1. @numeri: NIHIL licet */

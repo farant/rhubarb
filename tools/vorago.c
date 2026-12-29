@@ -26,6 +26,7 @@
 #include "acta_ludi.h"
 #include "captura.h"
 #include "chorda.h"
+#include "delineare.h"
 #include "delineare_mandata.h"
 #include "fenestra.h"
 #include "filum.h"
@@ -38,6 +39,8 @@
 #include "vorago_fenestra.h"
 #include "vorago_ludus.h"
 #include "vorago_pictura.h"
+#include "vorago_sagitta.h"
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -50,6 +53,11 @@ externus constans ProvenientiaRelatio provenientia_vorago;
 #define TABULAE_LATITUDO    320u
 #define TABULAE_ALTITUDO    180u
 #define GRADUS_DUCIS        36000u
+/* sagitta, pixela tabulae */
+#define SAGITTAE_MARGO      8.0f
+#define SAGITTAE_SUMMUS     18.0f     /* sub scriptura */
+#define SAGITTAE_LONGITUDO  13.0f
+#define SAGITTAE_DIMIDIUM   6.0f
 
 nomen structura {
     constans character* acta;
@@ -81,6 +89,7 @@ nomen structura {
         PassusFixus  passus;        /* indices capturarum */
             Captura  captura;
     TabulaPixelorum* scriptura;
+ContextusDelineandi* stilus;       /* in scriptura */
     QuadrorumCensus  census;
                 b32  pausa;
                 b32  fractum;
@@ -301,9 +310,86 @@ _scribere (
 }
 
 interior vacuum
+_cuspidem_delineare (
+    Cursus* cursus,
+       f32  x,
+       f32  y,
+       f32  dx,
+       f32  dy,
+       f32  longitudo,
+       f32  dimidium,
+     Color  color)
+{
+    f32 basis_x  = x - dx * longitudo;
+    f32 basis_y  = y - dy * longitudo;
+
+    delineare_triangulum_plenum(cursus->stilus, (i32)(x + 0.5f),
+        (i32)(y + 0.5f), (i32)(basis_x - dy * dimidium + 0.5f),
+        (i32)(basis_y + dx * dimidium + 0.5f),
+        (i32)(basis_x + dy * dimidium + 0.5f),
+        (i32)(basis_y - dx * dimidium + 0.5f), color);
+}
+
+/* sagitta ad res ultimas, si nulla earum videtur */
+interior vacuum
+_sagittam_pingere (
+    Cursus* cursus,
+       f32  pars)
+{
+               Pictrix* pictrix = cursus->fenestra.pro.pictrix;
+          StatuaOculus  oculus = vorago_pictura_oculus(&cursus->ludus,
+              &cursus->prior, pars);
+    VoragoSagittaeArea area;
+         VoragoSagitta sagitta;
+                   i32 latitudo;
+                   i32 altitudo;
+                   i32 x;
+                   i32 y;
+                   i32 l;
+                   i32 a;
+                   f32 scala_x;
+                   f32 scala_y;
+                   f32 dx;
+                   f32 dy;
+                   f32 longitudo;
+
+    si (!pictrix_tabulae_locus(pictrix, cursus->scriptura, ZEPHYRUM,
+        ZEPHYRUM, TABULAE_LATITUDO, TABULAE_ALTITUDO, &x, &y, &l, &a))
+    {
+        redde;
+    }
+    pictrix_magnitudo(pictrix, &latitudo, &altitudo);
+    scala_x        = (f32)l / (f32)TABULAE_LATITUDO;
+    scala_y        = (f32)a / (f32)TABULAE_ALTITUDO;
+    area.sinister  = (f32)x + SAGITTAE_MARGO * scala_x;
+    area.dexter    = (f32)(x + l) - SAGITTAE_MARGO * scala_x;
+    area.summus    = (f32)y + SAGITTAE_SUMMUS * scala_y;
+    area.imus      = (f32)(y + a) - SAGITTAE_MARGO * scala_y;
+    si (!vorago_sagittam_quaerere(&cursus->ludus, &oculus, latitudo,
+        altitudo, &area, &sagitta))
+    {
+        redde;
+    }
+    dx         = sagitta.directio_x / scala_x;
+    dy         = sagitta.directio_y / scala_y;
+    longitudo  = (f32)sqrt((f64)(dx * dx + dy * dy));
+    dx        /= longitudo;
+    dy        /= longitudo;
+    sagitta.x  = (sagitta.x - (f32)x) / scala_x;
+    sagitta.y  = (sagitta.y - (f32)y) / scala_y;
+    _cuspidem_delineare(cursus, sagitta.x, sagitta.y, dx, dy,
+        SAGITTAE_LONGITUDO, SAGITTAE_DIMIDIUM,
+        color_ex_rgb(XX, XXV, XXXV));
+    _cuspidem_delineare(cursus, sagitta.x - dx * 2.5f,
+        sagitta.y - dy * 2.5f, dx, dy, SAGITTAE_LONGITUDO - 4.0f,
+        SAGITTAE_DIMIDIUM - 2.0f, color_ex_rgb(CCL, CCXX, XC));
+}
+
+interior vacuum
 _scripturam_pingere (
                Cursus* cursus,
-    constans Optiones* o)
+    constans Optiones* o,
+                  f32  pars)
 {
     constans VoragoLudus* l        = &cursus->ludus;
           PiscinaNotatio  nota     = piscina_notare(cursus->piscina);
@@ -311,6 +397,7 @@ _scripturam_pingere (
                character  textus[C];
 
     tabula_pixelorum_vacare(cursus->scriptura, ZEPHYRUM);
+    _sagittam_pingere(cursus, pars);
     sprintf(textus, "Left %u   Time %u:%02u.%u", l->reliquae,
         decimae / DC, decimae % DC / X, decimae % X);
     _scribere(cursus, V, FALSUM, textus);
@@ -375,7 +462,7 @@ _pingere (
         fprintf(stderr, "vorago: drawing failed\n");
         cursus->fractum = VERUM;
     }
-    _scripturam_pingere(cursus, o);
+    _scripturam_pingere(cursus, o, pars);
     si (captura_indicis_curare(&cursus->captura, &cursus->passus,
         _capere, cursus) == CAPTURA_FRACTA)
     {
@@ -543,9 +630,11 @@ _ludere (
         &cursus->campus);
     cursus->scriptura = tabula_pixelorum_creare_nuda(cursus->piscina,
         TABULAE_LATITUDO, TABULAE_ALTITUDO);
+    cursus->stilus = delineare_creare_contextum(cursus->piscina,
+        cursus->scriptura);
     cursus->inscribitur = o->inscribe && vorago_acta_creare(
         &cursus->inscripta, cursus->piscina);
-    si (!cursus->pictura || !cursus->scriptura)
+    si (!cursus->pictura || !cursus->scriptura || !cursus->stilus)
     {
         (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
         redde I;
