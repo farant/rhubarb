@@ -74,7 +74,7 @@ _vigiles (
 
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
     {
-        si (p->creaturae[k].adest && p->creaturae[k].gelu < 1000.0f)
+        si (p->creaturae[k].adest && !p->creaturae[k].dormit)
         {
             numerus++;
         }
@@ -111,6 +111,7 @@ _sectio_capsae (
     CREDO_AEQUALIS_I32(prava, ZEPHYRUM);
     imprimere("capsae plurimae: %u ex %u\n", plurimae, PUGNA_CAPSAE);
 
+    prava = ZEPHYRUM;
     CREDO_GRADUS("latera: ostia tot quot in consilio, porta una");
     per (semen = I; semen <= SOLA; semen++)
     {

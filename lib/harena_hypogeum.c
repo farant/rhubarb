@@ -7,9 +7,6 @@
 
 #define MEDIUM_X       ((f32)(HYPOGEUM_COLUMNAE * HYPOGEUM_LATUS) * 0.5f)
 #define MEDIUM_Z       ((f32)(HYPOGEUM_ORDINES * HYPOGEUM_LATUS) * 0.5f)
-/* creatura dormiens gelu tenetur; ictus gelu suo eam excitat */
-#define SOPOR          1000000.0f
-#define SOPORIS_LIMEN  1000.0f
 #define SINE_UNDIS     1000000.0f
 #define ADESSE_MAXIMAE XX              /* ceterae sedes partiendis */
 #define INTRARE        1.0f            /* a latere: intravit */
@@ -19,6 +16,9 @@
 #define SCALAE_LATUS   2.4f
 #define SCALAE_ANTE    2.6f            /* lusor iuxta scalam oritur */
 #define TROCHLEAE_LATUS 1.6f
+#define DUCTUS_ANTE    1.3f            /* citra ostium et ultra */
+#define DUCTUS_LATUS   0.8f            /* tam prope axem ostii transit */
+#define SPATIA         XXXII           /* murorum continuorum */
 #define CELLAE_X       48
 #define CELLAE_Z       36
 #define CELLAE         (CELLAE_X * CELLAE_Z)
@@ -242,19 +242,49 @@ harena_hypogeum_mores_profundi (
     redde m;
 }
 
-interior vacuum
-_murum_ponere (
-                   Pugna* p,
-    constans HarenaMurus* m,
-                     f32  ab_medio,
-                     f32  longitudo)
-{
-    f32 crassus = HARENA_HYPOGEUM_MURUS;
+/* murus continuus: pars lineae unius craticulae */
+nomen structura {
+    b32 secundum_x;
+    f32 linea;
+    f32 a;
+    f32 b;
+} Spatium;
 
-    (vacuum)pugna_capsam_addere(p, m->secundum_x ? m->x + ab_medio
-        : m->x, m->secundum_x ? m->z : m->z + ab_medio,
-        m->secundum_x ? longitudo : crassus,
-        m->secundum_x ? crassus : longitudo);
+/* partes lineae eiusdem quae se tangunt in unam veniunt: pugna paucas
+ * capsas tenet. Latera ordine ascendenti veniunt */
+interior i32
+_spatium_addere (
+              Spatium* spatia,
+                  i32  numerus,
+    constans HarenaMurus* m,
+                  f32  ab_medio,
+                  f32  longitudo)
+{
+    Spatium n;
+        i32 k;
+
+    n.secundum_x  = m->secundum_x;
+    n.linea       = m->secundum_x ? m->z : m->x;
+    n.a           = (m->secundum_x ? m->x : m->z) + ab_medio
+        - longitudo * 0.5f;
+    n.b           = n.a + longitudo;
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        Spatium* s = &spatia[k];
+
+        si (   s->secundum_x == n.secundum_x
+            && s->linea > n.linea - 0.5f && s->linea < n.linea + 0.5f
+            && s->b >= n.a && s->a <= n.a)
+        {
+            s->b = n.b > s->b ? n.b : s->b;
+            redde numerus;
+        }
+    }
+    si (numerus < SPATIA)
+    {
+        spatia[numerus++] = n;
+    }
+    redde numerus;
 }
 
 /* muri inter cubicula, quadra vacua plena, res in mediis */
@@ -263,12 +293,14 @@ _capsas_ponere (
     HarenaHypogeum* h,
              Pugna* p)
 {
-    f32 totum = HARENA_HYPOGEUM_LATUS + HARENA_HYPOGEUM_MURUS;
-    f32 pars  = (totum - HARENA_HYPOGEUM_OSTIUM) * 0.5f;
-    f32 locus = (HARENA_HYPOGEUM_OSTIUM + pars) * 0.5f;
-    f32 x;
-    f32 z;
-    i32 k;
+    Spatium spatia[SPATIA];
+        i32 numerus = ZEPHYRUM;
+        f32 totum = HARENA_HYPOGEUM_LATUS + HARENA_HYPOGEUM_MURUS;
+        f32 pars  = (totum - HARENA_HYPOGEUM_OSTIUM) * 0.5f;
+        f32 locus = (HARENA_HYPOGEUM_OSTIUM + pars) * 0.5f;
+        f32 x;
+        f32 z;
+        i32 k;
 
     per (k = ZEPHYRUM; k < HARENA_HYPOGEUM_MURI; k++)
     {
@@ -281,16 +313,31 @@ _capsas_ponere (
         }
         si (!m.ostium)
         {
-            _murum_ponere(p, &m, 0.0f, totum);
+            numerus = _spatium_addere(spatia, numerus, &m, 0.0f, totum);
             perge;
         }
-        _murum_ponere(p, &m, -locus, pars);
-        _murum_ponere(p, &m, locus, pars);
+        numerus = _spatium_addere(spatia, numerus, &m, -locus, pars);
+        numerus = _spatium_addere(spatia, numerus, &m, locus, pars);
         si (m.porta && !h->porta)
         {
             h->portae_capsa = p->capsarum;
-            _murum_ponere(p, &m, 0.0f, HARENA_HYPOGEUM_OSTIUM);
+            (vacuum)pugna_capsam_addere(p, m.x, m.z, m.secundum_x
+                ? HARENA_HYPOGEUM_OSTIUM : HARENA_HYPOGEUM_MURUS,
+                m.secundum_x ? HARENA_HYPOGEUM_MURUS
+                : HARENA_HYPOGEUM_OSTIUM);
         }
+    }
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        constans Spatium* s = &spatia[k];
+                     f32  medium = (s->a + s->b) * 0.5f;
+                     f32  longitudo = s->b - s->a;
+
+        (vacuum)pugna_capsam_addere(p,
+            s->secundum_x ? medium : s->linea,
+            s->secundum_x ? s->linea : medium,
+            s->secundum_x ? longitudo : HARENA_HYPOGEUM_MURUS,
+            s->secundum_x ? HARENA_HYPOGEUM_MURUS : longitudo);
     }
     per (k = ZEPHYRUM; k < HYPOGEUM_QUADRA; k++)
     {
@@ -412,31 +459,64 @@ harena_hypogeum_resurgere (
  * Incolae
  * ================================================== */
 
-interior b32
-_dormit (
-    constans PugnaCreatura* c)
-{
-    redde c->gelu > SOPORIS_LIMEN;
-}
-
 interior vacuum
 _sopire (
     PugnaCreatura* c)
 {
-    c->gelu   = SOPOR;
-    c->motus  = PUGNA_QUIESCIT;
-    c->vx     = 0.0f;
-    c->vz     = 0.0f;
+    c->dormit   = VERUM;
+    c->ducitur  = FALSUM;
+    c->motus    = PUGNA_QUIESCIT;
+    c->vx       = 0.0f;
+    c->vz       = 0.0f;
 }
 
 interior vacuum
 _excitare (
     PugnaCreatura* c)
 {
-    c->gelu    = 0.0f;
+    c->dormit  = FALSUM;
     c->tempus  = 0.0f;
     c->motus   = c->genus == PUGNA_SPORA ? PUGNA_AMBULAT
         : PUGNA_QUIESCIT;
+}
+
+/* creatura in cubiculo @hic, lusor in vicino @illic: per ostium
+ * ducitur, ne ad murum haereat */
+interior vacuum
+_ducere (
+    constans HarenaHypogeum* h,
+              PugnaCreatura* c,
+                        s32  hic,
+                        s32  illic)
+{
+    s32 ostium = _ostium(&h->solum, hic, illic);
+    f32 x;
+    f32 z;
+    f32 ostii_x;
+    f32 ostii_z;
+    f32 ante;
+    f32 latus;
+    b32 secundum_x;
+
+    c->ducitur = FALSUM;
+    si (   hic == illic || ostium == HARENA_HYPOGEUM_NULLUM
+        || !harena_hypogeum_iuncta(h, hic, illic))
+    {
+        redde;
+    }
+    harena_hypogeum_medium(h, illic, &x, &z);
+    ostii_x     = (f32)h->solum.ostia[ostium].x - MEDIUM_X;
+    ostii_z     = (f32)h->solum.ostia[ostium].z - MEDIUM_Z;
+    /* transitus secundum x: ostium et medium eundem z habent */
+    secundum_x  = (f32)fabs((f64)(x - ostii_x)) > 1.0f;
+    latus       = (f32)fabs((f64)(secundum_x ? c->z - ostii_z
+        : c->x - ostii_x));
+    ante        = (secundum_x ? x > ostii_x : z > ostii_z) ? DUCTUS_ANTE
+        : -DUCTUS_ANTE;
+    ante        = latus > DUCTUS_LATUS ? -ante : ante;
+    c->ducitur  = VERUM;
+    c->dux_x    = ostii_x + (secundum_x ? ante : 0.0f);
+    c->dux_z    = ostii_z + (secundum_x ? 0.0f : ante);
 }
 
 interior PugnaCreatura*
@@ -471,6 +551,22 @@ _adsunt (
         }
     }
     redde numerus;
+}
+
+interior vacuum
+_incolam_dimittere (
+    HarenaHypogeum* h,
+               i32  id)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < h->incolae.numerus; k++)
+    {
+        si (h->status[k].id == id)
+        {
+            h->status[k].id = ZEPHYRUM;
+        }
+    }
 }
 
 /* incolas cubiculi in pugnam, dormientes */
@@ -515,6 +611,7 @@ _incolas_curare (
 {
     b32 intratum[HYPOGEUM_CUBICULA_MAXIMA];
     b32 prope[HYPOGEUM_CUBICULA_MAXIMA];
+    s32 lusoris = h->cubiculum;      /* ubi lusor stans est */
     s32 j;
     s32 k;
 
@@ -535,7 +632,9 @@ _incolas_curare (
         }
         si (latius != HARENA_HYPOGEUM_NULLUM)
         {
-            prope[latius] = VERUM;
+            prope[latius]  = VERUM;
+            lusoris        = p->athletae[k].actus != PUGNA_IACET
+                ? latius : lusoris;
             si (k == ZEPHYRUM)
             {
                 h->cubiculum = latius;
@@ -551,7 +650,6 @@ _incolas_curare (
     {
          HarenaIncola* s = &h->status[k];
         PugnaCreatura* c = _creatura(p, s->id);
-                  s32  hic;
 
         si (!s->id)
         {
@@ -561,27 +659,48 @@ _incolas_curare (
         {
             s->id     = ZEPHYRUM;
             s->victa  = VERUM;
+        }
+    }
+    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+    {
+        PugnaCreatura* c = &p->creaturae[k];
+                  s32  hic;
+
+        si (!c->adest || c->motus == PUGNA_MORITUR)
+        {
             perge;
         }
         hic = harena_hypogeum_cubiculum(h, c->x, c->z, 0.0f);
-        si (_dormit(c))
+        si (hic == HARENA_HYPOGEUM_NULLUM)
         {
-            si (hic != HARENA_HYPOGEUM_NULLUM && intratum[hic])
+            perge;
+        }
+        si (c->dormit)
+        {
+            si (c->motus != PUGNA_QUIESCIT)
+            {
+                c->dormit = FALSUM;       /* percussa */
+            }
+            alioquin si (intratum[hic])
             {
                 _excitare(c);
             }
-            alioquin si (hic == HARENA_HYPOGEUM_NULLUM || !prope[hic])
+            alioquin si (!prope[hic])
             {
-                /* procul: sedes aliis; in loco suo redibit */
-                c->adest  = FALSUM;
-                s->id     = ZEPHYRUM;
+                /* procul: sedes aliis; incola in loco suo redibit,
+                 * partita abit */
+                _incolam_dimittere(h, c->id);
+                c->adest = FALSUM;
             }
+            perge;
         }
-        alioquin si (   hic != HARENA_HYPOGEUM_NULLUM && !prope[hic]
-                     && c->y <= 0.001f && c->motus != PUGNA_PARTITUR)
+        si (   !prope[hic] && c->y <= 0.001f
+            && c->motus != PUGNA_PARTITUR)
         {
             _sopire(c);
+            perge;
         }
+        _ducere(h, c, hic, lusoris);
     }
     /* primum ubi lusores sunt, deinde vicina */
     per (k = ZEPHYRUM; k < h->solum.cubiculorum; k++)
@@ -744,6 +863,8 @@ harena_hypogeum_gradi (
     constans PugnaVoluntas* voluntates,
                        f32  dt)
 {
+    PugnaMores hic;
+
     si (h->transitus > ZEPHYRUM)
     {
         /* descendentes nihil laedit */
@@ -756,9 +877,12 @@ harena_hypogeum_gradi (
         }
         redde;
     }
-    pugna->undae_mora = SINE_UNDIS;
-    _incolas_curare(h, pugna, mores);
-    pugna_gradi(pugna, mores, voluntates, dt);
+    pugna->undae_mora  = SINE_UNDIS;
+    hic                = *mores;
+    /* in conclavi ultima fugit; hic saepe sola in cubiculo est */
+    hic.spora_timida   = FALSUM;
+    _incolas_curare(h, pugna, &hic);
+    pugna_gradi(pugna, &hic, voluntates, dt);
     si (h->porta)
     {
         h->portae_tempus += dt;
@@ -921,7 +1045,7 @@ harena_hypogeum_automaton (
     {
         PugnaCreatura* b = &hic.creaturae[k];
 
-        si (   b->adest && (_dormit(b)
+        si (   b->adest && (b->dormit
             || harena_hypogeum_cubiculum(h, b->x, b->z, 0.0f) != c))
         {
             b->adest = FALSUM;

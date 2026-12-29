@@ -40,6 +40,20 @@ harena_pictura_creare (
            constans chorda* bestiae,
     constans StatuaFructus* spora);
 
+/* locus alius pro conclavi: res eius quoque quadro in indicem
+ * addit. @mundi: secundae */
+nomen vacuum (*HarenaLocator) (
+           vacuum* datum,
+    StatuaLocatae* index,
+              f32  mundi);
+
+/* @locator NIHIL: conclave (initio) */
+vacuum
+harena_picturam_locum_ponere (
+    HarenaPictura* pictura,
+    HarenaLocator  locator,
+           vacuum* datum);
+
 /* ornatus et oculus ad initium pugnae */
 vacuum
 harena_picturam_incipere (

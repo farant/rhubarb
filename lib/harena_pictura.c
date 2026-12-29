@@ -144,6 +144,8 @@ structura HarenaPictura {
             f32  oculus_prior_z;
             f32  quassatio;
             f32  descensus[PUGNA_ATHLETAE];     /* tempus mundi */
+  HarenaLocator  locator;            /* NIHIL: conclave */
+         vacuum* locatoris_datum;
 };
 
 
@@ -821,6 +823,16 @@ harena_pictura_creare (
 /* ==================================================
  * Ornatus per gradus
  * ================================================== */
+
+vacuum
+harena_picturam_locum_ponere (
+    HarenaPictura* p,
+    HarenaLocator  locator,
+           vacuum* datum)
+{
+    p->locator          = locator;
+    p->locatoris_datum  = datum;
+}
 
 vacuum
 harena_directio_mundi (
@@ -1760,8 +1772,15 @@ harena_pictura_pingere (
                    f32 medium_z;
 
     statua_locatae_vacare(index);
-    _locare(index, p->conclave.statua, p->conclave.matrices,
-        stereometria_identitas());
+    si (p->locator)
+    {
+        p->locator(p->locatoris_datum, index, mundi);
+    }
+    alioquin
+    {
+        _locare(index, p->conclave.statua, p->conclave.matrices,
+            stereometria_identitas());
+    }
     _athletas_locare(p, index, pugna, prior, pugnae, mores,
         personae_index, pars, mundi);
     _creaturas_locare(p, index, pugna, prior, pugnae, mores, pars,
