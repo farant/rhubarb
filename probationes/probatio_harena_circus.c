@@ -269,8 +269,8 @@ _sectio_sola (
     (vacuum)c;
     per (p = I; p < XL; p++)
     {
-        CREDO_AEQUALIS_I32(harena_circus_solum_est(III, II, II, p),
-            p == 8 || p == 20 || p == 32);
+        CREDO_VERUM(harena_circus_solum_est(III, II, II, p)
+            == (p == 8 || p == 20 || p == 32));
         CREDO_FALSUM(harena_circus_solum_est(III, II, ZEPHYRUM, p));
     }
 }

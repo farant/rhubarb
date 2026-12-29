@@ -317,6 +317,7 @@ _sectio_circus (
     vehiculi_mores_ordinarii(&vehiculi);
     l->mores.vehiculorum  = &vehiculi;
     l->mores.circus_per   = II;
+    l->mores.carrus_per   = II;          /* V carrus, VIII circus */
     harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
     v.profunditas        = VII;
     CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, IV,

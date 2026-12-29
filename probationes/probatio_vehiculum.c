@@ -111,6 +111,7 @@ _sectio_elateres (
 {
     Res r;
 
+    (vacuum)c;
     _parare(&r);
     r.v.locus.y = 1.0f;
     _agere(&r, 3.0f);
@@ -132,6 +133,7 @@ _sectio_celeritas (
     Res r;
     f32 libera;
 
+    (vacuum)c;
     _parare(&r);
     r.w.pedale = 1.0f;
     _agere(&r, 1.0f);
@@ -164,6 +166,7 @@ _sectio_gyrus (
     Res r;
     f32 radius;
 
+    (vacuum)c;
     /* dextra est -x cum +z ante */
     _parare(&r);
     r.w.pedale = 1.0f;
@@ -186,6 +189,7 @@ _sectio_lapsus (
     f32 latus;
     i32 k;
 
+    (vacuum)c;
     _parare(&r);
     r.w.pedale = 1.0f;
     _agere(&r, 3.0f);
@@ -226,6 +230,7 @@ _sectio_murus (
     Res r;
     f32 ante;
 
+    (vacuum)c;
     /* tactus obliquus: pergit secundum murum */
     _parare(&r);
     r.planum.murus  = VERUM;
@@ -256,6 +261,7 @@ _sectio_volatus (
     f32 summa = 0.0f;
     i32 k;
 
+    (vacuum)c;
     /* salticulus in plano gestum non praemiat */
     _parare(&r);
     r.w.pedale = 1.0f;
@@ -300,6 +306,7 @@ _sectio_contorsio (
 {
     Res r;
 
+    (vacuum)c;
     _parare(&r);
     r.w.pedale = 1.0f;
     _agere(&r, 3.0f);
@@ -321,6 +328,7 @@ _sectio_concursus (
     f32 vis;
     f32 ante;
 
+    (vacuum)c;
     _parare(&r);
     _parare(&q);
     q.v.locus.z = 1.0f;
@@ -352,6 +360,7 @@ _sectio_bita (
     i32 j;
      i8 octeti[XVI];
 
+    (vacuum)c;
     _parare(&r);
     r.planum.murus  = VERUM;
     r.w.pedale      = 1.0f;
