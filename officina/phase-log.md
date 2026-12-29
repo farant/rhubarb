@@ -9268,3 +9268,18 @@ Cursor gate 229 on the Mac, Linux list 234.
 - Found on the way, not fixed: the symbol search (similitudo_optima)
   does not put an exact match first. Asked for PHASMA it answered
   PHASIS_N_MAXIMUS before PHASMA.
+
+## 2026-12-29 - the joined tree 88ba80f64 on Ubuntu and Windows
+
+- Ubuntu: officina 23/23, cursor gate 234 sane. Windows: officina
+  18 / 0 / 6 omitted; `-transitus` first 229 of 233.
+- Three of the four (mundus_oculus, sonus_loci, stereometria): the
+  native outputs were from before the join, main had added checks.
+  Native build of the four plus `-captare`: equal.
+- The fourth, entitas_repositorium, was a fault in the test: section
+  2 never closed its log, Windows does not delete an open file, and
+  credo named the leftover folder with the process number in it. The
+  test now closes the log and asserts the delete (red on Windows
+  before the fix). The number is NOT masked in the comparison: an
+  `area non deleta` line means a file was left open.
+- After both: 233 sane, 0 regressed.

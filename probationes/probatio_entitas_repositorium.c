@@ -49,24 +49,16 @@ _creare_repo_memoria (
     redde entitas_repositorium_creare(piscina, pers);
 }
 
-/* Creare repositorium cum nuntium backend (novum file) */
-interior EntitasRepositorium*
-_creare_repo_nuntium (
+/* Creare persistentiam nuntium (novum file); vocans eam claudit */
+interior Persistentia*
+_creare_pers_nuntium (
                Piscina* piscina,
     constans character* via)
 {
-    Persistentia* pers;
-
     /* Delere file si existit */
     (vacuum)filum_delere(via);
 
-    pers = persistentia_nuntium_creare(piscina, via);
-    si (!pers)
-    {
-        redde NIHIL;
-    }
-
-    redde entitas_repositorium_creare(piscina, pers);
+    redde persistentia_nuntium_creare(piscina, via);
 }
 
 
@@ -1148,15 +1140,20 @@ interior vacuum
 _sectio_secunda (
     CredoContextus* c)
 {
+           Persistentia* pers;
     EntitasRepositorium* repo;
      constans character* via = _in_area(c, "/repositorium.log");
 
-    repo = _creare_repo_nuntium(c->piscina, via);
+    pers = _creare_pers_nuntium(c->piscina, via);
+    CREDO_NON_NIHIL(pers);
+    repo = entitas_repositorium_creare(c->piscina, pers);
     CREDO_NON_NIHIL(repo);
     currere_probationes_backend(repo);
+    pers->claudere(pers->datum);
 
-    /* Cleanup file */
-    (vacuum)filum_delere(via);
+    /* scriptor clausus sit: Windows plagulam apertam non delet, et area
+     * sectionis cum numero processus in effusione relicta nominatur */
+    CREDO_VERUM(filum_delere(via));
 }
 
 interior vacuum
