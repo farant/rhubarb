@@ -1,5 +1,9 @@
 # OFFICINA M6 Implementation Plan, stage 2b — house libraries interpreted on Windows
 
+> **DONE 2026-12-29:** all seven tasks. Result and what is open:
+> officina/phase-log.md "M6 gradus II b ... RELATIO". One question to
+> Fran is open (a list of suites that must keep passing on Windows).
+>
 > **State 2026-12-26:** decisions B1-B5 are DECISA (Fran: "i think
 > that plan makes sense"). The tasks below are written and wait for
 > Fran's word to start.

@@ -9150,3 +9150,92 @@ Built on 69731720c.
   suite, the rest are POSIX headers.
 - Checked: Mac 24 / 0; Ubuntu 23 / 0 / 1 omitted, list 22 equal, gate
   list 234 sane; Windows 18 / 0 / 6 omitted, list 22 equal.
+
+## 2026-12-29 - M6 gradus II b - bibliothecae domus in Windows: RELATIO
+
+Stage 2b of M6 is done: the house libraries' own Windows bodies run
+interpreted on native Windows, and with them the house test suites.
+Plan: project-specs/officina-m6-plan-2b.md, seven tasks. Stage 2
+ended with 0 of 601 suites passing there; now 265 of 625 pass at 60 s
+per suite.
+
+### Per task
+
+| task | commits | what it left |
+|---|---|---|
+| 2b.1 closure | 1924850cc | `interpretare -cursus` loads what a program includes, in the host's variant |
+| 2b.2 windows.h | 21ea27242, a7115ffc4 | the part of windows.h, psapi.h, sys/locking.h the core uses, certified by `cl`; `-sistentia` lists planted halts |
+| 2b.3 files | 0fef1a245 | 22 built-ins for files and paths; filum, via, iter_directoria, lectiones run |
+| 2b.4 credo | f8f5f2088 | house tests run without credo's guardian (`CREDO_ISOLATIO=intra`) |
+| 2b.5 sweep | 749c6bf20 | officina/cursor.sh sweeps on Windows; 251 pass, 248 equal |
+| 2b.6 first stops | 69731720c, bc8daf37b, a09556985, 60bb7af83 | a wrong decimal conversion fixed on every host; math and time; starting other programs (24 built-ins) and strerror; random bytes; 265 pass, 260 equal |
+
+All of it is in quinta, eleven commits ahead of main before this one,
+not in main.
+
+### The numbers (625 suites, 60 s, 2026-12-29)
+
+      pass                        265
+        equal to native           260
+        native differs itself       3
+        not equal                   2
+      over 60 s                    68
+      refused before running      238   sqlite3 136, BearSSL 62,
+                                        windows 24, other 16
+      stop by name                 35
+      trap                          7
+      exit code 1                   8
+      needs the guardian            3
+      fault                         1
+
+Measured against the bar (B5): 496 of the 625 pass natively on
+Windows. Of those 265 pass interpreted, 145 are refused, 64 run out
+of time, 22 end otherwise. With 300 s about 29 more passed when that
+was last measured (2026-12-28).
+
+The two not equal: psalmodia_tabula prints a timing, norma_gignere
+has two calls with side effects in one printf (C leaves the order
+open).
+
+What the 35 stops, 7 traps and the fault are, by the call that stops:
+18 at a POSIX header the test itself includes; 10 in the network
+libraries (fossa, tcp, nomina, villa_agens); 3 in
+memoria_custodita_windows.c; one each in machina, secretum,
+status_lector, stamen (twice), diurna (`_getpid`), fscanf,
+clonatio_facere, fixa_norma_usus, persona_scribere,
+rete_addressus_locales; and probatio_processus, whose `main` gets no
+argc and argv. The largest group left outside the network is 3
+suites, hence the stop rule.
+
+Officina's own suite: Mac 24 / 0; Ubuntu 23 / 0 / 1 omitted; Windows
+18 / 0 / 6 omitted by name. Comparison list 22 equal on each host.
+Cursor gate 229 on the Mac, Linux list 234.
+
+### Decisions taken on the way (Fran)
+
+- 60 s per suite stays; a second run with `-index` and a longer
+  `-mora` for the slow ones (2026-12-28).
+- No sockets for the interpreter on Windows for now (2026-12-28). On
+  the Mac only 1 of those 8 suites passes, so sockets would be one
+  job for all hosts.
+
+### The plan's Review Focus
+
+1. A structure wrong by a few bytes: certified by `cl` against the
+   real headers, 237 rows and 81 declarations.
+2. A handle cut to 32 bits: handles stay 64 bits wide, and the VM
+   takes only handles it gave out itself.
+3. A made-up pointer: every pointer row has a test with a null, a
+   low and an outside pointer (probatio_officina_monstratores).
+4. A crash without the guardian: the sweep names it (`VITIUM`) and
+   goes on; each suite is a child of its own.
+5. Both sides wrong the same way: NOT covered. Equal output says the
+   interpreter is right, not that the library is.
+
+### Open
+
+- `main` without argc and argv (every host).
+- Speed: 64 suites that pass natively are over 60 s.
+- Whether a list of suites that must keep passing on Windows is kept:
+  asked, not answered.
+- Totals move by about 6 from run to run at the 60 s limit.

@@ -357,7 +357,8 @@ When narrowing scope: name the deferred use case and the path back.
   Windows (Git Bash): `bash officina/probationes_windows.sh`,
   `bash officina/scripta_paria.sh`. None of these is a house gate.
   Gaps and what comes next: phase-log "M6 gradus I — interpres in
-  Linux: RELATIO" and "M6 gradus II — interpres in Windows nativo:
+  Linux: RELATIO", "M6 gradus II — interpres in Windows nativo:
+  RELATIO" and "M6 gradus II b - bibliothecae domus in Windows:
   RELATIO".
 - ADDING A BUILT-IN (what M5b slice 1 did some twenty times):
   1. declaration in silva/fontes/systema_posix.h (or systema_c89.h)
