@@ -56,6 +56,7 @@
 /* <aedilis corpus="lib/harena_hypogeum.c"/> */
 
 #include "latina.h"
+#include "gigas.h"
 #include "collisio.h"
 #include "hypogeum.h"
 #include "hypogeum_partes.h"
@@ -83,7 +84,8 @@ nomen enumeratio {
     HARENA_NUNTIUS_SACELLUM,
     HARENA_NUNTIUS_ARCA,
     HARENA_NUNTIUS_AMULETUM,
-    HARENA_NUNTIUS_SERVATUS
+    HARENA_NUNTIUS_SERVATUS,
+    HARENA_NUNTIUS_GIGAS
 } HarenaNuntius;
 
 /* quod inter sola portatur */
@@ -167,6 +169,13 @@ nomen structura {
                 i32 alia_per;     /* vocans ponit; 0: numquam */
                 s32 alia_prima;   /* vocans ponit; ab hoc solo */
                 b32 exspectat;    /* solum aliud a vocante agitur */
+                /* vocans ponit post incipere; NIHIL: arena incolas
+                 * solitos habet */
+constans GigasMores* gigantis;
+              Gigas  gigas;        /* aulae trochleae custos */
+                b32  gigas_victus;
+                i32  gigas_athletarum;
+                b32  ad_gigantem;  /* ad trochleam, custos vivit */
 } HarenaHypogeum;
 
 /* mores ad profunditatem aucti: solo pari plures limaces, impari

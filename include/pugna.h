@@ -159,6 +159,11 @@ nomen structura {
            b32 vidit;            /* hostem nunc videt */
            f32 via_x;            /* quo vagans proxime salit */
            f32 via_z;
+           b32 aliena;           /* ingens: vocans movet et vitam eius
+                                  * curat; ictus hic tantum colliguntur
+                                  * donec vocans delet */
+           i32 accepti;          /* quot ictus */
+           s32 acceptum;         /* summa damni */
 } PugnaCreatura;
 
 /* cor in solo: tangens sanatur */
