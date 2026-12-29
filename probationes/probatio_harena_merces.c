@@ -417,19 +417,31 @@ _sectio_constitutio (
     piscina_destruere(piscina);
 }
 
-/* gigas victus semel numeratur */
+/* gigas victus semel numeratur; truces singuli */
 interior vacuum
 _sectio_victi (
     CredoContextus* c)
 {
-    Ludus l;
+    GigasMores gigantis  = gigas_mores_ordinarii();
+    GigasMores truces    = trux_mores_ordinarii();
+         Ludus l;
 
     (vacuum)c;
     CREDO_NECESSE(_incipere(&l, I, ZEPHYRUM, ZEPHYRUM));
     _gradus(&l, _quies(), II);
     CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_GIGAS], ZEPHYRUM);
-    l.h.gigas_victus = VERUM;
+    l.h.gigantes.numerus  = I;
+    l.h.gigas_victus      = VERUM;
     _gradus(&l, _quies(), V);
+    CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_GIGAS], I);
+
+    l.merces.gigas         = FALSUM;
+    l.h.gigantis           = &gigantis;
+    l.h.truces             = &truces;
+    l.h.solum.profunditas  = IX;
+    l.h.gigantes.numerus   = II;
+    _gradus(&l, _quies(), V);
+    CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_TROLL], II);
     CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_GIGAS], I);
 }
 

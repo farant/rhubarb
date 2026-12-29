@@ -29,6 +29,7 @@
 
 nomen enumeratio {
     ARTES_VICTUS_GIGAS = ZEPHYRUM,
+    ARTES_VICTUS_TROLL,
     ARTES_VICTI
 } ArtesVictus;
 

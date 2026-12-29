@@ -17,11 +17,15 @@ hic_manens constans ConstitutioMos MORES[] = {
       "Skill points you have from the start" },
     { "artes.puncta.gigas", CONSTITUTIO_NUMERUS,
       VICTI(ARTES_VICTUS_GIGAS), "0", "28", "1",
-      "Skill points for beating a golem" }
+      "Skill points for beating a golem" },
+    { "artes.puncta.troll", CONSTITUTIO_NUMERUS,
+      VICTI(ARTES_VICTUS_TROLL), "0", "28", "1",
+      "Skill points for beating a troll" }
 };
 
 hic_manens constans character* constans TITULI[ARTES_VICTI] = {
-    "golem"
+    "golem",
+    "troll"
 };
 
 ArtesMores
@@ -32,6 +36,7 @@ artes_mores_ordinarii (vacuum)
     memset(&m, ZEPHYRUM, magnitudo(m));
     m.initium                    = (s32)ARTES_PUNCTA;
     m.victi[ARTES_VICTUS_GIGAS]  = I;
+    m.victi[ARTES_VICTUS_TROLL]  = I;
     redde m;
 }
 
