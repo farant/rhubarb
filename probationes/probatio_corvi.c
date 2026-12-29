@@ -274,11 +274,11 @@ _sectio_duces (
     CorviDuces d;
            f32 sola[CORVI_DUCES];
            f32 summa    = 0.0f;
-           f32 ima      = LONGE;
+           f32 infima   = LONGE;
            f32 proxima  = LONGE;
            i32 k;
            i32 j;
-           b32 transierunt = FALSUM;
+           b32 transitum = FALSUM;
 
     (vacuum)c;
     memset(&meta, ZEPHYRUM, magnitudo(meta));
@@ -295,7 +295,7 @@ _sectio_duces (
         && corvi_duces_gradi(&d, &m, TEMPUS, sola, 0.0f, 5.0f, 0.0f);
         k++)
     {
-        transierunt = transierunt || d.praeterierunt;
+        transitum = transitum || d.praeterierunt;
         per (j = ZEPHYRUM; j < d.numerus; j++)
         {
             constans Corvus* a = &d.aves[j];
@@ -303,7 +303,7 @@ _sectio_duces (
                             + a->z * a->z));
 
             proxima  = r < proxima ? r : proxima;
-            ima      = a->y < ima ? a->y : ima;
+            infima   = a->y < infima ? a->y : infima;
             si (r < 25.0f && a->y > summa)
             {
                 summa = a->y;
@@ -311,10 +311,10 @@ _sectio_duces (
         }
     }
     CREDO_GRADUS("prope personam et infra oculum transeunt");
-    CREDO_VERUM(transierunt);
+    CREDO_VERUM(transitum);
     CREDO_VERUM(proxima < 6.0f);
     CREDO_VERUM(summa < 5.0f + 4.0f);
-    CREDO_VERUM(ima > 5.0f + 1.0f);
+    CREDO_VERUM(infima > 5.0f + 1.0f);
     CREDO_GRADUS("ad metam perveniunt et desinunt");
     CREDO_AEQUALIS_I32(d.numerus, ZEPHYRUM);
     CREDO_VERUM(k < LX * XL);
