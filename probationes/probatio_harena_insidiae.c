@@ -118,8 +118,8 @@ _sectio_series (
     (vacuum)pugna_creaturam_addere(&r->pugna, &r->mores, PUGNA_LIMAX,
         0.89f, -15.0f, -10.0f);
     r->s.evanescit                 = VERUM;
-    r->pugna.athletae[ZEPHYRUM].x = -8.0f;
-    r->pugna.athletae[ZEPHYRUM].z = 6.0f;
+    r->pugna.athletae[ZEPHYRUM].x  = -8.0f;
+    r->pugna.athletae[ZEPHYRUM].z  = 6.0f;
     r->s.ponit                     = VERUM;
     r->v[ZEPHYRUM].x               = 1.0f;
     _gradus(r, CXX);
@@ -148,18 +148,18 @@ _sectio_funis (
     _vacare(r);
     (vacuum)pugna_creaturam_addere(&r->pugna, &r->mores, PUGNA_LIMAX,
         0.89f, -15.0f, -10.0f);
-    r->s.evanescit                      = VERUM;
-    r->pugna.athletae[ZEPHYRUM].x      = 0.0f;
-    r->pugna.athletae[ZEPHYRUM].z      = 0.0f;
-    r->s.prior                          = VERUM;
+    r->s.evanescit                 = VERUM;
+    r->pugna.athletae[ZEPHYRUM].x  = 0.0f;
+    r->pugna.athletae[ZEPHYRUM].z  = 0.0f;
+    r->s.prior                     = VERUM;
     _gradus(r, I);
     CREDO_AEQUALIS_I32(r->h.manu, INSIDIA_FUNIS);
-    r->s.ponit                          = VERUM;
-    r->v[ZEPHYRUM].x                    = 1.0f;
+    r->s.ponit        = VERUM;
+    r->v[ZEPHYRUM].x  = 1.0f;
     _gradus(r, XL);
     CREDO_VERUM(r->h.tenditur);
-    r->s.ponit                          = FALSUM;
-    r->v[ZEPHYRUM].x                    = 0.0f;
+    r->s.ponit        = FALSUM;
+    r->v[ZEPHYRUM].x  = 0.0f;
     _gradus(r, I);
     CREDO_AEQUALIS_I32(insidiae_quot(&r->h.machina, INSIDIA_FUNIS), I);
     s = &r->h.machina.singulae[ZEPHYRUM];
@@ -191,7 +191,7 @@ _sectio_curiosa (
     r->pugna.athletae[ZEPHYRUM].z       = 0.0f;
     r->pugna.athletae[ZEPHYRUM].ante_x  = 1.0f;
     r->pugna.athletae[ZEPHYRUM].ante_z  = 0.0f;
-    r->s.evanescit                       = VERUM;
+    r->s.evanescit                      = VERUM;
     _gradus(r, II);
     CREDO_AEQUALIS_I32(_voces(r), ZEPHYRUM);
     r->s.ponit = VERUM;
@@ -222,9 +222,9 @@ _sectio_transitus (
     _vacare(r);
     k = pugna_creaturam_addere(&r->pugna, &r->mores, PUGNA_LIMAX, 0.89f,
         3.0f, 0.0f);
-    r->pugna.creaturae[k].sedes_x  = 3.0f;
-    r->pugna.athletae[ZEPHYRUM].x  = -3.0f;
-    r->pugna.athletae[ZEPHYRUM].z  = 0.0f;
+    r->pugna.creaturae[k].sedes_x = 3.0f;
+    r->pugna.athletae[ZEPHYRUM].x = -3.0f;
+    r->pugna.athletae[ZEPHYRUM].z = 0.0f;
     k = insidiam_ponere(&r->h.machina, INSIDIA_FUNIS, 0.0f, -4.0f, 1.0f,
         0.0f);
     r->h.machina.singulae[k].ad_z = 4.0f;

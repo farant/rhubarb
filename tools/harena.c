@@ -2370,9 +2370,9 @@ _iactus_voluntas (
         v.iacit = ligamina_ictum(l, HARENA_ACTIO_IACTUS)
             || ligamina_tenta(l, HARENA_ACTIO_IACTUS) || f->mus_ictus
             || f->mus_tentus;
-        f->mus_ictus            = FALSUM;
-        v.telum                 = cursus->genera_petita > ZEPHYRUM;
-        cursus->genera_petita   -= v.telum ? I : ZEPHYRUM;
+        f->mus_ictus           = FALSUM;
+        v.telum                = cursus->genera_petita > ZEPHYRUM;
+        cursus->genera_petita  -= v.telum ? I : ZEPHYRUM;
         redde v;
     }
     v.telum  = cursus->artes.tela[lusor];
@@ -2544,13 +2544,13 @@ _insidiarum_automaton (
 
 interior vacuum
 _insidias_agere (
-                   Cursus* cursus,
+                    Cursus* cursus,
     constans PugnaVoluntas* voluntates,
                        b32  evanescit)
 {
     constans IactusVoluntas* iactus =
         &cursus->descensus.iactus.voluntates[ZEPHYRUM];
-           InsidiaeVoluntas  struens;
+           InsidiaeVoluntas struens;
 
     memset(&struens, ZEPHYRUM, magnitudo(struens));
     struens.ponit      = iactus->iacit;

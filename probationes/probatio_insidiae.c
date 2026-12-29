@@ -47,8 +47,8 @@ _sectio_ordo (
 
     per (versus = ZEPHYRUM; versus < II; versus++)
     {
-        Insidiae* i = _novae(c);
-             i32  caput = versus ? XIX : ZEPHYRUM;
+        Insidiae* i      = _novae(c);
+             i32  caput  = versus ? XIX : ZEPHYRUM;
 
         per (k = ZEPHYRUM; k < XX; k++)
         {
@@ -118,9 +118,10 @@ _sectio_funis (
     CredoContextus* c)
 {
     Insidiae* i = _novae(c);
-         i32  funis = insidiam_ponere(i, INSIDIA_FUNIS, 0.0f, 0.0f, 1.0f,
+         i32  funis = insidiam_ponere(i, INSIDIA_FUNIS, 0.0f, 0.0f,
+             1.0f,
              0.0f);
-         f32  pars;
+         f32 pars;
 
     i->singulae[funis].ad_x = 6.0f;
     (vacuum)insidiam_ponere(i, INSIDIA_DOLIUM, -1.2f, 0.0f, 1.0f, 0.0f);

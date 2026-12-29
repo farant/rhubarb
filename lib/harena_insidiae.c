@@ -51,8 +51,10 @@ VERBA[VOCUM_CAUSAE][SENTENTIAE] = {
         "Pretty!", "Who left|this here?" },
     { "?", "Hm?", "Huh?", "?", "Hmm..." },
     { "Oh well", "Boring", "Not food", "Nice rock", "Whatever" },
-    { "Excuse|you!", "Who's|there?", "Hey!", "A breeze?", "Was|that you?" },
-    { "Where'd|he go?", "Huh?!", "Gone!", "He was|right here", "Magic?" },
+    { "Excuse|you!", "Who's|there?", "Hey!", "A breeze?",
+        "Was|that you?" },
+    { "Where'd|he go?", "Huh?!", "Gone!", "He was|right here",
+        "Magic?" },
     { "Uh oh", "It's|moving!", "Run!", "Not good", "Um..." }
 };
 
@@ -119,13 +121,13 @@ _nuntiare (
     }
     e = &p->eventus[p->eventuum++];
     memset(e, ZEPHYRUM, magnitudo(*e));
-    e->genus  = genus;
-    e->index  = PUGNA_NEMO;
-    e->x      = x;
-    e->y      = 0.6f;
-    e->z      = z;
-    e->ante_z = 1.0f;
-    e->vis    = vis;
+    e->genus   = genus;
+    e->index   = PUGNA_NEMO;
+    e->x       = x;
+    e->y       = 0.6f;
+    e->z       = z;
+    e->ante_z  = 1.0f;
+    e->vis     = vis;
 }
 
 
@@ -166,8 +168,8 @@ _loqui (
     {
         redde;
     }
-    k = sors_intra(&h->sors, SENTENTIAE);
-    k = k == h->vox_prior ? (k + I) % SENTENTIAE : k;
+    k             = sors_intra(&h->sors, SENTENTIAE);
+    k             = k == h->vox_prior ? (k + I) % SENTENTIAE : k;
     h->vox_prior  = k;
     vox           = &h->voces[sedes];
     memset(vox, ZEPHYRUM, magnitudo(*vox));
@@ -192,7 +194,7 @@ _voces_gradi (
     per (k = ZEPHYRUM; k < HARENA_INSIDIARUM_VOCES; k++)
     {
                       HarenaVox* vox = &h->voces[k];
-        constans PugnaCreatura* c;
+         constans PugnaCreatura* c;
 
         si (!vox->adest)
         {
@@ -294,11 +296,11 @@ _creaturam_ducere (
         h->vocis_mora  = XC;
         _loqui(h, p, index, VOX_TANGITUR);
     }
-    x = mens->x - c->x;
-    z = mens->z - c->z;
-    l = _normare(&x, &z);
-    c->dux_x = mens->x;
-    c->dux_z = mens->z;
+    x         = mens->x - c->x;
+    z         = mens->z - c->z;
+    l         = _normare(&x, &z);
+    c->dux_x  = mens->x;
+    c->dux_z  = mens->z;
     si (mens->curiosa)
     {
         c->vagatio = 0.0f;
@@ -331,7 +333,7 @@ _creaturam_ducere (
     /* sporae pugna ipsa non vagantur */
     si (mens->gradus > CCXL)
     {
-        mens->gradus  = sors_intra(&h->sors, C);
+        mens->gradus = sors_intra(&h->sors, C);
         x = c->sedes_x + (sors_f32(&h->sors) * 2.0f - 1.0f) * 3.5f;
         z = c->sedes_z + (sors_f32(&h->sors) * 2.0f - 1.0f) * 3.5f;
         si (_intra_conclave(x, z))
@@ -458,8 +460,8 @@ _flectere (
     }
     latus  = *x * -via_z + *z * via_x >= 0.0f ? FLEXUS_SINUS
         : -FLEXUS_SINUS;
-    *x     = via_x * FLEXUS_COSINUS - via_z * latus;
-    *z     = via_z * FLEXUS_COSINUS + via_x * latus;
+    *x = via_x * FLEXUS_COSINUS - via_z * latus;
+    *z = via_z * FLEXUS_COSINUS + via_x * latus;
 }
 
 /* post @prior versus (@x, @z) ponere; INSIDIA_NULLA: locus deest */
@@ -500,9 +502,9 @@ _adnectere (
         (vacuum)_normare(&via_x, &via_z);
         _flectere(via_x, via_z, &x, &z);
     }
-    l   = _spatium(s->genus, h->manu);
-    situs_x += x * l;
-    situs_z += z * l;
+    l        = _spatium(s->genus, h->manu);
+    situs_x  += x * l;
+    situs_z  += z * l;
     (vacuum)_vicina(h, situs_x, situs_z, &l);
     si (!_intra_conclave(situs_x, situs_z) || l < PROPINQUITAS)
     {
@@ -539,11 +541,11 @@ _positam_curare (
     {
         redde;
     }
-    h->ultima               = k;
-    h->eventus.posita       = k;
-    h->examinata            = ZEPHYRUM;
-    h->examinis_maximum     = ZEPHYRUM;
-    h->examinis_caput       = INSIDIA_NULLA;
+    h->ultima            = k;
+    h->eventus.posita    = k;
+    h->examinata         = ZEPHYRUM;
+    h->examinis_maximum  = ZEPHYRUM;
+    h->examinis_caput    = INSIDIA_NULLA;
     _allicere(h, p, h->machina.singulae[k].x, h->machina.singulae[k].z);
 }
 
@@ -557,8 +559,8 @@ _primam_ponere (
                       f32  x = a->x + a->ante_x * ANTE_LUSOREM;
                       f32  z = a->z + a->ante_z * ANTE_LUSOREM;
                       f32  l;
-                      i32  vicina = _vicina(h, x, z, &l);
-                      i32  k = INSIDIA_NULLA;
+                      i32  vicina  = _vicina(h, x, z, &l);
+                      i32  k       = INSIDIA_NULLA;
 
     si (   vicina != INSIDIA_NULLA
         && l < _spatium(h->machina.singulae[vicina].genus, h->manu)
@@ -601,8 +603,8 @@ _funem_finire (
     si (l < FUNIS_BREVIS)
     {
         /* trans viam: medius ante lusorem */
-        x           = -a->ante_z;
-        z           = a->ante_x;
+        x = -a->ante_z;
+        z = a->ante_x;
         h->palus_x  = a->x + a->ante_x * ANTE_LUSOREM
             - x * FUNIS_DIMIDIUM;
         h->palus_z  = a->z + a->ante_z * ANTE_LUSOREM
@@ -690,8 +692,8 @@ _praevidere (
 {
     i32 nexus;
 
-    dum (h->examinata < INSIDIAE_MAXIMAE
-        && h->machina.singulae[h->examinata].status != INSIDIA_STAT)
+    dum (   h->examinata < INSIDIAE_MAXIMAE
+         && h->machina.singulae[h->examinata].status != INSIDIA_STAT)
     {
         h->examinata++;
     }
@@ -732,11 +734,11 @@ _catenam_incipere (
     {
         redde;
     }
-    h->phasis   = HARENA_INSIDIAE_CURRIT;
-    h->gradus   = ZEPHYRUM;
-    h->occisae  = ZEPHYRUM;
-    h->nexus    = ZEPHYRUM;
-    h->tenditur = FALSUM;
+    h->phasis    = HARENA_INSIDIAE_CURRIT;
+    h->gradus    = ZEPHYRUM;
+    h->occisae   = ZEPHYRUM;
+    h->nexus     = ZEPHYRUM;
+    h->tenditur  = FALSUM;
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
     {
         si (_viva(&p->creaturae[k]) && !sors_intra(&h->sors, VI))
@@ -756,10 +758,10 @@ _ictum_curare (
     constans PugnaAthleta* a        = &p->athletae[ZEPHYRUM];
                       b32  ferit    = a->actus == PUGNA_FERIT
                           && a->tempus >= m->ictus[a->ictus].tempus;
-                      b32  imprimit = a->actus == PUGNA_IMPRESSIT;
-                      f32  minima;
-                      i32  optima = INSIDIA_NULLA;
-                      i32  k;
+                      b32 imprimit = a->actus == PUGNA_IMPRESSIT;
+                      f32 minima;
+                      i32 optima = INSIDIA_NULLA;
+                      i32 k;
 
     si (!ferit && !imprimit)
     {
@@ -792,8 +794,8 @@ _ictum_curare (
         si (   l < minima && (imprimit || l < 1.0f
             || x * a->ante_x + z * a->ante_z > 0.2f))
         {
-            minima  = l;
-            optima  = k;
+            minima = l;
+            optima = k;
         }
     }
     si (optima != INSIDIA_NULLA)
@@ -965,7 +967,7 @@ _undam_gradi (
         si (   _viva(&p->creaturae[k]) && !h->mentes[k].percussa
             && _distantia(x, z) < h->unda)
         {
-            h->mentes[k].percussa      = VERUM;
+            h->mentes[k].percussa     = VERUM;
             p->creaturae[k].tarditas  = 0.0f;
             (vacuum)_percutere(h, p, m, k, (s32)(I + h->nexus / II), x,
                 z, 11.0f);
@@ -978,8 +980,8 @@ _phasis_ponere (
             HarenaInsidiae* h,
     HarenaInsidiarumPhasis  phasis)
 {
-    h->phasis  = phasis;
-    h->gradus  = ZEPHYRUM;
+    h->phasis = phasis;
+    h->gradus = ZEPHYRUM;
 }
 
 interior vacuum
@@ -1072,7 +1074,7 @@ harena_insidiae_incipere (
     memset(h, ZEPHYRUM, magnitudo(*h));
     sors_seminare(&h->sors, semen + (i64)circuitus, XXXI);
     insidiae_purgare(&h->machina);
-    h->circuitus           = circuitus;
+    h->circuitus       = circuitus;
     h->optima          = optima;
     h->latebra         = 1.0f;
     h->ultima          = INSIDIA_NULLA;
@@ -1081,11 +1083,11 @@ harena_insidiae_incipere (
     h->eventus.posita  = INSIDIA_NULLA;
     pugna_incipere(pugna, mores, HARENA_INSIDIARUM_LATITUDO,
         HARENA_INSIDIARUM_PROFUNDITAS, I, semen);
-    pugna->sine_undis                  = VERUM;
-    pugna->athletae[ZEPHYRUM].x       = 0.0f;
-    pugna->athletae[ZEPHYRUM].z       = DIMIDIUM_Z - 2.0f;
-    pugna->athletae[ZEPHYRUM].ante_x  = 0.0f;
-    pugna->athletae[ZEPHYRUM].ante_z  = -1.0f;
+    pugna->sine_undis = VERUM;
+    pugna->athletae[ZEPHYRUM].x = 0.0f;
+    pugna->athletae[ZEPHYRUM].z = DIMIDIUM_Z - 2.0f;
+    pugna->athletae[ZEPHYRUM].ante_x = 0.0f;
+    pugna->athletae[ZEPHYRUM].ante_z = -1.0f;
     numerus = numerus > CREATURAE_SUMMAE ? CREATURAE_SUMMAE : numerus;
     per (conatus = ZEPHYRUM; numerus && conatus < M; conatus++)
     {
@@ -1114,8 +1116,8 @@ harena_insidiae_incipere (
         {
             frange;
         }
-        pugna->creaturae[k].sedes_x  = x;
-        pugna->creaturae[k].sedes_z  = z;
+        pugna->creaturae[k].sedes_x = x;
+        pugna->creaturae[k].sedes_z = z;
         pugna->creaturae[k].vita     = genus == PUGNA_SPORA
             ? mores->spora_vita : mores->limax_vita;
         numerus--;
@@ -1178,10 +1180,10 @@ harena_insidiae_gradi (
      constans PugnaVoluntas* voluntates,
   constans InsidiaeVoluntas* struens)
 {
-    PugnaAthleta* a = &pugna->athletae[ZEPHYRUM];
+      PugnaAthleta* a = &pugna->athletae[ZEPHYRUM];
         PugnaMores  hic;
-             f32  procul;
-             i32  k;
+               f32  procul;
+               i32  k;
 
     /* sola relicta non fugit: insidiis fugiens capi non potest */
     hic               = *mores;
@@ -1240,8 +1242,8 @@ harena_insidiae_gradi (
     {
         pugna->exitus = PUGNA_PERDITA;
     }
-    alioquin si (!pugna_vivae(pugna) && h->phasis
-        == HARENA_INSIDIAE_STRUIT)       /* numeri prius leguntur */
+    alioquin si (   !pugna_vivae(pugna) && h->phasis
+                 == HARENA_INSIDIAE_STRUIT)       /* numeri prius leguntur */
     {
         pugna->exitus = PUGNA_VICTA;
         _nuntiare(pugna, PUGNA_EVENTUS_VICTORIA, a->x, a->z, 0.0f);

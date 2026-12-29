@@ -156,12 +156,12 @@ _anulum (
 
     per (k = ZEPHYRUM; k < XLVIII; k++)
     {
-        f32 a  = 2.0f * PI * (f32)k / 48.0f;
-        f32 b  = 2.0f * PI * ((f32)k + 1.0f) / 48.0f;
-        f32 ca = (f32)cos((f64)a);
-        f32 sa = (f32)sin((f64)a);
-        f32 cb = (f32)cos((f64)b);
-        f32 sb = (f32)sin((f64)b);
+        f32 a   = 2.0f * PI * (f32)k / 48.0f;
+        f32 b   = 2.0f * PI * ((f32)k + 1.0f) / 48.0f;
+        f32 ca  = (f32)cos((f64)a);
+        f32 sa  = (f32)sin((f64)a);
+        f32 cb  = (f32)cos((f64)b);
+        f32 sb  = (f32)sin((f64)b);
 
         statua_structor_triangulum(s, materia, _v(ca * intus, y, sa
             * intus), _v(ca * extra, y, sa * extra), _v(cb * extra, y,
@@ -239,7 +239,8 @@ _dolium_struere (
         redde FALSUM;
     }
     lignum = statua_structor_materia(s, forma == SAXUM_TACTUM ? 255.0f
-        : 196.0f, forma == SAXUM_TACTUM ? 120.0f : 62.0f, 48.0f, FALSUM);
+        : 196.0f, forma == SAXUM_TACTUM ? 120.0f : 62.0f, 48.0f,
+        FALSUM);
     ferrum = statua_structor_materia(s, 62.0f, 60.0f, 72.0f, FALSUM);
     lux    = statua_structor_materia(s, LUCES[forma][ZEPHYRUM],
         LUCES[forma][I], LUCES[forma][II], FALSUM);
@@ -392,15 +393,15 @@ _trs (
     f32 y,
     f32 z,
     f32 gyrus,
-    f32 sx,
-    f32 sy,
-    f32 sz)
+    f32 s_x,
+    f32 s_y,
+    f32 s_z)
 {
     redde stereometria_multiplicare(stereometria_multiplicare(
         stereometria_translatio(_v(x, y, z)),
         stereometria_rotatio_y(gyrus)),
         stereometria_ex_trs(_v(0.0f, 0.0f, 0.0f),
-        stereometria_quaternio_identitas(), _v(sx, sy, sz)));
+        stereometria_quaternio_identitas(), _v(s_x, s_y, s_z)));
 }
 
 /* res modo posita e solo salit et paulo ultra crescit */
@@ -473,7 +474,7 @@ _saxum_locare (
     HarenaInsidiarumPictura* p,
               StatuaLocatae* index,
            constans Insidia* s,
-                SaxiForma  forma,
+                  SaxiForma  forma,
                         f32  statura,
                         f32  pars)
 {
@@ -481,7 +482,7 @@ _saxum_locare (
         * pars;
     f32 signum = s->casus_x * s->axis_x + s->casus_z * s->axis_z < 0.0f
         ? -1.0f : 1.0f;
-    f32 ora              = signum * SAXI_CRASSUM * 0.5f;
+                   f32 ora              = signum * SAXI_CRASSUM * 0.5f;
     StereometriaMatrix m = _trs(s->x, 0.0f, s->z, (f32)atan2(
         (f64)s->axis_x, (f64)s->axis_z), statura, statura, statura);
 
@@ -528,13 +529,13 @@ _funem_locare (
                         b32  nexa,
                         f32  statura)
 {
-    f32 filum_x     = s->ad_x - s->x;
-    f32 filum_z     = s->ad_z - s->z;
+    f32 filum_x = s->ad_x - s->x;
+    f32 filum_z = s->ad_z - s->z;
     f32 l      = (f32)sqrt((f64)(filum_x * filum_x
         + filum_z * filum_z));
-    f32 cursus = l > 0.01f ? s->cursus / l : 1.0f;
-    f32 a      = s->rupta - cursus;
-    f32 b      = s->rupta + cursus;
+    f32 cursus  = l > 0.01f ? s->cursus / l : 1.0f;
+    f32 a       = s->rupta - cursus;
+    f32 b       = s->rupta + cursus;
 
     _locare(index, &p->palus, _trs(s->x, 0.0f, s->z, 0.0f, statura,
         statura, statura));
@@ -611,15 +612,17 @@ _omnia_locare (
                         f32 lusor_z;
                         i32 k;
 
-    pars     = pars < 0.0f ? 0.0f : pars > 1.0f ? 1.0f : pars;
-    lusor_x  = p->lusor_prior_x + (p->lusor_x - p->lusor_prior_x) * pars;
-    lusor_z  = p->lusor_prior_z + (p->lusor_z - p->lusor_prior_z) * pars;
+    pars = pars < 0.0f ? 0.0f : pars > 1.0f ? 1.0f : pars;
+    lusor_x = p->lusor_prior_x + (p->lusor_x
+        - p->lusor_prior_x) * pars;
+    lusor_z = p->lusor_prior_z + (p->lusor_z
+        - p->lusor_prior_z) * pars;
     _aulam_locare(p, index);
     per (k = ZEPHYRUM; k < INSIDIAE_MAXIMAE; k++)
     {
-        constans Insidia* s = &h->machina.singulae[k];
-               SaxiForma  forma = SAXUM_QUIETUM;
-                     f32  statura = _statura(p->aetas[k]);
+        constans Insidia* s        = &h->machina.singulae[k];
+               SaxiForma  forma    = SAXUM_QUIETUM;
+                     f32  statura  = _statura(p->aetas[k]);
 
         si (s->status == INSIDIA_ABEST)
         {
@@ -1020,9 +1023,9 @@ _latebram_scribere (
     constans HarenaInsidiae* h,
             HarenaScriptura* s)
 {
-    i32 plena = (i32)(h->latebra * 60.0f);
-    i32 x0 = s->tabula->latitudo - LXVIII;
-    i32 y0 = s->tabula->altitudo - X;
+    i32 plena  = (i32)(h->latebra * 60.0f);
+    i32 x0     = s->tabula->latitudo - LXVIII;
+    i32 y0     = s->tabula->altitudo - X;
     i32 x;
     i32 y;
 
@@ -1056,7 +1059,8 @@ harena_insidias_scribere (
         redde;
     }
     _voces_scribere(h, pictura, visus, pictrix, s);
-    sprintf(textus, "Round %u   %u left", h->circuitus, pugna_vivae(pugna));
+    sprintf(textus, "Round %u   %u left", h->circuitus,
+        pugna_vivae(pugna));
     _scribere(s, s->tabula->latitudo - VI - (i32)strlen(textus) * VI,
         VI, ALBUS, I, textus);
     _copiam_scribere(h, s);
