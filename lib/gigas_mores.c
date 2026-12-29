@@ -344,7 +344,7 @@ gigas_mores_augere (
 {
     f32 mora = (f32)sqrt((f64)moles);
 
-    *exitus                      = *mores;
+    *exitus                     = *mores;
     exitus->altitudo            *= moles;
     exitus->iactus_radius       *= moles;
     exitus->quassus_radius      *= moles;

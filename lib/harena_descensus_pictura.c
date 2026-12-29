@@ -60,9 +60,9 @@ _locare (
 /* gigantes soli praesentis, @numerus; NIHIL: nullus pingendus */
 interior constans Gigas*
 _gigas_praesens (
-       constans HarenaDescensus*  d,
-            constans GigasMores** mores,
-                             i32* numerus)
+        constans HarenaDescensus*  d,
+             constans GigasMores** mores,
+                             i32*  numerus)
 {
     constans HarenaHypogeum* h = &d->hypogeum;
 
@@ -216,7 +216,7 @@ harena_descensus_gigantem_gradui (
     }
     harena_gigas_picturam_gradui(p->gigantis, p->pictura, g, numerus,
         pugna, mores, visus);
-    si (   p->descensus->in_voragine 
+    si (   p->descensus->in_voragine
         || gigantes_dormiunt(&p->descensus->hypogeum.gigantes)
         || p->descensus->hypogeum.gigas_victus)
     {

@@ -55,8 +55,8 @@ interior vacuum
 _locum_novum (
     HarenaDescensus* d)
 {
-    d->adventus    = ZEPHYRUM;
-    d->post_casum  = ZEPHYRUM;
+    d->adventus        = ZEPHYRUM;
+    d->post_casum      = ZEPHYRUM;
     d->ad_exitum       = FALSUM;
     d->exitus_petitur  = FALSUM;
     harena_iactus_incipere(&d->iactus);

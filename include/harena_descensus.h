@@ -78,7 +78,7 @@ nomen structura {
                b32  exitus_licet;   /* vocans ponit */
                b32  exitus_petitur; /* vocans ante gradum ponit; gradu
                                      * consumitur */
-               b32  ad_exitum;      /* lusor ad scalam sursum stat et eam
+               b32 ad_exitum;      /* lusor ad scalam sursum stat et eam
                                      * spectat: monendus */
 } HarenaDescensus;
 

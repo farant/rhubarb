@@ -4,7 +4,7 @@
 #include <math.h>
 #include <string.h>
 
-#define INTERVALLUM  0.85f        /* inter iuxta positos, per altitudinem */
+#define INTERVALLUM  0.85f        /* inter positos, per altitudinem */
 #define DIREMPTIO    1.45f        /* inter media, per latitudinem */
 #define MORA_VICIS   0.45f        /* inter initia oppugnationum */
 #define CORPUS       1.0f         /* radius: clivos non timet */
@@ -76,14 +76,14 @@ _dirimere (
     {
         per (k = j + I; k < gg->numerus; k++)
         {
-            PugnaCreatura* a = &p->creaturae[gg->singuli[j].index];
-            PugnaCreatura* b = &p->creaturae[gg->singuli[k].index];
-                      f32  x = b->x - a->x;
-                      f32  z = b->z - a->z;
-                      f32  l = (f32)sqrt((f64)(x * x + z * z));
-                      f32  d = DIREMPTIO * a->scala - l;
-                      f32  a_y = a->y;
-                      f32  b_y = b->y;
+            PugnaCreatura* a    = &p->creaturae[gg->singuli[j].index];
+            PugnaCreatura* b    = &p->creaturae[gg->singuli[k].index];
+                      f32  x    = b->x - a->x;
+                      f32  z    = b->z - a->z;
+                      f32  l    = (f32)sqrt((f64)(x * x + z * z));
+                      f32  d    = DIREMPTIO * a->scala - l;
+                      f32  a_y  = a->y;
+                      f32  b_y  = b->y;
 
             si (   d <= 0.0f || !_vivit(&gg->singuli[j])
                 || !_vivit(&gg->singuli[k])
@@ -409,16 +409,16 @@ gigantes_automaton (
     constans GigasMores* mores,
                     i32  athleta)
 {
-    constans PugnaAthleta* a       = &pugna->athletae[athleta];
-             PugnaVoluntas v;
-                       f32 optima  = 0.0f;
-                       i32 electus = ZEPHYRUM;
-                       b32 inventus = FALSUM;
-                       i32 k;
+     constans PugnaAthleta* a       = &pugna->athletae[athleta];
+             PugnaVoluntas  v;
+                       f32  optima    = 0.0f;
+                       i32  electus   = ZEPHYRUM;
+                       b32  inventus  = FALSUM;
+                       i32  k;
 
     per (k = ZEPHYRUM; k < gg->numerus; k++)
     {
-        constans Gigas*         g = &gg->singuli[k];
+                constans Gigas* g = &gg->singuli[k];
         constans PugnaCreatura* c = &pugna->creaturae[g->index];
                            f32  x = c->x - a->x;
                            f32  z = c->z - a->z;

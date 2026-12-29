@@ -670,7 +670,8 @@ _cyclum_trucis (
             }
             *cyclus = CYCLUS_ROTAT;
             t       = (t - a) / ROTATUS_ORBIS;
-            *tempus = (t - (f32)floor((f64)t)) * _finis(p, CYCLUS_ROTAT);
+            *tempus = (t - (f32)floor((f64)t)) * _finis(p,
+                CYCLUS_ROTAT);
             redde VERUM;
         casus GIGAS_CURRIT:
             si (t < a)
@@ -687,8 +688,8 @@ _cyclum_trucis (
         casus GIGAS_HAERET:
             si (g->prior == GIGAS_ROTAT)
             {
-                *cyclus  = CYCLUS_VERTIGO;
-                *tempus  = t;
+                *cyclus = CYCLUS_VERTIGO;
+                *tempus = t;
                 redde VERUM;
             }
             si (t >= HAERET_INITIUM)
@@ -1145,7 +1146,8 @@ _gigantem_locare (
 
             _locare(index, p->stella.statua, p->stella.matrices,
                 x + c->ante_x * p->mores.altitudo * 0.3f
-                + (f32)sin((f64)a) * 0.8f * p->mores.moles, y + p->mores.altitudo
+                + (f32)sin((f64)a) * 0.8f * p->mores.moles, y
+                + p->mores.altitudo
                 * (g->actus == GIGAS_RESPIRAT ? 1.0f : 0.78f)
                 + 0.1f * (f32)sin((f64)(a * 2.0f)),
                 z + c->ante_z * p->mores.altitudo * 0.3f

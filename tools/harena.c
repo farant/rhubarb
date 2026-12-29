@@ -1045,6 +1045,8 @@ _initium_ponere (
                 /* ne ultra portam clausam haereat */
                 cursus->descensus.hypogeum.clavis |= cubiculum
                     == cursus->descensus.hypogeum.solum.arena;
+                cursus->descensus.hypogeum.porta |= cubiculum
+                    == cursus->descensus.hypogeum.solum.arena;
             }
             _picturam_novam(cursus);
             redde VERUM;
