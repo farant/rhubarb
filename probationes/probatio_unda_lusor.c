@@ -291,6 +291,25 @@ _sectio_saltus_et_oculus (
     CREDO_F32_PROXIMUS(unda_lusor_recessus(&t->u), 1.0f, 0.02f);
 }
 
+/* locus medius locatarum */
+interior StereometriaVector
+_medium_cristae (
+    constans StatuaLocatae* l)
+{
+                   i32  numerus;
+                   i32  k;
+    constans StatuaLocata* s = statua_locatae_omnes(l, &numerus);
+     StereometriaVector m = stereometria_vector(0.0f, 0.0f, 0.0f);
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        m.x += s[k].locatio.e[XII] / (f32)numerus;
+        m.y += s[k].locatio.e[XIII] / (f32)numerus;
+        m.z += s[k].locatio.e[XIV] / (f32)numerus;
+    }
+    redde m;
+}
+
 interior vacuum
 _sectio_pictura (
     CredoContextus* c)
@@ -300,6 +319,8 @@ _sectio_pictura (
     StatuaLocatae* l = statua_locatae_creare(c->piscina, C);
               i32  k;
               i32  in_via;
+              i32  exstant[IV];
+    StereometriaVector medium;
 
     CREDO_GRADUS("glebae vehentem sequuntur, post finem crista manet");
     CREDO_NON_NIHIL(p);
@@ -326,6 +347,28 @@ _sectio_pictura (
     }
     statua_locatae_vacare(l);
     CREDO_AEQUALIS_I32(unda_picturam_locare(p, l), VII);
+
+    CREDO_GRADUS("crista oculum et personam non celat");
+    medium = _medium_cristae(l);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        /* retro est +x: longe a tergo, in crista, post cristam cum
+         * persona ultra eam, persona ante cristam */
+        hic_manens constans f32 OCULI[]    = { -30.0f, 0.0f, -4.0f,
+            -8.0f };
+        hic_manens constans f32 PERSONAE[] = { -20.0f, 4.0f, 4.0f,
+            -4.0f };
+
+        unda_picturam_spectare(p, stereometria_vector(medium.x
+            + OCULI[k], medium.y, medium.z), stereometria_vector(
+            medium.x + PERSONAE[k], medium.y, medium.z));
+        statua_locatae_vacare(l);
+        exstant[k] = unda_picturam_locare(p, l);
+    }
+    CREDO_AEQUALIS_I32(exstant[ZEPHYRUM], VII);
+    CREDO_VERUM(exstant[I] >= II && exstant[I] <= VI);
+    CREDO_VERUM(exstant[II] >= II && exstant[II] <= VI);
+    CREDO_AEQUALIS_I32(exstant[III], VII);
     per (k = ZEPHYRUM; k < DC; k++)
     {
         _gradi(t, I);

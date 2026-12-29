@@ -58,3 +58,15 @@
   `_limaces_iactare` now throws it to the side (alternating when it
   stands in the middle) and a little up. Traced in a hidden run: 2.8
   units aside, 2.1 above the ground; the crest gives `vy` 9.
+
+## 2026-12-29: the crest hid the character from the shoulder camera
+
+With the weapon out the camera stands 3.5 units behind. After a ride it went
+through the crest (`_cristam_addere`), and the picture was fully dark (seed 7,
+start 67 32) or covered for two thirds by what looked like a boulder (start
+181 1466). `_apertura` in `unda_pictura` now makes a crest slab smaller, down
+to nothing, when the line from the eye to the character passes near it; a slab
+is taken as an egg of 1.9 x 1.3 x 1.1. A slab beyond the character hides
+nothing and stays, so the crest still rises. The first version pushed the slab
+down instead: after a jump the crest hangs in the air over a cliff, and it sank
+right into the view. That the crest can hang in the air is not changed.

@@ -5619,6 +5619,12 @@ _scaenam_implere (
     }
     si (cursus->unda.pictura && _in_terra(cursus))
     {
+        constans MundusLusor* lusor = &cursus->ambulator.latus.lusor;
+
+        unda_picturam_spectare(cursus->unda.pictura,
+            scaena->oculus.locus, stereometria_vector(lusor->corpus.x,
+                lusor->corpus.y + lusor->forma.altitudo * 0.5f,
+                lusor->corpus.z));
         (vacuum)unda_picturam_locare(cursus->unda.pictura, l);
     }
     si (_in_terra(cursus))
