@@ -344,10 +344,12 @@ harena_scriptura_saltus (
     }
     alioquin si (adventus < MONITI_GRADUS)
     {
-        harena_scriptura_linea(s, CL, VERUM, color,
+        harena_scriptura_linea(s, CXXXIX, VERUM, color,
             "Run and jump to the stairs on the far right");
-        harena_scriptura_linea(s, CLXI, VERUM, color,
+        harena_scriptura_linea(s, CL, VERUM, color,
             "A fall costs a heart. Lanterns bring you back.");
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "Dash in the air to reach further: K or gamepad B");
     }
 }
 

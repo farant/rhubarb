@@ -389,6 +389,104 @@ _sectio_sensus (
         - r->saltus.ludi[ZEPHYRUM].oculus.x < 0.05f);
 }
 
+/* bullam fugae semel premere et @gradus agere */
+interior vacuum
+_fugere (
+    Res* r,
+    i32  gradus)
+{
+    r->v[ZEPHYRUM].fuga = VERUM;
+    _gradi(r, I);
+    r->v[ZEPHYRUM].fuga = FALSUM;
+    _gradi(r, gradus);
+}
+
+interior vacuum
+_sectio_fuga (
+    CredoContextus* c)
+{
+              Res* r = _parare(c, III, II, I);
+     PugnaAthleta* a = &r->pugna.athletae[ZEPHYRUM];
+    SaltatorLusor* l = &r->saltus.ludi[ZEPHYRUM].lusor;
+              f32  x;
+              f32  y;
+              s32  vita = a->vita;
+              i32  k;
+
+    CREDO_GRADUS("in aere recta it, altitudine servata");
+    saltator_lusor_ponere(l, 2.0f, 30.0f);
+    _gradi(r, XX);
+    x = a->x;
+    y = a->y;
+    _fugere(r, ZEPHYRUM);
+    CREDO_VERUM(_eventus_adest(&r->pugna, PUGNA_EVENTUS_FUGIT));
+    CREDO_AEQUALIS_S32((s32)a->actus, (s32)PUGNA_FUGIT);
+    _gradi(r, X);
+    CREDO_VERUM(a->y == y);
+    CREDO_VERUM(a->x - x > r->mores.fuga_celeritas * PUGNA_DT * 10.5f);
+    _gradi(r, X);
+    CREDO_AEQUALIS_S32((s32)a->actus, (s32)PUGNA_LIBER);
+    CREDO_VERUM(a->y < y);
+    CREDO_VERUM(a->vx <= r->saltus.ludi[ZEPHYRUM].mores.celeritas);
+
+    CREDO_GRADUS("semel in aere, etiam mora finita");
+    saltator_lusor_ponere(l, 2.0f, 60.0f);
+    _gradi(r, XX);
+    CREDO_VERUM(a->fugae_mora == 0.0f);
+    _fugere(r, XXX);
+    CREDO_VERUM(a->fugae_mora < 0.01f);
+    _fugere(r, ZEPHYRUM);
+    CREDO_FALSUM(a->actus == PUGNA_FUGIT);
+
+    CREDO_GRADUS("fuga addita iterum in aere, et consumitur");
+    _gradi(r, XX);
+    a->fugae_additae  = I;
+    a->fugae_paratae  = I;
+    _fugere(r, ZEPHYRUM);
+    CREDO_AEQUALIS_S32((s32)a->actus, (s32)PUGNA_FUGIT);
+    CREDO_AEQUALIS_I32(a->fugae_paratae, ZEPHYRUM);
+    _gradi(r, XX);
+    _fugere(r, ZEPHYRUM);
+    CREDO_FALSUM(a->actus == PUGNA_FUGIT);
+    a->fugae_additae = ZEPHYRUM;
+
+    CREDO_GRADUS("saltus fugam abrumpit, impetus non manet");
+    r = _parare(c, III, II, I);
+    a = &r->pugna.athletae[ZEPHYRUM];
+    l = &r->saltus.ludi[ZEPHYRUM].lusor;
+    _gradi(r, XX);
+    CREDO_VERUM(a->in_solo);
+    _fugere(r, II);
+    CREDO_AEQUALIS_S32((s32)a->actus, (s32)PUGNA_FUGIT);
+    CREDO_VERUM(a->in_solo);
+    r->v[ZEPHYRUM].saltus = VERUM;
+    _gradi(r, II);
+    CREDO_VERUM(a->vy > 5.0f);
+    CREDO_AEQUALIS_S32((s32)a->actus, (s32)PUGNA_LIBER);
+    CREDO_VERUM(a->vx <= r->saltus.ludi[ZEPHYRUM].mores.celeritas);
+
+    CREDO_GRADUS("spinae fugientem laedunt");
+    memset(r->v, ZEPHYRUM, magnitudo(r->v));
+    _gradi(r, C);
+    vita = a->vita;
+    r->v[ZEPHYRUM].fuga = VERUM;
+    _in_spinas(r, ZEPHYRUM);
+    _gradi(r, I);
+    CREDO_AEQUALIS_S32(a->vita, vita - I);
+    CREDO_AEQUALIS_S32((s32)a->actus, (s32)PUGNA_LIBER);
+    CREDO_VERUM(l->fuga == 0.0f);
+
+    CREDO_GRADUS("fuga petita in quiete non fit");
+    r->v[ZEPHYRUM].fuga = FALSUM;
+    _gradi(r, I);
+    r->v[ZEPHYRUM].fuga = VERUM;
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        _gradi(r, I);
+        CREDO_FALSUM(a->actus == PUGNA_FUGIT);
+    }
+}
+
 interior vacuum
 _sectio_cor (
     CredoContextus* c)
@@ -502,6 +600,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "aucti", _sectio_aucti_perficiunt, NIHIL, NIHIL, NIHIL, NIHIL },
     { "casus", _sectio_casus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sensus", _sectio_sensus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "fuga", _sectio_fuga, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cor", _sectio_cor, NIHIL, NIHIL, NIHIL, NIHIL },
     { "duo", _sectio_duo, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vitae", _sectio_vitae_manent, NIHIL, NIHIL, NIHIL, NIHIL },
