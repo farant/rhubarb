@@ -121,7 +121,8 @@ _sectio_viae_perficiuntur (
             CREDO_VERUM(harena_carrus_peractum(&r->carrus));
             CREDO_AEQUALIS_S32(r->pugna.athletae[ZEPHYRUM].vita,
                 r->mores.vita);
-            CREDO_AEQUALIS_S32(r->pugna.athletae[I].vita, r->mores.vita);
+            CREDO_AEQUALIS_S32(r->pugna.athletae[I].vita,
+                r->mores.vita);
             CREDO_AEQUALIS_I32(r->carrus.summa,
                 r->carrus.campus.glandium);
             CREDO_VERUM(r->carrus.campus.fenestra
@@ -150,7 +151,8 @@ _sectio_via_fracta (
     CredoContextus* c)
 {
     HarenaCarrusCampus* campus = (HarenaCarrusCampus*)
-        piscina_allocare_ordinatum(c->piscina, magnitudo(*campus), VIII);
+        piscina_allocare_ordinatum(c->piscina, magnitudo(*campus),
+        VIII);
                    i32 k;
 
     harena_carrus_campum_generare(III, II, ZEPHYRUM, campus);
@@ -175,15 +177,16 @@ _sectio_altitudo_saltus (
 
     (vacuum)c;
     memset(&campus, ZEPHYRUM, magnitudo(campus));
-    campus.tractuum             = I;
-    campus.tractus[0].x_finis   = 100.0f;
-    campus.celeritas            = 9.0f;
+    campus.tractuum            = I;
+    campus.tractus[0].x_finis  = 100.0f;
+    campus.celeritas           = 9.0f;
     per (k = ZEPHYRUM; k < V; k++)
     {
         HarenaCarrusCorpus corpus;
 
         summa[k] = 0.0f;
-        CREDO_VERUM(harena_carrus_corpus_ponere(&campus, 2.0f, &corpus));
+        CREDO_VERUM(harena_carrus_corpus_ponere(&campus, 2.0f,
+            &corpus));
         per (n = ZEPHYRUM; n < C; n++)
         {
             (vacuum)harena_carrus_corpus_gradi(&campus, &corpus,
@@ -229,7 +232,8 @@ _sectio_clivus (
         campus.tractus[0].x_finis  = 100.0f;
         campus.tractus[0].y_finis  = 100.0f * clivus;
         campus.celeritas           = 9.0f;
-        CREDO_VERUM(harena_carrus_corpus_ponere(&campus, 2.0f, &corpus));
+        CREDO_VERUM(harena_carrus_corpus_ponere(&campus, 2.0f,
+            &corpus));
         y_saltus = corpus.y;
         per (n = ZEPHYRUM; n < C; n++)
         {
@@ -240,13 +244,14 @@ _sectio_clivus (
             CREDO_FALSUM(vexilla & HARENA_CARRUS_CECIDIT);
             supra    = corpus.y - corpus.x * clivus;
             distans  = supra > distans ? supra : distans;
-            altum    = corpus.y - y_saltus > altum && descensus == ZEPHYRUM
+            altum    = corpus.y - y_saltus > altum
+                && descensus == ZEPHYRUM
                 ? corpus.y - y_saltus : altum;
             descensus += vexilla & HARENA_CARRUS_DESCENDIT ? I
                 : ZEPHYRUM;
         }
-        via[k] = corpus.x - 2.0f;
-        altitudo = k ? altum : distans;
+        via[k]    = corpus.x - 2.0f;
+        altitudo  = k ? altum : distans;
         CREDO_VERUM(altitudo > 1.4f);
         CREDO_VERUM(altitudo < 1.7f);
         CREDO_AEQUALIS_I32(descensus, I);
@@ -265,23 +270,24 @@ _sectio_impetus (
     HarenaCarrusCorpus corpus;
                    f32 in_saltu  = 0.0f;
                    f32 prior;
-                   f32 casus_max = 0.0f;
-                   i32 volans    = ZEPHYRUM;
-                   i32 mutata    = ZEPHYRUM;
+                   f32 casus_max  = 0.0f;
+                   i32 volans     = ZEPHYRUM;
+                   i32 mutata     = ZEPHYRUM;
                    i32 n;
 
     (vacuum)c;
     memset(&campus, ZEPHYRUM, magnitudo(campus));
-    campus.tractuum           = II;
-    campus.tractus[0].y_initii = 30.0f;
-    campus.tractus[0].x_finis = 30.0f;
-    campus.tractus[1].x_initii = 30.0f;
-    campus.tractus[1].x_finis = 200.0f;
-    campus.celeritas          = 9.0f;
+    campus.tractuum             = II;
+    campus.tractus[0].y_initii  = 30.0f;
+    campus.tractus[0].x_finis   = 30.0f;
+    campus.tractus[1].x_initii  = 30.0f;
+    campus.tractus[1].x_finis   = 200.0f;
+    campus.celeritas            = 9.0f;
     CREDO_VERUM(harena_carrus_corpus_ponere(&campus, 2.0f, &corpus));
     dum (corpus.x < 28.0f)
     {
-        harena_carrus_corpus_gradi(&campus, &corpus, FALSUM, FALSUM, 1.0f);
+        harena_carrus_corpus_gradi(&campus, &corpus, FALSUM, FALSUM,
+            1.0f);
     }
     prior = corpus.velocitas;
     CREDO_VERUM(prior > 1.2f * campus.celeritas);
@@ -295,7 +301,8 @@ _sectio_impetus (
         {
             volans++;
             in_saltu = corpus.velocitas;
-            mutata   += corpus.velocitas < prior - 0.001f ? I : ZEPHYRUM;
+            mutata += corpus.velocitas < prior
+                - 0.001f ? I : ZEPHYRUM;
         }
         casus_max = prior - corpus.velocitas > casus_max
             ? prior - corpus.velocitas : casus_max;
@@ -318,9 +325,9 @@ _sectio_oculus (
 
     per (s = I; s <= VI; s++)
     {
-        Res* r       = _parare(c, (i64)s, V, I);
-        f32  summa   = 1.0f;
-        i32  extra   = ZEPHYRUM;
+        Res* r      = _parare(c, (i64)s, V, I);
+        f32  summa  = 1.0f;
+        i32  extra  = ZEPHYRUM;
         i32  n;
 
         r->automaton[ZEPHYRUM] = VERUM;
@@ -358,8 +365,8 @@ _sectio_volatus (
 
     per (s = I; s <= VI; s++)
     {
-        Res* r       = _parare(c, (i64)s, XI, I);
-        i32  tenendi = ZEPHYRUM;
+        Res* r        = _parare(c, (i64)s, XI, I);
+        i32  tenendi  = ZEPHYRUM;
         i32  n;
 
         r->automaton[ZEPHYRUM] = VERUM;
@@ -374,14 +381,14 @@ _sectio_volatus (
             f32 y;
 
             r->pugna.athletae[ZEPHYRUM].vita = V;
-            si (k->in_ferro && tenendi == ZEPHYRUM && t->y_finis
+            si (   k->in_ferro && tenendi == ZEPHYRUM && t->y_finis
                 - t->y_initii < -0.7f * (t->x_finis - t->x_initii))
             {
                 tenendi = HARENA_CARRUS_TENENDI_SUMMUM;
             }
             r->automaton[ZEPHYRUM] = tenendi == ZEPHYRUM;
-            r->v[ZEPHYRUM].saltus  = tenendi > ZEPHYRUM;
-            tenendi               -= tenendi > ZEPHYRUM ? I : ZEPHYRUM;
+            r->v[ZEPHYRUM].saltus = tenendi > ZEPHYRUM;
+            tenendi -= tenendi > ZEPHYRUM ? I : ZEPHYRUM;
             _gradus(r);
             si (   !k->in_ferro && !carrus->abest[ZEPHYRUM]
                 && harena_carrus_libra(&carrus->campus, k->x, 0.0f,
@@ -402,8 +409,8 @@ interior vacuum
 _sectio_casus (
     CredoContextus* c)
 {
-    Res* r = _parare(c, III, II, I);
-    s32  vita = r->pugna.athletae[ZEPHYRUM].vita;
+    Res* r     = _parare(c, III, II, I);
+    s32  vita  = r->pugna.athletae[ZEPHYRUM].vita;
 
     CREDO_VERUM(_usque(r, PUGNA_EVENTUS_LAEDITUR) < GRADUS_MAXIMI);
     CREDO_AEQUALIS_S32(r->pugna.athletae[ZEPHYRUM].vita, vita - I);
@@ -427,8 +434,8 @@ interior vacuum
 _sectio_saxum (
     CredoContextus* c)
 {
-    Res* r = _parare(c, III, II, I);
-    s32  vita = r->pugna.athletae[ZEPHYRUM].vita;
+    Res* r     = _parare(c, III, II, I);
+    s32  vita  = r->pugna.athletae[ZEPHYRUM].vita;
     f32  x;
     i32  k;
 
@@ -451,8 +458,8 @@ interior vacuum
 _sectio_duo (
     CredoContextus* c)
 {
-    Res* r = _parare(c, III, II, II);
-    s32  vita = r->mores.vita;
+    Res* r     = _parare(c, III, II, II);
+    s32  vita  = r->mores.vita;
     i32  n;
     i32  statio;
 
@@ -531,10 +538,10 @@ interior vacuum
 _sectio_rotae (
     CredoContextus* c)
 {
-    Res* r            = _parare(c, I, I, XI);
-    i32  in_ferro     = ZEPHYRUM;
-    i32  in_aere      = ZEPHYRUM;
-    i32  prava        = ZEPHYRUM;
+    Res* r         = _parare(c, I, I, XI);
+    i32  in_ferro  = ZEPHYRUM;
+    i32  in_aere   = ZEPHYRUM;
+    i32  prava     = ZEPHYRUM;
     i32  n;
 
     CREDO_GRADUS("in ferro currente positivum, in aere nihil");

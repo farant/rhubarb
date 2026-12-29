@@ -43,10 +43,10 @@ _iacet (
 
 interior vacuum
 _nuntiare (
-               Pugna* p,
-    PugnaEventusGenus genus,
-                 i32  index,
-                 f32  vis)
+                Pugna* p,
+    PugnaEventusGenus  genus,
+                  i32  index,
+                  f32  vis)
 {
     constans PugnaAthleta* a = &p->athletae[index];
              PugnaEventus* e;
@@ -74,21 +74,21 @@ _athletam_scribere (
                     Pugna* p,
                       i32  k)
 {
-    constans HarenaCarrusCorpus* corpus = &c->corpora[k];
-                   PugnaAthleta* a      = &p->athletae[k];
+    constans HarenaCarrusCorpus* corpus  = &c->corpora[k];
+                   PugnaAthleta* a       = &p->athletae[k];
 
     a->x        = corpus->x;
     a->y        = corpus->y + HARENA_CARRUS_SEDES
         - (c->abest[k] ? PROFUNDUM_ABSENTIS : 0.0f);
-    a->z        = c->latera[k].z;
-    a->vx       = 0.0f;
-    a->vy       = corpus->in_ferro ? 0.0f : corpus->vy;
-    a->vz       = 0.0f;
-    a->in_solo  = corpus->in_ferro;
-    a->saltus_usi = ZEPHYRUM;
-    a->solum    = a->y;
-    a->ante_x   = 1.0f;
-    a->ante_z   = 0.0f;
+    a->z           = c->latera[k].z;
+    a->vx          = 0.0f;
+    a->vy          = corpus->in_ferro ? 0.0f : corpus->vy;
+    a->vz          = 0.0f;
+    a->in_solo     = corpus->in_ferro;
+    a->saltus_usi  = ZEPHYRUM;
+    a->solum       = a->y;
+    a->ante_x      = 1.0f;
+    a->ante_z      = 0.0f;
 }
 
 interior f32
@@ -109,8 +109,8 @@ _ad_lucernam (
         c->campus.stationes[c->statio].x + _locus_in_ordine(k),
         &c->corpora[k]);
     memset(&c->latera[k], ZEPHYRUM, magnitudo(c->latera[k]));
-    c->quies[k]  = quies;
-    c->abest[k]  = FALSUM;
+    c->quies[k] = quies;
+    c->abest[k] = FALSUM;
     _athletam_scribere(c, p, k);
 }
 
@@ -141,7 +141,7 @@ b32
 harena_carrus_incipere (
             HarenaCarrus* c,
                    Pugna* p,
-    constans PugnaMores* mores,
+     constans PugnaMores* mores,
                      i64  semen,
                      s32  profunditas,
                  Piscina* piscina)
@@ -152,7 +152,8 @@ harena_carrus_incipere (
     memset(c, ZEPHYRUM, magnitudo(*c));
     per (k = ZEPHYRUM; k < VARIETATES && !probatum; k++)
     {
-        harena_carrus_campum_generare(semen, profunditas, k, &c->campus);
+        harena_carrus_campum_generare(semen, profunditas, k,
+            &c->campus);
         probatum = harena_carrus_campum_probare(&c->campus, piscina);
     }
     si (!probatum)
@@ -179,9 +180,9 @@ harena_carrus_incipere (
         _ad_lucernam(c, p, k, QUIES_INITII);
         c->abest[k]  = k >= p->athletarum;
     }
-    c->oculus_x  = c->corpora[ZEPHYRUM].x + OCULUS_ANTE;
-    c->oculus_y  = c->corpora[ZEPHYRUM].y + OCULUS_SUPRA;
-    c->oculus_amplitudo = 1.0f;
+    c->oculus_x          = c->corpora[ZEPHYRUM].x + OCULUS_ANTE;
+    c->oculus_y          = c->corpora[ZEPHYRUM].y + OCULUS_SUPRA;
+    c->oculus_amplitudo  = 1.0f;
     redde VERUM;
 }
 
@@ -207,8 +208,8 @@ harena_carrus_ad_semitas (
     {
         _ad_lucernam(c, p, k, QUIES_INITII);
     }
-    c->oculus_x  = c->corpora[ZEPHYRUM].x + OCULUS_ANTE;
-    c->oculus_y  = c->corpora[ZEPHYRUM].y + OCULUS_SUPRA;
+    c->oculus_x = c->corpora[ZEPHYRUM].x + OCULUS_ANTE;
+    c->oculus_y = c->corpora[ZEPHYRUM].y + OCULUS_SUPRA;
     redde VERUM;
 }
 
@@ -279,8 +280,8 @@ constans HarenaSemitaeCorpus* latus,
 
 interior vacuum
 _volvere (
-             HarenaCarrus* c,
-                    Pugna* p,
+              HarenaCarrus* c,
+                     Pugna* p,
     constans PugnaVoluntas* petita,
                        i32  k)
 {
@@ -290,13 +291,13 @@ _volvere (
                        / (f32)HARENA_CARRUS_FINIS;
     constans HarenaSemitae* s = harena_carrus_semitae(&c->campus,
         corpus->x);
-        HarenaSemitaeMotus  m = _motus(s, &c->latera[k], petita);
-                       i32  vexilla;
+        HarenaSemitaeMotus m = _motus(s, &c->latera[k], petita);
+                       i32 vexilla;
 
     vexilla = harena_carrus_corpus_gradi(&c->campus, corpus,
         m.saltus, FALSUM, impetus < 0.0f ? 0.0f : impetus);
     harena_semitae_corpus_gradi(s, &c->latera[k], corpus->x, &m);
-    si (s && harena_semitas_tangere(s, &c->latera[k], corpus->x,
+    si (   s && harena_semitas_tangere(s, &c->latera[k], corpus->x,
         corpus->y, FALSUM) != HARENA_SEMITAE_NULLUM)
     {
         vexilla |= HARENA_CARRUS_OFFENDIT;
@@ -356,9 +357,9 @@ _iuxta_redire (
            Pugna* p,
              i32  k)
 {
-                      i32  alter = I - k;
-       HarenaCarrusCorpus  novum;
-                      f32  x;
+                      i32 alter = I - k;
+       HarenaCarrusCorpus novum;
+                      f32 x;
 
     si (!c->corpora[alter].in_ferro)
     {
@@ -373,11 +374,11 @@ _iuxta_redire (
         redde;
     }
     /* impetus communis, ne statim distent */
-    novum.velocitas        = c->corpora[alter].velocitas;
-    c->corpora[k]          = novum;
-    c->latera[k]           = c->latera[alter];
-    c->abest[k]            = FALSUM;
-    p->athletae[k].tutum   = TUTUM_REDITUS;
+    novum.velocitas       = c->corpora[alter].velocitas;
+    c->corpora[k]         = novum;
+    c->latera[k]          = c->latera[alter];
+    c->abest[k]           = FALSUM;
+    p->athletae[k].tutum  = TUTUM_REDITUS;
     _athletam_scribere(c, p, k);
 }
 
@@ -443,17 +444,17 @@ _prospicere (
                             f32* imum,
                             f32* summum)
 {
-    f32 a = x - PROSPECTUS_POST;
-    f32 b = x + PROSPECTUS_ANTE;
-    b32 primum = VERUM;
+    f32 a       = x - PROSPECTUS_POST;
+    f32 b       = x + PROSPECTUS_ANTE;
+    b32 primum  = VERUM;
     i32 k;
 
     per (k = ZEPHYRUM; k < c->tractuum && c->tractus[k].x_initii < b;
         k++)
     {
         constans HarenaCarrusTractus* t = &c->tractus[k];
-                              f32  y[II];
-                              i32  j;
+                                 f32  y[II];
+                                 i32  j;
 
         si (t->x_finis < a)
         {
@@ -492,7 +493,8 @@ _alte_volat (
     i32 tractus = k->tractus;
     f32 y;
 
-    redde !k->in_ferro && harena_carrus_libra(c, k->x, 0.0f, &tractus, &y)
+    redde !k->in_ferro
+        && harena_carrus_libra(c, k->x, 0.0f, &tractus, &y)
         && k->y - y > VOLATUS_ALTUS;
 }
 
@@ -501,16 +503,16 @@ _oculum_movere (
     HarenaCarrus* c,
   constans Pugna* p)
 {
-    i32 dux    = ZEPHYRUM;
-    f32 imum   = 0.0f;
-    f32 summum = 0.0f;
-    f32 pars;
-    f32 latum;
+                       i32  dux     = ZEPHYRUM;
+                       f32  imum    = 0.0f;
+                       f32  summum  = 0.0f;
+                       f32  pars;
+                       f32  latum;
     constans HarenaSemitae* s;
-    f32 conversio;
-    f32 x;
-    f32 y;
-    b32 alte;
+                       f32  conversio;
+                       f32  x;
+                       f32  y;
+                       b32  alte;
 
     si (c->abest[ZEPHYRUM] && p->athletarum > I && !c->abest[I])
     {
@@ -549,11 +551,12 @@ _oculum_movere (
     /* cum carro fertur, ergo sine mora; post casum festinat */
     c->oculus_x  += _volvitur(c, p, dux) && c->finis == ZEPHYRUM
         ? c->corpora[dux].velocitas * PUGNA_DT : 0.0f;
-    c->oculus_x  += (x - c->oculus_x) * 0.16f;
-    c->oculus_y  += (y - c->oculus_y) * LIBRA_MORA;
+    c->oculus_x += (x - c->oculus_x) * 0.16f;
+    c->oculus_y += (y - c->oculus_y) * LIBRA_MORA;
     /* carrus numquam extra quadrum */
-    latum  = VISUS_ALTUM * 0.5f * c->oculus_amplitudo - CARRUS_IN_QUADRO;
-    y      = c->corpora[dux].y + 1.0f;
+    latum = VISUS_ALTUM * 0.5f * c->oculus_amplitudo
+        - CARRUS_IN_QUADRO;
+    y = c->corpora[dux].y + 1.0f;
     si (_volvitur(c, p, dux) && y > c->corpora[dux].libra - 1.0f)
     {
         c->oculus_y = c->oculus_y < y - latum ? y - latum : c->oculus_y;
@@ -568,14 +571,14 @@ harena_carrus_gradi (
        constans PugnaMores* mores,
     constans PugnaVoluntas* voluntates)
 {
-    f32 primus = -1.0e9f;
-    b32 stat   = FALSUM;
+    f32 primus  = -1.0e9f;
+    b32 stat    = FALSUM;
     i32 k;
 
     p->eventuum = ZEPHYRUM;
     p->passus++;
-    c->capti  = ZEPHYRUM;
-    c->finis  += c->finis > ZEPHYRUM ? I : ZEPHYRUM;
+    c->capti = ZEPHYRUM;
+    c->finis += c->finis > ZEPHYRUM ? I : ZEPHYRUM;
     per (k = ZEPHYRUM; k < p->athletarum; k++)
     {
         PugnaAthleta* a = &p->athletae[k];
@@ -717,7 +720,8 @@ harena_carrus_automaton (
     {
         HarenaSemitaeMotus m = harena_semitarum_automaton(s,
             &c->latera[athleta], c->corpora[athleta].x,
-            c->corpora[athleta].velocitas, c->corpora[athleta].in_ferro);
+            c->corpora[athleta].velocitas,
+            c->corpora[athleta].in_ferro);
 
         v.x       = (f32)m.latus;
         v.saltus  = m.saltus;

@@ -255,8 +255,8 @@ _pulverem_cursus (
     {
         constans SaltatorLusor* l = &p->descensus->saltus->ludi[k]
             .lusor;
-                           f32  v = l->vx < 0.0f ? -l->vx : l->vx;
-                           b32  vertitur = l->vx * l->facies < 0.0f;
+                           f32 v = l->vx < 0.0f ? -l->vx : l->vx;
+                           b32 vertitur = l->vx * l->facies < 0.0f;
 
         si (   !l->in_solo || v < (vertitur ? 1.5f : 6.0f)
             || pugna->passus % (vertitur ? II : IX) != ZEPHYRUM)
@@ -488,10 +488,10 @@ harena_descensus_aquam_gradui (
         {
             _aspergere(p, sonus, a->x, a->z);
         }
-        alioquin si (a->natat && a->in_solo
-            && a->vx * a->vx + a->vz * a->vz > 1.0f
-            && (pugna->passus + k * NATANTIS_ANULI / II)
-                % NATANTIS_ANULI == ZEPHYRUM)
+        alioquin si (   a->natat && a->in_solo
+                     && a->vx * a->vx + a->vz * a->vz > 1.0f
+                     && (pugna->passus + k * NATANTIS_ANULI / II)
+                     % NATANTIS_ANULI == ZEPHYRUM)
         {
             harena_hypogeum_anulos_ponere(p->hypogei, a->x, a->z);
         }
@@ -515,7 +515,7 @@ harena_descensus_oculus (
                        f32  pars)
 {
     HarenaOculusLateralis oculus;
-    HarenaOculusLiber     liberi[HARENA_PICTURAE_OCULI];
+        HarenaOculusLiber liberi[HARENA_PICTURAE_OCULI];
 
     si (p->descensus->in_saltu)
     {

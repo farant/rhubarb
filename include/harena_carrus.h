@@ -70,7 +70,7 @@ b32
 harena_carrus_incipere (
             HarenaCarrus* carrus,
                    Pugna* pugna,
-    constans PugnaMores* mores,
+     constans PugnaMores* mores,
                      i64  semen,
                      s32  profunditas,
                  Piscina* piscina);

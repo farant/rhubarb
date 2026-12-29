@@ -65,7 +65,8 @@ harena_semitarum_apertura (
 {
     si (x < s->x_clausa)
     {
-        redde _lenis((x - s->x_aperta) / HARENA_SEMITAE_APERTURA + 1.0f);
+        redde _lenis((x - s->x_aperta) / HARENA_SEMITAE_APERTURA
+            + 1.0f);
     }
     redde 1.0f - _lenis((x - s->x_clausa) / HARENA_SEMITAE_APERTURA);
 }
@@ -130,9 +131,9 @@ _ordinem_struere (
               s32  prior,
   HarenaOrdoActio* actio)
 {
-    b32 mutat    = sors_casu(sors, V, X);
-    b32 omnes    = !mutat && sors_casu(sors, II, V);
-    s32 semita   = prior;
+    b32 mutat   = sors_casu(sors, V, X);
+    b32 omnes   = !mutat && sors_casu(sors, II, V);
+    s32 semita  = prior;
     s32 k;
 
     si (mutat)
@@ -210,7 +211,8 @@ _glandes_ponere (
         HarenaSemitaeGlans* g = &s->glandes[s->glandium++];
 
         g->x = o->x + ((f32)k - 1.0f) * 1.25f;
-        g->y = o->actio == HARENA_ORDO_SALIENDUM ? (k == I ? 2.1f : 1.8f)
+        g->y = o->actio == HARENA_ORDO_SALIENDUM ? (k
+            == I ? 2.1f : 1.8f)
             : o->actio == HARENA_ORDO_SUBEUNDUM ? 0.6f : 0.95f;
         g->z = (f32)o->semita * HARENA_SEMITAE_LATITUDO;
     }
@@ -226,9 +228,9 @@ harena_semitas_generare (
               b32  docet,
     HarenaSemitae* s)
 {
-    f32 d       = (f32)difficultas / DIFFICULTAS_SUMMA;
-    i32 numerus = ORDINES_MINIMI + difficultas / II;
-    s32 semita  = ZEPHYRUM;
+    f32 d        = (f32)difficultas / DIFFICULTAS_SUMMA;
+    i32 numerus  = ORDINES_MINIMI + difficultas / II;
+    s32 semita   = ZEPHYRUM;
     i32 n;
 
     memset(s, ZEPHYRUM, magnitudo(*s));
@@ -282,14 +284,15 @@ harena_semitae_corpus_gradi (
 
     si (apertura <= 0.0f)
     {
-        k->semita    = ZEPHYRUM;
-        k->latus     = 0.0f;
+        k->semita  = ZEPHYRUM;
+        k->latus   = 0.0f;
     }
-    alioquin si (motus->latus && motus->latus != k->latus_prior
-        && apertura > 0.5f)
+    alioquin si (   motus->latus && motus->latus != k->latus_prior
+                 && apertura > 0.5f)
     {
-        k->semita  += motus->latus;
-        k->semita  = k->semita > I ? I : k->semita < -I ? -I : k->semita;
+        k->semita += motus->latus;
+        k->semita = k->semita > I ? I : k->semita
+            < -I ? -I : k->semita;
     }
     k->latus_prior  = motus->latus;
     distans         = (f32)k->semita - k->latus;
@@ -322,9 +325,9 @@ harena_semitas_tangere (
     f32 imum   = y - s->y;
     f32 summum = imum + (corpus->demissus ? CORPORIS_DEMISSUM
         : CORPORIS_ALTUM);
-    f32 altum  = severum ? MARGO_ALTITUDINIS : 0.0f;
-    f32 margo  = severum ? MARGO_VIAE : 0.0f;
-    f32 latus  = TACTUS_LATUS + (severum ? MARGO_LATERIS : 0.0f);
+    f32 altum = severum ? MARGO_ALTITUDINIS : 0.0f;
+    f32 margo = severum ? MARGO_VIAE : 0.0f;
+    f32 latus = TACTUS_LATUS + (severum ? MARGO_LATERIS : 0.0f);
     i32 k;
 
     per (k = ZEPHYRUM; k < s->impedimentorum; k++)
@@ -337,7 +340,8 @@ harena_semitas_tangere (
         {
             casus HARENA_IMPEDIMENTUM_TRABS:
                 dimidium    = TRABIS_DIMIDIUM;
-                altitudine  = summum > HARENA_SEMITAE_TRABIS_IMUM - altum
+                altitudine  = summum > HARENA_SEMITAE_TRABIS_IMUM
+                    - altum
                     && imum < HARENA_SEMITAE_TRABIS_SUMMUM;
                 frange;
             casus HARENA_IMPEDIMENTUM_PLAUSTRUM:

@@ -1218,25 +1218,25 @@ harena_picturam_favillas_iacere (
 {
     ParticulaeRecepta r = particulae_recepta_ordinaria();
 
-    r.genus              = (s32)HARENA_FRUSTUM_FAVILLAE;
-    r.vita_minima        = 0.2f;
-    r.vita_maxima        = 0.6f;
-    r.directio[ZEPHYRUM] = -1.0f;
-    r.directio[I]        = 0.75f;
-    r.directio[II]       = 0.15f;
-    r.dispersio          = 0.55f;
-    r.celeritas_minima   = 2.0f;
-    r.celeritas_maxima   = 7.0f;
-    r.radius             = 0.05f;
-    r.gravitas           = 15.0f;
-    r.resistentia        = 1.0f;
-    r.mensura_initio     = 0.3f;
-    r.mensura_summa      = 0.3f;
-    r.mensura_fine       = 0.03f;
-    r.summum             = 0.2f;
-    r.mensurae_varietas  = 0.45f;
-    r.gyrus              = 0.0f;
-    r.humus              = PARTICULAE_HUMUS_NULLA;
+    r.genus               = (s32)HARENA_FRUSTUM_FAVILLAE;
+    r.vita_minima         = 0.2f;
+    r.vita_maxima         = 0.6f;
+    r.directio[ZEPHYRUM]  = -1.0f;
+    r.directio[I]         = 0.75f;
+    r.directio[II]        = 0.15f;
+    r.dispersio           = 0.55f;
+    r.celeritas_minima    = 2.0f;
+    r.celeritas_maxima    = 7.0f;
+    r.radius              = 0.05f;
+    r.gravitas            = 15.0f;
+    r.resistentia         = 1.0f;
+    r.mensura_initio      = 0.3f;
+    r.mensura_summa       = 0.3f;
+    r.mensura_fine        = 0.03f;
+    r.summum              = 0.2f;
+    r.mensurae_varietas   = 0.45f;
+    r.gyrus               = 0.0f;
+    r.humus               = PARTICULAE_HUMUS_NULLA;
     (vacuum)particulae_emittere(p->particulae, &r, x, y, z, numerus,
         impetus);
 }
@@ -1712,16 +1712,16 @@ _locatio_elastica (
     StereometriaMatrix m = locatio;
 
     /* columnae: x et z locales, y mundi (figura recta stat) */
-    m.e[ZEPHYRUM]   *= l;
-    m.e[I]          *= 1.0f + elastica;
-    m.e[II]         *= l;
-    m.e[VIII]       *= l;
-    m.e[IX]         *= 1.0f + elastica;
-    m.e[X]          *= l;
-    m.e[IV]         *= l;
-    m.e[V]          *= 1.0f + elastica;
-    m.e[VI]         *= l;
-    m.e[XIII]       = y + (m.e[XIII] - y) * (1.0f + elastica);
+    m.e[ZEPHYRUM]  *= l;
+    m.e[I]         *= 1.0f + elastica;
+    m.e[II]        *= l;
+    m.e[VIII]      *= l;
+    m.e[IX]        *= 1.0f + elastica;
+    m.e[X]         *= l;
+    m.e[IV]        *= l;
+    m.e[V]         *= 1.0f + elastica;
+    m.e[VI]        *= l;
+    m.e[XIII]      = y + (m.e[XIII] - y) * (1.0f + elastica);
     redde m;
 }
 
@@ -2258,11 +2258,11 @@ _oculum_liberum (
     oculus->locus = _v(l->locus.x - qx * (f32)cos((f64)l->gyrus),
         l->locus.y + qy, l->locus.z + qx * (f32)sin((f64)l->gyrus));
     /* oculi gyrus: gradus, a -z */
-    oculus->gyrus       = 180.0f - l->gyrus * 180.0f / PI;
-    oculus->inclinatio  = l->inclinatio;
-    oculus->campus      = l->campus;
-    oculus->prope       = 0.15f;
-    oculus->lux         = _v(-0.45f, 1.0f, 0.3f);
+    oculus->gyrus            = 180.0f - l->gyrus * 180.0f / PI;
+    oculus->inclinatio       = l->inclinatio;
+    oculus->campus           = l->campus;
+    oculus->prope            = 0.15f;
+    oculus->lux              = _v(-0.45f, 1.0f, 0.3f);
     lux->umbrarum_distantia  = l->umbrarum_distantia;
     lux->nebulae_densitas    = l->nebulae_densitas;
     lux->nebulae_casus       = 0.0f;
@@ -2409,7 +2409,8 @@ harena_pictura_pingere (
     si (p->liberi > I)
     {
         altitudo /= II;
-        si (!statua_locatae_scaenam_pingere(index, sp, &oculus, ZEPHYRUM,
+        si (!statua_locatae_scaenam_pingere(index, sp, &oculus,
+            ZEPHYRUM,
                 ZEPHYRUM, latitudo, altitudo, &lux, &p->numeri))
         {
             redde FALSUM;

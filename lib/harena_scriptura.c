@@ -360,8 +360,8 @@ harena_scriptura_carrus (
     constans HarenaMercesMores* mercium,
                            i32  adventus)
 {
-          i32 color = RGB(CCLV, CCXX, CXX);
-    character textus[C];
+                       i32  color = RGB(CCLV, CCXX, CXX);
+                 character  textus[C];
     constans HarenaSemitae* semitae = harena_carrus_semitae(
         &carrus->campus, carrus->corpora[ZEPHYRUM].x);
 
@@ -384,8 +384,8 @@ harena_scriptura_carrus (
         harena_scriptura_linea(s, L, VERUM, RGB(CCXL, C, C),
             "Your friend comes back at the next lantern");
     }
-    alioquin si (semitae && carrus->corpora[ZEPHYRUM].x
-        < semitae->ordines[ZEPHYRUM].x)
+    alioquin si (   semitae && carrus->corpora[ZEPHYRUM].x
+                 < semitae->ordines[ZEPHYRUM].x)
     {
         harena_scriptura_linea(s, CL, VERUM, color,
             "Left and right change rails");
@@ -488,15 +488,15 @@ harena_scriptura_circus (
 {
     hic_manens constans character* constans ORDINES[HARENA_CIRCI_CURRUS]
         = { "1st", "2nd", "3rd", "4th", "5th", "6th" };
-      constans HarenaCircusCurrus* q     = &circus->currus[ZEPHYRUM];
-             constans Curriculum*  via   = &circus->campus.via;
-                             i32   aurum = RGB(CCLV, CCXX, CXX);
-                             i32   albus = RGB(CCL, CCL, CCXL);
-                             i32   color = q->ordo == ZEPHYRUM ? aurum
-                                 : albus;
-                             i32   k;
-                             i32   n;
-                       character   textus[C];
+      constans HarenaCircusCurrus* q      = &circus->currus[ZEPHYRUM];
+              constans Curriculum* via    = &circus->campus.via;
+                              i32  aurum  = RGB(CCLV, CCXX, CXX);
+                              i32  albus  = RGB(CCL, CCL, CCXL);
+                              i32  color = q->ordo == ZEPHYRUM ? aurum
+                                  : albus;
+                             i32 k;
+                             i32 n;
+                       character textus[C];
 
     sprintf(textus, "Floor %d", circus->profunditas);
     tabula_pixelorum_pingere_chordam(s->tabula,
@@ -522,7 +522,8 @@ harena_scriptura_circus (
     }
     per (k = HARENA_CIRCI_CURRUS; k > ZEPHYRUM; k--)
     {
-        _punctum_chartae(s, circus, circus->currus[k - I].corpus.locus.x,
+        _punctum_chartae(s, circus, circus->currus[k
+            - I].corpus.locus.x,
             circus->currus[k - I].corpus.locus.z, k <= p->athletarum
             ? III : II, k == I ? RGB(CCLV, XC, LXX)
             : k <= p->athletarum ? RGB(XC, CLXX, CCLV) : aurum);
@@ -562,7 +563,8 @@ harena_scriptura_circus (
     alioquin si (q->meta > ZEPHYRUM)
     {
         sprintf(textus, "%s place!", ORDINES[q->ordo]);
-        _magnum_pingere(s, (LATITUDO - (i32)strlen(textus) * XVIII) / II,
+        _magnum_pingere(s, (LATITUDO - (i32)strlen(textus) * XVIII)
+            / II,
             XL, III, color, textus);
         sprintf(textus, "%u acorns", harena_circi_praemium(q->ordo));
         harena_scriptura_linea(s, LXXV, VERUM, aurum, textus);
