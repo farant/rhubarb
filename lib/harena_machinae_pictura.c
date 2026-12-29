@@ -16,7 +16,7 @@ structura HarenaMachinaePictura {
     HarenaForma valva;           /* origo in medio, ut corpus */
     HarenaForma lucerna;         /* item */
     HarenaForma catena;          /* a medio lucernae ad uncum */
-    HarenaForma brachium;        /* origo in medio columnae, versus +x */
+    HarenaForma brachium;        /* origo in media columna, ad +x */
 };
 
 interior StereometriaVector
@@ -36,12 +36,12 @@ _valvam_struere (
     StatuaStructor* s = statua_structor_creare(piscina);
                s32  a = statua_structor_materia(s, 150.0f, 100.0f,
                    58.0f, FALSUM);
-               s32  b = statua_structor_materia(s, 128.0f, 83.0f,
+               s32 b = statua_structor_materia(s, 128.0f, 83.0f,
                    47.0f, FALSUM);
                s32 ferrum = statua_structor_materia(s, 70.0f, 74.0f,
                    84.0f, FALSUM);
-               f32 latus = HARENA_VALVAE_LATITUDO / (f32)ASSERES;
-               f32 imum  = -HARENA_VALVAE_ALTITUDO * 0.5f;
+               f32 latus  = HARENA_VALVAE_LATITUDO / (f32)ASSERES;
+               f32 imum   = -HARENA_VALVAE_ALTITUDO * 0.5f;
                i32 k;
 
     per (k = ZEPHYRUM; k < ASSERES; k++)
@@ -174,8 +174,10 @@ _situm_locare (
     l.locatio   = stereometria_ex_trs(_v(
         prior->positio.x + (situs->positio.x - prior->positio.x) * pars,
         prior->positio.y + (situs->positio.y - prior->positio.y) * pars,
-        prior->positio.z + (situs->positio.z - prior->positio.z) * pars),
-        stereometria_quaternio_slerp(prior->versio, situs->versio, pars),
+        prior->positio.z + (situs->positio.z
+            - prior->positio.z) * pars),
+        stereometria_quaternio_slerp(prior->versio, situs->versio,
+        pars),
         _v(1.0f, 1.0f, 1.0f));
     (vacuum)statua_locatae_addere(index, &l);
 }
@@ -243,7 +245,8 @@ harena_machinae_picturam_gradui (
         commutatio (e->genus)
         {
             casus HARENA_MACHINAE_VALVA_ICITUR:
-                harena_picturam_spargere(pictura, HARENA_FRUSTUM_PULVERIS,
+                harena_picturam_spargere(pictura,
+                    HARENA_FRUSTUM_PULVERIS,
                     e->x, e->y, e->z, III, 1.6f, 0.25f, 0.35f);
                 frange;
             casus HARENA_MACHINAE_VALVA_FERIT:
@@ -253,7 +256,8 @@ harena_machinae_picturam_gradui (
                 harena_picturam_quatere(pictura, 0.06f);
                 frange;
             casus HARENA_MACHINAE_VALVA_AVELLITUR:
-                harena_picturam_spargere(pictura, HARENA_FRUSTUM_LAPIDIS,
+                harena_picturam_spargere(pictura,
+                    HARENA_FRUSTUM_LAPIDIS,
                     e->x, e->y, e->z, VI, 5.0f, 0.12f, 0.7f);
                 frange;
             casus HARENA_MACHINAE_LUCERNA_ICITUR:
@@ -263,7 +267,8 @@ harena_machinae_picturam_gradui (
                     3.5f, 0.09f, 0.35f);
                 frange;
             casus HARENA_MACHINAE_LUCERNA_FRANGITUR:
-                harena_picturam_spargere(pictura, HARENA_FRUSTUM_FLAMMAE,
+                harena_picturam_spargere(pictura,
+                    HARENA_FRUSTUM_FLAMMAE,
                     e->x, 0.2f, e->z, XVI, 3.0f, 0.2f, 0.7f);
                 harena_picturam_spargere(pictura,
                     HARENA_FRUSTUM_SCINTILLAE, e->x, 0.3f, e->z, XIV,

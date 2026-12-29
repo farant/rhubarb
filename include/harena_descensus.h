@@ -86,7 +86,7 @@ nomen structura {
       HarenaSaltus* saltus;
            Piscina* piscina;
        HarenaDolia* dolia;         /* corpora doliorum, soli cuiusque */
-    HarenaMachinae* machinae;      /* valvae, lucernae: in mundo eodem */
+    HarenaMachinae* machinae;      /* valvae et lucernae */
                b32  in_saltu;       /* nunc; hypogeum exspectat */
       HarenaCarrus* carrus;
                b32  in_carro;       /* item; numquam ambo */

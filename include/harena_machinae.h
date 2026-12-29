@@ -5,7 +5,7 @@
  * Sponte se claudunt. Valva ictu iactata creaturam post se ferit.
  *
  * LUCERNAE a columnis pendent. Transeuntes eas movent; ictus primus
- * iactat, secundus (aut ictus catenae ultimus, aut glans, aut vis dolii)
+ * iactat, secundus (aut ictus catenae ultimus, glans, vis dolii)
  * catenam rumpit: lucerna eo volat quo percussa est, in solo frangitur,
  * circa se laedit, dolia accendit, ignem relinquit.
  *
@@ -40,7 +40,7 @@
 
 #define HARENA_MACHINAE_VALVAE    28
 #define HARENA_MACHINAE_LUCERNAE  XVI
-#define HARENA_MACHINAE_DUCTA     18     /* athletae et creaturae prope */
+#define HARENA_MACHINAE_DUCTA     18   /* athletae et creaturae prope */
 #define HARENA_MACHINAE_EVENTUS   XXIV
 
 /* mensurae: pictura easdem legit */

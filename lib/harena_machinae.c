@@ -38,7 +38,7 @@
 #define QUIETA_VIA        0.02f
 #define PROPE             2.4f      /* ab hac distantia ducitur */
 #define DUCTUM_ATHLETAE   0.18f     /* radii corporibus minores: inter
-                                     * corpus et murum valvae locus est */
+                                     * corpus et murum valvae locus */
 #define DUCTUM_CREATURAE  0.16f
 #define DUCTI_IMUM        0.35f
 #define DUCTI_SUMMUM      1.2f
@@ -116,7 +116,7 @@ _formam_dare (
            CorporaManubrium  corpus,
          StereometriaVector  dimidium)
 {
-    CorporaMateria materia = corpora_materia_ordinaria();
+     CorporaMateria materia = corpora_materia_ordinaria();
     CorporaConvexum solidum;
        CorporaForma forma;
 
@@ -206,11 +206,12 @@ _valvam_struere (
         (vacuum)corpora_tollere(mundus, v->corpus);
         redde;
     }
-    mores        = corpora_articulus_ordinarius(CORPORA_ARTICULUS_CARDO);
-    mores.b      = v->corpus;
-    mores.locus  = _v(v->cardo_x, v->situs.positio.y, v->cardo_z);
-    mores.axis   = _v(0.0f, 1.0f, 0.0f);
-    v->articulus = corpora_articulum_addere(mundus, &mores);
+    mores =
+        corpora_articulus_ordinarius(CORPORA_ARTICULUS_CARDO);
+    mores.b       = v->corpus;
+    mores.locus   = _v(v->cardo_x, v->situs.positio.y, v->cardo_z);
+    mores.axis    = _v(0.0f, 1.0f, 0.0f);
+    v->articulus  = corpora_articulum_addere(mundus, &mores);
     si (v->articulus.generatio == ZEPHYRUM)
     {
         (vacuum)corpora_tollere(mundus, v->corpus);
@@ -248,8 +249,8 @@ _lucernam_struere (
         redde;
     }
     mores = corpora_articulus_ordinarius(CORPORA_ARTICULUS_GLOBUS);
-    mores.b      = l->corpus;
-    mores.locus  = _v(l->uncus_x, HARENA_LUCERNAE_UNCUS, l->uncus_z);
+    mores.b = l->corpus;
+    mores.locus = _v(l->uncus_x, HARENA_LUCERNAE_UNCUS, l->uncus_z);
     l->articulus = corpora_articulum_addere(mundus, &mores);
     si (l->articulus.generatio == ZEPHYRUM)
     {
@@ -276,8 +277,8 @@ _ducta_struere (
             : corpora_forma_capsula(_v(0.0f, DUCTI_IMUM, 0.0f),
                 _v(0.0f, DUCTI_CREATURAE, 0.0f), DUCTUM_CREATURAE);
 
-        situs.positio         = _v((f32)k * 2.0f, RECESSUS, 0.0f);
-        m->ducta[k].persona   = ZEPHYRUM;
+        situs.positio        = _v((f32)k * 2.0f, RECESSUS, 0.0f);
+        m->ducta[k].persona  = ZEPHYRUM;
         m->ducta[k].corpus    = corpora_addere(mundus, CORPORA_DUCTUM,
             &situs);
         (vacuum)corpora_formam_addere(mundus, m->ducta[k].corpus,
@@ -446,7 +447,7 @@ _sedes (
             redde k;
         }
         si (   m->ducta[k].persona == ZEPHYRUM
-            && vacua == HARENA_MACHINAE_DUCTA)
+            && vacua               == HARENA_MACHINAE_DUCTA)
         {
             vacua = k;
         }
@@ -638,8 +639,8 @@ _valvae_punctum (
         ? HARENA_VALVAE_LATITUDO * 0.5f : t;
     t     = t < -HARENA_VALVAE_LATITUDO * 0.5f
         ? -HARENA_VALVAE_LATITUDO * 0.5f : t;
-    *p_x  = v->situs.positio.x + d.x * t;
-    *p_z  = v->situs.positio.z + d.z * t;
+    *p_x = v->situs.positio.x + d.x * t;
+    *p_z = v->situs.positio.z + d.z * t;
 }
 
 /* iactata creaturas quas tangit semel ferit */
@@ -651,8 +652,8 @@ _valva_ferire (
                   Pugna* pugna,
     constans PugnaMores* mores)
 {
-    f32 celeritas = corpora_velocitas_angularis(mundus, v->corpus).y;
-    b32 tetigit   = FALSUM;
+    f32 celeritas  = corpora_velocitas_angularis(mundus, v->corpus).y;
+    b32 tetigit    = FALSUM;
     i32 k;
 
     v->iactata--;
@@ -676,9 +677,9 @@ _valva_ferire (
             perge;
         }
         _valvae_punctum(v, c->x, c->z, &p_x, &p_z);
-        x  = c->x - p_x;
-        z  = c->z - p_z;
-        l  = (f32)sqrt((f64)(x * x + z * z));
+        x = c->x - p_x;
+        z = c->z - p_z;
+        l = (f32)sqrt((f64)(x * x + z * z));
         si (l >= tactus)
         {
             perge;
@@ -718,15 +719,15 @@ _lucernam_lenire (
         l->situs.positio.z - l->uncus_z);
                    f32 pars = 1.0f - LUCERNAE_LENTOR * PUGNA_DT;
 
-    si (stereometria_productum(w, w) < QUIETA_CELERITAS
+    si (   stereometria_productum(w, w) < QUIETA_CELERITAS
             * QUIETA_CELERITAS
         && r.x * r.x + r.z * r.z < QUIETA_VIA * QUIETA_VIA)
     {
         si (!l->quieta)
         {
-            l->quieta          = VERUM;
-            l->situs.positio.x = l->uncus_x;
-            l->situs.positio.z = l->uncus_z;
+            l->quieta           = VERUM;
+            l->situs.positio.x  = l->uncus_x;
+            l->situs.positio.z  = l->uncus_z;
             l->situs.positio.y = HARENA_LUCERNAE_UNCUS
                 - HARENA_LUCERNAE_CATENA;
             (vacuum)corpora_velocitatem_ponere(mundus, l->corpus,
@@ -735,10 +736,10 @@ _lucernam_lenire (
         redde;
     }
     l->quieta  = FALSUM;
-    w.x       *= pars;
+    w.x        *= pars;
     /* circa catenam: citius */
-    w.y       *= 1.0f - 4.0f * LUCERNAE_LENTOR * PUGNA_DT;
-    w.z       *= pars;
+    w.y *= 1.0f - 4.0f * LUCERNAE_LENTOR * PUGNA_DT;
+    w.z *= pars;
     (vacuum)corpora_velocitatem_ponere(mundus, l->corpus,
         _v(w.y * r.z - w.z * r.y, w.z * r.x - w.x * r.z,
         w.x * r.y - w.y * r.x), w);
@@ -797,7 +798,7 @@ _lucernam_frangere (
 
     l->status = HARENA_MACHINA_ABEST;
     (vacuum)corpora_tollere(mundus, l->corpus);
-    si (pugna->terra && !pugna->terra->solum(pugna->terra->contextus,
+    si (   pugna->terra && !pugna->terra->solum(pugna->terra->contextus,
         locus.x, locus.z, &solum))
     {
         redde;                    /* in hiatum */
@@ -805,16 +806,17 @@ _lucernam_frangere (
     _nuntiare(m, HARENA_MACHINAE_LUCERNA_FRANGITUR, locus);
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
     {
-        constans PugnaCreatura* c = &pugna->creaturae[k];
-                           f32  x  = c->x - locus.x;
-                           f32  z  = c->z - locus.z;
-                           f32  l2 = (f32)sqrt((f64)(x * x + z * z));
+        constans PugnaCreatura* c   = &pugna->creaturae[k];
+                           f32  x   = c->x - locus.x;
+                           f32  z   = c->z - locus.z;
+                           f32  l2  = (f32)sqrt((f64)(x * x + z * z));
 
         si (   c->adest && c->motus != PUGNA_MORITUR
             && l2 < LUCERNAE_AREA + c->scala * 0.5f)
         {
             pugna_creaturam_percutere(pugna, mores, k, LUCERNAE_DAMNUM,
-                l2 > 0.001f ? x / l2 : 0.0f, l2 > 0.001f ? z / l2 : 1.0f,
+                l2 > 0.001f ? x / l2 : 0.0f, l2 > 0.001f ? z
+                    / l2 : 1.0f,
                 LUCERNAE_IMPULSUS);
         }
     }
@@ -886,14 +888,14 @@ _in_arcu (
 
     x -= a->x;
     z -= a->z;
-    l  = (f32)sqrt((f64)(x * x + z * z));
+    l = (f32)sqrt((f64)(x * x + z * z));
     redde a->y > -1.0f && a->y < HARENA_VALVAE_ALTITUDO
         && l < i->distantia + a->portata
         && (l < 0.4f || x * a->ante_x + z * a->ante_z
             >= l * (f32)cos((f64)(i->angulus * GRADUS_RADIANTIS)));
 }
 
-/* vis circularis: @avellit VERUM dolii, aliter glandis aut impressionis */
+/* vis circularis: @avellit dolii, aliter glandis vel impressionis */
 interior vacuum
 _vim_ferre (
     HarenaMachinae* m,
@@ -936,7 +938,7 @@ _vim_ferre (
             v->status  = HARENA_MACHINA_SOLUTA;
             v->clausa  = FALSUM;
             nunc       = corpora_velocitas(mundus, v->corpus);
-            nunc.y    += AVULSAE_SURSUM;
+            nunc.y     += AVULSAE_SURSUM;
             (vacuum)corpora_velocitatem_ponere(mundus, v->corpus, nunc,
                 _v(c * 5.0f, k % II ? 2.0f : -2.0f, -a * 5.0f));
             _nuntiare(m, HARENA_MACHINAE_VALVA_AVELLITUR,
@@ -1071,8 +1073,8 @@ harena_machinae_post (
         {
             perge;
         }
-        v->prior  = v->situs;
-        v->situs  = corpora_situs(mundus, v->corpus);
+        v->prior = v->situs;
+        v->situs = corpora_situs(mundus, v->corpus);
         si (v->status == HARENA_MACHINA_PENDET)
         {
             _valvam_claudere(m, v, mundus);
@@ -1095,8 +1097,8 @@ harena_machinae_post (
         {
             perge;
         }
-        l->prior  = l->situs;
-        l->situs  = corpora_situs(mundus, l->corpus);
+        l->prior = l->situs;
+        l->situs = corpora_situs(mundus, l->corpus);
         si (l->status == HARENA_MACHINA_PENDET)
         {
             _lucernam_lenire(l, mundus);

@@ -160,14 +160,14 @@ _cosinus (
 /* athleta per medium valvae transit et ultra stat */
 interior vacuum
 _transire (
-                Ludus* l,
+                   Ludus* l,
     constans HarenaValva* v,
-                  f32* minimus)
+                     f32* minimus)
 {
-    f32 n_x = -v->ad_z;
-    f32 n_z = v->ad_x;
-    f32 x   = v->cardo_x + v->ad_x * 0.9f;
-    f32 z   = v->cardo_z + v->ad_z * 0.9f;
+    f32 n_x  = -v->ad_z;
+    f32 n_z  = v->ad_x;
+    f32 x    = v->cardo_x + v->ad_x * 0.9f;
+    f32 z    = v->cardo_z + v->ad_z * 0.9f;
     i32 k;
 
     *minimus = 1.0f;
@@ -222,18 +222,18 @@ _sectio_struere (
     CredoContextus* c)
 {
     i64 semen;
-    i32 prava     = ZEPHYRUM;
-    i32 valvarum  = ZEPHYRUM;
-    i32 lucernarum = ZEPHYRUM;
-    i32 plurimae  = ZEPHYRUM;
+    i32 prava       = ZEPHYRUM;
+    i32 valvarum    = ZEPHYRUM;
+    i32 lucernarum  = ZEPHYRUM;
+    i32 plurimae    = ZEPHYRUM;
     i32 k;
 
     (vacuum)c;
     CREDO_GRADUS("sola multa: valvae binae, portae et aulis nullae");
     per (semen = I; semen <= SOLA; semen++)
     {
-        Piscina* communis = _piscina;
-            i32  ostia = ZEPHYRUM;
+        Piscina* communis  = _piscina;
+            i32  ostia     = ZEPHYRUM;
 
         /* solum quodque memoriam suam reddit */
         _piscina = piscina_generare_dynamicum("solum", M * M);
@@ -256,8 +256,8 @@ _sectio_struere (
                 : ZEPHYRUM;
             prava += corpora_sani(harena_dolia_mundus(
                 _ludus.h.corpora_doliorum)) ? ZEPHYRUM : I;
-            valvarum   += _ludus.machinae->valvarum;
-            lucernarum += _ludus.machinae->lucernarum;
+            valvarum    += _ludus.machinae->valvarum;
+            lucernarum  += _ludus.machinae->lucernarum;
             plurimae    = _ludus.machinae->valvarum > plurimae
                 ? _ludus.machinae->valvarum : plurimae;
         }
@@ -283,10 +283,10 @@ interior vacuum
 _sectio_valvae (
     CredoContextus* c)
 {
-         HarenaValva* v;
-    HarenaDoliiStatus dolium;
-                  f32 minimus;
-                  i32 k;
+          HarenaValva* v;
+    HarenaDoliiStatus  dolium;
+                  f32  minimus;
+                  i32  k;
 
     (vacuum)c;
     CREDO_NECESSE(_incipere(&_ludus, SEMEN, OMNIA));
@@ -300,7 +300,7 @@ _sectio_valvae (
     CREDO_VERUM(v->clausa);
     CREDO_VERUM(_cosinus(v) > 0.9999f);
 
-    CREDO_GRADUS("transeunti cedit, deinde se claudit et mundus dormit");
+    CREDO_GRADUS("transeunti cedit, se claudit, mundus dormit");
     _transire(&_ludus, v, &minimus);
     CREDO_VERUM(minimus < 0.7f);
     CREDO_AEQUALIS_I32((i32)v->status, (i32)HARENA_MACHINA_PENDET);
@@ -329,9 +329,10 @@ _sectio_valvae (
 
     CREDO_GRADUS("ictus eam iactat, creaturam post eam semel ferit");
     {
-        f32 x = v->cardo_x + v->ad_x;
-        f32 z = v->cardo_z + v->ad_z;
-        PugnaCreatura* b = _creaturam_ponere(&_ludus, x - v->ad_z * 0.9f,
+                  f32  x = v->cardo_x + v->ad_x;
+                  f32  z = v->cardo_z + v->ad_z;
+        PugnaCreatura* b = _creaturam_ponere(&_ludus, x
+            - v->ad_z * 0.9f,
             z + v->ad_x * 0.9f);
         i32 quot;
 
@@ -350,16 +351,16 @@ _sectio_valvae (
         _athletam_removere(&_ludus);
         _gradus(&_ludus, C);
         memset(e, ZEPHYRUM, magnitudo(*e));
-        e->genus            = PUGNA_EVENTUS_EXPLODIT;
-        e->x                = v->situs.positio.x + v->ad_z * 4.0f;
-        e->z                = v->situs.positio.z - v->ad_x * 4.0f;
-        e->vis              = 3.5f;
-        _ludus.p.eventuum   = I;
+        e->genus           = PUGNA_EVENTUS_EXPLODIT;
+        e->x               = v->situs.positio.x + v->ad_z * 4.0f;
+        e->z               = v->situs.positio.z - v->ad_x * 4.0f;
+        e->vis             = 3.5f;
+        _ludus.p.eventuum  = I;
         _gradus(&_ludus, I);
         CREDO_AEQUALIS_I32((i32)v->status, (i32)HARENA_MACHINA_PENDET);
-        e->x                = v->situs.positio.x + v->ad_z * 1.5f;
-        e->z                = v->situs.positio.z - v->ad_x * 1.5f;
-        _ludus.p.eventuum   = I;
+        e->x               = v->situs.positio.x + v->ad_z * 1.5f;
+        e->z               = v->situs.positio.z - v->ad_x * 1.5f;
+        _ludus.p.eventuum  = I;
         _gradus(&_ludus, I);
         CREDO_AEQUALIS_I32((i32)v->status, (i32)HARENA_MACHINA_SOLUTA);
         _gradus(&_ludus, CC);
