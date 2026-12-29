@@ -45,7 +45,7 @@
 #define ASCENSUS_ORAE  0.13f
 #define ORA_ANTE       0.15f
 #define ORA_ALTISSIMA  0.1f
-#define ORA_IMA        (-0.01f)        /* infra: natat aut ascendit */
+#define ORA_LIMEN      (-0.01f)        /* infra: natat aut ascendit */
 #define TUTUM_LATUS    0.45f           /* circa locum tutum */
 #define CREATURAE_LATUS 0.3f
 #define TUTUM_LAPSI    1.0f
@@ -578,7 +578,7 @@ _in_cisterna_movere (
                         f32  motus_y,
                         f32  motus_z)
 {
-    b32 natat      = *y < ORA_IMA;
+    b32 natat      = *y < ORA_LIMEN;
     b32 tenetur    = FALSUM;
     b32 sistitur;
     b32 solum;
@@ -2500,7 +2500,7 @@ _natantium_velle (
     {
         voluntates[k] = datae[k];
         si (   harena_hypogeum_aquosum(h)
-            && p->athletae[k].y < ORA_IMA)
+            && p->athletae[k].y < ORA_LIMEN)
         {
             voluntates[k].x      *= NATANDI_PARS;
             voluntates[k].z      *= NATANDI_PARS;
@@ -2522,7 +2522,7 @@ _natantes_notare (
         PugnaAthleta* a = &p->athletae[k];
 
         a->natat = harena_hypogeum_aquosum(h)
-            && a->y < ORA_IMA;
+            && a->y < ORA_LIMEN;
         si (a->natat)
         {
             a->solum = HARENA_HYPOGEUM_NATANS;

@@ -880,7 +880,7 @@ _ex_aqua_exire (
 }
 
 interior vacuum
-_sectio_natatio (
+_sectio_natat (
     CredoContextus* c)
 {
     hic_manens constans s32 SOLA_AQUOSA[III] = { 3, 7, 12 };
@@ -1611,7 +1611,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "duo", _sectio_duo, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saltus", _sectio_saltus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "hiatus", _sectio_hiatus, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "natatio", _sectio_natatio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "natatio", _sectio_natat, NIHIL, NIHIL, NIHIL, NIHIL },
     { "addita", _sectio_addita, NIHIL, NIHIL, NIHIL, NIHIL },
     { "dolia", _sectio_dolia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "dolia mota", _sectio_dolia_mota, NIHIL, NIHIL, NIHIL, NIHIL },

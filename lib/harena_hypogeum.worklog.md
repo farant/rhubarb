@@ -77,7 +77,7 @@ Fran asked for surface swimming instead of a fall on the cistern floors.
   HARENA_HYPOGEUM_NATANS, and a swimmer who keeps pushing against a low
   edge is lifted until the feet reach floor height. The lift must go on
   after the feet pass the water surface, so "swimming" is tested against
-  ORA_IMA (just below the floor), not against the water level.
+  ORA_LIMEN (just below the floor), not against the water level.
 - Which floors are flooded is now decided here
   (`harena_hypogeum_pallium`), not in the picture file.
 - Swimmers cannot strike, dash or throw. Bridge creatures do not reach
