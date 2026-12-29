@@ -150,8 +150,23 @@ _vectores_movere (
     SaltatorLudus* ludus)
 {
     constans SaltatorCampus* campus = ludus->campus;
+              SaltatorLusor* lusor  = &ludus->lusor;
+                        i32  solum  = COLLISIO_NULLA;
                         i32  k;
 
+    /* motus soli manet dum MORA MARGINIS currit */
+    si (lusor->in_solo)
+    {
+        solum = collisio_solum(&lusor->corpus, ludus->capsae,
+            campus->numerus);
+        lusor->vectoris_vx = 0.0f;
+        lusor->vectoris_vy = 0.0f;
+    }
+    alioquin si (lusor->margo <= 0.0f)
+    {
+        lusor->vectoris_vx = 0.0f;
+        lusor->vectoris_vy = 0.0f;
+    }
     per (k = ZEPHYRUM; k < campus->numerus; k++)
     {
         CollisioCapsa nova;
@@ -167,10 +182,37 @@ _vectores_movere (
         motus[COLLISIO_Y] = nova.minimum[COLLISIO_Y]
             - ludus->capsae[k].minimum[COLLISIO_Y];
         motus[COLLISIO_Z] = 0.0f;
+        si (k == solum)
+        {
+            lusor->vectoris_vx = motus[COLLISIO_X] / SALTATOR_DT;
+            lusor->vectoris_vy = motus[COLLISIO_Y] / SALTATOR_DT;
+        }
         (vacuum)collisio_capsam_movere(ludus->capsae, campus->numerus,
             k, motus, &ludus->lusor.corpus, I);
         ludus->capsae[k] = nova;
     }
+}
+
+/* periculum angustius est quam videtur, numquam minus dimidio */
+interior b32
+_periculum_tangit (
+    constans SaltatorLudus* ludus,
+                       i32  index)
+{
+    CollisioCapsa capsa = ludus->capsae[index];
+              f32 l     = (capsa.maximum[COLLISIO_X]
+                  - capsa.minimum[COLLISIO_X]) * 0.25f;
+              f32 h = (capsa.maximum[COLLISIO_Y]
+                  - capsa.minimum[COLLISIO_Y]) * 0.5f;
+
+    l  = l < ludus->mores.venia_periculi ? l
+        : ludus->mores.venia_periculi;
+    h  = h < ludus->mores.venia_periculi ? h
+        : ludus->mores.venia_periculi;
+    capsa.minimum[COLLISIO_X]  += l;
+    capsa.maximum[COLLISIO_X]  -= l;
+    capsa.maximum[COLLISIO_Y]  -= h;
+    redde collisio_intersecat(&ludus->lusor.corpus, &capsa);
 }
 
 interior i32
@@ -178,15 +220,27 @@ _tactus_iudicare (
     SaltatorLudus* ludus)
 {
     constans SaltatorCampus* campus   = ludus->campus;
+             CollisioCorpus  latum    = ludus->lusor.corpus;
+                        f32  venia    = ludus->mores.venia_nummi;
                         i32  vexilla  = ZEPHYRUM;
                         i32  k        = ZEPHYRUM;
 
-    dum ((k = collisio_tactum_quaerere(&ludus->lusor.corpus,
-        ludus->capsae, campus->numerus, COLLISIO_TACTUS, k))
-        != COLLISIO_NULLA)
+    latum.minimum[COLLISIO_X]  -= venia;
+    latum.minimum[COLLISIO_Y]  -= venia;
+    latum.mensura[COLLISIO_X]  += venia * 2.0f;
+    latum.mensura[COLLISIO_Y]  += venia * 2.0f;
+    dum ((k = collisio_tactum_quaerere(&latum, ludus->capsae,
+        campus->numerus, COLLISIO_TACTUS, k)) != COLLISIO_NULLA)
     {
         SaltatorGenus genus = campus->res[k].genus;
 
+        si (   genus != SALTATOR_NUMMUS
+            && !collisio_intersecat(&ludus->lusor.corpus,
+                &ludus->capsae[k]))
+        {
+            k++;
+            perge;
+        }
         si (genus == SALTATOR_NUMMUS && !ludus->captae[k])
         {
             ludus->captae[k] = VERUM;
@@ -198,7 +252,8 @@ _tactus_iudicare (
             ludus->statio  = k;
             vexilla        |= SALTATOR_STETIT;
         }
-        si (genus == SALTATOR_PERICULUM)
+        si (   genus == SALTATOR_PERICULUM
+            && _periculum_tangit(ludus, k))
         {
             vexilla |= SALTATOR_MORTUUS;
         }

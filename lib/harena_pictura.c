@@ -30,6 +30,8 @@
 #define PILEI_TEMPUS       9.0f
 #define FRUSTA             IX              /* formae particularum */
 #define VOLUTIO            0.5f            /* ut MUNDUS_VOLUTIO */
+#define ELASTICA_VIS       300.0f
+#define ELASTICA_FRENUM    20.0f
 
 nomen enumeratio {
     CYCLUS_QUIES = ZEPHYRUM,
@@ -144,6 +146,10 @@ structura HarenaPictura {
                   f32  oculus_prior_z;
                   f32  quassatio;
                   f32  descensus[PUGNA_ATHLETAE];     /* tempus mundi */
+                  f32  elastica[PUGNA_ATHLETAE];      /* altitudo
+                                                       * addita */
+                  f32  elastica_prior[PUGNA_ATHLETAE];
+                  f32  elastica_v[PUGNA_ATHLETAE];
                   f32  focus_x;
                   f32  focus_z;
                   f32  focus_pars;         /* 0: nullus */
@@ -1252,6 +1258,20 @@ _eventum_ornare (
             frange;
         casus PUGNA_EVENTUS_SALIT:
         casus PUGNA_EVENTUS_DESCENDIT:
+            /* vis 0: ignota */
+            si (e->genus == PUGNA_EVENTUS_DESCENDIT && e->vis > 0.0f)
+            {
+                f32 vis = e->vis < 20.0f ? e->vis : 20.0f;
+
+                si (vis > 3.0f)
+                {
+                    _spargere(p, HARENA_FRUSTUM_PULVERIS, e,
+                        (i32)(vis * 0.6f), 1.5f + vis * 0.15f,
+                        0.16f + vis * 0.01f, 0.35f);
+                }
+                quassatio = vis > 16.0f ? 0.06f : 0.0f;
+                frange;
+            }
             _spargere(p, HARENA_FRUSTUM_PULVERIS, e, V, 2.5f, 0.25f,
                 0.35f);
             frange;
@@ -1288,6 +1308,36 @@ _eventum_ornare (
     }
 }
 
+/* fibra elastica: saltus tendit, descensus premit, deinde quiescit */
+interior vacuum
+_elasticam_agere (
+    HarenaPictura* p,
+    constans Pugna* pugna)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+        p->elastica_prior[k]  = p->elastica[k];
+        p->elastica_v[k]      -= (p->elastica[k] * ELASTICA_VIS
+            + p->elastica_v[k] * ELASTICA_FRENUM) * PUGNA_DT;
+        p->elastica[k]        += p->elastica_v[k] * PUGNA_DT;
+    }
+    per (k = ZEPHYRUM; k < pugna->eventuum; k++)
+    {
+        constans PugnaEventus* e = &pugna->eventus[k];
+
+        si (   e->vis <= 0.0f || (e->genus != PUGNA_EVENTUS_SALIT
+            && e->genus != PUGNA_EVENTUS_DESCENDIT))
+        {
+            perge;
+        }
+        p->elastica[e->index] = e->genus == PUGNA_EVENTUS_SALIT
+            ? 0.24f : -0.022f * (e->vis < 20.0f ? e->vis : 20.0f);
+        p->elastica_v[e->index] = 0.0f;
+    }
+}
+
 vacuum
 harena_picturam_gradui (
           HarenaPictura* p,
@@ -1321,6 +1371,7 @@ harena_picturam_gradui (
             p->descensus[e->index] = (f32)pugna->passus * PUGNA_DT;
         }
     }
+    _elasticam_agere(p, pugna);
     /* vestigium fugae */
     per (j = ZEPHYRUM; j < pugna->athletarum; j++)
     {
@@ -1544,6 +1595,31 @@ _locatio (
         _v(scala, scala, scala)));
 }
 
+/* figura tanto altior quanto angustior: moles manet, pes stat */
+interior StereometriaMatrix
+_locatio_elastica (
+    StereometriaMatrix locatio,
+                   f32 y,
+                   f32 elastica)
+{
+    f32 l = (f32)sqrt((f64)(1.0f / (1.0f + elastica)));
+
+    StereometriaMatrix m = locatio;
+
+    /* columnae: x et z locales, y mundi (figura recta stat) */
+    m.e[ZEPHYRUM]   *= l;
+    m.e[I]          *= 1.0f + elastica;
+    m.e[II]         *= l;
+    m.e[VIII]       *= l;
+    m.e[IX]         *= 1.0f + elastica;
+    m.e[X]          *= l;
+    m.e[IV]         *= l;
+    m.e[V]          *= 1.0f + elastica;
+    m.e[VI]         *= l;
+    m.e[XIII]       = y + (m.e[XIII] - y) * (1.0f + elastica);
+    redde m;
+}
+
 interior vacuum
 _locare (
                   StatuaLocatae* index,
@@ -1644,10 +1720,12 @@ _athletas_locare (
             perge;
         }
         _locare(index, alba ? persona->alba : persona->statua,
-            p->athletae[k].matrices, _locatio(x, y, z,
+            p->athletae[k].matrices, _locatio_elastica(_locatio(x, y, z,
             _inter(b->ante_x, a->ante_x, pars), _inter(b->ante_z,
             a->ante_z, pars),
-            persona->scala, persona->pes));
+            persona->scala, persona->pes), y, mores->elastica
+            * (p->elastica_prior[k] + (p->elastica[k]
+            - p->elastica_prior[k]) * pars)));
         si (mores->vestigium && a->actus == PUGNA_FERIT)
         {
             _arcum_locare(p, index, a, m, t, x, y, z);

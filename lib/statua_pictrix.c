@@ -731,11 +731,10 @@ _transitus_aquae (
     constans PictrixTransitus* t)
 {
     StatuaPictrix* sp = (StatuaPictrix*)t->contextus;
+    PictrixPictio  pictio;
 
     si (sp->aqua_adest)
     {
-        PictrixPictio pictio;
-
         /* textura 1: tabula librarum; sine ea profunditas iterum
          * (umbrator eam tum non legit) */
         memset(&pictio, ZEPHYRUM, magnitudo(pictio));
@@ -766,22 +765,21 @@ _transitus_aquae (
                 sp->propria_aquae);
             (vacuum)pictrix_pingere(t->pictrix, &pictio, I);
         }
-        si (sp->vaporum > ZEPHYRUM)
-        {
-            memset(&pictio, ZEPHYRUM, magnitudo(pictio));
-            pictio.apparatus    = sp->vapor;
-            pictio.vertices     = sp->vaporum_vertices;
-            pictio.indices      = sp->vaporum_indices;
-            pictio.numerus      = sp->vaporum * VI;
-            pictio.texturae[0]  = t->lectae[ZEPHYRUM];
-            pictio.captores[0]  = PICTRIX_CAPTOR_PUNCTUM;
-            pictio.texturae[1]  = t->lectae[ZEPHYRUM];
-            pictio.captores[1]  = PICTRIX_CAPTOR_PUNCTUM;
-            pictio.propria      = &sp->propria_aquae;
-            pictio.propria_mensura = (i32)magnitudo(
-                sp->propria_aquae);
-            (vacuum)pictrix_pingere(t->pictrix, &pictio, I);
-        }
+    }
+    si (sp->vaporum > ZEPHYRUM)
+    {
+        memset(&pictio, ZEPHYRUM, magnitudo(pictio));
+        pictio.apparatus        = sp->vapor;
+        pictio.vertices         = sp->vaporum_vertices;
+        pictio.indices          = sp->vaporum_indices;
+        pictio.numerus          = sp->vaporum * VI;
+        pictio.texturae[0]      = t->lectae[ZEPHYRUM];
+        pictio.captores[0]      = PICTRIX_CAPTOR_PUNCTUM;
+        pictio.texturae[1]      = t->lectae[ZEPHYRUM];
+        pictio.captores[1]      = PICTRIX_CAPTOR_PUNCTUM;
+        pictio.propria          = &sp->propria_aquae;
+        pictio.propria_mensura  = (i32)magnitudo(sp->propria_aquae);
+        (vacuum)pictrix_pingere(t->pictrix, &pictio, I);
     }
 }
 
@@ -987,7 +985,7 @@ _vapores_ponere (
     i32 k;
     i32 j;
 
-    sp->vaporum = !l->vapores || !sp->aqua_adest ? ZEPHYRUM
+    sp->vaporum = !l->vapores ? ZEPHYRUM
         : (l->vaporum > STATUA_PICTRIX_VAPORES_MAXIMI
             ? STATUA_PICTRIX_VAPORES_MAXIMI : l->vaporum);
     per (k = ZEPHYRUM; k < sp->vaporum; k++)
@@ -1022,7 +1020,9 @@ interior b32
 _aqua_vacat (
     constans vacuum* contextus)
 {
-    redde !((constans StatuaPictrix*)contextus)->aqua_adest;
+    constans StatuaPictrix* sp = (constans StatuaPictrix*)contextus;
+
+    redde !sp->aqua_adest && sp->vaporum == ZEPHYRUM;
 }
 
 interior b32

@@ -315,6 +315,103 @@ _sectio_lusor (
     CREDO_VERUM(lusor.vy == -mores.lapsus_maximus);
 }
 
+/* per @gradus agere */
+interior vacuum
+_agere (
+             SaltatorLusor* lusor,
+    constans SaltatorMores* mores,
+    constans CollisioCapsa* capsae,
+                       i32  numerus,
+                       f32  x,
+                       b32  saltus,
+                       i32  gradus)
+{
+    SaltatorVoluntas v;
+
+    memset(&v, ZEPHYRUM, magnitudo(v));
+    v.x       = x;
+    v.saltus  = saltus;
+    per (; gradus > ZEPHYRUM; gradus--)
+    {
+        (vacuum)saltator_lusor_gradi(lusor, mores, &v, capsae, numerus,
+            SALTATOR_DT);
+    }
+}
+
+/* quod paene factum est fit; venia nulla: nihil */
+interior vacuum
+_sectio_venia (
+    CredoContextus* c)
+{
+    SaltatorMores mores = saltator_mores_ordinarii();
+    CollisioCapsa capsae[III];
+    SaltatorLusor lusor;
+              i32 k;
+
+    (vacuum)c;
+    capsae[ZEPHYRUM]  = collisio_capsa(ZEPHYRUM, COLLISIO_SOLIDA, 0.0f,
+        -0.5f, 0.0f, 40.0f, 1.0f, 2.0f);
+    /* tectum: ab x = 0 dextrorsum, a y = 2.5 */
+    capsae[I]         = collisio_capsa(I, COLLISIO_SOLIDA, 5.0f, 3.0f,
+        0.0f, 10.0f, 1.0f, 2.0f);
+    capsae[II]        = collisio_capsa(II, COLLISIO_SOLIDA, -12.0f,
+        1.0f, 0.0f, 4.0f, 2.0f, 2.0f);
+
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        CREDO_GRADUS(k ? "sine venia: caput et pes sistuntur"
+            : "caput angulum, pes marginem vix tangit: transit");
+        si (k)
+        {
+            mores.venia_anguli    = 0.0f;
+            mores.venia_marginis  = 0.0f;
+        }
+        saltator_lusor_ponere(&lusor, -0.2f, 0.0f);
+        _agere(&lusor, &mores, capsae, III, 0.0f, FALSUM, II);
+        _agere(&lusor, &mores, capsae, III, 0.0f, VERUM, XX);
+        CREDO_AEQUALIS_I32(saltator_lusor_pes(&lusor) > 2.0f,
+            k == ZEPHYRUM);
+        saltator_lusor_ponere(&lusor, -9.4f, 1.8f);
+        lusor.vx = -8.0f;
+        _agere(&lusor, &mores, capsae, III, -1.0f, FALSUM, III);
+        CREDO_AEQUALIS_I32(lusor.in_solo
+            && saltator_lusor_pes(&lusor) > 1.99f, k == ZEPHYRUM);
+    }
+    mores = saltator_mores_ordinarii();
+
+    CREDO_GRADUS("angulus longior quam venia sistit");
+    saltator_lusor_ponere(&lusor, 0.3f, 0.0f);
+    _agere(&lusor, &mores, capsae, III, 0.0f, FALSUM, II);
+    _agere(&lusor, &mores, capsae, III, 0.0f, VERUM, XX);
+    CREDO_VERUM(saltator_lusor_x(&lusor) == 0.3f);
+
+    CREDO_GRADUS("prope solum pressa: saltus a solo, non in aere");
+    mores.saltus_aeris = I;
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        mores.venia_soli = k ? 0.0f : 0.07f;
+        saltator_lusor_ponere(&lusor, -5.0f, 0.75f);
+        lusor.margo    = 0.0f;
+        lusor.vy       = -10.0f;
+        lusor.in_solo  = FALSUM;
+        _agere(&lusor, &mores, capsae, III, 0.0f, FALSUM, I);
+        _agere(&lusor, &mores, capsae, III, 0.0f, VERUM, VI);
+        CREDO_VERUM(lusor.vy > 0.0f);
+        CREDO_AEQUALIS_I32(lusor.saltus_usi, k);
+    }
+
+    CREDO_GRADUS("motus vectoris in saltu manet");
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        mores.vectoris_impetus = k ? 0.0f : 0.8f;
+        saltator_lusor_ponere(&lusor, -5.0f, 0.0f);
+        _agere(&lusor, &mores, capsae, III, 0.0f, FALSUM, II);
+        lusor.vectoris_vx = 4.0f;
+        _agere(&lusor, &mores, capsae, III, 0.0f, VERUM, I);
+        CREDO_AEQUALIS_I32(lusor.vx > 2.5f, k == ZEPHYRUM);
+    }
+}
+
 interior vacuum
 _sectio_ludus (
     CredoContextus* c)
@@ -666,9 +763,9 @@ _sectio_constitutio (
     CREDO_VERUM(saltator_constitutio_instituere(tabula, &mores,
         &causa));
     CREDO_AEQUALIS_I32(constitutio_ligata_scribere(tabula, VERUM),
-        XXIII);
+        XXX);
     CREDO_AEQUALIS_I32((i32)magnitudo(mores) / (i32)magnitudo(f32),
-        XXIII);
+        XXX);
     CREDO_VERUM(memcmp(&mores, &prius, magnitudo(mores)) == ZEPHYRUM);
     constitutio_destruere(tabula);
 }
@@ -911,6 +1008,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "sonus", _sectio_sonus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "campus", _sectio_campus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lusor", _sectio_lusor, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "venia", _sectio_venia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ludus", _sectio_ludus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "acta", _sectio_acta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "editio", _sectio_editio, NIHIL, NIHIL, NIHIL, NIHIL },

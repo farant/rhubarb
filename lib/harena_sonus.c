@@ -371,8 +371,17 @@ harena_sonum_gradui (
         {
             si (EFFECTUS[j].eventus == e->genus)
             {
+                f32 lucrum = EFFECTUS[j].lucrum;
+
+                /* descensus levis vix sonat, gravis clare */
+                si (e->genus == PUGNA_EVENTUS_DESCENDIT
+                    && e->vis > 0.0f)
+                {
+                    lucrum *= e->vis < 3.0f ? 0.0f : e->vis < 20.0f
+                        ? 0.4f + e->vis * 0.08f : 2.0f;
+                }
                 (vacuum)sonus_brevis_sonare(_exitus(s),
-                    &s->breves[sonus], EFFECTUS[j].lucrum, 0.0f);
+                    &s->breves[sonus], lucrum, 0.0f);
             }
         }
     }

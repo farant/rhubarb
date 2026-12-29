@@ -66,6 +66,11 @@ hic_manens constans ConstitutioMos MORES[] = {
       offsetof(HarenaMores, candor),
       NIHIL, NIHIL, NIHIL,
       "Flash white when hit" },
+    { "harena.elastica", CONSTITUTIO_FRACTUS,
+      offsetof(HarenaMores, elastica),
+      "0", "2", "0.1",
+      "How much a figure stretches when it jumps and squashes when it"
+      " lands" },
     { "harena.admonitio", CONSTITUTIO_VERITAS,
       offsetof(HarenaMores, admonitio),
       NIHIL, NIHIL, NIHIL,
@@ -103,6 +108,7 @@ harena_mores_ordinarii (vacuum)
     m.spora_altitudo    = 1.1f;
     m.vestigium         = VERUM;
     m.candor            = VERUM;
+    m.elastica          = 1.0f;
     m.admonitio         = VERUM;
     m.saltus_per        = III;
     m.carrus_per        = II;
