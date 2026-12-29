@@ -660,9 +660,9 @@ nomen structura {
               Arboretum arboretum;      /* formae arborum, saxorum */
     /* via plagularum soni ("<via>/<fons>.wav") a -soni;
      * NIHIL: bibliotheca rerum, deinde build/soni */
-       BibliothecaRerum  bibliotheca;
+       BibliothecaRerum bibliotheca;
     /* volumen quod cursus legit (datum aut ordinarium) */
-    character via_voluminis[BIBLIOTHECA_RERUM_VIA_MAXIMA];
+              character  via_voluminis[BIBLIOTHECA_RERUM_VIA_MAXIMA];
      constans character* sonus_via;
            SonusAmbiens  sonus;         /* strata et balatus */
             SonusTerrae  sonus_terrae;  /* regio sua: formae castellorum */
@@ -693,15 +693,15 @@ nomen structura {
     AmbulatorConstitutio constitutio;
                      b32 oves_plenae;     /* -oves 2: mensura */
     /* LIMACES ET CERTAMEN (ambulator_pugna.h; -pugna) */
-                     b32 pugna_valet;
-          AmbulatorPugna pugna;
-   AmbulatorPugnaPictura* pugnae_pictura;
-      AmbulatorPugnaSonus pugnae_soni;
-                     b32 pugnae_sonant;
-           TerrenumRegio regio_limacum;
-                     f32 personae_portata;    /* ad vulpem addita */
-                     b32 corda_picta;
-                     s32 cordum_pictorum;
+                      b32  pugna_valet;
+           AmbulatorPugna  pugna;
+    AmbulatorPugnaPictura* pugnae_pictura;
+      AmbulatorPugnaSonus  pugnae_soni;
+                      b32  pugnae_sonant;
+            TerrenumRegio  regio_limacum;
+                      f32  personae_portata;    /* ad vulpem addita */
+                      b32  corda_picta;
+                      s32  cordum_pictorum;
 } Cursus;
 
 externus constans ProvenientiaRelatio provenientia_ambulator;
@@ -1184,7 +1184,7 @@ _horam_curare (
 /* J, et X extra murum: ictus. Redde: VERUM si clavis consumpta */
 interior b32
 _clavem_pugnae (
-             Cursus* cursus,
+              Cursus* cursus,
     constans Eventus* e)
 {
     constans MundusLatusMontatio* m     = &cursus->ambulator.latus;
@@ -2026,7 +2026,7 @@ _superiora_pingere (
 /* post solum paratum. Figura limacis deest: ludus sine certamine */
 interior vacuum
 _pugnam_parare (
-             Cursus* cursus,
+               Cursus* cursus,
     constans Optiones* optiones)
 {
     si (!cursus->terra.tesserae || optiones->pugna == ZEPHYRUM)
@@ -2083,11 +2083,11 @@ _pugnam_curare (
     Cursus* cursus,
        s64  ms)
 {
-      MundusLatusMontatio* m = &cursus->ambulator.latus;
-    AmbulatorPugnaeQuadrum q;
-             PugnaAthleta* a = &cursus->pugna.pugna.athletae[ZEPHYRUM];
-                       b32 agitur;
-                       b32 corda;
+       MundusLatusMontatio* m = &cursus->ambulator.latus;
+    AmbulatorPugnaeQuadrum  q;
+              PugnaAthleta* a = &cursus->pugna.pugna.athletae[ZEPHYRUM];
+                       b32  agitur;
+                       b32  corda;
 
     si (   !cursus->pugna_valet || !_in_terra(cursus)
         || mundus_latus_intus(m))
@@ -2104,7 +2104,7 @@ _pugnam_curare (
     agitur       = ambulator_pugna_curare(&cursus->pugna, &m->lusor,
         &q);
     corda        = cursus->pugna.conspicua > 0.0f;
-    si (   corda != cursus->corda_picta
+    si (   corda   != cursus->corda_picta
         || a->vita != cursus->cordum_pictorum)
     {
         cursus->corda_picta      = corda;
@@ -2132,9 +2132,9 @@ _pugnae_personam_ponere (
 /* corpora lateris (persona secundum pugnam), deinde limaces et cetera */
 interior vacuum
 _pugnam_locare (
-                Cursus* cursus,
+                   Cursus* cursus,
     constans StatuaLocata* locatae,
-                   i32  numerus)
+                      i32  numerus)
 {
     constans AmbulatorPugna* a = &cursus->pugna;
                         i32  k;

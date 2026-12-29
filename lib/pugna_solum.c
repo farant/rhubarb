@@ -103,13 +103,13 @@ _movere (
        f32  motus_y,
        f32  motus_z)
 {
-    constans PugnaSolum* s = (constans PugnaSolum*)contextus;
-                    f32  solum = 0.0f;
+    constans PugnaSolum* s      = (constans PugnaSolum*)contextus;
+                    f32  solum  = 0.0f;
                     f32  iter  = (f32)sqrt((f64)(motus_x * motus_x
                         + motus_z * motus_z));
-                    b32  stat;
-                    i32  numerus;
-                    i32  k;
+                    b32 stat;
+                    i32 numerus;
+                    i32 k;
 
     (vacuum)altitudo;
     si (!s->solum || !_altitudo(s->solum, *x, *z, &solum))
@@ -134,12 +134,12 @@ _movere (
             *z = z1;
         }
         alioquin si (_ire_licet(s, athleta, stat, *y, *x, *z, x1, *z,
-            radius))
+                     radius))
         {
             *x = x1;
         }
         alioquin si (_ire_licet(s, athleta, stat, *y, *x, *z, *x, z1,
-            radius))
+                     radius))
         {
             *z = z1;
         }

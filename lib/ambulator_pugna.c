@@ -98,7 +98,7 @@ ambulator_pugna_pugnatur (
 
 interior b32
 _nidi_est (
-    constans PugnaCreatura* c,
+          constans PugnaCreatura* c,
     constans AmbulatorNidusVivus* n)
 {
     redde c->sedes_x == n->x && c->sedes_z == n->z;
@@ -116,9 +116,9 @@ _nidos_purgare (
 
     per (n = ZEPHYRUM; n < AMBULATOR_PUGNAE_NIDI; n++)
     {
-        AmbulatorNidusVivus* v = &a->vivi[n];
-                        i32  vivae    = ZEPHYRUM;
-                        b32  relictus = FALSUM;
+        AmbulatorNidusVivus* v         = &a->vivi[n];
+                        i32  vivae     = ZEPHYRUM;
+                        b32  relictus  = FALSUM;
 
         si (!v->adest)
         {
@@ -136,8 +136,8 @@ _nidos_purgare (
                 || !a->solum.terra.solum(a->solum.terra.contextus, c->x,
                        c->z, &c->solum))
             {
-                c->adest  = FALSUM;
-                relictus  = VERUM;
+                c->adest = FALSUM;
+                relictus = VERUM;
                 perge;
             }
             vivae++;
@@ -168,10 +168,10 @@ _nidum_implere (
     per (conatus = ZEPHYRUM; conatus < nidus->numerus * VI
         && natae < nidus->numerus; conatus++)
     {
-        f32 angulus = sors_f32(&a->sors) * 2.0f * PI;
-        f32 radius  = sors_f32(&a->sors) * NIDI_RADIUS;
-        f32 x       = nidus->x + radius * (f32)sin((f64)angulus);
-        f32 z       = nidus->z + radius * (f32)cos((f64)angulus);
+        f32 angulus  = sors_f32(&a->sors) * 2.0f * PI;
+        f32 radius   = sors_f32(&a->sors) * NIDI_RADIUS;
+        f32 x        = nidus->x + radius * (f32)sin((f64)angulus);
+        f32 z        = nidus->z + radius * (f32)cos((f64)angulus);
         i32 index;
 
         si (!pugna_solum_aptum(&a->solum, x, z, LIMAX_RADIUS, NIHIL))
@@ -257,7 +257,7 @@ _nidos_quaerere (
 interior vacuum
 _corpus_legere (
               PugnaAthleta* p,
-    constans MundusCorpus*  c)
+     constans MundusCorpus* c)
 {
     f64 facies = (f64)(c->facies * PI / 180.0f);
 
@@ -330,9 +330,9 @@ _salire (
 {
     PugnaAthleta* p = &a->pugna.athletae[ZEPHYRUM];
 
-    p->in_solo      = VERUM;
-    p->vy           = 0.0f;
-    a->fert         = VERUM;
+    p->in_solo  = VERUM;
+    p->vy       = 0.0f;
+    a->fert     = VERUM;
     _corpus_scribere(a, c, 0.0f);
     c->salire_vult  = VERUM;
 }
@@ -427,12 +427,12 @@ _gradum_facere (
     (vacuum)mundus_lusor_intentum(lusor, &v.x, &v.z);
     /* petitio bullam uno gradu premit; bulla adhuc pressa gradu
      * proximo solvitur et petitio exspectat */
-    v.ictus   = a->ictus && !p->prior_ictus;
-    v.saltus  = a->saltus && !p->prior_saltus;
-    v.fuga    = a->fuga && !p->prior_fuga;
-    a->ictus  = a->ictus && !v.ictus;
-    a->saltus = a->saltus && !v.saltus;
-    a->fuga   = a->fuga && !v.fuga;
+    v.ictus    = a->ictus && !p->prior_ictus;
+    v.saltus   = a->saltus && !p->prior_saltus;
+    v.fuga     = a->fuga && !p->prior_fuga;
+    a->ictus   = a->ictus && !v.ictus;
+    a->saltus  = a->saltus && !v.saltus;
+    a->fuga    = a->fuga && !v.fuga;
     si (p->actus == PUGNA_LIBER)
     {
         _corpus_legere(p, &lusor->corpus);
@@ -475,8 +475,8 @@ ambulator_pugna_curare (
                          MundusLusor* lusor,
      constans AmbulatorPugnaeQuadrum* q)
 {
-    f32 secundae = q->secundae;
-    i32 gradus   = ZEPHYRUM;
+    f32 secundae  = q->secundae;
+    i32 gradus    = ZEPHYRUM;
 
     a->solum.solum = q->solum;
     si (!q->solum || !lusor->positum || !(secundae > 0.0f))

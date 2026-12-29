@@ -82,7 +82,7 @@ nomen structura {
         constans PugnaMores* mores;
        constans MundusSolum* solum;       /* tabula gressus */
              NidiLocusAptus  aptus;       /* ubi nidus esse possit */
-                    vacuum*  contextus;
+                     vacuum* contextus;
                         b32  licet;       /* persona pugnare potest */
                         f32  secundae;
 } AmbulatorPugnaeQuadrum;

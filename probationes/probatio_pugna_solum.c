@@ -35,11 +35,11 @@ _campus (
                i32 z;
 
     memset(s, ZEPHYRUM, magnitudo(MundusSolum));
-    s->origo_x         = ORIGO;
-    s->origo_z         = ORIGO;
-    s->latitudo        = CELLAE_LATERIS;
-    s->altitudo        = CELLAE_LATERIS;
-    s->genera          = (i8*)piscina_allocare(piscina, cellae);
+    s->origo_x   = ORIGO;
+    s->origo_z   = ORIGO;
+    s->latitudo  = CELLAE_LATERIS;
+    s->altitudo  = CELLAE_LATERIS;
+    s->genera    = (i8*)piscina_allocare(piscina, cellae);
     s->altitudines     = (f32*)piscina_allocare(piscina,
         cellae * magnitudo(f32));
     s->fundi           = (f32*)piscina_allocare(piscina,
@@ -131,7 +131,7 @@ interior vacuum
 _sectio_terra (
     CredoContextus* contextus)
 {
-    Certamen c;
+        Certamen  c;
     PugnaAthleta* a = &c.p.athletae[ZEPHYRUM];
              i32  k;
              f32  y;
@@ -201,7 +201,7 @@ interior vacuum
 _sectio_alienus (
     CredoContextus* contextus)
 {
-    Certamen c;
+        Certamen  c;
     PugnaAthleta* a = &c.p.athletae[ZEPHYRUM];
              i32  k;
 
@@ -249,7 +249,7 @@ interior vacuum
 _sectio_domus (
     CredoContextus* contextus)
 {
-         Certamen c;
+         Certamen  c;
      PugnaAthleta* a = &c.p.athletae[ZEPHYRUM];
     PugnaCreatura* l;
               i32  k;
@@ -279,10 +279,10 @@ _sectio_domus (
     CREDO_VERUM (iter > 5.0f);
 
     CREDO_GRADUS("prope videt et petit; ultra finem obliviscitur");
-    a->x = l->x + 8.0f;
-    a->z = l->z;
-    a->y = 0.0f;
-    a->alienus = VERUM;
+    a->x        = l->x + 8.0f;
+    a->z        = l->z;
+    a->y        = 0.0f;
+    a->alienus  = VERUM;
     CREDO_VERUM (_gradus(&c, 0.0f, 0.0f, FALSUM, FALSUM, FALSUM, 900,
         PUGNA_EVENTUS_LAEDITUR) > ZEPHYRUM);
     CREDO_VERUM (l->vidit);
@@ -299,8 +299,8 @@ _sectio_domus (
     _incipere(&c, contextus->piscina, -10.0f, 0.0f);
     k  = pugna_creaturam_addere(&c.p, &c.m, PUGNA_LIMAX, 1.0f, -8.0f,
         0.0f);
-    l  = &c.p.creaturae[k];
-    l->dormit = VERUM;
+    l          = &c.p.creaturae[k];
+    l->dormit  = VERUM;
     CREDO_AEQUALIS_I32 (_gradus(&c, 0.0f, 0.0f, FALSUM, FALSUM, FALSUM,
         600, PUGNA_EVENTUS_ADMONET), ZEPHYRUM);
     CREDO_VERUM (l->x == -8.0f);

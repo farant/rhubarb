@@ -203,8 +203,8 @@ _tingere (
 interior b32
 _arcum_struere (
     AmbulatorPugnaPictura* p,
-              i32  ordo,
-              i32  gradus)
+                      i32  ordo,
+                      i32  gradus)
 {
     StatuaStructor* s      = statua_structor_creare(p->piscina);
                s32  color  = statua_structor_materia(s, 255.0f, 246.0f,
@@ -386,8 +386,8 @@ ambulator_pugna_pictura_creare (
 {
     AmbulatorPugnaPictura* p = (AmbulatorPugnaPictura*)
         piscina_allocare_ordinatum(piscina, magnitudo(*p), VIII);
-                      i32  k;
-                      i32  j;
+                      i32 k;
+                      i32 j;
 
     si (!p)
     {
@@ -451,8 +451,8 @@ ambulator_pugna_pictura_personam_ponere (
 
     memset(q, ZEPHYRUM, magnitudo(*q));
     piscina_vacare(p->piscina_personae);
-    q->gestus = -I;
-    q->mutatus = -1000.0f;    /* nihil miscendum */
+    q->gestus   = -I;
+    q->mutatus  = -1000.0f;    /* nihil miscendum */
     si (!statua)
     {
         redde;
@@ -1139,7 +1139,8 @@ _corpus_inclinare (
         stereometria_rotatio_y(versio * PI / 180.0f),
         stereometria_rotatio_x(inclinatio * PI / 180.0f));
 
-    l->locatio = stereometria_multiplicare(ad, stereometria_multiplicare(
+    l->locatio = stereometria_multiplicare(ad,
+        stereometria_multiplicare(
         r, stereometria_multiplicare(ab, l->locatio)));
 }
 
@@ -1152,18 +1153,18 @@ ambulator_pugna_pictura_personam (
                       f32  pars,
              StatuaLocata* locata)
 {
-                  Persona* q       = &p->persona;
-    constans PugnaAthleta* a       = &pugna->athletae[ZEPHYRUM];
-    constans PugnaAthleta* b       = &prior->athletae[ZEPHYRUM];
+                  Persona* q = &p->persona;
+    constans PugnaAthleta* a = &pugna->athletae[ZEPHYRUM];
+    constans PugnaAthleta* b = &prior->athletae[ZEPHYRUM];
                       f32  mundi = ((f32)pugna->passus - 1.0f + pars)
                           * PUGNA_DT;
-                      b32  tenet   = a->actus != PUGNA_LIBER;
-                      s32  gestus  = -I;
-                      f32  versio      = 0.0f;
-                      f32  inclinatio  = 0.0f;
-                      f32  tempus      = 0.0f;
-                      f32  pondus;
-           memoriae_index  octeti;
+                      b32 tenet       = a->actus != PUGNA_LIBER;
+                      s32 gestus      = -I;
+                      f32 versio      = 0.0f;
+                      f32 inclinatio  = 0.0f;
+                      f32 tempus      = 0.0f;
+                      f32 pondus;
+           memoriae_index octeti;
 
     si (!q->statua || locata->statua != q->statua)
     {
@@ -1210,8 +1211,8 @@ ambulator_pugna_pictura_personam (
     q->picta = VERUM;
     si (tenet || pondus < 1.0f)
     {
-        locata->matrices  = q->matrices;
-        locata->sphaerae  = NIHIL;
+        locata->matrices = q->matrices;
+        locata->sphaerae = NIHIL;
     }
     si (versio != 0.0f || inclinatio != 0.0f)
     {
@@ -1219,7 +1220,7 @@ ambulator_pugna_pictura_personam (
             _inter(b->y, a->y, pars), _inter(b->z, a->z, pars), versio,
             inclinatio);
     }
-    si (a->actus == PUGNA_LAESUS && (a->gelu > 0.0f
+    si (   a->actus == PUGNA_LAESUS && (a->gelu > 0.0f
         || a->tempus < 0.05f))
     {
         locata->statua = q->alba;
@@ -1273,12 +1274,12 @@ _cor_pingere (
             {
                 perge;
             }
-            f.x          = x + k * CORDIS_PIXELUM;
-            f.y          = y + j * CORDIS_PIXELUM;
-            f.latitudo   = (a - k) * CORDIS_PIXELUM;
-            f.altitudo   = CORDIS_PIXELUM;
-            c.genus      = COLOR_MANDATI_RGBA;
-            c.valor      = color;
+            f.x         = x + k * CORDIS_PIXELUM;
+            f.y         = y + j * CORDIS_PIXELUM;
+            f.latitudo  = (a - k) * CORDIS_PIXELUM;
+            f.altitudo  = CORDIS_PIXELUM;
+            c.genus     = COLOR_MANDATI_RGBA;
+            c.valor     = color;
             mandata_rectangulum(md, f, c, VERUM);
         }
     }

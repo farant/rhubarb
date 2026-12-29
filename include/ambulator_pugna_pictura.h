@@ -45,8 +45,8 @@ ambulator_pugna_pictura_destruere (
  * sint: pictrix eas iam dimiserit. @statua NIHIL: nulla */
 vacuum
 ambulator_pugna_pictura_personam_ponere (
-     AmbulatorPugnaPictura* p,
-           constans Statua* statua,
+      AmbulatorPugnaPictura* p,
+            constans Statua* statua,
     constans StatuaMomentum* momenta,
                         i32  momentorum);
 
