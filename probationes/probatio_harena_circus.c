@@ -312,7 +312,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "limax", _sectio_limax, NIHIL, NIHIL, NIHIL, NIHIL },
     { "duo", _sectio_duo, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sola", _sectio_sola, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "bita", _sectio_bita, NIHIL, NIHIL, NIHIL, NIHIL }
+    { "bita", _sectio_bita, NIHIL, NIHIL, NIHIL, NIHIL },
+    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
 s32

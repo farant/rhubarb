@@ -316,6 +316,7 @@ _sectio_circus (
     (vacuum)c;
     vehiculi_mores_ordinarii(&vehiculi);
     l->mores.vehiculorum  = &vehiculi;
+    l->mores.carrus_per   = II;          /* ordo ordinarius: VIII */
     l->mores.circus_per   = II;
     l->mores.carrus_per   = II;          /* V carrus, VIII circus */
     harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
