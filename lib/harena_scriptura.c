@@ -3,6 +3,7 @@
 #include "harena_scriptura.h"
 #include "chorda.h"
 #include "harena_merces_scriptura.h"
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -12,6 +13,7 @@
 #define LINEAE_PLURIUM   LXX      /* cuiusque, cum plures sunt */
 #define LINEARUM_SPATIUM VIII
 #define MONITI_GRADUS    240u
+#define LINEA_SIGNI      LXXX     /* vitae signi pixela */
 /* in solo novo tenebrae recedunt */
 #define ADVENTUS_GRADUS  XXX
 
@@ -401,6 +403,119 @@ harena_scripturae_vis_carri (
     }
     redde adventus < ADVENTUS_GRADUS
         ? CCLV - adventus * CCLV / ADVENTUS_GRADUS : ZEPHYRUM;
+}
+
+i32
+harena_scripturae_vis_belli (
+    constans HarenaBellum* bellum,
+                      i32  adventus)
+{
+    i32 vis;
+
+    si (bellum->finis > ZEPHYRUM)
+    {
+        vis = bellum->finis * CCLV / (HARENA_BELLI_FINIS + I);
+        redde vis > CCLV ? CCLV : vis;
+    }
+    redde adventus < ADVENTUS_GRADUS
+        ? CCLV - adventus * CCLV / ADVENTUS_GRADUS : ZEPHYRUM;
+}
+
+/* linea plena usque ad partem 0 .. 1, in medio */
+interior vacuum
+_partem_pingere (
+    HarenaScriptura* s,
+                i32  y,
+                f32  pars,
+                i32  color)
+{
+    i32 plena  = (i32)((f32)LINEA_SIGNI * (pars < 0.0f ? 0.0f : pars
+        > 1.0f ? 1.0f : pars) + 0.5f);
+    i32 x0     = (LATITUDO - LINEA_SIGNI) / II;
+    i32 x;
+    i32 j;
+
+    per (j = ZEPHYRUM; j < V; j++)
+    {
+        per (x = ZEPHYRUM; x < LINEA_SIGNI + II; x++)
+        {
+            b32 margo = j == ZEPHYRUM || j == IV || x == ZEPHYRUM
+                || x == LINEA_SIGNI + I;
+
+            tabula_pixelorum_ponere_pixelum(s->tabula, x0 + x - I,
+                y + j, margo || x > plena ? RGBA(X, XIV, XX, CC)
+                : color);
+        }
+    }
+}
+
+vacuum
+harena_scriptura_bellum (
+               HarenaScriptura* s,
+         constans HarenaBellum* bellum,
+                constans Pugna* p,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium,
+                           i32  adventus)
+{
+    constans Propositum* signum  = &bellum->signum;
+                    i32  color   = RGB(CCLV, CCXX, CXX);
+              character  textus[C];
+
+    sprintf(textus, "Floor %d", bellum->profunditas);
+    tabula_pixelorum_pingere_chordam(s->tabula,
+        LATITUDO - VI - (i32)strlen(textus) * VI, VI,
+        chorda_ex_literis(textus, s->piscina), RGB(CCL, CCL, CCXL));
+    si (merces && mercium)
+    {
+        harena_merces_scribere(merces, mercium, p, s->tabula,
+            s->piscina, FALSUM);
+    }
+    si (s->tacet || s->pausa || p->exitus != PUGNA_PUGNATUR)
+    {
+        redde;
+    }
+    si (signum->phasis == PROPOSITUM_DEFENDITUR)
+    {
+        sprintf(textus, signum->desertum
+            ? "Go back to the crystal!  %d" : "Defend the crystal  %d",
+            (integer)ceil((f64)propositum_restat(signum)));
+        harena_scriptura_linea(s, XXII, VERUM, signum->desertum
+            ? RGB(CCXL, C, C) : color, textus);
+        _partem_pingere(s, XXXIV, (f32)signum->vita
+            / (f32)signum->vita_plena, signum->vita * III
+            < signum->vita_plena ? RGB(CCXL, C, C)
+            : RGB(CXXIV, CCLV, CCXIV));
+    }
+    alioquin si (signum->phasis == PROPOSITUM_CECIDIT)
+    {
+        harena_scriptura_linea(s, XXII, VERUM, RGB(CCXL, C, C),
+            "The crystal broke. Try again.");
+    }
+    alioquin si (signum->phasis == PROPOSITUM_PERACTUM
+                 && bellum->patet_tempus < 5.0f)
+    {
+        harena_scriptura_linea(s, XXII, VERUM, color,
+            "The barrier is down. Get to the stairs!");
+    }
+    si (bellum->levatio > 0.0f)
+    {
+        harena_scriptura_linea(s, L, VERUM, color, "Helping up...");
+    }
+    alioquin si (   p->athletarum > I
+                 && (p->athletae[ZEPHYRUM].actus == PUGNA_IACET
+                 || p->athletae[I].actus == PUGNA_IACET))
+    {
+        harena_scriptura_linea(s, L, VERUM, RGB(CCXL, C, C),
+            "Stand beside your friend to help them up");
+    }
+    alioquin si (adventus < MONITI_GRADUS * II)
+    {
+        harena_scriptura_linea(s, CL, VERUM, color,
+            "Cross the battlefield to the crystal");
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "Walk up to a dark tower to wake it");
+    }
 }
 
 vacuum

@@ -18,6 +18,7 @@
 
 #include "latina.h"
 #include "gigas_mores.h"
+#include "harena_bellum_pictura.h"
 #include "harena_descensus.h"
 #include "harena_gigas_pictura.h"
 #include "harena_hypogeum_pictura.h"
@@ -41,6 +42,7 @@ nomen structura {
        HarenaSaltusPictura* saltus;
        HarenaCarrusPictura* carrus;
        HarenaVoragoPictura* vorago;
+       HarenaBellumPictura* bellum;
         HarenaGigasPictura* gigantis;
        HarenaMercesPictura* mercium;
        HarenaIactusPictura* iactuum;

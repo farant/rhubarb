@@ -1,0 +1,11 @@
+<interrogationes unitas="turres">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a new kind of tower?
+    <responsum symbolum="turres_mores_ordinarii" via="lib/turres.c">Add a name to TurrisGenus and a row in
+      turres_mores_ordinarii: what its throw does (the numbers of
+      iactus.h), how often it shoots and how high its muzzle is. The
+      rules in turres_gradi stay as they are; only a picture has to be
+      drawn for it.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -414,6 +414,7 @@ _sectio_constitutio (
     causa.textus[ZEPHYRUM]  = '\0';
     tabula                  = constitutio_creare(piscina);
     CREDO_VERUM(harena_merces_mores_instituere(tabula, &mores, &causa));
+    constitutio_destruere(tabula);
     piscina_destruere(piscina);
 }
 

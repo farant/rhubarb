@@ -174,6 +174,12 @@ nomen structura {
      * (StatuaPictrixLux.puteus: circulus in mundo) non pinguntur
      * neque umbram iaciunt. In via lucis sola */
     b32 perforabilis;
+    /* RES UBIQUE (aves procul visae): pixela eius neque intra neque
+     * extra FORAMEN scaenae exciduntur, quamquam lucem et umbram
+     * accipit ut ceterae; ACIES VISUS eam non hebetat (signum in
+     * caelo legibile maneat). Perforabilem vincit; cum longinqua aut
+     * horizontis non iungitur. In via lucis sola */
+    b32 ubique;
 } StatuaMateria;
 
 

@@ -500,6 +500,7 @@ _sectio_constitutio (
     {
         imprimere("  causa: %s\n", causa.textus);
         CREDO_VERUM (FALSUM);
+        constitutio_destruere(tabula);
         redde;
     }
     memset(&auctor, ZEPHYRUM, magnitudo(auctor));
@@ -508,6 +509,7 @@ _sectio_constitutio (
         "gigas.altitudo", constitutio_valor_fractus(6.0), &causa));
     (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
     CREDO_VERUM (m.altitudo == 6.0f);
+    constitutio_destruere(tabula);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

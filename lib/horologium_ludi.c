@@ -173,7 +173,8 @@ quadrorum_census_addere (
     census->ms_praesentationis  += praesentationis;
     si (ms > census->ms_maximum)
     {
-        census->ms_maximum = ms;
+        census->ms_maximum       = ms;
+        census->quadrum_maximum  = census->quadra;
     }
 }
 

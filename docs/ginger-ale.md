@@ -384,6 +384,42 @@ new modifier needs no new code. `missilia` makes the thrown things fly.
 |---|---|---|
 | `missilia` | Thrown things in a fight: flight, hits, bounces between enemies and off walls, little turrets, and where a throw would land. | `missilia_iacere(&m, &throw, player, x, y, z, ground, dx, dz)`, then `missilia_gradi` after `pugna_gradi` |
 
+### `corvi`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `corvi` | A flock of crows at one place: most circle in a column above it, some sit at the perches the caller gives, all sit at night, and sitting ones fly up when somebody comes close. Knows no ground and draws nothing. | `corvi_incipere(&g, semen, &mores, &sedes, nox)`, then `corvi_gradi(&g, &mores, dt, nox, x, z)` each step |
+| `corvi_duces` | Three crows that come from behind the player, pass low overhead and fly ahead to a place, so that the way there is seen without looking up. | `corvi_duces_evocare(&d, semen, x, z, solum, &meta)`, then `corvi_duces_gradi(&d, &mores, dt, sola, x, y, z)` while `d.numerus` |
+| `corvi_pictura` | The crow itself, built in code: twelve wing poses, gliding, sitting, pecking. Drawn at any distance and never blurred. | `corvi_picturam_struere(&p, piscina)`, then `corvi_picturam_locare(&p, &avis, scala, index)` |
+
+### `trames`
+
+The first of four parts of a tower defence map (with `caterva`, `turres` and
+`propositum`), each without a picture and without knowing the game around it.
+`harena_bellum` puts them together.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `trames` | A lane: a bent line with a width. Where is a point along it, which lane is nearest. | `trames_addere(&lane, x, z)`, then `trames_locus(&lane, distance, side, &x, &z)` |
+
+### `caterva`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `caterva` | An endless stream of enemies along lanes. They turn on a player who comes near, and can be lured to a point. | `caterva_gradi(&c, &mores, lanes, count, &pugna, &pugnae, dt)` before `pugna_gradi` |
+
+### `turres`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `turres` | Friendly towers: a plain one and one with exploding shots. A new kind is a row of numbers. Sleeping towers wake when told. | `turrim_addere(&t, TURRIS_DISPLODENS, FALSUM, x, y, z)`, then `turres_gradi` after `pugna_gradi` |
+
+### `propositum`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `propositum` | A place to defend for some seconds: when the time runs, when it breaks, when it is done. | `propositum_gradi(&p, someone_is_there, dt)` |
+
 ### `antrum`
 
 | Module | What it is for | Start with |
@@ -498,12 +534,19 @@ start gives the same bits on every machine and with any number of threads.
 | `corpora_forma` | Shapes (sphere, capsule, convex solid made from points) with volume, balance point and inertia. | `corpora_convexum_struere(puncta, n, &convexum)` |
 | `corpora_index` | Finds which bodies are near each other, in a box, or on a line. | `corpora_index_creare(piscina, foliorum, margo)` |
 | `corpora_tactus` | Where two shapes touch: up to four points, direction and depth. | `corpora_tactus_quaerere(&fa, &sa, &fb, &sb, margo, &memoria, &t)` |
+| `corpora_iter` | What a small fast thing meets on its way in one step, also things that move, the ground and targets that are not bodies; whether a straight line is free of walls; the nearest point of a shape. | `corpora_iter_quaerere(mundus, &iter, metae, n, &offensio)`, `corpora_linea_patet` |
+| `corpora_vis` | A blast: pushes and spins bodies near a place, stopped by walls, and lists all it reached, also targets that are not bodies. | `corpora_vim_effundere(mundus, &vis, metae, n, tacti, capacitas)` |
 | `corpora_solum` | Flat ground with one round hole: where a shape touches ground, rim and wall. | `corpora_solum_quaerere(&solum, &forma, &situs, NIHIL, margo, &t)`; in a world: `corpora_foramen_petere` |
 | `corpora_quaterna_interna` | Private header: four numbers at once (`QUATERNA_ADDERE` and others; SSE2 on Intel, NEON on Apple and ARM, plain C elsewhere, same bits). | use `stereometria` |
 | `corpora_solutor` | Internal: moves groups of touching bodies. | use `corpora` |
+| `corpora_interna` | Private header: reads places and shapes of a world, for `corpora_iter` and `corpora_vis`. | use `corpora` |
 | `corpora_solutor_interna` | Private header: the state of the world, for `corpora` and `corpora_solutor`. | use `corpora` |
 | `corpora_tactus_interna` | Private header: distance between shapes, and the slow contact search for tests. | use `corpora_tactus` |
 | `corpora_vector_interna` | Private header: small vector functions as static copies, for speed. | use `stereometria` |
+
+For a world of small or thin things (coins, plates, cups) create it with
+`corpora_mores_minuti()` instead of `NIHIL`: stacks then keep their height,
+for about twice the step time.
 
 `bin/corpora_specimen` draws two shapes and their contacts to a PNG. With
 `-scaena acervus -series build/pile` it runs a whole world and saves eight
@@ -518,6 +561,21 @@ built on it; any game with a `corpora` world and a flat floor can use it.
 |---|---|---|
 | `fauces` | The rules: steering, opening and closing, growth, what was swallowed, handing over a character. | `fauces_incipere(&fauces, NIHIL, altitudo, x, z)`, then the five calls under `USUS` |
 | `fauces_pictura` | What is seen: the shaft, and marking a floor so that the hole can be cut in it. | `fauces_solum_aperire(statua)`, `fauces_puteum_struere(piscina, NIHIL, 0)` |
+
+### `ignis`
+
+Things that burn on a fuse and explode; one blast lights the next, a few
+steps later, so a chain ripples. The game turns the list of what was
+reached into damage by its own rules.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `ignis` | Fuse, chain and explosion of any body in a `corpora` world. | `ignis_ponere(&ignis, corpus)`, `ignis_accendere(&ignis, mora)`, `ignes_gradi(...)` each step |
+| `ignis_area` | The demo yard without pictures: barrels, crates, dummies, a player who lights, pushes and throws. | `ignis_aream_creare(&area, piscina)`, `ignis_aream_gradi(&area, &voluntas)` |
+
+`bin/ignis_specimen` is the yard in a window (`./tools/ignis_specimen_struere.sh`):
+W A S D walk, F lights the nearest barrel, E lifts and throws, R starts
+again. `-dux` plays a script, `-mensura` runs it without a window.
 
 ### `fixus`
 
@@ -627,6 +685,7 @@ The walker itself.
 | `ambulator_asseclae` | The pets bought in the dungeon, following and fighting in the overworld: they wait ashore while you swim and leap back to you. | `ambulator_asseclas_gradui(&a, &peculium, &pugna, &mores, speed, licet, dt)` after each fight step |
 | `ambulator_praeda` | Acorns from beaten creatures in the overworld: a few from slimes, many from the rare golem, with amounts in the settings panel. | `ambulator_praedam_gradui(&a, &mores, &gigas, &pugna, dt)` after each fight step |
 | `ambulator_castra` | The merchant camps near the walking player: a tent of its own shape for each, the badger, fire and crate, three tables with wares to buy, and boxes that stop the walker. | `ambulator_castra_curare(&a, &regio, x, z)` each frame, then `ambulator_castra_locare(&a, index)` |
+| `ambulator_corvi` | A flock of crows over every dungeon entrance and nowhere else, up to 700 units away, so that an entrance is found by looking at the sky. | `ambulator_corvi_curare(&a, &regio, &antra.antra, x, z, puncta)`, `ambulator_corvi_gradui(&a, &mores, x, z, hora, secundae)`, then `ambulator_corvi_locare` |
 | `ambulator_hypogeum` | The whole dungeon game inside the walker: give it keys and time, draw it instead of the world, until it says the player is outside again. | `ambulator_hypogeum_intrare(h, os->semen, player)` |
 | `ambulator_constitutio` | The walker's settings table, with its plugins and edits. | `ambulator_constitutionem_creare(&a, &optiones, piscina, &vitia)` |
 | `ambulator_silva` | The walker's own list of tree species: sizes, seasons, where each one grows. | `ambulator_regio(semen, plaga)` |
@@ -670,13 +729,19 @@ minecart rides, where the cart rolls by itself and you jump: the setting
 `harena.carrus.per` says one in how many, and `-carrus` starts on one. On floor 4, and
 then every few floors (`harena.vorago.per`), you are a hole instead: you
 swallow the things on a table, then the whole room, then a hall with a
-stone golem and the rubble over the stairs; `-vorago` starts there. With `-gigas` you
+stone golem and the rubble over the stairs; `-vorago` starts there. On floor 7, and then every few floors
+(`harena.bellum.per`), you cross a battlefield: an endless stream of enemies
+walks down three lanes, friendly towers shoot at them, and halfway you defend
+a crystal for 30 seconds before the way to the stairs opens; `-bellum` starts
+there. With `-gigas` you
 fight one huge mossy golem instead; it also waits in the boss hall on every
 third floor. A second player can join there too.
 
 Trolls guard the hoist from floor 6: one on floor 6, two on 9, three on 12 and below
 (`harena_hypogeum_trucum`). `-truces 1`, `-truces 2` and `-truces 3` start in a room with
 them; `-hypogeum -solum 9 -cubiculum boss` starts in the hall of a floor.
+Without `-cubiculum`, `-solum N` gives the floor you would find on the way
+down, so `-solum 7` is the battlefield.
 
 | Module | What it is for | Start with |
 |---|---|---|
@@ -684,6 +749,7 @@ them; `-hypogeum -solum 9 -cubiculum boss` starts in the hall of a floor.
 | `harena_pictura` | Draws the room, the figures, sparks and dust. | `harena_pictura_pingere(pictura, index, sp, &pugna, &prior, &mores, &visus, personae, pars, latitudo, altitudo)` |
 | `harena_hypogeum` | The rules of walking a generated floor: rooms, key, gate, hoist, stairs, sleeping creatures, and what two players do together. | `harena_hypogeum_incipere(&h, &pugna, &mores, &incolarum, I, semen)` |
 | `explosio` | Whom a blast reaches and how strongly; hurting them is a second call. | `explosio_tangere(&pugna, x, y, z, 3.5f, 1.0f, tacti)` |
+| `harena_dolia` | The barrels of a floor as rigid bodies: fuse, chain, blast, and a pushed barrel that rolls. | `harena_dolia_creare(piscina)`, once; `harena_hypogeum_dolia_dare` hands it to the floors |
 | `harena_hypogeum_pictura` | Draws a generated floor; walls in front of the player sink. | `harena_picturam_locum_ponere(pictura, harena_hypogeum_locare, hp)` |
 | `harena_saltus` | The rules of a platforming floor: hearts, lanterns to come back to, two players. | `harena_saltus_incipere(&saltus, &pugna, &mores, semen, profunditas, piscina)` |
 | `harena_saltus_campus` | Makes such a floor from a seed and a depth, and proves that it can be finished. | `harena_saltus_campum_generare(semen, profunditas, 0, &campus)` |
@@ -696,6 +762,9 @@ them; `-hypogeum -solum 9 -cubiculum boss` starts in the hall of a floor.
 | `harena_vorago_aula` | The golem hall: thrown boulders feed the hole until the golem fits. | `harena_aula_gradi(&aula, &pugna, &mores, NIHIL, x, z, &devoratio)` |
 | `harena_vorago_campus` | Lays the table and furnishes the room from a seed; the solid shape of every thing. | `harena_vorago_mensam_instruere(res, semen)` |
 | `harena_vorago_pictura` | Draws it: cups, plates, potions, furniture, the shaft, and the camera that moves back from the table. | `harena_vorago_picturam_incipere(p, pictrix, &vorago)` |
+| `harena_bellum` | The rules of a battlefield floor: cross to the crystal, defend it, get to the stairs. | `harena_bellum_incipere(&bellum, &pugna, &mores, semen, profunditas)` |
+| `harena_bellum_campus` | Its map from a seed: lanes, ridges, towers. | `harena_bellum_campum_generare(semen, profunditas, &campus)` |
+| `harena_bellum_pictura` | Draws it: ground, towers and their shots, crystal, barrier, nests. | `harena_bellum_picturam_incipere(p, pictrix, &bellum)` |
 | `harena_lateris_formae` | Shapes that both kinds of side-scrolling floor use: lantern, stairs, tinted stone. | `harena_formam_lucernae(piscina, &forma, VERUM)` |
 | `harena_scriptura` | Writes over the picture: hearts, map, key, golem health, hints, the fade on the stairs. Knows no window. | `harena_scriptura_hypogeum(&s, &h, &pugna, &gigantis)` |
 | `harena_apparatus` | Loads every model the fight games need and builds their pictures, for any game that opens a fight room or dungeon. | `harena_apparatum_struere(&a, piscina, &library, sp, HARENA_LOCUS_HYPOGEUM)` |
