@@ -370,10 +370,18 @@ _sectio_bullae (
     Orbis* w = _orbem(c, "ambulator_bullae");
 
     CREDO_NECESSE(w != NIHIL);
-    CREDO_GRADUS("umeri personam mutant; Y humum non iam");
+    CREDO_GRADUS("umeri personam non iam mutant; Y humum non iam");
     _bullam(w, MODERAMEN_BULLA_UMERUS_DEXTER);
-    CREDO_VERUM(_campus(w, "persona", "lapis"));
+    CREDO_VERUM(_campus(w, "persona", NIHIL));
     _bullam(w, MODERAMEN_BULLA_UMERUS_SINISTER);
+    CREDO_VERUM(_campus(w, "persona", NIHIL));
+    CREDO_GRADUS("persona nominata ponitur; ignota priorem relinquit");
+    CREDO_VERUM(mundus_latus_personam_ponere(&w->a.latus, "lapis"));
+    CREDO_VERUM(_campus(w, "persona", "lapis"));
+    CREDO_FALSUM(mundus_latus_personam_ponere(&w->a.latus, "nemo"));
+    CREDO_VERUM(_campus(w, "persona", "lapis"));
+    CREDO_VERUM(mundus_latus_personam_ponere(&w->a.latus,
+        "mushroom man"));
     CREDO_VERUM(_campus(w, "persona", "mushroom man"));
     /* Y tormentum petit: visu fixo nihil */
     _bullam(w, MODERAMEN_BULLA_SUPERA);
