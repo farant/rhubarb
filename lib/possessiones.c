@@ -156,17 +156,16 @@ _formas_legere (
     }
 }
 
-
-/* linea "I terrenum orbis x z gyrus"; vacua, laesa aut versionis alterius:
- * nullus, et lusor in loco initii incipit */
+/* linea "I terrenum orbis x z gyrus"; vacua, laesa aut versionis
+ * alterius: nullus, et lusor in loco initii incipit */
 interior vacuum
 _locum_legere (
     PossessionesLocus* locus,
                chorda  textus)
 {
-     character  linea[LOCI_MENSURA];
-       integer  versio;
-       integer  n[V];
+     character linea[LOCI_MENSURA];
+       integer versio;
+       integer n[V];
 
     memset(locus, ZEPHYRUM, magnitudo(*locus));
     si (textus.mensura <= ZEPHYRUM || textus.mensura >= LOCI_MENSURA)
@@ -283,9 +282,9 @@ _legere (
     _textum_ponere(p->titulus, POSSESSIONES_TITULUS_MENSURA,
         (constans character*)t.datum, t.mensura);
     _locum_legere(&p->locus, _textus(s, LOCI_TITULUS));
-    artes  = _textus(s, ARTES_TITULUS);
-    arcus  = _textus(s, ARCUS_TITULUS);
-    s->gradus = _numerus(s, GRADUS_TITULUS);
+    artes      = _textus(s, ARTES_TITULUS);
+    arcus      = _textus(s, ARCUS_TITULUS);
+    s->gradus  = _numerus(s, GRADUS_TITULUS);
     si (!_artes_legere(&p->artes, artes, artes_legere))
     {
         s->artes_ignotae = chorda_transcribere(artes, piscina);

@@ -859,11 +859,11 @@ nomen structura {
                       b32  electio_intrat;     /* velum clauditur */
                       b32  electio_lusa;       /* mundus iam ab alia
                                                 * persona calcatus */
-                      s32  electio_ponit;      /* sub velo nigro persona
+                      s32 electio_ponit;      /* sub velo nigro persona
                                                 * ad locum suum it (I)
                                                 * aut ad initium (II);
                                                 * ZEPHYRUM: neutrum */
-                      b32  mundus_communis;    /* mundus hominis: ibi
+                      b32 mundus_communis;    /* mundus hominis: ibi
                                                 * solum locus lusoris
                                                 * servatur */
                       b32 fenestra_clausa;
@@ -6998,7 +6998,8 @@ _locus_valet (
 
 /* saltus sub velo nigro (_saltum_curare): tesserae loci longinqui per
  * quadra struuntur. Fenestra gressus statim moveri non potest: donec
- * tesserae adsunt vetus manet, et persona in cella eius proxima staret */
+ * tesserae adsunt vetus manet, et persona in cella eius proxima
+ * staret */
 interior vacuum
 _positionem_incipere (
                Cursus* cursus,
@@ -7045,7 +7046,7 @@ _positionem_curare (
     redde VERUM;
 }
 
-/* mundus ut initio: oculus, limaces, vita, tabernae. Tempus anni et hora
+/* mundus ut initio: limaces, vita, tabernae. Tempus anni et hora
  * manent */
 interior vacuum
 _mundum_renovare (
@@ -7119,8 +7120,8 @@ _velum_electi_aperire (
     _notare(cursus, "persona intrat");
 }
 
-/* sub velo nigro: servatum aperitur, mundus eius personae incipit; velum
- * aperitur cum persona in loco suo stat */
+/* sub velo nigro: servatum aperitur, mundus eius personae incipit;
+ * velum aperitur cum persona in loco suo stat */
 interior vacuum
 _electum_intrare (
                Cursus* cursus,

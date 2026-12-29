@@ -35,8 +35,8 @@
 #define POSSESSIONES_TITULUS_MENSURA  XXXII
 
 /* additamenta quae aedificatio haec novit. Plagula gradus minoris,
- * antequam aperiatur, iuxta se transcribitur: "VIA.ante-N"; quod si fieri
- * non potuit, possessiones_aperire NIHIL reddit.
+ * antequam aperiatur, iuxta se transcribitur: "VIA.ante-N"; quod si
+ * fieri non potuit, possessiones_aperire NIHIL reddit.
  * I: arcus (possessiones.arcus); II: persona et titulus; III: ictus
  * (ramo suo); IV: locus */
 #define POSSESSIONES_GRADUS  IV
@@ -102,7 +102,8 @@ possessiones_aperire (
           Possessiones* p,
    LudusServatusStatus* status);
 
-/* VERUM: linea artium aut arcus in plagula laesa est aut versionis novioris.
+/* VERUM: linea artium aut arcus in plagula laesa est aut versionis
+ * novioris.
  * Lusor cum arbore nova ludit; linea ipsa in plagula manet, nec artes
  * hoc cursu servantur. Exemplar plagulae iuxta iacet,
  * "VIA.artes-HEX", semel per lineam quamque; quod si fieri non potuit,
