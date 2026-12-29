@@ -35,3 +35,31 @@ is grey. Trees are not part of the height table and are not seen by it.
 For tests by hand through the query port: `specta G I` has positive I looking
 down. Slimes and golems appear only at some distance, so start further away and
 walk up to them.
+
+## 2026-12-29: the weapon made the character run by themselves (found by Fran)
+
+`_bullas_teli` pressed the run button when the stick was "moved", but compared
+the raw s16 reading with 0.5 as if it ran from -1 to 1. A real stick at rest
+never reads exactly 0, so run was always on, and a charge without intent goes
+straight ahead. Scripted sticks read exactly 0, so no test saw it. Two changes:
+
+- `ambulator_visor_currit` wants a quarter of the stick's way (f32: both axes
+  at -32768 overflow s32).
+- While the weapon is out the body is always in `spectat` mode: it moves where
+  the stick says at once, also backwards, instead of the wide arc of a charge,
+  and stands without intent even with run held. The facing follows the way of
+  walking, or the target while shooting and aiming.
+
+Scripted runs should use a small stick value such as 0.02 for "at rest".
+
+## 2026-12-29: big element acorns filled the screen
+
+The flames, ice and lightning are not mainly the burst: they are drawn around
+each flying acorn at up to four times its radius, and skills make the acorn
+0.8 wide. After a burst on a near rock the split acorns pass right by the
+shoulder camera. `ambulator_visor_corpus` limits the DRAWN radius to 0.07 of
+the distance to the eye (a full-size acorn is untouched from about 11 units, a
+plain one from about 3); `ambulator_visor_locare` draws from a copy, so the
+fight and the dungeon keep the real size. Sparks and smoke closer than 3.6
+units shrink and vanish at 1.2 (`ambulator_pugna_picturam_tenuare`). Both
+follow `visor.via`, so nothing changes with the weapon away.

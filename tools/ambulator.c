@@ -1373,8 +1373,6 @@ _bullas_teli (
         | BITUM(UMERUS_DEXTER) | BITUM(CRUX_DEORSUM)
         | BITUM(CRUX_SINISTRA) | BITUM(CRUX_DEXTRA));
     i32 fructus = bullae ^ aliae;
-    f32 x       = lectio->sinister_x;
-    f32 y       = lectio->sinister_y;
 
     si (pressae & BITUM(SUPERA))
     {
@@ -1400,7 +1398,8 @@ _bullas_teli (
             != ZEPHYRUM;
         fructus ^= fructus & BITUM(TRAHENS_DEXTER);
         si (   !cursus->iactus_bulla && !cursus->adductus_bulla
-            && x * x + y * y > 0.5f)
+            && ambulator_visor_currit(lectio->sinister_x,
+                lectio->sinister_y))
         {
             fructus |= BITUM(TRAHENS_DEXTER);
         }
@@ -3172,7 +3171,8 @@ interior vacuum
 _pugnam_locare (
                    Cursus* cursus,
     constans StatuaLocata* locatae,
-                      i32  numerus)
+                      i32  numerus,
+       StereometriaVector  oculus)
 {
     constans AmbulatorPugna* a = &cursus->pugna;
                         i32  k;
@@ -3207,7 +3207,7 @@ _pugnam_locare (
                 * STEREOMETRIA_PI / 180.0f);
     }
     ambulator_visor_locare(cursus->visoris_pictura, &cursus->visor,
-        &a->pugna, cursus->pro.index, a->pars);
+        &a->pugna, cursus->pro.index, oculus, a->pars);
     harena_ictus_locare(cursus->ictuum_pictura, &cursus->ictus,
         &a->pugna, cursus->pro.index, a->pars);
     si (cursus->praeda_pingitur)
@@ -5807,9 +5807,12 @@ _scaenam_implere (
     _partem_finire(cursus, PARS_PARTICULAE);
     si (cursus->pugna_valet && _in_terra(cursus))
     {
+        ambulator_pugna_picturam_tenuare(cursus->pugnae_pictura,
+            scaena->oculus.locus.x, scaena->oculus.locus.y,
+            scaena->oculus.locus.z, cursus->visor.via);
         _pugnam_locare(cursus, scaena->locatae + prima,
             scaena->numerus > prima ? scaena->numerus - prima
-                : ZEPHYRUM);
+                : ZEPHYRUM, scaena->oculus.locus);
     }
     alioquin si (scaena->numerus > prima)
     {

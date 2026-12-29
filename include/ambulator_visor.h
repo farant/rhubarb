@@ -134,6 +134,14 @@ ambulator_visor_gradui (
                              Pugna* pugna,
                                f32  dt);
 
+/* telo prompto baculus sinister (ut in ModeramenLectio, sine zona
+ * mortua) personam currere iubet? Baculus quietus numquam prorsus 0
+ * est */
+b32
+ambulator_visor_currit (
+    s32 dextrorsum,
+    s32 sursum);
+
 /* volat, crescit aut ardet aliquid? */
 b32
 ambulator_visor_vivit (

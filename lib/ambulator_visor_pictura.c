@@ -3,9 +3,13 @@
 #include "ambulator_visor_pictura.h"
 #include "harena_elementa_pictura.h"
 #include "harena_iactus_pictura.h"
+#include <math.h>
 #include <string.h>
 
 #define MAGNA            1.5f      /* area quae late rumpitur */
+/* radius glandis per distantiam ab oculo: aura elementorum quater
+ * latior est */
+#define CORPORIS_PARS    0.07f
 
 /* color mandati: a<<24 | b<<16 | g<<8 | r */
 #define SIGNI_LIMBUS     0xC0100C0A
@@ -28,6 +32,7 @@
 structura AmbulatorVisorPictura {
       HarenaIactusPictura* iactus;
     HarenaElementaPictura* elementa;
+             HarenaIactus  visus;     /* exemplar, corporibus coactis */
 };
 
 AmbulatorVisorPictura*
@@ -153,19 +158,48 @@ ambulator_visor_picturam_gradui (
     }
 }
 
+f32
+ambulator_visor_corpus (
+    f32 corpus,
+    f32 distantia,
+    f32 via)
+{
+    f32 summum = CORPORIS_PARS * distantia;
+
+    redde corpus > summum ? corpus + (summum - corpus) * via : corpus;
+}
+
 vacuum
 ambulator_visor_locare (
       AmbulatorVisorPictura* p,
     constans AmbulatorVisor* v,
              constans Pugna* pugna,
               StatuaLocatae* index,
+         StereometriaVector  oculus,
                         f32  pars)
 {
     f32 mundi = ((f32)pugna->passus - 1.0f + pars) * PUGNA_DT;
+    i32 k;
 
-    harena_iactus_locare(p->iactus, &v->iactus, index, mundi);
+    p->visus = v->iactus;
+    per (k = ZEPHYRUM; k < MISSILIA_MAXIMA; k++)
+    {
+        Missile* m = &p->visus.missilia.volantia[k];
+
+        si (m->adest)
+        {
+            f32 x = m->x - oculus.x;
+            f32 y = m->y - oculus.y;
+            f32 z = m->z - oculus.z;
+
+            m->forma.campi[IACTUS_CORPUS] = ambulator_visor_corpus(
+                m->forma.campi[IACTUS_CORPUS], (f32)sqrt((f64)(x * x
+                    + y * y + z * z)), v->via);
+        }
+    }
+    harena_iactus_locare(p->iactus, &p->visus, index, mundi);
     harena_elementa_locare(p->elementa, &v->elementa, NIHIL,
-        &v->iactus.missilia, pugna, index, mundi, pars);
+        &p->visus.missilia, pugna, index, mundi, pars);
 }
 
 
