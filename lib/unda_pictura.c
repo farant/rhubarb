@@ -10,6 +10,7 @@
 
 #define FORMAE            III
 #define INTERVALLUM       0.6f      /* unitates viae inter glebas */
+#define SECTIO_PICTA      0.25f     /* minor glebas non iacit */
 #define ANTE              1.1f      /* glebae ante undam surgunt */
 #define SURGENDI_TEMPUS   0.10f
 #define MANENDI_TEMPUS    0.09f
@@ -478,6 +479,16 @@ unda_picturam_gradui (
             (vacuum)_glebam_addere(p, u, genus,
                 0.7f * (sors_f32(&p->sors) - 0.5f),
                 ANTE - (u->via - p->via));
+            si (u->sectio > SECTIO_PICTA || u->sectio < -SECTIO_PICTA)
+            {
+                /* foras, a versura aversa */
+                  f32  latus = u->sectio > 0.0f ? -1.0f : 1.0f;
+                Gleba* g     = _glebam_addere(p, u, genus, latus * (1.2f
+                    + 0.5f * sors_f32(&p->sors)), -0.4f);
+
+                g->facies  += latus * 40.0f;
+                g->scala   *= 0.7f + 0.5f * latus * -u->sectio;
+            }
         }
         vivunt = VERUM;
     }
