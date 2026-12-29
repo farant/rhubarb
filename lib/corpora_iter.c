@@ -464,10 +464,10 @@ corpora_iter_quaerere (
                        i32  metarum,
            CorporaOffensio* offensio)
 {
-          Cursus c;
-    CorporaSolum solum;
-  CorporaClivus* clivus;
-             i32 k;
+          Cursus  c;
+    CorporaSolum  solum;
+   CorporaClivus* clivus;
+             i32  k;
 
     si (   !mundus || !iter || !offensio || (metarum && !metae)
         || !_finitus(iter->a) || !_finitus(iter->b)

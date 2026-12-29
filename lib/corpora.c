@@ -1884,10 +1884,10 @@ corpora_clivum_ponere (
             redde FALSUM;
         }
     }
-    m->clivus                = s ? s->clivus : NIHIL;
-    m->caput->solum_adest    = s ? SOLUM_CLIVUS : ZEPHYRUM;
-    m->materiarum            = I;
-    m->materiae[ZEPHYRUM]    = corpora_materia_ordinaria();
+    m->clivus              = s ? s->clivus : NIHIL;
+    m->caput->solum_adest  = s ? SOLUM_CLIVUS : ZEPHYRUM;
+    m->materiarum          = I;
+    m->materiae[ZEPHYRUM]  = corpora_materia_ordinaria();
     si (s && s->materiae)
     {
         m->materiarum = s->materiarum;
@@ -2069,15 +2069,15 @@ _solum_formae_renovare (
          constans CorporaSoliPunctum* p = &t->puncta[i];
                       CorporaIunctio* j;
 
-        n = i < t->planorum ? t->planorum - i : I;
-        solum = &m->caput->solum.materia;
+        n      = i < t->planorum ? t->planorum - i : I;
+        solum  = &m->caput->solum.materia;
         si (p->pars == CORPORA_SOLI_CLIVUS)
         {
             /* contigua eiusdem normalis et superficiei */
-            dum (i + n < t->punctorum && p[n].genus == p->genus
-                && p[n].normalis.x == p->normalis.x
-                && p[n].normalis.y == p->normalis.y
-                && p[n].normalis.z == p->normalis.z)
+            dum (   i + n < t->punctorum && p[n].genus == p->genus
+                 && p[n].normalis.x == p->normalis.x
+                 && p[n].normalis.y == p->normalis.y
+                 && p[n].normalis.z == p->normalis.z)
             {
                 n++;
             }
@@ -2179,7 +2179,7 @@ _solum_renovare (
                       f32  altitudo  = m->caput->solum.solum.altitudo;
                       b32  clivus    = m->caput->solum_adest
                           == SOLUM_CLIVUS;
-                      i32  i;
+                      i32 i;
 
     per (i = ZEPHYRUM; i < m->caput->corporum_summa; i++)
     {
@@ -2225,7 +2225,7 @@ _solum_renovare (
                 }
             }
             alioquin si (m->formae[f].capsa.imum.y - descensus
-                <= altitudo)
+                         <= altitudo)
             {
                 forma = _forma(m, &m->formae[f]);
                 mundi = _situs_formae(&situs, &m->formae[f]);
@@ -3278,5 +3278,6 @@ CorporaClivus*
 corpora_clivum_legere (
     constans CorporaMundus* m)
 {
-    redde m && m->caput->solum_adest == SOLUM_CLIVUS ? m->clivus : NIHIL;
+    redde m
+        && m->caput->solum_adest == SOLUM_CLIVUS ? m->clivus : NIHIL;
 }

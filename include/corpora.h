@@ -123,14 +123,14 @@ nomen structura {
                f32 accretio_maxima;     /* radii, per secundam */
 } CorporaSoliMores;
 
-/* solum inaequale: aut hoc aut planum. Genera superficiei (corpora_clivus.h)
- * materias nominant; genus ultra seriem: materia prima. Densitas
- * neglegitur */
+/* solum inaequale: aut hoc aut planum. Genera superficiei
+ * (corpora_clivus.h) materias nominant; genus ultra seriem: materia
+ * prima. Densitas neglegitur */
 nomen structura {
-             CorporaClivus* clivus;       /* vocantis: mundo vivat */
+              CorporaClivus* clivus;       /* vocantis: mundo vivat */
     constans CorporaMateria* materiae;    /* copiantur; NIHIL: una
                                            * ordinaria */
-                        i32 materiarum;   /* ad CORPORA_CLIVI_MATERIAE */
+                        i32 materiarum;   /* CORPORA_CLIVI_MATERIAE */
 } CorporaCliviMores;
 
 #define CORPORA_CLIVI_MATERIAE  XVI
@@ -139,7 +139,7 @@ nomen structura {
 nomen enumeratio {
     CORPORA_FORAMEN_LICET = ZEPHYRUM,
     CORPORA_FORAMEN_SINE_SOLO,
-    CORPORA_FORAMEN_IN_CLIVO        /* ora rotunda solum planum poscit */
+    CORPORA_FORAMEN_IN_CLIVO        /* ora solum planum poscit */
 } CorporaForaminisCausa;
 
 /* gradus ultimus et status praesens */

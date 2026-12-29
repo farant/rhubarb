@@ -86,13 +86,13 @@ _altitudo_terrae (
        s32  x,
        s32  z)
 {
-    constans Terra* t  = (constans Terra*)datum;
-               f32  fx = (f32)x;
-               f32  fz = (f32)z;
+    constans Terra* t   = (constans Terra*)datum;
+               f32  f_x  = (f32)x;
+               f32  f_z  = (f32)z;
 
-    redde t->a * fx + t->b * fz + t->fluctus * _ruga(x, z)
-        + t->vallis * (fx * fx + fz * fz)
-        - t->iugum * (fx < 0.0f ? -fx : fx);
+    redde t->a * f_x + t->b * f_z + t->fluctus * _ruga(x, z)
+        + t->vallis * (f_x * f_x + f_z * f_z)
+        - t->iugum * (f_x < 0.0f ? -f_x : f_x);
 }
 
 interior CorporaClivus*
@@ -130,10 +130,10 @@ _aperire (
          f32  frictio,
          i32  tesserae)
 {
-     CorporaCapacitas c        = corpora_capacitas_ordinaria();
+       CorporaCapacitas c        = corpora_capacitas_ordinaria();
       CorporaCliviMores mores;
-       CorporaSoliMores soli   = corpora_solum_ordinarium();
-       CorporaMateria materia  = corpora_materia_ordinaria();
+       CorporaSoliMores soli     = corpora_solum_ordinarium();
+         CorporaMateria materia  = corpora_materia_ordinaria();
 
     memset(t, ZEPHYRUM, magnitudo(*t));
     c.corpora  = CXXVIII;
@@ -173,7 +173,7 @@ _addere (
        CorporaForma  forma,
                 f32  frictio)
 {
-    CorporaMateria m = corpora_materia_ordinaria();
+      CorporaMateria m = corpora_materia_ordinaria();
     CorporaManubrium c = corpora_addere(t->mundus, CORPORA_MOBILE,
         &situs);
 
@@ -217,22 +217,22 @@ _versio (
     StereometriaQuaternio q;
                       f32 l;
 
-    q.x  = sors_f32(s) - 0.5f;
-    q.y  = sors_f32(s) - 0.5f;
-    q.z  = sors_f32(s) - 0.5f;
-    q.w  = sors_f32(s) - 0.5f;
+    q.x = sors_f32(s) - 0.5f;
+    q.y = sors_f32(s) - 0.5f;
+    q.z = sors_f32(s) - 0.5f;
+    q.w = sors_f32(s) - 0.5f;
     l    = (f32)sqrt((f64)(q.x * q.x + q.y * q.y + q.z * q.z
         + q.w * q.w)) + 1.0e-6f;
-    q.x  /= l;
-    q.y  /= l;
-    q.z  /= l;
-    q.w  /= l;
+    q.x /= l;
+    q.y /= l;
+    q.z /= l;
+    q.w /= l;
     si (q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w < 0.995f)
     {
-        q.x  = 0.0f;
-        q.y  = 0.0f;
-        q.z  = 0.0f;
-        q.w  = 1.0f;
+        q.x = 0.0f;
+        q.y = 0.0f;
+        q.z = 0.0f;
+        q.w = 1.0f;
     }
     redde q;
 }
@@ -248,15 +248,15 @@ _sectio_reticulum (
 {
                Piscina* p     = piscina_generare_dynamicum("reticulum",
                    1048576u);
-                 Terra  terra = _terra();
-         CorporaClivus* a;
-         CorporaClivus* b;
-    CorporaClivusTabula t;
-                   s16  numeri[XII];
-                    i8  genera[VI];
-     StereometriaVector n;
-                  Sors  s;
-                   i32  k;
+                  Terra  terra = _terra();
+          CorporaClivus* a;
+          CorporaClivus* b;
+    CorporaClivusTabula  t;
+                    s16  numeri[XII];
+                     i8  genera[VI];
+     StereometriaVector  n;
+                   Sors  s;
+                    i32  k;
 
     (vacuum)contextus;
     /* planum inclinatum: ubique idem, etiam in negativis */
@@ -349,14 +349,14 @@ _sub_superficie (
     constans CorporaConvexum* k,
        constans CorporaSitus* situs)
 {
-          CorporaForma f = corpora_forma_convexum(k);
-          CorporaCapsa capsa;
-                   f64 pessima = -1.0e9;
-                   s32 x;
-                   s32 z;
-                   s32 x1;
-                   s32 z1;
-                   i32 i;
+               CorporaForma f = corpora_forma_convexum(k);
+               CorporaCapsa capsa;
+                        f64 pessima = -1.0e9;
+                        s32 x;
+                        s32 z;
+                        s32 x1;
+                        s32 z1;
+                        i32 i;
     hic_manens constans f32 PARTES = 0.125f;
 
     capsa = corpora_forma_capsa(&f, situs, 0.0f);
@@ -371,8 +371,8 @@ _sub_superficie (
             - (f64)p.y) * (f64)n.y;
         pessima  = d > pessima ? d : pessima;
     }
-    x1  = (s32)ceil((f64)(capsa.summum.x / (latus * PARTES)));
-    z1  = (s32)ceil((f64)(capsa.summum.z / (latus * PARTES)));
+    x1 = (s32)ceil((f64)(capsa.summum.x / (latus * PARTES)));
+    z1 = (s32)ceil((f64)(capsa.summum.z / (latus * PARTES)));
     per (z = (s32)floor((f64)(capsa.imum.z / (latus * PARTES)));
         z <= z1; z++)
     {
@@ -410,16 +410,16 @@ _sectio_iudex (
             Terra  terra  = _terra();
     CorporaClivus* c;
              Sors  s;
-              i32  manent = ZEPHYRUM;
-              i32  ficta  = ZEPHYRUM;
-              i32  omissa = ZEPHYRUM;
-              i32  tangentia = ZEPHYRUM;
-              f64  pessima = 0.0;
+              i32  manent     = ZEPHYRUM;
+              i32  ficta      = ZEPHYRUM;
+              i32  omissa     = ZEPHYRUM;
+              i32  tangentia  = ZEPHYRUM;
+              f64  pessima    = 0.0;
               i32  i;
 
     (vacuum)contextus;
-    terra.fluctus = 1.2f;
-    c = _clivum(p, &terra, 1.0f, ZEPHYRUM);
+    terra.fluctus  = 1.2f;
+    c              = _clivum(p, &terra, 1.0f, ZEPHYRUM);
     CREDO_NECESSE (c != NIHIL);
     sors_seminare(&s, SEMEN, ZEPHYRUM);
     per (i = ZEPHYRUM; i < FORTUITA; i++)
@@ -429,10 +429,10 @@ _sectio_iudex (
              CorporaSitus situs;
         CorporaSoliTactus t;
                       f64 iudicium;
-                      f32 x  = 0.15f + sors_f32(&s) * 0.9f;
-                      f32 y  = 0.15f + sors_f32(&s) * 0.9f;
-                      f32 z  = 0.15f + sors_f32(&s) * 0.9f;
-                      f32 maxima = -1.0f;
+                      f32 x       = 0.15f + sors_f32(&s) * 0.9f;
+                      f32 y       = 0.15f + sors_f32(&s) * 0.9f;
+                      f32 z       = 0.15f + sors_f32(&s) * 0.9f;
+                      f32 maxima  = -1.0f;
                       i32 n;
 
         si (i % II)
@@ -448,7 +448,7 @@ _sectio_iudex (
         situs.positio.x  = (sors_f32(&s) - 0.5f) * 20.0f;
         situs.positio.z  = (sors_f32(&s) - 0.5f) * 20.0f;
         situs.positio.y  = 0.1f + sors_f32(&s) * 1.2f;
-        iudicium = _sub_superficie(c, 1.0f, &k, &situs);
+        iudicium         = _sub_superficie(c, 1.0f, &k, &situs);
         corpora_clivus_quaerere(c, &f, &situs, NIHIL, 0.0f, &t);
         per (n = ZEPHYRUM; n < t.punctorum; n++)
         {
@@ -529,8 +529,9 @@ _sectio_planum (
     _aperire(&b, &terra, 0.37f, 0.6f, ZEPHYRUM);
     per (k = ZEPHYRUM; k < VIII; k++)
     {
-        Theatrum* t = k < IV ? &a : &b;
-        CorporaSitus s = _situs(_v(0.11f, 1.2f, (f32)(k % IV) * 4.0f));
+            Theatrum* t = k < IV ? &a : &b;
+        CorporaSitus  s = _situs(_v(0.11f, 1.2f, (f32)(k
+            % IV) * 4.0f));
 
         s.versio = stereometria_quaternio_ex_axe(_v(0.3f, 0.8f,
             0.5196152f), 0.4f);
@@ -577,12 +578,12 @@ _labi (
                 f32 l = (f32)sqrt((f64)(1.0f + tangens * tangens));
                 i32 i;
 
-    terra.a  = obliquus ? tangens * 0.6f * 0.8f : tangens * 0.8f;
-    terra.b  = obliquus ? tangens * 0.8f * 0.8f : 0.0f;
+    terra.a = obliquus ? tangens * 0.6f * 0.8f : tangens * 0.8f;
+    terra.b = obliquus ? tangens * 0.8f * 0.8f : 0.0f;
     _aperire(&t, &terra, 0.8f, frictio, ZEPHYRUM);
     corpora_convexum_capsa(_v(0.6f, 0.25f, 0.5f), &k);
-    n  = _v(-terra.a / 0.8f / l, 1.0f / l, -terra.b / 0.8f / l);
-    s  = _situs(stereometria_scalare(n, 0.25f));
+    n = _v(-terra.a / 0.8f / l, 1.0f / l, -terra.b / 0.8f / l);
+    s = _situs(stereometria_scalare(n, 0.25f));
     /* a sursum ad normalem */
     s.versio = stereometria_quaternio_ex_axe(stereometria_normalizare(
         stereometria_crux(_v(0.0f, 1.0f, 0.0f), n)),
@@ -632,8 +633,8 @@ _sectio_commissurae (
                  Terra terra = _terra();
     StereometriaVector p;
     StereometriaVector v;
-                   f32 maxima = 0.0f;
-                   f32 altum = 0.0f;
+                   f32 maxima  = 0.0f;
+                   f32 altum   = 0.0f;
                    i32 i;
 
     (vacuum)contextus;
@@ -667,8 +668,8 @@ _sectio_commissurae (
     CREDO_VERUM (p.x > 85.0f);
     _claudere(&t);
     /* clivus obliquus: recta deorsum, v^2 = 2 g h / 1.4 */
-    terra.a  = 0.06f;
-    terra.b  = 0.11f;
+    terra.a = 0.06f;
+    terra.b = 0.11f;
     _aperire(&t, &terra, 0.5f, 0.6f, ZEPHYRUM);
     p = stereometria_normalizare(_v(-0.12f, 1.0f, -0.22f));
     t.corpora[ZEPHYRUM] = _addere(&t, _situs(stereometria_scalare(p,
@@ -740,9 +741,9 @@ _vallem_aperire (
     Theatrum* t,
        Terra* terra)
 {
-    *terra           = _terra();
-    terra->vallis    = 0.05f;
-    terra->fluctus   = 0.3f;
+    *terra          = _terra();
+    terra->vallis   = 0.05f;
+    terra->fluctus  = 0.3f;
     _aperire(t, terra, 0.7f, 0.6f, ZEPHYRUM);
 }
 
@@ -936,10 +937,11 @@ _sectio_celeres (
                 f = corpora_forma_capsula(_v(0.0f, -0.2f, 0.0f),
                     _v(0.0f, 0.2f, 0.0f), 0.08f);
             }
-            v.x           = sors_f32(&s) - 0.5f;
-            v.y           = -sors_f32(&s) * 0.9f - 0.05f;
-            v.z           = sors_f32(&s) - 0.5f;
-            v             = stereometria_scalare(stereometria_normalizare(v),
+            v.x = sors_f32(&s) - 0.5f;
+            v.y = -sors_f32(&s) * 0.9f - 0.05f;
+            v.z = sors_f32(&s) - 0.5f;
+            v             =
+                stereometria_scalare(stereometria_normalizare(v),
                 celeritas);
             t.corpora[k]  = _addere(&t, situs, f, 0.6f);
             CREDO_VERUM (corpora_velocitatem_ponere(t.mundus,
@@ -1001,8 +1003,8 @@ _sectio_iter (
          Theatrum t;
             Terra terra = _terra();
              Sors s;
-              i32 tangunt = ZEPHYRUM;
-              i32 mala = ZEPHYRUM;
+              i32 tangunt  = ZEPHYRUM;
+              i32 mala     = ZEPHYRUM;
               i32 i;
 
     (vacuum)contextus;
@@ -1015,17 +1017,17 @@ _sectio_iter (
         StereometriaVector d;
            CorporaOffensio o;
                CorporaIter iter;
-                       f32 radius = 0.05f + sors_f32(&s) * 0.3f;
-                       f32 iudicium = 2.0f;
+                       f32 radius    = 0.05f + sors_f32(&s) * 0.3f;
+                       f32 iudicium  = 2.0f;
                        b32 tangit;
                        i32 k;
 
-        a.x  = sors_f32(&s) * 10.0f;
-        a.z  = sors_f32(&s) * 10.0f;
-        a.y  = 1.5f + sors_f32(&s) * 2.0f;
-        d.x  = (sors_f32(&s) - 0.5f) * 16.0f;
-        d.z  = (sors_f32(&s) - 0.5f) * 16.0f;
-        d.y  = -sors_f32(&s) * 4.0f;
+        a.x = sors_f32(&s) * 10.0f;
+        a.z = sors_f32(&s) * 10.0f;
+        a.y = 1.5f + sors_f32(&s) * 2.0f;
+        d.x = (sors_f32(&s) - 0.5f) * 16.0f;
+        d.z = (sors_f32(&s) - 0.5f) * 16.0f;
+        d.y = -sors_f32(&s) * 4.0f;
         memset(&iter, ZEPHYRUM, magnitudo(iter));
         iter.a       = a;
         iter.b       = stereometria_addere(a, d);
@@ -1037,7 +1039,7 @@ _sectio_iter (
              CorporaForma f = corpora_forma_sphaera(
                  stereometria_addere(a, stereometria_scalare(d, (f32)k
                  / 2000.0f)), radius);
-             CorporaSitus nullus = corpora_situs_identitas();
+                 CorporaSitus nullus = corpora_situs_identitas();
             CorporaSoliTactus x;
 
             si (   corpora_clivus_quaerere(t.clivus, &f, &nullus, NIHIL,
@@ -1097,14 +1099,14 @@ interior vacuum
 _sectio_status (
     CredoContextus* contextus)
 {
-          Theatrum t;
-          Theatrum u;
-             Terra terra;
+          Theatrum  t;
+          Theatrum  u;
+             Terra  terra;
      CorporaMundus* nudus;
-           vacuum* status;
-    memoriae_index octeti;
-               i32 digestum;
-               i32 i;
+            vacuum* status;
+    memoriae_index  octeti;
+               i32  digestum;
+               i32  i;
 
     (vacuum)contextus;
     _vallem_aperire(&t, &terra);
@@ -1113,8 +1115,8 @@ _sectio_status (
     {
         corpora_gradi(t.mundus, NIHIL);
     }
-    octeti  = corpora_status_magnitudo(t.mundus);
-    status  = piscina_allocare(t.piscina, octeti);
+    octeti = corpora_status_magnitudo(t.mundus);
+    status = piscina_allocare(t.piscina, octeti);
     CREDO_NECESSE (status != NIHIL);
     CREDO_VERUM (corpora_servare(t.mundus, status, octeti));
     per (i = ZEPHYRUM; i < CC; i++)
@@ -1159,8 +1161,8 @@ _sectio_regulae (
     CredoContextus* contextus)
 {
              Theatrum t;
-                Terra terra = _terra();
-     CorporaSoliMores soli  = corpora_solum_ordinarium();
+                Terra terra  = _terra();
+     CorporaSoliMores soli   = corpora_solum_ordinarium();
     CorporaCliviMores mores;
   CorporaClivusTabula tabula;
        CorporaMateria materiae[II];
@@ -1200,11 +1202,11 @@ _sectio_regulae (
     mores.clivus     = corpora_clivus_tabulae(t.piscina, -32.0f, -32.0f,
         1.0f, &tabula);
     CREDO_NECESSE (mores.clivus != NIHIL);
-    materiae[ZEPHYRUM]    = corpora_materia_ordinaria();
-    materiae[I]           = materiae[ZEPHYRUM];
-    materiae[I].frictio   = 0.02f;
-    mores.materiae        = materiae;
-    mores.materiarum      = II;
+    materiae[ZEPHYRUM]   = corpora_materia_ordinaria();
+    materiae[I]          = materiae[ZEPHYRUM];
+    materiae[I].frictio  = 0.02f;
+    mores.materiae       = materiae;
+    mores.materiarum     = II;
     CREDO_FALSUM (corpora_clivum_ponere(t.mundus, &mores));
     CREDO_VERUM (corpora_solum_ponere(t.mundus, NIHIL));
     CREDO_VERUM (corpora_clivum_ponere(t.mundus, &mores));
@@ -1217,8 +1219,8 @@ _sectio_regulae (
             _v(0.0f, -2.0f, 5.0f), _v(0.0f, 0.0f, 0.0f)));
     }
     {
-        b32 aspera  = FALSUM;
-        b32 glacies = FALSUM;
+        b32 aspera   = FALSUM;
+        b32 glacies  = FALSUM;
         i32 g;
 
         per (g = ZEPHYRUM; g < CXX; g++)

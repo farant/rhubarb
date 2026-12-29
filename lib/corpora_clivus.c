@@ -71,8 +71,8 @@ nomen structura {
                          f32  margo;
                          f32  praevisum;   /* metra: situs per motum
                                             * translatus; ZEPHYRUM */
-                         i32  numerus;
-          CorporaSoliPunctum  puncta[CANDIDATA_MAXIMA];
+                         i32 numerus;
+          CorporaSoliPunctum puncta[CANDIDATA_MAXIMA];
 } Collectio;
 
 
@@ -97,10 +97,11 @@ _implere (
               s32  ordo)
 {
     constans CorporaClivusFons* f = &c->fons;
-                           s32  x = columna * (s32)CORPORA_CLIVI_TESSERA;
-                           s32  z = ordo * (s32)CORPORA_CLIVI_TESSERA;
-                           s32  i;
-                           s32  j;
+                           s32  x =
+                               columna * (s32)CORPORA_CLIVI_TESSERA;
+                           s32 z = ordo * (s32)CORPORA_CLIVI_TESSERA;
+                           s32 i;
+                           s32 j;
 
     t->columna  = columna;
     t->ordo     = ordo;
@@ -115,8 +116,8 @@ _implere (
             /* fons pravus corpora non perdit */
             h = h >= -FINITUM && h <= FINITUM ? h : 0.0f;
             t->altitudines[j * (s32)NODI_TESSERAE + i] = h;
-            t->imum    = h < t->imum ? h : t->imum;
-            t->summum  = h > t->summum ? h : t->summum;
+            t->imum = h < t->imum ? h : t->imum;
+            t->summum = h > t->summum ? h : t->summum;
         }
     }
     per (j = ZEPHYRUM; j < (s32)CORPORA_CLIVI_TESSERA; j++)
@@ -136,7 +137,7 @@ _tessera (
               s32  columna,
               s32  ordo)
 {
-    Tessera* t      = &c->tesserae[c->ultima];
+    Tessera* t        = &c->tesserae[c->ultima];
         i32  antiqua  = ZEPHYRUM;
         i32  i;
 
@@ -157,7 +158,7 @@ _tessera (
     per (i = ZEPHYRUM; i < c->tesserarum; i++)
     {
         t = &c->tesserae[i];
-        si (t->usus != ZEPHYRUM && t->columna == columna
+        si (   t->usus != ZEPHYRUM && t->columna == columna
             && t->ordo == ordo)
         {
             t->usus    = c->tempus;
@@ -181,13 +182,13 @@ _cellam_legere (
               s32  z,
               f32* h)
 {
-                 s32  tx    = _tessera_nodi(x);
-                 s32  tz    = _tessera_nodi(z);
-    constans Tessera* t     = _tessera(c, tx, tz);
+                 s32  t_x  = _tessera_nodi(x);
+                 s32  t_z  = _tessera_nodi(z);
+    constans Tessera* t   = _tessera(c, t_x, t_z);
         constans f32* p;
 
-    x -= tx * (s32)CORPORA_CLIVI_TESSERA;
-    z -= tz * (s32)CORPORA_CLIVI_TESSERA;
+    x            -= t_x * (s32)CORPORA_CLIVI_TESSERA;
+    z            -= t_z * (s32)CORPORA_CLIVI_TESSERA;
     p            = &t->altitudines[z * (s32)NODI_TESSERAE + x];
     h[ZEPHYRUM]  = p[ZEPHYRUM];
     h[I]         = p[I];
@@ -259,7 +260,8 @@ _triangulum (
 {
     StereometriaVector a = _locus_nodi(c, x, z, h[ZEPHYRUM]);
     StereometriaVector b = _locus_nodi(c, x + (s32)I, z, h[I]);
-    StereometriaVector k = _locus_nodi(c, x + (s32)I, z + (s32)I, h[II]);
+    StereometriaVector k = _locus_nodi(c, x + (s32)I, z + (s32)I,
+        h[II]);
     StereometriaVector d = _locus_nodi(c, x, z + (s32)I, h[III]);
                    f32 l = c->fons.latus;
 
@@ -352,18 +354,20 @@ _sub_puncto (
                    f32  z,
             Triangulum* t)
 {
-    s32 cx = _cella(c->fons.x, c->fons.latus, x);
-    s32 cz = _cella(c->fons.z, c->fons.latus, z);
+    s32 c_x = _cella(c->fons.x, c->fons.latus, x);
+    s32 c_z = _cella(c->fons.z, c->fons.latus, z);
     f32 h[IV];
     f32 u;
     f32 v;
     b32 prima;
 
-    _cellam_legere(c, cx, cz, h);
-    u      = (x - (c->fons.x + (f32)cx * c->fons.latus)) / c->fons.latus;
-    v      = (z - (c->fons.z + (f32)cz * c->fons.latus)) / c->fons.latus;
-    prima  = _diagonalis(h) ? u >= v : u + v <= 1.0f;
-    _triangulum(c, cx, cz, h, prima ? ZEPHYRUM : I, t);
+    _cellam_legere(c, c_x, c_z, h);
+    u = (x - (c->fons.x + (f32)c_x * c->fons.latus))
+        / c->fons.latus;
+    v = (z - (c->fons.z + (f32)c_z * c->fons.latus))
+        / c->fons.latus;
+    prima = _diagonalis(h) ? u >= v : u + v <= 1.0f;
+    _triangulum(c, c_x, c_z, h, prima ? ZEPHYRUM : I, t);
 }
 
 
@@ -410,7 +414,7 @@ _colligere (
             && (c->praevisum > 0.0f || _productum(c->puncta[i].normalis,
             normalis) > NORMALIS_EADEM))
         {
-            si (c->praevisum > 0.0f
+            si (   c->praevisum > 0.0f
                 || c->puncta[i].profunditas >= profunditas)
             {
                 redde;
@@ -455,15 +459,15 @@ _in_triangulo (
 {
     StereometriaVector q = _secundum(p, t->n, -s);
     /* in plano xz: normalis numquam iacet */
-    f32 ax  = t->v[I].x - t->v[ZEPHYRUM].x;
-    f32 az  = t->v[I].z - t->v[ZEPHYRUM].z;
-    f32 bx  = t->v[II].x - t->v[ZEPHYRUM].x;
-    f32 bz  = t->v[II].z - t->v[ZEPHYRUM].z;
-    f32 px  = q.x - t->v[ZEPHYRUM].x;
-    f32 pz  = q.z - t->v[ZEPHYRUM].z;
-    f32 d   = ax * bz - az * bx;
-    f32 u   = (px * bz - pz * bx) / d;
-    f32 v   = (ax * pz - az * px) / d;
+    f32 a_x  = t->v[I].x - t->v[ZEPHYRUM].x;
+    f32 a_z  = t->v[I].z - t->v[ZEPHYRUM].z;
+    f32 b_x  = t->v[II].x - t->v[ZEPHYRUM].x;
+    f32 b_z  = t->v[II].z - t->v[ZEPHYRUM].z;
+    f32 p_x  = q.x - t->v[ZEPHYRUM].x;
+    f32 p_z  = q.z - t->v[ZEPHYRUM].z;
+    f32 d   = a_x * b_z - a_z * b_x;
+    f32 u   = (p_x * b_z - p_z * b_x) / d;
+    f32 v   = (a_x * p_z - a_z * p_x) / d;
 
     redde u >= -LAXITAS_TRIANGULI && v >= -LAXITAS_TRIANGULI
         && u + v <= 1.0f + LAXITAS_TRIANGULI;
@@ -576,28 +580,28 @@ _cacumen_legere (
     hic_manens constans s32 ANGULI[IV][II] = {
         { 0, 0 }, { -1, 0 }, { -1, -1 }, { 0, -1 }
     };
-    StereometriaVector summa = _vector(0.0f, 0.0f, 0.0f);
-                   b32 eminet = FALSUM;
+    StereometriaVector summa   = _vector(0.0f, 0.0f, 0.0f);
+                   b32 eminet  = FALSUM;
                    i32 i;
 
     k->locus      = _locus_nodi(c, x, z, _nodus(c, x, z));
     k->vicinorum  = ZEPHYRUM;
     per (i = ZEPHYRUM; i < IV; i++)
     {
-        s32 nx = x + CRUX[i][ZEPHYRUM];
-        s32 nz = z + CRUX[i][I];
+        s32 n_x = x + CRUX[i][ZEPHYRUM];
+        s32 n_z = z + CRUX[i][I];
 
-        k->vicini[k->vicinorum++] = _locus_nodi(c, nx, nz,
-            _nodus(c, nx, nz));
+        k->vicini[k->vicinorum++] = _locus_nodi(c, n_x, n_z,
+            _nodus(c, n_x, n_z));
     }
     per (i = ZEPHYRUM; i < IV; i++)
     {
-        s32 cx  = x + ANGULI[i][ZEPHYRUM];
-        s32 cz  = z + ANGULI[i][I];
+        s32 c_x = x + ANGULI[i][ZEPHYRUM];
+        s32 c_z = z + ANGULI[i][I];
         b32 ac;
         f32 h[IV];
 
-        _cellam_legere(c, cx, cz, h);
+        _cellam_legere(c, c_x, c_z, h);
         ac = _diagonalis(h);
         /* diagonalis per hunc nodum transit? */
         si (ac == (i == ZEPHYRUM || i == II))
@@ -607,8 +611,8 @@ _cacumen_legere (
 
             /* oppositus: a-c aut b-d */
             k->vicini[k->vicinorum++] = _locus_nodi(c,
-                cx + (longe == I || longe == II ? (s32)I : ZEPHYRUM),
-                cz + (longe >= II ? (s32)I : ZEPHYRUM), h[longe]);
+                c_x + (longe == I || longe == II ? (s32)I : ZEPHYRUM),
+                c_z + (longe >= II ? (s32)I : ZEPHYRUM), h[longe]);
         }
     }
     per (i = ZEPHYRUM; i < k->vicinorum; i++)
@@ -675,8 +679,9 @@ _pars_segmenti (
     StereometriaVector e,
     StereometriaVector p)
 {
-    f32 ee = _productum(e, e);
-    f32 t  = ee > 0.0f ? _productum(_subtrahere(p, a), e) / ee : 0.0f;
+    f32 e_e  = _productum(e, e);
+    f32 t   = e_e > 0.0f ? _productum(_subtrahere(p, a), e) / e_e
+        : 0.0f;
 
     redde t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
 }
@@ -720,8 +725,8 @@ _sphaera (
             VESTIGIUM_FACIEI + caput);
         redde;
     }
-    longe  = radius + _procul(c);
-    limen  = p.y - longe;
+    longe = radius + _procul(c);
+    limen = p.y - longe;
     r      = _cellae(k, p.x - longe, p.z - longe, p.x + longe,
         p.z + longe);
     per (z = r.z0; z <= r.z1; z++)
@@ -809,20 +814,20 @@ _inter_costas (
                    f32* s,
                    f32* t)
 {
-    StereometriaVector w      = _subtrahere(a, q);
-                   f32 ee     = _productum(e, e);
-                   f32 eg     = _productum(e, g);
-                   f32 gg     = _productum(g, g);
-                   f32 ew     = _productum(e, w);
-                   f32 gw     = _productum(g, w);
-                   f32 area   = ee * gg - eg * eg;
+    StereometriaVector w     = _subtrahere(a, q);
+                   f32 e_e    = _productum(e, e);
+                   f32 e_g    = _productum(e, g);
+                   f32 g_g    = _productum(g, g);
+                   f32 e_w    = _productum(e, w);
+                   f32 g_w    = _productum(g, w);
+                   f32 area  = e_e * g_g - e_g * e_g;
 
-    si (!(area > 1.0e-6f * ee * gg))
+    si (!(area > 1.0e-6f * e_e * g_g))
     {
         redde FALSUM;
     }
-    *s  = (eg * gw - gg * ew) / area;
-    *t  = (ee * gw - eg * ew) / area;
+    *s = (e_g * g_w - g_g * e_w) / area;
+    *t = (e_e * g_w - e_g * e_w) / area;
     redde *s >= 0.0f && *s <= 1.0f && *t >= 0.0f && *t <= 1.0f;
 }
 
@@ -876,7 +881,8 @@ _latus_capsulae (
             per (i = ZEPHYRUM; i < III; i++)
             {
                 si (   !_costam_legere(k, x, z, i, limen, &costa)
-                    || !_inter_costas(a, e, costa.a, _subtrahere(costa.b,
+                    || !_inter_costas(a, e, costa.a,
+                    _subtrahere(costa.b,
                         costa.a), &s, &t))
                 {
                     perge;
@@ -886,8 +892,8 @@ _latus_capsulae (
                 {
                     perge;
                 }
-                p  = _secundum(a, e, s);
-                d  = _productum(n, _subtrahere(p, costa.a));
+                p = _secundum(a, e, s);
+                d = _productum(n, _subtrahere(p, costa.a));
                 _colligere(c, _secundum(p, n, -radius), n, radius - d,
                     VESTIGIUM_COSTAE + (_vestigium_nodi(x, z) << II)
                     + i);
@@ -897,10 +903,10 @@ _latus_capsulae (
             {
                 perge;
             }
-            s  = _pars_segmenti(a, e, cacumen.locus);
-            p  = _secundum(a, e, s);
-            n  = _subtrahere(p, cacumen.locus);
-            d  = (f32)sqrt((f64)_productum(n, n));
+            s = _pars_segmenti(a, e, cacumen.locus);
+            p = _secundum(a, e, s);
+            n = _subtrahere(p, cacumen.locus);
+            d = (f32)sqrt((f64)_productum(n, n));
             si (!(s > 0.0f) || !(s < 1.0f) || !(d > 1.0e-6f))
             {
                 perge;
@@ -923,10 +929,10 @@ _latus_capsulae (
 /* costa soli capsam (longe auctam) attingit? */
 interior b32
 _costa_prope (
-       constans Costa* k,
-    StereometriaVector imum,
-    StereometriaVector summum,
-                   f32 longe)
+        constans Costa* k,
+    StereometriaVector  imum,
+    StereometriaVector  summum,
+                   f32  longe)
 {
     redde (k->a.x < k->b.x ? k->a.x : k->b.x) <= summum.x + longe
         && (k->a.x > k->b.x ? k->a.x : k->b.x) >= imum.x - longe
@@ -964,17 +970,17 @@ nomen structura {
  * tollendum sit donec medium eius exeat */
 interior vacuum
 _mergere (
-                Mersum* m,
-                   i32  facierum,
+                         Mersum* m,
+                            i32  facierum,
     constans StereometriaVector* normales,
-          constans f32* distantiae,
-    StereometriaVector  a,
-    StereometriaVector  e,
-    StereometriaVector  n)
+                   constans f32* distantiae,
+             StereometriaVector  a,
+             StereometriaVector  e,
+             StereometriaVector  n)
 {
-    f32 u0 = 0.0f;
-    f32 u1 = 1.0f;
-    f32 t  = FINITUM;
+    f32 u0  = 0.0f;
+    f32 u1  = 1.0f;
+    f32 t   = FINITUM;
     f32 l;
     i32 i;
 
@@ -1005,9 +1011,9 @@ _mergere (
     {
         redde;
     }
-    a  = _secundum(a, e, 0.5f * (u0 + u1));
-    l  = (f32)sqrt((f64)_productum(n, n));
-    n  = _scalare(n, 1.0f / l);
+    a = _secundum(a, e, 0.5f * (u0 + u1));
+    l = (f32)sqrt((f64)_productum(n, n));
+    n = _scalare(n, 1.0f / l);
     per (i = ZEPHYRUM; i < facierum; i++)
     {
         f32 v = -_productum(normales[i], n);
@@ -1028,7 +1034,7 @@ _mergere (
 
 interior vacuum
 _convexum (
-                 Collectio* c,
+                   Collectio* c,
     constans CorporaConvexum* s,
        constans CorporaSitus* situs)
 {
@@ -1075,7 +1081,8 @@ _convexum (
             + _productum(normales[i], situs->positio);
     }
     limen  = imum.y - longe;
-    r      = _cellae(k, imum.x - longe, imum.z - longe, summum.x + longe,
+    r      = _cellae(k, imum.x - longe, imum.z - longe, summum.x
+        + longe,
         summum.z + longe);
     per (z = r.z0; z <= r.z1 + (s32)I; z++)
     {
@@ -1104,10 +1111,10 @@ _convexum (
                        StereometriaVector  a = anguli[f->a];
                        StereometriaVector  e = _subtrahere(
                            anguli[f->b], a);
-                       StereometriaVector  n;
-                       StereometriaVector  p;
-                                      f32  u;
-                                      f32  v;
+                       StereometriaVector n;
+                       StereometriaVector p;
+                                      f32 u;
+                                      f32 v;
 
                     si (!_inter_costas(a, e, costa.a, _subtrahere(
                         costa.b, costa.a), &u, &v))
@@ -1136,8 +1143,8 @@ _convexum (
             }
             /* facies cui cacumen proximum est */
             {
-                f32 maximum = -FINITUM;
-                i32 optima  = ZEPHYRUM;
+                f32 maximum  = -FINITUM;
+                i32 optima   = ZEPHYRUM;
 
                 per (j = ZEPHYRUM; j < s->facierum; j++)
                 {
@@ -1146,8 +1153,8 @@ _convexum (
 
                     si (d > maximum)
                     {
-                        maximum = d;
-                        optima  = j;
+                        maximum  = d;
+                        optima   = j;
                     }
                 }
                 si (_in_cono_cacuminis(k, &cacumen,
@@ -1200,7 +1207,8 @@ _similes_iungere (
             StereometriaVector d = _subtrahere(p.locus,
                 c->puncta[k].locus);
 
-            si (   _productum(p.normalis, c->puncta[k].normalis) > 0.999f
+            si (   _productum(p.normalis, c->puncta[k].normalis)
+                > 0.999f
                 && _productum(d, d) < 1.0e-3f)
             {
                 frange;
@@ -1249,8 +1257,8 @@ _globos_minuere (
                 && c->puncta[k].normalis.y == u.y
                 && c->puncta[k].normalis.z == u.z)
             {
-                sumptum[k]    = VERUM;
-                globus[n++]   = c->puncta[k];
+                sumptum[k]   = VERUM;
+                globus[n++]  = c->puncta[k];
             }
         }
         n = corpora_soli_plana_eligere(globus, n, electa);
@@ -1395,7 +1403,7 @@ _altitudo_tabulae (
 {
     constans CorporaClivusTabula* t = (constans CorporaClivusTabula*)
         datum;
-                             i32  k = _artare(ordo, t->ordines - I)
+                             i32 k = _artare(ordo, t->ordines - I)
                                  * t->columnae
                                  + _artare(columna, t->columnae - I);
 
@@ -1439,7 +1447,7 @@ corpora_clivus_tabulae (
     fons.altitudo  = _altitudo_tabulae;
     fons.genus     = tabula->genera ? _genus_tabulae : NIHIL;
     fons.datum     = NIHIL;
-    c = corpora_clivus_creare(piscina, &fons, ZEPHYRUM);
+    c              = corpora_clivus_creare(piscina, &fons, ZEPHYRUM);
     si (c)
     {
         c->tabula      = *tabula;
@@ -1491,14 +1499,14 @@ corpora_clivus_genus (
               f32  x,
               f32  z)
 {
-    s32 cx = _cella(c->fons.x, c->fons.latus, x);
-    s32 cz = _cella(c->fons.z, c->fons.latus, z);
-    s32 tx = _tessera_nodi(cx);
-    s32 tz = _tessera_nodi(cz);
+    s32 c_x = _cella(c->fons.x, c->fons.latus, x);
+    s32 c_z = _cella(c->fons.z, c->fons.latus, z);
+    s32 t_x = _tessera_nodi(c_x);
+    s32 t_z = _tessera_nodi(c_z);
 
-    redde _tessera(c, tx, tz)->genera[(cz - tz
+    redde _tessera(c, t_x, t_z)->genera[(c_z - t_z
         * (s32)CORPORA_CLIVI_TESSERA) * (s32)CORPORA_CLIVI_TESSERA
-        + cx - tx * (s32)CORPORA_CLIVI_TESSERA];
+        + c_x - t_x * (s32)CORPORA_CLIVI_TESSERA];
 }
 
 b32
@@ -1593,8 +1601,8 @@ corpora_clivus_quaerere (
          * huius loci ultra se extensa ibi falsa essent */
         c.motus = NIHIL;
         _formam_colligere(&c, forma, situs);
-        c.motus        = motus;
-        c.praevisum    = via;
+        c.motus      = motus;
+        c.praevisum  = via;
         finis.positio  = _secundum(situs->positio, motus->velocitas,
             motus->tempus);
         _formam_colligere(&c, forma, &finis);
@@ -1669,9 +1677,9 @@ _iter_costae (
 {
     StereometriaVector e   = _subtrahere(b, a);
     StereometriaVector o   = _subtrahere(i->a, a);
-                   f32 ee  = _productum(e, e);
-                   f32 de  = _productum(i->d, e) / ee;
-                   f32 oe  = _productum(o, e) / ee;
+                   f32 e_e  = _productum(e, e);
+                   f32 de  = _productum(i->d, e) / e_e;
+                   f32 o_e  = _productum(o, e) / e_e;
     /* partes ad costam rectae */
     StereometriaVector d   = _secundum(i->d, e, -de);
                    f32 dd;
@@ -1679,7 +1687,7 @@ _iter_costae (
                    f32 s;
                    f32 t;
 
-    o   = _secundum(o, e, -oe);
+    o   = _secundum(o, e, -o_e);
     dd  = _productum(d, d);
     q   = _productum(o, d);
     s   = q * q - dd * (_productum(o, o) - i->radius * i->radius);
@@ -1688,7 +1696,7 @@ _iter_costae (
         redde;
     }
     t = (-q - (f32)sqrt((f64)s)) / dd;
-    si (oe + de * t >= 0.0f && oe + de * t <= 1.0f)
+    si (o_e + de * t >= 0.0f && o_e + de * t <= 1.0f)
     {
         _iter_notare(i, t, _scalare(_secundum(o, d, t), 1.0f
             / i->radius));
@@ -1750,12 +1758,12 @@ corpora_clivus_iter (
     {
         redde FALSUM;
     }
-    i.a       = a;
-    i.d       = motus;
-    i.radius  = radius;
-    i.tangit  = FALSUM;
-    i.pars    = 0.0f;
-    i.normalis = _vector(0.0f, 1.0f, 0.0f);
+    i.a         = a;
+    i.d         = motus;
+    i.radius    = radius;
+    i.tangit    = FALSUM;
+    i.pars      = 0.0f;
+    i.normalis  = _vector(0.0f, 1.0f, 0.0f);
     si (a.y <= corpora_clivus_altitudo(c, a.x, a.z, &i.normalis))
     {
         i.tangit = VERUM;
@@ -1764,7 +1772,8 @@ corpora_clivus_iter (
     {
         /* iam tangit in initio? */
         sphaera = corpora_forma_sphaera(a, radius);
-        si (   corpora_clivus_quaerere(c, &sphaera, &nullus, NIHIL, 0.0f,
+        si (   corpora_clivus_quaerere(c, &sphaera, &nullus, NIHIL,
+            0.0f,
                 &iam)
             && _productum(iam.puncta[ZEPHYRUM].normalis, motus) < 0.0f)
         {
@@ -1797,13 +1806,13 @@ corpora_clivus_iter (
                 f32 p = (imum - a.z) / motus.z;
                 f32 q = (summum - a.z) / motus.z;
 
-                t0  = p < q ? p : q;
-                t1  = p < q ? q : p;
-                t0  = t0 < 0.0f ? 0.0f : t0 > 1.0f ? 1.0f : t0;
-                t1  = t1 < 0.0f ? 0.0f : t1 > 1.0f ? 1.0f : t1;
+                t0 = p < q ? p : q;
+                t1 = p < q ? q : p;
+                t0 = t0 < 0.0f ? 0.0f : t0 > 1.0f ? 1.0f : t0;
+                t1 = t1 < 0.0f ? 0.0f : t1 > 1.0f ? 1.0f : t1;
             }
-            x0     = a.x + motus.x * t0;
-            x1     = a.x + motus.x * t1;
+            x0 = a.x + motus.x * t0;
+            x1 = a.x + motus.x * t1;
             x      = _cella(c->fons.x, c->fons.latus, (x0 < x1 ? x0
                 : x1) - radius) - (s32)I;
             finis  = _cella(c->fons.x, c->fons.latus, (x0 > x1 ? x0

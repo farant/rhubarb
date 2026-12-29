@@ -859,11 +859,11 @@ _altitudo_terrae (
     hic_manens constans f32 AXES[IV][II] = {
         { 1.0f, 0.0f }, { 0.0f, 1.0f }, { -1.0f, 0.0f }, { 0.0f, -1.0f }
     };
-    f32 dx = AXES[versus][ZEPHYRUM];
-    f32 dz = AXES[versus][I];
+    f32 d_x = AXES[versus][ZEPHYRUM];
+    f32 d_z = AXES[versus][I];
 
-    redde terrenum_altitudo(regio, (f32)x + dx * deorsum + dz * trans,
-        (f32)z + dz * deorsum - dx * trans);
+    redde terrenum_altitudo(regio, (f32)x + d_x * deorsum + d_z * trans,
+        (f32)z + d_z * deorsum - d_x * trans);
 }
 
 /* quantum latus collis in LXIV metris descendat; sine rupibus et sine
@@ -909,8 +909,8 @@ _collem_legere (
 {
     TerrenumRegio regio = terrenum_regio(semen, TERRENUM_PLAGA_PINETUM);
               f32 optima = -1.0e6f;
-              s32 bx = ZEPHYRUM;
-              s32 bz = ZEPHYRUM;
+              s32 b_x = ZEPHYRUM;
+              s32 b_z = ZEPHYRUM;
               i32 b = ZEPHYRUM;
               f32 summa;
               s32 x;
@@ -929,21 +929,21 @@ _collem_legere (
                 si (lapsus > optima)
                 {
                     optima  = lapsus;
-                    bx      = x;
-                    bz      = z;
+                    b_x      = x;
+                    b_z      = z;
                     b       = i;
                 }
             }
         }
     }
-    summa = _altitudo_terrae(&regio, bx, bz, b, 0.0f, 0.0f);
+    summa = _altitudo_terrae(&regio, b_x, b_z, b, 0.0f, 0.0f);
     imprimere("collis: (%d, %d) versus %u, descendit %.1f m in LXIV\n",
-        bx, bz, b, (f64)optima);
+        b_x, b_z, b, (f64)optima);
     per (k = ZEPHYRUM; k < CLIVI_ORDINES; k++)
     {
         per (i = ZEPHYRUM; i < CLIVI_COLUMNAE; i++)
         {
-            f64 h = floor((f64)((_altitudo_terrae(&regio, bx, bz, b,
+            f64 h = floor((f64)((_altitudo_terrae(&regio, b_x, b_z, b,
                 (f32)i - 24.0f, (f32)k - 12.0f) - summa)
                 * CLIVI_GRADUS) + 0.5);
 
@@ -956,12 +956,12 @@ _collem_legere (
     {
         per (i = ZEPHYRUM; i < CLIVI_COLUMNAE - I; i++)
         {
-            constans s16* p = &collis->numeri[k * CLIVI_COLUMNAE + i];
-                     s32  dx = p[I] - p[ZEPHYRUM];
-                     s32  dz = p[CLIVI_COLUMNAE] - p[ZEPHYRUM];
+            constans s16* p   = &collis->numeri[k * CLIVI_COLUMNAE + i];
+                     s32  d_x  = p[I] - p[ZEPHYRUM];
+                     s32  d_z  = p[CLIVI_COLUMNAE] - p[ZEPHYRUM];
 
-            collis->genera[k * (CLIVI_COLUMNAE - I) + i] = (i8)(dx * dx
-                + dz * dz > (s32)(CLIVI_GRADUS * CLIVI_GRADUS * 0.8f)
+            collis->genera[k * (CLIVI_COLUMNAE - I) + i] = (i8)(
+                d_x * d_x + d_z * d_z > (s32)(CLIVI_GRADUS * CLIVI_GRADUS * 0.8f)
                 ? I : ZEPHYRUM);
         }
     }
@@ -1063,9 +1063,9 @@ _clivum_pingere (
         XXIV, XL), stereometria_scalare(statua_oculi_axis(o->gyrus,
         o->inclinatio), o->distantia));
     bene = _statuam_pingere(s, &oculus, &pictura, piscina);
-    imago.pixela    = pictura.rgba;
-    imago.latitudo  = LATITUDO;
-    imago.altitudo  = ALTITUDO;
+    imago.pixela = pictura.rgba;
+    imago.latitudo = LATITUDO;
+    imago.altitudo = ALTITUDO;
     bene = bene && imago_png_scribere(&imago, via, piscina).successus;
     piscina_destruere(piscina);
     redde bene;
@@ -1076,12 +1076,13 @@ interior integer
 _clivum_currere (
     constans Optiones* o)
 {
-             hic_manens Collis  collis;
-    hic_manens CorporaConvexum  convexa[CLIVI_FORMAE];
-              CorporaManubrium  corpora[CLIVI_CORPORA];
-                  CorporaForma  formae[CLIVI_FORMAE];
-            StereometriaVector  p[XX];
-              CorporaCapacitas  capacitas = corpora_capacitas_ordinaria();
+             hic_manens Collis collis;
+    hic_manens CorporaConvexum convexa[CLIVI_FORMAE];
+              CorporaManubrium corpora[CLIVI_CORPORA];
+                  CorporaForma formae[CLIVI_FORMAE];
+            StereometriaVector p[XX];
+              CorporaCapacitas capacitas =
+                  corpora_capacitas_ordinaria();
                 CorporaMateria  materia = corpora_materia_ordinaria();
                 CorporaMateria  soli[II];
              CorporaCliviMores  mores;
@@ -1091,16 +1092,16 @@ _clivum_currere (
                        Piscina* piscina;
                       Opifices* opifices = NIHIL;
                            f64  initium;
-                           f64  tempora = 0.0;
-                           f64  maximum = 0.0;
-                           f32  descensus = 0.0f;
-                           i32  pictae = ZEPHYRUM;
-                           i32  infra = ZEPHYRUM;
+                           f64  tempora    = 0.0;
+                           f64  maximum    = 0.0;
+                           f32  descensus  = 0.0f;
+                           i32  pictae     = ZEPHYRUM;
+                           i32  infra      = ZEPHYRUM;
                           Sors  s;
                            i32  i;
 
     si (   o->numerus == ZEPHYRUM || o->numerus > CLIVI_CORPORA
-        || o->gradus == ZEPHYRUM)
+        || o->gradus  == ZEPHYRUM)
     {
         redde _usum_imprimere();
     }
@@ -1133,12 +1134,13 @@ _clivum_currere (
     soli[ZEPHYRUM].frictio  = 0.7f;
     soli[I].frictio         = 0.4f;
 
-    capacitas.corpora  = DXII;
-    capacitas.formae   = DXII;
-    piscina  = piscina_generare_dynamicum("corpora_clivus", M * M);
+    capacitas.corpora = DXII;
+    capacitas.formae = DXII;
+    piscina = piscina_generare_dynamicum("corpora_clivus", M * M);
     mundus   = piscina ? corpora_creare(piscina, &capacitas, NIHIL)
         : NIHIL;
-    mores.clivus      = piscina ? corpora_clivus_tabulae(piscina, -24.0f,
+    mores.clivus      = piscina ? corpora_clivus_tabulae(piscina,
+        -24.0f,
         0.0f, 1.0f, &tabula) : NIHIL;
     mores.materiae    = soli;
     mores.materiarum  = II;
@@ -1157,8 +1159,8 @@ _clivum_currere (
     {
         CorporaSitus situs = corpora_situs_identitas();
 
-        situs.positio.x  = ((f32)(i % XII) - 5.5f) * 2.0f;
-        situs.positio.z  = 4.0f + (f32)(i / XII % V) * 2.0f;
+        situs.positio.x = ((f32)(i % XII) - 5.5f) * 2.0f;
+        situs.positio.z = 4.0f + (f32)(i / XII % V) * 2.0f;
         situs.positio.y  = corpora_clivus_altitudo(mores.clivus,
             situs.positio.x, situs.positio.z, NIHIL) + 1.5f
             + (f32)(i / LX) * 2.0f;
@@ -1166,7 +1168,7 @@ _clivum_currere (
         situs.versio.z = sors_f32(&s) - 0.5f;
         situs.versio    = stereometria_quaternio_normalizare(
             situs.versio);
-        descensus  -= situs.positio.y / (f32)o->numerus;
+        descensus   -= situs.positio.y / (f32)o->numerus;
         corpora[i]  = corpora_addere(mundus, CORPORA_MOBILE, &situs);
         corpora_formam_addere(mundus, corpora[i],
             &formae[i % CLIVI_FORMAE], NIHIL, &materia);
@@ -1190,9 +1192,9 @@ _clivum_currere (
         }
         initium = tempus_nunc();
         corpora_gradi(mundus, opifices);
-        initium  = (tempus_nunc() - initium) * 1000.0;
-        tempora  += initium / (f64)o->gradus;
-        maximum  = initium > maximum ? initium : maximum;
+        initium = (tempus_nunc() - initium) * 1000.0;
+        tempora += initium / (f64)o->gradus;
+        maximum = initium > maximum ? initium : maximum;
     }
     per (i = ZEPHYRUM; i < o->numerus; i++)
     {
@@ -1210,8 +1212,8 @@ _clivum_currere (
         corpora_digestum(mundus));
     si (o->mensura)
     {
-        imprimere("ms per gradum: medium %.3f, maximum %.3f (fila %u)\n",
-            tempora, maximum, o->fila);
+        imprimere("ms per gradum: medium %.3f, maximum %.3f "
+            "(fila %u)\n", tempora, maximum, o->fila);
     }
     si (opifices)
     {
