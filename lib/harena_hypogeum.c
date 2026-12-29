@@ -1749,6 +1749,12 @@ _gigantem_curare (
             redde;
         }
         h->gigas_athletarum = p->athletarum;
+        latus = HARENA_HYPOGEUM_LATUS * 0.5f;
+        gigas_fines_ponere(&h->gigas, (a_x < t_x ? a_x : t_x) - latus,
+            (a_x > t_x ? a_x : t_x) + latus,
+            (a_z < t_z ? a_z : t_z) - latus,
+            (a_z > t_z ? a_z : t_z) + latus);
+        latus -= GIGANTIS_MARGO;
     }
     per (k = ZEPHYRUM; k < p->athletarum; k++)
     {

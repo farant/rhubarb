@@ -126,6 +126,11 @@ nomen structura {
              f32 visus;                /* dormiens hinc excitatur; 0:
                                         * sua sponte */
              f32 visus_finis;          /* ultra: redormit; 0: numquam */
+             b32 finitus;              /* aula muros habet: */
+             f32 minimum_x;
+             f32 maximum_x;
+             f32 minimum_z;
+             f32 maximum_z;
              i32 index;                /* in pugna->creaturae */
       GigasActus actus;
              f32 tempus;               /* in actu */
@@ -174,6 +179,24 @@ gigas_ponere (
                     f32  z,
                     f32  ante_x,
                     f32  ante_z);
+
+/* muri aulae ubi gigas pugnat: undae ultra eos nec feriunt nec
+ * pinguntur. Sine his undae per terram apertam currunt. Post
+ * gigas_ponere, quod fines tollit */
+vacuum
+gigas_fines_ponere (
+    Gigas* gigas,
+      f32  minimum_x,
+      f32  maximum_x,
+      f32  minimum_z,
+      f32  maximum_z);
+
+/* estne (x, z) intra fines? sine finibus semper */
+b32
+gigas_intra_fines (
+    constans Gigas* gigas,
+               f32  x,
+               f32  z);
 
 /* e pugna tollere, vivum aut mortuum */
 vacuum
