@@ -81,10 +81,10 @@ antrum_locus_aptus (
 
         per (j = ZEPHYRUM; j < III; j++)
         {
-            f32 ante   = (f32)j * AREA * 0.5f;
-            f32 p_x    = x + foras_x * ante - foras_z * latus;
-            f32 p_z    = z + foras_z * ante + foras_x * latus;
-            f32 error  = (f32)fabs((f64)(_altum(regio, p_x, p_z) - y));
+            f32 ante  = (f32)j * AREA * 0.5f;
+            f32 p_x   = x + foras_x * ante - foras_z * latus;
+            f32 p_z   = z + foras_z * ante + foras_x * latus;
+            f32 error = (f32)fabs((f64)(_altum(regio, p_x, p_z) - y));
 
             si (error > AREAE_GRADUS || !_liber(regio, p_x, p_z))
             {
@@ -275,7 +275,7 @@ _cella (
 
 b32
 antra_curare (
-                     Antra* a,
+                    Antra* a,
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z)
@@ -294,11 +294,11 @@ antra_curare (
         {
             per (i = -ordo; i <= ordo; i++)
             {
-                        s32 c_x = media_x + i;
-                        s32 c_z = media_z + j;
-                        s32 m_x = ((c_x % CELLAE_LATUS)
+                        s32  c_x = media_x + i;
+                        s32  c_z = media_z + j;
+                        s32  m_x = ((c_x % CELLAE_LATUS)
                             + CELLAE_LATUS) % CELLAE_LATUS;
-                        s32 m_z = ((c_z % CELLAE_LATUS)
+                        s32  m_z = ((c_z % CELLAE_LATUS)
                             + CELLAE_LATUS) % CELLAE_LATUS;
                 AntrumCella* c = &a->cellae[m_z * CELLAE_LATUS + m_x];
 
@@ -346,10 +346,10 @@ antra_proximum (
 
     per (k = ZEPHYRUM; k < ANTRA_VICINA; k++)
     {
-        constans AntrumCella* c    = &a->cellae[k];
-                         f32  d_x  = c->os.x - x;
-                         f32  d_z  = c->os.z - z;
-                         f32  d    = d_x * d_x + d_z * d_z;
+        constans AntrumCella* c = &a->cellae[k];
+                         f32  d_x = c->os.x - x;
+                         f32  d_z = c->os.z - z;
+                         f32  d   = d_x * d_x + d_z * d_z;
 
         si (c->patet && (!proximum || d < minima))
         {
