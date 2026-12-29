@@ -1600,7 +1600,9 @@ _pictionem_componere (
             + (materia->viridis ? 2.0f : 0.0f)
             + (materia->longinqua ? 4.0f : 0.0f)
             + (materia->horizontis ? 8.0f : 0.0f)
-            + (materia->perforabilis ? 16.0f : 0.0f);
+            + (materia->perforabilis && !materia->ubique ? 16.0f
+                : 0.0f)
+            + (materia->ubique ? 32.0f : 0.0f);
         propria->tempestas[2]  = materia->ventosa;
         propria->tempestas[3]  = materia->tremula;
         propria->varia[3]      = materia->metallum;

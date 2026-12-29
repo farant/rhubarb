@@ -23,7 +23,9 @@
 
 #include "latina.h"
 #include "gigas_mores.h"
+#include "harena_bellum.h"
 #include "harena_carrus.h"
+#include "harena_dolia.h"
 #include "harena_elementa.h"
 #include "harena_hypogeum.h"
 #include "harena_iactus.h"
@@ -50,7 +52,17 @@ nomen structura {
                            s32  saltus_per;   /* HarenaMores */
                            s32  carrus_per;
                            s32  vorago_per;
+                           s32  bellum_per;
 } HarenaDescensusMores;
+
+/* qualia sola descensus habeat */
+nomen enumeratio {
+    HARENA_DESCENSUS_HYPOGEUM = ZEPHYRUM,
+    HARENA_DESCENSUS_SALTUS,
+    HARENA_DESCENSUS_CARRUS,
+    HARENA_DESCENSUS_VORAGO,
+    HARENA_DESCENSUS_BELLUM
+} HarenaDescensusLocus;
 
 nomen enumeratio {
     HARENA_DESCENSUS_PERGIT = ZEPHYRUM,
@@ -67,11 +79,15 @@ nomen structura {
     HarenaElementa  elementa;
       HarenaSaltus* saltus;
            Piscina* piscina;
+       HarenaDolia* dolia;         /* corpora doliorum, soli cuiusque */
                b32  in_saltu;       /* nunc; hypogeum exspectat */
       HarenaCarrus* carrus;
                b32  in_carro;       /* item; numquam ambo */
       HarenaVorago* vorago;
                b32  in_voragine;    /* item */
+      HarenaBellum* bellum;
+               b32  in_bello;       /* item; oculus obliquus ut in
+                                     * hypogeo, potentiae lusoris manent */
                i64  semen;
                i32  adventus;       /* gradus in loco novo */
                i32  post_casum;        /* gradus post casum */
@@ -138,6 +154,26 @@ harena_descensus_in_voraginem (
                             Pugna* pugna,
     constans HarenaDescensusMores* mores,
                               s32  profunditas);
+
+/* quale solum  sit cum ex superiore descenditur */
+HarenaDescensusLocus
+harena_descensus_locus (
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas);
+
+/* idem in campo belli (harena_bellum.h) */
+b32
+harena_descensus_in_bellum (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas);
+
+/* oculus lateralis aut suus: directiones schirmi axes mundi sunt, nemo
+ * iacit */
+b32
+harena_descensus_oculo_alio (
+    constans HarenaDescensus* d);
 
 /* hypogeum solitum non luditur? */
 b32

@@ -1,0 +1,13 @@
+<interrogationes unitas="corvi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make birds circle over a place so it can be found from far away?
+    <responsum symbolum="corvi_incipere corvi_gradi corvi_picturam_locare" via="probationes/probatio_corvi.c">corvi_incipere
+      takes a seed, the settings and a CorviSedes: the middle, the open
+      direction, the height above which they circle, and the perches.
+      corvi_gradi moves the flock; corvi_picturam_locare draws each bird.
+      Distant birds are drawn larger (corvi_scala), and their material is
+      marked ubique, so neither the edge of the near terrain nor the
+      depth of field hides them.</responsum>
+  </interrogatio>
+</interrogationes>

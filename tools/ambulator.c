@@ -135,6 +135,10 @@
  *                cum -passus 0) mercator vagus hic illic tentorium
  *                suum ponit - sub castello, ante os antri, in ripa
  *                lacus, in prato - et accedentem salutat. 0 nulla.
+ * -corvi N       CORVI SUPRA ORA ANTRORUM: I (ordinarium ubi -antra;
+ *                cum -passus 0) supra quodque os grex gyrat et e
+ *                longinquo viam ad hypogeum monstrat; pauci in porta
+ *                sedent, nocte omnes. Mores: corvi.*. 0 nulli.
  * -pugna N       LIMACES ET CERTAMEN in terra infinita: I
  *                (ordinarium) limaces caeruleae in locis apertis
  *                habitant et personam petunt; cetera animalia ictus
@@ -343,6 +347,7 @@
 #include "ambulator_artes.h"
 #include "ambulator_castella.h"
 #include "ambulator_castra.h"
+#include "ambulator_corvi.h"
 #include "ambulator_hypogeum.h"
 #include "praeda_pictura.h"
 #include "ambulator_officina.h"
@@ -428,6 +433,7 @@
                               + SAXA_LOCATA_MAXIMA \
                               + AMBULATOR_PUGNAE_LOCATAE \
                               + GIGANTIS_LOCATAE \
+                              + AMBULATOR_CORVI_LOCATAE \
                               + ARBORES_LOCATAE_MAXIMAE \
                               + GREX_ANIMALIA_MAXIMA \
                               + TERRENUM_TESSERAE_OPERA_MAXIMA \
@@ -437,6 +443,8 @@
  * personam intra quem greges vivunt */
 #define OVIS_SCALA           0.55f
 #define OVIUM_RADIUS         90.0f
+/* ora ulteriora quaerenda: puncta per quadrum */
+#define CORVORUM_PUNCTA      VI
 /* ROGATIONES: ambulator currens in portu locali (127.0.0.1 tantum)
  * rogationes textuales audit (auscultator.h); numerus portus hic
  * scribitur. Imagines rogatae in directorium idem tantum eunt */
@@ -495,6 +503,8 @@ nomen structura {
                    s64 antra;       /* -antra: 0 nulla, I ora;
                                      * II, III probationes */
                    s64 castra;      /* -castra: 0 nulla; -I: I nisi
+                                     * passus fixus */
+                   s64 corvi;       /* -corvi: 0 nulli; -I: I nisi
                                      * passus fixus */
                    s64 pugna;       /* -pugna: 0 nulla, I limaces;
                                       * -I: I nisi passus fixus */
@@ -796,6 +806,8 @@ nomen structura {
            AmbulatorAntra antra;
     /* CASTRA MERCATORUM (-castra); cum portis antrorum traduntur */
           AmbulatorCastra  castra;
+    /* CORVI SUPRA ORA (-corvi) */
+           AmbulatorCorvi  corvi;
              StatuaLocata  aliena[ANTRA_VICINA + CASTRA_VICINA];
           constans Statua* alienorum_gressus[ANTRA_VICINA
                                        + CASTRA_VICINA];
@@ -836,7 +848,8 @@ usum_imprimere (vacuum)
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
-        "                 [-pugna 0|1] [-castra 0|1]\n"
+        "                 [-pugna 0|1] [-castra 0|1]"
+        " [-corvi 0|1]\n"
         "                 [-moderamen 0|1]\n"
         "                 [-pulvis 0|1] [-cadentia 0|1]"
         " [-aura 0..4] [-nubes 0..100]\n"
@@ -1870,7 +1883,8 @@ _sonum_parare (
          constans Optiones* optiones,
     constans TerrenumRegio* regio)
 {
-    hic_manens constans character* constans CLAMORES[I] = { "ovis" };
+    hic_manens constans character* constans CLAMORES[II] = { "ovis",
+        "corvus" };
                         SonusAmbiensForma forma;
 
     /* passus fixus tacet: exitus soni tempore vero currit */
@@ -1887,7 +1901,7 @@ _sonum_parare (
     forma.via          = _soni_viam_dare;
     forma.contextus    = cursus;
     forma.clamores     = CLAMORES;
-    forma.clamorum     = I;
+    forma.clamorum     = II;
     sonus_terrae_initiare(&cursus->sonus_terrae, regio);
     (vacuum)sonus_ambiens_initiare(&cursus->sonus, &forma,
         cursus->piscina);
@@ -1924,8 +1938,8 @@ _sonum_locum_legere (
         ? aura_effectus(&cursus->aura).pluvia : 0.0f;
 }
 
-/* quoque quadro: strata, deinde balatus - quae ovis et ubi,
- * bibliotheca gregis dicit; auditor quo oculus spectat */
+/* quoque quadro: strata, deinde balatus et voces corvorum - quae ovis
+ * et ubi, bibliotheca gregis dicit; auditor quo oculus spectat */
 interior vacuum
 _sonum_curare (
     Cursus* cursus,
@@ -1934,12 +1948,14 @@ _sonum_curare (
     constans MundusLatusMontatio* m      = &cursus->ambulator.latus;
                              f32  gyrus  = MUNDUS_GYRUS;
                          GrexVox  balatus[IV];
+                             f32  corvi_x;
+                             f32  corvi_z;
                              i32  n;
                              i32  k;
 
     si (   !sonus_ambiens_curare(&cursus->sonus, cursus->tempus_anni,
                cursus->hora, ms, _sonum_locum_legere, cursus)
-        || !cursus->oves || cursus->in_hypogeo)
+        || cursus->in_hypogeo)
     {
         redde;
     }
@@ -1949,12 +1965,20 @@ _sonum_curare (
     }
     gyrus *= STEREOMETRIA_PI / 180.0f;
 
-    n = grex_voces_haurire(cursus->oves, balatus, IV);
+    n = cursus->oves ? grex_voces_haurire(cursus->oves, balatus, IV)
+        : ZEPHYRUM;
     per (k = ZEPHYRUM; k < n; k++)
     {
         (vacuum)sonus_ambiens_clamare(&cursus->sonus, ZEPHYRUM,
             balatus[k].x - m->lusor.corpus.x,
             balatus[k].z - m->lusor.corpus.z,
+            (f32)sin((f64)gyrus), -(f32)cos((f64)gyrus));
+    }
+    dum (ambulator_corvi_vocem_haurire(&cursus->corvi, &corvi_x,
+        &corvi_z))
+    {
+        (vacuum)sonus_ambiens_clamare(&cursus->sonus, I,
+            corvi_x - m->lusor.corpus.x, corvi_z - m->lusor.corpus.z,
             (f32)sin((f64)gyrus), -(f32)cos((f64)gyrus));
     }
 }
@@ -3916,6 +3940,25 @@ _castra_parare (
     _aliena_tradere(cursus);
 }
 
+/* corvi ab initio etiam longe adsint: cellae omnes statim */
+interior vacuum
+_corvos_parare (
+    Cursus* cursus,
+       f32  x,
+       f32  z)
+{
+    si (!ambulator_corvi_incipere(&cursus->corvi, cursus->piscina,
+        cursus->antra.antra.semen))
+    {
+        redde;
+    }
+    dum (ambulator_corvi_curare(&cursus->corvi, &cursus->regio_limacum,
+        &cursus->antra.antra, x, z, C))
+    {
+        /* pars cellae per vocatum */
+    }
+}
+
 interior b32
 _terrenum_parare (
                Cursus* cursus,
@@ -4000,6 +4043,11 @@ _terrenum_parare (
         _aliena_tradere(cursus);
         mundus_latus_pictorem_superiorem_ponere(
             &cursus->ambulator.latus, _superiora_pingere, cursus);
+        si (optiones->corvi > ZEPHYRUM)
+        {
+            _corvos_parare(cursus, (f32)optiones->initium_x,
+                (f32)optiones->initium_z);
+        }
     }
     si (optiones->castra > ZEPHYRUM && !cursus->castella.castellum)
     {
@@ -4633,6 +4681,9 @@ _terrenum_curare (
         aliena = ambulator_antra_curare(&cursus->antra,
             &cursus->regio_limacum, gressus_x, gressus_z) || aliena;
     }
+    (vacuum)ambulator_corvi_curare(&cursus->corvi,
+        &cursus->regio_limacum, &cursus->antra.antra, gressus_x,
+        gressus_z, CORVORUM_PUNCTA);
     si (aliena)
     {
         _aliena_tradere(cursus);
@@ -4729,6 +4780,11 @@ _terrenum_notare (
             (insignatus integer)ASPERGO_MAXIMA,
             (insignatus integer)particulae_omissae(
                 cursus->aspergo.particulae));
+    }
+    si (cursus->corvi.valet)
+    {
+        imprimere("ambulator: corvi: greges %u\n", (insignatus integer)
+            ambulator_corvi_greges(&cursus->corvi));
     }
     si (cursus->oves)
     {
@@ -5284,6 +5340,13 @@ _scaenam_implere (
     si (cursus->unda.pictura && _in_terra(cursus))
     {
         (vacuum)unda_picturam_locare(cursus->unda.pictura, l);
+    }
+    si (_in_terra(cursus))
+    {
+        ambulator_corvi_oculum_ponere(&cursus->corvi,
+            scaena->oculus.locus);
+        ambulator_corvi_locare(&cursus->corvi,
+            &cursus->constitutio.corvi, scaena->oculus.locus, l);
     }
     _partem_finire(cursus, PARS_PARTICULAE);
     si (cursus->pugna_valet && _in_terra(cursus))
@@ -6607,6 +6670,26 @@ _victoriam_curare (
     redde cursus->artium.praemium.restat > 0.0f;
 }
 
+/* corvi supra ora volant; persona proxima sedentes fugat */
+interior b32
+_corvos_curare (
+    Cursus* cursus,
+       s64  ms)
+{
+    constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
+
+    si (   !_in_terra(cursus)
+        || !ambulator_corvi_gradui(&cursus->corvi,
+               &cursus->constitutio.corvi, c->x, c->z,
+               cursus->horologium ? cursus->hora : -1.0f,
+               (f32)ms / 1000.0f))
+    {
+        redde FALSUM;
+    }
+    ambulator_pingendum_ponere(&cursus->ambulator);
+    redde VERUM;
+}
+
 /* GRADUS: ludus per @ms promovetur, nihil pingitur. @fons NIHIL:
  * sine moderamine. Redde: aliquid mutatum est */
 interior b32
@@ -6673,6 +6756,7 @@ _gradum_facere (
     eventa = ambulator_officina_curare(&cursus->officina) || eventa;
     _auctus_ferre(cursus);
     eventa = _castra_curare(cursus, ms) || eventa;
+    eventa = _corvos_curare(cursus, ms) || eventa;
     victus = cursus->pugna.gigas.victus;
     eventa = _pugnam_curare(cursus, ms) || eventa;
     eventa = _victoriam_curare(cursus, victus, ms) || eventa;
@@ -6851,6 +6935,10 @@ _passum_iudicare (
     {
         optiones->castra = optiones->passus.activus ? ZEPHYRUM : I;
     }
+    si (optiones->corvi < ZEPHYRUM)
+    {
+        optiones->corvi = optiones->passus.activus ? ZEPHYRUM : I;
+    }
     si (optiones->pugna < ZEPHYRUM)
     {
         /* imagines comparandae sine limacibus manent */
@@ -6934,6 +7022,7 @@ _optiones_legere (
     optiones->oves                = I;
     optiones->antra               = -I;
     optiones->castra              = -I;
+    optiones->corvi               = -I;
     optiones->pugna               = -I;
     optiones->moderamen           = -I;
     optiones->pulvis              = I;
@@ -7293,6 +7382,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, I,
                 &optiones->castra);
+        }
+        alioquin si (strcmp(argv[k], "-corvi") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, I,
+                &optiones->corvi);
         }
         alioquin si (strcmp(argv[k], "-pugna") == ZEPHYRUM)
         {
