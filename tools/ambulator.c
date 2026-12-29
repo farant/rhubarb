@@ -195,9 +195,12 @@
  *                Exemplum: additamenta/procella.stml. Plagula mala:
  *                causae nominantur, exitus I
  * -possessiones VIA  quidquid lusor habet (glandes, res emptae,
- *                asseclae) in VIA servatur. Ordinarie
- *                build/ambulator/possessiones.volumen, sed nusquam cum
- *                -editiones 0, -passus aut -fumus
+ *                asseclae, artes) in VIA servatur. Ordinarie
+ *                DOMUS/.rhubarb/servata/ambulator/possessiones.volumen,
+ *                quo vetus build/ambulator/possessiones.volumen semel
+ *                transfertur. Sine hac optione nihil legitur nec
+ *                scribitur cum -occulta, -ficta, -secundae, -passus
+ *                aut -fumus: probationes servatum hominis non tangunt
  * -editiones N   EDITIONES HOMINIS in tabula communi: I ex
  *                build/ambulator/editiones.volumen leguntur et ibi
  *                servantur; 0 nullae. Ordinarie I, sed 0 cum -passus
@@ -442,7 +445,10 @@
 /* tabula communis: acta editionum, additamenta lineae mandati */
 #define EDITIONUM_DIRECTORIUM   "build/ambulator"
 #define EDITIONUM_VIA           "build/ambulator/editiones.volumen"
-#define POSSESSIONUM_VIA        "build/ambulator/possessiones.volumen"
+/* in domo hominis: aedificia omnia idem servatum legunt */
+#define POSSESSIONUM_VIA \
+    ".rhubarb/servata/ambulator/possessiones.volumen"
+#define POSSESSIONUM_VIA_VETUS  "build/ambulator/possessiones.volumen"
 #define ADDITAMENTA_MAXIMA      VIII
 /* -inclinatio non data */
 #define INCLINATIO_NULLA        (-C)
@@ -792,6 +798,7 @@ nomen structura {
                                        + CASTRA_VICINA];
         AmbulatorHypogeum* hypogeum;
              Possessiones  possessiones;
+          AsseclaePictura* asseclarum_pictura;   /* aut NIHIL */
         HarenaMercesMores  mercium;       /* quid res emptae valeant */
      PossessionesServatae* servatae;      /* NIHIL: non servantur */
                       s32  servata_profunditas;
@@ -2343,6 +2350,33 @@ _gigantem_parare (
     cursus->gigantis_vita = -I;
 }
 
+/* figurae comitum; plagula deest: forma ex codice */
+interior vacuum
+_asseclas_parare (
+    Cursus* cursus)
+{
+    i32 k;
+
+    cursus->asseclarum_pictura = (AsseclaePictura*)
+        piscina_allocare_ordinatum(cursus->piscina,
+            magnitudo(AsseclaePictura), VIII);
+    si (   !cursus->asseclarum_pictura
+        || !asseclae_picturam_struere(cursus->asseclarum_pictura,
+               cursus->piscina))
+    {
+        cursus->asseclarum_pictura = NIHIL;
+        redde;
+    }
+    per (k = ZEPHYRUM; k < (i32)ASSECLAE_FORMAE; k++)
+    {
+        StatuaFructus f = _statuam_gigantis_legere(cursus,
+            asseclae_statuae_via((AsseclaForma)k));
+
+        (vacuum)asseclae_picturam_vestire(cursus->asseclarum_pictura,
+            cursus->piscina, (AsseclaForma)k, f.statua);
+    }
+}
+
 /* post solum paratum. Figura limacis deest: ludus sine certamine */
 interior vacuum
 _pugnam_parare (
@@ -2366,6 +2400,7 @@ _pugnam_parare (
     cursus->pugna.post_gradum  = _pugnae_gradum_ornare;
     cursus->pugna.contextus    = cursus;
     _gigantem_parare(cursus);
+    _asseclas_parare(cursus);
     /* passus fixus tacet (vide _sonum_parare) */
     si (   optiones->sonus > ZEPHYRUM
         && cursus->tempus.genus == HOROLOGIUM_LUDI_VERUM)
@@ -2469,6 +2504,9 @@ _pugnam_curare (
         ? &cursus->constitutio.gigantis : NIHIL;
     q.gigantes        = &cursus->constitutio.gigantes;
     q.gigantis_aptus  = _locus_giganti_aptus;
+    q.peculium        = &cursus->possessiones.peculium;
+    q.celeritas       = MUNDUS_CELERITAS_CURSUS
+        * (1.0f + m->lusor.corpus.auctus.cursus);
     agitur       = ambulator_pugna_curare(&cursus->pugna, &m->lusor,
         &q);
     corda        = cursus->pugna.conspicua > 0.0f;
@@ -2540,6 +2578,11 @@ _pugnam_locare (
     cursus->vaporum_pugnae = ambulator_pugna_pictura_locare(
         cursus->pugnae_pictura, cursus->pro.index, &a->pugna, &a->prior,
         &cursus->constitutio.pugna, a->pars);
+    si (cursus->asseclarum_pictura)
+    {
+        ambulator_asseclas_locare(&a->asseclae,
+            cursus->asseclarum_pictura, cursus->pro.index, a->pars);
+    }
     si (   a->gigas.gigas.adest && cursus->gigantis_id
         == a->pugna.creaturae[a->gigas.gigas.index].id)
     {
@@ -7307,6 +7350,40 @@ _currere (
     redde bene;
 }
 
+/* servatum hominis, solum si homo ludit. FALSUM: hoc cursu nullum */
+interior b32
+_possessionum_via (
+               Cursus* cursus,
+    constans Optiones* optiones,
+            character  via[M])
+{
+    constans character* domus;
+
+    si (   optiones->occulta_latitudo > ZEPHYRUM || optiones->ficta
+        || optiones->secundae > ZEPHYRUM
+        || optiones->fumus > ZEPHYRUM
+        || cursus->tempus.genus != HOROLOGIUM_LUDI_VERUM)
+    {
+        redde FALSUM;
+    }
+    domus = lectiones_ambitus("HOME");
+    domus = domus && domus[ZEPHYRUM] ? domus
+        : lectiones_ambitus("USERPROFILE");
+    si (!domus || !domus[ZEPHYRUM])
+    {
+        fprintf(stderr, "ambulator: domus ignota; nihil servatur\n");
+        redde FALSUM;
+    }
+    sprintf(via, "%.800s/%s", domus, POSSESSIONUM_VIA);
+    si (possessiones_transferre(POSSESSIONUM_VIA_VETUS, via,
+        cursus->piscina, (s64)hora_hybrida_physica()))
+    {
+        fprintf(stderr, "ambulator: %s in %s translatum\n",
+            POSSESSIONUM_VIA_VETUS, via);
+    }
+    redde VERUM;
+}
+
 /* plagula tenta aut laesa manet ut est: hoc cursu nihil servatur */
 interior vacuum
 _possessiones_parare (
@@ -7314,14 +7391,14 @@ _possessiones_parare (
     constans Optiones* optiones)
 {
     constans character* via = optiones->possessiones;
+              character ordinaria[M];
     LudusServatusStatus status;
 
     cursus->mercium = harena_merces_mores_ordinarii();
     possessiones_incipere(&cursus->possessiones);
-    si (   !via && cursus->constitutio.volumen
-        && optiones->fumus == ZEPHYRUM)
+    si (!via && _possessionum_via(cursus, optiones, ordinaria))
     {
-        via = POSSESSIONUM_VIA;
+        via = ordinaria;
     }
     si (!via)
     {
