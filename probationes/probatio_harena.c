@@ -5,6 +5,7 @@
 #include "constitutio.h"
 #include "constitutio_tabella.h"
 #include "harena_acta.h"
+#include "harena_sonus.h"
 #include "harena_conclave.h"
 #include "harena_mores.h"
 #include "personae_ludi.h"
@@ -242,11 +243,31 @@ _sectio_personae (
     constitutio_destruere(tabula);
 }
 
+/* ludus sine sono: exitus numquam apertus omnia tacens accipit */
+interior vacuum
+_sectio_tacita (
+    CredoContextus* c)
+{
+    hic_manens HarenaSonus sonus;
+    hic_manens       Pugna pugna;
+
+    (vacuum)c;
+    CREDO_GRADUS("sonus non apertus tacet nec ruit");
+    pugna.eventuum = I;
+    harena_sonum_rei(&sonus, HARENA_SONUS_ASPERGO);
+    harena_sonum_gradui(&sonus, &pugna);
+    harena_sonum_claudere(&sonus);
+    CREDO_FALSUM(harena_sonum_in_alieno(&sonus, NIHIL));
+    harena_sonum_rei(&sonus, HARENA_SONUS_NUMMUS);
+    CREDO_FALSUM(sonus.proprius.apertus);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "conclave", _sectio_conclave, NIHIL, NIHIL, NIHIL, NIHIL },
     { "acta", _sectio_acta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tabella", _sectio_tabella, NIHIL, NIHIL, NIHIL, NIHIL },
     { "personae", _sectio_personae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sonum tacitum", _sectio_tacita, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -1,0 +1,11 @@
+<interrogationes unitas="fauces_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I cut the hole into a dungeon floor?
+    <responsum symbolum="fauces_solum_aperire fauces_lucem_ponere">Call
+      fauces_solum_aperire once for each floor model before it is
+      drawn, and fauces_lucem_ponere each frame. The cut goes through
+      every marked model at that place, whatever its height.</responsum>
+  </interrogatio>
+
+</interrogationes>

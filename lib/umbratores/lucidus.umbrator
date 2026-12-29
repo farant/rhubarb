@@ -171,6 +171,15 @@ pixelum f4 pixela (Vertex v)
     f2  tabulae = sectus.xy / sectus.w;
     f2  pixeli = locus_pixeli(tabulae);
 
+    /* PUTEUS: res perforabilis (solum) intra circulum abest */
+    si (signa > 15.5)
+    {
+        si (puteo_excisum(mundi) > 0.5)
+        {
+            excide;
+        }
+        signa = signa - 16.0;
+    }
     /* RES HORIZONTIS: intra foramen latum evanescit; foramen
      * propinquum eam non tangit */
     si (signa > 7.5)

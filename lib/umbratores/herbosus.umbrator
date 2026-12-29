@@ -69,6 +69,11 @@ pixelum f4 pixela (Vertex v)
     f2  tabulae = sectus.xy / sectus.w;
     f2  pixeli = locus_pixeli(tabulae);
 
+    /* PUTEUS: herba soli perforabilis cum solo abest */
+    si (propria.tempestas.y > 15.5 && puteo_excisum(mundi) > 0.5)
+    {
+        excide;
+    }
     /* FORAMEN: herba extra foramen non pingitur (communis) */
     si (foramine_excisum(mundi, pixeli, 0.0) > 0.5)
     {

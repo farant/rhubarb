@@ -27,7 +27,7 @@
 
 #define HARENA_CARRUS_FINIS  XLVIII      /* gradus post metam */
 #define HARENA_CARRUS_SEDES  0.55f       /* pedes supra rotas */
-#define HARENA_CARRUS_AMPLITUDO 1.9f     /* oculi summa */
+#define HARENA_CARRUS_AMPLITUDO 1.9f     /* oculi summa, in ferro */
 
 nomen structura {
     HarenaCarrusCampus campus;

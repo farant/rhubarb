@@ -94,13 +94,23 @@ nomen structura {
                      f32 y;
                      f32 z;
                      f32 vis;
+             IactusForma forma;  /* rei quae rumpitur */
 } MissiliaEventus;
+
+/* creatura a re quae rumpitur percussa: vocans quod praeterea forma
+ * portat (elementa) dat */
+nomen structura {
+            i32 index;
+    IactusForma forma;
+} MissiliaTactus;
 
 nomen structura {
             Missile volantia[MISSILIA_MAXIMA];
      MissiliaTurris turres[MISSILIA_TURRES];
     MissiliaEventus eventus[MISSILIA_EVENTUS];   /* gradus huius */
                 i32 eventuum;
+     MissiliaTactus tacti[MISSILIA_EVENTUS];     /* gradus huius */
+                i32 tactorum;
 } Missilia;
 
 vacuum

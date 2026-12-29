@@ -85,3 +85,10 @@ of size 1 splits instead of dying.
   a pit does not turn it.
 - Pets for sale now stand on the mat: floating at 0.75 m they hid the
   shopkeeper behind the middle mat.
+
+## 2026-12-29: weaker boots and shoes
+
+Fran found jump height and run speed fun but too strong. Boots now add
+50% height (was 100%), each pair of shoes 30% speed (was 100%), so
+three pairs give +90%. Dungeon runs by the robot still finish 6 of 6
+with every set of items.

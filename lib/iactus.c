@@ -2,6 +2,7 @@
 
 #include "iactus.h"
 #include <math.h>
+#include <string.h>
 
 #define MUTATIONES  IV           /* summa per modum */
 
@@ -36,7 +37,17 @@ hic_manens constans structura {
           { MUTATIO_MULTIPLICA, IACTUS_AREA, 2.0f },
           { MUTATIO_MULTIPLICA, IACTUS_IMPULSUS, 1.6f }, FINIS } },
     { "Sprout", "Sprout: grows a little turret where it lands",
-        { { MUTATIO_PONE, IACTUS_GERMEN, 1.0f }, FINIS, FINIS, FINIS } }
+        { { MUTATIO_PONE, IACTUS_GERMEN, 1.0f }, FINIS, FINIS,
+            FINIS } },
+    { "Frost", "Frost: chills, freezes, and leaves ice on the floor",
+        { { MUTATIO_ADDE, IACTUS_ONUS_FRIGORIS, 0.6f }, FINIS, FINIS,
+            FINIS } },
+    { "Fire", "Fire: sets enemies alight, and the fire spreads",
+        { { MUTATIO_ADDE, IACTUS_ONUS_IGNIS, 1.0f }, FINIS, FINIS,
+            FINIS } },
+    { "Electric", "Electric: lightning that jumps from enemy to enemy",
+        { { MUTATIO_ADDE, IACTUS_ONUS_FULMINIS, 1.0f }, FINIS, FINIS,
+            FINIS } }
 };
 
 IactusForma
@@ -44,6 +55,7 @@ iactus_glandis (vacuum)
 {
     IactusForma f;
 
+    memset(&f, ZEPHYRUM, magnitudo(f));
     f.campi[IACTUS_QUOT]       = 1.0f;
     f.campi[IACTUS_LATITUDO]   = 0.3f;
     f.campi[IACTUS_CELERITAS]  = 13.0f;

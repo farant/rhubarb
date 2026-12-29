@@ -22,6 +22,7 @@
 #include "gigas.h"
 #include "gigas_mores.h"
 #include "harena_carrus.h"
+#include "harena_vorago.h"
 #include "harena_hypogeum.h"
 #include "harena_merces.h"
 #include "harena_saltus.h"
@@ -88,6 +89,21 @@ harena_scriptura_carrus (
          constans HarenaMerces* merces,
     constans HarenaMercesMores* mercium,
                            i32  adventus);
+
+/* solum voraginis; @merces NIHIL licet */
+vacuum
+harena_scriptura_vorago (
+               HarenaScriptura* s,
+         constans HarenaVorago* vorago,
+                constans Pugna* p,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium,
+                           i32  adventus);
+
+i32
+harena_scripturae_vis_voraginis (
+    constans HarenaVorago* vorago,
+                      i32  adventus);
 
 /* tenebrae soli in carro: ut harena_scripturae_vis */
 i32

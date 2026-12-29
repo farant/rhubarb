@@ -34,6 +34,12 @@ harena_iactus_locare (
           StatuaLocatae* index,
                     f32  mundi);
 
+/* quota pars gradus proximi tempore @mundi transierit, 0 .. 1 */
+f32
+harena_iactus_pars (
+    constans HarenaIactus* iactus,
+                      f32  mundi);
+
 /* post gradum: scintillae et tremor ex eventibus */
 vacuum
 harena_iactus_picturam_gradui (

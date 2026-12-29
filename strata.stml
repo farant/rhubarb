@@ -118,7 +118,7 @@
     <familia titulus="diurnum" moduli="diurnum"/>
     <familia titulus="pugna"
              descriptio="certamen in plano: ictus, fuga, impressio, creaturae, undae; sine pictura"
-             moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_solum
+             moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_elementa pugna_solum
                      gigas gigas_mores"/>
     <familia titulus="merces" utitur="pugna pedisequi"
              descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
@@ -150,7 +150,7 @@
                      genitor_conifera genitor_culmus genitor_electa genitor_electum
                      genitor_frutex genitor_granitum genitor_lapis genitor_lectio genitor_moles
                      genitor_saxum genitor_scaena genitor_scaena_plagula
-                     genitor_scopulus"
+                     genitor_scopulus genitor_tentorium"
              utitur="fixus granitum polyhedrum solidum superficies
                      textura_genita"/>
     <familia titulus="granitum"
@@ -161,9 +161,13 @@
     <familia titulus="polyhedrum" moduli="polyhedrum"/>
     <familia titulus="corpora"
              descriptio="corpora rigida: formae et moles, arbor capsarum, tactus, mundus"
-             moduli="corpora corpora_forma corpora_index corpora_solutor
-                     corpora_solutor_interna corpora_tactus
-                     corpora_tactus_interna corpora_vector_interna"/>
+             moduli="corpora corpora_forma corpora_index corpora_solum
+                     corpora_solutor corpora_solutor_interna
+                     corpora_tactus corpora_tactus_interna
+                     corpora_vector_interna"/>
+    <familia titulus="fauces" utitur="corpora"
+             descriptio="foramen quod ducitur, res devorat, crescit; puteus eius"
+             moduli="fauces fauces_pictura"/>
     <familia titulus="fixus" moduli="fixus"/>
     <familia titulus="hypogeum" moduli="hypogeum hypogeum_castra hypogeum_constitutio hypogeum_partes"
              descriptio="consilium soli subterranei: cubicula, porta, clavis, incolae"/>
@@ -195,18 +199,26 @@
              descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
              moduli="explosio harena_acta harena_apparatus harena_carrus harena_carrus_campus
                      harena_carrus_pictura harena_conclave harena_descensus
-                     harena_descensus_pictura harena_fenestra
+                     harena_descensus_pictura harena_elementa
+                     harena_elementa_pictura harena_fenestra
                      harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura
                      harena_iactus harena_iactus_pictura
                      harena_lateris_formae
                      harena_merces harena_merces_pictura harena_merces_scriptura harena_mores
                      harena_pictura harena_saltus harena_saltus_campus
-                     harena_saltus_pictura harena_scriptura harena_sedes harena_sonus"
+                     harena_saltus_pictura harena_scriptura harena_sedes harena_sonus
+                     harena_vorago harena_vorago_aula harena_vorago_campus
+                     harena_vorago_pictura harena_vorago_scaena"
              plagulae="tools/harena.c"/>
+    <familia titulus="vorago"
+             descriptio="ludus quartus: foramen in prato res devorat; ambulatorem et saltatorem nescit"
+             moduli="vorago_acta vorago_campus vorago_dux vorago_fenestra
+                     vorago_ludus vorago_mores vorago_pictura"
+             plagulae="tools/vorago.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_antra ambulator_castella ambulator_constitutio ambulator_silva
-                     ambulator_iussum ambulator_officina
+                     ambulator_defectus ambulator_iussum ambulator_officina
                      ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda
                      ambulator_pugna_pictura ambulator_pugna_sonus
                      genitor_index genitor_tabella"

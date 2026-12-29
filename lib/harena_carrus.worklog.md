@@ -37,3 +37,36 @@
   to 19 ahead must fit. Flat sections stay at 1, hills reach about 1.9.
 - 1200 tracks all finishable again, tightest window 9 steps, 134 ms per
   track on the Alienware.
+
+## 2026-12-28 (later): momentum (Fran: "as it is when you jump you slow down immediately")
+
+- This replaces "speed depends on the place only" from the entry above.
+  Each rail now has a speed it asks for (`harena_carrus_velocitas`) and the
+  cart moves towards it: +14 per second, -6 per second. In the air the speed
+  does not change, so a jump off a hill flies further, and the cart slows
+  down only after landing.
+- The proof still walks one line, the common ride of a cart that never
+  jumps. A jump leaves that line with another speed; after landing it is
+  simulated rolling until its speed matches the line again, and only then
+  counts as an exit to that node (`_cursum_repetere`). A rock or a gap met
+  before that rejects the jump. This is stricter than the game, where one
+  could jump again earlier. Overshooting a rail is thus covered.
+- A partner who returns gets the speed of the one still riding.
+- 1200 tracks finishable, tightest window 9 steps, 142 ms per track.
+
+## 2026-12-28 (later still): downhill jumps (Fran: "you barely jump up at all")
+
+- A jump took over the vertical motion of the rail in both directions, so
+  downhill the fall ate the jump. Now only the upward part is kept. Going
+  down, the height above the take-off point is the same on every slope
+  (1.55 for a tap, 4.22 for the longest hold). Going up, the height above
+  the rails is the same; without the rail's motion a steep rail would catch
+  the cart at once.
+- Downhill jumps are therefore long: 31 units instead of 11 for the longest
+  hold on the steepest slope. The fall limit went from 20 to 30 so the cart
+  catches up with a falling rail.
+- 1200 tracks finishable, tightest window 8 steps, 191 ms per track.
+- Camera: a long jump off a steep drop flies up to 19 above the rails,
+  and those left the picture half of the time. While the cart is more than
+  5 above the rail below (impossible on the flat) the zoom takes the cart
+  itself into account, up to 2.4 (`_alte_volat`).
