@@ -15,7 +15,7 @@ hic_manens constans structura {
     constans character* descriptio;
 } RES[PECULIUM_RES] = {
     { "Dash crystal", "One more dash, ready right away" },
-    { "High jump boots", "You jump twice as high" },
+    { "High jump boots", "You jump half again as high" },
     { "Feather", "One more jump in the air" },
     { "Swift shoes", "You run faster" },
     { "Sproutling", "Follows you and fights for you" },
@@ -57,8 +57,8 @@ peculium_mores_ordinarii (vacuum)
     m.pondus[PECULIUM_BOLETUS]      = II;
     m.pondus[PECULIUM_FLOS]         = II;
     m.pondus[PECULIUM_REMEDIUM]     = II;
-    m.caligarum_vis                 = 1.0f;
-    m.calceorum_vis                 = 1.0f;
+    m.caligarum_vis                 = 0.5f;
+    m.calceorum_vis                 = 0.3f;
     m.remedii_vita                  = II;
     m.casus_pars                    = 0.5f;
     redde m;
