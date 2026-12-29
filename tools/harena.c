@@ -104,6 +104,7 @@
 #include "harena_mores.h"
 #include "personae_ludi.h"
 #include "harena_pictura.h"
+#include "harena_musica.h"
 #include "harena_sonus.h"
 #include "hora_hybrida.h"
 #include "horologium_ludi.h"
@@ -2546,6 +2547,12 @@ _gradum_agere (
             harena_sonum_gigantis(&cursus->sonus,
                 &cursus->gigantes.singuli[k]);
         }
+        harena_sonum_musicae(&cursus->sonus,
+            harena_musica_aulae(&cursus->gigantes,
+            cursus->trucum > ZEPHYRUM),
+            gigantes_victi(&cursus->gigantes)
+                ? HARENA_MUSICAE_TRANSITUS_VICTIS
+                : HARENA_MUSICAE_TRANSITUS);
     }
     si (   !cursus->in_hypogeo
         && cursus->pugna.exitus != PUGNA_PUGNATUR)

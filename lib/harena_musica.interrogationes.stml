@@ -1,0 +1,18 @@
+<interrogationes unitas="harena_musica">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a dungeon place its own music?
+    <responsum symbolum="harena_musica_carmen" via="lib/harena_musica.c">Write
+      the piece in carmina.stml, run tools/carmina_infigere.sh, and name
+      it in harena_musica_carmen. The rest follows: the game asks every
+      step, and sonus_musicus fades from one piece to the
+      next.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the floor's piece not start over after a boss fight?
+    <responsum symbolum="sonus_musicus_petere">sonus_musicus remembers the
+      piece it interrupted and the bar it was in. When the same piece is
+      asked for next, it goes on from the start of that bar.</responsum>
+  </interrogatio>
+</interrogationes>
