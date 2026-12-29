@@ -215,8 +215,8 @@ _solum_struere (
         /* rimae lucentes a foramine */
         per (k = ZEPHYRUM; k < X; k++)
         {
-            f32 angulus = (f32)k * 0.628f + sors_f32(&sors) * 0.4f;
-            f32 radius  = 1.7f;
+            f32 angulus  = (f32)k * 0.628f + sors_f32(&sors) * 0.4f;
+            f32 radius   = 1.7f;
             i32 j;
 
             per (j = ZEPHYRUM; j < IV; j++)
@@ -322,9 +322,9 @@ _lucernas_struere (
     StatuaStructor* s = statua_structor_creare(p->piscina);
                s32  ferrum = statua_structor_materia(s, 70.0f, 78.0f,
                    92.0f, FALSUM);
-               s32  lux = statua_structor_materia(s, 255.0f, 196.0f,
+               s32 lux = statua_structor_materia(s, 255.0f, 196.0f,
                    110.0f, FALSUM);
-               i32  k;
+               i32 k;
 
     per (k = ZEPHYRUM; k < II; k++)
     {

@@ -528,7 +528,7 @@ _visus (
     si (cursus->in_hypogeo)
     {
         v.oculi_sequela   = 1.0f;
-        v.oculi_altitudo *= HYPOGEI_PROSPECTUS;
+        v.oculi_altitudo  *= HYPOGEI_PROSPECTUS;
     }
     redde v;
 }
@@ -561,8 +561,8 @@ _pugnam_novam (
             (i64)cursus->semen);
     }
     alioquin si (!harena_hypogeum_incipere(&cursus->hypogeum,
-        &cursus->pugna, &cursus->mores, &cursus->incolarum, I,
-        (i64)cursus->semen))
+                 &cursus->pugna, &cursus->mores, &cursus->incolarum, I,
+                 (i64)cursus->semen))
     {
         fprintf(stderr, "harena: no floor from seed %u\n",
             cursus->semen);
@@ -921,18 +921,18 @@ interior vacuum
 _chartam_pingere (
     Cursus* cursus)
 {
-    constans HarenaHypogeum* h = &cursus->hypogeum;
-                        i32  origo_x = TABULAE_LATITUDO - XLVIII;
-                        i32  origo_y = TABULAE_ALTITUDO - XXXVI;
+    constans HarenaHypogeum* h        = &cursus->hypogeum;
+                        i32  origo_x  = TABULAE_LATITUDO - XLVIII;
+                        i32  origo_y  = TABULAE_ALTITUDO - XXXVI;
                         i32  x;
                         i32  y;
                         s32  k;
 
     per (k = ZEPHYRUM; k < h->solum.cubiculorum; k++)
     {
-        constans HypogeumCubiculum* c = &h->solum.cubicula[k];
-                                b32 hic = k == h->cubiculum;
-                                i32 color;
+         constans HypogeumCubiculum* c    = &h->solum.cubicula[k];
+                                b32  hic  = k == h->cubiculum;
+                                i32  color;
 
         si (!harena_hypogeum_patet(h, k))
         {
@@ -957,7 +957,8 @@ _chartam_pingere (
     per (k = ZEPHYRUM; k < h->solum.ostiorum; k++)
     {
         constans HypogeumOstium* o = &h->solum.ostia[k];
-                            i32  color = k == h->solum.porta && !h->porta
+                            i32  color = k == h->solum.porta
+                                && !h->porta
                                 ? RGB(CCXL, CXC, LXX)
                                 : RGB(CXX, CXL, CLX);
 
@@ -1008,8 +1009,8 @@ interior vacuum
 _hypogeum_scribere (
     Cursus* cursus)
 {
-    constans HarenaHypogeum* h = &cursus->hypogeum;
-                        i32  albus = RGB(CCL, CCL, CCXL);
+    constans HarenaHypogeum* h      = &cursus->hypogeum;
+                        i32  albus  = RGB(CCL, CCL, CCXL);
                   character  textus[C];
 
     sprintf(textus, "Floor %d", h->solum.profunditas);
@@ -1215,10 +1216,10 @@ _pingere (
     Cursus* cursus,
        f32  pars)
 {
-    s64 initium = (s64)fenestra_tempus_ms();
-    s64 praesentatio;
-    i32 latitudo;
-    i32 altitudo;
+            s64 initium = (s64)fenestra_tempus_ms();
+            s64 praesentatio;
+            i32 latitudo;
+            i32 altitudo;
     HarenaMores visus = _visus(cursus);
 
     si (!pictrix_quadrum_incipere(cursus->fenestra.pro.pictrix,
@@ -1358,8 +1359,8 @@ _gradum_agere (
     Cursus* cursus)
 {
     PugnaVoluntas voluntates[PUGNA_ATHLETAE];
-              b32 dantur = VERUM;
-      HarenaMores visus  = _visus(cursus);
+              b32 dantur  = VERUM;
+      HarenaMores visus   = _visus(cursus);
               i32 k;
 
     memset(voluntates, ZEPHYRUM, magnitudo(voluntates));

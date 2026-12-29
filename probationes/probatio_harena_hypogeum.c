@@ -170,8 +170,8 @@ _sectio_incolae (
             frange;
         }
     }
-    l.m.vita                      = C;
-    l.p.athletae[ZEPHYRUM].vita   = C;
+    l.m.vita                     = C;
+    l.p.athletae[ZEPHYRUM].vita  = C;
     _athletam_ponere(&l, x, z);
     _gradus(&l, _quies(), II);
     harena_hypogeum_medium(&l.h, l.h.solum.vestibulum, &x, &z);
@@ -242,12 +242,12 @@ interior vacuum
 _sectio_profunda (
     CredoContextus* c)
 {
-    HypogeumMores m = hypogeum_mores_ordinarii();
-    HypogeumMores n = harena_hypogeum_mores_profundi(&m, I);
+     HypogeumMores m = hypogeum_mores_ordinarii();
+     HypogeumMores n = harena_hypogeum_mores_profundi(&m, I);
           Hypogeum solum;
    HypogeumIncolae incolae;
-              s32 k;
-              i32 prava = ZEPHYRUM;
+               s32 k;
+               i32 prava = ZEPHYRUM;
 
     (vacuum)c;
     CREDO_GRADUS("solum primum mores ipsos habet");
@@ -280,11 +280,11 @@ _sectio_cursus (
 {
     Ludus l;
       i64 semen;
-      i32 finita    = ZEPHYRUM;
-      i32 maximum   = ZEPHYRUM;
-      i32 casus_    = ZEPHYRUM;
-      i32 prima     = ZEPHYRUM;
-      i32 secunda   = ZEPHYRUM;
+      i32 finita   = ZEPHYRUM;
+      i32 maximum  = ZEPHYRUM;
+      i32 casus_   = ZEPHYRUM;
+      i32 prima    = ZEPHYRUM;
+      i32 secunda  = ZEPHYRUM;
       i32 k;
 
     (vacuum)c;
