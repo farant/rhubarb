@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2377 questions in 619 units · quomodo 1320 · cur 323 · quid 333 · possumne 400 · quando 1</p>
+<p class="nota">2381 questions in 620 units · quomodo 1322 · cur 325 · quid 333 · possumne 400 · quando 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -151,6 +151,7 @@
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
 <li><a href="#corpora">corpora</a> <span class="nota">10</span></li>
+<li><a href="#corpora_articuli">corpora_articuli</a> <span class="nota">4</span></li>
 <li><a href="#corpora_clivus">corpora_clivus</a> <span class="nota">5</span></li>
 <li><a href="#corpora_forma">corpora_forma</a> <span class="nota">4</span></li>
 <li><a href="#corpora_index">corpora_index</a> <span class="nota">4</span></li>
@@ -2234,6 +2235,19 @@
 <div class="responsum">They fall freely below the rim. A body under mores.limes_cadendi is listed by corpora_lapsa after that step. Read the list, then remove the body.<br><span class="nota">symbolum <code>corpora_lapsa</code> <code>CorporaMores</code></span></div></li>
 <li id="corpora-10"><span class="status">cur</span>why does my stack of coins or plates sink into itself?
 <div class="responsum">With the ordinary settings every contact may overlap by 5 mm and gives a little under load. Give the world corpora_mores_minuti() when you create it: a stack of 2 cm thick things then sinks at most 1 mm per surface, for about twice the step time. Coins of real size (2 mm) are still too thin: make them larger.<br><span class="nota">symbolum <code>corpora_mores_minuti</code></span></div></li>
+</ol>
+
+<h2 id="corpora_articuli">corpora_articuli</h2>
+<p class="nota"><a href="../include/corpora_articuli.h"><code>include/corpora_articuli.h</code></a> · <a href="../lib/corpora_articuli.interrogationes.stml"><code>lib/corpora_articuli.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="corpora_articuli-1"><span class="status">quomodo</span>how do I hang a lantern or a swinging gate in a physics world?
+<div class="responsum">Once after corpora_creare: corpora_articulos_parare(world, arena, capacity). Then fill corpora_articulus_ordinarius(kind) with the bodies, the place and the axis in the world as things stand now, and call corpora_articulum_addere. Lantern: GLOBUS. Gate: CARDO. Leave body a empty to hang from the fixed world. To see all five: bin/corpora_specimen -scaena articuli -oculus 0 8 17 -series build/joints.<br><span class="nota">symbolum <code>corpora_articulos_parare</code> <code>corpora_articulus_ordinarius</code> <code>corpora_articulum_addere</code> · via <a href="../tools/corpora_specimen.c"><code>tools/corpora_specimen.c</code></a></span></div></li>
+<li id="corpora_articuli-2"><span class="status">quomodo</span>how do I make a cart fall apart when something hits it?
+<div class="responsum">Set vis_maxima (newtons) or momentum_maximum (newton metres) of its joints; 0 never breaks. After each corpora_gradi read corpora_rupturae: step, joint, bodies, place, force and torque.<br><span class="nota">symbolum <code>corpora_rupturae</code> <code>CorporaRuptura</code></span></div></li>
+<li id="corpora_articuli-3"><span class="status">cur</span>why do two jointed bodies pass through each other?
+<div class="responsum">By default jointed bodies do not collide, so that a gate may overlap its post. Set collidunt to VERUM. If a pair has several joints, one that forbids is enough.<br><span class="nota">symbolum <code>CorporaArticulusMores</code></span></div></li>
+<li id="corpora_articuli-4"><span class="status">cur</span>why does my joint stretch visibly?
+<div class="responsum">The heavier body weighs much more than the lighter one. Up to about 10 to 1 the error stays near 5 mm, at 30 to 1 1.5 cm, at 100 to 1 over 3 cm. Table in lib/corpora.worklog.md.<br><span class="nota">symbolum <code>corpora_articulum_addere</code></span></div></li>
 </ol>
 
 <h2 id="corpora_clivus">corpora_clivus</h2>

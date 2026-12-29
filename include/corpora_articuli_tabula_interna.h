@@ -96,7 +96,7 @@ corpora_tabula_tollere (
 s32
 corpora_tabula_invenire (
       constans CorporaArticuli* tabula,
-    CorporaArticulusManubrium  manubrium);
+     CorporaArticulusManubrium  manubrium);
 
 /* articulus vivus duo corpora se tangere vetat */
 b32

@@ -29,16 +29,16 @@ structura ArticulusSolutus {
        StereometriaVector  initium;         /* centrum b - centrum a */
                       f32  longitudo;
     /* geometria situs praesentis, in mundo */
-       StereometriaVector  brachium_a;
-       StereometriaVector  brachium_b;
-       StereometriaVector  error;
-       StereometriaVector  error_anguli;
-     StereometriaTernaria  moles_vis;
-     StereometriaTernaria  moles_momenti;
-       StereometriaVector  impulsus;
-       StereometriaVector  momentum;
-       StereometriaVector  summa;           /* gradus */
-       StereometriaVector  summa_momenti;
+       StereometriaVector brachium_a;
+       StereometriaVector brachium_b;
+       StereometriaVector error;
+       StereometriaVector error_anguli;
+     StereometriaTernaria moles_vis;
+     StereometriaTernaria moles_momenti;
+       StereometriaVector impulsus;
+       StereometriaVector momentum;
+       StereometriaVector summa;           /* gradus */
+       StereometriaVector summa_momenti;
 };
 
 
@@ -84,21 +84,21 @@ _inversa_plana (
     StereometriaVector rt)
 {
     StereometriaTernaria m;
-     StereometriaVector  p;
-     StereometriaVector  q;
-                    f32  ss  = _productum(s, rs);
-                    f32  st  = _productum(s, rt);
-                    f32  tt  = _productum(t, rt);
-                    f32  d   = ss * tt - st * st;
+      StereometriaVector p;
+      StereometriaVector q;
+                     f32 ss  = _productum(s, rs);
+                     f32 st  = _productum(s, rt);
+                     f32 tt  = _productum(t, rt);
+                     f32 d   = ss * tt - st * st;
 
     memset(&m, ZEPHYRUM, magnitudo(m));
     si (!(d > 0.0f))
     {
         redde m;
     }
-    d  = 1.0f / d;
-    p  = _scalare(_subtrahere(_scalare(s, tt), _scalare(t, st)), d);
-    q  = _scalare(_subtrahere(_scalare(t, ss), _scalare(s, st)), d);
+    d = 1.0f / d;
+    p = _scalare(_subtrahere(_scalare(s, tt), _scalare(t, st)), d);
+    q = _scalare(_subtrahere(_scalare(t, ss), _scalare(s, st)), d);
     /* s p^T + t q^T */
     m.e[ZEPHYRUM]  = s.x * p.x + t.x * q.x;
     m.e[I]         = s.y * p.x + t.y * q.x;
@@ -117,9 +117,9 @@ _moles_loci (
     constans ArticulusSolutus* u)
 {
     StereometriaTernaria m;
-     StereometriaVector  x = _responsum(u, _vector(1.0f, 0.0f, 0.0f));
-     StereometriaVector  y = _responsum(u, _vector(0.0f, 1.0f, 0.0f));
-     StereometriaVector  z = _responsum(u, _vector(0.0f, 0.0f, 1.0f));
+      StereometriaVector x = _responsum(u, _vector(1.0f, 0.0f, 0.0f));
+      StereometriaVector y = _responsum(u, _vector(0.0f, 1.0f, 0.0f));
+      StereometriaVector z = _responsum(u, _vector(0.0f, 0.0f, 1.0f));
 
     m.e[ZEPHYRUM]  = x.x;
     m.e[I]         = x.y;
@@ -186,15 +186,15 @@ _geometria (
         /* t: planum degenerans; una directio sola */
         longitudo = _productum(d, _responsum(u, d));
         longitudo = longitudo > 0.0f ? 1.0f / longitudo : 0.0f;
-        u->moles_vis.e[ZEPHYRUM]  = d.x * d.x * longitudo;
-        u->moles_vis.e[I]         = d.y * d.x * longitudo;
-        u->moles_vis.e[II]        = d.z * d.x * longitudo;
-        u->moles_vis.e[III]       = d.x * d.y * longitudo;
-        u->moles_vis.e[IV]        = d.y * d.y * longitudo;
-        u->moles_vis.e[V]         = d.z * d.y * longitudo;
-        u->moles_vis.e[VI]        = d.x * d.z * longitudo;
-        u->moles_vis.e[VII]       = d.y * d.z * longitudo;
-        u->moles_vis.e[VIII]      = d.z * d.z * longitudo;
+        u->moles_vis.e[ZEPHYRUM] = d.x * d.x * longitudo;
+        u->moles_vis.e[I] = d.y * d.x * longitudo;
+        u->moles_vis.e[II] = d.z * d.x * longitudo;
+        u->moles_vis.e[III] = d.x * d.y * longitudo;
+        u->moles_vis.e[IV] = d.y * d.y * longitudo;
+        u->moles_vis.e[V] = d.z * d.y * longitudo;
+        u->moles_vis.e[VI] = d.x * d.z * longitudo;
+        u->moles_vis.e[VII] = d.y * d.z * longitudo;
+        u->moles_vis.e[VIII] = d.z * d.z * longitudo;
     }
     alioquin si (u->genus == (i32)CORPORA_ARTICULUS_SULCUS)
     {
@@ -220,7 +220,7 @@ _geometria (
             _applicare(&inertiae, t[ZEPHYRUM]), _applicare(&inertiae,
             t[I]));
     }
-    alioquin si (u->genus == (i32)CORPORA_ARTICULUS_FERRUMEN
+    alioquin si (   u->genus == (i32)CORPORA_ARTICULUS_FERRUMEN
                  || u->genus == (i32)CORPORA_ARTICULUS_SULCUS)
     {
         /* angulus parvus: bis pars vectorialis, via brevior */
@@ -280,8 +280,8 @@ corpora_articuli_parare (
             u->bases[k]  = a->bases[k];
             si (a->corpora[k] == CORPUS_MUNDI)
             {
-                centra[k]          = a->ancorae[k];
-                m[k]->versio.w     = 1.0f;
+                centra[k]       = a->ancorae[k];
+                m[k]->versio.w  = 1.0f;
             }
             alioquin
             {
@@ -462,8 +462,8 @@ corpora_articuli_finire (
             constans ArticulusSolutus* u = &o->articuli[i];
              CorporaArticulusImpulsus* e = &o->exitus[i];
 
-        e->impulsus  = u->impulsus;
-        e->momentum  = u->momentum;
+        e->impulsus = u->impulsus;
+        e->momentum = u->momentum;
         e->vis       = (f32)sqrt((f64)_productum(u->summa, u->summa))
             / o->tempus;
         e->vis_momenti = (f32)sqrt((f64)_productum(u->summa_momenti,

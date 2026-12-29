@@ -155,9 +155,9 @@ corpora_articulum_tollere (
 /* FALSUM si manubrium vetus */
 b32
 corpora_articulum_legere (
-      constans CorporaMundus* mundus,
+       constans CorporaMundus* mundus,
     CorporaArticulusManubrium  articulus,
-      CorporaArticulusStatus* status);
+       CorporaArticulusStatus* status);
 
 /* rupturae gradus ultimi, ordine certo: ante gradum proximum legendae */
 constans CorporaRuptura*

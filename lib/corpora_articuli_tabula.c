@@ -50,13 +50,13 @@ corpora_tabula_creare (
     t->caput     = (CorporaArticuliCaput*)(vacuum*)frustum;
     t->articuli  = (CorporaArticulus*)(vacuum*)(frustum
         + sedes[ZEPHYRUM]);
-    t->primi     = (s32*)(vacuum*)(frustum + sedes[I]);
-    t->rupturae  = (CorporaRuptura*)(vacuum*)(frustum + sedes[II]);
-    t->octeti    = summa;
-    t->caput->signum     = SIGNUM_TABULAE;
-    t->caput->octeti     = (i32)summa;
-    t->caput->capacitas  = capacitas;
-    t->caput->corpora    = corpora;
+    t->primi = (s32*)(vacuum*)(frustum + sedes[I]);
+    t->rupturae = (CorporaRuptura*)(vacuum*)(frustum + sedes[II]);
+    t->octeti = summa;
+    t->caput->signum = SIGNUM_TABULAE;
+    t->caput->octeti = (i32)summa;
+    t->caput->capacitas = capacitas;
+    t->caput->corpora = corpora;
     corpora_tabula_vacare(t);
     redde t;
 }
@@ -125,7 +125,7 @@ corpora_tabula_inserere (
         a->sequentes[k] = -I;
         si (a->corpora[k] != CORPUS_MUNDI)
         {
-            a->sequentes[k]           = t->primi[a->corpora[k]];
+            a->sequentes[k]          = t->primi[a->corpora[k]];
             t->primi[a->corpora[k]]  = (s32)(index * II + k);
         }
     }
@@ -162,18 +162,18 @@ corpora_tabula_tollere (
         }
     }
     t->caput->vivi--;
-    t->caput->seiungentes -= a->collidunt ? ZEPHYRUM : I;
-    generatio = a->generatio;
+    t->caput->seiungentes  -= a->collidunt ? ZEPHYRUM : I;
+    generatio              = a->generatio;
     memset(a, ZEPHYRUM, magnitudo(*a));
-    a->generatio             = generatio;
-    a->sequentes[ZEPHYRUM]   = t->caput->liber;
-    t->caput->liber          = (s32)articulus;
+    a->generatio            = generatio;
+    a->sequentes[ZEPHYRUM]  = t->caput->liber;
+    t->caput->liber         = (s32)articulus;
 }
 
 s32
 corpora_tabula_invenire (
       constans CorporaArticuli* t,
-    CorporaArticulusManubrium  h)
+     CorporaArticulusManubrium  h)
 {
     redde !t || h.generatio == ZEPHYRUM || h.index >= t->caput->summa
         || !t->articuli[h.index].vivus
@@ -212,7 +212,7 @@ b32
 corpora_tabula_sana (
     constans CorporaArticuli* t)
 {
-    constans CorporaArticuliCaput* c = t->caput;
+    constans CorporaArticuliCaput* c            = t->caput;
                               i32  vivi         = ZEPHYRUM;
                               i32  seiungentes  = ZEPHYRUM;
                               i32  nexus        = ZEPHYRUM;
@@ -252,7 +252,7 @@ corpora_tabula_sana (
     per (n = c->liber; n >= ZEPHYRUM;
         n = t->articuli[n].sequentes[ZEPHYRUM])
     {
-        si ((i32)n >= c->summa || t->articuli[n].vivus
+        si (   (i32)n >= c->summa || t->articuli[n].vivus
             || ++liberi > c->summa)
         {
             redde FALSUM;

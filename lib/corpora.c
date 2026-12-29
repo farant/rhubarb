@@ -658,7 +658,8 @@ _coniuncta_notare (
     {
         constans CorporaArticulus* a =
             &m->articuli->articuli[(i32)n / II];
-                              i32  alterum = a->corpora[I - (i32)n % II];
+                              i32 alterum = a->corpora[I - (i32)n
+                                  % II];
 
         si (alterum != CORPUS_MUNDI)
         {
@@ -2433,7 +2434,7 @@ _articuli_vigilans (
 
     per (k = ZEPHYRUM; a->vivus && k < II; k++)
     {
-        si (   a->corpora[k] != CORPUS_MUNDI
+        si (   a->corpora[k]                != CORPUS_MUNDI
             && m->opus.agunt[a->corpora[k]] != ZEPHYRUM)
         {
             redde a->corpora[k];
@@ -2456,7 +2457,7 @@ _articulos_iungere (
                               i32  q;
 
         si (   !a->vivus || a->corpora[ZEPHYRUM] == CORPUS_MUNDI
-            || a->corpora[I]                               == CORPUS_MUNDI
+            || a->corpora[I]                       == CORPUS_MUNDI
             || m->opus.agunt[a->corpora[ZEPHYRUM]] == ZEPHYRUM
             || m->opus.agunt[a->corpora[I]]        == ZEPHYRUM)
         {
@@ -2637,7 +2638,7 @@ _partem_facere (
         + o->initia_iunctionum[prima];
     p.iunctionum       = o->initia_iunctionum[ultra]
         - o->initia_iunctionum[prima];
-    p.sedes            = o->sedes;
+    p.sedes                = o->sedes;
     p.articuli             = NIHIL;
     p.ordo_articulorum     = NIHIL;
     p.articulorum          = ZEPHYRUM;
@@ -3012,11 +3013,11 @@ _articulos_finire (
 
     per (i = ZEPHYRUM; i < pars->articulorum; i++)
     {
-                                 i32  index =
+                                 i32 index =
                                      pars->ordo_articulorum[i];
-                    CorporaArticulus* a = &t->articuli[index];
+                     CorporaArticulus* a = &t->articuli[index];
     constans CorporaArticulusImpulsus* e = &exitus->articuli[i];
-                      CorporaRuptura* r;
+                       CorporaRuptura* r;
 
         a->impulsus         = e->impulsus;
         a->momentum         = e->momentum;
@@ -3029,10 +3030,10 @@ _articulos_finire (
             perge;
         }
         /* tabula rupturarum tam longa est quam articulorum */
-        r                        = &t->rupturae[t->caput->rupturae++];
-        r->gradus                = m->caput->numeri.gradus;
-        r->articulus.index       = index;
-        r->articulus.generatio   = a->generatio;
+        r                       = &t->rupturae[t->caput->rupturae++];
+        r->gradus               = m->caput->numeri.gradus;
+        r->articulus.index      = index;
+        r->articulus.generatio  = a->generatio;
         r->a                     = _manubrium_aut_mundus(m,
             a->corpora[ZEPHYRUM]);
         r->b         = _manubrium_aut_mundus(m, a->corpora[I]);
@@ -3116,8 +3117,8 @@ _insulas_solvere (
         redde;
     }
     labor    = _labor(m, insulae);
-    numerus = _partes(opifices, labor, CXXVIII);
-    numerus = numerus > insulae ? insulae : numerus;
+    numerus  = _partes(opifices, labor, CXXVIII);
+    numerus  = numerus > insulae ? insulae : numerus;
     per (i = ZEPHYRUM; i < numerus; i++)
     {
         /* insulae integrae donec portio impletur */
@@ -3136,7 +3137,8 @@ _insulas_solvere (
             tesserae[i] = opifices_mittere(opifices, _partis_opus,
                 &partes[i], magnitudo(partes[i]),
                 corpora_solutor_magnitudo(partes[i].corporum,
-                partes[i].iunctionum) + corpora_solutor_articulorum_magnitudo(
+                partes[i].iunctionum)
+                    + corpora_solutor_articulorum_magnitudo(
                 partes[i].articulorum) + MXXIV);
         }
     }
@@ -3417,15 +3419,15 @@ _basis_axis (
 {
     StereometriaQuaternio q;
 
-    q.x  = -axis.y;
-    q.y  = axis.x;
-    q.z  = 0.0f;
-    q.w  = 1.0f + axis.z;
+    q.x = -axis.y;
+    q.y = axis.x;
+    q.z = 0.0f;
+    q.w = 1.0f + axis.z;
     si (q.w < 1.0e-4f)
     {
-        q.x  = 1.0f;
-        q.y  = 0.0f;
-        q.w  = 0.0f;
+        q.x = 1.0f;
+        q.y = 0.0f;
+        q.w = 0.0f;
     }
     redde stereometria_quaternio_normalizare(q);
 }
@@ -3448,7 +3450,7 @@ corpora_articulum_addere (
     memset(&h, ZEPHYRUM, magnitudo(h));
     memset(&a, ZEPHYRUM, magnitudo(a));
     si (   !m || !s || !m->articuli
-        || (i32)s->genus >= CORPORA_ARTICULI_GENERA
+        || (i32)s->genus       >= CORPORA_ARTICULI_GENERA
         || !_latus_invenire(m, s->a, &a.corpora[ZEPHYRUM])
         || !_latus_invenire(m, s->b, &a.corpora[I])
         || a.corpora[ZEPHYRUM] == a.corpora[I]
@@ -3477,7 +3479,7 @@ corpora_articulum_addere (
     {
         StereometriaVector d = _subtrahere(s->locus_b, s->locus);
 
-        si (!_vector_finitus(s->locus_b) || !(s->longitudo >= 0.0f)
+        si (   !_vector_finitus(s->locus_b) || !(s->longitudo >= 0.0f)
             || !_finitus(s->longitudo))
         {
             redde h;
@@ -3514,8 +3516,8 @@ corpora_articulum_addere (
         {
             perge;
         }
-        situs  = _situs_corporis(&m->corpora[a.corpora[k]]);
-        retro  = stereometria_quaternio_coniugare(situs.versio);
+        situs = _situs_corporis(&m->corpora[a.corpora[k]]);
+        retro = stereometria_quaternio_coniugare(situs.versio);
         a.ancorae[k]  = _vertere(retro, _subtrahere(loci[k],
             situs.positio));
         a.bases[k]    = stereometria_quaternio_normalizare(
@@ -3582,7 +3584,7 @@ corpora_articulum_legere (
     CorporaArticulusManubrium  articulus,
        CorporaArticulusStatus* status)
 {
-                          s32  index = m ? corpora_tabula_invenire(
+                          s32 index = m ? corpora_tabula_invenire(
                               m->articuli, articulus) : -I;
     constans CorporaArticulus* a;
         StereometriaQuaternio  basis;

@@ -274,9 +274,9 @@ _iungere (
       i32 k;
 
     memset(&u, ZEPHYRUM, magnitudo(u));
-    u.genus                = s->genus;
-    u.corpora[ZEPHYRUM]    = s->a;
-    u.corpora[I]           = s->b;
+    u.genus              = s->genus;
+    u.corpora[ZEPHYRUM]  = s->a;
+    u.corpora[I]         = s->b;
     per (k = ZEPHYRUM; k < II; k++)
     {
               CorporaSitus situs = _situs_lateris(t, &u, k);
@@ -408,9 +408,9 @@ _sectio_genera (
             per (i = ZEPHYRUM; i < II; i++)
             {
                 situs[i] = _situs((f32)i * 0.9f, 0.3f * (f32)i, 0.0f);
-                situs[i].versio.x  = sors_f32(&s) - 0.5f;
-                situs[i].versio.y  = sors_f32(&s) - 0.5f;
-                situs[i].versio.z  = sors_f32(&s) - 0.5f;
+                situs[i].versio.x = sors_f32(&s) - 0.5f;
+                situs[i].versio.y = sors_f32(&s) - 0.5f;
+                situs[i].versio.z = sors_f32(&s) - 0.5f;
                 situs[i].versio    = stereometria_quaternio_normalizare(
                     situs[i].versio);
                 h[i] = _ponere(&t, modus == III && i == ZEPHYRUM
@@ -452,7 +452,7 @@ _sectio_genera (
             }
             CREDO_VERUM (corpora_articulum_legere(t.mundus, u.articulus,
                 &status));
-            si (   u.locus_maximus   > TOLERANTIA_ICTUS
+            si (   u.locus_maximus > TOLERANTIA_ICTUS
                 || u.angulus_maximus > TOLERANTIA_ANGULI)
             {
                 imprimere("\n    %s modus %u: locus %.5f angulus"
@@ -465,6 +465,7 @@ _sectio_genera (
         }
     }
 }
+
 
 /* ==================================================
  * SCENAE
@@ -482,9 +483,9 @@ _sectio_pendulum (
                       f64 energia;
                       f64 prior = 0.0;
                       f64 speratum;
-                      i32 primus    = ZEPHYRUM;
-                      i32 ultimus   = ZEPHYRUM;
-                      i32 numerus   = ZEPHYRUM;
+                      i32 primus   = ZEPHYRUM;
+                      i32 ultimus  = ZEPHYRUM;
+                      i32 numerus  = ZEPHYRUM;
                       i32 i;
 
     (vacuum)contextus;
@@ -493,8 +494,8 @@ _sectio_pendulum (
         _sphaera(0.2f), 1000.0f);
     m           = _mores(CORPORA_ARTICULUS_GLOBUS, MUNDUS, h, _v(0.0f,
         0.0f, 0.0f), _v(0.0f, 1.0f, 0.0f));
-    u           = _iungere(&t, &m);
-    energia     = _energia(&t, h);
+    u        = _iungere(&t, &m);
+    energia  = _energia(&t, h);
     per (i = I; i <= 1200u; i++)
     {
         f64 v;
@@ -574,7 +575,7 @@ _sectio_lucerna (
         u             = _iungere(&t, &m);
         _currere(&t, C);
         CREDO_AEQUALIS_I32 (_vivi(&t), I - i);
-        CREDO_AEQUALIS_I32 (corpora_articulum_legere(t.mundus,
+        CREDO_AEQUALIS_I32 ((i32)corpora_articulum_legere(t.mundus,
             u.articulus, &status), I - i);
         r = corpora_rupturae(t.mundus, &numerus);
         CREDO_NON_NIHIL (r);
@@ -733,8 +734,8 @@ _carrum_struere (
             corpora[ZEPHYRUM], corpora[i + I], rotae.positio,
             stereometria_quaternio_vertere(situs.versio, _v(0.0f, 0.0f,
             1.0f)));
-        m.vis_maxima     = vis_maxima;
-        iudices[i]       = _iungere(t, &m);
+        m.vis_maxima  = vis_maxima;
+        iudices[i]    = _iungere(t, &m);
     }
 }
 
@@ -776,7 +777,7 @@ _sectio_carrus (
     per (i = ZEPHYRUM; i < LX; i++)
     {
         constans CorporaRuptura* r;
-                  CorporaNumeri n;
+                  CorporaNumeri  n;
 
         _currere(&t, I);
         corpora_numeri(t.mundus, &n);
@@ -850,7 +851,7 @@ _sectio_ratio (
     hic_manens constans f32 RATIONES[] = { 1.0f, 10.0f, 30.0f,
         100.0f };
     hic_manens constans f64 FINES[] = { 0.008, 0.008, 0.02, 0.05 };
-    i32 i;
+                        i32 i;
 
     (vacuum)contextus;
     per (i = ZEPHYRUM; i < IV; i++)
@@ -948,7 +949,8 @@ _sectio_collisio (
     m = _mores(CORPORA_ARTICULUS_FERRUMEN, a, c, _v(0.6f, 0.5f, 0.0f),
         _v(0.0f, 1.0f, 0.0f));
     corpora_articulum_addere(t.mundus, &m);
-    m = _mores(CORPORA_ARTICULUS_SULCUS, MUNDUS, b, _v(0.0f, 1.6f, 0.0f),
+    m = _mores(CORPORA_ARTICULUS_SULCUS, MUNDUS, b, _v(0.0f, 1.6f,
+        0.0f),
         _v(0.0f, 1.0f, 0.0f));
     corpora_articulum_addere(t.mundus, &m);
     _currere(&t, CXX);
@@ -1033,8 +1035,8 @@ _sectio_quies (
     per (i = ZEPHYRUM; i < 600u; i++)
     {
         _currere(&t, I);
-        CREDO_AEQUALIS_I32 (corpora_quiescit(t.mundus, a),
-            corpora_quiescit(t.mundus, b));
+        CREDO_AEQUALIS_I32 ((i32)corpora_quiescit(t.mundus, a),
+            (i32)corpora_quiescit(t.mundus, b));
     }
     CREDO_VERUM (corpora_quiescit(t.mundus, a));
     corpora_numeri(t.mundus, &n);
@@ -1262,8 +1264,8 @@ _turbam_struere (
         CorporaArticulusMores m;
                  CorporaForma anulus = _capsa(t, 0.08f, 0.2f, 0.08f);
 
-        situs.versio.x  = sors_f32(&s) - 0.5f;
-        situs.versio.z  = sors_f32(&s) - 0.5f;
+        situs.versio.x = sors_f32(&s) - 0.5f;
+        situs.versio.z = sors_f32(&s) - 0.5f;
         situs.versio    = stereometria_quaternio_normalizare(
             situs.versio);
         _carrum_struere(t, situs, i % II == ZEPHYRUM ? 0.0f : 6000.0f,
@@ -1289,19 +1291,19 @@ interior vacuum
 _sectio_status (
     CredoContextus* contextus)
 {
-          Theatrum t;
-          Theatrum alter;
-    memoriae_index octeti;
-        character* status;
-               i32 digesta[III];
-               i32 k;
+          Theatrum  t;
+          Theatrum  alter;
+    memoriae_index  octeti;
+         character* status;
+               i32  digesta[III];
+               i32  k;
 
     (vacuum)contextus;
     _aperire(&t, VERUM);
     _turbam_struere(&t, SEMEN);
     _currere(&t, LX);
-    octeti  = corpora_status_magnitudo(t.mundus);
-    status  = (character*)piscina_allocare(t.piscina, octeti);
+    octeti = corpora_status_magnitudo(t.mundus);
+    status = (character*)piscina_allocare(t.piscina, octeti);
     CREDO_NECESSE (status != NIHIL);
     digesta[ZEPHYRUM] = corpora_digestum(t.mundus);
     CREDO_VERUM (corpora_servare(t.mundus, status, octeti));
@@ -1422,14 +1424,14 @@ interior i32
 _clivo_devolvere (
     Theatrum* t)
 {
-    CorporaClivusTabula tabula;
-      CorporaCliviMores mores;
-         CorporaClivus* clivus;
-       CorporaManubrium c[V];
-           CorporaSitus situs = _situs(3.0f, 0.0f, 16.0f);
-                  Iudex u[IV];
-                    f32 x;
-                    i32 i;
+    CorporaClivusTabula  tabula;
+      CorporaCliviMores  mores;
+          CorporaClivus* clivus;
+       CorporaManubrium  c[V];
+           CorporaSitus  situs = _situs(3.0f, 0.0f, 16.0f);
+                  Iudex  u[IV];
+                    f32  x;
+                    i32  i;
 
     _aperire(t, FALSUM);
     memset(&tabula, ZEPHYRUM, magnitudo(tabula));
@@ -1438,7 +1440,8 @@ _clivo_devolvere (
     {
         /* declive -0.2, gibbis parvis */
         t->altitudines[i] = -0.1f * (f32)(i % NODI_CLIVI)
-            + ((i % NODI_CLIVI) * VII + i / NODI_CLIVI * V) % IX * 0.01f;
+            + ((i % NODI_CLIVI) * VII + i / NODI_CLIVI * V)
+                % IX * 0.01f;
     }
     tabula.columnae     = NODI_CLIVI;
     tabula.ordines      = NODI_CLIVI;

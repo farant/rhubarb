@@ -566,16 +566,16 @@ _tempora_imprimere (
 /* mundus una pictura: corpus quodque colore formae, in strue alterno */
 interior b32
 _mundum_pingere (
-             constans Optiones* o,
-        constans CorporaMundus* mundus,
-     constans CorporaManubrium* corpora,
-         constans CorporaForma* formae,
-                  constans i32* genera,
+                  constans Optiones* o,
+             constans CorporaMundus* mundus,
+          constans CorporaManubrium* corpora,
+              constans CorporaForma* formae,
+                       constans i32* genera,
  constans CorporaArticulusManubrium* articuli,
-                           i32  articulorum,
-                           b32  strues,
-                           i32  numerus,
-            constans character* via)
+                                i32  articulorum,
+                                b32  strues,
+                                i32  numerus,
+                 constans character* via)
 {
      hic_manens constans f32 COLORES[VI][III] = {
         { 210.0f, 120.0f, 70.0f }, { 120.0f, 130.0f, 140.0f },
@@ -1287,18 +1287,18 @@ _articulos_currere (
     };
     hic_manens constans character* constans TITULI[ARTICULI_NUMERUS] = {
         "globus", "intervallum", "cardo", "sulcus", "ferrumen" };
-     hic_manens CorporaConvexum convexa[ARTICULI_CORPORA];
-      CorporaArticulusManubrium articuli[ARTICULI_NUMERUS];
-          CorporaArticulusMores m;
-       CorporaArticulorumNumeri numeri;
-       constans CorporaRuptura* rupturae;
-               CorporaManubrium corpora[ARTICULI_CORPORA];
-                   CorporaForma formae[ARTICULI_CORPORA];
-                            i32 genera[ARTICULI_CORPORA];
-                CorporaConvexum solum;
-                   CorporaForma forma_soli;
-                   CorporaSitus situs = corpora_situs_identitas();
-               CorporaManubrium corpus;
+     hic_manens CorporaConvexum  convexa[ARTICULI_CORPORA];
+      CorporaArticulusManubrium  articuli[ARTICULI_NUMERUS];
+          CorporaArticulusMores  m;
+       CorporaArticulorumNumeri  numeri;
+        constans CorporaRuptura* rupturae;
+               CorporaManubrium  corpora[ARTICULI_CORPORA];
+                   CorporaForma  formae[ARTICULI_CORPORA];
+                            i32  genera[ARTICULI_CORPORA];
+                CorporaConvexum  solum;
+                   CorporaForma  forma_soli;
+                   CorporaSitus  situs = corpora_situs_identitas();
+               CorporaManubrium  corpus;
                   CorporaMundus* mundus;
                         Piscina* piscina;
                        Opifices* opifices  = NIHIL;
@@ -1352,19 +1352,19 @@ _articulos_currere (
             NIHIL);
     }
 
-    m        = corpora_articulus_ordinarius(CORPORA_ARTICULUS_GLOBUS);
-    m.a      = corpora[ZEPHYRUM];
-    m.b      = corpora[I];
-    m.locus  = stereometria_vector(-4.9f, 3.0f, 0.0f);
+    m = corpora_articulus_ordinarius(CORPORA_ARTICULUS_GLOBUS);
+    m.a = corpora[ZEPHYRUM];
+    m.b = corpora[I];
+    m.locus = stereometria_vector(-4.9f, 3.0f, 0.0f);
     articuli[ZEPHYRUM] = corpora_articulum_addere(mundus, &m);
 
     m          = corpora_articulus_ordinarius(
         CORPORA_ARTICULUS_INTERVALLUM);
-    m.a        = corpora[ZEPHYRUM];
-    m.b        = corpora[II];
-    m.locus    = stereometria_vector(-3.1f, 3.0f, 0.0f);
-    m.locus_b  = stereometria_vector(-3.1f, 1.6f, 0.0f);
-    articuli[I] = corpora_articulum_addere(mundus, &m);
+    m.a          = corpora[ZEPHYRUM];
+    m.b          = corpora[II];
+    m.locus      = stereometria_vector(-3.1f, 3.0f, 0.0f);
+    m.locus_b    = stereometria_vector(-3.1f, 1.6f, 0.0f);
+    articuli[I]  = corpora_articulum_addere(mundus, &m);
 
     m             = corpora_articulus_ordinarius(
         CORPORA_ARTICULUS_CARDO);

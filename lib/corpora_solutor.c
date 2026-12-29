@@ -621,8 +621,8 @@ corpora_solutor_solvere (
         puncta             += j->punctorum;
         _vinculum_parare(&vincula[i], j, c[ZEPHYRUM], c[I]);
     }
-    numerus_mobilium = (i32)(liberum - mobilia) + I;
-    exitus.articuli  = NIHIL;
+    numerus_mobilium  = (i32)(liberum - mobilia) + I;
+    exitus.articuli   = NIHIL;
     si (coniuncta)
     {
         articuli         = corpora_articuli_parare(pars, mobilia, h);

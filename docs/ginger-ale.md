@@ -503,8 +503,10 @@ start gives the same bits on every machine and with any number of threads.
 | `corpora_solum` | Flat ground with one round hole: where a shape touches ground, rim and wall. | `corpora_solum_quaerere(&solum, &forma, &situs, NIHIL, margo, &t)`; in a world: `corpora_foramen_petere` |
 | `corpora_clivus` | Uneven ground from heights on a square grid: a table of numbers, or a function sampled in tiles as bodies move. No round hole in it. | `corpora_clivus_tabulae(piscina, x, z, latus, &tabula)`, then in a world: `corpora_clivum_ponere(mundus, &mores)` |
 | `corpora_articuli` | Joints between two bodies, or a body and the fixed world: ball, distance, weld, hinge, slider. Any joint can break above a force or torque. Hinge and slider move freely: no limits, springs or motors yet. | `corpora_articulos_parare(mundus, piscina, capacitas)` once, then `corpora_articulum_addere(mundus, &mores)`; breaks: `corpora_rupturae` |
-| `corpora_articuli_solutor`, `corpora_articuli_solutor_interna` | Internal: keeps joints together while bodies move. | use `corpora_articuli` |
-| `corpora_articuli_tabula`, `corpora_articuli_tabula_interna` | Internal: the fixed-size table of joints and which body has which. | use `corpora_articuli` |
+| `corpora_articuli_solutor` | Internal: keeps joints together while bodies move. | use `corpora_articuli` |
+| `corpora_articuli_solutor_interna` | Private header of `corpora_articuli_solutor`. | use `corpora_articuli` |
+| `corpora_articuli_tabula` | Internal: the fixed-size table of joints and which body has which. | use `corpora_articuli` |
+| `corpora_articuli_tabula_interna` | Private header of `corpora_articuli_tabula`. | use `corpora_articuli` |
 | `corpora_mobile_interna` | Private header: how the two solvers see a moving body. | use `corpora` |
 | `corpora_quaterna_interna` | Private header: four numbers at once (`QUATERNA_ADDERE` and others; SSE2 on Intel, NEON on Apple and ARM, plain C elsewhere, same bits). | use `stereometria` |
 | `corpora_solutor` | Internal: moves groups of touching bodies. | use `corpora` |
