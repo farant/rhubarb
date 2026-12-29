@@ -93,6 +93,9 @@ pugna_mores_ordinarii (vacuum)
     m.spora_celeritas          = 2.5f;
     m.spora_propior            = 1.9f;
     m.spora_ulterior           = 2.8f;
+    m.spora_conspectus         = 4.5f;
+    m.spora_mutatio            = 1.2f;
+    m.spora_reversio           = 0.92f;
     m.spora_mora               = 0.7f;
     m.spora_mora_varia         = 1.0f;
     m.spora_admonitio          = 0.6f;

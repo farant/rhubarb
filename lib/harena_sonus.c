@@ -93,7 +93,15 @@ hic_manens constans structura {
     { PUGNA_EVENTUS_SANAT, "harena_sanat", 0.5f, { 3.0f,
         0.004f, 0.10f, 0.0f, 0.35f, 523.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 1.5f, 0.09f, 0.5f, 0.0f, 5000.0f, 0.0f, 0.0f, 0.0f,
-        0.45f, 0.0f } }
+        0.45f, 0.0f } },
+    { PUGNA_EVENTUS_MUTATUR, "harena_mutatur", 0.6f, { 1.0f,
+        0.05f, 0.40f, 0.0f, 0.45f, 70.0f, 0.0f, 90.0f, 0.0f,
+        9.0f, 1.0f, 0.0f, 0.5f, 0.0f, 1200.0f, 0.0f, 0.0f, 0.0f,
+        0.40f, 0.2f } },
+    { PUGNA_EVENTUS_REVERTITUR, "harena_revertitur", 0.4f, { 3.0f,
+        0.01f, 0.20f, 0.0f, 0.35f, 520.0f, 0.0f, -300.0f, 0.0f,
+        12.0f, 1.0f, 0.0f, 0.5f, 0.0f, 4000.0f, 0.0f, 0.0f, 0.0f,
+        0.40f, 0.0f } }
 };
 
 /* catena finita: gravior */

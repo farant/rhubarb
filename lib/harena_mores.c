@@ -29,6 +29,10 @@ hic_manens constans ConstitutioMos MORES[] = {
       offsetof(HarenaMores, quassatio),
       "0", "4", "0.1",
       "Screen shake; 0 is none" },
+    { "harena.spora_altitudo", CONSTITUTIO_FRACTUS,
+      offsetof(HarenaMores, spora_altitudo),
+      "0.3", "3", "0.05",
+      "Sporeling: height; you are 2" },
     { "harena.vestigium", CONSTITUTIO_VERITAS,
       offsetof(HarenaMores, vestigium),
       NIHIL, NIHIL, NIHIL,
@@ -40,7 +44,7 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "harena.admonitio", CONSTITUTIO_VERITAS,
       offsetof(HarenaMores, admonitio),
       NIHIL, NIHIL, NIHIL,
-      "Slime turns red before it attacks" }
+      "Creatures turn red before they attack" }
 };
 
 HarenaMores
@@ -54,6 +58,7 @@ harena_mores_ordinarii (vacuum)
     m.oculi_celeritas   = 5.0f;
     m.oculi_sequela     = 0.7f;
     m.quassatio         = 1.0f;
+    m.spora_altitudo    = 1.1f;
     m.vestigium         = VERUM;
     m.candor            = VERUM;
     m.admonitio         = VERUM;

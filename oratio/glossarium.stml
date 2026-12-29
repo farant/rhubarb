@@ -2445,5 +2445,6 @@
     <forma textus="sporae" casus="genitivus" numerus="singularis" genus="femininum"/>
     <forma textus="sporam" casus="accusativus" numerus="singularis" genus="femininum"/>
     <forma textus="sporarum" casus="genitivus" numerus="pluralis" genus="femininum"/>
+    <forma textus="sporas" casus="accusativus" numerus="pluralis" genus="femininum"/>
   </vocabulum>
 </glossarium>

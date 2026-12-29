@@ -23,6 +23,10 @@
 #define PARTICULAE         DXII
 #define VAPORES            CXXVIII
 #define MIXTIO             0.07f           /* secundae inter cyclos */
+/* textura iratae fusca est: rubor ultra I ut videatur */
+#define RUBOR              3.0f
+#define PILEI              VIII
+#define PILEI_TEMPUS       9.0f
 #define FRUSTA             IV              /* formae particularum */
 
 nomen enumeratio {
@@ -74,13 +78,41 @@ nomen structura {
                 f32  ictus[III];           /* momenta in cyclis */
 } Persona;
 
+nomen enumeratio {
+    SPORAE_QUIES = ZEPHYRUM,
+    SPORAE_GRESSUS,
+    SPORAE_FUGA,
+    SPORAE_MUTATIO,
+    SPORAE_IRATAE_QUIES,
+    SPORAE_IRATAE_GRESSUS,
+    SPORAE_IMPETUS,
+    SPORAE_DOLOR,
+    SPORAE_MORS,
+    SPORAE_REVERSIO,
+    SPORAE_CYCLI
+} SporaeCyclus;
+
 /* creaturae genus unum: figura plastica cum cyclis TITULI */
 nomen structura {
     constans Statua* statua;
     constans Statua* alba;
     constans Statua* rubra;
-                s32  cycli[LIMACIS_CYCLI];
+                s32  cycli[SPORAE_CYCLI];
+                f32  ictus;              /* momentum in cyclo impetus */
+                f32  altitudo;
+                f32  pes;
 } Bestia;
+
+/* pileus sporae mortuae in solo manet */
+nomen structura {
+                    b32  adest;
+                    f32  x;
+                    f32  z;
+                    f32  ante_x;
+                    f32  ante_z;
+                    f32  natus;
+     StereometriaMatrix* matrices;
+} Pileus;
 
 /* positura currens corporis unius: cyclus novus ex priore miscetur */
 nomen structura {
@@ -102,6 +134,7 @@ structura HarenaPictura {
        Positura  athletae[PUGNA_ATHLETAE];
        Positura  creaturae[PUGNA_CREATURAE];
          Bestia  bestiae[PUGNA_GENERA];
+         Pileus  pilei[PILEI];
           Forma  cor;
      Particulae* particulae;
     StatuaVapor  vapores[VAPORES];
@@ -436,7 +469,7 @@ _frusta_struere (
         { 70.0f, 170.0f, 235.0f },
         { 255.0f, 214.0f, 110.0f },
         { 255.0f, 255.0f, 255.0f },
-        { 226.0f, 160.0f, 84.0f }
+        { 112.0f, 140.0f, 170.0f }
     };
     i32 k;
 
@@ -584,7 +617,78 @@ _cor_struere (
     redde _formam_finire(p->piscina, s, &p->cor);
 }
 
-/* : tinctura statuae ipsius, parte  */
+interior f32
+_cycli_duratio (
+    constans Bestia* b,
+                i32  cyclus)
+{
+    s32 c = b->cycli[cyclus];
+
+    redde c >= ZEPHYRUM ? b->statua->cycli[c].duratio : 0.0f;
+}
+
+/* @fructus sine statua: figura simplex ex @textus. Cyclus qui deest
+ * per vicarium figurae simplicis */
+interior b32
+_sporam_parare (
+             HarenaPictura* p,
+                    Bestia* bestia,
+    constans StatuaFructus* fructus,
+                    chorda  textus)
+{
+    hic_manens constans character* constans TITULI[SPORAE_CYCLI][II] = {
+        { "idle", "idle" }, { "walk", "walk" }, { "flee", "walk" },
+        { "turn", "idle" }, { "turned_idle", "idle" },
+        { "turned_walk", "walk" }, { "attack", "attack" },
+        { "hurt", "hurt" }, { "down", "die" },
+        { "turn_back", "idle" }
+    };
+      constans Statua* forma = fructus->statua;
+        StatuaMensura  m;
+   StereometriaMatrix* matrices;
+                  f32  duratio;
+                  i32  k;
+
+    si (!forma)
+    {
+        PlasticaFiguraFructus figura = plastica_figura_legere(textus,
+            ZEPHYRUM, p->piscina);
+
+        forma = figura.successus ? figura.statua : NIHIL;
+    }
+    si (!forma)
+    {
+        redde FALSUM;
+    }
+    bestia->statua  = forma;
+    bestia->alba    = _tingere(p->piscina, forma, 1.0f, 1.0f, 1.0f,
+        1.0f, VERUM);
+    bestia->rubra   = _tingere(p->piscina, forma, RUBOR, RUBOR * 0.1f,
+        RUBOR * 0.05f, 0.92f, FALSUM);
+    matrices        = _matrices(p->piscina, forma);
+    si (!bestia->alba || !bestia->rubra || !matrices)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < SPORAE_CYCLI; k++)
+    {
+        s32 c = statua_cyclum_invenire(forma, TITULI[k][ZEPHYRUM],
+            NIHIL);
+
+        bestia->cycli[k] = c >= ZEPHYRUM ? c
+            : statua_cyclum_invenire(forma, TITULI[k][I], NIHIL);
+    }
+    statua_positura(forma, bestia->cycli[SPORAE_QUIES], 0.0f, matrices);
+    (vacuum)statua_mensuram_capere(forma, matrices, &m);
+    bestia->pes       = m.minimum.y;
+    bestia->altitudo  = m.maximum.y - m.minimum.y;
+    duratio           = _cycli_duratio(bestia, SPORAE_IMPETUS);
+    bestia->ictus     = _momentum(fructus,
+        bestia->cycli[SPORAE_IMPETUS], "ictus", duratio * 0.46f);
+    redde bestia->altitudo > 0.01f;
+}
+
+/* @color: tinctura statuae ipsius, parte @pars */
 interior b32
 _bestiam_parare (
      HarenaPictura* p,
@@ -604,7 +708,8 @@ _bestiam_parare (
     {
         redde FALSUM;
     }
-    bestia->statua  = _tingere(p->piscina, figura.statua,
+    bestia->altitudo  = 1.0f;
+    bestia->statua    = _tingere(p->piscina, figura.statua,
         color[ZEPHYRUM], color[I], color[II], pars, FALSUM);
     bestia->alba    = _tingere(p->piscina, figura.statua, 1.0f, 1.0f,
         1.0f, 1.0f, VERUM);
@@ -622,7 +727,8 @@ HarenaPictura*
 harena_pictura_creare (
                    Piscina* piscina,
     constans StatuaFructus* personae,
-           constans chorda* bestiae)
+           constans chorda* bestiae,
+    constans StatuaFructus* spora)
 {
     /* limax caeruleus plenior, ut albus et ruber ab eo distent */
     hic_manens constans f32  COLORES[III] = { 0.02f, 0.22f, 0.62f };
@@ -641,8 +747,8 @@ harena_pictura_creare (
     p->piscina  = piscina;
     si (   !_bestiam_parare(p, &p->bestiae[PUGNA_LIMAX],
             bestiae[PUGNA_LIMAX], COLORES, 0.6f)
-        || !_bestiam_parare(p, &p->bestiae[PUGNA_SPORA],
-            bestiae[PUGNA_SPORA], COLORES, 0.0f)
+        || !_sporam_parare(p, &p->bestiae[PUGNA_SPORA], spora,
+            bestiae[PUGNA_SPORA])
         || !_cor_struere(p) || !_conclave_struere(p)
         || !_frusta_struere(p))
     {
@@ -695,6 +801,15 @@ harena_pictura_creare (
             piscina_allocare_ordinatum(piscina, nodi
                 * magnitudo(StereometriaMatrix), VIII);
         si (!p->creaturae[k].matrices)
+        {
+            redde NIHIL;
+        }
+    }
+    per (k = ZEPHYRUM; k < PILEI; k++)
+    {
+        p->pilei[k].matrices = _matrices(piscina,
+            p->bestiae[PUGNA_SPORA].statua);
+        si (!p->pilei[k].matrices)
         {
             redde NIHIL;
         }
@@ -754,6 +869,10 @@ constans HarenaMores* mores)
     p->oculus_prior_z  = p->oculus_z;
     p->quassatio       = 0.0f;
     particulae_purgare(p->particulae);
+    per (k = ZEPHYRUM; k < PILEI; k++)
+    {
+        p->pilei[k].adest = FALSUM;
+    }
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
         p->athletae[k].id  = ZEPHYRUM;
@@ -825,6 +944,37 @@ _spargere (
         numerus, NIHIL);
 }
 
+/* sedes vacua aut vetustissima */
+interior vacuum
+_pileum_relinquere (
+            HarenaPictura* p,
+           constans Pugna* pugna,
+    constans PugnaEventus* e)
+{
+    constans PugnaCreatura* c      = &pugna->creaturae[e->index];
+                    Pileus* sedes  = &p->pilei[ZEPHYRUM];
+                       i32  k;
+
+    per (k = ZEPHYRUM; k < PILEI; k++)
+    {
+        si (!p->pilei[k].adest)
+        {
+            sedes = &p->pilei[k];
+            frange;
+        }
+        si (p->pilei[k].natus < sedes->natus)
+        {
+            sedes = &p->pilei[k];
+        }
+    }
+    sedes->adest   = VERUM;
+    sedes->x       = c->x;
+    sedes->z       = c->z;
+    sedes->ante_x  = c->ante_x;
+    sedes->ante_z  = c->ante_z;
+    sedes->natus   = (f32)pugna->passus * PUGNA_DT;
+}
+
 interior vacuum
 _eventum_ornare (
             HarenaPictura* p,
@@ -857,11 +1007,18 @@ _eventum_ornare (
             frange;
         casus PUGNA_EVENTUS_MORITUR:
             _spargere(p, massa, e, XVI, 7.0f, 0.2f, 0.7f);
+            si (massa == FRUSTUM_SPORAE)
+            {
+                _pileum_relinquere(p, pugna, e);
+            }
             _spargere(p, FRUSTUM_PULVERIS, e, VIII, 2.5f, 0.35f, 0.5f);
             frange;
         casus PUGNA_EVENTUS_NASCITUR:
             _spargere(p, FRUSTUM_PULVERIS, e, X, 4.0f, 0.35f, 0.5f);
             quassatio = 0.06f;
+            frange;
+        casus PUGNA_EVENTUS_MUTATUR:
+            quassatio = 0.07f;
             frange;
         casus PUGNA_EVENTUS_SANAT:
             _spargere(p, FRUSTUM_STELLAE, e, VIII, 4.0f, 0.18f, 0.5f);
@@ -1257,8 +1414,7 @@ _limacis_cyclum (
                       f32* scala)
 {
     f32 tremor;
-    b32 spora      = c->genus == PUGNA_SPORA;
-    f32 admonitio  = spora ? m->spora_admonitio : m->limax_admonitio;
+    f32 admonitio = m->limax_admonitio;
 
     commutatio (c->motus)
     {
@@ -1281,19 +1437,16 @@ _limacis_cyclum (
             redde;
         casus PUGNA_IRRUIT:
             *cyclus  = LIMACIS_IMPETUS;
-            *tempus  = _aptare(t, 0.0f, spora ? m->spora_impetus
-                : m->limax_impetus, 0.2f, 0.45f);
+            *tempus  = _aptare(t, 0.0f, m->limax_impetus, 0.2f, 0.45f);
             redde;
         casus PUGNA_RESPIRAT:
             *cyclus  = LIMACIS_IMPETUS;
-            *tempus  = _aptare(t, 0.0f, spora ? m->spora_quies
-                : m->limax_quies, 0.45f, 0.69f);
+            *tempus  = _aptare(t, 0.0f, m->limax_quies, 0.45f, 0.69f);
             redde;
         casus PUGNA_DOLET:
         casus PUGNA_PARTITUR:
             *cyclus  = LIMACIS_DOLOR;
-            *tempus  = _aptare(t, 0.0f, spora ? m->spora_laesa
-                : m->limax_laesa, 0.05f, 0.44f);
+            *tempus  = _aptare(t, 0.0f, m->limax_laesa, 0.05f, 0.44f);
             redde;
         casus PUGNA_MORITUR:
             *cyclus  = LIMACIS_MORS;
@@ -1303,17 +1456,109 @@ _limacis_cyclum (
             *cyclus  = LIMACIS_SALTUS;
             *tempus  = 0.58f;
             redde;
-        casus PUGNA_AMBULAT:
-        casus PUGNA_TIMET:
-            *cyclus  = LIMACIS_SALTUS;
-            *tempus  = mundi * (c->motus == PUGNA_TIMET ? 1.6f : 1.0f)
-                + (f32)(c->id % VII) * 0.13f;
-            redde;
         casus PUGNA_QUIESCIT:
         ordinarius:
             *cyclus  = LIMACIS_QUIES;
             *tempus  = mundi + (f32)(c->id % VII) * 0.31f;
             redde;
+    }
+}
+
+interior SporaeCyclus
+_sporae_cyclum (
+   constans PugnaCreatura* c,
+      constans PugnaMores* m,
+          constans Bestia* b,
+                      f32  t,
+                      f32  mundi,
+                      f32* tempus,
+                      f32* scala)
+{
+    f32 impar = mundi + (f32)(c->id % VII) * 0.17f;
+
+    commutatio (c->motus)
+    {
+        casus PUGNA_ADMONET:
+            /* in summo haeret donec irruit */
+            *tempus = _aptare(t, 0.0f, m->spora_admonitio * 0.8f, 0.0f,
+                b->ictus * 0.86f);
+            redde SPORAE_IMPETUS;
+        casus PUGNA_IRRUIT:
+            *tempus = _aptare(t, 0.0f, m->spora_impetus,
+                b->ictus * 0.86f, b->ictus * 1.2f);
+            redde SPORAE_IMPETUS;
+        casus PUGNA_RESPIRAT:
+            *tempus = _aptare(t, 0.0f, m->spora_quies, b->ictus * 1.2f,
+                _cycli_duratio(b, SPORAE_IMPETUS));
+            redde SPORAE_IMPETUS;
+        casus PUGNA_MUTATUR:
+            *tempus = _aptare(t, 0.0f, m->spora_mutatio, 0.0f,
+                _cycli_duratio(b, SPORAE_MUTATIO));
+            redde SPORAE_MUTATIO;
+        casus PUGNA_REVERTITUR:
+            *tempus = _aptare(t, 0.0f, m->spora_reversio, 0.0f,
+                _cycli_duratio(b, SPORAE_REVERSIO));
+            redde SPORAE_REVERSIO;
+        casus PUGNA_DOLET:
+            si (!c->irata)
+            {
+                /* cyclus doloris formam iratam ostendit */
+                *tempus  = 0.0f;
+                *scala   *= 0.9f;
+                redde SPORAE_QUIES;
+            }
+            *tempus = _aptare(t, 0.0f, m->spora_laesa, 0.0f,
+                _cycli_duratio(b, SPORAE_DOLOR));
+            redde SPORAE_DOLOR;
+        casus PUGNA_TIMET:
+            *tempus = impar;
+            redde SPORAE_FUGA;
+        casus PUGNA_AMBULAT:
+            *tempus = impar;
+            redde c->irata ? SPORAE_IRATAE_GRESSUS : SPORAE_GRESSUS;
+        ordinarius:
+            *tempus = impar;
+            redde c->irata ? SPORAE_IRATAE_QUIES : SPORAE_QUIES;
+    }
+}
+
+/* pilei: cyclus casus semel, deinde in solo manent et decrescunt */
+interior vacuum
+_pileos_locare (
+           HarenaPictura* p,
+           StatuaLocatae* index,
+    constans HarenaMores* mores,
+                     f32  mundi)
+{
+    constans Bestia* b = &p->bestiae[PUGNA_SPORA];
+                i32  k;
+
+    per (k = ZEPHYRUM; k < PILEI; k++)
+    {
+        Pileus* pileus  = &p->pilei[k];
+           f32  t       = mundi - pileus->natus;
+           f32  scala   = mores->spora_altitudo / b->altitudo;
+           f32  finis   = _cycli_duratio(b, SPORAE_MORS) - 0.001f;
+
+        si (!pileus->adest)
+        {
+            perge;
+        }
+        si (t > PILEI_TEMPUS)
+        {
+            pileus->adest = FALSUM;
+            perge;
+        }
+        si (t > PILEI_TEMPUS - 1.0f)
+        {
+            scala *= PILEI_TEMPUS - t;
+        }
+        t = t < 0.0f ? 0.0f : (t > finis ? finis : t);
+        statua_positura(b->statua, b->cycli[SPORAE_MORS], t,
+            pileus->matrices);
+        _locare(index, t < 0.07f && mores->candor ? b->alba : b->statua,
+            pileus->matrices, _locatio(pileus->x, 0.0f, pileus->z,
+            pileus->ante_x, pileus->ante_z, scala, b->pes));
     }
 }
 
@@ -1337,11 +1582,15 @@ _creaturas_locare (
                constans Bestia* bestia  = &p->bestiae[c->genus];
                constans Statua* statua  = bestia->statua;
                  LimacisCyclus  cyclus;
+                           s32  verus;
+                           f32  mixtio;
+                           f32  pes = 0.0f;
                            f32  tempus;
                            f32  scala = c->scala;
                            f32  t;
 
-        si (!c->adest)
+        si (   !c->adest || (c->genus == PUGNA_SPORA
+            && c->motus == PUGNA_MORITUR))
         {
             p->creaturae[k].id = ZEPHYRUM;
             perge;
@@ -1352,10 +1601,26 @@ _creaturas_locare (
         }
         t = b->motus == c->motus ? _tempus_inter(b->tempus, c->tempus,
             pars) : c->tempus;
-        _limacis_cyclum(c, m, t, mundi, &cyclus, &tempus, &scala);
+        si (c->genus == PUGNA_SPORA)
+        {
+            SporaeCyclus sporae;
+
+            scala   = c->scala / PUGNA_SPORAE_SCALA
+                * mores->spora_altitudo / bestia->altitudo;
+            sporae  = _sporae_cyclum(c, m, bestia, t, mundi, &tempus,
+                &scala);
+            verus   = bestia->cycli[sporae];
+            mixtio  = sporae == SPORAE_DOLOR ? 0.03f : 0.08f;
+            pes     = bestia->pes;
+        }
+        alioquin
+        {
+            _limacis_cyclum(c, m, t, mundi, &cyclus, &tempus, &scala);
+            verus   = bestia->cycli[cyclus];
+            mixtio  = cyclus == LIMACIS_DOLOR ? 0.02f : 0.09f;
+        }
         _posituram_ponere(&p->creaturae[k], bestia->statua, c->id,
-            bestia->cycli[cyclus], tempus, mundi,
-            cyclus == LIMACIS_DOLOR ? 0.02f : 0.09f);
+            verus, tempus, mundi, mixtio);
         si (   mores->admonitio && (c->motus == PUGNA_IRRUIT
             || (c->motus == PUGNA_ADMONET
                 && (t > (c->genus == PUGNA_SPORA
@@ -1372,7 +1637,7 @@ _creaturas_locare (
             _inter(b->x, c->x, pars), _inter(b->y, c->y, pars),
             _inter(b->z, c->z, pars), _inter(b->ante_x, c->ante_x,
             pars),
-            _inter(b->ante_z, c->ante_z, pars), scala, 0.0f));
+            _inter(b->ante_z, c->ante_z, pars), scala, pes));
     }
 }
 
@@ -1501,6 +1766,7 @@ harena_pictura_pingere (
         personae_index, pars, mundi);
     _creaturas_locare(p, index, pugna, prior, pugnae, mores, pars,
         mundi);
+    _pileos_locare(p, index, mores, mundi);
     _dona_locare(p, index, pugna, mundi);
     lux          = _lux();
     lux.vaporum  = _particulas_locare(p, index);

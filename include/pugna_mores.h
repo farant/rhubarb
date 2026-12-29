@@ -92,6 +92,9 @@ nomen structura {
     f32 spora_celeritas;
     f32 spora_propior;               /* anulus quem servat */
     f32 spora_ulterior;
+    f32 spora_conspectus;            /* hinc tota grex vertitur */
+    f32 spora_mutatio;               /* secundae */
+    f32 spora_reversio;
     f32 spora_mora;                  /* inter impetus */
     f32 spora_mora_varia;
     f32 spora_admonitio;

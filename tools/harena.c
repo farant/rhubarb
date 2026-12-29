@@ -8,7 +8,7 @@
  *   bin/harena [-persona fox|rabbit] [-magnitudo LxA] [-res RADIX]
  *              [-numeri VIA] [-acta VIA] [-inscribe VIA] [-semen N]
  *              [-automaton] [-fixus] [-occulta] [-quadra N]
- *              [-capturae A,B,C] [-basis VIA] [-rogationes 0|1]
+ *              [-capturae A,B,C] [-basis VIA] [-rogationes 0|1|VIA]
  *              [-volume 0..100]
  *   bin/harena -rogare VERBA   ludum currentem rogare aut mutare
  *
@@ -66,6 +66,9 @@ externus constans ProvenientiaRelatio provenientia_harena;
 #define ROGATIONUM_VIA        "build/harena/portus.txt"
 #define NUMERORUM_VIA         "build/harena/numeri.volumen"
 #define COLLECTIO             "assets__harena"
+/* post personas: spora */
+#define SPORAE_STATUA         HARENAE_PERSONAE
+#define STATUAE               (HARENAE_PERSONAE + I)
 #define BESTIARUM_VIAE        "plastica/figurae"
 #define GRADUS_PER_SECUNDAM   LX
 #define GRADUS_PER_QUADRUM    V
@@ -86,6 +89,7 @@ nomen structura {
     constans character* acta;
     constans character* inscribe;
     constans character* rogare;
+    constans character* portus;            /* rogationum */
     constans character* capturae;
     constans character* basis;
                    i32  latitudo;
@@ -151,7 +155,7 @@ _usus (vacuum)
         "              [-inscribe FILE] [-semen N] [-automaton]\n"
         "              [-fixus] [-occulta] [-quadra N]\n"
         "              [-capturae A,B,C] [-basis PATH]\n"
-        "              [-rogationes 0|1] [-volume 0..100]\n"
+        "              [-rogationes 0|1|FILE] [-volume 0..100]\n"
         "       harena -rogare WORDS\n");
     redde II;
 }
@@ -233,7 +237,10 @@ _numerus_optionis (
     }
     si (strcmp(titulus, "-rogationes") == ZEPHYRUM)
     {
-        o->rogationes = strcmp(valor, "0") != ZEPHYRUM;
+        /* via propria: ludus alius apertus non turbatur */
+        o->rogationes  = strcmp(valor, "0") != ZEPHYRUM;
+        o->portus      = strcmp(valor, "0") == ZEPHYRUM
+            || strcmp(valor, "1") == ZEPHYRUM ? ROGATIONUM_VIA : valor;
         redde VERUM;
     }
     redde FALSUM;
@@ -253,6 +260,7 @@ _optiones_legere (
     o->latitudo    = 1280u;
     o->altitudo    = 720u;
     o->rogationes  = VERUM;
+    o->portus      = ROGATIONUM_VIA;
     o->volumen     = 0.6f;
     per (k = I; k < argc; k++)
     {
@@ -418,13 +426,14 @@ _ponere (
  * ================================================== */
 
 interior vacuum
-_personas_legere (
+_statuas_legere (
                Cursus* cursus,
     constans Optiones* o,
         StatuaFructus* fructus)
 {
-    hic_manens constans character* constans VIAE[HARENAE_PERSONAE] = {
-        "statuae/fox-tinkerer.glb", "statuae/rabbit-seamstress.glb"
+    hic_manens constans character* constans VIAE[STATUAE] = {
+        "statuae/fox-tinkerer.glb", "statuae/rabbit-seamstress.glb",
+        "statuae/sporeling.glb"
     };
     BibliothecaRerum bibliotheca;
            character via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
@@ -432,7 +441,7 @@ _personas_legere (
 
     (vacuum)bibliotheca_rerum_aperire(&bibliotheca, o->res,
         lectiones_ambitus(BIBLIOTHECA_RERUM_AMBITUS), NIHIL);
-    per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
+    per (k = ZEPHYRUM; k < STATUAE; k++)
     {
         memset(&fructus[k], ZEPHYRUM, magnitudo(fructus[k]));
         si (!bibliotheca_rerum_invenire(&bibliotheca, COLLECTIO,
@@ -688,7 +697,8 @@ hic_manens constans RogatioVerbum VERBA[] = {
 
 interior vacuum
 _portum_aperire (
-    Cursus* cursus)
+                Cursus* cursus,
+    constans character* via)
 {
     RogationesForma forma;
                 s32 alter;
@@ -702,7 +712,7 @@ _portum_aperire (
     forma.tabula  = cursus->tabula;
     forma.datum   = cursus;
     alter = rogationes_aperire(&cursus->rogationes, &forma,
-        ROGATIONUM_VIA);
+        via);
     si (alter != ZEPHYRUM)
     {
         imprimere("harena: another harena (process %d) already"
@@ -1273,7 +1283,7 @@ _ludere (
                Cursus* cursus,
     constans Optiones* o)
 {
-    StatuaFructus personae[HARENAE_PERSONAE];
+    StatuaFructus statuae[STATUAE];
            chorda bestiae[PUGNA_GENERA];
 
     si (   !passus_fixus_initiare(&cursus->passus, XVI)
@@ -1298,13 +1308,13 @@ _ludere (
         redde I;
     }
     _numeros_aperire(cursus, o);
-    _personas_legere(cursus, o, personae);
+    _statuas_legere(cursus, o, statuae);
     bestiae[PUGNA_LIMAX] = filum_legere_totum(BESTIARUM_VIAE
         "/limax.stml", cursus->piscina);
     bestiae[PUGNA_SPORA] = filum_legere_totum(BESTIARUM_VIAE
         "/spora.stml", cursus->piscina);
-    cursus->pictura = harena_pictura_creare(cursus->piscina, personae,
-        bestiae);
+    cursus->pictura = harena_pictura_creare(cursus->piscina, statuae,
+        bestiae, &statuae[SPORAE_STATUA]);
     cursus->scriptura = tabula_pixelorum_creare_nuda(cursus->piscina,
         TABULAE_LATITUDO, TABULAE_ALTITUDO);
     cursus->inscribitur = o->inscribe && harena_acta_creare(
@@ -1326,7 +1336,7 @@ _ludere (
     {
         si (o->rogationes)
         {
-            _portum_aperire(cursus);
+            _portum_aperire(cursus, o->portus);
         }
         si (!harena_sonum_aperire(&cursus->sonus, cursus->piscina,
             o->res, o->volumen))
@@ -1377,7 +1387,7 @@ principale (
     }
     si (o.rogare)
     {
-        si (auscultator_rogare(ROGATIONUM_VIA, o.rogare, responsum,
+        si (auscultator_rogare(o.portus, o.rogare, responsum,
             ROGATIONES_RESPONSUM * II) < ZEPHYRUM)
         {
             fprintf(stderr, "harena: no running harena answers\n");

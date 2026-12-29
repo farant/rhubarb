@@ -37,7 +37,8 @@ HarenaPictura*
 harena_pictura_creare (
                    Piscina* piscina,
     constans StatuaFructus* personae,
-           constans chorda* bestiae);
+           constans chorda* bestiae,
+    constans StatuaFructus* spora);
 
 /* ornatus et oculus ad initium pugnae */
 vacuum

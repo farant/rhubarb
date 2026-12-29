@@ -36,6 +36,8 @@
 #define PUGNA_CAPSAE      XXXII
 #define PUGNA_EVENTUS     LXIV
 #define PUGNA_DONA        VIII
+/* scala sporae in undis */
+#define PUGNA_SPORAE_SCALA 0.85f
 #define PUGNA_NEMO        0xFFFFFFFFu
 
 /* directio mundi (longitudo ad I) et bullae TENTAE; pressio in gradu
@@ -107,7 +109,9 @@ nomen enumeratio {
     PUGNA_PARTITUR,              /* post gelu in duas */
     PUGNA_MORITUR,
     PUGNA_AMBULAT,               /* spora: in anulo */
-    PUGNA_TIMET                  /* spora ultima: fugit */
+    PUGNA_TIMET,                 /* spora ultima: fugit */
+    PUGNA_MUTATUR,               /* spora mitis in iratam vertitur */
+    PUGNA_REVERTITUR             /* irata in mitem; deinde fugit */
 } PugnaMotus;
 
 nomen structura {
@@ -129,6 +133,7 @@ nomen structura {
            s32 vita;
            f32 gelu;
            f32 candor;           /* secundae albae residuae */
+           b32 irata;            /* spora: mitis non oppugnat */
            b32 tetigit;          /* hoc impetu iam laesit */
 } PugnaCreatura;
 
@@ -159,7 +164,9 @@ nomen enumeratio {
     PUGNA_EVENTUS_UNDA,          /* vis: numerus undae ab I */
     PUGNA_EVENTUS_VICTORIA,
     PUGNA_EVENTUS_DONUM,         /* cor apparet */
-    PUGNA_EVENTUS_SANAT          /* athleta cor cepit; vis: vita */
+    PUGNA_EVENTUS_SANAT,         /* athleta cor cepit; vis: vita */
+    PUGNA_EVENTUS_MUTATUR,       /* sporae omnes simul: semel */
+    PUGNA_EVENTUS_REVERTITUR
 } PugnaEventusGenus;
 
 nomen structura {

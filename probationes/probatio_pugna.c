@@ -328,6 +328,7 @@ _sectio_spora (
 
     CREDO_GRADUS("ultima fugit, sola nata non fugit");
     _conclave(&p, &m);
+    m.spora_conspectus = 0.0f;           /* mites manent */
     (vacuum)pugna_creaturam_addere(&p, &m, PUGNA_SPORA, 0.85f, 0.0f,
         2.0f);
     pugna_gradi(&p, &m, &quies, PUGNA_DT);
@@ -340,6 +341,28 @@ _sectio_spora (
     CREDO_AEQUALIS_I32(_gradus(&p, &m, quies, LX,
         PUGNA_EVENTUS_ADMONET), ZEPHYRUM);
     CREDO_VERUM(p.creaturae[ZEPHYRUM].z > initium + 1.0f);
+
+    CREDO_GRADUS("mites simul vertuntur; mitis non oppugnat");
+    _conclave(&p, &m);
+    (vacuum)pugna_creaturam_addere(&p, &m, PUGNA_SPORA, 0.85f, 0.0f,
+        4.0f);
+    (vacuum)pugna_creaturam_addere(&p, &m, PUGNA_SPORA, 0.85f, 5.0f,
+        5.0f);
+    CREDO_AEQUALIS_I32(_gradus(&p, &m, quies, II,
+        PUGNA_EVENTUS_MUTATUR), I);
+    CREDO_VERUM(p.creaturae[ZEPHYRUM].motus == PUGNA_MUTATUR);
+    CREDO_VERUM(p.creaturae[I].motus == PUGNA_MUTATUR);
+    CREDO_AEQUALIS_I32(_gradus(&p, &m, quies, LX,
+        PUGNA_EVENTUS_ADMONET), ZEPHYRUM);
+    (vacuum)_gradus(&p, &m, quies, XV, PUGNA_EVENTUS_ADMONET);
+    CREDO_VERUM(p.creaturae[ZEPHYRUM].irata && p.creaturae[I].irata);
+
+    CREDO_GRADUS("ultima irata primum mitis fit, deinde fugit");
+    p.creaturae[I].adest = FALSUM;
+    CREDO_AEQUALIS_I32(_gradus(&p, &m, quies, CC,
+        PUGNA_EVENTUS_REVERTITUR), I);
+    CREDO_FALSUM(p.creaturae[ZEPHYRUM].irata);
+    CREDO_VERUM(p.creaturae[ZEPHYRUM].motus == PUGNA_TIMET);
 }
 
 interior vacuum

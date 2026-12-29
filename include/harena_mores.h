@@ -17,6 +17,7 @@ nomen structura {
     f32 oculi_celeritas;     /* sequendi, per secundam */
     f32 oculi_sequela;       /* 0: conclavis medium, I: athleta */
     f32 quassatio;           /* 0: nulla; I ordinaria */
+    f32 spora_altitudo;      /* athleta: 2 */
     b32 vestigium;           /* arcus teli */
     b32 candor;              /* percussa albescit */
     b32 admonitio;           /* limax ante ictum rubescit */

@@ -30,6 +30,15 @@
        licentia="confirmanda: ut forma ipsa"
        redistributio="ignota"
        derivatio="cycli saltus, fugae, impressionis, ictuum trium, doloris, casus additi" exemplar="verum"/>
+  <res titulus="sporeling" genus="persona" collectio="assets__harena"
+       via="statuae/sporeling.glb"
+       mensura="1000824"
+       sigillum="50db5920df7880b4c447c1c689ec5ed3c8935fc98bf8c34d72d6987f4b69a193"
+       fons="duae formae (Retro Diffusion) in unam iunctae, cycli in Blender additi 2026-12-28; rhubarb-plan art/models/2026-12-28-sporeling"
+       auctor="ignota"
+       licentia="confirmanda: ut formae ipsae"
+       redistributio="ignota"
+       derivatio="cycli mitis, mutationis, iratae, casus" exemplar="verum"/>
   <res titulus="rabbit-seamstress-pugnans" genus="persona" collectio="assets__harena"
        via="statuae/rabbit-seamstress.glb"
        mensura="1175120"

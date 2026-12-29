@@ -453,7 +453,7 @@ walker.
 ### `harena`
 
 The fight room: one hand-made room, a fixed camera from above at an angle,
-waves of slimes and sporelings.
+waves of slimes and sporelings, which turn from kind to dark.
 
 | Module | What it is for | Start with |
 |---|---|---|
