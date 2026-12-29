@@ -54,8 +54,8 @@ ambulator_visor_mores_ordinarii (vacuum)
     m.portata     = 3.5f;
     m.celeritas   = 2.0f;
     m.distantia   = 0.7f;
-    m.umerus      = 0.9f;
-    m.adducta     = 0.45f;
+    m.umerus      = 1.15f;
+    m.adducta     = 0.55f;
     m.campus      = 0.7f;
     m.versio      = 0.5f;
     m.adiutorium  = 3.5f;

@@ -88,6 +88,7 @@ _incipere (
     l->licet          = VERUM;
     mundus_lusor_initiare(&l->lusor, NIHIL);
     l->mores_lusoris = l->lusor.mores;
+    l->lusor.forma.altitudo = 1.6f;    /* sine statua */
     mundus_lusor_solum_ponere(&l->lusor, _campus(c->piscina));
     (vacuum)mundus_lusor_ponere(&l->lusor, 0.0f, 0.0f);
     ambulator_pugna_incipere(&l->a, &l->mores, VII);
