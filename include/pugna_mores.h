@@ -36,6 +36,7 @@ nomen structura {
     f32 aer_celeritas;
     f32 aer_acceleratio;
     f32 saltus_vis;
+    s32 saltus_aeris;                /* in aere, sine pinnis */
     f32 gravitas;
     /* fuga: impetus brevis quo periculum vitatur */
     f32 fuga_celeritas;

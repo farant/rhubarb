@@ -29,6 +29,7 @@
 #define PILEI              VIII
 #define PILEI_TEMPUS       9.0f
 #define FRUSTA             IX              /* formae particularum */
+#define VOLUTIO            0.5f            /* ut MUNDUS_VOLUTIO */
 
 nomen enumeratio {
     CYCLUS_QUIES = ZEPHYRUM,
@@ -45,6 +46,7 @@ nomen enumeratio {
     CYCLUS_IMPRESSIT,
     CYCLUS_LAESUS,
     CYCLUS_IACET,
+    CYCLUS_VOLUTIO,
     CYCLI
 } PersonaeCyclus;
 
@@ -563,7 +565,7 @@ _personam_parare (
     hic_manens constans character* constans TITULI[CYCLI] = {
         "idle", "run", "jump_takeoff", "fall", "jump_land",
         "air_dash", "attack_1", "attack_2", "attack_3", "stomp_windup",
-        "stomp_drop", "stomp_hit", "hurt", "down"
+        "stomp_drop", "stomp_hit", "hurt", "down", "somersault"
     };
             StatuaMensura  m;
        StereometriaMatrix* matrices;
@@ -1451,6 +1453,15 @@ _athletae_cyclum (
     }
     si (!a->in_solo)
     {
+        /* saltus in aere: ut in mundo ambulatoris */
+        si (   a->saltus_usi > ZEPHYRUM && t < VOLUTIO
+            && persona->cycli[CYCLUS_VOLUTIO] >= ZEPHYRUM)
+        {
+            *cyclus  = CYCLUS_VOLUTIO;
+            *tempus  = _aptare(t, 0.0f, VOLUTIO, 0.0f,
+                _duratio(s, persona->cycli[CYCLUS_VOLUTIO]));
+            redde;
+        }
         si (a->vy > 0.0f)
         {
             d        = _duratio(s, persona->cycli[CYCLUS_ASCENSUS]);

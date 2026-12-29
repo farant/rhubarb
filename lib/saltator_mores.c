@@ -21,6 +21,7 @@ saltator_mores_ordinarii (vacuum)
     m.summi_gravitas              = 0.55f;
     m.mora_marginis               = 0.1f;
     m.mora_saltus                 = 0.12f;
+    m.saltus_aeris                = ZEPHYRUM;
     m.oculi_distantia             = 17.0f;
     m.oculi_campus                = 36.0f;
     m.oculi_altitudo              = 2.0f;
