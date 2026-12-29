@@ -86,7 +86,7 @@ _altitudo_terrae (
        s32  x,
        s32  z)
 {
-    constans Terra* t   = (constans Terra*)datum;
+    constans Terra* t    = (constans Terra*)datum;
                f32  f_x  = (f32)x;
                f32  f_z  = (f32)z;
 

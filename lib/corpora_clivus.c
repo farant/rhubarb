@@ -184,7 +184,7 @@ _cellam_legere (
 {
                  s32  t_x  = _tessera_nodi(x);
                  s32  t_z  = _tessera_nodi(z);
-    constans Tessera* t   = _tessera(c, t_x, t_z);
+    constans Tessera* t    = _tessera(c, t_x, t_z);
         constans f32* p;
 
     x            -= t_x * (s32)CORPORA_CLIVI_TESSERA;
@@ -465,9 +465,9 @@ _in_triangulo (
     f32 b_z  = t->v[II].z - t->v[ZEPHYRUM].z;
     f32 p_x  = q.x - t->v[ZEPHYRUM].x;
     f32 p_z  = q.z - t->v[ZEPHYRUM].z;
-    f32 d   = a_x * b_z - a_z * b_x;
-    f32 u   = (p_x * b_z - p_z * b_x) / d;
-    f32 v   = (a_x * p_z - a_z * p_x) / d;
+    f32 d    = a_x * b_z - a_z * b_x;
+    f32 u    = (p_x * b_z - p_z * b_x) / d;
+    f32 v    = (a_x * p_z - a_z * p_x) / d;
 
     redde u >= -LAXITAS_TRIANGULI && v >= -LAXITAS_TRIANGULI
         && u + v <= 1.0f + LAXITAS_TRIANGULI;
@@ -815,11 +815,11 @@ _inter_costas (
                    f32* t)
 {
     StereometriaVector w     = _subtrahere(a, q);
-                   f32 e_e    = _productum(e, e);
-                   f32 e_g    = _productum(e, g);
-                   f32 g_g    = _productum(g, g);
-                   f32 e_w    = _productum(e, w);
-                   f32 g_w    = _productum(g, w);
+                   f32 e_e   = _productum(e, e);
+                   f32 e_g   = _productum(e, g);
+                   f32 g_g   = _productum(g, g);
+                   f32 e_w   = _productum(e, w);
+                   f32 g_w   = _productum(g, w);
                    f32 area  = e_e * g_g - e_g * e_g;
 
     si (!(area > 1.0e-6f * e_e * g_g))
@@ -1675,10 +1675,10 @@ _iter_costae (
     StereometriaVector  a,
     StereometriaVector  b)
 {
-    StereometriaVector e   = _subtrahere(b, a);
-    StereometriaVector o   = _subtrahere(i->a, a);
+    StereometriaVector e    = _subtrahere(b, a);
+    StereometriaVector o    = _subtrahere(i->a, a);
                    f32 e_e  = _productum(e, e);
-                   f32 de  = _productum(i->d, e) / e_e;
+                   f32 de   = _productum(i->d, e) / e_e;
                    f32 o_e  = _productum(o, e) / e_e;
     /* partes ad costam rectae */
     StereometriaVector d   = _secundum(i->d, e, -de);

@@ -929,8 +929,8 @@ _collem_legere (
                 si (lapsus > optima)
                 {
                     optima  = lapsus;
-                    b_x      = x;
-                    b_z      = z;
+                    b_x     = x;
+                    b_z     = z;
                     b       = i;
                 }
             }
@@ -956,12 +956,13 @@ _collem_legere (
     {
         per (i = ZEPHYRUM; i < CLIVI_COLUMNAE - I; i++)
         {
-            constans s16* p   = &collis->numeri[k * CLIVI_COLUMNAE + i];
-                     s32  d_x  = p[I] - p[ZEPHYRUM];
-                     s32  d_z  = p[CLIVI_COLUMNAE] - p[ZEPHYRUM];
+            constans s16* p = &collis->numeri[k * CLIVI_COLUMNAE + i];
+                     s32  d_x = p[I] - p[ZEPHYRUM];
+                     s32  d_z = p[CLIVI_COLUMNAE] - p[ZEPHYRUM];
 
             collis->genera[k * (CLIVI_COLUMNAE - I) + i] = (i8)(
-                d_x * d_x + d_z * d_z > (s32)(CLIVI_GRADUS * CLIVI_GRADUS * 0.8f)
+                d_x * d_x + d_z * d_z
+                    > (s32)(CLIVI_GRADUS * CLIVI_GRADUS * 0.8f)
                 ? I : ZEPHYRUM);
         }
     }
