@@ -218,8 +218,8 @@ HarenaDescensusPictura  descensus_pictura;
             HarenaArtes  liber;
            ArtesTabella  arbor;
                     b32  arbor_patet;
-                   i32  baculi_gradus; /* quot baculus idem petit */
-            ArtesActio  baculi_actio;
+                    i32  baculi_gradus; /* quot baculus idem petit */
+             ArtesActio  baculi_actio;
                     b32  artes_manent;  /* in lima servantur */
       HarenaIactusMores  iactuum;
     HarenaElementaMores  elementorum;
