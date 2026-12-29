@@ -1,7 +1,9 @@
 /* harena_merces_pictura.c - vide harena_merces_pictura.h */
 
 #include "harena_merces_pictura.h"
+#include "genitor_tentorium.h"
 #include "hypogeum_castra.h"
+#include "sors.h"
 #include "statua_mensura.h"
 #include "statua_structor.h"
 #include "stereometria.h"
@@ -23,6 +25,9 @@
 #define SALUTANDI     5.0f         /* accedentem salutat */
 #define OBLIVISCENDI  8.0f         /* abeuntem iterum salutabit */
 #define CONVERTENDI   0.95f        /* summum ab oculo */
+#define TENTORIA      GENITOR_TENTORIUM_FORMAE
+#define TENTORII_ANTE 0.4f         /* ab angulo, ne muros secet */
+#define SERIES_TENTORII 0x7E47ULL
 
 nomen structura {
                  Statua* statua;
@@ -77,7 +82,7 @@ nomen structura {
 
 structura HarenaMercesPictura {
     Forma nummus;
-    Forma tentorium;
+    Forma tentoria[TENTORIA];         /* alia in alio solo */
     Forma mercator;
     Forma focus;
     Forma flammae[FLAMMAE];
@@ -107,17 +112,11 @@ _v (
 }
 
 interior b32
-_finire (
-           Piscina* piscina,
-    StatuaStructor* s,
-             Forma* forma)
+_statuam_formare (
+    Piscina* piscina,
+     Statua* statua,
+      Forma* forma)
 {
-    Statua* statua = statua_structor_finire(s);
-
-    si (!statua)
-    {
-        redde FALSUM;
-    }
     forma->scala     = 0.0f;
     forma->pes       = 0.0f;
     forma->statua    = statua;
@@ -129,6 +128,17 @@ _finire (
     }
     statua_positura(statua, -I, 0.0f, forma->matrices);
     redde VERUM;
+}
+
+interior b32
+_finire (
+           Piscina* piscina,
+    StatuaStructor* s,
+             Forma* forma)
+{
+    Statua* statua = statua_structor_finire(s);
+
+    redde statua && _statuam_formare(piscina, statua, forma);
 }
 
 interior s32
@@ -171,46 +181,68 @@ _glandem_addere (
         _v(0.06f * k, 0.12f * k, 0.06f * k));
 }
 
-/* tentorium: tegumenta duo inclinata ex gradibus, fronte aperta +z */
+/* tentoria genita (genitor_tentorium.h), unum per figuram. Os ad +z.
+ * Mensurae angulo castrorum aptantur; in lapide paxilli non haerent,
+ * ergo sine funibus */
 interior b32
-_tentorium_struere (
-    Piscina* piscina,
-      Forma* forma)
+_tentoria_struere (
+                Piscina* piscina,
+    HarenaMercesPictura* p)
 {
-    StatuaStructor* s      = statua_structor_creare(piscina);
-               s32  pannus[II];
-               s32  lignum = _color(s, 120.0f, 82.0f, 50.0f);
-               s32  umbra  = _color(s, 58.0f, 34.0f, 40.0f);
-               i32  k;
+    hic_manens constans structura {
+        constans character* titulus;
+                       f32  valor;
+    } MORES[] = {
+        { "latitudo", 2.9f }, { "profunditas", 2.5f },
+        { "altitudo", 3.1f }, { "funes", 0.0f }, { "lucerna", 1.0f },
+        { "apertura", 0.8f }
+    };
+    hic_manens constans i32 SEMINA[TENTORIA] = { XXI, XI, III, I, IV };
+    hic_manens constans f32 PANNI[TENTORIA] = { 1.0f, 6.0f, 0.0f, 2.0f,
+        3.0f };
+      constans Genitor* g = genitor_tentorium();
+        GenitorPetitio  petitio;
+                Statua* statua;
+                   i32  k;
+                   i32  j;
 
-    pannus[ZEPHYRUM]  = _color(s, 200.0f, 74.0f, 62.0f);
-    pannus[I]         = _color(s, 238.0f, 216.0f, 170.0f);
-    per (k = ZEPHYRUM; k < VIII; k++)
+    per (k = ZEPHYRUM; k < (i32)TENTORIA; k++)
     {
-        f32 y = (f32)k * 0.25f;
-        f32 x = 1.12f - (f32)k * 0.145f;
-        i32 j;
-
-        per (j = ZEPHYRUM; j < IV; j++)
+        si (!genitor_tentorium_variare(SEMINA[k], (s32)k, &petitio))
         {
-            f32 z = ((f32)j - 1.5f) * 0.55f;
-
-            statua_structor_capsa(s, pannus[j % II], _v(-x, y, z),
-                _v(0.2f, 0.27f, 0.55f));
-            statua_structor_capsa(s, pannus[j % II], _v(x, y, z),
-                _v(0.2f, 0.27f, 0.55f));
+            redde FALSUM;
         }
-        /* tergum */
-        statua_structor_capsa(s, umbra, _v(0.0f, y, -0.95f),
-            _v(x * 2.0f, 0.27f, 0.1f));
+        per (j = ZEPHYRUM; j < (i32)(magnitudo(MORES)
+            / magnitudo(MORES[ZEPHYRUM])); j++)
+        {
+            (vacuum)genitor_valorem_ponere(g, &petitio,
+                genitor_parametrum_invenire(g, MORES[j].titulus),
+                MORES[j].valor);
+        }
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "pannus"), PANNI[k]);
+        statua = genitor_gignere(g, &petitio, piscina);
+        si (!statua || !_statuam_formare(piscina, statua,
+            &p->tentoria[k]))
+        {
+            redde FALSUM;
+        }
     }
-    statua_structor_capsa(s, pannus[ZEPHYRUM], _v(0.0f, 1.95f, 0.0f),
-        _v(0.3f, 0.14f, 2.3f));
-    statua_structor_capsa(s, lignum, _v(0.0f, 0.0f, 1.08f),
-        _v(0.1f, 2.3f, 0.1f));
-    statua_structor_capsa(s, lignum, _v(0.0f, 0.0f, -1.08f),
-        _v(0.1f, 2.3f, 0.1f));
-    redde _finire(piscina, s, forma);
+    redde VERUM;
+}
+
+/* tentorium soli: idem semen et profunditas, idem tentorium */
+interior constans Forma*
+_tentorium_soli (
+    constans HarenaMercesPictura* p,
+         constans HarenaHypogeum* h)
+{
+    Sors basis;
+    Sors sors;
+
+    sors_seminare(&basis, (i64)h->solum.semen, SERIES_TENTORII);
+    sors = sors_derivare(&basis, (i64)(i32)h->solum.profunditas);
+    redde &p->tentoria[sors_intra(&sors, (i32)TENTORIA)];
 }
 
 /* sciurus cucullatus: glandibus nimirum studet */
@@ -531,7 +563,7 @@ harena_merces_pictura_creare (
     s = statua_structor_creare(piscina);
     _glandem_addere(s, 0.0f, 1.0f);
     si (   !_finire(piscina, s, &p->nummus)
-        || !_tentorium_struere(piscina, &p->tentorium)
+        || !_tentoria_struere(piscina, p)
         || !_mercatorem_struere(piscina, &p->mercator)
         || !_ignem_struere(piscina, p)
         || !_merces_struere(piscina, p))
@@ -726,7 +758,7 @@ _castra_locare (
                f32  z;
                i32  k;
 
-    res[HYPOGEUM_CASTRA_TENTORIUM]  = &p->tentorium;
+    res[HYPOGEUM_CASTRA_TENTORIUM]  = _tentorium_soli(p, h);
     res[HYPOGEUM_CASTRA_MERCATOR]   = &p->mercator;
     res[HYPOGEUM_CASTRA_IGNIS]      = &p->focus;
     res[HYPOGEUM_CASTRA_CISTA]      = &p->cista;
@@ -741,6 +773,12 @@ _castra_locare (
             _mercatorem_movere(p, m, h, x + l.x, z + l.z, mundi);
             _locare(index, res[k], x + l.x, 0.0f, z + l.z,
                 AD_OCULUM + p->negotians.gyrus);
+            perge;
+        }
+        si (k == HYPOGEUM_CASTRA_TENTORIUM)
+        {
+            _locare(index, res[k], x + l.x - TENTORII_ANTE, 0.0f,
+                z + l.z + TENTORII_ANTE, AD_OCULUM);
             perge;
         }
         /* mercator leniter nutat */

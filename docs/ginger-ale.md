@@ -371,6 +371,7 @@ Models made by code from a few parameters, a seed and a season.
 | `genitor_scaena` | A small test place with generated things standing in it. | `genitor_scaena_struere(&descriptio, piscina)` |
 | `genitor_scaena_plagula` | Reads such a test place from a file. | `genitor_scaena_plagula_legere(&index, textus, piscina, quaesitor, ctx, &plagula)` |
 | `genitor_scopulus` | Granite outcrops made of separate blocks. | `genitor_scopulus()` |
+| `genitor_tentorium` | Tents in five shapes: ridge, cone, pavilion, market stall, hooped; varied by seed. | `genitor_tentorium_variare(semen, -1, &petitio)` |
 
 ### `granitum`
 

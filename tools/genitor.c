@@ -4,6 +4,7 @@
  *       genitor parametra TITULUS
  *       genitor pingere TITULUS -o VIA.png [optiones]
  *       genitor tabula TITULUS -o VIA.png [optiones]
+ *       genitor varia tentorium -o VIA.png [optiones]
  *       genitor textura GENUS -o VIA.png [optiones]
  *       genitor textura GENUS parametra
  *
@@ -14,6 +15,9 @@
  *              personae) ad mensuram
  *   tabula     tabula: ordo per tempus anni (ver, aestas, autumnus,
  *              hiems), columna per semen (-semen N et sequentia)
+ *
+ *   varia      tentoria varia (genitor_tentorium_variare): ordo per
+ *              figuram, columna per semen; -par omnibus commune
  *
  *   textura    texturam materiae genitam (textura_genita.h; genus
  *              'lapis') in plagulam unam pingit: supra color,
@@ -54,6 +58,7 @@
 #include "statua_structor.h"
 #include "stereometria.h"
 #include "genitor.h"
+#include "genitor_tentorium.h"
 #include "genitor_turris.h"
 #include "genitores.h"
 #include "genitores_ordinarii.h"
@@ -101,6 +106,9 @@ _usus (vacuum)
         "                [-par T=V]... [-gyrus G] [-latitudo P]"
         " [-altitudo P]\n"
         "      genitor tabula TITULUS -o VIA.png [-semen N]"
+        " [-columnae N]\n"
+        "                [-par T=V]... [-gyrus G]\n"
+        "      genitor varia tentorium -o VIA.png [-semen N]"
         " [-columnae N]\n"
         "                [-par T=V]... [-gyrus G]\n"
         "      genitor textura GENUS -o VIA.png [-semen N]"
@@ -533,6 +541,51 @@ _tabulam_pingere (
     redde VERUM;
 }
 
+/* tentoria varia: ordo per figuram, columna per semen */
+interior b32
+_varia_pingere (
+     constans Optiones* o,
+               Piscina* piscina)
+{
+    constans Genitor* g = genitor_tentorium();
+      GenitorPetitio petitio;
+               Imago imago;
+                 i32 latitudo = o->latitudo ? o->latitudo : CCCXX;
+                 i32 altitudo = o->altitudo ? o->altitudo : CCCXX;
+                 i32 ordo;
+                 i32 columna;
+                 i32 k;
+
+    si (!_imaginem_parare(&imago, latitudo * o->columnae, altitudo
+        * (i32)GENITOR_TENTORIUM_FORMAE, piscina))
+    {
+        redde FALSUM;
+    }
+    per (ordo = ZEPHYRUM; ordo < (i32)GENITOR_TENTORIUM_FORMAE; ordo++)
+    {
+        per (columna = ZEPHYRUM; columna < o->columnae; columna++)
+        {
+            (vacuum)genitor_tentorium_variare(o->semen + columna
+                + ordo * o->columnae, (s32)ordo, &petitio);
+            per (k = ZEPHYRUM; k < o->parium; k++)
+            {
+                si (!_par_ponere(g, &petitio, o->paria[k]))
+                {
+                    fprintf(stderr, "genitor: parametrum pravum: %s\n",
+                        o->paria[k]);
+                    redde FALSUM;
+                }
+            }
+            si (!_cellam_pingere(g, &petitio, o->gyrus, &imago,
+                columna * latitudo, ordo * altitudo, latitudo,
+                altitudo, NIHIL, piscina))
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    redde _scribere(&imago, o->exitus, piscina);
+}
 
 /* ==================================================
  * Textura materiae
@@ -872,7 +925,9 @@ principale (
         redde ZEPHYRUM;
     }
     si (   (   strcmp(o.imperium, "pingere") != ZEPHYRUM
-            && strcmp(o.imperium, "tabula") != ZEPHYRUM)
+            && strcmp(o.imperium, "tabula") != ZEPHYRUM
+            && (   strcmp(o.imperium, "varia") != ZEPHYRUM
+                || g != genitor_tentorium()))
         || !o.exitus)
     {
         redde _usus();
@@ -884,7 +939,9 @@ principale (
         fprintf(stderr, "genitor: memoria deest\n");
         redde I;
     }
-    bene = strcmp(o.imperium, "tabula") == ZEPHYRUM
+    bene = strcmp(o.imperium, "varia") == ZEPHYRUM
+        ? _varia_pingere(&o, piscina)
+        : strcmp(o.imperium, "tabula") == ZEPHYRUM
         ? _tabulam_pingere(g, &o, piscina) : _pingere(g, &o, piscina);
     piscina_destruere(piscina);
     redde bene ? ZEPHYRUM : I;
