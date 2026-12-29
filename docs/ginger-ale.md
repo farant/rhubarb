@@ -395,6 +395,7 @@ new modifier needs no new code. `missilia` makes the thrown things fly.
 | Module | What it is for | Start with |
 |---|---|---|
 | `forma_locanda` | A model with its standing pose, height and foot point, ready to be placed anywhere. | `forma_locanda_facere(piscina, statua, &forma)`, then `forma_locanda_addere(index, &forma, x, y, z, angulus)` |
+| `asseclae_pictura` | The pets, for any game: four forms that walk, leap at a foe and hurry back. | `asseclae_picturam_struere(&p, piscina)`, then `asseclam_locare(&p, index, k, &pet, seconds)` for each |
 | `mercator_pictura` | The merchant badger, the campfire and the crate, for any game: he greets, looks at the player and nods. | `mercator_picturam_struere(&p, piscina)`, then `mercator_actum_gradui` and `mercator_locare` |
 
 ### `nidi`
@@ -619,6 +620,7 @@ The walker itself.
 | `ambulator_artes` | The skill tree in the open world: the world stands still under it; also shows the message about new skill points. | `ambulator_artes_aperire(&a, NIHIL, &notitia)`, then `ambulator_artes_agere(&a, &artes, ms)` |
 | `ambulator_antra` | The cave entrances near the walking player, ready to draw, and the one the player stands in front of. | `ambulator_antra_propinquum(&a, x, y, z)` |
 | `ambulator_castella` | The castles near the walking player. | `ambulator_castella_situs_parare(&c, &regio, x, z)` |
+| `ambulator_asseclae` | The pets bought in the dungeon, following and fighting in the overworld: they wait ashore while you swim and leap back to you. | `ambulator_asseclas_gradui(&a, &peculium, &pugna, &mores, speed, licet, dt)` after each fight step |
 | `ambulator_castra` | The merchant camps near the walking player: a tent of its own shape for each, the badger, fire and crate, and boxes that stop the walker. | `ambulator_castra_curare(&a, &regio, x, z)` each frame, then `ambulator_castra_locare(&a, index)` |
 | `ambulator_hypogeum` | The whole dungeon game inside the walker: give it keys and time, draw it instead of the world, until it says the player is outside again. | `ambulator_hypogeum_intrare(h, os->semen, player)` |
 | `ambulator_constitutio` | The walker's settings table, with its plugins and edits. | `ambulator_constitutionem_creare(&a, &optiones, piscina, &vitia)` |

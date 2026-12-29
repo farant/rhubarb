@@ -140,7 +140,7 @@
              utitur="terrenum"
              descriptio="ora antrorum in rupibus: ubi, ex semine, et qua forma"/>
     <familia titulus="mercator_pictura"
-             moduli="forma_locanda mercator_pictura"
+             moduli="forma_locanda mercator_pictura asseclae_pictura" utitur="merces"
              descriptio="mercator, focus, cista: res pictae quas ludi plures locant"/>
     <familia titulus="nidi" moduli="nidi"
              descriptio="ubi hostes mundi domi sint, ex semine"/>
@@ -226,7 +226,8 @@
              plagulae="tools/vorago.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator ambulator_antra ambulator_artes ambulator_castella ambulator_castra ambulator_constitutio ambulator_silva
+             moduli="ambulator ambulator_antra ambulator_artes
+                      ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_silva
                      ambulator_defectus ambulator_iussum ambulator_officina
                      ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda
                      ambulator_pugna_pictura ambulator_pugna_sonus
