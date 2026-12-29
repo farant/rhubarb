@@ -569,7 +569,7 @@ _ludere (
         " radius %.2f sigillum %08x quadrum_medium_ms %.2f"
         " (praesentatio %.2f) maximum %ld\n", cursus->ludus.gradus,
         cursus->quadra, cursus->ludus.vicit, cursus->ludus.reliquae,
-        (f64)cursus->ludus.radius,
+        (f64)cursus->ludus.fauces.radius,
         vorago_ludus_sigillum(&cursus->ludus),
         quadrorum_census_medium(&cursus->census),
         quadrorum_census_medium_praesentationis(&cursus->census),

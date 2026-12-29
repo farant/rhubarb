@@ -1818,6 +1818,15 @@ _foramen_dirigere (
     f->velocitas_x  = 0.0f;
     f->velocitas_z  = 0.0f;
     f->accretio     = 0.0f;
+    si (!(f->radius > 0.0f))
+    {
+        /* clausum nihil tangit: statim transfertur */
+        f->x  = caput->petitum_x;
+        f->z  = caput->petitum_z;
+        x     = 0.0f;
+        z     = 0.0f;
+        d     = 0.0f;
+    }
     si (!(d > 0.0f) && r == 0.0f)
     {
         redde VERUM;

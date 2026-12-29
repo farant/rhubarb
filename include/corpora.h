@@ -317,7 +317,8 @@ corpora_solum_ponere (
  * corpora_foramen_petere - quo foramen eat et quantum fiat
  *
  * Quoque gradu eo progreditur, non celerius quam mores sinunt; manet
- * dum aliud petitur. Sola corpora quae foramen attingit excitantur.
+ * dum aliud petitur. Clausum (radius ZEPHYRUM) statim transfertur.
+ * Sola corpora quae foramen attingit excitantur.
  *
  * Redde: FALSUM si solum deest aut argumenta prava
  */

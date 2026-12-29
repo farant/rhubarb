@@ -2,9 +2,9 @@
 
   <interrogatio genus="quid">
     <quaestio! (>how does the hole game decide that something was swallowed?
-    <responsum symbolum="vorago_ludus_gradi VORAGO_IMUM">The physics world removes a body that
-      falls below VORAGO_IMUM and reports it. The game then adds its
-      volume, and the area of the hole eases to the new size.</responsum>
+    <responsum symbolum="vorago_ludus_gradi fauces_devorare">fauces_devorare reports every thing that is wholly
+      below the ground, once, and adds its volume. The radius then eases
+      to the new size.</responsum>
   </interrogatio>
 
   <interrogatio genus="cur">

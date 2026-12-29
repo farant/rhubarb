@@ -18,7 +18,7 @@
 #define SEMEN          I
 /* status idem in omni machina */
 #define SIGILLUM_INITII  0xEEAA0651u
-#define SIGILLUM_FINIS   0xD58B25ADu
+#define SIGILLUM_FINIS   0x9B4250B6u
 
 hic_manens VoragoCampus campus;
 hic_manens  VoragoLudus ludus;
@@ -94,7 +94,7 @@ _sectio_initii (
         f32 z = p.z - campus.res[k].z;
 
         motus = x * x + z * z > motus ? x * x + z * z : motus;
-        summa += ludus.volumina[k];
+        summa += ludus.cibi[k].volumen;
     }
     sigillum = vorago_ludus_sigillum(&ludus);
     imprimere("    gradus quietis %u\n", numeri.gradus);
@@ -126,18 +126,22 @@ _sectio_motus (vacuum)
     {
         (vacuum)vorago_ludus_gradi(&ludus, &v, NIHIL);
     }
-    CREDO_F32_PROXIMUS (ludus.vx * ludus.vx + ludus.vz * ludus.vz,
-        (ludus.mores.celeritas + ludus.mores.celeritas_radii
-        * ludus.radius) * (ludus.mores.celeritas
-        + ludus.mores.celeritas_radii * ludus.radius), 0.2f);
+    CREDO_F32_PROXIMUS (ludus.fauces.vx * ludus.fauces.vx
+        + ludus.fauces.vz * ludus.fauces.vz,
+        (ludus.mores.fauces.celeritas
+            + ludus.mores.fauces.celeritas_radii
+        * ludus.fauces.radius) * (ludus.mores.fauces.celeritas
+        + ludus.mores.fauces.celeritas_radii * ludus.fauces.radius),
+        0.2f);
     per (k = ZEPHYRUM; k < D; k++)
     {
         (vacuum)vorago_ludus_gradi(&ludus, &v, NIHIL);
     }
-    CREDO_VERUM (ludus.x * ludus.x + ludus.z * ludus.z
+    CREDO_VERUM (ludus.fauces.x * ludus.fauces.x
+        + ludus.fauces.z * ludus.fauces.z
         < (VORAGO_CAMPI_RADIUS + 1.0f) * (VORAGO_CAMPI_RADIUS + 1.0f));
-    CREDO_VERUM (ludus.x < -8.0f);
-    CREDO_F32_PROXIMUS (ludus.oculus_x, ludus.x, 1.5f);
+    CREDO_VERUM (ludus.fauces.x < -8.0f);
+    CREDO_F32_PROXIMUS (ludus.oculus_x, ludus.fauces.x, 1.5f);
     vorago_ludus_incipere(&ludus);
 }
 
@@ -167,17 +171,17 @@ _sectio_perfici_potest (vacuum)
                 minima = k;
             }
         }
-        ludus.volumen = volumen;
-        ratio = vorago_ludus_radius_petitus(&ludus)
+        ludus.fauces.volumen = volumen;
+        ratio = fauces_radius_petitus(&ludus.fauces)
             / vorago_rei_latitudo(&campus, minima);
         pessima           = ratio < pessima ? ratio : pessima;
         devorata[minima]  = VERUM;
-        volumen           += ludus.volumina[minima];
+        volumen           += ludus.cibi[minima].volumen;
     }
-    ludus.volumen = volumen;
+    ludus.fauces.volumen = volumen;
     imprimere("    radius/latitudo pessima %.3f, radius ultimus"
         " %.2f\n", (f64)pessima,
-        (f64)vorago_ludus_radius_petitus(&ludus));
+        (f64)fauces_radius_petitus(&ludus.fauces));
     CREDO_VERUM (pessima > 1.15f);
     vorago_ludus_incipere(&ludus);
 }
@@ -206,7 +210,7 @@ _sectio_totius (
     CREDO_NECESSE (vorago_acta_creare(&lecta, piscina));
     dum (!ludus.vicit && ludus.gradus < GRADUS_MAXIMI)
     {
-        prior  = ludus.radius;
+        prior  = ludus.fauces.radius;
         v      = vorago_acta_rotundare(vorago_dux_voluntas(&dux,
             &ludus));
         (vacuum)vorago_acta_addere(&acta, &v);
@@ -214,12 +218,12 @@ _sectio_totius (
         maximus  = cumulus > maximus ? cumulus : maximus;
         mora     = cumulus ? ZEPHYRUM : mora + I;
         morae    = mora > morae ? mora : morae;
-        crescit  = crescit && ludus.radius >= prior - 0.0001f;
+        crescit  = crescit && ludus.fauces.radius >= prior - 0.0001f;
         si (cumulus && ludus.reliquae % X == ZEPHYRUM)
         {
             imprimere("    %5.1f s: restant %u, radius %.2f\n",
                 (f64)ludus.gradus / 60.0, ludus.reliquae,
-                (f64)ludus.radius);
+                (f64)ludus.fauces.radius);
         }
     }
     sigillum = vorago_ludus_sigillum(&ludus);

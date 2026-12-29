@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2273 questions in 559 units · quomodo 1231 · quid 331 · cur 316 · possumne 395</p>
+<p class="nota">2278 questions in 561 units · quomodo 1234 · quid 331 · cur 316 · possumne 397</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -188,6 +188,8 @@
 <li><a href="#fasciculum">fasciculum</a> <span class="nota">3</span></li>
 <li><a href="#fasti">fasti</a> <span class="nota">9</span></li>
 <li><a href="#fasti_fontes">fasti_fontes</a> <span class="nota">4</span></li>
+<li><a href="#fauces">fauces</a> <span class="nota">4</span></li>
+<li><a href="#fauces_pictura">fauces_pictura</a> <span class="nota">1</span></li>
 <li><a href="#ferramenta">ferramenta</a> <span class="nota">3</span></li>
 <li><a href="#fictio">fictio</a> <span class="nota">3</span></li>
 <li><a href="#fiducia">fiducia</a> <span class="nota">4</span></li>
@@ -2773,6 +2775,26 @@
 <div class="responsum">fasti_fontes_addere returns FALSUM when the registry already holds FASTI_FONTES_MAXIMI (8) sources, when the title is already registered, or when legere is NIHIL; aperire may be NIHIL. The title is copied into the registry's pool, so you may reuse your buffer. A source's legere return value is ignored by fasti_fontes_legere: whatever it appended is used. A NIHIL registry gives an empty Xar. fasti_fontes_aperire hands an entry back to the source named in its fons and returns FALSUM when that source is unknown or has no aperire.<br><span class="nota">symbolum <code>fasti_fontes_addere</code> <code>fasti_fontes_legere</code> <code>fasti_fontes_aperire</code> <code>FASTI_FONTES_MAXIMI</code> · via <a href="../lib/fasti_fontes.c"><code>lib/fasti_fontes.c</code></a></span></div></li>
 <li id="fasti_fontes-4"><span class="status">quomodo</span>how do I get the display text for a calendar entry?
 <div class="responsum">fasti_introitum_textus(introitus, piscina). For genus natalis it says the person turns N when annus_originis is known, otherwise that it is their birthday; for any other genus it returns the title itself. The day view and the picture use this same function, so their wording matches.<br><span class="nota">symbolum <code>fasti_introitum_textus</code> · via <a href="../include/fasti_fontes.h"><code>include/fasti_fontes.h</code></a></span></div></li>
+</ol>
+
+<h2 id="fauces">fauces</h2>
+<p class="nota"><a href="../include/fauces.h"><code>include/fauces.h</code></a> · <a href="../lib/fauces.interrogationes.stml"><code>lib/fauces.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="fauces-1"><span class="status">quomodo</span>how do I put a hole that swallows creatures into my own game?
+<div class="responsum">Give your corpora world the ground from fauces_solum, list what can be swallowed as FaucesCibus, and make the calls under USUS in fauces.h each step. fauces_devorare tells you what fell in.<br><span class="nota">symbolum <code>fauces_incipere</code> <code>fauces_devorare</code></span></div></li>
+<li id="fauces-2"><span class="status">possumne</span>can the hole be opened and closed during play?
+<div class="responsum">Yes, also with things resting on it. While something is falling through, closing waits up to two seconds. A closed hole touches nothing and may be moved anywhere at once.<br><span class="nota">symbolum <code>fauces_aperire</code> <code>fauces_claudere</code></span></div></li>
+<li id="fauces-3"><span class="status">quomodo</span>how does a character with its own controller fall into the hole?
+<div class="responsum">Ask fauces_solum_deest with its feet each step. When it says yes, stop the controller and call fauces_personam_tradere: a capsule with the same place and speed falls in its stead.<br><span class="nota">symbolum <code>fauces_solum_deest</code> <code>fauces_personam_tradere</code></span></div></li>
+<li id="fauces-4"><span class="status">possumne</span>can a wall fall into the hole?
+<div class="responsum">No. Bodies of kind CORPORA_FIXUM never move, and nothing outside your FaucesCibus list is ever swallowed.<br><span class="nota">symbolum <code>FaucesCibus</code> <code>CORPORA_FIXUM</code></span></div></li>
+</ol>
+
+<h2 id="fauces_pictura">fauces_pictura</h2>
+<p class="nota"><a href="../include/fauces_pictura.h"><code>include/fauces_pictura.h</code></a> · <a href="../lib/fauces_pictura.interrogationes.stml"><code>lib/fauces_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="fauces_pictura-1"><span class="status">quomodo</span>how do I cut the hole into a dungeon floor?
+<div class="responsum">Call fauces_solum_aperire once for each floor model before it is drawn, and fauces_lucem_ponere each frame. The cut goes through every marked model at that place, whatever its height.<br><span class="nota">symbolum <code>fauces_solum_aperire</code> <code>fauces_lucem_ponere</code></span></div></li>
 </ol>
 
 <h2 id="ferramenta">ferramenta</h2>
@@ -7861,7 +7883,7 @@
 <p class="nota"><a href="../include/vorago_ludus.h"><code>include/vorago_ludus.h</code></a> · <a href="../lib/vorago_ludus.interrogationes.stml"><code>lib/vorago_ludus.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
 <li id="vorago_ludus-1"><span class="status">quid</span>how does the hole game decide that something was swallowed?
-<div class="responsum">The physics world removes a body that falls below VORAGO_IMUM and reports it. The game then adds its volume, and the area of the hole eases to the new size.<br><span class="nota">symbolum <code>vorago_ludus_gradi</code> <code>VORAGO_IMUM</code></span></div></li>
+<div class="responsum">fauces_devorare reports every thing that is wholly below the ground, once, and adds its volume. The radius then eases to the new size.<br><span class="nota">symbolum <code>vorago_ludus_gradi</code> <code>fauces_devorare</code></span></div></li>
 <li id="vorago_ludus-2"><span class="status">cur</span>why can the hole game always be finished?
 <div class="responsum">Every thing fits through a hole that the things before it can pay for, and the border of the field moves out with anything that rolled away. probatio_vorago plays the whole level with vorago_dux.<br><span class="nota">symbolum <code>vorago_ludus_creare</code></span></div></li>
 </ol>
@@ -7870,7 +7892,7 @@
 <p class="nota"><a href="../include/vorago_mores.h"><code>include/vorago_mores.h</code></a> · <a href="../lib/vorago_mores.interrogationes.stml"><code>lib/vorago_mores.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
 <li id="vorago_mores-1"><span class="status">quomodo</span>how do I change how fast the hole moves or grows?
-<div class="responsum">Take vorago_mores_ordinarii, change celeritas or incrementum, and give the struct to vorago_ludus_creare. The gravity and the camera are in the same struct.<br><span class="nota">symbolum <code>vorago_mores_ordinarii</code> <code>VoragoMores</code></span></div></li>
+<div class="responsum">Take vorago_mores_ordinarii, change fauces.celeritas or fauces.incrementum, and give the struct to vorago_ludus_creare. The gravity and the camera are in the same struct.<br><span class="nota">symbolum <code>vorago_mores_ordinarii</code> <code>VoragoMores</code></span></div></li>
 </ol>
 
 <h2 id="vorago_pictura">vorago_pictura</h2>

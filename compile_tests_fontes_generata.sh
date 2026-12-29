@@ -208,6 +208,7 @@ declare -a SOURCE_FILES=(
     "lib/fasciculum.c"
     "lib/fasti.c"
     "lib/fasti_fontes.c"
+    "lib/fauces.c"
     "lib/fenestra_textus.c"
     "lib/ferramenta.c"
     "lib/fictio.c"

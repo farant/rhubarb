@@ -33,20 +33,20 @@ _metam_eligere (
         f32 iter_x;
         f32 iter_z;
 
-        si (   l->devoratae[k] || (dux->vitata == k + I
+        si (   l->cibi[k].devoratus || (dux->vitata == k + I
             && l->reliquae > I))
         {
             perge;
         }
         latitudo  = vorago_rei_latitudo(l->campus, k);
-        iter_x    = _locus(l, k).x - l->x;
-        iter_z    = _locus(l, k).z - l->z;
+        iter_x    = _locus(l, k).x - l->fauces.x;
+        iter_z    = _locus(l, k).z - l->fauces.z;
         si (latitudo < angusta)
         {
             angusta  = latitudo;
             minor    = k + I;
         }
-        si (   latitudo * LAXITAS < l->radius
+        si (   latitudo * LAXITAS < l->fauces.radius
             && iter_x * iter_x + iter_z * iter_z < minima)
         {
             minima = iter_x * iter_x + iter_z * iter_z;
@@ -76,7 +76,7 @@ vorago_dux_voluntas (
         dux->vitata  = dux->meta;
         dux->meta    = ZEPHYRUM;
     }
-    si (!dux->meta || l->devoratae[dux->meta - I])
+    si (!dux->meta || l->cibi[dux->meta - I].devoratus)
     {
         dux->meta   = _metam_eligere(dux, l);
         dux->morae  = ZEPHYRUM;
@@ -91,13 +91,13 @@ vorago_dux_voluntas (
     si (dux->morae > MORAE_CIRCUM)
     {
         i32 pars  = dux->morae / XXX % IV;
-        f32 d     = l->radius * 0.6f;
+        f32 d     = l->fauces.radius * 0.6f;
 
         p.x += pars == ZEPHYRUM ? d : pars == II ? -d : 0.0f;
         p.z += pars == I ? d : pars == III ? -d : 0.0f;
     }
-    v.x        = (p.x - l->x) * 2.0f;
-    v.z        = (p.z - l->z) * 2.0f;
+    v.x        = (p.x - l->fauces.x) * 2.0f;
+    v.z        = (p.z - l->fauces.z) * 2.0f;
     longitudo  = (f32)sqrt((f64)(v.x * v.x + v.z * v.z));
     si (longitudo > 1.0f)
     {

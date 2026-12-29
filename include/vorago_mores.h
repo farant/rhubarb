@@ -10,17 +10,10 @@
 /* <aedilis corpus="lib/vorago_mores.c"/> */
 
 #include "latina.h"
+#include "fauces.h"
 
 nomen structura {
-    /* foramen */
-    f32 radius_initialis;
-    f32 incrementum;          /* area addita per volumen devoratum:
-                               * metra quadrata per cubicum */
-    f32 radii_celeritas;      /* pars differentiae per secundam qua
-                               * radius ad novum it */
-    f32 celeritas;            /* foraminis summa */
-    f32 celeritas_radii;      /* insuper, per metrum radii */
-    f32 acceleratio;
+    FaucesMores fauces;       /* foramen et incrementum */
     /* res */
     f32 gravitas;             /* metra per secundam quadratam; plus
                                * quam vera: res celeriter cadunt */

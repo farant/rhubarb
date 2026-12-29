@@ -358,6 +358,16 @@ start gives the same bits on every machine and with any number of threads.
 `-scaena acervus -series build/pile` it runs a whole world and saves eight
 pictures; `-mensura` prints the time per step.
 
+### `fauces`
+
+A hole that a game steers, that swallows things and grows. `vorago` is
+built on it; any game with a `corpora` world and a flat floor can use it.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `fauces` | The rules: steering, opening and closing, growth, what was swallowed, handing over a character. | `fauces_incipere(&fauces, NIHIL, altitudo, x, z)`, then the five calls under `USUS` |
+| `fauces_pictura` | What is seen: the shaft, and marking a floor so that the hole can be cut in it. | `fauces_solum_aperire(statua)`, `fauces_puteum_struere(piscina, NIHIL, 0)` |
+
 ### `fixus`
 
 | Module | What it is for | Start with |

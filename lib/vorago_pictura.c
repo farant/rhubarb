@@ -1,6 +1,7 @@
 /* vorago_pictura.c - vide vorago_pictura.h */
 
 #include "vorago_pictura.h"
+#include "fauces_pictura.h"
 #include "imago_typus.h"
 #include "sors.h"
 #include "statua_structor.h"
@@ -9,7 +10,6 @@
 #include <string.h>
 
 #define PI              3.14159265f
-#define PUTEI_LATERA    LXIV
 #define PRATI_LATUS     CXXVIII    /* pixela texturae */
 #define PRATI_TEGULA    7.0f       /* metra */
 #define SOLI_DIMIDIUM   90.0f
@@ -76,9 +76,9 @@ _pratum_finire (
     {
         redde FALSUM;
     }
+    fauces_solum_aperire(statua);
     per (k = ZEPHYRUM; k < statua->materiarum; k++)
     {
-        statua->materiae[k].perforabilis  = VERUM;
         statua->materiae[k].sine_umbra    = !umbram_iacit;
     }
     redde _figuram_ponere(piscina, statua, figura);
@@ -418,55 +418,6 @@ _silvam_struere (
     redde _figuram_ponere(piscina, statua_structor_finire(s), figura);
 }
 
-/* paries radii I, profunditas VIII: strata deorsum obscuriora */
-interior b32
-_puteum_struere (
-    Piscina* piscina,
-     Figura* figura)
-{
-    hic_manens constans f32 STRATA[][IV] = {
-        { 0.0f, 92.0f, 120.0f, 52.0f }, { 0.07f, 112.0f, 78.0f, 50.0f },
-        { 0.35f, 98.0f, 68.0f, 45.0f }, { 0.75f, 78.0f, 54.0f, 38.0f },
-        { 1.2f, 56.0f, 39.0f, 29.0f }, { 1.8f, 36.0f, 26.0f, 21.0f },
-        { 2.5f, 20.0f, 15.0f, 14.0f }, { 3.4f, 9.0f, 7.0f, 8.0f },
-        { 8.0f, 0.0f, 0.0f, 0.0f }
-    };
-    StatuaStructor* s = statua_structor_creare(piscina);
-               i32  k;
-               i32  j;
-
-    per (j = ZEPHYRUM; j + I < (i32)(magnitudo(STRATA)
-        / magnitudo(STRATA[ZEPHYRUM])); j++)
-    {
-        s32 materia = statua_structor_materia(s, STRATA[j][I],
-            STRATA[j][II], STRATA[j][III], FALSUM);
-        f32 summum  = -STRATA[j][ZEPHYRUM];
-        f32 imum    = -STRATA[j + I][ZEPHYRUM];
-
-        per (k = ZEPHYRUM; k < PUTEI_LATERA; k++)
-        {
-            f32 a = (f32)k * 2.0f * PI / (f32)PUTEI_LATERA;
-            f32 b = (f32)(k + I) * 2.0f * PI / (f32)PUTEI_LATERA;
-            StereometriaVector p = _v((f32)cos((f64)a), imum,
-                (f32)sin((f64)a));
-            StereometriaVector q = _v((f32)cos((f64)b), imum,
-                (f32)sin((f64)b));
-
-            /* facies ad axem spectat: intus = extra parietem */
-            _quadrum_addere(s, materia, _v(p.x, summum, p.z),
-                _v(q.x, summum, q.z), q, p,
-                _v(p.x * 2.0f, (summum + imum) * 0.5f, p.z * 2.0f));
-            si (imum <= -8.0f)
-            {
-                statua_structor_triangulum(s, materia, p, q,
-                    _v(0.0f, imum, 0.0f), _v(0.0f, imum - 1.0f, 0.0f),
-                    NIHIL);
-            }
-        }
-    }
-    redde _figuram_ponere(piscina, statua_structor_finire(s), figura);
-}
-
 VoragoPictura*
 vorago_pictura_creare (
                   Piscina* piscina,
@@ -499,7 +450,9 @@ vorago_pictura_creare (
     bene = bene && _solum_struere(piscina, &sors, &p->solum)
         && _herbas_struere(piscina, &sors, &p->herbae)
         && _silvam_struere(piscina, &sors, &p->silva)
-        && _puteum_struere(piscina, &p->puteus);
+        && _figuram_ponere(piscina, fauces_puteum_struere(piscina,
+        NIHIL,
+            ZEPHYRUM), &p->puteus);
     redde bene ? p : NIHIL;
 }
 
@@ -520,9 +473,9 @@ vorago_visus_capere (
         visus->situs[k] = corpora_situs(ludus->mundus,
             ludus->corpora[k]);
     }
-    visus->x                 = ludus->x;
-    visus->z                 = ludus->z;
-    visus->radius            = ludus->radius;
+    visus->x                 = ludus->fauces.x;
+    visus->z                 = ludus->fauces.z;
+    visus->radius            = ludus->fauces.radius;
     visus->oculus_x          = ludus->oculus_x;
     visus->oculus_z          = ludus->oculus_z;
     visus->oculus_distantia  = ludus->oculus_distantia;
@@ -591,9 +544,7 @@ _lux (
     lux.umbrarum_distantia  = distantia * 1.05f;
     lux.nebulae_densitas    = 0.0015f;
     lux.marginum_umbra      = 0.18f;
-    lux.puteus[ZEPHYRUM]    = x;
-    lux.puteus[I]           = z;
-    lux.puteus[II]          = radius;
+    fauces_lucem_ponere(&lux, x, z, radius);
     redde lux;
 }
 
@@ -630,10 +581,8 @@ vorago_pictura_pingere (
     _figuram_locare(index, &p->solum, stereometria_identitas());
     _figuram_locare(index, &p->herbae, stereometria_identitas());
     _figuram_locare(index, &p->silva, stereometria_identitas());
-    /* polygonum circulum tegat, ne rima appareat */
-    _figuram_locare(index, &p->puteus, stereometria_ex_trs(
-        _v(x, 0.0f, z), stereometria_quaternio_identitas(),
-        _v(radius * 1.004f, radius, radius * 1.004f)));
+    _figuram_locare(index, &p->puteus, fauces_putei_situs(x, 0.0f, z,
+        radius));
     per (k = ZEPHYRUM; k < p->campus->numerus; k++)
     {
         si (   nunc.situs[k].positio.y > -8.0f * radius

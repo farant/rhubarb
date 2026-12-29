@@ -134,6 +134,9 @@
                      corpora_solutor corpora_solutor_interna
                      corpora_tactus corpora_tactus_interna
                      corpora_vector_interna"/>
+    <familia titulus="fauces" utitur="corpora"
+             descriptio="foramen quod ducitur, res devorat, crescit; puteus eius"
+             moduli="fauces fauces_pictura"/>
     <familia titulus="fixus" moduli="fixus"/>
     <familia titulus="superficies" moduli="superficies"
              utitur="fixus textura_genita"/>

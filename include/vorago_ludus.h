@@ -1,6 +1,6 @@
 /* vorago_ludus.h - STATUS VORAGINIS: foramen in prato res devorat
  *
- * Lusor foramen ducit. Res in id cadunt (corpora_solum.h);
+ * Lusor foramen ducit. Res in id cadunt (fauces.h);
  * area foraminis cum volumine devorato crescit, ergo maiora deinde
  * capit. Vinci non potest: ludus finitur cum nihil restat.
  *
@@ -22,6 +22,7 @@
 
 #include "latina.h"
 #include "corpora.h"
+#include "fauces.h"
 #include "opifices.h"
 #include "piscina.h"
 #include "vorago_campus.h"
@@ -29,8 +30,6 @@
 
 #define VORAGO_GRADUS_PER_SECUNDAM  LX
 #define VORAGO_DT                   (1.0f / 60.0f)
-/* infra hanc altitudinem res tollitur */
-#define VORAGO_IMUM                 -30.0f
 
 /* -1 .. 1: x dextrorsum, z ad spectatorem */
 nomen structura {
@@ -43,16 +42,9 @@ nomen structura {
     constans VoragoCampus* campus;
             CorporaMundus* mundus;
          CorporaManubrium  corpora[VORAGO_RES_MAXIMAE];
-                      f32  volumina[VORAGO_RES_MAXIMAE];
-                      b32  devoratae[VORAGO_RES_MAXIMAE];
+              FaucesCibus  cibi[VORAGO_RES_MAXIMAE];   /* ordo rerum */
                       i32  reliquae;
-                      f32  volumen;        /* devoratum */
-    /* foramen */
-                     f32 x;
-                     f32 z;
-                     f32 vx;
-                     f32 vz;
-                     f32 radius;
+                   Fauces  fauces;
     /* oculus: quo spectet, quam longe */
                      f32  oculus_x;
                      f32  oculus_z;
@@ -86,11 +78,6 @@ vorago_ludus_gradi (
                 VoragoLudus* ludus,
     constans VoragoVoluntas* voluntas,
                    Opifices* opifices);
-
-/* radius ad quem foramen nunc crescit */
-f32
-vorago_ludus_radius_petitus (
-    constans VoragoLudus* ludus);
 
 i32
 vorago_ludus_sigillum (
