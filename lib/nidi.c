@@ -100,8 +100,8 @@ _cellam_legere (
     {
         redde FALSUM;
     }
-    nidus->cella_x  = cella_x;
-    nidus->cella_z  = cella_z;
+    nidus->cella_x = cella_x;
+    nidus->cella_z = cella_z;
     nidus->numerus  = (i32)sors_inter(&sors, (s32)n->mores.minima,
         (s32)n->mores.maxima);
     per (k = ZEPHYRUM; k < NIDI_TEMPTAMINA; k++)
@@ -177,7 +177,7 @@ nidi_quaerere (
                 numerus++;
             }
             alioquin si (exitus[numerus - I].distantia
-                <= nidus.distantia)
+                         <= nidus.distantia)
             {
                 perge;
             }

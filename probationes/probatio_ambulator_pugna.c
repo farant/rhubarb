@@ -32,11 +32,11 @@ _campus (
         * CELLAE_LATERIS;
 
     memset(s, ZEPHYRUM, magnitudo(MundusSolum));
-    s->origo_x      = -80.0f;
-    s->origo_z      = -80.0f;
-    s->latitudo     = CELLAE_LATERIS;
-    s->altitudo     = CELLAE_LATERIS;
-    s->genera       = (i8*)piscina_allocare(piscina, cellae);
+    s->origo_x   = -80.0f;
+    s->origo_z   = -80.0f;
+    s->latitudo  = CELLAE_LATERIS;
+    s->altitudo  = CELLAE_LATERIS;
+    s->genera    = (i8*)piscina_allocare(piscina, cellae);
     s->altitudines  = (f32*)piscina_allocare(piscina,
         cellae * magnitudo(f32));
     memset(s->genera, MUNDUS_SOLUM_GRESSIBILE, cellae);
@@ -181,10 +181,10 @@ interior vacuum
 _sectio_corpus (
     CredoContextus* contextus)
 {
-           Ludus l;
-    PugnaAthleta* p = &l.a.pugna.athletae[ZEPHYRUM];
-              f32 x;
-              i32 k;
+            Ludus  l;
+     PugnaAthleta* p = &l.a.pugna.athletae[ZEPHYRUM];
+              f32  x;
+              i32  k;
 
     CREDO_GRADUS("persona libera ut semper ambulat");
     _incipere(&l, contextus->piscina, _nusquam);
@@ -255,11 +255,11 @@ interior vacuum
 _sectio_vita (
     CredoContextus* contextus)
 {
-           Ludus l;
-    PugnaAthleta* p = &l.a.pugna.athletae[ZEPHYRUM];
-              s32 minima;
-              i32 k;
-              b32 iacuit = FALSUM;
+            Ludus  l;
+     PugnaAthleta* p = &l.a.pugna.athletae[ZEPHYRUM];
+              s32  minima;
+              i32  k;
+              b32  iacuit = FALSUM;
 
     CREDO_GRADUS("limaces stantem laedunt; sine cordibus iacet, surgit");
     _incipere(&l, contextus->piscina, _nusquam);
@@ -269,8 +269,8 @@ _sectio_vita (
     per (k = ZEPHYRUM; k < 7200 && !iacuit; k++)
     {
         _quadra(&l, I);
-        minima  = p->vita < minima ? p->vita : minima;
-        iacuit  = p->actus == PUGNA_IACET;
+        minima = p->vita < minima ? p->vita : minima;
+        iacuit = p->actus == PUGNA_IACET;
     }
     CREDO_VERUM(iacuit);
     CREDO_VERUM(minima <= ZEPHYRUM);
@@ -309,19 +309,20 @@ interior vacuum
 _sectio_pictura (
     CredoContextus* contextus)
 {
-                    Ludus  l;
+                      Ludus  l;
                  PugnaMores* m = &l.mores;
-                   chorda  textus = filum_legere_totum(
-                       "plastica/figurae/limax.stml", contextus->piscina);
+                     chorda  textus = filum_legere_totum(
+                         "plastica/figurae/limax.stml",
+                         contextus->piscina);
     AmbulatorPugnaPictura* p = ambulator_pugna_pictura_creare(
         contextus->piscina, textus);
             StatuaLocatae* index = statua_locatae_creare(
                 contextus->piscina, AMBULATOR_PUGNAE_LOCATAE);
-    PlasticaFiguraFructus  f;
-             StatuaLocata  locata;
-       StereometriaMatrix* matrices;
+     PlasticaFiguraFructus  f;
+              StatuaLocata  locata;
+        StereometriaMatrix* matrices;
      StatuaLocatarumNumeri  numeri;
-                      i32  k;
+                       i32  k;
 
     CREDO_GRADUS("quaeque limax una locata; pulvis in vaporibus");
     _incipere(&l, contextus->piscina, _nusquam);

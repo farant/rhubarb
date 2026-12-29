@@ -215,8 +215,8 @@ nomen structura {
                   Statua* persona;      /* NIHIL: nulla aut recusata */
                   chorda  sigillum_personae;
                   chorda  causa_personae;
-         StatuaMomentum* momenta_personae;    /* in piscina_personae */
-                     i32 momentorum_personae;
+          StatuaMomentum* momenta_personae;    /* in piscina_personae */
+                     i32  momentorum_personae;
     /* mundus_latus_fontem_personae_ponere; NIHIL: volumen solum */
     chorda (*fons_personae)(vacuum*, chorda, Piscina*);
                   vacuum* fontis_personae_ctx;

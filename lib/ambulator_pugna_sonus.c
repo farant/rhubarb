@@ -129,9 +129,9 @@ ambulator_pugna_sonum_gradui (
 
     per (k = ZEPHYRUM; k < pugna->eventuum; k++)
     {
-        constans PugnaEventus* e       = &pugna->eventus[k];
-                          i32  sonus   = (i32)e->genus;
-                          f32  prope   = _propinquitas(pugna, e);
+        constans PugnaEventus* e      = &pugna->eventus[k];
+                          i32  sonus  = (i32)e->genus;
+                          f32  prope  = _propinquitas(pugna, e);
 
         si (e->genus == PUGNA_EVENTUS_PERCUTIT && e->vis > 1.5f)
         {

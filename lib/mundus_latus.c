@@ -541,10 +541,10 @@ personam_curare (
         m->causa_personae = f.error;
         redde VERUM;
     }
-    m->persona              = f.statua;
-    m->momenta_personae     = f.momenta;
-    m->momentorum_personae  = f.momentorum;
-    m->lusor.forma  = mundus_forma(m->persona, m->piscina_personae);
+    m->persona = f.statua;
+    m->momenta_personae = f.momenta;
+    m->momentorum_personae = f.momentorum;
+    m->lusor.forma = mundus_forma(m->persona, m->piscina_personae);
     /* persona nova a passu primo incipit */
     m->lusor.corpus.tempus_motus = 0.0f;
     redde VERUM;
