@@ -50,6 +50,15 @@ possessiones_aperire (
           Possessiones* p,
    LudusServatusStatus* status);
 
+/* plagula @vetus in @nova, si @nova nondum est et @vetus legi potest;
+ * @vetus manet. VERUM: translata est */
+b32
+possessiones_transferre (
+    constans character* vetus,
+    constans character* nova,
+               Piscina* piscina,
+                   s64  tempus);
+
 /* scribitur solum quod mutatum est; nihil mutatum: statim redit.
  * @s NIHIL: VERUM. FALSUM: servatum prius manet, iterum temptari
  * licet */
