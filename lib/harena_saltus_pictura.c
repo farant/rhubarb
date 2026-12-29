@@ -438,6 +438,7 @@ harena_saltus_oculus (
     o->distantia   = _distantia(p->s, r);
     o->inclinatio  = INCLINATIO;
     o->campus      = p->s->ludi[ZEPHYRUM].mores.oculi_campus;
+    o->sine_solo   = VERUM;
 }
 
 f32

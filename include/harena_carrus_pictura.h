@@ -49,6 +49,13 @@ vacuum
 harena_carrus_picturam_gradui (
     HarenaCarrusPictura* pictura);
 
+/* post harena_carrus_picturam_gradui: favillae a rotis - in plano
+ * rarae, deorsum et post metam densae, plurimae in ferrum recidentibus */
+vacuum
+harena_carrus_picturam_scintillare (
+    HarenaCarrusPictura* pictura,
+          HarenaPictura* harenae);
+
 /* ante quadrum quodque. @pars: inter gradum priorem et praesentem */
 vacuum
 harena_carrus_oculus (

@@ -2429,6 +2429,8 @@ _gradum_agere (
     }
     harena_picturam_gradui(cursus->pictura, &cursus->pugna,
         &cursus->mores, &visus);
+    harena_sonum_musicae_lucrum(&cursus->sonus, visus.musica);
+    harena_sonum_illisus_eligere(&cursus->sonus, visus.carri_illisus);
     harena_sonum_gradui(&cursus->sonus, &cursus->pugna);
     si (cursus->in_hypogeo && !cursus->fractum)
     {

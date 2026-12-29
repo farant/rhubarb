@@ -6202,6 +6202,7 @@ _hypogeum_agere (
         redde;
     }
     cursus->in_hypogeo   = FALSUM;
+    ambulator_hypogeum_relinquere(cursus->hypogeum);
     _possessiones_condere(cursus);
     _ante_os_ponere(cursus);
     cursus->velum        = 1.0f;

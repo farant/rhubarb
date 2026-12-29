@@ -40,6 +40,7 @@ nomen enumeratio {
     HARENA_FRUSTUM_FLAMMAE,            /* ascendunt */
     HARENA_FRUSTUM_FULGORIS,
     HARENA_FRUSTUM_NEBULAE,            /* vapor densus erumpens */
+    HARENA_FRUSTUM_FAVILLAE,           /* a rotis, iacentes */
     HARENA_FRUSTUM_PULVERIS            /* vapor, non forma */
 } HarenaFrustum;
 
@@ -84,6 +85,8 @@ nomen structura {
     f32 distantia;
     f32 inclinatio;      /* gradus sub horizonte */
     f32 campus;          /* angulus verticalis */
+    b32 sine_solo;       /* locus et infra y = 0 iacet: frusta illuc
+                          * cadunt, non in solo plano sistunt */
 } HarenaOculusLateralis;
 
 /* pro oculo obliquo, donec NIHIL ponitur. Copiatur: ante quadrum
@@ -165,6 +168,17 @@ harena_picturae_focum_ponere (
               f32  x,
               f32  z,
               f32  pars);
+
+/* favillae a rota in ferro: retro (-x) et sursum ab (x, y, z), motu
+ * @impetus (III) eius unde exeunt pars earum additur */
+vacuum
+harena_picturam_favillas_iacere (
+    HarenaPictura* pictura,
+              f32  x,
+              f32  y,
+              f32  z,
+              i32  numerus,
+     constans f32* impetus);
 
 /* ornatus quem vocans ipse addit, ut ex eventibus pugnae */
 vacuum

@@ -28,7 +28,7 @@
 #define RUBOR              3.0f
 #define PILEI              VIII
 #define PILEI_TEMPUS       9.0f
-#define FRUSTA             IX              /* formae particularum */
+#define FRUSTA             X               /* formae particularum */
 #define VOLUTIO            0.5f            /* ut MUNDUS_VOLUTIO */
 #define ELASTICA_VIS       300.0f
 #define ELASTICA_FRENUM    20.0f
@@ -494,7 +494,8 @@ _frusta_struere (
         { 190.0f, 236.0f, 255.0f },
         { 255.0f, 132.0f, 30.0f },
         { 196.0f, 176.0f, 255.0f },
-        { 232.0f, 240.0f, 246.0f }
+        { 232.0f, 240.0f, 246.0f },
+        { 255.0f, 150.0f, 44.0f }
     };
     i32 k;
 
@@ -502,7 +503,8 @@ _frusta_struere (
     {
                    b32 lucet = k == HARENA_FRUSTUM_SCINTILLAE
                        || k == HARENA_FRUSTUM_STELLAE
-                       || k == HARENA_FRUSTUM_FULGORIS;
+                       || k == HARENA_FRUSTUM_FULGORIS
+                       || k == HARENA_FRUSTUM_FAVILLAE;
         StatuaStructor* s     = statua_structor_creare(p->piscina);
                    s32  color = statua_structor_materia(s,
                        COLORES[k][ZEPHYRUM], COLORES[k][I],
@@ -516,7 +518,8 @@ _frusta_struere (
         alioquin
         {
             statua_structor_capsa(s, color, _v(0.0f, -0.5f, 0.0f),
-                _v(0.35f, 1.0f, 0.35f));
+                k == HARENA_FRUSTUM_FAVILLAE ? _v(1.0f, 0.3f, 0.3f)
+                    : _v(0.35f, 1.0f, 0.35f));
         }
         si (!_formam_finire(p->piscina, s, &p->frusta[k]))
         {
@@ -1191,6 +1194,42 @@ harena_picturam_spargere (
     e.y = y;
     e.z = z;
     _spargere(p, genus, &e, numerus, celeritas, mensura, vita);
+}
+
+/* receptum semper idem (recepta diversa numerantur): motus rotae per
+ * impetum intrat */
+vacuum
+harena_picturam_favillas_iacere (
+    HarenaPictura* p,
+              f32  x,
+              f32  y,
+              f32  z,
+              i32  numerus,
+     constans f32* impetus)
+{
+    ParticulaeRecepta r = particulae_recepta_ordinaria();
+
+    r.genus              = (s32)HARENA_FRUSTUM_FAVILLAE;
+    r.vita_minima        = 0.2f;
+    r.vita_maxima        = 0.6f;
+    r.directio[ZEPHYRUM] = -1.0f;
+    r.directio[I]        = 0.75f;
+    r.directio[II]       = 0.15f;
+    r.dispersio          = 0.55f;
+    r.celeritas_minima   = 2.0f;
+    r.celeritas_maxima   = 7.0f;
+    r.radius             = 0.05f;
+    r.gravitas           = 15.0f;
+    r.resistentia        = 1.0f;
+    r.mensura_initio     = 0.3f;
+    r.mensura_summa      = 0.3f;
+    r.mensura_fine       = 0.03f;
+    r.summum             = 0.2f;
+    r.mensurae_varietas  = 0.45f;
+    r.gyrus              = 0.0f;
+    r.humus              = PARTICULAE_HUMUS_NULLA;
+    (vacuum)particulae_emittere(p->particulae, &r, x, y, z, numerus,
+        impetus);
 }
 
 vacuum
@@ -2082,8 +2121,9 @@ _particulas_locare (
     HarenaPictura* p,
     StatuaLocatae* index)
 {
-    i32 numerus = particulae_numerus(p->particulae);
-    i32 vapores = ZEPHYRUM;
+    i32 numerus    = particulae_numerus(p->particulae);
+    i32 vapores    = ZEPHYRUM;
+    b32 sine_solo  = p->a_latere && p->oculus_lateralis.sine_solo;
     i32 k;
 
     per (k = ZEPHYRUM; k < numerus; k++)
@@ -2112,7 +2152,7 @@ _particulas_locare (
         }
         forma  = &p->frusta[v.genus];
         m      = stereometria_multiplicare(stereometria_translatio(
-            _v(v.x, v.y < 0.03f ? 0.03f : v.y, v.z)),
+            _v(v.x, v.y < 0.03f && !sine_solo ? 0.03f : v.y, v.z)),
             stereometria_rotatio_x(v.angulus * PI / 180.0f));
         m      = stereometria_multiplicare(m, stereometria_ex_trs(
             _v(0.0f, 0.0f, 0.0f), stereometria_quaternio_identitas(),

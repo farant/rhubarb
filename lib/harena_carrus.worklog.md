@@ -70,3 +70,26 @@
   and those left the picture half of the time. While the cart is more than
   5 above the rail below (impossible on the flat) the zoom takes the cart
   itself into account, up to 2.4 (`_alte_volat`).
+
+## 2026-12-29 - sparks, rolling, music
+
+- `harena_carrus_rotae` (0..1) is the one source for both the sparks and the
+  sound: 0 in the air, before the start, off the track. It only reads, so
+  rules and replays are unchanged.
+- Sparks use ONE constant particle receipt (the pool counts distinct
+  receipts); speed goes in through the impulse. The first try had sparks too
+  small and too yellow to see in stills; they are 0.3 units and orange now.
+- Clacks: rail joints every 6.5 units, both axles, so "clack-clack" about
+  every 0.76 s on the flat.
+- The roll was as loud as the music when mixed offline; lowered to 0.30.
+
+## 2026-12-29 (later) - after Fran's first ride
+
+- Sparks floated above the cart on low track: `_particulas_locare` in
+  harena_pictura.c kept every piece at y >= 0.03, the flat dungeon floor.
+  The track goes below 0. `HarenaOculusLateralis.sine_solo` (cart and side
+  floors) switches that off. To see it: `-carrus -automaton`, frame 2050 of
+  the default seed is a landing below 0.
+- The first landing sound was a sawtooth at 310 Hz, a buzz. Now three
+  layered versions (`ILLISUS` in harena_sonus.c), chosen by the setting
+  `harena.carrus.illisus` 1..3 while playing, louder after longer flights.
