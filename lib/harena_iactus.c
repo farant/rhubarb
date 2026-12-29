@@ -173,9 +173,10 @@ _lusorem_gradi (
                            f32  dt)
 {
     HarenaIactusLusor* l        = &iactus->lusores[index];
+ constans IactusForma* forma    = &iactus->formae[index];
        IactusVoluntas* v        = &iactus->voluntates[index];
          PugnaAthleta* a        = &p->athletae[index];
-                  f32  portata  = iactus->forma.campi[IACTUS_PORTATA];
+                  f32  portata  = forma->campi[IACTUS_PORTATA];
                   f32  vis      = (f32)sqrt((f64)(v->x * v->x
                                  + v->z * v->z));
                   f32 ad_x = v->x * portata;
@@ -204,7 +205,7 @@ _lusorem_gradi (
     y_solum = _solum(p, a->x + ad_x, a->z + ad_z, a->y);
     si (vis > PETITUM)
     {
-        _praevidere(l, p, &iactus->forma, a, y_solum, ad_x, ad_z);
+        _praevidere(l, p, forma, a, y_solum, ad_x, ad_z);
     }
     si (v->iacit && l->glandes > ZEPHYRUM && l->mora <= 0.0f)
     {
@@ -222,8 +223,8 @@ _lusorem_gradi (
             y_solum = _solum(p, a->x + ad_x, a->z + ad_z, a->y);
         }
         longitudo = (f32)sqrt((f64)(ad_x * ad_x + ad_z * ad_z));
-        si (missilia_iacere(&iactus->missilia, &iactus->forma, index,
-            a->x, a->y + MISSILIA_MANUS, a->z, y_solum, ad_x, ad_z))
+        si (missilia_iacere(&iactus->missilia, forma, index, a->x,
+            a->y + MISSILIA_MANUS, a->z, y_solum, ad_x, ad_z))
         {
             l->glandes--;
             l->mora   = mores->mora;
@@ -263,7 +264,11 @@ harena_iactus_gradi (
     {
         modi |= mores->modi[k] ? IACTUS_VEXILLUM(k) : ZEPHYRUM;
     }
-    iactus_componere(&mores->forma, modi, &iactus->forma);
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+        iactus_componere(&mores->forma, modi | iactus->modi[k],
+            &iactus->formae[k]);
+    }
     iactus->copia = mores->copia;
     missilia_eventus_vacare(&iactus->missilia);
     per (k = ZEPHYRUM; k < pugna->athletarum; k++)
@@ -286,6 +291,11 @@ harena_iactus_gradi (
             harena_hypogeum_dolia_accendere(h, pugna, incolarum, e->x,
                 e->z, e->genus == MISSILIA_EVENTUS_RUMPITUR ? e->vis
                 : INCENSIO);
+        }
+        si (   e->genus == MISSILIA_EVENTUS_RECIPITUR
+            && iactus->lusores[e->lusor].glandes < mores->copia)
+        {
+            iactus->lusores[e->lusor].glandes++;
         }
     }
     iactus->passus = pugna->passus;
