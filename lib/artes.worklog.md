@@ -53,3 +53,41 @@
   dungeon, U everywhere (T moves the hour in the open world).
 - Trolls: one point for each one beaten (`artes.puncta.troll`), so a floor with
   three gives three.
+
+## 2026-12-29 - buttons on the screen
+
+- Fran: B leaves the screen, LB and RB turn the pages and must not change the
+  character. Keyboard: K closes too, 1 2 3 pick a page.
+- B closes when it is RELEASED. In the game a held B dodges, so closing on the
+  press would make the character dodge at once (in the open world the held
+  button would also arrive there as a new press).
+- Y and RB were one action (`PERSONA`), so RB on this screen used to give all
+  skills back. They are now separate: `HARENA_ACTIO_PAGINA`, `_PAGINA_PRIOR`,
+  `_ALTERA`, bound to the same buttons as the character change. The screen
+  empties every other press (`harena_arbor_ictus_delere`).
+
+## A second tree (the bow)
+
+What is tied to ONE tree today:
+
+- `lib/iactus.c` is general. A bow is a new form (like `iactus_glandis`) and
+  its nodes are new rows in `MODI`. But `IactusModus` is also the node number,
+  and `iactus_componere` walks all of `IACTUS_MODI`; flags sit in one `i32`,
+  21 of 32 bits used. So give the bow its own enum and table and pass the
+  table in, do not append to `IactusModus`.
+- `Artes.nodi[lusor]`, `ArtesServata.nodi`, `artes_pretium`, `artes_iudicare`,
+  `NODI_OMNES` and the title words are the acorn's. Smallest change: one more
+  index, `nodi[ARTES_ARBORES][ARTES_LUSORES]`, and an `arbor` argument on the
+  functions that take `lusor`. Keep 7 branches of 3 with 1/1/2 prices and all
+  of the arithmetic and the drawing works unchanged. `artes_residua` must then
+  subtract both trees if points are shared (ask Fran: shared or separate).
+- The saved line: add the bow's fields at the END, raise `VERSIO` to 3 and
+  accept 1 and 2 with an empty bow tree. Never lose bought skills. Check
+  `ARTES_LINEA_MAXIMA` (256) against the longest line.
+- The screen: a new `ARTES_PAGINA_ARCUS` after `ARTES_PAGINA_ARBOR`, one more
+  entry in `TITULI` in `artes_tabella_pingere`, and `_arborem` / `_in_arbore`
+  given the tree. LB, RB and the keys 1 2 3 .. follow `ARTES_PAGINAE` by
+  themselves. The header row has room for about one more short word: drop the
+  word "Player" there if it does not fit.
+- `ICONES` in `lib/artes_tabella.c` holds the icons, 11 x 11 characters each.
+- The notebook flags (`inventa`) have 18 of 32 bits free.

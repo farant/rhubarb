@@ -468,21 +468,21 @@ _sectio_iactus (
     CREDO_GRADUS("bulla tenta: copia exit, una post alteram redit");
     l->mores.iactus = &iactuum;
     (vacuum)_gradus(l, stat);
-    CREDO_AEQUALIS_S32(m->glandes, (s32)II);
+    CREDO_AEQUALIS_S32(m->manus.glandes, (s32)II);
     CREDO_VERUM(m->viarum == I && m->viae[ZEPHYRUM].cadit);
     CREDO_VERUM(l->p.athletae[ZEPHYRUM].ante_x > 0.99f);
     per (k = ZEPHYRUM; k < XL; k++)
     {
         (vacuum)_gradus(l, stat);
     }
-    CREDO_AEQUALIS_S32(m->glandes, (s32)ZEPHYRUM);
-    CREDO_VERUM(m->refectio > 0.4f);
+    CREDO_AEQUALIS_S32(m->manus.glandes, (s32)ZEPHYRUM);
+    CREDO_VERUM(m->manus.refectio > 0.4f);
     v->iacit = FALSUM;
     per (k = ZEPHYRUM; k < 72u; k++)
     {
         (vacuum)_gradus(l, stat);
     }
-    CREDO_AEQUALIS_S32(m->glandes, (s32)I);
+    CREDO_AEQUALIS_S32(m->manus.glandes, (s32)I);
 
     CREDO_GRADUS("athleta interim suo itinere it");
     x = l->p.athletae[ZEPHYRUM].x;

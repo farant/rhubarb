@@ -1,9 +1,10 @@
-/* harena_iactus.h - IACTUS IN HYPOGEO: glans quam lusor iacit
+/* harena_iactus.h - IACTUS IN HYPOGEO: glans quam lusor iacit, sagitta
+ * quam arcu mittit
  *
- * Iungit iactus.h (quid iactus faciat) et missilia.h (quid volet) cum
- * hypogeo: glandes in manu, quae una post alteram redeunt; hostis
- * proximus, si lusor nihil petit; dolia quae accenduntur; numeri et
- * modi in tabula constitutionum.
+ * Iungit telum.h (manus lusoris), iactus.h et arcus.h (quid iactus
+ * faciat) et missilia.h (quid volet) cum hypogeo: hostis proximus, si
+ * lusor nihil petit; dolia quae accenduntur; numeri et modi in tabula
+ * constitutionum. Telum in voluntate est (IactusVoluntas.telum).
  *
  * Voluntates (IactusVoluntas per lusorem) vocans ante gradum in
  * 'voluntates' ponit: ceterae partes ludi eas nesciunt.
@@ -20,6 +21,7 @@
 /* <aedilis corpus="lib/harena_iactus.c"/> */
 
 #include "latina.h"
+#include "arcus.h"
 #include "constitutio.h"
 #include "constitutio_mores.h"
 #include "harena_hypogeum.h"
@@ -27,17 +29,18 @@
 #include "missilia.h"
 #include "pugna.h"
 #include "pugna_mores.h"
+#include "telum.h"
 
 #define HARENA_IACTUS_COPIA   VI     /* glandes in manu, summa */
 #define HARENA_IACTUS_REI     VIII   /* rerum praevisarum summa */
 #define HARENA_IACTUS_PUNCTA  XVI    /* viae praevisae, per rem */
 
 nomen structura {
-    IactusForma forma;               /* sine modis */
+    IactusForma forma;               /* glans, sine modis */
             b32 modi[IACTUS_MODI];
-            s32 copia;
-            f32 refectio;            /* secundae per glandem */
-            f32 mora;                /* inter iactus, bulla tenta */
+    IactusForma sagitta;             /* sine modis */
+            b32 modi_arcus[ARCUS_MODI];
+     TelumMores manus;
 } HarenaIactusMores;
 
 /* via unius rei, antequam iacitur */
@@ -49,17 +52,19 @@ nomen structura {
 } HarenaIactusVia;
 
 nomen structura {
-                s32 glandes;
-                f32 refectio;        /* 0 .. 1 glandis proximae */
-                f32 mora;
+         TelumManus manus;
                 f32 vultus;          /* secundae: iactum spectat */
-                f32 ad_x;            /* directio ultima, longitudo I */
+                f32 ad_x;            /* directio ultima, longitudo I;
+                                      * arcu tento: nunc petita */
                 f32 ad_z;
                 f32 otium;           /* secundae ex iactu ultimo */
     HarenaIactusVia viae[HARENA_IACTUS_REI];
                 i32 viarum;          /* 0: nihil petitur */
                 f32 locus[II][III];  /* athletae: gradu priore, nunc */
                 b32 stat;            /* pugnat: copia pingitur */
+                f32 spectat_x;       /* pictori */
+                f32 spectat_z;
+                b32 gerit;           /* stat in pedibus */
 } HarenaIactusLusor;
 
 nomen structura {
@@ -69,8 +74,9 @@ nomen structura {
                   i32 modi[PUGNA_ATHLETAE]; /* vexilla artium cuiusque:
                                       * vocans ponit; modi morum
                                       * omnibus adduntur */
-          IactusForma formae[PUGNA_ATHLETAE]; /* cum modis, gradu
-                                      * ultimo */
+                  i32 arci[PUGNA_ATHLETAE]; /* idem, arcus */
+          IactusForma formae[PUGNA_ATHLETAE]; /* teli quod tenetur,
+                                      * cum modis, gradu ultimo */
                   s32 copia;
                   i32 passus;        /* pugnae, gradu ultimo */
                   b32 agitur;

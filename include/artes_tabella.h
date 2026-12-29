@@ -37,7 +37,9 @@ nomen enumeratio {
     ARTES_ACTIO_DEXTRORSUM,
     ARTES_ACTIO_ELIGERE,           /* emere, reddere; revocare */
     ARTES_ACTIO_ALTERA,            /* omnia reddere; servare */
-    ARTES_ACTIO_PAGINA             /* proxima */
+    ARTES_ACTIO_PAGINA,            /* proxima */
+    ARTES_ACTIO_PAGINA_PRIOR,
+    ARTES_ACTIO_PAGINA_I           /* haec et sequentes: ipsa pagina */
 } ArtesActio;
 
 nomen structura {

@@ -42,6 +42,8 @@ nomen enumeratio {
     HARENA_SONUS_VAPOR,
     HARENA_SONUS_FLAGRAT,
     HARENA_SONUS_FULMEN,
+    HARENA_SONUS_ARCUS,              /* sagitta mittitur */
+    HARENA_SONUS_FIGITUR,            /* hostis muro affixus */
     HARENA_SONI_RERUM
 } HarenaSonusRei;
 

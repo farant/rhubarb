@@ -249,7 +249,17 @@ hic_manens constans structura {
     { "harena_fulmen", 0.5f, { 1.0f,
         0.001f, 0.05f, 0.7f, 0.16f, 1500.0f, -9.0f, 0.0f, 9.0f,
         46.0f, 0.5f, 0.03f, 0.2f, 0.0f, 9000.0f, 400.0f, 0.0f, 0.0f,
-        0.46f, 0.08f } }
+        0.46f, 0.08f } },
+    /* nervus sonat */
+    { "harena_arcus", 0.55f, { 1.0f,
+        0.001f, 0.02f, 0.6f, 0.16f, 300.0f, -5.0f, 0.0f, 0.6f,
+        34.0f, 1.0f, 0.0f, 0.5f, 0.0f, 4200.0f, 140.0f, 0.0f, 0.0f,
+        0.45f, 0.06f } },
+    /* clavus in lignum */
+    { "harena_figitur", 0.8f, { 4.0f,
+        0.001f, 0.04f, 0.9f, 0.16f, 260.0f, -9.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 1500.0f, 60.0f, 0.0f, 0.0f,
+        0.60f, 0.06f } }
 };
 
 /* exitus nondum apertus: proprius nullatus, qui tacet */

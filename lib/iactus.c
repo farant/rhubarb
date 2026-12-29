@@ -4,91 +4,71 @@
 #include <math.h>
 #include <string.h>
 
-#define MUTATIONES  IV           /* summa per modum */
+#define FINIS { IACTUS_MUTATIO_NULLA, IACTUS_QUOT, 0.0f }
 
-nomen enumeratio {
-    MUTATIO_NULLA = ZEPHYRUM,    /* finis seriei */
-    MUTATIO_PONE,
-    MUTATIO_ADDE,
-    MUTATIO_MULTIPLICA,
-    MUTATIONUM
-} MutatioOperatio;
-
-nomen structura {
-    MutatioOperatio operatio;
-       IactusCampus campus;
-                f32 valor;
-} Mutatio;
-
-#define FINIS { MUTATIO_NULLA, IACTUS_QUOT, 0.0f }
-
-hic_manens constans structura {
-    constans character* titulus;
-    constans character* descriptio;
-               Mutatio  mutationes[MUTATIONES];
-} MODI[IACTUS_MODI] = {
+hic_manens constans IactusModusForma MODI[IACTUS_MODI] = {
     { "Split", "Split: three acorns at once",
-        { { MUTATIO_ADDE, IACTUS_QUOT, 2.0f }, FINIS, FINIS, FINIS } },
+        { { IACTUS_MUTATIO_ADDE, IACTUS_QUOT, 2.0f }, FINIS, FINIS, FINIS } },
     { "Bounce", "Bounce: jumps on between enemies and off walls",
-        { { MUTATIO_ADDE, IACTUS_SALTUS, 4.0f }, FINIS, FINIS,
+        { { IACTUS_MUTATIO_ADDE, IACTUS_SALTUS, 4.0f }, FINIS, FINIS,
             FINIS } },
     { "Big", "Big: a huge acorn that hits a wide circle",
-        { { MUTATIO_MULTIPLICA, IACTUS_CORPUS, 2.4f },
-          { MUTATIO_MULTIPLICA, IACTUS_AREA, 2.0f },
-          { MUTATIO_MULTIPLICA, IACTUS_IMPULSUS, 1.6f }, FINIS } },
+        { { IACTUS_MUTATIO_MULTIPLICA, IACTUS_CORPUS, 2.4f },
+          { IACTUS_MUTATIO_MULTIPLICA, IACTUS_AREA, 2.0f },
+          { IACTUS_MUTATIO_MULTIPLICA, IACTUS_IMPULSUS, 1.6f }, FINIS } },
     { "Sprout", "Sprout: grows a little turret where it lands",
-        { { MUTATIO_PONE, IACTUS_GERMEN, 1.0f }, FINIS, FINIS,
+        { { IACTUS_MUTATIO_PONE, IACTUS_GERMEN, 1.0f }, FINIS, FINIS,
             FINIS } },
     { "Frost", "Frost: chills, freezes, and leaves ice on the floor",
-        { { MUTATIO_ADDE, IACTUS_ONUS_FRIGORIS, 0.6f }, FINIS, FINIS,
+        { { IACTUS_MUTATIO_ADDE, IACTUS_ONUS_FRIGORIS, 0.6f }, FINIS, FINIS,
             FINIS } },
     { "Fire", "Fire: sets enemies alight, and the fire spreads",
-        { { MUTATIO_ADDE, IACTUS_ONUS_IGNIS, 1.0f }, FINIS, FINIS,
+        { { IACTUS_MUTATIO_ADDE, IACTUS_ONUS_IGNIS, 1.0f }, FINIS, FINIS,
             FINIS } },
     { "Electric", "Electric: lightning that jumps from enemy to enemy",
-        { { MUTATIO_ADDE, IACTUS_ONUS_FULMINIS, 1.0f }, FINIS, FINIS,
+        { { IACTUS_MUTATIO_ADDE, IACTUS_ONUS_FULMINIS, 1.0f }, FINIS, FINIS,
             FINIS } },
     { "Five", "Five: five acorns at once",
-        { { MUTATIO_ADDE, IACTUS_QUOT, 2.0f }, FINIS, FINIS, FINIS } },
+        { { IACTUS_MUTATIO_ADDE, IACTUS_QUOT, 2.0f }, FINIS, FINIS, FINIS } },
     { "Snowball", "Snowball: grows every time it bounces",
-        { { MUTATIO_ADDE, IACTUS_SALTUS, 1.0f },
-          { MUTATIO_ADDE, IACTUS_INCREMENTUM, 0.3f }, FINIS, FINIS } },
+        { { IACTUS_MUTATIO_ADDE, IACTUS_SALTUS, 1.0f },
+          { IACTUS_MUTATIO_ADDE, IACTUS_INCREMENTUM, 0.3f }, FINIS, FINIS } },
     { "Launch", "Launch: throws enemies up into the air",
-        { { MUTATIO_ADDE, IACTUS_SUBLATIO, 9.0f }, FINIS, FINIS,
+        { { IACTUS_MUTATIO_ADDE, IACTUS_SUBLATIO, 9.0f }, FINIS, FINIS,
             FINIS } },
     { "Busy sprout", "Busy sprout: turrets shoot twice as fast",
-        { { MUTATIO_MULTIPLICA, IACTUS_VIGOR, 2.2f }, FINIS, FINIS,
+        { { IACTUS_MUTATIO_MULTIPLICA, IACTUS_VIGOR, 2.2f }, FINIS, FINIS,
             FINIS } },
     { "Deep freeze", "Deep freeze: freezes solid with one hit",
-        { { MUTATIO_ADDE, IACTUS_ONUS_FRIGORIS, 0.6f }, FINIS, FINIS,
+        { { IACTUS_MUTATIO_ADDE, IACTUS_ONUS_FRIGORIS, 0.6f }, FINIS, FINIS,
             FINIS } },
     { "Wildfire", "Wildfire: leaves a much bigger fire",
-        { { MUTATIO_ADDE, IACTUS_MACULA_IGNIS, 0.8f }, FINIS, FINIS,
+        { { IACTUS_MUTATIO_ADDE, IACTUS_MACULA_IGNIS, 0.8f }, FINIS, FINIS,
             FINIS } },
     { "Lightning rod", "Lightning rod: a miss still strikes someone",
-        { { MUTATIO_ADDE, IACTUS_FULMEN_CADENS, 5.0f }, FINIS, FINIS,
+        { { IACTUS_MUTATIO_ADDE, IACTUS_FULMEN_CADENS, 5.0f }, FINIS, FINIS,
             FINIS } },
     { "Ring", "Ring: eight acorns, all around you",
-        { { MUTATIO_ADDE, IACTUS_QUOT, 3.0f },
-          { MUTATIO_PONE, IACTUS_ORBIS, 1.0f }, FINIS, FINIS } },
+        { { IACTUS_MUTATIO_ADDE, IACTUS_QUOT, 3.0f },
+          { IACTUS_MUTATIO_PONE, IACTUS_ORBIS, 1.0f }, FINIS, FINIS } },
     { "Boomerang", "Boomerang: flies back, catch it to throw again",
-        { { MUTATIO_PONE, IACTUS_REDITUS, 1.0f }, FINIS, FINIS,
+        { { IACTUS_MUTATIO_PONE, IACTUS_REDITUS, 1.0f }, FINIS, FINIS,
             FINIS } },
     { "Giant", "Giant: an enormous acorn that hits even harder",
-        { { MUTATIO_MULTIPLICA, IACTUS_CORPUS, 1.6f },
-          { MUTATIO_MULTIPLICA, IACTUS_AREA, 1.5f },
-          { MUTATIO_ADDE, IACTUS_DAMNUM, 1.0f }, FINIS } },
+        { { IACTUS_MUTATIO_MULTIPLICA, IACTUS_CORPUS, 1.6f },
+          { IACTUS_MUTATIO_MULTIPLICA, IACTUS_AREA, 1.5f },
+          { IACTUS_MUTATIO_ADDE, IACTUS_DAMNUM, 1.0f }, FINIS } },
     { "Garden", "Garden: turrets shoot acorns that sprout too",
-        { { MUTATIO_ADDE, IACTUS_GERMEN, 1.0f }, FINIS, FINIS,
+        { { IACTUS_MUTATIO_ADDE, IACTUS_GERMEN, 1.0f }, FINIS, FINIS,
             FINIS } },
     { "Ice trail", "Ice trail: leaves ice behind as it flies",
-        { { MUTATIO_ADDE, IACTUS_VESTIGIUM_FRIGORIS, 0.8f }, FINIS,
+        { { IACTUS_MUTATIO_ADDE, IACTUS_VESTIGIUM_FRIGORIS, 0.8f }, FINIS,
             FINIS, FINIS } },
     { "Fire trail", "Fire trail: leaves fire behind as it flies",
-        { { MUTATIO_ADDE, IACTUS_VESTIGIUM_IGNIS, 0.8f }, FINIS, FINIS,
+        { { IACTUS_MUTATIO_ADDE, IACTUS_VESTIGIUM_IGNIS, 0.8f }, FINIS, FINIS,
             FINIS } },
     { "Storm", "Storm: lightning strikes whatever it flies over",
-        { { MUTATIO_ADDE, IACTUS_FULMEN_VOLANS, 2.6f }, FINIS, FINIS,
+        { { IACTUS_MUTATIO_ADDE, IACTUS_FULMEN_VOLANS, 2.6f }, FINIS, FINIS,
             FINIS } }
 };
 
@@ -138,40 +118,52 @@ iactus_modi_descriptio (
 }
 
 vacuum
-iactus_componere (
-    constans IactusForma* forma,
-                     i32  modi,
-             IactusForma* exitus)
+iactus_modos_componere (
+         constans IactusForma* forma,
+    constans IactusModusForma* tabula,
+                          i32  numerus,
+                          i32  modi,
+                  IactusForma* exitus)
 {
     IactusForma f = *forma;
             i32 operatio;
             i32 k;
             i32 j;
 
-    per (operatio = MUTATIO_PONE; operatio < MUTATIONUM; operatio++)
+    per (operatio = IACTUS_MUTATIO_PONE; operatio < IACTUS_MUTATIONUM;
+        operatio++)
     {
-        per (k = ZEPHYRUM; k < IACTUS_MODI; k++)
+        per (k = ZEPHYRUM; k < numerus; k++)
         {
             si (!(modi & IACTUS_VEXILLUM(k)))
             {
                 perge;
             }
-            per (j = ZEPHYRUM; j < MUTATIONES; j++)
+            per (j = ZEPHYRUM; j < IACTUS_MUTATIONES; j++)
             {
-                constans Mutatio* m = &MODI[k].mutationes[j];
-                             f32* v = &f.campi[m->campus];
+                constans IactusMutatio* m = &tabula[k].mutationes[j];
+                                   f32* v = &f.campi[m->campus];
 
                 si ((i32)m->operatio != operatio)
                 {
                     perge;
                 }
-                *v = m->operatio == MUTATIO_PONE ? m->valor
-                    : (m->operatio == MUTATIO_ADDE ? *v + m->valor
-                    : *v * m->valor);
+                *v = m->operatio == IACTUS_MUTATIO_PONE ? m->valor
+                    : (m->operatio == IACTUS_MUTATIO_ADDE ? *v
+                    + m->valor : *v * m->valor);
             }
         }
     }
     *exitus = f;
+}
+
+vacuum
+iactus_componere (
+    constans IactusForma* forma,
+                     i32  modi,
+             IactusForma* exitus)
+{
+    iactus_modos_componere(forma, MODI, IACTUS_MODI, modi, exitus);
 }
 
 i32

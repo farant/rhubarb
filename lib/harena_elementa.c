@@ -10,6 +10,9 @@
 #define IACTUS_ALTUM 1.2f      /* altius rupta solum non attingit */
 #define VESTIGII_PASSUS VI     /* gradus inter maculas volantis */
 #define PROCELLAE_PASSUS X
+/* sagitta tertia parte loci per gradum plus percurrit */
+#define SAGITTAE_VESTIGII  II
+#define SAGITTAE_PROCELLAE IV
 
 /* pars areae iactus quam macula tenet */
 hic_manens constans f32 IACTUS_MACULAE[PUGNA_ELEMENTA_GENERA] = {
@@ -85,9 +88,9 @@ _frigus_fundere (
     {
         constans ExplosioTactus* t = &tacti[k];
 
-        si (   !t->athleta && harena_hypogeum_linea_patet(h, x, z,
+        si (!t->athleta && (!h || harena_hypogeum_linea_patet(h, x, z,
             pugna->creaturae[t->index].x,
-            pugna->creaturae[t->index].z))
+            pugna->creaturae[t->index].z)))
         {
             (vacuum)pugna_elementa_tangere(&elementa->leges, pugna,
                 PUGNA_ELEMENTUM_FRIGUS, t->index, t->vis * DOLII_ONUS);
@@ -131,18 +134,22 @@ _volantia_curare (
     {
         constans Missile* v      = &m->volantia[k];
                      f32  solum  = 0.0f;
+                     b32  recta  = v->forma.campi[IACTUS_RECTA] > 0.0f;
 
-        si (!v->adest)
+        /* sagitta nondum missa aut muro haerens nihil facit */
+        si (!v->adest || v->mora > 0.0f || v->fixa > 0.0f)
         {
             perge;
         }
         si (   v->forma.campi[IACTUS_FULMEN_VOLANS] > 0.0f
-            && (elementa->passus + k) % PROCELLAE_PASSUS == ZEPHYRUM)
+            && (elementa->passus + k) % (recta ? SAGITTAE_PROCELLAE
+            : PROCELLAE_PASSUS) == ZEPHYRUM)
         {
             _fulmen_mittere(elementa, pugna, v->x, v->y, v->z,
                 v->forma.campi[IACTUS_FULMEN_VOLANS]);
         }
-        si (   (elementa->passus + k) % VESTIGII_PASSUS != ZEPHYRUM
+        si (   (elementa->passus + k) % (recta ? SAGITTAE_VESTIGII
+            : VESTIGII_PASSUS) != ZEPHYRUM
             || (pugna->terra && !pugna->terra->solum(
                 pugna->terra->contextus, v->x, v->z, &solum)))
         {
@@ -184,7 +191,8 @@ _iactus_curare (
         constans MissiliaEventus* v      = &m->eventus[k];
                              f32  solum  = 0.0f;
 
-        si (   v->genus == MISSILIA_EVENTUS_RUMPITUR && !m->tactorum
+        si (   v->genus == MISSILIA_EVENTUS_RUMPITUR
+            && (!m->tactorum || v->forma.campi[IACTUS_RECTA] > 0.0f)
             && v->forma.campi[IACTUS_FULMEN_CADENS] > 0.0f)
         {
             _fulmen_mittere(elementa, pugna, v->x, v->y, v->z,

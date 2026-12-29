@@ -21,6 +21,25 @@
 #define CORPUS_SUMMUM    1.1f     /* crescendo ultra non it */
 #define AREA_SUMMA       4.5f
 #define SOLUTA           0.15f    /* supra solum: volat */
+/* sagittae */
+#define LAXUM            0.7f     /* in plano petita: parvas quoque */
+#define VOLATUS_ALTUM    0.7f
+#define DESCENSUS_CELERITAS  5.0f
+#define SALTUS_ITER      6.0f     /* a muro: spatium additum */
+#define FRAGMENTI_LATUS  0.45f
+#define QUAESITIO        8.0f
+#define CAPTARUM_SPATIUM 0.45f
+#define PORTANS_CELERITAS    0.6f
+#define PLUVIAE_ALTITUDO     7.0f
+#define PLUVIAE_CELERITAS    22.0f
+#define SCINTILLAE_CELERITAS 14.0f
+#define SCINTILLAE_ITER      3.2f
+
+/* ubi guttae cadant, circa finem sagittae */
+hic_manens constans f32 PLUVIAE_LOCI[VIII][II] = {
+    { 0.0f, 0.0f }, { 1.1f, 0.4f }, { -0.7f, 0.9f }, { -0.9f, -0.8f },
+    { 0.6f, -1.2f }, { 1.7f, -0.7f }, { 0.4f, 1.7f }, { -1.8f, 0.1f }
+};
 
 interior f32
 _longitudo (
@@ -277,13 +296,45 @@ _tangere (
     redde PUGNA_NEMO;
 }
 
+interior b32
+_iam_tacta (
+    constans Missile* v,
+                 i32  id)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < v->tactarum; k++)
+    {
+        si (v->tactae[k] == id)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+/* plena: vetustissima cedit */
+interior vacuum
+_tactam_notare (
+    Missile* v,
+        i32  id)
+{
+    si (v->tactarum >= MISSILIA_TACTAE)
+    {
+        memmove(v->tactae, v->tactae + I, (MISSILIA_TACTAE - I)
+            * magnitudo(v->tactae[ZEPHYRUM]));
+        v->tactarum--;
+    }
+    v->tactae[v->tactarum++] = id;
+}
+
 /* omnes in area; @tacta certe */
 interior vacuum
 _rumpere (
                Missilia* m,
                   Pugna* p,
     constans PugnaMores* mores,
-       constans Missile* v,
+                Missile* v,
                     i32  tacta)
 {
     f32 area    = v->forma.campi[IACTUS_AREA];
@@ -300,9 +351,14 @@ _rumpere (
 
         si (   k != tacta && (!_viva(c) || l > area + 0.5f * c->scala
             || c->y - v->y > ALTITUDO_PAR || v->y - c->y > ALTITUDO_PAR
-            || !_via_patet(p, v->x, v->y, v->z, c)))
+            || !_via_patet(p, v->x, v->y, v->z, c)
+            || _iam_tacta(v, c->id)))
         {
             perge;
+        }
+        si (v->forma.campi[IACTUS_RECTA] > 0.0f)
+        {
+            _tactam_notare(v, c->id);
         }
         si (l < 0.2f)
         {
@@ -338,6 +394,582 @@ _rumpere (
         m->eventus[k].forma     = v->forma;
         m->eventus[k].lusor     = v->lusor;
         m->eventus[k].ex_turri  = v->ex_turri;
+    }
+}
+
+
+/* ==================================================
+ * Sagittae: recta volant (IACTUS_RECTA)
+ * ================================================== */
+
+interior f32
+_altitudo_soli (
+    constans Pugna* p,
+               f32  x,
+               f32  z,
+               f32  y)
+{
+    f32 solum = 0.0f;
+
+    si (   p->terra
+        && !p->terra->solum(p->terra->contextus, x, z, &solum))
+    {
+        redde y;
+    }
+    redde solum < PROFUNDUM ? y : solum;
+}
+
+/* @dx, @dy, @dz: directio, longitudo I */
+interior vacuum
+_sagittam_parare (
+                 Missile* v,
+    constans IactusForma* forma,
+                     f32  x,
+                     f32  y,
+                     f32  z,
+                     f32  dx,
+                     f32  dy,
+                     f32  dz)
+{
+    f32 celeritas = forma->campi[IACTUS_CELERITAS];
+
+    memset(v, ZEPHYRUM, magnitudo(*v));
+    v->adest    = VERUM;
+    v->forma    = *forma;
+    v->x        = x;
+    v->y        = y;
+    v->z        = z;
+    v->prior_x  = x;
+    v->prior_y  = y;
+    v->prior_z  = z;
+    v->vx       = dx * celeritas;
+    v->vy       = dy * celeritas;
+    v->vz       = dz * celeritas;
+    v->saltus   = iactus_numerus(forma, IACTUS_SALTUS);
+    v->transit  = iactus_numerus(forma, IACTUS_PENETRAT);
+    v->iter     = forma->campi[IACTUS_PORTATA];
+}
+
+/* directio et locus rei @index: vicinae iuxta aut diductae */
+interior vacuum
+_sagittam_dirigere (
+                 Missile* v,
+    constans IactusForma* forma,
+                     i32  index,
+                     f32  x,
+                     f32  y,
+                     f32  z,
+                     f32  dx,
+                     f32  dy,
+                     f32  dz)
+{
+    f32 spatium  = forma->campi[IACTUS_PARALLELA];
+    f32 l        = _longitudo(dx, dz);
+
+    si (spatium > 0.0f && l > 0.001f)
+    {
+        f32 latus = ((f32)index - ((f32)iactus_numerus(forma,
+            IACTUS_QUOT) - 1.0f) * 0.5f) * spatium / l;
+
+        x -= dz * latus;
+        z += dx * latus;
+    }
+    alioquin si (l > 0.001f)
+    {
+        iactus_directio(forma, index, &dx, &dz);
+    }
+    _sagittam_parare(v, forma, x, y, z, dx, dy, dz);
+}
+
+/* sedes libera; sagitta quae muro ornatui haeret cedit */
+interior b32
+_vacat (
+    constans Missile* v)
+{
+    redde !v->adest || (v->fixa > 0.0f && !v->captarum);
+}
+
+/* sagitta ex alia nata. NIHIL: nulla sedes */
+interior Missile*
+_sagittam_gignere (
+                Missilia* m,
+        constans Missile* mater,
+    constans IactusForma* forma,
+                     f32  x,
+                     f32  y,
+                     f32  z,
+                     f32  dx,
+                     f32  dy,
+                     f32  dz)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < MISSILIA_MAXIMA; k++)
+    {
+        Missile* v = &m->volantia[k];
+
+        si (v != mater && _vacat(v))
+        {
+            i32 lusor  = mater->lusor;
+            f32 laxum  = mater->laxum;
+
+            _sagittam_parare(v, forma, x, y, z, dx, dy, dz);
+            v->lusor  = lusor;
+            v->laxum  = laxum;
+            redde v;
+        }
+    }
+    redde NIHIL;
+}
+
+interior IactusForma
+_forma_filiae (
+    constans IactusForma* forma)
+{
+    IactusForma f = *forma;
+
+    f.campi[IACTUS_PLUVIA]      = 0.0f;
+    f.campi[IACTUS_SCINTILLAE]  = 0.0f;
+    f.campi[IACTUS_SALTUS]      = 0.0f;
+    f.campi[IACTUS_FRAGMENTA]   = 0.0f;
+    f.campi[IACTUS_PENETRAT]    = 0.0f;
+    f.campi[IACTUS_TRAHIT]      = 0.0f;
+    f.campi[IACTUS_QUAERIT]     = 0.0f;
+    f.campi[IACTUS_DAMNUM]      = 1.0f;
+    redde f;
+}
+
+/* desuper, una post alteram */
+interior vacuum
+_pluere (
+            Missilia* m,
+      constans Pugna* p,
+    constans Missile* v)
+{
+    IactusForma f     = _forma_filiae(&v->forma);
+            i32 quot  = iactus_numerus(&v->forma, IACTUS_PLUVIA);
+            i32 k;
+
+    f.campi[IACTUS_CELERITAS]           = PLUVIAE_CELERITAS;
+    f.campi[IACTUS_PORTATA]             = PLUVIAE_ALTITUDO * 2.0f;
+    f.campi[IACTUS_VESTIGIUM_FRIGORIS]  = 0.0f;
+    f.campi[IACTUS_VESTIGIUM_IGNIS]     = 0.0f;
+    per (k = ZEPHYRUM; k < quot; k++)
+    {
+        f32 x = v->x + PLUVIAE_LOCI[k % VIII][ZEPHYRUM];
+        f32 z = v->z + PLUVIAE_LOCI[k % VIII][I];
+        Missile* gutta = _sagittam_gignere(m, v, &f, x,
+            _altitudo_soli(p, x, z, v->y) + PLUVIAE_ALTITUDO, z, 0.0f,
+            -1.0f, 0.0f);
+
+        si (gutta)
+        {
+            gutta->mora = 0.12f + 0.06f * (f32)k;
+        }
+    }
+}
+
+/* anulus sagittarum brevium */
+interior vacuum
+_scintillare (
+            Missilia* m,
+    constans Missile* v)
+{
+    IactusForma f      = _forma_filiae(&v->forma);
+            i32 quot   = iactus_numerus(&v->forma, IACTUS_SCINTILLAE);
+            f32 l      = _longitudo(v->vx, v->vz);
+            f32 retro  = l > 0.01f ? 0.3f / l : 0.0f;
+            i32 k;
+
+    f.campi[IACTUS_CELERITAS]  = SCINTILLAE_CELERITAS;
+    f.campi[IACTUS_PORTATA]    = SCINTILLAE_ITER;
+    f.campi[IACTUS_QUOT]       = (f32)quot;
+    f.campi[IACTUS_ORBIS]      = 1.0f;
+    per (k = ZEPHYRUM; k < quot; k++)
+    {
+        f32 dx = 0.92387953f;     /* octava dimidia: nulla recta in
+                                   * murum */
+        f32 dz = 0.38268343f;
+
+        iactus_directio(&f, k, &dx, &dz);
+        (vacuum)_sagittam_gignere(m, v, &f, v->x - v->vx * retro, v->y,
+            v->z - v->vz * retro, dx, 0.0f, dz);
+    }
+}
+
+/* ad hostem propinquum ante se */
+interior vacuum
+_flectere (
+    constans Pugna* p,
+           Missile* v,
+               f32  dt)
+{
+    f32 celeritas = (f32)sqrt((f64)(v->vx * v->vx + v->vy * v->vy
+        + v->vz * v->vz));
+    f32 minima  = QUAESITIO;
+    f32 pars    = v->forma.campi[IACTUS_QUAERIT] * dt;
+    i32 proxima = PUGNA_NEMO;
+    f32 d[III];
+    f32 l;
+    i32 k;
+
+    si (celeritas < 0.01f)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+    {
+        constans PugnaCreatura* c     = &p->creaturae[k];
+                           f32  ad_x  = c->x - v->x;
+                           f32  ad_z  = c->z - v->z;
+
+        l = _longitudo(ad_x, ad_z);
+        si (   l < minima && l > 0.01f && _viva(c) && !c->dormit
+            && (c->genus == PUGNA_LIMAX || c->irata || c->aliena)
+            && !_iam_tacta(v, c->id)
+            && ad_x * v->vx + ad_z * v->vz > 0.0f
+            && _via_patet(p, v->x, v->y, v->z, c))
+        {
+            minima   = l;
+            proxima  = k;
+        }
+    }
+    si (proxima == PUGNA_NEMO)
+    {
+        redde;
+    }
+    {
+        constans PugnaCreatura* c = &p->creaturae[proxima];
+
+        d[ZEPHYRUM]  = c->x - v->x;
+        d[I]         = v->laxum > 0.0f ? 0.0f
+            : c->y + 0.5f * c->scala - v->y;
+        d[II]        = c->z - v->z;
+    }
+    l = (f32)sqrt((f64)(d[ZEPHYRUM] * d[ZEPHYRUM] + d[I] * d[I]
+        + d[II] * d[II]));
+    d[ZEPHYRUM]  = v->vx / celeritas + d[ZEPHYRUM] / l * pars;
+    d[I]         = v->vy / celeritas + d[I] / l * pars;
+    d[II]        = v->vz / celeritas + d[II] / l * pars;
+    l = (f32)sqrt((f64)(d[ZEPHYRUM] * d[ZEPHYRUM] + d[I] * d[I]
+        + d[II] * d[II]));
+    si (l > 0.01f)
+    {
+        v->vx  = d[ZEPHYRUM] / l * celeritas;
+        v->vy  = d[I] / l * celeritas;
+        v->vz  = d[II] / l * celeritas;
+    }
+}
+
+/* gradus sine hostibus; ut _volare */
+interior b32
+_recta_volare (
+    constans Pugna* p,
+           Missile* v,
+               f32  dt,
+               b32* murus_x,
+               b32* murus_z)
+{
+    f32 celeritas = (f32)sqrt((f64)(v->vx * v->vx + v->vy * v->vy
+        + v->vz * v->vz));
+    f32 radius   = _minor(v->forma.campi[IACTUS_CORPUS],
+        CORPUS_SOLIDUM);
+    f32 pars     = celeritas * dt > v->iter ? v->iter / celeritas : dt;
+    f32 motus_x  = v->vx * pars;
+    f32 motus_y  = v->vy * pars;
+    f32 motus_z  = v->vz * pars;
+    f32 d_x;
+    f32 d_z;
+    b32 solum;
+
+    v->prior_x  = v->x;
+    v->prior_y  = v->y;
+    v->prior_z  = v->z;
+    v->tempus   += dt;
+    v->iter     -= celeritas * pars;
+    si (v->laxum > 0.0f && v->vy == 0.0f)
+    {
+        /* e loco alto ad pectora hostium descendit */
+        f32 altum = v->y - _altitudo_soli(p, v->x, v->z, v->y
+            - VOLATUS_ALTUM) - VOLATUS_ALTUM;
+
+        motus_y = altum > 0.0f ? -_minor(altum, DESCENSUS_CELERITAS
+            * dt) : 0.0f;
+    }
+    solum = _movere(p, &v->x, &v->y, &v->z, radius, radius * 2.0f,
+        motus_x, motus_y, motus_z);
+    d_x       = v->x - v->prior_x - motus_x;
+    d_z       = v->z - v->prior_z - motus_z;
+    *murus_x  = d_x > TOLERANTIA || d_x < -TOLERANTIA;
+    *murus_z  = d_z > TOLERANTIA || d_z < -TOLERANTIA;
+    redde solum && motus_y < 0.0f;
+}
+
+/* prima in via huius gradus; semel quaeque */
+interior i32
+_in_via_tangere (
+      constans Pugna* p,
+    constans Missile* v)
+{
+    f32 iter_x   = v->x - v->prior_x;
+    f32 iter_z   = v->z - v->prior_z;
+    f32 iter_2   = iter_x * iter_x + iter_z * iter_z;
+    f32 corpus   = v->forma.campi[IACTUS_CORPUS];
+    f32 imum     = _minor(v->y, v->prior_y) - v->laxum;
+    f32 summum   = (v->y > v->prior_y ? v->y : v->prior_y)
+        + corpus * 2.0f;
+    f32 minima   = 2.0f;
+    i32 prima    = PUGNA_NEMO;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+    {
+        constans PugnaCreatura* c     = &p->creaturae[k];
+                           f32  altum = c->scala * (c->aliena
+                               ? INGENTIS : 1.0f);
+                           f32  t     = 0.0f;
+
+        si (   !_viva(c) || _iam_tacta(v, c->id)
+            || imum > c->y + altum || summum < c->y)
+        {
+            perge;
+        }
+        si (iter_2 > 0.000001f)
+        {
+            t = ((c->x - v->prior_x) * iter_x
+                + (c->z - v->prior_z) * iter_z) / iter_2;
+            t = t < 0.0f ? 0.0f : _minor(t, 1.0f);
+        }
+        si (   t < minima && _longitudo(v->prior_x + iter_x * t - c->x,
+            v->prior_z + iter_z * t - c->z) < corpus + 0.5f * c->scala)
+        {
+            minima  = t;
+            prima   = k;
+        }
+    }
+    redde prima;
+}
+
+interior PugnaCreatura*
+_creaturam_invenire (
+    Pugna* p,
+      i32  id)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+    {
+        si (p->creaturae[k].id == id && _viva(&p->creaturae[k]))
+        {
+            redde &p->creaturae[k];
+        }
+    }
+    redde NIHIL;
+}
+
+/* portatae sagittam sequuntur et nihil agunt; mortuae cadunt */
+interior vacuum
+_captas_tenere (
+      Pugna* p,
+    Missile* v)
+{
+    f32 l       = _longitudo(v->vx, v->vz);
+    i32 manent  = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < v->captarum; k++)
+    {
+        PugnaCreatura* c     = _creaturam_invenire(p, v->captae[k]);
+                  f32  retro = CAPTARUM_SPATIUM * (f32)k;
+
+        si (!c)
+        {
+            perge;
+        }
+        retro = l > 0.01f ? retro / l : 0.0f;
+        (vacuum)pugna_corpus_movere(p, &c->x, &c->y, &c->z,
+            0.4f * c->scala, 0.8f * c->scala, v->x - v->vx * retro
+            - c->x, 0.0f, v->z - v->vz * retro - c->z);
+        c->vx      = 0.0f;
+        c->vz      = 0.0f;
+        c->motus   = PUGNA_DOLET;
+        c->tempus  = 0.0f;
+        v->captae[manent++] = v->captae[k];
+    }
+    v->captarum = manent;
+}
+
+/* @haeret: in muro aut solo manet */
+interior vacuum
+_sagittam_finire (
+               Missilia* m,
+                  Pugna* p,
+    constans PugnaMores* mores,
+                Missile* v,
+                    b32  haeret)
+{
+    f32 figit  = v->forma.campi[IACTUS_FIGIT];
+    f32 l      = _longitudo(v->vx, v->vz);
+    i32 k;
+
+    _scintillare(m, v);
+    _pluere(m, p, v);
+    v->iter = 0.0f;
+    si (!haeret)
+    {
+        v->adest = FALSUM;
+        redde;
+    }
+    si (figit <= 0.0f || !v->captarum)
+    {
+        v->captarum  = ZEPHYRUM;
+        v->fixa      = MISSILIA_HAERET;
+        redde;
+    }
+    v->fixa  = figit;
+    l        = l > 0.01f ? l : 1.0f;
+    per (k = ZEPHYRUM; k < v->captarum; k++)
+    {
+        PugnaCreatura* c = _creaturam_invenire(p, v->captae[k]);
+
+        si (c)
+        {
+            (vacuum)pugna_creaturam_percutere(p, mores, (i32)(c
+                - p->creaturae), I, v->vx / l, v->vz / l, 0.0f);
+        }
+    }
+    _nuntiare(m, MISSILIA_EVENTUS_FIGITUR, v->x, v->y, v->z,
+        (f32)v->captarum);
+}
+
+/* a muro; fragmenta utrimque nascuntur */
+interior vacuum
+_sagittam_repellere (
+    Missilia* m,
+     Missile* v,
+         b32  murus_x,
+         b32  murus_z)
+{
+            i32 quot = iactus_numerus(&v->forma, IACTUS_FRAGMENTA);
+            f32 l;
+    IactusForma f;
+            i32 k;
+
+    v->saltus--;
+    v->captarum  = ZEPHYRUM;
+    v->tactarum  = ZEPHYRUM;
+    v->transit   = iactus_numerus(&v->forma, IACTUS_PENETRAT);
+    v->iter      += SALTUS_ITER;
+    v->vx        = murus_x ? -v->vx : v->vx;
+    v->vz        = murus_z ? -v->vz : v->vz;
+    _nuntiare(m, MISSILIA_EVENTUS_RESILIT, v->x, v->y, v->z, 0.0f);
+    f                        = v->forma;
+    f.campi[IACTUS_DAMNUM]   = 1.0f;
+    f.campi[IACTUS_PORTATA]  = v->iter;
+    f.campi[IACTUS_SALTUS]   = (f32)v->saltus;
+    l = (f32)sqrt((f64)(v->vx * v->vx + v->vy * v->vy + v->vz * v->vz));
+    per (k = ZEPHYRUM; k < quot && l > 0.01f; k++)
+    {
+        f32 latus = FRAGMENTI_LATUS * (f32)(k / II + I) * (k % II
+            ? -1.0f : 1.0f);
+        f32 ratio  = 1.0f / (f32)sqrt((f64)(1.0f + latus * latus));
+
+        (vacuum)_sagittam_gignere(m, v, &f, v->x, v->y, v->z,
+            (v->vx - v->vz * latus) * ratio / l, v->vy / l,
+            (v->vz + v->vx * latus) * ratio / l);
+    }
+}
+
+/* VERUM: sagitta pergit */
+interior b32
+_sagitta_percutit (
+               Missilia* m,
+                  Pugna* p,
+    constans PugnaMores* mores,
+                Missile* v,
+                    i32  tacta)
+{
+    b32 aliena = p->creaturae[tacta].aliena;
+
+    _rumpere(m, p, mores, v, tacta);
+    si (!v->transit)
+    {
+        redde v->captarum > ZEPHYRUM;
+    }
+    v->transit--;
+    si (   v->forma.campi[IACTUS_TRAHIT] > 0.0f && !aliena
+        && v->captarum < MISSILIA_CAPTAE
+        && _viva(&p->creaturae[tacta]))
+    {
+        si (!v->captarum)
+        {
+            v->vx  *= PORTANS_CELERITAS;
+            v->vy  *= PORTANS_CELERITAS;
+            v->vz  *= PORTANS_CELERITAS;
+        }
+        v->captae[v->captarum++] = p->creaturae[tacta].id;
+    }
+    redde VERUM;
+}
+
+interior vacuum
+_sagittam_gradi (
+               Missilia* m,
+                  Pugna* p,
+    constans PugnaMores* mores,
+                Missile* v,
+                    f32  dt)
+{
+    b32 murus_x;
+    b32 murus_z;
+    b32 solum;
+    i32 tacta;
+
+    si (v->mora > 0.0f)
+    {
+        v->mora -= dt;
+        redde;
+    }
+    si (v->fixa > 0.0f)
+    {
+        v->fixa     -= dt;
+        v->prior_x  = v->x;
+        v->prior_y  = v->y;
+        v->prior_z  = v->z;
+        _captas_tenere(p, v);
+        v->adest = v->fixa > 0.0f;
+        redde;
+    }
+    si (v->forma.campi[IACTUS_QUAERIT] > 0.0f)
+    {
+        _flectere(p, v, dt);
+    }
+    solum = _recta_volare(p, v, dt, &murus_x, &murus_z);
+    dum ((tacta = _in_via_tangere(p, v)) != PUGNA_NEMO)
+    {
+        si (!_sagitta_percutit(m, p, mores, v, tacta))
+        {
+            _sagittam_finire(m, p, mores, v, FALSUM);
+            redde;
+        }
+    }
+    _captas_tenere(p, v);
+    si (v->y < PROFUNDUM)
+    {
+        v->adest = FALSUM;
+        redde;
+    }
+    si (   (murus_x || murus_z) && v->saltus && !(v->captarum
+        && v->forma.campi[IACTUS_FIGIT] > 0.0f))
+    {
+        _sagittam_repellere(m, v, murus_x, murus_z);
+        redde;
+    }
+    si (   murus_x || murus_z || solum || v->iter <= 0.001f
+        || v->tempus > TEMPUS_SUMMUM)
+    {
+        _rumpere(m, p, mores, v, PUGNA_NEMO);
+        _sagittam_finire(m, p, mores, v, murus_x || murus_z || solum);
     }
 }
 
@@ -450,6 +1082,34 @@ _turrim_gignere (
     }
 }
 
+/* sagitta in plano: directio sola valet */
+interior vacuum
+_in_plano_parare (
+                 Missile* v,
+    constans IactusForma* forma,
+                     i32  index,
+                     f32  x,
+                     f32  y,
+                     f32  z,
+                     f32  ad_x,
+                     f32  ad_z)
+{
+    f32 l = _longitudo(ad_x, ad_z);
+
+    si (l > 0.001f)
+    {
+        ad_x /= l;
+        ad_z /= l;
+    }
+    alioquin
+    {
+        ad_x = 1.0f;
+        ad_z = 0.0f;
+    }
+    _sagittam_dirigere(v, forma, index, x, y, z, ad_x, 0.0f, ad_z);
+    v->laxum = LAXUM;
+}
+
 interior b32
 _iacere (
                 Missilia* m,
@@ -471,10 +1131,18 @@ _iacere (
     {
         Missile* v = &m->volantia[k];
 
-        si (!v->adest)
+        si (_vacat(v))
         {
-            _missile_parare(v, forma, iacta, x, y, z, y_solum, ad_x,
-                ad_z);
+            si (forma->campi[IACTUS_RECTA] > 0.0f)
+            {
+                _in_plano_parare(v, forma, iacta, x, y, z, ad_x,
+                    ad_z);
+            }
+            alioquin
+            {
+                _missile_parare(v, forma, iacta, x, y, z, y_solum, ad_x,
+                    ad_z);
+            }
             v->lusor     = lusor;
             v->ex_turri  = ex_turri;
             iacta++;
@@ -502,6 +1170,41 @@ missilia_iacere (
 {
     redde _iacere(m, forma, lusor, FALSUM, x, y, z, y_solum, ad_x,
         ad_z);
+}
+
+b32
+missilia_dirigere (
+                Missilia* m,
+    constans IactusForma* forma,
+                     i32  lusor,
+                     f32  x,
+                     f32  y,
+                     f32  z,
+                     f32  dx,
+                     f32  dy,
+                     f32  dz)
+{
+    i32 quot   = iactus_numerus(forma, IACTUS_QUOT);
+    i32 iacta  = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < MISSILIA_MAXIMA && iacta < quot; k++)
+    {
+        Missile* v = &m->volantia[k];
+
+        si (_vacat(v))
+        {
+            _sagittam_dirigere(v, forma, iacta, x, y, z, dx, dy,
+                dz);
+            v->lusor = lusor;
+            iacta++;
+        }
+    }
+    si (iacta)
+    {
+        _nuntiare(m, MISSILIA_EVENTUS_IACTUM, x, y, z, 1.0f);
+    }
+    redde iacta > ZEPHYRUM;
 }
 
 interior vacuum
@@ -698,6 +1401,11 @@ _missile_gradi (
     b32 solum;
     i32 tacta;
 
+    si (v->forma.campi[IACTUS_RECTA] > 0.0f)
+    {
+        _sagittam_gradi(m, p, mores, v, dt);
+        redde;
+    }
     si (v->redit)
     {
         _redire(m, p, mores, v, dt);
@@ -789,6 +1497,25 @@ missilia_praevidere (
         b32 finis    = FALSUM;
 
     *cadit = FALSUM;
+    si (forma->campi[IACTUS_RECTA] > 0.0f)
+    {
+        _in_plano_parare(&v, forma, index, x, y, z, ad_x, ad_z);
+        dum (!finis && numerus < capacitas)
+        {
+            b32 murus_x;
+            b32 murus_z;
+            b32 solum = _recta_volare(pugna, &v, PUGNA_DT, &murus_x,
+                &murus_z);
+
+            finis = murus_x || murus_z || solum || v.iter <= 0.001f;
+            puncta[numerus].x = v.x;
+            puncta[numerus].y = v.y;
+            puncta[numerus].z = v.z;
+            numerus++;
+        }
+        *cadit = VERUM;
+        redde numerus;
+    }
     _missile_parare(&v, forma, index, x, y, z, y_solum, ad_x, ad_z);
     dum (!finis && numerus < capacitas)
     {
