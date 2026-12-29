@@ -170,6 +170,7 @@ declare -a SOURCE_FILES=(
     "lib/contractio.c"
     "lib/copia_terminalis.c"
     "lib/corpora.c"
+    "lib/corpora_articuli_exacti.c"
     "lib/corpora_articuli_solutor.c"
     "lib/corpora_articuli_tabula.c"
     "lib/corpora_clivus.c"

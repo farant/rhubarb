@@ -148,7 +148,10 @@ nomen enumeratio {
     CORPORA_RESTITUTIO_ALIENA,        /* magnitudo, versio, capacitas */
     CORPORA_RESTITUTIO_CORRUPTA,      /* summa probatoria */
     CORPORA_RESTITUTIO_SINE_CLIVO,    /* mundo clivus deest */
-    CORPORA_RESTITUTIO_CLIVUS_ALIUS   /* altitudines aliae */
+    CORPORA_RESTITUTIO_CLIVUS_ALIUS,  /* altitudines aliae */
+    CORPORA_RESTITUTIO_EXACTI         /* locus exactis deest: vide
+                                         corpora_articulos_exactos_parare
+                                         */
 } CorporaRestitutionisCausa;
 
 /* gradus ultimus et status praesens */

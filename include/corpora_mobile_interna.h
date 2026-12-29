@@ -11,6 +11,7 @@
 
 #include "latina.h"
 #include "corpora.h"
+#include "corpora_mobile_genus_interna.h"
 #include "corpora_solutor_interna.h"
 #include "corpora_vector_interna.h"
 #include "stereometria.h"
@@ -19,30 +20,6 @@
 #include <string.h>
 
 #define BIS_PI              6.28318531f
-
-/* vector in quattuor numeris (quartus ZEPHYRUM), ut simul tractetur */
-nomen structura {
-    f32 e[IV];
-} Quadruplex;
-
-/* corpus dum movetur. Fixa unum commune habent, ducta suum cuique
- * iunctioni: impulsus ea non mutant */
-nomen structura {
-               Quadruplex velocitas;
-               Quadruplex angularis;
-               Quadruplex motus;          /* ab initio gradus */
-               Quadruplex rotatio;
-                      f32 moles_inversa;
-     StereometriaTernaria inversa;        /* in mundo */
-    StereometriaQuaternio versio;
-} Mobile;
-
-/* elastrum lentum pro subgradu */
-nomen structura {
-    f32 celeritas;
-    f32 moles;
-    f32 impulsus;
-} Lentor;
 
 interior StereometriaVector
 _ex_quadruplici (
