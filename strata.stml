@@ -246,9 +246,9 @@
                      harena_vorago_pictura harena_vorago_scaena"
              plagulae="tools/harena.c"/>
     <familia titulus="vorago"
-             descriptio="ludus quartus: foramen in prato res devorat; ambulatorem et saltatorem nescit"
-             moduli="vorago_acta vorago_campus vorago_dux vorago_fenestra
-                     vorago_ludus vorago_mores vorago_oculus vorago_pictura
+             descriptio="ludus quartus: foramen res devorat, campis ex plagulis; ambulatorem et saltatorem nescit"
+             moduli="vorago_acta vorago_campi vorago_campus vorago_dux vorago_fenestra
+                     vorago_formae vorago_ludus vorago_mores vorago_oculus vorago_pictura
                      vorago_sagitta"
              plagulae="tools/vorago.c"/>
     <familia titulus="ambulator"

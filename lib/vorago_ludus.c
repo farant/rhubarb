@@ -8,6 +8,8 @@
 #define DENSITAS_LIGNI    650.0f
 /* res ante ludum considunt */
 #define GRADUS_QUIETIS    MM
+/* capacitas mundi in sigillo est: noli mutare */
+#define CAPACITAS_MINIMA  CXXVIII
 #define FACTOR_SIGILLI    16777619u
 
 interior f32
@@ -36,7 +38,7 @@ _rem_addere (
     {
         redde FALSUM;
     }
-    situs.positio      = stereometria_vector(r->x, 0.0f, r->z);
+    situs.positio      = stereometria_vector(r->x, r->y, r->z);
     situs.versio       = r->versio;
     materia.densitas   = saxum ? DENSITAS_SAXI : DENSITAS_LIGNI;
     materia.volutatio  = l->mores.volutatio;
@@ -70,12 +72,14 @@ vorago_ludus_creare (
                  i32 k;
 
     memset(l, ZEPHYRUM, magnitudo(*l));
-    l->mores             = mores ? *mores : vorago_mores_ordinarii();
-    l->campus            = campus;
-    capacitas.corpora    = VORAGO_RES_MAXIMAE;
-    capacitas.formae     = VORAGO_RES_MAXIMAE;
-    capacitas.convexa    = VORAGO_RES_MAXIMAE;
-    capacitas.tactus     = M;
+    l->mores   = mores ? *mores : campus->mores;
+    l->campus  = campus;
+    k = campus->numerus > CAPACITAS_MINIMA ? campus->numerus
+        : CAPACITAS_MINIMA;
+    capacitas.corpora    = k;
+    capacitas.formae     = k;
+    capacitas.convexa    = k;
+    capacitas.tactus     = k > CAPACITAS_MINIMA ? k * VIII : M;
     leges.limes_cadendi  = -l->mores.fauces.profunditas;
     leges.gravitas       = stereometria_vector(0.0f, -l->mores.gravitas,
         0.0f);
@@ -122,11 +126,12 @@ vorago_ludus_incipere (
         l->cibi[k].devoratus = FALSUM;
     }
     l->reliquae  = l->campus->numerus;
-    fauces_incipere(&l->fauces, &l->mores.fauces, 0.0f, 0.0f, 0.0f);
+    fauces_incipere(&l->fauces, &l->mores.fauces, 0.0f,
+        l->campus->foramen_x, l->campus->foramen_z);
     fauces_aperire(&l->fauces);
     l->fauces.radius  = l->mores.fauces.radius_initialis;
-    l->oculus_x       = 0.0f;
-    l->oculus_z       = 0.0f;
+    l->oculus_x       = l->fauces.x;
+    l->oculus_z       = l->fauces.z;
     l->oculus_distantia  = l->mores.oculi_distantia
         + l->mores.oculi_distantia_radii * l->fauces.radius;
     l->gradus       = ZEPHYRUM;
@@ -139,7 +144,7 @@ interior f32
 _limes (
     constans VoragoLudus* l)
 {
-    f32 limes = VORAGO_CAMPI_RADIUS;
+    f32 limes = l->campus->radius;
     i32 k;
 
     per (k = ZEPHYRUM; k < l->campus->numerus; k++)

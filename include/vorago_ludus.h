@@ -56,7 +56,7 @@ nomen structura {
           memoriae_index  initii_octeti;
 } VoragoLudus;
 
-/* @mores: NIHIL = ordinarii. Res ponuntur et quiescere sinuntur;
+/* @mores: NIHIL = campi. Res ponuntur et quiescere sinuntur;
  * @campus et @piscina vivant dum ludus. FALSUM si memoria deficit aut
  * solidum recusatur */
 b32

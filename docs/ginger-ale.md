@@ -826,7 +826,9 @@ lost.
 |---|---|---|
 | `vorago_ludus` | The state of the game, advanced one fixed step at a time. | `vorago_ludus_gradi(&ludus, &voluntas, NIHIL)` |
 | `vorago_mores` | All numbers of hole, growth, fall and camera in one place. | `vorago_mores_ordinarii()` |
-| `vorago_campus` | The meadow: which things stand where, from a seed. | `vorago_campus_struere(&campus, semen, piscina)` |
+| `vorago_campus` | A level: which things stand where, how fast the hole grows, the camera. Read from an STML file. | `vorago_campus_legere(textus, &campus, piscina)` |
+| `vorago_campi` | The levels built into the program, in the order they are played. Generated from `campi/vorago/`. | `vorago_campi_textus(k)` |
+| `vorago_formae` | The things a hole can swallow, by name: their solid shape and their model. | `vorago_formam_struere("saxum_3", &forma, piscina)` |
 | `vorago_dux` | A player that plays itself, to prove the level can be finished. | `vorago_dux_voluntas(&dux, &ludus)` |
 | `vorago_acta` | Records and replays the player's steering. | `vorago_acta_addere(&acta, &voluntas)` |
 | `vorago_pictura` | Draws the meadow, the hole and its shaft. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, NIHIL)` |

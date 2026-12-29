@@ -1200,6 +1200,16 @@
     <ingressus genus="fasciculus" via="constitutio.canon"/>
     <exitus via="lib/constitutio_canon.c" provenientia="regeneratio"/>
   </actio>
+  <!-- campi voraginis infixi: ludus plagulas ad cursum non poscit -->
+  <actio titulus="vorago_campi" genus="generator">
+    <mandatum>
+      <verbum! (>./tools/vorago_campos_infigere.sh
+    </mandatum>
+    <ingressus genus="fasciculus" via="tools/vorago_campos_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
+    <ingressus genus="fasciculus" via="campi/vorago/pratum.stml"/>
+    <exitus via="lib/vorago_campi.c" provenientia="regeneratio"/>
+  </actio>
   <!-- canon conspectus infixus (proiectiones D4a, mos organum_canon):
        conspectus.canon -> lib/conspectus_canon.c -->
   <actio titulus="conspectus_canon" genus="generator">

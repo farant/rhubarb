@@ -1,0 +1,81 @@
+<!--
+  vorago.canon
+  Canon CAMPORUM ludi vorago (campi/vorago/*.stml): quae res ubi stent,
+  quantum foramen crescat, unde spectetur.
+
+  Lector lib/vorago_campus.c praeterea iudicat quod canon dicere non
+  potest: nomina formarum (lib/vorago_formae.c), fines numerorum, res
+  intra radium campi, copias semel nominatas.
+
+  VERSIO 1 (2026-12-29).
+-->
+<canon dialectus="vorago" versio="1">
+
+  <elementum nomen="campus" radix="verum">
+    <liberum nomen="foramen" maximum="1"/>
+    <liberum nomen="oculus" maximum="1"/>
+    <liberum nomen="copia"/>
+    <liberum nomen="pone"/>
+    <liberum nomen="res"/>
+    <attributum nomen="titulus"  genus="textus" necessarium="verum"/>
+    <attributum nomen="aspectus" genus="electio" necessarium="verum"
+      nota="solum et quid circa campum sit">
+      <optio>pratum</optio>
+    </attributum>
+    <attributum nomen="radius"   genus="numerus" fractio="verum"
+      necessarium="verum" nota="res et foramen intra hunc manent"/>
+  </elementum>
+
+  <elementum nomen="foramen" nota="initium et incrementum">
+    <attributum nomen="x"           genus="numerus" fractio="verum"/>
+    <attributum nomen="z"           genus="numerus" fractio="verum"/>
+    <attributum nomen="radius"      genus="numerus" fractio="verum"/>
+    <attributum nomen="incrementum" genus="numerus" fractio="verum"
+      nota="metra quadrata areae per metrum cubicum devoratum"/>
+  </elementum>
+
+  <elementum nomen="oculus">
+    <attributum nomen="distantia"  genus="numerus" fractio="verum"/>
+    <attributum nomen="recessus"   genus="numerus" fractio="verum"
+      nota="insuper, per metrum radii foraminis"/>
+    <attributum nomen="inclinatio" genus="numerus" fractio="verum"
+      nota="gradus deorsum"/>
+    <attributum nomen="angulus"    genus="numerus" fractio="verum"
+      nota="gradus campi visi"/>
+  </elementum>
+
+  <elementum nomen="copia" nota="res quae simul ponuntur">
+    <liberum nomen="res" minimum="1"/>
+    <attributum nomen="id" genus="nomen" necessarium="verum"/>
+  </elementum>
+
+  <elementum nomen="pone">
+    <attributum nomen="copia"    genus="nomen" necessarium="verum"/>
+    <attributum nomen="x"        genus="numerus" fractio="verum"/>
+    <attributum nomen="y"        genus="numerus" fractio="verum"/>
+    <attributum nomen="z"        genus="numerus" fractio="verum"/>
+    <attributum nomen="gradus"   genus="numerus" fractio="verum"/>
+    <attributum nomen="numerus"  genus="numerus"/>
+    <attributum nomen="passus_x" genus="numerus" fractio="verum"/>
+    <attributum nomen="passus_y" genus="numerus" fractio="verum"/>
+    <attributum nomen="passus_z" genus="numerus" fractio="verum"/>
+  </elementum>
+
+  <elementum nomen="res" nota="x dextrorsum, z ad spectatorem, y pes">
+    <attributum nomen="forma"    genus="nomen" necessarium="verum"/>
+    <attributum nomen="mensura"  genus="numerus" fractio="verum"/>
+    <attributum nomen="x"        genus="numerus" fractio="verum"/>
+    <attributum nomen="y"        genus="numerus" fractio="verum"/>
+    <attributum nomen="z"        genus="numerus" fractio="verum"/>
+    <attributum nomen="gradus"   genus="numerus" fractio="verum"
+      nota="circa axem verticalem"/>
+    <attributum nomen="versio_y" genus="numerus" fractio="verum"
+      nota="cum versio_w: versio exacta"/>
+    <attributum nomen="versio_w" genus="numerus" fractio="verum"/>
+    <attributum nomen="numerus"  genus="numerus" nota="ordo rerum"/>
+    <attributum nomen="passus_x" genus="numerus" fractio="verum"/>
+    <attributum nomen="passus_y" genus="numerus" fractio="verum"/>
+    <attributum nomen="passus_z" genus="numerus" fractio="verum"/>
+  </elementum>
+
+</canon>

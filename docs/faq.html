@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2389 questions in 625 units · quomodo 1327 · cur 326 · quid 335 · possumne 401</p>
+<p class="nota">2398 questions in 627 units · quomodo 1332 · cur 330 · quid 335 · possumne 401</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -152,7 +152,7 @@
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
 <li><a href="#corpora">corpora</a> <span class="nota">10</span></li>
-<li><a href="#corpora_articuli">corpora_articuli</a> <span class="nota">4</span></li>
+<li><a href="#corpora_articuli">corpora_articuli</a> <span class="nota">10</span></li>
 <li><a href="#corpora_clivus">corpora_clivus</a> <span class="nota">5</span></li>
 <li><a href="#corpora_forma">corpora_forma</a> <span class="nota">4</span></li>
 <li><a href="#corpora_index">corpora_index</a> <span class="nota">4</span></li>
@@ -631,9 +631,11 @@
 <li><a href="#vitrea_servus">vitrea_servus</a> <span class="nota">3</span></li>
 <li><a href="#volumen">volumen</a> <span class="nota">10</span></li>
 <li><a href="#vorago_acta">vorago_acta</a> <span class="nota">1</span></li>
-<li><a href="#vorago_campus">vorago_campus</a> <span class="nota">1</span></li>
+<li><a href="#vorago_campi">vorago_campi</a> <span class="nota">1</span></li>
+<li><a href="#vorago_campus">vorago_campus</a> <span class="nota">2</span></li>
 <li><a href="#vorago_dux">vorago_dux</a> <span class="nota">1</span></li>
 <li><a href="#vorago_fenestra">vorago_fenestra</a> <span class="nota">1</span></li>
+<li><a href="#vorago_formae">vorago_formae</a> <span class="nota">1</span></li>
 <li><a href="#vorago_ludus">vorago_ludus</a> <span class="nota">2</span></li>
 <li><a href="#vorago_mores">vorago_mores</a> <span class="nota">1</span></li>
 <li><a href="#vorago_oculus">vorago_oculus</a> <span class="nota">1</span></li>
@@ -2259,7 +2261,19 @@
 <li id="corpora_articuli-3"><span class="status">cur</span>why do two jointed bodies pass through each other?
 <div class="responsum">By default jointed bodies do not collide, so that a gate may overlap its post. Set collidunt to VERUM. If a pair has several joints, one that forbids is enough.<br><span class="nota">symbolum <code>CorporaArticulusMores</code></span></div></li>
 <li id="corpora_articuli-4"><span class="status">cur</span>why does my joint stretch visibly?
-<div class="responsum">The heavier body weighs much more than the lighter one. Up to about 10 to 1 the error stays near 5 mm, at 30 to 1 1.5 cm, at 100 to 1 over 3 cm. Table in lib/corpora.worklog.md.<br><span class="nota">symbolum <code>corpora_articulum_addere</code></span></div></li>
+<div class="responsum">The heavier body weighs much more than the lighter one. Up to about 10 to 1 the error stays near 5 mm, at 30 to 1 1.5 cm, at 100 to 1 over 3 cm. Long chains add up. Solve such joints exactly instead: see the next question. Table in lib/corpora.worklog.md.<br><span class="nota">symbolum <code>corpora_articulum_addere</code></span></div></li>
+<li id="corpora_articuli-5"><span class="status">quomodo</span>how do I hang something heavy on a long chain, or build a shelf or bridge that does not sag?
+<div class="responsum">Call corpora_articulos_exactos_parare once, then corpora_articulum_exacte_solvere(mundus, articulus, VERUM) for every joint of the chain. A 20-link chain with a load of 100 links then stays within its length (it stretched 48 percent before), a welded shelf of eight boxes sags under 1 mm (67 cm before). A falling chain costs two to five times more, a resting one nothing. A motor, spring or limit on an exact joint feels the whole weight behind it; a chain with a limit in every hinge still goes past them under heavy load. To see it: bin/corpora_specimen -scaena catenae -oculus 0 8 23 -gradus 400 -series build/chain.<br><span class="nota">symbolum <code>corpora_articulum_exacte_solvere</code> <code>corpora_articulos_exactos_parare</code> · via <a href="../probationes/probatio_corpora_exacti.c"><code>probationes/probatio_corpora_exacti.c</code></a></span></div></li>
+<li id="corpora_articuli-6"><span class="status">cur</span>why are some of my exact joints counted in omissi?
+<div class="responsum">Too many joints meet in one body, or every body is tied to far ones, so the shared system no longer fits its fixed memory. That group is solved the ordinary way for the step. Thirteen joints on one body still fit, fourteen do not.<br><span class="nota">symbolum <code>CorporaArticulorumNumeri</code></span></div></li>
+<li id="corpora_articuli-7"><span class="status">quomodo</span>how do I limit a gate, close a door by itself, or drive a lift or a wheel?
+<div class="responsum">Fill a CorporaArticulusRegimen (all zero is a free joint) and call corpora_articulum_regere, at any time between steps. Limits: cum_finibus, imum, summum. Self-closing door: frequentia 0.4, tarditas 1, petitum 0. Wheel or lift: velocitas and vis_impulsoris. Rope: INTERVALLUM with imum 0 and summum its length. Lantern: GLOBUS with cum_axe and conus. To see them: bin/corpora_specimen -scaena regimen -oculus 0.35 0.25 17 -series build/regimen.<br><span class="nota">symbolum <code>corpora_articulum_regere</code> <code>CorporaArticulusRegimen</code> · via <a href="../tools/corpora_specimen.c"><code>tools/corpora_specimen.c</code></a></span></div></li>
+<li id="corpora_articuli-8"><span class="status">cur</span>why does my gate swing for ever and never sleep?
+<div class="responsum">Joints have no friction of their own. Give a hinge or slider a motor with velocitas 0 and a small vis_impulsoris: that is friction. On a ball joint vis_impulsoris is friction too, with velocitas left at 0; a 400 g lantern sleeps after 2.5 seconds with 0.05 N m.<br><span class="nota">symbolum <code>CorporaArticulusRegimen</code></span></div></li>
+<li id="corpora_articuli-9"><span class="status">cur</span>why did a limit, spring or motor break my joint?
+<div class="responsum">Their force counts: the joint breaks by the vector sum of everything it does in a step. On a hinge or ball they add torque (momentum_maximum), on a slider or distance force (vis_maxima). A gate slammed into its limit gives a large torque for one step.<br><span class="nota">symbolum <code>corpora_rupturae</code></span></div></li>
+<li id="corpora_articuli-10"><span class="status">cur</span>why does my motor shake, or not lift, a heavy load through a light axle?
+<div class="responsum">The joints between the light axle and the load give way. Mark all of them exact, also the one with the motor: a 1 kg axle then turns 100 kg on a 1 m arm at the asked speed from 1200 N m. Or put the motor between the world and the load itself.<br><span class="nota">symbolum <code>corpora_articulum_exacte_solvere</code> · via <a href="../probationes/probatio_corpora_exacti.c"><code>probationes/probatio_corpora_exacti.c</code></a></span></div></li>
 </ol>
 
 <h2 id="corpora_clivus">corpora_clivus</h2>
@@ -8450,11 +8464,20 @@
 <div class="responsum">bin/vorago -inscribe FILE records, bin/vorago -acta FILE replays. Round the steering with vorago_acta_rotundare before the step, or the replay differs.<br><span class="nota">symbolum <code>vorago_acta_addere</code> <code>vorago_acta_proxima</code></span></div></li>
 </ol>
 
+<h2 id="vorago_campi">vorago_campi</h2>
+<p class="nota"><a href="../include/vorago_campi.h"><code>include/vorago_campi.h</code></a> · <a href="../lib/vorago_campi.interrogationes.stml"><code>lib/vorago_campi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_campi-1"><span class="status">quomodo</span>which levels does the hole game have, and where are their files?
+<div class="responsum">vorago_campi_titulus(k) names them in the order of play. The files are campi/vorago/NAME.stml; tools/vorago_campos_infigere.sh writes them into lib/vorago_campi.c, so the program needs no files when it runs.<br><span class="nota">symbolum <code>vorago_campi_titulus</code></span></div></li>
+</ol>
+
 <h2 id="vorago_campus">vorago_campus</h2>
 <p class="nota"><a href="../include/vorago_campus.h"><code>include/vorago_campus.h</code></a> · <a href="../lib/vorago_campus.interrogationes.stml"><code>lib/vorago_campus.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
-<li id="vorago_campus-1"><span class="status">quomodo</span>how do I get another meadow for the hole game?
-<div class="responsum">Give vorago_campus_struere another seed. The same seed gives the same things in the same places on every system.<br><span class="nota">symbolum <code>vorago_campus_struere</code></span></div></li>
+<li id="vorago_campus-1"><span class="status">quomodo</span>how do I make a level for the hole game?
+<div class="responsum">Write an STML file like campi/vorago/pratum.stml: where each thing stands, how large it is, the size and growth of the hole, the camera. Try it with bin/vorago -campus FILE. A mistake is refused with its line and the reason. To build it into the program, add its name to tools/vorago_campos_infigere.sh.<br><span class="nota">symbolum <code>vorago_campus_legere</code></span></div></li>
+<li id="vorago_campus-2"><span class="status">quomodo</span>how do I put the same stack of things in a level several times?
+<div class="responsum">Describe it once in a &lt;copia id=&quot;...&quot;&gt; and place it with &lt;pone copia=&quot;...&quot; x=&quot;&quot; z=&quot;&quot; gradus=&quot;&quot;/&gt;. numerus and passus_x, passus_y, passus_z make a row or a stack of one thing.<br><span class="nota">symbolum <code>vorago_campus_legere</code></span></div></li>
 </ol>
 
 <h2 id="vorago_dux">vorago_dux</h2>
@@ -8469,6 +8492,13 @@
 <ol class="quaestiones">
 <li id="vorago_fenestra-1"><span class="status">quid</span>which keys steer the hole game?
 <div class="responsum">Arrows, W A S D, the cross or the left stick. P pauses, R starts again, Q quits while paused.<br><span class="nota">symbolum <code>vorago_fenestra_voluntas</code> <code>VoragoActio</code></span></div></li>
+</ol>
+
+<h2 id="vorago_formae">vorago_formae</h2>
+<p class="nota"><a href="../include/vorago_formae.h"><code>include/vorago_formae.h</code></a> · <a href="../lib/vorago_formae.interrogationes.stml"><code>lib/vorago_formae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_formae-1"><span class="status">quomodo</span>which things can stand in a level of the hole game?
+<div class="responsum">vorago_formae_titulus(k) names them, from 0 until it returns NIHIL. A level file uses the same names in forma=&quot;...&quot;.<br><span class="nota">symbolum <code>vorago_formae_titulus</code></span></div></li>
 </ol>
 
 <h2 id="vorago_ludus">vorago_ludus</h2>

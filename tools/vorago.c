@@ -6,14 +6,17 @@
  * Usus:
  *   bin/vorago [-magnitudo LxA] [-dux] [-acta VIA] [-inscribe VIA]
  *              [-fixus] [-occulta] [-quadra N] [-capturae A,B,C]
- *              [-basis VIA]
- *   bin/vorago -mensura      ludus totus per ducem, sine fenestra:
+ *              [-basis VIA] [-campus TITULUS|VIA]
+ *   bin/vorago -mensura [-campus TITULUS|VIA]
+ *                            ludus totus per ducem, sine fenestra:
  *                            tempora graduum
  *
  * Claves: sagittae aut W A S D foramen ducunt; P aut Esc pausa; R
  * iterum; Q in pausa exit; post finem spatium iterum incipit.
  * Moderamen: baculus aut crux, initium, selectio, bulla infera.
  *
+ * -campus: unus ex infixis (vorago_campi.h), aut plagula campi in
+ * disco (campi/vorago/pratum.stml) dum scribitur. Absens: primus.
  * -dux: machina ipsa ludit (vorago_dux.h). -acta: cursus inscriptus
  * iteratur. -fixus: quadrum quodque gradus unus est, claves
  * negleguntur, nihil exspectatur; cum actis in fine eorum desinit.
@@ -34,6 +37,7 @@
 #include "piscina.h"
 #include "provenientia.h"
 #include "vorago_acta.h"
+#include "vorago_campi.h"
 #include "vorago_campus.h"
 #include "vorago_dux.h"
 #include "vorago_fenestra.h"
@@ -48,7 +52,6 @@
 externus constans ProvenientiaRelatio provenientia_vorago;
 
 #define DIRECTORIUM         "build/vorago"
-#define SEMEN_CAMPI         I
 #define GRADUS_PER_QUADRUM  V
 #define TABULAE_LATITUDO    320u
 #define TABULAE_ALTITUDO    180u
@@ -64,6 +67,7 @@ nomen structura {
     constans character* inscribe;
     constans character* capturae;
     constans character* basis;
+    constans character* campus;
                    i32  latitudo;
                    i32  altitudo;
                    i32  quadra;
@@ -108,7 +112,8 @@ _usus (vacuum)
         "usage: vorago [-magnitudo WxH] [-dux] [-acta FILE]\n"
         "              [-inscribe FILE] [-fixus] [-occulta]\n"
         "              [-quadra N] [-capturae A,B,C] [-basis PATH]\n"
-        "       vorago -mensura\n");
+        "              [-campus NAME|FILE]\n"
+        "       vorago -mensura [-campus NAME|FILE]\n");
     redde II;
 }
 
@@ -139,6 +144,11 @@ _cum_valore (
     si (strcmp(titulus, "-basis") == ZEPHYRUM)
     {
         o->basis = valor;
+        redde VERUM;
+    }
+    si (strcmp(titulus, "-campus") == ZEPHYRUM)
+    {
+        o->campus = valor;
         redde VERUM;
     }
     si (strcmp(titulus, "-quadra") == ZEPHYRUM)
@@ -394,7 +404,7 @@ _scripturam_pingere (
     constans VoragoLudus* l        = &cursus->ludus;
           PiscinaNotatio  nota     = piscina_notare(cursus->piscina);
                      i32  decimae  = l->gradus_ludi / VI;
-               character  textus[C];
+               character  textus[CXXVIII];
 
     tabula_pixelorum_vacare(cursus->scriptura, ZEPHYRUM);
     _sagittam_pingere(cursus, pars);
@@ -403,8 +413,9 @@ _scripturam_pingere (
     _scribere(cursus, V, FALSUM, textus);
     si (l->vicit)
     {
-        sprintf(textus, "The meadow is empty!  %u:%02u.%u",
-            decimae / DC, decimae % DC / X, decimae % X);
+        sprintf(textus, "%s is empty!  %u:%02u.%u",
+            cursus->campus.titulus, decimae / DC, decimae % DC / X,
+            decimae % X);
         _scribere(cursus, XXXVI, VERUM, textus);
         _scribere(cursus, L, VERUM,
             "Space plays again   Q quits");
@@ -579,6 +590,32 @@ _metiri (
     redde cursus->ludus.vicit ? ZEPHYRUM : I;
 }
 
+/* infixus, aut plagula in disco; causa scribitur */
+interior b32
+_campum_legere (
+               Cursus* cursus,
+    constans Optiones* o)
+{
+    chorda textus;
+       i32 k = o->campus ? vorago_campi_quaerere(o->campus) : ZEPHYRUM;
+
+    textus = k < vorago_campi_numerus() ? vorago_campi_textus(k)
+        : filum_legere_totum(o->campus, cursus->piscina);
+    si (textus.mensura == ZEPHYRUM)
+    {
+        fprintf(stderr, "vorago: %s: no such level or file\n",
+            o->campus);
+        redde FALSUM;
+    }
+    si (!vorago_campus_legere(textus, &cursus->campus, cursus->piscina))
+    {
+        fprintf(stderr, "vorago: %s: %s\n", o->campus ? o->campus
+            : vorago_campi_titulus(ZEPHYRUM), cursus->campus.causa);
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
 interior b32
 _acta_legere (
                Cursus* cursus,
@@ -690,15 +727,14 @@ principale (
         magnitudo(*cursus), VIII);
     memset(cursus, ZEPHYRUM, magnitudo(*cursus));
     cursus->piscina = piscina;
-    si (   vorago_campus_struere(&cursus->campus, SEMEN_CAMPI, piscina)
-        && vorago_ludus_creare(&cursus->ludus, &cursus->campus, NIHIL,
-            piscina))
+    si (   _campum_legere(cursus, &o) && vorago_ludus_creare(
+        &cursus->ludus, &cursus->campus, NIHIL, piscina))
     {
         exitus = o.mensura ? _metiri(cursus) : _ludere(cursus, &o);
     }
     alioquin
     {
-        fprintf(stderr, "vorago: the meadow could not be built\n");
+        fprintf(stderr, "vorago: the level could not be built\n");
     }
     piscina_destruere(piscina);
     redde exitus;

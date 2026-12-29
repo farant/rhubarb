@@ -25,7 +25,7 @@ nomen structura {
 
 structura VoragoPictura {
     constans VoragoCampus* campus;
-                   Figura  formae[VORAGO_FORMAE];
+                   Figura  formae[VORAGO_FORMAE_MAXIMAE];
                    Figura  solum;
                    Figura  herbae;
                    Figura  silva;
@@ -382,6 +382,7 @@ interior b32
 _silvam_struere (
     Piscina* piscina,
        Sors* sors,
+        f32  campus_radius,
      Figura* figura)
 {
      StatuaStructor* s = statua_structor_creare(piscina);
@@ -403,7 +404,7 @@ _silvam_struere (
         f32 z;
         f32 h;
 
-        _locum_ducere(sors, VORAGO_CAMPI_RADIUS + 6.0f, 62.0f, &x, &z);
+        _locum_ducere(sors, campus_radius + 6.0f, 62.0f, &x, &z);
         h = 4.0f + sors_f32(sors) * 4.0f;
         statua_structor_tubus(s, truncus, _v(x, 0.0f, z), h * 0.045f,
             _v(x, h * 0.3f, z), h * 0.035f, VI, 0.0f, 1.0f, FALSUM);
@@ -438,7 +439,7 @@ vorago_pictura_creare (
     memset(p, ZEPHYRUM, magnitudo(*p));
     p->campus = campus;
     sors_seminare(&sors, XXIII, ZEPHYRUM);
-    per (k = ZEPHYRUM; k < VORAGO_FORMAE && bene; k++)
+    per (k = ZEPHYRUM; k < campus->formarum && bene; k++)
     {
         constans VoragoForma* f = &campus->formae[k];
 
@@ -450,7 +451,7 @@ vorago_pictura_creare (
     }
     bene = bene && _solum_struere(piscina, &sors, &p->solum)
         && _herbas_struere(piscina, &sors, &p->herbae)
-        && _silvam_struere(piscina, &sors, &p->silva)
+        && _silvam_struere(piscina, &sors, campus->radius, &p->silva)
         && _figuram_ponere(piscina, fauces_puteum_struere(piscina,
         NIHIL,
             ZEPHYRUM), &p->puteus);

@@ -54,3 +54,16 @@ the speed and the camera feel right has to be judged by hand.
 - On Windows the text layer grows by whole numbers only, so at window
   sizes that are not a multiple of 320 x 180 the arrow stands a little
   inside the edge.
+
+## 2026-12-29 levels are files
+
+- `campi/vorago/pratum.stml` holds the meadow that a seed used to make.
+  The numbers have nine digits, which give back every f32 exactly, and
+  the rotation is written as its two numbers instead of an angle: the
+  scripted game ends with the same hash as before (0x9B4250B6). The seed
+  code is gone.
+- The hash covers the whole tables of the physics world, so the
+  capacities are part of it: at least 128 things and 1000 contacts.
+  Changing them changes the hash without changing the game.
+- `gradus` goes through `mathematica_sinus_cosinus`, not `<math.h>`:
+  the same bits everywhere.
