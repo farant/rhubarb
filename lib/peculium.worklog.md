@@ -1,0 +1,43 @@
+# peculium, praeda, asseclae, hypogeum_castra, harena_merces
+
+## 2026-12-28 how it is cut
+
+- Rules without pictures: peculium (purse, shop, effects), praeda (coins),
+  asseclae (pets). The walker can use all three; only harena_merces knows
+  the dungeon.
+- Every stream of chance is its own (`sors_seminare` with a series number),
+  so a fight runs the same with or without coins, and a floor is the same
+  with or without a camp except for that one room.
+- A camp replaces only a COMMUNE room without a wide opening, after
+  `hypogeum_struere` is finished. Doors, key and gate never change.
+- Extra dashes, jumps, height and speed live at the END of PugnaAthleta and
+  are written again before every step, because each new floor clears the
+  fighter. All 0 is exactly the old game.
+- Collision tops of full-height walls are 80, not 6: with boots and feathers
+  a player got over the drawn wall and out of the floor.
+- An older module is called `comitatus` (accompaniment in music). The pets
+  are therefore `asseclae`.
+
+## 2026-12-28: pets that change
+
+Fran's idea: sometimes the merchant sells an upgrade for a pet you own
+instead of a new pet. Built as three more wares (PECULIUM_SPINA,
+_BOLETUS, _FLOS) that turn the first still-plain pet into a form
+(`AsseclaForma`): the thornling hits harder and faster, the puffling
+hits everything near its target, the bloomling gives a hurt leader one
+heart every 30 s. They are only offered while a plain pet is left.
+`Peculium.formae[k]` belongs to pet k, so the swarm size stays
+`res[PECULIUM_ASSECLA]`. Healing sits in asseclae.c, which is why
+asseclae_gradi now takes the full health. The wares follow what you own
+at the moment the floor is entered (or a purchase refreshes them).
+
+## 2026-12-28: under the walls
+
+The wild jumper in probatio_harena_merces left the floor and passed the
+locked gate, not over the walls (they are 80 high) but UNDER them: it
+fell into a pit, and wall boxes began at y 0, so an upgraded dash could
+cross below before the fall was noticed. `_muros_fundare` now extends
+every full wall down to -20. The other failing checks were the test's
+own: the fight robot and a slime can balance on the two sides of one
+pillar for ever (the test now steps aside after a second), and a slime
+of size 1 splits instead of dying.

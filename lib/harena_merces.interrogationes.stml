@@ -1,0 +1,12 @@
+<interrogationes unitas="harena_merces">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add shops, acorns and pets to a dungeon run?
+    <responsum symbolum="harena_merces_incipere harena_merces_ante harena_merces_post harena_merces_cadere" via="probationes/probatio_harena_merces.c">Keep
+      one HarenaMerces for the whole run. harena_merces_ante goes before
+      harena_hypogeum_gradi, harena_merces_post after it, and
+      harena_merces_cadere when everybody has fallen. Camps appear only
+      after harena_hypogeum_castra_sinere.</responsum>
+  </interrogatio>
+
+</interrogationes>

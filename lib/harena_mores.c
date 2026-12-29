@@ -73,7 +73,11 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "harena.saltus.per", CONSTITUTIO_NUMERUS,
       offsetof(HarenaMores, saltus_per),
       "0", "9", "1",
-      "Dungeon: one platforming floor in this many (0: none)" }
+      "Dungeon: one side-scrolling floor in this many (0: none)" },
+    { "harena.carrus.per", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMores, carrus_per),
+      "0", "9", "1",
+      "Dungeon: one in this many of those is a minecart (0: none)" }
 };
 
 HarenaMores
@@ -93,6 +97,7 @@ harena_mores_ordinarii (vacuum)
     m.candor            = VERUM;
     m.admonitio         = VERUM;
     m.saltus_per        = III;
+    m.carrus_per        = II;
     per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
     {
         m.portata[k] = harena_persona(k)->portata;

@@ -865,6 +865,10 @@ harena_directio_mundi (
     *z = a.z * sursum + a.x * dextrorsum;
 }
 
+/* supra saltum solitum: oculus iter horizontale addit quo lusor altus in
+ * medio maneat */
+#define ALTITUDO_SPECTATA  4.0f
+
 /* medium quod oculus spectet */
 interior vacuum
 _metam_oculi (
@@ -874,14 +878,27 @@ _metam_oculi (
                        f32* x,
                        f32* z)
 {
-    f32 medium_x = 0.0f;
-    f32 medium_z = 0.0f;
+    f32 medium_x  = 0.0f;
+    f32 medium_z  = 0.0f;
+    f32 altum     = 0.0f;
     i32 k;
 
     per (k = ZEPHYRUM; k < pugna->athletarum; k++)
     {
-        medium_x += pugna->athletae[k].x / (f32)pugna->athletarum;
-        medium_z += pugna->athletae[k].z / (f32)pugna->athletarum;
+        medium_x  += pugna->athletae[k].x / (f32)pugna->athletarum;
+        medium_z  += pugna->athletae[k].z / (f32)pugna->athletarum;
+        altum     += pugna->athletae[k].y / (f32)pugna->athletarum;
+    }
+    si (altum > ALTITUDO_SPECTATA)
+    {
+        StereometriaVector a = statua_oculi_axis(OCULI_GYRUS, 0.0f);
+                      f64  gradus = (f64)mores->oculi_inclinatio
+                          * 3.14159265358979 / 180.0;
+                      f32 iter = (altum - ALTITUDO_SPECTATA)
+                          * (f32)(cos(gradus) / sin(gradus));
+
+        medium_x  += a.x * iter;
+        medium_z  += a.z * iter;
     }
     *x = medium_x * mores->oculi_sequela;
     *z = medium_z * mores->oculi_sequela;

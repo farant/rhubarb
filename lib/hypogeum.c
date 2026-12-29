@@ -489,6 +489,7 @@ _formam_eligere (
         casus HYPOGEUM_SCALA:
         casus HYPOGEUM_SALTUS:
         casus HYPOGEUM_ARENA:
+        casus HYPOGEUM_CASTRA:
         ordinarius:
             frange;
     }
@@ -1140,6 +1141,7 @@ _portiones_ponere (
             casus HYPOGEUM_SCALA:
             casus HYPOGEUM_SACELLUM:
             casus HYPOGEUM_SALTUS:
+            casus HYPOGEUM_CASTRA:
             ordinarius:
                 frange;
         }
@@ -1289,6 +1291,7 @@ hypogeum_munus_titulus (
         casus HYPOGEUM_THESAURUS:   redde "THESAURUS";
         casus HYPOGEUM_SALTUS:      redde "SALTUS";
         casus HYPOGEUM_ARENA:       redde "ARENA";
+        casus HYPOGEUM_CASTRA:      redde "CASTRA";
         casus HYPOGEUM_COMMUNE:
         ordinarius:                 redde "";
     }

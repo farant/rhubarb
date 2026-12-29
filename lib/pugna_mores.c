@@ -43,6 +43,7 @@ pugna_mores_ordinarii (vacuum)
     m.fuga_celeritas      = 18.0f;
     m.fuga_tempus         = 0.24f;
     m.fuga_mora           = 0.25f;
+    m.fugae_refectio      = 1.5f;
     m.fuga_transit        = VERUM;
     m.fuga_tuta           = VERUM;
     m.vita                = V;

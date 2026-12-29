@@ -114,6 +114,8 @@ nomen structura {
     s32 undae;
     s32 sporarum;                    /* in unda pari; 0: nullae */
     f32 undarum_mora;
+    /* fuga addita (PugnaAthleta.fugae_additae): secundae refectionis */
+    f32 fugae_refectio;
 } PugnaMores;
 
 PugnaMores

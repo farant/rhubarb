@@ -1,0 +1,105 @@
+/* asseclae.h - ASSECLAE: bestiolae quae athletas sequuntur et pro
+ * eis pugnant
+ *
+ * Quaeque ducem habet (athletae alternis), post eum in agmine
+ * ambulat, hostem vigilem propinquum petit: accedit, insilit, ferit,
+ * resilit. Ipsae tangi non possunt et neminem obstant. Creaturas
+ * dormientes et sporas mites non tangunt.
+ *
+ * FORMAE. Quaeque simplex nascitur; SPINA gravius et saepius ferit,
+ * BOLETUS etiam hostes circa petitum, FLOS interdum ducem laesum sanat.
+ *
+ * OBSTACULA. Ut creaturae in capsis sistuntur et in hiatum non cadunt.
+ * Quae a duce relicta est arcu ad eum salit: numquam amittitur.
+ *
+ * USUS:
+ *   asseclae_incipere(&c);           solum novum quoque
+ *   post pugna_gradi:
+ *   asseclae_gradi(&c, &mores, numerus, &pugna, &pugna_mores,
+ *       PUGNA_DT);
+ */
+#ifndef ASSECLAE_H
+#define ASSECLAE_H
+
+/* <aedilis corpus="lib/asseclae.c"/> */
+
+#include "latina.h"
+#include "pugna.h"
+#include "pugna_mores.h"
+
+#define ASSECLAE_MAXIMUS 12
+
+nomen structura {
+    s32 damnum;
+    f32 mora;                    /* secundae inter ictus */
+    f32 celeritas;
+    f32 conspectus;              /* hostem intra hanc a duce petit */
+    f32 impulsus;
+    s32 spinae_damnum;           /* pro damno solito */
+    f32 spinae_mora;             /* pars morae solitae */
+    f32 boleti_radius;
+    f32 floris_mora;             /* secundae inter sanationes */
+} AsseclaeMores;
+
+nomen enumeratio {
+    ASSECLA_SIMPLEX = ZEPHYRUM,
+    ASSECLA_SPINA,
+    ASSECLA_BOLETUS,
+    ASSECLA_FLOS,
+    ASSECLAE_FORMAE
+} AsseclaForma;
+
+nomen enumeratio {
+    ASSECLA_SEQUITUR = ZEPHYRUM,
+    ASSECLA_INSILIT,               /* arcu ad hostem */
+    ASSECLA_REDIT                  /* arcu ad ducem */
+} AsseclaeActus;
+
+nomen structura {
+             b32 adest;
+    AsseclaForma forma;
+             f32 sanatio;        /* FLOS: usque ad sanationem */
+             f32 x;
+             f32 y;
+             f32 z;
+             f32 ante_x;
+             f32 ante_z;
+    AsseclaeActus actus;
+             f32 tempus;         /* in actu */
+             f32 mora;           /* usque ad ictum proximum */
+             f32 haeret;         /* secundae sine progressu */
+             i32 meta;           /* creatura aut PUGNA_NEMO */
+             f32 ab_x;           /* arcus initium */
+             f32 ab_y;
+             f32 ab_z;
+             b32 currit;         /* pictori: pedes moventur */
+} Assecla;
+
+nomen structura {
+    Assecla comites[ASSECLAE_MAXIMUS];
+      i32 numerus;
+      i32 sanati;                /* hoc gradu */
+} Asseclae;
+
+AsseclaeMores
+asseclae_mores_ordinarii (vacuum);
+
+vacuum
+asseclae_incipere (
+    Asseclae* asseclae);
+
+/* @formae: una per asseclam aut NIHIL (omnes simplices); @plena: vita
+ * athletae integri. @numerus: quot adsint; novae iuxta ducem apparent. Redde: quot hoc
+ * gradu hostem percusserint */
+i32
+asseclae_gradi (
+                  Asseclae* asseclae,
+    constans AsseclaeMores* mores,
+                        i32  numerus,
+      constans AsseclaForma* formae,
+                        s32  plena,
+                      Pugna* pugna,
+        constans PugnaMores* pugna_mores,
+                        f32  dt);
+
+#endif /* ASSECLAE_H */
