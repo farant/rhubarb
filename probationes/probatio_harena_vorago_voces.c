@@ -72,8 +72,8 @@ _sectio_solum_totum (
             }
             novae++;
             auditae[vox->causa]++;
-            gigantis += vox->loquens >= HARENA_VOX_GIGANTIS;
-            cogitatae += vox->cogitat;
+            gigantis += vox->loquens >= HARENA_VOX_GIGANTIS ? I : ZEPHYRUM;
+            cogitatae += vox->cogitat ? I : ZEPHYRUM;
             CREDO_NON_NIHIL(vox->textus);
             CREDO_VERUM(vox->y > 0.5f);
             per (t = vox->textus; *t; t++)
