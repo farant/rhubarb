@@ -35,7 +35,7 @@ peculium_mores_ordinarii (vacuum)
     m.pretium[PECULIUM_CALIGAE]     = XVI;
     m.pretium[PECULIUM_PINNA]       = XII;
     m.pretium[PECULIUM_CALCEI]      = XXIV;
-    m.pretium[PECULIUM_ASSECLA]       = X;
+    m.pretium[PECULIUM_ASSECLA]     = X;
     m.pretium[PECULIUM_SPINA]       = XIV;
     m.pretium[PECULIUM_BOLETUS]     = XVI;
     m.pretium[PECULIUM_FLOS]        = XVIII;
@@ -45,7 +45,7 @@ peculium_mores_ordinarii (vacuum)
     m.maxima[PECULIUM_CALIGAE]      = I;
     m.maxima[PECULIUM_PINNA]        = III;
     m.maxima[PECULIUM_CALCEI]       = III;
-    m.maxima[PECULIUM_ASSECLA]        = VIII;
+    m.maxima[PECULIUM_ASSECLA]      = VIII;
     m.maxima[PECULIUM_SPINA]        = IV;
     m.maxima[PECULIUM_BOLETUS]      = IV;
     m.maxima[PECULIUM_FLOS]         = II;
@@ -55,7 +55,7 @@ peculium_mores_ordinarii (vacuum)
     m.pondus[PECULIUM_CALIGAE]      = III;
     m.pondus[PECULIUM_PINNA]        = III;
     m.pondus[PECULIUM_CALCEI]       = I;
-    m.pondus[PECULIUM_ASSECLA]        = V;
+    m.pondus[PECULIUM_ASSECLA]      = V;
     m.pondus[PECULIUM_SPINA]        = II;
     m.pondus[PECULIUM_BOLETUS]      = II;
     m.pondus[PECULIUM_FLOS]         = II;
@@ -268,8 +268,8 @@ peculium_augere (
     {
         athleta->fugae_paratae += fugae - athleta->fugae_additae;
     }
-    athleta->fugae_additae  = fugae;
-    athleta->saltus_additi  = (i32)peculium->res[PECULIUM_PINNA];
+    athleta->fugae_additae = fugae;
+    athleta->saltus_additi = (i32)peculium->res[PECULIUM_PINNA];
     athleta->saltus_auctus  = (f32)peculium->res[PECULIUM_CALIGAE]
         * mores->caligarum_vis;
     athleta->cursus_auctus  = (f32)peculium->res[PECULIUM_CALCEI]

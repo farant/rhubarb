@@ -235,10 +235,10 @@ _sectio_auctus (
     CREDO_VERUM(memcmp(&a, &b, magnitudo(a)) == ZEPHYRUM);
 
     CREDO_GRADUS("par calceorum quodque triginta centesimas addit");
-    p.res[PECULIUM_CALCEI] = II;
-    p.res[PECULIUM_CALIGAE] = I;
-    p.res[PECULIUM_PINNA] = III;
-    p.res[PECULIUM_CRYSTALLUS] = II;
+    p.res[PECULIUM_CALCEI]      = II;
+    p.res[PECULIUM_CALIGAE]     = I;
+    p.res[PECULIUM_PINNA]       = III;
+    p.res[PECULIUM_CRYSTALLUS]  = II;
     peculium_augere(&p, &m, &a);
     CREDO_VERUM(fabs((f64)a.cursus_auctus - 0.6) < 1.0e-4);
     CREDO_VERUM(fabs((f64)a.saltus_auctus - 0.5) < 1.0e-4);

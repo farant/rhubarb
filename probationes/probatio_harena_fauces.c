@@ -419,14 +419,14 @@ _sectio_loca (
             (vacuum)_gradus(l);
             /* locus temere in cubiculo */
             harena_hypogeum_medium(h, cubiculum, &a->x, &a->z);
-            a->x        += sors_f32(&sors) * 10.0f - 5.0f;
-            a->z        += sors_f32(&sors) * 10.0f - 5.0f;
-            a->y        = 0.0f;
-            a->in_solo  = VERUM;
-            a->vita     = l->pugnae.vita;
-            a->actus    = PUGNA_LIBER;
-            vita        = a->vita;
-            f->usus[ZEPHYRUM] = ZEPHYRUM;
+            a->x               += sors_f32(&sors) * 10.0f - 5.0f;
+            a->z               += sors_f32(&sors) * 10.0f - 5.0f;
+            a->y               = 0.0f;
+            a->in_solo         = VERUM;
+            a->vita            = l->pugnae.vita;
+            a->actus           = PUGNA_LIBER;
+            vita               = a->vita;
+            f->usus[ZEPHYRUM]  = ZEPHYRUM;
             si (!_petere(l, ZEPHYRUM))
             {
                 negata++;

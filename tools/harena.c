@@ -2089,7 +2089,7 @@ _fauces_petuntur (
         || harena_fauces_residui(cursus->descensus.fauces,
             cursus->descensus.merces.peculium.res[PECULIUM_FAUCES],
             lusor) == ZEPHYRUM
-        || cursus->pugna.passus % XX       != lusor)
+        || cursus->pugna.passus % XX != lusor)
     {
         redde FALSUM;
     }

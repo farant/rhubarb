@@ -35,7 +35,7 @@ nomen structura {
 
 hic_manens Ludus _ludus;
 
-interior Ludus*
+interior vacuum
 _parare (
     CredoContextus* c)
 {
@@ -57,7 +57,6 @@ _parare (
     l->mores.fauces     = &l->fauces;
     CREDO_NECESSE(harena_descensus_creare(&l->d, c->piscina));
     CREDO_NECESSE(harena_ligamina_initiare(&l->ligamina));
-    redde l;
 }
 
 interior vacuum
@@ -186,13 +185,13 @@ interior vacuum
 _sectio_emitur (
     CredoContextus* c)
 {
-            Ludus* l        = _parare(c);
-         Peculium* p        = &l->d.merces.peculium;
+            Ludus* l = &_ludus;
+         Peculium* p = &l->d.merces.peculium;
               s32  pretium  = l->mercium.peculium
                   .pretium[PECULIUM_FAUCES];
-              s32  merx;
-              f32  x;
-              f32  z;
+              s32 merx;
+              f32 x;
+              f32 z;
 
     CREDO_GRADUS("in taberna vera ictu emitur");
     merx = _tabernam_quaerere(l);
@@ -234,7 +233,7 @@ interior vacuum
 _sectio_invenitur (
     CredoContextus* c)
 {
-       Ludus* l = _parare(c);
+       Ludus* l = &_ludus;
     Peculium* p = &l->d.merces.peculium;
          i32  k;
 
@@ -284,7 +283,7 @@ interior vacuum
 _sectio_servatur (
     CredoContextus* c)
 {
-                   Ludus* l = _parare(c);
+                   Ludus* l = &_ludus;
                character  via[DXII];
             Possessiones  data;
             Possessiones  lecta;
@@ -326,9 +325,9 @@ _sectio_servatur (
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
-    { "emitur", _sectio_emitur, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "invenitur", _sectio_invenitur, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "servatur", _sectio_servatur, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "emitur", _sectio_emitur, _parare, NIHIL, NIHIL, NIHIL },
+    { "invenitur", _sectio_invenitur, _parare, NIHIL, NIHIL, NIHIL },
+    { "servatur", _sectio_servatur, _parare, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
