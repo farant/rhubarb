@@ -2485,4 +2485,8 @@
   <vocabulum lemma="elevator" lingua="latina" classis="substantivum" nota="qui elevat (Vulg.); hic pulpitum quod ascendit; harena_saltus_campus.c 2026-12-28">
     <forma textus="elevatorem" casus="accusativus" numerus="singularis" genus="masculinum"/>
   </vocabulum>
+  <vocabulum lemma="stalactites" lingua="latina" classis="substantivum" nota="columna calcis de tecto cavernae pendens (Latine nova, ex Graeco); harena_carrus_campus.h 2026-12-28">
+    <forma textus="stalactites" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="stalactitem" casus="accusativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
 </glossarium>

@@ -4,7 +4,7 @@
 #include <math.h>
 #include <string.h>
 
-#define TAU            6.2831853f
+#define DUO_PI         6.2831853f
 #define AUREA          0.6180340f
 #define LORUM          1.0f        /* vestigium a duce */
 #define PRIMUS_ORDO    1.3f
@@ -71,7 +71,7 @@ pedisequi_incipere (
     c->tarditas     = _inter(c, 0.05f, 0.45f);
     c->latus        = _inter(c, -0.55f, 0.55f);
     c->retro        = _inter(c, -0.35f, 0.65f);
-    c->phasis       = _inter(c, 0.0f, TAU);
+    c->phasis       = _inter(c, 0.0f, DUO_PI);
     c->dux_x        = dux->x;
     c->dux_z        = dux->z;
     c->vestigium_x  = dux->x - dux->ante_x * LORUM;
@@ -89,8 +89,8 @@ pedisequi_sentire (
                       f32  laxitas,
                       f32  dt)
 {
-    f32 mx = dux->x - c->dux_x;
-    f32 mz = dux->z - c->dux_z;
+    f32 m_x = dux->x - c->dux_x;
+    f32 m_z = dux->z - c->dux_z;
     f32 l;
     f32 u;
     b32 it;
@@ -100,10 +100,10 @@ pedisequi_sentire (
         redde;
     }
     c->aetas += dt;
-    si (_distantia(mx, mz) > DUCIS_SALTUS)
+    si (_distantia(m_x, m_z) > DUCIS_SALTUS)
     {
-        mx              = 0.0f;
-        mz              = 0.0f;
+        m_x              = 0.0f;
+        m_z              = 0.0f;
         c->vestigium_x  = dux->x - dux->ante_x * LORUM;
         c->vestigium_z  = dux->z - dux->ante_z * LORUM;
     }
@@ -111,20 +111,20 @@ pedisequi_sentire (
     c->dux_z  = dux->z;
     /* celeritatem ducis tarde sentit, quisque sua tarditate */
     u          = _intra(dt / (0.04f + c->tarditas * laxitas), 0.0f, 1.0f);
-    si (_distantia(mx, mz) < DUCIS_MOTUS * dt)
+    si (_distantia(m_x, m_z) < DUCIS_MOTUS * dt)
     {
         u = _intra(u * 3.0f, 0.0f, 1.0f);   /* sistentem citius */
     }
-    c->dux_vx += (mx / dt - c->dux_vx) * u;
-    c->dux_vz += (mz / dt - c->dux_vz) * u;
+    c->dux_vx += (m_x / dt - c->dux_vx) * u;
+    c->dux_vz += (m_z / dt - c->dux_vz) * u;
 
-    mx  = c->vestigium_x - dux->x;
-    mz  = c->vestigium_z - dux->z;
-    l   = _distantia(mx, mz);
+    m_x  = c->vestigium_x - dux->x;
+    m_z  = c->vestigium_z - dux->z;
+    l   = _distantia(m_x, m_z);
     si (l > LORUM)
     {
-        c->vestigium_x = dux->x + mx / l * LORUM;
-        c->vestigium_z = dux->z + mz / l * LORUM;
+        c->vestigium_x = dux->x + m_x / l * LORUM;
+        c->vestigium_z = dux->z + m_z / l * LORUM;
     }
 
     it         = _distantia(c->dux_vx, c->dux_vz) > DUCIS_MOTUS;
@@ -162,21 +162,21 @@ _agmen (
     f32 aurea  = ((f32)locus + 0.5f) * AUREA;
     f32 anguli = (aurea - (f32)floor((f64)aurea) - 0.5f) * 2.3f;
     f32 longe  = 1.1f + 0.68f * (f32)sqrt((f64)((f32)locus + 0.5f));
-    f32 hx     = dux->ante_x;
-    f32 hz     = dux->ante_z;
+    f32 h_x     = dux->ante_x;
+    f32 h_z     = dux->ante_z;
     f32 vx     = dux->x - c->vestigium_x;
     f32 vz     = dux->z - c->vestigium_z;
     f32 l      = _distantia(vx, vz);
 
     si (l > 0.05f)
     {
-        vx  = hx + (vx / l - hx) * u;
-        vz  = hz + (vz / l - hz) * u;
+        vx  = h_x + (vx / l - h_x) * u;
+        vz  = h_z + (vz / l - h_z) * u;
         l   = _distantia(vx, vz);
         si (l > 0.05f)
         {
-            hx = vx / l;
-            hz = vz / l;
+            h_x = vx / l;
+            h_z = vz / l;
         }
     }
     /* flabellum post ducem, non quadrata; et indoles sua */
@@ -187,8 +187,8 @@ _agmen (
         * (0.9f + c->gradus * 0.6f) + c->phasis * 2.0f));
     latus += ERRANDI_LATUS * laxitas * (f32)sin((f64)(c->aetas
         * (0.5f + c->gradus * 0.7f) + c->phasis));
-    *x = dux->x - hx * retro - hz * latus;
-    *z = dux->z - hz * retro + hx * latus;
+    *x = dux->x - h_x * retro - h_z * latus;
+    *z = dux->z - h_z * retro + h_x * latus;
 }
 
 /* quid otiosus nunc agat: spatietur an circumspiciat */
@@ -198,7 +198,7 @@ _deliberare (
     constans PedisequiDux* dux,
                       f32  laxitas)
 {
-    f32 a = _inter(c, 0.0f, TAU);
+    f32 a = _inter(c, 0.0f, DUO_PI);
     f32 x;
     f32 z;
     f32 l;
@@ -442,7 +442,8 @@ pedisequi_velle (
         f32 a = (f32)atan2((f64)c->ante_x, (f64)c->ante_z);
         f32 b = (f32)atan2((f64)c->specta_x, (f64)c->specta_z) - a;
 
-        b  = b > TAU * 0.5f ? b - TAU : b < TAU * -0.5f ? b + TAU : b;
+        b  = b > DUO_PI * 0.5f ? b - DUO_PI
+            : b < DUO_PI * -0.5f ? b + DUO_PI : b;
         u  = VERTENDI * dt * (c->otiosus ? 0.45f : 1.0f);
         a += _intra(b, -u, u);
         c->ante_x = (f32)sin((f64)a);
