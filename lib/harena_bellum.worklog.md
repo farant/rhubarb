@@ -18,3 +18,13 @@
   modules test with `linea_patet`; flights themselves use `PugnaTerra`.
 - Money: enemies never end, so coins are cut to a third and stop after about 40
   (`BELLI_NUMMI` in `harena_descensus.c`).
+
+## 2026-12-29 - follow-up from the MacBook
+
+- The longest frame in hidden runs (136 to 173 ms there, 73 to 76 ms on the
+  mini) was the frame that wrote a `-capturae` PNG, which sat inside the timed
+  part. `tools/harena.c` now leaves it out and prints which frame was slowest.
+  Without screenshots: under 10 ms for the whole walk from floor 6 to 8.
+- `-solum N` used to build an ordinary floor even where walking down gives a
+  jump, minecart, hole or battlefield floor. `harena_descensus_locus` is now the
+  one place that decides, for both. `-cubiculum` still means an ordinary floor.

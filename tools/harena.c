@@ -21,7 +21,9 @@
  *
  * -hypogeum: non conclave cum undis, sed sola generata sub castello:
  * clavem quaere, portam aperi, scala descende ad solum inferius.
- * -solum N a profunditate N, -cubiculum ROOM in cubiculo tali incipit
+ * -solum N a profunditate N, in solo eodem quod descendens invenit
+ * (fortasse a latere, voragine, bello); cum -cubiculum: hypogeum
+ * solitum. -cubiculum ROOM in cubiculo tali incipit
  * (pillars narrow ledges bridges hall barrels shrine treasure jumps
  * boss gate key hoist stairs camp): semen proximum quod tale habet.
  * Creaturae victae glandes spargunt; mercator in castris res tres
@@ -1101,6 +1103,33 @@ _initium_ponere (
     redde FALSUM;
 }
 
+/* -solum N sine cubiculo: solum idem ac descendenti */
+interior vacuum
+_solum_proprium_ponere (
+    Cursus* cursus)
+{
+    HarenaDescensusMores mores = _mores_descensus(cursus);
+
+    commutatio (harena_descensus_locus(&mores, cursus->saltus_primus))
+    {
+        casus HARENA_DESCENSUS_SALTUS:
+            cursus->ab_saltu = VERUM;
+            frange;
+        casus HARENA_DESCENSUS_CARRUS:
+            cursus->ab_carro = VERUM;
+            frange;
+        casus HARENA_DESCENSUS_VORAGO:
+            cursus->ab_voragine = VERUM;
+            frange;
+        casus HARENA_DESCENSUS_BELLUM:
+            cursus->ab_bello = VERUM;
+            frange;
+        casus HARENA_DESCENSUS_HYPOGEUM:
+        ordinarius:
+            frange;
+    }
+}
+
 /* portata ex persona pendet, ergo persona in actis est */
 interior vacuum
 _personam_inscribere (
@@ -1801,6 +1830,7 @@ _pingere (
        f32  pars)
 {
             s64 initium = (s64)fenestra_tempus_ms();
+            s64 capturae;
             s64 praesentatio;
             i32 latitudo;
             i32 altitudo;
@@ -1825,8 +1855,10 @@ _pingere (
         cursus->fractum = VERUM;
     }
     _scripturam_pingere(cursus);
+    capturae = (s64)fenestra_tempus_ms();
     _capturas_curare(cursus);
     praesentatio = (s64)fenestra_tempus_ms();
+    initium += praesentatio - capturae; /* imaginem scribere ludi non est */
     (vacuum)pictrix_praesentare(cursus->fenestra.pro.pictrix);
     quadrorum_census_addere(&cursus->census,
         (s64)fenestra_tempus_ms() - initium,
@@ -2695,8 +2727,14 @@ _ludere (
         (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
         redde I;
     }
+    si (   o->solum && !o->cubiculum && !o->saltus && !o->carrus
+        && !o->vorago && !o->bellum)
+    {
+        _solum_proprium_ponere(cursus);
+    }
     _incipere(cursus);
-    si (   !o->saltus && !o->carrus && !o->vorago && !o->bellum
+    si (   !cursus->ab_saltu && !cursus->ab_carro
+        && !cursus->ab_voragine && !cursus->ab_bello
         && (o->solum || o->cubiculum)
         && !_initium_ponere(cursus, o))
     {
@@ -2734,13 +2772,15 @@ _ludere (
     }
     imprimere("harena: finis: passus %u quadra %u unda %u exitus %d"
         " vita %d signatura %08x quadrum_medium_ms %.2f (praesentatio"
-        " %.2f) maximum %ld\n", cursus->pugna.passus, cursus->quadra,
+        " %.2f) maximum %ld in quadro %u\n", cursus->pugna.passus,
+        cursus->quadra,
         cursus->pugna.unda, (integer)cursus->pugna.exitus,
         cursus->pugna.athletae[ZEPHYRUM].vita,
         pugna_signatura(&cursus->pugna),
         quadrorum_census_medium(&cursus->census),
         quadrorum_census_medium_praesentationis(&cursus->census),
-        (longus)cursus->census.ms_maximum);
+        (longus)cursus->census.ms_maximum,
+        cursus->census.quadrum_maximum);
     si (cursus->in_hypogeo)
     {
         imprimere("harena: solum %d casus %d glandes %d\n",

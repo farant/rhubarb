@@ -54,6 +54,15 @@ nomen structura {
                            s32  bellum_per;
 } HarenaDescensusMores;
 
+/* qualia sola descensus habeat */
+nomen enumeratio {
+    HARENA_DESCENSUS_HYPOGEUM = ZEPHYRUM,
+    HARENA_DESCENSUS_SALTUS,
+    HARENA_DESCENSUS_CARRUS,
+    HARENA_DESCENSUS_VORAGO,
+    HARENA_DESCENSUS_BELLUM
+} HarenaDescensusLocus;
+
 nomen enumeratio {
     HARENA_DESCENSUS_PERGIT = ZEPHYRUM,
     HARENA_DESCENSUS_LOCUS_NOVUS,         /* pugna et locus alia sunt */
@@ -141,6 +150,12 @@ b32
 harena_descensus_in_voraginem (
                   HarenaDescensus* d,
                             Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas);
+
+/* quale solum  sit cum ex superiore descenditur */
+HarenaDescensusLocus
+harena_descensus_locus (
     constans HarenaDescensusMores* mores,
                               s32  profunditas);
 
