@@ -34,8 +34,8 @@ harena_descensus_picturam_creare (
     p->bellum       = harena_bellum_pictura_creare(piscina);
     redde pictura && gigantis && p->hypogei && p->mercium && p->saltus
         && p->carrus && p->vorago && p->bellum && p->iactuum
-        && p->elementorum && p->faucium && p->machinarum
-        && p->circus;
+        && p->elementorum && p->faucium && p->circus
+        && p->machinarum;
 }
 
 /* quota pars gradus proximi tempore @mundi transierit */

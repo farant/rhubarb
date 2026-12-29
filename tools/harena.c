@@ -11,7 +11,8 @@
  *              [-capturae A,B,C] [-basis VIA] [-rogationes 0|1|VIA]
  *              [-volume 0..100] [-hypogeum | -gigas |
  *              -truces 1..3] [-saltus]
- *              [-circus] [-vorago] [-alchemista] [-bellum] [-duo]
+ *              [-circus] [-vorago] [-alchemista] [-bellum]
+ *              [-duo]
  *   bin/harena -rogare VERBA   ludum currentem rogare aut mutare
  *
  * Claves: sagittae aut WASD; J aut X ferit; spatium salit (et in aere
@@ -287,13 +288,13 @@ _usus (vacuum)
     fprintf(stderr,
         "              [-hypogeum [-duo] [-solum N]\n"
         "               [-cubiculum ROOM | -saltus | -carrus"
-        " | -circus | -vorago | -alchemista\n"
-        "                | -bellum]\n"
+        " | -circus | -vorago | -alchemista | -bellum]\n"
         "               [-fauces N (H: be a hole, N times a floor)]\n"
         "               [-glandes N] [-modi split,bounce,big,sprout,\n"
         "                frost,fire,electric,frost-barrels]\n"
         "               [-artes SKILLS] [-arcus SKILLS] [-pagina 1|2|3|4]\n"
-        "               [-asseclae N [-formae]]]\n"
+        "               [-asseclae N [-formae]]]\n");
+    fprintf(stderr,
         "              [-gigas [-duo]] [-truces 1..3 [-duo]]\n"
         "       harena -rogare WORDS\n"
         "characters: fox rabbit golem raccoon giraffe mushroom"
@@ -948,8 +949,8 @@ _mores_descensus (
     m.carrus_per  = cursus->visus.carrus_per;
     m.vorago_per  = cursus->visus.vorago_per;
     m.bellum_per  = cursus->visus.bellum_per;
-    m.machinae    = cursus->visus.machinae;
     m.circus_per  = cursus->visus.circus_per;
+    m.machinae    = cursus->visus.machinae;
     redde m;
 }
 
@@ -2945,8 +2946,8 @@ _ludere (
     cursus->ab_voragine  = o->vorago;
     cursus->ab_bello     = o->bellum;
     cursus->saltus_primus      = o->solum ? o->solum
-        : o->bellum ? VII : o->circus ? VIII
-        : o->officina ? X : o->vorago ? IV
+        : o->bellum ? VII : o->circus ? VIII : o->officina ? X
+        : o->vorago ? IV
         : o->carrus ? V : II;
     cursus->persona[ZEPHYRUM]  = personam_ludi_invenire(o->persona);
     cursus->persona[I] = (cursus->persona[ZEPHYRUM] + I)

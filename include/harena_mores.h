@@ -32,10 +32,10 @@ nomen structura {
                               * (harena_carrus_solum_est) */
     s32 vorago_per;          /* harena_vorago_solum_est */
     s32 bellum_per;          /* harena_bellum_solum_est */
-    s32 machinae;            /* centesimae ostiorum cum valvis */
-    f32 musica;              /* 0: nulla; I ordinaria */
     s32 circus_per;          /* ex solis a latere quae carrus relinquit
                               * (harena_circus_solum_est) */
+    s32 machinae;            /* centesimae ostiorum cum valvis */
+    f32 musica;              /* 0: nulla; I ordinaria */
     s32 carri_illisus;       /* I .. III, harena_sonum_illisus_eligere */
 } HarenaMores;
 

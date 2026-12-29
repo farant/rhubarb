@@ -66,8 +66,9 @@ harena_descensus_creare (
     d->fauces    = harena_fauces_creare(piscina);
     redde d->saltus != NIHIL && d->carrus != NIHIL
         && d->vorago != NIHIL && d->bellum != NIHIL
+        && d->circus != NIHIL
         && d->dolia != NIHIL && d->machinae != NIHIL
-        && d->fauces != NIHIL && d->circus != NIHIL;
+        && d->fauces != NIHIL;
 }
 
 interior vacuum

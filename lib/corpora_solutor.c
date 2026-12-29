@@ -623,10 +623,12 @@ corpora_solutor_solvere (
     }
     numerus_mobilium  = (i32)(liberum - mobilia) + I;
     exitus.articuli   = NIHIL;
+    exitus.regimina   = NIHIL;
     si (coniuncta)
     {
         articuli         = corpora_articuli_parare(pars, mobilia, h);
         exitus.articuli  = articuli.exitus;
+        exitus.regimina  = articuli.regimina_exitus;
     }
 
     per (gradus = ZEPHYRUM; gradus < mores->subgradus; gradus++)

@@ -91,18 +91,18 @@ hic_manens constans ConstitutioMos MORES[] = {
       offsetof(HarenaMores, bellum_per),
       "0", "9", "1",
       "Dungeon: one war floor in this many, from floor 7 (0: none)" },
-    { "harena.machinae", CONSTITUTIO_NUMERUS,
-      offsetof(HarenaMores, machinae),
-      "0", "100", "5",
-      "Dungeon: percent of doorways with doors (0: also no lanterns)" },
-    { "harena.musica", CONSTITUTIO_FRACTUS,
-      offsetof(HarenaMores, musica),
-      "0", "1", "0.05",
-      "Dungeon: volume of the music (0: none)" },
     { "harena.circus.per", CONSTITUTIO_NUMERUS,
       offsetof(HarenaMores, circus_per),
       "0", "9", "1",
       "Dungeon: one kart race in this many side-scrollers (0: none)" },
+    { "harena.machinae", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMores, machinae),
+      "0", "100", "5",
+      "Dungeon: percent of doors, lifts and mills (0: no machines)" },
+    { "harena.musica", CONSTITUTIO_FRACTUS,
+      offsetof(HarenaMores, musica),
+      "0", "1", "0.05",
+      "Dungeon: volume of the music (0: none)" },
     { "harena.carrus.illisus", CONSTITUTIO_NUMERUS,
       offsetof(HarenaMores, carri_illisus),
       "1", "3", "1",
@@ -130,9 +130,9 @@ harena_mores_ordinarii (vacuum)
     m.carrus_per        = II;
     m.vorago_per        = VI;
     m.bellum_per        = VI;
+    m.circus_per        = II;
     m.machinae          = LX;
     m.musica            = 0.7f;
-    m.circus_per        = II;
     m.carri_illisus     = I;
     per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
     {

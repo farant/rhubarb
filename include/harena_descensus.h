@@ -59,8 +59,8 @@ nomen structura {
                            s32  carrus_per;
                            s32  vorago_per;
                            s32  bellum_per;
-                           s32  machinae;     /* harena.machinae */
                            s32  circus_per;
+                           s32  machinae;     /* harena.machinae */
 } HarenaDescensusMores;
 
 /* qualia sola descensus habeat */
