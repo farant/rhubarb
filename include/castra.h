@@ -103,7 +103,7 @@ castra_mores_ordinarii (vacuum);
 /* mores novi: cellae omnes denuo quaerendae. Iidem: nihil fit */
 vacuum
 castra_mores_ponere (
-            CastraIndex* index,
+             CastraIndex* index,
     constans CastraMores* mores);
 
 vacuum
@@ -135,22 +135,22 @@ castra_proxima (
 /* castra cellae datae, sine memoria. FALSUM: nulla */
 b32
 castra_cellae (
-                       i64  semen,
+                               i64  semen,
                        CastraMores  mores,
-    constans TerrenumRegio* regio,
-                       s32  cella_x,
-                       s32  cella_z,
-                    Castra* castra);
+            constans TerrenumRegio* regio,
+                               s32  cella_x,
+                               s32  cella_z,
+                            Castra* castra);
 
 /* idem per gradus: incipere, deinde gradui donec CASTRA_QUAERUNTUR non
  * iam redditur */
 vacuum
 castra_quaestionem_incipere (
-    CastraQuaesitio* q,
-                i64  semen,
+            CastraQuaesitio* q,
+                        i64  semen,
                 CastraMores  mores,
-                s32  cella_x,
-                s32  cella_z);
+                        s32  cella_x,
+                        s32  cella_z);
 
 CastraExitus
 castra_quaestionem_gradui (

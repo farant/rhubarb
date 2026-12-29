@@ -400,12 +400,12 @@ castra_quaestionem_gradui (
 
 b32
 castra_cellae (
-                       i64  semen,
+                               i64  semen,
                        CastraMores  mores,
-    constans TerrenumRegio* regio,
-                       s32  cella_x,
-                       s32  cella_z,
-                    Castra* castra)
+            constans TerrenumRegio* regio,
+                               s32  cella_x,
+                               s32  cella_z,
+                            Castra* castra)
 {
     CastraQuaesitio q;
        CastraExitus exitus;
@@ -437,12 +437,12 @@ castra_mores_ordinarii (vacuum)
 
 vacuum
 castra_mores_ponere (
-            CastraIndex* index,
+             CastraIndex* index,
     constans CastraMores* mores)
 {
     i64 semen = index->semen;
 
-    si (   index->mores.pars == mores->pars
+    si (   index->mores.pars  == mores->pars
         && index->mores.prata == mores->prata)
     {
         redde;
@@ -457,8 +457,8 @@ castra_indicem_incipere (
             i64  semen)
 {
     memset(index, ZEPHYRUM, magnitudo(*index));
-    index->semen  = semen;
-    index->mores  = castra_mores_ordinarii();
+    index->semen = semen;
+    index->mores = castra_mores_ordinarii();
 }
 
 b32

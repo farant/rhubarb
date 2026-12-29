@@ -21,7 +21,7 @@ probare_loca (
     TerrenumRegio regio = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
            Castra castra;
            Castra iterum;
-      CastraMores mores       = castra_mores_ordinarii();
+      CastraMores mores        = castra_mores_ordinarii();
               i32 generum[IV]  = { 0, 0, 0, 0 };
               i32 numerus      = ZEPHYRUM;
               i32 mala         = ZEPHYRUM;
