@@ -10,11 +10,12 @@
 #include <string.h>
 
 #define COLLECTIO           "assets__harena"
-/* post personas: spora, gigas, saxum eius, comites, mercator */
+/* post personas: spora, gigas, saxum eius, trux, comites, mercator */
 #define SPORAE_STATUA       PERSONAE_LUDI
 #define GIGANTIS_STATUA     (PERSONAE_LUDI + I)
 #define SAXI_STATUA         (PERSONAE_LUDI + II)
-#define COMITUM_STATUAE     (PERSONAE_LUDI + III)
+#define TRUCIS_STATUA       (PERSONAE_LUDI + III)
+#define COMITUM_STATUAE     (PERSONAE_LUDI + IV)
 #define MERCATORIS_STATUA   (COMITUM_STATUAE + ASSECLAE_FORMAE)
 #define STATUAE             (MERCATORIS_STATUA + I)
 
@@ -22,10 +23,11 @@ interior constans character*
 _statuae_via (
     i32 k)
 {
-    /* ordine: SPORAE_STATUA, GIGANTIS_STATUA, SAXI_STATUA */
+    /* ordine: SPORAE_STATUA, GIGANTIS_STATUA, SAXI_STATUA,
+     * TRUCIS_STATUA */
     hic_manens constans character* constans ALIAE[] = {
         "statuae/sporeling.glb", "statuae/mossy-golem.glb",
-        "statuae/golem-boulder.glb"
+        "statuae/golem-boulder.glb", "statuae/troll.glb"
     };
 
     si (k < PERSONAE_LUDI)
@@ -107,7 +109,8 @@ harena_apparatum_struere (
         redde a->pictura != NIHIL;
     }
     a->gigantis = harena_gigas_pictura_creare(piscina,
-        &statuae[GIGANTIS_STATUA], &statuae[SAXI_STATUA]);
+        &statuae[GIGANTIS_STATUA], &statuae[SAXI_STATUA],
+        &statuae[TRUCIS_STATUA]);
     si (!a->gigantis)
     {
         redde FALSUM;
