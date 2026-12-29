@@ -28,3 +28,8 @@ Fran approved the look on 2026-12-28. The dungeon now draws with these pieces
 floors cellars. Solid rock is drawn 1.25 high although its box is 6, so that
 players behind it stay visible. The dungeon keeps its own chest and barrel,
 because those open and burn.
+
+First test run (by the dungeon thread, Windows): a platform one quarter high
+reached 0.2532 instead of 0.25. The side ring at 90 % of the height has noise of
+0.07, which on a low platform is more than the 10 % left above it. The ring is
+now kept 0.02 below the top.
