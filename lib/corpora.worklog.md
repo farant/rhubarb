@@ -207,3 +207,58 @@ looking 2 % in favour of the old one that was not there. Compare more than
 two builds, one of them a harmless change, before believing 2 %. And check
 that the new program was really built: a failed build leaves the old one in
 place, which compares very well with itself.
+
+## 2026-12-29: joints, stage 2 (limits, springs, motors)
+
+`corpora_articulum_regere` sets limits, a spring and a motor of one joint
+(CorporaArticulusRegimen). They act on what the joint leaves free, one
+number: angle, travel, length, or for the ball its twist; the ball also has
+a cone.
+
+- Records are a second table beside the joints (`CorporaRegimen`). It enters
+  the hash only once a regimen was ever set, so worlds with plain joints
+  keep their hash. It is always part of a saved state when joints are
+  prepared: such saves are longer than in stage 1.
+- Angles use the kit's own arc tangent of the relative rotation, and a
+  count of whole turns. A sine/cosine test would be exact but cannot tell
+  190 degrees from -170. The count assumes less than half a turn per
+  substep (over 700 rad/s) and starts when the first regimen is set.
+- A push row carries the REACTION of the locked directions with it
+  (`Ordo.reactio`, found by a unit push on resting copies of the bodies).
+  Two reasons. The spring needs the real inertia: a door hinged at its edge
+  has four times that about its own middle. And with that larger mass but
+  without the reaction the solver over-corrects: at 10:1 a stiff spring
+  threw the bodies apart.
+- Locked directions first, pushes after them. In the other order a body that
+  came back from outside its limit kept 0.5 rad/s and drifted away.
+- Return from outside a limit is a correction without speed (4 rad/s for
+  angles, `velocitas_expellendi` for lengths), so to the sleep rule it looks
+  like rest. The joint keeps its bodies awake while it makes progress. The
+  same for slow motors and slow springs.
+- At a limit the motor aims at the limit, not past it, and outside it does
+  not resist the return. Otherwise motor and limit press against each other
+  and the motor reports its greatest force.
+- A limit still ahead is met with exactly the speed that reaches it in this
+  substep, so there is no bounce and no overshoot at 45 rad/s. In the cone
+  hard sideways knocks pass it by 0.011 rad for a moment (the direction
+  turns within a substep).
+- Springs are implicit: stable for 0.001 to 1000 Hz and damping 0 to 100,
+  weights 1:10 either way. Measured with
+  damping 0: the frequency is right within 0.2 % up to 5 Hz, 3 % low at 10,
+  7 % at 20, 25 % at 40. The step adds damping of its own, a ratio of about
+  0.012 times the frequency: at 1 Hz a swing keeps 93 % of the one before,
+  at 5 Hz 68 %.
+
+Known, not done: ball joints have no motor, so a hanging lantern still
+swings on; twist is undefined when the ball is turned over by nearly 180
+degrees, there its limit does nothing.
+
+Test lesson: the first pinned hash held with gcc and MSVC and failed with
+clang. The scene called `sors_f32` twice inside one argument list, and C
+leaves the order of arguments to the compiler. Draw random numbers one per
+statement in anything that is hashed.
+
+35 planted faults, all caught by probatio_corpora_regimen. Four escaped at
+first: two were code that did nothing (removed: a stiffness cap and an
+initial angle), two got scenes (impulses of a removed spring, clearing a
+world).

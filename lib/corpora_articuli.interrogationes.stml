@@ -36,4 +36,34 @@
       lib/corpora.worklog.md.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I limit a gate, close a door by itself, or drive a lift or a wheel?
+    <responsum symbolum="corpora_articulum_regere CorporaArticulusRegimen" via="tools/corpora_specimen.c">Fill a
+      CorporaArticulusRegimen (all zero is a free joint) and call
+      corpora_articulum_regere, at any time between steps. Limits:
+      cum_finibus, imum, summum. Self-closing door: frequentia 0.4,
+      tarditas 1, petitum 0. Wheel or lift: velocitas and
+      vis_impulsoris. Rope: INTERVALLUM with imum 0 and summum its
+      length. Lantern: GLOBUS with cum_axe and conus. To see them:
+      bin/corpora_specimen -scaena regimen -oculus 0.35 0.25 17 -series
+      build/regimen.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does my gate swing for ever and never sleep?
+    <responsum symbolum="CorporaArticulusRegimen">Joints have no friction
+      of their own. Give a hinge or slider a motor with velocitas 0 and
+      a small vis_impulsoris: that is friction. Ball joints have no
+      motor yet.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why did a limit, spring or motor break my joint?
+    <responsum symbolum="corpora_rupturae">Their force counts: the joint
+      breaks by the vector sum of everything it does in a step. On a
+      hinge or ball they add torque (momentum_maximum), on a slider or
+      distance force (vis_maxima). A gate slammed into its limit gives a
+      large torque for one step.</responsum>
+  </interrogatio>
+
 </interrogationes>

@@ -10,6 +10,12 @@
  * efficacis ZEPHYRUM est; ergo genera omnia eadem via solvuntur, et
  * solum _geometria ea distinguit. Error ut elastro duro corrigitur,
  * deinde remissio sine errore, ut tactus.
+ *
+ * REGIMEN (fines, elastrum, impulsor) ordines singulos addit, secundum
+ * directionem quam articulus liberam relinquit. Moles eorum responsum
+ * est quod restat postquam aequationes durae iterum satisfactae sunt:
+ * ergo porta circa cardinem in margine totam inertiam suam habet et
+ * frequentia elastri vera est.
  */
 
 #ifndef CORPORA_ARTICULI_SOLUTOR_INTERNA_H
@@ -27,10 +33,12 @@ nomen structura ArticulusSolutus ArticulusSolutus;
 nomen structura {
             ArticulusSolutus* articuli;
     CorporaArticulusImpulsus* exitus;
+              CorporaRegimen* regimina_exitus;
                          i32  numerus;
                       Lentor  lentor;
                          f32  h;
                          f32  tempus;    /* gradus */
+                         f32  velocitas_expellendi;
 } ArticuliOpus;
 
 memoriae_index
