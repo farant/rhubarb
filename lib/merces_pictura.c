@@ -49,6 +49,7 @@ _formas_struere (
     StatuaStructor* s;
                s32  a;
                s32  b;
+               s32  d;
                i32  k;
 
     /* crystallus: turris angusta facetis */
@@ -132,6 +133,30 @@ _formas_struere (
             0.14f, 0.16f));
     }
     si (!forma_locanda_finire(piscina, s, &p->formae[PECULIUM_CALCEI]))
+    {
+        redde FALSUM;
+    }
+
+    /* fauces: foramen nigrum, ora saxea, dentes */
+    s = statua_structor_creare(piscina);
+    a = _color(s, 16.0f, 8.0f, 28.0f);
+    b = _color(s, 146.0f, 96.0f, 196.0f);
+    d = _color(s, 250.0f, 246.0f, 232.0f);
+    _gleba(s, a, 0.0f, 0.1f, 0.0f, 0.3f, 0.05f);
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        f32 angulus = 0.62831853f * (f32)k;
+        f32 u       = (f32)sin((f64)angulus);
+        f32 v       = (f32)cos((f64)angulus);
+
+        _gleba(s, b, 0.35f * u, 0.1f, 0.35f * v, 0.12f, 0.1f);
+        si (k % II == ZEPHYRUM)
+        {
+            statua_structor_capsa(s, d, _v(0.24f * u, 0.12f,
+                0.24f * v), _v(0.07f, 0.13f, 0.07f));
+        }
+    }
+    si (!forma_locanda_finire(piscina, s, &p->formae[PECULIUM_FAUCES]))
     {
         redde FALSUM;
     }

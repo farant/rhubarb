@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2377 questions in 619 units · quomodo 1320 · cur 323 · quid 333 · possumne 400 · quando 1</p>
+<p class="nota">2379 questions in 623 units · quomodo 1322 · cur 322 · quid 334 · possumne 400 · quando 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -248,6 +248,8 @@
 <li><a href="#harena_carrus_pictura">harena_carrus_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_descensus">harena_descensus</a> <span class="nota">2</span></li>
 <li><a href="#harena_dolia">harena_dolia</a> <span class="nota">3</span></li>
+<li><a href="#harena_fauces">harena_fauces</a> <span class="nota">3</span></li>
+<li><a href="#harena_fauces_pictura">harena_fauces_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_fenestra">harena_fenestra</a> <span class="nota">1</span></li>
 <li><a href="#harena_hypogeum">harena_hypogeum</a> <span class="nota">5</span></li>
 <li><a href="#harena_hypogeum_pictura">harena_hypogeum_pictura</a> <span class="nota">2</span></li>
@@ -3512,6 +3514,24 @@
 <div class="responsum">The floor has no bodies: harena_hypogeum_dolia_dare was not called after harena_hypogeum_incipere, or it returned FALSUM. Barrels then only stand in the way.<br><span class="nota">symbolum <code>harena_hypogeum_dolia_dare</code></span></div></li>
 <li id="harena_dolia-3"><span class="status">quid</span>does a barrel pushed by a blast still block the way?
 <div class="responsum">Yes, where it now lies: its box and the free cells around it follow. It can still be lit and blown up.<br><span class="nota">symbolum <code>HarenaDolium</code> <code>harena_dolia_gradi</code></span></div></li>
+</ol>
+
+<h2 id="harena_fauces">harena_fauces</h2>
+<p class="nota"><a href="../include/harena_fauces.h"><code>include/harena_fauces.h</code></a> · <a href="../lib/harena_fauces.interrogationes.stml"><code>lib/harena_fauces.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_fauces-1"><span class="status">quomodo</span>how does a player on a dungeon floor become a hole?
+<div class="responsum">Set HarenaDescensusMores.fauces to the settings, peculium.res[PECULIUM_FAUCES] to the uses per floor and player, and petunt[k] from the button in every step. harena_descensus calls harena_fauces_ante and harena_fauces_post around the step of the floor. To try it: bin/harena -hypogeum -fauces 9, then H or a press on the left stick.<br><span class="nota">symbolum <code>harena_fauces_ante</code> <code>harena_fauces_post</code> <code>HarenaFauces</code> · via <a href="../tools/harena.c"><code>tools/harena.c</code></a></span></div></li>
+<li id="harena_fauces-2"><span class="status">cur</span>why does the hole refuse to open or stop at a place on the floor?
+<div class="responsum">Its circle never touches a wall, a tall thing, a gap or stairs, and it never enters a shrine or a camp, so nothing sacred can be swallowed and the player can always climb out where it is. It shrinks to pass a doorway. A refusal costs no use; negatum tells it.<br><span class="nota">symbolum <code>harena_fauces_licet</code></span></div></li>
+<li id="harena_fauces-3"><span class="status">quid</span>what happens when the second player asks while the first is a hole?
+<div class="responsum">Nothing: one hole per world. The request is refused, no use is taken, and it works again once the first hole has closed.<br><span class="nota">symbolum <code>harena_fauces_lusor</code></span></div></li>
+</ol>
+
+<h2 id="harena_fauces_pictura">harena_fauces_pictura</h2>
+<p class="nota"><a href="../include/harena_fauces_pictura.h"><code>include/harena_fauces_pictura.h</code></a> · <a href="../lib/harena_fauces_pictura.interrogationes.stml"><code>lib/harena_fauces_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_fauces_pictura-1"><span class="status">quomodo</span>how is the player who became a hole drawn on a dungeon floor?
+<div class="responsum">After each step harena_fauces_picturam_gradui hides that player and keeps the last two places; in each frame harena_fauces_picturam_ponere opens the floor between them and harena_fauces_locare draws the shaft. harena_descensus_pictura does all three.<br><span class="nota">symbolum <code>harena_fauces_picturam_gradui</code> <code>harena_fauces_picturam_ponere</code> <code>harena_fauces_locare</code></span></div></li>
 </ol>
 
 <h2 id="harena_fenestra">harena_fenestra</h2>

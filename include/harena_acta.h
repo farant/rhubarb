@@ -4,7 +4,8 @@
  * actiones "ictus_ii" "saltus_ii" "fuga_ii"; acta unius sine eis.
  * Iactus (iactus.h): axes quattuor ultimi (directio, pars portatae;
  * primi, secundi), actiones "iactus" "iactus_ii"; acta sine iactu sine
- * eis scribuntur, et vetera adhuc leguntur.
+ * eis scribuntur, et vetera adhuc leguntur. Fauces (harena_fauces.h):
+ * actiones "fauces" "fauces_ii", eodem modo voluntariae.
  *
  * Voluntas inscripta eadem ad bitum redit, ergo pugna quoque.
  */
@@ -39,19 +40,23 @@ harena_acta_scribere (
     constans ActaLudi* acta,
               Piscina* piscina);
 
-/* ut acta_ludi_addere. Uterque: PUGNA_ATHLETAE; @iactus NIHIL licet */
+/* ut acta_ludi_addere. Uterque: PUGNA_ATHLETAE; @iactus, @fauces
+ * (petitiones) NIHIL licent */
 b32
 harena_acta_addere (
                    ActaLudi* acta,
      constans PugnaVoluntas* voluntates,
-    constans IactusVoluntas* iactus);
+    constans IactusVoluntas* iactus,
+               constans b32* fauces);
 
-/* ut acta_ludi_proxima. Uterque: PUGNA_ATHLETAE; @iactus NIHIL licet */
+/* ut acta_ludi_proxima. Uterque: PUGNA_ATHLETAE; @iactus, @fauces
+ * (petitiones) NIHIL licent */
 b32
 harena_acta_proxima (
           ActaLudi* acta,
      PugnaVoluntas* voluntates,
-    IactusVoluntas* iactus);
+    IactusVoluntas* iactus,
+               b32* fauces);
 
 /* directiones ad centesimas, quales in actis servantur */
 PugnaVoluntas

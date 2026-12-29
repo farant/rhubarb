@@ -151,6 +151,7 @@ structura HarenaPictura {
                   b32  a_latere;
 HarenaOculusLateralis  oculus_lateralis;
                   b32  athletae_celantur;
+                  b32  celati[PUGNA_ATHLETAE];
                   f32  fauces[III];          /* x, z, radius */
 };
 
@@ -915,6 +916,15 @@ harena_picturam_athletas_celare (
 }
 
 vacuum
+harena_picturam_athletam_celare (
+    HarenaPictura* p,
+              i32  athleta,
+              b32  celatur)
+{
+    p->celati[athleta] = celatur;
+}
+
+vacuum
 harena_picturam_fauces_ponere (
     HarenaPictura* p,
               f32  x,
@@ -1603,8 +1613,9 @@ _athletas_locare (
         /* tutus: micat; percussus: albus */
         alba = mores->candor && a->actus == PUGNA_LAESUS
             && (a->gelu > 0.0f || a->tempus < 0.05f);
-        si (   a->tutum > 0.0f && a->actus != PUGNA_LAESUS
-            && a->actus != PUGNA_IACET && pugna->passus % VIII < III)
+        si (   p->celati[k] || (a->tutum > 0.0f
+            && a->actus != PUGNA_LAESUS && a->actus != PUGNA_IACET
+            && pugna->passus % VIII < III))
         {
             perge;
         }

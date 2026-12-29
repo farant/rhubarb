@@ -12,6 +12,7 @@
 /* iactus post utrumque */
 #define AXES_IACTUS      IV
 #define ACTIONES_IACTUS  VI
+#define ACTIONES_FAUCES  VIII
 
 hic_manens constans character* constans TITULI[] = {
     "ictus", "saltus", "fuga", NIHIL
@@ -23,17 +24,23 @@ hic_manens constans character* constans TITULI_IACTUS[] = {
     "ictus", "saltus", "fuga", "ictus_ii", "saltus_ii", "fuga_ii",
     "iactus", "iactus_ii", NIHIL
 };
+hic_manens constans character* constans TITULI_FAUCES[] = {
+    "ictus", "saltus", "fuga", "ictus_ii", "saltus_ii", "fuga_ii",
+    "iactus", "iactus_ii", "fauces", "fauces_ii", NIHIL
+};
 hic_manens constans ActaLudiForma FORMA         = { II, TITULI };
 hic_manens constans ActaLudiForma FORMA_DUORUM  = { IV, TITULI_DUORUM };
 hic_manens constans ActaLudiForma FORMA_IACTUS  = { VIII,
     TITULI_IACTUS };
+hic_manens constans ActaLudiForma FORMA_FAUCES  = { VIII,
+    TITULI_FAUCES };
 
 b32
 harena_acta_creare (
     ActaLudi* acta,
      Piscina* piscina)
 {
-    redde acta_ludi_creare(acta, &FORMA_IACTUS, ACTA_MAXIMA, piscina);
+    redde acta_ludi_creare(acta, &FORMA_FAUCES, ACTA_MAXIMA, piscina);
 }
 
 b32
@@ -49,6 +56,8 @@ harena_acta_legere (
         || (acta_ludi_creare(acta, &FORMA_DUORUM, ACTA_MAXIMA, piscina)
             && acta_ludi_legere(acta, textus, &linea))
         || (acta_ludi_creare(acta, &FORMA_IACTUS, ACTA_MAXIMA, piscina)
+            && acta_ludi_legere(acta, textus, &linea))
+        || (acta_ludi_creare(acta, &FORMA_FAUCES, ACTA_MAXIMA, piscina)
             && acta_ludi_legere(acta, textus, &linea));
 }
 
@@ -69,14 +78,19 @@ harena_acta_scribere (
         {
             perge;
         }
+        si (v->actiones >> ACTIONES_FAUCES)
+        {
+            hic.forma = FORMA_FAUCES;
+            frange;
+        }
         si (   v->axes[IV] || v->axes[V] || v->axes[VI] || v->axes[VII]
             || v->actiones >> ACTIONES_IACTUS)
         {
             hic.forma = FORMA_IACTUS;
-            frange;
+            perge;
         }
-        si (   v->axes[II] || v->axes[III]
-            || v->actiones >> ACTIONES)
+        si (   hic.forma.axium == FORMA.axium && (v->axes[II]
+            || v->axes[III] || v->actiones >> ACTIONES))
         {
             hic.forma = FORMA_DUORUM;
         }
@@ -106,7 +120,8 @@ b32
 harena_acta_addere (
                    ActaLudi* acta,
      constans PugnaVoluntas* voluntates,
-    constans IactusVoluntas* iactus)
+    constans IactusVoluntas* iactus,
+               constans b32* fauces)
 {
     ActaLudiVoluntas v;
                  i32 k;
@@ -131,6 +146,10 @@ harena_acta_addere (
             v.actiones |= iactus[k].iacit
                 ? (i32)I << (ACTIONES_IACTUS + k) : ZEPHYRUM;
         }
+        si (fauces && fauces[k])
+        {
+            v.actiones |= (i32)I << (ACTIONES_FAUCES + k);
+        }
     }
     redde acta_ludi_addere(acta, &v);
 }
@@ -139,7 +158,8 @@ b32
 harena_acta_proxima (
           ActaLudi* acta,
      PugnaVoluntas* voluntates,
-    IactusVoluntas* iactus)
+    IactusVoluntas* iactus,
+               b32* fauces)
 {
     ActaLudiVoluntas v;
                  b32 adest;
@@ -165,6 +185,11 @@ harena_acta_proxima (
                 / 100.0f;
             iactus[k].iacit  = ((v.actiones >> (ACTIONES_IACTUS + k))
                 & I) != ZEPHYRUM;
+        }
+        si (fauces)
+        {
+            fauces[k] = ((v.actiones >> (ACTIONES_FAUCES + k)) & I)
+                != ZEPHYRUM;
         }
     }
     redde adest;

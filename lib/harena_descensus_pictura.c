@@ -25,12 +25,14 @@ harena_descensus_picturam_creare (
     p->mercium      = harena_merces_pictura_creare(piscina);
     p->iactuum      = harena_iactus_pictura_creare(piscina);
     p->elementorum  = harena_elementa_pictura_creare(piscina);
+    p->faucium      = harena_fauces_pictura_creare(piscina);
     p->saltus       = harena_saltus_pictura_creare(piscina);
     p->carrus       = harena_carrus_pictura_creare(piscina);
     p->vorago       = harena_vorago_pictura_creare(piscina);
     p->bellum       = harena_bellum_pictura_creare(piscina);
     redde pictura && gigantis && p->hypogei && p->mercium && p->saltus
-        && p->carrus && p->vorago && p->bellum && p->iactuum && p->elementorum;
+        && p->carrus && p->vorago && p->bellum && p->iactuum
+        && p->elementorum && p->faucium;
 }
 
 /* solum et, si adest, gigas eius */
@@ -44,6 +46,7 @@ _locare (
    constans HarenaHypogeum* h = &p->descensus->hypogeum;
 
     harena_hypogeum_locare(p->hypogei, index, mundi);
+    harena_fauces_locare(p->faucium, index);
     harena_merces_locare(p->mercium, &p->descensus->merces, h, index,
         mundi);
     harena_iactus_locare(p->iactuum, &p->descensus->iactus, index,
@@ -135,6 +138,7 @@ harena_descensus_picturam_locare (
     harena_gigas_picturam_dimittere(p->gigantis, p->pictura);
     harena_picturam_athletas_celare(p->pictura, d->in_voragine);
     harena_picturam_fauces_ponere(p->pictura, 0.0f, 0.0f, 0.0f);
+    harena_fauces_picturam_vacare(p->faucium, p->pictura);
     p->pugna = NIHIL;             /* loci prioris */
     si (d->in_bello)
     {
@@ -226,6 +230,8 @@ harena_descensus_picturam_gradui (
     {
         harena_hypogeum_picturam_gradui(p->hypogei,
             &p->descensus->hypogeum);
+        harena_fauces_picturam_gradui(p->faucium,
+            p->descensus->fauces, p->pictura);
     }
     harena_iactus_picturam_gradui(&p->descensus->iactus, p->pictura);
     harena_elementa_picturam_gradui(p->elementorum,
@@ -330,6 +336,14 @@ harena_descensus_sonare (
     {
         harena_sonum_rei(sonus, HARENA_SONUS_NEGAT);
     }
+    si (d->fauces->modo > ZEPHYRUM)
+    {
+        harena_sonum_rei(sonus, HARENA_SONUS_VORAT_MAGNUM);
+    }
+    si (d->fauces->negatum)
+    {
+        harena_sonum_rei(sonus, HARENA_SONUS_NEGAT);
+    }
     si (d->in_bello)
     {
         harena_bellum_sonare(d->bellum, sonus);
@@ -415,6 +429,10 @@ harena_descensus_oculus (
         harena_picturam_a_latere(p->pictura, &oculus);
         harena_vorago_foramen_visum(p->vorago, &x, &z, &radius);
         harena_picturam_fauces_ponere(p->pictura, x, z, radius);
+    }
+    si (!harena_descensus_extra_hypogeum(p->descensus))
+    {
+        harena_fauces_picturam_ponere(p->faucium, p->pictura, pars);
     }
 }
 

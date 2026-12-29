@@ -435,6 +435,19 @@ _sectio_victi (
     l.h.gigas_victus      = VERUM;
     _gradus(&l, _quies(), V);
     CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_GIGAS], I);
+    CREDO_AEQUALIS_S32(l.merces.peculium.res[PECULIUM_FAUCES],
+        ZEPHYRUM);
+
+    CREDO_GRADUS("dominus victus fauces relinquit, semel");
+    l.mores.faucium                           = C;
+    l.mores.peculium.maxima[PECULIUM_FAUCES]  = II;
+    l.merces.gigas                            = FALSUM;
+    _gradus(&l, _quies(), V);
+    CREDO_AEQUALIS_S32(l.merces.peculium.res[PECULIUM_FAUCES], (s32)I);
+    CREDO_VERUM(l.merces.nuntii_tempus > 0.0f
+        && l.merces.res == PECULIUM_FAUCES);
+    l.mores.faucium                     = ZEPHYRUM;
+    l.merces.victi[ARTES_VICTUS_GIGAS]  = I;
 
     l.merces.gigas         = FALSUM;
     l.h.gigantis           = &gigantis;

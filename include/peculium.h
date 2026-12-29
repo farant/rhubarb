@@ -44,6 +44,8 @@ nomen enumeratio {
     PECULIUM_SPINA,                  /* formae: asseclae.h */
     PECULIUM_BOLETUS,
     PECULIUM_FLOS,
+    PECULIUM_FAUCES,                 /* quotiens per solum lusor quisque
+                                      * fauces fieri possit */
     PECULIUM_REMEDIUM,               /* statim sanat, non servatur */
     PECULIUM_RES
 } PeculiumRes;
@@ -107,6 +109,14 @@ peculium_emere (
     constans PeculiumMores* mores,
                    Taberna* taberna,
                        i32  index);
+
+/* res gratis inventa (dominus victus, cista). FALSUM: summa iam
+ * habetur aut res non servatur; nihil mutatum */
+b32
+peculium_invenire (
+                  Peculium* peculium,
+    constans PeculiumMores* mores,
+               PeculiumRes  res);
 
 /* omnes ceciderunt: res manent, nummorum pars perit. Redde amissos */
 s32
