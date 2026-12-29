@@ -14,9 +14,10 @@
  *
  * USUS:
  *   dolia = harena_dolia_creare(piscina);
- *   solo novo: harena_dolia_struere(dolia, capsae, capsarum, series, n);
- *   quoque gradu: numerus = harena_dolia_gradi(dolia, series, n, capsae,
- *       radius, catena, &pugna);
+ *   solo novo: harena_dolia_struere(dolia, capsae, capsarum, series,
+ *       numerus);
+ *   quoque gradu: quot = harena_dolia_gradi(dolia, series, numerus,
+ *       capsae, radius, catena, &pugna);
  *     harena_dolia_explosio(dolia, k) ... harena_dolia_tactus(dolia, j)
  */
 #ifndef HARENA_DOLIA_H

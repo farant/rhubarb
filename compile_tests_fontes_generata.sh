@@ -302,6 +302,7 @@ declare -a SOURCE_FILES=(
     "lib/harena_carrus_campus.c"
     "lib/harena_conclave.c"
     "lib/harena_descensus.c"
+    "lib/harena_dolia.c"
     "lib/harena_elementa.c"
     "lib/harena_fenestra.c"
     "lib/harena_hypogeum.c"

@@ -896,7 +896,7 @@ _sectio_dolia (
            Piscina* piscina  = piscina_generare_dynamicum("dolia",
                M * CCLVI);
        HarenaDolia* corpora  = harena_dolia_creare(piscina);
-      PugnaAthleta* a = &l.p.athletae[ZEPHYRUM];
+      PugnaAthleta* a        = &l.p.athletae[ZEPHYRUM];
       HarenaDolium* d;
      PugnaVoluntas  ferit = _quies();
     ExplosioTactus  tacti[EXPLOSIO_TACTI];
@@ -986,11 +986,11 @@ _regulam_priorem_conferre (
 
     per (j = ZEPHYRUM; j < l->h.doliorum; j++)
     {
-         ExplosioTactus tacti[EXPLOSIO_TACTI];
-         ExplosioTactus boni[EXPLOSIO_TACTI];
-          HarenaDolium* d = &l->h.dolia[j];
-                    i32 numerus;
-                    i32 bonorum = ZEPHYRUM;
+         ExplosioTactus  tacti[EXPLOSIO_TACTI];
+         ExplosioTactus  boni[EXPLOSIO_TACTI];
+           HarenaDolium* d = &l->h.dolia[j];
+                    i32  numerus;
+                    i32  bonorum = ZEPHYRUM;
 
         si (l->h.solum.cubicula[d->cubiculum].forma >= HYPOGEUM_PULPITA)
         {
@@ -1037,7 +1037,7 @@ _regulam_priorem_conferre (
             prava++;
             perge;
         }
-        numerus    = harena_dolia_explosio(corpora, ZEPHYRUM)->tactorum;
+        numerus   = harena_dolia_explosio(corpora, ZEPHYRUM)->tactorum;
         *collata  += bonorum;
         si (numerus != bonorum)
         {
@@ -1050,8 +1050,8 @@ _regulam_priorem_conferre (
                 harena_dolia_explosio(corpora, ZEPHYRUM)->primus + k);
 
             si (   t->athleta != boni[k].athleta
-                || t->index != boni[k].index
-                || t->ad_x  != boni[k].ad_x || t->ad_z != boni[k].ad_z
+                || t->index   != boni[k].index
+                || t->ad_x    != boni[k].ad_x || t->ad_z != boni[k].ad_z
                 || fabs((f64)(t->vis - boni[k].vis)) > 0.001)
             {
                 prava++;
@@ -1087,9 +1087,11 @@ _sectio_dolia_mota (
     per (semen = I; semen <= SOLA; semen++)
     {
         (vacuum)_incipere(&l, semen);
-        prava += _regulam_priorem_conferre(&l, corpora, &sors, &collata);
+        prava += _regulam_priorem_conferre(&l, corpora, &sors,
+            &collata);
     }
-    imprimere("tactus collati: %u, discrepantiae: %u\n", collata, prava);
+    imprimere("tactus collati: %u, discrepantiae: %u\n", collata,
+        prava);
     CREDO_MAIOR_I32(collata, D);
     /* radius nunc ad latus proximum tendit, non ad medium: iuxta
      * columnas et angulos murorum discrepant, alibi non */
@@ -1142,7 +1144,7 @@ _sectio_dolia_mota (
             }
             manent++;
             prava += q->minimum[COLLISIO_X] != d->x - 0.5f
-                || q->maximum[COLLISIO_Z]   != d->z + 0.5f;
+                || q->maximum[COLLISIO_Z] != d->z + 0.5f;
             harena_hypogeum_dolia_accendere(&l.h, &l.p, &l.incolarum,
                 d->x, d->z, 0.1f);
             prava += d->status != HARENA_DOLIUM_ARDET;
@@ -1182,7 +1184,8 @@ _sectio_gigas (
         &l.incolarum));
     _gradus(&l, _quies(), CC);
     CREDO_VERUM(l.h.gigantes.singuli[ZEPHYRUM].adest);
-    CREDO_AEQUALIS_S32((s32)l.h.gigantes.singuli[ZEPHYRUM].actus, (s32)GIGAS_DORMIT);
+    CREDO_AEQUALIS_S32((s32)l.h.gigantes.singuli[ZEPHYRUM].actus,
+        (s32)GIGAS_DORMIT);
     /* fines undarum: tota aula, ubicumque in hypogeo est, nec ultra */
     per (k = ZEPHYRUM; (s32)k < l.h.solum.cubiculorum; k++)
     {
@@ -1190,13 +1193,15 @@ _sectio_gigas (
         f32 m_z;
 
         harena_hypogeum_medium(&l.h, (s32)k, &m_x, &m_z);
-        CREDO_AEQUALIS_I32((i32)gigas_intra_fines(&l.h.gigantes.singuli[ZEPHYRUM], m_x, m_z),
+        CREDO_AEQUALIS_I32((i32)gigas_intra_fines(&l.h.gigantes.singuli[ZEPHYRUM],
+            m_x, m_z),
             (i32)((s32)k == l.h.solum.arena
             || (s32)k == l.h.solum.trochlea));
     }
     CREDO_AEQUALIS_S32(harena_hypogeum_cubiculum(&l.h,
         l.p.creaturae[l.h.gigantes.singuli[ZEPHYRUM].index].x,
-        l.p.creaturae[l.h.gigantes.singuli[ZEPHYRUM].index].z, 0.0f), l.h.solum.arena);
+        l.p.creaturae[l.h.gigantes.singuli[ZEPHYRUM].index].z, 0.0f),
+        l.h.solum.arena);
 
     CREDO_GRADUS("lusor intrat: surgit; trochlea clausa est");
     harena_hypogeum_medium(&l.h, l.h.solum.trochlea, &x, &z);
@@ -1212,7 +1217,8 @@ _sectio_gigas (
     CREDO_VERUM(l.h.gigantes.singuli[ZEPHYRUM].actus != GIGAS_DORMIT);
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
     {
-        CREDO_VERUM(!l.p.creaturae[k].adest || k == l.h.gigantes.singuli[ZEPHYRUM].index
+        CREDO_VERUM(!l.p.creaturae[k].adest
+            || k == l.h.gigantes.singuli[ZEPHYRUM].index
             || !(harena_hypogeum_cubiculum(&l.h, l.p.creaturae[k].x,
                 l.p.creaturae[k].z, 0.0f) == l.h.solum.arena));
     }
@@ -1227,13 +1233,16 @@ _sectio_gigas (
         }
         _gradus(&l, _quies(), I);
     }
-    CREDO_AEQUALIS_S32((s32)l.h.gigantes.singuli[ZEPHYRUM].actus, (s32)GIGAS_DORMIT);
+    CREDO_AEQUALIS_S32((s32)l.h.gigantes.singuli[ZEPHYRUM].actus,
+        (s32)GIGAS_DORMIT);
     CREDO_VERUM(harena_hypogeum_cubiculum(&l.h,
         l.p.creaturae[l.h.gigantes.singuli[ZEPHYRUM].index].x,
-        l.p.creaturae[l.h.gigantes.singuli[ZEPHYRUM].index].z, 0.0f) == l.h.solum.arena
+        l.p.creaturae[l.h.gigantes.singuli[ZEPHYRUM].index].z, 0.0f)
+            == l.h.solum.arena
         || harena_hypogeum_cubiculum(&l.h,
         l.p.creaturae[l.h.gigantes.singuli[ZEPHYRUM].index].x,
-        l.p.creaturae[l.h.gigantes.singuli[ZEPHYRUM].index].z, 0.0f) == l.h.solum.trochlea);
+        l.p.creaturae[l.h.gigantes.singuli[ZEPHYRUM].index].z, 0.0f)
+            == l.h.solum.trochlea);
 
     CREDO_GRADUS("victus: trochlea movetur");
     l.h.gigantes.singuli[ZEPHYRUM].vita = ZEPHYRUM;

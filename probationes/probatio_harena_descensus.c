@@ -7,6 +7,7 @@
 #include "harena_descensus.h"
 #include "piscina.h"
 #include "pugna_mores.h"
+#include <stdio.h>
 #include <string.h>
 
 #define GRADUS_MAXIMI  36000u          /* X minuta */
@@ -479,7 +480,8 @@ interior vacuum
 _sectio_dolia (
     CredoContextus* c)
 {
-     hic_manens i32 signaturae[ITERATIONIS_GRADUS];
+               i32* signaturae   = (i32*)piscina_allocare(_piscina,
+                   ITERATIONIS_GRADUS * magnitudo(i32));
                 i32 explosiones  = ZEPHYRUM;
                 i32 discrepant   = ZEPHYRUM;
                 i32 cursus;
@@ -487,6 +489,7 @@ _sectio_dolia (
                 i32 k;
 
     (vacuum)c;
+    CREDO_NECESSE(signaturae != NIHIL);
     CREDO_GRADUS("dolia: cursus iteratus idem dat");
     per (cursus = ZEPHYRUM; cursus < II; cursus++)
     {

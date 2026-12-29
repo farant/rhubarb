@@ -703,7 +703,7 @@ them; `-hypogeum -solum 9 -cubiculum boss` starts in the hall of a floor.
 | `harena_pictura` | Draws the room, the figures, sparks and dust. | `harena_pictura_pingere(pictura, index, sp, &pugna, &prior, &mores, &visus, personae, pars, latitudo, altitudo)` |
 | `harena_hypogeum` | The rules of walking a generated floor: rooms, key, gate, hoist, stairs, sleeping creatures, and what two players do together. | `harena_hypogeum_incipere(&h, &pugna, &mores, &incolarum, I, semen)` |
 | `explosio` | Whom a blast reaches and how strongly; hurting them is a second call. | `explosio_tangere(&pugna, x, y, z, 3.5f, 1.0f, tacti)` |
-| `harena_dolia` | The barrels of a floor as rigid bodies: fuse, chain, blast, and a pushed barrel that rolls. | `harena_hypogeum_dolia_dare(&h, harena_dolia_creare(piscina))` after `harena_hypogeum_incipere` |
+| `harena_dolia` | The barrels of a floor as rigid bodies: fuse, chain, blast, and a pushed barrel that rolls. | `harena_dolia_creare(piscina)`, once; `harena_hypogeum_dolia_dare` hands it to the floors |
 | `harena_hypogeum_pictura` | Draws a generated floor; walls in front of the player sink. | `harena_picturam_locum_ponere(pictura, harena_hypogeum_locare, hp)` |
 | `harena_saltus` | The rules of a platforming floor: hearts, lanterns to come back to, two players. | `harena_saltus_incipere(&saltus, &pugna, &mores, semen, profunditas, piscina)` |
 | `harena_saltus_campus` | Makes such a floor from a seed and a depth, and proves that it can be finished. | `harena_saltus_campum_generare(semen, profunditas, 0, &campus)` |

@@ -29,8 +29,8 @@
  *
  * DOLIA. Ictus aut impressio dolium accendit; post moram explodit,
  * creaturas laedit (et athletas, si mores volunt), dolia vicina brevi
- * post se accendit et pellit. Muri vim sistunt. Numeri in HypogeumMores.
- * Corpora eorum in HarenaDolia sunt (harena_dolia.h), quae vocans dat;
+ * post se accendit et pellit. Muri vim sistunt. Numeri in
+ * HypogeumMores. Corpora eorum in HarenaDolia sunt (harena_dolia.h), quae vocans dat;
  * sine eis dolia stant, sed non accenduntur.
  *
  * SOLA ALIA. Si alia_per N > 0, solum N-um quodque ab alia_prima (nisi
@@ -120,46 +120,46 @@ nomen structura {
 } HarenaIncola;
 
 nomen structura {
-           Hypogeum solum;
-    HypogeumIncolae incolae;
-       HarenaIncola status[HYPOGEUM_INCOLAE_MAXIMI];
-                i64 semen;
-                s32 descensus;
-                b32 visa[HYPOGEUM_CUBICULA_MAXIMA];
-                s32 cubiculum;    /* lusoris primi; ultimum notum */
-                s32 cubiculum_socii;  /* secundi; NULLUM si abest */
-                f32 levatio;      /* secundae ex quo alter levatur */
-                b32 clavis;       /* capta */
-                b32 porta;        /* aperta */
-                i32 portae_capsa;
-                f32 portae_tempus;    /* secundae ex quo aperta */
-                b32 obstat;       /* ad portam sine clave stat */
-                b32 trochlea;     /* mota: rudera sublata */
-                i32 ruderum_capsa;
-                f32 trochleae_tempus; /* secundae ex quo mota */
-                b32 ruderibus;    /* ad scalam obrutam stat */
-                i32 transitus;    /* gradus descensus residui */
-      CollisioCapsa capsae[HARENA_HYPOGEUM_CAPSAE];
-                i32 capsarum;
-                 i8 cellae[HARENA_HYPOGEUM_CELLAE]; /* I: libera */
-         PugnaTerra terra;
-                f32 tutus[PUGNA_ATHLETAE][III];
-                s32 vita_addita;
-                s32 amuleta;
-                b32 sacellum;     /* iam sanavit */
-                b32 thesaurus;    /* arca aperta */
-                b32 merces;       /* capta */
-                b32 ad_sacellum;  /* ad aram adhuc plenam stat */
-                b32 custodes;     /* ad arcam stat, custodes vivunt */
-      HarenaNuntius nuntius;
-                f32 nuntii_tempus;
-       HarenaDolium dolia[HARENA_HYPOGEUM_DOLIA];
-                i32 doliorum;
-                f32 dolii_radius; /* pictori: quo vis perveniat */
+           Hypogeum  solum;
+    HypogeumIncolae  incolae;
+       HarenaIncola  status[HYPOGEUM_INCOLAE_MAXIMI];
+                i64  semen;
+                s32  descensus;
+                b32  visa[HYPOGEUM_CUBICULA_MAXIMA];
+                s32  cubiculum;    /* lusoris primi; ultimum notum */
+                s32  cubiculum_socii;  /* secundi; NULLUM si abest */
+                f32  levatio;      /* secundae ex quo alter levatur */
+                b32  clavis;       /* capta */
+                b32  porta;        /* aperta */
+                i32  portae_capsa;
+                f32  portae_tempus;    /* secundae ex quo aperta */
+                b32  obstat;       /* ad portam sine clave stat */
+                b32  trochlea;     /* mota: rudera sublata */
+                i32  ruderum_capsa;
+                f32  trochleae_tempus; /* secundae ex quo mota */
+                b32  ruderibus;    /* ad scalam obrutam stat */
+                i32  transitus;    /* gradus descensus residui */
+      CollisioCapsa  capsae[HARENA_HYPOGEUM_CAPSAE];
+                i32  capsarum;
+                 i8  cellae[HARENA_HYPOGEUM_CELLAE]; /* I: libera */
+         PugnaTerra  terra;
+                f32  tutus[PUGNA_ATHLETAE][III];
+                s32  vita_addita;
+                s32  amuleta;
+                b32  sacellum;     /* iam sanavit */
+                b32  thesaurus;    /* arca aperta */
+                b32  merces;       /* capta */
+                b32  ad_sacellum;  /* ad aram adhuc plenam stat */
+                b32  custodes;     /* ad arcam stat, custodes vivunt */
+      HarenaNuntius  nuntius;
+                f32  nuntii_tempus;
+       HarenaDolium  dolia[HARENA_HYPOGEUM_DOLIA];
+                i32  doliorum;
+                f32  dolii_radius; /* pictori: quo vis perveniat */
         HarenaDolia* corpora_doliorum;  /* harena_hypogeum_dolia_dare */
-                i32 alia_per;     /* vocans ponit; 0: numquam */
-                s32 alia_prima;   /* vocans ponit; ab hoc solo */
-                s32 castra;       /* vocans ponit: quot sola ex C
+                i32  alia_per;     /* vocans ponit; 0: numquam */
+                s32  alia_prima;   /* vocans ponit; ab hoc solo */
+                s32  castra;       /* vocans ponit: quot sola ex C
                                    * mercatorem habeant; 0: nullum */
                 b32 exspectat;    /* solum aliud a vocante agitur */
                 /* vocans ponit post incipere; NIHIL: arena incolas

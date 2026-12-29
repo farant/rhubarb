@@ -683,7 +683,8 @@ interior b32
 _dolia_struere (
     HarenaHypogeum* h)
 {
-    si (h->corpora_doliorum && !harena_dolia_struere(h->corpora_doliorum,
+    si (   h->corpora_doliorum
+        && !harena_dolia_struere(h->corpora_doliorum,
         h->capsae, h->capsarum, h->dolia, h->doliorum))
     {
         h->corpora_doliorum = NIHIL;
@@ -900,19 +901,19 @@ _solum_novum (
                     s32  alia_prima  = h->alia_prima;
     constans GigasMores* gigantis    = h->gigantis;
     constans GigasMores* truces      = h->truces;
-           HarenaDolia* corpora     = h->corpora_doliorum;
+            HarenaDolia* corpora     = h->corpora_doliorum;
                     s32  castra      = h->castra;
 
     memset(h, ZEPHYRUM, magnitudo(*h));
-    h->semen        = semen;
-    h->alia_per     = alia_per;
-    h->alia_prima   = alia_prima;
-    h->castra       = castra;
-    h->gigantis     = gigantis;
-    h->truces       = truces;
-    h->corpora_doliorum = corpora;
-    h->vita_addita  = viaticum->vita_addita;
-    h->amuleta      = viaticum->amuleta;
+    h->semen             = semen;
+    h->alia_per          = alia_per;
+    h->alia_prima        = alia_prima;
+    h->castra            = castra;
+    h->gigantis          = gigantis;
+    h->truces            = truces;
+    h->corpora_doliorum  = corpora;
+    h->vita_addita       = viaticum->vita_addita;
+    h->amuleta           = viaticum->amuleta;
     si (!hypogeum_struere((s64)semen, ZEPHYRUM, ZEPHYRUM,
         viaticum->profunditas, &h->solum, NIHIL))
     {
@@ -935,14 +936,14 @@ harena_hypogeum_incipere (
     HarenaViaticum v;
 
     memset(&v, ZEPHYRUM, magnitudo(v));
-    v.profunditas  = I;
-    v.athletarum   = athletarum;
-    h->alia_per    = ZEPHYRUM;
-    h->alia_prima  = ZEPHYRUM;
-    h->castra      = ZEPHYRUM;
-    h->gigantis    = NIHIL;
-    h->truces      = NIHIL;
-    h->corpora_doliorum = NIHIL;
+    v.profunditas        = I;
+    v.athletarum         = athletarum;
+    h->alia_per          = ZEPHYRUM;
+    h->alia_prima        = ZEPHYRUM;
+    h->castra            = ZEPHYRUM;
+    h->gigantis          = NIHIL;
+    h->truces            = NIHIL;
+    h->corpora_doliorum  = NIHIL;
     redde _solum_novum(h, pugna, mores, incolarum, semen, &v);
 }
 
@@ -1153,10 +1154,10 @@ harena_hypogeum_arenae_fines (
         redde FALSUM;
     }
     harena_hypogeum_medium(h, h->solum.arena, &x, &z);
-    *minimum_x  = x - latus;
-    *maximum_x  = x + latus;
-    *minimum_z  = z - latus;
-    *maximum_z  = z + latus;
+    *minimum_x = x - latus;
+    *maximum_x = x + latus;
+    *minimum_z = z - latus;
+    *maximum_z = z + latus;
     per (k = ZEPHYRUM; k < h->solum.cubiculorum; k++)
     {
         si (!_in_aula(h, k))
@@ -1164,10 +1165,10 @@ harena_hypogeum_arenae_fines (
             perge;
         }
         harena_hypogeum_medium(h, k, &x, &z);
-        *minimum_x  = x - latus < *minimum_x ? x - latus : *minimum_x;
-        *maximum_x  = x + latus > *maximum_x ? x + latus : *maximum_x;
-        *minimum_z  = z - latus < *minimum_z ? z - latus : *minimum_z;
-        *maximum_z  = z + latus > *maximum_z ? z + latus : *maximum_z;
+        *minimum_x = x - latus < *minimum_x ? x - latus : *minimum_x;
+        *maximum_x = x + latus > *maximum_x ? x + latus : *maximum_x;
+        *minimum_z = z - latus < *minimum_z ? z - latus : *minimum_z;
+        *maximum_z = z + latus > *maximum_z ? z + latus : *maximum_z;
     }
     redde VERUM;
 }
@@ -1508,7 +1509,7 @@ harena_hypogeum_in_cubiculo (
                             f32  z = (f32)o->z - MEDIUM_Z;
                             s32  intus;
 
-        si (o->amplum || (!_aula_eadem(h, o->a, cubiculum)
+        si (   o->amplum || (!_aula_eadem(h, o->a, cubiculum)
             && !_aula_eadem(h, o->b, cubiculum)))
         {
             perge;
@@ -2156,7 +2157,7 @@ _explodere (
     {
         constans ExplosioTactus* t = harena_dolia_tactus(
             h->corpora_doliorum, e->primus + k);
-                            s32  damnum = t->athleta
+                            s32 damnum = t->athleta
                                 ? n->dolii_damnum_athletae
                                 : n->dolii_damnum;
 
@@ -2221,8 +2222,8 @@ _ignes_curare (
     {
         constans HarenaDolium* d = &h->dolia[k];
 
-        si (   d->status         == HARENA_DOLIUM_ABEST
-            && priora[k].status  != HARENA_DOLIUM_ABEST)
+        si (   d->status        == HARENA_DOLIUM_ABEST
+            && priora[k].status != HARENA_DOLIUM_ABEST)
         {
             _capsam_tollere(h, d->capsa);
         }
@@ -2231,8 +2232,8 @@ _ignes_curare (
             _cellas_circa(h, priora[k].x, priora[k].z);
             _cellas_circa(h, d->x, d->z);
         }
-        si (   d->status         == HARENA_DOLIUM_ARDET
-            && priora[k].status  == HARENA_DOLIUM_STAT)
+        si (   d->status        == HARENA_DOLIUM_ARDET
+            && priora[k].status == HARENA_DOLIUM_STAT)
         {
             _nuntiare(p, PUGNA_EVENTUS_ADMONET, d->x, d->z);
         }
@@ -2319,7 +2320,7 @@ harena_hypogeum_dolia_accendere (
 
     per (j = ZEPHYRUM; h->corpora_doliorum && j < h->doliorum; j++)
     {
-        HarenaDolium* d   = &h->dolia[j];
+        HarenaDolium* d    = &h->dolia[j];
                  f32  d_x  = d->x - x;
                  f32  d_z  = d->z - z;
 
@@ -2531,12 +2532,12 @@ _hostis_obtectus (
         redde FALSUM;
     }
     /* latera ambo corporis, ne angulus haereat */
-    d_x = -(*z - a->z);
-    d_z = *x - a->x;
-    l   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
-    l   = l > 0.001f ? AUTOMATI_RADIUS / l : 0.0f;
-    d_x *= l;
-    d_z *= l;
+    d_x  = -(*z - a->z);
+    d_z  = *x - a->x;
+    l    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    l    = l > 0.001f ? AUTOMATI_RADIUS / l : 0.0f;
+    d_x  *= l;
+    d_z  *= l;
     redde !harena_hypogeum_linea_patet(h, a->x + d_x, a->z + d_z,
             *x + d_x, *z + d_z)
         || !harena_hypogeum_linea_patet(h, a->x - d_x, a->z - d_z,
@@ -2571,7 +2572,7 @@ harena_hypogeum_automaton (
 
             b->adest = !b->dormit && !b->aliena && (illic == c
                 || (illic != HARENA_HYPOGEUM_NULLUM
-                && c      != HARENA_HYPOGEUM_NULLUM
+                && c != HARENA_HYPOGEUM_NULLUM
                 && h->solum.cubicula[c].magnum
                 && h->solum.cubicula[illic].magnum));
         }

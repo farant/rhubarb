@@ -57,23 +57,23 @@ harena_dolia_creare (
         redde NIHIL;
     }
     memset(d, ZEPHYRUM, magnitudo(*d));
-    c.corpora    = HARENA_DOLIA_CAPSAE + HARENA_DOLIA_MAXIMA;
-    c.formae     = c.corpora;
-    c.convexa    = c.corpora;
-    c.tactus     = 1024u;
-    c.eventus    = CXXVIII;
-    mores.tempus = PUGNA_DT;
-    d->mundus    = corpora_creare(piscina, &c, &mores);
+    c.corpora     = HARENA_DOLIA_CAPSAE + HARENA_DOLIA_MAXIMA;
+    c.formae      = c.corpora;
+    c.convexa     = c.corpora;
+    c.tactus      = 1024u;
+    c.eventus     = CXXVIII;
+    mores.tempus  = PUGNA_DT;
+    d->mundus     = corpora_creare(piscina, &c, &mores);
     redde d->mundus ? d : NIHIL;
 }
 
 interior CorporaManubrium
 _corpus_addere (
-               CorporaMundus* mundus,
-        CorporaCorporisGenus  genus,
+                 CorporaMundus* mundus,
+          CorporaCorporisGenus  genus,
       constans CorporaConvexum* solidum,
-          StereometriaVector  locus,
-                         b32* bene)
+            StereometriaVector  locus,
+                           b32* bene)
 {
       CorporaMateria materia  = corpora_materia_ordinaria();
         CorporaSitus situs    = corpora_situs_identitas();
@@ -162,7 +162,7 @@ harena_dolia_struere (
                 i32 k;
 
     si (   capsarum > HARENA_DOLIA_CAPSAE
-        || numerus  > HARENA_DOLIA_MAXIMA)
+        || numerus > HARENA_DOLIA_MAXIMA)
     {
         redde FALSUM;
     }
@@ -230,8 +230,8 @@ _metas_ponere (
                 a->z);
             m->b       = stereometria_vector(a->x, a->y
                 + ATHLETAE_ALTUM, a->z);
-            m->radius  = ATHLETAE_RADIUS;
-            d->indices[numerus++] = k;
+            m->radius              = ATHLETAE_RADIUS;
+            d->indices[numerus++]  = k;
         }
     }
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
@@ -240,15 +240,15 @@ _metas_ponere (
 
         si (c->adest && c->motus != PUGNA_MORITUR)
         {
-            CorporaMeta* m     = &d->metae[numerus];
+            CorporaMeta* m      = &d->metae[numerus];
                     f32  altum  = c->scala * 0.5f;
 
             altum      = altum < HARENA_DOLII_DIMIDIUM
                 ? HARENA_DOLII_DIMIDIUM : altum;
             m->a       = stereometria_vector(c->x, c->y + CORPORIS_IMUM,
                 c->z);
-            m->b       = stereometria_vector(c->x, c->y + altum, c->z);
-            m->radius  = c->scala * 0.5f;
+            m->b = stereometria_vector(c->x, c->y + altum, c->z);
+            m->radius = c->scala * 0.5f;
             d->indices[numerus++] = PUGNA_ATHLETAE + k;
         }
     }
@@ -258,11 +258,11 @@ _metas_ponere (
 /* directio in plano, a medio ad medium, ut in explosio.c */
 interior vacuum
 _tactum_scribere (
-              ExplosioTactus* t,
+               ExplosioTactus* t,
     constans CorporaVisTactus* v,
-                         i32  index,
-              constans Pugna* p,
-          StereometriaVector  locus)
+                          i32  index,
+               constans Pugna* p,
+           StereometriaVector  locus)
 {
     f32 x;
     f32 z;
@@ -288,10 +288,10 @@ _sequi (
              i32  k,
    CollisioCapsa* capsa)
 {
-    CorporaSitus situs = corpora_situs(d->mundus, d->corpora[k]);
-             f32 x = situs.positio.x - s->x;
-             f32 y = situs.positio.y - s->situs.positio.y;
-             f32 z = situs.positio.z - s->z;
+    CorporaSitus situs  = corpora_situs(d->mundus, d->corpora[k]);
+             f32 x      = situs.positio.x - s->x;
+             f32 y      = situs.positio.y - s->situs.positio.y;
+             f32 z      = situs.positio.z - s->z;
 
     si (situs.positio.y < LAPSUM)
     {
@@ -299,19 +299,21 @@ _sequi (
         s->status = HARENA_DOLIUM_ABEST;
         redde;
     }
-    si (!s->motum && x * x + y * y + z * z
+    si (   !s->motum && x * x + y * y + z * z
         < MOTUM_MINIMUM * MOTUM_MINIMUM)
     {
         redde;
     }
-    s->motum  = VERUM;
-    s->situs  = situs;
-    s->x      = situs.positio.x;
-    s->z      = situs.positio.z;
-    capsa->minimum[COLLISIO_X] = s->x - HARENA_DOLII_DIMIDIUM;
-    capsa->maximum[COLLISIO_X] = s->x + HARENA_DOLII_DIMIDIUM;
-    capsa->minimum[COLLISIO_Y] = situs.positio.y - HARENA_DOLII_DIMIDIUM;
-    capsa->maximum[COLLISIO_Y] = situs.positio.y + HARENA_DOLII_DIMIDIUM;
+    s->motum                    = VERUM;
+    s->situs                    = situs;
+    s->x                        = situs.positio.x;
+    s->z                        = situs.positio.z;
+    capsa->minimum[COLLISIO_X]  = s->x - HARENA_DOLII_DIMIDIUM;
+    capsa->maximum[COLLISIO_X]  = s->x + HARENA_DOLII_DIMIDIUM;
+    capsa->minimum[COLLISIO_Y] = situs.positio.y
+        - HARENA_DOLII_DIMIDIUM;
+    capsa->maximum[COLLISIO_Y] = situs.positio.y
+        + HARENA_DOLII_DIMIDIUM;
     capsa->minimum[COLLISIO_Z] = s->z - HARENA_DOLII_DIMIDIUM;
     capsa->maximum[COLLISIO_Z] = s->z + HARENA_DOLII_DIMIDIUM;
 }
