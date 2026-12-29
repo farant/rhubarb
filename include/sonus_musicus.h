@@ -68,8 +68,8 @@ nomen structura {
                    s64  incipiendus; /* pulsus petiti */
 } SonusMusicus;
 
-/* Exitum apertum non poscit. @fundus: exitus alius (probationes); NIHIL:
- * auditus per sonum ambientem. FALSUM: memoria deest, tacebit */
+/* Exitum apertum non poscit. @fundus: exitus alius (probationes);
+ * NIHIL: auditus per sonum ambientem. FALSUM: memoria deest, tacebit */
 b32
 sonus_musicus_parare (
                 SonusMusicus* m,
@@ -92,7 +92,7 @@ sonus_musicus_lucrum_ponere (
 /* mutationes sequentes: carmen prius per @ms evanescit; ZEPHYRUM aut
  * minus: SONUS_MUSICUS_EVANESCENTIA */
 vacuum
-sonus_musicus_evanescentiam_ponere (
+sonus_musicus_transitum_ponere (
     SonusMusicus* m,
              s64  ms);
 

@@ -67,9 +67,9 @@ nomen structura {
                  f32  rotarum_x[PUGNA_ATHLETAE];
                  i32  volatus[PUGNA_ATHLETAE];     /* gradus in aere */
          /* carrus in ferrum recidit: formae tres, una eligitur */
-         SonusBrevis  illisus[HARENA_SONUS_ILLISUS_VARIAE];
-                 i32  illisus_electus;
-        SonusMusicus  musica;
+         SonusBrevis illisus[HARENA_SONUS_ILLISUS_VARIAE];
+                 i32 illisus_electus;
+        SonusMusicus musica;
 } HarenaSonus;
 
 /* @res: radix bibliothecae aut NIHIL. @volumen 0 .. 1. Structura suo

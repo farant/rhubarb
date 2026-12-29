@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2413 questions in 637 units · quomodo 1342 · cur 331 · quid 337 · possumne 403</p>
+<p class="nota">2416 questions in 639 units · quomodo 1344 · cur 332 · quid 337 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -264,10 +264,12 @@
 <li><a href="#harena_merces">harena_merces</a> <span class="nota">1</span></li>
 <li><a href="#harena_merces_pictura">harena_merces_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_merces_scriptura">harena_merces_scriptura</a> <span class="nota">1</span></li>
+<li><a href="#harena_musica">harena_musica</a> <span class="nota">2</span></li>
 <li><a href="#harena_pictura">harena_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_saltus">harena_saltus</a> <span class="nota">3</span></li>
 <li><a href="#harena_saltus_campus">harena_saltus_campus</a> <span class="nota">1</span></li>
 <li><a href="#harena_saltus_pictura">harena_saltus_pictura</a> <span class="nota">1</span></li>
+<li><a href="#harena_semitae">harena_semitae</a> <span class="nota">1</span></li>
 <li><a href="#harena_vorago">harena_vorago</a> <span class="nota">2</span></li>
 <li><a href="#harena_vorago_aula">harena_vorago_aula</a> <span class="nota">1</span></li>
 <li><a href="#harena_vorago_campus">harena_vorago_campus</a> <span class="nota">2</span></li>
@@ -3679,6 +3681,15 @@
 <div class="responsum">harena_merces_scribere writes count, dash charges, the ware the player stands at and the last message into a TabulaPixelorum. harena_merces_res_scribere writes one line with everything bought, for the pause.<br><span class="nota">symbolum <code>harena_merces_scribere</code> <code>harena_merces_res_scribere</code> · via <a href="../lib/harena_merces_scriptura.c"><code>lib/harena_merces_scriptura.c</code></a></span></div></li>
 </ol>
 
+<h2 id="harena_musica">harena_musica</h2>
+<p class="nota"><a href="../include/harena_musica.h"><code>include/harena_musica.h</code></a> · <a href="../lib/harena_musica.interrogationes.stml"><code>lib/harena_musica.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_musica-1"><span class="status">quomodo</span>how do I give a dungeon place its own music?
+<div class="responsum">Write the piece in carmina.stml, run tools/carmina_infigere.sh, and name it in harena_musica_carmen. The rest follows: the game asks every step, and sonus_musicus fades from one piece to the next.<br><span class="nota">symbolum <code>harena_musica_carmen</code> · via <a href="../lib/harena_musica.c"><code>lib/harena_musica.c</code></a></span></div></li>
+<li id="harena_musica-2"><span class="status">cur</span>why does the floor's piece not start over after a boss fight?
+<div class="responsum">sonus_musicus remembers the piece it interrupted and the bar it was in. When the same piece is asked for next, it goes on from the start of that bar.<br><span class="nota">symbolum <code>sonus_musicus_petere</code></span></div></li>
+</ol>
+
 <h2 id="harena_pictura">harena_pictura</h2>
 <p class="nota"><a href="../include/harena_pictura.h"><code>include/harena_pictura.h</code></a> · <a href="../lib/harena_pictura.interrogationes.stml"><code>lib/harena_pictura.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -3709,6 +3720,13 @@
 <ol class="quaestiones">
 <li id="harena_saltus_pictura-1"><span class="status">quomodo</span>how do I draw a platforming floor with a camera from the side?
 <div class="responsum">Build the shapes of the floor with harena_saltus_picturam_incipere, give harena_saltus_locare to harena_picturam_locum_ponere, and before each frame pass the camera from harena_saltus_oculus to harena_picturam_a_latere.<br><span class="nota">symbolum <code>harena_saltus_picturam_incipere</code> · via <a href="../lib/harena_saltus_pictura.c"><code>lib/harena_saltus_pictura.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_semitae">harena_semitae</h2>
+<p class="nota"><a href="../include/harena_semitae.h"><code>include/harena_semitae.h</code></a> · <a href="../lib/harena_semitae.interrogationes.stml"><code>lib/harena_semitae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_semitae-1"><span class="status">quomodo</span>how do I make a stretch with three rails, seen from behind?
+<div class="responsum">Call harena_semitas_generare with a place, a speed and a difficulty. It fills in the obstacles, one written path through them, and the acorns on that path. harena_semitarum_conversio then says how far the camera has turned, harena_semitarum_apertura how far apart the rails are.<br><span class="nota">symbolum <code>harena_semitas_generare</code> · via <a href="../lib/harena_semitae.c"><code>lib/harena_semitae.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harena_vorago">harena_vorago</h2>

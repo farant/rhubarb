@@ -34,17 +34,17 @@ _ludum_parare (
 
     memset(l, ZEPHYRUM, magnitudo(*l));
     memset(&viaticum, ZEPHYRUM, magnitudo(viaticum));
-    l->pugnae                 = pugna_mores_ordinarii();
-    l->incolarum              = hypogeum_mores_ordinarii();
-    l->gigantis               = gigas_mores_ordinarii();
-    l->truces                 = trux_mores_ordinarii();
-    l->mores.pugnae           = &l->pugnae;
-    l->mores.incolarum        = &l->incolarum;
-    l->mores.gigantis         = &l->gigantis;
-    l->mores.truces           = &l->truces;
-    viaticum.profunditas      = profunditas;
-    viaticum.athletarum       = I;
-    viaticum.vita[ZEPHYRUM]   = IV;
+    l->pugnae                = pugna_mores_ordinarii();
+    l->incolarum             = hypogeum_mores_ordinarii();
+    l->gigantis              = gigas_mores_ordinarii();
+    l->truces                = trux_mores_ordinarii();
+    l->mores.pugnae          = &l->pugnae;
+    l->mores.incolarum       = &l->incolarum;
+    l->mores.gigantis        = &l->gigantis;
+    l->mores.truces          = &l->truces;
+    viaticum.profunditas     = profunditas;
+    viaticum.athletarum      = I;
+    viaticum.vita[ZEPHYRUM]  = IV;
     CREDO_NECESSE(harena_descensus_creare(&l->d, c->piscina));
     CREDO_NECESSE(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores,
         I, &viaticum));
@@ -88,7 +88,7 @@ _in_libro (
 /* solum primum cuiusque thematis */
 hic_manens constans structura {
                     s32  profunditas;
-    constans character* titulus;
+     constans character* titulus;
 } THEMATA[HARENA_HYPOGEUM_THEMATA] = {
     { I, "cella" }, { II, "cisterna" }, { IV, "caverna" }
 };
@@ -97,8 +97,8 @@ interior vacuum
 _sectio_sola (
     CredoContextus* c)
 {
-          Carmina liber;
-    CarminisVitium vitium;
+           Carmina  liber;
+    CarminisVitium  vitium;
              Ludus* l;
                i32  k;
 
@@ -130,8 +130,8 @@ interior vacuum
 _sectio_alia (
     CredoContextus* c)
 {
-           Carmina liber;
-    CarminisVitium vitium;
+           Carmina  liber;
+    CarminisVitium  vitium;
              Ludus* l;
 
     CREDO_NECESSE(carmina_ordinaria(c->piscina, &liber, &vitium));
@@ -231,9 +231,9 @@ interior vacuum
 _sectio_custos (
     CredoContextus* c)
 {
-                Carmina liber;
-         CarminisVitium vitium;
-    constans character* gigas;
+                Carmina  liber;
+         CarminisVitium  vitium;
+     constans character* gigas;
 
     CREDO_NECESSE(carmina_ordinaria(c->piscina, &liber, &vitium));
     gigas = _custos_agit(c, &liber, III);

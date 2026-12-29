@@ -245,7 +245,7 @@ _sectio_redire (
     (vacuum)_ludere(&f, &m, CDL);
 
     CREDO_GRADUS("evanescentia a vocante: longior diutius sonat");
-    sonus_musicus_evanescentiam_ponere(&m, MM);
+    sonus_musicus_transitum_ponere(&m, MM);
     sonus_musicus_petere(&m, "korobeiniki");
     (vacuum)_ludere(&f, &m, C);
     CREDO_VERUM(m.nunc != m.petitum);
@@ -257,7 +257,7 @@ _sectio_redire (
     CREDO_VERUM(cantor_pulsus(m.cantor) < cadens);
 
     CREDO_GRADUS("intermissum ad mensuram suam redit, lente crescens");
-    sonus_musicus_evanescentiam_ponere(&m, ZEPHYRUM);
+    sonus_musicus_transitum_ponere(&m, ZEPHYRUM);
     sonus_musicus_petere(&m, "fodina");
     per (k = ZEPHYRUM; k < C && m.nunc != m.petitum; k++)
     {

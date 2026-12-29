@@ -75,7 +75,7 @@ _nuntium_legere (
 
     dum (m->fundus.nuntium_legere(m->fundus.ctx, nuntius))
     {
-        si (   nuntius->genus == MIXTURA_NUNTIUS_VOX_FINITA
+        si (   nuntius->genus      == MIXTURA_NUNTIUS_VOX_FINITA
             && nuntius->ansa.sedes >= SONUS_AMBIENS_VOCES)
         {
             nuntius->ansa.sedes -= SONUS_AMBIENS_VOCES;
@@ -154,10 +154,10 @@ sonus_musicus_parare (
        MixturaForma forma;
 
     memset(m, ZEPHYRUM, magnitudo(*m));
-    m->ambiens  = s;
-    m->piscina  = piscina;
-    m->lucrum   = 1.0f;
-    m->missum   = -1.0f;
+    m->ambiens       = s;
+    m->piscina       = piscina;
+    m->lucrum        = 1.0f;
+    m->missum        = -1.0f;
     m->evanescentia  = SONUS_MUSICUS_EVANESCENTIA;
     si (!s || !piscina)
     {
@@ -187,7 +187,7 @@ sonus_musicus_parare (
     forma.voces            = SONUS_AMBIENS_ALIENAE;
     forma.iussa            = I;       /* mixtura haec numquam reddit */
     forma.nuntii           = II * SONUS_AMBIENS_ALIENAE;
-    m->concentus = concentus_creare(piscina, &forma, &exitus);
+    m->concentus           = concentus_creare(piscina, &forma, &exitus);
     m->cantor    = m->concentus
         ? cantor_creare(piscina, m->concentus, NIHIL) : NIHIL;
     si (!m->cantor)
@@ -256,7 +256,7 @@ _gregem_ponere (
 }
 
 vacuum
-sonus_musicus_evanescentiam_ponere (
+sonus_musicus_transitum_ponere (
     SonusMusicus* m,
              s64  ms)
 {
@@ -326,16 +326,16 @@ sonus_musicus_curare (
             m->cadit -= ms;
             si (m->cadit <= ZEPHYRUM)
             {
-                constans Carmen* petitum     = m->petitum;
-                constans Carmen* finitum     = m->nunc;
+                constans Carmen* petitum = m->petitum;
+                constans Carmen* finitum = m->nunc;
                             b32  redit       = petitum
-                    && petitum == m->intermissum;
-                            s64  pulsus      = m->intermissi_pulsus;
+                                && petitum == m->intermissum;
+                            s64  pulsus   = m->intermissi_pulsus;
              constans character* titulus  = m->titulus;
 
                 sonus_musicus_sistere(m);
-                m->petitum            = petitum;
-                m->titulus            = titulus;
+                m->petitum = petitum;
+                m->titulus = titulus;
                 /* quod inter carmen et reditum eius sonuit, iterum
                  * petitum ab initio incipit */
                 m->intermissum        = redit ? NIHIL : finitum;
@@ -355,7 +355,7 @@ sonus_musicus_curare (
 
         si (m->petitum == m->intermissum)
         {
-            initium         = m->intermissi_pulsus;  /* post silentium */
+            initium         = m->intermissi_pulsus;  /* ex silentio */
             m->intermissum  = NIHIL;
         }
         si (initium > ZEPHYRUM)
