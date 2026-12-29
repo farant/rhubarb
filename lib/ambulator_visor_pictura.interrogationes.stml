@@ -1,0 +1,12 @@
+<interrogationes unitas="ambulator_visor_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do i draw the crosshair, the ammunition and the shots?
+    <responsum symbolum="ambulator_visor_signum_pingere ambulator_visor_locare ambulator_visor_picturam_gradui" via="tools/ambulator.c">ambulator_visor_locare
+      puts shots and elements among the statues of a frame,
+      ambulator_visor_signum_pingere draws the crosshair, the ammunition
+      and the held weapon on the screen, and
+      ambulator_visor_picturam_gradui adds sparks after a fight
+      step.</responsum>
+  </interrogatio>
+</interrogationes>
