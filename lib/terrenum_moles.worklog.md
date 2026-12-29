@@ -284,3 +284,26 @@ thread library's job (project-specs/opifices-spec.md). Remaining
 cost by phase: adding 1.8 s, meshing 1.6 s of 4.2 s total.
 Not tried: skipping surface cells that end up buried; a coarser
 grid far from the player; a disk cache.
+
+## 2026-12-29 - openings in front of cave entrances
+
+Fran found cave entrances (antrum.h) blocked by cladding. The rock
+is built from the terrain alone and did not know about them, and the
+walk table keeps ONE height per cell, so a block hanging over a
+doorway is a wall too.
+
+Measured, world `-terrenum 7 -orbis 256`, all 44 mouths in 32 x 32
+cells of 160: rock in the doorway at 29, on the path within 8 units
+at 12. After: 0 and 0. Loose boulders (terrenum_res_cellae): none in
+a doorway, antrum's own check already covers them.
+
+Cut: `TerrenumApertura` (terrenum.h), a flaring strip open to the
+sky, 2.4 half width at the threshold, 10 long, 0.45 behind the
+threshold (just past the gate's black plane). Blocks whose centre is
+in it are dropped whole; the rest is cut at the edge in the solid,
+so no slivers. The walker hands the mouths over together with the
+gate models (`terrenum_tesserae_aperturas_mutare`); a mouth that
+turns up after its chunk was clad (a jump) rebuilds the chunk.
+
+One mouth, (400, 899), lies in a natural hollow whose terrain walls
+are 4 to 5 units high all round: open now, but you climb in.

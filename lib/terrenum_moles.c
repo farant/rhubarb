@@ -548,6 +548,25 @@ _capsa_cellulae (
     redde VERUM;
 }
 
+/* quam alte locus in apertura proxima iacet; negativum: extra omnes */
+interior f32
+_apertum (
+    constans TerrenumMolesForma* f,
+                            f32  x,
+                            f32  z)
+{
+    f32 altissimum = -1.0e9f;
+    i32 k;
+
+    per (k = ZEPHYRUM; f->aperturae && k < f->aperturarum; k++)
+    {
+        f32 d = terrenum_aperturae_altitudo(&f->aperturae[k], x, z);
+
+        altissimum = d > altissimum ? d : altissimum;
+    }
+    redde altissimum;
+}
+
 /* GRADUS I: cellula servatur? Numeri cellularum ob oram aut
  * tenuitatem sublatarum in exitu augentur */
 interior i8
@@ -591,6 +610,12 @@ _iudicare (
     {
         redde CELLULA_INTUS;
     }
+    /* in via ostii nihil stat: moles tota tollitur, ne truncus
+     * tenuis eius maneat */
+    si (_apertum(f, centrum.x, centrum.z) > 0.0f)
+    {
+        redde CELLULA_NULLA;
+    }
     /* ora summa attrita */
     si (   summum > ora - ORAE_ALTITUDO && ora > pes + ORAE_RUPES
         && _fortuna(indices[ZEPHYRUM], indices[I], indices[II],
@@ -625,6 +650,8 @@ terrenum_moles_forma_ordinaria (vacuum)
     f.inclinatio   = 1.0f;
     f.ora          = 1.0f;
     f.laminae      = VERUM;
+    f.aperturae    = NIHIL;
+    f.aperturarum  = ZEPHYRUM;
     /* infra dimidium cellae attritio nihil facit (solidum.h): in
      * gradu I nulla, facies iuncturarum acutae manent */
     f.rotunditas   = 0.0f;
@@ -858,6 +885,7 @@ terrenum_molem_struere (
                 centrum = _cellula(&iuncturae, indices, f.cursus,
                     regio->semen, plana);
                 si (   _prope(&campus, centrum.x, centrum.z)
+                    && !(_apertum(&f, centrum.x, centrum.z) > 0.0f)
                     && _status_infra(&tabula, &iuncturae, centrum,
                            indices[II], f.cursus, regio->semen)
                         != CELLULA_NULLA
@@ -1032,6 +1060,7 @@ terrenum_molem_struere (
                 + PRAECISIO + ANTE_PARIETEM_PLUS
                 * _campus_prominentiae(x, z, regio->semen), 1.0f)
                 - SUMMI_DEPRESSIO;
+            f32 apertum = _apertum(&f, x, z);
 
             per (j = ZEPHYRUM; j < alta; j++)
             {
@@ -1041,6 +1070,8 @@ terrenum_molem_struere (
                     + (memoriae_index)i;
                 f32 supra = imum.y + (f32)j * f.cella - limes;
 
+                /* via ostii: columna tota vacua */
+                supra = apertum > supra ? apertum : supra;
                 si (supra > *valor)
                 {
                     *valor = supra;

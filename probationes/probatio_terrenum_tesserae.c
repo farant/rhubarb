@@ -1253,6 +1253,128 @@ _sectio_vestitae (
     piscina_destruere(piscina);
 }
 
+/* viae ostiorum: moles in eis nulla, sive ante tesseras sive post
+ * structas dantur */
+interior vacuum
+_sectio_aperturae (
+    CredoContextus* c)
+{
+    Piscina* piscina = piscina_generare_dynamicum("tesserae aperturae",
+        (memoriae_index)IV * MXXIV * MXXIV);
+             TerrenumRegio r = ambulator_regio(VII,
+                 TERRENUM_PLAGA_PINETUM);
+          TerrenumTesserae* t[III];
+          TerrenumApertura  via;
+    TerrenumTesseraeNumeri  numeri;
+      constans MundusSolum* solum;
+      constans MundusSolum* nudum;
+      constans MundusSolum* primum;
+                       f32  maxima  = 0.0f;
+                       i32  electa  = ZEPHYRUM;
+                       i32  intra   = ZEPHYRUM;
+                       i32  mali    = ZEPHYRUM;
+                       i32  moles   = ZEPHYRUM;
+                       i32  dimissae;
+                       i32  j;
+                       i32  k;
+
+    (vacuum)c;
+    memset(&via, ZEPHYRUM, magnitudo(via));
+    CREDO_NECESSE (piscina != NIHIL);
+    /* 0 vestita, via postea; I via ante; II nuda */
+    per (j = ZEPHYRUM; j < III; j++)
+    {
+        t[j] = terrenum_tesserae_creare(&r, I, I, piscina);
+        CREDO_NECESSE (t[j] != NIHIL);
+        terrenum_tesserae_vestitum_ponere(t[j], j < II);
+    }
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_aperturas_mutare(NIHIL, &via,
+        I), ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_aperturas_mutare(t[ZEPHYRUM],
+        NIHIL, I), ZEPHYRUM);
+    per (k = ZEPHYRUM; k < XX; k++)
+    {
+        (vacuum)terrenum_tesserae_curare(t[ZEPHYRUM], -35.0f, -70.0f,
+            IX);
+        (vacuum)terrenum_tesserae_curare(t[II], -35.0f, -70.0f, IX);
+    }
+    solum  = terrenum_tesserae_solum(t[ZEPHYRUM]);
+    nudum  = terrenum_tesserae_solum(t[II]);
+    CREDO_NECESSE (solum != NIHIL && nudum != NIHIL);
+
+    /* via per cellam quam moles maxime tollit */
+    per (k = ZEPHYRUM; k < solum->latitudo * solum->altitudo; k++)
+    {
+        f32 d = solum->altitudines[k] - nudum->altitudines[k];
+
+        si (d > maxima)
+        {
+            maxima = d;
+            electa = k;
+        }
+    }
+    CREDO_VERUM (maxima > 2.0f);
+    memset(&via, ZEPHYRUM, magnitudo(via));
+    via.x = solum->origo_x + ((f32)(electa % solum->latitudo) + 0.5f)
+        / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+    via.z = solum->origo_z + ((f32)(electa / solum->latitudo) + 0.5f)
+        / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+    via.foras_x    = 1.0f;
+    via.retro      = 3.0f;
+    via.longitudo  = 3.0f;
+    via.dimidium   = 2.0f;
+
+    CREDO_GRADUS("via post tesseras data: tactae denuo struuntur");
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_aperturas_mutare(t[ZEPHYRUM],
+        &via, I), I);
+    terrenum_tesserae_numeri(t[ZEPHYRUM], &numeri);
+    dimissae = numeri.dimissae;
+    CREDO_VERUM (dimissae >= I);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_aperturas_mutare(t[I], &via,
+        I), I);
+    per (k = ZEPHYRUM; k < XX; k++)
+    {
+        (vacuum)terrenum_tesserae_curare(t[ZEPHYRUM], -35.0f, -70.0f,
+            IX);
+        (vacuum)terrenum_tesserae_curare(t[I], -35.0f, -70.0f, IX);
+    }
+    solum   = terrenum_tesserae_solum(t[ZEPHYRUM]);
+    primum  = terrenum_tesserae_solum(t[I]);
+    CREDO_NECESSE (solum != NIHIL && primum != NIHIL);
+    per (k = ZEPHYRUM; k < solum->latitudo * solum->altitudo; k++)
+    {
+        f32 x = solum->origo_x + ((f32)(k % solum->latitudo) + 0.5f)
+            / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+        f32 z = solum->origo_z + ((f32)(k / solum->latitudo) + 0.5f)
+            / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+
+        mali += solum->altitudines[k] != primum->altitudines[k];
+        moles += solum->altitudines[k] > nudum->altitudines[k] + 0.5f;
+        si (terrenum_aperturae_altitudo(&via, x, z) > 0.4f)
+        {
+            intra++;
+            mali += solum->altitudines[k] != nudum->altitudines[k];
+        }
+    }
+    CREDO_VERUM (intra > C);
+    CREDO_AEQUALIS_I32 (mali, ZEPHYRUM);
+    /* rupes circa viam vestita manet */
+    CREDO_VERUM (moles > M);
+
+    CREDO_GRADUS("eadem via iterum: nihil dimittitur");
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_aperturas_mutare(t[ZEPHYRUM],
+        &via, I), I);
+    CREDO_AEQUALIS_I32 (terrenum_tesserae_aperturas_mutare(t[ZEPHYRUM],
+        NIHIL, ZEPHYRUM), ZEPHYRUM);
+    terrenum_tesserae_numeri(t[ZEPHYRUM], &numeri);
+    CREDO_AEQUALIS_I32 (numeri.dimissae, dimissae);
+    per (j = ZEPHYRUM; j < III; j++)
+    {
+        terrenum_tesserae_destruere(t[j]);
+    }
+    piscina_destruere(piscina);
+}
+
 /* forma saxi probationis: pyramis, basis latere 2 * radius in humo,
  * apex in medio altitudine data */
 interior Statua*
@@ -2435,6 +2557,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "ordinem", _sectio_ordo, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rupes", _sectio_rupes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vestitas", _sectio_vestitae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "aperturas", _sectio_aperturae, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { "opifices", _sectio_opifices, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saxa", _sectio_saxa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "arbores", _sectio_arbores, NIHIL, NIHIL, NIHIL, NIHIL },

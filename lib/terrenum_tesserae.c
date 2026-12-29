@@ -135,6 +135,10 @@ structura TerrenumTesserae {
                          s32  fenestra_t_z;
                       Statua* vacuus;
                          b32  vestita;
+    /* viae ostiorum quas moles vacuas servant */
+            TerrenumApertura aperturae[
+                TERRENUM_TESSERAE_APERTURAE_MAXIMAE];
+                         i32 aperturarum;
     /* moles in tessera fenestrae structa: fenestra rescribenda */
                          b32 fenestra_vetus;
     /* ordo operum molium (NIHIL: in vocatu ipso) et quot simul */
@@ -1098,11 +1102,17 @@ _sola_metere (
  * sine rupe aut defectus: moles NIHIL manet, nec iterum temptatur */
 #define PISCINA_MOLIS  ((memoriae_index)II * MXXIV * MXXIV)
 
+/* aperturae quae unam tesseram tangunt, summum: os unum per cellam
+ * antrorum, et quattuor cellae in angulo conveniunt */
+#define MOLIS_APERTURAE  IV
+
 /* quod opus molis accipit (copia: opifices.h R1; nullus index) */
 nomen structura {
-    TerrenumRegio regio;
-              f32 x0;
-              f32 z0;
+       TerrenumRegio regio;
+                 f32 x0;
+                 f32 z0;
+    TerrenumApertura aperturae[MOLIS_APERTURAE];
+                 i32 aperturarum;
 } MolisIngressus;
 
 /* OPUS MOLIS (opifices.h): functio pura ingressus sui. Reticulum in
@@ -1118,14 +1128,17 @@ _molis_opus (
     constans MolisIngressus* p = (constans MolisIngressus*)ingressus;
      TerrenumMolesReticulum* moles = (TerrenumMolesReticulum*)
          piscina_allocare(piscina, magnitudo(TerrenumMolesReticulum));
+         TerrenumMolesForma  forma = terrenum_moles_forma_ordinaria();
 
     (vacuum)contextus;
+    forma.aperturae    = p->aperturae;
+    forma.aperturarum  = p->aperturarum;
     si (!moles)
     {
         redde NIHIL;
     }
     si (!terrenum_molem_struere(&p->regio, p->x0, p->z0,
-        TERRENUM_TESSERAE_LATUS, NIHIL, piscina, moles))
+        TERRENUM_TESSERAE_LATUS, &forma, piscina, moles))
     {
         memset(moles, ZEPHYRUM, magnitudo(*moles));
     }
@@ -1138,11 +1151,23 @@ _molis_ingressum (
              constans Tessera* q,
                MolisIngressus* ingressus)
 {
+    i32 k;
+
     /* octeti inter campos quoque definiti: copia tota transit */
     memset(ingressus, ZEPHYRUM, magnitudo(*ingressus));
     ingressus->regio  = t->mores.regio;
     ingressus->x0     = (f32)q->tx * TERRENUM_TESSERAE_LATUS;
     ingressus->z0     = (f32)q->t_z * TERRENUM_TESSERAE_LATUS;
+    per (k = ZEPHYRUM; k < t->aperturarum
+        && ingressus->aperturarum < MOLIS_APERTURAE; k++)
+    {
+        si (terrenum_apertura_tangit(&t->aperturae[k], ingressus->x0,
+            ingressus->z0, TERRENUM_TESSERAE_LATUS))
+        {
+            ingressus->aperturae[ingressus->aperturarum++]
+                = t->aperturae[k];
+        }
+    }
 }
 
 /* reticulum molis RECIPERE (in filo vocantis): statua in piscina
@@ -1848,6 +1873,57 @@ terrenum_tesserae_vestitum_ponere (
     {
         t->vestita = vestita;
     }
+}
+
+i32
+terrenum_tesserae_aperturas_mutare (
+             TerrenumTesserae* t,
+    constans TerrenumApertura* aperturae,
+                          i32  numerus)
+{
+    i32 k;
+
+    si (!t)
+    {
+        redde ZEPHYRUM;
+    }
+    numerus = !aperturae ? ZEPHYRUM
+        : numerus > TERRENUM_TESSERAE_APERTURAE_MAXIMAE
+            ? TERRENUM_TESSERAE_APERTURAE_MAXIMAE : numerus;
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        b32 nova = VERUM;
+        i32 j;
+
+        per (j = ZEPHYRUM; j < t->aperturarum && nova; j++)
+        {
+            nova = memcmp(&t->aperturae[j], &aperturae[k],
+                magnitudo(aperturae[k])) != ZEPHYRUM;
+        }
+        /* moles sine via iam structa aut in opere: tessera tota
+         * denuo (tabula gressus eius molem iam continet) */
+        per (j = ZEPHYRUM; nova && j < TERRENUM_TESSERAE_MAXIMAE; j++)
+        {
+            Tessera* q = &t->tesserae[j];
+
+            si (   q->vivit && (q->moles || q->moles_opus)
+                && terrenum_apertura_tangit(&aperturae[k],
+                       (f32)q->tx * TERRENUM_TESSERAE_LATUS,
+                       (f32)q->t_z * TERRENUM_TESSERAE_LATUS,
+                       TERRENUM_TESSERAE_LATUS))
+            {
+                _dimittere(t, q);
+                t->fenestra_vetus = VERUM;
+            }
+        }
+    }
+    si (numerus > ZEPHYRUM)
+    {
+        memmove(t->aperturae, aperturae,
+            (memoriae_index)numerus * magnitudo(*aperturae));
+    }
+    t->aperturarum = numerus;
+    redde numerus;
 }
 
 vacuum

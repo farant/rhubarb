@@ -117,6 +117,27 @@ ambulator_antra_curare (
     redde _colligere(a);
 }
 
+i32
+ambulator_antra_aperturae (
+    constans AmbulatorAntra* a,
+           TerrenumApertura* aperturae,
+                        i32  capacitas)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; a->valet && k < ANTRA_VICINA
+        && numerus < capacitas; k++)
+    {
+        si (a->antra.cellae[k].patet)
+        {
+            antrum_apertura(&a->antra.cellae[k].os,
+                &aperturae[numerus++]);
+        }
+    }
+    redde numerus;
+}
+
 constans Antrum*
 ambulator_antra_propinquum (
     constans AmbulatorAntra* a,
