@@ -22,7 +22,7 @@
 #define PROFUNDUM        8.0f           /* infra ferrum: cecidit */
 #define SURSUM_TARDAT    0.28f          /* pars celeritatis per clivum */
 #define DEORSUM_CITAT    0.32f
-#define CELERITAS_IMA    0.72f
+#define CELERITAS_MINIMA 0.72f
 #define CELERITAS_SUMMA  1.35f
 
 /* corpus cum lusore */
@@ -100,8 +100,8 @@ harena_carrus_velocitas (
     clivus  = _clivus_tractus(&c->tractus[*tractus]);
     pars    = 1.0f - clivus * (clivus > 0.0f ? SURSUM_TARDAT
         : DEORSUM_CITAT);
-    pars = pars < CELERITAS_IMA ? CELERITAS_IMA : pars;
-    pars = pars > CELERITAS_SUMMA ? CELERITAS_SUMMA : pars;
+    pars    = pars < CELERITAS_MINIMA ? CELERITAS_MINIMA : pars;
+    pars    = pars > CELERITAS_SUMMA ? CELERITAS_SUMMA : pars;
     redde c->celeritas * pars;
 }
 
@@ -735,7 +735,7 @@ _nodos_struere (
 {
                    f32 passus  = c->celeritas * PUGNA_DT;
                    i32 numerus = (i32)((finis - x) / (passus
-                       * CELERITAS_IMA)) + VOLATUS_MAXIMUS + II;
+                       * CELERITAS_MINIMA)) + VOLATUS_MAXIMUS + II;
                  Nodus* nodi   = (Nodus*)piscina_allocare_ordinatum(
                      piscina, numerus * magnitudo(Nodus), VIII);
     HarenaCarrusCorpus* corpora = (HarenaCarrusCorpus*)

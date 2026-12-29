@@ -659,9 +659,9 @@ _mercatorem_movere (
     }
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
-        f32 dx = h->tutus[k][COLLISIO_X] - x;
-        f32 dz = h->tutus[k][COLLISIO_Z] - z;
-        f32 d  = (f32)sqrt((f64)(dx * dx + dz * dz));
+        f32 d_x = h->tutus[k][COLLISIO_X] - x;
+        f32 d_z = h->tutus[k][COLLISIO_Z] - z;
+        f32 d  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
 
         si (   d >= distantia
             || (k > ZEPHYRUM && h->cubiculum_socii == HYPOGEUM_ABEST))
@@ -669,7 +669,7 @@ _mercatorem_movere (
             perge;
         }
         distantia = d;
-        petitum   = (f32)atan2((f64)dx, (f64)dz) - AD_OCULUM;
+        petitum   = (f32)atan2((f64)d_x, (f64)d_z) - AD_OCULUM;
         petitum   = petitum > PI ? petitum - 2.0f * PI : petitum;
     }
     petitum = distantia > OBLIVISCENDI ? 0.0f
