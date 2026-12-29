@@ -181,6 +181,32 @@ _marginem_ascendere (
     redde VERUM;
 }
 
+vacuum
+saltator_lusor_fugere (
+    SaltatorLusor* lusor,
+              f32  x,
+              f32  celeritas,
+              f32  tempus)
+{
+    lusor->facies    = x > 0.0f ? 1.0f : x < 0.0f ? -1.0f
+        : lusor->facies;
+    lusor->fuga      = tempus;
+    lusor->fugae_vx  = lusor->facies * celeritas;
+    lusor->vy        = 0.0f;
+    lusor->ascendit  = FALSUM;
+}
+
+/* fuga finita: celeritas eius non manet, ne saltus immensus fiat */
+interior vacuum
+_fugam_finire (
+             SaltatorLusor* lusor,
+    constans SaltatorMores* mores)
+{
+    lusor->fuga  = 0.0f;
+    lusor->vx    = lusor->fugae_vx > 0.0f ? mores->celeritas
+        : -mores->celeritas;
+}
+
 b32
 saltator_lusor_gradi (
                 SaltatorLusor* lusor,
@@ -210,7 +236,19 @@ saltator_lusor_gradi (
         : lusor->petitus - dt;
     lusor->despicit = lusor->in_solo && voluntas->deorsum
         && voluntas->x == 0.0f ? lusor->despicit + dt : 0.0f;
-    _currere(lusor, mores, voluntas, dt);
+    si (lusor->fuga > 0.0f)
+    {
+        lusor->fuga  -= dt;
+        lusor->vx    = lusor->fugae_vx;
+        si (lusor->fuga <= dt * 0.5f)
+        {
+            _fugam_finire(lusor, mores);
+        }
+    }
+    alioquin
+    {
+        _currere(lusor, mores, voluntas, dt);
+    }
 
     si (pressus && voluntas->deorsum && lusor->in_solo)
     {
@@ -249,6 +287,14 @@ saltator_lusor_gradi (
         lusor->ascendit  = VERUM;
         saluit           = VERUM;
     }
+    si ((saluit || transit) && lusor->fuga > 0.0f)
+    {
+        _fugam_finire(lusor, mores);
+    }
+    si (lusor->fuga > 0.0f && !lusor->in_solo)
+    {
+        gravitas = 0.0f;
+    }
     si (lusor->ascendit && !voluntas->saltus)
     {
         lusor->ascendit = FALSUM;
@@ -286,7 +332,8 @@ saltator_lusor_gradi (
             capsae, numerus, effectus.ante[COLLISIO_X] != COLLISIO_NULLA
             ? effectus.ante[COLLISIO_X] : effectus.retro[COLLISIO_X],
             voluntas->x);
-        lusor->vx = ascensus ? lusor->vx : 0.0f;
+        lusor->vx    = ascensus ? lusor->vx : 0.0f;
+        lusor->fuga  = ascensus ? lusor->fuga : 0.0f;
     }
     lusor->in_solo     = ascensus
         || effectus.retro[COLLISIO_Y] != COLLISIO_NULLA;

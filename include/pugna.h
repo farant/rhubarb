@@ -311,6 +311,29 @@ pugna_in_terra_incipere (
                     i32  athletarum,
                     i64  semen);
 
+/* FUGA EXTRA PUGNAM (solum a latere): leges eaedem, corpus vocantis.
+ * pugna_fugam_sumere: solita, aut dum ea reficitur una ex additis;
+ * @additam: ex additis solis. FALSUM: nulla parata. Post fugam vocans
+ * athleta->fugae_mora = mores->fuga_mora ponit */
+b32
+pugna_fugam_sumere (
+    constans PugnaMores* mores,
+           PugnaAthleta* athleta,
+                    b32  additam);
+
+/* gradu quoque: mora decrescit, additae redeunt */
+vacuum
+pugna_fugas_reficere (
+    constans PugnaMores* mores,
+           PugnaAthleta* athleta,
+                    f32  dt);
+
+/* cum auctu cursus */
+f32
+pugna_fugae_celeritas (
+      constans PugnaMores* mores,
+    constans PugnaAthleta* athleta);
+
 /* qui iacet surgit: vita plena, tutus @tutum secundas */
 vacuum
 pugna_athletam_erigere (
