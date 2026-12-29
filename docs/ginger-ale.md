@@ -208,6 +208,11 @@ A character in a level.
 | `tormentum` | A character throws itself to a far target: the arc, countdown and flight. | `tormentum_incipere(&t, x, y, z, facies)` |
 | `tormentum_lusor` | Aiming, high camera and buttons for the player's character. | `tormentum_lusor_curare(&i, &l, dt)` |
 | `tormentum_lusor_constitutio` | Its settings in the settings table. | `tormentum_lusor_constitutio_instituere(tabula, &i.mores, &causa)` |
+
+### `unda`
+
+| Module | What it is for | Start with |
+|---|---|---|
 | `unda_lusor` | Surfing on a wave of earth: twice running speed over any ground, up cliffs and across water. Works in any game built on `mundus_lusor`. | `unda_lusor_incipere(&u, &l)`, `unda_lusor_curare(&u, &l, dt)` |
 | `unda_lusor_constitutio` | Its settings (`unda.*`) in the settings table. | `unda_lusor_constitutio_instituere(tabula, &mores, &causa)` |
 | `unda_pictura` | The wave itself: slabs of earth, sand, rock, snow or water that burst up along the path, and the crest left at the end. | `unda_picturam_gradui(p, &u, genus, dt)` |
