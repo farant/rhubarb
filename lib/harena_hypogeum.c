@@ -45,7 +45,8 @@
 #define ASCENSUS_ORAE  0.13f
 #define ORA_ANTE       0.15f
 #define ORA_ALTISSIMA  0.1f
-#define ORA_IMA        (-0.01f)        /* infra: natat aut ascendit */
+#define TUTUM_NATANTIS 1.0f            /* et post exitum ex aqua */
+#define ORA_LIMEN      (-0.01f)        /* infra: natat aut ascendit */
 #define TUTUM_LATUS    0.45f           /* circa locum tutum */
 #define CREATURAE_LATUS 0.3f
 #define TUTUM_LAPSI    1.0f
@@ -578,7 +579,7 @@ _in_cisterna_movere (
                         f32  motus_y,
                         f32  motus_z)
 {
-    b32 natat      = *y < ORA_IMA;
+    b32 natat      = *y < ORA_LIMEN;
     b32 tenetur    = FALSUM;
     b32 sistitur;
     b32 solum;
@@ -2537,7 +2538,7 @@ _natantium_velle (
     {
         voluntates[k] = datae[k];
         si (   harena_hypogeum_aquosum(h)
-            && p->athletae[k].y < ORA_IMA)
+            && p->athletae[k].y < ORA_LIMEN)
         {
             voluntates[k].x      *= NATANDI_PARS;
             voluntates[k].z      *= NATANDI_PARS;
@@ -2559,10 +2560,13 @@ _natantes_notare (
         PugnaAthleta* a = &p->athletae[k];
 
         a->natat = harena_hypogeum_aquosum(h)
-            && a->y < ORA_IMA;
+            && a->y < ORA_LIMEN;
         si (a->natat)
         {
-            a->solum = HARENA_HYPOGEUM_NATANS;
+            a->solum  = HARENA_HYPOGEUM_NATANS;
+            /* ferire non potest: nec feritur */
+            a->tutum  = a->tutum > TUTUM_NATANTIS ? a->tutum
+                : TUTUM_NATANTIS;
         }
     }
 }
@@ -2782,6 +2786,37 @@ _hostis_obtectus (
             *x - d_x, *z - d_z);
 }
 
+/* cella libera proxima cubiculi eiusdem: quo natans exeat */
+interior b32
+_ripa (
+    constans HarenaHypogeum* h,
+                        s32  cubiculum,
+                        f32  x,
+                        f32  z,
+                        f32* ripae_x,
+                        f32* ripae_z)
+{
+    f32 minimum = 1.0e9f;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < CELLAE; k++)
+    {
+        f32 c_x  = (f32)(k % CELLAE_X) + 0.5f - MEDIUM_X;
+        f32 c_z  = (f32)(k / CELLAE_X) + 0.5f - MEDIUM_Z;
+        f32 d    = (c_x - x) * (c_x - x) + (c_z - z) * (c_z - z);
+
+        si (   h->cellae[k] && d < minimum
+            && harena_hypogeum_cubiculum(h, c_x, c_z, 0.0f)
+                == cubiculum)
+        {
+            minimum   = d;
+            *ripae_x  = c_x;
+            *ripae_z  = c_z;
+        }
+    }
+    redde minimum < 1.0e9f;
+}
+
 PugnaVoluntas
 harena_hypogeum_automaton (
     constans HarenaHypogeum* h,
@@ -2799,6 +2834,16 @@ harena_hypogeum_automaton (
                       i32 k;
                       b32 hostes = FALSUM;
 
+    si (a->natat && _ripa(h, c, a->x, a->z, &x, &z))
+    {
+        memset(&v, ZEPHYRUM, magnitudo(v));
+        x    -= a->x;
+        z    -= a->z;
+        l    = (f32)sqrt((f64)(x * x + z * z)) + 0.001f;
+        v.x  = x / l;
+        v.z  = z / l;
+        redde v;
+    }
     /* solae vigiles cubiculi eiusdem */
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
     {

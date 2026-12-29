@@ -77,7 +77,7 @@ Fran asked for surface swimming instead of a fall on the cistern floors.
   HARENA_HYPOGEUM_NATANS, and a swimmer who keeps pushing against a low
   edge is lifted until the feet reach floor height. The lift must go on
   after the feet pass the water surface, so "swimming" is tested against
-  ORA_IMA (just below the floor), not against the water level.
+  ORA_LIMEN (just below the floor), not against the water level.
 - Which floors are flooded is now decided here
   (`harena_hypogeum_pallium`), not in the picture file.
 - Swimmers cannot strike, dash or throw. Bridge creatures do not reach
@@ -88,3 +88,9 @@ Fran asked for surface swimming instead of a fall on the cistern floors.
   that is removed.
 - Feet are 0.85 under the surface; the open world's 1.3 hid the figure
   from this camera.
+
+2026-12-29, later: swimmers are now untouchable (`tutum` is topped up each
+step) and keep one second of it after climbing out. The note above about
+bridge creatures not reaching them was true only at depth 1.3: at 0.85
+the contact checks (`a->y` against `c->y`, limit 1.6) do reach. The
+robot now swims to the nearest free cell of its room (`_ripa`).

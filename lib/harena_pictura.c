@@ -1819,10 +1819,10 @@ _athletas_locare (
             personae_index[k] + I, persona->cycli[cyclus], tempus,
             mundi,
             a->actus == PUGNA_FERIT ? 0.03f : MIXTIO);
-        /* tutus: micat; percussus: albus */
+        /* tutus: micat (natans non); percussus: albus */
         alba = mores->candor && a->actus == PUGNA_LAESUS
             && (a->gelu > 0.0f || a->tempus < 0.05f);
-        si (   p->celati[k] || (a->tutum > 0.0f
+        si (   p->celati[k] || (a->tutum > 0.0f && !a->natat
             && a->actus != PUGNA_LAESUS && a->actus != PUGNA_IACET
             && pugna->passus % VIII < III))
         {
