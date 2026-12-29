@@ -12,6 +12,7 @@
     <quaestio! (>why does a shot miss although the crosshair is grey?
     <responsum symbolum="AmbulatorVisorMeta" via="include/ambulator_visor.h">Grey
       means that the target is farther than the weapon reaches
-      (attingitur is false): the shot lands on the way there.</responsum>
+      (attingitur is false): it is out of range, or something between the
+      hand and the target stops the shot, such as a boulder the camera sees over.</responsum>
   </interrogatio>
 </interrogationes>

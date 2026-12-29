@@ -22,3 +22,16 @@
   it sleeps, so a hit wakes it (`_visum_ponere` in ambulator_gigas.c).
 - The weapon is suspended, not put away, while the character swims, climbs or
   sits at the catapult (`licet` false).
+
+## 2026-12-29: the crosshair and the hand disagree near rocks
+
+The eye looks over a boulder that the hand is behind. The crosshair went red on
+a golem while every acorn burst on the boulder after 0.03 s (seen in the live
+game, seed 7, near -1107 309). `_via_libera` now follows the shot from the hand
+(straight for an arrow, the arc of `missilia_iacere` for an acorn) and
+`meta.attingitur` is false when ground or rock is in the way, so the crosshair
+is grey. Trees are not part of the height table and are not seen by it.
+
+For tests by hand through the query port: `specta G I` has positive I looking
+down. Slimes and golems appear only at some distance, so start further away and
+walk up to them.
