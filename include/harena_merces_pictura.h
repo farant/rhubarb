@@ -2,7 +2,8 @@
  *
  * Formae omnes ex codice semel struuntur; quoque quadro locantur.
  * Comites plagulam GLB pro forma ex codice accipere possunt
- * (harena_merces_comitem_vestire): facies mutatur, leges non.
+ * (harena_merces_comitem_vestire): facies mutatur, leges non. Item
+ * mercator: circumspicit, accedentem salutat, vendito pilleum levat.
  *
  * Vocans post solum ipsum locat (harena_hypogeum_locare).
  *
@@ -42,6 +43,17 @@ harena_merces_comitem_vestire (
      HarenaMercesPictura* pictura,
                  Piscina* piscina,
             AsseclaForma  forma,
+                  Statua* statua);
+
+constans character*
+harena_merces_mercatoris_via (vacuum);
+
+/* idem mercatori; cyclis ("idle", "greet", "sale") deficientibus stat.
+ * FALSUM: pristinus manet */
+b32
+harena_merces_mercatorem_vestire (
+     HarenaMercesPictura* pictura,
+                 Piscina* piscina,
                   Statua* statua);
 
 vacuum

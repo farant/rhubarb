@@ -70,3 +70,18 @@ of size 1 splits instead of dying.
   flower. The puffling has no feet: it hovers, and a wave runs round the
   eight lobes of its hem.
 - Each kind has its own height in the game, so that bodies match.
+
+## 2026-12-28 - the badger shopkeeper
+
+- `statuae/merchant-badger.glb` takes the place of the drawn fox; without
+  the file the fox is drawn as before. Source and script:
+  `assets__harena/fontes/mercator-meles`, `fontes/motus-meles.py`.
+- Three cycles: idle, greet, sale. All begin and end in one pose; the
+  game mixes 0.22 s between them. Greets once when a player comes within
+  5 m, again only after everyone was 8 m away. A sale is seen by counting
+  sold mats, because drawing may skip steps and miss the one-step flag.
+- It turns toward the nearest player, at most 0.95 rad from the camera
+  line. Positions come from `h->tutus` (last safe place), so a jump over
+  a pit does not turn it.
+- Pets for sale now stand on the mat: floating at 0.75 m they hid the
+  shopkeeper behind the middle mat.

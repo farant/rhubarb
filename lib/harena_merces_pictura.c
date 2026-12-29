@@ -18,6 +18,11 @@
 #define RESILIT_ALTUS 0.7f
 #define ANTE_HOSTEM   0.35f        /* citra medium hostem ferit */
 #define IUXTA         0.28f        /* ne plures in unam coeant */
+#define MERCATORIS_ALTITUDO  1.85f /* cum pilleo; personae 1.6 */
+#define MERCATORIS_MISCENDI  0.22f
+#define SALUTANDI     5.0f         /* accedentem salutat */
+#define OBLIVISCENDI  8.0f         /* abeuntem iterum salutabit */
+#define CONVERTENDI   0.95f        /* summum ab oculo */
 
 nomen structura {
                  Statua* statua;
@@ -48,6 +53,28 @@ nomen structura {
     StereometriaVector  locus;        /* ubi hoc quadro pingitur */
 } ComitisPositura;
 
+nomen enumeratio {
+    NEGOTIUM_QUIES = ZEPHYRUM,
+    NEGOTIUM_SALUS,
+    NEGOTIUM_VENDITIO,
+    NEGOTIORUM
+} MercatorNegotium;
+
+nomen structura {
+    b32 vivit;                     /* cyclos habet */
+    s32 cycli[NEGOTIORUM];
+    i32 negotium;
+    f32 ab;                        /* mundi: negotium incepit */
+    i32 prius;
+    f32 tempus_prius;              /* in cyclo priore, ubi desiit */
+    f32 tempus;
+    f32 mundi;                     /* quadri ultimi */
+    f32 gyrus;
+    b32 salutatum;
+    s32 profunditas;
+    i32 venditae;
+} MercatorPositura;
+
 structura HarenaMercesPictura {
     Forma nummus;
     Forma tentorium;
@@ -62,6 +89,7 @@ structura HarenaMercesPictura {
       b32 vivit[ASSECLAE_FORMAE];        /* cyclos habet */
     ComitisPositura positurae[ASSECLAE_MAXIMUS];
                 i32 capacitas;           /* matrices cuiusque */
+    MercatorPositura negotians;
 };
 
 
@@ -580,6 +608,112 @@ _locare (
 }
 
 interior vacuum
+_negotium_incipere (
+    MercatorPositura* q,
+                 i32  negotium,
+                 f32  mundi)
+{
+    q->prius         = q->negotium;
+    q->tempus_prius  = q->tempus;
+    q->negotium      = negotium;
+    q->ab            = mundi;
+}
+
+/* Mercator ad (x, z): lusorem proximum spectat, accedentem semel
+ * salutat, re vendita pilleum levat */
+interior vacuum
+_mercatorem_movere (
+     HarenaMercesPictura* p,
+   constans HarenaMerces* m,
+ constans HarenaHypogeum* h,
+                     f32  x,
+                     f32  z,
+                     f32  mundi)
+{
+    MercatorPositura* q      = &p->negotians;
+     constans Statua* statua = p->mercator.statua;
+                 i32  venditae = ZEPHYRUM;
+                 f32  distantia = 1000.0f;
+                 f32  petitum = 0.0f;       /* ab AD_OCULUM */
+                 f32  dt      = mundi - q->mundi;
+                 f32  duratio;
+                 f32  pondus;
+                 i32  k;
+
+    per (k = ZEPHYRUM; k < PECULIUM_MERCES; k++)
+    {
+        venditae += m->taberna.vendita[k] ? I : ZEPHYRUM;
+    }
+    si (   q->profunditas != m->profunditas || dt < 0.0f
+        || venditae < q->venditae)
+    {
+        /* castra nova: nihil adhuc actum */
+        q->profunditas   = m->profunditas;
+        q->venditae      = venditae;
+        q->salutatum     = FALSUM;
+        q->negotium      = NEGOTIUM_QUIES;
+        q->prius         = NEGOTIUM_QUIES;
+        q->ab            = mundi - MERCATORIS_MISCENDI;
+        q->gyrus         = 0.0f;
+        dt               = 0.0f;
+    }
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+        f32 dx = h->tutus[k][COLLISIO_X] - x;
+        f32 dz = h->tutus[k][COLLISIO_Z] - z;
+        f32 d  = (f32)sqrt((f64)(dx * dx + dz * dz));
+
+        si (   d >= distantia
+            || (k > ZEPHYRUM && h->cubiculum_socii == HYPOGEUM_ABEST))
+        {
+            perge;
+        }
+        distantia = d;
+        petitum   = (f32)atan2((f64)dx, (f64)dz) - AD_OCULUM;
+        petitum   = petitum > PI ? petitum - 2.0f * PI : petitum;
+    }
+    petitum = distantia > OBLIVISCENDI ? 0.0f
+        : petitum > CONVERTENDI ? CONVERTENDI
+        : petitum < -CONVERTENDI ? -CONVERTENDI : petitum;
+    q->gyrus += (petitum - q->gyrus) * (dt > 0.2f ? 1.0f : dt * 5.0f);
+    q->mundi  = mundi;
+
+    duratio = statua->cycli[q->cycli[q->negotium]].duratio;
+    si (venditae > q->venditae)
+    {
+        _negotium_incipere(q, NEGOTIUM_VENDITIO, mundi);
+        q->salutatum = VERUM;
+    }
+    alioquin si (!q->salutatum && distantia < SALUTANDI)
+    {
+        _negotium_incipere(q, NEGOTIUM_SALUS, mundi);
+        q->salutatum = VERUM;
+    }
+    alioquin si (q->negotium != NEGOTIUM_QUIES
+        && mundi - q->ab >= duratio)
+    {
+        _negotium_incipere(q, NEGOTIUM_QUIES, mundi);
+    }
+    alioquin si (distantia > OBLIVISCENDI)
+    {
+        q->salutatum = FALSUM;
+    }
+    q->venditae  = venditae;
+    duratio      = statua->cycli[q->cycli[q->negotium]].duratio;
+    q->tempus    = (f32)fmod((f64)(mundi - q->ab), (f64)duratio);
+    pondus       = (mundi - q->ab) / MERCATORIS_MISCENDI;
+    si (pondus >= 1.0f)
+    {
+        statua_positura(statua, q->cycli[q->negotium], q->tempus,
+            p->mercator.matrices);
+        redde;
+    }
+    statua_positura_mixta(statua, q->cycli[q->prius],
+        q->tempus_prius, q->cycli[q->negotium], q->tempus, pondus,
+        p->mercator.matrices);
+}
+
+interior vacuum
 _castra_locare (
      HarenaMercesPictura* p,
    constans HarenaMerces* m,
@@ -602,6 +736,13 @@ _castra_locare (
         HypogeumCastraLocus l = hypogeum_castra_locus(
             (HypogeumCastraRes)k);
 
+        si (k == HYPOGEUM_CASTRA_MERCATOR && p->negotians.vivit)
+        {
+            _mercatorem_movere(p, m, h, x + l.x, z + l.z, mundi);
+            _locare(index, res[k], x + l.x, 0.0f, z + l.z,
+                AD_OCULUM + p->negotians.gyrus);
+            perge;
+        }
         /* mercator leniter nutat */
         _locare(index, res[k], x + l.x,
             k == HYPOGEUM_CASTRA_MERCATOR ? 0.03f
@@ -616,14 +757,20 @@ _castra_locare (
     }
     per (k = ZEPHYRUM; k < PECULIUM_MERCES; k++)
     {
-        b32 electa = m->ad_mercem == (s32)k;
+        b32 electa  = m->ad_mercem == (s32)k;
+        i32 merx    = (i32)m->taberna.merx[k];
+        /* comites in tapete stant, cetera pendent */
+        b32 stat    = merx >= PECULIUM_ASSECLA
+            && merx < PECULIUM_ASSECLA + ASSECLAE_FORMAE
+            && p->vivit[merx - PECULIUM_ASSECLA];
 
         harena_merces_locus(m, h, k, &x, &z);
         _locare(index, &p->tapes, x, 0.01f, z, AD_OCULUM);
         si (!m->taberna.vendita[k])
         {
-            _locare(index, &p->merces[m->taberna.merx[k]], x,
-                MERCIS_ALTUM + (electa ? 0.25f : 0.0f)
+            _locare(index, &p->merces[merx], x, stat ? 0.05f
+                + (electa ? 0.2f : 0.0f)
+                : MERCIS_ALTUM + (electa ? 0.25f : 0.0f)
                 + 0.06f * (f32)sin((f64)(mundi * 2.4f + (f32)k)), z,
                 electa ? mundi * 3.0f : AD_OCULUM
                     + 0.5f * (f32)sin((f64)(mundi * 0.8f + (f32)k)));
@@ -643,6 +790,70 @@ harena_merces_comitis_via (
     redde (i32)forma < ASSECLAE_FORMAE ? VIAE[forma] : NIHIL;
 }
 
+/* statua ad altitudinem in imo posita; matrices suas habet */
+interior b32
+_formam_vestire (
+    Piscina* piscina,
+     Statua* statua,
+        f32  altitudo,
+      Forma* f)
+{
+    StatuaMensura m;
+
+    f->statua    = statua;
+    f->matrices  = (StereometriaMatrix*)piscina_allocare_ordinatum(
+        piscina, statua->nodorum * magnitudo(StereometriaMatrix), VIII);
+    si (!f->matrices)
+    {
+        redde FALSUM;
+    }
+    statua_positura(statua, -I, 0.0f, f->matrices);
+    si (!statua_mensuram_capere(statua, f->matrices, &m))
+    {
+        redde FALSUM;
+    }
+    f->scala  = statua_scala_ad_altitudinem(&m, altitudo);
+    f->pes    = m.minimum.y;
+    redde VERUM;
+}
+
+constans character*
+harena_merces_mercatoris_via (vacuum)
+{
+    redde "statuae/merchant-badger.glb";
+}
+
+b32
+harena_merces_mercatorem_vestire (
+     HarenaMercesPictura* pictura,
+                 Piscina* piscina,
+                  Statua* statua)
+{
+    hic_manens constans character* constans CYCLI[NEGOTIORUM] = {
+        "idle", "greet", "sale"
+    };
+    Forma f;
+      i32 k;
+
+    si (   !pictura || !statua || !_formam_vestire(piscina, statua,
+        MERCATORIS_ALTITUDO, &f))
+    {
+        redde FALSUM;
+    }
+    pictura->negotians.vivit = VERUM;
+    per (k = ZEPHYRUM; k < NEGOTIORUM; k++)
+    {
+        pictura->negotians.cycli[k] = statua_cyclum_invenire(statua,
+            CYCLI[k], NIHIL);
+        si (pictura->negotians.cycli[k] < ZEPHYRUM)
+        {
+            pictura->negotians.vivit = FALSUM;
+        }
+    }
+    pictura->mercator = f;
+    redde VERUM;
+}
+
 b32
 harena_merces_comitem_vestire (
      HarenaMercesPictura* pictura,
@@ -657,29 +868,14 @@ harena_merces_comitem_vestire (
     hic_manens constans f32 ALTITUDINES[ASSECLAE_FORMAE] = {
         0.92f, 0.90f, 0.98f, 1.12f
     };
-    StatuaMensura m;
-            Forma f;
-              i32 k;
+    Forma f;
+      i32 k;
 
-    si (!pictura || !statua || (i32)forma >= ASSECLAE_FORMAE)
+    si (   !pictura || !statua || (i32)forma >= ASSECLAE_FORMAE
+        || !_formam_vestire(piscina, statua, ALTITUDINES[forma], &f))
     {
         redde FALSUM;
     }
-    f.statua    = statua;
-    f.matrices  = (StereometriaMatrix*)piscina_allocare_ordinatum(
-        piscina, statua->nodorum * magnitudo(StereometriaMatrix), VIII);
-    si (!f.matrices)
-    {
-        redde FALSUM;
-    }
-    statua_positura(statua, -I, 0.0f, f.matrices);
-    si (!statua_mensuram_capere(statua, f.matrices, &m))
-    {
-        redde FALSUM;
-    }
-    f.scala  = statua_scala_ad_altitudinem(&m,
-        ALTITUDINES[forma]);
-    f.pes    = m.minimum.y;
     si (statua->nodorum > pictura->capacitas)
     {
         per (k = ZEPHYRUM; k < ASSECLAE_MAXIMUS; k++)
