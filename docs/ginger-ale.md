@@ -300,6 +300,7 @@ health, enemies and waves. It draws nothing and gives the same result on every m
 | `pugna_mores` | All combat numbers in one place. | `pugna_mores_ordinarii()` |
 | `pugna_constitutio` | The same numbers in the settings table. | `pugna_constitutio_instituere(tabula, &mores, &causa)` |
 | `pugna_automaton` | A simple machine player for tests and demonstrations. | `pugna_automaton_voluntas(&pugna, ZEPHYRUM)` |
+| `pugna_elementa` | Elements in a fight, whoever brings them. Frost slows, then freezes; a hit on a frozen enemy shatters it, hurts it more and chills its neighbours; ice on the floor chills whoever stands on it. | `pugna_elementa_tangere(&e, pugna, PUGNA_ELEMENTUM_FRIGUS, index, 0.5f)`, `pugna_elementa_maculam_ponere(...)`, then `pugna_elementa_gradi` each step |
 | `pugna_solum` | Real ground for the fight, read from the walk table: slopes, cliffs, water. | `pugna_solum_incipere(&s); pugna_in_terra_incipere(&pugna, &mores, &s.terra, I, semen)` |
 | `gigas` | The mossy golem boss: boulder, ground slam with waves, sweep, openings, three stages. Works in its own room, in another room, or on hills. | `gigas_incipere(&g, &pugna, &mores, &gigantis, I, semen)`, elsewhere `gigas_ponere` and `gigas_curare` |
 | `gigas_mores` | Its size, health, warnings and speeds, as settings. | `gigas_mores_instituere(tabula, &gigantis, &causa)` |
@@ -634,6 +635,8 @@ third floor. A second player can join there too.
 | `harena_merces_pictura` | Draws the camp, the merchant, wares, acorns and pets, all built from code. | `harena_merces_locare(mp, &merces, &h, index, mundi)` |
 | `harena_merces_scriptura` | Writes the acorn count, dash charges, prices and messages. | `harena_merces_scribere(&merces, &mores, &pugna, tabula, piscina, VERUM)` |
 | `harena_iactus` | Joins the thrown acorn to the dungeon: throws in hand that come back one by one, the nearest enemy when nobody aims, barrels, the switches as settings. | put `d->iactus.voluntates[k]` before `harena_descensus_gradi` |
+| `harena_elementa` | Joins the elements to the dungeon; with the setting `elementa.dolia` every barrel is a frost barrel. | `harena_elementa_gradi` last, after everything that hurts |
+| `harena_elementa_pictura` | Draws frozen enemies' crystals, ice on the floor and frosted barrels, throws shards, plays the sounds. It reads only the state of `pugna_elementa`, so frost from any source looks the same. | `harena_elementa_locare(p, &elementa, hypogeum, pugna, index, mundi)` |
 | `harena_iactus_pictura` | Draws acorns, turrets, the aimed path with its landing circle, and the throws left above the head. | `harena_iactus_locare(ip, &iactus, index, mundi)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
 | `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |

@@ -316,6 +316,15 @@ harena_hypogeum_patet (
     constans HarenaHypogeum* h,
                         s32  cubiculum);
 
+/* inter puncta nihil altius dolio stat? (quo explosio perveniat) */
+b32
+harena_hypogeum_linea_patet (
+    constans HarenaHypogeum* h,
+                        f32  x,
+                        f32  z,
+                        f32  ad_x,
+                        f32  ad_z);
+
 /* athleta quem machina per solum regit: pugnat, clavem petit, portam,
  * scalam. Pro probationibus et spectaculo */
 PugnaVoluntas

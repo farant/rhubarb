@@ -207,7 +207,26 @@ hic_manens constans structura {
     { "harena_germinat", 0.5f, { 1.0f,
         0.01f, 0.12f, 0.2f, 0.3f, 300.0f, 4.0f, 0.0f, 0.0f,
         0.0f, 1.5f, 0.08f, 0.5f, 0.0f, 3600.0f, 90.0f, 0.0f, 0.0f,
-        0.42f, 0.03f } }
+        0.42f, 0.03f } },
+    /* crepitus vitreus ascendens */
+    { "harena_riget", 0.5f, { 3.0f,
+        0.002f, 0.05f, 0.4f, 0.32f, 1250.0f, 1.2f, 0.0f, 0.3f,
+        38.0f, 1.5f, 0.05f, 0.5f, 0.0f, 9000.0f, 700.0f, 0.0f, 0.0f,
+        0.42f, 0.08f } },
+    /* vitrum frangitur */
+    { "harena_frangitur", 0.75f, { 4.0f,
+        0.001f, 0.05f, 0.8f, 0.34f, 3600.0f, -3.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 9500.0f, 1300.0f, 0.0f, 0.0f,
+        0.60f, 0.08f } },
+    { "harena_solvitur", 0.3f, { 3.0f,
+        0.004f, 0.04f, 0.1f, 0.16f, 900.0f, -3.0f, 0.0f, 0.0f,
+        0.0f, 0.75f, 0.06f, 0.5f, 0.0f, 6000.0f, 400.0f, 0.0f, 0.0f,
+        0.36f, 0.08f } },
+    /* aura gelida per solum currit */
+    { "harena_glacies", 0.6f, { 4.0f,
+        0.02f, 0.16f, 0.3f, 0.7f, 2400.0f, 0.8f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 7000.0f, 1100.0f, 0.0f, 0.0f,
+        0.50f, 0.05f } }
 };
 
 vacuum
