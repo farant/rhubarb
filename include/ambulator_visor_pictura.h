@@ -31,9 +31,9 @@ ambulator_visor_pictura_creare (
 /* post gradum quemque: frusta ex eventibus eius */
 vacuum
 ambulator_visor_picturam_gradui (
-    AmbulatorVisorPictura* p,
+      AmbulatorVisorPictura* p,
     constans AmbulatorVisor* v,
-    AmbulatorPugnaPictura* frusta);
+      AmbulatorPugnaPictura* frusta);
 
 /* omnia in indicem. @pars 0 .. 1 inter gradus */
 vacuum

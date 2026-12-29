@@ -87,8 +87,8 @@ _incipere (
     l->mores_visoris  = ambulator_visor_mores_ordinarii();
     l->licet          = VERUM;
     mundus_lusor_initiare(&l->lusor, NIHIL);
-    l->mores_lusoris = l->lusor.mores;
-    l->lusor.forma.altitudo = 1.6f;    /* sine statua */
+    l->mores_lusoris         = l->lusor.mores;
+    l->lusor.forma.altitudo  = 1.6f;    /* sine statua */
     mundus_lusor_solum_ponere(&l->lusor, _campus(c->piscina));
     (vacuum)mundus_lusor_ponere(&l->lusor, 0.0f, 0.0f);
     ambulator_pugna_incipere(&l->a, &l->mores, VII);
@@ -263,8 +263,8 @@ _sectio_meta (
     CREDO_VERUM (l->v.meta.creatura == PUGNA_NEMO);
 
     CREDO_GRADUS("sine adiutorio solum quod tangitur");
-    l->lusor.oculi_gyrus       -= 11.0f;
-    l->mores_visoris.adiutorium = 0.0f;
+    l->lusor.oculi_gyrus         -= 11.0f;
+    l->mores_visoris.adiutorium  = 0.0f;
     _quadra(l, II);
     CREDO_VERUM (l->v.meta.creatura == PUGNA_NEMO);
 }
@@ -313,7 +313,7 @@ _sectio_telum (
     CredoContextus* c)
 {
     Ludus* l = _incipere(c);
-    s32    glandes;
+      s32  glandes;
 
     CREDO_GRADUS("telum mutatum arcum tensum remittit, nihil volat");
     telum_mutare(&l->v.manus, TELUM_ARCUS);
@@ -322,8 +322,8 @@ _sectio_telum (
     l->v.tenet = VERUM;
     _quadra(l, X);
     CREDO_VERUM (l->v.manus.tensio > 0.0f);
-    glandes = l->v.manus.glandes;
-    l->v.tenet = FALSUM;
+    glandes     = l->v.manus.glandes;
+    l->v.tenet  = FALSUM;
     telum_mutare(&l->v.manus, TELUM_GLANS);
     CREDO_VERUM (l->v.manus.tensio == 0.0f);
     _quadra(l, XXX);
@@ -344,7 +344,7 @@ _sectio_latus (
     l->lusor.corpus.intendit    = VERUM;
     l->lusor.corpus.intentum_x  = 1.0f;
     l->lusor.corpus.intentum_z  = 0.0f;
-    x = l->lusor.corpus.x;
+    x                           = l->lusor.corpus.x;
     mundus_gradi(&l->lusor.mundus, 0.05f);
     mundus_gradi(&l->lusor.mundus, 0.05f);
     CREDO_VERUM (l->lusor.corpus.x > x + 0.1f);

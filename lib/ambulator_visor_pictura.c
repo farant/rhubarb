@@ -54,7 +54,7 @@ ambulator_visor_pictura_creare (
 interior vacuum
 _iactum_ornare (
     constans MissiliaEventus* e,
-      AmbulatorPugnaPictura* f)
+       AmbulatorPugnaPictura* f)
 {
     b32 magna = e->vis > MAGNA;
 
@@ -287,7 +287,8 @@ _copiam_pingere (
             : (k == v->manus.glandes
             ? (s32)(v->manus.refectio * (f32)COPIAE_LATUM) : ZEPHYRUM);
 
-        _capsam_limbo(md, x, y, COPIAE_LATUM, COPIAE_ALTUM, COPIAE_VACUUM);
+        _capsam_limbo(md, x, y, COPIAE_LATUM, COPIAE_ALTUM,
+            COPIAE_VACUUM);
         _capsam(md, x, y, plenum, COPIAE_ALTUM,
             plenum == COPIAE_LATUM ? COPIAE_PLENUM : SIGNI_FUSCUM);
         x += COPIAE_LATUM + COPIAE_SPATIUM;
@@ -303,8 +304,8 @@ ambulator_visor_signum_pingere (
                         s32  latitudo,
                         s32  altitudo)
 {
-    s32 medium_x  = x + latitudo / II;
-    s32 medium_y  = y + altitudo / II;
+    s32 medium_x = x + latitudo / II;
+    s32 medium_y = y + altitudo / II;
     s32 hiatus;
     i32 color;
 
