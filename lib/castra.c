@@ -109,16 +109,16 @@ castra_locus_aptus (
 interior b32
 _temptare (
             CastraQuaesitio* q,
-    constans TerrenumRegio* regio,
-    CastraGenus  genus,
-            f32  x,
-            f32  z,
-            f32  foco_x,
-            f32  foco_z)
+     constans TerrenumRegio* regio,
+                CastraGenus  genus,
+                        f32  x,
+                        f32  z,
+                        f32  foco_x,
+                        f32  foco_z)
 {
-    f32 d_x = foco_x - x;
-    f32 d_z = foco_z - z;
-    f32 d   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    f32 d_x  = foco_x - x;
+    f32 d_z  = foco_z - z;
+    f32 d    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
 
     si (   x < q->imum_x + ORA || x > q->imum_x + CASTRA_CELLA - ORA
         || z < q->imum_z + ORA || z > q->imum_z + CASTRA_CELLA - ORA
@@ -138,7 +138,7 @@ _temptare (
 interior f32
 _in_cella (
     CastraQuaesitio* q,
-          f32  imum)
+                f32  imum)
 {
     redde imum + ORA + (CASTRA_CELLA - 2.0f * ORA) * sors_f32(&q->sors);
 }
@@ -155,9 +155,9 @@ _dimidia (
 interior vacuum
 _castellum_quaerere (
             CastraQuaesitio* q,
-    constans TerrenumRegio* regio)
+     constans TerrenumRegio* regio)
 {
-    CastellaSitusLocus locus;
+    CastellaSitusLocus  locus;
                Piscina* labor = piscina_generare_dynamicum(
                    "castra_castellum", 1048576);
 
@@ -179,7 +179,7 @@ _castellum_quaerere (
 interior b32
 _ad_castellum (
             CastraQuaesitio* q,
-    constans TerrenumRegio* regio)
+     constans TerrenumRegio* regio)
 {
     i32 k;
 
@@ -187,7 +187,8 @@ _ad_castellum (
     {
         f64 si_a;
         f64 co_a;
-        f32 d = q->arx_spatium + A_CASTELLO + (A_CASTELLO_SUMMUM - A_CASTELLO)
+        f32 d = q->arx_spatium + A_CASTELLO + (A_CASTELLO_SUMMUM
+            - A_CASTELLO)
             * sors_f32(&q->sors);
 
         mathematica_sinus_cosinus((f64)sors_f32(&q->sors) * 2.0 * PI,
@@ -205,7 +206,7 @@ _ad_castellum (
 interior b32
 _ad_antrum (
             CastraQuaesitio* q,
-    constans TerrenumRegio* regio)
+     constans TerrenumRegio* regio)
 {
     Antrum os;
        s32 cella_x;
@@ -216,7 +217,8 @@ _ad_antrum (
         / ANTRUM_CELLA));
     cella_z = (s32)floor((f64)(_in_cella(q, q->imum_z)
         / ANTRUM_CELLA));
-    si (!antrum_cellae(q->antrorum_semen, 1.0f, regio, cella_x, cella_z, &os))
+    si (!antrum_cellae(q->antrorum_semen, 1.0f, regio, cella_x, cella_z,
+        &os))
     {
         redde FALSUM;
     }
@@ -271,7 +273,7 @@ _aquam_quaerere (
 interior b32
 _ad_lacum (
             CastraQuaesitio* q,
-    constans TerrenumRegio* regio)
+     constans TerrenumRegio* regio)
 {
     i32 k;
 
@@ -301,7 +303,7 @@ _ad_lacum (
 interior b32
 _in_prato (
             CastraQuaesitio* q,
-    constans TerrenumRegio* regio)
+     constans TerrenumRegio* regio)
 {
     i32 k;
 
@@ -313,16 +315,17 @@ _in_prato (
 
         si (q->arx)
         {
-            f32 d_x = x - q->arx_x;
-            f32 d_z = z - q->arx_z;
-            f32 d   = q->arx_spatium + A_CASTELLO;
+            f32 d_x  = x - q->arx_x;
+            f32 d_z  = z - q->arx_z;
+            f32 d    = q->arx_spatium + A_CASTELLO;
 
             si (d_x * d_x + d_z * d_z < d * d)
             {
                 perge;
             }
         }
-        si (_temptare(q, regio, CASTRA_IN_PRATO, x, z, x + obliqua, z + 1.0f))
+        si (_temptare(q, regio, CASTRA_IN_PRATO, x, z, x + obliqua, z
+            + 1.0f))
         {
             redde VERUM;
         }
@@ -444,8 +447,8 @@ castra_indicem_curare (
 
     si (index->quaeritur)
     {
-        CastraCella* c       = &index->cellae[index->quaesita];
-        CastraExitus exitus  = castra_quaestionem_gradui(
+         CastraCella* c       = &index->cellae[index->quaesita];
+        CastraExitus  exitus  = castra_quaestionem_gradui(
             &index->quaesitio, regio);
 
         si (exitus == CASTRA_QUAERUNTUR)
@@ -465,14 +468,14 @@ castra_indicem_curare (
         {
             per (i = -ordo; i <= ordo; i++)
             {
-                        s32  c_x = media_x + i;
-                        s32  c_z = media_z + j;
-                        s32  m_x = ((c_x % CELLAE_LATUS)
+                        s32 c_x = media_x + i;
+                        s32 c_z = media_z + j;
+                        s32 m_x = ((c_x % CELLAE_LATUS)
                             + CELLAE_LATUS) % CELLAE_LATUS;
-                        s32  m_z = ((c_z % CELLAE_LATUS)
+                        s32 m_z = ((c_z % CELLAE_LATUS)
                             + CELLAE_LATUS) % CELLAE_LATUS;
-                        i32  k   = (i32)(m_z * CELLAE_LATUS + m_x);
-                CastraCella* c   = &index->cellae[k];
+                        i32  k = (i32)(m_z * CELLAE_LATUS + m_x);
+                CastraCella* c = &index->cellae[k];
                         b32  aderant;
 
                 si (c->lecta && c->cella_x == c_x && c->cella_z == c_z)

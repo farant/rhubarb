@@ -44,14 +44,15 @@ _tentorium_struere (
 {
     constans Genitor* g      = genitor_tentorium();
                  s32  forma  = (s32)(k % GENITOR_TENTORIUM_FORMAE);
-                 f32  maius  = 0.2f * (f32)(k / GENITOR_TENTORIUM_FORMAE);
+                 f32  maius = 0.2f * (f32)(k
+                     / GENITOR_TENTORIUM_FORMAE);
                  f32  lata   = 2.9f + maius;
                  f32  longa  = 2.7f + maius * 0.5f;
                  f32  alta   = 2.9f + maius;
-    GenitorPetitio  petitio;
-    StatuaStructor* s;
-               s32  m;
-               i32  j;
+      GenitorPetitio  petitio;
+      StatuaStructor* s;
+                 s32  m;
+                 i32  j;
 
     si (!genitor_tentorium_variare(k * XVII + V, forma, &petitio))
     {
@@ -128,8 +129,8 @@ _in_mundum (
                 f32* m_x,
                 f32* m_z)
 {
-    *m_x  = c->x + x * c->frons_z + z * c->frons_x;
-    *m_z  = c->z - x * c->frons_x + z * c->frons_z;
+    *m_x = c->x + x * c->frons_z + z * c->frons_x;
+    *m_z = c->z - x * c->frons_x + z * c->frons_z;
 }
 
 interior b32
@@ -172,9 +173,9 @@ _colligere (
     a->numerus = ZEPHYRUM;
     per (k = ZEPHYRUM; k < CASTRA_VICINA; k++)
     {
-        constans CastraCella* cella = &a->index.cellae[k];
-             constans Castra* c     = &cella->castra;
-                StatuaLocata* l     = &a->picturae[a->numerus];
+        constans CastraCella* cella  = &a->index.cellae[k];
+             constans Castra* c      = &cella->castra;
+                StatuaLocata* l      = &a->picturae[a->numerus];
           AmbulatorTentorium* t;
           StereometriaMatrix  locatio;
                          f32  m_x;
@@ -213,7 +214,7 @@ _colligere (
 
 vacuum
 ambulator_castra_omnia (
-          AmbulatorCastra* a,
+           AmbulatorCastra* a,
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z)
@@ -232,7 +233,7 @@ ambulator_castra_omnia (
 
 b32
 ambulator_castra_curare (
-          AmbulatorCastra* a,
+           AmbulatorCastra* a,
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z)
@@ -255,11 +256,11 @@ ambulator_castra_gradui (
 {
     constans Castra* c = a->valet ? castra_proxima(&a->index, x, z)
         : NIHIL;
-                f32  m_x;
-                f32  m_z;
-                f32  petitum;
+                f32 m_x;
+                f32 m_z;
+                f32 petitum;
 
-    a->mundi     += secundae;
+    a->mundi      += secundae;
     a->persona_x  = x;
     a->persona_z  = z;
     si (!c || !_propinqua(c, x, z, MOVENTUR))

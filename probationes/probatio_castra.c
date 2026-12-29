@@ -22,10 +22,10 @@ probare_loca (
     TerrenumRegio regio = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
            Castra castra;
            Castra iterum;
-              i32 generum[IV] = { 0, 0, 0, 0 };
-              i32 numerus     = ZEPHYRUM;
-              i32 mala        = ZEPHYRUM;
-              i32 inaequalia  = ZEPHYRUM;
+              i32 generum[IV]  = { 0, 0, 0, 0 };
+              i32 numerus      = ZEPHYRUM;
+              i32 mala         = ZEPHYRUM;
+              i32 inaequalia   = ZEPHYRUM;
               s32 i;
               s32 j;
 
@@ -47,7 +47,7 @@ probare_loca (
             }
             numerus++;
             generum[castra.genus]++;
-            si (   castra.x != iterum.x || castra.z != iterum.z
+            si (   castra.x     != iterum.x || castra.z != iterum.z
                 || castra.semen != iterum.semen)
             {
                 inaequalia++;
@@ -123,7 +123,7 @@ probare_indicem (
     }
 }
 
-/* prope: tentorium cum corporibus, res in indice, motus; procul nihil */
+/* prope: tentorium cum corporibus, res, motus; procul nihil */
 interior vacuum
 probare_res (
     Piscina* piscina)
@@ -131,9 +131,9 @@ probare_res (
       hic_manens AmbulatorCastra a;
     TerrenumRegio regio = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
     StatuaLocatarumNumeri numeri;
-    StatuaLocatae* index = statua_locatae_creare(piscina, C);
-    constans Castra* c = NIHIL;
-              f32 x      = 0.0f;
+    StatuaLocatae* index  = statua_locatae_creare(piscina, C);
+    constans Castra* c    = NIHIL;
+              f32 x       = 0.0f;
               i32 k;
 
     CREDO_NON_NIHIL(index);
@@ -171,12 +171,13 @@ probare_res (
     CREDO_AEQUALIS_I32(numeri.numerus, ZEPHYRUM);
 }
 
-s32 principale (
+s32
+principale (
     vacuum)
 {
     Piscina* piscina = piscina_generare_dynamicum("probatio_castra",
         1048576);
-        b32  praeteritus;
+        b32 praeteritus;
 
     credo_aperire(piscina);
     probare_loca();

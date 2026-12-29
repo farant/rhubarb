@@ -132,9 +132,6 @@
     <familia titulus="antrum" moduli="antrum antrum_statua"
              utitur="terrenum"
              descriptio="ora antrorum in rupibus: ubi, ex semine, et qua forma"/>
-    <familia titulus="castra" moduli="castra"
-             utitur="terrenum antrum castella"
-             descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>
     <familia titulus="mercator_pictura"
              moduli="forma_locanda mercator_pictura"
              descriptio="mercator, focus, cista: res pictae quas ludi plures locant"/>
@@ -189,6 +186,8 @@
              moduli="castella castella_herbae castella_materia castella_situs
                      castella_statua castella_terra muri muri_aureum
                      genitor_turris"/>
+    <familia titulus="castra" moduli="castra"
+             descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>
     <familia titulus="saltator"
              descriptio="ludus alter: saltus in plano, oculus lateralis; ambulatorem et compagem applicationum nescit"
              moduli="saltator_constitutio saltator_editio saltator_servata

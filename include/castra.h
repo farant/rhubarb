@@ -99,7 +99,7 @@ castra_indicem_incipere (
  * adsunt, aut priora discesserunt */
 b32
 castra_indicem_curare (
-              CastraIndex* index,
+               CastraIndex* index,
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);
@@ -139,7 +139,7 @@ castra_quaestionem_incipere (
 CastraExitus
 castra_quaestionem_gradui (
             CastraQuaesitio* q,
-    constans TerrenumRegio* regio);
+     constans TerrenumRegio* regio);
 
 /* area circa punctum plana, sicca, vacua? */
 b32

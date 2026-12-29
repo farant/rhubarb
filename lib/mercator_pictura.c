@@ -70,7 +70,7 @@ mercator_glandem_addere (
 /* sciurus cucullatus: glandibus nimirum studet */
 interior b32
 _mercatorem_struere (
-    Piscina* piscina,
+         Piscina* piscina,
     FormaLocanda* forma)
 {
     StatuaStructor* s       = statua_structor_creare(piscina);

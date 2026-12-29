@@ -40,7 +40,7 @@ nomen structura {
               b32  structum;
      FormaLocanda  forma;
     StatuaSphaera* sphaerae;
-           Statua* solidum;       /* tentorium, mercator, focus, cista */
+           Statua* solidum;       /* tentorium cum rebus ceteris */
 } AmbulatorTentorium;
 
 nomen structura {
@@ -54,7 +54,7 @@ nomen structura {
         constans Statua* gressus[CASTRA_VICINA];
                     i32  numerus;
     /* ultimus gradus */
-constans TerrenumRegio* regio;
+ constans TerrenumRegio* regio;
                     f32  mundi;
                     f32  persona_x;
                     f32  persona_z;
@@ -73,7 +73,7 @@ ambulator_castra_incipere (
 /* cellas omnes circa (x, z) statim examinare */
 vacuum
 ambulator_castra_omnia (
-          AmbulatorCastra* a,
+           AmbulatorCastra* a,
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);
@@ -81,7 +81,7 @@ ambulator_castra_omnia (
 /* gradus unus quaestionis. VERUM: opera denuo danda */
 b32
 ambulator_castra_curare (
-          AmbulatorCastra* a,
+           AmbulatorCastra* a,
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);

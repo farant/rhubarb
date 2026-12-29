@@ -14,9 +14,9 @@ forma_locanda_facere (
     {
         redde FALSUM;
     }
-    forma->scala     = 0.0f;
-    forma->pes       = 0.0f;
-    forma->statua    = statua;
+    forma->scala   = 0.0f;
+    forma->pes     = 0.0f;
+    forma->statua  = statua;
     forma->matrices  = (StereometriaMatrix*)piscina_allocare_ordinatum(
         piscina, statua->nodorum * magnitudo(StereometriaMatrix), VIII);
     si (!forma->matrices)
@@ -81,7 +81,7 @@ forma_locanda_locatio (
 
 vacuum
 forma_locanda_addere (
-           StatuaLocatae* index,
+            StatuaLocatae* index,
     constans FormaLocanda* forma,
                       f32  x,
                       f32  y,

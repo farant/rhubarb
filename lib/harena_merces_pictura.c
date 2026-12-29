@@ -216,10 +216,10 @@ _ornare (
 /* res emendae et comes ipse; origo in imo */
 interior b32
 _comitem_struere (
-         Piscina* piscina,
+                Piscina* piscina,
            FormaLocanda* forma,
-    AsseclaForma  species,
-             f32  gressus)
+           AsseclaForma  species,
+                    f32  gressus)
 {
     hic_manens constans f32 CUTES[ASSECLAE_FORMAE][III] = {
         { 250.0f, 206.0f, 92.0f },
@@ -275,7 +275,8 @@ _merces_struere (
         0.1f));
     statua_structor_capsa(s, b, _v(-0.14f, 0.08f, -0.06f), _v(0.1f,
         0.24f, 0.1f));
-    si (!forma_locanda_finire(piscina, s, &p->merces[PECULIUM_CRYSTALLUS]))
+    si (!forma_locanda_finire(piscina, s,
+        &p->merces[PECULIUM_CRYSTALLUS]))
     {
         redde FALSUM;
     }
@@ -358,7 +359,8 @@ _merces_struere (
         0.05f));
     statua_structor_capsa(s, b, _v(0.12f, 0.58f, 0.0f), _v(0.24f, 0.05f,
         0.14f));
-    si (!forma_locanda_finire(piscina, s, &p->merces[PECULIUM_REMEDIUM]))
+    si (!forma_locanda_finire(piscina, s,
+        &p->merces[PECULIUM_REMEDIUM]))
     {
         redde FALSUM;
     }
@@ -508,7 +510,8 @@ _castra_locare (
         forma_locanda_addere(index, &p->tapes, x, 0.01f, z, AD_OCULUM);
         si (!m->taberna.vendita[k])
         {
-            forma_locanda_addere(index, &p->merces[merx], x, stat ? 0.05f
+            forma_locanda_addere(index, &p->merces[merx], x,
+                stat ? 0.05f
                 + (electa ? 0.2f : 0.0f)
                 : MERCIS_ALTUM + (electa ? 0.25f : 0.0f)
                 + 0.06f * (f32)sin((f64)(mundi * 2.4f + (f32)k)), z,
@@ -561,10 +564,11 @@ harena_merces_comitem_vestire (
         0.92f, 0.90f, 0.98f, 1.12f
     };
     FormaLocanda f;
-      i32 k;
+             i32 k;
 
     si (   !pictura || !statua || (i32)forma >= ASSECLAE_FORMAE
-        || !forma_locanda_vestire(piscina, statua, ALTITUDINES[forma], &f))
+        || !forma_locanda_vestire(piscina, statua, ALTITUDINES[forma],
+        &f))
     {
         redde FALSUM;
     }
@@ -742,7 +746,8 @@ harena_merces_locare (
 
         si (n->adest)
         {
-            forma_locanda_addere(index, &pictura->nummus, n->x, n->y + 0.28f, n->z,
+            forma_locanda_addere(index, &pictura->nummus, n->x, n->y
+                + 0.28f, n->z,
                 mundi * 3.0f + (f32)k);
         }
     }
@@ -763,11 +768,13 @@ harena_merces_locare (
 
             _comitem_movere(pictura, k, c, mundi);
             f.matrices = pictura->positurae[k].matrices;
-            forma_locanda_addere(index, &f, v->x, v->y, v->z, (f32)atan2(
+            forma_locanda_addere(index, &f, v->x, v->y, v->z,
+                (f32)atan2(
                 (f64)c->ante_x, (f64)c->ante_z));
             perge;
         }
-        forma_locanda_addere(index, &pictura->comes[c->forma][c->currit ? gressus
+        forma_locanda_addere(index,
+            &pictura->comes[c->forma][c->currit ? gressus
             : ZEPHYRUM],
             c->x, c->y + salit, c->z, (f32)atan2((f64)c->ante_x,
                 (f64)c->ante_z));

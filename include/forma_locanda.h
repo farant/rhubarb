@@ -64,7 +64,7 @@ forma_locanda_locatio (
 
 vacuum
 forma_locanda_addere (
-           StatuaLocatae* index,
+            StatuaLocatae* index,
     constans FormaLocanda* forma,
                       f32  x,
                       f32  y,
