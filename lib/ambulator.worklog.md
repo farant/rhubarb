@@ -301,3 +301,24 @@ Fran: the blur is too extreme, and the camera does not look up far.
 - Looking up steeply moves the sharp zone out to the sky: the character
   is out of the picture then. It reads the player's own tilt, not
   `-suspicere`, so the scenes that use that option do not change.
+
+## 2026-12-28 - the rare mossy golem
+
+- Fran's idea: the fight room's boss as a rarer creature of the walker.
+  All fighting is `gigas`; `ambulator_gigas` only says where one lies,
+  when it gives up and what a beaten one leaves (three hearts, its place
+  empty for `gigantes.mora` minutes).
+- `terrenum_saxetum` is almost the same thing as slope, so "rocky AND
+  flat" matches nowhere. A place is flat itself and has cliffs 13 units
+  away in at least two of eight directions. Cells of 64, a third of them:
+  15 golems on the island of seed 7 (50 at `gigantes.pars` 1).
+- `gigas` wakes at 12 and sleeps again beyond 40. When the character has
+  no hearts left it sleeps where it stands, and while `Pugna.pax` lasts
+  its sight is nearly 0, otherwise it would rise again at once. Asleep it
+  gets its health back.
+- It counts as one creature of `Pugna` (`aliena`). Slime code must skip
+  it: drawing, the limit of twelve, the status line.
+- The golem's drawing moved out of `harena_gigas_pictura` into
+  `gigas_pictura`, its sounds out of `harena_sonus` into `gigas_sonus`,
+  so the walker does not link the fight room's picture. One visible
+  change there: going back to sleep now takes 1.6 s instead of 0.12 s.

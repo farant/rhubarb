@@ -304,6 +304,13 @@ health, enemies and waves. It draws nothing and gives the same result on every m
 | `gigas` | The mossy golem boss: boulder, ground slam with waves, sweep, openings, three stages. Works in its own room, in another room, or on hills. | `gigas_incipere(&g, &pugna, &mores, &gigantis, I, semen)`, elsewhere `gigas_ponere` and `gigas_curare` |
 | `gigas_mores` | Its size, health, warnings and speeds, as settings. | `gigas_mores_instituere(tabula, &gigantis, &causa)` |
 
+### `gigas_pictura`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `gigas_pictura` | Draws the golem, its boulders, ground warnings and waves anywhere; the caller adds dust. | `gigas_picturam_locare(gp, index, pars, mundi)` |
+| `gigas_sonus` | The golem's sounds through the caller's ambient sound, quieter with distance. | `gigas_sonum_gradui(&s, &ambiens, &gigas, x, z, 45.0f)` |
+
 ### `nidi`
 
 | Module | What it is for | Start with |
@@ -518,6 +525,7 @@ The walker itself.
 | `ambulator_silva` | The walker's own list of tree species: sizes, seasons, where each one grows. | `ambulator_regio(semen, plaga)` |
 | `ambulator_iussum` | The commands that a running walker accepts on its port. | `ambulator_iussum_legere(linea, &iussum)` |
 | `ambulator_officina` | The generator workshop in the walker: panel, projects, favourites. | `ambulator_officina_curare(&o)` |
+| `ambulator_gigas` | The rare mossy golem of the walker: which lonely rocky places have one, when it wakes and when it gives up. | `ambulator_gigas_quaerere(&g, &pugna, &locus)` |
 | `ambulator_pugna` | Slimes and combat in the walker: who moves the character when, slime homes, hearts, getting up again. | `ambulator_pugna_curare(&a, &lusor, &quadrum)` |
 | `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
 | `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
@@ -583,7 +591,7 @@ third floor. A second player can join there too.
 | `harena_saltus_campus` | Makes such a floor from a seed and a depth, and proves that it can be finished. | `harena_saltus_campum_generare(semen, profunditas, 0, &campus)` |
 | `harena_saltus_pictura` | Draws it: stones, planks, spikes, lanterns, and the camera from the side. | `harena_saltus_picturam_incipere(p, pictrix, &saltus)` |
 | `harena_scriptura` | Writes over the picture: hearts, map, key, golem health, hints, the fade on the stairs. Knows no window. | `harena_scriptura_hypogeum(&s, &h, &pugna, &gigantis)` |
-| `harena_gigas_pictura` | Draws the boss, its mossy room, boulders, floor warnings and waves. | `harena_picturam_locum_ponere(pictura, harena_gigas_locare, gp)` |
+| `harena_gigas_pictura` | The boss's mossy room, dust, shaking and camera; the golem itself is drawn by gigas_pictura. | `harena_gigas_pictura_creare(piscina, &gigas_glb, &saxum_glb)` |
 | `harena_sedes` | Decides which gamepad belongs to which player. | `harena_sedes_accipere(&sedes, &notitia, VERUM)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
 | `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |

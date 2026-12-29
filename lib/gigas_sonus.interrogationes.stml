@@ -1,0 +1,10 @@
+<interrogationes unitas="gigas_sonus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do i play the golem's sounds?
+    <responsum symbolum="gigas_sonum_parare gigas_sonum_gradui" via="tools/ambulator.c">gigas_sonum_parare
+      once on an initiated ambient sound, gigas_sonum_gradui after each
+      step with the listener's place and how far it can be heard; 0 is
+      equally loud everywhere.</responsum>
+  </interrogatio>
+</interrogationes>

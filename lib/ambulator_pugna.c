@@ -17,6 +17,8 @@
 #define VISUS_FINIS      16.0f
 #define VAGATIO          5.0f
 #define FUGAE_SPATIUM    7.0f
+#define FUGAE_GIGANTIS   14.0f     /* longius ferit */
+#define GIGANTIS_VICINIA 25.0f     /* limacibus vetita */
 #define IACENDI_TEMPUS   2.8f      /* cyclum surgendi continet */
 #define TUTA_POST_CASUM  3.0f
 #define PACIS_TEMPUS     7.0f
@@ -37,6 +39,7 @@ ambulator_pugna_incipere (
     a->pugna.athletae[ZEPHYRUM].alienus  = VERUM;
     a->prior                             = a->pugna;
     nidi_incipere(&a->nidi, semen, NIHIL);
+    ambulator_gigas_incipere(&a->gigas, semen);
     sors_seminare(&a->sors, semen, ZEPHYRUM);
 }
 
@@ -88,7 +91,32 @@ b32
 ambulator_pugna_pugnatur (
     constans AmbulatorPugna* a)
 {
-    redde _petitur(a, VISUS_FINIS);
+    redde ambulator_gigas_vigilat(&a->gigas)
+        || _petitur(a, VISUS_FINIS);
+}
+
+i32
+ambulator_pugna_limaces (
+    constans AmbulatorPugna* a)
+{
+    i32 vivae = pugna_vivae(&a->pugna);
+
+    redde a->gigas.gigas.adest && a->gigas.gigas.actus != GIGAS_MORITUR
+        && vivae > ZEPHYRUM ? vivae - I : vivae;
+}
+
+/* hostis tam prope ut ictus aeris fuga brevis fiat */
+interior b32
+_fuga_brevis (
+    constans AmbulatorPugna* a)
+{
+     constans PugnaAthleta* p = &a->pugna.athletae[ZEPHYRUM];
+    constans PugnaCreatura* c = &a->pugna.creaturae[
+        a->gigas.gigas.index];
+
+    redde _petitur(a, FUGAE_SPATIUM)
+        || (ambulator_gigas_vigilat(&a->gigas)
+        && _distantia(c->x - p->x, c->z - p->z) < FUGAE_GIGANTIS);
 }
 
 
@@ -202,6 +230,20 @@ _nidum_implere (
     redde natae;
 }
 
+/* gigas solus habitat */
+interior b32
+_giganti_vicinus (
+    constans AmbulatorPugna* a,
+                        f32  x,
+                        f32  z)
+{
+    constans PugnaCreatura* c = &a->pugna.creaturae[
+        a->gigas.gigas.index];
+
+    redde a->gigas.gigas.adest
+        && _distantia(c->x - x, c->z - z) < GIGANTIS_VICINIA;
+}
+
 interior vacuum
 _nidos_quaerere (
                       AmbulatorPugna* a,
@@ -209,11 +251,26 @@ _nidos_quaerere (
 {
     constans PugnaAthleta* p       = &a->pugna.athletae[ZEPHYRUM];
                     Nidus  nidi[AMBULATOR_PUGNAE_NIDI];
-                      i32  vivae   = pugna_vivae(&a->pugna);
+                      i32  vivae   = ambulator_pugna_limaces(a);
                       i32  numerus;
                       i32  k;
                       i32  n;
 
+    si (q->gigantis && q->gigantes)
+    {
+        AmbulatorGigantisLocus l;
+
+        l.pugnae     = q->mores;
+        l.gigantis   = q->gigantis;
+        l.gigantes   = q->gigantes;
+        l.solum      = &a->solum;
+        l.aptus      = q->gigantis_aptus;
+        l.contextus  = q->contextus;
+        l.propior    = a->quaesitum ? NIDI_PROCUL : NIDI_PROPE;
+        l.ulterior   = NIDI_ULTIMI;
+        l.relictus   = LIMAX_RELICTA;
+        ambulator_gigas_quaerere(&a->gigas, &a->pugna, &l);
+    }
     numerus = nidi_quaerere(&a->nidi, p->x, p->z, a->quaesitum
         ? NIDI_PROCUL : NIDI_PROPE, NIDI_ULTIMI, q->aptus, q->contextus,
         nidi, AMBULATOR_PUGNAE_NIDI);
@@ -221,6 +278,10 @@ _nidos_quaerere (
     {
         AmbulatorNidusVivus* liber = NIHIL;
 
+        si (_giganti_vicinus(a, nidi[k].x, nidi[k].z))
+        {
+            perge;
+        }
         per (n = ZEPHYRUM; n < AMBULATOR_PUGNAE_NIDI; n++)
         {
             AmbulatorNidusVivus* v = &a->vivi[n];
@@ -353,7 +414,7 @@ _petita_legere (
     }
     si (   c->icere_vult
         && (tenet || (licet && !c->in_aere
-            && _petitur(a, FUGAE_SPATIUM))))
+            && _fuga_brevis(a))))
     {
         a->fuga        = VERUM;
         c->icere_vult  = FALSUM;
@@ -386,7 +447,7 @@ _vitam_curare (
                 TUTA_POST_CASUM);
         }
     }
-    si (_petitur(a, VISUS_FINIS))
+    si (ambulator_pugna_pugnatur(a))
     {
         a->quies      = 0.0f;
         a->sanatio    = 0.0f;
@@ -444,6 +505,11 @@ _gradum_facere (
     }
     a->prior = a->pugna;
     pugna_gradi(&a->pugna, q->mores, &v, PUGNA_DT);
+    si (q->gigantis)
+    {
+        ambulator_gigas_gradui(&a->gigas, &a->pugna, q->mores,
+            q->gigantis, PUGNA_DT);
+    }
     _vitam_curare(a, q->mores);
     si (p->actus == PUGNA_LIBER)
     {
@@ -486,6 +552,7 @@ ambulator_pugna_curare (
     a->licuit = q->licet;
     _petita_legere(a, &lusor->corpus, q->licet);
     nidi_gradi(&a->nidi, secundae);
+    ambulator_gigas_tempus(&a->gigas, secundae);
     a->nidorum_mora -= secundae;
     si (a->nidorum_mora <= 0.0f)
     {
@@ -515,7 +582,8 @@ ambulator_pugna_curare (
         _corpus_scribere(a, &lusor->corpus, secundae);
     }
     redde a->fert || a->conspicua > 0.0f
-        || pugna_vivae(&a->pugna) > ZEPHYRUM;
+        || ambulator_gigas_agitur(&a->gigas)
+        || ambulator_pugna_limaces(a) > ZEPHYRUM;
 }
 
 vacuum
@@ -526,6 +594,7 @@ ambulator_pugna_purgare (
     PugnaAthleta* p = &a->pugna.athletae[ZEPHYRUM];
              i32  k;
 
+    ambulator_gigas_purgare(&a->gigas, &a->pugna);
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
     {
         a->pugna.creaturae[k].adest = FALSUM;
