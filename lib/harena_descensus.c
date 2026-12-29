@@ -54,6 +54,7 @@ _locum_novum (
     d->exitus      = ZEPHYRUM;
     d->ad_exitum   = FALSUM;
     harena_iactus_incipere(&d->iactus);
+    harena_elementa_incipere(&d->elementa);
 }
 
 b32
@@ -344,6 +345,8 @@ _hypogeum_agere (
     HarenaHypogeum* h            = &d->hypogeum;
                s32  profunditas  = h->solum.profunditas;
       PugnaAthleta  priores[PUGNA_ATHLETAE];
+     HypogeumMores  incolarum    = harena_elementa_incolae(
+         mores->elementa, mores->incolarum);
 
     si (   h->transitus == I && harena_saltus_solum_est(
         mores->saltus_per, profunditas + I)
@@ -363,7 +366,7 @@ _hypogeum_agere (
         h->castra = mores->mercium->castra;
         harena_merces_ante(&d->merces, mores->mercium, h, pugna);
     }
-    harena_hypogeum_gradi(h, pugna, mores->pugnae, mores->incolarum,
+    harena_hypogeum_gradi(h, pugna, mores->pugnae, &incolarum,
         voluntates, PUGNA_DT);
     si (mores->mercium)
     {
@@ -374,6 +377,12 @@ _hypogeum_agere (
     {
         harena_iactus_gradi(&d->iactus, mores->iactus, h, pugna,
             mores->pugnae, mores->incolarum, PUGNA_DT);
+    }
+    si (mores->elementa && h->solum.profunditas == profunditas)
+    {
+        /* post damna omnia: ictus quilibet rigentem frangit */
+        harena_elementa_gradi(&d->elementa, mores->elementa, h, pugna,
+            mores->pugnae, PUGNA_DT);
     }
     si (h->solum.profunditas != profunditas)
     {

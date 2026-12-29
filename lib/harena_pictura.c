@@ -27,7 +27,7 @@
 #define RUBOR              3.0f
 #define PILEI              VIII
 #define PILEI_TEMPUS       9.0f
-#define FRUSTA             V               /* formae particularum */
+#define FRUSTA             VI              /* formae particularum */
 
 nomen enumeratio {
     CYCLUS_QUIES = ZEPHYRUM,
@@ -89,6 +89,8 @@ nomen structura {
     constans Statua* statua;
     constans Statua* alba;
     constans Statua* rubra;
+    constans Statua* frigida;            /* tardata */
+    constans Statua* rigida;
                 s32  cycli[SPORAE_CYCLI];
                 f32  ictus;              /* momentum in cyclo impetus */
                 f32  altitudo;
@@ -469,7 +471,8 @@ _frusta_struere (
         { 255.0f, 214.0f, 110.0f },
         { 255.0f, 255.0f, 255.0f },
         { 112.0f, 140.0f, 170.0f },
-        { 126.0f, 132.0f, 126.0f }
+        { 126.0f, 132.0f, 126.0f },
+        { 190.0f, 236.0f, 255.0f }
     };
     i32 k;
 
@@ -633,6 +636,11 @@ _cycli_duratio (
 /* @fructus sine statua: figura simplex ex @textus. Cyclus qui deest
  * per vicarium figurae simplicis */
 interior b32
+_frigidas_parare (
+    HarenaPictura* p,
+           Bestia* bestia);
+
+interior b32
 _sporam_parare (
              HarenaPictura* p,
                     Bestia* bestia,
@@ -671,7 +679,8 @@ _sporam_parare (
         RUBOR * 0.1f,
         RUBOR * 0.05f, 0.92f, FALSUM);
     matrices        = _matrices(p->piscina, forma);
-    si (!bestia->alba || !bestia->rubra || !matrices)
+    si (   !bestia->alba || !bestia->rubra || !matrices
+        || !_frigidas_parare(p, bestia))
     {
         redde FALSUM;
     }
@@ -691,6 +700,19 @@ _sporam_parare (
     bestia->ictus     = _momentum(fructus,
         bestia->cycli[SPORAE_IMPETUS], "ictus", duratio * 0.46f);
     redde bestia->altitudo > 0.01f;
+}
+
+/* post 'statua': eadem caerulescens, et eadem glacie obducta */
+interior b32
+_frigidas_parare (
+    HarenaPictura* p,
+           Bestia* bestia)
+{
+    bestia->frigida  = harena_statuam_tingere(p->piscina,
+        bestia->statua, 0.16f, 0.55f, 0.95f, 0.5f, FALSUM);
+    bestia->rigida   = harena_statuam_tingere(p->piscina,
+        bestia->statua, 0.42f, 0.78f, 0.98f, 0.85f, FALSUM);
+    redde bestia->frigida && bestia->rigida;
 }
 
 /* @color: tinctura statuae ipsius, parte @pars */
@@ -728,7 +750,8 @@ _bestiam_parare (
         bestia->cycli[k] = statua_cyclum_invenire(figura.statua,
             TITULI[k], NIHIL);
     }
-    redde bestia->statua && bestia->alba && bestia->rubra;
+    redde bestia->statua && bestia->alba && bestia->rubra
+        && _frigidas_parare(p, bestia);
 }
 
 HarenaPictura*
@@ -977,6 +1000,7 @@ _spargere (
         casus HARENA_FRUSTUM_LIMACIS:
         casus HARENA_FRUSTUM_SPORAE:
         casus HARENA_FRUSTUM_LAPIDIS:
+        casus HARENA_FRUSTUM_GLACIEI:
             r.directio[ZEPHYRUM]  = e->ante_x;
             r.directio[I]         = 1.0f;
             r.directio[II]        = e->ante_z;
@@ -1738,9 +1762,19 @@ _creaturas_locare (
             verus   = bestia->cycli[cyclus];
             mixtio  = cyclus == LIMACIS_DOLOR ? 0.02f : 0.09f;
         }
-        _posituram_ponere(&p->creaturae[k], bestia->statua, c->id,
-            verus, tempus, mundi, mixtio);
-        si (   mores->admonitio && (c->motus == PUGNA_IRRUIT
+        /* rigens habitum quo deprehensa est tenet */
+        si (c->tarditas < 1.0f || p->creaturae[k].id != c->id)
+        {
+            _posituram_ponere(&p->creaturae[k], bestia->statua, c->id,
+                verus, tempus, mundi, mixtio);
+        }
+        si (c->tarditas > 0.12f)
+        {
+            statua = c->tarditas < 1.0f ? bestia->frigida
+                : bestia->rigida;
+        }
+        si (   mores->admonitio && c->tarditas < 1.0f
+            && (c->motus == PUGNA_IRRUIT
             || (c->motus == PUGNA_ADMONET
                 && (t > (c->genus == PUGNA_SPORA
                     ? m->spora_admonitio : m->limax_admonitio) * 0.6f

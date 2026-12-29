@@ -29,6 +29,10 @@ nomen enumeratio {
     HARENA_SONUS_RUMPITUR,           /* glans iacta */
     HARENA_SONUS_RESILIT,
     HARENA_SONUS_GERMINAT,
+    HARENA_SONUS_RIGET,              /* frigus */
+    HARENA_SONUS_FRANGITUR,
+    HARENA_SONUS_SOLVITUR,
+    HARENA_SONUS_GLACIES,
     HARENA_SONI_RERUM
 } HarenaSonusRei;
 

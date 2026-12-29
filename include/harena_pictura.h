@@ -36,6 +36,7 @@ nomen enumeratio {
     HARENA_FRUSTUM_STELLAE,
     HARENA_FRUSTUM_SPORAE,
     HARENA_FRUSTUM_LAPIDIS,
+    HARENA_FRUSTUM_GLACIEI,
     HARENA_FRUSTUM_PULVERIS            /* vapor, non forma */
 } HarenaFrustum;
 

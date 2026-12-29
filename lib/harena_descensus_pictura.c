@@ -17,16 +17,17 @@ harena_descensus_picturam_creare (
         HarenaGigasPictura* gigantis)
 {
     memset(p, ZEPHYRUM, magnitudo(*p));
-    p->pictura   = pictura;
-    p->pictrix   = pictrix;
-    p->gigantis  = gigantis;
-    p->hypogei   = harena_hypogeum_pictura_creare(piscina);
-    p->mercium   = harena_merces_pictura_creare(piscina);
-    p->iactuum   = harena_iactus_pictura_creare(piscina);
-    p->saltus    = harena_saltus_pictura_creare(piscina);
-    p->carrus    = harena_carrus_pictura_creare(piscina);
+    p->pictura      = pictura;
+    p->pictrix      = pictrix;
+    p->gigantis     = gigantis;
+    p->hypogei      = harena_hypogeum_pictura_creare(piscina);
+    p->mercium      = harena_merces_pictura_creare(piscina);
+    p->iactuum      = harena_iactus_pictura_creare(piscina);
+    p->elementorum  = harena_elementa_pictura_creare(piscina);
+    p->saltus       = harena_saltus_pictura_creare(piscina);
+    p->carrus       = harena_carrus_pictura_creare(piscina);
     redde pictura && gigantis && p->hypogei && p->mercium && p->saltus
-        && p->carrus && p->iactuum;
+        && p->carrus && p->iactuum && p->elementorum;
 }
 
 /* solum et, si adest, gigas eius */
@@ -44,6 +45,8 @@ _locare (
         mundi);
     harena_iactus_locare(p->iactuum, &p->descensus->iactus, index,
         mundi);
+    harena_elementa_locare(p->elementorum, &p->descensus->elementa, h,
+        p->pugna, index, mundi);
     si (p->gigas_pingitur && harena_hypogeum_patet(h, h->solum.arena))
     {
         harena_gigas_locare(p->gigantis, index, mundi);
@@ -91,8 +94,10 @@ harena_descensus_picturam_locare (
 
 vacuum
 harena_descensus_picturam_gradui (
-    HarenaDescensusPictura* p)
+    HarenaDescensusPictura* p,
+            constans Pugna* pugna)
 {
+    p->pugna = pugna;
     si (p->descensus->in_saltu)
     {
         harena_saltus_picturam_gradui(p->saltus);
@@ -106,6 +111,8 @@ harena_descensus_picturam_gradui (
     harena_hypogeum_picturam_gradui(p->hypogei,
         &p->descensus->hypogeum);
     harena_iactus_picturam_gradui(&p->descensus->iactus, p->pictura);
+    harena_elementa_picturam_gradui(&p->descensus->elementa, pugna,
+        p->pictura);
 }
 
 vacuum
@@ -175,6 +182,7 @@ harena_descensus_sonare (
         harena_sonum_rei(sonus, HARENA_SONUS_NEGAT);
     }
     harena_iactus_sonare(&d->iactus, sonus);
+    harena_elementa_sonare(&d->elementa, sonus);
 }
 
 vacuum

@@ -24,6 +24,7 @@
 #include "latina.h"
 #include "gigas_mores.h"
 #include "harena_carrus.h"
+#include "harena_elementa.h"
 #include "harena_hypogeum.h"
 #include "harena_iactus.h"
 #include "harena_merces.h"
@@ -43,6 +44,7 @@ nomen structura {
     constans HarenaMercesMores* mercium;      /* NIHIL: nec glandes nec
                                                * mercator */
     constans HarenaIactusMores* iactus;       /* NIHIL: nemo iacit */
+  constans HarenaElementaMores* elementa;     /* NIHIL: nulla */
                            s32  saltus_per;   /* HarenaMores */
                            s32  carrus_per;
 } HarenaDescensusMores;
@@ -59,6 +61,7 @@ nomen structura {
       HarenaMerces merces;         /* per cursum totum */
       HarenaIactus iactus;         /* 'voluntates' vocans ante gradum
                                      * quemque ponit */
+    HarenaElementa  elementa;
       HarenaSaltus* saltus;
            Piscina* piscina;
                b32  in_saltu;       /* nunc; hypogeum exspectat */
