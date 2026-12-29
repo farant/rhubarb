@@ -420,7 +420,8 @@ _homunculus (
         { "head", I, 0.0f, 0.6f }, { "arm_l", I, 0.3f, 0.5f },
         { "hand_l", III, 0.0f, -0.5f }, { "arm_r", I, -0.3f, 0.5f },
         { "hand_r", V, 0.0f, -0.5f }, { "leg_l", ZEPHYRUM, 0.2f, 0.9f },
-        { "foot_l", VII, 0.0f, -0.9f }, { "leg_r", ZEPHYRUM, -0.2f, 0.9f }
+        { "foot_l", VII, 0.0f, -0.9f }, { "leg_r", ZEPHYRUM, -0.2f,
+            0.9f }
     };
     Statua* s = (Statua*)loci_ficti_memoria(c, magnitudo(Statua));
        i32  k;
@@ -432,13 +433,13 @@ _homunculus (
         * magnitudo(i32));
     per (k = ZEPHYRUM; k < HOMUNCULI_NODI; k++)
     {
-        s->ordo[k]              = k;
-        s->nodi[k].parens       = OSSA[k].parens;
-        s->nodi[k].rete         = -I;
+        s->ordo[k]         = k;
+        s->nodi[k].parens  = OSSA[k].parens;
+        s->nodi[k].rete    = -I;
         s->nodi[k].translatio   = stereometria_vector(OSSA[k].x,
             OSSA[k].y, 0.0f);
-        s->nodi[k].rotatio      = stereometria_quaternio_identitas();
-        s->nodi[k].scala        = stereometria_vector(1.0f, 1.0f, 1.0f);
+        s->nodi[k].rotatio  = stereometria_quaternio_identitas();
+        s->nodi[k].scala    = stereometria_vector(1.0f, 1.0f, 1.0f);
         tituli[k]               = chorda_ex_literis(OSSA[k].titulus,
             c->piscina);
     }

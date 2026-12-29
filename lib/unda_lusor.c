@@ -189,8 +189,8 @@ _fundamentum (
                      f32  y)
 {
     f32 h[IX][IX];
-    f32 summa = -1.0e9f;
-    s32 lata = IV * APERTIONIS_RADIUS + I;
+    f32 summa  = -1.0e9f;
+    s32 lata   = IV * APERTIONIS_RADIUS + I;
     s32 i;
     s32 j;
     s32 a;
@@ -564,9 +564,9 @@ _repere (
             u->x += ad_z * latus * h;
             u->z -= ad_x * latus * h;
         }
-        dy    = pondus * h < dy ? pondus * h : dy;
-        u->y  += dy;
-        u->ascensus += dy;
+        dy           = pondus * h < dy ? pondus * h : dy;
+        u->y         += dy;
+        u->ascensus  += dy;
         _impetum_lenire(u, u->celeritas * pondus, h);
         redde h;
     }

@@ -132,15 +132,15 @@ _sub_nodo (
 /* medium verticum omnium sub nodo, in spatio statuae */
 interior b32
 _medium_reticuli (
-               constans Statua* s,
+                constans Statua* s,
     constans StereometriaMatrix* q,
-                           s32  radix,
-            StereometriaVector* medium)
+                            s32  radix,
+             StereometriaVector* medium)
 {
-    f64 x = 0.0;
-    f64 y = 0.0;
-    f64 z = 0.0;
-    i32 numerus = ZEPHYRUM;
+    f64 x        = 0.0;
+    f64 y        = 0.0;
+    f64 z        = 0.0;
+    i32 numerus  = ZEPHYRUM;
     i32 n;
 
     per (n = ZEPHYRUM; n < s->nodorum; n++)
@@ -162,7 +162,8 @@ _medium_reticuli (
             {
                 constans f32* v = s->positiones + (memoriae_index)III
                     * s->indices[s->partes[k].index_primus + j];
-                StereometriaVector w = stereometria_punctum_transformare(
+                StereometriaVector w =
+                    stereometria_punctum_transformare(
                     q[n], stereometria_vector(v[ZEPHYRUM], v[I], v[II]),
                     NIHIL);
 
@@ -185,10 +186,10 @@ _medium_reticuli (
 /* @proximum: os ad quod artus tendit; -1 = medium reticuli */
 interior Os
 _os (
-               constans Statua* s,
+                constans Statua* s,
     constans StereometriaMatrix* q,
-                           s32  nodus,
-                           s32  proximum)
+                            s32  nodus,
+                            s32  proximum)
 {
     StereometriaVector finis;
     StereometriaMatrix m;
@@ -296,8 +297,8 @@ unda_posituram_personae (
     constans Statua* statua,
     constans chorda* tituli)
 {
-    StereometriaMatrix* q = p->matrices;
-                   i32  inventi = ZEPHYRUM;
+    StereometriaMatrix* q        = p->matrices;
+                   i32  inventi  = ZEPHYRUM;
                    i32  n;
 
     p->statua     = statua && statua->nodorum <= UNDA_POSITURAE_NODI
@@ -321,16 +322,17 @@ unda_posituram_personae (
         (i32)(magnitudo(CAPITA) / magnitudo(CAPITA[ZEPHYRUM])));
     per (n = ZEPHYRUM; n < LATERA; n++)
     {
-          s32  superius  = _invenire(statua, tituli, BRACHIA[n], III);
-          s32  inferius  = _invenire(statua, tituli, &BRACHIA_INFERIORA[n],
+          s32 superius  = _invenire(statua, tituli, BRACHIA[n], III);
+          s32 inferius  = _invenire(statua, tituli,
+              &BRACHIA_INFERIORA[n],
               I);
           s32  extremum  = _invenire(statua, tituli, MANUS[n], II);
         Artus* a         = &p->brachia[n];
 
         a->superius  = _os(statua, q, superius,
             inferius >= ZEPHYRUM ? inferius : extremum);
-        a->inferius  = _os(statua, q, inferius, extremum);
-        a->extremum  = -I;
+        a->inferius = _os(statua, q, inferius, extremum);
+        a->extremum = -I;
         a->signum    = superius >= ZEPHYRUM
             ? _signum(q[superius].e[XII]) : 0.0f;
         inventi += a->superius.nodus >= ZEPHYRUM ? I : ZEPHYRUM;
@@ -400,8 +402,8 @@ unda_posituram_gradui (
     }
     si (u->vehitur)
     {
-        p->facies  = u->facies;
-        p->clivus  = u->inclinatio;
+        p->facies = u->facies;
+        p->clivus = u->inclinatio;
     }
     p->tempus   += secundae;
     p->pondus   = _lenire(p->pondus, u->vehitur ? 1.0f : 0.0f,
@@ -430,9 +432,9 @@ _inter_directiones (
     StereometriaVector b,
                    f32 pondus)
 {
-    StereometriaVector axis = stereometria_crux(a, b);
-                   f32 s    = stereometria_longitudo(axis);
-                   f32 c    = stereometria_productum(a, b);
+    StereometriaVector axis  = stereometria_crux(a, b);
+                   f32 s     = stereometria_longitudo(axis);
+                   f32 c     = stereometria_productum(a, b);
 
     si (s < 0.0001f)
     {
@@ -536,16 +538,16 @@ _pedem_planare (
     {
         redde;
     }
-    vetus  = _locus(&data[nodus]);
-    novus  = _locus(&p->matrices[nodus]);
+    vetus = _locus(&data[nodus]);
+    novus = _locus(&p->matrices[nodus]);
     per (n = ZEPHYRUM; n < p->statua->nodorum; n++)
     {
         si (_sub_nodo(p->statua, (s32)n, nodus))
         {
-            p->matrices[n]           = data[n];
-            p->matrices[n].e[XII]    += novus.x - vetus.x;
-            p->matrices[n].e[XIII]   += novus.y - vetus.y;
-            p->matrices[n].e[XIV]    += novus.z - vetus.z;
+            p->matrices[n]          = data[n];
+            p->matrices[n].e[XII]   += novus.x - vetus.x;
+            p->matrices[n].e[XIII]  += novus.y - vetus.y;
+            p->matrices[n].e[XIV]   += novus.z - vetus.z;
         }
     }
 }
@@ -553,9 +555,9 @@ _pedem_planare (
 /* pes crurum: extremum, aut finis cruris unici */
 interior f32
 _altitudo_pedis (
-                constans Artus* a,
+                 constans Artus* a,
     constans StereometriaMatrix* m,
-                           f32  longitudo)
+                            f32  longitudo)
 {
     StereometriaVector d;
 
@@ -579,7 +581,8 @@ _inter (
     f32 pars)
 {
     redde stereometria_vector(prius_x + (alter_x - prius_x) * pars,
-        prius_y + (alter_y - prius_y) * pars, prius_z + (alter_z - prius_z) * pars);
+        prius_y + (alter_y - prius_y) * pars, prius_z + (alter_z
+            - prius_z) * pars);
 }
 
 interior vacuum
@@ -594,10 +597,11 @@ _brachia_ponere (
         constans Artus* a = &p->brachia[n];
                    f32  s = a->signum;
         /* brachium prius in viam (x negativum) tendit; ambo librant */
-                   f32  libra = 0.14f * (f32)sin((f64)(p->tempus * 2.6f))
+                   f32 libra =
+                       0.14f * (f32)sin((f64)(p->tempus * 2.6f))
                        + 0.06f * (f32)sin((f64)(p->tempus * 5.3f))
                        + 0.35f * p->versura;
-                   f32  iactus = 0.25f * (f32)sin((f64)(p->tempus
+                   f32 iactus = 0.25f * (f32)sin((f64)(p->tempus
                        * 15.0f + 2.0f * s));
         StereometriaVector meta = _inter(s, 0.12f + s * libra
             + 0.3f * flexus, s > 0.0f ? -0.25f : 0.2f,
@@ -627,8 +631,8 @@ _crura_ponere (
                      f32  iactus = 0.3f * (f32)sin((f64)(p->tempus
                          * 13.0f + 3.0f * (f32)n));
         StereometriaVector meta;
-                     f32  longitudo = data[a->superius.nodus].e[XIII];
-                     f32  d;
+                       f32 longitudo = data[a->superius.nodus].e[XIII];
+                       f32 d;
 
         si (p->quadrupes)
         {
@@ -675,8 +679,8 @@ unda_posituram_locare (
     StereometriaVector pes;
     StereometriaMatrix m;
                    f32 versio;
-                   f32 gradus = STEREOMETRIA_PI / 180.0f;
-                   f32 w = p->pondus;
+                   f32 gradus  = STEREOMETRIA_PI / 180.0f;
+                   f32 w       = p->pondus;
 
     (vacuum)u;
     si (w <= 0.0f)
@@ -708,8 +712,8 @@ unda_posituram_locare (
         }
         _brachia_ponere(p, flexus);
         _crura_ponere(p, flexus, locata->matrices);
-        locata->matrices  = p->matrices;
-        locata->sphaerae  = NIHIL;
+        locata->matrices = p->matrices;
+        locata->sphaerae = NIHIL;
     }
     /* corpus totum circa pedes: columna translationis locationis */
     versio  = (p->quadrupes ? VERSIO_QUADRUPEDIS : VERSIO_BIPEDIS) * w;
