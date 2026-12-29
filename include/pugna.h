@@ -129,6 +129,16 @@ nomen enumeratio {
     PUGNA_REVERTITUR             /* irata in mitem; deinde fugit */
 } PugnaMotus;
 
+/* quid creatura patiatur: vocans ponit, pictor legit; pugna ipsa non
+ * respicit */
+nomen enumeratio {
+    PUGNA_AFFECTUS_NULLUS = ZEPHYRUM,
+    PUGNA_AFFECTUS_FRIGET,
+    PUGNA_AFFECTUS_RIGET,
+    PUGNA_AFFECTUS_ARDET,
+    PUGNA_AFFECTUS_STUPET
+} PugnaAffectus;
+
 nomen structura {
            b32 adest;
            i32 id;               /* per pugnam unicum, ab I */
@@ -150,6 +160,7 @@ nomen structura {
            f32 candor;           /* secundae albae residuae */
            f32 tarditas;         /* vocans ponit; pars temporis eius
                                   * ablata: 0 ut solet, 1 rigida stat */
+    PugnaAffectus affectus;
            b32 irata;            /* spora: mitis non oppugnat */
            b32 tetigit;          /* hoc impetu iam laesit */
            f32 solum;            /* altitudo soli sub ea */

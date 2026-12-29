@@ -470,6 +470,16 @@ _copiam_locare (
     }
 }
 
+f32
+harena_iactus_pars (
+    constans HarenaIactus* iactus,
+                      f32  mundi)
+{
+    f32 pars = mundi / PUGNA_DT - (f32)iactus->passus + 1.0f;
+
+    redde pars < 0.0f ? 0.0f : (pars > 1.0f ? 1.0f : pars);
+}
+
 vacuum
 harena_iactus_locare (
     HarenaIactusPictura* p,
@@ -477,14 +487,13 @@ harena_iactus_locare (
           StatuaLocatae* index,
                     f32  mundi)
 {
-    f32 pars = mundi / PUGNA_DT - (f32)iactus->passus + 1.0f;
+    f32 pars = harena_iactus_pars(iactus, mundi);
     i32 k;
 
     si (!iactus->agitur)
     {
         redde;
     }
-    pars = pars < 0.0f ? 0.0f : (pars > 1.0f ? 1.0f : pars);
     _missilia_locare(p, &iactus->missilia, index, pars);
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {

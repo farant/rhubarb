@@ -30,7 +30,8 @@
  * GLANS IACTA (lib/harena_iactus.c), in hypogeo solo: mus petit et
  * bulla eius iacit; L aut V hostem proximum petit; moderamen: baculus
  * dexter petit, bullae trahendae iaciunt. Modi in tabella (Tab), aut
- * -modi split,bounce,big,sprout (quotlibet): quasi in tabella accensi;
+ * -modi split,bounce,big,sprout,frost,fire,electric (quotlibet): quasi
+ * in tabella accensi;
  * tum -automaton quoque iacit.
  *
  * SOLA A LATERE: ex solis hypogei quaedam (numerus harena.saltus.per)
@@ -237,7 +238,7 @@ _usus (vacuum)
         "              [-hypogeum [-duo] [-solum N]\n"
         "               [-cubiculum ROOM | -saltus | -carrus]\n"
         "               [-glandes N] [-modi split,bounce,big,sprout,\n"
-        "                frost-barrels]\n"
+        "                frost,fire,electric,frost-barrels]\n"
         "               [-asseclae N [-formae]]]\n"
         "              [-gigas [-duo]]\n"
         "       harena -rogare WORDS\n"
@@ -605,6 +606,9 @@ _modos_ponere (
         { "bounce", "pone iactus.resili verum" },
         { "big", "pone iactus.auge verum" },
         { "sprout", "pone iactus.germina verum" },
+        { "frost", "pone iactus.frigida verum" },
+        { "fire", "pone iactus.ignea verum" },
+        { "electric", "pone iactus.fulgens verum" },
         { "frost-barrels", "pone elementa.dolia verum" }
     };
     constans i32 numerus = (i32)(magnitudo(MODI)

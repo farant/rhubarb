@@ -381,7 +381,8 @@ _hypogeum_agere (
     si (mores->elementa && h->solum.profunditas == profunditas)
     {
         /* post damna omnia: ictus quilibet rigentem frangit */
-        harena_elementa_gradi(&d->elementa, mores->elementa, h, pugna,
+        harena_elementa_gradi(&d->elementa, mores->elementa, h,
+            mores->iactus ? &d->iactus.missilia : NIHIL, pugna,
             mores->pugnae, PUGNA_DT);
     }
     si (h->solum.profunditas != profunditas)

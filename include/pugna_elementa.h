@@ -1,5 +1,5 @@
-/* pugna_elementa.h - ELEMENTA in pugna: quid frigus (postea ignis,
- * fulmen) in creaturis et in solo faciat, undecumque veniat
+/* pugna_elementa.h - ELEMENTA in pugna: quid frigus, ignis, fulmen in
+ * creaturis et in solo faciant, undecumque veniant
  *
  * Iactus, dolium, bestiola, gigas, cubiculum: quisque elementum eadem
  * via dat, et leges hic UNAE sunt. Fons damnum suum ipse dat; elementum
@@ -9,6 +9,19 @@
  * abit. FRIGUS: onus tardat; onus plenum RIGORE sistit; rigens ictu
  * quolibet FRANGITUR, plus laeditur, et vicinis onus dat (ergo catena).
  * Qui solutus est paulisper iterum rigere non potest.
+ * IGNIS: onus plenum ACCENDIT; ardens per vices laeditur et vicinos
+ * accendit; ubi ardens occidit, ignis in solo manet.
+ * FULMEN: onus plenum statim feritur: e caelo in primum, inde in
+ * proximos quosque, dum catena durat; tacti laeduntur et stupent.
+ *
+ * REACTIONES, ubi elementa concurrunt (ludentes eas inveniant):
+ *   rigens aut valde
+ *   frigida + ignis      VAPOR: erumpit, omnes prope laedit et pellit
+ *   ardens + frigus      EXSTINGUITUR
+ *   ardens + fulmen      FLAGRAT: exploditur, vicinos accendit
+ *   glacies + fulmen     CONDUCIT: omnes in eadem glacie feriuntur
+ *   rigens + fulmen      frangitur, ut ictu quolibet
+ *   glacies et ignis in solo: posterior priorem delet
  *
  * MACULA. Locus in solo qui onus lente dat, donec abit. Laminae eius
  * iacent solum ubi terra est et quo e medio sine muro pervenitur; onus
@@ -54,6 +67,8 @@
 
 nomen enumeratio {
     PUGNA_ELEMENTUM_FRIGUS = ZEPHYRUM,
+    PUGNA_ELEMENTUM_IGNIS,
+    PUGNA_ELEMENTUM_FULMEN,
     PUGNA_ELEMENTA_GENERA
 } PugnaElementum;
 
@@ -61,14 +76,18 @@ nomen structura {
     f32 amissio;                 /* oneris, per secundam */
     f32 tarditas;                /* pars celeritatis ablata, onere fere
                                   * pleno */
-    f32 rigor;                   /* secundae */
-    f32 immunitas;               /* secundae post rigorem */
-    s32 fracturae_damnum;
+    f32 rigor;                   /* secundae status pleni: rigoris,
+                                  * ardoris, stuporis */
+    f32 immunitas;               /* secundae post statum plenum */
+    s32 fracturae_damnum;        /* fractura; ignis: flagrat, vapor */
     f32 fracturae_impulsus;
-    f32 contagii_radius;
-    f32 contagii_vis;            /* onus vicinis datum */
-    f32 maculae_tempus;          /* secundae */
+    f32 contagii_radius;         /* fulmen: saltus catenae */
+    f32 contagii_vis;            /* onus vicinis datum; ignis: per
+                                  * secundam */
+    f32 maculae_tempus;          /* secundae; 0: maculam non facit */
     f32 maculae_vis;             /* onus per secundam */
+    s32 ictus_damnum;            /* ardens per vices; fulmine tactus */
+    f32 ictus_mora;              /* secundae inter vices */
 } PugnaElementumForma;
 
 nomen structura {
@@ -78,6 +97,12 @@ nomen structura {
     f32 riguit;                  /* secundae ex quo riget */
     f32 immunis;
     s32 vita;                    /* cum rigere coepit */
+    f32 ardor;                   /* secundae residuae */
+    f32 ardoris_mora;            /* usque ad damnum proximum */
+    f32 ustus;                   /* nondum iterum ardere potest */
+    f32 stupor;
+    f32 tactus;                  /* nondum iterum fulmine */
+    b32 vapor;                   /* gradu proximo erumpit */
 } PugnaElementaCorpus;
 
 nomen structura {
@@ -95,7 +120,14 @@ nomen enumeratio {
     PUGNA_ELEMENTA_EVENTUS_RIGET = ZEPHYRUM,
     PUGNA_ELEMENTA_EVENTUS_FRANGITUR,  /* vis: radius contagii */
     PUGNA_ELEMENTA_EVENTUS_SOLVITUR,   /* rigor sponte finitus */
-    PUGNA_ELEMENTA_EVENTUS_MACULA      /* vis: radius */
+    PUGNA_ELEMENTA_EVENTUS_MACULA,     /* vis: radius */
+    PUGNA_ELEMENTA_EVENTUS_ACCENDITUR,
+    PUGNA_ELEMENTA_EVENTUS_EXSTINGUITUR,
+    PUGNA_ELEMENTA_EVENTUS_VAPOR,      /* vis: radius */
+    PUGNA_ELEMENTA_EVENTUS_FULMEN,     /* ab (ab_x ..) ad (x ..) */
+    PUGNA_ELEMENTA_EVENTUS_FLAGRAT,    /* vis: radius */
+    PUGNA_ELEMENTA_EVENTUS_CONDUCIT,   /* glacies; semel per fulmen */
+    PUGNA_ELEMENTA_EVENTUUM_GENERA
 } PugnaElementaEventusGenus;
 
 nomen structura {
@@ -105,6 +137,9 @@ nomen structura {
                           f32 y;
                           f32 z;
                           f32 vis;
+                          f32 ab_x;    /* fulminis solius */
+                          f32 ab_y;
+                          f32 ab_z;
 } PugnaElementaEventus;
 
 nomen structura {
@@ -139,7 +174,8 @@ pugna_elementa_tangere (
                     f32  vis);
 
 /* macula in solo altitudinis @y. Prope maculam eandem: illa renovatur;
- * series plena: vetustissima cedit */
+ * series plena: vetustissima cedit; contraria sub ea abit. FULMEN
+ * maculam non facit: si in glaciem cadit, omnes in ea tangit */
 vacuum
 pugna_elementa_maculam_ponere (
           PugnaElementa* e,
@@ -167,6 +203,12 @@ pugna_elementa_onus (
 
 b32
 pugna_elementa_riget (
+    constans PugnaElementa* e,
+            constans Pugna* pugna,
+                       i32  index);
+
+b32
+pugna_elementa_ardet (
     constans PugnaElementa* e,
             constans Pugna* pugna,
                        i32  index);

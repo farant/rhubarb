@@ -1,5 +1,6 @@
-/* probatio_pugna_elementa.c - frigus tardat, sistit, frangitur,
- * vicinos tangit; maculae in solo iacent et abeunt */
+/* probatio_pugna_elementa.c - frigus tardat, sistit, frangitur; ignis
+ * urit et serpit; fulmen catenam facit; elementa inter se agunt;
+ * maculae in solo iacent et abeunt */
 
 #include "latina.h"
 #include "credo.h"
@@ -13,7 +14,7 @@ nomen structura {
               Pugna p;
          PugnaMores m;
       PugnaElementa e;
-                i32 numeri[PUGNA_ELEMENTA_EVENTUS_MACULA + I];
+                i32 numeri[PUGNA_ELEMENTA_EVENTUUM_GENERA];
 } Ludus;
 
 interior vacuum
@@ -328,6 +329,192 @@ _sectio_macula (
         j) > 0.2f);
 }
 
+interior b32
+_tangere (
+             Ludus* l,
+    PugnaElementum  genus,
+               i32  index,
+               f32  vis)
+{
+    redde pugna_elementa_tangere(&l->e, &l->p, genus, index, vis);
+}
+
+interior vacuum
+_sectio_ignis (
+    CredoContextus* c)
+{
+    constans PugnaElementumForma* f =
+        pugna_elementa_forma(PUGNA_ELEMENTUM_IGNIS);
+    Ludus l;
+      i32 prima;
+      i32 vicina;
+      i32 procul;
+      s32 vita;
+
+    (vacuum)c;
+    _incipere(&l);
+    prima   = _limacem(&l, 5.0f, 5.0f);
+    procul  = _limacem(&l, -8.0f, 5.0f);
+    CREDO_GRADUS("onus plenum accendit, per vices laedit, exstinguitur");
+    CREDO_VERUM(_tangere(&l, PUGNA_ELEMENTUM_IGNIS, prima, 1.0f));
+    _gradus(&l, I);
+    CREDO_VERUM(pugna_elementa_ardet(&l.e, &l.p, prima));
+    CREDO_AEQUALIS_S32((s32)l.p.creaturae[prima].affectus,
+        (s32)PUGNA_AFFECTUS_ARDET);
+    CREDO_VERUM(!(l.p.creaturae[prima].tarditas > 0.0f));
+    CREDO_AEQUALIS_S32(l.p.creaturae[prima].vita, (s32)C);
+    _gradus(&l, (i32)((f->rigor + 0.2f) / PUGNA_DT));
+    CREDO_FALSUM(pugna_elementa_ardet(&l.e, &l.p, prima));
+    vita = l.p.creaturae[prima].vita;
+    CREDO_AEQUALIS_S32(vita, (s32)C - (s32)III * f->ictus_damnum);
+    CREDO_FALSUM(_tangere(&l, PUGNA_ELEMENTUM_IGNIS, prima, 1.0f));
+
+    CREDO_GRADUS("ad vicinam serpit, non procul");
+    vicina = _limacem(&l, 6.0f, 5.0f);
+    _gradus(&l, LX);
+    CREDO_VERUM(_tangere(&l, PUGNA_ELEMENTUM_IGNIS, prima, 1.0f));
+    _gradus(&l, 120u);
+    CREDO_VERUM(pugna_elementa_ardet(&l.e, &l.p, vicina));
+    CREDO_FALSUM(pugna_elementa_ardet(&l.e, &l.p, procul));
+
+    CREDO_GRADUS("flamma tandem finitur");
+    _gradus(&l, 900u);
+    CREDO_FALSUM(pugna_elementa_ardet(&l.e, &l.p, prima));
+    CREDO_FALSUM(pugna_elementa_ardet(&l.e, &l.p, vicina));
+
+    CREDO_GRADUS("ubi ardens occidit ignis manet");
+    (vacuum)_tangere(&l, PUGNA_ELEMENTUM_IGNIS, procul, 1.0f);
+    _gradus(&l, I);
+    (vacuum)pugna_creaturam_percutere(&l.p, &l.m, procul, (s32)C, 1.0f,
+        0.0f, 0.0f);
+    _gradus(&l, I);
+    CREDO_VERUM(l.e.maculae[ZEPHYRUM].adest);
+    CREDO_AEQUALIS_S32((s32)l.e.maculae[ZEPHYRUM].genus,
+        (s32)PUGNA_ELEMENTUM_IGNIS);
+}
+
+interior vacuum
+_sectio_fulmen (
+    CredoContextus* c)
+{
+    Ludus l;
+      i32 series[VI];
+      i32 sola;
+      i32 k;
+
+    (vacuum)c;
+    _incipere(&l);
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        series[k] = _limacem(&l, -10.0f + 3.0f * (f32)k, 0.0f);
+    }
+    sola = _limacem(&l, 0.0f, 10.0f);
+    CREDO_GRADUS("ad quattuor proximos salit; tacti stupent");
+    (vacuum)_tangere(&l, PUGNA_ELEMENTUM_FULMEN, series[ZEPHYRUM],
+        1.0f);
+    _gradus(&l, I);
+    CREDO_AEQUALIS_I32(l.numeri[PUGNA_ELEMENTA_EVENTUS_FULMEN], V);
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        CREDO_AEQUALIS_S32(l.p.creaturae[series[k]].vita, (s32)C
+            - (s32)I);
+        CREDO_AEQUALIS_S32((s32)l.p.creaturae[series[k]].affectus,
+            (s32)PUGNA_AFFECTUS_STUPET);
+    }
+    CREDO_AEQUALIS_S32(l.p.creaturae[series[V]].vita, (s32)C);
+    CREDO_AEQUALIS_S32(l.p.creaturae[sola].vita, (s32)C);
+    CREDO_FALSUM(_tangere(&l, PUGNA_ELEMENTUM_FULMEN, series[ZEPHYRUM],
+        1.0f));
+    _gradus(&l, LX);
+    CREDO_VERUM(!(l.p.creaturae[series[ZEPHYRUM]].tarditas > 0.0f));
+}
+
+interior vacuum
+_sectio_reactiones (
+    CredoContextus* c)
+{
+    Ludus l;
+      i32 a;
+      i32 b;
+      i32 d;
+
+    (vacuum)c;
+    _incipere(&l);
+    a  = _limacem(&l, 5.0f, 5.0f);
+    b  = _limacem(&l, 6.5f, 5.0f);
+    CREDO_GRADUS("rigens calefacta in vaporem erumpit, non frangitur");
+    (vacuum)_tangere(&l, PUGNA_ELEMENTUM_FRIGUS, a, 1.0f);
+    _gradus(&l, I);
+    CREDO_VERUM(pugna_elementa_riget(&l.e, &l.p, a));
+    (vacuum)pugna_creaturam_percutere(&l.p, &l.m, a, I, 1.0f, 0.0f,
+        0.0f);
+    (vacuum)_tangere(&l, PUGNA_ELEMENTUM_IGNIS, a, 1.0f);
+    _gradus(&l, I);
+    CREDO_AEQUALIS_I32(l.numeri[PUGNA_ELEMENTA_EVENTUS_VAPOR], I);
+    CREDO_AEQUALIS_I32(l.numeri[PUGNA_ELEMENTA_EVENTUS_FRANGITUR],
+        ZEPHYRUM);
+    CREDO_FALSUM(pugna_elementa_riget(&l.e, &l.p, a));
+    CREDO_MINOR_S32(l.p.creaturae[b].vita, (s32)C);
+
+    CREDO_GRADUS("ictus qui frigus et ignem simul fert: vapor");
+    _incipere(&l);
+    a = _limacem(&l, 5.0f, 5.0f);
+    (vacuum)_tangere(&l, PUGNA_ELEMENTUM_FRIGUS, a, 0.6f);
+    (vacuum)_tangere(&l, PUGNA_ELEMENTUM_IGNIS, a, 1.0f);
+    _gradus(&l, I);
+    CREDO_AEQUALIS_I32(l.numeri[PUGNA_ELEMENTA_EVENTUS_VAPOR], I);
+    CREDO_FALSUM(pugna_elementa_ardet(&l.e, &l.p, a));
+
+    CREDO_GRADUS("frigus ardentem exstinguit");
+    _incipere(&l);
+    a = _limacem(&l, 5.0f, 5.0f);
+    (vacuum)_tangere(&l, PUGNA_ELEMENTUM_IGNIS, a, 1.0f);
+    _gradus(&l, I);
+    (vacuum)_tangere(&l, PUGNA_ELEMENTUM_FRIGUS, a, 0.5f);
+    CREDO_FALSUM(pugna_elementa_ardet(&l.e, &l.p, a));
+
+    CREDO_GRADUS("ardens fulmine flagrat et vicinam accendit");
+    _incipere(&l);
+    a = _limacem(&l, 5.0f, 5.0f);
+    b = _limacem(&l, 7.0f, 5.0f);
+    (vacuum)_tangere(&l, PUGNA_ELEMENTUM_IGNIS, a, 1.0f);
+    _gradus(&l, I);
+    (vacuum)_tangere(&l, PUGNA_ELEMENTUM_FULMEN, a, 1.0f);
+    _gradus(&l, II);
+    CREDO_AEQUALIS_I32(l.numeri[PUGNA_ELEMENTA_EVENTUS_FLAGRAT], I);
+    CREDO_VERUM(pugna_elementa_ardet(&l.e, &l.p, b));
+
+    CREDO_GRADUS("ictus qui ignem et fulmen simul fert statim flagrat");
+    _incipere(&l);
+    a = _limacem(&l, 5.0f, 5.0f);
+    (vacuum)_tangere(&l, PUGNA_ELEMENTUM_IGNIS, a, 1.0f);
+    (vacuum)_tangere(&l, PUGNA_ELEMENTUM_FULMEN, a, 1.0f);
+    _gradus(&l, I);
+    CREDO_AEQUALIS_I32(l.numeri[PUGNA_ELEMENTA_EVENTUS_FLAGRAT], I);
+
+    CREDO_GRADUS("glacies fulmen omnibus in ea ducit");
+    _incipere(&l);
+    a = _limacem(&l, -6.0f, 5.0f);
+    b = _limacem(&l, 0.0f, 5.0f);
+    d = _limacem(&l, 0.0f, -7.0f);
+    pugna_elementa_maculam_ponere(&l.e, &l.p, PUGNA_ELEMENTUM_FRIGUS,
+        -3.0f, 0.0f, 5.0f, 5.0f);
+    pugna_elementa_maculam_ponere(&l.e, &l.p, PUGNA_ELEMENTUM_FULMEN,
+        -3.0f, 0.0f, 5.0f, 1.0f);
+    _gradus(&l, I);
+    CREDO_MINOR_S32(l.p.creaturae[a].vita, (s32)C);
+    CREDO_MINOR_S32(l.p.creaturae[b].vita, (s32)C);
+    CREDO_AEQUALIS_S32(l.p.creaturae[d].vita, (s32)C);
+    CREDO_AEQUALIS_I32(l.numeri[PUGNA_ELEMENTA_EVENTUS_CONDUCIT], I);
+
+    CREDO_GRADUS("ignis glaciem in solo delet");
+    pugna_elementa_maculam_ponere(&l.e, &l.p, PUGNA_ELEMENTUM_IGNIS,
+        -3.0f, 0.0f, 5.0f, 2.0f);
+    _gradus(&l, LXX);
+    CREDO_FALSUM(l.e.maculae[ZEPHYRUM].adest);
+    CREDO_VERUM(l.e.maculae[I].adest);
+}
+
 interior vacuum
 _sectio_cursus (
     CredoContextus* c)
@@ -359,6 +546,9 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "rigor", _sectio_rigor, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fractura", _sectio_fractura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "macula", _sectio_macula, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ignis", _sectio_ignis, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "fulmen", _sectio_fulmen, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "reactiones", _sectio_reactiones, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cursus", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

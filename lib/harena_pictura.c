@@ -27,7 +27,7 @@
 #define RUBOR              3.0f
 #define PILEI              VIII
 #define PILEI_TEMPUS       9.0f
-#define FRUSTA             VI              /* formae particularum */
+#define FRUSTA             VIII            /* formae particularum */
 
 nomen enumeratio {
     CYCLUS_QUIES = ZEPHYRUM,
@@ -91,6 +91,8 @@ nomen structura {
     constans Statua* rubra;
     constans Statua* frigida;            /* tardata */
     constans Statua* rigida;
+    constans Statua* ardens;
+    constans Statua* stupens;
                 s32  cycli[SPORAE_CYCLI];
                 f32  ictus;              /* momentum in cyclo impetus */
                 f32  altitudo;
@@ -472,19 +474,23 @@ _frusta_struere (
         { 255.0f, 255.0f, 255.0f },
         { 112.0f, 140.0f, 170.0f },
         { 126.0f, 132.0f, 126.0f },
-        { 190.0f, 236.0f, 255.0f }
+        { 190.0f, 236.0f, 255.0f },
+        { 255.0f, 132.0f, 30.0f },
+        { 196.0f, 176.0f, 255.0f }
     };
     i32 k;
 
     per (k = ZEPHYRUM; k < FRUSTA; k++)
     {
+                   b32  lucet = k == HARENA_FRUSTUM_SCINTILLAE
+                       || k == HARENA_FRUSTUM_STELLAE
+                       || k == HARENA_FRUSTUM_FULGORIS;
         StatuaStructor* s     = statua_structor_creare(p->piscina);
                    s32  color = statua_structor_materia(s,
                        COLORES[k][ZEPHYRUM], COLORES[k][I],
                        COLORES[k][II], FALSUM);
 
-        si (   k != HARENA_FRUSTUM_SCINTILLAE
-            && k != HARENA_FRUSTUM_STELLAE)
+        si (!lucet)
         {
             statua_structor_gleba(s, color, _v(0.0f, 0.0f, 0.0f),
                 _v(0.5f, 0.5f, 0.5f), 0.1f, I);
@@ -498,9 +504,8 @@ _frusta_struere (
         {
             redde FALSUM;
         }
-        p->frusta[k].statua->materiae[color].emissiva
-            = k == HARENA_FRUSTUM_SCINTILLAE
-                || k == HARENA_FRUSTUM_STELLAE;
+        p->frusta[k].statua->materiae[color].emissiva = lucet
+            || k == HARENA_FRUSTUM_FLAMMAE;
     }
     redde VERUM;
 }
@@ -702,7 +707,8 @@ _sporam_parare (
     redde bestia->altitudo > 0.01f;
 }
 
-/* post 'statua': eadem caerulescens, et eadem glacie obducta */
+/* post 'statua': eadem caerulescens, glacie obducta, ardens, fulmine
+ * tacta */
 interior b32
 _frigidas_parare (
     HarenaPictura* p,
@@ -714,7 +720,12 @@ _frigidas_parare (
         bestia->statua, 0.16f, 0.55f, 0.95f, 0.5f, FALSUM);
     bestia->rigida   = harena_statuam_tingere(p->piscina,
         bestia->statua, 0.42f, 0.78f, 0.98f, 0.88f, FALSUM);
-    si (!bestia->frigida || !bestia->rigida)
+    bestia->ardens   = harena_statuam_tingere(p->piscina,
+        bestia->statua, 1.0f, 0.36f, 0.04f, 0.55f, FALSUM);
+    bestia->stupens  = harena_statuam_tingere(p->piscina,
+        bestia->statua, 0.86f, 0.80f, 1.0f, 0.6f, FALSUM);
+    si (   !bestia->frigida || !bestia->rigida || !bestia->ardens
+        || !bestia->stupens)
     {
         redde FALSUM;
     }
@@ -1022,8 +1033,15 @@ _spargere (
             r.gravitas            = 16.0f;
             y                    += 0.2f;
             frange;
+        casus HARENA_FRUSTUM_FLAMMAE:
+            r.directio[I]  = 1.0f;
+            r.dispersio    = 1.4f;
+            r.gravitas     = -4.0f;
+            r.resistentia  = 3.0f;
+            frange;
         casus HARENA_FRUSTUM_SCINTILLAE:
         casus HARENA_FRUSTUM_STELLAE:
+        casus HARENA_FRUSTUM_FULGORIS:
             r.directio[ZEPHYRUM]  = e->ante_x;
             r.directio[I]         = 0.5f;
             r.directio[II]        = e->ante_z;
@@ -1782,10 +1800,23 @@ _creaturas_locare (
             _posituram_ponere(&p->creaturae[k], bestia->statua, c->id,
                 verus, tempus, mundi, mixtio);
         }
-        si (c->tarditas > 0.12f)
+        commutatio (c->affectus)
         {
-            statua = c->tarditas < 1.0f ? bestia->frigida
-                : bestia->rigida;
+            casus PUGNA_AFFECTUS_FRIGET:
+                statua = bestia->frigida;
+                frange;
+            casus PUGNA_AFFECTUS_RIGET:
+                statua = bestia->rigida;
+                frange;
+            casus PUGNA_AFFECTUS_ARDET:
+                statua = bestia->ardens;
+                frange;
+            casus PUGNA_AFFECTUS_STUPET:
+                statua = bestia->stupens;
+                frange;
+            casus PUGNA_AFFECTUS_NULLUS:
+            ordinarius:
+                frange;
         }
         si (   mores->admonitio && c->tarditas < 1.0f
             && (c->motus == PUGNA_IRRUIT
