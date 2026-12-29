@@ -42,6 +42,8 @@ nomen enumeratio {
     HARENA_SONUS_VAPOR,
     HARENA_SONUS_FLAGRAT,
     HARENA_SONUS_FULMEN,
+    HARENA_SONUS_STRIDOR,            /* valva aperitur */
+    HARENA_SONUS_VALVA,              /* valva percussa */
     HARENA_SONI_RERUM
 } HarenaSonusRei;
 

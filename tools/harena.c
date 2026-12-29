@@ -899,6 +899,7 @@ _mores_descensus (
     m.carrus_per  = cursus->visus.carrus_per;
     m.vorago_per  = cursus->visus.vorago_per;
     m.bellum_per  = cursus->visus.bellum_per;
+    m.machinae    = cursus->visus.machinae;
     redde m;
 }
 

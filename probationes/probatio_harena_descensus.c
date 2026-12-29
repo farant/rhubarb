@@ -64,6 +64,7 @@ _ludum_parare (
     l->mores.truces      = &l->truces;
     l->mores.mercium     = &l->mercium;
     l->mores.saltus_per  = III;
+    l->mores.machinae    = LX;
     CREDO_VERUM(harena_descensus_creare(&l->d, _piscina));
     CREDO_VERUM(harena_descensus_incipere(&l->d, &l->p, &l->mores,
         semen, I));
