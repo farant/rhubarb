@@ -307,6 +307,11 @@ game that uses `pugna` can have it.
 | `peculium` | The purse, the prices, the shop from a seed, and what each item changes on a fighter. The currency is named in one place. | `peculium_tabernam_struere(&p, &mores, semen, profunditas, &taberna)`, then `peculium_emere`; before each step `peculium_augere` |
 | `praeda` | Beaten creatures scatter coins, which fly to a player who comes near. | after `pugna_gradi`: `praeda_gradi(&praeda, &mores, &pugna, PUGNA_DT)` |
 | `asseclae` | Pets that follow the players and attack awake enemies. | `asseclae_gradi(&a, &mores, numerus, &pugna, &pugna_mores, PUGNA_DT)` |
+
+### `pedisequi`
+
+| Module | What it is for | Start with |
+|---|---|---|
 | `pedisequi` | Small animals that follow a leader loosely: each wants to go somewhere, the caller moves it over its own ground. Works in the dungeon and in the open world. | `pedisequi_sentire(&c[k], &dux, laxitas, dt)`, `pedisequi_velle(c, numerus, k, &dux, locus, &mores, dt, &vx, &vz)`, then `pedisequi_renuntiare` |
 
 ### `nidi`
