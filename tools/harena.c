@@ -123,6 +123,7 @@ externus constans ProvenientiaRelatio provenientia_harena;
 #define ROGATIONUM_VIA        "build/harena/portus.txt"
 #define NUMERORUM_VIA         "build/harena/numeri.volumen"
 #define ARTIUM_VIA            "build/harena/artes.txt"
+#define ARCUS_VIA             "build/harena/arcus.txt"
 #define DEFECTUUM_VIA         "build/harena/defectus.acta"
 #define PERSONAE_QUADRA       CL
 #define GRADUS_PER_SECUNDAM   LX
@@ -659,13 +660,17 @@ _artes_servare (
     Cursus* cursus)
 {
     character linea[ARTES_LINEA_MAXIMA];
+    character arcus[ARTES_LINEA_MAXIMA];
 
     si (!cursus->artes_manent)
     {
         redde;
     }
     artes_scribere(&cursus->artes, linea);
-    si (!filum_scribere(ARTIUM_VIA, chorda_ex_literis(linea,
+    artes_arcum_scribere(&cursus->artes, arcus);
+    si (   !filum_scribere(ARTIUM_VIA, chorda_ex_literis(linea,
+        cursus->piscina))
+        || !filum_scribere(ARCUS_VIA, chorda_ex_literis(arcus,
         cursus->piscina)))
     {
         fprintf(stderr, "harena: cannot write %s\n", ARTIUM_VIA);
@@ -711,6 +716,19 @@ _artes_aperire (
             fprintf(stderr, "harena: %s: not readable, starting with"
                 " a new skill tree; the file stays as it is and skills"
                 " are not saved in this run\n", ARTIUM_VIA);
+            cursus->artes_manent = FALSUM;
+        }
+    }
+    si (cursus->artes_manent && filum_existit(ARCUS_VIA))
+    {
+        chorda t = filum_legere_totum(ARCUS_VIA, cursus->piscina);
+
+        si (!artes_arcum_legere(&cursus->artes, chorda_ut_cstr(t,
+            cursus->piscina)))
+        {
+            fprintf(stderr, "harena: %s: not readable, the bow starts"
+                " without skills; the file stays as it is and skills"
+                " are not saved in this run\n", ARCUS_VIA);
             cursus->artes_manent = FALSUM;
         }
     }

@@ -540,9 +540,9 @@ _sectio_arcus (
 {
                 Ludus* l        = _ludum_parare(II);
     HarenaIactusMores  iactuum  = harena_iactus_mores_ordinarii();
-           TelumManus* m = &l->d.iactus.lusores[ZEPHYRUM].manus;
-       IactusVoluntas* v = &l->d.iactus.voluntates[ZEPHYRUM];
-        PugnaVoluntas  stat = _versus(0.0f, 0.0f);
+           TelumManus* m        = &l->d.iactus.lusores[ZEPHYRUM].manus;
+       IactusVoluntas* v        = &l->d.iactus.voluntates[ZEPHYRUM];
+        PugnaVoluntas  stat     = _versus(0.0f, 0.0f);
                   i32  k;
 
     (vacuum)c;

@@ -225,7 +225,8 @@ constans character*
 artes_concursus_indicium (
     ArtesConcursus concursus);
 
-/* linea una sine fine lineae; ARTES_LINEA_MAXIMA capit */
+/* linea una sine fine lineae; ARTES_LINEA_MAXIMA capit. Arcum NON tenet:
+ * aedificationes quae arcum nesciunt lineam eandem legunt */
 vacuum
 artes_scribere (
     constans Artes* a,
@@ -234,6 +235,19 @@ artes_scribere (
 /* linea prava aut versionis alienae: FALSUM, @a intacta */
 b32
 artes_legere (
+                 Artes* a,
+    constans character* linea);
+
+/* linea altera: arbores arcus, arcus in servatis, tela in manu */
+vacuum
+artes_arcum_scribere (
+    constans Artes* a,
+         character* linea);
+
+/* POST artes_legere, quae arbores arcus vacuat et puncta ponit. Linea
+ * prava aut versionis alienae: FALSUM, @a intacta */
+b32
+artes_arcum_legere (
                  Artes* a,
     constans character* linea);
 
