@@ -98,7 +98,8 @@ externus constans ProvenientiaRelatio provenientia_harena;
 #define GIGANTIS_STATUA       (HARENAE_PERSONAE + I)
 #define SAXI_STATUA           (HARENAE_PERSONAE + II)
 #define COMITUM_STATUAE       (HARENAE_PERSONAE + III)
-#define STATUAE               (COMITUM_STATUAE + ASSECLAE_FORMAE)
+#define MERCATORIS_STATUA     (COMITUM_STATUAE + ASSECLAE_FORMAE)
+#define STATUAE               (MERCATORIS_STATUA + I)
 #define BESTIARUM_VIAE        "plastica/figurae"
 #define GRADUS_PER_SECUNDAM   LX
 #define GRADUS_PER_QUADRUM    V
@@ -588,8 +589,9 @@ _statuas_legere (
     {
         petita = k < HARENAE_PERSONAE ? harena_persona(k)->via
             : k < COMITUM_STATUAE ? ALIAE[k - HARENAE_PERSONAE]
-            : harena_merces_comitis_via((AsseclaForma)(k
-                - COMITUM_STATUAE));
+            : k < MERCATORIS_STATUA ? harena_merces_comitis_via(
+                (AsseclaForma)(k - COMITUM_STATUAE))
+            : harena_merces_mercatoris_via();
         memset(&fructus[k], ZEPHYRUM, magnitudo(fructus[k]));
         si (k > SPORAE_STATUA && !o->gigas && !o->hypogeum)
         {
@@ -2169,6 +2171,12 @@ _ludere (
         (vacuum)harena_merces_comitem_vestire(
             cursus->descensus_pictura.mercium, cursus->piscina,
             (AsseclaForma)k, statuae[COMITUM_STATUAE + k].statua);
+    }
+    si (!cursus->fractum && cursus->in_hypogeo)
+    {
+        (vacuum)harena_merces_mercatorem_vestire(
+            cursus->descensus_pictura.mercium, cursus->piscina,
+            statuae[MERCATORIS_STATUA].statua);
     }
     si (   !cursus->pictura || !cursus->scriptura || cursus->fractum
         || ((cursus->in_gigante || cursus->in_hypogeo)

@@ -57,3 +57,31 @@ of size 1 splits instead of dying.
   side, and bounces back over 0.26 s. Rules and tests are untouched.
 - `statuae pingere` (CPU) shows tinted materials much darker than the
   game does; judge colour in the game.
+
+## 2026-12-28 - thornling, puffling, bloomling models
+
+- Same road as the sproutling, one job each. Sources in
+  `assets__harena/fontes/pet-<kind>`; joints and cycles come from
+  `fontes/motus-tres.py <kind> <in> <out>`.
+- Free changes to the bought parts, made in the script: thorns 1.45
+  times larger, puffling eyes larger and body lilac.
+- Leaps differ by kind: the thornling rolls once round its middle, the
+  puffling claps its cap down (its cloud), the bloomling swings its
+  flower. The puffling has no feet: it hovers, and a wave runs round the
+  eight lobes of its hem.
+- Each kind has its own height in the game, so that bodies match.
+
+## 2026-12-28 - the badger shopkeeper
+
+- `statuae/merchant-badger.glb` takes the place of the drawn fox; without
+  the file the fox is drawn as before. Source and script:
+  `assets__harena/fontes/mercator-meles`, `fontes/motus-meles.py`.
+- Three cycles: idle, greet, sale. All begin and end in one pose; the
+  game mixes 0.22 s between them. Greets once when a player comes within
+  5 m, again only after everyone was 8 m away. A sale is seen by counting
+  sold mats, because drawing may skip steps and miss the one-step flag.
+- It turns toward the nearest player, at most 0.95 rad from the camera
+  line. Positions come from `h->tutus` (last safe place), so a jump over
+  a pit does not turn it.
+- Pets for sale now stand on the mat: floating at 0.75 m they hid the
+  shopkeeper behind the middle mat.
