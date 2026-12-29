@@ -6,12 +6,15 @@
  * tempus dat, pingere iubet. Dum intus est, mundus exterior stat.
  *
  * Structura magna est et statuas legit: vocans eam primo introitu
- * creat, deinde servat. Peculium (glandes, asseclae) inter descensus
- * manet; idem semen idem hypogeum.
+ * creat, deinde servat. Idem semen idem hypogeum.
+ *
+ * POSSESSIONES vocantis sunt: ad introitum leguntur, post
+ * ambulator_hypogeum_agere quodque in eas redduntur. Quocumque ergo
+ * modo exitur (scala, casus, pausa), foris iam verae sunt.
  *
  * USUS:
  *   h = ambulator_hypogeum_creare(piscina, sp, &bibliotheca, &sonus);
- *   si (ambulator_hypogeum_intrare(h, os->semen, persona)) ...
+ *   si (ambulator_hypogeum_intrare(h, os->semen, persona, &p)) ...
  *   eventum quemque: ambulator_hypogeum_clavis(h, &e);
  *   quoque quadro: si (!ambulator_hypogeum_agere(h, ms, lat, alt))
  *       foras; ambulator_hypogeum_pingere(h, pictrix, index);
@@ -28,6 +31,7 @@
 #include "moderamen.h"
 #include "pictrix.h"
 #include "piscina.h"
+#include "possessiones.h"
 #include "pugna.h"
 #include "sonus_ambiens.h"
 #include "statua_locatae.h"
@@ -44,12 +48,14 @@ ambulator_hypogeum_creare (
     constans BibliothecaRerum* bibliotheca,
                  SonusAmbiens* sonus);
 
-/* @persona: index personae ludi (personae_ludi.h) */
+/* @persona: index personae ludi (personae_ludi.h). @possessiones:
+ * maneant dum intus est */
 b32
 ambulator_hypogeum_intrare (
     AmbulatorHypogeum* h,
                   i64  semen,
-                  i32  persona);
+                  i32  persona,
+         Possessiones* possessiones);
 
 vacuum
 ambulator_hypogeum_clavis (

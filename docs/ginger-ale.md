@@ -317,6 +317,15 @@ game that uses `pugna` can have it.
 | `praeda` | Beaten creatures scatter coins, which fly to a player who comes near. | after `pugna_gradi`: `praeda_gradi(&praeda, &mores, &pugna, PUGNA_DT)` |
 | `asseclae` | Pets that follow the players and attack awake enemies. | `asseclae_gradi(&a, &mores, numerus, &pugna, &pugna_mores, PUGNA_DT)` |
 
+### `possessiones`
+
+What the player owns in every part of a game: one plain record that the
+overworld keeps, a dungeon borrows and gives back, and one file remembers.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `possessiones` | The purse, the bought items and the pets, saved between play sessions. Writing happens only when something changed. | `possessiones_aperire(via, piscina, &p, &status)`, later `possessiones_servare(s, &p, tempus)` |
+
 ### `pedisequi`
 
 | Module | What it is for | Start with |

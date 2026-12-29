@@ -1,0 +1,123 @@
+/* probatio_possessiones.c - quod lusor habet plagulam et reditum
+ * integrum transit; plagula laesa aut tenta non tangitur */
+
+#include "latina.h"
+#include "chorda.h"
+#include "credo.h"
+#include "filum.h"
+#include "piscina.h"
+#include "possessiones.h"
+#include <stdio.h>
+#include <string.h>
+
+interior character*
+_via (
+         CredoContextus* c,
+     constans character* titulus)
+{
+    character via[DXII];
+
+    sprintf(via, "%.300s/%.100s", credo_area(c), titulus);
+    redde chorda_ut_cstr(chorda_ex_literis(via, c->piscina),
+        c->piscina);
+}
+
+interior vacuum
+_implere (
+    Possessiones* p)
+{
+    possessiones_incipere(p);
+    peculium_nummos_addere(&p->peculium, CXXIII);
+    p->peculium.res[PECULIUM_CRYSTALLUS]  = II;
+    p->peculium.res[PECULIUM_CALIGAE]     = I;
+    p->peculium.res[PECULIUM_PINNA]       = III;
+    p->peculium.res[PECULIUM_CALCEI]      = II;
+    p->peculium.res[PECULIUM_ASSECLA]     = IV;
+    p->peculium.formae[I]                 = ASSECLA_SPINA;
+    p->peculium.formae[III]               = ASSECLA_FLOS;
+}
+
+interior vacuum
+_sectio_circuitus (
+    CredoContextus* c)
+{
+             character* via = _via(c, "lusor/possessiones.volumen");
+          Possessiones  data;
+          Possessiones  lecta;
+   LudusServatusStatus  status;
+  PossessionesServatae* s;
+
+    CREDO_GRADUS("plagula nulla: creatur, nihil habetur");
+    possessiones_incipere(&data);
+    s = possessiones_aperire(via, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_AEQUALIS_I32((i32)status, (i32)LUDUS_SERVATUS_VACUUS);
+    CREDO_VERUM(memcmp(&data, &lecta, magnitudo(data)) == ZEPHYRUM);
+
+    CREDO_GRADUS("omnia redeunt");
+    _implere(&data);
+    CREDO_VERUM(possessiones_servare(s, &data, (s64)M));
+    CREDO_VERUM(possessiones_servare(s, &data, (s64)MM));
+    possessiones_claudere(s);
+    s = possessiones_aperire(via, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_AEQUALIS_I32((i32)status, (i32)LUDUS_SERVATUS_BONUS);
+    CREDO_VERUM(memcmp(&data, &lecta, magnitudo(data)) == ZEPHYRUM);
+
+    CREDO_GRADUS("et quod minuitur minutum manet");
+    data.peculium.nummi                   = VII;
+    data.peculium.res[PECULIUM_ASSECLA]   = ZEPHYRUM;
+    data.peculium.formae[I]               = ASSECLA_SIMPLEX;
+    data.peculium.formae[III]             = ASSECLA_SIMPLEX;
+    CREDO_VERUM(possessiones_servare(s, &data, (s64)MMM));
+    possessiones_claudere(s);
+    s = possessiones_aperire(via, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_VERUM(memcmp(&data, &lecta, magnitudo(data)) == ZEPHYRUM);
+    possessiones_claudere(s);
+}
+
+interior vacuum
+_sectio_recusatur (
+    CredoContextus* c)
+{
+             character* via  = _via(c, "possessiones.volumen");
+             character* mala = _via(c, "mala.volumen");
+          Possessiones  data;
+          Possessiones  altera;
+   LudusServatusStatus  status;
+  PossessionesServatae* s;
+
+    CREDO_GRADUS("ludus alter eandem tenet: sine servando curritur");
+    s = possessiones_aperire(via, c->piscina, &data, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_VERUM(possessiones_aperire(via, c->piscina, &altera, &status)
+        == NIHIL);
+    CREDO_AEQUALIS_I32((i32)status, (i32)LUDUS_SERVATUS_OCCUPATUS);
+    CREDO_AEQUALIS_S32(altera.peculium.nummi, ZEPHYRUM);
+    possessiones_claudere(s);
+
+    CREDO_GRADUS("plagula aliena manet ut est");
+    CREDO_VERUM(filum_scribere_literis(mala, "non volumen"));
+    CREDO_VERUM(possessiones_aperire(mala, c->piscina, &altera, &status)
+        == NIHIL);
+    CREDO_VERUM(status != LUDUS_SERVATUS_BONUS
+        && status != LUDUS_SERVATUS_VACUUS);
+    CREDO_VERUM(filum_existit(mala));
+
+    CREDO_GRADUS("sine plagula servare nihil agit");
+    CREDO_VERUM(possessiones_servare(NIHIL, &altera, ZEPHYRUM));
+    possessiones_claudere(NIHIL);
+}
+
+hic_manens constans CredoSectio SECTIONES[] = {
+    { "circuitus", _sectio_circuitus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "recusatur", _sectio_recusatur, NIHIL, NIHIL, NIHIL, NIHIL },
+    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
+};
+
+s32
+principale (vacuum)
+{
+    redde credo_suitam_currere("possessiones", SECTIONES);
+}
