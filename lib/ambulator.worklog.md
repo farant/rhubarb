@@ -222,6 +222,20 @@ trees at the picture's edge is still dithered; at 180 nothing is.
 Pictures are comparable only on the same machine (see the note in
 tools/ambulator_scaenae.sh).
 
+## 2026-12-28 - picture sets are taken with a hidden window
+
+`tools/ambulator_scaenae.sh` opened a visible window (`-fenestra`),
+while the reference set in use had been taken hidden (`-occulta
+1920x1080`). A visible set differs from it in 18 of 32 pictures, by 1 to
+6 pixels and one step of 255. It is always the same difference, so
+repeating the run does not show it. The proof: one binary, run hidden,
+gave all 32 pictures identical to the reference.
+
+The script now takes pictures hidden unless `-visibilis` is given, and
+writes the mode to `modus.txt` in the set. `conferre` refuses two sets
+taken in different ways, and warns if a set has no `modus.txt`. Why a
+visible window rounds differently is not known.
+
 ## 2026-12-28 - default world file comes from the asset library
 
 Fran: "not seeing double jump animation". Not a code fault: without
