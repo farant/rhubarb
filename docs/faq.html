@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2294 questions in 571 units · quomodo 1256 · cur 315 · quid 328 · possumne 395</p>
+<p class="nota">2316 questions in 582 units · quomodo 1277 · cur 315 · quid 328 · possumne 396</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -42,6 +42,7 @@
 <li><a href="#ambulator_castella">ambulator_castella</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_constitutio">ambulator_constitutio</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_defectus">ambulator_defectus</a> <span class="nota">3</span></li>
+<li><a href="#ambulator_gigas">ambulator_gigas</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
 <li><a href="#ambulator_officina">ambulator_officina</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_pugna">ambulator_pugna</a> <span class="nota">1</span></li>
@@ -905,6 +906,13 @@
 <div class="responsum">Hidden, fixed step and windowless runs write none by default. Give the walker -defectus PATH; the folder must exist. -defectus - turns the log off in a normal run.<br><span class="nota">symbolum <code>ambulator_defectus_initiare</code></span></div></li>
 <li id="ambulator_defectus-3"><span class="status">quomodo</span>how do I log a new kind of limit?
 <div class="responsum">Add a value to AmbulatorDefectusGenus and its title in lib/ambulator_defectus.c. Call ambulator_defectum_videre every frame, also with zero left out, or the end is never seen. When it returns true, build the context text and call ambulator_defectum_scribere. For a counter that only grows use ambulator_defectus_summam_videre.<br><span class="nota">symbolum <code>ambulator_defectum_videre</code></span></div></li>
+</ol>
+
+<h2 id="ambulator_gigas">ambulator_gigas</h2>
+<p class="nota"><a href="../include/ambulator_gigas.h"><code>include/ambulator_gigas.h</code></a> · <a href="../lib/ambulator_gigas.interrogationes.stml"><code>lib/ambulator_gigas.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_gigas-1"><span class="status">quomodo</span>how does the rare mossy golem of the walker work?
+<div class="responsum">ambulator_pugna drives it: ambulator_gigas_quaerere once a second puts the nearest one down or takes a distant one away, ambulator_gigas_gradui after every pugna_gradi. Places come from the world seed and from ambulator_gigantis_locus_aptus; the setting gigantes.pars says how many of them have a golem.<br><span class="nota">symbolum <code>ambulator_gigantis_locus_aptus</code> <code>ambulator_gigas_quaerere</code> <code>ambulator_gigas_gradui</code> <code>ambulator_gigantes_mores_ordinarii</code> · via <a href="../lib/ambulator_pugna.c"><code>lib/ambulator_pugna.c</code></a></span></div></li>
 </ol>
 
 <h2 id="ambulator_iussum">ambulator_iussum</h2>
