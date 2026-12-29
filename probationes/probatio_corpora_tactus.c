@@ -106,11 +106,11 @@ _situs_craticulae (
     situs.positio.x  = (f32)sors_inter(s, -(s32)VI, VI) * 0.25f;
     situs.positio.y  = (f32)sors_inter(s, -(s32)VI, VI) * 0.25f;
     situs.positio.z  = (f32)sors_inter(s, -(s32)VI, VI) * 0.25f;
-    situs.versio.x  = (f32)sors_inter(s, -I, I);
-    situs.versio.y  = (f32)sors_inter(s, -I, I);
-    situs.versio.z  = (f32)sors_inter(s, -I, I);
-    situs.versio.w  = 1.0f;
-    situs.versio    = stereometria_quaternio_normalizare(situs.versio);
+    situs.versio.x   = (f32)sors_inter(s, -I, I);
+    situs.versio.y   = (f32)sors_inter(s, -I, I);
+    situs.versio.z   = (f32)sors_inter(s, -I, I);
+    situs.versio.w   = 1.0f;
+    situs.versio     = stereometria_quaternio_normalizare(situs.versio);
     redde situs;
 }
 
