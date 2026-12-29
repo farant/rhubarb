@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2420 questions in 641 units · quomodo 1347 · cur 332 · quid 338 · possumne 403</p>
+<p class="nota">2421 questions in 642 units · quomodo 1348 · cur 332 · quid 338 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -270,6 +270,7 @@
 <li><a href="#harena_saltus">harena_saltus</a> <span class="nota">3</span></li>
 <li><a href="#harena_saltus_campus">harena_saltus_campus</a> <span class="nota">1</span></li>
 <li><a href="#harena_saltus_pictura">harena_saltus_pictura</a> <span class="nota">1</span></li>
+<li><a href="#harena_semitae">harena_semitae</a> <span class="nota">1</span></li>
 <li><a href="#harena_vorago">harena_vorago</a> <span class="nota">2</span></li>
 <li><a href="#harena_vorago_aula">harena_vorago_aula</a> <span class="nota">1</span></li>
 <li><a href="#harena_vorago_campus">harena_vorago_campus</a> <span class="nota">2</span></li>
@@ -1032,7 +1033,7 @@
 <li id="ambulator_visor-1"><span class="status">quomodo</span>how do i shoot at what the middle of the screen shows?
 <div class="responsum">ambulator_visor_commutare takes the weapon out or puts it away. Write tenet (shoot) and adducit (aim closer), call ambulator_visor_curare once per frame and ambulator_visor_gradui in every fight step.<br><span class="nota">symbolum <code>ambulator_visor_commutare</code> <code>ambulator_visor_curare</code> <code>ambulator_visor_gradui</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 <li id="ambulator_visor-2"><span class="status">cur</span>why does a shot miss although the crosshair is grey?
-<div class="responsum">Grey means that the target is farther than the weapon reaches (attingitur is false): the shot lands on the way there.<br><span class="nota">symbolum <code>AmbulatorVisorMeta</code> · via <a href="../include/ambulator_visor.h"><code>include/ambulator_visor.h</code></a></span></div></li>
+<div class="responsum">Grey means that the target is farther than the weapon reaches (attingitur is false): it is out of range, or something between the hand and the target stops the shot, such as a boulder the camera sees over.<br><span class="nota">symbolum <code>AmbulatorVisorMeta</code> · via <a href="../include/ambulator_visor.h"><code>include/ambulator_visor.h</code></a></span></div></li>
 </ol>
 
 <h2 id="ambulator_visor_pictura">ambulator_visor_pictura</h2>
@@ -3733,6 +3734,13 @@
 <ol class="quaestiones">
 <li id="harena_saltus_pictura-1"><span class="status">quomodo</span>how do I draw a platforming floor with a camera from the side?
 <div class="responsum">Build the shapes of the floor with harena_saltus_picturam_incipere, give harena_saltus_locare to harena_picturam_locum_ponere, and before each frame pass the camera from harena_saltus_oculus to harena_picturam_a_latere.<br><span class="nota">symbolum <code>harena_saltus_picturam_incipere</code> · via <a href="../lib/harena_saltus_pictura.c"><code>lib/harena_saltus_pictura.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_semitae">harena_semitae</h2>
+<p class="nota"><a href="../include/harena_semitae.h"><code>include/harena_semitae.h</code></a> · <a href="../lib/harena_semitae.interrogationes.stml"><code>lib/harena_semitae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_semitae-1"><span class="status">quomodo</span>how do I make a stretch with three rails, seen from behind?
+<div class="responsum">Call harena_semitas_generare with a place, a speed and a difficulty. It fills in the obstacles, one written path through them, and the acorns on that path. harena_semitarum_conversio then says how far the camera has turned, harena_semitarum_apertura how far apart the rails are.<br><span class="nota">symbolum <code>harena_semitas_generare</code> · via <a href="../lib/harena_semitae.c"><code>lib/harena_semitae.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harena_vorago">harena_vorago</h2>

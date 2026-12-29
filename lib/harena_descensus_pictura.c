@@ -168,8 +168,14 @@ harena_descensus_picturam_locare (
       HarenaDescensusPictura* p,
     constans HarenaDescensus* d)
 {
+    i32 k;
+
     p->descensus       = d;
     p->gigas_pingitur  = FALSUM;
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+        harena_picturam_demittere(p->pictura, k, FALSUM);
+    }
     harena_gigas_picturam_dimittere(p->gigantis, p->pictura);
     harena_picturam_athletas_celare(p->pictura, d->in_voragine
         || d->in_circo);
@@ -266,8 +272,8 @@ _pulverem_cursus (
     {
         constans SaltatorLusor* l = &p->descensus->saltus->ludi[k]
             .lusor;
-                           f32  v = l->vx < 0.0f ? -l->vx : l->vx;
-                           b32  vertitur = l->vx * l->facies < 0.0f;
+                           f32 v = l->vx < 0.0f ? -l->vx : l->vx;
+                           b32 vertitur = l->vx * l->facies < 0.0f;
 
         si (   !l->in_solo || v < (vertitur ? 1.5f : 6.0f)
             || pugna->passus % (vertitur ? II : IX) != ZEPHYRUM)
@@ -285,6 +291,8 @@ harena_descensus_picturam_gradui (
     HarenaDescensusPictura* p,
             constans Pugna* pugna)
 {
+    i32 k;
+
     p->pugna = pugna;
     si (p->descensus->in_saltu)
     {
@@ -296,6 +304,11 @@ harena_descensus_picturam_gradui (
     {
         harena_carrus_picturam_gradui(p->carrus);
         harena_carrus_picturam_scintillare(p->carrus, p->pictura);
+        per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+        {
+            harena_picturam_demittere(p->pictura, k,
+                p->descensus->carrus->latera[k].demissus > ZEPHYRUM);
+        }
         redde;
     }
     si (p->descensus->in_circo)
@@ -494,10 +507,10 @@ harena_descensus_aquam_gradui (
         {
             _aspergere(p, sonus, a->x, a->z);
         }
-        alioquin si (a->natat && a->in_solo
-            && a->vx * a->vx + a->vz * a->vz > 1.0f
-            && (pugna->passus + k * NATANTIS_ANULI / II)
-                % NATANTIS_ANULI == ZEPHYRUM)
+        alioquin si (   a->natat && a->in_solo
+                     && a->vx * a->vx + a->vz * a->vz > 1.0f
+                     && (pugna->passus + k * NATANTIS_ANULI / II)
+                     % NATANTIS_ANULI == ZEPHYRUM)
         {
             harena_hypogeum_anulos_ponere(p->hypogei, a->x, a->z);
         }
@@ -521,7 +534,7 @@ harena_descensus_oculus (
                        f32  pars)
 {
     HarenaOculusLateralis oculus;
-    HarenaOculusLiber     liberi[HARENA_PICTURAE_OCULI];
+        HarenaOculusLiber liberi[HARENA_PICTURAE_OCULI];
 
     si (p->descensus->in_saltu)
     {

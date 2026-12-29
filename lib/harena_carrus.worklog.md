@@ -95,3 +95,25 @@
   `harena.carrus.illisus` 1..3 while playing, louder after longer flights.
 
 Fran chose version 1, the soft wooden thud (2026-12-29). It is the default; 2 and 3 stay behind the setting.
+
+## 2026-12-29 - the stretch seen from behind (Fran: "kind of like temple run / subway surfers")
+
+- One stretch per ride (section 4; a second one from section 7 on when the
+  ride is long enough), right after a lantern, so a death comes back to its
+  start. New module `harena_semitae` (rules and generator); the main track
+  is a flat piece of rail there, so jumping, gaps and the old proof are
+  unchanged. The robot rides every stretch with stricter margins as part
+  of `harena_carrus_campum_probare`.
+- Calm: the camera turns for 1.2 s, the first obstacle comes 1.5 s after
+  the rails are fully apart. After the last obstacle the rails join, then
+  the camera turns back, then a normal section begins with its lantern.
+- `conversio` (0 side, 1 behind) depends on the place, but moves at most
+  0.04 per step, so coming back to a lantern does not jump.
+- The camera orbits the cart (`HarenaOculusLateralis.gyrus`). The right
+  cave wall would stand between the side camera and the cart, so it slides
+  in while the camera turns.
+- Light from behind had to run exactly along the corridor: with any
+  sideways part the endless cave walls put everything in shadow.
+- Beams had planks up to 3.4 and hid the cart when the camera passed; now
+  2.4, and jumps in a stretch are capped below that.
+- Straight there: `bin/harena -semitae`.

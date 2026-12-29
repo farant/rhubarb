@@ -418,10 +418,10 @@ _sectio_ordo (
 
         l->mores.vehiculorum  = &vehiculi;
         l->mores.circus_per   = visus.circus_per;
-        l->mores.saltus_per  = visus.saltus_per;
-        l->mores.carrus_per  = visus.carrus_per;
-        l->mores.vorago_per  = visus.vorago_per;
-        l->mores.bellum_per  = visus.bellum_per;
+        l->mores.saltus_per   = visus.saltus_per;
+        l->mores.carrus_per   = visus.carrus_per;
+        l->mores.vorago_per   = visus.vorago_per;
+        l->mores.bellum_per   = visus.bellum_per;
         per (k = ZEPHYRUM; k < CD
             && harena_descensus_profunditas(&l->d) < XIX; k++)
         {
@@ -636,6 +636,25 @@ _sectio_arcus (
     v->iacit = FALSUM;
     (vacuum)_gradus(l, stat);
     CREDO_MAIOR_I32(_volantia(l), III);
+
+    CREDO_GRADUS("cum arcu tento in aquam: nihil emittitur, arcus laxatur");
+    missilia_incipere(&l->d.iactus.missilia);
+    v->iacit = VERUM;
+    per (k = ZEPHYRUM; k < CC && m->tensio < 1.0f; k++)
+    {
+        (vacuum)_gradus(l, stat);
+    }
+    CREDO_VERUM(m->tendit);
+    l->d.hypogeum.solum.profunditas = III;          /* cisterna */
+    CREDO_VERUM(harena_hypogeum_aquosum(&l->d.hypogeum));
+    l->p.athletae[ZEPHYRUM].y = HARENA_HYPOGEUM_NATANS;
+    (vacuum)_gradus(l, stat);
+    CREDO_VERUM(l->p.athletae[ZEPHYRUM].natat);
+    CREDO_FALSUM(m->tendit);
+    CREDO_AEQUALIS_I32(_volantia(l), ZEPHYRUM);
+    l->p.athletae[ZEPHYRUM].y = HARENA_HYPOGEUM_NATANS;
+    (vacuum)_gradus(l, stat);
+    CREDO_AEQUALIS_I32(_volantia(l), ZEPHYRUM);
 }
 
 /* dolium frigidum: creatura iuxta non laeditur sed riget, glacies in
