@@ -16,6 +16,9 @@
 #define SCALAE_LATUS   2.4f
 #define SCALAE_ANTE    2.6f            /* lusor iuxta scalam oritur */
 #define TROCHLEAE_LATUS 1.6f
+#define TACTUS_TROCHLEAE 1.9f
+#define RUDERUM_LATUS  2.0f
+#define TACTUS_RUDERUM 2.3f
 #define DUCTUS_ANTE    1.3f            /* citra ostium et ultra */
 #define DUCTUS_LATUS   0.8f /* tam prope axem ostii transit */
 #define SPATIA         XXXII           /* murorum continuorum */
@@ -355,6 +358,13 @@ _capsas_ponere (
     }
     harena_hypogeum_medium(h, h->solum.scala, &x, &z);
     (vacuum)pugna_capsam_addere(p, x, z, SCALAE_LATUS, SCALAE_LATUS);
+    si (!h->trochlea)
+    {
+        harena_hypogeum_medium(h, h->solum.demersum, &x, &z);
+        h->ruderum_capsa = p->capsarum;
+        (vacuum)pugna_capsam_addere(p, x, z, RUDERUM_LATUS,
+            RUDERUM_LATUS);
+    }
     harena_hypogeum_medium(h, h->solum.trochlea, &x, &z);
     (vacuum)pugna_capsam_addere(p, x, z, TROCHLEAE_LATUS,
         TROCHLEAE_LATUS);
@@ -409,6 +419,7 @@ _solum_incipere (
     h->visa[h->solum.scala]  = VERUM;
     h->transitus             = ZEPHYRUM;
     h->obstat                = FALSUM;
+    h->ruderibus             = FALSUM;
     redde VERUM;
 }
 
@@ -762,6 +773,18 @@ _nuntiare (
     e->ante_z  = 1.0f;
 }
 
+/* infra solum: index ceterarum manet */
+interior vacuum
+_capsam_tollere (
+    Pugna* p,
+      i32  index)
+{
+    CollisioCapsa* c = &p->capsae[index];
+
+    c->minimum[COLLISIO_Y]  = -20.0f;
+    c->maximum[COLLISIO_Y]  = -18.0f;
+}
+
 interior vacuum
 _portam_aperire (
     HarenaHypogeum* h,
@@ -769,14 +792,10 @@ _portam_aperire (
                f32  x,
                f32  z)
 {
-    CollisioCapsa* c = &p->capsae[h->portae_capsa];
-
-    /* infra solum: index ceterarum manet */
-    c->minimum[COLLISIO_Y]  = -20.0f;
-    c->maximum[COLLISIO_Y]  = -18.0f;
-    h->porta                = VERUM;
-    h->obstat               = FALSUM;
-    h->portae_tempus        = 0.0f;
+    _capsam_tollere(p, h->portae_capsa);
+    h->porta          = VERUM;
+    h->obstat         = FALSUM;
+    h->portae_tempus  = 0.0f;
     _nuntiare(p, PUGNA_EVENTUS_IMPRIMIT, x, z);
 }
 
@@ -792,7 +811,8 @@ _res_curare (
                         f32  z;
                         i32  k;
 
-    h->obstat = FALSUM;
+    h->obstat     = FALSUM;
+    h->ruderibus  = FALSUM;
     per (k = ZEPHYRUM; k < p->athletarum; k++)
     {
         constans PugnaAthleta* a = &p->athletae[k];
@@ -814,8 +834,18 @@ _res_curare (
                 h->obstat = VERUM;
             }
         }
+        harena_hypogeum_medium(h, h->solum.trochlea, &x, &z);
+        si (!h->trochlea && _tangit(a, x, z, TACTUS_TROCHLEAE))
+        {
+            h->trochlea          = VERUM;
+            h->trochleae_tempus  = 0.0f;
+            _capsam_tollere(p, h->ruderum_capsa);
+            _nuntiare(p, PUGNA_EVENTUS_IMPRIMIT, x, z);
+        }
         harena_hypogeum_medium(h, h->solum.demersum, &x, &z);
-        si (   h->transitus == ZEPHYRUM && a->in_solo
+        h->ruderibus = h->ruderibus
+            || (!h->trochlea && _tangit(a, x, z, TACTUS_RUDERUM));
+        si (   h->trochlea && h->transitus == ZEPHYRUM && a->in_solo
             && _tangit(a, x, z, TACTUS_SCALAE))
         {
             h->transitus = HARENA_HYPOGEUM_TRANSITUS;
@@ -887,6 +917,10 @@ harena_hypogeum_gradi (
     si (h->porta)
     {
         h->portae_tempus += dt;
+    }
+    si (h->trochlea)
+    {
+        h->trochleae_tempus += dt;
     }
     _res_curare(h, pugna);
 }
@@ -1021,7 +1055,8 @@ _meta (
         *z += (medium_z - *z) * 0.25f;
         redde;
     }
-    harena_hypogeum_medium(h, h->solum.demersum, x, z);
+    harena_hypogeum_medium(h, h->trochlea ? h->solum.demersum
+        : h->solum.trochlea, x, z);
 }
 
 PugnaVoluntas

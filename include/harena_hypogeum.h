@@ -1,8 +1,9 @@
 /* harena_hypogeum.h - LUDUS PER SOLA: consilium soli (hypogeum.h) in
  * certamen (pugna.h) vertitur, sine pictura
  *
- * Lusor a scala incipit, clavem quaerit, portam aperit, in cubiculo
- * demerso ad solum inferius descendit. Pugna ipsa nihil de solo scit:
+ * Lusor a scala incipit, clavem quaerit, portam aperit, trochleam in
+ * cubiculo ultimo movet: haec rudera a scala cubiculi demersi tollit,
+ * qua ad solum inferius descenditur. Pugna ipsa nihil de solo scit:
  * hic capsae ponuntur, creaturae per cubicula adduntur et excitantur,
  * res tanguntur.
  *
@@ -12,7 +13,7 @@
  *
  * QUID MANEAT. Descendens vitam servat et HARENA_HYPOGEUM_REFECTIO
  * accipit; clavis solo suo servit. Qui cadit, a scala eiusdem soli
- * resurgit: cubicula visa, clavis, porta manent, incolae iterum
+ * resurgit: cubicula visa, clavis, porta, trochlea manent, incolae iterum
  * distribuuntur.
  *
  * PROFUNDITAS. Solum quodque inferius plures incolas habet: vide
@@ -74,6 +75,10 @@ nomen structura {
                 i32 portae_capsa;
                 f32 portae_tempus;    /* secundae ex quo aperta */
                 b32 obstat;       /* ad portam sine clave stat */
+                b32 trochlea;     /* mota: rudera sublata */
+                i32 ruderum_capsa;
+                f32 trochleae_tempus; /* secundae ex quo mota */
+                b32 ruderibus;    /* ad scalam obrutam stat */
                 i32 transitus;    /* gradus descensus residui */
 } HarenaHypogeum;
 

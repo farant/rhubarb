@@ -218,11 +218,22 @@ _sectio_res (
     CREDO_FALSUM(l.h.obstat);
     CREDO_VERUM(harena_hypogeum_patet(&l.h, l.h.solum.demersum));
 
+    CREDO_GRADUS("scala obruta donec trochlea movetur");
+    harena_hypogeum_medium(&l.h, l.h.solum.demersum, &x, &z);
+    _athletam_ponere(&l, x, z + 1.6f);
+    _gradus(&l, _quies(), I);
+    CREDO_VERUM(l.h.ruderibus);
+    CREDO_AEQUALIS_I32(l.h.transitus, ZEPHYRUM);
+    harena_hypogeum_medium(&l.h, l.h.solum.trochlea, &x, &z);
+    _athletam_ponere(&l, x, z + 1.4f);
+    _gradus(&l, _quies(), I);
+    CREDO_VERUM(l.h.trochlea);
+
     CREDO_GRADUS("resurgens: solum idem, porta aperta, vita plena");
     l.p.athletae[ZEPHYRUM].vita = I;
     CREDO_VERUM(harena_hypogeum_resurgere(&l.h, &l.p, &l.m,
         &l.incolarum));
-    CREDO_VERUM(l.h.porta && l.h.clavis);
+    CREDO_VERUM(l.h.porta && l.h.clavis && l.h.trochlea);
     CREDO_AEQUALIS_S32(l.h.descensus, I);
     CREDO_AEQUALIS_S32(l.h.solum.profunditas, I);
     CREDO_AEQUALIS_S32(l.p.athletae[ZEPHYRUM].vita, l.m.vita);

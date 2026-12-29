@@ -19,6 +19,7 @@
 #define MURI_LONGITUDO    11.0f     /* angulos columnae tenent */
 #define PORTAE_LAPSUS     1.9f
 #define PORTAE_TEMPUS     0.7f
+#define RUDERUM_ORTUS     1.6f      /* secundae quibus tolluntur */
 #define COLUMNAE_X        (HYPOGEUM_COLUMNAE + I)
 #define COLUMNAE_Z        (HYPOGEUM_ORDINES + I)
 
@@ -41,6 +42,8 @@ structura HarenaHypogeumPictura {
                       Forma  clavis;
                       Forma  scala;
                       Forma  trochlea;
+                      Forma  corbis;
+                      Forma  rudera;
     constans HarenaHypogeum* h;
                         f32  demissi[HARENA_HYPOGEUM_MURI];
                         f32  axis_x;        /* signum: ab oculo */
@@ -440,7 +443,44 @@ _res_struere (
         redde FALSUM;
     }
 
-    /* trochlea adhuc stat */
+    /* rudera super scalam deorsum */
+    s = statua_structor_creare(p->piscina);
+    a = statua_structor_materia(s, 128.0f, 134.0f, 144.0f, FALSUM);
+    b = statua_structor_materia(s, 100.0f, 107.0f, 120.0f, FALSUM);
+    c = statua_structor_materia(s, 82.0f, 88.0f, 101.0f, FALSUM);
+    statua_structor_capsa(s, c, _v(0.0f, -0.4f, 0.0f), _v(1.9f, 0.62f,
+        1.9f));
+    statua_structor_capsa(s, a, _v(-0.42f, 0.1f, 0.3f), _v(0.95f, 0.7f,
+        1.1f));
+    statua_structor_capsa(s, b, _v(0.5f, 0.1f, 0.42f), _v(0.8f, 0.45f,
+        0.9f));
+    statua_structor_capsa(s, b, _v(-0.3f, 0.1f, -0.6f), _v(1.2f, 0.55f,
+        0.6f));
+    statua_structor_capsa(s, a, _v(0.55f, 0.1f, -0.45f), _v(0.75f, 0.9f,
+        0.7f));
+    statua_structor_gleba(s, c, _v(-0.35f, 0.9f, 0.15f), _v(0.36f,
+        0.28f, 0.34f), 0.2f, III);
+    statua_structor_gleba(s, a, _v(0.75f, 0.35f, 0.95f), _v(0.28f, 0.3f,
+        0.26f), 0.2f, V);
+    si (!_finire(p->piscina, s, &p->rudera))
+    {
+        redde FALSUM;
+    }
+
+    /* corbis lapidum in fune: sursum deorsum, cum trochlea movetur */
+    s = statua_structor_creare(p->piscina);
+    a = statua_structor_materia(s, 150.0f, 104.0f, 62.0f, FALSUM);
+    b = statua_structor_materia(s, 120.0f, 128.0f, 142.0f, FALSUM);
+    statua_structor_capsa(s, a, _v(0.0f, 0.0f, 0.0f), _v(0.72f, 0.42f,
+        0.72f));
+    statua_structor_gleba(s, b, _v(0.0f, 0.46f, 0.0f), _v(0.3f, 0.2f,
+        0.3f), 0.2f, II);
+    si (!_finire(p->piscina, s, &p->corbis))
+    {
+        redde FALSUM;
+    }
+
+    /* trochlea: tignum, rota, funis */
     s = statua_structor_creare(p->piscina);
     a = statua_structor_materia(s, 122.0f, 86.0f, 56.0f, FALSUM);
     b = statua_structor_materia(s, 186.0f, 160.0f, 118.0f, FALSUM);
@@ -737,6 +777,17 @@ harena_hypogeum_locare (
         si (k == h->solum.trochlea)
         {
             _locare(index, &p->trochlea, x, 0.0f, z, 0.0f);
+            _locare(index, &p->corbis, x, h->trochlea ? 0.3f
+                + 0.45f * (1.0f - (f32)cos((f64)(h->trochleae_tempus
+                    * 1.8f))) : 0.3f, z, 0.0f);
+        }
+        si (   k == h->solum.demersum && (!h->trochlea
+            || h->trochleae_tempus < RUDERUM_ORTUS))
+        {
+            f32 t = h->trochlea ? h->trochleae_tempus / RUDERUM_ORTUS
+                : 0.0f;
+
+            _locare(index, &p->rudera, x, t * t * 12.0f, z, 0.0f);
         }
         si (k == h->solum.clavis && !h->clavis)
         {

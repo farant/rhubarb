@@ -708,8 +708,9 @@ _respondere_statum (
         constans HarenaHypogeum* h = &cursus->hypogeum;
 
         sprintf(responsum + strlen(responsum) - I, " solum %d cubiculum"
-            " %d clavis %d porta %d casus %d\n", h->solum.profunditas,
-            h->cubiculum, h->clavis, h->porta, h->descensus);
+            " %d clavis %d porta %d trochlea %d casus %d\n",
+            h->solum.profunditas, h->cubiculum, h->clavis, h->porta,
+            h->trochlea, h->descensus);
     }
 }
 
@@ -1025,11 +1026,25 @@ _hypogeum_scribere (
     {
         _chartam_pingere(cursus);
     }
-    si (   !cursus->tabella_patet && !cursus->pausa && h->obstat
-        && cursus->pugna.exitus == PUGNA_PUGNATUR)
+    si (   cursus->tabella_patet || cursus->pausa
+        || cursus->pugna.exitus != PUGNA_PUGNATUR)
+    {
+        redde;
+    }
+    si (h->obstat)
     {
         _scribere(cursus, L, VERUM, RGB(CCLV, CCXX, CXX),
             "The gate is locked. Find the key.");
+    }
+    alioquin si (h->trochlea && h->trochleae_tempus < 3.0f)
+    {
+        _scribere(cursus, L, VERUM, RGB(CCLV, CCXX, CXX),
+            "The hoist lifts the rubble off the stairs");
+    }
+    alioquin si (h->ruderibus)
+    {
+        _scribere(cursus, L, VERUM, RGB(CCLV, CCXX, CXX),
+            "Rubble blocks the stairs. Find the hoist.");
     }
 }
 
