@@ -3894,9 +3894,14 @@ interior vacuum
 _aliena_tradere (
     Cursus* cursus)
 {
-    i32 n = ZEPHYRUM;
-    i32 k;
+    TerrenumApertura viae[ANTRA_VICINA];
+                 i32 n = ZEPHYRUM;
+                 i32 k;
 
+    /* rupes vestitae ostia vacua servant */
+    k = ambulator_antra_aperturae(&cursus->antra, viae, ANTRA_VICINA);
+    (vacuum)terrenum_tesserae_aperturas_mutare(cursus->terra.tesserae,
+        viae, k);
     per (k = ZEPHYRUM; k < cursus->antra.numerus; k++, n++)
     {
         cursus->aliena[n]             = cursus->antra.picturae[k];

@@ -420,6 +420,37 @@ nomen structura {
                       * aperto (forma arboris: silvae aut campi) */
 } TerrenumRes;
 
+/* APERTURA: via libera ab ostio foras (os antri), a rupibus vestitis
+ * (terrenum_moles.h) vacua servanda usque ad caelum - tabula gressus
+ * unam altitudinem per cellam habet, ergo et saxum supra ostium viam
+ * clauderet */
+nomen structura {
+    f32 x;          /* medium limen */
+    f32 z;
+    f32 foras_x;    /* unitas: a rupe foras */
+    f32 foras_z;
+    f32 retro;      /* quantum post limen quoque vacuum est */
+    f32 longitudo;  /* quam longe foras */
+    f32 dimidium;   /* dimidia latitudo in limine */
+    f32 expansio;   /* quantum dimidium per unitatem foras crescit */
+} TerrenumApertura;
+
+/* quam alte (x, z) intra aperturam iacet, in unitatibus: positivum
+ * intus, negativum extra */
+f32
+terrenum_aperturae_altitudo (
+    constans TerrenumApertura* a,
+                          f32  x,
+                          f32  z);
+
+/* apertura quadratum (x0, z0, latus) tangit aut paene tangit? */
+b32
+terrenum_apertura_tangit (
+    constans TerrenumApertura* a,
+                          f32  x0,
+                          f32  z0,
+                          f32  latus);
+
 /* regio plagae datae cum formula sua et plagis minoribus suis; sine
  * speciebus arborum (terrenum_speciem_addere) */
 TerrenumRegio

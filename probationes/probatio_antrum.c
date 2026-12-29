@@ -88,6 +88,7 @@ _sectio_prope (
             Piscina* piscina = piscina_generare_dynamicum(
                 "antra", M * M);
      AmbulatorAntra a;
+   TerrenumApertura viae[ANTRA_VICINA];
              Antrum os;
                 s32 cella_x = ZEPHYRUM;
                 s32 cella_z = ZEPHYRUM;
@@ -104,6 +105,11 @@ _sectio_prope (
     ambulator_antra_omnia(&a, &regio, os.x, os.z);
     CREDO_VERUM(antra_quieta(&a.antra));
     CREDO_VERUM(a.numerus >= I);
+    CREDO_GRADUS("via una per os patens");
+    CREDO_VERUM(ambulator_antra_aperturae(&a, viae, ANTRA_VICINA)
+        == a.numerus);
+    CREDO_VERUM(ambulator_antra_aperturae(&a, viae, ZEPHYRUM)
+        == ZEPHYRUM);
     CREDO_GRADUS("nihil mutatur dum persona loco manet");
     CREDO_VERUM(!ambulator_antra_curare(&a, &regio, os.x, os.z));
     CREDO_GRADUS("limen personam accipit, longinquum aut altum non");
@@ -115,6 +121,52 @@ _sectio_prope (
     CREDO_VERUM(ambulator_antra_propinquum(&a, os.x, os.y + 6.0f, os.z)
         == NIHIL);
     piscina_destruere(piscina);
+}
+
+/* altitudo in via @a loci @ante limen, @latus a medio */
+interior f32
+_in_via (
+              constans Antrum* os,
+    constans TerrenumApertura* a,
+                          f32  ante,
+                          f32  latus)
+{
+    redde terrenum_aperturae_altitudo(a,
+        os->x + os->foras_x * ante + os->foras_z * latus,
+        os->z + os->foras_z * ante - os->foras_x * latus);
+}
+
+interior vacuum
+_sectio_via (
+    CredoContextus* c)
+{
+              Antrum os;
+    TerrenumApertura a;
+
+    (vacuum)c;
+    memset(&os, ZEPHYRUM, magnitudo(os));
+    os.x        = 40.0f;
+    os.z        = -20.0f;
+    os.foras_x  = 0.6f;
+    os.foras_z  = 0.8f;
+    antrum_apertura(&os, &a);
+    CREDO_GRADUS("porta tota et area libera sunt");
+    CREDO_VERUM(_in_via(&os, &a, 0.0f, 0.0f) > 0.0f);
+    CREDO_VERUM(_in_via(&os, &a, 0.0f, 1.9f) > 0.0f);
+    CREDO_VERUM(_in_via(&os, &a, 0.0f, -1.9f) > 0.0f);
+    CREDO_VERUM(_in_via(&os, &a, 8.0f, 0.0f) > 0.0f);
+    CREDO_GRADUS("via foras latior fit");
+    CREDO_VERUM(_in_via(&os, &a, 8.0f, 3.0f) > 0.0f);
+    CREDO_VERUM(_in_via(&os, &a, 0.5f, 3.0f) < 0.0f);
+    CREDO_GRADUS("rupes a lateribus, a tergo, longe manet");
+    CREDO_VERUM(_in_via(&os, &a, 1.0f, 4.0f) < 0.0f);
+    CREDO_VERUM(_in_via(&os, &a, 1.0f, -4.0f) < 0.0f);
+    CREDO_VERUM(_in_via(&os, &a, -1.0f, 0.0f) < 0.0f);
+    CREDO_VERUM(_in_via(&os, &a, 14.0f, 0.0f) < 0.0f);
+    CREDO_GRADUS("quadratum tangitur aut non");
+    CREDO_VERUM(terrenum_apertura_tangit(&a, 32.0f, -32.0f, 32.0f));
+    CREDO_VERUM(!terrenum_apertura_tangit(&a, 96.0f, -32.0f, 32.0f));
+    CREDO_VERUM(!terrenum_apertura_tangit(&a, 32.0f, 32.0f, 32.0f));
 }
 
 interior vacuum
@@ -152,6 +204,7 @@ _sectio_porta (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "sedes", _sectio_sedes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "limen", _sectio_prope, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "viam", _sectio_via, NIHIL, NIHIL, NIHIL, NIHIL },
     { "portam", _sectio_porta, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
