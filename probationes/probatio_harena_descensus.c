@@ -345,8 +345,8 @@ _sectio_vorago (
     CREDO_VERUM(l->p.athletae[ZEPHYRUM].y > -1.0f);
 }
 
-/* quis locus in quoque solo sit cum mores ordinarii OMNES valent; carrus
- * semper post voraginem venit, quae scalam hypogei non habet */
+/* quis locus in quoque solo sit, cum mores ordinarii OMNES valent:
+ * carrus semper post voraginem venit, quae scalam hypogei non habet */
 interior vacuum
 _sectio_ordo (
     CredoContextus* c)
