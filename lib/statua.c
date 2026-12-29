@@ -22,15 +22,28 @@ _canalem_sumere (
     StereometriaQuaternio b;
                       i32 latus;
                       i32 prior;
+                      i32 finis;
                       i32 n;
                       f32 spatium;
                       f32 t;
 
     latus = k->proprietas == STATUA_ROTATIO ? IV : III;
     prior = ZEPHYRUM;
-    dum (prior + I < k->clavium && k->tempora[prior + I] <= tempus)
+    finis = k->clavium;
+    /* clavis ultima non post tempus (claves crescunt): spatium
+     * [prior, finis) bisecatur */
+    dum (prior + I < finis)
     {
-        prior++;
+        i32 media = prior + (finis - prior) / II;
+
+        si (k->tempora[media] <= tempus)
+        {
+            prior = media;
+        }
+        alioquin
+        {
+            finis = media;
+        }
     }
     si (   prior + I >= k->clavium || k->gradatim
         || tempus    <= k->tempora[prior])
@@ -76,51 +89,69 @@ nomen structura {
        StereometriaVector scala;
 } Partes;
 
-interior Partes
+/* quot nodorum partes simul in acervo stant */
+#define TURMA  LXIV
+
+/* canalem in partes nodi sui scribere */
+interior vacuum
+_canalem_applicare (
+    constans StatuaCanalis* canalis,
+                       f32  tempus,
+                    Partes* partes)
+{
+    f32 v[IV];
+
+    _canalem_sumere(canalis, tempus, v);
+    commutatio (canalis->proprietas)
+    {
+        casus STATUA_TRANSLATIO:
+            partes->translatio = stereometria_vector(v[ZEPHYRUM], v[I],
+                v[II]);
+            frange;
+        casus STATUA_SCALA:
+            partes->scala = stereometria_vector(v[ZEPHYRUM], v[I],
+                v[II]);
+            frange;
+        ordinarius:
+            partes->rotatio.x  = v[ZEPHYRUM];
+            partes->rotatio.y  = v[I];
+            partes->rotatio.z  = v[II];
+            partes->rotatio.w  = v[III];
+            partes->rotatio    = stereometria_quaternio_normalizare(
+                partes->rotatio);
+            frange;
+    }
+}
+
+/* partes nodorum [primus, primus + numerus): canales SEMEL
+ * percurruntur, non semel per nodum */
+interior vacuum
 _partes_locales (
            constans Statua* s,
      constans StatuaCyclus* cyclus,
-                       i32  nodus,
-                       f32  tempus)
+                       f32  tempus,
+                       i32  primus,
+                       i32  numerus,
+                    Partes* partes)
 {
-       StereometriaVector translatio  = s->nodi[nodus].translatio;
-    StereometriaQuaternio rotatio     = s->nodi[nodus].rotatio;
-       StereometriaVector scala       = s->nodi[nodus].scala;
-                   Partes partes;
-                      f32 v[IV];
-                      i32 n;
+    i32 k;
+    i32 n;
 
-
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        partes[k].translatio  = s->nodi[primus + k].translatio;
+        partes[k].rotatio     = s->nodi[primus + k].rotatio;
+        partes[k].scala       = s->nodi[primus + k].scala;
+    }
     per (n = ZEPHYRUM; cyclus && n < cyclus->canalium; n++)
     {
-        si (cyclus->canales[n].nodus != (s32)nodus)
+        /* nodus ante primum: differentia sine signo ultra numerum */
+        k = (i32)cyclus->canales[n].nodus - primus;
+        si (k < numerus)
         {
-            perge;
-        }
-        _canalem_sumere(&cyclus->canales[n], tempus, v);
-        commutatio (cyclus->canales[n].proprietas)
-        {
-            casus STATUA_TRANSLATIO:
-                translatio = stereometria_vector(v[ZEPHYRUM], v[I],
-                    v[II]);
-                frange;
-            casus STATUA_SCALA:
-                scala = stereometria_vector(v[ZEPHYRUM], v[I], v[II]);
-                frange;
-            ordinarius:
-                rotatio.x  = v[ZEPHYRUM];
-                rotatio.y  = v[I];
-                rotatio.z  = v[II];
-                rotatio.w  = v[III];
-                rotatio    = stereometria_quaternio_normalizare(
-                    rotatio);
-                frange;
+            _canalem_applicare(&cyclus->canales[n], tempus, &partes[k]);
         }
     }
-    partes.translatio  = translatio;
-    partes.rotatio     = rotatio;
-    partes.scala       = scala;
-    redde partes;
 }
 
 /* a + (b - a) * t per axem */
@@ -147,36 +178,46 @@ _positura (
                        f32  pondus,
         StereometriaMatrix* matrices)
 {
-    StereometriaMatrix localis;
-                Partes a;
-                Partes b;
-                   i32 k;
-                   i32 nodus;
+    Partes a[TURMA];
+    Partes b[TURMA];
+       i32 primus;
+       i32 numerus;
+       i32 k;
+       i32 nodus;
 
-    per (k = ZEPHYRUM; k < s->nodorum; k++)
+    /* primum matrices LOCALES per turmas, deinde secundum ordinem
+     * (parentes ante liberos) in loco suo componuntur */
+    per (primus = ZEPHYRUM; primus < s->nodorum; primus += TURMA)
     {
-        nodus  = s->ordo[k];
-        a      = _partes_locales(s, cyclus_a, nodus, tempus_a);
+        numerus = s->nodorum - primus < TURMA ? s->nodorum - primus
+            : TURMA;
+        _partes_locales(s, cyclus_a, tempus_a, primus, numerus, a);
         si (pondus > 0.0f)
         {
-            b             = _partes_locales(s, cyclus_b, nodus,
-                tempus_b);
-            a.translatio  = _vectores_miscere(a.translatio,
-                b.translatio, pondus);
-            a.rotatio     = stereometria_quaternio_slerp(a.rotatio,
-                b.rotatio, pondus);
-            a.scala       = _vectores_miscere(a.scala, b.scala, pondus);
+            _partes_locales(s, cyclus_b, tempus_b, primus, numerus, b);
         }
-        localis = stereometria_ex_trs(a.translatio, a.rotatio, a.scala);
-
-        si (s->nodi[nodus].parens < ZEPHYRUM)
+        per (k = ZEPHYRUM; k < numerus; k++)
         {
-            matrices[nodus] = localis;
+            si (pondus > 0.0f)
+            {
+                a[k].translatio  = _vectores_miscere(a[k].translatio,
+                    b[k].translatio, pondus);
+                a[k].rotatio     = stereometria_quaternio_slerp(
+                    a[k].rotatio, b[k].rotatio, pondus);
+                a[k].scala       = _vectores_miscere(a[k].scala,
+                    b[k].scala, pondus);
+            }
+            matrices[primus + k] = stereometria_ex_trs(a[k].translatio,
+                a[k].rotatio, a[k].scala);
         }
-        alioquin
+    }
+    per (k = ZEPHYRUM; k < s->nodorum; k++)
+    {
+        nodus = s->ordo[k];
+        si (s->nodi[nodus].parens >= ZEPHYRUM)
         {
             matrices[nodus] = stereometria_multiplicare(
-                matrices[s->nodi[nodus].parens], localis);
+                matrices[s->nodi[nodus].parens], matrices[nodus]);
         }
     }
 }

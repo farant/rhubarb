@@ -146,6 +146,11 @@ if [ "$malae" -eq 0 ]; then
     echo "generata: sana"
     exit 0
 fi
+# clone novum: instrumenta localia desunt - nihil commissum convictum est
+if cut -f3 "$T/verdicta.tsv" | grep -q "absens: "; then
+    echo "  absens: instrumentum locale deest (clone novum?) -" \
+        "./tools/clone_praeparare.sh omnia struit, nihil installat"
+fi
 # FORTASSE = artificium ipsum NON convictum: ingressus eius (saepe locale,
 # sub build/, quod tempus commissi fert - speculum_hospes) post commissum
 # mutatum nondum sanatus est. Regeneratio artificii nihil tunc mutat.

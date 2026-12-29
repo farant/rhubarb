@@ -2095,8 +2095,10 @@ _credo_ms_nunc (
     ULARGE_INTEGER u;
 
     GetSystemTimeAsFileTime(&ft);
-    u.LowPart   = ft.dwLowDateTime;
-    u.HighPart  = ft.dwHighDateTime;
+    /* membrum NOMINATUM 'u': structura sine nomine (forma Microsoft)
+     * C89 non est, et interpres eam non legit (M6 2b.2) */
+    u.u.LowPart   = ft.dwLowDateTime;
+    u.u.HighPart  = ft.dwHighDateTime;
     redde (f64)(s64)(u.QuadPart / 10000) - 11644473600000.0;
 #else
     structura timeval tv;

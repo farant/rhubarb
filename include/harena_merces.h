@@ -40,6 +40,8 @@ nomen structura {
      AsseclaeMores asseclae;
                s32 castra;       /* 0 .. 100: quotiens mercator adsit */
                s32 gigantis;     /* nummi ex gigante victo */
+               s32 faucium;      /* 0 .. 100: quotiens dominus victus
+                                  * PECULIUM_FAUCES relinquat */
 } HarenaMercesMores;
 
 nomen structura {

@@ -54,6 +54,14 @@ harena_pictura_creare (
            constans chorda* bestiae,
     constans StatuaFructus* spora);
 
+/* creaturas, cum omnibus tincturis suis, statim in machinam fert: aliter
+ * quaeque in quadro quo primum videtur feretur, quod tum haeret.
+ * FALSUM: tabulae plenae (pictura tamen iterum conabitur) */
+b32
+harena_picturam_praeparare (
+    constans HarenaPictura* pictura,
+             StatuaPictrix* sp);
+
 /* locus alius pro conclavi: res eius quoque quadro in indicem
  * addit. @mundi: secundae */
 nomen vacuum (*HarenaLocator) (
@@ -90,6 +98,13 @@ vacuum
 harena_picturam_athletas_celare (
     HarenaPictura* pictura,
               b32  celantur);
+
+/* unus tantum: nec ipse nec umbra eius nec vestigium. Initio nemo */
+vacuum
+harena_picturam_athletam_celare (
+    HarenaPictura* pictura,
+              i32  athleta,
+              b32  celatur);
 
 /* foramen in solo (fauces_pictura.h): intra circulum materiae
  * perforabiles non pinguntur. @radius ZEPHYRUM (initio): nullum */
@@ -194,5 +209,11 @@ harena_pictura_pingere (
                     f32  pars,
                     i32  latitudo,
                     i32  altitudo);
+
+/* numeri quadri ultimi picti: nimiae et imparatae pictae non sunt.
+ * NIHIL si pictura NIHIL */
+constans StatuaPictrixNumeri*
+harena_picturae_numeri (
+    constans HarenaPictura* pictura);
 
 #endif /* HARENA_PICTURA_H */

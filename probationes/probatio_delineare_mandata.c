@@ -673,6 +673,51 @@ _sectio_septima (
         }
         CREDO_AEQUALIS_I32(errores, ZEPHYRUM);
         CREDO_VERUM(picti > ZEPHYRUM);
+        /* coetus SECANS (V, IV, VII, VI): nihil extra eum, intra
+         * exemplar ad tabulam alligatum manet */
+        tabula_pixelorum_vacare(te, fundus);
+        me = mandata_creare(piscina, intern);
+        {
+            Fines secans;
+              i32 c;
+
+            secans.x         = V;
+            secans.y         = IV;
+            secans.latitudo  = VII;
+            secans.altitudo  = VI;
+            c = mandata_coetus_incipere(me, secans, VERUM, ZEPHYRUM,
+                ZEPHYRUM, I, chorda_ex_literis("secans", piscina));
+            mandata_rectangulum_exemplar(me, fc, rgba((i8)CCLV,
+                (i8)ZEPHYRUM, (i8)ZEPHYRUM),
+                EXEMPLAR_PUNCTA_DUPLICIA_DISPERSA);
+            mandata_coetus_finire(me, c);
+        }
+        delineare_mandata(me, te, NIHIL, NIHIL);
+        errores  = ZEPHYRUM;
+        picti    = ZEPHYRUM;
+        per (y = ZEPHYRUM; y < XX; y++)
+        {
+            per (x = ZEPHYRUM; x < XX; x++)
+            {
+                b32 debet;
+
+                debet = x >= V && x < XII && y >= IV && y < X
+                    && exemplar_punctum(
+                        EXEMPLAR_PUNCTA_DUPLICIA_DISPERSA, x, y);
+                si (tabula_pixelorum_obtinere_pixelum(te, (i32)x,
+                    (i32)y)
+                    != (debet ? rubeus : fundus))
+                {
+                    errores++;
+                }
+                si (debet)
+                {
+                    picti++;
+                }
+            }
+        }
+        CREDO_AEQUALIS_I32(errores, ZEPHYRUM);
+        CREDO_VERUM(picti > ZEPHYRUM);
         /* id invalidum: nihil */
         tabula_pixelorum_vacare(te, fundus);
         me = mandata_creare(piscina, intern);

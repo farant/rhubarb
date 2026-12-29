@@ -40,6 +40,7 @@
 nomen enumeratio {
     HARENA_DOLIUM_STAT = ZEPHYRUM,
     HARENA_DOLIUM_ARDET,
+    HARENA_DOLIUM_CADIT,          /* in fauces: harena_fauces.h */
     HARENA_DOLIUM_ABEST
 } HarenaDoliiStatus;
 
@@ -84,6 +85,27 @@ vacuum
 harena_dolia_capsam_tollere (
     HarenaDolia* dolia,
             i32  capsa);
+
+/* forma dolii, ut mundus alius eam habeat */
+constans CorporaConvexum*
+harena_dolia_solidum (
+    constans HarenaDolia* dolia);
+
+/* corpus dolii in mundum alium transit; status CADIT, situs manet */
+vacuum
+harena_dolia_demittere (
+     HarenaDolia* dolia,
+    HarenaDolium* series,
+             i32  index);
+
+/* redit in @situs, stans; capsa sequitur */
+b32
+harena_dolia_reponere (
+              HarenaDolia* dolia,
+             HarenaDolium* series,
+                      i32  index,
+            CollisioCapsa* capsae,
+    constans CorporaSitus* situs);
 
 /* Gradus unus: corpora mota, mora, explosiones, catena. Status in
  * @series scribitur, capsae doliorum motorum sequuntur. Pugna legitur

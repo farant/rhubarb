@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2387 questions in 620 units · quomodo 1324 · cur 329 · quid 333 · possumne 400 · quando 1</p>
+<p class="nota">2389 questions in 625 units · quomodo 1327 · cur 326 · quid 335 · possumne 401</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -103,6 +103,7 @@
 <li><a href="#castella">castella</a> <span class="nota">9</span></li>
 <li><a href="#castella_herbae">castella_herbae</a> <span class="nota">7</span></li>
 <li><a href="#castella_situs">castella_situs</a> <span class="nota">5</span></li>
+<li><a href="#caterva">caterva</a> <span class="nota">1</span></li>
 <li><a href="#cellae">cellae</a> <span class="nota">3</span></li>
 <li><a href="#censura">censura</a> <span class="nota">2</span></li>
 <li><a href="#chorda">chorda</a> <span class="nota">13</span></li>
@@ -151,7 +152,7 @@
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
 <li><a href="#corpora">corpora</a> <span class="nota">10</span></li>
-<li><a href="#corpora_articuli">corpora_articuli</a> <span class="nota">10</span></li>
+<li><a href="#corpora_articuli">corpora_articuli</a> <span class="nota">4</span></li>
 <li><a href="#corpora_clivus">corpora_clivus</a> <span class="nota">5</span></li>
 <li><a href="#corpora_forma">corpora_forma</a> <span class="nota">4</span></li>
 <li><a href="#corpora_index">corpora_index</a> <span class="nota">4</span></li>
@@ -159,6 +160,7 @@
 <li><a href="#corpora_solum">corpora_solum</a> <span class="nota">3</span></li>
 <li><a href="#corpora_tactus">corpora_tactus</a> <span class="nota">4</span></li>
 <li><a href="#corpora_vis">corpora_vis</a> <span class="nota">2</span></li>
+<li><a href="#corvi">corvi</a> <span class="nota">1</span></li>
 <li><a href="#credentialia">credentialia</a> <span class="nota">3</span></li>
 <li><a href="#credo">credo</a> <span class="nota">15</span></li>
 <li><a href="#crustula">crustula</a> <span class="nota">3</span></li>
@@ -233,7 +235,7 @@
 <li><a href="#gigas">gigas</a> <span class="nota">2</span></li>
 <li><a href="#gigas_pictura">gigas_pictura</a> <span class="nota">1</span></li>
 <li><a href="#gigas_sonus">gigas_sonus</a> <span class="nota">1</span></li>
-<li><a href="#git">git</a> <span class="nota">4</span></li>
+<li><a href="#git">git</a> <span class="nota">5</span></li>
 <li><a href="#glyphae_ductae">glyphae_ductae</a> <span class="nota">3</span></li>
 <li><a href="#gramen">gramen</a> <span class="nota">4</span></li>
 <li><a href="#graphis">graphis</a> <span class="nota">4</span></li>
@@ -247,6 +249,8 @@
 <li><a href="#harena_carrus_pictura">harena_carrus_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_descensus">harena_descensus</a> <span class="nota">2</span></li>
 <li><a href="#harena_dolia">harena_dolia</a> <span class="nota">3</span></li>
+<li><a href="#harena_fauces">harena_fauces</a> <span class="nota">3</span></li>
+<li><a href="#harena_fauces_pictura">harena_fauces_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_fenestra">harena_fenestra</a> <span class="nota">1</span></li>
 <li><a href="#harena_hypogeum">harena_hypogeum</a> <span class="nota">5</span></li>
 <li><a href="#harena_hypogeum_pictura">harena_hypogeum_pictura</a> <span class="nota">2</span></li>
@@ -602,6 +606,7 @@
 <li><a href="#tormentum_lusor">tormentum_lusor</a> <span class="nota">1</span></li>
 <li><a href="#tormentum_lusor_constitutio">tormentum_lusor_constitutio</a> <span class="nota">1</span></li>
 <li><a href="#tractator">tractator</a> <span class="nota">2</span></li>
+<li><a href="#turres">turres</a> <span class="nota">1</span></li>
 <li><a href="#umbratores_conditi">umbratores_conditi</a> <span class="nota">2</span></li>
 <li><a href="#unitates">unitates</a> <span class="nota">13</span></li>
 <li><a href="#unitates_arboris">unitates_arboris</a> <span class="nota">2</span></li>
@@ -1655,6 +1660,13 @@
 <div class="responsum">How many cells of the window the last curare call left unloaded, because of novae_maximae or because every slot was taken. Zero means the index is complete for that point.<br><span class="nota">symbolum <code>castella_situs_index_absentes</code></span></div></li>
 </ol>
 
+<h2 id="caterva">caterva</h2>
+<p class="nota"><a href="../include/caterva.h"><code>include/caterva.h</code></a> · <a href="../lib/caterva.interrogationes.stml"><code>lib/caterva.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="caterva-1"><span class="status">quomodo</span>how do I make a stream of enemies attack a point instead of walking past?
+<div class="responsum">Set esca to VERUM and give the place, its radius and how far it attracts (escae_x, escae_z, escae_radius, escae_visus). An enemy that touches it disappears and reports CATERVA_EVENTUS_IMPINGIT.<br><span class="nota">symbolum <code>caterva_gradi</code> · via <a href="../lib/caterva.c"><code>lib/caterva.c</code></a></span></div></li>
+</ol>
+
 <h2 id="cellae">cellae</h2>
 <p class="nota"><a href="../include/cellae.h"><code>include/cellae.h</code></a> · <a href="../lib/cellae.interrogationes.stml"><code>lib/cellae.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -2247,19 +2259,7 @@
 <li id="corpora_articuli-3"><span class="status">cur</span>why do two jointed bodies pass through each other?
 <div class="responsum">By default jointed bodies do not collide, so that a gate may overlap its post. Set collidunt to VERUM. If a pair has several joints, one that forbids is enough.<br><span class="nota">symbolum <code>CorporaArticulusMores</code></span></div></li>
 <li id="corpora_articuli-4"><span class="status">cur</span>why does my joint stretch visibly?
-<div class="responsum">The heavier body weighs much more than the lighter one. Up to about 10 to 1 the error stays near 5 mm, at 30 to 1 1.5 cm, at 100 to 1 over 3 cm. Long chains add up. Solve such joints exactly instead: see the next question. Table in lib/corpora.worklog.md.<br><span class="nota">symbolum <code>corpora_articulum_addere</code></span></div></li>
-<li id="corpora_articuli-5"><span class="status">quomodo</span>how do I hang something heavy on a long chain, or build a shelf or bridge that does not sag?
-<div class="responsum">Call corpora_articulos_exactos_parare once, then corpora_articulum_exacte_solvere(mundus, articulus, VERUM) for every joint of the chain. A 20-link chain with a load of 100 links then stays within its length (it stretched 48 percent before), a welded shelf of eight boxes sags under 1 mm (67 cm before). A falling chain costs two to five times more, a resting one nothing. A motor, spring or limit on an exact joint feels the whole weight behind it; a chain with a limit in every hinge still goes past them under heavy load. To see it: bin/corpora_specimen -scaena catenae -oculus 0 8 23 -gradus 400 -series build/chain.<br><span class="nota">symbolum <code>corpora_articulum_exacte_solvere</code> <code>corpora_articulos_exactos_parare</code> · via <a href="../probationes/probatio_corpora_exacti.c"><code>probationes/probatio_corpora_exacti.c</code></a></span></div></li>
-<li id="corpora_articuli-6"><span class="status">cur</span>why are some of my exact joints counted in omissi?
-<div class="responsum">Too many joints meet in one body, or every body is tied to far ones, so the shared system no longer fits its fixed memory. That group is solved the ordinary way for the step. Thirteen joints on one body still fit, fourteen do not.<br><span class="nota">symbolum <code>CorporaArticulorumNumeri</code></span></div></li>
-<li id="corpora_articuli-7"><span class="status">quomodo</span>how do I limit a gate, close a door by itself, or drive a lift or a wheel?
-<div class="responsum">Fill a CorporaArticulusRegimen (all zero is a free joint) and call corpora_articulum_regere, at any time between steps. Limits: cum_finibus, imum, summum. Self-closing door: frequentia 0.4, tarditas 1, petitum 0. Wheel or lift: velocitas and vis_impulsoris. Rope: INTERVALLUM with imum 0 and summum its length. Lantern: GLOBUS with cum_axe and conus. To see them: bin/corpora_specimen -scaena regimen -oculus 0.35 0.25 17 -series build/regimen.<br><span class="nota">symbolum <code>corpora_articulum_regere</code> <code>CorporaArticulusRegimen</code> · via <a href="../tools/corpora_specimen.c"><code>tools/corpora_specimen.c</code></a></span></div></li>
-<li id="corpora_articuli-8"><span class="status">cur</span>why does my gate swing for ever and never sleep?
-<div class="responsum">Joints have no friction of their own. Give a hinge or slider a motor with velocitas 0 and a small vis_impulsoris: that is friction. On a ball joint vis_impulsoris is friction too, with velocitas left at 0; a 400 g lantern sleeps after 2.5 seconds with 0.05 N m.<br><span class="nota">symbolum <code>CorporaArticulusRegimen</code></span></div></li>
-<li id="corpora_articuli-9"><span class="status">cur</span>why did a limit, spring or motor break my joint?
-<div class="responsum">Their force counts: the joint breaks by the vector sum of everything it does in a step. On a hinge or ball they add torque (momentum_maximum), on a slider or distance force (vis_maxima). A gate slammed into its limit gives a large torque for one step.<br><span class="nota">symbolum <code>corpora_rupturae</code></span></div></li>
-<li id="corpora_articuli-10"><span class="status">cur</span>why does my motor shake, or not lift, a heavy load through a light axle?
-<div class="responsum">The joints between the light axle and the load give way. Mark all of them exact, also the one with the motor: a 1 kg axle then turns 100 kg on a 1 m arm at the asked speed from 1200 N m. Or put the motor between the world and the load itself.<br><span class="nota">symbolum <code>corpora_articulum_exacte_solvere</code> · via <a href="../probationes/probatio_corpora_exacti.c"><code>probationes/probatio_corpora_exacti.c</code></a></span></div></li>
+<div class="responsum">The heavier body weighs much more than the lighter one. Up to about 10 to 1 the error stays near 5 mm, at 30 to 1 1.5 cm, at 100 to 1 over 3 cm. Table in lib/corpora.worklog.md.<br><span class="nota">symbolum <code>corpora_articulum_addere</code></span></div></li>
 </ol>
 
 <h2 id="corpora_clivus">corpora_clivus</h2>
@@ -2343,6 +2343,13 @@
 <div class="responsum">Fill a CorporaVis with corpora_vis_ordinaria and call corpora_vim_effundere between two steps. Bodies are pushed at the point nearest the blast, so they also spin.<br><span class="nota">symbolum <code>corpora_vis_ordinaria</code> <code>corpora_vim_effundere</code></span></div></li>
 <li id="corpora_vis-2"><span class="status">possumne</span>do walls protect from an explosion?
 <div class="responsum">Yes. One line goes from the blast to each thing; a CORPORA_FIXUM body or the ground in between stops it. Crates and doors that move do not.<br><span class="nota">symbolum <code>corpora_linea_patet</code> <code>CORPORA_FIXUM</code></span></div></li>
+</ol>
+
+<h2 id="corvi">corvi</h2>
+<p class="nota"><a href="../include/corvi.h"><code>include/corvi.h</code></a> · <a href="../lib/corvi.interrogationes.stml"><code>lib/corvi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="corvi-1"><span class="status">quomodo</span>how do I make birds circle over a place so it can be found from far away?
+<div class="responsum">corvi_incipere takes a seed, the settings and a CorviSedes: the middle, the open direction, the height above which they circle, and the perches. corvi_gradi moves the flock; corvi_picturam_locare draws each bird. Distant birds are drawn larger (corvi_scala), and their material is marked ubique, so neither the edge of the near terrain nor the depth of field hides them.<br><span class="nota">symbolum <code>corvi_incipere</code> <code>corvi_gradi</code> <code>corvi_picturam_locare</code> · via <a href="../probationes/probatio_corvi.c"><code>probationes/probatio_corvi.c</code></a></span></div></li>
 </ol>
 
 <h2 id="credentialia">credentialia</h2>
@@ -3384,7 +3391,9 @@
 <div class="responsum">Yes to all three. It accepts a full 40-hex sha, HEAD (or CAPUT), a name under refs/ (loose or in packed-refs), a bare name tried as refs/heads/X and then refs/tags/X, and finally a short sha of 4 to 39 hex digits, which must match exactly one object across loose objects and packs (refs win over a prefix that looks like hex). A ~N suffix walks N first parents, peeling tags. Not supported: ^, ranges, @{...}. Input of 250 characters or more is refused. Note the header comment in include/git.h still says short shas are not supported; the code does resolve them.<br><span class="nota">symbolum <code>git_ref_resolvere</code> · via <a href="../lib/git.c"><code>lib/git.c</code></a> <a href="../lib/git.worklog.md"><code>lib/git.worklog.md</code></a></span></div></li>
 <li id="git-3"><span class="status">quomodo</span>how do I list which paths changed between two commits?
 <div class="responsum">Read each commit with git_commissum_legere(repo, sha, piscina) and check successus; its arbor field is the tree sha. Pass the two tree shas (as C strings) to git_arbores_differre(repo, vetus, novum, piscina). It returns a Xar of GitViaMutata sorted by path, each with genus MUTATA, ADDITA or REMOTA and the old and new blob shas, or NIHIL if a tree could not be read. Unchanged subtrees are skipped by comparing shas, so no file content is read. A path that changed from file to directory (or back) appears as one REMOTA plus one ADDITA. To test only one path, git_sha_per_viam gives the entry sha at a commit without reading the content.<br><span class="nota">symbolum <code>git_commissum_legere</code> <code>git_arbores_differre</code> <code>GitViaMutata</code> <code>GitCommissum</code> · via <a href="../include/git.h"><code>include/git.h</code></a></span></div></li>
-<li id="git-4"><span class="status">possumne</span>can I read the staging index, like git ls-files -s?
+<li id="git-4"><span class="status">possumne</span>does it work in a clone with borrowed objects, and how do I tell a missing path from a missing object?
+<div class="responsum">Yes. git_aperire reads objects/info/alternates, so a clone made with git clone --shared or --reference works, also when the lender borrows in turn. The lookup functions return FALSUM both when the path is not in the commit and when an object could not be read. To tell the two apart, look at repo-&gt;deficit afterwards: it is VERUM if any object asked for since git_aperire was absent or corrupt, and repo-&gt;sha_deficiens names the first one. The flag is never cleared. Quoted lines in the alternates file are not understood; objects from there count as missing.<br><span class="nota">symbolum <code>GitRepositorium</code> <code>git_massam_per_viam</code> <code>git_sha_per_viam</code> · via <a href="../include/git.h"><code>include/git.h</code></a> <a href="../lib/git.worklog.md"><code>lib/git.worklog.md</code></a></span></div></li>
+<li id="git-5"><span class="status">possumne</span>can I read the staging index, like git ls-files -s?
 <div class="responsum">Yes, git_indicem_legere(repo, piscina) returns a Xar of GitIndexIntroitus in index order (path, mode, stage 0 to 3, size, mtime in nanoseconds, sha). A missing index gives an empty Xar. Index versions 2 and 3 are read (3 covers entries added with git add -N); version 4 is refused with NIHIL, as are a bad signature, truncated entries or a wrong SHA-1 trailer. In a worktree the index read is that worktree's own.<br><span class="nota">symbolum <code>git_indicem_legere</code> <code>GitIndexIntroitus</code> · via <a href="../include/git.h"><code>include/git.h</code></a></span></div></li>
 </ol>
 
@@ -3523,6 +3532,24 @@
 <div class="responsum">Yes, where it now lies: its box and the free cells around it follow. It can still be lit and blown up.<br><span class="nota">symbolum <code>HarenaDolium</code> <code>harena_dolia_gradi</code></span></div></li>
 </ol>
 
+<h2 id="harena_fauces">harena_fauces</h2>
+<p class="nota"><a href="../include/harena_fauces.h"><code>include/harena_fauces.h</code></a> · <a href="../lib/harena_fauces.interrogationes.stml"><code>lib/harena_fauces.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_fauces-1"><span class="status">quomodo</span>how does a player on a dungeon floor become a hole?
+<div class="responsum">Set HarenaDescensusMores.fauces to the settings, peculium.res[PECULIUM_FAUCES] to the uses per floor and player, and petunt[k] from the button in every step. harena_descensus calls harena_fauces_ante and harena_fauces_post around the step of the floor. To try it: bin/harena -hypogeum -fauces 9, then H or a press on the left stick.<br><span class="nota">symbolum <code>harena_fauces_ante</code> <code>harena_fauces_post</code> <code>HarenaFauces</code> · via <a href="../tools/harena.c"><code>tools/harena.c</code></a></span></div></li>
+<li id="harena_fauces-2"><span class="status">cur</span>why does the hole refuse to open or stop at a place on the floor?
+<div class="responsum">Its circle never touches a wall, a tall thing, a gap or stairs, and it never enters a shrine or a camp, so nothing sacred can be swallowed and the player can always climb out where it is. It shrinks to pass a doorway. A refusal costs no use; negatum tells it.<br><span class="nota">symbolum <code>harena_fauces_licet</code></span></div></li>
+<li id="harena_fauces-3"><span class="status">quid</span>what happens when the second player asks while the first is a hole?
+<div class="responsum">Nothing: one hole per world. The request is refused, no use is taken, and it works again once the first hole has closed.<br><span class="nota">symbolum <code>harena_fauces_lusor</code></span></div></li>
+</ol>
+
+<h2 id="harena_fauces_pictura">harena_fauces_pictura</h2>
+<p class="nota"><a href="../include/harena_fauces_pictura.h"><code>include/harena_fauces_pictura.h</code></a> · <a href="../lib/harena_fauces_pictura.interrogationes.stml"><code>lib/harena_fauces_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_fauces_pictura-1"><span class="status">quomodo</span>how is the player who became a hole drawn on a dungeon floor?
+<div class="responsum">After each step harena_fauces_picturam_gradui hides that player and keeps the last two places; in each frame harena_fauces_picturam_ponere opens the floor between them and harena_fauces_locare draws the shaft. harena_descensus_pictura does all three.<br><span class="nota">symbolum <code>harena_fauces_picturam_gradui</code> <code>harena_fauces_picturam_ponere</code> <code>harena_fauces_locare</code></span></div></li>
+</ol>
+
 <h2 id="harena_fenestra">harena_fenestra</h2>
 <p class="nota"><a href="../include/harena_fenestra.h"><code>include/harena_fenestra.h</code></a> · <a href="../lib/harena_fenestra.interrogationes.stml"><code>lib/harena_fenestra.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -3619,7 +3646,7 @@
 <ol class="quaestiones">
 <li id="harena_vorago-1"><span class="status">quomodo</span>how do I play a floor where the player is a hole?
 <div class="responsum">Start with harena_vorago_incipere, call harena_vorago_gradi once per step with the wishes of the players (x and z move the hole; in the last room they move the players again, see harena_vorago_persona), and when harena_vorago_peractum is true, go on to the next floor. Free it with harena_vorago_dimittere.<br><span class="nota">symbolum <code>harena_vorago_incipere</code> · via <a href="../lib/harena_vorago.c"><code>lib/harena_vorago.c</code></a></span></div></li>
-<li id="harena_vorago-2"><span class="status">quando</span>which dungeon floors are hole floors?
+<li id="harena_vorago-2"><span class="status">quid</span>which dungeon floors are hole floors?
 <div class="responsum">Floor 4 and then every so many floors (setting harena.vorago.per), but never a floor with the golem boss.<br><span class="nota">symbolum <code>harena_vorago_solum_est</code> · via <a href="../lib/harena_vorago.c"><code>lib/harena_vorago.c</code></a></span></div></li>
 </ol>
 
@@ -8052,6 +8079,13 @@
 <div class="responsum">Create the registry with registrum_tractatoris_creare(piscina, intern); both are required (NIHIL otherwise) and the names are interned in that InternamentumChorda. Register with registrum_tractatoris_registrare(reg, genus_entitatis, genus_nuntii, functio), e.g. (Page, open). A handler is a FunctioTractandi: it takes a ContextusTractandi (the receiving entity, the message, the repository, the cursus for sending more messages, a scratch piscina, and datum_custom) and returns VERUM when it handled the message. Look a handler up with registrum_tractatoris_invenire_literis, or with registrum_tractatoris_invenire when you already hold interned chorda pointers. Registering the same pair again replaces the handler.<br><span class="nota">symbolum <code>registrum_tractatoris_creare</code> <code>registrum_tractatoris_registrare</code> <code>registrum_tractatoris_invenire_literis</code> <code>FunctioTractandi</code> <code>ContextusTractandi</code> · via <a href="../include/tractator.h"><code>include/tractator.h</code></a> <a href="../probationes/probatio_tractator.c"><code>probationes/probatio_tractator.c</code></a></span></div></li>
 <li id="tractator-2"><span class="status">quid</span>what happens when no handler matches a message?
 <div class="responsum">invenire first looks for the exact (entity kind, message kind) pair, then for the fallback set with registrum_tractatoris_ponere_fallback for that entity kind, then returns NIHIL. Because registrum_tractatoris_habet just calls invenire, it also answers VERUM when only a fallback exists. registrum_tractatoris_numerus counts specific handlers only, not fallbacks.<br><span class="nota">symbolum <code>registrum_tractatoris_ponere_fallback</code> <code>registrum_tractatoris_invenire</code> <code>registrum_tractatoris_habet</code> <code>registrum_tractatoris_numerus</code> · via <a href="../lib/tractator.c"><code>lib/tractator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="turres">turres</h2>
+<p class="nota"><a href="../include/turres.h"><code>include/turres.h</code></a> · <a href="../lib/turres.interrogationes.stml"><code>lib/turres.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="turres-1"><span class="status">quomodo</span>how do I add a new kind of tower?
+<div class="responsum">Add a name to TurrisGenus and a row in turres_mores_ordinarii: what its throw does (the numbers of iactus.h), how often it shoots and how high its muzzle is. The rules in turres_gradi stay as they are; only a picture has to be drawn for it.<br><span class="nota">symbolum <code>turres_mores_ordinarii</code> · via <a href="../lib/turres.c"><code>lib/turres.c</code></a></span></div></li>
 </ol>
 
 <h2 id="umbratores_conditi">umbratores_conditi</h2>

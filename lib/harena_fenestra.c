@@ -6,9 +6,6 @@
 #include "moderamen.h"
 #include <string.h>
 
-#define PICTIONES_MAXIMAE  4096u
-#define LOCATAE_MAXIMAE    2048u
-
 hic_manens constans Ligamen LIGAMINA[] = {
     { HARENA_ACTIO_DEXTRORSUM, LIGAMEN_CLAVIS, CLAVIS_DEXTER },
     { HARENA_ACTIO_DEXTRORSUM, LIGAMEN_RUNA, 'd' },
@@ -64,6 +61,9 @@ hic_manens constans Ligamen LIGAMINA[] = {
     { HARENA_ACTIO_ARBOR, LIGAMEN_RUNA, 'u' },
     { HARENA_ACTIO_ARBOR, LIGAMEN_BULLA,
       MODERAMEN_BULLA_BACULUS_DEXTER },
+    { HARENA_ACTIO_FAUCES, LIGAMEN_RUNA, 'h' },
+    { HARENA_ACTIO_FAUCES, LIGAMEN_BULLA,
+      MODERAMEN_BULLA_BACULUS_SINISTER },
     { HARENA_ACTIO_EXI, LIGAMEN_RUNA, 'q' }
 };
 
@@ -99,8 +99,8 @@ harena_fenestra_aperire (
     configuratio.vexilla   = occulta ? FENESTRA_OCCULTA
         : (FENESTRA_ORDINARIA | FENESTRA_CENTRATA);
     optiones.pictrix.umbratorum_sedes  = PROSCAENII_UMBRATORES;
-    optiones.pictiones                 = PICTIONES_MAXIMAE;
-    optiones.locatae                   = LOCATAE_MAXIMAE;
+    optiones.pictiones                 = HARENA_FENESTRA_PICTIONES;
+    optiones.locatae                   = HARENA_FENESTRA_LOCATAE;
     si (occulta)
     {
         optiones.pictrix.latitudo = latitudo;

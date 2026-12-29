@@ -44,9 +44,9 @@ _virga (
     }
     d = _v(d.x / l, d.y / l, d.z / l);
     /* u, w: axes transversi; ab axe minime parallelo */
-    u  = d.y * d.y < 0.8f ? _v(-d.z, 0.0f, d.x) : _v(0.0f, d.z, -d.y);
-    m  = (f32)sqrt((f64)(u.x * u.x + u.y * u.y + u.z * u.z));
-    u  = _v(u.x / m, u.y / m, u.z / m);
+    u = d.y * d.y < 0.8f ? _v(-d.z, 0.0f, d.x) : _v(0.0f, d.z, -d.y);
+    m = (f32)sqrt((f64)(u.x * u.x + u.y * u.y + u.z * u.z));
+    u = _v(u.x / m, u.y / m, u.z / m);
     w = _v(d.y * u.z - d.z * u.y, d.z * u.x - d.x * u.z, d.x * u.y
         - d.y * u.x);
     per (k = ZEPHYRUM; k < latera; k++)
@@ -58,9 +58,11 @@ _virga (
         {
             f32 angulus = (f32)(k + (j == I || j == II ? I : ZEPHYRUM))
                 * 2.0f * PI / (f32)latera;
-            f32 r = j < II ? ra : rb;
-            f32 c = (f32)cos((f64)angulus) * r;
-            f32 s = (f32)sin((f64)angulus) * r;
+                           f32 r = j < II ? ra : rb;
+                           f32 c =
+                               (f32)cos((f64)angulus) * r;
+                           f32 s =
+                               (f32)sin((f64)angulus) * r;
             StereometriaVector o = j < II ? a : b;
 
             p[j] = _v(o.x + u.x * c + w.x * s, o.y + u.y * c + w.y * s,
@@ -108,9 +110,9 @@ partes_crystallos (
                        f32 d = k ? 0.26f : 0.0f;
                        f32 h = k ? 0.4f + sors_f32(&f->sors) * 0.4f
                            : 1.15f;
-                       f32 r     = k ? 0.1f : 0.17f;
-                       f32 casura = k ? 0.45f : 0.08f;
-        StereometriaVector a = _v(c * d, -0.1f, s * d);
+                       f32 r       = k ? 0.1f : 0.17f;
+                       f32 casura  = k ? 0.45f : 0.08f;
+        StereometriaVector a       = _v(c * d, -0.1f, s * d);
         StereometriaVector b = _v(c * (d + casura * h * 0.8f), h * 0.8f,
             s * (d + casura * h * 0.8f));
         StereometriaVector t = _v(c * (d + casura * h), h, s * (d
@@ -125,8 +127,8 @@ vacuum
 partes_ossa (
     PartesFaber* f)
 {
-    PartesColor os = partes_color(f, 214.0f, 204.0f, 180.0f, 0.08f);
-    PartesColor umbra = partes_color(f, 44.0f, 38.0f, 42.0f, 0.02f);
+    PartesColor os     = partes_color(f, 214.0f, 204.0f, 180.0f, 0.08f);
+    PartesColor umbra  = partes_color(f, 44.0f, 38.0f, 42.0f, 0.02f);
             i32 k;
             i32 j;
 

@@ -291,6 +291,19 @@ harena_hypogeum_dolia_accendere (
                        f32  z,
                        f32  radius);
 
+/* dolium @index in fauces cadit (harena_fauces.h), aut in @situs redit,
+ * aut devoratum sine vi abest */
+vacuum
+harena_hypogeum_dolium_demittere (
+    HarenaHypogeum* h,
+               i32  index);
+
+b32
+harena_hypogeum_dolium_reponere (
+           HarenaHypogeum* h,
+                      i32  index,
+    constans CorporaSitus* situs);
+
 /* cubiculum ad locum mundi, muris @margo ablatis; NULLUM licet */
 s32
 harena_hypogeum_cubiculum (

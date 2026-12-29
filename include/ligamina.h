@@ -93,6 +93,14 @@ vacuum
 ligamina_liberare (
     Ligamina* l);
 
+/* bulla moderaminis @actionis fortasse alibi pressa est et adhuc
+ * tenetur: donec soluta videatur ictus non fit. Clavis tenta hoc non
+ * eget: iteratio eius numquam ictus est */
+vacuum
+ligamina_bullam_tacere (
+    Ligamina* l,
+         i32  actio);
+
 b32
 ligamina_tenta (
     constans Ligamina* l,

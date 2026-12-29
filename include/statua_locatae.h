@@ -116,6 +116,15 @@ statua_locatae_parare (
     constans StatuaLocatae* l,
              StatuaPictrix* sp);
 
+/* Locationibus sine sphaeris sphaeras a pictrice servatas dare, ut
+ * partes extra visum (oculi et solis) praetereantur: pictura eadem,
+ * minus laboris. Post statua_locatae_parare. Positura quaevis licet
+ * (sphaera cum nodo suo it) */
+vacuum
+statua_locatae_sphaeras_supplere (
+    StatuaLocatae* l,
+    StatuaPictrix* sp);
+
 /* Indicem per viam lucis pingere, umbris inclusis: argumenta et
  * redditus ut statua_pictrix_scaenam_pingere */
 b32

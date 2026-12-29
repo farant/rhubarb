@@ -173,6 +173,24 @@ _est_binaria (
                (memoriae_index)textus.mensura) != NIHIL;
 }
 
+/* obiectum quod deest latus vacuum simularet (plagula tota ADDITA):
+ * VERUM et querela, si lectio ulla defecit */
+interior b32
+_obiectum_deest (
+    constans GitRepositorium* repositorium);
+
+interior b32
+_obiectum_deest (
+    constans GitRepositorium* repositorium)
+{
+    si (repositorium->deficit)
+    {
+        fprintf(stderr, "differre: obiectum git deest aut corruptum"
+            " est: %s\n", repositorium->sha_deficiens);
+    }
+    redde repositorium->deficit;
+}
+
 /* --------------------------------------------------
  * modus -historia: symbolum per commissa sequi
  * -------------------------------------------------- */
@@ -512,6 +530,10 @@ principale (
             habet_currens = git_sha_per_viam(repositorium,
                 sha_currentis, via_a, piscina,
                 sha_massae_currentis, &est_arbor) && !est_arbor;
+            si (_obiectum_deest(repositorium))
+            {
+                redde II;
+            }
         }
         si (!_historia_latus_legere(repositorium,
             habet_currens ? sha_massae_currentis : NIHIL, via_b,
@@ -581,6 +603,10 @@ principale (
                 habet_parens = git_sha_per_viam(repositorium,
                     sha_parentis, via_a, piscina,
                     sha_massae_parentis, &est_arbor) && !est_arbor;
+                si (_obiectum_deest(repositorium))
+                {
+                    redde II;
+                }
             }
             plagula_mutata = habet_currens != habet_parens
                 || (habet_currens
@@ -739,6 +765,11 @@ principale (
             b32 binaria = _est_binaria(textus_vetus)
                 || _est_binaria(textus_novus);
 
+            si (_obiectum_deest(repositorium))
+            {
+                redde II;
+            }
+
             si (_via_est_c(m->via) && !binaria)
             {
                 SilvaDifferreLatus  la;
@@ -876,6 +907,10 @@ principale (
         {
             textus_novum.datum    = NIHIL;
             textus_novum.mensura  = 0;
+        }
+        si (_obiectum_deest(repositorium))
+        {
+            redde II;
         }
         si (   !silva_differre_latus_ex_textu(piscina, intern,
                 textus_vetus, via_a, &a)

@@ -36,6 +36,7 @@ _implere (
     p->peculium.res[PECULIUM_PINNA]       = III;
     p->peculium.res[PECULIUM_CALCEI]      = II;
     p->peculium.res[PECULIUM_ASSECLA]     = IV;
+    p->peculium.res[PECULIUM_FAUCES]      = II;
     p->peculium.formae[I]                 = ASSECLA_SPINA;
     p->peculium.formae[III]               = ASSECLA_FLOS;
     (vacuum)artes_mutare(&p->artes, ZEPHYRUM, IACTUS_FRIGIDA);
@@ -356,6 +357,9 @@ _sectio_artes_ignotae (
         s = possessiones_aperire(via, c->piscina, &lecta, &status);
         CREDO_NECESSE(s != NIHIL);
         CREDO_VERUM(possessiones_artes_ignotae(s));
+        /* aedificatio quae cetera nomina nescit ea non delevit */
+        CREDO_AEQUALIS_S32(lecta.peculium.res[PECULIUM_FAUCES],
+            (s32)II);
         CREDO_AEQUALIS_I32(_exemplaria(c), k + I);
         lecta.peculium.nummi = (s32)(M + k);
         CREDO_VERUM(possessiones_servare(s, &lecta, (s64)(II * MM)));

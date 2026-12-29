@@ -3,12 +3,14 @@
 #include "harena_merces.h"
 #include "constitutio_mores.h"
 #include "hypogeum_castra.h"
+#include "sors.h"
 #include <math.h>
 #include <stddef.h>
 #include <string.h>
 
 #define PROPE_MERCEM   1.5f
 #define NUNTIUS        2.5f        /* secundae */
+#define SERIES_FAUCIUM 0xFA0CE5ULL
 
 #define REI(series, res)                                             \
     (offsetof(HarenaMercesMores, peculium.series)                    \
@@ -64,6 +66,9 @@ hic_manens constans ConstitutioMos MORES[] = {
       REI(pretium, PECULIUM_FLOS), "0", "999", "1",
       "Bloomling (pet upgrade):"
       " price in acorns" },
+    { "merces.pretium.fauces", CONSTITUTIO_NUMERUS,
+      REI(pretium, PECULIUM_FAUCES), "0", "999", "1",
+      "Hungry hole: price in acorns" },
     { "merces.pretium.remedium", CONSTITUTIO_NUMERUS,
       REI(pretium, PECULIUM_REMEDIUM), "0", "999", "1",
       "Berry: price in acorns" },
@@ -94,6 +99,12 @@ hic_manens constans ConstitutioMos MORES[] = {
       REI(maxima, PECULIUM_FLOS), "0", "12", "1",
       "Bloomling (pet upgrade):"
       " most you can own (0: never sold)" },
+    { "merces.maxima.fauces", CONSTITUTIO_NUMERUS,
+      REI(maxima, PECULIUM_FAUCES), "0", "5", "1",
+      "Hungry hole: most you can own (0: never sold or found)" },
+    { "merces.fauces.domini", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMercesMores, faucium), "0", "100", "5",
+      "Hungry hole: how many beaten bosses of 100 leave one" },
     { "merces.maxima.remedium", CONSTITUTIO_NUMERUS,
       REI(maxima, PECULIUM_REMEDIUM), "0", "1", "1",
       "Berry: 1 sold, 0 never" },
@@ -124,6 +135,9 @@ hic_manens constans ConstitutioMos MORES[] = {
       REI(pondus, PECULIUM_FLOS), "0", "20", "1",
       "Bloomling (pet upgrade):"
       " how often merchants have it" },
+    { "merces.pondus.fauces", CONSTITUTIO_NUMERUS,
+      REI(pondus, PECULIUM_FAUCES), "0", "20", "1",
+      "Hungry hole: how often merchants have it" },
     { "merces.pondus.remedium", CONSTITUTIO_NUMERUS,
       REI(pondus, PECULIUM_REMEDIUM), "0", "20", "1",
       "Berry: how often merchants have it" },
@@ -185,6 +199,7 @@ harena_merces_mores_ordinarii (vacuum)
     m.asseclae  = asseclae_mores_ordinarii();
     m.castra    = LX;
     m.gigantis  = XX;
+    m.faucium   = X;
     redde m;
 }
 
@@ -317,6 +332,31 @@ _laesus (
     redde laesus;
 }
 
+/* dominus victus: ex semine et solo, ergo idem ludus idem invenit */
+interior vacuum
+_fauces_invenire (
+                  HarenaMerces* m,
+    constans HarenaMercesMores* mores)
+{
+    Sors basis;
+    Sors sors;
+
+    sors_seminare(&basis, m->semen, SERIES_FAUCIUM);
+    sors = sors_derivare(&basis, (i64)(i32)m->profunditas);
+    si (   (s32)sors_intra(&sors, C) >= mores->faucium
+        || !peculium_invenire(&m->peculium, &mores->peculium,
+            PECULIUM_FAUCES))
+    {
+        redde;
+    }
+    m->res            = PECULIUM_FAUCES;
+    m->emptio         = PECULIUM_EMPTUM;
+    m->sanus          = FALSUM;
+    m->amissi         = ZEPHYRUM;
+    m->nuntii_tempus  = 2.0f * NUNTIUS;
+    m->emit           = VERUM;
+}
+
 interior vacuum
 _emere (
                   HarenaMerces* m,
@@ -428,6 +468,7 @@ harena_merces_post (
         i32 k;
 
         merces->gigas = VERUM;
+        _fauces_invenire(merces, mores);
         per (k = ZEPHYRUM; k < h->gigantes.numerus; k++)
         {
             constans PugnaCreatura* g = &pugna->creaturae[

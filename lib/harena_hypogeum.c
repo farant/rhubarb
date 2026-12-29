@@ -2307,6 +2307,28 @@ harena_hypogeum_dolia_dare (
 }
 
 vacuum
+harena_hypogeum_dolium_demittere (
+    HarenaHypogeum* h,
+               i32  index)
+{
+    harena_dolia_demittere(h->corpora_doliorum, h->dolia, index);
+    _capsam_tollere(h, h->dolia[index].capsa);
+}
+
+b32
+harena_hypogeum_dolium_reponere (
+           HarenaHypogeum* h,
+                      i32  index,
+    constans CorporaSitus* situs)
+{
+    b32 bene = harena_dolia_reponere(h->corpora_doliorum, h->dolia,
+        index, h->capsae, situs);
+
+    _cellas_circa(h, h->dolia[index].x, h->dolia[index].z);
+    redde bene;
+}
+
+vacuum
 harena_hypogeum_dolia_accendere (
             HarenaHypogeum* h,
                      Pugna* pugna,

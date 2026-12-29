@@ -165,3 +165,89 @@ How the cause was found: no tool prints why a parse fails here
 ERROR nodes' tokens: `typedef` came from a file whose line numbers
 did not fit include/latina.h. A parse failure line that named the
 first error's file and line would have saved the probe.
+
+## 2026-12-26 - M6 2b.1: the child loads its program's closure
+
+`interpretare -cursus <via>` without `-plagulae` used to lower the
+program alone; the first call into a house library was a trap
+(`decipula vocata: piscina_generare_dynamicum`). Now the child reads
+the program's text and, if it has a quoted include, asks
+bibliothecae for the closure (`bibliothecae_ex_textu`, so the
+program may live outside the tree) and lowers those files after the
+program (`_clausuram_programmatis_demittere`).
+
+- A program with no quoted include does not start the resolver:
+  the 20 libc-only programs of the comparison list pay nothing.
+- A closure that cannot be derived (header not found, vendor source,
+  `.m` only, source over the size limit) refuses the program: line
+  `ONUS RECUSATUM (<causa>)`, child exit 45, and the summary line
+  has a new count `onera recusata` (before `nexus fracti`, so texts
+  that match the tail of the line still match). Chosen with Fran:
+  refuse by name now; the lenient skip-and-name mode that `cursor`
+  uses is a question for the sweep task.
+- `-plagulae a,b` is unchanged and still wins (file-name substrings
+  of lib/, no resolver).
+
+Measured before the change, with `-plagulae` naming each closure
+by hand: on the Mac probatio_piscina, chorda, stml and aedilis pass
+this way in under a second each, xar in 29 s, filum stops at
+`flock`; on Windows a script calling piscina and chorda passed in
+342 ms. So whole credo suites already run through this tool on the
+Mac; the closure of probatio_piscina is seven files (piscina, credo,
+chorda, memoria_processus_posix, chorda_aedificator, filum,
+lectiones), which is why no credo suite can run on Windows before
+`windows.h` is declared.
+
+Consequence: on the Mac and Ubuntu `interpretare -cursus` on a
+house suite now runs it. The II.9 table for the Mac (596 traps at
+the first library call) describes the tool before this change.
+
+## 2026-12-26 - M6 2b.2: `-sistentia`, and a library file that will not lower
+
+`interpretare -sistentia <via>` lowers the program and its closure,
+runs nothing, and prints every `sistere` instruction in the lowered
+world: `[sistere] <file> <function>: <cause>`, then
+`<via> SISTENTIA <n> in <m> plagulis`. Why it exists: lowering does
+not refuse an undeclared identifier, an access into an incomplete
+structure or a form it does not support; it plants a halt that fires
+only when that line is reached. A file can "load" and be full of
+them. This is the instrument that says whether a library body is
+really ready on a host. A file that includes a header the host lacks
+shows up as one `caput <x.h> in hospite ... abest` per function.
+
+No line numbers: the instruction's `origo` points into the parse
+tree, and the trees are destroyed after lowering. A first version
+that walked `origo` crashed on Windows (exit 139) and happened not
+to on the Mac, where the test world had no halts.
+
+Also: a closure member that fails to lower now refuses the program
+(`ONUS RECUSATUM (bibliotheca demitti nequit: lib/x.c)`). Before, the
+file was skipped without a word and its functions were traps later.
+No automated test: the resolver only knows the repository's own
+roots, so a fixture library that fails to parse cannot be reached.
+Checked by hand with a syntax error planted at the end of
+lib/chorda_aedificator.c (refused by name; restored, and its
+timestamp put back so libradix.a is not seen as stale).
+
+Test: probatio_officina_proles "sistentia" (a clean closure gives 0
+in 4 files and runs nothing; a program returning an undeclared
+constant gives 1, naming `main` and the cause).
+
+## 2026-12-26 - M6 2b.4: `-cursus` on Windows sets CREDO_ISOLATIO=intra
+
+credo on Windows has no fork: a test program becomes a guardian that
+relaunches itself with CreateProcessA and job objects. The interpreter
+does not carry those calls and does not need them - the guarded child
+of `-cursus` already isolates each program. So `_cursum_parentis` puts
+`CREDO_ISOLATIO=intra` into the parent's environment (children inherit
+it) unless it is already set. A house test run WITHOUT the variable
+(for example `-infans` by hand) stops in the guardian at
+`GetCurrentProcessId`... no longer: that name now has a built-in, so
+it stops at the next guardian call, `CreateFileMappingA`. That stop
+means "the variable is missing", not "a built-in is missing".
+
+Native stored outputs (tools/windows/probationes.sh, acta/) mix stdout
+and stderr in one file. `-cursus` gives them back separately. A
+comparison against acta/ therefore reports a difference for any test
+that writes to stderr while passing (probatio_xar: one line about its
+segment table). Task 5's capture has to take stdout alone.

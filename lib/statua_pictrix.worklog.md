@@ -1027,6 +1027,36 @@ castle 9.7 -> 6.3. 32 reference pictures identical after each step.
 - What is left is mostly triangle count: trees and boulders. Cheaper
   distant models would help but would change pictures.
 
+## 2026-12-29 — dungeon: off-screen parts, content keys, sort order
+
+- `statua_pictrix_sphaerae` keeps the part spheres of a registered model
+  beside it, so callers that place models without spheres (the dungeon)
+  can have parts outside the view left out:
+  `statua_locatae_sphaeras_supplere` fills them in after
+  `statua_locatae_parare`. A sphere bounds the model AT REST: parts that
+  the shader moves (wind, grass) need a margin of their own.
+- This also ended silent losses. The dungeon allows 4096 drawn pieces a
+  frame, and the busiest effects room passed that on 535 of 600 frames;
+  hearts, ice chunks and mushroom pads were dropped without a word.
+  Leaving off-screen pieces out was NOT enough: the true peak found so
+  far is 4229 (floor 7, seed 3, room of barrels, all upgrades), and the
+  placed models reached 2022 of 2048. An earlier version of this note
+  gave 2573, which was the maximum of one short run. The limits are now
+  16384 pieces and 8192 models (`harena_fenestra.h`), and both the
+  dungeon game and the walker report when one is passed.
+- Content keys hash words instead of bytes: uploading a model is mostly
+  hashing. Keys never leave the process, so their values may change.
+- `_visas_ordinare` replaces `qsort`: digits of the 4 key bytes, bytes
+  equal in all keys skipped. It is stable, `qsort` was not promised to be.
+- Water, fog and depth blur say when they have nothing to do (`vacat`,
+  see `pictrix_ordo.worklog.md`).
+- Looked at and left alone: reading the 16 dungeon models takes about
+  110 ms (JSON 40, animation channels 33, PNG 19). It happens once, at
+  start or behind the black curtain of the first cave.
+- Measuring trap: without `-res` a worktree finds no models and draws
+  simple figures, with one log line each. Check the log before trusting
+  a time.
+
 ## 2026-12-29 - guard for discarding shadow materials
 
 `_pictionem_componere` draws shadow casters without a pixel shader
@@ -1037,3 +1067,25 @@ generated shader text and fails when the number of discards or one of
 the two known conditions changes. The fix is then: exclude the new case
 in `_pictionem_componere`, add a picture check to `_sectio_umbrae`,
 update the expected text.
+
+## 2026-12-29 - collecting parts: work per frame, not per part
+
+`_colligere` computed the view planes (tan, two sqrt), the scale of the
+node matrix (sqrt) and the sphere centre anew for every part, some of
+them twice. Now the planes are one `StatuaCribrum` per frame, the scale
+is once per node and the centre once per part. `qsort` became a byte
+sort; the function is the one from the dungeon thread, word for word.
+
+FIXED on the way: this file had its own `_amplificatio` = longest axis.
+For slanted axes (a turned part under uneven scale) that is LESS than
+the true stretch, so a sphere could be judged outside too early. Both
+the light box and the useless-shadow test (new today) used it. Now
+`statua_amplificatio` from statua_pictura, which is never too small.
+
+Not kept: reusing the walker's painted 2D table while its draw list is
+unchanged. With the cheap pattern fill it adds 3 % on the mini. On the
+Alienware the CPU part falls by about 0.5 ms (11 %), but true time per
+frame (long run minus short run) shows no clear gain: 5.3 against
+5.5 ms, single runs 3.5 to 7.7. The reported GPU time rises with it
+(about 7 to 10 ms), yet the card is no busier: those numbers are spans
+with waiting in them, not work.

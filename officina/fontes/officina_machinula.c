@@ -159,6 +159,22 @@ nomen structura DirectoriumApertum {
     structura DirectoriumApertum* proximum;
 } DirectoriumApertum;
 
+/* inventio aperta (M6 2b.3): ansa FindFirstFileA hospitis quam
+ * machinula dedit. Programma valorem ansae ipsum tenet; FindNextFileA
+ * et FindClose ansam solum in hac catena inventam accipiunt, et
+ * machinula finiens relictas claudit. */
+nomen structura InventioAperta {
+                      vacuum* hospes;      /* NIHIL = nodus liber */
+    structura InventioAperta* proximum;
+} InventioAperta;
+
+/* res Windows notata (M6 2b.6): valor ansae hospitis quam machinula
+ * dedit, aut inscriptio indicis attributorum. 0 = nodus liber */
+nomen structura NodusWindows {
+                       i64 valor;
+    structura NodusWindows* proximum;
+} NodusWindows;
+
 /* M5b II.7b: valor getenv in regionem exscriptus. Valor hospitis
  * EXTRA regionem habitat (sub custodia illegibilis); bloccus per
  * titulum servatur - valor immutatus monstratorem EUNDEM reddit,
@@ -237,7 +253,18 @@ structura Machinula {
      * getenv (catena) et tm localtime (bloccus unus, ut staticum
      * hospitis) */
     AmbitusExscriptus* ambitus;
+    AmbitusExscriptus* nuntii_errorum;   /* strerror (M6 2b.6) */
                vacuum* tempus_locale;
+    /* M6 2b.3: Windows. error_ultimus = valor GetLastError STATIM post
+     * vocationem hospitis captus (machinula ipsa inter duo aedificata
+     * plagulas tangit et valorem hospitis mutaret); inventiones =
+     * ansae FindFirstFileA apertae */
+                i64  error_ultimus;
+     InventioAperta* inventiones;
+    /* M6 2b.6: ansae processuum, fistularum, plagularum, operum quas
+     * programma tenet; indices attributorum parati */
+       NodusWindows* ansae_windows;
+       NodusWindows* indices_windows;
 };
 
 interior FILE*
@@ -2523,39 +2550,22 @@ _aed_localtime (
     redde VERUM;
 }
 
-/* CANALIS LECTIONUM (examen 96, spec canalis-lectionum): scripta
- * sessionis per filum legunt, filum per lib/lectiones.c notat, quae
- * getenv("FABRICA_LECTIONES") legit - antea 'decipula vocata:
- * getenv'. LACUNA NOTA: sub FABRICA_LECTIONES lectiones_notare
- * ulterius currit (open/write + magnitudo(_via_aperta) quam demissio
- * aestimare nequit - 'magnitudo inaestimabilis'); colloquium nondum
- * sub fabrica currit (park in tabulario). */
+/* textus hospitis in regionem per titulum exscriptus: valor immutatus
+ * bloccum EUNDEM reddit (vide AmbitusExscriptus) */
 interior b32
-_aed_getenv (
-       Machinula* m,
-    constans i64* a,
-             s32  n,
-             i64* fr)
+_textum_exscribere (
+             Machinula*  m,
+     AmbitusExscriptus** catena,
+    constans character*  titulus,
+    constans character*  valor,
+    constans character*  nuntius,
+                   i64*  fr)
 {
-    constans character* titulus;
-    constans character* valor;
-     AmbitusExscriptus* nodus;
-             character* bloccus;
-        memoriae_index  longitudo;
+    AmbitusExscriptus* nodus;
+            character* bloccus;
+       memoriae_index  longitudo;
 
-    (vacuum)n;
-    *fr = ZEPHYRUM;
-    si (!_catenam_probare(m, a[ZEPHYRUM]))
-    {
-        redde FALSUM;
-    }
-    titulus  = (constans character*)(memoriae_index)a[ZEPHYRUM];
-    valor    = getenv(titulus);
-    si (valor == NIHIL)
-    {
-        redde VERUM;
-    }
-    per (nodus = m->ambitus; nodus != NIHIL; nodus = nodus->proximum)
+    per (nodus = *catena; nodus != NIHIL; nodus = nodus->proximum)
     {
         si (strcmp(nodus->titulus, titulus) == ZEPHYRUM)
         {
@@ -2584,19 +2594,78 @@ _aed_getenv (
         si (nodus != NIHIL)
         {
             strcpy(nodus->titulus, titulus);
-            nodus->proximum  = m->ambitus;
-            m->ambitus       = nodus;
+            nodus->proximum  = *catena;
+            *catena          = nodus;
         }
     }
     si (nodus == NIHIL || bloccus == NIHIL)
     {
-        _vitium(m, "getenv: memoria exhausta");
+        _vitium(m, nuntius);
         redde FALSUM;
     }
     memcpy(bloccus, valor, longitudo);
     nodus->bloccus  = bloccus;
     *fr             = (i64)(memoriae_index)bloccus;
     redde VERUM;
+}
+
+/* CANALIS LECTIONUM (examen 96, spec canalis-lectionum): scripta
+ * sessionis per filum legunt, filum per lib/lectiones.c notat, quae
+ * getenv("FABRICA_LECTIONES") legit - antea 'decipula vocata:
+ * getenv'. LACUNA NOTA: sub FABRICA_LECTIONES lectiones_notare
+ * ulterius currit (open/write + magnitudo(_via_aperta) quam demissio
+ * aestimare nequit - 'magnitudo inaestimabilis'); colloquium nondum
+ * sub fabrica currit (park in tabulario). */
+interior b32
+_aed_getenv (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    constans character* titulus;
+    constans character* valor;
+
+    (vacuum)n;
+    *fr = ZEPHYRUM;
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
+        redde FALSUM;
+    }
+    titulus  = (constans character*)(memoriae_index)a[ZEPHYRUM];
+    valor    = getenv(titulus);
+    si (valor == NIHIL)
+    {
+        redde VERUM;
+    }
+    redde _textum_exscribere(m, &m->ambitus, titulus, valor,
+        "getenv: memoria exhausta", fr);
+}
+
+/* strerror(numerus): nuntius hospitis exscriptus, unus per numerum
+ * (nuntius prior post vocationem alteram manet). Sessio: licet */
+interior b32
+_aed_strerror (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+                character  titulus[XXXII];
+       constans character* valor;
+                  integer  numerus = (integer)(s64)_canonicum(
+                      a[ZEPHYRUM], MEDULLA_TYPUS_S32);
+
+    (vacuum)n;
+    *fr    = ZEPHYRUM;
+    valor  = strerror(numerus);
+    si (valor == NIHIL)
+    {
+        redde VERUM;
+    }
+    sprintf(titulus, "%d", numerus);
+    redde _textum_exscribere(m, &m->nuntii_errorum, titulus, valor,
+        "strerror: memoria exhausta", fr);
 }
 
 
@@ -2748,6 +2817,7 @@ _aed_closedir (
     redde VERUM;
 }
 #endif /* !_WIN32 */
+
 
 /* nexum IPSUM describit; sessio: licet; X si exstat, A si non (ut
  * lectiones_stat) */
@@ -3813,6 +3883,65 @@ _aed_acos (
     redde VERUM;
 }
 
+/* asin(x) */
+interior b32
+_aed_asin (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = _verbum_de_f64(asin(_f64_de_verbo(a[ZEPHYRUM])));
+    redde VERUM;
+}
+
+/* tan(x) */
+interior b32
+_aed_tan (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = _verbum_de_f64(tan(_f64_de_verbo(a[ZEPHYRUM])));
+    redde VERUM;
+}
+
+/* tanh(x) */
+interior b32
+_aed_tanh (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = _verbum_de_f64(tanh(_f64_de_verbo(a[ZEPHYRUM])));
+    redde VERUM;
+}
+
+/* strspn(textus, signa): longitudo praefixi */
+interior b32
+_aed_strspn (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_catenam_probare(m, a[I]))
+    {
+        redde FALSUM;
+    }
+    *fr = (i64)strspn(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (constans character*)(memoriae_index)a[I]);
+    redde VERUM;
+}
+
 interior b32
 _aed_atan2 (
        Machinula* m,
@@ -4253,6 +4382,2188 @@ _aed_longjmp (
 
 /* inscriptio functionis libc ut monstrator genericus (typus verus
  * per conventionem AAPCS64 a vocante nativo servatur) */
+
+
+/* ==================================================
+ * WINDOWS: PLAGULAE ET VIAE (M6 2b.3)
+ *
+ * Nomina Windows sola (NOMINA_WINDOWS_SOLA). Lineae tabulae in OMNI
+ * hospite stant: probationes monstratorum et recusationes sessionis
+ * communes sunt, ergo sub portis domus currunt. Vocatio hospitis
+ * IPSA sub '#ifdef _WIN32' stat; alibi attacta NOMINE sistit
+ * ('<nomen> in hoc hospite abest'). Nihil aemulatur.
+ *
+ * Formae: WIN32_FIND_DATAA et WIN32_FILE_ATTRIBUTE_DATA per cl
+ * certificatae (auspex_posix.sh) - scriptura DIRECTA per monstratorem
+ * programmatis post probationem magnitudinis TOTIUS.
+ * ================================================== */
+
+#define FORMA_INVENTI_WINDOWS     320  /* WIN32_FIND_DATAA */
+#define FORMA_ATTRIBUTORUM_WINDOWS 36  /* WIN32_FILE_ATTRIBUTE_DATA */
+#define FORMA_TEMPORIS_WINDOWS      8  /* FILETIME */
+#define FORMA_SECURITATIS_WINDOWS  24  /* SECURITY_ATTRIBUTES */
+#define FORMA_MEMORIAE_WINDOWS     72  /* PROCESS_MEMORY_COUNTERS */
+
+#ifdef _WIN32
+nomen character _forma_inventi_certa[
+    (magnitudo(WIN32_FIND_DATAA) == FORMA_INVENTI_WINDOWS) ? I : -I];
+nomen character _forma_attributorum_certa[
+    (magnitudo(WIN32_FILE_ATTRIBUTE_DATA)
+        == FORMA_ATTRIBUTORUM_WINDOWS) ? I : -I];
+nomen character _forma_temporis_certa[
+    (magnitudo(FILETIME) == FORMA_TEMPORIS_WINDOWS) ? I : -I];
+nomen character _forma_securitatis_certa[
+    (magnitudo(SECURITY_ATTRIBUTES) == FORMA_SECURITATIS_WINDOWS)
+        ? I : -I];
+nomen character _forma_memoriae_certa[
+    (magnitudo(PROCESS_MEMORY_COUNTERS) == FORMA_MEMORIAE_WINDOWS)
+        ? I : -I];
+#endif
+
+#ifdef _WIN32
+/* valor GetLastError hospitis in machinulam: STATIM post vocationem
+ * hospitis, ante notas libri lectionum */
+interior vacuum
+_error_retro (
+    Machinula* m)
+{
+    m->error_ultimus = (i64)GetLastError();
+}
+#else
+interior b32
+_hospes_alienus (
+             Machinula* m,
+    constans character* nuntius)
+{
+    _recusare(m, nuntius);
+    redde FALSUM;
+}
+#endif
+
+interior b32
+_scripturae_recusatae (
+             Machinula* m,
+    constans character* nuntius)
+{
+    si (m->recusationes & MACHINULA_RECUSARE_SCRIPTURAS)
+    {
+        _recusare(m, nuntius);
+        redde VERUM;
+    }
+    redde FALSUM;
+}
+
+interior InventioAperta*
+_inventionem_invenire (
+    constans Machinula* m,
+                   i64  ansa)
+{
+    InventioAperta* v;
+
+    si (ansa == ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    per (v = m->inventiones; v != NIHIL; v = v->proximum)
+    {
+        si (   v->hospes                      != NIHIL
+            && (i64)(memoriae_index)v->hospes == ansa)
+        {
+            redde v;
+        }
+    }
+    redde NIHIL;
+}
+
+/* GetLastError: valor SERVATUS (non hospitis praesens). Sessio: licet */
+interior b32
+_aed_error_ultimus (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)a;
+    (vacuum)n;
+    *fr = m->error_ultimus & (i64)0xFFFFFFFF;
+    redde VERUM;
+}
+
+/* Sleep(millisecunda). Sessio: licet */
+interior b32
+_aed_dormire_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    *fr = ZEPHYRUM;
+#ifdef _WIN32
+    (vacuum)m;
+    Sleep((DWORD)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_I32));
+    redde VERUM;
+#else
+    (vacuum)a;
+    redde _hospes_alienus(m, "Sleep in hoc hospite abest");
+#endif
+}
+
+/* _mkdir(via): argumentum UNUM (mkdir POSIX duo legit) */
+interior b32
+_aed_mkdir_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    i64 argumenta[II];
+
+    (vacuum)n;
+    argumenta[ZEPHYRUM]  = a[ZEPHYRUM];
+    argumenta[I]         = (i64)0x1FF;
+    redde _aed_mkdir(m, argumenta, II, fr);
+}
+
+/* _lseek(fossa, offset, origo): 'long' Windows XXXII bitorum est */
+interior b32
+_aed_lseek_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_descriptores_recusati(m, "_lseek in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    errno = ZEPHYRUM;
+    *fr = (i64)(s64)_lseek(
+        (integer)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32),
+        (longus)(s64)_canonicum(a[I], MEDULLA_TYPUS_S32),
+        (integer)(s64)_canonicum(a[II], MEDULLA_TYPUS_S32));
+    _error_retro(m);
+    _errno_retro(m);
+    redde VERUM;
+#else
+    (vacuum)a;
+    (vacuum)fr;
+    redde _hospes_alienus(m, "_lseek in hoc hospite abest");
+#endif
+}
+
+/* _commit(fossa): ut fsync. Sessio: recusatur (scriptura) */
+interior b32
+_aed_commit_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (   _descriptores_recusati(m, "_commit in sessione recusatum")
+        || _scripturae_recusatae(m, "_commit in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    errno = ZEPHYRUM;
+    *fr = (i64)(s64)_commit(
+        (integer)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32));
+    _error_retro(m);
+    _errno_retro(m);
+    redde VERUM;
+#else
+    (vacuum)a;
+    (vacuum)fr;
+    redde _hospes_alienus(m, "_commit in hoc hospite abest");
+#endif
+}
+
+/* _locking(fossa, modus, octeti). Sessio: recusatur (scriptura) */
+interior b32
+_aed_locking_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (   _descriptores_recusati(m, "_locking in sessione recusatum")
+        || _scripturae_recusatae(m, "_locking in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    errno = ZEPHYRUM;
+    *fr = (i64)(s64)_locking(
+        (integer)(s64)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_S32),
+        (integer)(s64)_canonicum(a[I], MEDULLA_TYPUS_S32),
+        (longus)(s64)_canonicum(a[II], MEDULLA_TYPUS_S32));
+    _error_retro(m);
+    _errno_retro(m);
+    redde VERUM;
+#else
+    (vacuum)a;
+    (vacuum)fr;
+    redde _hospes_alienus(m, "_locking in hoc hospite abest");
+#endif
+}
+
+#ifdef _WIN32
+/* exemplar 'via/STELLA' aut 'via\STELLA': directorium enumeratum
+ * notatur (ut opendir); exemplar aliud ut scriptum est */
+interior vacuum
+_inventionem_notare (
+    constans character* exemplar,
+                   b32  inventum)
+{
+         character alveus[1024];
+    memoriae_index longitudo = strlen(exemplar);
+    memoriae_index finis     = longitudo;
+
+    dum (   finis > ZEPHYRUM
+         && exemplar[finis - I] != '/'
+         && exemplar[finis - I] != '\\')
+    {
+        finis--;
+    }
+    si (finis > I && finis <= magnitudo(alveus))
+    {
+        memcpy(alveus, exemplar, finis - I);
+        alveus[finis - I] = '\0';
+        lectiones_notare(inventum ? LECTIO_ENUMERAVIT : LECTIO_ABSENS,
+            alveus);
+        redde;
+    }
+    lectiones_notare(inventum ? LECTIO_ENUMERAVIT : LECTIO_ABSENS,
+        exemplar);
+}
+#endif
+
+/* FindFirstFileA(exemplar, inventum). Sessio: licet (lectio) */
+interior b32
+_aed_invenire_primum (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_memoriam_probare(m, a[I], FORMA_INVENTI_WINDOWS))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    {
+        constans character* exemplar =
+            (constans character*)(memoriae_index)a[ZEPHYRUM];
+            InventioAperta* v;
+                    HANDLE  hospes;
+
+        hospes = FindFirstFileA(exemplar,
+            (WIN32_FIND_DATAA*)(memoriae_index)a[I]);
+        _error_retro(m);
+        si (hospes == INVALID_HANDLE_VALUE)
+        {
+            _inventionem_notare(exemplar, FALSUM);
+            *fr = ~(i64)ZEPHYRUM;
+            redde VERUM;
+        }
+        _inventionem_notare(exemplar, VERUM);
+        per (v = m->inventiones; v != NIHIL && v->hospes != NIHIL;
+            v = v->proximum)
+        {
+        }
+        si (v == NIHIL)
+        {
+            v = piscina_allocare(m->piscina, magnitudo(*v));
+            si (v != NIHIL)
+            {
+                v->proximum     = m->inventiones;
+                m->inventiones  = v;
+            }
+        }
+        si (v == NIHIL)
+        {
+            FindClose(hospes);
+            _vitium(m, "FindFirstFileA: memoria exhausta");
+            redde FALSUM;
+        }
+        v->hospes  = (vacuum*)hospes;
+        *fr        = (i64)(memoriae_index)hospes;
+        redde VERUM;
+    }
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "FindFirstFileA in hoc hospite abest");
+#endif
+}
+
+/* FindNextFileA(ansa, inventum). Sessio: licet */
+interior b32
+_aed_invenire_proximum (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    InventioAperta* v;
+
+    (vacuum)n;
+    si (!_memoriam_probare(m, a[I], FORMA_INVENTI_WINDOWS))
+    {
+        redde FALSUM;
+    }
+    v = _inventionem_invenire(m, a[ZEPHYRUM]);
+    si (v == NIHIL)
+    {
+        _vitium(m, "FindNextFileA: ansa insana");
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)FindNextFileA((HANDLE)v->hospes,
+        (WIN32_FIND_DATAA*)(memoriae_index)a[I]);
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "FindNextFileA in hoc hospite abest");
+#endif
+}
+
+/* FindClose(ansa). Sessio: licet */
+interior b32
+_aed_inventionem_claudere (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    InventioAperta* v = _inventionem_invenire(m, a[ZEPHYRUM]);
+
+    (vacuum)n;
+    si (v == NIHIL)
+    {
+        _vitium(m, "FindClose: ansa insana");
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)FindClose((HANDLE)v->hospes);
+    _error_retro(m);
+    v->hospes = NIHIL;
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "FindClose in hoc hospite abest");
+#endif
+}
+
+/* GetFileAttributesA(via). Sessio: licet; X si exstat, A si non */
+interior b32
+_aed_attributa_legere (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    {
+        constans character* via =
+            (constans character*)(memoriae_index)a[ZEPHYRUM];
+                     DWORD  attributa;
+
+        attributa = GetFileAttributesA(via);
+        _error_retro(m);
+        lectiones_notare((attributa != INVALID_FILE_ATTRIBUTES)
+            ? LECTIO_EXSTAT : LECTIO_ABSENS, via);
+        *fr = (i64)attributa;
+        redde VERUM;
+    }
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "GetFileAttributesA in hoc hospite abest");
+#endif
+}
+
+/* GetFileAttributesExA(via, gradus, sedes): gradus
+ * GetFileExInfoStandard (0) solus - sedes eius
+ * WIN32_FILE_ATTRIBUTE_DATA est. Sessio: licet */
+interior b32
+_aed_attributa_plena (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_memoriam_probare(m, a[II], FORMA_ATTRIBUTORUM_WINDOWS))
+    {
+        redde FALSUM;
+    }
+    si (_canonicum(a[I], MEDULLA_TYPUS_S32) != ZEPHYRUM)
+    {
+        _vitium(m, "GetFileAttributesExA: gradus ignotus");
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    {
+        constans character* via =
+            (constans character*)(memoriae_index)a[ZEPHYRUM];
+                      BOOL  bene;
+
+        bene = GetFileAttributesExA(via, GetFileExInfoStandard,
+            (vacuum*)(memoriae_index)a[II]);
+        _error_retro(m);
+        lectiones_notare(bene ? LECTIO_EXSTAT : LECTIO_ABSENS, via);
+        *fr = (i64)(s64)bene;
+        redde VERUM;
+    }
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "GetFileAttributesExA in hoc hospite abest");
+#endif
+}
+
+/* GetFullPathNameA(via, capacitas, alveus, pars_fili): alveus contra
+ * capacitatem DICTAM probatur; pars_fili NIHIL licet. Sessio: licet */
+interior b32
+_aed_viam_plenam (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    memoriae_index capacitas = (memoriae_index)_canonicum(a[I],
+        MEDULLA_TYPUS_I32);
+
+    (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_octetos_probare(m, a[II], capacitas)
+        || (   a[III] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[III], magnitudo(vacuum*))))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)GetFullPathNameA(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (DWORD)capacitas,
+        (character*)(memoriae_index)a[II],
+        (character**)(memoriae_index)a[III]);
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "GetFullPathNameA in hoc hospite abest");
+#endif
+}
+
+/* DeleteFileA(via). Sessio: recusatur */
+interior b32
+_aed_delere_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_scripturae_recusatae(m, "DeleteFileA in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    lectiones_notare(LECTIO_SCRIPSIT,
+        (constans character*)(memoriae_index)a[ZEPHYRUM]);
+    *fr = (i64)(s64)DeleteFileA(
+        (constans character*)(memoriae_index)a[ZEPHYRUM]);
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "DeleteFileA in hoc hospite abest");
+#endif
+}
+
+/* MoveFileExA(vetus, nova, vexilla). Sessio: recusatur */
+interior b32
+_aed_movere_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_scripturae_recusatae(m, "MoveFileExA in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_catenam_probare(m, a[I]))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    lectiones_notare(LECTIO_SCRIPSIT,
+        (constans character*)(memoriae_index)a[ZEPHYRUM]);
+    lectiones_notare(LECTIO_SCRIPSIT,
+        (constans character*)(memoriae_index)a[I]);
+    *fr = (i64)(s64)MoveFileExA(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (constans character*)(memoriae_index)a[I],
+        (DWORD)_canonicum(a[II], MEDULLA_TYPUS_I32));
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "MoveFileExA in hoc hospite abest");
+#endif
+}
+
+/* RemoveDirectoryA(via). Sessio: recusatur */
+interior b32
+_aed_directorium_delere_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_scripturae_recusatae(m,
+        "RemoveDirectoryA in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    lectiones_notare(LECTIO_SCRIPSIT,
+        (constans character*)(memoriae_index)a[ZEPHYRUM]);
+    *fr = (i64)(s64)RemoveDirectoryA(
+        (constans character*)(memoriae_index)a[ZEPHYRUM]);
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "RemoveDirectoryA in hoc hospite abest");
+#endif
+}
+
+/* SetFileAttributesA(via, attributa). Sessio: recusatur */
+interior b32
+_aed_attributa_ponere (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_scripturae_recusatae(m,
+        "SetFileAttributesA in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (!_catenam_probare(m, a[ZEPHYRUM]))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    lectiones_notare(LECTIO_SCRIPSIT,
+        (constans character*)(memoriae_index)a[ZEPHYRUM]);
+    *fr = (i64)(s64)SetFileAttributesA(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (DWORD)_canonicum(a[I], MEDULLA_TYPUS_I32));
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "SetFileAttributesA in hoc hospite abest");
+#endif
+}
+
+
+/* ==================================================
+ * WINDOWS: CREDO SINE CUSTODE (M6 2b.4)
+ *
+ * Sex vocationes quas credo sub CREDO_ISOLATIO=intra attingit
+ * (horologium, areae, ambitus TMPDIR, mensor memoriae). Vocationes
+ * custodis ipsius: processus infra (M6 2b.6); memoria communis
+ * (CreateFileMappingA...) decipula MANET.
+ * ================================================== */
+
+/* GetSystemTimeAsFileTime(tempus). Sessio: recusatur (tempus) */
+interior b32
+_aed_tempus_systematis_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_TEMPUS)
+    {
+        _recusare(m, "GetSystemTimeAsFileTime in sessione recusatum");
+        redde FALSUM;
+    }
+    si (!_memoriam_probare(m, a[ZEPHYRUM], FORMA_TEMPORIS_WINDOWS))
+    {
+        redde FALSUM;
+    }
+    *fr = ZEPHYRUM;
+#ifdef _WIN32
+    GetSystemTimeAsFileTime((FILETIME*)(memoriae_index)a[ZEPHYRUM]);
+    redde VERUM;
+#else
+    redde _hospes_alienus(m,
+        "GetSystemTimeAsFileTime in hoc hospite abest");
+#endif
+}
+
+/* QueryPerformanceCounter(numerus). Sessio: recusatur (tempus) */
+interior b32
+_aed_pulsus_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_TEMPUS)
+    {
+        _recusare(m,
+            "QueryPerformanceCounter in sessione recusatum");
+        redde FALSUM;
+    }
+    si (!_memoriam_probare(m, a[ZEPHYRUM], (s32)magnitudo(s64)))
+    {
+        redde FALSUM;
+    }
+    *fr = ZEPHYRUM;
+#ifdef _WIN32
+    *fr = (i64)QueryPerformanceCounter(
+        (LARGE_INTEGER*)(memoriae_index)a[ZEPHYRUM]);
+    redde VERUM;
+#else
+    redde _hospes_alienus(m,
+        "QueryPerformanceCounter in hoc hospite abest");
+#endif
+}
+
+/* QueryPerformanceFrequency(numerus). Sessio: recusatur (tempus) */
+interior b32
+_aed_frequentia_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_TEMPUS)
+    {
+        _recusare(m,
+            "QueryPerformanceFrequency in sessione recusatum");
+        redde FALSUM;
+    }
+    si (!_memoriam_probare(m, a[ZEPHYRUM], (s32)magnitudo(s64)))
+    {
+        redde FALSUM;
+    }
+    *fr = ZEPHYRUM;
+#ifdef _WIN32
+    *fr = (i64)QueryPerformanceFrequency(
+        (LARGE_INTEGER*)(memoriae_index)a[ZEPHYRUM]);
+    redde VERUM;
+#else
+    redde _hospes_alienus(m,
+        "QueryPerformanceFrequency in hoc hospite abest");
+#endif
+}
+
+/* GetCurrentProcessId(). Sessio: recusatur ut getpid */
+interior b32
+_aed_processus_identitas_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)a;
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_PROCESSUS)
+    {
+        _recusare(m, "GetCurrentProcessId in sessione recusatum");
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)GetCurrentProcessId();
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "GetCurrentProcessId in hoc hospite abest");
+#endif
+}
+
+/* GetCurrentProcess(): pseudo-ansa (-1 ut monstrator), numquam
+ * clauditur. Sessio: licet */
+interior b32
+_aed_processus_praesens_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)a;
+    (vacuum)n;
+#ifdef _WIN32
+    (vacuum)m;
+    *fr = (i64)(memoriae_index)GetCurrentProcess();
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "GetCurrentProcess in hoc hospite abest");
+#endif
+}
+
+/* CreateDirectoryA(via, securitas): securitas NIHIL licet. Sessio:
+ * recusatur */
+interior b32
+_aed_directorium_creare_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_scripturae_recusatae(m,
+        "CreateDirectoryA in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || (   a[I] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[I], FORMA_SECURITATIS_WINDOWS)))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    lectiones_notare(LECTIO_SCRIPSIT,
+        (constans character*)(memoriae_index)a[ZEPHYRUM]);
+    *fr = (i64)(s64)CreateDirectoryA(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (SECURITY_ATTRIBUTES*)(memoriae_index)a[I]);
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "CreateDirectoryA in hoc hospite abest");
+#endif
+}
+
+/* _putenv_s(titulus, valor): ambitus processus (ut setenv). Sessio:
+ * recusatur */
+interior b32
+_aed_ambitum_ponere_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_scripturae_recusatae(m, "_putenv_s in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_catenam_probare(m, a[I]))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    errno = ZEPHYRUM;
+    *fr = (i64)(s64)_putenv_s(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (constans character*)(memoriae_index)a[I]);
+    _errno_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "_putenv_s in hoc hospite abest");
+#endif
+}
+
+
+/* ==================================================
+ * WINDOWS: PROCESSUS ALII (M6 2b.6, grex II)
+ *
+ * Quod lib/processus_windows.c et lib/memoria_processus_windows.c
+ * vocant. Ordo in quaque linea: sessio, monstratores, ansae, vocatio
+ * hospitis, _error_retro.
+ *
+ * ANSAE: programma ansam hospitis VERAM tenet, sed machinula solum
+ * ansas accipit quas ipsa dedit (catena 'ansae_windows'): ansa ficta
+ * ansam interpretis ipsius claudere aut processum alienum occidere
+ * posset. Machinula finiens relictas claudit; opus cum
+ * KILL_ON_JOB_CLOSE arborem suam tum occidit. INDEX attributorum in
+ * memoria programmatis stat et forma eius hospitis est: inscriptio
+ * eius notatur (catena 'indices_windows').
+ * ================================================== */
+
+#define FORMA_INITII_WINDOWS         104  /* STARTUPINFOA */
+#define FORMA_INITII_PLENI_WINDOWS   112  /* STARTUPINFOEXA */
+#define FORMA_NOTITIAE_WINDOWS        24  /* PROCESS_INFORMATION */
+#define INITIUM_VEXILLA_OFFSET        60  /* dwFlags */
+#define INITIUM_ANSAE_OFFSET          80  /* hStdInput, Output, Error */
+#define INITIUM_INDEX_OFFSET         104  /* lpAttributeList */
+#define VEXILLUM_ANSARUM_WINDOWS     0x00000100  /* STARTF_USESTD.. */
+#define VEXILLUM_PLENUM_WINDOWS      0x00080000  /* EXTENDED_START.. */
+#define VEXILLUM_UNICODE_WINDOWS     0x00000400  /* CREATE_UNICODE.. */
+#define ATTRIBUTUM_ANSARUM_WINDOWS   0x00020002  /* HANDLE_LIST */
+
+#ifdef _WIN32
+nomen character _forma_initii_certa[
+    (   magnitudo(STARTUPINFOA) == FORMA_INITII_WINDOWS
+     && magnitudo(STARTUPINFOEXA) == FORMA_INITII_PLENI_WINDOWS
+     && offsetof(STARTUPINFOA, dwFlags) == INITIUM_VEXILLA_OFFSET
+     && offsetof(STARTUPINFOA, hStdInput) == INITIUM_ANSAE_OFFSET
+     && offsetof(STARTUPINFOEXA, lpAttributeList)
+        == INITIUM_INDEX_OFFSET) ? I : -I];
+nomen character _forma_notitiae_certa[
+    (magnitudo(PROCESS_INFORMATION) == FORMA_NOTITIAE_WINDOWS)
+        ? I : -I];
+nomen character _vexilla_processus_certa[
+    (   STARTF_USESTDHANDLES == VEXILLUM_ANSARUM_WINDOWS
+     && EXTENDED_STARTUPINFO_PRESENT == VEXILLUM_PLENUM_WINDOWS
+     && CREATE_UNICODE_ENVIRONMENT == VEXILLUM_UNICODE_WINDOWS
+     && PROC_THREAD_ATTRIBUTE_HANDLE_LIST
+        == ATTRIBUTUM_ANSARUM_WINDOWS) ? I : -I];
+#endif
+
+interior b32
+_processus_recusati (
+             Machinula* m,
+    constans character* nuntius)
+{
+    si (m->recusationes & MACHINULA_RECUSARE_PROCESSUS)
+    {
+        _recusare(m, nuntius);
+        redde VERUM;
+    }
+    redde FALSUM;
+}
+
+/* octeti quos numerus 'DWORD' nominat; zephyrus = monstrator tamen
+ * sanus esse debet */
+interior b32
+_magnitudinem_probare (
+    Machinula* m,
+          i64  inscriptio,
+          i64  numerus)
+{
+    memoriae_index mensura = (memoriae_index)_canonicum(numerus,
+        MEDULLA_TYPUS_I32);
+
+    redde _octetos_probare(m, inscriptio,
+        (mensura > ZEPHYRUM) ? mensura : (memoriae_index)I);
+}
+
+/* argumentum quod machinula non fert: NIHIL esse debet */
+interior b32
+_nihil_probare (
+             Machinula* m,
+                   i64  argumentum,
+    constans character* nuntius)
+{
+    si (argumentum != (i64)ZEPHYRUM)
+    {
+        _vitium(m, nuntius);
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+interior NodusWindows*
+_nodum_windows_invenire (
+    NodusWindows* catena,
+             i64  valor)
+{
+    NodusWindows* v;
+
+    si (valor == (i64)ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    per (v = catena; v != NIHIL; v = v->proximum)
+    {
+        si (v->valor == valor)
+        {
+            redde v;
+        }
+    }
+    redde NIHIL;
+}
+
+interior b32
+_ansam_probare (
+             Machinula* m,
+                   i64  ansa,
+    constans character* nuntius)
+{
+    si (_nodum_windows_invenire(m->ansae_windows, ansa) == NIHIL)
+    {
+        _vitium(m, nuntius);
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+interior b32
+_indicem_probare (
+             Machinula* m,
+                   i64  index,
+    constans character* nuntius)
+{
+    si (_nodum_windows_invenire(m->indices_windows, index) == NIHIL)
+    {
+        _vitium(m, nuntius);
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+/* valor UpdateProcThreadAttribute: index ansarum, quaeque sana */
+interior b32
+_ansas_indicis_probare (
+    Machinula* m,
+          i64  attributum,
+          i64  valor,
+          i64  mensura)
+{
+    i64 k;
+
+    si (   attributum != (i64)ATTRIBUTUM_ANSARUM_WINDOWS
+        || mensura == (i64)ZEPHYRUM
+        || mensura % (i64)magnitudo(i64) != (i64)ZEPHYRUM)
+    {
+        _vitium(m, "UpdateProcThreadAttribute: attributum non fertur");
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < mensura / (i64)magnitudo(i64); k++)
+    {
+        si (!_ansam_probare(m,
+            ((constans i64*)(memoriae_index)valor)[k],
+            "UpdateProcThreadAttribute: ansa insana"))
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+/* ambitus infantis: catenae contiguae, catena vacua finit ("N=V\0\0");
+ * NIHIL = ambitus interpretis */
+interior b32
+_ambitum_windows_probare (
+    Machinula* m,
+          i64  ambitus,
+          i64  vexilla)
+{
+    i64 cursor = ambitus;
+
+    si (ambitus == (i64)ZEPHYRUM)
+    {
+        redde VERUM;
+    }
+    si (vexilla & (i64)VEXILLUM_UNICODE_WINDOWS)
+    {
+        _vitium(m, "CreateProcessA: ambitus Unicode non fertur");
+        redde FALSUM;
+    }
+    dum (VERUM)
+    {
+        memoriae_index longitudo;
+
+        si (!_catenam_probare(m, cursor))
+        {
+            redde FALSUM;
+        }
+        longitudo = strlen((constans character*)(memoriae_index)cursor);
+        si (longitudo == ZEPHYRUM)
+        {
+            redde VERUM;
+        }
+        cursor += (i64)longitudo + (i64)I;
+    }
+}
+
+interior b32
+_initium_windows_probare (
+    Machinula* m,
+          i64  initium,
+          i64  vexilla)
+{
+    constans character* octeti =
+        (constans character*)(memoriae_index)initium;
+    insignatus integer notae;
+                   i64 ansae[III];
+                   i64 index;
+                   s32 k;
+
+    memcpy(&notae, octeti + INITIUM_VEXILLA_OFFSET, magnitudo(notae));
+    si (notae & (insignatus integer)VEXILLUM_ANSARUM_WINDOWS)
+    {
+        memcpy(ansae, octeti + INITIUM_ANSAE_OFFSET, magnitudo(ansae));
+        per (k = ZEPHYRUM; k < III; k++)
+        {
+            si (   ansae[k] != (i64)ZEPHYRUM
+                && !_ansam_probare(m, ansae[k],
+                    "CreateProcessA: ansa fluminis insana"))
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    si (!(vexilla & (i64)VEXILLUM_PLENUM_WINDOWS))
+    {
+        redde VERUM;
+    }
+    si (!_memoriam_probare(m, initium, FORMA_INITII_PLENI_WINDOWS))
+    {
+        redde FALSUM;
+    }
+    memcpy(&index, octeti + INITIUM_INDEX_OFFSET, magnitudo(index));
+    redde (b32)(   index == (i64)ZEPHYRUM
+                || _indicem_probare(m, index,
+                    "CreateProcessA: index attributorum insanus"));
+}
+
+#ifdef _WIN32
+interior b32
+_nodum_windows_addere (
+             Machinula*  m,
+          NodusWindows** catena,
+                   i64   valor)
+{
+    NodusWindows* v;
+
+    per (v = *catena; v != NIHIL && v->valor != (i64)ZEPHYRUM;
+        v = v->proximum)
+    {
+    }
+    si (v == NIHIL)
+    {
+        v = piscina_allocare(m->piscina, magnitudo(*v));
+        si (v == NIHIL)
+        {
+            redde FALSUM;
+        }
+        v->proximum  = *catena;
+        *catena      = v;
+    }
+    v->valor = valor;
+    redde VERUM;
+}
+
+/* ansam hospitis novam notare; si memoria deficit, ansa clauditur */
+interior b32
+_ansam_addere (
+             Machinula* m,
+                HANDLE  ansa,
+    constans character* titulus)
+{
+    character nuntius[LXXX];
+
+    si (_nodum_windows_addere(m, &m->ansae_windows,
+        (i64)(memoriae_index)ansa))
+    {
+        redde VERUM;
+    }
+    CloseHandle(ansa);
+    sprintf(nuntius, "%.40s: memoria exhausta", titulus);
+    _vitium(m, nuntius);
+    redde FALSUM;
+}
+
+interior vacuum
+_ansam_delere (
+    Machinula* m,
+          i64  ansa)
+{
+    NodusWindows* v = _nodum_windows_invenire(m->ansae_windows, ansa);
+
+    si (v != NIHIL)
+    {
+        v->valor = ZEPHYRUM;
+    }
+}
+
+interior b32
+_indicem_addere (
+    Machinula* m,
+          i64  index)
+{
+    si (   _nodum_windows_invenire(m->indices_windows, index) != NIHIL
+        || _nodum_windows_addere(m, &m->indices_windows, index))
+    {
+        redde VERUM;
+    }
+    _vitium(m,
+        "InitializeProcThreadAttributeList: memoria exhausta");
+    redde FALSUM;
+}
+
+interior vacuum
+_indicem_delere (
+    Machinula* m,
+          i64  index)
+{
+    NodusWindows* v = _nodum_windows_invenire(m->indices_windows,
+        index);
+
+    si (v != NIHIL)
+    {
+        v->valor = ZEPHYRUM;
+    }
+}
+#endif
+
+/* QueryUnbiasedInterruptTime(tempus). Sessio: recusatur (tempus) */
+interior b32
+_aed_tempus_vigilans_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_TEMPUS)
+    {
+        _recusare(m,
+            "QueryUnbiasedInterruptTime in sessione recusatum");
+        redde FALSUM;
+    }
+    si (!_memoriam_probare(m, a[ZEPHYRUM], (s32)magnitudo(i64)))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)QueryUnbiasedInterruptTime(
+        (ULONGLONG*)(memoriae_index)a[ZEPHYRUM]);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "QueryUnbiasedInterruptTime in hoc hospite abest");
+#endif
+}
+
+/* BCryptGenRandom(algorithmus, alveus, mensura, vexilla): generator
+ * systematis solus (algorithmus NIHIL); ansa algorithmi aperiri non
+ * potest, ergo quaevis alia insana est. bcrypt.lib hic petitur, ut in
+ * lib/fortuita.c. Sessio: recusatur (fructus iterari nequit) */
+#ifdef _WIN32
+#pragma comment(lib, "bcrypt")
+#endif
+interior b32
+_aed_fortuita_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_TEMPUS)
+    {
+        _recusare(m, "BCryptGenRandom in sessione recusatum");
+        redde FALSUM;
+    }
+    si (a[ZEPHYRUM] != ZEPHYRUM)
+    {
+        _vitium(m, "BCryptGenRandom: ansa insana");
+        redde FALSUM;
+    }
+    si (!_magnitudinem_probare(m, a[I], a[II]))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)BCryptGenRandom(NIHIL,
+        (PUCHAR)(memoriae_index)a[I],
+        (ULONG)_canonicum(a[II], MEDULLA_TYPUS_I32),
+        (ULONG)_canonicum(a[III], MEDULLA_TYPUS_I32));
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "BCryptGenRandom in hoc hospite abest");
+#endif
+}
+
+/* GetSystemDirectoryA(alveus, capacitas). Sessio: licet */
+interior b32
+_aed_directorium_systematis (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (!_magnitudinem_probare(m, a[ZEPHYRUM], a[I]))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)GetSystemDirectoryA(
+        (character*)(memoriae_index)a[ZEPHYRUM],
+        (UINT)_canonicum(a[I], MEDULLA_TYPUS_I32));
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "GetSystemDirectoryA in hoc hospite abest");
+#endif
+}
+
+/* _stricmp(a, b): litteras magnas et parvas aequat. Sessio: licet */
+interior b32
+_aed_stricmp_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_catenam_probare(m, a[I]))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    (vacuum)m;
+    *fr = (i64)(s64)_stricmp(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (constans character*)(memoriae_index)a[I]);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "_stricmp in hoc hospite abest");
+#endif
+}
+
+/* CloseHandle(ansa): ansa ex catena exit. Sessio: recusatur */
+interior b32
+_aed_ansam_claudere_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_descriptores_recusati(m,
+        "CloseHandle in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (!_ansam_probare(m, a[ZEPHYRUM],
+            "CloseHandle: ansa insana"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)CloseHandle(
+        (HANDLE)(memoriae_index)a[ZEPHYRUM]);
+    _error_retro(m);
+    _ansam_delere(m, a[ZEPHYRUM]);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "CloseHandle in hoc hospite abest");
+#endif
+}
+
+/* CreatePipe(legere, scribere, securitas, mensura). Sessio:
+ * recusatur */
+interior b32
+_aed_fistula_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_descriptores_recusati(m,
+        "CreatePipe in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   !_memoriam_probare(m, a[ZEPHYRUM], magnitudo(i64))
+        || !_memoriam_probare(m, a[I], magnitudo(i64))
+        || (   a[II] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[II],
+                FORMA_SECURITATIS_WINDOWS)))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    {
+        HANDLE legere    = NIHIL;
+        HANDLE scribere  = NIHIL;
+
+        *fr = (i64)(s64)CreatePipe(&legere, &scribere,
+            (SECURITY_ATTRIBUTES*)(memoriae_index)a[II],
+            (DWORD)_canonicum(a[III], MEDULLA_TYPUS_I32));
+        _error_retro(m);
+        si (*fr != (i64)ZEPHYRUM)
+        {
+            si (   !_ansam_addere(m, legere, "CreatePipe")
+                || !_ansam_addere(m, scribere, "CreatePipe"))
+            {
+                redde FALSUM;
+            }
+            *(HANDLE*)(memoriae_index)a[ZEPHYRUM]  = legere;
+            *(HANDLE*)(memoriae_index)a[I]         = scribere;
+        }
+    }
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "CreatePipe in hoc hospite abest");
+#endif
+}
+
+/* CreateFileA(via, accessus, communio, securitas, ratio, attributa,
+ * exemplar): exemplar NIHIL solum. Sessio: recusatur (ut open) */
+interior b32
+_aed_plagulam_creare_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_descriptores_recusati(m,
+        "CreateFileA in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || (   a[III] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[III],
+                FORMA_SECURITATIS_WINDOWS))
+        || !_nihil_probare(m, a[VI],
+            "CreateFileA: exemplar non fertur"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    {
+        constans character* via =
+            (constans character*)(memoriae_index)a[ZEPHYRUM];
+        DWORD  accessus  = (DWORD)_canonicum(a[I], MEDULLA_TYPUS_I32);
+        DWORD  ratio     = (DWORD)_canonicum(a[IV], MEDULLA_TYPUS_I32);
+        HANDLE hospes;
+
+        hospes = CreateFileA(via, accessus,
+            (DWORD)_canonicum(a[II], MEDULLA_TYPUS_I32),
+            (SECURITY_ATTRIBUTES*)(memoriae_index)a[III], ratio,
+            (DWORD)_canonicum(a[V], MEDULLA_TYPUS_I32), NIHIL);
+        _error_retro(m);
+        lectiones_notare(
+            ((accessus & ~(DWORD)GENERIC_READ) != 0
+                || ratio != OPEN_EXISTING)
+                ? LECTIO_SCRIPSIT
+                : (hospes != INVALID_HANDLE_VALUE
+                    ? LECTIO_LEGIT : LECTIO_ABSENS),
+            via);
+        si (hospes == INVALID_HANDLE_VALUE)
+        {
+            *fr = ~(i64)ZEPHYRUM;
+            redde VERUM;
+        }
+        si (!_ansam_addere(m, hospes, "CreateFileA"))
+        {
+            redde FALSUM;
+        }
+        *fr = (i64)(memoriae_index)hospes;
+    }
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "CreateFileA in hoc hospite abest");
+#endif
+}
+
+/* ReadFile(ansa, alveus, mensura, lecta, superpositio): lectio
+ * obstans sola (superpositio NIHIL). Sessio: recusatur */
+interior b32
+_aed_legere_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_descriptores_recusati(m,
+        "ReadFile in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   !_magnitudinem_probare(m, a[I], a[II])
+        || !_memoriam_probare(m, a[III], magnitudo(s32))
+        || !_nihil_probare(m, a[IV], "ReadFile: OVERLAPPED non fertur")
+        || !_ansam_probare(m, a[ZEPHYRUM],
+            "ReadFile: ansa insana"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)ReadFile(
+        (HANDLE)(memoriae_index)a[ZEPHYRUM],
+        (vacuum*)(memoriae_index)a[I],
+        (DWORD)_canonicum(a[II], MEDULLA_TYPUS_I32),
+        (DWORD*)(memoriae_index)a[III],
+        NIHIL);
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "ReadFile in hoc hospite abest");
+#endif
+}
+
+/* PeekNamedPipe: monstrator quisque NIHIL licet. Sessio: recusatur */
+interior b32
+_aed_fistulam_inspicere (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_descriptores_recusati(m,
+        "PeekNamedPipe in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   (   a[I] != (i64)ZEPHYRUM
+            && !_magnitudinem_probare(m, a[I], a[II]))
+        || (   a[III] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[III],
+                magnitudo(s32)))
+        || (   a[IV] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[IV],
+                magnitudo(s32)))
+        || (   a[V] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[V],
+                magnitudo(s32)))
+        || !_ansam_probare(m, a[ZEPHYRUM],
+            "PeekNamedPipe: ansa insana"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)PeekNamedPipe(
+        (HANDLE)(memoriae_index)a[ZEPHYRUM],
+        (vacuum*)(memoriae_index)a[I],
+        (DWORD)_canonicum(a[II], MEDULLA_TYPUS_I32),
+        (DWORD*)(memoriae_index)a[III],
+        (DWORD*)(memoriae_index)a[IV],
+        (DWORD*)(memoriae_index)a[V]);
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "PeekNamedPipe in hoc hospite abest");
+#endif
+}
+
+/* SetHandleInformation(ansa, larva, vexilla). Sessio: recusatur */
+interior b32
+_aed_ansam_notare_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_descriptores_recusati(m,
+        "SetHandleInformation in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (!_ansam_probare(m, a[ZEPHYRUM],
+            "SetHandleInformation: ansa insana"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)SetHandleInformation(
+        (HANDLE)(memoriae_index)a[ZEPHYRUM],
+        (DWORD)_canonicum(a[I], MEDULLA_TYPUS_I32),
+        (DWORD)_canonicum(a[II], MEDULLA_TYPUS_I32));
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "SetHandleInformation in hoc hospite abest");
+#endif
+}
+
+/* WaitForSingleObject(ansa, millisecunda): INFINITE quoque hospiti
+ * traditur (terminus cursus a parente est). Sessio: recusatur */
+interior b32
+_aed_exspectare_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_processus_recusati(m,
+        "WaitForSingleObject in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (!_ansam_probare(m, a[ZEPHYRUM],
+            "WaitForSingleObject: ansa insana"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)WaitForSingleObject(
+        (HANDLE)(memoriae_index)a[ZEPHYRUM],
+        (DWORD)_canonicum(a[I], MEDULLA_TYPUS_I32));
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "WaitForSingleObject in hoc hospite abest");
+#endif
+}
+
+/* GetExitCodeProcess(processus, codex). Sessio: recusatur */
+interior b32
+_aed_codex_processus_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_processus_recusati(m,
+        "GetExitCodeProcess in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   !_memoriam_probare(m, a[I], magnitudo(s32))
+        || !_ansam_probare(m, a[ZEPHYRUM],
+            "GetExitCodeProcess: ansa insana"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)GetExitCodeProcess(
+        (HANDLE)(memoriae_index)a[ZEPHYRUM],
+        (DWORD*)(memoriae_index)a[I]);
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "GetExitCodeProcess in hoc hospite abest");
+#endif
+}
+
+/* GetProcessTimes(processus, quattuor FILETIME). Sessio: recusatur */
+interior b32
+_aed_tempora_processus_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_processus_recusati(m,
+        "GetProcessTimes in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   !_memoriam_probare(m, a[I], FORMA_TEMPORIS_WINDOWS)
+        || !_memoriam_probare(m, a[II], FORMA_TEMPORIS_WINDOWS)
+        || !_memoriam_probare(m, a[III], FORMA_TEMPORIS_WINDOWS)
+        || !_memoriam_probare(m, a[IV], FORMA_TEMPORIS_WINDOWS)
+        || !_ansam_probare(m, a[ZEPHYRUM],
+            "GetProcessTimes: ansa insana"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)GetProcessTimes(
+        (HANDLE)(memoriae_index)a[ZEPHYRUM],
+        (FILETIME*)(memoriae_index)a[I],
+        (FILETIME*)(memoriae_index)a[II],
+        (FILETIME*)(memoriae_index)a[III],
+        (FILETIME*)(memoriae_index)a[IV]);
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "GetProcessTimes in hoc hospite abest");
+#endif
+}
+
+/* OpenProcess(accessus, hereditas, identitas): processus quivis, ut
+ * kill (interpres non est carcer). Sessio: recusatur */
+interior b32
+_aed_processum_aperire_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)a;
+    (vacuum)n;
+    si (_processus_recusati(m,
+        "OpenProcess in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    {
+        HANDLE hospes = OpenProcess(
+            (DWORD)_canonicum(a[ZEPHYRUM], MEDULLA_TYPUS_I32),
+            (BOOL)_canonicum(a[I], MEDULLA_TYPUS_S32),
+            (DWORD)_canonicum(a[II], MEDULLA_TYPUS_I32));
+
+        _error_retro(m);
+        si (   hospes != NIHIL
+            && !_ansam_addere(m, hospes, "OpenProcess"))
+        {
+            redde FALSUM;
+        }
+        *fr = (i64)(memoriae_index)hospes;
+    }
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "OpenProcess in hoc hospite abest");
+#endif
+}
+
+/* TerminateProcess(processus, codex). Sessio: recusatur */
+interior b32
+_aed_processum_occidere_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_processus_recusati(m,
+        "TerminateProcess in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (!_ansam_probare(m, a[ZEPHYRUM],
+            "TerminateProcess: ansa insana"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)TerminateProcess(
+        (HANDLE)(memoriae_index)a[ZEPHYRUM],
+        (UINT)_canonicum(a[I], MEDULLA_TYPUS_I32));
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "TerminateProcess in hoc hospite abest");
+#endif
+}
+
+/* ResumeThread(filum). Sessio: recusatur */
+interior b32
+_aed_filum_solvere_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_processus_recusati(m,
+        "ResumeThread in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (!_ansam_probare(m, a[ZEPHYRUM],
+            "ResumeThread: ansa insana"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)ResumeThread((HANDLE)(memoriae_index)a[ZEPHYRUM]);
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "ResumeThread in hoc hospite abest");
+#endif
+}
+
+/* CreateJobObjectA(securitas, titulus): ambo NIHIL licent. Sessio:
+ * recusatur */
+interior b32
+_aed_opus_creare_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_processus_recusati(m,
+        "CreateJobObjectA in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   (   a[ZEPHYRUM] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[ZEPHYRUM],
+                FORMA_SECURITATIS_WINDOWS))
+        || (   a[I] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[I],
+                I)))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    {
+        HANDLE hospes = CreateJobObjectA(
+            (SECURITY_ATTRIBUTES*)(memoriae_index)a[ZEPHYRUM],
+            (constans character*)(memoriae_index)a[I]);
+
+        _error_retro(m);
+        si (   hospes != NIHIL
+            && !_ansam_addere(m, hospes, "CreateJobObjectA"))
+        {
+            redde FALSUM;
+        }
+        *fr = (i64)(memoriae_index)hospes;
+    }
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "CreateJobObjectA in hoc hospite abest");
+#endif
+}
+
+/* SetInformationJobObject(opus, classis, datum, mensura). Sessio:
+ * recusatur */
+interior b32
+_aed_opus_ponere_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_processus_recusati(m,
+        "SetInformationJobObject in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   !_magnitudinem_probare(m, a[II], a[III])
+        || !_ansam_probare(m, a[ZEPHYRUM],
+            "SetInformationJobObject: ansa insana"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)SetInformationJobObject(
+        (HANDLE)(memoriae_index)a[ZEPHYRUM],
+        (JOBOBJECTINFOCLASS)_canonicum(a[I], MEDULLA_TYPUS_I32),
+        (vacuum*)(memoriae_index)a[II],
+        (DWORD)_canonicum(a[III], MEDULLA_TYPUS_I32));
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "SetInformationJobObject in hoc hospite abest");
+#endif
+}
+
+/* QueryInformationJobObject(opus, classis, datum, mensura, reddita):
+ * opus NIHIL (opus interpretis ipsius) ut ansa insana recusatur.
+ * Sessio: recusatur */
+interior b32
+_aed_opus_quaerere_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_processus_recusati(m,
+        "QueryInformationJobObject in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   !_magnitudinem_probare(m, a[II], a[III])
+        || (   a[IV] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[IV],
+                magnitudo(s32)))
+        || !_ansam_probare(m, a[ZEPHYRUM],
+            "QueryInformationJobObject: ansa insana"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)QueryInformationJobObject(
+        (HANDLE)(memoriae_index)a[ZEPHYRUM],
+        (JOBOBJECTINFOCLASS)_canonicum(a[I], MEDULLA_TYPUS_I32),
+        (vacuum*)(memoriae_index)a[II],
+        (DWORD)_canonicum(a[III], MEDULLA_TYPUS_I32),
+        (DWORD*)(memoriae_index)a[IV]);
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "QueryInformationJobObject in hoc hospite abest");
+#endif
+}
+
+/* AssignProcessToJobObject(opus, processus). Sessio: recusatur */
+interior b32
+_aed_operi_addere_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_processus_recusati(m,
+        "AssignProcessToJobObject in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   !_ansam_probare(m, a[ZEPHYRUM],
+            "AssignProcessToJobObject: ansa insana")
+        || !_ansam_probare(m, a[I],
+            "AssignProcessToJobObject: ansa insana"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)AssignProcessToJobObject(
+        (HANDLE)(memoriae_index)a[ZEPHYRUM],
+        (HANDLE)(memoriae_index)a[I]);
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "AssignProcessToJobObject in hoc hospite abest");
+#endif
+}
+
+/* TerminateJobObject(opus, codex). Sessio: recusatur */
+interior b32
+_aed_opus_occidere_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_processus_recusati(m,
+        "TerminateJobObject in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (!_ansam_probare(m, a[ZEPHYRUM],
+            "TerminateJobObject: ansa insana"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)TerminateJobObject(
+        (HANDLE)(memoriae_index)a[ZEPHYRUM],
+        (UINT)_canonicum(a[I], MEDULLA_TYPUS_I32));
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "TerminateJobObject in hoc hospite abest");
+#endif
+}
+
+/* InitializeProcThreadAttributeList(index, numerus, vexilla, mensura):
+ * index NIHIL mensuram quaerit. Index positus notatur: solus notatus
+ * mutari, deleri, CreateProcessA tradi potest. Sessio: recusatur */
+interior b32
+_aed_indicem_parare_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_processus_recusati(m,
+        "InitializeProcThreadAttributeList in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   !_memoriam_probare(m, a[III], magnitudo(i64))
+        || (   a[ZEPHYRUM] != (i64)ZEPHYRUM
+            && (   !_memoriam_probare(m, a[ZEPHYRUM], I)
+                || !_octetos_probare(m, a[ZEPHYRUM],
+                    *(memoriae_index*)(memoriae_index)a[III]))))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)InitializeProcThreadAttributeList(
+        (LPPROC_THREAD_ATTRIBUTE_LIST)(memoriae_index)a[ZEPHYRUM],
+        (DWORD)_canonicum(a[I], MEDULLA_TYPUS_I32),
+        (DWORD)_canonicum(a[II], MEDULLA_TYPUS_I32),
+        (SIZE_T*)(memoriae_index)a[III]);
+    _error_retro(m);
+    si (   *fr != (i64)ZEPHYRUM && a[ZEPHYRUM] != (i64)ZEPHYRUM
+        && !_indicem_addere(m, a[ZEPHYRUM]))
+    {
+        redde FALSUM;
+    }
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "InitializeProcThreadAttributeList in hoc hospite abest");
+#endif
+}
+
+/* UpdateProcThreadAttribute(index, vexilla, attributum, valor, mensura,
+ * prior, reddita): attributum HANDLE_LIST solum (ansae in valore
+ * probantur); prior et reddita NIHIL. Sessio: recusatur */
+interior b32
+_aed_indicem_ponere_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_processus_recusati(m,
+        "UpdateProcThreadAttribute in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   !_memoriam_probare(m, a[ZEPHYRUM], I)
+        || !_octetos_probare(m, a[III],
+            (memoriae_index)a[IV])
+        || (   a[V] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[V],
+                I))
+        || (   a[VI] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[VI],
+                magnitudo(i64)))
+        || !_nihil_probare(m, a[V] | a[VI],
+            "UpdateProcThreadAttribute: prior et reddita non feruntur")
+        || !_indicem_probare(m, a[ZEPHYRUM],
+            "UpdateProcThreadAttribute: index insanus")
+        || !_ansas_indicis_probare(m, a[II], a[III], a[IV]))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)UpdateProcThreadAttribute(
+        (LPPROC_THREAD_ATTRIBUTE_LIST)(memoriae_index)a[ZEPHYRUM],
+        (DWORD)_canonicum(a[I], MEDULLA_TYPUS_I32),
+        (DWORD_PTR)a[II],
+        (vacuum*)(memoriae_index)a[III],
+        (SIZE_T)a[IV],
+        NIHIL,
+        NIHIL);
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "UpdateProcThreadAttribute in hoc hospite abest");
+#endif
+}
+
+/* DeleteProcThreadAttributeList(index). Sessio: recusatur */
+interior b32
+_aed_indicem_delere_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_processus_recusati(m,
+        "DeleteProcThreadAttributeList in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   !_memoriam_probare(m, a[ZEPHYRUM], I)
+        || !_indicem_probare(m, a[ZEPHYRUM],
+            "DeleteProcThreadAttributeList: index insanus"))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    DeleteProcThreadAttributeList(
+        (LPPROC_THREAD_ATTRIBUTE_LIST)(memoriae_index)a[ZEPHYRUM]);
+    _indicem_delere(m, a[ZEPHYRUM]);
+    *fr = ZEPHYRUM;
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "DeleteProcThreadAttributeList in hoc hospite abest");
+#endif
+}
+
+/* CreateProcessA (X argumenta): infans processus hospitis VERUS est, ut
+ * fork et system. Forma initii (ansae trium fluminum, index
+ * attributorum) ANTE vocationem probatur; ansae duae infantis in
+ * catenam veniunt. Sessio: recusatur */
+interior b32
+_aed_processum_creare_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (_processus_recusati(m,
+        "CreateProcessA in sessione recusatum"))
+    {
+        redde FALSUM;
+    }
+    si (   (   a[ZEPHYRUM] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[ZEPHYRUM],
+                I))
+        || (   a[I] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[I],
+                I))
+        || (   a[II] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[II],
+                FORMA_SECURITATIS_WINDOWS))
+        || (   a[III] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[III],
+                FORMA_SECURITATIS_WINDOWS))
+        || (   a[VII] != (i64)ZEPHYRUM
+            && !_memoriam_probare(m, a[VII],
+                I))
+        || !_memoriam_probare(m, a[VIII], FORMA_INITII_WINDOWS)
+        || !_memoriam_probare(m, a[IX], FORMA_NOTITIAE_WINDOWS)
+        || !_ambitum_windows_probare(m, a[VI], a[V])
+        || !_initium_windows_probare(m, a[VIII], a[V]))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)CreateProcessA(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (character*)(memoriae_index)a[I],
+        (SECURITY_ATTRIBUTES*)(memoriae_index)a[II],
+        (SECURITY_ATTRIBUTES*)(memoriae_index)a[III],
+        (BOOL)_canonicum(a[IV], MEDULLA_TYPUS_S32),
+        (DWORD)_canonicum(a[V], MEDULLA_TYPUS_I32),
+        (vacuum*)(memoriae_index)a[VI],
+        (constans character*)(memoriae_index)a[VII],
+        (STARTUPINFOA*)(memoriae_index)a[VIII],
+        (PROCESS_INFORMATION*)(memoriae_index)a[IX]);
+    _error_retro(m);
+    si (*fr != (i64)ZEPHYRUM)
+    {
+        PROCESS_INFORMATION* notitia =
+            (PROCESS_INFORMATION*)(memoriae_index)a[IX];
+
+        si (   !_ansam_addere(m, notitia->hProcess, "CreateProcessA")
+            || !_ansam_addere(m, notitia->hThread, "CreateProcessA"))
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "CreateProcessA in hoc hospite abest");
+#endif
+}
+
+/* GetProcessMemoryInfo(processus, numeri, mensura): pseudo-ansa
+ * processus PRAESENTIS aut ansa quam machinula dedit (OpenProcess);
+ * mensura = forma certificata. Sessio: licet */
+interior b32
+_aed_memoria_processus_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (!_memoriam_probare(m, a[I], FORMA_MEMORIAE_WINDOWS))
+    {
+        redde FALSUM;
+    }
+    si (   (   a[ZEPHYRUM] != ~(i64)ZEPHYRUM
+            && _nodum_windows_invenire(m->ansae_windows,
+                a[ZEPHYRUM]) == NIHIL)
+        || _canonicum(a[II], MEDULLA_TYPUS_I32)
+            != (i64)FORMA_MEMORIAE_WINDOWS)
+    {
+        _vitium(m, "GetProcessMemoryInfo: ansa aut mensura insana");
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)GetProcessMemoryInfo(
+        (HANDLE)(memoriae_index)a[ZEPHYRUM],
+        (PROCESS_MEMORY_COUNTERS*)(memoriae_index)a[I],
+        (DWORD)FORMA_MEMORIAE_WINDOWS);
+    _error_retro(m);
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m,
+        "GetProcessMemoryInfo in hoc hospite abest");
+#endif
+}
+
 nomen vacuum (*AedificatumPurum)(vacuum);
 
 /* purum != NIHIL: aedificatum PURUM (D11) - pons statum machinulae
@@ -4368,6 +6679,7 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "clock", _aed_clock, NIHIL },
     /* canalis lectionum: lib/lectiones.c legit FABRICA_LECTIONES */
     { "getenv", _aed_getenv, NIHIL },
+    { "strerror", _aed_strerror, NIHIL },
     /* M5b I.1: saltus non locales (interpretis solius) */
     { "setjmp", _aed_setjmp, NIHIL },
     { "longjmp", _aed_longjmp, NIHIL },
@@ -4452,7 +6764,101 @@ interior constans AedificatumNota AEDIFICATA[] = {
         (AedificatumPurum)atan2 },
     { "acos", _aed_acos,
         (AedificatumPurum)acos },
-    { "_systema_assertio_fracta", _aed_assertio_fracta, NIHIL }
+    /* M6 2b.6 */
+    { "asin", _aed_asin,
+        (AedificatumPurum)asin },
+    { "tan", _aed_tan,
+        (AedificatumPurum)tan },
+    { "tanh", _aed_tanh,
+        (AedificatumPurum)tanh },
+    { "strspn", _aed_strspn,
+        (AedificatumPurum)strspn },
+    { "_systema_assertio_fracta", _aed_assertio_fracta, NIHIL },
+    /* M6 2b.3: nomina Windows sola (NOMINA_WINDOWS_SOLA). Septem
+     * priora eadem functio hospitis sunt ac nomen sine linea */
+    { "_open", _aed_open, NIHIL },
+    { "_close", _aed_close, NIHIL },
+    { "_write", _aed_write, NIHIL },
+    { "_chmod", _aed_chmod, NIHIL },
+    { "_mkdir", _aed_mkdir_windows, NIHIL },
+    { "_rmdir", _aed_rmdir, NIHIL },
+    { "_getcwd", _aed_getcwd, NIHIL },
+    { "_lseek", _aed_lseek_windows, NIHIL },
+    { "_commit", _aed_commit_windows, NIHIL },
+    { "_locking", _aed_locking_windows, NIHIL },
+    { "GetLastError", _aed_error_ultimus, NIHIL },
+    { "Sleep", _aed_dormire_windows, NIHIL },
+    { "FindFirstFileA", _aed_invenire_primum, NIHIL },
+    { "FindNextFileA", _aed_invenire_proximum, NIHIL },
+    { "FindClose", _aed_inventionem_claudere, NIHIL },
+    { "GetFileAttributesA", _aed_attributa_legere, NIHIL },
+    { "GetFileAttributesExA", _aed_attributa_plena, NIHIL },
+    { "GetFullPathNameA", _aed_viam_plenam, NIHIL },
+    { "DeleteFileA", _aed_delere_windows, NIHIL },
+    { "MoveFileExA", _aed_movere_windows, NIHIL },
+    { "RemoveDirectoryA", _aed_directorium_delere_windows, NIHIL },
+    { "SetFileAttributesA", _aed_attributa_ponere, NIHIL },
+    /* M6 2b.4: credo sine custode */
+    { "GetSystemTimeAsFileTime", _aed_tempus_systematis_windows,
+        NIHIL },
+    { "GetCurrentProcessId", _aed_processus_identitas_windows, NIHIL },
+    { "GetCurrentProcess", _aed_processus_praesens_windows, NIHIL },
+    { "CreateDirectoryA", _aed_directorium_creare_windows, NIHIL },
+    { "GetProcessMemoryInfo", _aed_memoria_processus_windows, NIHIL },
+    { "BCryptGenRandom", _aed_fortuita_windows, NIHIL },
+    { "_putenv_s", _aed_ambitum_ponere_windows, NIHIL },
+    /* M6 2b.6: numerator pulsuum */
+    { "QueryPerformanceCounter", _aed_pulsus_windows, NIHIL },
+    { "QueryPerformanceFrequency", _aed_frequentia_windows, NIHIL },
+    /* M6 2b.6: processus alii */
+    { "QueryUnbiasedInterruptTime",
+        _aed_tempus_vigilans_windows, NIHIL },
+    { "GetSystemDirectoryA",
+        _aed_directorium_systematis, NIHIL },
+    { "_stricmp",
+        _aed_stricmp_windows, NIHIL },
+    { "CloseHandle",
+        _aed_ansam_claudere_windows, NIHIL },
+    { "CreatePipe",
+        _aed_fistula_windows, NIHIL },
+    { "CreateFileA",
+        _aed_plagulam_creare_windows, NIHIL },
+    { "ReadFile",
+        _aed_legere_windows, NIHIL },
+    { "PeekNamedPipe",
+        _aed_fistulam_inspicere, NIHIL },
+    { "SetHandleInformation",
+        _aed_ansam_notare_windows, NIHIL },
+    { "WaitForSingleObject",
+        _aed_exspectare_windows, NIHIL },
+    { "GetExitCodeProcess",
+        _aed_codex_processus_windows, NIHIL },
+    { "GetProcessTimes",
+        _aed_tempora_processus_windows, NIHIL },
+    { "OpenProcess",
+        _aed_processum_aperire_windows, NIHIL },
+    { "TerminateProcess",
+        _aed_processum_occidere_windows, NIHIL },
+    { "ResumeThread",
+        _aed_filum_solvere_windows, NIHIL },
+    { "CreateJobObjectA",
+        _aed_opus_creare_windows, NIHIL },
+    { "SetInformationJobObject",
+        _aed_opus_ponere_windows, NIHIL },
+    { "QueryInformationJobObject",
+        _aed_opus_quaerere_windows, NIHIL },
+    { "AssignProcessToJobObject",
+        _aed_operi_addere_windows, NIHIL },
+    { "TerminateJobObject",
+        _aed_opus_occidere_windows, NIHIL },
+    { "InitializeProcThreadAttributeList",
+        _aed_indicem_parare_windows, NIHIL },
+    { "UpdateProcThreadAttribute",
+        _aed_indicem_ponere_windows, NIHIL },
+    { "DeleteProcThreadAttributeList",
+        _aed_indicem_delere_windows, NIHIL },
+    { "CreateProcessA",
+        _aed_processum_creare_windows, NIHIL }
 };
 /* structuralis - numerus falsus (44 vs 42 verae) lectiones extra
  * tabulam in ansa ligationis fecit; magnitudo drift vetat */
@@ -4889,6 +7295,38 @@ machinula_ansas_claudere (
             }
         }
     }
+    /* inventiones relictae (M6 2b.3): ansa hospitis clauditur */
+    {
+        InventioAperta* v;
+
+        per (v = machinula->inventiones; v != NIHIL; v = v->proximum)
+        {
+            si (v->hospes != NIHIL)
+            {
+#ifdef _WIN32
+                FindClose((HANDLE)v->hospes);
+#endif
+                v->hospes = NIHIL;
+            }
+        }
+    }
+    /* ansae Windows relictae (M6 2b.6); index attributorum in memoria
+     * programmatis stat et nihil hospitis tenet */
+    {
+        NodusWindows* v;
+
+        per (v = machinula->ansae_windows; v != NIHIL; v = v->proximum)
+        {
+            si (v->valor != (i64)ZEPHYRUM)
+            {
+#ifdef _WIN32
+                CloseHandle((HANDLE)(memoriae_index)v->valor);
+#endif
+                v->valor = ZEPHYRUM;
+            }
+        }
+        machinula->indices_windows = NIHIL;
+    }
 }
 
 
@@ -5104,6 +7542,33 @@ hic_manens constans character* constans NOMINA_POSIX_SOLA[] = {
     "nanosleep", "gettimeofday", "clock_gettime", "fsync", NIHIL
 };
 
+/* LIV nomina Windows sola (M6 2b.3, 2b.4, 2b.6). Lineae eorum in
+ * omni hospite stant; in hospite POSIX tabula nativa eas CELAT
+ * (programma POSIX quod tale nomen ipsum definit suum habet), tabula
+ * "windows" posita ostendit. */
+hic_manens constans character* constans NOMINA_WINDOWS_SOLA[] = {
+    "_open", "_close", "_write", "_chmod", "_mkdir", "_rmdir",
+    "_getcwd", "_lseek", "_commit", "_locking", "GetLastError",
+    "Sleep", "FindFirstFileA", "FindNextFileA", "FindClose",
+    "GetFileAttributesA", "GetFileAttributesExA", "GetFullPathNameA",
+    "DeleteFileA", "MoveFileExA", "RemoveDirectoryA",
+    "SetFileAttributesA", "GetSystemTimeAsFileTime",
+    "GetCurrentProcessId", "GetCurrentProcess", "CreateDirectoryA",
+    "GetProcessMemoryInfo", "_putenv_s", "QueryPerformanceCounter",
+    "QueryPerformanceFrequency",
+    "QueryUnbiasedInterruptTime", "GetSystemDirectoryA", "_stricmp",
+    "CloseHandle", "CreatePipe", "CreateFileA", "ReadFile",
+    "PeekNamedPipe", "SetHandleInformation", "WaitForSingleObject",
+    "GetExitCodeProcess", "GetProcessTimes", "OpenProcess",
+    "TerminateProcess", "ResumeThread", "CreateJobObjectA",
+    "SetInformationJobObject", "QueryInformationJobObject",
+    "AssignProcessToJobObject", "TerminateJobObject",
+    "InitializeProcThreadAttributeList", "UpdateProcThreadAttribute",
+    "DeleteProcThreadAttributeList", "CreateProcessA",
+    "BCryptGenRandom",
+    NIHIL
+};
+
 /* tabula hospitis posita: VERUM = nomina POSIX sola celantur */
 hic_manens b32 tabula_windows_posita = FALSUM;
 
@@ -5148,6 +7613,19 @@ machinula_aedificatum_quaerere (
             }
         }
     }
+#ifndef _WIN32
+    si (!tabula_windows_posita)
+    {
+        per (a = ZEPHYRUM; NOMINA_WINDOWS_SOLA[a] != NIHIL; a++)
+        {
+            si (chorda_aequalis_literis(titulus,
+                NOMINA_WINDOWS_SOLA[a]))
+            {
+                redde -I;
+            }
+        }
+    }
+#endif
     per (a = ZEPHYRUM; a < (i32)AEDIFICATA_NUMERUS; a++)
     {
         si (chorda_aequalis_literis(titulus, AEDIFICATA[a].titulus))

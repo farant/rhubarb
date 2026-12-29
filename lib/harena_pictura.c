@@ -125,6 +125,7 @@ nomen structura {
 } Positura;
 
 structura HarenaPictura {
+  StatuaPictrixNumeri  numeri;       /* quadri ultimi */
               Piscina* piscina;
                 Forma  conclave;
                 Forma  arcus[III][ARCUS_GRADUS];
@@ -151,6 +152,7 @@ structura HarenaPictura {
                   b32  a_latere;
 HarenaOculusLateralis  oculus_lateralis;
                   b32  athletae_celantur;
+                  b32  celati[PUGNA_ATHLETAE];
                   f32  fauces[III];          /* x, z, radius */
 };
 
@@ -879,6 +881,29 @@ harena_pictura_creare (
     redde p;
 }
 
+b32
+harena_picturam_praeparare (
+    constans HarenaPictura* p,
+             StatuaPictrix* sp)
+{
+    b32 paratae = VERUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_GENERA; k++)
+    {
+        constans Bestia* b = &p->bestiae[k];
+
+        paratae = statua_pictrix_parare(sp, b->statua) && paratae;
+        paratae = statua_pictrix_parare(sp, b->alba) && paratae;
+        paratae = statua_pictrix_parare(sp, b->rubra) && paratae;
+        paratae = statua_pictrix_parare(sp, b->frigida) && paratae;
+        paratae = statua_pictrix_parare(sp, b->rigida) && paratae;
+        paratae = statua_pictrix_parare(sp, b->ardens) && paratae;
+        paratae = statua_pictrix_parare(sp, b->stupens) && paratae;
+    }
+    redde paratae;
+}
+
 
 /* ==================================================
  * Ornatus per gradus
@@ -912,6 +937,15 @@ harena_picturam_athletas_celare (
               b32  celantur)
 {
     p->athletae_celantur = celantur;
+}
+
+vacuum
+harena_picturam_athletam_celare (
+    HarenaPictura* p,
+              i32  athleta,
+              b32  celatur)
+{
+    p->celati[athleta] = celatur;
 }
 
 vacuum
@@ -1603,8 +1637,9 @@ _athletas_locare (
         /* tutus: micat; percussus: albus */
         alba = mores->candor && a->actus == PUGNA_LAESUS
             && (a->gelu > 0.0f || a->tempus < 0.05f);
-        si (   a->tutum > 0.0f && a->actus != PUGNA_LAESUS
-            && a->actus != PUGNA_IACET && pugna->passus % VIII < III)
+        si (   p->celati[k] || (a->tutum > 0.0f
+            && a->actus != PUGNA_LAESUS && a->actus != PUGNA_IACET
+            && pugna->passus % VIII < III))
         {
             perge;
         }
@@ -2110,7 +2145,18 @@ harena_pictura_pingere (
     }
     fauces_lucem_ponere(&lux, p->fauces[ZEPHYRUM], p->fauces[I],
         p->fauces[II]);
-    redde statua_locatae_parare(index, sp) == ZEPHYRUM
-        && statua_locatae_scaenam_pingere(index, sp, &oculus, ZEPHYRUM,
-            ZEPHYRUM, latitudo, altitudo, &lux, NIHIL);
+    si (statua_locatae_parare(index, sp) != ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    statua_locatae_sphaeras_supplere(index, sp);
+    redde statua_locatae_scaenam_pingere(index, sp, &oculus, ZEPHYRUM,
+        ZEPHYRUM, latitudo, altitudo, &lux, &p->numeri);
+}
+
+constans StatuaPictrixNumeri*
+harena_picturae_numeri (
+    constans HarenaPictura* pictura)
+{
+    redde pictura ? &pictura->numeri : NIHIL;
 }

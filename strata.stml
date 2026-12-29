@@ -131,11 +131,22 @@
              descriptio="arbor artium glandis: puncta, series servatae, liber concursuum, tabella eius"/>
     <familia titulus="missilia" utitur="pugna iactus" moduli="missilia"
              descriptio="res iactae in pugna: volant, feriunt, resiliunt, turres gignunt; sine pictura"/>
+    <familia titulus="trames" moduli="trames"
+             descriptio="via cui turba insistit: linea fracta cum latitudine"/>
+    <familia titulus="propositum" moduli="propositum"
+             descriptio="locus per tempus certum defendendus; quid laedat vocans dicit"/>
+    <familia titulus="caterva" utitur="pugna trames" moduli="caterva"
+             descriptio="flumen hostium per tramites, sine fine; sine pictura"/>
+    <familia titulus="turres" utitur="pugna iactus missilia" moduli="turres"
+             descriptio="machinae sociae quae hostes petunt: genus tabula morum est; sine pictura"/>
     <familia titulus="pedisequi" moduli="pedisequi"
              descriptio="bestiolae ducem laxe sequuntur; terram vocans curat"/>
     <familia titulus="gigas_pictura" moduli="gigas_pictura gigas_sonus"
              utitur="pugna sonus_loci"
              descriptio="gigas pictus et sonans, quolibet loco"/>
+    <familia titulus="corvi" moduli="corvi corvi_duces corvi_pictura"
+             utitur="mercator_pictura"
+             descriptio="aves quae supra locum gyrant et iuxta eum sedent, et forma earum"/>
     <familia titulus="antrum" moduli="antrum antrum_statua"
              utitur="terrenum"
              descriptio="ora antrorum in rupibus: ubi, ex semine, et qua forma"/>
@@ -218,10 +229,13 @@
              plagulae="tools/saltator.c"/>
     <familia titulus="harena"
              descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
-             moduli="explosio harena_dolia harena_acta harena_apparatus harena_arbor harena_artes harena_carrus harena_carrus_campus
+             moduli="explosio harena_dolia harena_acta harena_apparatus harena_arbor harena_artes
+                     harena_bellum harena_bellum_campus harena_bellum_pictura
+                     harena_carrus harena_carrus_campus
                      harena_carrus_pictura harena_conclave harena_descensus
                      harena_descensus_pictura harena_elementa
-                     harena_elementa_pictura harena_fenestra
+                     harena_elementa_pictura harena_fauces
+                     harena_fauces_pictura harena_fenestra
                      harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura
                      harena_iactus harena_iactus_pictura
                      harena_lateris_formae
@@ -239,7 +253,7 @@
              plagulae="tools/vorago.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_silva
+             moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_silva
                      ambulator_defectus ambulator_iussum ambulator_officina
                      ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda

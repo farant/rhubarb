@@ -170,6 +170,23 @@ statua_locatae_parare (
     redde fractae;
 }
 
+vacuum
+statua_locatae_sphaeras_supplere (
+    StatuaLocatae* l,
+    StatuaPictrix* sp)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; l && k < l->numerus; k++)
+    {
+        si (!l->series[k].sphaerae)
+        {
+            l->series[k].sphaerae = statua_pictrix_sphaerae(sp,
+                l->series[k].statua);
+        }
+    }
+}
+
 b32
 statua_locatae_scaenam_pingere (
        constans StatuaLocatae* l,

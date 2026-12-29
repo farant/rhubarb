@@ -22,6 +22,7 @@
 #include "gigantes.h"
 #include "gigas.h"
 #include "gigas_mores.h"
+#include "harena_bellum.h"
 #include "harena_carrus.h"
 #include "harena_vorago.h"
 #include "harena_hypogeum.h"
@@ -101,6 +102,21 @@ harena_scriptura_vorago (
          constans HarenaMerces* merces,
     constans HarenaMercesMores* mercium,
                            i32  adventus);
+
+/* solum belli; @merces NIHIL licet */
+vacuum
+harena_scriptura_bellum (
+               HarenaScriptura* s,
+         constans HarenaBellum* bellum,
+                constans Pugna* p,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium,
+                           i32  adventus);
+
+i32
+harena_scripturae_vis_belli (
+    constans HarenaBellum* bellum,
+                      i32  adventus);
 
 i32
 harena_scripturae_vis_voraginis (

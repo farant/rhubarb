@@ -4,6 +4,7 @@
 #include "credo.h"
 #include "peculium.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 interior vacuum
@@ -59,7 +60,8 @@ _sectio_taberna (
     CREDO_VERUM(dispares > D);
     per (k = ZEPHYRUM; k < PECULIUM_RES; k++)
     {
-        CREDO_VERUM(visa[k] > L);
+        CREDO_VERUM(m.maxima[k] == ZEPHYRUM ? visa[k] == ZEPHYRUM
+            : visa[k] > L);
     }
 
     CREDO_GRADUS("calcei rariores quam crystallus et bestiola");
@@ -76,6 +78,49 @@ _sectio_taberna (
     {
         CREDO_AEQUALIS_S32((s32)t.merx[k], (s32)PECULIUM_REMEDIUM);
     }
+}
+
+interior vacuum
+_sectio_fauces (
+    CredoContextus* c)
+{
+    PeculiumMores m = peculium_mores_ordinarii();
+         Peculium p;
+          Taberna t;
+              i32 visae = ZEPHYRUM;
+              i32 k;
+              s32 d;
+
+    (vacuum)c;
+    peculium_incipere(&p, ZEPHYRUM);
+    m.maxima[PECULIUM_FAUCES] = ZEPHYRUM;
+    CREDO_GRADUS("dum summa 0 est nec veneunt nec inveniuntur");
+    CREDO_FALSUM(peculium_invenire(&p, &m, PECULIUM_FAUCES));
+
+    CREDO_GRADUS("summa 2: rarae veneunt, bis inveniuntur");
+    m.maxima[PECULIUM_FAUCES] = II;
+    per (d = I; d <= M; d++)
+    {
+        peculium_tabernam_struere(&p, &m, VII, d, &t);
+        per (k = ZEPHYRUM; k < PECULIUM_MERCES; k++)
+        {
+            visae += t.merx[k] == PECULIUM_FAUCES ? I : ZEPHYRUM;
+        }
+    }
+    imprimere("fauces in %u tabernis ex %u\n", visae, M);
+    CREDO_VERUM(visae > L && visae < CCC);
+    CREDO_VERUM(peculium_invenire(&p, &m, PECULIUM_FAUCES));
+    CREDO_VERUM(peculium_invenire(&p, &m, PECULIUM_FAUCES));
+    CREDO_FALSUM(peculium_invenire(&p, &m, PECULIUM_FAUCES));
+    CREDO_AEQUALIS_S32(p.res[PECULIUM_FAUCES], (s32)II);
+    CREDO_AEQUALIS_S32(p.nummi, ZEPHYRUM);
+
+    CREDO_GRADUS("remedium et forma sine bestiola non inveniuntur");
+    CREDO_FALSUM(peculium_invenire(&p, &m, PECULIUM_REMEDIUM));
+    CREDO_FALSUM(peculium_invenire(&p, &m, PECULIUM_FLOS));
+    p.res[PECULIUM_ASSECLA] = I;
+    CREDO_VERUM(peculium_invenire(&p, &m, PECULIUM_FLOS));
+    CREDO_AEQUALIS_S32((s32)p.formae[ZEPHYRUM], (s32)ASSECLA_FLOS);
 }
 
 interior vacuum
@@ -190,10 +235,10 @@ _sectio_auctus (
     CREDO_VERUM(memcmp(&a, &b, magnitudo(a)) == ZEPHYRUM);
 
     CREDO_GRADUS("par calceorum quodque triginta centesimas addit");
-    p.res[PECULIUM_CALCEI] = II;
-    p.res[PECULIUM_CALIGAE] = I;
-    p.res[PECULIUM_PINNA] = III;
-    p.res[PECULIUM_CRYSTALLUS] = II;
+    p.res[PECULIUM_CALCEI]      = II;
+    p.res[PECULIUM_CALIGAE]     = I;
+    p.res[PECULIUM_PINNA]       = III;
+    p.res[PECULIUM_CRYSTALLUS]  = II;
     peculium_augere(&p, &m, &a);
     CREDO_VERUM(fabs((f64)a.cursus_auctus - 0.6) < 1.0e-4);
     CREDO_VERUM(fabs((f64)a.saltus_auctus - 0.5) < 1.0e-4);
@@ -211,6 +256,7 @@ _sectio_auctus (
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "fauces", _sectio_fauces, NIHIL, NIHIL, NIHIL, NIHIL },
     { "taberna", _sectio_taberna, NIHIL, NIHIL, NIHIL, NIHIL },
     { "emptio", _sectio_emptio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "formae", _sectio_formae, NIHIL, NIHIL, NIHIL, NIHIL },

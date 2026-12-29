@@ -145,6 +145,48 @@ _sectio_moderamen (
     CREDO_FALSUM(ligamina_tenta(&l, ACTIO_DEORSUM));
 }
 
+/* locus novus (ligamina_liberare) dum aliquid tenetur: ictus nullus
+ * donec solvitur et iterum premitur */
+interior vacuum
+_sectio_trans_locum (
+    CredoContextus* c)
+{
+    Ligamina l;
+     Eventus e;
+         i32 a = (i32)I << MODERAMEN_BULLA_INFERA;
+
+    (vacuum)c;
+    CREDO_VERUM(ligamina_initiare(&l, TABULA, NUMERUS, ACTIONES));
+
+    CREDO_GRADUS("clavis iterata tenta est, ictus numquam");
+    memset(&e, ZEPHYRUM, magnitudo(e));
+    e.genus                = EVENTUS_CLAVIS_DEPRESSUS;
+    e.datum.clavis.actio   = EVENTUS_ACTIO_ITERATA;
+    e.datum.clavis.clavis  = CLAVIS_SPATIUM;
+    CREDO_VERUM(ligamina_eventum_accipere(&l, &e));
+    CREDO_VERUM(ligamina_tenta(&l, ACTIO_SALTUS));
+    CREDO_FALSUM(ligamina_ictum(&l, ACTIO_SALTUS));
+    (vacuum)_clavis(&l, FALSUM, CLAVIS_SPATIUM, ' ');
+    (vacuum)_clavis(&l, VERUM, CLAVIS_SPATIUM, ' ');
+    CREDO_VERUM(ligamina_ictum(&l, ACTIO_SALTUS));
+
+    CREDO_GRADUS("bulla alibi pressa tacet donec solvitur");
+    ligamina_liberare(&l);
+    ligamina_bullam_tacere(&l, ACTIO_SALTUS);
+    _moderamen(&l, MODERAMEN_NOTITIA_MUTATA, a, ZEPHYRUM, ZEPHYRUM);
+    CREDO_FALSUM(ligamina_ictum(&l, ACTIO_SALTUS));
+    _moderamen(&l, MODERAMEN_NOTITIA_MUTATA, ZEPHYRUM, ZEPHYRUM,
+        ZEPHYRUM);
+    _moderamen(&l, MODERAMEN_NOTITIA_MUTATA, a, ZEPHYRUM, ZEPHYRUM);
+    CREDO_VERUM(ligamina_ictum(&l, ACTIO_SALTUS));
+
+    CREDO_GRADUS("clavem non tacet");
+    ligamina_liberare(&l);
+    ligamina_bullam_tacere(&l, ACTIO_SALTUS);
+    (vacuum)_clavis(&l, VERUM, CLAVIS_SPATIUM, ' ');
+    CREDO_VERUM(ligamina_ictum(&l, ACTIO_SALTUS));
+}
+
 interior vacuum
 _sectio_prava (
     CredoContextus* c)
@@ -165,6 +207,7 @@ _sectio_prava (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "claves", _sectio_claves, NIHIL, NIHIL, NIHIL, NIHIL },
     { "moderamen", _sectio_moderamen, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "trans locum", _sectio_trans_locum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "prava", _sectio_prava, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

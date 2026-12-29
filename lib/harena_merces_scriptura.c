@@ -206,7 +206,7 @@ harena_merces_res_scribere (
 {
     hic_manens constans character* constans BREVES[PECULIUM_RES] = {
         "dash", "boots", "feather", "speed", "pets", "thorn", "puff",
-        "bloom", ""
+        "bloom", "hole", ""
     };
     character textus[CC];
           i32 k;

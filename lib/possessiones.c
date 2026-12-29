@@ -29,6 +29,7 @@ hic_manens constans ConstitutioDeclaratio VALORES[] = {
     VALOR_NUMERUS("possessiones.pinnae", "Feathers"),
     VALOR_NUMERUS("possessiones.calcei", "Pairs of swift shoes"),
     VALOR_NUMERUS("possessiones.asseclae", "Pets"),
+    VALOR_NUMERUS("possessiones.fauces", "Hungry holes"),
     VALOR_TEXTUS(FORMAE_TITULUS, "63", "What each pet has grown into"),
     VALOR_TEXTUS(ARTES_TITULUS, "255", "The skill tree")
 };
@@ -44,7 +45,8 @@ hic_manens constans ResServata RES[] = {
     { "possessiones.caligae",   PECULIUM_CALIGAE },
     { "possessiones.pinnae",    PECULIUM_PINNA },
     { "possessiones.calcei",    PECULIUM_CALCEI },
-    { "possessiones.asseclae",  PECULIUM_ASSECLA }
+    { "possessiones.asseclae",  PECULIUM_ASSECLA },
+    { "possessiones.fauces",    PECULIUM_FAUCES }
 };
 
 #define RERUM    ((i32)(magnitudo(RES) / magnitudo(RES[ZEPHYRUM])))

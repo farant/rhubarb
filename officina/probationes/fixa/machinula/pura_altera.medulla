@@ -18,6 +18,10 @@ externum $setbuf (i64, i64) -> vacuum
 externum $feof (i64) -> s32
 externum $labs (s64) -> s64
 externum $acos (f64) -> f64
+externum $asin (f64) -> f64
+externum $tan (f64) -> f64
+externum $tanh (f64) -> f64
+externum $strspn (i64, i64) -> i64
 externum $srand (s32) -> vacuum
 externum $rand () -> s32
 externum $rewind (i64) -> vacuum
@@ -228,6 +232,57 @@ functio $arcus () -> s32
     %r = integrare.f64.s32 %e
     redde %r
 
+; asin(1) * 1000 = 1570
+functio $arcus_sinus () -> s32
+@initium:
+    %e = vocare.f64 $asin, f64 1.0
+    %e = multiplicare.f64 %e, 1000.0
+    %r = integrare.f64.s32 %e
+    redde %r
+
+; tan(1) * 1000 = 1557
+functio $tangens () -> s32
+@initium:
+    %e = vocare.f64 $tan, f64 1.0
+    %e = multiplicare.f64 %e, 1000.0
+    %r = integrare.f64.s32 %e
+    redde %r
+
+; tanh(1) * 1000 = 761
+functio $tangens_hyperbolica () -> s32
+@initium:
+    %e = vocare.f64 $tanh, f64 1.0
+    %e = multiplicare.f64 %e, 1000.0
+    %r = integrare.f64.s32 %e
+    redde %r
+
+; strspn("aab,ab", "ab") = 3
+functio $spatium () -> s32
+@initium:
+    %v = locus $spatium_textus
+    %w = locus $spatium_signa
+    %n = vocare.i64 $strspn, i64 %v, i64 %w
+    %r = amputare.i64.s32 %n
+    redde %r
+
+; strspn("aab,ab", ",") = 0
+functio $spatium_nullum () -> s32
+@initium:
+    %v = locus $spatium_textus
+    %w = locus $spatium_aliena
+    %n = vocare.i64 $strspn, i64 %v, i64 %w
+    %r = amputare.i64.s32 %n
+    redde %r
+
+; strspn("abcabc", "cba") = 6
+functio $spatium_totum () -> s32
+@initium:
+    %v = locus $verba
+    %w = locus $spatium_plena
+    %n = vocare.i64 $strspn, i64 %v, i64 %w
+    %r = amputare.i64.s32 %n
+    redde %r
+
 ; srand idem semen bis: rand idem reddit et non negativum
 ; (a == b) + 2 * (a >= 0) = 3
 functio $sors_repetita () -> s32
@@ -350,3 +405,11 @@ datum $expressio magnitudo 8 ordinatio 1
     octeti 78203e20 30000000
 datum $via_fontis magnitudo 8 ordinatio 1
     octeti 7669612e 63000000
+datum $spatium_textus magnitudo 8 ordinatio 1
+    octeti 6161622c 61620000
+datum $spatium_signa magnitudo 4 ordinatio 1
+    octeti 61620000
+datum $spatium_aliena magnitudo 4 ordinatio 1
+    octeti 2c000000
+datum $spatium_plena magnitudo 4 ordinatio 1
+    octeti 63626100
