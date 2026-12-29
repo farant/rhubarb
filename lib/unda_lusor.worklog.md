@@ -131,3 +131,22 @@ left with its button while running on): before, the camera ended inside the
 crest; now the slabs in the line vanish and the ones beside it stay, so the
 burst is still there. A second fix (crest open in the middle) was written and
 thrown away: one mechanism is enough.
+
+## 2026-12-29 - charged cliffs are ramps (Fran: "more upward momentum")
+
+- Why short walls threw the rider forward: `vy` is smoothed over 0.1 s of
+  way, so a wall of 3 units is over before `vy` has grown, and `planum` never
+  fell below half the speed.
+- `rampa` = charge released by hand on the ground (or released in the air and
+  bursting on landing). It holds 0.8 s, and stands still while on a wall.
+  `murus` = height climbed steeply just now. At the top `_rampam_flectere`
+  bends the ordinary launch towards 105 % of the speed up and 15 % forward,
+  by charge x wall height (0.7 .. 1.7 units, after `tegit`).
+- Released up to 0.25 s after the edge, or up to 2.5 units past a wall that
+  did not throw: it still counts.
+- `_rampa_patet`: on a ledge with more wall ahead nothing is launched, or the
+  arc would hit the wall and lose everything.
+- Spins and carving burst too, but never set `rampa`; without a charge the
+  ride is unchanged (same end point in three hidden runs).
+- Seed 7, 344 -590 gyrus 180: 18 units above the edge instead of 2.4.
+- Setting `unda.rampa` 0..1; 0 = as before.

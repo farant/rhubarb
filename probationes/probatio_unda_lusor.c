@@ -37,8 +37,9 @@ nomen structura {
 } Theatrum;
 
 interior Theatrum*
-_theatrum (
-    CredoContextus* c)
+_theatrum_altum (
+    CredoContextus* c,
+               f32  mensa)
 {
               Theatrum* t = (Theatrum*)loci_ficti_memoria(c,
                   magnitudo(Theatrum));
@@ -48,7 +49,7 @@ _theatrum (
     (vacuum)loci_ficti_locus;
     per (k = ZEPHYRUM; k < TEGULAE; k++)
     {
-        f32 y = k / IV == ZEPHYRUM ? MENSA : 0.0f;
+        f32 y = k / IV == ZEPHYRUM ? mensa : 0.0f;
 
         q[k] = loci_ficti_quadratum((f32)(k % IV) * 10.0f,
             (f32)(k % IV) * 10.0f + 10.0f, (f32)(k / IV) * 10.0f,
@@ -63,6 +64,13 @@ _theatrum (
     t->l.oculus_liber    = VERUM;
     t->l.forma.altitudo  = 2.0f;
     redde t;
+}
+
+interior Theatrum*
+_theatrum (
+    CredoContextus* c)
+{
+    redde _theatrum_altum(c, MENSA);
 }
 
 interior vacuum
@@ -366,6 +374,73 @@ _sectio_onus (
     unda_lusor_purgare(&t->u, &t->l);
 }
 
+/* rupem altam @mensa cum onere @onus scandit. Redde: quantum supra
+ * eam surgat; *@longe: quam procul a crepidine in summo arcu sit */
+interior f32
+_rampam_temptare (
+    CredoContextus* c,
+               f32  mensa,
+               f32  onus,
+               f32* longe)
+{
+    Theatrum* t = _theatrum_altum(c, mensa);
+         i32  k;
+
+    _ponere(t, 20.0f, 28.0f, 180.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    per (k = ZEPHYRUM; k < CC && t->u.z > 16.0f; k++)
+    {
+        _gradi(t, I);
+    }
+    si (onus > 0.0f)
+    {
+        t->u.onerat         = VERUM;
+        t->u.onus           = onus;
+        t->u.oneris_tempus  = 1.0f;
+    }
+    t->summa      = 0.0f;
+    t->descensus  = ZEPHYRUM;
+    *longe        = 0.0f;
+    per (k = ZEPHYRUM; k < CC && t->descensus == ZEPHYRUM
+        && t->u.z > 0.5f; k++)
+    {
+        f32 prior = t->summa;
+
+        _gradi(t, I);
+        *longe = t->summa > prior ? 10.0f - t->u.z : *longe;
+    }
+    unda_lusor_purgare(&t->u, &t->l);
+    redde t->summa - mensa;
+}
+
+interior vacuum
+_sectio_rampae (
+    CredoContextus* c)
+{
+    hic_manens constans f32 ALTITUDINES[] = { 3.0f, 4.0f, MENSA };
+                        f32 longe;
+                        f32 sine;
+                        f32 media;
+                        f32 plena;
+                        i32 k;
+
+    CREDO_GRADUS("onus emissum: rupes, etiam humilis, sursum iacit");
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        sine   = _rampam_temptare(c, ALTITUDINES[k], 0.0f, &longe);
+        media  = _rampam_temptare(c, ALTITUDINES[k], 0.5f, &longe);
+        plena  = _rampam_temptare(c, ALTITUDINES[k], 1.0f, &longe);
+        CREDO_VERUM(longe < 0.6f * plena);
+        CREDO_VERUM(media > sine + 1.5f);
+        CREDO_VERUM(plena > media + 3.0f);
+        CREDO_VERUM(plena > 11.0f);
+        CREDO_VERUM(plena < 26.0f);
+    }
+    CREDO_GRADUS("saxum humile nihil iacit");
+    plena = _rampam_temptare(c, 1.0f, 1.0f, &longe);
+    CREDO_VERUM(plena < 4.0f);
+}
+
 /* ex summa rupe alte emissa, @n gradus in latus intendens */
 interior vacuum
 _gyrare (
@@ -621,10 +696,10 @@ interior StereometriaVector
 _medium_cristae (
     constans StatuaLocatae* l)
 {
-                   i32  numerus;
-                   i32  k;
+                      i32  numerus;
+                      i32  k;
     constans StatuaLocata* s = statua_locatae_omnes(l, &numerus);
-     StereometriaVector m = stereometria_vector(0.0f, 0.0f, 0.0f);
+       StereometriaVector  m = stereometria_vector(0.0f, 0.0f, 0.0f);
 
     per (k = ZEPHYRUM; k < numerus; k++)
     {
@@ -639,13 +714,13 @@ interior vacuum
 _sectio_pictura (
     CredoContextus* c)
 {
-         Theatrum* t = _theatrum(c);
-      UndaPictura* p = unda_pictura_creare(c->piscina);
-    StatuaLocatae* l = statua_locatae_creare(c->piscina, C);
-              i32  k;
-              i32  in_via;
-              i32  exstant[IV];
-    StereometriaVector medium;
+              Theatrum* t = _theatrum(c);
+           UndaPictura* p = unda_pictura_creare(c->piscina);
+         StatuaLocatae* l = statua_locatae_creare(c->piscina, C);
+                   i32  k;
+                   i32  in_via;
+                   i32  exstant[IV];
+    StereometriaVector  medium;
 
     CREDO_GRADUS("glebae vehentem sequuntur, post finem crista manet");
     CREDO_NON_NIHIL(p);
@@ -897,6 +972,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "saltus_et_oculus", _sectio_saltus_et_oculus, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "onus", _sectio_onus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "rampae", _sectio_rampae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gyri", _sectio_gyri, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sectio", _sectio_sectionis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "elatio", _sectio_elationis, NIHIL, NIHIL, NIHIL, NIHIL },

@@ -88,6 +88,9 @@ nomen structura {
                               * unda evanescit; altior tanto minus alta
                               * est. Infra altitudinem maneat */
     f32 saltus;              /* desiliens: celeritas sursum */
+    f32 rampa;               /* 0..1: quantum onus plenum in rupe
+                              * celeritatem sursum vertat; 0: rupes
+                              * superatur, via pergit */
     f32 volatus;             /* de crepidine: celeritas sursum summa,
                               * unda celeritate ordinaria vecta */
     f32 onerandi_tempus;     /* secundae usque ad onus plenum */
@@ -126,6 +129,10 @@ nomen structura {
                 f32 oneris_tempus;
                 f32 onus_servatum; /* in aere dimissum: terram exspectat */
                 f32 labrum;        /* secundae: crepido adhuc iuvat */
+                f32 rampa;         /* onus emissum: rupes sursum iacit */
+                f32 rampae_tempus; /* secundae quibus adhuc valet */
+                f32 murus;         /* quantum praerupte ascenderit */
+                f32 a_muro;        /* unitates viae ex eo */
                 f32 aeris_tempus;  /* secundae ex quo volat */
                 f32 gyrus;         /* gradus personae super facies */
                 f32 sectio;        /* -1 .. 1: quantum secuit; signum: latus */
