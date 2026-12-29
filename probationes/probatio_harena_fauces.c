@@ -6,6 +6,7 @@
 #include "gigas_mores.h"
 #include "harena_descensus.h"
 #include "harena_fauces.h"
+#include "harena_mores.h"
 #include "piscina.h"
 #include "pugna_mores.h"
 #include "sors.h"
@@ -680,6 +681,131 @@ _sectio_scalae (
     CREDO_AEQUALIS_I32(f->usus[ZEPHYRUM], ZEPHYRUM);
 }
 
+/* foramen apertum in solo @profunditas, scala, deinde solum proprium
+ * @locus; ibi bulla premitur si @petit. Redde: signatura finis */
+interior i32
+_in_proprium (
+                    Ludus* l,
+     HarenaDescensusLocus  locus,
+                      s32  profunditas,
+                      b32  petit)
+{
+    HarenaMores   visus  = harena_mores_ordinarii();
+    HarenaFauces* f      = l->d.fauces;
+            i64   semen;
+            i32   k;
+            b32   patet = FALSUM;
+           character vestigium[LXIV];
+
+    sprintf(vestigium, "locus %u ex solo %d", (i32)locus, profunditas);
+    CREDO_GRADUS(vestigium);
+    per (semen = I; semen < XL && !patet; semen++)
+    {
+        s32 c;
+
+        CREDO_NECESSE(_solum(l, semen, profunditas, I));
+        per (c = ZEPHYRUM; c < l->d.hypogeum.solum.cubiculorum
+            && !patet; c++)
+        {
+            PugnaAthleta* a = &l->p.athletae[ZEPHYRUM];
+
+            harena_hypogeum_medium(&l->d.hypogeum, c, &a->x, &a->z);
+            a->y        = 0.0f;
+            a->in_solo  = VERUM;
+            patet = harena_fauces_licet(&l->d.hypogeum, a->x, a->z,
+                2.0f) && _petere(l, ZEPHYRUM);
+        }
+    }
+    CREDO_NECESSE(patet);
+    per (k = ZEPHYRUM; k < XX; k++)
+    {
+        (vacuum)_gradus(l);
+    }
+    CREDO_AEQUALIS_I32(harena_fauces_lusor(f), ZEPHYRUM);
+    l->mores.saltus_per     = visus.saltus_per;
+    l->mores.carrus_per     = visus.carrus_per;
+    l->mores.vorago_per     = visus.vorago_per;
+    l->mores.bellum_per     = visus.bellum_per;
+    CREDO_VERUM(harena_descensus_locus(&l->mores, profunditas + (s32)I)
+        == locus);
+    l->d.hypogeum.transitus = HARENA_HYPOGEUM_TRANSITUS;
+    (vacuum)_gradus(l);
+    CREDO_AEQUALIS_I32(harena_fauces_lusor(f), HARENA_FAUCES_NEMO);
+    per (k = ZEPHYRUM; k < L
+        && !harena_descensus_extra_hypogeum(&l->d); k++)
+    {
+        (vacuum)_gradus(l);
+    }
+    CREDO_NECESSE(harena_descensus_extra_hypogeum(&l->d));
+    CREDO_AEQUALIS_I32(f->usus[ZEPHYRUM], ZEPHYRUM);
+    CREDO_VERUM(l->d.in_voragine
+        || !l->p.athletae[ZEPHYRUM].alienus);
+    si (l->d.in_bello)
+    {
+        /* iuxta signum, deinde iuxta turrem primam */
+        l->p.athletae[ZEPHYRUM].x = l->d.bellum->signum.x + 0.8f;
+        l->p.athletae[ZEPHYRUM].z = l->d.bellum->signum.z;
+    }
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        si (k == II && l->d.in_bello)
+        {
+            CREDO_NECESSE(l->d.bellum->turres.numerus > ZEPHYRUM);
+            l->p.athletae[ZEPHYRUM].x
+                = l->d.bellum->turres.singulae[ZEPHYRUM].x + 0.8f;
+            l->p.athletae[ZEPHYRUM].z
+                = l->d.bellum->turres.singulae[ZEPHYRUM].z;
+        }
+        f->petunt[ZEPHYRUM] = petit && k % II == ZEPHYRUM;
+        (vacuum)_gradus(l);
+        CREDO_VERUM(f->negatum == f->petunt[ZEPHYRUM]);
+        CREDO_AEQUALIS_I32(harena_fauces_lusor(f), HARENA_FAUCES_NEMO);
+        CREDO_AEQUALIS_I32(f->usus[ZEPHYRUM], ZEPHYRUM);
+    }
+    f->petunt[ZEPHYRUM]  = FALSUM;
+    k                    = pugna_signatura(&l->p);
+    si (l->d.in_bello)
+    {
+        k += harena_bellum_signatura(l->d.bellum);
+    }
+    /* infra: solum solitum, ubi foramen iterum licet */
+    l->p.exitus             = PUGNA_PUGNATUR;
+    l->d.carrus->finis      = CD;
+    l->d.saltus->finis      = CD;
+    l->d.vorago->descendit  = CD;
+    l->d.bellum->finis      = CD;
+    l->mores.saltus_per     = ZEPHYRUM;
+    l->mores.carrus_per     = ZEPHYRUM;
+    l->mores.vorago_per     = ZEPHYRUM;
+    l->mores.bellum_per     = ZEPHYRUM;
+    (vacuum)_gradus(l);
+    CREDO_FALSUM(harena_descensus_extra_hypogeum(&l->d));
+    CREDO_AEQUALIS_I32(harena_fauces_residui(f, (s32)IX, ZEPHYRUM), IX);
+    redde k;
+}
+
+/* petitio in locis propriis nihil mutat praeter sonum recusationis */
+interior vacuum
+_sectio_propria (
+    CredoContextus* c)
+{
+    hic_manens constans HarenaDescensusLocus LOCI[IV] = {
+        HARENA_DESCENSUS_SALTUS, HARENA_DESCENSUS_CARRUS,
+        HARENA_DESCENSUS_VORAGO, HARENA_DESCENSUS_BELLUM
+    };
+    hic_manens constans s32 SOLA_ANTE[IV] = { 1, 4, 3, 6 };
+    i32 k;
+
+    (vacuum)c;
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        i32 sine = _in_proprium(&_ludus, LOCI[k], SOLA_ANTE[k], FALSUM);
+
+        CREDO_AEQUALIS_I32(_in_proprium(&_ludus, LOCI[k], SOLA_ANTE[k],
+            VERUM), sine);
+    }
+}
+
 interior i32
 _cursus (
        Ludus* l,
@@ -743,6 +869,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "sacellum", _sectio_sacellum, _parare, _purgare, NIHIL, NIHIL },
     { "duo", _sectio_duo, _parare, _purgare, NIHIL, NIHIL },
     { "scalae", _sectio_scalae, _parare, _purgare, NIHIL, NIHIL },
+    { "propria", _sectio_propria, _parare, _purgare, NIHIL, NIHIL },
     { "iteratio", _sectio_iteratio, _parare, _purgare, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

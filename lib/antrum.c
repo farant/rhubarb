@@ -139,6 +139,103 @@ _impeditur (
     redde FALSUM;
 }
 
+vacuum
+antrum_quaestionem_incipere (
+    AntrumQuaestio* q,
+               i64  semen,
+               f32  pars,
+               s32  cella_x,
+               s32  cella_z)
+{
+    i64 clavis = (i64)(i32)cella_x * 0x9E3779B1u
+        + (i64)(i32)cella_z * 0x85EBCA77u + 0x27D4EB2Fu;
+
+    memset(q, ZEPHYRUM, magnitudo(*q));
+    q->cella_x = cella_x;
+    q->cella_z = cella_z;
+    q->optimum = BONITAS_MINIMA;
+    sors_seminare(&q->sors, semen ^ SEMEN_ANTRORUM, clavis);
+    q->os.semen  = (i64)sors_proximum(&q->sors) | I;
+    q->finita    = sors_f32(&q->sors) >= pars;
+}
+
+/* punctum unum cellae tentare. VERUM: locus aptus erat et vicini
+ * quaesiti sunt (pretiosum) */
+interior b32
+_punctum_tentare (
+            AntrumQuaestio* q,
+    constans TerrenumRegio* regio)
+{
+    f32 x = ((f32)q->cella_x + 0.05f + 0.9f * sors_f32(&q->sors))
+        * ANTRUM_CELLA;
+    f32 z = ((f32)q->cella_z + 0.05f + 0.9f * sors_f32(&q->sors))
+        * ANTRUM_CELLA;
+    b32 aptum = FALSUM;
+    i32 j;
+
+    si (   terrenum_clivus(regio, x, z) > CLIVUS_LIMINIS
+        || !_liber(regio, x, z)
+        || terrenum_silva(regio, x, z) > SILVA_SUMMA)
+    {
+        redde FALSUM;
+    }
+    per (j = ZEPHYRUM; j < DIRECTIONES; j++)
+    {
+        f64 angulus  = (f64)j * 2.0 * PI / (f64)DIRECTIONES;
+        i32 n;
+
+        /* locus vix aptus: circa eum meliores quaeruntur */
+        si (!(antrum_locus_aptus(regio, x, z, (f32)sin(angulus),
+            (f32)cos(angulus)) > 0.0f))
+        {
+            perge;
+        }
+        aptum = VERUM;
+        per (n = ZEPHYRUM; n <= CIRCUITUS; n++)
+        {
+            f32 p_x = n ? x + (sors_f32(&q->sors) - 0.5f) * X : x;
+            f32 p_z = n ? z + (sors_f32(&q->sors) - 0.5f) * X : z;
+            f64 flexus   = n ? angulus
+                + ((f64)sors_f32(&q->sors) - 0.5) : angulus;
+            f32 foras_x = (f32)sin(flexus);
+            f32 foras_z = (f32)cos(flexus);
+            f32 bonitas  = antrum_locus_aptus(regio, p_x, p_z, foras_x,
+                foras_z);
+
+            si (   bonitas > q->optimum
+                && !_impeditur(regio, p_x, p_z, foras_x, foras_z))
+            {
+                q->optimum     = bonitas;
+                q->os.x        = p_x;
+                q->os.y        = _altum(regio, p_x, p_z);
+                q->os.z        = p_z;
+                q->os.foras_x  = foras_x;
+                q->os.foras_z  = foras_z;
+            }
+        }
+    }
+    redde aptum;
+}
+
+b32
+antrum_quaestionem_gradui (
+            AntrumQuaestio* q,
+    constans TerrenumRegio* regio,
+                       i32  puncta)
+{
+    b32 aptum = FALSUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < puncta && !q->finita && !aptum; k++)
+    {
+        aptum = _punctum_tentare(q, regio);
+        q->tentata++;
+        q->finita = q->tentata >= CONATUS;
+    }
+    q->patet = q->optimum > BONITAS_MINIMA;
+    redde q->finita;
+}
+
 b32
 antrum_cellae (
                        i64  semen,
@@ -148,70 +245,15 @@ antrum_cellae (
                        s32  cella_z,
                     Antrum* os)
 {
-    Sors sors;
-     i64 clavis = (i64)(i32)cella_x * 0x9E3779B1u
-         + (i64)(i32)cella_z * 0x85EBCA77u + 0x27D4EB2Fu;
-     f32 optimum = BONITAS_MINIMA;
-     i32 k;
-     i32 j;
+    AntrumQuaestio q;
 
-    sors_seminare(&sors, semen ^ SEMEN_ANTRORUM, clavis);
-    os->semen = (i64)sors_proximum(&sors) | I;
-    si (sors_f32(&sors) >= pars)
+    antrum_quaestionem_incipere(&q, semen, pars, cella_x, cella_z);
+    dum (!antrum_quaestionem_gradui(&q, regio, CONATUS))
     {
-        redde FALSUM;
+        /* post locum aptum gradus finitur, quaestio pergit */
     }
-    per (k = ZEPHYRUM; k < CONATUS; k++)
-    {
-        f32 x = ((f32)cella_x + 0.05f + 0.9f * sors_f32(&sors))
-            * ANTRUM_CELLA;
-        f32 z = ((f32)cella_z + 0.05f + 0.9f * sors_f32(&sors))
-            * ANTRUM_CELLA;
-
-        si (   terrenum_clivus(regio, x, z) > CLIVUS_LIMINIS
-            || !_liber(regio, x, z)
-            || terrenum_silva(regio, x, z) > SILVA_SUMMA)
-        {
-            perge;
-        }
-        per (j = ZEPHYRUM; j < DIRECTIONES; j++)
-        {
-            f64 angulus  = (f64)j * 2.0 * PI / (f64)DIRECTIONES;
-            i32 q;
-
-            /* locus vix aptus: circa eum meliores quaeruntur */
-            si (!(antrum_locus_aptus(regio, x, z, (f32)sin(angulus),
-                (f32)cos(angulus)) > 0.0f))
-            {
-                perge;
-            }
-            per (q = ZEPHYRUM; q <= CIRCUITUS; q++)
-            {
-                f32 p_x      = q ? x + (sors_f32(&sors) - 0.5f) * X
-                    : x;
-                f32 p_z      = q ? z + (sors_f32(&sors) - 0.5f) * X
-                    : z;
-                f64 flexus   = q ? angulus
-                    + ((f64)sors_f32(&sors) - 0.5) : angulus;
-                f32 foras_x  = (f32)sin(flexus);
-                f32 foras_z  = (f32)cos(flexus);
-                f32 bonitas  = antrum_locus_aptus(regio, p_x, p_z,
-                    foras_x, foras_z);
-
-                si (   bonitas > optimum
-                    && !_impeditur(regio, p_x, p_z, foras_x, foras_z))
-                {
-                    optimum      = bonitas;
-                    os->x        = p_x;
-                    os->y        = _altum(regio, p_x, p_z);
-                    os->z        = p_z;
-                    os->foras_x  = foras_x;
-                    os->foras_z  = foras_z;
-                }
-            }
-        }
-    }
-    redde optimum > BONITAS_MINIMA;
+    *os = q.os;
+    redde q.patet;
 }
 
 vacuum

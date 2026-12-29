@@ -23,6 +23,7 @@
 #include "volumen.h"
 #include "acies_visus.h"
 #include "ambulator_castra.h"
+#include "ambulator_corvi.h"
 #include "ambulator_gigas.h"
 #include "ambulator_praeda.h"
 #include "artes_praemium.h"
@@ -68,6 +69,7 @@ nomen structura {
     AmbulatorGigantesMores gigantes;  /* ubi et quam crebro */
       AmbulatorPraedaMores praeda;        /* quoque gradu lecti */
                CastraMores castra;        /* mercatores vagi */
+       AmbulatorCorviMores corvi;         /* supra ora antrorum */
            AciesVisusMores acies;         /* quoque quadro lecti */
                 ArtesMores artes;         /* item, etiam in antris */
     /* hypogea: 'pugna', 'gigantis' et 'artes' supra eadem sunt */

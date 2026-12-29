@@ -70,7 +70,16 @@ ligamina_eventum_accipere (
             || (g->genus == LIGAMEN_RUNA
                 && g->codex == (i32)eventus->datum.clavis.runa))
         {
-            _tenere(l, k, pressa);
+            si (pressa && eventus->datum.clavis.actio
+                == EVENTUS_ACTIO_ITERATA)
+            {
+                /* tenta iam ante: ex.gr. alibi pressa */
+                l->tentae[k] = VERUM;
+            }
+            alioquin
+            {
+                _tenere(l, k, pressa);
+            }
             tactum = VERUM;
         }
     }
@@ -123,6 +132,20 @@ ligamina_liberare (
 {
     memset(l->tentae, ZEPHYRUM, magnitudo(l->tentae));
     memset(l->ictus, ZEPHYRUM, magnitudo(l->ictus));
+}
+
+vacuum
+ligamina_bullam_tacere (
+    Ligamina* l,
+         i32  actio)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < l->numerus; k++)
+    {
+        l->tentae[k] = l->tentae[k] || (l->tabula[k].actio == actio
+            && l->tabula[k].genus == LIGAMEN_BULLA);
+    }
 }
 
 b32

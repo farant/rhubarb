@@ -126,6 +126,13 @@ harena_fauces_licet (
                         f32  z,
                         f32  radius);
 
+/* pro 'ante' et 'post' in locis ubi foramen numquam aperitur: petitio
+ * recusatur (negatum), nihil consumitur */
+vacuum
+harena_fauces_recusare (
+    HarenaFauces* f,
+             i32  athletarum);
+
 vacuum
 harena_fauces_ante (
                  HarenaFauces* f,

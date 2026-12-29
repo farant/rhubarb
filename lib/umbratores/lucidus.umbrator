@@ -162,6 +162,7 @@ pixelum f4 pixela (Vertex v)
     f32 sursum;
     f32 signa = propria.tempestas.y;
     f32 caligo = 0.0;
+    f32 ubique = 0.0;
     f3  lucidum;
     f4  punctum = f4(v.oculi, 1.0);
     f2  mundi = f2(scalare(quadrum.mundi_x, punctum),
@@ -171,6 +172,12 @@ pixelum f4 pixela (Vertex v)
     f2  tabulae = sectus.xy / sectus.w;
     f2  pixeli = locus_pixeli(tabulae);
 
+    /* RES UBIQUE: foramen propinquum eam non tangit */
+    si (signa > 31.5)
+    {
+        ubique = 1.0;
+        signa = signa - 32.0;
+    }
     /* PUTEUS: res perforabilis (solum) intra circulum abest */
     si (signa > 15.5)
     {
@@ -195,7 +202,8 @@ pixelum f4 pixela (Vertex v)
     alioquin
     /* FORAMEN: res longinqua intus evanescit, res propinqua (non
      * emissiva) extra; in ora tremore pixelorum miscentur */
-    si (   (signa > 3.5 || propria.varia.y <= 0.5)
+    si (   ubique < 0.5
+        && (signa > 3.5 || propria.varia.y <= 0.5)
         && foramine_excisum(mundi, pixeli,
             signa > 3.5 ? 1.0 : 0.0) > 0.5)
     {
@@ -397,8 +405,10 @@ pixelum f4 pixela (Vertex v)
         lucidum = physica(albedo, n, norma(-v.oculi), incidentia,
             directa, ambiens, tp.rgb, obscuratio);
     }
-    /* caligo horizontis: res procul ad colorem caeli eunt */
+    /* caligo horizontis: res procul ad colorem caeli eunt. Alpha
+     * supra 1 notat rem UBIQUE: transitus aciei eam non hebetat
+     * (picta sine mixtura; transitus ceteri alpha non legunt) */
     redde f4(misce(lucidum, quadrum.horizontis_caligo.rgb, caligo),
-        1.0);
+        1.0 + 2.0 * ubique);
 }
 

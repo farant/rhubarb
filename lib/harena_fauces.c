@@ -739,6 +739,23 @@ _incipere (
 }
 
 vacuum
+harena_fauces_recusare (
+    HarenaFauces* f,
+             i32  athletarum)
+{
+    i32 k;
+
+    f->modo     = ZEPHYRUM;
+    f->negatum  = FALSUM;
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+        f->negatum = f->negatum || (f->petunt[k] && !f->priora[k]
+            && k < athletarum);
+        f->priora[k] = f->petunt[k];
+    }
+}
+
+vacuum
 harena_fauces_ante (
                  HarenaFauces* f,
    constans HarenaFaucesMores* mores,
