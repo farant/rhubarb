@@ -34,6 +34,7 @@ nomen structura {
     s32 bellum_per;          /* harena_bellum_solum_est */
     s32 circus_per;          /* ex solis a latere quae carrus relinquit
                               * (harena_circus_solum_est) */
+    s32 machinae;            /* centesimae ostiorum cum valvis */
 } HarenaMores;
 
 HarenaMores

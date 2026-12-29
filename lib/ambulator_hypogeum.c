@@ -113,6 +113,7 @@ _mores (
     m.vorago_per  = h->mores.visus->vorago_per;
     m.bellum_per  = h->mores.visus->bellum_per;
     m.circus_per  = h->mores.visus->circus_per;
+    m.machinae    = h->mores.visus->machinae;
     redde m;
 }
 
