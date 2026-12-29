@@ -224,7 +224,8 @@ ambulator_undam_initiare (
     a->lusor.procul      = _procul;
     a->lusor.procul_ctx  = a;
     a->pictura           = unda_pictura_creare(piscina);
-    redde a->pictura != NIHIL;
+    a->positura          = unda_positura_creare(piscina);
+    redde a->pictura && a->positura;
 }
 
 vacuum
@@ -255,6 +256,23 @@ ambulator_undam_premere (
     (vacuum)unda_lusor_incipere(&a->lusor, lusor);
 }
 
+vacuum
+ambulator_undam_personae (
+      AmbulatorUnda* a,
+    constans Statua* persona,
+    constans chorda* tituli,
+                i32  generatio)
+{
+    si (   !a->positura || (persona == a->persona
+               && generatio == a->generatio))
+    {
+        redde;
+    }
+    a->persona    = persona;
+    a->generatio  = generatio;
+    (vacuum)unda_posituram_personae(a->positura, persona, tituli);
+}
+
 b32
 ambulator_unda_tenet (
     constans AmbulatorUnda* a)
@@ -277,6 +295,11 @@ ambulator_undam_curare (
         a->solum = _solum(a, q->nivalis);
     }
     _sonos_curare(a, q->secundae);
+    si (   a->positura
+        && unda_posituram_gradui(a->positura, &a->lusor, q->secundae))
+    {
+        agitur = VERUM;
+    }
     si (q->pugna)
     {
         _limaces_iactare(a, &q->pugna->pugna, q->pugnae_mores);

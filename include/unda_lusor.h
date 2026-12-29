@@ -12,6 +12,10 @@
  * superficies recedit (crepido, dorsum collis) unda in aerem fertur,
  * per arcum cadit et iterum terram tangens pergit.
  *
+ * SAXA angusta (latitudine infra IV unitates) unda tegit usque ad
+ * mores.tegit: in agro saxorum aequa manet. Rupes et colles tota
+ * altitudine manent.
+ *
  * TRUNCI arborum (cellae SOLIDAE super fundum) non scanduntur: unda
  * inter eos labitur, nec umquam sistitur.
  *
@@ -60,6 +64,9 @@ nomen structura {
     f32 acceleratio;
     f32 versura;             /* gradus per s */
     f32 altitudo;            /* pedes supra terram */
+    f32 tegit;               /* res angusta (saxum) hac altitudine sub
+                              * unda evanescit; altior tanto minus alta
+                              * est. Infra altitudinem maneat */
     f32 saltus;              /* desiliens: celeritas sursum */
     f32 volatus;             /* de crepidine: celeritas sursum summa */
     f32 oculi_recessus;      /* distantia oculi multiplicatur */
@@ -81,6 +88,9 @@ nomen structura {
                 f32 z;
                 f32 facies;        /* gradus, ut MundusCorpus */
                 f32 celeritas;
+                f32 libra;         /* y lenita: hinc corpus fertur */
+                f32 ascensus;      /* quantum continue ascenderit */
+                f32 versio;        /* versura gradus ultimi: -1 .. 1 */
                 f32 vy;            /* sursum; in aere ipsa cadit */
                 f32 planum;        /* celeritas plana in aere */
                 f32 inclinatio;    /* gradus: 0 planum, 90 recta sursum;

@@ -412,7 +412,7 @@
 #define GIGANTIS_LOCATAE     720
 #define LOCATAE_MAXIMAE      (III * TERRENUM_TESSERAE_MAXIMAE + XXXII \
                               + PULVIS_MAXIMUS + CADENTIA_MAXIMA \
-                              + UNDA_GLEBAE_MAXIMAE \
+                              + UNDA_PICTURAE_LOCATAE \
                               + CASTELLA_SITUS_LOCI \
                               + SAXA_LOCATA_MAXIMA \
                               + AMBULATOR_PUGNAE_LOCATAE \
@@ -2472,9 +2472,11 @@ _personam_undae_inclinare (
     constans StatuaLocata* origo,
              StatuaLocata* locata)
 {
-    si (origo->statua == cursus->ambulator.latus.persona)
+    si (   cursus->unda.positura
+        && origo->statua == cursus->ambulator.latus.persona)
     {
-        unda_picturam_corpori(&cursus->unda.lusor, locata);
+        unda_posituram_locare(cursus->unda.positura,
+            &cursus->unda.lusor, locata);
     }
 }
 
@@ -2797,6 +2799,8 @@ _undam_curare (
     q.pugna         = cursus->pugna_valet ? &cursus->pugna : NIHIL;
     q.nivalis       = _nix_adest(cursus);
     q.secundae      = (f32)ms / 1000.0f;
+    ambulator_undam_personae(&cursus->unda, m->persona,
+        m->tituli_personae, m->generatio_statuarum);
     si (!ambulator_undam_curare(&cursus->unda, &m->lusor, &q))
     {
         redde FALSUM;

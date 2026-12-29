@@ -497,6 +497,7 @@ personam_curare (
         m->persona                    = NIHIL;
         m->momenta_personae           = NIHIL;
         m->momentorum_personae        = ZEPHYRUM;
+        m->tituli_personae            = NIHIL;
         m->sigillum_personae.mensura  = ZEPHYRUM;
         m->causa_personae.mensura     = ZEPHYRUM;
         memset(&m->lusor.forma, ZEPHYRUM, magnitudo(m->lusor.forma));
@@ -513,6 +514,7 @@ personam_curare (
     m->persona              = NIHIL;
     m->momenta_personae     = NIHIL;
     m->momentorum_personae  = ZEPHYRUM;
+    m->tituli_personae      = NIHIL;
     m->sigillum_personae    = chorda_transcribere(x->sigillum_hex,
         m->piscina_personae);
     m->causa_personae.mensura = ZEPHYRUM;
@@ -544,6 +546,7 @@ personam_curare (
     m->persona = f.statua;
     m->momenta_personae = f.momenta;
     m->momentorum_personae = f.momentorum;
+    m->tituli_personae = f.tituli;
     m->lusor.forma = mundus_forma(m->persona, m->piscina_personae);
     /* persona nova a passu primo incipit */
     m->lusor.corpus.tempus_motus = 0.0f;
