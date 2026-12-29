@@ -83,7 +83,7 @@ harena_dolia_struere (
               HarenaDolium* series,
                        i32  numerus);
 
-/* HOSPES: res aliae in eodem mundo, ut muri semel stent et vis dolii eas
+/* HOSPES: res aliae in eodem mundo, ut muri semel stent, vis dolii eas
  * quoque pellat. Ad summum HARENA_DOLIA_HOSPITES corpora,
  * HARENA_DOLIA_ARTICULI articuli */
 CorporaMundus*

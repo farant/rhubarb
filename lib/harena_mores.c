@@ -94,7 +94,7 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "harena.machinae", CONSTITUTIO_NUMERUS,
       offsetof(HarenaMores, machinae),
       "0", "100", "5",
-      "Dungeon: percent of doorways with doors (0: no lanterns either)" },
+      "Dungeon: percent of doorways with doors (0: also no lanterns)" },
     { "harena.musica", CONSTITUTIO_FRACTUS,
       offsetof(HarenaMores, musica),
       "0", "1", "0.05",
