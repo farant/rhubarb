@@ -19,6 +19,9 @@
  *
  * -hypogeum: non conclave cum undis, sed sola generata sub castello:
  * clavem quaere, portam aperi, scala descende ad solum inferius.
+ * -solum N a profunditate N, -cubiculum ROOM in cubiculo tali incipit
+ * (pillars narrow ledges bridges hall shrine treasure jumps boss gate
+ * key hoist stairs): semen proximum quod tale habet.
  * Leges in lib/harena_hypogeum.c, pictura in harena_hypogeum_pictura.
  *
  * NUMERI certaminis dum luditur mutantur: in tabella (Tab) aut per
@@ -120,6 +123,8 @@ nomen structura {
                    b32  rogationes;
                    b32  hypogeum;
                    b32  duo;
+                   s32  solum;          /* profunditas initii */
+    constans character* cubiculum;     /* ubi incipiendum; NIHIL */
 } Optiones;
 
 nomen structura {
@@ -185,7 +190,8 @@ _usus (vacuum)
         "              [-fixus] [-occulta] [-quadra N]\n"
         "              [-capturae A,B,C] [-basis PATH]\n"
         "              [-rogationes 0|1|FILE] [-volume 0..100]\n"
-        "              [-hypogeum [-duo]]\n"
+        "              [-hypogeum [-duo] [-solum N]\n"
+        "               [-cubiculum ROOM]]\n"
         "       harena -rogare WORDS\n"
         "characters: fox rabbit golem raccoon giraffe mushroom"
         " aviator\n");
@@ -201,7 +207,7 @@ _textus_optionis (
                    structura {
         constans character*  titulus;
         constans character** locus;
-    } tabula[VIII];
+    } tabula[IX];
     i32 k;
 
     tabula[ZEPHYRUM].titulus  = "-persona";
@@ -220,7 +226,9 @@ _textus_optionis (
     tabula[VI].locus          = &o->capturae;
     tabula[VII].titulus       = "-basis";
     tabula[VII].locus         = &o->basis;
-    per (k = ZEPHYRUM; k < VIII; k++)
+    tabula[VIII].titulus      = "-cubiculum";
+    tabula[VIII].locus        = &o->cubiculum;
+    per (k = ZEPHYRUM; k < IX; k++)
     {
         si (strcmp(titulus, tabula[k].titulus) == ZEPHYRUM)
         {
@@ -261,6 +269,11 @@ _numerus_optionis (
     {
         o->semen = (i32)a;
         redde a > ZEPHYRUM;
+    }
+    si (strcmp(titulus, "-solum") == ZEPHYRUM)
+    {
+        o->solum = (s32)a;
+        redde a > ZEPHYRUM && a <= M;
     }
     si (strcmp(titulus, "-volume") == ZEPHYRUM)
     {
@@ -327,6 +340,12 @@ _optiones_legere (
             fprintf(stderr, "harena: %s ?\n", argv[k]);
             redde FALSUM;
         }
+    }
+    si ((o->solum || o->cubiculum) && (!o->hypogeum || o->inscribe))
+    {
+        fprintf(stderr, "harena: -solum and -cubiculum need -hypogeum"
+            " and cannot be recorded\n");
+        redde FALSUM;
     }
     si (harena_personam_invenire(o->persona) >= HARENAE_PERSONAE)
     {
@@ -581,6 +600,109 @@ _pugnam_novam (
         cursus->fractum = VERUM;
     }
     _picturam_novam(cursus);
+}
+
+/* cubiculum titulo Anglico; ABEST: hoc solum tale non habet */
+interior s32
+_cubiculum_petitum (
+     constans Hypogeum* solum,
+    constans character* titulus)
+{
+                   structura {
+        constans character* titulus;
+             HypogeumMunus  munus;
+             HypogeumForma  forma;
+    } tabula[] = {
+        { "pillars", HYPOGEUM_COMMUNE, HYPOGEUM_COLUMNATA },
+        { "narrow", HYPOGEUM_COMMUNE, HYPOGEUM_ANGUSTA },
+        { "ledges", HYPOGEUM_COMMUNE, HYPOGEUM_PULPITA },
+        { "bridges", HYPOGEUM_COMMUNE, HYPOGEUM_PONTES },
+        { "shrine", HYPOGEUM_SACELLUM, HYPOGEUM_PLANA },
+        { "treasure", HYPOGEUM_THESAURUS, HYPOGEUM_PLANA },
+        { "jumps", HYPOGEUM_SALTUS, HYPOGEUM_PLANA },
+        { "boss", HYPOGEUM_ARENA, HYPOGEUM_PLANA },
+        { "gate", HYPOGEUM_VESTIBULUM, HYPOGEUM_PLANA },
+        { "key", HYPOGEUM_CLAVIS, HYPOGEUM_PLANA },
+        { "hoist", HYPOGEUM_TROCHLEA, HYPOGEUM_PLANA },
+        { "stairs", HYPOGEUM_DEMERSUM, HYPOGEUM_PLANA }
+    };
+    i32 j;
+    s32 k;
+
+    si (strcmp(titulus, "hall") == ZEPHYRUM)
+    {
+        per (k = ZEPHYRUM; k < solum->ostiorum; k++)
+        {
+            si (   solum->ostia[k].amplum
+                && solum->ostia[k].b != solum->arena
+                && solum->ostia[k].a != solum->arena)
+            {
+                redde solum->ostia[k].a;
+            }
+        }
+        redde HYPOGEUM_ABEST;
+    }
+    per (j = ZEPHYRUM; j < magnitudo(tabula)
+        / magnitudo(tabula[ZEPHYRUM]); j++)
+    {
+        per (k = ZEPHYRUM; k < solum->cubiculorum
+            && strcmp(titulus, tabula[j].titulus) == ZEPHYRUM; k++)
+        {
+            si (   solum->cubicula[k].munus == tabula[j].munus
+                && (tabula[j].munus != HYPOGEUM_COMMUNE
+                || solum->cubicula[k].forma == tabula[j].forma))
+            {
+                redde k;
+            }
+        }
+    }
+    redde HYPOGEUM_ABEST;
+}
+
+/* -solum, -cubiculum: semina proxima temptat donec tale inveniat.
+ * FALSUM: nullum */
+interior b32
+_initium_ponere (
+             Cursus* cursus,
+    constans Optiones* o)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < CC; k++)
+    {
+        HarenaViaticum v;
+                   s32 cubiculum;
+
+        si (k)
+        {
+            cursus->semen++;
+            _pugnam_novam(cursus);
+        }
+        si (o->solum > I)
+        {
+            harena_hypogeum_viaticum(&cursus->hypogeum, &cursus->pugna,
+                &v);
+            v.profunditas = o->solum;
+            si (!harena_hypogeum_ex_viatico(&cursus->hypogeum,
+                &cursus->pugna, &cursus->mores, &cursus->incolarum, &v))
+            {
+                redde FALSUM;
+            }
+        }
+        cubiculum = o->cubiculum ? _cubiculum_petitum(
+            &cursus->hypogeum.solum, o->cubiculum) : ZEPHYRUM;
+        si (cubiculum != HYPOGEUM_ABEST)
+        {
+            si (o->cubiculum)
+            {
+                harena_hypogeum_in_cubiculo(&cursus->hypogeum,
+                    &cursus->pugna, cubiculum);
+            }
+            _picturam_novam(cursus);
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
 }
 
 /* portata ex persona pendet, ergo persona in actis est */
@@ -987,6 +1109,15 @@ _chartam_pingere (
         {
             color = RGB(XC, CC, CCX);
         }
+        si (!hic && k == h->solum.sacellum && !h->sacellum)
+        {
+            color = RGB(CCL, CCXX, CXL);
+        }
+        si (   !hic && ((k == h->solum.thesaurus && !h->thesaurus)
+            || (k == h->solum.saltus && !h->merces)))
+        {
+            color = RGB(CC, CXL, LX);
+        }
         per (y = ZEPHYRUM; y < VIII; y++)
         {
             per (x = ZEPHYRUM; x < VIII; x++)
@@ -1064,6 +1195,15 @@ _hypogeum_scribere (
     {
         _clavem_pingere(cursus, TABULAE_LATITUDO - XVII, XVIII);
     }
+    si (h->amuleta > ZEPHYRUM)
+    {
+        sprintf(textus, h->amuleta > I ? "%d charms" : "%d charm",
+            h->amuleta);
+        tabula_pixelorum_pingere_chordam(cursus->scriptura,
+            TABULAE_LATITUDO - VI - (i32)strlen(textus) * VI, XXVIII,
+            chorda_ex_literis(textus, cursus->piscina),
+            RGB(CXC, CCXL, CC));
+    }
     si (!cursus->tabella_patet)
     {
         _chartam_pingere(cursus);
@@ -1091,6 +1231,27 @@ _hypogeum_scribere (
         _scribere(cursus, L, VERUM, RGB(CCLV, CCXX, CXX),
             "The gate is locked. Find the key.");
     }
+    alioquin si (h->nuntii_tempus > 0.0f)
+    {
+        _scribere(cursus, L, VERUM, RGB(CXC, CCXL, CC),
+            h->nuntius == HARENA_NUNTIUS_SACELLUM
+                ? "The shrine heals you"
+            : (h->nuntius == HARENA_NUNTIUS_ARCA
+                ? "One more heart for the rest of the run"
+            : (h->nuntius == HARENA_NUNTIUS_AMULETUM
+                ? "A charm! It saves you once when you fall in battle"
+                : "The charm saves you")));
+    }
+    alioquin si (h->custodes)
+    {
+        _scribere(cursus, L, VERUM, RGB(CCLV, CCXX, CXX),
+            "The chest is guarded. Clear the room first.");
+    }
+    alioquin si (h->ad_sacellum)
+    {
+        _scribere(cursus, L, VERUM, RGB(CCLV, CCXX, CXX),
+            "This shrine heals you once. Come back when hurt.");
+    }
     alioquin si (h->trochlea && h->trochleae_tempus < 3.0f)
     {
         _scribere(cursus, L, VERUM, RGB(CCLV, CCXX, CXX),
@@ -1110,7 +1271,9 @@ _vitam_pingere (
        i32  y)
 {
     s32 vita   = cursus->pugna.athletae[lusor].vita;
-    s32 summa  = vita > cursus->mores.vita ? vita : cursus->mores.vita;
+    s32 plena  = cursus->in_hypogeo ? harena_hypogeum_vita(
+        &cursus->hypogeum, &cursus->mores) : cursus->mores.vita;
+    s32 summa  = vita > plena ? vita : plena;
     s32 k;
 
     per (k = ZEPHYRUM; k < summa && k < XX; k++)
@@ -1950,6 +2113,13 @@ _ludere (
         redde I;
     }
     _incipere(cursus);
+    si ((o->solum || o->cubiculum) && !_initium_ponere(cursus, o))
+    {
+        fprintf(stderr, "harena: no room called %s\n", o->cubiculum
+            ? o->cubiculum : "");
+        (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
+        redde II;
+    }
     si (o->fixus)
     {
         _ansa_fixa(cursus, o);

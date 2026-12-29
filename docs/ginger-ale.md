@@ -400,6 +400,7 @@ fighting in it. `bin/hypogeum -semen N` prints floors as text maps.
 |---|---|---|
 | `hypogeum` | Plans a floor from a seed: rooms, doorways, a locked gate, key and hoist, then where the creatures start. | `hypogeum_struere(semen, castellum_x, castellum_z, 1, &solum, &vitium)` |
 | `hypogeum_constitutio` | The creature numbers in the settings table. | `hypogeum_constitutio_instituere(tabula, &mores, &causa)` |
+| `hypogeum_partes` | What stands in one room and at which height: floor pieces, bridges, ledges, pillars, altar, chest. Rules and pictures both read it. | `hypogeum_partes(&solum, cubiculum, partes)` |
 
 ### `superficies`
 

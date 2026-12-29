@@ -29,3 +29,17 @@
 - Planted faults, each caught by the test's own walk over the doorways:
   loop across the gate, key on a shortest way, hoist not farthest,
   creature in a doorway, visit ignored.
+
+## 2026-12-28 shapes, side rooms and pieces
+
+- The base floor is generated as before (7 to 9 rooms), and side rooms are
+  added in free squares afterwards. So key, gate and hoist rules did not
+  change, and a side room is always a dead end this side of the gate.
+- `hypogeum_partes` is the one description of a room in quarter units.
+  The generator, the collision and the pictures all read it.
+- No route that is needed ever asks for a jump: chasm rooms have bridges.
+  Only the jumping room needs jumps, and it is optional.
+- Narrow rooms suit few rooms, so that shape is dealt three times where it
+  is allowed.
+- The test has its own flood walk over the pieces. The fixed digest was
+  replaced on purpose, since every floor changed.
