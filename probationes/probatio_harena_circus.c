@@ -230,9 +230,10 @@ _sectio_limax (
             _gradus(r);
         }
         CREDO_VERUM(l->adest);
-        q->corpus.locus     = stereometria_vector(l->x, l->y, l->z);
-        q->corpus.vestigium = -I;            /* longe positus: ubique quaere */
-        q->corpus.impulsus  = modus ? 1.0f : 0.0f;
+        q->corpus.locus      = stereometria_vector(l->x, l->y, l->z);
+        q->corpus.locus.y    += 0.5f;
+        q->corpus.vestigium  = -I;       /* alibi in via */
+        q->corpus.impulsus   = modus ? 1.0f : 0.0f;
         _gradus(r);
         CREDO_VERUM((q->res & (modus ? HARENA_CIRCUS_LIMACEM
             : HARENA_CIRCUS_TORTUS)) != ZEPHYRUM);
@@ -270,8 +271,8 @@ _sectio_sola (
     (vacuum)c;
     per (p = I; p < XL; p++)
     {
-        CREDO_VERUM(harena_circus_solum_est(III, II, II, p)
-            == (p == 8 || p == 20 || p == 32));
+        CREDO_AEQUALIS_I32(harena_circus_solum_est(III, II, II, p),
+            p == 8 || p == 20 || p == 32);
         CREDO_FALSUM(harena_circus_solum_est(III, II, ZEPHYRUM, p));
     }
 }
@@ -302,6 +303,7 @@ _sectio_bita (
         }
     }
     imprimere("  bita circi: %08x\n", (insignatus integer)summa);
+    CREDO_AEQUALIS_I32(summa, 0x9336ee15u);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
