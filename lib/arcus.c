@@ -16,7 +16,7 @@ hic_manens constans IactusModusForma MODI[ARCUS_MODI] = {
     { "Quick draw", "Quick draw: draws the bow twice as fast",
         { { IACTUS_MUTATIO_MULTIPLICA, IACTUS_TENDIT, 2.2f }, FINIS,
             FINIS, FINIS } },
-    { "Ricochet", "Ricochet: bounces off walls three times",
+    { "Ricochet", "Ricochet: bounces to the next enemy, and off walls",
         { { IACTUS_MUTATIO_ADDE, IACTUS_SALTUS, 3.0f }, FINIS, FINIS,
             FINIS } },
     { "Frost", "Frost: chills, freezes, and leaves ice where it hits",

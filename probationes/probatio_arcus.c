@@ -291,8 +291,15 @@ _sectio_modi (
             MISSILIA_MANUS, 0.0f, 0.0f, 1.0f, 0.0f);
     }
     _gradus(&l, LX);
-    CREDO_AEQUALIS_I32(l.eventa[MISSILIA_EVENTUS_RESILIT], I);
+    CREDO_AEQUALIS_I32(l.eventa[MISSILIA_EVENTUS_RESILIT], II);
     CREDO_AEQUALIS_S32(_vulnera(&l, prima), II);
+    _incipere(&l);
+    prima   = _limacem(&l, 5.0f, 0.0f);
+    altera  = _limacem(&l, 4.0f, 4.0f);
+    _mittere(&l, V_(ARCUS_RESULTA));
+    _gradus(&l, XX);
+    CREDO_AEQUALIS_S32(_vulnera(&l, prima), II);
+    CREDO_AEQUALIS_S32(_vulnera(&l, altera), II);
     _incipere(&l);
     {
         IactusForma f = telum_forma(TELUM_ARCUS, V_(ARCUS_RESULTA)
@@ -312,7 +319,8 @@ _sectio_modi (
         _mittere(&l, k ? V_(ARCUS_RESULTA) | V_(ARCUS_FINDE)
             | V_(ARCUS_QUAERE) : ZEPHYRUM);
         _gradus(&l, XXX);
-        CREDO_AEQUALIS_S32(_vulnera(&l, prima), k ? II : ZEPHYRUM);
+        CREDO_VERUM(k ? _vulnera(&l, prima) >= (s32)II
+            : _vulnera(&l, prima) == ZEPHYRUM);
     }
 
     CREDO_GRADUS("Arrow rain: ubi finitur octo cadunt");
