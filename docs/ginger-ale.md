@@ -360,12 +360,6 @@ new modifier needs no new code. `missilia` makes the thrown things fly.
 | `antrum` | Cave entrances in the cliffs of a generated world, from the seed: flat dry ground in front, a steep wall behind. | `antra_curare(&antra, &regio, x, z)` each frame, then `antra_proximum(&antra, x, z)` |
 | `antrum_statua` | The stone gate itself, with torches, and simple boxes that stop the walker. | `antrum_statuas_struere(&s, piscina, k)`, placed with `antrum_locatio(&os)` |
 
-### `castra`
-
-| Module | What it is for | Start with |
-|---|---|---|
-| `castra` | Where travelling merchants camp in a generated world, from the seed: under a castle, in front of a cave, on a lake shore, now and then in a meadow. Rules only. | `castra_indicem_curare(&index, &regio, x, z)` each frame, then `castra_proxima(&index, x, z)` |
-
 ### `mercator_pictura`
 
 | Module | What it is for | Start with |
@@ -578,6 +572,12 @@ Ruined castles.
 | `muri` | One wall, stone by stone, and how it falls down over the ages. | `muri_creare(piscina, loci, ordines)` |
 | `muri_aureum` | Reads the reference walls that the tests compare with. | `muri_aureum_legere(piscina, via, &aureum)` |
 | `genitor_turris` | A generator for a single ruined tower. | `genitor_turris()` |
+
+### `castra`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `castra` | Where travelling merchants camp in a generated world, from the seed: under a castle, in front of a cave, on a lake shore, now and then in a meadow. Rules only. | `castra_indicem_curare(&index, &regio, x, z)` each frame, then `castra_proxima(&index, x, z)` |
 
 ### `ambulator`
 
