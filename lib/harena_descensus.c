@@ -88,7 +88,8 @@ harena_descensus_incipere (
         redde FALSUM;
     }
     harena_merces_incipere(&d->merces, ZEPHYRUM, semen);
-    d->hypogeum.gigantis = mores->gigantis;
+    d->hypogeum.gigantis  = mores->gigantis;
+    d->hypogeum.truces    = mores->truces;
     redde VERUM;
 }
 

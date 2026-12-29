@@ -13,6 +13,17 @@
  *            RESPIRAT: occasio brevis
  * Gradus II et III (vita minuta) celeriores sunt et plura mittunt.
  *
+ * TRUX (GigasMores.genus) alias quattuor habet, omnes in solo signatas:
+ *   FERIT    clava in lineam ante eum cadit; a latere tutum est. Per
+ *            gradum semel amplius. Deinde HAERET: occasio
+ *   SALIT    in circulum signatum; a gradu II unda sequitur, et iterum
+ *            salit. Deinde HAERET
+ *   ROTAT    cum clava gyrans petit; circulus cum eo it. Deinde HAERET
+ *            vertigine: occasio magna
+ *   CURRIT   per lineam longam; murus eum obstupefacit (TITUBAT):
+ *            occasio magna. Sine muro RESPIRAT tantum
+ * Dum volat laedi nequit. Plures simul: gigantes.h
+ *
  * VITA. Extra occasionem ictus quisque parum nocet. gigas_quatere vis
  * aliena est (dolium displosum): nocet et occasionem facit.
  *
@@ -68,7 +79,11 @@ nomen enumeratio {
     GIGAS_RESPIRAT,                    /* occasio brevis */
     GIGAS_RUGIT,                       /* gradus novus; laedi nequit */
     GIGAS_TITUBAT,                     /* vi aliena quassus: occasio */
-    GIGAS_MORITUR
+    GIGAS_MORITUR,
+    GIGAS_FERIT,                       /* trux: clava in lineam */
+    GIGAS_SALIT,
+    GIGAS_ROTAT,
+    GIGAS_CURRIT
 } GigasActus;
 
 nomen structura {
@@ -155,6 +170,14 @@ nomen structura {
        GigasUnda undae[GIGAS_UNDAE];
     GigasEventus eventus[GIGAS_EVENTUS];
              i32 eventuum;
+      GigasGenus genus;
+             f32 ab_x;                 /* unde salit aut currit */
+             f32 ab_z;
+             f32 longitudo;            /* lineae currendae */
+             b32 murus;                /* linea ad murum finitur */
+             f32 altum;                /* pedes supra solum */
+             b32 cedit;                /* vocans vetat: alius nunc
+                                        * oppugnat */
 } Gigas;
 
 /* conclave novum: athletae ab una parte, gigas dormiens ab altera */
@@ -233,6 +256,16 @@ gigas_gradi (
    constans PugnaVoluntas* voluntates,
                       f32  dt);
 
+/* pars posterior gigas_gradi: socii iacentes levantur, exitus pugnae
+ * scribitur. @victus: victoria */
+vacuum
+gigas_exitum_curare (
+                  Gigas* gigas,
+                  Pugna* pugna,
+    constans PugnaMores* pugnae,
+                    b32  victus,
+                    f32  dt);
+
 /* VIS ALIENA: @damnum totum nocet et gigas @tempus secundas titubat
  * (0: non titubat). FALSUM si nunc laedi nequit */
 b32
@@ -265,6 +298,11 @@ gigas_saxi_locus (
 #define GIGAS_MORITUR_TEMPUS    2.7f
 #define GIGAS_IACTUS_FINIS      0.55f  /* post emissionem */
 
+/* oppugnat aut oppugnare parat */
+b32
+gigas_oppugnat (
+    constans Gigas* gigas);
+
 i32
 gigas_signatura (
     constans Gigas* gigas);
@@ -276,5 +314,15 @@ gigas_automaton (
          constans Pugna* pugna,
     constans GigasMores* mores,
                     i32  athleta);
+
+/* pars prior automati sola: VERUM si periculum huius gigantis vitandum
+ * est, et @voluntas quomodo dicit */
+b32
+gigas_automaton_vitat (
+         constans Gigas* gigas,
+         constans Pugna* pugna,
+    constans GigasMores* mores,
+                    i32  athleta,
+          PugnaVoluntas* voluntas);
 
 #endif /* GIGAS_H */

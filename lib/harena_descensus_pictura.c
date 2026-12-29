@@ -57,12 +57,16 @@ _locare (
     }
 }
 
-/* gigas soli praesentis; NIHIL: nullus pingendus */
+/* gigantes soli praesentis, @numerus; NIHIL: nullus pingendus */
 interior constans Gigas*
 _gigas_praesens (
        constans HarenaDescensus*  d,
-            constans GigasMores** mores)
+            constans GigasMores** mores,
+                             i32* numerus)
 {
+    constans HarenaHypogeum* h = &d->hypogeum;
+
+    *numerus = I;
     si (d->in_voragine)
     {
         constans HarenaVorago* v = d->vorago;
@@ -72,8 +76,14 @@ _gigas_praesens (
             && v->phasis < HARENA_VORAGO_SCALAE && v->aula.gigas.adest
             ? &v->aula.gigas : NIHIL;
     }
-    redde !harena_descensus_extra_hypogeum(d)
-        && d->hypogeum.gigas.adest ? &d->hypogeum.gigas : NIHIL;
+    si (   harena_descensus_extra_hypogeum(d)
+        || h->gigantes.numerus == ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    *mores    = harena_hypogeum_custodis_mores(h);
+    *numerus  = h->gigantes.numerus;
+    redde h->gigantes.singuli;
 }
 
 /* solum voraginis et gigas qui in id cadit */
@@ -182,10 +192,12 @@ vacuum
 harena_descensus_gigantem_gradui (
     HarenaDescensusPictura* p,
             constans Pugna* pugna,
-       constans GigasMores* mores,
       constans HarenaMores* visus)
 {
-    constans Gigas* g = _gigas_praesens(p->descensus, &mores);
+    constans GigasMores* mores = NIHIL;
+                    i32  numerus;
+         constans Gigas* g = _gigas_praesens(p->descensus, &mores,
+             &numerus);
 
     si (!g)
     {
@@ -199,12 +211,13 @@ harena_descensus_gigantem_gradui (
     si (!p->gigas_pingitur)
     {
         harena_gigas_picturam_incipere(p->gigantis, p->pictura, g,
-            pugna);
+            numerus, pugna);
         p->gigas_pingitur = VERUM;
     }
-    harena_gigas_picturam_gradui(p->gigantis, p->pictura, g, pugna,
-        mores, visus);
-    si (   p->descensus->in_voragine || g->actus == GIGAS_DORMIT
+    harena_gigas_picturam_gradui(p->gigantis, p->pictura, g, numerus,
+        pugna, mores, visus);
+    si (   p->descensus->in_voragine 
+        || gigantes_dormiunt(&p->descensus->hypogeum.gigantes)
         || p->descensus->hypogeum.gigas_victus)
     {
         /* dormientem aut mortuum oculus non sequitur */
@@ -218,6 +231,8 @@ harena_descensus_sonare (
                  HarenaSonus* sonus)
 {
     constans GigasMores* mores;
+                    i32  numerus;
+                    i32  k;
 
     si (d->in_saltu)
     {
@@ -242,15 +257,15 @@ harena_descensus_sonare (
             harena_sonum_rei(sonus, d->vorago->maxima > 0.4f
                 ? HARENA_SONUS_VORAT_MAGNUM : HARENA_SONUS_VORAT);
         }
-        si (_gigas_praesens(d, &mores))
+        si (_gigas_praesens(d, &mores, &numerus))
         {
             harena_sonum_gigantis(sonus, &d->vorago->aula.gigas);
         }
         redde;
     }
-    si (d->hypogeum.gigas.adest)
+    per (k = ZEPHYRUM; k < d->hypogeum.gigantes.numerus; k++)
     {
-        harena_sonum_gigantis(sonus, &d->hypogeum.gigas);
+        harena_sonum_gigantis(sonus, &d->hypogeum.gigantes.singuli[k]);
     }
     si (d->merces.capti > ZEPHYRUM)
     {

@@ -35,6 +35,12 @@ gigas_pictura_creare (
     constans StatuaFructus* gigas,
     constans StatuaFructus* saxum);
 
+/* idem pro truce (GIGAS_TRUX): cycli eius alii, saxa nulla */
+GigasPictura*
+trux_pictura_creare (
+                   Piscina* piscina,
+    constans StatuaFructus* trux);
+
 vacuum
 gigas_picturam_incipere (
       GigasPictura* p,

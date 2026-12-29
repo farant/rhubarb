@@ -35,6 +35,7 @@ structura AmbulatorHypogeum {
          HarenaMores  visus;
        HypogeumMores  incolarum;
           GigasMores  gigantis;
+          GigasMores  truces;
    HarenaMercesMores  mercium;
    HarenaIactusMores  iactuum;
  HarenaElementaMores  elementorum;
@@ -77,6 +78,7 @@ ambulator_hypogeum_creare (
     h->visus      = harena_mores_ordinarii();
     h->incolarum  = hypogeum_mores_ordinarii();
     h->gigantis   = gigas_mores_ordinarii();
+    h->truces     = trux_mores_ordinarii();
     h->mercium    = harena_merces_mores_ordinarii();
     h->iactuum      = harena_iactus_mores_ordinarii();
     h->elementorum  = harena_elementa_mores_ordinarii();
@@ -105,6 +107,7 @@ _mores (
     m.pugnae      = &h->mores;
     m.incolarum   = &h->incolarum;
     m.gigantis    = &h->gigantis;
+    m.truces      = &h->truces;
     m.mercium     = &h->mercium;
     m.iactus      = &h->iactuum;
     m.elementa    = &h->elementorum;
@@ -341,7 +344,7 @@ _gradi (
     harena_picturam_gradui(h->apparatus.pictura, &h->pugna, &h->mores,
         &visus);
     harena_descensus_gigantem_gradui(&h->apparatus.descensus, &h->pugna,
-        &h->gigantis, &visus);
+        &visus);
     harena_descensus_aquam_gradui(&h->apparatus.descensus, &h->prior,
         &h->pugna, &h->sonus);
     si (h->sonat)

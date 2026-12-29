@@ -41,6 +41,8 @@ nomen structura {
            constans PugnaMores* pugnae;
         constans HypogeumMores* incolarum;
            constans GigasMores* gigantis;     /* NIHIL: gigas abest */
+           constans GigasMores* truces;       /* NIHIL: lapideus
+                                               * semper */
     constans HarenaMercesMores* mercium;      /* NIHIL: nec glandes nec
                                                * mercator */
     constans HarenaIactusMores* iactus;       /* NIHIL: nemo iacit */
