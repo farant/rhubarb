@@ -16,6 +16,8 @@
 #include "pugna.h"
 #include "sonus_ambiens.h"
 #include "sonus_brevis.h"
+#include "sonus_musicus.h"
+#include "sonus_perpetuus.h"
 
 #define HARENA_SONI  XXIV              /* index: genus eventus, plus
                                       * ictus tertius */
@@ -42,6 +44,8 @@ nomen enumeratio {
     HARENA_SONUS_VAPOR,
     HARENA_SONUS_FLAGRAT,
     HARENA_SONUS_FULMEN,
+    HARENA_SONUS_IUNCTURA,           /* rota iuncturam ferri transit */
+    HARENA_SONUS_ILLISUS,            /* carrus in ferrum cadit */
     HARENA_SONI_RERUM
 } HarenaSonusRei;
 
@@ -53,6 +57,10 @@ nomen structura {
           GigasSonus  gigantis;
     BibliothecaRerum  bibliotheca;
                  f32  aqua;           /* 0 .. 1: rivus in fundo */
+      SonusPerpetuus  rotae;          /* in ferro volvuntur */
+                 f32  rotarum_vis[PUGNA_ATHLETAE];
+                 f32  rotarum_x[PUGNA_ATHLETAE];
+        SonusMusicus  musica;
 } HarenaSonus;
 
 /* @res: radix bibliothecae aut NIHIL. @volumen 0 .. 1. Structura suo
@@ -93,6 +101,40 @@ vacuum
 harena_sonum_aquae (
     HarenaSonus* s,
             f32  pars);
+
+/* carrus @lusor-is hoc gradu: medium eius ad @x; @vis 0 .. 1 quam
+ * celeriter rotae in ferro volvantur (0: in aere, stat, abest).
+ * Volvuntur, iuncturas ferri transeunt, in ferrum recidunt */
+vacuum
+harena_sonum_rotarum (
+    HarenaSonus* s,
+            i32  lusor,
+            f32  x,
+            f32  vis);
+
+/* quoque gradu: carmen loci (sonus_musicus_petere), NIHIL: nullum */
+vacuum
+harena_sonum_musicae (
+           HarenaSonus* s,
+    constans character* titulus);
+
+/* 0 .. 1, ex moribus (HarenaMores.musica) */
+vacuum
+harena_sonum_musicae_lucrum (
+    HarenaSonus* s,
+            f32  lucrum);
+
+/* quoque quadro POST curam exitus alieni: musica et rotae. Exitus
+ * proprius: harena_sonum_curare et haec facit */
+vacuum
+harena_sonum_fovere (
+    HarenaSonus* s,
+            s64  ms);
+
+/* locus relinquitur, exitus alienus manet: musica statim desinit */
+vacuum
+harena_sonum_sistere (
+    HarenaSonus* s);
 
 /* quoque quadro */
 vacuum

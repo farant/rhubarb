@@ -127,6 +127,21 @@ What a game opens at the start, and its controls.
 | `mixtura` | Mixes many sounds into one stream, with volume, position and loops. | `mixtura_creare(piscina, &forma)` |
 | `auditus` | Plays the mix through the computer's sound output. | `auditus_aperire(mixtura, &forma, piscina)` |
 
+### `musica`
+
+Music as written notes. A game normally uses `sonus_musicus`, which uses
+these.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `carmen` | A piece of music, read from the song book `carmina.stml`. | `carmina_invenire(&liber, titulus)` |
+| `carmina_infixum` | The song book inside the program (generated; `carmen` reads it). | |
+| `cantus` | A tune as notes and rests, and when each one sounds. | `cantus_legere` |
+| `acordum` | Chords. | `ACORDUM_MAIOR` |
+| `comitatus` | An accompaniment made from chords. | `comitatus_acorda_legere` |
+| `cantor` | Plays a piece note by note while the program runs. | `cantor_incipere(cantor, carmen, 0)` |
+| `concentus` | The players: hands out voices and sends the notes to the mixer. | `concentus_creare(piscina, &forma, &exitus)` |
+
 ### `moderamen`
 
 Gamepads. A game normally uses `proscaenium` and `ligamina`, which use
@@ -461,6 +476,8 @@ Models written as text: shapes, creatures with joints, and their motions.
 | `sonus_loci` | How loud each background sound should be, from season, hour and place. | `sonus_loci_promovere(&s, &locus, dt)` |
 | `sonus_ambiens` | Plays the background sounds, and calls placed in the world. | `sonus_ambiens_curare(&s, tempus_anni, hora, ms, legere, ctx)` |
 | `sonus_brevis` | Plays one short sound: a jump, a coin, a landing. | `sonus_brevis_sonare(&s, &nummus, 1.0f, 0.0f)` |
+| `sonus_musicus` | Plays a piece of music from the song book while the game runs, in a loop, and fades when the place changes. | `sonus_musicus_petere(&m, "fodina")` |
+| `sonus_perpetuus` | A sound that lasts as long as something happens, such as wheels on a rail. | `sonus_perpetuus_ponere(&p, 0.5f, 0.0f)` |
 
 ### `sonus_terrae`
 
@@ -740,7 +757,10 @@ player can join by pressing Start on another gamepad. Some of the floors are
 played from the side, like `saltator`: the setting `harena.saltus.per` says
 one in how many, and the option `-saltus` starts on one. Some of these are
 minecart rides, where the cart rolls by itself and you jump: the setting
-`harena.carrus.per` says one in how many, and `-carrus` starts on one. On floor 4, and
+`harena.carrus.per` says one in how many, and `-carrus` starts on one. There the wheels throw sparks
+and rumble on the rails, and the piece `fodina` from the song book plays
+(`harena.musica` is its volume; `bin/auditio -carmen fodina` plays it alone).
+On floor 4, and
 then every few floors (`harena.vorago.per`), you are a hole instead: you
 swallow the things on a table, then the whole room, then a hall with a
 stone golem and the rubble over the stairs; `-vorago` starts there. On floor 7, and then every few floors

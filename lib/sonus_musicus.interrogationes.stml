@@ -1,0 +1,20 @@
+<interrogationes unitas="sonus_musicus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I play background music in a game?
+    <responsum symbolum="sonus_musicus_parare sonus_musicus_petere sonus_musicus_curare" via="lib/harena_sonus.c">Write
+      the piece as a carmen in carmina.stml and run
+      tools/carmina_infigere.sh. Prepare a SonusMusicus on the
+      SonusAmbiens the game already has, name the piece you want each
+      step with sonus_musicus_petere (naming the same one again does
+      nothing), and call sonus_musicus_curare every frame. NIHIL fades
+      the music out.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does music not use its own audio output?
+    <responsum symbolum="sonus_musicus_parare">A process has one audio
+      output, and SonusAmbiens owns it. The music borrows it and plays
+      in seats of the mixer that sound effects never take.</responsum>
+  </interrogatio>
+</interrogationes>

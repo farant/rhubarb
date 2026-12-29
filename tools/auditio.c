@@ -200,6 +200,7 @@
 #include "auris_relatio.h"
 #include "auris_pictura.h"
 #include "chorda_aedificator.h"
+#include "fenestra_tempus.h"
 #include "filum.h"
 #include "provenientia.h"
 #include <math.h>
@@ -550,11 +551,7 @@ interior vacuum
 _dormire_ms (
     i32 ms)
 {
-    struct timespec t;
-
-    t.tv_sec   = (time_t)(ms / M);
-    t.tv_nsec  = (long)(ms % M) * 1000000L;
-    (vacuum)nanosleep(&t, NIHIL);
+    fenestra_dormire(ms * M);
 }
 
 /* textus, deinde '^' sub octeto vitii */

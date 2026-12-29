@@ -3,12 +3,27 @@
 #include "harena_sonus.h"
 #include "lectiones.h"
 #include "sonitus.h"
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
 #define HORA         XII
 #define TEMPUS_ANNI  I
 #define SONUS_MAGNUS (HARENA_SONI - I)   /* ictus tertius percutit */
+
+#define FERRI_LONGITUDO  6.5f     /* a iunctura ad iuncturam */
+#define AXIS_X           0.58f    /* a medio carri */
+#define ROTARUM_LUCRUM   0.30f
+
+/* rotae in ferro: murmur grave, stridor tenuis super id */
+hic_manens constans SonitusParametra ROTAE[] = {
+    { 4.0f, 0.0f, 1.0f, 0.0f, 0.0f, 420.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 340.0f, 45.0f, 0.0f, 0.0f,
+        0.85f, 0.0f },
+    { 4.0f, 0.0f, 1.0f, 0.0f, 0.0f, 5200.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 2600.0f, 1500.0f, 0.0f, 0.0f,
+        0.10f, 0.0f }
+};
 
 hic_manens constans structura {
     PugnaEventusGenus  eventus;
@@ -249,7 +264,17 @@ hic_manens constans structura {
     { "harena_fulmen", 0.5f, { 1.0f,
         0.001f, 0.05f, 0.7f, 0.16f, 1500.0f, -9.0f, 0.0f, 9.0f,
         46.0f, 0.5f, 0.03f, 0.2f, 0.0f, 9000.0f, 400.0f, 0.0f, 0.0f,
-        0.46f, 0.08f } }
+        0.46f, 0.08f } },
+    /* ictus ferri brevis et obscurus */
+    { "harena_iunctura", 0.32f, { 4.0f,
+        0.001f, 0.012f, 0.5f, 0.055f, 1500.0f, -6.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 1900.0f, 160.0f, 0.0f, 0.0f,
+        0.70f, 0.12f } },
+    /* ferrum super ferrum, tinnit */
+    { "harena_illisus", 0.5f, { 1.0f,
+        0.001f, 0.03f, 0.7f, 0.26f, 310.0f, -0.6f, 0.0f, 0.5f,
+        31.0f, 1.5f, 0.018f, 0.3f, 0.0f, 3800.0f, 130.0f, 0.0f, 0.0f,
+        0.55f, 0.06f } }
 };
 
 /* exitus nondum apertus: proprius nullatus, qui tacet */
@@ -291,6 +316,10 @@ _effectus_parare (
     gigas_sonum_parare(&s->gigantis, s->ambiens);
     (vacuum)sonus_brevis_parare(s->ambiens, "harena_magnus", &MAGNUS,
         XCIX, &s->breves[SONUS_MAGNUS]);
+    (vacuum)sonus_perpetuus_parare(&s->rotae, s->ambiens,
+        "harena_rotae", ROTAE, II, CI);
+    (vacuum)sonus_musicus_parare(&s->musica, s->ambiens,
+        s->ambiens->piscina, NIHIL);
 }
 
 b32
@@ -395,6 +424,88 @@ harena_sonum_aquae (
     s->aqua = pars;
 }
 
+/* quot iuncturae inter loca duo unius axis */
+interior s32
+_iuncturae (
+    f32 ab,
+    f32 ad)
+{
+    redde (s32)floor((f64)(ad / FERRI_LONGITUDO))
+        - (s32)floor((f64)(ab / FERRI_LONGITUDO));
+}
+
+vacuum
+harena_sonum_rotarum (
+    HarenaSonus* s,
+            i32  lusor,
+            f32  x,
+            f32  vis)
+{
+    f32 prior    = s->rotarum_x[lusor];
+    f32 maxima;
+
+    si (vis > 0.0f && !(s->rotarum_vis[lusor] > 0.0f))
+    {
+        /* solum post volatum: qui stetit x eundem habet */
+        si (x - prior > 0.5f)
+        {
+            harena_sonum_rei(s, HARENA_SONUS_ILLISUS);
+        }
+    }
+    alioquin si (vis > 0.0f && x > prior && x - prior < 1.0f)
+    {
+        si (   _iuncturae(prior + AXIS_X, x + AXIS_X) > ZEPHYRUM
+            || _iuncturae(prior - AXIS_X, x - AXIS_X) > ZEPHYRUM)
+        {
+            harena_sonum_rei(s, HARENA_SONUS_IUNCTURA);
+        }
+    }
+    si (vis > 0.0f || x < prior)
+    {
+        s->rotarum_x[lusor] = x;       /* in aere: ubi ferrum reliquit */
+    }
+    s->rotarum_vis[lusor]  = vis;
+    maxima                 = s->rotarum_vis[ZEPHYRUM] > s->rotarum_vis[I]
+        ? s->rotarum_vis[ZEPHYRUM] : s->rotarum_vis[I];
+    sonus_perpetuus_ponere(&s->rotae, maxima * ROTARUM_LUCRUM, 0.0f);
+}
+
+vacuum
+harena_sonum_musicae (
+           HarenaSonus* s,
+    constans character* titulus)
+{
+    sonus_musicus_petere(&s->musica, titulus);
+}
+
+vacuum
+harena_sonum_musicae_lucrum (
+    HarenaSonus* s,
+            f32  lucrum)
+{
+    sonus_musicus_lucrum_ponere(&s->musica, lucrum);
+}
+
+vacuum
+harena_sonum_fovere (
+    HarenaSonus* s,
+            s64  ms)
+{
+    si (!_exitus(s)->apertus)
+    {
+        redde;
+    }
+    sonus_perpetuus_curare(&s->rotae, ms);
+    sonus_musicus_curare(&s->musica, ms);
+}
+
+vacuum
+harena_sonum_sistere (
+    HarenaSonus* s)
+{
+    sonus_musicus_sistere(&s->musica);
+}
+
 vacuum
 harena_sonum_curare (
     HarenaSonus* s,
@@ -402,6 +513,7 @@ harena_sonum_curare (
 {
     (vacuum)sonus_ambiens_curare(_exitus(s), TEMPUS_ANNI, (f32)HORA,
         ms, _locum_legere, s);
+    harena_sonum_fovere(s, ms);
 }
 
 vacuum

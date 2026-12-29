@@ -357,6 +357,7 @@ _gradi (
         &h->pugna, &h->sonus);
     si (h->sonat)
     {
+        harena_sonum_musicae_lucrum(&h->sonus, visus.musica);
         harena_sonum_gradui(&h->sonus, &h->pugna);
         harena_descensus_sonare(d, &h->sonus);
     }
@@ -373,6 +374,16 @@ ambulator_hypogeum_artes_mutatae (
     redde mutatae;
 }
 
+vacuum
+ambulator_hypogeum_relinquere (
+    AmbulatorHypogeum* h)
+{
+    si (h->sonat)
+    {
+        harena_sonum_sistere(&h->sonus);
+    }
+}
+
 b32
 ambulator_hypogeum_agere (
     AmbulatorHypogeum* h,
@@ -385,6 +396,10 @@ ambulator_hypogeum_agere (
     i32 gradus  = gradus_aequi_quot(&h->aequi, ms);
     b32 intus   = VERUM;
 
+    si (h->sonat)
+    {
+        harena_sonum_fovere(&h->sonus, ms);     /* etiam in pausa */
+    }
     h->artes_mutatae = artes_initium_ponere(&h->possessiones->artes,
         h->mores.artium->initium) || h->artes_mutatae;
     si (h->arbor.patet)
