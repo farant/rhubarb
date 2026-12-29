@@ -14,7 +14,7 @@
  * FULMEN: onus plenum statim feritur: e caelo in primum, inde in
  * proximos quosque, dum catena durat; tacti laeduntur et stupent.
  *
- * REACTIONES, ubi elementa concurrunt (ludentes eas inveniant):
+ * CONCURSUS elementorum (ludentes eas inveniant):
  *   rigens aut valde
  *   frigida + ignis      VAPOR: erumpit, omnes prope laedit et pellit
  *   ardens + frigus      EXSTINGUITUR

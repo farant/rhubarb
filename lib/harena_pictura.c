@@ -27,7 +27,7 @@
 #define RUBOR              3.0f
 #define PILEI              VIII
 #define PILEI_TEMPUS       9.0f
-#define FRUSTA             VIII            /* formae particularum */
+#define FRUSTA             IX              /* formae particularum */
 
 nomen enumeratio {
     CYCLUS_QUIES = ZEPHYRUM,
@@ -476,7 +476,8 @@ _frusta_struere (
         { 126.0f, 132.0f, 126.0f },
         { 190.0f, 236.0f, 255.0f },
         { 255.0f, 132.0f, 30.0f },
-        { 196.0f, 176.0f, 255.0f }
+        { 196.0f, 176.0f, 255.0f },
+        { 232.0f, 240.0f, 246.0f }
     };
     i32 k;
 
@@ -1032,6 +1033,13 @@ _spargere (
             r.dispersio           = 0.9f;
             r.gravitas            = 16.0f;
             y                    += 0.2f;
+            frange;
+        casus HARENA_FRUSTUM_NEBULAE:
+            r.directio[I]     = 0.3f;
+            r.dispersio       = 4.0f;
+            r.gravitas        = -2.0f;
+            r.resistentia     = 5.0f;
+            r.mensura_initio  = mensura * 0.3f;
             frange;
         casus HARENA_FRUSTUM_FLAMMAE:
             r.directio[I]  = 1.0f;

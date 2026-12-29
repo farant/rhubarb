@@ -169,6 +169,7 @@ _sectio_volatus (
 {
         Ludus l;
   IactusForma f = _forma(ZEPHYRUM);
+          i32 gradus;
           i32 k;
 
     (vacuum)c;
@@ -191,7 +192,28 @@ _sectio_volatus (
     _gradus(&l, CXX);
     CREDO_AEQUALIS_S32(_vulnera(&l, k), ZEPHYRUM);
 
+    CREDO_GRADUS("elementa quae glans portat cum tactis nuntiantur");
+    _incipere(&l);
+    f = _forma(IACTUS_VEXILLUM(IACTUS_IGNEA)
+        | IACTUS_VEXILLUM(IACTUS_FRIGIDA));
+    k = _limacem(&l, 1.2f, 0.0f);
+    (vacuum)missilia_iacere(&l.s, &f, ZEPHYRUM, 0.0f, MISSILIA_MANUS,
+        0.0f, 0.0f, 1.2f, 0.0f);
+    per (gradus = ZEPHYRUM; gradus < CXX && !l.s.tactorum; gradus++)
+    {
+        _gradus(&l, I);
+    }
+    CREDO_AEQUALIS_I32(l.s.tactorum, I);
+    CREDO_AEQUALIS_I32(l.s.tacti[ZEPHYRUM].index, k);
+    CREDO_VERUM(l.s.tacti[ZEPHYRUM].forma.campi[IACTUS_ONUS_IGNIS]
+        > 0.9f);
+    CREDO_VERUM(l.s.tacti[ZEPHYRUM].forma.campi[IACTUS_ONUS_FRIGORIS]
+        > 0.0f);
+    CREDO_VERUM(!(l.s.tacti[ZEPHYRUM].forma.campi[IACTUS_ONUS_FULMINIS]
+        > 0.0f));
+
     CREDO_GRADUS("magna latius ferit");
+    f = _forma(ZEPHYRUM);
     _incipere(&l);
     k = _limacem(&l, 5.0f, 2.0f);
     (vacuum)missilia_iacere(&l.s, &f, ZEPHYRUM, 0.0f, MISSILIA_MANUS,

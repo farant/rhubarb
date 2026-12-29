@@ -355,7 +355,7 @@ _sectio_ignis (
     _incipere(&l);
     prima   = _limacem(&l, 5.0f, 5.0f);
     procul  = _limacem(&l, -8.0f, 5.0f);
-    CREDO_GRADUS("onus plenum accendit, per vices laedit, exstinguitur");
+    CREDO_GRADUS("onus plenum accendit, per vices laedit");
     CREDO_VERUM(_tangere(&l, PUGNA_ELEMENTUM_IGNIS, prima, 1.0f));
     _gradus(&l, I);
     CREDO_VERUM(pugna_elementa_ardet(&l.e, &l.p, prima));
@@ -430,7 +430,7 @@ _sectio_fulmen (
 }
 
 interior vacuum
-_sectio_reactiones (
+_sectio_concursus (
     CredoContextus* c)
 {
     Ludus l;
@@ -548,7 +548,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "macula", _sectio_macula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ignis", _sectio_ignis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fulmen", _sectio_fulmen, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "reactiones", _sectio_reactiones, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "concursus", _sectio_concursus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cursus", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

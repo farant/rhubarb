@@ -12,8 +12,8 @@
 #define MARGO         0.6f     /* laminae: pars quae libera sit */
 #define PROBATIONIS_RADIUS 0.05f
 #define PROBATIONIS_ALTUM  0.05f
-#define REACTIO       0.35f    /* onus contrarium quod iam agit */
-#define REACTIONIS_RADIUS 2.4f /* vapor, flagrans */
+#define CONTRARII_ONUS       0.35f    /* onus contrarium quod iam agit */
+#define CONCURSUS_RADIUS 2.4f /* vapor, flagrans */
 #define CINIS         0.8f     /* ubi ardens occidit */
 #define CONTRARIA     0.8f     /* pars radii: macula contraria abit */
 #define SALTUS_CATENAE IV
@@ -160,7 +160,7 @@ _calefacere (
     si (b->rigor > 0.0f)
     {
         *calor += vis;
-        si (*calor >= REACTIO)
+        si (*calor >= CONTRARII_ONUS)
         {
             *calor     = 0.0f;
             *frigus    = 0.0f;
@@ -171,7 +171,7 @@ _calefacere (
         redde VERUM;
     }
     /* ictus calidus in valde frigidam: item vapor */
-    si (*frigus >= REACTIO && vis >= REACTIO)
+    si (*frigus >= CONTRARII_ONUS && vis >= CONTRARII_ONUS)
     {
         *frigus    = 0.0f;
         *calor     = 0.0f;
@@ -234,7 +234,7 @@ pugna_elementa_tangere (
     *onus  += vis;
     *onus  = *onus > 1.0f ? 1.0f : *onus;
     si (   genus == PUGNA_ELEMENTUM_FRIGUS && b->ardor > 0.0f
-        && *onus >= REACTIO)
+        && *onus >= CONTRARII_ONUS)
     {
         _exstinguere(e, b, &pugna->creaturae[index]);
     }
@@ -626,10 +626,10 @@ _vaporem_erumpere (
     b->immunis  = FORMAE[PUGNA_ELEMENTUM_FRIGUS].immunitas;
     b->ustus    = f->immunitas;
     _nuntiare(e, PUGNA_ELEMENTA_EVENTUS_VAPOR, PUGNA_ELEMENTUM_IGNIS, x,
-        y, z, REACTIONIS_RADIUS);
+        y, z, CONCURSUS_RADIUS);
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
     {
-        si (_prope(pugna, k, x, y, z, REACTIONIS_RADIUS))
+        si (_prope(pugna, k, x, y, z, CONCURSUS_RADIUS))
         {
             _pellere(pugna, mores, k, f->fracturae_damnum, x, z,
                 f->fracturae_impulsus);
@@ -656,10 +656,10 @@ _flagrare (
     b->onus[PUGNA_ELEMENTUM_IGNIS]  = 0.0f;
     b->ustus                        = f->immunitas;
     _nuntiare(e, PUGNA_ELEMENTA_EVENTUS_FLAGRAT, PUGNA_ELEMENTUM_IGNIS,
-        x, y, z, REACTIONIS_RADIUS);
+        x, y, z, CONCURSUS_RADIUS);
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
     {
-        si (!_prope(pugna, k, x, y, z, REACTIONIS_RADIUS))
+        si (!_prope(pugna, k, x, y, z, CONCURSUS_RADIUS))
         {
             perge;
         }

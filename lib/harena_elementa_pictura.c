@@ -811,13 +811,13 @@ harena_elementa_picturam_gradui (
                 frange;
             casus PUGNA_ELEMENTA_EVENTUS_EXSTINGUITUR:
                 harena_picturam_spargere(pictura,
-                    HARENA_FRUSTUM_PULVERIS, v->x, v->y + 0.3f, v->z,
-                    VIII, 2.4f, 0.45f, 0.7f);
+                    HARENA_FRUSTUM_NEBULAE, v->x, v->y + 0.3f, v->z,
+                    VI, 3.0f, 0.3f, 0.7f);
                 frange;
             casus PUGNA_ELEMENTA_EVENTUS_VAPOR:
                 harena_picturam_spargere(pictura,
-                    HARENA_FRUSTUM_PULVERIS, v->x, v->y + 0.4f, v->z,
-                    XXX, 9.0f, 1.0f, 0.9f);
+                    HARENA_FRUSTUM_NEBULAE, v->x, v->y + 0.4f, v->z,
+                    XXX, 13.0f, 0.75f, 0.95f);
                 harena_picturam_spargere(pictura,
                     HARENA_FRUSTUM_GLACIEI, v->x, v->y + 0.4f, v->z,
                     XII, 7.0f, 0.18f, 0.6f);
