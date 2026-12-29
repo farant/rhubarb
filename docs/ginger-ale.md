@@ -400,8 +400,11 @@ start gives the same bits on every machine and with any number of threads.
 | `corpora_forma` | Shapes (sphere, capsule, convex solid made from points) with volume, balance point and inertia. | `corpora_convexum_struere(puncta, n, &convexum)` |
 | `corpora_index` | Finds which bodies are near each other, in a box, or on a line. | `corpora_index_creare(piscina, foliorum, margo)` |
 | `corpora_tactus` | Where two shapes touch: up to four points, direction and depth. | `corpora_tactus_quaerere(&fa, &sa, &fb, &sb, margo, &memoria, &t)` |
+| `corpora_iter` | What a small fast thing meets on its way in one step, also things that move, the ground and targets that are not bodies; whether a straight line is free of walls; the nearest point of a shape. | `corpora_iter_quaerere(mundus, &iter, metae, n, &offensio)`, `corpora_linea_patet` |
+| `corpora_vis` | A blast: pushes and spins bodies near a place, stopped by walls, and lists all it reached, also targets that are not bodies. | `corpora_vim_effundere(mundus, &vis, metae, n, tacti, capacitas)` |
 | `corpora_solum` | Flat ground with one round hole: where a shape touches ground, rim and wall. | `corpora_solum_quaerere(&solum, &forma, &situs, NIHIL, margo, &t)`; in a world: `corpora_foramen_petere` |
 | `corpora_solutor` | Internal: moves groups of touching bodies. | use `corpora` |
+| `corpora_interna` | Private header: reads places and shapes of a world, for `corpora_iter` and `corpora_vis`. | use `corpora` |
 | `corpora_solutor_interna` | Private header: the state of the world, for `corpora` and `corpora_solutor`. | use `corpora` |
 | `corpora_tactus_interna` | Private header: distance between shapes, and the slow contact search for tests. | use `corpora_tactus` |
 | `corpora_vector_interna` | Private header: small vector functions as static copies, for speed. | use `stereometria` |
@@ -419,6 +422,21 @@ built on it; any game with a `corpora` world and a flat floor can use it.
 |---|---|---|
 | `fauces` | The rules: steering, opening and closing, growth, what was swallowed, handing over a character. | `fauces_incipere(&fauces, NIHIL, altitudo, x, z)`, then the five calls under `USUS` |
 | `fauces_pictura` | What is seen: the shaft, and marking a floor so that the hole can be cut in it. | `fauces_solum_aperire(statua)`, `fauces_puteum_struere(piscina, NIHIL, 0)` |
+
+### `ignis`
+
+Things that burn on a fuse and explode; one blast lights the next, a few
+steps later, so a chain ripples. The game turns the list of what was
+reached into damage by its own rules.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `ignis` | Fuse, chain and explosion of any body in a `corpora` world. | `ignis_ponere(&ignis, corpus)`, `ignis_accendere(&ignis, mora)`, `ignes_gradi(...)` each step |
+| `ignis_area` | The demo yard without pictures: barrels, crates, dummies, a player who lights, pushes and throws. | `ignis_aream_creare(&area, piscina)`, `ignis_aream_gradi(&area, &voluntas)` |
+
+`bin/ignis_specimen` is the yard in a window (`./tools/ignis_specimen_struere.sh`):
+W A S D walk, F lights the nearest barrel, E lifts and throws, R starts
+again. `-dux` plays a script, `-mensura` runs it without a window.
 
 ### `fixus`
 
