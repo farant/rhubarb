@@ -640,7 +640,9 @@ _sectio_reale_windows (
     CREDO_VERUM (!_continet(e, m, "<sectio caput=\"unistd.h\""));
     CREDO_VERUM (!_continet(e, m, "__ARM_NEON"));
 
-    /* signum absentiae: capita POSIX et windows.h nominata */
+    /* signum absentiae: capita POSIX nominata. windows.h ab M6 2b.2
+     * ABEST ex signo: sectionem propriam habet (nucleus declaratus) */
+    CREDO_VERUM (_continet(e, m, "<sectio caput=\"windows.h\""));
     {
         s32 signum = _locus(e, m, "<absentia capita=\"");
 
@@ -653,7 +655,7 @@ _sectio_reale_windows (
             CREDO_VERUM (_continet(cauda, mc, "unistd.h"));
             CREDO_VERUM (_continet(cauda, mc, "dirent.h"));
             CREDO_VERUM (_continet(cauda, mc, "sys/socket.h"));
-            CREDO_VERUM (_continet(cauda, mc, "windows.h"));
+            CREDO_VERUM (!_continet(cauda, mc, "windows.h"));
             CREDO_VERUM (!_continet(cauda, mc, "sys/stat.h"));
             CREDO_VERUM (!_continet(cauda, mc, "io.h"));
         }

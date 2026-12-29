@@ -54,6 +54,8 @@ nomen structura {
                                          * ZEPHYRUM: nondum */
                 f32 oculus_x;
                 f32 oculus_y;
+                f32 residuum_x;         /* oculi a loco casus */
+                f32 residuum_y;
                 f32 recessus;           /* 0: distantia solita */
 } HarenaSaltus;
 
@@ -65,7 +67,7 @@ b32
 harena_saltus_incipere (
             HarenaSaltus* saltus,
                    Pugna* pugna,
-    constans PugnaMores* mores,
+     constans PugnaMores* mores,
                      i64  semen,
                      s32  profunditas,
                  Piscina* piscina);

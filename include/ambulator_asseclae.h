@@ -23,6 +23,7 @@
 
 #include "latina.h"
 #include "asseclae.h"
+#include "asseclae_effectus.h"
 #include "asseclae_pictura.h"
 #include "peculium.h"
 #include "pugna.h"
@@ -59,5 +60,15 @@ ambulator_asseclas_locare (
                AsseclaePictura* pictura,
                  StatuaLocatae* index,
                            f32  pars);
+
+/* ictus, nubes, sanationes modo factae; @ad_oculum: ut in
+ * asseclae_effectus.h */
+vacuum
+ambulator_asseclarum_effectus_locare (
+    constans AmbulatorAsseclae* a,
+     constans AsseclaeEffectus* effectus,
+                 StatuaLocatae* index,
+                           f32  pars,
+                           f32  ad_oculum);
 
 #endif /* AMBULATOR_ASSECLAE_H */

@@ -11,7 +11,9 @@
  * NIHIL redditur et ludus sine servando currit.
  *
  * PARS NOVA: membrum in Possessiones, valor in
- * VALORES, linea in _legere et in possessiones_servare.
+ * VALORES, linea in _legere et in possessiones_servare; deinde
+ * POSSESSIONES_GRADUS augetur. Valor qui iam est formam NON mutat: pars
+ * nova valorem suum habet, quem aedificatio vetus nescit nec tangit.
  *
  * USUS:
  *   s = possessiones_aperire(via, piscina, &p, &status);
@@ -29,9 +31,39 @@
 #include "peculium.h"
 #include "piscina.h"
 
+#define POSSESSIONES_PERSONA_MENSURA  XLVIII  /* cum fine */
+#define POSSESSIONES_TITULUS_MENSURA  XXXII
+
+/* additamenta quae aedificatio haec novit. Plagula gradus minoris,
+ * antequam aperiatur, iuxta se transcribitur: "VIA.ante-N"; quod si
+ * fieri non potuit, possessiones_aperire NIHIL reddit.
+ * I: arcus (possessiones.arcus); II: persona et titulus; III: ictus
+ * (ramo solo, ante iunctionem); IV: locus; V: ictus
+ * (possessiones.ictus) iuncti: plagula IV sine ictu esse potest */
+#define POSSESSIONES_GRADUS  V
+
+/* ubi lusor in mundo ultimum stetit. Centesimae et gradus integri: idem
+ * locus eandem lineam dat */
+nomen structura {
+    s32 notus;       /* ZEPHYRUM: nullus, cetera nihil valent */
+    s32 terrenum;    /* semen mundi */
+    s32 orbis;       /* latus insulae */
+    s32 x;           /* centesimae */
+    s32 z;
+    s32 gyrus;       /* oculi, gradus 0..359 */
+} PossessionesLocus;
+
+/* textus post finem zephyris impletur (possessiones_nominare):
+ * structurae octetis conferuntur */
 nomen structura {
     Peculium peculium;
        Artes artes;
+   character persona[POSSESSIONES_PERSONA_MENSURA];  /* figura lusoris
+                            * (PersonaLudi.titulus); vacua: servatum
+                            * vetus, nondum electa */
+   character titulus[POSSESSIONES_TITULUS_MENSURA];  /* nomen lusoris;
+                            * vacuum licet */
+    PossessionesLocus locus;
 } Possessiones;
 
 nomen structura PossessionesServatae PossessionesServatae;   /* opacum */
@@ -40,6 +72,27 @@ nomen structura PossessionesServatae PossessionesServatae;   /* opacum */
 vacuum
 possessiones_incipere (
     Possessiones* p);
+
+/* NIHIL: textus ille manet. Textus nimis longus deciditur */
+vacuum
+possessiones_nominare (
+           Possessiones* p,
+     constans character* persona,
+     constans character* titulus);
+
+nomen structura {
+    LudusServatusStatus status;   /* VACUUS: nulla, aut nihil umquam in
+                                   * ea scriptum est */
+           Possessiones p;        /* solum si BONUS */
+                    s64 tempus;   /* scriptionis ultimae, ms */
+} PossessionesConspectus;
+
+/* quid in plagula sit, neque eam creans neque tenens. Quae ab alio
+ * ludo tenetur OCCUPATA est: contentum nescitur */
+vacuum
+possessiones_inspicere (
+        constans character* via,
+    PossessionesConspectus* conspectus);
 
 /* plagulam aperire, aut creare, et in @p legere. NIHIL: @p vacuum est
  * et @status causam dicit */
@@ -50,7 +103,8 @@ possessiones_aperire (
           Possessiones* p,
    LudusServatusStatus* status);
 
-/* VERUM: linea artium in plagula laesa est aut versionis novioris.
+/* VERUM: linea artium, arcus aut ictuum in plagula laesa est aut
+ * versionis novioris.
  * Lusor cum arbore nova ludit; linea ipsa in plagula manet, nec artes
  * hoc cursu servantur. Exemplar plagulae iuxta iacet,
  * "VIA.artes-HEX", semel per lineam quamque; quod si fieri non potuit,

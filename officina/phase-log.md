@@ -8762,3 +8762,524 @@ copied over uncommitted, run, and the checkout restored. The machine
 sleeps in the middle of long runs; ssh needs a keep-alive and the
 run a second try. The port session's checkouts there were not
 touched.
+
+## 2026-12-26 - M6 2b.1: a program's closure loads on Windows
+
+INTENTIO: plan officina-m6-plan-2b.md Task 1 (decision B3): the
+child of `interpretare -cursus` loads the house libraries its
+program includes, on every host; the script dropped from II.8 runs
+on Windows equal to native. Header text agreed with Fran: automatic
+closure when `-plagulae` is absent, the variant by host, a closure
+that cannot load refuses the program by name, tests first.
+
+RELATIO: done.
+- Measured first: the mechanism mostly existed. `-plagulae` already
+  made the child load named lib/ files; with it whole credo suites
+  pass through this tool on the Mac, and a script calling piscina
+  and chorda passed on Windows. `bin/aedilis.exe --partes` resolves
+  the closure there. Missing: the automatic step, and the loader
+  always asked for the "posix" variant.
+- Built: `_clausuram_programmatis_demittere` in interpretare.c;
+  `bibliothecae_variantem_ponere` and a host default in
+  bibliothecae; table line `ONUS RECUSATUM (<causa>)` with its own
+  count. Details in the two worklogs.
+- Tests, red first: probatio_officina_proles "bibliothecae domus"
+  and "onus recusatum" (8 checks red on the Mac before the change);
+  probatio_officina_bibliothecae "varians windows" (a plant: 5 of
+  10 red). The suite's older sections pin "posix".
+- The comparison list has a 21st program,
+  fixa/scripta/bibliothecae_domus.c (piscina and chorda, no system
+  call beyond printf). `scripta_paria.sh` builds a program that has
+  quoted includes natively with its closure sources from
+  `bin/aedilis --partes`.
+- Found on Windows: two suites went red when the variant changed
+  (bibliothecae, sessio); both asserted the posix variant. Fixed in
+  the tests, not by keeping the old variant.
+- No Win32 built-in was needed, as the plan expected.
+
+## 2026-12-26 - M6 2b.2: `windows.h` declared for the core
+
+INTENTIO: plan officina-m6-plan-2b.md Task 2 (decision B1): the
+Windows bodies of the core house libraries parse and lower on
+Windows, every declaration certified by `cl`; nothing is called yet.
+Header text agreed with Fran: one `windows.h` section plus `psapi.h`
+and `sys/locking.h`; network and random headers left undeclared; a
+library file that fails to lower refuses the program; the session's
+loader variant follows its host setting; tests first on every host.
+
+RELATIO: done. On the Alienware `probatio_piscina` interpreted now
+runs up to its first Win32 call (`decipula vocata:
+GetCurrentProcessId`); before, it stopped at `caput <windows.h> in
+hospite windows abest`.
+- The lexicon: three sections in silva/fontes/systema_posix_windows.h
+  (16 typedefs, 22 constants, 11 structures, 50 function
+  declarations in all). Values measured by a `cl`-built program, not
+  copied. Certifier: 205 rows and 63 declarations, certified; five
+  plants red.
+- A finding that changed the method: lowering does not refuse an
+  undeclared name, it bakes in a halt. My first test ("each core
+  header is accepted under host windows") was green BEFORE the
+  section existed, and a plant that removed a constant stayed green.
+  So: a census, `interpretare -sistentia`, and a layout test that
+  runs under the Windows form. The census on Windows found the last
+  three missing constants and the two nameless-struct uses.
+- Two house files changed for it (lib/credo.c, lib/lectiones.c):
+  `x.LowPart` became `x.u.LowPart`. The nameless struct member is a
+  Microsoft extension, not C89; silva does not parse it and was not
+  taught to.
+- The certifier had let a wrong parameter type through as a warning;
+  fixed (details in silva_lexicon_hospitis.worklog.md).
+- sessio: the loader's variant follows `cfg.hospes`, so a session
+  named "windows" loads `_windows.c` bodies on any machine.
+- Tests: probatio_officina_sessio "bibliothecae domus (hospes
+  windows)" (7 checks red against the old lexicon, on the Mac);
+  probatio_officina_forma_hospitis "capita windows" turned from "is
+  refused" into the layout check; probatio_officina_proles
+  "sistentia".
+- Census on Windows after the task, library files only: 0 halts in
+  credo.c, memoria_processus_windows.c, filum.c, via.c,
+  iter_directoria.c, lectiones.c. Still with halts there:
+  lib/processus_windows.c (55, Task 6) and the test files that
+  include `unistd.h`.
+- Not done: no Win32 function can be CALLED yet (Tasks 3 and 4).
+
+## 2026-12-26 - M6 2b.3: Win32 built-ins for files and paths
+
+Plan 2b Task 3. Fran agreed the header text ("i think that all sounds
+good").
+
+- Measured first: the Windows regions of filum.c, via.c,
+  iter_directoria.c and lectiones.c call 22 names with no built-in.
+  Ten underscore runtime names (`_open _close _write _lseek _commit
+  _locking _chmod _mkdir _rmdir _getcwd`), ten Win32 file calls
+  (`FindFirstFileA FindNextFileA FindClose GetFileAttributesA
+  GetFileAttributesExA GetFullPathNameA DeleteFileA MoveFileExA
+  RemoveDirectoryA SetFileAttributesA`), `GetLastError`, `Sleep`. The
+  plan's guess of `CreateFileA`, `ReadFile`, `CloseHandle` was wrong
+  for these four libraries; left to Task 4.
+- Rows on EVERY host, host call only on Windows. The name list
+  `NOMINA_WINDOWS_SOLA` mirrors `NOMINA_POSIX_SOLA`: on a POSIX host
+  the native table hides the 22, the table "windows" shows them.
+  Pointer checks and session refusals are common code, so their
+  tests run under the house gates; reached with good arguments off
+  Windows a built-in is refused by name (`<nomen> in hoc hospite
+  abest`). Nothing is emulated.
+- Seven underscore names are a second row on the existing glue
+  (`_mkdir` through a one-argument wrapper).
+- Find handles: the machine keeps the list of handles it issued
+  (`InventioAperta`); `FindNextFileA` / `FindClose` refuse any other
+  value by name, and a machine that ends closes what was left open.
+- `GetLastError` returns a SAVED value: each Win32 built-in captures
+  the host value right after its call, before any read note. Plant
+  on Windows (capture replaced by 0): the round trip goes red.
+- Tests, red first: probatio_officina_forma_hospitis "tabula
+  aedificatorum" (the 22 names per table) and a new section
+  "aedificata windows" (20 bad-pointer programs, 9 session refusals,
+  unknown handle, 12 "not on this host" refusals off Windows, and on
+  Windows a real create / write / seek / lock / find / attributes /
+  rename / delete round trip). probatio_officina_monstratores went
+  red on Windows on its own - its "every built-in is classified"
+  rule - so the generic null and outside-region probe now runs the
+  Windows names too, under the table "windows", on every host. Plant
+  on the Mac (one output-pointer check removed): both tests red.
+- New comparison script fila_domus.c (filum write, read, size, move,
+  delete, tree delete; a directory walk). Equal to native on Mac and
+  Windows; on Windows that is filum.c and iter_directoria.c run from
+  their own Windows bodies. First run there differed: my script had
+  two side-effecting calls in one printf and `cl` evaluates
+  arguments from the right. Script fixed, not the interpreter.
+- State after the task on Windows: officina suite 18 / 0 / 5, list
+  22 equal. A house TEST still stops at credo's first Win32 call
+  (`GetCurrentProcessId`) - Task 4.
+- Not covered: `_open` flag values and the `_S_I*` modes are passed
+  through as the program gives them; a session that allows
+  descriptors but refuses writes still lets `_write` through, as
+  `write` does today.
+
+## 2026-12-26 - M6 2b.4: credo interpreted without its guardian
+
+Plan 2b Task 4. Fran agreed the header text ("yes, that sounds
+good") and, after the stop below, the sixth built-in ("yes, that
+sounds good").
+
+- Measured first, natively on Windows, the whole root suite twice:
+  guardian on 500 pass / 19 fail / 94 not built; with
+  `CREDO_ISOLATIO=intra` 498 / 21 / 94. The two lost are
+  probatio_credo_processus and probatio_memoria_custodita (assertions
+  that expect a crash or a hang; credo names them failed, as
+  designed). Of the 498, 15 print differently between the two runs
+  and none of it is the guardian: timings, random ids, process ids
+  in paths, memory figures, uninitialised values (argon2id, commandi,
+  communio, conspectus, entitas, flatura_benchmark, gabc_pictura,
+  herbarium, indagatio, multipart, pictor_bibliotheca,
+  pictor_documentum, psalmodia_tabula, reactor, volumen). Those can
+  never be byte-equal to a stored native run - Task 5 must say so.
+- The mode: on Windows `interpretare -cursus` puts
+  `CREDO_ISOLATIO=intra` into its own environment before the children
+  start, unless the variable is already set. The guarded child is the
+  isolation (B2). Mac and Ubuntu untouched.
+- Six built-ins, Task 3 pattern: `GetSystemTimeAsFileTime`,
+  `GetCurrentProcessId`, `GetCurrentProcess`, `CreateDirectoryA`,
+  `GetProcessMemoryInfo`, `_putenv_s`. `GetProcessMemoryInfo` takes
+  only the pseudo-handle of the present process and the certified
+  size 72; anything else is refused by name. The memory meter
+  therefore reports the interpreter's process.
+- The stop: I had agreed five with Fran and listed `_putenv_s` as
+  guardian-only. Wrong - credo's Windows shim maps `setenv` to it and
+  credo points TMPDIR at the suite area. Every house test stopped
+  there. I stopped, tried it locally to see whether anything
+  followed (nothing did), and asked.
+- Everything the guardian itself calls stays a trap (CreateProcessA,
+  job objects, file mappings, WaitForSingleObject, _dup, SetErrorMode,
+  ...), also OpenProcess and CloseHandle.
+- Tests: probatio_officina_proles "suita domus" (a real house suite,
+  probatio_piscina, passes under -cursus on every host - red on
+  Windows until the sixth built-in existed) and "suita ruens" (a
+  credo suite with a planted null write gets a named line, the next
+  program runs); the six names in the table, bad-pointer, session,
+  other-host and round-trip tests of probatio_officina_forma_hospitis
+  and in probatio_officina_monstratores. Plants on the Mac (handle
+  check and one session refusal removed): red.
+- On Windows, interpreted, stdout against the native run:
+  probatio_piscina, probatio_chorda, probatio_tabula_dispersa,
+  probatio_via, probatio_internamentum, probatio_nuntium equal;
+  probatio_xar passes in 64 s (2.5 billion instructions);
+  probatio_filum stops by name (`unistd.h`; it does not build
+  natively there either).
+- Five idle suppression comments from Task 3 removed (the examiner
+  does not flag Win32 calls, so they absorbed nothing).
+
+## 2026-12-28 - M6 2b.5: the sweep on Windows
+
+Built on f8f5f2088.
+
+- `officina/cursor.sh` without arguments now sweeps on Windows
+  (cursor_windows.sh): every root suite as a guarded child, 8 at a
+  time, 60 s each. `-captare` stores the native stdout from the port
+  runner's programs, two runs each, to name the suites that never
+  print the same twice. officina/tabula_cursus.sh sorts the result
+  into tabula.txt and causae.txt. Test:
+  probatio_officina_tabula_cursus (written first, red, then green;
+  four planted faults caught). Still a measurement, not a gate:
+  `-porta` is refused by name.
+- Two things beyond the header text: `-captare` has its own limit of
+  120 s (two natives ran past 600 s without the guardian), and a
+  suite with no native output has its own class (SINE_NATIVA in the
+  comparison, "sine fructu nativo" in the summary) instead of
+  counting as different.
+- FULL SWEEP, 625 suites, Alienware quiet (23 to 43 % at the marks,
+  at most one `cl` seen), capture 6 min, sweep 15 min:
+
+      251  pass (248 equal to native, 2 different, 1 that differs
+           from itself natively)
+      238  refused before running (sqlite3 136, bearssl 62, fenestra
+           24, data files over 4 MB 9, macOS-only 5, absent object 2)
+       53  stop by name (unknown local shape 23, unistd.h 12,
+           incomplete struct 8, other 10)
+       49  over 60 s
+       24  trap (tan 8, tanh 4, performance counter 4, other 8)
+        5  exit code 1 (4 also fail natively, 1 has no native result)
+        3  need the guardian
+        2  fault
+
+- WHAT A HIGHER LIMIT GAINS, only the 49 slow suites again:
+
+      120 s   +8 pass, all equal to native       13 min for the 49
+      300 s  +11 pass (10 equal, 1 different),   26 min for the 41
+             +3 reach a trap (tan, tanh, pseudoterminal)
+      27 still run past 300 s
+
+  No new cause appeared except the pseudoterminal one. So 60 s is
+  enough for the daily list; the slow ones can be rerun by `-index`
+  (command in cursor_windows.sh).
+- The three that differ are not interpreter faults:
+  probatio_psalmodia_tabula prints a duration;
+  probatio_norma_gignere (line 181) and probatio_matrix (lines
+  3099-3107) call two functions with side effects inside one
+  expression (printing; drawing random numbers). C leaves that order
+  open and `cl` chooses the other one. For matrix the Mac's native
+  run and the interpreter on both hosts agree (24208), `cl` alone
+  prints 24252.
+- AGAINST THE OTHER HOSTS: 191 of the 234 suites on the Ubuntu gate
+  list are equal to native on Windows at 60 s, and 57 are equal here
+  that are not on that list. The 43 missing: sqlite3 12, bearssl 10,
+  fenestra 6, incomplete struct 5, data size 2, guardian 2, six
+  single causes. None prints something wrong; one ends with exit
+  code 1, natively too.
+- To look at in Task 6: probatio_quadratum (`divisio per zephyrum`)
+  and probatio_processus (null pointer) pass natively and FAULT
+  interpreted. Causes not examined.
+- LESSON: `Win32_Processor.LoadPercentage` read 81 to 90 while the
+  performance counter showed 14 to 28 %. A wait built on it held the
+  sweep back for over an hour. Use `Get-Counter
+  '\Processor(_Total)\% Processor Time'`.
+- Checked on the uncommitted tree: Mac officina suite 24 / 0;
+  Ubuntu 23 / 0 / 1 omitted, comparison list 22 equal, gate list 234
+  sane; Windows 18 / 0 / 6 omitted by name, comparison list 22
+  equal.
+
+## 2026-12-28 - M6 2b.6 (i): decimal constants converted wrongly
+
+- The two faults of the Windows sweep, neither about Windows (both
+  reproduce on the Mac):
+  - probatio_quadratum: a real lowering bug. A decimal constant
+    converted to an integer type kept its floating bytes
+    (`(int)8.0f` = 0, `int a = 8.9` = -858993459), a `float` constant
+    widened to `double` was not rounded, and static initialisers
+    ignored types (`static double x = 1 / 2` = 0.5). Fixed;
+    officina_demissio.worklog.md has the detail. The suite passes.
+  - probatio_processus: the interpreter calls `main` without argc and
+    argv, and the suite reads argv[0]. A gap, not a bug; open.
+- Why nothing caught it: a wrong number seldom stops a program, and
+  the comparison with native output covers only what passes.
+- Test: fixa/constantes.c, 14 functions with clang's values, 11 wrong
+  before. No older golden file changed.
+- Checked: Mac 24 / 0; Ubuntu 23 / 0 / 1 omitted, list 22 equal, gate
+  list 234 sane; Windows 18 / 0 / 6 omitted, list 22 equal,
+  probatio_quadratum equal to native.
+
+## 2026-12-28 - M6 2b.6 (ii): math and time built-ins
+
+Built on 69731720c.
+
+- New: `tan`, `tanh`, `asin`, `strspn` on every host;
+  `QueryPerformanceCounter`, `QueryPerformanceFrequency` on Windows
+  (refused in a session that refuses time). `fscanf` left out: one
+  suite, and it needs a scanner over a file handle.
+- lib/fenestra_tempus_windows.c writes `x.u.LowPart` (the nameless
+  member is a Microsoft extension that silva does not parse).
+- FULL SWEEP on Windows, 625 suites at 60 s, 17 min:
+
+                           before   now
+      pass                    251   256
+        equal to native       248   252
+      over 60 s                49    63
+      trap                     24     6
+      stop by name             53    52
+      exit code 1               5     6
+      fault                     2     1
+      refused / guardian    238/3 238/3
+
+  The fault that went is probatio_quadratum (part (i)). The four not
+  equal: psalmodia_tabula and norma_gignere as before, gabc_pictura
+  and multipart differ from themselves natively.
+- Most suites that got past a trap now run out of time: 14 are new
+  over 60 s. With 300 s, 10 of them pass, all equal to native, and 4
+  do not finish (auris, auris_relatio, mundus_locus,
+  plastica_specimen). cellae and mundus_pictura, which stopped at
+  `tan` and `tanh`, do not finish in 300 s either.
+- Six traps are left at 60 s: GetCurrentThreadId, fscanf, and four
+  functions of house libraries with no body in the closure (clonatio_facere, fixa_norma_usus, persona_scribere,
+  rete_addressus_locales).
+- LESSON: a change under lib/ makes build/probationes/libradix.a
+  stale; `captare` then refuses and probatio_officina_lanceatores and
+  the cursor gate go red. Run `./compile_tests.sh <filter>` first, on
+  each host.
+- Checked: Mac 24 / 0 (lanceatores after the rebuild); Ubuntu 23 / 0
+  / 1 omitted (same), list 22 equal, gate list 234 sane; Windows
+  18 / 0 / 6 omitted, list 22 equal, lexicon certified by `cl` (205
+  rows, 65 declarations).
+- DECISION (Fran, 2026-12-28): no sockets for the interpreter on
+  Windows for now. Next: the functions for starting other programs
+  (lib/processus_windows.c), then the stop rule.
+
+## 2026-12-28 - M6 2b.6 (iii): starting other programs on Windows
+
+- 24 Windows-only built-ins (everything lib/processus_windows.c and
+  lib/memoria_processus_windows.c call) plus `strerror` on every
+  host. An interpreted program can start a child, talk to it over
+  pipes, put it in a job and read its exit code. The rule on handles
+  is in officina/CLAUDE.md "WINDOWS HANDLES"; the reasons are in
+  officina_machinula.worklog.md.
+- The sweep on Windows, 625 suites, 60 s per suite:
+
+                            before after
+      pass                    256   262
+        equal to native       252   258
+      over 60 s                63    62
+      stop by name             52    44
+      trap                      6     6
+      exit code 1               6     9
+      fault                     1     1
+      refused / guardian    238/3 238/3
+
+- Of the 9 suites this group was expected to unlock, 3 pass at 60 s
+  (imago_caricare, imago_forma, imago_velocitas_benchmark) and git
+  passes with 120 s. fiducia_der, natura_glossae and natura_quaesitor
+  now run and fail, as they do natively (the last two miss tools in
+  bin/); natura_canones, red natively too, runs over 120 s;
+  villa_agens stops at the next unknown local form. The other
+  changes (graphis_casa, sancti_corpus, statuae_quadrum, xar in;
+  stml_pulchrum out) are suites near the 60 s limit.
+- STOP RULE reached: sockets are out by Fran's decision, and each
+  trap left stops one suite. The classes that remain: sqlite3 (136),
+  BearSSL (62), windows (24) refused by the plan; 15 stop at an
+  unknown local form (sockets), 17 at a POSIX header, 10 at a name
+  without a symbol. probatio_processus faults because the interpreter
+  calls `main` without argc and argv (open).
+- Checked: Mac 24 / 0; Ubuntu 23 / 0 / 1 omitted, list 22 equal, gate
+  list 234 sane; Windows 18 / 0 / 6 omitted, list 22 equal, lexicon
+  certified by `cl` (232 rows, 80 declarations).
+- LESSON: a word that has a glossary entry for English must not get a
+  second one as part of a Win32 name (`still`): the later entry wins
+  and the oracle on English text drops. Widen the first entry to
+  contextus="ambo".
+
+## 2026-12-29 - M6 2b.6 (iv): random bytes on Windows
+
+- CORRECTION to (iii): the stop rule was declared too early. The 10
+  suites counted there as "a name without a symbol" all stopped at one
+  call, `BCryptGenRandom` in lib/fortuita.c. The list of first causes
+  shows the KIND of stop, not the name: look at the call stack in
+  build/cursus_windows/int/*.err before calling a class closed.
+- `bcrypt.h` has a section now (that one function), certified by `cl`
+  (237 rows, 81 declarations). The built-in takes the system generator
+  only; any algorithm handle halts as `ansa insana`; refused in a
+  session.
+- Of the 10 suites 8 pass (7 equal to native, entitas differs from
+  itself natively); custodia stops at an unknown local form, diurna at
+  `_getpid`.
+- The sweep: 265 of 625 pass (260 equal to native, 3 differ from
+  themselves natively, 2 not equal), 68 over 60 s, 35 stop by name, 7
+  traps, 8 exit code 1, 1 fault, 238 / 3 refused / guardian. Suites
+  near the 60 s limit change sides from run to run (this time 6 went
+  out: calendarium, gabc_carmen, graphis_casa, sancti_corpus,
+  statuae_quadrum, xar; stml_pulchrum came in), so read totals to
+  within about 6.
+- STOP RULE reached now: sockets are out, each trap left holds one
+  suite, the rest are POSIX headers.
+- Checked: Mac 24 / 0; Ubuntu 23 / 0 / 1 omitted, list 22 equal, gate
+  list 234 sane; Windows 18 / 0 / 6 omitted, list 22 equal.
+
+## 2026-12-29 - M6 gradus II b - bibliothecae domus in Windows: RELATIO
+
+Stage 2b of M6 is done: the house libraries' own Windows bodies run
+interpreted on native Windows, and with them the house test suites.
+Plan: project-specs/officina-m6-plan-2b.md, seven tasks. Stage 2
+ended with 0 of 601 suites passing there; now 265 of 625 pass at 60 s
+per suite.
+
+### Per task
+
+| task | commits | what it left |
+|---|---|---|
+| 2b.1 closure | 1924850cc | `interpretare -cursus` loads what a program includes, in the host's variant |
+| 2b.2 windows.h | 21ea27242, a7115ffc4 | the part of windows.h, psapi.h, sys/locking.h the core uses, certified by `cl`; `-sistentia` lists planted halts |
+| 2b.3 files | 0fef1a245 | 22 built-ins for files and paths; filum, via, iter_directoria, lectiones run |
+| 2b.4 credo | f8f5f2088 | house tests run without credo's guardian (`CREDO_ISOLATIO=intra`) |
+| 2b.5 sweep | 749c6bf20 | officina/cursor.sh sweeps on Windows; 251 pass, 248 equal |
+| 2b.6 first stops | 69731720c, bc8daf37b, a09556985, 60bb7af83 | a wrong decimal conversion fixed on every host; math and time; starting other programs (24 built-ins) and strerror; random bytes; 265 pass, 260 equal |
+
+All of it is in quinta, eleven commits ahead of main before this one,
+not in main.
+
+### The numbers (625 suites, 60 s, 2026-12-29)
+
+      pass                        265
+        equal to native           260
+        native differs itself       3
+        not equal                   2
+      over 60 s                    68
+      refused before running      238   sqlite3 136, BearSSL 62,
+                                        windows 24, other 16
+      stop by name                 35
+      trap                          7
+      exit code 1                   8
+      needs the guardian            3
+      fault                         1
+
+Measured against the bar (B5): 496 of the 625 pass natively on
+Windows. Of those 265 pass interpreted, 145 are refused, 64 run out
+of time, 22 end otherwise. With 300 s about 29 more passed when that
+was last measured (2026-12-28).
+
+The two not equal: psalmodia_tabula prints a timing, norma_gignere
+has two calls with side effects in one printf (C leaves the order
+open).
+
+What the 35 stops, 7 traps and the fault are, by the call that stops:
+18 at a POSIX header the test itself includes; 10 in the network
+libraries (fossa, tcp, nomina, villa_agens); 3 in
+memoria_custodita_windows.c; one each in machina, secretum,
+status_lector, stamen (twice), diurna (`_getpid`), fscanf,
+clonatio_facere, fixa_norma_usus, persona_scribere,
+rete_addressus_locales; and probatio_processus, whose `main` gets no
+argc and argv. The largest group left outside the network is 3
+suites, hence the stop rule.
+
+Officina's own suite: Mac 24 / 0; Ubuntu 23 / 0 / 1 omitted; Windows
+18 / 0 / 6 omitted by name. Comparison list 22 equal on each host.
+Cursor gate 229 on the Mac, Linux list 234.
+
+### Decisions taken on the way (Fran)
+
+- 60 s per suite stays; a second run with `-index` and a longer
+  `-mora` for the slow ones (2026-12-28).
+- No sockets for the interpreter on Windows for now (2026-12-28). On
+  the Mac only 1 of those 8 suites passes, so sockets would be one
+  job for all hosts.
+
+### The plan's Review Focus
+
+1. A structure wrong by a few bytes: certified by `cl` against the
+   real headers, 237 rows and 81 declarations.
+2. A handle cut to 32 bits: handles stay 64 bits wide, and the VM
+   takes only handles it gave out itself.
+3. A made-up pointer: every pointer row has a test with a null, a
+   low and an outside pointer (probatio_officina_monstratores).
+4. A crash without the guardian: the sweep names it (`VITIUM`) and
+   goes on; each suite is a child of its own.
+5. Both sides wrong the same way: NOT covered. Equal output says the
+   interpreter is right, not that the library is.
+
+### Open
+
+- `main` without argc and argv (every host).
+- Speed: 64 suites that pass natively are over 60 s.
+- Whether a list of suites that must keep passing on Windows is kept:
+  asked, not answered.
+- Totals move by about 6 from run to run at the 60 s limit.
+
+## 2026-12-29 - M6 2b: a list of suites that must keep passing on Windows
+
+- `bash officina/cursor.sh -transitus` on Windows runs the suites of
+  probationes/fixa/cursor_transitus_windows.txt and exits 1 when one
+  no longer passes with its native output. Run by hand, not a gate.
+- 233 suites: of the 260 equal to native, those that passed three
+  times in a row under 30 s with eight running at once. The check
+  itself allows 60 s, so a loaded machine does not turn it red.
+- The native outputs come from the last `-captare`; after a change to
+  the tree steps 1 and 2 of the sweep come first, or a change in what
+  a suite prints shows as DISPAR.
+- This settles the open question of the RELATIO above (the
+  coordinator's pick, 2026-12-29; Fran can change it).
+- First real run (Alienware, queue run 141): 233 sane, 0 regressed,
+  158 s.
+
+## 2026-12-29 - joining origin/main 4d64e4a72
+
+- One conflict (scripta_paria.sh: main's `/fp:precise` kept together
+  with our include roots). Root suite green, officina 23/24 at first.
+- Red: probatio_officina_legatus, "macra": the phantom file's macro
+  was named GRADUS and exactly two references were expected; two test
+  files from main define a GRADUS too. The macro is now LEMURA, a
+  name that occurs nowhere else in any letter case (the symbol search
+  ignores case). The reference count itself was right.
+- Found on the way, not fixed: the symbol search (similitudo_optima)
+  does not put an exact match first. Asked for PHASMA it answered
+  PHASIS_N_MAXIMUS before PHASMA.
+
+## 2026-12-29 - the joined tree 88ba80f64 on Ubuntu and Windows
+
+- Ubuntu: officina 23/23, cursor gate 234 sane. Windows: officina
+  18 / 0 / 6 omitted; `-transitus` first 229 of 233.
+- Three of the four (mundus_oculus, sonus_loci, stereometria): the
+  native outputs were from before the join, main had added checks.
+  Native build of the four plus `-captare`: equal.
+- The fourth, entitas_repositorium, was a fault in the test: section
+  2 never closed its log, Windows does not delete an open file, and
+  credo named the leftover folder with the process number in it. The
+  test now closes the log and asserts the delete (red on Windows
+  before the fix). The number is NOT masked in the comparison: an
+  `area non deleta` line means a file was left open.
+- After both: 233 sane, 0 regressed.

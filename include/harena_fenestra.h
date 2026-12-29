@@ -13,6 +13,11 @@
 #include "piscina.h"
 #include "proscaenium.h"
 
+/* limites quadri: quod ultra est omittitur (tools/harena.c id
+ * nuntiat). Mensum 2026-12-29: plurimae 4229 partes, 2022 locatae */
+#define HARENA_FENESTRA_PICTIONES  16384u
+#define HARENA_FENESTRA_LOCATAE    8192u
+
 nomen enumeratio {
     HARENA_ACTIO_DEXTRORSUM = ZEPHYRUM,
     HARENA_ACTIO_SINISTRORSUM,
@@ -29,7 +34,13 @@ nomen enumeratio {
     HARENA_ACTIO_ORDINARIUS,     /* in tabella: numerus ad ordinarium */
     HARENA_ACTIO_EXI,
     HARENA_ACTIO_ARBOR,          /* artes glandis */
+    HARENA_ACTIO_FAUCES,         /* lusor foramen fit */
+    HARENA_ACTIO_TELUM,          /* glans, arcus: proximum */
+    HARENA_ACTIO_TELUM_PRIUS,
     HARENA_ACTIO_PERSONA_PRIOR,
+    HARENA_ACTIO_PAGINA,         /* in tabella artium: proxima */
+    HARENA_ACTIO_PAGINA_PRIOR,
+    HARENA_ACTIO_ALTERA,         /* ibidem: servare, omnia reddere */
     HARENA_ACTIO_PERSONA_I,      /* haec et sex sequentes: 1 .. 7 */
     HARENA_ACTIO_PERSONA_ULTIMA = HARENA_ACTIO_PERSONA_I
         + (integer)PERSONAE_LUDI - I,

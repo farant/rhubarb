@@ -261,7 +261,7 @@ _sectio_saltus_et_oculus (
     _ponere(t, 6.0f, 20.0f, 90.0f);
     CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
     _gradi(t, XX);
-    t->l.corpus.salire_vult = VERUM;
+    unda_lusor_salire(&t->u);
     _gradi(t, I);
     CREDO_VERUM(t->u.finita);
     CREDO_VERUM(t->u.desiluit);
@@ -289,6 +289,240 @@ _sectio_saltus_et_oculus (
     unda_lusor_purgare(&t->u, &t->l);
     _gradi(t, CC);
     CREDO_F32_PROXIMUS(unda_lusor_recessus(&t->u), 1.0f, 0.02f);
+}
+
+/* bullam per @n gradus tenere, deinde dimittere */
+interior vacuum
+_onerare (
+    Theatrum* t,
+         i32  n)
+{
+    t->l.corpus.salire_vult  = VERUM;
+    t->l.saltus_manus        = VERUM;
+    _gradi(t, n);
+    t->l.saltus_manus = FALSUM;
+    _gradi(t, I);
+}
+
+interior vacuum
+_sectio_onus (
+    CredoContextus* c)
+{
+    Theatrum* t = _theatrum(c);
+         f32  sine;
+         f32  prior;
+         i32  k;
+
+    CREDO_GRADUS("tactus brevis: saltus parvus, unda pergit");
+    _ponere(t, 4.0f, 15.0f, 90.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    _gradi(t, XXX);
+    _onerare(t, II);
+    CREDO_VERUM(t->u.volat);
+    CREDO_VERUM(unda_lusor_vehitur(&t->u));
+    CREDO_FALSUM(t->l.corpus.salire_vult);
+    _gradi(t, L);
+    CREDO_FALSUM(t->u.volat);
+    CREDO_VERUM(unda_lusor_vehitur(&t->u));
+    unda_lusor_purgare(&t->u, &t->l);
+
+    CREDO_GRADUS("onus plenum: erumpit, deinde celeritas redit");
+    _ponere(t, 2.0f, 15.0f, 90.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    _gradi(t, I);
+    t->u.mores.onerandi_tempus = 0.3f;
+    _onerare(t, XXX);
+    CREDO_VERUM(t->u.erumpit);
+    CREDO_VERUM(t->u.celeritas > t->u.mores.celeritas + 10.0f);
+    prior = t->u.celeritas;
+    _gradi(t, X);
+    CREDO_VERUM(t->u.celeritas < prior);
+    CREDO_VERUM(t->u.celeritas > t->u.mores.celeritas);
+    CREDO_VERUM(t->u.celeritas <= t->u.mores.summa);
+    unda_lusor_purgare(&t->u, &t->l);
+
+    CREDO_GRADUS("rupes: onus ante crepidinem dimissum altius fert");
+    t->summa = 0.0f;
+    _ponere(t, 20.0f, 18.0f, 180.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    _gradi(t, C);
+    sine = t->summa;
+    CREDO_VERUM(sine > MENSA);
+    unda_lusor_purgare(&t->u, &t->l);
+    t->summa = 0.0f;
+    _ponere(t, 20.0f, 18.0f, 180.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    t->l.corpus.salire_vult  = VERUM;
+    t->l.saltus_manus        = VERUM;
+    per (k = ZEPHYRUM; k < CC && t->u.y < MENSA - 3.0f; k++)
+    {
+        _gradi(t, I);
+    }
+    t->l.saltus_manus = FALSUM;
+    _gradi(t, C);
+    CREDO_VERUM(t->summa > sine + 3.0f);
+    CREDO_VERUM(t->summa < MENSA + 25.0f);
+    unda_lusor_purgare(&t->u, &t->l);
+}
+
+/* ex summa rupe alte emissa, @n gradus in latus intendens */
+interior vacuum
+_gyrare (
+    Theatrum* t,
+         i32  n,
+         f32  vy)
+{
+    i32 k;
+
+    _ponere(t, 20.0f, 18.0f, 0.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    _gradi(t, XX);
+    t->u.volat         = VERUM;
+    t->u.vy            = vy;
+    t->u.planum        = 0.5f;
+    t->u.aeris_tempus  = 0.0f;
+    t->descensus       = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < CC && t->descensus == ZEPHYRUM; k++)
+    {
+        t->l.manus_dextrorsum  = k < n ? 1.0f : 0.0f;
+        t->l.oculi_gyrus       = mundus_oculi_gyrus_post(t->u.facies);
+        _gradi(t, I);
+    }
+    t->l.manus_dextrorsum = 0.0f;
+}
+
+interior vacuum
+_sectio_gyri (
+    CredoContextus* c)
+{
+    Theatrum* t = _theatrum(c);
+
+    CREDO_GRADUS("sine intento nullus gyrus");
+    _gyrare(t, ZEPHYRUM, 20.0f);
+    CREDO_AEQUALIS_I32(t->descensus, I);
+    CREDO_AEQUALIS_I32(t->u.gyri, ZEPHYRUM);
+    CREDO_FALSUM(t->u.titubat);
+    unda_lusor_purgare(&t->u, &t->l);
+
+    CREDO_GRADUS("breviter intentum: gyrus se complet, munde erumpit");
+    _gyrare(t, XX, 20.0f);
+    CREDO_AEQUALIS_I32(t->u.gyri, I);
+    CREDO_VERUM(t->u.erumpit);
+    CREDO_FALSUM(t->u.titubat);
+    _gradi(t, XXX);
+    CREDO_F32_PROXIMUS(t->u.gyrus, 0.0f, 1.0f);
+    unda_lusor_purgare(&t->u, &t->l);
+
+    CREDO_GRADUS("saltus parvus: intentum viam flectit, personam non");
+    _gyrare(t, CC, 11.0f);
+    CREDO_AEQUALIS_I32(t->descensus, I);
+    CREDO_AEQUALIS_I32(t->u.gyri, ZEPHYRUM);
+    CREDO_FALSUM(t->u.titubat);
+    CREDO_F32_PROXIMUS(t->u.gyrus, 0.0f, 0.001f);
+    unda_lusor_purgare(&t->u, &t->l);
+}
+
+/* in plano per @n gradus acriter vertit, deinde recta pergit */
+interior vacuum
+_secare (
+    Theatrum* t,
+         i32  n)
+{
+    i32 k;
+
+    _ponere(t, 0.0f, 0.0f, 0.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    _gradi(t, LX);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        t->l.manus_dextrorsum  = 1.0f;
+        t->l.oculi_gyrus       = mundus_oculi_gyrus_post(t->u.facies);
+        _gradi(t, I);
+    }
+    t->l.manus_dextrorsum = 0.0f;
+}
+
+interior vacuum
+_sectio_sectionis (
+    CredoContextus* c)
+{
+    Theatrum* t = _theatrum(c);
+
+    CREDO_GRADUS("versura longa: secat, exiens impellitur");
+    _secare(t, XL);
+    CREDO_VERUM(t->u.sectio > 0.9f || t->u.sectio < -0.9f);
+    CREDO_F32_PROXIMUS(t->u.celeritas, t->u.mores.celeritas, 0.5f);
+    _gradi(t, I);
+    CREDO_VERUM(t->u.erumpit);
+    CREDO_VERUM(t->u.celeritas > t->u.mores.celeritas + 3.0f);
+    CREDO_F32_PROXIMUS(t->u.sectio, 0.0f, 0.001f);
+    unda_lusor_purgare(&t->u, &t->l);
+
+    CREDO_GRADUS("versura brevis nihil dat");
+    _secare(t, X);
+    _gradi(t, I);
+    CREDO_FALSUM(t->u.erumpit);
+    unda_lusor_purgare(&t->u, &t->l);
+}
+
+/* pars lineae oculi libera */
+interior f32
+_pars_oculi (
+    constans Theatrum* t)
+{
+    MundusOculiSitus situs = mundus_oculi_situs(t->l.oculi_gyrus);
+
+    situs.distantia   = t->l.mores.oculi_distantia;
+    situs.inclinatio  = t->l.oculi_inclinatio;
+    redde mundus_oculi_distantia_libera(&t->l.mundus, ZEPHYRUM,
+        t->l.forma.altitudo, &situs) / situs.distantia;
+}
+
+/* gradus @n ante murum, qui II unitates a tergo manet */
+interior vacuum
+_ante_murum (
+    Theatrum* t,
+         i32  n)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        t->u.z = 12.0f;
+        _gradi(t, I);
+    }
+}
+
+interior vacuum
+_sectio_elationis (
+    CredoContextus* c)
+{
+    Theatrum* t = _theatrum(c);
+
+    CREDO_GRADUS("muro a tergo oculus supra tollitur");
+    _ponere(t, 20.0f, 12.0f, 0.0f);
+    t->l.oculi_gyrus = mundus_oculi_gyrus_post(0.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    _ante_murum(t, XXX);
+    CREDO_F32_PROXIMUS(t->u.oculi_elatio, 0.0f, 0.001f);
+    CREDO_VERUM(_pars_oculi(t) < 0.5f);
+    _ante_murum(t, C);
+    CREDO_VERUM(t->u.oculi_elatio > 20.0f);
+    CREDO_VERUM(_pars_oculi(t) > 0.6f);
+
+    CREDO_GRADUS("manus regens oculum sibi retinet");
+    t->u.oculi_quies = 0.0f;
+    _gradi(t, I);
+    CREDO_F32_PROXIMUS(t->u.oculi_elatio, 0.0f, 0.001f);
+    unda_lusor_purgare(&t->u, &t->l);
+
+    CREDO_GRADUS("in aperto non tollitur");
+    _ponere(t, 20.0f, 20.0f, 0.0f);
+    t->l.oculi_inclinatio = MUNDUS_OCULI_INCLINATIO;
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    _gradi(t, LX);
+    CREDO_F32_PROXIMUS(t->u.oculi_elatio, 0.0f, 0.001f);
+    unda_lusor_purgare(&t->u, &t->l);
 }
 
 interior vacuum
@@ -528,6 +762,10 @@ hic_manens constans CredoSectio SECTIONES[] = {
       NIHIL },
     { "saltus_et_oculus", _sectio_saltus_et_oculus, NIHIL, NIHIL, NIHIL,
       NIHIL },
+    { "onus", _sectio_onus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "gyri", _sectio_gyri, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sectio", _sectio_sectionis, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "elatio", _sectio_elationis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pictura", _sectio_pictura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saxa", _sectio_saxa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "positura", _sectio_positura, NIHIL, NIHIL, NIHIL, NIHIL },

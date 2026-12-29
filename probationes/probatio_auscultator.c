@@ -12,8 +12,25 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define VIA_PORTUS  "build/auscultator_proba/portus.txt"
 #define CONATUS     200000
+
+/* via sub area sectionis (credo_area), non in build/ arboris: fabrica
+ * scripturam extra aream membri recusat ('scripsit extra vestigium') */
+interior constans character*
+_portus_via (
+    CredoContextus* c)
+{
+    constans character* area = credo_area(c);
+                chorda  via;
+
+    si (area == NIHIL)
+    {
+        area = "build";
+    }
+    via = chorda_concatenare(chorda_ex_literis(area, c->piscina),
+        chorda_ex_literis("/portus.txt", c->piscina), c->piscina);
+    redde chorda_ut_cstr(via, c->piscina);
+}
 
 /* cliens crudus ad auscultatorem */
 interior TcpConnexio*
@@ -88,10 +105,10 @@ _sectio_plagula (
          chorda  textus;
 
     CREDO_GRADUS("creatio: portus apertus, plagula numerum tenet");
-    a = auscultator_creare(VIA_PORTUS);
+    a = auscultator_creare(_portus_via(c));
     CREDO_NON_NIHIL(a);
     CREDO_VERUM(auscultator_portus(a) > 1023);
-    textus = filum_legere_totum(VIA_PORTUS, c->piscina);
+    textus = filum_legere_totum(_portus_via(c), c->piscina);
     CREDO_VERUM(textus.mensura > II);
     CREDO_VERUM(textus.datum[textus.mensura - I] == '\n');
 
@@ -103,13 +120,13 @@ _sectio_plagula (
 
     CREDO_GRADUS("alter auscultator plagulam rescribit; prior eam "
         "non delet");
-    b = auscultator_creare(VIA_PORTUS);
+    b = auscultator_creare(_portus_via(c));
     CREDO_NON_NIHIL(b);
     CREDO_VERUM(auscultator_portus(b) != auscultator_portus(a));
     auscultator_destruere(a);
-    CREDO_VERUM(filum_existit(VIA_PORTUS));
+    CREDO_VERUM(filum_existit(_portus_via(c)));
     auscultator_destruere(b);
-    CREDO_FALSUM(filum_existit(VIA_PORTUS));
+    CREDO_FALSUM(filum_existit(_portus_via(c)));
 
     CREDO_GRADUS("argumenta vitiosa");
     CREDO_NIHIL(auscultator_creare(NIHIL));
@@ -121,7 +138,7 @@ interior vacuum
 _sectio_rogatio (
     CredoContextus* c)
 {
-    Auscultator* a = auscultator_creare(VIA_PORTUS);
+    Auscultator* a = auscultator_creare(_portus_via(c));
     TcpConnexio* k;
       character  linea[AUSCULTATOR_LINEA_MAXIMA];
       character  responsum[CCLVI];
@@ -188,7 +205,7 @@ interior vacuum
 _sectio_vitiosae (
     CredoContextus* c)
 {
-    Auscultator* a = auscultator_creare(VIA_PORTUS);
+    Auscultator* a = auscultator_creare(_portus_via(c));
     TcpConnexio* k;
     TcpConnexio* alter;
       character  linea[AUSCULTATOR_LINEA_MAXIMA];
@@ -255,28 +272,29 @@ _sectio_rogans (
 
     (vacuum)c;
     CREDO_GRADUS("plagula deest: -1, responsum vacuum");
-    (vacuum)filum_delere(VIA_PORTUS);
+    (vacuum)filum_delere(_portus_via(c));
     strcpy(responsum, "vetus");
-    CREDO_AEQUALIS_S32(auscultator_rogare(VIA_PORTUS, "locus",
+    CREDO_AEQUALIS_S32(auscultator_rogare(_portus_via(c), "locus",
         responsum, CCLVI), -I);
     CREDO_LITERAE_AEQUALES(responsum, "");
 
     CREDO_GRADUS("plagula vetus, nemo auscultat: -1");
-    a = auscultator_creare(VIA_PORTUS);
+    a = auscultator_creare(_portus_via(c));
     CREDO_NON_NIHIL(a);
     auscultator_destruere(a);
-    CREDO_VERUM(filum_scribere_literis(VIA_PORTUS, "9\n"));
-    CREDO_AEQUALIS_S32(auscultator_rogare(VIA_PORTUS, "locus",
+    CREDO_VERUM(filum_scribere_literis(_portus_via(c), "9\n"));
+    CREDO_AEQUALIS_S32(auscultator_rogare(_portus_via(c), "locus",
         responsum, CCLVI), -I);
-    CREDO_VERUM(filum_scribere_literis(VIA_PORTUS, "non numerus\n"));
-    CREDO_AEQUALIS_S32(auscultator_rogare(VIA_PORTUS, "locus",
+    CREDO_VERUM(filum_scribere_literis(_portus_via(c),
+        "non numerus\n"));
+    CREDO_AEQUALIS_S32(auscultator_rogare(_portus_via(c), "locus",
         responsum, CCLVI), -I);
-    (vacuum)filum_delere(VIA_PORTUS);
+    (vacuum)filum_delere(_portus_via(c));
 
     CREDO_GRADUS("argumenta vitiosa");
     CREDO_AEQUALIS_S32(auscultator_rogare(NIHIL, "locus", responsum,
         CCLVI), -I);
-    CREDO_AEQUALIS_S32(auscultator_rogare(VIA_PORTUS, "locus",
+    CREDO_AEQUALIS_S32(auscultator_rogare(_portus_via(c), "locus",
         responsum, I), -I);
 }
 
@@ -292,14 +310,14 @@ _sectio_tenens (
             s32  pid;
 
     CREDO_GRADUS("nemo: plagula deest, vetus sine processu, vitiosa");
-    (vacuum)filum_delere(VIA_PORTUS);
-    CREDO_AEQUALIS_S32(auscultator_tenens(VIA_PORTUS), ZEPHYRUM);
+    (vacuum)filum_delere(_portus_via(c));
+    CREDO_AEQUALIS_S32(auscultator_tenens(_portus_via(c)), ZEPHYRUM);
     CREDO_AEQUALIS_S32(auscultator_tenens(NIHIL), ZEPHYRUM);
 
     CREDO_GRADUS("vivus: pid eius; plagula manet, auscultat adhuc");
-    a = auscultator_creare(VIA_PORTUS);
+    a = auscultator_creare(_portus_via(c));
     CREDO_NECESSE_NON_NIHIL(a);
-    textus = filum_legere_totum(VIA_PORTUS, c->piscina);
+    textus = filum_legere_totum(_portus_via(c), c->piscina);
     CREDO_NECESSE(textus.mensura < LXIV);
     memcpy(plagula, textus.datum, (memoriae_index)textus.mensura);
     plagula[textus.mensura]  = '\0';
@@ -307,29 +325,29 @@ _sectio_tenens (
     CREDO_NECESSE_NON_NIHIL(secunda);
     pid = (s32)atol(secunda + I);
     CREDO_VERUM(pid > ZEPHYRUM);
-    CREDO_AEQUALIS_S32(auscultator_tenens(VIA_PORTUS), pid);
-    CREDO_AEQUALIS_S32(auscultator_tenens(VIA_PORTUS), pid);
-    CREDO_VERUM(chorda_aequalis_literis(filum_legere_totum(VIA_PORTUS,
-        c->piscina), plagula));
+    CREDO_AEQUALIS_S32(auscultator_tenens(_portus_via(c)), pid);
+    CREDO_AEQUALIS_S32(auscultator_tenens(_portus_via(c)), pid);
+    textus = filum_legere_totum(_portus_via(c), c->piscina);
+    CREDO_VERUM(chorda_aequalis_literis(textus, plagula));
 
     CREDO_GRADUS("processus vivus, portus surdus: nemo");
     sprintf(plagula, "9\n%ld\n", (longus)pid);
-    CREDO_VERUM(filum_scribere_literis(VIA_PORTUS, plagula));
-    CREDO_AEQUALIS_S32(auscultator_tenens(VIA_PORTUS), ZEPHYRUM);
+    CREDO_VERUM(filum_scribere_literis(_portus_via(c), plagula));
+    CREDO_AEQUALIS_S32(auscultator_tenens(_portus_via(c)), ZEPHYRUM);
 
     CREDO_GRADUS("portus apertus, processus mortuus aut tacitus: nemo");
     sprintf(plagula, "%u\n2147483646\n",
         (insignatus integer)auscultator_portus(a));
-    CREDO_VERUM(filum_scribere_literis(VIA_PORTUS, plagula));
-    CREDO_AEQUALIS_S32(auscultator_tenens(VIA_PORTUS), ZEPHYRUM);
+    CREDO_VERUM(filum_scribere_literis(_portus_via(c), plagula));
+    CREDO_AEQUALIS_S32(auscultator_tenens(_portus_via(c)), ZEPHYRUM);
     sprintf(plagula, "%u\n", (insignatus integer)auscultator_portus(a));
-    CREDO_VERUM(filum_scribere_literis(VIA_PORTUS, plagula));
-    CREDO_AEQUALIS_S32(auscultator_tenens(VIA_PORTUS), ZEPHYRUM);
+    CREDO_VERUM(filum_scribere_literis(_portus_via(c), plagula));
+    CREDO_AEQUALIS_S32(auscultator_tenens(_portus_via(c)), ZEPHYRUM);
 
     CREDO_GRADUS("clausus: plagula abit, nemo tenet");
     auscultator_destruere(a);
-    CREDO_FALSUM(filum_existit(VIA_PORTUS));
-    CREDO_AEQUALIS_S32(auscultator_tenens(VIA_PORTUS), ZEPHYRUM);
+    CREDO_FALSUM(filum_existit(_portus_via(c)));
+    CREDO_AEQUALIS_S32(auscultator_tenens(_portus_via(c)), ZEPHYRUM);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

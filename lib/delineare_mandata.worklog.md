@@ -82,3 +82,21 @@ path (hang), polygon fill unclipped (hang).
 
 Still open, older and separate: text ignores the group clip (sectio) -
 `tabula_pixelorum_pingere_chordam` takes no clip.
+
+## 2026-12-29 - pattern fill: one byte per row instead of a call per pixel
+
+Found by profiling the walker (Mac mini, a full flock of sheep): the 2D
+overlay took more CPU time than the whole 3D scene, nearly all of it in
+`_exemplar_secare`, which asked `exemplar_punctum` and then
+`delineare_pixelum` (three bounds and clip tests, a mode switch) for
+every pixel of a large rectangle, every frame. Now the rectangle is cut
+once against the canvas and the clip, the pattern byte is read once per
+row and pixels are written straight, as `delineare_rectangulum_plenum`
+does. Same pixels; the drawing context of this module never leaves
+MODUS_SOLIDUS, so no other mode needs a path. New test: the pattern
+inside a clipping group.
+
+Measured on the mini (walker, 1920x1080 hidden, 500 frames, 3 runs
+each, alternating): CPU drawing part 1.80 1.74 1.79 -> 0.76 0.89 0.78
+ms; whole frame 5.65 -> 5.58 ms, because the graphics processor sets
+the pace there. 32 of 32 reference pictures identical.

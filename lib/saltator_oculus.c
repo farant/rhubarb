@@ -2,6 +2,10 @@
 
 #include "saltator_oculus.h"
 
+#define CASUS_CELER      8.0f       /* hinc oculus cadentem praecedit */
+#define CASUS_PRAEVISIO  0.15f      /* per unitatem celeritatis */
+#define DESPECTUS_MORA   0.35f      /* secundae */
+
 interior f32
 _inter (
     f32 valor,
@@ -49,7 +53,18 @@ saltator_oculus_gradi (
     f32 x       = saltator_lusor_x(lusor);
     f32 petita  = saltator_lusor_pes(lusor) + mores->oculi_altitudo;
     f32 limes   = mores->oculi_limes_verticalis;
+    f32 sequi   = mores->oculi_celeritas_verticalis;
     f32 meta;
+
+    si (!lusor->in_solo && lusor->vy < -CASUS_CELER)
+    {
+        petita  += (lusor->vy + CASUS_CELER) * CASUS_PRAEVISIO;
+        sequi   *= -lusor->vy / CASUS_CELER;
+    }
+    si (lusor->despicit > DESPECTUS_MORA)
+    {
+        petita -= mores->oculi_despectus;
+    }
 
     oculus->ancora = _inter(oculus->ancora, x - mores->oculi_zona,
         x + mores->oculi_zona);
@@ -76,5 +91,5 @@ saltator_oculus_gradi (
     oculus->x = _appropinquare(oculus->x, meta, mores->oculi_celeritas,
         dt);
     oculus->y = _appropinquare(oculus->y, oculus->altitudo_petita,
-        mores->oculi_celeritas_verticalis, dt);
+        sequi, dt);
 }

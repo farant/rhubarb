@@ -6,16 +6,20 @@
 /* portata: telum vulpis et cuniculae 1.6 attingit, ceterorum manus aut
  * tela 1.0 ad 1.4 */
 hic_manens constans PersonaLudi PERSONAE[PERSONAE_LUDI] = {
-    { "fox", "Fox tinkerer", "statuae/fox-tinkerer.glb", 0.0f },
+    { "fox", "Fox tinkerer", "statuae/fox-tinkerer.glb", 0.0f,
+      "fox-tinkerer" },
     { "rabbit", "Rabbit seamstress", "statuae/rabbit-seamstress.glb",
-      0.0f },
-    { "golem", "Stone golem", "statuae/stone-golem.glb", -0.4f },
+      0.0f, "rabbit-seamstress" },
+    { "golem", "Stone golem", "statuae/stone-golem.glb", -0.4f,
+      "stone-golem" },
     { "raccoon", "Raccoon wizard", "statuae/raccoon-wizard.glb",
-      -0.3f },
+      -0.3f, "raccoon-wizard" },
     { "giraffe", "Dragon giraffe", "statuae/dragon-giraffe.glb",
-      -0.2f },
-    { "mushroom", "Mushroom man", "statuae/mushroom.glb", -0.3f },
-    { "aviator", "Child aviator", "statuae/child-aviator.glb", -0.6f }
+      -0.2f, "dragon-giraffe" },
+    { "mushroom", "Mushroom man", "statuae/mushroom.glb", -0.3f,
+      "mushroom" },
+    { "aviator", "Child aviator", "statuae/child-aviator.glb", -0.6f,
+      "child-aviator" }
 };
 
 constans PersonaLudi*

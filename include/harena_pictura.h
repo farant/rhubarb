@@ -40,6 +40,7 @@ nomen enumeratio {
     HARENA_FRUSTUM_FLAMMAE,            /* ascendunt */
     HARENA_FRUSTUM_FULGORIS,
     HARENA_FRUSTUM_NEBULAE,            /* vapor densus erumpens */
+    HARENA_FRUSTUM_FAVILLAE,           /* a rotis, iacentes */
     HARENA_FRUSTUM_PULVERIS            /* vapor, non forma */
 } HarenaFrustum;
 
@@ -53,6 +54,14 @@ harena_pictura_creare (
     constans StatuaFructus* personae,
            constans chorda* bestiae,
     constans StatuaFructus* spora);
+
+/* creaturas, cum omnibus tincturis suis, statim in machinam fert: aliter
+ * quaeque in quadro quo primum videtur feretur, quod tum haeret.
+ * FALSUM: tabulae plenae (pictura tamen iterum conabitur) */
+b32
+harena_picturam_praeparare (
+    constans HarenaPictura* pictura,
+             StatuaPictrix* sp);
 
 /* locus alius pro conclavi: res eius quoque quadro in indicem
  * addit. @mundi: secundae */
@@ -76,6 +85,11 @@ nomen structura {
     f32 distantia;
     f32 inclinatio;      /* gradus sub horizonte */
     f32 campus;          /* angulus verticalis */
+    b32 sine_solo;       /* locus et infra y = 0 iacet: frusta illuc
+                          * cadunt, non in solo plano sistunt */
+    f32 gyrus;           /* gradus circa medium: 0 a latere, 90 a tergo
+                          * (x in profundum fertur, z dextrorsum) */
+    f32 tenebrae;        /* 0 .. 1: longinqua in tenebris evanescunt */
 } HarenaOculusLateralis;
 
 /* pro oculo obliquo, donec NIHIL ponitur. Copiatur: ante quadrum
@@ -85,11 +99,60 @@ harena_picturam_a_latere (
                      HarenaPictura* pictura,
     constans HarenaOculusLateralis* oculus);
 
+/* oculus liber in mundo, ut post vehiculum. Gyrus radiani: directio
+ * (sin, cos) in plano (x, z), ut ante_x, ante_z */
+nomen structura {
+    StereometriaVector locus;
+                   f32 gyrus;
+                   f32 inclinatio;          /* gradus sub horizonte */
+                   f32 campus;
+                   f32 umbrarum_distantia;
+                   f32 nebula[III];         /* et caelum ipsum */
+                   f32 nebulae_densitas;
+} HarenaOculusLiber;
+
+#define HARENA_PICTURAE_OCULI  II
+
+/* pro oculo obliquo et laterali, donec @numerus ZEPHYRUM ponitur.
+ * Copiantur. Duo: fenestra in partem superam et inferam dividitur */
+vacuum
+harena_picturam_libere (
+                 HarenaPictura* pictura,
+    constans HarenaOculusLiber* oculi,
+                           i32  numerus);
+
+#define HARENA_PICTURAE_SEDENTES VI
+
+/* persona quaevis quolibet loco, stans, ex HarenaLocator vocanda.
+ * @sedes: memoria positurae, 0 .. HARENA_PICTURAE_SEDENTES. @locus:
+ * pedes; inclinationes licent */
+vacuum
+harena_picturam_personam_locare (
+                  HarenaPictura* pictura,
+                  StatuaLocatae* index,
+                            i32  sedes,
+                            i32  persona,
+    constans StereometriaMatrix* locus,
+                            f32  tempus);
+
+/* persona athletae in quadro ultimo picto (index personae) */
+i32
+harena_picturae_persona (
+    constans HarenaPictura* pictura,
+                       i32  athleta);
+
 /* athletae nec pinguntur nec quidquid eorum */
 vacuum
 harena_picturam_athletas_celare (
     HarenaPictura* pictura,
               b32  celantur);
+
+/* unus tantum: nec ipse nec umbra eius nec vestigium. Initio nemo */
+vacuum
+harena_picturam_athletam_celare (
+    HarenaPictura* pictura,
+              i32  athleta,
+              b32  celatur);
 
 /* foramen in solo (fauces_pictura.h): intra circulum materiae
  * perforabiles non pinguntur. @radius ZEPHYRUM (initio): nullum */
@@ -108,6 +171,24 @@ harena_picturae_focum_ponere (
               f32  x,
               f32  z,
               f32  pars);
+
+/* favillae a rota in ferro: retro (-x) et sursum ab (x, y, z), motu
+ * @impetus (III) eius unde exeunt pars earum additur */
+vacuum
+harena_picturam_favillas_iacere (
+    HarenaPictura* pictura,
+              f32  x,
+              f32  y,
+              f32  z,
+              i32  numerus,
+     constans f32* impetus);
+
+/* figura @lusor-is demissa tenetur (sub trabe) donec FALSUM */
+vacuum
+harena_picturam_demittere (
+    HarenaPictura* pictura,
+              i32  lusor,
+              b32  demissus);
 
 /* ornatus quem vocans ipse addit, ut ex eventibus pugnae */
 vacuum
@@ -194,5 +275,11 @@ harena_pictura_pingere (
                     f32  pars,
                     i32  latitudo,
                     i32  altitudo);
+
+/* numeri quadri ultimi picti: nimiae et imparatae pictae non sunt.
+ * NIHIL si pictura NIHIL */
+constans StatuaPictrixNumeri*
+harena_picturae_numeri (
+    constans HarenaPictura* pictura);
 
 #endif /* HARENA_PICTURA_H */

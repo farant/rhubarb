@@ -5,6 +5,7 @@
 # Usage:
 #   ./silva/examen.sh <plagula.c> [-posix|-nudum] [-machina] [-v]
 #   ./silva/examen.sh -census [codex] [radix] [-posix]
+#   ./silva/examen.sh -struere             (aedificatio sola)
 # Exit:  0 ACCIPE | 1 REICE | 2 INFRA (apparatus) | 3 RECUSO (fines)
 #        (-census: 0 = percursus perfectus, 1 = apparatus)
 #
@@ -86,6 +87,11 @@ instrumentum_nectere "$EXAMEN_BIN" "$EXAMEN_SRC" "$SILVA_DIR/instrumenta/silva_l
     echo "$SILVA_DIR/instrumenta/silva_lexicon.h"
     ls "$RADIX_DIR"/include/*.h
 } > "$BUILD_DIR/examen.manifestum"
+
+# aedificatio iam facta - vectis ante percursum vocat
+if [ "${1:-}" = "-struere" ]; then
+    exit 0
+fi
 
 cd "$RADIX_DIR"
 

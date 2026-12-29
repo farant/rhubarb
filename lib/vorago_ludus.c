@@ -4,11 +4,19 @@
 #include <math.h>
 #include <string.h>
 
-#define DENSITAS_SAXI     2600.0f
-#define DENSITAS_LIGNI    650.0f
 /* res ante ludum considunt */
 #define GRADUS_QUIETIS    MM
+/* capacitas mundi in sigillo est: noli mutare */
+#define CAPACITAS_MINIMA  CXXVIII
 #define FACTOR_SIGILLI    16777619u
+/* iactus: metra, gradus */
+#define IACTUS_LONGISSIMUS  11.0f
+#define IACTUS_CAECUS       5.0f     /* si nihil altum prope viam */
+#define ALTA                0.9f     /* medium rei quae petitur */
+#define COSINUS_VIAE        0.75f    /* via circiter XLI gradibus */
+#define IACTUS_ALTITUDO     0.05f
+#define IACTUS_ROTATIO      0.6f
+#define IACTUS_MORAE        XX
 
 interior f32
 _minor (
@@ -18,41 +26,44 @@ _minor (
     redde a < b ? a : b;
 }
 
+interior i32
+_maior (
+    i32 a,
+    i32 b)
+{
+    redde a > b ? a : b;
+}
+
 interior b32
 _rem_addere (
-    VoragoLudus* l,
-            i32  k)
+              VoragoLudus* l,
+                      i32  k,
+    constans CorporaSitus* situs)
 {
-     constans VoragoRes* r     = &l->campus->res[k];
-                    b32  saxum = l->campus->formae[r->forma].genus
-                        == VORAGO_SAXUM;
-        CorporaConvexum convexum;
-           CorporaForma forma;
-           CorporaSitus situs;
-         CorporaMateria materia = corpora_materia_ordinaria();
+      constans VoragoRes* r = &l->campus->res[k];
+    constans VoragoForma* f = &l->campus->formae[r->forma];
+         CorporaConvexum  convexum;
+            CorporaForma  forma;
+          CorporaMateria  materia = corpora_materia_ordinaria();
+                     i32  j;
 
-    si (vorago_rei_solidum(l->campus, k, &convexum)
-        != CORPORA_CONVEXUM_BONUM)
-    {
-        redde FALSUM;
-    }
-    situs.positio      = stereometria_vector(r->x, 0.0f, r->z);
-    situs.versio       = r->versio;
-    materia.densitas   = saxum ? DENSITAS_SAXI : DENSITAS_LIGNI;
+    materia.frictio    = f->frictio;
     materia.volutatio  = l->mores.volutatio;
-    forma              = corpora_forma_convexum(&convexum);
-    l->corpora[k]     = corpora_addere(l->mundus, CORPORA_MOBILE,
-        &situs);
-    si (!corpora_formam_addere(l->mundus, l->corpora[k], &forma, NIHIL,
-        &materia))
+    l->corpora[k]      = corpora_addere(l->mundus, CORPORA_MOBILE,
+        situs);
+    per (j = ZEPHYRUM; j < f->partium; j++)
     {
-        redde FALSUM;
+        materia.densitas = f->densitas * f->partes[j].densitas;
+        si (   vorago_rei_pars(l->campus, k, j, &convexum, &forma)
+               != CORPORA_CONVEXUM_BONUM
+            || !corpora_formam_addere(l->mundus, l->corpora[k], &forma,
+                NIHIL, &materia))
+        {
+            redde FALSUM;
+        }
     }
     l->cibi[k].corpus    = l->corpora[k];
-    l->cibi[k].volumen   = corpora_moles(l->mundus, l->corpora[k]).moles
-        / materia.densitas;
-    l->cibi[k].extensio  = l->campus->formae[r->forma].extensio
-        * r->mensura;
+    l->cibi[k].extensio  = f->extensio * r->mensura;
     redde VERUM;
 }
 
@@ -67,15 +78,21 @@ vorago_ludus_creare (
     CorporaCapacitas capacitas  = corpora_capacitas_ordinaria();
         CorporaMores leges      = corpora_mores_ordinarii();
        CorporaNumeri numeri;
+                 i32 partes = ZEPHYRUM;
                  i32 k;
 
     memset(l, ZEPHYRUM, magnitudo(*l));
-    l->mores             = mores ? *mores : vorago_mores_ordinarii();
-    l->campus            = campus;
-    capacitas.corpora    = VORAGO_RES_MAXIMAE;
-    capacitas.formae     = VORAGO_RES_MAXIMAE;
-    capacitas.convexa    = VORAGO_RES_MAXIMAE;
-    capacitas.tactus     = M;
+    l->mores   = mores ? *mores : campus->mores;
+    l->campus  = campus;
+    per (k = ZEPHYRUM; k < campus->numerus; k++)
+    {
+        partes += campus->formae[campus->res[k].forma].partium;
+    }
+    capacitas.corpora    = _maior(campus->numerus, CAPACITAS_MINIMA);
+    k                    = _maior(partes, CAPACITAS_MINIMA);
+    capacitas.formae     = k;
+    capacitas.convexa    = k;
+    capacitas.tactus     = k > CAPACITAS_MINIMA ? k * VIII : M;
     leges.limes_cadendi  = -l->mores.fauces.profunditas;
     leges.gravitas       = stereometria_vector(0.0f, -l->mores.gravitas,
         0.0f);
@@ -86,10 +103,16 @@ vorago_ludus_creare (
     }
     per (k = ZEPHYRUM; k < campus->numerus; k++)
     {
-        si (!_rem_addere(l, k))
+         constans VoragoRes* r = &campus->res[k];
+               CorporaSitus  situs;
+
+        situs.positio  = stereometria_vector(r->x, r->y, r->z);
+        situs.versio   = r->versio;
+        si (!_rem_addere(l, k, &situs))
         {
             redde FALSUM;
         }
+        l->initiales[k] = l->corpora[k];
     }
     fac
     {
@@ -119,14 +142,25 @@ vorago_ludus_incipere (
         l->initii_octeti);
     per (k = ZEPHYRUM; k < l->campus->numerus; k++)
     {
-        l->cibi[k].devoratus = FALSUM;
+        l->corpora[k]         = l->initiales[k];
+        l->cibi[k].corpus     = l->corpora[k];
+        l->cibi[k].devoratus  = FALSUM;
+        l->cibi[k].volumen = corpora_moles(l->mundus, l->corpora[k])
+            .moles / l->campus->formae[l->campus->res[k].forma]
+            .densitas;
     }
-    l->reliquae  = l->campus->numerus;
-    fauces_incipere(&l->fauces, &l->mores.fauces, 0.0f, 0.0f, 0.0f);
+    l->ultima        = ZEPHYRUM;
+    l->iactus_morae  = ZEPHYRUM;
+    l->iactus_x      = 0.0f;
+    l->iactus_z      = -1.0f;
+    l->reliquae      = l->campus->numerus;
+    vorago_grex_incipere(&l->grex, l->campus);
+    fauces_incipere(&l->fauces, &l->mores.fauces, 0.0f,
+        l->campus->foramen_x, l->campus->foramen_z);
     fauces_aperire(&l->fauces);
     l->fauces.radius  = l->mores.fauces.radius_initialis;
-    l->oculus_x       = 0.0f;
-    l->oculus_z       = 0.0f;
+    l->oculus_x       = l->fauces.x;
+    l->oculus_z       = l->fauces.z;
     l->oculus_distantia  = l->mores.oculi_distantia
         + l->mores.oculi_distantia_radii * l->fauces.radius;
     l->gradus       = ZEPHYRUM;
@@ -139,7 +173,7 @@ interior f32
 _limes (
     constans VoragoLudus* l)
 {
-    f32 limes = VORAGO_CAMPI_RADIUS;
+    f32 limes = l->campus->radius;
     i32 k;
 
     per (k = ZEPHYRUM; k < l->campus->numerus; k++)
@@ -175,6 +209,109 @@ _in_campo_retinere (
     }
 }
 
+/* celeritas iactus: res alta proxima circa viam recte et celeriter
+ * petitur, ut deiciatur; si nulla est, alte in viam ipsam */
+interior StereometriaVector
+_celeritas_iactus (
+    constans VoragoLudus* l)
+{
+    f32 minima    = IACTUS_LONGISSIMUS * IACTUS_LONGISSIMUS;
+    f32 altitudo  = 0.0f;
+    f32 g         = l->mores.gravitas;
+    f32 x         = l->iactus_x * IACTUS_CAECUS;
+    f32 z         = l->iactus_z * IACTUS_CAECUS;
+    b32 petitur   = FALSUM;
+    f32 tempus;
+    f32 sursum;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < l->campus->numerus; k++)
+    {
+        StereometriaVector p;
+                       f32 d;
+                       f32 recta;
+
+        si (l->cibi[k].devoratus)
+        {
+            perge;
+        }
+        p      = vorago_ludus_rei_locus(l, k);
+        p.x    -= l->fauces.x;
+        p.z    -= l->fauces.z;
+        d      = p.x * p.x + p.z * p.z;
+        recta  = p.x * l->iactus_x + p.z * l->iactus_z;
+        si (   p.y < ALTA || d >= minima || recta <= 0.0f
+            || recta * recta < COSINUS_VIAE * COSINUS_VIAE * d)
+        {
+            perge;
+        }
+        minima    = d;
+        altitudo  = p.y;
+        x         = p.x;
+        z         = p.z;
+        petitur   = VERUM;
+    }
+    sursum = l->mores.iactus;
+    tempus = 2.0f * sursum / g;
+    si (petitur)
+    {
+        tempus = (f32)sqrt((f64)minima) / l->mores.iactus_maximus;
+        tempus = tempus > 0.1f ? tempus : 0.1f;
+        sursum = altitudo / tempus + 0.5f * g * tempus;
+        sursum = sursum < l->mores.iactus ? sursum : l->mores.iactus;
+    }
+    redde stereometria_vector(x / tempus, sursum, z / tempus);
+}
+
+interior vacuum
+_iactum_curare (
+                VoragoLudus* l,
+    constans VoragoVoluntas* voluntas)
+{
+          CorporaSitus situs;
+    StereometriaVector v;
+                   f32 longitudo;
+                   i32 k;
+
+    si (l->mores.iactus <= 0.0f)
+    {
+        redde;
+    }
+    l->iactus_morae -= l->iactus_morae > ZEPHYRUM ? I : ZEPHYRUM;
+    longitudo = (f32)sqrt((f64)(voluntas->x * voluntas->x
+        + voluntas->z * voluntas->z));
+    si (longitudo > 0.2f)
+    {
+        l->iactus_x = voluntas->x / longitudo;
+        l->iactus_z = voluntas->z / longitudo;
+    }
+    si (   !voluntas->iacit || l->vicit || l->ultima == ZEPHYRUM
+        || l->iactus_morae > ZEPHYRUM)
+    {
+        redde;
+    }
+    k = l->ultima - I;
+    v = _celeritas_iactus(l);
+    (vacuum)corpora_tollere(l->mundus, l->corpora[k]);
+    situs.positio  = stereometria_vector(l->fauces.x, IACTUS_ALTITUDO,
+        l->fauces.z);
+    situs.versio  = l->campus->res[k].versio;
+    l->ultima     = ZEPHYRUM;
+    si (!_rem_addere(l, k, &situs))
+    {
+        /* locus in mundo idem est quem modo tenuit: non accidit; res
+         * devorata manet */
+        redde;
+    }
+    (vacuum)corpora_velocitatem_ponere(l->mundus, l->corpora[k], v,
+        stereometria_vector(v.z * IACTUS_ROTATIO, 0.0f,
+        -v.x * IACTUS_ROTATIO));
+    l->cibi[k].devoratus  = FALSUM;
+    l->cibi[k].volumen    = 0.0f;
+    l->iactus_morae       = IACTUS_MORAE;
+    l->reliquae++;
+}
+
 i32
 vorago_ludus_gradi (
                 VoragoLudus* l,
@@ -184,16 +321,24 @@ vorago_ludus_gradi (
     constans VoragoMores* m = &l->mores;
                      i32  numerus;
                      f32  pars;
+                     i32  devorati[VORAGO_RES_MAXIMAE];
                      f32  distantia;
 
     distantia = (f32)sqrt((f64)(l->fauces.x * l->fauces.x
         + l->fauces.z * l->fauces.z));
+    _iactum_curare(l, voluntas);
     fauces_ducere(&l->fauces, voluntas->x, voluntas->z, VORAGO_DT);
     _in_campo_retinere(l, distantia);
     (vacuum)fauces_petere(&l->fauces, l->mundus, VORAGO_DT);
+    vorago_grex_gradi(&l->grex, l->campus, l->mundus, l->corpora,
+        l->cibi, &l->fauces, VORAGO_DT);
     corpora_gradi(l->mundus, opifices);
     numerus = fauces_devorare(&l->fauces, l->mundus, l->cibi,
-        l->campus->numerus, NIHIL);
+        l->campus->numerus, devorati);
+    si (numerus > ZEPHYRUM)
+    {
+        l->ultima = devorati[numerus - I] + I;
+    }
     l->reliquae -= numerus;
 
     pars         = _minor(m->oculi_celeritas * VORAGO_DT, 1.0f);
@@ -211,6 +356,19 @@ vorago_ludus_gradi (
     }
     l->vicit = l->reliquae == ZEPHYRUM;
     redde numerus;
+}
+
+StereometriaVector
+vorago_ludus_rei_locus (
+    constans VoragoLudus* l,
+                     i32  k)
+{
+    constans VoragoRes* r = &l->campus->res[k];
+          CorporaSitus  s = corpora_situs(l->mundus, l->corpora[k]);
+
+    redde stereometria_addere(s.positio, stereometria_quaternio_vertere(
+        s.versio, stereometria_scalare(
+        l->campus->formae[r->forma].medium, r->mensura)));
 }
 
 interior i32
@@ -246,7 +404,20 @@ vorago_ludus_sigillum (
     numeri[VII]       = l->oculus_z;
     numeri[VIII]      = l->oculus_distantia;
     summa             = _miscere(summa, numeri, (i32)magnitudo(numeri));
-    summa             = _miscere(summa, &l->gradus, IV);
-    summa             = _miscere(summa, &l->gradus_ludi, IV);
+    si (l->grex.numerus > ZEPHYRUM)
+    {
+        summa = _miscere(summa, l->grex.oves, l->grex.numerus
+            * (i32)magnitudo(VoragoOvis));
+        summa = _miscere(summa, &l->grex.sors, (i32)magnitudo(Sors));
+    }
+    si (l->mores.iactus > 0.0f)
+    {
+        summa = _miscere(summa, &l->ultima, IV);
+        summa = _miscere(summa, &l->iactus_morae, IV);
+        summa = _miscere(summa, &l->iactus_x, IV);
+        summa = _miscere(summa, &l->iactus_z, IV);
+    }
+    summa = _miscere(summa, &l->gradus, IV);
+    summa = _miscere(summa, &l->gradus_ludi, IV);
     redde _miscere(summa, &l->reliquae, IV);
 }

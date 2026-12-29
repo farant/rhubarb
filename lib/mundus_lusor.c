@@ -17,6 +17,7 @@ mundus_lusor_mores_ordinarii (
     m.oculi_celeritas_inclinationis  = 60.0f;
     m.oculi_inclinatio_minima        = -MUNDUS_OCULI_INCLINATIO_MAXIMA;
     m.oculi_inclinatio_maxima        = 60.0f;
+    m.oculi_umerus                   = 0.0f;
     redde m;
 }
 
@@ -85,6 +86,7 @@ situm_ordinarium (
 
     situs.distantia  = l->mores.oculi_distantia;
     situs.campus     = l->mores.oculi_campus;
+    situs.umerus     = l->mores.oculi_umerus;
     redde situs;
 }
 

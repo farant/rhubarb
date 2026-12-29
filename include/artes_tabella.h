@@ -5,8 +5,8 @@
  * (ArtesActio), ergo clavibus et moderamine et in quolibet ludo idem
  * est. Una tabella lusorem unum curat.
  *
- * PAGINAE: arbor (nodus emitur aut redditur), servatae (revocare,
- * servare, titulum mutare), liber.
+ * PAGINAE: arbores glandis, arcus, ictuum (nodus emitur aut redditur),
+ * servatae (revocare, servare, titulum mutare), liber.
  *
  * USUS:
  *   artes_tabella_aperire(&t, lusor);
@@ -23,8 +23,13 @@
 #include "piscina.h"
 #include "tabula_pixelorum.h"
 
+/* gradus quibus bulla teneri debet ut artes omnes reddantur */
+#define ARTES_REDDENDI_MORA  45
+
 nomen enumeratio {
     ARTES_PAGINA_ARBOR = ZEPHYRUM,
+    ARTES_PAGINA_ARCUS,
+    ARTES_PAGINA_ICTUS,
     ARTES_PAGINA_SERVATAE,
     ARTES_PAGINA_LIBER,
     ARTES_PAGINAE
@@ -37,7 +42,9 @@ nomen enumeratio {
     ARTES_ACTIO_DEXTRORSUM,
     ARTES_ACTIO_ELIGERE,           /* emere, reddere; revocare */
     ARTES_ACTIO_ALTERA,            /* omnia reddere; servare */
-    ARTES_ACTIO_PAGINA             /* proxima */
+    ARTES_ACTIO_PAGINA,            /* proxima */
+    ARTES_ACTIO_PAGINA_PRIOR,
+    ARTES_ACTIO_PAGINA_I           /* haec et sequentes: ipsa pagina */
 } ArtesActio;
 
 nomen structura {
@@ -48,12 +55,20 @@ nomen structura {
     ArtesExitus exitus;            /* electionis ultimae */
             b32 recusat;           /* exitus dicendus est */
             b32 servavit;          /* item */
+            i32 reddenda;          /* gradus ex ARTES_REDDENDI_MORA iam
+                                    * tenti; vocans numerat */
 } ArtesTabella;
 
 vacuum
 artes_tabella_aperire (
     ArtesTabella* t,
              i32  lusor);
+
+/* arbor paginae patentis, numerus quem artes.h 'lusor' vocat;
+ * ARTES_ARBORES: pagina arbor non est */
+i32
+artes_tabella_arbor (
+    constans ArtesTabella* t);
 
 /* VERUM si @artes mutatae sunt */
 b32

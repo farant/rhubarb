@@ -172,6 +172,16 @@ statua_pictrix_parata (
     constans StatuaPictrix* sp,
            constans Statua* statua);
 
+/* Sphaerae partium statuae PARATAE (statua_sphaerae_partium), semel
+ * computatae cum primum petuntur; vivunt donec statua dimittitur.
+ *
+ * Redde: NIHIL si statua parata non est, partibus caret aut memoria
+ * deficit */
+constans StatuaSphaera*
+statua_pictrix_sphaerae (
+      StatuaPictrix* sp,
+    constans Statua* statua);
+
 /* Res in machina vivae post communionem: paria copiarum (vertices et
  * indices) et texturae */
 i32
@@ -379,7 +389,7 @@ nomen structura {
     PictrixCopia fluminum_indices;
              i32 fluminum_indicum;
     /* VAPORES (vaporum 0: nulli): globuli molles translucidi, post
-     * aquam picti si aqua adest; ultra STATUA_PICTRIX_VAPORES_MAXIMI
+     * aquam picti (etiam sine aqua); ultra STATUA_PICTRIX_VAPORES_MAXIMI
      * omittuntur. Series vocantis usque ad picturam vivat */
     constans StatuaVapor* vapores;
                      i32  vaporum;

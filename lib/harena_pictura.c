@@ -21,6 +21,7 @@
 #define ARCUS_ANTE         0.07f           /* secundae circa ictum */
 #define ARCUS_POST         0.10f
 #define ARCUS_ALTITUDO     0.75f
+#define LATIOR             0.45f           /* tangens versionis */
 #define PARTICULAE         DXII
 #define VAPORES            CXXVIII
 #define MIXTIO             0.07f           /* secundae inter cyclos */
@@ -28,8 +29,12 @@
 #define RUBOR              3.0f
 #define PILEI              VIII
 #define PILEI_TEMPUS       9.0f
-#define FRUSTA             IX              /* formae particularum */
+#define FRUSTA             X               /* formae particularum */
 #define VOLUTIO            0.5f            /* ut MUNDUS_VOLUTIO */
+#define ELASTICA_VIS       300.0f
+#define ELASTICA_FRENUM    20.0f
+#define DEMISSI_ELASTICA   (-0.45f)
+#define TENEBRARUM_DENSITAS 0.022f
 
 nomen enumeratio {
     CYCLUS_QUIES = ZEPHYRUM,
@@ -47,6 +52,8 @@ nomen enumeratio {
     CYCLUS_LAESUS,
     CYCLUS_IACET,
     CYCLUS_VOLUTIO,
+    CYCLUS_NATAT,
+    CYCLUS_FLUITAT,
     CYCLI
 } PersonaeCyclus;
 
@@ -125,6 +132,7 @@ nomen structura {
 } Positura;
 
 structura HarenaPictura {
+  StatuaPictrixNumeri  numeri;       /* quadri ultimi */
               Piscina* piscina;
                 Forma  conclave;
                 Forma  arcus[III][ARCUS_GRADUS];
@@ -143,6 +151,11 @@ structura HarenaPictura {
                   f32  oculus_prior_z;
                   f32  quassatio;
                   f32  descensus[PUGNA_ATHLETAE];     /* tempus mundi */
+                  f32  elastica[PUGNA_ATHLETAE];      /* altitudo
+                                                       * addita */
+                  f32  elastica_prior[PUGNA_ATHLETAE];
+                  f32  elastica_v[PUGNA_ATHLETAE];
+                  b32  demissi[PUGNA_ATHLETAE];
                   f32  focus_x;
                   f32  focus_z;
                   f32  focus_pars;         /* 0: nullus */
@@ -150,7 +163,12 @@ structura HarenaPictura {
                vacuum* locatoris_datum;
                   b32  a_latere;
 HarenaOculusLateralis  oculus_lateralis;
+                  i32  liberi;
+    HarenaOculusLiber  oculi_liberi[HARENA_PICTURAE_OCULI];
+             Positura  sedentes[HARENA_PICTURAE_SEDENTES];
+                  i32  electae[PUGNA_ATHLETAE];
                   b32  athletae_celantur;
+                  b32  celati[PUGNA_ATHLETAE];
                   f32  fauces[III];          /* x, z, radius */
 };
 
@@ -167,6 +185,9 @@ _v (
 {
     redde stereometria_vector(x, y, z);
 }
+
+/* color longinquorum in cavea */
+hic_manens constans f32 TENEBRAE[III] = { 0.012f, 0.016f, 0.026f };
 
 interior StereometriaMatrix*
 _matrices (
@@ -482,7 +503,8 @@ _frusta_struere (
         { 190.0f, 236.0f, 255.0f },
         { 255.0f, 132.0f, 30.0f },
         { 196.0f, 176.0f, 255.0f },
-        { 232.0f, 240.0f, 246.0f }
+        { 232.0f, 240.0f, 246.0f },
+        { 255.0f, 150.0f, 44.0f }
     };
     i32 k;
 
@@ -490,7 +512,8 @@ _frusta_struere (
     {
                    b32 lucet = k == HARENA_FRUSTUM_SCINTILLAE
                        || k == HARENA_FRUSTUM_STELLAE
-                       || k == HARENA_FRUSTUM_FULGORIS;
+                       || k == HARENA_FRUSTUM_FULGORIS
+                       || k == HARENA_FRUSTUM_FAVILLAE;
         StatuaStructor* s     = statua_structor_creare(p->piscina);
                    s32  color = statua_structor_materia(s,
                        COLORES[k][ZEPHYRUM], COLORES[k][I],
@@ -504,7 +527,8 @@ _frusta_struere (
         alioquin
         {
             statua_structor_capsa(s, color, _v(0.0f, -0.5f, 0.0f),
-                _v(0.35f, 1.0f, 0.35f));
+                k == HARENA_FRUSTUM_FAVILLAE ? _v(1.0f, 0.3f, 0.3f)
+                    : _v(0.35f, 1.0f, 0.35f));
         }
         si (!_formam_finire(p->piscina, s, &p->frusta[k]))
         {
@@ -565,7 +589,8 @@ _personam_parare (
     hic_manens constans character* constans TITULI[CYCLI] = {
         "idle", "run", "jump_takeoff", "fall", "jump_land",
         "air_dash", "attack_1", "attack_2", "attack_3", "stomp_windup",
-        "stomp_drop", "stomp_hit", "hurt", "down", "somersault"
+        "stomp_drop", "stomp_hit", "hurt", "down", "somersault",
+        "breaststroke", "tread"
     };
             StatuaMensura  m;
        StereometriaMatrix* matrices;
@@ -852,6 +877,16 @@ harena_pictura_creare (
             redde NIHIL;
         }
     }
+    per (k = ZEPHYRUM; k < HARENA_PICTURAE_SEDENTES; k++)
+    {
+        p->sedentes[k].matrices = (StereometriaMatrix*)
+            piscina_allocare_ordinatum(piscina, nodi
+                * magnitudo(StereometriaMatrix), VIII);
+        si (!p->sedentes[k].matrices)
+        {
+            redde NIHIL;
+        }
+    }
     nodi = p->bestiae[PUGNA_LIMAX].statua->nodorum;
     si (p->bestiae[PUGNA_SPORA].statua->nodorum > nodi)
     {
@@ -877,6 +912,29 @@ harena_pictura_creare (
         }
     }
     redde p;
+}
+
+b32
+harena_picturam_praeparare (
+    constans HarenaPictura* p,
+             StatuaPictrix* sp)
+{
+    b32 paratae = VERUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_GENERA; k++)
+    {
+        constans Bestia* b = &p->bestiae[k];
+
+        paratae = statua_pictrix_parare(sp, b->statua) && paratae;
+        paratae = statua_pictrix_parare(sp, b->alba) && paratae;
+        paratae = statua_pictrix_parare(sp, b->rubra) && paratae;
+        paratae = statua_pictrix_parare(sp, b->frigida) && paratae;
+        paratae = statua_pictrix_parare(sp, b->rigida) && paratae;
+        paratae = statua_pictrix_parare(sp, b->ardens) && paratae;
+        paratae = statua_pictrix_parare(sp, b->stupens) && paratae;
+    }
+    redde paratae;
 }
 
 
@@ -907,11 +965,42 @@ harena_picturam_a_latere (
 }
 
 vacuum
+harena_picturam_libere (
+                 HarenaPictura* p,
+    constans HarenaOculusLiber* oculi,
+                           i32  numerus)
+{
+    p->liberi = numerus < HARENA_PICTURAE_OCULI ? numerus
+        : HARENA_PICTURAE_OCULI;
+    si (p->liberi > ZEPHYRUM)
+    {
+        memcpy(p->oculi_liberi, oculi, magnitudo(*oculi) * p->liberi);
+    }
+}
+
+i32
+harena_picturae_persona (
+    constans HarenaPictura* p,
+                       i32  athleta)
+{
+    redde p->electae[athleta] % PERSONAE_LUDI;
+}
+
+vacuum
 harena_picturam_athletas_celare (
     HarenaPictura* p,
               b32  celantur)
 {
     p->athletae_celantur = celantur;
+}
+
+vacuum
+harena_picturam_athletam_celare (
+    HarenaPictura* p,
+              i32  athleta,
+              b32  celatur)
+{
+    p->celati[athleta] = celatur;
 }
 
 vacuum
@@ -1117,6 +1206,42 @@ harena_picturam_spargere (
     _spargere(p, genus, &e, numerus, celeritas, mensura, vita);
 }
 
+/* receptum semper idem (recepta diversa numerantur): motus rotae per
+ * impetum intrat */
+vacuum
+harena_picturam_favillas_iacere (
+    HarenaPictura* p,
+              f32  x,
+              f32  y,
+              f32  z,
+              i32  numerus,
+     constans f32* impetus)
+{
+    ParticulaeRecepta r = particulae_recepta_ordinaria();
+
+    r.genus               = (s32)HARENA_FRUSTUM_FAVILLAE;
+    r.vita_minima         = 0.2f;
+    r.vita_maxima         = 0.6f;
+    r.directio[ZEPHYRUM]  = -1.0f;
+    r.directio[I]         = 0.75f;
+    r.directio[II]        = 0.15f;
+    r.dispersio           = 0.55f;
+    r.celeritas_minima    = 2.0f;
+    r.celeritas_maxima    = 7.0f;
+    r.radius              = 0.05f;
+    r.gravitas            = 15.0f;
+    r.resistentia         = 1.0f;
+    r.mensura_initio      = 0.3f;
+    r.mensura_summa       = 0.3f;
+    r.mensura_fine        = 0.03f;
+    r.summum              = 0.2f;
+    r.mensurae_varietas   = 0.45f;
+    r.gyrus               = 0.0f;
+    r.humus               = PARTICULAE_HUMUS_NULLA;
+    (vacuum)particulae_emittere(p->particulae, &r, x, y, z, numerus,
+        impetus);
+}
+
 vacuum
 harena_picturam_quatere (
     HarenaPictura* p,
@@ -1218,6 +1343,20 @@ _eventum_ornare (
             frange;
         casus PUGNA_EVENTUS_SALIT:
         casus PUGNA_EVENTUS_DESCENDIT:
+            /* vis 0: ignota */
+            si (e->genus == PUGNA_EVENTUS_DESCENDIT && e->vis > 0.0f)
+            {
+                f32 vis = e->vis < 20.0f ? e->vis : 20.0f;
+
+                si (vis > 3.0f)
+                {
+                    _spargere(p, HARENA_FRUSTUM_PULVERIS, e,
+                        (i32)(vis * 0.6f), 1.5f + vis * 0.15f,
+                        0.16f + vis * 0.01f, 0.35f);
+                }
+                quassatio = vis > 16.0f ? 0.06f : 0.0f;
+                frange;
+            }
             _spargere(p, HARENA_FRUSTUM_PULVERIS, e, V, 2.5f, 0.25f,
                 0.35f);
             frange;
@@ -1255,6 +1394,46 @@ _eventum_ornare (
 }
 
 vacuum
+harena_picturam_demittere (
+    HarenaPictura* p,
+              i32  lusor,
+              b32  demissus)
+{
+    p->demissi[lusor] = demissus;
+}
+
+/* fibra elastica: saltus tendit, descensus premit, deinde quiescit */
+interior vacuum
+_elasticam_agere (
+    HarenaPictura* p,
+    constans Pugna* pugna)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+        p->elastica_prior[k]  = p->elastica[k];
+        p->elastica_v[k]      -= ((p->elastica[k]
+            - (p->demissi[k] ? DEMISSI_ELASTICA : 0.0f)) * ELASTICA_VIS
+            + p->elastica_v[k] * ELASTICA_FRENUM) * PUGNA_DT;
+        p->elastica[k]        += p->elastica_v[k] * PUGNA_DT;
+    }
+    per (k = ZEPHYRUM; k < pugna->eventuum; k++)
+    {
+        constans PugnaEventus* e = &pugna->eventus[k];
+
+        si (   e->vis <= 0.0f || (e->genus != PUGNA_EVENTUS_SALIT
+            && e->genus != PUGNA_EVENTUS_DESCENDIT))
+        {
+            perge;
+        }
+        p->elastica[e->index] = e->genus == PUGNA_EVENTUS_SALIT
+            ? 0.24f : -0.022f * (e->vis < 20.0f ? e->vis : 20.0f);
+        p->elastica_v[e->index] = 0.0f;
+    }
+}
+
+vacuum
 harena_picturam_gradui (
           HarenaPictura* p,
          constans Pugna* pugna,
@@ -1287,6 +1466,7 @@ harena_picturam_gradui (
             p->descensus[e->index] = (f32)pugna->passus * PUGNA_DT;
         }
     }
+    _elasticam_agere(p, pugna);
     /* vestigium fugae */
     per (j = ZEPHYRUM; j < pugna->athletarum; j++)
     {
@@ -1451,6 +1631,17 @@ _athletae_cyclum (
         ordinarius:
             frange;
     }
+    si (a->natat && a->in_solo)
+    {
+        /* figura sine cyclis natandi currit aut stat */
+        *cyclus = v > 0.4f ? CYCLUS_NATAT : CYCLUS_FLUITAT;
+        si (persona->cycli[*cyclus] < ZEPHYRUM)
+        {
+            *cyclus = v > 0.4f ? CYCLUS_CURSUS : CYCLUS_QUIES;
+        }
+        *tempus = mundi;
+        redde;
+    }
     si (!a->in_solo)
     {
         /* saltus in aere: ut in mundo ambulatoris */
@@ -1510,6 +1701,31 @@ _locatio (
         _v(scala, scala, scala)));
 }
 
+/* figura tanto altior quanto angustior: moles manet, pes stat */
+interior StereometriaMatrix
+_locatio_elastica (
+    StereometriaMatrix locatio,
+                   f32 y,
+                   f32 elastica)
+{
+    f32 l = (f32)sqrt((f64)(1.0f / (1.0f + elastica)));
+
+    StereometriaMatrix m = locatio;
+
+    /* columnae: x et z locales, y mundi (figura recta stat) */
+    m.e[ZEPHYRUM]  *= l;
+    m.e[I]         *= 1.0f + elastica;
+    m.e[II]        *= l;
+    m.e[VIII]      *= l;
+    m.e[IX]        *= 1.0f + elastica;
+    m.e[X]         *= l;
+    m.e[IV]        *= l;
+    m.e[V]         *= 1.0f + elastica;
+    m.e[VI]        *= l;
+    m.e[XIII]      = y + (m.e[XIII] - y) * (1.0f + elastica);
+    redde m;
+}
+
 interior vacuum
 _locare (
                   StatuaLocatae* index,
@@ -1524,6 +1740,26 @@ _locare (
     l.matrices  = matrices;
     l.locatio   = locatio;
     (vacuum)statua_locatae_addere(index, &l);
+}
+
+vacuum
+harena_picturam_personam_locare (
+                  HarenaPictura* p,
+                  StatuaLocatae* index,
+                            i32  sedes,
+                            i32  persona,
+    constans StereometriaMatrix* locus,
+                            f32  tempus)
+{
+    constans Persona* q = &p->personae[persona % PERSONAE_LUDI];
+            Positura* s = &p->sedentes[sedes];
+
+    _posituram_ponere(s, q->statua, persona + I, q->cycli[CYCLUS_QUIES],
+        tempus, tempus, 0.0f);
+    _locare(index, q->statua, s->matrices, stereometria_multiplicare(
+        *locus, stereometria_ex_trs(_v(0.0f, -q->pes * q->scala, 0.0f),
+        stereometria_quaternio_identitas(), _v(q->scala, q->scala,
+        q->scala))));
 }
 
 /* tempus actus inter gradus; gelu: stat */
@@ -1551,16 +1787,24 @@ _arcum_locare (
     f32 u = (t - m->ictus[a->ictus].tempus + ARCUS_ANTE)
         / (ARCUS_ANTE + ARCUS_POST);
     i32 gradus;
+    i32 k;
 
     si (u < 0.0f || u >= 1.0f)
     {
         redde;
     }
     gradus = (i32)(u * (f32)ARCUS_GRADUS);
-    _locare(index, p->arcus[a->ictus][gradus].statua,
-        p->arcus[a->ictus][gradus].matrices, _locatio(x,
-        y + ARCUS_ALTITUDO, z, a->ante_x, a->ante_z,
-        (m->ictus[a->ictus].distantia + a->portata) / 1.9f, 0.0f));
+    /* ictus latior bis pingitur, utrimque versus */
+    per (k = ZEPHYRUM; k <= (i32)(a->ictus_latior > 0.0f); k++)
+    {
+        f32 v = a->ictus_latior > 0.0f ? (k ? LATIOR : -LATIOR) : 0.0f;
+
+        _locare(index, p->arcus[a->ictus][gradus].statua,
+            p->arcus[a->ictus][gradus].matrices, _locatio(x,
+            y + ARCUS_ALTITUDO, z, a->ante_x + a->ante_z * v,
+            a->ante_z - a->ante_x * v,
+            pugna_ictus_distantia(m, a) / 1.9f, 0.0f));
+    }
 }
 
 interior vacuum
@@ -1600,19 +1844,22 @@ _athletas_locare (
             personae_index[k] + I, persona->cycli[cyclus], tempus,
             mundi,
             a->actus == PUGNA_FERIT ? 0.03f : MIXTIO);
-        /* tutus: micat; percussus: albus */
+        /* tutus: micat (natans non); percussus: albus */
         alba = mores->candor && a->actus == PUGNA_LAESUS
             && (a->gelu > 0.0f || a->tempus < 0.05f);
-        si (   a->tutum > 0.0f && a->actus != PUGNA_LAESUS
-            && a->actus != PUGNA_IACET && pugna->passus % VIII < III)
+        si (   p->celati[k] || (a->tutum > 0.0f && !a->natat
+            && a->actus != PUGNA_LAESUS && a->actus != PUGNA_IACET
+            && pugna->passus % VIII < III))
         {
             perge;
         }
         _locare(index, alba ? persona->alba : persona->statua,
-            p->athletae[k].matrices, _locatio(x, y, z,
+            p->athletae[k].matrices, _locatio_elastica(_locatio(x, y, z,
             _inter(b->ante_x, a->ante_x, pars), _inter(b->ante_z,
             a->ante_z, pars),
-            persona->scala, persona->pes));
+            persona->scala, persona->pes), y, mores->elastica
+            * (p->elastica_prior[k] + (p->elastica[k]
+            - p->elastica_prior[k]) * pars)));
         si (mores->vestigium && a->actus == PUGNA_FERIT)
         {
             _arcum_locare(p, index, a, m, t, x, y, z);
@@ -1902,7 +2149,7 @@ _dona_locare (
             perge;
         }
         _locare(index, p->cor.statua, p->cor.matrices, _locatio(d->x,
-            0.55f + 0.08f * (f32)sin((f64)(t * 1.7f)), d->z,
+            d->y + 0.55f + 0.08f * (f32)sin((f64)(t * 1.7f)), d->z,
             (f32)sin((f64)t), (f32)cos((f64)t), 1.0f, 0.0f));
     }
 }
@@ -1913,8 +2160,9 @@ _particulas_locare (
     HarenaPictura* p,
     StatuaLocatae* index)
 {
-    i32 numerus = particulae_numerus(p->particulae);
-    i32 vapores = ZEPHYRUM;
+    i32 numerus    = particulae_numerus(p->particulae);
+    i32 vapores    = ZEPHYRUM;
+    b32 sine_solo  = p->a_latere && p->oculus_lateralis.sine_solo;
     i32 k;
 
     per (k = ZEPHYRUM; k < numerus; k++)
@@ -1943,7 +2191,7 @@ _particulas_locare (
         }
         forma  = &p->frusta[v.genus];
         m      = stereometria_multiplicare(stereometria_translatio(
-            _v(v.x, v.y < 0.03f ? 0.03f : v.y, v.z)),
+            _v(v.x, v.y < 0.03f && !sine_solo ? 0.03f : v.y, v.z)),
             stereometria_rotatio_x(v.angulus * PI / 180.0f));
         m      = stereometria_multiplicare(m, stereometria_ex_trs(
             _v(0.0f, 0.0f, 0.0f), stereometria_quaternio_identitas(),
@@ -1978,15 +2226,61 @@ _oculum_lateralem (
                       StatuaOculus* oculus,
                   StatuaPictrixLux* lux)
 {
-    oculus->locus = _v(l->x + qx, l->y + qy + l->distantia
-        * (f32)tan((f64)(l->inclinatio * PI / 180.0f)),
-        l->z + l->distantia);
-    oculus->gyrus       = 0.0f;
+    f32 c = (f32)cos((f64)(l->gyrus * PI / 180.0f));
+    f32 s = (f32)sin((f64)(l->gyrus * PI / 180.0f));
+    i32 k;
+
+    oculus->locus = _v(l->x + qx * c - l->distantia * s, l->y + qy
+        + l->distantia * (f32)tan((f64)(l->inclinatio * PI / 180.0f)),
+        l->z + qx * s + l->distantia * c);
+    oculus->gyrus       = l->gyrus;
     oculus->inclinatio  = l->inclinatio;
     oculus->campus      = l->campus;
     /* frontes ad spectantem lucere debent */
-    oculus->lux              = _v(-0.35f, 1.0f, 0.75f);
-    lux->umbrarum_distantia  = l->distantia * 2.0f;
+    /* a tergo per longum ipsum: muri laterales nihil obumbrent */
+    oculus->lux              = _v(-0.35f * c - 0.75f * s, 1.0f,
+        0.75f * c);
+    lux->umbrarum_distantia  = l->distantia * (2.0f + 2.0f * l
+        ->tenebrae);
+    si (l->tenebrae > 0.0f)
+    {
+        lux->nebulae_densitas  = TENEBRARUM_DENSITAS * l->tenebrae;
+        lux->nebulae_casus     = 0.0f;
+        per (k = ZEPHYRUM; k < III; k++)
+        {
+            lux->nebula[k] = TENEBRAE[k];
+        }
+    }
+}
+
+/* tremor dextrorsum et sursum */
+interior vacuum
+_oculum_liberum (
+    constans HarenaOculusLiber* l,
+                           f32  qx,
+                           f32  qy,
+                  StatuaOculus* oculus,
+              StatuaPictrixLux* lux)
+{
+    i32 k;
+
+    oculus->locus = _v(l->locus.x - qx * (f32)cos((f64)l->gyrus),
+        l->locus.y + qy, l->locus.z + qx * (f32)sin((f64)l->gyrus));
+    /* oculi gyrus: gradus, a -z */
+    oculus->gyrus            = 180.0f - l->gyrus * 180.0f / PI;
+    oculus->inclinatio       = l->inclinatio;
+    oculus->campus           = l->campus;
+    oculus->prope            = 0.15f;
+    oculus->lux              = _v(-0.45f, 1.0f, 0.3f);
+    lux->umbrarum_distantia  = l->umbrarum_distantia;
+    lux->nebulae_densitas    = l->nebulae_densitas;
+    lux->nebulae_casus       = 0.0f;
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        lux->nebula[k]   = l->nebula[k];
+        lux->zenith[k]   = l->nebula[k] * 0.35f;
+        lux->horizon[k]  = l->nebula[k];
+    }
 }
 
 b32
@@ -2012,7 +2306,7 @@ harena_picturae_punctum (
                    f32 u;
                    f32 w = sursum * tangens;
 
-    si (pictura->a_latere)
+    si (pictura->a_latere || pictura->liberi > ZEPHYRUM)
     {
         redde FALSUM;
     }
@@ -2066,6 +2360,7 @@ harena_pictura_pingere (
                    f32 medium_z;
 
     statua_locatae_vacare(index);
+    memcpy(p->electae, personae_index, magnitudo(p->electae));
     si (p->locator)
     {
         p->locator(p->locatoris_datum, index, mundi);
@@ -2108,9 +2403,38 @@ harena_pictura_pingere (
     {
         _oculum_lateralem(&p->oculus_lateralis, qx, qy, &oculus, &lux);
     }
+    si (p->liberi > ZEPHYRUM)
+    {
+        _oculum_liberum(&p->oculi_liberi[ZEPHYRUM], qx, qy, &oculus,
+            &lux);
+    }
     fauces_lucem_ponere(&lux, p->fauces[ZEPHYRUM], p->fauces[I],
         p->fauces[II]);
-    redde statua_locatae_parare(index, sp) == ZEPHYRUM
-        && statua_locatae_scaenam_pingere(index, sp, &oculus, ZEPHYRUM,
-            ZEPHYRUM, latitudo, altitudo, &lux, NIHIL);
+    si (statua_locatae_parare(index, sp) != ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    statua_locatae_sphaeras_supplere(index, sp);
+    si (p->liberi > I)
+    {
+        altitudo /= II;
+        si (!statua_locatae_scaenam_pingere(index, sp, &oculus,
+            ZEPHYRUM,
+                ZEPHYRUM, latitudo, altitudo, &lux, &p->numeri))
+        {
+            redde FALSUM;
+        }
+        _oculum_liberum(&p->oculi_liberi[I], qx, qy, &oculus, &lux);
+        redde statua_locatae_scaenam_pingere(index, sp, &oculus,
+            ZEPHYRUM, altitudo, latitudo, altitudo, &lux, &p->numeri);
+    }
+    redde statua_locatae_scaenam_pingere(index, sp, &oculus, ZEPHYRUM,
+        ZEPHYRUM, latitudo, altitudo, &lux, &p->numeri);
+}
+
+constans StatuaPictrixNumeri*
+harena_picturae_numeri (
+    constans HarenaPictura* pictura)
+{
+    redde pictura ? &pictura->numeri : NIHIL;
 }

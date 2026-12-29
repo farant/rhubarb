@@ -70,3 +70,50 @@
   and those left the picture half of the time. While the cart is more than
   5 above the rail below (impossible on the flat) the zoom takes the cart
   itself into account, up to 2.4 (`_alte_volat`).
+
+## 2026-12-29 - sparks, rolling, music
+
+- `harena_carrus_rotae` (0..1) is the one source for both the sparks and the
+  sound: 0 in the air, before the start, off the track. It only reads, so
+  rules and replays are unchanged.
+- Sparks use ONE constant particle receipt (the pool counts distinct
+  receipts); speed goes in through the impulse. The first try had sparks too
+  small and too yellow to see in stills; they are 0.3 units and orange now.
+- Clacks: rail joints every 6.5 units, both axles, so "clack-clack" about
+  every 0.76 s on the flat.
+- The roll was as loud as the music when mixed offline; lowered to 0.30.
+
+## 2026-12-29 (later) - after Fran's first ride
+
+- Sparks floated above the cart on low track: `_particulas_locare` in
+  harena_pictura.c kept every piece at y >= 0.03, the flat dungeon floor.
+  The track goes below 0. `HarenaOculusLateralis.sine_solo` (cart and side
+  floors) switches that off. To see it: `-carrus -automaton`, frame 2050 of
+  the default seed is a landing below 0.
+- The first landing sound was a sawtooth at 310 Hz, a buzz. Now three
+  layered versions (`ILLISUS` in harena_sonus.c), chosen by the setting
+  `harena.carrus.illisus` 1..3 while playing, louder after longer flights.
+
+Fran chose version 1, the soft wooden thud (2026-12-29). It is the default; 2 and 3 stay behind the setting.
+
+## 2026-12-29 - the stretch seen from behind (Fran: "kind of like temple run / subway surfers")
+
+- One stretch per ride (section 4; a second one from section 7 on when the
+  ride is long enough), right after a lantern, so a death comes back to its
+  start. New module `harena_semitae` (rules and generator); the main track
+  is a flat piece of rail there, so jumping, gaps and the old proof are
+  unchanged. The robot rides every stretch with stricter margins as part
+  of `harena_carrus_campum_probare`.
+- Calm: the camera turns for 1.2 s, the first obstacle comes 1.5 s after
+  the rails are fully apart. After the last obstacle the rails join, then
+  the camera turns back, then a normal section begins with its lantern.
+- `conversio` (0 side, 1 behind) depends on the place, but moves at most
+  0.04 per step, so coming back to a lantern does not jump.
+- The camera orbits the cart (`HarenaOculusLateralis.gyrus`). The right
+  cave wall would stand between the side camera and the cart, so it slides
+  in while the camera turns.
+- Light from behind had to run exactly along the corridor: with any
+  sideways part the endless cave walls put everything in shadow.
+- Beams had planks up to 3.4 and hid the cart when the camera passed; now
+  2.4, and jumps in a stretch are capped below that.
+- Straight there: `bin/harena -semitae`.

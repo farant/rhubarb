@@ -24,8 +24,12 @@
  * cursus. SALTUS: merces amuletum est, quod cadentem semel erigit.
  *
  * HIATUS. Qui infra labitur cor unum perdit et in locum ultimum tutum
- * redit. Creaturae in hiatum non cadunt. Capsae omnes hic tenentur
- * (pugna eas per PugnaTerra legit): series pugnae non sufficit.
+ * redit. Creaturae in hiatum non cadunt. In CISTERNA hiatus aqua est:
+ * qui incidit natat (sine ictu et fuga, sed intactus, et paulum post
+ * exitum), nihil perdit, et contra oram humilem pergens ipse ascendit;
+ * saltus ex aqua quoque licet.
+ * Capsae omnes hic tenentur (pugna eas per PugnaTerra legit): series
+ * pugnae non sufficit.
  *
  * DOLIA. Ictus aut impressio dolium accendit; post moram explodit,
  * creaturas laedit (et athletas, si mores volunt), dolia vicina brevi
@@ -101,6 +105,15 @@ nomen structura {
     s32 vita_addita;              /* corda maxima ultra mores */
     s32 amuleta;
 } HarenaViaticum;
+
+/* themata per sola vertuntur: cella, cisterna, caverna */
+#define HARENA_HYPOGEUM_THEMATA  III
+#define HARENA_HYPOGEUM_CISTERNA I
+#define HARENA_HYPOGEUM_PALLIA   VI       /* themata, colore bis */
+/* cisterna: superficies aquae (PARTES_AQUAE_LIBRA) et pedes natantis,
+ * paulo altius quam in mundo ambulatoris, ut desuper videatur */
+#define HARENA_HYPOGEUM_AQUA     (-0.4f)
+#define HARENA_HYPOGEUM_NATANS   (HARENA_HYPOGEUM_AQUA - 0.85f)
 
 nomen structura {
     b32 adest;                    /* cubiculum saltem unum tangit */
@@ -208,6 +221,17 @@ harena_hypogeum_socium_ponere (
     constans PugnaMores* mores,
                     b32  adest);
 
+/* pallium soli, 0 .. HARENA_HYPOGEUM_PALLIA - 1; thema eius
+ * residuum per HARENA_HYPOGEUM_THEMATA */
+i32
+harena_hypogeum_pallium (
+    constans HarenaHypogeum* h);
+
+/* VERUM: solum in lacu stat (cisterna) */
+b32
+harena_hypogeum_aquosum (
+    constans HarenaHypogeum* h);
+
 /* corda maxima: mores et addita */
 s32
 harena_hypogeum_vita (
@@ -290,6 +314,40 @@ harena_hypogeum_dolia_accendere (
                        f32  x,
                        f32  z,
                        f32  radius);
+
+/* dolium @index in fauces cadit (harena_fauces.h), aut in @situs redit,
+ * aut devoratum sine vi abest */
+vacuum
+harena_hypogeum_dolium_demittere (
+    HarenaHypogeum* h,
+               i32  index);
+
+b32
+harena_hypogeum_dolium_reponere (
+           HarenaHypogeum* h,
+                      i32  index,
+    constans CorporaSitus* situs);
+
+/* res in solo stans, quam vocans regit (harena_machinae.h): capsa a
+ * solo fundata ad @summum, @fixa etiam viis automati obstat. Solum
+ * iterum structum eam perdit. Redde: index, aut HARENA_HYPOGEUM_CAPSAE
+ * si plenum est */
+i32
+harena_hypogeum_rem_addere (
+    HarenaHypogeum* h,
+               f32  x,
+               f32  z,
+               f32  latitudo,
+               f32  profunditas,
+               f32  summum,
+               b32  fixa);
+
+/* summum rei mutare; qui in ea stant vocanti curandi sunt */
+vacuum
+harena_hypogeum_rem_movere (
+    HarenaHypogeum* h,
+               i32  index,
+               f32  summum);
 
 /* cubiculum ad locum mundi, muris @margo ablatis; NULLUM licet */
 s32

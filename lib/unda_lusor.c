@@ -31,6 +31,13 @@
 #define TRUNCI_VIS        9.0f      /* unitates per s in latus */
 #define LENITAS_CLIVI     12.0f
 #define OCULI_MORA        0.6f
+/* oculus supra saxum tollitur */
+#define ELATIO_GRADUS     10.0f     /* passus quaerendi */
+#define ELATIO_PASSUS     V
+#define ELATIO_SATIS      0.65f     /* pars distantiae libera quae satis est */
+#define ELATIO_ANTE       0.4f      /* secundae: locus proximus quoque */
+#define ELATIO_CELERITAS  9.0f
+#define ELATIO_REDITUS    1.5f
 #define OCULI_CLIVUS      0.3f
 #define RECESSUS_LENITAS  3.0f
 #define LIBRAE_LENITAS    16.0f     /* corpus superficiem sequitur */
@@ -40,6 +47,36 @@
 #define APERTIONIS_LATUS  V
 #define STANDI_PLENUS     25.0f     /* gradus: eousque ut terra */
 #define STANDI_PARS       0.2f      /* ultra */
+/* onus et impetus */
+#define TACTUS_TEMPUS     0.15f     /* brevior: saltus parvus */
+#define SALTUS_PARVUS     11.0f
+#define SALTUS_CLIVUS     50.0f     /* gradus: in muro non salitur */
+#define LABRI_ONUS        0.4f      /* minus onus crepidine non iuvatur */
+#define LABRI_ANTE        0.3f      /* secundae ante crepidinem */
+#define LABRI_POST        0.15f
+#define LABRI_VIS         1.25f
+#define IMPETUS_OCCASUS   0.6f      /* per s: quod ultra ordinariam est */
+#define PROCLIVITAS       14.0f     /* unitates per s per s, recta deorsum */
+#define FESTINATIONIS_LENITAS 4.0f
+#define FESTINATIONIS_RECESSUS 0.3f
+
+/* gyri in aere */
+#define GYRI_CELERITAS    540.0f    /* gradus per s */
+#define GYRI_LENITAS      12.0f
+#define GYRI_MORA         0.2f      /* secundae */
+#define GYRI_SPATIUM      0.75f     /* secundae: gyrus integer capit */
+#define GYRI_INTENTUM     0.5f      /* quantum in latus spectet */
+#define GYRI_VENIA        60.0f     /* gradus: adhuc mundus */
+#define GYRI_PRAEMIUM     0.35f     /* onus per gyrum */
+#define GYRI_VERSURA      0.4f      /* pars versurae dum vertitur */
+#define GYRI_REDITUS      10.0f
+
+/* sectio: versura acris in solo */
+#define SECTIO_ACRIS      0.6f      /* versio ex qua secat */
+#define SECTIO_TEMPUS     0.6f      /* secundae ad plenam */
+#define SECTIO_MINIMA     0.5f      /* minor nihil dat */
+#define SECTIO_PRAEMIUM   0.3f      /* onus sectionis plenae */
+
 #define EXITUS_CELERITAS  9.0f      /* sine saltu */
 
 UndaLusorMores
@@ -48,16 +85,19 @@ unda_lusor_mores_ordinarii (
 {
     UndaLusorMores m;
 
-    m.activa          = VERUM;
-    m.celeritas       = II * MUNDUS_CELERITAS_CURSUS;
-    m.acceleratio     = 30.0f;
-    m.versura         = 150.0f;
-    m.altitudo        = 1.5f;
-    m.tegit           = 1.3f;
-    m.saltus          = 17.0f;
-    m.volatus         = 13.0f;
-    m.oculi_recessus  = 1.35f;
-    m.oculi_sequela   = 2.0f;
+    m.activa           = VERUM;
+    m.celeritas        = II * MUNDUS_CELERITAS_CURSUS;
+    m.acceleratio      = 30.0f;
+    m.versura          = 150.0f;
+    m.altitudo         = 1.5f;
+    m.tegit            = 1.3f;
+    m.saltus           = 17.0f;
+    m.volatus          = 13.0f;
+    m.onerandi_tempus  = 0.8f;
+    m.impetus          = 16.0f;
+    m.summa            = 40.0f;
+    m.oculi_recessus   = 1.7f;
+    m.oculi_sequela    = 2.0f;
     redde m;
 }
 
@@ -98,7 +138,8 @@ f32
 unda_lusor_recessus (
     constans UndaLusor* u)
 {
-    redde 1.0f + (u->mores.oculi_recessus - 1.0f) * u->recessus;
+    redde 1.0f + (u->mores.oculi_recessus - 1.0f
+        + FESTINATIONIS_RECESSUS * u->festinatio) * u->recessus;
 }
 
 
@@ -409,7 +450,8 @@ _vertere (
         redde;
     }
     vis    = (f32)sqrt((f64)(x * x + z * z));
-    finis  = u->mores.versura * dt * (vis < 1.0f ? vis : 1.0f);
+    finis  = u->mores.versura * dt * (vis < 1.0f ? vis : 1.0f)
+        * (u->gyri_vis != 0.0f ? GYRI_VERSURA : 1.0f);
     d      = _differentia((f32)atan2((f64)x, (f64)z) * 180.0f
         / STEREOMETRIA_PI, u->facies);
     d          = d > finis ? finis : d < -finis ? -finis : d;
@@ -418,6 +460,80 @@ _vertere (
     {
         u->versio = d / (u->mores.versura * dt);
     }
+}
+
+/* gyrus integer ante terram finiri potest. Saltus parvus personam non
+ * vertit: intentum ibi viam solam flectit */
+interior b32
+_gyrus_capitur (
+               UndaLusor* u,
+    constans MundusSolum* s,
+                     f32  dx,
+                     f32  d_z)
+{
+    f32 t = GYRI_SPATIUM;
+    f32 y;
+    b32 aqua;
+
+    redde !unda_lusor_superficies(u, s, u->x + dx * u->planum * t,
+            u->z + d_z * u->planum * t, &y, &aqua)
+        || u->y + u->vy * t - 0.5f * MUNDUS_GRAVITAS * t * t > y;
+}
+
+interior vacuum
+_gyrum_curare (
+               UndaLusor* u,
+    constans MundusLusor* l,
+    constans MundusSolum* s,
+                     f32  dt)
+{
+    f32 latus = 0.0f;
+    f32 x;
+    f32 z;
+    f32 dx   = 0.0f;
+    f32 d_z  = 0.0f;
+    f32 meta;
+
+    si (!u->volat)
+    {
+        u->gyri_vis  = 0.0f;
+        u->gyrus     *= (f32)exp(-(f64)(dt * GYRI_REDITUS));
+        redde;
+    }
+    si (u->aeris_tempus < GYRI_MORA)
+    {
+        redde;
+    }
+    si (mundus_lusor_intentum(l, &x, &z))
+    {
+        _directio(u, &dx, &d_z);
+        latus = x * d_z - z * dx;
+    }
+    si (   (latus > GYRI_INTENTUM || latus < -GYRI_INTENTUM)
+        && (u->gyri_vis != 0.0f || _gyrus_capitur(u, s, dx, d_z)))
+    {
+        meta         = latus > 0.0f ? GYRI_CELERITAS : -GYRI_CELERITAS;
+        u->gyri_vis  += (meta - u->gyri_vis)
+            * (1.0f - (f32)exp(-(f64)(dt * GYRI_LENITAS)));
+        u->gyrus     += u->gyri_vis * dt;
+        redde;
+    }
+    si (u->gyri_vis == 0.0f)
+    {
+        redde;
+    }
+    /* dimissus: ad gyrum integrum pergit et ibi sistit */
+    meta = 360.0f * (u->gyri_vis > 0.0f
+        ? (f32)ceil((f64)(u->gyrus / 360.0f))
+        : (f32)floor((f64)(u->gyrus / 360.0f)));
+    dx = (u->gyri_vis > 0.0f ? GYRI_CELERITAS : -GYRI_CELERITAS) * dt;
+    si (dx * dx >= (meta - u->gyrus) * (meta - u->gyrus))
+    {
+        u->gyrus     = meta;
+        u->gyri_vis  = 0.0f;
+        redde;
+    }
+    u->gyrus += dx;
 }
 
 /* trunci prope viam undam in latus trudunt; sine effectu: transit */
@@ -459,6 +575,7 @@ _truncos_vitare (
         }
     }
     vis   = vis > 1.0f ? 1.0f : vis < -1.0f ? -1.0f : vis;
+    vis   *= 1.0f + u->festinatio;
     u->x  += d_z * vis * TRUNCI_VIS * dt;
     u->z  -= dx * vis * TRUNCI_VIS * dt;
 }
@@ -468,6 +585,17 @@ _truncos_vitare (
  * Via
  * ================================================== */
 
+/* celeritas sursum summa: cum celeritate undae crescit */
+interior f32
+_volatus_summus (
+    constans UndaLusor* u)
+{
+    f32 pars = u->celeritas
+        / (u->mores.celeritas > 1.0f ? u->mores.celeritas : 1.0f);
+
+    redde u->mores.volatus * (pars > 1.0f ? pars : 1.0f);
+}
+
 /* superficies ante undam tam longe sub arcu eius est ut volet? */
 interior b32
 _deseritur (
@@ -476,8 +604,9 @@ _deseritur (
                      f32  dx,
                      f32  d_z)
 {
-    f32 planum  = u->celeritas * u->celeritas - u->vy * u->vy;
-    f32 vy      = u->vy > u->mores.volatus ? u->mores.volatus : u->vy;
+    f32 planum   = u->celeritas * u->celeritas - u->vy * u->vy;
+    f32 volatus  = _volatus_summus(u);
+    f32 vy       = u->vy > volatus ? volatus : u->vy;
     f32 t;
     f32 y;
     b32 aqua;
@@ -502,14 +631,22 @@ interior vacuum
 _emittere (
     UndaLusor* u)
 {
-    f32 planum = u->celeritas * u->celeritas - u->vy * u->vy;
+    f32 planum   = u->celeritas * u->celeritas - u->vy * u->vy;
+    f32 volatus  = _volatus_summus(u);
 
     planum     = planum > 0.0f ? (f32)sqrt((f64)planum) : 0.0f;
     u->planum  = planum < PLANUM_MINIMUM * u->celeritas
         ? PLANUM_MINIMUM * u->celeritas : planum;
-    u->vy      = u->vy > u->mores.volatus ? u->mores.volatus : u->vy;
-    u->volat   = VERUM;
-    u->emissa  = VERUM;
+    u->vy      = u->vy > volatus ? volatus : u->vy;
+    si (u->labrum > 0.0f && u->vy > SURSUM_MINIMUM)
+    {
+        u->vy     *= LABRI_VIS;
+        u->labro  = VERUM;
+    }
+    u->labrum        = 0.0f;
+    u->aeris_tempus  = 0.0f;
+    u->volat         = VERUM;
+    u->emissa        = VERUM;
 }
 
 /* celeritas sursum lenita: per @via unitates ad metam @vy tendit */
@@ -596,6 +733,32 @@ _repere (
     redde via;
 }
 
+/* casus in celeritatem vertitur quantum clivus sub unda patitur */
+interior vacuum
+_descensum_vertere (
+               UndaLusor* u,
+    constans MundusSolum* s,
+                     f32  dx,
+                     f32  d_z)
+{
+    f32 ordinaria  = u->celeritas < u->mores.celeritas ? u->celeritas
+        : u->mores.celeritas;
+    f32 clivus     = 0.0f;
+    f32 nova;
+    f32 y;
+    b32 aqua;
+
+    si (unda_lusor_superficies(u, s, u->x + dx, u->z + d_z, &y, &aqua))
+    {
+        clivus = y - u->y;
+        clivus = clivus > 0.0f ? 0.0f : clivus < -2.0f ? -2.0f : clivus;
+    }
+    nova = (u->planum + u->vy * clivus)
+        / (f32)sqrt((f64)(1.0f + clivus * clivus));
+    u->celeritas = nova < ordinaria ? ordinaria
+        : nova > u->mores.summa ? u->mores.summa : nova;
+}
+
 /* arcus in aere per @dt */
 interior vacuum
 _volare (
@@ -643,6 +806,7 @@ _volare (
         alioquin
         {
             u->y = y;
+            _descensum_vertere(u, s, dx, d_z);
         }
         u->vy         = 0.0f;
         u->volat      = FALSUM;
@@ -721,6 +885,199 @@ _corpus_ferre (
 }
 
 interior vacuum
+_onus_purgare (
+    UndaLusor* u)
+{
+    u->onerat         = FALSUM;
+    u->onus           = 0.0f;
+    u->oneris_tempus  = 0.0f;
+    u->onus_servatum  = 0.0f;
+    u->labrum         = 0.0f;
+}
+
+interior vacuum
+_erumpere (
+    UndaLusor* u,
+          f32  onus)
+{
+    u->celeritas += u->mores.impetus * onus;
+    si (u->celeritas > u->mores.summa)
+    {
+        u->celeritas = u->mores.summa;
+    }
+    u->labrum   = onus >= LABRI_ONUS ? LABRI_ANTE : 0.0f;
+    u->erumpit  = VERUM;
+}
+
+/* bulla dimissa */
+interior vacuum
+_onus_dimittere (
+    UndaLusor* u)
+{
+    f32 onus    = u->onus;
+    b32 tactus  = u->oneris_tempus < TACTUS_TEMPUS;
+
+    u->onerat         = FALSUM;
+    u->onus           = 0.0f;
+    u->oneris_tempus  = 0.0f;
+    si (tactus)
+    {
+        si (!u->volat && u->inclinatio < SALTUS_CLIVUS)
+        {
+            u->planum        = u->celeritas;
+            u->vy            = SALTUS_PARVUS
+                + (u->vy > 0.0f ? u->vy : 0.0f);
+            u->aeris_tempus  = 0.0f;
+            u->volat         = VERUM;
+            u->emissa        = VERUM;
+        }
+        redde;
+    }
+    si (!u->volat)
+    {
+        _erumpere(u, onus);
+        redde;
+    }
+    si (   u->aeris_tempus < LABRI_POST && onus >= LABRI_ONUS
+        && u->vy > SURSUM_MINIMUM)
+    {
+        /* paulo post crepidinem: adhuc valet */
+        f32 prior = _volatus_summus(u);
+
+        _erumpere(u, onus);
+        u->vy      *= LABRI_VIS * _volatus_summus(u) / prior;
+        u->planum  *= _volatus_summus(u) / prior;
+        u->labrum  = 0.0f;
+        u->labro   = VERUM;
+        redde;
+    }
+    u->onus_servatum = onus;
+}
+
+interior vacuum
+_sectionem_curare (
+    UndaLusor* u,
+          f32  dt)
+{
+    f32 latus  = u->versio > SECTIO_ACRIS ? 1.0f
+        : u->versio < -SECTIO_ACRIS ? -1.0f : 0.0f;
+    f32 quanta = u->sectio < 0.0f ? -u->sectio : u->sectio;
+
+    si (u->volat)
+    {
+        u->sectio = 0.0f;
+        redde;
+    }
+    si (latus != 0.0f && latus * u->sectio >= 0.0f)
+    {
+        quanta     += dt / SECTIO_TEMPUS;
+        u->sectio  = latus * (quanta < 1.0f ? quanta : 1.0f);
+        redde;
+    }
+    /* recta iterum aut in alteram partem */
+    si (quanta >= SECTIO_MINIMA)
+    {
+        _erumpere(u, SECTIO_PRAEMIUM * quanta);
+    }
+    u->sectio = 0.0f;
+}
+
+/* terra tacta: gyri numerantur; quod restat leniter redit */
+interior vacuum
+_gyros_finire (
+    UndaLusor* u)
+{
+    f32 integri = (f32)floor((f64)(u->gyrus / 360.0f + 0.5f));
+    f32 numerus = integri < 0.0f ? -integri : integri;
+    f32 ultra;
+
+    u->gyrus     -= integri * 360.0f;
+    u->gyri_vis  = 0.0f;
+    si (u->gyrus > GYRI_VENIA || u->gyrus < -GYRI_VENIA)
+    {
+        ultra = u->celeritas - u->mores.celeritas;
+        si (ultra > 0.0f)
+        {
+            u->celeritas -= 0.5f * ultra;
+        }
+        u->titubat = VERUM;
+        redde;
+    }
+    si (numerus > 0.0f)
+    {
+        u->gyri = (i32)numerus;
+        numerus *= GYRI_PRAEMIUM;
+        _erumpere(u, numerus < 1.0f ? numerus : 1.0f);
+    }
+}
+
+interior vacuum
+_onus_curare (
+      UndaLusor* u,
+    MundusLusor* l,
+            f32  dt)
+{
+    b32 tenta = l->saltus_manus || l->saltus_clavis;
+
+    u->labrum -= dt;
+    si (l->corpus.salire_vult)
+    {
+        /* bulla undae est: mundus non salit */
+        l->corpus.salire_vult  = FALSUM;
+        /* vocans bullam tentam fortasse post hunc gradum nuntiat */
+        u->onerat         = VERUM;
+        u->onus           = 0.0f;
+        u->oneris_tempus  = dt;
+        redde;
+    }
+    si (!u->onerat)
+    {
+        redde;
+    }
+    si (!tenta)
+    {
+        _onus_dimittere(u);
+        redde;
+    }
+    u->oneris_tempus += dt;
+    u->onus = u->mores.onerandi_tempus > 0.0f
+        ? u->oneris_tempus / u->mores.onerandi_tempus : 1.0f;
+    u->onus = u->onus > 1.0f ? 1.0f : u->onus;
+}
+
+/* ad celeritatem ordinariam: infra crescit, ultra paulatim cedit;
+ * proclivis clivus addit */
+interior vacuum
+_celeritatem_curare (
+    UndaLusor* u,
+          f32  dt)
+{
+    f32 ordinaria = u->mores.celeritas;
+
+    si (u->celeritas < ordinaria)
+    {
+        u->celeritas += u->mores.acceleratio * dt;
+        si (u->celeritas > ordinaria)
+        {
+            u->celeritas = ordinaria;
+        }
+    }
+    alioquin si (!u->volat)
+    {
+        u->celeritas = ordinaria + (u->celeritas - ordinaria)
+            * (f32)exp(-(f64)(dt * IMPETUS_OCCASUS));
+        si (u->vy < 0.0f)
+        {
+            u->celeritas -= PROCLIVITAS * u->vy / u->celeritas * dt;
+        }
+    }
+    si (u->celeritas > u->mores.summa && u->mores.summa > ordinaria)
+    {
+        u->celeritas = u->mores.summa;
+    }
+}
+
+interior vacuum
 _finire (
       UndaLusor* u,
     MundusLusor* l)
@@ -743,6 +1100,7 @@ _finire (
     u->volat      = FALSUM;
     u->finienda   = FALSUM;
     u->salienda   = FALSUM;
+    _onus_purgare(u);
 }
 
 /* unda relinquitur, persona salit: hic fertur dum valide surgit (bulla
@@ -760,6 +1118,88 @@ _desilire (
     u->salienda  = FALSUM;
     u->finita    = VERUM;
     u->desiluit  = VERUM;
+    _onus_purgare(u);
+}
+
+/* pars distantiae libera post corpus quod in (@x, @y, @z) stat */
+interior f32
+_pars_libera (
+    constans MundusLusor* l,
+                     f32  x,
+                     f32  y,
+                     f32  z,
+                     f32  inclinatio)
+{
+    MundusOculiSitus situs   = mundus_oculi_situs(l->oculi_gyrus);
+              Mundus mundus  = l->mundus;
+        MundusCorpus corpus  = l->corpus;
+
+    situs.distantia   = l->mores.oculi_distantia;
+    situs.inclinatio  = inclinatio;
+    corpus.x          = x;
+    corpus.y          = y;
+    corpus.z          = z;
+    mundus.corpora    = &corpus;
+    mundus.corporum   = I;
+    redde mundus_oculi_distantia_libera(&mundus, ZEPHYRUM,
+        l->forma.altitudo, &situs) / situs.distantia;
+}
+
+/* quantum supra @inclinatio oculus tolli debeat ut lineam liberam
+ * habeat, et nunc et paulo post */
+interior f32
+_elationem_quaerere (
+      constans UndaLusor* u,
+    constans MundusLusor* l,
+                     f32  inclinatio)
+{
+    f32 optima = 0.0f;
+    f32 maxima = -1.0f;
+    f32 dx;
+    f32 d_z;
+    f32 x;
+    f32 y;
+    f32 z;
+    b32 aqua;
+    b32 ante;
+    i32 k;
+
+    si (!(l->mores.oculi_distantia > 0.0f))
+    {
+        redde 0.0f;
+    }
+    _directio(u, &dx, &d_z);
+    x     = u->x + dx * u->planum * ELATIO_ANTE;
+    z     = u->z + d_z * u->planum * ELATIO_ANTE;
+    ante  = unda_lusor_superficies(u, l->mundus.solum, x, z, &y, &aqua);
+    y     += u->mores.altitudo;
+    si (u->volat && l->corpus.y + u->vy * ELATIO_ANTE > y)
+    {
+        y = l->corpus.y + u->vy * ELATIO_ANTE;
+    }
+    per (k = ZEPHYRUM; k <= ELATIO_PASSUS; k++)
+    {
+        f32 elatio = (f32)k * ELATIO_GRADUS;
+        f32 pars   = _pars_libera(l, l->corpus.x, l->corpus.y,
+            l->corpus.z, inclinatio + elatio);
+
+        si (ante && pars > maxima)
+        {
+            f32 proxima = _pars_libera(l, x, y, z, inclinatio + elatio);
+
+            pars = proxima < pars ? proxima : pars;
+        }
+        si (pars > maxima)
+        {
+            maxima = pars;
+            optima = elatio;
+        }
+        si (pars >= ELATIO_SATIS)
+        {
+            frange;
+        }
+    }
+    redde optima;
 }
 
 /* oculus post undam leniter venit, nisi manus eum regit; ante rupem
@@ -773,11 +1213,15 @@ _oculum_ducere (
     f32 d;
     f32 meta;
     f32 pars;
+    f32 sua;
+    f32 elatio;
 
     u->oculi_quies = mundus_lusor_vertit(l) ? 0.0f
         : u->oculi_quies + dt;
     si (!l->oculus_liber || u->oculi_quies < OCULI_MORA)
     {
+        /* manus regit: quod sublatum est eius est */
+        u->oculi_elatio = 0.0f;
         redde;
     }
     pars  = 1.0f - (f32)exp(-(f64)(dt * u->mores.oculi_sequela));
@@ -791,7 +1235,13 @@ _oculum_ducere (
     l->oculi_gyrus       = _in_gyro(l->oculi_gyrus + d * pars);
     meta                 = MUNDUS_OCULI_INCLINATIO
         - OCULI_CLIVUS * u->inclinatio;
-    l->oculi_inclinatio  += (meta - l->oculi_inclinatio) * pars;
+    sua     = l->oculi_inclinatio - u->oculi_elatio;
+    sua     += (meta - sua) * pars;
+    elatio  = _elationem_quaerere(u, l, sua);
+    u->oculi_elatio      += (elatio - u->oculi_elatio) * (1.0f
+        - (f32)exp(-(f64)(dt * (elatio > u->oculi_elatio
+            ? ELATIO_CELERITAS : ELATIO_REDITUS))));
+    l->oculi_inclinatio  = sua + u->oculi_elatio;
 }
 
 
@@ -838,18 +1288,25 @@ unda_lusor_incipere (
     {
         u->y = y;
     }
-    u->libra        = u->y;
-    u->versio       = 0.0f;
-    u->ascensus     = 0.0f;
-    u->in_aqua      = aqua;
-    u->inclinatio   = 0.0f;
-    u->via          = 0.0f;
-    u->tempus       = 0.0f;
-    u->oculi_quies  = 0.0f;
-    u->finienda     = FALSUM;
-    u->salienda     = FALSUM;
-    u->incepit      = VERUM;
-    u->vehitur      = VERUM;
+    u->libra         = u->y;
+    u->versio        = 0.0f;
+    u->ascensus      = 0.0f;
+    u->in_aqua       = aqua;
+    u->inclinatio    = 0.0f;
+    u->via           = 0.0f;
+    u->tempus        = 0.0f;
+    u->oculi_quies   = 0.0f;
+    u->oculi_elatio  = 0.0f;
+    u->aeris_tempus  = 1.0f;
+    u->festinatio    = 0.0f;
+    u->gyrus         = 0.0f;
+    u->gyri_vis      = 0.0f;
+    u->sectio        = 0.0f;
+    _onus_purgare(u);
+    u->finienda  = FALSUM;
+    u->salienda  = FALSUM;
+    u->incepit   = VERUM;
+    u->vehitur   = VERUM;
     redde VERUM;
 }
 
@@ -882,6 +1339,7 @@ unda_lusor_purgare (
     u->volat     = FALSUM;
     u->finienda  = FALSUM;
     u->salienda  = FALSUM;
+    _onus_purgare(u);
 }
 
 b32
@@ -896,6 +1354,7 @@ unda_lusor_curare (
                      f32  restat;
                      f32  meta;
                      f32  planum;
+                     f32  ultra;
                      i32  k;
 
     si (!(secundae > 0.0f))
@@ -912,15 +1371,15 @@ unda_lusor_curare (
     u->descendit  = FALSUM;
     u->finita     = FALSUM;
     u->desiluit   = FALSUM;
+    u->erumpit    = FALSUM;
+    u->labro      = FALSUM;
+    u->gyri       = ZEPHYRUM;
+    u->titubat    = FALSUM;
     u->recessus   += ((u->vehitur ? 1.0f : 0.0f) - u->recessus)
         * (1.0f - (f32)exp(-(f64)(secundae * RECESSUS_LENITAS)));
     si (!u->vehitur && !u->desilit)
     {
         redde u->recessus > 0.01f;
-    }
-    si (u->vehitur && l->corpus.salire_vult)
-    {
-        unda_lusor_salire(u);
     }
     si (u->salienda)
     {
@@ -934,13 +1393,22 @@ unda_lusor_curare (
         redde VERUM;
     }
     u->tempus += secundae;
+    _gyrum_curare(u, l, s, secundae);
     _vertere(u, l, secundae);
     _directio(u, &dx, &d_z);
-    u->celeritas += u->mores.acceleratio * secundae;
-    si (u->celeritas > u->mores.celeritas)
+    si (u->vehitur)
     {
-        u->celeritas = u->mores.celeritas;
+        _onus_curare(u, l, secundae);
+        _sectionem_curare(u, secundae);
     }
+    _celeritatem_curare(u, secundae);
+    ultra = (u->celeritas - u->mores.celeritas) / (u->mores.summa
+        - u->mores.celeritas > 1.0f ? u->mores.summa
+        - u->mores.celeritas : 1.0f);
+    ultra          = ultra < 0.0f ? 0.0f : ultra > 1.0f ? 1.0f : ultra;
+    u->festinatio  += (ultra - u->festinatio) * (1.0f
+        - (f32)exp(-(f64)(secundae * FESTINATIONIS_LENITAS)));
+    u->aeris_tempus += secundae;
     _truncos_vitare(u, s, dx, d_z, secundae);
     restat = u->celeritas * secundae;
     per (k = ZEPHYRUM; k < PARTICULAE && restat > 0.001f && !u->volat;
@@ -954,6 +1422,15 @@ unda_lusor_curare (
     si (u->volat)
     {
         _volare(u, s, dx, d_z, restat / u->celeritas);
+    }
+    si (u->descendit)
+    {
+        _gyros_finire(u);
+    }
+    si (u->descendit && u->onus_servatum > 0.0f)
+    {
+        _erumpere(u, u->onus_servatum);
+        u->onus_servatum = 0.0f;
     }
     planum = u->volat ? u->planum
         : (f32)sqrt((f64)(u->celeritas * u->celeritas > u->vy * u->vy

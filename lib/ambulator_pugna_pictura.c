@@ -16,10 +16,11 @@
 #define ARCUS_ANTE         0.07f           /* secundae circa ictum */
 #define ARCUS_POST         0.10f
 #define ARCUS_ALTITUDO     0.95f
+#define LATIOR             0.45f           /* tangens versionis */
 #define PARTICULAE         DXII
 #define MIXTIO             0.09f           /* secundae inter gestus */
 #define MIXTIO_ICTUS       0.03f
-#define FRUSTA             IV
+#define FRUSTA             VIII            /* formae, sine vapore */
 #define SURGENDI_INITIUM   2.0f            /* postquam iacuit */
 /* persona sine cyclis: gradus versionis corporis */
 #define VERSIO_ICTUS       55.0f
@@ -51,13 +52,13 @@ nomen enumeratio {
     LIMACIS_CYCLI
 } LimacisCyclus;
 
-nomen enumeratio {
-    FRUSTUM_LIMACIS = ZEPHYRUM,
-    FRUSTUM_SCINTILLAE,
-    FRUSTUM_STELLAE,
-    FRUSTUM_LAPIDIS,
-    FRUSTUM_PULVERIS                       /* vapor, non forma */
-} FrustumGenus;
+nomen AmbulatorFrustum FrustumGenus;
+
+#define FRUSTUM_LIMACIS     AMBULATOR_FRUSTUM_LIMACIS
+#define FRUSTUM_SCINTILLAE  AMBULATOR_FRUSTUM_SCINTILLAE
+#define FRUSTUM_STELLAE     AMBULATOR_FRUSTUM_STELLAE
+#define FRUSTUM_LAPIDIS     AMBULATOR_FRUSTUM_LAPIDIS
+#define FRUSTUM_PULVERIS    AMBULATOR_FRUSTUM_PULVERIS
 
 nomen structura {
         constans Statua* statua;
@@ -307,7 +308,11 @@ _frusta_struere (
         { 70.0f, 170.0f, 235.0f },
         { 255.0f, 214.0f, 110.0f },
         { 255.0f, 255.0f, 255.0f },
-        { 118.0f, 124.0f, 112.0f }
+        { 118.0f, 124.0f, 112.0f },
+        { 176.0f, 226.0f, 255.0f },
+        { 255.0f, 128.0f, 32.0f },
+        { 196.0f, 176.0f, 255.0f },
+        { 122.0f, 196.0f, 84.0f }
     };
     i32 k;
 
@@ -333,7 +338,8 @@ _frusta_struere (
             redde FALSUM;
         }
         p->frusta[k].statua->materiae[color].emissiva
-            = k != FRUSTUM_LIMACIS && k != FRUSTUM_LAPIDIS;
+            = k != FRUSTUM_LIMACIS && k != FRUSTUM_LAPIDIS
+            && k != AMBULATOR_FRUSTUM_FOLII;
     }
     redde VERUM;
 }
@@ -547,6 +553,20 @@ _spargere (
             r.dispersio           = 1.4f;
             r.gravitas            = 16.0f;
             frange;
+        casus AMBULATOR_FRUSTUM_GLACIEI:
+        casus AMBULATOR_FRUSTUM_FOLII:
+            r.directio[I]         = 1.0f;
+            r.dispersio           = 1.3f;
+            r.gravitas            = 9.0f;
+            r.resistentia         = 1.0f;
+            frange;
+        casus AMBULATOR_FRUSTUM_FLAMMAE:
+            r.directio[I]         = 1.0f;
+            r.dispersio           = 1.1f;
+            r.gravitas            = -3.0f;
+            r.resistentia         = 3.0f;
+            frange;
+        casus AMBULATOR_FRUSTUM_FULGORIS:
         casus FRUSTUM_SCINTILLAE:
         casus FRUSTUM_STELLAE:
             r.directio[ZEPHYRUM]  = e->ante_x;
@@ -568,6 +588,27 @@ _spargere (
     }
     (vacuum)particulae_emittere(p->particulae, &r, e->x, y, e->z,
         numerus, NIHIL);
+}
+
+vacuum
+ambulator_pugna_picturam_spargere (
+    AmbulatorPugnaPictura* p,
+         AmbulatorFrustum  genus,
+                      f32  x,
+                      f32  y,
+                      f32  z,
+                      i32  numerus,
+                      f32  celeritas,
+                      f32  mensura,
+                      f32  vita)
+{
+    PugnaEventus e;
+
+    memset(&e, ZEPHYRUM, magnitudo(e));
+    e.x = x;
+    e.y = y;
+    e.z = z;
+    _spargere(p, genus, &e, numerus, celeritas, mensura, vita);
 }
 
 interior vacuum
@@ -1055,6 +1096,7 @@ _arcum_locare (
     constans PugnaAthleta* b = &prior->athletae[ZEPHYRUM];
                       f32  u;
                       i32  gradus;
+                      i32  k;
 
     si (a->actus != PUGNA_FERIT)
     {
@@ -1067,12 +1109,20 @@ _arcum_locare (
         redde;
     }
     gradus = (i32)(u * (f32)ARCUS_GRADUS);
-    _locare(index, p->arcus[a->ictus][gradus].statua,
-        p->arcus[a->ictus][gradus].matrices, _locatio(
-        _inter(b->x, a->x, pars),
-        _inter(b->y, a->y, pars) + ARCUS_ALTITUDO,
-        _inter(b->z, a->z, pars), a->ante_x, a->ante_z,
-        m->ictus[a->ictus].distantia / 1.9f, 0.0f));
+    /* ictus latior bis pingitur, utrimque versus */
+    per (k = ZEPHYRUM; k <= (i32)(a->ictus_latior > 0.0f); k++)
+    {
+        f32 v = a->ictus_latior > 0.0f ? (k ? LATIOR : -LATIOR) : 0.0f;
+
+        _locare(index, p->arcus[a->ictus][gradus].statua,
+            p->arcus[a->ictus][gradus].matrices, _locatio(
+            _inter(b->x, a->x, pars),
+            _inter(b->y, a->y, pars) + ARCUS_ALTITUDO,
+            _inter(b->z, a->z, pars), a->ante_x + a->ante_z * v,
+            a->ante_z - a->ante_x * v,
+            (m->ictus[a->ictus].distantia + a->ictus_longior) / 1.9f,
+            0.0f));
+    }
 }
 
 i32

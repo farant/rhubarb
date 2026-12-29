@@ -63,6 +63,7 @@ harena_elementa_incolae (
           constans HypogeumMores* incolarum);
 
 /* post damna omnia gradus. @missilia: gradus huius, NIHIL licet.
+ * @h NIHIL: extra hypogeum, ubi nullus murus frigus arcet.
  * Eventus ad gradum proximum manent */
 vacuum
 harena_elementa_gradi (

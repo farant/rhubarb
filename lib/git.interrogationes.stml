@@ -46,6 +46,20 @@
   </interrogatio>
 
   <interrogatio genus="possumne">
+    <quaestio! (>does it work in a clone with borrowed objects, and how do I tell a missing path from a missing object?
+    <responsum symbolum="GitRepositorium git_massam_per_viam git_sha_per_viam" via="include/git.h lib/git.worklog.md">Yes.
+      git_aperire reads objects/info/alternates, so a clone made with
+      git clone --shared or --reference works, also when the lender
+      borrows in turn. The lookup functions return FALSUM both when the
+      path is not in the commit and when an object could not be read.
+      To tell the two apart, look at repo->deficit afterwards: it is
+      VERUM if any object asked for since git_aperire was absent or
+      corrupt, and repo->sha_deficiens names the first one. The flag is
+      never cleared. Quoted lines in the alternates file are not
+      understood; objects from there count as missing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
     <quaestio! (>can I read the staging index, like git ls-files -s?
     <responsum symbolum="git_indicem_legere GitIndexIntroitus" via="include/git.h">Yes,
       git_indicem_legere(repo, piscina) returns a Xar of

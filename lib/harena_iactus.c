@@ -14,6 +14,8 @@
 
 #define CAMPUS(c)  offsetof(HarenaIactusMores, forma.campi[c])
 #define MODUS(m)   offsetof(HarenaIactusMores, modi[m])
+#define SAGITTA(c) offsetof(HarenaIactusMores, sagitta.campi[c])
+#define ARCI(m)    offsetof(HarenaIactusMores, modi_arcus[m])
 
 hic_manens constans ConstitutioMos MORES[] = {
     { "iactus.finde", CONSTITUTIO_VERITAS, MODUS(IACTUS_FINDE), NIHIL,
@@ -31,13 +33,13 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "iactus.fulgens", CONSTITUTIO_VERITAS, MODUS(IACTUS_FULGENS),
       NIHIL, NIHIL, NIHIL, "Acorn: ELECTRIC, jumps between enemies" },
     { "iactus.copia", CONSTITUTIO_NUMERUS,
-      offsetof(HarenaIactusMores, copia), "1", "6", "1",
+      offsetof(HarenaIactusMores, manus.copia), "1", "6", "1",
       "Acorn: how many throws in hand" },
     { "iactus.refectio", CONSTITUTIO_FRACTUS,
-      offsetof(HarenaIactusMores, refectio), "0.1", "5", "0.1",
+      offsetof(HarenaIactusMores, manus.refectio), "0.1", "5", "0.1",
       "Acorn: seconds until one throw comes back" },
     { "iactus.mora", CONSTITUTIO_FRACTUS,
-      offsetof(HarenaIactusMores, mora), "0.05", "2", "0.05",
+      offsetof(HarenaIactusMores, manus.mora), "0.05", "2", "0.05",
       "Acorn: seconds between throws, button held" },
     { "iactus.damnum", CONSTITUTIO_FRACTUS, CAMPUS(IACTUS_DAMNUM), "1",
       "10", "1", "Acorn: damage" },
@@ -48,7 +50,35 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "iactus.area", CONSTITUTIO_FRACTUS, CAMPUS(IACTUS_AREA), "0.2",
       "4", "0.1", "Acorn: size of the circle it hits" },
     { "iactus.impulsus", CONSTITUTIO_FRACTUS, CAMPUS(IACTUS_IMPULSUS),
-      "0", "20", "1", "Acorn: how hard it knocks enemies back" }
+      "0", "20", "1", "Acorn: how hard it knocks enemies back" },
+    { "iactus.arcus_transi", CONSTITUTIO_VERITAS, ARCI(ARCUS_TRANSI),
+      NIHIL, NIHIL, NIHIL, "Bow: PIERCE, goes through three enemies" },
+    { "iactus.arcus_gemina", CONSTITUTIO_VERITAS, ARCI(ARCUS_GEMINA),
+      NIHIL, NIHIL, NIHIL, "Bow: TWIN, two arrows side by side" },
+    { "iactus.arcus_tende", CONSTITUTIO_VERITAS, ARCI(ARCUS_TENDE),
+      NIHIL, NIHIL, NIHIL, "Bow: QUICK DRAW, draws twice as fast" },
+    { "iactus.arcus_resulta", CONSTITUTIO_VERITAS, ARCI(ARCUS_RESULTA),
+      NIHIL, NIHIL, NIHIL, "Bow: RICOCHET, bounces off walls" },
+    { "iactus.arcus_frigida", CONSTITUTIO_VERITAS, ARCI(ARCUS_FRIGIDA),
+      NIHIL, NIHIL, NIHIL, "Bow: FROST, freezes and leaves ice" },
+    { "iactus.arcus_ignea", CONSTITUTIO_VERITAS, ARCI(ARCUS_IGNEA),
+      NIHIL, NIHIL, NIHIL, "Bow: FIRE, sets alight and spreads" },
+    { "iactus.arcus_fulgens", CONSTITUTIO_VERITAS, ARCI(ARCUS_FULGENS),
+      NIHIL, NIHIL, NIHIL, "Bow: ELECTRIC, jumps between enemies" },
+    { "iactus.arcus_tensio", CONSTITUTIO_FRACTUS,
+      offsetof(HarenaIactusMores, manus.tensio), "0.1", "3", "0.1",
+      "Bow: seconds to draw it all the way" },
+    { "iactus.arcus_damnum", CONSTITUTIO_FRACTUS,
+      SAGITTA(IACTUS_DAMNUM), "1", "10", "1",
+      "Bow: damage of a full draw" },
+    { "iactus.arcus_portata", CONSTITUTIO_FRACTUS,
+      SAGITTA(IACTUS_PORTATA), "4", "40", "1",
+      "Bow: how far an arrow flies" },
+    { "iactus.arcus_celeritas", CONSTITUTIO_FRACTUS,
+      SAGITTA(IACTUS_CELERITAS), "8", "60", "2", "Bow: arrow speed" },
+    { "iactus.arcus_impulsus", CONSTITUTIO_FRACTUS,
+      SAGITTA(IACTUS_IMPULSUS), "0", "20", "1",
+      "Bow: how hard it knocks enemies back" }
 };
 
 HarenaIactusMores
@@ -57,10 +87,9 @@ harena_iactus_mores_ordinarii (vacuum)
     HarenaIactusMores m;
 
     memset(&m, ZEPHYRUM, magnitudo(m));
-    m.forma     = iactus_glandis();
-    m.copia     = III;
-    m.refectio  = 1.2f;
-    m.mora      = 0.3f;
+    m.forma    = iactus_glandis();
+    m.sagitta  = arcus_sagitta();
+    m.manus    = telum_mores_ordinarii();
     redde m;
 }
 
@@ -86,8 +115,8 @@ harena_iactus_incipere (
     iactus->agitur = FALSUM;
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
-        iactus->lusores[k].glandes  = (s32)HARENA_IACTUS_COPIA;
-        iactus->lusores[k].otium    = 10.0f;
+        iactus->lusores[k].manus.glandes  = (s32)HARENA_IACTUS_COPIA;
+        iactus->lusores[k].otium          = 10.0f;
     }
 }
 
@@ -105,28 +134,6 @@ _solum (
         (vacuum)p->terra->solum(p->terra->contextus, x, z, &altitudo);
     }
     redde altitudo < HIATUS ? y : altitudo;
-}
-
-interior vacuum
-_reficere (
-             HarenaIactusLusor* l,
-    constans HarenaIactusMores* mores,
-                           f32  dt)
-{
-    si (l->glandes >= mores->copia)
-    {
-        l->glandes   = mores->copia;
-        l->refectio  = 0.0f;
-        redde;
-    }
-    l->refectio += dt / (mores->refectio > 0.05f ? mores->refectio
-        : 0.05f);
-    si (l->refectio >= 1.0f)
-    {
-        l->glandes++;
-        l->refectio = l->glandes < mores->copia ? l->refectio - 1.0f
-            : 0.0f;
-    }
 }
 
 /* viae rerum omnium: pictori ante iactum */
@@ -163,6 +170,92 @@ _praevidere (
     }
 }
 
+/* quo sagitta eat, longitudine I: quo lusor petit, aliter hostis
+ * proximus, aliter quo spectat */
+interior vacuum
+_sagittam_petere (
+       HarenaIactusLusor* l,
+          constans Pugna* p,
+   constans PugnaAthleta* a,
+ constans IactusVoluntas* v,
+                     f32  portata)
+{
+    f32 x = v->x;
+    f32 z = v->z;
+    f32 longitudo;
+
+    si (x * x + z * z <= PETITUM * PETITUM)
+    {
+        i32 meta = missilia_hostem_quaerere(p, a->x, a->y, a->z,
+            portata, ZEPHYRUM);
+
+        x = meta == PUGNA_NEMO ? a->ante_x : p->creaturae[meta].x
+            - a->x;
+        z = meta == PUGNA_NEMO ? a->ante_z : p->creaturae[meta].z
+            - a->z;
+    }
+    longitudo = (f32)sqrt((f64)(x * x + z * z));
+    si (longitudo > 0.01f)
+    {
+        l->ad_x = x / longitudo;
+        l->ad_z = z / longitudo;
+    }
+}
+
+interior vacuum
+_vultum_ponere (
+    constans HarenaIactusLusor* l,
+                  PugnaAthleta* a)
+{
+    si (   l->vultus > 0.0f && (a->actus == PUGNA_LIBER
+        || a->actus == PUGNA_LAESUS))
+    {
+        a->ante_x = l->ad_x;
+        a->ante_z = l->ad_z;
+    }
+}
+
+/* via crescit dum arcus tenditur */
+interior vacuum
+_arcum_gradi (
+                  HarenaIactus* iactus,
+    constans HarenaIactusMores* mores,
+                         Pugna* p,
+                           i32  index,
+                           f32  dt)
+{
+          HarenaIactusLusor* l      = &iactus->lusores[index];
+       constans IactusForma* forma  = &iactus->formae[index];
+    constans IactusVoluntas* v      = &iactus->voluntates[index];
+               PugnaAthleta* a      = &p->athletae[index];
+                        b32  petit  = v->x * v->x + v->z * v->z
+                                 > PETITUM * PETITUM;
+                IactusForma emissa;
+
+    si (petit || v->iacit || l->manus.tendit || l->manus.series)
+    {
+        _sagittam_petere(l, p, a, v, forma->campi[IACTUS_PORTATA]);
+    }
+    si (telum_manum_gradi(&l->manus, &mores->manus, forma, v->iacit, dt,
+        &emissa))
+    {
+        l->otium   = 0.0f;
+        l->vultus  = VULTUS;
+        (vacuum)missilia_iacere(&iactus->missilia, &emissa, index, a->x,
+            a->y + MISSILIA_MANUS, a->z, a->y, l->ad_x, l->ad_z);
+    }
+    si (l->manus.tendit || l->manus.series)
+    {
+        l->vultus = VULTUS;
+    }
+    si (l->manus.tendit || petit)
+    {
+        emissa = telum_tensa(forma, l->manus.tensio);
+        _praevidere(l, p, &emissa, a, a->y, l->ad_x, l->ad_z);
+    }
+    _vultum_ponere(l, a);
+}
+
 interior vacuum
 _lusorem_gradi (
                   HarenaIactus* iactus,
@@ -182,6 +275,7 @@ _lusorem_gradi (
                   f32 ad_x = v->x * portata;
                   f32 ad_z = v->z * portata;
                   f32 y_solum;
+          IactusForma emissa;
 
     memcpy(l->locus[ZEPHYRUM], l->locus[I], magnitudo(l->locus[I]));
     l->locus[I][ZEPHYRUM]  = a->x;
@@ -191,15 +285,23 @@ _lusorem_gradi (
     {
         memcpy(l->locus[ZEPHYRUM], l->locus[I], magnitudo(l->locus[I]));
     }
-    _reficere(l, mores, dt);
     l->viarum  = ZEPHYRUM;
-    l->mora    = l->mora > dt ? l->mora - dt : 0.0f;
     l->vultus  = l->vultus > dt ? l->vultus - dt : 0.0f;
     l->otium   += dt;
-    l->stat    = licet && a->actus != PUGNA_IACET;
+    /* natans manus vacuas non habet: arcus sine iactu remittitur */
+    l->stat    = licet && a->actus != PUGNA_IACET && !a->natat;
     si (!l->stat)
     {
+        /* arcus tentus sine iactu remittitur; copia redire pergit */
+        telum_manum_laxare(&l->manus);
+        (vacuum)telum_manum_gradi(&l->manus, &mores->manus, forma,
+            FALSUM, dt, &emissa);
         l->vultus = 0.0f;
+        redde;
+    }
+    si (l->manus.telum == TELUM_ARCUS)
+    {
+        _arcum_gradi(iactus, mores, p, index, dt);
         redde;
     }
     y_solum = _solum(p, a->x + ad_x, a->z + ad_z, a->y);
@@ -207,7 +309,8 @@ _lusorem_gradi (
     {
         _praevidere(l, p, forma, a, y_solum, ad_x, ad_z);
     }
-    si (v->iacit && l->glandes > ZEPHYRUM && l->mora <= 0.0f)
+    si (telum_manum_gradi(&l->manus, &mores->manus, forma, v->iacit, dt,
+        &emissa))
     {
         f32 longitudo;
 
@@ -223,12 +326,10 @@ _lusorem_gradi (
             y_solum = _solum(p, a->x + ad_x, a->z + ad_z, a->y);
         }
         longitudo = (f32)sqrt((f64)(ad_x * ad_x + ad_z * ad_z));
-        si (missilia_iacere(&iactus->missilia, forma, index, a->x,
+        si (missilia_iacere(&iactus->missilia, &emissa, index, a->x,
             a->y + MISSILIA_MANUS, a->z, y_solum, ad_x, ad_z))
         {
-            l->glandes--;
-            l->mora   = mores->mora;
-            l->otium  = 0.0f;
+            l->otium = 0.0f;
             si (longitudo > 0.01f)
             {
                 l->ad_x    = ad_x / longitudo;
@@ -236,12 +337,36 @@ _lusorem_gradi (
                 l->vultus  = VULTUS;
             }
         }
+        alioquin
+        {
+            /* nulla sedes libera: glans in manu manet */
+            l->manus.glandes++;
+            l->manus.mora = 0.0f;
+        }
     }
-    si (   l->vultus > 0.0f && (a->actus == PUGNA_LIBER
-        || a->actus == PUGNA_LAESUS))
+    _vultum_ponere(l, a);
+}
+
+/* sagitta dolium transiens accendit */
+interior vacuum
+_sagittas_accendere (
+    constans HarenaIactus* iactus,
+           HarenaHypogeum* h,
+                    Pugna* pugna,
+   constans HypogeumMores* incolarum)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < MISSILIA_MAXIMA; k++)
     {
-        a->ante_x = l->ad_x;
-        a->ante_z = l->ad_z;
+        constans Missile* v = &iactus->missilia.volantia[k];
+
+        si (   v->adest && v->forma.campi[IACTUS_RECTA] > 0.0f
+            && v->mora <= 0.0f && v->fixa <= 0.0f)
+        {
+            harena_hypogeum_dolia_accendere(h, pugna, incolarum, v->x,
+                v->z, v->forma.campi[IACTUS_CORPUS]);
+        }
     }
 }
 
@@ -257,30 +382,52 @@ harena_iactus_gradi (
 {
     b32 licet  = h->transitus == ZEPHYRUM
         && pugna->exitus == PUGNA_PUGNATUR;
-    i32 modi   = ZEPHYRUM;
+    i32 modi = ZEPHYRUM;
+    i32 arci = ZEPHYRUM;
     i32 k;
 
     per (k = ZEPHYRUM; k < IACTUS_MODI; k++)
     {
         modi |= mores->modi[k] ? IACTUS_VEXILLUM(k) : ZEPHYRUM;
     }
+    per (k = ZEPHYRUM; k < ARCUS_MODI; k++)
+    {
+        arci |= mores->modi_arcus[k] ? IACTUS_VEXILLUM(k) : ZEPHYRUM;
+    }
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
-        iactus_componere(&mores->forma, modi | iactus->modi[k],
-            &iactus->formae[k]);
+        telum_mutare(&iactus->lusores[k].manus,
+            (Telum)iactus->voluntates[k].telum);
+        si (iactus->lusores[k].manus.telum == TELUM_ARCUS)
+        {
+            arcus_componere(&mores->sagitta, arci | iactus->arci[k],
+                &iactus->formae[k]);
+        }
+        alioquin
+        {
+            iactus_componere(&mores->forma, modi | iactus->modi[k],
+                &iactus->formae[k]);
+        }
     }
-    iactus->copia = mores->copia;
+    iactus->copia = mores->manus.copia;
     missilia_eventus_vacare(&iactus->missilia);
     per (k = ZEPHYRUM; k < pugna->athletarum; k++)
     {
+        HarenaIactusLusor* l = &iactus->lusores[k];
+
         _lusorem_gradi(iactus, mores, pugna, k, licet, dt);
+        l->spectat_x  = pugna->athletae[k].ante_x;
+        l->spectat_z  = pugna->athletae[k].ante_z;
+        l->gerit      = pugna->athletae[k].actus != PUGNA_IACET;
     }
     per (; k < PUGNA_ATHLETAE; k++)
     {
         iactus->lusores[k].stat    = FALSUM;
+        iactus->lusores[k].gerit   = FALSUM;
         iactus->lusores[k].viarum  = ZEPHYRUM;
     }
     missilia_gradi(&iactus->missilia, pugna, pugnae, dt);
+    _sagittas_accendere(iactus, h, pugna, incolarum);
     per (k = ZEPHYRUM; k < iactus->missilia.eventuum; k++)
     {
         constans MissiliaEventus* e = &iactus->missilia.eventus[k];
@@ -293,9 +440,10 @@ harena_iactus_gradi (
                 : INCENSIO);
         }
         si (   e->genus == MISSILIA_EVENTUS_RECIPITUR
-            && iactus->lusores[e->lusor].glandes < mores->copia)
+            && iactus->lusores[e->lusor].manus.glandes
+            < mores->manus.copia)
         {
-            iactus->lusores[e->lusor].glandes++;
+            iactus->lusores[e->lusor].manus.glandes++;
         }
     }
     iactus->passus = pugna->passus;

@@ -1,0 +1,309 @@
+/* probatio_ambulator_electio.c - initium ludi: persona eligitur,
+ * creatur, seponitur; servatum vetus figuram semel accipit et cetera
+ * retinet
+ */
+#include "latina.h"
+#include "ambulator_electio.h"
+#include "credo.h"
+#include "delineare_mandata.h"
+#include "eventus.h"
+#include "filum.h"
+#include "harena_fenestra.h"
+#include "personae_ludi.h"
+#include <stdio.h>
+#include <string.h>
+
+hic_manens        character PRIMA[DCC];
+hic_manens AmbulatorElectio E;         /* magna: non in acervo */
+
+interior vacuum
+_locum_parare (
+    CredoContextus* c)
+{
+    sprintf(PRIMA, "%.400s/possessiones.volumen", credo_area(c));
+    memset(&E, ZEPHYRUM, magnitudo(E));
+}
+
+/* servatum quale ante hunc indicem fiebat: sine figura et nomine */
+interior b32
+_vetus_scribere (
+    CredoContextus* c)
+{
+            Possessiones  p;
+     LudusServatusStatus  status;
+    PossessionesServatae* s = possessiones_aperire(PRIMA, c->piscina,
+        &p, &status);
+                     b32 bene;
+
+    si (!s)
+    {
+        redde FALSUM;
+    }
+    p.peculium.nummi                  = CCXXXIV;
+    p.peculium.res[PECULIUM_ASSECLA]  = II;
+    p.peculium.formae[I]              = ASSECLA_FLOS;
+    bene                              = possessiones_servare(s, &p, C);
+    possessiones_claudere(s);
+    redde bene;
+}
+
+interior AmbulatorElectioExitus
+_agere (
+    ElectioActio actio)
+{
+    redde ambulator_electio_agere(&E, actio, M);
+}
+
+interior vacuum
+_sectio_creatio (
+    CredoContextus* c)
+{
+    PossessionesConspectus visum;
+
+    _locum_parare(c);
+    CREDO_GRADUS("sine servatis: creatio statim patet");
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_CREATIO);
+    CREDO_AEQUALIS_I32(ambulator_electio_persona(&E), ZEPHYRUM);
+    CREDO_NIHIL(ambulator_electio_peculium(&E));
+    (vacuum)_agere(ELECTIO_ACTIO_SURSUM);
+    CREDO_AEQUALIS_I32(E.persona, PERSONAE_LUDI - I);
+    (vacuum)_agere(ELECTIO_ACTIO_DEORSUM);
+    (vacuum)_agere(ELECTIO_ACTIO_DEORSUM);
+    CREDO_AEQUALIS_I32(E.persona, I);
+    (vacuum)_agere(ELECTIO_ACTIO_PROXIMA);
+    CREDO_AEQUALIS_I32(E.titulus, I);
+    (vacuum)_agere(ELECTIO_ACTIO_PRIOR);
+    CREDO_AEQUALIS_I32(E.titulus, ZEPHYRUM);
+    CREDO_FALSUM(filum_existit(PRIMA));
+
+    CREDO_GRADUS("creata statim in plagula est");
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
+        == AMBULATOR_ELECTIO_INTRAT);
+    CREDO_VERUM(strcmp(E.via, PRIMA) == ZEPHYRUM);
+    possessiones_inspicere(PRIMA, &visum);
+    CREDO_VERUM(visum.status == LUDUS_SERVATUS_BONUS);
+    CREDO_VERUM(strcmp(visum.p.persona, persona_ludi(I)->titulus)
+        == ZEPHYRUM);
+    CREDO_VERUM(visum.p.titulus[ZEPHYRUM] != '\0');
+
+    CREDO_GRADUS("altera aliud nomen et alium loculum accipit");
+    /* reditus e mundo: viae ex ipso indice */
+    CREDO_VERUM(ambulator_electio_aperire(&E, E.servata.prima, E.via));
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_INDEX);
+    CREDO_VERUM(strcmp(E.servata.prima, PRIMA) == ZEPHYRUM);
+    CREDO_AEQUALIS_I32(E.electa, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(ambulator_electio_persona(&E), I);
+    (vacuum)_agere(ELECTIO_ACTIO_DEORSUM);
+    CREDO_AEQUALIS_I32(ambulator_electio_persona(&E), PERSONAE_LUDI);
+    (vacuum)_agere(ELECTIO_ACTIO_ELIGERE);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_CREATIO);
+    CREDO_AEQUALIS_I32(E.titulus, I);
+    (vacuum)_agere(ELECTIO_ACTIO_REDIRE);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_INDEX);
+    (vacuum)_agere(ELECTIO_ACTIO_ELIGERE);
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
+        == AMBULATOR_ELECTIO_INTRAT);
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    CREDO_AEQUALIS_I32(E.servata.numerus, II);
+    CREDO_VERUM(strcmp(
+        ambulator_electio_titulus(&E.servata.servata[ZEPHYRUM]),
+        ambulator_electio_titulus(&E.servata.servata[I])) != ZEPHYRUM);
+
+    CREDO_GRADUS("electa intrat; Esc in indice exit");
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
+        == AMBULATOR_ELECTIO_INTRAT);
+    CREDO_VERUM(strcmp(E.via, E.servata.servata[E.electa].via)
+        == ZEPHYRUM);
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_REDIRE)
+        == AMBULATOR_ELECTIO_MANET);
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_EXIRE) == AMBULATOR_ELECTIO_EXIT);
+}
+
+interior vacuum
+_sectio_vetus (
+    CredoContextus* c)
+{
+    PossessionesConspectus  visum;
+         constans Peculium* p;
+
+    _locum_parare(c);
+    CREDO_VERUM(_vetus_scribere(c));
+    CREDO_GRADUS("servatum vetus integrum monstratur");
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_INDEX);
+    CREDO_VERUM(strcmp(
+        ambulator_electio_titulus(&E.servata.servata[ZEPHYRUM]),
+        "Adventurer") == ZEPHYRUM);
+    p = ambulator_electio_peculium(&E);
+    CREDO_NON_NIHIL(p);
+    CREDO_AEQUALIS_S32(p->nummi, CCXXXIV);
+    CREDO_AEQUALIS_S32(p->res[PECULIUM_ASSECLA], II);
+
+    CREDO_GRADUS("figura semel quaeritur; reditus nihil scribit");
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
+        == AMBULATOR_ELECTIO_MANET);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_CREATIO);
+    CREDO_VERUM(ambulator_electio_peculium(&E) != NIHIL);
+    (vacuum)_agere(ELECTIO_ACTIO_REDIRE);
+    possessiones_inspicere(PRIMA, &visum);
+    CREDO_VERUM(visum.p.persona[ZEPHYRUM] == '\0');
+
+    CREDO_GRADUS("figura data, cetera manent");
+    (vacuum)_agere(ELECTIO_ACTIO_ELIGERE);
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
+        == AMBULATOR_ELECTIO_INTRAT);
+    possessiones_inspicere(PRIMA, &visum);
+    CREDO_VERUM(strcmp(visum.p.persona, "mushroom") == ZEPHYRUM);
+    CREDO_AEQUALIS_S32(visum.p.peculium.nummi, CCXXXIV);
+    CREDO_AEQUALIS_S32(visum.p.peculium.res[PECULIUM_ASSECLA], II);
+    CREDO_VERUM(visum.p.peculium.formae[I] == ASSECLA_FLOS);
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    CREDO_AEQUALIS_I32(E.servata.numerus, I);
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
+        == AMBULATOR_ELECTIO_INTRAT);
+}
+
+interior vacuum
+_sectio_seponere (
+    CredoContextus* c)
+{
+               character  via[DCCC];
+            Possessiones  p;
+     LudusServatusStatus  status;
+    PossessionesServatae* tentum;
+
+    _locum_parare(c);
+    CREDO_VERUM(_vetus_scribere(c));
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    CREDO_GRADUS("sine assensu nihil fit");
+    (vacuum)_agere(ELECTIO_ACTIO_SEPONERE);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_SEPONENDA);
+    (vacuum)_agere(ELECTIO_ACTIO_SEPONERE);
+    (vacuum)_agere(ELECTIO_ACTIO_DEORSUM);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_SEPONENDA);
+    (vacuum)_agere(ELECTIO_ACTIO_REDIRE);
+    CREDO_VERUM(filum_existit(PRIMA));
+
+    CREDO_GRADUS("ab alio ludo tentum: nec intratur nec seponitur");
+    tentum = possessiones_aperire(PRIMA, c->piscina, &p, &status);
+    CREDO_NON_NIHIL(tentum);
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    CREDO_AEQUALIS_I32(E.servata.numerus, I);
+    CREDO_AEQUALIS_I32(E.electa, I);
+    (vacuum)_agere(ELECTIO_ACTIO_SURSUM);
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
+        == AMBULATOR_ELECTIO_MANET);
+    CREDO_NON_NIHIL(E.monitum);
+    (vacuum)_agere(ELECTIO_ACTIO_SEPONERE);
+    (vacuum)_agere(ELECTIO_ACTIO_ELIGERE);
+    CREDO_NON_NIHIL(E.monitum);
+    possessiones_claudere(tentum);
+    CREDO_VERUM(filum_existit(PRIMA));
+
+    CREDO_GRADUS("assensu datum: plagula iuxta manet");
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    (vacuum)_agere(ELECTIO_ACTIO_SEPONERE);
+    (vacuum)_agere(ELECTIO_ACTIO_ELIGERE);
+    CREDO_AEQUALIS_I32(E.servata.numerus, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(E.electa, ZEPHYRUM);
+    CREDO_FALSUM(filum_existit(PRIMA));
+    sprintf(via, "%s.prior-1", PRIMA);
+    CREDO_VERUM(filum_existit(via));
+}
+
+interior vacuum
+_clavem (
+     Ligamina* l,
+          i32  clavis,
+          b32  premitur)
+{
+    Eventus e;
+
+    memset(&e, ZEPHYRUM, magnitudo(e));
+    e.genus = premitur ? EVENTUS_CLAVIS_DEPRESSUS
+        : EVENTUS_CLAVIS_LIBERATUS;
+    e.datum.clavis.clavis  = (clavis_t)clavis;
+    e.datum.clavis.runa    = (character)clavis;
+    (vacuum)ligamina_eventum_accipere(l, &e);
+}
+
+interior vacuum
+_sectio_claves (
+    CredoContextus* c)
+{
+    Ligamina* l = (Ligamina*)piscina_allocare_ordinatum(c->piscina,
+        magnitudo(*l), VIII);
+         i32 k;
+
+    _locum_parare(c);
+    memset(l, ZEPHYRUM, magnitudo(*l));
+    harena_ligamina_initiare(l);
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+
+    CREDO_GRADUS("ictus unus gradum unum facit, tenta repetitur");
+    _clavem(l, 's', VERUM);
+    (vacuum)ambulator_electio_curare(&E, l, C);
+    CREDO_AEQUALIS_I32(E.persona, I);
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        (vacuum)ambulator_electio_curare(&E, l, C);
+    }
+    CREDO_AEQUALIS_I32(E.persona, I);
+    per (k = ZEPHYRUM; k < XX; k++)
+    {
+        (vacuum)ambulator_electio_curare(&E, l, C);
+    }
+    CREDO_MAIOR_I32(E.persona, I);
+    _clavem(l, 's', FALSUM);
+    (vacuum)ambulator_electio_curare(&E, l, C);
+
+    CREDO_GRADUS("spatium creat et intrat");
+    _clavem(l, ' ', VERUM);
+    CREDO_VERUM(ambulator_electio_curare(&E, l, C)
+        == AMBULATOR_ELECTIO_INTRAT);
+    CREDO_VERUM(filum_existit(PRIMA));
+    CREDO_VERUM(ambulator_electio_curare(&E, l, C)
+        == AMBULATOR_ELECTIO_MANET);
+}
+
+interior vacuum
+_sectio_pictura (
+    CredoContextus* c)
+{
+    TabulaPixelorum* t = tabula_pixelorum_creare_nuda(c->piscina, CCCXX,
+        CLXXX);
+                i32 k;
+
+    _locum_parare(c);
+    CREDO_VERUM(_vetus_scribere(c));
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    /* modi omnes, claves et bullae */
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        tabula_pixelorum_vacare(t, ZEPHYRUM);
+        E.modus          = (AmbulatorElectioModus)(k % III);
+        E.per_moderamen  = k >= III;
+        ambulator_electio_pingere(&E, t, c->piscina);
+        CREDO_VERUM(tabula_pixelorum_obtinere_pixelum(t, 230, 100)
+            != ZEPHYRUM);
+        /* figura ipsa non tegitur */
+        CREDO_VERUM(tabula_pixelorum_obtinere_pixelum(t, 100, 80)
+            == ZEPHYRUM);
+    }
+}
+
+hic_manens constans CredoSectio SECTIONES[] = {
+    { "creatio", _sectio_creatio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "vetus", _sectio_vetus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "seponere", _sectio_seponere, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "claves", _sectio_claves, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "pictura", _sectio_pictura, NIHIL, NIHIL, NIHIL, NIHIL },
+    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
+};
+
+s32
+principale (vacuum)
+{
+    redde credo_suitam_currere("ambulator_electio", SECTIONES);
+}

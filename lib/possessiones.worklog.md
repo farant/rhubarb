@@ -28,3 +28,39 @@
   contents: a player who spent everything must not get the old acorns
   again. A home save with anything of its own is left alone, and so is the
   old file, always.
+
+## 2026-12-29: old and new builds share one save
+
+- The bow first went into the skill line and raised its version (3). Builds
+  without the bow kept such a line word for word but could not use it: the
+  player had no skills there. The skill line is version 2 again, exactly as
+  before, and the bow has a value of its own, `possessiones.arcus`. A value a
+  build does not know stays in the file when that build saves.
+- Rule: a value that exists never changes its format; a new part gets a new
+  value and raises `POSSESSIONES_GRADUS`.
+- `possessiones.gradus` is the highest number that ever wrote the save. A
+  save with a lower number is copied to `*.ante-N` before anything is
+  written; without the copy it is not opened. The same contents are not
+  copied twice, and an older build does not lower the number.
+- Lines of version 3 (written by test builds for a day) are still read and
+  split into two at the next save. A build older than the change cannot read
+  them until then, but keeps them.
+- If the skill line is unreadable the bow's line is left alone too: its
+  points come from the skill line, so it would be cut down.
+- Tried with the real older library (trunk 89aa35587) and the new one taking
+  turns on one practice save: acorn skills, points and acorns came through
+  both ways, and the bow survived the older one's saves.
+
+## 2026-12-29: the melee tree has its own value too
+
+`possessiones.ictus`, one line ("ictus 1 ..."), read after the skill line
+like the bow. The other two lines did not change by a byte. The grade is 3
+because the start menu took 2 on its branch.
+
+## 2026-12-29: joined with the start menu's save (step V)
+
+The start menu (3f220370f) already writes step IV without the melee line. If the
+joined build also said IV, a playtest save at IV would gain the melee line with no
+".ante-N" copy beside it. So the joined build is step V: a save at IV is copied
+once, opens with every melee point free, and keeps name, figure and place.
+Test: section `quarta` in probatio_possessiones.c.

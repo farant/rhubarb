@@ -73,8 +73,8 @@ _trahere (
 {
     StereometriaVector prior[SECTIO_MAXIMA];
     StereometriaVector hic[SECTIO_MAXIMA];
-                   i32 stationum = (i32)(longitudo / STATIO + 0.5f);
-                   f32 statio    = longitudo / (f32)stationum;
+                   i32 stationum  = (i32)(longitudo / STATIO + 0.5f);
+                   f32 statio     = longitudo / (f32)stationum;
                    i32 j;
                    i32 k;
                    f32 tumor = 0.0f;
@@ -90,9 +90,9 @@ _trahere (
         crista  = (sors_f32(&f->sors) * 1.3f - 0.3f) * summa;
         per (j = ZEPHYRUM; j < punctorum; j++)
         {
-            f32 z  = sectio[j].z;
-            f32 y  = sectio[j].y;
-            f32 u  = x;
+            f32 z = sectio[j].z;
+            f32 y = sectio[j].y;
+            f32 u = x;
 
             si (!finis)
             {
@@ -491,10 +491,10 @@ _pontem (
         constans Colores* c,
     constans PartisForma* forma)
 {
-    PartesColor funis = partes_color(f, 190.0f, 164.0f, 116.0f, 0.1f);
-            f32 l     = (f32)forma->longitudo * PARTES_QUARTA;
-            f32 b     = (f32)forma->latitudo * PARTES_QUARTA;
-            i32 n     = (i32)(l / 0.4f + 0.5f);
+    PartesColor funis  = partes_color(f, 190.0f, 164.0f, 116.0f, 0.1f);
+            f32 l      = (f32)forma->longitudo * PARTES_QUARTA;
+            f32 b      = (f32)forma->latitudo * PARTES_QUARTA;
+            i32 n      = (i32)(l / 0.4f + 0.5f);
             i32 k;
 
     per (k = ZEPHYRUM; k < n; k++)
@@ -600,8 +600,8 @@ _fungos (
     PartesColor pileus = forma->varietas % II ? partes_color(f, 128.0f,
         74.0f, 150.0f, 0.08f) : partes_color(f, 42.0f, 122.0f, 132.0f,
         0.08f);
-            s32 lux = partes_lucem(f, 126.0f, 240.0f, 214.0f);
-            i32 n   = III + sors_intra(&f->sors, III);
+            s32 lux  = partes_lucem(f, 126.0f, 240.0f, 214.0f);
+            i32 n    = III + sors_intra(&f->sors, III);
             i32 k;
 
     per (k = ZEPHYRUM; k < n; k++)

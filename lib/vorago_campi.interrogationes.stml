@@ -1,0 +1,11 @@
+<interrogationes unitas="vorago_campi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>which levels does the hole game have, and where are their files?
+    <responsum symbolum="vorago_campi_titulus">vorago_campi_titulus(k) names them in the order of play. The
+      files are campi/vorago/NAME.stml; tools/vorago_campos_infigere.sh
+      writes them into lib/vorago_campi.c, so the program needs no files
+      when it runs.</responsum>
+  </interrogatio>
+
+</interrogationes>

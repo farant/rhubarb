@@ -1,0 +1,19 @@
+<interrogationes unitas="harena_vorago_voces">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do the creatures on a hole floor get their speech bubbles?
+    <responsum symbolum="harena_voces_gradi" via="lib/harena_vorago_voces.c">harena_voces_gradi watches each step what happened
+      (seen, grown, something swallowed, running, falling) and picks a
+      line from the table of the speaker: sporelings speak, slimes
+      think, the golem shouts. harena_descensus_voces_scribere draws
+      them over the heads.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a new line for a creature to say?
+    <responsum via="lib/harena_vorago_voces.c">Put it into SPORAE, LIMACES or GIGANTIS in the row of
+      its cause (at most SENTENTIAE per row, at most 16 letters per
+      line, '|' starts a new line). What sporelings say about one kind
+      of thing stands in _de_re.</responsum>
+  </interrogatio>
+</interrogationes>

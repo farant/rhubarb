@@ -36,6 +36,17 @@ bibliothecae_creare (
     constans character* radix,
                 chorda* causa_out);
 
+/* VARIANS ONERIS (M6 2b.1): quae corpora onerentur - "posix"
+ * (x_posix.c) aut "windows" (x_windows.c). Ordinaria = hospes
+ * aedificationis (Windows: "windows"; alibi "posix"), eadem electio
+ * quam aedificatio nativa hospitis facit. Titulus alius recusatur
+ * (FALSUM, varians manet). Probationes hac varientem FIGUNT ut in
+ * omni hospite idem iudicent. */
+b32
+bibliothecae_variantem_ponere (
+          Bibliothecae* b,
+    constans character* varians);
+
 /* textus = C cuius lineae #include bibliothecas declarant (turnus,
  * directivae scripti, "#include \"x.h\"\n" synthetica). Reddit Xar
  * de chorda: viae radici relativae ("lib/chorda.c"), ordine

@@ -10,7 +10,7 @@
       harena_vorago_dimittere.</responsum>
   </interrogatio>
 
-  <interrogatio genus="quando">
+  <interrogatio genus="quid">
     <quaestio! (>which dungeon floors are hole floors?
     <responsum symbolum="harena_vorago_solum_est" via="lib/harena_vorago.c">Floor 4 and then every so many floors
       (setting harena.vorago.per), but never a floor with the golem

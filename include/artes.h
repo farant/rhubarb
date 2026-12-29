@@ -1,5 +1,5 @@
-/* artes.h - ARTES glandis: arbor cuius nodos lusor punctis emit, series
- * servatae cum titulis, liber concursuum inventorum
+/* artes.h - ARTES glandis et arcus: arbores quarum nodos lusor punctis
+ * emit, series servatae cum titulis, liber concursuum inventorum
  *
  * Regulae solae: neque pictura neque locus neque lima. Structura Artes
  * sine indicibus est: tuto copiatur, ergo una ex rebus personae est
@@ -9,9 +9,17 @@
  * iactus est (iactus.h) idemque numerus. Nodus superior inferiorem
  * eiusdem rami poscit. Omnia gratis redduntur, quandocumque.
  *
+ * ARBOR ALTERA. Arcus (arcus.h) arborem suam habet, eiusdem formae.
+ * Quidquid 'lusor' vocatur arborem elegit: numerus lusoris glandis eius
+ * est, ARTES_ARCUS(lusor) arcus. Puncta non dividuntur: quisque lusor
+ * in quaque arbore omnia impendit, ergo qui arcum temptat nihil
+ * glandis amittit. Tertia, ARTES_ICTUS(lusor), ictuum comminus est
+ * (ictus.h).
+ *
  * SERVATAE. Series nodorum cum titulo ex verbis duobus, ut sine
  * clavibus (moderamine solo) nominari possit. Titulus primus ex nodis
- * ipsis fit.
+ * ipsis fit. Arbores lusoris omnes tenet; quae vacua servata est
+ * revocando non tangitur.
  *
  * LIBER. Concursus quos lusor invenit; ceteri indicium solum dant.
  *
@@ -27,11 +35,17 @@
 /* <aedilis corpus="lib/artes.c"/> */
 
 #include "latina.h"
+#include "arcus.h"
 #include "iactus.h"
+#include "ictus.h"
+#include "telum.h"
 
 #define ARTES_ORDINES    III
 #define ARTES_NODI       XXI
 #define ARTES_LUSORES    II
+#define ARTES_ARBORES    VI         /* per lusorem tres */
+#define ARTES_ARCUS(lusor)  ((lusor) + ARTES_LUSORES)
+#define ARTES_ICTUS(lusor)  ((lusor) + II * ARTES_LUSORES)
 #define ARTES_PUNCTA     I          /* initio; vide artes_praemium.h */
 #define ARTES_PUNCTA_SUMMA  XXVIII  /* arbor tota */
 #define ARTES_SERVATAE   VIII
@@ -40,7 +54,10 @@
 #define ARTES_LINEA_MAXIMA     CCLVI
 
 nomen structura {
-    i32 nodi;                       /* vexilla; 0: sedes vacua */
+    i32 nodi;                       /* vexilla; omnia 0: sedes
+                                     * vacua */
+    i32 arci;
+    i32 ictus;
     i32 primum;                     /* verba tituli */
     i32 alterum;
 } ArtesServata;
@@ -48,9 +65,10 @@ nomen structura {
 nomen structura {
              s32 initium;           /* puncta gratis data */
              s32 merita;            /* puncta parta: victoriis */
-             i32 nodi[ARTES_LUSORES];
+             i32 nodi[ARTES_ARBORES];
     ArtesServata servatae[ARTES_SERVATAE];
              i32 inventa;           /* vexilla ArtesConcursus */
+             i32 tela[ARTES_LUSORES];   /* Telum (telum.h) in manu */
 } Artes;
 
 nomen enumeratio {
@@ -148,13 +166,25 @@ artes_ponere (
       i32  lusor,
       i32  nodi);
 
-/* arbor lusoris in sedem; vacua sedem vacat. Titulus sedis occupatae
+/* telum proximum, aut  prius, lusori in manum */
+vacuum
+artes_telum_mutare (
+    Artes* a,
+      i32  lusor,
+      b32  retro);
+
+/* arbores lusoris in sedem; vacuae sedem vacant. Titulus sedis occupatae
  * manet */
 vacuum
 artes_servare (
     Artes* a,
       i32  lusor,
       i32  sedes);
+
+/* sedes aliquid tenet? */
+b32
+artes_servata_plena (
+    constans ArtesServata* s);
 
 /* FALSUM: sedes vacua */
 b32
@@ -204,7 +234,8 @@ constans character*
 artes_concursus_indicium (
     ArtesConcursus concursus);
 
-/* linea una sine fine lineae; ARTES_LINEA_MAXIMA capit */
+/* linea una sine fine lineae; ARTES_LINEA_MAXIMA capit. Arcum NON tenet:
+ * aedificationes quae arcum nesciunt lineam eandem legunt */
 vacuum
 artes_scribere (
     constans Artes* a,
@@ -213,6 +244,31 @@ artes_scribere (
 /* linea prava aut versionis alienae: FALSUM, @a intacta */
 b32
 artes_legere (
+                 Artes* a,
+    constans character* linea);
+
+/* linea altera: arbores arcus, arcus in servatis, tela in manu */
+vacuum
+artes_arcum_scribere (
+    constans Artes* a,
+         character* linea);
+
+/* POST artes_legere, quae arbores arcus vacuat et puncta ponit. Linea
+ * prava aut versionis alienae: FALSUM, @a intacta */
+b32
+artes_arcum_legere (
+                 Artes* a,
+    constans character* linea);
+
+/* linea tertia: arbores ictuum, ictus in servatis. Eadem lege ac linea
+ * arcus: POST artes_legere */
+vacuum
+artes_ictus_scribere (
+    constans Artes* a,
+         character* linea);
+
+b32
+artes_ictus_legere (
                  Artes* a,
     constans character* linea);
 

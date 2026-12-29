@@ -66,6 +66,11 @@ hic_manens constans ConstitutioMos MORES[] = {
       offsetof(HarenaMores, candor),
       NIHIL, NIHIL, NIHIL,
       "Flash white when hit" },
+    { "harena.elastica", CONSTITUTIO_FRACTUS,
+      offsetof(HarenaMores, elastica),
+      "0", "2", "0.1",
+      "How much a figure stretches when it jumps and squashes when it"
+      " lands" },
     { "harena.admonitio", CONSTITUTIO_VERITAS,
       offsetof(HarenaMores, admonitio),
       NIHIL, NIHIL, NIHIL,
@@ -81,7 +86,27 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "harena.vorago.per", CONSTITUTIO_NUMERUS,
       offsetof(HarenaMores, vorago_per),
       "0", "9", "1",
-      "Dungeon: one hole floor in this many, from floor 4 (0: none)" }
+      "Dungeon: one hole floor in this many, from floor 4 (0: none)" },
+    { "harena.bellum.per", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMores, bellum_per),
+      "0", "9", "1",
+      "Dungeon: one war floor in this many, from floor 7 (0: none)" },
+    { "harena.circus.per", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMores, circus_per),
+      "0", "9", "1",
+      "Dungeon: one kart race in this many side-scrollers (0: none)" },
+    { "harena.machinae", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMores, machinae),
+      "0", "100", "5",
+      "Dungeon: percent of doors, lifts and mills (0: no machines)" },
+    { "harena.musica", CONSTITUTIO_FRACTUS,
+      offsetof(HarenaMores, musica),
+      "0", "1", "0.05",
+      "Dungeon: volume of the music (0: none)" },
+    { "harena.carrus.illisus", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMores, carri_illisus),
+      "1", "3", "1",
+      "Minecart landing sound: 1 soft wood, 2 wood and wheels, 3 with iron ring" }
 };
 
 HarenaMores
@@ -99,10 +124,16 @@ harena_mores_ordinarii (vacuum)
     m.spora_altitudo    = 1.1f;
     m.vestigium         = VERUM;
     m.candor            = VERUM;
+    m.elastica          = 1.0f;
     m.admonitio         = VERUM;
     m.saltus_per        = III;
     m.carrus_per        = II;
     m.vorago_per        = VI;
+    m.bellum_per        = VI;
+    m.circus_per        = II;
+    m.machinae          = LX;
+    m.musica            = 0.7f;
+    m.carri_illisus     = I;
     per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
     {
         m.portata[k] = persona_ludi(k)->portata;

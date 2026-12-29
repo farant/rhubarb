@@ -35,11 +35,15 @@
 
 #define HARENA_DOLIA_MAXIMA    36       /* in solo toto */
 #define HARENA_DOLIA_CAPSAE    192
+/* quot corpora et articulos hospes (harena_machinae.h) addere possit */
+#define HARENA_DOLIA_HOSPITES  80
+#define HARENA_DOLIA_ARTICULI  60
 #define HARENA_DOLII_DIMIDIUM  0.5f     /* latus et altitudo: I */
 
 nomen enumeratio {
     HARENA_DOLIUM_STAT = ZEPHYRUM,
     HARENA_DOLIUM_ARDET,
+    HARENA_DOLIUM_CADIT,          /* in fauces: harena_fauces.h */
     HARENA_DOLIUM_ABEST
 } HarenaDoliiStatus;
 
@@ -79,11 +83,49 @@ harena_dolia_struere (
               HarenaDolium* series,
                        i32  numerus);
 
+/* HOSPES: res aliae in eodem mundo, ut muri semel stent, vis dolii eas
+ * quoque pellat. Ad summum HARENA_DOLIA_HOSPITES corpora,
+ * HARENA_DOLIA_ARTICULI articuli */
+CorporaMundus*
+harena_dolia_mundus (
+    HarenaDolia* dolia);
+
+/* quotiens solum structum sit: corpora hospitis tum abierunt */
+i32
+harena_dolia_structa (
+    constans HarenaDolia* dolia);
+
+/* mundus gradu proximo currere debet */
+vacuum
+harena_dolia_agitare (
+    HarenaDolia* dolia);
+
 /* porta aperta, rudera sublata */
 vacuum
 harena_dolia_capsam_tollere (
     HarenaDolia* dolia,
             i32  capsa);
+
+/* forma dolii, ut mundus alius eam habeat */
+constans CorporaConvexum*
+harena_dolia_solidum (
+    constans HarenaDolia* dolia);
+
+/* corpus dolii in mundum alium transit; status CADIT, situs manet */
+vacuum
+harena_dolia_demittere (
+     HarenaDolia* dolia,
+    HarenaDolium* series,
+             i32  index);
+
+/* redit in @situs, stans; capsa sequitur */
+b32
+harena_dolia_reponere (
+              HarenaDolia* dolia,
+             HarenaDolium* series,
+                      i32  index,
+            CollisioCapsa* capsae,
+    constans CorporaSitus* situs);
 
 /* Gradus unus: corpora mota, mora, explosiones, catena. Status in
  * @series scribitur, capsae doliorum motorum sequuntur. Pugna legitur

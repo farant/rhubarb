@@ -282,10 +282,111 @@ _sectio_moles (
     piscina_destruere(piscina);
 }
 
+
+    /* ==================================================
+     * APERTURA: via ostii per molem
+     * ================================================== */
+
+/* triangula quorum medium altius quam @intus in apertura iacet, et
+ * quae longe extra eam (octo unitates) */
+interior vacuum
+_numerare (
+    constans TerrenumMolesReticulum* moles,
+          constans TerrenumApertura* a,
+                                i32* intra,
+                                i32* extra)
+{
+    i32 k;
+
+    *intra = ZEPHYRUM;
+    *extra = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < moles->triangula; k++)
+    {
+        constans StereometriaVector* t = moles->anguli + k * III;
+                                f32  d = terrenum_aperturae_altitudo(a,
+                                    (t[ZEPHYRUM].x + t[I].x + t[II].x)
+                                        / 3.0f,
+                                    (t[ZEPHYRUM].z + t[I].z + t[II].z)
+                                        / 3.0f);
+
+        *intra += d > 0.4f;
+        *extra += d < -8.0f;
+    }
+}
+
+interior vacuum
+_sectio_apertura (
+    CredoContextus* c)
+{
+                   Piscina* piscina = piscina_generare_dynamicum(
+                       "probatio_terrenum_moles", MXXIV * MXXIV);
+             TerrenumRegio regio = ambulator_regio(VII,
+                 TERRENUM_PLAGA_PINETUM);
+        TerrenumMolesForma forma = terrenum_moles_forma_ordinaria();
+    TerrenumMolesReticulum moles;
+    TerrenumMolesReticulum secta;
+          TerrenumApertura a;
+                       f32 x0         = 0.0f;
+                       f32 z0         = 0.0f;
+                       f32 eminentia  = 0.0f;
+                       i32 intra;
+                       i32 extra;
+                       i32 intra_secta;
+                       i32 extra_secta;
+                       i32 k;
+
+    (vacuum)c;
+    CREDO_NECESSE (_tesseram_rupis_invenire(&regio, &x0, &z0));
+    CREDO_NECESSE (terrenum_molem_struere(&regio, x0, z0, 32.0f, NIHIL,
+        piscina, &moles));
+    /* via per petram quae maxime supra solum suum eminet */
+    memset(&a, ZEPHYRUM, magnitudo(a));
+    a.foras_x    = 1.0f;
+    a.retro      = 3.0f;
+    a.longitudo  = 3.0f;
+    a.dimidium   = 2.0f;
+    per (k = ZEPHYRUM; k < moles.triangula; k++)
+    {
+        constans StereometriaVector* t = moles.anguli + k * III;
+                                f32  e = t->y
+                                    - terrenum_altitudo(&regio, t->x,
+                                        t->z);
+
+        si (e > eminentia)
+        {
+            eminentia  = e;
+            a.x        = t->x;
+            a.z        = t->z;
+        }
+    }
+    CREDO_VERUM (eminentia > 2.0f);
+    _numerare(&moles, &a, &intra, &extra);
+    CREDO_VERUM (intra > X);
+    CREDO_VERUM (extra > C);
+
+    forma.aperturae    = &a;
+    forma.aperturarum  = I;
+    CREDO_NECESSE (terrenum_molem_struere(&regio, x0, z0, 32.0f, &forma,
+        piscina, &secta));
+    _numerare(&secta, &a, &intra_secta, &extra_secta);
+    /* via vacua, petra longinqua eadem */
+    CREDO_AEQUALIS_I32 (intra_secta, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (extra_secta, extra);
+    CREDO_VERUM (secta.triangula > C);
+
+    /* numerus 0: tabula non legitur */
+    forma.aperturarum = ZEPHYRUM;
+    CREDO_NECESSE (terrenum_molem_struere(&regio, x0, z0, 32.0f, &forma,
+        piscina, &secta));
+    CREDO_AEQUALIS_I32 (secta.triangula, moles.triangula);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "recusationes", _sectio_recusationes, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "molem", _sectio_moles, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "aperturam", _sectio_apertura, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

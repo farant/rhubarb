@@ -9,13 +9,30 @@
 #include <stdio.h>
 #include <string.h>
 
-#define VIA_PORTUS  "build/rogationes_proba/portus.txt"
 #define CONATUS     200000
 
 nomen structura {
     i32 rogata;
     i32 iussa;
 } Ludus;
+
+/* via sub area sectionis (credo_area), non in build/ arboris: fabrica
+ * scripturam extra aream membri recusat ('scripsit extra vestigium') */
+interior constans character*
+_portus_via (
+    CredoContextus* c)
+{
+    constans character* area = credo_area(c);
+                chorda  via;
+
+    si (area == NIHIL)
+    {
+        area = "build";
+    }
+    via = chorda_concatenare(chorda_ex_literis(area, c->piscina),
+        chorda_ex_literis("/portus.txt", c->piscina), c->piscina);
+    redde chorda_ut_cstr(via, c->piscina);
+}
 
 interior vacuum
 _locus (
@@ -167,7 +184,7 @@ _sectio_portus (
 
     CREDO_GRADUS("portus verus: linea missa, responsum datum");
     f = _forma(&ludus);
-    CREDO_AEQUALIS_S32(rogationes_aperire(&r, &f, VIA_PORTUS),
+    CREDO_AEQUALIS_S32(rogationes_aperire(&r, &f, _portus_via(c)),
         ZEPHYRUM);
     CREDO_NECESSE(r.auscultator);
     res = tcp_connectere("127.0.0.1", auscultator_portus(r.auscultator),
@@ -196,14 +213,14 @@ _sectio_portus (
     tcp_claudere(res.connexio);
 
     CREDO_GRADUS("alter portum tenentem non obruit");
-    CREDO_VERUM(rogationes_aperire(&altera, &f, VIA_PORTUS)
+    CREDO_VERUM(rogationes_aperire(&altera, &f, _portus_via(c))
         != ZEPHYRUM);
     CREDO_NIHIL(altera.auscultator);
     rogationes_claudere(&altera);
-    CREDO_VERUM(filum_existit(VIA_PORTUS));
+    CREDO_VERUM(filum_existit(_portus_via(c)));
     rogationes_claudere(&r);
     CREDO_NIHIL(r.auscultator);
-    CREDO_FALSUM(filum_existit(VIA_PORTUS));
+    CREDO_FALSUM(filum_existit(_portus_via(c)));
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

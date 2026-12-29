@@ -22,6 +22,7 @@
 /* <aedilis corpus="lib/antrum.c"/> */
 
 #include "latina.h"
+#include "sors.h"
 #include "terrenum.h"
 
 #define ANTRUM_CELLA       160.0f
@@ -53,6 +54,18 @@ nomen structura {
                                         * temptent */
     AntrumCella cellae[ANTRA_VICINA];
 } Antra;
+
+/* cella una per partes quaesita, ne quadrum moretur */
+nomen structura {
+      Sors sors;
+       s32 cella_x;
+       s32 cella_z;
+       i32 tentata;    /* puncta iam examinata */
+       f32 optimum;
+       b32 finita;
+       b32 patet;      /* valet cum finita est */
+    Antrum os;
+} AntrumQuaestio;
 
 vacuum
 antra_incipere (
@@ -90,6 +103,23 @@ antrum_cellae (
                        s32  cella_z,
                     Antrum* os);
 
+/* eadem ac antrum_cellae, sed per gradus: ad summum @puncta puncta, et
+ * post quodque aptum (cuius vicini quaeruntur) gradus finitur */
+vacuum
+antrum_quaestionem_incipere (
+    AntrumQuaestio* q,
+               i64  semen,
+               f32  pars,
+               s32  cella_x,
+               s32  cella_z);
+
+/* VERUM: finita */
+b32
+antrum_quaestionem_gradui (
+           AntrumQuaestio* q,
+    constans TerrenumRegio* regio,
+                       i32  puncta);
+
 /* quantum locus ori conveniat, tergo versus (-foras); 0: non aptus */
 f32
 antrum_locus_aptus (
@@ -98,5 +128,11 @@ antrum_locus_aptus (
                        f32  z,
                        f32  foras_x,
                        f32  foras_z);
+
+/* via libera ab ore foras, quam rupes vestitae vacuam servant */
+vacuum
+antrum_apertura (
+      constans Antrum* os,
+     TerrenumApertura* apertura);
 
 #endif /* ANTRUM_H */

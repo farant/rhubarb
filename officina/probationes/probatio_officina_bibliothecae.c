@@ -40,9 +40,18 @@ _resolutor (
 {
     chorda causa;
 
+    Bibliothecae* b;
+
     causa.datum    = NIHIL;
     causa.mensura  = ZEPHYRUM;
-    redde bibliothecae_creare(piscina, _radix(), &causa);
+    b              = bibliothecae_creare(piscina, _radix(), &causa);
+    /* varians FIXA: sectiones hae in omni hospite idem iudicant
+     * (ordinaria hospitis est - in Windows "windows", M6 2b.1) */
+    si (b != NIHIL)
+    {
+        (vacuum)bibliothecae_variantem_ponere(b, "posix");
+    }
+    redde b;
 }
 
 interior Xar*
@@ -153,6 +162,37 @@ _sectio_varians (
     CREDO_NON_NIHIL(viae);
     CREDO_VERUM(_continet(viae, "lib/fenestra_tempus_posix.c"));
     CREDO_FALSUM(_continet(viae, "lib/fenestra_tempus_macos.c"));
+}
+
+/* varians "windows" (M6 2b.1), in omni hospite iudicata: corpora
+ * x_windows.c onerantur, x_posix.c non; fenestra.h, quod sub posix
+ * ut solum macOS recusatur, sub windows corpus suum habet; titulus
+ * ignotus recusatur et varians manet */
+interior vacuum
+_sectio_varians_windows (
+    CredoContextus* c)
+{
+          Bibliothecae* b;
+                chorda  causa;
+                   Xar* viae;
+
+    b = _resolutor(c->piscina);
+    CREDO_NECESSE(b != NIHIL);
+    CREDO_VERUM(bibliothecae_variantem_ponere(b, "windows"));
+    viae = _ex_textu(b, c->piscina, "#include \"fenestra_tempus.h\"\n",
+        &causa);
+    CREDO_NON_NIHIL(viae);
+    CREDO_VERUM(_continet(viae, "lib/fenestra_tempus_windows.c"));
+    CREDO_FALSUM(_continet(viae, "lib/fenestra_tempus_posix.c"));
+    CREDO_FALSUM(_continet(viae, "lib/fenestra_tempus_macos.c"));
+    viae = _ex_textu(b, c->piscina, "#include \"fenestra.h\"\n",
+        &causa);
+    CREDO_NON_NIHIL(viae);
+    CREDO_VERUM(_continet(viae, "lib/fenestra_windows.c"));
+    CREDO_FALSUM(bibliothecae_variantem_ponere(b, "amiga"));
+    viae = _ex_textu(b, c->piscina, "#include \"fenestra_tempus.h\"\n",
+        &causa);
+    CREDO_VERUM(_continet(viae, "lib/fenestra_tempus_windows.c"));
 }
 
 interior vacuum
@@ -268,11 +308,11 @@ interior vacuum
 _sectio_mundus (
     CredoContextus* c)
 {
-    Bibliothecae* b;
+     Bibliothecae* b;
            chorda  causa;
               Xar* viae;
-              Xar* omissa = NIHIL;
-              Xar* praeterita = NIHIL;
+              Xar* omissa      = NIHIL;
+              Xar* praeterita  = NIHIL;
               i32  k;
               b32  fenestra_omissa = FALSUM;
 
@@ -473,6 +513,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "via", _sectio_via, NIHIL, NIHIL, NIHIL, NIHIL },
     { "corpus", _sectio_corpus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "varians posix", _sectio_varians, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "varians windows", _sectio_varians_windows, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { "macOS recusatur", _sectio_macos, NIHIL, NIHIL, NIHIL, NIHIL },
     { "magnitudo recusatur", _sectio_magnitudo, NIHIL, NIHIL, NIHIL,
         NIHIL },

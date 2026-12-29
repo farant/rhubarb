@@ -1,6 +1,7 @@
 /* harena_hypogeum_pictura.c - vide harena_hypogeum_pictura.h */
 
 #include "harena_hypogeum_pictura.h"
+#include "fauces_pictura.h"
 #include "partes_hypogei.h"
 #include "sors.h"
 #include "statua_structor.h"
@@ -12,7 +13,7 @@
 #define OCULI_GYRUS       45.0f     /* idem ac harena_pictura.c */
 #define SOLA_VARIA        III
 #define MURI_VARII        III
-#define PALLIA            VI        /* themata, colore bis */
+#define PALLIA            HARENA_HYPOGEUM_PALLIA
 #define MURI_ALTITUDO     1.5f
 #define MURI_IMUM         (-1.0f)   /* infra tesseras */
 #define DEMISSIO          1.15f     /* murus propinquus: 0.35 manet */
@@ -23,7 +24,7 @@
 #define SOLI_IMUM         (-10)     /* quartae */
 #define PULPITI_IMUM      (-18)     /* quartae: HIATUS_IMUM */
 #define MOLIS_VISAE       5         /* quartae: humilior quam capsa */
-#define THEMATA           III       /* cella, cisterna, caverna */
+#define THEMATA           HARENA_HYPOGEUM_THEMATA
 #define ORNATUS_VARII     VIII      /* ad muros, sine corpore */
 #define PORTAE_LAPSUS     1.9f
 #define PORTAE_TEMPUS     0.7f
@@ -176,19 +177,6 @@ _thema (
     redde pallium % THEMATA;
 }
 
-/* themata per sola quae DESUPER videntur vertuntur: e ternis solis
- * secundum a latere luditur (harena_descensus) et numerum non mutat.
- * Ergo I cella, III cisterna, IV caverna, VI cella ... */
-interior i32
-_pallium (
-    constans HarenaHypogeum* h)
-{
-    i32 index = h->solum.profunditas > ZEPHYRUM
-        ? (i32)(h->solum.profunditas - I) : ZEPHYRUM;
-
-    redde (index / III * II + (index % III ? I : ZEPHYRUM)) % PALLIA;
-}
-
 interior b32
 _aquosum (
     i32 pallium)
@@ -209,15 +197,23 @@ _ex_partibus (
                       i32  varietas,
                     Forma* forma)
 {
-    PartisForma f = partes_hypogei_forma(genus);
+    PartisForma  f = partes_hypogei_forma(genus);
+         Statua* statua;
 
     f.longitudo  = longitudo;
     f.latitudo   = latitudo;
     f.imum       = imum;
     f.summum     = summum;
     f.varietas   = varietas;
-    redde _formare(p->piscina, partes_hypogei_struere(p->piscina,
-        THEMA_PARTIUM[thema], &f), forma);
+    statua       = partes_hypogei_struere(p->piscina,
+        THEMA_PARTIUM[thema], &f);
+    si (statua && (genus == PARS_SOLUM || genus == PARS_AQUA))
+    {
+        /* lusor qui foramen est (harena_fauces.h): puteus et per
+         * aquam infra solum patet */
+        fauces_solum_aperire(statua);
+    }
+    redde _formare(p->piscina, statua, forma);
 }
 
 /* materia quae ipsa lucet: post finem ponitur */
@@ -824,7 +820,7 @@ _partes_parare (
   constans HarenaHypogeum* h)
 {
     HypogeumPars partes[HYPOGEUM_PARTES_MAXIMAE];
-             i32 pallium = _pallium(h);
+             i32 pallium = harena_hypogeum_pallium(h);
              s32 numerus;
              s32 j;
              s32 k;
@@ -1034,13 +1030,6 @@ harena_hypogeum_picturam_gradui (
     }
 }
 
-b32
-harena_hypogeum_aquosum (
-    constans HarenaHypogeum* h)
-{
-    redde _aquosum(_pallium(h));
-}
-
 vacuum
 harena_hypogeum_anulos_ponere (
     HarenaHypogeumPictura* p,
@@ -1091,7 +1080,7 @@ _muros_locare (
                         i32  k;
                         i32  thema;
 
-    thema = _thema(_pallium(h));
+    thema = _thema(harena_hypogeum_pallium(h));
     memset(anguli, ZEPHYRUM, magnitudo(anguli));
     memset(demissio, ZEPHYRUM, magnitudo(demissio));
     per (k = ZEPHYRUM; k < HARENA_HYPOGEUM_MURI; k++)
@@ -1504,13 +1493,13 @@ harena_hypogeum_locare (
         redde;
     }
     _locare(index, &p->fundus, 0.0f, 0.0f, 0.0f, 0.0f);
-    si (_aquosum(_pallium(h)))
+    si (_aquosum(harena_hypogeum_pallium(h)))
     {
         _lacum_locare(p, index, mundi);
     }
     per (k = ZEPHYRUM; k < h->solum.cubiculorum; k++)
     {
-        i32 pallium = _pallium(h);
+        i32 pallium = harena_hypogeum_pallium(h);
 
         si (!harena_hypogeum_patet(h, k))
         {

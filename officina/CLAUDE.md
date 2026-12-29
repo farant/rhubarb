@@ -188,9 +188,9 @@ When narrowing scope: name the deferred use case and the path back.
 - THREE HOSTS (M6 stages 1 and 2, 2026-12): the interpreter runs on
   macOS arm64, Linux x86-64 (Ubuntu 24.04 in WSL2) and native
   Windows 11 x64 (built with `cl`). The native backend is arm64
-  only. On Windows only SCRIPTS are interpreted - programs against
-  the Microsoft C runtime; house libraries are not loaded there
-  yet, so `cursor`'s sweep and gate are refused by name. Code is
+  only. On Windows scripts and house suites are interpreted (M6
+  2b); the POSIX `cursor` does not run there, its sweep has a
+  Windows form (below, M6 2b.5) and there is no gate. Code is
   written and committed on the Mac and only RUN on the other two
   (a commit made on Windows skips the house gates).
   What is per host, and where:
@@ -243,9 +243,10 @@ When narrowing scope: name the deferred use case and the path back.
   - Windows tools (M6 II.7a): `interpretare -cursus <via>...` runs each
     program as a child of itself with the time limit in the parent
     (officina/instrumenta/proles_custodita.h); same code on every
-    host. On Windows that is the cursor: `officina/cursor.sh -plagula
-    <via>` hands over to cursor_windows.sh; the full sweep and -porta
-    are refused by name. Build there: `officina/windows_struere.sh`.
+    host. On Windows that is the cursor: `officina/cursor.sh` hands
+    over to cursor_windows.sh (`-plagula <via>` = named programs; the
+    gate `-porta` is refused by name). Build there:
+    `officina/windows_struere.sh`.
     Suite there: `officina/probationes_windows.sh` (omitted suites
     printed with their cause and counted). Test:
     probatio_officina_proles (all hosts).
@@ -279,6 +280,72 @@ When narrowing scope: name the deferred use case and the path back.
   - credo tag `nativum` on a section = needs a native backend on
     this host; off arm64 the runner omits it and COUNTS it
     (`N praeteritae, M fractae, K omissae`).
+  - house libraries under `-cursus` (M6 2b.1): the child loads the
+    closure of the program's own quoted includes (bibliothecae, the
+    host's variant: `_windows.c` on Windows, `_posix.c` elsewhere;
+    `bibliothecae_variantem_ponere` pins one for a test). A closure
+    that cannot load = `ONUS RECUSATUM (<causa>)`. `-plagulae a,b`
+    still names lib/ files by hand and skips the resolver. On
+    Windows the libraries with no system call run (piscina, chorda)
+    and, since M6 2b.3, filum, via, iter_directoria and lectiones
+    from their own Windows bodies; any other Win32 call is a trap by
+    name until its built-in exists (plan
+    project-specs/officina-m6-plan-2b.md). House TESTS run there
+    since M6 2b.4: `-cursus` sets `CREDO_ISOLATIO=intra` on Windows
+    (credo without its guardian; the guarded child is the isolation).
+    A stop at `CreateFileMappingA` means that variable is missing,
+    not that a built-in is (`CreateProcessA` is a built-in since M6
+    2b.6). Two tests need the
+    guardian and fail by name without it (probatio_credo_processus,
+    probatio_memoria_custodita).
+  - THE SWEEP ON WINDOWS (M6 2b.5), a measurement, not a gate:
+    1. `./tools/windows/probationes.sh` (native exes, ~28 min; every
+       run wipes the last, officina's suite runner too),
+    2. `bash officina/cursor.sh -captare` (native stdout, twice each,
+       120 s limit; into officina/build/nativa_windows/),
+    3. `bash officina/cursor.sh` (all root suites interpreted, 8 at a
+       time, 60 s limit; `-mora n`, `-index <file>` for a part).
+    officina/tabula_cursus.sh writes officina/build/cursus_windows/
+    tabula.txt (class, comparison, native status, cause per suite)
+    and causae.txt (first causes, most frequent first). Steps 1 and 2
+    again after the tree changes.
+    THE LIST: `bash officina/cursor.sh -transitus` runs the 233 suites
+    of fixa/cursor_transitus_windows.txt (~5 min), names each one that
+    no longer passes equal to native (`REGRESSA`) and exits 1. Run it
+    after a change that can touch Windows; by hand, not a house gate.
+    For a full sweep keep the machine quiet: load turns
+    slow suites into TEMPUS. Test: probatio_officina_tabula_cursus.
+  - `windows.h` on Windows (M6 2b.2): the lexicon declares the PART
+    of `windows.h`, `psapi.h` and `sys/locking.h` that the core
+    libraries' Windows bodies use (sections in
+    silva/fontes/systema_posix_windows.h; every row certified by
+    `./officina/auspex_posix.sh -textus <file>` on the Alienware;
+    values come from a `cl`-built program, never from documentation).
+    A new Windows name: add it there, add its row or its name to the
+    script's table, certify, and add the word parts to the glossary.
+    `winsock2.h`, `ws2tcpip.h` have no section; `bcrypt.h` declares
+    `BCryptGenRandom` only. A nameless
+    struct member (`x.LowPart`) is not parsed: write `x.u.LowPart`.
+  - A WINDOWS-ONLY BUILT-IN (M6 2b.3): the row stands on every host,
+    the name goes into `NOMINA_WINDOWS_SOLA` (machinula) and into
+    PROPRIA_WINDOWS (probatio_officina_forma_hospitis) and into
+    PROBATA_WINDOWS or SINE_WINDOWS (probatio_officina_monstratores).
+    Glue order: session refusal, pointer checks, then the host call
+    under `#ifdef _WIN32` with `_error_retro(m)` straight after it;
+    off Windows `_hospes_alienus`. `GetLastError` answers the saved
+    value. Declaration first in systema_posix_windows.h, certified
+    with `cl`. Windows-only tests of the real call go in the section
+    "aedificata windows" under `#ifdef _WIN32`.
+  - WINDOWS HANDLES (M6 2b.6): the VM accepts only handles it gave
+    out itself (chain `ansae_windows`) and halts with `<name>: ansa
+    insana` on any other; the same for prepared attribute lists
+    (`indices_windows`). A new built-in that returns a handle must
+    enter it in the chain. What is left open is closed at the end.
+  - IS A LIBRARY BODY READY ON A HOST? `interpretare -sistentia
+    <via>` lowers the program and its closure, runs nothing, and
+    lists every baked-in halt by file, function and cause. Lowering
+    does NOT refuse an undeclared name or an absent header: it plants
+    a halt that fires when reached, so "it loads" proves nothing.
   - headers by bare name (M6 II.9): `interpretare` supplies headers
     by bare file name, first seen wins; it walks include/ first, then
     the tree in the host's directory order. cursor.c still walks the
@@ -288,13 +355,15 @@ When narrowing scope: name the deferred use case and the path back.
   pass / 0 red / 1 omitted; Windows 18 / 0 / 5 omitted by name.
   Comparison list: 20 equal to native on each host. House suites:
   Ubuntu sweep 292 of 547 pass (Mac 293), Linux gate list 234;
-  Windows none (546 of 601 stop at the first house-library call).
+  Windows (2026-12-29, M6 2b.6) 265 of 625 at 60 s, 260 of them equal
+  to native (about 6 suites sit at the limit and change sides).
   Run on Ubuntu: `./officina/compile_probationes.sh`,
   `./officina/scripta_paria.sh`, `./officina/cursor_porta.sh`. Run on
   Windows (Git Bash): `bash officina/probationes_windows.sh`,
   `bash officina/scripta_paria.sh`. None of these is a house gate.
   Gaps and what comes next: phase-log "M6 gradus I — interpres in
-  Linux: RELATIO" and "M6 gradus II — interpres in Windows nativo:
+  Linux: RELATIO", "M6 gradus II — interpres in Windows nativo:
+  RELATIO" and "M6 gradus II b - bibliothecae domus in Windows:
   RELATIO".
 - ADDING A BUILT-IN (what M5b slice 1 did some twenty times):
   1. declaration in silva/fontes/systema_posix.h (or systema_c89.h)

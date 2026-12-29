@@ -22,6 +22,8 @@ nomen structura {
     f32 portata[PERSONAE_LUDI];
     b32 vestigium;           /* arcus teli */
     b32 candor;              /* percussa albescit */
+    f32 elastica;            /* figura saltu tenditur, descensu
+                              * premitur; 0: numquam */
     b32 admonitio;           /* limax ante ictum rubescit */
     s32 saltus_per;          /* hypogeum: ex solis tot unum a latere
                               * luditur (harena_saltus_solum_est);
@@ -29,6 +31,12 @@ nomen structura {
     s32 carrus_per;          /* ex his tot unum in carro fossorio
                               * (harena_carrus_solum_est) */
     s32 vorago_per;          /* harena_vorago_solum_est */
+    s32 bellum_per;          /* harena_bellum_solum_est */
+    s32 circus_per;          /* ex solis a latere quae carrus relinquit
+                              * (harena_circus_solum_est) */
+    s32 machinae;            /* centesimae ostiorum cum valvis */
+    f32 musica;              /* 0: nulla; I ordinaria */
+    s32 carri_illisus;       /* I .. III, harena_sonum_illisus_eligere */
 } HarenaMores;
 
 HarenaMores

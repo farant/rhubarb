@@ -15,6 +15,7 @@ mundus_oculi_situs (
     s.inclinatio  = MUNDUS_OCULI_INCLINATIO;
     s.distantia   = MUNDUS_OCULI_DISTANTIA;
     s.campus      = MUNDUS_OCULI_CAMPUS;
+    s.umerus      = 0.0f;
     redde s;
 }
 
@@ -68,10 +69,56 @@ _visum_attollere (
     redde directa - (directa + MUNDUS_OCULI_INCLINATIO_MAXIMA) * pars;
 }
 
+/* @scopus dextrorsum per situs->umerum, aut quantum liberum est: pars
+ * per bisectiones quaeritur, ne oculus ad murum saliat */
+interior StereometriaVector
+_ad_umerum (
+         constans MundusSolum* solum,
+           StereometriaVector  scopus,
+    constans MundusOculiSitus* situs)
+{
+                   f64 angulus = (f64)(situs->gyrus * STEREOMETRIA_PI
+                       / 180.0f);
+    StereometriaVector dextra;
+                   f32 superficies  = 0.0f;
+                   f32 libera       = 0.0f;
+                   f32 impedita     = 1.0f;
+                   i32 k;
+
+    si (situs->umerus == 0.0f)
+    {
+        redde scopus;
+    }
+    dextra = stereometria_vector((f32)cos(angulus) * situs->umerus,
+        0.0f, (f32)sin(angulus) * situs->umerus);
+    si (!_impeditum(solum, stereometria_addere(scopus, dextra),
+            &superficies))
+    {
+        redde stereometria_addere(scopus, dextra);
+    }
+    per (k = ZEPHYRUM; k < MUNDUS_OCULI_BISECTIONES; k++)
+    {
+        f32 media = (libera + impedita) * 0.5f;
+
+        si (_impeditum(solum, stereometria_addere(scopus,
+                stereometria_scalare(dextra, media)), &superficies))
+        {
+            impedita = media;
+        }
+        alioquin
+        {
+            libera = media;
+        }
+    }
+    redde stereometria_addere(scopus, stereometria_scalare(dextra,
+        libera));
+}
+
 /* scopus et axis lineae oculi; inclinatio LINEAE (inter IMAM et
  * MAXIMAM) redditur */
 interior f32
 _lineam_parare (
+         constans MundusSolum* solum,
         constans MundusCorpus* c,
                           f32  altitudo,
     constans MundusOculiSitus* situs,
@@ -88,8 +135,8 @@ _lineam_parare (
     {
         inclinatio = MUNDUS_OCULI_INCLINATIO_INFIMA;
     }
-    *scopus  = stereometria_vector(c->x,
-        c->y + altitudo * MUNDUS_OCULI_SCOPUS, c->z);
+    *scopus  = _ad_umerum(solum, stereometria_vector(c->x,
+        c->y + altitudo * MUNDUS_OCULI_SCOPUS, c->z), situs);
     *axis    = statua_oculi_axis(situs->gyrus, inclinatio);
     redde inclinatio;
 }
@@ -117,8 +164,8 @@ mundus_oculi_distantia_libera (
     {
         redde 0.0f;
     }
-    _lineam_parare(&mundus->corpora[sequens], altitudo, situs, &scopus,
-        &axis);
+    _lineam_parare(mundus->solum, &mundus->corpora[sequens], altitudo,
+        situs, &scopus, &axis);
     /* linea a scopo retro: punctum liberum ultimum ante impedimentum
      * primum */
     per (d = MUNDUS_OCULI_GRADUS; !finis; d += MUNDUS_OCULI_GRADUS)
@@ -201,7 +248,8 @@ mundus_oculum_ponere (
         redde FALSUM;
     }
     c           = &mundus->corpora[sequens];
-    inclinatio  = _lineam_parare(c, altitudo, situs, &scopus, &axis);
+    inclinatio  = _lineam_parare(mundus->solum, c, altitudo, situs,
+        &scopus, &axis);
     libera      = mundus_oculi_distantia_libera(mundus, sequens,
         altitudo, situs);
     memset(oculus, ZEPHYRUM, magnitudo(StatuaOculus));
@@ -232,8 +280,8 @@ mundus_oculum_ponere (
             inclinatio = MUNDUS_OCULI_INCLINATIO_MAXIMA;
         }
     }
-    oculus->locus        = p;
-    oculus->gyrus        = situs->gyrus;
+    oculus->locus = p;
+    oculus->gyrus = situs->gyrus;
     oculus->inclinatio   = _visum_attollere(inclinatio,
         situs->inclinatio);
     oculus->campus       = situs->campus;

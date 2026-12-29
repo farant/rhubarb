@@ -149,6 +149,7 @@ nomen structura {
     s64 ms;                 /* summa: pulsus, pictio, praesentatio */
     s64 ms_praesentationis;
     s64 ms_maximum;
+    i32 quadrum_maximum;    /* quotum tardissimum fuerit, ab I */
 } QuadrorumCensus;
 
 /* quadrum unum @ms, quorum @praesentationis in praesentando */

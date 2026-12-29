@@ -35,3 +35,14 @@ way that fits it.
 
 The flip is picked in harena_pictura from `saltus_usi > 0` and the first
 half second of the jump, so any mode that fills those two fields gets it.
+
+## 2026-12-29 - game feel pass
+
+- Stick: from 0.75 on it is full speed, so a slanted stick no longer slows.
+- SALIT carries vis 1 (ground) or 2 (air), DESCENDIT the falling speed.
+  Other modes still send 0, which means "as before": squash, dust amount and
+  landing loudness only react to vis > 0.
+- After a fall the view glides from the place of the fall to the lantern
+  (`residuum_x/y`); the body is there at once.
+- Dust was invisible: `statua_pictrix` drew puffs only when the scene had
+  water. Fixed there; dry floors show jump, landing and dodge dust now.

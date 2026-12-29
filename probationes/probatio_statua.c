@@ -9,6 +9,7 @@
  * claves decrescentes recusantur. sphaera: quietem tegit, non cyclos.
  * mixta: positurae duae per articulum miscentur (locus, rotatio per
  * sphaeram, scala); pondus 0 et I posituras simplices ipsas dant.
+ * multae: claves multae et nodi plures quam turma una.
  */
 #include "latina.h"
 #include "piscina.h"
@@ -600,6 +601,81 @@ _sectio_mixta (
     CREDO_VERUM (memcmp(m, simplex, magnitudo(m)) == ZEPHYRUM);
 }
 
+#define MULTAE_CLAVES  IX
+#define MULTI_NODI     CL
+
+/* claves multae (spatium bisecatur) et nodi plures quam turma una
+ * (statua.c): catena ubi parens indicem MAIOREM habet quam liber, ut
+ * ordo, non index, componat. Canalis unus in nodo quoque */
+interior vacuum
+_sectio_multae (
+    CredoContextus* c)
+{
+                Statua* s = _statuam_parare(c);
+    StereometriaMatrix* m;
+         StatuaCanalis* k;
+           StatuaNodus* nodi;
+                   f32  tempora[MULTAE_CLAVES];
+                   f32  valores[MULTAE_CLAVES * III];
+                   f32  exspectata;
+                   i32  j;
+                   i32  n;
+
+    per (j = ZEPHYRUM; j < MULTAE_CLAVES; j++)
+    {
+        tempora[j]             = (f32)j;
+        valores[j * III]       = (f32)(j * j);
+        valores[j * III + I]   = 0.0f;
+        valores[j * III + II]  = 0.0f;
+    }
+    /* claves duae eodem tempore: posterior valet */
+    tempora[IV] = 3.0f;
+
+    nodi = (StatuaNodus*)_locus(c, MULTI_NODI * magnitudo(StatuaNodus));
+    per (n = ZEPHYRUM; n < MULTI_NODI; n++)
+    {
+        nodi[n]         = s->nodi[ZEPHYRUM];
+        nodi[n].parens  = n + I < MULTI_NODI ? (s32)(n + I) : -I;
+    }
+    s->nodi     = nodi;
+    s->nodorum  = MULTI_NODI;
+    k = _cyclum_addere(c, s, ZEPHYRUM, STATUA_TRANSLATIO, MULTAE_CLAVES,
+        tempora, valores);
+    s->cycli[ZEPHYRUM].canales   = (StatuaCanalis*)_locus(c,
+        MULTI_NODI * magnitudo(StatuaCanalis));
+    s->cycli[ZEPHYRUM].canalium  = MULTI_NODI;
+    per (n = ZEPHYRUM; n < MULTI_NODI; n++)
+    {
+        s->cycli[ZEPHYRUM].canales[n]        = *k;
+        s->cycli[ZEPHYRUM].canales[n].nodus  = (s32)n;
+    }
+    CREDO_NECESSE (statua_finire(s, c->piscina));
+    m = (StereometriaMatrix*)_locus(c,
+        MULTI_NODI * magnitudo(StereometriaMatrix));
+
+    /* quarta pars cuiusque spatii et clavis ipsa */
+    per (j = ZEPHYRUM; j + I < MULTAE_CLAVES; j++)
+    {
+        si (tempora[j + I] > tempora[j])
+        {
+            exspectata = valores[j * III]
+                + (valores[(j + I) * III] - valores[j * III])
+                * 0.25f / (tempora[j + I] - tempora[j]);
+            statua_positura(s, ZEPHYRUM, tempora[j] + 0.25f, m);
+            CREDO_F32_PROXIMUS (_origo(m, MULTI_NODI - I).x, exspectata,
+                EPSILON);
+            CREDO_F32_PROXIMUS (_origo(m, LXIV).x,
+                exspectata * (f32)(MULTI_NODI - LXIV), 0.01f);
+            CREDO_F32_PROXIMUS (_origo(m, ZEPHYRUM).x,
+                exspectata * (f32)MULTI_NODI, 0.01f);
+        }
+    }
+    statua_positura(s, ZEPHYRUM, 3.0f, m);
+    CREDO_F32_PROXIMUS (_origo(m, MULTI_NODI - I).x, 16.0f, EPSILON);
+    statua_positura(s, ZEPHYRUM, 6.0f, m);
+    CREDO_F32_PROXIMUS (_origo(m, MULTI_NODI - I).x, 36.0f, EPSILON);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "quies", _sectio_quies, NIHIL, NIHIL, NIHIL, NIHIL },
     { "linearis", _sectio_linearis, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -610,6 +686,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "finire", _sectio_finire, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sphaera", _sectio_sphaera, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mixta", _sectio_mixta, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "multae", _sectio_multae, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

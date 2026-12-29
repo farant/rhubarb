@@ -323,6 +323,7 @@ _sectio_constitutio (
         "trux.altitudo", constitutio_valor_fractus(6.0), &causa));
     (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
     CREDO_VERUM (m.altitudo == 6.0f);
+    constitutio_destruere(tabula);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

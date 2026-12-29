@@ -113,9 +113,14 @@ _tabulae (
  * 2026-10-22 (fusio main in quarta): glossarium 'shut' (anglica,
  * ignotum-permissum, SHUT_WR POSIX - nomen non mutabile) EWT dev
  * 786 -> 785; causa sola probata (sine 'shut' 786, 'shutdown' immotum),
- * test 789 immotum. Decretum Frani 2026-10-06: repinna. */
-#define EWT_DEV_PRIMARIA_PINNA   785
-#define EWT_TEST_PRIMARIA_PINNA  789
+ * test 789 immotum. Decretum Frani 2026-10-06: repinna.
+ * 2026-12-26 (officina M6 2b.2): glossarium LXIV partes nominum Win32 /
+ * CRT Microsoft (anglica, ignotum-permissum: 'wait', 'handle', 'memory',
+ * 'information', ... - nomina aliena, mutari nequeunt) verba thesauri
+ * Anglici umbrant: EWT dev 785 -> 784, test 789 -> 787; causa sola
+ * probata (glossario priore 785 / 789); tecta 913 / 917 immota. */
+#define EWT_DEV_PRIMARIA_PINNA   784
+#define EWT_TEST_PRIMARIA_PINNA  787
 /* T19g (2026-09-08, decretum SUDOKU decisio XL): accuratio decisionum
  * COACTARUM (impletio + umbra: testimonium) permille, solum crescens -
  * decisio coacta falsa est corruptio strati. Pinnae ex permille

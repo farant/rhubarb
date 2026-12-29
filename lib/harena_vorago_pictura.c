@@ -177,6 +177,7 @@ structura HarenaVoragoPictura {
                     Visus  prior;
                     Visus  nunc;
                       f32  pars;
+    HarenaOculusLateralis  oculus;            /* ultimus */
 };
 
 interior StereometriaVector
@@ -882,20 +883,395 @@ _rudera_fingere (
 
 
 /* ==================================================
+ * Officina alchemistae
+ * ================================================== */
+
+hic_manens constans f32 LIQUORES[VARII][III] = {
+    { 122.0f, 222.0f, 92.0f }, { 196.0f, 104.0f, 236.0f },
+    { 84.0f, 190.0f, 240.0f }
+};
+
+/* ampulla parva: medium imi in (x, y, z) */
+interior vacuum
+_ampullam_ponere (
+    PartesFaber* f,
+    PartesColor  liquor,
+            f32  x,
+            f32  y,
+            f32  z,
+            f32  radius,
+            f32  alta)
+{
+    PartesColor vitrum = partes_color(f, 206.0f, 226.0f, 232.0f, 0.03f);
+    PartesColor cortex = partes_color(f, 168.0f, 122.0f, 78.0f, 0.05f);
+
+    statua_structor_tubus(f->s, partes_materia(f, liquor), _v(x, y, z),
+        radius * 0.8f, _v(x, y + alta * 0.55f, z), radius, VIII, 0.0f,
+        1.0f, FALSUM);
+    statua_structor_tubus(f->s, partes_materia(f, vitrum), _v(x,
+        y + alta * 0.55f, z), radius, _v(x, y + alta * 0.85f, z),
+        radius * 0.4f, VIII, 0.0f, 1.0f, FALSUM);
+    statua_structor_tubus(f->s, partes_materia(f, cortex), _v(x,
+        y + alta * 0.85f, z), radius * 0.42f, _v(x, y + alta, z),
+        radius * 0.42f, VI, 0.0f, 1.0f, FALSUM);
+}
+
+/* vas ventrosum collo longo in latus flexo */
+interior vacuum
+_retortam_fingere (
+    PartesFaber* f,
+            i32  varietas)
+{
+    hic_manens constans PartesAnulus SEDES[] = {
+        { 0.0f, 0.34f }, { 0.1f, 0.34f }, { 0.12f, 0.24f }
+    };
+    hic_manens constans PartesAnulus LIQUOR[] = {
+        { 0.08f, 0.26f }, { 0.2f, 0.46f }, { 0.38f, 0.56f },
+        { 0.54f, 0.49f }
+    };
+    hic_manens constans PartesAnulus VITRUM[] = {
+        { 0.54f, 0.49f }, { 0.64f, 0.38f }, { 0.74f, 0.2f }
+    };
+    PartesColor vitrum = partes_color(f, 206.0f, 226.0f, 232.0f, 0.03f);
+    PartesColor aes = partes_color(f, 188.0f, 132.0f, 62.0f, 0.05f);
+    constans f32* c = LIQUORES[varietas % VARII];
+            s32 lux = partes_lucem(f, c[ZEPHYRUM], c[I], c[II]);
+
+    _tornare(f, aes, SEDES, III);
+    _tornare(f, _ex_tabula(f, LIQUORES, varietas, 0.05f), LIQUOR, IV);
+    _tornare(f, vitrum, VITRUM, III);
+    statua_structor_tubus(f->s, partes_materia(f, vitrum), _v(0.0f,
+        0.72f, 0.0f), 0.2f, _v(0.5f, 0.74f, 0.0f), 0.12f, VIII, 0.0f,
+        1.0f, FALSUM);
+    statua_structor_tubus(f->s, partes_materia(f, vitrum), _v(0.46f,
+        0.76f, 0.0f), 0.12f, _v(1.08f, 0.36f, 0.0f), 0.06f, VIII, 0.0f,
+        1.0f, FALSUM);
+    statua_structor_gleba(f->s, lux, _v(0.16f, 0.32f, 0.5f), _v(0.07f,
+        0.07f, 0.05f), 0.0f, I);
+    statua_structor_gleba(f->s, lux, _v(-0.2f, 0.24f, 0.46f), _v(0.05f,
+        0.05f, 0.05f), 0.0f, II);
+}
+
+interior vacuum
+_mortarium_fingere (
+    PartesFaber* f)
+{
+    hic_manens constans PartesAnulus CORPUS[] = {
+        { 0.0f, 0.38f }, { 0.08f, 0.38f }, { 0.14f, 0.3f },
+        { 0.4f, 0.54f }, { 0.62f, 0.62f }, { 0.62f, 0.48f },
+        { 0.44f, 0.4f }
+    };
+    hic_manens constans PartesAnulus PULVIS[] = {
+        { 0.4f, 0.1f }, { 0.5f, 0.44f }
+    };
+    PartesColor lapis = partes_color(f, 196.0f, 196.0f, 204.0f, 0.04f);
+
+    _tornare(f, lapis, CORPUS, VII);
+    _tornare(f, partes_color(f, 126.0f, 176.0f, 82.0f, 0.04f), PULVIS,
+        II);
+    statua_structor_tubus(f->s, partes_materia(f, lapis), _v(0.05f,
+        0.44f, 0.0f), 0.14f, _v(0.5f, 1.0f, -0.1f), 0.08f, VIII, 0.0f,
+        1.0f, FALSUM);
+}
+
+interior vacuum
+_horologium_fingere (
+    PartesFaber* f)
+{
+    hic_manens constans PartesAnulus IMUM[] = {
+        { 0.0f, 0.44f }, { 0.12f, 0.44f }
+    };
+    hic_manens constans PartesAnulus SUMMUM[] = {
+        { 1.18f, 0.44f }, { 1.3f, 0.44f }
+    };
+    hic_manens constans PartesAnulus VITRUM[] = {
+        { 0.12f, 0.31f }, { 0.36f, 0.3f }, { 0.65f, 0.06f },
+        { 0.94f, 0.3f }, { 1.18f, 0.31f }
+    };
+    hic_manens constans PartesAnulus SABULUM[] = {
+        { 0.12f, 0.325f }, { 0.3f, 0.32f }, { 0.4f, 0.27f }
+    };
+    PartesColor lignum = partes_color(f, 132.0f, 82.0f, 48.0f, 0.06f);
+            i32 k;
+
+    _tornare(f, lignum, IMUM, II);
+    _tornare(f, lignum, SUMMUM, II);
+    _tornare(f, partes_color(f, 206.0f, 226.0f, 232.0f, 0.02f), VITRUM,
+        V);
+    _tornare(f, partes_color(f, 236.0f, 196.0f, 112.0f, 0.03f),
+        SABULUM, III);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        f64 a = (f64)k * 2.0944 + 0.5;
+
+        partes_lapis(f, lignum, 0.37f * (f32)cos(a), 0.1f, 0.37f
+            * (f32)sin(a), 0.07f, 1.1f, 0.07f);
+    }
+}
+
+/* tripus, sub eo flamma, super eum ampulla bulliens */
+interior vacuum
+_foculum_fingere (
+    PartesFaber* f,
+            i32  varietas)
+{
+    hic_manens constans PartesAnulus LUCERNA[] = {
+        { 0.0f, 0.3f }, { 0.14f, 0.26f }, { 0.2f, 0.1f }
+    };
+    hic_manens constans PartesAnulus ANULUS[] = {
+        { 0.64f, 0.42f }, { 0.72f, 0.42f }
+    };
+    hic_manens constans PartesAnulus LIQUOR[] = {
+        { 0.72f, 0.4f }, { 0.94f, 0.36f }
+    };
+    hic_manens constans PartesAnulus VITRUM[] = {
+        { 0.94f, 0.36f }, { 1.2f, 0.12f }, { 1.38f, 0.12f },
+        { 1.4f, 0.18f }
+    };
+     PartesColor ferrum = partes_color(f, 76.0f, 80.0f, 96.0f, 0.05f);
+     PartesColor aes = partes_color(f, 188.0f, 132.0f, 62.0f,
+         0.05f);
+    constans f32* c       = LIQUORES[varietas % VARII];
+             s32  flamma  = partes_lucem(f, 255.0f, 176.0f, 84.0f);
+             s32  lux     = partes_lucem(f, c[ZEPHYRUM], c[I], c[II]);
+             i32  k;
+
+    _tornare(f, aes, LUCERNA, III);
+    statua_structor_gleba(f->s, flamma, _v(0.0f, 0.4f, 0.0f), _v(0.13f,
+        0.22f, 0.13f), 0.1f, III);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        f64 a = (f64)k * 2.0944 + 0.5;
+        f32 x = (f32)cos(a);
+        f32 z = (f32)sin(a);
+
+        statua_structor_tubus(f->s, partes_materia(f, ferrum), _v(x
+            * 0.6f, 0.0f, z * 0.6f), 0.05f, _v(x * 0.4f, 0.68f, z
+            * 0.4f), 0.05f, V, 0.0f, 1.0f, FALSUM);
+    }
+    _tornare(f, ferrum, ANULUS, II);
+    _tornare(f, _ex_tabula(f, LIQUORES, varietas, 0.04f), LIQUOR, II);
+    _tornare(f, partes_color(f, 206.0f, 226.0f, 232.0f, 0.03f), VITRUM,
+        IV);
+    statua_structor_gleba(f->s, lux, _v(0.1f, 0.86f, 0.37f), _v(0.06f,
+        0.06f, 0.04f), 0.0f, I);
+    statua_structor_gleba(f->s, lux, _v(0.0f, 1.46f, 0.0f), _v(0.09f,
+        0.08f, 0.09f), 0.0f, II);
+}
+
+/* fasciculus herbarum ligatus */
+interior vacuum
+_herbas_fingere (
+    PartesFaber* f,
+            i32  varietas)
+{
+    hic_manens constans f32 FLORES[VARII][III] = {
+        { 238.0f, 196.0f, 84.0f }, { 188.0f, 122.0f, 214.0f },
+        { 236.0f, 120.0f, 132.0f }
+    };
+    PartesColor caulis  = partes_color(f, 104.0f, 152.0f, 74.0f, 0.12f);
+    PartesColor folium  = partes_color(f, 84.0f, 136.0f, 70.0f, 0.12f);
+    PartesColor flos    = _ex_tabula(f, FLORES, varietas, 0.05f);
+            i32 k;
+
+    per (k = ZEPHYRUM; k < IX; k++)
+    {
+        f32 u = ((f32)(k % III) - 1.0f) * 0.09f;
+        f32 y = 0.07f + (f32)(k / III) * 0.08f;
+        f32 e = u * 2.6f + partes_tremor(f, 0.05f);
+
+        statua_structor_tubus(f->s, partes_materia(f, caulis),
+            _v(-0.62f, y, u * 1.4f), 0.03f, _v(0.4f, y + 0.03f, e),
+            0.025f, IV, 0.0f, 1.0f, FALSUM);
+        statua_structor_gleba(f->s, partes_materia(f, k % II ? folium
+            : flos), _v(0.42f + partes_tremor(f, 0.14f), y + 0.04f, e),
+            _v(0.16f, 0.09f, 0.1f), 0.15f, k + I);
+    }
+    partes_lapis(f, partes_color(f, 200.0f, 164.0f, 108.0f, 0.03f),
+        -0.2f, 0.0f, 0.0f, 0.12f, 0.31f, 0.4f);
+}
+
+/* lebes magnus, liquor lucens bullit */
+interior vacuum
+_lebetem_fingere (
+    PartesFaber* f,
+            i32  varietas)
+{
+    hic_manens constans PartesAnulus CORPUS[] = {
+        { 0.08f, 0.32f }, { 0.2f, 0.52f }, { 0.4f, 0.62f },
+        { 0.62f, 0.56f }, { 0.68f, 0.6f }, { 0.76f, 0.6f },
+        { 0.76f, 0.5f }, { 0.62f, 0.48f }
+    };
+    hic_manens constans PartesAnulus LIQUOR[] = {
+        { 0.5f, 0.2f }, { 0.68f, 0.5f }
+    };
+     PartesColor  ferrum  = partes_color(f, 70.0f, 72.0f, 90.0f, 0.06f);
+    constans f32* c       = LIQUORES[varietas % VARII];
+             s32  lux     = partes_lucem(f, c[ZEPHYRUM], c[I], c[II]);
+             i32  k;
+
+    _tornare(f, ferrum, CORPUS, VIII);
+    _tornare(f, _ex_tabula(f, LIQUORES, varietas, 0.03f), LIQUOR, II);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        f64 a = (f64)k * 2.0944 + 0.5;
+
+        partes_lapis(f, ferrum, 0.34f * (f32)cos(a), 0.0f, 0.34f
+            * (f32)sin(a), 0.1f, 0.16f, 0.1f);
+    }
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        f64 a = (f64)k * 2.4;
+        f32 r = 0.12f + 0.05f * (f32)k;
+
+        statua_structor_gleba(f->s, lux, _v(r * (f32)cos(a), 0.69f, r
+            * (f32)sin(a)), _v(0.05f + 0.012f * (f32)(k % III), 0.05f,
+            0.06f), 0.0f, k + I);
+    }
+}
+
+/* fornax lateribus structa, os ignitum +z spectat */
+interior vacuum
+_fornacem_fingere (
+    PartesFaber* f)
+{
+    PartesColor later = partes_color(f, 164.0f, 92.0f, 70.0f, 0.12f);
+    PartesColor calx = partes_color(f, 120.0f, 112.0f, 118.0f, 0.06f);
+    PartesColor umbra = partes_color(f, 34.0f, 24.0f, 26.0f, 0.0f);
+            s32 pruna = partes_lucem(f, 255.0f, 132.0f, 48.0f);
+            s32 flamma = partes_lucem(f, 255.0f, 206.0f, 104.0f);
+            i32 k;
+            i32 j;
+
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        f32 y = 0.12f + (f32)k * 0.18f;
+
+        per (j = ZEPHYRUM; j < IV; j++)
+        {
+            /* os inter ordines I et III patet */
+            si (k >= I && k <= III && (j == I || j == II))
+            {
+                perge;
+            }
+            partes_lapis(f, later, -0.51f + (f32)j * 0.34f, y, 0.46f,
+                0.32f, 0.165f, 0.14f);
+        }
+        partes_lapis(f, later, 0.0f, y, -0.06f, 1.3f - 0.02f
+            * (f32)(k % II), 0.17f, 0.9f);
+    }
+    partes_lapis(f, calx, 0.0f, 0.0f, 0.0f, 1.4f, 0.12f, 1.1f);
+    partes_lapis(f, calx, 0.0f, 1.2f, 0.0f, 1.4f, 0.11f, 1.1f);
+    partes_lapis(f, umbra, 0.0f, 0.3f, 0.4f, 0.68f, 0.54f, 0.02f);
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        f32 x = ((f32)k - 2.0f) * 0.13f;
+
+        statua_structor_gleba(f->s, pruna, _v(x, 0.35f, 0.47f),
+            _v(0.09f, 0.06f, 0.07f), 0.15f, k + I);
+        si (k % II)
+        {
+            statua_structor_gleba(f->s, flamma, _v(x, 0.5f, 0.46f),
+                _v(0.07f, 0.15f, 0.05f), 0.15f, k + I);
+        }
+    }
+    partes_lapis(f, later, 0.0f, 1.3f, -0.1f, 0.56f, 0.6f, 0.56f);
+    partes_lapis(f, calx, 0.0f, 1.88f, -0.1f, 0.66f, 0.12f, 0.66f);
+}
+
+/* aheneum magnum, collum in vas minus flexum */
+interior vacuum
+_alembicum_fingere (
+    PartesFaber* f,
+            i32  varietas)
+{
+    hic_manens constans PartesAnulus CORPUS[] = {
+        { 0.0f, 0.44f }, { 0.14f, 0.5f }, { 0.6f, 0.52f },
+        { 0.88f, 0.42f }, { 0.94f, 0.26f }, { 1.0f, 0.24f },
+        { 1.12f, 0.36f }, { 1.28f, 0.3f }, { 1.42f, 0.12f }
+    };
+    hic_manens constans PartesAnulus FASCIA[] = {
+        { 0.3f, 0.525f }, { 0.4f, 0.53f }
+    };
+    PartesColor metallum = partes_color(f, 206.0f, 122.0f, 74.0f,
+        0.05f);
+    PartesColor aes = partes_color(f, 236.0f, 186.0f, 78.0f, 0.04f);
+
+    _tornare(f, metallum, CORPUS, IX);
+    _tornare(f, aes, FASCIA, II);
+    statua_structor_tubus(f->s, partes_materia(f, metallum), _v(0.0f,
+        1.36f, 0.0f), 0.13f, _v(0.52f, 1.3f, 0.0f), 0.09f, VIII, 0.0f,
+        1.0f, FALSUM);
+    statua_structor_tubus(f->s, partes_materia(f, metallum), _v(0.5f,
+        1.32f, 0.0f), 0.09f, _v(0.86f, 0.56f, 0.0f), 0.05f, VIII, 0.0f,
+        1.0f, FALSUM);
+    _ampullam_ponere(f, _ex_tabula(f, LIQUORES, varietas, 0.04f), 0.86f,
+        0.0f, 0.0f, 0.22f, 0.6f);
+}
+
+/* pluteus cuius tabulae ampullas ferunt */
+interior vacuum
+_vasarium_fingere (
+    PartesFaber* f,
+            i32  varietas)
+{
+    PartesColor lignum  = partes_color(f, 122.0f, 78.0f, 46.0f, 0.06f);
+    PartesColor umbra   = partes_color(f, 58.0f, 38.0f, 28.0f, 0.0f);
+    PartesColor liquores[V];
+            i32 k;
+            i32 j;
+
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        liquores[k] = _ex_tabula(f, LIQUORES, k + varietas, 0.05f);
+    }
+    liquores[III]  = partes_color(f, 226.0f, 62.0f, 92.0f, 0.05f);
+    liquores[IV]   = partes_color(f, 246.0f, 178.0f, 66.0f, 0.05f);
+    partes_lapis(f, umbra, 0.0f, 0.0f, -0.19f, 1.5f, 1.86f, 0.06f);
+    partes_lapis(f, lignum, -0.76f, 0.0f, 0.0f, 0.08f, 1.9f, 0.46f);
+    partes_lapis(f, lignum, 0.76f, 0.0f, 0.0f, 0.08f, 1.9f, 0.46f);
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        partes_lapis(f, lignum, 0.0f, (f32)k * 0.455f, 0.0f, 1.5f,
+            0.07f, 0.46f);
+    }
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        per (j = ZEPHYRUM; j < V; j++)
+        {
+            f32 radius = 0.09f + sors_f32(&f->sors) * 0.035f;
+
+            si (sors_intra(&f->sors, VII) == ZEPHYRUM)
+            {
+                perge;
+            }
+            _ampullam_ponere(f, liquores[sors_intra(&f->sors, V)],
+                -0.56f + (f32)j * 0.28f, (f32)k * 0.455f + 0.07f, 0.06f,
+                radius, 0.24f + sors_f32(&f->sors) * 0.1f);
+        }
+    }
+}
+
+
+/* ==================================================
  * Mensa
  * ================================================== */
 
 /* linteum: tabula plana, limbus, latera plicata usque ad solum */
 interior Statua*
 _mensam_fingere (
-    PartesFaber* f)
+    PartesFaber* f,
+            b32  officina)
 {
-            PartesColor album = partes_color(f, 236.0f, 222.0f, 192.0f,
-                0.015f);
-            PartesColor rubrum = partes_color(f, 176.0f, 60.0f, 54.0f,
-                0.03f);
-            PartesColor latus = partes_color(f, 224.0f, 206.0f, 174.0f,
-                0.03f);
+            PartesColor album = officina
+                ? partes_color(f, 92.0f, 70.0f, 124.0f, 0.02f)
+                : partes_color(f, 236.0f, 222.0f, 192.0f, 0.015f);
+            PartesColor rubrum = officina
+                ? partes_color(f, 226.0f, 178.0f, 82.0f, 0.03f)
+                : partes_color(f, 176.0f, 60.0f, 54.0f, 0.03f);
+            PartesColor latus = officina
+                ? partes_color(f, 80.0f, 60.0f, 110.0f, 0.03f)
+                : partes_color(f, 224.0f, 206.0f, 174.0f, 0.03f);
                     f32 a = HARENA_MENSAE_LONGA;
                     f32 c = HARENA_MENSAE_LATA;
                     f32 s = HARENA_MENSAE_ANGULUS;
@@ -983,9 +1359,10 @@ _mensam_fingere (
 
 interior Statua*
 _rem_fingere (
-           Piscina* piscina,
-    HarenaResGenus  genus,
-               i32  varietas)
+              Piscina* piscina,
+    HarenaCameraGenus  camera,
+       HarenaResGenus  genus,
+                  i32  varietas)
 {
     PartesFaber f;
 
@@ -1029,6 +1406,33 @@ _rem_fingere (
         casus HARENA_RES_OLLA:
             _ollam_fingere(&f);
             frange;
+        casus HARENA_RES_RETORTA:
+            _retortam_fingere(&f, varietas);
+            frange;
+        casus HARENA_RES_MORTARIUM:
+            _mortarium_fingere(&f);
+            frange;
+        casus HARENA_RES_HOROLOGIUM:
+            _horologium_fingere(&f);
+            frange;
+        casus HARENA_RES_FOCULUS:
+            _foculum_fingere(&f, varietas);
+            frange;
+        casus HARENA_RES_HERBAE:
+            _herbas_fingere(&f, varietas);
+            frange;
+        casus HARENA_RES_LEBES:
+            _lebetem_fingere(&f, varietas);
+            frange;
+        casus HARENA_RES_FORNAX:
+            _fornacem_fingere(&f);
+            frange;
+        casus HARENA_RES_ALEMBICUM:
+            _alembicum_fingere(&f, varietas);
+            frange;
+        casus HARENA_RES_VASARIUM:
+            _vasarium_fingere(&f, varietas);
+            frange;
         casus HARENA_RES_SITULA:
             _situlam_fingere(&f);
             frange;
@@ -1057,7 +1461,8 @@ _rem_fingere (
             _pluteum_fingere(&f);
             frange;
         casus HARENA_RES_MENSA:
-            redde _mensam_fingere(&f);
+            redde _mensam_fingere(&f, camera
+                == HARENA_CAMERA_OFFICINAE);
         casus HARENA_RES_COLUMNA:
             _columnam_fingere(&f);
             frange;
@@ -1094,7 +1499,8 @@ _partem_struere (
              HarenaForma* forma)
 {
     PartisForma f = partes_hypogei_forma(genus);
-    PartesThema thema = p->v->profunditas % II ? PARTES_CELLA
+    PartesThema thema = p->v->profunditas % II
+        || p->v->genus == HARENA_CAMERA_OFFICINAE ? PARTES_CELLA
         : PARTES_CAVERNA;
          Statua* statua;
 
@@ -1406,13 +1812,14 @@ harena_vorago_picturam_incipere (
         per (j = ZEPHYRUM; j < VARII; j++)
         {
             si (!_formare(p->piscina, _rem_fingere(p->piscina,
-                (HarenaResGenus)k, j), &p->res[k][j]))
+                v->genus, (HarenaResGenus)k, j), &p->res[k][j]))
             {
                 redde FALSUM;
             }
         }
     }
-    aperta = _rem_fingere(p->piscina, HARENA_RES_MENSA, ZEPHYRUM);
+    aperta = _rem_fingere(p->piscina, v->genus, HARENA_RES_MENSA,
+        ZEPHYRUM);
     si (aperta)
     {
         fauces_solum_aperire(aperta);
@@ -1444,6 +1851,38 @@ _inter (
     redde a + (b - a) * pars;
 }
 
+b32
+harena_vorago_punctum_visum (
+    constans HarenaVoragoPictura* p,
+                             f32  aspectus,
+                             f32  mundi_x,
+                             f32  mundi_y,
+                             f32  mundi_z,
+                             f32* x,
+                             f32* y)
+{
+    constans HarenaOculusLateralis* o = &p->oculus;
+                               f64  angulus = (f64)(o->inclinatio * PI
+                                   / 180.0f);
+                               f32 c = (f32)cos(angulus);
+                               f32 s = (f32)sin(angulus);
+                               f32 tangens = (f32)tan((f64)(o->campus
+                                   * 0.5f * PI / 180.0f));
+                               f32 d_x = mundi_x - o->x;
+                               f32 d_y = mundi_y - o->y - o->distantia
+                                   * s / c;
+                               f32 d_z = mundi_z - o->z - o->distantia;
+                               f32 ante = -d_y * s - d_z * c;
+
+    si (ante < 0.1f)
+    {
+        redde FALSUM;
+    }
+    *x = 0.5f + 0.5f * d_x / (ante * tangens * aspectus);
+    *y = 0.5f - 0.5f * (d_y * c - d_z * s) / (ante * tangens);
+    redde VERUM;
+}
+
 vacuum
 harena_vorago_oculus (
       HarenaVoragoPictura* p,
@@ -1472,6 +1911,10 @@ harena_vorago_oculus (
     o->distantia   = _inter(a->distantia, b->distantia, r);
     o->inclinatio  = _inter(a->inclinatio, b->inclinatio, r);
     o->campus      = OCULI_CAMPUS;
+    o->sine_solo   = FALSUM;
+    o->gyrus       = 0.0f;
+    o->tenebrae    = 0.0f;
+    p->oculus      = *o;
 }
 
 /* clausum aut in alio solo: non interpolatur */

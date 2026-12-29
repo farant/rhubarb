@@ -17,6 +17,9 @@
 #define GIGANTIS_Z        (-2.5f)
 #define GIGANTIS_VISUS    13.0f
 #define GIGANTIS_CORPUS   2.4f      /* radius cadentis */
+#define TRUCIS_CORPUS     1.7f
+#define ORAE_ALTITUDO     (-0.8f)   /* supra: in ora adhuc nutat */
+#define ORAE_TRACTUS      4.5f
 #define GIGANTIS_FUNDUS   (-26.0f)
 #define SAXI_CASUS        9.0f
 #define SAXI_PARS         0.55f     /* velocitatis servata */
@@ -138,13 +141,15 @@ b32
 harena_aula_parare (
     HarenaVoragoAula* a,
              Piscina* piscina,
+   HarenaCameraGenus  genus,
                  i64  semen)
 {
     HarenaVoragoScaena* s = &a->scaena;
                    i32  k;
 
     memset(a, ZEPHYRUM, magnitudo(*a));
-    s->numerus = harena_vorago_aulam_instruere(s->res, semen);
+    a->genus    = genus;
+    s->numerus  = harena_vorago_aulam_instruere(s->res, genus, semen);
     si (!harena_scaena_incipere(s, piscina))
     {
         redde FALSUM;
@@ -172,6 +177,22 @@ harena_aula_parare (
     redde VERUM;
 }
 
+/* @mores NIHIL: ordinarii loci */
+interior vacuum
+_mores_ponere (
+       HarenaVoragoAula* a,
+    constans GigasMores* mores)
+{
+    b32 truces = a->genus == HARENA_CAMERA_OFFICINAE;
+
+    a->mores           =
+        mores ? *mores : truces ? trux_mores_ordinarii()
+        : gigas_mores_ordinarii();
+    a->mores.altitudo  *= truces ? HARENA_TRUCIS_FACTOR
+        : HARENA_GIGANTIS_FACTOR;
+    a->mores.damnum    = ZEPHYRUM;
+}
+
 vacuum
 harena_aula_incipere (
              HarenaVoragoAula* a,
@@ -196,14 +217,16 @@ harena_aula_incipere (
         semen);
     harena_aula_ante(a, p);
     harena_scaena_creaturas_addere(&a->scaena, p, pugnae);
-    a->mores           = gigantis ? *gigantis : gigas_mores_ordinarii();
-    a->mores.altitudo  *= HARENA_GIGANTIS_FACTOR;
-    a->mores.damnum    = ZEPHYRUM;
-    si (gigas_ponere(&a->gigas, p, pugnae, &a->mores, GIGANTIS_X,
-        GIGANTIS_Z, -0.8f, 0.6f))
+    _mores_ponere(a, gigantis);
+    a->fauces_gigantis = a->genus == HARENA_CAMERA_OFFICINAE
+        ? HARENA_AULAE_TRUCIS : HARENA_AULAE_GIGANTIS;
+    si (gigantes_ponere(&a->gigantes, p, pugnae, &a->mores,
+        a->genus == HARENA_CAMERA_OFFICINAE ? HARENA_TRUCES : I,
+        GIGANTIS_X, GIGANTIS_Z, -0.8f, 0.6f))
     {
-        a->gigas.visus = 0.01f;
-        gigas_fines_ponere(&a->gigas, HARENA_AULAE_FINES[I][ZEPHYRUM],
+        gigantes_visum_ponere(&a->gigantes, 0.01f, 0.0f);
+        gigantes_fines_ponere(&a->gigantes,
+            HARENA_AULAE_FINES[I][ZEPHYRUM],
             HARENA_AULAE_FINES[I][I], HARENA_AULAE_FINES[I][II],
             HARENA_AULAE_FINES[I][III]);
     }
@@ -286,97 +309,157 @@ _saxum_tradere (
 interior vacuum
 _gigantem_deicere (
     HarenaVoragoAula* a,
-               Pugna* p)
+               Pugna* p,
+                 i32  index)
 {
-    PugnaCreatura* c = &p->creaturae[a->gigas.index];
+            Gigas* g = &a->gigantes.singuli[index];
+    PugnaCreatura* c = &p->creaturae[g->index];
       FaucesCibus  cibus;
               i32  k;
 
-    a->gigantis = fauces_personam_tradere(a->scaena.mundus,
+    a->cadentes[index] = fauces_personam_tradere(a->scaena.mundus,
         stereometria_vector(c->x, 0.0f, c->z),
         stereometria_vector((a->scaena.fauces.x - c->x) * 0.8f, 0.0f,
-        (a->scaena.fauces.z - c->z) * 0.8f), GIGANTIS_CORPUS,
+        (a->scaena.fauces.z - c->z) * 0.8f),
+        a->genus == HARENA_CAMERA_OFFICINAE ? TRUCIS_CORPUS
+        : GIGANTIS_CORPUS,
         a->mores.altitudo, &cibus);
-    a->gigas_cadit   = VERUM;
-    a->gigas.actus   = GIGAS_TITUBAT;
-    a->gigas.tempus  = 0.0f;
+    a->cadunt[index]  = VERUM;
+    a->gigas_cadit    = VERUM;
+    g->actus          = GIGAS_TITUBAT;
+    g->tempus         = 0.0f;
     /* solum tremit, pulvis surgit */
-    a->gigas.eventuum                 = I;
-    a->gigas.eventus[ZEPHYRUM].genus  = GIGAS_EVENTUS_CADIT;
-    a->gigas.eventus[ZEPHYRUM].x      = c->x;
-    a->gigas.eventus[ZEPHYRUM].y      = 0.0f;
-    a->gigas.eventus[ZEPHYRUM].z      = c->z;
-    a->gigas.eventus[ZEPHYRUM].vis    = 1.0f;
+    g->eventuum                 = I;
+    g->eventus[ZEPHYRUM].genus  = GIGAS_EVENTUS_CADIT;
+    g->eventus[ZEPHYRUM].x      = c->x;
+    g->eventus[ZEPHYRUM].y      = 0.0f;
+    g->eventus[ZEPHYRUM].z      = c->z;
+    g->eventus[ZEPHYRUM].vis    = 1.0f;
     per (k = ZEPHYRUM; k < GIGAS_SAXA; k++)
     {
-        a->gigas.saxa[k].adest = FALSUM;
+        g->saxa[k].adest = FALSUM;
     }
     per (k = ZEPHYRUM; k < GIGAS_UNDAE; k++)
     {
-        a->gigas.undae[k].adest = FALSUM;
+        g->undae[k].adest = FALSUM;
     }
 }
 
+/* corpus cadentem ducit; in fundo tollitur. Locus eius manet infra
+ * omnem visum: pictura fratris stantis utrumque pingit */
 interior vacuum
-_gigantem_curare (
+_cadentem_ducere (
+    HarenaVoragoAula* a,
+               Pugna* p,
+                 i32  index)
+{
+            Gigas* g = &a->gigantes.singuli[index];
+    PugnaCreatura* c = &p->creaturae[g->index];
+
+    g->eventuum  = ZEPHYRUM;
+    g->tempus    += PUGNA_DT;
+    si (corpora_vivit(a->scaena.mundus, a->cadentes[index]))
+    {
+        CorporaSitus situs = corpora_situs(a->scaena.mundus,
+            a->cadentes[index]);
+
+        c->adest  = VERUM;
+        c->x      = situs.positio.x;
+        c->y      = situs.positio.y;
+        c->z      = situs.positio.z;
+        si (c->y > ORAE_ALTITUDO)
+        {
+            constans Fauces* f = &a->scaena.fauces;
+                        f32  x = f->x - c->x;
+                        f32  z = f->z - c->z;
+                        f32  l = (f32)sqrt((f64)(x * x + z * z));
+
+            si (l > f->radius)
+            {
+                /* foramen abiit: in pedes redit */
+                (vacuum)corpora_tollere(a->scaena.mundus,
+                    a->cadentes[index]);
+                a->cadunt[index]  = FALSUM;
+                c->y              = 0.0f;
+                redde;
+            }
+            si (l > 0.5f)
+            {
+                StereometriaVector velocitas = corpora_velocitas(
+                    a->scaena.mundus, a->cadentes[index]);
+
+                velocitas.x = f->vx + x / l * ORAE_TRACTUS;
+                velocitas.z = f->vz + z / l * ORAE_TRACTUS;
+                corpora_velocitatem_ponere(a->scaena.mundus,
+                    a->cadentes[index], velocitas,
+                    stereometria_vector(0.0f, 0.0f, 0.0f));
+            }
+        }
+        si (c->y > GIGANTIS_FUNDUS)
+        {
+            redde;
+        }
+        (vacuum)corpora_tollere(a->scaena.mundus, a->cadentes[index]);
+    }
+    c->adest  = FALSUM;
+    c->y      = GIGANTIS_FUNDUS * 8.0f;
+    g->adest  = FALSUM;
+}
+
+interior vacuum
+_gigantes_curare (
        HarenaVoragoAula* a,
                   Pugna* p,
     constans PugnaMores* pugnae)
 {
-             Gigas* g         = &a->gigas;
-            Fauces* f         = &a->scaena.fauces;
-     PugnaCreatura* c         = &p->creaturae[g->index];
-      PugnaAthleta  servatus  = p->athletae[ZEPHYRUM];
-               i32  k;
+        Fauces* f         = &a->scaena.fauces;
+  PugnaAthleta  servatus  = p->athletae[ZEPHYRUM];
+           b32  adsunt[GIGANTES_MAXIMI];
+           i32  reliqui  = ZEPHYRUM;
+           i32  j;
+           i32  k;
 
-    si (!g->adest)
+    si (a->gigas_devoratus)
     {
         redde;
     }
-    si (a->gigas_cadit)
+    per (j = ZEPHYRUM; j < a->gigantes.numerus; j++)
     {
-        g->eventuum  = ZEPHYRUM;
-        g->tempus    += PUGNA_DT;
-        si (corpora_vivit(a->scaena.mundus, a->gigantis))
-        {
-            CorporaSitus situs = corpora_situs(a->scaena.mundus,
-                a->gigantis);
+                Gigas* g = &a->gigantes.singuli[j];
+        PugnaCreatura* c = &p->creaturae[g->index];
 
-            c->adest  = VERUM;
-            c->x      = situs.positio.x;
-            c->y      = situs.positio.y;
-            c->z      = situs.positio.z;
-            si (c->y > GIGANTIS_FUNDUS)
+        si (g->adest && a->cadunt[j])
+        {
+            _cadentem_ducere(a, p, j);
+        }
+        /* saliens foramen transvolat, nisi in id descendit */
+        alioquin si (   g->adest && !(g->altum > 0.0f)
+                     && fauces_solum_deest(f, stereometria_vector(c->x,
+                     0.0f,
+                     c->z), a->fauces_gigantis))
+        {
+            _gigantem_deicere(a, p, j);
+        }
+        /* cadentem pugna non regit */
+        adsunt[j]  = g->adest;
+        reliqui    += g->adest ? I : ZEPHYRUM;
+        g->adest   = g->adest && !a->cadunt[j];
+        per (k = ZEPHYRUM; g->adest && k < GIGAS_SAXA; k++)
+        {
+            GigasSaxum* saxum = &g->saxa[k];
+
+            si (   saxum->adest && saxum->tempus + 2.0f * PUGNA_DT
+                >= saxum->volatus && _saxum_tradere(a, saxum))
             {
-                redde;
+                saxum->adest = FALSUM;
             }
-            (vacuum)corpora_tollere(a->scaena.mundus, a->gigantis);
         }
-        gigas_tollere(g, p);
-        a->gigas_devoratus  = VERUM;
-        f->volumen          = _volumen(f, HARENA_AULAE_ULTIMUS);
-        redde;
+        g->petitus = ZEPHYRUM;
     }
-    si (fauces_solum_deest(f, stereometria_vector(c->x, 0.0f, c->z),
-        HARENA_AULAE_GIGANTIS))
-    {
-        _gigantem_deicere(a, p);
-        redde;
-    }
-
-    per (k = ZEPHYRUM; k < GIGAS_SAXA; k++)
-    {
-        GigasSaxum* saxum = &g->saxa[k];
-
-        si (   saxum->adest && saxum->tempus + 2.0f * PUGNA_DT
-            >= saxum->volatus && _saxum_tradere(a, saxum))
-        {
-            saxum->adest = FALSUM;
-        }
-    }
-    /* foramen pro athleta petit; in aula demum expergiscitur */
-    g->visus = f->x > HARENA_AULAE_FINES[I][ZEPHYRUM] - 2.0f
-        ? GIGANTIS_VISUS : 0.01f;
+    /* foramen pro athleta petunt; in aula demum expergiscuntur */
+    gigantes_visum_ponere(&a->gigantes,
+        f->x > HARENA_AULAE_FINES[I][ZEPHYRUM] - 2.0f
+        ? GIGANTIS_VISUS : 0.01f, 0.0f);
     p->athletae[ZEPHYRUM].x      = f->x;
     p->athletae[ZEPHYRUM].y      = 0.0f;
     p->athletae[ZEPHYRUM].solum  = 0.0f;
@@ -384,9 +467,27 @@ _gigantem_curare (
     p->athletae[ZEPHYRUM].vx     = f->vx;
     p->athletae[ZEPHYRUM].vz     = f->vz;
     p->athletae[ZEPHYRUM].tutum  = 1.0f;
-    g->petitus                   = ZEPHYRUM;
-    gigas_curare(g, p, pugnae, &a->mores, PUGNA_DT);
+    {
+        /* eventus casus huius gradus servantur */
+        Gigas cadentes[GIGANTES_MAXIMI];
+
+        memcpy(cadentes, a->gigantes.singuli, magnitudo(cadentes));
+        gigantes_curare(&a->gigantes, p, pugnae, &a->mores, PUGNA_DT);
+        per (j = ZEPHYRUM; j < a->gigantes.numerus; j++)
+        {
+            si (a->cadunt[j])
+            {
+                a->gigantes.singuli[j]        = cadentes[j];
+                a->gigantes.singuli[j].adest  = adsunt[j];
+            }
+        }
+    }
     p->athletae[ZEPHYRUM] = servatus;
+    si (!reliqui)
+    {
+        a->gigas_devoratus  = VERUM;
+        f->volumen          = _volumen(f, HARENA_AULAE_ULTIMUS);
+    }
 }
 
 
@@ -409,9 +510,7 @@ harena_aula_gradi (
 
     si (gigantis)
     {
-        a->mores           = *gigantis;
-        a->mores.altitudo  *= HARENA_GIGANTIS_FACTOR;
-        a->mores.damnum    = ZEPHYRUM;
+        _mores_ponere(a, gigantis);
     }
     fauces_ducere(f, x, z, PUGNA_DT);
     _retinere(f);
@@ -421,7 +520,7 @@ harena_aula_gradi (
     f->volumen = f->volumen > summum ? summum : f->volumen;
     harena_scaena_creaturas_curare(&a->scaena, p, HARENA_AULAE_FINES,
         HARENA_AULAE_CELLAE);
-    _gigantem_curare(a, p, pugnae);
+    _gigantes_curare(a, p, pugnae);
 }
 
 b32
@@ -464,14 +563,24 @@ harena_aula_automaton (
                 &meta);
         }
     }
-    alioquin si (a->gigas_cadit)
+    alioquin si (   a->gigas_cadit
+                 || f->radius > a->fauces_gigantis)
     {
+        i32 k;
+
+        /* qui primus stat; si omnes cadunt, manet */
         meta = stereometria_vector(f->x, 0.0f, f->z);
-    }
-    alioquin si (f->radius > HARENA_AULAE_GIGANTIS)
-    {
-        meta.x = p->creaturae[a->gigas.index].x;
-        meta.z = p->creaturae[a->gigas.index].z;
+        per (k = ZEPHYRUM; k < a->gigantes.numerus; k++)
+        {
+            constans Gigas* g = &a->gigantes.singuli[k];
+
+            si (g->adest && !a->cadunt[k])
+            {
+                meta.x = p->creaturae[g->index].x;
+                meta.z = p->creaturae[g->index].z;
+                frange;
+            }
+        }
     }
     alioquin
     {
