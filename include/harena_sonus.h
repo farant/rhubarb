@@ -49,6 +49,8 @@ nomen enumeratio {
     HARENA_SONUS_STRIDOR,            /* valva aperitur */
     HARENA_SONUS_VALVA,              /* valva percussa */
     HARENA_SONUS_IUNCTURA,           /* rota iuncturam ferri transit */
+    HARENA_SONUS_ARCUS,              /* sagitta mittitur */
+    HARENA_SONUS_FIGITUR,            /* hostis muro affixus */
     HARENA_SONI_RERUM
 } HarenaSonusRei;
 

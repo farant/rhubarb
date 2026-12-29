@@ -2600,4 +2600,8 @@
   <vocabulum lemma="rediit" lingua="latina" classis="substantivum" nota="perfectum verbi redire: vehiculum in viam repositum; harena_circus.h 2026-12-29">
     <forma textus="rediit"/>
   </vocabulum>
+  <vocabulum lemma="tensio" lingua="latina" classis="substantivum" nota="actus tendendi (Latina posterior, ex tendere): quantum nervus arcus tractus sit; telum.h 2026-12-29">
+    <forma textus="tensio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="tensionem" casus="accusativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
 </glossarium>

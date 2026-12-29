@@ -5,7 +5,8 @@
  * (ArtesActio), ergo clavibus et moderamine et in quolibet ludo idem
  * est. Una tabella lusorem unum curat.
  *
- * PAGINAE: arbor (nodus emitur aut redditur), servatae (revocare,
+ * PAGINAE: arbor glandis, arbor arcus (nodus emitur aut redditur),
+ * servatae (revocare,
  * servare, titulum mutare), liber.
  *
  * USUS:
@@ -28,6 +29,7 @@
 
 nomen enumeratio {
     ARTES_PAGINA_ARBOR = ZEPHYRUM,
+    ARTES_PAGINA_ARCUS,
     ARTES_PAGINA_SERVATAE,
     ARTES_PAGINA_LIBER,
     ARTES_PAGINAE
@@ -61,6 +63,12 @@ vacuum
 artes_tabella_aperire (
     ArtesTabella* t,
              i32  lusor);
+
+/* arbor paginae patentis, numerus quem artes.h 'lusor' vocat;
+ * ARTES_ARBORES: pagina arbor non est */
+i32
+artes_tabella_arbor (
+    constans ArtesTabella* t);
 
 /* VERUM si @artes mutatae sunt */
 b32

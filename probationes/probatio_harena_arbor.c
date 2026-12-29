@@ -76,11 +76,11 @@ _sectio_claves (
     }
 
     CREDO_GRADUS("numerus paginam eligit, personam non mutat");
-    _premere(&l, '2');
+    _premere(&l, '3');
     (vacuum)harena_arborem_curare(&a, &l, &artes);
     CREDO_AEQUALIS_I32((i32)a.tabella.pagina,
         (i32)ARTES_PAGINA_SERVATAE);
-    CREDO_FALSUM(ligamina_ictum(&l, HARENA_ACTIO_PERSONA_I + I));
+    CREDO_FALSUM(ligamina_ictum(&l, HARENA_ACTIO_PERSONA_I + II));
 
     CREDO_GRADUS("T claudit; ictus glandis hic pressus perit");
     _premere(&l, 'l');
@@ -252,6 +252,25 @@ _sectio_reddere (
     CREDO_AEQUALIS_I32(artes.nodi[ZEPHYRUM], ZEPHYRUM);
     CREDO_FALSUM(harena_arborem_curare(&a, &l, &artes));
     CREDO_AEQUALIS_I32(a.tabella.reddenda, ZEPHYRUM);
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, FALSUM);
+
+    CREDO_GRADUS("in pagina arcus arcum solum reddit");
+    (vacuum)artes_ponere(&artes, ZEPHYRUM, nodi);
+    (vacuum)artes_ponere(&artes, ARTES_ARCUS(ZEPHYRUM), I);
+    a.tabella.pagina = ARTES_PAGINA_ARCUS;
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, VERUM);
+    per (k = ZEPHYRUM; k < ARTES_REDDENDI_MORA; k++)
+    {
+        CREDO_FALSUM(harena_arborem_curare(&a, &l, &artes));
+    }
+    CREDO_VERUM(harena_arborem_curare(&a, &l, &artes));
+    CREDO_AEQUALIS_I32(artes.nodi[ARTES_ARCUS(ZEPHYRUM)], ZEPHYRUM);
+    CREDO_AEQUALIS_I32(artes.nodi[ZEPHYRUM], nodi);
+
+    CREDO_GRADUS("tabella cum arcu in manu in pagina eius aperitur");
+    artes_telum_mutare(&artes, ZEPHYRUM, FALSUM);
+    harena_arborem_teli_aperire(&a, &l, &artes, ZEPHYRUM);
+    CREDO_AEQUALIS_I32((i32)a.tabella.pagina, (i32)ARTES_PAGINA_ARCUS);
 }
 
 /* littera sex pixela lata est, tabella CCCXX: libri descriptio a

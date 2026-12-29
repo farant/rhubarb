@@ -92,6 +92,13 @@ What is tied to ONE tree today:
 - `ICONES` in `lib/artes_tabella.c` holds the icons, 11 x 11 characters each.
 - The notebook flags (`inventa`) have 18 of 32 bits free.
 
+## 2026-12-29 - the bow's tree is in
+
+- Done as one longer `nodi[ARTES_ARBORES]` instead of a second index: see
+  `lib/telum.worklog.md`. Pages are now acorn, bow, builds, notebook.
+- A build stores both trees. A tree that was empty when the build was saved is
+  left as it is when the build is recalled, so old builds do not wipe the bow.
+
 ## 2026-12-29: old presses emptied the tree
 
 Fran saw the tree empty after entering a dungeon. `ligamina_ictum` keeps a
@@ -107,3 +114,13 @@ and HELD for 45 steps (`ARTES_REDDENDI_MORA`); a label and a filling bar say
 so. The count lives in `ArtesTabella.reddenda` because the picture shows it,
 but `harena_arbor` counts, as it alone knows what is held. Notebook texts
 may have 35 characters at most (the test checks), they ran off the edge.
+
+## 2026-12-29: the bow gets a line of its own
+
+- `artes_scribere` writes version 2 again, without the bow, so builds from
+  before the bow read it. `artes_arcum_scribere` / `artes_arcum_legere` hold
+  the bow's trees, the bow part of the eight builds and the weapons in hand.
+  Read the bow's line after the skill line: the points come from there.
+- Version 3 (bow at the end of the same line) is read, never written. See
+  `possessiones.worklog.md` for the reason.
+- `bin/harena` keeps the bow in `build/harena/arcus.txt` beside `artes.txt`.

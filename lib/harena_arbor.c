@@ -26,6 +26,37 @@ harena_arborem_aperire (
     a->patet = VERUM;
 }
 
+vacuum
+harena_arborem_teli_aperire (
+       HarenaArbor* a,
+          Ligamina* l,
+    constans Artes* artes,
+               i32  lusor)
+{
+    harena_arborem_aperire(a, l, lusor);
+    si (artes->tela[a->tabella.lusor] == (i32)TELUM_ARCUS)
+    {
+        a->tabella.pagina = ARTES_PAGINA_ARCUS;
+    }
+}
+
+b32
+harena_arbor_telum_curare (
+    Ligamina* l,
+       Artes* artes,
+         i32  lusor)
+{
+    b32 proximum  = ligamina_ictum(l, HARENA_ACTIO_TELUM);
+    b32 prius     = ligamina_ictum(l, HARENA_ACTIO_TELUM_PRIUS);
+
+    si (proximum == prius)
+    {
+        redde FALSUM;
+    }
+    artes_telum_mutare(artes, lusor, prius);
+    redde VERUM;
+}
+
 /* directio clavibus aut baculo sinistro nunc tenta */
 interior b32
 _directionem_legere (
@@ -123,16 +154,17 @@ _alteram_curare (
           Artes* artes)
 {
     ArtesTabella* t      = &a->tabella;
+             i32  arbor  = artes_tabella_arbor(t);
              b32  ictus  = ligamina_ictum(l, HARENA_ACTIO_ALTERA);
 
     ictus = ligamina_ictum(l, HARENA_ACTIO_ORDINARIUS) || ictus;
-    si (t->pagina != ARTES_PAGINA_ARBOR)
+    si (arbor >= ARTES_ARBORES)
     {
         t->reddenda = ZEPHYRUM;
         redde ictus && artes_tabella_agere(t, artes,
             ARTES_ACTIO_ALTERA);
     }
-    si (   artes->nodi[t->lusor] == ZEPHYRUM
+    si (   artes->nodi[arbor] == ZEPHYRUM
         || (!ictus && t->reddenda == ZEPHYRUM)
         || (!ligamina_tenta(l, HARENA_ACTIO_ALTERA)
         && !ligamina_tenta(l, HARENA_ACTIO_ORDINARIUS)))
