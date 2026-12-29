@@ -177,7 +177,7 @@ _latus_struere (
             b32  alter = (k / FASCIAE) % II == ZEPHYRUM;
             b32  curva = _abs(e->curvatura) > 0.018f;
      StereometriaVector infra = _sectio(e, via, -3.0f);
-     StereometriaVector extus = _sectio(e, extra + 6.0f * signum, 0.3f);
+     StereometriaVector exterior = _sectio(e, extra + 6.0f * signum, 0.3f);
 
     /* margo: in curvis ruber et albus */
     _fascia(s, m[curva ? (alter ? MATERIA_MARGO : MATERIA_MARGO_ALTER)
@@ -189,7 +189,7 @@ _latus_struere (
             infra);
         /* murus: facies ad viam, corona, facies aversa */
         _fascia(s, m[alter ? MATERIA_MURUS : MATERIA_MURUS_ALTER], e, f,
-            extra, 0.0f, extra, MURI_ALTITUDO, extus);
+            extra, 0.0f, extra, MURI_ALTITUDO, exterior);
         _fascia(s, m[MATERIA_CORONA], e, f, extra - 0.08f * signum,
             MURI_ALTITUDO, murus, MURI_ALTITUDO, infra);
         _fascia(s, m[MATERIA_LATUS], e, f, murus, MURI_ALTITUDO, murus,
@@ -619,15 +619,15 @@ _liberum (
                     f32  z,
                     f32  spatium)
 {
-    f32 dx;
-    f32 dz;
+    f32 longe_x;
+    f32 longe_z;
     i32 k;
 
     per (k = ZEPHYRUM; k < via->numerus; k += II)
     {
-        dx = via->exempla[k].x - x;
-        dz = via->exempla[k].z - z;
-        si (dx * dx + dz * dz < spatium * spatium)
+        longe_x = via->exempla[k].x - x;
+        longe_z = via->exempla[k].z - z;
+        si (longe_x * longe_x + longe_z * longe_z < spatium * spatium)
         {
             redde FALSUM;
         }

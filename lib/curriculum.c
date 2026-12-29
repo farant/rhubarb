@@ -38,7 +38,7 @@ _inter (
 }
 
 interior f32
-_spline (
+_lineam_flectere (
     f32 a,
     f32 b,
     f32 c,
@@ -65,8 +65,8 @@ _in_linea (
     constans CurriculiPunctum* d = &p[(k + II) % numerus];
                           f32  u = t * t * (3.0f - 2.0f * t);
 
-    q->x = _spline(a->x, b->x, c->x, d->x, t);
-    q->z = _spline(a->z, b->z, c->z, d->z, t);
+    q->x = _lineam_flectere(a->x, b->x, c->x, d->x, t);
+    q->z = _lineam_flectere(a->z, b->z, c->z, d->z, t);
     q->y = b->y + (c->y - b->y) * u;
 }
 

@@ -112,10 +112,10 @@ _viam_struere (
     constans Punctum* f;
                  f32 speculum;
                  f32 mensura;
-                 f32 ax;
-                 f32 az;
-                 f32 bx;
-                 f32 bz;
+                 f32 ante_x;
+                 f32 ante_z;
+                 f32 post_x;
+                 f32 post_z;
                  f32 q;
                  i32 k;
                  i32 a;
@@ -152,14 +152,14 @@ _viam_struere (
         /* latus exterius curvae attollitur */
         a   = (k + PUNCTA - I) % PUNCTA;
         b   = (k + I) % PUNCTA;
-        ax  = puncta[k].x - puncta[a].x;
-        az  = puncta[k].z - puncta[a].z;
-        bx  = puncta[b].x - puncta[k].x;
-        bz  = puncta[b].z - puncta[k].z;
-        q   = (f32)sqrt((f64)((ax * ax + az * az)
-            * (bx * bx + bz * bz)));
-        /* dextra directionis a est (-az, ax) */
-        q   = (bx * -az + bz * ax) / q;
+        ante_x  = puncta[k].x - puncta[a].x;
+        ante_z  = puncta[k].z - puncta[a].z;
+        post_x  = puncta[b].x - puncta[k].x;
+        post_z  = puncta[b].z - puncta[k].z;
+        q   = (f32)sqrt((f64)((ante_x * ante_x + ante_z * ante_z)
+            * (post_x * post_x + post_z * post_z)));
+        /* dextra directionis a est (-ante_z, ante_x) */
+        q   = (post_x * -ante_z + post_z * ante_x) / q;
         puncta[k].transversum = -0.13f * q;
     }
     redde curriculum_struere(&c->via, puncta, PUNCTA, piscina);
