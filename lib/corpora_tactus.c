@@ -1141,7 +1141,8 @@ _facies_parare (
 
         _aciem_vertere(p, situs->versio, numerus, &s->normales);
         _producta(&s->normales, situs->positio, numerus, altitudines);
-        per (i = ZEPHYRUM; i < numerus; i++)
+        /* etiam loci repetiti: in _limites_ponere cum ceteris certant */
+        per (i = ZEPHYRUM; i < numerus || (i & III) != ZEPHYRUM; i++)
         {
             s->distantiae[i] += altitudines[i];
         }

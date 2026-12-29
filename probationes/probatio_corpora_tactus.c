@@ -24,6 +24,8 @@
 #define SOLIDORUM            XXIV
 #define MARGO                0.05f
 #define BITORUM_DIGESTUM     0xC72C268Au
+/* casus fortuiti omnes, ordine utroque: ex via antiqua sine quaternis */
+#define FORTUITORUM_DIGESTUM 0x6127BCC8u
 /* praelatio: quingentesima mensurae minoris, et rotundatio */
 #define PRAELATIO            0.0021
 #define EPSILON_F            1.0e-4f
@@ -777,6 +779,23 @@ _iudicare (
     redde ZEPHYRUM;
 }
 
+interior i32
+_digerere (
+                i32  digestum,
+    constans vacuum* data,
+     memoriae_index  octeti)
+{
+    constans insignatus character* p =
+        (constans insignatus character*)data;
+                   memoriae_index i;
+
+    per (i = ZEPHYRUM; i < octeti; i++)
+    {
+        digestum = (digestum ^ (i32)p[i]) * 0x01000193u;
+    }
+    redde digestum;
+}
+
 interior vacuum
 _sectio_fortuita (
     CredoContextus* c)
@@ -790,6 +809,7 @@ _sectio_fortuita (
                            i32 dissentiunt  = ZEPHYRUM;
                            i32 tarda        = ZEPHYRUM;
                            i32 quattuor     = ZEPHYRUM;
+                           i32 digestum     = 0x811C9DC5u;
                            i32 i;
 
     (vacuum)c;
@@ -845,6 +865,8 @@ _sectio_fortuita (
         /* ordine verso */
         iterum = corpora_tactus_quaerere(&fb, &sb, &fa, &sa, MARGO,
             NIHIL, &versus);
+        digestum  = _digerere(digestum, &t, magnitudo(t));
+        digestum  = _digerere(digestum, &versus, magnitudo(versus));
         si (separatio < -1.0e-5 && tangit && iterum)
         {
             si (_iudicare(&fb, &sb, &fa, &sa, iterum, &versus,
@@ -869,6 +891,11 @@ _sectio_fortuita (
     }
     CREDO_AEQUALIS_I32 (dissentiunt, ZEPHYRUM);
     CREDO_AEQUALIS_I32 (tarda, ZEPHYRUM);
+    si (digestum != FORTUITORUM_DIGESTUM)
+    {
+        imprimere("\n    fortuita: digestum 0x%08Xu\n", digestum);
+    }
+    CREDO_AEQUALIS_I32 (digestum, FORTUITORUM_DIGESTUM);
     imprimere("\n    fortuita: penetrantia %u, vicina %u, quattuor "
         "punctorum %u, normalis alia ordine verso %u\n", penetrantia,
         vicina, quattuor, aversa);
@@ -1037,23 +1064,6 @@ _sectio_prava (
     CREDO_VERUM (corpora_tactus_quaerere(&f_cubi, &s, &f_cubi, &s, 0.0f,
         &memoria, &t));
     CREDO_VERUM (memoria.a < XII);
-}
-
-interior i32
-_digerere (
-                i32  digestum,
-    constans vacuum* data,
-     memoriae_index  octeti)
-{
-    constans insignatus character* p =
-        (constans insignatus character*)data;
-                   memoriae_index i;
-
-    per (i = ZEPHYRUM; i < octeti; i++)
-    {
-        digestum = (digestum ^ (i32)p[i]) * 0x01000193u;
-    }
-    redde digestum;
 }
 
 /* paria per gradus volventia, cum memoria: status longus */

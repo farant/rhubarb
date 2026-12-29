@@ -2,10 +2,11 @@
  * corpora_quaterna_interna.h - PRIVATUM corporum rigidorum: quattuor
  * f32 simul
  *
- * In x86-64 instructiones SSE2, in ARMv8 NEON (utraeque semper adsunt),
- * aliter structura quattuor numerorum ex C puro. Omnis via eadem bita dat: singulae
- * operationes IEEE sunt, nullae in unam funduntur (issues/00650), et
- * minimum in omnibus 'a < b ? a : b' est, etiam inter +0 et -0.
+ * In x86-64 instructiones SSE2, in ARMv8 NEON (semper adsunt), aliter
+ * structura quattuor numerorum ex C puro. Omnis via eadem bita dat:
+ * singulae operationes IEEE sunt, nullae in unam funduntur
+ * (issues/00650), et minimum in omnibus 'a < b ? a : b' est, etiam
+ * inter +0 et -0.
  *
  * Tabulae ordinatae esse non debent. Signa conferendi: bitum k pro
  * numero k.

@@ -68,3 +68,20 @@ used: between +0 and -0 it always picks -0, while the other branches do
 `a < b ? a : b`. Helpers that only some files use carry a GNU `unused`
 attribute (clang -Wunused-function counts static functions in headers;
 MSVC says nothing, so only the Mac build shows it).
+
+## 2026-12-29 - the padding slots compete too
+
+First four-at-a-time version had a real fault: `_facies_parare` added the
+placement's offset to the plane distances of the true faces only, not to
+the padding up to a multiple of four. `_limites_ponere` takes the maximum
+over whole groups, so with a face count not divisible by four a padding
+slot could win and become the "best face". 1 of 40,000 random contacts
+came out different; every rock and box scene had agreed.
+
+Found by section `fortuita` (reversed order, one disagreement) on the Mac.
+Now that section also pins a digest over all its contacts in both orders;
+the value comes from the code before the change. Rule: whoever pads an
+array for groups of four must pad every array that is read with it.
+Compared outside the suite, old against new: 240,000 random contacts, 24
+random worlds (bodies added, removed, moved; hole; full pair table;
+workers), all equal, also with the plain C branch.
