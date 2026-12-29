@@ -55,11 +55,13 @@ harena_descensus_creare (
     {
         memset(d->vorago, ZEPHYRUM, magnitudo(*d->vorago));
     }
-    d->dolia   = harena_dolia_creare(piscina);
-    d->fauces  = harena_fauces_creare(piscina);
+    d->dolia     = harena_dolia_creare(piscina);
+    d->machinae  = harena_machinae_creare(piscina);
+    d->fauces    = harena_fauces_creare(piscina);
     redde d->saltus != NIHIL && d->carrus != NIHIL
         && d->vorago != NIHIL && d->bellum != NIHIL
-        && d->dolia != NIHIL && d->fauces != NIHIL;
+        && d->dolia != NIHIL && d->machinae != NIHIL
+        && d->fauces != NIHIL;
 }
 
 interior vacuum
@@ -576,6 +578,7 @@ _hypogeum_agere (
         h->castra = mores->mercium->castra;
         harena_merces_ante(&d->merces, mores->mercium, h, pugna);
     }
+    harena_machinae_ante(d->machinae, mores->machinae, h, pugna);
     harena_hypogeum_gradi(h, pugna, mores->pugnae, &incolarum,
         voluntates, PUGNA_DT);
     si (mores->fauces && h->solum.profunditas == profunditas)
@@ -593,6 +596,10 @@ _hypogeum_agere (
         harena_iactus_gradi(&d->iactus, mores->iactus, h, pugna,
             mores->pugnae, mores->incolarum, PUGNA_DT);
     }
+    harena_machinae_post(d->machinae, mores->machinae, h, pugna,
+        mores->pugnae, &incolarum, priores,
+        mores->iactus ? &d->iactus.missilia : NIHIL,
+        mores->elementa ? &d->elementa.leges : NIHIL);
     si (mores->elementa && h->solum.profunditas == profunditas)
     {
         /* post damna omnia: ictus quilibet rigentem frangit */

@@ -30,6 +30,7 @@
 #include "harena_fauces.h"
 #include "harena_hypogeum.h"
 #include "harena_iactus.h"
+#include "harena_machinae.h"
 #include "harena_merces.h"
 #include "harena_saltus.h"
 #include "harena_vorago.h"
@@ -55,6 +56,7 @@ nomen structura {
                            s32  carrus_per;
                            s32  vorago_per;
                            s32  bellum_per;
+                           s32  machinae;     /* harena.machinae */
 } HarenaDescensusMores;
 
 /* qualia sola descensus habeat */
@@ -84,6 +86,7 @@ nomen structura {
       HarenaSaltus* saltus;
            Piscina* piscina;
        HarenaDolia* dolia;         /* corpora doliorum, soli cuiusque */
+    HarenaMachinae* machinae;      /* valvae, lucernae: in mundo eodem */
                b32  in_saltu;       /* nunc; hypogeum exspectat */
       HarenaCarrus* carrus;
                b32  in_carro;       /* item; numquam ambo */

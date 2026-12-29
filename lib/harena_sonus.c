@@ -249,7 +249,17 @@ hic_manens constans structura {
     { "harena_fulmen", 0.5f, { 1.0f,
         0.001f, 0.05f, 0.7f, 0.16f, 1500.0f, -9.0f, 0.0f, 9.0f,
         46.0f, 0.5f, 0.03f, 0.2f, 0.0f, 9000.0f, 400.0f, 0.0f, 0.0f,
-        0.46f, 0.08f } }
+        0.46f, 0.08f } },
+    /* cardo stridet */
+    { "harena_stridor", 0.22f, { 2.0f,
+        0.04f, 0.16f, 0.0f, 0.18f, 210.0f, 1.8f, 0.0f, 0.8f,
+        23.0f, 1.0f, 0.0f, 0.3f, 0.0f, 1900.0f, 260.0f, 0.0f, 0.0f,
+        0.34f, 0.12f } },
+    /* lignum percussum */
+    { "harena_valva", 0.6f, { 4.0f,
+        0.001f, 0.03f, 0.7f, 0.16f, 210.0f, -5.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 900.0f, 60.0f, 0.0f, 0.0f,
+        0.60f, 0.10f } }
 };
 
 /* exitus nondum apertus: proprius nullatus, qui tacet */

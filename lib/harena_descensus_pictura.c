@@ -26,13 +26,25 @@ harena_descensus_picturam_creare (
     p->iactuum      = harena_iactus_pictura_creare(piscina);
     p->elementorum  = harena_elementa_pictura_creare(piscina);
     p->faucium      = harena_fauces_pictura_creare(piscina);
+    p->machinarum   = harena_machinae_pictura_creare(piscina);
     p->saltus       = harena_saltus_pictura_creare(piscina);
     p->carrus       = harena_carrus_pictura_creare(piscina);
     p->vorago       = harena_vorago_pictura_creare(piscina);
     p->bellum       = harena_bellum_pictura_creare(piscina);
     redde pictura && gigantis && p->hypogei && p->mercium && p->saltus
         && p->carrus && p->vorago && p->bellum && p->iactuum
-        && p->elementorum && p->faucium;
+        && p->elementorum && p->faucium && p->machinarum;
+}
+
+/* quota pars gradus proximi tempore @mundi transierit */
+interior f32
+_pars_gradus (
+    constans Pugna* pugna,
+               f32  mundi)
+{
+    f32 pars = mundi / PUGNA_DT - (f32)pugna->passus + 1.0f;
+
+    redde pars < 0.0f ? 0.0f : pars > 1.0f ? 1.0f : pars;
 }
 
 /* solum et, si adest, gigas eius */
@@ -46,6 +58,8 @@ _locare (
    constans HarenaHypogeum* h = &p->descensus->hypogeum;
 
     harena_hypogeum_locare(p->hypogei, index, mundi);
+    harena_machinae_locare(p->machinarum, p->descensus->machinae, h,
+        index, p->pugna ? _pars_gradus(p->pugna, mundi) : 1.0f);
     harena_fauces_locare(p->faucium, index);
     harena_merces_locare(p->mercium, &p->descensus->merces, h, index,
         mundi);
@@ -71,10 +85,9 @@ _bellum_locare (
     HarenaDescensusPictura* p = (HarenaDescensusPictura*)datum;
   constans HarenaDescensus* d = p->descensus;
    constans HarenaHypogeum* h = &d->bellum->facies;
-                       f32  pars = p->pugna ? mundi / PUGNA_DT
-                           - (f32)p->pugna->passus + 1.0f : 1.0f;
+                       f32  pars = p->pugna
+                           ? _pars_gradus(p->pugna, mundi) : 1.0f;
 
-    pars = pars < 0.0f ? 0.0f : pars > 1.0f ? 1.0f : pars;
     harena_bellum_locare(p->bellum, index, mundi, pars);
     harena_merces_locare(p->mercium, &d->merces, h, index, mundi);
     harena_iactus_locare(p->iactuum, &d->iactus, index, mundi);
@@ -232,6 +245,8 @@ harena_descensus_picturam_gradui (
             &p->descensus->hypogeum);
         harena_fauces_picturam_gradui(p->faucium,
             p->descensus->fauces, p->pictura);
+        harena_machinae_picturam_gradui(p->descensus->machinae,
+            p->pictura);
     }
     harena_iactus_picturam_gradui(&p->descensus->iactus, p->pictura);
     harena_elementa_picturam_gradui(p->elementorum,
@@ -347,6 +362,10 @@ harena_descensus_sonare (
     si (d->in_bello)
     {
         harena_bellum_sonare(d->bellum, sonus);
+    }
+    alioquin
+    {
+        harena_machinae_sonare(d->machinae, sonus);
     }
     harena_iactus_sonare(&d->iactus, sonus);
     harena_elementa_sonare(&d->elementa, sonus);
