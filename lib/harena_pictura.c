@@ -125,6 +125,7 @@ nomen structura {
 } Positura;
 
 structura HarenaPictura {
+  StatuaPictrixNumeri  numeri;       /* quadri ultimi */
               Piscina* piscina;
                 Forma  conclave;
                 Forma  arcus[III][ARCUS_GRADUS];
@@ -2139,5 +2140,12 @@ harena_pictura_pingere (
     }
     statua_locatae_sphaeras_supplere(index, sp);
     redde statua_locatae_scaenam_pingere(index, sp, &oculus, ZEPHYRUM,
-        ZEPHYRUM, latitudo, altitudo, &lux, NIHIL);
+        ZEPHYRUM, latitudo, altitudo, &lux, &p->numeri);
+}
+
+constans StatuaPictrixNumeri*
+harena_picturae_numeri (
+    constans HarenaPictura* pictura)
+{
+    redde pictura ? &pictura->numeri : NIHIL;
 }

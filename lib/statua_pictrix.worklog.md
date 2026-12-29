@@ -1037,8 +1037,13 @@ castle 9.7 -> 6.3. 32 reference pictures identical after each step.
   the shader moves (wind, grass) need a margin of their own.
 - This also ended silent losses. The dungeon allows 4096 drawn pieces a
   frame, and the busiest effects room passed that on 535 of 600 frames;
-  hearts, ice chunks and mushroom pads were dropped without a word. With
-  off-screen pieces left out its maximum is 2573.
+  hearts, ice chunks and mushroom pads were dropped without a word.
+  Leaving off-screen pieces out was NOT enough: the true peak found so
+  far is 4229 (floor 7, seed 3, room of barrels, all upgrades), and the
+  placed models reached 2022 of 2048. An earlier version of this note
+  gave 2573, which was the maximum of one short run. The limits are now
+  16384 pieces and 8192 models (`harena_fenestra.h`), and both the
+  dungeon game and the walker report when one is passed.
 - Content keys hash words instead of bytes: uploading a model is mostly
   hashing. Keys never leave the process, so their values may change.
 - `_visas_ordinare` replaces `qsort`: digits of the 4 key bytes, bytes

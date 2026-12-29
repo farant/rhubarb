@@ -5581,33 +5581,15 @@ _onus_notare (
     }
 }
 
-/* post quadrum pictum: quid omissum sit. Sine defectu numeri pauci
- * comparantur */
+/* tabulae pictricis et index, in terra et in hypogeo eaedem */
 interior vacuum
-_defectus_curare (
-    Cursus* cursus,
-       b32  mutata)
+_tabulas_iudicare (
+    Cursus* cursus)
 {
-          AmbulatorDefectus* d = &cursus->defectus;
-          StatuaPictrixOnus  onus;
-      StatuaLocatarumNumeri  index;
-                        b32  debetur;
+        AmbulatorDefectus* d = &cursus->defectus;
+         StatuaPictrixOnus onus;
+    StatuaLocatarumNumeri  index;
 
-    si (!d->valet)
-    {
-        redde;
-    }
-    ambulator_defectus_quadrum(d, _nunc(cursus));
-    si (mutata)
-    {
-        character additum[AMBULATOR_DEFECTUS_ADDITUM];
-
-        _defectus_locum_scribere(cursus, additum);
-        (vacuum)ambulator_defectus_notare(d, "PERSONA AUT LOCUS NOVUS",
-            additum);
-    }
-    _onus_notare(cursus);
-    _personam_absentem_notare(cursus);
     onus.statuae          = ZEPHYRUM;
     onus.statuae_maximae  = STATUA_PICTRIX_STATUAE_MAXIMAE;
     si (cursus->numeri.imparatae > ZEPHYRUM)
@@ -5626,6 +5608,51 @@ _defectus_curare (
     _defectum_iudicare(cursus, AMBULATOR_DEFECTUS_INDEX,
         ambulator_defectus_summam_videre(d, AMBULATOR_DEFECTUS_INDEX,
             index.capacitas, index.omissae), NIHIL);
+}
+
+/* quadrum hypogei pictum: quid omissum sit */
+interior vacuum
+_defectus_hypogei_curare (
+    Cursus* cursus)
+{
+    constans StatuaPictrixNumeri* numeri = ambulator_hypogeum_numeri(
+        cursus->hypogeum);
+
+    si (!cursus->defectus.valet || !numeri)
+    {
+        redde;
+    }
+    ambulator_defectus_quadrum(&cursus->defectus, _nunc(cursus));
+    cursus->numeri = *numeri;
+    _tabulas_iudicare(cursus);
+}
+
+/* post quadrum pictum: quid omissum sit. Sine defectu numeri pauci
+ * comparantur */
+interior vacuum
+_defectus_curare (
+    Cursus* cursus,
+       b32  mutata)
+{
+    AmbulatorDefectus* d = &cursus->defectus;
+                  b32  debetur;
+
+    si (!d->valet)
+    {
+        redde;
+    }
+    ambulator_defectus_quadrum(d, _nunc(cursus));
+    si (mutata)
+    {
+        character additum[AMBULATOR_DEFECTUS_ADDITUM];
+
+        _defectus_locum_scribere(cursus, additum);
+        (vacuum)ambulator_defectus_notare(d, "PERSONA AUT LOCUS NOVUS",
+            additum);
+    }
+    _onus_notare(cursus);
+    _personam_absentem_notare(cursus);
+    _tabulas_iudicare(cursus);
     _defectum_iudicare(cursus, AMBULATOR_DEFECTUS_VAPORES,
         ambulator_defectum_videre(d, AMBULATOR_DEFECTUS_VAPORES,
             ASPERGO_MAXIMA + cursus->vapores_omissi, ASPERGO_MAXIMA,
@@ -5811,8 +5838,11 @@ _per_machinam_pingere (
     }
     si (cursus->in_hypogeo)
     {
-        redde ambulator_hypogeum_pingere(cursus->hypogeum,
+        b32 bene = ambulator_hypogeum_pingere(cursus->hypogeum,
             cursus->pro.pictrix, cursus->pro.index);
+
+        _defectus_hypogei_curare(cursus);
+        redde bene;
     }
     _scaenam_pingere(cursus);
     pictrix_horologium_incipere(cursus->pro.pictrix,

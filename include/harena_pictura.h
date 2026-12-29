@@ -203,4 +203,10 @@ harena_pictura_pingere (
                     i32  latitudo,
                     i32  altitudo);
 
+/* numeri quadri ultimi picti: nimiae et imparatae pictae non sunt.
+ * NIHIL si pictura NIHIL */
+constans StatuaPictrixNumeri*
+harena_picturae_numeri (
+    constans HarenaPictura* pictura);
+
 #endif /* HARENA_PICTURA_H */

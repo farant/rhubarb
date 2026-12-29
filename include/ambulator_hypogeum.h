@@ -112,6 +112,11 @@ ambulator_hypogeum_pingere (
               Pictrix* pictrix,
         StatuaLocatae* index);
 
+/* quadri ultimi: harena_picturae_numeri */
+constans StatuaPictrixNumeri*
+ambulator_hypogeum_numeri (
+    constans AmbulatorHypogeum* h);
+
 /* pars aquae in loco, ad stratum rivi; 0 siccum */
 f32
 ambulator_hypogeum_aqua (
