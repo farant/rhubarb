@@ -29,7 +29,7 @@
 #include "pugna_mores.h"
 
 #define HARENA_IACTUS_COPIA   VI     /* glandes in manu, summa */
-#define HARENA_IACTUS_REI     III    /* rerum praevisarum summa */
+#define HARENA_IACTUS_REI     VIII   /* rerum praevisarum summa */
 #define HARENA_IACTUS_PUNCTA  XVI    /* viae praevisae, per rem */
 
 nomen structura {
@@ -66,7 +66,11 @@ nomen structura {
        IactusVoluntas voluntates[PUGNA_ATHLETAE];
     HarenaIactusLusor lusores[PUGNA_ATHLETAE];
              Missilia missilia;
-          IactusForma forma;         /* cum modis, gradu ultimo */
+                  i32 modi[PUGNA_ATHLETAE]; /* vexilla artium cuiusque:
+                                      * vocans ponit; modi morum
+                                      * omnibus adduntur */
+          IactusForma formae[PUGNA_ATHLETAE]; /* cum modis, gradu
+                                      * ultimo */
                   s32 copia;
                   i32 passus;        /* pugnae, gradu ultimo */
                   b32 agitur;
@@ -82,7 +86,7 @@ harena_iactus_mores_instituere (
     HarenaIactusMores* mores,
      ConstitutioCausa* causa);
 
-/* locus novus: nihil volat, manus plenae. Voluntates manent */
+/* locus novus: nihil volat, manus plenae. Voluntates et modi manent */
 vacuum
 harena_iactus_incipere (
     HarenaIactus* iactus);

@@ -125,8 +125,8 @@ _retinere (
             z       = w;
         }
     }
-    f->x  = x;
-    f->z  = z;
+    f->x = x;
+    f->z = z;
 }
 
 
@@ -266,8 +266,8 @@ _saxum_tradere (
     memset(&s->cibi[k], ZEPHYRUM, magnitudo(s->cibi[k]));
     r->genus = HARENA_RES_SAXUM;
     (vacuum)gigas_saxi_locus(saxum, &r->x, &r->y, &r->z);
-    r->versio  = stereometria_quaternio_identitas();
-    s->creaturae[k] = PUGNA_NEMO;
+    r->versio        = stereometria_quaternio_identitas();
+    s->creaturae[k]  = PUGNA_NEMO;
     si (!harena_scaena_rem_ponere(s, k))
     {
         redde FALSUM;
@@ -289,24 +289,24 @@ _gigantem_deicere (
                Pugna* p)
 {
     PugnaCreatura* c = &p->creaturae[a->gigas.index];
-      FaucesCibus cibus;
-              i32 k;
+      FaucesCibus  cibus;
+              i32  k;
 
     a->gigantis = fauces_personam_tradere(a->scaena.mundus,
         stereometria_vector(c->x, 0.0f, c->z),
         stereometria_vector((a->scaena.fauces.x - c->x) * 0.8f, 0.0f,
         (a->scaena.fauces.z - c->z) * 0.8f), GIGANTIS_CORPUS,
         a->mores.altitudo, &cibus);
-    a->gigas_cadit     = VERUM;
-    a->gigas.actus     = GIGAS_TITUBAT;
-    a->gigas.tempus    = 0.0f;
+    a->gigas_cadit   = VERUM;
+    a->gigas.actus   = GIGAS_TITUBAT;
+    a->gigas.tempus  = 0.0f;
     /* solum tremit, pulvis surgit */
-    a->gigas.eventuum                = I;
-    a->gigas.eventus[ZEPHYRUM].genus = GIGAS_EVENTUS_CADIT;
-    a->gigas.eventus[ZEPHYRUM].x     = c->x;
-    a->gigas.eventus[ZEPHYRUM].y     = 0.0f;
-    a->gigas.eventus[ZEPHYRUM].z     = c->z;
-    a->gigas.eventus[ZEPHYRUM].vis   = 1.0f;
+    a->gigas.eventuum                 = I;
+    a->gigas.eventus[ZEPHYRUM].genus  = GIGAS_EVENTUS_CADIT;
+    a->gigas.eventus[ZEPHYRUM].x      = c->x;
+    a->gigas.eventus[ZEPHYRUM].y      = 0.0f;
+    a->gigas.eventus[ZEPHYRUM].z      = c->z;
+    a->gigas.eventus[ZEPHYRUM].vis    = 1.0f;
     per (k = ZEPHYRUM; k < GIGAS_SAXA; k++)
     {
         a->gigas.saxa[k].adest = FALSUM;
@@ -323,10 +323,10 @@ _gigantem_curare (
                   Pugna* p,
     constans PugnaMores* pugnae)
 {
-             Gigas* g = &a->gigas;
-            Fauces* f = &a->scaena.fauces;
-     PugnaCreatura* c = &p->creaturae[g->index];
-      PugnaAthleta  servatus = p->athletae[ZEPHYRUM];
+             Gigas* g         = &a->gigas;
+            Fauces* f         = &a->scaena.fauces;
+     PugnaCreatura* c         = &p->creaturae[g->index];
+      PugnaAthleta  servatus  = p->athletae[ZEPHYRUM];
                i32  k;
 
     si (!g->adest)
@@ -450,10 +450,10 @@ harena_aula_automaton (
                constans Pugna* p,
                           i32  ieiunium)
 {
-    constans Fauces* f = &a->scaena.fauces;
-    StereometriaVector meta;
-                   s32 hic;
-                   s32 ibi;
+       constans Fauces* f = &a->scaena.fauces;
+    StereometriaVector  meta;
+                   s32  hic;
+                   s32  ibi;
 
     meta = stereometria_vector(GIGANTIS_X - ILLECEBRA, 0.0f, 1.5f);
     si (a->gigas_devoratus)
@@ -470,16 +470,16 @@ harena_aula_automaton (
     }
     alioquin si (f->radius > HARENA_AULAE_GIGANTIS)
     {
-        meta.x  = p->creaturae[a->gigas.index].x;
-        meta.z  = p->creaturae[a->gigas.index].z;
+        meta.x = p->creaturae[a->gigas.index].x;
+        meta.z = p->creaturae[a->gigas.index].z;
     }
     alioquin
     {
         (vacuum)harena_scaena_proximam_quaerere(&a->scaena, p,
             ieiunium / CDXX % IV, &meta);
     }
-    hic  = _cella(f->x);
-    ibi  = _cella(meta.x);
+    hic = _cella(f->x);
+    ibi = _cella(meta.x);
     si (hic != ibi)
     {
         /* per portam proximam */

@@ -53,7 +53,7 @@ structura AmbulatorHypogeum {
                  b32  bulla_infera;   /* A in notitia ultima */
                  b32  bulla_exitus;   /* A tenta exitum petivit: donec
                                        * solvitur non salit */
-                 b32  servatum;       /* peculium prioris descensus */
+        Possessiones* possessiones;   /* vocantis */
 };
 
 AmbulatorHypogeum*
@@ -142,21 +142,18 @@ b32
 ambulator_hypogeum_intrare (
     AmbulatorHypogeum* h,
                   i64  semen,
-                  i32  persona)
+                  i32  persona,
+         Possessiones* possessiones)
 {
-    HarenaDescensusMores mores     = _mores(h);
-            HarenaMerces peculium  = h->descensus.merces;
+    HarenaDescensusMores mores = _mores(h);
 
     si (!harena_descensus_incipere(&h->descensus, &h->pugna, &mores,
         semen, I))
     {
         redde FALSUM;
     }
-    si (h->servatum)
-    {
-        h->descensus.merces.peculium = peculium.peculium;
-    }
-    h->servatum           = VERUM;
+    h->possessiones               = possessiones;
+    h->descensus.merces.peculium  = possessiones->peculium;
     h->persona[ZEPHYRUM]  = persona < PERSONAE_LUDI ? persona
         : ZEPHYRUM;
     h->persona[I]  = h->persona[ZEPHYRUM];
@@ -362,6 +359,7 @@ ambulator_hypogeum_agere (
     f32 ratio  = (f32)latitudo / (f32)(altitudo > ZEPHYRUM ? altitudo
         : I);
     i32 gradus = gradus_aequi_quot(&h->aequi, ms);
+    b32 intus  = VERUM;
 
     si (ligamina_ictum(&h->ligamina, HARENA_ACTIO_PAUSA))
     {
@@ -379,14 +377,14 @@ ambulator_hypogeum_agere (
     }
     (vacuum)ligamina_ictum(&h->ligamina, HARENA_ACTIO_EXI);
     (vacuum)ligamina_ictum(&h->ligamina, HARENA_ACTIO_TABELLA);
-    per (; gradus > ZEPHYRUM; gradus--)
+    h->descensus.iactus.modi[ZEPHYRUM] =
+        h->possessiones->artes.nodi[ZEPHYRUM];
+    per (; gradus > ZEPHYRUM && intus; gradus--)
     {
-        si (!_gradi(h, ratio))
-        {
-            redde FALSUM;
-        }
+        intus = _gradi(h, ratio);
     }
-    redde VERUM;
+    h->possessiones->peculium = h->descensus.merces.peculium;
+    redde intus;
 }
 
 interior vacuum

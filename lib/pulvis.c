@@ -10,6 +10,9 @@
 /* ventus scaenae (flexio herbae) in celeritatem particularum */
 #define VENTUS_PULVERIS  12.0f
 
+/* via inter nubes undae terrae */
+#define PASSUS_UNDAE     0.9f
+
 /* colores generum (sRGB): terra, harena, saxum, nix, aqua. Herba
  * genus non habet: color soli herbosi viridis est, pulvis non */
 hic_manens constans f32 PULVERIS_COLORES[PULVIS_GENERA][III] = {
@@ -190,7 +193,8 @@ pulvis_curare (
     /* saltus loci (tormentum, persona mutata): nihil emittitur */
     si (p->valet && via < 4.0f)
     {
-        f32 pes   = genus == PULVIS_AQUA ? aquae_altitudo
+        f32 pes   = genus == PULVIS_AQUA
+                && q->motus != PULVIS_MOTUS_UNDA ? aquae_altitudo
             : q->y + 0.06f;
         f32 impetus[III];
 
@@ -248,6 +252,23 @@ pulvis_curare (
                 (vacuum)particulae_emittere(p->particulae, &r, q->x,
                     pes, q->z, currit ? IV : II, impetus);
                 p->via -= passus;
+            }
+        }
+        alioquin si (in_solo && q->motus == PULVIS_MOTUS_UNDA)
+        {
+            p->via += via;
+            si (p->via > 4.0f * PASSUS_UNDAE)
+            {
+                p->via = 4.0f * PASSUS_UNDAE;
+            }
+            dum (p->via >= PASSUS_UNDAE)
+            {
+                ParticulaeRecepta r = _receptum(genus, 2.2f);
+
+                r.radius = 0.8f;
+                (vacuum)particulae_emittere(p->particulae, &r, q->x,
+                    pes, q->z, V, impetus);
+                p->via -= PASSUS_UNDAE;
             }
         }
         alioquin si (   genus       == PULVIS_AQUA
