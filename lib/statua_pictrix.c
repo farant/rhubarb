@@ -134,6 +134,7 @@ structura StatuaPictrix {
        PictrixPictio* pictiones_umbrarum;
              Propria* propria_umbrarum;
                 Visa* visae;
+                Visa* visae_alterae;  /* ordinationi */
                  f32* matrices;         /* ordine collectionis */
                  f32* matrices_ordinatae;
                  i32  pictionum_maximum;
@@ -1144,6 +1145,8 @@ statua_pictrix_creare (
         piscina, n * magnitudo(Propria), VIII);
     sp->visae = (Visa*)piscina_allocare_ordinatum(piscina,
         n * magnitudo(Visa), VIII);
+    sp->visae_alterae = (Visa*)piscina_allocare_ordinatum(piscina,
+        n * magnitudo(Visa), VIII);
     sp->matrices = (f32*)piscina_allocare_ordinatum(piscina,
         n * INSTANTIA_OCTETI, VIII);
     sp->matrices_ordinatae = (f32*)piscina_allocare_ordinatum(piscina,
@@ -1208,6 +1211,7 @@ statua_pictrix_creare (
         "statua: instantiae umbrarum", PICTRIX_COPIA_VERTICUM, NIHIL,
         pictionum_maximum * INSTANTIA_OCTETI, VERUM);
     si (   !bene || !sp->pictiones || !sp->propria || !sp->visae
+        || !sp->visae_alterae
         || !sp->pictiones_umbrarum || !sp->propria_umbrarum
         || sp->nebula.ansa == ZEPHYRUM
         || sp->aqua.ansa == ZEPHYRUM
@@ -1509,23 +1513,54 @@ nomen character clavis_statuas_capit[
     STATUA_PICTRIX_STATUAE_MAXIMAE <= CLAVIS_STATUA_MAXIMA + I
         ? I : -I];
 
-interior integer
-_visas_comparare (
-    constans vacuum* a,
-    constans vacuum* b)
+/* partes visas per clavem ordinare, pares ordine collectionis:
+ * per octetos clavis ab infimo, quisque transitus stabilis (partes
+ * ordine crescente veniunt). Octetus omnibus idem omittitur. */
+interior vacuum
+_visas_ordinare (
+    StatuaPictrix* sp,
+              i32  n)
 {
-    constans Visa* x = (constans Visa*)a;
-    constans Visa* y = (constans Visa*)b;
+    i32 numeri[IV][CCLVI];
+    i32 k;
+    i32 o;
 
-    si (x->clavis != y->clavis)
+    memset(numeri, ZEPHYRUM, magnitudo(numeri));
+    per (k = ZEPHYRUM; k < n; k++)
     {
-        redde x->clavis < y->clavis ? -I : I;
+        i32 clavis = sp->visae[k].clavis;
+
+        per (o = ZEPHYRUM; o < IV; o++)
+        {
+            numeri[o][(clavis >> (o * VIII)) & 0xFFu]++;
+        }
     }
-    si (x->ordo != y->ordo)
+    per (o = ZEPHYRUM; o < IV && n > ZEPHYRUM; o++)
     {
-        redde x->ordo < y->ordo ? -I : I;
+         i32  gradus  = o * VIII;
+        Visa* fons    = sp->visae;
+        Visa* meta    = sp->visae_alterae;
+         i32  summa   = ZEPHYRUM;
+
+        si (numeri[o][(fons[ZEPHYRUM].clavis >> gradus) & 0xFFu] == n)
+        {
+            perge;
+        }
+        per (k = ZEPHYRUM; k < CCLVI; k++)
+        {
+            i32 hic = numeri[o][k];
+
+            numeri[o][k]  = summa;
+            summa         += hic;
+        }
+        per (k = ZEPHYRUM; k < n; k++)
+        {
+            meta[numeri[o][(fons[k].clavis >> gradus) & 0xFFu]++] =
+                fons[k];
+        }
+        sp->visae          = meta;
+        sp->visae_alterae  = fons;
     }
-    redde ZEPHYRUM;
 }
 
 /* Quo partes colliguntur. Bis per quadrum lucis: semel oculo, semel
@@ -1537,10 +1572,9 @@ nomen structura {
                  PictrixCopia  truncus;
     constans PictrixApparatus* apparatus;   /* per faciem */
            StereometriaMatrix  visus;       /* mundus -> spatium */
-        constans StatuaOculus* oculus;      /* NIHIL: arca iudicat */
-                          i32  latitudo;
-                          i32  altitudo;
-                          f32  arca[V];     /* medium x y, dimidium,
+                StatuaCribrum  cribrum;     /* visus oculi; umbrantium
+                                             * arca iudicat */
+                          f32 arca[V];     /* medium x y, dimidium,
                                              * z minimum et maximum */
                           b32 illuminatum;
                           b32 umbrans;     /* emissiva omittitur */
@@ -1712,40 +1746,13 @@ _argumenta_valent (
     redde VERUM;
 }
 
-/* amplificatio maxima partis III x III */
-interior f32
-_amplificatio (
-    StereometriaMatrix m)
-{
-    f32 maxima = 0.0f;
-    f32 quadratum;
-    i32 k;
-
-    per (k = ZEPHYRUM; k < III; k++)
-    {
-        quadratum = m.e[k * IV] * m.e[k * IV]
-            + m.e[k * IV + I] * m.e[k * IV + I]
-            + m.e[k * IV + II] * m.e[k * IV + II];
-        si (quadratum > maxima)
-        {
-            maxima = quadratum;
-        }
-    }
-    redde (f32)sqrt((f64)maxima);
-}
-
 /* sphaera partis tota extra arcam lucis iacet */
 interior b32
 _extra_arcam (
-        constans Collectio* c,
-        StereometriaMatrix  m,
-    constans StatuaSphaera* sphaera)
+    constans Collectio* c,
+    StereometriaVector  p,
+                   f32  r)
 {
-    StereometriaVector p = stereometria_punctum_transformare(m,
-        stereometria_vector(sphaera->x, sphaera->y, sphaera->z),
-        NIHIL);
-                   f32 r = sphaera->radius * _amplificatio(m);
-
     redde p.x + r < c->arca[0] - c->arca[2]
         || p.x - r > c->arca[0] + c->arca[2]
         || p.y + r < c->arca[1] - c->arca[2]
@@ -1761,18 +1768,15 @@ _extra_arcam (
 interior b32
 _umbra_inutilis (
         constans Collectio* c,
-        StereometriaMatrix  m,
-    constans StatuaSphaera* sphaera,
+        StereometriaVector  p,        /* centrum in spatio solis */
+                       f32  radius,   /* ibidem */
+    constans StatuaSphaera* sphaera,  /* in statua */
     constans StatuaMateria* materia)
 {
-    StereometriaVector p = stereometria_punctum_transformare(m,
-        stereometria_vector(sphaera->x, sphaera->y, sphaera->z),
-        NIHIL);
-                   f32 r = sphaera->radius * _amplificatio(m)
-                       + c->margo;
-                   f32 via;
-                   f32 d;
-                   i32 k;
+    f32 r = radius + c->margo;
+    f32 via;
+    f32 d;
+    i32 k;
 
     si (materia && c->ventus > 0.0f)
     {
@@ -1876,6 +1880,7 @@ _colligere (
         per (nodus = ZEPHYRUM; nodus < s->nodorum; nodus++)
         {
             b32 speculum;
+            f32 amplificatio;
 
             si (s->nodi[nodus].rete < ZEPHYRUM)
             {
@@ -1884,24 +1889,34 @@ _colligere (
             rete      = &s->retia[s->nodi[nodus].rete];
             m         = stereometria_multiplicare(basis,
                 locata->matrices[nodus]);
-            speculum  = _speculat(m);
+            speculum      = _speculat(m);
+            amplificatio  = statua_amplificatio(m);
             per (j = ZEPHYRUM; j < rete->partium; j++)
             {
-                           i32  index      = rete->pars_prima + j;
-                constans StatuaPars* pars  = &s->partes[index];
-                           i32  facies = speculum ? FACIES_POSTERIOR
-                               : FACIES_ANTERIOR;
+                                i32  index  = rete->pars_prima + j;
+                constans StatuaPars* pars   = &s->partes[index];
+                                i32  facies = speculum
+                                    ? FACIES_POSTERIOR
+                                    : FACIES_ANTERIOR;
+                constans StatuaSphaera* sphaera  = NIHIL;
+                    StereometriaVector  centrum;
+                                   f32  radius   = 0.0f;
 
-                si (   locata->sphaerae
-                    && (c->oculus
-                        ? statua_sphaera_extra_visum(c->oculus,
-                              c->latitudo, c->altitudo, m,
-                              &locata->sphaerae[index])
-                        : _extra_arcam(c, m,
-                              &locata->sphaerae[index])))
+                centrum = stereometria_vector(0.0f, 0.0f, 0.0f);
+                si (locata->sphaerae)
                 {
-                    summa->praeteritae++;
-                    perge;
+                    sphaera = &locata->sphaerae[index];
+                    centrum = stereometria_punctum_transformare(m,
+                        stereometria_vector(sphaera->x, sphaera->y,
+                            sphaera->z), NIHIL);
+                    radius = sphaera->radius * amplificatio;
+                    si (c->umbrans ? _extra_arcam(c, centrum, radius)
+                        : statua_cribrum_excludit(&c->cribrum, centrum,
+                              radius))
+                    {
+                        summa->praeteritae++;
+                        perge;
+                    }
                 }
                 si (pars->indicum == ZEPHYRUM)
                 {
@@ -1933,9 +1948,9 @@ _colligere (
                 {
                     perge;
                 }
-                si (   c->umbrans && locata->sphaerae
-                    && _umbra_inutilis(c, m,
-                           &locata->sphaerae[index], materia))
+                si (   c->umbrans && sphaera
+                    && _umbra_inutilis(c, centrum, radius, sphaera,
+                           materia))
                 {
                     summa->praeteritae++;
                     perge;
@@ -1965,8 +1980,7 @@ _colligere (
     {
         redde VERUM;
     }
-    qsort(sp->visae, (memoriae_index)summa->partes, magnitudo(Visa),
-        _visas_comparare);
+    _visas_ordinare(sp, summa->partes);
     cursus = ZEPHYRUM;
     per (k = ZEPHYRUM; k < summa->partes; k++)
     {
@@ -2015,9 +2029,7 @@ _pictiones_parare (
     c.truncus      = sp->truncus;
     c.apparatus    = lucida ? sp->lucidi : sp->plani;
     c.visus        = statua_oculi_matrix(oculus);
-    c.oculus       = oculus;
-    c.latitudo     = latitudo;
-    c.altitudo     = altitudo;
+    c.cribrum      = statua_cribrum(oculus, latitudo, altitudo);
     c.illuminatum  = oculus->illuminatum;
     proiectio = stereometria_perspectiva_inversa(
         oculus->campus * STEREOMETRIA_PI / 180.0f,

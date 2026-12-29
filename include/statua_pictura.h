@@ -303,6 +303,36 @@ statua_sphaera_extra_visum (
         StereometriaMatrix  m,
     constans StatuaSphaera* sphaera);
 
+/* quantum matrix longitudinem maxime augere potest; numquam minus
+ * quam verum, etiam axibus obliquis */
+f32
+statua_amplificatio (
+    StereometriaMatrix m);
+
+/* CRIBRUM: quod statua_sphaera_extra_visum ex oculo et pictura
+ * computat, semel pro omnibus sphaeris quadri. Centrum in spatio
+ * OCULI, radius iam amplificatus (statua_amplificatio). */
+nomen structura {
+    b32 valet;       /* FALSUM: nihil praeteritur */
+    f32 prope;
+    f32 fx;
+    f32 fy;
+    f32 norma_x;     /* longitudo (fx, 0, 1) */
+    f32 norma_y;
+} StatuaCribrum;
+
+StatuaCribrum
+statua_cribrum (
+    constans StatuaOculus* oculus,
+                      i32  latitudo,
+                      i32  altitudo);
+
+b32
+statua_cribrum_excludit (
+    constans StatuaCribrum* cribrum,
+        StereometriaVector  centrum,
+                       f32  radius);
+
 /*
  * statua_oculus_proicere - punctum mundi -> pixelum picturae
  * (fractum; centrum pixeli (i, j) est (i + 0.5, j + 0.5)) et

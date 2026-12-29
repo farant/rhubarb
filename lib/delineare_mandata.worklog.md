@@ -82,3 +82,10 @@ path (hang), polygon fill unclipped (hang).
 
 Still open, older and separate: text ignores the group clip (sectio) -
 `tabula_pixelorum_pingere_chordam` takes no clip.
+
+## 2026-12-29 - patterned fill by rows
+
+`_exemplar_secare` went through two function calls, a pattern lookup
+and three clip tests per pixel. In solid mode it now clips once and
+reads one pattern byte per row, like `delineare_rectangulum_plenum`.
+Pattern and XOR modes keep the per-pixel road.

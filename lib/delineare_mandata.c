@@ -7,6 +7,9 @@
 
 #include <string.h>
 
+#define MAXIMUM(a, b) ((a) > (b) ? (a) : (b))
+#define MINIMUM(a, b) ((a) < (b) ? (a) : (b))
+
 #define SCAENAE_MAXIMAE LXIV
 
 
@@ -292,30 +295,52 @@ _exemplar_secare (
                   Color  color,
                     i32  exemplar)
 {
-    s32 x0 = x;
-    s32 y0 = y;
-    s32 x1 = x + latitudo;
-    s32 y1 = y + altitudo;
-    s32 a;
-    s32 b;
+            s32  x0 = x;
+            s32  y0 = y;
+            s32  x1 = x + latitudo;
+            s32  y1 = y + altitudo;
+            s32  a;
+            s32  b;
+    constans i8* bitus    = exemplar_obtinere(exemplar);
+            b32  solidus  = ctx->modus == MODUS_SOLIDUS;
+            i32  pixelum  = color_ad_pixelum(color);
 
-    si (x0 < ZEPHYRUM)
+    si (!bitus || !t->pixela)
     {
-        x0 = ZEPHYRUM;
+        redde;
     }
-    si (y0 < ZEPHYRUM)
+    x0 = MAXIMUM(x0, ZEPHYRUM);
+    y0 = MAXIMUM(y0, ZEPHYRUM);
+    x1 = MINIMUM(x1, (s32)t->latitudo);
+    y1 = MINIMUM(y1, (s32)t->altitudo);
+    si (solidus)
     {
-        y0 = ZEPHYRUM;
+        /* praecisio semel, ut in delineare_rectangulum_plenum */
+        x0 = MAXIMUM(x0, (s32)ctx->praecisio_x);
+        y0 = MAXIMUM(y0, (s32)ctx->praecisio_y);
+        x1 = MINIMUM(x1, (s32)(ctx->praecisio_x
+            + ctx->praecisio_latitudo));
+        y1 = MINIMUM(y1, (s32)(ctx->praecisio_y
+            + ctx->praecisio_altitudo));
     }
-    si (x1 > (s32)t->latitudo)
+    per (b = y0; solidus && b < y1; b++)
     {
-        x1 = (s32)t->latitudo;
+        i32* ordo    = t->pixela + (i32)b * t->latitudo;
+        i32  versus  = (i32)bitus[b & VII];
+
+        si (versus == ZEPHYRUM)
+        {
+            perge;
+        }
+        per (a = x0; a < x1; a++)
+        {
+            si ((versus >> (VII - ((i32)a & VII))) & I)
+            {
+                ordo[a] = pixelum;
+            }
+        }
     }
-    si (y1 > (s32)t->altitudo)
-    {
-        y1 = (s32)t->altitudo;
-    }
-    per (b = y0; b < y1; b++)
+    per (b = y0; !solidus && b < y1; b++)
     {
         per (a = x0; a < x1; a++)
         {
