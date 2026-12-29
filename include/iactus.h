@@ -46,16 +46,31 @@ nomen enumeratio {
     IACTUS_DAMNUM,
     IACTUS_IMPULSUS,
     IACTUS_SALTUS,               /* quotiens resiliat */
-    IACTUS_GERMEN,               /* supra 0: ubi cadit turris crescit */
+    IACTUS_GERMEN,               /* supra 0: ubi cadit turris crescit;
+                                  * turris ipsa uno minus portat */
     IACTUS_ONUS_FRIGORIS,        /* elementa: onus cuique tactae; */
     IACTUS_ONUS_IGNIS,           /* ordo ut in PugnaElementum */
     IACTUS_ONUS_FULMINIS,
+    IACTUS_ORBIS,                /* supra 0: in omnes partes volant */
+    IACTUS_INCREMENTUM,          /* pars qua quoque saltu crescit */
+    IACTUS_REDITUS,              /* supra 0: in fine ad manum redit */
+    IACTUS_SUBLATIO,             /* tactos sursum iacit, per secundam */
+    IACTUS_VIGOR,                /* turris: quotiens celerius iaciat */
+    IACTUS_MACULA_IGNIS,         /* pars areae addita */
+    IACTUS_VESTIGIUM_FRIGORIS,   /* radius macularum quas volans */
+    IACTUS_VESTIGIUM_IGNIS,      /* sub se relinquit; ordo ut onera */
+    IACTUS_FULMEN_CADENS,        /* ubi cadit, proximum intra hoc */
+    IACTUS_FULMEN_VOLANS,        /* volans proximum intra hoc ferit */
     IACTUS_CAMPI
 } IactusCampus;
 
 nomen structura {
     f32 campi[IACTUS_CAMPI];
 } IactusForma;
+
+/* tres ordines septem ramorum: modus eiusdem rami in ordine proximo
+ * est modus + IACTUS_RAMI */
+#define IACTUS_RAMI  VII
 
 nomen enumeratio {
     IACTUS_FINDE = ZEPHYRUM,     /* Split */
@@ -65,6 +80,20 @@ nomen enumeratio {
     IACTUS_FRIGIDA,              /* Frost */
     IACTUS_IGNEA,                /* Fire */
     IACTUS_FULGENS,              /* Electric */
+    IACTUS_QUINQUE,              /* Five */
+    IACTUS_CRESCE,               /* Snowball */
+    IACTUS_TOLLE,                /* Launch */
+    IACTUS_VIGE,                 /* Busy sprout */
+    IACTUS_CONGELA,              /* Deep freeze */
+    IACTUS_CONFLAGRA,            /* Wildfire */
+    IACTUS_ATTRAHE,              /* Lightning rod */
+    IACTUS_CIRCUMDA,             /* Ring */
+    IACTUS_REDI,                 /* Boomerang */
+    IACTUS_INGENS,               /* Giant */
+    IACTUS_PROPAGA,              /* Garden */
+    IACTUS_VIA_GLACIEI,          /* Ice trail */
+    IACTUS_VIA_IGNIS,            /* Fire trail */
+    IACTUS_PROCELLA,             /* Storm */
     IACTUS_MODI
 } IactusModus;
 
@@ -99,7 +128,7 @@ iactus_numerus (
             IactusCampus  campus);
 
 /* directio (@x, @z) rei @index: vicinae aequaliter utrimque divisae,
- * longitudine servata */
+ * aut (IACTUS_ORBIS) circum omnia; longitudine servata */
 vacuum
 iactus_directio (
     constans IactusForma* forma,

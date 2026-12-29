@@ -498,7 +498,7 @@ harena_iactus_locare (
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
         _vias_locare(p, &iactus->lusores[k], k,
-            iactus->forma.campi[IACTUS_AREA], index, mundi);
+            iactus->formae[k].campi[IACTUS_AREA], index, mundi);
         _copiam_locare(p, &iactus->lusores[k], iactus->copia, index,
             pars);
     }
@@ -535,7 +535,8 @@ harena_iactus_picturam_gradui (
                 harena_picturam_quatere(pictura, 0.07f);
             }
         }
-        si (e->genus == MISSILIA_EVENTUS_RESILIT)
+        si (   e->genus == MISSILIA_EVENTUS_RESILIT
+            || e->genus == MISSILIA_EVENTUS_RECIPITUR)
         {
             harena_picturam_spargere(pictura, HARENA_FRUSTUM_SCINTILLAE,
                 e->x, e->y + 0.2f, e->z, IV, 3.0f, 0.08f, 0.25f);
@@ -554,7 +555,7 @@ harena_iactus_sonare (
     constans HarenaIactus* iactus,
               HarenaSonus* sonus)
 {
-    b32 adest[MISSILIA_EVENTUS_MARCESCIT + I];
+    b32 adest[MISSILIA_EVENTUUM_GENERA];
     i32 k;
 
     /* genus semel per gradum; turres iacientes tacent */
@@ -574,7 +575,8 @@ harena_iactus_sonare (
     {
         harena_sonum_rei(sonus, HARENA_SONUS_RUMPITUR);
     }
-    si (adest[MISSILIA_EVENTUS_RESILIT])
+    si (   adest[MISSILIA_EVENTUS_RESILIT]
+        || adest[MISSILIA_EVENTUS_RECIPITUR])
     {
         harena_sonum_rei(sonus, HARENA_SONUS_RESILIT);
     }

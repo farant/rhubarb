@@ -58,7 +58,7 @@
 #include "pugna.h"
 #include "pugna_mores.h"
 
-#define PUGNA_ELEMENTA_MACULAE   XVI
+#define PUGNA_ELEMENTA_MACULAE   XXXII
 #define PUGNA_ELEMENTA_LAMINAE   XXIV      /* per maculam */
 #define PUGNA_ELEMENTA_LAMINAE_LATUS 0.44f /* pars radii maculae */
 #define PUGNA_ELEMENTA_EVENTUS   LXIV

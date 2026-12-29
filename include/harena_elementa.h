@@ -7,7 +7,9 @@
  * doliorum nihil scit: eventus PUGNA_EVENTUS_EXPLODIT legitur.
  *
  * IACTUS. Glans quae elementa portat (IACTUS_ONUS_*) tactis onus dat et
- * ubi rumpitur maculam ponit.
+ * ubi rumpitur maculam ponit. Vestigia (IACTUS_VESTIGIUM_*) sub se
+ * volans relinquit; fulmen aut volans aut cadens proximum quaerit
+ * (IACTUS_FULMEN_*).
  *
  * Alii fontes (bestiolae, gigas, cubicula) statum 'leges' per
  * pugna_elementa_tangere et pugna_elementa_maculam_ponere adhibent, ante

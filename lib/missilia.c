@@ -16,6 +16,11 @@
 #define TURRIS_IUXTA     0.8f     /* duae in loco eodem una sunt */
 #define TOLERANTIA       0.002f
 #define INGENTIS         2.2f     /* altitudo per scalam */
+#define REDITUS_SPATIUM  0.9f     /* intra hoc capitur */
+#define REDITUS_TEMPUS   2.5f
+#define CORPUS_SUMMUM    1.1f     /* crescendo ultra non it */
+#define AREA_SUMMA       4.5f
+#define SOLUTA           0.15f    /* supra solum: volat */
 
 interior f32
 _longitudo (
@@ -69,6 +74,8 @@ _nuntiare (
     e->y      = y;
     e->z      = z;
     e->vis    = vis;
+    e->lusor     = ZEPHYRUM;
+    e->ex_turri  = FALSUM;
     memset(&e->forma, ZEPHYRUM, magnitudo(e->forma));
 }
 
@@ -285,10 +292,11 @@ _rumpere (
 
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
     {
-        constans PugnaCreatura* c     = &p->creaturae[k];
-                           f32  ad_x  = c->x - v->x;
-                           f32  ad_z  = c->z - v->z;
-                           f32  l     = _longitudo(ad_x, ad_z);
+        PugnaCreatura* c        = &p->creaturae[k];
+                  f32  ad_x     = c->x - v->x;
+                  f32  ad_z     = c->z - v->z;
+                  f32  l        = _longitudo(ad_x, ad_z);
+                  b32  in_aere  = c->y - c->solum > SOLUTA;
 
         si (   k != tacta && (!_viva(c) || l > area + 0.5f * c->scala
             || c->y - v->y > ALTITUDO_PAR || v->y - c->y > ALTITUDO_PAR
@@ -306,18 +314,30 @@ _rumpere (
         l = l > 0.001f ? l : 1.0f;
         (vacuum)pugna_creaturam_percutere(p, mores, k, damnum, ad_x / l,
             ad_z / l, v->forma.campi[IACTUS_IMPULSUS]);
+        si (   v->forma.campi[IACTUS_SUBLATIO] > c->vy && !c->aliena
+            && _viva(c))
+        {
+            c->vy = v->forma.campi[IACTUS_SUBLATIO];
+        }
         si (m->tactorum < MISSILIA_EVENTUS)
         {
-            m->tacti[m->tactorum].index = k;
-            m->tacti[m->tactorum].forma = v->forma;
-            m->tactorum++;
+            MissiliaTactus* t = &m->tacti[m->tactorum++];
+
+            t->index     = k;
+            t->lusor     = v->lusor;
+            t->ex_turri  = v->ex_turri;
+            t->crevit    = v->crevit;
+            t->in_aere   = in_aere;
+            t->forma     = v->forma;
         }
     }
     k = m->eventuum;
     _nuntiare(m, MISSILIA_EVENTUS_RUMPITUR, v->x, v->y, v->z, area);
     si (m->eventuum > k)
     {
-        m->eventus[k].forma = v->forma;
+        m->eventus[k].forma     = v->forma;
+        m->eventus[k].lusor     = v->lusor;
+        m->eventus[k].ex_turri  = v->ex_turri;
     }
 }
 
@@ -341,6 +361,18 @@ missilia_turris_pars (
         redde residuum > 0.0f ? residuum / MISSILIA_MARCET : 0.0f;
     }
     redde 1.0f;
+}
+
+/* turris quam glans turris gignit uno gradu pauperior est */
+interior IactusForma
+_forma_turris (
+    constans IactusForma* forma)
+{
+    IactusForma f = *forma;
+
+    f.campi[IACTUS_GERMEN] = f.campi[IACTUS_GERMEN] > 1.0f
+        ? f.campi[IACTUS_GERMEN] - 1.0f : 0.0f;
+    redde f;
 }
 
 interior vacuum
@@ -376,8 +408,10 @@ _turrim_gignere (
         {
             /* eadem iterum viget */
             t->tempus = _minor(t->tempus, MISSILIA_CRESCIT);
-            t->forma = v->forma;
-            t->forma.campi[IACTUS_GERMEN] = 0.0f;
+            si (!v->ex_turri)
+            {
+                t->forma = _forma_turris(&v->forma);
+            }
             redde;
         }
         si (t->lusor == v->lusor)
@@ -400,15 +434,20 @@ _turrim_gignere (
     memset(sedes, ZEPHYRUM, magnitudo(*sedes));
     sedes->adest                       = VERUM;
     sedes->lusor                       = v->lusor;
-    sedes->forma                       = v->forma;
-    sedes->forma.campi[IACTUS_GERMEN]  = 0.0f;
+    sedes->forma                       = _forma_turris(&v->forma);
     sedes->x                           = v->x;
     sedes->y                           = y;
     sedes->z                           = v->z;
     sedes->ante_z                      = 1.0f;
     sedes->iecit                       = 10.0f;
+    k = m->eventuum;
     _nuntiare(m, MISSILIA_EVENTUS_GERMINAT, sedes->x, sedes->y,
         sedes->z, 0.0f);
+    si (m->eventuum > k)
+    {
+        m->eventus[k].lusor     = v->lusor;
+        m->eventus[k].ex_turri  = v->ex_turri;
+    }
 }
 
 interior b32
@@ -509,7 +548,9 @@ _turrim_gradi (
     si (_iacere(m, &t->forma, t->lusor, VERUM, t->x, t->y
         + TURRIS_MANUS, t->z, p->creaturae[meta].y, ad_x, ad_z))
     {
-        t->mora   = MISSILIA_MORA_TURRIS;
+        t->mora = MISSILIA_MORA_TURRIS
+            / (t->forma.campi[IACTUS_VIGOR] > 0.1f
+            ? t->forma.campi[IACTUS_VIGOR] : 1.0f);
         t->iecit  = 0.0f;
     }
 }
@@ -530,6 +571,91 @@ _finire (
     {
         _turrim_gignere(m, p, v);
     }
+    si (   v->forma.campi[IACTUS_REDITUS] > 0.0f && !v->ex_turri
+        && v->lusor < p->athletarum)
+    {
+        v->adest   = VERUM;
+        v->redit   = VERUM;
+        v->tempus  = 0.0f;
+    }
+}
+
+/* sine gravitate, ad manum lusoris */
+interior vacuum
+_redire (
+               Missilia* m,
+                  Pugna* p,
+    constans PugnaMores* mores,
+                Missile* v,
+                    f32  dt)
+{
+    constans PugnaAthleta* a     = &p->athletae[v->lusor];
+                      f32  ad_x  = a->x - v->x;
+                      f32  ad_y  = a->y + MISSILIA_MANUS - v->y;
+                      f32  ad_z  = a->z - v->z;
+                      f32  l     = _longitudo(ad_x, ad_z);
+                      f32  iter  = v->forma.campi[IACTUS_CELERITAS];
+                      f32  radius;
+                      f32  vult_x;
+                      f32  vult_z;
+                      i32  tacta;
+                      i32  k;
+
+    v->prior_x  = v->x;
+    v->prior_y  = v->y;
+    v->prior_z  = v->z;
+    v->tempus   += dt;
+    si (l < REDITUS_SPATIUM)
+    {
+        v->adest  = FALSUM;
+        k         = m->eventuum;
+        _nuntiare(m, MISSILIA_EVENTUS_RECIPITUR, v->x, v->y, v->z,
+            0.0f);
+        si (m->eventuum > k)
+        {
+            m->eventus[k].lusor = v->lusor;
+        }
+        redde;
+    }
+    v->vx   = ad_x / l * iter;
+    v->vz   = ad_z / l * iter;
+    v->vy   = ad_y / l * iter;
+    radius  = _minor(v->forma.campi[IACTUS_CORPUS], CORPUS_SOLIDUM);
+    vult_x  = v->x + v->vx * dt;
+    vult_z  = v->z + v->vz * dt;
+    (vacuum)_movere(p, &v->x, &v->y, &v->z, radius, radius * 2.0f,
+        v->vx * dt, v->vy * dt, v->vz * dt);
+    tacta = _tangere(p, v);
+    si (tacta != PUGNA_NEMO)
+    {
+        _rumpere(m, p, mores, v, tacta);
+        v->tacta = p->creaturae[tacta].id;
+    }
+    si (   v->tempus > REDITUS_TEMPUS
+        || _longitudo(v->x - vult_x, v->z - vult_z) > iter * dt * 0.5f)
+    {
+        v->adest = FALSUM;
+    }
+}
+
+/* pila nivea: quoque saltu maior */
+interior vacuum
+_crescere (
+    Missile* v)
+{
+    f32 pars = 1.0f + v->forma.campi[IACTUS_INCREMENTUM];
+
+    si (v->forma.campi[IACTUS_INCREMENTUM] <= 0.0f)
+    {
+        redde;
+    }
+    v->crevit++;
+    v->forma.campi[IACTUS_CORPUS] = v->forma.campi[IACTUS_CORPUS]
+        > CORPUS_SUMMUM ? v->forma.campi[IACTUS_CORPUS]
+        : _minor(v->forma.campi[IACTUS_CORPUS] * pars, CORPUS_SUMMUM);
+    v->forma.campi[IACTUS_AREA] = v->forma.campi[IACTUS_AREA]
+        > AREA_SUMMA ? v->forma.campi[IACTUS_AREA]
+        : _minor(v->forma.campi[IACTUS_AREA] * pars, AREA_SUMMA);
 }
 
 /* ad hostem alium, aut recta. Saltus superest */
@@ -542,6 +668,7 @@ _resilire (
         SALTUS_PORTATA, v->tacta);
 
     v->saltus--;
+    _crescere(v);
     si (meta != PUGNA_NEMO)
     {
         constans PugnaCreatura* c = &p->creaturae[meta];
@@ -568,9 +695,16 @@ _missile_gradi (
 {
     b32 murus_x;
     b32 murus_z;
-    b32 solum = _volare(p, v, dt, &murus_x, &murus_z);
-    i32 tacta = _tangere(p, v);
+    b32 solum;
+    i32 tacta;
 
+    si (v->redit)
+    {
+        _redire(m, p, mores, v, dt);
+        redde;
+    }
+    solum  = _volare(p, v, dt, &murus_x, &murus_z);
+    tacta  = _tangere(p, v);
     si (v->y < PROFUNDUM || v->tempus > TEMPUS_SUMMUM)
     {
         v->adest = FALSUM;
@@ -602,6 +736,7 @@ _missile_gradi (
         redde;
     }
     v->saltus--;
+    _crescere(v);
     v->vx = murus_x ? -v->vx : v->vx;
     v->vz = murus_z ? -v->vz : v->vz;
     /* paulum tollitur, ne ad pedem muri statim cadat */

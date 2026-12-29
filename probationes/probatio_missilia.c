@@ -142,8 +142,8 @@ _sectio_modi (
 
     CREDO_GRADUS("omnes simul valent; tituli adsunt");
     f = _forma(0xFFFFFFFFu);
-    CREDO_AEQUALIS_I32(iactus_numerus(&f, IACTUS_QUOT), III);
-    CREDO_AEQUALIS_I32(iactus_numerus(&f, IACTUS_SALTUS), IV);
+    CREDO_AEQUALIS_I32(iactus_numerus(&f, IACTUS_QUOT), VIII);
+    CREDO_AEQUALIS_I32(iactus_numerus(&f, IACTUS_SALTUS), V);
     per (k = ZEPHYRUM; k < IACTUS_MODI; k++)
     {
         CREDO_VERUM(iactus_modi_titulus((IactusModus)k)[ZEPHYRUM] != 0);
@@ -151,7 +151,18 @@ _sectio_modi (
             != 0);
     }
 
+    CREDO_GRADUS("orbis: octo circum omnia, prima recta");
+    x = 0.0f;
+    z = 5.0f;
+    iactus_directio(&f, ZEPHYRUM, &x, &z);
+    CREDO_VERUM(fabs((f64)x) < 0.001 && fabs((f64)(z - 5.0f)) < 0.001);
+    x = 0.0f;
+    z = 5.0f;
+    iactus_directio(&f, IV, &x, &z);
+    CREDO_VERUM(fabs((f64)x) < 0.001 && fabs((f64)(z + 5.0f)) < 0.001);
+
     CREDO_GRADUS("directiones: media recta, ceterae utrimque pares");
+    f = _forma(IACTUS_VEXILLUM(IACTUS_FINDE));
     x = 0.0f;
     z = 5.0f;
     iactus_directio(&f, I, &x, &z);
@@ -370,6 +381,102 @@ _sectio_praevisio (
     CREDO_AEQUALIS_I32(a, b);
 }
 
+interior vacuum
+_sectio_artes (
+    CredoContextus* c)
+{
+        Ludus l;
+  IactusForma f = _forma(IACTUS_VEXILLUM(IACTUS_TOLLE));
+          i32 k;
+          i32 gradus;
+          f32 summa  = 0.0f;
+          b32 capta  = FALSUM;
+          i32 signaturae[II];
+
+    (vacuum)c;
+    CREDO_GRADUS("tactus sursum volat");
+    _incipere(&l);
+    k = _limacem(&l, 4.0f, 0.0f);
+    (vacuum)missilia_iacere(&l.s, &f, ZEPHYRUM, 0.0f, MISSILIA_MANUS,
+        0.0f, 0.0f, 4.0f, 0.0f);
+    per (gradus = ZEPHYRUM; gradus < CXX; gradus++)
+    {
+        PugnaVoluntas v[PUGNA_ATHLETAE];
+
+        memset(v, ZEPHYRUM, magnitudo(v));
+        pugna_gradi(&l.p, &l.m, v, PUGNA_DT);
+        _gradus(&l, I);
+        summa = l.p.creaturae[k].y > summa ? l.p.creaturae[k].y : summa;
+    }
+    CREDO_VERUM(summa > 1.0f);
+
+    CREDO_GRADUS("pila nivea saltibus crescit, sed finem habet");
+    f = _forma(IACTUS_VEXILLUM(IACTUS_RESILI)
+        | IACTUS_VEXILLUM(IACTUS_CRESCE));
+    _incipere(&l);
+    (vacuum)missilia_iacere(&l.s, &f, ZEPHYRUM, 0.0f, MISSILIA_MANUS,
+        0.0f, 0.0f, 3.0f, 0.0f);
+    summa = 0.0f;
+    per (gradus = ZEPHYRUM; gradus < CCC && _volantia(&l); gradus++)
+    {
+        _gradus(&l, I);
+        summa = l.s.volantia[ZEPHYRUM].forma.campi[IACTUS_CORPUS];
+    }
+    CREDO_AEQUALIS_I32(l.s.volantia[ZEPHYRUM].crevit, V);
+    CREDO_VERUM(summa > f.campi[IACTUS_CORPUS] * 2.0f && summa < 1.2f);
+
+    CREDO_GRADUS("reditus: ad manum venit et capitur");
+    f = _forma(IACTUS_VEXILLUM(IACTUS_REDI));
+    _incipere(&l);
+    l.p.athletae[ZEPHYRUM].x  = 0.0f;
+    l.p.athletae[ZEPHYRUM].z  = 0.0f;
+    (vacuum)missilia_iacere(&l.s, &f, ZEPHYRUM, 0.0f, MISSILIA_MANUS,
+        0.0f, 0.0f, 6.0f, 0.0f);
+    per (gradus = ZEPHYRUM; gradus < CCC && _volantia(&l); gradus++)
+    {
+        i32 j;
+
+        missilia_eventus_vacare(&l.s);
+        missilia_gradi(&l.s, &l.p, &l.m, PUGNA_DT);
+        per (j = ZEPHYRUM; j < l.s.eventuum; j++)
+        {
+            capta = capta || l.s.eventus[j].genus
+                == MISSILIA_EVENTUS_RECIPITUR;
+        }
+    }
+    CREDO_VERUM(capta);
+    CREDO_AEQUALIS_I32(_volantia(&l), ZEPHYRUM);
+
+    CREDO_GRADUS("hortus: turris turrem gignit, neptis non iam");
+    f = _forma(IACTUS_VEXILLUM(IACTUS_GERMINA)
+        | IACTUS_VEXILLUM(IACTUS_PROPAGA));
+    _incipere(&l);
+    (vacuum)_limacem(&l, 7.0f, 0.0f);
+    (vacuum)missilia_iacere(&l.s, &f, ZEPHYRUM, 0.0f, MISSILIA_MANUS,
+        0.0f, 0.0f, 2.0f, 0.0f);
+    _gradus(&l, CCC);
+    CREDO_AEQUALIS_I32(_turres(&l), II);
+
+    CREDO_GRADUS("omnia simul: cursus idem idem dat, nihil redundat");
+    f = _forma(0xFFFFFFFFu);
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        _incipere(&l);
+        (vacuum)_limacem(&l, 5.0f, 1.0f);
+        per (gradus = ZEPHYRUM; gradus < M; gradus++)
+        {
+            si (gradus % XX == ZEPHYRUM)
+            {
+                (vacuum)missilia_iacere(&l.s, &f, ZEPHYRUM, 0.0f,
+                    MISSILIA_MANUS, 0.0f, 0.0f, 6.0f, 0.0f);
+            }
+            _gradus(&l, I);
+        }
+        signaturae[k] = missilia_signatura(&l.s);
+    }
+    CREDO_AEQUALIS_I32(signaturae[ZEPHYRUM], signaturae[I]);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "modi", _sectio_modi, NIHIL, NIHIL, NIHIL, NIHIL },
     { "volatus", _sectio_volatus, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -377,6 +484,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "turres", _sectio_turres, NIHIL, NIHIL, NIHIL, NIHIL },
     { "quaerit", _sectio_quaerit, NIHIL, NIHIL, NIHIL, NIHIL },
     { "praevisio", _sectio_praevisio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "artes", _sectio_artes, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

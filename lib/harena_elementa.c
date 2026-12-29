@@ -8,6 +8,8 @@
 #define DOLII_ONUS   1.6f      /* in medio; ora radii parum tangit */
 #define DOLII_MACULA 0.85f     /* pars radii */
 #define IACTUS_ALTUM 1.2f      /* altius rupta solum non attingit */
+#define VESTIGII_PASSUS VI     /* gradus inter maculas volantis */
+#define PROCELLAE_PASSUS X
 
 /* pars areae iactus quam macula tenet */
 hic_manens constans f32 IACTUS_MACULAE[PUGNA_ELEMENTA_GENERA] = {
@@ -95,6 +97,70 @@ _frigus_fundere (
         PUGNA_ELEMENTUM_FRIGUS, x, 0.0f, z, radius * DOLII_MACULA);
 }
 
+/* sine monstro proximo nihil fit */
+interior vacuum
+_fulmen_mittere (
+     HarenaElementa* elementa,
+     constans Pugna* pugna,
+                f32  x,
+                f32  y,
+                f32  z,
+                f32  distantia)
+{
+    i32 meta = missilia_hostem_quaerere(pugna, x, y, z, distantia,
+        ZEPHYRUM);
+
+    si (meta != PUGNA_NEMO)
+    {
+        (vacuum)pugna_elementa_tangere(&elementa->leges, pugna,
+            PUGNA_ELEMENTUM_FULMEN, meta, 1.0f);
+    }
+}
+
+/* quod volans sub se et circa se facit */
+interior vacuum
+_volantia_curare (
+     HarenaElementa* elementa,
+  constans Missilia* m,
+     constans Pugna* pugna)
+{
+    i32 k;
+    i32 genus;
+
+    per (k = ZEPHYRUM; k < MISSILIA_MAXIMA; k++)
+    {
+        constans Missile* v      = &m->volantia[k];
+                     f32  solum  = 0.0f;
+
+        si (!v->adest)
+        {
+            perge;
+        }
+        si (   v->forma.campi[IACTUS_FULMEN_VOLANS] > 0.0f
+            && (elementa->passus + k) % PROCELLAE_PASSUS == ZEPHYRUM)
+        {
+            _fulmen_mittere(elementa, pugna, v->x, v->y, v->z,
+                v->forma.campi[IACTUS_FULMEN_VOLANS]);
+        }
+        si (   (elementa->passus + k) % VESTIGII_PASSUS != ZEPHYRUM
+            || (pugna->terra && !pugna->terra->solum(
+                pugna->terra->contextus, v->x, v->z, &solum)))
+        {
+            perge;
+        }
+        per (genus = ZEPHYRUM; genus <= PUGNA_ELEMENTUM_IGNIS; genus++)
+        {
+            f32 r = v->forma.campi[IACTUS_VESTIGIUM_FRIGORIS + genus];
+
+            si (r > 0.0f)
+            {
+                pugna_elementa_maculam_ponere(&elementa->leges, pugna,
+                    (PugnaElementum)genus, v->x, solum, v->z, r);
+            }
+        }
+    }
+}
+
 interior vacuum
 _iactus_curare (
      HarenaElementa* elementa,
@@ -118,6 +184,12 @@ _iactus_curare (
         constans MissiliaEventus* v      = &m->eventus[k];
                              f32  solum  = 0.0f;
 
+        si (   v->genus == MISSILIA_EVENTUS_RUMPITUR && !m->tactorum
+            && v->forma.campi[IACTUS_FULMEN_CADENS] > 0.0f)
+        {
+            _fulmen_mittere(elementa, pugna, v->x, v->y, v->z,
+                v->forma.campi[IACTUS_FULMEN_CADENS]);
+        }
         si (   v->genus != MISSILIA_EVENTUS_RUMPITUR
             || (pugna->terra && !pugna->terra->solum(
                 pugna->terra->contextus, v->x, v->z, &solum))
@@ -131,7 +203,9 @@ _iactus_curare (
             {
                 pugna_elementa_maculam_ponere(&elementa->leges, pugna,
                     (PugnaElementum)genus, v->x, solum, v->z,
-                    v->vis * IACTUS_MACULAE[genus]);
+                    v->vis * (IACTUS_MACULAE[genus]
+                    + (genus == PUGNA_ELEMENTUM_IGNIS
+                    ? v->forma.campi[IACTUS_MACULA_IGNIS] : 0.0f)));
             }
         }
     }
@@ -162,6 +236,7 @@ harena_elementa_gradi (
     }
     si (missilia)
     {
+        _volantia_curare(elementa, missilia, pugna);
         _iactus_curare(elementa, missilia, pugna);
     }
     pugna_elementa_gradi(&elementa->leges, pugna, pugnae, dt);
