@@ -484,6 +484,7 @@ player can join by pressing Start on another gamepad.
 | `harena_personae` | The characters you can play: name, model file, reach. | `harena_personam_invenire("golem")` |
 | `harena_pictura` | Draws the room, the figures, sparks and dust. | `harena_pictura_pingere(pictura, index, sp, &pugna, &prior, &mores, &visus, personae, pars, latitudo, altitudo)` |
 | `harena_hypogeum` | The rules of walking a generated floor: rooms, key, gate, hoist, stairs, sleeping creatures, and what two players do together. | `harena_hypogeum_incipere(&h, &pugna, &mores, &incolarum, I, semen)` |
+| `explosio` | Whom a blast reaches and how strongly; hurting them is a second call. | `explosio_tangere(&pugna, x, y, z, 3.5f, 1.0f, tacti)` |
 | `harena_hypogeum_pictura` | Draws a generated floor; walls in front of the player sink. | `harena_picturam_locum_ponere(pictura, harena_hypogeum_locare, hp)` |
 | `harena_sedes` | Decides which gamepad belongs to which player. | `harena_sedes_accipere(&sedes, &notitia, VERUM)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |

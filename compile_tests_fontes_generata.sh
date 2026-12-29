@@ -194,6 +194,7 @@ declare -a SOURCE_FILES=(
     "lib/excerptum.c"
     "lib/exemplar.c"
     "lib/exemplaria.c"
+    "lib/explosio.c"
     "lib/explicatio.c"
     "lib/extensio.c"
     "lib/fabrica.c"

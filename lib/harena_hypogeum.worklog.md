@@ -45,3 +45,14 @@
   2.5 long and 0.75 high.
 - The low masses in narrow rooms are drawn 1.0 high but block fully;
   drawn at full height they hid the way behind them.
+
+## 2026-12-28 barrels
+
+- A barrel is a room piece (`HYPOGEUM_PARS_DOLIUM`), so creature places,
+  collision and the walk test know it. Its state is in `h->dolia`.
+- `explosio_tangere` only lists who is reached; walls are judged here,
+  since pugna does not know the dungeon's boxes.
+- Aiming turns a strike towards the nearest creature, so a barrel you
+  touch is lit whichever way you strike (`DOLII_IUXTA`).
+- `pugna_athletam_ferire` and `pugna_creaturam_percutere` are copied word
+  for word from the golem thread, so that the merge is clean.

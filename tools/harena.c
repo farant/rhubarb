@@ -20,7 +20,7 @@
  * -hypogeum: non conclave cum undis, sed sola generata sub castello:
  * clavem quaere, portam aperi, scala descende ad solum inferius.
  * -solum N a profunditate N, -cubiculum ROOM in cubiculo tali incipit
- * (pillars narrow ledges bridges hall shrine treasure jumps boss gate
+ * (pillars narrow ledges bridges hall barrels shrine treasure jumps boss gate
  * key hoist stairs): semen proximum quod tale habet.
  * Leges in lib/harena_hypogeum.c, pictura in harena_hypogeum_pictura.
  *
@@ -629,6 +629,18 @@ _cubiculum_petitum (
     i32 j;
     s32 k;
 
+    si (strcmp(titulus, "barrels") == ZEPHYRUM)
+    {
+        per (k = ZEPHYRUM; k < solum->cubiculorum; k++)
+        {
+            si (   solum->cubicula[k].dolia == HYPOGEUM_DOLIA
+                && solum->cubicula[k].munus == HYPOGEUM_COMMUNE)
+            {
+                redde k;
+            }
+        }
+        redde HYPOGEUM_ABEST;
+    }
     si (strcmp(titulus, "hall") == ZEPHYRUM)
     {
         per (k = ZEPHYRUM; k < solum->ostiorum; k++)

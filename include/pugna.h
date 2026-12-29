@@ -191,7 +191,8 @@ nomen enumeratio {
     PUGNA_EVENTUS_DONUM,         /* cor apparet */
     PUGNA_EVENTUS_SANAT,         /* athleta cor cepit; vis: vita */
     PUGNA_EVENTUS_MUTATUR,       /* sporae omnes simul: semel */
-    PUGNA_EVENTUS_REVERTITUR
+    PUGNA_EVENTUS_REVERTITUR,
+    PUGNA_EVENTUS_EXPLODIT       /* vis: radius; pugna ipsa non dat */
 } PugnaEventusGenus;
 
 nomen structura {
@@ -316,6 +317,43 @@ pugna_gradi (
        constans PugnaMores* mores,
     constans PugnaVoluntas* voluntates,
                        f32  dt);
+
+/* damnum aliunde quam a creatura pugnae (unda soli, saxum, dolium).
+ * Eadem lege tutus est: FALSUM si tangi non potest. @ad_x, @ad_z:
+ * directio impulsus, unitas */
+b32
+pugna_athletam_ferire (
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+                    i32  index,
+                    s32  damnum,
+                    f32  ad_x,
+                    f32  ad_z);
+
+/* idem in creaturam, sine percussore. FALSUM si non vivit */
+b32
+pugna_creaturam_percutere (
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+                    i32  index,
+                    s32  damnum,
+                    f32  ad_x,
+                    f32  ad_z,
+                    f32  impulsus);
+
+/* corpus creaturae alienae movere, capsis aut terra coercente, ut
+ * creaturae pugnae moventur. Redde: in solo stat */
+b32
+pugna_corpus_movere (
+    constans Pugna* pugna,
+               f32* x,
+               f32* y,
+               f32* z,
+               f32  radius,
+               f32  altitudo,
+               f32  motus_x,
+               f32  motus_y,
+               f32  motus_z);
 
 /* creaturae vivae (morientes non numerantur) */
 i32

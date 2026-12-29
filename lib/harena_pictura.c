@@ -1046,6 +1046,13 @@ _eventum_ornare (
             _spargere(p, FRUSTUM_PULVERIS, e, XXII, 8.0f, 0.5f, 0.6f);
             quassatio = e->vis > 0.0f ? 0.24f : 0.13f;
             frange;
+        casus PUGNA_EVENTUS_EXPLODIT:
+            _spargere(p, FRUSTUM_SCINTILLAE, e, XXX, 16.0f, 0.45f,
+                0.4f);
+            _spargere(p, FRUSTUM_STELLAE, e, XX, 11.0f, 0.6f, 0.45f);
+            _spargere(p, FRUSTUM_PULVERIS, e, XXXVI, 9.0f, 1.1f, 0.9f);
+            quassatio = 0.3f;
+            frange;
         casus PUGNA_EVENTUS_LAEDITUR:
             _spargere(p, FRUSTUM_STELLAE, e, X, 8.0f, 0.25f, 0.3f);
             quassatio = 0.2f;

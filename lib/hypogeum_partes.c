@@ -175,6 +175,38 @@ _formam_addere (
     }
 }
 
+/* bina prima cuiusque ordinis iuxta stant: alterum alterum accendit.
+ * Ab axibus ostiorum remota */
+interior vacuum
+_dolia_addere (
+                        Series* s,
+    constans HypogeumCubiculum* c)
+{
+    hic_manens constans s32 LOCI[IV][IV][II] = {
+        { { -13, -11 }, { -9, -14 }, { 12, 12 }, { 11, -12 } },
+        { { -7, -13 }, { -13, -7 }, { 13, 7 }, { 7, -13 } },
+        { { -9, -7 }, { 9, -11 }, { -9, 9 }, { 9, 11 } },
+        { { -14, -15 }, { -10, -12 }, { 14, 15 }, { 10, 12 } }
+    };
+    s32 k;
+
+    si (c->forma >= HYPOGEUM_PONTES)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < c->dolia; k++)
+    {
+        constans s32* locus = LOCI[c->forma][(c->dolii_locus + k)
+            % IV];
+                 s32 signum = c->forma == HYPOGEUM_PULPITA
+                     && !c->varietas ? -I : I;
+
+        _addere(s, HYPOGEUM_PARS_DOLIUM, c->forma == HYPOGEUM_ANGUSTA
+            ? c->varietas : ZEPHYRUM, signum * locus[ZEPHYRUM],
+            locus[I], IV, IV, IV);
+    }
+}
+
 s32
 hypogeum_partes (
     constans Hypogeum* solum,
@@ -206,6 +238,7 @@ hypogeum_partes (
     _addere(&s, HYPOGEUM_PARS_SOLUM, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM,
         II * DIMIDIUM, II * DIMIDIUM, ZEPHYRUM);
     _formam_addere(&s, c);
+    _dolia_addere(&s, c);
     si (c->munus == HYPOGEUM_SACELLUM)
     {
         _addere(&s, HYPOGEUM_PARS_ARA, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM,

@@ -506,6 +506,34 @@ _formam_eligere (
 }
 
 /* formae cubiculorum; interdum duo in aulam unam coeunt */
+/* cubiculorum pugnae fere dimidium dolia habet */
+interior vacuum
+_dolia_ponere (
+    Hypogeum* solum,
+        Sors* sors)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < solum->cubiculorum; k++)
+    {
+        HypogeumCubiculum* c      = &solum->cubicula[k];
+                      s32  sunt   = _sortiri(sors, II);
+                      s32  quot   = _sortiri(sors, HYPOGEUM_DOLIA) + I;
+                      s32  locus  = _sortiri(sors, IV);
+
+        c->dolia        = ZEPHYRUM;
+        c->dolii_locus  = ZEPHYRUM;
+        si (   sunt && c->forma != HYPOGEUM_PONTES
+            && (c->munus == HYPOGEUM_COMMUNE
+            || c->munus == HYPOGEUM_VESTIBULUM
+            || c->munus == HYPOGEUM_CLAVIS))
+        {
+            c->dolia        = quot;
+            c->dolii_locus  = locus;
+        }
+    }
+}
+
 interior vacuum
 _formas_ponere (
     Hypogeum* solum,
@@ -548,6 +576,7 @@ _formas_ponere (
         solum->cubicula[o->a].varietas  = ZEPHYRUM;
         solum->cubicula[o->b].varietas  = ZEPHYRUM;
     }
+    _dolia_ponere(solum, sors);
 }
 
 interior HypogeumMunus
@@ -727,6 +756,10 @@ hypogeum_mores_ordinarii (vacuum)
     m.margo                     = II;
     m.spatium                   = II;
     m.spatium_ostii             = III;
+    m.dolii_mora                = XC;
+    m.dolii_radius              = XIV;
+    m.dolii_damnum              = VI;
+    m.dolii_damnum_athletae     = I;
     redde m;
 }
 
@@ -770,7 +803,11 @@ _mores_validi (
         && m->spatium >= I
         && m->spatium <= HYPOGEUM_LATUS
         && m->spatium_ostii >= I
-        && m->spatium_ostii <= HYPOGEUM_LATUS;
+        && m->spatium_ostii <= HYPOGEUM_LATUS
+        && m->dolii_mora >= I
+        && m->dolii_radius >= I
+        && m->dolii_damnum >= ZEPHYRUM
+        && m->dolii_damnum_athletae >= ZEPHYRUM;
 }
 
 /* indices intra fines sunt et munera cum eis consentiunt */
@@ -855,6 +892,8 @@ _vestigium (
         h = _miscere(h, (i64)(i32)solum->cubicula[k].munus);
         h = _miscere(h, (i64)(i32)solum->cubicula[k].forma);
         h = _miscere(h, (i64)(i32)solum->cubicula[k].varietas);
+        h = _miscere(h, (i64)(i32)solum->cubicula[k].dolia);
+        h = _miscere(h, (i64)(i32)solum->cubicula[k].dolii_locus);
     }
     h = _miscere(h, (i64)(i32)solum->ostiorum);
     per (k = ZEPHYRUM; k < solum->ostiorum; k++)

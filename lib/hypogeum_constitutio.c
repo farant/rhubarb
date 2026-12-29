@@ -116,7 +116,23 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "hypogeum.locus.ostium", CONSTITUTIO_NUMERUS,
       offsetof(HypogeumMores, spatium_ostii),
       "1", "12", "1",
-      "Units between a creature and a doorway" }
+      "Units between a creature and a doorway" },
+    { "hypogeum.dolium.mora", CONSTITUTIO_NUMERUS,
+      offsetof(HypogeumMores, dolii_mora),
+      "1", "600", "5",
+      "Barrel fuse, in steps (60 are one second)" },
+    { "hypogeum.dolium.radius", CONSTITUTIO_NUMERUS,
+      offsetof(HypogeumMores, dolii_radius),
+      "1", "48", "1",
+      "Barrel blast radius, in quarter units" },
+    { "hypogeum.dolium.damnum", CONSTITUTIO_NUMERUS,
+      offsetof(HypogeumMores, dolii_damnum),
+      "0", "50", "1",
+      "Barrel damage to creatures, at the middle" },
+    { "hypogeum.dolium.damnum_athletae", CONSTITUTIO_NUMERUS,
+      offsetof(HypogeumMores, dolii_damnum_athletae),
+      "0", "5", "1",
+      "Barrel damage to players (0: never)" }
 };
 
 b32

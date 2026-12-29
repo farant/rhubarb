@@ -465,6 +465,43 @@ _feriri_potest (
         && !(a->actus == PUGNA_FUGIT && m->fuga_tuta);
 }
 
+b32
+pugna_athletam_ferire (
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+                    i32  index,
+                    s32  damnum,
+                    f32  ad_x,
+                    f32  ad_z)
+{
+    si (   index >= pugna->athletarum
+        || !_feriri_potest(&pugna->athletae[index], mores))
+    {
+        redde FALSUM;
+    }
+    _athletam_laedere(pugna, mores, index, damnum, ad_x, ad_z);
+    redde VERUM;
+}
+
+b32
+pugna_creaturam_percutere (
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+                    i32  index,
+                    s32  damnum,
+                    f32  ad_x,
+                    f32  ad_z,
+                    f32  impulsus)
+{
+    si (index >= PUGNA_CREATURAE || !_viva(&pugna->creaturae[index]))
+    {
+        redde FALSUM;
+    }
+    _creaturam_ferire(pugna, mores, index, damnum, ad_x, ad_z, impulsus,
+        FALSUM, 0.0f);
+    redde VERUM;
+}
+
 
 /* ==================================================
  * Athleta

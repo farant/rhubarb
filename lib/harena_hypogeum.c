@@ -1,6 +1,7 @@
 /* harena_hypogeum.c - vide harena_hypogeum.h */
 
 #include "harena_hypogeum.h"
+#include "explosio.h"
 #include "pugna_automaton.h"
 #include <math.h>
 #include <string.h>
@@ -37,6 +38,11 @@
 #define VITA_SERVATI   III
 #define TACTUS_ARAE    1.9f
 #define TACTUS_MERCEDIS 1.0f
+#define DOLII_LATUS    0.5f
+#define DOLII_SUMMUM   1.0f
+#define DOLII_IUXTA    1.3f            /* qui tangit, quoquo versus ferit */
+#define DOLII_CATENA   XII             /* gradus inter vicina */
+#define DOLII_IMPULSUS 12.0f
 #define SPATIA         XXXII           /* murorum continuorum */
 #define CELLAE_X       48
 #define CELLAE_Z       36
@@ -583,10 +589,23 @@ _partes_ponere (
 
         si (p->genus != HYPOGEUM_PARS_MERCES)
         {
-            (vacuum)_capsam_addere(h, x + (f32)p->x * quarta,
+            i32 capsa = _capsam_addere(h, x + (f32)p->x * quarta,
                 z + (f32)p->z * quarta, (f32)p->latitudo * quarta,
                 (f32)p->profunditas * quarta, (f32)p->imum * quarta,
                 (f32)p->summum * quarta);
+
+            si (   p->genus == HYPOGEUM_PARS_DOLIUM
+                && h->doliorum < HARENA_HYPOGEUM_DOLIA)
+            {
+                HarenaDolium* d = &h->dolia[h->doliorum++];
+
+                d->x          = x + (f32)p->x * quarta;
+                d->z          = z + (f32)p->z * quarta;
+                d->cubiculum  = cubiculum;
+                d->status     = HARENA_DOLIUM_STAT;
+                d->mora       = ZEPHYRUM;
+                d->capsa      = capsa;
+            }
         }
     }
 }
@@ -606,7 +625,8 @@ _capsas_ponere (
         f32 z;
         i32 k;
 
-    h->capsarum = ZEPHYRUM;
+    h->capsarum  = ZEPHYRUM;
+    h->doliorum  = ZEPHYRUM;
     per (k = I; k < p->capsarum; k++)
     {
         /* muri extremi conclavis; solum per cubicula ponitur */
@@ -786,11 +806,13 @@ _solum_novum (
                        i64  semen,
    constans HarenaViaticum* viaticum)
 {
-    i32 alia_per = h->alia_per;
+    i32 alia_per    = h->alia_per;
+    s32 alia_prima  = h->alia_prima;
 
     memset(h, ZEPHYRUM, magnitudo(*h));
     h->semen        = semen;
     h->alia_per     = alia_per;
+    h->alia_prima   = alia_prima;
     h->vita_addita  = viaticum->vita_addita;
     h->amuleta      = viaticum->amuleta;
     redde hypogeum_struere((s64)semen, ZEPHYRUM, ZEPHYRUM,
@@ -814,6 +836,7 @@ harena_hypogeum_incipere (
     v.profunditas  = I;
     v.athletarum   = athletarum;
     h->alia_per    = ZEPHYRUM;
+    h->alia_prima  = ZEPHYRUM;
     redde _solum_novum(h, pugna, mores, incolarum, semen, &v);
 }
 
@@ -1315,7 +1338,10 @@ _descendere (
     harena_hypogeum_viaticum(h, pugna, &v);
     v.profunditas++;
     si (   h->alia_per > ZEPHYRUM
-        && v.profunditas % (s32)h->alia_per == ZEPHYRUM)
+        && v.profunditas >= h->alia_prima
+        && (v.profunditas - h->alia_prima) % (s32)h->alia_per
+            == ZEPHYRUM
+        && v.profunditas % HYPOGEUM_ARENAE_PERIODUS != ZEPHYRUM)
     {
         h->exspectat = VERUM;
         redde;
@@ -1712,6 +1738,205 @@ _coniungere (
     }
 }
 
+/* inter puncta nihil altius dolio stat? */
+interior b32
+_linea_patet (
+    constans HarenaHypogeum* h,
+                        f32  x,
+                        f32  z,
+                        f32  ad_x,
+                        f32  ad_z)
+{
+    f32 d_x    = ad_x - x;
+    f32 d_z    = ad_z - z;
+    i32 pars   = (i32)(sqrt((f64)(d_x * d_x + d_z * d_z)) * 5.0) + I;
+    i32 j;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < h->capsarum; k++)
+    {
+        constans CollisioCapsa* c = &h->capsae[k];
+
+        si (c->maximum[COLLISIO_Y] < DOLII_SUMMUM + 0.6f)
+        {
+            perge;
+        }
+        per (j = I; j < pars; j++)
+        {
+            f32 t   = (f32)j / (f32)pars;
+            f32 p_x = x + d_x * t;
+            f32 p_z = z + d_z * t;
+
+            si (   p_x > c->minimum[COLLISIO_X]
+                && p_x < c->maximum[COLLISIO_X]
+                && p_z > c->minimum[COLLISIO_Z]
+                && p_z < c->maximum[COLLISIO_Z])
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    redde VERUM;
+}
+
+interior vacuum
+_accendere (
+    HarenaDolium* d,
+           Pugna* p,
+             s32  mora)
+{
+    si (d->status == HARENA_DOLIUM_STAT)
+    {
+        d->status  = HARENA_DOLIUM_ARDET;
+        d->mora    = mora;
+        _nuntiare(p, PUGNA_EVENTUS_ADMONET, d->x, d->z);
+    }
+    /* quod iam ardet celerius explodit, numquam tardius */
+    alioquin si (d->status == HARENA_DOLIUM_ARDET && d->mora > mora)
+    {
+        d->mora = mora;
+    }
+}
+
+/* ictus athletae hoc gradu lati, ut _ictum_ferre in pugna.c */
+interior b32
+_ictu_tangitur (
+    constans HarenaDolium* d,
+    constans PugnaAthleta* a,
+      constans PugnaMores* m)
+{
+    constans PugnaMosIctus* i = &m->ictus[a->ictus];
+                       f32  x = d->x - a->x;
+                       f32  z = d->z - a->z;
+                       f32  l = (f32)sqrt((f64)(x * x + z * z));
+
+    redde a->y < DOLII_SUMMUM + 0.6f && a->y > -1.0f
+        && l < i->distantia + a->portata + DOLII_LATUS
+        && (l < DOLII_IUXTA || x * a->ante_x + z * a->ante_z
+            >= l * (f32)cos((f64)(i->angulus * 0.01745329252f)));
+}
+
+interior vacuum
+_explodere (
+              HarenaHypogeum* h,
+                       Pugna* p,
+         constans PugnaMores* m,
+      constans HypogeumMores* n,
+                HarenaDolium* d)
+{
+    ExplosioTactus tacti[EXPLOSIO_TACTI];
+               f32 radius  = (f32)n->dolii_radius
+                   / (f32)HYPOGEUM_QUARTAE;
+               i32 numerus = explosio_tangere(p, d->x, 0.0f, d->z,
+                   radius, 1.0f, tacti);
+               i32 k;
+
+    d->status = HARENA_DOLIUM_ABEST;
+    _capsam_tollere(h, d->capsa);
+    si (p->eventuum < PUGNA_EVENTUS)
+    {
+        _nuntiare(p, PUGNA_EVENTUS_EXPLODIT, d->x, d->z);
+        p->eventus[p->eventuum - I].vis = radius;
+    }
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        constans ExplosioTactus* t = &tacti[k];
+                            s32  damnum = t->athleta
+                                ? n->dolii_damnum_athletae
+                                : n->dolii_damnum;
+                            f32  x = t->athleta
+                                ? p->athletae[t->index].x
+                                : p->creaturae[t->index].x;
+                            f32  z = t->athleta
+                                ? p->athletae[t->index].z
+                                : p->creaturae[t->index].z;
+
+        si (   damnum <= ZEPHYRUM
+            || !_linea_patet(h, d->x, d->z, x, z))
+        {
+            perge;
+        }
+        /* sursum: qui tangitur saltem I patitur */
+        damnum = (s32)ceil((f64)((f32)damnum * t->vis - 0.001f));
+        (vacuum)explosio_ferre(p, m, t, damnum < I ? I : damnum,
+            DOLII_IMPULSUS * t->vis);
+    }
+    per (k = ZEPHYRUM; k < h->doliorum; k++)
+    {
+        HarenaDolium* v = &h->dolia[k];
+                 f32  x = v->x - d->x;
+                 f32  z = v->z - d->z;
+
+        si (   v->status != HARENA_DOLIUM_ABEST
+            && explosio_pars((f32)sqrt((f64)(x * x + z * z)), radius)
+                > 0.0f
+            && _linea_patet(h, d->x, d->z, v->x, v->z))
+        {
+            _accendere(v, p, DOLII_CATENA);
+        }
+    }
+}
+
+interior vacuum
+_dolia_curare (
+           HarenaHypogeum* h,
+                    Pugna* p,
+      constans PugnaMores* m,
+   constans HypogeumMores* n,
+    constans PugnaAthleta* priores)
+{
+    i32 eventuum = p->eventuum;
+    i32 j;
+    i32 k;
+
+    h->dolii_radius = (f32)n->dolii_radius / (f32)HYPOGEUM_QUARTAE;
+    per (j = ZEPHYRUM; j < h->doliorum; j++)
+    {
+        HarenaDolium* d = &h->dolia[j];
+
+        si (d->status == HARENA_DOLIUM_ARDET)
+        {
+            d->mora--;
+            si (d->mora <= ZEPHYRUM)
+            {
+                _explodere(h, p, m, n, d);
+            }
+        }
+        si (d->status != HARENA_DOLIUM_STAT)
+        {
+            perge;
+        }
+        per (k = ZEPHYRUM; k < p->athletarum; k++)
+        {
+            constans PugnaAthleta* a     = &p->athletae[k];
+            constans PugnaAthleta* prior = &priores[k];
+
+            si (   a->actus == PUGNA_FERIT && a->percussit
+                && !(prior->actus == PUGNA_FERIT && prior->percussit
+                    && prior->ictus == a->ictus)
+                && _ictu_tangitur(d, a, m))
+            {
+                _accendere(d, p, n->dolii_mora);
+            }
+        }
+        /* impressiones solae quas pugna hoc gradu dedit */
+        per (k = ZEPHYRUM; k < eventuum; k++)
+        {
+            constans PugnaEventus* e = &p->eventus[k];
+                              f32  x = e->x - d->x;
+                              f32  z = e->z - d->z;
+                              f32  r = m->impressio_distantia
+                                  + DOLII_LATUS;
+
+            si (   e->genus == PUGNA_EVENTUS_IMPRIMIT
+                && x * x + z * z < r * r)
+            {
+                _accendere(d, p, n->dolii_mora);
+            }
+        }
+    }
+}
+
 vacuum
 harena_hypogeum_gradi (
             HarenaHypogeum* h,
@@ -1749,6 +1974,7 @@ harena_hypogeum_gradi (
     _incolas_curare(h, pugna, &hic);
     memcpy(priores, pugna->athletae, magnitudo(priores));
     pugna_gradi(pugna, &hic, voluntates, dt);
+    _dolia_curare(h, pugna, &hic, incolarum, priores);
     _coniungere(pugna, priores);
     _lapsos_curare(h, pugna, mores);
     _levare(h, pugna, mores, dt);

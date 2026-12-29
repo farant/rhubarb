@@ -66,6 +66,9 @@ structura HarenaHypogeumPictura {
                       Forma  arca;
                       Forma  arca_aperta;
                       Forma  amuletum;
+                      Forma  dolium;
+                      Forma  dolium_ardens;
+                      Forma  scintilla;
                 FormaPartis  partes[FORMAE_PARTIUM];
                         i32  partium;
     constans HarenaHypogeum* h;
@@ -570,6 +573,52 @@ _res_struere (
         redde FALSUM;
     }
     _accendere(&p->amuletum, b);
+
+    /* dolium: octogonum ex capsis binis; alterum candet */
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        s32 gradus;
+
+        s = statua_structor_creare(p->piscina);
+        a = statua_structor_materia(s, k ? 255.0f : 176.0f,
+            k ? 170.0f : 62.0f, k ? 120.0f : 44.0f, FALSUM);
+        b = statua_structor_materia(s, 84.0f, 78.0f, 80.0f, FALSUM);
+        c = statua_structor_materia(s, 238.0f, 214.0f, 150.0f, FALSUM);
+        per (gradus = ZEPHYRUM; gradus < V; gradus++)
+        {
+            f32 l = gradus == II ? 0.94f : (gradus % II ? 0.92f
+                : 0.8f);
+            s32 materia = gradus % II ? b : a;
+            f32 y = (f32)gradus * 0.2f;
+
+            statua_structor_capsa(s, materia, _v(0.0f, y, 0.0f), _v(l,
+                0.2f, l * 0.5f));
+            statua_structor_capsa(s, materia, _v(0.0f, y, 0.0f), _v(l
+                * 0.5f, 0.2f, l));
+            statua_structor_capsa(s, materia, _v(0.0f, y, 0.0f), _v(l
+                * 0.8f, 0.2f, l * 0.8f));
+        }
+        statua_structor_capsa(s, c, _v(0.0f, 1.0f, 0.0f), _v(0.1f,
+            0.26f, 0.1f));
+        si (!_finire(p->piscina, s, k ? &p->dolium_ardens
+            : &p->dolium))
+        {
+            redde FALSUM;
+        }
+        si (k)
+        {
+            _accendere(&p->dolium_ardens, a);
+        }
+    }
+    s = statua_structor_creare(p->piscina);
+    a = statua_structor_materia(s, 255.0f, 188.0f, 70.0f, FALSUM);
+    statua_structor_capsa(s, a, _v(0.0f, 0.0f, 0.0f), _v(0.2f, 0.06f,
+        0.2f));
+    si (!_finire(p->piscina, s, &p->scintilla))
+    {
+        redde FALSUM;
+    }
+    _accendere(&p->scintilla, a);
 
     /* rudera super scalam deorsum */
     /* rudera super scalam deorsum */
@@ -1104,6 +1153,8 @@ _partes_locare (
                         * 2.6f)), z, mundi * 1.8f);
                 }
                 frange;
+            casus HYPOGEUM_PARS_DOLIUM:       /* ex h->dolia */
+                frange;
             casus HYPOGEUM_PARS_SOLUM:
             casus HYPOGEUM_PARS_PONS:
             casus HYPOGEUM_PARS_PULPITUM:
@@ -1123,6 +1174,49 @@ _partes_locare (
         si (f)
         {
             _locare(index, f, x, 0.0f, z, 0.0f);
+        }
+    }
+}
+
+/* ardentis candor celerius micat quo propior finis; circulus in solo
+ * monstrat quo vis perveniat */
+interior vacuum
+_dolia_locare (
+    HarenaHypogeumPictura* p,
+            StatuaLocatae* index,
+                      f32  mundi)
+{
+    constans HarenaHypogeum* h = p->h;
+                        i32  j;
+                        i32  k;
+
+    per (k = ZEPHYRUM; k < h->doliorum; k++)
+    {
+        constans HarenaDolium* d = &h->dolia[k];
+                         b32  candet;
+
+        si (   d->status == HARENA_DOLIUM_ABEST
+            || !harena_hypogeum_patet(h, d->cubiculum))
+        {
+            perge;
+        }
+        candet = d->status == HARENA_DOLIUM_ARDET
+            && (d->mora / (d->mora > XXX ? VIII : III)) % II
+                == ZEPHYRUM;
+        _locare(index, candet ? &p->dolium_ardens : &p->dolium, d->x,
+            0.0f, d->z, (f32)k * 0.7f);
+        si (d->status != HARENA_DOLIUM_ARDET)
+        {
+            perge;
+        }
+        _locare(index, &p->scintilla, d->x, 1.22f, d->z, mundi * 9.0f);
+        per (j = ZEPHYRUM; j < XX; j++)
+        {
+            f32 angulus = (f32)j * PI * 0.1f + mundi * 0.5f;
+
+            _locare(index, &p->scintilla, d->x + h->dolii_radius
+                * (f32)cos((f64)angulus), 0.02f, d->z + h->dolii_radius
+                * (f32)sin((f64)angulus), -angulus);
         }
     }
 }
@@ -1184,5 +1278,6 @@ harena_hypogeum_locare (
                 mundi * 1.8f);
         }
     }
+    _dolia_locare(p, index, mundi);
     _muros_locare(p, index);
 }

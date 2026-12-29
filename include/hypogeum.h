@@ -105,12 +105,16 @@ nomen enumeratio {
                                        * capiuntur */
 } HypogeumVitium;
 
+#define HYPOGEUM_DOLIA  3             /* in cubiculo, maxima */
+
 nomen structura {
               s32 quadrum_x;          /* 0 .. COLUMNAE - I */
               s32 quadrum_z;          /* 0 .. ORDINES - I */
     HypogeumMunus munus;
     HypogeumForma forma;
               s32 varietas;           /* formae; sensus in partibus */
+              s32 dolia;              /* quot; 0 .. HYPOGEUM_DOLIA */
+              s32 dolii_locus;        /* 0 .. III: a quo loco */
 } HypogeumCubiculum;
 
 /* cubiculum a semper minor index quam b. Locus: medium lateris
@@ -180,6 +184,11 @@ nomen structura {
                s32 margo;             /* a latere quadri */
                s32 spatium;           /* inter incolas, et a re media */
                s32 spatium_ostii;     /* a medio ostii */
+    /* dolia ardentia; solum haec numeros non legit, lusus legit */
+               s32 dolii_mora;        /* gradus ab ictu */
+               s32 dolii_radius;      /* in quartis unitatis */
+               s32 dolii_damnum;      /* creaturis, in medio */
+               s32 dolii_damnum_athletae;  /* 0: tuti */
 } HypogeumMores;
 
 nomen enumeratio {

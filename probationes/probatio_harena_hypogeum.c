@@ -3,6 +3,7 @@
 
 #include "latina.h"
 #include "credo.h"
+#include "explosio.h"
 #include "harena_hypogeum.h"
 #include "harena_sedes.h"
 #include "pugna.h"
@@ -841,6 +842,125 @@ _sectio_sedes (
         initium) == HARENA_NOTITIA_ACCEDIT);
 }
 
+/* solum ubi dolia bina iuxta stant et in latere x muro clausa; index
+ * prioris, creaturis remotis */
+interior s32
+_dolia_bina (
+    Ludus* l)
+{
+    i64 semen;
+    i32 k;
+
+    per (semen = I; semen < M; semen++)
+    {
+        (vacuum)_incipere(l, semen);
+        per (k = ZEPHYRUM; k + I < l->h.doliorum; k++)
+        {
+                 constans HarenaDolium* d = &l->h.dolia[k];
+            constans HypogeumCubiculum* q
+                = &l->h.solum.cubicula[d->cubiculum];
+
+            si (   q->forma       == HYPOGEUM_PLANA && q->dolia == II
+                && q->dolii_locus == ZEPHYRUM
+                && q->munus       == HYPOGEUM_COMMUNE)
+            {
+                i32 j;
+                b32 amplum = FALSUM;
+
+                per (j = ZEPHYRUM; j < HARENA_HYPOGEUM_MURI; j++)
+                {
+                    HarenaMurus m = harena_hypogeum_murus(&l->h, j);
+
+                    amplum = amplum || (m.amplum && (m.a
+                        == d->cubiculum || m.b == d->cubiculum));
+                }
+                si (!amplum)
+                {
+                    l->h.incolae.numerus = ZEPHYRUM;
+                    redde (s32)k;
+                }
+            }
+        }
+    }
+    redde -I;
+}
+
+interior vacuum
+_sectio_dolia (
+    CredoContextus* c)
+{
+             Ludus  l;
+      PugnaAthleta* a = &l.p.athletae[ZEPHYRUM];
+      HarenaDolium* d;
+     PugnaVoluntas  ferit = _quies();
+    ExplosioTactus  tacti[EXPLOSIO_TACTI];
+               s32  hic;
+               i32  prope;
+               i32  trans;
+               i32  k;
+               s32  vita;
+
+    (vacuum)c;
+    CREDO_GRADUS("vis cum distantia decrescit");
+    CREDO_VERUM(explosio_pars(0.0f, 3.0f) == 1.0f);
+    CREDO_VERUM(explosio_pars(3.1f, 3.0f) == 0.0f);
+    CREDO_VERUM(explosio_pars(2.0f, 3.0f) < explosio_pars(1.0f, 3.0f));
+
+    CREDO_GRADUS("ictus accendit, mora numeratur, deinde explodit");
+    hic = _dolia_bina(&l);
+    CREDO_NECESSE(hic >= ZEPHYRUM);
+    d = &l.h.dolia[hic];
+    _athletam_ponere(&l, d->x, d->z + 1.1f);
+    a->ante_x    = 0.0f;
+    a->ante_z    = -1.0f;
+    ferit.ictus  = VERUM;
+    _gradus(&l, ferit, I);
+    per (k = ZEPHYRUM; k < XXX && d->status == HARENA_DOLIUM_STAT; k++)
+    {
+        _gradus(&l, _quies(), I);
+    }
+    CREDO_AEQUALIS_S32((s32)d->status, (s32)HARENA_DOLIUM_ARDET);
+    CREDO_AEQUALIS_S32(d->mora, l.incolarum.dolii_mora);
+    /* prope: moritur; trans murum: intacta */
+    prope = pugna_creaturam_addere(&l.p, &l.m, PUGNA_LIMAX, 1.0f,
+        d->x + 1.5f, d->z);
+    trans = pugna_creaturam_addere(&l.p, &l.m, PUGNA_LIMAX, 1.0f,
+        d->x - 4.0f, d->z);
+    CREDO_NECESSE(prope != PUGNA_NEMO && trans != PUGNA_NEMO);
+    l.p.creaturae[prope].y  = 0.0f;
+    l.p.creaturae[trans].y  = 0.0f;
+    d->mora                 = I;
+    vita                    = a->vita;
+    CREDO_VERUM(explosio_tangere(&l.p, d->x, 0.0f, d->z, 5.0f, 1.0f,
+        tacti) == III);
+    l.incolarum.dolii_radius = XX;
+    _gradus(&l, _quies(), I);
+    CREDO_AEQUALIS_S32((s32)d->status, (s32)HARENA_DOLIUM_ABEST);
+    CREDO_VERUM(l.h.capsae[d->capsa].maximum[COLLISIO_Y] < -10.0f);
+    CREDO_VERUM(l.p.creaturae[prope].vita <= ZEPHYRUM);
+    CREDO_AEQUALIS_S32(l.p.creaturae[trans].vita, l.m.limax_vita);
+    CREDO_AEQUALIS_S32(a->vita, vita - I);
+
+    CREDO_GRADUS("dolium vicinum paulo post sequitur");
+    CREDO_AEQUALIS_S32((s32)l.h.dolia[hic + I].status,
+        (s32)HARENA_DOLIUM_ARDET);
+    _gradus(&l, _quies(), XIV);
+    CREDO_AEQUALIS_S32((s32)l.h.dolia[hic + I].status,
+        (s32)HARENA_DOLIUM_ABEST);
+
+    CREDO_GRADUS("damnum athletae 0: tutus");
+    hic                                = _dolia_bina(&l);
+    d                                  = &l.h.dolia[hic];
+    l.incolarum.dolii_damnum_athletae  = ZEPHYRUM;
+    _athletam_ponere(&l, d->x, d->z + 1.1f);
+    vita       = a->vita;
+    d->status  = HARENA_DOLIUM_ARDET;
+    d->mora    = I;
+    _gradus(&l, _quies(), I);
+    CREDO_AEQUALIS_S32((s32)d->status, (s32)HARENA_DOLIUM_ABEST);
+    CREDO_AEQUALIS_S32(a->vita, vita);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "capsae", _sectio_capsae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "incolae", _sectio_incolae, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -851,6 +971,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "saltus", _sectio_saltus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "hiatus", _sectio_hiatus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "addita", _sectio_addita, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "dolia", _sectio_dolia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sedes", _sectio_sedes, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

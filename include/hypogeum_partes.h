@@ -39,7 +39,8 @@ nomen enumeratio {
     HYPOGEUM_PARS_MOLES,
     HYPOGEUM_PARS_ARA,
     HYPOGEUM_PARS_ARCA,
-    HYPOGEUM_PARS_MERCES              /* locus solus, sine capsa */
+    HYPOGEUM_PARS_MERCES,             /* locus solus, sine capsa */
+    HYPOGEUM_PARS_DOLIUM          /* explodere potest */
 } HypogeumParsGenus;
 
 nomen structura {

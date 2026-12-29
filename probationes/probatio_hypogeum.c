@@ -18,7 +18,7 @@
 #define SOLA            1000
 #define LONGE           99
 /* summa omnium solorum cum incolis: mutata sola iam visa mutantur */
-#define SUMMA_FIXA      0x0B05C30BC3E3C385ULL
+#define SUMMA_FIXA      0x2EBE9D536A11619FULL
 
 /* casus k: semina, castella (negativa quoque), profunditates varia */
 interior vacuum
@@ -618,6 +618,8 @@ _structuram_addere (
         summa = _addere(summa, (s32)s->cubicula[k].munus);
         summa = _addere(summa, (s32)s->cubicula[k].forma);
         summa = _addere(summa, s->cubicula[k].varietas);
+        summa = _addere(summa, s->cubicula[k].dolia);
+        summa = _addere(summa, s->cubicula[k].dolii_locus);
     }
     summa = _addere(summa, s->ostiorum);
     per (k = ZEPHYRUM; k < s->ostiorum; k++)

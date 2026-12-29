@@ -27,7 +27,12 @@
  * redit. Creaturae in hiatum non cadunt. Capsae omnes hic tenentur
  * (pugna eas per PugnaTerra legit): series pugnae non sufficit.
  *
- * SOLA ALIA. Si alia_per N > 0, solum N-um quodque hic non struitur:
+ * DOLIA. Ictus aut impressio dolium accendit; post moram explodit,
+ * creaturas laedit (et athletas, si mores volunt), dolia vicina brevi
+ * post se accendit. Muri vim sistunt. Numeri in HypogeumMores.
+ *
+ * SOLA ALIA. Si alia_per N > 0, solum N-um quodque ab alia_prima (nisi
+ * aulam habeat: illa vincit) hic non struitur:
  * post scalam 'exspectat' fit et gradus nihil agit. Vocans viaticum
  * legit, ludum suum agit, harena_hypogeum_ex_viatico redit.
  *
@@ -69,6 +74,7 @@
 #define HARENA_HYPOGEUM_CELLAE     1728    /* XLVIII x XXXVI unitates */
 #define HARENA_HYPOGEUM_CORDA      5       /* addita, maxima */
 #define HARENA_HYPOGEUM_AMULETA    3
+#define HARENA_HYPOGEUM_DOLIA      36      /* in solo toto */
 #define HARENA_HYPOGEUM_NUNTIUS    3.0f    /* secundae */
 
 /* quid modo factum sit, lusori dicendum */
@@ -106,6 +112,21 @@ nomen structura {
     b32 victa;
 } HarenaIncola;
 
+nomen enumeratio {
+    HARENA_DOLIUM_STAT = ZEPHYRUM,
+    HARENA_DOLIUM_ARDET,
+    HARENA_DOLIUM_ABEST
+} HarenaDoliiStatus;
+
+nomen structura {
+                  f32 x;
+                  f32 z;
+                  s32 cubiculum;
+    HarenaDoliiStatus status;
+                  s32 mora;       /* gradus residui dum ardet */
+                  i32 capsa;
+} HarenaDolium;
+
 nomen structura {
            Hypogeum solum;
     HypogeumIncolae incolae;
@@ -140,7 +161,11 @@ nomen structura {
                 b32 custodes;     /* ad arcam stat, custodes vivunt */
       HarenaNuntius nuntius;
                 f32 nuntii_tempus;
+       HarenaDolium dolia[HARENA_HYPOGEUM_DOLIA];
+                i32 doliorum;
+                f32 dolii_radius; /* pictori: quo vis perveniat */
                 i32 alia_per;     /* vocans ponit; 0: numquam */
+                s32 alia_prima;   /* vocans ponit; ab hoc solo */
                 b32 exspectat;    /* solum aliud a vocante agitur */
 } HarenaHypogeum;
 
