@@ -129,7 +129,7 @@ _artes_legere (
         && textus.mensura < (i32)ARTES_LINEA_MAXIMA)
     {
         memcpy(linea, textus.datum, (size_t)textus.mensura);
-        linea[textus.mensura] = '\\0';
+        linea[textus.mensura] = '\0';
         (vacuum)artes_legere(a, linea);
     }
 }
