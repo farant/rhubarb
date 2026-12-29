@@ -455,7 +455,7 @@ _arborem (
             quid = "Jump: give it back";
             frange;
         casus ARTES_PAUPER:
-            quid = "Too few points: beat a golem, or give one back";
+            quid = "Too few points: beat a boss, or give one back";
             frange;
         casus ARTES_CLAUSA:
             quid = "Take the one below it first";
