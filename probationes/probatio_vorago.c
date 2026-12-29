@@ -75,8 +75,8 @@ _sectio_initii (
 {
      CorporaNumeri numeri;
     VoragoVoluntas quies;
-               f32 motus  = 0.0f;
-               f32 summa  = 0.0f;
+               f32 motus = 0.0f;
+               f32 summa = 0.0f;
                i32 sigillum;
                i32 k;
 
@@ -93,8 +93,8 @@ _sectio_initii (
         f32 x = p.x - campus.res[k].x;
         f32 z = p.z - campus.res[k].z;
 
-        motus  = x * x + z * z > motus ? x * x + z * z : motus;
-        summa  += ludus.volumina[k];
+        motus = x * x + z * z > motus ? x * x + z * z : motus;
+        summa += ludus.volumina[k];
     }
     sigillum = vorago_ludus_sigillum(&ludus);
     imprimere("    gradus quietis %u\n", numeri.gradus);
@@ -146,8 +146,8 @@ interior vacuum
 _sectio_perfici_potest (vacuum)
 {
     b32 devorata[VORAGO_RES_MAXIMAE];
-    f32 volumen  = 0.0f;
-    f32 pessima  = 1.0e9f;
+    f32 volumen = 0.0f;
+    f32 pessima = 1.0e9f;
     i32 n;
     i32 k;
 
@@ -160,7 +160,7 @@ _sectio_perfici_potest (vacuum)
 
         per (k = ZEPHYRUM; k < campus.numerus; k++)
         {
-            si (!devorata[k] && (minima == VORAGO_RES_MAXIMAE
+            si (   !devorata[k] && (minima == VORAGO_RES_MAXIMAE
                 || vorago_rei_latitudo(&campus, k)
                 < vorago_rei_latitudo(&campus, minima)))
             {
@@ -186,19 +186,19 @@ interior vacuum
 _sectio_totius (
     Piscina* piscina)
 {
-         ActaLudi  acta;
-         ActaLudi  lecta;
-        VoragoDux  dux;
-    VoragoVoluntas v;
-         Opifices* opifices;
-              i32  linea     = ZEPHYRUM;
-              i32  cumulus   = ZEPHYRUM;
-              i32  maximus   = ZEPHYRUM;
-              i32  sigillum;
-              i32  mora      = ZEPHYRUM;
-              i32  morae     = ZEPHYRUM;
-              b32  crescit   = VERUM;
-              f32  prior;
+          ActaLudi  acta;
+          ActaLudi  lecta;
+         VoragoDux  dux;
+    VoragoVoluntas  v;
+          Opifices* opifices;
+               i32  linea    = ZEPHYRUM;
+               i32  cumulus  = ZEPHYRUM;
+               i32  maximus  = ZEPHYRUM;
+               i32  sigillum;
+               i32  mora     = ZEPHYRUM;
+               i32  morae    = ZEPHYRUM;
+               b32  crescit  = VERUM;
+               f32  prior;
 
     imprimere("--- ludus totus ---\n");
     memset(&dux, ZEPHYRUM, magnitudo(dux));
@@ -258,7 +258,7 @@ principale (vacuum)
 {
     Piscina* piscina = piscina_generare_dynamicum("vorago",
         M * M * XVI);
-        b32  praeteritus;
+        b32 praeteritus;
 
     credo_aperire(piscina);
     _sectio_campi(piscina);

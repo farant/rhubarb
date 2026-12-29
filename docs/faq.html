@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2263 questions in 551 units · quomodo 1225 · quid 329 · cur 314 · possumne 395</p>
+<p class="nota">2273 questions in 559 units · quomodo 1231 · quid 331 · cur 316 · possumne 395</p>
 <ul>
 <li><a href="#acordum">acordum</a> <span class="nota">3</span></li>
 <li><a href="#acta_ludi">acta_ludi</a> <span class="nota">2</span></li>
@@ -566,6 +566,13 @@
 <li><a href="#vim">vim</a> <span class="nota">10</span></li>
 <li><a href="#vitrea_servus">vitrea_servus</a> <span class="nota">3</span></li>
 <li><a href="#volumen">volumen</a> <span class="nota">10</span></li>
+<li><a href="#vorago_acta">vorago_acta</a> <span class="nota">1</span></li>
+<li><a href="#vorago_campus">vorago_campus</a> <span class="nota">1</span></li>
+<li><a href="#vorago_dux">vorago_dux</a> <span class="nota">1</span></li>
+<li><a href="#vorago_fenestra">vorago_fenestra</a> <span class="nota">1</span></li>
+<li><a href="#vorago_ludus">vorago_ludus</a> <span class="nota">2</span></li>
+<li><a href="#vorago_mores">vorago_mores</a> <span class="nota">1</span></li>
+<li><a href="#vorago_pictura">vorago_pictura</a> <span class="nota">1</span></li>
 <li><a href="#widget">widget</a> <span class="nota">6</span></li>
 <li><a href="#windows_imago">windows_imago</a> <span class="nota">1</span></li>
 <li><a href="#xar">xar</a> <span class="nota">5</span></li>
@@ -7820,6 +7827,57 @@
 <div class="responsum">volumen_actum_appendere(vol, genus, datum) appends to acta and returns the new seq (0 means failure). datum is meant to be JSON but is not checked; an empty genus, or an empty datum whose pointer is NIHIL (what chorda_ex_literis gives for &quot;&quot;), binds as SQL NULL and the NOT NULL columns refuse it; the timestamp (momentum, ISO UTC with milliseconds) is stamped by sqlite, not by C. Store image or other binary payloads with volumen_massam_condere and put the returned hex sigillum in the event's JSON: a blob is content, the event says how it is used.<br><span class="nota">symbolum <code>volumen_actum_appendere</code> <code>volumen_acta_legere</code> <code>VolumenActum</code></span></div></li>
 <li id="volumen-10"><span class="status">possumne</span>can I keep one Volumen open for the whole life of an application?
 <div class="responsum">Yes, but every write copies small strings (genus, sigillum hex, origo, the event JSON) into the piscina given at open, and an arena never frees them, so that piscina grows with each write. Read results go into the piscina you pass to each read call instead. The sqlite statements themselves are allocated by sqlite, not the piscina.<br><span class="nota">symbolum <code>volumen_plagulam_condere</code> <code>volumen_actum_appendere</code> <code>volumen_aperire</code></span></div></li>
+</ol>
+
+<h2 id="vorago_acta">vorago_acta</h2>
+<p class="nota"><a href="../include/vorago_acta.h"><code>include/vorago_acta.h</code></a> · <a href="../lib/vorago_acta.interrogationes.stml"><code>lib/vorago_acta.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_acta-1"><span class="status">quomodo</span>how do I record and replay a run of the hole game?
+<div class="responsum">bin/vorago -inscribe FILE records, bin/vorago -acta FILE replays. Round the steering with vorago_acta_rotundare before the step, or the replay differs.<br><span class="nota">symbolum <code>vorago_acta_addere</code> <code>vorago_acta_proxima</code></span></div></li>
+</ol>
+
+<h2 id="vorago_campus">vorago_campus</h2>
+<p class="nota"><a href="../include/vorago_campus.h"><code>include/vorago_campus.h</code></a> · <a href="../lib/vorago_campus.interrogationes.stml"><code>lib/vorago_campus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_campus-1"><span class="status">quomodo</span>how do I get another meadow for the hole game?
+<div class="responsum">Give vorago_campus_struere another seed. The same seed gives the same things in the same places on every system.<br><span class="nota">symbolum <code>vorago_campus_struere</code></span></div></li>
+</ol>
+
+<h2 id="vorago_dux">vorago_dux</h2>
+<p class="nota"><a href="../include/vorago_dux.h"><code>include/vorago_dux.h</code></a> · <a href="../lib/vorago_dux.interrogationes.stml"><code>lib/vorago_dux.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_dux-1"><span class="status">quomodo</span>how do I watch the hole game play itself?
+<div class="responsum">Start bin/vorago -dux. In code, call vorago_dux_voluntas each step and give the answer to vorago_ludus_gradi.<br><span class="nota">symbolum <code>vorago_dux_voluntas</code></span></div></li>
+</ol>
+
+<h2 id="vorago_fenestra">vorago_fenestra</h2>
+<p class="nota"><a href="../include/vorago_fenestra.h"><code>include/vorago_fenestra.h</code></a> · <a href="../lib/vorago_fenestra.interrogationes.stml"><code>lib/vorago_fenestra.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_fenestra-1"><span class="status">quid</span>which keys steer the hole game?
+<div class="responsum">Arrows, W A S D, the cross or the left stick. P pauses, R starts again, Q quits while paused.<br><span class="nota">symbolum <code>vorago_fenestra_voluntas</code> <code>VoragoActio</code></span></div></li>
+</ol>
+
+<h2 id="vorago_ludus">vorago_ludus</h2>
+<p class="nota"><a href="../include/vorago_ludus.h"><code>include/vorago_ludus.h</code></a> · <a href="../lib/vorago_ludus.interrogationes.stml"><code>lib/vorago_ludus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_ludus-1"><span class="status">quid</span>how does the hole game decide that something was swallowed?
+<div class="responsum">The physics world removes a body that falls below VORAGO_IMUM and reports it. The game then adds its volume, and the area of the hole eases to the new size.<br><span class="nota">symbolum <code>vorago_ludus_gradi</code> <code>VORAGO_IMUM</code></span></div></li>
+<li id="vorago_ludus-2"><span class="status">cur</span>why can the hole game always be finished?
+<div class="responsum">Every thing fits through a hole that the things before it can pay for, and the border of the field moves out with anything that rolled away. probatio_vorago plays the whole level with vorago_dux.<br><span class="nota">symbolum <code>vorago_ludus_creare</code></span></div></li>
+</ol>
+
+<h2 id="vorago_mores">vorago_mores</h2>
+<p class="nota"><a href="../include/vorago_mores.h"><code>include/vorago_mores.h</code></a> · <a href="../lib/vorago_mores.interrogationes.stml"><code>lib/vorago_mores.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_mores-1"><span class="status">quomodo</span>how do I change how fast the hole moves or grows?
+<div class="responsum">Take vorago_mores_ordinarii, change celeritas or incrementum, and give the struct to vorago_ludus_creare. The gravity and the camera are in the same struct.<br><span class="nota">symbolum <code>vorago_mores_ordinarii</code> <code>VoragoMores</code></span></div></li>
+</ol>
+
+<h2 id="vorago_pictura">vorago_pictura</h2>
+<p class="nota"><a href="../include/vorago_pictura.h"><code>include/vorago_pictura.h</code></a> · <a href="../lib/vorago_pictura.interrogationes.stml"><code>lib/vorago_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_pictura-1"><span class="status">cur</span>why is the grass cut at the edge of the hole?
+<div class="responsum">Ground and grass are marked perforabilis, and the renderer leaves out their pixels inside StatuaPictrixLux.puteus, in the shadow map too. The shaft is an ordinary model.<br><span class="nota">symbolum <code>vorago_pictura_creare</code></span></div></li>
 </ol>
 
 <h2 id="widget">widget</h2>

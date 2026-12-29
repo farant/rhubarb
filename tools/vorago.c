@@ -138,15 +138,15 @@ _cum_valore (
         o->quadra  = (i32)latitudo;
         redde latitudo > ZEPHYRUM;
     }
-    si (   strcmp(titulus, "-magnitudo") != ZEPHYRUM
+    si (   strcmp(titulus, "-magnitudo")                != ZEPHYRUM
         || sscanf(valor, "%dx%d", &latitudo, &altitudo) != II
         || latitudo < 160 || altitudo < 90
         || latitudo > 7680 || altitudo > 4320)
     {
         redde FALSUM;
     }
-    o->latitudo  = (i32)latitudo;
-    o->altitudo  = (i32)altitudo;
+    o->latitudo = (i32)latitudo;
+    o->altitudo = (i32)altitudo;
     redde VERUM;
 }
 
@@ -180,8 +180,8 @@ _optiones_legere (
         {
             o->mensura = VERUM;
         }
-        alioquin si (k + I < argc && _cum_valore(o, argv[k],
-            argv[k + I]))
+        alioquin si (   k + I < argc && _cum_valore(o, argv[k],
+                     argv[k + I]))
         {
             k++;
         }
@@ -305,10 +305,10 @@ _scripturam_pingere (
                Cursus* cursus,
     constans Optiones* o)
 {
-    constans VoragoLudus* l      = &cursus->ludus;
-          PiscinaNotatio  nota   = piscina_notare(cursus->piscina);
-                    i32  decimae = l->gradus_ludi / VI;
-              character  textus[C];
+    constans VoragoLudus* l        = &cursus->ludus;
+          PiscinaNotatio  nota     = piscina_notare(cursus->piscina);
+                     i32  decimae  = l->gradus_ludi / VI;
+               character  textus[C];
 
     tabula_pixelorum_vacare(cursus->scriptura, ZEPHYRUM);
     sprintf(textus, "Left %u   Time %u:%02u.%u", l->reliquae,
@@ -328,8 +328,8 @@ _scripturam_pingere (
         _scribere(cursus, LXXV, VERUM,
             "P goes on   R starts again   Q quits");
     }
-    alioquin si (l->gradus_ludi < CLXXX && !cursus->acta_dantur
-        && !o->dux)
+    alioquin si (   l->gradus_ludi < CLXXX && !cursus->acta_dantur
+                 && !o->dux)
     {
         _scribere(cursus, CXL, VERUM,
             "Arrows or W A S D move the hole");
@@ -471,8 +471,8 @@ interior integer
 _metiri (
     Cursus* cursus)
 {
-    s64 initium  = fenestra_tempus_ms();
-    s64 pessimus = ZEPHYRUM;
+    s64 initium   = fenestra_tempus_ms();
+    s64 pessimus  = ZEPHYRUM;
 
     dum (!cursus->ludus.vicit && cursus->ludus.gradus < GRADUS_DUCIS)
     {

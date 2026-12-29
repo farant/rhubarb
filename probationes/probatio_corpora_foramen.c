@@ -347,7 +347,8 @@ _sectio_tabula (
         corpora_foramen_petere(t.mundus, i % CC < C ? 0.3f : -0.3f,
             0.0f, 1.0f);
         corpora_gradi(t.mundus, NIHIL);
-        minima = (f64)_locus(&t, c).y < minima ? (f64)_locus(&t, c).y : minima;
+        minima = (f64)_locus(&t, c).y < minima ? (f64)_locus(&t,
+            c).y : minima;
     }
     imprimere("\n    tabula: ima %.4f (0.05), inclinata %.6f\n", minima,
         1.0 - _rectum(&t, c));
@@ -528,11 +529,13 @@ _sectio_celeria (
         corpora_gradi(t.mundus, NIHIL);
         per (k = ZEPHYRUM; k < t.numerus; k++)
         {
-            minima = (f64)_locus(&t, k).y < minima ? (f64)_locus(&t, k).y
+            minima = (f64)_locus(&t, k).y < minima ? (f64)_locus(&t,
+                k).y
                 : minima;
         }
     }
-    imprimere("\n    celeria: centrum imum %.4f (ad 109 m/s)\n", minima);
+    imprimere("\n    celeria: centrum imum %.4f (ad 109 m/s)\n",
+        minima);
     CREDO_VERUM (minima > -0.05);
     _claudere(&t);
 }
@@ -705,14 +708,14 @@ interior vacuum
 _sectio_sedent (
     CredoContextus* contextus)
 {
-         Theatrum t;
-             Sors s;
-    CorporaNumeri n;
+           Theatrum t;
+               Sors s;
+      CorporaNumeri n;
     CorporaConvexum formae[XL];
-              f32 imum = 1.0f;
-              i32 gradus;
-              i32 i;
-              i32 k;
+                f32 imum = 1.0f;
+                i32 gradus;
+                i32 i;
+                i32 k;
 
     (vacuum)contextus;
     _aperire(&t, 0.0f);

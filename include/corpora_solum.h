@@ -48,7 +48,7 @@ nomen structura {
 
 nomen structura {
               f32 altitudo;
-              f32 recessus;    /* paries: metra per metrum altitudinis */
+              f32 recessus;  /* paries: metra per metrum altitudinis */
    CorporaForamen foramen;
 } CorporaSolum;
 

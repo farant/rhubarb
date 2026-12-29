@@ -20,8 +20,8 @@ VoragoVoluntas
 vorago_acta_rotundare (
     VoragoVoluntas v)
 {
-    v.x  = (f32)acta_ludi_centesimae(v.x) / 100.0f;
-    v.z  = (f32)acta_ludi_centesimae(v.z) / 100.0f;
+    v.x = (f32)acta_ludi_centesimae(v.x) / 100.0f;
+    v.z = (f32)acta_ludi_centesimae(v.z) / 100.0f;
     redde v;
 }
 
@@ -46,7 +46,7 @@ vorago_acta_proxima (
     ActaLudiVoluntas v;
                  b32 adest = acta_ludi_proxima(acta, &v);
 
-    voluntas->x  = (f32)v.axes[ZEPHYRUM] / 100.0f;
-    voluntas->z  = (f32)v.axes[I] / 100.0f;
+    voluntas->x = (f32)v.axes[ZEPHYRUM] / 100.0f;
+    voluntas->z = (f32)v.axes[I] / 100.0f;
     redde adest;
 }

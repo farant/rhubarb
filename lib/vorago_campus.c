@@ -39,6 +39,7 @@ hic_manens constans f32 CIRCULUS[XII][II] = {
     { 0.0f, -1.0f }, { 0.5f, -0.8660254f }, { 0.8660254f, -0.5f }
 };
 
+
 /* ==================================================
  * Formae
  * ================================================== */
@@ -56,12 +57,12 @@ _formam_metiri (
         StereometriaVector p = f->puncta[k];
                        f32 d = p.x * p.x + p.z * p.z;
 
-        plana = d > plana ? d : plana;
-        d     += p.y * p.y;
-        tota  = d > tota ? d : tota;
+        plana  = d > plana ? d : plana;
+        d      += p.y * p.y;
+        tota   = d > tota ? d : tota;
     }
-    f->latitudo  = (f32)sqrt((f64)plana);
-    f->extensio  = (f32)sqrt((f64)tota);
+    f->latitudo = (f32)sqrt((f64)plana);
+    f->extensio = (f32)sqrt((f64)tota);
 }
 
 /* directio k: XXVI cubi, deinde XXIV obliquae */
@@ -81,9 +82,9 @@ _directio (
         f32 a[III];
         i32 axis = k / VIII;
 
-        a[axis]             = k & I ? 1.0f : -1.0f;
-        a[(axis + I) % III]  = k & II ? 0.45f : -0.45f;
-        a[(axis + II) % III] = k & IV ? 0.45f : -0.45f;
+        a[axis]               = k & I ? 1.0f : -1.0f;
+        a[(axis + I) % III]   = k & II ? 0.45f : -0.45f;
+        a[(axis + II) % III]  = k & IV ? 0.45f : -0.45f;
         redde stereometria_vector(a[ZEPHYRUM], a[I], a[II]);
     }
 }
@@ -94,12 +95,12 @@ interior b32
 _saxum_metiri (
     VoragoForma* f)
 {
-      constans Statua* s = f->statua;
-    StereometriaVector minimum;
-    StereometriaVector maximum;
-                   f32 latus;
-                   i32 k;
-                   i32 j;
+       constans Statua* s = f->statua;
+    StereometriaVector  minimum;
+    StereometriaVector  maximum;
+                   f32  latus;
+                   i32  k;
+                   i32  j;
 
     si (!s || s->verticum == ZEPHYRUM)
     {
@@ -112,11 +113,11 @@ _saxum_metiri (
     {
         constans f32* p = s->positiones + k * III;
 
-        minimum.x  = p[ZEPHYRUM] < minimum.x ? p[ZEPHYRUM] : minimum.x;
-        minimum.y  = p[I] < minimum.y ? p[I] : minimum.y;
-        minimum.z  = p[II] < minimum.z ? p[II] : minimum.z;
-        maximum.x  = p[ZEPHYRUM] > maximum.x ? p[ZEPHYRUM] : maximum.x;
-        maximum.z  = p[II] > maximum.z ? p[II] : maximum.z;
+        minimum.x = p[ZEPHYRUM] < minimum.x ? p[ZEPHYRUM] : minimum.x;
+        minimum.y = p[I] < minimum.y ? p[I] : minimum.y;
+        minimum.z = p[II] < minimum.z ? p[II] : minimum.z;
+        maximum.x = p[ZEPHYRUM] > maximum.x ? p[ZEPHYRUM] : maximum.x;
+        maximum.z = p[II] > maximum.z ? p[II] : maximum.z;
     }
     latus = maximum.x - minimum.x;
     latus = maximum.z - minimum.z > latus ? maximum.z - minimum.z
@@ -132,10 +133,10 @@ _saxum_metiri (
     per (k = ZEPHYRUM; k < DIRECTIONES
         && f->numerus < CORPORA_ANGULI_MAXIMI; k++)
     {
-        StereometriaVector d       = _directio(k);
-        StereometriaVector optimum = minimum;
-                       f32 valor   = -1.0e30f;
-                       b32 novum   = VERUM;
+        StereometriaVector d        = _directio(k);
+        StereometriaVector optimum  = minimum;
+                       f32 valor    = -1.0e30f;
+                       b32 novum    = VERUM;
 
         per (j = ZEPHYRUM; j < s->verticum; j++)
         {
@@ -169,8 +170,8 @@ _saxum_metiri (
 
 interior vacuum
 _valorem_ponere (
-     constans Genitor* g,
-       GenitorPetitio* petitio,
+      constans Genitor* g,
+        GenitorPetitio* petitio,
     constans character* titulus,
                    f32  valor)
 {
@@ -245,6 +246,7 @@ _palum_struere (
     _formam_metiri(f);
 }
 
+
 /* ==================================================
  * Loci
  * ================================================== */
@@ -285,9 +287,9 @@ _vacat (
     constans VoragoCampus* campus,
        constans VoragoRes* res)
 {
-    f32 latitudo = campus->formae[res->forma].latitudo * res->mensura;
-    f32 d        = res->x * res->x + res->z * res->z;
-    f32 minimum  = AREA_LIBERA + latitudo;
+    f32 latitudo  = campus->formae[res->forma].latitudo * res->mensura;
+    f32 d         = res->x * res->x + res->z * res->z;
+    f32 minimum   = AREA_LIBERA + latitudo;
     i32 k;
 
     si (d < minimum * minimum)
@@ -354,16 +356,16 @@ _turmam_ponere (
               f32 d;
               i32 conatus;
 
-        r.forma    = prima + sors_intra(sors, formae);
-        t          = sors_f32(sors);
+        r.forma  = prima + sors_intra(sors, formae);
+        t        = sors_f32(sors);
         r.mensura  = turma->mensura_minima + t
             * (turma->mensura_maxima - turma->mensura_minima);
         r.versio = _versio(sors);
         per (conatus = ZEPHYRUM; conatus < CONATUS; conatus++)
         {
             _in_disco(sors, &r.x, &r.z, &d);
-            r.x  *= turma->longius;
-            r.z  *= turma->longius;
+            r.x *= turma->longius;
+            r.z *= turma->longius;
             si (   d * turma->longius * turma->longius
                    > turma->propius * turma->propius
                 && _vacat(campus, &r))

@@ -1,6 +1,6 @@
 /* vorago_ludus.h - STATUS VORAGINIS: foramen in prato res devorat
  *
- * Lusor foramen ducit. Res in id cadunt (corpora.h: solum cum foramine);
+ * Lusor foramen ducit. Res in id cadunt (corpora_solum.h);
  * area foraminis cum volumine devorato crescit, ergo maiora deinde
  * capit. Vinci non potest: ludus finitur cum nihil restat.
  *
@@ -39,20 +39,20 @@ nomen structura {
 } VoragoVoluntas;
 
 nomen structura {
-             VoragoMores  mores;
+              VoragoMores  mores;
     constans VoragoCampus* campus;
-           CorporaMundus* mundus;
-        CorporaManubrium  corpora[VORAGO_RES_MAXIMAE];
-                     f32  volumina[VORAGO_RES_MAXIMAE];
-                     b32  devoratae[VORAGO_RES_MAXIMAE];
-                     i32  reliquae;
-                     f32  volumen;        /* devoratum */
+            CorporaMundus* mundus;
+         CorporaManubrium  corpora[VORAGO_RES_MAXIMAE];
+                      f32  volumina[VORAGO_RES_MAXIMAE];
+                      b32  devoratae[VORAGO_RES_MAXIMAE];
+                      i32  reliquae;
+                      f32  volumen;        /* devoratum */
     /* foramen */
-                     f32  x;
-                     f32  z;
-                     f32  vx;
-                     f32  vz;
-                     f32  radius;
+                     f32 x;
+                     f32 z;
+                     f32 vx;
+                     f32 vz;
+                     f32 radius;
     /* oculus: quo spectet, quam longe */
                      f32  oculus_x;
                      f32  oculus_z;

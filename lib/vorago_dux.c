@@ -18,7 +18,7 @@ _locus (
 
 interior i32
 _metam_eligere (
-    constans VoragoDux* dux,
+      constans VoragoDux* dux,
     constans VoragoLudus* l)
 {
     f32 minima   = 1.0e30f;
@@ -30,27 +30,27 @@ _metam_eligere (
     per (k = ZEPHYRUM; k < l->campus->numerus; k++)
     {
         f32 latitudo;
-        f32 dx;
-        f32 dz;
+        f32 iter_x;
+        f32 iter_z;
 
-        si (l->devoratae[k] || (dux->vitata == k + I
+        si (   l->devoratae[k] || (dux->vitata == k + I
             && l->reliquae > I))
         {
             perge;
         }
         latitudo  = vorago_rei_latitudo(l->campus, k);
-        dx        = _locus(l, k).x - l->x;
-        dz        = _locus(l, k).z - l->z;
+        iter_x    = _locus(l, k).x - l->x;
+        iter_z    = _locus(l, k).z - l->z;
         si (latitudo < angusta)
         {
             angusta  = latitudo;
             minor    = k + I;
         }
         si (   latitudo * LAXITAS < l->radius
-            && dx * dx + dz * dz < minima)
+            && iter_x * iter_x + iter_z * iter_z < minima)
         {
-            minima  = dx * dx + dz * dz;
-            optima  = k + I;
+            minima = iter_x * iter_x + iter_z * iter_z;
+            optima = k + I;
         }
     }
     redde optima ? optima : minor;
@@ -90,19 +90,19 @@ vorago_dux_voluntas (
     }
     si (dux->morae > MORAE_CIRCUM)
     {
-        i32 pars = dux->morae / XXX % IV;
-        f32 d    = l->radius * 0.6f;
+        i32 pars  = dux->morae / XXX % IV;
+        f32 d     = l->radius * 0.6f;
 
-        p.x  += pars == ZEPHYRUM ? d : pars == II ? -d : 0.0f;
-        p.z  += pars == I ? d : pars == III ? -d : 0.0f;
+        p.x += pars == ZEPHYRUM ? d : pars == II ? -d : 0.0f;
+        p.z += pars == I ? d : pars == III ? -d : 0.0f;
     }
     v.x        = (p.x - l->x) * 2.0f;
     v.z        = (p.z - l->z) * 2.0f;
     longitudo  = (f32)sqrt((f64)(v.x * v.x + v.z * v.z));
     si (longitudo > 1.0f)
     {
-        v.x  /= longitudo;
-        v.z  /= longitudo;
+        v.x /= longitudo;
+        v.z /= longitudo;
     }
     redde v;
 }

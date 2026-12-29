@@ -63,7 +63,7 @@ _figuram_ponere (
 
 /* solum et quae in eo crescunt */
 interior b32
-_perforabilem_finire (
+_pratum_finire (
            Piscina* piscina,
     StatuaStructor* s,
                b32  umbram_iacit,
@@ -83,6 +83,7 @@ _perforabilem_finire (
     }
     redde _figuram_ponere(piscina, statua, figura);
 }
+
 
 /* ==================================================
  * Res
@@ -114,9 +115,9 @@ _truncum_struere (
                    50.0f, FALSUM);
                s32 radix   = statua_structor_materia(s, 84.0f, 60.0f,
                    42.0f, FALSUM);
-               s32 lignum[II];
-    StereometriaVector medium = _v(0.0f, f->puncta[XII].y, 0.0f);
-    StereometriaVector intus  = _v(0.0f, medium.y * 0.5f, 0.0f);
+                   s32 lignum[II];
+    StereometriaVector medium  = _v(0.0f, f->puncta[XII].y, 0.0f);
+    StereometriaVector intus   = _v(0.0f, medium.y * 0.5f, 0.0f);
                    i32 k;
                    i32 j;
 
@@ -133,8 +134,8 @@ _truncum_struere (
             intus);
         per (j = ZEPHYRUM; j < V; j++)
         {
-            f32 extra  = 1.0f - 0.2f * (f32)j;
-            f32 intra  = extra - 0.2f;
+            f32 extra = 1.0f - 0.2f * (f32)j;
+            f32 intra = extra - 0.2f;
 
             _quadrum_addere(s, lignum[j % II],
                 stereometria_miscere(medium, f->puncta[k + XII], extra),
@@ -153,14 +154,14 @@ _palum_struere (
     constans VoragoForma* f,
                   Figura* figura)
 {
-    hic_manens constans i32 AMBITUS[IV] = { ZEPHYRUM, I, III, II };
+        hic_manens constans i32  AMBITUS[IV] = { ZEPHYRUM, I, III, II };
                  StatuaStructor* s = statua_structor_creare(piscina);
                             s32  lignum = statua_structor_materia(s,
                                 188.0f, 158.0f, 116.0f, FALSUM);
-                            s32  caput = statua_structor_materia(s,
+                            s32 caput = statua_structor_materia(s,
                                 226.0f, 214.0f, 190.0f, FALSUM);
-             StereometriaVector  intus = _v(0.0f, 0.5f, 0.0f);
-                            i32  k;
+             StereometriaVector intus = _v(0.0f, 0.5f, 0.0f);
+                            i32 k;
 
     per (k = ZEPHYRUM; k < IV; k++)
     {
@@ -174,6 +175,7 @@ _palum_struere (
     }
     redde _figuram_ponere(piscina, statua_structor_finire(s), figura);
 }
+
 
 /* ==================================================
  * Pratum
@@ -193,18 +195,18 @@ _strepitus (
     f32 t   = y - (f32)b;
     i32 an  = (a + I) % cellae;
     i32 bn  = (b + I) % cellae;
-    f32 summa;
-    f32 ima;
+    f32 altera;
+    f32 prior;
 
-    a      %= cellae;
-    b      %= cellae;
-    s      = s * s * (3.0f - 2.0f * s);
-    t      = t * t * (3.0f - 2.0f * t);
-    ima    = retis[b * XXXII + a] * (1.0f - s)
+    a %= cellae;
+    b %= cellae;
+    s = s * s * (3.0f - 2.0f * s);
+    t = t * t * (3.0f - 2.0f * t);
+    prior    = retis[b * XXXII + a] * (1.0f - s)
         + retis[b * XXXII + an] * s;
-    summa  = retis[bn * XXXII + a] * (1.0f - s)
+    altera  = retis[bn * XXXII + a] * (1.0f - s)
         + retis[bn * XXXII + an] * s;
-    redde ima * (1.0f - t) + summa * t;
+    redde prior * (1.0f - t) + altera * t;
 }
 
 interior b32
@@ -223,8 +225,8 @@ _texturam_struere (
         retia[k / (XXXII * XXXII)][k % (XXXII * XXXII)]
             = sors_f32(sors);
     }
-    imago->latitudo  = PRATI_LATUS;
-    imago->altitudo  = PRATI_LATUS;
+    imago->latitudo = PRATI_LATUS;
+    imago->altitudo = PRATI_LATUS;
     imago->pixela    = (i8*)piscina_allocare(piscina,
         PRATI_LATUS * PRATI_LATUS * IV);
     si (!imago->pixela)
@@ -235,17 +237,17 @@ _texturam_struere (
     {
         per (x = ZEPHYRUM; x < PRATI_LATUS; x++)
         {
-            f32 u    = (f32)x / (f32)PRATI_LATUS;
-            f32 w    = (f32)y / (f32)PRATI_LATUS;
+            f32 u = (f32)x / (f32)PRATI_LATUS;
+            f32 w = (f32)y / (f32)PRATI_LATUS;
             f32 lata = _strepitus(retia[ZEPHYRUM], IV, u * 4.0f,
                 w * 4.0f);
             f32 media = _strepitus(retia[I], XII, u * 12.0f,
                 w * 12.0f);
             f32 parva = _strepitus(retia[II], XXXII, u * 32.0f,
                 w * 32.0f);
-            f32 sicca = lata * 0.6f + media * 0.4f;
-            f32 lux   = 0.86f + 0.14f * media + 0.12f * parva;
-             i8* p    = imago->pixela + (y * PRATI_LATUS + x) * IV;
+            f32  sicca  = lata * 0.6f + media * 0.4f;
+            f32  lux    = 0.86f + 0.14f * media + 0.12f * parva;
+             i8* p      = imago->pixela + (y * PRATI_LATUS + x) * IV;
 
             p[ZEPHYRUM]  = (i8)((80.0f + 48.0f * sicca) * lux);
             p[I]         = (i8)((128.0f + 20.0f * sicca) * lux);
@@ -278,7 +280,7 @@ _solum_struere (
     (vacuum)statua_structor_materiam_miscere(s, materia, 3.7f);
     _quadrum_addere(s, materia, _v(-d, 0.0f, -d), _v(d, 0.0f, -d),
         _v(d, 0.0f, d), _v(-d, 0.0f, d), infra);
-    redde _perforabilem_finire(piscina, s, FALSUM, figura);
+    redde _pratum_finire(piscina, s, FALSUM, figura);
 }
 
 interior vacuum
@@ -294,8 +296,8 @@ _locum_ducere (
     f32 r        = (f32)sqrt((f64)(minimus * minimus
         + t * (maximus * maximus - minimus * minimus)));
 
-    *x  = r * (f32)cos((f64)angulus);
-    *z  = r * (f32)sin((f64)angulus);
+    *x = r * (f32)cos((f64)angulus);
+    *z = r * (f32)sin((f64)angulus);
 }
 
 /* laminae tres per caespitem */
@@ -315,13 +317,15 @@ _caespitem_addere (
     per (k = ZEPHYRUM; k < III; k++)
     {
         f32 angulus  = sors_f32(sors) * 2.0f * PI;
-        f32 dx       = (f32)cos((f64)angulus) * 0.045f;
-        f32 dz       = (f32)sin((f64)angulus) * 0.045f;
+        f32 iter_x   = (f32)cos((f64)angulus) * 0.045f;
+        f32 iter_z   = (f32)sin((f64)angulus) * 0.045f;
         f32 flexus   = altitudo * 24.0f;
 
-        statua_structor_triangulum(s, materia, _v(x - dx, 0.0f, z - dz),
-            _v(x + dx, 0.0f, z + dz), _v(x + dz * flexus, altitudo,
-            z - dx * flexus), _v(x - dz, -1.0f, z + dx), NIHIL);
+        statua_structor_triangulum(s, materia,
+            _v(x - iter_x, 0.0f, z - iter_z),
+            _v(x + iter_x, 0.0f, z + iter_z),
+            _v(x + iter_z * flexus, altitudo, z - iter_x * flexus),
+            _v(x - iter_z, -1.0f, z + iter_x), NIHIL);
     }
 }
 
@@ -363,13 +367,13 @@ _herbas_struere (
         f32 d;
 
         _locum_ducere(sors, 0.0f, 40.0f, &x, &z);
-        y  = 0.09f + sors_f32(sors) * 0.07f;
-        d  = 0.035f + sors_f32(sors) * 0.025f;
+        y = 0.09f + sors_f32(sors) * 0.07f;
+        d = 0.035f + sors_f32(sors) * 0.025f;
         _quadrum_addere(s, flos[k % VII % III], _v(x - d, y, z),
             _v(x, y, z - d), _v(x + d, y, z), _v(x, y, z + d),
             _v(x, -1.0f, z));
     }
-    redde _perforabilem_finire(piscina, s, FALSUM, figura);
+    redde _pratum_finire(piscina, s, FALSUM, figura);
 }
 
 /* abietes circa pratum: finem campi monstrant */
@@ -441,21 +445,20 @@ _puteum_struere (
 
         per (k = ZEPHYRUM; k < PUTEI_LATERA; k++)
         {
-            f64 a = (f64)k * 2.0 * (f64)PI / (f64)PUTEI_LATERA;
-            f64 b = (f64)(k + I) * 2.0 * (f64)PI / (f64)PUTEI_LATERA;
-            f32 ax = (f32)cos(a);
-            f32 az = (f32)sin(a);
-            f32 bx = (f32)cos(b);
-            f32 bz = (f32)sin(b);
+            f32 a = (f32)k * 2.0f * PI / (f32)PUTEI_LATERA;
+            f32 b = (f32)(k + I) * 2.0f * PI / (f32)PUTEI_LATERA;
+            StereometriaVector p = _v((f32)cos((f64)a), imum,
+                (f32)sin((f64)a));
+            StereometriaVector q = _v((f32)cos((f64)b), imum,
+                (f32)sin((f64)b));
 
-            /* facies ad axem spectat: 'intus' extra parietem */
-            _quadrum_addere(s, materia, _v(ax, summum, az),
-                _v(bx, summum, bz), _v(bx, imum, bz), _v(ax, imum, az),
-                _v(ax * 2.0f, (summum + imum) * 0.5f, az * 2.0f));
+            /* facies ad axem spectat: intus = extra parietem */
+            _quadrum_addere(s, materia, _v(p.x, summum, p.z),
+                _v(q.x, summum, q.z), q, p,
+                _v(p.x * 2.0f, (summum + imum) * 0.5f, p.z * 2.0f));
             si (imum <= -8.0f)
             {
-                statua_structor_triangulum(s, materia,
-                    _v(ax, imum, az), _v(bx, imum, bz),
+                statua_structor_triangulum(s, materia, p, q,
                     _v(0.0f, imum, 0.0f), _v(0.0f, imum - 1.0f, 0.0f),
                     NIHIL);
             }
@@ -499,6 +502,7 @@ vorago_pictura_creare (
         && _puteum_struere(piscina, &p->puteus);
     redde bene ? p : NIHIL;
 }
+
 
 /* ==================================================
  * Quadrum
@@ -550,16 +554,16 @@ _figuram_locare (
 
 interior vacuum
 _rem_locare (
-    constans VoragoPictura* p,
-             StatuaLocatae* index,
-                       i32  k,
+     constans VoragoPictura* p,
+              StatuaLocatae* index,
+                        i32  k,
       constans CorporaSitus* prior,
       constans CorporaSitus* nunc,
-                       f32  pars)
+                        f32  pars)
 {
-      constans VoragoRes* r     = &p->campus->res[k];
-    constans VoragoForma* f     = &p->campus->formae[r->forma];
-                     f32  scala = f->scala * r->mensura;
+      constans VoragoRes* r      = &p->campus->res[k];
+    constans VoragoForma* f      = &p->campus->formae[r->forma];
+                     f32  scala  = f->scala * r->mensura;
       StereometriaMatrix  m;
 
     m = stereometria_ex_trs(
@@ -617,9 +621,9 @@ vorago_pictura_pingere (
                  i32 k;
 
     vorago_visus_capere(ludus, &nunc);
-    x          = _inter(prior->x, nunc.x, pars);
-    z          = _inter(prior->z, nunc.z, pars);
-    radius     = _inter(prior->radius, nunc.radius, pars);
+    x       = _inter(prior->x, nunc.x, pars);
+    z       = _inter(prior->z, nunc.z, pars);
+    radius  = _inter(prior->radius, nunc.radius, pars);
     distantia  = _inter(prior->oculus_distantia, nunc.oculus_distantia,
         pars);
     statua_locatae_vacare(index);
@@ -632,7 +636,7 @@ vorago_pictura_pingere (
         _v(radius * 1.004f, radius, radius * 1.004f)));
     per (k = ZEPHYRUM; k < p->campus->numerus; k++)
     {
-        si (nunc.situs[k].positio.y > -8.0f * radius
+        si (   nunc.situs[k].positio.y > -8.0f * radius
             && corpora_vivit(ludus->mundus, ludus->corpora[k]))
         {
             _rem_locare(p, index, k, &prior->situs[k], &nunc.situs[k],

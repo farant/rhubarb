@@ -49,11 +49,11 @@ _rem_addere (
     {
         redde FALSUM;
     }
-    situs.positio     = stereometria_vector(r->x, 0.0f, r->z);
-    situs.versio      = r->versio;
+    situs.positio      = stereometria_vector(r->x, 0.0f, r->z);
+    situs.versio       = r->versio;
     materia.densitas   = saxum ? DENSITAS_SAXI : DENSITAS_LIGNI;
     materia.volutatio  = l->mores.volutatio;
-    forma             = corpora_forma_convexum(&convexum);
+    forma              = corpora_forma_convexum(&convexum);
     l->corpora[k]     = corpora_addere(l->mundus, CORPORA_MOBILE,
         &situs);
     si (!corpora_formam_addere(l->mundus, l->corpora[k], &forma, NIHIL,
@@ -73,14 +73,14 @@ vorago_ludus_creare (
      constans VoragoMores* mores,
                   Piscina* piscina)
 {
-    CorporaCapacitas capacitas = corpora_capacitas_ordinaria();
-        CorporaMores leges     = corpora_mores_ordinarii();
+    CorporaCapacitas capacitas  = corpora_capacitas_ordinaria();
+        CorporaMores leges      = corpora_mores_ordinarii();
        CorporaNumeri numeri;
                  i32 k;
 
     memset(l, ZEPHYRUM, magnitudo(*l));
-    l->mores   = mores ? *mores : vorago_mores_ordinarii();
-    l->campus  = campus;
+    l->mores             = mores ? *mores : vorago_mores_ordinarii();
+    l->campus            = campus;
     capacitas.corpora    = VORAGO_RES_MAXIMAE;
     capacitas.formae     = VORAGO_RES_MAXIMAE;
     capacitas.convexa    = VORAGO_RES_MAXIMAE;
@@ -125,15 +125,15 @@ vorago_ludus_incipere (
     (vacuum)corpora_restituere(l->mundus, l->initium,
         l->initii_octeti);
     memset(l->devoratae, ZEPHYRUM, magnitudo(l->devoratae));
-    l->reliquae          = l->campus->numerus;
-    l->volumen           = 0.0f;
-    l->x                 = 0.0f;
-    l->z                 = 0.0f;
-    l->vx                = 0.0f;
-    l->vz                = 0.0f;
-    l->radius            = l->mores.radius_initialis;
-    l->oculus_x          = 0.0f;
-    l->oculus_z          = 0.0f;
+    l->reliquae  = l->campus->numerus;
+    l->volumen   = 0.0f;
+    l->x         = 0.0f;
+    l->z         = 0.0f;
+    l->vx        = 0.0f;
+    l->vz        = 0.0f;
+    l->radius    = l->mores.radius_initialis;
+    l->oculus_x  = 0.0f;
+    l->oculus_z  = 0.0f;
     l->oculus_distantia  = l->mores.oculi_distantia
         + l->mores.oculi_distantia_radii * l->radius;
     l->gradus       = ZEPHYRUM;
@@ -163,31 +163,31 @@ _foramen_movere (
     f32 z          = voluntas->z;
     f32 longitudo  = (f32)sqrt((f64)(x * x + z * z));
     f32 passus     = l->mores.acceleratio * VORAGO_DT;
-    f32 dx;
-    f32 dz;
+    f32 iter_x;
+    f32 iter_z;
 
     si (longitudo > 1.0f)
     {
-        x  /= longitudo;
-        z  /= longitudo;
+        x /= longitudo;
+        z /= longitudo;
     }
-    dx         = x * summa - l->vx;
-    dz         = z * summa - l->vz;
-    longitudo  = (f32)sqrt((f64)(dx * dx + dz * dz));
+    iter_x     = x * summa - l->vx;
+    iter_z     = z * summa - l->vz;
+    longitudo  = (f32)sqrt((f64)(iter_x * iter_x + iter_z * iter_z));
     si (longitudo > passus)
     {
-        dx  *= passus / longitudo;
-        dz  *= passus / longitudo;
+        iter_x *= passus / longitudo;
+        iter_z *= passus / longitudo;
     }
-    l->vx  += dx;
-    l->vz  += dz;
-    l->x   += l->vx * VORAGO_DT;
-    l->z   += l->vz * VORAGO_DT;
-    longitudo = (f32)sqrt((f64)(l->x * l->x + l->z * l->z));
+    l->vx      += iter_x;
+    l->vz      += iter_z;
+    l->x       += l->vx * VORAGO_DT;
+    l->z       += l->vz * VORAGO_DT;
+    longitudo  = (f32)sqrt((f64)(l->x * l->x + l->z * l->z));
     si (longitudo > limes)
     {
-        l->x  *= limes / longitudo;
-        l->z  *= limes / longitudo;
+        l->x *= limes / longitudo;
+        l->z *= limes / longitudo;
     }
 }
 
@@ -310,8 +310,8 @@ vorago_ludus_sigillum (
     numeri[VI]        = l->oculus_x;
     numeri[VII]       = l->oculus_z;
     numeri[VIII]      = l->oculus_distantia;
-    summa = _miscere(summa, numeri, (i32)magnitudo(numeri));
-    summa = _miscere(summa, &l->gradus, IV);
-    summa = _miscere(summa, &l->gradus_ludi, IV);
+    summa             = _miscere(summa, numeri, (i32)magnitudo(numeri));
+    summa             = _miscere(summa, &l->gradus, IV);
+    summa             = _miscere(summa, &l->gradus_ludi, IV);
     redde _miscere(summa, &l->reliquae, IV);
 }

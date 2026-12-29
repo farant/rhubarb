@@ -673,7 +673,7 @@ _plana_eligere (
         }
         dum (numerus < CORPORA_SOLI_PLANA_MAXIMA)
         {
-            i32 profundissima = c->planorum;
+            i32 proxima = c->planorum;
             i32 k;
 
             per (i = ZEPHYRUM; i < c->planorum; i++)
@@ -684,18 +684,18 @@ _plana_eligere (
                 {
                     electum = electa[k] == i;
                 }
-                si (!electum && (profundissima == c->planorum
+                si (   !electum && (proxima == c->planorum
                     || c->plana[i].profunditas
-                    > c->plana[profundissima].profunditas))
+                    > c->plana[proxima].profunditas))
                 {
-                    profundissima = i;
+                    proxima = i;
                 }
             }
-            si (profundissima == c->planorum)
+            si (proxima == c->planorum)
             {
                 frange;
             }
-            electa[numerus++] = profundissima;
+            electa[numerus++] = proxima;
         }
     }
     per (i = ZEPHYRUM; i < numerus; i++)

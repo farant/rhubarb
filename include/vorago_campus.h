@@ -39,12 +39,12 @@ nomen enumeratio {
 
 /* origo formae: medium imi */
 nomen structura {
-           VoragoGenus  genus;
-    StereometriaVector  puncta[CORPORA_ANGULI_MAXIMI];
-                   i32  numerus;
-                   f32  latitudo;    /* radius circuli circa originem
+           VoragoGenus genus;
+    StereometriaVector puncta[CORPORA_ANGULI_MAXIMI];
+                   i32 numerus;
+                   f32 latitudo;    /* radius circuli circa originem
                                       * qui formam desuper tegit */
-                   f32  extensio;    /* punctum ab origine remotissimum */
+                   f32  extensio;  /* punctum ab origine remotissimum */
                 Statua* statua;      /* saxi; ceterarum NIHIL */
     StereometriaVector  origo;       /* in statua */
                    f32  scala;       /* statua -> forma */
