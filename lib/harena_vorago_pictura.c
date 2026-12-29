@@ -1911,6 +1911,9 @@ harena_vorago_oculus (
     o->distantia   = _inter(a->distantia, b->distantia, r);
     o->inclinatio  = _inter(a->inclinatio, b->inclinatio, r);
     o->campus      = OCULI_CAMPUS;
+    o->sine_solo   = FALSUM;
+    o->gyrus       = 0.0f;
+    o->tenebrae    = 0.0f;
     p->oculus      = *o;
 }
 

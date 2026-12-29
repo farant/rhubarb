@@ -7,7 +7,7 @@
  * USUS, gradu quoque (LX in secunda; repetitio clavis tentae gradus
  * numerat):
  *   si (ligamina_ictum(l, HARENA_ACTIO_ARBOR))
- *       harena_arborem_aperire(&a, ZEPHYRUM);
+ *       harena_arborem_aperire(&a, &l, ZEPHYRUM);
  *   si (a.patet && harena_arborem_curare(&a, l, &artes)) mutatae sunt
  *   quoque quadro: harena_arborem_pingere(&a, &artes, &scriptor)
  */
@@ -30,21 +30,49 @@ nomen structura {
              b32 patet;
              i32 tenta_gradus;     /* directio eadem tenta */
       ArtesActio tenta_actio;
+             b32 claudit;          /* fuga pressa: soluta claudet */
 } HarenaArbor;
 
+/* @l claves lusoris: ictus ante pressi, quos ludus non legit (F, Y in
+ * antro), delentur, aliter tabella eos sequeretur (artes omnes
+ * redderet) */
 vacuum
 harena_arborem_aperire (
     HarenaArbor* a,
+       Ligamina* l,
             i32  lusor);
 
-/* claves lusoris qui eam aperuit; pausa, tabella aut ipsa clavis eam
- * claudit. Ictus hic pressi in ludo non valent. VERUM: @artes mutatae
- * sunt */
+/* idem, pagina teli quod lusor in manu habet */
+vacuum
+harena_arborem_teli_aperire (
+       HarenaArbor* a,
+          Ligamina* l,
+    constans Artes* artes,
+               i32  lusor);
+
+/* bulla teli pressa: @artes mutantur. VERUM: servandae sunt */
+b32
+harena_arbor_telum_curare (
+    Ligamina* l,
+       Artes* artes,
+         i32  lusor);
+
+/* claves lusoris qui eam aperuit; pausa, tabella, ipsa clavis aut fuga
+ * (B, K) eam claudit. Fuga cum solvitur claudit: aliter bulla adhuc
+ * tenta statim in ludo fugeret. Umeri aut I .. IV paginam mutant.
+ * F aut Y TENTA (ARTES_REDDENDI_MORA) artes omnes reddit.
+ * Ictus hic pressi in ludo non valent. VERUM: @artes mutatae sunt */
 b32
 harena_arborem_curare (
     HarenaArbor* a,
        Ligamina* l,
           Artes* artes);
+
+/* ictus omnes @l delere praeter pausam, clavem arboris et exitum: quod
+ * dum tabella patet pressum est in ludo non valet */
+vacuum
+harena_arbor_ictus_delere (
+    Ligamina* l);
 
 /* totam tabulam @s tegit */
 vacuum

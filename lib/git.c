@@ -517,6 +517,88 @@ _gitdir_ex_plagula (
     redde gitdir;
 }
 
+/* locum obiectorum addit nisi iam adest (catena circularis finitur) */
+interior vacuum
+_locum_addere (
+                    Xar* loci,
+     constans character* via);
+
+interior vacuum
+_locum_addere (
+                    Xar* loci,
+     constans character* via)
+{
+     constans character** cella;
+                    i32   i;
+
+    per (i = 0; i < xar_numerus(loci); i = i + 1)
+    {
+        si (strcmp(*(constans character**)xar_obtinere(loci, i), via)
+            == 0)
+        {
+            redde;
+        }
+    }
+    cella = (constans character**)xar_addere(loci);
+    si (cella != NIHIL)
+    {
+        *cella = via;
+    }
+}
+
+/* ALTERNATA: '<locus>/info/alternates' lineatim nominat directoria
+ * obiectorum aliena (absoluta, aut relativa contra locum); '#'
+ * commentum. Loci additi ipsi alternata sua habere possunt: Xar inter
+ * percursum crescit. */
+interior vacuum
+_alternata_colligere (
+        Piscina* piscina,
+            Xar* loci);
+
+interior vacuum
+_alternata_colligere (
+        Piscina* piscina,
+            Xar* loci)
+{
+    i32 k;
+
+    per (k = 0; k < xar_numerus(loci); k = k + 1)
+    {
+        constans character* locus = *(constans character**)
+            xar_obtinere(loci, k);
+        constans character* via_alternatorum = _viam_serere(piscina,
+            locus, "/info/alternates");
+                    chorda contentum;
+                       i32 initium = 0;
+                       i32 i;
+
+        si (!filum_existit(via_alternatorum))
+        {
+            perge;
+        }
+        contentum = filum_legere_totum(via_alternatorum, piscina);
+        per (i = 0; i <= contentum.mensura; i = i + 1)
+        {
+            constans character* via;
+
+            si (i < contentum.mensura && contentum.datum[i] != '\n')
+            {
+                perge;
+            }
+            si (i > initium && contentum.datum[initium] != '#')
+            {
+                via = _viam_resolvere(piscina, locus,
+                    chorda_sectio(contentum, initium, i));
+                si (via != NIHIL)
+                {
+                    _locum_addere(loci, via);
+                }
+            }
+            initium = i + 1;
+        }
+    }
+}
+
 GitRepositorium*
 git_aperire (
                Piscina* piscina,
@@ -617,19 +699,24 @@ git_aperire (
     repositorium->via_communis  = via_communis;
     repositorium->sarcinae = xar_creare(piscina,
         (i32)magnitudo(GitSarcina));
-    si (repositorium->sarcinae == NIHIL)
+    repositorium->loci = xar_creare(piscina,
+        (i32)magnitudo(constans character*));
+    repositorium->deficit           = FALSUM;
+    repositorium->sha_deficiens[0]  = '\0';
+    si (repositorium->sarcinae == NIHIL || repositorium->loci == NIHIL)
     {
         redde NIHIL;
     }
+    _locum_addere(repositorium->loci, _viam_serere(piscina,
+        via_communis, "/objects"));
+    _alternata_colligere(piscina, repositorium->loci);
 
     /* sarcinae: indices toti in memoriam (parvi), corpora manent
      * in disco */
     {
-         SarcinaeContextus  ctx;
-        DirectoriumFiltrum  filtrum;
-        constans character* via_pack = _viam_serere(piscina,
-            via_communis, "/objects/pack");
-        i32 i;
+         SarcinaeContextus ctx;
+        DirectoriumFiltrum filtrum;
+                       i32 i;
 
         ctx.piscina   = piscina;
         ctx.viae_idx  = xar_creare(piscina, (i32)magnitudo(chorda));
@@ -639,8 +726,13 @@ git_aperire (
         }
         filtrum                     = directorium_filtrum_omnia();
         filtrum.includere_occultos  = FALSUM;
-        directorium_ambulare(via_pack, &filtrum,
-            _sarcinae_ambulator, &ctx, piscina);
+        per (i = 0; i < xar_numerus(repositorium->loci); i = i + 1)
+        {
+            directorium_ambulare(_viam_serere(piscina,
+                *(constans character**)xar_obtinere(repositorium->loci,
+                    i), "/pack"), &filtrum, _sarcinae_ambulator, &ctx,
+                piscina);
+        }
 
         per (i = 0; i < xar_numerus(ctx.viae_idx); i = i + 1)
         {
@@ -1195,14 +1287,21 @@ _obiectum_verificare (
     redde memcmp(sha_hex, sha, 40) == 0;
 }
 
-GitObiectum
-git_obiectum_legere (
+interior GitObiectum
+_obiectum_quaerere (
+       GitRepositorium* repositorium,
+    constans character* sha,
+               Piscina* piscina);
+
+interior GitObiectum
+_obiectum_quaerere (
        GitRepositorium* repositorium,
     constans character* sha,
                Piscina* piscina)
 {
     GitObiectum obiectum;
              i8 sha_bin[20];
+            i32 k;
 
     obiectum.successus      = FALSUM;
     obiectum.genus          = GIT_OBIECTUM_IGNOTUM;
@@ -1213,15 +1312,17 @@ git_obiectum_legere (
         redde obiectum;
     }
 
-    /* laxum primum */
+    /* laxum primum, loco quoque */
+    per (k = 0; k < xar_numerus(repositorium->loci); k = k + 1)
     {
         ChordaAedificator* aed = chorda_aedificator_creare(piscina,
             (memoriae_index)128);
         constans character* via_laxa;
 
         chorda_aedificator_appendere_literis(aed,
-            repositorium->via_communis);
-        chorda_aedificator_appendere_literis(aed, "/objects/");
+            *(constans character**)xar_obtinere(repositorium->loci,
+                k));
+        chorda_aedificator_appendere_character(aed, '/');
         chorda_aedificator_appendere_character(aed, sha[0]);
         chorda_aedificator_appendere_character(aed, sha[1]);
         chorda_aedificator_appendere_character(aed, '/');
@@ -1285,6 +1386,28 @@ git_obiectum_legere (
                 redde obiectum;
             }
         }
+    }
+    redde obiectum;
+}
+
+GitObiectum
+git_obiectum_legere (
+       GitRepositorium* repositorium,
+    constans character* sha,
+               Piscina* piscina)
+{
+    GitObiectum obiectum = _obiectum_quaerere(repositorium, sha,
+                    piscina);
+             i32 i;
+
+    si (!obiectum.successus && !repositorium->deficit)
+    {
+        repositorium->deficit = VERUM;
+        per (i = 0; i < 40 && sha[i] != '\0'; i = i + 1)
+        {
+            repositorium->sha_deficiens[i] = sha[i];
+        }
+        repositorium->sha_deficiens[i] = '\0';
     }
     redde obiectum;
 }
@@ -1575,15 +1698,17 @@ _sha_breve_resolvere (
         }
     }
 
-    /* laxa: directorium praefixi bilitterati */
+    /* laxa: directorium praefixi bilitterati, loco quoque */
+    per (i = 0; i < xar_numerus(repositorium->loci); i = i + 1)
     {
         ChordaAedificator* aed = chorda_aedificator_creare(
             repositorium->piscina, (memoriae_index)128);
         DirectoriumFiltrum filtrum;
 
         chorda_aedificator_appendere_literis(aed,
-            repositorium->via_communis);
-        chorda_aedificator_appendere_literis(aed, "/objects/");
+            *(constans character**)xar_obtinere(repositorium->loci,
+                i));
+        chorda_aedificator_appendere_character(aed, '/');
         chorda_aedificator_appendere_character(aed, praefixum[0]);
         chorda_aedificator_appendere_character(aed, praefixum[1]);
         filtrum                     = directorium_filtrum_omnia();
@@ -2633,7 +2758,6 @@ git_continet (
     }
     redde successus;
 }
-
 
 
 /* ==================================================

@@ -6,7 +6,8 @@
  * rectis constat, inter quos lacunae sunt; in ferro SAXA iacent, supra
  * ea interdum STALACTITES pendent (saltus altus tum nocet). Lucernae
  * viam in sectiones dividunt: a proxima resurgitur. Sectiones quaedam
- * MONTES habent: ascensus et lapsus longi.
+ * MONTES habent: ascensus et lapsus longi; una aut duae VIAM TRIPLICEM,
+ * planam, quam oculus a tergo spectat (harena_semitae.h).
  *
  * CELERITAS: ferrum quodque suam petit (harena_carrus_velocitas:
  * sursum tardius, deorsum citius), carrus paulatim ad eam venit. In
@@ -29,6 +30,7 @@
 
 /* <aedilis corpus="lib/harena_carrus_campus.c"/> */
 
+#include "harena_semitae.h"
 #include "latina.h"
 #include "piscina.h"
 
@@ -36,7 +38,8 @@
 #define HARENA_CARRUS_OBICES      96u
 #define HARENA_CARRUS_SALTUS      96u
 #define HARENA_CARRUS_STATIONES   12u
-#define HARENA_CARRUS_GLANDES     24u
+#define HARENA_CARRUS_GLANDES     60u
+#define HARENA_CARRUS_SEMITAE     2u
 #define HARENA_CARRUS_FENESTRA    8u       /* gradus: 0.13 secundae */
 #define HARENA_CARRUS_TENENDI_SUMMUM 46u   /* ultra: nihil additur */
 #define HARENA_CARRUS_INTERVALLUM 2.5f     /* carrus alter post primum */
@@ -78,6 +81,7 @@ nomen structura {
 nomen structura {
     f32 x;
     f32 y;
+    f32 z;                    /* in via triplici sola */
 } HarenaCarrusLocus;
 
 nomen structura {
@@ -87,6 +91,8 @@ nomen structura {
                     i32 obicum;
       HarenaCarrusLocus stationes[HARENA_CARRUS_STATIONES];
                     i32 stationum;
+          HarenaSemitae semitae[HARENA_CARRUS_SEMITAE];
+                    i32 semitarum;
                     f32 celeritas;      /* in plano; per secundam */
                     f32 finis_x;
                     b32 plenus;         /* tabulae exceduntur: vitium */
@@ -141,6 +147,12 @@ harena_carrus_libra (
                             i32* tractus,
                             f32* y);
 
+/* via triplex ad @x, aut NIHIL */
+constans HarenaSemitae*
+harena_carrus_semitae (
+    constans HarenaCarrusCampus* campus,
+                            f32  x);
+
 /* celeritas quam ferrum ad @x petit; @tractus ut in
  * harena_carrus_libra */
 f32
@@ -166,7 +178,8 @@ harena_carrus_corpus_gradi (
                             b32  severum,
                             f32  impetus);
 
-/* via probata: tenendane bulla nunc sit */
+/* via probata: tenendane bulla nunc sit. In via triplici: vide
+ * harena_semitarum_automaton */
 b32
 harena_carrus_corporis_automaton (
     constans HarenaCarrusCampus* campus,

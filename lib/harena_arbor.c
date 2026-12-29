@@ -12,11 +12,49 @@
 vacuum
 harena_arborem_aperire (
     HarenaArbor* a,
+       Ligamina* l,
             i32  lusor)
 {
+    i32 k;
+
+    per (k = ZEPHYRUM; k < (i32)HARENA_ACTIONES; k++)
+    {
+        (vacuum)ligamina_ictum(l, k);
+    }
     memset(a, ZEPHYRUM, magnitudo(*a));
     artes_tabella_aperire(&a->tabella, lusor);
     a->patet = VERUM;
+}
+
+vacuum
+harena_arborem_teli_aperire (
+       HarenaArbor* a,
+          Ligamina* l,
+    constans Artes* artes,
+               i32  lusor)
+{
+    harena_arborem_aperire(a, l, lusor);
+    si (artes->tela[a->tabella.lusor] == (i32)TELUM_ARCUS)
+    {
+        a->tabella.pagina = ARTES_PAGINA_ARCUS;
+    }
+}
+
+b32
+harena_arbor_telum_curare (
+    Ligamina* l,
+       Artes* artes,
+         i32  lusor)
+{
+    b32 proximum  = ligamina_ictum(l, HARENA_ACTIO_TELUM);
+    b32 prius     = ligamina_ictum(l, HARENA_ACTIO_TELUM_PRIUS);
+
+    si (proximum == prius)
+    {
+        redde FALSUM;
+    }
+    artes_telum_mutare(artes, lusor, prius);
+    redde VERUM;
 }
 
 /* directio clavibus aut baculo sinistro nunc tenta */
@@ -91,6 +129,58 @@ _directionem_repetere (
         && a->tenta_gradus % REPETITIO_GRADUS == ZEPHYRUM);
 }
 
+vacuum
+harena_arbor_ictus_delere (
+    Ligamina* l)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < (i32)HARENA_ACTIONES; k++)
+    {
+        si (   k != HARENA_ACTIO_PAUSA && k != HARENA_ACTIO_ARBOR
+            && k != HARENA_ACTIO_EXI)
+        {
+            (vacuum)ligamina_ictum(l, k);
+        }
+    }
+}
+
+/* F, R aut Y: in arbore omnia reddit, sed solum si pressa HIC et diu
+ * tenta est; in ceteris paginis statim agit */
+interior b32
+_alteram_curare (
+    HarenaArbor* a,
+       Ligamina* l,
+          Artes* artes)
+{
+    ArtesTabella* t      = &a->tabella;
+             i32  arbor  = artes_tabella_arbor(t);
+             b32  ictus  = ligamina_ictum(l, HARENA_ACTIO_ALTERA);
+
+    ictus = ligamina_ictum(l, HARENA_ACTIO_ORDINARIUS) || ictus;
+    si (arbor >= ARTES_ARBORES)
+    {
+        t->reddenda = ZEPHYRUM;
+        redde ictus && artes_tabella_agere(t, artes,
+            ARTES_ACTIO_ALTERA);
+    }
+    si (   artes->nodi[arbor] == ZEPHYRUM
+        || (!ictus && t->reddenda == ZEPHYRUM)
+        || (!ligamina_tenta(l, HARENA_ACTIO_ALTERA)
+        && !ligamina_tenta(l, HARENA_ACTIO_ORDINARIUS)))
+    {
+        t->reddenda = ZEPHYRUM;
+        redde FALSUM;
+    }
+    t->reddenda++;
+    si (t->reddenda <= ARTES_REDDENDI_MORA)
+    {
+        redde FALSUM;
+    }
+    t->reddenda = ZEPHYRUM;
+    redde artes_tabella_agere(t, artes, ARTES_ACTIO_ALTERA);
+}
+
 b32
 harena_arborem_curare (
     HarenaArbor* a,
@@ -103,9 +193,8 @@ harena_arborem_curare (
     } CLAVES[] = {
         { HARENA_ACTIO_SALTUS, ARTES_ACTIO_ELIGERE },
         { HARENA_ACTIO_ICTUS, ARTES_ACTIO_ELIGERE },
-        { HARENA_ACTIO_PERSONA, ARTES_ACTIO_ALTERA },
-        { HARENA_ACTIO_ORDINARIUS, ARTES_ACTIO_ALTERA },
-        { HARENA_ACTIO_FUGA, ARTES_ACTIO_PAGINA }
+        { HARENA_ACTIO_PAGINA, ARTES_ACTIO_PAGINA },
+        { HARENA_ACTIO_PAGINA_PRIOR, ARTES_ACTIO_PAGINA_PRIOR }
     };
     ArtesActio actio;
            b32 mutatae = FALSUM;
@@ -124,7 +213,23 @@ harena_arborem_curare (
                 CLAVES[k].actio) || mutatae;
         }
     }
-    (vacuum)ligamina_ictum(l, HARENA_ACTIO_IACTUS);
+    per (k = ZEPHYRUM; k < (i32)ARTES_PAGINAE; k++)
+    {
+        si (ligamina_ictum(l, (i32)HARENA_ACTIO_PERSONA_I + k))
+        {
+            (vacuum)artes_tabella_agere(&a->tabella, artes,
+                (ArtesActio)((i32)ARTES_ACTIO_PAGINA_I + k));
+        }
+    }
+    mutatae = _alteram_curare(a, l, artes) || mutatae;
+    si (ligamina_ictum(l, HARENA_ACTIO_FUGA))
+    {
+        a->claudit = VERUM;
+    }
+    si (a->claudit && !ligamina_tenta(l, HARENA_ACTIO_FUGA))
+    {
+        a->patet = FALSUM;
+    }
     /* singulae leguntur: ictus nullus restare debet */
     si (ligamina_ictum(l, HARENA_ACTIO_PAUSA))
     {
@@ -138,6 +243,7 @@ harena_arborem_curare (
     {
         a->patet = FALSUM;
     }
+    harena_arbor_ictus_delere(l);
     redde mutatae;
 }
 

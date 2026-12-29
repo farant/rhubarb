@@ -1,0 +1,15 @@
+<interrogationes unitas="telum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let a player throw acorns or shoot a bow with the same button?
+    <responsum symbolum="telum_forma telum_manum_gradi TelumManus TelumMores" via="probationes/probatio_arcus.c">keep
+      one TelumManus for each player and set its telum. Once every step
+      take the attack from telum_forma (the weapon and the player's skill
+      flags) and call telum_manum_gradi with whether the button is held.
+      The acorn goes out while the button is held; the bow draws while it
+      is held and shoots when it is let go. When it returns true, give the
+      filled form to missilia_iacere (acorn) or missilia_dirigere
+      (arrow).</responsum>
+  </interrogatio>
+
+</interrogationes>

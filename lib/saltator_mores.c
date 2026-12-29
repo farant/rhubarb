@@ -22,6 +22,12 @@ saltator_mores_ordinarii (vacuum)
     m.mora_marginis               = 0.1f;
     m.mora_saltus                 = 0.12f;
     m.saltus_aeris                = ZEPHYRUM;
+    m.venia_anguli                = 0.35f;
+    m.venia_marginis              = 0.35f;
+    m.venia_soli                  = 0.07f;
+    m.venia_periculi              = 0.15f;
+    m.venia_nummi                 = 0.25f;
+    m.vectoris_impetus            = 0.8f;
     m.oculi_distantia             = 17.0f;
     m.oculi_campus                = 36.0f;
     m.oculi_altitudo              = 2.0f;
@@ -30,5 +36,6 @@ saltator_mores_ordinarii (vacuum)
     m.oculi_celeritas             = 5.0f;
     m.oculi_celeritas_verticalis  = 4.0f;
     m.oculi_limes_verticalis      = 3.5f;
+    m.oculi_despectus             = 3.0f;
     redde m;
 }

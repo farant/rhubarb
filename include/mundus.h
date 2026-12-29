@@ -292,6 +292,10 @@ nomen structura {
     s32 forma;          /* index vocantis (quae statua); mundus eum
                          * non legit */
     MundusAuctus auctus; /* vocans ponit; ponere id non mutat */
+    b32 spectat;        /* vocans ponit: corpus 'spectandum' spectat et
+                         * secundum INTENTUM, non faciem, it (a latere,
+                         * retro); FALSUM (ordinarium): quo it */
+    f32 spectandum;     /* facies petita (gradus) */
 } MundusCorpus;
 
 nomen structura {

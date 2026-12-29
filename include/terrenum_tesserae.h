@@ -140,6 +140,24 @@ terrenum_tesserae_vestitum_ponere (
                  b32  vestita);
 
 /*
+ * terrenum_tesserae_aperturas_mutare - viae ostiorum quas rupes
+ * vestitae vacuas servant (TerrenumApertura). Copiantur; prioribus
+ * succedunt. Vocetur, ut terrenum_tesserae_opera_mutare, antequam
+ * tesserae quas tangunt struantur; tessera quam apertura NOVA sero
+ * tangit dimittitur et denuo struitur. Apertura sublata tesseras
+ * non mutat (longe a persona fit).
+ *
+ * Redde: numerus acceptarum
+ */
+#define TERRENUM_TESSERAE_APERTURAE_MAXIMAE XXXII
+
+i32
+terrenum_tesserae_aperturas_mutare (
+             TerrenumTesserae* t,
+    constans TerrenumApertura* aperturae,
+                          i32  numerus);
+
+/*
  * terrenum_tesserae_opifices_ponere - SOLUM, GRAMEN et moles rupium
  * PER ORDINEM OPERUM (opifices.h) struere, non in vocatu ipso
  *

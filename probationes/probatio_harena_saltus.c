@@ -332,6 +332,63 @@ _sectio_casus (
         == r->saltus.campus.res[lucerna].x);
 }
 
+/* oculus post casum labitur; baculus oblique pulsus non tardat; vis
+ * descensus celeritatem dicit */
+interior vacuum
+_sectio_sensus (
+    CredoContextus* c)
+{
+    Res* r = _parare(c, III, II, I);
+    f32  prior;
+    f32  vis = 0.0f;
+    i32  k;
+    i32  j;
+
+    CREDO_GRADUS("baculus oblique pulsus celeritatem totam dat");
+    _gradi(r, V);
+    r->v[ZEPHYRUM].x = 0.75f;
+    _gradi(r, X);
+    CREDO_VERUM(r->saltus.ludi[ZEPHYRUM].lusor.vx > 7.9f);
+    r->v[ZEPHYRUM].x = 0.0f;
+    _gradi(r, X);
+    r->v[ZEPHYRUM].x = 0.35f;
+    _gradi(r, X);
+    CREDO_VERUM(r->saltus.ludi[ZEPHYRUM].lusor.vx > 1.5f
+        && r->saltus.ludi[ZEPHYRUM].lusor.vx < 4.0f);
+
+    CREDO_GRADUS("saltus et descensus vim suam nuntiant");
+    memset(r->v, ZEPHYRUM, magnitudo(r->v));
+    _gradi(r, XX);
+    r->v[ZEPHYRUM].saltus = VERUM;
+    _gradi(r, I);
+    CREDO_VERUM(_eventus_adest(&r->pugna, PUGNA_EVENTUS_SALIT));
+    CREDO_VERUM(r->pugna.eventus[ZEPHYRUM].vis == 1.0f);
+    per (k = ZEPHYRUM; k < C && vis == 0.0f; k++)
+    {
+        _gradi(r, I);
+        per (j = ZEPHYRUM; j < r->pugna.eventuum; j++)
+        {
+            vis = r->pugna.eventus[j].genus == PUGNA_EVENTUS_DESCENDIT
+                ? r->pugna.eventus[j].vis : vis;
+        }
+    }
+    CREDO_VERUM(vis > 12.0f && vis <= 20.0f);
+
+    CREDO_GRADUS("post casum oculus ad lucernam labitur");
+    memset(r->v, ZEPHYRUM, magnitudo(r->v));
+    _in_spinas(r, ZEPHYRUM);
+    r->saltus.ludi[ZEPHYRUM].oculus.x += 9.0f;
+    r->saltus.oculus_x = r->saltus.ludi[ZEPHYRUM].oculus.x;
+    prior = r->saltus.oculus_x;
+    _gradi(r, I);
+    CREDO_VERUM(r->saltus.ludi[ZEPHYRUM].mortes == I);
+    CREDO_VERUM(r->saltus.oculus_x - prior < 1.0f
+        && prior - r->saltus.oculus_x < 1.0f);
+    _gradi(r, LX);
+    CREDO_VERUM(r->saltus.oculus_x
+        - r->saltus.ludi[ZEPHYRUM].oculus.x < 0.05f);
+}
+
 interior vacuum
 _sectio_cor (
     CredoContextus* c)
@@ -444,6 +501,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "auctus", _sectio_auctus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aucti", _sectio_aucti_perficiunt, NIHIL, NIHIL, NIHIL, NIHIL },
     { "casus", _sectio_casus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sensus", _sectio_sensus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cor", _sectio_cor, NIHIL, NIHIL, NIHIL, NIHIL },
     { "duo", _sectio_duo, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vitae", _sectio_vitae_manent, NIHIL, NIHIL, NIHIL, NIHIL },

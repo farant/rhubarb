@@ -1,0 +1,15 @@
+<interrogationes unitas="pugna_ictus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add or change a melee skill?
+    <responsum symbolum="IctusModus pugna_ictus_ante pugna_ictus_gradi" via="probationes/probatio_pugna_ictus.c">a
+      skill is a name in IctusModus and a title in the table of
+      lib/ictus.c. If it changes the swing itself (reach, angle, combo,
+      throw, slam) pugna_ictus_ante writes it into the fields of
+      PugnaAthleta and pugna.c reads them. Everything that comes after a
+      hit (blades, rings, fire, lightning) happens in pugna_ictus_gradi.
+      The picture is lib/harena_ictus_pictura.c. The same number is the
+      node in the skill tree of artes.h.</responsum>
+  </interrogatio>
+
+</interrogationes>

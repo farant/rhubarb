@@ -14,13 +14,19 @@
  * nullus est recta pergit; a muro repercutitur.
  *
  * REDITUS (IACTUS_REDITUS). Ubi iter finitum est, ad lusorem recta
- * redit, tactos in via ferit; qui eam capit nuntiatur (RECIPITUR). Murus
- * eam sistit.
+ * redit, tactos in via ferit; qui eam capit nuntiatur (RECIPITUR).
+ * Murus eam sistit.
  *
  * TURRIS ubi ultimum cecidit crescit, hostes propinquos eadem forma
  * petit (sed ipsa turres non gignit, nisi IACTUS_GERMEN supra 1),
  * deinde marcescit. Plures quam
  * MISSILIA_TURRES_LUSORIS: vetustissima cedit.
+ *
+ * SAGITTA (IACTUS_RECTA, arcus.h). Recta volat quoad portata sinit;
+ * hostem quemque semel tangit, transit (PENETRAT) aut secum fert
+ * (TRAHIT) et muro affigit (FIGIT). A muro resilit et finditur
+ * (FRAGMENTA), ad hostes flectitur (QUAERIT), in fine pluit (PLUVIA)
+ * aut dissilit (SCINTILLAE). Quae muro haeret paulum manet.
  *
  * Status totus in structura est; idem cursus eadem dat ad bitum (sola
  * + - * / et radix quadrata).
@@ -46,6 +52,9 @@
 #define MISSILIA_TURRES          XVI
 #define MISSILIA_TURRES_LUSORIS  VI
 #define MISSILIA_EVENTUS         LXIV
+#define MISSILIA_TACTAE          VIII    /* quas sagitta meminit */
+#define MISSILIA_CAPTAE          IV      /* quas secum fert */
+#define MISSILIA_HAERET          1.2f    /* secundae: ornatui */
 #define MISSILIA_VITA_TURRIS     9.0f    /* secundae */
 #define MISSILIA_CRESCIT         0.5f    /* antequam iacit */
 #define MISSILIA_MARCET          0.6f    /* in fine */
@@ -71,6 +80,17 @@ nomen structura {
             i32 tacta;           /* id creaturae ultimae; 0 nulla */
             i32 crevit;          /* quot saltibus */
             b32 redit;           /* ad manum lusoris */
+            /* sagittae solae */
+            f32 iter;            /* spatium residuum */
+            f32 laxum;           /* tantum infra se quoque tangit: in
+                                  * plano petita */
+            f32 mora;            /* supra 0: nondum adest */
+            f32 fixa;            /* secundae residuae: muro haeret */
+            i32 transit;         /* quot hostes adhuc transeat */
+            i32 tactae[MISSILIA_TACTAE];   /* id */
+            i32 tactarum;
+            i32 captae[MISSILIA_CAPTAE];   /* id: portantur */
+            i32 captarum;
 } Missile;
 
 nomen structura {
@@ -94,6 +114,7 @@ nomen enumeratio {
     MISSILIA_EVENTUS_GERMINAT,
     MISSILIA_EVENTUS_MARCESCIT,
     MISSILIA_EVENTUS_RECIPITUR,  /* lusor glandem reducem cepit */
+    MISSILIA_EVENTUS_FIGITUR,    /* muro affixae; vis: quot */
     MISSILIA_EVENTUUM_GENERA
 } MissiliaEventusGenus;
 
@@ -149,6 +170,21 @@ missilia_iacere (
                      f32  z,
                      f32  y_solum,
                      f32  ad_x,
+                     f32  ad_z);
+
+/* directione (@ad_x, @ad_y, @ad_z), longitudine I, in spatio: ubi
+ * oculus dirigit. Sagitta recta it et sursum deorsumque petit; glans
+ * eadem celeritate emissa cadit. FALSUM: nulla sedes libera */
+b32
+missilia_dirigere (
+                Missilia* m,
+    constans IactusForma* forma,
+                     i32  lusor,
+                     f32  x,
+                     f32  y,
+                     f32  z,
+                     f32  ad_x,
+                     f32  ad_y,
                      f32  ad_z);
 
 /* creatura vigilans et infesta, proxima intra @distantiam, ad quam via

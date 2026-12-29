@@ -58,3 +58,58 @@
   `_limaces_iactare` now throws it to the side (alternating when it
   stands in the middle) and a little up. Traced in a hidden run: 2.8
   units aside, 2.1 above the ground; the crest gives `vy` 9.
+
+## 2026-12-29 - charge, burst, ramps (Fran: "lean into the skateboard")
+
+- The jump button belongs to the wave while it carries the player: held =
+  charge (`onus`), released = burst (`_erumpere`), a tap under 0.15 s = a
+  small hop. The wave is left with its own button; pressed during a charge
+  it leaps off as the jump button used to.
+- `salire_vult` arrives BEFORE this step, `saltus_manus` is written by the
+  walker AFTER it (`ambulator_pulsare`). So the step that sees the press
+  must not look at the held flag yet, otherwise every press is a tap.
+- Speed above `mores.celeritas` fades (`IMPETUS_OCCASUS`), grows downhill
+  (`PROCLIVITAS`), never passes `mores.summa`.
+- Ramps: the highest upward speed off an edge (`volatus`) grows with the
+  speed of the wave. A burst up to 0.3 s before the edge or 0.15 s after
+  it multiplies it (`labrum`, `LABRI_VIS`).
+- A charge released in the air is kept and bursts on landing.
+- Landing: speed along the slope that is landed on, so a fall onto a
+  downhill slope becomes speed; never below the ordinary speed.
+- Lake cliff, seed 7: about 2 units above the edge without a charge,
+  about 9 with a full one released just after the edge.
+
+## 2026-12-29 - spins in the air
+
+- Sideways intent in the air (after 0.2 s, more than about 30 degrees off
+  the course) spins the rider; the course itself then bends at 40 % so a
+  jump still goes where it was aimed. Let go and the spin completes itself.
+- `gyrus` is added to the body only (`unda_positura`), `facies` stays the
+  course: camera, slabs and physics never see the spin.
+- Landing within 60 degrees of a whole turn = clean: `gyri` counts, burst of
+  0.35 charge per turn. Otherwise `titubat`: half the extra speed is lost,
+  never the ordinary speed.
+- A spin only starts when a whole turn still fits before the ground 0.75 s
+  ahead (`_gyrus_capitur`). Without it, steering during a small hop turned
+  the rider half round and cost speed. Below that, steering bends the
+  course at full strength.
+
+## 2026-12-29 - carving
+
+- A sharp turn on the ground (more than 60 % of the turning speed) fills
+  `sectio` in 0.6 s; coming out of it, or swinging to the other side, gives
+  a burst of up to 0.3 charge. So weaving pumps speed, as on a skateboard;
+  the decay and `mores.summa` keep it bounded.
+- The slabs on the outer side come from `sectio` in `unda_pictura`.
+
+## 2026-12-29 - camera beside cliffs
+
+- The camera stops at the first rock on the line behind the rider, so with a
+  wall at the back it was drawn to 0.7 units (seed 7, -744 1010, gyrus 0:
+  0.8 s in the gorge, just while charging). Now `_elationem_quaerere` looks
+  for a steeper angle (up to +50 degrees) with at least 65 % of the line
+  free, for the present place and for the one 0.4 s ahead.
+- `oculi_elatio` is kept apart from the ordinary angle: it rises fast,
+  sinks slowly, and belongs to the player as soon as they turn the camera.
+- In a fall the place ahead must not lie below the ground, or every angle
+  looks blocked and nothing rises.

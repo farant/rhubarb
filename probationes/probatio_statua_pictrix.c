@@ -4851,13 +4851,16 @@ _sectio_vapores (
     CREDO_VERUM(MEDIUM(&s) < plenus);
     CREDO_VERUM(MEDIUM(&s) > sine);
 
-    CREDO_GRADUS("sub solo et sine aqua: nihil");
+    CREDO_GRADUS("sub solo nihil; sine aqua idem pingitur");
     v[ZEPHYRUM].candor  = 1.0f;
     v[ZEPHYRUM].y       = -3.0f;
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
     CREDO_AEQUALIS_I32(MEDIUM(&s), sine);
     v[ZEPHYRUM].y  = 1.0f;
     lux.aqua       = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), plenus);
+    lux.vaporum = ZEPHYRUM;
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
     CREDO_AEQUALIS_I32(MEDIUM(&s), sine);
     lux.aqua = 1.0f;

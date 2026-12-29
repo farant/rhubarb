@@ -35,6 +35,9 @@
 
 #define HARENA_DOLIA_MAXIMA    36       /* in solo toto */
 #define HARENA_DOLIA_CAPSAE    192
+/* quot corpora et articulos hospes (harena_machinae.h) addere possit */
+#define HARENA_DOLIA_HOSPITES  80
+#define HARENA_DOLIA_ARTICULI  60
 #define HARENA_DOLII_DIMIDIUM  0.5f     /* latus et altitudo: I */
 
 nomen enumeratio {
@@ -79,6 +82,23 @@ harena_dolia_struere (
                        i32  capsarum,
               HarenaDolium* series,
                        i32  numerus);
+
+/* HOSPES: res aliae in eodem mundo, ut muri semel stent, vis dolii eas
+ * quoque pellat. Ad summum HARENA_DOLIA_HOSPITES corpora,
+ * HARENA_DOLIA_ARTICULI articuli */
+CorporaMundus*
+harena_dolia_mundus (
+    HarenaDolia* dolia);
+
+/* quotiens solum structum sit: corpora hospitis tum abierunt */
+i32
+harena_dolia_structa (
+    constans HarenaDolia* dolia);
+
+/* mundus gradu proximo currere debet */
+vacuum
+harena_dolia_agitare (
+    HarenaDolia* dolia);
 
 /* porta aperta, rudera sublata */
 vacuum

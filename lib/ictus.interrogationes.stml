@@ -1,0 +1,11 @@
+<interrogationes unitas="ictus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the name and description of a melee skill?
+    <responsum symbolum="ictus_modi_titulus ictus_modi_descriptio IctusModus" via="probationes/probatio_pugna_ictus.c">ictus_modi_titulus
+      gives the short name, ictus_modi_descriptio one line of the form
+      "Title: text". What a skill does in the fight is in
+      lib/pugna_ictus.c.</responsum>
+  </interrogatio>
+
+</interrogationes>

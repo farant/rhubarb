@@ -5,7 +5,9 @@
  * Iactus (iactus.h): axes quattuor ultimi (directio, pars portatae;
  * primi, secundi), actiones "iactus" "iactus_ii"; acta sine iactu sine
  * eis scribuntur, et vetera adhuc leguntur. Fauces (harena_fauces.h):
- * actiones "fauces" "fauces_ii", eodem modo voluntariae.
+ * actiones "fauces" "fauces_ii", eodem modo voluntariae. Telum
+ * (telum.h): actiones "telum" "telum_ii", tentae dum arcus in manu
+ * est; aeque voluntariae.
  *
  * Voluntas inscripta eadem ad bitum redit, ergo pugna quoque.
  */

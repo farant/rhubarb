@@ -1,0 +1,9 @@
+<interrogationes unitas="vehiculum_constitutio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I tune the karts while the game runs?
+    <responsum symbolum="vehiculum_constitutio_instituere" via="lib/vehiculum_constitutio.c">Call vehiculum_constitutio_instituere on your settings table with
+      ordinary VehiculiMores. The settings are called vehiculum.* and
+      change the struct in place.</responsum>
+  </interrogatio>
+</interrogationes>

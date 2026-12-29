@@ -104,6 +104,17 @@ nomen structura {
                constans i32* ordo_articulorum;
                         i32  articulorum;
                      vacuum* memoria_articulorum;
+    constans CorporaRegimen* regimina;          /* NIHIL si nullum
+                                                  umquam datum est */
+                        i32  exactorum;        /* inter articulos */
+                     vacuum* memoria_exactorum;
+                        i32  prima;            /* insulae partis */
+                        i32  ultra;
+               constans i32* initia_corporum;  /* insularum */
+               constans i32* initia_iunctionum;
+               constans i32* initia_articulorum;
+                        i32  divisio;          /* cursus: subgradus
+                                                  toties dividuntur */
 } CorporaPars;
 
 nomen structura {
@@ -126,6 +137,8 @@ nomen structura {
     StereometriaVector momentum;
                    f32 vis;            /* media gradus, newtonia */
                    f32 vis_momenti;    /* media gradus, N m */
+                   i32 vigil;          /* regimen dormire vetat */
+                   i32 omissus;        /* exactus, sed iteratus */
 } CorporaArticulusImpulsus;
 
 /* ordine corporum, iunctionum, articulorum partis; articuli NIHIL si
@@ -134,6 +147,7 @@ nomen structura {
                 CorporaMotus* motus;
              CorporaImpulsus* impulsus;
     CorporaArticulusImpulsus* articuli;
+              CorporaRegimen* regimina;    /* activa sola implentur */
 } CorporaExitus;
 
 /* octeti quos solvere pro parte tanta poscit (exitu incluso) */
@@ -146,6 +160,11 @@ corpora_solutor_magnitudo (
 memoriae_index
 corpora_solutor_articulorum_magnitudo (
     i32 articulorum);
+
+/* octeti exactorum partis, praeterea */
+memoriae_index
+corpora_solutor_exactorum_magnitudo (
+    i32 exactorum);
 
 /* @memoria: corpora_solutor_magnitudo octeti, ad VIII ordinati;
  * exitus intra eam iacet */

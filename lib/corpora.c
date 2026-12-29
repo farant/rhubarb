@@ -17,6 +17,7 @@
 #include "corpora_interna.h"
 #include "corpora_clivus.h"
 #include "corpora_solum.h"
+#include "corpora_articuli_solutor_interna.h"
 #include "corpora_solutor_interna.h"
 #include "corpora_tactus.h"
 #include "corpora_tactus_interna.h"
@@ -26,6 +27,8 @@
 #include <string.h>
 
 #define VERSIO_STATUS        II
+/* status cum clivo: summa eius in octetis tribus superioribus */
+#define VERSIO_CUM_CLIVO     0x82u
 #define SIGNUM_STATUS        0x43525055u    /* "CRPU" */
 #define CAPACITAS_MAXIMA     1000000u
 #define FINITUM_MAXIMUM      1.0e12f
@@ -134,6 +137,8 @@ nomen structura {
              i32* ordo_articulorum;     /* NIHIL sine tabula */
              i32* initia_articulorum;
           vacuum* solutor_articulorum;
+          vacuum* solutor_exactorum;    /* NIHIL sine exactis */
+             i32  capacitas_exactorum;
 } MundusOpus;
 
 structura CorporaMundus {
@@ -2643,6 +2648,15 @@ _partem_facere (
     p.ordo_articulorum     = NIHIL;
     p.articulorum          = ZEPHYRUM;
     p.memoria_articulorum  = o->solutor_articulorum;
+    p.regimina             = NIHIL;
+    p.exactorum            = ZEPHYRUM;
+    p.prima                = prima;
+    p.ultra                = ultra;
+    p.initia_corporum      = o->initia_corporum;
+    p.initia_iunctionum    = o->initia_iunctionum;
+    p.initia_articulorum   = o->initia_articulorum;
+    p.divisio              = I;
+    p.memoria_exactorum    = o->solutor_exactorum;
     si (_articuli_adsunt(m))
     {
         p.articuli          = m->articuli->articuli;
@@ -2650,6 +2664,9 @@ _partem_facere (
             + o->initia_articulorum[prima];
         p.articulorum       = o->initia_articulorum[ultra]
             - o->initia_articulorum[prima];
+        p.regimina          = *m->articuli->adhibita != ZEPHYRUM
+            ? m->articuli->regimina : NIHIL;
+        p.exactorum         = corpora_articuli_exacti(&p);
     }
     redde p;
 }
@@ -2674,8 +2691,14 @@ _partis_opus (
         pars.memoria_articulorum = piscina_allocare(piscina,
             corpora_solutor_articulorum_magnitudo(pars.articulorum));
     }
+    si (pars.exactorum > ZEPHYRUM)
+    {
+        pars.memoria_exactorum = piscina_allocare(piscina,
+            corpora_solutor_exactorum_magnitudo(pars.exactorum));
+    }
     si (   !exitus || !memoria || (pars.articulorum > ZEPHYRUM
-        && !pars.memoria_articulorum))
+        && !pars.memoria_articulorum) || (pars.exactorum > ZEPHYRUM
+        && !pars.memoria_exactorum))
     {
         redde NIHIL;
     }
@@ -3010,6 +3033,7 @@ _articulos_finire (
 {
     CorporaArticuli* t = m->articuli;
                 i32  i;
+                i32  k;
 
     per (i = ZEPHYRUM; i < pars->articulorum; i++)
     {
@@ -3023,6 +3047,21 @@ _articulos_finire (
         a->momentum         = e->momentum;
         a->vis_gradus       = e->vis;
         a->momentum_gradus  = e->vis_momenti;
+        si ((t->regimina[index].activum & REGIMEN_DATUM) != ZEPHYRUM)
+        {
+            i32 exactum = t->regimina[index].activum & REGIMEN_EXACTUM;
+
+            t->regimina[index]          = exitus->regimina[i];
+            t->regimina[index].activum  |= exactum;
+        }
+        t->caput->omissi += e->omissus;
+        per (k = ZEPHYRUM; e->vigil != ZEPHYRUM && k < II; k++)
+        {
+            si (a->corpora[k] != CORPUS_MUNDI)
+            {
+                m->corpora[a->corpora[k]].quies = 0.0f;
+            }
+        }
         si (   !(a->vis_maxima > 0.0f && e->vis > a->vis_maxima)
             && !(a->momentum_maximum > 0.0f
             && e->vis_momenti > a->momentum_maximum))
@@ -3139,7 +3178,9 @@ _insulas_solvere (
                 corpora_solutor_magnitudo(partes[i].corporum,
                 partes[i].iunctionum)
                     + corpora_solutor_articulorum_magnitudo(
-                partes[i].articulorum) + MXXIV);
+                partes[i].articulorum)
+                    + corpora_solutor_exactorum_magnitudo(
+                partes[i].exactorum) + MXXIV);
         }
     }
     /* status non mutatur donec omnes partes solutae sunt */
@@ -3256,7 +3297,8 @@ corpora_gradi (
     }
     si (m->articuli)
     {
-        m->articuli->caput->rupturae = ZEPHYRUM;
+        m->articuli->caput->rupturae  = ZEPHYRUM;
+        m->articuli->caput->omissi    = ZEPHYRUM;
     }
     _paria_renovare(m);
     si (_articuli_adsunt(m))
@@ -3493,7 +3535,8 @@ corpora_articulum_addere (
         }
     }
     cum_axe = s->genus == CORPORA_ARTICULUS_CARDO
-        || s->genus == CORPORA_ARTICULUS_SULCUS;
+        || s->genus == CORPORA_ARTICULUS_SULCUS
+        || (s->genus == CORPORA_ARTICULUS_GLOBUS && s->cum_axe);
     axis = cum_axe ? s->axis : _vector(0.0f, 0.0f, 1.0f);
     si (!_vector_finitus(axis))
     {
@@ -3578,6 +3621,103 @@ corpora_articulum_tollere (
     redde VERUM;
 }
 
+/* basis lateris in mundo */
+interior StereometriaQuaternio
+_basis_lateris (
+       constans CorporaMundus* m,
+    constans CorporaArticulus* a,
+                          i32  latus)
+{
+    redde a->corpora[latus] == CORPUS_MUNDI ? a->bases[latus]
+        : stereometria_quaternio_multiplicare(
+        m->corpora[a->corpora[latus]].versio, a->bases[latus]);
+}
+
+/* velocitas loci in corpore; mundi nulla */
+interior StereometriaVector
+_velocitas_lateris (
+       constans CorporaMundus* m,
+    constans CorporaArticulus* a,
+                          i32  latus,
+           StereometriaVector  locus,
+           StereometriaVector* angularis)
+{
+    constans CorporaCorpus* c;
+
+    *angularis = _vector(0.0f, 0.0f, 0.0f);
+    si (a->corpora[latus] == CORPUS_MUNDI)
+    {
+        redde *angularis;
+    }
+    c           = &m->corpora[a->corpora[latus]];
+    *angularis  = c->angularis;
+    redde _addere(c->velocitas, _crux(c->angularis, _subtrahere(locus,
+        c->centrum)));
+}
+
+/* status cursus, coni, velocitatis; loci et axis iam positi sunt */
+interior vacuum
+_cursum_legere (
+     constans CorporaMundus* m,
+                        i32  index,
+     CorporaArticulusStatus* status)
+{
+    constans CorporaArticulus* a = &m->articuli->articuli[index];
+      constans CorporaRegimen* r = &m->articuli->regimina[index];
+           StereometriaVector  d = _subtrahere(status->locus_b,
+               status->locus_a);
+           StereometriaVector angulares[II];
+           StereometriaVector directio = status->axis;
+           StereometriaVector v;
+                          f32 angulus;
+                          f32 longitudo;
+
+    status->cursus     = 0.0f;
+    status->velocitas  = 0.0f;
+    status->conus      = 0.0f;
+    /* in sulco locus b etiam in a sumitur, ut b ad a iaceat */
+    v = _velocitas_lateris(m, a, I, status->locus_b, &angulares[I]);
+    v = _subtrahere(v, _velocitas_lateris(m, a, ZEPHYRUM,
+        a->genus == (i32)CORPORA_ARTICULUS_SULCUS ? status->locus_b
+        : status->locus_a, &angulares[ZEPHYRUM]));
+    si (   a->genus == (i32)CORPORA_ARTICULUS_CARDO
+        || a->genus == (i32)CORPORA_ARTICULUS_GLOBUS)
+    {
+        angulus = corpora_articuli_torsio(_basis_lateris(m, a,
+            ZEPHYRUM), _basis_lateris(m, a, I), &status->conus);
+        status->cursus = (f32)((f64)angulus + 6.28318530717958648
+            * (f64)((r->activum & REGIMEN_DATUM) != ZEPHYRUM
+            ? corpora_articuli_gyri(r->angulus,
+            angulus, r->gyri) : ZEPHYRUM));
+        si (a->genus == (i32)CORPORA_ARTICULUS_CARDO)
+        {
+            status->conus = 0.0f;
+        }
+        alioquin
+        {
+            directio   = _addere(directio, _vertere(_basis_lateris(m, a,
+                I), _vector(0.0f, 0.0f, 1.0f)));
+            longitudo  = _productum(directio, status->axis);
+            directio   = _scalare(directio, longitudo > 0.01f
+                ? 1.0f / longitudo : 0.0f);
+        }
+        status->velocitas = _productum(directio, _subtrahere(
+            angulares[I], angulares[ZEPHYRUM]));
+    }
+    alioquin si (a->genus == (i32)CORPORA_ARTICULUS_SULCUS)
+    {
+        status->cursus     = _productum(d, directio);
+        status->velocitas  = _productum(v, directio);
+    }
+    alioquin si (a->genus == (i32)CORPORA_ARTICULUS_INTERVALLUM)
+    {
+        longitudo       = (f32)sqrt((f64)_productum(d, d));
+        status->cursus  = longitudo;
+        status->velocitas  = longitudo > 0.0f ? _productum(v, d)
+            / longitudo : 0.0f;
+    }
+}
+
 b32
 corpora_articulum_legere (
        constans CorporaMundus* m,
@@ -3587,7 +3727,6 @@ corpora_articulum_legere (
                           s32 index = m ? corpora_tabula_invenire(
                               m->articuli, articulus) : -I;
     constans CorporaArticulus* a;
-        StereometriaQuaternio  basis;
 
     si (index < ZEPHYRUM || !status)
     {
@@ -3599,15 +3738,186 @@ corpora_articulum_legere (
     status->b        = _manubrium_aut_mundus(m, a->corpora[I]);
     status->locus_a  = _locus_articuli(m, a, ZEPHYRUM);
     status->locus_b  = _locus_articuli(m, a, I);
-    basis            = a->bases[ZEPHYRUM];
-    si (a->corpora[ZEPHYRUM] != CORPUS_MUNDI)
+    status->axis     = _vertere(_basis_lateris(m, a, ZEPHYRUM),
+        _vector(0.0f, 0.0f, 1.0f));
+    status->vis             = a->vis_gradus;
+    status->momentum        = a->momentum_gradus;
+    status->vis_impulsoris  = m->articuli->regimina[index].vis_gradus;
+    _cursum_legere(m, (i32)index, status);
+    redde VERUM;
+}
+
+interior b32
+_regimen_licet (
+                                  i32  genus,
+     constans CorporaArticulusRegimen* s)
+{
+    b32 vertitur = genus == (i32)CORPORA_ARTICULUS_CARDO
+        || genus == (i32)CORPORA_ARTICULUS_SULCUS;
+    f32 maximus  = CORPORA_REGIMEN_CURSUS_MAXIMUS;
+
+    /* non numerus in comparatione quavis cadit */
+    redde s->imum >= -maximus && s->summum <= maximus
+        && s->imum <= s->summum
+        && s->petitum >= -maximus && s->petitum <= maximus
+        && (s->frequentia == 0.0f
+        || (s->frequentia >= CORPORA_REGIMEN_FREQUENTIA_MINIMA
+        && s->frequentia <= CORPORA_REGIMEN_FREQUENTIA_MAXIMA))
+        && s->tarditas >= 0.0f
+        && s->tarditas <= CORPORA_REGIMEN_TARDITAS_MAXIMA
+        && s->vis_impulsoris >= 0.0f
+        && s->vis_impulsoris <= CORPORA_REGIMEN_VIS_MAXIMA
+        && s->velocitas >= -maximus && s->velocitas <= maximus
+        && (s->conus == 0.0f || (genus == (i32)CORPORA_ARTICULUS_GLOBUS
+        && s->conus >= CORPORA_REGIMEN_CONUS_MINIMUS
+        && s->conus <= 3.1415927f))
+        && (!s->cum_finibus || genus != (i32)CORPORA_ARTICULUS_FERRUMEN)
+        && (s->frequentia == 0.0f || vertitur
+        || genus == (i32)CORPORA_ARTICULUS_INTERVALLUM)
+        && (s->vis_impulsoris == 0.0f || vertitur
+        || (genus == (i32)CORPORA_ARTICULUS_GLOBUS
+        && s->velocitas == 0.0f))
+        && (genus != (i32)CORPORA_ARTICULUS_INTERVALLUM
+        || (s->petitum >= 0.0f && (!s->cum_finibus
+        || (s->imum >= 0.0f && s->summum >= INTERVALLUM_MINIMUM))));
+}
+
+/* corpora articuli mutati vigilant */
+interior vacuum
+_articulum_excitare (
+                CorporaMundus* m,
+    constans CorporaArticulus* a)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < II; k++)
     {
-        basis = stereometria_quaternio_multiplicare(
-            m->corpora[a->corpora[ZEPHYRUM]].versio, basis);
+        si (a->corpora[k] != CORPUS_MUNDI)
+        {
+            m->corpora[a->corpora[k]].quies = 0.0f;
+            _notare_excitandum(m, a->corpora[k]);
+        }
     }
-    status->axis      = _vertere(basis, _vector(0.0f, 0.0f, 1.0f));
-    status->vis       = a->vis_gradus;
-    status->momentum  = a->momentum_gradus;
+    _insulas_excitare(m);
+}
+
+b32
+corpora_articulum_regere (
+                       CorporaMundus* m,
+           CorporaArticulusManubrium  articulus,
+    constans CorporaArticulusRegimen* s)
+{
+                 CorporaRegimen* r;
+      constans CorporaArticulus* a;
+        CorporaArticulusRegimen  novum;
+                            s32  index = m ? corpora_tabula_invenire(
+                                m->articuli, articulus) : -I;
+
+    si (index < ZEPHYRUM || !s)
+    {
+        redde FALSUM;
+    }
+    a                  = &m->articuli->articuli[index];
+    r                  = &m->articuli->regimina[index];
+    novum              = *s;
+    novum.cum_finibus  = s->cum_finibus ? VERUM : FALSUM;
+    si (!_regimen_licet(a->genus, &novum))
+    {
+        redde FALSUM;
+    }
+    si (memcmp(&novum, &r->mores, magnitudo(novum)) == ZEPHYRUM)
+    {
+        redde VERUM;
+    }
+    si (   !novum.cum_finibus && novum.conus == 0.0f
+        && novum.frequentia == 0.0f && novum.vis_impulsoris == 0.0f)
+    {
+        i32 exactum = r->activum & REGIMEN_EXACTUM;
+
+        memset(r, ZEPHYRUM, magnitudo(*r));
+        r->activum = exactum;
+    }
+    alioquin
+    {
+        /* angulus nullus cuivis minus quam semigyrum abest */
+        r->activum |= REGIMEN_DATUM;
+        r->mores = novum;
+        r->imus = novum.cum_finibus ? r->imus : 0.0f;
+        r->summus = novum.cum_finibus ? r->summus : 0.0f;
+        r->conus = novum.conus > 0.0f ? r->conus : 0.0f;
+        r->elastrum = novum.frequentia > 0.0f ? r->elastrum : 0.0f;
+        r->impulsor = novum.vis_impulsoris > 0.0f ? r->impulsor : 0.0f;
+        *m->articuli->adhibita = I;
+    }
+    _articulum_excitare(m, a);
+    redde VERUM;
+}
+
+b32
+corpora_articulos_exactos_parare (
+    CorporaMundus* m,
+          Piscina* piscina,
+              i32  capacitas)
+{
+    b32 bene = VERUM;
+
+    si (   !m || !piscina || !m->articuli || m->opus.solutor_exactorum
+        || capacitas == ZEPHYRUM
+        || capacitas > m->articuli->caput->capacitas)
+    {
+        redde FALSUM;
+    }
+    m->opus.solutor_exactorum = _tabula(piscina, I,
+        corpora_solutor_exactorum_magnitudo(capacitas), &bene);
+    m->opus.capacitas_exactorum = bene ? capacitas : ZEPHYRUM;
+    redde bene;
+}
+
+b32
+corpora_articulum_exacte_solvere (
+                CorporaMundus* m,
+    CorporaArticulusManubrium  articulus,
+                          b32  exacte)
+{
+     CorporaRegimen* r;
+                s32  index = m ? corpora_tabula_invenire(m->articuli,
+                    articulus) : -I;
+
+    si (index < ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    r = &m->articuli->regimina[index];
+    si (((r->activum & REGIMEN_EXACTUM) != ZEPHYRUM) == (exacte
+        != ZEPHYRUM))
+    {
+        redde VERUM;
+    }
+    si (   exacte && corpora_tabula_exacti(m->articuli->regimina,
+        m->articuli->caput->summa) >= m->opus.capacitas_exactorum)
+    {
+        redde FALSUM;
+    }
+    r->activum              ^= REGIMEN_EXACTUM;
+    *m->articuli->adhibita  = I;
+    _articulum_excitare(m, &m->articuli->articuli[index]);
+    redde VERUM;
+}
+
+b32
+corpora_articuli_regimen (
+       constans CorporaMundus* m,
+    CorporaArticulusManubrium  articulus,
+      CorporaArticulusRegimen* regimen)
+{
+    s32 index = m ? corpora_tabula_invenire(m->articuli, articulus)
+        : -I;
+
+    si (index < ZEPHYRUM || !regimen)
+    {
+        redde FALSUM;
+    }
+    *regimen = m->articuli->regimina[index].mores;
     redde VERUM;
 }
 
@@ -3637,10 +3947,14 @@ corpora_articulorum_numeri (
     memset(numeri, ZEPHYRUM, magnitudo(*numeri));
     si (m && m->articuli)
     {
-        numeri->capacitas  = m->articuli->caput->capacitas;
-        numeri->articuli   = m->articuli->caput->vivi;
-        numeri->recusati   = m->articuli->caput->recusati;
-        numeri->rupti      = m->articuli->caput->rupti;
+        numeri->capacitas            = m->articuli->caput->capacitas;
+        numeri->articuli             = m->articuli->caput->vivi;
+        numeri->recusati             = m->articuli->caput->recusati;
+        numeri->rupti                = m->articuli->caput->rupti;
+        numeri->capacitas_exactorum  = m->opus.capacitas_exactorum;
+        numeri->exacti     = corpora_tabula_exacti(
+            m->articuli->regimina, m->articuli->caput->summa);
+        numeri->omissi     = m->articuli->caput->omissi;
     }
 }
 
@@ -3657,19 +3971,26 @@ corpora_status_magnitudo (
     constans CorporaMundus* m)
 {
     redde m ? OCTETI_CAPITIS + m->octeti + m->octeti_indicis
-        + (m->articuli ? m->articuli->octeti : ZEPHYRUM) : ZEPHYRUM;
+        + (m->articuli ? m->articuli->octeti
+        + m->articuli->octeti_regiminum : ZEPHYRUM) : ZEPHYRUM;
 }
 
 interior i32
 _digerere_statum (
     constans CorporaMundus* m,
-                       b32  cum_articulis)
+                       b32  cum_articulis,
+                       b32  cum_regimine)
 {
     i32 digestum = _digerere(_digerere(DIGESTUM_INITIUM, m->caput,
         m->octeti), m->index, m->octeti_indicis);
 
-    redde cum_articulis ? _digerere(digestum, m->articuli->caput,
-        m->articuli->octeti) : digestum;
+    si (cum_articulis)
+    {
+        digestum = _digerere(digestum, m->articuli->caput,
+            m->articuli->octeti);
+    }
+    redde cum_regimine ? _digerere(digestum, m->articuli->adhibita,
+        m->articuli->octeti_regiminum) : digestum;
 }
 
 i32
@@ -3678,7 +3999,44 @@ corpora_digestum (
 {
     /* tabula numquam adhibita nihil addit: digestum ut sine ea */
     redde m ? _digerere_statum(m, m->articuli
-        && m->articuli->caput->summa > ZEPHYRUM) : ZEPHYRUM;
+        && m->articuli->caput->summa > ZEPHYRUM, m->articuli
+        && *m->articuli->adhibita != ZEPHYRUM) : ZEPHYRUM;
+}
+
+/* @corpora: octeti tabulae, qui ordinati non esse possunt. Redde:
+ * versio cum summa clivi */
+interior i32
+_versio_clivi (
+             constans CorporaMundus* m,
+      constans insignatus character* corpora,
+                                i32  numerus)
+{
+    i32 summa  = corpora_clivus_summa(m->clivus);
+    i32 i;
+    i32 k;
+
+    per (i = ZEPHYRUM; i < numerus; i++)
+    {
+        CorporaCorpus c;
+
+        memcpy(&c, corpora + i * magnitudo(c), magnitudo(c));
+        si ((c.vexilla & CORPUS_VIVUM) != ZEPHYRUM)
+        {
+            summa = corpora_clivus_summam_augere(m->clivus, summa,
+                c.centrum.x, c.centrum.z);
+        }
+    }
+    per (i = ZEPHYRUM; i < m->materiarum; i++)
+    {
+        i32 verba[magnitudo(CorporaMateria) / magnitudo(i32)];
+
+        memcpy(verba, &m->materiae[i], magnitudo(verba));
+        per (k = ZEPHYRUM; k < magnitudo(verba) / magnitudo(i32); k++)
+        {
+            summa = (summa ^ verba[k]) * DIGESTUM_FACTOR;
+        }
+    }
+    redde ((summa ^ (summa >> XXIV)) << VIII) | VERSIO_CUM_CLIVO;
 }
 
 b32
@@ -3695,9 +4053,12 @@ corpora_servare (
         redde FALSUM;
     }
     caput[ZEPHYRUM]  = SIGNUM_STATUS;
-    caput[I]         = VERSIO_STATUS;
+    caput[I]         = m->caput->solum_adest == SOLUM_CLIVUS
+        ? _versio_clivi(m, (constans insignatus character*)m->corpora,
+        m->caput->corporum_summa) : VERSIO_STATUS;
     caput[II]        = (i32)(m->octeti + m->octeti_indicis);
-    caput[III]       = _digerere_statum(m, m->articuli != NIHIL);
+    caput[III]       = _digerere_statum(m, m->articuli != NIHIL,
+        m->articuli != NIHIL);
     memcpy(p, caput, OCTETI_CAPITIS);
     memcpy(p + OCTETI_CAPITIS, m->caput, m->octeti);
     memcpy(p + OCTETI_CAPITIS + m->octeti, m->index, m->octeti_indicis);
@@ -3705,15 +4066,42 @@ corpora_servare (
     {
         memcpy(p + OCTETI_CAPITIS + m->octeti + m->octeti_indicis,
             m->articuli->caput, m->articuli->octeti);
+        memcpy(p + OCTETI_CAPITIS + m->octeti + m->octeti_indicis
+            + m->articuli->octeti, m->articuli->adhibita,
+            m->articuli->octeti_regiminum);
     }
     redde VERUM;
 }
 
-b32
-corpora_restituere (
-      CorporaMundus* m,
-    constans vacuum* status,
-     memoriae_index  octeti)
+/* quot articuli status servati exacte solvantur; @p: tabula articulorum */
+interior i32
+_exacti_servati (
+             constans CorporaMundus* m,
+      constans insignatus character* p)
+{
+      constans CorporaArticuli* t     = m->articuli;
+                memoriae_index  sedes  = t->octeti
+                    + (memoriae_index)((constans character*)t->regimina
+                    - (constans character*)t->adhibita);
+                         i32 exacti = ZEPHYRUM;
+                         i32 i;
+
+    per (i = ZEPHYRUM; i < t->caput->capacitas; i++)
+    {
+        CorporaRegimen r;
+
+        memcpy(&r, p + sedes + i * magnitudo(r), magnitudo(r));
+        exacti += (r.activum & REGIMEN_EXACTUM) != ZEPHYRUM ? I
+            : ZEPHYRUM;
+    }
+    redde exacti;
+}
+
+CorporaRestitutionisCausa
+corpora_restitutionis_causa (
+    constans CorporaMundus* m,
+           constans vacuum* status,
+            memoriae_index  octeti)
 {
     constans insignatus character* p =
         (constans insignatus character*)status;
@@ -3724,19 +4112,23 @@ corpora_restituere (
 
     si (!m || !status || octeti != corpora_status_magnitudo(m))
     {
-        redde FALSUM;
+        redde CORPORA_RESTITUTIO_ALIENA;
     }
     memcpy(caput, p, OCTETI_CAPITIS);
     memcpy(&servatum, p + OCTETI_CAPITIS, magnitudo(servatum));
     si (   caput[ZEPHYRUM] != SIGNUM_STATUS
-        || caput[I]        != VERSIO_STATUS
+        || (caput[I] != VERSIO_STATUS
+        && (caput[I] & 0xFFu) != VERSIO_CUM_CLIVO)
         || caput[II]       != (i32)(m->octeti + m->octeti_indicis)
         || servatum.octeti != m->caput->octeti
-        || (servatum.solum_adest == SOLUM_CLIVUS && !m->clivus)
         || memcmp(&servatum.capacitas, &m->caput->capacitas,
         magnitudo(CorporaCapacitas)) != ZEPHYRUM)
     {
-        redde FALSUM;
+        redde CORPORA_RESTITUTIO_ALIENA;
+    }
+    si (servatum.solum_adest == SOLUM_CLIVUS && !m->clivus)
+    {
+        redde CORPORA_RESTITUTIO_SINE_CLIVO;
     }
     /* octeti vocantis ordinati non esse possunt */
     per (i = OCTETI_CAPITIS; i + magnitudo(i32) <= octeti;
@@ -3747,14 +4139,45 @@ corpora_restituere (
         memcpy(&verbum, p + i, magnitudo(verbum));
         digestum = (digestum ^ verbum) * DIGESTUM_FACTOR;
     }
-    si (digestum != caput[III])
+    si (   digestum != caput[III]
+        || servatum.corporum_summa > m->caput->capacitas.corpora)
     {
-        redde FALSUM;
+        redde CORPORA_RESTITUTIO_CORRUPTA;
     }
     /* signum, octeti, capacitates tabulae */
     si (   m->articuli && memcmp(p + OCTETI_CAPITIS + m->octeti
         + m->octeti_indicis, m->articuli->caput, IV * magnitudo(i32))
         != ZEPHYRUM)
+    {
+        redde CORPORA_RESTITUTIO_ALIENA;
+    }
+    si (   servatum.solum_adest == SOLUM_CLIVUS
+        && caput[I] != VERSIO_STATUS && caput[I] != _versio_clivi(m, p
+        + OCTETI_CAPITIS + (memoriae_index)((constans character*)
+        m->corpora - (constans character*)m->caput),
+        servatum.corporum_summa))
+    {
+        redde CORPORA_RESTITUTIO_CLIVUS_ALIUS;
+    }
+    si (   m->articuli && _exacti_servati(m, p + OCTETI_CAPITIS
+        + m->octeti + m->octeti_indicis) > m->opus.capacitas_exactorum)
+    {
+        redde CORPORA_RESTITUTIO_EXACTI;
+    }
+    redde CORPORA_RESTITUTIO_LICET;
+}
+
+b32
+corpora_restituere (
+      CorporaMundus* m,
+    constans vacuum* status,
+     memoriae_index  octeti)
+{
+    constans insignatus character* p =
+        (constans insignatus character*)status;
+
+    si (corpora_restitutionis_causa(m, status, octeti)
+        != CORPORA_RESTITUTIO_LICET)
     {
         redde FALSUM;
     }
@@ -3764,6 +4187,9 @@ corpora_restituere (
     {
         memcpy(m->articuli->caput, p + OCTETI_CAPITIS + m->octeti
             + m->octeti_indicis, m->articuli->octeti);
+        memcpy(m->articuli->adhibita, p + OCTETI_CAPITIS + m->octeti
+            + m->octeti_indicis + m->articuli->octeti,
+            m->articuli->octeti_regiminum);
     }
     redde VERUM;
 }

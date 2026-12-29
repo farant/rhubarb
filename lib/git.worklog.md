@@ -196,3 +196,35 @@ holds the ids seen. Both are destroyed on return. The same commits are
 visited in the same order. `git_obiectum_legere` also builds the loose
 object's path in the caller's arena, not in the repository's, which never
 shrinks. The test checks for each of the 36 pairs that neither arena grew.
+
+## 2026-12-29 - borrowed objects (alternates) and missing objects
+
+A clone made with `--shared` or `--reference` has few or no objects of
+its own; `objects/info/alternates` names the object folders it borrows
+from. The library did not read that file, so every lookup failed, and
+because "path not in this commit" and "object unreadable" are the same
+FALSUM, `differre -git` reported whole files as ADDITA instead of an
+error (issue 00156; seen in the pythonica snapshot in 09-02 and again in
+two fresh clones today).
+
+Now `GitRepositorium.loci` lists all object folders, the repository's own
+first, then alternates, followed through chains. A folder is added only
+once, so a circle ends. Packs, loose objects and short names all go over
+`loci`. Relative lines are relative to the object folder they stand in;
+`#` lines are comments. Not done: quoted lines ("..." with escapes) are
+not unquoted, and the environment variable
+GIT_ALTERNATE_OBJECT_DIRECTORIES is ignored; objects from there are then
+missing, which is now said aloud:
+
+`repositorium->deficit` becomes VERUM, and `sha_deficiens` holds the
+first id, as soon as any object asked for cannot be read (absent or
+corrupt). It stays set. A caller to whom "not in this commit" and "I
+could not look" are different answers asks it after reading; `differre`
+does in all its git modes and ends with 2. A submodule's commit counts
+as missing if someone asks for its content.
+
+Test: two synthetic repositories that borrow from the real one, by an
+absolute path and by a relative chain that is also a circle, plus a loose
+object in one of them; two broken ones that must set `deficit`. Plants,
+each red: loose objects only from the own folder, chain not followed,
+`deficit` never set.

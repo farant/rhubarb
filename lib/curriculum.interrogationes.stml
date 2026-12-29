@@ -1,0 +1,17 @@
+<interrogationes unitas="curriculum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a race track?
+    <responsum symbolum="curriculum_struere" via="lib/curriculum.c">Give curriculum_struere a closed ring of points with width, banking
+      and edges, then add curriculum_salientem_ponere for jumps and
+      curriculum_laminam_addere for boost pads. curriculum_campus turns
+      it into the ground and walls a kart needs.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a computer driver follow the track?
+    <responsum symbolum="curriculum_ducere" via="lib/curriculum.c">Yes, call curriculum_ducere each step. It looks ahead, brakes for
+      sharp turns, drifts and avoids one obstacle that you name. The
+      skill in CurriculiDux makes rivals better or worse.</responsum>
+  </interrogatio>
+</interrogationes>

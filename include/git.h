@@ -30,6 +30,15 @@
  * compacta in packed-refs), suffixum ~N (parens primus N-ies).
  * Non: ^, sha breve, intervalla. Ianuae nominatae, non lacunae.
  *
+ * OBIECTA MUTUATA (clone --shared, --reference): alternates in
+ * objects/info leguntur, etiam in catena; viae relativae contra
+ * directorium obiectorum suum. Via in virgulis ("...") non solvitur:
+ * obiecta eius DESUNT, et 'deficit' id dicit.
+ *
+ * DEFECTUS: 'via non exsistit' et 'obiectum legi non potest' functiones
+ * infra eodem FALSUM reddunt. Qui discrimen quaerit, post lectionem
+ * repositorium->deficit rogat: VERUM = responsum FALSUM nihil probat.
+ *
  * Repositoria SHA-256 (git init --object-format=sha256) NON
  * leguntur (recusatio clara ad aperire).
  */
@@ -58,7 +67,15 @@ nomen structura {
     constans character* via_communis; /* objects, refs, packed-refs,
                                        * config; == via_git nisi in
                                        * arbore operis (commondir) */
-                   Xar* sarcinae;   /* GitSarcina */
+                   Xar* loci;       /* constans character*:
+                                      * directoria obiectorum; I. suum,
+                                      * deinde mutuata (alternata) */
+                   Xar* sarcinae;   /* GitSarcina, locorum omnium */
+                   b32  deficit;    /* obiectum quaesitum legi non
+                                      * potuit (abest aut corruptum);
+                                      * semel positum manet */
+             character sha_deficiens[GIT_SHA_HEX_MENSURA];
+                                    /* primum tale; "" si nullum */
 } GitRepositorium;
 
 /* ascendit ex via data (directorium) donec .git inveniat;
@@ -131,7 +148,7 @@ git_arborem_legere (
  * primi ("mutatane plagula inter commissa?" = comparatio shas,
  * contentum numquam apertum). sha_exitus[GIT_SHA_HEX_MENSURA];
  * *est_arbor_exitus = introitus directorium est. FALSUM = via
- * ad commissum non exsistit. */
+ * ad commissum non exsistit - aut obiectum deest (deficit). */
 b32
 git_sha_per_viam (
        GitRepositorium* repositorium,
@@ -143,7 +160,8 @@ git_sha_per_viam (
 
 /* 'git show <commissum>:<via>' ut vocatio C - arborem a radice
  * per segmenta viae ambulat, massam promit. *inventum FALSUM si
- * via ad commissum non exsistit (chorda vacua redditur). */
+ * via ad commissum non exsistit (chorda vacua redditur) - aut
+ * obiectum deest (repositorium->deficit). */
 chorda
 git_massam_per_viam (
        GitRepositorium* repositorium,

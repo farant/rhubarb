@@ -1,6 +1,7 @@
 /* harena_dolia.c - vide harena_dolia.h */
 
 #include "harena_dolia.h"
+#include "corpora_articuli.h"
 #include "corpora_forma.h"
 #include "corpora_vis.h"
 #include "ignis.h"
@@ -10,7 +11,8 @@
 #define METAE             (PUGNA_ATHLETAE + PUGNA_CREATURAE)
 /* explosio quaeque metas omnes et dolia cetera tangere potest */
 #define TACTI             (HARENA_DOLIA_MAXIMA \
-                              * (METAE + HARENA_DOLIA_MAXIMA))
+                              * (METAE + HARENA_DOLIA_MAXIMA \
+                              + HARENA_DOLIA_HOSPITES))
 #define LATERA            VIII
 #define DENSITAS          150.0f       /* fere CVI chiliogrammata */
 #define IMPULSUS          500.0f
@@ -35,6 +37,7 @@ structura HarenaDolia {
        CorporaManubrium  corpora[HARENA_DOLIA_MAXIMA];
                     b32  agitata;      /* mundus gradi debet */
                     b32  mota;         /* in hoc solo umquam */
+                    i32  structa;
                   Ignis  ignes[HARENA_DOLIA_MAXIMA];
           IgnisExplosio  ignium[HARENA_DOLIA_MAXIMA];
             CorporaMeta  metae[METAE];
@@ -84,14 +87,40 @@ harena_dolia_creare (
         redde NIHIL;
     }
     memset(d, ZEPHYRUM, magnitudo(*d));
-    c.corpora     = HARENA_DOLIA_CAPSAE + HARENA_DOLIA_MAXIMA;
+    c.corpora     = HARENA_DOLIA_CAPSAE + HARENA_DOLIA_MAXIMA
+        + HARENA_DOLIA_HOSPITES;
     c.formae      = c.corpora;
     c.convexa     = c.corpora;
     c.tactus      = 1024u;
     c.eventus     = CXXVIII;
     mores.tempus  = PUGNA_DT;
     d->mundus     = corpora_creare(piscina, &c, &mores);
-    redde d->mundus && _dolii_solidum(&d->solidum) ? d : NIHIL;
+    redde d->mundus
+        && corpora_articulos_parare(d->mundus, piscina,
+            HARENA_DOLIA_ARTICULI)
+        && _dolii_solidum(&d->solidum) ? d : NIHIL;
+}
+
+CorporaMundus*
+harena_dolia_mundus (
+    HarenaDolia* dolia)
+{
+    redde dolia->mundus;
+}
+
+i32
+harena_dolia_structa (
+    constans HarenaDolia* dolia)
+{
+    redde dolia->structa;
+}
+
+vacuum
+harena_dolia_agitare (
+    HarenaDolia* dolia)
+{
+    dolia->agitata  = VERUM;
+    dolia->mota     = VERUM;
 }
 
 interior CorporaManubrium
@@ -167,6 +196,7 @@ harena_dolia_struere (
         redde FALSUM;
     }
     corpora_vacare(dolia->mundus);
+    dolia->structa++;
     dolia->agitata  = FALSUM;
     dolia->mota     = FALSUM;
     memset(dolia->capsae, ZEPHYRUM, magnitudo(dolia->capsae));

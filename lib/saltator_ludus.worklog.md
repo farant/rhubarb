@@ -40,3 +40,22 @@ checks that. What the engine lacked: project-specs/saltator-impedimenta.md.
 - `serva` compares the file with what was read and refuses if someone
   else changed it.
 - Editing is refused while a recorded run plays, and without -editio.
+
+## 2026-12-29 - game feel pass
+
+Already there: late jump (coyote), early press (buffer), variable height,
+light top, fast fall. Added, each a `saltator.*` setting, 0 = off:
+
+- `venia.anguli`: head clips a corner by < 0.35: the body slips aside.
+- `venia.marginis`: feet miss a ledge by < 0.35: the body steps onto it.
+- `venia.soli`: a press < 0.07 s before landing waits for the ground
+  instead of spending the air jump.
+- `venia.periculi` / `venia.nummi`: spikes smaller, pickups larger than
+  drawn. The spike shrink is capped at half its size.
+- `vectoris.impetus`: a jump keeps 80% of the platform's speed. Speed above
+  one's own is lost slowly in the air (ULTRA_TARDATIO).
+- Camera: leads a fast fall, looks down while down is held on the ground.
+
+`campi/hortus_primus.acta` was searched again (`bin/saltator -viam`). Any
+change here changes the step result, so recorded runs must be remade.
+The route finder plays these same rules: 360 of 360 dungeon levels pass.
