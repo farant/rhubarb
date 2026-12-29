@@ -16,6 +16,7 @@
 #define UNDAE_SPATIUM     0.85f        /* inter lapides undae */
 #define UNDAE_LAPIDES     CLX
 #define UNDAE_VARII       III
+#define UNDAE_LAPSUS      3.0f         /* solum tam infra: hiatus */
 #define MIXTIO            0.12f
 #define SAXI_ALTITUDO     1.35f
 #define HAERET_INITIUM    0.4f         /* post ictum: finis slam */
@@ -76,6 +77,7 @@ structura HarenaGigasPictura {
                     b32  ambulat;
                     b32  paratum;
                     b32  sine_conclavi;
+    constans PugnaTerra* terra;            /* NIHIL: planum in 0 */
                     /* cyclus currens; prior in novum miscetur */
                     s32 cyclus;
                     f32 tempus;
@@ -600,6 +602,7 @@ harena_gigas_picturam_incipere (
     p->prior         = *g;
     p->corpus        = pugna->creaturae[g->index];
     p->corpus_prius  = p->corpus;
+    p->terra         = pugna->terra;
     p->passus        = pugna->passus;
     p->mores         = gigas_mores_ordinarii();
     p->visus         = harena_mores_ordinarii();
@@ -624,33 +627,33 @@ _eventum_ornare (
     {
         casus GIGAS_EVENTUS_SURGIT:
             harena_picturam_spargere(h, HARENA_FRUSTUM_LAPIDIS, e->x,
-                1.2f, e->z, XVIII, 5.0f, 0.25f, 0.9f);
+                e->y + 1.2f, e->z, XVIII, 5.0f, 0.25f, 0.9f);
             harena_picturam_spargere(h, HARENA_FRUSTUM_PULVERIS, e->x,
-                0.0f, e->z, XVI, 4.0f, 0.7f, 0.9f);
+                e->y, e->z, XVI, 4.0f, 0.7f, 0.9f);
             harena_picturam_quatere(h, 0.08f);
             frange;
         casus GIGAS_EVENTUS_RUGIT:
             harena_picturam_spargere(h, HARENA_FRUSTUM_PULVERIS, e->x,
-                0.0f, e->z, XX, 9.0f, 0.6f, 0.7f);
+                e->y, e->z, XX, 9.0f, 0.6f, 0.7f);
             harena_picturam_quatere(h, 0.22f);
             frange;
         casus GIGAS_EVENTUS_PASSUS:
             harena_picturam_spargere(h, HARENA_FRUSTUM_PULVERIS, e->x,
-                0.0f, e->z, VI, 3.0f, 0.45f, 0.5f);
+                e->y, e->z, VI, 3.0f, 0.45f, 0.5f);
             harena_picturam_quatere(h, 0.05f);
             frange;
         casus GIGAS_EVENTUS_FRANGITUR:
             harena_picturam_spargere(h, HARENA_FRUSTUM_LAPIDIS, e->x,
-                0.3f, e->z, XXII, 9.0f, 0.36f, 0.9f);
+                e->y + 0.3f, e->z, XXII, 9.0f, 0.36f, 0.9f);
             harena_picturam_spargere(h, HARENA_FRUSTUM_PULVERIS, e->x,
-                0.0f, e->z, XVI, 6.0f, 0.6f, 0.7f);
+                e->y, e->z, XVI, 6.0f, 0.6f, 0.7f);
             harena_picturam_quatere(h, 0.18f);
             frange;
         casus GIGAS_EVENTUS_QUATIT:
             harena_picturam_spargere(h, HARENA_FRUSTUM_LAPIDIS, e->x,
-                0.2f, e->z, XVIII, 8.0f, 0.3f, 0.8f);
+                e->y + 0.2f, e->z, XVIII, 8.0f, 0.3f, 0.8f);
             harena_picturam_spargere(h, HARENA_FRUSTUM_PULVERIS, e->x,
-                0.0f, e->z, XXII, 8.0f, 0.8f, 0.8f);
+                e->y, e->z, XXII, 8.0f, 0.8f, 0.8f);
             harena_picturam_quatere(h, 0.34f);
             frange;
         casus GIGAS_EVENTUS_UNDA:
@@ -658,24 +661,24 @@ _eventum_ornare (
             frange;
         casus GIGAS_EVENTUS_VERRIT:
             harena_picturam_spargere(h, HARENA_FRUSTUM_PULVERIS, e->x,
-                0.0f, e->z, XIV, 8.0f, 0.55f, 0.5f);
+                e->y, e->z, XIV, 8.0f, 0.55f, 0.5f);
             harena_picturam_quatere(h, 0.1f);
             frange;
         casus GIGAS_EVENTUS_TITUBAT:
             harena_picturam_spargere(h, HARENA_FRUSTUM_LAPIDIS, e->x,
-                m->altitudo * 0.5f, e->z, XVI, 7.0f, 0.3f, 0.8f);
+                e->y + m->altitudo * 0.5f, e->z, XVI, 7.0f, 0.3f, 0.8f);
             harena_picturam_quatere(h, 0.2f);
             frange;
         casus GIGAS_EVENTUS_GENUA:
             harena_picturam_spargere(h, HARENA_FRUSTUM_PULVERIS, e->x,
-                0.0f, e->z, XVI, 6.0f, 0.7f, 0.7f);
+                e->y, e->z, XVI, 6.0f, 0.7f, 0.7f);
             harena_picturam_quatere(h, 0.2f);
             frange;
         casus GIGAS_EVENTUS_CADIT:
             harena_picturam_spargere(h, HARENA_FRUSTUM_LAPIDIS, e->x,
-                0.8f, e->z, XXX, 9.0f, 0.36f, 1.2f);
+                e->y + 0.8f, e->z, XXX, 9.0f, 0.36f, 1.2f);
             harena_picturam_spargere(h, HARENA_FRUSTUM_PULVERIS, e->x,
-                0.0f, e->z, XXX, 9.0f, 1.0f, 1.0f);
+                e->y, e->z, XXX, 9.0f, 1.0f, 1.0f);
             harena_picturam_quatere(h, 0.4f);
             frange;
         ordinarius:
@@ -715,6 +718,7 @@ harena_gigas_picturam_gradui (
     p->corpus_prius  = p->corpus;
     p->nunc          = *g;
     p->corpus        = pugna->creaturae[g->index];
+    p->terra         = pugna->terra;
     p->passus        = pugna->passus;
     p->mores         = *mores;
     p->visus         = *visus;
@@ -900,6 +904,22 @@ _posituram_ponere (
         p->tempus_prius, cyclus, tempus, pondus, p->gigas.matrices);
 }
 
+/* altitudo soli ubi res iacent */
+interior f32
+_solum (
+    constans HarenaGigasPictura* p,
+                            f32  x,
+                            f32  z)
+{
+    f32 y = 0.0f;
+
+    si (p->terra && !p->terra->solum(p->terra->contextus, x, z, &y))
+    {
+        redde p->corpus.y;
+    }
+    redde y;
+}
+
 /* locus signatus: margo, et discus qui crescit donec ictus cadat */
 interior vacuum
 _notam_locare (
@@ -910,11 +930,13 @@ _notam_locare (
                    f32  radius,
                    f32  pars)
 {
+    f32 y = _solum(p, x, z);
+
     _locare(index, p->notae_margo.statua, p->notae_margo.matrices, x,
-        0.035f, z, 0.0f, radius);
+        y + 0.035f, z, 0.0f, radius);
     si (pars > 0.02f)
     {
-        _locare(index, p->nota.statua, p->nota.matrices, x, 0.03f, z,
+        _locare(index, p->nota.statua, p->nota.matrices, x, y + 0.03f, z,
             0.0f, radius * 0.86f * (pars > 1.0f ? 1.0f : pars));
     }
 }
@@ -957,8 +979,6 @@ _undas_locare (
          StatuaLocatae* index,
                    f32  retro)
 {
-    f32 lx = GIGAS_LATITUDO * 0.5f;
-    f32 lz = GIGAS_PROFUNDITAS * 0.5f;
     i32 j;
     i32 k;
 
@@ -980,13 +1000,16 @@ _undas_locare (
             f32 angulus  = (f32)j * 2.0f * PI / (f32)lapides;
             f32 x        = u->x + radius * (f32)sin((f64)angulus);
             f32 z        = u->z + radius * (f32)cos((f64)angulus);
+            f32 y        = _solum(p, x, z);
 
-            si (x < -lx || x > lx || z < -lz || z > lz)
+            /* ultra murum aut in hiatu nihil */
+            si (   !gigas_intra_fines(&p->nunc, x, z) || y < u->y
+                - UNDAE_LAPSUS)
             {
                 perge;
             }
             _locare(index, p->unda[j % UNDAE_VARII].statua,
-                p->unda[j % UNDAE_VARII].matrices, x, 0.0f, z, angulus,
+                p->unda[j % UNDAE_VARII].matrices, x, y, z, angulus,
                 1.0f);
         }
     }
@@ -998,6 +1021,7 @@ _saxum_tentum_locare (
     HarenaGigasPictura* p,
          StatuaLocatae* index,
                    f32  x,
+                   f32  y,
                    f32  z,
                    f32  angulus,
                    f32  scala)
@@ -1020,7 +1044,7 @@ _saxum_tentum_locare (
     m_y  = ((a->e[XIII] + b->e[XIII]) * 0.5f - p->pes) * scala;
     m_z  = (a->e[XIV] + b->e[XIV]) * 0.5f * scala;
     _locare(index, p->saxum.statua, p->saxum.matrices,
-        x + m_x * c + m_z * s, m_y, z - m_x * s + m_z * c, angulus,
+        x + m_x * c + m_z * s, y + m_y, z - m_x * s + m_z * c, angulus,
         p->saxi_scala);
 }
 
@@ -1036,6 +1060,7 @@ _gigantem_locare (
     constans PugnaCreatura* b       = &p->corpus_prius;
            constans Statua* statua  = p->gigas.statua;
     f32 x                           = b->x + (c->x - b->x) * pars;
+    f32 y                           = b->y + (c->y - b->y) * pars;
     f32 z                           = b->z + (c->z - b->z) * pars;
     f32 angulus  = (f32)atan2((f64)(b->ante_x + (c->ante_x - b->ante_x)
         * pars), (f64)(b->ante_z + (c->ante_z - b->ante_z) * pars));
@@ -1062,12 +1087,12 @@ _gigantem_locare (
     {
         statua = p->alba;
     }
-    _locare(index, statua, p->gigas.matrices, x, -p->pes * scala, z,
+    _locare(index, statua, p->gigas.matrices, x, y - p->pes * scala, z,
         angulus, scala);
     si (   g->actus == GIGAS_IACIT && !g->ictum
         && tempus   >= p->tollit)
     {
-        _saxum_tentum_locare(p, index, x, z, angulus, scala);
+        _saxum_tentum_locare(p, index, x, y, z, angulus, scala);
     }
     /* occasio: stellae circa caput */
     si (gigas_apertus(g))
@@ -1078,7 +1103,7 @@ _gigantem_locare (
 
             _locare(index, p->stella.statua, p->stella.matrices,
                 x + c->ante_x * p->mores.altitudo * 0.3f
-                + (f32)sin((f64)a) * 0.8f, p->mores.altitudo
+                + (f32)sin((f64)a) * 0.8f, y + p->mores.altitudo
                 * (g->actus == GIGAS_RESPIRAT ? 1.0f : 0.78f)
                 + 0.1f * (f32)sin((f64)(a * 2.0f)),
                 z + c->ante_z * p->mores.altitudo * 0.3f

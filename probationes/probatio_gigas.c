@@ -154,6 +154,17 @@ _sectio_unda (
     }
     CREDO_AEQUALIS_S32 (a->vita, vita);
 
+    CREDO_GRADUS("ultra muros aulae unda non ferit");
+    _parare(&c, GIGAS_QUASSAT, 0.3f, 10.0f);
+    CREDO_VERUM (gigas_intra_fines(&c.g, a->x, a->z));
+    gigas_fines_ponere(&c.g, a->x - 40.0f, a->x + 40.0f, a->z - 40.0f,
+        a->z - 0.5f);
+    CREDO_FALSUM (gigas_intra_fines(&c.g, a->x, a->z));
+    CREDO_VERUM (gigas_intra_fines(&c.g, a->x, a->z - 1.0f));
+    CREDO_AEQUALIS_I32 (_gradus(&c, FALSUM, 130, GIGAS_EVENTUS_UNDA),
+        I);
+    CREDO_AEQUALIS_S32 (a->vita, vita);
+
     CREDO_GRADUS("pugni ipsi proximum feriunt");
     _parare(&c, GIGAS_QUASSAT, 0.3f, 3.2f);
     CREDO_AEQUALIS_I32 (_gradus(&c, FALSUM, 20, GIGAS_EVENTUS_QUATIT),
