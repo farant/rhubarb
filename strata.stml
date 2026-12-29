@@ -115,6 +115,11 @@
              descriptio="certamen in plano: ictus, fuga, impressio, creaturae, undae; sine pictura"
              moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_solum
                      gigas gigas_mores"/>
+    <familia titulus="merces" utitur="pugna"
+             descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
+             moduli="peculium praeda asseclae"/>
+    <familia titulus="pedisequi" moduli="pedisequi"
+             descriptio="bestiolae ducem laxe sequuntur; terram vocans curat"/>
     <familia titulus="nidi" moduli="nidi"
              descriptio="ubi hostes mundi domi sint, ex semine"/>
     <familia titulus="plastica"
@@ -145,7 +150,7 @@
                      corpora_solutor_interna corpora_tactus
                      corpora_tactus_interna corpora_vector_interna"/>
     <familia titulus="fixus" moduli="fixus"/>
-    <familia titulus="hypogeum" moduli="hypogeum hypogeum_constitutio hypogeum_partes"
+    <familia titulus="hypogeum" moduli="hypogeum hypogeum_castra hypogeum_constitutio hypogeum_partes"
              descriptio="consilium soli subterranei: cubicula, porta, clavis, incolae"/>
     <familia titulus="partes_hypogei"
              descriptio="partes modulares loci subterranei: muri, sola, suggestus, res; themata caverna et cella"
@@ -171,7 +176,12 @@
              plagulae="tools/saltator.c"/>
     <familia titulus="harena"
              descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
-             moduli="explosio harena_acta harena_conclave harena_fenestra harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura harena_mores
+             moduli="explosio harena_acta harena_carrus harena_carrus_campus
+                     harena_carrus_pictura harena_conclave harena_descensus
+                     harena_descensus_pictura harena_fenestra
+                     harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura
+                     harena_lateris_formae
+                     harena_merces harena_merces_pictura harena_merces_scriptura harena_mores
                      harena_personae harena_pictura harena_saltus harena_saltus_campus
                      harena_saltus_pictura harena_scriptura harena_sedes harena_sonus"
              plagulae="tools/harena.c"/>

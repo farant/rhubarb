@@ -1,0 +1,25 @@
+<interrogationes unitas="harena_carrus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I play a dungeon floor in a minecart?
+    <responsum symbolum="harena_carrus_incipere" via="lib/harena_carrus.c">Start with harena_carrus_incipere, then call
+      harena_carrus_gradi once per step instead of pugna_gradi. The cart
+      rolls by itself; only the jump button counts. When
+      harena_carrus_peractum is true, go on to the next floor.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>which side-scrolling floors are minecart floors?
+    <responsum symbolum="harena_carrus_solum_est" via="lib/harena_carrus.c">Every harena.carrus.per-th of the side-scrolling
+      floors, so 2 gives floors 5, 11 and 17. Zero means none.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>what happens when a minecart falls or hits a rock?
+    <responsum symbolum="harena_carrus_gradi" via="lib/harena_carrus.c">Both cost one heart. After a fall the cart comes back
+      at the last lantern, or beside the partner who is still rolling.
+      After a rock it rolls on and is safe for a moment. A player without
+      hearts comes back with two at the next lantern the partner
+      reaches. When nobody is left, call harena_carrus_resurgere.</responsum>
+  </interrogatio>
+</interrogationes>

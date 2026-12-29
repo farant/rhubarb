@@ -2,6 +2,7 @@
 
 #include "harena_scriptura.h"
 #include "chorda.h"
+#include "harena_merces_scriptura.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -72,7 +73,8 @@ _cor_pingere (
 interior vacuum
 _chartam_pingere (
     HarenaScriptura* s,
-    constans HarenaHypogeum* h)
+    constans HarenaHypogeum* h,
+    s32 castra)
 {
                         i32 origo_x = LATITUDO - XLVIII;
                         i32 origo_y = ALTITUDO - XXXVI;
@@ -105,6 +107,10 @@ _chartam_pingere (
             || (k == h->solum.saltus && !h->merces)))
         {
             color = RGB(CC, CXL, LX);
+        }
+        si (!hic && k == castra)
+        {
+            color = RGB(CCXXX, CX, XC);
         }
         per (y = ZEPHYRUM; y < VIII; y++)
         {
@@ -202,6 +208,10 @@ harena_scriptura_gigas (
                    : RGB(CCX, LXX, LX);
                i32 k;
 
+    si (g->actus == GIGAS_DORMIT)
+    {
+        s->vita_visa = g->vita;      /* cum evigilat, inde sequitur */
+    }
     si (s->vita_visa > g->vita && p->passus % II)
     {
         s->vita_visa -= (s->vita_visa - g->vita) / XX + I;
@@ -277,11 +287,69 @@ harena_scriptura_saltus (
 }
 
 vacuum
+harena_scriptura_carrus (
+               HarenaScriptura* s,
+         constans HarenaCarrus* carrus,
+                constans Pugna* p,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium,
+                           i32  adventus)
+{
+          i32 color = RGB(CCLV, CCXX, CXX);
+    character textus[C];
+
+    sprintf(textus, "Floor %d", carrus->profunditas);
+    tabula_pixelorum_pingere_chordam(s->tabula,
+        LATITUDO - VI - (i32)strlen(textus) * VI, VI,
+        chorda_ex_literis(textus, s->piscina), RGB(CCL, CCL, CCXL));
+    si (merces && mercium)
+    {
+        harena_merces_scribere(merces, mercium, p, s->tabula,
+            s->piscina, FALSUM);
+    }
+    si (s->tacet || s->pausa || p->exitus != PUGNA_PUGNATUR)
+    {
+        redde;
+    }
+    si (   p->athletarum > I && (p->athletae[ZEPHYRUM].actus
+        == PUGNA_IACET || p->athletae[I].actus == PUGNA_IACET))
+    {
+        harena_scriptura_linea(s, L, VERUM, RGB(CCXL, C, C),
+            "Your friend comes back at the next lantern");
+    }
+    alioquin si (adventus < MONITI_GRADUS)
+    {
+        harena_scriptura_linea(s, CL, VERUM, color,
+            "Jump the gaps and the rocks");
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "Hold the button to jump higher");
+    }
+}
+
+i32
+harena_scripturae_vis_carri (
+    constans HarenaCarrus* carrus,
+                      i32  adventus)
+{
+    i32 vis;
+
+    si (carrus->finis > ZEPHYRUM)
+    {
+        vis = carrus->finis * CCLV / (HARENA_CARRUS_FINIS + I);
+        redde vis > CCLV ? CCLV : vis;
+    }
+    redde adventus < ADVENTUS_GRADUS
+        ? CCLV - adventus * CCLV / ADVENTUS_GRADUS : ZEPHYRUM;
+}
+
+vacuum
 harena_scriptura_hypogeum (
             HarenaScriptura* s,
     constans HarenaHypogeum* h,
              constans Pugna* p,
-        constans GigasMores* gigantis)
+        constans GigasMores* gigantis,
+    constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium)
 {
                         i32 albus  = RGB(CCL, CCL, CCXL);
                   character textus[C];
@@ -303,9 +371,21 @@ harena_scriptura_hypogeum (
             chorda_ex_literis(textus, s->piscina),
             RGB(CXC, CCXL, CC));
     }
+    si (merces)
+    {
+        harena_merces_scribere(merces, mercium, p, s->tabula,
+            s->piscina, !s->tacet && !s->pausa
+                && p->exitus == PUGNA_PUGNATUR);
+        si (s->pausa && !s->tacet)
+        {
+            harena_merces_res_scribere(merces, s->tabula, s->piscina,
+                CXXVI);
+        }
+    }
     si (!s->tacet)
     {
-        _chartam_pingere(s, h);
+        _chartam_pingere(s, h, merces ? merces->cubiculum
+            : HYPOGEUM_ABEST);
     }
     si (   s->tacet || s->pausa
         || p->exitus != PUGNA_PUGNATUR)

@@ -26,6 +26,8 @@ nomen structura {
     s32 saltus_per;          /* hypogeum: ex solis tot unum a latere
                               * luditur (harena_saltus_solum_est);
                               * ZEPHYRUM: numquam */
+    s32 carrus_per;          /* ex his tot unum in carro fossorio
+                              * (harena_carrus_solum_est) */
 } HarenaMores;
 
 HarenaMores

@@ -10,7 +10,8 @@
  *   s.tacet = tabella patet; s.pausa = ludus stat;
  *   harena_scriptura_tenebrae(&s, vis);
  *   harena_scriptura_vita(&s, ZEPHYRUM, vita, plena, VI);
- *   harena_scriptura_hypogeum(&s, &hypogeum, &pugna, &gigantis);
+ *   harena_scriptura_hypogeum(&s, &hypogeum, &pugna, &gigantis,
+ *       &merces, &mercium);
  */
 #ifndef HARENA_SCRIPTURA_H
 #define HARENA_SCRIPTURA_H
@@ -20,7 +21,9 @@
 #include "latina.h"
 #include "gigas.h"
 #include "gigas_mores.h"
+#include "harena_carrus.h"
 #include "harena_hypogeum.h"
+#include "harena_merces.h"
 #include "harena_saltus.h"
 #include "piscina.h"
 #include "pugna.h"
@@ -57,13 +60,16 @@ harena_scriptura_vita (
                 s32  plena,
                 i32  y);
 
-/* solum, clavis, amuleta, charta, gigas, monita */
+/* solum, clavis, amuleta, glandes, charta, gigas, monita. @merces
+ * NIHIL licet */
 vacuum
 harena_scriptura_hypogeum (
-            HarenaScriptura* s,
-    constans HarenaHypogeum* h,
-             constans Pugna* p,
-        constans GigasMores* gigantis);
+               HarenaScriptura* s,
+       constans HarenaHypogeum* h,
+                constans Pugna* p,
+           constans GigasMores* gigantis,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium);
 
 /* solum a latere. @adventus: gradus ex quo lusores advenerunt */
 vacuum
@@ -71,6 +77,22 @@ harena_scriptura_saltus (
           HarenaScriptura* s,
     constans HarenaSaltus* saltus,
            constans Pugna* p,
+                      i32  adventus);
+
+/* solum in carro; @merces NIHIL licet */
+vacuum
+harena_scriptura_carrus (
+               HarenaScriptura* s,
+         constans HarenaCarrus* carrus,
+                constans Pugna* p,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium,
+                           i32  adventus);
+
+/* tenebrae soli in carro: ut harena_scripturae_vis */
+i32
+harena_scripturae_vis_carri (
+    constans HarenaCarrus* carrus,
                       i32  adventus);
 
 /* vita gigantis in imo */

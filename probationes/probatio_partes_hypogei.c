@@ -51,6 +51,7 @@ _sectio_genera (
         i32  k;
 
     (vacuum)contextus;
+
     per (t = ZEPHYRUM; t < (i32)PARTES_THEMATA; t++)
     {
         per (g = ZEPHYRUM; g < (i32)PARTES_GENERA; g++)
@@ -91,6 +92,7 @@ _sectio_mensurae (
         i32  k;
 
     (vacuum)contextus;
+
     per (t = ZEPHYRUM; t < (i32)PARTES_THEMATA; t++)
     {
         per (k = ZEPHYRUM; k < IV; k++)
@@ -140,6 +142,7 @@ _sectio_capsae (
     PartisCapsa c[PARTES_CAPSAE_MAXIMAE];
 
     (vacuum)contextus;
+
     f.longitudo = XXIV;
     CREDO_AEQUALIS_I32(partes_hypogei_capsas(&f, c, II), I);
     CREDO_F64_PROXIMUS((f64)c[ZEPHYRUM].dimidium_x, 3.0, 0.001);
@@ -171,6 +174,7 @@ _sectio_pravae (
     PartisForma f       = partes_hypogei_forma(PARS_SUGGESTUS);
 
     (vacuum)contextus;
+
     CREDO_FALSUM(partes_hypogei_valet(NIHIL));
     f.longitudo = III;
     CREDO_NIHIL(partes_hypogei_struere(piscina, PARTES_CAVERNA, &f));
@@ -195,6 +199,7 @@ _sectio_hypogeum (
     s32 semen;
 
     (vacuum)contextus;
+
     /* quas mensuras hypogeum poscit, eas partes ferunt: aliter pars
      * corpus haberet et non videretur */
     per (semen = ZEPHYRUM; semen < XL; semen++)

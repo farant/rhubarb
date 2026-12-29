@@ -168,6 +168,8 @@ nomen structura {
                 f32 dolii_radius; /* pictori: quo vis perveniat */
                 i32 alia_per;     /* vocans ponit; 0: numquam */
                 s32 alia_prima;   /* vocans ponit; ab hoc solo */
+                s32 castra;       /* vocans ponit: quot sola ex C
+                                   * mercatorem habeant; 0: nullum */
                 b32 exspectat;    /* solum aliud a vocante agitur */
                 /* vocans ponit post incipere; NIHIL: arena incolas
                  * solitos habet */
@@ -240,6 +242,16 @@ harena_hypogeum_ex_viatico (
         constans PugnaMores* mores,
      constans HypogeumMores* incolarum,
     constans HarenaViaticum* viaticum);
+
+/* mercatores ex hoc solo inclusive: solum idem iterum struitur, quia
+ * harena_hypogeum_incipere sine eis struit. @centesimae: vide 'castra' */
+b32
+harena_hypogeum_castra_sinere (
+            HarenaHypogeum* h,
+                     Pugna* pugna,
+       constans PugnaMores* mores,
+    constans HypogeumMores* incolarum,
+                       s32  centesimae);
 
 /* post casum: solum idem, incolae novi, vita plena */
 b32
