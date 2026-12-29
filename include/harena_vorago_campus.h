@@ -39,6 +39,10 @@
 #define HARENA_CAMERAE_FORAMEN_X  0.0f
 #define HARENA_CAMERAE_FORAMEN_Z  2.6f
 
+/* rudera ante portam scalarum, unitatibus aulae (harena_vorago_aula.h) */
+#define HARENA_RUDERUM_X        (-18.0f)
+#define HARENA_RUDERUM_Z        (-1.3f)
+
 nomen enumeratio {
     /* in mensa */
     HARENA_RES_NUMMUS = ZEPHYRUM,
@@ -63,6 +67,11 @@ nomen enumeratio {
     HARENA_RES_ARCA,
     HARENA_RES_PLUTEUS,
     HARENA_RES_MENSA,
+    /* in aula gigantis */
+    HARENA_RES_COLUMNA,           /* fracta */
+    HARENA_RES_CRYSTALLUS,
+    HARENA_RES_SAXUM,             /* a gigante iactum */
+    HARENA_RES_RUDERA,            /* portam scalarum obstruunt */
     HARENA_RES_FORMAE,            /* hucusque formam habent */
     /* creaturae pugnae: locus solus */
     HARENA_RES_LIMAX = HARENA_RES_FORMAE,
@@ -134,6 +143,13 @@ harena_vorago_mensam_instruere (
 /* res et creaturae in camera, mensa inclusa (semper prima) */
 i32
 harena_vorago_cameram_instruere (
+    HarenaRes* res,
+          i64  semen);
+
+/* res et creaturae in cellis duabus circa cameram: aula gigantis,
+ * scalae. Rudera semper prima */
+i32
+harena_vorago_aulam_instruere (
     HarenaRes* res,
           i64  semen);
 

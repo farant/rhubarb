@@ -45,7 +45,8 @@ _gradus (
 {
     r->v[ZEPHYRUM] = harena_vorago_automaton(&r->vorago, &r->pugna,
         ZEPHYRUM);
-    harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, r->v);
+    harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, NIHIL,
+        r->v);
 }
 
 /* donec phasis @phasis incipiat */
@@ -83,6 +84,9 @@ _sectio_dispositio (
         CREDO_VERUM(camerae >= XXX);
         CREDO_AEQUALIS_I32((i32)res[ZEPHYRUM].genus,
             (i32)HARENA_RES_MENSA);
+        CREDO_VERUM(harena_vorago_aulam_instruere(res, (i64)k) >= XXX);
+        CREDO_AEQUALIS_I32((i32)res[ZEPHYRUM].genus,
+            (i32)HARENA_RES_RUDERA);
     }
 }
 
@@ -116,7 +120,9 @@ _sectio_omnia_devorantur (
             devorati  += r->vorago.devorati;
         }
         CREDO_VERUM(harena_vorago_peractum(&r->vorago));
-        CREDO_AEQUALIS_I32(devorati, tota);
+        CREDO_VERUM(devorati > tota);
+        CREDO_VERUM(r->vorago.aula.gigas_devoratus);
+        CREDO_VERUM(harena_aula_peracta(&r->vorago.aula));
         CREDO_AEQUALIS_I32(nummi, in_mensa);
         per (j = ZEPHYRUM; j < PUGNA_CREATURAE; j++)
         {
@@ -136,7 +142,7 @@ _sectio_idem (
     Res* b = _parare(c, VII, I);
     i32  k;
 
-    per (k = ZEPHYRUM; k < MMM; k++)
+    per (k = ZEPHYRUM; k < 4400u; k++)
     {
         _gradus(a);
         _gradus(b);
@@ -168,7 +174,8 @@ _sectio_fines (
     {
         r->v[ZEPHYRUM].x = VIAE[k / CCC][ZEPHYRUM];
         r->v[ZEPHYRUM].z = VIAE[k / CCC][I];
-        harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, r->v);
+        harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, NIHIL,
+        r->v);
         CREDO_VERUM(harena_vorago_foramen(&r->vorago, &locus, &radius));
         CREDO_VERUM(fabs((f64)(locus.x - HARENA_MENSAE_X))
             + (f64)radius <= (f64)HARENA_MENSAE_LONGA + 1.0e-4);
@@ -201,7 +208,8 @@ _sectio_transitus (
     dum (r->vorago.phasis == HARENA_VORAGO_TRANSITUS)
     {
         r->v[ZEPHYRUM].x = 1.0f;       /* non oboedit */
-        harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, r->v);
+        harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, NIHIL,
+        r->v);
         clausum = clausum || !harena_vorago_foramen(&r->vorago, &locus,
             &radius);
     }
@@ -212,7 +220,85 @@ _sectio_transitus (
     harena_vorago_dimittere(&r->vorago);
 }
 
-/* duo unum foramen ducunt; contrarii se tollunt */
+/* gigas saxa in foramen quietum iacit; crescit, sed rudera non capit
+ * dum gigas stat */
+interior vacuum
+_sectio_aula (
+    CredoContextus* c)
+{
+                Res* r = _parare(c, II, I);
+     constans Fauces* f = &r->vorago.aula.scaena.fauces;
+                f32  prior;
+                i32  k;
+                i32  j;
+                i32  saxa = ZEPHYRUM;
+
+    CREDO_VERUM(HARENA_AULAE_LIMES
+        < harena_res_latitudo(HARENA_RES_RUDERA));
+    CREDO_VERUM(harena_res_latitudo(HARENA_RES_RUDERA)
+        < HARENA_AULAE_ULTIMUS);
+    CREDO_VERUM(_usque_ad(r, HARENA_VORAGO_AULA) < GRADUS_MAXIMI);
+    CREDO_VERUM(r->vorago.aula.gigas.adest);
+    prior = f->radius;
+    memset(r->v, ZEPHYRUM, magnitudo(r->v));
+    per (k = ZEPHYRUM; k < MMM && !r->vorago.aula.gigas_cadit; k++)
+    {
+        r->v[ZEPHYRUM].x = f->x < 15.0f ? 1.0f : 0.0f;
+        r->v[ZEPHYRUM].z = f->z > 0.1f ? -1.0f : f->z < -0.1f ? 1.0f
+            : 0.0f;
+        harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, NIHIL,
+            r->v);
+        CREDO_VERUM(f->radius <= HARENA_AULAE_LIMES + 1.0e-3f);
+        CREDO_FALSUM(harena_aula_peracta(&r->vorago.aula));
+        CREDO_VERUM(r->pugna.athletae[ZEPHYRUM].vita == II);
+    }
+    per (j = ZEPHYRUM; j < r->vorago.aula.scaena.numerus; j++)
+    {
+        saxa += r->vorago.aula.scaena.res[j].genus == HARENA_RES_SAXUM
+            ? I : ZEPHYRUM;
+    }
+    CREDO_VERUM(saxa > ZEPHYRUM);
+    CREDO_VERUM(f->radius > prior + 0.3f);
+    harena_vorago_dimittere(&r->vorago);
+}
+
+/* denique lusor ipse ambulat et per scalas descendit */
+interior vacuum
+_sectio_scalae (
+    CredoContextus* c)
+{
+    Res* r = _parare(c, IV, I);
+    f32  z;
+    i32  k;
+
+    CREDO_FALSUM(harena_vorago_persona(&r->vorago));
+    CREDO_VERUM(_usque_ad(r, HARENA_VORAGO_SCALAE) < GRADUS_MAXIMI);
+    CREDO_VERUM(harena_vorago_persona(&r->vorago));
+    CREDO_FALSUM(r->pugna.athletae[ZEPHYRUM].alienus);
+    CREDO_VERUM(r->pugna.athletae[ZEPHYRUM].y > -0.5f);
+    z = r->pugna.athletae[ZEPHYRUM].z;
+    memset(r->v, ZEPHYRUM, magnitudo(r->v));
+    r->v[ZEPHYRUM].z = 1.0f;           /* a scalis: nihil fit */
+    per (k = ZEPHYRUM; k < CC; k++)
+    {
+        harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, NIHIL,
+            r->v);
+    }
+    CREDO_VERUM(r->pugna.athletae[ZEPHYRUM].z > z);
+    CREDO_FALSUM(harena_vorago_peractum(&r->vorago));
+    per (k = ZEPHYRUM; k < M && !harena_vorago_peractum(&r->vorago);
+        k++)
+    {
+        _gradus(r);
+    }
+    CREDO_VERUM(harena_vorago_peractum(&r->vorago));
+    CREDO_VERUM(r->pugna.athletae[ZEPHYRUM].y < -0.5f);
+    CREDO_AEQUALIS_I32((i32)r->pugna.athletae[ZEPHYRUM].vita, II);
+    harena_vorago_dimittere(&r->vorago);
+}
+
+/* duo unum foramen ducunt;
+ contrarii se tollunt */
 interior vacuum
 _sectio_duo (
     CredoContextus* c)
@@ -229,21 +315,24 @@ _sectio_duo (
     CREDO_VERUM(r->pugna.athletae[I].vita == r->mores.vita);
     per (k = ZEPHYRUM; k < XXX; k++)
     {
-        harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, r->v);
+        harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, NIHIL,
+        r->v);
     }
     (vacuum)harena_vorago_foramen(&r->vorago, &prior, &radius);
     r->v[ZEPHYRUM].x  = 1.0f;
     r->v[I].x         = -1.0f;
     per (k = ZEPHYRUM; k < XXX; k++)
     {
-        harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, r->v);
+        harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, NIHIL,
+        r->v);
     }
     (vacuum)harena_vorago_foramen(&r->vorago, &locus, &radius);
     CREDO_VERUM(fabs((f64)(locus.x - prior.x)) < 1.0e-4);
     r->v[ZEPHYRUM].x  = 0.0f;
     per (k = ZEPHYRUM; k < XXX; k++)
     {
-        harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, r->v);
+        harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, NIHIL,
+        r->v);
     }
     (vacuum)harena_vorago_foramen(&r->vorago, &locus, &radius);
     CREDO_VERUM(locus.x < prior.x - 0.1f);
@@ -285,6 +374,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "idem", _sectio_idem, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fines", _sectio_fines, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "aula", _sectio_aula, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "scalae", _sectio_scalae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "duo", _sectio_duo, NIHIL, NIHIL, NIHIL, NIHIL },
     { "frequentia", _sectio_frequentia, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

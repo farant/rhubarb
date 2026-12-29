@@ -39,7 +39,7 @@
  * statim a tali solo incipit (cum -solum N: profunditate N).
  * -carrus: item, sed in carro fossorio (lib/harena_carrus.c).
  * -vorago: item, sed lusor foramen est quod mensam, deinde cameram
- * devorat (lib/harena_vorago.c; numerus harena.vorago.per).
+ * et aulam gigantis devorat (lib/harena_vorago.c; numerus harena.vorago.per).
  *
  * -gigas: hostis unus ingens in conclavi suo (lib/gigas.c, pictura in
  * harena_gigas_pictura): saxa vita, undas transsili, fessum feri.
@@ -1122,10 +1122,15 @@ _respondere_statum (
         constans HarenaVorago* v = cursus->descensus.vorago;
 
         sprintf(responsum + strlen(responsum) - I, " vorago %d"
-            " phasis %u mensa %u camera %u radius %.2f\n",
+            " phasis %u mensa %u camera %u aula %u gigas %u"
+            " radius %.2f\n",
             v->profunditas, (i32)v->phasis, v->mensa.reliquae,
-            v->camera.reliquae, (f64)(v->phasis == HARENA_VORAGO_MENSA
-            ? v->mensa.fauces.radius : v->camera.fauces.radius));
+            v->camera.reliquae, v->aula.scaena.reliquae,
+            (i32)(v->aula.gigas.adest != FALSUM),
+            (f64)(v->phasis == HARENA_VORAGO_MENSA
+            ? v->mensa.fauces.radius
+            : v->phasis < HARENA_VORAGO_RECESSUS
+            ? v->camera.fauces.radius : v->aula.scaena.fauces.radius));
     }
     si (cursus->descensus.in_carro)
     {
@@ -2334,6 +2339,8 @@ _ludere (
     }
     si (o->fixus)
     {
+        (vacuum)harena_sonum_aperire(&cursus->sonus, cursus->piscina,
+            o->res, 0.0f);            /* tacet, sed vocari potest */
         _ansa_fixa(cursus, o);
     }
     alioquin

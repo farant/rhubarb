@@ -13,6 +13,7 @@
 #define VARII           III       /* colores eiusdem rei */
 #define LATERA          XVI
 #define DEMISSIO        1.2f      /* murus anterior: ne quid tegat */
+#define PORTAE_ALTAE    3.6f      /* quantum demergantur */
 #define PLICAE          0.09f     /* lintei */
 #define SEQUELA         4.0f      /* oculus foramen sequitur */
 #define ULTIMUM_VISUM   (-9.0f)   /* radii infra: tenebrae */
@@ -28,9 +29,12 @@ nomen structura {
     f32 sequela;                  /* pars viae foraminis */
 } Conspectus;
 
-hic_manens constans Conspectus CONSPECTUS[II] = {
+/* mensa, camera, aula, conclave scalarum */
+hic_manens constans Conspectus CONSPECTUS[IV] = {
     { HARENA_MENSAE_ALTA, HARENA_MENSAE_Z + 0.1f, 3.9f, 50.0f, 0.25f },
-    { 0.0f, 0.3f, 11.4f, 55.0f, 0.07f }
+    { 0.0f, 0.3f, 11.4f, 55.0f, 0.07f },
+    { 0.0f, -0.5f, 17.5f, 56.0f, 0.8f },
+    { 0.4f, -0.6f, 9.0f, 48.0f, 0.0f }
 };
 
 hic_manens constans FaucesStratum LAPIS[] = {
@@ -47,13 +51,114 @@ hic_manens constans FaucesStratum LINTEUM[] = {
     { 3.8f, 3.0f, 2.0f, 4.0f }, { 8.0f, 0.0f, 0.0f, 0.0f }
 };
 
-/* status quem oculus vidit */
+/* MURI. @scaena: quando ponatur; @quartae: longitudo */
+nomen enumeratio {
+    LOCUS_CAMERAE = ZEPHYRUM,
+    LOCUS_AULAE,
+    LOCUS_PORTAE,                 /* in aula; cum recedimus demergitur */
+    LOCUS_CONCLAVIS,
+    LOCUS_OMNIS                   /* camera et aula */
+} Locus;
+
 nomen structura {
-          CorporaSitus situs[II][HARENA_VORAGO_RES];
-                   b32 adest[II][HARENA_VORAGO_RES];
+    Locus locus;
+      i32 quartae;                /* ZEPHYRUM: angulus */
+      f32 x;
+      f32 z;
+      s32 versus;                 /* quartae gyri: 0 +z, 1 +x, 2 -z */
+      b32 demissus;
+} Murus;
+
+#define MURI_QUANTI  40u
+
+hic_manens constans Murus MURI[MURI_QUANTI] = {
+    { LOCUS_OMNIS, LXXII, 0.0f, -6.5f, ZEPHYRUM, FALSUM },
+    { LOCUS_OMNIS, LXXII, 0.0f, 6.5f, II, VERUM },
+    { LOCUS_OMNIS, ZEPHYRUM, -9.5f, -6.5f, ZEPHYRUM, FALSUM },
+    { LOCUS_OMNIS, ZEPHYRUM, 9.5f, -6.5f, ZEPHYRUM, FALSUM },
+    { LOCUS_OMNIS, ZEPHYRUM, -9.5f, 6.5f, ZEPHYRUM, FALSUM },
+    { LOCUS_OMNIS, ZEPHYRUM, 9.5f, 6.5f, ZEPHYRUM, FALSUM },
+    { LOCUS_OMNIS, XIV, -9.5f, -4.25f, I, FALSUM },
+    { LOCUS_OMNIS, XIV, -9.5f, 4.25f, I, FALSUM },
+    { LOCUS_OMNIS, XIV, 9.5f, -4.25f, -I, FALSUM },
+    { LOCUS_OMNIS, XIV, 9.5f, 4.25f, -I, FALSUM },
+    { LOCUS_CAMERAE, XX, -9.5f, 0.0f, I, FALSUM },
+    { LOCUS_CAMERAE, XX, 9.5f, 0.0f, -I, FALSUM },
+    { LOCUS_PORTAE, XX, -9.5f, 0.0f, I, FALSUM },
+    { LOCUS_PORTAE, XX, 9.5f, 0.0f, -I, FALSUM },
+    /* postes portarum */
+    { LOCUS_AULAE, ZEPHYRUM, -9.5f, -2.6f, ZEPHYRUM, FALSUM },
+    { LOCUS_AULAE, ZEPHYRUM, -9.5f, 2.6f, ZEPHYRUM, FALSUM },
+    { LOCUS_AULAE, ZEPHYRUM, 9.5f, -2.6f, ZEPHYRUM, FALSUM },
+    { LOCUS_AULAE, ZEPHYRUM, 9.5f, 2.6f, ZEPHYRUM, FALSUM },
+    /* aula gigantis */
+    { LOCUS_AULAE, LXXXVIII, 21.0f, -9.5f, ZEPHYRUM, FALSUM },
+    { LOCUS_AULAE, LXXXVIII, 21.0f, 7.5f, II, VERUM },
+    { LOCUS_AULAE, LXIV, 32.5f, -1.0f, -I, FALSUM },
+    { LOCUS_AULAE, XII, 9.5f, -7.5f, I, FALSUM },
+    { LOCUS_AULAE, IV, 9.5f, 6.5f, I, FALSUM },
+    { LOCUS_AULAE, ZEPHYRUM, 9.5f, -9.5f, ZEPHYRUM, FALSUM },
+    { LOCUS_AULAE, ZEPHYRUM, 32.5f, -9.5f, ZEPHYRUM, FALSUM },
+    { LOCUS_AULAE, ZEPHYRUM, 9.5f, 7.5f, ZEPHYRUM, FALSUM },
+    { LOCUS_AULAE, ZEPHYRUM, 32.5f, 7.5f, ZEPHYRUM, FALSUM },
+    /* cella scalarum */
+    { LOCUS_AULAE, LXIV, -18.0f, -6.5f, ZEPHYRUM, FALSUM },
+    { LOCUS_AULAE, LXIV, -18.0f, 6.5f, II, VERUM },
+    { LOCUS_AULAE, XLVIII, -26.5f, 0.0f, I, FALSUM },
+    { LOCUS_AULAE, ZEPHYRUM, -26.5f, -6.5f, ZEPHYRUM, FALSUM },
+    { LOCUS_AULAE, ZEPHYRUM, -26.5f, 6.5f, ZEPHYRUM, FALSUM },
+    /* conclave ultimum */
+    { LOCUS_CONCLAVIS, XL, 0.0f, -4.5f, ZEPHYRUM, FALSUM },
+    { LOCUS_CONCLAVIS, XL, 0.0f, 4.5f, II, VERUM },
+    { LOCUS_CONCLAVIS, XXXII, -5.5f, 0.0f, I, FALSUM },
+    { LOCUS_CONCLAVIS, XXXII, 5.5f, 0.0f, -I, FALSUM },
+    { LOCUS_CONCLAVIS, ZEPHYRUM, -5.5f, -4.5f, ZEPHYRUM, FALSUM },
+    { LOCUS_CONCLAVIS, ZEPHYRUM, 5.5f, -4.5f, ZEPHYRUM, FALSUM },
+    { LOCUS_CONCLAVIS, ZEPHYRUM, -5.5f, 4.5f, ZEPHYRUM, FALSUM },
+    { LOCUS_CONCLAVIS, ZEPHYRUM, 5.5f, 4.5f, ZEPHYRUM, FALSUM }
+};
+
+/* SOLA perforabilia, quartis; medium in (x, z) */
+nomen structura {
+    Locus locus;
+      i32 longitudo;
+      i32 latitudo;
+      f32 x;
+      f32 z;
+} Solum;
+
+#define SOLA_QUANTA  X
+
+hic_manens constans Solum SOLA[SOLA_QUANTA] = {
+    { LOCUS_OMNIS, LXXII, XLVIII, 0.0f, 0.0f },
+    { LOCUS_AULAE, LXXXVIII, LXIV, 21.0f, -1.0f },
+    { LOCUS_AULAE, IV, XX, -9.5f, 0.0f },
+    { LOCUS_AULAE, IV, XX, 9.5f, 0.0f },
+    /* circa scalas: laeva, dextra, ante */
+    { LOCUS_AULAE, XXVII, XLVIII, -22.625f, 0.0f },
+    { LOCUS_AULAE, XXVII, XLVIII, -13.375f, 0.0f },
+    { LOCUS_AULAE, X, XXXVIII, -18.0f, 1.25f },
+    { LOCUS_CONCLAVIS, XV, XXXII, -3.125f, 0.0f },
+    { LOCUS_CONCLAVIS, XV, XXXII, 3.125f, 0.0f },
+    { LOCUS_CONCLAVIS, X, XXII, 0.0f, 1.25f }
+};
+
+/* tenebrae extra muros: capsae x, z, longitudo, latitudo */
+hic_manens constans f32 TENEBRAE_AULAE[VI][IV] = {
+    { 3.0f, -30.0f, 140.0f, 40.0f }, { 3.0f, 28.0f, 140.0f, 40.0f },
+    { -47.0f, 0.0f, 40.0f, 60.0f }, { 53.0f, 0.0f, 40.0f, 60.0f },
+    { -9.0f, -8.5f, 36.0f, 3.0f }, { -9.0f, 7.5f, 36.0f, 1.0f }
+};
+
+/* status quem oculus vidit */
+
+nomen structura {
+          CorporaSitus situs[III][HARENA_VORAGO_RES];
+                   b32 adest[III][HARENA_VORAGO_RES];
     StereometriaVector foramen;
                    f32 radius;
-                   f32 recessus;       /* 0 mensa .. 1 camera */
+                   f32 recessus;       /* 0 mensa, 1 camera, 2 aula */
+                   b32 conclave;       /* scalae: oculus transilit */
                    f32 oculus_x;
                    f32 oculus_z;
 } Visus;
@@ -62,12 +167,11 @@ structura HarenaVoragoPictura {
                   Piscina* piscina;
               HarenaForma  res[HARENA_RES_FORMAE][VARII];
               HarenaForma  mensa_aperta;    /* cum foramen in ea est */
-              HarenaForma  solum;
-              HarenaForma  murus_longus;
-              HarenaForma  murus_latus;
-              HarenaForma  angulus;
-              HarenaForma  tenebrae;
-              HarenaForma  lucernae;
+              HarenaForma  sola[SOLA_QUANTA];
+              HarenaForma  muri[MURI_QUANTI]; /* communes: vide _muros */
+              HarenaForma  scalae;
+              HarenaForma  tenebrae[III];     /* camerae, aulae, conclavis */
+              HarenaForma  lucerna;
               HarenaForma  putei[II];
     constans HarenaVorago* v;
                     Visus  prior;
@@ -662,6 +766,122 @@ _pluteum_fingere (
 
 
 /* ==================================================
+ * Res in aula
+ * ================================================== */
+
+interior PartesColor
+_lapis_color (
+    PartesFaber* f,
+            f32  vis)
+{
+    redde partes_color(f, 92.0f * vis, 90.0f * vis, 108.0f * vis,
+        0.09f);
+}
+
+interior vacuum
+_columnam_fingere (
+    PartesFaber* f)
+{
+    hic_manens constans PartesAnulus BASIS[] = {
+        { 0.0f, 0.86f }, { 0.18f, 0.84f }, { 0.3f, 0.7f },
+        { 0.4f, 0.66f }
+    };
+    hic_manens constans PartesAnulus SCAPUS[] = {
+        { 0.36f, 0.6f }, { 1.2f, 0.56f }, { 2.02f, 0.54f },
+        { 2.3f, 0.4f }
+    };
+    PartesColor lapis    = _lapis_color(f, 1.15f);
+    PartesColor fractus  = _lapis_color(f, 1.45f);
+
+    _tornare(f, lapis, BASIS, IV);
+    partes_tornus(f, lapis, fractus, 0.0f, 0.0f, SCAPUS, IV, XII,
+        0.03f);
+    partes_lapis(f, lapis, 0.2f, 2.1f, -0.12f, 0.4f, 0.34f, 0.44f);
+}
+
+interior vacuum
+_crystallum_fingere (
+    PartesFaber* f,
+            i32  varietas)
+{
+    hic_manens constans f32 COLORES[VARII][III] = {
+        { 96.0f, 214.0f, 226.0f }, { 178.0f, 130.0f, 240.0f },
+        { 120.0f, 232.0f, 168.0f }
+    };
+    hic_manens constans PartesAnulus PES[] = {
+        { 0.0f, 0.6f }, { 0.2f, 0.5f }, { 0.3f, 0.2f }
+    };
+    constans f32* c = COLORES[varietas % VARII];
+            s32 lux = partes_lucem(f, c[ZEPHYRUM], c[I], c[II]);
+    PartesColor color = _ex_tabula(f, COLORES, varietas, 0.08f);
+            i32 k;
+
+    partes_tornus(f, _lapis_color(f, 0.8f), _lapis_color(f, 1.0f), 0.0f,
+        0.0f, PES, III, IX, 0.1f);
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        f64 a    = (f64)k * 1.257;
+        f32 r    = k ? 0.26f : 0.0f;
+        f32 alta = k ? 0.62f + partes_tremor(f, 0.2f) : 1.5f;
+        f32 x    = r * (f32)cos(a);
+        f32 z    = r * (f32)sin(a);
+
+        statua_structor_tubus(f->s, k % II ? lux
+            : partes_materia(f, color), _v(x, 0.1f, z), k ? 0.12f
+            : 0.2f, _v(x * 1.9f, alta, z * 1.9f), 0.02f, V, 0.0f, 1.0f,
+            FALSUM);
+    }
+}
+
+interior vacuum
+_saxum_fingere (
+    PartesFaber* f)
+{
+    hic_manens constans PartesAnulus ANULI[] = {
+        { 0.0f, 0.5f }, { 0.35f, 0.84f }, { 0.85f, 0.95f },
+        { 1.3f, 0.82f }, { 1.62f, 0.44f }
+    };
+
+    partes_tornus(f, _lapis_color(f, 1.05f), _lapis_color(f, 1.4f),
+        0.0f, 0.0f, ANULI, V, IX, 0.1f);
+}
+
+/* tumulus saxorum et trabium fractarum */
+interior vacuum
+_rudera_fingere (
+    PartesFaber* f)
+{
+    PartesColor lignum = partes_color(f, 116.0f, 78.0f, 48.0f, 0.1f);
+    PartesColor saxa[III];
+            i32 k;
+
+    saxa[ZEPHYRUM]  = _lapis_color(f, 0.9f);
+    saxa[I]         = _lapis_color(f, 1.15f);
+    saxa[II]        = _lapis_color(f, 1.4f);
+    per (k = ZEPHYRUM; k < XCVI; k++)
+    {
+        f64 a = (f64)k * 2.39996;
+        f32 r = 4.0f * (f32)sqrt((f64)k / 96.0);
+        f32 y = 2.1f - r * r * 0.13f;
+
+        partes_saxum(f, saxa[sors_intra(&f->sors, III)], r
+            * (f32)cos(a), y > 0.0f ? y : 0.0f, r * (f32)sin(a),
+            0.5f + sors_f32(&f->sors) * 0.32f);
+    }
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        f64 a = (f64)k * 1.3 + 0.5;
+        f32 x = (f32)cos(a);
+        f32 z = (f32)sin(a);
+
+        statua_structor_tubus(f->s, partes_materia(f, lignum),
+            _v(x * 3.7f, 0.3f, z * 3.7f), 0.15f, _v(x * 0.6f - z, 3.1f,
+            z * 0.6f + x), 0.13f, IV, 0.0f, 1.0f, FALSUM);
+    }
+}
+
+
+/* ==================================================
  * Mensa
  * ================================================== */
 
@@ -838,6 +1058,18 @@ _rem_fingere (
             frange;
         casus HARENA_RES_MENSA:
             redde _mensam_fingere(&f);
+        casus HARENA_RES_COLUMNA:
+            _columnam_fingere(&f);
+            frange;
+        casus HARENA_RES_CRYSTALLUS:
+            _crystallum_fingere(&f, varietas);
+            frange;
+        casus HARENA_RES_SAXUM:
+            _saxum_fingere(&f);
+            frange;
+        casus HARENA_RES_RUDERA:
+            _rudera_fingere(&f);
+            frange;
         casus HARENA_RES_FORMAE:
         casus HARENA_RES_SPORA:
         casus HARENA_RES_GENERA:
@@ -849,7 +1081,7 @@ _rem_fingere (
 
 
 /* ==================================================
- * Camera
+ * Locus
  * ================================================== */
 
 /* @longitudo, @latitudo: quartae */
@@ -859,7 +1091,6 @@ _partem_struere (
              PartisGenus  genus,
                      i32  longitudo,
                      i32  latitudo,
-                     b32  perforabile,
              HarenaForma* forma)
 {
     PartisForma f = partes_hypogei_forma(genus);
@@ -874,76 +1105,166 @@ _partem_struere (
         f.imum      = -VIII;
     }
     statua = partes_hypogei_struere(p->piscina, thema, &f);
-    si (statua && perforabile)
+    si (statua && genus == PARS_SOLUM)
     {
         fauces_solum_aperire(statua);
     }
     redde _formare(p->piscina, statua, forma);
 }
 
+/* muri eiusdem longitudinis unam statuam habent */
 interior b32
-_cameram_struere (
+_muros_struere (
     HarenaVoragoPictura* p)
 {
-            i32 longa  = (i32)(HARENA_CAMERAE_LONGA * 8.0f);
-            i32 lata   = (i32)(HARENA_CAMERAE_LATA * 8.0f);
-            f32 a      = HARENA_CAMERAE_LONGA + 0.9f;
-            f32 c      = HARENA_CAMERAE_LATA + 0.9f;
+    i32 k;
+    i32 j;
+
+    per (k = ZEPHYRUM; k < MURI_QUANTI; k++)
+    {
+        per (j = ZEPHYRUM; j < k; j++)
+        {
+            si (MURI[j].quartae == MURI[k].quartae)
+            {
+                frange;
+            }
+        }
+        si (j < k)
+        {
+            p->muri[k] = p->muri[j];
+        }
+        alioquin si (!_partem_struere(p, MURI[k].quartae ? PARS_MURUS
+            : PARS_ANGULUS, MURI[k].quartae, ZEPHYRUM, &p->muri[k]))
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+/* scalae quae sub murum descendunt: aperti medium posterius in origine,
+ * gradus ad -z; foramine perforantur */
+interior b32
+_scalas_struere (
+    HarenaVoragoPictura* p)
+{
     PartesFaber f;
-    PartesColor ferrum;
-            s32 flamma;
+    PartesColor lapis;
+    PartesColor ora;
             s32 nigra;
+            s32 flamma;
+         Statua* statua;
+            f32 a = HARENA_SCALARUM_LATA;
+            f32 c = HARENA_SCALARUM_LONGA;
             i32 k;
 
-    si (   !_partem_struere(p, PARS_SOLUM, longa, lata, VERUM,
-        &p->solum)
-        || !_partem_struere(p, PARS_MURUS, longa, ZEPHYRUM, FALSUM,
-        &p->murus_longus)
-        || !_partem_struere(p, PARS_MURUS, lata, ZEPHYRUM, FALSUM,
-        &p->murus_latus)
-        || !_partem_struere(p, PARS_ANGULUS, ZEPHYRUM, ZEPHYRUM, FALSUM,
-        &p->angulus))
+    si (!partes_fabrum_parare(&f, p->piscina, V))
     {
         redde FALSUM;
     }
+    lapis   = _lapis_color(&f, 1.25f);
+    ora     = _lapis_color(&f, 1.6f);
+    nigra   = partes_lucem(&f, 4.0f, 5.0f, 8.0f);
+    flamma  = partes_lucem(&f, 255.0f, 196.0f, 110.0f);
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        f32 alta = 2.0f - 0.36f * (f32)(k + I);
 
-    /* extra muros: tenebrae, ne puteus foris videatur */
+        partes_lapis(&f, lapis, 0.0f, -2.2f, c - 0.25f - 0.5f * (f32)k,
+            a * 2.0f, alta + 0.2f, 0.5f);
+    }
+    statua_structor_capsa(f.s, nigra, _v(0.0f, -2.2f, -0.65f),
+        _v(a * 2.0f, 2.2f, 0.1f));
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        f32 x = k ? a + 0.14f : -a - 0.14f;
+
+        partes_lapis(&f, ora, x, 0.0f, c * 0.5f, 0.28f, 0.16f, c);
+        partes_lapis(&f, ora, x, 0.0f, c + 0.05f, 0.4f, 0.95f, 0.4f);
+        statua_structor_gleba(f.s, flamma, _v(x, 1.2f, c + 0.05f),
+            _v(0.14f, 0.24f, 0.14f), 0.15f, k + I);
+    }
+    statua = partes_finire(&f);
+    si (statua)
+    {
+        fauces_solum_aperire(statua);
+    }
+    redde _formare(p->piscina, statua, &p->scalae);
+}
+
+/* extra muros, ne puteus foris videatur */
+interior b32
+_tenebras_struere (
+    HarenaVoragoPictura* p,
+                    i32  scaena)
+{
+    PartesFaber f;
+            f32 a = HARENA_CAMERAE_LONGA + 0.9f;
+            f32 c = HARENA_CAMERAE_LATA + 0.9f;
+            s32 nigra;
+            i32 k;
+
     si (!partes_fabrum_parare(&f, p->piscina, III))
     {
         redde FALSUM;
     }
     nigra = partes_lucem(&f, 13.0f, 17.0f, 23.0f);
-    per (k = ZEPHYRUM; k < II; k++)
+    per (k = ZEPHYRUM; scaena == I && k < VI; k++)
+    {
+        constans f32* t = TENEBRAE_AULAE[k];
+
+        statua_structor_capsa(f.s, nigra, _v(t[ZEPHYRUM], -0.47f, t[I]),
+            _v(t[II], 0.5f, t[III]));
+    }
+    per (k = ZEPHYRUM; scaena == ZEPHYRUM && k < II; k++)
     {
         f32 u = k ? 1.0f : -1.0f;
 
-        statua_structor_capsa(f.s, nigra, _v(u * (a + 20.0f), -0.6f,
+        statua_structor_capsa(f.s, nigra, _v(u * (a + 20.0f), -0.47f,
             0.0f), _v(40.0f, 0.5f, 90.0f));
-        statua_structor_capsa(f.s, nigra, _v(0.0f, -0.6f,
+        statua_structor_capsa(f.s, nigra, _v(0.0f, -0.47f,
             u * (c + 20.0f)), _v(a * 2.0f, 0.5f, 40.0f));
     }
-    si (!_formare(p->piscina, partes_finire(&f), &p->tenebrae))
+    si (scaena == II)
     {
-        redde FALSUM;
+        /* sub scalis: planum unum */
+        statua_structor_capsa(f.s, nigra, _v(0.0f, -3.2f, 0.0f),
+            _v(90.0f, 0.5f, 90.0f));
     }
+    redde _formare(p->piscina, partes_finire(&f),
+        &p->tenebrae[scaena]);
+}
 
-    si (!partes_fabrum_parare(&f, p->piscina, IV))
+interior b32
+_locum_struere (
+    HarenaVoragoPictura* p)
+{
+    PartesFaber f;
+    PartesColor ferrum;
+            s32 flamma;
+            i32 k;
+
+    per (k = ZEPHYRUM; k < SOLA_QUANTA; k++)
+    {
+        si (!_partem_struere(p, PARS_SOLUM, SOLA[k].longitudo,
+            SOLA[k].latitudo, &p->sola[k]))
+        {
+            redde FALSUM;
+        }
+    }
+    si (   !_muros_struere(p) || !_scalas_struere(p)
+        || !_tenebras_struere(p, ZEPHYRUM) || !_tenebras_struere(p, I)
+        || !_tenebras_struere(p, II)
+        || !partes_fabrum_parare(&f, p->piscina, IV))
     {
         redde FALSUM;
     }
     ferrum = partes_color(&f, 70.0f, 78.0f, 92.0f, 0.03f);
     flamma = partes_lucem(&f, 255.0f, 196.0f, 110.0f);
-    per (k = ZEPHYRUM; k < IV; k++)
-    {
-        f32 x = ((f32)k - 1.5f) * 4.4f;
-
-        partes_lapis(&f, ferrum, x, 0.75f, 0.12f - HARENA_CAMERAE_LATA,
-            0.3f, 0.12f, 0.3f);
-        statua_structor_gleba(f.s, flamma, _v(x, 1.05f,
-            0.12f - HARENA_CAMERAE_LATA), _v(0.13f, 0.2f, 0.13f), 0.15f,
-            k + I);
-    }
-    redde _formare(p->piscina, partes_finire(&f), &p->lucernae)
+    partes_lapis(&f, ferrum, 0.0f, 0.75f, 0.12f, 0.3f, 0.12f, 0.3f);
+    statua_structor_gleba(f.s, flamma, _v(0.0f, 1.05f, 0.12f),
+        _v(0.13f, 0.2f, 0.13f), 0.15f, I);
+    redde _formare(p->piscina, partes_finire(&f), &p->lucerna)
         && _formare(p->piscina, fauces_puteum_struere(p->piscina,
         LINTEUM, (i32)(magnitudo(LINTEUM)
         / magnitudo(LINTEUM[ZEPHYRUM]))), &p->putei[ZEPHYRUM])
@@ -988,6 +1309,9 @@ harena_vorago_picturam_dimittere (
     HarenaVoragoPictura* p,
           StatuaPictrix* sp)
 {
+    i32 k;
+    i32 j;
+
     si (!p->piscina)
     {
         redde;
@@ -995,12 +1319,22 @@ harena_vorago_picturam_dimittere (
     _formas_dimittere(sp, &p->res[ZEPHYRUM][ZEPHYRUM],
         HARENA_RES_FORMAE * VARII);
     _formas_dimittere(sp, &p->mensa_aperta, I);
-    _formas_dimittere(sp, &p->solum, I);
-    _formas_dimittere(sp, &p->murus_longus, I);
-    _formas_dimittere(sp, &p->murus_latus, I);
-    _formas_dimittere(sp, &p->angulus, I);
-    _formas_dimittere(sp, &p->tenebrae, I);
-    _formas_dimittere(sp, &p->lucernae, I);
+    _formas_dimittere(sp, p->sola, SOLA_QUANTA);
+    per (k = ZEPHYRUM; k < MURI_QUANTI; k++)
+    {
+        per (j = ZEPHYRUM; j < k; j++)
+        {
+            si (p->muri[j].statua == p->muri[k].statua)
+            {
+                p->muri[k].statua = NIHIL;    /* communis: semel */
+                frange;
+            }
+        }
+    }
+    _formas_dimittere(sp, p->muri, MURI_QUANTI);
+    _formas_dimittere(sp, &p->scalae, I);
+    _formas_dimittere(sp, p->tenebrae, III);
+    _formas_dimittere(sp, &p->lucerna, I);
     _formas_dimittere(sp, p->putei, II);
     piscina_destruere(p->piscina);
     memset(p, ZEPHYRUM, magnitudo(*p));
@@ -1024,17 +1358,28 @@ harena_vorago_picturam_gradui (
         n->adest[I][k] = k < v->camera.numerus
             && harena_vorago_rei_situs(v, &v->camera, k,
             &n->situs[I][k]);
+        n->adest[II][k] = v->phasis >= HARENA_VORAGO_RECESSUS
+            && k < v->aula.scaena.numerus
+            && harena_vorago_rei_situs(v, &v->aula.scaena, k,
+            &n->situs[II][k]);
     }
     si (!harena_vorago_foramen(v, &n->foramen, &n->radius))
     {
         n->radius = 0.0f;
     }
-    t = v->phasis == HARENA_VORAGO_MENSA ? 0.0f
-        : v->phasis == HARENA_VORAGO_TRANSITUS ? (f32)v->gradus
-        / (f32)HARENA_VORAGO_TRANSITUS_GRADUS : 1.0f;
-    n->recessus = t * t * (3.0f - 2.0f * t);
+    t = v->phasis == HARENA_VORAGO_TRANSITUS
+        || v->phasis == HARENA_VORAGO_RECESSUS ? (f32)v->gradus
+        / (f32)HARENA_VORAGO_TRANSITUS_GRADUS : 0.0f;
+    n->recessus = t * t * (3.0f - 2.0f * t)
+        + (v->phasis < HARENA_VORAGO_CAMERA ? 0.0f
+        : v->phasis < HARENA_VORAGO_AULA ? 1.0f : 2.0f);
+    n->conclave = harena_vorago_persona(v);
     n->oculus_x += (n->foramen.x - n->oculus_x) * SEQUELA * PUGNA_DT;
     n->oculus_z += (n->foramen.z - n->oculus_z) * SEQUELA * PUGNA_DT;
+    si (n->conclave != p->prior.conclave)
+    {
+        p->prior = *n;                /* sub tenebris transilit */
+    }
 }
 
 b32
@@ -1072,7 +1417,7 @@ harena_vorago_picturam_incipere (
         fauces_solum_aperire(aperta);
     }
     si (   !_formare(p->piscina, aperta, &p->mensa_aperta)
-        || !_cameram_struere(p))
+        || !_locum_struere(p))
     {
         redde FALSUM;
     }
@@ -1104,18 +1449,22 @@ harena_vorago_oculus (
                       f32  pars,
     HarenaOculusLateralis* o)
 {
-    constans Conspectus* a = &CONSPECTUS[ZEPHYRUM];
-    constans Conspectus* b = &CONSPECTUS[I];
                     f32  r = _inter(p->prior.recessus, p->nunc.recessus,
                         pars);
-                    f32 sequela = _inter(a->sequela, b->sequela, r);
+                    i32 basis = p->nunc.conclave ? III
+                        : r >= 1.0f ? I : ZEPHYRUM;
+    constans Conspectus* a = &CONSPECTUS[basis];
+    constans Conspectus* b = basis == III ? a : a + I;
+                    f32 sequela;
                     f32 x = _inter(p->prior.oculus_x, p->nunc.oculus_x,
                         pars);
                     f32 z = _inter(p->prior.oculus_z, p->nunc.oculus_z,
                         pars);
 
+    r        = basis == III ? 0.0f : r - (f32)basis;
+    sequela  = _inter(a->sequela, b->sequela, r);
     p->pars  = pars;
-    o->x     = _inter(HARENA_MENSAE_X, 0.0f, r) + x * sequela;
+    o->x     = x * sequela;
     o->y     = _inter(a->y, b->y, r);
     o->z           = _inter(a->z, b->z, r) + (z - HARENA_MENSAE_Z)
         * sequela;
@@ -1216,39 +1565,111 @@ _res_locare (
     }
 }
 
+/* praesensne locus hic est? */
+interior b32
+_locus_patet (
+    constans HarenaVoragoPictura* p,
+                           Locus  locus)
+{
+    b32 aula = p->v->phasis >= HARENA_VORAGO_RECESSUS;
+
+    si (p->v->phasis == HARENA_VORAGO_SCALAE)
+    {
+        redde locus == LOCUS_CONCLAVIS;
+    }
+    commutatio (locus)
+    {
+        casus LOCUS_CAMERAE:
+            redde !aula;
+        casus LOCUS_AULAE:
+            redde aula;
+        casus LOCUS_PORTAE:
+            redde p->v->phasis == HARENA_VORAGO_RECESSUS;
+        casus LOCUS_OMNIS:
+            redde VERUM;
+        casus LOCUS_CONCLAVIS:
+        ordinarius:
+            redde FALSUM;
+    }
+}
+
 vacuum
 harena_vorago_locare (
            vacuum* datum,
     StatuaLocatae* index,
               f32  mundi)
 {
+    /* x, z (muri frons) */
+    hic_manens constans f32 LUCERNAE[][II] = {
+        { -6.6f, -6.0f }, { -2.2f, -6.0f }, { 2.2f, -6.0f },
+        { 6.6f, -6.0f }, { 13.0f, -9.0f }, { 18.5f, -9.0f },
+        { 25.5f, -9.0f }, { 30.5f, -9.0f }, { -24.0f, -6.0f },
+        { -12.0f, -6.0f }, { -3.4f, -4.0f }, { 3.4f, -4.0f }
+    };
     HarenaVoragoPictura* p = (HarenaVoragoPictura*)datum;
-                    f32  a = HARENA_CAMERAE_LONGA + 0.5f;
-                    f32  c = HARENA_CAMERAE_LATA + 0.5f;
      StereometriaVector  locus;
                     f32  radius;
+                    f32  mersio;
+                    b32  aula;
+                    b32  conclave;
+                    i32  k;
 
     (vacuum)mundi;
     si (!p->v)
     {
         redde;
     }
-    harena_formam_locare(index, &p->solum, 0.0f, 0.0f, 0.0f, 0.0f);
-    harena_formam_locare(index, &p->tenebrae, 0.0f, 0.0f, 0.0f, 0.0f);
-    harena_formam_locare(index, &p->lucernae, 0.0f, 0.0f, 0.0f, 0.0f);
-    harena_formam_locare(index, &p->murus_longus, 0.0f, 0.0f, -c, 0.0f);
-    harena_formam_locare(index, &p->murus_longus, 0.0f, -DEMISSIO, c,
-        PI);
-    harena_formam_locare(index, &p->murus_latus, -a, 0.0f, 0.0f,
-        PI * 0.5f);
-    harena_formam_locare(index, &p->murus_latus, a, 0.0f, 0.0f,
-        -PI * 0.5f);
-    harena_formam_locare(index, &p->angulus, -a, 0.0f, -c, 0.0f);
-    harena_formam_locare(index, &p->angulus, a, 0.0f, -c, 0.0f);
-    harena_formam_locare(index, &p->angulus, -a, 0.0f, c, 0.0f);
-    harena_formam_locare(index, &p->angulus, a, 0.0f, c, 0.0f);
-    _res_locare(p, index, ZEPHYRUM, &p->v->mensa, HARENA_VORAGO_SCALA);
-    _res_locare(p, index, I, &p->v->camera, 1.0f);
+    conclave  = p->v->phasis == HARENA_VORAGO_SCALAE;
+    aula      = !conclave && p->v->phasis >= HARENA_VORAGO_RECESSUS;
+    mersio    = (_inter(p->prior.recessus, p->nunc.recessus, p->pars)
+        - 1.0f) * PORTAE_ALTAE;
+    per (k = ZEPHYRUM; k < SOLA_QUANTA; k++)
+    {
+        si (_locus_patet(p, SOLA[k].locus))
+        {
+            harena_formam_locare(index, &p->sola[k], SOLA[k].x, 0.0f,
+                SOLA[k].z, 0.0f);
+        }
+    }
+    per (k = ZEPHYRUM; k < MURI_QUANTI; k++)
+    {
+        constans Murus* m = &MURI[k];
+
+        si (_locus_patet(p, m->locus))
+        {
+            harena_formam_locare(index, &p->muri[k], m->x, m->demissus
+                ? -DEMISSIO : m->locus == LOCUS_PORTAE ? -mersio : 0.0f,
+                m->z, (f32)m->versus * PI * 0.5f);
+        }
+    }
+    per (k = ZEPHYRUM; k < (i32)(magnitudo(LUCERNAE)
+        / magnitudo(LUCERNAE[ZEPHYRUM])); k++)
+    {
+        si (conclave ? k >= X : k < (aula ? (i32)X : (i32)IV))
+        {
+            harena_formam_locare(index, &p->lucerna,
+                LUCERNAE[k][ZEPHYRUM], 0.0f, LUCERNAE[k][I], 0.0f);
+        }
+    }
+    harena_formam_locare(index, &p->tenebrae[conclave ? II : aula ? I
+        : ZEPHYRUM], 0.0f, 0.0f, 0.0f, 0.0f);
+    si (aula)
+    {
+        harena_formam_locare(index, &p->scalae, HARENA_RUDERUM_X, 0.0f,
+            -HARENA_CAMERAE_LATA, 0.0f);
+        _res_locare(p, index, II, &p->v->aula.scaena, 1.0f);
+    }
+    alioquin si (conclave)
+    {
+        harena_formam_locare(index, &p->scalae, 0.0f, 0.0f,
+            -HARENA_CONCLAVIS_LATA, 0.0f);
+    }
+    alioquin
+    {
+        _res_locare(p, index, ZEPHYRUM, &p->v->mensa,
+            HARENA_VORAGO_SCALA);
+        _res_locare(p, index, I, &p->v->camera, 1.0f);
+    }
     si (_foramen(p, &locus, &radius))
     {
         _locare(index, &p->putei[locus.y > 0.0f ? ZEPHYRUM : I],
