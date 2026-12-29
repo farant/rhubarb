@@ -31,3 +31,26 @@ Decisions:
 
 Not done: two players (`pax` is for the whole fight), recording of the round
 number (a recorded run always starts at round 1), saving anything.
+
+## 2026-12-29, later: preview and detonator (Fran's first play)
+
+Fran asked for a preview while placing (reach, and which pieces it will set
+off), a wire preview no longer than the wire can be, the same reach shown
+for wires, and a detonator line.
+
+- **One calculation for preview and placement.** `_consulere` fills a
+  `HarenaInsidiaePropositum` without changing anything; `_ponere` puts
+  exactly that into the machine. `probatio_harena_insidiae` (propositum)
+  checks place and chain length on 200 random attempts. The chain is
+  forecast on a copy of the machine with the piece already in it, because
+  placing also turns the stone before it.
+- **INSIDIA_LINEA:** a box (`x`, `z`) and a cord to one piece (`meta`, an
+  index). Only `insidiam_agere` sets it off: blasts and falling stones skip
+  it, so a box cannot be lost by accident. When its piece is gone,
+  `insidiae_colligere` gives the line back to the hand, since the index would
+  soon belong to another piece.
+- Changing the piece while a wire or line is being stretched drops it. It
+  used to lay the wire at once.
+- A player who lets go while running slides past the new box and faces away
+  from it, and the strike itself lunges further, so a box can be struck from 2.6 on any
+  side.

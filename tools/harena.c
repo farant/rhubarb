@@ -1866,7 +1866,7 @@ _statum_scribere (
             harena_scriptura_linea(s, CXIV, VERUM, albus,
                 "Gamepad: Y vanish, trigger place, RB next piece");
             harena_scriptura_linea(s, CXXV, VERUM, albus,
-                "Strike a piece to set it off");
+                "Strike a piece or a detonator to set it off");
         }
         si (cursus->in_hypogeo)
         {

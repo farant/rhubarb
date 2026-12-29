@@ -151,7 +151,8 @@ _sectio_funis (
     r->s.evanescit                 = VERUM;
     r->pugna.athletae[ZEPHYRUM].x  = 0.0f;
     r->pugna.athletae[ZEPHYRUM].z  = 0.0f;
-    r->s.prior                     = VERUM;
+    r->h.manu                       = INSIDIA_DOLIUM;
+    r->s.proxima                    = VERUM;
     _gradus(r, I);
     CREDO_AEQUALIS_I32(r->h.manu, INSIDIA_FUNIS);
     r->s.ponit        = VERUM;
@@ -280,10 +281,165 @@ _sectio_automaton (
     }
 }
 
+/* quod ostenditur, id ponitur; quas promittit, eae agunt */
+interior vacuum
+_sectio_propositum (
+    CredoContextus* c)
+{
+    Res* r = _parare(c, IX);
+    Sors s;
+     i32 conatus;
+     i32 positae = ZEPHYRUM;
+
+    sors_seminare(&s, XVII, III);
+    _vacare(r);
+    (vacuum)pugna_creaturam_addere(&r->pugna, &r->mores, PUGNA_LIMAX,
+        0.89f, -15.0f, -10.0f);
+    per (conatus = ZEPHYRUM; conatus < CC; conatus++)
+    {
+        PugnaAthleta* a = &r->pugna.athletae[ZEPHYRUM];
+                 f32  angulus = sors_f32(&s) * 6.28f;
+        HarenaInsidiaePropositum q;
+        constans Insidia* p;
+        Insidiae ludens;
+        i32 nexus;
+
+        r->h.latebra = 1.0f;
+        r->h.manu    = (InsidiaGenus)sors_intra(&s, INSIDIA_FUNIS);
+        a->x         = sors_f32(&s) * 12.0f - 6.0f;
+        a->z         = sors_f32(&s) * 12.0f - 6.0f;
+        a->ante_x    = (f32)cos((f64)angulus);
+        a->ante_z    = (f32)sin((f64)angulus);
+        _gradus(r, I);
+        q           = r->h.propositum;
+        r->s.ponit  = VERUM;
+        _gradus(r, I);
+        r->s.ponit  = FALSUM;
+        si (!q.adest)
+        {
+            perge;
+        }
+        CREDO_VERUM(q.licet == (r->h.eventus.posita != INSIDIA_NULLA));
+        si (r->h.eventus.posita == INSIDIA_NULLA)
+        {
+            perge;
+        }
+        positae++;
+        p = &r->h.machina.singulae[r->h.eventus.posita];
+        CREDO_VERUM(fabs((f64)(p->x - q.res.x)) < 0.01
+            && fabs((f64)(p->z - q.res.z)) < 0.01);
+        ludens  = r->h.machina;
+        nexus   = insidiae_praevidere(&ludens, r->h.eventus.posita,
+            NIHIL);
+        CREDO_AEQUALIS_I32(nexus, q.quot + I);
+    }
+    imprimere("propositum: %u positae\n", positae);
+    CREDO_VERUM(positae > XX);
+}
+
+/* funis numquam longior ostenditur quam poni potest */
+interior vacuum
+_sectio_longitudo (
+    CredoContextus* c)
+{
+                 Res* r = _parare(c, V);
+    constans Insidia* s = &r->h.propositum.res;
+                 i32  k;
+                 f64  maxima = 0.0;
+
+    _vacare(r);
+    (vacuum)pugna_creaturam_addere(&r->pugna, &r->mores, PUGNA_LIMAX,
+        0.89f, -15.0f, -10.0f);
+    r->s.evanescit                 = VERUM;
+    r->pugna.athletae[ZEPHYRUM].x  = -6.0f;
+    r->pugna.athletae[ZEPHYRUM].z  = 0.0f;
+    r->h.manu                      = INSIDIA_FUNIS;
+    r->s.ponit                     = VERUM;
+    r->v[ZEPHYRUM].x               = 1.0f;
+    per (k = ZEPHYRUM; k < CL; k++)
+    {
+        f64 l;
+
+        _gradus(r, I);
+        l       = sqrt((f64)((s->ad_x - s->x) * (s->ad_x - s->x)
+            + (s->ad_z - s->z) * (s->ad_z - s->z)));
+        maxima  = l > maxima ? l : maxima;
+    }
+    CREDO_VERUM(r->pugna.athletae[ZEPHYRUM].x > 4.0f);
+    CREDO_VERUM(r->h.propositum.summa && r->h.propositum.licet);
+    CREDO_VERUM(maxima > 6.9 && maxima < 7.01);
+    r->s.ponit = FALSUM;
+    _gradus(r, I);
+    k = r->h.eventus.posita;
+    CREDO_VERUM(k != INSIDIA_NULLA);
+    CREDO_VERUM(fabs((f64)(r->h.machina.singulae[k].ad_x
+        - r->h.machina.singulae[k].x) - 7.0) < 0.05);
+}
+
+/* linea a saxo exit; cista percussa catenam e longinquo agit */
+interior vacuum
+_sectio_linea (
+    CredoContextus* c)
+{
+    Res* r = _parare(c, V);
+    i32  k;
+
+    _vacare(r);
+    (vacuum)pugna_creaturam_addere(&r->pugna, &r->mores, PUGNA_LIMAX,
+        0.89f, -15.0f, -10.0f);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        (vacuum)insidiam_ponere(&r->h.machina, INSIDIA_SAXUM, -4.0f
+            + (f32)k * 1.45f, 0.0f, 1.0f, 0.0f);
+        r->h.praecedens[k] = INSIDIA_NULLA;
+    }
+    r->s.evanescit                 = VERUM;
+    r->h.manu                      = INSIDIA_LINEA;
+    r->pugna.athletae[ZEPHYRUM].x  = 8.0f;
+    r->pugna.athletae[ZEPHYRUM].z  = 6.0f;
+    /* procul ab omnibus: negatur */
+    _gradus(r, I);
+    CREDO_AEQUALIS_I32(r->h.propositum.meta, INSIDIA_NULLA);
+    r->s.ponit = VERUM;
+    _gradus(r, I);
+    CREDO_VERUM(r->h.eventus.negatum);
+    r->s.ponit                          = FALSUM;
+    r->pugna.athletae[ZEPHYRUM].x       = -4.0f;
+    r->pugna.athletae[ZEPHYRUM].z       = 1.4f;
+    r->pugna.athletae[ZEPHYRUM].ante_x  = 0.0f;
+    r->pugna.athletae[ZEPHYRUM].ante_z  = -1.0f;
+    _gradus(r, II);
+    CREDO_AEQUALIS_I32(r->h.propositum.meta, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(r->h.propositum.quot, IV);
+    CREDO_VERUM(r->h.propositum.tactae[III]);
+    r->s.ponit        = VERUM;
+    r->v[ZEPHYRUM].z  = 1.0f;
+    _gradus(r, LXXX);
+    CREDO_VERUM(r->h.tenditur && r->h.propositum.licet);
+    CREDO_AEQUALIS_I32(r->h.propositum.quot, IV);
+    r->s.ponit        = FALSUM;
+    r->v[ZEPHYRUM].z  = 0.0f;
+    _gradus(r, I);
+    CREDO_AEQUALIS_I32(insidiae_quot(&r->h.machina, INSIDIA_LINEA), I);
+    CREDO_VERUM(r->h.machina.singulae[IV].z > 4.0f);
+    _gradus(r, XXX);
+    CREDO_AEQUALIS_I32(r->h.phasis, HARENA_INSIDIAE_STRUIT);
+    r->v[ZEPHYRUM].ictus = VERUM;
+    _gradus(r, XXX);
+    r->v[ZEPHYRUM].ictus = FALSUM;
+    CREDO_VERUM(r->h.phasis != HARENA_INSIDIAE_STRUIT);
+    CREDO_VERUM(r->h.invisus);
+    _gradus(r, CC);
+    CREDO_AEQUALIS_I32(r->h.optima, V);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "latebra", _sectio_latebra, NIHIL, NIHIL, NIHIL, NIHIL },
     { "series", _sectio_series, NIHIL, NIHIL, NIHIL, NIHIL },
     { "funis", _sectio_funis, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "propositum", _sectio_propositum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "longitudo", _sectio_longitudo, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "linea", _sectio_linea, NIHIL, NIHIL, NIHIL, NIHIL },
     { "curiosa", _sectio_curiosa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "automaton", _sectio_automaton, NIHIL, NIHIL, NIHIL, NIHIL },
