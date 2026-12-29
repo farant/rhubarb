@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2381 questions in 620 units · quomodo 1322 · cur 325 · quid 333 · possumne 400 · quando 1</p>
+<p class="nota">2388 questions in 625 units · quomodo 1327 · cur 326 · quid 335 · possumne 400</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -3644,7 +3644,7 @@
 <ol class="quaestiones">
 <li id="harena_vorago-1"><span class="status">quomodo</span>how do I play a floor where the player is a hole?
 <div class="responsum">Start with harena_vorago_incipere, call harena_vorago_gradi once per step with the wishes of the players (x and z move the hole; in the last room they move the players again, see harena_vorago_persona), and when harena_vorago_peractum is true, go on to the next floor. Free it with harena_vorago_dimittere.<br><span class="nota">symbolum <code>harena_vorago_incipere</code> · via <a href="../lib/harena_vorago.c"><code>lib/harena_vorago.c</code></a></span></div></li>
-<li id="harena_vorago-2"><span class="status">quando</span>which dungeon floors are hole floors?
+<li id="harena_vorago-2"><span class="status">quid</span>which dungeon floors are hole floors?
 <div class="responsum">Floor 4 and then every so many floors (setting harena.vorago.per), but never a floor with the golem boss.<br><span class="nota">symbolum <code>harena_vorago_solum_est</code> · via <a href="../lib/harena_vorago.c"><code>lib/harena_vorago.c</code></a></span></div></li>
 </ol>
 
