@@ -3629,6 +3629,17 @@ _sectio_umbrae (
     CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, &numeri));
     CREDO_VERUM(_prope(_octetus(&s, LII, XLVIII), lucet));
     CREDO_VERUM(_prope(_octetus(&s, LVII, XLVIII), lucet));
+
+    CREDO_GRADUS("puteus apertus: res ubique umbram totam servat");
+    tegmen->materiae[ZEPHYRUM].ubique = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(_octetus(&s, LII, XLVIII), ZEPHYRUM);
+    CREDO_AEQUALIS_I32(_octetus(&s, LVII, XLVIII), ZEPHYRUM);
+    tegmen->materiae[ZEPHYRUM].perforabilis = FALSUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(_octetus(&s, LII, XLVIII), ZEPHYRUM);
+    CREDO_AEQUALIS_I32(_octetus(&s, LVII, XLVIII), ZEPHYRUM);
+    tegmen->materiae[ZEPHYRUM].ubique = FALSUM;
     lux.puteus[II]                           = 0.0f;
     tegmen->materiae[ZEPHYRUM].perforabilis  = FALSUM;
 
@@ -3734,11 +3745,11 @@ _sectio_custos_umbrae (
         "if (c.a * propria.color.a - propria.varia.x < 0.0)\n"
         "    {\n        discard;"), I);
 
-    CREDO_GRADUS("puteus: signum XVI solum, summum signorum");
+    CREDO_GRADUS("puteus: signum XVI, non signum XXXII (res ubique)");
     CREDO_AEQUALIS_I32(_quoties(UMBRATOR_UMBROSUS_HLSL,
-        "if (propria.tempestas.y > 15.5 && puteo_excisum(float2("
-        "dot(quadrum.mundi_x, punctum), dot(quadrum.mundi_z, punctum)))"
-        " > 0.5)"), I);
+        "if (propria.tempestas.y > 15.5 && propria.tempestas.y < 31.5"
+        " && puteo_excisum(float2(dot(quadrum.mundi_x, punctum), "
+        "dot(quadrum.mundi_z, punctum))) > 0.5)"), I);
 }
 
 /* Nebula. Quadratum erectum in z 0, oculus in (0, 0, 4): via radii
