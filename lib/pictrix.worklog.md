@@ -454,3 +454,25 @@ same text (22 files). Three walkers started at once on an empty store,
 three times: same picture, 22 files, nothing left over.
 
 `pictrix_umbratores_versi` counts real compilations (warm start: 0).
+
+## 2026-12-29 - Metal timers were expensive
+
+A Metal timer used to need its own command buffer, so timing seven
+passes cut every frame into pieces and the GPU could not overlap them:
+walker on the mini 7.07 ms a frame with timers, 5.2 without.
+
+- Timers now use counter samples (`MTLCounterSampleBuffer`): every
+  encoder notes the start of its vertex stage and the end of its pixel
+  stage. All frames are timed, nothing is cut: 5.65 ms.
+- Measuring only some frames is a TRAP. With one cut frame in 128 the
+  average looked fine, but that frame hung for 130 ms, probably the
+  driver rearranging itself between the two kinds of frame. Look at
+  the longest frame, not only at the mean.
+- Pass times overlap (the GPU works on the vertices of the next pass
+  while it fills pixels of this one), so they do not add up to the
+  frame.
+- Price: peak memory of the walker about +130 MB, the whole frame's
+  geometry sits in one command buffer. Cutting once after the shadow
+  pass gives half of that back and costs 0.6 ms; not done.
+- A GPU without stage-boundary sampling has no timers: the values stay
+  negative.

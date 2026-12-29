@@ -14,8 +14,7 @@
  *     actio aperiendi;
  *   - copia mutabilis renovata copiam NOVAM accipit (vetus pictiones
  *     priores quadri adhuc servit);
- *   - relegere et horologia tabulam mandatorum mittunt et novam
- *     incipiunt.
+ *   - relegere tabulam mandatorum mittit et novam incipit.
  *
  * SEDES: trunci parametrorum buffer 0..III utriusque gradus, data
  * verticum buffer IV, data instantiarum buffer V
@@ -51,8 +50,10 @@
 #define ERROR_MAXIMUS     DXII
 #define SOLVENDAE_MAXIMAE 32768   /* res quae praesentationem
                                    * expectant */
-#define PENDENTIA_MAXIMA  LXIV    /* tabulae mandatorum horologiorum
-                                   * nondum perfectae */
+#define EXEMPLARIA        VIII    /* copiae exemplorum temporis: una
+                                   * per quadrum nondum perfectum */
+#define EXEMPLA_MAXIMA    CCLVI   /* exempla quadri: duo per
+                                   * scriptorem */
 #define NULLA_MENSURA     65536   /* copia zephyrorum pro trunco non
                                    * dato */
 #define SEDES_VERTICUM    IV
@@ -93,10 +94,15 @@ nomen structura {
                            b32  sine_colore;
 } Apparatus;
 
+/* exempla temporis unius quadri (vide Horologia machinae) */
 nomen structura {
-    id<MTLCommandBuffer> mandata;
-                    i32  locus;
-} Pendens;
+    id<MTLCounterSampleBuffer> res;
+          id<MTLCommandBuffer> mandata;    /* ultima quadri; nil:
+                                            * liberum */
+                           s32 prima[PICTRIX_HOROLOGIA];  /* -1:
+                                            * locus non mensus */
+                           s32 ultima[PICTRIX_HOROLOGIA];
+} Exemplar;
 
 structura Pictrix {
                         Piscina* piscina;
@@ -124,8 +130,13 @@ structura Pictrix {
                           Copia* copiae;
                         Textura* texturae;
                       Apparatus* apparatus;
-                        Pendens  pendentia[PENDENTIA_MAXIMA];
-                            i32  pendentium;
+                       Exemplar  exemplaria[EXEMPLARIA];
+                            s32  exemplar;     /* huius quadri; -1 */
+                            i32  exempla;      /* hoc quadro sumpta */
+                            s32  horologii_prima;
+                            b32  scriptor_usus; /* pinxit iam */
+               MTLTimestamp  tempus_processoris;  /* initio notata */
+               MTLTimestamp  tempus_machinae;
                             f64  horologii_ms[PICTRIX_HOROLOGIA];
                             b32  horologium_clausum[PICTRIX_HOROLOGIA];
                             s32  horologium_apertum;   /* -1 nullum */
@@ -368,8 +379,22 @@ _scriptorem_aperire (
         /* profunditas inversa: procul = ZEPHYRUM */
         [z setClearDepth:0.0];
     }
+    si (p->exemplar >= ZEPHYRUM && p->exempla < EXEMPLA_MAXIMA)
+    {
+        MTLRenderPassSampleBufferAttachmentDescriptor* e =
+            [[d sampleBufferAttachments]
+                objectAtIndexedSubscript:ZEPHYRUM];
+
+        [e setSampleBuffer:p->exemplaria[p->exemplar].res];
+        [e setStartOfVertexSampleIndex:(NSUInteger)p->exempla];
+        [e setEndOfVertexSampleIndex:MTLCounterDontSample];
+        [e setStartOfFragmentSampleIndex:MTLCounterDontSample];
+        [e setEndOfFragmentSampleIndex:(NSUInteger)p->exempla + I];
+        p->exempla += II;
+    }
     p->purgare_colorem    = FALSUM;
     p->purgare_profundum  = FALSUM;
+    p->scriptor_usus      = FALSUM;
     p->scriptor = [[p->mandata renderCommandEncoderWithDescriptor:d]
         retain];
     redde p->scriptor != nil;
@@ -646,6 +671,58 @@ _profunditatem_creare (
     redde p->profunditates[locus] != nil;
 }
 
+/* copias exemplorum temporis creare. Machina quae tempus in finibus
+ * transituum notare nescit horologia non habet (ms negativa) */
+interior vacuum
+_exemplaria_creare (
+    Pictrix* p)
+{
+    id<MTLCounterSet> tempora = nil;
+           MTLTimestamp processoris;
+           MTLTimestamp machinae;
+                   i32 k;
+
+    p->exemplar = -1;
+    si (![p->machina supportsCounterSampling:
+        MTLCounterSamplingPointAtStageBoundary])
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < (i32)[[p->machina counterSets] count]; k++)
+    {
+        id<MTLCounterSet> s = [[p->machina counterSets]
+            objectAtIndex:(NSUInteger)k];
+
+        si ([[s name] isEqualToString:MTLCommonCounterSetTimestamp])
+        {
+            tempora = s;
+        }
+    }
+    si (!tempora)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < EXEMPLARIA; k++)
+    {
+        MTLCounterSampleBufferDescriptor* d =
+            [[MTLCounterSampleBufferDescriptor alloc] init];
+
+        [d setCounterSet:tempora];
+        [d setStorageMode:MTLStorageModeShared];
+        [d setSampleCount:EXEMPLA_MAXIMA];
+        [d setLabel:@"pictrix: horologia"];
+        p->exemplaria[k].res =
+            [p->machina newCounterSampleBufferWithDescriptor:d
+                error:nil];
+        [d release];
+    }
+    /* gradus temporis machinae in Apple silicio nanosecunda est;
+     * alibi ratio ex horologio processoris discitur */
+    [p->machina sampleTimestamps:&processoris gpuTimestamp:&machinae];
+    p->tempus_processoris  = processoris;
+    p->tempus_machinae     = machinae;
+}
+
 interior b32
 _res_creare (
     Pictrix* p)
@@ -747,6 +824,7 @@ _res_creare (
         p->horologii_ms[k] = -1.0;
     }
     p->horologium_apertum = -1;
+    _exemplaria_creare(p);
     redde ansae_initiare(&p->ansae_copiarum, p->piscina,
             COPIAE_MAXIMAE)
         && ansae_initiare(&p->ansae_texturarum, p->piscina,
@@ -755,33 +833,102 @@ _res_creare (
             APPARATUS_MAXIMI);
 }
 
-/* tabulae mandatorum horologiorum perfectae: tempus machinae legere */
+/* exempla quadrorum perfectorum in millisecundas vertere */
 interior vacuum
 _horologia_legere (
     Pictrix* p)
 {
-    i32 k;
-    i32 manent = ZEPHYRUM;
+    MTLTimestamp processoris;
+    MTLTimestamp machinae;
+             f64 scala = 1.0;
+             i32 k;
+             i32 j;
 
-    per (k = ZEPHYRUM; k < p->pendentium; k++)
+    si (!p->exemplaria[ZEPHYRUM].res)
     {
-        id<MTLCommandBuffer> m      = p->pendentia[k].mandata;
-        MTLCommandBufferStatus status = [m status];
+        redde;
+    }
+    [p->machina sampleTimestamps:&processoris gpuTimestamp:&machinae];
+    si (machinae > p->tempus_machinae)
+    {
+        scala = (f64)(processoris - p->tempus_processoris)
+            / (f64)(machinae - p->tempus_machinae);
+    }
+    per (k = ZEPHYRUM; k < EXEMPLARIA; k++)
+    {
+                      Exemplar* e       = &p->exemplaria[k];
+        MTLCommandBufferStatus  status  = [e->mandata status];
+                        NSData* data;
 
-        si (status == MTLCommandBufferStatusCompleted)
+        si (   !e->mandata
+            || (   status != MTLCommandBufferStatusCompleted
+                && status != MTLCommandBufferStatusError))
         {
-            p->horologii_ms[p->pendentia[k].locus] =
-                ([m GPUEndTime] - [m GPUStartTime]) * 1000.0;
-        }
-        si (status == MTLCommandBufferStatusCompleted
-            || status == MTLCommandBufferStatusError)
-        {
-            [m release];
             perge;
         }
-        p->pendentia[manent++] = p->pendentia[k];
+        data = status == MTLCommandBufferStatusCompleted
+            ? [e->res resolveCounterRange:
+                  NSMakeRange(ZEPHYRUM, EXEMPLA_MAXIMA)] : nil;
+        per (j = ZEPHYRUM; data && j < PICTRIX_HOROLOGIA; j++)
+        {
+            constans MTLCounterResultTimestamp* t =
+                (constans MTLCounterResultTimestamp*)[data bytes];
+            MTLTimestamp a;
+            MTLTimestamp b;
+
+            si (e->prima[j] < ZEPHYRUM)
+            {
+                perge;
+            }
+            a = t[e->prima[j]].timestamp;
+            b = t[e->ultima[j]].timestamp;
+            /* transitus qui nihil pinxit (purgatio sola) initium
+             * gradus verticis non notat: tempus nullum */
+            p->horologii_ms[j] = a == MTLCounterErrorValue
+                || b == MTLCounterErrorValue || a == ZEPHYRUM
+                || b < a ? 0.0 : (f64)(b - a) * scala / 1000000.0;
+        }
+        [e->mandata release];
+        e->mandata = nil;
     }
-    p->pendentium = manent;
+}
+
+/* finis quadri: exempla eius legentur cum mandata currentia perfecta
+ * erunt */
+interior vacuum
+_horologia_claudere (
+    Pictrix* p)
+{
+    si (p->exemplar >= ZEPHYRUM)
+    {
+        _mandata_incipere(p);
+        p->exemplaria[p->exemplar].mandata = [p->mandata retain];
+        p->exemplar = -1;
+    }
+}
+
+/* exemplar liberum quadro novo; nullum liberum: quadrum non metitur */
+interior vacuum
+_horologia_aperire (
+    Pictrix* p)
+{
+    i32 k;
+    i32 j;
+
+    p->exemplar  = -1;
+    p->exempla   = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < EXEMPLARIA; k++)
+    {
+        si (p->exemplaria[k].res && !p->exemplaria[k].mandata)
+        {
+            per (j = ZEPHYRUM; j < PICTRIX_HOROLOGIA; j++)
+            {
+                p->exemplaria[k].prima[j] = -1;
+            }
+            p->exemplar = (s32)k;
+            redde;
+        }
+    }
 }
 
 interior vacuum
@@ -962,11 +1109,14 @@ pictrix_destruere (
             relictae = _relictas_tollere(p);
         }
         _solvendas_solvere(p);
-        per (k = ZEPHYRUM; k < p->pendentium; k++)
+        per (k = ZEPHYRUM; k < EXEMPLARIA; k++)
         {
-            [p->pendentia[k].mandata release];
+            [p->exemplaria[k].mandata release];
+            [p->exemplaria[k].res release];
+            p->exemplaria[k].mandata  = nil;
+            p->exemplaria[k].res      = nil;
         }
-        p->pendentium = ZEPHYRUM;
+        p->exemplar = -1;
         per (k = ZEPHYRUM; k < PICTRIX_CAPTORES; k++)
         {
             [p->captores[k] release];
@@ -1054,12 +1204,15 @@ pictrix_quadrum_incipere (
     }
     @autoreleasepool {
         /* quadrum prius non praesentatum: mandata eius mittuntur */
+        _scriptorem_claudere(p);
+        _horologia_claudere(p);
         _mandata_mittere(p, FALSUM);
         si (!_metam_aptare(p))
         {
             redde FALSUM;
         }
         _horologia_legere(p);
+        _horologia_aperire(p);
         per (k = ZEPHYRUM; k < PICTRIX_HOROLOGIA; k++)
         {
             p->horologium_clausum[k] = FALSUM;
@@ -1135,7 +1288,8 @@ pictrix_tabulam_pingere (
             _metam_fenestrae(p);
             redde FALSUM;
         }
-        visus.originX  = 0.0;
+        p->scriptor_usus  = VERUM;
+        visus.originX     = 0.0;
         visus.originY  = 0.0;
         visus.width    = (double)p->latitudo;
         visus.height   = (double)p->altitudo;
@@ -1195,6 +1349,7 @@ pictrix_praesentare (
             [copia endEncoding];
             [p->mandata presentDrawable:quadrum];
         }
+        _horologia_claudere(p);
         _mandata_mittere(p, FALSUM);
         /* quadrum datum est: res intra id solutae nunc dimittuntur
          * (mandata missa eas ipsa tenent donec perfecta) */
@@ -1961,6 +2116,7 @@ pictrix_pingere (
             _errorem(p, "scriptor aperiri non potest", NIHIL);
             redde ZEPHYRUM;
         }
+        p->scriptor_usus = VERUM;
         sectio.x       = ZEPHYRUM;
         sectio.y       = ZEPHYRUM;
         sectio.width   = (NSUInteger)p->currens_latitudo;
@@ -2309,10 +2465,17 @@ pictrix_rem_vivam_legere (
  * Horologia machinae
  * ==================================================
  *
- * Tempus machinae Metal per tabulam mandatorum dat (GPUStartTime,
- * GPUEndTime). Ergo locus horologii tabulam suam accipit: incipere
- * mandata hactenus data mittit et novam incipit, finire eam mittit
- * et tenet donec perfecta sit (legitur in initio quadri sequentis). */
+ * Quisque scriptor (transitus Metal) initium graduum verticis et
+ * finem graduum pixelorum in exemplari quadri notat; horologium
+ * scriptores inter incipere et finire apertos complectitur. Exempla
+ * leguntur cum mandata quadri perfecta sunt (initio quadri alicuius
+ * sequentis). Tempora transituum se TEGERE possunt: machina vertices
+ * transitus proximi iam vertit dum pixela prioris pingit.
+ *
+ * Olim horologium quodque tabulam mandatorum suam habuit
+ * (GPUStartTime, GPUEndTime): mandata scissa quadrum ambulatoris
+ * quarta parte tardius fecerunt, et raro metiri peius erat (quadrum
+ * mensum CXXX ms haesit). */
 
 vacuum
 pictrix_horologium_incipere (
@@ -2324,10 +2487,14 @@ pictrix_horologium_incipere (
     {
         redde;      /* locus semel per quadrum */
     }
-    @autoreleasepool {
-        _mandata_mittere(p, FALSUM);
-        _mandata_incipere(p);
+    /* scriptor qui nihil adhuc pinxit (meta modo posita) huius loci
+     * est; qui pinxit clauditur, et proximus hic numeratur */
+    si (p->scriptor && p->scriptor_usus)
+    {
+        _scriptorem_claudere(p);
     }
+    p->horologii_prima = (s32)p->exempla
+        - (p->scriptor && p->exempla >= II ? 2 : 0);
     p->horologium_apertum = (s32)locus;
 }
 
@@ -2340,17 +2507,20 @@ pictrix_horologium_finire (
     {
         redde;
     }
-    @autoreleasepool {
-        _scriptorem_claudere(p);
-        _mandata_incipere(p);
-        si (p->pendentium < PENDENTIA_MAXIMA)
+    _scriptorem_claudere(p);
+    si (p->exemplar >= ZEPHYRUM && p->exempla < EXEMPLA_MAXIMA)
+    {
+        si ((s32)p->exempla > p->horologii_prima)
         {
-            p->pendentia[p->pendentium].mandata = [p->mandata retain];
-            p->pendentia[p->pendentium].locus   = locus;
-            p->pendentium++;
+            Exemplar* e = &p->exemplaria[p->exemplar];
+
+            e->prima[locus]   = p->horologii_prima;
+            e->ultima[locus]  = (s32)p->exempla - I;
         }
-        _mandata_mittere(p, FALSUM);
-        _mandata_incipere(p);
+        alioquin
+        {
+            p->horologii_ms[locus] = 0.0;   /* nihil pictum */
+        }
     }
     p->horologium_clausum[locus]  = VERUM;
     p->horologium_apertum         = -1;
