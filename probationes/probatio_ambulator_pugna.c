@@ -323,6 +323,7 @@ _sectio_pictura (
         StereometriaMatrix* matrices;
      StatuaLocatarumNumeri  numeri;
                        i32  k;
+                       f32  candor[IV];
 
     CREDO_GRADUS("quaeque limax una locata; pulvis in vaporibus");
     _incipere(&l, contextus->piscina, _nusquam);
@@ -338,6 +339,31 @@ _sectio_pictura (
         &l.a.pugna, &l.a.prior, m, 0.5f), ZEPHYRUM);
     statua_locatae_numeri(index, &numeri);
     CREDO_AEQUALIS_I32(numeri.numerus, II);
+
+    CREDO_GRADUS("frusta oculo proxima absunt, longinqua integra");
+    ambulator_pugna_picturam_spargere(p, AMBULATOR_FRUSTUM_FLAMMAE,
+        0.0f, 5.0f, 0.0f, X, 1.0f, 0.3f, 1.0f);
+    ambulator_pugna_picturam_spargere(p, AMBULATOR_FRUSTUM_PULVERIS,
+        0.0f, 5.0f, 0.0f, X, 1.0f, 0.3f, 1.0f);
+    ambulator_pugna_picturam_gradui(p, &l.a.pugna);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        /* sine vi; vi plena procul; vi plena prope; medium */
+        hic_manens constans f32 ALTA[]  = { 5.0f, 15.0f, 5.0f, 7.4f };
+        hic_manens constans f32 VIS[]   = { 0.0f, 1.0f, 1.0f, 1.0f };
+
+        ambulator_pugna_picturam_tenuare(p, 0.0f, ALTA[k], 0.0f,
+            VIS[k]);
+        statua_locatae_vacare(index);
+        CREDO_AEQUALIS_I32(ambulator_pugna_pictura_locare(p, index,
+            &l.a.pugna, &l.a.prior, m, 0.5f), k == II ? ZEPHYRUM : X);
+        statua_locatae_numeri(index, &numeri);
+        CREDO_AEQUALIS_I32(numeri.numerus, k == II ? II : XII);
+        candor[k] = ambulator_pugna_pictura_vapores(p)[ZEPHYRUM].candor;
+    }
+    CREDO_F32_PROXIMUS(candor[I], candor[ZEPHYRUM], 0.0001f);
+    CREDO_VERUM(candor[III] < 0.9f * candor[ZEPHYRUM]);
+    CREDO_VERUM(candor[III] > 0.0f);
 
     CREDO_GRADUS("persona sine cyclis pugnae: corpus totum vertitur");
     f = plastica_figura_legere(textus, ZEPHYRUM, contextus->piscina);

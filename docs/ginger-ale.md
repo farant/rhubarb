@@ -231,6 +231,7 @@ A character in a level.
 | `unda_lusor` | Surfing on a wave of earth: twice running speed over any ground, up cliffs and across water. Works in any game built on `mundus_lusor`. | `unda_lusor_incipere(&u, &l)`, `unda_lusor_curare(&u, &l, dt)` |
 | `unda_lusor_constitutio` | Its settings (`unda.*`) in the settings table. | `unda_lusor_constitutio_instituere(tabula, &mores, &causa)` |
 | `unda_pictura` | The wave itself: slabs of earth, sand, rock, snow or water that burst up along the path, the long boulder under the feet, and the crest left at the end. | `unda_picturam_gradui(p, &u, genus, dt)` |
+| `unda_scintillae` | The charge made visible: glowing shards circle the rider, more and closer as the charge grows, with a golden ring when it is full. | `unda_scintillas_gradui(s, &u, x, y, z, altitudo, dt)` |
 | `unda_positura` | The surfing pose for any character: sideways, knees bent, arms out, with a throw and a landing. | `unda_posituram_locare(p, &u, &locata)` |
 
 ### `orbis`

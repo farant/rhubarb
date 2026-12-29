@@ -54,6 +54,15 @@ unda_picturam_gradui (
              UndaSolum  genus,
                    f32  secundae);
 
+/* ante unda_picturam_locare: glebae cristae, quae circa oculum aut
+ * inter oculum et personam stant, minuuntur aut absunt. Numquam
+ * vocata: omnes exstant */
+vacuum
+unda_picturam_spectare (
+           UndaPictura* p,
+    StereometriaVector  oculus,
+    StereometriaVector  persona);
+
 /* Redde: numerus scriptarum */
 i32
 unda_picturam_locare (
