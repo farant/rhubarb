@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2411 questions in 635 units · quomodo 1340 · cur 331 · quid 337 · possumne 403</p>
+<p class="nota">2413 questions in 635 units · quomodo 1341 · cur 331 · quid 338 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -259,7 +259,7 @@
 <li><a href="#harena_hypogeum">harena_hypogeum</a> <span class="nota">5</span></li>
 <li><a href="#harena_hypogeum_pictura">harena_hypogeum_pictura</a> <span class="nota">2</span></li>
 <li><a href="#harena_lateris_formae">harena_lateris_formae</a> <span class="nota">1</span></li>
-<li><a href="#harena_machinae">harena_machinae</a> <span class="nota">4</span></li>
+<li><a href="#harena_machinae">harena_machinae</a> <span class="nota">6</span></li>
 <li><a href="#harena_merces">harena_merces</a> <span class="nota">1</span></li>
 <li><a href="#harena_merces_pictura">harena_merces_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_merces_scriptura">harena_merces_scriptura</a> <span class="nota">1</span></li>
@@ -3647,6 +3647,10 @@
 <div class="responsum">The setting harena.machinae is 0, or the floor has no barrel bodies. Lanterns hang only in rooms with pillars, and the locked gate and wide halls never get swinging doors.<br><span class="nota">symbolum <code>HarenaMachinae</code> <code>harena_machinae_ante</code></span></div></li>
 <li id="harena_machinae-4"><span class="status">quid</span>what happens when a dungeon lantern is hit?
 <div class="responsum">The first ordinary hit makes it swing. The second one, the last hit of a combo, an acorn or a barrel's blast breaks the chain: it flies the way it was hit, hurts what is near where it lands, lights barrels and leaves fire on the floor.<br><span class="nota">symbolum <code>HarenaLucerna</code> <code>harena_machinae_post</code></span></div></li>
+<li id="harena_machinae-5"><span class="status">quomodo</span>how does a dungeon lift carry a player up to a platform?
+<div class="responsum">The board is a body on a sliding joint with limits and a motor. harena_machinae_ante copies its height into a collision box of the floor and moves whoever stands on it by the same amount. A player who stays on it makes it rise; left empty it goes down again. The first ride puts a heart on the platform.<br><span class="nota">symbolum <code>HarenaPegma</code> <code>harena_machinae_ante</code></span></div></li>
+<li id="harena_machinae-6"><span class="status">quid</span>what does the turning mill on a dungeon bridge do?
+<div class="responsum">Its beam turns slowly while a player is near and shoves players and creatures that it touches, also over an edge. It can be jumped over. A hit, an acorn or a blast whirls it, and while it is fast it hurts creatures, never players.<br><span class="nota">symbolum <code>HarenaMola</code> <code>harena_machinae_post</code></span></div></li>
 </ol>
 
 <h2 id="harena_merces">harena_merces</h2>

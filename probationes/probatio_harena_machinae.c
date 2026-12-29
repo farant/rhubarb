@@ -39,6 +39,8 @@ _parare (
     CredoContextus* c)
 {
     (vacuum)c;
+    memset(&_ludus, ZEPHYRUM, magnitudo(_ludus));
+    memset(&_alter, ZEPHYRUM, magnitudo(_alter));
     _piscina = piscina_generare_dynamicum("harena machinae", M * M);
 }
 
