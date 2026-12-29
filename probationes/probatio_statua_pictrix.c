@@ -4262,6 +4262,7 @@ _sectio_foramen (
                     i32  longinquae_dextrae    = ZEPHYRUM;
                     i32  ambae                 = ZEPHYRUM;
                     i32  mixtae                = ZEPHYRUM;
+                    i32  integra;
                     i32  summa_orae;
                     i32  x;
                     i32  y;
@@ -4468,6 +4469,31 @@ _sectio_foramen (
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
     CREDO_VERUM(MEDIUM(&s) != vacua);
     m->emissiva = FALSUM;
+
+    /* UBIQUE: neque foramen neque acies eam tangunt; propinqua
+     * communis eadem acie hebescit (margines mutantur) */
+    CREDO_GRADUS("ubique: intra et extra foramen eadem, semper acuta");
+    m->ubique = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), plena);
+    summa_orae             = _summa(&s);
+    lux.foramen[ZEPHYRUM]  = -100.0f;
+    lux.foramen[II]        = 100.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_summa(&s), summa_orae);
+    integra              = _lucida(&s, plena);
+    lux.acies_distantia  = 100.0f;
+    lux.acies_zona       = 1.0f;
+    lux.acies_transitus  = 2.0f;
+    lux.acies_radius     = 0.04f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_lucida(&s, plena), integra);
+    m->ubique = FALSUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_VERUM(_lucida(&s, plena) < integra);
+    lux.acies_radius       = 0.0f;
+    lux.foramen[ZEPHYRUM]  = 3.0f;
+    lux.foramen[II]        = 5.0f;
 
     CREDO_GRADUS("ora: herba extra foramen non pingitur");
     m->herbosa         = 2.0f;

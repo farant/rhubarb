@@ -219,6 +219,19 @@ statua_structor_materia_nivalis (
                b32  nivalis);
 
 /*
+ * statua_structor_materia_ubique - res quae etiam extra terram
+ * propinquam pingitur (StatuaMateria.ubique): aves procul visae.
+ * Materia structoris initio talis non est.
+ *
+ * Redde: FALSUM si structor NIHIL aut materia extra fines
+ */
+b32
+statua_structor_materia_ubique (
+    StatuaStructor* s,
+               s32  materia,
+               b32  ubique);
+
+/*
  * statua_structor_materiam_ventilare - quantum materia VENTO
  * moveatur (StatuaMateria.ventosa, .tremula; ZEPHYRUM utrumque: stat,
  * ut omnis materia structoris initio). Negativa ut ZEPHYRUM.
