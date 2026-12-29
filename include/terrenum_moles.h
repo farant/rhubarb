@@ -40,6 +40,11 @@ nomen structura {
     f32 inclinatio;   /* 0 .. 1: quantum facies sursum recedit */
     f32 ora;          /* 0 .. 1: quantum ora summa attrita est */
     b32 laminae;      /* cellulae tenues supra solum tolluntur */
+    /* viae liberae (ora antrorum): cellulae quarum centrum in eis
+     * iacet tolluntur, ceterae ad marginem praeciduntur. Tabula
+     * vocantis; NIHIL et 0: nullae */
+    constans TerrenumApertura* aperturae;
+                          i32  aperturarum;
 } TerrenumMolesForma;
 
 nomen structura {

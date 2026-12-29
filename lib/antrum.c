@@ -22,6 +22,12 @@
 #define AREA               5.0f      /* ante limen, plana */
 #define AREAE_GRADUS       1.1f
 #define CELLAE_LATUS       V
+/* VIA: porta tota (postes cum facibus) et area ante eam. Post limen
+ * rupes ad tenebras portae accedit, non ultra */
+#define VIAE_RETRO         0.45f
+#define VIAE_LONGITUDO     10.0f
+#define VIAE_DIMIDIUM      2.4f
+#define VIAE_EXPANSIO      0.12f
 
 interior f32
 _altum (
@@ -358,4 +364,19 @@ antra_proximum (
         }
     }
     redde proximum;
+}
+
+vacuum
+antrum_apertura (
+      constans Antrum* os,
+     TerrenumApertura* apertura)
+{
+    apertura->x          = os->x;
+    apertura->z          = os->z;
+    apertura->foras_x    = os->foras_x;
+    apertura->foras_z    = os->foras_z;
+    apertura->retro      = VIAE_RETRO;
+    apertura->longitudo  = VIAE_LONGITUDO;
+    apertura->dimidium   = VIAE_DIMIDIUM;
+    apertura->expansio   = VIAE_EXPANSIO;
 }
