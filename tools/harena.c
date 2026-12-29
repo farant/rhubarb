@@ -105,6 +105,7 @@ externus constans ProvenientiaRelatio provenientia_harena;
 #define ROGATIONUM_VIA        "build/harena/portus.txt"
 #define NUMERORUM_VIA         "build/harena/numeri.volumen"
 #define ARTIUM_VIA            "build/harena/artes.txt"
+#define BACULI_LIMEN          0.6f
 #define COLLECTIO             "assets__harena"
 /* post personas: spora, gigas, saxum eius */
 #define PERSONAE_QUADRA       CL
@@ -217,6 +218,8 @@ HarenaDescensusPictura  descensus_pictura;
             HarenaArtes  liber;
            ArtesTabella  arbor;
                     b32  arbor_patet;
+                   i32  baculi_gradus; /* quot baculus idem petit */
+            ArtesActio  baculi_actio;
                     b32  artes_manent;  /* in lima servantur */
       HarenaIactusMores  iactuum;
     HarenaElementaMores  elementorum;
@@ -2176,6 +2179,38 @@ _arborem_aperire (
     cursus->pausa        = FALSUM;
 }
 
+/* baculus sinister ut crux: semel, deinde post moram repetit */
+interior b32
+_baculum_legere (
+        Cursus* cursus,
+      Ligamina* l,
+    ArtesActio* actio)
+{
+    f32 dextrorsum  = ligamina_baculus(l).dextrorsum;
+    f32 sursum      = ligamina_baculus(l).sursum;
+    f32 latum       = dextrorsum < 0.0f ? -dextrorsum : dextrorsum;
+    f32 altum       = sursum < 0.0f ? -sursum : sursum;
+
+    si (latum < BACULI_LIMEN && altum < BACULI_LIMEN)
+    {
+        cursus->baculi_gradus = ZEPHYRUM;
+        redde FALSUM;
+    }
+    *actio = latum > altum
+        ? (dextrorsum > 0.0f ? ARTES_ACTIO_DEXTRORSUM
+        : ARTES_ACTIO_SINISTRORSUM)
+        : (sursum > 0.0f ? ARTES_ACTIO_SURSUM : ARTES_ACTIO_DEORSUM);
+    si (cursus->baculi_gradus && *actio != cursus->baculi_actio)
+    {
+        cursus->baculi_gradus = ZEPHYRUM;
+    }
+    cursus->baculi_actio = *actio;
+    cursus->baculi_gradus++;
+    redde cursus->baculi_gradus == I
+        || (cursus->baculi_gradus > REPETITIO_MORA
+        && cursus->baculi_gradus % REPETITIO_GRADUS == ZEPHYRUM);
+}
+
 /* tabella artium: claves lusoris qui eam aperuit */
 interior vacuum
 _arborem_curare (
@@ -2202,7 +2237,13 @@ _arborem_curare (
          b32 ulla     = FALSUM;
          b32 mutatae  = FALSUM;
          i32 k;
+  ArtesActio actio;
 
+    si (_baculum_legere(cursus, l, &actio))
+    {
+        mutatae = artes_tabella_agere(&cursus->arbor, &cursus->artes,
+            actio);
+    }
     per (k = ZEPHYRUM; k < (i32)(magnitudo(CLAVES)
         / magnitudo(CLAVES[ZEPHYRUM])); k++)
     {
@@ -2233,6 +2274,15 @@ _arborem_curare (
         (vacuum)ligamina_ictum(l, HARENA_ACTIO_SALTUS);
         (vacuum)ligamina_ictum(l, HARENA_ACTIO_FUGA);
         (vacuum)ligamina_ictum(l, HARENA_ACTIO_IACTUS);
+        /* alter quoque claudere potest: moderamen cadere solet */
+        si (ligamina_ictum(l, HARENA_ACTIO_PAUSA))
+        {
+            cursus->arbor_patet = FALSUM;
+        }
+    }
+    si (lusor && cursus->fenestra.abest)
+    {
+        cursus->arbor_patet = FALSUM;
     }
     cursus->fenestra.mus_ictus = FALSUM;
 }
