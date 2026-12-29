@@ -451,8 +451,8 @@ artes_legere (
 {
     Artes nova;
       i32 versio;
-      i32 initium = ARTES_PUNCTA;
-      i32 merita  = ZEPHYRUM;
+      i32 initium  = ARTES_PUNCTA;
+      i32 merita   = ZEPHYRUM;
       i32 nodi[ARTES_LUSORES];
       i32 k;
 

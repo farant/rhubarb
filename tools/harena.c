@@ -2047,7 +2047,7 @@ _gradum_agere (
                 &cursus->descensus.elementa.leges);
         }
         artes_praemium_promovere(&cursus->praemium, PUGNA_DT);
-        si (   harena_arbor_victos_praemiare(&cursus->praemium,
+        si (   harena_arbor_victos_curare(&cursus->praemium,
                 &cursus->artes, &cursus->artium,
                 &cursus->descensus.merces)
             || cursus->artes.inventa != inventa)
@@ -2286,9 +2286,9 @@ _socium_curare (
                b32  novus  = ligamina_ictum(l, HARENA_ACTIO_PERSONA);
                b32  priorem = ligamina_ictum(l,
                    HARENA_ACTIO_PERSONA_PRIOR);
-               b32 pausam  = ligamina_ictum(l, HARENA_ACTIO_PAUSA);
-               b32 abit    = ligamina_ictum(l, HARENA_ACTIO_TABELLA);
-               b32 arborem = ligamina_ictum(l, HARENA_ACTIO_ARBOR);
+               b32 pausam   = ligamina_ictum(l, HARENA_ACTIO_PAUSA);
+               b32 abit     = ligamina_ictum(l, HARENA_ACTIO_TABELLA);
+               b32 arborem  = ligamina_ictum(l, HARENA_ACTIO_ARBOR);
 
     f->socius_licet = _duo_licent(cursus) && !cursus->acta_dantur
         && !cursus->automaton && cursus->athletarum < II;

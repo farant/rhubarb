@@ -170,7 +170,7 @@ harena_arbor_nuntiare (
 }
 
 b32
-harena_arbor_victos_praemiare (
+harena_arbor_victos_curare (
           ArtesPraemium* p,
                   Artes* artes,
     constans ArtesMores* mores,
@@ -183,7 +183,7 @@ harena_arbor_victos_praemiare (
     {
         per (; merces->victi[k] > ZEPHYRUM; merces->victi[k]--)
         {
-            data = artes_praemiare(p, artes, mores, (ArtesVictus)k)
+            data = artes_praemium_dare(p, artes, mores, (ArtesVictus)k)
                 || data;
         }
     }
@@ -203,7 +203,8 @@ harena_arbor_praemium_nuntiare (
         redde;
     }
     artes_praemii_textus(p, textus);
-    harena_scriptura_linea(s, XXII, VERUM, RGB(CCLV, CCXX, CXX), textus);
+    harena_scriptura_linea(s, XXII, VERUM, RGB(CCLV, CCXX, CXX),
+        textus);
     harena_scriptura_linea(s, XXXIII, VERUM, RGB(CCL, CCL, CCXL),
         monitum);
 }

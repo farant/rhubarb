@@ -339,7 +339,7 @@ _gradi (
             &d->iactus.missilia, &d->elementa.leges);
     }
     artes_praemium_promovere(&h->praemium, PUGNA_DT);
-    h->artes_mutatae = harena_arbor_victos_praemiare(&h->praemium,
+    h->artes_mutatae = harena_arbor_victos_curare(&h->praemium,
         &h->possessiones->artes, h->artium, &d->merces)
         || h->artes_mutatae;
     si (   eventus == HARENA_DESCENSUS_LOCUS_NOVUS

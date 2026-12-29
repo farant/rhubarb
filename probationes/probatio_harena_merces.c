@@ -97,8 +97,8 @@ _sectio_castra (
         CREDO_NECESSE(_incipere(&nuda, semen, ZEPHYRUM, ZEPHYRUM));
         prava += hypogeum_castra_cubiculum(&nuda.h.solum)
             != HYPOGEUM_ABEST ? I : ZEPHYRUM;
-        plurimae = l.h.capsarum > plurimae ? l.h.capsarum : plurimae;
-        k        = hypogeum_castra_cubiculum(&l.h.solum);
+        plurimae  = l.h.capsarum > plurimae ? l.h.capsarum : plurimae;
+        k         = hypogeum_castra_cubiculum(&l.h.solum);
         si (k == HYPOGEUM_ABEST)
         {
             perge;
@@ -173,8 +173,9 @@ _sectio_emptio (
 
     CREDO_GRADUS("ictus emit, tenta bulla non iterum");
     CREDO_NECESSE(_ad_mercem(&l, I, C));
-    l.merces.taberna.merx[I]  = PECULIUM_CALCEI;
-    pretium                   = l.mores.peculium.pretium[PECULIUM_CALCEI];
+    l.merces.taberna.merx[I] = PECULIUM_CALCEI;
+    pretium =
+        l.mores.peculium.pretium[PECULIUM_CALCEI];
     _gradus(&l, v, I);
     CREDO_VERUM(l.merces.emit);
     _gradus(&l, v, V);
@@ -199,7 +200,8 @@ _sectio_emptio (
     l.merces.peculium.res[PECULIUM_ASSECLA]  = II;
     harena_merces_cadere(&l.merces, &l.mores);
     CREDO_AEQUALIS_S32(l.merces.peculium.nummi, (s32)V);
-    CREDO_AEQUALIS_S32(l.merces.peculium.res[PECULIUM_ASSECLA], (s32)II);
+    CREDO_AEQUALIS_S32(l.merces.peculium.res[PECULIUM_ASSECLA],
+        (s32)II);
 
     CREDO_GRADUS("res offerendae ad numerum in locum suum redeunt");
     res = l.merces.taberna.merx[I];
@@ -215,8 +217,10 @@ _foris (
                f32  y,
                f32  z)
 {
-    redde !(x > -0.5f * l->p.latitudo - 0.6f && x < 0.5f * l->p.latitudo + 0.6f
-        && z > -0.5f * l->p.profunditas - 0.6f && z < 0.5f * l->p.profunditas + 0.6f
+    redde !(x > -0.5f * l->p.latitudo - 0.6f
+        && x < 0.5f * l->p.latitudo + 0.6f
+        && z > -0.5f * l->p.profunditas - 0.6f
+        && z < 0.5f * l->p.profunditas + 0.6f
         && y > -12.0f && y < 40.0f);
 }
 
@@ -230,11 +234,11 @@ _perficere (
             i32* casus_,
             i32* gradus)
 {
-    f32 ante_x = 0.0f;
-    f32 ante_z = 0.0f;
-    i32 pressus = ZEPHYRUM;
-    i32 vitat   = ZEPHYRUM;
-    f64 quo     = 0.0;
+    f32 ante_x   = 0.0f;
+    f32 ante_z   = 0.0f;
+    i32 pressus  = ZEPHYRUM;
+    i32 vitat    = ZEPHYRUM;
+    f64 quo      = 0.0;
     i32 k;
 
     per (k = ZEPHYRUM; k < GRADUS_MAXIMI
@@ -243,7 +247,7 @@ _perficere (
         constans PugnaAthleta* a = &l->p.athletae[ZEPHYRUM];
                 PugnaVoluntas  v = harena_hypogeum_automaton(&l->h,
                     &l->p, ZEPHYRUM);
-                          i32  j;
+                          i32 j;
 
         /* in hostem post columnam recta it: qui secundam totam haeret
          * paulisper aliorsum it, ut lusor quivis */
@@ -318,10 +322,10 @@ _sectio_cursus (
     per (j = ZEPHYRUM; j < magnitudo(RATIONES)
         / magnitudo(RATIONES[ZEPHYRUM]); j++)
     {
-        i32 finita   = ZEPHYRUM;
-        i32 foris    = ZEPHYRUM;
-        i32 casus_   = ZEPHYRUM;
-        i32 gradus   = ZEPHYRUM;
+        i32 finita  = ZEPHYRUM;
+        i32 foris   = ZEPHYRUM;
+        i32 casus_  = ZEPHYRUM;
+        i32 gradus  = ZEPHYRUM;
         i64 semen;
 
         CREDO_GRADUS(RATIONES[j].titulus);
@@ -371,15 +375,15 @@ _sectio_muri (
         l.merces.peculium.res[PECULIUM_CRYSTALLUS]  = V;
         per (k = ZEPHYRUM; k < 3600u; k++)
         {
-            PugnaVoluntas v   = _quies();
-                      f64 a   = (f64)((k / XL) * VII + (i32)semen);
-             PugnaAthleta* at = &l.p.athletae[ZEPHYRUM];
+            PugnaVoluntas  v   = _quies();
+                      f64  a   = (f64)((k / XL) * VII + (i32)semen);
+             PugnaAthleta* at  = &l.p.athletae[ZEPHYRUM];
 
-            v.x      = (f32)cos(a);
-            v.z      = (f32)sin(a);
-            v.saltus = k % XII < VI;
-            v.fuga   = k % XVII == ZEPHYRUM;
-            at->vita = l.m.vita;
+            v.x       = (f32)cos(a);
+            v.z       = (f32)sin(a);
+            v.saltus  = k % XII < VI;
+            v.fuga    = k % XVII == ZEPHYRUM;
+            at->vita  = l.m.vita;
             _gradus(&l, v, I);
             foris   += _foris(&l, at->x, at->y, at->z) ? I : ZEPHYRUM;
             summum  = at->y > summum ? at->y : summum;

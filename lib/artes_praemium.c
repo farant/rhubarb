@@ -47,7 +47,7 @@ artes_mores_instituere (
 }
 
 b32
-artes_praemiare (
+artes_praemium_dare (
           ArtesPraemium* p,
                   Artes* artes,
     constans ArtesMores* mores,
@@ -69,9 +69,9 @@ artes_praemiare (
     {
         p->puncta = ZEPHYRUM;
     }
-    p->victus  = victus;
-    p->puncta  += addita;
-    p->restat  = NUNTIUS;
+    p->victus = victus;
+    p->puncta += addita;
+    p->restat = NUNTIUS;
     redde VERUM;
 }
 

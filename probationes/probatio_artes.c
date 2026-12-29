@@ -90,9 +90,9 @@ interior vacuum
 _sectio_praemium (
     CredoContextus* c)
 {
-    ArtesPraemium p;
-       ArtesMores m = artes_mores_ordinarii();
-            Artes a;
+    ArtesPraemium  p;
+       ArtesMores  m = artes_mores_ordinarii();
+            Artes  a;
       Constitutio* tabula = constitutio_creare(c->piscina);
  ConstitutioCausa  causa;
         character  textus[ARTES_PRAEMII_TEXTUS];
@@ -105,12 +105,12 @@ _sectio_praemium (
     CREDO_GRADUS("gigas punctum dat; nuntius id dicit et finitur");
     memset(&p, ZEPHYRUM, magnitudo(p));
     artes_incipere(&a);
-    CREDO_VERUM(artes_praemiare(&p, &a, &m, ARTES_VICTUS_GIGAS));
+    CREDO_VERUM(artes_praemium_dare(&p, &a, &m, ARTES_VICTUS_GIGAS));
     CREDO_AEQUALIS_S32(artes_puncta(&a), (s32)ARTES_PUNCTA + I);
     artes_praemii_textus(&p, textus);
     CREDO_AEQUALIS_I32((i32)strcmp(textus,
         "The golem fell: 1 new skill point!"), ZEPHYRUM);
-    CREDO_VERUM(artes_praemiare(&p, &a, &m, ARTES_VICTUS_GIGAS));
+    CREDO_VERUM(artes_praemium_dare(&p, &a, &m, ARTES_VICTUS_GIGAS));
     artes_praemii_textus(&p, textus);
     CREDO_AEQUALIS_I32((i32)strcmp(textus,
         "The golem fell: 2 new skill points!"), ZEPHYRUM);
@@ -119,11 +119,11 @@ _sectio_praemium (
 
     CREDO_GRADUS("numerus morum valet; ultra arborem nihil datur");
     m.victi[ARTES_VICTUS_GIGAS] = III;
-    CREDO_VERUM(artes_praemiare(&p, &a, &m, ARTES_VICTUS_GIGAS));
+    CREDO_VERUM(artes_praemium_dare(&p, &a, &m, ARTES_VICTUS_GIGAS));
     CREDO_AEQUALIS_S32(p.puncta, III);
     a.merita = (s32)ARTES_PUNCTA_SUMMA - (s32)ARTES_PUNCTA - I;
-    CREDO_VERUM(artes_praemiare(&p, &a, &m, ARTES_VICTUS_GIGAS));
-    CREDO_FALSUM(artes_praemiare(&p, &a, &m, ARTES_VICTUS_GIGAS));
+    CREDO_VERUM(artes_praemium_dare(&p, &a, &m, ARTES_VICTUS_GIGAS));
+    CREDO_FALSUM(artes_praemium_dare(&p, &a, &m, ARTES_VICTUS_GIGAS));
     CREDO_AEQUALIS_S32(artes_puncta(&a), (s32)ARTES_PUNCTA_SUMMA);
 }
 

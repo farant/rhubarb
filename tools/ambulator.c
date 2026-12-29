@@ -589,7 +589,7 @@ nomen structura {
                    i32  additamentorum;
     constans character* possessiones;  /* -possessiones; NIHIL: ut
                                         * editiones */
-                   s64  editiones;  /* -editiones; -I ordinarie */
+                   s64 editiones;  /* -editiones; -I ordinarie */
 } Optiones;
 
 /* partes indicis scaenae, ordine quo adduntur (_scaenam_implere) */
@@ -787,7 +787,7 @@ nomen structura {
                       s32  cordum_pictorum;
     /* ORA ANTRORUM ET HYPOGEA (-antra). hypogeum primo introitu
      * struitur, deinde manet; dum in_hypogeo mundus stat */
-           AmbulatorAntra  antra;
+           AmbulatorAntra antra;
     /* CASTRA MERCATORUM (-castra); cum portis antrorum traduntur */
           AmbulatorCastra  castra;
              StatuaLocata  aliena[ANTRA_VICINA + CASTRA_VICINA];
@@ -805,7 +805,7 @@ nomen structura {
                    Antrum  intrandi_os;
                       b32  bulla_intus;       /* tenta cum foras itur:
                                                * tacet donec solvitur */
-                      i32  altitudo_petita;   /* tabulae: -altitudo */
+                      i32 altitudo_petita;   /* tabulae: -altitudo */
     /* UNDA TERRAE (ambulator_unda.h): R, aut baculus sinister pressus */
                       b32 undae_valet;
             AmbulatorUnda unda;
@@ -5785,8 +5785,8 @@ interior b32
 _os_curare (
     Cursus* cursus)
 {
-    constans MundusLatusMontatio* m   = &cursus->ambulator.latus;
-           constans MundusCorpus* c   = &m->lusor.corpus;
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+           constans MundusCorpus* c = &m->lusor.corpus;
                  constans Antrum* os;
 
     si (   !_in_terra(cursus) || mundus_latus_intus(m)
@@ -5816,9 +5816,9 @@ interior vacuum
 _ante_os_ponere (
     Cursus* cursus)
 {
-    constans Antrum* os = &cursus->intrandi_os;
-       MundusLusor* l  = &cursus->ambulator.latus.lusor;
-               f32  longe;
+    constans Antrum* os  = &cursus->intrandi_os;
+        MundusLusor* l   = &cursus->ambulator.latus.lusor;
+                f32  longe;
 
     per (longe = FORAS_LONGE; longe > 1.0f; longe -= 0.4f)
     {
@@ -5957,13 +5957,13 @@ _bullam_intus_tentam_tacere (
  * reddebat */
 interior vacuum
 _scalam_aptare (
-             Cursus* cursus,
+              Cursus* cursus,
     constans Eventus* e)
 {
     s32 alta;
     s32 scala;
 
-    si (e->genus != EVENTUS_MUTARE_MAGNITUDINEM || !cursus->tabula
+    si (   e->genus != EVENTUS_MUTARE_MAGNITUDINEM || !cursus->tabula
         || cursus->altitudo_petita == ZEPHYRUM)
     {
         redde;
@@ -6415,7 +6415,7 @@ _victoriam_curare (
         ambulator_pingendum_ponere(&cursus->ambulator);
     }
     si (   cursus->pugna.gigas.victus && !victus_prior
-        && artes_praemiare(&cursus->artium.praemium,
+        && artes_praemium_dare(&cursus->artium.praemium,
             &cursus->possessiones.artes, &cursus->constitutio.artes,
             ARTES_VICTUS_GIGAS))
     {
@@ -7492,8 +7492,8 @@ _possessiones_parare (
                Cursus* cursus,
     constans Optiones* optiones)
 {
-    constans character* via = optiones->possessiones;
-    LudusServatusStatus status;
+     constans character* via = optiones->possessiones;
+    LudusServatusStatus  status;
 
     cursus->mercium = harena_merces_mores_ordinarii();
     possessiones_incipere(&cursus->possessiones);

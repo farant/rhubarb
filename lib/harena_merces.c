@@ -180,11 +180,11 @@ harena_merces_mores_ordinarii (vacuum)
 {
     HarenaMercesMores m;
 
-    m.peculium   = peculium_mores_ordinarii();
-    m.praeda     = praeda_mores_ordinarii();
+    m.peculium  = peculium_mores_ordinarii();
+    m.praeda    = praeda_mores_ordinarii();
     m.asseclae  = asseclae_mores_ordinarii();
-    m.castra     = LX;
-    m.gigantis   = XX;
+    m.castra    = LX;
+    m.gigantis  = XX;
     redde m;
 }
 
@@ -300,8 +300,8 @@ _laesus (
     constans Pugna* pugna,
                s32  plena)
 {
-    i32 laesus  = PUGNA_NEMO;
-    s32 minima  = plena;
+    i32 laesus = PUGNA_NEMO;
+    s32 minima = plena;
     i32 k;
 
     per (k = ZEPHYRUM; k < pugna->athletarum; k++)
@@ -310,8 +310,8 @@ _laesus (
 
         si (a->actus != PUGNA_IACET && a->vita < minima)
         {
-            minima  = a->vita;
-            laesus  = k;
+            minima = a->vita;
+            laesus = k;
         }
     }
     redde laesus;

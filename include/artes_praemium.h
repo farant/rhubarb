@@ -4,7 +4,7 @@
  * (modulus "artes") stat: numeri in ludo ipso mutantur.
  *
  * DOMINUM ADDERE: valor in ArtesVictus, titulus eius et linea una
- * morum in artes_praemium.c. Qui eum vinci videt artes_praemiare vocat
+ * morum in artes_praemium.c. Qui eum vinci videt artes_praemium_dare vocat
  * (in hypogeo: merces.victi[...]++, cetera vocans facit).
  *
  * USUS:
@@ -12,7 +12,7 @@
  *   artes_mores_instituere(tabula, &mores, &causa);
  *   gradu quoque:
  *       (vacuum)artes_initium_ponere(&artes, mores.initium);
- *       si (victus_est) artes_praemiare(&p, &artes, &mores,
+ *       si (victus_est) artes_praemium_dare(&p, &artes, &mores,
  *           ARTES_VICTUS_GIGAS);
  *       artes_praemium_promovere(&p, dt);
  */
@@ -56,7 +56,7 @@ artes_mores_instituere (
 /* puncta pro @victo addere et nuntium incipere. FALSUM: nihil additum
  * (mores nihil dant aut arbor tota iam emi potest) */
 b32
-artes_praemiare (
+artes_praemium_dare (
           ArtesPraemium* p,
                   Artes* artes,
     constans ArtesMores* mores,

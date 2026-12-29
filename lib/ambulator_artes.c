@@ -97,7 +97,7 @@ ambulator_artes_pingere (
     HarenaScriptura s;
      PiscinaNotatio nota;
 
-    si (!a->scriptura || (!a->arbor.patet
+    si (   !a->scriptura || (!a->arbor.patet
         && a->praemium.restat <= 0.0f))
     {
         redde;

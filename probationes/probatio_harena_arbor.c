@@ -122,7 +122,7 @@ _sectio_bulla (
     CREDO_FALSUM(a.patet);
 }
 
-/* victi semel praemiantur */
+/* victi semel numerantur */
 interior vacuum
 _sectio_victi (
     CredoContextus* c)
@@ -136,11 +136,11 @@ hic_manens HarenaMerces merces;
     memset(&p, ZEPHYRUM, magnitudo(p));
     harena_merces_incipere(&merces, ZEPHYRUM, I);
     artes_incipere(&artes);
-    CREDO_FALSUM(harena_arbor_victos_praemiare(&p, &artes, &m,
+    CREDO_FALSUM(harena_arbor_victos_curare(&p, &artes, &m,
         &merces));
     merces.victi[ARTES_VICTUS_GIGAS] = II;
-    CREDO_VERUM(harena_arbor_victos_praemiare(&p, &artes, &m, &merces));
-    CREDO_FALSUM(harena_arbor_victos_praemiare(&p, &artes, &m,
+    CREDO_VERUM(harena_arbor_victos_curare(&p, &artes, &m, &merces));
+    CREDO_FALSUM(harena_arbor_victos_curare(&p, &artes, &m,
         &merces));
     CREDO_AEQUALIS_S32(artes.merita, II);
 }

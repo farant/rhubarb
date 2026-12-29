@@ -62,7 +62,7 @@ harena_arbor_nuntiare (
 /* quos lusores hoc gradu vicerunt (@merces.victi): puncta pro eis
  * dantur et victi numerantur. VERUM: @artes servandae sunt */
 b32
-harena_arbor_victos_praemiare (
+harena_arbor_victos_curare (
           ArtesPraemium* p,
                   Artes* artes,
     constans ArtesMores* mores,
