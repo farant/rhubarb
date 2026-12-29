@@ -19,6 +19,7 @@
 
 nomen structura {
     SonusBrevis breves[AMBULATOR_PUGNAE_SONI];
+    SonusBrevis nummus;
 } AmbulatorPugnaSonus;
 
 /* @ambiens iam initiatus */
@@ -33,5 +34,11 @@ ambulator_pugna_sonum_gradui (
     constans AmbulatorPugnaSonus* s,
                     SonusAmbiens* ambiens,
                   constans Pugna* pugna);
+
+/* glans capta */
+vacuum
+ambulator_pugna_nummum_sonare (
+    constans AmbulatorPugnaSonus* s,
+                    SonusAmbiens* ambiens);
 
 #endif /* AMBULATOR_PUGNA_SONUS_H */

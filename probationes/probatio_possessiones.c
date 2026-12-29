@@ -4,7 +4,10 @@
 #include "latina.h"
 #include "chorda.h"
 #include "credo.h"
+#include "constitutio.h"
 #include "filum.h"
+#include "iter_directoria.h"
+#include "ludus_servatus.h"
 #include "piscina.h"
 #include "possessiones.h"
 #include <stdio.h>
@@ -33,6 +36,7 @@ _implere (
     p->peculium.res[PECULIUM_PINNA]       = III;
     p->peculium.res[PECULIUM_CALCEI]      = II;
     p->peculium.res[PECULIUM_ASSECLA]     = IV;
+    p->peculium.res[PECULIUM_FAUCES]      = II;
     p->peculium.formae[I]                 = ASSECLA_SPINA;
     p->peculium.formae[III]               = ASSECLA_FLOS;
     (vacuum)artes_mutare(&p->artes, ZEPHYRUM, IACTUS_FRIGIDA);
@@ -129,8 +133,8 @@ _sectio_transfertur (
   PossessionesServatae* s;
 
     CREDO_GRADUS("sine vetere nihil fit, nec nova creatur");
-    CREDO_FALSUM(possessiones_transferre(vetus, nova, c->piscina,
-        (s64)M));
+    CREDO_VERUM(possessiones_transferre(vetus, nova, c->piscina,
+        (s64)M, NIHIL) == POSSESSIONES_NIHIL_TRANSFERENDUM);
     CREDO_FALSUM(filum_existit(vetus));
     CREDO_FALSUM(filum_existit(nova));
 
@@ -139,11 +143,16 @@ _sectio_transfertur (
     s = possessiones_aperire(vetus, c->piscina, &lecta, &status);
     CREDO_NECESSE(s != NIHIL);
     CREDO_VERUM(possessiones_servare(s, &data, (s64)M));
-    CREDO_FALSUM(possessiones_transferre(vetus, nova, c->piscina,
-        (s64)M));                     /* adhuc tenetur */
+    /* adhuc tenetur: nova NON creatur, et postea omnia adsunt */
+    CREDO_VERUM(possessiones_transferre(vetus, nova, c->piscina,
+        (s64)M, &status) == POSSESSIONES_TRANSLATIO_FRACTA);
+    CREDO_AEQUALIS_I32((i32)status, (i32)LUDUS_SERVATUS_OCCUPATUS);
+    CREDO_FALSUM(filum_existit(nova));
     possessiones_claudere(s);
     CREDO_VERUM(possessiones_transferre(vetus, nova, c->piscina,
-        (s64)MM));
+        (s64)MM, NIHIL) == POSSESSIONES_TRANSLATAE);
+    CREDO_FALSUM(filum_existit(_via(c,
+        "domus/ludus/p.volumen.transitus")));
     CREDO_VERUM(filum_existit(vetus));
     s = possessiones_aperire(nova, c->piscina, &lecta, &status);
     CREDO_NECESSE(s != NIHIL);
@@ -153,15 +162,233 @@ _sectio_transfertur (
     data.peculium.nummi = IX;
     CREDO_VERUM(possessiones_servare(s, &data, (s64)MMM));
     possessiones_claudere(s);
-    CREDO_FALSUM(possessiones_transferre(vetus, nova, c->piscina,
-        (s64)MMM));
+    CREDO_VERUM(possessiones_transferre(vetus, nova, c->piscina,
+        (s64)MMM, NIHIL) == POSSESSIONES_NIHIL_TRANSFERENDUM);
     s = possessiones_aperire(nova, c->piscina, &lecta, &status);
     CREDO_NECESSE(s != NIHIL);
     CREDO_AEQUALIS_S32(lecta.peculium.nummi, IX);
     possessiones_claudere(s);
 }
 
+/* reliquiae transitus interrupti et vetus laesa */
+interior vacuum
+_sectio_translatio_fracta (
+    CredoContextus* c)
+{
+             character* vetus    = _via(c, "v.volumen");
+             character* mala     = _via(c, "laesa.volumen");
+             character* nova     = _via(c, "n/p.volumen");
+             character* reliquum = _via(c, "n/p.volumen.transitus");
+          Possessiones  data;
+          Possessiones  lecta;
+   LudusServatusStatus  status;
+  PossessionesServatae* s;
+
+    CREDO_GRADUS("vetus laesa: causa dicitur, nova nulla");
+    CREDO_VERUM(filum_scribere_literis(mala, "non volumen"));
+    CREDO_VERUM(possessiones_transferre(mala, nova, c->piscina, (s64)M,
+        &status) == POSSESSIONES_TRANSLATIO_FRACTA);
+    CREDO_VERUM(status != LUDUS_SERVATUS_BONUS
+        && status != LUDUS_SERVATUS_VACUUS);
+    CREDO_FALSUM(filum_existit(nova));
+
+    CREDO_GRADUS("reliquiae laesae cursus prioris non obstant");
+    _implere(&data);
+    s = possessiones_aperire(vetus, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_VERUM(possessiones_servare(s, &data, (s64)M));
+    possessiones_claudere(s);
+    CREDO_VERUM(filum_directorium_creare_cum_parentibus(_via(c, "n")));
+    CREDO_VERUM(filum_scribere_literis(reliquum, "semifactum"));
+    CREDO_VERUM(possessiones_transferre(vetus, nova, c->piscina,
+        (s64)MM, NIHIL) == POSSESSIONES_TRANSLATAE);
+    s = possessiones_aperire(nova, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_VERUM(memcmp(&data, &lecta, magnitudo(data)) == ZEPHYRUM);
+    possessiones_claudere(s);
+}
+
+/* cursus prior plagulam vacuam reliquit, vetus plena manet */
+interior vacuum
+_sectio_vacua_relicta (
+    CredoContextus* c)
+{
+             character* vetus = _via(c, "v.volumen");
+             character* nova  = _via(c, "n/p.volumen");
+          Possessiones  data;
+          Possessiones  lecta;
+   LudusServatusStatus  status;
+  PossessionesServatae* s;
+
+    _implere(&data);
+    s = possessiones_aperire(nova, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    possessiones_claudere(s);
+    s = possessiones_aperire(vetus, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    possessiones_claudere(s);
+
+    CREDO_GRADUS("ambae vacuae: nihil fit");
+    CREDO_VERUM(possessiones_transferre(vetus, nova, c->piscina,
+        (s64)M, NIHIL) == POSSESSIONES_NIHIL_TRANSFERENDUM);
+
+    CREDO_GRADUS("vetus tenta: nova vacua manet, deinde redit totum");
+    s = possessiones_aperire(vetus, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_VERUM(possessiones_servare(s, &data, (s64)M));
+    CREDO_VERUM(possessiones_transferre(vetus, nova, c->piscina,
+        (s64)M, NIHIL) == POSSESSIONES_TRANSLATIO_FRACTA);
+    possessiones_claudere(s);
+    CREDO_VERUM(possessiones_transferre(vetus, nova, c->piscina,
+        (s64)MM, NIHIL) == POSSESSIONES_TRANSLATAE);
+    CREDO_VERUM(filum_existit(_via(c, "n/p.volumen.prior-1")));
+    CREDO_VERUM(filum_existit(vetus));
+    s = possessiones_aperire(nova, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_VERUM(memcmp(&data, &lecta, magnitudo(data)) == ZEPHYRUM);
+
+    CREDO_GRADUS("omnia consumpta: vetus NON redit");
+    possessiones_incipere(&data);
+    CREDO_VERUM(possessiones_servare(s, &data, (s64)MMM));
+    possessiones_claudere(s);
+    CREDO_VERUM(possessiones_transferre(vetus, nova, c->piscina,
+        (s64)MMM, NIHIL) == POSSESSIONES_NIHIL_TRANSFERENDUM);
+}
+
+/* linea artium cruda in plagula, sine possessionibus lecta aut scripta */
+interior vacuum
+_artes_crudae (
+         CredoContextus* c,
+     constans character* via,
+     constans character* scribenda,
+              character* lecta)
+{
+    hic_manens constans ConstitutioDeclaratio VALOR[] = {
+        { "possessiones.artes", CONSTITUTIO_TEXTUS, "", NIHIL, "255",
+          NIHIL, NIHIL, "The skill tree", NIHIL, I, VERUM }
+    };
+      LudusServatusForma  forma;
+    LudusServatusNotitia  notitia;
+      LudusServatusIndex  index;
+             Constitutio* tabula = constitutio_creare(c->piscina);
+           LudusServatus* s;
+         ConstitutioGrex* grex;
+                  chorda  t;
+
+    memset(&forma, ZEPHYRUM, magnitudo(forma));
+    memset(&index, ZEPHYRUM, magnitudo(index));
+    forma.ludus   = "possessiones";
+    forma.versio  = I;
+    CREDO_VERUM(constitutio_modulum_instituere(tabula, "possessiones", I,
+        NIHIL));
+    CREDO_VERUM(constitutio_valores_declarare(tabula, "possessiones",
+        VALOR, I, NIHIL));
+    s = ludus_servatus_aperire(via, &forma, tabula, c->piscina,
+        &notitia);
+    CREDO_NECESSE(s != NIHIL);
+    si (scribenda)
+    {
+        grex = ludus_servatus_gregem_incipere(s, "", (s64)MMM,
+            c->piscina);
+        constitutio_grex_ponere(grex, "possessiones.artes",
+            constitutio_valor_crudus(chorda_ex_literis(scribenda,
+                c->piscina)));
+        CREDO_VERUM(ludus_servatus_committere(s, grex, &index, NIHIL));
+    }
+    t = constitutio_textus(tabula, constitutio_ansa(tabula,
+        "possessiones.artes", CONSTITUTIO_TEXTUS, NIHIL));
+    CREDO_NECESSE(t.mensura < CCLVI);
+    memcpy(lecta, t.datum, (size_t)t.mensura);
+    lecta[t.mensura] = '\0';
+    ludus_servatus_claudere(s);
+    constitutio_destruere(tabula);
+}
+
+interior i32
+_exemplaria (
+    CredoContextus* c)
+{
+    DirectoriumIterator* iter = directorium_iterator_aperire(
+        credo_area(c), c->piscina);
+     DirectoriumIntroitus* intro;
+                    i32  n = ZEPHYRUM;
+
+    CREDO_NECESSE(iter != NIHIL);
+    dum ((intro = directorium_iterator_proximum(iter)) != NIHIL)
+    {
+        si (chorda_continet(intro->titulus,
+            chorda_ex_literis(".artes-", c->piscina)))
+        {
+            n++;
+        }
+    }
+    directorium_iterator_claudere(iter);
+    redde n;
+}
+
+interior vacuum
+_sectio_artes_ignotae (
+    CredoContextus* c)
+{
+    hic_manens constans character* constans LINEAE[] = {
+        "artes 99 20 0 0 1 2 3 novum quid", "laesum"
+    };
+             character* via  = _via(c, "a.volumen");
+             character* nova = _via(c, "b.volumen");
+          Possessiones  data;
+          Possessiones  lecta;
+   LudusServatusStatus  status;
+  PossessionesServatae* s;
+             character  linea[CCLVI];
+                   i32  k;
+
+    _implere(&data);
+    s = possessiones_aperire(via, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_FALSUM(possessiones_artes_ignotae(s));
+    CREDO_VERUM(possessiones_servare(s, &data, (s64)M));
+    possessiones_claudere(s);
+    CREDO_AEQUALIS_I32(_exemplaria(c), ZEPHYRUM);
+
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        CREDO_GRADUS("linea ignota manet dum cetera servantur");
+        _artes_crudae(c, via, LINEAE[k], linea);
+        s = possessiones_aperire(via, c->piscina, &lecta, &status);
+        CREDO_NECESSE(s != NIHIL);
+        CREDO_VERUM(possessiones_artes_ignotae(s));
+        /* aedificatio quae cetera nomina nescit ea non delevit */
+        CREDO_AEQUALIS_S32(lecta.peculium.res[PECULIUM_FAUCES],
+            (s32)II);
+        CREDO_AEQUALIS_I32(_exemplaria(c), k + I);
+        lecta.peculium.nummi = (s32)(M + k);
+        CREDO_VERUM(possessiones_servare(s, &lecta, (s64)(II * MM)));
+        possessiones_claudere(s);
+        _artes_crudae(c, via, NIHIL, linea);
+        CREDO_LITERAE_AEQUALES(linea, LINEAE[k]);
+
+        CREDO_GRADUS("iterum aperta: exemplar alterum non fit");
+        s = possessiones_aperire(via, c->piscina, &lecta, &status);
+        CREDO_NECESSE(s != NIHIL);
+        CREDO_AEQUALIS_S32(lecta.peculium.nummi, (s32)(M + k));
+        possessiones_claudere(s);
+        CREDO_AEQUALIS_I32(_exemplaria(c), k + I);
+    }
+
+    CREDO_GRADUS("translatio lineam ignotam secum fert");
+    CREDO_VERUM(possessiones_transferre(via, nova, c->piscina,
+        (s64)(II * MM), NIHIL) == POSSESSIONES_TRANSLATAE);
+    _artes_crudae(c, nova, NIHIL, linea);
+    CREDO_LITERAE_AEQUALES(linea, LINEAE[I]);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "translatio_fracta", _sectio_translatio_fracta, NIHIL, NIHIL,
+      NIHIL, NIHIL },
+    { "vacua_relicta", _sectio_vacua_relicta, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "artes_ignotae", _sectio_artes_ignotae, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { "circuitus", _sectio_circuitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "recusatur", _sectio_recusatur, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transfertur", _sectio_transfertur, NIHIL, NIHIL, NIHIL, NIHIL },

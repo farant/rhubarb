@@ -24,6 +24,7 @@
 #include "acies_visus.h"
 #include "ambulator_castra.h"
 #include "ambulator_gigas.h"
+#include "ambulator_praeda.h"
 #include "artes_praemium.h"
 #include "aura.h"
 #include "cadentia.h"
@@ -65,6 +66,7 @@ nomen structura {
                 PugnaMores pugna;         /* quoque gradu lecti */
                 GigasMores gigantis;      /* quoque gradu lecti */
     AmbulatorGigantesMores gigantes;  /* ubi et quam crebro */
+      AmbulatorPraedaMores praeda;        /* quoque gradu lecti */
                CastraMores castra;        /* mercatores vagi */
            AciesVisusMores acies;         /* quoque quadro lecti */
                 ArtesMores artes;         /* item, etiam in antris */

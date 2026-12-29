@@ -22,6 +22,7 @@ hic_manens constans structura {
     { "Thornling", "Changes a pet: it hits much harder" },
     { "Puffling", "Changes a pet: it hits all enemies near" },
     { "Bloomling", "Changes a pet: it heals you now and then" },
+    { "Hungry hole", "Once per dungeon floor: become a hole" },
     { "Berry", "Heals you now" }
 };
 
@@ -38,6 +39,7 @@ peculium_mores_ordinarii (vacuum)
     m.pretium[PECULIUM_SPINA]       = XIV;
     m.pretium[PECULIUM_BOLETUS]     = XVI;
     m.pretium[PECULIUM_FLOS]        = XVIII;
+    m.pretium[PECULIUM_FAUCES]      = XLV;
     m.pretium[PECULIUM_REMEDIUM]    = IV;
     m.maxima[PECULIUM_CRYSTALLUS]   = V;
     m.maxima[PECULIUM_CALIGAE]      = I;
@@ -47,6 +49,8 @@ peculium_mores_ordinarii (vacuum)
     m.maxima[PECULIUM_SPINA]        = IV;
     m.maxima[PECULIUM_BOLETUS]      = IV;
     m.maxima[PECULIUM_FLOS]         = II;
+    /* 0 donec vis ipsa in hypogeo agat; tum II */
+    m.maxima[PECULIUM_FAUCES]       = ZEPHYRUM;
     m.maxima[PECULIUM_REMEDIUM]     = I;
     m.pondus[PECULIUM_CRYSTALLUS]   = IV;
     m.pondus[PECULIUM_CALIGAE]      = III;
@@ -56,6 +60,7 @@ peculium_mores_ordinarii (vacuum)
     m.pondus[PECULIUM_SPINA]        = II;
     m.pondus[PECULIUM_BOLETUS]      = II;
     m.pondus[PECULIUM_FLOS]         = II;
+    m.pondus[PECULIUM_FAUCES]       = I;
     m.pondus[PECULIUM_REMEDIUM]     = II;
     m.caligarum_vis                 = 0.5f;
     m.calceorum_vis                 = 0.3f;
@@ -179,6 +184,38 @@ peculium_tabernam_struere (
     }
 }
 
+/* res non plena additur; forma bestiolam primam simplicem mutat */
+interior vacuum
+_addere (
+       Peculium* p,
+    PeculiumRes  res)
+{
+    si (_forma_est((i32)res))
+    {
+        p->formae[_simplex(p)] = (AsseclaForma)(
+            (i32)res - PECULIUM_SPINA + ASSECLA_SPINA);
+    }
+    si (res != PECULIUM_REMEDIUM)
+    {
+        p->res[res]++;
+    }
+}
+
+b32
+peculium_invenire (
+                  Peculium* peculium,
+    constans PeculiumMores* mores,
+               PeculiumRes  res)
+{
+    si (   (i32)res >= PECULIUM_RES || res == PECULIUM_REMEDIUM
+        || _plenum(peculium, mores, (i32)res))
+    {
+        redde FALSUM;
+    }
+    _addere(peculium, res);
+    redde VERUM;
+}
+
 PeculiumExitus
 peculium_emere (
                   Peculium* peculium,
@@ -203,15 +240,7 @@ peculium_emere (
     }
     peculium->nummi          -= mores->pretium[res];
     taberna->vendita[index]  = VERUM;
-    si (_forma_est((i32)res))
-    {
-        peculium->formae[_simplex(peculium)] = (AsseclaForma)(
-            (i32)res - PECULIUM_SPINA + ASSECLA_SPINA);
-    }
-    si (res != PECULIUM_REMEDIUM)
-    {
-        peculium->res[res]++;
-    }
+    _addere(peculium, res);
     redde PECULIUM_EMPTUM;
 }
 

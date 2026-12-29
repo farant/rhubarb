@@ -86,6 +86,20 @@ praeda_spargere (
     }
 }
 
+/* FALSUM: sub (x, z) aqua, hiatus aut praeceps */
+interior b32
+_solidum (
+           constans Pugna* pugna,
+    constans PraedaNummus* n)
+{
+    f32 y = n->solum;
+
+    redde !pugna->terra
+        || (pugna->terra->solum(pugna->terra->contextus, n->x, n->z,
+               &y)
+        && y >= n->solum - 2.0f && y <= n->solum + 2.0f);
+}
+
 /* solum sub (x, z); in hiatu solum prius manet */
 interior f32
 _solum (
@@ -168,10 +182,18 @@ _nummum_gradi (
         n->vz  = 0.0f;
         redde FALSUM;
     }
-    n->vy     -= GRAVITAS * dt;
-    n->x      += n->vx * dt;
-    n->y      += n->vy * dt;
-    n->z      += n->vz * dt;
+    n->vy  -= GRAVITAS * dt;
+    n->x   += n->vx * dt;
+    n->y   += n->vy * dt;
+    n->z   += n->vz * dt;
+    si (!_solidum(pugna, n))
+    {
+        /* ab ora resilit, ne super aquam pendeat */
+        n->x   -= n->vx * dt;
+        n->z   -= n->vz * dt;
+        n->vx  *= -0.5f;
+        n->vz  *= -0.5f;
+    }
     y         = _solum(pugna, n);
     n->solum  = y;
     si (n->y <= y)
