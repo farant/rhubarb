@@ -1,0 +1,30 @@
+# partes_hypogei
+
+## 2026-12-28
+
+Origin: Fran asked for a larger modular set of environment pieces, such as
+caverns. All pieces are original geometry made by this code (partes_caverna.c,
+partes_cella.c); no model, texture or paid generator was used. For that reason
+there is no row in bibliotheca_rerum.stml, which lists only files outside git.
+
+Design:
+
+- Sizes are whole quarters of a unit, agreed with hypogeum_partes.h. Same
+  kinds, sizes and boxes in every theme, so a theme is one argument.
+- The ends of a wall and the rim of a floor slab have no noise, so neighbours
+  join without a gap. Noise is only between them.
+- Heights: a jump reaches 11.2^2 / (2 * 26) = 2.4 units, so platforms of
+  0.75, 1.5 and 2.25 can be climbed. The top of a platform is exactly flat and
+  has a light rim, so that it can be read from the tilted camera.
+- Nothing hangs over an opening: the camera looks down at 35 degrees and an
+  arch would hide players.
+- The renderer has no point lights. Candles and mushroom spots are emissive
+  materials and do not light the rock.
+- The first platform top was a fan of triangles around the middle and looked
+  like a cut pie; it is now a grid slightly below the rim.
+
+Fran approved the look on 2026-12-28. The dungeon now draws with these pieces
+(lib/harena_hypogeum_pictura.c, `_ex_partibus`): even floors are caverns, odd
+floors cellars. Solid rock is drawn 1.25 high although its box is 6, so that
+players behind it stay visible. The dungeon keeps its own chest and barrel,
+because those open and burn.

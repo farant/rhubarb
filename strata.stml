@@ -142,6 +142,9 @@
     <familia titulus="fixus" moduli="fixus"/>
     <familia titulus="hypogeum" moduli="hypogeum hypogeum_constitutio hypogeum_partes"
              descriptio="consilium soli subterranei: cubicula, porta, clavis, incolae"/>
+    <familia titulus="partes_hypogei"
+             descriptio="partes modulares loci subterranei: muri, sola, suggestus, res; themata caverna et cella"
+             moduli="partes_hypogei partes_forma partes_faber partes_caverna partes_cella"/>
     <familia titulus="superficies" moduli="superficies"
              utitur="fixus textura_genita"/>
     <familia titulus="textura_genita" moduli="textura_genita" utitur="fixus"/>
