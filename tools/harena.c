@@ -218,7 +218,8 @@ _usus (vacuum)
         "              [-inscribe FILE] [-semen N] [-automaton]\n"
         "              [-fixus] [-occulta] [-quadra N]\n"
         "              [-capturae A,B,C] [-basis PATH]\n"
-        "              [-rogationes 0|1|FILE] [-volume 0..100]\n"
+        "              [-rogationes 0|1|FILE] [-volume 0..100]\n");
+    fprintf(stderr,
         "              [-hypogeum [-duo] [-solum N]\n"
         "               [-cubiculum ROOM | -saltus | -carrus]\n"
         "               [-glandes N]\n"
