@@ -14,3 +14,19 @@
   it: the player figure stands exactly in the middle.
 - Crows only ever stand over real entrances: near cells are copied from
   the gate index itself, farther ones use the same seeded search.
+
+## 2026-12-29, later: visible with the normal camera
+
+The normal camera looks down, so the horizon sits at the very top of the
+picture: whatever flies higher than the camera is out of frame. Three
+changes followed.
+
+- The column starts 5 above the treetops instead of 14, is wider, and
+  holds more birds low than high.
+- corvi_duces: three crows come from behind the player, pass at 2.7
+  above the ground and fly on to the NEAREST entrance. They keep the
+  player's level where the ground falls away. Higher than about 4 they
+  were only seen as shadows on the grass.
+- A calling animal is silent beyond 70 units (sonus_ambiens.c), so a
+  distant flock's caw is placed 30 units from the player on the line to
+  the real entrance.

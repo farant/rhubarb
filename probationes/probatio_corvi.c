@@ -7,6 +7,7 @@
 #include "ambulator_silva.h"
 #include "antrum.h"
 #include "corvi.h"
+#include "corvi_duces.h"
 #include "corvi_pictura.h"
 #include "piscina.h"
 #include "statua_locatae.h"
@@ -200,6 +201,129 @@ _sectio_determinatus (
     CREDO_VERUM(corvi_scala(900.0f, 50.0f, 4.0f) == 4.0f);
 }
 
+/* duces et voces ad os PROXIMUM monstrant, interdiu solum */
+interior vacuum
+_duces_et_voces (
+                  AmbulatorCorvi* a,
+    constans AmbulatorCorviMores* m)
+{
+    constans CorviLocus* os      = NIHIL;
+                    f32  optima  = LONGE;
+                    f32  cosinus;
+                    b32  noctu   = FALSUM;
+                    b32  rectae  = VERUM;
+                    b32  ad_os   = FALSUM;
+                    i32  voces   = ZEPHYRUM;
+                    i32  k;
+
+    per (k = ZEPHYRUM; k < AMBULATOR_CORVI_GREGES; k++)
+    {
+        constans CorviLocus* p = &a->greges[k].corvi.sedes.medium;
+                        f32  d = (f32)sqrt((f64)(p->x * p->x
+                            + p->z * p->z));
+
+        si (a->greges[k].vivit && d < optima)
+        {
+            optima  = d;
+            os      = p;
+        }
+    }
+    CREDO_NON_NIHIL(os);
+    si (!os)
+    {
+        redde;
+    }
+    CREDO_GRADUS("nocte nec duces nec voces longinquae");
+    a->vox = FALSUM;
+    per (k = ZEPHYRUM; k < XXX * LX; k++)
+    {
+        (vacuum)ambulator_corvi_gradui(a, m, 0.0f, 0.0f, 23.0f, TEMPUS);
+        noctu = noctu || a->vox || a->duces.numerus > ZEPHYRUM;
+    }
+    CREDO_FALSUM(noctu);
+    CREDO_GRADUS("interdiu ad os proximum");
+    per (k = ZEPHYRUM; k < XL * LX; k++)
+    {
+        (vacuum)ambulator_corvi_gradui(a, m, 0.0f, 0.0f, 12.0f, TEMPUS);
+        ad_os = ad_os || (a->duces.praeterierunt
+            && a->duces.meta.x == os->x && a->duces.meta.z == os->z);
+        si (a->vox)
+        {
+            cosinus = (a->vox_loci.x * os->x + a->vox_loci.z * os->z)
+                / (optima * (f32)sqrt((f64)(a->vox_loci.x
+                    * a->vox_loci.x + a->vox_loci.z * a->vox_loci.z)));
+            /* vox ducum ipsorum paulo a latere esse potest */
+            rectae = rectae && cosinus > 0.7f;
+            voces++;
+            a->vox = FALSUM;
+        }
+    }
+    CREDO_VERUM(ad_os);
+    CREDO_VERUM(voces >= II);
+    CREDO_VERUM(voces <= XII);
+    CREDO_VERUM(rectae);
+}
+
+/* duces a tergo veniunt, humiles transeunt, ad metam eunt, finiunt */
+interior vacuum
+_sectio_duces (
+    CredoContextus* c)
+{
+    CorviMores m = corvi_mores_ordinarii();
+    CorviLocus meta;
+    CorviDuces d;
+           f32 sola[CORVI_DUCES];
+           f32 summa    = 0.0f;
+           f32 ima      = LONGE;
+           f32 proxima  = LONGE;
+           i32 k;
+           i32 j;
+           b32 transierunt = FALSUM;
+
+    (vacuum)c;
+    memset(&meta, ZEPHYRUM, magnitudo(meta));
+    meta.x = 200.0f;
+    per (k = ZEPHYRUM; k < CORVI_DUCES; k++)
+    {
+        sola[k] = 5.0f;
+    }
+    CREDO_GRADUS("a tergo incipiunt");
+    corvi_duces_evocare(&d, SEMEN, 0.0f, 0.0f, 5.0f, &meta);
+    CREDO_AEQUALIS_I32(d.numerus, CORVI_DUCES);
+    CREDO_VERUM(d.aves[ZEPHYRUM].x < -30.0f);
+    per (k = ZEPHYRUM; k < LX * C
+        && corvi_duces_gradi(&d, &m, TEMPUS, sola, 0.0f, 5.0f, 0.0f);
+        k++)
+    {
+        transierunt = transierunt || d.praeterierunt;
+        per (j = ZEPHYRUM; j < d.numerus; j++)
+        {
+            constans Corvus* a = &d.aves[j];
+                        f32  r = (f32)sqrt((f64)(a->x * a->x
+                            + a->z * a->z));
+
+            proxima  = r < proxima ? r : proxima;
+            ima      = a->y < ima ? a->y : ima;
+            si (r < 25.0f && a->y > summa)
+            {
+                summa = a->y;
+            }
+        }
+    }
+    CREDO_GRADUS("prope personam et infra oculum transeunt");
+    CREDO_VERUM(transierunt);
+    CREDO_VERUM(proxima < 6.0f);
+    CREDO_VERUM(summa < 5.0f + 4.0f);
+    CREDO_VERUM(ima > 5.0f + 1.0f);
+    CREDO_GRADUS("ad metam perveniunt et desinunt");
+    CREDO_AEQUALIS_I32(d.numerus, ZEPHYRUM);
+    CREDO_VERUM(k < LX * XL);
+    CREDO_VERUM(d.aves[ZEPHYRUM].x > 180.0f);
+    CREDO_GRADUS("persona iam ad metam: nulli");
+    corvi_duces_evocare(&d, SEMEN, 199.0f, 0.0f, 5.0f, &meta);
+    CREDO_AEQUALIS_I32(d.numerus, ZEPHYRUM);
+}
+
 /* mundus verus: greges supra ora, neque plures neque pauciores */
 interior vacuum
 _sectio_ora (
@@ -280,6 +404,7 @@ _sectio_ora (
         }
     }
     CREDO_VERUM(ubique);
+    _duces_et_voces(a, &m);
     CREDO_GRADUS("nulli petiti: nulli adsunt");
     m.grex.numerus = ZEPHYRUM;
     CREDO_FALSUM(ambulator_corvi_gradui(a, &m, 0.0f, 0.0f, 12.0f,
@@ -293,6 +418,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "nox", _sectio_nox, NIHIL, NIHIL, NIHIL, NIHIL },
     { "determinatus", _sectio_determinatus, NIHIL, NIHIL, NIHIL,
       NIHIL },
+    { "duces", _sectio_duces, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ora", _sectio_ora, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

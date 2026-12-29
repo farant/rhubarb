@@ -7,6 +7,11 @@
  * ex eodem semine quaeruntur, pars cellae per vocatum. Si ambo
  * dissentiunt, index portarum vincit.
  *
+ * DUCES (corvi_duces.h): interdum ab ore proximo pauci evolant, super
+ * personam transeunt et ad os praeeunt. VOX LONGINQUA: grex proximus
+ * interdum longe auditur, a parte vera, sed quasi propior: clamor
+ * mundi ultra LXX unitates taceret.
+ *
  * Interdiu et vespere gyrant pauci sedentibus; nocte omnes in porta
  * et ante eam sedent.
  *
@@ -27,6 +32,7 @@
 #include "antrum.h"
 #include "constitutio.h"
 #include "corvi.h"
+#include "corvi_duces.h"
 #include "corvi_pictura.h"
 #include "piscina.h"
 #include "statua_locatae.h"
@@ -37,12 +43,15 @@
 #define AMBULATOR_CORVI_CELLAE  (AMBULATOR_CORVI_LATUS \
                                  * AMBULATOR_CORVI_LATUS)
 #define AMBULATOR_CORVI_GREGES  XXIV
-#define AMBULATOR_CORVI_LOCATAE (AMBULATOR_CORVI_GREGES * CORVI_MAXIMI)
+#define AMBULATOR_CORVI_LOCATAE (AMBULATOR_CORVI_GREGES * CORVI_MAXIMI \
+                                 + CORVI_DUCES)
 
 nomen structura {
     CorviMores grex;
            f32 conspectus;     /* ora hinc propiora greges habent */
            f32 amplificatio;   /* quantum corvus procul crescat */
+           f32 ductus;         /* os hinc propius: duces veniunt */
+           f32 ductus_mora;    /* secundae inter duces */
 } AmbulatorCorviMores;
 
 nomen structura {
@@ -60,6 +69,14 @@ nomen structura {
      AmbulatorGrexCorvorum  greges[AMBULATOR_CORVI_GREGES];
               CorviPictura  pictura;
                 CorviMores  prior;    /* mutati: greges renascuntur */
+                CorviDuces  duces;
+                       f32  ducum_mora;
+                       i32  ducum_ordo;
+                       b32  ducum_clamor;    /* iam clamaverunt */
+                      Sors  sors;
+                       f32  vocis_mora;  /* vox gregis longinqui */
+                       b32  vox;
+                CorviLocus  vox_loci;
     constans TerrenumRegio* regio;
 } AmbulatorCorvi;
 

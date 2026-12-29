@@ -41,6 +41,7 @@ declare -a SOURCE_FILES=(
     "lib/ambulator_castella.c"
     "lib/ambulator_castra.c"
     "lib/ambulator_constitutio.c"
+    "lib/ambulator_corvi.c"
     "lib/ambulator_defectus.c"
     "lib/ambulator_gigas.c"
     "lib/ambulator_iussum.c"
@@ -170,6 +171,8 @@ declare -a SOURCE_FILES=(
     "lib/corpora_solum.c"
     "lib/corpora_solutor.c"
     "lib/corpora_tactus.c"
+    "lib/corvi.c"
+    "lib/corvi_pictura.c"
     "lib/credentialia.c"
     "lib/credo.c"
     "lib/crustula.c"
@@ -785,11 +788,8 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
         ) ;;
     linux|Linux)
         SOURCE_FILES+=(
-            "lib/ambulator_corvi.c"
             "lib/auditus_posix.c"
             "lib/clonatio_posix.c"
-            "lib/corvi.c"
-            "lib/corvi_pictura.c"
             "lib/energia_posix.c"
             "lib/fenestra_tempus_posix.c"
             "lib/fiducia_posix.c"
@@ -813,11 +813,8 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
         ) ;;
     windows|MINGW*|MSYS*|CYGWIN*)
         SOURCE_FILES+=(
-            "lib/ambulator_corvi.c"
             "lib/auditus_windows.c"
             "lib/clipboard_platform_windows.c"
-            "lib/corvi.c"
-            "lib/corvi_pictura.c"
             "lib/fenestra_tempus_windows.c"
             "lib/fenestra_windows.c"
             "lib/fiducia_windows.c"
