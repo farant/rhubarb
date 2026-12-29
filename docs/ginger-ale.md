@@ -401,6 +401,27 @@ fighting in it. `bin/hypogeum -semen N` prints floors as text maps.
 | `hypogeum` | Plans a floor from a seed: rooms, doorways, a locked gate, key and hoist, then where the creatures start. | `hypogeum_struere(semen, castellum_x, castellum_z, 1, &solum, &vitium)` |
 | `hypogeum_constitutio` | The creature numbers in the settings table. | `hypogeum_constitutio_instituere(tabula, &mores, &causa)` |
 
+### `partes_hypogei`
+
+Snap-together pieces for rooms under the ground: floors, water, walls,
+openings, corners, pillars, stalagmites, platforms, solid rock, bridges,
+water edges, mushrooms, rubble, barrels, a chest and a shrine. Every piece
+exists in two themes, `PARTES_CAVERNA` and `PARTES_CELLA`, with the same
+sizes and collision boxes. Sizes are whole quarters of a unit.
+`bin/partes_specimen` (`tools/partes_specimen.c`) draws a sample room or
+all pieces to a picture.
+
+Origin: all pieces are made by this code for this game. No outside model,
+texture or generator was used, so there is no licence to record.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `partes_hypogei` | Builds one piece as a model, and gives its collision boxes. | `partes_hypogei_struere(piscina, PARTES_CAVERNA, &forma)` |
+| `partes_forma` | The kinds, themes, sizes and shared measures. | `PartisForma`, `PARTES_QUARTA` |
+| `partes_caverna` | How each piece looks in natural rock. | `partes_cavernam_struere(piscina, &forma)` |
+| `partes_cella` | How each piece looks in cut stone. | `partes_cellam_struere(piscina, &forma)` |
+| `partes_faber` | Shapes both themes share: stones, turned shapes, candles, barrels. | `partes_saxum(faber, color, x, y, z, radius)` |
+
 ### `superficies`
 
 | Module | What it is for | Start with |

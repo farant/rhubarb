@@ -1,0 +1,24 @@
+<interrogationes unitas="partes_hypogei">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build a cavern room out of ready-made pieces?
+    <responsum symbolum="partes_hypogei_struere" via="lib/partes_hypogei.c">Take a default form with partes_hypogei_forma, set
+      its size in quarters of a unit, and pass it with a theme to
+      partes_hypogei_struere. Place the model with quarter turns. See
+      tools/partes_specimen.c for a whole room.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change a dungeon floor from cellar to cavern?
+    <responsum symbolum="PartesThema" via="include/partes_forma.h">Pass PARTES_CAVERNA instead of PARTES_CELLA.
+      Every kind of piece exists in both themes with the same size and the
+      same collision boxes, so nothing else changes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can players bump into the rough rock of a cavern wall?
+    <responsum symbolum="partes_hypogei_capsas" via="lib/partes_hypogei.c">No. partes_hypogei_capsas gives plain boxes without
+      the drawn detail. Water edges, mushrooms and rubble have
+      none.</responsum>
+  </interrogatio>
+</interrogationes>
