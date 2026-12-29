@@ -358,7 +358,8 @@ _sectio_falces (
 
     CREDO_GRADUS("in muro frangitur");
     _incipere(&l, V_(ICTUS_FALCES));
-    l.p.latitudo = 8.0f;
+    pugna_incipere(&l.p, &l.m, 8.0f, 8.0f, I, VII);
+    l.p.undae_mora = 1.0e9f;
     _ferire(&l, I);
     _quiescere(&l, LX);
     CREDO_AEQUALIS_I32(l.eventa[PUGNA_ICTUS_EVENTUS_FALX_FRANGITUR], I);

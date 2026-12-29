@@ -870,8 +870,8 @@ _ictum_ferre (
                        f32  tollit   = !pugna_ictus_ultimus(a) ? 0.0f
                            : (a->finis_tollit > 0.0f ? a->finis_tollit
                            : TOLLIT);
-                       i32  numerus  = ZEPHYRUM;
-                       i32  k;
+                       i32 numerus  = ZEPHYRUM;
+                       i32 k;
 
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
     {

@@ -68,7 +68,7 @@ _finire (
     }
     statua->materiae[ZEPHYRUM].emissiva    = VERUM;
     statua->materiae[ZEPHYRUM].sine_umbra  = VERUM;
-    forma->statua    = statua;
+    forma->statua                          = statua;
     forma->matrices  = (StereometriaMatrix*)piscina_allocare_ordinatum(
         piscina, statua->nodorum * magnitudo(StereometriaMatrix), VIII);
     si (!forma->matrices)
@@ -278,12 +278,12 @@ _falces_locare (
     per (k = ZEPHYRUM; k < PUGNA_ICTUS_FALCES; k++)
     {
         constans PugnaIctusFalx* f = &ictus->falces[k];
-                         Color  colores[COLORES];
-                           i32  numerus;
-                           f32  scala = f->scala * FALCIS_LATUS;
-                           f32  x;
-                           f32  y;
-                           f32  z;
+                          Color  colores[COLORES];
+                            i32  numerus;
+                            f32  scala = f->scala * FALCIS_LATUS;
+                            f32  x;
+                            f32  y;
+                            f32  z;
 
         si (!f->adest)
         {
@@ -308,7 +308,7 @@ _falces_locare (
 
 /* arcus colorati per ictum ipsum: elementum aut circuitus */
 interior vacuum
-_vibrationem_locare (
+_ictum_locare (
           HarenaIctusPictura* p,
     constans PugnaIctusLusor* l,
        constans PugnaAthleta* a,
@@ -321,10 +321,10 @@ _vibrationem_locare (
                         && pugna_ictus_ultimus(a);
                     b32 erectus = a->ictus == PUGNA_ICTUUM - I
                         && !circuit;
-                    f32 signum  = a->ictus == I ? -1.0f : 1.0f;
-                  Color colores[COLORES];
-                    i32 numerus = _colores_legere(l->modi, colores);
-                    i32 j;
+                      f32 signum  = a->ictus == I ? -1.0f : 1.0f;
+                    Color colores[COLORES];
+                      i32 numerus = _colores_legere(l->modi, colores);
+                      i32 j;
     StereometriaQuaternio q;
 
     si (   a->actus != PUGNA_FERIT || t < 0.0f || t >= 1.0f
@@ -423,7 +423,7 @@ harena_ictus_locare (
         {
             perge;
         }
-        _vibrationem_locare(p, l, a, index, pars);
+        _ictum_locare(p, l, a, index, pars);
         _turbinem_locare(p, l, a, index, pars);
         si (l->anulus)
         {

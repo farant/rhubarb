@@ -94,11 +94,11 @@ nomen structura {
       HarenaBellum* bellum;
                b32  in_bello;       /* item; oculus obliquus ut in
                                      * hypogeo, potentiae lusoris manent */
-               i64  semen;
-               i32  adventus;       /* gradus in loco novo */
-               i32  post_casum;        /* gradus post casum */
-               b32  exitus_licet;   /* vocans ponit */
-               b32  exitus_petitur; /* vocans ante gradum ponit; gradu
+               i64 semen;
+               i32 adventus;       /* gradus in loco novo */
+               i32 post_casum;        /* gradus post casum */
+               b32 exitus_licet;   /* vocans ponit */
+               b32 exitus_petitur; /* vocans ante gradum ponit; gradu
                                      * consumitur */
                b32 ad_exitum;      /* lusor ad scalam sursum stat et eam
                                      * spectat: monendus */

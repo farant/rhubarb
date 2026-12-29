@@ -122,9 +122,9 @@ _prope (
 {
     f32 l;
 
-    *ad_x = c->x - x;
-    *ad_z = c->z - z;
-    l     = (f32)sqrt((f64)(*ad_x * *ad_x + *ad_z * *ad_z));
+    *ad_x  = c->x - x;
+    *ad_z  = c->z - z;
+    l      = (f32)sqrt((f64)(*ad_x * *ad_x + *ad_z * *ad_z));
     si (   l >= radius + 0.45f * c->scala
         || c->y - y > ALTITUDO || y - c->y > ALTITUDO + c->scala)
     {
@@ -225,8 +225,8 @@ pugna_ictus_ante (
 
         a->ictus_longior    = _habet(modi, ICTUS_PORRIGE) ? LONGIOR
             : 0.0f;
-        a->ictus_latior     = _habet(modi, ICTUS_PANDE) ? LATIOR : 0.0f;
-        a->finis_circumit   = _habet(modi, ICTUS_ORBIS);
+        a->ictus_latior    = _habet(modi, ICTUS_PANDE) ? LATIOR : 0.0f;
+        a->finis_circumit  = _habet(modi, ICTUS_ORBIS);
         a->ictus_additi     = (_habet(modi, ICTUS_ADDE) ? I : ZEPHYRUM)
             + (_habet(modi, ICTUS_CREBER) ? II : ZEPHYRUM);
         a->catena_perpetua  = _habet(modi, ICTUS_PERPETUUS);
@@ -250,8 +250,8 @@ _falcem_mittere (
                       f32  ante_x,
                       f32  ante_z)
 {
-    PugnaIctusFalx* f      = NIHIL;
-               i32  modi   = i->lusores[lusor].modi;
+    PugnaIctusFalx* f     = NIHIL;
+               i32  modi  = i->lusores[lusor].modi;
                i32  k;
 
     per (k = ZEPHYRUM; k < PUGNA_ICTUS_FALCES && !f; k++)
@@ -620,9 +620,9 @@ _falces_ictus (
     constans PugnaAthleta* a,
                       i32  lusor)
 {
-    i32 modi    = i->lusores[lusor].modi;
-    b32 finis   = pugna_ictus_ultimus(a);
-    i32 numerus = finis && _habet(modi, ICTUS_ORBIS) ? VIII : I;
+    i32 modi     = i->lusores[lusor].modi;
+    b32 finis    = pugna_ictus_ultimus(a);
+    i32 numerus  = finis && _habet(modi, ICTUS_ORBIS) ? VIII : I;
     i32 k;
 
     si (!_habet(modi, finis ? ICTUS_FALX : ICTUS_FALCES))
@@ -706,9 +706,9 @@ _impressiones_curare (
             l->concussionis_tempus  = 0.0f;
             l->concussionis_radius  = pugna_impressionis_distantia(
                 mores, a);
-            l->concussio_x          = a->x;
-            l->concussio_y          = a->y;
-            l->concussio_z          = a->z;
+            l->concussio_x = a->x;
+            l->concussio_y = a->y;
+            l->concussio_z = a->z;
         }
         si (_habet(l->modi, ICTUS_TONITRUS))
         {
@@ -730,8 +730,8 @@ _lusorem_gradi (
     constans PugnaAthleta* a = &pugna->athletae[lusor];
                       b32  percussit = a->actus == PUGNA_FERIT
                           && a->percussit;
-                      f32  y;
-                      i32  k;
+                      f32 y;
+                      i32 k;
 
     _turbinem_gradi(i, pugna, mores, elementa, lusor, dt);
     per (k = ZEPHYRUM; l->modi && k < PUGNA_CREATURAE; k++)

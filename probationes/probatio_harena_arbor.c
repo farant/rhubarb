@@ -79,7 +79,7 @@ _sectio_claves (
     _premere(&l, '3');
     (vacuum)harena_arborem_curare(&a, &l, &artes);
     CREDO_AEQUALIS_I32((i32)a.tabella.pagina,
-        (i32)ARTES_PAGINA_SERVATAE);
+        (i32)ARTES_PAGINA_ICTUS);
     CREDO_FALSUM(ligamina_ictum(&l, HARENA_ACTIO_PERSONA_I + II));
 
     CREDO_GRADUS("T claudit; ictus glandis hic pressus perit");

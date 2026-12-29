@@ -48,8 +48,8 @@ _ictus_locare (
     {
         redde;
     }
-    pars  = mundi / PUGNA_DT - (f32)p->pugna->passus + 1.0f;
-    pars  = pars < 0.0f ? 0.0f : pars > 1.0f ? 1.0f : pars;
+    pars = mundi / PUGNA_DT - (f32)p->pugna->passus + 1.0f;
+    pars = pars < 0.0f ? 0.0f : pars > 1.0f ? 1.0f : pars;
     harena_ictus_locare(p->ictuum, &p->descensus->ictus, p->pugna,
         index, pars);
 }

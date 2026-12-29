@@ -69,9 +69,9 @@ structura PossessionesServatae {
               b32  numquam_scripta;  /* creata, nihil commissum */
            chorda  artes_ignotae;    /* linea quae legi non potest,
                                       * verbatim; vacua: nulla */
-           chorda  arcus_ignotus;    /* item; etiam si artes ipsae
+           chorda arcus_ignotus;    /* item; etiam si artes ipsae
                                       * ignotae sunt */
-           chorda  ictus_ignoti;     /* item, etiam si utraque */
+           chorda ictus_ignoti;     /* item, etiam si utraque */
               s32 gradus;           /* plagulae */
 };
 

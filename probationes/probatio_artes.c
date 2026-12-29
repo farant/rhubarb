@@ -393,6 +393,11 @@ _sectio_tabella (
         IACTUS_VEXILLUM(ARCUS_RESULTA));
     CREDO_AEQUALIS_I32(a.nodi[I], k);
     (vacuum)artes_tabella_agere(&t, &a, ARTES_ACTIO_PAGINA);
+    CREDO_VERUM(t.pagina == ARTES_PAGINA_ICTUS);
+    CREDO_VERUM(artes_tabella_agere(&t, &a, ARTES_ACTIO_ELIGERE));
+    CREDO_MAIOR_I32(a.nodi[ARTES_ICTUS(I)], ZEPHYRUM);
+    CREDO_AEQUALIS_I32(a.nodi[I], k);
+    (vacuum)artes_tabella_agere(&t, &a, ARTES_ACTIO_PAGINA);
     CREDO_VERUM(artes_tabella_agere(&t, &a, ARTES_ACTIO_ALTERA));
     artes_reddere_omnes(&a, I);
     CREDO_VERUM(artes_tabella_agere(&t, &a, ARTES_ACTIO_ELIGERE));

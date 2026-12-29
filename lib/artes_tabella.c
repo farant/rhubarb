@@ -748,7 +748,7 @@ _servatas (
             ? (LATITUDO - XXIV - ICONES_X) / quot : ICO + II;
         per (j = ZEPHYRUM; j < III * ARTES_NODI; j++)
         {
-            si (j && j % ARTES_NODI == ZEPHYRUM
+            si (   j && j % ARTES_NODI == ZEPHYRUM
                 && _servatae_nodi(s, j / ARTES_NODI - I))
             {
                 x += VI;
