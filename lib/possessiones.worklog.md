@@ -21,3 +21,10 @@
 - Rehearsed on Windows with a practice home: old save held by a second
   walker twice (nothing created), then released (77 acorns, all items, 8
   pets arrived).
+- Who already started a build with the fault has an empty home save beside a
+  full old one. A home save in which nothing was ever written counts as
+  absent: it is set aside (`*.prior-N`) and the old one moves in. "Never
+  written" is read from the index (no time, no summary), not from the
+  contents: a player who spent everything must not get the old acorns
+  again. A home save with anything of its own is left alone, and so is the
+  old file, always.
