@@ -23,7 +23,7 @@ nomen structura {
       Constitutio* tabula;
               i32  optima[VORAGO_TEMPORA_MAXIMA];   /* index campi
                                  * infixi; ZEPHYRUM: numquam */
-              i32  victoriae[VORAGO_TEMPORA_MAXIMA];
+              i32 victoriae[VORAGO_TEMPORA_MAXIMA];
 } VoragoTempora;
 
 /* modulus "vorago" et genus eius in tabulam recentem */

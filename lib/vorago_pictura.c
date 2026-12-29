@@ -57,7 +57,6 @@ _figuram_ponere (
     redde VERUM;
 }
 
-
 VoragoPictura*
 vorago_pictura_creare (
                   Piscina* piscina,
@@ -145,13 +144,13 @@ _figuram_locare (
 
 interior vacuum
 _rem_locare (
-     constans VoragoPictura* p,
-              StatuaLocatae* index,
-                        i32  k,
-      constans CorporaSitus* prior,
-      constans CorporaSitus* nunc,
+      constans VoragoPictura* p,
+               StatuaLocatae* index,
+                         i32  k,
+       constans CorporaSitus* prior,
+       constans CorporaSitus* nunc,
          constans VoragoOvis* ovis,
-                        f32  pars)
+                         f32  pars)
 {
       constans VoragoRes* r      = &p->campus->res[k];
     constans VoragoForma* f      = &p->campus->formae[r->forma];
@@ -251,7 +250,8 @@ vorago_pictura_pingere (
             && corpora_vivit(ludus->mundus, ludus->corpora[k]))
         {
             _rem_locare(p, index, k, memcmp(&prior->corpora[k],
-                &nunc.corpora[k], magnitudo(nunc.corpora[k])) ? &nunc.situs[k]
+                &nunc.corpora[k],
+                magnitudo(nunc.corpora[k])) ? &nunc.situs[k]
                 : &prior->situs[k], &nunc.situs[k],
                 vorago_grex_ovis(&ludus->grex, k), pars);
         }

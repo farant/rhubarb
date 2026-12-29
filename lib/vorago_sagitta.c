@@ -139,10 +139,10 @@ vorago_sagittam_quaerere (
         {
             perge;
         }
-        locus = vorago_ludus_rei_locus(ludus, k);
-        sphaera.x = locus.x;
-        sphaera.y = locus.y;
-        sphaera.z = locus.z;
+        locus      = vorago_ludus_rei_locus(ludus, k);
+        sphaera.x  = locus.x;
+        sphaera.y  = locus.y;
+        sphaera.z  = locus.z;
         sphaera.radius  = PARS_VISA
             * vorago_rei_ambitus(ludus->campus, k);
         si (!statua_sphaera_extra_visum(oculus, latitudo, altitudo,

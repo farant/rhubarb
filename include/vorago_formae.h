@@ -37,25 +37,25 @@ nomen enumeratio {
 
 /* origo formae: medium imi */
 nomen structura {
-             character titulus[VORAGO_FORMAE_TITULUS];
-           VoragoGenus genus;
+             character  titulus[VORAGO_FORMAE_TITULUS];
+           VoragoGenus  genus;
           CompagesPars* partes;
                    i32  partium;
-                   f32 latitudo;    /* radius circuli circa originem
+                   f32  latitudo;    /* radius circuli circa originem
                                      * qui formam desuper tegit */
                    f32 extensio;    /* punctum ab origine
                                      * remotissimum */
-                   f32  densitas;    /* chiliogrammata per metrum
+                   f32 densitas;    /* chiliogrammata per metrum
                                       * cubicum */
-                   f32  frictio;
-    StereometriaVector medium;       /* compositae: compages.h; ceterarum
-                                      * origo */
+                   f32 frictio;
+    StereometriaVector medium;       /* compositae: compages.h;
+                                      * ceterarum origo */
                    f32  ambitus;     /* circa medium */
                 Statua* statua;
                 Statua* altera;      /* animalis pascentis; ceterarum
                                       * NIHIL */
-    StereometriaVector  origo;       /* in statua */
-                   f32  scala;       /* statua -> forma */
+    StereometriaVector origo;       /* in statua */
+                   f32 scala;       /* statua -> forma */
 } VoragoForma;
 
 /* FALSUM si nomen ignotum aut memoria deficit */

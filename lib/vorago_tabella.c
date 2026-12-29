@@ -79,9 +79,9 @@ vorago_tabellam_electionis (
     altitudo  = altitudo < ALTISSIMA ? altitudo : ALTISSIMA;
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-        i32 ordo = k / COLUMNAE_CAMPORUM;
-        i32 in_ordine = numerus - ordo * COLUMNAE_CAMPORUM;
-        s32 margo;
+                i32  ordo       = k / COLUMNAE_CAMPORUM;
+                i32  in_ordine  = numerus - ordo * COLUMNAE_CAMPORUM;
+                s32  margo;
         VoragoBulla* b;
 
         in_ordine  = in_ordine < COLUMNAE_CAMPORUM ? in_ordine
@@ -186,7 +186,7 @@ vorago_tabellam_movere (
     {
         redde;
     }
-    si (dextrorsum > 0 && cursor + 1 < numerus
+    si (   dextrorsum > 0 && cursor + 1 < numerus
         && cursor % columnae < columnae - 1)
     {
         cursor++;
@@ -250,8 +250,8 @@ vorago_tabellam_solvere (
               s32  x,
               s32  y)
 {
-    i32 k       = vorago_tabellae_sub(t, x, y);
-    b32 eadem   = t->pressa && t->pressa == k + I;
+    i32 k      = vorago_tabellae_sub(t, x, y);
+    b32 eadem  = t->pressa && t->pressa == k + I;
 
     t->pressa = ZEPHYRUM;
     redde eadem ? &t->bullae[k] : NIHIL;

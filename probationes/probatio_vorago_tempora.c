@@ -110,12 +110,12 @@ interior vacuum
 _sectio_campi_mutati (
     CredoContextus* c)
 {
-           VoragoTempora t;
-    LudusServatusNotitia n;
-      LudusServatusIndex index;
+           VoragoTempora  t;
+    LudusServatusNotitia  n;
+      LudusServatusIndex  index;
          ConstitutioGrex* grex;
-               character via[DXII];
-                  chorda id = chorda_ex_literis("progressus:pomarium",
+               character  via[DXII];
+                  chorda  id = chorda_ex_literis("progressus:pomarium",
                       c->piscina);
 
     sprintf(via, "%.300s/mutatus.ludus", credo_area(c));

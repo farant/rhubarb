@@ -129,9 +129,9 @@ _sectio_formarum (
     imprimere("--- formae ---\n");
     per (k = ZEPHYRUM; vorago_formae_titulus(k); k++)
     {
-        f32 altitudo = 0.0f;
-        b32 intra    = VERUM;
-        b32 bonae    = VERUM;
+        f32 altitudo  = 0.0f;
+        b32 intra     = VERUM;
+        b32 bonae     = VERUM;
 
         CREDO_NECESSE (vorago_formam_struere(vorago_formae_titulus(k),
             &f, piscina));

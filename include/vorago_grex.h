@@ -54,15 +54,15 @@ nomen structura {
  * manent) */
 vacuum
 vorago_grex_incipere (
-              VoragoGrex* grex,
+               VoragoGrex* grex,
     constans VoragoCampus* campus);
 
 /* ante gradum mundi. @corpora, @cibi: tabulae ludi, ordine rerum */
 vacuum
 vorago_grex_gradi (
-                   VoragoGrex* grex,
-         constans VoragoCampus* campus,
-                 CorporaMundus* mundus,
+                     VoragoGrex* grex,
+          constans VoragoCampus* campus,
+                  CorporaMundus* mundus,
       constans CorporaManubrium* corpora,
            constans FaucesCibus* cibi,
                 constans Fauces* fauces,

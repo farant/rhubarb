@@ -69,7 +69,7 @@ nomen structura {
 } VoragoRes;
 
 nomen structura {
-         character titulus[VORAGO_TITULUS_MAXIMUS];    /* homini, Anglice */
+         character titulus[VORAGO_TITULUS_MAXIMUS];  /* Anglice */
     VoragoAspectus aspectus;
                f32 radius;           /* res et foramen intra hunc circa
                                       * originem */

@@ -148,11 +148,11 @@ interior vacuum
 _sectio_titulorum (
     Piscina* piscina)
 {
-    character            literae[VORAGO_BULLAE_MAXIMAE]
+    character literae[VORAGO_BULLAE_MAXIMAE]
         [VORAGO_TITULUS_MAXIMUS];
-    constans character* tituli[VORAGO_BULLAE_MAXIMAE];
-          VoragoTabella t;
-                    i32 k;
+     constans character* tituli[VORAGO_BULLAE_MAXIMAE];
+          VoragoTabella  t;
+                    i32  k;
 
     imprimere("--- tituli ---\n");
     CREDO_NECESSE (vorago_campi_numerus() <= VORAGO_BULLAE_MAXIMAE);

@@ -82,16 +82,16 @@ vorago_ludus_creare (
                  i32 k;
 
     memset(l, ZEPHYRUM, magnitudo(*l));
-    l->mores             = mores ? *mores : campus->mores;
-    l->campus            = campus;
+    l->mores   = mores ? *mores : campus->mores;
+    l->campus  = campus;
     per (k = ZEPHYRUM; k < campus->numerus; k++)
     {
         partes += campus->formae[campus->res[k].forma].partium;
     }
-    capacitas.corpora  = _maior(campus->numerus, CAPACITAS_MINIMA);
-    k                  = _maior(partes, CAPACITAS_MINIMA);
-    capacitas.formae   = k;
-    capacitas.convexa  = k;
+    capacitas.corpora    = _maior(campus->numerus, CAPACITAS_MINIMA);
+    k                    = _maior(partes, CAPACITAS_MINIMA);
+    capacitas.formae     = k;
+    capacitas.convexa    = k;
     capacitas.tactus     = k > CAPACITAS_MINIMA ? k * VIII : M;
     leges.limes_cadendi  = -l->mores.fauces.profunditas;
     leges.gravitas       = stereometria_vector(0.0f, -l->mores.gravitas,
@@ -103,8 +103,8 @@ vorago_ludus_creare (
     }
     per (k = ZEPHYRUM; k < campus->numerus; k++)
     {
-        constans VoragoRes* r = &campus->res[k];
-               CorporaSitus situs;
+         constans VoragoRes* r = &campus->res[k];
+               CorporaSitus  situs;
 
         situs.positio  = stereometria_vector(r->x, r->y, r->z);
         situs.versio   = r->versio;
@@ -153,7 +153,7 @@ vorago_ludus_incipere (
     l->iactus_morae  = ZEPHYRUM;
     l->iactus_x      = 0.0f;
     l->iactus_z      = -1.0f;
-    l->reliquae  = l->campus->numerus;
+    l->reliquae      = l->campus->numerus;
     vorago_grex_incipere(&l->grex, l->campus);
     fauces_incipere(&l->fauces, &l->mores.fauces, 0.0f,
         l->campus->foramen_x, l->campus->foramen_z);
@@ -235,11 +235,11 @@ _celeritas_iactus (
         {
             perge;
         }
-        p     = vorago_ludus_rei_locus(l, k);
-        p.x   -= l->fauces.x;
-        p.z   -= l->fauces.z;
-        d     = p.x * p.x + p.z * p.z;
-        recta = p.x * l->iactus_x + p.z * l->iactus_z;
+        p      = vorago_ludus_rei_locus(l, k);
+        p.x    -= l->fauces.x;
+        p.z    -= l->fauces.z;
+        d      = p.x * p.x + p.z * p.z;
+        recta  = p.x * l->iactus_x + p.z * l->iactus_z;
         si (   p.y < ALTA || d >= minima || recta <= 0.0f
             || recta * recta < COSINUS_VIAE * COSINUS_VIAE * d)
         {
@@ -251,14 +251,14 @@ _celeritas_iactus (
         z         = p.z;
         petitur   = VERUM;
     }
-    sursum  = l->mores.iactus;
-    tempus  = 2.0f * sursum / g;
+    sursum = l->mores.iactus;
+    tempus = 2.0f * sursum / g;
     si (petitur)
     {
-        tempus  = (f32)sqrt((f64)minima) / l->mores.iactus_maximus;
-        tempus  = tempus > 0.1f ? tempus : 0.1f;
-        sursum  = altitudo / tempus + 0.5f * g * tempus;
-        sursum  = sursum < l->mores.iactus ? sursum : l->mores.iactus;
+        tempus = (f32)sqrt((f64)minima) / l->mores.iactus_maximus;
+        tempus = tempus > 0.1f ? tempus : 0.1f;
+        sursum = altitudo / tempus + 0.5f * g * tempus;
+        sursum = sursum < l->mores.iactus ? sursum : l->mores.iactus;
     }
     redde stereometria_vector(x / tempus, sursum, z / tempus);
 }
@@ -282,21 +282,21 @@ _iactum_curare (
         + voluntas->z * voluntas->z));
     si (longitudo > 0.2f)
     {
-        l->iactus_x  = voluntas->x / longitudo;
-        l->iactus_z  = voluntas->z / longitudo;
+        l->iactus_x = voluntas->x / longitudo;
+        l->iactus_z = voluntas->z / longitudo;
     }
-    si (!voluntas->iacit || l->vicit || l->ultima == ZEPHYRUM
+    si (   !voluntas->iacit || l->vicit || l->ultima == ZEPHYRUM
         || l->iactus_morae > ZEPHYRUM)
     {
         redde;
     }
-    k  = l->ultima - I;
-    v  = _celeritas_iactus(l);
+    k = l->ultima - I;
+    v = _celeritas_iactus(l);
     (vacuum)corpora_tollere(l->mundus, l->corpora[k]);
     situs.positio  = stereometria_vector(l->fauces.x, IACTUS_ALTITUDO,
         l->fauces.z);
-    situs.versio   = l->campus->res[k].versio;
-    l->ultima      = ZEPHYRUM;
+    situs.versio  = l->campus->res[k].versio;
+    l->ultima     = ZEPHYRUM;
     si (!_rem_addere(l, k, &situs))
     {
         /* locus in mundo idem est quem modo tenuit: non accidit; res
@@ -417,7 +417,7 @@ vorago_ludus_sigillum (
         summa = _miscere(summa, &l->iactus_x, IV);
         summa = _miscere(summa, &l->iactus_z, IV);
     }
-    summa             = _miscere(summa, &l->gradus, IV);
-    summa             = _miscere(summa, &l->gradus_ludi, IV);
+    summa = _miscere(summa, &l->gradus, IV);
+    summa = _miscere(summa, &l->gradus_ludi, IV);
     redde _miscere(summa, &l->reliquae, IV);
 }

@@ -7,8 +7,8 @@
  * Gradus LX per secundam. Eadem voluntates eundem statum dant, in omni
  * machina (vorago_ludus_sigillum); nihil hic de pictura aut clavibus.
  *
- * IACTUS (si campus eum habet): res ultima devorata e foramine redit, quo
- * foramen it, et alias deicit; si res alta prope hanc viam est, ad eam.
+ * IACTUS (si campus eum habet): res ultima devorata e foramine redit,
+ * quo foramen it, et alias deicit; si res alta prope hanc viam est, ad eam.
  * Deinde iterum devoranda est, sed foramen iterum non auget. Numquam
  * necesse est: campus solo ductu perficitur (vorago_mensurae.h).
  *
@@ -55,21 +55,21 @@ nomen structura {
                       i32  reliquae;
                    Fauces  fauces;
     /* iactus */
-                     i32  ultima;         /* res + I; ZEPHYRUM: nulla */
-                     i32  iactus_morae;   /* gradus usque ad proximum */
-                     f32  iactus_x;       /* quo foramen ultimum iit */
-                     f32  iactus_z;
-               VoragoGrex  grex;
+                      i32 ultima;         /* res + I; ZEPHYRUM: nulla */
+                      i32 iactus_morae;   /* gradus usque ad proximum */
+                      f32 iactus_x;       /* quo foramen ultimum iit */
+                      f32 iactus_z;
+               VoragoGrex grex;
     /* oculus: quo spectet, quam longe */
-                     f32  oculus_x;
-                     f32  oculus_z;
-                     f32  oculus_distantia;
-                     i32  gradus;
-                     i32  gradus_ludi;    /* a primo motu ad finem */
-                     b32  vicit;
-                  vacuum* initium;        /* mundus quietus */
+                      f32  oculus_x;
+                      f32  oculus_z;
+                      f32  oculus_distantia;
+                      i32  gradus;
+                      i32  gradus_ludi;    /* a primo motu ad finem */
+                      b32  vicit;
+                   vacuum* initium;        /* mundus quietus */
          CorporaManubrium  initiales[VORAGO_RES_MAXIMAE];
-          memoriae_index  initii_octeti;
+           memoriae_index  initii_octeti;
 } VoragoLudus;
 
 /* @mores: NIHIL = campi. Res ponuntur et quiescere sinuntur;

@@ -154,7 +154,7 @@ interior vacuum
 _sectio_extra_campum (vacuum)
 {
       CorporaSitus situs;
-    VoragoVoluntas v = { 0.0f, 0.0f, FALSUM };
+    VoragoVoluntas v        = { 0.0f, 0.0f, FALSUM };
                f32 saltus   = 0.0f;
                f32 longius  = 0.0f;
                f32 passus;

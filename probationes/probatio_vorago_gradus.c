@@ -83,9 +83,9 @@ interior vacuum
 _sectio_arboris (
     Piscina* piscina)
 {
-        VoragoVoluntas v = { 0.0f, 0.0f, FALSUM };
-    StereometriaVector sursum = stereometria_vector(0.0f, 1.0f, 0.0f);
-                   f32 minima = 1.0f;
+        VoragoVoluntas v       = { 0.0f, 0.0f, FALSUM };
+    StereometriaVector sursum  = stereometria_vector(0.0f, 1.0f, 0.0f);
+                   f32 minima  = 1.0f;
                    i32 k;
 
     imprimere("--- arbor ---\n");
@@ -100,8 +100,8 @@ _sectio_arboris (
     {
         StereometriaVector axis;
 
-        v.x  = ludus.fauces.x > 0.35f ? -0.3f : 0.0f;
-        v.z  = 0.0f;
+        v.x = ludus.fauces.x > 0.35f ? -0.3f : 0.0f;
+        v.z = 0.0f;
         (vacuum)vorago_ludus_gradi(&ludus, &v, NIHIL);
         axis    = stereometria_quaternio_vertere(corpora_situs(
             ludus.mundus, ludus.corpora[ZEPHYRUM]).versio, sursum);

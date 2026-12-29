@@ -20,7 +20,7 @@
 
 vacuum
 vorago_grex_incipere (
-              VoragoGrex* g,
+               VoragoGrex* g,
     constans VoragoCampus* campus)
 {
     i32 k;
@@ -50,19 +50,19 @@ _spectare (
 
     si (longitudo > 0.0001f)
     {
-        o->x  = x / longitudo;
-        o->z  = z / longitudo;
+        o->x = x / longitudo;
+        o->z = z / longitudo;
     }
 }
 
 /* quo eat, quam diu */
 interior vacuum
 _consilium_capere (
-                VoragoGrex* g,
-                VoragoOvis* o,
+                 VoragoGrex* g,
+                 VoragoOvis* o,
       constans VoragoCampus* campus,
-        StereometriaVector  p,
-          constans Fauces* f)
+         StereometriaVector  p,
+            constans Fauces* f)
 {
     f32 x = p.x - f->x;
     f32 z = p.z - f->z;
@@ -74,8 +74,8 @@ _consilium_capere (
         {
             f32 u = sors_f32(&g->sors) - 0.5f;
 
-            o->modus  = VORAGO_OVIS_FUGIT;
-            o->morae  = XXX;
+            o->modus = VORAGO_OVIS_FUGIT;
+            o->morae = XXX;
             _spectare(o, x - z * u, z + x * u);
         }
     }
@@ -85,8 +85,8 @@ _consilium_capere (
             ? VORAGO_OVIS_AMBULAT : VORAGO_OVIS_PASCITUR;
         o->morae = sors_intra(&g->sors, CLXXX) + LXXX;
         /* bis ducere in una vocatione ordinem compilatori relinquit */
-        x  = sors_f32(&g->sors) - 0.5f;
-        z  = sors_f32(&g->sors) - 0.5f;
+        x = sors_f32(&g->sors) - 0.5f;
+        z = sors_f32(&g->sors) - 0.5f;
         _spectare(o, x, z);
     }
     d = campus->radius * MARGO_CAMPI;
@@ -135,9 +135,9 @@ _iacentem_curare (
                    b32  solum)
 {
     StereometriaVector v = corpora_velocitas(mundus, corpus);
+    StereometriaVector w = corpora_velocitas_angularis(mundus, corpus);
                    f32 celeritas = stereometria_longitudo(v)
-        + stereometria_longitudo(corpora_velocitas_angularis(mundus,
-        corpus)) * 0.3f;
+                       + stereometria_longitudo(w) * 0.3f;
 
     o->haeret = solum && celeritas < 0.5f ? o->haeret + I : ZEPHYRUM;
     si (o->haeret < IACET_MINIME)
@@ -154,8 +154,8 @@ _iacentem_curare (
             stereometria_vector(0.0f, 0.0f, 0.0f));
         redde;
     }
-    o->modus  = VORAGO_OVIS_PASCITUR;
-    o->morae  = XXX;
+    o->modus = VORAGO_OVIS_PASCITUR;
+    o->morae = XXX;
 }
 
 interior vacuum
@@ -170,8 +170,8 @@ _surgentem_curare (
 
     si (sursum.y > RECTA)
     {
-        o->modus  = VORAGO_OVIS_PASCITUR;
-        o->morae  = LX;
+        o->modus = VORAGO_OVIS_PASCITUR;
+        o->morae = LX;
         redde;
     }
     si (o->morae == ZEPHYRUM)
@@ -192,9 +192,9 @@ _surgentem_curare (
 
 vacuum
 vorago_grex_gradi (
-                   VoragoGrex* g,
-         constans VoragoCampus* campus,
-                 CorporaMundus* mundus,
+                     VoragoGrex* g,
+          constans VoragoCampus* campus,
+                  CorporaMundus* mundus,
       constans CorporaManubrium* corpora,
            constans FaucesCibus* cibi,
                 constans Fauces* fauces,
@@ -204,8 +204,8 @@ vorago_grex_gradi (
 
     per (k = ZEPHYRUM; k < g->numerus; k++)
     {
-                VoragoOvis* o = &g->oves[k];
-          CorporaManubrium  corpus = corpora[o->res];
+                VoragoOvis* o       = &g->oves[k];
+          CorporaManubrium  corpus  = corpora[o->res];
               CorporaSitus  s;
         StereometriaVector  sursum;
         StereometriaVector  facies;
@@ -224,7 +224,7 @@ vorago_grex_gradi (
         solum = !fauces_solum_deest(fauces, s.positio, 0.0f)
             && s.positio.y > -0.2f;
         o->morae -= o->morae > ZEPHYRUM ? I : ZEPHYRUM;
-        si (!solum || (sursum.y < EVERSA
+        si (   !solum || (sursum.y < EVERSA
             && o->modus != VORAGO_OVIS_SURGIT))
         {
             si (o->modus != VORAGO_OVIS_VOLVITUR)

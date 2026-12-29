@@ -379,8 +379,8 @@ _campum_parare (
         }
         piscina_destruere(cursus->piscina_campi);
     }
-    cursus->pictura        = NIHIL;
-    cursus->index_campi    = index_campi;
+    cursus->pictura      = NIHIL;
+    cursus->index_campi  = index_campi;
     cursus->piscina_campi  = piscina_generare_dynamicum(
         "vorago_campus", M * M);
     si (!vorago_campus_legere(textus, &cursus->campus,
@@ -426,11 +426,11 @@ _servata_parare (
                Cursus* cursus,
     constans Optiones* o)
 {
-     constans character* domus;
-    LudusServatusNotitia notitia;
-        ConstitutioCausa causa;
+      constans character* domus;
+    LudusServatusNotitia  notitia;
+        ConstitutioCausa  causa;
              Constitutio* tabula;
-               character via[VIAE_MAXIMAE];
+               character  via[VIAE_MAXIMAE];
 
     si (   o->sine_servatis || o->fixus || o->acta || o->inscribe
         || (!o->servata && (o->occulta || o->dux
@@ -601,15 +601,15 @@ _in_tabulam (
        s32* y)
 {
     Pictrix* pictrix = cursus->fenestra.pro.pictrix;
-        i32 latitudo;
-        i32 altitudo;
-        i32 mx;
-        i32 my;
-        i32 ml;
-        i32 ma;
+        i32  latitudo;
+        i32  altitudo;
+        i32  mx;
+        i32  my;
+        i32  ml;
+        i32  ma;
 
-    *x  = -1;
-    *y  = -1;
+    *x = -1;
+    *y = -1;
     pictrix_magnitudo(pictrix, &latitudo, &altitudo);
     si (   pictrix_tabulae_locus(pictrix, cursus->scriptura, ZEPHYRUM,
            ZEPHYRUM, TABULAE_LATITUDO, TABULAE_ALTITUDO, &mx, &my, &ml,
@@ -636,10 +636,10 @@ interior vacuum
 _tabellam_curare (
     Cursus* cursus)
 {
-        VoragoFenestra* f     = &cursus->fenestra;
-    constans VoragoBulla* bulla = NIHIL;
-                   s32 x;
-                   s32 y;
+          VoragoFenestra* f      = &cursus->fenestra;
+    constans VoragoBulla* bulla  = NIHIL;
+                     s32  x;
+                     s32  y;
 
     vorago_fenestra_passus(f, &x, &y);
     si (cursus->modus == MODUS_FINIS && !_tabella_adest(cursus))
@@ -712,7 +712,7 @@ _iussa_curare (
             _modum_ponere(cursus, MODUS_LUDI);
         }
     }
-    si (ligamina_ictum(l, VORAGO_ACTIO_ITERUM)
+    si (   ligamina_ictum(l, VORAGO_ACTIO_ITERUM)
         && cursus->modus != MODUS_ELECTIONIS)
     {
         _incipere(cursus);
@@ -728,8 +728,6 @@ _iussa_curare (
     cursus->modi_quadra++;
     redde !exit;
 }
-
-
 
 
 /* ==================================================
@@ -849,13 +847,13 @@ _bullam_pingere (
     Cursus* cursus,
        i32  k)
 {
-    constans VoragoTabella* t = &cursus->tabella;
-      constans VoragoBulla* b = &t->bullae[k];
+    constans VoragoTabella* t       = &cursus->tabella;
+      constans VoragoBulla* b       = &t->bullae[k];
                        b32  electa  = k == t->cursor;
                        b32  pressa  = t->pressa == k + I;
                        i32  color   = electa ? RGB(XXXV, XXV, XX)
                            : RGB(CCL, CCL, CCXL);
-                       s32  medium  = b->y + b->altitudo / 2 - 4;
+                       s32 medium  = b->y + b->altitudo / 2 - 4;
 
     delineare_rectangulum_rotundum_plenum(cursus->stilus, (i32)b->x,
         (i32)b->y, (i32)b->latitudo, (i32)b->altitudo, V,
@@ -892,8 +890,8 @@ _finem_scribere (
     {
         _scribere(cursus, LXX, VERUM, "Your best time!");
     }
-    alioquin si (k < vorago_campi_numerus()
-        && cursus->tempora.optima[k] > ZEPHYRUM)
+    alioquin si (   k < vorago_campi_numerus()
+                 && cursus->tempora.optima[k] > ZEPHYRUM)
     {
         strcpy(textus, "Best ");
         vorago_tempus_scribere(cursus->tempora.optima[k], textus + V);
@@ -931,8 +929,8 @@ _scripturam_pingere (
     constans Optiones* o,
                   f32  pars)
 {
-    constans VoragoLudus* l        = &cursus->ludus;
-          PiscinaNotatio  nota     = piscina_notare(cursus->piscina);
+    constans VoragoLudus* l     = &cursus->ludus;
+          PiscinaNotatio  nota  = piscina_notare(cursus->piscina);
                character  textus[CXXVIII];
 
     tabula_pixelorum_vacare(cursus->scriptura, ZEPHYRUM);
@@ -947,7 +945,7 @@ _scripturam_pingere (
             textus + strlen(textus));
         _scribere(cursus, V, FALSUM, textus);
     }
-    si (cursus->modus == MODUS_LUDI && cursus->fenestra.initus
+    si (   cursus->modus == MODUS_LUDI && cursus->fenestra.initus
         && !o->dux && !cursus->acta_dantur)
     {
         _bullam_pingere(cursus, ZEPHYRUM);
@@ -1193,14 +1191,15 @@ _ludere (
         cursus->scriptura);
     cursus->inscribitur = o->inscribe && vorago_acta_creare(
         &cursus->inscripta, cursus->piscina);
-    si (   !_picturam_parare(cursus) || !cursus->scriptura || !cursus->stilus)
+    si (   !_picturam_parare(cursus) || !cursus->scriptura
+        || !cursus->stilus)
     {
         (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
         redde I;
     }
     _incipere(cursus);
     _servata_parare(cursus, o);
-    si (o->electio || (!o->campus && !o->fixus && !o->dux && !o->acta
+    si (   o->electio || (!o->campus && !o->fixus && !o->dux && !o->acta
         && !o->inscribe && !o->occulta))
     {
         _modum_ponere(cursus, MODUS_ELECTIONIS);
@@ -1219,10 +1218,11 @@ _ludere (
         fprintf(stderr, "vorago: cannot write %s\n", o->inscribe);
         cursus->fractum = VERUM;
     }
-    imprimere("vorago: finis: campus %u gradus %u quadra %u vicit %d reliquae %u"
-        " radius %.2f sigillum %08x quadrum_medium_ms %.2f"
+    imprimere("vorago: finis: campus %u gradus %u quadra %u vicit %d "
+        "reliquae %u radius %.2f sigillum %08x quadrum_medium_ms %.2f"
         " (praesentatio %.2f) maximum %ld\n", cursus->index_campi,
-        cursus->ludus.gradus, cursus->quadra, cursus->ludus.vicit, cursus->ludus.reliquae,
+        cursus->ludus.gradus, cursus->quadra, cursus->ludus.vicit,
+        cursus->ludus.reliquae,
         (f64)cursus->ludus.fauces.radius,
         vorago_ludus_sigillum(&cursus->ludus),
         quadrorum_census_medium(&cursus->census),

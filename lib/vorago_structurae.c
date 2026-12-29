@@ -65,7 +65,6 @@ _malum_struere (
     }
 }
 
-
 /* pomum: sphaera vera; pediculus videtur solum */
 interior vacuum
 _pomum_colorare (
@@ -169,8 +168,8 @@ interior vacuum
 _scalas_struere (
     CompagesStructor* s)
 {
-    s32 lignum  = compages_materia(s, 196.0f, 158.0f, 104.0f);
-    s32 gradus  = compages_materia(s, 168.0f, 128.0f, 80.0f);
+    s32 lignum = compages_materia(s, 196.0f, 158.0f, 104.0f);
+    s32 gradus = compages_materia(s, 168.0f, 128.0f, 80.0f);
     i32 k;
 
     per (k = ZEPHYRUM; k < IV; k++)
@@ -202,10 +201,10 @@ interior vacuum
 _alveum_struere (
     CompagesStructor* s)
 {
-    s32 lignum    = compages_materia(s, 134.0f, 104.0f, 72.0f);
-    s32 stramen   = compages_materia(s, 222.0f, 182.0f, 98.0f);
-    s32 alterum   = compages_materia(s, 202.0f, 158.0f, 76.0f);
-    s32 ostium    = compages_materia(s, 58.0f, 40.0f, 28.0f);
+    s32 lignum   = compages_materia(s, 134.0f, 104.0f, 72.0f);
+    s32 stramen  = compages_materia(s, 222.0f, 182.0f, 98.0f);
+    s32 alterum  = compages_materia(s, 202.0f, 158.0f, 76.0f);
+    s32 ostium   = compages_materia(s, 58.0f, 40.0f, 28.0f);
     i32 k;
 
     per (k = ZEPHYRUM; k < IV; k++)
@@ -233,9 +232,9 @@ interior vacuum
 _carrum_struere (
     CompagesStructor* s)
 {
-    s32 lignum  = compages_materia(s, 176.0f, 124.0f, 74.0f);
-    s32 fuscum  = compages_materia(s, 118.0f, 82.0f, 52.0f);
-    s32 ferrum  = compages_materia(s, 92.0f, 92.0f, 98.0f);
+    s32 lignum = compages_materia(s, 176.0f, 124.0f, 74.0f);
+    s32 fuscum = compages_materia(s, 118.0f, 82.0f, 52.0f);
+    s32 ferrum = compages_materia(s, 92.0f, 92.0f, 98.0f);
     i32 k;
 
     compages_capsam(s, COMPAGES_UTRUMQUE, fuscum, _v(0.0f, 0.55f, 0.0f),
@@ -342,8 +341,8 @@ interior vacuum
 _cratem_struere (
     CompagesStructor* s)
 {
-    s32 lignum  = compages_materia(s, 186.0f, 156.0f, 116.0f);
-    s32 fuscum  = compages_materia(s, 146.0f, 116.0f, 84.0f);
+    s32 lignum = compages_materia(s, 186.0f, 156.0f, 116.0f);
+    s32 fuscum = compages_materia(s, 146.0f, 116.0f, 84.0f);
     i32 k;
 
     per (k = ZEPHYRUM; k < II; k++)
@@ -406,8 +405,8 @@ interior vacuum
 _situlam_struere (
     CompagesStructor* s)
 {
-    s32 lignum  = compages_materia(s, 172.0f, 130.0f, 86.0f);
-    s32 ferrum  = compages_materia(s, 110.0f, 112.0f, 120.0f);
+    s32 lignum = compages_materia(s, 172.0f, 130.0f, 86.0f);
+    s32 ferrum = compages_materia(s, 110.0f, 112.0f, 120.0f);
 
     compages_conum(s, COMPAGES_UTRUMQUE, lignum, _v(0.0f, 0.0f, 0.0f),
         0.15f, _v(0.0f, 0.04f, 0.0f), 0.155f, VIII);
@@ -514,8 +513,8 @@ interior vacuum
 _cistam_struere (
     CompagesStructor* s)
 {
-    s32 lignum  = compages_materia(s, 202.0f, 160.0f, 104.0f);
-    s32 fuscum  = compages_materia(s, 160.0f, 118.0f, 72.0f);
+    s32 lignum = compages_materia(s, 202.0f, 160.0f, 104.0f);
+    s32 fuscum = compages_materia(s, 160.0f, 118.0f, 72.0f);
     i32 k;
 
     compages_capsam(s, COMPAGES_UTRUMQUE, lignum, _v(0.0f, 0.0f, 0.0f),
@@ -536,9 +535,9 @@ interior vacuum
 _doliolum_struere (
     CompagesStructor* s)
 {
-    s32 lignum   = compages_materia(s, 164.0f, 108.0f, 66.0f);
-    s32 ferrum   = compages_materia(s, 92.0f, 94.0f, 104.0f);
-    s32 operculum = compages_materia(s, 194.0f, 146.0f, 94.0f);
+    s32 lignum     = compages_materia(s, 164.0f, 108.0f, 66.0f);
+    s32 ferrum     = compages_materia(s, 92.0f, 94.0f, 104.0f);
+    s32 operculum  = compages_materia(s, 194.0f, 146.0f, 94.0f);
 
     compages_conum(s, COMPAGES_UTRUMQUE, lignum, _v(0.0f, 0.0f, 0.0f),
         0.28f, _v(0.0f, 0.45f, 0.0f), 0.35f, X);
@@ -557,8 +556,8 @@ interior vacuum
 _ollam_struere (
     CompagesStructor* s)
 {
-    s32 testa    = compages_materia(s, 196.0f, 104.0f, 66.0f);
-    s32 fascia   = compages_materia(s, 232.0f, 196.0f, 146.0f);
+    s32 testa   = compages_materia(s, 196.0f, 104.0f, 66.0f);
+    s32 fascia  = compages_materia(s, 232.0f, 196.0f, 146.0f);
 
     compages_conum(s, COMPAGES_UTRUMQUE, testa, _v(0.0f, 0.0f, 0.0f),
         0.13f, _v(0.0f, 0.2f, 0.0f), 0.22f, VIII);
@@ -638,10 +637,10 @@ _tabernam_fingere (
                  f32  viride,
                  f32  caeruleum)
 {
-    s32 lignum  = compages_materia(s, 170.0f, 126.0f, 82.0f);
-    s32 pertica = compages_materia(s, 126.0f, 92.0f, 62.0f);
-    s32 virga   = compages_materia(s, rubrum, viride, caeruleum);
-    s32 album   = compages_materia(s, 240.0f, 234.0f, 218.0f);
+    s32 lignum   = compages_materia(s, 170.0f, 126.0f, 82.0f);
+    s32 pertica  = compages_materia(s, 126.0f, 92.0f, 62.0f);
+    s32 virga    = compages_materia(s, rubrum, viride, caeruleum);
+    s32 album    = compages_materia(s, 240.0f, 234.0f, 218.0f);
     i32 k;
 
     compages_capsam(s, COMPAGES_UTRUMQUE, lignum, _v(0.0f, 0.78f, 0.0f),
@@ -763,8 +762,8 @@ interior vacuum
 _tympanum_struere (
     CompagesStructor* s)
 {
-    s32 saxum  = compages_materia(s, 232.0f, 222.0f, 198.0f);
-    s32 stria  = compages_materia(s, 204.0f, 190.0f, 160.0f);
+    s32 saxum = compages_materia(s, 232.0f, 222.0f, 198.0f);
+    s32 stria = compages_materia(s, 204.0f, 190.0f, 160.0f);
     i32 k;
 
     compages_conum(s, COMPAGES_UTRUMQUE, saxum, _v(0.0f, 0.0f, 0.0f),
@@ -784,8 +783,8 @@ interior vacuum
 _malleum_struere (
     CompagesStructor* s)
 {
-    s32 lignum  = compages_materia(s, 184.0f, 136.0f, 86.0f);
-    s32 ferrum  = compages_materia(s, 108.0f, 112.0f, 124.0f);
+    s32 lignum = compages_materia(s, 184.0f, 136.0f, 86.0f);
+    s32 ferrum = compages_materia(s, 108.0f, 112.0f, 124.0f);
 
     compages_trabem(s, COMPAGES_UTRUMQUE, lignum, _v(-0.35f, 0.07f,
         0.0f), _v(0.3f, 0.07f, 0.0f), _v(0.0f, 0.0f, 1.0f), 0.05f,

@@ -15,18 +15,18 @@ _metam_eligere (
       constans VoragoDux* dux,
     constans VoragoLudus* l)
 {
-    f32 minima   = 1.0e30f;
-    i32 optima   = ZEPHYRUM;
-    f32 angusta  = 1.0e30f;
-    i32 minor    = ZEPHYRUM;
-    b32 minor_alta = FALSUM;
+    f32 minima      = 1.0e30f;
+    i32 optima      = ZEPHYRUM;
+    f32 angusta     = 1.0e30f;
+    i32 minor       = ZEPHYRUM;
+    b32 minor_alta  = FALSUM;
     i32 k;
 
     per (k = ZEPHYRUM; k < l->campus->numerus; k++)
     {
-        f32 latitudo;
+                       f32 latitudo;
         StereometriaVector p;
-        b32 alta;
+                       b32 alta;
 
         si (   l->cibi[k].devoratus || (dux->vitata == k + I
             && l->reliquae > I))
@@ -36,20 +36,20 @@ _metam_eligere (
         latitudo  = vorago_rei_ambitus(l->campus, k);
         p         = vorago_ludus_rei_locus(l, k);
         /* quod in altero stat, cum eo cadet */
-        alta      = p.y > latitudo + ALTUM;
-        p.x       -= l->fauces.x;
-        p.z       -= l->fauces.z;
+        alta  = p.y > latitudo + ALTUM;
+        p.x   -= l->fauces.x;
+        p.z   -= l->fauces.z;
         si (alta && angusta < 1.0e29f)
         {
             perge;
         }
         si (latitudo < angusta || (minor_alta && !alta))
         {
-            angusta  = latitudo;
-            minor    = k + I;
+            angusta     = latitudo;
+            minor       = k + I;
             minor_alta  = alta;
         }
-        si (!alta && latitudo * LAXITAS < l->fauces.radius
+        si (   !alta && latitudo * LAXITAS < l->fauces.radius
             && p.x * p.x + p.z * p.z < minima)
         {
             minima = p.x * p.x + p.z * p.z;
@@ -68,9 +68,9 @@ vorago_dux_voluntas (
     StereometriaVector p;
                    f32 longitudo;
 
-    v.x = 0.0f;
-    v.z = 0.0f;
-    v.iacit = FALSUM;
+    v.x      = 0.0f;
+    v.z      = 0.0f;
+    v.iacit  = FALSUM;
     si (l->reliquae == ZEPHYRUM)
     {
         redde v;
@@ -82,9 +82,9 @@ vorago_dux_voluntas (
     }
     si (!dux->meta || l->cibi[dux->meta - I].devoratus)
     {
-        dux->meta   = _metam_eligere(dux, l);
-        dux->morae  = ZEPHYRUM;
-        dux->pendens = ZEPHYRUM;
+        dux->meta     = _metam_eligere(dux, l);
+        dux->morae    = ZEPHYRUM;
+        dux->pendens  = ZEPHYRUM;
     }
     dux->morae++;
     p = vorago_ludus_rei_locus(l, dux->meta - I);

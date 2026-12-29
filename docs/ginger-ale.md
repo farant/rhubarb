@@ -532,7 +532,6 @@ start gives the same bits on every machine and with any number of threads.
 |---|---|---|
 | `corpora` | The world: add bodies, step it, read placements and hits, save and restore. | `corpora_creare(piscina, NIHIL, NIHIL)`, `corpora_gradi(mundus, opifices)` |
 | `corpora_forma` | Shapes (sphere, capsule, convex solid made from points) with volume, balance point and inertia. | `corpora_convexum_struere(puncta, n, &convexum)` |
-| `compages` | Things made of several blocks: model and collision shapes from the same points. | `compages_conum(&s, COMPAGES_UTRUMQUE, materia, a, ra, b, rb, 8)` |
 | `corpora_index` | Finds which bodies are near each other, in a box, or on a line. | `corpora_index_creare(piscina, foliorum, margo)` |
 | `corpora_tactus` | Where two shapes touch: up to four points, direction and depth. | `corpora_tactus_quaerere(&fa, &sa, &fb, &sb, margo, &memoria, &t)` |
 | `corpora_iter` | What a small fast thing meets on its way in one step, also things that move, the ground and targets that are not bodies; whether a straight line is free of walls; the nearest point of a shape. | `corpora_iter_quaerere(mundus, &iter, metae, n, &offensio)`, `corpora_linea_patet` |
@@ -579,6 +578,14 @@ A motor, spring or limit on an exact joint feels the whole weight behind it, so
 a motor turns 100 kg through a 1 kg axle without shaking. A chain with a limit
 in every hinge still goes past them under heavy load. `-scaena catenae -oculus 0 8 23
 -gradus 400` draws both kinds side by side.
+
+### `compages_rerum`
+
+Things a game can touch, made of blocks.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `compages` | Things made of several blocks: model and collision shapes from the same points. | `compages_conum(&s, COMPAGES_UTRUMQUE, materia, a, ra, b, rb, 8)` |
 
 ### `fauces`
 
@@ -844,6 +851,7 @@ keeps the best times. It cannot be lost.
 | `vorago_tabella` | The large buttons for choosing a level, pausing and going on: the same for a finger, the mouse, keys and gamepad. | `vorago_tabellam_electionis(&tabella, tituli, optima, numerus, campus)` |
 | `vorago_tempora` | Best time per level, kept in a saved game. | `vorago_tempora_addere(&tempora, campus, gradus, hora, &servatum)` |
 | `tools/vorago` | The program: its options and loop. | `bin/vorago -dux` |
+| `tools/vorago_specimen` | Checks levels without a window: smallest holes, whether each can be finished, time per step. | `bin/vorago_specimen campus pomarium` |
 
 ### `mundi_vestigia`
 

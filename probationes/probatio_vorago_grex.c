@@ -50,9 +50,9 @@ _sectio_pascuae (
     VoragoVoluntas v = { 0.0f, 0.0f, FALSUM };
                i32 k;
                i32 j;
-               f32 minima   = 1.0f;
-               f32 maxima   = 0.0f;
-               f32 via      = 0.0f;
+               f32 minima  = 1.0f;
+               f32 maxima  = 0.0f;
+               f32 via     = 0.0f;
                b32 modi[V];
 
     imprimere("--- pascua ---\n");
@@ -80,8 +80,8 @@ _sectio_pascuae (
             {
                 perge;
             }
-            modi[ludus.grex.oves[j].modus] = VERUM;
-            maxima  = d > maxima ? d : maxima;
+            modi[ludus.grex.oves[j].modus]  = VERUM;
+            maxima                          = d > maxima ? d : maxima;
             si (ludus.grex.oves[j].modus < VORAGO_OVIS_VOLVITUR)
             {
                 minima = _axis(&ludus, j) < minima ? _axis(&ludus, j)
@@ -108,10 +108,10 @@ interior vacuum
 _sectio_fugae (
     Piscina* piscina)
 {
-    VoragoVoluntas v = { 0.0f, 0.0f, FALSUM };
-               b32 fugit     = FALSUM;
-               b32 volvitur  = FALSUM;
-               f32 distantia = 0.0f;
+    VoragoVoluntas v          = { 0.0f, 0.0f, FALSUM };
+               b32 fugit      = FALSUM;
+               b32 volvitur   = FALSUM;
+               f32 distantia  = 0.0f;
                i32 k;
 
     imprimere("--- fuga ---\n");
@@ -121,9 +121,9 @@ _sectio_fugae (
     {
         StereometriaVector p = corpora_situs(ludus.mundus,
             ludus.corpora[ZEPHYRUM]).positio;
-        f32 x  = p.x - ludus.fauces.x;
-        f32 z  = p.z - ludus.fauces.z;
-        f32 d  = (f32)sqrt((f64)(x * x + z * z));
+        f32 x = p.x - ludus.fauces.x;
+        f32 z = p.z - ludus.fauces.z;
+        f32 d = (f32)sqrt((f64)(x * x + z * z));
 
         /* primum stat tantum: ovis recedere debet */
         v.x = k < CXX || d < 0.01f ? 0.0f : x / d;

@@ -65,7 +65,7 @@ _partem_novam (
 /* anguli soli servantur: structura iterata eadem est */
 interior vacuum
 _solidum_addere (
-              CompagesStructor* s,
+               CompagesStructor* s,
     constans StereometriaVector* puncta,
                             i32  numerus)
 {
@@ -263,15 +263,15 @@ compages_conum (
     StereometriaVector u = stereometria_normalizare(stereometria_crux(
         axis.y * axis.y > 0.5f ? stereometria_vector(0.0f, 0.0f, 1.0f)
         : stereometria_vector(0.0f, 1.0f, 0.0f), axis));
-    StereometriaVector w       = stereometria_crux(axis, u);
-    StereometriaVector medium  = stereometria_miscere(a, b, 0.5f);
-    StereometriaVector p[ANGULI_CONI];
+    StereometriaVector  w       = stereometria_crux(axis, u);
+    StereometriaVector  medium  = stereometria_miscere(a, b, 0.5f);
+    StereometriaVector  p[ANGULI_CONI];
     StereometriaVector* q;
-                   i32 na;
-                   i32 nb;
-                   i32 k;
+                   i32  na;
+                   i32  nb;
+                   i32  k;
 
-    si (latera < III || latera > COMPAGES_LATERA_MAXIMA
+    si (   latera < III || latera > COMPAGES_LATERA_MAXIMA
         || (radius_a < CUSPIS && radius_b < CUSPIS))
     {
         s->fracta = VERUM;
@@ -415,8 +415,8 @@ _sphaeram_quaerere (
     c->ambitus = 1.0e30f;
     per (n = I; n <= PASSUS_SPHAERAE; n++)
     {
-        StereometriaVector remotum = o;
-                       f32 maxima  = -1.0f;
+        StereometriaVector remotum  = o;
+                       f32 maxima   = -1.0f;
 
         per (k = ZEPHYRUM; k < c->partium; k++)
         {
@@ -461,14 +461,14 @@ _metiri (
                                + v.z * v.z)) + p->radius;
             f32 e = stereometria_longitudo(v) + p->radius;
 
-            plana        = d > plana ? d : plana;
-            tota         = e > tota ? e : tota;
+            plana  = d > plana ? d : plana;
+            tota   = e > tota ? e : tota;
             c->altitudo  = v.y + p->radius > c->altitudo
                 ? v.y + p->radius : c->altitudo;
         }
     }
-    c->latitudo  = plana;
-    c->extensio  = tota;
+    c->latitudo = plana;
+    c->extensio = tota;
     _sphaeram_quaerere(c);
 }
 
@@ -516,7 +516,7 @@ compages_pars_forma (
             p->radius * mensura);
         redde CORPORA_CONVEXUM_BONUM;
     }
-    exitus  = corpora_convexum_struere(puncta, p->numerus, convexum);
-    *forma  = corpora_forma_convexum(convexum);
+    exitus = corpora_convexum_struere(puncta, p->numerus, convexum);
+    *forma = corpora_forma_convexum(convexum);
     redde exitus;
 }

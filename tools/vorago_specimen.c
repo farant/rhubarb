@@ -201,12 +201,12 @@ _cellam_pingere (
                        i32  cella,
                    Piscina* piscina)
 {
-          StatuaLocata  locatae[II];
-          StatuaOculus  oculus;
-    StatuaScaenaPictura pictura;
-        StatuaStructor* s       = statua_structor_creare(piscina);
-                   f32  latus   = f->extensio > 0.3f ? f->extensio
-                       : 0.3f;
+           StatuaLocata  locatae[II];
+           StatuaOculus  oculus;
+    StatuaScaenaPictura  pictura;
+         StatuaStructor* s       = statua_structor_creare(piscina);
+                    f32  latus   = f->extensio > 0.3f ? f->extensio
+                        : 0.3f;
     StereometriaVector meta;
     StereometriaMatrix locatio;
                    i32 y;
@@ -263,8 +263,8 @@ _cellam_pingere (
 
 interior b32
 _petita (
-    constans character* titulus,
-               integer  argc,
+    constans character*  titulus,
+               integer   argc,
              character** argv)
 {
     integer k;
@@ -344,8 +344,8 @@ _formas_monstrare (
         basis = strcmp(argv[k], "-basis") == ZEPHYRUM ? argv[k + I]
             : basis;
     }
-    pagina.latitudo  = COLUMNAE * LATUS;
-    pagina.altitudo  = ORDINES * LATUS;
+    pagina.latitudo = COLUMNAE * LATUS;
+    pagina.altitudo = ORDINES * LATUS;
     pagina.pixela    = (i8*)piscina_allocare(piscina,
         pagina.latitudo * pagina.altitudo * IV);
     memset(pagina.pixela, CCXXX, pagina.latitudo * pagina.altitudo
@@ -391,7 +391,7 @@ _formas_monstrare (
             redde I;
         }
         pictae++;
-        si (pictae % RES_PAGINAE == ZEPHYRUM && !_paginam_scribere(
+        si (   pictae % RES_PAGINAE == ZEPHYRUM && !_paginam_scribere(
             &pagina, basis, pictae / RES_PAGINAE, piscina))
         {
             redde I;
@@ -452,9 +452,9 @@ _campum_probare (
              VoragoIudicium* v;
               CorporaNumeri  numeri;
                      chorda  textus;
-                        i32  k         = vorago_campi_quaerere(titulus);
-                        i32  partes      = ZEPHYRUM;
-                        i32  triangula   = ZEPHYRUM;
+                        i32  k = vorago_campi_quaerere(titulus);
+                        i32  partes = ZEPHYRUM;
+                        i32  triangula = ZEPHYRUM;
                         i32  j;
                         b32  bene;
 
@@ -540,8 +540,8 @@ principale (
       integer   argc,
     character** argv)
 {
-    Piscina* piscina;
-     integer exitus;
+     Piscina* piscina;
+     integer  exitus;
 
     si (provenientia_respondere((s32)argc, argv,
         &provenientia_vorago_specimen))

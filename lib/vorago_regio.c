@@ -58,10 +58,10 @@ _strata_lucem (
     i32 x,
     i32 y)
 {
-    i32 ordo  = y / LAPIS_LATUS;
-    i32 motus = ordo % II ? LAPIS_LATUS / II : ZEPHYRUM;
-    i32 u     = (x + motus) % TEXTURAE_LATUS;
-    i32 tonus = (u / LAPIS_LATUS * VII + ordo * XI) % V;
+    i32 ordo   = y / LAPIS_LATUS;
+    i32 motus  = ordo % II ? LAPIS_LATUS / II : ZEPHYRUM;
+    i32 u      = (x + motus) % TEXTURAE_LATUS;
+    i32 tonus  = (u / LAPIS_LATUS * VII + ordo * XI) % V;
 
     si (u % LAPIS_LATUS < IUNCTURA || y % LAPIS_LATUS < IUNCTURA)
     {
@@ -103,6 +103,7 @@ _quadrum_addere (
     statua_structor_triangulum(s, materia, a, b, c, intus, NIHIL);
     statua_structor_triangulum(s, materia, a, c, d, intus, NIHIL);
 }
+
 
 /* ==================================================
  * Pratum
@@ -281,7 +282,8 @@ _herbas_struere (
 
     per (k = ZEPHYRUM; k < III; k++)
     {
-        viridis[k] = statua_structor_materia(s, regio->virides[k][ZEPHYRUM],
+        viridis[k] = statua_structor_materia(s,
+            regio->virides[k][ZEPHYRUM],
             regio->virides[k][I], regio->virides[k][II], VERUM);
         flos[k] = statua_structor_materia(s, regio->flores[k][ZEPHYRUM],
             regio->flores[k][I], regio->flores[k][II], VERUM);
@@ -348,7 +350,6 @@ _silvam_struere (
     }
     redde statua_structor_finire(s);
 }
-
 
 /* murus humilis e saxis, porta nulla */
 interior vacuum
@@ -434,9 +435,9 @@ _ovile_cingere (
        Sors* sors,
         f32  campus_radius)
 {
-    StatuaStructor* s = statua_structor_creare(piscina);
-               f32  radius   = campus_radius + 2.4f;
-               i32  dumi     = (i32)(radius * 2.0f * PI / 0.9f);
+    StatuaStructor* s       = statua_structor_creare(piscina);
+               f32  radius  = campus_radius + 2.4f;
+               i32  dumi    = (i32)(radius * 2.0f * PI / 0.9f);
                s32  truncus = statua_structor_materia(s, 104.0f, 82.0f,
                    62.0f, FALSUM);
                s32 coma[III];
@@ -509,10 +510,10 @@ _domum_addere (
 {
     StereometriaVector intus = _in_loco(l, 0.0f, altitudo * 0.5f,
         profunditas * 0.5f);
-                   f32 u = latitudo * 0.5f;
-                   f32 culmen = altitudo + profunditas * 0.42f;
-                   f32 m  = profunditas * 0.5f;
-                   f32 e  = 0.35f;
+                   f32 u       = latitudo * 0.5f;
+                   f32 culmen  = altitudo + profunditas * 0.42f;
+                   f32 m       = profunditas * 0.5f;
+                   f32 e       = 0.35f;
                    i32 k;
 
     _quadrum_addere(s, paries, _in_loco(l, -u, 0.0f, 0.0f),
@@ -562,7 +563,7 @@ _forum_cingere (
     StatuaStructor* s = statua_structor_creare(piscina);
                s32  parietes[IV];
                s32  tecta[II];
-               s32 fenestra = statua_structor_materia(s, 74.0f, 62.0f,
+               s32  fenestra = statua_structor_materia(s, 74.0f, 62.0f,
                    56.0f, FALSUM);
                i32 ordo;
                i32 k;
@@ -584,8 +585,8 @@ _forum_cingere (
         {
             f32 angulus = ((f32)k + 0.3f * (f32)ordo) * 2.0f * PI
                 / (f32)domus;
-            f32 latitudo = 5.2f + sors_f32(sors) * 1.0f;
-            f32 altitudo = 3.4f + sors_f32(sors) * 2.0f;
+              f32 latitudo = 5.2f + sors_f32(sors) * 1.0f;
+              f32 altitudo = 3.4f + sors_f32(sors) * 2.0f;
             Locus l;
 
             l.cosinus  = (f32)cos((f64)angulus);
@@ -598,7 +599,6 @@ _forum_cingere (
     }
     redde statua_structor_finire(s);
 }
-
 
 /* moles recta cuius frons ad medium campi spectat, summum clarius */
 interior vacuum
@@ -641,7 +641,7 @@ _lapicidinam_cingere (
 {
     StatuaStructor* s = statua_structor_creare(piscina);
                s32  latera[III];
-               s32 summum = statua_structor_materia(s, 224.0f, 206.0f,
+               s32  summum = statua_structor_materia(s, 224.0f, 206.0f,
                    168.0f, FALSUM);
                s32 dumus = statua_structor_materia(s, 112.0f, 132.0f,
                    72.0f, FALSUM);
@@ -656,8 +656,8 @@ _lapicidinam_cingere (
         158.0f, FALSUM);
     per (ordo = ZEPHYRUM; ordo < III; ordo++)
     {
-        f32 radius  = campus_radius + 2.5f + 3.6f * (f32)ordo;
-        i32 partes  = (i32)(radius * 2.0f * PI / 3.1f);
+        f32 radius = campus_radius + 2.5f + 3.6f * (f32)ordo;
+        i32 partes = (i32)(radius * 2.0f * PI / 3.1f);
 
         per (k = ZEPHYRUM; k < partes; k++)
         {
@@ -667,8 +667,8 @@ _lapicidinam_cingere (
 
             l.cosinus  = (f32)cos((f64)angulus);
             l.sinus    = (f32)sin((f64)angulus);
-            l.x = l.cosinus * (radius + sors_f32(sors) * 0.7f);
-            l.z = l.sinus * (radius + sors_f32(sors) * 0.7f);
+            l.x        = l.cosinus * (radius + sors_f32(sors) * 0.7f);
+            l.z        = l.sinus * (radius + sors_f32(sors) * 0.7f);
             _gradum_addere(s, &l, latera[(k * V + ordo) % VII % III],
                 summum, 3.9f, 1.5f + 1.7f * (f32)ordo
                 + sors_f32(sors) * 0.6f, ordo == II ? 30.0f : 6.0f);

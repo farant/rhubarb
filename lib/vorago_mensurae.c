@@ -26,32 +26,33 @@ _circulus (
     constans Umbra* u,
                i32  numerus)
 {
-    f32 x       = u[ZEPHYRUM].x;
-    f32 z       = u[ZEPHYRUM].z;
-    f32 optimus = 1.0e30f;
+    f32 x        = u[ZEPHYRUM].x;
+    f32 z        = u[ZEPHYRUM].z;
+    f32 optimus  = 1.0e30f;
     i32 k;
     i32 j;
 
     per (k = I; k <= CENTRI; k++)
     {
-        f32 maximus      = -1.0f;
+        f32 maximus     = -1.0f;
         i32 longissima  = ZEPHYRUM;
 
         per (j = ZEPHYRUM; j < numerus; j++)
         {
             f32 procul_x = u[j].x - x;
             f32 procul_z = u[j].z - z;
-            f32 d  = (f32)sqrt((f64)(procul_x * procul_x + procul_z * procul_z)) + u[j].radius;
+            f32 d = (f32)sqrt((f64)(procul_x * procul_x
+                + procul_z * procul_z)) + u[j].radius;
 
             si (d > maximus)
             {
-                maximus      = d;
+                maximus     = d;
                 longissima  = j;
             }
         }
-        optimus = maximus < optimus ? maximus : optimus;
-        x += (u[longissima].x - x) / (f32)(k + I);
-        z += (u[longissima].z - z) / (f32)(k + I);
+        optimus  = maximus < optimus ? maximus : optimus;
+        x        += (u[longissima].x - x) / (f32)(k + I);
+        z        += (u[longissima].z - z) / (f32)(k + I);
     }
     redde optimus;
 }
@@ -148,7 +149,7 @@ vorago_res_insistit (
                    f32  x = a->x - b->x;
                    f32  z = a->z - b->z;
                    f32  s = vorago_rei_latitudo(campus, super)
-        + vorago_rei_latitudo(campus, infra);
+                       + vorago_rei_latitudo(campus, infra);
 
     redde a->y > SOLUM && b->y < a->y && x * x + z * z < s * s;
 }
@@ -177,8 +178,8 @@ vorago_campum_iudicare (
     constans VoragoLudus* ludus,
           VoragoIudicium* v)
 {
-    constans VoragoCampus* c = ludus->campus;
-                   Fauces  fauces = ludus->fauces;
+    constans VoragoCampus* c       = ludus->campus;
+                   Fauces  fauces  = ludus->fauces;
             VoragoMensura  m;
                       f32  certa[VORAGO_FORMAE_MAXIMAE];
                       b32  devorata[VORAGO_RES_MAXIMAE];
@@ -223,9 +224,9 @@ vorago_campum_iudicare (
         {
             frange;
         }
-        devorata[minima]        = VERUM;
-        fauces.volumen          += ludus->cibi[minima].volumen;
-        v->ordo[v->numerus++]   = minima;
+        devorata[minima]       = VERUM;
+        fauces.volumen         += ludus->cibi[minima].volumen;
+        v->ordo[v->numerus++]  = minima;
     }
     v->radius_finis  = fauces_radius_petitus(&fauces);
     v->semper        = v->numerus == c->numerus;

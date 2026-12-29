@@ -29,9 +29,9 @@ vorago_tempora_declarare (
     ConstitutioGenusRecordi g;
 
     memset(&g, ZEPHYRUM, magnitudo(g));
-    g.titulus      = GENUS;
-    g.descriptio   = "Best time of one level";
-    g.campi        = CAMPI;
+    g.titulus     = GENUS;
+    g.descriptio  = "Best time of one level";
+    g.campi       = CAMPI;
     g.camporum     = (i32)(magnitudo(CAMPI)
         / magnitudo(CAMPI[ZEPHYRUM]));
     g.progreditur  = VERUM;
@@ -164,10 +164,10 @@ _scribere (
     }
     sprintf(summa, "levels finished %u/%u", perfecti,
         vorago_campi_numerus());
-    index.campus    = _ch(vorago_campi_titulus(k));
-    index.sigillum  = _ch(hex);
-    index.summa     = _ch(summa);
-    index.tempus    = tempus;
+    index.campus = _ch(vorago_campi_titulus(k));
+    index.sigillum = _ch(hex);
+    index.summa = _ch(summa);
+    index.tempus = tempus;
     factum = ludus_servatus_committere(t->s, grex, &index, &causa);
     piscina_destruere(piscina);
     redde factum;
@@ -191,8 +191,8 @@ vorago_tempora_addere (
     {
         redde FALSUM;
     }
-    novum = t->optima[k] == ZEPHYRUM || gradus < t->optima[k];
-    t->optima[k] = novum ? gradus : t->optima[k];
+    novum         = t->optima[k] == ZEPHYRUM || gradus < t->optima[k];
+    t->optima[k]  = novum ? gradus : t->optima[k];
     t->victoriae[k]++;
     si (t->s && !_scribere(t, k, tempus) && servatum)
     {

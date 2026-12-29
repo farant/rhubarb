@@ -47,8 +47,8 @@ vorago_acta_proxima (
     ActaLudiVoluntas v;
                  b32 adest = acta_ludi_proxima(acta, &v);
 
-    voluntas->x = (f32)v.axes[ZEPHYRUM] / 100.0f;
-    voluntas->z = (f32)v.axes[I] / 100.0f;
-    voluntas->iacit = (v.actiones & I) != ZEPHYRUM;
+    voluntas->x      = (f32)v.axes[ZEPHYRUM] / 100.0f;
+    voluntas->z      = (f32)v.axes[I] / 100.0f;
+    voluntas->iacit  = (v.actiones & I) != ZEPHYRUM;
     redde adest;
 }

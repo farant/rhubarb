@@ -52,9 +52,9 @@ _formam_metiri (
         d      += p.y * p.y;
         tota   = d > tota ? d : tota;
     }
-    f->latitudo = (f32)sqrt((f64)plana);
-    f->ambitus  = f->latitudo;
-    f->extensio = (f32)sqrt((f64)tota);
+    f->latitudo  = (f32)sqrt((f64)plana);
+    f->ambitus   = f->latitudo;
+    f->extensio  = (f32)sqrt((f64)tota);
 }
 
 /* directio k: XXVI cubi, deinde XXIV obliquae */
@@ -120,7 +120,7 @@ _saxum_metiri (
     }
     f->origo = stereometria_vector((minimum.x + maximum.x) * 0.5f,
         minimum.y, (minimum.z + maximum.z) * 0.5f);
-    f->scala    = 1.0f / latus;
+    f->scala            = 1.0f / latus;
     f->partes->numerus  = ZEPHYRUM;
     per (k = ZEPHYRUM; k < DIRECTIONES
         && f->partes->numerus < CORPORA_ANGULI_MAXIMI; k++)
@@ -204,8 +204,8 @@ _truncum_struere (
 {
     i32 k;
 
-    f->genus    = VORAGO_TRUNCUS;
-    f->scala    = 1.0f;
+    f->genus            = VORAGO_TRUNCUS;
+    f->scala            = 1.0f;
     f->partes->numerus  = XXIV;
     per (k = ZEPHYRUM; k < XII; k++)
     {
@@ -213,7 +213,8 @@ _truncum_struere (
         f32 z = CIRCULUS[k][I] * 0.5f;
 
         f->partes->puncta[k]        = stereometria_vector(x, 0.0f, z);
-        f->partes->puncta[k + XII]  = stereometria_vector(x * summum, altitudo,
+        f->partes->puncta[k + XII]  = stereometria_vector(x * summum,
+            altitudo,
             z * summum);
     }
     _formam_metiri(f);
@@ -226,17 +227,19 @@ _palum_struere (
 {
     i32 k;
 
-    f->genus    = VORAGO_PALUS;
-    f->scala    = 1.0f;
+    f->genus            = VORAGO_PALUS;
+    f->scala            = 1.0f;
     f->partes->numerus  = IX;
     per (k = ZEPHYRUM; k < VIII; k++)
     {
-        f->partes->puncta[k] = stereometria_vector(k & I ? 0.075f : -0.075f,
+        f->partes->puncta[k] =
+            stereometria_vector(k & I ? 0.075f : -0.075f,
             k & IV ? 0.92f : 0.0f, k & II ? 0.075f : -0.075f);
     }
     f->partes->puncta[VIII] = stereometria_vector(0.0f, 1.0f, 0.0f);
     _formam_metiri(f);
 }
+
 
 /* ==================================================
  * Picturae
@@ -263,17 +266,19 @@ _truncum_pingere (
         Piscina* piscina)
 {
     constans StereometriaVector* puncta = f->partes->puncta;
-    StatuaStructor* s       = statua_structor_creare(piscina);
-               s32  cortex  = statua_structor_materia(s, 104.0f, 74.0f,
-                   50.0f, FALSUM);
-               s32 radix   = statua_structor_materia(s, 84.0f, 60.0f,
-                   42.0f, FALSUM);
+    StatuaStructor* s = statua_structor_creare(piscina);
+               s32 cortex;
+               s32 radix;
                    s32 lignum[II];
-    StereometriaVector medium  = stereometria_vector(0.0f, puncta[XII].y, 0.0f);
-    StereometriaVector intus   = stereometria_vector(0.0f, medium.y * 0.5f, 0.0f);
+    StereometriaVector medium = stereometria_vector(0.0f,
+        puncta[XII].y, 0.0f);
+    StereometriaVector intus = stereometria_vector(0.0f,
+        medium.y * 0.5f, 0.0f);
                    i32 k;
                    i32 j;
 
+    cortex  = statua_structor_materia(s, 104.0f, 74.0f, 50.0f, FALSUM);
+    radix   = statua_structor_materia(s, 84.0f, 60.0f, 42.0f, FALSUM);
     lignum[ZEPHYRUM] = statua_structor_materia(s, 214.0f, 176.0f,
         122.0f, FALSUM);
     lignum[I] = statua_structor_materia(s, 184.0f, 140.0f, 88.0f,
@@ -314,7 +319,8 @@ _palum_pingere (
                                 188.0f, 158.0f, 116.0f, FALSUM);
                             s32 caput = statua_structor_materia(s,
                                 226.0f, 214.0f, 190.0f, FALSUM);
-             StereometriaVector intus = stereometria_vector(0.0f, 0.5f, 0.0f);
+             StereometriaVector intus = stereometria_vector(0.0f, 0.5f,
+                 0.0f);
                             i32 k;
 
     per (k = ZEPHYRUM; k < IV; k++)

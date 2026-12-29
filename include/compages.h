@@ -61,12 +61,12 @@ nomen structura {
              i32  partium;
              f32  latitudo;    /* radius circuli circa originem qui
                                 * solida desuper tegit */
-             f32  extensio;    /* punctum solidum ab origine
+             f32 extensio;    /* punctum solidum ab origine
                                 * remotissimum */
-             f32  altitudo;    /* solidi summum */
+                   f32 altitudo;    /* solidi summum */
     StereometriaVector medium; /* sphaerae minimae quae solida tegit:
                                 * res iacens circa hoc quaeritur */
-             f32  ambitus;     /* radius eius, a parte maiore */
+             f32 ambitus;     /* radius eius, a parte maiore */
 } Compages;
 
 nomen structura {
