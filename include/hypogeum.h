@@ -26,7 +26,10 @@
  *   - ADDITA: cubicula I .. III in quadris liberis citra portam, ostio
  *     uno (ergo voluntaria): SACELLUM sanat, THESAURUS custodes et
  *     arcam habet, SALTUS pulpita super hiatum
- *   - ARENA: solo tertio quoque quadrum alterum trochleae, sine muro
+ *   - ARENA: solo tertio quoque quadrum alterum trochleae, sine muro;
+ *     a solo ARENAE_MAGNAE cum ALIS duabus: quadra IV, aula una
+ *   - AULA MAGNA: a solo AULAE_PRIMA, ubi arena non est: quadra IV
+ *     citra portam sine muris ('magnum'), numquam scala; ibi turba est
  *   - FORMAE cubiculorum, et ostium 'amplum' quod murum nullum habet:
  *     vide hypogeum_partes.h. Nulla via necessaria saltum poscit
  *
@@ -59,12 +62,15 @@
 #define HYPOGEUM_CUBICULA_MAXIMA     12
 #define HYPOGEUM_ADDITA_MAXIMA       3
 #define HYPOGEUM_ARENAE_PERIODUS     3      /* soli tertii cuiusque */
+#define HYPOGEUM_ARENAE_MAGNAE       6      /* ab hoc solo */
+#define HYPOGEUM_AULAE_PRIMA         4      /* ab hoc solo */
+#define HYPOGEUM_AULAE_QUADRA        4
 #define HYPOGEUM_SALTUS_FORMAE       3      /* et totidem inversae */
 #define HYPOGEUM_ABEST               (-1)   /* index cubiculi */
 #define HYPOGEUM_ULTRA_MINIMA        2      /* cubicula ultra portam */
 #define HYPOGEUM_ULTRA_MAXIMA        3
 #define HYPOGEUM_ANSAE_MAXIMAE       2
-#define HYPOGEUM_OSTIA_MAXIMA        13     /* XII - I + ansae */
+#define HYPOGEUM_OSTIA_MAXIMA        14     /* XII - I + ansae, arena */
 #define HYPOGEUM_CONATUS_MAXIMI      256
 /* cubicula sine munere: numerus primorum minus V munera */
 #define HYPOGEUM_COMMUNIA_MAXIMA     4
@@ -83,7 +89,8 @@ nomen enumeratio {
     HYPOGEUM_THESAURUS,
     HYPOGEUM_SALTUS,
     HYPOGEUM_ARENA,
-    HYPOGEUM_CASTRA                   /* mercator: hypogeum_castra.h */
+    HYPOGEUM_CASTRA,                  /* mercator: hypogeum_castra.h */
+    HYPOGEUM_ALA                      /* arenae magnae pars */
 } HypogeumMunus;
 
 nomen enumeratio {
@@ -116,6 +123,7 @@ nomen structura {
               s32 varietas;           /* formae; sensus in partibus */
               s32 dolia;              /* quot; 0 .. HYPOGEUM_DOLIA */
               s32 dolii_locus;        /* 0 .. III: a quo loco */
+              b32 magnum;             /* pars aulae magnae */
 } HypogeumCubiculum;
 
 /* cubiculum a semper minor index quam b. Locus: medium lateris
@@ -173,6 +181,7 @@ nomen structura {
     HypogeumPortio thesaurus;
     HypogeumPortio arena;
     HypogeumPortio pontes;            /* commune super hiatum */
+    HypogeumPortio aula;              /* quadrum quodque aulae magnae */
     /* cubicula communia sunt II .. IV: tot primae portiones sumuntur
      * et quoque descensu inter ea miscentur */
     HypogeumPortio communia[HYPOGEUM_COMMUNIA_MAXIMA];
@@ -266,6 +275,12 @@ hypogeum_medium (
                   s32  cubiculum,
                   s32* x,
                   s32* z);
+
+/* arena, alae, trochlea si arena adest: aula custodis una */
+b32
+hypogeum_in_arena (
+    constans Hypogeum* solum,
+                  s32  cubiculum);
 
 /* titulus muneris ("SCALA" ...); COMMUNE: "" */
 constans character*

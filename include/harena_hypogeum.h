@@ -297,6 +297,17 @@ harena_hypogeum_medium (
                         f32* x,
                         f32* z);
 
+/* aula custodis tota in mundo: XII x XXIV, a solo
+ * HYPOGEUM_ARENAE_MAGNAE XXIV x XXIV; ibi custodes duo aut tres
+ * capiuntur. FALSUM: solum arenam non habet */
+b32
+harena_hypogeum_arenae_fines (
+    constans HarenaHypogeum* h,
+                        f32* minimum_x,
+                        f32* maximum_x,
+                        f32* minimum_z,
+                        f32* maximum_z);
+
 /* latus @index craticulae, 0 .. HARENA_HYPOGEUM_MURI - I */
 HarenaMurus
 harena_hypogeum_murus (

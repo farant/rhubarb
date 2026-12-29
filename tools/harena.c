@@ -922,13 +922,23 @@ _cubiculum_petitum (
         }
         redde HYPOGEUM_ABEST;
     }
+    si (strcmp(titulus, "crowd") == ZEPHYRUM)
+    {
+        per (k = ZEPHYRUM; k < solum->cubiculorum; k++)
+        {
+            si (solum->cubicula[k].magnum)
+            {
+                redde k;
+            }
+        }
+        redde HYPOGEUM_ABEST;
+    }
     si (strcmp(titulus, "hall") == ZEPHYRUM)
     {
         per (k = ZEPHYRUM; k < solum->ostiorum; k++)
         {
             si (   solum->ostia[k].amplum
-                && solum->ostia[k].b != solum->arena
-                && solum->ostia[k].a != solum->arena)
+                && !hypogeum_in_arena(solum, solum->ostia[k].b))
             {
                 redde solum->ostia[k].a;
             }
