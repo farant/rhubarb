@@ -1,7 +1,3 @@
-# examen ipsum quoque: infra binarium directe vocatur. Sine hoc in
-# clone novo binarium deerat (transitus primus ruber), alibi binarium
-# VETUS iudicabatur - examen.sh demum post corpora vocabatur
-"$SILVA_DIR/examen.sh" -struere || exit 1
 #!/bin/bash
 
 # silva/examen_vectis.sh - VECTIS DIFFERENTIALIS M4a (chunk D)
@@ -52,6 +48,10 @@ fracta=0
 # pinnae in paria "linea:CODEX" solutae (instrumentum
 # annotationum; recentia binarii semel infra praestita)
 "$SILVA_DIR/identitates.sh" -struere || exit 1
+# examen ipsum quoque: infra binarium directe vocatur. Sine hoc in
+# clone novo binarium deerat (transitus primus ruber), alibi binarium
+# VETUS iudicabatur - examen.sh demum post corpora vocabatur
+"$SILVA_DIR/examen.sh" -struere || exit 1
 _pinnae_solvere () {
     "$SILVA_DIR/build/identitates" --exspecta "$1" || {
         echo "  PINNAE RECUSATAE: $1" >&2
