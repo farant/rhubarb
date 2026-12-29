@@ -29,6 +29,7 @@
 #include "mundus_lusor.h"
 #include "pugna_mores.h"
 #include "tormentum_lusor.h"
+#include "unda_lusor.h"
 #include "constitutio.h"
 #include "constitutio_acta.h"
 
@@ -53,6 +54,7 @@ nomen structura {
     /* vocans quoque quadro in personam ductam transcribit */
           MundusLusorMores lusor;
        TormentumLusorMores tormentum;
+            UndaLusorMores unda;          /* quoque gradu lecti */
                 PugnaMores pugna;         /* quoque gradu lecti */
                 GigasMores gigantis;      /* quoque gradu lecti */
     AmbulatorGigantesMores gigantes;  /* ubi et quam crebro */
