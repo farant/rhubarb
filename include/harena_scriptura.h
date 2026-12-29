@@ -19,6 +19,7 @@
 /* <aedilis corpus="lib/harena_scriptura.c"/> */
 
 #include "latina.h"
+#include "gigantes.h"
 #include "gigas.h"
 #include "gigas_mores.h"
 #include "harena_carrus.h"
@@ -39,8 +40,9 @@ nomen structura {
                 b32  tacet;       /* alia tabula patet: monita et
                                    * charta omittuntur */
                 b32 pausa;       /* monita omittuntur */
-                s32 vita_visa;   /* gigantis: lente sequitur. Vocans
-                                   * vitam eius initio ponit */
+                s32 vitae_visae[GIGANTES_MAXIMI];
+                                  /* gigantum: lente sequuntur. Vocans
+                                   * vitas eorum initio ponit */
 } HarenaScriptura;
 
 /* linea textus cum umbra; @medium aut a sinistra */
@@ -118,6 +120,15 @@ harena_scriptura_gigas (
          constans Gigas* g,
          constans Pugna* p,
     constans GigasMores* mores);
+
+/* idem pro serie: linea cuique sua */
+vacuum
+harena_scriptura_gigantes (
+         HarenaScriptura* s,
+          constans Gigas* g,
+                     i32  numerus,
+          constans Pugna* p,
+     constans GigasMores* mores);
 
 /* @vis: ZEPHYRUM (nihil) .. CCLV (omnia operta) */
 vacuum

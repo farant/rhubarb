@@ -16,5 +16,6 @@ vorago_mores_ordinarii (vacuum)
     m.oculi_distantia_radii  = 5.5f;
     m.oculi_celeritas        = 5.0f;
     m.oculi_recessus         = 1.2f;
+    m.sagittae_reliquae      = V;
     redde m;
 }

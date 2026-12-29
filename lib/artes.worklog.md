@@ -29,3 +29,27 @@
 - `bin/harena` still has its own file, `build/harena/artes.txt`.
 - New port command `clavis N` presses a key in a running walker (116 = t),
   so a hidden run can be driven through the tree.
+
+## 2026-12-29 - points come from bosses
+
+- Fran: a golem beaten is one skill point. So the tree now starts with one
+  point, not ten (`ARTES_PUNCTA`, setting `artes.puncta.initium`), and
+  `artes.puncta.gigas` says what a golem gives.
+- `Artes.puncta` became two numbers: `initium` (free, from the settings) and
+  `merita` (earned). Changing the setting while playing takes effect at once
+  and never touches earned points. If fewer free points no longer pay for the
+  skills, `artes_initium_ponere` drops what cannot be paid.
+- The saved line is version 2. A version 1 line is still read: its ten points
+  were all free. Bought skills must survive (Fran has such a save), so what
+  they cost beyond the free start is written down as earned: everything bought
+  stays, zero points left, never negative. Builds and notebook stay too.
+- `artes_praemium` is the award for any boss. To add one: a value in
+  `ArtesVictus`, its name and one settings line. In the dungeon the rules only
+  count (`merces.victi[ARTES_VICTUS_...]++`); the game gives the points. In
+  the open world `_victoriam_curare` in `tools/ambulator.c` does it.
+- The tree opens with the right stick pressed, everywhere. It was free in the
+  dungeon; in the walker it changed the season, which is now d-pad up (key k
+  as before). The left stick press is taken by surfing. Keyboard: T in the
+  dungeon, U everywhere (T moves the hour in the open world).
+- Trolls: one point for each one beaten (`artes.puncta.troll`), so a floor with
+  three gives three.

@@ -1,0 +1,13 @@
+<interrogationes unitas="gigantes">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put one, two or three trolls in a fight as one boss?
+    <responsum symbolum="gigantes_ponere gigantes_curare gigantes_victi" via="lib/harena_hypogeum.c">gigantes_ponere
+      with trux_mores_ordinarii and the number lays them asleep side by
+      side; gigantes_fines_ponere says where the walls are. Each step
+      call pugna_gradi, then gigantes_curare. gigantes_victi is true when
+      the last one falls. They take turns: of two one attacks until
+      either gets angry, of three at most two. With number 1 it is
+      exactly the single boss of gigas.h.</responsum>
+  </interrogatio>
+</interrogationes>

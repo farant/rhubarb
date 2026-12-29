@@ -4,10 +4,23 @@
 #include "latina.h"
 #include "credo.h"
 #include "artes.h"
+#include "artes_praemium.h"
 #include "artes_tabella.h"
+#include "constitutio.h"
 #include "harena_artes.h"
 #include <stdio.h>
 #include <string.h>
+
+#define PUNCTA  X
+
+/* cum punctis satis ad exempla */
+interior vacuum
+_incipere (
+    Artes* a)
+{
+    artes_incipere(a);
+    (vacuum)artes_initium_ponere(a, PUNCTA);
+}
 
 interior vacuum
 _sectio_arbor (
@@ -30,6 +43,8 @@ _sectio_arbor (
     CREDO_GRADUS("emptio et redditio; superior inferiorem poscit");
     artes_incipere(&a);
     CREDO_AEQUALIS_S32(artes_residua(&a, ZEPHYRUM), (s32)ARTES_PUNCTA);
+    _incipere(&a);
+    CREDO_AEQUALIS_S32(artes_residua(&a, ZEPHYRUM), (s32)PUNCTA);
     CREDO_VERUM(artes_mutare(&a, ZEPHYRUM, IACTUS_CIRCUMDA)
         == ARTES_CLAUSA);
     CREDO_VERUM(artes_mutare(&a, ZEPHYRUM, IACTUS_FINDE)
@@ -39,7 +54,7 @@ _sectio_arbor (
     CREDO_VERUM(artes_mutare(&a, ZEPHYRUM, IACTUS_CIRCUMDA)
         == ARTES_ADDITA);
     CREDO_AEQUALIS_S32(artes_residua(&a, ZEPHYRUM), VI);
-    CREDO_AEQUALIS_S32(artes_residua(&a, I), (s32)ARTES_PUNCTA);
+    CREDO_AEQUALIS_S32(artes_residua(&a, I), (s32)PUNCTA);
 
     CREDO_GRADUS("inferior reddita superiores secum fert");
     CREDO_VERUM(artes_mutare(&a, ZEPHYRUM, IACTUS_FINDE)
@@ -54,8 +69,62 @@ _sectio_arbor (
     CREDO_VERUM(artes_punctum_addere(&a));
     CREDO_VERUM(artes_mutare(&a, ZEPHYRUM, IACTUS_CONGELA)
         == ARTES_ADDITA);
-    a.puncta = (s32)ARTES_PUNCTA_SUMMA;
+    CREDO_AEQUALIS_S32(artes_puncta(&a), (s32)PUNCTA + I);
+
+    CREDO_GRADUS("initio minuto nodi qui constare nequeunt cadunt");
+    CREDO_FALSUM(artes_initium_ponere(&a, PUNCTA));
+    CREDO_VERUM(artes_initium_ponere(&a, ZEPHYRUM));
+    CREDO_AEQUALIS_S32(artes_puncta(&a), I);
+    CREDO_AEQUALIS_I32(a.nodi[ZEPHYRUM], I);
+    CREDO_AEQUALIS_S32(artes_residua(&a, ZEPHYRUM), ZEPHYRUM);
+    CREDO_FALSUM(artes_initium_ponere(&a, XX));
+    CREDO_AEQUALIS_S32(artes_puncta(&a), XXI);
+
+    CREDO_GRADUS("summa arboris non exceditur");
+    (vacuum)artes_initium_ponere(&a, (s32)ARTES_PUNCTA_SUMMA);
+    CREDO_AEQUALIS_S32(artes_puncta(&a), (s32)ARTES_PUNCTA_SUMMA);
     CREDO_FALSUM(artes_punctum_addere(&a));
+}
+
+interior vacuum
+_sectio_praemium (
+    CredoContextus* c)
+{
+    ArtesPraemium  p;
+       ArtesMores  m = artes_mores_ordinarii();
+            Artes  a;
+      Constitutio* tabula = constitutio_creare(c->piscina);
+ ConstitutioCausa  causa;
+        character  textus[ARTES_PRAEMII_TEXTUS];
+
+    CREDO_GRADUS("mores in tabulam veniunt");
+    CREDO_NECESSE(tabula != NIHIL);
+    CREDO_VERUM(artes_mores_instituere(tabula, &m, &causa));
+    CREDO_AEQUALIS_S32(m.initium, (s32)ARTES_PUNCTA);
+
+    CREDO_GRADUS("gigas punctum dat; nuntius id dicit et finitur");
+    memset(&p, ZEPHYRUM, magnitudo(p));
+    artes_incipere(&a);
+    CREDO_VERUM(artes_praemium_dare(&p, &a, &m, ARTES_VICTUS_GIGAS));
+    CREDO_AEQUALIS_S32(artes_puncta(&a), (s32)ARTES_PUNCTA + I);
+    artes_praemii_textus(&p, textus);
+    CREDO_AEQUALIS_I32((i32)strcmp(textus,
+        "The golem fell: 1 new skill point!"), ZEPHYRUM);
+    CREDO_VERUM(artes_praemium_dare(&p, &a, &m, ARTES_VICTUS_GIGAS));
+    artes_praemii_textus(&p, textus);
+    CREDO_AEQUALIS_I32((i32)strcmp(textus,
+        "The golem fell: 2 new skill points!"), ZEPHYRUM);
+    artes_praemium_promovere(&p, 100.0f);
+    CREDO_VERUM(p.restat == 0.0f);
+
+    CREDO_GRADUS("numerus morum valet; ultra arborem nihil datur");
+    m.victi[ARTES_VICTUS_GIGAS] = III;
+    CREDO_VERUM(artes_praemium_dare(&p, &a, &m, ARTES_VICTUS_GIGAS));
+    CREDO_AEQUALIS_S32(p.puncta, III);
+    a.merita = (s32)ARTES_PUNCTA_SUMMA - (s32)ARTES_PUNCTA - I;
+    CREDO_VERUM(artes_praemium_dare(&p, &a, &m, ARTES_VICTUS_GIGAS));
+    CREDO_FALSUM(artes_praemium_dare(&p, &a, &m, ARTES_VICTUS_GIGAS));
+    CREDO_AEQUALIS_S32(artes_puncta(&a), (s32)ARTES_PUNCTA_SUMMA);
 }
 
 interior vacuum
@@ -73,7 +142,7 @@ _sectio_servatae (
 
     (vacuum)c;
     CREDO_GRADUS("servata revocatur; titulus ex nodis fit");
-    artes_incipere(&a);
+    _incipere(&a);
     CREDO_FALSUM(artes_revocare(&a, ZEPHYRUM, V));
     (vacuum)artes_ponere(&a, I, frigida);
     artes_servare(&a, I, V);
@@ -86,7 +155,7 @@ _sectio_servatae (
     artes_titulus(&a, V, titulus);
     CREDO_AEQUALIS_I32((i32)strcmp(titulus, "Tiny Giant"), ZEPHYRUM);
 
-    CREDO_GRADUS("exempla puncta initii non excedunt");
+    CREDO_GRADUS("exempla decem puncta non excedunt");
     per (k = ZEPHYRUM; k < III; k++)
     {
         CREDO_VERUM(artes_revocare(&a, I, k));
@@ -101,9 +170,36 @@ _sectio_servatae (
     CREDO_AEQUALIS_I32((i32)memcmp(&a, &b, magnitudo(a)), ZEPHYRUM);
     CREDO_FALSUM(artes_legere(&b, ""));
     CREDO_FALSUM(artes_legere(&b, "artes 2 10 0"));
+    CREDO_FALSUM(artes_legere(&b, "artes 3 10 0 0 0 0"));
     linea[strlen(linea) - II] = '\0';
     CREDO_FALSUM(artes_legere(&b, linea));
     CREDO_FALSUM(artes_legere(&b, "artes 1 10 0 99999999 0"));
+    CREDO_AEQUALIS_I32((i32)memcmp(&a, &b, magnitudo(a)), ZEPHYRUM);
+
+    CREDO_GRADUS("versio prior: decem gratis fuerunt, liber manet");
+    CREDO_VERUM(artes_legere(&b, "artes 1 10 5 16 0 16 1 2 0 0 0 0 0 0"
+        " 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"));
+    CREDO_AEQUALIS_S32(b.initium, (s32)ARTES_PUNCTA);
+    CREDO_AEQUALIS_S32(b.merita, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(b.inventa, V);
+    CREDO_AEQUALIS_I32(b.servatae[ZEPHYRUM].nodi, XVI);
+
+    CREDO_GRADUS("versio prior: empta omnia manent, nihil infra nihil");
+    _incipere(&a);
+    CREDO_VERUM(artes_ponere(&a, ZEPHYRUM,
+        IACTUS_VEXILLUM(ARTES_NODI) - I) != ZEPHYRUM);
+    (vacuum)artes_ponere(&a, I, I);
+    sprintf(linea, "artes 1 10 0 %u %u 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"
+        " 0 0 0 0 0 0 0 0", a.nodi[ZEPHYRUM], a.nodi[I]);
+    CREDO_VERUM(artes_legere(&b, linea));
+    CREDO_AEQUALIS_I32(b.nodi[ZEPHYRUM], a.nodi[ZEPHYRUM]);
+    CREDO_AEQUALIS_I32(b.nodi[I], a.nodi[I]);
+    CREDO_AEQUALIS_S32(b.initium, (s32)ARTES_PUNCTA);
+    CREDO_AEQUALIS_S32(artes_residua(&b, ZEPHYRUM), ZEPHYRUM);
+    CREDO_VERUM(artes_residua(&b, I) >= ZEPHYRUM);
+    CREDO_FALSUM(artes_initium_ponere(&b, (s32)ARTES_PUNCTA));
+    artes_scribere(&b, linea);
+    CREDO_VERUM(artes_legere(&a, linea));
     CREDO_AEQUALIS_I32((i32)memcmp(&a, &b, magnitudo(a)), ZEPHYRUM);
 }
 
@@ -117,7 +213,7 @@ _sectio_tabella (
 
     (vacuum)c;
     CREDO_GRADUS("electio intra arborem manet; emit et recusat");
-    artes_incipere(&a);
+    _incipere(&a);
     artes_tabella_aperire(&t, I);
     per (k = ZEPHYRUM; k < V; k++)
     {
@@ -204,6 +300,7 @@ hic_manens PugnaElementa e;
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "arbor", _sectio_arbor, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "praemium", _sectio_praemium, NIHIL, NIHIL, NIHIL, NIHIL },
     { "servatae", _sectio_servatae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tabella", _sectio_tabella, NIHIL, NIHIL, NIHIL, NIHIL },
     { "liber", _sectio_liber, NIHIL, NIHIL, NIHIL, NIHIL },

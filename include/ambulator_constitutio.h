@@ -25,6 +25,7 @@
 #include "ambulator_castra.h"
 #include "ambulator_gigas.h"
 #include "ambulator_praeda.h"
+#include "artes_praemium.h"
 #include "aura.h"
 #include "cadentia.h"
 #include "grex.h"
@@ -63,6 +64,7 @@ nomen structura {
       AmbulatorPraedaMores praeda;        /* quoque gradu lecti */
                CastraMores castra;        /* mercatores vagi */
            AciesVisusMores acies;         /* quoque quadro lecti */
+                ArtesMores artes;         /* item, etiam in antris */
                        b32 aura_mutata;   /* applicatione ultima */
                        b32 oves_mutatae;
 } AmbulatorConstitutio;

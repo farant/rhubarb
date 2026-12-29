@@ -119,7 +119,7 @@
     <familia titulus="pugna"
              descriptio="certamen in plano: ictus, fuga, impressio, creaturae, undae; sine pictura"
              moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_elementa pugna_solum
-                     gigas gigas_mores"/>
+                     gigas gigas_mores gigantes"/>
     <familia titulus="merces" utitur="pugna pedisequi"
              descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
              moduli="peculium praeda asseclae mercatura"/>
@@ -127,7 +127,7 @@
              descriptio="quidquid lusor in omni parte ludi secum fert, et plagula eius"/>
     <familia titulus="iactus" moduli="iactus"
              descriptio="quid iactus faciat et quomodo modi eum mutent: numeri et regulae solae"/>
-    <familia titulus="artes" utitur="iactus" moduli="artes artes_tabella"
+    <familia titulus="artes" utitur="iactus" moduli="artes artes_praemium artes_tabella"
              descriptio="arbor artium glandis: puncta, series servatae, liber concursuum, tabella eius"/>
     <familia titulus="missilia" utitur="pugna iactus" moduli="missilia"
              descriptio="res iactae in pugna: volant, feriunt, resiliunt, turres gignunt; sine pictura"/>
@@ -222,11 +222,12 @@
     <familia titulus="vorago"
              descriptio="ludus quartus: foramen in prato res devorat; ambulatorem et saltatorem nescit"
              moduli="vorago_acta vorago_campus vorago_dux vorago_fenestra
-                     vorago_ludus vorago_mores vorago_pictura"
+                     vorago_ludus vorago_mores vorago_oculus vorago_pictura
+                     vorago_sagitta"
              plagulae="tools/vorago.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator ambulator_antra ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_silva
+             moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_silva
                      ambulator_defectus ambulator_iussum ambulator_officina
                      ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
