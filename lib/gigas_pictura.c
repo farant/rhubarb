@@ -731,7 +731,8 @@ _saxa_locare (
         si (s.tempus > 0.0f)
         {
             _locare(index, p->saxum.statua, p->saxum.matrices, x,
-                y + 0.3f, z, s.tempus * 5.0f, p->saxi_scala
+                y + 0.3f * p->mores.moles, z, s.tempus * 5.0f
+                / p->mores.moles, p->saxi_scala * p->mores.moles
                 * (s.cadit ? 0.8f : 1.0f));
         }
     }
@@ -809,7 +810,7 @@ _saxum_tentum_locare (
     m_z  = (a->e[XIV] + b->e[XIV]) * 0.5f * scala;
     _locare(index, p->saxum.statua, p->saxum.matrices,
         x + m_x * c + m_z * s, y + m_y, z - m_x * s + m_z * c, angulus,
-        p->saxi_scala);
+        p->saxi_scala * p->mores.moles);
 }
 
 interior vacuum
@@ -867,11 +868,12 @@ _gigantem_locare (
 
             _locare(index, p->stella.statua, p->stella.matrices,
                 x + c->ante_x * p->mores.altitudo * 0.3f
-                + (f32)sin((f64)a) * 0.8f, y + p->mores.altitudo
+                + (f32)sin((f64)a) * 0.8f * p->mores.moles, y + p->mores.altitudo
                 * (g->actus == GIGAS_RESPIRAT ? 1.0f : 0.78f)
                 + 0.1f * (f32)sin((f64)(a * 2.0f)),
                 z + c->ante_z * p->mores.altitudo * 0.3f
-                + (f32)cos((f64)a) * 0.8f, a, 1.0f);
+                + (f32)cos((f64)a) * 0.8f * p->mores.moles, a,
+                p->mores.moles);
         }
     }
     si (admonet && g->actus == GIGAS_IACIT && !g->ictum)

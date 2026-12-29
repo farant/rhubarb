@@ -129,6 +129,9 @@
     <familia titulus="gigas_pictura" moduli="gigas_pictura gigas_sonus"
              utitur="pugna sonus_loci"
              descriptio="gigas pictus et sonans, quolibet loco"/>
+    <familia titulus="antrum" moduli="antrum antrum_statua"
+             utitur="terrenum"
+             descriptio="ora antrorum in rupibus: ubi, ex semine, et qua forma"/>
     <familia titulus="nidi" moduli="nidi"
              descriptio="ubi hostes mundi domi sint, ex semine"/>
     <familia titulus="plastica"
@@ -191,7 +194,7 @@
              plagulae="tools/saltator.c"/>
     <familia titulus="harena"
              descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
-             moduli="explosio harena_acta harena_carrus harena_carrus_campus
+             moduli="explosio harena_acta harena_apparatus harena_carrus harena_carrus_campus
                      harena_carrus_pictura harena_conclave harena_descensus
                      harena_descensus_pictura harena_elementa
                      harena_elementa_pictura harena_fenestra
@@ -201,7 +204,8 @@
                      harena_merces harena_merces_pictura harena_merces_scriptura harena_mores
                      harena_pictura harena_saltus harena_saltus_campus
                      harena_saltus_pictura harena_scriptura harena_sedes harena_sonus
-                     harena_vorago harena_vorago_campus harena_vorago_pictura"
+                     harena_vorago harena_vorago_aula harena_vorago_campus
+                     harena_vorago_pictura harena_vorago_scaena"
              plagulae="tools/harena.c"/>
     <familia titulus="vorago"
              descriptio="ludus quartus: foramen in prato res devorat; ambulatorem et saltatorem nescit"
@@ -210,9 +214,10 @@
              plagulae="tools/vorago.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator ambulator_castella ambulator_constitutio ambulator_silva
+             moduli="ambulator ambulator_antra ambulator_castella ambulator_constitutio ambulator_silva
                      ambulator_iussum ambulator_officina
-                     ambulator_gigas ambulator_pugna ambulator_pugna_pictura ambulator_pugna_sonus
+                     ambulator_gigas ambulator_hypogeum ambulator_pugna
+                     ambulator_pugna_pictura ambulator_pugna_sonus
                      genitor_index genitor_tabella"
              plagulae="tools/ambulator.c"/>
     <familia titulus="mundi_vestigia"

@@ -41,7 +41,8 @@ nomen enumeratio {
 } HarenaSonusRei;
 
 nomen structura {
-        SonusAmbiens ambiens;
+       SonusAmbiens* ambiens;      /* proprius aut ludi alius */
+        SonusAmbiens proprius;
          SonusBrevis breves[HARENA_SONI];
          SonusBrevis rerum[HARENA_SONI_RERUM];
           GigasSonus gigantis;
@@ -57,6 +58,13 @@ harena_sonum_aperire (
                 Piscina* piscina,
      constans character* res,
                     f32  volumen);
+
+/* soni soli, in exitu ludi alius iam aperto: is ipse eum curat et
+ * claudit. FALSUM: tacet */
+b32
+harena_sonum_in_alieno (
+     HarenaSonus* s,
+    SonusAmbiens* alienus);
 
 /* post gradum quemque: eventus eius sonant */
 vacuum

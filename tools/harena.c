@@ -9,7 +9,8 @@
  *              [-numeri VIA] [-acta VIA] [-inscribe VIA] [-semen N]
  *              [-automaton] [-fixus] [-occulta] [-quadra N]
  *              [-capturae A,B,C] [-basis VIA] [-rogationes 0|1|VIA]
- *              [-volume 0..100] [-hypogeum | -gigas] [-saltus] [-vorago] [-duo]
+ *              [-volume 0..100] [-hypogeum | -gigas] [-saltus]
+ *              [-vorago] [-duo]
  *   bin/harena -rogare VERBA   ludum currentem rogare aut mutare
  *
  * Claves: sagittae aut WASD; J aut X ferit; spatium salit (et in aere
@@ -38,7 +39,7 @@
  * statim a tali solo incipit (cum -solum N: profunditate N).
  * -carrus: item, sed in carro fossorio (lib/harena_carrus.c).
  * -vorago: item, sed lusor foramen est quod mensam, deinde cameram
- * devorat (lib/harena_vorago.c; numerus harena.vorago.per).
+ * et aulam gigantis devorat (lib/harena_vorago.c; numerus harena.vorago.per).
  *
  * -gigas: hostis unus ingens in conclavi suo (lib/gigas.c, pictura in
  * harena_gigas_pictura): saxa vita, undas transsili, fessum feri.
@@ -66,6 +67,7 @@
 #include "delineare_mandata.h"
 #include "filum.h"
 #include "harena_acta.h"
+#include "harena_apparatus.h"
 #include "harena_conclave.h"
 #include "harena_fenestra.h"
 #include "gigas.h"
@@ -99,16 +101,7 @@ externus constans ProvenientiaRelatio provenientia_harena;
 #define DIRECTORIUM           "build/harena"
 #define ROGATIONUM_VIA        "build/harena/portus.txt"
 #define NUMERORUM_VIA         "build/harena/numeri.volumen"
-#define COLLECTIO             "assets__harena"
-/* post personas: spora, gigas, saxum eius */
 #define PERSONAE_QUADRA       CL
-#define SPORAE_STATUA         PERSONAE_LUDI
-#define GIGANTIS_STATUA       (PERSONAE_LUDI + I)
-#define SAXI_STATUA           (PERSONAE_LUDI + II)
-#define COMITUM_STATUAE       (PERSONAE_LUDI + III)
-#define MERCATORIS_STATUA     (COMITUM_STATUAE + ASSECLAE_FORMAE)
-#define STATUAE               (MERCATORIS_STATUA + I)
-#define BESTIARUM_VIAE        "plastica/figurae"
 #define GRADUS_PER_SECUNDAM   LX
 #define GRADUS_PER_QUADRUM    V
 #define TABELLAE_LINEAE       XIII
@@ -649,58 +642,6 @@ _modos_ponere (
     redde VERUM;
 }
 
-interior vacuum
-_statuas_legere (
-               Cursus* cursus,
-    constans Optiones* o,
-        StatuaFructus* fructus)
-{
-    /* ordine: SPORAE_STATUA, GIGANTIS_STATUA, SAXI_STATUA */
-    hic_manens constans character* constans ALIAE[] = {
-        "statuae/sporeling.glb", "statuae/mossy-golem.glb",
-        "statuae/golem-boulder.glb"
-    };
-    BibliothecaRerum  bibliotheca;
-           character  via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
-                 i32  k;
-  constans character* petita;
-
-    (vacuum)bibliotheca_rerum_aperire(&bibliotheca, o->res,
-        lectiones_ambitus(BIBLIOTHECA_RERUM_AMBITUS), NIHIL);
-    per (k = ZEPHYRUM; k < STATUAE; k++)
-    {
-        petita = k < PERSONAE_LUDI ? persona_ludi(k)->via
-            : k < COMITUM_STATUAE ? ALIAE[k - PERSONAE_LUDI]
-            : k < MERCATORIS_STATUA ? harena_merces_comitis_via(
-                (AsseclaForma)(k - COMITUM_STATUAE))
-            : harena_merces_mercatoris_via();
-        memset(&fructus[k], ZEPHYRUM, magnitudo(fructus[k]));
-        si (k > SPORAE_STATUA && !o->gigas && !o->hypogeum)
-        {
-            perge;
-        }
-        si (!bibliotheca_rerum_invenire(&bibliotheca, COLLECTIO,
-            petita, NIHIL, via, BIBLIOTHECA_RERUM_VIA_MAXIMA))
-        {
-            si (k < COMITUM_STATUAE)       /* comites: ex codice */
-            {
-                imprimere("harena: no model %s, drawing a simple"
-                    " figure\n", petita);
-            }
-            perge;
-        }
-        fructus[k] = statua_glb_legere(filum_legere_totum(via,
-            cursus->piscina), cursus->piscina);
-        si (!fructus[k].successus)
-        {
-            fprintf(stderr, "harena: %s: %.*s\n", via,
-                (integer)fructus[k].error.mensura,
-                (constans character*)fructus[k].error.datum);
-            fructus[k].statua = NIHIL;
-        }
-    }
-}
-
 interior b32
 _acta_legere (
                Cursus* cursus,
@@ -1181,10 +1122,15 @@ _respondere_statum (
         constans HarenaVorago* v = cursus->descensus.vorago;
 
         sprintf(responsum + strlen(responsum) - I, " vorago %d"
-            " phasis %u mensa %u camera %u radius %.2f\n",
+            " phasis %u mensa %u camera %u aula %u gigas %u"
+            " radius %.2f\n",
             v->profunditas, (i32)v->phasis, v->mensa.reliquae,
-            v->camera.reliquae, (f64)(v->phasis == HARENA_VORAGO_MENSA
-            ? v->mensa.fauces.radius : v->camera.fauces.radius));
+            v->camera.reliquae, v->aula.scaena.reliquae,
+            (i32)(v->aula.gigas.adest != FALSUM),
+            (f64)(v->phasis == HARENA_VORAGO_MENSA
+            ? v->mensa.fauces.radius
+            : v->phasis < HARENA_VORAGO_RECESSUS
+            ? v->camera.fauces.radius : v->aula.scaena.fauces.radius));
     }
     si (cursus->descensus.in_carro)
     {
@@ -2309,9 +2255,8 @@ _ludere (
                Cursus* cursus,
     constans Optiones* o)
 {
-    StatuaFructus statuae[STATUAE];
-           chorda bestiae[PUGNA_GENERA];
-              i32 k;
+    BibliothecaRerum bibliotheca;
+     HarenaApparatus apparatus;
 
     si (   !passus_fixus_initiare(&cursus->passus, XVI)
         || (o->capturae && !passus_fixus_capturas_legere(
@@ -2345,13 +2290,18 @@ _ludere (
     /* secundus moderamen primum quod INITIO premitur capiet */
     cursus->fenestra.sedes.exspectat = cursus->athletarum > I;
     _numeros_aperire(cursus, o);
-    _statuas_legere(cursus, o, statuae);
-    bestiae[PUGNA_LIMAX] = filum_legere_totum(BESTIARUM_VIAE
-        "/limax.stml", cursus->piscina);
-    bestiae[PUGNA_SPORA] = filum_legere_totum(BESTIARUM_VIAE
-        "/spora.stml", cursus->piscina);
-    cursus->pictura = harena_pictura_creare(cursus->piscina, statuae,
-        bestiae, &statuae[SPORAE_STATUA]);
+    (vacuum)bibliotheca_rerum_aperire(&bibliotheca, o->res,
+        lectiones_ambitus(BIBLIOTHECA_RERUM_AMBITUS), NIHIL);
+    si (!harena_apparatum_struere(&apparatus, cursus->piscina,
+        &bibliotheca, cursus->fenestra.pro.sp, cursus->in_hypogeo
+        ? HARENA_LOCUS_HYPOGEUM : cursus->in_gigante
+        ? HARENA_LOCUS_GIGANTIS : HARENA_LOCUS_CONCLAVE))
+    {
+        cursus->fractum = VERUM;
+    }
+    cursus->pictura            = apparatus.pictura;
+    cursus->gigantis_pictura   = apparatus.gigantis;
+    cursus->descensus_pictura  = apparatus.descensus;
     cursus->scriptura = tabula_pixelorum_creare_nuda(cursus->piscina,
         HARENA_SCRIPTURAE_LATITUDO, HARENA_SCRIPTURAE_ALTITUDO);
     cursus->inscribitur = o->inscribe && harena_acta_creare(
@@ -2369,50 +2319,11 @@ _ludere (
             cursus->fractum = VERUM;
         }
     }
-    si ((cursus->in_gigante || cursus->in_hypogeo) && cursus->pictura)
-    {
-        cursus->gigantis_pictura = harena_gigas_pictura_creare(
-            cursus->piscina, &statuae[GIGANTIS_STATUA],
-            &statuae[SAXI_STATUA]);
-        si (cursus->in_gigante)
-        {
-            harena_picturam_locum_ponere(cursus->pictura,
-                harena_gigas_locare, cursus->gigantis_pictura);
-        }
-        alioquin si (cursus->gigantis_pictura)
-        {
-            harena_gigas_picturam_sine_conclavi(
-                cursus->gigantis_pictura, VERUM);
-        }
-    }
-    si (   cursus->pictura && cursus->gigantis_pictura
-        && cursus->in_hypogeo && !harena_descensus_picturam_creare(
-            &cursus->descensus_pictura, cursus->piscina,
-            cursus->pictura, cursus->fenestra.pro.sp,
-            cursus->gigantis_pictura))
-    {
-        cursus->fractum = VERUM;
-    }
-    per (k = ZEPHYRUM; !cursus->fractum && cursus->in_hypogeo
-        && k < ASSECLAE_FORMAE; k++)
-    {
-        (vacuum)harena_merces_comitem_vestire(
-            cursus->descensus_pictura.mercium, cursus->piscina,
-            (AsseclaForma)k, statuae[COMITUM_STATUAE + k].statua);
-    }
-    si (!cursus->fractum && cursus->in_hypogeo)
-    {
-        (vacuum)harena_merces_mercatorem_vestire(
-            cursus->descensus_pictura.mercium, cursus->piscina,
-            statuae[MERCATORIS_STATUA].statua);
-    }
-    si (   !cursus->pictura || !cursus->scriptura || cursus->fractum
-        || ((cursus->in_gigante || cursus->in_hypogeo)
-        && !cursus->gigantis_pictura))
+    si (   !cursus->pictura || !cursus->scriptura || cursus->fractum)
     {
         fprintf(stderr,
             "harena: cannot build the room (is %s there?)\n",
-            BESTIARUM_VIAE);
+            HARENA_FIGURAE);
         (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
         redde I;
     }
@@ -2428,6 +2339,8 @@ _ludere (
     }
     si (o->fixus)
     {
+        (vacuum)harena_sonum_aperire(&cursus->sonus, cursus->piscina,
+            o->res, 0.0f);            /* tacet, sed vocari potest */
         _ansa_fixa(cursus, o);
     }
     alioquin

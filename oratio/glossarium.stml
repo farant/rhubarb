@@ -2489,4 +2489,8 @@
     <forma textus="stalactites" casus="nominativus" numerus="singularis" genus="masculinum"/>
     <forma textus="stalactitem" casus="accusativus" numerus="singularis" genus="masculinum"/>
   </vocabulum>
+  <vocabulum lemma="nymphaea" lingua="latina" classis="substantivum" nota="herba aquatica, lilium stagni (Plin.); partes_ornatus.h: folia in cisterna, 2026-12-29">
+    <forma textus="nymphaeae" casus="nominativus" numerus="pluralis" genus="femininum"/>
+    <forma textus="nymphaeas" casus="accusativus" numerus="pluralis" genus="femininum"/>
+  </vocabulum>
 </glossarium>
