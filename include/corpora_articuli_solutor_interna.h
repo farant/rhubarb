@@ -43,7 +43,7 @@ nomen structura {
                                                   maxima quam ordo
                                                   regiminis per
                                                   subgradum dat */
-                         f32  saltus_anguli;
+                         f32 saltus_anguli;
 } ArticuliOpus;
 
 memoriae_index

@@ -1086,19 +1086,19 @@ _finite_currit (
                CorporaMundus* mundus;
    CorporaArticulusManubrium  h;
       CorporaArticulusStatus  status;
-                CorporaSitus  situs = _situs(0.5f, 0.1f, 0.0f);
-                         b32  bene = VERUM;
+                CorporaSitus  situs  = _situs(0.5f, 0.1f, 0.0f);
+                         b32  bene   = VERUM;
                          i32  i;
 
-    c.corpora    = IV;
-    c.formae     = IV;
-    c.tactus     = XVI;
-    c.convexa    = II;
-    c.eventus    = IV;
-    m.tempus     = tempus;
-    m.subgradus  = subgradus;
-    m.velocitas_maxima = velocitas_maxima;
-    mundus       = corpora_creare(piscina, &c, &m);
+    c.corpora           = IV;
+    c.formae            = IV;
+    c.tactus            = XVI;
+    c.convexa           = II;
+    c.eventus           = IV;
+    m.tempus            = tempus;
+    m.subgradus         = subgradus;
+    m.velocitas_maxima  = velocitas_maxima;
+    mundus              = corpora_creare(piscina, &c, &m);
     CREDO_NECESSE (mundus != NIHIL);
     CREDO_VERUM (corpora_articulos_parare(mundus, piscina, II));
     corpora_convexum_capsa(_v(0.1f, 0.1f, 0.1f), &solida[ZEPHYRUM]);
@@ -1115,8 +1115,8 @@ _finite_currit (
     q.densitas  = densitas;
     forma       = corpora_forma_convexum(&solida[I]);
     s.b         = corpora_addere(mundus, CORPORA_MOBILE, &situs);
-    s.locus  = _v(0.2f, 0.0f, 0.0f);
-    s.axis   = _v(0.3f, 1.0f, 0.2f);
+    s.locus     = _v(0.2f, 0.0f, 0.0f);
+    s.axis      = _v(0.3f, 1.0f, 0.2f);
     CREDO_VERUM (corpora_formam_addere(mundus, s.b, &forma, NIHIL, &q));
     h = corpora_articulum_addere(mundus, &s);
     CREDO_VERUM (corpora_articulum_regere(mundus, h, &r));
@@ -1149,17 +1149,17 @@ _sectio_finita (
     hic_manens constans f32 DENSITATES[III]  = { 0.01f, 1.0f, 1000.0f };
     hic_manens constans f32 TEMPORA[VI]    = { 0.0001f, 0.001f, 0.001f,
         0.0166666667f, 0.0166666667f, 1.0f };
-    hic_manens constans i32 SUBGRADUS[VI] = { I, I, IV, IV, LXIV, I };
-                        i32 prava  = ZEPHYRUM;
+    hic_manens constans i32 SUBGRADUS[VI]  = { I, I, IV, IV, LXIV, I };
+                        i32 prava          = ZEPHYRUM;
                         i32 i;
 
     (vacuum)contextus;
     /* numerus i omnes optiones dat */
     per (i = ZEPHYRUM; i < III * III * VI * II * II * II * II; i++)
     {
-        i32 n        = i / IX;
-        i32 k        = n % VI;
-        i32 optio    = n / VI;
+                            i32 n      = i / IX;
+                            i32 k      = n % VI;
+                            i32 optio  = n / VI;
         CorporaArticulusRegimen r = _elastrum((optio & I) != ZEPHYRUM
             ? CORPORA_REGIMEN_FREQUENTIA_MAXIMA : 150.0f, 0.0f, 0.3f);
 

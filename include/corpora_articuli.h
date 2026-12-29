@@ -258,7 +258,7 @@ corpora_articuli_regimen (
     CorporaArticulusManubrium  articulus,
       CorporaArticulusRegimen* regimen);
 
-/* rupturae gradus ultimi, ordine certo: ante gradum proximum legendae */
+/* rupturae gradus ultimi, ordine certo; ante gradum sequentem lege */
 constans CorporaRuptura*
 corpora_rupturae (
     constans CorporaMundus* mundus,

@@ -571,7 +571,8 @@ _regimen_solvere (
                                      ? o->velocitas_expellendi
                                      : REDITUS_ANGULI;
                                  f32 saltus = w->linearis
-                                     ? o->saltus_loci : o->saltus_anguli;
+                                     ? o->saltus_loci
+                                     : o->saltus_anguli;
                                  f32 terminus = w->ordo.moles * saltus;
                                  f32 d;
                                  f32 v;
@@ -640,7 +641,8 @@ _regimen_solvere (
         v = -_velocitas_ordinis(u, &w->ordo_coni);
         d = -_finem_solvere(o, s->conus - w->conus, v,
             w->ordo_coni.moles,
-            reditus, FINIS_FORTIOR * w->ordo_coni.moles * saltus, remissio,
+            reditus, FINIS_FORTIOR * w->ordo_coni.moles * saltus,
+            remissio,
             &w->impulsus_coni);
         _ordinem_impellere(u, &w->ordo_coni, d);
     }
