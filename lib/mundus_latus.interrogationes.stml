@@ -16,7 +16,7 @@
 
   <interrogatio genus="quomodo">
     <quaestio! (>how do the keys work in the world pane?
-    <responsum symbolum="mundus_latus_focus_amissus MUNDUS_LATUS_SURSUM MUNDUS_LATUS_DEXTRUM" via="include/mundus_latus.h">W
+    <responsum symbolum="mundus_latus_focus_amissus MUNDUS_LUSOR_SURSUM MUNDUS_LUSOR_DEXTRUM" via="include/mundus_latus.h">W
       A S D held down walk, relative to the SCREEN (W is up in the
       picture); two at once walk diagonally and opposite keys cancel.
       [ and ] switch to the previous / next character, who stands where

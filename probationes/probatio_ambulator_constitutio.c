@@ -5,6 +5,7 @@
 #include "filum.h"
 #include "ambulator_constitutio.h"
 #include "constitutio_rogatio.h"
+#include "rogationes.h"
 #include "grex.h"
 #include "mundus_solum.h"
 #include "credo.h"
@@ -214,7 +215,7 @@ _sectio_rogare (
     CredoContextus* c)
 {
     AmbulatorConstitutio  a;
-               character  r[4096];
+               character  r[ROGATIONES_RESPONSUM];
                character  breve[CCLVI];
                      Xar* vitia;
 

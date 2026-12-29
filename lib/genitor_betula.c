@@ -1113,6 +1113,8 @@ _super_saxum_gignere (
                        f32  inclinatio;
                        f32  gyrus;
                        f32  pedis_radius;
+                       f32  sedes_x;
+                       f32  sedes_z;
                        i32  radices  = (i32)(v[PAR_RADICES] + 0.5f);
                        i32  semen    = petitio->semen;
                        i32  k;
@@ -1182,8 +1184,11 @@ _super_saxum_gignere (
     rupes.numerus  = (i32)rete.numerus;
 
     /* SEDES: prope medium, in summo saxi */
-    si (!_rupis_superficies(&rupes, _inter(&o.radices, -0.15f, 0.15f),
-            _inter(&o.radices, -0.15f, 0.15f), &sedes, &normalis)
+    /* z ANTE x trahitur: ordo argumentorum in C liber est, et MSVC
+     * et gcc hunc sequebantur */
+    sedes_z = _inter(&o.radices, -0.15f, 0.15f);
+    sedes_x = _inter(&o.radices, -0.15f, 0.15f);
+    si (!_rupis_superficies(&rupes, sedes_x, sedes_z, &sedes, &normalis)
         && !_rupis_superficies(&rupes, 0.0f, 0.0f, &sedes, &normalis))
     {
         sedes = stereometria_vector(0.0f, summum + motus, 0.0f);
