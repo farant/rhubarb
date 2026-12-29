@@ -368,7 +368,7 @@ _sectio_bita (
         }
     }
     printf("  digestum vehiculi: %08x\n", digestum);
-    CREDO_VERUM(digestum != ZEPHYRUM);
+    CREDO_AEQUALIS_I32(digestum, 0x644c4133u);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
