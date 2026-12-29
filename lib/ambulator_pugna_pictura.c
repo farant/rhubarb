@@ -1037,7 +1037,7 @@ _dona_locare (
 /* pars mensurae quae prope oculum manet, 0 .. 1 */
 interior f32
 _ab_oculo (
-    constans AmbulatorPugnaPictura* p,
+      constans AmbulatorPugnaPictura* p,
               constans ParticulaVisa* v)
 {
     f32 x = v->x - p->oculus[ZEPHYRUM];

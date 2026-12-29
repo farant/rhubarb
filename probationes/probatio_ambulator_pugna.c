@@ -349,8 +349,8 @@ _sectio_pictura (
     per (k = ZEPHYRUM; k < IV; k++)
     {
         /* sine vi; vi plena procul; vi plena prope; medium */
-        hic_manens constans f32 ALTA[] = { 5.0f, 15.0f, 5.0f, 7.4f };
-        hic_manens constans f32 VIS[]  = { 0.0f, 1.0f, 1.0f, 1.0f };
+        hic_manens constans f32 ALTA[]  = { 5.0f, 15.0f, 5.0f, 7.4f };
+        hic_manens constans f32 VIS[]   = { 0.0f, 1.0f, 1.0f, 1.0f };
 
         ambulator_pugna_picturam_tenuare(p, 0.0f, ALTA[k], 0.0f,
             VIS[k]);
