@@ -38,3 +38,8 @@ Added crystals, bones and ferns (partes_ornatus.c, the same in both themes, no
 boxes). The dungeon places up to four decorations beside the side walls of each
 whole room, chosen from floor and room number, never under a platform or rock.
 Crystals use four emissive tints, because one emissive colour hides the facets.
+
+2026-12-28, first Mac run: the test did not compile with clang, because its
+sections took `vacuum` instead of `CredoContextus*`; cl accepts that silently.
+Strict clang and gcc checks under WSL (-fsyntax-only with the house flags) find
+this in seconds, before a Mac run.

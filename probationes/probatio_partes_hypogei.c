@@ -42,13 +42,15 @@ _eadem (
 }
 
 interior vacuum
-_sectio_genera (vacuum)
+_sectio_genera (
+    CredoContextus* contextus)
 {
     Piscina* piscina = piscina_generare_dynamicum("partes", M * M);
         i32  t;
         i32  g;
         i32  k;
 
+    (vacuum)contextus;
     per (t = ZEPHYRUM; t < (i32)PARTES_THEMATA; t++)
     {
         per (g = ZEPHYRUM; g < (i32)PARTES_GENERA; g++)
@@ -77,7 +79,8 @@ _sectio_genera (vacuum)
 
 /* in quo statur planum est, et asperitas vestigium vix excedit */
 interior vacuum
-_sectio_mensurae (vacuum)
+_sectio_mensurae (
+    CredoContextus* contextus)
 {
     hic_manens constans i32 LATERA[][II] = {
         { 4, 4 }, { 7, 13 }, { 48, 48 }, { 96, 5 }
@@ -87,6 +90,7 @@ _sectio_mensurae (vacuum)
         i32  t;
         i32  k;
 
+    (vacuum)contextus;
     per (t = ZEPHYRUM; t < (i32)PARTES_THEMATA; t++)
     {
         per (k = ZEPHYRUM; k < IV; k++)
@@ -129,11 +133,13 @@ _sectio_mensurae (vacuum)
 }
 
 interior vacuum
-_sectio_capsae (vacuum)
+_sectio_capsae (
+    CredoContextus* contextus)
 {
     PartisForma f = partes_hypogei_forma(PARS_MURUS);
     PartisCapsa c[PARTES_CAPSAE_MAXIMAE];
 
+    (vacuum)contextus;
     f.longitudo = XXIV;
     CREDO_AEQUALIS_I32(partes_hypogei_capsas(&f, c, II), I);
     CREDO_F64_PROXIMUS((f64)c[ZEPHYRUM].dimidium_x, 3.0, 0.001);
@@ -158,11 +164,13 @@ _sectio_capsae (vacuum)
 }
 
 interior vacuum
-_sectio_pravae (vacuum)
+_sectio_pravae (
+    CredoContextus* contextus)
 {
        Piscina* piscina = piscina_generare_dynamicum("partes", M * M);
     PartisForma f       = partes_hypogei_forma(PARS_SUGGESTUS);
 
+    (vacuum)contextus;
     CREDO_FALSUM(partes_hypogei_valet(NIHIL));
     f.longitudo = III;
     CREDO_NIHIL(partes_hypogei_struere(piscina, PARTES_CAVERNA, &f));
@@ -181,10 +189,12 @@ _sectio_pravae (vacuum)
 }
 
 interior vacuum
-_sectio_hypogeum (vacuum)
+_sectio_hypogeum (
+    CredoContextus* contextus)
 {
     s32 semen;
 
+    (vacuum)contextus;
     /* quas mensuras hypogeum poscit, eas partes ferunt: aliter pars
      * corpus haberet et non videretur */
     per (semen = ZEPHYRUM; semen < XL; semen++)
