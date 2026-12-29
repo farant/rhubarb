@@ -1,0 +1,12 @@
+<interrogationes unitas="ambulator_gigas">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the rare mossy golem of the walker work?
+    <responsum symbolum="ambulator_gigantis_locus_aptus ambulator_gigas_quaerere ambulator_gigas_gradui ambulator_gigantes_mores_ordinarii" via="lib/ambulator_pugna.c">ambulator_pugna
+      drives it: ambulator_gigas_quaerere once a second puts the nearest
+      one down or takes a distant one away, ambulator_gigas_gradui after
+      every pugna_gradi. Places come from the world seed and from
+      ambulator_gigantis_locus_aptus; the setting gigantes.pars says how
+      many of them have a golem.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -21,6 +21,9 @@
  * deinde ibidem cum cordibus plenis surgit. Extra certamen corda
  * lente redeunt.
  *
+ * GIGAS RARUS (ambulator_gigas.h) eodem certamine pugnat, si quadrum
+ * mores eius dat.
+ *
  * TEMPUS: gradus fixi PUGNA_DT; residuum inter quadra manet et
  * pictura inter 'prior' et 'pugna' per 'pars' interpolat.
  */
@@ -29,6 +32,7 @@
 #define AMBULATOR_PUGNA_H
 
 #include "latina.h"
+#include "ambulator_gigas.h"
 #include "mundus_lusor.h"
 #include "nidi.h"
 #include "pugna.h"
@@ -59,6 +63,7 @@ nomen structura {
                       f32 pars;           /* 0 .. 1 inter eos */
                PugnaSolum solum;
                      Nidi nidi;
+           AmbulatorGigas gigas;      /* aut nullus */
       AmbulatorNidusVivus vivi[AMBULATOR_PUGNAE_NIDI];
                      Sors sors;
                       f32 residuum;
@@ -85,6 +90,10 @@ nomen structura {
                      vacuum* contextus;
                         b32  licet;       /* persona pugnare potest */
                         f32  secundae;
+                             /* gigas rarus; mores NIHIL: nullus */
+              constans GigasMores* gigantis;
+  constans AmbulatorGigantesMores* gigantes;
+                   NidiLocusAptus  gigantis_aptus;
 } AmbulatorPugnaeQuadrum;
 
 /* @a non movendum: pugna in solum eius spectat */
@@ -99,9 +108,14 @@ vacuum
 ambulator_pugna_ferire (
     AmbulatorPugna* a);
 
-/* limax personam nunc petit? */
+/* limax aut gigas personam nunc petit? */
 b32
 ambulator_pugna_pugnatur (
+    constans AmbulatorPugna* a);
+
+/* limaces vivae, gigante non numerato */
+i32
+ambulator_pugna_limaces (
     constans AmbulatorPugna* a);
 
 /* quoque quadro, ANTE mundus_gradi. Redde: limaces aut certamen

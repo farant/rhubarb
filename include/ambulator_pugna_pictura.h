@@ -18,6 +18,7 @@
 
 #include "latina.h"
 #include "chorda.h"
+#include "gigas.h"
 #include "mandatum.h"
 #include "piscina.h"
 #include "pugna.h"
@@ -56,7 +57,14 @@ ambulator_pugna_picturam_gradui (
     AmbulatorPugnaPictura* p,
            constans Pugna* pugna);
 
-/* omnia praeter personam in indicem. Redde: quot vapores (vide
+/* idem pro gigante (corpus eius gigas_pictura.h pingit): pulvis et
+ * frusta lapidum ex eventibus */
+vacuum
+ambulator_pugna_picturam_gigantis (
+    AmbulatorPugnaPictura* p,
+           constans Gigas* g);
+
+/* omnia praeter personam et gigantem in indicem. Redde: quot vapores (vide
  * ambulator_pugna_pictura_vapores) */
 i32
 ambulator_pugna_pictura_locare (
@@ -91,5 +99,18 @@ ambulator_pugna_corda_pingere (
         s32  y,
         s32  plena,
         s32  summa);
+
+/* vita gigantis: linea ab (x, y), @latitudo lata; @pars 0 .. 1.
+ * @gradus_ii, @gradus_iii: notae in linea. Fessus (occasio) flavet */
+vacuum
+ambulator_pugna_gigantem_pingere (
+    Mandata* md,
+        s32  x,
+        s32  y,
+        s32  latitudo,
+        f32  pars,
+        f32  gradus_ii,
+        f32  gradus_iii,
+        b32  apertus);
 
 #endif /* AMBULATOR_PUGNA_PICTURA_H */
