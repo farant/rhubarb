@@ -131,6 +131,10 @@
  *                ducit, ante os idem. 0 nulla; II et III probationes:
  *                prope portam intrat ipsum,
  *                et automaton pugnat (II) aut mox exit (III).
+ * -castra N      CASTRA MERCATORUM in terra infinita: I (ordinarium;
+ *                cum -passus 0) mercator vagus hic illic tentorium
+ *                suum ponit - sub castello, ante os antri, in ripa
+ *                lacus, in prato - et accedentem salutat. 0 nulla.
  * -pugna N       LIMACES ET CERTAMEN in terra infinita: I
  *                (ordinarium) limaces caeruleae in locis apertis
  *                habitant et personam petunt; cetera animalia ictus
@@ -328,6 +332,7 @@
 #include "particulae.h"
 #include "ambulator_antra.h"
 #include "ambulator_castella.h"
+#include "ambulator_castra.h"
 #include "ambulator_hypogeum.h"
 #include "ambulator_officina.h"
 #include "ambulator_pugna.h"
@@ -473,6 +478,8 @@ nomen structura {
                                      * sub pedibus */
                    s64 antra;       /* -antra: 0 nulla, I ora;
                                      * II, III probationes */
+                   s64 castra;      /* -castra: 0 nulla; -I: I nisi
+                                     * passus fixus */
                    s64 pugna;       /* -pugna: 0 nulla, I limaces;
                                       * -I: I nisi passus fixus */
                    s64 moderamen;   /* -moderamen: 0 verum non legitur;
@@ -769,6 +776,11 @@ nomen structura {
     /* ORA ANTRORUM ET HYPOGEA (-antra). hypogeum primo introitu
      * struitur, deinde manet; dum in_hypogeo mundus stat */
            AmbulatorAntra  antra;
+    /* CASTRA MERCATORUM (-castra); cum portis antrorum traduntur */
+          AmbulatorCastra  castra;
+             StatuaLocata  aliena[ANTRA_VICINA + CASTRA_VICINA];
+          constans Statua* alienorum_gressus[ANTRA_VICINA
+                                       + CASTRA_VICINA];
         AmbulatorHypogeum* hypogeum;
                       i32  antrorum_modus;
                       b32  in_hypogeo;
@@ -794,7 +806,8 @@ usum_imprimere (vacuum)
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
-        "                 [-pugna 0|1] [-moderamen 0|1]\n"
+        "                 [-pugna 0|1] [-castra 0|1]\n"
+        "                 [-moderamen 0|1]\n"
         "                 [-pulvis 0|1] [-cadentia 0|1]"
         " [-aura 0..4] [-nubes 0..100]\n"
         "                 [-rogationes 0|1|2] [-gyrus G]"
@@ -3487,16 +3500,44 @@ _superiora_pingere (
        s32  latitudo,
        s32  altitudo);
 
-/* portae antrorum ad opera tesserarum */
+/* portae antrorum et tentoria ad opera tesserarum */
 interior vacuum
-_antra_tradere (
+_aliena_tradere (
     Cursus* cursus)
 {
-    ambulator_castella_aliena_ponere(&cursus->castella,
-        cursus->antra.picturae, cursus->antra.gressus,
-        cursus->antra.numerus);
+    i32 n = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < cursus->antra.numerus; k++, n++)
+    {
+        cursus->aliena[n]             = cursus->antra.picturae[k];
+        cursus->alienorum_gressus[n]  = cursus->antra.gressus[k];
+    }
+    per (k = ZEPHYRUM; k < cursus->castra.numerus; k++, n++)
+    {
+        cursus->aliena[n]             = cursus->castra.picturae[k];
+        cursus->alienorum_gressus[n]  = cursus->castra.gressus[k];
+    }
+    ambulator_castella_aliena_ponere(&cursus->castella, cursus->aliena,
+        cursus->alienorum_gressus, n);
     ambulator_castella_opera_dare(&cursus->castella,
         cursus->tempus_anni);
+}
+
+interior vacuum
+_castra_parare (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    StatuaFructus mercator = _statuam_gigantis_legere(cursus,
+        mercator_statuae_via());
+
+    (vacuum)ambulator_castra_incipere(&cursus->castra, cursus->piscina,
+        (i64)optiones->terrenum, mercator.statua);
+    /* tentoria ante tesseras primas adsint (gressus) */
+    ambulator_castra_omnia(&cursus->castra, &cursus->regio_limacum,
+        (f32)optiones->initium_x, (f32)optiones->initium_z);
+    _aliena_tradere(cursus);
 }
 
 interior b32
@@ -3577,9 +3618,13 @@ _terrenum_parare (
         ambulator_antra_omnia(&cursus->antra, &cursus->regio_limacum,
             (f32)optiones->initium_x, (f32)optiones->initium_z);
         cursus->antrorum_modus = (i32)optiones->antra;
-        _antra_tradere(cursus);
+        _aliena_tradere(cursus);
         mundus_latus_pictorem_superiorem_ponere(
             &cursus->ambulator.latus, _superiora_pingere, cursus);
+    }
+    si (optiones->castra > ZEPHYRUM && !cursus->castella.castellum)
+    {
+        _castra_parare(cursus, optiones);
     }
     terrenum_tesserae_vestitum_ponere(cursus->terra.tesserae,
         optiones->vestita);
@@ -4141,6 +4186,7 @@ _terrenum_curare (
                              f32  motus  = 0.0f;
                              f32  gressus_x;
                              f32  gressus_z;
+                             b32  aliena;
 
     si (   !_in_terra(cursus)
         || !mundus_latus_focus(m, &x, &z))
@@ -4173,10 +4219,17 @@ _terrenum_curare (
         gressus_x  = x;
         gressus_z  = z;
     }
-    si (ambulator_antra_curare(&cursus->antra, &cursus->regio_limacum,
-        gressus_x, gressus_z))
+    aliena = ambulator_castra_curare(&cursus->castra,
+        &cursus->regio_limacum, gressus_x, gressus_z);
+    si (!cursus->castra.index.quaeritur)
     {
-        _antra_tradere(cursus);
+        /* quaestiones pretiosae: numquam ambae eodem quadro */
+        aliena = ambulator_antra_curare(&cursus->antra,
+            &cursus->regio_limacum, gressus_x, gressus_z) || aliena;
+    }
+    si (aliena)
+    {
+        _aliena_tradere(cursus);
     }
     _castella_curare(cursus, x, z, gressus_x, gressus_z);
     si (cursus->terra.longinqua)
@@ -4762,6 +4815,7 @@ _terram_locare (
     _partem_finire(cursus, PARS_OVES);
     (vacuum)_e_tesseris_addere(cursus, terrenum_tesserae_opera_locatas,
         TERRENUM_TESSERAE_OPERA_MAXIMA);
+    ambulator_castra_locare(&cursus->castra, cursus->pro.index);
     _partem_finire(cursus, PARS_OPERA);
     _longinquam_addere(cursus, cursus->terra.longinqua);
     _longinquam_addere(cursus, cursus->terra.horizon);
@@ -6001,6 +6055,24 @@ _eventa_curare (
     redde _eventa_tractare(cursus, fenestra);
 }
 
+/* mercator proximus et focus eius moventur */
+interior b32
+_castra_curare (
+    Cursus* cursus,
+       s64  ms)
+{
+    constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
+
+    si (   !_in_terra(cursus)
+        || !ambulator_castra_gradui(&cursus->castra, c->x, c->z,
+               (f32)ms / 1000.0f))
+    {
+        redde FALSUM;
+    }
+    ambulator_pingendum_ponere(&cursus->ambulator);
+    redde VERUM;
+}
+
 /* GRADUS: ludus per @ms promovetur, nihil pingitur. @fons NIHIL:
  * sine moderamine. Redde: aliquid mutatum est */
 interior b32
@@ -6053,6 +6125,7 @@ _gradum_facere (
     _saltum_curare(cursus);
     eventa = structum || eventa;
     eventa = ambulator_officina_curare(&cursus->officina) || eventa;
+    eventa = _castra_curare(cursus, ms) || eventa;
     eventa = _pugnam_curare(cursus, ms) || eventa;
     _personam_promovere(cursus);
     eventa = _os_curare(cursus) || eventa;
@@ -6224,6 +6297,10 @@ _passum_iudicare (
     {
         optiones->antra = optiones->passus.activus ? ZEPHYRUM : I;
     }
+    si (optiones->castra < ZEPHYRUM)
+    {
+        optiones->castra = optiones->passus.activus ? ZEPHYRUM : I;
+    }
     si (optiones->pugna < ZEPHYRUM)
     {
         /* imagines comparandae sine limacibus manent */
@@ -6306,6 +6383,7 @@ _optiones_legere (
     optiones->operarii            = -I;
     optiones->oves                = I;
     optiones->antra               = -I;
+    optiones->castra              = -I;
     optiones->pugna               = -I;
     optiones->moderamen           = -I;
     optiones->pulvis              = I;
@@ -6655,6 +6733,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, III,
                 &optiones->antra);
+        }
+        alioquin si (strcmp(argv[k], "-castra") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, I,
+                &optiones->castra);
         }
         alioquin si (strcmp(argv[k], "-pugna") == ZEPHYRUM)
         {
