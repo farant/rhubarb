@@ -23,6 +23,9 @@ nomen structura {
     b32 vestigium;           /* arcus teli */
     b32 candor;              /* percussa albescit */
     b32 admonitio;           /* limax ante ictum rubescit */
+    s32 saltus_per;          /* hypogeum: ex solis tot unum a latere
+                              * luditur (harena_saltus_solum_est);
+                              * ZEPHYRUM: numquam */
 } HarenaMores;
 
 HarenaMores

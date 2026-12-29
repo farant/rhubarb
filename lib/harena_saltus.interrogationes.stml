@@ -1,0 +1,25 @@
+<interrogationes unitas="harena_saltus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I play a dungeon floor from the side, as a platformer?
+    <responsum symbolum="harena_saltus_incipere" via="lib/harena_saltus.c">Start with harena_saltus_incipere, then call
+      harena_saltus_gradi once per step instead of pugna_gradi. The Pugna
+      keeps the hearts and tells the picture and the sounds what happened.
+      When harena_saltus_peractum is true, go on to the next floor.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>which dungeon floors are played from the side?
+    <responsum symbolum="harena_saltus_solum_est" via="lib/harena_saltus.c">Floor 2 and then one in every harena.saltus.per
+      floors, but never a floor whose number divides by three, because the
+      boss lives there. Zero means none.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>what happens when a player falls on a platforming floor?
+    <responsum symbolum="harena_saltus_gradi" via="lib/harena_saltus.c">A fall or spikes cost one heart, and the player
+      comes back at the last lantern that anyone reached. With no hearts
+      left the player lies there until the other stands beside them for two
+      seconds. When nobody stands, call harena_saltus_resurgere.</responsum>
+  </interrogatio>
+</interrogationes>

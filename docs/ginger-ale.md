@@ -401,6 +401,22 @@ fighting in it. `bin/hypogeum -semen N` prints floors as text maps.
 | `hypogeum` | Plans a floor from a seed: rooms, doorways, a locked gate, key and hoist, then where the creatures start. | `hypogeum_struere(semen, castellum_x, castellum_z, 1, &solum, &vitium)` |
 | `hypogeum_constitutio` | The creature numbers in the settings table. | `hypogeum_constitutio_instituere(tabula, &mores, &causa)` |
 
+### `saltus`
+
+Running and jumping seen from the side, with no drawing. Two games use it:
+the platformer `saltator` and the platforming floors of the dungeon in
+`harena`.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `saltator_ludus` | The state of the game, advanced one fixed step at a time. | `saltator_ludus_gradi(&ludus, &voluntas, dimidium)` |
+| `saltator_lusor` | The player's run and jump. | `saltator_lusor_gradi(&lusor, &mores, &voluntas, capsae, numerus, dt)` |
+| `saltator_mores` | All numbers of movement and camera in one place. | `saltator_mores_ordinarii()` |
+| `saltator_campus` | Reads a level from a text file. | `saltator_campus_legere(textus, piscina, &campus)` |
+| `saltator_via` | Searches for a way to the goal, to prove a level can be finished. | `saltator_via_quaerere(&campus, &mores, piscina, acta, &status_visi)` |
+| `saltator_acta` | Records and replays the player's input and the edits. | `saltator_acta_addere(acta, &voluntas)` |
+| `saltator_oculus` | The camera that follows from the side. | `saltator_oculus_gradi(&oculus, &mores, &lusor, sinister, dexter, dimidium, dt)` |
+
 ### `superficies`
 
 | Module | What it is for | Start with |
@@ -450,19 +466,12 @@ The walker itself.
 ### `saltator`
 
 A complete second game: a side-on platformer that knows nothing of the
-walker.
+walker. Its rules of movement are in the family `saltus`.
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `saltator_ludus` | The state of the game, advanced one fixed step at a time. | `saltator_ludus_gradi(&ludus, &voluntas, dimidium)` |
-| `saltator_lusor` | The player's run and jump. | `saltator_lusor_gradi(&lusor, &mores, &voluntas, capsae, numerus, dt)` |
-| `saltator_mores` | All numbers of movement and camera in one place. | `saltator_mores_ordinarii()` |
 | `saltator_constitutio` | The same numbers in the settings table. | `saltator_constitutio_instituere(tabula, &mores, &causa)` |
-| `saltator_campus` | Reads a level from a text file. | `saltator_campus_legere(textus, piscina, &campus)` |
 | `saltator_editio` | Edits the level while the game runs, with undo. | `saltator_editio_facere(&editio, "move tabula_a 42 3")` |
-| `saltator_via` | Searches for a way to the goal, to prove a level can be finished. | `saltator_via_quaerere(&campus, &mores, piscina, acta, &status_visi)` |
-| `saltator_acta` | Records and replays the player's input and the edits. | `saltator_acta_addere(acta, &voluntas)` |
-| `saltator_oculus` | The camera that follows from the side. | `saltator_oculus_gradi(&oculus, &mores, &lusor, sinister, dexter, dimidium, dt)` |
 | `saltator_pictura` | Draws the level and the player. | `saltator_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, &numeri)` |
 | `saltator_sonus` | Sound effects and quiet background sound. | `saltator_sonum_aperire(&sonus, piscina, res, FALSUM, volumen)` |
 | `saltator_servata` | Saved games: coins, checkpoint, wins. | `saltator_servata_aperire(&servata, via, via_campi, tabula, piscina, &notitia)` |
@@ -475,7 +484,9 @@ The fight room: one hand-made room, a fixed camera from above at an angle,
 waves of slimes and sporelings, which turn from kind to dark. Seven
 characters can fight there. With the option `-hypogeum` the room is replaced by floors from
 `hypogeum`, which you explore and leave by the stairs down. There a second
-player can join by pressing Start on another gamepad.
+player can join by pressing Start on another gamepad. Some of the floors are
+played from the side, like `saltator`: the setting `harena.saltus.per` says
+one in how many, and the option `-saltus` starts on one.
 
 | Module | What it is for | Start with |
 |---|---|---|
@@ -484,6 +495,9 @@ player can join by pressing Start on another gamepad.
 | `harena_pictura` | Draws the room, the figures, sparks and dust. | `harena_pictura_pingere(pictura, index, sp, &pugna, &prior, &mores, &visus, personae, pars, latitudo, altitudo)` |
 | `harena_hypogeum` | The rules of walking a generated floor: rooms, key, gate, hoist, stairs, sleeping creatures, and what two players do together. | `harena_hypogeum_incipere(&h, &pugna, &mores, &incolarum, I, semen)` |
 | `harena_hypogeum_pictura` | Draws a generated floor; walls in front of the player sink. | `harena_picturam_locum_ponere(pictura, harena_hypogeum_locare, hp)` |
+| `harena_saltus` | The rules of a platforming floor: hearts, lanterns to come back to, two players. | `harena_saltus_incipere(&saltus, &pugna, &mores, semen, profunditas, piscina)` |
+| `harena_saltus_campus` | Makes such a floor from a seed and a depth, and proves that it can be finished. | `harena_saltus_campum_generare(semen, profunditas, 0, &campus)` |
+| `harena_saltus_pictura` | Draws it: stones, planks, spikes, lanterns, and the camera from the side. | `harena_saltus_picturam_incipere(p, pictrix, &saltus)` |
 | `harena_sedes` | Decides which gamepad belongs to which player. | `harena_sedes_accipere(&sedes, &notitia, VERUM)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
 | `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |

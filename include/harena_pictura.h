@@ -54,6 +54,22 @@ harena_picturam_locum_ponere (
     HarenaLocator  locator,
            vacuum* datum);
 
+/* oculus a latere, plano z = 0 obversus: x dextrorsum, y sursum */
+nomen structura {
+    f32 x;               /* medium picturae */
+    f32 y;
+    f32 distantia;
+    f32 inclinatio;      /* gradus sub horizonte */
+    f32 campus;          /* angulus verticalis */
+} HarenaOculusLateralis;
+
+/* pro oculo obliquo, donec NIHIL ponitur. Copiatur: ante quadrum
+ * quodque iterum ponatur */
+vacuum
+harena_picturam_a_latere (
+                     HarenaPictura* pictura,
+    constans HarenaOculusLateralis* oculus);
+
 /* ornatus et oculus ad initium pugnae */
 vacuum
 harena_picturam_incipere (
