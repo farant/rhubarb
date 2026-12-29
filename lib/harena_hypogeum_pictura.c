@@ -20,13 +20,30 @@
 #define PORTAE_LAPSUS     1.9f
 #define PORTAE_TEMPUS     0.7f
 #define RUDERUM_ORTUS     1.6f      /* secundae quibus tolluntur */
+#define FORMAE_PARTIUM    192       /* mensurae et pallia diversa */
+#define HIATUS_IMUM       (-4.5f)
 #define COLUMNAE_X        (HYPOGEUM_COLUMNAE + I)
 #define COLUMNAE_Z        (HYPOGEUM_ORDINES + I)
+
+/* glaucum, muscosum, violaceum, rubiginosum */
+hic_manens constans f32 COLORES[PALLIA][III] = {
+    { 0.62f, 1.0f, 1.0f },
+    { 0.85f, 1.05f, 0.55f },
+    { 1.0f, 0.72f, 1.25f },
+    { 1.45f, 0.78f, 0.55f }
+};
 
 nomen structura {
         constans Statua* statua;
      StereometriaMatrix* matrices;
 } Forma;
+
+/* pars cubiculi iam structa: genus, mensura, pallium eadem */
+nomen structura {
+    HypogeumPars pars;            /* sine loco */
+             i32 pallium;
+           Forma forma;
+} FormaPartis;
 
 structura HarenaHypogeumPictura {
                     Piscina* piscina;
@@ -44,6 +61,13 @@ structura HarenaHypogeumPictura {
                       Forma  trochlea;
                       Forma  corbis;
                       Forma  rudera;
+                      Forma  ara;
+                      Forma  arae_lux;
+                      Forma  arca;
+                      Forma  arca_aperta;
+                      Forma  amuletum;
+                FormaPartis  partes[FORMAE_PARTIUM];
+                        i32  partium;
     constans HarenaHypogeum* h;
                         f32  demissi[HARENA_HYPOGEUM_MURI];
                         f32  axis_x;        /* signum: ab oculo */
@@ -359,7 +383,7 @@ _res_struere (
     /* fundus: obscurum late circum */
     s = statua_structor_creare(p->piscina);
     a = statua_structor_materia(s, 22.0f, 34.0f, 42.0f, FALSUM);
-    statua_structor_capsa(s, a, _v(0.0f, -2.6f, 0.0f),
+    statua_structor_capsa(s, a, _v(0.0f, HIATUS_IMUM - 1.0f, 0.0f),
         _v(140.0f, 1.0f, 140.0f));
     si (!_finire(p->piscina, s, &p->fundus))
     {
@@ -443,6 +467,111 @@ _res_struere (
         redde FALSUM;
     }
 
+    /* ara: mensa lapidea, linteum, crux; candelae separatim lucent */
+    s = statua_structor_creare(p->piscina);
+    a = statua_structor_materia(s, 176.0f, 180.0f, 184.0f, FALSUM);
+    b = statua_structor_materia(s, 232.0f, 226.0f, 210.0f, FALSUM);
+    c = statua_structor_materia(s, 226.0f, 178.0f, 84.0f, FALSUM);
+    statua_structor_capsa(s, a, _v(0.0f, 0.0f, 0.0f), _v(1.7f, 0.82f,
+        1.2f));
+    statua_structor_capsa(s, a, _v(0.0f, 0.82f, 0.0f), _v(2.0f, 0.18f,
+        1.5f));
+    statua_structor_capsa(s, b, _v(0.0f, 0.62f, 0.0f), _v(0.8f, 0.4f,
+        1.54f));
+    statua_structor_capsa(s, c, _v(0.0f, 1.0f, 0.0f), _v(0.4f, 0.1f,
+        0.4f));
+    statua_structor_capsa(s, c, _v(0.0f, 1.1f, 0.0f), _v(0.13f, 1.0f,
+        0.13f));
+    statua_structor_capsa(s, c, _v(0.0f, 1.66f, 0.0f), _v(0.62f, 0.13f,
+        0.13f));
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        statua_structor_capsa(s, b, _v(k ? 0.75f : -0.75f, 1.0f, 0.0f),
+            _v(0.14f, 0.36f, 0.14f));
+    }
+    si (!_finire(p->piscina, s, &p->ara))
+    {
+        redde FALSUM;
+    }
+    s = statua_structor_creare(p->piscina);
+    a = statua_structor_materia(s, 255.0f, 214.0f, 120.0f, FALSUM);
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        statua_structor_gleba(s, a, _v(k ? 0.75f : -0.75f, 1.5f, 0.0f),
+            _v(0.1f, 0.17f, 0.1f), 0.1f, k + I);
+    }
+    per (k = ZEPHYRUM; k < XII; k++)
+    {
+        f32 angulus = (f32)k * PI / 6.0f;
+
+        statua_structor_capsa(s, a, _v(1.65f * (f32)cos((f64)angulus),
+            0.0f, 1.65f * (f32)sin((f64)angulus)), _v(0.16f, 0.05f,
+            0.16f));
+    }
+    si (!_finire(p->piscina, s, &p->arae_lux))
+    {
+        redde FALSUM;
+    }
+    _accendere(&p->arae_lux, a);
+
+    /* arca clausa, deinde aperta */
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        s = statua_structor_creare(p->piscina);
+        a = statua_structor_materia(s, 146.0f, 88.0f, 48.0f, FALSUM);
+        b = statua_structor_materia(s, 240.0f, 190.0f, 74.0f, FALSUM);
+        c = statua_structor_materia(s, 34.0f, 22.0f, 18.0f, FALSUM);
+        statua_structor_capsa(s, a, _v(0.0f, 0.0f, 0.0f), _v(1.4f,
+            0.6f, 0.9f));
+        statua_structor_capsa(s, b, _v(-0.5f, 0.0f, 0.0f), _v(0.14f,
+            0.62f, 0.94f));
+        statua_structor_capsa(s, b, _v(0.5f, 0.0f, 0.0f), _v(0.14f,
+            0.62f, 0.94f));
+        si (k)
+        {
+            statua_structor_capsa(s, c, _v(0.0f, 0.55f, 0.0f), _v(1.2f,
+                0.07f, 0.7f));
+            statua_structor_capsa(s, a, _v(0.0f, 0.6f, -p->axis_z
+                * -0.42f), _v(1.4f, 0.8f, 0.14f));
+        }
+        alioquin
+        {
+            statua_structor_capsa(s, a, _v(0.0f, 0.62f, 0.0f), _v(1.46f,
+                0.3f, 0.96f));
+            statua_structor_capsa(s, b, _v(-0.5f, 0.62f, 0.0f),
+                _v(0.14f, 0.32f, 1.0f));
+            statua_structor_capsa(s, b, _v(0.5f, 0.62f, 0.0f), _v(0.14f,
+                0.32f, 1.0f));
+            statua_structor_capsa(s, b, _v(0.0f, 0.48f, 0.0f), _v(0.26f,
+                0.28f, 1.06f));
+        }
+        si (!_finire(p->piscina, s, k ? &p->arca_aperta : &p->arca))
+        {
+            redde FALSUM;
+        }
+    }
+
+    /* amuletum: gemma in circulo aureo */
+    s = statua_structor_creare(p->piscina);
+    a = statua_structor_materia(s, 255.0f, 206.0f, 84.0f, FALSUM);
+    b = statua_structor_materia(s, 110.0f, 235.0f, 190.0f, FALSUM);
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        f32 angulus = (f32)k * PI * 0.2f;
+
+        statua_structor_capsa(s, a, _v(0.3f * (f32)cos((f64)angulus),
+            0.3f * (f32)sin((f64)angulus), 0.0f), _v(0.16f, 0.14f,
+            0.12f));
+    }
+    statua_structor_gleba(s, b, _v(0.0f, 0.07f, 0.0f), _v(0.17f, 0.2f,
+        0.14f), 0.1f, IV);
+    si (!_finire(p->piscina, s, &p->amuletum))
+    {
+        redde FALSUM;
+    }
+    _accendere(&p->amuletum, b);
+
+    /* rudera super scalam deorsum */
     /* rudera super scalam deorsum */
     s = statua_structor_creare(p->piscina);
     a = statua_structor_materia(s, 128.0f, 134.0f, 144.0f, FALSUM);
@@ -500,17 +629,204 @@ _res_struere (
     redde _finire(p->piscina, s, &p->trochlea);
 }
 
+/* tesserae unitatis fere unius super faciem totam */
+interior vacuum
+_tegere (
+         StatuaStructor* s,
+                   Sors* sors,
+           constans s32* materiae,
+                    i32  numerus,
+                    f32  latitudo,
+                    f32  profunditas,
+                    f32  summum,
+                    f32  crassitudo)
+{
+    s32 per_x = (s32)floor((f64)(latitudo + 0.51f));
+    s32 per_z = (s32)floor((f64)(profunditas + 0.51f));
+    f32 u;
+    f32 w;
+    s32 x;
+    s32 z;
+
+    per_x  = per_x < I ? I : per_x;
+    per_z  = per_z < I ? I : per_z;
+    u      = latitudo / (f32)per_x;
+    w      = profunditas / (f32)per_z;
+    per (z = ZEPHYRUM; z < per_z; z++)
+    {
+        per (x = ZEPHYRUM; x < per_x; x++)
+        {
+            statua_structor_capsa(s, materiae[sors_intra(sors,
+                numerus)], _v(((f32)x + 0.5f) * u - latitudo * 0.5f,
+                summum - crassitudo, ((f32)z + 0.5f) * w
+                    - profunditas * 0.5f), _v(u - 0.05f, crassitudo
+                    - sors_f32(sors) * 0.03f, w - 0.05f));
+        }
+    }
+}
+
+/* pars una, medio in origine: quaeque forma cubiculi hinc fit, donec
+ * partes pulchriores adsint */
+interior b32
+_partem_struere (
+    HarenaHypogeumPictura* p,
+    constans HypogeumPars* pars,
+                      i32  semen,
+                    Forma* forma)
+{
+    StatuaStructor* s = statua_structor_creare(p->piscina);
+              Sors  sors;
+               s32  tesserae[IV];
+               s32  lapides[IV];
+               f32  l       = (f32)pars->latitudo * 0.25f;
+               f32  w       = (f32)pars->profunditas * 0.25f;
+               f32  summum  = (f32)pars->summum * 0.25f;
+               f32  y;
+               s32  k;
+
+    sors_seminare(&sors, (i64)semen, II);
+    si (pars->genus == HYPOGEUM_PARS_PONS)
+    {
+        /* asseres transversi in trabibus duabus */
+        b32 per_x      = l > w;
+        f32 longitudo  = per_x ? l : w;
+
+        _colores(s, &sors, tesserae, IV, 158.0f, 108.0f, 66.0f);
+        _colores(s, &sors, lapides, II, 104.0f, 70.0f, 46.0f);
+        per (y = -longitudo * 0.5f + 0.25f; y < longitudo * 0.5f;
+            y += 0.5f)
+        {
+            statua_structor_capsa(s, tesserae[sors_intra(&sors, IV)],
+                per_x ? _v(y, -0.14f, 0.0f) : _v(0.0f, -0.14f, y),
+                per_x ? _v(0.44f, 0.14f, w + sors_f32(&sors) * 0.12f)
+                : _v(l + sors_f32(&sors) * 0.12f, 0.14f, 0.44f));
+        }
+        per (k = ZEPHYRUM; k < II; k++)
+        {
+            f32 u = k ? 0.7f : -0.7f;
+
+            statua_structor_capsa(s, lapides[k], per_x
+                ? _v(0.0f, -0.4f, u) : _v(u, -0.4f, 0.0f), per_x
+                ? _v(l, 0.26f, 0.2f) : _v(0.2f, 0.26f, w));
+        }
+        redde _finire(p->piscina, s, forma);
+    }
+    _colores(s, &sors, lapides, IV, 92.0f, 104.0f, 122.0f);
+    si (pars->genus == HYPOGEUM_PARS_COLUMNA)
+    {
+        statua_structor_capsa(s, lapides[ZEPHYRUM], _v(0.0f, 0.0f,
+            0.0f), _v(1.2f, 0.3f, 1.2f));
+        per (k = ZEPHYRUM; k < III; k++)
+        {
+            statua_structor_capsa(s, lapides[k + I], _v(0.0f, 0.3f
+                + (f32)k * 0.55f, 0.0f), _v(0.86f, 0.52f, 0.86f));
+        }
+        statua_structor_capsa(s, lapides[I], _v(0.0f, 1.95f, 0.0f),
+            _v(1.16f, 0.28f, 1.16f));
+        redde _finire(p->piscina, s, forma);
+    }
+    si (pars->genus == HYPOGEUM_PARS_MOLES)
+    {
+        /* humilior quam capsa: post eam via videnda est */
+        _tegere(s, &sors, lapides, IV, l, w, 1.0f, 0.5f);
+        _tegere(s, &sors, lapides, IV, l, w, 0.5f, 0.5f);
+        redde _finire(p->piscina, s, forma);
+    }
+    /* SOLUM, PULPITUM: tesserae super lapides usque in hiatum */
+    _colores(s, &sors, tesserae, IV, 74.0f, 92.0f, 100.0f);
+    si (summum > 0.0f)
+    {
+        _colores(s, &sors, tesserae, IV, 104.0f, 122.0f, 128.0f);
+    }
+    _tegere(s, &sors, tesserae, IV, l, w, summum, 0.2f);
+    per (y = summum - 0.2f; y > (summum > 0.0f && pars->imum
+        < ZEPHYRUM ? HIATUS_IMUM : -2.5f); y -= 0.6f)
+    {
+        statua_structor_capsa(s, lapides[sors_intra(&sors, IV)],
+            _v(0.0f, y - 0.6f, 0.0f), _v(l - 0.1f - sors_f32(&sors)
+            * 0.08f, 0.58f, w - 0.1f - sors_f32(&sors) * 0.08f));
+    }
+    redde _finire(p->piscina, s, forma);
+}
+
+/* NIHIL si nondum structa */
+interior constans Forma*
+_formam_partis (
+    constans HarenaHypogeumPictura* p,
+             constans HypogeumPars* pars,
+                               i32  pallium)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < p->partium; k++)
+    {
+        constans FormaPartis* f = &p->partes[k];
+
+        si (   f->pallium == pallium && f->pars.genus == pars->genus
+            && f->pars.latitudo == pars->latitudo
+            && f->pars.profunditas == pars->profunditas
+            && f->pars.summum == pars->summum)
+        {
+            redde &f->forma;
+        }
+    }
+    redde NIHIL;
+}
+
+/* genera quae ex mensura struuntur; solum plenum formam suam habet */
+interior b32
+_struitur (
+    constans HypogeumPars* pars)
+{
+    redde pars->genus < HYPOGEUM_PARS_ARA
+        && !(pars->genus == HYPOGEUM_PARS_SOLUM
+            && pars->latitudo == HYPOGEUM_LATUS * HYPOGEUM_QUARTAE
+            && pars->profunditas == HYPOGEUM_LATUS * HYPOGEUM_QUARTAE);
+}
+
+/* ante picturam, non in ea: memoria tum permanet */
+interior vacuum
+_partes_parare (
+    HarenaHypogeumPictura* p,
+  constans HarenaHypogeum* h)
+{
+    HypogeumPars partes[HYPOGEUM_PARTES_MAXIMAE];
+             i32 pallium = (i32)(h->solum.profunditas - I) % PALLIA;
+             s32 numerus;
+             s32 j;
+             s32 k;
+
+    per (k = ZEPHYRUM; k < h->solum.cubiculorum; k++)
+    {
+        numerus = hypogeum_partes(&h->solum, k, partes);
+        per (j = ZEPHYRUM; j < numerus; j++)
+        {
+            FormaPartis* f = &p->partes[p->partium];
+                  Forma  prima;
+
+            si (   !_struitur(&partes[j])
+                || p->partium >= FORMAE_PARTIUM
+                || _formam_partis(p, &partes[j], pallium))
+            {
+                perge;
+            }
+            f->pars     = partes[j];
+            f->pallium  = pallium;
+            si (   _partem_struere(p, &partes[j], C + p->partium,
+                    &prima)
+                && _pallium_dare(p->piscina, &prima, &f->forma,
+                    COLORES[pallium]))
+            {
+                p->partium++;
+            }
+        }
+    }
+}
+
 HarenaHypogeumPictura*
 harena_hypogeum_pictura_creare (
     Piscina* piscina)
 {
-    /* glaucum, muscosum, violaceum, rubiginosum */
-    hic_manens constans f32 COLORES[PALLIA][III] = {
-        { 0.62f, 1.0f, 1.0f },
-        { 0.85f, 1.05f, 0.55f },
-        { 1.0f, 0.72f, 1.25f },
-        { 1.45f, 0.78f, 0.55f }
-    };
     HarenaHypogeumPictura* p;
        StereometriaVector  axis;
                       i32  j;
@@ -623,6 +939,7 @@ harena_hypogeum_picturam_incipere (
     i32 k;
 
     p->h = h;
+    _partes_parare(p, h);
     per (k = ZEPHYRUM; k < HARENA_HYPOGEUM_MURI; k++)
     {
         p->demissi[k] = _meta_demissionis(p, h, k);
@@ -695,9 +1012,12 @@ _muros_locare (
         {
             perge;
         }
-        _locare(index, m.ostium ? &p->ostium : &p->muri[k % MURI_VARII],
-            m.x, y, m.z, angulus);
-        si (   harena_hypogeum_patet(h, _citra(p, &m))
+        si (!m.amplum)
+        {
+            _locare(index, m.ostium ? &p->ostium
+                : &p->muri[k % MURI_VARII], m.x, y, m.z, angulus);
+        }
+        si (   !m.amplum && harena_hypogeum_patet(h, _citra(p, &m))
             && p->demissi[k] < 0.5f)
         {
             _locare(index, m.ostium ? &p->lucernae_ostii : &p->lucernae,
@@ -740,6 +1060,73 @@ _muros_locare (
     }
 }
 
+interior vacuum
+_partes_locare (
+    HarenaHypogeumPictura* p,
+            StatuaLocatae* index,
+                      s32  cubiculum,
+                      i32  pallium,
+                      f32  mundi)
+{
+    constans HarenaHypogeum* h = p->h;
+               HypogeumPars  partes[HYPOGEUM_PARTES_MAXIMAE];
+                        s32  numerus = hypogeum_partes(&h->solum,
+                            cubiculum, partes);
+                        f32 medium_x;
+                        f32 medium_z;
+                        s32 k;
+
+    harena_hypogeum_medium(h, cubiculum, &medium_x, &medium_z);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        constans HypogeumPars* pars  = &partes[k];
+               constans Forma* f     = NIHIL;
+                          f32  x     = medium_x + (f32)pars->x * 0.25f;
+                          f32  z     = medium_z + (f32)pars->z * 0.25f;
+
+        commutatio (pars->genus)
+        {
+            casus HYPOGEUM_PARS_ARA:
+                f = &p->ara;
+                si (!h->sacellum)
+                {
+                    _locare(index, &p->arae_lux, x, 0.0f, z, 0.0f);
+                }
+                frange;
+            casus HYPOGEUM_PARS_ARCA:
+                f = h->thesaurus ? &p->arca_aperta : &p->arca;
+                frange;
+            casus HYPOGEUM_PARS_MERCES:
+                si (!h->merces)
+                {
+                    _locare(index, &p->amuletum, x, (f32)pars->summum
+                        * 0.25f + 0.85f + 0.1f * (f32)sin((f64)(mundi
+                        * 2.6f)), z, mundi * 1.8f);
+                }
+                frange;
+            casus HYPOGEUM_PARS_SOLUM:
+            casus HYPOGEUM_PARS_PONS:
+            casus HYPOGEUM_PARS_PULPITUM:
+            casus HYPOGEUM_PARS_COLUMNA:
+            casus HYPOGEUM_PARS_MOLES:
+            ordinarius:
+                si (_struitur(pars))
+                {
+                    f = _formam_partis(p, pars, pallium);
+                }
+                alioquin si (cubiculum != h->solum.demersum)
+                {
+                    f = &p->sola[pallium][(i32)cubiculum % SOLA_VARIA];
+                }
+                frange;
+        }
+        si (f)
+        {
+            _locare(index, f, x, 0.0f, z, 0.0f);
+        }
+    }
+}
+
 vacuum
 harena_hypogeum_locare (
            vacuum* datum,
@@ -770,11 +1157,7 @@ harena_hypogeum_locare (
         {
             _locare(index, &p->demersum[pallium], x, 0.0f, z, 0.0f);
         }
-        alioquin
-        {
-            _locare(index, &p->sola[pallium][(i32)k % SOLA_VARIA], x,
-                0.0f, z, 0.0f);
-        }
+        _partes_locare(p, index, k, pallium, mundi);
         si (k == h->solum.scala)
         {
             _locare(index, &p->scala, x, 0.0f, z, 0.0f);

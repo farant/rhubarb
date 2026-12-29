@@ -140,7 +140,7 @@
              descriptio="corpora rigida: formae et moles, arbor capsarum, tactus"
              moduli="corpora_forma corpora_index corpora_tactus"/>
     <familia titulus="fixus" moduli="fixus"/>
-    <familia titulus="hypogeum" moduli="hypogeum hypogeum_constitutio"
+    <familia titulus="hypogeum" moduli="hypogeum hypogeum_constitutio hypogeum_partes"
              descriptio="consilium soli subterranei: cubicula, porta, clavis, incolae"/>
     <familia titulus="saltus"
              descriptio="cursus et saltus in plano, campus, oculus lateralis, via quaesita; sine pictura"

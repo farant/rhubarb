@@ -19,6 +19,18 @@
  * PROFUNDITAS. Solum quodque inferius plures incolas habet: vide
  * harena_hypogeum_mores_profundi.
  *
+ * CUBICULA ADDITA voluntaria sunt. SACELLUM: ara semel omnes sanat.
+ * THESAURUS: arca custodibus victis cor unum addit, usque ad finem
+ * cursus. SALTUS: merces amuletum est, quod cadentem semel erigit.
+ *
+ * HIATUS. Qui infra labitur cor unum perdit et in locum ultimum tutum
+ * redit. Creaturae in hiatum non cadunt. Capsae omnes hic tenentur
+ * (pugna eas per PugnaTerra legit): series pugnae non sufficit.
+ *
+ * SOLA ALIA. Si alia_per N > 0, solum N-um quodque hic non struitur:
+ * post scalam 'exspectat' fit et gradus nihil agit. Vocans viaticum
+ * legit, ludum suum agit, harena_hypogeum_ex_viatico redit.
+ *
  * Origo mundi in medio soli est: x = x soli - HYPOGEUM_COLUMNAE * VI.
  * Status copiari potest; eadem data eundem cursum dant.
  *
@@ -39,7 +51,9 @@
 /* <aedilis corpus="lib/harena_hypogeum.c"/> */
 
 #include "latina.h"
+#include "collisio.h"
 #include "hypogeum.h"
+#include "hypogeum_partes.h"
 #include "pugna.h"
 
 #define HARENA_HYPOGEUM_LATUS      12.0f   /* cubiculi */
@@ -51,6 +65,29 @@
 #define HARENA_HYPOGEUM_DISTANTIA  20.0f   /* duorum, maxima */
 #define HARENA_HYPOGEUM_LEVATIO    2.0f    /* secundae */
 #define HARENA_HYPOGEUM_NULLUM     (-1)
+#define HARENA_HYPOGEUM_CAPSAE     192
+#define HARENA_HYPOGEUM_CELLAE     1728    /* XLVIII x XXXVI unitates */
+#define HARENA_HYPOGEUM_CORDA      5       /* addita, maxima */
+#define HARENA_HYPOGEUM_AMULETA    3
+#define HARENA_HYPOGEUM_NUNTIUS    3.0f    /* secundae */
+
+/* quid modo factum sit, lusori dicendum */
+nomen enumeratio {
+    HARENA_NUNTIUS_NULLUS = ZEPHYRUM,
+    HARENA_NUNTIUS_SACELLUM,
+    HARENA_NUNTIUS_ARCA,
+    HARENA_NUNTIUS_AMULETUM,
+    HARENA_NUNTIUS_SERVATUS
+} HarenaNuntius;
+
+/* quod inter sola portatur */
+nomen structura {
+    s32 profunditas;              /* soli quod incipitur */
+    i32 athletarum;
+    s32 vita[PUGNA_ATHLETAE];
+    s32 vita_addita;              /* corda maxima ultra mores */
+    s32 amuleta;
+} HarenaViaticum;
 
 nomen structura {
     b32 adest;                    /* cubiculum saltem unum tangit */
@@ -61,6 +98,7 @@ nomen structura {
     s32 b;                        /* versus + */
     b32 ostium;
     b32 porta;
+    b32 amplum;                   /* murus deest: aula una */
 } HarenaMurus;
 
 nomen structura {
@@ -88,6 +126,22 @@ nomen structura {
                 f32 trochleae_tempus; /* secundae ex quo mota */
                 b32 ruderibus;    /* ad scalam obrutam stat */
                 i32 transitus;    /* gradus descensus residui */
+      CollisioCapsa capsae[HARENA_HYPOGEUM_CAPSAE];
+                i32 capsarum;
+                 i8 cellae[HARENA_HYPOGEUM_CELLAE]; /* I: libera */
+         PugnaTerra terra;
+                f32 tutus[PUGNA_ATHLETAE][III];
+                s32 vita_addita;
+                s32 amuleta;
+                b32 sacellum;     /* iam sanavit */
+                b32 thesaurus;    /* arca aperta */
+                b32 merces;       /* capta */
+                b32 ad_sacellum;  /* ad aram adhuc plenam stat */
+                b32 custodes;     /* ad arcam stat, custodes vivunt */
+      HarenaNuntius nuntius;
+                f32 nuntii_tempus;
+                i32 alia_per;     /* vocans ponit; 0: numquam */
+                b32 exspectat;    /* solum aliud a vocante agitur */
 } HarenaHypogeum;
 
 /* mores ad profunditatem aucti: solo pari plures limaces, impari
@@ -114,6 +168,44 @@ harena_hypogeum_socium_ponere (
                   Pugna* pugna,
     constans PugnaMores* mores,
                     b32  adest);
+
+/* corda maxima: mores et addita */
+s32
+harena_hypogeum_vita (
+    constans HarenaHypogeum* h,
+        constans PugnaMores* mores);
+
+/* locus mercedis in SALTU, in mundo; FALSUM: solum saltum non habet */
+b32
+harena_hypogeum_merces (
+    constans HarenaHypogeum* h,
+                        f32* x,
+                        f32* y,
+                        f32* z);
+
+/* quid secum ferant. Si exspectat, profunditas soli alterius est */
+vacuum
+harena_hypogeum_viaticum (
+    constans HarenaHypogeum* h,
+             constans Pugna* pugna,
+             HarenaViaticum* exitus);
+
+/* omnes athletae iuxta ostium primum cubiculi ponuntur: spectaculis et
+ * probationibus */
+vacuum
+harena_hypogeum_in_cubiculo (
+    HarenaHypogeum* h,
+             Pugna* pugna,
+               s32  cubiculum);
+
+/* solum novum ex viatico; HARENA_HYPOGEUM_REFECTIO hic datur */
+b32
+harena_hypogeum_ex_viatico (
+             HarenaHypogeum* h,
+                      Pugna* pugna,
+        constans PugnaMores* mores,
+     constans HypogeumMores* incolarum,
+    constans HarenaViaticum* viaticum);
 
 /* post casum: solum idem, incolae novi, vita plena */
 b32

@@ -143,7 +143,7 @@ _sectio_campi_perficiuntur (
                 _gradi(r, I);
             }
             CREDO_VERUM(r->saltus.finis > ZEPHYRUM);
-            CREDO_AEQUALIS_S32(r->saltus.ludi[ZEPHYRUM].mortes,
+            CREDO_AEQUALIS_I32(r->saltus.ludi[ZEPHYRUM].mortes,
                 ZEPHYRUM);
             CREDO_AEQUALIS_S32(r->pugna.athletae[ZEPHYRUM].vita,
                 r->mores.vita);

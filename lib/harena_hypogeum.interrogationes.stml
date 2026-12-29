@@ -23,4 +23,21 @@
       who is down gets up when the other stands beside them for two
       seconds.</responsum>
   </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does another kind of level take over from a dungeon floor?
+    <responsum symbolum="harena_hypogeum_viaticum" via="lib/harena_hypogeum.c">Set
+      alia_per; at the stairs of every such floor exspectat becomes VERUM
+      instead of a new floor. Take the players, hearts and charms with
+      harena_hypogeum_viaticum, play the other level, then come back with
+      harena_hypogeum_ex_viatico.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I start the dungeon in a certain kind of room to look at it?
+    <responsum symbolum="harena_hypogeum_in_cubiculo" via="tools/harena.c">bin/harena
+      -hypogeum -cubiculum shrine (or pillars, narrow, ledges, bridges,
+      hall, treasure, jumps, boss, gate, key, hoist, stairs) takes the
+      next seed that has such a room. -solum 3 starts on floor 3.</responsum>
+  </interrogatio>
 </interrogationes>

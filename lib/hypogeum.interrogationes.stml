@@ -36,4 +36,14 @@
       slime.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a new shape or purpose of dungeon room?
+    <responsum symbolum="hypogeum_partes" via="lib/hypogeum_partes.c">Add
+      a HypogeumForma or HypogeumMunus in hypogeum.h, let _formas_ponere
+      or the side room code in hypogeum.c choose it, and describe its
+      pieces in hypogeum_partes. Collision, creature places and pictures
+      all read those pieces. probatio_hypogeum then checks on 1000 floors
+      that every doorway is reached without a jump.</responsum>
+  </interrogatio>
+
 </interrogationes>
