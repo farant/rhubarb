@@ -7,6 +7,12 @@
 
 #define DOLII_ONUS   1.6f      /* in medio; ora radii parum tangit */
 #define DOLII_MACULA 0.85f     /* pars radii */
+#define IACTUS_ALTUM 1.2f      /* altius rupta solum non attingit */
+
+/* pars areae iactus quam macula tenet */
+hic_manens constans f32 IACTUS_MACULAE[PUGNA_ELEMENTA_GENERA] = {
+    1.3f, 1.0f, 1.0f
+};
 
 hic_manens constans ConstitutioMos MORES[] = {
     { "elementa.dolia", CONSTITUTIO_VERITAS,
@@ -89,11 +95,54 @@ _frigus_fundere (
         PUGNA_ELEMENTUM_FRIGUS, x, 0.0f, z, radius * DOLII_MACULA);
 }
 
+interior vacuum
+_iactus_curare (
+     HarenaElementa* elementa,
+  constans Missilia* m,
+     constans Pugna* pugna)
+{
+    i32 k;
+    i32 genus;
+
+    per (k = ZEPHYRUM; k < m->tactorum; k++)
+    {
+        per (genus = ZEPHYRUM; genus < PUGNA_ELEMENTA_GENERA; genus++)
+        {
+            (vacuum)pugna_elementa_tangere(&elementa->leges, pugna,
+                (PugnaElementum)genus, m->tacti[k].index,
+                m->tacti[k].forma.campi[IACTUS_ONUS_FRIGORIS + genus]);
+        }
+    }
+    per (k = ZEPHYRUM; k < m->eventuum; k++)
+    {
+        constans MissiliaEventus* v      = &m->eventus[k];
+                             f32  solum  = 0.0f;
+
+        si (   v->genus != MISSILIA_EVENTUS_RUMPITUR
+            || (pugna->terra && !pugna->terra->solum(
+                pugna->terra->contextus, v->x, v->z, &solum))
+            || v->y - solum > IACTUS_ALTUM)
+        {
+            perge;
+        }
+        per (genus = ZEPHYRUM; genus < PUGNA_ELEMENTA_GENERA; genus++)
+        {
+            si (v->forma.campi[IACTUS_ONUS_FRIGORIS + genus] > 0.0f)
+            {
+                pugna_elementa_maculam_ponere(&elementa->leges, pugna,
+                    (PugnaElementum)genus, v->x, solum, v->z,
+                    v->vis * IACTUS_MACULAE[genus]);
+            }
+        }
+    }
+}
+
 vacuum
 harena_elementa_gradi (
                   HarenaElementa* elementa,
     constans HarenaElementaMores* mores,
          constans HarenaHypogeum* h,
+               constans Missilia* missilia,
                            Pugna* pugna,
              constans PugnaMores* pugnae,
                              f32  dt)
@@ -110,6 +159,10 @@ harena_elementa_gradi (
             _frigus_fundere(elementa, h, pugna, pugna->eventus[k].x,
                 pugna->eventus[k].z, pugna->eventus[k].vis);
         }
+    }
+    si (missilia)
+    {
+        _iactus_curare(elementa, missilia, pugna);
     }
     pugna_elementa_gradi(&elementa->leges, pugna, pugnae, dt);
 }

@@ -128,7 +128,8 @@
  *                sub rupibus patent; per tenebras portae in hypogeum
  *                itur, quod quisque locus suum habet. Ad scalas
  *                sursum E aut bulla A (aut P, deinde Q) foras
- *                ducit, ante os idem. 0 nulla; II et III probationes: intrat ipsum,
+ *                ducit, ante os idem. 0 nulla; II et III probationes:
+ *                prope portam intrat ipsum,
  *                et automaton pugnat (II) aut mox exit (III).
  * -pugna N       LIMACES ET CERTAMEN in terra infinita: I
  *                (ordinarium) limaces caeruleae in locis apertis
@@ -770,7 +771,6 @@ nomen structura {
            AmbulatorAntra  antra;
         AmbulatorHypogeum* hypogeum;
                       i32  antrorum_modus;
-                      i32  persona_ludi;      /* index in personis */
                       b32  in_hypogeo;
                       b32  intrandum;         /* velum clauditur */
                    Antrum  intrandi_os;
@@ -2105,8 +2105,7 @@ _personam_pugnantem_legere (
 
         si (strcmp(p->via, propria) == ZEPHYRUM)
         {
-            cursus->personae_portata  = p->portata;
-            cursus->persona_ludi      = k;
+            cursus->personae_portata = p->portata;
         }
     }
     si (bibliotheca_rerum_invenire(&cursus->bibliotheca,
@@ -2115,6 +2114,41 @@ _personam_pugnantem_legere (
         octeti = filum_legere_totum(via, piscina);
     }
     redde octeti;
+}
+
+/* index personae quae NUNC ambulat, etiam cum volumen ipsum eam dedit
+ * (sine certamine) */
+interior i32
+_index_personae (
+    constans Cursus* cursus)
+{
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+                       character  propria[C];
+                             i32  i;
+                             i32  k;
+
+    per (i = ZEPHYRUM; m->personae && i < xar_numerus(m->personae); i++)
+    {
+        constans StatuaeInscriptio* x = (constans StatuaeInscriptio*)
+            xar_obtinere(m->personae, i);
+
+        si (   x->titulus.mensura > LXIV
+            || !chorda_aequalis(x->sigillum_hex, m->sigillum_personae))
+        {
+            perge;
+        }
+        sprintf(propria, "statuae/%.*s.glb",
+            (integer)x->titulus.mensura,
+            (constans character*)x->titulus.datum);
+        per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
+        {
+            si (strcmp(persona_ludi(k)->via, propria) == ZEPHYRUM)
+            {
+                redde k;
+            }
+        }
+    }
+    redde ZEPHYRUM;
 }
 
 /* gigas in picturam et sonum; novus picturam denuo incipit */
@@ -5499,7 +5533,7 @@ _hypogeum_intrare (
     si (   !cursus->hypogeum
         || !ambulator_hypogeum_intrare(cursus->hypogeum,
                cursus->intrandi_os.semen,
-               cursus->persona_ludi))
+               _index_personae(cursus)))
     {
         _notare(cursus, "hypogeum parari non potest");
         redde;

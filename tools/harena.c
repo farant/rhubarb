@@ -31,7 +31,8 @@
  * GLANS IACTA (lib/harena_iactus.c), in hypogeo solo: mus petit et
  * bulla eius iacit; L aut V hostem proximum petit; moderamen: baculus
  * dexter petit, bullae trahendae iaciunt. Modi in tabella (Tab), aut
- * -modi split,bounce,big,sprout (quotlibet): quasi in tabella accensi;
+ * -modi split,bounce,big,sprout,frost,fire,electric (quotlibet): quasi
+ * in tabella accensi;
  * tum -automaton quoque iacit.
  *
  * SOLA A LATERE: ex solis hypogei quaedam (numerus harena.saltus.per)
@@ -170,49 +171,49 @@ HarenaDescensusPictura  descensus_pictura;
              GigasMores  gigantis;
      HarenaGigasPictura* gigantis_pictura;
         HarenaScriptura  scriptor;
-     HarenaMercesMores  mercium;
-                   s32  glandes;        /* initio ludi */
-                   s32  asseclae;       /* item */
-                   b32  formae;         /* item: variae */
-                   i32  athletarum;
-                   b32  socius_abest;   /* moderamen eius seiunctum */
-                   f32  recessus;       /* oculi, cum duo distant */
-           Constitutio* tabula;
-       ConstitutioActa* numeri;
-               Volumen* volumen;
-    ConstitutioTabella  tabella;
-        HarenaFenestra  fenestra;
-         HarenaPictura* pictura;
-           HarenaSonus  sonus;
-              ActaLudi  acta;
-                   b32  acta_dantur;
-              ActaLudi  inscripta;
-                   b32  inscribitur;
-        HorologiumLudi  tempus;
-           PassusFixus  passus;        /* indices capturarum */
-               Captura  captura;
-            Rogationes  rogationes;
-             character  petita[CAPTURA_TITULUS_MAXIMUS];
-       TabulaPixelorum* scriptura;
-       QuadrorumCensus  census;
-                   b32  automaton;
-                   b32  automaton_iacit;
-                   b32  pausa;
-                   b32  tabella_patet;
-                   i32  tenta_gradus;  /* clavis tabellae */
-     HarenaIactusMores  iactuum;
-   HarenaElementaMores  elementorum;
-                   i32  mus_gradus;    /* mus adhuc petit; 0: non */
-                   i32  persona[PUGNA_ATHLETAE];
-                   i32  persona_quadra;  /* titulus adhuc monstratur */
-                   i32  persona_mutata;  /* cuius titulus */
-                   i32  semen;
-                   b32  semen_datum;
-                   i32  finis_gradus;  /* post exitum pugnae */
-                   i32  victoriae;
-                   b32  exeundum;
-                   b32  fractum;
-                   i32  quadra;
+      HarenaMercesMores  mercium;
+                    s32  glandes;        /* initio ludi */
+                    s32  asseclae;       /* item */
+                    b32  formae;         /* item: variae */
+                    i32  athletarum;
+                    b32  socius_abest;   /* moderamen eius seiunctum */
+                    f32  recessus;       /* oculi, cum duo distant */
+            Constitutio* tabula;
+        ConstitutioActa* numeri;
+                Volumen* volumen;
+     ConstitutioTabella  tabella;
+         HarenaFenestra  fenestra;
+          HarenaPictura* pictura;
+            HarenaSonus  sonus;
+               ActaLudi  acta;
+                    b32  acta_dantur;
+               ActaLudi  inscripta;
+                    b32  inscribitur;
+         HorologiumLudi  tempus;
+            PassusFixus  passus;        /* indices capturarum */
+                Captura  captura;
+             Rogationes  rogationes;
+              character  petita[CAPTURA_TITULUS_MAXIMUS];
+        TabulaPixelorum* scriptura;
+        QuadrorumCensus  census;
+                    b32  automaton;
+                    b32  automaton_iacit;
+                    b32  pausa;
+                    b32  tabella_patet;
+                    i32  tenta_gradus;  /* clavis tabellae */
+      HarenaIactusMores  iactuum;
+    HarenaElementaMores  elementorum;
+                    i32  mus_gradus;    /* mus adhuc petit; 0: non */
+                    i32  persona[PUGNA_ATHLETAE];
+                    i32  persona_quadra;  /* titulus adhuc monstratur */
+                    i32  persona_mutata;  /* cuius titulus */
+                    i32  semen;
+                    b32  semen_datum;
+                    i32  finis_gradus;  /* post exitum pugnae */
+                    i32  victoriae;
+                    b32  exeundum;
+                    b32  fractum;
+                    i32  quadra;
 } Cursus;
 
 
@@ -235,7 +236,7 @@ _usus (vacuum)
         "               [-cubiculum ROOM | -saltus | -carrus"
         " | -vorago]\n"
         "               [-glandes N] [-modi split,bounce,big,sprout,\n"
-        "                frost-barrels]\n"
+        "                frost,fire,electric,frost-barrels]\n"
         "               [-asseclae N [-formae]]]\n"
         "              [-gigas [-duo]]\n"
         "       harena -rogare WORDS\n"
@@ -608,6 +609,9 @@ _modos_ponere (
         { "bounce", "pone iactus.resili verum" },
         { "big", "pone iactus.auge verum" },
         { "sprout", "pone iactus.germina verum" },
+        { "frost", "pone iactus.frigida verum" },
+        { "fire", "pone iactus.ignea verum" },
+        { "electric", "pone iactus.fulgens verum" },
         { "frost-barrels", "pone elementa.dolia verum" }
     };
     constans i32 numerus = (i32)(magnitudo(MODI)
@@ -628,7 +632,7 @@ _modos_ponere (
             }
         }
         causa.textus[ZEPHYRUM] = '\0';
-        si (k == numerus || !_ponere(cursus, MODI[k].iussum,
+        si (   k == numerus || !_ponere(cursus, MODI[k].iussum,
             &causa))
         {
             fprintf(stderr, "harena: -modi %s? %s\n", modi,

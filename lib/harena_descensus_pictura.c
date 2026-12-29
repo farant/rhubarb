@@ -29,8 +29,7 @@ harena_descensus_picturam_creare (
     p->carrus       = harena_carrus_pictura_creare(piscina);
     p->vorago       = harena_vorago_pictura_creare(piscina);
     redde pictura && gigantis && p->hypogei && p->mercium && p->saltus
-        && p->carrus && p->vorago && p->iactuum
-        && p->elementorum;
+        && p->carrus && p->vorago && p->iactuum && p->elementorum;
 }
 
 /* solum et, si adest, gigas eius */
@@ -49,7 +48,9 @@ _locare (
     harena_iactus_locare(p->iactuum, &p->descensus->iactus, index,
         mundi);
     harena_elementa_locare(p->elementorum, &p->descensus->elementa, h,
-        p->pugna, index, mundi);
+        p->descensus->iactus.agitur ? &p->descensus->iactus.missilia
+            : NIHIL, p->pugna, index, mundi,
+        harena_iactus_pars(&p->descensus->iactus, mundi));
     si (p->gigas_pingitur && harena_hypogeum_patet(h, h->solum.arena))
     {
         harena_gigas_locare(p->gigantis, index, mundi);
@@ -171,7 +172,9 @@ harena_descensus_picturam_gradui (
     harena_hypogeum_picturam_gradui(p->hypogei,
         &p->descensus->hypogeum);
     harena_iactus_picturam_gradui(&p->descensus->iactus, p->pictura);
-    harena_elementa_picturam_gradui(&p->descensus->elementa, pugna,
+    harena_elementa_picturam_gradui(p->elementorum,
+        &p->descensus->elementa, p->descensus->iactus.agitur
+            ? &p->descensus->iactus.missilia : NIHIL, pugna,
         p->pictura);
 }
 

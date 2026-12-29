@@ -180,7 +180,8 @@ _sectio_emptio (
     _gradus(&l, v, V);
     CREDO_AEQUALIS_S32(l.merces.peculium.nummi, (s32)C - pretium);
     CREDO_AEQUALIS_S32(l.merces.peculium.res[PECULIUM_CALCEI], (s32)I);
-    CREDO_VERUM(l.p.athletae[ZEPHYRUM].cursus_auctus == 1.0f);
+    CREDO_VERUM(l.p.athletae[ZEPHYRUM].cursus_auctus
+        == l.mores.peculium.calceorum_vis);
 
     CREDO_GRADUS("remedium: integris negatur, laesos sanat");
     CREDO_NECESSE(_ad_mercem(&l, I, C));

@@ -45,6 +45,7 @@ missilia_eventus_vacare (
     Missilia* m)
 {
     m->eventuum = ZEPHYRUM;
+    m->tactorum = ZEPHYRUM;
 }
 
 interior vacuum
@@ -68,6 +69,7 @@ _nuntiare (
     e->y      = y;
     e->z      = z;
     e->vis    = vis;
+    memset(&e->forma, ZEPHYRUM, magnitudo(e->forma));
 }
 
 
@@ -304,8 +306,19 @@ _rumpere (
         l = l > 0.001f ? l : 1.0f;
         (vacuum)pugna_creaturam_percutere(p, mores, k, damnum, ad_x / l,
             ad_z / l, v->forma.campi[IACTUS_IMPULSUS]);
+        si (m->tactorum < MISSILIA_EVENTUS)
+        {
+            m->tacti[m->tactorum].index = k;
+            m->tacti[m->tactorum].forma = v->forma;
+            m->tactorum++;
+        }
     }
+    k = m->eventuum;
     _nuntiare(m, MISSILIA_EVENTUS_RUMPITUR, v->x, v->y, v->z, area);
+    si (m->eventuum > k)
+    {
+        m->eventus[k].forma = v->forma;
+    }
 }
 
 
