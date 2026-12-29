@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2408 questions in 635 units · quomodo 1339 · cur 329 · quid 337 · possumne 403</p>
+<p class="nota">2411 questions in 635 units · quomodo 1340 · cur 331 · quid 337 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -152,7 +152,7 @@
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
 <li><a href="#corpora">corpora</a> <span class="nota">10</span></li>
-<li><a href="#corpora_articuli">corpora_articuli</a> <span class="nota">4</span></li>
+<li><a href="#corpora_articuli">corpora_articuli</a> <span class="nota">7</span></li>
 <li><a href="#corpora_clivus">corpora_clivus</a> <span class="nota">5</span></li>
 <li><a href="#corpora_forma">corpora_forma</a> <span class="nota">4</span></li>
 <li><a href="#corpora_index">corpora_index</a> <span class="nota">4</span></li>
@@ -2270,6 +2270,12 @@
 <div class="responsum">By default jointed bodies do not collide, so that a gate may overlap its post. Set collidunt to VERUM. If a pair has several joints, one that forbids is enough.<br><span class="nota">symbolum <code>CorporaArticulusMores</code></span></div></li>
 <li id="corpora_articuli-4"><span class="status">cur</span>why does my joint stretch visibly?
 <div class="responsum">The heavier body weighs much more than the lighter one. Up to about 10 to 1 the error stays near 5 mm, at 30 to 1 1.5 cm, at 100 to 1 over 3 cm. Table in lib/corpora.worklog.md.<br><span class="nota">symbolum <code>corpora_articulum_addere</code></span></div></li>
+<li id="corpora_articuli-5"><span class="status">quomodo</span>how do I limit a gate, close a door by itself, or drive a lift or a wheel?
+<div class="responsum">Fill a CorporaArticulusRegimen (all zero is a free joint) and call corpora_articulum_regere, at any time between steps. Limits: cum_finibus, imum, summum. Self-closing door: frequentia 0.4, tarditas 1, petitum 0. Wheel or lift: velocitas and vis_impulsoris. Rope: INTERVALLUM with imum 0 and summum its length. Lantern: GLOBUS with cum_axe and conus. To see them: bin/corpora_specimen -scaena regimen -oculus 0.35 0.25 17 -series build/regimen.<br><span class="nota">symbolum <code>corpora_articulum_regere</code> <code>CorporaArticulusRegimen</code> · via <a href="../tools/corpora_specimen.c"><code>tools/corpora_specimen.c</code></a></span></div></li>
+<li id="corpora_articuli-6"><span class="status">cur</span>why does my gate swing for ever and never sleep?
+<div class="responsum">Joints have no friction of their own. Give a hinge or slider a motor with velocitas 0 and a small vis_impulsoris: that is friction. Ball joints have no motor yet.<br><span class="nota">symbolum <code>CorporaArticulusRegimen</code></span></div></li>
+<li id="corpora_articuli-7"><span class="status">cur</span>why did a limit, spring or motor break my joint?
+<div class="responsum">Their force counts: the joint breaks by the vector sum of everything it does in a step. On a hinge or ball they add torque (momentum_maximum), on a slider or distance force (vis_maxima). A gate slammed into its limit gives a large torque for one step.<br><span class="nota">symbolum <code>corpora_rupturae</code></span></div></li>
 </ol>
 
 <h2 id="corpora_clivus">corpora_clivus</h2>
