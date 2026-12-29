@@ -318,6 +318,15 @@ _librum_fingere (
         { 140.0f, 44.0f, 50.0f }, { 48.0f, 84.0f, 124.0f },
         { 74.0f, 104.0f, 62.0f }
     };
+    hic_manens constans PartesAnulus ANULUS[] = {
+        { 0.3f, 0.36f }, { 0.335f, 0.36f }
+    };
+    hic_manens constans PartesAnulus CAVUM[] = {
+        { 0.3f, 0.27f }, { 0.34f, 0.27f }
+    };
+    hic_manens constans PartesAnulus GEMMA[] = {
+        { 0.3f, 0.14f }, { 0.35f, 0.14f }
+    };
     PartesColor corium  = _ex_tabula(f, COLORES, varietas, 0.05f);
     PartesColor charta  = partes_color(f, 236.0f, 224.0f, 194.0f, 0.03f);
     PartesColor aurum   = partes_color(f, 236.0f, 186.0f, 78.0f, 0.03f);
@@ -326,8 +335,12 @@ _librum_fingere (
     partes_lapis(f, charta, 0.03f, 0.05f, 0.0f, 0.98f, 0.22f, 1.4f);
     partes_lapis(f, corium, 0.0f, 0.27f, 0.0f, 1.1f, 0.05f, 1.5f);
     partes_lapis(f, corium, -0.53f, 0.02f, 0.0f, 0.07f, 0.28f, 1.5f);
-    partes_lapis(f, aurum, 0.05f, 0.315f, 0.0f, 0.5f, 0.012f, 0.1f);
-    partes_lapis(f, aurum, 0.05f, 0.316f, 0.0f, 0.1f, 0.012f, 0.7f);
+    /* anulus aureus, in medio gemma: nullum signum sacrum */
+    partes_tornus(f, aurum, aurum, 0.05f, 0.0f, ANULUS, II, LATERA,
+        0.0f);
+    partes_tornus(f, corium, corium, 0.05f, 0.0f, CAVUM, II, LATERA,
+        0.0f);
+    partes_tornus(f, aurum, aurum, 0.05f, 0.0f, GEMMA, II, VI, 0.0f);
 }
 
 interior vacuum

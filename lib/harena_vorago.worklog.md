@@ -19,3 +19,5 @@
   the room. The big table needs about 2.6 in the room.
 - `v0` pictures: the shaft must be black below about 3.4 radii, because
   sunlight outside the range of the shadow map showed as a grey patch.
+- No sacred objects or signs among the things the hole eats: no crosses, no
+  chalices, no altar things. The books carry a plain gold ring.
