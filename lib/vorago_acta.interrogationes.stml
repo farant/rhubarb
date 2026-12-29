@@ -1,0 +1,10 @@
+<interrogationes unitas="vorago_acta">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I record and replay a run of the hole game?
+    <responsum symbolum="vorago_acta_addere vorago_acta_proxima">bin/vorago -inscribe FILE records, bin/vorago
+      -acta FILE replays. Round the steering with vorago_acta_rotundare
+      before the step, or the replay differs.</responsum>
+  </interrogatio>
+
+</interrogationes>

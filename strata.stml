@@ -148,9 +148,13 @@
     <familia titulus="polyhedrum" moduli="polyhedrum"/>
     <familia titulus="corpora"
              descriptio="corpora rigida: formae et moles, arbor capsarum, tactus, mundus"
-             moduli="corpora corpora_forma corpora_index corpora_solutor
-                     corpora_solutor_interna corpora_tactus
-                     corpora_tactus_interna corpora_vector_interna"/>
+             moduli="corpora corpora_forma corpora_index corpora_solum
+                     corpora_solutor corpora_solutor_interna
+                     corpora_tactus corpora_tactus_interna
+                     corpora_vector_interna"/>
+    <familia titulus="fauces" utitur="corpora"
+             descriptio="foramen quod ducitur, res devorat, crescit; puteus eius"
+             moduli="fauces fauces_pictura"/>
     <familia titulus="fixus" moduli="fixus"/>
     <familia titulus="hypogeum" moduli="hypogeum hypogeum_castra hypogeum_constitutio hypogeum_partes"
              descriptio="consilium soli subterranei: cubicula, porta, clavis, incolae"/>
@@ -187,6 +191,11 @@
                      harena_personae harena_pictura harena_saltus harena_saltus_campus
                      harena_saltus_pictura harena_scriptura harena_sedes harena_sonus"
              plagulae="tools/harena.c"/>
+    <familia titulus="vorago"
+             descriptio="ludus quartus: foramen in prato res devorat; ambulatorem et saltatorem nescit"
+             moduli="vorago_acta vorago_campus vorago_dux vorago_fenestra
+                     vorago_ludus vorago_mores vorago_pictura"
+             plagulae="tools/vorago.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_castella ambulator_constitutio ambulator_silva
