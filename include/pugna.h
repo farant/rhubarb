@@ -104,6 +104,8 @@ nomen structura {
            i32 saltus_usi;       /* ex quo solum reliquit */
            f32 saltus_auctus;    /* pars altitudinis: 1 duplicat */
            f32 cursus_auctus;    /* pars celeritatis: 1 duplicat */
+           b32 natat;            /* pictori: vocans ponit; pugna
+                                  * ipsa aquam non novit */
 } PugnaAthleta;
 
 nomen enumeratio {

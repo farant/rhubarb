@@ -39,6 +39,13 @@
 #define ASCENDI_POTEST 2.5f            /* altior: non solum */
 #define NUSQUAM        (-6.0f)         /* solum in hiatu */
 #define LAPSUS         (-4.0f)
+/* natans: pars celeritatis soli (3.5 in mundo ambulatoris), ascensus in
+ * oram et emersio (unitates per gradum), ora quam manus tangit */
+#define NATANDI_PARS   0.55f
+#define ASCENSUS_ORAE  0.13f
+#define ORA_ANTE       0.15f
+#define ORA_ALTISSIMA  0.1f
+#define ORA_IMA        (-0.01f)        /* infra: natat aut ascendit */
 #define TUTUM_LATUS    0.45f           /* circa locum tutum */
 #define CREATURAE_LATUS 0.3f
 #define TUTUM_LAPSI    1.0f
@@ -61,6 +68,28 @@
 /* ==================================================
  * Locus
  * ================================================== */
+
+/* themata per sola quae DESUPER videntur vertuntur: e ternis solis
+ * secundum a latere luditur (harena_descensus) et numerum non mutat.
+ * Ergo I cella, III cisterna, IV caverna, VI cella ... */
+i32
+harena_hypogeum_pallium (
+    constans HarenaHypogeum* h)
+{
+    i32 index = h->solum.profunditas > ZEPHYRUM
+        ? (i32)(h->solum.profunditas - I) : ZEPHYRUM;
+
+    redde (index / III * II + (index % III ? I : ZEPHYRUM))
+        % HARENA_HYPOGEUM_PALLIA;
+}
+
+b32
+harena_hypogeum_aquosum (
+    constans HarenaHypogeum* h)
+{
+    redde harena_hypogeum_pallium(h) % HARENA_HYPOGEUM_THEMATA
+        == HARENA_HYPOGEUM_CISTERNA;
+}
 
 s32
 harena_hypogeum_cubiculum (
@@ -438,11 +467,12 @@ _extra_hiatum (
     redde VERUM;
 }
 
-/* PugnaTerra.movere: solae capsae circa viam corporis */
+/* solae capsae circa viam corporis. Redde: aliquid sub pedibus est;
+ * *sistitur (aut NIHIL): aliquid a latere obstat */
 interior b32
-_terra_movere (
-    vacuum* contextus,
-       b32  athleta,
+_corpus_movere (
+    constans HarenaHypogeum* h,
+       b32* sistitur,
        f32* x,
        f32* y,
        f32* z,
@@ -452,13 +482,10 @@ _terra_movere (
        f32  motus_y,
        f32  motus_z)
 {
-    constans HarenaHypogeum* h = (constans HarenaHypogeum*)contextus;
               CollisioCapsa  prope[CAPSAE_PROPE];
              CollisioCorpus  corpus;
            CollisioEffectus  effectus;
                         f32  motus[COLLISIO_AXES];
-                        f32  ante_x   = *x;
-                        f32  ante_z   = *z;
                         i32  numerus  = ZEPHYRUM;
                         i32  axis;
                         i32  k;
@@ -497,6 +524,111 @@ _terra_movere (
     *x = corpus.minimum[COLLISIO_X] + radius;
     *y = corpus.minimum[COLLISIO_Y];
     *z = corpus.minimum[COLLISIO_Z] + radius;
+    si (sistitur)
+    {
+        *sistitur = effectus.retro[COLLISIO_X] != COLLISIO_NULLA
+            || effectus.ante[COLLISIO_X] != COLLISIO_NULLA
+            || effectus.retro[COLLISIO_Z] != COLLISIO_NULLA
+            || effectus.ante[COLLISIO_Z] != COLLISIO_NULLA;
+    }
+    redde effectus.retro[COLLISIO_Y] != COLLISIO_NULLA;
+}
+
+/* estne in directione motus ora humilis, in quam natans ascendat? */
+interior b32
+_ora_adest (
+    constans HarenaHypogeum* h,
+                        f32  x,
+                        f32  z,
+                        f32  radius,
+                        f32  motus_x,
+                        f32  motus_z)
+{
+    f32 ante  = radius + ORA_ANTE;
+    f32 a_x   = motus_x > 0.0f ? ante : (motus_x < 0.0f ? -ante : 0.0f);
+    f32 a_z   = motus_z > 0.0f ? ante : (motus_z < 0.0f ? -ante : 0.0f);
+    s32 k;
+
+    /* medium et latera corporis: angulus orae quoque tenetur */
+    per (k = -I; k <= I; k++)
+    {
+        f32 secus  = (f32)k * radius * 0.95f;
+        f32 y_x    = _altitudo(h, x + a_x, z + secus);
+        f32 y_z    = _altitudo(h, x + secus, z + a_z);
+
+        si (   (y_x > HARENA_HYPOGEUM_AQUA && y_x < ORA_ALTISSIMA)
+            || (y_z > HARENA_HYPOGEUM_AQUA && y_z < ORA_ALTISSIMA))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+/* athleta in cisterna: aqua pedes in HARENA_HYPOGEUM_NATANS sustinet */
+interior b32
+_in_cisterna_movere (
+    constans HarenaHypogeum* h,
+                        f32* x,
+                        f32* y,
+                        f32* z,
+                        f32  radius,
+                        f32  altitudo,
+                        f32  motus_x,
+                        f32  motus_y,
+                        f32  motus_z)
+{
+    b32 natat      = *y < ORA_IMA;
+    b32 tenetur    = FALSUM;
+    b32 sistitur;
+    b32 solum;
+    f32 infra      = HARENA_HYPOGEUM_NATANS - *y;
+
+    si (motus_y <= infra)
+    {
+        /* qui altius mersus est lente emergit */
+        motus_y = infra > ASCENSUS_ORAE ? ASCENSUS_ORAE : infra;
+        tenetur = VERUM;
+    }
+    solum = _corpus_movere(h, &sistitur, x, y, z, radius, altitudo,
+        motus_x, motus_y, motus_z);
+    si (   natat && sistitur && motus_y <= ASCENSUS_ORAE
+        && _ora_adest(h, *x, *z, radius, motus_x, motus_z))
+    {
+        (vacuum)_corpus_movere(h, NIHIL, x, y, z, radius, altitudo,
+            0.0f, ASCENSUS_ORAE - (motus_y < 0.0f ? motus_y : 0.0f),
+            0.0f);
+        tenetur = VERUM;
+    }
+    redde solum || tenetur;
+}
+
+/* PugnaTerra.movere */
+interior b32
+_terra_movere (
+    vacuum* contextus,
+       b32  athleta,
+       f32* x,
+       f32* y,
+       f32* z,
+       f32  radius,
+       f32  altitudo,
+       f32  motus_x,
+       f32  motus_y,
+       f32  motus_z)
+{
+    constans HarenaHypogeum* h = (constans HarenaHypogeum*)contextus;
+                        f32  ante_x   = *x;
+                        f32  ante_z   = *z;
+                        b32  solum;
+
+    si (athleta && harena_hypogeum_aquosum(h))
+    {
+        redde _in_cisterna_movere(h, x, y, z, radius, altitudo, motus_x,
+            motus_y, motus_z);
+    }
+    solum = _corpus_movere(h, NIHIL, x, y, z, radius, altitudo, motus_x,
+        motus_y, motus_z);
     si (!athleta && !_extra_hiatum(h, *x, *z))
     {
         /* secus oram labitur, si potest */
@@ -510,7 +642,7 @@ _terra_movere (
             *x = ante_x;
         }
     }
-    redde effectus.retro[COLLISIO_Y] != COLLISIO_NULLA;
+    redde solum;
 }
 
 interior b32
@@ -1761,7 +1893,7 @@ _lapsos_curare (
         PugnaAthleta* a = &p->athletae[k];
                  s32  vita;
 
-        si (a->y > LAPSUS)
+        si (a->y > LAPSUS || harena_hypogeum_aquosum(h))
         {
             si (   a->in_solo && _sustinetur(h, a->x, a->y, a->z,
                 TUTUM_LATUS))
@@ -2354,6 +2486,50 @@ harena_hypogeum_dolia_accendere (
     }
 }
 
+/* natans lente it, nec ferit nec fugit */
+interior vacuum
+_natantium_velle (
+    constans HarenaHypogeum* h,
+             constans Pugna* p,
+     constans PugnaVoluntas* datae,
+              PugnaVoluntas* voluntates)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < p->athletarum; k++)
+    {
+        voluntates[k] = datae[k];
+        si (   harena_hypogeum_aquosum(h)
+            && p->athletae[k].y < ORA_IMA)
+        {
+            voluntates[k].x      *= NATANDI_PARS;
+            voluntates[k].z      *= NATANDI_PARS;
+            voluntates[k].ictus  = FALSUM;
+            voluntates[k].fuga   = FALSUM;
+        }
+    }
+}
+
+interior vacuum
+_natantes_notare (
+    constans HarenaHypogeum* h,
+                      Pugna* p)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < p->athletarum; k++)
+    {
+        PugnaAthleta* a = &p->athletae[k];
+
+        a->natat = harena_hypogeum_aquosum(h)
+            && a->y < ORA_IMA;
+        si (a->natat)
+        {
+            a->solum = HARENA_HYPOGEUM_NATANS;
+        }
+    }
+}
+
 vacuum
 harena_hypogeum_gradi (
             HarenaHypogeum* h,
@@ -2363,8 +2539,9 @@ harena_hypogeum_gradi (
     constans PugnaVoluntas* voluntates,
                        f32  dt)
 {
-      PugnaMores hic;
-    PugnaAthleta priores[PUGNA_ATHLETAE];
+       PugnaMores hic;
+     PugnaAthleta priores[PUGNA_ATHLETAE];
+    PugnaVoluntas hae[PUGNA_ATHLETAE];
 
     _terram_iungere(h, pugna);
     si (h->exspectat)
@@ -2390,7 +2567,9 @@ harena_hypogeum_gradi (
     hic.spora_timida   = FALSUM;
     _incolas_curare(h, pugna, &hic);
     memcpy(priores, pugna->athletae, magnitudo(priores));
-    pugna_gradi(pugna, &hic, voluntates, dt);
+    _natantium_velle(h, pugna, voluntates, hae);
+    pugna_gradi(pugna, &hic, hae, dt);
+    _natantes_notare(h, pugna);
     _dolia_curare(h, pugna, &hic, incolarum, priores);
     _gigantem_curare(h, pugna, &hic, dt);
     _coniungere(pugna, priores);

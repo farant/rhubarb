@@ -69,3 +69,22 @@
   made untouchable for the length of `gigas_curare` only.
 - The arena square has no door of its own (the wide opening leads to the
   hoist square), so a start "in the arena" uses the hoist square's door.
+
+## 2026-12-29 - Swimming on the flooded floors
+
+Fran asked for surface swimming instead of a fall on the cistern floors.
+- `_in_cisterna_movere` is the whole rule: feet are held at
+  HARENA_HYPOGEUM_NATANS, and a swimmer who keeps pushing against a low
+  edge is lifted until the feet reach floor height. The lift must go on
+  after the feet pass the water surface, so "swimming" is tested against
+  ORA_IMA (just below the floor), not against the water level.
+- Which floors are flooded is now decided here
+  (`harena_hypogeum_pallium`), not in the picture file.
+- Swimmers cannot strike, dash or throw. Bridge creatures do not reach
+  them: `terra.solum` still answers "no ground" over water, so pugna.c
+  treats them as separated by height.
+- Gates hold because `_muros_fundare` carries walls and the gate far
+  below the floor. The test "natatio" floods 150 floors and fails if
+  that is removed.
+- Feet are 0.85 under the surface; the open world's 1.3 hid the figure
+  from this camera.

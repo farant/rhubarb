@@ -8,6 +8,7 @@
 /* duo: ultra distantiam hanc oculus recedit */
 #define RECESSUS_AB   7.0f
 #define RECESSUS_PER  0.05f
+#define NATANTIS_ANULI XXIV        /* gradus inter anulos natantis */
 
 b32
 harena_descensus_picturam_creare (
@@ -387,6 +388,13 @@ harena_descensus_aquam_gradui (
             && a->y < PARTES_AQUAE_LIBRA)
         {
             _aspergere(p, sonus, a->x, a->z);
+        }
+        alioquin si (a->natat && a->in_solo
+            && a->vx * a->vx + a->vz * a->vz > 1.0f
+            && (pugna->passus + k * NATANTIS_ANULI / II)
+                % NATANTIS_ANULI == ZEPHYRUM)
+        {
+            harena_hypogeum_anulos_ponere(p->hypogei, a->x, a->z);
         }
     }
     per (k = ZEPHYRUM; aqua && k < PUGNA_CREATURAE; k++)
