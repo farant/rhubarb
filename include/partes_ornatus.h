@@ -1,5 +1,5 @@
 /* partes_ornatus.h - ornatus sine corpore, idem in omni themate:
- * crystalli lucentes, ossa vetera, filices
+ * crystalli lucentes, ossa vetera, filices, fungi, amphorae, nymphaeae
  *
  * Omnia medium in origine, radius sub I unitate: per ea ambulatur.
  */
@@ -26,5 +26,22 @@ partes_ossa (
 vacuum
 partes_filices (
     PartesFaber* f);
+
+/* fungi non lucentes, in rimis lapidum */
+vacuum
+partes_fungos_pallidos (
+    PartesFaber* f);
+
+/* una stat, altera iacet */
+vacuum
+partes_amphoras (
+    PartesFaber* f);
+
+/* folia et flos in PARTES_AQUAE_LIBRA natantia; @varietas: par
+ * albus, impar roseus */
+vacuum
+partes_nymphaeas (
+    PartesFaber* f,
+            i32  varietas);
 
 #endif /* PARTES_ORNATUS_H */

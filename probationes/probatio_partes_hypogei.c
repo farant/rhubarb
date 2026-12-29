@@ -90,6 +90,7 @@ _sectio_mensurae (
     Piscina* piscina = piscina_generare_dynamicum("partes", M * M);
         i32  t;
         i32  k;
+    PartisCapsa capsa;
 
     (vacuum)contextus;
 
@@ -129,6 +130,22 @@ _sectio_mensurae (
                 CREDO_VERUM(_extremum(s, ZEPHYRUM) < x + 0.001f);
                 CREDO_VERUM(_extremum(s, II) < z + 0.001f);
             }
+        }
+
+        {
+            /* folia nymphaeae infra solum natant, supra aquam */
+            PartisForma f = partes_hypogei_forma(PARS_NYMPHAEAE);
+                 Statua* s = partes_hypogei_struere(piscina,
+                     (PartesThema)t, &f);
+
+            CREDO_NON_NIHIL(s);
+            si (s)
+            {
+                CREDO_VERUM(_extremum(s, I) < 0.0f);
+                CREDO_VERUM(_extremum(s, I) > PARTES_AQUAE_LIBRA);
+            }
+            CREDO_AEQUALIS_I32(partes_hypogei_capsas(&f, &capsa, I),
+                ZEPHYRUM);
         }
     }
     piscina_destruere(piscina);

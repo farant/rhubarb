@@ -768,6 +768,12 @@ partes_cavernam_struere (
         casus PARS_FILICES:
             partes_filices(&f);
             frange;
+        casus PARS_AMPHORAE:
+            partes_amphoras(&f);
+            frange;
+        casus PARS_NYMPHAEAE:
+            partes_nymphaeas(&f, forma->varietas);
+            frange;
         ordinarius:
             redde NIHIL;
     }

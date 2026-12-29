@@ -436,9 +436,9 @@ fighting in it. `bin/hypogeum -semen N` prints floors as text maps.
 Snap-together pieces for rooms under the ground: floors, water, walls,
 openings, corners, pillars, stalagmites, platforms, solid rock, bridges,
 water edges, mushrooms, rubble, barrels, a chest and a shrine, and glowing
-crystals, bones and ferns. Every piece
-exists in two themes, `PARTES_CAVERNA` and `PARTES_CELLA`, with the same
-sizes and collision boxes. Sizes are whole quarters of a unit.
+crystals, bones, ferns, clay jars and water lilies. Every piece exists in
+three themes, `PARTES_CAVERNA`, `PARTES_CELLA` and `PARTES_CISTERNA` (a
+flooded cistern), with the same sizes and collision boxes. Sizes are whole quarters of a unit.
 `bin/partes_specimen` (`tools/partes_specimen.c`) draws a sample room or
 all pieces to a picture.
 
@@ -451,8 +451,10 @@ texture or generator was used, so there is no licence to record.
 | `partes_forma` | The kinds, themes, sizes and shared measures. | `PartisForma`, `PARTES_QUARTA` |
 | `partes_caverna` | How each piece looks in natural rock. | `partes_cavernam_struere(piscina, &forma)` |
 | `partes_cella` | How each piece looks in cut stone. | `partes_cellam_struere(piscina, &forma)` |
-| `partes_ornatus` | Crystals, bones and ferns, the same in both themes. | `partes_crystallos(faber, varietas)` |
-| `partes_faber` | Shapes both themes share: stones, turned shapes, candles, barrels. | `partes_saxum(faber, color, x, y, z, radius)` |
+| `partes_cisterna` | How each piece looks in the flooded cistern: brick arches, pale columns, water. | `partes_cisternam_struere(piscina, &forma)` |
+| `partes_lapidea` | Stonework the cellar and the cistern share: rows of blocks, paving, the altar. | `partes_ordines(faber, color, corona, l, imum, summum, z, longa)` |
+| `partes_ornatus` | Crystals, bones, ferns, jars and water lilies, the same in every theme. | `partes_crystallos(faber, varietas)` |
+| `partes_faber` | Shapes all themes share: stones, turned shapes, candles, barrels. | `partes_saxum(faber, color, x, y, z, radius)` |
 
 ### `saltus`
 
