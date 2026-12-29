@@ -35,13 +35,23 @@ ambulator_visor_picturam_gradui (
     constans AmbulatorVisor* v,
       AmbulatorPugnaPictura* frusta);
 
-/* omnia in indicem. @pars 0 .. 1 inter gradus */
+/* radius quo glans pingitur:  (0 .. 1, oculus super umerum) eum
+ * cogit, ne prope oculum glans magna cum elementis quadrum impleat.
+ * Pugna ipsa corpus verum habet */
+f32
+ambulator_visor_corpus (
+    f32 corpus,
+    f32 distantia,
+    f32 via);
+
+/* omnia in indicem. @oculus: locus eius; @pars 0 .. 1 inter gradus */
 vacuum
 ambulator_visor_locare (
       AmbulatorVisorPictura* p,
     constans AmbulatorVisor* v,
              constans Pugna* pugna,
               StatuaLocatae* index,
+         StereometriaVector  oculus,
                         f32  pars);
 
 /* signum circa medium areae (x, y, latitudo, altitudo), copia sub eo,

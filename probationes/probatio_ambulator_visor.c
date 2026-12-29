@@ -3,6 +3,7 @@
 #include "latina.h"
 #include "ambulator_pugna.h"
 #include "ambulator_visor.h"
+#include "ambulator_visor_pictura.h"
 #include "credo.h"
 #include "piscina.h"
 #include "statua_pictura.h"
@@ -451,9 +452,29 @@ _sectio_cursus (
     }
 }
 
+interior vacuum
+_sectio_corporis (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    CREDO_GRADUS("telo condito et procul corpus verum");
+    CREDO_F32_PROXIMUS (ambulator_visor_corpus(0.8f, 2.0f, 0.0f), 0.8f,
+        0.0001f);
+    CREDO_F32_PROXIMUS (ambulator_visor_corpus(0.8f, 14.0f, 1.0f), 0.8f,
+        0.0001f);
+
+    CREDO_GRADUS("glans nuda apud personam integra, magna cogitur");
+    CREDO_F32_PROXIMUS (ambulator_visor_corpus(0.2f, 3.0f, 1.0f), 0.2f,
+        0.0001f);
+    CREDO_VERUM (ambulator_visor_corpus(0.8f, 3.0f, 1.0f) < 0.25f);
+    CREDO_VERUM (ambulator_visor_corpus(0.8f, 0.0f, 1.0f) < 0.0001f);
+    CREDO_VERUM (ambulator_visor_corpus(0.8f, 3.0f, 0.5f) > 0.25f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "statum", _sectio_status, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cursum", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "corpus", _sectio_corporis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "metam", _sectio_meta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iactum", _sectio_iactus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "telum", _sectio_telum, NIHIL, NIHIL, NIHIL, NIHIL },

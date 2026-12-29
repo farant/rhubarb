@@ -3013,7 +3013,8 @@ interior vacuum
 _pugnam_locare (
                    Cursus* cursus,
     constans StatuaLocata* locatae,
-                      i32  numerus)
+                      i32  numerus,
+       StereometriaVector  oculus)
 {
     constans AmbulatorPugna* a = &cursus->pugna;
                         i32  k;
@@ -3044,7 +3045,7 @@ _pugnam_locare (
             cursus->asseclarum_pictura, cursus->pro.index, a->pars);
     }
     ambulator_visor_locare(cursus->visoris_pictura, &cursus->visor,
-        &a->pugna, cursus->pro.index, a->pars);
+        &a->pugna, cursus->pro.index, oculus, a->pars);
     si (cursus->praeda_pingitur)
     {
         praedam_locare(&cursus->praedae_pictura, cursus->pro.index,
@@ -5630,9 +5631,12 @@ _scaenam_implere (
     _partem_finire(cursus, PARS_PARTICULAE);
     si (cursus->pugna_valet && _in_terra(cursus))
     {
+        ambulator_pugna_picturam_tenuare(cursus->pugnae_pictura,
+            scaena->oculus.locus.x, scaena->oculus.locus.y,
+            scaena->oculus.locus.z, cursus->visor.via);
         _pugnam_locare(cursus, scaena->locatae + prima,
             scaena->numerus > prima ? scaena->numerus - prima
-                : ZEPHYRUM);
+                : ZEPHYRUM, scaena->oculus.locus);
     }
     alioquin si (scaena->numerus > prima)
     {

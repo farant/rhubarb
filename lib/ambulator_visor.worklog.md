@@ -51,3 +51,15 @@ straight ahead. Scripted sticks read exactly 0, so no test saw it. Two changes:
   walking, or the target while shooting and aiming.
 
 Scripted runs should use a small stick value such as 0.02 for "at rest".
+
+## 2026-12-29: big element acorns filled the screen
+
+The flames, ice and lightning are not mainly the burst: they are drawn around
+each flying acorn at up to four times its radius, and skills make the acorn
+0.8 wide. After a burst on a near rock the split acorns pass right by the
+shoulder camera. `ambulator_visor_corpus` limits the DRAWN radius to 0.07 of
+the distance to the eye (a full-size acorn is untouched from about 11 units, a
+plain one from about 3); `ambulator_visor_locare` draws from a copy, so the
+fight and the dungeon keep the real size. Sparks and smoke closer than 3.6
+units shrink and vanish at 1.2 (`ambulator_pugna_picturam_tenuare`). Both
+follow `visor.via`, so nothing changes with the weapon away.
