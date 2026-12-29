@@ -9082,3 +9082,45 @@ Built on 69731720c.
 - DECISION (Fran, 2026-12-28): no sockets for the interpreter on
   Windows for now. Next: the functions for starting other programs
   (lib/processus_windows.c), then the stop rule.
+
+## 2026-12-28 - M6 2b.6 (iii): starting other programs on Windows
+
+- 24 Windows-only built-ins (everything lib/processus_windows.c and
+  lib/memoria_processus_windows.c call) plus `strerror` on every
+  host. An interpreted program can start a child, talk to it over
+  pipes, put it in a job and read its exit code. The rule on handles
+  is in officina/CLAUDE.md "WINDOWS HANDLES"; the reasons are in
+  officina_machinula.worklog.md.
+- The sweep on Windows, 625 suites, 60 s per suite:
+
+                            before after
+      pass                    256   262
+        equal to native       252   258
+      over 60 s                63    62
+      stop by name             52    44
+      trap                      6     6
+      exit code 1               6     9
+      fault                     1     1
+      refused / guardian    238/3 238/3
+
+- Of the 9 suites this group was expected to unlock, 3 pass at 60 s
+  (imago_caricare, imago_forma, imago_velocitas_benchmark) and git
+  passes with 120 s. fiducia_der, natura_glossae and natura_quaesitor
+  now run and fail, as they do natively (the last two miss tools in
+  bin/); natura_canones, red natively too, runs over 120 s;
+  villa_agens stops at the next unknown local form. The other
+  changes (graphis_casa, sancti_corpus, statuae_quadrum, xar in;
+  stml_pulchrum out) are suites near the 60 s limit.
+- STOP RULE reached: sockets are out by Fran's decision, and each
+  trap left stops one suite. The classes that remain: sqlite3 (136),
+  BearSSL (62), windows (24) refused by the plan; 15 stop at an
+  unknown local form (sockets), 17 at a POSIX header, 10 at a name
+  without a symbol. probatio_processus faults because the interpreter
+  calls `main` without argc and argv (open).
+- Checked: Mac 24 / 0; Ubuntu 23 / 0 / 1 omitted, list 22 equal, gate
+  list 234 sane; Windows 18 / 0 / 6 omitted, list 22 equal, lexicon
+  certified by `cl` (232 rows, 80 declarations).
+- LESSON: a word that has a glossary entry for English must not get a
+  second one as part of a Win32 name (`still`): the later entry wins
+  and the oracle on English text drops. Widen the first entry to
+  contextus="ambo".

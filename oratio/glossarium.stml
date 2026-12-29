@@ -1273,6 +1273,27 @@
   <vocabulum lemma="noopenfileerrorbox" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 'SEM_NOOPENFILEERRORBOX' (nomen alienum, mutari nequit); systema_posix_windows.h 2026-12-26 pro corporibus Windows bibliothecarum domus (M6 2b.2)"/>
   <vocabulum lemma="performance" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (QueryPerformanceCounter); M6 2b.6"/>
   <vocabulum lemma="frequency" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (QueryPerformanceFrequency); M6 2b.6"/>
+  <vocabulum lemma="stricmp" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (_stricmp); M6 2b.6"/>
+  <vocabulum lemma="unicode" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (CREATE_UNICODE_ENVIRONMENT); M6 2b.6"/>
+  <vocabulum lemma="share" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (FILE_SHARE_READ); M6 2b.6"/>
+  <vocabulum lemma="lpproc" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (LPPROC_THREAD_ATTRIBUTE_LIST); M6 2b.6"/>
+  <vocabulum lemma="startupinfoexa" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (STARTUPINFOEXA); M6 2b.6"/>
+  <vocabulum lemma="lpoverlapped" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (LPOVERLAPPED); M6 2b.6"/>
+  <vocabulum lemma="unbiased" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (QueryUnbiasedInterruptTime); M6 2b.6"/>
+  <vocabulum lemma="interrupt" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (QueryUnbiasedInterruptTime); M6 2b.6"/>
+  <vocabulum lemma="peek" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (PeekNamedPipe); M6 2b.6"/>
+  <vocabulum lemma="named" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (PeekNamedPipe); M6 2b.6"/>
+  <vocabulum lemma="enoexec" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (ENOEXEC); M6 2b.6"/>
+  <vocabulum lemma="denied" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (ERROR_ACCESS_DENIED); M6 2b.6"/>
+  <vocabulum lemma="enough" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (ERROR_NOT_ENOUGH_MEMORY); M6 2b.6"/>
+  <vocabulum lemma="exe" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (ERROR_BAD_EXE_FORMAT); M6 2b.6"/>
+  <vocabulum lemma="generic" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (GENERIC_READ); M6 2b.6"/>
+  <vocabulum lemma="inherit" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (HANDLE_FLAG_INHERIT); M6 2b.6"/>
+  <vocabulum lemma="startf" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (STARTF_USESTDHANDLES); M6 2b.6"/>
+  <vocabulum lemma="usestdhandles" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (STARTF_USESTDHANDLES); M6 2b.6"/>
+  <vocabulum lemma="suspended" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (CREATE_SUSPENDED); M6 2b.6"/>
+  <vocabulum lemma="startupinfo" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (EXTENDED_STARTUPINFO_PRESENT); M6 2b.6"/>
+  <vocabulum lemma="present" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (EXTENDED_STARTUPINFO_PRESENT); M6 2b.6"/>
   <vocabulum lemma="utimensat" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (tempora plagulae nanosecundis ponere); systema_posix.h 2026-12-14 pro clonatio_posix"/>
   <vocabulum lemma="enametoolong" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen erroris POSIX (via nimis longa); systema_posix.h 2026-12-14 pro clonatio_posix"/>
   <vocabulum lemma="enotsup" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen erroris POSIX (operatio non sustenta); systema_posix.h 2026-12-14 pro clonatio_posix"/>
@@ -1589,7 +1610,7 @@
   <vocabulum lemma="just" lingua="anglica" classis="adverbium" contextus="anglicus" nota="Moby adiectivum primum: EWT LVII"/>
   <vocabulum lemma="even" lingua="anglica" classis="adverbium" contextus="anglicus" nota="Moby adiectivum primum: EWT XXIII"/>
   <vocabulum lemma="only" lingua="anglica" classis="adverbium" contextus="anglicus" nota="Moby adiectivum primum: EWT XX"/>
-  <vocabulum lemma="still" lingua="anglica" classis="adverbium" contextus="anglicus" nota="Moby adiectivum primum: EWT XVII"/>
+  <vocabulum lemma="still" lingua="anglica" classis="adverbium" contextus="ambo" nota="Moby adiectivum primum: EWT XVII; STILL_ACTIVE Win32 (M6 2b.6)"/>
   <vocabulum lemma="however" lingua="anglica" classis="adverbium" contextus="anglicus" nota="Moby coniunctio prima: EWT IX"/>
   <vocabulum lemma="go" lingua="anglica" classis="verbum" contextus="anglicus" nota="Moby substantivum primum: EWT XLVI"/>
   <vocabulum lemma="say" lingua="anglica" classis="verbum" contextus="anglicus" nota="said adiectivum primum (the said person): EWT XX">

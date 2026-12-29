@@ -116,6 +116,7 @@ stat (
 /* <sectio caput="errno.h"/> errno.h (valores bibliothecae C Microsoft;
  * errno ipsum in systema_c89.h) */
 #define ENOENT      2
+#define ENOEXEC     8
 #define EINTR       4
 #define EAGAIN      11
 #define EWOULDBLOCK 140
@@ -313,6 +314,10 @@ int
 _putenv_s (
     const char* titulus,
     const char* valor);
+int
+_stricmp (
+    const char* a,
+    const char* b);
 unsigned int
 _set_abort_behavior (
     unsigned int vexilla,
@@ -346,6 +351,9 @@ typedef char*              LPSTR;
 typedef const char*        LPCSTR;
 typedef DWORD*             LPDWORD;
 typedef struct HINSTANCE__* HMODULE;
+typedef unsigned long long DWORD_PTR;
+typedef struct _PROC_THREAD_ATTRIBUTE_LIST*
+    LPPROC_THREAD_ATTRIBUTE_LIST;
 
 #define TRUE  1
 #define FALSE 0
@@ -369,6 +377,22 @@ typedef struct HINSTANCE__* HMODULE;
 #define SEM_NOOPENFILEERRORBOX 0x8000
 #define WAIT_OBJECT_0 0x00000000L
 #define WAIT_TIMEOUT  258L
+#define ERROR_ACCESS_DENIED     5L
+#define ERROR_NOT_ENOUGH_MEMORY 8L
+#define ERROR_INVALID_NAME      123L
+#define ERROR_BAD_EXE_FORMAT    193L
+#define ERROR_MORE_DATA         234L
+#define ERROR_DIRECTORY         267L
+#define STILL_ACTIVE            259
+#define GENERIC_READ            0x80000000UL
+#define FILE_SHARE_READ         0x00000001
+#define FILE_SHARE_WRITE        0x00000002
+#define OPEN_EXISTING           3
+#define HANDLE_FLAG_INHERIT     0x00000001
+#define STARTF_USESTDHANDLES    0x00000100
+#define CREATE_SUSPENDED        0x00000004
+#define EXTENDED_STARTUPINFO_PRESENT      0x00080000
+#define PROC_THREAD_ATTRIBUTE_HANDLE_LIST 0x00020002
 
 typedef struct _FILETIME {
     DWORD dwLowDateTime;
@@ -444,6 +468,13 @@ typedef struct _STARTUPINFOA {
     HANDLE  hStdError;
 } STARTUPINFOA, *LPSTARTUPINFOA;
 
+typedef struct _STARTUPINFOEXA {
+                    STARTUPINFOA StartupInfo;
+    LPPROC_THREAD_ATTRIBUTE_LIST lpAttributeList;
+} STARTUPINFOEXA;
+
+typedef struct _OVERLAPPED* LPOVERLAPPED;
+
 typedef struct _PROCESS_INFORMATION {
     HANDLE hProcess;
     HANDLE hThread;
@@ -481,7 +512,14 @@ typedef struct _JOBOBJECT_EXTENDED_LIMIT_INFORMATION {
                                SIZE_T PeakJobMemoryUsed;
 } JOBOBJECT_EXTENDED_LIMIT_INFORMATION;
 
+typedef struct _JOBOBJECT_BASIC_PROCESS_ID_LIST {
+        DWORD NumberOfAssignedProcesses;
+        DWORD NumberOfProcessIdsInList;
+    ULONG_PTR ProcessIdList[1];
+} JOBOBJECT_BASIC_PROCESS_ID_LIST;
+
 typedef enum _JOBOBJECTINFOCLASS {
+    JobObjectBasicProcessIdList       = 3,
     JobObjectExtendedLimitInformation = 9
 } JOBOBJECTINFOCLASS;
 
@@ -629,6 +667,87 @@ DWORD
 WaitForSingleObject (
     HANDLE ansa,
      DWORD millisecunda);
+BOOL
+QueryUnbiasedInterruptTime (
+    ULONGLONG* tempus);
+UINT
+GetSystemDirectoryA (
+    LPSTR alveus,
+     UINT capacitas);
+BOOL
+CreatePipe (
+                   HANDLE* legere,
+                   HANDLE* scribere,
+    LPSECURITY_ATTRIBUTES  securitas,
+                    DWORD  mensura);
+HANDLE
+CreateFileA (
+                   LPCSTR via,
+                    DWORD accessus,
+                    DWORD communio,
+    LPSECURITY_ATTRIBUTES securitas,
+                    DWORD ratio,
+                    DWORD attributa,
+                   HANDLE exemplar);
+BOOL
+ReadFile (
+          HANDLE ansa,
+          LPVOID alveus,
+           DWORD mensura,
+         LPDWORD lecta,
+    LPOVERLAPPED superpositio);
+BOOL
+PeekNamedPipe (
+     HANDLE fistula,
+     LPVOID alveus,
+      DWORD mensura,
+    LPDWORD lecta,
+    LPDWORD parata,
+    LPDWORD reliqua);
+BOOL
+SetHandleInformation (
+    HANDLE ansa,
+     DWORD larva,
+     DWORD vexilla);
+BOOL
+GetProcessTimes (
+        HANDLE processus,
+    LPFILETIME creatio,
+    LPFILETIME exitus,
+    LPFILETIME nucleus,
+    LPFILETIME usor);
+DWORD
+ResumeThread (
+    HANDLE filum);
+BOOL
+QueryInformationJobObject (
+                HANDLE opus,
+    JOBOBJECTINFOCLASS classis,
+                LPVOID datum,
+                 DWORD mensura,
+               LPDWORD reddita);
+BOOL
+TerminateJobObject (
+    HANDLE opus,
+      UINT codex);
+BOOL
+InitializeProcThreadAttributeList (
+    LPPROC_THREAD_ATTRIBUTE_LIST  index,
+                           DWORD  numerus,
+                           DWORD  vexilla,
+                          SIZE_T* mensura);
+BOOL
+UpdateProcThreadAttribute (
+    LPPROC_THREAD_ATTRIBUTE_LIST  index,
+                           DWORD  vexilla,
+                       DWORD_PTR  attributum,
+                          LPVOID  valor,
+                          SIZE_T  mensura,
+                          LPVOID  prior,
+                          SIZE_T* reddita);
+void
+DeleteProcThreadAttributeList (
+    LPPROC_THREAD_ATTRIBUTE_LIST index);
 
 /* <sectio caput="psapi.h" propria="verum"/> psapi.h - memoria
  * processus (lib/memoria_processus_windows.c) */

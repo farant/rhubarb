@@ -293,8 +293,9 @@ When narrowing scope: name the deferred use case and the path back.
     project-specs/officina-m6-plan-2b.md). House TESTS run there
     since M6 2b.4: `-cursus` sets `CREDO_ISOLATIO=intra` on Windows
     (credo without its guardian; the guarded child is the isolation).
-    A stop at `CreateFileMappingA` or `CreateProcessA` means that
-    variable is missing, not that a built-in is. Two tests need the
+    A stop at `CreateFileMappingA` means that variable is missing,
+    not that a built-in is (`CreateProcessA` is a built-in since M6
+    2b.6). Two tests need the
     guardian and fail by name without it (probatio_credo_processus,
     probatio_memoria_custodita).
   - THE SWEEP ON WINDOWS (M6 2b.5), a measurement, not a gate:
@@ -329,6 +330,11 @@ When narrowing scope: name the deferred use case and the path back.
     value. Declaration first in systema_posix_windows.h, certified
     with `cl`. Windows-only tests of the real call go in the section
     "aedificata windows" under `#ifdef _WIN32`.
+  - WINDOWS HANDLES (M6 2b.6): the VM accepts only handles it gave
+    out itself (chain `ansae_windows`) and halts with `<name>: ansa
+    insana` on any other; the same for prepared attribute lists
+    (`indices_windows`). A new built-in that returns a handle must
+    enter it in the chain. What is left open is closed at the end.
   - IS A LIBRARY BODY READY ON A HOST? `interpretare -sistentia
     <via>` lowers the program and its closure, runs nothing, and
     lists every baked-in halt by file, function and cause. Lowering
@@ -343,8 +349,8 @@ When narrowing scope: name the deferred use case and the path back.
   pass / 0 red / 1 omitted; Windows 18 / 0 / 5 omitted by name.
   Comparison list: 20 equal to native on each host. House suites:
   Ubuntu sweep 292 of 547 pass (Mac 293), Linux gate list 234;
-  Windows (2026-12-28, M6 2b.6) 256 of 625 at 60 s, 252 of them equal
-  to native; 29 more pass with 300 s.
+  Windows (2026-12-28, M6 2b.6) 262 of 625 at 60 s, 258 of them equal
+  to native.
   Run on Ubuntu: `./officina/compile_probationes.sh`,
   `./officina/scripta_paria.sh`, `./officina/cursor_porta.sh`. Run on
   Windows (Git Bash): `bash officina/probationes_windows.sh`,

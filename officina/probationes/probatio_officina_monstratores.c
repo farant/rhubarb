@@ -145,7 +145,24 @@ hic_manens constans AedificatumProbatum PROBATA_WINDOWS[] = {
     { "_putenv_s", "s32", "SS" },
     /* M6 2b.6: numerator pulsuum */
     { "QueryPerformanceCounter", "s32", "D" },
-    { "QueryPerformanceFrequency", "s32", "D" }
+    { "QueryPerformanceFrequency", "s32", "D" },
+    /* M6 2b.6: processus alii */
+    { "QueryUnbiasedInterruptTime", "s32", "D" },
+    { "GetSystemDirectoryA", "s32", "Dn" },
+    { "_stricmp", "s32", "SS" },
+    { "CreatePipe", "s32", "DDqi" },
+    { "CreateFileA", "i64", "Siiqiiz" },
+    { "ReadFile", "s32", "nDnDz" },
+    { "PeekNamedPipe", "s32", "nqnqqq" },
+    { "GetExitCodeProcess", "s32", "nD" },
+    { "GetProcessTimes", "s32", "nDDDD" },
+    { "CreateJobObjectA", "i64", "qq" },
+    { "SetInformationJobObject", "s32", "niDn" },
+    { "QueryInformationJobObject", "s32", "niDnq" },
+    { "InitializeProcThreadAttributeList", "s32", "qiiD" },
+    { "UpdateProcThreadAttribute", "s32", "DinDnqq" },
+    { "DeleteProcThreadAttributeList", "s32", "D" },
+    { "CreateProcessA", "s32", "qqqqiiqqDD" }
 };
 
 #define PROBATA_WINDOWS_NUMERUS \
@@ -156,7 +173,10 @@ hic_manens constans AedificatumProbatum PROBATA_WINDOWS[] = {
  * ipsa in catena sua quaerit) */
 hic_manens constans character* constans SINE_WINDOWS[] = {
     "_close", "_lseek", "_commit", "_locking", "GetLastError", "Sleep",
-    "FindClose", "GetCurrentProcessId", "GetCurrentProcess"
+    "FindClose", "GetCurrentProcessId", "GetCurrentProcess",
+    "CloseHandle", "SetHandleInformation", "WaitForSingleObject",
+    "OpenProcess", "TerminateProcess", "ResumeThread",
+    "AssignProcessToJobObject", "TerminateJobObject"
 };
 
 #define SINE_WINDOWS_NUMERUS \
@@ -175,7 +195,7 @@ hic_manens constans character* constans SINE_MONSTRATORIBUS[] = {
     "isupper", "isspace", "iscntrl", "tolower", "toupper", "sin", "cos",
     "sqrt", "floor", "pow", "fmod", "ldexp", "clock", "getpid",
     "_exit", "exp", "ceil", "fgetc", "close", "dup2", "calloc",
-    "ungetc", "tmpfile", "log", "log10", "atan2", "ferror"
+    "ungetc", "tmpfile", "log", "log10", "atan2", "ferror", "strerror"
 #ifndef _WIN32
     /* in Windows absunt (tabula aedificatorum: '#ifndef _WIN32') */
 , "readdir", "closedir", "fork", "kill", "WIFEXITED",
@@ -286,6 +306,20 @@ hic_manens constans character* constans SINE_MONSTRATORIBUS[] = {
     "    %n = locus $titulus_absens\n" \
     "    %v = vocare.i64 $getenv, i64 %n\n" \
     "    %z = aequalis.i64 %v, 0\n" \
+    "    redde %z\n" \
+    "\n" \
+    "functio $nuntius_erroris () -> s32\n" \
+    "@initium:\n" \
+    "    %v = vocare.i64 $strerror, s32 2\n" \
+    "    %w = vocare.i64 $strerror, s32 13\n" \
+    "    %c = legere.i8 %v\n" \
+    "    redde %c\n" \
+    "\n" \
+    "functio $nuntius_erroris_idem () -> s32\n" \
+    "@initium:\n" \
+    "    %v = vocare.i64 $strerror, s32 2\n" \
+    "    %w = vocare.i64 $strerror, s32 2\n" \
+    "    %z = aequalis.i64 %v, %w\n" \
     "    redde %z\n" \
     "\n" \
     "functio $tempus_locale () -> s32\n" \
@@ -468,6 +502,7 @@ _textum_struere (
     si (plenus)
     {
         cursor += sprintf(cursor, "externum $tmpfile () -> i64\n");
+        cursor += sprintf(cursor, "externum $strerror (s32) -> i64\n");
     }
     cursor += sprintf(cursor, "\n");
     per (ordo = ZEPHYRUM; ordo < numerus; ordo++)
@@ -701,6 +736,15 @@ _sectio_fructus_hospitis (
     exitus = machinula_currere(machinula, _ch("ambitus_legit"));
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
     CREDO_VERUM (exitus.codex == (s64)'a');
+
+    /* strerror (M6 2b.6): textus in regione legibilis; nuntius prior
+     * post alterum manet ("No such file or directory") */
+    exitus = machinula_currere(machinula, _ch("nuntius_erroris"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)'N');
+    exitus = machinula_currere(machinula, _ch("nuntius_erroris_idem"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)I);
 
     /* tm: annus 2001 (1000000000 s) in zona quavis = 101 */
     exitus = machinula_currere(machinula, _ch("tempus_locale"));

@@ -1070,3 +1070,34 @@ the native backend) and `QueryPerformanceCounter` /
 that refuses time, checked pointer of 8 bytes, real call only under
 `_WIN32`). `fscanf` was left out: one suite needs it and it wants a
 scanner over a file handle.
+
+## 2026-12-28 - starting other programs on Windows (M6 2b.6, group 2)
+
+24 built-ins, everything lib/processus_windows.c and
+lib/memoria_processus_windows.c call. Decisions:
+
+- HANDLES. The program holds the real host handle, but the VM accepts
+  only handles it gave out itself (chain `ansae_windows`). An invented
+  number could close one of the interpreter's own handles or kill an
+  unrelated process, so it halts by name ("CloseHandle: ansa
+  insana"). This is stricter than Windows, which would answer FALSE.
+  `machinula_ansas_claudere` closes what is left, and a job with
+  KILL_ON_JOB_CLOSE then takes its tree with it.
+- ATTRIBUTE LIST. It lives in the program's own memory in a layout
+  only Windows knows, so its address is noted (`indices_windows`) and
+  only a noted address may be changed, deleted or handed to
+  CreateProcessA. Only the HANDLE_LIST attribute is carried; each
+  handle in it is checked.
+- CreateProcessA reads the start-up record first: three stream
+  handles, the list, and the environment block string by string up to
+  the empty one. A Unicode environment is refused.
+- Order in every row: session, pointers, handles, host call,
+  `_error_retro`.
+- OpenProcess takes any process id, like `kill` on POSIX.
+- `ReadFile` with OVERLAPPED and `CreateFileA` with a template halt by
+  name: nothing in the house uses them.
+- `strerror` (every host) came with them: five suites reached it right
+  after the first child process ran. The host's text is copied into the
+  region, one block per error number, so an earlier message stays valid
+  after a later call (the library keeps such pointers). The copying
+  part of `getenv` is now shared (`_textum_exscribere`).

@@ -398,9 +398,10 @@ hic_manens constans character* constans PROPINQUA_WINDOWS[] = {
     ((s32)(magnitudo(PROPINQUA_WINDOWS) \
         / magnitudo(PROPINQUA_WINDOWS[0])))
 
-/* XXX nomina Windows sola: bibliotheca C Microsoft (sub linea) et
+/* LIV nomina Windows sola: bibliotheca C Microsoft (sub linea) et
  * Win32 pro plagulis et viis (M6 2b.3), sex quae credo sine custode
- * attingit (M6 2b.4), numerator pulsuum (M6 2b.6). In tabula "windows" ADSUNT, in tabula
+ * attingit (M6 2b.4), numerator pulsuum et processus alii (M6 2b.6).
+ * In tabula "windows" ADSUNT, in tabula
  * POSIX celantur. */
 hic_manens constans character* constans PROPRIA_WINDOWS[] = {
     "_open", "_close", "_write", "_lseek", "_commit", "_locking",
@@ -411,13 +412,22 @@ hic_manens constans character* constans PROPRIA_WINDOWS[] = {
     "GetLastError", "Sleep", "GetSystemTimeAsFileTime",
     "GetCurrentProcessId", "CreateDirectoryA", "GetCurrentProcess",
     "GetProcessMemoryInfo", "_putenv_s", "QueryPerformanceCounter",
-    "QueryPerformanceFrequency"
+    "QueryPerformanceFrequency",
+    "QueryUnbiasedInterruptTime", "GetSystemDirectoryA", "_stricmp",
+    "CloseHandle", "CreatePipe", "CreateFileA", "ReadFile",
+    "PeekNamedPipe", "SetHandleInformation", "WaitForSingleObject",
+    "GetExitCodeProcess", "GetProcessTimes", "OpenProcess",
+    "TerminateProcess", "ResumeThread", "CreateJobObjectA",
+    "SetInformationJobObject", "QueryInformationJobObject",
+    "AssignProcessToJobObject", "TerminateJobObject",
+    "InitializeProcThreadAttributeList", "UpdateProcThreadAttribute",
+    "DeleteProcThreadAttributeList", "CreateProcessA"
 };
 #define PROPRIA_NUMERUS \
     ((s32)(magnitudo(PROPRIA_WINDOWS) \
         / magnitudo(PROPRIA_WINDOWS[0])))
 
-#define TABULA_PLENA_POSIX    123
+#define TABULA_PLENA_POSIX    124
 #define TABULA_PLENA_WINDOWS \
     (TABULA_PLENA_POSIX - ABSENTIA_NUMERUS + PROPRIA_NUMERUS)
 
@@ -2254,6 +2264,595 @@ _sectio_aedificata_windows (
 }
 
 
+/* ==================================================
+ * PROBARE: processus alii Windows (M6 2b.6, grex II)
+ * ================================================== */
+
+/* ansa aut index quem machinula non dedit: NOMINE sistit, in omni
+ * hospite, ANTE vocationem */
+hic_manens constans FonsNominatus FONTES_ANSAE_FICTAE[] = {
+    { "CloseHandle",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    CloseHandle((HANDLE)12345);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "ReadFile",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    ReadFile((HANDLE)12345, b, 8, &d, 0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "PeekNamedPipe",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    PeekNamedPipe((HANDLE)12345, 0, 0, 0, &d, 0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "SetHandleInformation",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    SetHandleInformation((HANDLE)12345,\n"
+    "        HANDLE_FLAG_INHERIT, 0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "WaitForSingleObject",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    WaitForSingleObject((HANDLE)12345, 0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "GetExitCodeProcess",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    GetExitCodeProcess((HANDLE)12345, &d);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "GetProcessTimes",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    GetProcessTimes((HANDLE)12345, &t, &t, &t, &t);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "TerminateProcess",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    TerminateProcess(INVALID_HANDLE_VALUE, 1);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "ResumeThread",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    ResumeThread((HANDLE)12345);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "SetInformationJobObject",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    SetInformationJobObject((HANDLE)12345,\n"
+    "        JobObjectExtendedLimitInformation, b, 8);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "QueryInformationJobObject",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    QueryInformationJobObject(0,\n"
+    "        JobObjectBasicProcessIdList, b, 8, 0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "AssignProcessToJobObject",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    AssignProcessToJobObject((HANDLE)12345,\n"
+    "        (HANDLE)12345);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "TerminateJobObject",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    TerminateJobObject((HANDLE)12345, 1);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "DeleteProcThreadAttributeList",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    "
+    "DeleteProcThreadAttributeList((LPPROC_THREAD_ATTRIBUTE_LIST)b);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "UpdateProcThreadAttribute",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    UpdateProcThreadAttribute((LPPROC_THREAD_ATTRIBUTE_LIST)b,\n"
+    "        0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, b, 8, 0,\n"
+    "        0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "CreateProcessA",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    f.StartupInfo.dwFlags = STARTF_USESTDHANDLES;\n"
+    "        f.StartupInfo.hStdInput = (HANDLE)12345;\n"
+    "        CreateProcessA(\"x\", 0, 0, 0, 0, 0, 0, 0,\n"
+    "        &f.StartupInfo, &pi);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "CreateProcessA",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    f.lpAttributeList = (LPPROC_THREAD_ATTRIBUTE_LIST)b;\n"
+    "        CreateProcessA(\"x\", 0, 0, 0, 0,\n"
+    "        EXTENDED_STARTUPINFO_PRESENT, 0, 0,\n"
+    "        &f.StartupInfo, &pi);\n"
+    "    return 0;\n"
+    "}\n" }
+};
+#define FONTES_ANSAE_FICTAE_NUMERUS \
+    ((s32)(magnitudo(FONTES_ANSAE_FICTAE) \
+        / magnitudo(FONTES_ANSAE_FICTAE[0])))
+
+/* sessio recusat; extra Windows sine sessione hospes abest */
+hic_manens constans FonsNominatus FONTES_PROCESSUS_ALIENI[] = {
+    { "QueryUnbiasedInterruptTime",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    QueryUnbiasedInterruptTime(&u);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "GetSystemDirectoryA",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    GetSystemDirectoryA(b, 64);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "_stricmp",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    _stricmp(\"a\", \"A\");\n"
+    "    return 0;\n"
+    "}\n" },
+    { "CreatePipe",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    CreatePipe(&h, &h, 0, 0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "CreateFileA",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    CreateFileA(\"NUL\", GENERIC_READ, FILE_SHARE_READ, 0,\n"
+    "        OPEN_EXISTING, 0, 0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "OpenProcess",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0,\n"
+    "        4);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "CreateJobObjectA",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    CreateJobObjectA(0, 0);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "InitializeProcThreadAttributeList",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    InitializeProcThreadAttributeList(0, 1, 0, &z);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "CreateProcessA",
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    static char b[256]; static STARTUPINFOEXA f;\n"
+    "    static PROCESS_INFORMATION pi; DWORD d; FILETIME t;\n"
+    "    ULONGLONG u; SIZE_T z; HANDLE h;\n"
+    "    (void)b; (void)f; (void)pi; (void)d; (void)t; (void)u;\n"
+    "    (void)z; (void)h;\n"
+    "    CreateProcessA(\"x\", 0, 0, 0, 0, 0, \"A=B\\0C=D\\0\", 0,\n"
+    "        &f.StartupInfo, &pi);\n"
+    "    return 0;\n"
+    "}\n" }
+};
+#define FONTES_PROCESSUS_ALIENI_NUMERUS \
+    ((s32)(magnitudo(FONTES_PROCESSUS_ALIENI) \
+        / magnitudo(FONTES_PROCESSUS_ALIENI[0])))
+
+#ifdef _WIN32
+/* circuitus VERUS: infans cmd.exe cum fistula, indice ansarum,
+ * opere, ambitu suo; deinde infans occisus. ERROR_BROKEN_PIPE 109. */
+hic_manens constans character FONS_CIRCUITUS_PROCESSUS[] =
+    "#include <windows.h>\n"
+    "#include <string.h>\n"
+    "#include <stdlib.h>\n"
+    "int main(void) {\n"
+    "    SECURITY_ATTRIBUTES s; STARTUPINFOEXA f; "
+    "PROCESS_INFORMATION pi;\n"
+    "    JOBOBJECT_EXTENDED_LIMIT_INFORMATION jl;\n"
+    "    union { JOBOBJECT_BASIC_PROCESS_ID_LIST i; ULONG_PTR "
+    "s[20]; } q;\n"
+    "    LPPROC_THREAD_ATTRIBUTE_LIST index; SIZE_T z = 0;\n"
+    "    HANDLE r = 0; HANDLE w = 0; HANDLE nul; HANDLE job; "
+    "HANDLE o;\n"
+    "    HANDLE tres[2]; DWORD n = 0; DWORD c = 0; char via[300];\n"
+    "    char linea[64]; char b[64]; ULONGLONG u1 = 0; ULONGLONG "
+    "u2 = 0;\n"
+    "    FILETIME t1; FILETIME t2; FILETIME t3; FILETIME t4; int k;\n"
+    "    if (_stricmp(\"Rhu.EXE\", \"rhu.exe\") != 0) { return 1; }\n"
+    "    if (_stricmp(\"a\", \"b\") >= 0) { return 2; }\n"
+    "    if (!QueryUnbiasedInterruptTime(&u1) || u1 == 0) { return "
+    "3; }\n"
+    "    if (GetSystemDirectoryA(via, 260) == 0) { return 4; }\n"
+    "    strcat(via, \"\\\\cmd.exe\");\n"
+    "    strcpy(linea, \"cmd.exe /d /c \\\"set PROBA& exit 7\\\"\");\n"
+    "    memset(&s, 0, sizeof(s)); s.nLength = sizeof(s);\n"
+    "    s.bInheritHandle = TRUE;\n"
+    "    if (!CreatePipe(&r, &w, &s, 0)) { return 5; }\n"
+    "    if (!SetHandleInformation(r, HANDLE_FLAG_INHERIT, 0)) { "
+    "return 6; }\n"
+    "    nul = CreateFileA(\"NUL\", GENERIC_READ, FILE_SHARE_READ\n"
+    "        | FILE_SHARE_WRITE, &s, OPEN_EXISTING, 0, 0);\n"
+    "    if (nul == INVALID_HANDLE_VALUE) { return 7; }\n"
+    "    if (CreateFileA(\"Z:\\\\abest\\\\omnino\", GENERIC_READ, "
+    "0, 0,\n"
+    "        OPEN_EXISTING, 0, 0) != INVALID_HANDLE_VALUE) { "
+    "return 8; }\n"
+    "    if (GetLastError() != ERROR_PATH_NOT_FOUND) { return 9; }\n"
+    "    (void)InitializeProcThreadAttributeList(0, 1, 0, &z);\n"
+    "    if (z == 0) { return 10; }\n"
+    "    index = (LPPROC_THREAD_ATTRIBUTE_LIST)malloc(z);\n"
+    "    if (!InitializeProcThreadAttributeList(index, 1, 0, &z))\n"
+    "        { return 11; }\n"
+    "    tres[0] = nul; tres[1] = w;\n"
+    "    if (!UpdateProcThreadAttribute(index, 0,\n"
+    "        PROC_THREAD_ATTRIBUTE_HANDLE_LIST, tres, "
+    "sizeof(tres), 0, 0))\n"
+    "        { return 12; }\n"
+    "    memset(&f, 0, sizeof(f)); f.StartupInfo.cb = sizeof(f);\n"
+    "    f.StartupInfo.dwFlags = STARTF_USESTDHANDLES;\n"
+    "    f.StartupInfo.hStdInput = nul; f.StartupInfo.hStdOutput = w;\n"
+    "    f.StartupInfo.hStdError = w; f.lpAttributeList = index;\n"
+    "    if (CreateProcessA(\"Z:\\\\abest.exe\", 0, 0, 0, TRUE,\n"
+    "        EXTENDED_STARTUPINFO_PRESENT, 0, 0, &f.StartupInfo, "
+    "&pi))\n"
+    "        { return 13; }\n"
+    "    if (GetLastError() == 0) { return 14; }\n"
+    "    if (!CreateProcessA(via, linea, 0, 0, TRUE,\n"
+    "        EXTENDED_STARTUPINFO_PRESENT | CREATE_SUSPENDED,\n"
+    "        \"PROBA=salve\\0\", 0, &f.StartupInfo, &pi)) { return "
+    "15; }\n"
+    "    DeleteProcThreadAttributeList(index);\n"
+    "    job = CreateJobObjectA(0, 0);\n"
+    "    if (job == 0) { return 16; }\n"
+    "    memset(&jl, 0, sizeof(jl));\n"
+    "    jl.BasicLimitInformation.LimitFlags\n"
+    "        = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;\n"
+    "    if (!SetInformationJobObject(job,\n"
+    "        JobObjectExtendedLimitInformation, &jl, sizeof(jl)))\n"
+    "        { return 17; }\n"
+    "    if (!AssignProcessToJobObject(job, pi.hProcess)) { return "
+    "18; }\n"
+    "    if (!QueryInformationJobObject(job, "
+    "JobObjectBasicProcessIdList,\n"
+    "        &q, sizeof(q), 0)) { return 19; }\n"
+    "    if (q.i.NumberOfProcessIdsInList != 1) { return 20; }\n"
+    "    if (q.i.ProcessIdList[0] != (ULONG_PTR)pi.dwProcessId)\n"
+    "        { return 21; }\n"
+    "    if (WaitForSingleObject(pi.hProcess, 0) != WAIT_TIMEOUT)\n"
+    "        { return 22; }\n"
+    "    if (!GetExitCodeProcess(pi.hProcess, &c) || c != "
+    "STILL_ACTIVE)\n"
+    "        { return 23; }\n"
+    "    o = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE,\n"
+    "        pi.dwProcessId);\n"
+    "    if (o == 0) { return 24; }\n"
+    "    if (!GetProcessTimes(o, &t1, &t2, &t3, &t4)) { return 25; }\n"
+    "    if (t1.dwHighDateTime < 30000000) { return 26; }\n"
+    "    if (!CloseHandle(o) || !CloseHandle(w) || !CloseHandle(nul))\n"
+    "        { return 27; }\n"
+    "    if (ResumeThread(pi.hThread) != 1) { return 28; }\n"
+    "    if (WaitForSingleObject(pi.hProcess, 20000) != "
+    "WAIT_OBJECT_0)\n"
+    "        { return 29; }\n"
+    "    if (!GetExitCodeProcess(pi.hProcess, &c) || c != 7)\n"
+    "        { return 30; }\n"
+    "    if (!PeekNamedPipe(r, 0, 0, 0, &n, 0) || n != 13) { "
+    "return 31; }\n"
+    "    if (!ReadFile(r, b, 63, &n, 0) || n != 13) { return 32; }\n"
+    "    if (memcmp(b, \"PROBA=salve\\r\\n\", 13) != 0) { return "
+    "33; }\n"
+    "    if (PeekNamedPipe(r, 0, 0, 0, &n, 0)) { return 34; }\n"
+    "    if (GetLastError() != 109) { return 35; }\n"
+    "    if (!TerminateJobObject(job, 1)) { return 36; }\n"
+    "    if (!CloseHandle(r) || !CloseHandle(job)\n"
+    "        || !CloseHandle(pi.hThread) || "
+    "!CloseHandle(pi.hProcess))\n"
+    "        { return 37; }\n"
+    "    strcpy(linea, \"cmd.exe /d /c pause\");\n"
+    "    memset(&f, 0, sizeof(f)); f.StartupInfo.cb = 104;\n"
+    "    if (!CreateProcessA(via, linea, 0, 0, FALSE, "
+    "CREATE_SUSPENDED, 0,\n"
+    "        0, &f.StartupInfo, &pi)) { return 38; }\n"
+    "    if (!TerminateProcess(pi.hProcess, 5)) { return 39; }\n"
+    "    if (WaitForSingleObject(pi.hProcess, 20000) != "
+    "WAIT_OBJECT_0)\n"
+    "        { return 40; }\n"
+    "    if (!GetExitCodeProcess(pi.hProcess, &c) || c != 5)\n"
+    "        { return 41; }\n"
+    "    if (!QueryUnbiasedInterruptTime(&u2) || u2 <= u1) { "
+    "return 42; }\n"
+    "    k = 99;\n"
+    "    return k;\n"
+    "}\n";
+#endif
+
+/* quae in sessione licent */
+interior b32
+_in_sessione_licet (
+    constans character* titulus)
+{
+    redde (b32)(   strcmp(titulus, "GetSystemDirectoryA") == ZEPHYRUM
+                || strcmp(titulus, "_stricmp") == ZEPHYRUM);
+}
+
+interior vacuum
+_sectio_processus_windows (
+    CredoContextus* c)
+{
+     LexiconWindows lexicon;
+    MachinulaExitus exitus;
+                s32 k;
+
+    CREDO_VERUM (silva_c89_formam_hospitis_ponere("windows"));
+    CREDO_VERUM (machinula_tabulam_hospitis_ponere("windows"));
+    si (!_lexicon_windows_parare(c, &lexicon))
+    {
+        (vacuum)machinula_tabulam_hospitis_ponere(NIHIL);
+        demissio_capita_absentia_ponere(NIHIL, NIHIL);
+        redde;
+    }
+
+    per (k = ZEPHYRUM; k < FONTES_ANSAE_FICTAE_NUMERUS; k++)
+    {
+        exitus = _cum_capitibus_currere(c, &lexicon,
+            FONTES_ANSAE_FICTAE[k].fons);
+        si (   exitus.genus != MACHINULA_VITIUM
+            || !_continet(exitus.nuntius, "insan"))
+        {
+            imprimere("  ansa ficta %s: genus %d (%.*s)\n",
+                FONTES_ANSAE_FICTAE[k].titulus, (int)exitus.genus,
+                (int)exitus.nuntius.mensura,
+                (constans character*)exitus.nuntius.datum);
+        }
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+        CREDO_VERUM (_continet(exitus.nuntius,
+            FONTES_ANSAE_FICTAE[k].titulus));
+        CREDO_VERUM (_continet(exitus.nuntius, "insan"));
+    }
+
+    per (k = ZEPHYRUM; k < FONTES_PROCESSUS_ALIENI_NUMERUS; k++)
+    {
+        constans character* titulus =
+            FONTES_PROCESSUS_ALIENI[k].titulus;
+
+        si (!_in_sessione_licet(titulus))
+        {
+            exitus = _cum_capitibus_et_vexillis_currere(c, &lexicon,
+                FONTES_PROCESSUS_ALIENI[k].fons,
+                MACHINULA_RECUSARE_PROCESSUS
+                    | MACHINULA_RECUSARE_DESCRIPTORES
+                    | MACHINULA_RECUSARE_TEMPUS);
+            CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+            CREDO_VERUM (_continet(exitus.nuntius, titulus));
+            CREDO_VERUM (_continet(exitus.nuntius,
+                "in sessione recusatum"));
+        }
+#ifndef _WIN32
+        exitus = _cum_capitibus_currere(c, &lexicon,
+            FONTES_PROCESSUS_ALIENI[k].fons);
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+        CREDO_VERUM (_continet(exitus.nuntius, titulus));
+        CREDO_VERUM (_continet(exitus.nuntius, "in hoc hospite abest"));
+#endif
+    }
+
+#ifdef _WIN32
+    exitus = _cum_capitibus_currere(c, &lexicon,
+        FONS_CIRCUITUS_PROCESSUS);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    si (exitus.codex != 99)
+    {
+        imprimere("  circuitus processus: codex %ld (%.*s)\n",
+            (long)exitus.codex, (int)exitus.nuntius.mensura,
+            (constans character*)exitus.nuntius.datum);
+    }
+    CREDO_VERUM (exitus.codex == 99);
+#endif
+
+    demissio_capita_absentia_ponere(NIHIL, NIHIL);
+    (vacuum)machinula_tabulam_hospitis_ponere(NIHIL);
+}
+
+
 /* M6 II.7b: via PRAEPARATORIS (sessio, vindex_onerator).
  * Praeparator lexicon hospitis ipse componit; ante hoc opus index
  * capitum absentium per eam viam non ponebatur, ergo '#include
@@ -2336,6 +2935,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "capita windows", _sectio_capita_windows, _silvam_parare,
       _silvam_purgare, NIHIL, NIHIL },
     { "aedificata windows", _sectio_aedificata_windows, _silvam_parare,
+      _silvam_purgare, "gravis", NIHIL },
+    { "processus windows", _sectio_processus_windows, _silvam_parare,
       _silvam_purgare, "gravis", NIHIL },
     { "capita per praeparatorem", _sectio_praeparator_capita,
       _silvam_parare, _silvam_purgare, NIHIL, NIHIL },

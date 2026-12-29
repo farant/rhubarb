@@ -191,6 +191,33 @@ P|STARTUPINFOA|lpReserved2|72|8
 P|STARTUPINFOA|hStdInput|80|8
 P|STARTUPINFOA|hStdOutput|88|8
 P|STARTUPINFOA|hStdError|96|8
+T|STARTUPINFOEXA|112|-
+P|STARTUPINFOEXA|StartupInfo|0|104
+P|STARTUPINFOEXA|lpAttributeList|104|8
+T|LPPROC_THREAD_ATTRIBUTE_LIST|8|-
+T|DWORD_PTR|8|0
+T|JOBOBJECT_BASIC_PROCESS_ID_LIST|16|-
+P|JOBOBJECT_BASIC_PROCESS_ID_LIST|NumberOfAssignedProcesses|0|4
+P|JOBOBJECT_BASIC_PROCESS_ID_LIST|NumberOfProcessIdsInList|4|4
+P|JOBOBJECT_BASIC_PROCESS_ID_LIST|ProcessIdList|8|8
+M|JobObjectBasicProcessIdList|3
+M|CREATE_SUSPENDED|4
+M|EXTENDED_STARTUPINFO_PRESENT|524288
+M|STARTF_USESTDHANDLES|256
+M|HANDLE_FLAG_INHERIT|1
+M|GENERIC_READ|2147483648
+M|FILE_SHARE_READ|1
+M|FILE_SHARE_WRITE|2
+M|OPEN_EXISTING|3
+M|PROC_THREAD_ATTRIBUTE_HANDLE_LIST|131074
+M|STILL_ACTIVE|259
+M|ERROR_ACCESS_DENIED|5
+M|ERROR_NOT_ENOUGH_MEMORY|8
+M|ERROR_INVALID_NAME|123
+M|ERROR_BAD_EXE_FORMAT|193
+M|ERROR_MORE_DATA|234
+M|ERROR_DIRECTORY|267
+M|ENOEXEC|8
 P|PROCESS_INFORMATION|hProcess|0|8
 P|PROCESS_INFORMATION|hThread|8|8
 P|PROCESS_INFORMATION|dwProcessId|16|4
@@ -327,6 +354,8 @@ P|ULARGE_INTEGER|u|0|8"
     # corpora Windows bibliothecarum nuclei vocant
     NOMINA_AMBO="$NOMINA_AMBO _open _close _write _dup _dup2 _commit _lseek _locking _chmod _unlink _mkdir _rmdir _getcwd _getpid _putenv_s _set_abort_behavior"
     NOMINA_AMBO="$NOMINA_AMBO CloseHandle GetLastError Sleep GetTickCount GetSystemTimeAsFileTime QueryPerformanceCounter QueryPerformanceFrequency SetErrorMode InterlockedExchange GetCurrentProcessId GetCurrentProcess GetCommandLineA GetModuleFileNameA GetFileAttributesA GetFileAttributesExA SetFileAttributesA GetFullPathNameA DeleteFileA MoveFileExA CreateDirectoryA RemoveDirectoryA FindFirstFileA FindNextFileA FindClose CreateFileMappingA OpenFileMappingA MapViewOfFile CreateJobObjectA SetInformationJobObject AssignProcessToJobObject CreateProcessA OpenProcess TerminateProcess GetExitCodeProcess WaitForSingleObject GetProcessMemoryInfo"
+    # M6 2b.6: lib/processus_windows.c
+    NOMINA_AMBO="$NOMINA_AMBO _stricmp QueryUnbiasedInterruptTime GetSystemDirectoryA CreatePipe CreateFileA ReadFile PeekNamedPipe SetHandleInformation GetProcessTimes ResumeThread QueryInformationJobObject TerminateJobObject InitializeProcThreadAttributeList UpdateProcThreadAttribute DeleteProcThreadAttributeList"
     # forma formatoris domus: typus in linea sua, deinde 'nomen (',
     # parametra, ');' in fine
     emittere_declarationes () {
