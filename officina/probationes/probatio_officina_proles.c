@@ -54,6 +54,45 @@ hic_manens constans character* constans FONS_CAPUT_DOMUS =
     "    return (int)ordo - 1;\n"
     "}\n";
 
+/* programma quod BIBLIOTHECAS DOMUS vocat (M6 2b.1): sine -plagulae
+ * proles clausuram programmatis ipsa onerat; olim ad primam
+ * vocationem sistebat ('decipula vocata: piscina_generare_dynamicum') */
+hic_manens constans character* constans FONS_BIBLIOTHECAE =
+    "#include \"latina.h\"\n"
+    "#include \"piscina.h\"\n"
+    "#include \"chorda.h\"\n"
+    "#include <stdio.h>\n"
+    "int main(void)\n"
+    "{\n"
+    "    Piscina* p = piscina_generare_dynamicum(\"proles\", 4096);\n"
+    "    chorda a;\n"
+    "    chorda b;\n"
+    "    if (p == NULL) { return 2; }\n"
+    "    a = chorda_ex_literis(\"salve, \", p);\n"
+    "    b = chorda_concatenare(a, chorda_ex_literis(\"domus\", p), p);\n"
+    "    printf(\"iuncta %u\\n\", (unsigned)b.mensura);\n"
+    "    piscina_destruere(p);\n"
+    "    return 0;\n"
+    "}\n";
+
+/* caput quod nusquam est: clausura derivari nequit - programma
+ * NOMINATIM recusatur, non tacite sine corporibus currit */
+hic_manens constans character* constans FONS_ONUS_RECUSATUM =
+    "#include \"caput_nusquam_inventum.h\"\n"
+    "int main(void)\n"
+    "{\n"
+    "    return 0;\n"
+    "}\n";
+
+/* nomen non declaratum: demissio id non recusat sed instructionem
+ * 'sistere' ponit quae ad cursum demum sistit - census -sistentia
+ * eam ANTE cursum nominat (M6 2b.2) */
+hic_manens constans character* constans FONS_SISTENS =
+    "int main(void)\n"
+    "{\n"
+    "    return CONSTANS_NUSQUAM_DECLARATA;\n"
+    "}\n";
+
 hic_manens constans character* constans FONS_EXITUS =
     "int main(void)\n"
     "{\n"
@@ -175,6 +214,188 @@ _sectio_caput_domus (
 }
 
 /* main reddit 3: versus EXITUS 3, exitus instrumenti non 0 */
+/* bibliothecae domus: clausura programmatis sponte oneratur */
+interior vacuum
+_sectio_bibliothecae (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+             character  via[DXII];
+     ProcessusResultus  r;
+    constans character* argumenta[IV];
+
+    CREDO_VERUM(_programma_scribere(c, "bibliothecae.c",
+        FONS_BIBLIOTHECAE, via));
+    argumenta[ZEPHYRUM]  = VIA_INSTRUMENTI;
+    argumenta[I]         = "-cursus";
+    argumenta[II]        = via;
+    argumenta[III]       = NIHIL;
+    r                    = _instrumentum_currere(piscina, argumenta);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_CHORDA_CONTINET(r.effusio,
+        chorda_ex_literis("iuncta 12", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("PRAETERIIT", piscina));
+    CREDO_FALSUM(chorda_continet(r.erratum,
+        chorda_ex_literis("decipula vocata", piscina)));
+}
+
+/* suita domus (M6 2b.4): credo interpretata. In Windows credo sine
+ * custode currit (CREDO_ISOLATIO=intra a parente positum): scriptura
+ * per monstratorem nullum in sectione a machinula capitur. */
+hic_manens constans character* constans FONS_SUITA_RUENS =
+    "#include \"latina.h\"\n"
+    "#include \"credo.h\"\n"
+    "interior vacuum\n"
+    "_sectio_ruens (CredoContextus* c)\n"
+    "{\n"
+    "    integer* vagus = (integer*)NIHIL;\n"
+    "    (vacuum)c;\n"
+    "    CREDO_VERUM (I == I);\n"
+    "    *vagus = I;\n"
+    "}\n"
+    "hic_manens constans CredoSectio SECTIONES[] = {\n"
+    "    { \"ruens\", _sectio_ruens, NIHIL, NIHIL, NIHIL, NIHIL },\n"
+    "    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }\n"
+    "};\n"
+    "s32\n"
+    "principale (vacuum)\n"
+    "{\n"
+    "    redde credo_suitam_currere(\"suita_ruens\", SECTIONES);\n"
+    "}\n";
+
+/* suita domus VERA interpretata praeterit, in omni hospite */
+interior vacuum
+_sectio_suita_domus (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+     ProcessusResultus  r;
+    constans character* argumenta[IV];
+
+    argumenta[ZEPHYRUM]  = VIA_INSTRUMENTI;
+    argumenta[I]         = "-cursus";
+    argumenta[II]        = "probationes/probatio_piscina.c";
+    argumenta[III]       = NIHIL;
+    r                    = _instrumentum_currere(piscina, argumenta);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_CHORDA_CONTINET(r.effusio,
+        chorda_ex_literis("OMNIA PRAETERIERUNT", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("PRAETERIIT", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("1 praeteritae", piscina));
+}
+
+/* suita cum ruina plantata: versus NOMINATUS, programma proximum
+ * tamen currit */
+interior vacuum
+_sectio_suita_ruens (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+             character  via_ruentis[DXII];
+             character  via_salve[DXII];
+     ProcessusResultus  r;
+    constans character* argumenta[V];
+
+    CREDO_VERUM(_programma_scribere(c, "suita_ruens.c",
+        FONS_SUITA_RUENS, via_ruentis));
+    CREDO_VERUM(_programma_scribere(c, "salve.c", FONS_SALVE,
+        via_salve));
+    argumenta[ZEPHYRUM]  = VIA_INSTRUMENTI;
+    argumenta[I]         = "-cursus";
+    argumenta[II]        = via_ruentis;
+    argumenta[III]       = via_salve;
+    argumenta[IV]        = NIHIL;
+    r                    = _instrumentum_currere(piscina, argumenta);
+    CREDO_VERUM(r.successus);
+    CREDO_VERUM(r.codex_exitus != ZEPHYRUM);
+    CREDO_FALSUM(chorda_continet(r.erratum,
+        chorda_ex_literis("decipula vocata", piscina)));
+    CREDO_FALSUM(chorda_continet(r.erratum,
+        chorda_ex_literis("ONUS RECUSATUM", piscina)));
+#ifdef _WIN32
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("VITIUM (memoria: monstrator nullus",
+            piscina));
+#endif
+    CREDO_CHORDA_CONTINET(r.effusio,
+        chorda_ex_literis("salve ex prole", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("1 praeteritae", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("/ 2 suites", piscina));
+}
+
+/* clausura quae derivari nequit: versus ONUS RECUSATUM cum causa */
+interior vacuum
+_sectio_onus_recusatum (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+             character  via[DXII];
+     ProcessusResultus  r;
+    constans character* argumenta[IV];
+
+    CREDO_VERUM(_programma_scribere(c, "onus_recusatum.c",
+        FONS_ONUS_RECUSATUM, via));
+    argumenta[ZEPHYRUM]  = VIA_INSTRUMENTI;
+    argumenta[I]         = "-cursus";
+    argumenta[II]        = via;
+    argumenta[III]       = NIHIL;
+    r                    = _instrumentum_currere(piscina, argumenta);
+    CREDO_VERUM(r.successus);
+    CREDO_VERUM(r.codex_exitus != ZEPHYRUM);
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("ONUS RECUSATUM", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("caput_nusquam_inventum.h", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("1 onera recusata", piscina));
+}
+
+/* -sistentia: mundus demittitur, nihil currit; instructiones
+ * 'sistere' cum plagula, functione et causa nominantur */
+interior vacuum
+_sectio_sistentia (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+             character  via[DXII];
+     ProcessusResultus  r;
+    constans character* argumenta[IV];
+
+    CREDO_VERUM(_programma_scribere(c, "sistentia_nulla.c",
+        FONS_BIBLIOTHECAE, via));
+    argumenta[ZEPHYRUM]  = VIA_INSTRUMENTI;
+    argumenta[I]         = "-sistentia";
+    argumenta[II]        = via;
+    argumenta[III]       = NIHIL;
+    r                    = _instrumentum_currere(piscina, argumenta);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("SISTENTIA 0 in 4 plagulis", piscina));
+    /* nihil cucurrit: effusio programmatis abest */
+    CREDO_FALSUM(chorda_continet(r.effusio,
+        chorda_ex_literis("iuncta", piscina)));
+
+    CREDO_VERUM(_programma_scribere(c, "sistentia_una.c", FONS_SISTENS,
+        via));
+    r = _instrumentum_currere(piscina, argumenta);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("SISTENTIA 1 in 1 plagulis", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("[sistere]", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("main: identificator sine symbolo", piscina));
+}
+
 interior vacuum
 _sectio_exitus (
     CredoContextus* c)
@@ -294,6 +515,13 @@ _sectio_absens (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "salve", _sectio_salve, NIHIL, NIHIL, NIHIL, NIHIL },
     { "caput domus", _sectio_caput_domus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "bibliothecae domus", _sectio_bibliothecae, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "onus recusatum", _sectio_onus_recusatum, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "suita domus", _sectio_suita_domus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "suita ruens", _sectio_suita_ruens, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sistentia", _sectio_sistentia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "exitus", _sectio_exitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ruina", _sectio_ruina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tempus", _sectio_tempus, NIHIL, NIHIL, NIHIL, NIHIL },

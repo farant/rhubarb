@@ -17,6 +17,15 @@
 #endif
 
 #define DIRECTORIUM_SCOPI "build/bibliothecae_scopi"
+
+/* varians quae ONERATUR: corpora hospitis (M6 2b.1). In Windows
+ * x_windows.c, alibi x_posix.c - eadem electio quam aedificatio
+ * nativa hospitis facit (bin/aedilis --varians) */
+#ifdef _WIN32
+#define VARIANS_ONERIS "windows"
+#else
+#define VARIANS_ONERIS "posix"
+#endif
 #define VIA_MAXIMA           1024
 #define CAPSA_INDICIS        65536
 
@@ -25,6 +34,7 @@ structura Bibliothecae {
               character* radix;
     AedilisConfiguratio* configuratio;
            AedilisSilva* extractor;
+     constans character* varians;   /* "posix" | "windows" */
 };
 
 /* scopus quisque via nova PER PROCESSUM, non per resolutorem:
@@ -94,6 +104,7 @@ bibliothecae_creare (
     }
     memset(b, ZEPHYRUM, magnitudo(Bibliothecae));
     b->piscina = piscina;
+    b->varians = VARIANS_ONERIS;
     b->radix   = chorda_ut_cstr(chorda_ex_literis(radix, piscina),
         piscina);
     sprintf(via_stml, "%s/aedilis.stml", radix);
@@ -362,6 +373,28 @@ _par_addere (
     redde VERUM;
 }
 
+b32
+bibliothecae_variantem_ponere (
+          Bibliothecae* b,
+    constans character* varians)
+{
+    si (b == NIHIL || varians == NIHIL)
+    {
+        redde FALSUM;
+    }
+    si (strcmp(varians, "posix") == ZEPHYRUM)
+    {
+        b->varians = "posix";
+        redde VERUM;
+    }
+    si (strcmp(varians, "windows") == ZEPHYRUM)
+    {
+        b->varians = "windows";
+        redde VERUM;
+    }
+    redde FALSUM;
+}
+
 /* scopus radici relativus; prima (NIHIL licet) = via fructus prima;
  * cribrum NIHIL = modus clamosus. In modo mundi causa_out
  * non-NIHIL esse debet (causae plenae per eam transeunt). */
@@ -378,8 +411,8 @@ _resolvere (
                Xar* viae;
                i32  k;
 
-    onus = aedilis_derivare(piscina, b->configuratio, scopus, "posix",
-        aedilis_silva_extrahere, b->extractor, causa_out);
+    onus = aedilis_derivare(piscina, b->configuratio, scopus,
+        b->varians, aedilis_silva_extrahere, b->extractor, causa_out);
     si (onus == NIHIL)
     {
         redde NIHIL;

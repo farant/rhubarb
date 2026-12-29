@@ -19,6 +19,7 @@
 #include "statua_pictura.h"
 #include "pictrix.h"
 #include "statua_pictrix.h"
+#include "statua_pictrix_umbratores.h"
 #include "credo.h"
 #include <math.h>
 #include <stdio.h>
@@ -3727,6 +3728,17 @@ _sectio_umbrae (
     CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, &numeri));
     CREDO_VERUM(_prope(_octetus(&s, LII, XLVIII), lucet));
     CREDO_VERUM(_prope(_octetus(&s, LVII, XLVIII), lucet));
+
+    CREDO_GRADUS("puteus apertus: res ubique umbram totam servat");
+    tegmen->materiae[ZEPHYRUM].ubique = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(_octetus(&s, LII, XLVIII), ZEPHYRUM);
+    CREDO_AEQUALIS_I32(_octetus(&s, LVII, XLVIII), ZEPHYRUM);
+    tegmen->materiae[ZEPHYRUM].perforabilis = FALSUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(_octetus(&s, LII, XLVIII), ZEPHYRUM);
+    CREDO_AEQUALIS_I32(_octetus(&s, LVII, XLVIII), ZEPHYRUM);
+    tegmen->materiae[ZEPHYRUM].ubique = FALSUM;
     lux.puteus[II]                           = 0.0f;
     tegmen->materiae[ZEPHYRUM].perforabilis  = FALSUM;
 
@@ -3792,6 +3804,51 @@ _sectio_umbrae (
     CREDO_AEQUALIS_I32(numeri.umbrantes, I);
     CREDO_AEQUALIS_I32(numeri.nimiae, II);
     _scaenam_claudere(&s);
+}
+
+interior i32
+_quoties (
+    constans character* textus,
+    constans character* quid)
+{
+    i32 n = ZEPHYRUM;
+
+    dum ((textus = strstr(textus, quid)) != NIHIL)
+    {
+        n++;
+        textus += strlen(quid);
+    }
+    redde n;
+}
+
+/* CUSTOS: tabula umbrarum materias sine umbratore pixelorum pingit
+ * nisi _pictionem_componere (lib/statua_pictrix.c) eas excipit. Quot
+ * excisiones umbrosus habeat et quibus condicionibus, hic scriptum
+ * est. Si haec sectio frangitur: excisionem novam (aut signum novum
+ * materiae) IBI excipe, probationem umbrae ei adde in _sectio_umbrae,
+ * deinde numerum et condicionem hic muta. Aliter umbra falsa sine
+ * ullo errore pingitur */
+interior vacuum
+_sectio_custos_umbrae (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    CREDO_GRADUS("umbrosus: duae excisiones, utraque excepta");
+    CREDO_AEQUALIS_I32(_quoties(UMBRATOR_UMBROSUS_HLSL, "discard;"),
+        II);
+    CREDO_AEQUALIS_I32(_quoties(UMBRATOR_UMBROSUS_METAL,
+        "discard_fragment()"), II);
+
+    CREDO_GRADUS("alpha: limen et color materiae");
+    CREDO_AEQUALIS_I32(_quoties(UMBRATOR_UMBROSUS_HLSL,
+        "if (c.a * propria.color.a - propria.varia.x < 0.0)\n"
+        "    {\n        discard;"), I);
+
+    CREDO_GRADUS("puteus: signum XVI, non signum XXXII (res ubique)");
+    CREDO_AEQUALIS_I32(_quoties(UMBRATOR_UMBROSUS_HLSL,
+        "if (propria.tempestas.y > 15.5 && propria.tempestas.y < 31.5"
+        " && puteo_excisum(float2(dot(quadrum.mundi_x, punctum), "
+        "dot(quadrum.mundi_z, punctum))) > 0.5)"), I);
 }
 
 /* Nebula. Quadratum erectum in z 0, oculus in (0, 0, 4): via radii
@@ -4847,6 +4904,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "ventus", _sectio_ventus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "umbrae", _sectio_umbrae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "custos umbrae", _sectio_custos_umbrae, NIHIL, NIHIL,
+      NIHIL, NIHIL },
     { "nebula", _sectio_nebula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "flumina", _sectio_flumina, NIHIL, NIHIL, NIHIL, NIHIL },

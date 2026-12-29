@@ -232,8 +232,8 @@ mundus_oculum_ponere (
             inclinatio = MUNDUS_OCULI_INCLINATIO_MAXIMA;
         }
     }
-    oculus->locus        = p;
-    oculus->gyrus        = situs->gyrus;
+    oculus->locus = p;
+    oculus->gyrus = situs->gyrus;
     oculus->inclinatio   = _visum_attollere(inclinatio,
         situs->inclinatio);
     oculus->campus       = situs->campus;

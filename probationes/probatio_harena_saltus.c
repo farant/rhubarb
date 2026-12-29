@@ -101,7 +101,7 @@ _lucerna (
     per (k = ZEPHYRUM; k < r->saltus.campus.numerus; k++)
     {
         si (   r->saltus.campus.res[k].genus == SALTATOR_STATIO
-            && --quota == ZEPHYRUM)
+            && --quota                       == ZEPHYRUM)
         {
             redde k;
         }
@@ -300,9 +300,9 @@ interior vacuum
 _sectio_casus (
     CredoContextus* c)
 {
-    Res* r         = _parare(c, III, II, I);
-    i32  lucerna   = _lucerna(r, I);
-    s32  vita      = r->pugna.athletae[ZEPHYRUM].vita;
+    Res* r        = _parare(c, III, II, I);
+    i32  lucerna  = _lucerna(r, I);
+    s32  vita     = r->pugna.athletae[ZEPHYRUM].vita;
 
     _ad_rem(r, ZEPHYRUM, lucerna);
     _gradi(r, I);
