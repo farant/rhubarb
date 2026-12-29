@@ -1258,8 +1258,8 @@ _clivum_currere (
 
 /* capsa: medium, dimidiae mensurae, genus corporis */
 nomen structura {
-             f32 locus[III];
-             f32 dimidia[III];
+                     f32 locus[III];
+                     f32 dimidia[III];
     CorporaCorporisGenus genus;
 } ArticuliCapsa;
 

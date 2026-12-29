@@ -35,7 +35,7 @@ nomen structura {
                                               eius; mundi: in mundo */
     StereometriaQuaternio bases[II];       /* in corpore; axis = z.
                                               Initio in mundo pares:
-                                              angulus et via inde metiuntur */
+                                              angulus et via inde */
                       f32 longitudo;
                       f32 vis_maxima;
                       f32 momentum_maximum;

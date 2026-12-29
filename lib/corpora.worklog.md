@@ -196,3 +196,14 @@ For stage 3, as it is now, nothing tuned:
 escaped at first (neighbours not woken when a hook is moved, a fast ball
 held back by the plate it hangs from, clearing, the sign of a quaternion,
 "has any joint" taken for "is joined to this one"): scenes added.
+
+### Same day: cost
+
+Cost for a world without joints: none measurable. 500 awake bodies on the
+mini, median step of eight runs each: old kit 1.947 ms at best, new kit
+1.944. LESSON: that machine has two speeds, about 1.945 and 2.00 ms, and
+stays in one for a while. Alternating two programs six times gave a clean
+looking 2 % in favour of the old one that was not there. Compare more than
+two builds, one of them a harmless change, before believing 2 %. And check
+that the new program was really built: a failed build leaves the old one in
+place, which compares very well with itself.
