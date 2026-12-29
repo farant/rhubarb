@@ -69,3 +69,36 @@ engine's source was read.
 - Planted faults, each caught by a named scene: corner rule removed, cone
   test open, rim always up, no rim, ground always up, no waking, no top
   speed, no growth limit.
+
+## 2026-12-29 Why stacks of coins and plates sink (measured, nothing changed)
+
+Five discs 12 cm x 2 cm sink 34.6 mm in total, with the default settings.
+Two causes, both independent of the size of the things:
+
+1. `laxitas` 5 mm. Between 0 and -5 mm a contact does not push out, but it
+   is still soft, so gravity presses the pair in a little every substep.
+   Overlap per surface after 1/5/20/80 steps: 0.13/1.56/4.19/7.39 mm.
+   Cups and barrels do the same, only slower (barrels 5.2 mm per surface
+   if they may not sleep); normally they fall asleep first.
+2. The contact spring (`tactus_frequentia` 30 Hz) sags under the load above
+   it by g / (2 pi f)^2 per body carried, twice that between two movers.
+   Mass and thickness cancel out, so it grows with the square of the
+   height. Rule: n * laxitas + g / w^2 * n^2; for 5 high 31.9 mm against
+   34.6 measured, with laxitas 0.5 mm 9.4 against 10.9.
+
+Not the cause: push direction (sideways drift under 1 mm for most), margo
+(2 or 5 mm instead of 20: no better).
+
+Total sinking in mm (laxitas / frequency / substeps):
+
+| stack | 5 / 30 / 4 | 0.5 / 30 / 4 | 0.5 / 60 / 4 | 0.5 / 120 / 8 | 0.2 / 240 / 16 |
+|---|---|---|---|---|---|
+| 5 coins 120 x 20 | 34.6 | 10.9 | 7.9 | 3.5 | 1.1 |
+| 10 coins 120 x 20 | 88.4 | falls over | falls over | 9.3 | 2.8 |
+| 4 plates 220 x 20 | 27.3 | 9.0 | 5.4 | 2.7 | 0.9 |
+| 5 coins 24 x 2 | 7.8 | 6.8 | 5.5 | 3.5 | 1.2 |
+
+Frequency is capped at a quarter of the substep rate, so 120 Hz needs 8
+substeps. Cost with 200 touching crates: 0.97 ms at 4, 1.47 at 8, 2.21 at
+16 substeps. All three are fields of CorporaMores: a world of small things
+can have them today, without any change to the kit.
