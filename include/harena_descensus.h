@@ -1,0 +1,137 @@
+/* harena_descensus.h - DESCENSUS UNUS IN HYPOGEUM: sola generata et
+ * sola a latere in ordine, casus et resurrectio, exitus sursum
+ *
+ * Nec fenestram nec picturam novit. Ludus proprius (tools/harena.c) aut
+ * ludus alius (ambulator: spelunca in rupe) eum agit: semen et locum
+ * dat, lusores cum vita sua mittit, viaticum in fine recipit.
+ *
+ * USUS:
+ *   harena_descensus_creare(&d, piscina);
+ *   d.exitus_licet = VERUM;          (scala prima foras ducit)
+ *   harena_descensus_incipere(&d, &pugna, &mores,
+ *       harena_descensus_semen(semen, x, z), I);
+ *   quoque gradu:
+ *     eventus = harena_descensus_gradi(&d, &pugna, &mores, voluntates,
+ *         dimidium);
+ *     LOCUS_NOVUS: pictura ab initio; FORAS: harena_hypogeum_viaticum
+ *     (&d.hypogeum, &pugna, &v) et lusores redeunt.
+ */
+#ifndef HARENA_DESCENSUS_H
+#define HARENA_DESCENSUS_H
+
+/* <aedilis corpus="lib/harena_descensus.c"/> */
+
+#include "latina.h"
+#include "gigas_mores.h"
+#include "harena_hypogeum.h"
+#include "harena_saltus.h"
+#include "piscina.h"
+#include "pugna.h"
+
+#define HARENA_DESCENSUS_CASUS   45u    /* gradus post casum: tum demum
+                                         * ictus novus resuscitat */
+#define HARENA_DESCENSUS_EXITUS  45u    /* gradus contra scalam */
+
+/* quae vocans tenet et inter gradus mutare potest */
+nomen structura {
+       constans PugnaMores* pugnae;
+    constans HypogeumMores* incolarum;
+       constans GigasMores* gigantis;     /* NIHIL: gigas abest */
+                       s32  saltus_per;   /* HarenaMores */
+} HarenaDescensusMores;
+
+nomen enumeratio {
+    HARENA_DESCENSUS_PERGIT = ZEPHYRUM,
+    HARENA_DESCENSUS_LOCUS_NOVUS,         /* pugna et locus alia sunt */
+    HARENA_DESCENSUS_FORAS,               /* lusores exierunt */
+    HARENA_DESCENSUS_FRACTUS
+} HarenaDescensusEventus;
+
+nomen structura {
+    HarenaHypogeum  hypogeum;
+      HarenaSaltus* saltus;
+           Piscina* piscina;
+               b32  in_saltu;       /* nunc; hypogeum exspectat */
+               i64  semen;
+               i32  adventus;       /* gradus in loco novo */
+               i32  post_casum;        /* gradus post casum */
+               b32  exitus_licet;   /* vocans ponit */
+               i32  exitus;         /* gradus contra scalam primam */
+               b32  ad_exitum;      /* lusor iuxta eam stat: monendus */
+} HarenaDescensus;
+
+/* semen loci: in mundo uno quisque locus hypogeum suum habet */
+i64
+harena_descensus_semen (
+    i64 semen,
+    s32 x,
+    s32 z);
+
+/* @piscina: campis a latere struendis. FALSUM: memoria deest */
+b32
+harena_descensus_creare (
+    HarenaDescensus* d,
+            Piscina* piscina);
+
+/* solum primum, lusores integri */
+b32
+harena_descensus_incipere (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              i64  semen,
+                              i32  athletarum);
+
+/* solum quodlibet, lusores ut in viatico; refectio in scala datur */
+b32
+harena_descensus_ex_viatico (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              i64  semen,
+          constans HarenaViaticum* viaticum);
+
+/* solum @profunditas a latere pro hypogeo. FALSUM: campus nullus
+ * probatus est, hypogeum pergit */
+b32
+harena_descensus_in_saltum (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas);
+
+/* gradus unus, pugna inclusa. @dimidium: dimidia latitudo mundi visa;
+ * solum soli a latere */
+HarenaDescensusEventus
+harena_descensus_gradi (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+           constans PugnaVoluntas* voluntates,
+                              f32  dimidium);
+
+vacuum
+harena_descensus_socium_ponere (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              b32  adest);
+
+PugnaVoluntas
+harena_descensus_automaton (
+    constans HarenaDescensus* d,
+              constans Pugna* pugna,
+                         i32  athleta);
+
+/* solum quod nunc luditur */
+s32
+harena_descensus_profunditas (
+    constans HarenaDescensus* d);
+
+/* corda plena, additis inclusis */
+s32
+harena_descensus_vita (
+         constans HarenaDescensus* d,
+    constans HarenaDescensusMores* mores);
+
+#endif /* HARENA_DESCENSUS_H */
