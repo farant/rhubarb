@@ -227,8 +227,8 @@ _conclave_struere (
     {
         redde FALSUM;
     }
-    conclave->materiae[lux].emissiva = VERUM;
-    p->conclave            = conclave;
+    conclave->materiae[lux].emissiva  = VERUM;
+    p->conclave                       = conclave;
     p->conclavis_matrices  = (StereometriaMatrix*)
         piscina_allocare_ordinatum(p->piscina, conclave->nodorum
         * magnitudo(StereometriaMatrix), VIII);

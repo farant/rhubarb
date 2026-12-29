@@ -431,10 +431,10 @@ nomen structura {
                    b32  vestita;    /* rupes vestitae in terreno */
                    /* fila operaria molibus rupium: -1 = quot nuclei
                     * minus unus; 0 = nulla (moles in quadro ipso) */
-                   s64  operarii;
-                   s64  iter;        /* -iter: unitates per secundam */
-                   s64  acies;       /* -acies: ACIES_* */
-                   s64  acies_vis;   /* -acies-vis: centesimae; -I e
+                   s64 operarii;
+                   s64 iter;        /* -iter: unitates per secundam */
+                   s64 acies;       /* -acies: ACIES_* */
+                   s64 acies_vis;   /* -acies-vis: centesimae; -I e
                                       * tabula communi */
                    s64  umbrae;      /* -umbrae: radius, 0 ordinarius */
     constans character* ficta;      /* -ficta: series aut NIHIL */
@@ -1242,7 +1242,7 @@ _aciei_vim_mutare (
             constitutio_ansa(cursus->constitutio.tabula, "acies.vis",
                 CONSTITUTIO_FRACTUS, &causa));
     }
-    vis = acies_visus_vis_proxima(vis, plus);
+    vis                  = acies_visus_vis_proxima(vis, plus);
     auctor.auctor        = chorda_ex_literis("homo", cursus->piscina);
     auctor.additamentum  = chorda_ex_literis("", cursus->piscina);
     auctor.tempus        = (s64)hora_hybrida_physica();
@@ -2022,7 +2022,7 @@ _gigantis_gradum_ornare (
             Cursus* cursus,
     constans Pugna* pugna)
 {
-    constans Gigas*        g = &cursus->pugna.gigas.gigas;
+           constans Gigas* g = &cursus->pugna.gigas.gigas;
     constans PugnaAthleta* p = &pugna->athletae[ZEPHYRUM];
                       i32  id;
 
@@ -2194,7 +2194,7 @@ _lineam_gigantis_curare (
     constans Gigas* g        = &cursus->pugna.gigas.gigas;
                s32  vita     = ambulator_gigas_vigilat(
                    &cursus->pugna.gigas) ? g->vita : -I;
-               b32  apertus  = vita >= ZEPHYRUM && gigas_apertus(g);
+               b32 apertus  = vita >= ZEPHYRUM && gigas_apertus(g);
 
     si (   vita    == cursus->gigantis_vita
         && apertus == cursus->gigantis_apertus)
@@ -2288,7 +2288,7 @@ _pugnam_locare (
     cursus->vaporum_pugnae = ambulator_pugna_pictura_locare(
         cursus->pugnae_pictura, cursus->pro.index, &a->pugna, &a->prior,
         &cursus->constitutio.pugna, a->pars);
-    si (a->gigas.gigas.adest && cursus->gigantis_id
+    si (   a->gigas.gigas.adest && cursus->gigantis_id
         == a->pugna.creaturae[a->gigas.gigas.index].id)
     {
         gigas_picturam_locare(cursus->gigantis_pictura,

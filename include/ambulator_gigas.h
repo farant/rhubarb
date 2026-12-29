@@ -44,15 +44,15 @@ nomen structura {
 
 /* quae vocans ad quaerendum dat */
 nomen structura {
-              constans PugnaMores* pugnae;
-              constans GigasMores* gigantis;
+                constans PugnaMores* pugnae;
+                constans GigasMores* gigantis;
     constans AmbulatorGigantesMores* gigantes;
-              constans PugnaSolum* solum;
-                   NidiLocusAptus  aptus;
-                           vacuum* contextus;
-                              f32  propior;    /* anulus nascendi */
-                              f32  ulterior;
-                              f32  relictus;   /* ultra: tollitur */
+                constans PugnaSolum* solum;
+                     NidiLocusAptus  aptus;
+                             vacuum* contextus;
+                                f32  propior;    /* anulus nascendi */
+                                f32  ulterior;
+                                f32  relictus;   /* ultra: tollitur */
 } AmbulatorGigantisLocus;
 
 AmbulatorGigantesMores
@@ -83,7 +83,7 @@ vacuum
 ambulator_gigas_quaerere (
                        AmbulatorGigas* g,
                                 Pugna* pugna,
-    constans AmbulatorGigantisLocus* locus);
+      constans AmbulatorGigantisLocus* locus);
 
 /* post pugna_gradi eiusdem gradus */
 vacuum

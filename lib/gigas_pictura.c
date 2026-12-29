@@ -176,7 +176,7 @@ _tingere (
 /* anulus planus radio externo I; @interna 0: discus */
 interior b32
 _circulum_struere (
-    GigasPictura* p,
+          GigasPictura* p,
                  Forma* forma,
                    f32  interna,
                    f32  r,
@@ -342,7 +342,7 @@ _nodum_invenire (
 
 interior b32
 _gigantem_parare (
-        GigasPictura* p,
+              GigasPictura* p,
     constans StatuaFructus* fructus,
     constans StatuaFructus* saxum)
 {
@@ -539,7 +539,7 @@ _aptare (
 /* paulo ante finem, ne in initium involvatur */
 interior f32
 _finis (
-    constans GigasPictura* p,
+          constans GigasPictura* p,
                  GigantisCyclus  cyclus)
 {
     s32 c = p->cycli[cyclus];
@@ -550,7 +550,7 @@ _finis (
 
 interior GigantisCyclus
 _cyclum_eligere (
-    constans GigasPictura* p,
+          constans GigasPictura* p,
                             f32  t,
                             f32  mundi,
                             f32* tempus)
@@ -639,7 +639,7 @@ _cyclum_eligere (
 
 interior vacuum
 _posituram_ponere (
-    GigasPictura* p,
+          GigasPictura* p,
                    s32  cyclus,
                    f32  tempus,
                    f32  mundi)
@@ -670,7 +670,7 @@ _posituram_ponere (
 /* altitudo soli ubi res iacent */
 interior f32
 _solum (
-    constans GigasPictura* p,
+          constans GigasPictura* p,
                             f32  x,
                             f32  z)
 {
@@ -686,7 +686,7 @@ _solum (
 /* locus signatus: margo, et discus qui crescit donec ictus cadat */
 interior vacuum
 _notam_locare (
-    GigasPictura* p,
+          GigasPictura* p,
          StatuaLocatae* index,
                    f32  x,
                    f32  z,
@@ -699,14 +699,15 @@ _notam_locare (
         y + 0.035f, z, 0.0f, radius);
     si (pars > 0.02f)
     {
-        _locare(index, p->nota.statua, p->nota.matrices, x, y + 0.03f, z,
+        _locare(index, p->nota.statua, p->nota.matrices, x, y + 0.03f,
+            z,
             0.0f, radius * 0.86f * (pars > 1.0f ? 1.0f : pars));
     }
 }
 
 interior vacuum
 _saxa_locare (
-    GigasPictura* p,
+          GigasPictura* p,
          StatuaLocatae* index,
                    f32  retro)
 {
@@ -738,7 +739,7 @@ _saxa_locare (
 
 interior vacuum
 _undas_locare (
-    GigasPictura* p,
+          GigasPictura* p,
          StatuaLocatae* index,
                    f32  retro)
 {
@@ -781,7 +782,7 @@ _undas_locare (
 /* saxum inter pugnos dum tollitur */
 interior vacuum
 _saxum_tentum_locare (
-    GigasPictura* p,
+          GigasPictura* p,
          StatuaLocatae* index,
                    f32  x,
                    f32  y,

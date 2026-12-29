@@ -40,8 +40,8 @@ ambulator_gigantes_mores_ordinarii (vacuum)
 {
     AmbulatorGigantesMores m;
 
-    m.pars  = 0.35f;
-    m.mora  = 30.0f;
+    m.pars = 0.35f;
+    m.mora = 30.0f;
     redde m;
 }
 
@@ -73,12 +73,12 @@ ambulator_gigantis_locus_aptus (
                        f32  x,
                        f32  z)
 {
-    i32 plani   = ZEPHYRUM;
-    i32 rupes   = ZEPHYRUM;
+    i32 plani = ZEPHYRUM;
+    i32 rupes = ZEPHYRUM;
     i32 k;
 
     si (   !_siccus(regio, x, z, 0.6f)
-        || terrenum_silva(regio, x, z) >= SILVA_SUMMA
+        || terrenum_silva(regio, x, z)  >= SILVA_SUMMA
         || terrenum_formae_pondus(regio, x, z) > 0.0f
         || terrenum_clivus(regio, x, z) >= CLIVUS_MEDII)
     {
@@ -145,8 +145,8 @@ _ponere (
         f64 angulus  = (f64)k * (f64)PI * 0.25;
         f32 radius   = k == ZEPHYRUM ? 0.0f
             : (k <= VIII ? 1.5f : 3.0f);
-        f32 x        = nidus->x + radius * (f32)sin(angulus);
-        f32 z        = nidus->z + radius * (f32)cos(angulus);
+        f32 x = nidus->x + radius * (f32)sin(angulus);
+        f32 z = nidus->z + radius * (f32)cos(angulus);
 
         si (!pugna_solum_aptum(q->solum, x, z, CORPORIS_RADIUS, NIHIL))
         {
@@ -192,8 +192,8 @@ ambulator_gigas_quaerere (
         gigas_tollere(&g->gigas, pugna);
     }
     /* mos vivus est: pars minor eosdem locos partim relinquit */
-    g->nidi.mores.pars  = q->gigantes->pars;
-    g->nidi.mores.mora  = q->gigantes->mora * 60.0f;
+    g->nidi.mores.pars = q->gigantes->pars;
+    g->nidi.mores.mora = q->gigantes->mora * 60.0f;
     numerus = nidi_quaerere(&g->nidi, p->x, p->z, q->propior,
         q->ulterior, q->aptus, q->contextus, nidi, II);
     per (k = ZEPHYRUM; k < numerus; k++)
@@ -212,9 +212,10 @@ _praemia_relinquere (
                       Pugna* pugna,
         constans PugnaMores* pugnae)
 {
-    constans PugnaCreatura* c        = &pugna->creaturae[g->gigas.index];
-                       i32  residua  = PRAEMIA;
-                       i32  k;
+    constans PugnaCreatura* c =
+        &pugna->creaturae[g->gigas.index];
+                       i32 residua = PRAEMIA;
+                       i32 k;
 
     per (k = ZEPHYRUM; k < PUGNA_DONA && residua > ZEPHYRUM; k++)
     {

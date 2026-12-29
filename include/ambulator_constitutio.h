@@ -51,14 +51,14 @@ nomen structura {
        CadentiaMores  cadentia;      /* quoque quadro lecti: signum
                                       * mutationis non opus est */
     /* vocans quoque quadro in personam ductam transcribit */
-    MundusLusorMores lusor;
- TormentumLusorMores tormentum;
-          PugnaMores pugna;         /* quoque gradu lecti */
-          GigasMores gigantis;      /* quoque gradu lecti */
+          MundusLusorMores lusor;
+       TormentumLusorMores tormentum;
+                PugnaMores pugna;         /* quoque gradu lecti */
+                GigasMores gigantis;      /* quoque gradu lecti */
     AmbulatorGigantesMores gigantes;  /* ubi et quam crebro */
-     AciesVisusMores acies;         /* quoque quadro lecti */
-                 b32 aura_mutata;   /* applicatione ultima */
-                 b32 oves_mutatae;
+           AciesVisusMores acies;         /* quoque quadro lecti */
+                       b32 aura_mutata;   /* applicatione ultima */
+                       b32 oves_mutatae;
 } AmbulatorConstitutio;
 
 /* @vitia: Xar de chorda (piscina vocantis), causae legibiles.

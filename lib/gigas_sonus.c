@@ -110,8 +110,8 @@ gigas_sonum_gradui (
 
     per (k = ZEPHYRUM; k < gigas->eventuum; k++)
     {
-        constans GigasEventus* e     = &gigas->eventus[k];
-                          f32  prope = _propinquitas(e, x, z, auditus);
+        constans GigasEventus* e      = &gigas->eventus[k];
+                          f32  prope  = _propinquitas(e, x, z, auditus);
 
         si ((sonuerunt & ((i32)I << (i32)e->genus)) || prope <= 0.0f)
         {

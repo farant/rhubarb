@@ -127,8 +127,8 @@ _personam_ponere (
     constans PugnaCreatura* c = &l->a.pugna.creaturae[
         l->a.gigas.gigas.index];
 
-    l->lusor.corpus.x  = c->x + (c->x > 0.0f ? -distantia : distantia);
-    l->lusor.corpus.z  = c->z;
+    l->lusor.corpus.x = c->x + (c->x > 0.0f ? -distantia : distantia);
+    l->lusor.corpus.z = c->z;
 }
 
 interior vacuum
@@ -173,7 +173,7 @@ _sectio_somnus (
 {
             Ludus  l;
             Gigas* g = &l.a.gigas.gigas;
-    PugnaAthleta*  p = &l.a.pugna.athletae[ZEPHYRUM];
+     PugnaAthleta* p = &l.a.pugna.athletae[ZEPHYRUM];
               i32  k;
 
     CREDO_GRADUS("unus iacet, nec limax numeratur nec certamen est");
@@ -234,8 +234,8 @@ _sectio_finis (
     _incipere(&l, contextus->piscina);
     _quadra(&l, I);
     CREDO_VERUM(g->adest);
-    cella_x  = l.a.gigas.cella_x;
-    cella_z  = l.a.gigas.cella_z;
+    cella_x = l.a.gigas.cella_x;
+    cella_z = l.a.gigas.cella_z;
     _personam_ponere(&l, 9.0f);
     _quadra(&l, CCC);
     l.q.licet = FALSUM;
@@ -295,7 +295,7 @@ _sectio_pictura (
              GigasPictura* p;
             StatuaLocatae* index = statua_locatae_creare(
                 contextus->piscina, 720);
-    StatuaLocatarumNumeri  numeri;
+    StatuaLocatarumNumeri numeri;
 
     memset(&nullus, ZEPHYRUM, magnitudo(nullus));
     p = gigas_pictura_creare(contextus->piscina, &nullus, &nullus);

@@ -110,7 +110,7 @@ interior b32
 _fuga_brevis (
     constans AmbulatorPugna* a)
 {
-    constans PugnaAthleta*  p = &a->pugna.athletae[ZEPHYRUM];
+     constans PugnaAthleta* p = &a->pugna.athletae[ZEPHYRUM];
     constans PugnaCreatura* c = &a->pugna.creaturae[
         a->gigas.gigas.index];
 
