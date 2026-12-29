@@ -1436,12 +1436,14 @@ _elasticam_agere (
         constans PugnaEventus* e = &pugna->eventus[k];
 
         si (   e->vis <= 0.0f || (e->genus != PUGNA_EVENTUS_SALIT
-            && e->genus != PUGNA_EVENTUS_DESCENDIT))
+            && e->genus != PUGNA_EVENTUS_DESCENDIT
+            && e->genus != PUGNA_EVENTUS_FUGIT))
         {
             perge;
         }
         p->elastica[e->index] = e->genus == PUGNA_EVENTUS_SALIT
-            ? 0.24f : -0.022f * (e->vis < 20.0f ? e->vis : 20.0f);
+            ? 0.24f : e->genus == PUGNA_EVENTUS_FUGIT ? -0.22f
+            : -0.022f * (e->vis < 20.0f ? e->vis : 20.0f);
         p->elastica_v[e->index] = 0.0f;
     }
 }

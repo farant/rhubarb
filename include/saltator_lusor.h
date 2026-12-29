@@ -49,6 +49,8 @@ nomen structura {
                f32 vectoris_vx;     /* soli mobilis; vocans ponit */
                f32 vectoris_vy;
                f32 despicit;        /* secundae: deorsum tenta, stans */
+               f32 fuga;            /* secundae fugae residuae */
+               f32 fugae_vx;        /* cum signo */
 } SaltatorLusor;
 
 /* lusorem quietum ponere: @x medium, @pes imum. Clavis saltus pro
@@ -58,6 +60,16 @@ saltator_lusor_ponere (
     SaltatorLusor* lusor,
               f32  x,
               f32  pes);
+
+/* FUGA: per @tempus secundas recta it, in aere sine gravitate, deinde
+ * celeritate cursus pergit. Saltus et paries eam abrumpunt. @x: quo
+ * tendit; 0: quo spectat. An liceat vocans iudicat */
+vacuum
+saltator_lusor_fugere (
+    SaltatorLusor* lusor,
+              f32  x,
+              f32  celeritas,
+              f32  tempus);
 
 /* gradus unus @dt secundarum. Vectores iam moti esse debent
  * (collisio_capsam_movere). Redde: VERUM si hoc gradu saluit */

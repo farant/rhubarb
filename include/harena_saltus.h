@@ -49,6 +49,8 @@ nomen structura {
                                          * aut initium */
                 i32 quies[PUGNA_ATHLETAE];   /* gradus sine motu */
                 f32 gyrus[PUGNA_ATHLETAE];   /* -1 .. 1: quo spectat */
+                i32 fugae_aeris[PUGNA_ATHLETAE];     /* ex quo solum
+                                         * reliquit */
                 f32 levatio;            /* secundae iuxta iacentem */
                 i32 finis;              /* gradus post scalam tactam;
                                          * ZEPHYRUM: nondum */
