@@ -452,6 +452,7 @@ ambulator_pugna_pictura_personam_ponere (
     memset(q, ZEPHYRUM, magnitudo(*q));
     piscina_vacare(p->piscina_personae);
     q->gestus = -I;
+    q->mutatus = -1000.0f;    /* nihil miscendum */
     si (!statua)
     {
         redde;

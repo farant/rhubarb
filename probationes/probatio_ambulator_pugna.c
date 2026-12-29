@@ -3,6 +3,9 @@
  * surrectio */
 #include "latina.h"
 #include "ambulator_pugna.h"
+#include "ambulator_pugna_pictura.h"
+#include "filum.h"
+#include "plastica_motus.h"
 #include "credo.h"
 #include "piscina.h"
 #include <math.h>
@@ -302,10 +305,76 @@ _sectio_vita (
     CREDO_FALSUM(l.lusor.corpus.fertur);
 }
 
+interior vacuum
+_sectio_pictura (
+    CredoContextus* contextus)
+{
+                    Ludus  l;
+                 PugnaMores* m = &l.mores;
+                   chorda  textus = filum_legere_totum(
+                       "plastica/figurae/limax.stml", contextus->piscina);
+    AmbulatorPugnaPictura* p = ambulator_pugna_pictura_creare(
+        contextus->piscina, textus);
+            StatuaLocatae* index = statua_locatae_creare(
+                contextus->piscina, AMBULATOR_PUGNAE_LOCATAE);
+    PlasticaFiguraFructus  f;
+             StatuaLocata  locata;
+       StereometriaMatrix* matrices;
+     StatuaLocatarumNumeri  numeri;
+                      i32  k;
+
+    CREDO_GRADUS("quaeque limax una locata; pulvis in vaporibus");
+    _incipere(&l, contextus->piscina, _nusquam);
+    CREDO_NON_NIHIL(p);
+    CREDO_NON_NIHIL(index);
+    si (!p || !index)
+    {
+        redde;
+    }
+    (vacuum)_limacem_ponere(&l, 6.0f, 0.0f);
+    (vacuum)_limacem_ponere(&l, -6.0f, 0.0f);
+    CREDO_AEQUALIS_I32(ambulator_pugna_pictura_locare(p, index,
+        &l.a.pugna, &l.a.prior, m, 0.5f), ZEPHYRUM);
+    statua_locatae_numeri(index, &numeri);
+    CREDO_AEQUALIS_I32(numeri.numerus, II);
+
+    CREDO_GRADUS("persona sine cyclis pugnae: corpus totum vertitur");
+    f = plastica_figura_legere(textus, ZEPHYRUM, contextus->piscina);
+    CREDO_VERUM(f.successus);
+    ambulator_pugna_pictura_personam_ponere(p, f.statua, NIHIL,
+        ZEPHYRUM);
+    matrices = (StereometriaMatrix*)piscina_allocare(contextus->piscina,
+        (memoriae_index)f.statua->nodorum
+            * magnitudo(StereometriaMatrix));
+    statua_positura(f.statua, ZEPHYRUM, 0.0f, matrices);
+    memset(&locata, ZEPHYRUM, magnitudo(locata));
+    locata.statua    = f.statua;
+    locata.matrices  = matrices;
+    locata.locatio   = stereometria_ex_trs(
+        stereometria_vector(0.0f, 0.0f, 0.0f),
+        stereometria_quaternio_identitas(),
+        stereometria_vector(1.0f, 1.0f, 1.0f));
+    CREDO_VERUM(ambulator_pugna_pictura_personam(p, &l.a.pugna,
+        &l.a.prior, m, 0.0f, &locata));
+    CREDO_VERUM(locata.matrices == matrices);
+    ambulator_pugna_ferire(&l.a);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        _quadra(&l, I);
+    }
+    CREDO_VERUM(l.a.pugna.athletae[ZEPHYRUM].actus == PUGNA_FERIT);
+    CREDO_VERUM(ambulator_pugna_pictura_personam(p, &l.a.pugna,
+        &l.a.prior, m, 0.0f, &locata));
+    CREDO_VERUM(locata.matrices != matrices);
+    CREDO_VERUM(locata.locatio.e[ZEPHYRUM] < 0.9999f);
+    ambulator_pugna_pictura_destruere(p);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "nidos", _sectio_nidi, NIHIL, NIHIL, NIHIL, NIHIL },
     { "corpus", _sectio_corpus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vitam", _sectio_vita, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "picturam", _sectio_pictura, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
