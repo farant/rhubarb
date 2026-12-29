@@ -5343,6 +5343,8 @@ _scaenam_implere (
     }
     si (_in_terra(cursus))
     {
+        ambulator_corvi_oculum_ponere(&cursus->corvi,
+            scaena->oculus.locus);
         ambulator_corvi_locare(&cursus->corvi,
             &cursus->constitutio.corvi, scaena->oculus.locus, l);
     }

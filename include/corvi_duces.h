@@ -43,7 +43,8 @@ corvi_duces_evocare (
        constans CorviLocus* meta);
 
 /* @sola: y soli sub quaque ave (et paulo ante eam). @persona_y:
- * solum personae. VERUM: adhuc volant */
+ * solum personae. @oculus: quem vitant et a quo ultra personam
+ * transeunt; NIHIL: nullus. VERUM: adhuc volant */
 b32
 corvi_duces_gradi (
              CorviDuces* d,
@@ -52,6 +53,7 @@ corvi_duces_gradi (
            constans f32* sola,
                     f32  persona_x,
                     f32  persona_y,
-                    f32  persona_z);
+                    f32  persona_z,
+    constans CorviLocus* oculus);
 
 #endif /* CORVI_DUCES_H */
