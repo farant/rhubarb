@@ -983,6 +983,17 @@ _sectio_gigas (
     _gradus(&l, _quies(), CC);
     CREDO_VERUM(l.h.gigas.adest);
     CREDO_AEQUALIS_S32((s32)l.h.gigas.actus, (s32)GIGAS_DORMIT);
+    /* fines undarum: tota aula, ubicumque in hypogeo est, nec ultra */
+    per (k = ZEPHYRUM; (s32)k < l.h.solum.cubiculorum; k++)
+    {
+        f32 m_x;
+        f32 m_z;
+
+        harena_hypogeum_medium(&l.h, (s32)k, &m_x, &m_z);
+        CREDO_AEQUALIS_I32((i32)gigas_intra_fines(&l.h.gigas, m_x, m_z),
+            (i32)((s32)k == l.h.solum.arena
+            || (s32)k == l.h.solum.trochlea));
+    }
     CREDO_AEQUALIS_S32(harena_hypogeum_cubiculum(&l.h,
         l.p.creaturae[l.h.gigas.index].x,
         l.p.creaturae[l.h.gigas.index].z, 0.0f), l.h.solum.arena);

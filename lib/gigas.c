@@ -430,6 +430,7 @@ _undas_curare (
                                   - u->radius;
 
             si (   u->laesit[j] || l > UNDAE_LATITUDO
+                || !gigas_intra_fines(g, a->x, a->z)
                 || l < -UNDAE_LATITUDO || !_eodem_plano(a, u->y)
                 || a->y - a->solum >= m->undae_altitudo)
             {
@@ -1144,6 +1145,31 @@ gigas_ponere (
 }
 
 vacuum
+gigas_fines_ponere (
+    Gigas* g,
+      f32  minimum_x,
+      f32  maximum_x,
+      f32  minimum_z,
+      f32  maximum_z)
+{
+    g->finitus    = VERUM;
+    g->minimum_x  = minimum_x;
+    g->maximum_x  = maximum_x;
+    g->minimum_z  = minimum_z;
+    g->maximum_z  = maximum_z;
+}
+
+b32
+gigas_intra_fines (
+    constans Gigas* g,
+               f32  x,
+               f32  z)
+{
+    redde !g->finitus || (x >= g->minimum_x && x <= g->maximum_x
+        && z >= g->minimum_z && z <= g->maximum_z);
+}
+
+vacuum
 gigas_tollere (
     Gigas* g,
     Pugna* pugna)
@@ -1184,6 +1210,8 @@ gigas_incipere (
     /* series vacua est: locus semper datur */
     (vacuum)gigas_ponere(g, pugna, pugnae, mores, SEDES * GIGAS_SEDES_X,
         SEDES * GIGAS_SEDES_Z, -r * GIGAS_SEDES_X, -r * GIGAS_SEDES_Z);
+    gigas_fines_ponere(g, -GIGAS_LATITUDO * 0.5f, GIGAS_LATITUDO * 0.5f,
+        -GIGAS_PROFUNDITAS * 0.5f, GIGAS_PROFUNDITAS * 0.5f);
 }
 
 vacuum
