@@ -333,7 +333,6 @@ _sectio_inspicitur (
     CREDO_VERUM(memcmp(&data, &lecta, magnitudo(data)) == ZEPHYRUM);
 }
 
-/* linea artium cruda in plagula, sine possessionibus lecta aut scripta */
 /* linea artium cruda in plagula, sine possessionibus lecta aut
  * scripta */
 interior vacuum
@@ -434,10 +433,11 @@ _plagulam_quartam_condere (
           "1000000", NIHIL, NIHIL, "-", NIHIL, I, VERUM }
     };
 #undef TEXTUS_CRUDUS
-    hic_manens constans character* constans LINEAE[] = {
+    hic_manens constans character* constans ARTIUM =
         "artes 2 1 3 5 16 0 16 1 2 0 0 0 0 0"
-        " 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0",
-        "", "fox", "1 7 4096 100 -200 90"
+        " 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0";
+    hic_manens constans character* constans LINEAE[] = {
+        NIHIL, "", "fox", "1 7 4096 100 -200 90"
     };
       LudusServatusForma  forma;
     LudusServatusNotitia  notitia;
@@ -463,8 +463,8 @@ _plagulam_quartam_condere (
     per (k = ZEPHYRUM; k < IV; k++)
     {
         constitutio_grex_ponere(grex, VALORES[k].titulus,
-            constitutio_valor_crudus(chorda_ex_literis(LINEAE[k],
-                c->piscina)));
+            constitutio_valor_crudus(chorda_ex_literis(k ? LINEAE[k]
+                : ARTIUM, c->piscina)));
     }
     constitutio_grex_ponere(grex, "possessiones.gradus",
         constitutio_valor_numerus(IV));

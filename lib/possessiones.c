@@ -287,10 +287,10 @@ _legere (
     _textum_ponere(p->titulus, POSSESSIONES_TITULUS_MENSURA,
         (constans character*)t.datum, t.mensura);
     _locum_legere(&p->locus, _textus(s, LOCI_TITULUS));
-    artes  = _textus(s, ARTES_TITULUS);
-    arcus  = _textus(s, ARCUS_TITULUS);
-    ictus  = _textus(s, ICTUS_TITULUS);
-    s->gradus = _numerus(s, GRADUS_TITULUS);
+    artes      = _textus(s, ARTES_TITULUS);
+    arcus      = _textus(s, ARCUS_TITULUS);
+    ictus      = _textus(s, ICTUS_TITULUS);
+    s->gradus  = _numerus(s, GRADUS_TITULUS);
     si (!_artes_legere(&p->artes, artes, artes_legere))
     {
         s->artes_ignotae = chorda_transcribere(artes, piscina);
