@@ -40,7 +40,7 @@ harena_scaena_incipere (
     capacitas.tactus     = M;
     leges.gravitas       = stereometria_vector(0.0f, -GRAVITAS, 0.0f);
     leges.limes_cadendi  = -fauces_mores_ordinarii().profunditas;
-    s->mundus = corpora_creare(piscina, &capacitas, &leges);
+    s->mundus            = corpora_creare(piscina, &capacitas, &leges);
     redde s->mundus && corpora_solum_ponere(s->mundus, &solum);
 }
 
@@ -181,8 +181,8 @@ harena_scaena_agere (
 
     (vacuum)fauces_petere(&s->fauces, s->mundus, PUGNA_DT);
     corpora_gradi(s->mundus, NIHIL);
-    d->nummi    = ZEPHYRUM;
-    d->maxima   = 0.0f;
+    d->nummi   = ZEPHYRUM;
+    d->maxima  = 0.0f;
     d->numerus  = fauces_devorare(&s->fauces, s->mundus, s->cibi,
         s->numerus, d->indices);
     per (k = ZEPHYRUM; k < d->numerus; k++)
@@ -248,7 +248,7 @@ _cadentem_sequi (
                    i32  k)
 {
      PugnaCreatura* c = &p->creaturae[s->creaturae[k]];
-    CorporaSitus situs;
+      CorporaSitus  situs;
 
     si (!corpora_vivit(s->mundus, s->corpora[k]))
     {
@@ -282,8 +282,8 @@ _fugere (
     {
         redde;
     }
-    x  = c->x + x / d * 3.0f;
-    z  = c->z + z / d * 3.0f;
+    x = c->x + x / d * 3.0f;
+    z = c->z + z / d * 3.0f;
     /* contra murum: secundum eum fugit */
     si (x < cella[ZEPHYRUM] + A_MURO || x > cella[I] - A_MURO)
     {
@@ -307,7 +307,7 @@ vacuum
 harena_scaena_creaturas_curare (
        HarenaVoragoScaena* s,
                     Pugna* p,
-    constans f32           cellae[][IV],
+             constans f32  cellae[][IV],
                       i32  n)
 {
     i32 k;
@@ -375,12 +375,12 @@ harena_scaena_capsas_ponere (
         {
             perge;
         }
-        lata  = harena_res_latitudo(genus) * 1.5f;
-        alta  = genus == HARENA_RES_PLUTEUS ? 0.5f : lata;
+        lata = harena_res_latitudo(genus) * 1.5f;
+        alta = genus == HARENA_RES_PLUTEUS ? 0.5f : lata;
         si (genus == HARENA_RES_MENSA)
         {
-            lata  = HARENA_MENSAE_LONGA * 2.0f;
-            alta  = HARENA_MENSAE_LATA * 2.0f;
+            lata = HARENA_MENSAE_LONGA * 2.0f;
+            alta = HARENA_MENSAE_LATA * 2.0f;
         }
         (vacuum)pugna_capsam_addere(p, situs.positio.x, situs.positio.z,
             lata, alta);
@@ -444,9 +444,9 @@ harena_scaena_proximam_quaerere (
             {
                 perge;
             }
-            x  = l.x - s->fauces.x;
-            z  = l.z - s->fauces.z;
-            x  = x * x + z * z;
+            x = l.x - s->fauces.x;
+            z = l.z - s->fauces.z;
+            x = x * x + z * z;
             si (x > prior && x < minima)
             {
                 minima   = x;
@@ -483,8 +483,8 @@ harena_scaena_petere (
     l    = (f32)sqrt((f64)(v.x * v.x + v.z * v.z));
     si (l > 1.0f)
     {
-        v.x  /= l;
-        v.z  /= l;
+        v.x /= l;
+        v.z /= l;
     }
     redde v;
 }
@@ -535,8 +535,8 @@ harena_scaena_pugnam_parare (
     {
         PugnaAthleta* a = &p->athletae[k];
 
-        a->vita  = a->vita < I ? I : a->vita;
-        a->vita  = a->vita > mores->vita ? mores->vita : a->vita;
+        a->vita = a->vita < I ? I : a->vita;
+        a->vita = a->vita > mores->vita ? mores->vita : a->vita;
         harena_athletam_celare(a);
     }
 }
@@ -559,7 +559,7 @@ _miscere (
 
 i32
 harena_scaena_miscere (
-                         i32  summa,
+                            i32  summa,
     constans HarenaVoragoScaena* s)
 {
     f32 numeri[IV];
@@ -569,7 +569,7 @@ harena_scaena_miscere (
     numeri[I]         = s->fauces.z;
     numeri[II]        = s->fauces.radius;
     numeri[III]       = s->fauces.volumen;
-    summa  = _miscere(summa, numeri, (i32)magnitudo(numeri));
-    summa  = _miscere(summa, &digestum, IV);
+    summa             = _miscere(summa, numeri, (i32)magnitudo(numeri));
+    summa             = _miscere(summa, &digestum, IV);
     redde _miscere(summa, &s->reliquae, IV);
 }

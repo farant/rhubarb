@@ -25,7 +25,7 @@
 #define CELERITAS_MINIMA 0.72f
 #define CELERITAS_SUMMA  1.35f
 #define ACCELERATIO      14.0f          /* per secundam, deorsum */
-#define TARDATIO         6.0f           /* post clivum aut descensum */
+#define RETARDATIO       6.0f           /* post clivum aut descensum */
 
 /* corpus cum lusore */
 #define CORPORIS_DIMIDIUM 0.7f
@@ -182,7 +182,7 @@ _velocitas_proxima (
         velocitas += ACCELERATIO * PUGNA_DT;
         redde velocitas > petita ? petita : velocitas;
     }
-    velocitas -= TARDATIO * PUGNA_DT;
+    velocitas -= RETARDATIO * PUGNA_DT;
     redde velocitas < petita ? petita : velocitas;
 }
 

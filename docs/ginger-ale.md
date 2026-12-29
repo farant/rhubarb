@@ -209,6 +209,14 @@ A character in a level.
 | `tormentum_lusor` | Aiming, high camera and buttons for the player's character. | `tormentum_lusor_curare(&i, &l, dt)` |
 | `tormentum_lusor_constitutio` | Its settings in the settings table. | `tormentum_lusor_constitutio_instituere(tabula, &i.mores, &causa)` |
 
+### `unda`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `unda_lusor` | Surfing on a wave of earth: twice running speed over any ground, up cliffs and across water. Works in any game built on `mundus_lusor`. | `unda_lusor_incipere(&u, &l)`, `unda_lusor_curare(&u, &l, dt)` |
+| `unda_lusor_constitutio` | Its settings (`unda.*`) in the settings table. | `unda_lusor_constitutio_instituere(tabula, &mores, &causa)` |
+| `unda_pictura` | The wave itself: slabs of earth, sand, rock, snow or water that burst up along the path, and the crest left at the end. | `unda_picturam_gradui(p, &u, genus, dt)` |
+
 ### `orbis`
 
 | Module | What it is for | Start with |
@@ -317,15 +325,6 @@ game that uses `pugna` can have it.
 | `praeda` | Beaten creatures scatter coins, which fly to a player who comes near. | after `pugna_gradi`: `praeda_gradi(&praeda, &mores, &pugna, PUGNA_DT)` |
 | `asseclae` | Pets that follow the players and attack awake enemies. | `asseclae_gradi(&a, &mores, numerus, &pugna, &pugna_mores, PUGNA_DT)` |
 
-### `artes`
-
-The skill tree of the thrown acorn. It is one plain struct without pointers,
-so a game can keep it beside the purse and carry it from place to place.
-
-| Module | What it is for | Start with |
-|---|---|---|
-| `artes` | Points to spend, seven branches of three skills, free respec, eight saved builds with names, a notebook of synergies, and all of it as one line of text. | `artes_incipere(&a)`, `artes_mutare(&a, player, IACTUS_FRIGIDA)`, then `iactus.modi[player] = a.nodi[player]` |
-| `artes_tabella` | The screen for it: three pages drawn into a 320 x 180 pixel table, worked with four directions and three buttons. | `artes_tabella_agere(&t, &a, ARTES_ACTIO_ELIGERE)`, `artes_tabella_pingere(&t, &a, pixels, piscina)` |
 ### `pedisequi`
 
 | Module | What it is for | Start with |
@@ -344,6 +343,16 @@ so a game can keep it beside the purse and carry it from place to place.
 |---|---|---|
 | `gigas_pictura` | Draws the golem, its boulders, ground warnings and waves anywhere; the caller adds dust. | `gigas_picturam_locare(gp, index, pars, mundi)` |
 | `gigas_sonus` | The golem's sounds through the caller's ambient sound, quieter with distance. | `gigas_sonum_gradui(&s, &ambiens, &gigas, x, z, 45.0f)` |
+
+### `artes`
+
+The skill tree of the thrown acorn. It is one plain struct without pointers,
+so a game can keep it beside the purse and carry it from place to place.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `artes` | Points to spend, seven branches of three skills, free respec, eight saved builds with names, a notebook of synergies, and all of it as one line of text. | `artes_incipere(&a)`, `artes_mutare(&a, player, IACTUS_FRIGIDA)`, then `iactus.modi[player] = a.nodi[player]` |
+| `artes_tabella` | The screen for it: three pages drawn into a 320 x 180 pixel table, worked with four directions and three buttons. | `artes_tabella_agere(&t, &a, ARTES_ACTIO_ELIGERE)`, `artes_tabella_pingere(&t, &a, pixels, piscina)` |
 
 ### `iactus`
 
@@ -368,6 +377,13 @@ new modifier needs no new code. `missilia` makes the thrown things fly.
 |---|---|---|
 | `antrum` | Cave entrances in the cliffs of a generated world, from the seed: flat dry ground in front, a steep wall behind. | `antra_curare(&antra, &regio, x, z)` each frame, then `antra_proximum(&antra, x, z)` |
 | `antrum_statua` | The stone gate itself, with torches, and simple boxes that stop the walker. | `antrum_statuas_struere(&s, piscina, k)`, placed with `antrum_locatio(&os)` |
+
+### `mercator_pictura`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `forma_locanda` | A model with its standing pose, height and foot point, ready to be placed anywhere. | `forma_locanda_facere(piscina, statua, &forma)`, then `forma_locanda_addere(index, &forma, x, y, z, angulus)` |
+| `mercator_pictura` | The merchant badger, the campfire and the crate, for any game: he greets, looks at the player and nods. | `mercator_picturam_struere(&p, piscina)`, then `mercator_actum_gradui` and `mercator_locare` |
 
 ### `nidi`
 
@@ -575,6 +591,12 @@ Ruined castles.
 | `muri_aureum` | Reads the reference walls that the tests compare with. | `muri_aureum_legere(piscina, via, &aureum)` |
 | `genitor_turris` | A generator for a single ruined tower. | `genitor_turris()` |
 
+### `castra`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `castra` | Where travelling merchants camp in a generated world, from the seed: under a castle, in front of a cave, on a lake shore, now and then in a meadow. Rules only. | `castra_indicem_curare(&index, &regio, x, z)` each frame, then `castra_proxima(&index, x, z)` |
+
 ### `ambulator`
 
 The walker itself.
@@ -584,6 +606,7 @@ The walker itself.
 | `ambulator` | The `$world` pane of the desktop app as a program of its own. | `ambulator_pulsare(&ambulator)` |
 | `ambulator_antra` | The cave entrances near the walking player, ready to draw, and the one the player stands in front of. | `ambulator_antra_propinquum(&a, x, y, z)` |
 | `ambulator_castella` | The castles near the walking player. | `ambulator_castella_situs_parare(&c, &regio, x, z)` |
+| `ambulator_castra` | The merchant camps near the walking player: a tent of its own shape for each, the badger, fire and crate, and boxes that stop the walker. | `ambulator_castra_curare(&a, &regio, x, z)` each frame, then `ambulator_castra_locare(&a, index)` |
 | `ambulator_hypogeum` | The whole dungeon game inside the walker: give it keys and time, draw it instead of the world, until it says the player is outside again. | `ambulator_hypogeum_intrare(h, os->semen, player)` |
 | `ambulator_constitutio` | The walker's settings table, with its plugins and edits. | `ambulator_constitutionem_creare(&a, &optiones, piscina, &vitia)` |
 | `ambulator_silva` | The walker's own list of tree species: sizes, seasons, where each one grows. | `ambulator_regio(semen, plaga)` |
@@ -592,6 +615,7 @@ The walker itself.
 | `ambulator_officina` | The generator workshop in the walker: panel, projects, favourites. | `ambulator_officina_curare(&o)` |
 | `ambulator_gigas` | The rare mossy golem of the walker: which lonely rocky places have one, when it wakes and when it gives up. | `ambulator_gigas_quaerere(&g, &pugna, &locus)` |
 | `ambulator_pugna` | Slimes and combat in the walker: who moves the character when, slime homes, hearts, getting up again. | `ambulator_pugna_curare(&a, &lusor, &quadrum)` |
+| `ambulator_unda` | Earth surfing in the walker: ground kind, dust, sounds, slimes thrown aside. | `ambulator_undam_curare(&a, &lusor, &q)` |
 | `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
 | `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
 | `genitor_index` | The menu of projects in that workshop. | `genitor_index_addere(&index, textus)` |

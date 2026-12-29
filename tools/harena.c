@@ -43,7 +43,8 @@
  * statim a tali solo incipit (cum -solum N: profunditate N).
  * -carrus: item, sed in carro fossorio (lib/harena_carrus.c).
  * -vorago: item, sed lusor foramen est quod mensam, deinde cameram
- * et aulam gigantis devorat (lib/harena_vorago.c; numerus harena.vorago.per).
+ * et aulam gigantis devorat (lib/harena_vorago.c; numerus
+ * harena.vorago.per).
  *
  * -gigas: hostis unus ingens in conclavi suo (lib/gigas.c, pictura in
  * harena_gigas_pictura): saxa vita, undas transsili, fessum feri.
@@ -73,8 +74,8 @@
 #include "delineare_mandata.h"
 #include "filum.h"
 #include "harena_acta.h"
-#include "harena_artes.h"
 #include "harena_apparatus.h"
+#include "harena_artes.h"
 #include "harena_conclave.h"
 #include "harena_fenestra.h"
 #include "gigas.h"
@@ -1769,19 +1770,19 @@ _iussa_actorum (
             cursus->saltus_primus  = profunditas;
             perge;
         }
+        si (   cursus->in_hypogeo && sscanf(linea, "vorago %d",
+            &profunditas) == I)
+        {
+            cursus->ab_voragine    = VERUM;
+            cursus->saltus_primus  = profunditas;
+            perge;
+        }
         si (   sscanf(linea, "artes %u %u", &semen, &nodi) == II
             && semen < ARTES_LUSORES)
         {
             /* puncta tum habita in actis non stant */
             cursus->artes.puncta = (s32)ARTES_PUNCTA_SUMMA;
             (vacuum)artes_ponere(&cursus->artes, semen, nodi);
-            perge;
-        }
-        si (   cursus->in_hypogeo && sscanf(linea, "vorago %d",
-            &profunditas) == I)
-        {
-            cursus->ab_voragine    = VERUM;
-            cursus->saltus_primus  = profunditas;
             perge;
         }
         si (sscanf(linea, "semen %u", &semen) == I)
