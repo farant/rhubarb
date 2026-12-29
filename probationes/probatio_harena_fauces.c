@@ -695,7 +695,8 @@ _in_proprium (
                  i64  semen;
                  i32  k;
                  b32  patet = FALSUM;
-           character  vestigium[LXIV];
+    /* credo indicem gradus servat, non textum: buffer manere debet */
+    hic_manens character vestigium[LXIV];
 
     sprintf(vestigium, "locus %u ex solo %d", (i32)locus, profunditas);
     CREDO_GRADUS(vestigium);

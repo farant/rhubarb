@@ -51,3 +51,12 @@
   (EVENTUS_ACTIO_ITERATA) now only means "held", for every action.
 - A press during a pause, the character table or the skill panel is
   thrown away, for both players.
+
+## 2026-12-29 - two faults only the memory check sees
+
+- `_sequi` took `&p->creaturae[k]` before asking whether the place was in
+  use. Places from PUGNA_CREATURAE on belong to barrels, so the address
+  lay past the array (never read: those places are empty or barrels).
+  The address is now taken after the check.
+- The suite gave `CREDO_GRADUS` a buffer on the stack; credo keeps the
+  pointer, not the text. The buffer is static now.

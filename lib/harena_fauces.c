@@ -559,8 +559,7 @@ _sequi (
     per (k = ZEPHYRUM; k < HARENA_FAUCES_CADENTES; k++)
     {
         HarenaFaucesCadens* cadens  = &f->cadentes[k];
-             PugnaCreatura* c       = cadens->dolium ? NIHIL
-                 : &p->creaturae[k];
+             PugnaCreatura* c;
               CorporaSitus situs;
                        f32 x;
                        f32 z;
@@ -570,6 +569,8 @@ _sequi (
         {
             perge;
         }
+        /* dolia post creaturas sedent: index creaturis solis valet */
+        c = cadens->dolium ? NIHIL : &p->creaturae[k];
         si (   c && (!c->adest || c->id != cadens->id
             || c->motus == PUGNA_MORITUR
             || c->motus == PUGNA_PARTITUR))
