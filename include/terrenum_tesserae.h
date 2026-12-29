@@ -75,6 +75,9 @@ nomen structura {
     i32 soli_pendentes;      /* tesserae in ordine operum, nondum
                               * vivae */
     i32 graminis_pendentes;  /* gramina in ordine operum */
+    i32 arbores_omissae;     /* ab initio: ut saxa_omissa */
+    i32 arborum;     /* tesserarum vivarum, nunc: quot pingendae */
+    i32 saxorum;     /* idem */
 } TerrenumTesseraeNumeri;
 
 /*
