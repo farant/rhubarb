@@ -448,7 +448,6 @@
 /* in domo hominis: aedificia omnia idem servatum legunt */
 #define POSSESSIONUM_VIA \
     ".rhubarb/servata/ambulator/possessiones.volumen"
-#define POSSESSIONUM_VIA_VETUS  "build/ambulator/possessiones.volumen"
 #define ADDITAMENTA_MAXIMA      VIII
 /* -inclinatio non data */
 #define INCLINATIO_NULLA        (-C)
@@ -7357,7 +7356,13 @@ _possessionum_via (
     constans Optiones* optiones,
             character  via[M])
 {
+    /* servata ante domum: primum quod adest semel transfertur */
+    hic_manens constans character* constans VETERA[] = {
+        "build/ambulator/possessiones-plenae.volumen",
+        "build/ambulator/possessiones.volumen"
+    };
     constans character* domus;
+                   i32  k;
 
     si (   optiones->occulta_latitudo > ZEPHYRUM || optiones->ficta
         || optiones->secundae > ZEPHYRUM
@@ -7375,11 +7380,17 @@ _possessionum_via (
         redde FALSUM;
     }
     sprintf(via, "%.800s/%s", domus, POSSESSIONUM_VIA);
-    si (possessiones_transferre(POSSESSIONUM_VIA_VETUS, via,
-        cursus->piscina, (s64)hora_hybrida_physica()))
+    per (k = ZEPHYRUM; k < (i32)(magnitudo(VETERA)
+        / magnitudo(VETERA[ZEPHYRUM])); k++)
     {
+        /* translato uno cetera nihil agunt: 'via' iam est */
+        si (!possessiones_transferre(VETERA[k], via, cursus->piscina,
+            (s64)hora_hybrida_physica()))
+        {
+            perge;
+        }
         fprintf(stderr, "ambulator: %s in %s translatum\n",
-            POSSESSIONUM_VIA_VETUS, via);
+            VETERA[k], via);
     }
     redde VERUM;
 }

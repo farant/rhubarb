@@ -109,7 +109,7 @@ _quadra (
 
 /* comes a persona remotissimus */
 interior f32
-_remotissimus (
+_distantia_maxima (
     constans Ludus* l)
 {
     constans Asseclae* a    = &l->a.asseclae.asseclae;
@@ -142,7 +142,7 @@ _sectio_sequuntur (
     CREDO_AEQUALIS_I32(l.a.asseclae.asseclae.numerus, COMITUM);
     CREDO_VERUM(l.a.asseclae.asseclae.comites[I].forma
         == ASSECLA_SPINA);
-    CREDO_VERUM(_remotissimus(&l) < 6.0f);
+    CREDO_VERUM(_distantia_maxima(&l) < 6.0f);
 
     CREDO_GRADUS("currentem sequuntur, etiam calceis celerem");
     memset(&auctus, ZEPHYRUM, magnitudo(auctus));
@@ -155,9 +155,9 @@ _sectio_sequuntur (
     per (k = ZEPHYRUM; k < CCXL; k++)
     {
         _quadra(&l, I, VERUM);
-        si (k > LX && _remotissimus(&l) > pessimum)
+        si (k > LX && _distantia_maxima(&l) > pessimum)
         {
-            pessimum = _remotissimus(&l);
+            pessimum = _distantia_maxima(&l);
         }
     }
     CREDO_VERUM(l.lusor.corpus.celeritas > 14.0f);
@@ -210,7 +210,7 @@ _sectio_ripa (
     l.lusor.corpus.x  = -70.0f;
     l.lusor.corpus.z  = -70.0f;
     _quadra(&l, II, FALSUM);
-    CREDO_VERUM(_remotissimus(&l) < 6.0f);
+    CREDO_VERUM(_distantia_maxima(&l) < 6.0f);
 }
 
 interior vacuum
