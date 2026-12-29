@@ -1,0 +1,11 @@
+<interrogationes unitas="vorago_sagitta">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the player find the last things in the meadow?
+    <responsum symbolum="vorago_sagittam_quaerere VoragoMores">When no more than VoragoMores.sagittae_reliquae things
+      are left and none of them is on the screen, an arrow at the edge
+      points along the straight way from the hole to the nearest one.
+      Set the number to 0 for no arrow.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -383,6 +383,12 @@ nomen structura {
      * omittuntur. Series vocantis usque ad picturam vivat */
     constans StatuaVapor* vapores;
                      i32  vaporum;
+    /* PUTEUS: foramen rotundum in solo (centrum x, centrum z,
+     * radius; mundus). Materiae PERFORABILES
+     * (StatuaMateria.perforabilis) intra circulum neque pinguntur
+     * neque umbram iaciunt; parietes putei statua ordinaria sunt.
+     * Radius ZEPHYRUS (ordinarius): nullus, pictura eadem */
+    f32 puteus[III];
 } StatuaPictrixLux;
 
 #define STATUA_PICTRIX_VAPORES_MAXIMI      2048

@@ -1,0 +1,34 @@
+<interrogationes unitas="fauces">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a hole that swallows creatures into my own game?
+    <responsum symbolum="fauces_incipere fauces_devorare">Give your
+      corpora world the ground from fauces_solum, list what can be
+      swallowed as FaucesCibus, and make the calls under USUS in
+      fauces.h each step. fauces_devorare tells you what fell in.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can the hole be opened and closed during play?
+    <responsum symbolum="fauces_aperire fauces_claudere">Yes, also with
+      things resting on it. While something is falling through, closing
+      waits up to two seconds. A closed hole touches nothing and may be
+      moved anywhere at once.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a character with its own controller fall into the hole?
+    <responsum symbolum="fauces_solum_deest fauces_personam_tradere">Ask
+      fauces_solum_deest with its feet each step. When it says yes, stop
+      the controller and call fauces_personam_tradere: a capsule with the
+      same place and speed falls in its stead.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a wall fall into the hole?
+    <responsum symbolum="FaucesCibus CORPORA_FIXUM">No. Bodies of kind
+      CORPORA_FIXUM never move, and nothing outside your FaucesCibus
+      list is ever swallowed.</responsum>
+  </interrogatio>
+
+</interrogationes>

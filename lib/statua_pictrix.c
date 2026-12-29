@@ -1462,7 +1462,8 @@ _pictionem_componere (
         propria->tempestas[1]  = (materia->nivalis ? 1.0f : 0.0f)
             + (materia->viridis ? 2.0f : 0.0f)
             + (materia->longinqua ? 4.0f : 0.0f)
-            + (materia->horizontis ? 8.0f : 0.0f);
+            + (materia->horizontis ? 8.0f : 0.0f)
+            + (materia->perforabilis ? 16.0f : 0.0f);
         propria->tempestas[2]  = materia->ventosa;
         propria->tempestas[3]  = materia->tremula;
         propria->varia[3]      = materia->metallum;
@@ -1993,10 +1994,23 @@ statua_pictrix_lux_ordinaria (vacuum)
         { ZEPHYRUM },
         ZEPHYRUM,
         NIHIL,                      /* vapores: nulli */
-        ZEPHYRUM
+        ZEPHYRUM,
+        { 0.0f, 0.0f, 0.0f }        /* puteus: nullus */
     };
 
     redde ORDINARIA;
+}
+
+/* PUTEUS in truncum quadri: idem in scaena et in tabula umbrarum */
+interior vacuum
+_puteum_ponere (
+                 TruncusQuadri* truncus,
+     constans StatuaPictrixLux* l)
+{
+    truncus->puteus[ZEPHYRUM]  = l->puteus[ZEPHYRUM];
+    truncus->puteus[I]         = l->puteus[II] > 0.0f
+        ? l->puteus[II] : 0.0f;
+    truncus->puteus[II]        = l->puteus[I];
 }
 
 interior vacuum
@@ -2122,6 +2136,7 @@ _umbras_parare (
     truncus_solis.sursum[2] = visus.e[VI];
     _ventum_ponere(&truncus_solis, lux, visus,
         _rigidam_invertere(visus));
+    _puteum_ponere(&truncus_solis, lux);
     si (   !_colligere(sp, locatae, numerus, &c, &summa)
         || !pictrix_copiam_renovare(sp->pictrix, sp->truncus_umbrarum,
                &truncus_solis, (i32)magnitudo(truncus_solis)))
@@ -2208,6 +2223,7 @@ statua_pictrix_scaenam_pingere (
                 truncus.lux[2])));
     _umbras_nubium_ponere(&truncus, &l, sol);
     _ventum_ponere(&truncus, &l, visus, inversa);
+    _puteum_ponere(&truncus, &l);
     si (   l.umbrarum_distantia > 0.0f && oculus->illuminatum
         && !_umbras_parare(sp, locatae, numerus, inversa, sol,
                l.umbrarum_distantia, &l, &truncus, &n))

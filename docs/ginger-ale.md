@@ -20,8 +20,9 @@ the layers below it, never one above.
    here; see `docs/faq.html` for how to use them.
 2. `nucleus`: the core of the engine.
 3. `supellex`: kits that several games can use.
-4. `ludus`: the games: the walker, the platformer `saltator` and the fight
-   room `harena`, each with what only it needs.
+4. `ludus`: the games: the walker, the platformer `saltator`, `vorago`,
+   where a hole in a meadow swallows everything, and the fight room
+   `harena`. Each has only what it needs itself.
 
 Each header starts with its purpose and, for most modules, a block
 called `USUS` with a longer example. Four small programs show whole
@@ -406,6 +407,7 @@ start gives the same bits on every machine and with any number of threads.
 | `corpora_forma` | Shapes (sphere, capsule, convex solid made from points) with volume, balance point and inertia. | `corpora_convexum_struere(puncta, n, &convexum)` |
 | `corpora_index` | Finds which bodies are near each other, in a box, or on a line. | `corpora_index_creare(piscina, foliorum, margo)` |
 | `corpora_tactus` | Where two shapes touch: up to four points, direction and depth. | `corpora_tactus_quaerere(&fa, &sa, &fb, &sb, margo, &memoria, &t)` |
+| `corpora_solum` | Flat ground with one round hole: where a shape touches ground, rim and wall. | `corpora_solum_quaerere(&solum, &forma, &situs, NIHIL, margo, &t)`; in a world: `corpora_foramen_petere` |
 | `corpora_solutor` | Internal: moves groups of touching bodies. | use `corpora` |
 | `corpora_solutor_interna` | Private header: the state of the world, for `corpora` and `corpora_solutor`. | use `corpora` |
 | `corpora_tactus_interna` | Private header: distance between shapes, and the slow contact search for tests. | use `corpora_tactus` |
@@ -414,6 +416,16 @@ start gives the same bits on every machine and with any number of threads.
 `bin/corpora_specimen` draws two shapes and their contacts to a PNG. With
 `-scaena acervus -series build/pile` it runs a whole world and saves eight
 pictures; `-mensura` prints the time per step.
+
+### `fauces`
+
+A hole that a game steers, that swallows things and grows. `vorago` is
+built on it; any game with a `corpora` world and a flat floor can use it.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `fauces` | The rules: steering, opening and closing, growth, what was swallowed, handing over a character. | `fauces_incipere(&fauces, NIHIL, altitudo, x, z)`, then the five calls under `USUS` |
+| `fauces_pictura` | What is seen: the shaft, and marking a floor so that the hole can be cut in it. | `fauces_solum_aperire(statua)`, `fauces_puteum_struere(piscina, NIHIL, 0)` |
 
 ### `fixus`
 
@@ -536,6 +548,25 @@ walker. Its rules of movement are in the family `saltus`.
 | `saltator_servata` | Saved games: coins, checkpoint, wins. | `saltator_servata_aperire(&servata, via, via_campi, tabula, piscina, &notitia)` |
 | `saltator_fenestra` | The window and which key does what. | `saltator_fenestra_aperire(&f, piscina, "Saltator", latitudo, altitudo, FALSUM, VERUM)` |
 | `tools/saltator` | The program: its options and loop. | `bin/saltator -h` |
+
+### `vorago`
+
+A small game about rigid bodies: a hole in the ground is steered under
+boulders, stumps and posts, and grows with what falls in. It cannot be
+lost.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `vorago_ludus` | The state of the game, advanced one fixed step at a time. | `vorago_ludus_gradi(&ludus, &voluntas, NIHIL)` |
+| `vorago_mores` | All numbers of hole, growth, fall and camera in one place. | `vorago_mores_ordinarii()` |
+| `vorago_campus` | The meadow: which things stand where, from a seed. | `vorago_campus_struere(&campus, semen, piscina)` |
+| `vorago_dux` | A player that plays itself, to prove the level can be finished. | `vorago_dux_voluntas(&dux, &ludus)` |
+| `vorago_acta` | Records and replays the player's steering. | `vorago_acta_addere(&acta, &voluntas)` |
+| `vorago_pictura` | Draws the meadow, the hole and its shaft. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, NIHIL)` |
+| `vorago_oculus` | The camera that looks at the meadow. | `vorago_oculus(&mores, x, z, distantia)` |
+| `vorago_sagitta` | An arrow at the edge of the screen to the last things, when none is in view. | `vorago_sagittam_quaerere(&ludus, &oculus, latitudo, altitudo, &area, &sagitta)` |
+| `vorago_fenestra` | The window and which key does what. | `vorago_fenestra_aperire(&f, piscina, "Vorago", latitudo, altitudo, FALSUM, VERUM)` |
+| `tools/vorago` | The program: its options and loop. | `bin/vorago -dux` |
 
 ### `harena`
 

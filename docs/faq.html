@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2316 questions in 582 units · quomodo 1277 · cur 315 · quid 328 · possumne 396</p>
+<p class="nota">2333 questions in 593 units · quomodo 1286 · cur 318 · quid 331 · possumne 398</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -147,9 +147,10 @@
 <li><a href="#constitutio_valor">constitutio_valor</a> <span class="nota">1</span></li>
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
-<li><a href="#corpora">corpora</a> <span class="nota">7</span></li>
+<li><a href="#corpora">corpora</a> <span class="nota">9</span></li>
 <li><a href="#corpora_forma">corpora_forma</a> <span class="nota">4</span></li>
 <li><a href="#corpora_index">corpora_index</a> <span class="nota">4</span></li>
+<li><a href="#corpora_solum">corpora_solum</a> <span class="nota">3</span></li>
 <li><a href="#corpora_tactus">corpora_tactus</a> <span class="nota">4</span></li>
 <li><a href="#credentialia">credentialia</a> <span class="nota">3</span></li>
 <li><a href="#credo">credo</a> <span class="nota">15</span></li>
@@ -196,6 +197,8 @@
 <li><a href="#fasciculum">fasciculum</a> <span class="nota">3</span></li>
 <li><a href="#fasti">fasti</a> <span class="nota">9</span></li>
 <li><a href="#fasti_fontes">fasti_fontes</a> <span class="nota">4</span></li>
+<li><a href="#fauces">fauces</a> <span class="nota">4</span></li>
+<li><a href="#fauces_pictura">fauces_pictura</a> <span class="nota">1</span></li>
 <li><a href="#ferramenta">ferramenta</a> <span class="nota">3</span></li>
 <li><a href="#fictio">fictio</a> <span class="nota">3</span></li>
 <li><a href="#fiducia">fiducia</a> <span class="nota">4</span></li>
@@ -596,6 +599,15 @@
 <li><a href="#vim">vim</a> <span class="nota">10</span></li>
 <li><a href="#vitrea_servus">vitrea_servus</a> <span class="nota">3</span></li>
 <li><a href="#volumen">volumen</a> <span class="nota">10</span></li>
+<li><a href="#vorago_acta">vorago_acta</a> <span class="nota">1</span></li>
+<li><a href="#vorago_campus">vorago_campus</a> <span class="nota">1</span></li>
+<li><a href="#vorago_dux">vorago_dux</a> <span class="nota">1</span></li>
+<li><a href="#vorago_fenestra">vorago_fenestra</a> <span class="nota">1</span></li>
+<li><a href="#vorago_ludus">vorago_ludus</a> <span class="nota">2</span></li>
+<li><a href="#vorago_mores">vorago_mores</a> <span class="nota">1</span></li>
+<li><a href="#vorago_oculus">vorago_oculus</a> <span class="nota">1</span></li>
+<li><a href="#vorago_pictura">vorago_pictura</a> <span class="nota">1</span></li>
+<li><a href="#vorago_sagitta">vorago_sagitta</a> <span class="nota">1</span></li>
 <li><a href="#widget">widget</a> <span class="nota">6</span></li>
 <li><a href="#windows_imago">windows_imago</a> <span class="nota">1</span></li>
 <li><a href="#xar">xar</a> <span class="nota">5</span></li>
@@ -2170,6 +2182,10 @@
 <div class="responsum">No. The bits are the same with any number of workers or none. Threads help finding the contacts of many pairs and solving separate groups. One big pile is one group, and its solving stays on one thread.<br><span class="nota">symbolum <code>corpora_gradi</code></span></div></li>
 <li id="corpora-7"><span class="status">quid</span>what happens when the world is full?
 <div class="responsum">Adding a body or shape fails with an empty handle or FALSUM. Contact pairs over the limit are left out and counted in paria_omissa: those bodies pass through each other until there is room, so watch that number while you tune the capacities.<br><span class="nota">symbolum <code>CorporaCapacitas</code> <code>corpora_numeri</code></span></div></li>
+<li id="corpora-8"><span class="status">quomodo</span>how do I open a hole in the ground and move it?
+<div class="responsum">Put a ground down with corpora_solum_ponere, then tell the hole each step where to go and how wide to be with corpora_foramen_petere. It moves and grows no faster than the limits in CorporaSoliMores; corpora_foramen tells where it is now. Radius 0 closes it.<br><span class="nota">symbolum <code>corpora_solum_ordinarium</code> <code>corpora_solum_ponere</code> <code>corpora_foramen_petere</code> <code>corpora_foramen</code></span></div></li>
+<li id="corpora-9"><span class="status">quid</span>what happens to bodies that fall into the hole?
+<div class="responsum">They fall freely below the rim. A body under mores.limes_cadendi is listed by corpora_lapsa after that step. Read the list, then remove the body.<br><span class="nota">symbolum <code>corpora_lapsa</code> <code>CorporaMores</code></span></div></li>
 </ol>
 
 <h2 id="corpora_forma">corpora_forma</h2>
@@ -2196,6 +2212,17 @@
 <div class="responsum">Copy corpora_index_magnitudo(foliorum) bytes with memcpy. The tree holds numbers instead of pointers, so the copy works at once in another tree of the same capacity and continues exactly like the original.<br><span class="nota">symbolum <code>corpora_index_magnitudo</code></span></div></li>
 <li id="corpora_index-4"><span class="status">quomodo</span>how do I find what a line or a mouse click hits first?
 <div class="responsum">Give it a start and a vector to the end of the line. The numbers come back sorted by where the line enters each widened box. That is only a list of candidates: a body whose box is hit first need not be the one whose shape is hit first.<br><span class="nota">symbolum <code>corpora_index_radius</code></span></div></li>
+</ol>
+
+<h2 id="corpora_solum">corpora_solum</h2>
+<p class="nota"><a href="../include/corpora_solum.h"><code>include/corpora_solum.h</code></a> · <a href="../lib/corpora_solum.interrogationes.stml"><code>lib/corpora_solum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="corpora_solum-1"><span class="status">quid</span>what kinds of contact does a hole in the ground give?
+<div class="responsum">Three. The ground pushes corners outside the circle straight up. The rim pushes an edge that crosses it, somewhere between up and toward the middle. The wall pushes corners below the rim toward the middle.<br><span class="nota">symbolum <code>CorporaSoliPars</code> <code>corpora_solum_quaerere</code></span></div></li>
+<li id="corpora_solum-2"><span class="status">cur</span>why does a moving hole not drag the things above it?
+<div class="responsum">The ground itself stands still. Only the rim and the wall have a speed, and only along the direction in which they push, so friction never sees the hole move.<br><span class="nota">symbolum <code>CorporaSoliPunctum</code></span></div></li>
+<li id="corpora_solum-3"><span class="status">quomodo</span>how do I use a hole without a physics world?
+<div class="responsum">Fill a CorporaSolum with height, middle and radius and ask with your shape and placement. It allocates nothing. Most callers want corpora_solum_ponere of the world instead.<br><span class="nota">symbolum <code>corpora_solum_quaerere</code> <code>CorporaSolum</code></span></div></li>
 </ol>
 
 <h2 id="corpora_tactus">corpora_tactus</h2>
@@ -2856,6 +2883,26 @@
 <div class="responsum">fasti_fontes_addere returns FALSUM when the registry already holds FASTI_FONTES_MAXIMI (8) sources, when the title is already registered, or when legere is NIHIL; aperire may be NIHIL. The title is copied into the registry's pool, so you may reuse your buffer. A source's legere return value is ignored by fasti_fontes_legere: whatever it appended is used. A NIHIL registry gives an empty Xar. fasti_fontes_aperire hands an entry back to the source named in its fons and returns FALSUM when that source is unknown or has no aperire.<br><span class="nota">symbolum <code>fasti_fontes_addere</code> <code>fasti_fontes_legere</code> <code>fasti_fontes_aperire</code> <code>FASTI_FONTES_MAXIMI</code> · via <a href="../lib/fasti_fontes.c"><code>lib/fasti_fontes.c</code></a></span></div></li>
 <li id="fasti_fontes-4"><span class="status">quomodo</span>how do I get the display text for a calendar entry?
 <div class="responsum">fasti_introitum_textus(introitus, piscina). For genus natalis it says the person turns N when annus_originis is known, otherwise that it is their birthday; for any other genus it returns the title itself. The day view and the picture use this same function, so their wording matches.<br><span class="nota">symbolum <code>fasti_introitum_textus</code> · via <a href="../include/fasti_fontes.h"><code>include/fasti_fontes.h</code></a></span></div></li>
+</ol>
+
+<h2 id="fauces">fauces</h2>
+<p class="nota"><a href="../include/fauces.h"><code>include/fauces.h</code></a> · <a href="../lib/fauces.interrogationes.stml"><code>lib/fauces.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="fauces-1"><span class="status">quomodo</span>how do I put a hole that swallows creatures into my own game?
+<div class="responsum">Give your corpora world the ground from fauces_solum, list what can be swallowed as FaucesCibus, and make the calls under USUS in fauces.h each step. fauces_devorare tells you what fell in.<br><span class="nota">symbolum <code>fauces_incipere</code> <code>fauces_devorare</code></span></div></li>
+<li id="fauces-2"><span class="status">possumne</span>can the hole be opened and closed during play?
+<div class="responsum">Yes, also with things resting on it. While something is falling through, closing waits up to two seconds. A closed hole touches nothing and may be moved anywhere at once.<br><span class="nota">symbolum <code>fauces_aperire</code> <code>fauces_claudere</code></span></div></li>
+<li id="fauces-3"><span class="status">quomodo</span>how does a character with its own controller fall into the hole?
+<div class="responsum">Ask fauces_solum_deest with its feet each step. When it says yes, stop the controller and call fauces_personam_tradere: a capsule with the same place and speed falls in its stead.<br><span class="nota">symbolum <code>fauces_solum_deest</code> <code>fauces_personam_tradere</code></span></div></li>
+<li id="fauces-4"><span class="status">possumne</span>can a wall fall into the hole?
+<div class="responsum">No. Bodies of kind CORPORA_FIXUM never move, and nothing outside your FaucesCibus list is ever swallowed.<br><span class="nota">symbolum <code>FaucesCibus</code> <code>CORPORA_FIXUM</code></span></div></li>
+</ol>
+
+<h2 id="fauces_pictura">fauces_pictura</h2>
+<p class="nota"><a href="../include/fauces_pictura.h"><code>include/fauces_pictura.h</code></a> · <a href="../lib/fauces_pictura.interrogationes.stml"><code>lib/fauces_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="fauces_pictura-1"><span class="status">quomodo</span>how do I cut the hole into a dungeon floor?
+<div class="responsum">Call fauces_solum_aperire once for each floor model before it is drawn, and fauces_lucem_ponere each frame. The cut goes through every marked model at that place, whatever its height.<br><span class="nota">symbolum <code>fauces_solum_aperire</code> <code>fauces_lucem_ponere</code></span></div></li>
 </ol>
 
 <h2 id="ferramenta">ferramenta</h2>
@@ -8102,6 +8149,71 @@
 <div class="responsum">volumen_actum_appendere(vol, genus, datum) appends to acta and returns the new seq (0 means failure). datum is meant to be JSON but is not checked; an empty genus, or an empty datum whose pointer is NIHIL (what chorda_ex_literis gives for &quot;&quot;), binds as SQL NULL and the NOT NULL columns refuse it; the timestamp (momentum, ISO UTC with milliseconds) is stamped by sqlite, not by C. Store image or other binary payloads with volumen_massam_condere and put the returned hex sigillum in the event's JSON: a blob is content, the event says how it is used.<br><span class="nota">symbolum <code>volumen_actum_appendere</code> <code>volumen_acta_legere</code> <code>VolumenActum</code></span></div></li>
 <li id="volumen-10"><span class="status">possumne</span>can I keep one Volumen open for the whole life of an application?
 <div class="responsum">Yes, but every write copies small strings (genus, sigillum hex, origo, the event JSON) into the piscina given at open, and an arena never frees them, so that piscina grows with each write. Read results go into the piscina you pass to each read call instead. The sqlite statements themselves are allocated by sqlite, not the piscina.<br><span class="nota">symbolum <code>volumen_plagulam_condere</code> <code>volumen_actum_appendere</code> <code>volumen_aperire</code></span></div></li>
+</ol>
+
+<h2 id="vorago_acta">vorago_acta</h2>
+<p class="nota"><a href="../include/vorago_acta.h"><code>include/vorago_acta.h</code></a> · <a href="../lib/vorago_acta.interrogationes.stml"><code>lib/vorago_acta.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_acta-1"><span class="status">quomodo</span>how do I record and replay a run of the hole game?
+<div class="responsum">bin/vorago -inscribe FILE records, bin/vorago -acta FILE replays. Round the steering with vorago_acta_rotundare before the step, or the replay differs.<br><span class="nota">symbolum <code>vorago_acta_addere</code> <code>vorago_acta_proxima</code></span></div></li>
+</ol>
+
+<h2 id="vorago_campus">vorago_campus</h2>
+<p class="nota"><a href="../include/vorago_campus.h"><code>include/vorago_campus.h</code></a> · <a href="../lib/vorago_campus.interrogationes.stml"><code>lib/vorago_campus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_campus-1"><span class="status">quomodo</span>how do I get another meadow for the hole game?
+<div class="responsum">Give vorago_campus_struere another seed. The same seed gives the same things in the same places on every system.<br><span class="nota">symbolum <code>vorago_campus_struere</code></span></div></li>
+</ol>
+
+<h2 id="vorago_dux">vorago_dux</h2>
+<p class="nota"><a href="../include/vorago_dux.h"><code>include/vorago_dux.h</code></a> · <a href="../lib/vorago_dux.interrogationes.stml"><code>lib/vorago_dux.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_dux-1"><span class="status">quomodo</span>how do I watch the hole game play itself?
+<div class="responsum">Start bin/vorago -dux. In code, call vorago_dux_voluntas each step and give the answer to vorago_ludus_gradi.<br><span class="nota">symbolum <code>vorago_dux_voluntas</code></span></div></li>
+</ol>
+
+<h2 id="vorago_fenestra">vorago_fenestra</h2>
+<p class="nota"><a href="../include/vorago_fenestra.h"><code>include/vorago_fenestra.h</code></a> · <a href="../lib/vorago_fenestra.interrogationes.stml"><code>lib/vorago_fenestra.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_fenestra-1"><span class="status">quid</span>which keys steer the hole game?
+<div class="responsum">Arrows, W A S D, the cross or the left stick. P pauses, R starts again, Q quits while paused.<br><span class="nota">symbolum <code>vorago_fenestra_voluntas</code> <code>VoragoActio</code></span></div></li>
+</ol>
+
+<h2 id="vorago_ludus">vorago_ludus</h2>
+<p class="nota"><a href="../include/vorago_ludus.h"><code>include/vorago_ludus.h</code></a> · <a href="../lib/vorago_ludus.interrogationes.stml"><code>lib/vorago_ludus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_ludus-1"><span class="status">quid</span>how does the hole game decide that something was swallowed?
+<div class="responsum">fauces_devorare reports every thing that is wholly below the ground, once, and adds its volume. The radius then eases to the new size.<br><span class="nota">symbolum <code>vorago_ludus_gradi</code> <code>fauces_devorare</code></span></div></li>
+<li id="vorago_ludus-2"><span class="status">cur</span>why can the hole game always be finished?
+<div class="responsum">Every thing fits through a hole that the things before it can pay for, and the border of the field moves out with anything that rolled away. probatio_vorago plays the whole level with vorago_dux.<br><span class="nota">symbolum <code>vorago_ludus_creare</code></span></div></li>
+</ol>
+
+<h2 id="vorago_mores">vorago_mores</h2>
+<p class="nota"><a href="../include/vorago_mores.h"><code>include/vorago_mores.h</code></a> · <a href="../lib/vorago_mores.interrogationes.stml"><code>lib/vorago_mores.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_mores-1"><span class="status">quomodo</span>how do I change how fast the hole moves or grows?
+<div class="responsum">Take vorago_mores_ordinarii, change fauces.celeritas or fauces.incrementum, and give the struct to vorago_ludus_creare. The gravity and the camera are in the same struct.<br><span class="nota">symbolum <code>vorago_mores_ordinarii</code> <code>VoragoMores</code></span></div></li>
+</ol>
+
+<h2 id="vorago_oculus">vorago_oculus</h2>
+<p class="nota"><a href="../include/vorago_oculus.h"><code>include/vorago_oculus.h</code></a> · <a href="../lib/vorago_oculus.interrogationes.stml"><code>lib/vorago_oculus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_oculus-1"><span class="status">quomodo</span>how do I change the angle from which the meadow is seen?
+<div class="responsum">Change oculi_inclinatio (degrees downwards) or oculi_campus in VoragoMores. The picture and the arrow to the last things both take their camera from vorago_oculus.<br><span class="nota">symbolum <code>vorago_oculus</code> <code>VoragoMores</code></span></div></li>
+</ol>
+
+<h2 id="vorago_pictura">vorago_pictura</h2>
+<p class="nota"><a href="../include/vorago_pictura.h"><code>include/vorago_pictura.h</code></a> · <a href="../lib/vorago_pictura.interrogationes.stml"><code>lib/vorago_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_pictura-1"><span class="status">cur</span>why is the grass cut at the edge of the hole?
+<div class="responsum">Ground and grass are marked perforabilis, and the renderer leaves out their pixels inside StatuaPictrixLux.puteus, in the shadow map too. The shaft is an ordinary model.<br><span class="nota">symbolum <code>vorago_pictura_creare</code></span></div></li>
+</ol>
+
+<h2 id="vorago_sagitta">vorago_sagitta</h2>
+<p class="nota"><a href="../include/vorago_sagitta.h"><code>include/vorago_sagitta.h</code></a> · <a href="../lib/vorago_sagitta.interrogationes.stml"><code>lib/vorago_sagitta.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_sagitta-1"><span class="status">quomodo</span>how does the player find the last things in the meadow?
+<div class="responsum">When no more than VoragoMores.sagittae_reliquae things are left and none of them is on the screen, an arrow at the edge points along the straight way from the hole to the nearest one. Set the number to 0 for no arrow.<br><span class="nota">symbolum <code>vorago_sagittam_quaerere</code> <code>VoragoMores</code></span></div></li>
 </ol>
 
 <h2 id="widget">widget</h2>

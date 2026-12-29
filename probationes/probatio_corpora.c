@@ -21,7 +21,7 @@
 
 #define SEMEN                0xC0F0u
 #define GRAVITAS             9.81f
-#define BITORUM_DIGESTUM     0xB0667671u
+#define BITORUM_DIGESTUM     0x8F103AF7u
 #define CORPORA_THEATRI      CCLVI
 #define GRADUS_SECUNDAE      LX
 
