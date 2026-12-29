@@ -41,3 +41,19 @@ every full wall down to -20. The other failing checks were the test's
 own: the fight robot and a slime can balance on the two sides of one
 pillar for ever (the test now steps aside after a second), and a slime
 of size 1 splits instead of dying.
+
+## 2026-12-28 - the sproutling model
+
+- `statuae/pet-sproutling.glb` (assets__harena) is made from Fran's
+  turnaround (Retro Diffusion, size 64, detailed, one job). Source
+  model, art and `motus.py` are in `assets__harena/fontes/pet-sproutling`.
+  `motus.py` gives the loose parts joints, tints body and limbs toward
+  the art's orange, and writes four cycles: idle, walk, leap, hurry.
+  A pet file with all four is animated; without them it stands in its
+  rest pose and hops as the drawn pets do.
+- Leap and hurry follow the arc (`asseclae_pars`), not the clock.
+- The game ends a leap inside the enemy and puts the pet back at once.
+  Only the picture differs: it stops short of the enemy, a little to one
+  side, and bounces back over 0.26 s. Rules and tests are untouched.
+- `statuae pingere` (CPU) shows tinted materials much darker than the
+  game does; judge colour in the game.

@@ -468,3 +468,18 @@ asseclae_gradi (
     _separare(asseclae, pugna);
     redde ictus;
 }
+
+f32
+asseclae_pars (
+    constans Assecla* assecla)
+{
+    f32 u;
+
+    si (assecla->actus == ASSECLA_SEQUITUR)
+    {
+        redde 0.0f;
+    }
+    u = assecla->tempus / (assecla->actus == ASSECLA_INSILIT
+        ? ARCUS_TEMPUS : REDITUS_TEMPUS);
+    redde u > 1.0f ? 1.0f : u;
+}

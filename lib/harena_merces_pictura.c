@@ -13,6 +13,12 @@
 #define FLAMMAE       III
 #define MERCIS_ALTUM  0.75f
 #define COMITIS_ALTITUDO  0.8f
+#define PLAGULAE_ALTITUDO 0.92f    /* folia longa: corpus par manet */
+#define MISCENDI      0.09f        /* motus in motum */
+#define RESILIENDI    0.26f        /* ab hoste in locum suum */
+#define RESILIT_ALTUS 0.7f
+#define ANTE_HOSTEM   0.35f        /* citra medium hostem ferit */
+#define IUXTA         0.28f        /* ne plures in unam coeant */
 
 nomen structura {
                  Statua* statua;
@@ -20,6 +26,28 @@ nomen structura {
                     f32  scala;        /* 0: ut structa est */
                     f32  pes;          /* imum statuae */
 } Forma;
+
+nomen enumeratio {
+    MOTUS_QUIES = ZEPHYRUM,
+    MOTUS_GRESSUS,
+    MOTUS_SALTUS,
+    MOTUS_REDITUS,
+    MOTUUM
+} ComitisMotus;
+
+/* cuiusque comitis, si statua eius ex plagula est et cyclos habet */
+nomen structura {
+    StereometriaMatrix* matrices;
+                   i32  motus;
+                   f32  tempus;       /* in cyclo, hoc quadro */
+                   i32  prior;
+                   f32  tempus_prius;
+                   f32  ab;           /* mundi: motus incepit */
+                   b32  resilit;      /* ab hoste in locum suum */
+                   f32  resilit_ab;   /* mundi */
+    StereometriaVector  saltus;       /* ubi saliens picta est */
+    StereometriaVector  locus;        /* ubi hoc quadro pingitur */
+} ComitisPositura;
 
 structura HarenaMercesPictura {
     Forma nummus;
@@ -31,6 +59,10 @@ structura HarenaMercesPictura {
     Forma tapes;
     Forma merces[PECULIUM_RES];
     Forma comes[ASSECLAE_FORMAE][II];    /* gressus alternus */
+      s32 cycli[ASSECLAE_FORMAE][MOTUUM];
+      b32 vivit[ASSECLAE_FORMAE];        /* cyclos habet */
+    ComitisPositura positurae[ASSECLAE_MAXIMUS];
+                i32 capacitas;           /* matrices cuiusque */
 };
 
 
@@ -619,8 +651,12 @@ harena_merces_comitem_vestire (
             AsseclaForma  forma,
                   Statua* statua)
 {
+    hic_manens constans character* constans CYCLI[MOTUUM] = {
+        "idle", "walk", "leap", "hurry"
+    };
     StatuaMensura m;
             Forma f;
+              i32 k;
 
     si (!pictura || !statua || (i32)forma >= ASSECLAE_FORMAE)
     {
@@ -638,12 +674,140 @@ harena_merces_comitem_vestire (
     {
         redde FALSUM;
     }
-    f.scala  = statua_scala_ad_altitudinem(&m, COMITIS_ALTITUDO);
+    f.scala  = statua_scala_ad_altitudinem(&m, PLAGULAE_ALTITUDO);
     f.pes    = m.minimum.y;
+    si (statua->nodorum > pictura->capacitas)
+    {
+        per (k = ZEPHYRUM; k < ASSECLAE_MAXIMUS; k++)
+        {
+            StereometriaMatrix* novae =
+                (StereometriaMatrix*)piscina_allocare_ordinatum(
+                piscina, statua->nodorum
+                * magnitudo(StereometriaMatrix), VIII);
+
+            si (!novae)
+            {
+                redde FALSUM;
+            }
+            pictura->positurae[k].matrices = novae;
+        }
+        pictura->capacitas = statua->nodorum;
+    }
+    pictura->vivit[forma] = VERUM;
+    per (k = ZEPHYRUM; k < MOTUUM; k++)
+    {
+        pictura->cycli[forma][k] = statua_cyclum_invenire(statua,
+            CYCLI[k], NIHIL);
+        si (pictura->cycli[forma][k] < ZEPHYRUM)
+        {
+            pictura->vivit[forma] = FALSUM;
+        }
+    }
     pictura->comes[forma][ZEPHYRUM]                  = f;
     pictura->comes[forma][I]                         = f;
     pictura->merces[PECULIUM_ASSECLA + (i32)forma]   = f;
     redde VERUM;
+}
+
+/* tempus in cyclo: quies et gressus volvuntur, arcus iter sequuntur */
+interior f32
+_motus_tempus (
+    constans Statua* statua,
+                s32  cyclus,
+                i32  motus,
+   constans Assecla* c,
+                f32  mundi)
+{
+    f32 duratio = statua->cycli[cyclus].duratio;
+
+    si (motus == MOTUS_SALTUS || motus == MOTUS_REDITUS)
+    {
+        /* finis ipse in initium volveretur */
+        redde asseclae_pars(c) * duratio * 0.99f;
+    }
+    redde (f32)fmod((f64)mundi, (f64)duratio);
+}
+
+/* Locus pictus. Ludus saltum in medio hoste finit et comitem statim
+ * in locum pristinum reddit; oculo autem citra hostem ferit, quaeque
+ * suo latere, et arcu resilit. */
+interior vacuum
+_comitis_locum_ponere (
+     ComitisPositura* q,
+                 i32  index,
+    constans Assecla* c,
+                 f32  mundi)
+{
+    f32 u;
+
+    si (c->actus == ASSECLA_INSILIT)
+    {
+        f32 latus = IUXTA * ((f32)(index % III) - 1.0f);
+
+        u           = asseclae_pars(c);
+        q->locus    = _v(c->x - (c->ante_x * ANTE_HOSTEM - c->ante_z
+            * latus) * u, c->y, c->z - (c->ante_z * ANTE_HOSTEM
+            + c->ante_x * latus) * u);
+        q->saltus   = q->locus;
+        q->resilit  = FALSUM;
+        redde;
+    }
+    si (q->motus == MOTUS_SALTUS && c->actus == ASSECLA_SEQUITUR)
+    {
+        q->resilit     = VERUM;
+        q->resilit_ab  = mundi;
+    }
+    q->locus  = _v(c->x, c->y, c->z);
+    u         = (mundi - q->resilit_ab) / RESILIENDI;
+    si (!q->resilit || c->actus != ASSECLA_SEQUITUR || u < 0.0f
+        || u >= 1.0f)
+    {
+        q->resilit = FALSUM;
+        redde;
+    }
+    q->locus = _v(q->saltus.x + (c->x - q->saltus.x) * u,
+        q->saltus.y + (c->y - q->saltus.y) * u + RESILIT_ALTUS * 4.0f
+        * u * (1.0f - u), q->saltus.z + (c->z - q->saltus.z) * u);
+}
+
+interior vacuum
+_comitem_movere (
+    HarenaMercesPictura* p,
+                    i32  index,
+       constans Assecla* c,
+                    f32  mundi)
+{
+    ComitisPositura* q      = &p->positurae[index];
+    constans Statua* statua = p->comes[c->forma][ZEPHYRUM].statua;
+       constans s32* cycli  = p->cycli[c->forma];
+                i32  motus;
+                f32  t;
+                f32  pondus;
+
+    _comitis_locum_ponere(q, index, c, mundi);
+    motus = c->actus == ASSECLA_INSILIT ? MOTUS_SALTUS
+        : c->actus == ASSECLA_REDIT || q->resilit ? MOTUS_REDITUS
+        : c->currit ? MOTUS_GRESSUS : MOTUS_QUIES;
+    t     = q->resilit ? (mundi - q->resilit_ab) / RESILIENDI
+        * statua->cycli[cycli[motus]].duratio * 0.99f
+        : _motus_tempus(statua, cycli[motus], motus, c,
+            mundi + (f32)index * 0.37f);
+    si (motus != q->motus)
+    {
+        q->prior         = q->motus;
+        q->tempus_prius  = q->tempus;
+        q->motus         = motus;
+        q->ab            = mundi;
+    }
+    q->tempus  = t;
+    pondus     = (mundi - q->ab) / MISCENDI;
+    si (pondus >= 1.0f || pondus < 0.0f)
+    {
+        statua_positura(statua, cycli[motus], t, q->matrices);
+        redde;
+    }
+    statua_positura_mixta(statua, cycli[q->prior], q->tempus_prius,
+        cycli[motus], t, pondus, q->matrices);
 }
 
 vacuum
@@ -663,6 +827,17 @@ harena_merces_locare (
     si (   merces->cubiculum != HYPOGEUM_ABEST
         && harena_hypogeum_patet(h, merces->cubiculum))
     {
+        per (k = ZEPHYRUM; k < ASSECLAE_FORMAE; k++)
+        {
+            /* in tapete spirant */
+            si (pictura->vivit[k])
+            {
+                statua_positura(
+                    pictura->merces[PECULIUM_ASSECLA + k].statua,
+                    pictura->cycli[k][MOTUS_QUIES], mundi,
+                    pictura->merces[PECULIUM_ASSECLA + k].matrices);
+            }
+        }
         _castra_locare(pictura, merces, h, index, mundi);
     }
     per (k = ZEPHYRUM; k < PRAEDA_NUMMI; k++)
@@ -683,6 +858,19 @@ harena_merces_locare (
                        == ASSECLA_SEQUITUR ? 0.12f * (f32)fabs(sin(
                            (f64)(mundi * 16.0f + (f32)k))) : 0.0f;
 
+        si (pictura->vivit[c->forma])
+        {
+            constans StereometriaVector* v =
+                &pictura->positurae[k].locus;
+                                  Forma  f =
+                pictura->comes[c->forma][ZEPHYRUM];
+
+            _comitem_movere(pictura, k, c, mundi);
+            f.matrices = pictura->positurae[k].matrices;
+            _locare(index, &f, v->x, v->y, v->z, (f32)atan2(
+                (f64)c->ante_x, (f64)c->ante_z));
+            perge;
+        }
         _locare(index, &pictura->comes[c->forma][c->currit ? gressus
             : ZEPHYRUM],
             c->x, c->y + salit, c->z, (f32)atan2((f64)c->ante_x,
