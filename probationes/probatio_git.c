@@ -1138,6 +1138,7 @@ _sectio_antecessio (
             CREDO_NECESSE(r.successus
                 && (r.codex_exitus == ZEPHYRUM || r.codex_exitus == I));
             oraculum = r.codex_exitus == ZEPHYRUM;
+
             usus_ante   = piscina_summa_usus(piscina);
             usus_mundi  = piscina_summa_usus(
                 m->repositorium->piscina);
