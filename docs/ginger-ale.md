@@ -525,6 +525,7 @@ third floor. A second player can join there too.
 | `harena_saltus` | The rules of a platforming floor: hearts, lanterns to come back to, two players. | `harena_saltus_incipere(&saltus, &pugna, &mores, semen, profunditas, piscina)` |
 | `harena_saltus_campus` | Makes such a floor from a seed and a depth, and proves that it can be finished. | `harena_saltus_campum_generare(semen, profunditas, 0, &campus)` |
 | `harena_saltus_pictura` | Draws it: stones, planks, spikes, lanterns, and the camera from the side. | `harena_saltus_picturam_incipere(p, pictrix, &saltus)` |
+| `harena_scriptura` | Writes over the picture: hearts, map, key, golem health, hints, the fade on the stairs. Knows no window. | `harena_scriptura_hypogeum(&s, &h, &pugna, &gigantis)` |
 | `harena_gigas_pictura` | Draws the boss, its mossy room, boulders, floor warnings and waves. | `harena_picturam_locum_ponere(pictura, harena_gigas_locare, gp)` |
 | `harena_sedes` | Decides which gamepad belongs to which player. | `harena_sedes_accipere(&sedes, &notitia, VERUM)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
