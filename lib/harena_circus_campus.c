@@ -8,6 +8,7 @@
 #define PUNCTA            XII
 #define TURBATIO          2.5f        /* puncta paulum moventur */
 #define RECTA             0.013f      /* curvatura infra quam recta */
+#define PAENE_RECTA       0.021f      /* si recta vera deest */
 #define ARTA              0.024f      /* supra quam curva vera */
 #define RECTA_MINIMA      15.0f
 #define INITIUM_POST      34.0f       /* linea initii libera manet */
@@ -15,7 +16,11 @@
 #define SALTUS_ASCENSUS   9.0f
 #define SALTUS_ALTITUDO   1.35f
 #define SALTUS_HIATUS     5.0f
-#define SALTUS_SPATIUM    40.0f       /* recta quam saltus poscit */
+#define SALTUS_CUSTODIA   70.0f       /* post labrum muri: impulsus in
+                                       * curvam sequentem fert */
+#define CURVA_CUSTODITA   0.028f      /* artior sine muro iniqua est */
+#define LAMINAE_CUSTODIA  50.0f
+#define SALTUS_SPATIUM    27.0f       /* recta quam saltus poscit */
 #define TRACTUS_MAXIMI    XXIV
 
 nomen structura {
@@ -164,6 +169,7 @@ _viam_struere (
 interior i32
 _rectas_quaerere (
     constans Curriculum* via,
+                    f32  limes,         /* curvatura summa */
                   Recta* rectae)
 {
       i32 numerus  = ZEPHYRUM;
@@ -181,7 +187,7 @@ _rectas_quaerere (
         s      = (f32)k * via->gradus;
         recta  = k < via->numerus && s > INITIUM_POST
             && s < via->longitudo - INITIUM_ANTE
-            && _abs(via->exempla[k].curvatura) < RECTA;
+            && _abs(via->exempla[k].curvatura) < limes;
         si (recta && !intus)
         {
             initium = k;
@@ -225,6 +231,24 @@ _glandem_addere (
     c->glandes[c->glandium++] = p;
 }
 
+/* ubi vehicula celerrima volant, orae praecipites non sunt */
+interior vacuum
+_muros_ponere (
+    Curriculum* via,
+           f32  s,
+           f32  longitudo)
+{
+    i32 e = (i32)(curriculi_circulus(via, s) / via->gradus);
+    i32 n = (i32)(longitudo / via->gradus);
+    i32 k;
+
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        via->exempla[(e + k) % via->numerus].sinistra = CURRICULI_MURUS;
+        via->exempla[(e + k) % via->numerus].dextra   = CURRICULI_MURUS;
+    }
+}
+
 interior vacuum
 _saltus_ponere (
     HarenaCircusCampus* c,
@@ -240,7 +264,7 @@ _saltus_ponere (
         k++)
     {
         si (rectae[k].longitudo < SALTUS_SPATIUM
-            - (f32)c->saltuum * 8.0f)
+            - (f32)c->saltuum * 4.0f)
         {
             perge;
         }
@@ -252,6 +276,7 @@ _saltus_ponere (
         curriculum_salientem_ponere(&c->via, labrum, SALTUS_ASCENSUS,
             SALTUS_ALTITUDO, profunditas > X || c->saltuum == ZEPHYRUM
             ? SALTUS_HIATUS : 0.0f);
+        _muros_ponere(&c->via, labrum + 8.0f, SALTUS_CUSTODIA);
         /* lamina ante saltum: hiatus semper superatur */
         (vacuum)curriculum_laminam_addere(&c->via, labrum - 16.0f, 0.0f,
             4.0f, 2.6f, VEHICULI_SOLUM_IMPULSUS);
@@ -307,6 +332,7 @@ _curvas_ornare (
             (vacuum)curriculum_laminam_addere(via, s + 2.0f,
                 k_media > 0.0f ? -2.6f : 2.6f, 4.0f, 1.7f,
                 VEHICULI_SOLUM_IMPULSUS);
+            _muros_ponere(via, s, LAMINAE_CUSTODIA);
             laminarum++;
         }
         si (_abs(via->exempla[k].curvatura) < RECTA)
@@ -379,9 +405,21 @@ Curriculum via;
     {
         redde FALSUM;
     }
-    rectarum = _rectas_quaerere(&c->via, rectae);
+    rectarum = _rectas_quaerere(&c->via, RECTA, rectae);
     _saltus_ponere(c, rectae, rectarum, profunditas);
+    si (c->saltuum == ZEPHYRUM)
+    {
+        rectarum = _rectas_quaerere(&c->via, PAENE_RECTA, rectae);
+        _saltus_ponere(c, rectae, rectarum, profunditas);
+    }
     _curvas_ornare(c);
+    per (k = ZEPHYRUM; k < c->via.numerus; k++)
+    {
+        si (_abs(c->via.exempla[k].curvatura) > CURVA_CUSTODITA)
+        {
+            _muros_ponere(&c->via, (f32)k * c->via.gradus - 6.0f, 20.0f);
+        }
+    }
     _limaces_ponere(c, &sors, profunditas);
     c->imum = c->via.exempla[ZEPHYRUM].y;
     per (k = ZEPHYRUM; k < c->via.numerus; k++)

@@ -189,6 +189,7 @@ declare -a SOURCE_FILES=(
     "lib/credo.c"
     "lib/crustula.c"
     "lib/css_lexema.c"
+    "lib/curriculum.c"
     "lib/cursor.c"
     "lib/cursus.c"
     "lib/custodia.c"
@@ -311,6 +312,8 @@ declare -a SOURCE_FILES=(
     "lib/harena_bellum_campus.c"
     "lib/harena_carrus.c"
     "lib/harena_carrus_campus.c"
+    "lib/harena_circus.c"
+    "lib/harena_circus_campus.c"
     "lib/harena_conclave.c"
     "lib/harena_descensus.c"
     "lib/harena_dolia.c"
@@ -732,6 +735,7 @@ declare -a SOURCE_FILES=(
     "lib/uuid.c"
     "lib/vates.c"
     "lib/vates_responsum_norma.c"
+    "lib/vehiculum.c"
     "lib/veredarius_domesticus.c"
     "lib/via.c"
     "lib/vicipaedia.c"
@@ -816,13 +820,10 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
         SOURCE_FILES+=(
             "lib/auditus_posix.c"
             "lib/clonatio_posix.c"
-            "lib/curriculum.c"
             "lib/energia_posix.c"
             "lib/fenestra_tempus_posix.c"
             "lib/fiducia_posix.c"
             "lib/fossa_posix.c"
-            "lib/harena_circus.c"
-            "lib/harena_circus_campus.c"
             "lib/machina_posix.c"
             "lib/memoria_custodita_posix.c"
             "lib/memoria_exsecutabilis_posix.c"
@@ -839,19 +840,15 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
             "lib/status_lector_posix.c"
             "lib/tcp_posix.c"
             "lib/tls_securetransport_posix.c"
-            "lib/vehiculum.c"
         ) ;;
     windows|MINGW*|MSYS*|CYGWIN*)
         SOURCE_FILES+=(
             "lib/auditus_windows.c"
             "lib/clipboard_platform_windows.c"
-            "lib/curriculum.c"
             "lib/fenestra_tempus_windows.c"
             "lib/fenestra_windows.c"
             "lib/fiducia_windows.c"
             "lib/fossa_windows.c"
-            "lib/harena_circus.c"
-            "lib/harena_circus_campus.c"
             "lib/machina_windows.c"
             "lib/memoria_custodita_windows.c"
             "lib/memoria_exsecutabilis_windows.c"
@@ -865,7 +862,6 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
             "lib/status_lector_windows.c"
             "lib/tcp_windows.c"
             "lib/tls_securetransport_windows.c"
-            "lib/vehiculum.c"
         ) ;;
 esac
 declare -a OBJC_SOURCES=(
