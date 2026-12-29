@@ -24,3 +24,9 @@
   at once, threshold ignored, later fuse wins, movers taken as still,
   last hit instead of first, sender in the sweep, hole ignored, capsule
   side ignored, step too long.
+- Demo tool: from the second picture of a run on, a green striped triangle
+  covered the left edge. `captura` keeps its read-back buffer in the arena
+  it is given; the tool gave it a frame arena and rolled it back, so the
+  PNG writer overwrote the picture. Roll back BEFORE the capture (as
+  tools/vorago.c does). Screen output was never affected. Check: a picture
+  taken third in a series equals the same picture taken alone.

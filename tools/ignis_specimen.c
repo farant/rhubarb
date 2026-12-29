@@ -629,13 +629,14 @@ _pingere (
         "WASD walk  F light  E lift, throw  R again  Q quit");
     (vacuum)pictrix_tabulam_pingere(c->pro.pictrix, c->scriptura,
         VERUM);
+    /* ante capturam: relectum eius in piscina manere debet */
+    piscina_reficere(c->piscina, nota);
     si (captura_indicis_curare(&c->captura, &c->passus, _capere, c)
         == CAPTURA_FRACTA)
     {
         c->fractum = VERUM;
     }
     (vacuum)pictrix_praesentare(c->pro.pictrix);
-    piscina_reficere(c->piscina, nota);
 }
 
 
