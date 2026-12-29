@@ -193,6 +193,7 @@ _sectio_emitur (
               f32 x;
               f32 z;
 
+    (vacuum)c;
     CREDO_GRADUS("in taberna vera ictu emitur");
     merx = _tabernam_quaerere(l);
     CREDO_NECESSE(merx >= ZEPHYRUM);
@@ -237,6 +238,7 @@ _sectio_invenitur (
     Peculium* p = &l->d.merces.peculium;
          i32  k;
 
+    (vacuum)c;
     CREDO_GRADUS("dominus victus relinquit; summa duae sunt");
     l->mercium.faucium = C;
     CREDO_NECESSE(harena_descensus_incipere(&l->d, &l->p, &l->mores, V,
