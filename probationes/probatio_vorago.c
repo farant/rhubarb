@@ -145,6 +145,69 @@ _sectio_motus (vacuum)
     vorago_ludus_incipere(&ludus);
 }
 
+/* res extra campum pulsa: foramen eam sequitur, et post eam devoratam
+ * ex loco suo non rapitur, sed ipsum redire potest */
+interior vacuum
+_sectio_extra_campum (vacuum)
+{
+      CorporaSitus situs;
+    VoragoVoluntas v;
+               f32 saltus   = 0.0f;
+               f32 longius  = 0.0f;
+               f32 passus;
+               f32 prior;
+               i32 minima   = ZEPHYRUM;
+               i32 k;
+
+    imprimere("--- extra campum ---\n");
+    per (k = I; k < campus.numerus; k++)
+    {
+        si (vorago_rei_latitudo(&campus, k)
+            < vorago_rei_latitudo(&campus, minima))
+        {
+            minima = k;
+        }
+    }
+    situs = corpora_situs(ludus.mundus, ludus.corpora[minima]);
+    situs.positio.x = VORAGO_CAMPI_RADIUS + 9.0f;
+    situs.positio.z = 0.0f;
+    CREDO_VERUM (corpora_situm_ponere(ludus.mundus,
+        ludus.corpora[minima], &situs));
+    v.z = 0.0f;
+    per (k = ZEPHYRUM; k < M; k++)
+    {
+        prior = ludus.fauces.x;
+        v.x = ludus.cibi[minima].devoratus ? 0.0f
+            : corpora_situs(ludus.mundus,
+            ludus.corpora[minima]).positio.x - prior;
+        (vacuum)vorago_ludus_gradi(&ludus, &v, NIHIL);
+        passus   = ludus.fauces.x - prior;
+        passus   = passus < 0.0f ? -passus : passus;
+        saltus   = passus > saltus ? passus : saltus;
+        longius  = ludus.fauces.x > longius ? ludus.fauces.x : longius;
+    }
+    imprimere("    longissime %.2f, saltus maximus %.3f\n",
+        (f64)longius, (f64)saltus);
+    CREDO_VERUM (ludus.cibi[minima].devoratus);
+    CREDO_VERUM (longius > VORAGO_CAMPI_RADIUS + 7.0f);
+    CREDO_VERUM (saltus < 0.2f);
+    CREDO_VERUM (ludus.fauces.x > VORAGO_CAMPI_RADIUS + 7.0f);
+    prior  = ludus.fauces.x;
+    v.x    = 1.0f;
+    per (k = ZEPHYRUM; k < LX; k++)
+    {
+        (vacuum)vorago_ludus_gradi(&ludus, &v, NIHIL);
+    }
+    CREDO_VERUM (ludus.fauces.x < prior + 0.01f);
+    v.x = -1.0f;
+    per (k = ZEPHYRUM; k < CL * II; k++)
+    {
+        (vacuum)vorago_ludus_gradi(&ludus, &v, NIHIL);
+    }
+    CREDO_VERUM (ludus.fauces.x < VORAGO_CAMPI_RADIUS);
+    vorago_ludus_incipere(&ludus);
+}
+
 /* si foramen semper minima prima devorat, proxima semper intrat */
 interior vacuum
 _sectio_perfici_potest (vacuum)
@@ -268,6 +331,7 @@ principale (vacuum)
     _sectio_campi(piscina);
     _sectio_initii(piscina);
     _sectio_motus();
+    _sectio_extra_campum();
     _sectio_perfici_potest();
     _sectio_totius(piscina);
     credo_imprimere_compendium();

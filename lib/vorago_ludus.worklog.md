@@ -29,3 +29,13 @@ the speed and the camera feel right has to be judged by hand.
 - The shaft is 0.4 % wider than the cut, or its 64 corners show gaps.
 - Things are drawn between two steps; the state is never changed.
 - Grass tufts are one mesh, cut by the same circle as the ground.
+
+## 2026-12-28 past the edge
+
+- A planted fault (the edge no longer follows things pushed out of the
+  meadow) passed every test, because the scripted player pushes nothing
+  that far. New test section `extra campum`.
+- That test found a bug: when the last thing outside was swallowed, the
+  edge went back to 21 m and the hole jumped inside in one step (8.9 m
+  in the test). Now the hole stays where it is and can only not go
+  further out. The scripted game never gets there: same end hash.

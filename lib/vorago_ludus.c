@@ -156,14 +156,18 @@ _limes (
     redde limes;
 }
 
+/* @distantia: foraminis ante hunc gradum. Re devorata limes redit, sed
+ * foramen foris non rapitur: tantum longius ire non potest */
 interior vacuum
 _in_campo_retinere (
-    VoragoLudus* l)
+    VoragoLudus* l,
+            f32  distantia)
 {
     f32 limes      = _limes(l);
     f32 longitudo  = (f32)sqrt((f64)(l->fauces.x * l->fauces.x
         + l->fauces.z * l->fauces.z));
 
+    limes = distantia > limes ? distantia : limes;
     si (longitudo > limes)
     {
         l->fauces.x *= limes / longitudo;
@@ -180,9 +184,12 @@ vorago_ludus_gradi (
     constans VoragoMores* m = &l->mores;
                      i32  numerus;
                      f32  pars;
+                     f32  distantia;
 
+    distantia = (f32)sqrt((f64)(l->fauces.x * l->fauces.x
+        + l->fauces.z * l->fauces.z));
     fauces_ducere(&l->fauces, voluntas->x, voluntas->z, VORAGO_DT);
-    _in_campo_retinere(l);
+    _in_campo_retinere(l, distantia);
     (vacuum)fauces_petere(&l->fauces, l->mundus, VORAGO_DT);
     corpora_gradi(l->mundus, opifices);
     numerus = fauces_devorare(&l->fauces, l->mundus, l->cibi,
