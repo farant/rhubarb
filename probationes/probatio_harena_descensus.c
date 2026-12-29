@@ -418,10 +418,10 @@ _sectio_ordo (
 
         l->mores.vehiculorum  = &vehiculi;
         l->mores.circus_per   = visus.circus_per;
-        l->mores.saltus_per  = visus.saltus_per;
-        l->mores.carrus_per  = visus.carrus_per;
-        l->mores.vorago_per  = visus.vorago_per;
-        l->mores.bellum_per  = visus.bellum_per;
+        l->mores.saltus_per   = visus.saltus_per;
+        l->mores.carrus_per   = visus.carrus_per;
+        l->mores.vorago_per   = visus.vorago_per;
+        l->mores.bellum_per   = visus.bellum_per;
         per (k = ZEPHYRUM; k < CD
             && harena_descensus_profunditas(&l->d) < XIX; k++)
         {
