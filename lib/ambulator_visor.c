@@ -132,8 +132,8 @@ ambulator_visor_mores_oculi (
                 MundusLusorMores* lusoris)
 {
     f32 via       = _lenis(v->via);
-    f32 adductio  = _lenis(v->adductio) * via;
-    f32 versio    = _inter(1.0f, mores->versio, adductio);
+    f32 adductus  = _lenis(v->adductio) * via;
+    f32 versio    = _inter(1.0f, mores->versio, adductus);
 
     si (!(via > 0.0f))
     {
@@ -144,9 +144,9 @@ ambulator_visor_mores_oculi (
         versio *= mores->haesio;
     }
     lusoris->oculi_distantia *= _inter(_inter(1.0f, mores->distantia,
-        via), mores->adducta, adductio);
+        via), mores->adducta, adductus);
     lusoris->oculi_umerus     = mores->umerus * via;
-    lusoris->oculi_campus    *= _inter(1.0f, mores->campus, adductio);
+    lusoris->oculi_campus    *= _inter(1.0f, mores->campus, adductus);
     lusoris->oculi_celeritas *= versio;
     lusoris->oculi_celeritas_inclinationis *= versio;
 }
@@ -376,7 +376,7 @@ ambulator_visor_curare (
         && pugna->athletae[ZEPHYRUM].actus != PUGNA_IACET;
     movetur = _movere(&v->via, v->promptum,
         secundae / PROMENDI_MORA);
-    movetur = _movere(&v->adductio, v->agitur && v->adducit,
+    movetur = _movere(&v->adductus, v->agitur && v->adducit,
         secundae / ADDUCENDI_MORA) || movetur;
     v->vultus = v->vultus > secundae ? v->vultus - secundae : 0.0f;
     c->spectat = FALSUM;

@@ -67,7 +67,7 @@ nomen structura {
                 b32 adducit;     /* vocans scribit */
                 b32 agitur;      /* promptum, et persona potest */
                 f32 via;         /* 0 .. 1: oculus super umerum */
-                f32 adductio;    /* 0 .. 1 */
+                f32 adductus;    /* 0 .. 1 */
                 f32 vultus;      /* secundae: iactum spectat */
          TelumManus manus;
         IactusForma forma;       /* sub caelo, cum modis */

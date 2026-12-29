@@ -2637,7 +2637,7 @@ _pugnae_gradum_ornare (
 
 /* in gradu pugnae ipso: quod lusor iacit */
 interior vacuum
-_visorem_gradui (
+_telum_gradui (
                  vacuum* contextus,
                   Pugna* pugna,
     constans PugnaMores* mores)
@@ -2798,7 +2798,7 @@ _pugnam_parare (
         &cursus->constitutio.iactuum);
     ambulator_pugna_incipere(&cursus->pugna, &cursus->constitutio.pugna,
         (i64)optiones->terrenum);
-    cursus->pugna.missilia     = _visorem_gradui;
+    cursus->pugna.missilia     = _telum_gradui;
     cursus->pugna.post_gradum  = _pugnae_gradum_ornare;
     cursus->pugna.contextus    = cursus;
     _gigantem_parare(cursus);
