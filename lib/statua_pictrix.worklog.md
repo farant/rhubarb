@@ -1032,11 +1032,16 @@ castle 9.7 -> 6.3. 32 reference pictures identical after each step.
 `_colligere` computed the view planes (tan, two sqrt), the scale of the
 node matrix (sqrt) and the sphere centre anew for every part, some of
 them twice. Now the planes are one `StatuaCribrum` per frame, the scale
-is once per node and the centre once per part. `qsort` with a compare
-function became a counting sort over the bytes of the key.
+is once per node and the centre once per part. `qsort` became a byte
+sort; the function is the one from the dungeon thread, word for word.
 
 FIXED on the way: this file had its own `_amplificatio` = longest axis.
 For slanted axes (a turned part under uneven scale) that is LESS than
 the true stretch, so a sphere could be judged outside too early. Both
 the light box and the useless-shadow test (new today) used it. Now
 `statua_amplificatio` from statua_pictura, which is never too small.
+
+Not kept: reusing the walker's painted 2D table while its draw list is
+unchanged. With the cheap pattern fill it adds 3 % on the mini. On the
+Alienware the CPU part falls by 0.6 ms, but the reported GPU time rises
+from about 11 to 20 ms in every pair, cause unknown.

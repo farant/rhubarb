@@ -131,8 +131,6 @@ structura Pictrix {
                          i32  umbratores_versi;
              ID3D11Texture2D* textura;
     ID3D11ShaderResourceView* textura_visa;
-                constans i32* textura_pixela;   /* tradita ... */
-                         i32  textura_versio;   /* huius versionis */
                          i32  textura_latitudo;
                          i32  textura_altitudo;
                          i32  latitudo;       /* metae, pixela vera */
@@ -884,7 +882,6 @@ _texturam_solvere (
         (vacuum)ID3D11Texture2D_Release(p->textura);
         p->textura = NIHIL;
     }
-    p->textura_versio    = ZEPHYRUM;
     p->textura_latitudo  = ZEPHYRUM;
     p->textura_altitudo  = ZEPHYRUM;
 }
@@ -1410,19 +1407,9 @@ pictrix_quadrum_incipere (
 
 b32
 pictrix_tabulam_pingere (
-                     Pictrix* p,
+                    Pictrix* p,
     constans TabulaPixelorum* tabula,
-                         b32  miscere)
-{
-    redde pictrix_tabulam_versam_pingere(p, tabula, ZEPHYRUM, miscere);
-}
-
-b32
-pictrix_tabulam_versam_pingere (
-                     Pictrix* p,
-    constans TabulaPixelorum* tabula,
-                         i32  versio,
-                         b32  miscere)
+                        b32  miscere)
 {
     D3D11_MAPPED_SUBRESOURCE  locus;
               D3D11_VIEWPORT  visus;
@@ -1439,32 +1426,23 @@ pictrix_tabulam_versam_pingere (
     {
         redde FALSUM;
     }
-    /* _texturam_parare texturam alius mensurae iam dimisit (versio
-     * ZEPHYRUM) */
-    si (   versio            == ZEPHYRUM || p->textura_versio != versio
-        || p->textura_pixela != tabula->pixela)
+    si (FAILED(ID3D11DeviceContext_Map(p->contextus,
+        (ID3D11Resource*)p->textura, ZEPHYRUM, D3D11_MAP_WRITE_DISCARD,
+        ZEPHYRUM, &locus)))
     {
-        p->textura_versio = ZEPHYRUM;
-        si (FAILED(ID3D11DeviceContext_Map(p->contextus,
-            (ID3D11Resource*)p->textura, ZEPHYRUM,
-            D3D11_MAP_WRITE_DISCARD, ZEPHYRUM, &locus)))
-        {
-            redde FALSUM;
-        }
-        linea       = tabula->latitudo * (i32)magnitudo(i32);
-        fons        = (constans i8*)tabula->pixela;
-        destinatio  = (i8*)locus.pData;
-        per (y = ZEPHYRUM; y < tabula->altitudo; y++)
-        {
-            memcpy(destinatio, fons, linea);
-            fons       += linea;
-            destinatio += locus.RowPitch;
-        }
-        ID3D11DeviceContext_Unmap(p->contextus,
-            (ID3D11Resource*)p->textura, ZEPHYRUM);
-        p->textura_pixela  = tabula->pixela;
-        p->textura_versio  = versio;
+        redde FALSUM;
     }
+    linea       = tabula->latitudo * (i32)magnitudo(i32);
+    fons        = (constans i8*)tabula->pixela;
+    destinatio  = (i8*)locus.pData;
+    per (y = ZEPHYRUM; y < tabula->altitudo; y++)
+    {
+        memcpy(destinatio, fons, linea);
+        fons       += linea;
+        destinatio += locus.RowPitch;
+    }
+    ID3D11DeviceContext_Unmap(p->contextus,
+        (ID3D11Resource*)p->textura, ZEPHYRUM);
 
     windows_metam_computare(p->latitudo, p->altitudo, tabula->latitudo,
         tabula->altitudo, &meta_latitudo, &meta_altitudo);

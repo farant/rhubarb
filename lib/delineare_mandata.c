@@ -7,9 +7,6 @@
 
 #include <string.h>
 
-#define MAXIMUM(a, b) ((a) > (b) ? (a) : (b))
-#define MINIMUM(a, b) ((a) < (b) ? (a) : (b))
-
 #define SCAENAE_MAXIMAE LXIV
 
 
@@ -301,52 +298,51 @@ _exemplar_secare (
             s32  y1 = y + altitudo;
             s32  a;
             s32  b;
-    constans i8* bitus    = exemplar_obtinere(exemplar);
-            b32  solidus  = ctx->modus == MODUS_SOLIDUS;
+    constans i8* octeti   = exemplar_obtinere(exemplar);
             i32  pixelum  = color_ad_pixelum(color);
+            i32  octetus;
+            i32* ordo;
 
-    si (!bitus || !t->pixela)
+    si (!octeti || !t->pixela)
     {
         redde;
     }
-    x0 = MAXIMUM(x0, ZEPHYRUM);
-    y0 = MAXIMUM(y0, ZEPHYRUM);
-    x1 = MINIMUM(x1, (s32)t->latitudo);
-    y1 = MINIMUM(y1, (s32)t->altitudo);
-    si (solidus)
+    /* sectio cum tabula ET praecisione semel (praecisio numquam
+     * negativa), deinde octetus unus per ordinem et pixela directe:
+     * modus hic semper solidus est */
+    si (x0 < (s32)ctx->praecisio_x)
     {
-        /* praecisio semel, ut in delineare_rectangulum_plenum */
-        x0 = MAXIMUM(x0, (s32)ctx->praecisio_x);
-        y0 = MAXIMUM(y0, (s32)ctx->praecisio_y);
-        x1 = MINIMUM(x1, (s32)(ctx->praecisio_x
-            + ctx->praecisio_latitudo));
-        y1 = MINIMUM(y1, (s32)(ctx->praecisio_y
-            + ctx->praecisio_altitudo));
+        x0 = (s32)ctx->praecisio_x;
     }
-    per (b = y0; solidus && b < y1; b++)
+    si (y0 < (s32)ctx->praecisio_y)
     {
-        i32* ordo    = t->pixela + (i32)b * t->latitudo;
-        i32  versus  = (i32)bitus[b & VII];
-
-        si (versus == ZEPHYRUM)
-        {
-            perge;
-        }
+        y0 = (s32)ctx->praecisio_y;
+    }
+    si (x1 > (s32)(ctx->praecisio_x + ctx->praecisio_latitudo))
+    {
+        x1 = (s32)(ctx->praecisio_x + ctx->praecisio_latitudo);
+    }
+    si (y1 > (s32)(ctx->praecisio_y + ctx->praecisio_altitudo))
+    {
+        y1 = (s32)(ctx->praecisio_y + ctx->praecisio_altitudo);
+    }
+    si (x1 > (s32)t->latitudo)
+    {
+        x1 = (s32)t->latitudo;
+    }
+    si (y1 > (s32)t->altitudo)
+    {
+        y1 = (s32)t->altitudo;
+    }
+    per (b = y0; b < y1; b++)
+    {
+        octetus  = (i32)octeti[b & VII];
+        ordo     = t->pixela + (i32)b * t->latitudo;
         per (a = x0; a < x1; a++)
         {
-            si ((versus >> (VII - ((i32)a & VII))) & I)
+            si (octetus & (I << (VII - (a & VII))))
             {
                 ordo[a] = pixelum;
-            }
-        }
-    }
-    per (b = y0; !solidus && b < y1; b++)
-    {
-        per (a = x0; a < x1; a++)
-        {
-            si (exemplar_punctum(exemplar, a, b))
-            {
-                delineare_pixelum(ctx, (i32)a, (i32)b, color);
             }
         }
     }

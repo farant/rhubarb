@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2337 questions in 594 units · quomodo 1289 · cur 318 · quid 332 · possumne 398</p>
+<p class="nota">2336 questions in 594 units · quomodo 1288 · cur 318 · quid 332 · possumne 398</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -304,7 +304,7 @@
 <li><a href="#librarium_visus">librarium_visus</a> <span class="nota">3</span></li>
 <li><a href="#libro_paginarum">libro_paginarum</a> <span class="nota">3</span></li>
 <li><a href="#ligamina">ligamina</a> <span class="nota">2</span></li>
-<li><a href="#ludus_fenestra">ludus_fenestra</a> <span class="nota">9</span></li>
+<li><a href="#ludus_fenestra">ludus_fenestra</a> <span class="nota">8</span></li>
 <li><a href="#ludus_servatus">ludus_servatus</a> <span class="nota">3</span></li>
 <li><a href="#machina">machina</a> <span class="nota">3</span></li>
 <li><a href="#macho">macho</a> <span class="nota">3</span></li>
@@ -4307,8 +4307,6 @@
 <div class="responsum">Table pixels, never window points. On EVENTUS_MUTARE_MAGNITUDINEM, ludus_fenestra_tractare refits the table with tabula_pixelorum_ad_fenestram (scale kept, buffer grown in the piscina only when it gets bigger) and rewrites the event's size to the table's before passing it on. The very first event or frame first sends one synthetic MUTARE_MAGNITUDINEM with the table's size. An event with tempus ZEPHYRUM is stamped with nunc.<br><span class="nota">symbolum <code>ludus_fenestra_tractare</code> <code>tabula_pixelorum_ad_fenestram</code></span></div></li>
 <li id="ludus_fenestra-8"><span class="status">possumne</span>can I destroy a LudusFenestra and free its frame memory?
 <div class="responsum">Not through the API: there is no destroy function. The struct lives in your piscina, but ludus_fenestra_creare also makes its own dynamic piscina for frames (&quot;ludus_quadrum&quot;, LXIV * M initial), and nothing ever destroys it. Destroying your piscina does not release it. The field is public, so code that creates many (such as tests) can call piscina_destruere(lf-&gt;piscina_quadri) itself once it is done with lf; nothing in the tree does today. Apps create one per process.<br><span class="nota">symbolum <code>ludus_fenestra_creare</code> <code>piscina_generare_dynamicum</code> <code>piscina_destruere</code></span></div></li>
-<li id="ludus_fenestra-9"><span class="status">quomodo</span>how do I avoid repainting and uploading the table when nothing on it changed?
-<div class="responsum">Call ludus_fenestra_parsimoniam_ponere(lf) once. A frame with the same draw list, table and theme colours is then not repainted. Pass lf-&gt;tabulae_versio to pictrix_tabulam_versam_pingere, which uploads only when that version changed. Nobody else may write into the table, and a draw list with an image always repaints.<br><span class="nota">symbolum <code>ludus_fenestra_parsimoniam_ponere</code> <code>pictrix_tabulam_versam_pingere</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 </ol>
 
 <h2 id="ludus_servatus">ludus_servatus</h2>

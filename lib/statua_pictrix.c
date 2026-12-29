@@ -1513,54 +1513,80 @@ nomen character clavis_statuas_capit[
     STATUA_PICTRIX_STATUAE_MAXIMAE <= CLAVIS_STATUA_MAXIMA + I
         ? I : -I];
 
-/* partes visas per clavem ordinare, pares ordine collectionis:
- * per octetos clavis ab infimo, quisque transitus stabilis (partes
- * ordine crescente veniunt). Octetus omnibus idem omittitur. */
+interior integer
+_visas_comparare (
+    constans vacuum* a,
+    constans vacuum* b)
+{
+    constans Visa* x = (constans Visa*)a;
+    constans Visa* y = (constans Visa*)b;
+
+    si (x->clavis != y->clavis)
+    {
+        redde x->clavis < y->clavis ? -I : I;
+    }
+    si (x->ordo != y->ordo)
+    {
+        redde x->ordo < y->ordo ? -I : I;
+    }
+    redde ZEPHYRUM;
+}
+
+/* ordo idem ac comparatio (clavis, deinde ordo): partes iam per ordinem
+ * colliguntur, et octeti clavis ab imo stabiliter digeruntur. Octetus
+ * omnibus idem praeteritur. Paucae: per comparationem. */
 interior vacuum
 _visas_ordinare (
     StatuaPictrix* sp,
-              i32  n)
+              i32  numerus)
 {
-    i32 numeri[IV][CCLVI];
-    i32 k;
-    i32 o;
+     i32  summae[IV][CCLVI];
+    Visa* a = sp->visae;
+    Visa* b = sp->visae_alterae;
+     i32  k;
+     i32  j;
 
-    memset(numeri, ZEPHYRUM, magnitudo(numeri));
-    per (k = ZEPHYRUM; k < n; k++)
+    si (numerus < LXIV)
     {
-        i32 clavis = sp->visae[k].clavis;
-
-        per (o = ZEPHYRUM; o < IV; o++)
+        qsort(sp->visae, (memoriae_index)numerus, magnitudo(Visa),
+            _visas_comparare);
+        redde;
+    }
+    memset(summae, ZEPHYRUM, magnitudo(summae));
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        per (j = ZEPHYRUM; j < IV; j++)
         {
-            numeri[o][(clavis >> (o * VIII)) & 0xFFu]++;
+            summae[j][(a[k].clavis >> (j * VIII)) & 0xFFu]++;
         }
     }
-    per (o = ZEPHYRUM; o < IV && n > ZEPHYRUM; o++)
+    per (j = ZEPHYRUM; j < IV; j++)
     {
-         i32  gradus  = o * VIII;
-        Visa* fons    = sp->visae;
-        Visa* meta    = sp->visae_alterae;
-         i32  summa   = ZEPHYRUM;
+        Visa* c;
+         i32  locus = ZEPHYRUM;
 
-        si (numeri[o][(fons[ZEPHYRUM].clavis >> gradus) & 0xFFu] == n)
+        si (summae[j][(a[ZEPHYRUM].clavis >> (j * VIII)) & 0xFFu]
+            == numerus)
         {
             perge;
         }
         per (k = ZEPHYRUM; k < CCLVI; k++)
         {
-            i32 hic = numeri[o][k];
+            i32 n = summae[j][k];
 
-            numeri[o][k]  = summa;
-            summa         += hic;
+            summae[j][k]  = locus;
+            locus         += n;
         }
-        per (k = ZEPHYRUM; k < n; k++)
+        per (k = ZEPHYRUM; k < numerus; k++)
         {
-            meta[numeri[o][(fons[k].clavis >> gradus) & 0xFFu]++] =
-                fons[k];
+            b[summae[j][(a[k].clavis >> (j * VIII)) & 0xFFu]++] = a[k];
         }
-        sp->visae          = meta;
-        sp->visae_alterae  = fons;
+        c = a;
+        a = b;
+        b = c;
     }
+    sp->visae          = a;
+    sp->visae_alterae  = b;
 }
 
 /* Quo partes colliguntur. Bis per quadrum lucis: semel oculo, semel

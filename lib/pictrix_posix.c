@@ -79,17 +79,6 @@ pictrix_tabulam_pingere (
 }
 
 b32
-pictrix_tabulam_versam_pingere (
-                     Pictrix* pictrix,
-    constans TabulaPixelorum* tabula,
-                         i32  versio,
-                         b32  miscere)
-{
-    (vacuum)versio;
-    redde pictrix_tabulam_pingere(pictrix, tabula, miscere);
-}
-
-b32
 pictrix_praesentare (
     Pictrix* pictrix)
 {

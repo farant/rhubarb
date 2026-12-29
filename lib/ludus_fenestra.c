@@ -140,81 +140,14 @@ ludus_quadrum_agere (
     lf->mensurae.ms_compositionis  += ms;
 }
 
-b32
-ludus_fenestra_parsimoniam_ponere (
-    LudusFenestra* lf)
-{
-    si (!lf)
-    {
-        redde FALSUM;
-    }
-    si (!lf->piscina_prior)
-    {
-        lf->piscina_prior = piscina_generare_dynamicum("ludus_prior",
-                                                       LXIV * M);
-    }
-    redde lf->piscina_prior != NIHIL;
-}
-
-/* summa colorum thematis: mandata colores per signa nominant, ergo
- * thema mutatum tabulam mutat mandatis eisdem */
-interior i32
-_colores_summare (vacuum)
-{
-    i32 summa = 2166136261u;
-    i32 k;
-
-    per (k = ZEPHYRUM; k < (i32)COLOR_COUNT; k++)
-    {
-        summa = (summa ^ color_ad_pixelum(thema_color((ColorThema)k)))
-            * 16777619u;
-    }
-    per (k = ZEPHYRUM; k < CCLVI; k++)
-    {
-        summa = (summa ^ color_ad_pixelum(
-            thema_color_ex_indice_colorationis((i8)k))) * 16777619u;
-    }
-    redde summa;
-}
-
-/* tabula iam tenet quod mandata nova pingerent */
-interior b32
-_tabula_valet (
-    constans LudusFenestra* lf,
-          constans Mandata* priora,
-                       i32  colores)
-{
-    i32 n = mandata_numerus(lf->mandata);
-    i32 k;
-
-    si (   !priora || lf->tabulae_versio == ZEPHYRUM
-        || lf->tabulae_pixela     != lf->tabula->pixela
-        || lf->tabulae_mensura[0] != lf->tabula->latitudo
-        || lf->tabulae_mensura[I] != lf->tabula->altitudo
-        || lf->tabulae_colores    != colores)
-    {
-        redde FALSUM;
-    }
-    per (k = ZEPHYRUM; k < n; k++)
-    {
-        si (mandata_obtinere(lf->mandata, k)->genus == MANDATUM_IMAGO)
-        {
-            redde FALSUM;
-        }
-    }
-    redde mandata_aequalia(priora, lf->mandata);
-}
-
 vacuum
 ludus_quadrum_pingere (
     LudusFenestra* lf)
 {
-    constans Mandata* priora   = NIHIL;
-                 i32  colores  = ZEPHYRUM;
-                 s64  t1;
-                 s64  t2;
-                 s64  t3;
-                 b32  recens;
+    s64 t1;
+    s64 t2;
+    s64 t3;
+    b32 recens;
 
     si (!lf)
     {
@@ -222,35 +155,14 @@ ludus_quadrum_pingere (
     }
     recens  = versionem_summare(lf) == lf->versio_acta;
     t1      = fenestra_tempus_ms();
-    si (lf->piscina_prior)
-    {
-        /* mandata priora manent: piscinae alternant */
-        Piscina* p = lf->piscina_prior;
-
-        lf->piscina_prior   = lf->piscina_quadri;
-        lf->piscina_quadri  = p;
-        priora              = lf->mandata;
-        colores             = _colores_summare();
-    }
     piscina_vacare(lf->piscina_quadri);
     lf->mandata = mandata_creare(lf->piscina_quadri, lf->d->intern);
     pingere(dispensator_arbor(lf->d), lf->figurae, lf->thema,
         lf->mandata);
     t2 = fenestra_tempus_ms();
-    si (!_tabula_valet(lf, priora, colores))
-    {
-        tabula_pixelorum_vacare(lf->tabula,
-            color_ad_pixelum(thema_color(COLOR_BACKGROUND)));
-        delineare_mandata(lf->mandata, lf->tabula, lf->fons,
-            lf->fons_ctx);
-        /* ZEPHYRUM "nulla versio" significat */
-        lf->tabulae_versio++;
-        lf->tabulae_versio      += lf->tabulae_versio == ZEPHYRUM;
-        lf->tabulae_pixela      = lf->tabula->pixela;
-        lf->tabulae_mensura[0]  = lf->tabula->latitudo;
-        lf->tabulae_mensura[I]  = lf->tabula->altitudo;
-        lf->tabulae_colores     = colores;
-    }
+    tabula_pixelorum_vacare(lf->tabula,
+        color_ad_pixelum(thema_color(COLOR_BACKGROUND)));
+    delineare_mandata(lf->mandata, lf->tabula, lf->fons, lf->fons_ctx);
     t3 = fenestra_tempus_ms();
     lf->mensurae.quadra++;
     /* mutatum ante pictionem, post agere: adhuc pingendum. Quod pictio

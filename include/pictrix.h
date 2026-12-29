@@ -112,17 +112,6 @@ pictrix_tabulam_pingere (
     constans TabulaPixelorum* tabula,
                          b32  miscere);
 
-/* Idem, sed pixela machinae non iterum traduntur si machina iam hanc
- * tabulam (pixela, mensura) huius VERSIONIS tenet. Vocans versionem
- * mutat quotiens pixela mutat; versio ZEPHYRUM: semper traditur, ut
- * pictrix_tabulam_pingere facit */
-b32
-pictrix_tabulam_versam_pingere (
-                     Pictrix* pictrix,
-    constans TabulaPixelorum* tabula,
-                         i32  versio,
-                         b32  miscere);
-
 /* Quadrum in schirmum mittere */
 b32
 pictrix_praesentare (

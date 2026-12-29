@@ -163,24 +163,3 @@ which writes to the store while painting does not ask for a new frame
 for ever. With the halves apart, an event BETWEEN them would be counted
 as painted. So painting compares the store version with the one after the
 last step, and if they differ records the older one.
-
-## 2026-12-29 - reuse the table while nothing on it changes
-
-`ludus_fenestra_parsimoniam_ponere`. In the walker the draw list was
-the same in all 800 frames checked, yet each frame cleared and
-repainted 960 x 540 pixels (about 1 ms on the mini) and then uploaded
-them again (about 0.3 ms). Now a frame with the same draw list, table,
-size and theme colours is not repainted, and `tabulae_versio` stays.
-Walker, mini, 1920x1080: 5.0 -> 4.6 ms near trees, 5.5 -> 5.0 castle,
-3.55 -> 3.2 night.
-
-- Opt-in, only the walker turns it on. Nobody else may write into the
-  table then, and vicus was not checked for that.
-- A draw list with an IMAGE always repaints: the image source can give
-  other pixels under the same name.
-- Colours are named by theme token in the draw list, so a theme change
-  is not visible in it. That is what `tabulae_colores` is for.
-- The caller passes `tabulae_versio` to
-  `pictrix_tabulam_versam_pingere`. A plain "unchanged" flag would be
-  wrong: if a repainted table is never presented (window minimised),
-  the next frame would show the old texture.
