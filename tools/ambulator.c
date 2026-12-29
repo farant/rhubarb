@@ -5039,9 +5039,11 @@ _oculum_quatere (
        StatuaOculus* oculus)
 {
     constans AmbulatorPugna* a = &cursus->pugna;
-    f32 vis = a->gigas.tremor * cursus->constitutio.gigantes.quassatio;
-    f64 t = (f64)(((f32)a->pugna.passus + a->pars) * PUGNA_DT);
+                        f32  vis;
+                        f64  t;
 
+    vis  = a->gigas.tremor * cursus->constitutio.gigantes.quassatio;
+    t    = (f64)(((f32)a->pugna.passus + a->pars) * PUGNA_DT);
     si (!cursus->pugna_valet || !(vis > 0.002f) || !_in_terra(cursus))
     {
         redde;
