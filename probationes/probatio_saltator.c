@@ -666,9 +666,9 @@ _sectio_constitutio (
     CREDO_VERUM(saltator_constitutio_instituere(tabula, &mores,
         &causa));
     CREDO_AEQUALIS_I32(constitutio_ligata_scribere(tabula, VERUM),
-        XXII);
+        XXIII);
     CREDO_AEQUALIS_I32((i32)magnitudo(mores) / (i32)magnitudo(f32),
-        XXII);
+        XXIII);
     CREDO_VERUM(memcmp(&mores, &prius, magnitudo(mores)) == ZEPHYRUM);
     constitutio_destruere(tabula);
 }

@@ -56,6 +56,7 @@
 /* <aedilis corpus="lib/harena_hypogeum.c"/> */
 
 #include "latina.h"
+#include "gigantes.h"
 #include "gigas.h"
 #include "collisio.h"
 #include "hypogeum.h"
@@ -168,15 +169,29 @@ nomen structura {
                 f32 dolii_radius; /* pictori: quo vis perveniat */
                 i32 alia_per;     /* vocans ponit; 0: numquam */
                 s32 alia_prima;   /* vocans ponit; ab hoc solo */
+                s32 castra;       /* vocans ponit: quot sola ex C
+                                   * mercatorem habeant; 0: nullum */
                 b32 exspectat;    /* solum aliud a vocante agitur */
                 /* vocans ponit post incipere; NIHIL: arena incolas
                  * solitos habet */
 constans GigasMores* gigantis;
-              Gigas  gigas;        /* aulae trochleae custos */
-                b32  gigas_victus;
+constans GigasMores* truces;       /* idem; NIHIL: lapideus semper */
+           Gigantes  gigantes;     /* aulae trochleae custodes */
+                b32  gigas_victus; /* omnes huius soli victi */
                 i32  gigas_athletarum;
                 b32  ad_gigantem;  /* ad trochleam, custos vivit */
 } HarenaHypogeum;
+
+/* quot truces aulam soli custodiant: ZEPHYRUM (gigas lapideus) in
+ * arena prima, deinde unus, duo, tres */
+i32
+harena_hypogeum_trucum (
+    s32 profunditas);
+
+/* mores custodum soli praesentis; NIHIL: nulli */
+constans GigasMores*
+harena_hypogeum_custodis_mores (
+    constans HarenaHypogeum* h);
 
 /* mores ad profunditatem aucti: solo pari plures limaces, impari
  * plures sporae, usque ad fines hypogei */
@@ -241,6 +256,16 @@ harena_hypogeum_ex_viatico (
      constans HypogeumMores* incolarum,
     constans HarenaViaticum* viaticum);
 
+/* mercatores ex hoc solo inclusive: solum idem iterum struitur, quia
+ * harena_hypogeum_incipere sine eis struit. @centesimae: vide 'castra' */
+b32
+harena_hypogeum_castra_sinere (
+            HarenaHypogeum* h,
+                     Pugna* pugna,
+       constans PugnaMores* mores,
+    constans HypogeumMores* incolarum,
+                       s32  centesimae);
+
 /* post casum: solum idem, incolae novi, vita plena */
 b32
 harena_hypogeum_resurgere (
@@ -259,6 +284,16 @@ harena_hypogeum_gradi (
     constans PugnaVoluntas* voluntates,
                        f32  dt);
 
+/* dolia intra @radium loci accenduntur, ut ab ictu */
+vacuum
+harena_hypogeum_dolia_accendere (
+            HarenaHypogeum* h,
+                     Pugna* pugna,
+    constans HypogeumMores* incolarum,
+                       f32  x,
+                       f32  z,
+                       f32  radius);
+
 /* cubiculum ad locum mundi, muris @margo ablatis; NULLUM licet */
 s32
 harena_hypogeum_cubiculum (
@@ -274,6 +309,17 @@ harena_hypogeum_medium (
                         s32  cubiculum,
                         f32* x,
                         f32* z);
+
+/* aula custodis tota in mundo: XII x XXIV, a solo
+ * HYPOGEUM_ARENAE_MAGNAE XXIV x XXIV; ibi custodes duo aut tres
+ * capiuntur. FALSUM: solum arenam non habet */
+b32
+harena_hypogeum_arenae_fines (
+    constans HarenaHypogeum* h,
+                        f32* minimum_x,
+                        f32* maximum_x,
+                        f32* minimum_z,
+                        f32* maximum_z);
 
 /* latus @index craticulae, 0 .. HARENA_HYPOGEUM_MURI - I */
 HarenaMurus
@@ -293,6 +339,15 @@ b32
 harena_hypogeum_patet (
     constans HarenaHypogeum* h,
                         s32  cubiculum);
+
+/* inter puncta nihil altius dolio stat? (quo explosio perveniat) */
+b32
+harena_hypogeum_linea_patet (
+    constans HarenaHypogeum* h,
+                        f32  x,
+                        f32  z,
+                        f32  ad_x,
+                        f32  ad_z);
 
 /* athleta quem machina per solum regit: pugnat, clavem petit, portam,
  * scalam. Pro probationibus et spectaculo */

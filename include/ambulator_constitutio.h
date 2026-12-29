@@ -22,13 +22,22 @@
 #include "xar.h"
 #include "volumen.h"
 #include "acies_visus.h"
+#include "ambulator_castra.h"
 #include "ambulator_gigas.h"
+#include "ambulator_praeda.h"
+#include "artes_praemium.h"
 #include "aura.h"
 #include "cadentia.h"
 #include "grex.h"
+#include "harena_elementa.h"
+#include "harena_iactus.h"
+#include "harena_merces.h"
+#include "harena_mores.h"
+#include "hypogeum.h"
 #include "mundus_lusor.h"
 #include "pugna_mores.h"
 #include "tormentum_lusor.h"
+#include "unda_lusor.h"
 #include "constitutio.h"
 #include "constitutio_acta.h"
 
@@ -53,10 +62,21 @@ nomen structura {
     /* vocans quoque quadro in personam ductam transcribit */
           MundusLusorMores lusor;
        TormentumLusorMores tormentum;
+            UndaLusorMores unda;          /* quoque gradu lecti */
                 PugnaMores pugna;         /* quoque gradu lecti */
                 GigasMores gigantis;      /* quoque gradu lecti */
     AmbulatorGigantesMores gigantes;  /* ubi et quam crebro */
+      AmbulatorPraedaMores praeda;        /* quoque gradu lecti */
+               CastraMores castra;        /* mercatores vagi */
            AciesVisusMores acies;         /* quoque quadro lecti */
+                ArtesMores artes;         /* item, etiam in antris */
+    /* hypogea: 'pugna', 'gigantis' et 'artes' supra eadem sunt */
+               HarenaMores visus;
+             HypogeumMores incolarum;
+                GigasMores truces;
+         HarenaMercesMores mercium;       /* foris quoque: comites */
+         HarenaIactusMores iactuum;
+       HarenaElementaMores elementorum;
                        b32 aura_mutata;   /* applicatione ultima */
                        b32 oves_mutatae;
 } AmbulatorConstitutio;

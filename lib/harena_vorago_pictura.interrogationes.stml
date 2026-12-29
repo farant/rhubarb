@@ -1,0 +1,12 @@
+<interrogationes unitas="harena_vorago_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw a hole floor with its table and the camera that moves back?
+    <responsum symbolum="harena_vorago_picturam_incipere" via="lib/harena_vorago_pictura.c">Build the shapes with
+      harena_vorago_picturam_incipere, give harena_vorago_locare to
+      harena_picturam_locum_ponere, and before each frame pass the camera
+      from harena_vorago_oculus to harena_picturam_a_latere and the hole
+      from harena_vorago_foramen_visum to
+      harena_picturam_fauces_ponere.</responsum>
+  </interrogatio>
+</interrogationes>

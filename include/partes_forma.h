@@ -26,6 +26,7 @@
 nomen enumeratio {
     PARTES_CAVERNA = ZEPHYRUM,
     PARTES_CELLA,
+    PARTES_CISTERNA,
     PARTES_THEMATA
 } PartesThema;
 
@@ -47,9 +48,11 @@ nomen enumeratio {
     PARS_DOLIUM,
     PARS_ARCA,
     PARS_ARA,                 /* sacellum: crux et candelae */
-    PARS_CRYSTALLI,           /* lucentes; haec tria sine corpore */
+    PARS_CRYSTALLI,           /* lucentes; haec omnia sine corpore */
     PARS_OSSA,
     PARS_FILICES,
+    PARS_AMPHORAE,
+    PARS_NYMPHAEAE,           /* in PARTES_AQUAE_LIBRA natant */
     PARTES_GENERA
 } PartisGenus;
 

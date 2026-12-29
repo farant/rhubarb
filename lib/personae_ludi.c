@@ -1,11 +1,11 @@
-/* harena_personae.c - vide harena_personae.h */
+/* personae_ludi.c - vide personae_ludi.h */
 
-#include "harena_personae.h"
+#include "personae_ludi.h"
 #include <string.h>
 
 /* portata: telum vulpis et cuniculae 1.6 attingit, ceterorum manus aut
  * tela 1.0 ad 1.4 */
-hic_manens constans HarenaPersona PERSONAE[HARENAE_PERSONAE] = {
+hic_manens constans PersonaLudi PERSONAE[PERSONAE_LUDI] = {
     { "fox", "Fox tinkerer", "statuae/fox-tinkerer.glb", 0.0f },
     { "rabbit", "Rabbit seamstress", "statuae/rabbit-seamstress.glb",
       0.0f },
@@ -18,25 +18,25 @@ hic_manens constans HarenaPersona PERSONAE[HARENAE_PERSONAE] = {
     { "aviator", "Child aviator", "statuae/child-aviator.glb", -0.6f }
 };
 
-constans HarenaPersona*
-harena_persona (
+constans PersonaLudi*
+persona_ludi (
     i32 index)
 {
-    redde index < HARENAE_PERSONAE ? &PERSONAE[index] : NIHIL;
+    redde index < PERSONAE_LUDI ? &PERSONAE[index] : NIHIL;
 }
 
 i32
-harena_personam_invenire (
+personam_ludi_invenire (
     constans character* titulus)
 {
     i32 k;
 
-    per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
+    per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
     {
         si (strcmp(PERSONAE[k].titulus, titulus) == ZEPHYRUM)
         {
             redde k;
         }
     }
-    redde HARENAE_PERSONAE;
+    redde PERSONAE_LUDI;
 }

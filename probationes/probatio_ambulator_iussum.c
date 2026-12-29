@@ -178,6 +178,9 @@ _sectio_limites (
     CREDO_VERUM(_valet("persona -1", AMBULATOR_IUSSUM_PERSONA, I,
         -1.0f, 0.0f));
     CREDO_VERUM(_recusatur("persona 2", AMBULATOR_IUSSUM_PERSONA));
+    CREDO_VERUM(_valet("clavis 116", AMBULATOR_IUSSUM_CLAVIS, I,
+        116.0f, 0.0f));
+    CREDO_VERUM(_recusatur("clavis 7", AMBULATOR_IUSSUM_CLAVIS));
 }
 
 interior vacuum

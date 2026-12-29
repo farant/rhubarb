@@ -313,20 +313,43 @@ ambulator_castella_longe_parare (
 }
 
 vacuum
+ambulator_castella_aliena_ponere (
+             AmbulatorCastella* c,
+         constans StatuaLocata* picturae,
+    constans Statua* constans* gressus,
+                           i32  numerus)
+{
+    c->aliena             = picturae;
+    c->alienorum_gressus  = gressus;
+    c->alienorum          = numerus;
+}
+
+vacuum
 ambulator_castella_opera_dare (
     AmbulatorCastella* c,
                   i32  tempus_anni)
 {
        StatuaLocata  picturae[TERRENUM_TESSERAE_OPERA_MAXIMA];
     constans Statua* gressus[TERRENUM_TESSERAE_OPERA_MAXIMA];
-                s32  n        = castella_situs_index_numerus(c->situs);
+                s32  n        = c->situs
+                        ? castella_situs_index_numerus(c->situs)
+                        : ZEPHYRUM;
                 s32  numerus  = ZEPHYRUM;
                 s32  k;
 
     c->operum_petita = ZEPHYRUM;
-    si (!c->situs || !c->tesserae)
+    /* castellum unum iussum: opus eius iam positum manet */
+    si (!c->tesserae || c->castellum || (!c->situs && !c->aliena))
     {
         redde;
+    }
+    c->operum_petita = c->alienorum;
+    per (k = ZEPHYRUM; k < (s32)c->alienorum
+        && numerus < TERRENUM_TESSERAE_OPERA_MAXIMA; k++)
+    {
+        picturae[numerus]  = c->aliena[k];
+        gressus[numerus]   = c->alienorum_gressus[k];
+        numerus++;
     }
     per (k = ZEPHYRUM; k < n; k++)
     {

@@ -20,11 +20,39 @@
 #define HARENA_SONI  XXIV              /* index: genus eventus, plus
                                       * ictus tertius */
 
+/* quae pugna ipsa non nuntiat */
+nomen enumeratio {
+    HARENA_SONUS_NUMMUS = ZEPHYRUM,
+    HARENA_SONUS_EMPTIO,
+    HARENA_SONUS_NEGAT,              /* emi non potuit */
+    HARENA_SONUS_SANAT,              /* assecla ducem */
+    HARENA_SONUS_VORAT,              /* foramen rem parvam */
+    HARENA_SONUS_VORAT_MAGNUM,
+    HARENA_SONUS_ASPERGO,            /* aliquis in aquam cecidit */
+    HARENA_SONUS_IACTUS,
+    HARENA_SONUS_RUMPITUR,           /* glans iacta */
+    HARENA_SONUS_RESILIT,
+    HARENA_SONUS_GERMINAT,
+    HARENA_SONUS_RIGET,              /* frigus */
+    HARENA_SONUS_FRANGITUR,
+    HARENA_SONUS_SOLVITUR,
+    HARENA_SONUS_GLACIES,
+    HARENA_SONUS_ACCENDITUR,         /* ignis */
+    HARENA_SONUS_EXSTINGUITUR,
+    HARENA_SONUS_VAPOR,
+    HARENA_SONUS_FLAGRAT,
+    HARENA_SONUS_FULMEN,
+    HARENA_SONI_RERUM
+} HarenaSonusRei;
+
 nomen structura {
-        SonusAmbiens ambiens;
-         SonusBrevis breves[HARENA_SONI];
-          GigasSonus gigantis;
-    BibliothecaRerum bibliotheca;
+        SonusAmbiens* ambiens;      /* proprius aut ludi alius */
+        SonusAmbiens  proprius;
+         SonusBrevis  breves[HARENA_SONI];
+         SonusBrevis  rerum[HARENA_SONI_RERUM];
+          GigasSonus  gigantis;
+    BibliothecaRerum  bibliotheca;
+                 f32  aqua;           /* 0 .. 1: rivus in fundo */
 } HarenaSonus;
 
 /* @res: radix bibliothecae aut NIHIL. @volumen 0 .. 1. Structura suo
@@ -36,17 +64,35 @@ harena_sonum_aperire (
      constans character* res,
                     f32  volumen);
 
+/* soni soli, in exitu ludi alius iam aperto: is ipse eum curat et
+ * claudit. FALSUM: tacet */
+b32
+harena_sonum_in_alieno (
+     HarenaSonus* s,
+    SonusAmbiens* alienus);
+
 /* post gradum quemque: eventus eius sonant */
 vacuum
 harena_sonum_gradui (
        HarenaSonus* s,
     constans Pugna* pugna);
 
+vacuum
+harena_sonum_rei (
+       HarenaSonus* s,
+    HarenaSonusRei  res);
+
 /* idem ex eventibus gigantis, ubi is adest */
 vacuum
 harena_sonum_gigantis (
        HarenaSonus* s,
     constans Gigas* gigas);
+
+/* quantum aqua currens in fundo audiatur, 0 .. 1; lenitur */
+vacuum
+harena_sonum_aquae (
+    HarenaSonus* s,
+            f32  pars);
 
 /* quoque quadro */
 vacuum

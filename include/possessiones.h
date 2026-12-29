@@ -1,0 +1,100 @@
+/* possessiones.h - POSSESSIONES: quidquid lusor secum fert, in omni
+ * parte ludi idem
+ *
+ * Mundus ambulatoris possessor est; hypogeum ad introitum exemplar
+ * accipit et ad exitum reddit. Structura plana sine indicibus:
+ * assignatione transcribitur.
+ *
+ * SERVATUR in plagula sua (ludus_servatus.h): campus quisque valor
+ * tabulae propriae est, ergo campus postea additus plagulas veteres
+ * non frangit. Plagula laesa aut ab alio ludo tenta non tangitur:
+ * NIHIL redditur et ludus sine servando currit.
+ *
+ * PARS NOVA: membrum in Possessiones, valor in
+ * VALORES, linea in _legere et in possessiones_servare.
+ *
+ * USUS:
+ *   s = possessiones_aperire(via, piscina, &p, &status);
+ *   cum quid mutatum sit: possessiones_servare(s, &p, tempus);
+ *   possessiones_claudere(s);
+ */
+#ifndef POSSESSIONES_H
+#define POSSESSIONES_H
+
+/* <aedilis corpus="lib/possessiones.c"/> */
+
+#include "artes.h"
+#include "latina.h"
+#include "ludus_servatus.h"
+#include "peculium.h"
+#include "piscina.h"
+
+nomen structura {
+    Peculium peculium;
+       Artes artes;
+} Possessiones;
+
+nomen structura PossessionesServatae PossessionesServatae;   /* opacum */
+
+/* nihil habetur praeter puncta artium prima */
+vacuum
+possessiones_incipere (
+    Possessiones* p);
+
+/* plagulam aperire, aut creare, et in @p legere. NIHIL: @p vacuum est
+ * et @status causam dicit */
+PossessionesServatae*
+possessiones_aperire (
+    constans character* via,
+               Piscina* piscina,
+          Possessiones* p,
+   LudusServatusStatus* status);
+
+/* VERUM: linea artium in plagula laesa est aut versionis novioris.
+ * Lusor cum arbore nova ludit; linea ipsa in plagula manet, nec artes
+ * hoc cursu servantur. Exemplar plagulae iuxta iacet,
+ * "VIA.artes-HEX", semel per lineam quamque; quod si fieri non potuit,
+ * possessiones_aperire NIHIL reddit. NIHIL tolerat */
+b32
+possessiones_artes_ignotae (
+    constans PossessionesServatae* s);
+
+nomen enumeratio {
+    POSSESSIONES_NIHIL_TRANSFERENDUM = ZEPHYRUM,  /* @nova iam est aut
+                                                   * @vetus nulla vel
+                                                   * vacua */
+    POSSESSIONES_TRANSLATAE,
+    POSSESSIONES_TRANSLATIO_FRACTA                /* iterum temptandum;
+                                                   * @nova non est aut
+                                                   * numquam scripta */
+} PossessionesTranslatio;
+
+/* plagula @vetus in @nova, si @nova nondum est; @vetus manet. @nova
+ * quae creata est sed numquam scripta (translatio olim omissa) pro nulla
+ * habetur: seponitur ("NOVA.prior-N"), non deletur. Sub
+ * nomine "NOVA.transitus" perficitur et relegitur, deinde nominatur:
+ * @nova semifacta aut vacua numquam relinquitur. @status (NIHIL licet)
+ * causam FRACTAE dicit */
+PossessionesTranslatio
+possessiones_transferre (
+    constans character* vetus,
+    constans character* nova,
+               Piscina* piscina,
+                   s64  tempus,
+   LudusServatusStatus* status);
+
+/* scribitur solum quod mutatum est; nihil mutatum: statim redit.
+ * @s NIHIL: VERUM. FALSUM: servatum prius manet, iterum temptari
+ * licet */
+b32
+possessiones_servare (
+     PossessionesServatae* s,
+    constans Possessiones* p,
+                      s64  tempus);
+
+/* NIHIL tolerat; non servat */
+vacuum
+possessiones_claudere (
+    PossessionesServatae* s);
+
+#endif /* POSSESSIONES_H */

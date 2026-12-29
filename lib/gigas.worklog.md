@@ -26,3 +26,24 @@
   `gigas_intra_fines`. Without limits (open ground) the ring is whole.
 - The drawing now also follows `Pugna.terra`, so circles, stones, dust
   and the golem lie on the ground at its real height.
+
+## 2026-12-29 - the troll, and more than one boss
+
+- `GigasGenus`: GIGAS_LAPIDEUS is the golem, GIGAS_TRUX the troll. Same
+  creature slot, openings, stages and `gigas_quatere`, other attacks:
+  club strip, leap onto a circle, whirl (circle that follows it), charge
+  (strip to the wall). Aim is fixed at 65% of the warning. Charging into
+  a wall is the longest opening. In the air it cannot be hurt.
+- Angry (stage 2 and 3) it repeats, and the last of a club chain becomes
+  a leap at whoever dodged. Stage 3 clubs also send a wave.
+- After a club, leap or whirl the act is HAERET; the drawing tells them
+  apart by `prior`, so a chain that changes act must set `prior`.
+- Several: `gigantes.c`. The fight does not push two `aliena` bodies
+  apart, so it does that itself, and it limits who may attack through
+  `Gigas.cedit`. With one boss every call is the old one: golem fights
+  over 8 seeds are bit-identical to before.
+- Tuning with `gigantes_automaton`, 24 seeds, no skills, won alone / as a
+  pair: golem 3 / 18, one troll 8 / 21, two 1 / 8, three 0 / 4. The
+  first numbers let it win 24 of 24 against one troll. It has no
+  skills, so with skill points the groups are meant to be fair; that is
+  not measured. Numbers are settings (module `trux`).

@@ -368,20 +368,6 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/saltator" provenientia="relatio"/>
   </actio>
-  <!-- vorago: foramen in prato res devorat (machina Ginger Ale) -->
-  <actio titulus="vorago" genus="institutio">
-    <mandatum>
-      <verbum! (>./tools/vorago_struere.sh
-    </mandatum>
-    <praecondicio actio="aedilis"/>
-    <vestigium via="build/aedilis/vorago"/>
-    <vestigium via="build/aedilis/obiecta" communis="verum"/>
-    <ingressus genus="manifestum" via="build/aedilis/vorago/manifestum.stml"/>
-    <ingressus genus="configuratio" via="aedilis.stml"/>
-    <ingressus genus="fasciculus" via="tools/vorago_struere.sh"/>
-    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
-    <exitus via="bin/vorago" provenientia="relatio"/>
-  </actio>
   <!-- harena: conclave certaminis machinae Ginger Ale -->
   <actio titulus="harena" genus="institutio">
     <mandatum>
@@ -395,6 +381,20 @@
     <ingressus genus="fasciculus" via="tools/harena_struere.sh"/>
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/harena" provenientia="relatio"/>
+  </actio>
+  <!-- vorago: foramen in prato res devorat (machina Ginger Ale) -->
+  <actio titulus="vorago" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/vorago_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/vorago"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/vorago/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/vorago_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/vorago" provenientia="relatio"/>
   </actio>
   <!-- tempestas: demonstratio caeli, rerum cadentium, pulveris, soni
        (machina Ginger Ale sine ambulatore) -->

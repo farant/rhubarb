@@ -62,11 +62,13 @@ harena_saltus_campum_generare (
     SaltatorCampus* campus);
 
 /* VERUM si ab initio ad scalam sine casu perveniri potest: ludus ipse
- * gradatim agitur (saltator_via.h). @piscina: multum capit, vocans eam
- * vacat. @via: NIHIL licet */
+ * gradatim agitur (saltator_via.h). @corporis: qui salit; campus
+ * semper sine auctibus probandus est, ut omnes perveniant.
+ * @piscina: multum capit, vocans eam vacat. @via: NIHIL licet */
 b32
 harena_saltus_campum_probare (
     constans SaltatorCampus* campus,
+     constans SaltatorMores* corporis,
                     Piscina* piscina,
             HarenaSaltusVia* via);
 

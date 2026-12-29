@@ -48,7 +48,11 @@ hic_manens constans Verbum VERBA[] = {
         VERUM, "error: usus: nubes N (-1 ex aura; 0 .. 100)\n" },
     { "persona", AMBULATOR_IUSSUM_PERSONA, I, I,
         { -1.0f, 0.0f }, { 1.0f, 0.0f },
-        VERUM, "error: usus: persona G (1 proxima, -1 prior)\n" }
+        VERUM, "error: usus: persona G (1 proxima, -1 prior)\n" },
+    { "clavis", AMBULATOR_IUSSUM_CLAVIS, I, I,
+        { 32.0f, 0.0f }, { 126.0f, 0.0f },
+        VERUM, "error: usus: clavis N (32 .. 126: littera pressa et"
+               " soluta, 116 = t)\n" }
 };
 
 #define VERBORUM  ((s32)(magnitudo(VERBA) / magnitudo(VERBA[ZEPHYRUM])))

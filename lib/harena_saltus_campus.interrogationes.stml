@@ -5,6 +5,8 @@
     <responsum symbolum="harena_saltus_campum_probare" via="lib/harena_saltus_campus.c">Make a level with harena_saltus_campum_generare, then
       ask harena_saltus_campum_probare, which plays the real game step by
       step until it finds a way to the stairs. If it finds none, generate
-      again with the next varietas.</responsum>
+      again with the next varietas. Always ask with the plain body
+      (harena_saltus_mores_corporis with the free jumps in the air),
+      so the level can be finished without any bought item.</responsum>
   </interrogatio>
 </interrogationes>

@@ -19,6 +19,7 @@ structura HarenaGigasPictura {
        constans Statua* conclave;
     StereometriaMatrix* conclavis_matrices;
           GigasPictura* gigas;
+          GigasPictura* truces[GIGANTES_MAXIMI];
                    b32  sine_conclavi;
                    i32  passus;
 };
@@ -244,10 +245,12 @@ HarenaGigasPictura*
 harena_gigas_pictura_creare (
                    Piscina* piscina,
     constans StatuaFructus* gigas,
-    constans StatuaFructus* saxum)
+    constans StatuaFructus* saxum,
+    constans StatuaFructus* trux)
 {
     HarenaGigasPictura* p = (HarenaGigasPictura*)
         piscina_allocare_ordinatum(piscina, magnitudo(*p), VIII);
+                   i32  k;
 
     si (!p)
     {
@@ -260,6 +263,14 @@ harena_gigas_pictura_creare (
     {
         redde NIHIL;
     }
+    per (k = ZEPHYRUM; k < GIGANTES_MAXIMI; k++)
+    {
+        p->truces[k] = trux_pictura_creare(piscina, trux);
+        si (!p->truces[k])
+        {
+            redde NIHIL;
+        }
+    }
     redde p;
 }
 
@@ -268,19 +279,69 @@ harena_gigas_pictura_creare (
  * Gradus
  * ================================================== */
 
-/* oculus surgentem totum tenet, deinde lusorem sequitur */
+/* oculus surgentem totum tenet, deinde lusorem sequitur. Plures:
+ * medium vivorum, aut omnium si nemo vivit */
 interior vacuum
 _focum_ponere (
      HarenaPictura* pictura,
     constans Gigas* g,
+               i32  numerus,
     constans Pugna* pugna)
 {
-    constans PugnaCreatura* c = &pugna->creaturae[g->index];
+    b32 attendit  = FALSUM;
+    b32 vivit     = FALSUM;
+    f32 x         = 0.0f;
+    f32 z         = 0.0f;
+    f32 summa     = 0.0f;
+    i32 k;
 
-    harena_picturae_focum_ponere(pictura, c->x, c->z,
-        g->actus == GIGAS_DORMIT || g->actus == GIGAS_SURGIT
-        || g->actus == GIGAS_RUGIT || g->actus == GIGAS_MORITUR
-        ? FOCUS_SURGENTIS : FOCUS);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        vivit = vivit || g[k].actus != GIGAS_MORITUR;
+    }
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        constans PugnaCreatura* c = &pugna->creaturae[g[k].index];
+
+        si (vivit && g[k].actus == GIGAS_MORITUR)
+        {
+            perge;
+        }
+        x      += c->x;
+        z      += c->z;
+        summa  += 1.0f;
+        attendit = attendit || g[k].actus == GIGAS_DORMIT
+            || g[k].actus == GIGAS_SURGIT || g[k].actus == GIGAS_MORITUR
+            || (numerus == I && g[k].actus == GIGAS_RUGIT);
+    }
+    si (summa > 0.0f)
+    {
+        harena_picturae_focum_ponere(pictura, x / summa, z / summa,
+            attendit ? FOCUS_SURGENTIS : FOCUS);
+    }
+}
+
+interior GigasPictura*
+_pictura_singuli (
+    HarenaGigasPictura* p,
+        constans Gigas* g,
+                   i32  k)
+{
+    redde g->genus == GIGAS_TRUX ? p->truces[k % GIGANTES_MAXIMI]
+        : p->gigas;
+}
+
+interior vacuum
+_omnes_dimittere (
+    HarenaGigasPictura* p)
+{
+    i32 k;
+
+    gigas_picturam_dimittere(p->gigas);
+    per (k = ZEPHYRUM; k < GIGANTES_MAXIMI; k++)
+    {
+        gigas_picturam_dimittere(p->truces[k]);
+    }
 }
 
 vacuum
@@ -288,11 +349,19 @@ harena_gigas_picturam_incipere (
     HarenaGigasPictura* p,
          HarenaPictura* pictura,
         constans Gigas* g,
+                   i32  numerus,
         constans Pugna* pugna)
 {
-    gigas_picturam_incipere(p->gigas, g, pugna);
+    i32 k;
+
+    _omnes_dimittere(p);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        gigas_picturam_incipere(_pictura_singuli(p, &g[k], k), &g[k],
+            pugna);
+    }
     p->passus = pugna->passus;
-    _focum_ponere(pictura, g, pugna);
+    _focum_ponere(pictura, g, numerus, pugna);
 }
 
 interior vacuum
@@ -377,7 +446,7 @@ harena_gigas_picturam_dimittere (
     HarenaGigasPictura* p,
          HarenaPictura* pictura)
 {
-    gigas_picturam_dimittere(p->gigas);
+    _omnes_dimittere(p);
     harena_picturae_focum_ponere(pictura, 0.0f, 0.0f, 0.0f);
 }
 
@@ -386,21 +455,28 @@ harena_gigas_picturam_gradui (
       HarenaGigasPictura* p,
            HarenaPictura* pictura,
           constans Gigas* g,
+                     i32  numerus,
           constans Pugna* pugna,
      constans GigasMores* mores,
     constans HarenaMores* visus)
 {
+    i32 j;
     i32 k;
 
-    gigas_picturam_gradui(p->gigas, g, pugna, mores);
-    gigas_picturae_monitus_ponere(p->gigas, visus->candor,
-        visus->admonitio);
-    p->passus = pugna->passus;
-    per (k = ZEPHYRUM; k < g->eventuum; k++)
+    per (j = ZEPHYRUM; j < numerus; j++)
     {
-        _eventum_ornare(pictura, mores, &g->eventus[k]);
+        GigasPictura* gp = _pictura_singuli(p, &g[j], j);
+
+        gigas_picturam_gradui(gp, &g[j], pugna, mores);
+        gigas_picturae_monitus_ponere(gp, visus->candor,
+            visus->admonitio);
+        per (k = ZEPHYRUM; k < g[j].eventuum; k++)
+        {
+            _eventum_ornare(pictura, mores, &g[j].eventus[k]);
+        }
     }
-    _focum_ponere(pictura, g, pugna);
+    p->passus = pugna->passus;
+    _focum_ponere(pictura, g, numerus, pugna);
 }
 
 vacuum
@@ -411,6 +487,7 @@ harena_gigas_locare (
 {
     HarenaGigasPictura* p = (HarenaGigasPictura*)datum;
                    f32  pars;
+                   i32  k;
 
     si (!p->sine_conclavi)
     {
@@ -425,4 +502,8 @@ harena_gigas_locare (
     pars = mundi / PUGNA_DT - (f32)p->passus + 1.0f;
     pars = pars < 0.0f ? 0.0f : (pars > 1.0f ? 1.0f : pars);
     gigas_picturam_locare(p->gigas, index, pars, mundi);
+    per (k = ZEPHYRUM; k < GIGANTES_MAXIMI; k++)
+    {
+        gigas_picturam_locare(p->truces[k], index, pars, mundi);
+    }
 }

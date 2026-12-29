@@ -69,3 +69,23 @@ engine's source was read.
 - Planted faults, each caught by a named scene: corner rule removed, cone
   test open, rim always up, no rim, ground always up, no waking, no top
   speed, no growth limit.
+
+## 2026-12-29 - pairs and boxes without the big records, same bits
+
+Two costs grew with sleeping bodies. `_iunctiones_purgare` opened every
+`CorporaIunctio` (about 500 bytes, 27,000 of them with 5,000 bodies
+asleep) to ask whether its shapes had moved; it now marks the bodies with
+a moved shape in the step scratch (`opus.agunt`) and asks the 12-byte
+`Nodus` first. Merging the new pairs walked the whole order twice; the
+order is sorted, so `_locus_paris` gallops and bisects, and the tail moves
+with memmove. The free list is popped in the same order as before, so
+places and digests are identical.
+
+`corpora_forma_capsa` turns four corners at a time. Only difference from
+the old loop: between corners at exactly 0 and -0 either may win, which
+adding a margin erases (with margin 0 only the sign of a zero in the box
+could differ).
+
+Alienware, one thread, other work running, minimum of three, 500 awake +
+5,000 asleep: pairs 0.505 -> 0.175 ms, solve stage (contains the box
+updates) 1.39 -> 1.23 ms, whole step 3.22 -> 2.72 ms.

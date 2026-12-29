@@ -1,0 +1,10 @@
+<interrogationes unitas="harena_carrus_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw a minecart floor?
+    <responsum symbolum="harena_carrus_picturam_incipere" via="lib/harena_carrus_pictura.c">Build the shapes with
+      harena_carrus_picturam_incipere, give harena_carrus_locare to
+      harena_picturam_locum_ponere, and before each frame pass the camera
+      from harena_carrus_oculus to harena_picturam_a_latere.</responsum>
+  </interrogatio>
+</interrogationes>

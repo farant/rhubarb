@@ -1,0 +1,12 @@
+<interrogationes unitas="praeda">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do beaten creatures drop coins?
+    <responsum symbolum="praeda_gradi praeda_spargere" via="probationes/probatio_praeda.c">Call praeda_gradi after
+      each pugna_gradi: it reads the death events and returns how many
+      coins were picked up in this step; give that to
+      peculium_nummos_addere. praeda_spargere scatters coins from any
+      place, for a chest or a boss.</responsum>
+  </interrogatio>
+
+</interrogationes>

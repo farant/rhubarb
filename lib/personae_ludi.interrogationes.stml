@@ -1,0 +1,12 @@
+<interrogationes unitas="personae_ludi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a playable character to the fight room and the walker?
+    <responsum symbolum="PersonaLudi persona_ludi" via="lib/personae_ludi.c">add a line to PERSONAE in lib/personae_ludi.c
+      (option name, name shown, model file, reach), raise PERSONAE_LUDI,
+      and add its harena.portata line in lib/harena_mores.c. The model
+      needs the animations idle, run, jump_takeoff, fall, jump_land,
+      air_dash, attack_1 to attack_3, stomp_windup, stomp_drop, stomp_hit,
+      hurt and down.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -1,0 +1,19 @@
+<interrogationes unitas="harena_vorago">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I play a floor where the player is a hole?
+    <responsum symbolum="harena_vorago_incipere" via="lib/harena_vorago.c">Start with harena_vorago_incipere, call
+      harena_vorago_gradi once per step with the wishes of the players
+      (x and z move the hole; in the last room they move the players
+      again, see harena_vorago_persona), and when harena_vorago_peractum is true,
+      go on to the next floor. Free it with
+      harena_vorago_dimittere.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quando">
+    <quaestio! (>which dungeon floors are hole floors?
+    <responsum symbolum="harena_vorago_solum_est" via="lib/harena_vorago.c">Floor 4 and then every so many floors
+      (setting harena.vorago.per), but never a floor with the golem
+      boss.</responsum>
+  </interrogatio>
+</interrogationes>

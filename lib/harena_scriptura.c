@@ -2,12 +2,15 @@
 
 #include "harena_scriptura.h"
 #include "chorda.h"
+#include "harena_merces_scriptura.h"
 #include <stdio.h>
 #include <string.h>
 
 #define LATITUDO         HARENA_SCRIPTURAE_LATITUDO
 #define ALTITUDO         HARENA_SCRIPTURAE_ALTITUDO
 #define LINEA            CLXX    /* vitae gigantis pixela */
+#define LINEAE_PLURIUM   LXX      /* cuiusque, cum plures sunt */
+#define LINEARUM_SPATIUM VIII
 #define MONITI_GRADUS    240u
 /* in solo novo tenebrae recedunt */
 #define ADVENTUS_GRADUS  XXX
@@ -72,7 +75,8 @@ _cor_pingere (
 interior vacuum
 _chartam_pingere (
     HarenaScriptura* s,
-    constans HarenaHypogeum* h)
+    constans HarenaHypogeum* h,
+    s32 castra)
 {
                         i32 origo_x = LATITUDO - XLVIII;
                         i32 origo_y = ALTITUDO - XXXVI;
@@ -105,6 +109,10 @@ _chartam_pingere (
             || (k == h->solum.saltus && !h->merces)))
         {
             color = RGB(CC, CXL, LX);
+        }
+        si (!hic && k == castra)
+        {
+            color = RGB(CCXXX, CX, XC);
         }
         per (y = ZEPHYRUM; y < VIII; y++)
         {
@@ -188,7 +196,107 @@ _lineam_pingere (
     }
 }
 
-/* quod modo amisit paulisper pallet; notae ubi gradus novus incipit */
+/* quod modo amisit paulisper pallet; notae ubi gradus novus incipit.
+ * @visa ordinem servat */
+interior vacuum
+_vitam_gigantis_pingere (
+        HarenaScriptura* s,
+         constans Gigas* g,
+         constans Pugna* p,
+    constans GigasMores* mores,
+                    s32* visa,
+                    i32  x,
+                    i32  y,
+                    i32  linea)
+{
+    i32 color = gigas_apertus(g) ? RGB(CCLV, CCXX, C)
+        : RGB(CCX, LXX, LX);
+    i32 k;
+
+    si (g->actus == GIGAS_DORMIT)
+    {
+        *visa = g->vita;             /* cum evigilat, inde sequitur */
+    }
+    si (*visa > g->vita && p->passus % II)
+    {
+        *visa -= (*visa - g->vita) / XX + I;
+    }
+    *visa = *visa < g->vita ? g->vita : *visa;
+    si (s->tacet || s->pausa || g->actus == GIGAS_DORMIT)
+    {
+        redde;
+    }
+    _lineam_pingere(s, x - I, y - I, linea + II, VII,
+        RGB(X, XIV, XX));
+    _lineam_pingere(s, x, y, linea, V, RGB(LX, LXV,
+        LXXV));
+    _lineam_pingere(s, x, y, (i32)((f32)*visa
+        / (f32)g->vita_summa * (f32)linea), V, RGB(CCXL,
+        CCXXX, CC));
+    _lineam_pingere(s, x, y, (i32)((f32)g->vita
+        / (f32)g->vita_summa * (f32)linea), V, color);
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        f32 pars = k ? mores->gradus_iii
+            : mores->gradus_ii;
+
+        _lineam_pingere(s, x + (i32)(pars * (f32)linea),
+            y, I, V, RGB(X, XIV, XX));
+    }
+}
+
+vacuum
+harena_scriptura_gigantes (
+         HarenaScriptura* s,
+          constans Gigas* g,
+                     i32  numerus,
+          constans Pugna* p,
+     constans GigasMores* mores)
+{
+    hic_manens constans character* constans TITULI[II][II] = {
+        { "Mossy Golem", "Mossy Golem is worn out: strike!" },
+        { "Troll", "The troll is worn out: strike!" }
+    };
+    constans character* titulus;
+    b32 apertus   = FALSUM;
+    b32 vigilat   = FALSUM;
+    i32 y         = ALTITUDO - XII;
+    i32 linea     = numerus > I ? LINEAE_PLURIUM : LINEA;
+    i32 latitudo  = numerus * linea + (numerus - I) * LINEARUM_SPATIUM;
+    i32 k;
+
+    si (numerus > GIGANTES_MAXIMI || numerus == ZEPHYRUM)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        si (   g[k].actus == GIGAS_MORITUR
+            && p->exitus != PUGNA_PUGNATUR && numerus == I)
+        {
+            redde;
+        }
+        apertus  = apertus || gigas_apertus(&g[k]);
+        vigilat  = vigilat || g[k].actus != GIGAS_DORMIT;
+        _vitam_gigantis_pingere(s, &g[k], p, mores, &s->vitae_visae[k],
+            (LATITUDO - latitudo) / II + k * (linea + LINEARUM_SPATIUM),
+            y, linea);
+    }
+    si (s->tacet || s->pausa || !vigilat)
+    {
+        redde;
+    }
+    titulus = TITULI[g->genus == GIGAS_TRUX ? I : ZEPHYRUM][apertus
+        ? I : ZEPHYRUM];
+    si (numerus > I)
+    {
+        titulus = apertus ? "One is worn out: strike!"
+            : (numerus > II ? "Three Trolls" : "Two Trolls");
+    }
+    harena_scriptura_linea(s, y - XI, VERUM, apertus
+        ? RGB(CCLV, CCXX, CXX) : RGB(CCL, CCL, CCXL), titulus);
+}
+
 vacuum
 harena_scriptura_gigas (
         HarenaScriptura* s,
@@ -196,44 +304,7 @@ harena_scriptura_gigas (
          constans Pugna* p,
     constans GigasMores* mores)
 {
-               i32 x = (LATITUDO - LINEA) / II;
-               i32 y = ALTITUDO - XII;
-               i32 color = gigas_apertus(g) ? RGB(CCLV, CCXX, C)
-                   : RGB(CCX, LXX, LX);
-               i32 k;
-
-    si (s->vita_visa > g->vita && p->passus % II)
-    {
-        s->vita_visa -= (s->vita_visa - g->vita) / XX + I;
-    }
-    s->vita_visa = s->vita_visa < g->vita ? g->vita
-        : s->vita_visa;
-    si (   s->tacet || s->pausa
-        || g->actus == GIGAS_DORMIT || (g->actus == GIGAS_MORITUR
-        && p->exitus != PUGNA_PUGNATUR))
-    {
-        redde;
-    }
-    harena_scriptura_linea(s, y - XI, VERUM, gigas_apertus(g)
-        ? RGB(CCLV, CCXX, CXX) : RGB(CCL, CCL, CCXL), gigas_apertus(g)
-        ? "Mossy Golem is worn out: strike!" : "Mossy Golem");
-    _lineam_pingere(s, x - I, y - I, LINEA + II, VII,
-        RGB(X, XIV, XX));
-    _lineam_pingere(s, x, y, LINEA, V, RGB(LX, LXV,
-        LXXV));
-    _lineam_pingere(s, x, y, (i32)((f32)s->vita_visa
-        / (f32)g->vita_summa * (f32)LINEA), V, RGB(CCXL,
-        CCXXX, CC));
-    _lineam_pingere(s, x, y, (i32)((f32)g->vita
-        / (f32)g->vita_summa * (f32)LINEA), V, color);
-    per (k = ZEPHYRUM; k < II; k++)
-    {
-        f32 pars = k ? mores->gradus_iii
-            : mores->gradus_ii;
-
-        _lineam_pingere(s, x + (i32)(pars * (f32)LINEA),
-            y, I, V, RGB(X, XIV, XX));
-    }
+    harena_scriptura_gigantes(s, g, I, p, mores);
 }
 
 vacuum
@@ -277,11 +348,165 @@ harena_scriptura_saltus (
 }
 
 vacuum
+harena_scriptura_carrus (
+               HarenaScriptura* s,
+         constans HarenaCarrus* carrus,
+                constans Pugna* p,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium,
+                           i32  adventus)
+{
+          i32 color = RGB(CCLV, CCXX, CXX);
+    character textus[C];
+
+    sprintf(textus, "Floor %d", carrus->profunditas);
+    tabula_pixelorum_pingere_chordam(s->tabula,
+        LATITUDO - VI - (i32)strlen(textus) * VI, VI,
+        chorda_ex_literis(textus, s->piscina), RGB(CCL, CCL, CCXL));
+    si (merces && mercium)
+    {
+        harena_merces_scribere(merces, mercium, p, s->tabula,
+            s->piscina, FALSUM);
+    }
+    si (s->tacet || s->pausa || p->exitus != PUGNA_PUGNATUR)
+    {
+        redde;
+    }
+    si (   p->athletarum > I && (p->athletae[ZEPHYRUM].actus
+        == PUGNA_IACET || p->athletae[I].actus == PUGNA_IACET))
+    {
+        harena_scriptura_linea(s, L, VERUM, RGB(CCXL, C, C),
+            "Your friend comes back at the next lantern");
+    }
+    alioquin si (adventus < MONITI_GRADUS)
+    {
+        harena_scriptura_linea(s, CL, VERUM, color,
+            "Jump the gaps and the rocks");
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "The longer you hold, the higher you jump");
+    }
+}
+
+i32
+harena_scripturae_vis_carri (
+    constans HarenaCarrus* carrus,
+                      i32  adventus)
+{
+    i32 vis;
+
+    si (carrus->finis > ZEPHYRUM)
+    {
+        vis = carrus->finis * CCLV / (HARENA_CARRUS_FINIS + I);
+        redde vis > CCLV ? CCLV : vis;
+    }
+    redde adventus < ADVENTUS_GRADUS
+        ? CCLV - adventus * CCLV / ADVENTUS_GRADUS : ZEPHYRUM;
+}
+
+vacuum
+harena_scriptura_vorago (
+               HarenaScriptura* s,
+         constans HarenaVorago* vorago,
+                constans Pugna* p,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium,
+                           i32  adventus)
+{
+          i32 color = RGB(CCLV, CCXX, CXX);
+    character textus[C];
+
+    sprintf(textus, "Floor %d", vorago->profunditas);
+    tabula_pixelorum_pingere_chordam(s->tabula,
+        LATITUDO - VI - (i32)strlen(textus) * VI, VI,
+        chorda_ex_literis(textus, s->piscina), RGB(CCL, CCL, CCXL));
+    si (merces && mercium)
+    {
+        harena_merces_scribere(merces, mercium, p, s->tabula,
+            s->piscina, FALSUM);
+    }
+    si (s->tacet || s->pausa)
+    {
+        redde;
+    }
+    si (   vorago->phasis == HARENA_VORAGO_MENSA
+        && adventus < MONITI_GRADUS)
+    {
+        harena_scriptura_linea(s, CL, VERUM, color,
+            "You are the hole");
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "Swallow small things first to grow");
+    }
+    si (   vorago->phasis == HARENA_VORAGO_CAMERA
+        && vorago->gradus < MONITI_GRADUS / II)
+    {
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "Now the whole room");
+    }
+    si (   vorago->phasis == HARENA_VORAGO_AULA
+        && !vorago->aula.gigas_cadit
+        && vorago->gradus < MONITI_GRADUS)
+    {
+        harena_scriptura_linea(s, CL, VERUM, color,
+            "A stone golem guards the hall");
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "Swallow the boulders it throws");
+    }
+    si (   vorago->phasis == HARENA_VORAGO_AULA
+        && vorago->aula.gigas_devoratus)
+    {
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "Pull down the rubble above the stairs");
+    }
+}
+
+i32
+harena_scripturae_vis_voraginis (
+    constans HarenaVorago* vorago,
+                      i32  adventus)
+{
+    i32 vis;
+
+    si (vorago->phasis == HARENA_VORAGO_FINIS)
+    {
+        /* foramen prius clauditur, deinde tenebrae */
+        vis = vorago->gradus * II > HARENA_VORAGO_FINIS_GRADUS
+            ? (vorago->gradus * II - HARENA_VORAGO_FINIS_GRADUS) * CCLV
+            / HARENA_VORAGO_FINIS_GRADUS : ZEPHYRUM;
+        redde vis > CCLV ? CCLV : vis;
+    }
+    si (vorago->phasis == HARENA_VORAGO_SCALAE)
+    {
+        vis = vorago->descendit * CCLV / HARENA_SCALARUM_GRADUS;
+        si (vis > ZEPHYRUM)
+        {
+            redde vis > CCLV ? CCLV : vis;
+        }
+        adventus = vorago->gradus;
+    }
+    redde adventus < ADVENTUS_GRADUS
+        ? CCLV - adventus * CCLV / ADVENTUS_GRADUS : ZEPHYRUM;
+}
+
+interior constans character*
+_casus_nuntius (
+    constans Gigantes* g)
+{
+    si (g->singuli[ZEPHYRUM].genus != GIGAS_TRUX)
+    {
+        redde "The golem falls! The hoist is free.";
+    }
+    redde g->numerus > I ? "The last troll falls! The hoist is free."
+        : "The troll falls! The hoist is free.";
+}
+
+vacuum
 harena_scriptura_hypogeum (
             HarenaScriptura* s,
     constans HarenaHypogeum* h,
              constans Pugna* p,
-        constans GigasMores* gigantis)
+        constans GigasMores* gigantis,
+    constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium)
 {
                         i32 albus  = RGB(CCL, CCL, CCXL);
                   character textus[C];
@@ -303,18 +528,33 @@ harena_scriptura_hypogeum (
             chorda_ex_literis(textus, s->piscina),
             RGB(CXC, CCXL, CC));
     }
+    si (merces)
+    {
+        harena_merces_scribere(merces, mercium, p, s->tabula,
+            s->piscina, !s->tacet && !s->pausa
+                && p->exitus == PUGNA_PUGNATUR);
+        si (s->pausa && !s->tacet)
+        {
+            harena_merces_res_scribere(merces, s->tabula, s->piscina,
+                CXXVI);
+        }
+    }
     si (!s->tacet)
     {
-        _chartam_pingere(s, h);
+        _chartam_pingere(s, h, merces ? merces->cubiculum
+            : HYPOGEUM_ABEST);
     }
     si (   s->tacet || s->pausa
         || p->exitus != PUGNA_PUGNATUR)
     {
         redde;
     }
-    si (h->gigas.adest && !h->gigas_victus)
+    si (h->gigantes.numerus > ZEPHYRUM && !h->gigas_victus)
     {
-        harena_scriptura_gigas(s, &h->gigas, p, gigantis);
+        constans GigasMores* custodis = harena_hypogeum_custodis_mores(h);
+
+        harena_scriptura_gigantes(s, h->gigantes.singuli,
+            h->gigantes.numerus, p, custodis ? custodis : gigantis);
     }
     si (h->levatio > 0.0f)
     {
@@ -344,13 +584,17 @@ harena_scriptura_hypogeum (
             : (h->nuntius == HARENA_NUNTIUS_AMULETUM
                 ? "A charm! It saves you once when you fall in battle"
             : (h->nuntius == HARENA_NUNTIUS_GIGAS
-                ? "The golem falls! The hoist is free."
+                ? _casus_nuntius(&h->gigantes)
                 : "The charm saves you"))));
     }
     alioquin si (h->ad_gigantem)
     {
         harena_scriptura_linea(s, L, VERUM, RGB(CCLV, CCXX, CXX),
-            "The golem guards the hoist. Beat it first.");
+            h->gigantes.singuli[ZEPHYRUM].genus != GIGAS_TRUX
+                ? "The golem guards the hoist. Beat it first."
+            : (h->gigantes.numerus > I
+                ? "The trolls guard the hoist. Beat them first."
+                : "The troll guards the hoist. Beat it first."));
     }
     alioquin si (h->custodes)
     {
