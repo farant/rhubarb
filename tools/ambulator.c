@@ -3946,6 +3946,14 @@ _clavem_premere (
         e.datum.clavis.codex = (EventusCodex)(
             (s32)EVENTUS_CODEX_LITTERAE + (s32)(clavis - 'a'));
     }
+    si (cursus->in_hypogeo)
+    {
+        /* pressa et statim soluta */
+        ambulator_hypogeum_clavis(cursus->hypogeum, &e);
+        e.genus = EVENTUS_CLAVIS_LIBERATUS;
+        ambulator_hypogeum_clavis(cursus->hypogeum, &e);
+        redde;
+    }
     si (!ambulator_eventum_accipere(&cursus->ambulator, &e))
     {
         ludus_fenestra_tractare(cursus->ludus, &e, _nunc(cursus));
@@ -4031,6 +4039,12 @@ _iussum_perficere (
             ? '[' : ']');
         ambulator_pingendum_ponere(&cursus->ambulator);
         strcpy(r, "persona mutatur\n");
+        frange;
+    casus AMBULATOR_IUSSUM_CLAVIS:
+        _clavem_premere(cursus, (character)(s32)
+            iussum->numeri[ZEPHYRUM]);
+        ambulator_pingendum_ponere(&cursus->ambulator);
+        strcpy(r, "clavis pressa\n");
         frange;
     ordinarius:
         strcpy(r, "error: iussum ignotum\n");
@@ -4307,7 +4321,8 @@ _rogationes_aperire (
         / magnitudo(VERBA_ROGATIONUM[ZEPHYRUM]));
     forma.iussum    = _iussum_respondere;
     forma.iussa     = "iussa (cum -rogationes 2): i X Z, specta G [I],"
-        " hora H, tempus-anni N, aura N [1], nubes N, persona G";
+        " hora H, tempus-anni N, aura N [1], nubes N, persona G,"
+        " clavis N";
     forma.tabula  = cursus->constitutio.tabula;
     forma.datum   = cursus;
     tenens        = rogationes_aperire(&cursus->rogationes, &forma,
@@ -5796,6 +5811,10 @@ _hypogeum_agere (
         /* solum novum: quadrum hoc iam longum est */
         cursus->servata_profunditas = harena_descensus_profunditas(
             ambulator_hypogeum_descensus(cursus->hypogeum));
+        _possessiones_condere(cursus);
+    }
+    si (ambulator_hypogeum_artes_mutatae(cursus->hypogeum))
+    {
         _possessiones_condere(cursus);
     }
     si (   cursus->antrorum_modus == III
