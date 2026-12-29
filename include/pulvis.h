@@ -38,7 +38,9 @@ nomen enumeratio {
     PULVIS_MOTUS_AMBULAT,
     PULVIS_MOTUS_CURRIT,
     PULVIS_MOTUS_ICIT,                /* ictus: nubes una cum incipit */
-    PULVIS_MOTUS_NATAT                /* natat aut in aquam cadit */
+    PULVIS_MOTUS_NATAT,               /* natat aut in aquam cadit */
+    PULVIS_MOTUS_UNDA                 /* unda terrae vehitur: nubes
+                                       * perpetua; y undae ipsius */
 } PulvisMotus;
 
 /* corpus quale vocans quadro quoque dicit; persona mundi:
