@@ -166,7 +166,7 @@ _sectio_fractura (
     (vacuum)pugna_elementa_tangere(&l.e, &l.p, PUGNA_ELEMENTUM_FRIGUS,
         prima, 1.0f);
     _gradus(&l, I);
-    CREDO_GRADUS("ictus rigentem frangit: damnum additur, onus vicinis");
+    CREDO_GRADUS("ictus rigentem frangit: damnum, onus vicinis");
     CREDO_VERUM(pugna_creaturam_percutere(&l.p, &l.m, prima, I, 1.0f,
         0.0f, 2.0f));
     _gradus(&l, I);
@@ -229,6 +229,30 @@ _dimidium_solum (
     redde VERUM;
 }
 
+/* murus ad x nullum */
+interior b32
+_dimidium_movere (
+    vacuum* contextus,
+       b32  athleta,
+       f32* x,
+       f32* y,
+       f32* z,
+       f32  radius,
+       f32  altitudo,
+       f32  motus_x,
+       f32  motus_y,
+       f32  motus_z)
+{
+    (vacuum)contextus;
+    (vacuum)athleta;
+    (vacuum)radius;
+    (vacuum)altitudo;
+    *x = *x > 0.0f && *x + motus_x < 0.0f ? 0.0f : *x + motus_x;
+    *y += motus_y;
+    *z += motus_z;
+    redde VERUM;
+}
+
 interior vacuum
 _sectio_macula (
     CredoContextus* c)
@@ -275,8 +299,9 @@ _sectio_macula (
 
     CREDO_GRADUS("laminae supra hiatum non iacent");
     memset(&terra, ZEPHYRUM, magnitudo(terra));
-    terra.solum  = _dimidium_solum;
-    l.p.terra    = &terra;
+    terra.solum   = _dimidium_solum;
+    terra.movere  = _dimidium_movere;
+    l.p.terra     = &terra;
     pugna_elementa_incipere(&l.e);
     pugna_elementa_maculam_ponere(&l.e, &l.p, PUGNA_ELEMENTUM_FRIGUS,
         0.0f, 0.0f,
@@ -287,6 +312,20 @@ _sectio_macula (
         -5.0f, 0.0f,
         0.0f, 1.0f);
     CREDO_FALSUM(l.e.maculae[I].adest);
+
+    CREDO_GRADUS("post murum frigus non transit");
+    _incipere(&l);
+    k          = _limacem(&l, -0.7f, 0.0f);
+    j          = _limacem(&l, 1.0f, 0.0f);
+    l.p.terra  = &terra;
+    pugna_elementa_maculam_ponere(&l.e, &l.p, PUGNA_ELEMENTUM_FRIGUS,
+        1.0f, 0.0f, 0.0f, 2.0f);
+    l.p.terra = NIHIL;
+    _gradus(&l, XXX);
+    CREDO_VERUM(!(pugna_elementa_onus(&l.e, &l.p,
+        PUGNA_ELEMENTUM_FRIGUS, k) > 0.0f));
+    CREDO_VERUM(pugna_elementa_onus(&l.e, &l.p, PUGNA_ELEMENTUM_FRIGUS,
+        j) > 0.2f);
 }
 
 interior vacuum

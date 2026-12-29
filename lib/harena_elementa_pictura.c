@@ -11,7 +11,6 @@
 #define CRYSTALLI     IX
 #define LAMINAE_FORMAE III
 #define SOLVITUR      0.6f       /* ante finem crusta tremit */
-#define LAMINAE_LATUS 0.44f      /* pars radii maculae */
 #define ANHELITUS     VII        /* gradus inter frusta tardatae */
 #define FRIGIDA       0.12f      /* tarditas: iam videtur */
 #define DOLII_CORONA  VIII
@@ -90,8 +89,8 @@ _crustam_struere (
       Forma* forma)
 {
     StatuaStructor* s = statua_structor_creare(piscina);
-               s32  a = statua_structor_materia(s, 120.0f, 196.0f,
-                   238.0f, FALSUM);
+               s32  a = statua_structor_materia(s, 64.0f, 150.0f,
+                   222.0f, FALSUM);
                s32 b = statua_structor_materia(s, 214.0f, 244.0f,
                    255.0f, FALSUM);
                i32 k;
@@ -99,14 +98,14 @@ _crustam_struere (
     per (k = ZEPHYRUM; k < CRYSTALLI; k++)
     {
         f32 angulus  = (f32)k * 2.0f * PI / (f32)CRYSTALLI;
-        f32 altum    = 0.42f + 0.16f * (f32)((k * V) % IV);
+        f32 altum    = 0.62f + 0.2f * (f32)((k * V) % IV);
         f32 c        = (f32)cos((f64)angulus);
         f32 d        = (f32)sin((f64)angulus);
         f32 foris    = 0.72f + 0.07f * (f32)(k % III);
 
         _crystallus(s, a, b, _v(c * 0.46f, -0.05f, d * 0.46f),
             _v(c * foris, altum, d * foris),
-            0.1f + 0.02f * (f32)(k % II));
+            0.12f + 0.03f * (f32)(k % II));
     }
     redde _finire(piscina, s, forma);
 }
@@ -299,7 +298,9 @@ _maculas_locare (
                 m->x + x * m->radius * pars, m->y + 0.012f + 0.0022f
                 * (f32)j + 0.0011f * (f32)(k % II),
                 m->z + z * m->radius * pars, (f32)(j * VII + k),
-                LAMINAE_LATUS * m->radius * mensura * pars, 1.0f);
+                PUGNA_ELEMENTA_LAMINAE_LATUS * m->radius * mensura
+                    * pars,
+                1.0f);
         }
     }
 }

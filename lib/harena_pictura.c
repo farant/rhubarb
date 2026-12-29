@@ -708,11 +708,25 @@ _frigidas_parare (
     HarenaPictura* p,
            Bestia* bestia)
 {
+    i32 k;
+
     bestia->frigida  = harena_statuam_tingere(p->piscina,
         bestia->statua, 0.16f, 0.55f, 0.95f, 0.5f, FALSUM);
     bestia->rigida   = harena_statuam_tingere(p->piscina,
-        bestia->statua, 0.42f, 0.78f, 0.98f, 0.85f, FALSUM);
-    redde bestia->frigida && bestia->rigida;
+        bestia->statua, 0.42f, 0.78f, 0.98f, 0.88f, FALSUM);
+    si (!bestia->frigida || !bestia->rigida)
+    {
+        redde FALSUM;
+    }
+    /* textura pilei caerulea glaciem celaret: rigens glacies est */
+    per (k = ZEPHYRUM; k < bestia->rigida->materiarum; k++)
+    {
+        si (bestia->rigida->materiae[k].limen_alpha < 0.0f)
+        {
+            bestia->rigida->materiae[k].textura = -I;
+        }
+    }
+    redde VERUM;
 }
 
 /* @color: tinctura statuae ipsius, parte @pars */

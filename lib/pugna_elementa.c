@@ -9,6 +9,9 @@
 #define CONTAGII_ALTUM 2.0f
 #define EADEM         0.5f     /* pars radii: macula renovatur */
 #define LAMINAE_TERRA 0.35f    /* solum ab altitudine maculae */
+#define MARGO         0.6f     /* laminae: pars quae libera sit */
+#define PROBATIONIS_RADIUS 0.05f
+#define PROBATIONIS_ALTUM  0.05f
 
 hic_manens constans PugnaElementumForma FORMAE[PUGNA_ELEMENTA_GENERA] =
     {
@@ -151,6 +154,27 @@ pugna_elementa_laminae_locus (
     *mensura  = LAMINAE[index][II];
 }
 
+/* e medio maculae ad marginem laminae: nec murus nec hiatus obstat? */
+interior b32
+_pervenitur (
+    constans PugnaTerra* terra,
+                    f32  x,
+                    f32  y,
+                    f32  z,
+                    f32  motus_x,
+                    f32  motus_z)
+{
+    f32 a = x;
+    f32 b = y + PROBATIONIS_ALTUM;
+    f32 c = z;
+
+    (vacuum)terra->movere(terra->contextus, FALSUM, &a, &b, &c,
+        PROBATIONIS_RADIUS, PROBATIONIS_RADIUS, motus_x, 0.0f, motus_z);
+    a -= x + motus_x;
+    c -= z + motus_z;
+    redde a * a + c * c < PROBATIONIS_RADIUS * PROBATIONIS_RADIUS;
+}
+
 interior i32
 _laminas_locare (
     constans Pugna* pugna,
@@ -169,9 +193,15 @@ _laminas_locare (
 
         si (pugna->terra)
         {
+            f32 d_x  = LAMINAE[k][ZEPHYRUM];
+            f32 d_z  = LAMINAE[k][I];
+            f32 l    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+            f32 q = radius * (1.0f + MARGO * LAMINAE[k][II]
+                * PUGNA_ELEMENTA_LAMINAE_LATUS / l);
+
             iacet = pugna->terra->solum(pugna->terra->contextus,
-                x + LAMINAE[k][ZEPHYRUM] * radius,
-                z + LAMINAE[k][I] * radius, &solum);
+                x + d_x * radius, z + d_z * radius, &solum)
+                && _pervenitur(pugna->terra, x, y, z, d_x * q, d_z * q);
         }
         si (   iacet && solum - y < LAMINAE_TERRA
             && y - solum < LAMINAE_TERRA)
@@ -241,6 +271,31 @@ pugna_elementa_maculam_ponere (
  * Gradus
  * ================================================== */
 
+/* in lamina quae vere iacet? */
+interior b32
+_in_glacie (
+    constans PugnaElementaMacula* m,
+                             f32  x,
+                             f32  z)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_ELEMENTA_LAMINAE; k++)
+    {
+        f32 d_x = m->x + LAMINAE[k][ZEPHYRUM] * m->radius - x;
+        f32 d_z = m->z + LAMINAE[k][I] * m->radius - z;
+        f32 r    = LAMINAE[k][II] * m->radius
+            * PUGNA_ELEMENTA_LAMINAE_LATUS;
+
+        si (   (m->laminae & ((i32)I << k))
+            && d_x * d_x + d_z * d_z < r * r)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
 interior vacuum
 _maculas_curare (
           PugnaElementa* e,
@@ -268,13 +323,11 @@ _maculas_curare (
         per (j = ZEPHYRUM; j < PUGNA_CREATURAE; j++)
         {
             constans PugnaCreatura* c    = &pugna->creaturae[j];
-                               f32  d_x  = c->x - m->x;
-                               f32  d_z  = c->z - m->z;
                                f32  d_y  = c->y - m->y;
 
             si (   c->adest && d_y < MACULAE_ALTUM
                 && d_y > -MACULAE_ALTUM
-                && d_x * d_x + d_z * d_z < m->radius * m->radius)
+                && _in_glacie(m, c->x, c->z))
             {
                 (vacuum)pugna_elementa_tangere(e, pugna, m->genus, j,
                     f->maculae_vis * dt);

@@ -1,5 +1,5 @@
-/* pugna_elementa.h - ELEMENTA in pugna: quid frigus (postea ignis, fulmen)
- * in creaturis et in solo faciat, undecumque veniat
+/* pugna_elementa.h - ELEMENTA in pugna: quid frigus (postea ignis,
+ * fulmen) in creaturis et in solo faciat, undecumque veniat
  *
  * Iactus, dolium, bestiola, gigas, cubiculum: quisque elementum eadem
  * via dat, et leges hic UNAE sunt. Fons damnum suum ipse dat; elementum
@@ -11,10 +11,11 @@
  * Qui solutus est paulisper iterum rigere non potest.
  *
  * MACULA. Locus in solo qui onus lente dat, donec abit. Laminae eius
- * solum ubi terra est iacent.
+ * iacent solum ubi terra est et quo e medio sine muro pervenitur; onus
+ * dat ubi lamina est, non alibi.
  *
- * FORMA elementi series numerorum est (pugna_elementa_forma): elementum novum
- * linea in tabula est, donec legem vere novam poscit.
+ * FORMA elementi series numerorum est (pugna_elementa_forma): elementum
+ * novum linea in tabula est, donec legem vere novam poscit.
  *
  * Creatura ALIENA (gigas) onus colligit sed nec tardatur nec riget:
  * vocans eius pugna_elementa_onus legat et faciat quod velit. Athletae
@@ -28,10 +29,11 @@
  *   pugna_elementa_eventus_vacare(&e);
  *   pugna_gradi(...);
  *   qui explodit:  per tactos:
- *       pugna_elementa_tangere(&e, &pugna, PUGNA_ELEMENTUM_FRIGUS, index, vis);
- *       pugna_elementa_maculam_ponere(&e, &pugna, PUGNA_ELEMENTUM_FRIGUS, x, y, z,
- *           radius);
- *   pugna_elementa_gradi(&e, &pugna, &mores, PUGNA_DT);    post damna omnia
+ *       pugna_elementa_tangere(&e, &pugna, PUGNA_ELEMENTUM_FRIGUS,
+ *           index, vis);
+ *       pugna_elementa_maculam_ponere(&e, &pugna,
+ *           PUGNA_ELEMENTUM_FRIGUS, x, y, z, radius);
+ *   pugna_elementa_gradi(&e, &pugna, &mores, PUGNA_DT);  post damna
  *       per (k = ZEPHYRUM; k < e.eventuum; k++) { e.eventus[k] ... }
  */
 #ifndef PUGNA_ELEMENTA_H
@@ -45,8 +47,9 @@
 
 #define PUGNA_ELEMENTA_MACULAE   XVI
 #define PUGNA_ELEMENTA_LAMINAE   XXIV      /* per maculam */
+#define PUGNA_ELEMENTA_LAMINAE_LATUS 0.44f /* pars radii maculae */
 #define PUGNA_ELEMENTA_EVENTUS   LXIV
-#define PUGNA_ELEMENTA_CRESCIT   0.2f      /* secundae: macula, crusta */
+#define PUGNA_ELEMENTA_CRESCIT   0.2f   /* secundae: macula, crusta */
 #define PUGNA_ELEMENTA_ABIT      1.0f      /* macula in fine */
 
 nomen enumeratio {
@@ -107,7 +110,7 @@ nomen structura {
 nomen structura {
      PugnaElementaCorpus corpora[PUGNA_CREATURAE];    /* ut in pugna */
      PugnaElementaMacula maculae[PUGNA_ELEMENTA_MACULAE];
-    PugnaElementaEventus eventus[PUGNA_ELEMENTA_EVENTUS];   /* gradus huius */
+    PugnaElementaEventus eventus[PUGNA_ELEMENTA_EVENTUS]; /* gradus */
                      i32 eventuum;
 } PugnaElementa;
 

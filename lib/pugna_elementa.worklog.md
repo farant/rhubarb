@@ -22,3 +22,7 @@
   sine differs between machines.
 - Not done: players are never chilled; water does not freeze yet (the cistern
   would suit it); fire and electric.
+- Seen in the pictures and fixed the same evening: plates reached past walls.
+  A plate is now laid only if a thin probe from the middle gets there
+  (`terra->movere`, which knows walls and gaps in every kind of ground), and
+  the patch chills exactly where a plate lies, never through a wall.
