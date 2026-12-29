@@ -24,3 +24,22 @@
 - C leaves the order in which arguments are computed open, so a test that
   draws two random numbers inside one call can differ by compiler. The
   tests draw them one per statement.
+
+## 2026-12-28 - faster, with the same bits
+
+- One corner of the other solid bounds the separation of every face from
+  above, so most faces need one product instead of twenty. An edge axis
+  lies between the normals of its two faces, so the same bound rules out
+  edges; only edges that could beat the best face matter. Rock against
+  rock (20 corners): 31 to 2.7 us on the Alienware under load, box
+  against box 4.3 to 1.5.
+- Sphere or capsule against a solid: any direction gives a lower bound of
+  the distance to each edge. Two guesses are enough to leave a few edges.
+- `corpora_tactus_tarde` (private header) skips nothing. The test
+  compares both on every random pair; 300000 pairs, no difference.
+- `corpora_vector_interna.h` holds static copies of the small vector
+  functions. Calls across files cannot be inlined, and that alone cost a
+  third of the time.
+- Two capsules whose centre lines almost cross got a direction that was
+  slightly off (1 of 300000): the difference of two nearly equal points
+  is noise. The product of the two directions is used there now.

@@ -1,0 +1,64 @@
+<interrogationes unitas="corpora">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make rigid bodies fall and collide?
+    <responsum symbolum="corpora_creare corpora_addere corpora_formam_addere corpora_gradi corpora_situs">Make
+      a world, add bodies, give each at least one shape, then call
+      corpora_gradi once per fixed step (60 a second) and read the
+      placement back with corpora_situs. The ground is a CORPORA_FIXUM
+      body. passus_fixus.h turns real time into steps.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what are the three kinds of body?
+    <responsum symbolum="CorporaCorporisGenus corpora_velocitatem_ponere">FIXUM
+      never moves. MOBILE falls, collides and sleeps. DUCTUM moves with
+      the velocity your game gives it and nothing pushes it back: use
+      it for lifts and moving platforms.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does my body stop being updated?
+    <responsum symbolum="corpora_quiescit corpora_excitare corpora_sopita">It
+      sleeps. Bodies that touch each other fall asleep together after
+      half a second almost without motion. A hit, an impulse, a new
+      velocity or a removed support wakes them. corpora_excitare wakes
+      them by hand.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I play a sound when something hits?
+    <responsum symbolum="corpora_ictus CorporaIctus">After every step
+      read corpora_ictus. Each entry is a new contact with its place,
+      the speed of approach and the total impulse. Slower hits than
+      mores.limen_ictus are left out.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I save and restore the whole world?
+    <responsum symbolum="corpora_status_magnitudo corpora_servare corpora_restituere">Ask
+      for the size, give a buffer to corpora_servare, and later hand it
+      to corpora_restituere on a world of the same capacities. It
+      continues with the same bits. A blob of another size, version or
+      capacity, or a damaged one, is refused and changes
+      nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>do more worker threads change the result?
+    <responsum symbolum="corpora_gradi">No. The bits are the same with
+      any number of workers or none. Threads help finding the contacts
+      of many pairs and solving separate groups. One big pile is one
+      group, and its solving stays on one thread.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens when the world is full?
+    <responsum symbolum="CorporaCapacitas corpora_numeri">Adding a body
+      or shape fails with an empty handle or FALSUM. Contact pairs over
+      the limit are left out and counted in paria_omissa: those bodies
+      pass through each other until there is room, so watch that number
+      while you tune the capacities.</responsum>
+  </interrogatio>
+
+</interrogationes>
