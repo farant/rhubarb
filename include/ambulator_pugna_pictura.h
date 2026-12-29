@@ -1,0 +1,84 @@
+/* <aedilis corpus="lib/ambulator_pugna_pictura.c"/> */
+/* ambulator_pugna_pictura.h - limaces, arcus ictuum, corda,
+ * scintillae et gestus personae in scaena ambulatoris
+ *
+ * Eadem forma et idem tempus ac in harena_pictura (ictus picturae et
+ * ictus pugnae simul cadunt), sed in terra vera: altitudines ex pugna.
+ *
+ * PERSONA: corpus mundi ipsum (mundus_corpus_locare) locatam dat; dum
+ * pugna personam tenet, positura cycli pugnae matrices substituit.
+ * Persona quae cyclos pugnae in statua habet (attack_1 .. attack_3,
+ * stomp_windup, stomp_drop, stomp_hit, hurt, down, get_up; momentum
+ * "ictus") eis utitur, quaecumque est. Quae non habet, toto corpore
+ * vertitur, inclinatur, cadit: arcus ictus ubique idem pingitur.
+ */
+
+#ifndef AMBULATOR_PUGNA_PICTURA_H
+#define AMBULATOR_PUGNA_PICTURA_H
+
+#include "latina.h"
+#include "chorda.h"
+#include "piscina.h"
+#include "pugna.h"
+#include "statua.h"
+#include "statua_locatae.h"
+#include "statua_pictrix.h"
+
+/* locatae summae: limaces, corda, particulae, arcus */
+#define AMBULATOR_PUGNAE_LOCATAE  600
+#define AMBULATOR_PUGNAE_VAPORES  CXXVIII
+
+nomen structura AmbulatorPugnaPictura AmbulatorPugnaPictura;
+
+/* @limax: textus figurae plasticae. NIHIL: memoria aut figura prava */
+AmbulatorPugnaPictura*
+ambulator_pugna_pictura_creare (
+    Piscina* piscina,
+     chorda  limax);
+
+vacuum
+ambulator_pugna_pictura_destruere (
+    AmbulatorPugnaPictura* p);
+
+/* persona alia (aut eadem iterum lecta). Statuae priores mortuae
+ * sint: pictrix eas iam dimiserit. @statua NIHIL: nulla */
+vacuum
+ambulator_pugna_pictura_personam_ponere (
+     AmbulatorPugnaPictura* p,
+           constans Statua* statua,
+    constans StatuaMomentum* momenta,
+                        i32  momentorum);
+
+/* post gradum quemque pugnae */
+vacuum
+ambulator_pugna_picturam_gradui (
+    AmbulatorPugnaPictura* p,
+           constans Pugna* pugna);
+
+/* omnia praeter personam in indicem. Redde: quot vapores (vide
+ * ambulator_pugna_pictura_vapores) */
+i32
+ambulator_pugna_pictura_locare (
+    AmbulatorPugnaPictura* p,
+            StatuaLocatae* index,
+           constans Pugna* pugna,
+           constans Pugna* prior,
+      constans PugnaMores* mores,
+                      f32  pars);
+
+constans StatuaVapor*
+ambulator_pugna_pictura_vapores (
+    constans AmbulatorPugnaPictura* p);
+
+/* locatam personae secundum pugnam mutare. FALSUM: hoc quadro
+ * persona non pingitur (post vulnus micat) */
+b32
+ambulator_pugna_pictura_personam (
+    AmbulatorPugnaPictura* p,
+           constans Pugna* pugna,
+           constans Pugna* prior,
+      constans PugnaMores* mores,
+                      f32  pars,
+             StatuaLocata* locata);
+
+#endif /* AMBULATOR_PUGNA_PICTURA_H */
