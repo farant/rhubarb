@@ -11,6 +11,9 @@
 #define ICTUS_RADIUS       1.7f
 #define ICTUS_IMPULSUS     13.0f
 #define ICTUS_DAMNUM       I
+#define ICTUS_SURSUM       5.0f
+#define ICTUS_ANTE         0.35f     /* pars impulsus ante, non in latus */
+#define ICTUS_MEDIUM       0.15f     /* tam prope medium: latus alternum */
 #define CRISTAE_RADIUS     4.5f
 #define CRISTAE_ANTE       2.0f
 #define CRISTAE_IMPULSUS   9.0f
@@ -198,17 +201,28 @@ _limaces_iactare (
         {
             perge;
         }
-        /* ab unda in latus et ante */
-        d_x  = d_x / (d + 0.1f) + (f32)sin(r) * 0.6f;
-        d_z  = d_z / (d + 0.1f) + (f32)cos(r) * 0.6f;
+        si (u->finita)
+        {
+            /* a crista undique et ante */
+            d_x  = d_x / (d + 0.1f) + (f32)sin(r) * 0.6f;
+            d_z  = d_z / (d + 0.1f) + (f32)cos(r) * 0.6f;
+        }
+        alioquin
+        {
+            /* e via in latus, etiam si recte ante undam stat */
+            f32 latus = d_x * (f32)cos(r) - d_z * (f32)sin(r);
+
+            latus = latus > ICTUS_MEDIUM ? 1.0f
+                : latus < -ICTUS_MEDIUM ? -1.0f
+                : k % II == ZEPHYRUM ? 1.0f : -1.0f;
+            d_x  = (f32)cos(r) * latus + (f32)sin(r) * ICTUS_ANTE;
+            d_z  = -(f32)sin(r) * latus + (f32)cos(r) * ICTUS_ANTE;
+        }
         d    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) + 0.001f;
         (vacuum)pugna_creaturam_percutere(pugna, mores, k,
             u->finita ? CRISTAE_DAMNUM : ICTUS_DAMNUM, d_x / d, d_z / d,
             u->finita ? CRISTAE_IMPULSUS : ICTUS_IMPULSUS);
-        si (u->finita)
-        {
-            c->vy = CRISTAE_SURSUM;
-        }
+        c->vy = u->finita ? CRISTAE_SURSUM : ICTUS_SURSUM;
     }
 }
 

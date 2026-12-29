@@ -23,6 +23,10 @@
 #define SAXI_PROFUNDUM    3.2f
 #define GLEBAE_ELATIO     0.45f     /* pars altitudinis pedum */
 /* crista ubi unda finitur */
+#define GLEBAE_SUMMUM     0.85f     /* scala 1 */
+#define GLEBAE_INFRA      0.15f     /* summum infra pedes manet */
+#define GLEBAE_DEMISSIO   1.35f     /* maxima: ora super terram exstat */
+
 #define CRISTAE_GLEBAE    VII
 #define CRISTAE_TEMPUS    7.0f
 #define CRISTAE_SALTUS    1.5f      /* post saltum */
@@ -42,6 +46,7 @@ hic_manens constans f32 COLORES[UNDA_SOLUM_GENERA][II][III] = {
 
 nomen structura {
           b32 vivit;
+          b32 cristae;      /* altior pedibus esse licet */
     UndaSolum genus;
           i32 forma;
           f32 x;
@@ -351,6 +356,7 @@ _glebam_addere (
 
     p->proxima  = (p->proxima + I) % UNDA_GLEBAE_MAXIMAE;
     g->vivit    = VERUM;
+    g->cristae  = FALSUM;
     g->genus    = genus;
     g->forma    = sors_intra(&p->sors, FORMAE);
     g->x        = u->x + s_x * ante * (f32)cos(c) + s_z * dextrorsum;
@@ -383,7 +389,8 @@ _cristam_addere (
         Gleba* g = _glebam_addere(p, u, genus, t * 4.2f,
             2.4f - 1.5f * a * a);
 
-        g->facies  = u->facies + 34.0f * t
+        g->cristae  = VERUM;
+        g->facies   = u->facies + 34.0f * t
             + 10.0f * (sors_f32(&p->sors) - 0.5f);
         g->scala   = CRISTAE_SCALA * (1.0f - 0.45f * a)
             * (0.9f + 0.2f * sors_f32(&p->sors));
@@ -515,6 +522,24 @@ _eminentia (
     redde t >= 1.0f ? 0.0f : 1.0f - t * t;
 }
 
+/* quantum demittenda sit gleba ne supra pedes emineat: in descensu
+ * glebae a tergo altiores sunt et personam oculo celarent */
+interior f32
+_demissio (
+    constans UndaPictura* p,
+          constans Gleba* g)
+{
+    f32 d;
+
+    si (g->cristae)
+    {
+        redde 0.0f;
+    }
+    d = g->y + GLEBAE_SUMMUM * g->scala + GLEBAE_INFRA
+        - p->saxi_locus.y;
+    redde d < 0.0f ? 0.0f : d > GLEBAE_DEMISSIO ? GLEBAE_DEMISSIO : d;
+}
+
 /* clivus loci: +z ante, @inclinatio gradus sursum */
 interior StereometriaMatrix
 _clivus (
@@ -555,8 +580,8 @@ unda_picturam_locare (
         l.matrices         = p->matrices[g->genus][g->forma];
         l.sphaerae         = NIHIL;
         l.locatio   = stereometria_multiplicare(
-            stereometria_translatio(stereometria_vector(g->x, g->y,
-                g->z)), stereometria_multiplicare(_clivus(g->facies,
+            stereometria_translatio(stereometria_vector(g->x,
+                g->y - _demissio(p, g), g->z)), stereometria_multiplicare(_clivus(g->facies,
                     g->inclinatio), scala));
         n += statua_locatae_seriem_addere(index, &l, I);
     }

@@ -47,3 +47,14 @@
   direction in the space of the MODEL, not of the bone, so one pose fits
   every skeleton (names in the tables at the top of the file). The feet
   decide how far the body sinks.
+
+## 2026-12-29 - slabs behind the rider, slimes
+
+- Riding downhill, the slabs already behind stood higher than the rider
+  and hid the legs from the camera. `_demissio` (unda_pictura) lowers
+  every slab whose top would rise above the feet, by at most
+  `GLEBAE_DEMISSIO`. The slabs of the final crest are exempt.
+- A slime straight ahead was pushed ahead of the wave and ridden over.
+  `_limaces_iactare` now throws it to the side (alternating when it
+  stands in the middle) and a little up. Traced in a hidden run: 2.8
+  units aside, 2.1 above the ground; the crest gives `vy` 9.
