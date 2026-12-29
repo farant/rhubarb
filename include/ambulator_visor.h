@@ -109,12 +109,6 @@ vacuum
 ambulator_visor_commutare (
     AmbulatorVisor* v);
 
-/* telum proximum (@plus) aut prius */
-vacuum
-ambulator_visor_telum_mutare (
-    AmbulatorVisor* v,
-               b32  plus);
-
 /* mores personae, modo a tabula sumptos, ad visum aptare */
 vacuum
 ambulator_visor_mores_oculi (

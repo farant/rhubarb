@@ -285,10 +285,7 @@ _sectio_iactus (
           i32  n;
 
         CREDO_GRADUS(telum_titulus(TELORUM[j]));
-        dum (l->v.manus.telum != TELORUM[j])
-        {
-            ambulator_visor_telum_mutare(&l->v, VERUM);
-        }
+        telum_mutare(&l->v.manus, TELORUM[j]);
         ambulator_visor_commutare(&l->v);
         _quadra(l, XXX);
         k = _limacem_ante(l, 16.0f, 0.0f);
@@ -316,16 +313,22 @@ _sectio_telum (
     CredoContextus* c)
 {
     Ludus* l = _incipere(c);
-    Telum  primum = l->v.manus.telum;
-      i32  k;
+    s32    glandes;
 
-    per (k = ZEPHYRUM; k < (i32)TELA; k++)
-    {
-        ambulator_visor_telum_mutare(&l->v, VERUM);
-    }
-    CREDO_VERUM (l->v.manus.telum == primum);
-    ambulator_visor_telum_mutare(&l->v, FALSUM);
-    CREDO_VERUM (l->v.manus.telum == (Telum)((i32)TELA - I));
+    CREDO_GRADUS("telum mutatum arcum tensum remittit, nihil volat");
+    telum_mutare(&l->v.manus, TELUM_ARCUS);
+    ambulator_visor_commutare(&l->v);
+    _quadra(l, XXX);
+    l->v.tenet = VERUM;
+    _quadra(l, X);
+    CREDO_VERUM (l->v.manus.tensio > 0.0f);
+    glandes = l->v.manus.glandes;
+    l->v.tenet = FALSUM;
+    telum_mutare(&l->v.manus, TELUM_GLANS);
+    CREDO_VERUM (l->v.manus.tensio == 0.0f);
+    _quadra(l, XXX);
+    CREDO_VERUM (l->v.manus.glandes >= glandes);
+    CREDO_VERUM (l->v.manus.telum == TELUM_GLANS);
 }
 
 interior vacuum

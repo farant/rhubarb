@@ -109,17 +109,6 @@ ambulator_visor_commutare (
     }
 }
 
-vacuum
-ambulator_visor_telum_mutare (
-    AmbulatorVisor* v,
-               b32  plus)
-{
-    i32 tela = (i32)TELA;
-
-    telum_mutare(&v->manus, (Telum)(((i32)v->manus.telum
-        + (plus ? I : tela - I)) % tela));
-}
-
 interior f32
 _lenis (
     f32 p)
