@@ -32,7 +32,7 @@
 #define ARTES_ORDINES    III
 #define ARTES_NODI       XXI
 #define ARTES_LUSORES    II
-#define ARTES_PUNCTA     X          /* initio */
+#define ARTES_PUNCTA     I          /* initio; vide artes_praemium.h */
 #define ARTES_PUNCTA_SUMMA  XXVIII  /* arbor tota */
 #define ARTES_SERVATAE   VIII
 #define ARTES_VERBA      XVI        /* tituli: quot prima, quot altera */
@@ -46,8 +46,8 @@ nomen structura {
 } ArtesServata;
 
 nomen structura {
-             s32 puncta;            /* quot habeantur; quisque lusor
-                                     * tot habet */
+             s32 initium;           /* puncta gratis data */
+             s32 merita;            /* puncta parta: victoriis */
              i32 nodi[ARTES_LUSORES];
     ArtesServata servatae[ARTES_SERVATAE];
              i32 inventa;           /* vexilla ArtesConcursus */
@@ -83,6 +83,18 @@ vacuum
 artes_incipere (
     Artes* a);
 
+/* quot habeantur; quisque lusor tot habet */
+s32
+artes_puncta (
+    constans Artes* a);
+
+/* puncta gratis: numerus mutari potest, tunc nodi qui iam constare
+ * nequeunt cadunt. VERUM: nodi alicuius mutati sunt */
+b32
+artes_initium_ponere (
+    Artes* a,
+      s32  initium);
+
 /* punctum lusori utrique; FALSUM si arbor tota iam emi potest */
 b32
 artes_punctum_addere (
@@ -91,6 +103,11 @@ artes_punctum_addere (
 s32
 artes_pretium (
     i32 nodus);
+
+/* summa pretiorum */
+s32
+artes_sumptus (
+    i32 nodi);
 
 /* puncta nondum impensa */
 s32

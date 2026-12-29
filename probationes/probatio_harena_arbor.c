@@ -1,9 +1,12 @@
 /* probatio_harena_arbor.c - tabella artium clavibus et baculo */
 #include "latina.h"
+#include "ambulator_artes.h"
 #include "artes.h"
+#include "artes_praemium.h"
 #include "eventus.h"
 #include "harena_arbor.h"
 #include "harena_fenestra.h"
+#include "harena_merces.h"
 #include "iactus.h"
 #include "ligamina.h"
 #include "moderamen.h"
@@ -87,6 +90,96 @@ _sectio_claves (
     CREDO_FALSUM(ligamina_ictum(&l, HARENA_ACTIO_ARBOR));
 }
 
+/* baculus dexter pressus: idem ac T */
+interior vacuum
+_sectio_bulla (
+    CredoContextus* c)
+{
+    ModeramenNotitia n;
+         HarenaArbor a;
+            Ligamina l;
+               Artes artes;
+
+    (vacuum)c;
+    CREDO_VERUM(harena_ligamina_initiare(&l));
+    artes_incipere(&artes);
+    memset(&n, ZEPHYRUM, magnitudo(n));
+    n.genus          = MODERAMEN_NOTITIA_MUTATA;
+    n.lectio.bullae  = (i32)I << MODERAMEN_BULLA_BACULUS_DEXTER;
+    ligamina_notitiam_accipere(&l, &n);
+    CREDO_VERUM(ligamina_ictum(&l, HARENA_ACTIO_ARBOR));
+    harena_arborem_aperire(&a, ZEPHYRUM);
+
+    CREDO_GRADUS("tenta non claudit; iterum pressa claudit");
+    ligamina_notitiam_accipere(&l, &n);
+    (vacuum)harena_arborem_curare(&a, &l, &artes);
+    CREDO_VERUM(a.patet);
+    n.lectio.bullae = ZEPHYRUM;
+    ligamina_notitiam_accipere(&l, &n);
+    n.lectio.bullae = (i32)I << MODERAMEN_BULLA_BACULUS_DEXTER;
+    ligamina_notitiam_accipere(&l, &n);
+    (vacuum)harena_arborem_curare(&a, &l, &artes);
+    CREDO_FALSUM(a.patet);
+}
+
+/* victi semel numerantur */
+interior vacuum
+_sectio_victi (
+    CredoContextus* c)
+{
+hic_manens HarenaMerces merces;
+          ArtesPraemium p;
+             ArtesMores m = artes_mores_ordinarii();
+                  Artes artes;
+
+    (vacuum)c;
+    memset(&p, ZEPHYRUM, magnitudo(p));
+    harena_merces_incipere(&merces, ZEPHYRUM, I);
+    artes_incipere(&artes);
+    CREDO_FALSUM(harena_arbor_victos_curare(&p, &artes, &m,
+        &merces));
+    merces.victi[ARTES_VICTUS_GIGAS] = II;
+    CREDO_VERUM(harena_arbor_victos_curare(&p, &artes, &m, &merces));
+    CREDO_FALSUM(harena_arbor_victos_curare(&p, &artes, &m,
+        &merces));
+    CREDO_AEQUALIS_S32(artes.merita, II);
+}
+
+/* sub caelo: clavis aut bulla quae aperuit adhuc tenta non claudit */
+interior vacuum
+_sectio_caelum (
+    CredoContextus* c)
+{
+      AmbulatorArtes a;
+    ModeramenNotitia n;
+             Eventus e;
+               Artes artes;
+
+    artes_incipere(&artes);
+    CREDO_VERUM(ambulator_artes_creare(&a, c->piscina));
+    CREDO_FALSUM(ambulator_artes_agere(&a, &artes, C));
+    memset(&n, ZEPHYRUM, magnitudo(n));
+    n.genus          = MODERAMEN_NOTITIA_MUTATA;
+    n.lectio.bullae  = (i32)I << MODERAMEN_BULLA_BACULUS_DEXTER;
+    ambulator_artes_aperire(&a, NIHIL, &n);
+    ambulator_artes_notitia(&a, &n);
+    (vacuum)ambulator_artes_agere(&a, &artes, C);
+    CREDO_VERUM(a.arbor.patet);
+
+    CREDO_GRADUS("emitur; clausa semel nuntiat artes mutatas");
+    memset(&e, ZEPHYRUM, magnitudo(e));
+    e.genus              = EVENTUS_CLAVIS_DEPRESSUS;
+    e.datum.clavis.runa  = 'j';
+    ambulator_artes_clavis(&a, &e);
+    CREDO_FALSUM(ambulator_artes_agere(&a, &artes, C));
+    CREDO_VERUM(artes.nodi[ZEPHYRUM] != ZEPHYRUM);
+    e.datum.clavis.runa = 'u';
+    ambulator_artes_clavis(&a, &e);
+    CREDO_VERUM(ambulator_artes_agere(&a, &artes, C));
+    CREDO_FALSUM(a.arbor.patet);
+    CREDO_FALSUM(ambulator_artes_agere(&a, &artes, C));
+}
+
 interior vacuum
 _sectio_baculus (
     CredoContextus* c)
@@ -134,6 +227,9 @@ _sectio_baculus (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "claves", _sectio_claves, NIHIL, NIHIL, NIHIL, NIHIL },
     { "baculus", _sectio_baculus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "bulla", _sectio_bulla, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "victi", _sectio_victi, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "caelum", _sectio_caelum, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

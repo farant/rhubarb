@@ -49,13 +49,14 @@ ambulator_hypogeum_creare (
                  SonusAmbiens* sonus);
 
 /* @persona: index personae ludi (personae_ludi.h). @possessiones:
- * maneant dum intus est */
+ * et @artium maneant dum intus est */
 b32
 ambulator_hypogeum_intrare (
-    AmbulatorHypogeum* h,
-                  i64  semen,
-                  i32  persona,
-         Possessiones* possessiones);
+      AmbulatorHypogeum* h,
+                    i64  semen,
+                    i32  persona,
+           Possessiones* possessiones,
+    constans ArtesMores* artium);
 
 vacuum
 ambulator_hypogeum_clavis (
@@ -81,8 +82,9 @@ ambulator_hypogeum_agere (
                   i32  latitudo,
                   i32  altitudo);
 
-/* VERUM semel postquam lusor artes suas in tabella (T) mutavit et eam
- * clausit: possessiones servandae */
+/* VERUM semel postquam lusor artes suas in tabella (T, baculus dexter
+ * pressus) mutavit et eam clausit, aut puncta accepit: possessiones
+ * servandae */
 b32
 ambulator_hypogeum_artes_mutatae (
     AmbulatorHypogeum* h);

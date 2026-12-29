@@ -5,7 +5,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define VERSIO          I
+/* I: "puncta" una, X gratis, nulla adhuc parta */
+#define VERSIO          II
+#define VERSIO_PRIOR    I
 #define NODI_OMNES      (((i32)I << ARTES_NODI) - I)
 #define CONCURSUS_OMNES (((i32)I << (i32)ARTES_CONCURSUUM) - I)
 
@@ -61,7 +63,8 @@ hic_manens constans structura {
 
 #define V_(modus)  IACTUS_VEXILLUM(modus)
 
-/* singulae puncta decem non excedunt */
+/* singulae puncta decem non excedunt; quae nondum constant ex parte
+ * emuntur */
 hic_manens constans i32 EXEMPLA[] = {
     V_(IACTUS_RESILI) | V_(IACTUS_CRESCE) | V_(IACTUS_FRIGIDA)
         | V_(IACTUS_CONGELA) | V_(IACTUS_VIA_GLACIEI),
@@ -78,7 +81,7 @@ artes_incipere (
     i32 k;
 
     memset(a, ZEPHYRUM, magnitudo(*a));
-    a->puncta = ARTES_PUNCTA;
+    a->initium = (s32)ARTES_PUNCTA;
     per (k = ZEPHYRUM; k < (i32)(magnitudo(EXEMPLA)
         / magnitudo(EXEMPLA[ZEPHYRUM])); k++)
     {
@@ -88,15 +91,49 @@ artes_incipere (
     a->nodi[ZEPHYRUM] = ZEPHYRUM;
 }
 
+s32
+artes_puncta (
+    constans Artes* a)
+{
+    s32 summa = a->initium + a->merita;
+
+    redde summa > (s32)ARTES_PUNCTA_SUMMA ? (s32)ARTES_PUNCTA_SUMMA
+        : summa;
+}
+
+b32
+artes_initium_ponere (
+    Artes* a,
+      s32  initium)
+{
+    b32 mutati = FALSUM;
+    i32 k;
+
+    si (initium == a->initium)
+    {
+        redde FALSUM;
+    }
+    a->initium = initium;
+    per (k = ZEPHYRUM; k < ARTES_LUSORES; k++)
+    {
+        si (artes_residua(a, k) < ZEPHYRUM)
+        {
+            (vacuum)artes_ponere(a, k, a->nodi[k]);
+            mutati = VERUM;
+        }
+    }
+    redde mutati;
+}
+
 b32
 artes_punctum_addere (
     Artes* a)
 {
-    si (a->puncta >= (s32)ARTES_PUNCTA_SUMMA)
+    si (artes_puncta(a) >= (s32)ARTES_PUNCTA_SUMMA)
     {
         redde FALSUM;
     }
-    a->puncta++;
+    a->merita++;
     redde VERUM;
 }
 
@@ -107,8 +144,8 @@ artes_pretium (
     redde nodus < ARTES_NODI ? PRETIA[nodus / IACTUS_RAMI] : ZEPHYRUM;
 }
 
-interior s32
-_impensa (
+s32
+artes_sumptus (
     i32 nodi)
 {
     s32 summa = ZEPHYRUM;
@@ -127,7 +164,7 @@ artes_residua (
     constans Artes* a,
                i32  lusor)
 {
-    redde a->puncta - _impensa(a->nodi[lusor]);
+    redde artes_puncta(a) - artes_sumptus(a->nodi[lusor]);
 }
 
 b32
@@ -370,8 +407,8 @@ artes_scribere (
 {
     i32 k;
 
-    linea += sprintf(linea, "artes %u %d %u", VERSIO, a->puncta,
-        a->inventa);
+    linea += sprintf(linea, "artes %u %d %d %u", VERSIO, a->initium,
+        a->merita, a->inventa);
     per (k = ZEPHYRUM; k < ARTES_LUSORES; k++)
     {
         linea += sprintf(linea, " %u", a->nodi[k]);
@@ -414,7 +451,8 @@ artes_legere (
 {
     Artes nova;
       i32 versio;
-      i32 puncta;
+      i32 initium  = ARTES_PUNCTA;
+      i32 merita   = ZEPHYRUM;
       i32 nodi[ARTES_LUSORES];
       i32 k;
 
@@ -425,13 +463,17 @@ artes_legere (
     }
     linea += V;
     si (   !_numerum_legere(&linea, VERSIO, &versio)
-        || versio != VERSIO
-        || !_numerum_legere(&linea, ARTES_PUNCTA_SUMMA, &puncta)
+        || versio < VERSIO_PRIOR
+        || !_numerum_legere(&linea, ARTES_PUNCTA_SUMMA, &initium)
+        || (versio != VERSIO_PRIOR
+        && !_numerum_legere(&linea, ARTES_PUNCTA_SUMMA, &merita))
         || !_numerum_legere(&linea, CONCURSUS_OMNES, &nova.inventa))
     {
         redde FALSUM;
     }
-    nova.puncta = (s32)puncta;
+    nova.initium  = versio == VERSIO_PRIOR ? (s32)ARTES_PUNCTA
+        : (s32)initium;
+    nova.merita   = (s32)merita;
     per (k = ZEPHYRUM; k < ARTES_LUSORES; k++)
     {
         si (!_numerum_legere(&linea, NODI_OMNES, &nodi[k]))

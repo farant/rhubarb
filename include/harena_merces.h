@@ -23,6 +23,7 @@
 /* <aedilis corpus="lib/harena_merces.c"/> */
 
 #include "latina.h"
+#include "artes_praemium.h"
 #include "asseclae.h"
 #include "constitutio.h"
 #include "harena_hypogeum.h"
@@ -36,7 +37,7 @@
 nomen structura {
      PeculiumMores peculium;
        PraedaMores praeda;
-    AsseclaeMores asseclae;
+     AsseclaeMores asseclae;
                s32 castra;       /* 0 .. 100: quotiens mercator adsit */
                s32 gigantis;     /* nummi ex gigante victo */
 } HarenaMercesMores;
@@ -44,11 +45,13 @@ nomen structura {
 nomen structura {
           Peculium peculium;
             Praeda praeda;
-         Asseclae asseclae;
+          Asseclae asseclae;
            Taberna taberna;
                i64 semen;
                s32 profunditas;  /* soli cui parata est; 0: nulli */
                b32 gigas;        /* praemium eius iam datum */
+               i32 victi[ARTES_VICTI];  /* domini nondum praemiati:
+                                  * harena_arbor_victos_curare */
                s32 cubiculum;    /* castrorum aut HYPOGEUM_ABEST */
                s32 ad_mercem;    /* prope quam quis stat; NULLA */
     PeculiumExitus emptio;       /* ultima, dum nuntius monstratur */

@@ -59,6 +59,8 @@ structura AmbulatorHypogeum {
         Possessiones* possessiones;   /* vocantis */
          HarenaArbor  arbor;
          HarenaArtes  liber;
+ constans ArtesMores* artium;         /* vocantis */
+       ArtesPraemium  praemium;
                  b32  artes_mutatae;
 };
 
@@ -148,10 +150,11 @@ _picturam_novam (
 
 b32
 ambulator_hypogeum_intrare (
-    AmbulatorHypogeum* h,
-                  i64  semen,
-                  i32  persona,
-         Possessiones* possessiones)
+      AmbulatorHypogeum* h,
+                    i64  semen,
+                    i32  persona,
+           Possessiones* possessiones,
+    constans ArtesMores* artium)
 {
     HarenaDescensusMores mores = _mores(h);
 
@@ -160,6 +163,8 @@ ambulator_hypogeum_intrare (
     {
         redde FALSUM;
     }
+    h->artium                     = artium;
+    h->praemium.restat            = 0.0f;
     h->possessiones               = possessiones;
     h->descensus.merces.peculium  = possessiones->peculium;
     harena_artes_incipere(&h->liber);
@@ -336,6 +341,10 @@ _gradi (
         harena_artes_gradi(&h->liber, &h->possessiones->artes,
             &d->iactus.missilia, &d->elementa.leges);
     }
+    artes_praemium_promovere(&h->praemium, PUGNA_DT);
+    h->artes_mutatae = harena_arbor_victos_curare(&h->praemium,
+        &h->possessiones->artes, h->artium, &d->merces)
+        || h->artes_mutatae;
     si (   eventus == HARENA_DESCENSUS_LOCUS_NOVUS
         && !_picturam_novam(h))
     {
@@ -383,6 +392,8 @@ ambulator_hypogeum_agere (
     i32 gradus  = gradus_aequi_quot(&h->aequi, ms);
     b32 intus   = VERUM;
 
+    h->artes_mutatae = artes_initium_ponere(&h->possessiones->artes,
+        h->artium->initium) || h->artes_mutatae;
     si (h->arbor.patet)
     {
         /* gradus tempus repetitionis numerant */
@@ -399,7 +410,8 @@ ambulator_hypogeum_agere (
         && ligamina_ictum(&h->ligamina, HARENA_ACTIO_ICTUS)))
     {
         harena_arborem_aperire(&h->arbor, ZEPHYRUM);
-        h->pausa = FALSUM;
+        h->praemium.restat  = 0.0f;
+        h->pausa            = FALSUM;
         redde VERUM;
     }
     si (ligamina_ictum(&h->ligamina, HARENA_ACTIO_PAUSA))
@@ -479,7 +491,7 @@ _scribere (
         harena_scriptura_linea(s, LXXXVI, VERUM, albus,
             "Gamepad: Start goes on, View climbs out");
         harena_scriptura_linea(s, CI, VERUM, aurum,
-            "Skill tree: strike now, or T any time");
+            "Skill tree: T, or press the right stick");
     }
     alioquin si (d->ad_exitum)
     {
@@ -502,6 +514,8 @@ _scribere (
     si (!h->pausa)
     {
         harena_arbor_nuntiare(&h->liber, s);
+        harena_arbor_praemium_nuntiare(&h->praemium,
+            "Press the right stick, or T, to use it", s);
     }
 }
 
