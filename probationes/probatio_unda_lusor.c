@@ -261,7 +261,7 @@ _sectio_saltus_et_oculus (
     _ponere(t, 6.0f, 20.0f, 90.0f);
     CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
     _gradi(t, XX);
-    t->l.corpus.salire_vult = VERUM;
+    unda_lusor_salire(&t->u);
     _gradi(t, I);
     CREDO_VERUM(t->u.finita);
     CREDO_VERUM(t->u.desiluit);
@@ -289,6 +289,80 @@ _sectio_saltus_et_oculus (
     unda_lusor_purgare(&t->u, &t->l);
     _gradi(t, CC);
     CREDO_F32_PROXIMUS(unda_lusor_recessus(&t->u), 1.0f, 0.02f);
+}
+
+/* bullam per @n gradus tenere, deinde dimittere */
+interior vacuum
+_onerare (
+    Theatrum* t,
+         i32  n)
+{
+    t->l.corpus.salire_vult  = VERUM;
+    t->l.saltus_manus        = VERUM;
+    _gradi(t, n);
+    t->l.saltus_manus = FALSUM;
+    _gradi(t, I);
+}
+
+interior vacuum
+_sectio_onus (
+    CredoContextus* c)
+{
+    Theatrum* t = _theatrum(c);
+         f32  sine;
+         f32  prior;
+         i32  k;
+
+    CREDO_GRADUS("tactus brevis: saltus parvus, unda pergit");
+    _ponere(t, 4.0f, 15.0f, 90.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    _gradi(t, XXX);
+    _onerare(t, II);
+    CREDO_VERUM(t->u.volat);
+    CREDO_VERUM(unda_lusor_vehitur(&t->u));
+    CREDO_FALSUM(t->l.corpus.salire_vult);
+    _gradi(t, L);
+    CREDO_FALSUM(t->u.volat);
+    CREDO_VERUM(unda_lusor_vehitur(&t->u));
+    unda_lusor_purgare(&t->u, &t->l);
+
+    CREDO_GRADUS("onus plenum: erumpit, deinde celeritas redit");
+    _ponere(t, 2.0f, 15.0f, 90.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    _gradi(t, I);
+    t->u.mores.onerandi_tempus = 0.3f;
+    _onerare(t, XXX);
+    CREDO_VERUM(t->u.erumpit);
+    CREDO_VERUM(t->u.celeritas > t->u.mores.celeritas + 10.0f);
+    prior = t->u.celeritas;
+    _gradi(t, X);
+    CREDO_VERUM(t->u.celeritas < prior);
+    CREDO_VERUM(t->u.celeritas > t->u.mores.celeritas);
+    CREDO_VERUM(t->u.celeritas <= t->u.mores.summa);
+    unda_lusor_purgare(&t->u, &t->l);
+
+    CREDO_GRADUS("rupes: onus ante crepidinem dimissum altius fert");
+    t->summa = 0.0f;
+    _ponere(t, 20.0f, 18.0f, 180.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    _gradi(t, C);
+    sine = t->summa;
+    CREDO_VERUM(sine > MENSA);
+    unda_lusor_purgare(&t->u, &t->l);
+    t->summa = 0.0f;
+    _ponere(t, 20.0f, 18.0f, 180.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    t->l.corpus.salire_vult  = VERUM;
+    t->l.saltus_manus        = VERUM;
+    per (k = ZEPHYRUM; k < CC && t->u.y < MENSA - 3.0f; k++)
+    {
+        _gradi(t, I);
+    }
+    t->l.saltus_manus = FALSUM;
+    _gradi(t, C);
+    CREDO_VERUM(t->summa > sine + 3.0f);
+    CREDO_VERUM(t->summa < MENSA + 25.0f);
+    unda_lusor_purgare(&t->u, &t->l);
 }
 
 interior vacuum
@@ -528,6 +602,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
       NIHIL },
     { "saltus_et_oculus", _sectio_saltus_et_oculus, NIHIL, NIHIL, NIHIL,
       NIHIL },
+    { "onus", _sectio_onus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pictura", _sectio_pictura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saxa", _sectio_saxa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "positura", _sectio_positura, NIHIL, NIHIL, NIHIL, NIHIL },
