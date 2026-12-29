@@ -1,0 +1,64 @@
+/* harena_gigas_pictura.h - PICTURA GIGANTIS: conclave eius muscosum,
+ * gigas ipse, saxa, undae soli et loca signata, in indicem scaenae
+ *
+ * Cyclus cuiusque actus per partes ita aptatur, ut ictus picturae et
+ * ictus gigantis (gigas.h) simul cadant, quicumque numeri in tabula
+ * stent. Sine plagula GLB forma simplex pingitur.
+ *
+ * USUS:
+ *   gp = harena_gigas_pictura_creare(piscina, &gigas_glb, &saxum_glb);
+ *   harena_picturam_locum_ponere(pictura, harena_gigas_locare, gp);
+ *   pugna nova: harena_gigas_picturam_incipere(gp, pictura, &g, &p);
+ *   post harena_picturam_gradui quoque gradu:
+ *       harena_gigas_picturam_gradui(gp, pictura, &g, &p, &gm, &hm);
+ */
+#ifndef HARENA_GIGAS_PICTURA_H
+#define HARENA_GIGAS_PICTURA_H
+
+/* <aedilis corpus="lib/harena_gigas_pictura.c"/> */
+
+#include "latina.h"
+#include "gigas.h"
+#include "harena_mores.h"
+#include "harena_pictura.h"
+#include "piscina.h"
+#include "pugna.h"
+#include "statua_glb.h"
+#include "statua_locatae.h"
+
+nomen structura HarenaGigasPictura HarenaGigasPictura;
+
+/* @gigas, @saxum: fructus legendi (statua NIHIL: forma simplex),
+ * vivant dum pictura. NIHIL si memoria deest */
+HarenaGigasPictura*
+harena_gigas_pictura_creare (
+                   Piscina* piscina,
+    constans StatuaFructus* gigas,
+    constans StatuaFructus* saxum);
+
+vacuum
+harena_gigas_picturam_incipere (
+    HarenaGigasPictura* p,
+         HarenaPictura* pictura,
+        constans Gigas* g,
+        constans Pugna* pugna);
+
+/* eventus gradus ornantur (pulvis, frusta, tremor); oculus partim ad
+ * gigantem trahitur */
+vacuum
+harena_gigas_picturam_gradui (
+      HarenaGigasPictura* p,
+           HarenaPictura* pictura,
+          constans Gigas* g,
+          constans Pugna* pugna,
+     constans GigasMores* mores,
+    constans HarenaMores* visus);
+
+/* HarenaLocator (harena_pictura.h); @datum: HarenaGigasPictura* */
+vacuum
+harena_gigas_locare (
+           vacuum* datum,
+    StatuaLocatae* index,
+              f32  mundi);
+
+#endif /* HARENA_GIGAS_PICTURA_H */

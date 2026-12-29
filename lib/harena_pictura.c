@@ -27,7 +27,7 @@
 #define RUBOR              3.0f
 #define PILEI              VIII
 #define PILEI_TEMPUS       9.0f
-#define FRUSTA             IV              /* formae particularum */
+#define FRUSTA             V               /* formae particularum */
 
 nomen enumeratio {
     CYCLUS_QUIES = ZEPHYRUM,
@@ -55,14 +55,6 @@ nomen enumeratio {
     LIMACIS_MORS,
     LIMACIS_CYCLI
 } LimacisCyclus;
-
-nomen enumeratio {
-    FRUSTUM_LIMACIS = ZEPHYRUM,
-    FRUSTUM_SCINTILLAE,
-    FRUSTUM_STELLAE,
-    FRUSTUM_SPORAE,
-    FRUSTUM_PULVERIS                       /* vapor, non forma */
-} FrustumGenus;
 
 nomen structura {
         constans Statua* statua;
@@ -144,6 +136,9 @@ structura HarenaPictura {
             f32  oculus_prior_z;
             f32  quassatio;
             f32  descensus[PUGNA_ATHLETAE];     /* tempus mundi */
+            f32  focus_x;
+            f32  focus_z;
+            f32  focus_pars;         /* 0: nullus */
   HarenaLocator  locator;            /* NIHIL: conclave */
          vacuum* locatoris_datum;
 };
@@ -195,8 +190,8 @@ _formam_finire (
 
 /* statua eadem, materiis tinctis: pars 0 color suus, I color datus.
  * Vertices communes sunt */
-interior constans Statua*
-_tingere (
+constans Statua*
+harena_statuam_tingere (
             Piscina* piscina,
     constans Statua* statua,
                 f32  rubrum,
@@ -471,7 +466,8 @@ _frusta_struere (
         { 70.0f, 170.0f, 235.0f },
         { 255.0f, 214.0f, 110.0f },
         { 255.0f, 255.0f, 255.0f },
-        { 112.0f, 140.0f, 170.0f }
+        { 112.0f, 140.0f, 170.0f },
+        { 126.0f, 132.0f, 126.0f }
     };
     i32 k;
 
@@ -482,7 +478,8 @@ _frusta_struere (
                        COLORES[k][ZEPHYRUM], COLORES[k][I],
                        COLORES[k][II], FALSUM);
 
-        si (k == FRUSTUM_LIMACIS || k == FRUSTUM_SPORAE)
+        si (k != HARENA_FRUSTUM_SCINTILLAE
+            && k != HARENA_FRUSTUM_STELLAE)
         {
             statua_structor_gleba(s, color, _v(0.0f, 0.0f, 0.0f),
                 _v(0.5f, 0.5f, 0.5f), 0.1f, I);
@@ -497,7 +494,7 @@ _frusta_struere (
             redde FALSUM;
         }
         p->frusta[k].statua->materiae[color].emissiva
-            = k == FRUSTUM_SCINTILLAE || k == FRUSTUM_STELLAE;
+            = k == HARENA_FRUSTUM_SCINTILLAE || k == HARENA_FRUSTUM_STELLAE;
     }
     redde VERUM;
 }
@@ -564,7 +561,7 @@ _personam_parare (
         redde FALSUM;
     }
     matrices = _matrices(p->piscina, persona->statua);
-    persona->alba = _tingere(p->piscina, persona->statua, 1.0f, 1.0f,
+    persona->alba = harena_statuam_tingere(p->piscina, persona->statua, 1.0f, 1.0f,
         1.0f, 1.0f, VERUM);
     si (!matrices || !persona->alba)
     {
@@ -663,9 +660,9 @@ _sporam_parare (
         redde FALSUM;
     }
     bestia->statua  = forma;
-    bestia->alba    = _tingere(p->piscina, forma, 1.0f, 1.0f, 1.0f,
+    bestia->alba    = harena_statuam_tingere(p->piscina, forma, 1.0f, 1.0f, 1.0f,
         1.0f, VERUM);
-    bestia->rubra   = _tingere(p->piscina, forma, RUBOR, RUBOR * 0.1f,
+    bestia->rubra   = harena_statuam_tingere(p->piscina, forma, RUBOR, RUBOR * 0.1f,
         RUBOR * 0.05f, 0.92f, FALSUM);
     matrices        = _matrices(p->piscina, forma);
     si (!bestia->alba || !bestia->rubra || !matrices)
@@ -711,11 +708,11 @@ _bestiam_parare (
         redde FALSUM;
     }
     bestia->altitudo  = 1.0f;
-    bestia->statua    = _tingere(p->piscina, figura.statua,
+    bestia->statua    = harena_statuam_tingere(p->piscina, figura.statua,
         color[ZEPHYRUM], color[I], color[II], pars, FALSUM);
-    bestia->alba    = _tingere(p->piscina, figura.statua, 1.0f, 1.0f,
+    bestia->alba    = harena_statuam_tingere(p->piscina, figura.statua, 1.0f, 1.0f,
         1.0f, 1.0f, VERUM);
-    bestia->rubra   = _tingere(p->piscina, figura.statua, 1.0f, 0.05f,
+    bestia->rubra   = harena_statuam_tingere(p->piscina, figura.statua, 1.0f, 0.05f,
         0.02f, 0.92f, FALSUM);
     per (k = ZEPHYRUM; k < LIMACIS_CYCLI; k++)
     {
@@ -850,6 +847,7 @@ harena_directio_mundi (
 /* medium quod oculus spectet */
 interior vacuum
 _metam_oculi (
+    constans HarenaPictura* p,
           constans Pugna* pugna,
     constans HarenaMores* mores,
                      f32* x,
@@ -864,8 +862,22 @@ _metam_oculi (
         medium_x += pugna->athletae[k].x / (f32)pugna->athletarum;
         medium_z += pugna->athletae[k].z / (f32)pugna->athletarum;
     }
-    *x = medium_x * mores->oculi_sequela;
-    *z = medium_z * mores->oculi_sequela;
+    *x  = medium_x * mores->oculi_sequela;
+    *z  = medium_z * mores->oculi_sequela;
+    *x  += (p->focus_x - *x) * p->focus_pars;
+    *z  += (p->focus_z - *z) * p->focus_pars;
+}
+
+vacuum
+harena_picturae_focum_ponere (
+    HarenaPictura* p,
+              f32  x,
+              f32  z,
+              f32  pars)
+{
+    p->focus_x     = x;
+    p->focus_z     = z;
+    p->focus_pars  = pars;
 }
 
 vacuum
@@ -876,7 +888,7 @@ constans HarenaMores* mores)
 {
     i32 k;
 
-    _metam_oculi(pugna, mores, &p->oculus_x, &p->oculus_z);
+    _metam_oculi(p, pugna, mores, &p->oculus_x, &p->oculus_z);
     p->oculus_prior_x  = p->oculus_x;
     p->oculus_prior_z  = p->oculus_z;
     p->quassatio       = 0.0f;
@@ -899,7 +911,7 @@ constans HarenaMores* mores)
 interior vacuum
 _spargere (
             HarenaPictura* p,
-             FrustumGenus  genus,
+             HarenaFrustum  genus,
     constans PugnaEventus* e,
                       i32  numerus,
                       f32  celeritas,
@@ -924,8 +936,9 @@ _spargere (
     r.humus              = PARTICULAE_HUMUS_NULLA;
     commutatio (genus)
     {
-        casus FRUSTUM_LIMACIS:
-        casus FRUSTUM_SPORAE:
+        casus HARENA_FRUSTUM_LIMACIS:
+        casus HARENA_FRUSTUM_SPORAE:
+        casus HARENA_FRUSTUM_LAPIDIS:
             r.directio[ZEPHYRUM]  = e->ante_x;
             r.directio[I]         = 1.0f;
             r.directio[II]        = e->ante_z;
@@ -933,8 +946,8 @@ _spargere (
             r.gravitas            = 16.0f;
             y                    += 0.2f;
             frange;
-        casus FRUSTUM_SCINTILLAE:
-        casus FRUSTUM_STELLAE:
+        casus HARENA_FRUSTUM_SCINTILLAE:
+        casus HARENA_FRUSTUM_STELLAE:
             r.directio[ZEPHYRUM]  = e->ante_x;
             r.directio[I]         = 0.5f;
             r.directio[II]        = e->ante_z;
@@ -942,7 +955,7 @@ _spargere (
             r.gravitas            = 4.0f;
             r.resistentia         = 4.0f;
             frange;
-        casus FRUSTUM_PULVERIS:
+        casus HARENA_FRUSTUM_PULVERIS:
         ordinarius:
             r.directio[I]         = 0.25f;
             r.dispersio           = 4.0f;
@@ -954,6 +967,38 @@ _spargere (
     }
     (vacuum)particulae_emittere(p->particulae, &r, e->x, y, e->z,
         numerus, NIHIL);
+}
+
+vacuum
+harena_picturam_spargere (
+    HarenaPictura* p,
+    HarenaFrustum  genus,
+              f32  x,
+              f32  y,
+              f32  z,
+              i32  numerus,
+              f32  celeritas,
+              f32  mensura,
+              f32  vita)
+{
+    PugnaEventus e;
+
+    memset(&e, ZEPHYRUM, magnitudo(e));
+    e.x = x;
+    e.y = y;
+    e.z = z;
+    _spargere(p, genus, &e, numerus, celeritas, mensura, vita);
+}
+
+vacuum
+harena_picturam_quatere (
+    HarenaPictura* p,
+              f32  vis)
+{
+    si (vis > p->quassatio)
+    {
+        p->quassatio = vis;
+    }
 }
 
 /* sedes vacua aut vetustissima */
@@ -995,17 +1040,22 @@ _eventum_ornare (
 {
              f32 quassatio  = 0.0f;
     /* mortuae quoque genus in serie manet */
-    FrustumGenus massa      = FRUSTUM_LIMACIS;
+    HarenaFrustum massa      = HARENA_FRUSTUM_LIMACIS;
 
     si (   e->index < PUGNA_CREATURAE
         && pugna->creaturae[e->index].genus == PUGNA_SPORA)
     {
-        massa = FRUSTUM_SPORAE;
+        massa = HARENA_FRUSTUM_SPORAE;
+    }
+    si (   e->index < PUGNA_CREATURAE
+        && pugna->creaturae[e->index].aliena)
+    {
+        massa = HARENA_FRUSTUM_LAPIDIS;
     }
     commutatio (e->genus)
     {
         casus PUGNA_EVENTUS_PERCUTIT:
-            _spargere(p, FRUSTUM_SCINTILLAE, e, e->vis
+            _spargere(p, HARENA_FRUSTUM_SCINTILLAE, e, e->vis
                 > 1.5f ? XIV : VII,
                 9.0f, 0.22f, 0.28f);
             _spargere(p, massa, e, e->vis > 1.5f ? X : V,
@@ -1015,39 +1065,39 @@ _eventum_ornare (
             frange;
         casus PUGNA_EVENTUS_PARTITUR:
             _spargere(p, massa, e, XVIII, 7.0f, 0.22f, 0.7f);
-            _spargere(p, FRUSTUM_STELLAE, e, VI, 8.0f, 0.25f, 0.3f);
+            _spargere(p, HARENA_FRUSTUM_STELLAE, e, VI, 8.0f, 0.25f, 0.3f);
             frange;
         casus PUGNA_EVENTUS_MORITUR:
             _spargere(p, massa, e, XVI, 7.0f, 0.2f, 0.7f);
-            si (massa == FRUSTUM_SPORAE)
+            si (massa == HARENA_FRUSTUM_SPORAE)
             {
                 _pileum_relinquere(p, pugna, e);
             }
-            _spargere(p, FRUSTUM_PULVERIS, e, VIII, 2.5f, 0.35f, 0.5f);
+            _spargere(p, HARENA_FRUSTUM_PULVERIS, e, VIII, 2.5f, 0.35f, 0.5f);
             frange;
         casus PUGNA_EVENTUS_NASCITUR:
-            _spargere(p, FRUSTUM_PULVERIS, e, X, 4.0f, 0.35f, 0.5f);
+            _spargere(p, HARENA_FRUSTUM_PULVERIS, e, X, 4.0f, 0.35f, 0.5f);
             quassatio = 0.06f;
             frange;
         casus PUGNA_EVENTUS_MUTATUR:
             quassatio = 0.07f;
             frange;
         casus PUGNA_EVENTUS_SANAT:
-            _spargere(p, FRUSTUM_STELLAE, e, VIII, 4.0f, 0.18f, 0.5f);
+            _spargere(p, HARENA_FRUSTUM_STELLAE, e, VIII, 4.0f, 0.18f, 0.5f);
             frange;
         casus PUGNA_EVENTUS_SALIT:
         casus PUGNA_EVENTUS_DESCENDIT:
-            _spargere(p, FRUSTUM_PULVERIS, e, V, 2.5f, 0.25f, 0.35f);
+            _spargere(p, HARENA_FRUSTUM_PULVERIS, e, V, 2.5f, 0.25f, 0.35f);
             frange;
         casus PUGNA_EVENTUS_FUGIT:
-            _spargere(p, FRUSTUM_PULVERIS, e, VIII, 3.0f, 0.32f, 0.4f);
+            _spargere(p, HARENA_FRUSTUM_PULVERIS, e, VIII, 3.0f, 0.32f, 0.4f);
             frange;
         casus PUGNA_EVENTUS_IMPRIMIT:
-            _spargere(p, FRUSTUM_PULVERIS, e, XXII, 8.0f, 0.5f, 0.6f);
+            _spargere(p, HARENA_FRUSTUM_PULVERIS, e, XXII, 8.0f, 0.5f, 0.6f);
             quassatio = e->vis > 0.0f ? 0.24f : 0.13f;
             frange;
         casus PUGNA_EVENTUS_LAEDITUR:
-            _spargere(p, FRUSTUM_STELLAE, e, X, 8.0f, 0.25f, 0.3f);
+            _spargere(p, HARENA_FRUSTUM_STELLAE, e, X, 8.0f, 0.25f, 0.3f);
             quassatio = 0.2f;
             frange;
         ordinarius:
@@ -1072,7 +1122,7 @@ harena_picturam_gradui (
     i32 j;
 
     k = k > 1.0f ? 1.0f : k;
-    _metam_oculi(pugna, mores, &medium_x, &medium_z);
+    _metam_oculi(p, pugna, mores, &medium_x, &medium_z);
     p->oculus_prior_x  = p->oculus_x;
     p->oculus_prior_z  = p->oculus_z;
     p->oculus_x        += (medium_x - p->oculus_x) * k;
@@ -1105,7 +1155,7 @@ harena_picturam_gradui (
             e.x = a->x;
             e.y = a->y + 0.3f;
             e.z = a->z;
-            _spargere(p, FRUSTUM_PULVERIS, &e, II, 0.6f, 0.3f, 0.3f);
+            _spargere(p, HARENA_FRUSTUM_PULVERIS, &e, II, 0.6f, 0.3f, 0.3f);
         }
     }
     (vacuum)pugnae;
@@ -1601,7 +1651,7 @@ _creaturas_locare (
                            f32  scala = c->scala;
                            f32  t;
 
-        si (   !c->adest || (c->genus == PUGNA_SPORA
+        si (   !c->adest || c->aliena || (c->genus == PUGNA_SPORA
             && c->motus == PUGNA_MORITUR))
         {
             p->creaturae[k].id = ZEPHYRUM;
@@ -1700,7 +1750,7 @@ _particulas_locare (
         {
             perge;
         }
-        si (v.genus == (s32)FRUSTUM_PULVERIS)
+        si (v.genus == (s32)HARENA_FRUSTUM_PULVERIS)
         {
             si (vapores < VAPORES)
             {

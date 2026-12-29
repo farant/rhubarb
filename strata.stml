@@ -111,7 +111,8 @@
     <familia titulus="diurnum" moduli="diurnum"/>
     <familia titulus="pugna"
              descriptio="certamen in plano: ictus, fuga, impressio, creaturae, undae; sine pictura"
-             moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_solum"/>
+             moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_solum
+                     gigas gigas_mores"/>
     <familia titulus="nidi" moduli="nidi"
              descriptio="ubi hostes mundi domi sint, ex semine"/>
     <familia titulus="plastica"
@@ -161,7 +162,7 @@
              plagulae="tools/saltator.c"/>
     <familia titulus="harena"
              descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
-             moduli="harena_acta harena_conclave harena_fenestra harena_hypogeum harena_hypogeum_pictura harena_mores
+             moduli="harena_acta harena_conclave harena_fenestra harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura harena_mores
                      harena_personae harena_pictura harena_sedes harena_sonus"
              plagulae="tools/harena.c"/>
     <familia titulus="ambulator"
