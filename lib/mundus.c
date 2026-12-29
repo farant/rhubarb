@@ -941,6 +941,12 @@ _corpus_gradi (
     /* cursus: petitus, aut impetus eius nondum consumptus */
     cursus = aqua != II
         && (c->currere_vult || c->celeritas > MUNDUS_CELERITAS);
+    si (c->spectat && cursus && !habet)
+    {
+        /* facies alio spectat: impetus sine intento nullus est */
+        cursus        = FALSUM;
+        c->celeritas  = MUNDUS_CELERITAS;
+    }
     _saltum_incipere(c, aqua == II);
     si (c->descensus_restat > 0.0f)
     {
@@ -950,6 +956,14 @@ _corpus_gradi (
     {
         directio_x = c->intentum_x / longitudo;
         directio_z = c->intentum_z / longitudo;
+    }
+    si (c->spectat && aqua != II)
+    {
+        c->facies = _faciem_vertere(c->facies, c->spectandum,
+            MUNDUS_VERSURA * dt);
+    }
+    alioquin si (habet)
+    {
         c->facies   = _faciem_vertere(c->facies,
             (f32)(atan2((f64)directio_x, (f64)directio_z)
                 * GRADUS_IN_RADIO),
@@ -967,8 +981,12 @@ _corpus_gradi (
         }
         alioquin
         {
-            /* secundum faciem, non secundum intentum */
-            _directio_faciei(c->facies, &directio_x, &directio_z);
+            /* secundum faciem, non secundum intentum, nisi alio
+             * spectat */
+            si (!c->spectat)
+            {
+                _directio_faciei(c->facies, &directio_x, &directio_z);
+            }
             si (c->currere_vult)
             {
                 si (c->celeritas < MUNDUS_CELERITAS)

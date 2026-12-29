@@ -255,6 +255,7 @@
                      ambulator_defectus ambulator_iussum ambulator_officina
                      ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
+                     ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"
              plagulae="tools/ambulator.c"/>
     <familia titulus="mundi_vestigia"
