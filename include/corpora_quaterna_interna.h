@@ -22,6 +22,22 @@
 
 nomen __m128 Quaterna;
 
+interior Quaterna
+_quaterna_summae (
+    Quaterna p,
+    Quaterna q,
+    Quaterna r,
+    Quaterna s)
+{
+    __m128 a = _mm_unpacklo_ps(p, q);    /* px qx py qy */
+    __m128 b = _mm_unpacklo_ps(r, s);
+    __m128 c = _mm_unpackhi_ps(p, q);    /* pz qz .. .. */
+    __m128 d = _mm_unpackhi_ps(r, s);
+
+    redde _mm_add_ps(_mm_add_ps(_mm_movelh_ps(a, b),
+        _mm_movehl_ps(b, a)), _mm_movelh_ps(c, d));
+}
+
 #define QUATERNA_LEGERE(p)          _mm_loadu_ps(p)
 #define QUATERNA_SCRIBERE(p, q)     _mm_storeu_ps(p, q)
 #define QUATERNA_OMNIA(x)           _mm_set1_ps(x)
@@ -164,6 +180,22 @@ _quaterna_paria (
         | ((i32)(a.e[III] == b.e[III]) << III);
 }
 
+interior Quaterna
+_quaterna_summae (
+    Quaterna p,
+    Quaterna q,
+    Quaterna r,
+    Quaterna s)
+{
+    Quaterna x;
+
+    x.e[ZEPHYRUM]  = p.e[ZEPHYRUM] + p.e[I] + p.e[II];
+    x.e[I]         = q.e[ZEPHYRUM] + q.e[I] + q.e[II];
+    x.e[II]        = r.e[ZEPHYRUM] + r.e[I] + r.e[II];
+    x.e[III]       = s.e[ZEPHYRUM] + s.e[I] + s.e[II];
+    redde x;
+}
+
 #define QUATERNA_LEGERE(p)          _quaterna_legere(p)
 #define QUATERNA_SCRIBERE(p, q)     _quaterna_scribere(p, q)
 #define QUATERNA_OMNIA(x)           _quaterna_omnia(x)
@@ -176,6 +208,10 @@ _quaterna_paria (
 #define QUATERNA_PARIA(a, b)        _quaterna_paria(a, b)
 
 #endif
+
+/* summae ternorum: (p.x + p.y) + p.z, et sic q, r, s; quartus numerus
+ * neglegitur */
+#define QUATERNA_SUMMAE(p, q, r, s) _quaterna_summae(p, q, r, s)
 
 /* a . b, tres coordinatae quaternae: (a.x b.x + a.y b.y) + a.z b.z */
 #define QUATERNA_PRODUCTUM(a_x, a_y, a_z, b_x, b_y, b_z) \
