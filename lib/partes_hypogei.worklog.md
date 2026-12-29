@@ -33,3 +33,8 @@ First test run (by the dungeon thread, Windows): a platform one quarter high
 reached 0.2532 instead of 0.25. The side ring at 90 % of the height has noise of
 0.07, which on a low platform is more than the 10 % left above it. The ring is
 now kept 0.02 below the top.
+
+Added crystals, bones and ferns (partes_ornatus.c, the same in both themes, no
+boxes). The dungeon places up to four decorations beside the side walls of each
+whole room, chosen from floor and room number, never under a platform or rock.
+Crystals use four emissive tints, because one emissive colour hides the facets.

@@ -1,0 +1,91 @@
+/* harena_descensus_pictura.h - PICTURA ET SONUS DESCENSUS: solum,
+ * mercator, gigas, solum a latere, prout nunc luditur
+ *
+ * Personas, scintillas, lucem harena_pictura.h pingit; textum
+ * harena_scriptura.h. Hic: quis LOCUS nunc pingatur.
+ *
+ * USUS:
+ *   LOCUS_NOVUS: harena_picturam_incipere(...), deinde
+ *       harena_descensus_picturam_locare(&dp, &d);
+ *   quoque gradu: harena_descensus_picturam_gradui ante, gigantem et
+ *       sonum post harena_picturam_gradui;
+ *   quoque quadro: harena_descensus_oculus(&dp, pars);
+ */
+#ifndef HARENA_DESCENSUS_PICTURA_H
+#define HARENA_DESCENSUS_PICTURA_H
+
+/* <aedilis corpus="lib/harena_descensus_pictura.c"/> */
+
+#include "latina.h"
+#include "gigas_mores.h"
+#include "harena_descensus.h"
+#include "harena_gigas_pictura.h"
+#include "harena_hypogeum_pictura.h"
+#include "harena_merces_pictura.h"
+#include "harena_mores.h"
+#include "harena_pictura.h"
+#include "harena_saltus_pictura.h"
+#include "harena_sonus.h"
+#include "piscina.h"
+#include "pugna.h"
+#include "statua_pictrix.h"
+
+nomen structura {
+             HarenaPictura* pictura;
+             StatuaPictrix* pictrix;
+     HarenaHypogeumPictura* hypogei;
+       HarenaSaltusPictura* saltus;
+        HarenaGigasPictura* gigantis;
+       HarenaMercesPictura* mercium;
+  constans HarenaDescensus* descensus;
+                       b32  gigas_pingitur;
+} HarenaDescensusPictura;
+
+/* @gigantis: vocantis (statuas eius ipse legit). FALSUM: memoria
+ * deest */
+b32
+harena_descensus_picturam_creare (
+    HarenaDescensusPictura* p,
+                   Piscina* piscina,
+             HarenaPictura* pictura,
+             StatuaPictrix* pictrix,
+        HarenaGigasPictura* gigantis);
+
+/* locus novus; @d vivat dum pingitur. FALSUM: memoria deest */
+b32
+harena_descensus_picturam_locare (
+      HarenaDescensusPictura* p,
+    constans HarenaDescensus* d);
+
+/* muri, porta, scala: post harena_descensus_gradi */
+vacuum
+harena_descensus_picturam_gradui (
+    HarenaDescensusPictura* p);
+
+/* gigas aulae */
+vacuum
+harena_descensus_gigantem_gradui (
+    HarenaDescensusPictura* p,
+            constans Pugna* pugna,
+       constans GigasMores* mores,
+      constans HarenaMores* visus);
+
+/* gigas et merces; ictus et cetera harena_sonum_gradui */
+vacuum
+harena_descensus_sonare (
+    constans HarenaDescensus* d,
+                 HarenaSonus* sonus);
+
+/* in solo a latere oculum eius ponit; aliter nihil */
+vacuum
+harena_descensus_oculus (
+    HarenaDescensusPictura* p,
+                       f32  pars);
+
+/* duo distantes: oculus lente recedit donec ambo videntur */
+vacuum
+harena_recessum_curare (
+               f32* recessus,
+    constans Pugna* pugna);
+
+#endif /* HARENA_DESCENSUS_PICTURA_H */

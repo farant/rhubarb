@@ -336,6 +336,10 @@ _cubiculum (
     _rem(cursus, PARS_FUNGI, II, -8.4f, 4.2f);
     _rem(cursus, PARS_FUNGI, III, 9.2f, 4.8f);
     _rem(cursus, PARS_RUDERA, I, -5.8f, 4.6f);
+    _rem(cursus, PARS_OSSA, I, -4.0f, 3.6f);
+    _rem(cursus, PARS_CRYSTALLI, I, 4.9f, -5.0f);
+    _rem(cursus, PARS_CRYSTALLI, II, -9.0f, 2.4f);
+    _rem(cursus, PARS_FILICES, I, -1.9f, -5.0f);
     _rem(cursus, PARS_DOLIUM, I, -8.9f, -4.9f);
     _rem(cursus, PARS_DOLIUM, II, -8.9f, -3.8f);
     _molem(cursus, PARS_ARCA, II, II, ZEPHYRUM, ZEPHYRUM, I, 8.2f, -4.4f, 0, 2.25f);
@@ -358,7 +362,7 @@ _seriem (
 
         _statuam_locare(cursus, partes_hypogei_struere(cursus->piscina,
             cursus->thema, &forma), ((f32)(k % VI) - 2.5f) * 5.2f, 0.0f,
-            ((f32)(k / VI) - 1.0f) * 5.6f, 0.0f, 1.0f);
+            ((f32)(k / VI) - 1.6f) * 5.0f, 0.0f, 1.0f);
     }
 }
 

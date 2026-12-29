@@ -76,6 +76,8 @@
                      moderamen_frons moderamen_intentum moderamen_introitus moderamen_lusor
                      moderamen_sedes moderamen_stml moderamen_zona"/>
     <familia titulus="solum" moduli="mundus_solum"/>
+    <familia titulus="mathematica" moduli="mathematica"
+             descriptio="sinus, cosinus, potentia: bita eadem in omni machina"/>
     <familia titulus="collisio" moduli="collisio"
              descriptio="capsae mobiles inter capsas: geometria sola"/>
     <familia titulus="opera" moduli="opifices stamen auscultator captura passus_fixus
@@ -141,14 +143,16 @@
     <familia titulus="solidum" moduli="solidum" utitur="fixus polyhedrum"/>
     <familia titulus="polyhedrum" moduli="polyhedrum"/>
     <familia titulus="corpora"
-             descriptio="corpora rigida: formae et moles, arbor capsarum, tactus"
-             moduli="corpora_forma corpora_index corpora_tactus"/>
+             descriptio="corpora rigida: formae et moles, arbor capsarum, tactus, mundus"
+             moduli="corpora corpora_forma corpora_index corpora_solutor
+                     corpora_solutor_interna corpora_tactus
+                     corpora_tactus_interna corpora_vector_interna"/>
     <familia titulus="fixus" moduli="fixus"/>
     <familia titulus="hypogeum" moduli="hypogeum hypogeum_castra hypogeum_constitutio hypogeum_partes"
              descriptio="consilium soli subterranei: cubicula, porta, clavis, incolae"/>
     <familia titulus="partes_hypogei"
              descriptio="partes modulares loci subterranei: muri, sola, suggestus, res; themata caverna et cella"
-             moduli="partes_hypogei partes_forma partes_faber partes_caverna partes_cella"/>
+             moduli="partes_hypogei partes_forma partes_faber partes_caverna partes_cella partes_ornatus"/>
     <familia titulus="saltus"
              descriptio="cursus et saltus in plano, campus, oculus lateralis, via quaesita; sine pictura"
              moduli="saltator_acta saltator_campus saltator_ludus saltator_lusor
@@ -170,10 +174,11 @@
              plagulae="tools/saltator.c"/>
     <familia titulus="harena"
              descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
-             moduli="explosio harena_acta harena_conclave harena_fenestra harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura
+             moduli="explosio harena_acta harena_conclave harena_descensus harena_descensus_pictura harena_fenestra
+                     harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura
                      harena_merces harena_merces_pictura harena_merces_scriptura harena_mores
                      harena_personae harena_pictura harena_saltus harena_saltus_campus
-                     harena_saltus_pictura harena_sedes harena_sonus"
+                     harena_saltus_pictura harena_scriptura harena_sedes harena_sonus"
              plagulae="tools/harena.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
@@ -181,6 +186,10 @@
                      ambulator_iussum ambulator_officina
                      genitor_index genitor_tabella"
              plagulae="tools/ambulator.c"/>
+    <familia titulus="mundi_vestigia"
+             descriptio="friationes mundi generati, ut machinae comparentur"
+             moduli="mundi_vestigia"
+             plagulae="tools/mundi_vestigia.c"/>
   </stratum>
 
   <!-- mundus_oculus et mundus_pictura: pictura tabulae $world; statuae_quadrum

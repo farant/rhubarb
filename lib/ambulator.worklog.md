@@ -221,3 +221,23 @@ still mid-fade over the whole near area, at frame 60 a strip of far
 trees at the picture's edge is still dithered; at 180 nothing is.
 Pictures are comparable only on the same machine (see the note in
 tools/ambulator_scaenae.sh).
+
+## 2026-12-28 - default world file comes from the asset library
+
+Fran: "not seeing double jump animation". Not a code fault: without
+`-volumen` the walker read `build/mundus.volumen`, whose character
+models on the Alienware were the first ones, with walk clips only. A
+model without a clip shows its rest pose, silently.
+
+Default is now `assets__ambulator/volumina/mundus.volumen` in the asset
+library (`-res`, RHUBARB_ASSETS, ../rhubarb-assets). If it is missing
+the walker stops and names the path. It does not look at
+`build/mundus.volumen`: that quiet choice was the fault. `-volumen` wins
+as before. `tools/ambulator_imago.sh` had its own list of defaults and
+now leaves the choice to the walker; `tools/ambulator_scaenae.sh` always
+passes a copy of an explicit file, so reference pictures are unaffected.
+
+Consequence: checkouts share this file. Opening it leaves the bytes
+unchanged today, but `volumen_aperire` runs migrations, so a branch that
+adds one would write to it. Work on such a branch with a copy and
+`-volumen`.

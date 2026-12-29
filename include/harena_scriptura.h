@@ -1,0 +1,103 @@
+/* harena_scriptura.h - QUAE SUPRA PICTURAM SCRIBUNTUR: corda, charta,
+ * clavis, vita gigantis, monita, tenebrae
+ *
+ * In tabulam pixelorum pingit, nec fenestram nec pictricem novit: ergo
+ * alius quoque ludus hypogeum intra se agere et haec monstrare potest.
+ * Tabulam vocans vacat et in schirmum ponit.
+ *
+ * USUS (quoque quadro):
+ *   s.tabula = tabula; s.piscina = piscina;
+ *   s.tacet = tabella patet; s.pausa = ludus stat;
+ *   harena_scriptura_tenebrae(&s, vis);
+ *   harena_scriptura_vita(&s, ZEPHYRUM, vita, plena, VI);
+ *   harena_scriptura_hypogeum(&s, &hypogeum, &pugna, &gigantis,
+ *       &merces, &mercium);
+ */
+#ifndef HARENA_SCRIPTURA_H
+#define HARENA_SCRIPTURA_H
+
+/* <aedilis corpus="lib/harena_scriptura.c"/> */
+
+#include "latina.h"
+#include "gigas.h"
+#include "gigas_mores.h"
+#include "harena_hypogeum.h"
+#include "harena_merces.h"
+#include "harena_saltus.h"
+#include "piscina.h"
+#include "pugna.h"
+#include "tabula_pixelorum.h"
+
+#define HARENA_SCRIPTURAE_LATITUDO  320u
+#define HARENA_SCRIPTURAE_ALTITUDO  180u
+
+nomen structura {
+    TabulaPixelorum* tabula;
+            Piscina* piscina;     /* textus; vocans reficit */
+                b32  tacet;       /* alia tabula patet: monita et
+                                   * charta omittuntur */
+                b32 pausa;       /* monita omittuntur */
+                s32 vita_visa;   /* gigantis: lente sequitur. Vocans
+                                   * vitam eius initio ponit */
+} HarenaScriptura;
+
+/* linea textus cum umbra; @medium aut a sinistra */
+vacuum
+harena_scriptura_linea (
+        HarenaScriptura* s,
+                    i32  y,
+                    b32  medium,
+                    i32  color,
+     constans character* textus);
+
+/* corda lusoris; @plena: quot plenus habeat */
+vacuum
+harena_scriptura_vita (
+    HarenaScriptura* s,
+                i32  lusor,
+                s32  vita,
+                s32  plena,
+                i32  y);
+
+/* solum, clavis, amuleta, glandes, charta, gigas, monita. @merces
+ * NIHIL licet */
+vacuum
+harena_scriptura_hypogeum (
+               HarenaScriptura* s,
+       constans HarenaHypogeum* h,
+                constans Pugna* p,
+           constans GigasMores* gigantis,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium);
+
+/* solum a latere. @adventus: gradus ex quo lusores advenerunt */
+vacuum
+harena_scriptura_saltus (
+          HarenaScriptura* s,
+    constans HarenaSaltus* saltus,
+           constans Pugna* p,
+                      i32  adventus);
+
+/* vita gigantis in imo */
+vacuum
+harena_scriptura_gigas (
+        HarenaScriptura* s,
+         constans Gigas* g,
+         constans Pugna* p,
+    constans GigasMores* mores);
+
+/* @vis: ZEPHYRUM (nihil) .. CCLV (omnia operta) */
+vacuum
+harena_scriptura_tenebrae (
+    HarenaScriptura* s,
+                i32  vis);
+
+/* vis tenebrarum: scala descendens in eas it, ex eis venit. @saltus:
+ * NIHIL nisi solum a latere nunc agitur */
+i32
+harena_scripturae_vis (
+    constans HarenaHypogeum* h,
+      constans HarenaSaltus* saltus,
+                        i32  adventus);
+
+#endif /* HARENA_SCRIPTURA_H */
