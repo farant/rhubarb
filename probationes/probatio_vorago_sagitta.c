@@ -196,10 +196,12 @@ _sectio_lateris (vacuum)
     per (k = ZEPHYRUM; k < 360u; k++)
     {
                        f32 angulus  = (f32)k * PI / 180.0f;
-                       f32 dx       = 40.0f * (f32)cos((f64)angulus);
-                       f32 dz       = 40.0f * (f32)sin((f64)angulus);
-        StereometriaVector ad = stereometria_vector(a.x + dx, 0.0f,
-            a.z + dz);
+                       f32 iter_x   =
+                           40.0f * (f32)cos((f64)angulus);
+                       f32 iter_z   =
+                           40.0f * (f32)sin((f64)angulus);
+        StereometriaVector ad = stereometria_vector(a.x + iter_x, 0.0f,
+            a.z + iter_z);
                        f32 l;
 
         si (   statua_oculus_proicere(&oculus, LATITUDO, ALTITUDO, ad,
@@ -210,8 +212,8 @@ _sectio_lateris (vacuum)
             perge;
         }
         post++;
-        ad = stereometria_vector(a.x + dx * 0.01f, 0.0f,
-            a.z + dz * 0.01f);
+        ad = stereometria_vector(a.x + iter_x * 0.01f, 0.0f,
+            a.z + iter_z * 0.01f);
         (vacuum)statua_oculus_proicere(&oculus, LATITUDO, ALTITUDO, ad,
             &x, &y, &profunditas);
         x       -= basis_x;
