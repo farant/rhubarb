@@ -94,12 +94,21 @@ vacuum
 harena_fauces_vacare (
     HarenaFauces* f)
 {
-    CorporaMundus* mundus  = f->mundus;
-              i32  copia   = f->copia;
+    CorporaMundus* mundus = f->mundus;
 
     memset(f, ZEPHYRUM, magnitudo(*f));
-    f->mundus  = mundus;
-    f->copia   = copia;
+    f->mundus = mundus;
+}
+
+i32
+harena_fauces_residui (
+    constans HarenaFauces* f,
+                      s32  licita,
+                      i32  lusor)
+{
+    redde lusor < PUGNA_ATHLETAE && licita > ZEPHYRUM
+        && f->usus[lusor] < (i32)licita ? (i32)licita - f->usus[lusor]
+        : ZEPHYRUM;
 }
 
 i32
@@ -707,7 +716,7 @@ _incipere (
                       f32  x = a->x;
                       f32  z = a->z;
 
-    si (   f->copia == ZEPHYRUM || a->actus == PUGNA_IACET
+    si (   a->actus == PUGNA_IACET
         || a->alienus || !a->in_solo || a->y > IN_SOLO
         || a->y < -IN_SOLO
         || h->transitus || h->exspectat || !h->corpora_doliorum
@@ -725,7 +734,7 @@ _incipere (
     f->tempus    = mores->tempus;
     f->volumen   = 0.0f;
     f->devorati  = ZEPHYRUM;
-    f->copia--;
+    f->usus[lusor]++;
     redde VERUM;
 }
 
@@ -736,6 +745,7 @@ harena_fauces_ante (
                HarenaHypogeum* h,
                         Pugna* pugna,
           constans PugnaMores* pugnae,
+                          s32  licita,
                 PugnaVoluntas* voluntates)
 {
     i32 k;
@@ -752,6 +762,7 @@ harena_fauces_ante (
         si (f->petunt[k] && !f->priora[k] && k < pugna->athletarum)
         {
             f->negatum = f->phasis != HARENA_FAUCES_NULLAE
+                || harena_fauces_residui(f, licita, k) == ZEPHYRUM
                 || !_incipere(f, mores, h, pugna, k) || f->negatum;
         }
         f->priora[k] = f->petunt[k];

@@ -482,6 +482,11 @@ _scribere (
             "Gamepad: Start goes on, View climbs out");
         harena_scriptura_linea(s, CI, VERUM, aurum,
             "Skill tree: T, or press the right stick");
+        si (d->merces.peculium.res[PECULIUM_FAUCES] > ZEPHYRUM)
+        {
+            harena_scriptura_linea(s, CXII, VERUM, aurum,
+                "Become a hole: H, or press the left stick");
+        }
     }
     alioquin si (d->ad_exitum)
     {

@@ -3,8 +3,8 @@
   <interrogatio genus="quomodo">
     <quaestio! (>how does a player on a dungeon floor become a hole?
     <responsum symbolum="harena_fauces_ante harena_fauces_post HarenaFauces" via="tools/harena.c">Set
-      HarenaDescensusMores.fauces to the settings, HarenaFauces.copia to
-      the number of uses, and petunt[k] from the button in every step.
+      HarenaDescensusMores.fauces to the settings, peculium.res[PECULIUM_FAUCES] to
+      the uses per floor and player, and petunt[k] from the button in every step.
       harena_descensus calls harena_fauces_ante and harena_fauces_post
       around the step of the floor. To try it: bin/harena -hypogeum
       -fauces 9, then H or a press on the left stick.</responsum>

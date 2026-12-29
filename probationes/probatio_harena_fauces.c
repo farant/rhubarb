@@ -83,9 +83,13 @@ _solum (
     v.vita[ZEPHYRUM]  = l->pugnae.vita;
     v.vita[I]         = l->pugnae.vita;
     memset(l->voluntates, ZEPHYRUM, magnitudo(l->voluntates));
-    l->d.fauces->copia = IX;
-    redde harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, semen,
-        &v);
+    si (!harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, semen,
+        &v))
+    {
+        redde FALSUM;
+    }
+    l->d.merces.peculium.res[PECULIUM_FAUCES] = IX;
+    redde VERUM;
 }
 
 interior HarenaDescensusEventus
@@ -241,13 +245,13 @@ _sectio_devorat (
     (vacuum)c;
     CREDO_GRADUS("sine copia nihil fit; cum copia celatur");
     CREDO_NECESSE(_campus(l, &x, &z));
-    f->copia = ZEPHYRUM;
+    l->d.merces.peculium.res[PECULIUM_FAUCES] = ZEPHYRUM;
     CREDO_FALSUM(_petere(l, ZEPHYRUM));
     CREDO_VERUM(f->negatum);
-    f->copia  = I;
-    vita      = a->vita;
+    l->d.merces.peculium.res[PECULIUM_FAUCES]  = I;
+    vita                                       = a->vita;
     CREDO_VERUM(_petere(l, ZEPHYRUM));
-    CREDO_AEQUALIS_I32(f->copia, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(f->usus[ZEPHYRUM], I);
     CREDO_VERUM(a->alienus);
 
     CREDO_GRADUS("limax magna cadit, moritur semel, non partitur");
@@ -422,11 +426,11 @@ _sectio_loca (
             a->vita     = l->pugnae.vita;
             a->actus    = PUGNA_LIBER;
             vita        = a->vita;
-            f->copia    = IX;
+            f->usus[ZEPHYRUM] = ZEPHYRUM;
             si (!_petere(l, ZEPHYRUM))
             {
                 negata++;
-                CREDO_AEQUALIS_I32(f->copia, IX);
+                CREDO_AEQUALIS_I32(f->usus[ZEPHYRUM], ZEPHYRUM);
                 perge;
             }
             sacella  += sacrum ? I : ZEPHYRUM;
@@ -595,10 +599,10 @@ _sectio_duo (
     harena_descensus_socium_ponere(&l->d, &l->p, &l->mores, VERUM);
     CREDO_NECESSE(l->p.athletarum == II);
     CREDO_VERUM(_petere(l, ZEPHYRUM));
-    CREDO_AEQUALIS_I32(f->copia, VIII);
+    CREDO_AEQUALIS_I32(f->usus[ZEPHYRUM], I);
     CREDO_FALSUM(_petere(l, I));
     CREDO_VERUM(f->negatum);
-    CREDO_AEQUALIS_I32(f->copia, VIII);
+    CREDO_AEQUALIS_I32(f->usus[I], ZEPHYRUM);
 
     CREDO_GRADUS("alter super foramen tuto transit");
     per (k = ZEPHYRUM; k < LX; k++)
@@ -672,7 +676,8 @@ _sectio_scalae (
     }
     CREDO_AEQUALIS_S32(l->d.hypogeum.solum.profunditas, (s32)III);
     CREDO_FALSUM(l->p.athletae[ZEPHYRUM].alienus);
-    CREDO_AEQUALIS_I32(f->copia, VIII);
+    /* solum novum: usus iterum omnes */
+    CREDO_AEQUALIS_I32(f->usus[ZEPHYRUM], ZEPHYRUM);
 }
 
 interior i32

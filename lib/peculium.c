@@ -49,8 +49,7 @@ peculium_mores_ordinarii (vacuum)
     m.maxima[PECULIUM_SPINA]        = IV;
     m.maxima[PECULIUM_BOLETUS]      = IV;
     m.maxima[PECULIUM_FLOS]         = II;
-    /* 0 donec vis ipsa in hypogeo agat; tum II */
-    m.maxima[PECULIUM_FAUCES]       = ZEPHYRUM;
+    m.maxima[PECULIUM_FAUCES]       = II;
     m.maxima[PECULIUM_REMEDIUM]     = I;
     m.pondus[PECULIUM_CRYSTALLUS]   = IV;
     m.pondus[PECULIUM_CALIGAE]      = III;

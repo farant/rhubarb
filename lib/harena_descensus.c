@@ -447,7 +447,8 @@ _hypogeum_agere (
                 mores->pugnae);
         }
         harena_fauces_ante(d->fauces, mores->fauces, h, pugna,
-            mores->pugnae, voluntates);
+            mores->pugnae, d->merces.peculium.res[PECULIUM_FAUCES],
+            voluntates);
         si (harena_fauces_lusor(d->fauces) != HARENA_FAUCES_NEMO)
         {
             d->iactus.voluntates[d->fauces->lusor].iacit = FALSUM;

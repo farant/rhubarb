@@ -16,17 +16,19 @@
  * UNUM IN MUNDO: dum alter foramen est, petitio negatur nec quicquam
  * consumitur. Scalae et exitus id ante finiunt.
  *
+ * QUOTIENS: @licita vicibus per solum lusor QUISQUE (res empta:
+ * PECULIUM_FAUCES). Solum novum usus delet.
+ *
  * Mundus corporum suus est (solum planum cum foramine; muri fixi), in
  * aperiendo ex capsis soli impletur. Memoria semel petitur.
  *
  * USUS:
  *   f = harena_fauces_creare(piscina);
- *   f->copia = quot;                       quotiens liceat
  *   solo novo: harena_fauces_vacare(f);
  *   quoque gradu:
  *     f->petunt[k] = bulla;
- *     harena_fauces_ante(f, &mores, &h, &pugna, voluntates);
- *                                          (voluntates lusoris haurit)
+ *     harena_fauces_ante(f, &mores, &h, &pugna, &pugnae, licita,
+ *                        voluntates);      (voluntates lusoris haurit)
  *     harena_hypogeum_gradi(...);
  *     harena_fauces_post(f, &mores, &h, &pugna, &pugnae, PUGNA_DT);
  */
@@ -75,7 +77,7 @@ nomen structura {
          CorporaMundus* mundus;
     HarenaFaucesPhasis  phasis;
                    i32  lusor;
-                   i32  copia;     /* usus residui, lusorum communes */
+                   i32  usus[PUGNA_ATHLETAE];     /* in hoc solo */
                    b32  petunt[PUGNA_ATHLETAE];   /* vocans ponit */
                    b32  priora[PUGNA_ATHLETAE];
                    f32  tempus;    /* residuum */
@@ -99,7 +101,7 @@ HarenaFauces*
 harena_fauces_creare (
     Piscina* piscina);
 
-/* solum novum: pugna quoque nova est. Copia manet */
+/* solum novum: pugna quoque nova est, et usus iterum omnes restant */
 vacuum
 harena_fauces_vacare (
     HarenaFauces* f);
@@ -108,6 +110,13 @@ harena_fauces_vacare (
 i32
 harena_fauces_lusor (
     constans HarenaFauces* f);
+
+/* quotiens @lusor in hoc solo adhuc possit */
+i32
+harena_fauces_residui (
+    constans HarenaFauces* f,
+                      s32  licita,
+                      i32  lusor);
 
 /* circulus totus in solo plano et libero, extra loca vetita? */
 b32
@@ -124,6 +133,7 @@ harena_fauces_ante (
                HarenaHypogeum* h,
                         Pugna* pugna,
           constans PugnaMores* pugnae,
+                          s32  licita,
                 PugnaVoluntas* voluntates);
 
 vacuum

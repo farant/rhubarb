@@ -69,7 +69,7 @@ nomen structura {
                                      * quemque ponit */
     HarenaElementa  elementa;
       HarenaFauces* fauces;        /* 'petunt' ut iactus.voluntates;
-                                    * 'copia' per descensum manet */
+                                    * quotiens: merces.peculium.res */
       HarenaSaltus* saltus;
            Piscina* piscina;
        HarenaDolia* dolia;         /* corpora doliorum, soli cuiusque */

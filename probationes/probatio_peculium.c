@@ -60,7 +60,6 @@ _sectio_taberna (
     CREDO_VERUM(dispares > D);
     per (k = ZEPHYRUM; k < PECULIUM_RES; k++)
     {
-        /* fauces nondum veneunt */
         CREDO_VERUM(m.maxima[k] == ZEPHYRUM ? visa[k] == ZEPHYRUM
             : visa[k] > L);
     }
@@ -94,6 +93,7 @@ _sectio_fauces (
 
     (vacuum)c;
     peculium_incipere(&p, ZEPHYRUM);
+    m.maxima[PECULIUM_FAUCES] = ZEPHYRUM;
     CREDO_GRADUS("dum summa 0 est nec veneunt nec inveniuntur");
     CREDO_FALSUM(peculium_invenire(&p, &m, PECULIUM_FAUCES));
 

@@ -35,8 +35,9 @@
  * -modi split,bounce,big,sprout,frost,fire,electric (quotlibet): quasi
  * in tabella accensi;
  * ARTES (T): arbor in qua lusor modos punctis emit, lib/artes.c;
- * -fauces N: H aut baculus sinister pressus lusorem N vicibus foramen
- * facit (lib/harena_fauces.c);
+ * -fauces N: cum re "Hungry hole" N vicibus empta incipit: H aut
+ * baculus sinister pressus lusorem N vicibus per solum foramen facit
+ * (lib/harena_fauces.c);
  * -artes N: lusor primus vexilla N (iactus.h) habet, lima non tangitur;
  * -pagina 1|2|3: tabella eius patet (arbor, servatae, liber);
  * tum -automaton quoque iacit.
@@ -264,7 +265,7 @@ _usus (vacuum)
         "              [-hypogeum [-duo] [-solum N]\n"
         "               [-cubiculum ROOM | -saltus | -carrus"
         " | -vorago]\n"
-        "               [-fauces N (H: become a hole, N times)]\n"
+        "               [-fauces N (H: become a hole, N times a floor)]\n"
         "               [-glandes N] [-modi split,bounce,big,sprout,\n"
         "                frost,fire,electric,frost-barrels]\n"
         "               [-artes SKILLS] [-pagina 1|2|3]\n"
@@ -939,7 +940,8 @@ _pugnam_novam (
         {
             harena_merces_incipere(&cursus->descensus.merces,
                 cursus->glandes, (i64)cursus->semen);
-            cursus->descensus.fauces->copia = (i32)cursus->usus_faucium;
+            cursus->descensus.merces.peculium.res[PECULIUM_FAUCES]
+                = cursus->usus_faucium;
             cursus->descensus.merces.peculium.res[PECULIUM_ASSECLA]
                 = cursus->asseclae;
             per (k = ZEPHYRUM; cursus->formae
@@ -1606,6 +1608,12 @@ _statum_scribere (
                 "Gamepad: right stick aims, right trigger throws");
             harena_scriptura_linea(s, CLIII, VERUM, RGB(CCLV, CCXX,
                 CXX), "Skill tree: T, or press the right stick");
+            si (cursus->descensus.merces.peculium.res[PECULIUM_FAUCES]
+                > ZEPHYRUM)
+            {
+                harena_scriptura_linea(s, CLXIV, VERUM, RGB(CCLV, CCXX,
+                    CXX), "Become a hole: H, or press the left stick");
+            }
         }
         si (cursus->socius_abest)
         {
@@ -2078,7 +2086,9 @@ _fauces_petuntur (
             : &cursus->fenestra.ligamina, HARENA_ACTIO_FAUCES);
     }
     si (   !cursus->in_hypogeo
-        || cursus->descensus.fauces->copia == ZEPHYRUM
+        || harena_fauces_residui(cursus->descensus.fauces,
+            cursus->descensus.merces.peculium.res[PECULIUM_FAUCES],
+            lusor) == ZEPHYRUM
         || cursus->pugna.passus % XX       != lusor)
     {
         redde FALSUM;

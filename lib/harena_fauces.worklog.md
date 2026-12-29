@@ -20,3 +20,17 @@
   slime pushes the player a metre in 40 steps and looked like a failure.
 - The first pictures showed the sea in the shaft: the water plane under
   the floor has to be opened with the floor (PARS_AQUA).
+
+## 2026-12-29 - the "Hungry hole" item
+
+- Uses are counted per player and floor (`usus`), set back by
+  harena_fauces_vacare. How many are allowed is an argument
+  (`licita`), read from peculium.res[PECULIUM_FAUCES] in
+  harena_descensus; owning it is never used up.
+- maxima[PECULIUM_FAUCES] is II now, so shops sell it and bosses leave
+  it. The wares a given seed shows moved with that.
+- probatio_harena_fauces_res goes the whole way: buy in a real shop,
+  find after a boss, the real key table (H, left stick press), limit 2,
+  save file and back. It needs the window layer to link; on Linux it was
+  linked with unresolved window symbols, which it never calls.
+- The -fauces N start option now simply owns N items (N uses a floor).
