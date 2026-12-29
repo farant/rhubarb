@@ -88,3 +88,9 @@ Fran asked for surface swimming instead of a fall on the cistern floors.
   that is removed.
 - Feet are 0.85 under the surface; the open world's 1.3 hid the figure
   from this camera.
+
+2026-12-29, later: swimmers are now untouchable (`tutum` is topped up each
+step) and keep one second of it after climbing out. The note above about
+bridge creatures not reaching them was true only at depth 1.3: at 0.85
+the contact checks (`a->y` against `c->y`, limit 1.6) do reach. The
+robot now swims to the nearest free cell of its room (`_ripa`).

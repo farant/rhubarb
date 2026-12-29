@@ -899,6 +899,7 @@ _sectio_natat (
               i32  sine_fine = ZEPHYRUM;
               i32  vigiles   = ZEPHYRUM;
               i32  laesi     = ZEPHYRUM;
+              i32  haerent   = ZEPHYRUM;
               i32  k;
               s32  j;
 
@@ -997,6 +998,8 @@ _sectio_natat (
     CREDO_GRADUS("creaturae e ponte natantem non laedunt");
     per (k = I; k <= XXX; k++)
     {
+        i32 n;
+
         (vacuum)_cisterna(&l, (i64)k, (s32)III);
         per (j = ZEPHYRUM; j < l.h.solum.cubiculorum; j++)
         {
@@ -1010,10 +1013,31 @@ _sectio_natat (
             perge;
         }
         harena_hypogeum_medium(&l.h, j, &x, &z);
-        _athletam_ponere(&l, x + 2.6f, z + 2.6f);
+        /* ad angulum ipsum soli medii: contactus attingeret */
+        _athletam_ponere(&l, x + 2.4f, z + 2.4f);
         a->y  = HARENA_HYPOGEUM_NATANS;
         j     = a->vita;
-        _gradus(&l, _quies(), M);
+        per (n = ZEPHYRUM; n < CCC; n++)
+        {
+            i32 q;
+
+            /* limaces vigiles in angulo ipso tenentur */
+            per (q = ZEPHYRUM; n % LX == ZEPHYRUM
+                && q < PUGNA_CREATURAE; q++)
+            {
+                PugnaCreatura* s = &l.p.creaturae[q];
+
+                si (   s->adest && !s->dormit && !s->aliena
+                    && s->genus == PUGNA_LIMAX)
+                {
+                    s->x = x + 1.7f;
+                    s->z = z + 1.7f;
+                }
+            }
+            _gradus(&l, _quies(), I);
+        }
+        CREDO_FALSUM(pugna_athletam_ferire(&l.p, &l.m, ZEPHYRUM, I,
+            1.0f, 0.0f));
         vigiles  += _vigiles(&l.p) > ZEPHYRUM ? I : ZEPHYRUM;
         laesi    += a->vita < j ? I : ZEPHYRUM;
         CREDO_VERUM(a->natat);
@@ -1022,6 +1046,38 @@ _sectio_natat (
         laesi);
     CREDO_VERUM(vigiles > ZEPHYRUM);
     CREDO_AEQUALIS_I32(laesi, ZEPHYRUM);
+
+    CREDO_GRADUS("automaton ex aqua integrum exit, et paulum tutum");
+    per (k = I; k <= XXX; k++)
+    {
+        i32 n;
+
+        (vacuum)_cisterna(&l, (i64)k, (s32)III);
+        per (j = ZEPHYRUM; j < l.h.solum.cubiculorum; j++)
+        {
+            si (l.h.solum.cubicula[j].forma == HYPOGEUM_PONTES)
+            {
+                frange;
+            }
+        }
+        si (j == l.h.solum.cubiculorum)
+        {
+            perge;
+        }
+        harena_hypogeum_medium(&l.h, j, &x, &z);
+        _athletam_ponere(&l, x + 4.0f, z + 4.0f);
+        a->y  = HARENA_HYPOGEUM_NATANS;
+        j     = a->vita;
+        _gradus(&l, _quies(), CCC);
+        per (n = ZEPHYRUM; n < DC && a->natat; n++)
+        {
+            _gradus(&l, harena_hypogeum_automaton(&l.h, &l.p,
+                ZEPHYRUM), I);
+        }
+        haerent += a->natat || a->vita < j || a->tutum < 0.9f ? I
+            : ZEPHYRUM;
+    }
+    CREDO_AEQUALIS_I32(haerent, ZEPHYRUM);
 
     per (k = I, j = CAMPUS; k < C && j == CAMPUS; k++)
     {
