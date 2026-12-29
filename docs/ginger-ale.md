@@ -514,7 +514,8 @@ for about twice the step time.
 
 `bin/corpora_specimen` draws two shapes and their contacts to a PNG. With
 `-scaena acervus -series build/pile` it runs a whole world and saves eight
-pictures; `-mensura` prints the time per step.
+pictures; `-mensura` prints the time per step. `-scaena clivus -semen 3`
+lets rocks, barrels and balls tumble down a hillside of the game's terrain.
 
 ### `fauces`
 

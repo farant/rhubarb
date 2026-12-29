@@ -892,7 +892,8 @@ _latus_capsulae (
                     VESTIGIUM_COSTAE + (_vestigium_nodi(x, z) << II)
                     + i);
             }
-            si (!_cacumen_legere(k, x, z, &cacumen))
+            si (   _nodus(k, x, z) < limen
+                || !_cacumen_legere(k, x, z, &cacumen))
             {
                 perge;
             }
@@ -918,6 +919,20 @@ _latus_capsulae (
 /* ==================================================
  * CONVEXUM
  * ================================================== */
+
+/* costa soli capsam (longe auctam) attingit? */
+interior b32
+_costa_prope (
+       constans Costa* k,
+    StereometriaVector imum,
+    StereometriaVector summum,
+                   f32 longe)
+{
+    redde (k->a.x < k->b.x ? k->a.x : k->b.x) <= summum.x + longe
+        && (k->a.x > k->b.x ? k->a.x : k->b.x) >= imum.x - longe
+        && (k->a.z < k->b.z ? k->a.z : k->b.z) <= summum.z + longe
+        && (k->a.z > k->b.z ? k->a.z : k->b.z) >= imum.z - longe;
+}
 
 /* solidum hac costa a solo secundum n pelli potest? */
 interior b32
@@ -1072,15 +1087,16 @@ _convexum (
 
             per (i = ZEPHYRUM; i < III; i++)
             {
-                si (   !_costam_legere(k, x, z, i, limen, &costa))
+                si (   !_costam_legere(k, x, z, i, limen, &costa)
+                    || !_costa_prope(&costa, imum, summum, longe))
                 {
                     perge;
                 }
                 si (costa.a.y > imum.y || costa.b.y > imum.y)
                 {
-                _mergere(&mersum, s->facierum, normales, distantiae,
-                    costa.a, _subtrahere(costa.b, costa.a),
-                    _addere(costa.n[ZEPHYRUM], costa.n[I]));
+                    _mergere(&mersum, s->facierum, normales, distantiae,
+                        costa.a, _subtrahere(costa.b, costa.a),
+                        _addere(costa.n[ZEPHYRUM], costa.n[I]));
                 }
                 per (j = ZEPHYRUM; j < s->costarum; j++)
                 {

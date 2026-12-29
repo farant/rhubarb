@@ -1,0 +1,46 @@
+<interrogationes unitas="corpora_clivus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a physics world hills instead of a flat floor?
+    <responsum symbolum="corpora_clivus_creare corpora_clivus_tabulae corpora_clivum_ponere" via="tools/corpora_specimen.c">Heights
+      on a regular grid: from your own function (CorporaClivusFons,
+      corpora_clivus_creare) or from an array
+      (corpora_clivus_tabulae). Then corpora_clivum_ponere(world,
+      CorporaCliviMores). A world has either a flat floor or uneven
+      ground, not both. To see it: bin/corpora_specimen -scaena clivus
+      -series build/hill.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the same hillside give different results on another machine?
+    <responsum symbolum="CorporaClivusTabula CorporaClivusFons">The height
+      function uses sin, cos, exp or pow, whose last bits differ between
+      maths libraries. The module itself uses only + - * / and sqrt.
+      Round the heights once to whole numbers and share those
+      (CorporaClivusTabula.numeri with scala).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why can the hole of corpora_foramen_petere not open on uneven ground?
+    <responsum symbolum="corpora_foramen_causa">Its round rim is computed
+      for a flat floor. The call returns FALSUM and
+      corpora_foramen_causa says CORPORA_FORAMEN_IN_CLIVO.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make rock slippery and grass grippy, and know what a body landed on?
+    <responsum symbolum="corpora_clivus_genus corpora_superficies">A kind
+      number per grid cell (genera, or the genus function) picks a
+      material from CorporaCliviMores.materiae. corpora_superficies
+      (world, place) names the kind at a hit.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I save and restore a world that stands on hills?
+    <responsum symbolum="corpora_restituere corpora_clivum_ponere">The
+      ground is not in the saved state. Give the new world the same
+      ground first, then corpora_restituere: it goes on bit for
+      bit.</responsum>
+  </interrogatio>
+
+</interrogationes>
