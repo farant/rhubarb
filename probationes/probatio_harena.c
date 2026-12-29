@@ -7,7 +7,7 @@
 #include "harena_acta.h"
 #include "harena_conclave.h"
 #include "harena_mores.h"
-#include "harena_personae.h"
+#include "personae_ludi.h"
 #include "piscina.h"
 #include "pugna.h"
 #include "pugna_automaton.h"
@@ -205,15 +205,15 @@ _sectio_personae (
 
     causa.textus[ZEPHYRUM] = '\0';
     CREDO_VERUM(harena_mores_instituere(tabula, &visus, &causa));
-    CREDO_NIHIL(harena_persona(HARENAE_PERSONAE));
-    CREDO_AEQUALIS_I32(harena_personam_invenire("nemo"),
-        HARENAE_PERSONAE);
-    per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
+    CREDO_NIHIL(persona_ludi(PERSONAE_LUDI));
+    CREDO_AEQUALIS_I32(personam_ludi_invenire("nemo"),
+        PERSONAE_LUDI);
+    per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
     {
-        constans HarenaPersona* persona = harena_persona(k);
+        constans PersonaLudi* persona = persona_ludi(k);
 
         CREDO_NON_NIHIL(persona);
-        CREDO_AEQUALIS_I32(harena_personam_invenire(persona->titulus),
+        CREDO_AEQUALIS_I32(personam_ludi_invenire(persona->titulus),
             k);
         CREDO_VERUM(visus.portata[k] > persona->portata - 0.0001f
             && visus.portata[k] < persona->portata + 0.0001f);

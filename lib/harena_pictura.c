@@ -122,7 +122,7 @@ structura HarenaPictura {
                 Forma  conclave;
                 Forma  arcus[III][ARCUS_GRADUS];
                 Forma  frusta[FRUSTA];
-              Persona  personae[HARENAE_PERSONAE];
+              Persona  personae[PERSONAE_LUDI];
              Positura  athletae[PUGNA_ATHLETAE];
              Positura  creaturae[PUGNA_CREATURAE];
                Bestia  bestiae[PUGNA_GENERA];
@@ -777,7 +777,7 @@ harena_pictura_creare (
             }
         }
     }
-    per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
+    per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
     {
         si (!_personam_parare(p, &personae[k], &p->personae[k]))
         {
@@ -1484,7 +1484,7 @@ _athletas_locare (
         constans PugnaAthleta* a = &pugna->athletae[k];
         constans PugnaAthleta* b = &prior->athletae[k];
              constans Persona* persona = &p->personae[personae_index[k]
-                 % HARENAE_PERSONAE];
+                 % PERSONAE_LUDI];
                           f32 x = _inter(b->x, a->x, pars);
                           f32 y = _inter(b->y, a->y, pars);
                           f32 z = _inter(b->z, a->z, pars);

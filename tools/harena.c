@@ -66,7 +66,7 @@
 #include "harena_descensus_pictura.h"
 #include "harena_scriptura.h"
 #include "harena_mores.h"
-#include "harena_personae.h"
+#include "personae_ludi.h"
 #include "harena_pictura.h"
 #include "harena_sonus.h"
 #include "hora_hybrida.h"
@@ -94,10 +94,10 @@ externus constans ProvenientiaRelatio provenientia_harena;
 #define COLLECTIO             "assets__harena"
 /* post personas: spora, gigas, saxum eius */
 #define PERSONAE_QUADRA       CL
-#define SPORAE_STATUA         HARENAE_PERSONAE
-#define GIGANTIS_STATUA       (HARENAE_PERSONAE + I)
-#define SAXI_STATUA           (HARENAE_PERSONAE + II)
-#define COMITUM_STATUAE       (HARENAE_PERSONAE + III)
+#define SPORAE_STATUA         PERSONAE_LUDI
+#define GIGANTIS_STATUA       (PERSONAE_LUDI + I)
+#define SAXI_STATUA           (PERSONAE_LUDI + II)
+#define COMITUM_STATUAE       (PERSONAE_LUDI + III)
 #define MERCATORIS_STATUA     (COMITUM_STATUAE + ASSECLAE_FORMAE)
 #define STATUAE               (MERCATORIS_STATUA + I)
 #define BESTIARUM_VIAE        "plastica/figurae"
@@ -415,7 +415,7 @@ _optiones_legere (
         fprintf(stderr, "harena: -gigas or -hypogeum, not both\n");
         redde FALSUM;
     }
-    si (harena_personam_invenire(o->persona) >= HARENAE_PERSONAE)
+    si (personam_ludi_invenire(o->persona) >= PERSONAE_LUDI)
     {
         fprintf(stderr, "harena: no character %s\n", o->persona);
         redde FALSUM;
@@ -587,8 +587,8 @@ _statuas_legere (
         lectiones_ambitus(BIBLIOTHECA_RERUM_AMBITUS), NIHIL);
     per (k = ZEPHYRUM; k < STATUAE; k++)
     {
-        petita = k < HARENAE_PERSONAE ? harena_persona(k)->via
-            : k < COMITUM_STATUAE ? ALIAE[k - HARENAE_PERSONAE]
+        petita = k < PERSONAE_LUDI ? persona_ludi(k)->via
+            : k < COMITUM_STATUAE ? ALIAE[k - PERSONAE_LUDI]
             : k < MERCATORIS_STATUA ? harena_merces_comitis_via(
                 (AsseclaForma)(k - COMITUM_STATUAE))
             : harena_merces_mercatoris_via();
@@ -887,7 +887,7 @@ _personam_inscribere (
     character linea[IUSSUM_MAXIMUM];
 
     sprintf(linea, "%s %s", lusor ? "persona_ii" : "persona",
-        harena_persona(cursus->persona[lusor])->titulus);
+        persona_ludi(cursus->persona[lusor])->titulus);
     _iussum_inscribere(cursus, linea);
 }
 
@@ -897,7 +897,7 @@ _personam_ponere (
        i32  lusor,
        i32  persona)
 {
-    cursus->persona[lusor] = persona % HARENAE_PERSONAE;
+    cursus->persona[lusor] = persona % PERSONAE_LUDI;
     cursus->persona_quadra = PERSONAE_QUADRA;
     cursus->persona_mutata = lusor;
     _personam_inscribere(cursus, lusor);
@@ -1179,10 +1179,10 @@ _respondere_personam (
              character* responsum,
                    i32  capacitas)
 {
-    i32 k = harena_personam_invenire(argumentum);
+    i32 k = personam_ludi_invenire(argumentum);
 
     (vacuum)capacitas;
-    si (k >= HARENAE_PERSONAE)
+    si (k >= PERSONAE_LUDI)
     {
         sprintf(responsum, "error: no such character\n");
         redde;
@@ -1316,10 +1316,10 @@ _statum_scribere (
         cursus->persona_quadra--;
         sprintf(textus, "%s%s   %u of %u", duo
             ? (cursus->persona_mutata ? "Player 2: " : "Player 1: ")
-            : "", harena_persona(cursus->persona[
+            : "", persona_ludi(cursus->persona[
             cursus->persona_mutata])->monstrandus,
             cursus->persona[cursus->persona_mutata] + I,
-            HARENAE_PERSONAE);
+            PERSONAE_LUDI);
         harena_scriptura_linea(s, XXXIV, VERUM,
             RGB(CCLV, CCXX, CXX), textus);
     }
@@ -1534,16 +1534,16 @@ _iussa_actorum (
          character titulus[C];
 
         si (   sscanf(linea, "persona %99s", titulus) == I
-            && harena_personam_invenire(titulus) < HARENAE_PERSONAE)
+            && personam_ludi_invenire(titulus) < PERSONAE_LUDI)
         {
-            cursus->persona[ZEPHYRUM] = harena_personam_invenire(
+            cursus->persona[ZEPHYRUM] = personam_ludi_invenire(
                 titulus);
             perge;
         }
         si (   sscanf(linea, "persona_ii %99s", titulus) == I
-            && harena_personam_invenire(titulus) < HARENAE_PERSONAE)
+            && personam_ludi_invenire(titulus) < PERSONAE_LUDI)
         {
-            cursus->persona[I] = harena_personam_invenire(titulus);
+            cursus->persona[I] = personam_ludi_invenire(titulus);
             perge;
         }
         si (   _duo_licent(cursus) && (strcmp(linea, "socius 1")
@@ -1869,10 +1869,10 @@ _personam_eligere (
     }
     si (ligamina_ictum(l, HARENA_ACTIO_PERSONA_PRIOR))
     {
-        persona  = persona + HARENAE_PERSONAE - I;
+        persona  = persona + PERSONAE_LUDI - I;
         mutata   = VERUM;
     }
-    per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
+    per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
     {
         si (ligamina_ictum(l, (i32)HARENA_ACTIO_PERSONA_I + k))
         {
@@ -1930,7 +1930,7 @@ _socium_curare (
     si (novus || priorem)
     {
         _personam_ponere(cursus, I, cursus->persona[I] + (novus ? I
-            : HARENAE_PERSONAE - I));
+            : PERSONAE_LUDI - I));
     }
     /* primus sine moderamine redeunte pergit */
     si (   (cursus->pausa && abit) || (cursus->socius_abest
@@ -2107,9 +2107,9 @@ _ludere (
     cursus->ab_carro           = o->carrus;
     cursus->saltus_primus      = o->solum ? o->solum
         : o->carrus ? V : II;
-    cursus->persona[ZEPHYRUM]  = harena_personam_invenire(o->persona);
+    cursus->persona[ZEPHYRUM]  = personam_ludi_invenire(o->persona);
     cursus->persona[I] = (cursus->persona[ZEPHYRUM] + I)
-        % HARENAE_PERSONAE;
+        % PERSONAE_LUDI;
     cursus->persona_quadra = PERSONAE_QUADRA;
     si (   !filum_directorium_creare_cum_parentibus(DIRECTORIUM)
         || !harena_fenestra_aperire(&cursus->fenestra, cursus->piscina,

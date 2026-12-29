@@ -98,9 +98,9 @@ harena_mores_ordinarii (vacuum)
     m.admonitio         = VERUM;
     m.saltus_per        = III;
     m.carrus_per        = II;
-    per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
+    per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
     {
-        m.portata[k] = harena_persona(k)->portata;
+        m.portata[k] = persona_ludi(k)->portata;
     }
     redde m;
 }

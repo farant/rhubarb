@@ -18,7 +18,7 @@
 #include "latina.h"
 #include "chorda.h"
 #include "harena_mores.h"
-#include "harena_personae.h"
+#include "personae_ludi.h"
 #include "piscina.h"
 #include "pugna.h"
 #include "statua.h"

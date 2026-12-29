@@ -319,7 +319,7 @@
 #include "ambulator_pugna_sonus.h"
 #include "gigas_pictura.h"
 #include "gigas_sonus.h"
-#include "harena_personae.h"
+#include "personae_ludi.h"
 #include "ambulator_silva.h"
 #include "ambulator_constitutio.h"
 #include "acies_visus.h"
@@ -1999,9 +1999,9 @@ _personam_pugnantem_legere (
     }
     sprintf(propria, "statuae/%.*s.glb", (integer)titulus.mensura,
         (constans character*)titulus.datum);
-    per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
+    per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
     {
-        constans HarenaPersona* p = harena_persona(k);
+        constans PersonaLudi* p = persona_ludi(k);
 
         si (strcmp(p->via, propria) == ZEPHYRUM)
         {
