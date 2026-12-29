@@ -1,0 +1,19 @@
+<interrogationes unitas="corpora_vis">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I push everything away from an explosion?
+    <responsum symbolum="corpora_vis_ordinaria corpora_vim_effundere">Fill
+      a CorporaVis with corpora_vis_ordinaria and call
+      corpora_vim_effundere between two steps. Bodies are pushed at the
+      point nearest the blast, so they also spin.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>do walls protect from an explosion?
+    <responsum symbolum="corpora_linea_patet CORPORA_FIXUM">Yes. One line
+      goes from the blast to each thing; a CORPORA_FIXUM body or the
+      ground in between stops it. Crates and doors that move do
+      not.</responsum>
+  </interrogatio>
+
+</interrogationes>
