@@ -4303,6 +4303,7 @@ _aedificare (
         fprintf(stderr, "ambulator: memoria deest\n");
         redde FALSUM;
     }
+    (vacuum)ludus_fenestra_parsimoniam_ponere(cursus->ludus);
     ludus_fenestra_pulsum_ponere(cursus->ludus, _motum_referre, cursus);
     redde VERUM;
 }
@@ -5080,7 +5081,8 @@ _per_machinam_pingere (
     _scaenam_pingere(cursus);
     pictrix_horologium_incipere(cursus->pro.pictrix,
         HOROLOGIUM_TABULAE);
-    pictrix_tabulam_pingere(cursus->pro.pictrix, cursus->tabula, VERUM);
+    pictrix_tabulam_versam_pingere(cursus->pro.pictrix, cursus->tabula,
+        cursus->ludus->tabulae_versio, VERUM);
     _velum_pingere(cursus);
     pictrix_horologium_finire(cursus->pro.pictrix, HOROLOGIUM_TABULAE);
     redde VERUM;

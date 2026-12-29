@@ -296,6 +296,47 @@ _sectio_prima (
         /* quadrum post mutationem: tabula nova tota pingitur */
         ludus_quadrum(lf_aptata, M + CCC);
         CREDO_VERUM(lf_aptata->mensurae.quadra >= I);
+
+        /* nota in tabula posita manet dum quadrum omittitur, perit
+         * cum iterum pingitur */
+        CREDO_GRADUS("Parsimonia: quadrum idem non iterum pingitur");
+        {
+            constans i32 nota = 0xFF123456u;
+                     i32 versio;
+                     i32 fundus;
+
+            lf_aptata->tabula->pixela[ZEPHYRUM] = nota;
+            ludus_quadrum_pingere(lf_aptata);
+            fundus = lf_aptata->tabula->pixela[ZEPHYRUM];
+            CREDO_INAEQUALITAS_I32(fundus, nota);
+            CREDO_FALSUM(ludus_fenestra_parsimoniam_ponere(NIHIL));
+            CREDO_VERUM(ludus_fenestra_parsimoniam_ponere(lf_aptata));
+            ludus_quadrum_pingere(lf_aptata);
+            versio = lf_aptata->tabulae_versio;
+            lf_aptata->tabula->pixela[ZEPHYRUM] = nota;
+            ludus_quadrum_pingere(lf_aptata);
+            CREDO_AEQUALIS_I32(lf_aptata->tabula->pixela[ZEPHYRUM],
+                nota);
+            CREDO_AEQUALIS_I32(lf_aptata->tabulae_versio, versio);
+            CREDO_VERUM(mandata_numerus(lf_aptata->mandata)
+                > ZEPHYRUM);
+
+            CREDO_GRADUS("Parsimonia: thema mutatum iterum pingit");
+            thema_ponere_mappam(COLOR_BORDER, PALETTE_BRIGHT_PINK);
+            ludus_quadrum_pingere(lf_aptata);
+            CREDO_AEQUALIS_I32(lf_aptata->tabula->pixela[ZEPHYRUM],
+                fundus);
+            CREDO_AEQUALIS_I32(lf_aptata->tabulae_versio, versio + I);
+            thema_initiare();
+
+            CREDO_GRADUS("Parsimonia: tabula alius mensurae pingitur");
+            ludus_quadrum_pingere(lf_aptata);
+            versio = lf_aptata->tabulae_versio;
+            lf_aptata->tabula->altitudo--;
+            ludus_quadrum_pingere(lf_aptata);
+            CREDO_AEQUALIS_I32(lf_aptata->tabulae_versio, versio + I);
+            lf_aptata->tabula->altitudo++;
+        }
     }
 }
 

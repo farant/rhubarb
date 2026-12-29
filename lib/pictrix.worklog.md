@@ -476,3 +476,10 @@ walker on the mini 7.07 ms a frame with timers, 5.2 without.
   pass gives half of that back and costs 0.6 ms; not done.
 - A GPU without stage-boundary sampling has no timers: the values stay
   negative.
+
+## 2026-12-29 - pictrix_tabulam_versam_pingere
+
+Same as `pictrix_tabulam_pingere`, but skips the upload when the card
+already holds these pixels, size and version. Any other table drawn in
+between (the walker's fade veil) replaces the texture and its version,
+so the next call uploads again. See lib/ludus_fenestra.worklog.md.

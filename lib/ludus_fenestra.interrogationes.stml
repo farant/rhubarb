@@ -103,4 +103,14 @@
       create one per process.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I avoid repainting and uploading the table when nothing on it changed?
+    <responsum symbolum="ludus_fenestra_parsimoniam_ponere pictrix_tabulam_versam_pingere" via="tools/ambulator.c">Call
+      ludus_fenestra_parsimoniam_ponere(lf) once. A frame with the same
+      draw list, table and theme colours is then not repainted. Pass
+      lf-&gt;tabulae_versio to pictrix_tabulam_versam_pingere, which
+      uploads only when that version changed. Nobody else may write
+      into the table, and a draw list with an image always repaints.</responsum>
+  </interrogatio>
+
 </interrogationes>

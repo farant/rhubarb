@@ -371,6 +371,9 @@ _sectio_mixtio (
         _differentia(medium, RGBA(0u, 120u, 0u, 0u), VIII), II);
     CREDO_MINOR_AUT_AEQUALIS_S32(
         _differentia(medium, RGBA(0u, 0u, 130u, 0u), XVI), II);
+    /* quadrum non clausum: anulus horologiorum post IV quadra idem
+     * iterum incipit, et vigil machinae monet */
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
 
     CREDO_GRADUS("sine mixtione eadem tabula fundum tegit");
     CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
@@ -402,6 +405,62 @@ _sectio_mixtio (
         RGBA(200u, 0u, 0u, 255u));
     CREDO_AEQUALIS_I32(_pixelum(&s, scala, ZEPHYRUM) & 0xFFFFFFu,
         RGBA(0u, 0u, 200u, 0u));
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    CREDO_GRADUS("versio eadem: pixela non iterum traduntur");
+    {
+        TabulaPixelorum u = _tabulam(c, FENESTRA_LATA, FENESTRA_ALTA);
+
+        CREDO_NECESSE_NON_NIHIL(u.pixela);
+        per (k = ZEPHYRUM; k < t.capacitas; k++)
+        {
+            t.pixela[k] = RGBA(200u, 0u, 0u, 255u);
+            u.pixela[k] = RGBA(0u, 200u, 0u, 255u);
+        }
+        CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+        CREDO_VERUM(pictrix_tabulam_versam_pingere(s.pictrix, &t, VII,
+            FALSUM));
+        CREDO_VERUM(pictrix_praesentare(s.pictrix));
+        per (k = ZEPHYRUM; k < t.capacitas; k++)
+        {
+            t.pixela[k] = RGBA(0u, 0u, 200u, 255u);
+        }
+        CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+        CREDO_VERUM(pictrix_tabulam_versam_pingere(s.pictrix, &t, VII,
+            FALSUM));
+        CREDO_NECESSE(_relegere(&s));
+        CREDO_AEQUALIS_I32(_pixelum(&s, ZEPHYRUM, ZEPHYRUM),
+            RGBA(200u, 0u, 0u, 255u));
+
+        CREDO_GRADUS("versio nova traditur");
+        CREDO_VERUM(pictrix_tabulam_versam_pingere(s.pictrix, &t, VIII,
+            FALSUM));
+        CREDO_NECESSE(_relegere(&s));
+        CREDO_AEQUALIS_I32(_pixelum(&s, ZEPHYRUM, ZEPHYRUM),
+            RGBA(0u, 0u, 200u, 255u));
+
+        CREDO_GRADUS("tabula alia interposita: prior iterum traditur");
+        CREDO_VERUM(pictrix_tabulam_pingere(s.pictrix, &u, FALSUM));
+        CREDO_NECESSE(_relegere(&s));
+        CREDO_AEQUALIS_I32(_pixelum(&s, ZEPHYRUM, ZEPHYRUM),
+            RGBA(0u, 200u, 0u, 255u));
+        CREDO_VERUM(pictrix_tabulam_versam_pingere(s.pictrix, &t, VIII,
+            FALSUM));
+        CREDO_NECESSE(_relegere(&s));
+        CREDO_AEQUALIS_I32(_pixelum(&s, ZEPHYRUM, ZEPHYRUM),
+            RGBA(0u, 0u, 200u, 255u));
+
+        CREDO_GRADUS("versio nulla semper traditur");
+        CREDO_VERUM(pictrix_tabulam_pingere(s.pictrix, &t, FALSUM));
+        per (k = ZEPHYRUM; k < t.capacitas; k++)
+        {
+            t.pixela[k] = RGBA(9u, 9u, 9u, 255u);
+        }
+        CREDO_VERUM(pictrix_tabulam_pingere(s.pictrix, &t, FALSUM));
+        CREDO_NECESSE(_relegere(&s));
+        CREDO_AEQUALIS_I32(_pixelum(&s, ZEPHYRUM, ZEPHYRUM),
+            RGBA(9u, 9u, 9u, 255u));
+    }
     _scaenam_claudere(&s);
 }
 

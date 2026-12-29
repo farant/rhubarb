@@ -121,6 +121,8 @@ structura Pictrix {
                  id<MTLTexture>  alba;       /* pro loco vacuo */
                   id<MTLBuffer>  nulla;      /* pro trunco non dato */
                  id<MTLTexture>  textura;    /* tabula */
+                   constans i32* textura_pixela;   /* tradita ... */
+                            i32  textura_versio;   /* huius versionis */
                             i32  textura_latitudo;
                             i32  textura_altitudo;
                             b32  textura_usa;   /* hoc quadro picta */
@@ -1242,7 +1244,18 @@ pictrix_tabulam_pingere (
     constans TabulaPixelorum* tabula,
                          b32  miscere)
 {
+    redde pictrix_tabulam_versam_pingere(p, tabula, ZEPHYRUM, miscere);
+}
+
+b32
+pictrix_tabulam_versam_pingere (
+                     Pictrix* p,
+    constans TabulaPixelorum* tabula,
+                         i32  versio,
+                         b32  miscere)
+{
     MTLViewport visus;
+            b32 tenet;   /* textura haec pixela iam habet */
 
     si (!p || !p->meta || !p->in_quadro || !tabula || !tabula->pixela
         || tabula->latitudo == ZEPHYRUM || tabula->altitudo == ZEPHYRUM)
@@ -1250,11 +1263,16 @@ pictrix_tabulam_pingere (
         redde FALSUM;
     }
     @autoreleasepool {
+        tenet = p->textura && versio != ZEPHYRUM
+            && p->textura_versio   == versio
+            && p->textura_pixela   == tabula->pixela
+            && p->textura_latitudo == (i32)tabula->latitudo
+            && p->textura_altitudo == (i32)tabula->altitudo;
         /* textura iam hoc quadro picta mandata priora adhuc servit:
          * nova fit */
-        si (!p->textura || p->textura_usa
-            || p->textura_latitudo != (i32)tabula->latitudo
-            || p->textura_altitudo != (i32)tabula->altitudo)
+        si (   !tenet && (!p->textura || p->textura_usa
+            || p->textura_latitudo    != (i32)tabula->latitudo
+            || p->textura_altitudo    != (i32)tabula->altitudo))
         {
             MTLTextureDescriptor* d = [MTLTextureDescriptor
                 texture2DDescriptorWithPixelFormat:
@@ -1272,11 +1290,17 @@ pictrix_tabulam_pingere (
             p->textura_latitudo  = (i32)tabula->latitudo;
             p->textura_altitudo  = (i32)tabula->altitudo;
         }
-        [p->textura replaceRegion:MTLRegionMake2D(ZEPHYRUM, ZEPHYRUM,
-                (NSUInteger)tabula->latitudo,
-                (NSUInteger)tabula->altitudo)
-            mipmapLevel:ZEPHYRUM withBytes:tabula->pixela
-            bytesPerRow:(NSUInteger)tabula->latitudo * magnitudo(i32)];
+        si (!tenet)
+        {
+            [p->textura replaceRegion:MTLRegionMake2D(ZEPHYRUM,
+                    ZEPHYRUM, (NSUInteger)tabula->latitudo,
+                    (NSUInteger)tabula->altitudo)
+                mipmapLevel:ZEPHYRUM withBytes:tabula->pixela
+                bytesPerRow:(NSUInteger)tabula->latitudo
+                    * magnitudo(i32)];
+            p->textura_pixela  = tabula->pixela;
+            p->textura_versio  = versio;
+        }
         p->textura_usa = VERUM;
 
         /* meta fenestrae SINE profunditate: status tabulae eam non

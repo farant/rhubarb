@@ -62,6 +62,11 @@ nomen structura {
             Piscina* piscina;        /* 013 B3b: tabula renovanda */
             Piscina* piscina_quadri;
             Mandata* mandata;        /* quadri ultimi */
+            Piscina* piscina_prior;  /* PARSIMONIA; NIHIL: sine ea */
+                i32  tabulae_versio; /* +I quotiens tabula pingitur */
+                i32  tabulae_mensura[II];  /* tunc: lat., alt. */
+                i32* tabulae_pixela;       /* tunc */
+                i32  tabulae_colores;      /* tunc: summa thematis */
       LudusMensurae  mensurae;
                 b32  magnitudo_nuntiata;  /* 013 B1: initialis missa */
       LudusPulsator  pulsator;            /* S1c: NIHIL = nullus */
@@ -121,6 +126,18 @@ vacuum
 ludus_quadrum (
     LudusFenestra* lf,
               s64  nunc);
+
+/* PARSIMONIA: quadrum cuius mandata, tabula et colores thematis eadem
+ * sunt ac prioris non iterum delineatur (tabula iam idem tenet) et
+ * tabulae_versio manet - vocans sic scit nihil transferendum esse
+ * (pictrix_tabulam_versam_pingere). Mandatum IMAGINIS semper
+ * delineat: fons sub eodem nomine aliud dare potest. Cum ea nemo
+ * praeter hanc bibliothecam in tabulam scribat.
+ *
+ * Reddit: FALSUM si memoria deest (tunc sine parsimonia pergit) */
+b32
+ludus_fenestra_parsimoniam_ponere (
+    LudusFenestra* lf);
 
 /* mora ante quadrum proximum: ZEPHYRUM ante primum (quadrum
  * statim), deinde quies dispensatoris - cum quiete
