@@ -429,7 +429,7 @@ _illisum_parare (
 }
 
 /* lignum tinnulum, breve */
-#define SCALAE_IMA  261.6f
+#define SCALAE_INFIMA  261.6f
 hic_manens constans SonitusParametra SCALA = { 3.0f,
     0.001f, 0.03f, 0.35f, 0.24f, 261.6f, 0.0f, 0.0f, 0.0f,
     0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 7000.0f, 60.0f, 0.0f, 0.0f, 0.5f,
@@ -465,13 +465,13 @@ _effectus_parare (
     per (k = ZEPHYRUM; k < HARENA_SONUS_SCALAE; k++)
     {
         /* pentatonica: nullae duae inter se discordant */
-        hic_manens constans f32 PENTATONICA[V] = {
+        hic_manens constans f32 INTERVALLA[V] = {
             1.0f, 1.125f, 1.25f, 1.5f, 1.6667f
         };
         SonitusParametra p = SCALA;
                character titulus[XXXII];
 
-        p.frequentia = SCALAE_IMA * PENTATONICA[k % V]
+        p.frequentia = SCALAE_INFIMA * INTERVALLA[k % V]
             * (f32)((i32)I << (k / V));
         sprintf(titulus, "harena_scala_%u", k + I);
         (vacuum)sonus_brevis_parare(s->ambiens, titulus, &p, (i64)(k

@@ -2351,8 +2351,8 @@ harena_picturae_proiectum (
                        f32  y,
                        f32  z,
                        f32  aspectus,
-                       f32* fx,
-                       f32* fy)
+                       f32* pars_x,
+                       f32* pars_y)
 {
     StereometriaVector axis = statua_oculi_axis(OCULI_GYRUS,
         mores->oculi_inclinatio);
@@ -2381,8 +2381,8 @@ harena_picturae_proiectum (
     latus   = x * dextra.x + z * dextra.z;
     sursum  = -x * dextra.z * axis.y + y * (dextra.z * axis.x - dextra.x
         * axis.z) + z * dextra.x * axis.y;
-    *fx     = 0.5f + 0.5f * latus / (ante * tangens * aspectus);
-    *fy     = 0.5f - 0.5f * sursum / (ante * tangens);
+    *pars_x     = 0.5f + 0.5f * latus / (ante * tangens * aspectus);
+    *pars_y     = 0.5f - 0.5f * sursum / (ante * tangens);
     redde VERUM;
 }
 

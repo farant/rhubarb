@@ -153,7 +153,7 @@ externus constans ProvenientiaRelatio provenientia_harena;
 #define HYPOGEI_PROSPECTUS    1.2f
 #define GIGANTIS_PROSPECTUS   1.4f
 #define INSIDIARUM_PROSPECTUS 1.35f
-#define CATENAE_RECESSUS      0.75f      /* catena currens tota videtur */
+#define CATENAE_RECESSUS      0.75f      /* catena tota videtur */
 
 nomen structura {
     constans character* persona;
@@ -1073,9 +1073,9 @@ _pugnam_novam (
     }
     alioquin si (cursus->in_insidiis)
     {
-        /* victoria: ronda proxima. Acta a prima semper incipiunt */
+        /* victoria: circuitus proxima. Acta a prima semper incipiunt */
         k = cursus->inscribitur || cursus->acta_dantur
-            || !cursus->insidiae.ronda ? I : cursus->insidiae.ronda
+            || !cursus->insidiae.circuitus ? I : cursus->insidiae.circuitus
             + (cursus->pugna.exitus == PUGNA_VICTA ? I : ZEPHYRUM);
         harena_insidiae_incipere(&cursus->insidiae, &cursus->pugna,
             &cursus->mores, (i64)cursus->semen, k);
@@ -2366,7 +2366,7 @@ _iactus_voluntas (
     memset(&v, ZEPHYRUM, magnitudo(v));
     si (cursus->in_insidiis)
     {
-        /* iacit: bulla ponendi tenta. telum: genus proximum hoc gradu */
+        /* iacit: bulla ponendi tenta. telum: genus proximum */
         v.iacit = ligamina_ictum(l, HARENA_ACTIO_IACTUS)
             || ligamina_tenta(l, HARENA_ACTIO_IACTUS) || f->mus_ictus
             || f->mus_tentus;
@@ -3311,9 +3311,9 @@ _ludere (
     }
     si (cursus->in_insidiis)
     {
-        imprimere("harena: insidiae ronda %u nexus %u occisae %u optima"
+        imprimere("harena: insidiae circuitus %u nexus %u occisae %u optima"
             " %u supersunt %u signatura %08x\n",
-            cursus->insidiae.ronda, cursus->insidiae.nexus,
+            cursus->insidiae.circuitus, cursus->insidiae.nexus,
             cursus->insidiae.occisae, cursus->insidiae.optima,
             pugna_vivae(&cursus->pugna),
             harena_insidiae_signatura(&cursus->insidiae));

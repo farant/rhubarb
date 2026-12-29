@@ -91,7 +91,7 @@ _sectio_benigne (
     CREDO_AEQUALIS_I32(i->singulae[I].status, INSIDIA_STAT);
 }
 
-/* saxum -> dolium -> dolium -> saxum -> funis -> saxum ad palum alterum */
+/* saxum, dolium, dolium, saxum, funis, saxum ad palum alterum */
 interior vacuum
 _sectio_mixta (
     CredoContextus* c)

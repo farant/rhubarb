@@ -528,9 +528,10 @@ _funem_locare (
                         b32  nexa,
                         f32  statura)
 {
-    f32 fx     = s->ad_x - s->x;
-    f32 fz     = s->ad_z - s->z;
-    f32 l      = (f32)sqrt((f64)(fx * fx + fz * fz));
+    f32 filum_x     = s->ad_x - s->x;
+    f32 filum_z     = s->ad_z - s->z;
+    f32 l      = (f32)sqrt((f64)(filum_x * filum_x
+        + filum_z * filum_z));
     f32 cursus = l > 0.01f ? s->cursus / l : 1.0f;
     f32 a      = s->rupta - cursus;
     f32 b      = s->rupta + cursus;
@@ -551,17 +552,21 @@ _funem_locare (
     }
     si (a > 0.0f)
     {
-        _filum_locare(p, index, ZEPHYRUM, s->x, s->z, s->x + fx * a,
-            s->z + fz * a);
-        harena_formam_locare(index, &p->scintilla, s->x + fx * a, 0.0f,
-            s->z + fz * a, 0.0f);
+        _filum_locare(p, index, ZEPHYRUM, s->x, s->z,
+            s->x + filum_x * a,
+            s->z + filum_z * a);
+        harena_formam_locare(index, &p->scintilla, s->x + filum_x * a,
+            0.0f,
+            s->z + filum_z * a, 0.0f);
     }
     si (b < 1.0f)
     {
-        _filum_locare(p, index, ZEPHYRUM, s->x + fx * b, s->z + fz * b,
+        _filum_locare(p, index, ZEPHYRUM, s->x + filum_x * b,
+            s->z + filum_z * b,
             s->ad_x, s->ad_z);
-        harena_formam_locare(index, &p->scintilla, s->x + fx * b, 0.0f,
-            s->z + fz * b, 0.0f);
+        harena_formam_locare(index, &p->scintilla, s->x + filum_x * b,
+            0.0f,
+            s->z + filum_z * b, 0.0f);
     }
 }
 
@@ -1051,7 +1056,7 @@ harena_insidias_scribere (
         redde;
     }
     _voces_scribere(h, pictura, visus, pictrix, s);
-    sprintf(textus, "Round %u   %u left", h->ronda, pugna_vivae(pugna));
+    sprintf(textus, "Round %u   %u left", h->circuitus, pugna_vivae(pugna));
     _scribere(s, s->tabula->latitudo - VI - (i32)strlen(textus) * VI,
         VI, ALBUS, I, textus);
     _copiam_scribere(h, s);

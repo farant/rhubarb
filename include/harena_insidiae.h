@@ -76,7 +76,7 @@ nomen structura {
 nomen structura {
                   Insidiae machina;
                       Sors sors;
-                       i32 ronda;              /* ab I */
+                       i32 circuitus;              /* ab I */
                        b32 invisus;
                        f32 latebra;            /* 0 .. 1 residua */
               InsidiaGenus manu;
@@ -97,8 +97,8 @@ nomen structura {
                        f32 focus_z;
                        f32 unda;               /* radius */
                        f32 unda_summa;
-                       f32 prospectus;         /* 0 .. 1: oculus recedit */
-                       i32 examinata;          /* praevisio per gradus */
+                       f32 prospectus;         /* 0 .. 1: recedit */
+                       i32 examinata;          /* gradus praevisus */
                        i32 examinis_maximum;
                        i32 examinis_caput;
                        i32 praevisa;           /* nexus optimae */
@@ -112,15 +112,15 @@ nomen structura {
                        i32 automati;           /* quo pervenerit */
 } HarenaInsidiae;
 
-/* @pugna: conclave ipsum et creaturae hic fiunt. @ronda ab I: quo
- * altior eo plures. @h->optima manet si @ronda supra I */
+/* @pugna: conclave ipsum et creaturae hic fiunt. @circuitus ab I: quo
+ * altior eo plures. @h->optima manet si @circuitus supra I */
 vacuum
 harena_insidiae_incipere (
          HarenaInsidiae* h,
                   Pugna* pugna,
     constans PugnaMores* mores,
                     i64  semen,
-                    i32  ronda);
+                    i32  circuitus);
 
 /* pugna_gradi intra hoc vocatur */
 vacuum

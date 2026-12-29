@@ -229,8 +229,8 @@ harena_picturam_spectrum_ponere (
               i32  athleta,
               b32  spectrum);
 
-/* punctum mundi in fenestra: @fx, @fy 0 .. 1 a sinistro summo.
- * Inversa harena_picturae_punctum. FALSUM: post oculum, aut oculus alius */
+/* punctum mundi in fenestra: @pars_x, @pars_y 0 .. 1 a sinistro summo.
+ * Inversa harena_picturae_punctum. FALSUM: post oculum, oculus alius */
 b32
 harena_picturae_proiectum (
     constans HarenaPictura* pictura,
@@ -239,8 +239,8 @@ harena_picturae_proiectum (
                        f32  y,
                        f32  z,
                        f32  aspectus,
-                       f32* fx,
-                       f32* fy);
+                       f32* pars_x,
+                       f32* pars_y);
 
 /* ornatus et oculus ad initium pugnae */
 vacuum

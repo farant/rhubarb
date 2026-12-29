@@ -85,7 +85,7 @@ _sectio_latebra (
     per (k = ZEPHYRUM; k < CCC; k++)
     {
         _gradus(r, I);
-        CREDO_AEQUALIS_I32(r->pugna.athletae[ZEPHYRUM].vita, V);
+        CREDO_AEQUALIS_I32((i32)r->pugna.athletae[ZEPHYRUM].vita, V);
     }
     CREDO_VERUM(r->h.latebra < 0.9f && r->h.latebra > 0.7f);
     r->s.evanescit = VERUM;
@@ -207,7 +207,7 @@ _sectio_curiosa (
     CREDO_FALSUM(r->h.mentes[k].curiosa);
     CREDO_AEQUALIS_I32(r->h.machina.singulae[ZEPHYRUM].status,
         INSIDIA_STAT);
-    CREDO_AEQUALIS_I32(r->pugna.athletae[ZEPHYRUM].vita, V);
+    CREDO_AEQUALIS_I32((i32)r->pugna.athletae[ZEPHYRUM].vita, V);
 }
 
 /* quae lusorem videt et currit funem agit; quieta non */
