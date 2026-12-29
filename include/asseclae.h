@@ -1,9 +1,9 @@
 /* asseclae.h - ASSECLAE: bestiolae quae athletas sequuntur et pro
  * eis pugnant
  *
- * Quaeque ducem habet (athletae alternis), post eum in agmine
- * ambulat, hostem vigilem propinquum petit: accedit, insilit, ferit,
- * resilit. Ipsae tangi non possunt et neminem obstant. Creaturas
+ * Quaeque ducem habet (athletae alternis), post eum laxe ambulat
+ * (pedisequi.h), hostem vigilem propinquum petit: accedit, insilit,
+ * ferit, resilit. Ipsae tangi non possunt et neminem obstant. Creaturas
  * dormientes et sporas mites non tangunt.
  *
  * FORMAE. Quaeque simplex nascitur; SPINA gravius et saepius ferit,
@@ -24,6 +24,7 @@
 /* <aedilis corpus="lib/asseclae.c"/> */
 
 #include "latina.h"
+#include "pedisequi.h"
 #include "pugna.h"
 #include "pugna_mores.h"
 
@@ -39,6 +40,7 @@ nomen structura {
     f32 spinae_mora;             /* pars morae solitae */
     f32 boleti_radius;
     f32 floris_mora;             /* secundae inter sanationes */
+    f32 laxitas;                 /* 0: agmen strictum .. 1 */
 } AsseclaeMores;
 
 nomen enumeratio {
@@ -73,10 +75,12 @@ nomen structura {
              f32 ab_y;
              f32 ab_z;
              b32 currit;         /* pictori: pedes moventur */
+             f32 passus;         /* pictori: secundae gressus pleni */
 } Assecla;
 
 nomen structura {
     Assecla comites[ASSECLAE_MAXIMUS];
+      Pedisequus grex[ASSECLAE_MAXIMUS];  /* motus eorundem */
       i32 numerus;
       i32 sanati;                /* hoc gradu */
 } Asseclae;

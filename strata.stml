@@ -118,6 +118,8 @@
     <familia titulus="merces" utitur="pugna"
              descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
              moduli="peculium praeda asseclae"/>
+    <familia titulus="pedisequi" moduli="pedisequi"
+             descriptio="bestiolae ducem laxe sequuntur; terram vocans curat"/>
     <familia titulus="nidi" moduli="nidi"
              descriptio="ubi hostes mundi domi sint, ex semine"/>
     <familia titulus="plastica"

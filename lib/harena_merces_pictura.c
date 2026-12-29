@@ -925,6 +925,10 @@ _motus_tempus (
         /* finis ipse in initium volveretur */
         redde asseclae_pars(c) * duratio * 0.99f;
     }
+    si (motus == MOTUS_GRESSUS)
+    {
+        mundi = c->passus;       /* pedes cum itinere congruunt */
+    }
     redde (f32)fmod((f64)mundi, (f64)duratio);
 }
 

@@ -124,9 +124,8 @@ _sectio_pugnant (
     l.p.athletae[ZEPHYRUM].tutum = 1.0e6f;
     _gradus(&l, 0.0f, III, 900u);
     imprimere("ictus %u\n", l.ictus);
-    CREDO_VERUM(l.ictus > ZEPHYRUM);
-    CREDO_FALSUM(l.p.creaturae[b].adest && l.p.creaturae[b].vita
-        == l.m.limax_vita);
+    /* locus b post victoriam alii limaci dari potest */
+    CREDO_VERUM(l.ictus >= (i32)l.m.limax_vita);
 
     CREDO_GRADUS("dormiens et spora mitis tutae sunt");
     _incipere(&l);
@@ -213,10 +212,65 @@ _sectio_formae (
     CREDO_AEQUALIS_S32(dux->vita, ZEPHYRUM);
 }
 
+/* ictus sex comitum in greges limacum duos, inter quos dux ambulat;
+ * locis octo */
+interior i32
+_certamen (
+    f32 laxitas)
+{
+    Ludus l;
+      i32 summa = ZEPHYRUM;
+      i32 s;
+      i32 k;
+
+    per (s = ZEPHYRUM; s < VIII; s++)
+    {
+        _incipere(&l);
+        l.mores.laxitas = laxitas;
+        l.p.athletae[ZEPHYRUM].tutum = 1.0e6f;
+        per (k = ZEPHYRUM; k < VI; k++)
+        {
+            f64 a = (f64)(k * II + s) * 0.5235987;
+            f64 x = k % II ? 9.0 : -9.0;
+            i32 b = pugna_creaturam_addere(&l.p, &l.m, PUGNA_LIMAX,
+                1.0f, (f32)(x + cos(a) * 2.5), (f32)(sin(a) * 2.5));
+
+            si (b != PUGNA_NEMO)
+            {
+                l.p.creaturae[b].vita   = 1000;
+                l.p.creaturae[b].motus  = PUGNA_QUIESCIT;
+            }
+        }
+        _gradus(&l, 0.6f, VI, C);
+        per (k = ZEPHYRUM; k < X; k++)
+        {
+            _gradus(&l, k % II ? 0.6f : -0.6f, VI, CC);
+        }
+        summa += l.ictus;
+    }
+    redde summa;
+}
+
+interior vacuum
+_sectio_certamen (
+    CredoContextus* c)
+{
+    i32 stricti;
+    i32 laxi;
+
+    (vacuum)c;
+    CREDO_GRADUS("agmen laxum non minus ferit quam strictum");
+    stricti  = _certamen(0.0f);
+    laxi     = _certamen(0.7f);
+    imprimere("ictus: stricti %u laxi %u\\n", stricti, laxi);
+    CREDO_VERUM(laxi * X >= stricti * IX);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "sequuntur", _sectio_sequuntur, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pugnant", _sectio_pugnant, NIHIL, NIHIL, NIHIL, NIHIL },
     { "formae", _sectio_formae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "certamen", _sectio_certamen, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

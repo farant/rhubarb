@@ -168,7 +168,11 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "merces.assecla.conspectus", CONSTITUTIO_FRACTUS,
       offsetof(HarenaMercesMores, asseclae.conspectus), "1", "15",
       "0.5",
-      "Sproutling pet: how far from you it attacks" }
+      "Sproutling pet: how far from you it attacks" },
+    { "merces.assecla.laxitas", CONSTITUTIO_FRACTUS,
+      offsetof(HarenaMercesMores, asseclae.laxitas), "0", "1",
+      "0.05",
+      "Pets: how loosely they follow (0: strict rows)" }
 };
 
 HarenaMercesMores

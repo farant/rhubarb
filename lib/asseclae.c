@@ -4,10 +4,13 @@
 #include <math.h>
 #include <string.h>
 
+#define SEMEN           1962       /* indoles comitum */
+#define LAPSUS          3.0f       /* tam infra ducem: cecidit */
+#define PROFUNDUM       1.6f       /* sequens inde non desilit */
+#define PROFUNDUM_OTII  0.5f       /* nec spatians hinc */
 #define RADIUS          0.25f
 #define ALTITUDO        0.5f
 #define CADIT           8.0f       /* deorsum, per secundam */
-#define ORDINIS_LATUS   3          /* per ordinem agminis */
 #define INSILIENDI      2.2f       /* hinc arcus incipit */
 #define ARCUS_TEMPUS    0.32f
 #define REDITUS_TEMPUS  0.5f
@@ -32,6 +35,7 @@ asseclae_mores_ordinarii (vacuum)
     m.spinae_mora    = 0.6f;
     m.boleti_radius  = 2.2f;
     m.floris_mora    = 30.0f;
+    m.laxitas        = 0.7f;
     redde m;
 }
 
@@ -66,19 +70,17 @@ _dux (
     redde &pugna->athletae[k];
 }
 
-/* locus in agmine post ducem */
-interior vacuum
-_agmen (
-    constans PugnaAthleta* dux,
-                      i32  locus,
-                      f32* x,
-                      f32* z)
+interior PedisequiDux
+_ducem_monstrare (
+    constans PugnaAthleta* a)
 {
-    f32 retro  = 1.3f + (f32)(locus / ORDINIS_LATUS) * 0.75f;
-    f32 latus  = ((f32)(locus % ORDINIS_LATUS) - 1.0f) * 0.8f;
+    PedisequiDux d;
 
-    *x = dux->x - dux->ante_x * retro - dux->ante_z * latus;
-    *z = dux->z - dux->ante_z * retro + dux->ante_x * latus;
+    d.x       = a->x;
+    d.z       = a->z;
+    d.ante_x  = a->ante_x;
+    d.ante_z  = a->ante_z;
+    redde d;
 }
 
 interior b32
@@ -231,6 +233,70 @@ _ambulare (
     }
 }
 
+/* infra (x, y, z) solum propius quam 'altum' non est */
+interior b32
+_praeceps (
+    constans Pugna* pugna,
+               f32  x,
+               f32  y,
+               f32  z,
+               f32  altum)
+{
+    f32 imum = y;
+
+    (vacuum)pugna_corpus_movere(pugna, &x, &imum, &z, RADIUS, ALTITUDO,
+        0.0f, -altum, 0.0f);
+    redde y - imum > altum * 0.95f;
+}
+
+/* post ducem, ut pedisequi volunt; terra et muri pugnae */
+interior vacuum
+_sequi (
+                  Asseclae* asseclae,
+                       i32  index,
+    constans AsseclaeMores* mores,
+            constans Pugna* pugna,
+                       f32  dt)
+{
+    Assecla* c = &asseclae->comites[index];
+    PedisequiDux dux = _ducem_monstrare(_dux(pugna, index));
+    PedisequiMores m;
+    f32 vx;
+    f32 vz;
+    f32 l;
+    f32 x = c->x;
+    f32 y = c->y;
+    f32 z = c->z;
+
+    m.laxitas    = mores->laxitas;
+    m.celeritas  = mores->celeritas;
+    pedisequi_velle(asseclae->grex, asseclae->numerus, index, &dux,
+        index / pugna->athletarum, &m, dt, &vx, &vz);
+    l            = _distantia(vx, vz);
+    c->currit    = l > (c->currit ? 0.35f : 0.6f);
+    c->ante_x    = asseclae->grex[index].ante_x;
+    c->ante_z    = asseclae->grex[index].ante_z;
+    (vacuum)pugna_corpus_movere(pugna, &x, &y, &z, RADIUS, ALTITUDO,
+        vx * dt, -CADIT * dt, vz * dt);
+    si (   c->y - y > CADIT * dt * 0.6f
+        && _praeceps(pugna, x, y, z, asseclae->grex[index].otiosus
+            ? PROFUNDUM_OTII : PROFUNDUM))
+    {
+        /* in margine haeret: spatians alio it, sequens ad ducem
+         * salit */
+        x = c->x;
+        y = c->y;
+        z = c->z;
+        (vacuum)pugna_corpus_movere(pugna, &x, &y, &z, RADIUS,
+            ALTITUDO, 0.0f, -CADIT * dt, 0.0f);
+    }
+    c->x      = x;
+    c->y      = y;
+    c->z      = z;
+    c->haeret = asseclae->grex[index].otiosus ? 0.0f
+        : pedisequi_haeret(&asseclae->grex[index]);
+}
+
 /* BOLETUS: nubes ceteros circa petitum tangit */
 interior vacuum
 _nubem_spargere (
@@ -290,16 +356,15 @@ _sanare (
 /* VERUM: percussit */
 interior b32
 _comitem_gradi (
-                      Assecla* c,
+                   Asseclae* asseclae,
                         i32  index,
-    constans AsseclaeMores* mores,
+     constans AsseclaeMores* mores,
                       Pugna* pugna,
         constans PugnaMores* pugna_mores,
                         f32  dt)
 {
+                  Assecla* c   = &asseclae->comites[index];
     constans PugnaAthleta* dux = _dux(pugna, index);
-                      f32  x;
-                      f32  z;
                       f32  a_duce;
 
     c->tempus  += dt;
@@ -350,6 +415,7 @@ _comitem_gradi (
     }
     a_duce = _distantia(dux->x - c->x, dux->z - c->z);
     si (   dux->in_solo && (a_duce > RELICTA
+        || dux->y - c->y > LAPSUS
         || (c->haeret > HAESIT && a_duce > HAERENTIS)))
     {
         _actum_ponere(c, ASSECLA_REDIT);
@@ -371,10 +437,7 @@ _comitem_gradi (
             mores->celeritas, dt);
         redde FALSUM;
     }
-    _agmen(dux, index / pugna->athletarum, &x, &z);
-    /* dux celerior non relinquit */
-    _ambulare(c, pugna, x, z, 0.15f, mores->celeritas
-        * (a_duce > 4.0f ? 2.0f : 1.0f), dt);
+    _sequi(asseclae, index, mores, pugna, dt);
     redde FALSUM;
 }
 
@@ -425,6 +488,7 @@ asseclae_gradi (
         constans PugnaMores* pugna_mores,
                         f32  dt)
 {
+    PedisequiDux dux_loci;
     i32 ictus = ZEPHYRUM;
     i32 k;
 
@@ -443,6 +507,18 @@ asseclae_gradi (
         c->meta    = PUGNA_NEMO;
         /* non omnes simul insiliunt */
         c->mora = mores->mora * (f32)(k % IV) * 0.25f;
+        dux_loci = _ducem_monstrare(dux);
+        {
+            /* circa ducem nascuntur, non in puncto uno */
+            f64 a = (f64)k * 2.3999632;
+            f64 r = 0.45 + 0.28 * sqrt((f64)k);
+
+            (vacuum)pugna_corpus_movere(pugna, &c->x, &c->y, &c->z,
+                RADIUS, ALTITUDO, (f32)(sin(a) * r), 0.0f,
+                (f32)(cos(a) * r));
+        }
+        pedisequi_incipere(&asseclae->grex[k], SEMEN, k, &dux_loci,
+            c->x, c->z);
     }
     per (k = numerus; k < ASSECLAE_MAXIMUS; k++)
     {
@@ -452,20 +528,44 @@ asseclae_gradi (
     asseclae->sanati   = ZEPHYRUM;
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-        Assecla* c = &asseclae->comites[k];
+        Assecla* c     = &asseclae->comites[k];
+             f32 ante_x = c->x;
+             f32 ante_z = c->z;
 
+        dux_loci = _ducem_monstrare(_dux(pugna, k));
+        pedisequi_sentire(&asseclae->grex[k], &dux_loci,
+            mores->laxitas, dt);
         c->forma = formae ? formae[k] : ASSECLA_SIMPLEX;
         si (_sanare(c, k, mores, plena, pugna, dt))
         {
             asseclae->sanati++;
         }
-        si (_comitem_gradi(&asseclae->comites[k], k, mores, pugna,
-            pugna_mores, dt))
+        si (_comitem_gradi(asseclae, k, mores, pugna, pugna_mores,
+            dt))
         {
             ictus++;
         }
+        pedisequi_renuntiare(&asseclae->grex[k], c->x, c->z, dt);
+        asseclae->grex[k].humi    = c->actus == ASSECLA_SEQUITUR;
+        asseclae->grex[k].ante_x  = c->ante_x;
+        asseclae->grex[k].ante_z  = c->ante_z;
+        si (c->currit && dt > 0.0f)
+        {
+            /* pedes pro celeritate vera, intra modum */
+            f32 u = _distantia(c->x - ante_x, c->z - ante_z) / dt
+                / mores->celeritas * 1.25f;
+
+            c->passus += dt * (u < 0.38f ? 0.38f : u > 1.35f ? 1.35f
+                : u);
+        }
     }
     _separare(asseclae, pugna);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        /* pulsus separationis celeritas non est */
+        asseclae->grex[k].x = asseclae->comites[k].x;
+        asseclae->grex[k].z = asseclae->comites[k].z;
+    }
     redde ictus;
 }
 
