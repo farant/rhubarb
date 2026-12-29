@@ -1,0 +1,11 @@
+<interrogationes unitas="harena_merces_scriptura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I show acorns and prices on the screen?
+    <responsum symbolum="harena_merces_scribere harena_merces_res_scribere" via="lib/harena_merces_scriptura.c">harena_merces_scribere
+      writes count, dash charges, the ware the player stands at and the
+      last message into a TabulaPixelorum. harena_merces_res_scribere
+      writes one line with everything bought, for the pause.</responsum>
+  </interrogatio>
+
+</interrogationes>
