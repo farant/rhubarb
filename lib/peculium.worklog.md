@@ -57,3 +57,16 @@ of size 1 splits instead of dying.
   side, and bounces back over 0.26 s. Rules and tests are untouched.
 - `statuae pingere` (CPU) shows tinted materials much darker than the
   game does; judge colour in the game.
+
+## 2026-12-28 - thornling, puffling, bloomling models
+
+- Same road as the sproutling, one job each. Sources in
+  `assets__harena/fontes/pet-<kind>`; joints and cycles come from
+  `fontes/motus-tres.py <kind> <in> <out>`.
+- Free changes to the bought parts, made in the script: thorns 1.45
+  times larger, puffling eyes larger and body lilac.
+- Leaps differ by kind: the thornling rolls once round its middle, the
+  puffling claps its cap down (its cloud), the bloomling swings its
+  flower. The puffling has no feet: it hovers, and a wave runs round the
+  eight lobes of its hem.
+- Each kind has its own height in the game, so that bodies match.

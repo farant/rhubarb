@@ -13,7 +13,6 @@
 #define FLAMMAE       III
 #define MERCIS_ALTUM  0.75f
 #define COMITIS_ALTITUDO  0.8f
-#define PLAGULAE_ALTITUDO 0.92f    /* folia longa: corpus par manet */
 #define MISCENDI      0.09f        /* motus in motum */
 #define RESILIENDI    0.26f        /* ab hoste in locum suum */
 #define RESILIT_ALTUS 0.7f
@@ -654,6 +653,10 @@ harena_merces_comitem_vestire (
     hic_manens constans character* constans CYCLI[MOTUUM] = {
         "idle", "walk", "leap", "hurry"
     };
+    /* summa cuiusque forma: corpora fere paria fiunt */
+    hic_manens constans f32 ALTITUDINES[ASSECLAE_FORMAE] = {
+        0.92f, 0.90f, 0.98f, 1.12f
+    };
     StatuaMensura m;
             Forma f;
               i32 k;
@@ -674,7 +677,8 @@ harena_merces_comitem_vestire (
     {
         redde FALSUM;
     }
-    f.scala  = statua_scala_ad_altitudinem(&m, PLAGULAE_ALTITUDO);
+    f.scala  = statua_scala_ad_altitudinem(&m,
+        ALTITUDINES[forma]);
     f.pes    = m.minimum.y;
     si (statua->nodorum > pictura->capacitas)
     {
