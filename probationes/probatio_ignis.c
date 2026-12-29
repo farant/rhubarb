@@ -136,6 +136,16 @@ _sectio_mora (
     CREDO_AEQUALIS_I32 (_gradi(&t), I);
     CREDO_AEQUALIS_I32 (t.explosiones[0].ignis, I);
     CREDO_AEQUALIS_I32 ((i32)t.ignes[2].status, (i32)IGNIS_ABEST);
+    /* vicina: intra radium 3.5 ambo, sed 3.4 longe vis 0.27 infra
+     * limen est, 3.0 longe 0.36 supra */
+    _dolium(&t, 20.0f, 0.0f);
+    _dolium(&t, 23.7f, 0.0f);
+    _dolium(&t, 16.7f, 0.0f);
+    CREDO_VERUM (ignis_accendere(&t.ignes[3], I));
+    CREDO_AEQUALIS_I32 (_gradi(&t), I);
+    CREDO_AEQUALIS_I32 (t.explosiones[0].tactorum, II);
+    CREDO_AEQUALIS_I32 ((i32)t.ignes[4].status, (i32)IGNIS_STAT);
+    CREDO_AEQUALIS_I32 ((i32)t.ignes[5].status, (i32)IGNIS_ARDET);
     piscina_destruere(t.piscina);
 }
 
