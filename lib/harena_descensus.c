@@ -190,8 +190,9 @@ _pro_hypogeo_incipere (
     {
         PugnaAthleta* a = &pugna->athletae[k];
 
-        vita[k]  = a->vita;
-        a->vita  = (a->vita > ZEPHYRUM ? a->vita : ZEPHYRUM)
+        a->alienus  = FALSUM;    /* vorago eum in scala movit */
+        vita[k]     = a->vita;
+        a->vita     = (a->vita > ZEPHYRUM ? a->vita : ZEPHYRUM)
             + HARENA_HYPOGEUM_REFECTIO;
     }
     si (locus == LOCUS_BELLUM)
@@ -272,9 +273,36 @@ harena_descensus_in_bellum (
         LOCUS_BELLUM);
 }
 
-/* post tale solum @profunditas: hypogeum sub eo pergit */
+/* solum @profunditas aliud est quam hypogeum, et incipit. Unde quisque
+ * veniat nihil refert: scala hypogei et finis soli alius hinc ambo
+ * eligunt. FALSUM: hypogeum ibi est */
+interior b32
+_solum_aliud_incipere (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas)
+{
+    si (harena_saltus_solum_est(mores->saltus_per, profunditas))
+    {
+        redde (harena_carrus_solum_est(mores->saltus_per,
+                mores->carrus_per, profunditas)
+                && harena_descensus_in_carrum(d, pugna, mores,
+                profunditas))
+            || harena_descensus_in_saltum(d, pugna, mores, profunditas);
+    }
+    si (   harena_vorago_solum_est(mores->vorago_per, profunditas)
+        && harena_descensus_in_voraginem(d, pugna, mores, profunditas))
+    {
+        redde VERUM;
+    }
+    redde harena_bellum_solum_est(mores->bellum_per, profunditas)
+        && harena_descensus_in_bellum(d, pugna, mores, profunditas);
+}
+
+/* post tale solum @profunditas: solum proximum, saepius hypogeum */
 interior HarenaDescensusEventus
-_in_hypogeum_redire (
+_infra_pergere (
                   HarenaDescensus* d,
                             Pugna* pugna,
     constans HarenaDescensusMores* mores,
@@ -287,6 +315,10 @@ _in_hypogeum_redire (
     d->in_saltu     = FALSUM;
     d->in_carro     = FALSUM;
     d->in_voragine  = FALSUM;
+    si (_solum_aliud_incipere(d, pugna, mores, profunditas + I))
+    {
+        redde HARENA_DESCENSUS_LOCUS_NOVUS;
+    }
     harena_hypogeum_viaticum(&d->hypogeum, pugna, &v);
     v.profunditas = profunditas + I;
     _locum_novum(d);
@@ -315,7 +347,7 @@ _carrum_agere (
     }
     si (harena_carrus_peractum(d->carrus))
     {
-        redde _in_hypogeum_redire(d, pugna, mores,
+        redde _infra_pergere(d, pugna, mores,
             d->carrus->profunditas);
     }
     si (pugna->exitus == PUGNA_PERDITA)
@@ -354,7 +386,7 @@ _voraginem_agere (
         s32 profunditas = d->vorago->profunditas;
 
         harena_vorago_dimittere(d->vorago);
-        redde _in_hypogeum_redire(d, pugna, mores, profunditas);
+        redde _infra_pergere(d, pugna, mores, profunditas);
     }
     redde HARENA_DESCENSUS_PERGIT;
 }
@@ -403,7 +435,7 @@ _bellum_agere (
     }
     si (harena_bellum_peractum(b))
     {
-        redde _in_hypogeum_redire(d, pugna, mores, b->profunditas);
+        redde _infra_pergere(d, pugna, mores, b->profunditas);
     }
     si (pugna->exitus == PUGNA_PERDITA)
     {
@@ -432,7 +464,7 @@ _saltum_agere (
         dimidium);
     si (harena_saltus_peractum(d->saltus))
     {
-        redde _in_hypogeum_redire(d, pugna, mores,
+        redde _infra_pergere(d, pugna, mores,
             d->saltus->profunditas);
     }
     si (pugna->exitus == PUGNA_PERDITA)
@@ -507,32 +539,10 @@ _hypogeum_agere (
      HypogeumMores  incolarum    = harena_elementa_incolae(
          mores->elementa, mores->incolarum);
 
-    si (   h->transitus == I && harena_saltus_solum_est(
-        mores->saltus_per, profunditas + I)
-        && ((harena_carrus_solum_est(mores->saltus_per,
-        mores->carrus_per, profunditas + I)
-            && harena_descensus_in_carrum(
-        d, pugna, mores, profunditas + I))
-        || harena_descensus_in_saltum(d, pugna, mores,
-        profunditas + I)))
+    si (h->transitus == I
+        && _solum_aliud_incipere(d, pugna, mores, profunditas + I))
     {
         /* hypogeum in fine scalae exspectat */
-        redde HARENA_DESCENSUS_LOCUS_NOVUS;
-    }
-    si (   h->transitus == I && !harena_saltus_solum_est(
-        mores->saltus_per, profunditas + I)
-        && harena_vorago_solum_est(mores->vorago_per, profunditas + I)
-        && harena_descensus_in_voraginem(d, pugna, mores,
-        profunditas + I))
-    {
-        redde HARENA_DESCENSUS_LOCUS_NOVUS;
-    }
-    si (   h->transitus == I && !harena_saltus_solum_est(
-        mores->saltus_per, profunditas + I)
-        && harena_bellum_solum_est(mores->bellum_per, profunditas + I)
-        && harena_descensus_in_bellum(d, pugna, mores,
-        profunditas + I))
-    {
         redde HARENA_DESCENSUS_LOCUS_NOVUS;
     }
     memcpy(priores, pugna->athletae, magnitudo(priores));
