@@ -23,6 +23,7 @@
 
 #include "latina.h"
 #include "corpora.h"
+#include "corpora_articuli_tabula_interna.h"
 #include "corpora_forma.h"
 #include "corpora_tactus.h"
 #include "stereometria.h"
@@ -95,9 +96,14 @@ nomen structura {
                constans i32* ordo_iunctionum;  /* tangentes partis */
                constans i32* sedes;            /* corpus -> index in
                                                   ordine gradus */
-                        i32 initium;          /* sedes prima partis */
-                        i32 corporum;
-                        i32 iunctionum;
+                        i32  initium;          /* sedes prima partis */
+                        i32  corporum;
+                        i32  iunctionum;
+  constans CorporaArticulus* articuli;          /* ZEPHYRUM numero:
+                                                  sequentia vacant */
+               constans i32* ordo_articulorum;
+                        i32  articulorum;
+                     vacuum* memoria_articulorum;
 } CorporaPars;
 
 nomen structura {
@@ -116,8 +122,18 @@ nomen structura {
 } CorporaImpulsus;
 
 nomen structura {
-       CorporaMotus* motus;       /* ordine corporum partis */
-    CorporaImpulsus* impulsus;    /* ordine iunctionum partis */
+    StereometriaVector impulsus;       /* subgradus ultimi */
+    StereometriaVector momentum;
+                   f32 vis;            /* media gradus, newtonia */
+                   f32 vis_momenti;    /* media gradus, N m */
+} CorporaArticulusImpulsus;
+
+/* ordine corporum, iunctionum, articulorum partis; articuli NIHIL si
+ * nulli */
+nomen structura {
+                CorporaMotus* motus;
+             CorporaImpulsus* impulsus;
+    CorporaArticulusImpulsus* articuli;
 } CorporaExitus;
 
 /* octeti quos solvere pro parte tanta poscit (exitu incluso) */
@@ -125,6 +141,11 @@ memoriae_index
 corpora_solutor_magnitudo (
     i32 corporum,
     i32 iunctionum);
+
+/* octeti memoriae articulorum partis, praeterea */
+memoriae_index
+corpora_solutor_articulorum_magnitudo (
+    i32 articulorum);
 
 /* @memoria: corpora_solutor_magnitudo octeti, ad VIII ordinati;
  * exitus intra eam iacet */

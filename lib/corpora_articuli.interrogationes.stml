@@ -1,0 +1,39 @@
+<interrogationes unitas="corpora_articuli">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I hang a lantern or a swinging gate in a physics world?
+    <responsum symbolum="corpora_articulos_parare corpora_articulus_ordinarius corpora_articulum_addere" via="tools/corpora_specimen.c">Once
+      after corpora_creare: corpora_articulos_parare(world, arena,
+      capacity). Then fill corpora_articulus_ordinarius(kind) with the
+      bodies, the place and the axis in the world as things stand now,
+      and call corpora_articulum_addere. Lantern: GLOBUS. Gate: CARDO.
+      Leave body a empty to hang from the fixed world. To see all five:
+      bin/corpora_specimen -scaena articuli -oculus 0 8 17 -series
+      build/joints.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a cart fall apart when something hits it?
+    <responsum symbolum="corpora_rupturae CorporaRuptura">Set vis_maxima
+      (newtons) or momentum_maximum (newton metres) of its joints; 0
+      never breaks. After each corpora_gradi read corpora_rupturae: step,
+      joint, bodies, place, force and torque.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why do two jointed bodies pass through each other?
+    <responsum symbolum="CorporaArticulusMores">By default jointed bodies
+      do not collide, so that a gate may overlap its post. Set collidunt
+      to VERUM. If a pair has several joints, one that forbids is
+      enough.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does my joint stretch visibly?
+    <responsum symbolum="corpora_articulum_addere">The heavier body weighs
+      much more than the lighter one. Up to about 10 to 1 the error stays
+      near 5 mm, at 30 to 1 1.5 cm, at 100 to 1 over 3 cm. Table in
+      lib/corpora.worklog.md.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -10,7 +10,8 @@
  * Cum -scaena mundus totus (corpora.h) movetur: strues, acervus, saxa,
  * capsae. -series picturas octo per cursum scribit, -mensura tempus
  * graduum imprimit. -scaena clivus: saxa et dolia per latus collis quem
- * terrenum.h dat devolvuntur (corpora_clivus.h).
+ * terrenum.h dat devolvuntur (corpora_clivus.h). -scaena articuli:
+ * genera quinque articulorum (corpora_articuli.h), unus rumpitur.
  *
  * Colores: A caerulea, B aurantia, puncta rubra, normalis (ab A ad B)
  * viridis.
@@ -22,6 +23,7 @@
 
 #include "latina.h"
 #include "corpora.h"
+#include "corpora_articuli.h"
 #include "corpora_clivus.h"
 #include "corpora_forma.h"
 #include "corpora_tactus.h"
@@ -94,7 +96,7 @@ _usum_imprimere (
         "  -mensura            tempus per par, omnia genera\n"
         "cum mundo toto:\n"
         "  -scaena NOMEN       strues acervus saxa capsae"
-        " clivus\n"
+        " clivus articuli\n"
         "  -numerus N          corpora mobilia\n"
         "  -dormientia N       cubi in solo dormientes, praeterea\n"
         "  -gradus N           longitudo cursus (LX per secundam)\n"
@@ -564,14 +566,16 @@ _tempora_imprimere (
 /* mundus una pictura: corpus quodque colore formae, in strue alterno */
 interior b32
 _mundum_pingere (
-             constans Optiones* o,
-        constans CorporaMundus* mundus,
-     constans CorporaManubrium* corpora,
-         constans CorporaForma* formae,
-                  constans i32* genera,
-                           b32  strues,
-                           i32  numerus,
-            constans character* via)
+                  constans Optiones* o,
+             constans CorporaMundus* mundus,
+          constans CorporaManubrium* corpora,
+              constans CorporaForma* formae,
+                       constans i32* genera,
+ constans CorporaArticulusManubrium* articuli,
+                                i32  articulorum,
+                                b32  strues,
+                                i32  numerus,
+                 constans character* via)
 {
      hic_manens constans f32 COLORES[VI][III] = {
         { 210.0f, 120.0f, 70.0f }, { 120.0f, 130.0f, 140.0f },
@@ -615,6 +619,26 @@ _mundum_pingere (
 
         _formam_pingere(s, materiae[strues ? i % VI : genera[i]],
             &formae[genera[i]], &situs, VERUM);
+    }
+    per (i = ZEPHYRUM; i < articulorum; i++)
+    {
+        CorporaArticulusStatus status;
+                  CorporaForma signum;
+                  CorporaSitus situs = corpora_situs_identitas();
+
+        si (!corpora_articulum_legere(mundus, articuli[i], &status))
+        {
+            perge;
+        }
+        /* globus et intervallum: funis; ceteri: nodus */
+        signum = status.genus == CORPORA_ARTICULUS_GLOBUS
+            ? corpora_forma_capsula(status.locus_a, corpora_situs(
+            mundus, status.b).positio, 0.03f)
+            : status.genus == CORPORA_ARTICULUS_INTERVALLUM
+            ? corpora_forma_capsula(status.locus_a, status.locus_b,
+            0.03f)
+            : corpora_forma_sphaera(status.locus_b, 0.08f);
+        _formam_pingere(s, materiae[V], &signum, &situs, VERUM);
     }
     memset(&oculus, ZEPHYRUM, magnitudo(oculus));
     oculus.gyrus        = o->gyrus;
@@ -786,7 +810,7 @@ _scaenam_currere (
 
             sprintf(via, "%.1000s-%u.png", o->series, ++pictae);
             si (!_mundum_pingere(o, mundus, corpora, formae, genera,
-                (b32)strues, o->numerus, via))
+                NIHIL, ZEPHYRUM, (b32)strues, o->numerus, via))
             {
                 fprintf(stderr, "corpora_specimen: imago '%s' scribi "
                     "non potest\n", via);
@@ -1226,6 +1250,201 @@ _clivum_currere (
 
 
 /* ==================================================
+ * ARTICULI
+ * ================================================== */
+
+#define ARTICULI_CORPORA   XI
+#define ARTICULI_NUMERUS   V
+
+/* capsa: medium, dimidiae mensurae, genus corporis */
+nomen structura {
+                     f32 locus[III];
+                     f32 dimidia[III];
+    CorporaCorporisGenus genus;
+} ArticuliCapsa;
+
+/* A laeva: lucerna (globus), situla (intervallum), porta (cardo),
+ * cataracta (sulcus), tabula ferruminata quam pila rumpit.
+ * Redde: exitus */
+interior integer
+_articulos_currere (
+    constans Optiones* o)
+{
+    hic_manens constans ArticuliCapsa CAPSAE[ARTICULI_CORPORA - I] = {
+        { { -4.0f, 3.1f, 0.0f }, { 1.6f, 0.1f, 0.15f }, CORPORA_FIXUM },
+        { { -4.9f, 1.8f, 0.0f }, { 0.2f, 0.3f, 0.2f }, CORPORA_MOBILE },
+        { { -3.1f, 1.3f, 0.0f }, { 0.3f, 0.3f, 0.3f }, CORPORA_MOBILE },
+        { { -1.7f, 1.1f, 0.0f }, { 0.12f, 1.1f, 0.12f },
+            CORPORA_FIXUM },
+        { { -0.9f, 1.1f, 0.0f }, { 0.65f, 0.9f, 0.05f },
+            CORPORA_MOBILE },
+        { { 0.9f, 1.8f, 0.0f }, { 0.12f, 1.8f, 0.2f }, CORPORA_FIXUM },
+        { { 2.7f, 1.8f, 0.0f }, { 0.12f, 1.8f, 0.2f }, CORPORA_FIXUM },
+        { { 1.8f, 2.8f, 0.0f }, { 0.75f, 0.8f, 0.06f },
+            CORPORA_MOBILE },
+        { { 3.9f, 1.0f, 0.0f }, { 0.12f, 1.0f, 0.12f }, CORPORA_FIXUM },
+        { { 4.6f, 1.6f, 0.0f }, { 0.55f, 0.08f, 0.3f }, CORPORA_MOBILE }
+    };
+    hic_manens constans character* constans TITULI[ARTICULI_NUMERUS] = {
+        "globus", "intervallum", "cardo", "sulcus", "ferrumen" };
+     hic_manens CorporaConvexum  convexa[ARTICULI_CORPORA];
+      CorporaArticulusManubrium  articuli[ARTICULI_NUMERUS];
+          CorporaArticulusMores  m;
+       CorporaArticulorumNumeri  numeri;
+        constans CorporaRuptura* rupturae;
+               CorporaManubrium  corpora[ARTICULI_CORPORA];
+                   CorporaForma  formae[ARTICULI_CORPORA];
+                            i32  genera[ARTICULI_CORPORA];
+                CorporaConvexum  solum;
+                   CorporaForma  forma_soli;
+                   CorporaSitus  situs = corpora_situs_identitas();
+               CorporaManubrium  corpus;
+                  CorporaMundus* mundus;
+                        Piscina* piscina;
+                       Opifices* opifices  = NIHIL;
+                            i32  pictae    = ZEPHYRUM;
+                            i32  numerus;
+                            i32  i;
+                            i32  k;
+
+    piscina  = piscina_generare_dynamicum("corpora_articuli", M * M);
+    mundus   = piscina ? corpora_creare(piscina, NIHIL, NIHIL) : NIHIL;
+    si (   !mundus || o->gradus == ZEPHYRUM
+        || !corpora_articulos_parare(mundus, piscina, ARTICULI_NUMERUS))
+    {
+        fprintf(stderr, "corpora_specimen: mundus creari non potest\n");
+        redde I;
+    }
+    si (o->fila > ZEPHYRUM)
+    {
+        opifices = opifices_creare((s32)o->fila, piscina);
+    }
+    corpora_convexum_capsa(stereometria_vector(50.0f, 1.0f, 50.0f),
+        &solum);
+    forma_soli       = corpora_forma_convexum(&solum);
+    situs.positio.y  = -1.0f;
+    corpus           = corpora_addere(mundus, CORPORA_FIXUM, &situs);
+    corpora_formam_addere(mundus, corpus, &forma_soli, NIHIL, NIHIL);
+    per (i = ZEPHYRUM; i < ARTICULI_CORPORA; i++)
+    {
+        genera[i] = i;
+        si (i < ARTICULI_CORPORA - I)
+        {
+            constans ArticuliCapsa* c = &CAPSAE[i];
+
+            corpora_convexum_capsa(stereometria_vector(
+                c->dimidia[ZEPHYRUM], c->dimidia[I], c->dimidia[II]),
+                &convexa[i]);
+            formae[i]      = corpora_forma_convexum(&convexa[i]);
+            situs.positio  = stereometria_vector(c->locus[ZEPHYRUM],
+                c->locus[I], c->locus[II]);
+            corpora[i]     = corpora_addere(mundus, c->genus, &situs);
+        }
+        alioquin
+        {
+            formae[i]      = corpora_forma_sphaera(stereometria_vector(
+                0.0f, 0.0f, 0.0f), 0.3f);
+            situs.positio  = stereometria_vector(4.8f, 9.0f, 0.0f);
+            corpora[i]     = corpora_addere(mundus, CORPORA_MOBILE,
+                &situs);
+        }
+        corpora_formam_addere(mundus, corpora[i], &formae[i], NIHIL,
+            NIHIL);
+    }
+
+    m = corpora_articulus_ordinarius(CORPORA_ARTICULUS_GLOBUS);
+    m.a = corpora[ZEPHYRUM];
+    m.b = corpora[I];
+    m.locus = stereometria_vector(-4.9f, 3.0f, 0.0f);
+    articuli[ZEPHYRUM] = corpora_articulum_addere(mundus, &m);
+
+    m          = corpora_articulus_ordinarius(
+        CORPORA_ARTICULUS_INTERVALLUM);
+    m.a          = corpora[ZEPHYRUM];
+    m.b          = corpora[II];
+    m.locus      = stereometria_vector(-3.1f, 3.0f, 0.0f);
+    m.locus_b    = stereometria_vector(-3.1f, 1.6f, 0.0f);
+    articuli[I]  = corpora_articulum_addere(mundus, &m);
+
+    m             = corpora_articulus_ordinarius(
+        CORPORA_ARTICULUS_CARDO);
+    m.a           = corpora[III];
+    m.b           = corpora[IV];
+    m.locus       = stereometria_vector(-1.6f, 1.1f, 0.0f);
+    articuli[II]  = corpora_articulum_addere(mundus, &m);
+
+    m              = corpora_articulus_ordinarius(
+        CORPORA_ARTICULUS_SULCUS);
+    m.b            = corpora[VII];
+    m.locus        = stereometria_vector(1.8f, 2.8f, 0.0f);
+    articuli[III]  = corpora_articulum_addere(mundus, &m);
+
+    m                   = corpora_articulus_ordinarius(
+        CORPORA_ARTICULUS_FERRUMEN);
+    m.a                 = corpora[VIII];
+    m.b                 = corpora[IX];
+    m.locus             = stereometria_vector(4.0f, 1.6f, 0.0f);
+    m.momentum_maximum  = 3000.0f;
+    articuli[IV]        = corpora_articulum_addere(mundus, &m);
+
+    corpora_impellere(mundus, corpora[I], stereometria_vector(100.0f,
+        0.0f, 250.0f), stereometria_vector(-4.9f, 1.8f, 0.0f));
+    corpora_impellere(mundus, corpora[II], stereometria_vector(0.0f,
+        0.0f, 600.0f), stereometria_vector(-3.0f, 1.4f, 0.0f));
+    corpora_impellere(mundus, corpora[IV], stereometria_vector(0.0f,
+        0.0f, 500.0f), stereometria_vector(-0.3f, 1.1f, 0.0f));
+
+    per (i = ZEPHYRUM; i < o->gradus; i++)
+    {
+        si (   o->series && i * (PICTURAE_SERIEI - I) >= pictae
+            * (o->gradus - I))
+        {
+            character via[1024];
+
+            sprintf(via, "%.1000s-%u.png", o->series, ++pictae);
+            si (!_mundum_pingere(o, mundus, corpora, formae, genera,
+                articuli, ARTICULI_NUMERUS, VERUM, ARTICULI_CORPORA,
+                via))
+            {
+                fprintf(stderr, "corpora_specimen: imago '%s' scribi "
+                    "non potest\n", via);
+                redde I;
+            }
+            imprimere("imago: %s (gradus %u)\n", via, i);
+        }
+        corpora_gradi(mundus, opifices);
+        rupturae = corpora_rupturae(mundus, &numerus);
+        per (k = ZEPHYRUM; k < numerus; k++)
+        {
+            imprimere("ruptura: gradus %u, %s, vis %.0f N, momentum "
+                "%.0f N m\n", rupturae[k].gradus,
+                TITULI[rupturae[k].articulus.index],
+                (f64)rupturae[k].vis, (f64)rupturae[k].momentum);
+        }
+    }
+    per (i = ZEPHYRUM; i < ARTICULI_NUMERUS; i++)
+    {
+        CorporaArticulusStatus status;
+
+        si (corpora_articulum_legere(mundus, articuli[i], &status))
+        {
+            imprimere("%-12s vis %.0f N, momentum %.0f N m\n",
+                TITULI[i], (f64)status.vis, (f64)status.momentum);
+        }
+    }
+    corpora_articulorum_numeri(mundus, &numeri);
+    imprimere("articuli: vivi %u, rupti %u, digestum %08x\n",
+        numeri.articuli, numeri.rupti, corpora_digestum(mundus));
+    si (opifices)
+    {
+        opifices_destruere(opifices);
+    }
+    piscina_destruere(piscina);
+    redde ZEPHYRUM;
+}
+
+
+/* ==================================================
  * CURSUS
  * ================================================== */
 
@@ -1390,7 +1609,9 @@ principale (
     si (o.scaena)
     {
         redde strcmp(o.scaena, "clivus") == ZEPHYRUM
-            ? _clivum_currere(&o) : _scaenam_currere(&o);
+            ? _clivum_currere(&o)
+            : strcmp(o.scaena, "articuli") == ZEPHYRUM
+            ? _articulos_currere(&o) : _scaenam_currere(&o);
     }
     si (o.mensura)
     {

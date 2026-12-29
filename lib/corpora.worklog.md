@@ -70,6 +70,26 @@ engine's source was read.
   test open, rim always up, no rim, ground always up, no waking, no top
   speed, no growth limit.
 
+## 2026-12-29 - pairs and boxes without the big records, same bits
+
+Two costs grew with sleeping bodies. `_iunctiones_purgare` opened every
+`CorporaIunctio` (about 500 bytes, 27,000 of them with 5,000 bodies
+asleep) to ask whether its shapes had moved; it now marks the bodies with
+a moved shape in the step scratch (`opus.agunt`) and asks the 12-byte
+`Nodus` first. Merging the new pairs walked the whole order twice; the
+order is sorted, so `_locus_paris` gallops and bisects, and the tail moves
+with memmove. The free list is popped in the same order as before, so
+places and digests are identical.
+
+`corpora_forma_capsa` turns four corners at a time. Only difference from
+the old loop: between corners at exactly 0 and -0 either may win, which
+adding a margin erases (with margin 0 only the sign of a zero in the box
+could differ).
+
+Alienware, one thread, other work running, minimum of three, 500 awake +
+5,000 asleep: pairs 0.505 -> 0.175 ms, solve stage (contains the box
+updates) 1.39 -> 1.23 ms, whole step 3.22 -> 2.72 ms.
+
 ## 2026-12-29 Why stacks of coins and plates sink (measured, nothing changed)
 
 Five discs 12 cm x 2 cm sink 34.6 mm in total, with the default settings.
@@ -114,22 +134,76 @@ settings use 0.5 mm / 120 Hz / 12. probatio_corpora_acervi demands sleep
 after 30 s: that check fails with 8 substeps. LESSON: "awake 10" in a
 table of resting stacks is a finding, not a remark.
 
-## 2026-12-29 - pairs and boxes without the big records, same bits
+## 2026-12-29 Joints, stage 1 (corpora_articuli.h)
 
-Two costs grew with sleeping bodies. `_iunctiones_purgare` opened every
-`CorporaIunctio` (about 500 bytes, 27,000 of them with 5,000 bodies
-asleep) to ask whether its shapes had moved; it now marks the bodies with
-a moved shape in the step scratch (`opus.agunt`) and asks the 12-byte
-`Nodus` first. Merging the new pairs walked the whole order twice; the
-order is sorted, so `_locus_paris` gallops and bisects, and the tail moves
-with memmove. The free list is popped in the same order as before, so
-places and digests are identical.
+Ball, distance, weld, free hinge, free slider. Stage 2 adds limits,
+springs and motors; stage 3 long chains and heavy loads on light joints.
 
-`corpora_forma_capsa` turns four corners at a time. Only difference from
-the old loop: between corners at exactly 0 and -0 either may win, which
-adding a margin erases (with margin 0 only the sign of a zero in the box
-could differ).
+How it works. One code path for all kinds: two 3x3 effective-mass matrices,
+one for force and one for torque, zero in the free directions. Only
+`_geometria` knows the kinds. It is recomputed after each substep's motion,
+so the soft push and the relax pass both see fresh errors. Joints are
+solved before contacts, in the order of their places in the table.
+Frequency is twice that of contacts, damping 2, never above a quarter of
+the substep rate.
 
-Alienware, one thread, other work running, minimum of three, 500 awake +
-5,000 asleep: pairs 0.505 -> 0.175 ms, solve stage (contains the box
-updates) 1.39 -> 1.23 ms, whole step 3.22 -> 2.72 ms.
+Choices worth knowing:
+
+- The table is a separate block (`corpora_articulos_parare`), not a field of
+  CorporaCapacitas. A world that never had a joint keeps its old hash and
+  its old saved size.
+- Kinds with a turning part solve torque and force twice per pass
+  (`ITERATIONES`). Where the anchor is far from the balance point the two
+  disturb each other. With one pass a weld at 1000:1 flew apart (12 m),
+  with two it is off by 0.2 m; hard knocks went from 10 to 7 mm.
+- A slider's error is measured at an arm that reaches from a's anchor to
+  b's. If b were the fixed world that arm would grow with the travel, so
+  the side that does not move is always made a.
+- The force of a joint is the vector sum of its relaxed impulses over a
+  whole step, divided by the step. A break comes at the end of the step:
+  the joint still held during it.
+- No friction in joints, no air drag: what swings freely keeps swinging and
+  never sleeps. Damping belongs to the motors of stage 2.
+
+Weight ratio (1 m arm with the light body, heavy box at its end, let go
+from horizontal; largest error in mm, upper / lower joint):
+
+| ratio | ball or hinge | weld |
+|---|---|---|
+| 1 | 1.4 / 6.5 | 0.3 / 0.8 |
+| 3 | 0.8 / 1.5 | 0.6 / 1.2 |
+| 10 | 4.0 / 5.0 | 2.1 / 2.6 |
+| 30 | 13 / 13 | 6.5 / 6.6 |
+| 100 | 32 / 32 | 22 / 20 |
+| 300 | 73 / 73 | 63 / 58 |
+| 1000 | 201 / 192 | 198 / 188 |
+
+So: about 10:1 for 5 mm, 30:1 for 1.5 cm.
+
+For stage 3, as it is now, nothing tuned:
+
+- Shelf of half-metre boxes welded end to end: tip of 2 sinks 3.5 mm, of 5
+  10.6 cm, of 8 67 cm. Force and torque at the wall agree with the
+  computed ones within 2 %.
+- Hanging chain of 0.2 m links, load at the end as a multiple of one link.
+  Greatest depth reached against its length: 20 links (3.90 m) x1 3.99,
+  x10 4.11, x100 5.79; 40 links (7.90 m) x1 8.24, x10 8.60, x100 13.28.
+  Neither sleeps within 20 s.
+- A slow pendulum near its rest can fall asleep slightly off the plumb line
+  (the ordinary sleep rule of the kit).
+
+34 planted faults, each caught by a scene of probatio_corpora_articuli. Five
+escaped at first (neighbours not woken when a hook is moved, a fast ball
+held back by the plate it hangs from, clearing, the sign of a quaternion,
+"has any joint" taken for "is joined to this one"): scenes added.
+
+### Same day: cost
+
+Cost for a world without joints: none measurable. 500 awake bodies on the
+mini, median step of eight runs each: old kit 1.947 ms at best, new kit
+1.944. LESSON: that machine has two speeds, about 1.945 and 2.00 ms, and
+stays in one for a while. Alternating two programs six times gave a clean
+looking 2 % in favour of the old one that was not there. Compare more than
+two builds, one of them a harmless change, before believing 2 %. And check
+that the new program was really built: a failed build leaves the old one in
+place, which compares very well with itself.
