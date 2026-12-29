@@ -1915,7 +1915,9 @@ _solum_formae_renovare (
          constans CorporaSoliPunctum* p = &t->puncta[i];
                       CorporaIunctio* j;
 
-        n = i < t->planorum ? t->planorum : I;
+        n = i < t->planorum ? t->planorum - i : I;
+        n = n > CORPORA_TACTUS_PUNCTA_MAXIMA
+            ? CORPORA_TACTUS_PUNCTA_MAXIMA : n;
         si (m->caput->iunctiones_liberae == ZEPHYRUM)
         {
             m->caput->numeri.paria_omissa++;

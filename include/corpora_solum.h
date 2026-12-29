@@ -32,9 +32,9 @@
 #include "corpora_forma.h"
 #include "stereometria.h"
 
-#define CORPORA_SOLI_PLANA_MAXIMA    IV
+#define CORPORA_SOLI_PLANA_MAXIMA    VIII
 #define CORPORA_SOLI_LATERA_MAXIMA   VIII    /* ora et paries */
-#define CORPORA_SOLI_PUNCTA_MAXIMA   XII
+#define CORPORA_SOLI_PUNCTA_MAXIMA   XVI
 
 /* foramen nunc, et quo eat */
 nomen structura {

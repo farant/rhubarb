@@ -17,6 +17,8 @@
 #define LIMEN_PLANI          0.015f
 /* conus normalium costae tanto laxatur */
 #define TOLERANTIA_CONI      0.15f
+/* anguli profundissimo tam pares ut quasi facies una sint */
+#define PAR_PROFUNDITAS      0.002f
 #define CANDIDATA_MAXIMA     (CORPORA_COSTAE_MAXIMAE * II)
 #define ITERATIONES          VIII
 /* vestigia */
@@ -588,7 +590,10 @@ _area (
     redde (b.x - a.x) * (p.z - a.z) - (b.z - a.z) * (p.x - a.x);
 }
 
-/* quattuor quae aream maximam tenent */
+/* Ex paribus profundissimo quattuor quae aream maximam tenent, deinde
+ * ceterorum profundissima. Area sola inter omnes eligi non licet: in
+ * imo rotundo anguli exteriores altiores sunt, et profundi sine tactu
+ * mergerentur */
 interior vacuum
 _plana_eligere (
     constans Collectio* c,
@@ -609,6 +614,7 @@ _plana_eligere (
     {
         f32 optima = -1.0f;
         f32 minima = 0.0f;
+        f32 limen;
 
         electa[ZEPHYRUM] = ZEPHYRUM;
         per (i = I; i < c->planorum; i++)
@@ -619,13 +625,15 @@ _plana_eligere (
                 electa[ZEPHYRUM] = i;
             }
         }
+        limen = c->plana[electa[ZEPHYRUM]].profunditas
+            - PAR_PROFUNDITAS;
         electa[I] = electa[ZEPHYRUM];
         per (i = ZEPHYRUM; i < c->planorum; i++)
         {
             f32 d = _quadratum_distantiae(c->plana[i].locus,
                 c->plana[electa[ZEPHYRUM]].locus);
 
-            si (d > optima)
+            si (d > optima && c->plana[i].profunditas >= limen)
             {
                 optima     = d;
                 electa[I]  = i;
@@ -639,6 +647,10 @@ _plana_eligere (
             f32 a = _area(c->plana[electa[ZEPHYRUM]].locus,
                 c->plana[electa[I]].locus, c->plana[i].locus);
 
+            si (c->plana[i].profunditas < limen)
+            {
+                perge;
+            }
             si (a > optima)
             {
                 optima      = a;
@@ -650,14 +662,40 @@ _plana_eligere (
                 electa[III]  = i;
             }
         }
-        numerus = II;
+        numerus = electa[I] != electa[ZEPHYRUM] ? II : I;
         si (electa[II] != electa[ZEPHYRUM])
         {
-            numerus = III;
+            electa[numerus++] = electa[II];
         }
         si (electa[III] != electa[ZEPHYRUM])
         {
             electa[numerus++] = electa[III];
+        }
+        dum (numerus < CORPORA_SOLI_PLANA_MAXIMA)
+        {
+            i32 profundissima = c->planorum;
+            i32 k;
+
+            per (i = ZEPHYRUM; i < c->planorum; i++)
+            {
+                b32 electum = c->plana[i].profunditas >= limen;
+
+                per (k = ZEPHYRUM; k < numerus && !electum; k++)
+                {
+                    electum = electa[k] == i;
+                }
+                si (!electum && (profundissima == c->planorum
+                    || c->plana[i].profunditas
+                    > c->plana[profundissima].profunditas))
+                {
+                    profundissima = i;
+                }
+            }
+            si (profundissima == c->planorum)
+            {
+                frange;
+            }
+            electa[numerus++] = profundissima;
         }
     }
     per (i = ZEPHYRUM; i < numerus; i++)

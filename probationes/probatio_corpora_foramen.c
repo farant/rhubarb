@@ -19,7 +19,7 @@
 #include <string.h>
 
 #define SEMEN                0xF0A7u
-#define BITORUM_DIGESTUM     0xF44DD618u
+#define BITORUM_DIGESTUM     0x3DBDE469u
 #define CORPORA_THEATRI      CCLVI
 #define LIMES                -8.0f
 /* cosinus unius gradus */
@@ -698,6 +698,74 @@ _fila_currere (
     redde digestum;
 }
 
+/* imum leviter rotundum: anguli multi fere pares. Omnes tactum
+ * habere debent quos pondus deprimit, ne corpus mergatur aut inter
+ * duas positiones perpetuo titubet */
+interior vacuum
+_sectio_sedent (
+    CredoContextus* contextus)
+{
+         Theatrum t;
+             Sors s;
+    CorporaNumeri n;
+    CorporaConvexum formae[XL];
+              f32 imum = 1.0f;
+              i32 gradus;
+              i32 i;
+              i32 k;
+
+    (vacuum)contextus;
+    _aperire(&t, 0.0f);
+    sors_seminare(&s, SEMEN, IX);
+    per (i = ZEPHYRUM; i < XL; i++)
+    {
+        StereometriaVector puncta[XXIV];
+
+        per (k = ZEPHYRUM; k < XXIV; k++)
+        {
+            f32 x = sors_f32(&s);
+            f32 z = sors_f32(&s);
+            f32 y;
+
+            x          = (x - 0.5f) * 0.6f;
+            z          = (z - 0.5f) * 0.6f;
+            y          = (x * x + z * z) * 0.35f;
+            puncta[k]  = _v(x, k < XVI ? y : 0.5f - y, z);
+        }
+        CREDO_VERUM (corpora_convexum_struere(puncta, XXIV, &formae[i])
+            == CORPORA_CONVEXUM_BONUM);
+        (vacuum)_formam_ponere(&t, _situs((f32)(i % VIII) * 1.5f, 0.02f,
+            (f32)(i / VIII) * 1.5f), corpora_forma_convexum(
+            &formae[i]));
+    }
+    per (gradus = ZEPHYRUM; gradus < DC; gradus++)
+    {
+        corpora_gradi(t.mundus, NIHIL);
+        corpora_numeri(t.mundus, &n);
+        si (n.vigilantia == ZEPHYRUM)
+        {
+            frange;
+        }
+    }
+    per (i = ZEPHYRUM; i < XL; i++)
+    {
+        CorporaSitus situs = corpora_situs(t.mundus, t.corpora[i]);
+
+        per (k = ZEPHYRUM; k < formae[i].angulorum; k++)
+        {
+            f32 y = corpora_situs_punctum(&situs, formae[i].anguli[k])
+                .y;
+
+            imum = y < imum ? y : imum;
+        }
+    }
+    imprimere("\n    sedent: vigilant %u post gradus %u, imum %.4f\n",
+        n.vigilantia, gradus, (f64)imum);
+    CREDO_AEQUALIS_I32 (n.vigilantia, ZEPHYRUM);
+    CREDO_VERUM (imum > -0.004f);
+    _claudere(&t);
+}
+
 interior vacuum
 _sectio_bita (
     CredoContextus* contextus)
@@ -725,6 +793,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "celeria", _sectio_celeria, NIHIL, NIHIL, NIHIL, NIHIL },
     { "excitatio", _sectio_excitatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "status", _sectio_status, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sedent", _sectio_sedent, NIHIL, NIHIL, NIHIL, NIHIL },
     { "bita", _sectio_bita, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
