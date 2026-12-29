@@ -58,7 +58,7 @@ nomen structura {
     f32 y;
     f32 z;
     i32 creatura;        /* PUGNA_NEMO: solum aut caelum */
-    b32 attingitur;      /* intra portatam teli */
+    b32 attingitur;      /* intra portatam, via libera */
 } AmbulatorVisorMeta;
 
 nomen structura {

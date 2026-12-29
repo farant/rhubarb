@@ -19,6 +19,8 @@
 #define NOTITIA         6.0f      /* creatura icta tanto longius videt */
 #define PRAEVISIO       CC        /* gradus viae */
 #define UMBRAE_SPATIUM  1.2f      /* ante personam nihil petitur */
+#define VIAE_FINIS      1.5f      /* ante metam iter iam non quaeritur */
+#define VIAE_LAXUM      0.1f
 
 #define MOS(c)  offsetof(AmbulatorVisorMores, c)
 
@@ -276,6 +278,38 @@ _solum_petere (
     redde longitudo;
 }
 
+/* VIA A MANU, non ab oculo: saxum ante personam, super quod oculus
+ * videt, iactum tegit. Sagitta recta it, glans arcum quem
+ * missilia_iacere dat */
+interior b32
+_via_libera (
+    constans AmbulatorVisor* v,
+       constans MundusSolum* solum,
+      constans MundusCorpus* c,
+                        f32  l)
+{
+    f32 manus  = c->y + MISSILIA_MANUS;
+    f32 tempus = l / v->forma.campi[IACTUS_CELERITAS];
+    f32 arcus  = v->manus.telum == TELUM_ARCUS ? 0.0f
+        : 0.5f * v->forma.campi[IACTUS_GRAVITAS] * tempus * tempus;
+    f32 s;
+
+    per (s = RADII_GRADUS; s < l - VIAE_FINIS; s += RADII_GRADUS)
+    {
+        f32 pars  = s / l;
+        f32 y     = 0.0f;
+
+        si (   mundus_solum_summum(solum, c->x + (v->meta.x - c->x)
+                   * pars, c->z + (v->meta.z - c->z) * pars, &y)
+            && y > manus + (v->meta.y - manus) * pars
+                + arcus * pars * (1.0f - pars) + VIAE_LAXUM)
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
 interior vacuum
 _metam_quaerere (
                   AmbulatorVisor* v,
@@ -342,7 +376,8 @@ _metam_quaerere (
     l = (f32)sqrt((f64)((v->meta.x - c->x) * (v->meta.x - c->x)
         + (v->meta.z - c->z) * (v->meta.z - c->z)));
     v->meta.creatura    = index;
-    v->meta.attingitur  = l <= portata;
+    v->meta.attingitur  = l <= portata
+        && _via_libera(v, lusor->mundus.solum, c, l);
     v->meta.valet       = VERUM;
 }
 
