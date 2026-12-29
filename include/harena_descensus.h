@@ -35,7 +35,6 @@
 
 #define HARENA_DESCENSUS_CASUS   45u    /* gradus post casum: tum demum
                                          * ictus novus resuscitat */
-#define HARENA_DESCENSUS_EXITUS  45u    /* gradus contra scalam */
 
 /* quae vocans tenet et inter gradus mutare potest */
 nomen structura {
@@ -75,8 +74,10 @@ nomen structura {
                i32  adventus;       /* gradus in loco novo */
                i32  post_casum;        /* gradus post casum */
                b32  exitus_licet;   /* vocans ponit */
-               i32  exitus;         /* gradus contra scalam primam */
-               b32  ad_exitum;      /* lusor iuxta eam stat: monendus */
+               b32  exitus_petitur; /* vocans ante gradum ponit; gradu
+                                     * consumitur */
+               b32  ad_exitum;      /* lusor ad scalam sursum stat et eam
+                                     * spectat: monendus */
 } HarenaDescensus;
 
 /* semen loci: in mundo uno quisque locus hypogeum suum habet */

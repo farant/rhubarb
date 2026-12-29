@@ -4,10 +4,9 @@
 #include "sors.h"
 #include <string.h>
 
-#define EXITUS_PROPE  2.1f     /* medium lusoris a medio scalae: capsa
-                                * eius et corpus se tangunt */
-#define EXITUS_VERSUS 0.5f     /* cosinus: scalam versus premit */
-#define MONITI_PROPE  3.2f
+#define EXITUS_PROPE  2.4f     /* a medio scalae: iuxta capsam eius;
+                                * qui advenit paulo ultra stat */
+#define EXITUS_VERSUS 0.5f     /* cosinus: scalam spectat */
 
 
 /* ==================================================
@@ -58,8 +57,8 @@ _locum_novum (
 {
     d->adventus    = ZEPHYRUM;
     d->post_casum  = ZEPHYRUM;
-    d->exitus      = ZEPHYRUM;
-    d->ad_exitum   = FALSUM;
+    d->ad_exitum       = FALSUM;
+    d->exitus_petitur  = FALSUM;
     harena_iactus_incipere(&d->iactus);
     harena_elementa_incipere(&d->elementa);
 }
@@ -358,25 +357,23 @@ _saltum_agere (
  * Hypogeum
  * ================================================== */
 
-/* lusor scalam primam premit: foras it. Premendum est, ne qui iuxta
- * eam pugnat invitus exeat */
+/* scala sursum in quolibet solo foras ducit, sed petita tantum: qui
+ * iuxta eam pugnat invitus non exit */
 interior b32
 _exitum_curare (
-           HarenaDescensus* d,
-            constans Pugna* pugna,
-    constans PugnaVoluntas* voluntates)
+    HarenaDescensus* d,
+     constans Pugna* pugna)
 {
-    b32 premit = FALSUM;
+    b32 petitur = d->exitus_petitur;
     f32 x;
     f32 z;
     i32 k;
 
-    d->ad_exitum = FALSUM;
-    si (   !d->exitus_licet || d->hypogeum.solum.profunditas != I
-        || d->hypogeum.transitus > ZEPHYRUM
+    d->ad_exitum       = FALSUM;
+    d->exitus_petitur  = FALSUM;
+    si (   !d->exitus_licet || d->hypogeum.transitus > ZEPHYRUM
         || pugna->exitus != PUGNA_PUGNATUR)
     {
-        d->exitus = ZEPHYRUM;
         redde FALSUM;
     }
     harena_hypogeum_medium(&d->hypogeum, d->hypogeum.solum.scala, &x,
@@ -387,22 +384,18 @@ _exitum_curare (
                           f32  d_x    = x - a->x;
                           f32  d_z    = z - a->z;
                           f32  longe  = d_x * d_x + d_z * d_z;
-                          f32  versus = d_x * voluntates[k].x
-                              + d_z * voluntates[k].z;
+                          f32  versus = d_x * a->ante_x
+                              + d_z * a->ante_z;
 
-        si (   a->actus == PUGNA_IACET || longe
-            > MONITI_PROPE * MONITI_PROPE)
-        {
-            perge;
-        }
-        d->ad_exitum = VERUM;
         /* versus > cos * distantia, radice omissa */
-        premit = premit || (longe < EXITUS_PROPE * EXITUS_PROPE
-            && versus > 0.0f && versus * versus > EXITUS_VERSUS
-            * EXITUS_VERSUS * longe);
+        si (   a->actus != PUGNA_IACET
+            && longe < EXITUS_PROPE * EXITUS_PROPE && versus > 0.0f
+            && versus * versus > EXITUS_VERSUS * EXITUS_VERSUS * longe)
+        {
+            d->ad_exitum = VERUM;
+        }
     }
-    d->exitus = premit ? d->exitus + I : ZEPHYRUM;
-    redde d->exitus >= HARENA_DESCENSUS_EXITUS;
+    redde petitur && d->ad_exitum;
 }
 
 interior HarenaDescensusEventus
@@ -468,7 +461,7 @@ _hypogeum_agere (
         _locum_novum(d);
         redde HARENA_DESCENSUS_LOCUS_NOVUS;
     }
-    si (_exitum_curare(d, pugna, voluntates))
+    si (_exitum_curare(d, pugna))
     {
         redde HARENA_DESCENSUS_FORAS;
     }

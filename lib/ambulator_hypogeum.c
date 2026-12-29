@@ -15,11 +15,13 @@
 #include "ligamina.h"
 #include "personae_ludi.h"
 #include "pugna_constitutio.h"
+#include <stdlib.h>
 #include <string.h>
 
 #define GRADUS_PER_SECUNDAM  LX
 #define GRADUS_PER_QUADRUM   V
 /* ut in harena: sola latiora quam conclave */
+#define BACULUS_MOTUS        16000
 #define PROSPECTUS           1.2f
 
 structura AmbulatorHypogeum {
@@ -46,6 +48,11 @@ structura AmbulatorHypogeum {
                  f32  recessus;
                  b32  pausa;
                  b32  automaton;
+                 b32  per_moderamen;  /* manus ultima: monita */
+                 b32  exitus_petitur; /* ad gradum proximum */
+                 b32  bulla_infera;   /* A in notitia ultima */
+                 b32  bulla_exitus;   /* A tenta exitum petivit: donec
+                                       * solvitur non salit */
                  b32  servatum;       /* peculium prioris descensus */
 };
 
@@ -154,6 +161,9 @@ ambulator_hypogeum_intrare (
         : ZEPHYRUM;
     h->persona[I]  = h->persona[ZEPHYRUM];
     h->pausa       = FALSUM;
+    h->exitus_petitur  = FALSUM;
+    h->bulla_infera    = VERUM;      /* foris fortasse tenta */
+    h->bulla_exitus    = FALSUM;
     h->recessus    = 0.0f;
     ligamina_liberare(&h->ligamina);
     gradus_aequi_initiare(&h->aequi, GRADUS_PER_SECUNDAM,
@@ -170,6 +180,16 @@ ambulator_hypogeum_clavis (
     {
         h->pausa = VERUM;
     }
+    si (e->genus == EVENTUS_CLAVIS_DEPRESSUS)
+    {
+        h->per_moderamen = FALSUM;
+        si (   !h->pausa && h->descensus.ad_exitum
+            && (e->datum.clavis.runa == 'e'
+            || e->datum.clavis.runa == 'E'))
+        {
+            h->exitus_petitur = VERUM;
+        }
+    }
     (vacuum)ligamina_eventum_accipere(&h->ligamina, e);
 }
 
@@ -178,7 +198,31 @@ ambulator_hypogeum_notitia (
              AmbulatorHypogeum* h,
      constans ModeramenNotitia* notitia)
 {
-    ligamina_notitiam_accipere(&h->ligamina, notitia);
+    ModeramenNotitia n      = *notitia;
+                 i32 signum = (i32)I << MODERAMEN_BULLA_INFERA;
+
+    si (n.genus == MODERAMEN_NOTITIA_MUTATA)
+    {
+        b32 tenta = (n.lectio.bullae & signum) != ZEPHYRUM;
+
+        h->per_moderamen = h->per_moderamen
+            || n.lectio.bullae != ZEPHYRUM
+            || abs(n.lectio.sinister_x) > BACULUS_MOTUS
+            || abs(n.lectio.sinister_y) > BACULUS_MOTUS;
+        si (tenta && !h->bulla_infera && !h->pausa
+            && h->descensus.ad_exitum)
+        {
+            h->exitus_petitur  = VERUM;
+            h->bulla_exitus    = VERUM;
+        }
+        h->bulla_infera  = tenta;
+        h->bulla_exitus  = h->bulla_exitus && tenta;
+        si (h->bulla_exitus)
+        {
+            n.lectio.bullae ^= signum;
+        }
+    }
+    ligamina_notitiam_accipere(&h->ligamina, &n);
 }
 
 vacuum
@@ -269,6 +313,8 @@ _gradi (
     d->iactus.voluntates[ZEPHYRUM]  = _iactus_voluntas(h);
     h->pugna.athletae[ZEPHYRUM].portata
         = h->visus.portata[h->persona[ZEPHYRUM]];
+    d->exitus_petitur  = h->exitus_petitur;
+    h->exitus_petitur  = FALSUM;
     h->prior  = h->pugna;
     eventus   = harena_descensus_gradi(d, &h->pugna, &mores, voluntates,
         a_latere ? harena_saltus_dimidium(d->saltus, ratio) : 0.0f);
@@ -389,10 +435,12 @@ _scribere (
         harena_scriptura_linea(s, LXXXVI, VERUM, albus,
             "Gamepad: Start goes on, View climbs out");
     }
-    alioquin si (d->ad_exitum && h->pugna.passus >= CDXX)
+    alioquin si (d->ad_exitum)
     {
         harena_scriptura_linea(s, CXXXIX, VERUM, aurum,
-            "Keep walking up the stairs to go back outside");
+            h->per_moderamen
+            ? "Press A to leave the dungeon"
+            : "Press E to leave the dungeon");
     }
     alioquin si (   h->pugna.passus < CDXX
                  && !harena_descensus_extra_hypogeum(d)

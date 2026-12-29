@@ -71,4 +71,13 @@ ambulator_antra_propinquum (
                         f32  y,
                         f32  z);
 
+/* os per cuius portam persona iam transit (inter postes, ad tenebras),
+ * aut NIHIL */
+constans Antrum*
+ambulator_antra_transitum (
+    constans AmbulatorAntra* a,
+                        f32  x,
+                        f32  y,
+                        f32  z);
+
 #endif /* AMBULATOR_ANTRA_H */

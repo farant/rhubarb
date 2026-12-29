@@ -133,12 +133,12 @@ _sectio_exitus (
              Ludus* l = _ludum_parare(II);
     HarenaViaticum  v;
                i32  k;
-               i32  foras = ZEPHYRUM;
 
     (vacuum)c;
     /* sine licentia scala muta est */
     per (k = ZEPHYRUM; k < CC; k++)
     {
+        l->d.exitus_petitur = VERUM;
         CREDO_AEQUALIS_I32((i32)_gradus(l, _versus(0.0f, -1.0f)),
             (i32)HARENA_DESCENSUS_PERGIT);
     }
@@ -146,29 +146,31 @@ _sectio_exitus (
 
     l                  = _ludum_parare(II);
     l->d.exitus_licet  = VERUM;
-    /* iuxta stare non sufficit */
+    /* qui advenit nec monetur nec exit */
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        l->d.exitus_petitur = VERUM;
+        CREDO_AEQUALIS_I32((i32)_gradus(l, _versus(0.0f, 0.0f)),
+            (i32)HARENA_DESCENSUS_PERGIT);
+        CREDO_FALSUM(l->d.ad_exitum);
+    }
+    /* scalam premere solum monet; petitio vetus non manet */
     per (k = ZEPHYRUM; k < CC; k++)
     {
-        CREDO_AEQUALIS_I32((i32)_gradus(l, _versus(0.0f, 0.0f)),
+        CREDO_AEQUALIS_I32((i32)_gradus(l, _versus(0.0f, -1.0f)),
             (i32)HARENA_DESCENSUS_PERGIT);
     }
     CREDO_VERUM(l->d.ad_exitum);
-    CREDO_AEQUALIS_I32(l->d.exitus, ZEPHYRUM);
-    l->p.athletae[ZEPHYRUM].vita = III;
-    per (k = I; k < CC && foras == ZEPHYRUM; k++)
-    {
-        si (_gradus(l, _versus(0.0f, -1.0f)) == HARENA_DESCENSUS_FORAS)
-        {
-            foras = k;
-        }
-    }
-    CREDO_MAIOR_AUT_AEQUALIS_I32(foras, HARENA_DESCENSUS_EXITUS);
-    CREDO_MINOR_I32(foras, C);
+    CREDO_FALSUM(l->d.exitus_petitur);
+    l->p.athletae[ZEPHYRUM].vita  = III;
+    l->d.exitus_petitur           = VERUM;
+    CREDO_AEQUALIS_I32((i32)_gradus(l, _versus(0.0f, 0.0f)),
+        (i32)HARENA_DESCENSUS_FORAS);
     /* vita sua foras fertur */
     harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
     CREDO_AEQUALIS_S32(v.vita[ZEPHYRUM], (s32)III);
 
-    /* solum secundum: scala sursum non ducit */
+    /* solum quartum: idem */
     l                  = _ludum_parare(II);
     l->d.exitus_licet  = VERUM;
     harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
@@ -177,9 +179,12 @@ _sectio_exitus (
         &v));
     per (k = ZEPHYRUM; k < CC; k++)
     {
-        CREDO_INAEQUALITAS_I32((i32)_gradus(l, _versus(0.0f, -1.0f)),
-            (i32)HARENA_DESCENSUS_FORAS);
+        (vacuum)_gradus(l, _versus(0.0f, -1.0f));
     }
+    CREDO_VERUM(l->d.ad_exitum);
+    l->d.exitus_petitur = VERUM;
+    CREDO_AEQUALIS_I32((i32)_gradus(l, _versus(0.0f, 0.0f)),
+        (i32)HARENA_DESCENSUS_FORAS);
 }
 
 interior vacuum
