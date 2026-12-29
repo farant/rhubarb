@@ -204,7 +204,6 @@ _sectio_status (
         * l->mores_visoris.distantia, 0.001f);
     CREDO_F32_PROXIMUS (l->lusor.mores.oculi_umerus,
         l->mores_visoris.umerus, 0.001f);
-    CREDO_FALSUM (l->lusor.corpus.spectat);
 
     CREDO_GRADUS("adductum: propior, campus artior, corpus spectat");
     l->v.adducit = VERUM;
@@ -344,7 +343,7 @@ _sectio_iactus (
         CREDO_VERUM (l->a.pugna.creaturae[k].visus > 16.0f);
         l->v.tenet = FALSUM;
         _quadra(l, CC);
-        CREDO_FALSUM (l->lusor.corpus.spectat);
+        CREDO_VERUM (!(l->v.vultus > 0.0f));
         CREDO_VERUM (l->v.manus.glandes == l->iactuum.manus.copia);
     }
 }
@@ -393,8 +392,68 @@ _sectio_latus (
     CREDO_F32_PROXIMUS (l->lusor.corpus.facies, 0.0f, 0.01f);
 }
 
+interior vacuum
+_sectio_cursus (
+    CredoContextus* c)
+{
+    /* dextrorsum, sursum: oculus versus -z spectat */
+    hic_manens constans f32 VIAE[IV][II] = {
+        { 0.0f, 1.0f }, { 0.0f, -1.0f }, { 1.0f, 0.0f }, { -1.0f, 0.0f }
+    };
+    i32 k;
+
+    CREDO_GRADUS("baculus quietus paulum errat: non currit");
+    CREDO_FALSUM (ambulator_visor_currit(0, 0));
+    CREDO_FALSUM (ambulator_visor_currit(-900, 1200));
+    CREDO_FALSUM (ambulator_visor_currit(4096, 0));
+    CREDO_VERUM (ambulator_visor_currit(0, -20000));
+    CREDO_VERUM (ambulator_visor_currit(-32768, 32767));
+    CREDO_VERUM (ambulator_visor_currit(-32768, -32768));
+
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        Ludus* l = _incipere(c);
+          f32  x;
+          f32  z;
+
+        l->lusor.oculus_liber  = VERUM;
+        l->lusor.oculi_gyrus   = 0.0f;
+        l->lusor.cursus_manus  = VERUM;
+        ambulator_visor_commutare(&l->v);
+
+        CREDO_GRADUS("telo prompto sine baculo stat, currere iussum");
+        x = l->lusor.corpus.x;
+        z = l->lusor.corpus.z;
+        _quadra(l, LX);
+        CREDO_F32_PROXIMUS (l->lusor.corpus.x, x, 0.001f);
+        CREDO_F32_PROXIMUS (l->lusor.corpus.z, z, 0.001f);
+
+        CREDO_GRADUS("quo baculus iubet recta currit, retro quoque");
+        l->lusor.manus_dextrorsum  = VIAE[k][ZEPHYRUM];
+        l->lusor.manus_sursum      = VIAE[k][I];
+        _quadra(l, LX);
+        CREDO_F32_PROXIMUS (l->lusor.corpus.celeritas,
+            MUNDUS_CELERITAS_CURSUS, 0.01f);
+        CREDO_VERUM ((l->lusor.corpus.x - x) * VIAE[k][ZEPHYRUM]
+            - (l->lusor.corpus.z - z) * VIAE[k][I] > 6.0f);
+        CREDO_F32_PROXIMUS ((l->lusor.corpus.x - x) * VIAE[k][I]
+            + (l->lusor.corpus.z - z) * VIAE[k][ZEPHYRUM], 0.0f, 0.05f);
+
+        CREDO_GRADUS("baculo dimisso statim sistit");
+        l->lusor.manus_dextrorsum  = 0.0f;
+        l->lusor.manus_sursum      = 0.0f;
+        _quadra(l, II);
+        x = l->lusor.corpus.x;
+        z = l->lusor.corpus.z;
+        _quadra(l, XXX);
+        CREDO_F32_PROXIMUS (l->lusor.corpus.x, x, 0.001f);
+        CREDO_F32_PROXIMUS (l->lusor.corpus.z, z, 0.001f);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "statum", _sectio_status, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "cursum", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "metam", _sectio_meta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iactum", _sectio_iactus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "telum", _sectio_telum, NIHIL, NIHIL, NIHIL, NIHIL },

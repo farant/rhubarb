@@ -1320,8 +1320,6 @@ _bullas_teli (
         | BITUM(UMERUS_DEXTER) | BITUM(CRUX_DEORSUM)
         | BITUM(CRUX_SINISTRA) | BITUM(CRUX_DEXTRA));
     i32 fructus = bullae ^ aliae;
-    f32 x       = lectio->sinister_x;
-    f32 y       = lectio->sinister_y;
 
     si (pressae & BITUM(SUPERA))
     {
@@ -1347,7 +1345,8 @@ _bullas_teli (
             != ZEPHYRUM;
         fructus ^= fructus & BITUM(TRAHENS_DEXTER);
         si (   !cursus->iactus_bulla && !cursus->adductus_bulla
-            && x * x + y * y > 0.5f)
+            && ambulator_visor_currit(lectio->sinister_x,
+                lectio->sinister_y))
         {
             fructus |= BITUM(TRAHENS_DEXTER);
         }

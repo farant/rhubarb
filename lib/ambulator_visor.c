@@ -19,6 +19,7 @@
 #define NOTITIA         6.0f      /* creatura icta tanto longius videt */
 #define PRAEVISIO       CC        /* gradus viae */
 #define UMBRAE_SPATIUM  1.2f      /* ante personam nihil petitur */
+#define BACULUS_CURRIT  8192.0f   /* pars quarta; ultra zonam mortuam */
 #define VIAE_FINIS      1.5f      /* ante metam iter iam non quaeritur */
 #define VIAE_LAXUM      0.1f
 
@@ -405,6 +406,8 @@ ambulator_visor_curare (
 {
     MundusCorpus* c = &lusor->corpus;
              b32  movetur;
+             f32  via_x = 0.0f;
+             f32  via_z = 0.0f;
 
     v->agitur = v->promptum && licet && lusor->positum
         && lusor->mundus.solum != NIHIL
@@ -424,9 +427,14 @@ ambulator_visor_curare (
         redde movetur || ambulator_visor_vivit(v);
     }
     _metam_quaerere(v, mores, lusor, pugna);
+    /* telo prompto semper: corpus quo baculus iubet statim it, retro
+     * quoque, et sine intento stat, etiam currere iussum */
+    c->spectat     = VERUM;
+    c->spectandum  = !lusor->statur
+        && mundus_lusor_intentum(lusor, &via_x, &via_z)
+        ? (f32)atan2((f64)via_x, (f64)via_z) * 180.0f / PI : c->facies;
     si (v->meta.valet && (v->adducit || v->tenet || v->vultus > 0.0f))
     {
-        c->spectat     = VERUM;
         c->spectandum  = (f32)atan2((f64)(v->meta.x - c->x),
             (f64)(v->meta.z - c->z)) * 180.0f / PI;
     }
@@ -626,6 +634,17 @@ ambulator_visor_gradui (
         &v->iactus.missilia, pugna, q->pugnae, dt);
     v->iactus.passus = pugna->passus;
     v->iactus.agitur = VERUM;
+}
+
+b32
+ambulator_visor_currit (
+    s32 dextrorsum,
+    s32 sursum)
+{
+    f32 x = (f32)dextrorsum;
+    f32 y = (f32)sursum;
+
+    redde x * x + y * y > BACULUS_CURRIT * BACULUS_CURRIT;
 }
 
 b32
