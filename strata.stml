@@ -123,6 +123,8 @@
     <familia titulus="merces" utitur="pugna pedisequi"
              descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
              moduli="peculium praeda asseclae"/>
+    <familia titulus="possessiones" utitur="merces artes" moduli="possessiones"
+             descriptio="quidquid lusor in omni parte ludi secum fert, et plagula eius"/>
     <familia titulus="iactus" moduli="iactus"
              descriptio="quid iactus faciat et quomodo modi eum mutent: numeri et regulae solae"/>
     <familia titulus="artes" utitur="iactus" moduli="artes artes_tabella"

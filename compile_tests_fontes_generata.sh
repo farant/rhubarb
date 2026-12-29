@@ -524,6 +524,7 @@ declare -a SOURCE_FILES=(
     "lib/polyhedrum.c"
     "lib/polynomium.c"
     "lib/portae.c"
+    "lib/possessiones.c"
     "lib/praeconium.c"
     "lib/praeconium_cantus.c"
     "lib/praeda.c"
