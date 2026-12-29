@@ -74,30 +74,16 @@ ambulator_visor_constitutio_instituere (
         causa);
 }
 
-interior TelumMores
-_mores_manus (
-    constans HarenaIactusMores* iactuum)
-{
-    TelumMores m = telum_mores_ordinarii();
-
-    m.copia     = iactuum->copia;
-    m.refectio  = iactuum->refectio;
-    m.mora      = iactuum->mora;
-    redde m;
-}
-
 vacuum
 ambulator_visor_incipere (
               AmbulatorVisor* v,
   constans HarenaIactusMores* iactuum)
 {
-    TelumMores m = _mores_manus(iactuum);
-
     memset(v, ZEPHYRUM, magnitudo(*v));
     v->meta.creatura = PUGNA_NEMO;
     v->manus.telum   = TELUM_GLANS;
-    telum_manum_implere(&v->manus, &m);
-    v->forma = telum_forma(TELUM_GLANS, ZEPHYRUM);
+    telum_manum_implere(&v->manus, &iactuum->manus);
+    v->forma = iactuum->forma;
     ambulator_visor_purgare(v);
 }
 
@@ -493,6 +479,30 @@ _tactas_monere (
     }
 }
 
+/* quod pictor de lusore legit: arcus in manu */
+interior vacuum
+_manum_ostendere (
+     AmbulatorVisor* v,
+     constans Pugna* pugna)
+{
+    constans PugnaAthleta* a = &pugna->athletae[ZEPHYRUM];
+        HarenaIactusLusor* l = &v->iactus.lusores[ZEPHYRUM];
+
+    memcpy(l->locus[ZEPHYRUM], l->locus[I], magnitudo(l->locus[I]));
+    l->locus[I][ZEPHYRUM]  = a->x;
+    l->locus[I][I]         = a->y;
+    l->locus[I][II]        = a->z;
+    si (!l->gerit)
+    {
+        memcpy(l->locus[ZEPHYRUM], l->locus[I], magnitudo(l->locus[I]));
+    }
+    l->manus      = v->manus;
+    l->gerit      = v->agitur;
+    l->stat       = FALSUM;            /* copia in schirmo est */
+    l->spectat_x  = a->ante_x;
+    l->spectat_z  = a->ante_z;
+}
+
 /* anulus ubi glans in solo cadet; in creatura signum satis est */
 interior vacuum
 _praevidere (
@@ -547,31 +557,42 @@ ambulator_visor_gradui (
                                f32  dt)
 {
     HarenaElementaMores elementorum;
-             TelumMores manus = _mores_manus(q->iactuum);
             IactusForma emissa;
                     i32 k;
 
-    v->forma = telum_forma(v->manus.telum, q->modi[v->manus.telum]);
+    si (v->manus.telum == TELUM_ARCUS)
+    {
+        arcus_componere(&q->iactuum->sagitta, q->modi[TELUM_ARCUS],
+            &v->forma);
+    }
+    alioquin
+    {
+        iactus_componere(&q->iactuum->forma, q->modi[TELUM_GLANS],
+            &v->forma);
+    }
     v->forma.campi[IACTUS_PORTATA]    *= q->mores->portata;
     v->forma.campi[IACTUS_CELERITAS]  *= q->mores->celeritas;
     v->iactus.formae[ZEPHYRUM]  = v->forma;
-    v->iactus.copia             = q->iactuum->copia;
+    v->iactus.copia             = q->iactuum->manus.copia;
     missilia_eventus_vacare(&v->iactus.missilia);
-    si (   telum_manum_gradi(&v->manus, &manus, &v->forma,
+    v->iactus.lusores[ZEPHYRUM].otium += dt;
+    si (   telum_manum_gradi(&v->manus, &q->iactuum->manus, &v->forma,
                v->agitur && v->meta.valet && v->tenet, dt, &emissa)
         && v->agitur && v->meta.valet)
     {
         _iacere(v, pugna, &emissa);
         v->vultus = VULTUS;
+        v->iactus.lusores[ZEPHYRUM].otium = 0.0f;
     }
     missilia_gradi(&v->iactus.missilia, pugna, q->pugnae, dt);
     _tactas_monere(v, pugna);
+    _manum_ostendere(v, pugna);
     _praevidere(v, pugna);
     per (k = ZEPHYRUM; k < v->iactus.missilia.eventuum; k++)
     {
         si (   v->iactus.missilia.eventus[k].genus
                 == MISSILIA_EVENTUS_RECIPITUR
-            && v->manus.glandes < manus.copia)
+            && v->manus.glandes < q->iactuum->manus.copia)
         {
             v->manus.glandes++;
         }
