@@ -1355,6 +1355,8 @@ _telum_aliud (
     ambulator_pingendum_ponere(&cursus->ambulator);
 }
 
+#define BITUM(b)  ((i32)I << MODERAMEN_BULLA_##b)
+
 /* BULLAE SUB CAELO, quas ambulator aliter legit (@pressae: modo
  * depressae). Y telum promit et condit, LB et RB telum mutant; crux
  * deorsum tormentum est (Y ambulatori), crux sinistra et dextra
@@ -1367,7 +1369,6 @@ _bullas_teli (
                         i32  bullae,
                         i32  pressae)
 {
-#define BITUM(b)  ((i32)I << MODERAMEN_BULLA_##b)
     i32 aliae = bullae & (BITUM(SUPERA) | BITUM(UMERUS_SINISTER)
         | BITUM(UMERUS_DEXTER) | BITUM(CRUX_DEORSUM)
         | BITUM(CRUX_SINISTRA) | BITUM(CRUX_DEXTRA));
@@ -1405,7 +1406,6 @@ _bullas_teli (
         }
     }
     redde fructus;
-#undef BITUM
 }
 
 /* Q telum promit et condit, C iacit (conditum promit), Z adducit,
@@ -2784,7 +2784,7 @@ _pugnae_gradum_ornare (
 
 /* in gradu pugnae ipso: quod lusor iacit */
 interior vacuum
-_visorem_gradui (
+_telum_gradui (
                  vacuum* contextus,
                   Pugna* pugna,
     constans PugnaMores* mores)
@@ -2952,7 +2952,7 @@ _pugnam_parare (
         &cursus->constitutio.iactuum);
     ambulator_pugna_incipere(&cursus->pugna, &cursus->constitutio.pugna,
         (i64)optiones->terrenum);
-    cursus->pugna.missilia     = _visorem_gradui;
+    cursus->pugna.missilia     = _telum_gradui;
     cursus->pugna.post_gradum  = _pugnae_gradum_ornare;
     cursus->pugna.contextus    = cursus;
     _gigantem_parare(cursus);

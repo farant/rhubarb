@@ -14,15 +14,16 @@
 #define QUADRUM         (1.0f / 60.0f)
 
 nomen structura {
-             AmbulatorPugna a;
-             AmbulatorVisor v;
-        AmbulatorVisorMores mores_visoris;
-          HarenaIactusMores iactuum;
-                MundusLusor lusor;
-           MundusLusorMores mores_lusoris;    /* ordinarii */
-                 PugnaMores mores;
-     AmbulatorPugnaeQuadrum q;
-                        b32 licet;
+             AmbulatorPugna  a;
+             AmbulatorVisor  v;
+        AmbulatorVisorMores  mores_visoris;
+          HarenaIactusMores  iactuum;
+                MundusLusor  lusor;
+                MundusSolum* campus;
+           MundusLusorMores  mores_lusoris;    /* ordinarii */
+                 PugnaMores  mores;
+     AmbulatorPugnaeQuadrum  q;
+                        b32  licet;
 } Ludus;
 
 interior MundusSolum*
@@ -87,9 +88,10 @@ _incipere (
     l->mores_visoris  = ambulator_visor_mores_ordinarii();
     l->licet          = VERUM;
     mundus_lusor_initiare(&l->lusor, NIHIL);
-    l->mores_lusoris = l->lusor.mores;
-    l->lusor.forma.altitudo = 1.6f;    /* sine statua */
-    mundus_lusor_solum_ponere(&l->lusor, _campus(c->piscina));
+    l->mores_lusoris         = l->lusor.mores;
+    l->lusor.forma.altitudo  = 1.6f;    /* sine statua */
+    l->campus                = _campus(c->piscina);
+    mundus_lusor_solum_ponere(&l->lusor, l->campus);
     (vacuum)mundus_lusor_ponere(&l->lusor, 0.0f, 0.0f);
     ambulator_pugna_incipere(&l->a, &l->mores, VII);
     ambulator_visor_incipere(&l->v, &l->iactuum);
@@ -231,6 +233,29 @@ _sectio_status (
         0.0001f);
 }
 
+/* cellae proxime ante personam, quo oculus spectat (gyrus XLV) */
+interior vacuum
+_saxum_ponere (
+    Ludus* l,
+      f32  altitudo)
+{
+    MundusSolum* s = l->campus;
+            i32  k;
+
+    per (k = ZEPHYRUM; k < s->latitudo * s->altitudo; k++)
+    {
+        f32 x = s->origo_x + ((f32)(k % s->latitudo) + 0.5f)
+            / (f32)MUNDUS_CELLAE_PER_UNITATEM - l->lusor.corpus.x;
+        f32 z = s->origo_z + ((f32)(k / s->latitudo) + 0.5f)
+            / (f32)MUNDUS_CELLAE_PER_UNITATEM - l->lusor.corpus.z;
+
+        si (x > 0.1f && x < 1.0f && z < -0.1f && z > -1.0f)
+        {
+            s->altitudines[k] = altitudo;
+        }
+    }
+}
+
 interior vacuum
 _sectio_meta (
     CredoContextus* c)
@@ -262,9 +287,25 @@ _sectio_meta (
     _quadra(l, II);
     CREDO_VERUM (l->v.meta.creatura == PUGNA_NEMO);
 
+    CREDO_GRADUS("saxum ante manum iactum tegit, oculus super id videt");
+    l->lusor.oculi_gyrus -= 16.0f;
+    _saxum_ponere(l, 1.15f);
+    per (k = ZEPHYRUM; k < (i32)TELA; k++)
+    {
+        telum_mutare(&l->v.manus, (Telum)k);
+        _quadra(l, II);
+        CREDO_VERUM (l->v.meta.creatura != PUGNA_NEMO);
+        CREDO_FALSUM (l->v.meta.attingitur);
+    }
+    _saxum_ponere(l, 0.0f);
+    _quadra(l, II);
+    CREDO_VERUM (l->v.meta.attingitur);
+    telum_mutare(&l->v.manus, TELUM_GLANS);
+    l->lusor.oculi_gyrus += 16.0f;
+
     CREDO_GRADUS("sine adiutorio solum quod tangitur");
-    l->lusor.oculi_gyrus       -= 11.0f;
-    l->mores_visoris.adiutorium = 0.0f;
+    l->lusor.oculi_gyrus         -= 11.0f;
+    l->mores_visoris.adiutorium  = 0.0f;
     _quadra(l, II);
     CREDO_VERUM (l->v.meta.creatura == PUGNA_NEMO);
 }
@@ -313,7 +354,7 @@ _sectio_telum (
     CredoContextus* c)
 {
     Ludus* l = _incipere(c);
-    s32    glandes;
+      s32  glandes;
 
     CREDO_GRADUS("telum mutatum arcum tensum remittit, nihil volat");
     telum_mutare(&l->v.manus, TELUM_ARCUS);
@@ -322,8 +363,8 @@ _sectio_telum (
     l->v.tenet = VERUM;
     _quadra(l, X);
     CREDO_VERUM (l->v.manus.tensio > 0.0f);
-    glandes = l->v.manus.glandes;
-    l->v.tenet = FALSUM;
+    glandes     = l->v.manus.glandes;
+    l->v.tenet  = FALSUM;
     telum_mutare(&l->v.manus, TELUM_GLANS);
     CREDO_VERUM (l->v.manus.tensio == 0.0f);
     _quadra(l, XXX);
@@ -344,7 +385,7 @@ _sectio_latus (
     l->lusor.corpus.intendit    = VERUM;
     l->lusor.corpus.intentum_x  = 1.0f;
     l->lusor.corpus.intentum_z  = 0.0f;
-    x = l->lusor.corpus.x;
+    x                           = l->lusor.corpus.x;
     mundus_gradi(&l->lusor.mundus, 0.05f);
     mundus_gradi(&l->lusor.mundus, 0.05f);
     CREDO_VERUM (l->lusor.corpus.x > x + 0.1f);

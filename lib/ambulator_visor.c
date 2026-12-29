@@ -19,6 +19,8 @@
 #define NOTITIA         6.0f      /* creatura icta tanto longius videt */
 #define PRAEVISIO       CC        /* gradus viae */
 #define UMBRAE_SPATIUM  1.2f      /* ante personam nihil petitur */
+#define VIAE_FINIS      1.5f      /* ante metam iter iam non quaeritur */
+#define VIAE_LAXUM      0.1f
 
 #define MOS(c)  offsetof(AmbulatorVisorMores, c)
 
@@ -80,8 +82,8 @@ ambulator_visor_incipere (
   constans HarenaIactusMores* iactuum)
 {
     memset(v, ZEPHYRUM, magnitudo(*v));
-    v->meta.creatura = PUGNA_NEMO;
-    v->manus.telum   = TELUM_GLANS;
+    v->meta.creatura  = PUGNA_NEMO;
+    v->manus.telum    = TELUM_GLANS;
     telum_manum_implere(&v->manus, &iactuum->manus);
     v->forma = iactuum->forma;
     ambulator_visor_purgare(v);
@@ -132,8 +134,8 @@ ambulator_visor_mores_oculi (
                 MundusLusorMores* lusoris)
 {
     f32 via       = _lenis(v->via);
-    f32 adductio  = _lenis(v->adductio) * via;
-    f32 versio    = _inter(1.0f, mores->versio, adductio);
+    f32 adductus  = _lenis(v->adductus) * via;
+    f32 versio    = _inter(1.0f, mores->versio, adductus);
 
     si (!(via > 0.0f))
     {
@@ -144,9 +146,9 @@ ambulator_visor_mores_oculi (
         versio *= mores->haesio;
     }
     lusoris->oculi_distantia *= _inter(_inter(1.0f, mores->distantia,
-        via), mores->adducta, adductio);
-    lusoris->oculi_umerus     = mores->umerus * via;
-    lusoris->oculi_campus    *= _inter(1.0f, mores->campus, adductio);
+        via), mores->adducta, adductus);
+    lusoris->oculi_umerus = mores->umerus * via;
+    lusoris->oculi_campus *= _inter(1.0f, mores->campus, adductus);
     lusoris->oculi_celeritas *= versio;
     lusoris->oculi_celeritas_inclinationis *= versio;
 }
@@ -276,6 +278,38 @@ _solum_petere (
     redde longitudo;
 }
 
+/* VIA A MANU, non ab oculo: saxum ante personam, super quod oculus
+ * videt, iactum tegit. Sagitta recta it, glans arcum quem
+ * missilia_iacere dat */
+interior b32
+_via_libera (
+    constans AmbulatorVisor* v,
+       constans MundusSolum* solum,
+      constans MundusCorpus* c,
+                        f32  l)
+{
+    f32 manus   = c->y + MISSILIA_MANUS;
+    f32 tempus  = l / v->forma.campi[IACTUS_CELERITAS];
+    f32 arcus  = v->manus.telum == TELUM_ARCUS ? 0.0f
+        : 0.5f * v->forma.campi[IACTUS_GRAVITAS] * tempus * tempus;
+    f32 s;
+
+    per (s = RADII_GRADUS; s < l - VIAE_FINIS; s += RADII_GRADUS)
+    {
+        f32 pars  = s / l;
+        f32 y     = 0.0f;
+
+        si (   mundus_solum_summum(solum, c->x + (v->meta.x - c->x)
+                   * pars, c->z + (v->meta.z - c->z) * pars, &y)
+            && y > manus + (v->meta.y - manus) * pars
+                + arcus * pars * (1.0f - pars) + VIAE_LAXUM)
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
 interior vacuum
 _metam_quaerere (
                   AmbulatorVisor* v,
@@ -303,8 +337,8 @@ _metam_quaerere (
     axis         = statua_oculi_axis(oculus.gyrus, oculus.inclinatio);
     p            = stereometria_vector(c->x - oculus.locus.x, c->y
         + MISSILIA_MANUS - oculus.locus.y, c->z - oculus.locus.z);
-    ad_personam  = stereometria_productum(p, axis);
-    ad_personam  = ad_personam > 0.0f ? ad_personam : 0.0f;
+    ad_personam = stereometria_productum(p, axis);
+    ad_personam = ad_personam > 0.0f ? ad_personam : 0.0f;
     ad_solum     = _solum_petere(lusor->mundus.solum, oculus.locus,
         axis, ad_personam, ad_personam + (portata > RADII_SUMMUM
         ? portata : RADII_SUMMUM));
@@ -312,7 +346,7 @@ _metam_quaerere (
     index = ambulator_visor_creatura(pugna, stereometria_addere(
         oculus.locus, stereometria_scalare(axis, ad_personam)), axis,
         mores->adiutorium, &ad_creaturam);
-    si (index != PUGNA_NEMO && ad_personam + ad_creaturam > ad_solum
+    si (   index != PUGNA_NEMO && ad_personam + ad_creaturam > ad_solum
         + 0.5f * pugna->creaturae[index].scala + 1.0f)
     {
         index = PUGNA_NEMO;      /* colle tegitur */
@@ -326,8 +360,8 @@ _metam_quaerere (
         p    = stereometria_addere(oculus.locus, stereometria_scalare(
             axis, ad_personam + ad_creaturam));
         /* in medio corpore, altitudine qua signum est */
-        v->meta.x  = m->x;
-        v->meta.z  = m->z;
+        v->meta.x = m->x;
+        v->meta.z = m->z;
         v->meta.y  = p.y < m->y + altum * 0.2f ? m->y + altum * 0.2f
             : (p.y > m->y + altum * 0.8f ? m->y + altum * 0.8f : p.y);
     }
@@ -335,14 +369,15 @@ _metam_quaerere (
     {
         p          = stereometria_addere(oculus.locus,
             stereometria_scalare(axis, ad_solum));
-        v->meta.x  = p.x;
-        v->meta.y  = p.y;
-        v->meta.z  = p.z;
+        v->meta.x = p.x;
+        v->meta.y = p.y;
+        v->meta.z = p.z;
     }
     l = (f32)sqrt((f64)((v->meta.x - c->x) * (v->meta.x - c->x)
         + (v->meta.z - c->z) * (v->meta.z - c->z)));
     v->meta.creatura    = index;
-    v->meta.attingitur  = l <= portata;
+    v->meta.attingitur  = l <= portata
+        && _via_libera(v, lusor->mundus.solum, c, l);
     v->meta.valet       = VERUM;
 }
 
@@ -355,7 +390,7 @@ _movere (
     f32 prior = *valor;
 
     *valor += petitur ? gradus : -gradus;
-    *valor  = *valor < 0.0f ? 0.0f : (*valor > 1.0f ? 1.0f : *valor);
+    *valor = *valor < 0.0f ? 0.0f : (*valor > 1.0f ? 1.0f : *valor);
     redde *valor != prior;
 }
 
@@ -376,15 +411,15 @@ ambulator_visor_curare (
         && pugna->athletae[ZEPHYRUM].actus != PUGNA_IACET;
     movetur = _movere(&v->via, v->promptum,
         secundae / PROMENDI_MORA);
-    movetur = _movere(&v->adductio, v->agitur && v->adducit,
+    movetur = _movere(&v->adductus, v->agitur && v->adducit,
         secundae / ADDUCENDI_MORA) || movetur;
-    v->vultus = v->vultus > secundae ? v->vultus - secundae : 0.0f;
-    c->spectat = FALSUM;
+    v->vultus   = v->vultus > secundae ? v->vultus - secundae : 0.0f;
+    c->spectat  = FALSUM;
     si (!v->agitur)
     {
-        v->vultus          = 0.0f;
-        v->meta.valet      = FALSUM;
-        v->meta.creatura   = PUGNA_NEMO;
+        v->vultus         = 0.0f;
+        v->meta.valet     = FALSUM;
+        v->meta.creatura  = PUGNA_NEMO;
         telum_manum_laxare(&v->manus);
         redde movetur || ambulator_visor_vivit(v);
     }
@@ -405,14 +440,14 @@ _iacere (
       constans Pugna* pugna,
 constans IactusForma* emissa)
 {
-    constans PugnaAthleta* a     = &pugna->athletae[ZEPHYRUM];
-                      f32  manus = a->y + MISSILIA_MANUS;
-                      f32  ad_x  = v->meta.x - a->x;
-                      f32  ad_y  = v->meta.y - manus;
-                      f32  ad_z  = v->meta.z - a->z;
+    constans PugnaAthleta* a      = &pugna->athletae[ZEPHYRUM];
+                      f32  manus  = a->y + MISSILIA_MANUS;
+                      f32  ad_x   = v->meta.x - a->x;
+                      f32  ad_y   = v->meta.y - manus;
+                      f32  ad_z   = v->meta.z - a->z;
                       f32  l     = (f32)sqrt((f64)(ad_x * ad_x
                           + ad_z * ad_z));
-                      f32  portata = emissa->campi[IACTUS_PORTATA];
+                      f32 portata = emissa->campi[IACTUS_PORTATA];
 
     si (v->manus.telum == TELUM_ARCUS)
     {
@@ -561,8 +596,8 @@ ambulator_visor_gradui (
     }
     v->forma.campi[IACTUS_PORTATA]    *= q->mores->portata;
     v->forma.campi[IACTUS_CELERITAS]  *= q->mores->celeritas;
-    v->iactus.formae[ZEPHYRUM]  = v->forma;
-    v->iactus.copia             = q->iactuum->manus.copia;
+    v->iactus.formae[ZEPHYRUM]        = v->forma;
+    v->iactus.copia                   = q->iactuum->manus.copia;
     missilia_eventus_vacare(&v->iactus.missilia);
     v->iactus.lusores[ZEPHYRUM].otium += dt;
     si (   telum_manum_gradi(&v->manus, &q->iactuum->manus, &v->forma,
@@ -570,8 +605,8 @@ ambulator_visor_gradui (
         && v->agitur && v->meta.valet)
     {
         _iacere(v, pugna, &emissa);
-        v->vultus = VULTUS;
-        v->iactus.lusores[ZEPHYRUM].otium = 0.0f;
+        v->vultus                          = VULTUS;
+        v->iactus.lusores[ZEPHYRUM].otium  = 0.0f;
     }
     missilia_gradi(&v->iactus.missilia, pugna, q->pugnae, dt);
     _tactas_monere(v, pugna);

@@ -54,7 +54,7 @@ ambulator_visor_pictura_creare (
 interior vacuum
 _iactum_ornare (
     constans MissiliaEventus* e,
-      AmbulatorPugnaPictura* f)
+       AmbulatorPugnaPictura* f)
 {
     b32 magna = e->vis > MAGNA;
 
@@ -199,7 +199,7 @@ _capsam (
 }
 
 interior vacuum
-_limbatam (
+_capsam_limbo (
     Mandata* md,
         s32  x,
         s32  y,
@@ -274,7 +274,7 @@ _copiam_pingere (
 
         si (tensum > ZEPHYRUM)
         {
-            _limbatam(md, medium - XVIII, y, XXXVI, COPIAE_ALTUM,
+            _capsam_limbo(md, medium - XVIII, y, XXXVI, COPIAE_ALTUM,
                 COPIAE_VACUUM);
             _capsam(md, medium - XVIII, y, tensum, COPIAE_ALTUM,
                 v->manus.tensio >= 1.0f ? COPIAE_PLENUM : SIGNI_ALBUM);
@@ -287,7 +287,8 @@ _copiam_pingere (
             : (k == v->manus.glandes
             ? (s32)(v->manus.refectio * (f32)COPIAE_LATUM) : ZEPHYRUM);
 
-        _limbatam(md, x, y, COPIAE_LATUM, COPIAE_ALTUM, COPIAE_VACUUM);
+        _capsam_limbo(md, x, y, COPIAE_LATUM, COPIAE_ALTUM,
+            COPIAE_VACUUM);
         _capsam(md, x, y, plenum, COPIAE_ALTUM,
             plenum == COPIAE_LATUM ? COPIAE_PLENUM : SIGNI_FUSCUM);
         x += COPIAE_LATUM + COPIAE_SPATIUM;
@@ -303,8 +304,8 @@ ambulator_visor_signum_pingere (
                         s32  latitudo,
                         s32  altitudo)
 {
-    s32 medium_x  = x + latitudo / II;
-    s32 medium_y  = y + altitudo / II;
+    s32 medium_x = x + latitudo / II;
+    s32 medium_y = y + altitudo / II;
     s32 hiatus;
     i32 color;
 
@@ -323,14 +324,14 @@ ambulator_visor_signum_pingere (
         : (v->meta.creatura != PUGNA_NEMO ? SIGNI_RUBRUM : SIGNI_ALBUM);
     hiatus  = SIGNI_HIATUS + (s32)(v->vultus * (f32)SIGNI_PATENS * 2.0f)
         - (s32)(v->manus.tensio * 3.0f);
-    _limbatam(md, medium_x - I, medium_y - I, II, II, color);
-    _limbatam(md, medium_x - hiatus - SIGNI_LONGUM, medium_y - I,
+    _capsam_limbo(md, medium_x - I, medium_y - I, II, II, color);
+    _capsam_limbo(md, medium_x - hiatus - SIGNI_LONGUM, medium_y - I,
         SIGNI_LONGUM, SIGNI_CRASSUM, color);
-    _limbatam(md, medium_x + hiatus, medium_y - I, SIGNI_LONGUM,
+    _capsam_limbo(md, medium_x + hiatus, medium_y - I, SIGNI_LONGUM,
         SIGNI_CRASSUM, color);
-    _limbatam(md, medium_x - I, medium_y - hiatus - SIGNI_LONGUM,
+    _capsam_limbo(md, medium_x - I, medium_y - hiatus - SIGNI_LONGUM,
         SIGNI_CRASSUM, SIGNI_LONGUM, color);
-    _limbatam(md, medium_x - I, medium_y + hiatus, SIGNI_CRASSUM,
+    _capsam_limbo(md, medium_x - I, medium_y + hiatus, SIGNI_CRASSUM,
         SIGNI_LONGUM, color);
     _copiam_pingere(v, md, medium_x, medium_y + COPIAE_INFRA);
 }

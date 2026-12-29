@@ -58,7 +58,7 @@ nomen structura {
     f32 y;
     f32 z;
     i32 creatura;        /* PUGNA_NEMO: solum aut caelum */
-    b32 attingitur;      /* intra portatam teli */
+    b32 attingitur;      /* intra portatam, via libera */
 } AmbulatorVisorMeta;
 
 nomen structura {
@@ -67,7 +67,7 @@ nomen structura {
                 b32 adducit;     /* vocans scribit */
                 b32 agitur;      /* promptum, et persona potest */
                 f32 via;         /* 0 .. 1: oculus super umerum */
-                f32 adductio;    /* 0 .. 1 */
+                f32 adductus;    /* 0 .. 1 */
                 f32 vultus;      /* secundae: iactum spectat */
          TelumManus manus;
         IactusForma forma;       /* sub caelo, cum modis */
