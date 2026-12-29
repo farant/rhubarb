@@ -91,3 +91,13 @@ What is tied to ONE tree today:
   word "Player" there if it does not fit.
 - `ICONES` in `lib/artes_tabella.c` holds the icons, 11 x 11 characters each.
 - The notebook flags (`inventa`) have 18 of 32 bits free.
+
+## 2026-12-29: old presses emptied the tree
+
+Fran saw the tree empty after entering a dungeon. `ligamina_ictum` keeps a
+press until somebody reads it, and in the walker's caves nobody reads F / Y
+(nor LB / RB). The next `harena_arborem_curare` read it as "give everything
+back", and the empty tree was saved on closing. The points were kept.
+`harena_arborem_aperire` now takes the player's `Ligamina` and empties every
+press first, so no caller can forget it. The same trap waits for any new
+screen that reads actions the game below does not.
