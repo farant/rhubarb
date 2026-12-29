@@ -98,7 +98,7 @@
     <familia titulus="tormentum" utitur="mundus"
              descriptio="persona se in metam procul iacit"
              moduli="tormentum tormentum_lusor tormentum_lusor_constitutio"/>
-    <familia titulus="unda" utitur="mundus particulae"
+    <familia titulus="unda" utitur="mundus"
              descriptio="persona in unda terrae vehitur"
              moduli="unda_lusor unda_lusor_constitutio unda_pictura unda_positura
                       unda_scintillae"/>
