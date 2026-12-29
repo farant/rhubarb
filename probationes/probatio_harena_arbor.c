@@ -136,12 +136,15 @@ _sectio_moderamen (
     CREDO_FALSUM(ligamina_ictum(&l, HARENA_ACTIO_PERSONA));
     CREDO_FALSUM(ligamina_ictum(&l, HARENA_ACTIO_PERSONA_PRIOR));
 
-    CREDO_GRADUS("Y servat, paginam non vertit");
+    CREDO_GRADUS("Y in servatis statim servat, paginam non vertit");
     harena_arborem_aperire(&a, &l, ZEPHYRUM);
+    a.tabella.pagina = ARTES_PAGINA_SERVATAE;
     _bullam(&l, MODERAMEN_BULLA_SUPERA, VERUM);
     CREDO_VERUM(harena_arborem_curare(&a, &l, &artes));
     _bullam(&l, MODERAMEN_BULLA_SUPERA, FALSUM);
-    CREDO_AEQUALIS_I32((i32)a.tabella.pagina, (i32)ARTES_PAGINA_ARBOR);
+    CREDO_AEQUALIS_I32((i32)a.tabella.pagina,
+        (i32)ARTES_PAGINA_SERVATAE);
+    a.tabella.pagina = ARTES_PAGINA_ARBOR;
 
     CREDO_GRADUS("B cum solvitur claudit; fuga nulla restat");
     _bullam(&l, MODERAMEN_BULLA_DEXTRA, VERUM);
@@ -189,10 +192,85 @@ _sectio_ictus_veteres (
     CREDO_AEQUALIS_I32((i32)a.tabella.pagina, (i32)ARTES_PAGINA_ARBOR);
     CREDO_VERUM(a.patet);
 
-    CREDO_GRADUS("F in tabella aperta omnia reddit, ut ante");
+    CREDO_GRADUS("F tacta nihil reddit");
     _premere(&l, 'f');
+    CREDO_FALSUM(harena_arborem_curare(&a, &l, &artes));
+    CREDO_AEQUALIS_I32(artes.nodi[ZEPHYRUM], nodi);
+}
+
+/* artes omnes redduntur solum si Y hic pressa et diu tenta est */
+interior vacuum
+_sectio_reddere (
+    CredoContextus* c)
+{
+    HarenaArbor a;
+       Ligamina l;
+          Artes artes;
+            i32 nodi;
+            i32 k;
+            b32 mutatae = FALSUM;
+
+    (vacuum)c;
+    CREDO_VERUM(harena_ligamina_initiare(&l));
+    artes_incipere(&artes);
+    harena_arborem_aperire(&a, &l, ZEPHYRUM);
+    _premere(&l, 'j');
+    CREDO_VERUM(harena_arborem_curare(&a, &l, &artes));
+    nodi = artes.nodi[ZEPHYRUM];
+
+    CREDO_GRADUS("ante tabellam iam tenta non valet");
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, VERUM);
+    harena_arborem_aperire(&a, &l, ZEPHYRUM);
+    per (k = ZEPHYRUM; k < II * ARTES_REDDENDI_MORA; k++)
+    {
+        mutatae = harena_arborem_curare(&a, &l, &artes) || mutatae;
+    }
+    CREDO_FALSUM(mutatae);
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, FALSUM);
+    CREDO_FALSUM(harena_arborem_curare(&a, &l, &artes));
+
+    CREDO_GRADUS("ante moram soluta nihil reddit, iterum ab initio");
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, VERUM);
+    per (k = ZEPHYRUM; k < ARTES_REDDENDI_MORA; k++)
+    {
+        mutatae = harena_arborem_curare(&a, &l, &artes) || mutatae;
+    }
+    CREDO_FALSUM(mutatae);
+    CREDO_AEQUALIS_I32(a.tabella.reddenda, ARTES_REDDENDI_MORA);
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, FALSUM);
+    CREDO_FALSUM(harena_arborem_curare(&a, &l, &artes));
+    CREDO_AEQUALIS_I32(a.tabella.reddenda, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(artes.nodi[ZEPHYRUM], nodi);
+
+    CREDO_GRADUS("tota mora tenta semel omnia reddit");
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, VERUM);
+    per (k = ZEPHYRUM; k < ARTES_REDDENDI_MORA; k++)
+    {
+        CREDO_FALSUM(harena_arborem_curare(&a, &l, &artes));
+    }
     CREDO_VERUM(harena_arborem_curare(&a, &l, &artes));
     CREDO_AEQUALIS_I32(artes.nodi[ZEPHYRUM], ZEPHYRUM);
+    CREDO_FALSUM(harena_arborem_curare(&a, &l, &artes));
+    CREDO_AEQUALIS_I32(a.tabella.reddenda, ZEPHYRUM);
+}
+
+/* littera sex pixela lata est, tabella CCCXX: libri descriptio a
+ * CVI incipit */
+interior vacuum
+_sectio_lineae (
+    CredoContextus* c)
+{
+    i32 k;
+
+    (vacuum)c;
+    per (k = ZEPHYRUM; k < (i32)ARTES_CONCURSUUM; k++)
+    {
+        ArtesConcursus q = (ArtesConcursus)k;
+
+        CREDO_VERUM(strlen(artes_concursus_titulus(q)) < 16);
+        CREDO_VERUM(strlen(artes_concursus_descriptio(q)) <= 35);
+        CREDO_VERUM(strlen(artes_concursus_indicium(q)) <= 35);
+    }
 }
 
 /* baculus dexter pressus: idem ac T */
@@ -336,6 +414,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "moderamen", _sectio_moderamen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ictus veteres", _sectio_ictus_veteres, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "reddere", _sectio_reddere, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "lineae", _sectio_lineae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "victi", _sectio_victi, NIHIL, NIHIL, NIHIL, NIHIL },
     { "caelum", _sectio_caelum, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

@@ -101,3 +101,9 @@ back", and the empty tree was saved on closing. The points were kept.
 `harena_arborem_aperire` now takes the player's `Ligamina` and empties every
 press first, so no caller can forget it. The same trap waits for any new
 screen that reads actions the game below does not.
+
+Same day: giving everything back now needs F or Y pressed on the tree page
+and HELD for 45 steps (`ARTES_REDDENDI_MORA`); a label and a filling bar say
+so. The count lives in `ArtesTabella.reddenda` because the picture shows it,
+but `harena_arbor` counts, as it alone knows what is held. Notebook texts
+may have 35 characters at most (the test checks), they ran off the edge.
