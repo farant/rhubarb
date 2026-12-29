@@ -223,9 +223,9 @@ saltator_lusor_gradi (
                  f32 gravitas = 2.0f * mores->saltus_altitudo
                      / (tempus * tempus);
                  f32 prior;
-                 b32 transit  = FALSUM;
-                 b32 saluit   = FALSUM;
-                 b32 ascensus = FALSUM;
+                 b32 transit   = FALSUM;
+                 b32 saluit    = FALSUM;
+                 b32 ascensus  = FALSUM;
                  b32 pressus  = voluntas->saltus
                      && !lusor->saltus_prior;
 

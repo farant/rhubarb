@@ -62,7 +62,7 @@ _corpus (
       constans PugnaMores* mores,
     constans PugnaAthleta* a)
 {
-    SaltatorMores m = harena_saltus_mores_corporis();
+    SaltatorMores m       = harena_saltus_mores_corporis();
               f32 cursus  = 1.0f + a->cursus_auctus;
               f32 saltus  = 1.0f + a->saltus_auctus;
 
@@ -89,16 +89,16 @@ _athletam_scribere (
               PugnaAthleta* a = &p->athletae[k];
                        f32  g = s->gyrus[k];
 
-    a->x        = saltator_lusor_x(l);
-    a->y        = saltator_lusor_pes(l);
-    a->z        = 0.0f;
-    a->vx       = l->vx;
-    a->vy       = l->vy;
-    a->vz       = 0.0f;
-    a->in_solo  = l->in_solo;
-    a->solum    = a->y;
-    a->saltus_usi = l->saltus_usi;
-    a->ante_x   = g;
+    a->x           = saltator_lusor_x(l);
+    a->y           = saltator_lusor_pes(l);
+    a->z           = 0.0f;
+    a->vx          = l->vx;
+    a->vy          = l->vy;
+    a->vz          = 0.0f;
+    a->in_solo     = l->in_solo;
+    a->solum       = a->y;
+    a->saltus_usi  = l->saltus_usi;
+    a->ante_x      = g;
     /* per faciem ad spectantem versus vertitur */
     a->ante_z   = (f32)sqrt((f64)(1.0f - g * g));
 }
@@ -363,8 +363,8 @@ _lusorem_agere (
                  b32  steterat  = l->lusor.in_solo;
                  f32  lapsus    = -l->lusor.vy;
     SaltatorVoluntas  v;
-                 f32  gyri    = GYRI_CELERITAS * PUGNA_DT;
-                 b32  licet   = FALSUM;
+                 f32  gyri   = GYRI_CELERITAS * PUGNA_DT;
+                 b32  licet  = FALSUM;
                  i32  vexilla;
 
     memset(&v, ZEPHYRUM, magnitudo(v));
