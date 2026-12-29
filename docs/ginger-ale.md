@@ -365,7 +365,7 @@ so a game can keep it beside the purse and carry it from place to place.
 |---|---|---|
 | `artes` | Points to spend, seven branches of three skills, free respec, eight saved builds with names, a notebook of synergies, and all of it as one line of text. | `artes_incipere(&a)`, `artes_mutare(&a, player, IACTUS_FRIGIDA)`, then `iactus.modi[player] = a.nodi[player]` |
 | `artes_praemium` | Skill points for beating a boss, how many points there are at the start, and the message about them. The numbers are settings: `artes.puncta.initium`, `artes.puncta.gigas`. | `artes_praemium_dare(&p, &artes, &mores, ARTES_VICTUS_GIGAS)` |
-| `artes_tabella` | The screen for it: three pages drawn into a 320 x 180 pixel table, worked with four directions and three buttons. | `artes_tabella_agere(&t, &a, ARTES_ACTIO_ELIGERE)`, `artes_tabella_pingere(&t, &a, pixels, piscina)` |
+| `artes_tabella` | The screen for it: three pages drawn into a 320 x 180 pixel table, worked with four directions and a few buttons. | `artes_tabella_agere(&t, &a, ARTES_ACTIO_ELIGERE)`, `artes_tabella_pingere(&t, &a, pixels, piscina)` |
 
 ### `iactus`
 
