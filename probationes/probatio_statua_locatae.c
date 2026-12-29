@@ -272,7 +272,7 @@ _sectio_pictura (
     CREDO_GRADUS("sphaerae suppletae: extra visum omittitur, data"
         " manet");
     {
-        StatuaSphaera sua[I];
+              StatuaSphaera sua[I];
         StatuaPictrixNumeri n;
 
         sua[ZEPHYRUM].x       = 0.0f;

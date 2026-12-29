@@ -192,9 +192,9 @@ _verba_miscere (
 
     per (k = ZEPHYRUM; k < verborum; k++)
     {
-        a  = (a ^ v[k]) * 0x9E3779B1u;
-        a  = (a << XIII) | (a >> XIX);
-        b  = (b + v[k]) * 0x85EBCA77u;
+        a = (a ^ v[k]) * 0x9E3779B1u;
+        a = (a << XIII) | (a >> XIX);
+        b = (b + v[k]) * 0x85EBCA77u;
         b ^= b >> XV;
     }
     *friatio_a = a;
@@ -1625,11 +1625,11 @@ _visas_ordinare (
     StatuaPictrix* sp,
               i32  numerus)
 {
-     i32 summae[IV][CCLVI];
+     i32  summae[IV][CCLVI];
     Visa* a = sp->visae;
     Visa* b = sp->visae_alterae;
-     i32 k;
-     i32 j;
+     i32  k;
+     i32  j;
 
     si (numerus < LXIV)
     {
@@ -1666,9 +1666,9 @@ _visas_ordinare (
         {
             b[summae[j][(a[k].clavis >> (j * VIII)) & 0xFFu]++] = a[k];
         }
-        c  = a;
-        a  = b;
-        b  = c;
+        c = a;
+        a = b;
+        b = c;
     }
     sp->visae          = a;
     sp->visae_alterae  = b;
