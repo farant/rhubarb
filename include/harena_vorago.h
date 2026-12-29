@@ -63,6 +63,7 @@ nomen structura {
                Piscina* piscina;         /* soli huius */
                    s32  profunditas;
                    i64  semen;           /* soli huius */
+     HarenaCameraGenus  genus;
     HarenaVoragoScaena  mensa;
     HarenaVoragoScaena  camera;
       HarenaVoragoAula  aula;
@@ -85,6 +86,11 @@ harena_vorago_solum_est (
     s32 per_sola,
     s32 profunditas);
 
+/* convivium et officina alchemistae alternant: IV, XVI ... et X, XXII */
+HarenaCameraGenus
+harena_vorago_camerae_genus (
+    s32 profunditas);
+
 /* solum novum; athletae vitam et res servant. Prior status huius
  * structurae dimittitur (nullata primum esse debet). FALSUM: memoria
  * deest aut res locum non inveniunt; tum @pugna intacta est */
@@ -101,7 +107,8 @@ vacuum
 harena_vorago_dimittere (
     HarenaVorago* v);
 
-/* gradus unus, pugna inclusa. @gigantis: NIHIL si ordinarii */
+/* gradus unus, pugna inclusa. @gigantis: custodum loci (v->genus: lapidei aut
+ * trucum); NIHIL si ordinarii */
 vacuum
 harena_vorago_gradi (
               HarenaVorago* v,

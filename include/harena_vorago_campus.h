@@ -43,6 +43,12 @@
 #define HARENA_RUDERUM_X        (-18.0f)
 #define HARENA_RUDERUM_Z        (-1.3f)
 
+/* quid locus sit: res aliae, custodes alii */
+nomen enumeratio {
+    HARENA_CAMERA_CONVIVII = ZEPHYRUM,    /* gigas lapideus */
+    HARENA_CAMERA_ALCHEMISTAE             /* truces duo */
+} HarenaCameraGenus;
+
 nomen enumeratio {
     /* in mensa */
     HARENA_RES_NUMMUS = ZEPHYRUM,
@@ -56,6 +62,12 @@ nomen enumeratio {
     HARENA_RES_PANIS,
     HARENA_RES_CASEUS,
     HARENA_RES_OLLA,
+    /* in mensa alchemistae */
+    HARENA_RES_RETORTA,
+    HARENA_RES_MORTARIUM,
+    HARENA_RES_CLEPSAMMIA,
+    HARENA_RES_FOCULUS,           /* ampulla super ignem */
+    HARENA_RES_HERBAE,
     /* in camera */
     HARENA_RES_SITULA,
     HARENA_RES_SCABELLUM,
@@ -66,6 +78,11 @@ nomen enumeratio {
     HARENA_RES_CISTA,
     HARENA_RES_ARCA,
     HARENA_RES_PLUTEUS,
+    /* in camera alchemistae */
+    HARENA_RES_LEBES,
+    HARENA_RES_FORNAX,
+    HARENA_RES_ALEMBICUM,
+    HARENA_RES_VASARIUM,          /* pluteus ampullarum */
     HARENA_RES_MENSA,
     /* in aula gigantis */
     HARENA_RES_COLUMNA,           /* fracta */
@@ -137,20 +154,23 @@ harena_res_solidum (
  * Redde: quot; ZEPHYRUM si locus alicui deest (non fit) */
 i32
 harena_vorago_mensam_instruere (
-    HarenaRes* res,
-          i64  semen);
+            HarenaRes* res,
+    HarenaCameraGenus  camera,
+                  i64  semen);
 
 /* res et creaturae in camera, mensa inclusa (semper prima) */
 i32
 harena_vorago_cameram_instruere (
-    HarenaRes* res,
-          i64  semen);
+            HarenaRes* res,
+    HarenaCameraGenus  camera,
+                  i64  semen);
 
 /* res et creaturae in cellis duabus circa cameram: aula gigantis,
  * scalae. Rudera semper prima */
 i32
 harena_vorago_aulam_instruere (
-    HarenaRes* res,
-          i64  semen);
+            HarenaRes* res,
+    HarenaCameraGenus  camera,
+                  i64  semen);
 
 #endif /* HARENA_VORAGO_CAMPUS_H */

@@ -6,6 +6,7 @@
 
 #define PRIMUM            4         /* solum primum */
 #define GIGANTIS          3         /* sola gigantis: numquam */
+#define ALTERNATIO        6         /* sola ab officina ad convivium */
 #define LAPSUS_MINIMUS    0.35f     /* res a margine mensae */
 #define ORA_MENSAE        0.12f     /* linteum circa foramen */
 #define ULTRA_MURUM       0.35f     /* pars radii */
@@ -47,6 +48,14 @@ harena_vorago_solum_est (
     redde per_sola > ZEPHYRUM && profunditas >= PRIMUM
         && (profunditas - PRIMUM) % per_sola == ZEPHYRUM
         && profunditas % GIGANTIS != ZEPHYRUM;
+}
+
+HarenaCameraGenus
+harena_vorago_camerae_genus (
+    s32 profunditas)
+{
+    redde profunditas > ZEPHYRUM && profunditas / ALTERNATIO % II
+        ? HARENA_CAMERA_ALCHEMISTAE : HARENA_CAMERA_CONVIVII;
 }
 
 interior i32
@@ -166,13 +175,15 @@ harena_vorago_incipere (
     }
     v->profunditas  = profunditas;
     v->semen        = proprium;
+    v->genus        = harena_vorago_camerae_genus(profunditas);
     v->mensa.numerus   = harena_vorago_mensam_instruere(v->mensa.res,
-        proprium);
+        v->genus, proprium);
     v->camera.numerus  = harena_vorago_cameram_instruere(v->camera.res,
-        proprium);
+        v->genus, proprium);
     si (   !_scaenam_struere(&v->mensa, v->piscina, VERUM)
         || !_scaenam_struere(&v->camera, v->piscina, FALSUM)
-        || !harena_aula_parare(&v->aula, v->piscina, proprium))
+        || !harena_aula_parare(&v->aula, v->piscina, v->genus,
+        proprium))
     {
         harena_vorago_dimittere(v);
         redde FALSUM;
@@ -264,9 +275,9 @@ _voces_curare (
     visa.devoratae   = in_mensa ? v->mensa.res : visa.scaena->res;
     visa.devoratio   = d;
     visa.pugna       = p;
-    visa.gigas       = in_aula && !v->aula.gigas_devoratus
-        ? &v->aula.gigas : NIHIL;
-    visa.gigas_cadit = in_aula && v->aula.gigas_cadit;
+    visa.gigantes    = in_aula && !v->aula.gigas_devoratus
+        ? &v->aula.gigantes : NIHIL;
+    visa.cadunt      = v->aula.cadunt;
     visa.gigas_altus = v->aula.mores.altitudo;
     visa.in_solo     = !in_mensa;
     si (!harena_vorago_foramen(v, &locus, &visa.radius))

@@ -564,9 +564,13 @@ harena_scriptura_vorago (
         && vorago->gradus < MONITI_GRADUS)
     {
         harena_scriptura_linea(s, CL, VERUM, color,
-            "A stone golem guards the hall");
+            vorago->genus == HARENA_CAMERA_ALCHEMISTAE
+            ? "Two trolls guard the hall"
+            : "A stone golem guards the hall");
         harena_scriptura_linea(s, CLXI, VERUM, color,
-            "Swallow the boulders it throws");
+            vorago->genus == HARENA_CAMERA_ALCHEMISTAE
+            ? "Grow until they fit in"
+            : "Swallow the boulders it throws");
     }
     si (   vorago->phasis == HARENA_VORAGO_AULA
         && vorago->aula.gigas_devoratus)

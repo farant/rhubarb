@@ -39,6 +39,22 @@ _parare (
     redde r;
 }
 
+/* idem in officina alchemistae */
+interior Res*
+_parare_alchemistam (
+    CredoContextus* c,
+               i64  semen,
+               i32  athletarum)
+{
+    Res* r = _parare(c, semen, athletarum);
+
+    CREDO_VERUM(harena_vorago_incipere(&r->vorago, &r->pugna,
+        &r->mores, semen, X));
+    CREDO_AEQUALIS_I32((i32)r->vorago.genus,
+        (i32)HARENA_CAMERA_ALCHEMISTAE);
+    redde r;
+}
+
 interior vacuum
 _gradus (
     Res* r)
@@ -74,17 +90,19 @@ _sectio_dispositio (
           i32 k;
 
     (vacuum)c;
-    per (k = I; k <= DISPOSITIONES; k++)
+    per (k = I; k <= DISPOSITIONES * II; k++)
     {
-        i32 mensae  = harena_vorago_mensam_instruere(res, (i64)k);
+        HarenaCameraGenus camera = k & I ? HARENA_CAMERA_ALCHEMISTAE
+            : HARENA_CAMERA_CONVIVII;
+        i32 mensae  = harena_vorago_mensam_instruere(res, camera, (i64)k);
         i32 camerae;
 
-        CREDO_VERUM(mensae >= XL);
-        camerae = harena_vorago_cameram_instruere(res, (i64)k);
+        CREDO_VERUM(mensae >= XXXV);
+        camerae = harena_vorago_cameram_instruere(res, camera, (i64)k);
         CREDO_VERUM(camerae >= XXX);
         CREDO_AEQUALIS_I32((i32)res[ZEPHYRUM].genus,
             (i32)HARENA_RES_MENSA);
-        CREDO_VERUM(harena_vorago_aulam_instruere(res, (i64)k) >= XXX);
+        CREDO_VERUM(harena_vorago_aulam_instruere(res, camera, (i64)k) >= XXX);
         CREDO_AEQUALIS_I32((i32)res[ZEPHYRUM].genus,
             (i32)HARENA_RES_RUDERA);
     }
@@ -132,6 +150,46 @@ _sectio_omnia_devorantur (
         CREDO_AEQUALIS_I32((i32)r->pugna.exitus, (i32)PUGNA_PUGNATUR);
         harena_vorago_dimittere(&r->vorago);
     }
+}
+
+/* duo truces, alter post alterum; saxa nulla, tamen foramen satis
+ * crescit */
+interior vacuum
+_sectio_truces (
+    CredoContextus* c)
+{
+    i32 k;
+    i32 primus = ZEPHYRUM;   /* gradus cum unus solus cecidit */
+
+    per (k = I; k <= SEMINA; k++)
+    {
+        Res* r = _parare_alchemistam(c, (i64)k, I);
+        i32  n;
+
+        per (n = ZEPHYRUM; n < GRADUS_MAXIMI
+            && !harena_vorago_peractum(&r->vorago); n++)
+        {
+            constans HarenaVoragoAula* a = &r->vorago.aula;
+
+            _gradus(r);
+            si (r->vorago.phasis == HARENA_VORAGO_AULA)
+            {
+                CREDO_AEQUALIS_I32(a->gigantes.numerus, HARENA_TRUCES);
+                CREDO_AEQUALIS_I32((i32)a->gigantes.singuli[I].genus,
+                    (i32)GIGAS_TRUX);
+                primus += a->cadunt[ZEPHYRUM] != a->cadunt[I] ? I
+                    : ZEPHYRUM;
+            }
+        }
+        CREDO_VERUM(harena_vorago_peractum(&r->vorago));
+        CREDO_VERUM(r->vorago.aula.gigas_devoratus);
+        CREDO_VERUM(r->vorago.aula.cadunt[ZEPHYRUM]
+            && r->vorago.aula.cadunt[I]);
+        CREDO_AEQUALIS_I32((i32)r->pugna.athletae[ZEPHYRUM].vita, II);
+        harena_vorago_dimittere(&r->vorago);
+    }
+    /* interdum ambo simul cadunt, sed non semper */
+    CREDO_VERUM(primus > C);
 }
 
 interior vacuum
@@ -238,7 +296,7 @@ _sectio_aula (
     CREDO_VERUM(harena_res_latitudo(HARENA_RES_RUDERA)
         < HARENA_AULAE_ULTIMUS);
     CREDO_VERUM(_usque_ad(r, HARENA_VORAGO_AULA) < GRADUS_MAXIMI);
-    CREDO_VERUM(r->vorago.aula.gigas.adest);
+    CREDO_VERUM(r->vorago.aula.gigantes.singuli[ZEPHYRUM].adest);
     prior = f->radius;
     memset(r->v, ZEPHYRUM, magnitudo(r->v));
     per (k = ZEPHYRUM; k < MMM && !r->vorago.aula.gigas_cadit; k++)
@@ -371,6 +429,7 @@ _sectio_frequentia (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "dispositio", _sectio_dispositio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "omnia", _sectio_omnia_devorantur, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "truces", _sectio_truces, NIHIL, NIHIL, NIHIL, NIHIL },
     { "idem", _sectio_idem, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fines", _sectio_fines, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },

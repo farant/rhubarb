@@ -72,7 +72,7 @@ _sectio_solum_totum (
             }
             novae++;
             auditae[vox->causa]++;
-            gigantis += vox->loquens == HARENA_VOX_GIGANTIS;
+            gigantis += vox->loquens >= HARENA_VOX_GIGANTIS;
             cogitatae += vox->cogitat;
             CREDO_NON_NIHIL(vox->textus);
             CREDO_VERUM(vox->y > 0.5f);

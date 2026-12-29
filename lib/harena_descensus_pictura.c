@@ -97,10 +97,12 @@ _gigas_praesens (
     {
         constans HarenaVorago* v = d->vorago;
 
-        *mores = &v->aula.mores;
+        *mores    = &v->aula.mores;
+        *numerus  = v->aula.gigantes.numerus;
         redde v->phasis >= HARENA_VORAGO_RECESSUS
-            && v->phasis < HARENA_VORAGO_SCALAE && v->aula.gigas.adest
-            ? &v->aula.gigas : NIHIL;
+            && v->phasis < HARENA_VORAGO_SCALAE
+            && !v->aula.gigas_devoratus ? v->aula.gigantes.singuli
+            : NIHIL;
     }
     si (   harena_descensus_extra_hypogeum(d)
         || h->gigantes.numerus == ZEPHYRUM)
@@ -311,7 +313,11 @@ harena_descensus_sonare (
         }
         si (_gigas_praesens(d, &mores, &numerus))
         {
-            harena_sonum_gigantis(sonus, &d->vorago->aula.gigas);
+            per (k = ZEPHYRUM; k < numerus; k++)
+            {
+                harena_sonum_gigantis(sonus,
+                    &d->vorago->aula.gigantes.singuli[k]);
+            }
         }
         redde;
     }

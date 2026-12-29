@@ -17,7 +17,7 @@
 /* <aedilis corpus="lib/harena_vorago_voces.c"/> */
 
 #include "latina.h"
-#include "gigas.h"
+#include "gigantes.h"
 #include "harena_vorago_scaena.h"
 #include "pugna.h"
 #include "sors.h"
@@ -63,8 +63,8 @@ nomen structura {
           f32 foramen_z;
           f32 radius_dictus;
           i32 prior;                        /* sententia ultima */
-          b32 gigas_notavit;
-          b32 gigas_cecidit;
+          b32 gigas_notavit[GIGANTES_MAXIMI];
+          b32 gigas_cecidit[GIGANTES_MAXIMI];
          Sors sors;
 } HarenaVoragoVoces;
 
@@ -74,8 +74,8 @@ nomen structura {
               constans HarenaRes* devoratae; /* res quarum indices */
         constans HarenaDevoratio* devoratio;
                   constans Pugna* pugna;
-                  constans Gigas* gigas;     /* NIHIL: nullus */
-                             b32 gigas_cadit;
+               constans Gigantes* gigantes;  /* NIHIL: nullus */
+                    constans b32* cadunt;    /* cuiusque eorum */
                              f32 gigas_altus;
                              f32 x;          /* foramen, mundi */
                              f32 z;

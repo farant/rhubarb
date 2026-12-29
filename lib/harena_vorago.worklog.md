@@ -51,3 +51,17 @@
 - A new bubble never starts over another one nearby (5 x 2.2 units); the
   heavier cause wins. Speakers up to 70 pixels outside the picture are
   drawn at its edge, so that the slimes comment on the table.
+
+- Second setting (Fran's wish): the alchemist's lab, `HarenaCameraGenus`.
+  Dining room and lab alternate (floors 4, 16 ... and 10, 22 ...);
+  `harena -alchemista` starts in the lab. Nine new things, all modelled in
+  code. The layout tables stand side by side in `harena_vorago_campus.c`.
+- The lab's hall is guarded by two trolls through `gigantes.h`. They throw
+  nothing, so what stands in the hall must be enough to grow on: they fall
+  at radius 3.5 instead of the golem's 4.0. Eight automatic games: 61-78 s,
+  as long as the dining room.
+- Bug found on the way: a giant whose fall had begun stood frozen on the rim
+  when the hole moved off. Now the rim pulls it in (4.5 units/s), and if the
+  hole gets away it finds its feet again (`_cadentem_ducere`).
+- A swallowed troll keeps its place in the array, far below: the picture code
+  draws both brothers for as long as one of them stands.
