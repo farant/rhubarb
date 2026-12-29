@@ -67,6 +67,13 @@ hic_manens constans Ligamen LIGAMINA[] = {
     ((i32)(magnitudo(LIGAMINA) / magnitudo(LIGAMINA[ZEPHYRUM])))
 
 b32
+harena_ligamina_initiare (
+    Ligamina* l)
+{
+    redde ligamina_initiare(l, LIGAMINA, LIGAMINUM, HARENA_ACTIONES);
+}
+
+b32
 harena_fenestra_aperire (
         HarenaFenestra* f,
                Piscina* piscina,
@@ -96,10 +103,8 @@ harena_fenestra_aperire (
         optiones.pictrix.altitudo = altitudo;
     }
     harena_sedes_initiare(&f->sedes);
-    si (   !ligamina_initiare(&f->ligamina, LIGAMINA, LIGAMINUM,
-            HARENA_ACTIONES)
-        || !ligamina_initiare(&f->secunda, LIGAMINA, LIGAMINUM,
-            HARENA_ACTIONES)
+    si (   !harena_ligamina_initiare(&f->ligamina)
+        || !harena_ligamina_initiare(&f->secunda)
         || !proscaenium_fenestram_aperire(&f->pro, piscina,
             &configuratio)
         || !proscaenium_pictricem_aperire(&f->pro, piscina, &optiones))

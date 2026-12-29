@@ -243,39 +243,39 @@ _pavimentum (
 {
     i32 nx  = (i32)(l + 0.5f);
     i32 n_z  = (i32)(b + 0.5f);
-    f32 qx;
-    f32 qz;
+    f32 q_x;
+    f32 q_z;
     i32 x;
     i32 z;
 
     nx  = nx < I ? I : nx;
     n_z  = n_z < I ? I : n_z;
-    qx  = l / (f32)nx;
-    qz  = b / (f32)n_z;
+    q_x  = l / (f32)nx;
+    q_z  = b / (f32)n_z;
     per (x = ZEPHYRUM; x < nx; x++)
     {
         per (z = ZEPHYRUM; z < n_z; z++)
         {
-            f32 u      = ((f32)x + 0.5f) * qx - l * 0.5f;
-            f32 w      = ((f32)z + 0.5f) * qz - b * 0.5f;
+            f32 u      = ((f32)x + 0.5f) * q_x - l * 0.5f;
+            f32 w      = ((f32)z + 0.5f) * q_z - b * 0.5f;
             b32 margo  = x == ZEPHYRUM || z == ZEPHYRUM || x == nx - I
                 || z == n_z - I;
 
             si (!margo && sors_casu(&f->sors, I, XII))
             {
-                partes_lapis(f, c->lacuna, u, -0.17f, w, qx + 0.02f, 0.17f
-                    + LACUNAE_LIBRA, qz + 0.02f);
+                partes_lapis(f, c->lacuna, u, -0.17f, w, q_x + 0.02f, 0.17f
+                    + LACUNAE_LIBRA, q_z + 0.02f);
                 /* frustum lapidis fracti interdum manet */
                 si (sors_casu(&f->sors, I, II))
                 {
-                    partes_lapis(f, c->uvidum, u + qx * 0.24f, -0.16f,
-                        w - qz * 0.22f, qx * 0.45f, 0.14f, qz * 0.5f);
+                    partes_lapis(f, c->uvidum, u + q_x * 0.24f, -0.16f,
+                        w - q_z * 0.22f, q_x * 0.45f, 0.14f, q_z * 0.5f);
                 }
                 perge;
             }
             partes_lapis(f, sors_casu(&f->sors, I, IX) ? c->uvidum
-                : c->lapis, u, -0.16f, w, qx - 0.05f, 0.16f
-                - sors_f32(&f->sors) * 0.03f, qz - 0.05f);
+                : c->lapis, u, -0.16f, w, q_x - 0.05f, 0.16f
+                - sors_f32(&f->sors) * 0.03f, q_z - 0.05f);
         }
     }
 }

@@ -9,9 +9,13 @@
  * (AmbulatorGigantesMores.pars): 0 nullus, 1 quam plurimi.
  *
  * Ut acervus saxorum muscosus iacet donec persona prope venit
- * (AMBULATOR_GIGANTIS_VISUS); persona procul, aut lapsa, desistit,
+ * (AMBULATOR_GIGANTIS_VISUS, cum mole crescens); persona procul, aut lapsa, desistit,
  * ibidem considit et vitam recuperat. Victus cadaver relinquit et diu
  * abest (mora).
+ *
+ * MOLES mos est (magnitudo; II: bis tantus quantus in conclavi suo):
+ * gigas_mores_augere. OCULUS dum gigas vigilat leniter recedit, deinde
+ * redit; ictus eius graves terram et oculum quatiunt.
  *
  * Ab ambulator_pugna.h ducitur; per se nihil pingit nec sonat.
  */
@@ -28,10 +32,17 @@
 
 #define AMBULATOR_GIGANTIS_VISUS   12.0f
 #define AMBULATOR_GIGANTIS_FINIS   40.0f
+/* oculus: secundae tota via recedendi, redeundi */
+#define AMBULATOR_RECESSUS_MORA    1.8f
+#define AMBULATOR_REDITUS_MORA     2.6f
 
 nomen structura {
     f32 pars;        /* 0 .. 1: quota pars locorum aptorum */
     f32 mora;        /* minuta donec victus redit */
+    f32 moles;       /* altitudo eius per altitudinem in conclavi */
+    f32 recessus;    /* distantia oculi, dum vigilat, multiplicatur */
+    f32 suspectus;   /* gradus: tum oculus tantum sursum spectat */
+    f32 quassatio;   /* 0: terra oculum non quatit */
 } AmbulatorGigantesMores;
 
 nomen structura {
@@ -40,6 +51,9 @@ nomen structura {
       s32 cella_x;       /* nidus eius qui adest */
       s32 cella_z;
       b32 victus;        /* cadaver: nidus iam vastatus */
+ GigasMores mores;        /* secundum molem aucti */
+      f32 via;           /* oculi recedentis: 0 .. I */
+      f32 tremor;        /* unitates */
 } AmbulatorGigas;
 
 /* quae vocans ad quaerendum dat */
@@ -71,6 +85,31 @@ ambulator_gigantis_locus_aptus (
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);
+
+/* quoque quadro ante omnia: mores huius mundi in g->mores. Hi et ad
+ * locum quaerendum et ad gradum et ad picturam tradendi sunt */
+vacuum
+ambulator_gigantis_mores_ponere (
+                     AmbulatorGigas* g,
+                constans GigasMores* gigantis,
+    constans AmbulatorGigantesMores* gigantes);
+
+/* @basis spatium gigantis ordinarii: maiori pro parte dimidia maius */
+f32
+ambulator_gigantis_spatium (
+    constans AmbulatorGigas* g,
+                        f32  basis);
+
+/* oculum quoque quadro promovere. VERUM dum movetur */
+b32
+ambulator_gigantis_oculum_gradui (
+    AmbulatorGigas* g,
+               f32  secundae);
+
+/* 0 .. I, initio et fine lenis: quantum oculus recesserit */
+f32
+ambulator_gigantis_recessus (
+    constans AmbulatorGigas* g);
 
 vacuum
 ambulator_gigas_incipere (

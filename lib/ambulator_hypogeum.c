@@ -1,0 +1,417 @@
+/* ambulator_hypogeum.c - vide ambulator_hypogeum.h */
+
+#include "ambulator_hypogeum.h"
+#include "delineare_mandata.h"
+#include "gigas_mores.h"
+#include "harena_apparatus.h"
+#include "harena_fenestra.h"
+#include "harena_mores.h"
+#include "harena_scriptura.h"
+#include "harena_sonus.h"
+#include "horologium_ludi.h"
+#include "hypogeum_constitutio.h"
+#include "ligamina.h"
+#include "personae_ludi.h"
+#include "pugna_constitutio.h"
+#include <string.h>
+
+#define GRADUS_PER_SECUNDAM  LX
+#define GRADUS_PER_QUADRUM   V
+/* ut in harena: sola latiora quam conclave */
+#define PROSPECTUS           1.2f
+
+structura AmbulatorHypogeum {
+             Piscina* piscina;
+       StatuaPictrix* sp;
+     HarenaApparatus  apparatus;
+     HarenaDescensus  descensus;
+               Pugna  pugna;
+               Pugna  prior;
+          PugnaMores  mores;
+         HarenaMores  visus;
+       HypogeumMores  incolarum;
+          GigasMores  gigantis;
+   HarenaMercesMores  mercium;
+            Ligamina  ligamina;
+         GradusAequi  aequi;
+         HarenaSonus  sonus;
+                 b32  sonat;
+     HarenaScriptura  scriptor;
+     TabulaPixelorum* scriptura;
+                 i32  persona[PUGNA_ATHLETAE];
+                 f32  recessus;
+                 b32  pausa;
+                 b32  automaton;
+                 b32  servatum;       /* peculium prioris descensus */
+};
+
+AmbulatorHypogeum*
+ambulator_hypogeum_creare (
+                      Piscina* piscina,
+                StatuaPictrix* sp,
+    constans BibliothecaRerum* bibliotheca,
+                 SonusAmbiens* sonus)
+{
+    AmbulatorHypogeum* h = (AmbulatorHypogeum*)
+        piscina_allocare_ordinatum(piscina, magnitudo(*h), VIII);
+
+    si (!h)
+    {
+        redde NIHIL;
+    }
+    memset(h, ZEPHYRUM, magnitudo(*h));
+    h->piscina    = piscina;
+    h->sp         = sp;
+    h->mores      = pugna_mores_ordinarii();
+    h->visus      = harena_mores_ordinarii();
+    h->incolarum  = hypogeum_mores_ordinarii();
+    h->gigantis   = gigas_mores_ordinarii();
+    h->mercium    = harena_merces_mores_ordinarii();
+    h->scriptura  = tabula_pixelorum_creare_nuda(piscina,
+        HARENA_SCRIPTURAE_LATITUDO, HARENA_SCRIPTURAE_ALTITUDO);
+    si (   !h->scriptura
+        || !harena_ligamina_initiare(&h->ligamina)
+        || !harena_descensus_creare(&h->descensus, piscina)
+        || !harena_apparatum_struere(&h->apparatus, piscina,
+               bibliotheca, sp, HARENA_LOCUS_HYPOGEUM))
+    {
+        redde NIHIL;
+    }
+    h->descensus.exitus_licet = VERUM;
+    h->sonat = harena_sonum_in_alieno(&h->sonus, sonus);
+    redde h;
+}
+
+interior HarenaDescensusMores
+_mores (
+    constans AmbulatorHypogeum* h)
+{
+    HarenaDescensusMores m;
+
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    m.pugnae      = &h->mores;
+    m.incolarum   = &h->incolarum;
+    m.gigantis    = &h->gigantis;
+    m.mercium     = &h->mercium;
+    m.saltus_per  = h->visus.saltus_per;
+    m.carrus_per  = h->visus.carrus_per;
+    redde m;
+}
+
+interior HarenaMores
+_visus (
+    constans AmbulatorHypogeum* h)
+{
+    HarenaMores v = h->visus;
+
+    v.oculi_sequela   = 1.0f;
+    v.oculi_altitudo  *= PROSPECTUS * (1.0f + h->recessus);
+    redde v;
+}
+
+/* locus novus: nihil ex priore movetur */
+interior b32
+_picturam_novam (
+    AmbulatorHypogeum* h)
+{
+    HarenaMores visus = _visus(h);
+
+    h->prior = h->pugna;
+    harena_picturam_incipere(h->apparatus.pictura, &h->pugna, &visus);
+    redde harena_descensus_picturam_locare(&h->apparatus.descensus,
+        &h->descensus);
+}
+
+b32
+ambulator_hypogeum_intrare (
+    AmbulatorHypogeum* h,
+                  i64  semen,
+                  i32  persona)
+{
+    HarenaDescensusMores mores     = _mores(h);
+            HarenaMerces peculium  = h->descensus.merces;
+
+    si (!harena_descensus_incipere(&h->descensus, &h->pugna, &mores,
+        semen, I))
+    {
+        redde FALSUM;
+    }
+    si (h->servatum)
+    {
+        h->descensus.merces.peculium = peculium.peculium;
+    }
+    h->servatum           = VERUM;
+    h->persona[ZEPHYRUM]  = persona < PERSONAE_LUDI ? persona
+        : ZEPHYRUM;
+    h->persona[I]  = h->persona[ZEPHYRUM];
+    h->pausa       = FALSUM;
+    h->recessus    = 0.0f;
+    ligamina_liberare(&h->ligamina);
+    gradus_aequi_initiare(&h->aequi, GRADUS_PER_SECUNDAM,
+        GRADUS_PER_QUADRUM);
+    redde _picturam_novam(h);
+}
+
+vacuum
+ambulator_hypogeum_clavis (
+    AmbulatorHypogeum* h,
+     constans Eventus* e)
+{
+    si (e->genus == EVENTUS_DEFOCUS)
+    {
+        h->pausa = VERUM;
+    }
+    (vacuum)ligamina_eventum_accipere(&h->ligamina, e);
+}
+
+vacuum
+ambulator_hypogeum_notitia (
+             AmbulatorHypogeum* h,
+     constans ModeramenNotitia* notitia)
+{
+    ligamina_notitiam_accipere(&h->ligamina, notitia);
+}
+
+vacuum
+ambulator_hypogeum_automaton_ponere (
+    AmbulatorHypogeum* h,
+                  b32  automaton)
+{
+    h->automaton = automaton;
+}
+
+interior PugnaVoluntas
+_voluntas (
+    AmbulatorHypogeum* h)
+{
+         Ligamina* l = &h->ligamina;
+    PugnaVoluntas  v;
+              f32  dextrorsum;
+              f32  sursum;
+
+    si (h->automaton)
+    {
+        redde harena_descensus_automaton(&h->descensus, &h->pugna,
+            ZEPHYRUM);
+    }
+    memset(&v, ZEPHYRUM, magnitudo(v));
+    dextrorsum = ligamina_axis(l, HARENA_ACTIO_SINISTRORSUM,
+        HARENA_ACTIO_DEXTRORSUM, ligamina_baculus(l).dextrorsum);
+    sursum = ligamina_axis(l, HARENA_ACTIO_DEORSUM,
+        HARENA_ACTIO_SURSUM, ligamina_baculus(l).sursum);
+    si (h->descensus.in_saltu || h->descensus.in_carro)
+    {
+        v.x  = dextrorsum;
+        v.z  = -sursum;
+    }
+    alioquin
+    {
+        harena_directio_mundi(dextrorsum, sursum, &v.x, &v.z);
+    }
+    v.ictus   = ligamina_ictum(l, HARENA_ACTIO_ICTUS)
+        || ligamina_tenta(l, HARENA_ACTIO_ICTUS);
+    v.saltus  = ligamina_ictum(l, HARENA_ACTIO_SALTUS)
+        || ligamina_tenta(l, HARENA_ACTIO_SALTUS);
+    v.fuga    = ligamina_ictum(l, HARENA_ACTIO_FUGA)
+        || ligamina_tenta(l, HARENA_ACTIO_FUGA);
+    redde v;
+}
+
+/* gradus unus. FALSUM: foras */
+interior b32
+_gradi (
+    AmbulatorHypogeum* h,
+                  f32  ratio)
+{
+           HarenaDescensus* d         = &h->descensus;
+      HarenaDescensusMores  mores     = _mores(h);
+               HarenaMores  visus     = _visus(h);
+                       b32  a_latere  = d->in_saltu;
+             PugnaVoluntas  voluntates[PUGNA_ATHLETAE];
+    HarenaDescensusEventus  eventus;
+
+    memset(voluntates, ZEPHYRUM, magnitudo(voluntates));
+    voluntates[ZEPHYRUM] = _voluntas(h);
+    h->pugna.athletae[ZEPHYRUM].portata
+        = h->visus.portata[h->persona[ZEPHYRUM]];
+    h->prior  = h->pugna;
+    eventus   = harena_descensus_gradi(d, &h->pugna, &mores, voluntates,
+        a_latere ? harena_saltus_dimidium(d->saltus, ratio) : 0.0f);
+    si (   eventus == HARENA_DESCENSUS_FORAS
+        || eventus == HARENA_DESCENSUS_FRACTUS)
+    {
+        redde FALSUM;
+    }
+    si (!a_latere && !d->in_saltu && !d->in_carro)
+    {
+        harena_recessum_curare(&h->recessus, &h->pugna);
+    }
+    si (   eventus == HARENA_DESCENSUS_LOCUS_NOVUS
+        && !_picturam_novam(h))
+    {
+        redde FALSUM;
+    }
+    si (   eventus != HARENA_DESCENSUS_LOCUS_NOVUS
+        || (!d->in_saltu && !d->in_carro))
+    {
+        harena_descensus_picturam_gradui(&h->apparatus.descensus);
+    }
+    harena_picturam_gradui(h->apparatus.pictura, &h->pugna, &h->mores,
+        &visus);
+    harena_descensus_gigantem_gradui(&h->apparatus.descensus, &h->pugna,
+        &h->gigantis, &visus);
+    harena_descensus_aquam_gradui(&h->apparatus.descensus, &h->prior,
+        &h->pugna, &h->sonus);
+    si (h->sonat)
+    {
+        harena_sonum_gradui(&h->sonus, &h->pugna);
+        harena_descensus_sonare(d, &h->sonus);
+    }
+    redde VERUM;
+}
+
+b32
+ambulator_hypogeum_agere (
+    AmbulatorHypogeum* h,
+                  s64  ms,
+                  i32  latitudo,
+                  i32  altitudo)
+{
+    f32 ratio  = (f32)latitudo / (f32)(altitudo > ZEPHYRUM ? altitudo
+        : I);
+    i32 gradus = gradus_aequi_quot(&h->aequi, ms);
+
+    si (ligamina_ictum(&h->ligamina, HARENA_ACTIO_PAUSA))
+    {
+        h->pausa = !h->pausa;
+    }
+    si (h->pausa)
+    {
+        /* Q, aut VIEW in moderamine: descensus relinquitur */
+        si (   ligamina_ictum(&h->ligamina, HARENA_ACTIO_EXI)
+            || ligamina_ictum(&h->ligamina, HARENA_ACTIO_TABELLA))
+        {
+            redde FALSUM;
+        }
+        redde VERUM;
+    }
+    (vacuum)ligamina_ictum(&h->ligamina, HARENA_ACTIO_EXI);
+    (vacuum)ligamina_ictum(&h->ligamina, HARENA_ACTIO_TABELLA);
+    per (; gradus > ZEPHYRUM; gradus--)
+    {
+        si (!_gradi(h, ratio))
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+interior vacuum
+_scribere (
+    AmbulatorHypogeum* h)
+{
+             HarenaScriptura* s      = &h->scriptor;
+    constans HarenaDescensus* d      = &h->descensus;
+        HarenaDescensusMores  mores  = _mores(h);
+                         i32  albus  = RGB(CCL, CCL, CCXL);
+                         i32  aurum  = RGB(CCLV, CCXX, CXX);
+
+    harena_scriptura_tenebrae(s, d->in_carro
+        ? harena_scripturae_vis_carri(d->carrus, d->adventus)
+        : harena_scripturae_vis(&d->hypogeum, d->in_saltu
+        ? d->saltus : NIHIL, d->adventus));
+    harena_scriptura_vita(s, ZEPHYRUM,
+        h->pugna.athletae[ZEPHYRUM].vita,
+        harena_descensus_vita(d, &mores), VI);
+    si (d->in_saltu)
+    {
+        harena_scriptura_saltus(s, d->saltus, &h->pugna, d->adventus);
+    }
+    alioquin si (d->in_carro)
+    {
+        harena_scriptura_carrus(s, d->carrus, &h->pugna, &d->merces,
+            &h->mercium, d->adventus);
+    }
+    alioquin
+    {
+        harena_scriptura_hypogeum(s, &d->hypogeum, &h->pugna,
+            &h->gigantis, &d->merces, &h->mercium);
+    }
+    si (h->pausa)
+    {
+        harena_scriptura_linea(s, LX, VERUM, albus, "Paused");
+        harena_scriptura_linea(s, LXXV, VERUM, albus,
+            "P goes on   Q climbs back out of the cave");
+        harena_scriptura_linea(s, LXXXVI, VERUM, albus,
+            "Gamepad: Start goes on, View climbs out");
+    }
+    alioquin si (d->ad_exitum && h->pugna.passus >= CDXX)
+    {
+        harena_scriptura_linea(s, CXXXIX, VERUM, aurum,
+            "Keep walking up the stairs to go back outside");
+    }
+    alioquin si (   h->pugna.passus < CDXX && !d->in_saltu
+                 && !d->in_carro
+                 && harena_descensus_profunditas(d) <= I)
+    {
+        harena_scriptura_linea(s, CXXXIX, VERUM, aurum,
+            "Find the key, open the gate, go down the stairs");
+        harena_scriptura_linea(s, CL, VERUM, albus,
+            "WASD move  J strike  Space jump  K dash");
+        harena_scriptura_linea(s, CLXI, VERUM, albus,
+            "P pauses, and lets you leave");
+    }
+}
+
+b32
+ambulator_hypogeum_pingere (
+    AmbulatorHypogeum* h,
+              Pictrix* pictrix,
+        StatuaLocatae* index)
+{
+       HarenaMores visus = _visus(h);
+    PiscinaNotatio nota;
+               f32 pars  = h->pausa ? 1.0f : gradus_aequi_pars(
+                   &h->aequi);
+               i32 latitudo;
+               i32 altitudo;
+               b32 bene;
+
+    pictrix_magnitudo(pictrix, &latitudo, &altitudo);
+    harena_descensus_oculus(&h->apparatus.descensus, pars);
+    bene = harena_pictura_pingere(h->apparatus.pictura, index, h->sp,
+        &h->pugna, &h->prior, &h->mores, &visus, h->persona, pars,
+        latitudo, altitudo);
+    nota                 = piscina_notare(h->piscina);
+    h->scriptor.tabula   = h->scriptura;
+    h->scriptor.piscina  = h->piscina;
+    h->scriptor.tacet    = FALSUM;
+    h->scriptor.pausa    = h->pausa;
+    tabula_pixelorum_vacare(h->scriptura, ZEPHYRUM);
+    _scribere(h);
+    (vacuum)pictrix_tabulam_pingere(pictrix, h->scriptura, VERUM);
+    piscina_reficere(h->piscina, nota);
+    redde bene;
+}
+
+f32
+ambulator_hypogeum_aqua (
+    constans AmbulatorHypogeum* h)
+{
+    redde h->sonus.aqua;
+}
+
+constans HarenaDescensus*
+ambulator_hypogeum_descensus (
+    constans AmbulatorHypogeum* h)
+{
+    redde &h->descensus;
+}
+
+constans Pugna*
+ambulator_hypogeum_pugna (
+    constans AmbulatorHypogeum* h)
+{
+    redde &h->pugna;
+}
