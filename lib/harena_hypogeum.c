@@ -12,7 +12,7 @@
 #define MEDIUM_Z       ((f32)(HYPOGEUM_ORDINES * HYPOGEUM_LATUS) * 0.5f)
 #define SINE_UNDIS     1000000.0f
 #define AUTOMATI_RADIUS 0.35f          /* corpus lusoris */
-#define ADESSE_MAXIMAE XLVIII              /* ceterae sedes partiendis */
+#define ADESSE_MAXIMAE XLVIII /* ceterae sedes partiendis */
 #define INTRARE        1.0f            /* a latere: intravit */
 #define TACTUS_CLAVIS  1.0f
 #define TACTUS_PORTAE  2.0f

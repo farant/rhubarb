@@ -140,7 +140,7 @@ _ostia_iudicare (
     si (   s->profunditas >= HYPOGEUM_ARENAE_MAGNAE
         && s->profunditas % HYPOGEUM_ARENAE_PERIODUS == ZEPHYRUM)
     {
-        n--;                          /* arena magna in orbem iungitur */
+        n--;                       /* arena magna in orbem iungitur */
     }
     si (n < I || n > II)
     {
