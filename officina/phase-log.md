@@ -9124,3 +9124,29 @@ Built on 69731720c.
   second one as part of a Win32 name (`still`): the later entry wins
   and the oracle on English text drops. Widen the first entry to
   contextus="ambo".
+
+## 2026-12-29 - M6 2b.6 (iv): random bytes on Windows
+
+- CORRECTION to (iii): the stop rule was declared too early. The 10
+  suites counted there as "a name without a symbol" all stopped at one
+  call, `BCryptGenRandom` in lib/fortuita.c. The list of first causes
+  shows the KIND of stop, not the name: look at the call stack in
+  build/cursus_windows/int/*.err before calling a class closed.
+- `bcrypt.h` has a section now (that one function), certified by `cl`
+  (237 rows, 81 declarations). The built-in takes the system generator
+  only; any algorithm handle halts as `ansa insana`; refused in a
+  session.
+- Of the 10 suites 8 pass (7 equal to native, entitas differs from
+  itself natively); custodia stops at an unknown local form, diurna at
+  `_getpid`.
+- The sweep: 265 of 625 pass (260 equal to native, 3 differ from
+  themselves natively, 2 not equal), 68 over 60 s, 35 stop by name, 7
+  traps, 8 exit code 1, 1 fault, 238 / 3 refused / guardian. Suites
+  near the 60 s limit change sides from run to run (this time 6 went
+  out: calendarium, gabc_carmen, graphis_casa, sancti_corpus,
+  statuae_quadrum, xar; stml_pulchrum came in), so read totals to
+  within about 6.
+- STOP RULE reached now: sockets are out, each trap left holds one
+  suite, the rest are POSIX headers.
+- Checked: Mac 24 / 0; Ubuntu 23 / 0 / 1 omitted, list 22 equal, gate
+  list 234 sane; Windows 18 / 0 / 6 omitted, list 22 equal.

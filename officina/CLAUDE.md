@@ -318,7 +318,8 @@ When narrowing scope: name the deferred use case and the path back.
     values come from a `cl`-built program, never from documentation).
     A new Windows name: add it there, add its row or its name to the
     script's table, certify, and add the word parts to the glossary.
-    `winsock2.h`, `ws2tcpip.h`, `bcrypt.h` have no section. A nameless
+    `winsock2.h`, `ws2tcpip.h` have no section; `bcrypt.h` declares
+    `BCryptGenRandom` only. A nameless
     struct member (`x.LowPart`) is not parsed: write `x.u.LowPart`.
   - A WINDOWS-ONLY BUILT-IN (M6 2b.3): the row stands on every host,
     the name goes into `NOMINA_WINDOWS_SOLA` (machinula) and into
@@ -349,8 +350,8 @@ When narrowing scope: name the deferred use case and the path back.
   pass / 0 red / 1 omitted; Windows 18 / 0 / 5 omitted by name.
   Comparison list: 20 equal to native on each host. House suites:
   Ubuntu sweep 292 of 547 pass (Mac 293), Linux gate list 234;
-  Windows (2026-12-28, M6 2b.6) 262 of 625 at 60 s, 258 of them equal
-  to native.
+  Windows (2026-12-29, M6 2b.6) 265 of 625 at 60 s, 260 of them equal
+  to native (about 6 suites sit at the limit and change sides).
   Run on Ubuntu: `./officina/compile_probationes.sh`,
   `./officina/scripta_paria.sh`, `./officina/cursor_porta.sh`. Run on
   Windows (Git Bash): `bash officina/probationes_windows.sh`,

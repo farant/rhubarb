@@ -421,7 +421,8 @@ hic_manens constans character* constans PROPRIA_WINDOWS[] = {
     "SetInformationJobObject", "QueryInformationJobObject",
     "AssignProcessToJobObject", "TerminateJobObject",
     "InitializeProcThreadAttributeList", "UpdateProcThreadAttribute",
-    "DeleteProcThreadAttributeList", "CreateProcessA"
+    "DeleteProcThreadAttributeList", "CreateProcessA",
+    "BCryptGenRandom"
 };
 #define PROPRIA_NUMERUS \
     ((s32)(magnitudo(PROPRIA_WINDOWS) \
@@ -2271,6 +2272,14 @@ _sectio_aedificata_windows (
 /* ansa aut index quem machinula non dedit: NOMINE sistit, in omni
  * hospite, ANTE vocationem */
 hic_manens constans FonsNominatus FONTES_ANSAE_FICTAE[] = {
+    { "BCryptGenRandom",
+    "#include <windows.h>\n"
+    "#include <bcrypt.h>\n"
+    "int main(void) {\n"
+    "    unsigned char b[32];\n"
+    "    BCryptGenRandom((BCRYPT_ALG_HANDLE)4096, b, 32, 0);\n"
+    "    return 0;\n"
+    "}\n" },
     { "CloseHandle",
     "#include <windows.h>\n"
     "#include <string.h>\n"
@@ -2512,6 +2521,15 @@ hic_manens constans FonsNominatus FONTES_ANSAE_FICTAE[] = {
 
 /* sessio recusat; extra Windows sine sessione hospes abest */
 hic_manens constans FonsNominatus FONTES_PROCESSUS_ALIENI[] = {
+    { "BCryptGenRandom",
+    "#include <windows.h>\n"
+    "#include <bcrypt.h>\n"
+    "int main(void) {\n"
+    "    unsigned char b[32];\n"
+    "    BCryptGenRandom(0, b, 32,\n"
+    "        BCRYPT_USE_SYSTEM_PREFERRED_RNG);\n"
+    "    return 0;\n"
+    "}\n" },
     { "QueryUnbiasedInterruptTime",
     "#include <windows.h>\n"
     "#include <string.h>\n"
@@ -2642,6 +2660,7 @@ hic_manens constans FonsNominatus FONTES_PROCESSUS_ALIENI[] = {
  * opere, ambitu suo; deinde infans occisus. ERROR_BROKEN_PIPE 109. */
 hic_manens constans character FONS_CIRCUITUS_PROCESSUS[] =
     "#include <windows.h>\n"
+    "#include <bcrypt.h>\n"
     "#include <string.h>\n"
     "#include <stdlib.h>\n"
     "int main(void) {\n"
@@ -2760,6 +2779,12 @@ hic_manens constans character FONS_CIRCUITUS_PROCESSUS[] =
     "        { return 41; }\n"
     "    if (!QueryUnbiasedInterruptTime(&u2) || u2 <= u1) { "
     "return 42; }\n"
+    "    memset(b, 0, sizeof(b));\n"
+    "    if (BCryptGenRandom(0, (PUCHAR)b, 32,\n"
+    "        BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0) { return 43; }\n"
+    "    if (BCryptGenRandom(0, (PUCHAR)b + 32, 32,\n"
+    "        BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0) { return 44; }\n"
+    "    if (memcmp(b, b + 32, 32) == 0) { return 45; }\n"
     "    k = 99;\n"
     "    return k;\n"
     "}\n";

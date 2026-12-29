@@ -1101,3 +1101,10 @@ lib/memoria_processus_windows.c call. Decisions:
   region, one block per error number, so an earlier message stays valid
   after a later call (the library keeps such pointers). The copying
   part of `getenv` is now shared (`_textum_exscribere`).
+
+## 2026-12-29 - BCryptGenRandom (M6 2b.6)
+
+System generator only (algorithm handle NULL); a handle cannot be
+opened, so any other value halts. Refused in a session like the clock:
+the result cannot be repeated. The `#pragma comment(lib, "bcrypt")`
+sits beside the glue so that no build script has to name the library.

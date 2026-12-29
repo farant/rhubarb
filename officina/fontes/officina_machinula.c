@@ -5573,6 +5573,47 @@ _aed_tempus_vigilans_windows (
 #endif
 }
 
+/* BCryptGenRandom(algorithmus, alveus, mensura, vexilla): generator
+ * systematis solus (algorithmus NIHIL); ansa algorithmi aperiri non
+ * potest, ergo quaevis alia insana est. bcrypt.lib hic petitur, ut in
+ * lib/fortuita.c. Sessio: recusatur (fructus iterari nequit) */
+#ifdef _WIN32
+#pragma comment(lib, "bcrypt")
+#endif
+interior b32
+_aed_fortuita_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_TEMPUS)
+    {
+        _recusare(m, "BCryptGenRandom in sessione recusatum");
+        redde FALSUM;
+    }
+    si (a[ZEPHYRUM] != ZEPHYRUM)
+    {
+        _vitium(m, "BCryptGenRandom: ansa insana");
+        redde FALSUM;
+    }
+    si (!_magnitudinem_probare(m, a[I], a[II]))
+    {
+        redde FALSUM;
+    }
+#ifdef _WIN32
+    *fr = (i64)(s64)BCryptGenRandom(NIHIL,
+        (PUCHAR)(memoriae_index)a[I],
+        (ULONG)_canonicum(a[II], MEDULLA_TYPUS_I32),
+        (ULONG)_canonicum(a[III], MEDULLA_TYPUS_I32));
+    redde VERUM;
+#else
+    (vacuum)fr;
+    redde _hospes_alienus(m, "BCryptGenRandom in hoc hospite abest");
+#endif
+}
+
 /* GetSystemDirectoryA(alveus, capacitas). Sessio: licet */
 interior b32
 _aed_directorium_systematis (
@@ -6764,6 +6805,7 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "GetCurrentProcess", _aed_processus_praesens_windows, NIHIL },
     { "CreateDirectoryA", _aed_directorium_creare_windows, NIHIL },
     { "GetProcessMemoryInfo", _aed_memoria_processus_windows, NIHIL },
+    { "BCryptGenRandom", _aed_fortuita_windows, NIHIL },
     { "_putenv_s", _aed_ambitum_ponere_windows, NIHIL },
     /* M6 2b.6: numerator pulsuum */
     { "QueryPerformanceCounter", _aed_pulsus_windows, NIHIL },
@@ -7523,6 +7565,7 @@ hic_manens constans character* constans NOMINA_WINDOWS_SOLA[] = {
     "AssignProcessToJobObject", "TerminateJobObject",
     "InitializeProcThreadAttributeList", "UpdateProcThreadAttribute",
     "DeleteProcThreadAttributeList", "CreateProcessA",
+    "BCryptGenRandom",
     NIHIL
 };
 

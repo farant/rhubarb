@@ -21,6 +21,7 @@
 #include <process.h>   /* getpid, _exit */
 #include <sys/locking.h> /* _locking (M6 2b.3) */
 #include <psapi.h>     /* GetProcessMemoryInfo (M6 2b.4) */
+#include <bcrypt.h>    /* BCryptGenRandom (M6 2b.6) */
 #endif
 
 #endif /* OFFICINA_SYSTEMA_WINDOWS_H */

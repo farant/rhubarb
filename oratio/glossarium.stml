@@ -1294,6 +1294,14 @@
   <vocabulum lemma="suspended" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (CREATE_SUSPENDED); M6 2b.6"/>
   <vocabulum lemma="startupinfo" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (EXTENDED_STARTUPINFO_PRESENT); M6 2b.6"/>
   <vocabulum lemma="present" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (EXTENDED_STARTUPINFO_PRESENT); M6 2b.6"/>
+  <vocabulum lemma="bcrypt" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (BCRYPT_ALG_HANDLE); M6 2b.6"/>
+  <vocabulum lemma="puchar" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (PUCHAR); M6 2b.6"/>
+  <vocabulum lemma="ntstatus" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (NTSTATUS); M6 2b.6"/>
+  <vocabulum lemma="alg" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (BCRYPT_ALG_HANDLE); M6 2b.6"/>
+  <vocabulum lemma="crypt" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (BCryptGenRandom); M6 2b.6"/>
+  <vocabulum lemma="random" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (BCryptGenRandom); M6 2b.6"/>
+  <vocabulum lemma="preferred" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (BCRYPT_USE_SYSTEM_PREFERRED_RNG); M6 2b.6"/>
+  <vocabulum lemma="rng" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (BCRYPT_USE_SYSTEM_PREFERRED_RNG); M6 2b.6"/>
   <vocabulum lemma="utimensat" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (tempora plagulae nanosecundis ponere); systema_posix.h 2026-12-14 pro clonatio_posix"/>
   <vocabulum lemma="enametoolong" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen erroris POSIX (via nimis longa); systema_posix.h 2026-12-14 pro clonatio_posix"/>
   <vocabulum lemma="enotsup" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen erroris POSIX (operatio non sustenta); systema_posix.h 2026-12-14 pro clonatio_posix"/>

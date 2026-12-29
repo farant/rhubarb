@@ -17,8 +17,9 @@
  * M6 2b.2 (decretum B1, Franus 2026-12-26): corpora Windows
  * bibliothecarum domus interpretantur - windows.h, psapi.h et
  * sys/locking.h PARTE praebentur (quod nucleus poscit; vide
- * sectiones). winsock2.h, ws2tcpip.h, bcrypt.h sectionem non habent
- * (rete et fortuita extra scopum): nomina eorum non declarantur.
+ * sectiones), item bcrypt.h (M6 2b.6: fortuita). winsock2.h et
+ * ws2tcpip.h sectionem non habent (rete extra scopum): nomina eorum
+ * non declarantur.
  *
  * Responsum CUIQUE sectioni textus communis, signo uno (vide
  * silva_lexicon_hospitis.h); numerus apertarum zephyrus. Valores et
@@ -340,6 +341,8 @@ typedef unsigned char      BYTE;
 typedef unsigned short     WORD;
 typedef unsigned long      DWORD;
 typedef long               LONG;
+typedef unsigned long      ULONG;
+typedef unsigned char*     PUCHAR;
 typedef unsigned int       UINT;
 typedef long long          LONGLONG;
 typedef unsigned long long ULONGLONG;
@@ -768,3 +771,17 @@ GetProcessMemoryInfo (
                       HANDLE processus,
     PPROCESS_MEMORY_COUNTERS numeri,
                        DWORD mensura);
+
+/* <sectio caput="bcrypt.h" propria="verum"/> bcrypt.h - octeti
+ * fortuiti systematis (lib/fortuita.c) */
+typedef LONG  NTSTATUS;
+typedef void* BCRYPT_ALG_HANDLE;
+
+#define BCRYPT_USE_SYSTEM_PREFERRED_RNG 2
+
+NTSTATUS
+BCryptGenRandom (
+    BCRYPT_ALG_HANDLE algorithmus,
+               PUCHAR alveus,
+                ULONG mensura,
+                ULONG vexilla);

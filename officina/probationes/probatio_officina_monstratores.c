@@ -162,7 +162,8 @@ hic_manens constans AedificatumProbatum PROBATA_WINDOWS[] = {
     { "InitializeProcThreadAttributeList", "s32", "qiiD" },
     { "UpdateProcThreadAttribute", "s32", "DinDnqq" },
     { "DeleteProcThreadAttributeList", "s32", "D" },
-    { "CreateProcessA", "s32", "qqqqiiqqDD" }
+    { "CreateProcessA", "s32", "qqqqiiqqDD" },
+    { "BCryptGenRandom", "s32", "zDni" }
 };
 
 #define PROBATA_WINDOWS_NUMERUS \

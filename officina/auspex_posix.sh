@@ -125,6 +125,10 @@ M|_WIN32|1
 M|_WIN64|1
 T|DWORD|4|0
 T|LONG|4|1
+T|ULONG|4|0
+T|PUCHAR|8|-
+T|NTSTATUS|4|1
+T|BCRYPT_ALG_HANDLE|8|-
 T|ULONGLONG|8|0
 T|BOOL|4|1
 T|WORD|2|0
@@ -211,6 +215,7 @@ M|FILE_SHARE_WRITE|2
 M|OPEN_EXISTING|3
 M|PROC_THREAD_ATTRIBUTE_HANDLE_LIST|131074
 M|STILL_ACTIVE|259
+M|BCRYPT_USE_SYSTEM_PREFERRED_RNG|2
 M|ERROR_ACCESS_DENIED|5
 M|ERROR_NOT_ENOUGH_MEMORY|8
 M|ERROR_INVALID_NAME|123
@@ -340,7 +345,7 @@ P|ULARGE_INTEGER|u|0|8"
     emittere_capita_windows () {
         local caput
         # winsock2 ANTE windows.h, ut lib/systema_windows.h
-        for caput in winsock2.h windows.h psapi.h stdint.h stddef.h \
+        for caput in winsock2.h windows.h bcrypt.h psapi.h stdint.h stddef.h \
                      stdio.h stdlib.h sys/types.h sys/stat.h fcntl.h \
                      errno.h io.h direct.h process.h sys/locking.h; do
             echo "#include <$caput>"
@@ -356,6 +361,8 @@ P|ULARGE_INTEGER|u|0|8"
     NOMINA_AMBO="$NOMINA_AMBO CloseHandle GetLastError Sleep GetTickCount GetSystemTimeAsFileTime QueryPerformanceCounter QueryPerformanceFrequency SetErrorMode InterlockedExchange GetCurrentProcessId GetCurrentProcess GetCommandLineA GetModuleFileNameA GetFileAttributesA GetFileAttributesExA SetFileAttributesA GetFullPathNameA DeleteFileA MoveFileExA CreateDirectoryA RemoveDirectoryA FindFirstFileA FindNextFileA FindClose CreateFileMappingA OpenFileMappingA MapViewOfFile CreateJobObjectA SetInformationJobObject AssignProcessToJobObject CreateProcessA OpenProcess TerminateProcess GetExitCodeProcess WaitForSingleObject GetProcessMemoryInfo"
     # M6 2b.6: lib/processus_windows.c
     NOMINA_AMBO="$NOMINA_AMBO _stricmp QueryUnbiasedInterruptTime GetSystemDirectoryA CreatePipe CreateFileA ReadFile PeekNamedPipe SetHandleInformation GetProcessTimes ResumeThread QueryInformationJobObject TerminateJobObject InitializeProcThreadAttributeList UpdateProcThreadAttribute DeleteProcThreadAttributeList"
+    # M6 2b.6: lib/fortuita.c
+    NOMINA_AMBO="$NOMINA_AMBO BCryptGenRandom"
     # forma formatoris domus: typus in linea sua, deinde 'nomen (',
     # parametra, ');' in fine
     emittere_declarationes () {
