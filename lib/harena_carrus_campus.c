@@ -17,9 +17,9 @@
 #define GRAVITAS         44.0f
 #define CASUS_MAXIMUS    30.0f
 #define PETITIO          VII            /* gradus */
-/* post finem ferri: medium carri iam transiit, rotae posteriores post IV
- * gradus, corpus totum post VI vel VII. Ergo saltus licet dum oculus
- * carrum adhuc in ferro putat, et paulo ultra */
+/* post finem ferri: medium carri iam transiit, rotae posteriores
+ * post IV gradus, corpus totum post VI vel VII. Ergo saltus licet dum
+ * oculus carrum adhuc in ferro putat, et paulo ultra */
 #define MORA             IX
 #define FERRI_TACTUS     0.6f
 #define PROFUNDUM        8.0f           /* infra ferrum: cecidit */
