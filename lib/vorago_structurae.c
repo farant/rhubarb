@@ -25,8 +25,8 @@ _v (
  * ================================================== */
 
 /* truncus cum radicibus patulis; coma levis, ne caput gravius sit. Imum
- * hexagonum est: octagonum quattuor punctis alternis tactum numquam
- * quiescit (vide vorago_ludus.worklog.md) */
+ * hexagonum est: res alta septem aut octo angulis in solo stans
+ * numquam quiescit (vide vorago_ludus.worklog.md) */
 interior vacuum
 _malum_struere (
     CompagesStructor* s)

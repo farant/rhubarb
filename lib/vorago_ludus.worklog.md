@@ -140,3 +140,13 @@ the speed and the camera feel right has to be judged by hand.
   worked out first. Each draw now has its own statement.
 - The pinned hashes were first only checked with clang (Linux and Mac),
   which agree with each other. Always run gcc too before pinning.
+
+## 2026-12-29 correction: why the eight-cornered foot rocks
+
+- What stands above about four points "chosen anew among the eight" is
+  wrong. The ground keeps up to eight corners, so with eight nothing is
+  chosen. The solver works through the corners in ring order, always the
+  same way round, and that feeds in a tiny turn. Seven corners do it too;
+  up to six, or nine and more, do not. Found with a scene of its own:
+  lib/corpora_solum.worklog.md on branch ginger-ale/corpora-tactus-stabilis.
+- Whether the plank on barrels has the same cause was not examined.
