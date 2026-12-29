@@ -1,0 +1,33 @@
+<interrogationes unitas="ambulator_defectus">
+
+  <interrogatio genus="quid">
+    <quaestio! (>something was invisible in the walker; where do I look?
+    <responsum symbolum="ambulator_defectum_videre">In the file
+      ~/.rhubarb/ambulator/defectus.acta (on Windows under
+      C:\Users\NAME). Every normal walker session adds to it: a line
+      when something first could not be drawn (INITIUM), when twice as
+      much is missing (CRESCIT), every minute while it lasts (MANET)
+      and when it is over (FINIS). Each line has the time, the limit,
+      how many were wanted and left out, the character, position, seed
+      and season. FINIS CURSUS gives the peak use of the session.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get this log from a hidden test run?
+    <responsum symbolum="ambulator_defectus_initiare">Hidden, fixed step
+      and windowless runs write none by default. Give the walker
+      -defectus PATH; the folder must exist. -defectus - turns the log
+      off in a normal run.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I log a new kind of limit?
+    <responsum symbolum="ambulator_defectum_videre">Add a value to
+      AmbulatorDefectusGenus and its title in lib/ambulator_defectus.c.
+      Call ambulator_defectum_videre every frame, also with zero left
+      out, or the end is never seen. When it returns true, build the
+      context text and call ambulator_defectum_scribere. For a counter
+      that only grows use ambulator_defectus_summam_videre.</responsum>
+  </interrogatio>
+
+</interrogationes>
