@@ -36,6 +36,9 @@ nomen enumeratio {
     HARENA_ACTIO_ARBOR,          /* artes glandis */
     HARENA_ACTIO_FAUCES,         /* lusor foramen fit */
     HARENA_ACTIO_PERSONA_PRIOR,
+    HARENA_ACTIO_PAGINA,         /* in tabella artium: proxima */
+    HARENA_ACTIO_PAGINA_PRIOR,
+    HARENA_ACTIO_ALTERA,         /* ibidem: servare, omnia reddere */
     HARENA_ACTIO_PERSONA_I,      /* haec et sex sequentes: 1 .. 7 */
     HARENA_ACTIO_PERSONA_ULTIMA = HARENA_ACTIO_PERSONA_I
         + (integer)PERSONAE_LUDI - I,

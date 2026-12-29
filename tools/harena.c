@@ -715,7 +715,8 @@ _artes_aperire (
     }
     si (o->pagina)
     {
-        harena_arborem_aperire(&cursus->arbor, ZEPHYRUM);
+        harena_arborem_aperire(&cursus->arbor,
+            &cursus->fenestra.ligamina, ZEPHYRUM);
         cursus->arbor.tabella.pagina = (ArtesPagina)(o->pagina - I);
     }
 }
@@ -2480,7 +2481,9 @@ _arborem_aperire (
         redde;
     }
     _initium_artium_curare(cursus);
-    harena_arborem_aperire(&cursus->arbor, lusor);
+    harena_arborem_aperire(&cursus->arbor, lusor
+        ? &cursus->fenestra.secunda : &cursus->fenestra.ligamina,
+        lusor);
     cursus->praemium.restat  = 0.0f;
     cursus->pausa            = FALSUM;
 }
@@ -2507,10 +2510,7 @@ _arborem_curare (
         Ligamina* l = k ? &cursus->fenestra.secunda
             : &cursus->fenestra.ligamina;
 
-        (vacuum)ligamina_ictum(l, HARENA_ACTIO_ICTUS);
-        (vacuum)ligamina_ictum(l, HARENA_ACTIO_SALTUS);
-        (vacuum)ligamina_ictum(l, HARENA_ACTIO_FUGA);
-        (vacuum)ligamina_ictum(l, HARENA_ACTIO_IACTUS);
+        harena_arbor_ictus_delere(l);
         si (ligamina_ictum(l, HARENA_ACTIO_PAUSA))
         {
             cursus->arbor.patet = FALSUM;
