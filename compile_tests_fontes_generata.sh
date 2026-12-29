@@ -152,6 +152,7 @@ declare -a SOURCE_FILES=(
     "lib/corpora.c"
     "lib/corpora_forma.c"
     "lib/corpora_index.c"
+    "lib/corpora_solum.c"
     "lib/corpora_solutor.c"
     "lib/corpora_tactus.c"
     "lib/credentialia.c"
