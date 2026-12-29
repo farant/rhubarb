@@ -21,8 +21,8 @@ _viam_facere (
     {
         redde;
     }
-    dum (finis > ZEPHYRUM && prima[finis - I] != '/'
-        && prima[finis - I] != '\\')
+    dum (   finis > ZEPHYRUM && prima[finis - I] != '/'
+         && prima[finis - I] != '\\')
     {
         finis--;
     }

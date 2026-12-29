@@ -79,9 +79,9 @@ _sors (
 {
     i32 h = (k + I) * 2654435761u ^ (semen + I) * 1597334677u;
 
-    h  ^= h >> XV;
-    h  *= 2246822519u;
-    h  ^= h >> XIII;
+    h ^= h >> XV;
+    h *= 2246822519u;
+    h ^= h >> XIII;
     redde (f32)(h % 10007u) / 10007.0f;
 }
 
@@ -110,8 +110,8 @@ interior b32
 _solum_struere (
     AmbulatorElectioScaena* s)
 {
-        StatuaStructor* q = statua_structor_creare(s->piscina);
-    StereometriaVector  infra = _v(0.0f, -1000.0f, 0.0f);
+        StatuaStructor* q      = statua_structor_creare(s->piscina);
+    StereometriaVector  infra  = _v(0.0f, -1000.0f, 0.0f);
                    s32  herbae[III];
                    i32  a;
                    i32  k;
@@ -232,7 +232,8 @@ _silvam_parare (
         si (k < ARBORUM)
         {
             /* pinus plurimae, betulae, aceres: species primae tabulae */
-            i32 genus  = k % V == II ? I : k % V == IV ? II : ZEPHYRUM;
+            i32 genus  = k % V == II ? I
+                : k % V == IV ? II : ZEPHYRUM;
             i32 n      = a->numeri[tempus][genus];
 
             statua = n ? a->formae[tempus][genus][(i32)(_sors(k, I)
@@ -246,10 +247,10 @@ _silvam_parare (
         {
             statua = a->saxorum ? a->saxa[(k * III) % a->saxorum]
                 : NIHIL;
-            gyrus  = -2.9 + 0.62 * (f64)(k - ARBORUM);
-            longe  = 9.0f + 5.0f * _sors(k, IV);
+            gyrus = -2.9 + 0.62 * (f64)(k - ARBORUM);
+            longe = 9.0f + 5.0f * _sors(k, IV);
         }
-        si (!statua || !forma_locanda_facere(s->piscina,
+        si (   !statua || !forma_locanda_facere(s->piscina,
             (Statua*)(memoriae_index)statua, &r->forma))
         {
             perge;
@@ -291,7 +292,7 @@ ambulator_electio_scaena_creare (
  * nec in foco */
 interior vacuum
 _asseclas_locare (
-                 StatuaLocatae* index,
+                       StatuaLocatae* index,
     constans AmbulatorElectioQuadrum* q)
 {
     hic_manens constans f32 LOCI[ASSECLAE_MAXIMUS][II] = {
@@ -358,8 +359,8 @@ ambulator_electio_scaenam_pingere (
                        StatuaLocatae* index,
     constans AmbulatorElectioQuadrum* q)
 {
-    constans FiguraSpectata* g = NIHIL;
-           StatuaPictrixLux  lux = _lux();
+    constans FiguraSpectata* g    = NIHIL;
+           StatuaPictrixLux  lux  = _lux();
                StatuaOculus  oculus;
                         i32  k;
 

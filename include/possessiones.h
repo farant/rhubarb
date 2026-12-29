@@ -55,8 +55,8 @@ possessiones_incipere (
 vacuum
 possessiones_nominare (
            Possessiones* p,
-    constans character* persona,
-    constans character* titulus);
+     constans character* persona,
+     constans character* titulus);
 
 nomen structura {
     LudusServatusStatus status;   /* VACUUS: nulla, aut nihil umquam in

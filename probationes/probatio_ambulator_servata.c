@@ -41,8 +41,8 @@ _scribere (
 {
              Possessiones  p;
       LudusServatusStatus  status;
-    PossessionesServatae* s;
-                      b32 bene;
+     PossessionesServatae* s;
+                      b32  bene;
 
     s = possessiones_aperire(via, piscina, &p, &status);
     si (!s)
@@ -147,7 +147,8 @@ _sectio_seponere (
     _viam(via, "persona-4.volumen");
     CREDO_VERUM(_scribere(via, "golem", "Moss", IX, CL, c->piscina));
     CREDO_VERUM(ambulator_servata_legere(&s, PRIMA));
-    CREDO_FALSUM(ambulator_servatum_seponere(&s, s.numerus, c->piscina));
+    CREDO_FALSUM(ambulator_servatum_seponere(&s, s.numerus,
+        c->piscina));
     CREDO_VERUM(ambulator_servatum_seponere(&s, I, c->piscina));
     CREDO_AEQUALIS_I32(s.numerus, II);
     _viam(via, "persona-2.volumen");

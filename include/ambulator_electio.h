@@ -61,8 +61,8 @@ nomen structura {
                        b32 vetus;         /* creatio servato veteri
                                            * figuram dat */
         constans character* monitum;      /* aut NIHIL */
-                 character via[AMBULATOR_SERVATORUM_VIA];
-                       b32 per_moderamen; /* monita: bullae */
+                 character  via[AMBULATOR_SERVATORUM_VIA];
+                       b32  per_moderamen; /* monita: bullae */
     /* directio tenta repetitur */
                        i32 tenta;
                        i32 tenta_gradus;

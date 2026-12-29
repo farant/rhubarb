@@ -93,8 +93,8 @@ _textum_ponere (
 vacuum
 possessiones_nominare (
            Possessiones* p,
-    constans character* persona,
-    constans character* titulus)
+     constans character* persona,
+     constans character* titulus)
 {
     si (persona)
     {
@@ -460,8 +460,8 @@ possessiones_servare (
         peculium_nummi_titulus(c->nummi),
         (integer)c->res[PECULIUM_ASSECLA]);
     memset(&index, ZEPHYRUM, magnitudo(index));
-    index.summa   = _ch(summa);
-    index.tempus  = tempus;
+    index.summa = _ch(summa);
+    index.tempus = tempus;
     factum = ludus_servatus_committere(s->s, grex, &index, NIHIL);
     si (factum)
     {
@@ -559,8 +559,8 @@ possessiones_transferre (
     {
         status = &causa;
     }
-    *status = LUDUS_SERVATUS_VACUUS;
-    nova_est = filum_existit(nova);
+    *status   = LUDUS_SERVATUS_VACUUS;
+    nova_est  = filum_existit(nova);
     si (   !filum_existit(vetus)
         || (nova_est && !_numquam_scripta(nova, piscina)))
     {
@@ -594,7 +594,7 @@ possessiones_transferre (
         }
     }
     alioquin si (!_transitum_facere(transitus, &data, piscina, tempus,
-        status))
+                 status))
     {
         redde POSSESSIONES_TRANSLATIO_FRACTA;
     }

@@ -629,8 +629,8 @@ nomen structura {
     constans character* possessiones;  /* -possessiones; NIHIL: ut
                                         * editiones */
     constans character* persona;       /* -persona; NIHIL: servati */
-                   s64 electio;        /* -electio; -I ordinarie */
-                   s64 editiones;  /* -editiones; -I ordinarie */
+                   s64  electio;        /* -electio; -I ordinarie */
+                   s64  editiones;  /* -editiones; -I ordinarie */
 } Optiones;
 
 /* partes indicis scaenae, ordine quo adduntur (_scaenam_implere) */
@@ -856,13 +856,13 @@ nomen structura {
                       b32  electio_intrat;     /* velum clauditur */
                       b32  electio_lusa;       /* mundus iam ab alia
                                                 * persona calcatus */
-                      b32  fenestra_clausa;
-                      s32  servata_profunditas;
-                      i32  antrorum_modus;
-                      b32  in_hypogeo;
-                      b32  intrandum;         /* velum clauditur */
-                   Antrum  intrandi_os;
-                      b32  bulla_intus;       /* tenta cum foras itur:
+                      b32 fenestra_clausa;
+                      s32 servata_profunditas;
+                      i32 antrorum_modus;
+                      b32 in_hypogeo;
+                      b32 intrandum;         /* velum clauditur */
+                   Antrum intrandi_os;
+                      b32 bulla_intus;       /* tenta cum foras itur:
                                                * tacet donec solvitur */
                       i32 altitudo_petita;   /* tabulae: -altitudo */
     /* UNDA TERRAE (ambulator_unda.h): R, aut baculus sinister pressus */
@@ -1294,7 +1294,7 @@ _notitiam_electionis (
     {
         redde FALSUM;
     }
-    si (   n->genus == MODERAMEN_NOTITIA_MUTATA
+    si (   n->genus         == MODERAMEN_NOTITIA_MUTATA
         && n->lectio.bullae != ZEPHYRUM)
     {
         cursus->electio->per_moderamen = VERUM;
@@ -5929,10 +5929,11 @@ _electionem_pingere (
                          b32 bene;
 
     memset(&q, ZEPHYRUM, magnitudo(q));
-    q.persona      = ambulator_electio_persona(cursus->electio);
-    q.peculium     = ambulator_electio_peculium(cursus->electio);
-    q.asseclae     = cursus->asseclarum_pictura;
-    q.arboretum    = cursus->terra.tesserae ? &cursus->arboretum : NIHIL;
+    q.persona   = ambulator_electio_persona(cursus->electio);
+    q.peculium  = ambulator_electio_peculium(cursus->electio);
+    q.asseclae  = cursus->asseclarum_pictura;
+    q.arboretum =
+        cursus->terra.tesserae ? &cursus->arboretum : NIHIL;
     q.tempus_anni  = cursus->tempus_anni;
     q.mundi        = cursus->electionis_mundi;
     pictrix_magnitudo(cursus->pro.pictrix, &q.latitudo, &q.altitudo);
@@ -6920,7 +6921,7 @@ _personam_ludi_ponere (
     constans PersonaLudi* p = persona_ludi(personam_ludi_invenire(
         titulus));
 
-    si (p && !mundus_latus_personam_ponere(&cursus->ambulator.latus,
+    si (   p && !mundus_latus_personam_ponere(&cursus->ambulator.latus,
         p->statua))
     {
         fprintf(stderr, "ambulator: persona '%s' in volumine deest\n",
@@ -7083,7 +7084,7 @@ _electionem_incipere (
     {
         redde;
     }
-    si (cursus->pro.pictrix && cursus->pro.sp
+    si (   cursus->pro.pictrix && cursus->pro.sp
         && cursus->artium.scriptura)
     {
         cursus->electionis_scaena = ambulator_electio_scaena_creare(
@@ -7794,7 +7795,7 @@ _optiones_legere (
         }
         alioquin si (strcmp(argv[k], "-persona") == ZEPHYRUM)
         {
-            optiones->persona  = valor;
+            optiones->persona = valor;
             bene = personam_ludi_invenire(valor) < PERSONAE_LUDI;
         }
         alioquin si (strcmp(argv[k], "-editiones") == ZEPHYRUM)
@@ -8275,8 +8276,8 @@ _electionem_iudicare (
     optiones->visus_liber  = VERUM;
     optiones->hora         = optiones->hora >= ZEPHYRUM
         ? optiones->hora : XI;
-    optiones->initium_x    = ORDINARII_INITIUM_X;
-    optiones->initium_z    = ORDINARII_INITIUM_Z;
+    optiones->initium_x = ORDINARII_INITIUM_X;
+    optiones->initium_z = ORDINARII_INITIUM_Z;
     optiones->gyrus        = optiones->gyrus >= ZEPHYRUM
         ? optiones->gyrus : ORDINARII_GYRUS;
 }

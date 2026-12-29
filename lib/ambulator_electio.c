@@ -116,20 +116,20 @@ ambulator_electio_aperire (
     constans character* prima,
     constans character* via)
 {
-    /* @prima et @via ipsius @e esse possunt: ante leguntur quam quidquid
-     * purgatur */
+    /* @prima et @via ipsius @e esse possunt: ante leguntur quam
+     * quidquid purgatur */
     b32 bene = ambulator_servata_legere(&e->servata, prima);
 
     e->electa = via ? ambulator_servatum_invenire(&e->servata, via)
         : e->servata.numerus;
-    e->modus           = AMBULATOR_ELECTIO_INDEX;
-    e->persona         = ZEPHYRUM;
-    e->titulus         = ZEPHYRUM;
-    e->vetus           = FALSUM;
-    e->monitum         = NIHIL;
-    e->via[ZEPHYRUM]   = '\0';
-    e->tenta           = (i32)ELECTIO_ACTIONES;
-    e->tenta_gradus    = ZEPHYRUM;
+    e->modus          = AMBULATOR_ELECTIO_INDEX;
+    e->persona        = ZEPHYRUM;
+    e->titulus        = ZEPHYRUM;
+    e->vetus          = FALSUM;
+    e->monitum        = NIHIL;
+    e->via[ZEPHYRUM]  = '\0';
+    e->tenta          = (i32)ELECTIO_ACTIONES;
+    e->tenta_gradus   = ZEPHYRUM;
     si (!bene)
     {
         redde FALSUM;
@@ -339,8 +339,8 @@ ambulator_electio_agere (
             {
                 _seponere(e);
             }
-            alioquin si (actio == ELECTIO_ACTIO_REDIRE
-                || actio == ELECTIO_ACTIO_EXIRE)
+            alioquin si (   actio == ELECTIO_ACTIO_REDIRE
+                         || actio == ELECTIO_ACTIO_EXIRE)
             {
                 e->modus = AMBULATOR_ELECTIO_INDEX;
             }
@@ -504,7 +504,7 @@ _medium (
                      i32  x,
                      i32  y,
                      i32  color,
-     constans character* textus)
+      constans character* textus)
 {
     _textum(p, x - (i32)strlen(textus) * LITTERA / II, y, color,
         textus);
@@ -576,7 +576,8 @@ _indicem_pingere (
         }
         si (k == e->servata.numerus)
         {
-            _textum(p, PAGINA_X + VI, y + III, color, "+ New character");
+            _textum(p, PAGINA_X + VI, y + III, color,
+                "+ New character");
             perge;
         }
         sprintf(linea, "%.*s", (integer)ORDINIS_LITTERAE,
@@ -594,7 +595,7 @@ _spectatam_pingere (
                     Penicillus* p,
     constans AmbulatorElectio* e)
 {
-    constans AmbulatorServatum* s = _servatum(e);
+     constans AmbulatorServatum* s = _servatum(e);
               constans Peculium* c = ambulator_electio_peculium(e);
                       character  textus[LXXX];
                             i32  k;

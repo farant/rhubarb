@@ -33,16 +33,16 @@ _vetus_scribere (
      LudusServatusStatus  status;
     PossessionesServatae* s = possessiones_aperire(PRIMA, c->piscina,
         &p, &status);
-                     b32  bene;
+                     b32 bene;
 
     si (!s)
     {
         redde FALSUM;
     }
-    p.peculium.nummi                 = CCXXXIV;
-    p.peculium.res[PECULIUM_ASSECLA] = II;
-    p.peculium.formae[I]             = ASSECLA_FLOS;
-    bene = possessiones_servare(s, &p, C);
+    p.peculium.nummi                  = CCXXXIV;
+    p.peculium.res[PECULIUM_ASSECLA]  = II;
+    p.peculium.formae[I]              = ASSECLA_FLOS;
+    bene                              = possessiones_servare(s, &p, C);
     possessiones_claudere(s);
     redde bene;
 }
@@ -124,7 +124,7 @@ interior vacuum
 _sectio_vetus (
     CredoContextus* c)
 {
-    PossessionesConspectus visum;
+    PossessionesConspectus  visum;
          constans Peculium* p;
 
     _locum_parare(c);
@@ -234,7 +234,7 @@ _sectio_claves (
 {
     Ligamina* l = (Ligamina*)piscina_allocare_ordinatum(c->piscina,
         magnitudo(*l), VIII);
-         i32  k;
+         i32 k;
 
     _locum_parare(c);
     memset(l, ZEPHYRUM, magnitudo(*l));
