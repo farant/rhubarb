@@ -161,7 +161,7 @@
              plagulae="tools/saltator.c"/>
     <familia titulus="harena"
              descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
-             moduli="harena_acta harena_conclave harena_fenestra harena_mores
+             moduli="harena_acta harena_conclave harena_fenestra harena_hypogeum harena_hypogeum_pictura harena_mores
                      harena_personae harena_pictura harena_sonus"
              plagulae="tools/harena.c"/>
     <familia titulus="ambulator"

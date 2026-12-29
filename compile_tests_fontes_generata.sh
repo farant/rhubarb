@@ -265,6 +265,7 @@ declare -a SOURCE_FILES=(
     "lib/grex_constitutio.c"
     "lib/harena_acta.c"
     "lib/harena_conclave.c"
+    "lib/harena_hypogeum.c"
     "lib/harena_mores.c"
     "lib/harmonia.c"
     "lib/herbarium.c"
