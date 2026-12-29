@@ -23,7 +23,6 @@
 #define ALTITUDO    540
 #define VIA_PLANI   "probationes/fixa/statuae/planum.glb"
 #define VIA_FUNGI   "probationes/fixa/statuae/fungus.glb"
-#define STATUS      "build/probatio_ambulator_officina.txt"
 #define BITUS(k)    ((i32)I << (k))
 
 nomen structura {
@@ -39,6 +38,24 @@ nomen structura {
 
 /* index probationis: genitores domus; ante sectionem impletur */
 hic_manens Genitores index_domus;
+
+/* via sub area sectionis (credo_area), non in build/ arboris: fabrica
+ * scripturam extra aream membri recusat ('scripsit extra vestigium') */
+interior constans character*
+_status_via (
+    CredoContextus* c)
+{
+    constans character* area = credo_area(c);
+                chorda  via;
+
+    si (area == NIHIL)
+    {
+        area = "build";
+    }
+    via = chorda_concatenare(chorda_ex_literis(area, c->piscina),
+        chorda_ex_literis("/status.txt", c->piscina), c->piscina);
+    redde chorda_ut_cstr(via, c->piscina);
+}
 
 interior vacuum
 _genitores_parare (
@@ -128,7 +145,7 @@ _orbem (
     hospes.dimittere  = _dimittere;
     hospes.redire     = _redire;
     ambulator_officina_initiare(&w->o, c->piscina, &w->a, &hospes);
-    w->o.status_via = STATUS;
+    w->o.status_via = _status_via(c);
     redde w;
 }
 
@@ -225,10 +242,10 @@ _sectio_mundus (
     x          = w->a.latus.lusor.corpus.x;
     z          = w->a.latus.lusor.corpus.z;
     p.genitor  = "lapis";
-    (vacuum)filum_delere(STATUS);
+    (vacuum)filum_delere(_status_via(c));
     CREDO_NECESSE (ambulator_officina_parare(&w->o, &p));
     CREDO_VERUM (w->o.scaena != NIHIL);
-    CREDO_VERUM (filum_existit(STATUS));
+    CREDO_VERUM (filum_existit(_status_via(c)));
     CREDO_FALSUM (ambulator_officina_curare(&w->o));
 
     CREDO_GRADUS("parametrum mutatum: mundus restruitur, semel");
@@ -265,7 +282,7 @@ _sectio_mundus (
     CREDO_AEQUALIS_I32 (w->reditus, I);
     CREDO_VERUM (w->o.scaena == NIHIL);
     CREDO_VERUM (w->reditus_x == x && w->reditus_z == z);
-    (vacuum)filum_delere(STATUS);
+    (vacuum)filum_delere(_status_via(c));
     _finire(w);
 }
 
