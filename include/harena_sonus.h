@@ -24,6 +24,7 @@ nomen enumeratio {
     HARENA_SONUS_NUMMUS = ZEPHYRUM,
     HARENA_SONUS_EMPTIO,
     HARENA_SONUS_NEGAT,              /* emi non potuit */
+    HARENA_SONUS_SANAT,              /* assecla ducem */
     HARENA_SONI_RERUM
 } HarenaSonusRei;
 

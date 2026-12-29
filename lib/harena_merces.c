@@ -52,6 +52,18 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "merces.pretium.assecla", CONSTITUTIO_NUMERUS,
       REI(pretium, PECULIUM_ASSECLA), "0", "999", "1",
       "Sproutling pet: price in acorns" },
+    { "merces.pretium.spina", CONSTITUTIO_NUMERUS,
+      REI(pretium, PECULIUM_SPINA), "0", "999", "1",
+      "Thornling (pet upgrade):"
+      " price in acorns" },
+    { "merces.pretium.boletus", CONSTITUTIO_NUMERUS,
+      REI(pretium, PECULIUM_BOLETUS), "0", "999", "1",
+      "Puffling (pet upgrade):"
+      " price in acorns" },
+    { "merces.pretium.flos", CONSTITUTIO_NUMERUS,
+      REI(pretium, PECULIUM_FLOS), "0", "999", "1",
+      "Bloomling (pet upgrade):"
+      " price in acorns" },
     { "merces.pretium.remedium", CONSTITUTIO_NUMERUS,
       REI(pretium, PECULIUM_REMEDIUM), "0", "999", "1",
       "Berry: price in acorns" },
@@ -70,6 +82,18 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "merces.maxima.assecla", CONSTITUTIO_NUMERUS,
       REI(maxima, PECULIUM_ASSECLA), "0", "12", "1",
       "Sproutling pet: most you can own (0: never sold)" },
+    { "merces.maxima.spina", CONSTITUTIO_NUMERUS,
+      REI(maxima, PECULIUM_SPINA), "0", "12", "1",
+      "Thornling (pet upgrade):"
+      " most you can own (0: never sold)" },
+    { "merces.maxima.boletus", CONSTITUTIO_NUMERUS,
+      REI(maxima, PECULIUM_BOLETUS), "0", "12", "1",
+      "Puffling (pet upgrade):"
+      " most you can own (0: never sold)" },
+    { "merces.maxima.flos", CONSTITUTIO_NUMERUS,
+      REI(maxima, PECULIUM_FLOS), "0", "12", "1",
+      "Bloomling (pet upgrade):"
+      " most you can own (0: never sold)" },
     { "merces.maxima.remedium", CONSTITUTIO_NUMERUS,
       REI(maxima, PECULIUM_REMEDIUM), "0", "1", "1",
       "Berry: 1 sold, 0 never" },
@@ -88,6 +112,18 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "merces.pondus.assecla", CONSTITUTIO_NUMERUS,
       REI(pondus, PECULIUM_ASSECLA), "0", "20", "1",
       "Sproutling pet: how often merchants have it" },
+    { "merces.pondus.spina", CONSTITUTIO_NUMERUS,
+      REI(pondus, PECULIUM_SPINA), "0", "20", "1",
+      "Thornling (pet upgrade):"
+      " how often merchants have it" },
+    { "merces.pondus.boletus", CONSTITUTIO_NUMERUS,
+      REI(pondus, PECULIUM_BOLETUS), "0", "20", "1",
+      "Puffling (pet upgrade):"
+      " how often merchants have it" },
+    { "merces.pondus.flos", CONSTITUTIO_NUMERUS,
+      REI(pondus, PECULIUM_FLOS), "0", "20", "1",
+      "Bloomling (pet upgrade):"
+      " how often merchants have it" },
     { "merces.pondus.remedium", CONSTITUTIO_NUMERUS,
       REI(pondus, PECULIUM_REMEDIUM), "0", "20", "1",
       "Berry: how often merchants have it" },
@@ -103,6 +139,22 @@ hic_manens constans ConstitutioMos MORES[] = {
       offsetof(HarenaMercesMores, peculium.remedii_vita), "1", "20",
       "1",
       "Berry: hearts it gives back" },
+    { "merces.spina.damnum", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMercesMores, asseclae.spinae_damnum), "1", "10",
+      "1",
+      "Thornling: how many times the usual damage" },
+    { "merces.spina.mora", CONSTITUTIO_FRACTUS,
+      offsetof(HarenaMercesMores, asseclae.spinae_mora), "0.1", "1",
+      "0.05",
+      "Thornling: its wait between hits (1: as other pets)" },
+    { "merces.boletus.radius", CONSTITUTIO_FRACTUS,
+      offsetof(HarenaMercesMores, asseclae.boleti_radius), "0", "8",
+      "0.2",
+      "Puffling: how far its cloud reaches" },
+    { "merces.flos.mora", CONSTITUTIO_FRACTUS,
+      offsetof(HarenaMercesMores, asseclae.floris_mora), "2", "300",
+      "1",
+      "Bloomling: seconds between hearts it heals" },
     { "merces.assecla.damnum", CONSTITUTIO_NUMERUS,
       offsetof(HarenaMercesMores, asseclae.damnum), "0", "20", "1",
       "Sproutling pet: damage of one hit" },
@@ -377,8 +429,9 @@ harena_merces_post (
         ? merces->nuntii_tempus - dt : 0.0f;
     /* comites ante praedam: quos ipsi vincunt eodem gradu spargunt */
     (vacuum)asseclae_gradi(&merces->asseclae, &mores->asseclae,
-        (i32)merces->peculium.res[PECULIUM_ASSECLA], pugna, pugna_mores,
-        dt);
+        (i32)merces->peculium.res[PECULIUM_ASSECLA],
+        merces->peculium.formae, harena_hypogeum_vita(h, pugna_mores),
+        pugna, pugna_mores, dt);
     merces->capti = praeda_gradi(&merces->praeda, &mores->praeda, pugna,
         dt);
     peculium_nummos_addere(&merces->peculium, merces->capti);

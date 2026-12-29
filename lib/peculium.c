@@ -19,6 +19,9 @@ hic_manens constans structura {
     { "Feather", "One more jump in the air" },
     { "Swift shoes", "You run faster" },
     { "Sproutling", "Follows you and fights for you" },
+    { "Thornling", "Changes a pet: it hits much harder" },
+    { "Puffling", "Changes a pet: it hits all enemies near" },
+    { "Bloomling", "Changes a pet: it heals you now and then" },
     { "Berry", "Heals you now" }
 };
 
@@ -32,18 +35,27 @@ peculium_mores_ordinarii (vacuum)
     m.pretium[PECULIUM_PINNA]       = XII;
     m.pretium[PECULIUM_CALCEI]      = XXIV;
     m.pretium[PECULIUM_ASSECLA]       = X;
+    m.pretium[PECULIUM_SPINA]       = XIV;
+    m.pretium[PECULIUM_BOLETUS]     = XVI;
+    m.pretium[PECULIUM_FLOS]        = XVIII;
     m.pretium[PECULIUM_REMEDIUM]    = IV;
     m.maxima[PECULIUM_CRYSTALLUS]   = V;
     m.maxima[PECULIUM_CALIGAE]      = I;
     m.maxima[PECULIUM_PINNA]        = III;
     m.maxima[PECULIUM_CALCEI]       = III;
     m.maxima[PECULIUM_ASSECLA]        = VIII;
+    m.maxima[PECULIUM_SPINA]        = IV;
+    m.maxima[PECULIUM_BOLETUS]      = IV;
+    m.maxima[PECULIUM_FLOS]         = II;
     m.maxima[PECULIUM_REMEDIUM]     = I;
     m.pondus[PECULIUM_CRYSTALLUS]   = IV;
     m.pondus[PECULIUM_CALIGAE]      = III;
     m.pondus[PECULIUM_PINNA]        = III;
     m.pondus[PECULIUM_CALCEI]       = I;
     m.pondus[PECULIUM_ASSECLA]        = V;
+    m.pondus[PECULIUM_SPINA]        = II;
+    m.pondus[PECULIUM_BOLETUS]      = II;
+    m.pondus[PECULIUM_FLOS]         = II;
     m.pondus[PECULIUM_REMEDIUM]     = II;
     m.caligarum_vis                 = 1.0f;
     m.calceorum_vis                 = 1.0f;
@@ -78,11 +90,40 @@ peculium_nummos_addere (
 }
 
 interior b32
+_forma_est (
+    i32 res)
+{
+    redde res >= PECULIUM_SPINA && res <= PECULIUM_FLOS;
+}
+
+/* bestiola prima adhuc simplex; ASSECLAE_MAXIMUS: nulla */
+interior i32
+_simplex (
+    constans Peculium* p)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < ASSECLAE_MAXIMUS
+        && (s32)k < p->res[PECULIUM_ASSECLA]; k++)
+    {
+        si (p->formae[k] == ASSECLA_SIMPLEX)
+        {
+            redde k;
+        }
+    }
+    redde ASSECLAE_MAXIMUS;
+}
+
+interior b32
 _plenum (
          constans Peculium* p,
     constans PeculiumMores* m,
                        i32  res)
 {
+    si (_forma_est(res) && _simplex(p) == ASSECLAE_MAXIMUS)
+    {
+        redde VERUM;
+    }
     redde res != PECULIUM_REMEDIUM && p->res[res] >= m->maxima[res];
 }
 
@@ -162,6 +203,11 @@ peculium_emere (
     }
     peculium->nummi          -= mores->pretium[res];
     taberna->vendita[index]  = VERUM;
+    si (_forma_est((i32)res))
+    {
+        peculium->formae[_simplex(peculium)] = (AsseclaForma)(
+            (i32)res - PECULIUM_SPINA + ASSECLA_SPINA);
+    }
     si (res != PECULIUM_REMEDIUM)
     {
         peculium->res[res]++;

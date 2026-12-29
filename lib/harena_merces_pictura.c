@@ -26,7 +26,7 @@ structura HarenaMercesPictura {
     Forma cista;
     Forma tapes;
     Forma merces[PECULIUM_RES];
-    Forma comes[II];                 /* gressus alternus */
+    Forma comes[ASSECLAE_FORMAE][II];    /* gressus alternus */
 };
 
 
@@ -236,15 +236,74 @@ _ignem_struere (
     redde VERUM;
 }
 
+/* quod formam a simplici procul discernit */
+interior vacuum
+_ornare (
+    StatuaStructor* s,
+      AsseclaForma  species)
+{
+    s32 a;
+    s32 b;
+    i32 k;
+
+    si (species == ASSECLA_SPINA)
+    {
+        a = _color(s, 250.0f, 236.0f, 200.0f);
+        per (k = ZEPHYRUM; k < V; k++)
+        {
+            f32 z = 0.12f - (f32)k * 0.09f;
+            f32 l = k == II ? 0.24f : (k % II ? 0.19f : 0.13f);
+
+            /* crista a fronte ad tergum, et latera */
+            statua_structor_capsa(s, a, _v(0.0f, 0.44f - (f32)k * 0.03f,
+                z), _v(0.06f, l, 0.06f));
+        }
+        statua_structor_capsa(s, a, _v(0.24f, 0.28f, 0.0f), _v(0.18f,
+            0.06f, 0.06f));
+        statua_structor_capsa(s, a, _v(-0.24f, 0.28f, 0.0f), _v(0.18f,
+            0.06f, 0.06f));
+    }
+    si (species == ASSECLA_BOLETUS)
+    {
+        a = _color(s, 104.0f, 56.0f, 176.0f);
+        b = _color(s, 248.0f, 238.0f, 255.0f);
+        _gleba(s, a, 0.0f, 0.66f, 0.0f, 0.38f, 0.17f);
+        _gleba(s, b, 0.16f, 0.78f, 0.12f, 0.07f, 0.05f);
+        _gleba(s, b, -0.14f, 0.79f, 0.06f, 0.08f, 0.05f);
+        _gleba(s, b, 0.02f, 0.8f, -0.16f, 0.07f, 0.05f);
+    }
+    si (species == ASSECLA_FLOS)
+    {
+        a = _color(s, 255.0f, 246.0f, 250.0f);
+        b = _color(s, 255.0f, 204.0f, 70.0f);
+        per (k = ZEPHYRUM; k < VI; k++)
+        {
+            f64 u = (f64)k * 1.0471976;
+
+            _gleba(s, a, 0.21f * (f32)cos(u), 0.68f,
+                0.21f * (f32)sin(u), 0.14f, 0.06f);
+        }
+        _gleba(s, b, 0.0f, 0.73f, 0.0f, 0.11f, 0.08f);
+    }
+}
+
 /* res emendae et comes ipse; origo in imo */
 interior b32
 _comitem_struere (
-    Piscina* piscina,
-      Forma* forma,
-        f32  gressus)
+         Piscina* piscina,
+           Forma* forma,
+    AsseclaForma  species,
+             f32  gressus)
 {
+    hic_manens constans f32 CUTES[ASSECLAE_FORMAE][III] = {
+        { 250.0f, 206.0f, 92.0f },
+        { 226.0f, 74.0f, 58.0f },
+        { 164.0f, 110.0f, 226.0f },
+        { 250.0f, 166.0f, 200.0f }
+    };
     StatuaStructor* s     = statua_structor_creare(piscina);
-               s32  cutis = _color(s, 250.0f, 206.0f, 92.0f);
+               s32  cutis = _color(s, CUTES[species][ZEPHYRUM],
+                   CUTES[species][I], CUTES[species][II]);
                s32  folium = _color(s, 96.0f, 206.0f, 92.0f);
                s32  niger = _color(s, 28.0f, 24.0f, 28.0f);
                i32  k;
@@ -258,9 +317,13 @@ _comitem_struere (
 
         _gleba(s, niger, u * 0.08f, 0.36f, 0.18f, 0.035f, 0.055f);
         _gleba(s, cutis, u * 0.1f, 0.05f, u * gressus, 0.075f, 0.07f);
-        statua_structor_capsa(s, folium, _v(u * 0.13f, 0.66f, 0.0f),
-            _v(0.24f, 0.05f, 0.14f));
+        si (species == ASSECLA_SIMPLEX || species == ASSECLA_SPINA)
+        {
+            statua_structor_capsa(s, folium, _v(u * 0.13f, 0.66f, 0.0f),
+                _v(0.24f, 0.05f, 0.14f));
+        }
     }
+    _ornare(s, species);
     redde _finire(piscina, s, forma);
 }
 
@@ -373,7 +436,15 @@ _merces_struere (
     {
         redde FALSUM;
     }
-    redde _comitem_struere(piscina, &p->merces[PECULIUM_ASSECLA], 0.0f);
+    per (k = ZEPHYRUM; k < ASSECLAE_FORMAE; k++)
+    {
+        si (!_comitem_struere(piscina, &p->merces[PECULIUM_ASSECLA + k],
+            (AsseclaForma)k, 0.0f))
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
 }
 
 HarenaMercesPictura*
@@ -385,6 +456,7 @@ harena_merces_pictura_creare (
          StatuaStructor* s;
                     s32  a;
                     s32  b;
+                    i32  k;
 
     si (!p)
     {
@@ -397,11 +469,19 @@ harena_merces_pictura_creare (
         || !_tentorium_struere(piscina, &p->tentorium)
         || !_mercatorem_struere(piscina, &p->mercator)
         || !_ignem_struere(piscina, p)
-        || !_merces_struere(piscina, p)
-        || !_comitem_struere(piscina, &p->comes[ZEPHYRUM], 0.1f)
-        || !_comitem_struere(piscina, &p->comes[I], -0.1f))
+        || !_merces_struere(piscina, p))
     {
         redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < ASSECLAE_FORMAE; k++)
+    {
+        si (   !_comitem_struere(piscina, &p->comes[k][ZEPHYRUM],
+                (AsseclaForma)k, 0.1f)
+            || !_comitem_struere(piscina, &p->comes[k][I],
+                (AsseclaForma)k, -0.1f))
+        {
+            redde NIHIL;
+        }
     }
 
     /* cista glandibus plena */
@@ -543,7 +623,8 @@ harena_merces_locare (
                        == ASSECLA_SEQUITUR ? 0.12f * (f32)fabs(sin(
                            (f64)(mundi * 16.0f + (f32)k))) : 0.0f;
 
-        _locare(index, &pictura->comes[c->currit ? gressus : ZEPHYRUM],
+        _locare(index, &pictura->comes[c->forma][c->currit ? gressus
+            : ZEPHYRUM],
             c->x, c->y + salit, c->z, (f32)atan2((f64)c->ante_x,
                 (f64)c->ante_z));
     }

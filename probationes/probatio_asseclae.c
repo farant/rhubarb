@@ -15,6 +15,8 @@ nomen structura {
          Asseclae a;
     AsseclaeMores mores;
               i32 ictus;
+     AsseclaForma formae[ASSECLAE_MAXIMUS];
+              s32 plena;
 } Ludus;
 
 interior vacuum
@@ -44,8 +46,8 @@ _gradus (
     per (k = ZEPHYRUM; k < numerus; k++)
     {
         pugna_gradi(&l->p, &l->m, &v, PUGNA_DT);
-        l->ictus += asseclae_gradi(&l->a, &l->mores, asseclae, &l->p,
-            &l->m, PUGNA_DT);
+        l->ictus += asseclae_gradi(&l->a, &l->mores, asseclae,
+            l->formae, l->plena, &l->p, &l->m, PUGNA_DT);
     }
 }
 
@@ -140,9 +142,81 @@ _sectio_pugnant (
     CREDO_AEQUALIS_I32(l.ictus, ZEPHYRUM);
 }
 
+/* vitae a duabus creaturis (petita, vicina) ictu primo amissae */
+interior vacuum
+_ictum_metiri (
+            Ludus* l,
+     AsseclaForma  species,
+              s32* petitae,
+              s32* vicinae)
+{
+    i32 a;
+    i32 b;
+    i32 k;
+
+    _incipere(l);
+    l->formae[ZEPHYRUM] = species;
+    a = pugna_creaturam_addere(&l->p, &l->m, PUGNA_LIMAX, 1.0f, 3.0f,
+        0.0f);
+    b = pugna_creaturam_addere(&l->p, &l->m, PUGNA_LIMAX, 1.0f, 4.4f,
+        0.0f);
+    CREDO_NECESSE(a != PUGNA_NEMO && b != PUGNA_NEMO);
+    l->p.creaturae[a].vita = C;
+    l->p.creaturae[b].vita = C;
+    l->p.creaturae[a].motus = PUGNA_QUIESCIT;
+    l->p.creaturae[b].motus = PUGNA_QUIESCIT;
+    l->p.athletae[ZEPHYRUM].tutum = 1.0e6f;
+    per (k = ZEPHYRUM; k < 900u && l->ictus == ZEPHYRUM; k++)
+    {
+        _gradus(l, 0.0f, I, I);
+    }
+    *petitae = (s32)C - l->p.creaturae[a].vita;
+    *vicinae = (s32)C - l->p.creaturae[b].vita;
+}
+
+interior vacuum
+_sectio_formae (
+    CredoContextus* c)
+{
+            Ludus l;
+     PugnaAthleta* dux = &l.p.athletae[ZEPHYRUM];
+              s32 a;
+              s32 b;
+
+    (vacuum)c;
+    CREDO_GRADUS("simplex unam, spina gravius, boletus duas ferit");
+    _ictum_metiri(&l, ASSECLA_SIMPLEX, &a, &b);
+    CREDO_AEQUALIS_S32(a + b, l.mores.damnum);
+    _ictum_metiri(&l, ASSECLA_SPINA, &a, &b);
+    CREDO_AEQUALIS_S32(a + b, l.mores.damnum * l.mores.spinae_damnum);
+    _ictum_metiri(&l, ASSECLA_BOLETUS, &a, &b);
+    CREDO_AEQUALIS_S32(a, l.mores.damnum);
+    CREDO_AEQUALIS_S32(b, l.mores.damnum);
+
+    CREDO_GRADUS("flos laesum sanat, semel per moram, non ultra plenam");
+    _incipere(&l);
+    l.plena               = V;
+    l.formae[ZEPHYRUM]    = ASSECLA_FLOS;
+    dux->vita             = II;
+    _gradus(&l, 0.0f, I, LX);
+    CREDO_AEQUALIS_S32(dux->vita, (s32)III);
+    _gradus(&l, 0.0f, I, (i32)(l.mores.floris_mora / PUGNA_DT) + X);
+    CREDO_AEQUALIS_S32(dux->vita, (s32)IV);
+    dux->vita = V;
+    _gradus(&l, 0.0f, I, (i32)(l.mores.floris_mora / PUGNA_DT) + X);
+    CREDO_AEQUALIS_S32(dux->vita, (s32)V);
+
+    CREDO_GRADUS("iacentem non excitat");
+    dux->vita   = ZEPHYRUM;
+    dux->actus  = PUGNA_IACET;
+    _gradus(&l, 0.0f, I, I);
+    CREDO_AEQUALIS_S32(dux->vita, ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "sequuntur", _sectio_sequuntur, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pugnant", _sectio_pugnant, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "formae", _sectio_formae, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -10,6 +10,9 @@
  * quarum summa iam habetur non offertur; REMEDIUM semper superest,
  * ergo tres semper sunt.
  *
+ * FORMAE bestiolae novam non dant, sed unam ex habitis mutant: primam
+ * quae adhuc simplex est. Sine tali non offeruntur.
+ *
  * AUCTUS lusorum omnium communes sunt: peculium_augere in quemque
  * athletam ante gradum quemque scribit (PugnaAthleta: fugae_additae,
  * saltus_additi, saltus_auctus, cursus_auctus). Sine rebus omnia 0.
@@ -26,6 +29,7 @@
 /* <aedilis corpus="lib/peculium.c"/> */
 
 #include "latina.h"
+#include "asseclae.h"
 #include "pugna.h"
 
 #define PECULIUM_MERCES     3
@@ -36,7 +40,10 @@ nomen enumeratio {
     PECULIUM_CALIGAE,                /* saltus altior */
     PECULIUM_PINNA,                  /* saltus in aere */
     PECULIUM_CALCEI,                 /* cursus celerior */
-    PECULIUM_ASSECLA,                  /* bestiola quae sequitur */
+    PECULIUM_ASSECLA,                /* bestiola quae sequitur */
+    PECULIUM_SPINA,                  /* formae: asseclae.h */
+    PECULIUM_BOLETUS,
+    PECULIUM_FLOS,
     PECULIUM_REMEDIUM,               /* statim sanat, non servatur */
     PECULIUM_RES
 } PeculiumRes;
@@ -52,8 +59,9 @@ nomen structura {
 } PeculiumMores;
 
 nomen structura {
-    s32 nummi;
-    s32 res[PECULIUM_RES];
+             s32 nummi;
+             s32 res[PECULIUM_RES];
+    AsseclaForma formae[ASSECLAE_MAXIMUS];   /* bestiolae cuiusque */
 } Peculium;
 
 nomen structura {

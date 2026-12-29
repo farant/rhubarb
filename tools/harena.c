@@ -24,7 +24,7 @@
  * boss gate key hoist stairs camp): semen proximum quod tale habet.
  * Creaturae victae glandes spargunt; mercator in castris res tres
  * vendit (lib/harena_merces.c). -glandes N: cum N glandibus incipit,
- * -asseclae N: cum N bestiolis.
+ * -asseclae N: cum N bestiolis, -formae: variis.
  * Leges in lib/harena_hypogeum.c, pictura in harena_hypogeum_pictura.
  *
  * SOLA A LATERE: ex solis hypogei quaedam (numerus harena.saltus.per)
@@ -150,6 +150,7 @@ nomen structura {
                    s32  solum;          /* profunditas initii */
                    s32  glandes;
                    s32  asseclae;
+                   b32  formae;
     constans character* cubiculum;     /* ubi incipiendum; NIHIL */
 } Optiones;
 
@@ -181,6 +182,7 @@ nomen structura {
    HarenaMercesPictura* mercium_pictura;
                    s32  glandes;        /* initio ludi */
                    s32  asseclae;       /* item */
+                   b32  formae;         /* item: variae */
                    i32  athletarum;
                    b32  socius_abest;   /* moderamen eius seiunctum */
                    f32  recessus;       /* oculi, cum duo distant */
@@ -235,7 +237,7 @@ _usus (vacuum)
         "              [-rogationes 0|1|FILE] [-volume 0..100]\n"
         "              [-hypogeum [-duo] [-solum N]\n"
         "               [-cubiculum ROOM | -saltus] [-glandes N]\n"
-        "               [-asseclae N]]\n"
+        "               [-asseclae N [-formae]]]\n"
         "              [-gigas [-duo]]\n"
         "       harena -rogare WORDS\n"
         "characters: fox rabbit golem raccoon giraffe mushroom"
@@ -380,6 +382,10 @@ _optiones_legere (
         {
             o->hypogeum = VERUM;
         }
+        alioquin si (strcmp(argv[k], "-formae") == ZEPHYRUM)
+        {
+            o->formae    = VERUM;
+        }
         alioquin si (strcmp(argv[k], "-saltus") == ZEPHYRUM)
         {
             o->hypogeum  = VERUM;
@@ -453,6 +459,7 @@ _tabulam_parare (
     cursus->mercium         = harena_merces_mores_ordinarii();
     cursus->glandes         = o->glandes;
     cursus->asseclae        = o->asseclae;
+    cursus->formae          = o->formae;
     cursus->tabula          = constitutio_creare(cursus->piscina);
     si (   !cursus->tabula
         || !pugna_constitutio_instituere(cursus->tabula, &cursus->mores,
@@ -690,6 +697,10 @@ _merces_sonare (
     {
         harena_sonum_rei(&cursus->sonus, HARENA_SONUS_EMPTIO);
     }
+    si (cursus->merces.asseclae.sanati > ZEPHYRUM)
+    {
+        harena_sonum_rei(&cursus->sonus, HARENA_SONUS_SANAT);
+    }
     si (cursus->merces.negat)
     {
         harena_sonum_rei(&cursus->sonus, HARENA_SONUS_NEGAT);
@@ -816,6 +827,8 @@ interior vacuum
 _pugnam_novam (
     Cursus* cursus)
 {
+    i32 k;
+
     si (cursus->in_gigante)
     {
         gigas_incipere(&cursus->gigas, &cursus->pugna, &cursus->mores,
@@ -840,6 +853,11 @@ _pugnam_novam (
     harena_merces_incipere(&cursus->merces, cursus->glandes,
         (i64)cursus->semen);
     cursus->merces.peculium.res[PECULIUM_ASSECLA] = cursus->asseclae;
+    per (k = ZEPHYRUM; cursus->formae && k < (i32)cursus->asseclae; k++)
+    {
+        cursus->merces.peculium.formae[k] = (AsseclaForma)(k
+            % ASSECLAE_FORMAE);
+    }
     cursus->hypogeum.gigantis  = &cursus->gigantis;
     cursus->in_saltu           = FALSUM;
     si (cursus->ab_saltu && cursus->in_hypogeo && !cursus->fractum)

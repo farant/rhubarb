@@ -17,3 +17,16 @@
   a player got over the drawn wall and out of the floor.
 - An older module is called `comitatus` (accompaniment in music). The pets
   are therefore `asseclae`.
+
+## 2026-12-28: pets that change
+
+Fran's idea: sometimes the merchant sells an upgrade for a pet you own
+instead of a new pet. Built as three more wares (PECULIUM_SPINA,
+_BOLETUS, _FLOS) that turn the first still-plain pet into a form
+(`AsseclaForma`): the thornling hits harder and faster, the puffling
+hits everything near its target, the bloomling gives a hurt leader one
+heart every 30 s. They are only offered while a plain pet is left.
+`Peculium.formae[k]` belongs to pet k, so the swarm size stays
+`res[PECULIUM_ASSECLA]`. Healing sits in asseclae.c, which is why
+asseclae_gradi now takes the full health. The wares follow what you own
+at the moment the floor is entered (or a purchase refreshes them).

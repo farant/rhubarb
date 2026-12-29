@@ -28,6 +28,10 @@ asseclae_mores_ordinarii (vacuum)
     m.celeritas   = 8.0f;
     m.conspectus  = 6.0f;
     m.impulsus    = 1.5f;
+    m.spinae_damnum  = II;
+    m.spinae_mora    = 0.6f;
+    m.boleti_radius  = 2.2f;
+    m.floris_mora    = 30.0f;
     redde m;
 }
 
@@ -227,6 +231,62 @@ _ambulare (
     }
 }
 
+/* BOLETUS: nubes ceteros circa petitum tangit */
+interior vacuum
+_nubem_spargere (
+                      Pugna* pugna,
+        constans PugnaMores* pugna_mores,
+     constans AsseclaeMores* mores,
+                        i32  petitus,
+                        f32  x,
+                        f32  z)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+    {
+        constans PugnaCreatura* b = &pugna->creaturae[k];
+                           f32  ad_x = b->x - x;
+                           f32  ad_z = b->z - z;
+                           f32  l    = _distantia(ad_x, ad_z);
+
+        si (k == petitus || !_hostis(b) || l > mores->boleti_radius)
+        {
+            perge;
+        }
+        l = l > 0.01f ? l : 1.0f;
+        (vacuum)pugna_creaturam_percutere(pugna, pugna_mores, k,
+            mores->damnum, ad_x / l, ad_z / l, mores->impulsus);
+    }
+}
+
+/* FLOS: dux laesus vitam unam recipit. VERUM: sanavit */
+interior b32
+_sanare (
+                  Assecla* c,
+                      i32  index,
+    constans AsseclaeMores* mores,
+                      s32  plena,
+                    Pugna* pugna,
+                      f32  dt)
+{
+    PugnaAthleta* dux = &pugna->athletae[index % pugna->athletarum];
+
+    si (c->forma != ASSECLA_FLOS)
+    {
+        redde FALSUM;
+    }
+    c->sanatio = c->sanatio > dt ? c->sanatio - dt : 0.0f;
+    si (   c->sanatio > 0.0f || dux->actus == PUGNA_IACET
+        || dux->vita >= plena)
+    {
+        redde FALSUM;
+    }
+    dux->vita++;
+    c->sanatio = mores->floris_mora;
+    redde VERUM;
+}
+
 /* VERUM: percussit */
 interior b32
 _comitem_gradi (
@@ -266,14 +326,24 @@ _comitem_gradi (
         si (_arcu_ferri(c, b->x, b->y, b->z, ARCUS_TEMPUS,
             ARCUS_ALTITUDO))
         {
+            f32 x_petiti = b->x;
+            f32 z_petiti = b->z;
+
             tulit = pugna_creaturam_percutere(pugna, pugna_mores,
-                c->meta, mores->damnum, c->ante_x, c->ante_z,
-                mores->impulsus);
+                c->meta, c->forma == ASSECLA_SPINA ? mores->damnum
+                    * mores->spinae_damnum : mores->damnum, c->ante_x,
+                c->ante_z, mores->impulsus);
+            si (c->forma == ASSECLA_BOLETUS)
+            {
+                _nubem_spargere(pugna, pugna_mores, mores, c->meta,
+                    x_petiti, z_petiti);
+            }
             /* unde venit resilit: ibi certe stare potest */
             c->x     = c->ab_x;
             c->y     = c->ab_y;
             c->z     = c->ab_z;
-            c->mora  = mores->mora;
+            c->mora  = c->forma == ASSECLA_SPINA ? mores->mora
+                * mores->spinae_mora : mores->mora;
             _actum_ponere(c, ASSECLA_SEQUITUR);
         }
         redde tulit;
@@ -349,6 +419,8 @@ asseclae_gradi (
                   Asseclae* asseclae,
     constans AsseclaeMores* mores,
                         i32  numerus,
+      constans AsseclaForma* formae,
+                        s32  plena,
                       Pugna* pugna,
         constans PugnaMores* pugna_mores,
                         f32  dt)
@@ -376,9 +448,17 @@ asseclae_gradi (
     {
         asseclae->comites[k].adest = FALSUM;
     }
-    asseclae->numerus = numerus;
+    asseclae->numerus  = numerus;
+    asseclae->sanati   = ZEPHYRUM;
     per (k = ZEPHYRUM; k < numerus; k++)
     {
+        Assecla* c = &asseclae->comites[k];
+
+        c->forma = formae ? formae[k] : ASSECLA_SIMPLEX;
+        si (_sanare(c, k, mores, plena, pugna, dt))
+        {
+            asseclae->sanati++;
+        }
         si (_comitem_gradi(&asseclae->comites[k], k, mores, pugna,
             pugna_mores, dt))
         {
