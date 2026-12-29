@@ -42,7 +42,7 @@
 /* oculus tantum infra scopum descendit; ultra, SURSUM spectans, loco
  * suo manet et visum solum attollit (aliter in solum post corpus
  * mergeretur) */
-#define MUNDUS_OCULI_INCLINATIO_IMA    (-5.0f)
+#define MUNDUS_OCULI_INCLINATIO_INFIMA (-5.0f)
 /* scopus: haec pars altitudinis corporis supra pedes */
 #define MUNDUS_OCULI_SCOPUS            0.75f
 /* oculus tantum supra superficiem cellae suae manet */
@@ -91,7 +91,7 @@ mundus_oculi_gyrus_post (
  * minimam manet et SUPRA superficiem tollitur; inclinatio tunc ad
  * scopum denuo dirigitur (ad MAXIMAM coacta).
  *
- * SURSUM: infra MUNDUS_OCULI_INCLINATIO_IMAM locus idem ac ad IMAM
+ * SURSUM: infra MUNDUS_OCULI_INCLINATIO_INFIMAM locus idem ac ad IMAM
  * est, et visus solus attollitur: scopus per imum picturae exit.
  * Visus continuus est et ad -MAXIMAM semper pervenit, etiam ubi
  * clivus oculum sustulit et deorsum direxit.

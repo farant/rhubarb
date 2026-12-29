@@ -2467,4 +2467,23 @@
   <vocabulum lemma="propior" lingua="latina" classis="adiectivum" nota="comparativus sine positivo (Anglice 'nearer'); nidi.c 2026-12-28">
     <forma textus="propior" casus="nominativus" numerus="singularis" genus="masculinum"/>
   </vocabulum>
+  <vocabulum lemma="nz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: numerus partium per axem z, par nx; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="ux" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus primum trianguli, axis x; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="uy" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus primum trianguli, axis y; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="uz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus primum trianguli, axis z; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="vx" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus alterum trianguli, axis x; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="vy" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus alterum trianguli, axis y; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="vz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus alterum trianguli, axis z; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="gx" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: gradus cancelli per axem x; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="gz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: gradus cancelli per axem z; partes_faber.c, partes_cella.c 2026-12-28"/>
+  <vocabulum lemma="stalagmites" lingua="latina" classis="substantivum" nota="columna calcis e solo cavernae crescens (Latine nova, ex Graeco); partes_caverna.c 2026-12-28">
+    <forma textus="stalagmitae" casus="nominativus" numerus="pluralis" genus="masculinum"/>
+    <forma textus="stalagmitas" casus="accusativus" numerus="pluralis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="verticalis" lingua="latina" classis="adiectivum" nota="ad verticem directus (Latine nova); harena_hypogeum.c: muri secundum axem z, 2026-12-28">
+    <forma textus="verticalia" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="elevator" lingua="latina" classis="substantivum" nota="qui elevat (Vulg.); hic pulpitum quod ascendit; harena_saltus_campus.c 2026-12-28">
+    <forma textus="elevatorem" casus="accusativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
 </glossarium>

@@ -29,7 +29,7 @@ runs from before this date.
 The lowest tilt was -5 because the eye orbits the character: lower, it
 goes into the ground behind, and the rescue (lift the eye, aim again at
 the character) undid the tilt. Now the orbit stops at
-`MUNDUS_OCULI_INCLINATIO_IMA` (-5) and only the view tilts on, so the
+`MUNDUS_OCULI_INCLINATIO_INFIMA` (-5) and only the view tilts on, so the
 eye stays where it was and the character leaves through the bottom of
 the picture. Where a slope or wall lifted the eye and aimed it down,
 the remaining way to -80 is shared out over the stick's way, so there

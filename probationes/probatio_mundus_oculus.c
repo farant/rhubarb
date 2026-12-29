@@ -259,7 +259,7 @@ _sectio_ponere (
         StatuaOculus ima;
                  i32 k;
 
-        s.inclinatio = MUNDUS_OCULI_INCLINATIO_IMA;
+        s.inclinatio = MUNDUS_OCULI_INCLINATIO_INFIMA;
         CREDO_VERUM (mundus_oculum_ponere(&t->mundus, ZEPHYRUM, 2.0f,
             &s, &ima));
         per (k = V; k <= XC; k++)

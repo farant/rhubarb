@@ -53,8 +53,8 @@ _visum_attollere (
     f32 directa,
     f32 petita)
 {
-    f32 pars = (MUNDUS_OCULI_INCLINATIO_IMA - petita)
-        / (MUNDUS_OCULI_INCLINATIO_IMA
+    f32 pars = (MUNDUS_OCULI_INCLINATIO_INFIMA - petita)
+        / (MUNDUS_OCULI_INCLINATIO_INFIMA
             + MUNDUS_OCULI_INCLINATIO_MAXIMA);
 
     si (!(pars > 0.0f))
@@ -84,9 +84,9 @@ _lineam_parare (
     {
         inclinatio = MUNDUS_OCULI_INCLINATIO_MAXIMA;
     }
-    si (inclinatio < MUNDUS_OCULI_INCLINATIO_IMA)
+    si (inclinatio < MUNDUS_OCULI_INCLINATIO_INFIMA)
     {
-        inclinatio = MUNDUS_OCULI_INCLINATIO_IMA;
+        inclinatio = MUNDUS_OCULI_INCLINATIO_INFIMA;
     }
     *scopus  = stereometria_vector(c->x,
         c->y + altitudo * MUNDUS_OCULI_SCOPUS, c->z);
