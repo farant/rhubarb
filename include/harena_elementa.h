@@ -1,12 +1,15 @@
 /* harena_elementa.h - ELEMENTA in hypogeo: leges pugna_elementa, fontes
- * loci (nunc dolia frigida)
+ * loci (dolia frigida, glandes iactae)
  *
  * DOLIA FRIGIDA. Cum elementa.dolia accensum est, dolium quodque frigus
  * fundit: ipsa explosio leviter ferit (damnum ex elementa.dolii_damnum),
  * qui tanguntur onus frigoris accipiunt, in solo glacies manet. Codex
  * doliorum nihil scit: eventus PUGNA_EVENTUS_EXPLODIT legitur.
  *
- * Alii fontes (iactus, bestiolae, gigas, cubicula) statum 'leges' per
+ * IACTUS. Glans quae elementa portat (IACTUS_ONUS_*) tactis onus dat et
+ * ubi rumpitur maculam ponit.
+ *
+ * Alii fontes (bestiolae, gigas, cubicula) statum 'leges' per
  * pugna_elementa_tangere et pugna_elementa_maculam_ponere adhibent, ante
  * harena_elementa_gradi.
  */
@@ -20,6 +23,7 @@
 #include "constitutio_mores.h"
 #include "harena_hypogeum.h"
 #include "hypogeum.h"
+#include "missilia.h"
 #include "pugna.h"
 #include "pugna_elementa.h"
 #include "pugna_mores.h"
@@ -56,12 +60,14 @@ harena_elementa_incolae (
     constans HarenaElementaMores* mores,
           constans HypogeumMores* incolarum);
 
-/* post damna omnia gradus. Eventus ad gradum proximum manent */
+/* post damna omnia gradus. @missilia: gradus huius, NIHIL licet.
+ * Eventus ad gradum proximum manent */
 vacuum
 harena_elementa_gradi (
                   HarenaElementa* elementa,
     constans HarenaElementaMores* mores,
          constans HarenaHypogeum* h,
+               constans Missilia* missilia,
                            Pugna* pugna,
              constans PugnaMores* pugnae,
                              f32  dt);

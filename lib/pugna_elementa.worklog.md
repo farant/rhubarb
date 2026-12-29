@@ -26,3 +26,21 @@
   A plate is now laid only if a thin probe from the middle gets there
   (`terra->movere`, which knows walls and gaps in every kind of ground), and
   the patch chills exactly where a plate lies, never through a wall.
+
+## 2026-12-29 - fire, electric, reactions
+
+- `PugnaCreatura.affectus` says what an enemy suffers; the picture reads it.
+  `tarditas` alone could not tell a stunned enemy from a frozen one.
+- Rules compute lightning in one step: first the whole path, then the damage,
+  so an enemy that dies from the first hit does not cut the chain. Damage and
+  floor patches only ever happen in `pugna_elementa_gradi`, not in `tangere`:
+  a steam burst is marked (`vapor`) and bursts in the next step.
+- Fire runs before lightning in the step on purpose: an acorn with both
+  explodes on its first hit, so both switches are visible at once. Same
+  reason for steam when one hit brings frost and fire. A mere fire patch
+  (small load per step) only warms a chilled enemy, no burst.
+- Every reaction starts an immunity (`ustus`, `immunis`, `tactus`), else fire
+  and lightning in one crowd feed each other for ever.
+- Pictures: 24 big flames in one patch became a solid orange blob. Now every
+  third plate carries a flame and each flame has three tongues in three
+  colours.
