@@ -307,10 +307,10 @@ _versio_quartae (
     };
     StereometriaQuaternio q;
 
-    q.x  = 0.0f;
-    q.y  = VERSIONES[quartae % IV][ZEPHYRUM];
-    q.z  = 0.0f;
-    q.w  = VERSIONES[quartae % IV][I];
+    q.x = 0.0f;
+    q.y = VERSIONES[quartae % IV][ZEPHYRUM];
+    q.z = 0.0f;
+    q.w = VERSIONES[quartae % IV][I];
     redde q;
 }
 
@@ -457,8 +457,8 @@ _in_regione (
     }
     alioquin si (regio == REGIO_MENSAE)
     {
-        *x  *= 0.62f;
-        *z  *= 0.75f;
+        *x *= 0.62f;
+        *z *= 0.75f;
     }
 }
 

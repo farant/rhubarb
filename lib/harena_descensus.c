@@ -382,8 +382,8 @@ _exitum_curare (
     per (k = ZEPHYRUM; k < pugna->athletarum; k++)
     {
         constans PugnaAthleta* a      = &pugna->athletae[k];
-                          f32  d_x     = x - a->x;
-                          f32  d_z     = z - a->z;
+                          f32  d_x    = x - a->x;
+                          f32  d_z    = z - a->z;
                           f32  longe  = d_x * d_x + d_z * d_z;
                           f32  versus = d_x * voluntates[k].x
                               + d_z * voluntates[k].z;
