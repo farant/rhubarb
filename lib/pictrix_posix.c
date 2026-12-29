@@ -5,6 +5,7 @@
  * numquam fractum.
  */
 #include "pictrix.h"
+#include <string.h>
 
 Pictrix*
 pictrix_creare (
@@ -327,6 +328,18 @@ pictrix_errores (
 {
     (vacuum)pictrix;
     redde ZEPHYRUM;
+}
+
+vacuum
+pictrix_memoria (
+    constans Pictrix* pictrix,
+      PictrixMemoria* memoria)
+{
+    (vacuum)pictrix;
+    si (memoria)
+    {
+        memset(memoria, ZEPHYRUM, magnitudo(*memoria));
+    }
 }
 
 constans character*

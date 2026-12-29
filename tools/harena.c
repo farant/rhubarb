@@ -12,7 +12,7 @@
  *              [-volume 0..100] [-hypogeum | -gigas |
  *              -truces 1..3] [-saltus]
  *              [-circus] [-vorago] [-alchemista] [-bellum]
- *              [-duo]
+ *              [-duo] [-qualitas S] [-charta N]
  *   bin/harena -rogare VERBA   ludum currentem rogare aut mutare
  *
  * Claves: sagittae aut WASD; J aut X ferit; spatium salit (et in aere
@@ -107,6 +107,7 @@
 #include "horologium_ludi.h"
 #include "hypogeum_constitutio.h"
 #include "lectiones.h"
+#include "pictura_qualitas.h"
 #include "piscina.h"
 #include "provenientia.h"
 #include "pugna.h"
@@ -181,6 +182,8 @@ nomen structura {
                    b32  formae;
     constans character* cubiculum;     /* ubi incipiendum; NIHIL */
     constans character* modi;          /* iactus */
+    constans character* qualitas;      /* pictura_qualitas.h */
+                   i32  charta;        /* graphica; 0: ordinaria */
                    i32  artes;         /* vexilla; 0: nullae */
                    i32  arcus;         /* idem, arcus */
                    b32  cum_arcu;      /* arcus in manu */
@@ -311,7 +314,7 @@ _textus_optionis (
                    structura {
         constans character*  titulus;
         constans character** locus;
-    } tabula[X];
+    } tabula[XI];
     i32 k;
 
     tabula[ZEPHYRUM].titulus  = "-persona";
@@ -334,7 +337,9 @@ _textus_optionis (
     tabula[VIII].locus        = &o->cubiculum;
     tabula[IX].titulus        = "-modi";
     tabula[IX].locus          = &o->modi;
-    per (k = ZEPHYRUM; k < X; k++)
+    tabula[X].titulus         = "-qualitas";
+    tabula[X].locus           = &o->qualitas;
+    per (k = ZEPHYRUM; k < XI; k++)
     {
         si (strcmp(titulus, tabula[k].titulus) == ZEPHYRUM)
         {
@@ -370,6 +375,11 @@ _numerus_optionis (
     {
         o->quadra = (i32)a;
         redde a > ZEPHYRUM;
+    }
+    si (strcmp(titulus, "-charta") == ZEPHYRUM)
+    {
+        o->charta = (i32)a;
+        redde a >= ZEPHYRUM && a < XVI;
     }
     si (strcmp(titulus, "-semen") == ZEPHYRUM)
     {
@@ -2920,13 +2930,34 @@ _ansa_vera (
  * Principale
  * ================================================== */
 
+/* onus machinae quadri ultimi: triangula et memoria */
+interior vacuum
+_machinam_nuntiare (
+    constans Cursus* cursus)
+{
+    constans StatuaPictrixNumeri* n = harena_picturae_numeri(
+        cursus->pictura);
+                  PictrixMemoria  m;
+
+    pictrix_memoria(cursus->fenestra.pro.pictrix, &m);
+    imprimere("harena: onus: trianguli %u, umbrarum %u, pictiones %u,"
+        " partes parvae omissae %u; memoria machinae KiB: vertices %u"
+        " indices %u mutabiles %u texturae %u metae %u fenestra %u\n",
+        n ? n->trianguli : ZEPHYRUM,
+        n ? n->trianguli_umbrarum : ZEPHYRUM,
+        n ? n->coacervatae : ZEPHYRUM, n ? n->parvae : ZEPHYRUM,
+        m.vertices >> X, m.indices >> X, m.mutabiles >> X,
+        m.texturae >> X, m.metae >> X, m.fenestrae >> X);
+}
+
 interior integer
 _ludere (
                Cursus* cursus,
     constans Optiones* o)
 {
-    BibliothecaRerum bibliotheca;
-     HarenaApparatus apparatus;
+         BibliothecaRerum bibliotheca;
+          HarenaApparatus apparatus;
+    StatuaPictrixQualitas qualitas;
 
     si (   !passus_fixus_initiare(&cursus->passus, XVI)
         || (o->capturae && !passus_fixus_capturas_legere(
@@ -2955,12 +2986,20 @@ _ludere (
     cursus->persona_quadra = PERSONAE_QUADRA;
     si (   !filum_directorium_creare_cum_parentibus(DIRECTORIUM)
         || !harena_fenestra_aperire(&cursus->fenestra, cursus->piscina,
-            "Harena", o->latitudo, o->altitudo, o->occulta, !o->fixus))
+            "Harena", o->latitudo, o->altitudo, o->occulta, !o->fixus,
+            o->charta))
     {
         fprintf(stderr, "harena: cannot open a window with the"
             " graphics card\n");
         redde I;
     }
+    si (!pictura_qualitatem_legere(o->qualitas, &qualitas))
+    {
+        (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
+        redde _usus();
+    }
+    statua_pictrix_qualitatem_ponere(cursus->fenestra.pro.sp,
+        &qualitas);
     /* secundus moderamen primum quod INITIO premitur capiet */
     cursus->fenestra.sedes.exspectat = cursus->athletarum > I;
     _numeros_aperire(cursus, o);
@@ -3060,6 +3099,7 @@ _ludere (
         quadrorum_census_medium_praesentationis(&cursus->census),
         (longus)cursus->census.ms_maximum,
         cursus->census.quadrum_maximum);
+    _machinam_nuntiare(cursus);
     si (cursus->in_hypogeo)
     {
         imprimere("harena: solum %d casus %d glandes %d\n",

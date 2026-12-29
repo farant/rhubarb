@@ -104,7 +104,33 @@ nomen structura {
     i32 nimiae;         /* partes ultra pictionum maximum omissae
                          * (visae et umbrantes simul) */
     i32 umbrantes;      /* partes in tabulam umbrarum pictae */
+    i32 trianguli;      /* partium visarum */
+    i32 trianguli_umbrarum;
+    i32 parvae;         /* partes per qualitatem omissae (res_minima,
+                         * umbra_minima) */
 } StatuaPictrixNumeri;
+
+/* QUALITAS picturae: quantum operae et memoriae pictura poscat. Mundus
+ * idem manet; sola pictura simplicior fit. Ordinaria
+ * (statua_pictrix_qualitas_ordinaria): pictura plena. */
+nomen structura {
+    f32 scala;              /* latus picturae ante amplificationem;
+                             * 1 plena */
+    i32 umbrarum_latus;     /* tabulae umbrarum, pixela; ZEPHYRUM:
+                             * nullae umbrae, nulla tabula */
+    f32 umbrarum_ratio;     /* distantia umbrarum per hanc
+                             * multiplicatur */
+    i32 texturae_latus;     /* textura maior per dimidia minuitur;
+                             * ZEPHYRUM: numquam. Statuas iam paratas
+                             * non mutat */
+    f32 res_minima;         /* pars omittitur si radius eius per
+                             * distantiam ab oculo minor est;
+                             * 0: nulla */
+    f32 umbra_minima;       /* item, umbra eius sola */
+    b32 sine_acie;          /* acies visus numquam; meta eius abest */
+    b32 sine_tabulis;       /* relevum et asperitas numquam */
+    b32 umbrator_simplex;   /* simplex.umbrator pro lucido */
+} StatuaPictrixQualitas;
 
 /* quam plenae tabulae statuarum paratarum sint */
 nomen structura {
@@ -133,6 +159,16 @@ statua_pictrix_creare (
     Piscina* piscina,
     Pictrix* pictrix,
         i32  pictionum_maximum);
+
+StatuaPictrixQualitas
+statua_pictrix_qualitas_ordinaria (
+    vacuum);
+
+/* Ex quadro proximo valet. NIHIL: ordinaria */
+vacuum
+statua_pictrix_qualitatem_ponere (
+                    StatuaPictrix* sp,
+    constans StatuaPictrixQualitas* qualitas);
 
 /* Omnes res suas in machina solvit (statuas paratas quoque). Ante
  * pictrix_destruere vocanda. */

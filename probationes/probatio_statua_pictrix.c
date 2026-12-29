@@ -4880,6 +4880,93 @@ _sectio_vapores (
     _scaenam_claudere(&s);
 }
 
+/* QUALITAS: ordinaria picturam non mutat; quaeque pars facit quod
+ * dicit; ordinaria iterum posita picturam priorem ad octetum reddit */
+interior vacuum
+_sectio_qualitas (
+    CredoContextus* c)
+{
+                   Scaena  s;
+                   Statua* q = _statuam_parare(c, I, Z_UNUM);
+             StatuaLocata* l;
+         StatuaPictrixLux  lux;
+             StatuaOculus  o;
+    StatuaPictrixQualitas  qualitas;
+      StatuaPictrixNumeri  n;
+           PictrixMemoria  plena;
+           PictrixMemoria  parca;
+                      i32* prior;
+                      i32  medium;
+           memoriae_index  octeti;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    l              = _locatas(c, &q, NIHIL, I, VERUM);
+    o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.0f, -1.0f);
+    lux            = _lux_nulla();
+    _tria(lux.caelum, 0.5f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &n));
+    medium  = MEDIUM(&s);
+    octeti  = (memoriae_index)s.latitudo * s.altitudo * magnitudo(i32);
+    prior   = (i32*)_locus(c, octeti);
+    memcpy(prior, s.quadrum, octeti);
+    pictrix_memoria(s.pictrix, &plena);
+    CREDO_AEQUALIS_I32(n.trianguli, II);
+    CREDO_AEQUALIS_I32(n.parvae, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(plena.metae, 4096u * 4096u * IV
+        + LATA * ALTA * (VIII + VIII + IV));
+
+    CREDO_GRADUS("scala, umbrae, acies: metae minores");
+    qualitas = statua_pictrix_qualitas_ordinaria();
+    qualitas.scala           = 0.5f;
+    qualitas.umbrarum_latus  = 256u;
+    qualitas.sine_acie       = VERUM;
+    statua_pictrix_qualitatem_ponere(s.sp, &qualitas);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &n));
+    CREDO_VERUM(_prope(MEDIUM(&s), medium));
+    pictrix_memoria(s.pictrix, &parca);
+    CREDO_AEQUALIS_I32(parca.metae, 256u * 256u * IV + VIII
+        + LATA * ALTA / IV * (VIII + IV));
+    CREDO_AEQUALIS_I32(parca.vertices, plena.vertices);
+
+    CREDO_GRADUS("umbrator simplex lucem ambientem eandem dat");
+    qualitas = statua_pictrix_qualitas_ordinaria();
+    qualitas.umbrator_simplex = VERUM;
+    statua_pictrix_qualitatem_ponere(s.sp, &qualitas);
+    lux.nitor = 0.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &n));
+    imprimere("    simplex %u, plenus %u\n", MEDIUM(&s), medium);
+    CREDO_VERUM(_prope(MEDIUM(&s), medium));
+
+    /* radius quadrati radix II, distantia IV: 0.354 */
+    CREDO_GRADUS("res parva omittitur, maior limite manet");
+    qualitas = statua_pictrix_qualitas_ordinaria();
+    qualitas.res_minima = 0.3f;
+    statua_pictrix_qualitatem_ponere(s.sp, &qualitas);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &n));
+    CREDO_AEQUALIS_I32(n.pictiones, I);
+    qualitas.res_minima = 0.4f;
+    statua_pictrix_qualitatem_ponere(s.sp, &qualitas);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &n));
+    CREDO_AEQUALIS_I32(n.pictiones, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(n.parvae, I);
+
+    CREDO_GRADUS("ordinaria iterum: pictura prior ad octetum");
+    statua_pictrix_qualitatem_ponere(s.sp, NIHIL);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &n));
+    CREDO_VERUM(memcmp(prior, s.quadrum, octeti) == ZEPHYRUM);
+    pictrix_memoria(s.pictrix, &parca);
+    CREDO_AEQUALIS_I32(parca.metae, plena.metae);
+    _scaenam_claudere(&s);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "quadratum", _sectio_quadratum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lux", _sectio_lux, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -4913,6 +5000,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "flumina", _sectio_flumina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vapores", _sectio_vapores, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "qualitas", _sectio_qualitas, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

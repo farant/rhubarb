@@ -75,6 +75,9 @@
  *                asperitas, occlusio) tollit et reddit.
  * -dies N        dies totus N secundas durat; sine -hora ab hora
  *                IX incipit
+ * -qualitas S    pictura simplicior (include/pictura_qualitas.h), ut
+ *                "scala=0.5,umbrae=1024,simplex"; mundus idem manet
+ * -charta N      charta graphica N-ta systematis (Direct3D, a I)
  * -ficta S       MODERAMEN FICTUM in fenestra (ad imagines sine
  *                manu capiendas): S est series segmentorum puncto
  *                et virgula divisorum, quodque "sx sy dx dy bullae
@@ -315,6 +318,7 @@
 #include "dithering.h"
 #include "imago_png.h"
 #include "pictrix.h"
+#include "pictura_qualitas.h"
 #include "proscaenium.h"
 #include "statua_pictrix.h"
 #include "statua_locatae.h"
@@ -487,6 +491,8 @@ nomen structura {
                                       * tabula communi */
                    s64  umbrae;      /* -umbrae: radius, 0 ordinarius */
     constans character* ficta;      /* -ficta: series aut NIHIL */
+    constans character* qualitas;   /* pictura_qualitas.h; NIHIL */
+                   s64  charta;     /* graphica; 0: ordinaria */
     constans character* umbratores; /* -umbratores: directorium */
                    s64  castellum;   /* -castellum: semen; -I nullum */
                    s64  castelli_genus;  /* -I e semine, 0 .. IV */
@@ -1737,6 +1743,25 @@ _machinam_notare (
             (insignatus integer)cursus->numeri.umbrantes,
             (insignatus integer)pictrix_monita(cursus->pro.pictrix),
             (insignatus integer)pictrix_errores(cursus->pro.pictrix));
+        _notare(cursus, linea);
+        imprimere("ambulator: %s\n", linea);
+    }
+    {
+        PictrixMemoria m;
+
+        pictrix_memoria(cursus->pro.pictrix, &m);
+        sprintf(linea, "onus: trianguli %u, umbrarum %u, partes parvae"
+            " omissae %u; memoria machinae KiB: vertices %u indices %u"
+            " mutabiles %u texturae %u metae %u fenestra %u",
+            (insignatus integer)cursus->numeri.trianguli,
+            (insignatus integer)cursus->numeri.trianguli_umbrarum,
+            (insignatus integer)cursus->numeri.parvae,
+            (insignatus integer)(m.vertices >> X),
+            (insignatus integer)(m.indices >> X),
+            (insignatus integer)(m.mutabiles >> X),
+            (insignatus integer)(m.texturae >> X),
+            (insignatus integer)(m.metae >> X),
+            (insignatus integer)(m.fenestrae >> X));
         _notare(cursus, linea);
         imprimere("ambulator: %s\n", linea);
     }
@@ -6551,18 +6576,25 @@ _pictricem_parare (
                Cursus* cursus,
     constans Optiones* optiones)
 {
-    ProscaeniumOptiones scaenae;
+      ProscaeniumOptiones scaenae;
+    StatuaPictrixQualitas qualitas;
 
     memset(&scaenae, ZEPHYRUM, magnitudo(scaenae));
     scaenae.pictrix.latitudo = (i32)optiones->occulta_latitudo;
     scaenae.pictrix.altitudo = (i32)optiones->occulta_altitudo;
     scaenae.pictrix.umbratorum_sedes = strcmp(optiones->umbratores, "-")
         == ZEPHYRUM ? NIHIL : optiones->umbratores;
+    scaenae.pictrix.charta = (i32)optiones->charta;
     scaenae.pictiones  = PICTIONES_MAXIMAE;
     scaenae.locatae    = LOCATAE_MAXIMAE;
     /* quid desit partes ipsae infra dicunt */
     (vacuum)proscaenium_pictricem_aperire(&cursus->pro,
         cursus->piscina, &scaenae);
+    si (optiones->qualitas
+        && pictura_qualitatem_legere(optiones->qualitas, &qualitas))
+    {
+        statua_pictrix_qualitatem_ponere(cursus->pro.sp, &qualitas);
+    }
     si (!cursus->pro.pictrix && optiones->occulta_latitudo > ZEPHYRUM)
     {
         fprintf(stderr, "ambulator: -occulta pictricem poscit,"
@@ -7486,6 +7518,19 @@ _optiones_legere (
         {
             optiones->via_defectuum  = valor;
             bene                     = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-qualitas") == ZEPHYRUM)
+        {
+            StatuaPictrixQualitas q;
+
+            optiones->qualitas  = valor;
+            bene                = valor != NIHIL
+                && pictura_qualitatem_legere(valor, &q);
+        }
+        alioquin si (strcmp(argv[k], "-charta") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, XV,
+                &optiones->charta);
         }
         alioquin si (strcmp(argv[k], "-res") == ZEPHYRUM)
         {
