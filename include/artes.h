@@ -12,12 +12,13 @@
  * ARBOR ALTERA. Arcus (arcus.h) arborem suam habet, eiusdem formae.
  * Quidquid 'lusor' vocatur arborem elegit: numerus lusoris glandis eius
  * est, ARTES_ARCUS(lusor) arcus. Puncta non dividuntur: quisque lusor
- * in utraque arbore omnia impendit, ergo qui arcum temptat nihil
- * glandis amittit.
+ * in quaque arbore omnia impendit, ergo qui arcum temptat nihil
+ * glandis amittit. Tertia, ARTES_ICTUS(lusor), ictuum comminus est
+ * (ictus.h).
  *
  * SERVATAE. Series nodorum cum titulo ex verbis duobus, ut sine
  * clavibus (moderamine solo) nominari possit. Titulus primus ex nodis
- * ipsis fit. Arborem lusoris utramque tenet; quae vacua servata est
+ * ipsis fit. Arbores lusoris omnes tenet; quae vacua servata est
  * revocando non tangitur.
  *
  * LIBER. Concursus quos lusor invenit; ceteri indicium solum dant.
@@ -36,13 +37,15 @@
 #include "latina.h"
 #include "arcus.h"
 #include "iactus.h"
+#include "ictus.h"
 #include "telum.h"
 
 #define ARTES_ORDINES    III
 #define ARTES_NODI       XXI
 #define ARTES_LUSORES    II
-#define ARTES_ARBORES    IV         /* per lusorem duae */
+#define ARTES_ARBORES    VI         /* per lusorem tres */
 #define ARTES_ARCUS(lusor)  ((lusor) + ARTES_LUSORES)
+#define ARTES_ICTUS(lusor)  ((lusor) + II * ARTES_LUSORES)
 #define ARTES_PUNCTA     I          /* initio; vide artes_praemium.h */
 #define ARTES_PUNCTA_SUMMA  XXVIII  /* arbor tota */
 #define ARTES_SERVATAE   VIII
@@ -51,9 +54,10 @@
 #define ARTES_LINEA_MAXIMA     CCLVI
 
 nomen structura {
-    i32 nodi;                       /* vexilla; utraque 0: sedes
+    i32 nodi;                       /* vexilla; omnia 0: sedes
                                      * vacua */
     i32 arci;
+    i32 ictus;
     i32 primum;                     /* verba tituli */
     i32 alterum;
 } ArtesServata;
@@ -177,6 +181,11 @@ artes_servare (
       i32  lusor,
       i32  sedes);
 
+/* sedes aliquid tenet? */
+b32
+artes_servata_plena (
+    constans ArtesServata* s);
+
 /* FALSUM: sedes vacua */
 b32
 artes_revocare (
@@ -248,6 +257,18 @@ artes_arcum_scribere (
  * prava aut versionis alienae: FALSUM, @a intacta */
 b32
 artes_arcum_legere (
+                 Artes* a,
+    constans character* linea);
+
+/* linea tertia: arbores ictuum, ictus in servatis. Eadem lege ac linea
+ * arcus: POST artes_legere */
+vacuum
+artes_ictus_scribere (
+    constans Artes* a,
+         character* linea);
+
+b32
+artes_ictus_legere (
                  Artes* a,
     constans character* linea);
 

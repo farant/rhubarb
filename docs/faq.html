@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2418 questions in 639 units · quomodo 1345 · cur 332 · quid 338 · possumne 403</p>
+<p class="nota">2420 questions in 641 units · quomodo 1347 · cur 332 · quid 338 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -298,6 +298,7 @@
 <li><a href="#hypogeum_castra">hypogeum_castra</a> <span class="nota">1</span></li>
 <li><a href="#ianua">ianua</a> <span class="nota">3</span></li>
 <li><a href="#icones">icones</a> <span class="nota">4</span></li>
+<li><a href="#ictus">ictus</a> <span class="nota">1</span></li>
 <li><a href="#ignis">ignis</a> <span class="nota">3</span></li>
 <li><a href="#imago">imago</a> <span class="nota">6</span></li>
 <li><a href="#imago_collatio">imago_collatio</a> <span class="nota">4</span></li>
@@ -476,6 +477,7 @@
 <li><a href="#pugna">pugna</a> <span class="nota">3</span></li>
 <li><a href="#pugna_automaton">pugna_automaton</a> <span class="nota">1</span></li>
 <li><a href="#pugna_constitutio">pugna_constitutio</a> <span class="nota">1</span></li>
+<li><a href="#pugna_ictus">pugna_ictus</a> <span class="nota">1</span></li>
 <li><a href="#pugna_mores">pugna_mores</a> <span class="nota">1</span></li>
 <li><a href="#pugna_solum">pugna_solum</a> <span class="nota">1</span></li>
 <li><a href="#pulsus">pulsus</a> <span class="nota">4</span></li>
@@ -4087,6 +4089,13 @@
 <div class="responsum">Finder and iconutil misread PNG in the ic04 and ic05 slots and show noise (measured 2026-09-12), so for those two codes onus_icns carries ARGB of the same pixels, while the .iconset file still holds the PNG. The two outputs agree in pixels, not always in bytes. Ten .iconset files come from seven renders, since three sizes appear twice under different logical names with identical bytes.<br><span class="nota">symbolum <code>IconesPars</code> <code>icones_icns_codificare</code> · via <a href="../lib/icones.worklog.md"><code>lib/icones.worklog.md</code></a></span></div></li>
 </ol>
 
+<h2 id="ictus">ictus</h2>
+<p class="nota"><a href="../include/ictus.h"><code>include/ictus.h</code></a> · <a href="../lib/ictus.interrogationes.stml"><code>lib/ictus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ictus-1"><span class="status">quomodo</span>how do I get the name and description of a melee skill?
+<div class="responsum">ictus_modi_titulus gives the short name, ictus_modi_descriptio one line of the form &quot;Title: text&quot;. What a skill does in the fight is in lib/pugna_ictus.c.<br><span class="nota">symbolum <code>ictus_modi_titulus</code> <code>ictus_modi_descriptio</code> <code>IctusModus</code> · via <a href="../probationes/probatio_pugna_ictus.c"><code>probationes/probatio_pugna_ictus.c</code></a></span></div></li>
+</ol>
+
 <h2 id="ignis">ignis</h2>
 <p class="nota"><a href="../include/ignis.h"><code>include/ignis.h</code></a> · <a href="../lib/ignis.interrogationes.stml"><code>lib/ignis.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -6413,6 +6422,13 @@
 <ol class="quaestiones">
 <li id="pugna_constitutio-1"><span class="status">quomodo</span>how do I change the combat numbers while the game runs?
 <div class="responsum">Call pugna_constitutio_instituere on the settings table with your PugnaMores: every number becomes a setting such as pugna.limax.vita, with limits and a step. Call constitutio_ligata_scribere before each step so that changes reach the struct.<br><span class="nota">symbolum <code>pugna_constitutio_instituere</code> <code>constitutio_ligata_scribere</code> · via <a href="../tools/harena.c"><code>tools/harena.c</code></a></span></div></li>
+</ol>
+
+<h2 id="pugna_ictus">pugna_ictus</h2>
+<p class="nota"><a href="../include/pugna_ictus.h"><code>include/pugna_ictus.h</code></a> · <a href="../lib/pugna_ictus.interrogationes.stml"><code>lib/pugna_ictus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="pugna_ictus-1"><span class="status">quomodo</span>how do I add or change a melee skill?
+<div class="responsum">a skill is a name in IctusModus and a title in the table of lib/ictus.c. If it changes the swing itself (reach, angle, combo, throw, slam) pugna_ictus_ante writes it into the fields of PugnaAthleta and pugna.c reads them. Everything that comes after a hit (blades, rings, fire, lightning) happens in pugna_ictus_gradi. The picture is lib/harena_ictus_pictura.c. The same number is the node in the skill tree of artes.h.<br><span class="nota">symbolum <code>IctusModus</code> <code>pugna_ictus_ante</code> <code>pugna_ictus_gradi</code> · via <a href="../probationes/probatio_pugna_ictus.c"><code>probationes/probatio_pugna_ictus.c</code></a></span></div></li>
 </ol>
 
 <h2 id="pugna_mores">pugna_mores</h2>

@@ -38,8 +38,9 @@
  * antequam aperiatur, iuxta se transcribitur: "VIA.ante-N"; quod si fieri
  * non potuit, possessiones_aperire NIHIL reddit.
  * I: arcus (possessiones.arcus); II: persona et titulus; III: ictus
- * (ramo suo); IV: locus */
-#define POSSESSIONES_GRADUS  IV
+ * (ramo solo, ante iunctionem); IV: locus; V: ictus
+ * (possessiones.ictus) iuncti: plagula IV sine ictu esse potest */
+#define POSSESSIONES_GRADUS  V
 
 /* ubi lusor in mundo ultimum stetit. Centesimae et gradus integri: idem
  * locus eandem lineam dat */
@@ -102,7 +103,8 @@ possessiones_aperire (
           Possessiones* p,
    LudusServatusStatus* status);
 
-/* VERUM: linea artium aut arcus in plagula laesa est aut versionis novioris.
+/* VERUM: linea artium, arcus aut ictuum in plagula laesa est aut
+ * versionis novioris.
  * Lusor cum arbore nova ludit; linea ipsa in plagula manet, nec artes
  * hoc cursu servantur. Exemplar plagulae iuxta iacet,
  * "VIA.artes-HEX", semel per lineam quamque; quod si fieri non potuit,

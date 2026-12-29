@@ -26,6 +26,7 @@ harena_descensus_picturam_creare (
     p->mercium      = harena_merces_pictura_creare(piscina);
     p->iactuum      = harena_iactus_pictura_creare(piscina);
     p->elementorum  = harena_elementa_pictura_creare(piscina);
+    p->ictuum       = harena_ictus_pictura_creare(piscina);
     p->faucium      = harena_fauces_pictura_creare(piscina);
     p->machinarum   = harena_machinae_pictura_creare(piscina);
     p->saltus       = harena_saltus_pictura_creare(piscina);
@@ -35,7 +36,7 @@ harena_descensus_picturam_creare (
     p->bellum       = harena_bellum_pictura_creare(piscina);
     redde pictura && gigantis && p->hypogei && p->mercium && p->saltus
         && p->carrus && p->vorago && p->bellum && p->iactuum
-        && p->elementorum && p->faucium && p->circus
+        && p->elementorum && p->ictuum && p->faucium && p->circus
         && p->machinarum;
 }
 
@@ -48,6 +49,20 @@ _pars_gradus (
     f32 pars = mundi / PUGNA_DT - (f32)pugna->passus + 1.0f;
 
     redde pars < 0.0f ? 0.0f : pars > 1.0f ? 1.0f : pars;
+}
+
+interior vacuum
+_ictus_locare (
+    HarenaDescensusPictura* p,
+             StatuaLocatae* index,
+                       f32  mundi)
+{
+    si (!p->pugna)
+    {
+        redde;
+    }
+    harena_ictus_locare(p->ictuum, &p->descensus->ictus, p->pugna,
+        index, _pars_gradus(p->pugna, mundi));
 }
 
 /* solum et, si adest, gigas eius */
@@ -72,6 +87,7 @@ _locare (
         p->descensus->iactus.agitur ? &p->descensus->iactus.missilia
             : NIHIL, p->pugna, index, mundi,
         harena_iactus_pars(&p->descensus->iactus, mundi));
+    _ictus_locare(p, index, mundi);
     si (p->gigas_pingitur && harena_hypogeum_patet(h, h->solum.arena))
     {
         harena_gigas_locare(p->gigantis, index, mundi);
@@ -97,6 +113,7 @@ _bellum_locare (
     harena_elementa_locare(p->elementorum, &d->elementa, h,
         d->iactus.agitur ? &d->iactus.missilia : NIHIL, p->pugna, index,
         mundi, harena_iactus_pars(&d->iactus, mundi));
+    _ictus_locare(p, index, mundi);
 }
 
 /* gigantes soli praesentis, @numerus; NIHIL: nullus pingendus */
@@ -306,6 +323,7 @@ harena_descensus_picturam_gradui (
         harena_machinae_picturam_gradui(p->descensus->machinae,
             p->pictura);
     }
+    harena_ictus_picturam_gradui(&p->descensus->ictus, p->pictura);
     harena_iactus_picturam_gradui(&p->descensus->iactus, p->pictura);
     harena_elementa_picturam_gradui(p->elementorum,
         &p->descensus->elementa, p->descensus->iactus.agitur
@@ -435,6 +453,7 @@ harena_descensus_sonare (
     {
         harena_machinae_sonare(d->machinae, sonus);
     }
+    harena_ictus_sonare(&d->ictus, sonus);
     harena_iactus_sonare(&d->iactus, sonus);
     harena_elementa_sonare(&d->elementa, sonus);
 }

@@ -333,7 +333,6 @@ _sectio_inspicitur (
     CREDO_VERUM(memcmp(&data, &lecta, magnitudo(data)) == ZEPHYRUM);
 }
 
-/* linea artium cruda in plagula, sine possessionibus lecta aut scripta */
 /* linea artium cruda in plagula, sine possessionibus lecta aut
  * scripta */
 interior vacuum
@@ -416,6 +415,104 @@ _exemplaria (
     redde _exemplaria_tituli(c, ".artes-");
 }
 
+/* plagula gradus IV sine ictu, qualem initium ludi scribit antequam
+ * ictus iungitur */
+interior vacuum
+_plagulam_quartam_condere (
+         CredoContextus* c,
+     constans character* via)
+{
+#define TEXTUS_CRUDUS(t) { t, CONSTITUTIO_TEXTUS, "", NIHIL, "255", \
+        NIHIL, NIHIL, "-", NIHIL, I, VERUM }
+    hic_manens constans ConstitutioDeclaratio VALORES[] = {
+        TEXTUS_CRUDUS("possessiones.artes"),
+        TEXTUS_CRUDUS("possessiones.arcus"),
+        TEXTUS_CRUDUS("possessiones.persona"),
+        TEXTUS_CRUDUS("possessiones.locus"),
+        { "possessiones.gradus", CONSTITUTIO_NUMERUS, "0", "0",
+          "1000000", NIHIL, NIHIL, "-", NIHIL, I, VERUM }
+    };
+#undef TEXTUS_CRUDUS
+    hic_manens constans character* constans ARTIUM =
+        "artes 2 1 3 5 16 0 16 1 2 0 0 0 0 0"
+        " 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0";
+    hic_manens constans character* constans LINEAE[] = {
+        NIHIL, "", "fox", "1 7 4096 100 -200 90"
+    };
+      LudusServatusForma  forma;
+    LudusServatusNotitia  notitia;
+      LudusServatusIndex  index;
+             Constitutio* tabula = constitutio_creare(c->piscina);
+           LudusServatus* s;
+         ConstitutioGrex* grex;
+                     i32  k;
+
+    memset(&forma, ZEPHYRUM, magnitudo(forma));
+    memset(&index, ZEPHYRUM, magnitudo(index));
+    forma.ludus   = "possessiones";
+    forma.versio  = I;
+    index.tempus  = (s64)MMM;
+    CREDO_VERUM(constitutio_modulum_instituere(tabula, "possessiones",
+        I, NIHIL));
+    CREDO_VERUM(constitutio_valores_declarare(tabula, "possessiones",
+        VALORES, V, NIHIL));
+    s = ludus_servatus_aperire(via, &forma, tabula, c->piscina,
+        &notitia);
+    CREDO_NECESSE(s != NIHIL);
+    grex = ludus_servatus_gregem_incipere(s, "", (s64)MMM, c->piscina);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        constitutio_grex_ponere(grex, VALORES[k].titulus,
+            constitutio_valor_crudus(chorda_ex_literis(k ? LINEAE[k]
+                : ARTIUM, c->piscina)));
+    }
+    constitutio_grex_ponere(grex, "possessiones.gradus",
+        constitutio_valor_numerus(IV));
+    CREDO_VERUM(ludus_servatus_committere(s, grex, &index, NIHIL));
+    ludus_servatus_claudere(s);
+    constitutio_destruere(tabula);
+}
+
+interior vacuum
+_sectio_quarta (
+    CredoContextus* c)
+{
+             character* via = _via(c, "quarta.volumen");
+          Possessiones  lecta;
+          Possessiones  iterum;
+   LudusServatusStatus  status;
+  PossessionesServatae* s;
+                   i32  k;
+
+    CREDO_GRADUS("gradus IV sine ictu: aperitur, exemplar fit, puncta"
+        " ictuum omnia libera");
+    _plagulam_quartam_condere(c, via);
+    s = possessiones_aperire(via, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_FALSUM(possessiones_artes_ignotae(s));
+    CREDO_VERUM(filum_existit(_via(c, "quarta.volumen.ante-1")));
+    CREDO_LITERAE_AEQUALES(lecta.persona, "fox");
+    CREDO_AEQUALIS_S32(lecta.locus.x, (s32)C);
+    CREDO_AEQUALIS_I32(lecta.artes.nodi[ZEPHYRUM], XVI);
+    per (k = ZEPHYRUM; k < ARTES_LUSORES; k++)
+    {
+        CREDO_AEQUALIS_I32(lecta.artes.nodi[ARTES_ICTUS(k)], ZEPHYRUM);
+        CREDO_AEQUALIS_S32(artes_residua(&lecta.artes, ARTES_ICTUS(k)),
+            lecta.artes.initium + lecta.artes.merita);
+    }
+
+    CREDO_GRADUS("ictus emptus manet, et cetera cum eo");
+    (vacuum)artes_ponere(&lecta.artes, ARTES_ICTUS(ZEPHYRUM), I);
+    CREDO_VERUM(possessiones_servare(s, &lecta, (s64)M));
+    possessiones_claudere(s);
+    s = possessiones_aperire(via, c->piscina, &iterum, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_VERUM(memcmp(&lecta, &iterum, magnitudo(lecta)) == ZEPHYRUM);
+    CREDO_AEQUALIS_I32(iterum.artes.nodi[ARTES_ICTUS(ZEPHYRUM)], I);
+    CREDO_FALSUM(filum_existit(_via(c, "quarta.volumen.ante-2")));
+    possessiones_claudere(s);
+}
+
 /* plagula ab aedificatione vetere scripta exemplar relinquit antequam
  * mutetur; vetus novam aperit nec arcum amittit */
 interior vacuum
@@ -457,6 +554,7 @@ _sectio_aedificatio_vetus (
     s = possessiones_aperire(via, c->piscina, &lecta, &status);
     CREDO_NECESSE(s != NIHIL);
     lecta.artes.nodi[ARTES_ARCUS(ZEPHYRUM)]  = XVI;
+    lecta.artes.nodi[ARTES_ICTUS(ZEPHYRUM)]  = XVI;
     lecta.artes.tela[ZEPHYRUM]               = (i32)TELUM_ARCUS;
     CREDO_VERUM(possessiones_servare(s, &lecta, (s64)M));
     possessiones_claudere(s);
@@ -470,12 +568,14 @@ _sectio_aedificatio_vetus (
     CREDO_NECESSE(s != NIHIL);
     CREDO_FALSUM(possessiones_artes_ignotae(s));
     CREDO_AEQUALIS_S32(lecta.artes.merita, (s32)IX);
+    CREDO_AEQUALIS_I32(lecta.artes.nodi[ARTES_ICTUS(ZEPHYRUM)], XVI);
     CREDO_AEQUALIS_I32(lecta.artes.nodi[ARTES_ARCUS(ZEPHYRUM)], XVI);
     CREDO_AEQUALIS_I32(lecta.artes.tela[ZEPHYRUM], (i32)TELUM_ARCUS);
     possessiones_claudere(s);
     CREDO_AEQUALIS_I32(_exemplaria_tituli(c, ".ante-"), I);
 
-    CREDO_GRADUS("linea versionis tertiae in duas dividitur");
+    CREDO_GRADUS("linea versionis tertiae in duas dividitur; ictuum"
+        " vacua");
     via = _via(c, "b.volumen");
     _artes_crudae(c, via, TERTIA, linea);
     s = possessiones_aperire(via, c->piscina, &lecta, &status);
@@ -573,6 +673,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "inspicitur", _sectio_inspicitur, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aedificatio_vetus", _sectio_aedificatio_vetus, NIHIL, NIHIL,
       NIHIL, NIHIL },
+    { "quarta", _sectio_quarta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "circuitus", _sectio_circuitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "recusatur", _sectio_recusatur, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transfertur", _sectio_transfertur, NIHIL, NIHIL, NIHIL, NIHIL },

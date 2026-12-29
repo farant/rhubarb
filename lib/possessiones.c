@@ -16,6 +16,7 @@
 #define LOCI_TITULUS     "possessiones.locus"
 #define LOCI_MENSURA     XCVI
 #define ARCUS_TITULUS    "possessiones.arcus"
+#define ICTUS_TITULUS    "possessiones.ictus"
 #define GRADUS_TITULUS   "possessiones.gradus"
 #define EXEMPLARIA_MAXIMA  CXXVIII
 #define SCHEDA           LXIV
@@ -43,6 +44,7 @@ hic_manens constans ConstitutioDeclaratio VALORES[] = {
     VALOR_TEXTUS(NOMINIS_TITULUS, "31", "The player's name"),
     VALOR_TEXTUS(LOCI_TITULUS, "95", "Where the player last stood"),
     VALOR_TEXTUS(ARCUS_TITULUS, "255", "The bow's skill tree"),
+    VALOR_TEXTUS(ICTUS_TITULUS, "255", "The melee skill tree"),
     VALOR_NUMERUS(GRADUS_TITULUS, "Which additions this save has seen")
 };
 
@@ -77,6 +79,7 @@ structura PossessionesServatae {
                                       * verbatim; vacua: nulla */
            chorda arcus_ignotus;    /* item; etiam si artes ipsae
                                       * ignotae sunt */
+           chorda ictus_ignoti;     /* item, etiam si utraque */
               s32 gradus;           /* plagulae */
 };
 
@@ -263,6 +266,7 @@ _legere (
       chorda  artes;
       chorda  t;
       chorda  arcus;
+      chorda  ictus;
          i32  k;
 
     possessiones_incipere(p);
@@ -283,9 +287,10 @@ _legere (
     _textum_ponere(p->titulus, POSSESSIONES_TITULUS_MENSURA,
         (constans character*)t.datum, t.mensura);
     _locum_legere(&p->locus, _textus(s, LOCI_TITULUS));
-    artes  = _textus(s, ARTES_TITULUS);
-    arcus  = _textus(s, ARCUS_TITULUS);
-    s->gradus = _numerus(s, GRADUS_TITULUS);
+    artes      = _textus(s, ARTES_TITULUS);
+    arcus      = _textus(s, ARCUS_TITULUS);
+    ictus      = _textus(s, ICTUS_TITULUS);
+    s->gradus  = _numerus(s, GRADUS_TITULUS);
     si (!_artes_legere(&p->artes, artes, artes_legere))
     {
         s->artes_ignotae = chorda_transcribere(artes, piscina);
@@ -295,6 +300,11 @@ _legere (
         || !_artes_legere(&p->artes, arcus, artes_arcum_legere))
     {
         s->arcus_ignotus = chorda_transcribere(arcus, piscina);
+    }
+    si (   possessiones_artes_ignotae(s)
+        || !_artes_legere(&p->artes, ictus, artes_ictus_legere))
+    {
+        s->ictus_ignoti = chorda_transcribere(ictus, piscina);
     }
 }
 
@@ -450,7 +460,8 @@ possessiones_aperire (
     possessiones_claudere(s);
     si (   (ignotae && !_exemplar_condere(via,
             s->artes_ignotae.mensura > ZEPHYRUM ? s->artes_ignotae
-            : s->arcus_ignotus, piscina))
+            : (s->arcus_ignotus.mensura > ZEPHYRUM ? s->arcus_ignotus
+            : s->ictus_ignoti), piscina))
         || (vetus && !_exemplar_ante_condere(via, piscina)))
     {
         possessiones_incipere(p);
@@ -498,7 +509,8 @@ possessiones_artes_ignotae (
     constans PossessionesServatae* s)
 {
     redde s && (s->artes_ignotae.mensura > ZEPHYRUM
-        || s->arcus_ignotus.mensura > ZEPHYRUM);
+        || s->arcus_ignotus.mensura > ZEPHYRUM
+        || s->ictus_ignoti.mensura > ZEPHYRUM);
 }
 
 vacuum
@@ -542,6 +554,7 @@ possessiones_servare (
               character  formae[FORMAE_MENSURA];
               character  artes[ARTES_LINEA_MAXIMA];
               character  arcus[ARTES_LINEA_MAXIMA];
+              character  ictus[ARTES_LINEA_MAXIMA];
               character  locus[LOCI_MENSURA];
               character  summa[CXXVIII];
                     b32  factum;
@@ -583,6 +596,9 @@ possessiones_servare (
         artes_arcum_scribere(&p->artes, arcus);
         constitutio_grex_ponere(grex, ARCUS_TITULUS,
             constitutio_valor_crudus(_ch(arcus)));
+        artes_ictus_scribere(&p->artes, ictus);
+        constitutio_grex_ponere(grex, ICTUS_TITULUS,
+            constitutio_valor_crudus(_ch(ictus)));
     }
     constitutio_grex_ponere(grex, GRADUS_TITULUS,
         constitutio_valor_numerus(s->gradus > (s32)POSSESSIONES_GRADUS

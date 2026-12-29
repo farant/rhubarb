@@ -38,6 +38,7 @@
 #include "piscina.h"
 #include "pugna.h"
 #include "vehiculum.h"
+#include "pugna_ictus.h"
 
 #define HARENA_DESCENSUS_CASUS   45u    /* gradus post casum: tum demum
                                          * ictus novus resuscitat */
@@ -86,6 +87,7 @@ nomen structura {
       HarenaIactus iactus;         /* 'voluntates' vocans ante gradum
                                      * quemque ponit */
     HarenaElementa  elementa;
+        PugnaIctus  ictus;          /* 'modi' lusorum vocans ponit */
       HarenaFauces* fauces;        /* 'petunt' ut iactus.voluntates;
                                     * quotiens: merces.peculium.res */
       HarenaSaltus* saltus;

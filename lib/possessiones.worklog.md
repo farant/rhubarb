@@ -50,3 +50,17 @@
 - Tried with the real older library (trunk 89aa35587) and the new one taking
   turns on one practice save: acorn skills, points and acorns came through
   both ways, and the bow survived the older one's saves.
+
+## 2026-12-29: the melee tree has its own value too
+
+`possessiones.ictus`, one line ("ictus 1 ..."), read after the skill line
+like the bow. The other two lines did not change by a byte. The grade is 3
+because the start menu took 2 on its branch.
+
+## 2026-12-29: joined with the start menu's save (step V)
+
+The start menu (3f220370f) already writes step IV without the melee line. If the
+joined build also said IV, a playtest save at IV would gain the melee line with no
+".ante-N" copy beside it. So the joined build is step V: a save at IV is copied
+once, opens with every melee point free, and keeps name, figure and place.
+Test: section `quarta` in probatio_possessiones.c.
