@@ -94,7 +94,7 @@ nomen structura {
     f32 lapsus_minimum;               /* celeritas infra quam nullus */
     f32 gradus[VEHICULI_GRADUS];      /* tempora praemii */
     f32 praemia[VEHICULI_GRADUS];     /* quam diu impulsus duret */
-    f32 impulsus;                     /* celeritas summa multiplicatur */
+    f32 impulsus;                     /* multiplicator celeritatis */
     f32 impulsus_vis;                 /* acceleratio tunc */
     f32 laminae;                      /* quam diu lamina propellat */
     f32 saltus;                       /* celeritas sursum, salticulus */
@@ -143,7 +143,7 @@ nomen structura {
     f32 volutationis_celeritas;
     f32 clavus;                       /* directio lenita, picturae */
     f32 rotae_angulus;
-    f32 compressiones[VEHICULI_ROTAE]; /* ante sin., dex., post s., d. */
+    f32 compressiones[VEHICULI_ROTAE]; /* ante, post: sin., dex. */
     i32 tactae;                       /* rotae in solo */
     f32 aer;                          /* quam diu in aere */
     s32 lapsus;                       /* -1 sinistrorsum, 0, 1 */

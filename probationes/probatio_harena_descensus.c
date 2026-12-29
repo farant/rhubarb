@@ -314,8 +314,8 @@ _sectio_circus (
 
     (vacuum)c;
     vehiculi_mores_ordinarii(&vehiculi);
-    l->mores.vehiculorum = &vehiculi;
-    l->mores.circus_per  = II;
+    l->mores.vehiculorum  = &vehiculi;
+    l->mores.circus_per   = II;
     harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
     v.profunditas        = VII;
     CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, IV,
@@ -412,8 +412,8 @@ _sectio_ordo (
         Ludus* l = _ludum_parare(semen);
           i32  k;
 
-        l->mores.vehiculorum = &vehiculi;
-        l->mores.circus_per  = visus.circus_per;
+        l->mores.vehiculorum  = &vehiculi;
+        l->mores.circus_per   = visus.circus_per;
         l->mores.saltus_per  = visus.saltus_per;
         l->mores.carrus_per  = visus.carrus_per;
         l->mores.vorago_per  = visus.vorago_per;
@@ -429,7 +429,8 @@ _sectio_ordo (
                 (s32)(solum % VI == IV));
             CREDO_AEQUALIS_S32((s32)l->d.in_saltu,
                 (s32)(solum % VI == II && solum != VIII));
-            CREDO_AEQUALIS_S32((s32)l->d.in_circo, (s32)(solum == VIII));
+            CREDO_AEQUALIS_S32((s32)l->d.in_circo,
+                (s32)(solum == VIII));
             CREDO_AEQUALIS_S32((s32)l->d.in_bello,
                 (s32)(solum % VI == I && solum > I));
             CREDO_VERUM(l->d.in_voragine

@@ -53,7 +53,7 @@ nomen structura {
              f32 ante_x;              /* longitudo I in plano */
              f32 ante_z;
              f32 clivus;              /* y per unitatem in plano */
-             f32 curvatura;           /* dextrorsum positiva, 1/radius */
+             f32 curvatura;           /* dextrorsum positiva */
              f32 dimidium;
              f32 limbus;
              f32 transversum;
@@ -85,7 +85,7 @@ nomen structura {
 
 nomen structura {
     f32 s;                            /* via in linea, 0 .. longitudo */
-    f32 latus;                        /* a media linea, dextra positiva */
+    f32 latus;                        /* a media linea; dextra + */
     f32 altitudo;                     /* viae sub puncto */
     f32 ante_x;
     f32 ante_z;
@@ -103,7 +103,7 @@ nomen structura {
  * pauciora IV aut memoria */
 b32
 curriculum_struere (
-                  Curriculum* c,
+                   Curriculum* c,
     constans CurriculiPunctum* puncta,
                           i32  numerus,
                       Piscina* piscina);

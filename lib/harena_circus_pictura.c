@@ -61,9 +61,9 @@ structura HarenaCircusPictura {
                     Visus  visus_prior[HARENA_PICTURAE_OCULI];
                     Visus  visus[HARENA_PICTURAE_OCULI];
                       f32  via_gyri[HARENA_PICTURAE_OCULI];
-                                       /* directio quam oculus sequitur */
-                      f32  gradus;
-                      f32  pars;
+                                       /* directio oculi */
+                      f32 gradus;
+                      f32 pars;
 };
 
 interior StereometriaVector
@@ -170,14 +170,15 @@ _latus_struere (
                          i32  k,
                          f32  signum)
 {
-    CurriculiOra ora   = signum > 0.0f ? e->dextra : e->sinistra;
-            f32  via   = e->dimidium * signum;
-            f32  extra = (e->dimidium + e->limbus) * signum;
-            f32  murus = extra + 0.55f * signum;
-            b32  alter = (k / FASCIAE) % II == ZEPHYRUM;
-            b32  curva = _abs(e->curvatura) > 0.018f;
+           CurriculiOra ora = signum > 0.0f ? e->dextra : e->sinistra;
+                    f32 via = e->dimidium * signum;
+                    f32 extra = (e->dimidium + e->limbus) * signum;
+                    f32 murus = extra + 0.55f * signum;
+                    b32 alter = (k / FASCIAE) % II == ZEPHYRUM;
+                    b32 curva = _abs(e->curvatura) > 0.018f;
      StereometriaVector infra = _sectio(e, via, -3.0f);
-     StereometriaVector exterior = _sectio(e, extra + 6.0f * signum, 0.3f);
+     StereometriaVector exterior = _sectio(e, extra + 6.0f * signum,
+         0.3f);
 
     /* margo: in curvis ruber et albus */
     _fascia(s, m[curva ? (alter ? MATERIA_MARGO : MATERIA_MARGO_ALTER)
@@ -213,12 +214,12 @@ _partem_struere (
            constans Curriculum* via = &p->c->campus.via;
     constans CurriculiExemplum* e;
     constans CurriculiExemplum* f;
-     CurriculiExemplum  finis;
-     StereometriaVector infra;
-        StatuaStructor* s = statua_structor_creare(p->piscina);
-                   s32  m[MATERIAE_VIAE];
-                   i32  k;
-                   i32  j;
+             CurriculiExemplum  finis;
+            StereometriaVector  infra;
+                StatuaStructor* s = statua_structor_creare(p->piscina);
+                           s32  m[MATERIAE_VIAE];
+                           i32  k;
+                           i32  j;
 
     m[MATERIA_LAPIS]        = statua_structor_materia(s, 112.0f, 112.0f,
         126.0f, FALSUM);
@@ -381,7 +382,8 @@ _rotam_struere (
     StatuaStructor* s        = statua_structor_creare(p->piscina);
                s32  gummi    = statua_structor_materia(s, 46.0f, 48.0f,
                    58.0f, FALSUM);
-               s32 modiolus  = statua_structor_materia(s, 226.0f, 212.0f,
+               s32 modiolus  = statua_structor_materia(s, 226.0f,
+                   212.0f,
                    170.0f, FALSUM);
                i32 j;
 
@@ -452,8 +454,8 @@ _laminam_struere (
                s32 lux     = statua_structor_materia(s, 255.0f, 190.0f,
                    70.0f, FALSUM);
       StereometriaVector infra = _v(0.0f, -9.0f, 0.0f);
-               i32 k;
-               i32 j;
+                     i32 k;
+                     i32 j;
 
     _quadrum(s, fundus, _v(-1.0f, 0.03f, 0.0f), _v(1.0f, 0.03f, 0.0f),
         _v(1.0f, 0.03f, 4.0f), _v(-1.0f, 0.03f, 4.0f), infra);
@@ -480,7 +482,7 @@ _arcum_struere (
                     i32  pallium)
 {
     constans CurriculiExemplum* e = &p->c->campus.via.exempla[ZEPHYRUM];
-    StatuaStructor* s      = statua_structor_creare(p->piscina);
+    StatuaStructor* s = statua_structor_creare(p->piscina);
                s32  lapis  = harena_forma_lapis(s, pallium, 160.0f,
                    164.0f, 176.0f, 1.0f);
                s32 albus   = statua_structor_materia(s, 238.0f, 234.0f,
@@ -489,8 +491,8 @@ _arcum_struere (
                    58.0f, FALSUM);
                s32 lux     = statua_structor_materia(s, 255.0f, 204.0f,
                    110.0f, FALSUM);
-               f32 latus   = e->dimidium + e->limbus + 0.4f;
-               f32 tessera = 2.0f * latus / 16.0f;
+               f32 latus    = e->dimidium + e->limbus + 0.4f;
+               f32 tessera  = 2.0f * latus / 16.0f;
                i32 k;
                i32 j;
 
@@ -518,8 +520,10 @@ _arcum_struere (
                 _quadrum(s, (k + j) % II ? albus : niger,
                     _v(x - tessera * 0.5f, 0.035f, (f32)j * 0.8f),
                     _v(x + tessera * 0.5f, 0.035f, (f32)j * 0.8f),
-                    _v(x + tessera * 0.5f, 0.035f, (f32)j * 0.8f + 0.8f),
-                    _v(x - tessera * 0.5f, 0.035f, (f32)j * 0.8f + 0.8f),
+                    _v(x + tessera * 0.5f, 0.035f, (f32)j * 0.8f
+                        + 0.8f),
+                    _v(x - tessera * 0.5f, 0.035f, (f32)j * 0.8f
+                        + 0.8f),
                     _v(x, -9.0f, 0.0f));
             }
         }
@@ -640,9 +644,9 @@ _ornatus_ponere (
     HarenaCircusPictura* p,
                     i32  pallium)
 {
-    constans Curriculum* via     = &p->c->campus.via;
-                    f32  imum    = p->c->campus.imum - FUNDUS_INFRA;
-         StatuaStructor* s       = statua_structor_creare(p->piscina);
+    constans Curriculum* via   = &p->c->campus.via;
+                    f32  imum  = p->c->campus.imum - FUNDUS_INFRA;
+         StatuaStructor* s     = statua_structor_creare(p->piscina);
                     s32  lapis[II];
                     s32  minimum_x = ZEPHYRUM;
                     s32  maximum_x = ZEPHYRUM;
@@ -658,12 +662,12 @@ _ornatus_ponere (
     sors_seminare(&sors, (i64)p->c->profunditas, LXXIII);
     per (k = ZEPHYRUM; k < via->numerus; k++)
     {
-        x = (s32)via->exempla[k].x;
-        z = (s32)via->exempla[k].z;
-        minimum_x = x < minimum_x ? x : minimum_x;
-        maximum_x = x > maximum_x ? x : maximum_x;
-        minimum_z = z < minimum_z ? z : minimum_z;
-        maximum_z = z > maximum_z ? z : maximum_z;
+        x          = (s32)via->exempla[k].x;
+        z          = (s32)via->exempla[k].z;
+        minimum_x  = x < minimum_x ? x : minimum_x;
+        maximum_x  = x > maximum_x ? x : maximum_x;
+        minimum_z  = z < minimum_z ? z : minimum_z;
+        maximum_z  = z > maximum_z ? z : maximum_z;
     }
     /* fundus: tesserae late, colore paulum vario */
     lapis[ZEPHYRUM]  = harena_forma_lapis(s, pallium, 48.0f, 62.0f,
@@ -704,7 +708,7 @@ _ornatus_ponere (
         f32 signum = (k / XVI) % II ? 1.0f : -1.0f;
 
         e = &via->exempla[k];
-        si (e->hiatus || (signum > 0.0f ? e->dextra : e->sinistra)
+        si (   e->hiatus || (signum > 0.0f ? e->dextra : e->sinistra)
                 != CURRICULI_MURUS)
         {
             perge;
@@ -787,9 +791,9 @@ _visum_petere (
     constans HarenaCircusCurrus* q = &p->c->currus[lusor];
              constans Vehiculum* v = &q->corpus;
                           Visus  o;
-                            f32  gyrus   = p->via_gyri[lusor];
-                            f32  post    = OCULUS_POST;
-                            f32  supra   = OCULUS_SUPRA;
+                            f32  gyrus  = p->via_gyri[lusor];
+                            f32  post   = OCULUS_POST;
+                            f32  supra  = OCULUS_SUPRA;
                             f32  t;
                             f32  celeritas = vehiculi_celeritas(v);
 
@@ -798,7 +802,7 @@ _visum_petere (
         /* ante initium: circum vehiculum in tergum it */
         t = 1.0f - (f32)p->c->passus / ((f32)HARENA_CIRCI_PRAELUDIUM
             * 0.7f);
-        t       = t > 0.0f ? t * t : 0.0f;
+        t      = t > 0.0f ? t * t : 0.0f;
         gyrus  += t * 2.6f;
         post   += t * 3.0f;
         supra  += t * 1.5f;
@@ -808,14 +812,15 @@ _visum_petere (
         /* post metam: ad faciem victoris */
         t      = (f32)(p->c->passus - q->meta) / 70.0f;
         t      = t > 1.0f ? 1.0f : t;
-        gyrus += t * t * (3.0f - 2.0f * t) * 2.7f;
-        supra -= t * 0.7f;
+        gyrus  += t * t * (3.0f - 2.0f * t) * 2.7f;
+        supra  -= t * 0.7f;
     }
-    post        += celeritas * 0.022f + (v->impulsus > 0.0f ? 0.5f : 0.0f);
+    post        += celeritas * 0.022f + (v->impulsus
+        > 0.0f ? 0.5f : 0.0f);
     o.locus      = _v(v->locus.x - (f32)sin((f64)gyrus) * post,
         v->locus.y + supra, v->locus.z - (f32)cos((f64)gyrus) * post);
-    o.gyrus      = gyrus;
-    o.inclinatio = 12.0f;
+    o.gyrus       = gyrus;
+    o.inclinatio  = 12.0f;
     o.campus     = OCULUS_CAMPUS + (celeritas > 0.0f ? celeritas * 0.3f
         : 0.0f) + (v->impulsus > 0.0f ? 7.0f : 0.0f);
     redde o;
@@ -827,8 +832,8 @@ _oculum_movere (
                     i32  lusor,
                     b32  statim)
 {
-    constans Vehiculum* v = &p->c->currus[lusor].corpus;
-        Visus* visus = &p->visus[lusor];
+    constans Vehiculum* v      = &p->c->currus[lusor].corpus;
+                 Visus* visus  = &p->visus[lusor];
                  Visus  o;
                    f32  motus;
                    f32  k;
@@ -838,8 +843,8 @@ _oculum_movere (
         * v->velocitas.z > 9.0f && vehiculi_celeritas(v) > 0.0f
         ? (f32)atan2((f64)v->velocitas.x, (f64)v->velocitas.z)
         : v->gyrus;
-    motus = v->gyrus + _angulum_reducere(motus - v->gyrus) * 0.45f;
-    k     = statim ? 1.0f : v->contorsio > 0.0f ? 0.02f : 0.13f;
+    motus  = v->gyrus + _angulum_reducere(motus - v->gyrus) * 0.45f;
+    k      = statim ? 1.0f : v->contorsio > 0.0f ? 0.02f : 0.13f;
     p->via_gyri[lusor] += _angulum_reducere(motus - p->via_gyri[lusor])
         * k;
     o = _visum_petere(p, lusor);
@@ -851,10 +856,10 @@ _oculum_movere (
     /* in plano haeret (celeritas legitur), in altum lente */
     visus->locus.x     = o.locus.x;
     visus->locus.z     = o.locus.z;
-    visus->locus.y    += (o.locus.y - visus->locus.y) * 0.16f;
+    visus->locus.y     += (o.locus.y - visus->locus.y) * 0.16f;
     visus->gyrus       = o.gyrus;
     visus->inclinatio  = o.inclinatio;
-    visus->campus     += (o.campus - visus->campus) * 0.1f;
+    visus->campus      += (o.campus - visus->campus) * 0.1f;
 }
 
 b32
@@ -960,7 +965,7 @@ _scintillas_spargere (
             v->lapsus_gradus == ZEPHYRUM ? I : II, 3.0f,
             v->lapsus_gradus == ZEPHYRUM ? 0.3f : 0.12f, 0.3f);
     }
-    si (v->solum == VEHICULI_SOLUM_MOLLE && v->tactae > ZEPHYRUM
+    si (   v->solum == VEHICULI_SOLUM_MOLLE && v->tactae > ZEPHYRUM
         && vehiculi_celeritas(v) > 5.0f && p->c->passus % III
         == ZEPHYRUM)
     {
@@ -1101,8 +1106,8 @@ _vehiculum_locare (
     _formam_ponere(index, &p->corpora[k], m);
     per (j = ZEPHYRUM; j < VEHICULI_ROTAE; j++)
     {
-        x  = (j & I) != ZEPHYRUM ? -0.72f : 0.72f;
-        z  = j < II ? 0.8f : -0.8f;
+        x = (j & I) != ZEPHYRUM ? -0.72f : 0.72f;
+        z = j < II ? 0.8f : -0.8f;
         /* rota ad solum: elater eam supra aut infra corpus ponit */
         y  = 0.3f + (v.compressiones[j] > 0.0f
             ? (v.compressiones[j] - 0.05f) * 0.6f : -0.12f);
@@ -1169,18 +1174,18 @@ harena_circus_locare (
     StatuaLocatae* index,
               f32  mundi)
 {
-         HarenaCircusPictura* p   = (HarenaCircusPictura*)datum;
-       constans HarenaCircus* c   = p->c;
-         constans Curriculum* via = &c->campus.via;
+         HarenaCircusPictura* p    = (HarenaCircusPictura*)datum;
+       constans HarenaCircus* c    = p->c;
+         constans Curriculum* via  = &c->campus.via;
               CurriculiLocus  l;
           StereometriaVector  a;
                          i32  electa  = harena_picturae_persona(
                              p->pictura, ZEPHYRUM);
-                         i32  altera  = harena_picturae_persona(
+                         i32 altera  = harena_picturae_persona(
                              p->pictura, I);
-                         i32  aemulus = ZEPHYRUM;
-                         i32  persona;
-                         i32  k;
+                         i32 aemulus = ZEPHYRUM;
+                         i32 persona;
+                         i32 k;
 
     _formam_ponere(index, &p->fundus, stereometria_identitas());
     per (k = ZEPHYRUM; k < p->partium; k++)
@@ -1216,8 +1221,8 @@ harena_circus_locare (
             a));
         sinistra  = stereometria_normalizare(_v(-l.dextra_x,
             -l.transversum, -l.dextra_z));
-        sursum    = stereometria_crux(ante, sinistra);
-        m         = stereometria_identitas();
+        sursum         = stereometria_crux(ante, sinistra);
+        m              = stereometria_identitas();
         m.e[ZEPHYRUM]  = sinistra.x * q->dimidium;
         m.e[I]         = sinistra.y * q->dimidium;
         m.e[II]        = sinistra.z * q->dimidium;

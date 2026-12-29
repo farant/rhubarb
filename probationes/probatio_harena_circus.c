@@ -104,7 +104,8 @@ _sectio_perficiuntur (
         formae[r->circus.campus.forma]++;
         n = _perficere(r);
         imprimere("  semen %2d forma %d via %.0f saltus %d glandes %d: "
-            "%.1f s, locus %d, casus %d, torti %d, capti %d\n", (integer)s,
+            "%.1f s, locus %d, casus %d, torti %d, capti %d\n",
+            (integer)s,
             (integer)r->circus.campus.forma,
             (duplex)r->circus.campus.via.longitudo,
             (integer)r->circus.campus.saltuum,
@@ -162,8 +163,8 @@ _sectio_initium (
 
     per (modus = ZEPHYRUM; modus < II; modus++)
     {
-        Res* r  = _parare(c, XXIII, 8, I);
-        f32  s  = r->circus.currus[ZEPHYRUM].progressus;
+        Res* r = _parare(c, XXIII, 8, I);
+        f32  s = r->circus.currus[ZEPHYRUM].progressus;
 
         per (n = ZEPHYRUM; n < HARENA_CIRCI_PRAELUDIUM - I; n++)
         {
@@ -184,11 +185,11 @@ interior vacuum
 _sectio_casus (
     CredoContextus* c)
 {
-                  Res* r = _parare(c, XXIII, 8, I);
+                   Res* r = _parare(c, XXIII, 8, I);
     HarenaCircusCurrus* q = &r->circus.currus[ZEPHYRUM];
                    i32  n;
-                   b32  cecidit = FALSUM;
-                   b32  rediit  = FALSUM;
+                   b32  cecidit  = FALSUM;
+                   b32  rediit   = FALSUM;
 
     r->automaton[ZEPHYRUM] = VERUM;
     per (n = ZEPHYRUM; n < 600u; n++)
@@ -251,8 +252,8 @@ _sectio_duo (
     (vacuum)_perficere(r);
     CREDO_VERUM(harena_circus_peractum(&r->circus));
     CREDO_VERUM(r->circus.currus[I].meta > ZEPHYRUM);
-    r = _parare(c, V, 8, II);
-    r->automaton[ZEPHYRUM] = VERUM;
+    r                       = _parare(c, V, 8, II);
+    r->automaton[ZEPHYRUM]  = VERUM;
     harena_circus_socium_ponere(&r->circus, &r->pugna, &r->mores,
         FALSUM);
     (vacuum)_perficere(r);
@@ -279,12 +280,12 @@ interior vacuum
 _sectio_bita (
     CredoContextus* c)
 {
-    Res* r        = _parare(c, XXIII, 8, I);
-    i32  summa    = 2166136261u;
-    i32  n;
-    i32  k;
-    i32  j;
-    insignatus character octeti[XII];
+                     Res* r      = _parare(c, XXIII, 8, I);
+                     i32  summa  = 2166136261u;
+                     i32  n;
+                     i32  k;
+                     i32  j;
+    insignatus character  octeti[XII];
 
     r->automaton[ZEPHYRUM] = VERUM;
     per (n = ZEPHYRUM; n < 3600u; n++)
@@ -303,7 +304,8 @@ _sectio_bita (
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
-    { "perficiuntur", _sectio_perficiuntur, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "perficiuntur", _sectio_perficiuntur, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { "ordo", _sectio_ordo, NIHIL, NIHIL, NIHIL, NIHIL },
     { "initium", _sectio_initium, NIHIL, NIHIL, NIHIL, NIHIL },
     { "casus", _sectio_casus, NIHIL, NIHIL, NIHIL, NIHIL },

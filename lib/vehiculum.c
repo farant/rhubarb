@@ -199,6 +199,7 @@ vehiculi_celeritas_summa (
         ? summa * mores->mollis : summa;
 }
 
+
 /* ==================================================
  * Lapsus lateralis et saltus
  * ================================================== */
@@ -247,7 +248,7 @@ _bullam_curare (
         alioquin si (!v->gestus)
         {
             v->gestus  = VERUM;
-            eventus   |= VEHICULUM_GESTUS;
+            eventus    |= VEHICULUM_GESTUS;
         }
     }
     si (!voluntas->lapsus)
@@ -266,13 +267,13 @@ _bullam_curare (
     {
         v->lapsus         = voluntas->directio > 0.0f ? I : -I;
         v->lapsus_tempus  = 0.0f;
-        eventus          |= VEHICULUM_LABITUR;
+        eventus           |= VEHICULUM_LABITUR;
     }
     si (v->lapsus != ZEPHYRUM && in_solo)
     {
         /* introrsus versum citius colligit */
-        intus = voluntas->directio * (f32)v->lapsus;
-        v->lapsus_tempus += dt * (0.8f + 0.35f * intus);
+        intus             = voluntas->directio * (f32)v->lapsus;
+        v->lapsus_tempus  += dt * (0.8f + 0.35f * intus);
         si (   v->lapsus_gradus < VEHICULI_GRADUS
             && v->lapsus_tempus >= mores->gradus[v->lapsus_gradus])
         {
@@ -282,6 +283,7 @@ _bullam_curare (
     }
     redde eventus;
 }
+
 
 /* ==================================================
  * In plano: clavus, machina, rotae in latus
@@ -293,8 +295,8 @@ _in_plano (
        constans VehiculiMores* mores,
     constans VehiculiVoluntas* voluntas,
                           f32  dt,
-                         f32* acceleratio_ante,
-                         f32* acceleratio_dextra)
+                          f32* acceleratio_ante,
+                          f32* acceleratio_dextra)
 {
     f32 s;
     f32 c;
@@ -313,8 +315,8 @@ _in_plano (
     b32 tortum    = v->contorsio > 0.0f;
 
     /* clavus */
-    ante  = vehiculi_celeritas(v);
-    pars  = _inter(ante / mores->celeritas, 0.0f, 1.0f);
+    ante = vehiculi_celeritas(v);
+    pars = _inter(ante / mores->celeritas, 0.0f, 1.0f);
     si (tortum)
     {
         conversio = 0.0f;
@@ -331,7 +333,8 @@ _in_plano (
     }
     alioquin
     {
-        conversio = directio * _inter(ante / CELERITAS_CLAVI, -1.0f, 1.0f)
+        conversio = directio * _inter(ante / CELERITAS_CLAVI, -1.0f,
+            1.0f)
             * (mores->gyrus + (mores->gyrus_celer - mores->gyrus)
             * pars);
         conversio = in_solo ? conversio : conversio * 0.55f;
@@ -414,6 +417,7 @@ _in_plano (
     v->velocitas.z       = ante * c + dextra * s;
 }
 
+
 /* ==================================================
  * Elateres
  * ================================================== */
@@ -438,25 +442,25 @@ _elateres (
                f32 ascensus;
                f32 compressio;
                f32 vis;
-               f32 vires       = 0.0f;
-               f32 vis_x       = 0.0f;
-               f32 vis_z       = 0.0f;
-               f32 torsio_f    = 0.0f;
-               f32 torsio_r    = 0.0f;
-               f32 excessus    = 0.0f;
-               f32 terrae_v    = 0.0f;
-               f32 rigor       = mores->elater * mores->elater;
-               f32 lenis       = 2.0f * mores->lenimen * mores->elater;
-               f32 quies       = mores->gravitas / rigor;
+               f32 vires     = 0.0f;
+               f32 vis_x     = 0.0f;
+               f32 vis_z     = 0.0f;
+               f32 torsio_f  = 0.0f;
+               f32 torsio_r  = 0.0f;
+               f32 excessus  = 0.0f;
+               f32 terrae_v  = 0.0f;
+               f32 rigor     = mores->elater * mores->elater;
+               f32 lenis     = 2.0f * mores->lenimen * mores->elater;
+               f32 quies     = mores->gravitas / rigor;
                f32 celeritas;
                f32 finis;
                i32 k;
-               i32 tactae      = ZEPHYRUM;
-               i32 prius       = v->tactae;
-               i32 molles      = ZEPHYRUM;
-               i32 lubricae    = ZEPHYRUM;
-               i32 laminae     = ZEPHYRUM;
-               i32 eventus     = ZEPHYRUM;
+               i32 tactae    = ZEPHYRUM;
+               i32 prius     = v->tactae;
+               i32 molles    = ZEPHYRUM;
+               i32 lubricae  = ZEPHYRUM;
+               i32 laminae   = ZEPHYRUM;
+               i32 eventus   = ZEPHYRUM;
 
     _directiones(v->gyrus, &s, &c);
     per (k = ZEPHYRUM; k < VEHICULI_ROTAE; k++)
@@ -492,8 +496,8 @@ _elateres (
         {
             si (compressio - ELATERIS_CURSUS > excessus)
             {
-                excessus  = compressio - ELATERIS_CURSUS;
-                terrae_v  = ascensus;
+                excessus = compressio - ELATERIS_CURSUS;
+                terrae_v = ascensus;
             }
             compressio = ELATERIS_CURSUS;
         }
@@ -502,7 +506,7 @@ _elateres (
         vis = rigor * compressio + lenis * (ascensus
             - v->velocitas.y - v->proni_celeritas * f
             - v->volutationis_celeritas * r);
-        vis        = vis > 0.0f ? vis * 0.25f : 0.0f;
+        vis       = vis > 0.0f ? vis * 0.25f : 0.0f;
         vires     += vis;
         vis_x     += vis * tactus.normalis.x / tactus.normalis.y;
         vis_z     += vis * tactus.normalis.z / tactus.normalis.y;
@@ -528,7 +532,8 @@ _elateres (
         /* in aere frons viam volatus sequitur */
         celeritas = _radix(v->velocitas.x * v->velocitas.x
             + v->velocitas.z * v->velocitas.z);
-        finis = _inter(v->velocitas.y / (celeritas + 6.0f), -0.5f, 0.5f);
+        finis = _inter(v->velocitas.y / (celeritas + 6.0f), -0.5f,
+            0.5f);
         v->proni_celeritas += ((finis - v->pronum) * 30.0f
             - v->proni_celeritas * 9.0f) * dt;
         v->volutationis_celeritas += (-v->volutatio * 30.0f
@@ -585,6 +590,7 @@ _elateres (
     redde eventus;
 }
 
+
 /* ==================================================
  * Muri
  * ================================================== */
@@ -610,9 +616,9 @@ _muros (
     {
         redde ZEPHYRUM;
     }
-    v->locus.x += n.x * profunditas;
-    v->locus.z += n.z * profunditas;
-    in_murum = -(v->velocitas.x * n.x + v->velocitas.z * n.z);
+    v->locus.x  += n.x * profunditas;
+    v->locus.z  += n.z * profunditas;
+    in_murum    = -(v->velocitas.x * n.x + v->velocitas.z * n.z);
     si (in_murum <= 0.0f)
     {
         redde ZEPHYRUM;
@@ -620,11 +626,11 @@ _muros (
     v->velocitas.x += n.x * in_murum * (1.0f + mores->resultus);
     v->velocitas.z += n.z * in_murum * (1.0f + mores->resultus);
     /* ictus rectus multum aufert, tactus obliquus paene nihil */
-    pars = _inter(in_murum / mores->celeritas, 0.0f, 1.0f);
-    pars = 1.0f - mores->muri_damnum * (0.25f + 2.0f * pars);
-    pars = pars > 0.0f ? pars : 0.0f;
-    v->velocitas.x *= pars;
-    v->velocitas.z *= pars;
+    pars            = _inter(in_murum / mores->celeritas, 0.0f, 1.0f);
+    pars            = 1.0f - mores->muri_damnum * (0.25f + 2.0f * pars);
+    pars            = pars > 0.0f ? pars : 0.0f;
+    v->velocitas.x  *= pars;
+    v->velocitas.z  *= pars;
     /* frons secundum murum vertitur */
     _directiones(v->gyrus, &s, &c);
     si (s * n.x + c * n.z < 0.0f)
@@ -691,10 +697,10 @@ vehicula_collidere (
                  Vehiculum* b,
     constans VehiculiMores* mores_b)
 {
-    f32 x      = b->locus.x - a->locus.x;
-    f32 z      = b->locus.z - a->locus.z;
-    f32 spatium = mores_a->radius + mores_b->radius;
-    f32 q      = x * x + z * z;
+    f32 x        = b->locus.x - a->locus.x;
+    f32 z        = b->locus.z - a->locus.z;
+    f32 spatium  = mores_a->radius + mores_b->radius;
+    f32 q        = x * x + z * z;
     f32 d;
     f32 pars_a;
     f32 pars_b;
@@ -718,12 +724,12 @@ vehicula_collidere (
         x /= d;
         z /= d;
     }
-    pars_a = mores_b->moles / (mores_a->moles + mores_b->moles);
-    pars_b = 1.0f - pars_a;
-    a->locus.x -= x * (spatium - d) * pars_a;
-    a->locus.z -= z * (spatium - d) * pars_a;
-    b->locus.x += x * (spatium - d) * pars_b;
-    b->locus.z += z * (spatium - d) * pars_b;
+    pars_a      = mores_b->moles / (mores_a->moles + mores_b->moles);
+    pars_b      = 1.0f - pars_a;
+    a->locus.x  -= x * (spatium - d) * pars_a;
+    a->locus.z  -= z * (spatium - d) * pars_a;
+    b->locus.x  += x * (spatium - d) * pars_b;
+    b->locus.z  += z * (spatium - d) * pars_b;
     vis = (a->velocitas.x - b->velocitas.x) * x
         + (a->velocitas.z - b->velocitas.z) * z;
     si (vis <= 0.0f)
@@ -745,8 +751,8 @@ vehiculi_locatio (
     StereometriaVector ante;
     StereometriaVector dextra;
     StereometriaVector sursum;
-    StereometriaMatrix m = stereometria_identitas();
-                   f32 gyrus = v->gyrus;
+    StereometriaMatrix m      = stereometria_identitas();
+                   f32 gyrus  = v->gyrus;
                    f32 s;
                    f32 c;
                    f32 pars;
@@ -755,7 +761,7 @@ vehiculi_locatio (
     {
         /* gyri duo pleni, in fine tardiores */
         pars   = v->contorsio / v->contorsio_tota;
-        gyrus += 4.0f * PI_VEHICULI * pars * pars;
+        gyrus  += 4.0f * PI_VEHICULI * pars * pars;
     }
     _directiones(gyrus, &s, &c);
     ante    = stereometria_normalizare(stereometria_vector(s,
@@ -801,9 +807,10 @@ vehiculum_inter (
     v.locus  = stereometria_miscere(prius->locus, nunc->locus, pars);
     v.gyrus  = prius->gyrus + _angulum_reducere(nunc->gyrus
         - prius->gyrus) * pars;
-    v.pronum         = _miscere(prius->pronum, nunc->pronum, pars);
-    v.volutatio      = _miscere(prius->volutatio, nunc->volutatio, pars);
-    v.clavus         = _miscere(prius->clavus, nunc->clavus, pars);
+    v.pronum     = _miscere(prius->pronum, nunc->pronum, pars);
+    v.volutatio  = _miscere(prius->volutatio, nunc->volutatio,
+        pars);
+    v.clavus     = _miscere(prius->clavus, nunc->clavus, pars);
     v.rotae_angulus  = prius->rotae_angulus + _angulum_reducere(
         nunc->rotae_angulus - prius->rotae_angulus) * pars;
     si (prius->contorsio >= nunc->contorsio)

@@ -108,18 +108,18 @@ _viam_struere (
                   Sors* sors,
                Piscina* piscina)
 {
-    CurriculiPunctum puncta[PUNCTA];
+    CurriculiPunctum  puncta[PUNCTA];
     constans Punctum* f;
-                 f32 speculum;
-                 f32 mensura;
-                 f32 ante_x;
-                 f32 ante_z;
-                 f32 post_x;
-                 f32 post_z;
-                 f32 q;
-                 i32 k;
-                 i32 a;
-                 i32 b;
+                 f32  speculum;
+                 f32  mensura;
+                 f32  ante_x;
+                 f32  ante_z;
+                 f32  post_x;
+                 f32  post_z;
+                 f32  q;
+                 i32  k;
+                 i32  a;
+                 i32  b;
 
     c->forma  = sors_intra(sors, HARENA_CIRCI_FORMAE);
     speculum  = sors_casu(sors, I, II) ? -1.0f : 1.0f;
@@ -127,17 +127,17 @@ _viam_struere (
     memset(puncta, ZEPHYRUM, magnitudo(puncta));
     per (k = ZEPHYRUM; k < PUNCTA; k++)
     {
-        f              = &FORMAE[c->forma][k];
-        puncta[k].x    = f->x;
-        puncta[k].z    = f->z;
+        f            = &FORMAE[c->forma][k];
+        puncta[k].x  = f->x;
+        puncta[k].z  = f->z;
         si (k > I && k + I < PUNCTA && c->forma != ZEPHYRUM)
         {
             /* octo immota manet, ne pons a via decidat */
             puncta[k].x += (sors_f32(sors) * 2.0f - 1.0f) * TURBATIO;
             puncta[k].z += (sors_f32(sors) * 2.0f - 1.0f) * TURBATIO;
         }
-        puncta[k].x        *= mensura * speculum;
-        puncta[k].z        *= mensura;
+        puncta[k].x         *= mensura * speculum;
+        puncta[k].z         *= mensura;
         puncta[k].y         = f->y;
         puncta[k].dimidium  = 6.0f + sors_f32(sors) * 1.2f;
         puncta[k].limbus    = f->praeceps ? 0.8f : 1.6f;
@@ -150,8 +150,8 @@ _viam_struere (
     per (k = ZEPHYRUM; k < PUNCTA; k++)
     {
         /* latus exterius curvae attollitur */
-        a   = (k + PUNCTA - I) % PUNCTA;
-        b   = (k + I) % PUNCTA;
+        a       = (k + PUNCTA - I) % PUNCTA;
+        b       = (k + I) % PUNCTA;
         ante_x  = puncta[k].x - puncta[a].x;
         ante_z  = puncta[k].z - puncta[a].z;
         post_x  = puncta[b].x - puncta[k].x;
@@ -159,7 +159,7 @@ _viam_struere (
         q   = (f32)sqrt((f64)((ante_x * ante_x + ante_z * ante_z)
             * (post_x * post_x + post_z * post_z)));
         /* dextra directionis a est (-ante_z, ante_x) */
-        q   = (post_x * -ante_z + post_z * ante_x) / q;
+        q = (post_x * -ante_z + post_z * ante_x) / q;
         puncta[k].transversum = -0.13f * q;
     }
     redde curriculum_struere(&c->via, puncta, PUNCTA, piscina);
@@ -227,8 +227,8 @@ _glandem_addere (
         redde;
     }
     curriculum_ad(&c->via, s, latus, NIHIL, &p);
-    p.y += supra;
-    c->glandes[c->glandium++] = p;
+    p.y                        += supra;
+    c->glandes[c->glandium++]  = p;
 }
 
 /* ubi vehicula celerrima volant, orae praecipites non sunt */
@@ -245,7 +245,7 @@ _muros_ponere (
     per (k = ZEPHYRUM; k < n; k++)
     {
         via->exempla[(e + k) % via->numerus].sinistra = CURRICULI_MURUS;
-        via->exempla[(e + k) % via->numerus].dextra   = CURRICULI_MURUS;
+        via->exempla[(e + k) % via->numerus].dextra = CURRICULI_MURUS;
     }
 }
 
@@ -294,11 +294,11 @@ interior vacuum
 _curvas_ornare (
     HarenaCircusCampus* c)
 {
-    Curriculum* via        = &c->via;
-           f32  proxima    = 0.0f;
+    Curriculum* via      = &c->via;
+           f32  proxima  = 0.0f;
            f32  s;
-           f32  k_media    = 0.0f;
-           f32  tractus    = 0.0f;
+           f32  k_media = 0.0f;
+           f32  tractus = 0.0f;
            f32  latus;
            i32  laminarum  = ZEPHYRUM;
            i32  k;
@@ -310,8 +310,8 @@ _curvas_ornare (
         arta  = _abs(via->exempla[k].curvatura) > ARTA;
         si (arta)
         {
-            tractus  += via->gradus;
-            k_media  = via->exempla[k].curvatura;
+            tractus += via->gradus;
+            k_media = via->exempla[k].curvatura;
             si (tractus > 6.0f && s >= proxima)
             {
                 latus = via->exempla[k].dimidium * 0.5f;
@@ -356,7 +356,8 @@ _limaces_ponere (
                   i32  quot = profunditas > XX ? III : profunditas > X
                       ? II : I;
 
-    per (conatus = ZEPHYRUM; conatus < LX && c->limacum < quot; conatus++)
+    per (conatus = ZEPHYRUM; conatus < LX
+        && c->limacum < quot; conatus++)
     {
         s       = INITIUM_POST + 20.0f + sors_f32(sors)
             * (c->via.longitudo - 100.0f);
@@ -376,11 +377,11 @@ _limaces_ponere (
         {
             perge;
         }
-        l              = &c->limaces[c->limacum++];
-        l->s           = s;
-        l->amplitudo   = 4.6f;
-        l->phasis      = sors_f32(sors);
-        l->celeritas   = 0.13f + 0.05f * sors_f32(sors);
+        l             = &c->limaces[c->limacum++];
+        l->s          = s;
+        l->amplitudo  = 4.6f;
+        l->phasis     = sors_f32(sors);
+        l->celeritas  = 0.13f + 0.05f * sors_f32(sors);
     }
 }
 
@@ -391,11 +392,11 @@ harena_circus_campum_generare (
                    s32  profunditas,
                Piscina* piscina)
 {
-     Sors sors;
+      Sors sors;
 Curriculum via;
-    Recta rectae[TRACTUS_MAXIMI + I];
-      i32 rectarum;
-      i32 k;
+     Recta rectae[TRACTUS_MAXIMI + I];
+       i32 rectarum;
+       i32 k;
 
     via  = c->via;                    /* memoriam suam servat */
     memset(c, ZEPHYRUM, magnitudo(*c));
@@ -417,7 +418,8 @@ Curriculum via;
     {
         si (_abs(c->via.exempla[k].curvatura) > CURVA_CUSTODITA)
         {
-            _muros_ponere(&c->via, (f32)k * c->via.gradus - 6.0f, 20.0f);
+            _muros_ponere(&c->via, (f32)k * c->via.gradus - 6.0f,
+                20.0f);
         }
     }
     _limaces_ponere(c, &sors, profunditas);
@@ -443,8 +445,8 @@ harena_circus_limacem_locare (
 {
     constans HarenaCircusLimax* l = &c->limaces[k];
                 CurriculiLocus  q;
-                           f32  u = l->phasis + t * l->celeritas;
-                           f32  signum = 1.0f;
+                           f32  u       = l->phasis + t * l->celeritas;
+                           f32  signum  = 1.0f;
 
     u -= (f32)(i32)u;                 /* tempus numquam negativum */
     u *= 2.0f;
@@ -464,10 +466,10 @@ harena_circus_limacem_locare (
 vacuum
 harena_circi_chartam_legere (
     constans HarenaCircusCampus* c,
-                      f32  x,
-                      f32  z,
-                      f32* u,
-                      f32* v)
+                            f32  x,
+                            f32  z,
+                            f32* u,
+                            f32* v)
 {
     constans Curriculum* via = &c->via;
                     f32  a_x = x;
@@ -488,6 +490,6 @@ harena_circi_chartam_legere (
     }
     latus  = b_x - a_x > b_z - a_z ? b_x - a_x : b_z - a_z;
     /* +z sursum in charta, +x sinistrorsum (dextra viae -x est) */
-    *u     = 0.5f - (x - (a_x + b_x) * 0.5f) / latus;
-    *v     = 0.5f - (z - (a_z + b_z) * 0.5f) / latus;
+    *u = 0.5f - (x - (a_x + b_x) * 0.5f) / latus;
+    *v = 0.5f - (z - (a_z + b_z) * 0.5f) / latus;
 }

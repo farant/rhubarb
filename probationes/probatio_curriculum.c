@@ -173,7 +173,7 @@ _sectio_dux (
             (f64)l.ante_z));
         progressus  = 0.0f;
         priora      = 2.0f;
-        muri = praemia = lapsus = ZEPHYRUM;
+        muri        = praemia = lapsus = ZEPHYRUM;
         per (k = ZEPHYRUM; k < 9000u
             && progressus < 3.0f * via.longitudo; k++)
         {
@@ -189,9 +189,9 @@ _sectio_dux (
                 : ds > via.longitudo * 0.5f ? -via.longitudo : 0.0f;
             progressus += ds;
             priora = l.s;
-            muri    += (eventus & VEHICULUM_MURUS) ? I : ZEPHYRUM;
+            muri += (eventus & VEHICULUM_MURUS) ? I : ZEPHYRUM;
             praemia += (eventus & VEHICULUM_PRAEMIUM) ? I : ZEPHYRUM;
-            lapsus  += (eventus & VEHICULUM_LABITUR) ? I : ZEPHYRUM;
+            lapsus += (eventus & VEHICULUM_LABITUR) ? I : ZEPHYRUM;
         }
         CREDO_VERUM(progressus >= 3.0f * via.longitudo);
         tempora[m] = (f32)k * GRADUS_DT;
@@ -212,13 +212,13 @@ interior vacuum
 _sectio_salientes (
     CredoContextus* c)
 {
-            Curriculum via;
-        VehiculiCampus campus;
-        VehiculiTactus t;
-    StereometriaVector p;
-    CurriculiExemplum* exempla;
-                   f32 pristina;
-                   s32 vestigium = -I;
+            Curriculum  via;
+        VehiculiCampus  campus;
+        VehiculiTactus  t;
+    StereometriaVector  p;
+     CurriculiExemplum* exempla;
+                   f32  pristina;
+                   s32  vestigium = -I;
 
     memset(&via, ZEPHYRUM, magnitudo(via));
     CREDO_NECESSE(curriculum_struere(&via, OCTO, OCTO_NUMERUS,

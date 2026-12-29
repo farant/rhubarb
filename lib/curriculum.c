@@ -75,26 +75,26 @@ interior vacuum
 _clivos_ponere (
     Curriculum* c)
 {
-                         i32  n = c->numerus;
+                           i32  n = c->numerus;
     constans CurriculiExemplum* a;
     constans CurriculiExemplum* b;
-                         f32  d;
-                         i32  k;
+                           f32  d;
+                           i32  k;
 
     per (k = ZEPHYRUM; k < n; k++)
     {
-        a  = &c->exempla[(k + n - I) % n];
-        b  = &c->exempla[(k + I) % n];
-        d  = 2.0f * c->gradus;
+        a = &c->exempla[(k + n - I) % n];
+        b = &c->exempla[(k + I) % n];
+        d = 2.0f * c->gradus;
         si (c->exempla[k].labrum)
         {
-            b  = &c->exempla[k];
-            d  = c->gradus;
+            b = &c->exempla[k];
+            d = c->gradus;
         }
         alioquin si (a->labrum)
         {
-            a  = &c->exempla[k];
-            d  = c->gradus;
+            a = &c->exempla[k];
+            d = c->gradus;
         }
         c->exempla[k].clivus = (b->y - a->y) / d;
     }
@@ -102,35 +102,35 @@ _clivos_ponere (
 
 b32
 curriculum_struere (
-                  Curriculum* c,
+                   Curriculum* c,
     constans CurriculiPunctum* puncta,
                           i32  numerus,
                       Piscina* piscina)
 {
-     StereometriaVector  q;
-     StereometriaVector  prius;
-    CurriculiExemplum*   e;
-    CurriculiExemplum*   sequens;
-    CurriculiExemplum*   exempla;
-    CurriculiExemplum*   praecedens;
+            StereometriaVector  q;
+            StereometriaVector  prius;
+             CurriculiExemplum* e;
+             CurriculiExemplum* sequens;
+             CurriculiExemplum* exempla;
+             CurriculiExemplum* praecedens;
      constans CurriculiPunctum* p;
      constans CurriculiPunctum* proximum;
-                    f32  longitudo  = 0.0f;
-                    f32  iter       = 0.0f;
-                    f32  pars;
-                    f32  d;
-                    f32  t;
-                    f32  u;
-                    i32  k;
-                    i32  n;
-                    i32  exemplum   = ZEPHYRUM;
-                    i32  capacitas;
+                           f32  longitudo  = 0.0f;
+                           f32  iter       = 0.0f;
+                           f32  pars;
+                           f32  d;
+                           f32  t;
+                           f32  u;
+                           i32  k;
+                           i32  n;
+                           i32  exemplum   = ZEPHYRUM;
+                           i32  capacitas;
 
-    exempla      = c->exempla;
-    capacitas    = c->capacitas;
+    exempla    = c->exempla;
+    capacitas  = c->capacitas;
     memset(c, ZEPHYRUM, magnitudo(*c));
-    c->exempla   = exempla;
-    c->capacitas = capacitas;
+    c->exempla    = exempla;
+    c->capacitas  = capacitas;
     si (numerus < IV)
     {
         redde FALSUM;
@@ -178,27 +178,27 @@ curriculum_struere (
         {
             pars = d > 0.0f ? ((f32)exemplum * c->gradus - iter) / d
                 : 0.0f;
-            e         = &c->exempla[exemplum];
-            p         = &puncta[(k - I) / SUBTILIA];
-            proximum  = &puncta[((k - I) / SUBTILIA + I) % numerus];
+            e = &c->exempla[exemplum];
+            p = &puncta[(k - I) / SUBTILIA];
+            proximum = &puncta[((k - I) / SUBTILIA + I) % numerus];
             t = ((f32)((k - I) % SUBTILIA) + pars) / (f32)SUBTILIA;
             u = t * t * (3.0f - 2.0f * t);
-            e->x            = prius.x + (q.x - prius.x) * pars;
-            e->y            = prius.y + (q.y - prius.y) * pars;
-            e->z            = prius.z + (q.z - prius.z) * pars;
+            e->x = prius.x + (q.x - prius.x) * pars;
+            e->y = prius.y + (q.y - prius.y) * pars;
+            e->z = prius.z + (q.z - prius.z) * pars;
             e->dimidium     = p->dimidium
                 + (proximum->dimidium - p->dimidium) * u;
             e->limbus       = p->limbus
                 + (proximum->limbus - p->limbus) * u;
             e->transversum  = p->transversum
                 + (proximum->transversum - p->transversum) * u;
-            e->sinistra     = p->sinistra;
-            e->dextra       = p->dextra;
-            e->hiatus       = p->hiatus;
-            e->punctum      = (k - I) / SUBTILIA;
+            e->sinistra  = p->sinistra;
+            e->dextra    = p->dextra;
+            e->hiatus    = p->hiatus;
+            e->punctum   = (k - I) / SUBTILIA;
             exemplum++;
         }
-        iter  += d;
+        iter   += d;
         prius  = q;
     }
     dum (exemplum < n)
@@ -220,8 +220,8 @@ curriculum_struere (
         {
             redde FALSUM;
         }
-        e->ante_x  /= d;
-        e->ante_z  /= d;
+        e->ante_x /= d;
+        e->ante_z /= d;
     }
     _clivos_ponere(c);
     per (k = ZEPHYRUM; k < n; k++)
@@ -271,17 +271,18 @@ curriculum_salientem_ponere (
            f32  hiatus)
 {
     CurriculiExemplum* e;
-                  i32  labrum = (i32)(curriculi_circulus(c, s) / c->gradus)
+                  i32  labrum = (i32)(curriculi_circulus(c, s)
+                      / c->gradus)
                       % c->numerus;
-                  i32  a = (i32)(ascensus / c->gradus);
-                  i32  h = (i32)(hiatus / c->gradus);
-                  i32  k;
-                  f32  t;
+                  i32 a = (i32)(ascensus / c->gradus);
+                  i32 h = (i32)(hiatus / c->gradus);
+                  i32 k;
+                  f32 t;
 
     per (k = ZEPHYRUM; k <= a && k < c->numerus; k++)
     {
-        e     = &c->exempla[(labrum + c->numerus - a + k) % c->numerus];
-        t     = (f32)k / (f32)(a > ZEPHYRUM ? a : I);
+        e = &c->exempla[(labrum + c->numerus - a + k) % c->numerus];
+        t = (f32)k / (f32)(a > ZEPHYRUM ? a : I);
         /* initio levis, in fine rectus: labrum ipsum clivum plenum
          * habet */
         e->y  += altitudo * t * t * (1.5f - 0.5f * t);
@@ -322,25 +323,25 @@ _locum_miscere (
     constans CurriculiExemplum* b = &c->exempla[(k + I) % c->numerus];
                            f32  d;
 
-    l->index        = (s32)k;
-    l->s            = curriculi_circulus(c, ((f32)k + t) * c->gradus);
-    l->ante_x       = a->ante_x + (b->ante_x - a->ante_x) * t;
-    l->ante_z       = a->ante_z + (b->ante_z - a->ante_z) * t;
+    l->index   = (s32)k;
+    l->s       = curriculi_circulus(c, ((f32)k + t) * c->gradus);
+    l->ante_x  = a->ante_x + (b->ante_x - a->ante_x) * t;
+    l->ante_z  = a->ante_z + (b->ante_z - a->ante_z) * t;
     d               = _radix(l->ante_x * l->ante_x
         + l->ante_z * l->ante_z);
-    l->ante_x      /= d;
-    l->ante_z      /= d;
-    l->dextra_x     = -l->ante_z;
-    l->dextra_z     = l->ante_x;
+    l->ante_x    /= d;
+    l->ante_z    /= d;
+    l->dextra_x  = -l->ante_z;
+    l->dextra_z  = l->ante_x;
     l->clivus       = a->labrum ? a->clivus
         : a->clivus + (b->clivus - a->clivus) * t;
     l->transversum  = a->transversum
         + (b->transversum - a->transversum) * t;
-    l->dimidium     = a->dimidium + (b->dimidium - a->dimidium) * t;
-    l->limbus       = a->limbus + (b->limbus - a->limbus) * t;
-    medium->x       = a->x + (b->x - a->x) * t;
-    medium->y       = a->labrum ? a->y : a->y + (b->y - a->y) * t;
-    medium->z       = a->z + (b->z - a->z) * t;
+    l->dimidium  = a->dimidium + (b->dimidium - a->dimidium) * t;
+    l->limbus    = a->limbus + (b->limbus - a->limbus) * t;
+    medium->x    = a->x + (b->x - a->x) * t;
+    medium->y    = a->labrum ? a->y : a->y + (b->y - a->y) * t;
+    medium->z    = a->z + (b->z - a->z) * t;
 }
 
 vacuum
@@ -351,14 +352,14 @@ curriculum_ad (
          CurriculiLocus* locus,
      StereometriaVector* punctum)
 {
-    CurriculiLocus  l;
+        CurriculiLocus l;
     StereometriaVector medium;
-               f32  t;
-               i32  k;
+                   f32 t;
+                   i32 k;
 
-    t  = curriculi_circulus(c, s) / c->gradus;
-    k  = (i32)t;
-    k  = k < c->numerus ? k : c->numerus - I;
+    t = curriculi_circulus(c, s) / c->gradus;
+    k = (i32)t;
+    k = k < c->numerus ? k : c->numerus - I;
     _locum_miscere(c, k, _inter(t - (f32)k, 0.0f, 1.0f), &l, &medium);
     l.latus     = latus;
     l.altitudo  = medium.y + latus * l.transversum;
@@ -399,16 +400,16 @@ curriculum_quaerere (
 {
     constans CurriculiExemplum* a;
     constans CurriculiExemplum* b;
-     StereometriaVector medium;
-                    f32 d;
-                    f32 proxima  = 0.0f;
-                    f32 t;
-                    f32 longum;
-                    i32 k;
-                    i32 i;
-                    i32 initium  = ZEPHYRUM;
-                    i32 quot     = c->numerus;
-                    i32 optimum  = ZEPHYRUM;
+            StereometriaVector  medium;
+                           f32  d;
+                           f32  proxima  = 0.0f;
+                           f32  t;
+                           f32  longum;
+                           i32  k;
+                           i32  i;
+                           i32  initium  = ZEPHYRUM;
+                           i32  quot     = c->numerus;
+                           i32  optimum  = ZEPHYRUM;
 
     si (*vestigium >= ZEPHYRUM)
     {
@@ -421,8 +422,8 @@ curriculum_quaerere (
         d = _distantia(&c->exempla[k], x, y, z);
         si (i == ZEPHYRUM || d < proxima)
         {
-            proxima  = d;
-            optimum  = k;
+            proxima = d;
+            optimum = k;
         }
     }
     *vestigium = (s32)optimum;
@@ -433,8 +434,8 @@ curriculum_quaerere (
     {
         optimum = (optimum + c->numerus - I) % c->numerus;
     }
-    a       = &c->exempla[optimum];
-    b       = &c->exempla[(optimum + I) % c->numerus];
+    a = &c->exempla[optimum];
+    b = &c->exempla[(optimum + I) % c->numerus];
     longum  = (b->x - a->x) * (b->x - a->x)
         + (b->z - a->z) * (b->z - a->z);
     t       = longum > 0.0f ? ((x - a->x) * (b->x - a->x)
@@ -444,6 +445,7 @@ curriculum_quaerere (
         + (z - medium.z) * locus->dextra_z;
     locus->altitudo  = medium.y + locus->latus * locus->transversum;
 }
+
 
 /* ==================================================
  * Functiones vehiculi
@@ -487,8 +489,8 @@ _terra (
         : VEHICULI_SOLUM_VIA;
     per (k = ZEPHYRUM; k < c->laminarum; k++)
     {
-        l  = &c->laminae[k];
-        d  = curriculi_circulus(c, p.s - l->s);
+        l = &c->laminae[k];
+        d = curriculi_circulus(c, p.s - l->s);
         si (d < l->longitudo && _abs(p.latus - l->latus) < l->dimidium)
         {
             tactus->solum = l->solum;
@@ -536,11 +538,12 @@ curriculum_campus (
 {
     VehiculiCampus campus;
 
-    campus.terra  = _terra;
-    campus.murus  = _murus;
-    campus.datum  = c;
+    campus.terra = _terra;
+    campus.murus = _murus;
+    campus.datum = c;
     redde campus;
 }
+
 
 /* ==================================================
  * Dux
@@ -621,11 +624,11 @@ curriculum_ducere (
     w.pedale = 1.0f;
     si (dux->retro > 0.0f)
     {
-        dux->retro  -= dt;
-        w.pedale     = 0.0f;
-        w.frenum     = 1.0f;
-        w.directio   = angulus > 0.0f ? 1.0f : -1.0f;
-        dux->labitur = FALSUM;
+        dux->retro    -= dt;
+        w.pedale      = 0.0f;
+        w.frenum      = 1.0f;
+        w.directio    = angulus > 0.0f ? 1.0f : -1.0f;
+        dux->labitur  = FALSUM;
         redde w;
     }
     dux->haeret = v->contorsio <= 0.0f && v->tactae > ZEPHYRUM

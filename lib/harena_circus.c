@@ -93,17 +93,18 @@ harena_circi_praemium (
     redde ordo < HARENA_CIRCI_CURRUS ? PRAEMIA[ordo] : I;
 }
 
+
 /* ==================================================
  * Nexus cum pugna: pictura et soni ex ea legunt
  * ================================================== */
 
 interior vacuum
 _nuntiare (
-                 Pugna* p,
-      PugnaEventusGenus genus,
-                    i32 index,
-    StereometriaVector  locus,
-                    f32 vis)
+                  Pugna* p,
+      PugnaEventusGenus  genus,
+                    i32  index,
+     StereometriaVector  locus,
+                    f32  vis)
 {
     PugnaEventus* e;
 
@@ -127,8 +128,8 @@ _athletam_scribere (
                     Pugna* p,
                       i32  k)
 {
-    constans Vehiculum* v  = &c->currus[k].corpus;
-          PugnaAthleta* a  = &p->athletae[k];
+    constans Vehiculum* v = &c->currus[k].corpus;
+          PugnaAthleta* a = &p->athletae[k];
                    f64  s;
                    f64  cosinus;
 
@@ -189,6 +190,7 @@ _limaces_scribere (
     }
 }
 
+
 /* ==================================================
  * Initium
  * ================================================== */
@@ -201,9 +203,9 @@ _in_via_ponere (
                     f32  latus,
                     f32  supra)
 {
-    CurriculiLocus locus;
+        CurriculiLocus locus;
     StereometriaVector p;
-              i32  glandes = q->corpus.glandes;
+                   i32 glandes = q->corpus.glandes;
 
     curriculum_ad(&c->campus.via, s, latus, &locus, &p);
     vehiculum_ponere(&q->corpus, p.x, p.y + supra, p.z,
@@ -218,19 +220,19 @@ _in_via_ponere (
 
 interior vacuum
 _ingenium_dare (
-        HarenaCircus* c,
-                  i32 k,
+              HarenaCircus* c,
+                       i32  k,
     constans VehiculiMores* communes)
 {
     constans Ingenium* n = &INGENIA[k];
         VehiculiMores* m = &c->currus[k].mores;
 
-    *m                 = *communes;
-    m->celeritas       *= n->celeritas;
-    m->acceleratio     *= n->acceleratio;
-    m->gyrus           *= n->gyrus;
-    m->gyrus_celer     *= n->gyrus;
-    m->moles           *= n->moles;
+    *m                        = *communes;
+    m->celeritas              *= n->celeritas;
+    m->acceleratio            *= n->acceleratio;
+    m->gyrus                  *= n->gyrus;
+    m->gyrus_celer            *= n->gyrus;
+    m->moles                  *= n->moles;
     c->currus[k].dux.peritia  = n->peritia;
     c->currus[k].dux.latus    = n->latus;
 }
@@ -239,17 +241,17 @@ b32
 harena_circus_incipere (
              HarenaCircus* c,
                     Pugna* p,
-     constans PugnaMores* mores,
-  constans VehiculiMores* vehiculi,
+      constans PugnaMores* mores,
+   constans VehiculiMores* vehiculi,
                       i64  semen,
                       s32  profunditas,
                   Piscina* piscina)
 {
-       Curriculum via;
-    PugnaAthleta* a;
-             i32  k;
-             i32  sedes;
-             f32  retro;
+       Curriculum  via;
+     PugnaAthleta* a;
+              i32  k;
+              i32  sedes;
+              f32  retro;
 
     via  = c->campus.via;             /* memoriam suam servat */
     memset(c, ZEPHYRUM, magnitudo(*c));
@@ -268,8 +270,8 @@ harena_circus_incipere (
     per (k = ZEPHYRUM; k < HARENA_CIRCI_CURRUS; k++)
     {
         /* lusor postremus incipit: transire iucundius est */
-        sedes  = HARENA_CIRCI_CURRUS - I - k;
-        retro  = 3.0f + (f32)sedes * ORDO_INTERVALLUM;
+        sedes = HARENA_CIRCI_CURRUS - I - k;
+        retro = 3.0f + (f32)sedes * ORDO_INTERVALLUM;
         _ingenium_dare(c, k, vehiculi);
         _in_via_ponere(c, &c->currus[k], -retro,
             (sedes & I) != ZEPHYRUM ? 2.6f : -2.6f, 0.0f);
@@ -294,6 +296,7 @@ harena_circus_incipere (
     _limaces_scribere(c, p);
     redde VERUM;
 }
+
 
 /* ==================================================
  * Voluntates
@@ -358,7 +361,8 @@ _vitandum (
     {
         per (j = ZEPHYRUM; j < c->campus.limacum; j++)
         {
-            d = curriculi_circulus(&c->campus.via, c->campus.limaces[j].s
+            d = curriculi_circulus(&c->campus.via,
+                c->campus.limaces[j].s
                 - q->s);
             si (d > 16.0f || c->strati[j] > ZEPHYRUM)
             {
@@ -396,6 +400,7 @@ _sequela (
         1.0f);
     redde 1.0f + d * (d > 0.0f ? 0.06f : 0.09f);
 }
+
 
 /* ==================================================
  * Gradus
@@ -435,7 +440,7 @@ _reducere (
     q->corpus.immune  = 2.0f;
     q->dux.labitur    = FALSUM;
     q->dux.haeret     = 0.0f;
-    q->res           |= HARENA_CIRCUS_REDIIT;
+    q->res            |= HARENA_CIRCUS_REDIIT;
 }
 
 interior vacuum
@@ -456,14 +461,14 @@ _glandes_capere (
         {
             perge;
         }
-        x  = c->campus.glandes[j].x - locus->x;
-        y  = c->campus.glandes[j].y - locus->y - 0.8f;
-        z  = c->campus.glandes[j].z - locus->z;
+        x = c->campus.glandes[j].x - locus->x;
+        y = c->campus.glandes[j].y - locus->y - 0.8f;
+        z = c->campus.glandes[j].z - locus->z;
         si (   x * x + z * z < GLANDIS_RADIUS * GLANDIS_RADIUS
             && _abs(y) < 1.6f)
         {
-            c->captae[j] = GLANDIS_REDITUS;
-            c->currus[k].res |= HARENA_CIRCUS_GLANS;
+            c->captae[j]      = GLANDIS_REDITUS;
+            c->currus[k].res  |= HARENA_CIRCUS_GLANS;
             c->currus[k].corpus.glandes +=
                 c->currus[k].corpus.glandes < VEHICULI_GLANDES ? I
                 : ZEPHYRUM;
@@ -498,9 +503,9 @@ _limaces_tangere (
 
     per (j = ZEPHYRUM; j < c->campus.limacum; j++)
     {
-        l  = &p->creaturae[j];
-        x  = l->x - q->corpus.locus.x;
-        z  = l->z - q->corpus.locus.z;
+        l = &p->creaturae[j];
+        x = l->x - q->corpus.locus.x;
+        z = l->z - q->corpus.locus.z;
         si (   c->strati[j] > ZEPHYRUM || x * x + z * z > d * d
             || _abs(l->y - q->corpus.locus.y) > 1.1f)
         {
@@ -549,25 +554,25 @@ _progredi (
     ds += ds < -via->longitudo * 0.5f ? via->longitudo
         : ds > via->longitudo * 0.5f ? -via->longitudo : 0.0f;
     q->s           = l.s;
-    q->progressus += ds;
+    q->progressus  += ds;
     gyrus = q->progressus > 0.0f ? (i32)(q->progressus
         / via->longitudo) + I : I;
     si (gyrus > q->gyrus && q->meta == ZEPHYRUM)
     {
         q->gyrus  = gyrus;
-        q->res   |= HARENA_CIRCUS_GYRUS;
+        q->res    |= HARENA_CIRCUS_GYRUS;
         si (gyrus > HARENA_CIRCI_GYRI)
         {
             q->gyrus  = HARENA_CIRCI_GYRI;
             q->meta   = c->passus;
             q->ordo   = c->pervenerunt++;
-            q->res   |= HARENA_CIRCUS_META;
+            q->res    |= HARENA_CIRCUS_META;
         }
     }
     si (q->corpus.locus.y < l.altitudo - CASUS_ALTITUDO)
     {
         q->quies  = QUIES_REDITUS;
-        q->res   |= HARENA_CIRCUS_CECIDIT;
+        q->res    |= HARENA_CIRCUS_CECIDIT;
         _glandes_perdere(&q->corpus);
     }
 }
@@ -606,7 +611,7 @@ interior vacuum
 _initium_curare (
                  HarenaCircus* c,
                         Pugna* p,
-      constans PugnaVoluntas* voluntates)
+       constans PugnaVoluntas* voluntates)
 {
     VehiculiVoluntas w;
                  i32 k;
@@ -625,7 +630,7 @@ _initium_curare (
             q->pedale_tentum = w.pedale > 0.0f ? q->pedale_tentum + I
                 : ZEPHYRUM;
         }
-        si (   c->passus == HARENA_CIRCI_PRAELUDIUM
+        si (   c->passus        == HARENA_CIRCI_PRAELUDIUM
             && q->pedale_tentum >= INITII_MINIMUM
             && q->pedale_tentum <= INITII_MAXIMUM)
         {
@@ -678,10 +683,10 @@ _currum_agere (
 {
     HarenaCircusCurrus* q      = &c->currus[k];
       VehiculiVoluntas  w;
-         VehiculiMores  mores  = *vehiculi;
-        VehiculiCampus  campus = curriculum_campus(&c->campus.via);
-                   f32  latus  = 0.0f;
-                   b32  lusor  = k < p->athletarum;
+         VehiculiMores  mores   = *vehiculi;
+        VehiculiCampus  campus  = curriculum_campus(&c->campus.via);
+                   f32  latus   = 0.0f;
+                   b32  lusor   = k < p->athletarum;
                    b32  vitat;
 
     si (q->quies > ZEPHYRUM)
@@ -692,7 +697,7 @@ _currum_agere (
     si (!lusor)
     {
         mores            = q->mores;
-        mores.celeritas *= _sequela(c, p, k);
+        mores.celeritas  *= _sequela(c, p, k);
     }
     si (c->passus < HARENA_CIRCI_PRAELUDIUM)
     {
@@ -737,9 +742,9 @@ harena_circus_gradi (
     p->eventuum = ZEPHYRUM;
     p->passus++;
     c->passus++;
-    c->lusores = p->athletarum;
-    c->capti  = ZEPHYRUM;
-    c->finis += c->finis > ZEPHYRUM ? I : ZEPHYRUM;
+    c->lusores  = p->athletarum;
+    c->capti    = ZEPHYRUM;
+    c->finis    += c->finis > ZEPHYRUM ? I : ZEPHYRUM;
     per (k = ZEPHYRUM; k < c->campus.glandium; k++)
     {
         c->captae[k] -= c->captae[k] > ZEPHYRUM ? I : ZEPHYRUM;
@@ -786,7 +791,7 @@ harena_circus_gradi (
     _sonos_nuntiare(c, p);
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
-        p->athletae[k].tempus       += PUGNAE_GRADUS;
+        p->athletae[k].tempus        += PUGNAE_GRADUS;
         p->athletae[k].prior_ictus   = voluntates[k].ictus;
         p->athletae[k].prior_saltus  = voluntates[k].saltus;
         _athletam_scribere(c, p, k);
@@ -862,7 +867,7 @@ harena_circus_automaton (
         redde v;
     }
     mores        = q->mores;
-    /* memoria ducis ex vehiculo ipso legitur, nam circus constans est */
+    /* memoria ducis ex vehiculo legitur: circus constans est */
     dux.labitur  = q->corpus.bulla;
     vitat        = _vitandum(c, athleta, &latus);
     w            = curriculum_ducere(&c->campus.via, &q->corpus, &mores,
@@ -872,9 +877,9 @@ harena_circus_automaton (
     latus        = latus > 0.0f ? ((f32)-0.55f + (f32)
         mathematica_potentia((f64)(0.3025f + 1.8f * latus), 0.5))
         / 0.9f : 0.0f;
-    v.x          = w.directio < 0.0f ? -latus : latus;
-    v.saltus     = w.pedale > 0.5f;
-    v.ictus      = w.frenum > 0.5f;
-    v.fuga       = w.lapsus;
+    v.x       = w.directio < 0.0f ? -latus : latus;
+    v.saltus  = w.pedale > 0.5f;
+    v.ictus   = w.frenum > 0.5f;
+    v.fuga    = w.lapsus;
     redde v;
 }

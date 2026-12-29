@@ -82,10 +82,10 @@ _parare (
     Res* r)
 {
     memset(r, ZEPHYRUM, magnitudo(*r));
-    r->planum.finis  = 100000.0f;
-    r->campus.terra  = _terra;
-    r->campus.murus  = _murus;
-    r->campus.datum  = &r->planum;
+    r->planum.finis = 100000.0f;
+    r->campus.terra = _terra;
+    r->campus.murus = _murus;
+    r->campus.datum = &r->planum;
     vehiculi_mores_ordinarii(&r->mores);
     vehiculum_ponere(&r->v, 0.0f, 0.0f, 0.0f, 0.0f);
 }
@@ -151,8 +151,8 @@ _sectio_celeritas (
     vehiculum_impellere(&r.v, 1.0f);
     _agere(&r, 0.7f);
     CREDO_VERUM(vehiculi_celeritas(&r.v) > libera * 1.25f);
-    r.w.pedale  = 0.0f;
-    r.w.frenum  = 1.0f;
+    r.w.pedale = 0.0f;
+    r.w.frenum = 1.0f;
     _agere(&r, 4.0f);
     CREDO_F32_PROXIMUS(vehiculi_celeritas(&r.v), -r.mores.retro, 0.2f);
 }
@@ -264,8 +264,8 @@ _sectio_volatus (
     per (k = ZEPHYRUM; k < XXX; k++)
     {
         _agere(&r, GRADUS_DT);
-        summa = r.v.locus.y > summa ? r.v.locus.y : summa;
-        r.w.lapsus = k % IV == ZEPHYRUM;
+        summa       = r.v.locus.y > summa ? r.v.locus.y : summa;
+        r.w.lapsus  = k % IV == ZEPHYRUM;
     }
     CREDO_VERUM(summa > 0.25f && summa < 0.6f);
     CREDO_VERUM(r.v.impulsus <= 0.0f);
@@ -323,11 +323,11 @@ _sectio_concursus (
 
     _parare(&r);
     _parare(&q);
-    q.v.locus.z        = 1.0f;
-    q.mores.moles      = 3.0f;
-    r.v.velocitas.z    = 10.0f;
+    q.v.locus.z = 1.0f;
+    q.mores.moles = 3.0f;
+    r.v.velocitas.z = 10.0f;
     ante = r.v.velocitas.z * r.mores.moles;
-    vis  = vehicula_collidere(&r.v, &r.mores, &q.v, &q.mores);
+    vis = vehicula_collidere(&r.v, &r.mores, &q.v, &q.mores);
     CREDO_F32_PROXIMUS(vis, 10.0f, 0.001f);
     /* motus servatur; grave minus movetur */
     CREDO_F32_PROXIMUS(r.v.velocitas.z + 3.0f * q.v.velocitas.z, ante,
@@ -350,7 +350,7 @@ _sectio_bita (
     i32 digestum = 2166136261u;
     i32 k;
     i32 j;
-    i8  octeti[XVI];
+     i8 octeti[XVI];
 
     _parare(&r);
     r.planum.murus  = VERUM;

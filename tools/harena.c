@@ -902,7 +902,9 @@ _mores_descensus (
     m.iactus      = &cursus->iactuum;
     m.elementa    = &cursus->elementorum;
     m.fauces      = &cursus->faucium;
+
     m.vehiculorum = &cursus->vehiculorum;
+
     m.saltus_per  = cursus->visus.saltus_per;
     m.carrus_per  = cursus->visus.carrus_per;
     m.vorago_per  = cursus->visus.vorago_per;
@@ -1439,8 +1441,8 @@ _respondere_statum (
     }
     si (cursus->descensus.in_circo)
     {
-        constans HarenaCircus* c = cursus->descensus.circus;
-        constans HarenaCircusCurrus* q = &c->currus[ZEPHYRUM];
+              constans HarenaCircus* c  = cursus->descensus.circus;
+        constans HarenaCircusCurrus* q  = &c->currus[ZEPHYRUM];
 
         sprintf(responsum + strlen(responsum) - I, " circus %d"
             " gyrus %u locus %u meta %u celeritas %.1f s %.0f/%.0f"

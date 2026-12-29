@@ -43,7 +43,7 @@
 
 nomen structura {
         Vehiculum corpus;
-    VehiculiMores mores;               /* aemuli sui; lusoris communes */
+    VehiculiMores mores;               /* aemulorum tantum */
      CurriculiDux dux;
               f32 s;                   /* in linea */
               f32 progressus;          /* a linea initii; ante eam
@@ -91,8 +91,8 @@ b32
 harena_circus_incipere (
              HarenaCircus* circus,
                     Pugna* pugna,
-     constans PugnaMores* mores,
-  constans VehiculiMores* vehiculi,
+      constans PugnaMores* mores,
+   constans VehiculiMores* vehiculi,
                       i64  semen,
                       s32  profunditas,
                   Piscina* piscina);
@@ -101,8 +101,8 @@ vacuum
 harena_circus_gradi (
                HarenaCircus* circus,
                       Pugna* pugna,
-    constans VehiculiMores* vehiculi,
-    constans PugnaVoluntas* voluntates);
+     constans VehiculiMores* vehiculi,
+     constans PugnaVoluntas* voluntates);
 
 b32
 harena_circus_peractum (

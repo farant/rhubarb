@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2388 questions in 625 units · quomodo 1327 · cur 326 · quid 335 · possumne 400</p>
+<p class="nota">2397 questions in 631 units · quomodo 1333 · cur 327 · quid 336 · possumne 401</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -165,6 +165,7 @@
 <li><a href="#credo">credo</a> <span class="nota">15</span></li>
 <li><a href="#crustula">crustula</a> <span class="nota">3</span></li>
 <li><a href="#css_lexema">css_lexema</a> <span class="nota">7</span></li>
+<li><a href="#curriculum">curriculum</a> <span class="nota">2</span></li>
 <li><a href="#cursor">cursor</a> <span class="nota">1</span></li>
 <li><a href="#cursus">cursus</a> <span class="nota">3</span></li>
 <li><a href="#custodia">custodia</a> <span class="nota">4</span></li>
@@ -247,6 +248,9 @@
 <li><a href="#harena_carrus">harena_carrus</a> <span class="nota">3</span></li>
 <li><a href="#harena_carrus_campus">harena_carrus_campus</a> <span class="nota">1</span></li>
 <li><a href="#harena_carrus_pictura">harena_carrus_pictura</a> <span class="nota">1</span></li>
+<li><a href="#harena_circus">harena_circus</a> <span class="nota">2</span></li>
+<li><a href="#harena_circus_campus">harena_circus_campus</a> <span class="nota">1</span></li>
+<li><a href="#harena_circus_pictura">harena_circus_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_descensus">harena_descensus</a> <span class="nota">2</span></li>
 <li><a href="#harena_dolia">harena_dolia</a> <span class="nota">3</span></li>
 <li><a href="#harena_fauces">harena_fauces</a> <span class="nota">3</span></li>
@@ -615,6 +619,8 @@
 <li><a href="#utf8">utf8</a> <span class="nota">6</span></li>
 <li><a href="#uuid">uuid</a> <span class="nota">3</span></li>
 <li><a href="#vates">vates</a> <span class="nota">12</span></li>
+<li><a href="#vehiculum">vehiculum</a> <span class="nota">2</span></li>
+<li><a href="#vehiculum_constitutio">vehiculum_constitutio</a> <span class="nota">1</span></li>
 <li><a href="#veredarius_domesticus">veredarius_domesticus</a> <span class="nota">2</span></li>
 <li><a href="#via">via</a> <span class="nota">8</span></li>
 <li><a href="#vicipaedia">vicipaedia</a> <span class="nota">4</span></li>
@@ -2428,6 +2434,15 @@
 <div class="responsum">Both are 1-based and count BYTES, not characters: a multi-byte UTF-8 letter advances columna by its byte length. offset is the 0-based byte offset. Only \n starts a new line in this count, although the lexer itself treats \r and \f as newlines inside strings, so a file with bare \r line ends reports everything on line 1.<br><span class="nota">symbolum <code>css_lexare</code> <code>CssLexema</code></span></div></li>
 </ol>
 
+<h2 id="curriculum">curriculum</h2>
+<p class="nota"><a href="../include/curriculum.h"><code>include/curriculum.h</code></a> · <a href="../lib/curriculum.interrogationes.stml"><code>lib/curriculum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="curriculum-1"><span class="status">quomodo</span>how do I make a race track?
+<div class="responsum">Give curriculum_struere a closed ring of points with width, banking and edges, then add curriculum_salientem_ponere for jumps and curriculum_laminam_addere for boost pads. curriculum_campus turns it into the ground and walls a kart needs.<br><span class="nota">symbolum <code>curriculum_struere</code> · via <a href="../lib/curriculum.c"><code>lib/curriculum.c</code></a></span></div></li>
+<li id="curriculum-2"><span class="status">possumne</span>can a computer driver follow the track?
+<div class="responsum">Yes, call curriculum_ducere each step. It looks ahead, brakes for sharp turns, drifts and avoids one obstacle that you name. The skill in CurriculiDux makes rivals better or worse.<br><span class="nota">symbolum <code>curriculum_ducere</code> · via <a href="../lib/curriculum.c"><code>lib/curriculum.c</code></a></span></div></li>
+</ol>
+
 <h2 id="cursor">cursor</h2>
 <p class="nota"><a href="../include/cursor.h"><code>include/cursor.h</code></a> · <a href="../lib/cursor.interrogationes.stml"><code>lib/cursor.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -3508,6 +3523,29 @@
 <ol class="quaestiones">
 <li id="harena_carrus_pictura-1"><span class="status">quomodo</span>how do I draw a minecart floor?
 <div class="responsum">Build the shapes with harena_carrus_picturam_incipere, give harena_carrus_locare to harena_picturam_locum_ponere, and before each frame pass the camera from harena_carrus_oculus to harena_picturam_a_latere.<br><span class="nota">symbolum <code>harena_carrus_picturam_incipere</code> · via <a href="../lib/harena_carrus_pictura.c"><code>lib/harena_carrus_pictura.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_circus">harena_circus</h2>
+<p class="nota"><a href="../include/harena_circus.h"><code>include/harena_circus.h</code></a> · <a href="../lib/harena_circus.interrogationes.stml"><code>lib/harena_circus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_circus-1"><span class="status">quomodo</span>how does a kart race run on a dungeon floor?
+<div class="responsum">Start it with harena_circus_incipere and call harena_circus_gradi once per step instead of pugna_gradi. When harena_circus_peractum is true, go on to the next floor.<br><span class="nota">symbolum <code>harena_circus_gradi</code> · via <a href="../lib/harena_circus.c"><code>lib/harena_circus.c</code></a></span></div></li>
+<li id="harena_circus-2"><span class="status">quid</span>what happens when a player falls off the road?
+<div class="responsum">Nobody loses a heart. The kart comes back on the road a moment later, behind any gap it fell into, with up to three fewer acorns of speed.<br><span class="nota">symbolum <code>harena_circus_gradi</code> · via <a href="../lib/harena_circus.c"><code>lib/harena_circus.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_circus_campus">harena_circus_campus</h2>
+<p class="nota"><a href="../include/harena_circus_campus.h"><code>include/harena_circus_campus.h</code></a> · <a href="../lib/harena_circus_campus.interrogationes.stml"><code>lib/harena_circus_campus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_circus_campus-1"><span class="status">quomodo</span>how do I add another track shape?
+<div class="responsum">Add a ring of twelve points to FORMAE and raise HARENA_CIRCI_FORMAE. The start line must lie on a straight. Ramps, boost pads, acorns and slimes are placed from the curves by harena_circus_campum_generare.<br><span class="nota">symbolum <code>harena_circus_campum_generare</code> · via <a href="../lib/harena_circus_campus.c"><code>lib/harena_circus_campus.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_circus_pictura">harena_circus_pictura</h2>
+<p class="nota"><a href="../include/harena_circus_pictura.h"><code>include/harena_circus_pictura.h</code></a> · <a href="../lib/harena_circus_pictura.interrogationes.stml"><code>lib/harena_circus_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_circus_pictura-1"><span class="status">quomodo</span>how do I draw a race with the camera behind the kart?
+<div class="responsum">Call harena_circus_picturam_incipere once per floor and harena_circus_picturam_gradui once per step. Each frame, harena_circus_oculos fills one free camera per player, which you hand to harena_picturam_libere.<br><span class="nota">symbolum <code>harena_circus_oculos</code> · via <a href="../lib/harena_circus_pictura.c"><code>lib/harena_circus_pictura.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harena_descensus">harena_descensus</h2>
@@ -8212,6 +8250,22 @@
 <div class="responsum">Nothing is thrown away. Every response block keeps its raw JSON in crudum with provisor anthropic; every type other than text and tool_use (thinking with its signature, and any type vates does not know) becomes VATES_OPACUM. When the block goes back in the next request (vates_responsum_addere) an Anthropic block is emitted VERBATIM, so signatures and unmodelled fields survive. The Anthropic request builder omits an OPACUM block whose provisor is not anthropic, as the API itself omits another model's thinking.<br><span class="nota">symbolum <code>vates_responsum_addere</code> <code>vates_anthropic_corpus</code></span></div></li>
 <li id="vates-12"><span class="status">possumne</span>can I use an API feature or beta header that vates does not model?
 <div class="responsum">Yes: vates_extra_ponere(p, provisor, clavis, valor) adds a body field (emitted last, after messages) and vates_caput_addere(p, provisor, titulus, valor) adds a header such as anthropic-beta. Both are tagged with a provider name and applied only by that provider's request builder, so code that sets Anthropic extras runs unchanged, without them, under another provider. The fictus provider uses the Anthropic builder, so it does apply extras and headers tagged anthropic.<br><span class="nota">symbolum <code>vates_extra_ponere</code> <code>vates_caput_addere</code></span></div></li>
+</ol>
+
+<h2 id="vehiculum">vehiculum</h2>
+<p class="nota"><a href="../include/vehiculum.h"><code>include/vehiculum.h</code></a> · <a href="../lib/vehiculum.interrogationes.stml"><code>lib/vehiculum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vehiculum-1"><span class="status">quomodo</span>how do I drive a kart in my own game?
+<div class="responsum">Fill VehiculiMores with vehiculi_mores_ordinarii, place the kart with vehiculum_ponere, then call vehiculum_gradi once per step with a VehiculiCampus (your ground and wall functions) and a VehiculiVoluntas (stick, gas, brake, drift). It returns the events of the step for sound and sparks.<br><span class="nota">symbolum <code>vehiculum_gradi</code> · via <a href="../lib/vehiculum.c"><code>lib/vehiculum.c</code></a></span></div></li>
+<li id="vehiculum-2"><span class="status">cur</span>why does the kart not use the rigid bodies of corpora?
+<div class="responsum">A kart that feels good is not a free body: grip, drift and boost are set directly and only height, pitch and roll come from the springs. That makes it cheap, easy to tune and the same on every system.<br><span class="nota">symbolum <code>vehiculum_gradi</code> · via <a href="../lib/vehiculum.c"><code>lib/vehiculum.c</code></a></span></div></li>
+</ol>
+
+<h2 id="vehiculum_constitutio">vehiculum_constitutio</h2>
+<p class="nota"><a href="../include/vehiculum_constitutio.h"><code>include/vehiculum_constitutio.h</code></a> · <a href="../lib/vehiculum_constitutio.interrogationes.stml"><code>lib/vehiculum_constitutio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vehiculum_constitutio-1"><span class="status">quomodo</span>how do I tune the karts while the game runs?
+<div class="responsum">Call vehiculum_constitutio_instituere on your settings table with ordinary VehiculiMores. The settings are called vehiculum.* and change the struct in place.<br><span class="nota">symbolum <code>vehiculum_constitutio_instituere</code> · via <a href="../lib/vehiculum_constitutio.c"><code>lib/vehiculum_constitutio.c</code></a></span></div></li>
 </ol>
 
 <h2 id="veredarius_domesticus">veredarius_domesticus</h2>
