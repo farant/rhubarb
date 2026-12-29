@@ -3172,7 +3172,8 @@ interior vacuum
 _pugnam_locare (
                    Cursus* cursus,
     constans StatuaLocata* locatae,
-                      i32  numerus)
+                      i32  numerus,
+       StereometriaVector  oculus)
 {
     constans AmbulatorPugna* a = &cursus->pugna;
                         i32  k;
@@ -3207,7 +3208,7 @@ _pugnam_locare (
                 * STEREOMETRIA_PI / 180.0f);
     }
     ambulator_visor_locare(cursus->visoris_pictura, &cursus->visor,
-        &a->pugna, cursus->pro.index, a->pars);
+        &a->pugna, cursus->pro.index, oculus, a->pars);
     harena_ictus_locare(cursus->ictuum_pictura, &cursus->ictus,
         &a->pugna, cursus->pro.index, a->pars);
     si (cursus->praeda_pingitur)
@@ -5795,6 +5796,12 @@ _scaenam_implere (
     }
     si (cursus->undae_valet && _in_terra(cursus))
     {
+        constans MundusLusor* lusor = &cursus->ambulator.latus.lusor;
+
+        unda_picturam_spectare(cursus->unda.pictura,
+            scaena->oculus.locus, stereometria_vector(lusor->corpus.x,
+                lusor->corpus.y + lusor->forma.altitudo * 0.5f,
+                lusor->corpus.z));
         (vacuum)ambulator_undam_locare(&cursus->unda, l);
     }
     si (_in_terra(cursus))
@@ -5807,9 +5814,12 @@ _scaenam_implere (
     _partem_finire(cursus, PARS_PARTICULAE);
     si (cursus->pugna_valet && _in_terra(cursus))
     {
+        ambulator_pugna_picturam_tenuare(cursus->pugnae_pictura,
+            scaena->oculus.locus.x, scaena->oculus.locus.y,
+            scaena->oculus.locus.z, cursus->visor.via);
         _pugnam_locare(cursus, scaena->locatae + prima,
             scaena->numerus > prima ? scaena->numerus - prima
-                : ZEPHYRUM);
+                : ZEPHYRUM, scaena->oculus.locus);
     }
     alioquin si (scaena->numerus > prima)
     {

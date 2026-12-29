@@ -9,6 +9,11 @@
 #include <math.h>
 #include <string.h>
 
+/* particula oculo tam propinqua quadrum implet: intra PROPE nulla est,
+ * ultra LONGE integra */
+#define TENUITATIS_PROPE  1.2f
+#define TENUITATIS_LONGE  3.6f
+
 #define PI                 3.14159265f
 /* longius uno gradu: locus novus, non motus - non interpolatur */
 #define SALTUS_VISUS       2.0f
@@ -104,6 +109,8 @@ structura AmbulatorPugnaPictura {
                Positura  creaturae[PUGNA_CREATURAE];
                 Persona  persona;
              Particulae* particulae;
+                    f32  oculus[III];
+                    f32  tenuitas;     /* 0: oculus nihil mutat */
             StatuaVapor  vapores[AMBULATOR_PUGNAE_VAPORES];
 };
 
@@ -1028,6 +1035,27 @@ _dona_locare (
 }
 
 /* Redde: quot vapores */
+/* pars mensurae quae prope oculum manet, 0 .. 1 */
+interior f32
+_ab_oculo (
+      constans AmbulatorPugnaPictura* p,
+              constans ParticulaVisa* v)
+{
+    f32 x = v->x - p->oculus[ZEPHYRUM];
+    f32 y = v->y - p->oculus[I];
+    f32 z = v->z - p->oculus[II];
+    f32 pars;
+
+    si (!(p->tenuitas > 0.0f))
+    {
+        redde 1.0f;
+    }
+    pars = ((f32)sqrt((f64)(x * x + y * y + z * z)) - TENUITATIS_PROPE)
+        / (TENUITATIS_LONGE - TENUITATIS_PROPE);
+    pars = pars < 0.0f ? 0.0f : (pars > 1.0f ? 1.0f : pars);
+    redde 1.0f - p->tenuitas * (1.0f - pars);
+}
+
 interior i32
 _particulas_locare (
     AmbulatorPugnaPictura* p,
@@ -1042,9 +1070,15 @@ _particulas_locare (
              ParticulaVisa  v;
         StereometriaMatrix  m;
                      Forma* forma;
+                       f32  pars;
 
         si (   !particulae_legere(p->particulae, k, &v)
             || v.mensura <= 0.001f)
+        {
+            perge;
+        }
+        pars = _ab_oculo(p, &v);
+        si (pars <= 0.01f)
         {
             perge;
         }
@@ -1056,7 +1090,8 @@ _particulas_locare (
                 p->vapores[vapores].y       = v.y;
                 p->vapores[vapores].z       = v.z;
                 p->vapores[vapores].radius  = v.mensura;
-                p->vapores[vapores].candor  = 0.45f * (1.0f - v.aetas);
+                p->vapores[vapores].candor  = 0.45f * (1.0f - v.aetas)
+                    * pars;
                 vapores++;
             }
             perge;
@@ -1067,7 +1102,7 @@ _particulas_locare (
             stereometria_rotatio_x(v.angulus * PI / 180.0f));
         m      = stereometria_multiplicare(m, stereometria_ex_trs(
             _v(0.0f, 0.0f, 0.0f), stereometria_quaternio_identitas(),
-            _v(v.mensura, v.mensura, v.mensura)));
+            _v(v.mensura * pars, v.mensura * pars, v.mensura * pars)));
         _locare(index, forma->statua, forma->matrices, m);
     }
     redde vapores;
@@ -1123,6 +1158,20 @@ _arcum_locare (
             (m->ictus[a->ictus].distantia + a->ictus_longior) / 1.9f,
             0.0f));
     }
+}
+
+vacuum
+ambulator_pugna_picturam_tenuare (
+    AmbulatorPugnaPictura* p,
+                      f32  x,
+                      f32  y,
+                      f32  z,
+                      f32  vis)
+{
+    p->oculus[ZEPHYRUM]  = x;
+    p->oculus[I]         = y;
+    p->oculus[II]        = z;
+    p->tenuitas          = vis;
 }
 
 i32
