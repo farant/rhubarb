@@ -22,6 +22,7 @@
 #include "xar.h"
 #include "volumen.h"
 #include "acies_visus.h"
+#include "ambulator_gigas.h"
 #include "aura.h"
 #include "cadentia.h"
 #include "grex.h"
@@ -50,12 +51,14 @@ nomen structura {
        CadentiaMores  cadentia;      /* quoque quadro lecti: signum
                                       * mutationis non opus est */
     /* vocans quoque quadro in personam ductam transcribit */
-    MundusLusorMores lusor;
- TormentumLusorMores tormentum;
-          PugnaMores pugna;         /* quoque gradu lecti */
-     AciesVisusMores acies;         /* quoque quadro lecti */
-                 b32 aura_mutata;   /* applicatione ultima */
-                 b32 oves_mutatae;
+          MundusLusorMores lusor;
+       TormentumLusorMores tormentum;
+                PugnaMores pugna;         /* quoque gradu lecti */
+                GigasMores gigantis;      /* quoque gradu lecti */
+    AmbulatorGigantesMores gigantes;  /* ubi et quam crebro */
+           AciesVisusMores acies;         /* quoque quadro lecti */
+                       b32 aura_mutata;   /* applicatione ultima */
+                       b32 oves_mutatae;
 } AmbulatorConstitutio;
 
 /* @vitia: Xar de chorda (piscina vocantis), causae legibiles.

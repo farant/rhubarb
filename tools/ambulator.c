@@ -131,7 +131,10 @@
  *                petente vitat. Corda sub signis ictus; sine cordibus
  *                persona paulum iacet, deinde ibidem surgit. Tempus
  *                anni tunc baculus dexter pressus mutat (aut clavis
- *                k), aciem clavis b. 0: nulla, claves ut antea. Cum
+ *                k), aciem clavis b. Raro, in locis solis sub rupibus,
+ *                GIGAS muscosus ut acervus saxorum iacet et surgit si
+ *                accedis (mores gigas.*; quam crebro: gigantes.pars).
+ *                0: nulla, claves ut antea. Cum
  *                -passus ordinarie 0.
  * -moderamen N   MODERAMEN VERUM (manubrium): I legitur, 0 numquam.
  *                Sine optione: I, sed 0 cum -occulta aut -ficta (homo
@@ -314,6 +317,8 @@
 #include "ambulator_pugna.h"
 #include "ambulator_pugna_pictura.h"
 #include "ambulator_pugna_sonus.h"
+#include "gigas_pictura.h"
+#include "gigas_sonus.h"
 #include "harena_personae.h"
 #include "ambulator_silva.h"
 #include "ambulator_constitutio.h"
@@ -380,11 +385,14 @@
 /* quam umidus locus sit (aura): terra nondum loca umida et arida
  * distinguit, ergo ubique medius */
 #define LOCUS_UMIDUS         0.5f
+/* undae gigantis (lapides), saxa, notae, corpus */
+#define GIGANTIS_LOCATAE     720
 #define LOCATAE_MAXIMAE      (III * TERRENUM_TESSERAE_MAXIMAE + XXXII \
                               + PULVIS_MAXIMUS + CADENTIA_MAXIMA \
                               + CASTELLA_SITUS_LOCI \
                               + SAXA_LOCATA_MAXIMA \
                               + AMBULATOR_PUGNAE_LOCATAE \
+                              + GIGANTIS_LOCATAE \
                               + ARBORES_LOCATAE_MAXIMAE \
                               + GREX_ANIMALIA_MAXIMA \
                               + TERRENUM_TESSERAE_OPERA_MAXIMA \
@@ -423,10 +431,10 @@ nomen structura {
                    b32  vestita;    /* rupes vestitae in terreno */
                    /* fila operaria molibus rupium: -1 = quot nuclei
                     * minus unus; 0 = nulla (moles in quadro ipso) */
-                   s64  operarii;
-                   s64  iter;        /* -iter: unitates per secundam */
-                   s64  acies;       /* -acies: ACIES_* */
-                   s64  acies_vis;   /* -acies-vis: centesimae; -I e
+                   s64 operarii;
+                   s64 iter;        /* -iter: unitates per secundam */
+                   s64 acies;       /* -acies: ACIES_* */
+                   s64 acies_vis;   /* -acies-vis: centesimae; -I e
                                       * tabula communi */
                    s64  umbrae;      /* -umbrae: radius, 0 ordinarius */
     constans character* ficta;      /* -ficta: series aut NIHIL */
@@ -698,6 +706,11 @@ nomen structura {
     AmbulatorPugnaPictura* pugnae_pictura;
       AmbulatorPugnaSonus  pugnae_soni;
                       b32  pugnae_sonant;
+             GigasPictura* gigantis_pictura;
+               GigasSonus  gigantis_soni;
+                      i32  gigantis_id;       /* creatura picta */
+                      s32  gigantis_vita;     /* linea picta; -1 */
+                      b32  gigantis_apertus;
             TerrenumRegio  regio_limacum;
                       f32  personae_portata;    /* ad vulpem addita */
                       b32  corda_picta;
@@ -1229,7 +1242,7 @@ _aciei_vim_mutare (
             constitutio_ansa(cursus->constitutio.tabula, "acies.vis",
                 CONSTITUTIO_FRACTUS, &causa));
     }
-    vis = acies_visus_vis_proxima(vis, plus);
+    vis                  = acies_visus_vis_proxima(vis, plus);
     auctor.auctor        = chorda_ex_literis("homo", cursus->piscina);
     auctor.additamentum  = chorda_ex_literis("", cursus->piscina);
     auctor.tempus        = (s64)hora_hybrida_physica();
@@ -1928,6 +1941,10 @@ _oves_parare (
 
 #define PERSONAE_COLLECTIO  "assets__harena"
 #define LIMACIS_FIGURA      "plastica/figurae/limax.stml"
+#define GIGANTIS_STATUA     "statuae/mossy-golem.glb"
+#define GIGANTIS_SAXUM      "statuae/golem-boulder.glb"
+#define GIGANTIS_AUDITUS    45.0f
+#define GIGANTIS_LINEA      320          /* vita, pixela */
 
 /* limaces in campis apertis habitant: non in aqua, silva, saxeto,
  * clivo arduo, nec ubi castellum stat */
@@ -1946,6 +1963,18 @@ _locus_limacibus_aptus (
         && terrenum_saxetum(r, x, z) < 0.4f
         && terrenum_clivus(r, x, z) < 0.35f
         && terrenum_formae_pondus(r, x, z) <= 0.0f;
+}
+
+/* gigas sub rupibus, ubi nihil aliud est (ambulator_gigas.h) */
+interior b32
+_locus_giganti_aptus (
+    vacuum* contextus,
+       f32  x,
+       f32  z)
+{
+    constans Cursus* cursus = (constans Cursus*)contextus;
+
+    redde ambulator_gigantis_locus_aptus(&cursus->regio_limacum, x, z);
 }
 
 /* MundusLatusFonsPersonae: eadem persona cum cyclis pugnae, si
@@ -1987,6 +2016,36 @@ _personam_pugnantem_legere (
     redde octeti;
 }
 
+/* gigas in picturam et sonum; novus picturam denuo incipit */
+interior vacuum
+_gigantis_gradum_ornare (
+            Cursus* cursus,
+    constans Pugna* pugna)
+{
+           constans Gigas* g = &cursus->pugna.gigas.gigas;
+    constans PugnaAthleta* p = &pugna->athletae[ZEPHYRUM];
+                      i32  id;
+
+    si (!g->adest || !cursus->gigantis_pictura)
+    {
+        redde;
+    }
+    id = pugna->creaturae[g->index].id;
+    si (id != cursus->gigantis_id)
+    {
+        gigas_picturam_incipere(cursus->gigantis_pictura, g, pugna);
+        cursus->gigantis_id = id;
+    }
+    gigas_picturam_gradui(cursus->gigantis_pictura, g, pugna,
+        &cursus->constitutio.gigantis);
+    ambulator_pugna_picturam_gigantis(cursus->pugnae_pictura, g);
+    si (cursus->pugnae_sonant)
+    {
+        gigas_sonum_gradui(&cursus->gigantis_soni, &cursus->sonus, g,
+            p->x, p->z, GIGANTIS_AUDITUS);
+    }
+}
+
 interior vacuum
 _pugnae_gradum_ornare (
             vacuum* contextus,
@@ -2000,6 +2059,7 @@ _pugnae_gradum_ornare (
         ambulator_pugna_sonum_gradui(&cursus->pugnae_soni,
             &cursus->sonus, pugna);
     }
+    _gigantis_gradum_ornare(cursus, pugna);
 }
 
 /* pictor superior lateris: officina, deinde corda sub signis ictus */
@@ -2021,6 +2081,53 @@ _superiora_pingere (
         ambulator_pugna_corda_pingere((Mandata*)mandata, x + X, y + XL,
             cursus->cordum_pictorum, cursus->constitutio.pugna.vita);
     }
+    si (cursus->gigantis_vita >= ZEPHYRUM && latitudo > GIGANTIS_LINEA)
+    {
+        ambulator_pugna_gigantem_pingere((Mandata*)mandata,
+            x + (latitudo - GIGANTIS_LINEA) / II, y + altitudo - XL,
+            GIGANTIS_LINEA, (f32)cursus->gigantis_vita
+            / (f32)cursus->pugna.gigas.gigas.vita_summa,
+            cursus->constitutio.gigantis.gradus_ii,
+            cursus->constitutio.gigantis.gradus_iii,
+            cursus->gigantis_apertus);
+    }
+}
+
+/* statuae gigantis; quae deest forma simplici pingitur */
+interior StatuaFructus
+_statuam_gigantis_legere (
+                Cursus* cursus,
+    constans character* titulus)
+{
+    StatuaFructus fructus;
+        character via[DXII];
+
+    memset(&fructus, ZEPHYRUM, magnitudo(fructus));
+    si (bibliotheca_rerum_invenire(&cursus->bibliotheca,
+        PERSONAE_COLLECTIO, titulus, NIHIL, via, (i32)magnitudo(via)))
+    {
+        fructus = statua_glb_legere(filum_legere_totum(via,
+            cursus->piscina), cursus->piscina);
+    }
+    si (!fructus.successus)
+    {
+        fructus.statua = NIHIL;
+    }
+    redde fructus;
+}
+
+interior vacuum
+_gigantem_parare (
+    Cursus* cursus)
+{
+    StatuaFructus gigas = _statuam_gigantis_legere(cursus,
+        GIGANTIS_STATUA);
+    StatuaFructus saxum = _statuam_gigantis_legere(cursus,
+        GIGANTIS_SAXUM);
+
+    cursus->gigantis_pictura = gigas_pictura_creare(cursus->piscina,
+        &gigas, &saxum);
+    cursus->gigantis_vita = -I;
 }
 
 /* post solum paratum. Figura limacis deest: ludus sine certamine */
@@ -2045,12 +2152,14 @@ _pugnam_parare (
         (i64)optiones->terrenum);
     cursus->pugna.post_gradum  = _pugnae_gradum_ornare;
     cursus->pugna.contextus    = cursus;
+    _gigantem_parare(cursus);
     /* passus fixus tacet (vide _sonum_parare) */
     si (   optiones->sonus > ZEPHYRUM
         && cursus->tempus.genus == HOROLOGIUM_LUDI_VERUM)
     {
         ambulator_pugna_sonum_parare(&cursus->pugnae_soni,
             &cursus->sonus);
+        gigas_sonum_parare(&cursus->gigantis_soni, &cursus->sonus);
         cursus->pugnae_sonant = VERUM;
     }
     mundus_latus_fontem_personae_ponere(&cursus->ambulator.latus,
@@ -2077,6 +2186,27 @@ _pugnare_licet (
         && !cursus->saltus_pendet;
 }
 
+/* vita gigantis vigilantis; mutata: tabella denuo pingenda */
+interior b32
+_lineam_gigantis_curare (
+    Cursus* cursus)
+{
+    constans Gigas* g        = &cursus->pugna.gigas.gigas;
+               s32  vita     = ambulator_gigas_vigilat(
+                   &cursus->pugna.gigas) ? g->vita : -I;
+               b32 apertus  = vita >= ZEPHYRUM && gigas_apertus(g);
+
+    si (   vita    == cursus->gigantis_vita
+        && apertus == cursus->gigantis_apertus)
+    {
+        redde FALSUM;
+    }
+    cursus->gigantis_vita     = vita;
+    cursus->gigantis_apertus  = apertus;
+    ambulator_pingendum_ponere(&cursus->ambulator);
+    redde VERUM;
+}
+
 /* ante mundum (_personam_promovere). Redde: pingendum */
 interior b32
 _pugnam_curare (
@@ -2101,6 +2231,10 @@ _pugnam_curare (
     q.contextus  = cursus;
     q.licet      = _pugnare_licet(cursus);
     q.secundae   = (f32)ms / 1000.0f;
+    q.gigantis   = cursus->gigantis_pictura
+        ? &cursus->constitutio.gigantis : NIHIL;
+    q.gigantes        = &cursus->constitutio.gigantes;
+    q.gigantis_aptus  = _locus_giganti_aptus;
     agitur       = ambulator_pugna_curare(&cursus->pugna, &m->lusor,
         &q);
     corda        = cursus->pugna.conspicua > 0.0f;
@@ -2112,7 +2246,7 @@ _pugnam_curare (
         ambulator_pingendum_ponere(&cursus->ambulator);
         agitur = VERUM;
     }
-    redde agitur;
+    redde _lineam_gigantis_curare(cursus) || agitur;
 }
 
 /* statuae quadri aliae: persona denuo legenda (priores mortuae) */
@@ -2154,6 +2288,13 @@ _pugnam_locare (
     cursus->vaporum_pugnae = ambulator_pugna_pictura_locare(
         cursus->pugnae_pictura, cursus->pro.index, &a->pugna, &a->prior,
         &cursus->constitutio.pugna, a->pars);
+    si (   a->gigas.gigas.adest && cursus->gigantis_id
+        == a->pugna.creaturae[a->gigas.gigas.index].id)
+    {
+        gigas_picturam_locare(cursus->gigantis_pictura,
+            cursus->pro.index, a->pars, ((f32)a->pugna.passus - 1.0f
+            + a->pars) * PUGNA_DT);
+    }
 }
 
 /* pulvis pugnae post vapores lapsuum, quantum loci restat */
@@ -3615,10 +3756,21 @@ _statum_respondere (
         usus += sprintf(r + usus, "corda %d\npugnatur %d\n"
             "limaces %u\n", (integer)p->athletae[ZEPHYRUM].vita,
             ambulator_pugna_pugnatur(&cursus->pugna) ? I : ZEPHYRUM,
-            (insignatus integer)pugna_vivae(p));
+            (insignatus integer)ambulator_pugna_limaces(
+                &cursus->pugna));
+        si (cursus->pugna.gigas.gigas.adest)
+        {
+            constans Gigas* g = &cursus->pugna.gigas.gigas;
+
+            usus += sprintf(r + usus,
+                "gigas %.1f %.1f actus %d vita %d/%d\n",
+                (duplex)p->creaturae[g->index].x,
+                (duplex)p->creaturae[g->index].z, (integer)g->actus,
+                (integer)g->vita, (integer)g->vita_summa);
+        }
         per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
         {
-            si (p->creaturae[k].adest)
+            si (p->creaturae[k].adest && !p->creaturae[k].aliena)
             {
                 usus += sprintf(r + usus, "limax %.1f %.1f\n",
                     (duplex)p->creaturae[k].x,

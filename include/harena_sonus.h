@@ -11,6 +11,7 @@
 #include "latina.h"
 #include "bibliotheca_rerum.h"
 #include "gigas.h"
+#include "gigas_sonus.h"
 #include "piscina.h"
 #include "pugna.h"
 #include "sonus_ambiens.h"
@@ -22,7 +23,7 @@
 nomen structura {
         SonusAmbiens ambiens;
          SonusBrevis breves[HARENA_SONI];
-         SonusBrevis gigantis[GIGAS_EVENTUS_CADIT + I];
+          GigasSonus gigantis;
     BibliothecaRerum bibliotheca;
 } HarenaSonus;
 
