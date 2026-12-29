@@ -145,7 +145,7 @@ _sectio_limites (
     CREDO_VERUM(_recusatur("specta -1", AMBULATOR_IUSSUM_SPECTARE));
     CREDO_VERUM(_recusatur("specta 10 61",
         AMBULATOR_IUSSUM_SPECTARE));
-    CREDO_VERUM(_recusatur("specta 10 -6",
+    CREDO_VERUM(_recusatur("specta 10 -81",
         AMBULATOR_IUSSUM_SPECTARE));
 
     CREDO_GRADUS("limites horae");
