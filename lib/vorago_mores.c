@@ -10,6 +10,8 @@ vorago_mores_ordinarii (vacuum)
     m.fauces                 = fauces_mores_ordinarii();
     m.gravitas               = 16.0f;
     m.volutatio              = 0.02f;
+    m.iactus                 = 0.0f;
+    m.iactus_maximus         = 9.0f;
     m.oculi_inclinatio       = 54.0f;
     m.oculi_campus           = 38.0f;
     m.oculi_distantia        = 9.0f;

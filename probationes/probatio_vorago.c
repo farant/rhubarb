@@ -77,7 +77,7 @@ _sectio_initii (
     Piscina* piscina)
 {
      CorporaNumeri numeri;
-    VoragoVoluntas quies;
+    VoragoVoluntas quies = { 0.0f, 0.0f, FALSUM };
                f32 motus = 0.0f;
                f32 summa = 0.0f;
                i32 sigillum;
@@ -119,7 +119,7 @@ _sectio_initii (
 interior vacuum
 _sectio_motus (vacuum)
 {
-    VoragoVoluntas v;
+    VoragoVoluntas v = { 0.0f, 0.0f, FALSUM };
                i32 k;
 
     imprimere("--- motus foraminis ---\n");
@@ -154,7 +154,7 @@ interior vacuum
 _sectio_extra_campum (vacuum)
 {
       CorporaSitus situs;
-    VoragoVoluntas v;
+    VoragoVoluntas v = { 0.0f, 0.0f, FALSUM };
                f32 saltus   = 0.0f;
                f32 longius  = 0.0f;
                f32 passus;
@@ -259,7 +259,7 @@ _sectio_totius (
           ActaLudi  acta;
           ActaLudi  lecta;
          VoragoDux  dux;
-    VoragoVoluntas  v;
+    VoragoVoluntas  v = { 0.0f, 0.0f, FALSUM };
           Opifices* opifices;
                i32  linea    = ZEPHYRUM;
                i32  cumulus  = ZEPHYRUM;

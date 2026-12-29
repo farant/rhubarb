@@ -134,5 +134,6 @@ vorago_fenestra_voluntas (
         VORAGO_ACTIO_DEXTRORSUM, baculus.dextrorsum);
     v.z = ligamina_axis(&f->ligamina, VORAGO_ACTIO_SURSUM,
         VORAGO_ACTIO_DEORSUM, -baculus.sursum);
+    v.iacit = FALSUM;
     redde v;
 }

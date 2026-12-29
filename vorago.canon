@@ -23,6 +23,8 @@
       <optio>pratum</optio>
       <optio>pomarium</optio>
       <optio>ovile</optio>
+      <optio>forum</optio>
+      <optio>lapicidina</optio>
     </attributum>
     <attributum nomen="radius"   genus="numerus" fractio="verum"
       necessarium="verum" nota="res et foramen intra hunc manent"/>
@@ -34,6 +36,8 @@
     <attributum nomen="radius"      genus="numerus" fractio="verum"/>
     <attributum nomen="incrementum" genus="numerus" fractio="verum"
       nota="metra quadrata areae per metrum cubicum devoratum"/>
+    <attributum nomen="iactus"      genus="numerus" fractio="verum"
+      nota="metra per secundam sursum quibus res ultima redit; absens: nulla"/>
   </elementum>
 
   <elementum nomen="oculus">

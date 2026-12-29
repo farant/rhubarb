@@ -24,8 +24,10 @@ hic_manens constans structura {
                    i32  finis;
 } CAMPI[] = {
     { "pratum", 0xEEAA0651u, 0x9B4250B6u },
-    { "pomarium", 0xCACD8866u, 0xDEFE2D12u },
-    { "ovile", 0x169B6265u, 0xC1367B3Eu }
+    { "pomarium", 0xCACD8866u, 0xF2AE1BB9u },
+    { "ovile", 0x169B6265u, 0x3AF9514Au },
+    { "forum", 0x735AC830u, 0xA42D8C29u },
+    { "lapicidina", 0x139064ADu, 0x1CD84135u }
 };
 
 hic_manens VoragoCampus campus;
@@ -81,7 +83,7 @@ interior vacuum
 _sectio_arboris (
     Piscina* piscina)
 {
-        VoragoVoluntas v;
+        VoragoVoluntas v = { 0.0f, 0.0f, FALSUM };
     StereometriaVector sursum = stereometria_vector(0.0f, 1.0f, 0.0f);
                    f32 minima = 1.0f;
                    i32 k;

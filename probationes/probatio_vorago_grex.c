@@ -47,7 +47,7 @@ interior vacuum
 _sectio_pascuae (
     Piscina* piscina)
 {
-    VoragoVoluntas v;
+    VoragoVoluntas v = { 0.0f, 0.0f, FALSUM };
                i32 k;
                i32 j;
                f32 minima   = 1.0f;
@@ -108,7 +108,7 @@ interior vacuum
 _sectio_fugae (
     Piscina* piscina)
 {
-    VoragoVoluntas v;
+    VoragoVoluntas v = { 0.0f, 0.0f, FALSUM };
                b32 fugit     = FALSUM;
                b32 volvitur  = FALSUM;
                f32 distantia = 0.0f;
@@ -147,7 +147,7 @@ interior vacuum
 _sectio_surgendi (
     Piscina* piscina)
 {
-    VoragoVoluntas v;
+    VoragoVoluntas v = { 0.0f, 0.0f, FALSUM };
       CorporaSitus s;
                i32 k;
 
@@ -185,7 +185,7 @@ interior vacuum
 _sectio_iterationis (
     Piscina* piscina)
 {
-    VoragoVoluntas v;
+    VoragoVoluntas v = { 0.0f, 0.0f, FALSUM };
                i32 sigillum;
                i32 k;
 

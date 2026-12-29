@@ -15,13 +15,13 @@
 #define ERROR_VERSIONIS  0.0001f
 
 hic_manens constans character* constans ASPECTUS[] = {
-    "pratum", "pomarium", "ovile", NIHIL
+    "pratum", "pomarium", "ovile", "forum", "lapicidina", NIHIL
 };
 hic_manens constans character* constans LICITA_CAMPI[] = {
     "titulus", "aspectus", "radius", NIHIL
 };
 hic_manens constans character* constans LICITA_FORAMINIS[] = {
-    "x", "z", "radius", "incrementum", NIHIL
+    "x", "z", "radius", "incrementum", "iactus", NIHIL
 };
 hic_manens constans character* constans LICITA_OCULI[] = {
     "distantia", "recessus", "inclinatio", "angulus", NIHIL
@@ -426,7 +426,8 @@ _nodum_legere (
             && _numerus(l, n, "radius", 0.1f, 5.0f,
                 &m->fauces.radius_initialis)
             && _numerus(l, n, "incrementum", 0.01f, 20.0f,
-                &m->fauces.incrementum);
+                &m->fauces.incrementum)
+            && _numerus(l, n, "iactus", 0.0f, 20.0f, &m->iactus);
     }
     si (stml_stricte_elementum_est(n, "oculus"))
     {

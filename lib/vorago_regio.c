@@ -32,7 +32,16 @@ nomen structura {
         i32 florum;
         f32 flores[III][III];
     Cinctor cingere;
+        b32 saxea;                /* os putei: lapis, non herba */
 } Regio;
+
+hic_manens constans FaucesStratum SAXA[] = {
+    { 0.0f, 188.0f, 170.0f, 136.0f }, { 0.09f, 152.0f, 134.0f, 104.0f },
+    { 0.35f, 128.0f, 108.0f, 82.0f }, { 0.75f, 98.0f, 80.0f, 62.0f },
+    { 1.2f, 70.0f, 56.0f, 44.0f }, { 1.8f, 44.0f, 35.0f, 29.0f },
+    { 2.5f, 23.0f, 19.0f, 17.0f }, { 3.4f, 9.0f, 8.0f, 8.0f },
+    { 8.0f, 0.0f, 0.0f, 0.0f }
+};
 
 interior StereometriaVector
 _v (
@@ -466,6 +475,214 @@ _ovile_cingere (
 }
 
 
+/* punctum domus: @u secundum frontem, @p introrsum a fronte */
+nomen structura {
+    f32 x;
+    f32 z;
+    f32 cosinus;
+    f32 sinus;
+} Locus;
+
+interior StereometriaVector
+_in_loco (
+    constans Locus* l,
+               f32  u,
+               f32  y,
+               f32  p)
+{
+    /* frons ad medium campi spectat */
+    redde _v(l->x - l->sinus * u + l->cosinus * p, y,
+        l->z + l->cosinus * u + l->sinus * p);
+}
+
+/* paries, tectum, fenestrae: @l medium frontis */
+interior vacuum
+_domum_addere (
+    StatuaStructor* s,
+    constans Locus* l,
+               s32  paries,
+               s32  tectum,
+               s32  fenestra,
+               f32  latitudo,
+               f32  altitudo,
+               f32  profunditas)
+{
+    StereometriaVector intus = _in_loco(l, 0.0f, altitudo * 0.5f,
+        profunditas * 0.5f);
+                   f32 u = latitudo * 0.5f;
+                   f32 culmen = altitudo + profunditas * 0.42f;
+                   f32 m  = profunditas * 0.5f;
+                   f32 e  = 0.35f;
+                   i32 k;
+
+    _quadrum_addere(s, paries, _in_loco(l, -u, 0.0f, 0.0f),
+        _in_loco(l, u, 0.0f, 0.0f), _in_loco(l, u, altitudo, 0.0f),
+        _in_loco(l, -u, altitudo, 0.0f), intus);
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        f32 w = k ? u : -u;
+
+        _quadrum_addere(s, paries, _in_loco(l, w, 0.0f, 0.0f),
+            _in_loco(l, w, 0.0f, profunditas), _in_loco(l, w, altitudo,
+            profunditas), _in_loco(l, w, altitudo, 0.0f), intus);
+        statua_structor_triangulum(s, paries, _in_loco(l, w, altitudo,
+            0.0f), _in_loco(l, w, altitudo, profunditas),
+            _in_loco(l, w, culmen, m), intus, NIHIL);
+        _quadrum_addere(s, tectum, _in_loco(l, -u - e, altitudo - 0.2f,
+            k ? -e : profunditas + e), _in_loco(l, u + e,
+            altitudo - 0.2f, k ? -e : profunditas + e),
+            _in_loco(l, u + e, culmen + 0.1f, m), _in_loco(l, -u - e,
+            culmen + 0.1f, m), intus);
+    }
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        f32 w = k == IV ? 0.0f : (k & I ? 0.55f : -0.55f) * u;
+        f32 y = k == IV ? 0.0f : k & II ? altitudo * 0.62f
+            : altitudo * 0.22f;
+        f32 h = k == IV ? altitudo * 0.42f : altitudo * 0.2f;
+        f32 d = k == IV ? 0.5f : 0.4f;
+
+        _quadrum_addere(s, fenestra, _in_loco(l, w - d, y, -0.03f),
+            _in_loco(l, w + d, y, -0.03f), _in_loco(l, w + d, y + h,
+            -0.03f), _in_loco(l, w - d, y + h, -0.03f), intus);
+    }
+}
+
+/* forum: domus circum, aliquot post eas */
+interior Statua*
+_forum_cingere (
+    Piscina* piscina,
+       Sors* sors,
+        f32  campus_radius)
+{
+    hic_manens constans f32 PARIETES[IV][III] = {
+        { 232.0f, 216.0f, 184.0f }, { 214.0f, 172.0f, 130.0f },
+        { 206.0f, 206.0f, 196.0f }, { 226.0f, 194.0f, 148.0f }
+    };
+    StatuaStructor* s = statua_structor_creare(piscina);
+               s32  parietes[IV];
+               s32  tecta[II];
+               s32 fenestra = statua_structor_materia(s, 74.0f, 62.0f,
+                   56.0f, FALSUM);
+               i32 ordo;
+               i32 k;
+
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        parietes[k] = statua_structor_materia(s, PARIETES[k][ZEPHYRUM],
+            PARIETES[k][I], PARIETES[k][II], FALSUM);
+    }
+    tecta[ZEPHYRUM] = statua_structor_materia(s, 176.0f, 88.0f, 62.0f,
+        VERUM);
+    tecta[I] = statua_structor_materia(s, 152.0f, 78.0f, 60.0f, VERUM);
+    per (ordo = ZEPHYRUM; ordo < II; ordo++)
+    {
+        f32 radius  = campus_radius + 3.5f + 11.0f * (f32)ordo;
+        i32 domus   = (i32)(radius * 2.0f * PI / 6.6f);
+
+        per (k = ZEPHYRUM; k < domus; k++)
+        {
+            f32 angulus = ((f32)k + 0.3f * (f32)ordo) * 2.0f * PI
+                / (f32)domus;
+            Locus l;
+
+            l.cosinus  = (f32)cos((f64)angulus);
+            l.sinus    = (f32)sin((f64)angulus);
+            l.x        = l.cosinus * radius;
+            l.z        = l.sinus * radius;
+            _domum_addere(s, &l, parietes[(k * III + ordo) % IV],
+                tecta[k % II], fenestra, 5.2f + sors_f32(sors) * 1.0f,
+                3.4f + sors_f32(sors) * 2.0f, 5.0f);
+        }
+    }
+    redde statua_structor_finire(s);
+}
+
+
+/* moles recta cuius frons ad medium campi spectat, summum clarius */
+interior vacuum
+_gradum_addere (
+    StatuaStructor* s,
+    constans Locus* l,
+               s32  latera,
+               s32  summum,
+               f32  latitudo,
+               f32  altitudo,
+               f32  profunditas)
+{
+    StereometriaVector intus = _in_loco(l, 0.0f, altitudo * 0.5f,
+        profunditas * 0.5f);
+                   f32 u = latitudo * 0.5f;
+                   i32 k;
+
+    _quadrum_addere(s, latera, _in_loco(l, -u, 0.0f, 0.0f),
+        _in_loco(l, u, 0.0f, 0.0f), _in_loco(l, u, altitudo, 0.0f),
+        _in_loco(l, -u, altitudo, 0.0f), intus);
+    _quadrum_addere(s, summum, _in_loco(l, -u, altitudo, 0.0f),
+        _in_loco(l, u, altitudo, 0.0f), _in_loco(l, u, altitudo,
+        profunditas), _in_loco(l, -u, altitudo, profunditas), intus);
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        f32 w = k ? u : -u;
+
+        _quadrum_addere(s, latera, _in_loco(l, w, 0.0f, 0.0f),
+            _in_loco(l, w, 0.0f, profunditas), _in_loco(l, w, altitudo,
+            profunditas), _in_loco(l, w, altitudo, 0.0f), intus);
+    }
+}
+
+/* lapicidina: rupes caesa, gradus tres, dumi in summo */
+interior Statua*
+_lapicidinam_cingere (
+    Piscina* piscina,
+       Sors* sors,
+        f32  campus_radius)
+{
+    StatuaStructor* s = statua_structor_creare(piscina);
+               s32  latera[III];
+               s32 summum = statua_structor_materia(s, 224.0f, 206.0f,
+                   168.0f, FALSUM);
+               s32 dumus = statua_structor_materia(s, 112.0f, 132.0f,
+                   72.0f, FALSUM);
+               i32 ordo;
+               i32 k;
+
+    latera[ZEPHYRUM]  = statua_structor_materia(s, 206.0f, 184.0f,
+        142.0f, FALSUM);
+    latera[I]         = statua_structor_materia(s, 192.0f, 168.0f,
+        126.0f, FALSUM);
+    latera[II]        = statua_structor_materia(s, 214.0f, 196.0f,
+        158.0f, FALSUM);
+    per (ordo = ZEPHYRUM; ordo < III; ordo++)
+    {
+        f32 radius  = campus_radius + 2.5f + 3.6f * (f32)ordo;
+        i32 partes  = (i32)(radius * 2.0f * PI / 3.1f);
+
+        per (k = ZEPHYRUM; k < partes; k++)
+        {
+            f32 angulus = ((f32)k + 0.4f * (f32)ordo) * 2.0f * PI
+                / (f32)partes;
+            Locus l;
+
+            l.cosinus  = (f32)cos((f64)angulus);
+            l.sinus    = (f32)sin((f64)angulus);
+            l.x = l.cosinus * (radius + sors_f32(sors) * 0.7f);
+            l.z = l.sinus * (radius + sors_f32(sors) * 0.7f);
+            _gradum_addere(s, &l, latera[(k * V + ordo) % VII % III],
+                summum, 3.9f, 1.5f + 1.7f * (f32)ordo
+                + sors_f32(sors) * 0.6f, ordo == II ? 30.0f : 6.0f);
+            si (ordo == II && k % III == ZEPHYRUM)
+            {
+                statua_structor_gleba(s, dumus, _in_loco(&l, 0.0f, 5.4f,
+                    2.0f + sors_f32(sors) * 5.0f), _v(0.9f, 0.7f, 0.9f),
+                    0.35f, k);
+            }
+        }
+    }
+    redde statua_structor_finire(s);
+}
+
+
 /* ==================================================
  * Species
  * ================================================== */
@@ -480,7 +697,7 @@ hic_manens constans Regio REGIONES[VORAGO_ASPECTUS_NUMERUS] = {
         DCC,
         { { 250.0f, 246.0f, 236.0f }, { 250.0f, 206.0f, 66.0f },
             { 184.0f, 132.0f, 214.0f } },
-        _silvam_struere
+        _silvam_struere, FALSUM
     },
     {
         { 92.0f, 126.0f, 50.0f }, { 58.0f, 26.0f, 14.0f }, FALSUM,
@@ -490,7 +707,7 @@ hic_manens constans Regio REGIONES[VORAGO_ASPECTUS_NUMERUS] = {
         CCCL,
         { { 250.0f, 226.0f, 232.0f }, { 252.0f, 248.0f, 240.0f },
             { 240.0f, 178.0f, 60.0f } },
-        _pomarium_cingere
+        _pomarium_cingere, FALSUM
     },
     {
         { 86.0f, 134.0f, 62.0f }, { 40.0f, 22.0f, 18.0f }, FALSUM,
@@ -500,7 +717,27 @@ hic_manens constans Regio REGIONES[VORAGO_ASPECTUS_NUMERUS] = {
         D,
         { { 252.0f, 250.0f, 244.0f }, { 252.0f, 220.0f, 70.0f },
             { 250.0f, 250.0f, 250.0f } },
-        _ovile_cingere
+        _ovile_cingere, FALSUM
+    },
+    {
+        { 166.0f, 150.0f, 124.0f }, { 22.0f, 18.0f, 14.0f }, VERUM,
+        ZEPHYRUM,
+        { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
+            { 0.0f, 0.0f, 0.0f } },
+        ZEPHYRUM,
+        { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
+            { 0.0f, 0.0f, 0.0f } },
+        _forum_cingere, VERUM
+    },
+    {
+        { 196.0f, 176.0f, 134.0f }, { 28.0f, 24.0f, 20.0f }, FALSUM,
+        CCC,
+        { { 156.0f, 156.0f, 92.0f }, { 170.0f, 164.0f, 104.0f },
+            { 138.0f, 142.0f, 82.0f } },
+        ZEPHYRUM,
+        { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
+            { 0.0f, 0.0f, 0.0f } },
+        _lapicidinam_cingere, VERUM
     }
 };
 
@@ -517,7 +754,10 @@ vorago_regionem_struere (
     r->solum     = _solum_struere(piscina, &sors, regio);
     r->herbae    = regio->caespites + regio->florum > ZEPHYRUM
         ? _herbas_struere(piscina, &sors, regio) : NIHIL;
+    r->puteus    = fauces_puteum_struere(piscina, regio->saxea ? SAXA
+        : NIHIL, regio->saxea ? (i32)(magnitudo(SAXA)
+        / magnitudo(SAXA[ZEPHYRUM])) : ZEPHYRUM);
     r->cinctura  = regio->cingere(piscina, &sors, campus->radius);
-    redde r->solum && r->cinctura && (r->herbae
+    redde r->solum && r->puteus && r->cinctura && (r->herbae
         || regio->caespites + regio->florum == ZEPHYRUM);
 }

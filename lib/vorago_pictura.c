@@ -89,8 +89,7 @@ vorago_pictura_creare (
         && (!regio.herbae || _figuram_ponere(piscina, regio.herbae,
             &p->herbae))
         && _figuram_ponere(piscina, regio.cinctura, &p->cinctura)
-        && _figuram_ponere(piscina, fauces_puteum_struere(piscina,
-            NIHIL, ZEPHYRUM), &p->puteus);
+        && _figuram_ponere(piscina, regio.puteus, &p->puteus);
     redde bene ? p : NIHIL;
 }
 
@@ -110,6 +109,7 @@ vorago_visus_capere (
     {
         visus->situs[k] = corpora_situs(ludus->mundus,
             ludus->corpora[k]);
+        visus->corpora[k] = ludus->corpora[k];
     }
     visus->x                 = ludus->fauces.x;
     visus->z                 = ludus->fauces.z;
@@ -250,7 +250,9 @@ vorago_pictura_pingere (
         si (   nunc.situs[k].positio.y > -8.0f * radius
             && corpora_vivit(ludus->mundus, ludus->corpora[k]))
         {
-            _rem_locare(p, index, k, &prior->situs[k], &nunc.situs[k],
+            _rem_locare(p, index, k, memcmp(&prior->corpora[k],
+                &nunc.corpora[k], magnitudo(nunc.corpora[k])) ? &nunc.situs[k]
+                : &prior->situs[k], &nunc.situs[k],
                 vorago_grex_ovis(&ludus->grex, k), pars);
         }
     }

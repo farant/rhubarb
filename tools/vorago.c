@@ -12,7 +12,8 @@
  *                            tempora graduum
  *
  * Claves: sagittae aut W A S D foramen ducunt; P aut Esc pausa; R
- * iterum; Q in pausa exit; post finem spatium iterum incipit.
+ * iterum; Q in pausa exit; spatium quod ultimum devoratum est sursum
+ * iacit (si campus iactum habet), post finem iterum incipit.
  * Moderamen: baculus aut crux, initium, selectio, bulla infera.
  *
  * -campus: unus ex infixis (vorago_campi.h), aut plagula campi in
@@ -96,6 +97,7 @@ nomen structura {
 ContextusDelineandi* stilus;       /* in scriptura */
     QuadrorumCensus  census;
                 b32  pausa;
+                b32  iacit;         /* petitum, gradu proximo */
                 b32  fractum;
                 i32  quadra;
 } Cursus;
@@ -230,6 +232,7 @@ _incipere (
     cursus->inscripta.numerus  = ZEPHYRUM;
     cursus->inscripta.gradus   = ZEPHYRUM;
     cursus->pausa              = FALSUM;
+    cursus->iacit              = FALSUM;
 }
 
 /* gradus unus; FALSUM si acta finita sunt */
@@ -252,6 +255,8 @@ _gradum_agere (
         v = vorago_acta_rotundare(o->dux
             ? vorago_dux_voluntas(&cursus->dux, &cursus->ludus)
             : vorago_fenestra_voluntas(&cursus->fenestra));
+        v.iacit        = cursus->iacit;
+        cursus->iacit  = FALSUM;
     }
     si (cursus->inscribitur && !vorago_acta_addere(&cursus->inscripta,
         &v))
@@ -288,6 +293,10 @@ _iussa_curare (
         cursus->pausa = !cursus->pausa;
     }
     eligitur = ligamina_ictum(l, VORAGO_ACTIO_ELIGE);
+    si (eligitur && !cursus->ludus.vicit && !cursus->pausa)
+    {
+        cursus->iacit = VERUM;
+    }
     si (   ligamina_ictum(l, VORAGO_ACTIO_ITERUM)
         || (eligitur && cursus->ludus.vicit))
     {
@@ -431,6 +440,13 @@ _scripturam_pingere (
     {
         _scribere(cursus, CXL, VERUM,
             "Arrows or W A S D move the hole");
+    }
+    alioquin si (   l->mores.iactus > 0.0f && l->ultima
+                 && l->gradus_ludi < 900u && !cursus->acta_dantur
+                 && !o->dux)
+    {
+        _scribere(cursus, CXL, VERUM,
+            "Space throws the last thing back up");
     }
     (vacuum)pictrix_tabulam_pingere(cursus->fenestra.pro.pictrix,
         cursus->scriptura, VERUM);

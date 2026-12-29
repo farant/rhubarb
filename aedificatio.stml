@@ -1225,6 +1225,8 @@
     <ingressus genus="fasciculus" via="campi/vorago/pratum.stml"/>
     <ingressus genus="fasciculus" via="campi/vorago/pomarium.stml"/>
     <ingressus genus="fasciculus" via="campi/vorago/ovile.stml"/>
+    <ingressus genus="fasciculus" via="campi/vorago/forum.stml"/>
+    <ingressus genus="fasciculus" via="campi/vorago/lapicidina.stml"/>
     <exitus via="lib/vorago_campi.c" provenientia="regeneratio"/>
   </actio>
   <!-- canon conspectus infixus (proiectiones D4a, mos organum_canon):

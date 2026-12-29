@@ -506,6 +506,346 @@ _casam_struere (
 
 
 /* ==================================================
+ * Forum
+ * ================================================== */
+
+/* cista asserum, clausa */
+interior vacuum
+_cistam_struere (
+    CompagesStructor* s)
+{
+    s32 lignum  = compages_materia(s, 202.0f, 160.0f, 104.0f);
+    s32 fuscum  = compages_materia(s, 160.0f, 118.0f, 72.0f);
+    i32 k;
+
+    compages_capsam(s, COMPAGES_UTRUMQUE, lignum, _v(0.0f, 0.0f, 0.0f),
+        _v(0.7f, 0.5f, 0.5f));
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        f32 y = k ? 0.42f : 0.0f;
+        f32 x = k ? 0.32f : -0.32f;
+
+        compages_capsam(s, COMPAGES_PICTA, fuscum, _v(0.0f, y, 0.0f),
+            _v(0.71f, 0.08f, 0.53f));
+        compages_capsam(s, COMPAGES_PICTA, fuscum, _v(x, 0.0f, 0.0f),
+            _v(0.08f, 0.499f, 0.53f));
+    }
+}
+
+interior vacuum
+_doliolum_struere (
+    CompagesStructor* s)
+{
+    s32 lignum   = compages_materia(s, 164.0f, 108.0f, 66.0f);
+    s32 ferrum   = compages_materia(s, 92.0f, 94.0f, 104.0f);
+    s32 operculum = compages_materia(s, 194.0f, 146.0f, 94.0f);
+
+    compages_conum(s, COMPAGES_UTRUMQUE, lignum, _v(0.0f, 0.0f, 0.0f),
+        0.28f, _v(0.0f, 0.45f, 0.0f), 0.35f, X);
+    compages_conum(s, COMPAGES_UTRUMQUE, lignum, _v(0.0f, 0.45f, 0.0f),
+        0.35f, _v(0.0f, 0.9f, 0.0f), 0.28f, X);
+    compages_conum(s, COMPAGES_PICTA, operculum, _v(0.0f, 0.89f, 0.0f),
+        0.24f, _v(0.0f, 0.905f, 0.0f), 0.24f, X);
+    compages_conum(s, COMPAGES_PICTA, ferrum, _v(0.0f, 0.14f, 0.0f),
+        0.31f, _v(0.0f, 0.21f, 0.0f), 0.32f, X);
+    compages_conum(s, COMPAGES_PICTA, ferrum, _v(0.0f, 0.69f, 0.0f),
+        0.32f, _v(0.0f, 0.76f, 0.0f), 0.31f, X);
+}
+
+/* olla fictilis operculata */
+interior vacuum
+_ollam_struere (
+    CompagesStructor* s)
+{
+    s32 testa    = compages_materia(s, 196.0f, 104.0f, 66.0f);
+    s32 fascia   = compages_materia(s, 232.0f, 196.0f, 146.0f);
+
+    compages_conum(s, COMPAGES_UTRUMQUE, testa, _v(0.0f, 0.0f, 0.0f),
+        0.13f, _v(0.0f, 0.2f, 0.0f), 0.22f, VIII);
+    compages_conum(s, COMPAGES_UTRUMQUE, testa, _v(0.0f, 0.2f, 0.0f),
+        0.22f, _v(0.0f, 0.36f, 0.0f), 0.14f, VIII);
+    compages_conum(s, COMPAGES_PICTA, fascia, _v(0.0f, 0.18f, 0.0f),
+        0.217f, _v(0.0f, 0.22f, 0.0f), 0.217f, VIII);
+    compages_conum(s, COMPAGES_UTRUMQUE, testa, _v(0.0f, 0.36f, 0.0f),
+        0.16f, _v(0.0f, 0.4f, 0.0f), 0.16f, VIII);
+}
+
+interior vacuum
+_caseum_struere (
+    CompagesStructor* s)
+{
+    s32 cortex  = compages_materia(s, 232.0f, 188.0f, 84.0f);
+
+    compages_conum(s, COMPAGES_UTRUMQUE, cortex, _v(0.0f, 0.0f, 0.0f),
+        0.24f, _v(0.0f, 0.15f, 0.0f), 0.24f, X);
+}
+
+interior vacuum
+_caulem_struere (
+    CompagesStructor* s)
+{
+    s32 folium  = compages_materia(s, 112.0f, 168.0f, 84.0f);
+    s32 album   = compages_materia(s, 164.0f, 206.0f, 126.0f);
+    i32 k;
+
+    compages_sphaeram(s, COMPAGES_UTRUMQUE, album, _v(0.0f, 0.17f,
+        0.0f), 0.17f);
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        f32 x = OCTAVAE[k * III % VIII][ZEPHYRUM];
+        f32 z = OCTAVAE[k * III % VIII][I];
+
+        compages_trabem(s, COMPAGES_PICTA, folium, _v(x * 0.1f, 0.04f,
+            z * 0.1f), _v(x * 0.2f, 0.26f, z * 0.2f), _v(-z, 0.0f, x),
+            0.2f, 0.02f);
+    }
+}
+
+/* saccus frumenti ligatus */
+interior vacuum
+_saccum_struere (
+    CompagesStructor* s)
+{
+    s32 linteum  = compages_materia(s, 208.0f, 190.0f, 152.0f);
+    s32 funis    = compages_materia(s, 142.0f, 104.0f, 66.0f);
+
+    compages_conum(s, COMPAGES_UTRUMQUE, linteum, _v(0.0f, 0.0f, 0.0f),
+        0.27f, _v(0.0f, 0.34f, 0.0f), 0.29f, VI);
+    compages_conum(s, COMPAGES_UTRUMQUE, linteum, _v(0.0f, 0.34f, 0.0f),
+        0.29f, _v(0.0f, 0.56f, 0.0f), 0.09f, VI);
+    compages_conum(s, COMPAGES_PICTA, funis, _v(0.0f, 0.53f, 0.0f),
+        0.11f, _v(0.0f, 0.57f, 0.0f), 0.11f, VI);
+    compages_conum(s, COMPAGES_PICTA, linteum, _v(0.0f, 0.56f, 0.0f),
+        0.06f, _v(0.0f, 0.68f, 0.0f), 0.15f, VI);
+}
+
+/* asser longus qui in cistis aut doliolis iacet */
+interior vacuum
+_asserem_struere (
+    CompagesStructor* s)
+{
+    s32 lignum = compages_materia(s, 178.0f, 134.0f, 86.0f);
+
+    compages_capsam(s, COMPAGES_UTRUMQUE, lignum, _v(0.0f, 0.0f, 0.0f),
+        _v(2.0f, 0.06f, 0.4f));
+}
+
+/* mensa quattuor crurum, velum virgatum in quattuor perticis */
+interior vacuum
+_tabernam_fingere (
+    CompagesStructor* s,
+                 f32  rubrum,
+                 f32  viride,
+                 f32  caeruleum)
+{
+    s32 lignum  = compages_materia(s, 170.0f, 126.0f, 82.0f);
+    s32 pertica = compages_materia(s, 126.0f, 92.0f, 62.0f);
+    s32 virga   = compages_materia(s, rubrum, viride, caeruleum);
+    s32 album   = compages_materia(s, 240.0f, 234.0f, 218.0f);
+    i32 k;
+
+    compages_capsam(s, COMPAGES_UTRUMQUE, lignum, _v(0.0f, 0.78f, 0.0f),
+        _v(2.2f, 0.08f, 1.0f));
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        f32 x = k & I ? 1.04f : -1.04f;
+        f32 z = k & II ? 0.44f : -0.44f;
+
+        compages_capsam(s, COMPAGES_UTRUMQUE, pertica, _v(x, 0.0f, z),
+            _v(0.1f, k & II ? 1.9f : 2.24f, 0.1f));
+    }
+    compages_densitatem(s, 0.3f);
+    compages_trabem(s, COMPAGES_OCCULTA, album, _v(-1.25f, 2.09f, 0.0f),
+        _v(1.25f, 2.09f, 0.0f), _v(0.0f, -0.36f, 0.93f), 1.36f, 0.05f);
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        f32 x = -1.25f + 0.25f * (f32)k;
+
+        compages_trabem(s, COMPAGES_PICTA, k % II ? album : virga,
+            _v(x, 2.09f, 0.0f), _v(x + 0.25f, 2.09f, 0.0f),
+            _v(0.0f, -0.36f, 0.93f), 1.36f, 0.05f);
+        compages_capsam(s, COMPAGES_PICTA, k % II ? album : virga,
+            _v(x + 0.125f, 1.66f, 0.63f), _v(0.25f, 0.2f, 0.03f));
+    }
+}
+
+interior vacuum
+_tabernam_rubram_struere (
+    CompagesStructor* s)
+{
+    _tabernam_fingere(s, 200.0f, 62.0f, 52.0f);
+}
+
+interior vacuum
+_tabernam_caeruleam_struere (
+    CompagesStructor* s)
+{
+    _tabernam_fingere(s, 62.0f, 112.0f, 172.0f);
+}
+
+/* fons fori: labrum octagonum, columna, patera */
+interior vacuum
+_fontem_struere (
+    CompagesStructor* s)
+{
+    s32 saxum    = compages_materia(s, 178.0f, 172.0f, 158.0f);
+    s32 alterum  = compages_materia(s, 154.0f, 150.0f, 142.0f);
+    s32 aqua     = compages_materia(s, 96.0f, 158.0f, 190.0f);
+
+    compages_conum(s, COMPAGES_UTRUMQUE, alterum, _v(0.0f, 0.0f, 0.0f),
+        1.5f, _v(0.0f, 0.16f, 0.0f), 1.5f, VIII);
+    _parietem_struere(s, saxum, 0.14f, 1.2f, 0.6f, 1.26f, 0.2f);
+    compages_conum(s, COMPAGES_PICTA, aqua, _v(0.0f, 0.16f, 0.0f), 1.2f,
+        _v(0.0f, 0.48f, 0.0f), 1.22f, VIII);
+    compages_conum(s, COMPAGES_UTRUMQUE, saxum, _v(0.0f, 0.16f, 0.0f),
+        0.3f, _v(0.0f, 1.3f, 0.0f), 0.2f, VIII);
+    compages_conum(s, COMPAGES_UTRUMQUE, alterum, _v(0.0f, 1.3f, 0.0f),
+        0.2f, _v(0.0f, 1.52f, 0.0f), 0.6f, VIII);
+    compages_conum(s, COMPAGES_PICTA, aqua, _v(0.0f, 1.5f, 0.0f), 0.5f,
+        _v(0.0f, 1.55f, 0.0f), 0.5f, VIII);
+}
+
+
+/* ==================================================
+ * Lapicidina
+ * ================================================== */
+
+/* cera calcis: color planus, margines caesi */
+interior vacuum
+_quadram_fingere (
+      CompagesStructor* s,
+    StereometriaVector  mensura,
+                   f32  tonus)
+{
+    s32 saxum    = compages_materia(s, 226.0f * tonus, 212.0f * tonus,
+        180.0f * tonus);
+    s32 vena     = compages_materia(s, 206.0f * tonus, 188.0f * tonus,
+        152.0f * tonus);
+
+    compages_capsam(s, COMPAGES_UTRUMQUE, saxum, _v(0.0f, 0.0f, 0.0f),
+        mensura);
+    compages_capsam(s, COMPAGES_PICTA, vena, _v(0.0f, mensura.y * 0.3f,
+        0.0f), _v(mensura.x * 1.01f, mensura.y * 0.14f,
+        mensura.z * 1.01f));
+}
+
+interior vacuum
+_quadram_struere (
+    CompagesStructor* s)
+{
+    _quadram_fingere(s, _v(0.6f, 0.36f, 0.4f), 1.0f);
+}
+
+interior vacuum
+_quadram_magnam_struere (
+    CompagesStructor* s)
+{
+    _quadram_fingere(s, _v(1.3f, 0.8f, 0.8f), 0.96f);
+}
+
+/* pila quae laminam fert: subruta eam deicit */
+interior vacuum
+_pilam_struere (
+    CompagesStructor* s)
+{
+    _quadram_fingere(s, _v(0.42f, 1.0f, 0.42f), 0.9f);
+}
+
+interior vacuum
+_laminam_struere (
+    CompagesStructor* s)
+{
+    _quadram_fingere(s, _v(2.7f, 0.22f, 1.5f), 0.98f);
+}
+
+/* columnae frustum canaliculatum */
+interior vacuum
+_tympanum_struere (
+    CompagesStructor* s)
+{
+    s32 saxum  = compages_materia(s, 232.0f, 222.0f, 198.0f);
+    s32 stria  = compages_materia(s, 204.0f, 190.0f, 160.0f);
+    i32 k;
+
+    compages_conum(s, COMPAGES_UTRUMQUE, saxum, _v(0.0f, 0.0f, 0.0f),
+        0.42f, _v(0.0f, 0.62f, 0.0f), 0.4f, VI + VI);
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        f32 x = OCTAVAE[k][ZEPHYRUM];
+        f32 z = OCTAVAE[k][I];
+
+        compages_trabem(s, COMPAGES_PICTA, stria, _v(x * 0.405f, 0.05f,
+            z * 0.405f), _v(x * 0.388f, 0.57f, z * 0.388f), _v(-z, 0.0f,
+            x), 0.08f, 0.02f);
+    }
+}
+
+interior vacuum
+_malleum_struere (
+    CompagesStructor* s)
+{
+    s32 lignum  = compages_materia(s, 184.0f, 136.0f, 86.0f);
+    s32 ferrum  = compages_materia(s, 108.0f, 112.0f, 124.0f);
+
+    compages_trabem(s, COMPAGES_UTRUMQUE, lignum, _v(-0.35f, 0.07f,
+        0.0f), _v(0.3f, 0.07f, 0.0f), _v(0.0f, 0.0f, 1.0f), 0.05f,
+        0.05f);
+    compages_capsam(s, COMPAGES_UTRUMQUE, ferrum, _v(0.33f, 0.0f, 0.0f),
+        _v(0.13f, 0.14f, 0.34f));
+}
+
+/* cuneus ferreus */
+interior vacuum
+_cuneum_struere (
+    CompagesStructor* s)
+{
+    s32 ferrum = compages_materia(s, 126.0f, 124.0f, 130.0f);
+
+    compages_trabem(s, COMPAGES_UTRUMQUE, ferrum, _v(-0.2f, 0.055f,
+        0.0f), _v(0.2f, 0.055f, 0.0f), _v(0.0f, 0.0f, 1.0f), 0.13f,
+        0.11f);
+}
+
+/* machina tractoria: crura quattuor, trabs, rota calcatoria, funis cum
+ * saxo quod videtur solum */
+interior vacuum
+_machinam_struere (
+    CompagesStructor* s)
+{
+    s32 lignum  = compages_materia(s, 176.0f, 130.0f, 82.0f);
+    s32 fuscum  = compages_materia(s, 128.0f, 92.0f, 60.0f);
+    s32 funis   = compages_materia(s, 214.0f, 192.0f, 142.0f);
+    i32 k;
+
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        f32 z = k ? 0.75f : -0.75f;
+
+        compages_capsam(s, COMPAGES_UTRUMQUE, fuscum, _v(0.0f, 0.0f, z),
+            _v(2.4f, 0.16f, 0.2f));
+        compages_trabem(s, COMPAGES_UTRUMQUE, lignum, _v(-0.9f, 0.1f,
+            z), _v(0.5f, 3.0f, z * 0.3f), _v(0.0f, 0.0f, 1.0f), 0.16f,
+            0.16f);
+        compages_trabem(s, COMPAGES_UTRUMQUE, lignum, _v(0.8f, 0.1f, z),
+            _v(0.45f, 3.0f, z * 0.3f), _v(0.0f, 0.0f, 1.0f), 0.14f,
+            0.14f);
+    }
+    compages_capsam(s, COMPAGES_UTRUMQUE, fuscum, _v(-1.0f, 0.0f, 0.0f),
+        _v(0.2f, 0.15f, 1.4f));
+    compages_capsam(s, COMPAGES_UTRUMQUE, fuscum, _v(1.0f, 0.0f, 0.0f),
+        _v(0.2f, 0.15f, 1.4f));
+    compages_conum(s, COMPAGES_UTRUMQUE, fuscum, _v(-0.25f, 0.85f,
+        -0.28f), 0.62f, _v(-0.25f, 0.85f, 0.28f), 0.62f, XII);
+    compages_trabem(s, COMPAGES_UTRUMQUE, lignum, _v(0.1f, 3.0f, 0.0f),
+        _v(1.3f, 3.1f, 0.0f), _v(0.0f, 0.0f, 1.0f), 0.18f, 0.18f);
+    compages_conum(s, COMPAGES_PICTA, funis, _v(1.25f, 1.5f, 0.0f),
+        0.025f, _v(1.25f, 3.0f, 0.0f), 0.025f, IV);
+    compages_trabem(s, COMPAGES_PICTA, funis, _v(-0.1f, 1.4f, 0.0f),
+        _v(0.3f, 3.0f, 0.0f), _v(0.0f, 0.0f, 1.0f), 0.04f, 0.04f);
+}
+
+
+/* ==================================================
  * Tabula
  * ================================================== */
 
@@ -539,7 +879,28 @@ hic_manens constans structura {
     { "situla", _situlam_struere, NIHIL, 500.0f, FRICTIO },
     { "labrum", _labrum_struere, NIHIL, LIGNUM, FRICTIO },
     { "rapum", _rapum_struere, NIHIL, 900.0f, FRICTIO },
-    { "casa", _casam_struere, NIHIL, 220.0f, FRICTIO }
+    { "casa", _casam_struere, NIHIL, 220.0f, FRICTIO },
+    { "cista", _cistam_struere, NIHIL, 260.0f, FRICTIO },
+    { "doliolum", _doliolum_struere, NIHIL, 400.0f, FRICTIO },
+    { "olla", _ollam_struere, NIHIL, 700.0f, FRICTIO },
+    { "caseus", _caseum_struere, NIHIL, 900.0f, FRICTIO },
+    { "caulis", _caulem_struere, NIHIL, 500.0f, FRICTIO },
+    { "saccus", _saccum_struere, NIHIL, 700.0f, 0.8f },
+    { "asser", _asserem_struere, NIHIL, LIGNUM, FRICTIO },
+    { "taberna_rubra", _tabernam_rubram_struere, NIHIL, LIGNUM,
+      FRICTIO },
+    { "taberna_caerulea", _tabernam_caeruleam_struere, NIHIL, LIGNUM,
+      FRICTIO },
+    { "fons", _fontem_struere, NIHIL, 1800.0f, FRICTIO },
+    { "quadra", _quadram_struere, NIHIL, 2000.0f, FRICTIO },
+    { "quadra_magna", _quadram_magnam_struere, NIHIL, 2000.0f,
+      FRICTIO },
+    { "pila", _pilam_struere, NIHIL, 2000.0f, FRICTIO },
+    { "lamina", _laminam_struere, NIHIL, 1200.0f, 0.5f },
+    { "tympanum", _tympanum_struere, NIHIL, 2000.0f, FRICTIO },
+    { "malleus", _malleum_struere, NIHIL, 1500.0f, FRICTIO },
+    { "cuneus", _cuneum_struere, NIHIL, 3000.0f, FRICTIO },
+    { "machina", _machinam_struere, NIHIL, LIGNUM, FRICTIO }
 };
 
 #define STRUCTURARUM \

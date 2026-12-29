@@ -6,7 +6,7 @@
 # Usus: ./tools/vorago_campos_infigere.sh
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
-CAMPI="pratum pomarium ovile"
+CAMPI="pratum pomarium ovile forum lapicidina"
 FERRAMENTA=bin/ferramenta
 [ -x "$FERRAMENTA" ] || FERRAMENTA=bin/ferramenta.exe
 [ -x "$FERRAMENTA" ] || {

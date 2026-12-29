@@ -5,7 +5,7 @@
 
 #define ACTA_MAXIMA  65536u
 
-hic_manens constans character* constans TITULI[] = { NIHIL };
+hic_manens constans character* constans TITULI[] = { "iacit", NIHIL };
 hic_manens constans ActaLudiForma FORMA = { II, TITULI };
 
 b32
@@ -35,6 +35,7 @@ vorago_acta_addere (
     memset(&v, ZEPHYRUM, magnitudo(v));
     v.axes[ZEPHYRUM]  = acta_ludi_centesimae(voluntas->x);
     v.axes[I]         = acta_ludi_centesimae(voluntas->z);
+    v.actiones        = voluntas->iacit ? I : ZEPHYRUM;
     redde acta_ludi_addere(acta, &v);
 }
 
@@ -48,5 +49,6 @@ vorago_acta_proxima (
 
     voluntas->x = (f32)v.axes[ZEPHYRUM] / 100.0f;
     voluntas->z = (f32)v.axes[I] / 100.0f;
+    voluntas->iacit = (v.actiones & I) != ZEPHYRUM;
     redde adest;
 }
