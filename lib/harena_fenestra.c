@@ -33,6 +33,12 @@ hic_manens constans Ligamen LIGAMINA[] = {
     { HARENA_ACTIO_FUGA, LIGAMEN_RUNA, 'k' },
     { HARENA_ACTIO_FUGA, LIGAMEN_RUNA, 'c' },
     { HARENA_ACTIO_FUGA, LIGAMEN_BULLA, MODERAMEN_BULLA_DEXTRA },
+    { HARENA_ACTIO_IACTUS, LIGAMEN_RUNA, 'l' },
+    { HARENA_ACTIO_IACTUS, LIGAMEN_RUNA, 'v' },
+    { HARENA_ACTIO_IACTUS, LIGAMEN_BULLA,
+      MODERAMEN_BULLA_TRAHENS_DEXTER },
+    { HARENA_ACTIO_IACTUS, LIGAMEN_BULLA,
+      MODERAMEN_BULLA_TRAHENS_SINISTER },
     { HARENA_ACTIO_PAUSA, LIGAMEN_CLAVIS, CLAVIS_EFFUGIUM },
     { HARENA_ACTIO_PAUSA, LIGAMEN_RUNA, 'p' },
     { HARENA_ACTIO_PAUSA, LIGAMEN_BULLA, MODERAMEN_BULLA_INITIUM },
@@ -172,6 +178,46 @@ harena_fenestra_socium_dimittere (
     f->abest     = FALSUM;
 }
 
+interior vacuum
+_murem_accipere (
+      HarenaFenestra* f,
+    constans Eventus* e)
+{
+    i32 latitudo = ZEPHYRUM;
+    i32 altitudo = ZEPHYRUM;
+
+    si (   e->genus != EVENTUS_MUS_MOTUS
+        && e->genus != EVENTUS_MUS_DEPRESSUS
+        && e->genus != EVENTUS_MUS_LIBERATUS)
+    {
+        redde;
+    }
+    fenestra_obtinere_magnitudinem(f->pro.fenestra, &latitudo,
+        &altitudo);
+    si (latitudo == ZEPHYRUM || altitudo == ZEPHYRUM)
+    {
+        redde;
+    }
+    f->mus_dextrorsum = 2.0f * (f32)e->datum.mus.x / (f32)latitudo
+        - 1.0f;
+    f->mus_sursum = 1.0f - 2.0f * (f32)e->datum.mus.y / (f32)altitudo;
+    si (e->genus == EVENTUS_MUS_MOTUS)
+    {
+        f->mus_motus = VERUM;
+        redde;
+    }
+    si (e->datum.mus.botton != MUS_SINISTER)
+    {
+        redde;
+    }
+    f->mus_tentus = e->genus == EVENTUS_MUS_DEPRESSUS;
+    si (f->mus_tentus)
+    {
+        f->mus_ictus = VERUM;
+        f->mus_motus = VERUM;
+    }
+}
+
 b32
 harena_fenestra_curare (
     HarenaFenestra* f)
@@ -189,12 +235,14 @@ harena_fenestra_curare (
         }
         si (e.genus == EVENTUS_DEFOCUS)
         {
-            f->focus_amissus = VERUM;
+            f->focus_amissus  = VERUM;
+            f->mus_tentus     = FALSUM;
             ligamina_liberare(&f->secunda);
         }
         si (f->initus)
         {
             (vacuum)ligamina_eventum_accipere(&f->ligamina, &e);
+            _murem_accipere(f, &e);
             f->sedes.claviatura = f->sedes.claviatura
                 || e.genus == EVENTUS_CLAVIS_DEPRESSUS;
         }
@@ -205,6 +253,20 @@ harena_fenestra_curare (
         _notitiam_accipere(f, &notitia);
     }
     redde manet && !fenestra_debet_claudere(f->pro.fenestra);
+}
+
+vacuum
+harena_fenestra_intentum (
+    constans HarenaFenestra* f,
+                        i32  lusor,
+                        f32* dextrorsum,
+                        f32* sursum)
+{
+    ModeramenIntentum i = moderamen_lusor_intentum_dexter(lusor
+        ? &f->secunda.lusor : &f->ligamina.lusor);
+
+    *dextrorsum  = i.dextrorsum;
+    *sursum      = i.sursum;
 }
 
 vacuum

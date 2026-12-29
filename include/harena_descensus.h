@@ -25,6 +25,7 @@
 #include "gigas_mores.h"
 #include "harena_carrus.h"
 #include "harena_hypogeum.h"
+#include "harena_iactus.h"
 #include "harena_merces.h"
 #include "harena_saltus.h"
 #include "harena_vorago.h"
@@ -42,9 +43,10 @@ nomen structura {
            constans GigasMores* gigantis;     /* NIHIL: gigas abest */
     constans HarenaMercesMores* mercium;      /* NIHIL: nec glandes nec
                                                * mercator */
-                       s32 saltus_per;   /* HarenaMores */
-                       s32 carrus_per;
-                       s32 vorago_per;
+    constans HarenaIactusMores* iactus;       /* NIHIL: nemo iacit */
+                           s32  saltus_per;   /* HarenaMores */
+                           s32  carrus_per;
+                           s32  vorago_per;
 } HarenaDescensusMores;
 
 nomen enumeratio {
@@ -55,8 +57,10 @@ nomen enumeratio {
 } HarenaDescensusEventus;
 
 nomen structura {
-    HarenaHypogeum  hypogeum;
-      HarenaMerces  merces;         /* per cursum totum */
+    HarenaHypogeum hypogeum;
+      HarenaMerces merces;         /* per cursum totum */
+      HarenaIactus iactus;         /* 'voluntates' vocans ante gradum
+                                     * quemque ponit */
       HarenaSaltus* saltus;
            Piscina* piscina;
                b32  in_saltu;       /* nunc; hypogeum exspectat */

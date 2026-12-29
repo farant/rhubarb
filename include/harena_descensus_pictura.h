@@ -21,6 +21,7 @@
 #include "harena_descensus.h"
 #include "harena_gigas_pictura.h"
 #include "harena_hypogeum_pictura.h"
+#include "harena_iactus_pictura.h"
 #include "harena_merces_pictura.h"
 #include "harena_mores.h"
 #include "harena_pictura.h"
@@ -41,6 +42,7 @@ nomen structura {
        HarenaVoragoPictura* vorago;
         HarenaGigasPictura* gigantis;
        HarenaMercesPictura* mercium;
+       HarenaIactusPictura* iactuum;
   constans HarenaDescensus* descensus;
                        b32  gigas_pingitur;
 } HarenaDescensusPictura;
@@ -79,6 +81,16 @@ vacuum
 harena_descensus_sonare (
     constans HarenaDescensus* d,
                  HarenaSonus* sonus);
+
+/* cisterna: qui inter @prior et @pugna libram aquae transiit guttas,
+ * anulos, sonum facit; rivus in fundo ubi aqua est. Post
+ * harena_picturam_gradui, in quoque solo */
+vacuum
+harena_descensus_aquam_gradui (
+    HarenaDescensusPictura* p,
+            constans Pugna* prior,
+            constans Pugna* pugna,
+               HarenaSonus* sonus);
 
 /* in solo a latere aut voragine oculum eius (et foramen) ponit;
  * aliter nihil */

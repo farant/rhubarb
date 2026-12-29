@@ -103,9 +103,9 @@ harena_mores_ordinarii (vacuum)
     m.saltus_per        = III;
     m.carrus_per        = II;
     m.vorago_per        = VI;
-    per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
+    per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
     {
-        m.portata[k] = harena_persona(k)->portata;
+        m.portata[k] = persona_ludi(k)->portata;
     }
     redde m;
 }

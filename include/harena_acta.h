@@ -2,6 +2,9 @@
  * duo (x, z mundi), actiones "ictus" "saltus" "fuga", iussa mutationes
  * morum ("pone pugna.vita 8"). Lusor secundus: axes duo post primi,
  * actiones "ictus_ii" "saltus_ii" "fuga_ii"; acta unius sine eis.
+ * Iactus (iactus.h): axes quattuor ultimi (directio, pars portatae;
+ * primi, secundi), actiones "iactus" "iactus_ii"; acta sine iactu sine
+ * eis scribuntur, et vetera adhuc leguntur.
  *
  * Voluntas inscripta eadem ad bitum redit, ergo pugna quoque.
  */
@@ -13,6 +16,7 @@
 #include "latina.h"
 #include "acta_ludi.h"
 #include "chorda.h"
+#include "iactus.h"
 #include "piscina.h"
 #include "pugna.h"
 
@@ -22,34 +26,40 @@ harena_acta_creare (
     ActaLudi* acta,
      Piscina* piscina);
 
-/* creare et legere, unius aut duorum */
+/* creare et legere, formae cuiuslibet */
 b32
 harena_acta_legere (
     ActaLudi* acta,
       chorda  textus,
      Piscina* piscina);
 
-/* ut acta_ludi_scribere, forma unius si secundus nihil voluit */
+/* ut acta_ludi_scribere, forma minima quae omnia tenet */
 chorda
 harena_acta_scribere (
     constans ActaLudi* acta,
               Piscina* piscina);
 
-/* ut acta_ludi_addere. : PUGNA_ATHLETAE */
+/* ut acta_ludi_addere. Uterque: PUGNA_ATHLETAE; @iactus NIHIL licet */
 b32
 harena_acta_addere (
-                  ActaLudi* acta,
-    constans PugnaVoluntas* voluntates);
+                   ActaLudi* acta,
+     constans PugnaVoluntas* voluntates,
+    constans IactusVoluntas* iactus);
 
-/* ut acta_ludi_proxima. : PUGNA_ATHLETAE */
+/* ut acta_ludi_proxima. Uterque: PUGNA_ATHLETAE; @iactus NIHIL licet */
 b32
 harena_acta_proxima (
-         ActaLudi* acta,
-    PugnaVoluntas* voluntates);
+          ActaLudi* acta,
+     PugnaVoluntas* voluntates,
+    IactusVoluntas* iactus);
 
 /* directiones ad centesimas, quales in actis servantur */
 PugnaVoluntas
 harena_acta_voluntas (
     PugnaVoluntas voluntas);
+
+IactusVoluntas
+harena_acta_iactus (
+    IactusVoluntas voluntas);
 
 #endif /* HARENA_ACTA_H */

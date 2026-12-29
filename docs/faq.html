@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2310 questions in 578 units · quomodo 1272 · cur 315 · quid 327 · possumne 396</p>
+<p class="nota">2313 questions in 581 units · quomodo 1275 · cur 315 · quid 327 · possumne 396</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -41,6 +41,7 @@
 <li><a href="#ambulator">ambulator</a> <span class="nota">5</span></li>
 <li><a href="#ambulator_castella">ambulator_castella</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_constitutio">ambulator_constitutio</a> <span class="nota">3</span></li>
+<li><a href="#ambulator_gigas">ambulator_gigas</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
 <li><a href="#ambulator_officina">ambulator_officina</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_pugna">ambulator_pugna</a> <span class="nota">1</span></li>
@@ -218,6 +219,8 @@
 <li><a href="#genitor">genitor</a> <span class="nota">11</span></li>
 <li><a href="#genitor_scaena">genitor_scaena</a> <span class="nota">7</span></li>
 <li><a href="#gigas">gigas</a> <span class="nota">2</span></li>
+<li><a href="#gigas_pictura">gigas_pictura</a> <span class="nota">1</span></li>
+<li><a href="#gigas_sonus">gigas_sonus</a> <span class="nota">1</span></li>
 <li><a href="#git">git</a> <span class="nota">4</span></li>
 <li><a href="#glyphae_ductae">glyphae_ductae</a> <span class="nota">3</span></li>
 <li><a href="#gramen">gramen</a> <span class="nota">4</span></li>
@@ -891,6 +894,13 @@
 <div class="responsum">Ask the port: -rogare &quot;explica aura.imber.ventus&quot; lists every layer that gives a value and marks the winner; &quot;valor NAME&quot; gives the value, its default and range; &quot;valores PREFIX&quot; lists values. The port only reads.<br><span class="nota">symbolum <code>constitutio_rogationi_respondere</code></span></div></li>
 <li id="ambulator_constitutio-3"><span class="status">cur</span>why are hand edits not kept in fixed step mode?
 <div class="responsum">Reference pictures must depend on the code and the options alone. With -passus the edit log is off unless -editiones 1 asks for it.<br><span class="nota">symbolum <code>AmbulatorConstitutioOptiones</code></span></div></li>
+</ol>
+
+<h2 id="ambulator_gigas">ambulator_gigas</h2>
+<p class="nota"><a href="../include/ambulator_gigas.h"><code>include/ambulator_gigas.h</code></a> · <a href="../lib/ambulator_gigas.interrogationes.stml"><code>lib/ambulator_gigas.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_gigas-1"><span class="status">quomodo</span>how does the rare mossy golem of the walker work?
+<div class="responsum">ambulator_pugna drives it: ambulator_gigas_quaerere once a second puts the nearest one down or takes a distant one away, ambulator_gigas_gradui after every pugna_gradi. Places come from the world seed and from ambulator_gigantis_locus_aptus; the setting gigantes.pars says how many of them have a golem.<br><span class="nota">symbolum <code>ambulator_gigantis_locus_aptus</code> <code>ambulator_gigas_quaerere</code> <code>ambulator_gigas_gradui</code> <code>ambulator_gigantes_mores_ordinarii</code> · via <a href="../lib/ambulator_pugna.c"><code>lib/ambulator_pugna.c</code></a></span></div></li>
 </ol>
 
 <h2 id="ambulator_iussum">ambulator_iussum</h2>
@@ -3176,6 +3186,20 @@
 <div class="responsum">gigas_ponere lays it asleep in a fight you already run. Set visus (it wakes when a player comes that near) and visus_finis (it sleeps again when all is farther). Each step call pugna_gradi, then gigas_curare. When cecidit is true it is dead; gigas_tollere removes it. The ground height comes from Pugna.terra when there is one.<br><span class="nota">symbolum <code>gigas_ponere</code> <code>gigas_curare</code> <code>gigas_tollere</code> · via <a href="../probationes/probatio_gigas.c"><code>probationes/probatio_gigas.c</code></a></span></div></li>
 <li id="gigas-2"><span class="status">quomodo</span>how can an explosion or something else than a strike hurt the boss?
 <div class="responsum">gigas_quatere takes damage and the seconds it staggers; while it staggers strikes do extra damage. It gives FALSUM while the boss sleeps, wakes, roars or is dead. For a player use pugna_athletam_ferire, for a small creature pugna_creaturam_percutere (pugna.h).<br><span class="nota">symbolum <code>gigas_quatere</code></span></div></li>
+</ol>
+
+<h2 id="gigas_pictura">gigas_pictura</h2>
+<p class="nota"><a href="../include/gigas_pictura.h"><code>include/gigas_pictura.h</code></a> · <a href="../lib/gigas_pictura.interrogationes.stml"><code>lib/gigas_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="gigas_pictura-1"><span class="status">quomodo</span>how do i draw the mossy golem outside its own room?
+<div class="responsum">gigas_pictura_creare once with both models, gigas_picturam_incipere for each new golem, gigas_picturam_gradui after each step and gigas_picturam_locare each frame. It draws no dust: read gigas.eventus for that.<br><span class="nota">symbolum <code>gigas_pictura_creare</code> <code>gigas_picturam_incipere</code> <code>gigas_picturam_gradui</code> <code>gigas_picturam_locare</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="gigas_sonus">gigas_sonus</h2>
+<p class="nota"><a href="../include/gigas_sonus.h"><code>include/gigas_sonus.h</code></a> · <a href="../lib/gigas_sonus.interrogationes.stml"><code>lib/gigas_sonus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="gigas_sonus-1"><span class="status">quomodo</span>how do i play the golem's sounds?
+<div class="responsum">gigas_sonum_parare once on an initiated ambient sound, gigas_sonum_gradui after each step with the listener's place and how far it can be heard; 0 is equally loud everywhere.<br><span class="nota">symbolum <code>gigas_sonum_parare</code> <code>gigas_sonum_gradui</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 </ol>
 
 <h2 id="git">git</h2>

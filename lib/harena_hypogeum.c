@@ -691,8 +691,8 @@ _capsas_ponere (
     per (k = I; k < p->capsarum; k++)
     {
         /* muri extremi conclavis; solum per cubicula ponitur */
-        h->capsae[h->capsarum] = p->capsae[k];
-        h->capsae[h->capsarum].maximum[COLLISIO_Y] = MURI_VERI;
+        h->capsae[h->capsarum]                      = p->capsae[k];
+        h->capsae[h->capsarum].maximum[COLLISIO_Y]  = MURI_VERI;
         h->capsarum++;
     }
     per (k = ZEPHYRUM; k < (i32)h->solum.cubiculorum; k++)
@@ -1769,8 +1769,8 @@ _gigantem_curare (
         {
             redde;
         }
-        h->gigas_athletarum = p->athletarum;
-        latus = HARENA_HYPOGEUM_LATUS * 0.5f;
+        h->gigas_athletarum  = p->athletarum;
+        latus                = HARENA_HYPOGEUM_LATUS * 0.5f;
         gigas_fines_ponere(&h->gigas, (a_x < t_x ? a_x : t_x) - latus,
             (a_x > t_x ? a_x : t_x) + latus,
             (a_z < t_z ? a_z : t_z) - latus,
@@ -2146,6 +2146,32 @@ _dolia_curare (
             {
                 _accendere(d, p, n->dolii_mora);
             }
+        }
+    }
+}
+
+vacuum
+harena_hypogeum_dolia_accendere (
+            HarenaHypogeum* h,
+                     Pugna* pugna,
+    constans HypogeumMores* incolarum,
+                       f32  x,
+                       f32  z,
+                       f32  radius)
+{
+    f32 r = radius + DOLII_LATUS;
+    i32 j;
+
+    per (j = ZEPHYRUM; j < h->doliorum; j++)
+    {
+        HarenaDolium* d   = &h->dolia[j];
+                 f32  dx  = d->x - x;
+                 f32  dz  = d->z - z;
+
+        si (   d->status == HARENA_DOLIUM_STAT
+            && dx * dx + dz * dz < r * r)
+        {
+            _accendere(d, pugna, incolarum->dolii_mora);
         }
     }
 }
