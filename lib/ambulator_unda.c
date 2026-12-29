@@ -204,8 +204,8 @@ _limaces_iactare (
         si (u->finita)
         {
             /* a crista undique et ante */
-            d_x  = d_x / (d + 0.1f) + (f32)sin(r) * 0.6f;
-            d_z  = d_z / (d + 0.1f) + (f32)cos(r) * 0.6f;
+            d_x = d_x / (d + 0.1f) + (f32)sin(r) * 0.6f;
+            d_z = d_z / (d + 0.1f) + (f32)cos(r) * 0.6f;
         }
         alioquin
         {
@@ -215,8 +215,8 @@ _limaces_iactare (
             latus = latus > ICTUS_MEDIUM ? 1.0f
                 : latus < -ICTUS_MEDIUM ? -1.0f
                 : k % II == ZEPHYRUM ? 1.0f : -1.0f;
-            d_x  = (f32)cos(r) * latus + (f32)sin(r) * ICTUS_ANTE;
-            d_z  = -(f32)sin(r) * latus + (f32)cos(r) * ICTUS_ANTE;
+            d_x = (f32)cos(r) * latus + (f32)sin(r) * ICTUS_ANTE;
+            d_z = -(f32)sin(r) * latus + (f32)cos(r) * ICTUS_ANTE;
         }
         d    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) + 0.001f;
         (vacuum)pugna_creaturam_percutere(pugna, mores, k,

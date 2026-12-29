@@ -581,7 +581,8 @@ unda_picturam_locare (
         l.sphaerae         = NIHIL;
         l.locatio   = stereometria_multiplicare(
             stereometria_translatio(stereometria_vector(g->x,
-                g->y - _demissio(p, g), g->z)), stereometria_multiplicare(_clivus(g->facies,
+                g->y - _demissio(p, g), g->z)),
+                stereometria_multiplicare(_clivus(g->facies,
                     g->inclinatio), scala));
         n += statua_locatae_seriem_addere(index, &l, I);
     }
