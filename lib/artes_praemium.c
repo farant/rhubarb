@@ -13,7 +13,7 @@
 
 hic_manens constans ConstitutioMos MORES[] = {
     { "artes.puncta.initium", CONSTITUTIO_NUMERUS,
-      offsetof(ArtesMores, initium), "0", "28", "1",
+      offsetof(ArtesMores, initium), "0", "84", "1",
       "Skill points you have from the start" },
     { "artes.puncta.gigas", CONSTITUTIO_NUMERUS,
       VICTI(ARTES_VICTUS_GIGAS), "0", "28", "1",

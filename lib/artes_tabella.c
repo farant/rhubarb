@@ -629,8 +629,8 @@ _arborem (
     {
         _capsam(p, t, artes, k);
     }
-    sprintf(textus, "%d of %d points left", artes_residua(artes,
-        artes_tabella_arbor(t)), artes_puncta(artes));
+    sprintf(textus, "%d of %d points left, shared by all trees",
+        artes_residua(artes, t->lusor), artes_puncta(artes));
     _medium(p, LATITUDO / II, XLIX - XXXVI + VI, AURUM, textus);
     /* "Split: three acorns at once": titulus et quid faciat */
     sprintf(descriptio, "%.90s", t->pagina == ARTES_PAGINA_ICTUS
@@ -661,6 +661,12 @@ _arborem (
     }
     _medium(p, LATITUDO / II, GLANS_Y + XXIII, t->recusat ? RUBER
         : PALLIDUS, quid);
+    /* arbores tunc vacuae sunt */
+    si (artes->redditae & ((i32)I << t->lusor))
+    {
+        _medium(p, LATITUDO / II, GLANS_Y + XXXIII, AURUM,
+            "Trees share points now, so all yours came back");
+    }
     si (artes->nodi[artes_tabella_arbor(t)] == ZEPHYRUM)
     {
         redde;
@@ -672,7 +678,7 @@ _arborem (
             / (ARTES_REDDENDI_MORA + I), X, LIGNUM);
     }
     _medium(p, LATITUDO / II, GLANS_Y + XXXIII, t->reddenda ? ALBUS
-        : PALLIDUS, "Hold F or Y: give them all back");
+        : PALLIDUS, "Hold F or Y: give back all on this page");
 }
 
 /* arbor servata: 0 glandis, I arcus, II ictuum */
@@ -701,11 +707,8 @@ _nimis_cara (
     constans ArtesServata* s,
            constans Artes* artes)
 {
-    s32 puncta = artes_puncta(artes);
-
-    redde artes_sumptus(s->nodi) > puncta
-        || artes_sumptus(s->arci) > puncta
-        || artes_sumptus(s->ictus) > puncta;
+    redde artes_sumptus(s->nodi) + artes_sumptus(s->arci)
+        + artes_sumptus(s->ictus) > artes_puncta(artes);
 }
 
 interior vacuum

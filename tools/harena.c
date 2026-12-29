@@ -791,6 +791,10 @@ _artes_aperire (
             cursus->artes_manent = FALSUM;
         }
     }
+    si (artes_conciliare(&cursus->artes))
+    {
+        _artes_servare(cursus);
+    }
     si (o->artes || o->cum_arcu || o->ictus)
     {
         cursus->artes_manent   = FALSUM;
