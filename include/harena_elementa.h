@@ -1,8 +1,8 @@
-/* harena_elementa.h - ELEMENTA in hypogeo: leges pugna_elementa, fontes
+/* harena_elementa.h - ELEMENTA in hypogeo: leges elementorum, fontes
  * loci (dolia frigida, glandes iactae)
  *
- * DOLIA FRIGIDA. Cum elementa.dolia accensum est, dolium quodque frigus
- * fundit: ipsa explosio leviter ferit (damnum ex elementa.dolii_damnum),
+ * DOLIA FRIGIDA. Cum elementa.dolia accensum est, dolium omne frigus
+ * fundit: ipsa explosio leviter ferit (ex elementa.dolii_damnum),
  * qui tanguntur onus frigoris accipiunt, in solo glacies manet. Codex
  * doliorum nihil scit: eventus PUGNA_EVENTUS_EXPLODIT legitur.
  *
@@ -12,7 +12,7 @@
  * (IACTUS_FULMEN_*).
  *
  * Alii fontes (bestiolae, gigas, cubicula) statum 'leges' per
- * pugna_elementa_tangere et pugna_elementa_maculam_ponere adhibent, ante
+ * pugna_elementa_tangere et pugna_elementa_maculam_ponere vocant, ante
  * harena_elementa_gradi.
  */
 #ifndef HARENA_ELEMENTA_H

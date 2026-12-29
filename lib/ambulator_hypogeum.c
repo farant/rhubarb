@@ -4,6 +4,8 @@
 #include "delineare_mandata.h"
 #include "gigas_mores.h"
 #include "harena_apparatus.h"
+#include "harena_arbor.h"
+#include "harena_artes.h"
 #include "harena_elementa.h"
 #include "harena_fenestra.h"
 #include "harena_iactus.h"
@@ -54,7 +56,10 @@ structura AmbulatorHypogeum {
                  b32  bulla_infera;   /* A in notitia ultima */
                  b32  bulla_exitus;   /* A tenta exitum petivit: donec
                                        * solvitur non salit */
-                 b32  servatum;       /* peculium prioris descensus */
+        Possessiones* possessiones;   /* vocantis */
+         HarenaArbor  arbor;
+         HarenaArtes  liber;
+                 b32  artes_mutatae;
 };
 
 AmbulatorHypogeum*
@@ -72,14 +77,14 @@ ambulator_hypogeum_creare (
         redde NIHIL;
     }
     memset(h, ZEPHYRUM, magnitudo(*h));
-    h->piscina    = piscina;
-    h->sp         = sp;
-    h->mores      = pugna_mores_ordinarii();
-    h->visus      = harena_mores_ordinarii();
-    h->incolarum  = hypogeum_mores_ordinarii();
-    h->gigantis   = gigas_mores_ordinarii();
-    h->truces     = trux_mores_ordinarii();
-    h->mercium    = harena_merces_mores_ordinarii();
+    h->piscina      = piscina;
+    h->sp           = sp;
+    h->mores        = pugna_mores_ordinarii();
+    h->visus        = harena_mores_ordinarii();
+    h->incolarum    = hypogeum_mores_ordinarii();
+    h->gigantis     = gigas_mores_ordinarii();
+    h->truces       = trux_mores_ordinarii();
+    h->mercium      = harena_merces_mores_ordinarii();
     h->iactuum      = harena_iactus_mores_ordinarii();
     h->elementorum  = harena_elementa_mores_ordinarii();
     h->scriptura  = tabula_pixelorum_creare_nuda(piscina,
@@ -145,29 +150,28 @@ b32
 ambulator_hypogeum_intrare (
     AmbulatorHypogeum* h,
                   i64  semen,
-                  i32  persona)
+                  i32  persona,
+         Possessiones* possessiones)
 {
-    HarenaDescensusMores mores     = _mores(h);
-            HarenaMerces peculium  = h->descensus.merces;
+    HarenaDescensusMores mores = _mores(h);
 
     si (!harena_descensus_incipere(&h->descensus, &h->pugna, &mores,
         semen, I))
     {
         redde FALSUM;
     }
-    si (h->servatum)
-    {
-        h->descensus.merces.peculium = peculium.peculium;
-    }
-    h->servatum           = VERUM;
+    h->possessiones               = possessiones;
+    h->descensus.merces.peculium  = possessiones->peculium;
+    harena_artes_incipere(&h->liber);
+    h->arbor.patet                = FALSUM;
     h->persona[ZEPHYRUM]  = persona < PERSONAE_LUDI ? persona
         : ZEPHYRUM;
-    h->persona[I]  = h->persona[ZEPHYRUM];
-    h->pausa       = FALSUM;
+    h->persona[I]      = h->persona[ZEPHYRUM];
+    h->pausa           = FALSUM;
     h->exitus_petitur  = FALSUM;
     h->bulla_infera    = VERUM;      /* foris fortasse tenta */
     h->bulla_exitus    = FALSUM;
-    h->recessus    = 0.0f;
+    h->recessus        = 0.0f;
     ligamina_liberare(&h->ligamina);
     gradus_aequi_initiare(&h->aequi, GRADUS_PER_SECUNDAM,
         GRADUS_PER_QUADRUM);
@@ -186,7 +190,7 @@ ambulator_hypogeum_clavis (
     si (e->genus == EVENTUS_CLAVIS_DEPRESSUS)
     {
         h->per_moderamen = FALSUM;
-        si (   !h->pausa && h->descensus.ad_exitum
+        si (   !h->pausa && !h->arbor.patet && h->descensus.ad_exitum
             && (e->datum.clavis.runa == 'e'
             || e->datum.clavis.runa == 'E'))
         {
@@ -201,8 +205,8 @@ ambulator_hypogeum_notitia (
              AmbulatorHypogeum* h,
      constans ModeramenNotitia* notitia)
 {
-    ModeramenNotitia n      = *notitia;
-                 i32 signum = (i32)I << MODERAMEN_BULLA_INFERA;
+    ModeramenNotitia n       = *notitia;
+                 i32 signum  = (i32)I << MODERAMEN_BULLA_INFERA;
 
     si (n.genus == MODERAMEN_NOTITIA_MUTATA)
     {
@@ -212,14 +216,14 @@ ambulator_hypogeum_notitia (
             || n.lectio.bullae != ZEPHYRUM
             || abs(n.lectio.sinister_x) > BACULUS_MOTUS
             || abs(n.lectio.sinister_y) > BACULUS_MOTUS;
-        si (tenta && !h->bulla_infera && !h->pausa
-            && h->descensus.ad_exitum)
+        si (   tenta && !h->bulla_infera && !h->pausa
+            && !h->arbor.patet && h->descensus.ad_exitum)
         {
             h->exitus_petitur  = VERUM;
             h->bulla_exitus    = VERUM;
         }
-        h->bulla_infera  = tenta;
-        h->bulla_exitus  = h->bulla_exitus && tenta;
+        h->bulla_infera = tenta;
+        h->bulla_exitus = h->bulla_exitus && tenta;
         si (h->bulla_exitus)
         {
             n.lectio.bullae ^= signum;
@@ -257,8 +261,8 @@ _voluntas (
         HARENA_ACTIO_SURSUM, ligamina_baculus(l).sursum);
     si (harena_descensus_extra_hypogeum(&h->descensus))
     {
-        v.x  = dextrorsum;
-        v.z  = -sursum;
+        v.x = dextrorsum;
+        v.z = -sursum;
     }
     alioquin
     {
@@ -318,7 +322,7 @@ _gradi (
         = h->visus.portata[h->persona[ZEPHYRUM]];
     d->exitus_petitur  = h->exitus_petitur;
     h->exitus_petitur  = FALSUM;
-    h->prior  = h->pugna;
+    h->prior           = h->pugna;
     eventus   = harena_descensus_gradi(d, &h->pugna, &mores, voluntates,
         a_latere ? harena_saltus_dimidium(d->saltus, ratio) : 0.0f);
     si (   eventus == HARENA_DESCENSUS_FORAS
@@ -329,6 +333,8 @@ _gradi (
     si (!a_latere && !harena_descensus_extra_hypogeum(d))
     {
         harena_recessum_curare(&h->recessus, &h->pugna);
+        harena_artes_gradi(&h->liber, &h->possessiones->artes,
+            &d->iactus.missilia, &d->elementa.leges);
     }
     si (   eventus == HARENA_DESCENSUS_LOCUS_NOVUS
         && !_picturam_novam(h))
@@ -356,6 +362,16 @@ _gradi (
 }
 
 b32
+ambulator_hypogeum_artes_mutatae (
+    AmbulatorHypogeum* h)
+{
+    b32 mutatae = h->artes_mutatae && !h->arbor.patet;
+
+    h->artes_mutatae = h->artes_mutatae && !mutatae;
+    redde mutatae;
+}
+
+b32
 ambulator_hypogeum_agere (
     AmbulatorHypogeum* h,
                   s64  ms,
@@ -364,8 +380,28 @@ ambulator_hypogeum_agere (
 {
     f32 ratio  = (f32)latitudo / (f32)(altitudo > ZEPHYRUM ? altitudo
         : I);
-    i32 gradus = gradus_aequi_quot(&h->aequi, ms);
+    i32 gradus  = gradus_aequi_quot(&h->aequi, ms);
+    b32 intus   = VERUM;
 
+    si (h->arbor.patet)
+    {
+        /* gradus tempus repetitionis numerant */
+        per (; gradus > ZEPHYRUM && h->arbor.patet; gradus--)
+        {
+            h->artes_mutatae = harena_arborem_curare(&h->arbor,
+                &h->ligamina, &h->possessiones->artes)
+                || h->artes_mutatae;
+        }
+        redde VERUM;
+    }
+    si (   ligamina_ictum(&h->ligamina, HARENA_ACTIO_ARBOR)
+        || (h->pausa
+        && ligamina_ictum(&h->ligamina, HARENA_ACTIO_ICTUS)))
+    {
+        harena_arborem_aperire(&h->arbor, ZEPHYRUM);
+        h->pausa = FALSUM;
+        redde VERUM;
+    }
     si (ligamina_ictum(&h->ligamina, HARENA_ACTIO_PAUSA))
     {
         h->pausa = !h->pausa;
@@ -382,14 +418,14 @@ ambulator_hypogeum_agere (
     }
     (vacuum)ligamina_ictum(&h->ligamina, HARENA_ACTIO_EXI);
     (vacuum)ligamina_ictum(&h->ligamina, HARENA_ACTIO_TABELLA);
-    per (; gradus > ZEPHYRUM; gradus--)
+    h->descensus.iactus.modi[ZEPHYRUM] =
+        h->possessiones->artes.nodi[ZEPHYRUM];
+    per (; gradus > ZEPHYRUM && intus; gradus--)
     {
-        si (!_gradi(h, ratio))
-        {
-            redde FALSUM;
-        }
+        intus = _gradi(h, ratio);
     }
-    redde VERUM;
+    h->possessiones->peculium = h->descensus.merces.peculium;
+    redde intus;
 }
 
 interior vacuum
@@ -402,6 +438,11 @@ _scribere (
                          i32  albus  = RGB(CCL, CCL, CCXL);
                          i32  aurum  = RGB(CCLV, CCXX, CXX);
 
+    si (h->arbor.patet)
+    {
+        harena_arborem_pingere(&h->arbor, &h->possessiones->artes, s);
+        redde;
+    }
     harena_scriptura_tenebrae(s, d->in_voragine
         ? harena_scripturae_vis_voraginis(d->vorago, d->adventus)
         : d->in_carro
@@ -437,6 +478,8 @@ _scribere (
             "P goes on   Q climbs back out of the cave");
         harena_scriptura_linea(s, LXXXVI, VERUM, albus,
             "Gamepad: Start goes on, View climbs out");
+        harena_scriptura_linea(s, CI, VERUM, aurum,
+            "Skill tree: strike now, or T any time");
     }
     alioquin si (d->ad_exitum)
     {
@@ -454,7 +497,11 @@ _scribere (
         harena_scriptura_linea(s, CL, VERUM, albus,
             "WASD move  J strike  Space jump  K dash");
         harena_scriptura_linea(s, CLXI, VERUM, albus,
-            "L throws an acorn, P pauses or leaves");
+            "L throws an acorn, T skills, P pauses or leaves");
+    }
+    si (!h->pausa)
+    {
+        harena_arbor_nuntiare(&h->liber, s);
     }
 }
 
@@ -466,7 +513,8 @@ ambulator_hypogeum_pingere (
 {
        HarenaMores visus = _visus(h);
     PiscinaNotatio nota;
-               f32 pars  = h->pausa ? 1.0f : gradus_aequi_pars(
+               f32 pars  = h->pausa || h->arbor.patet ? 1.0f
+                   : gradus_aequi_pars(
                    &h->aequi);
                i32 latitudo;
                i32 altitudo;

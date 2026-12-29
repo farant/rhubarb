@@ -18,3 +18,14 @@
 - The notebook (`harena_artes`) only reads events. It changes nothing in the
   fight, so recordings replay the same whatever has been found.
 - In recordings the skills are commands: `artes PLAYER NODES`.
+
+## 2026-12-29 - the tree in the walker's caves
+
+- `harena_arbor` now holds the keys, the stick with its repeat and the
+  notebook message; `tools/harena.c` and `lib/ambulator_hypogeum.c` share it.
+- The walker keeps `Artes` in `Possessiones`. It saves when the tree closes
+  after a change, on a new floor and on the way out. A notebook find alone
+  waits for the next of these, so no file is written in the middle of a fight.
+- `bin/harena` still has its own file, `build/harena/artes.txt`.
+- New port command `clavis N` presses a key in a running walker (116 = t),
+  so a hidden run can be driven through the tree.

@@ -194,6 +194,10 @@
  *                legere et activare; saepius dari potest (ad VIII).
  *                Exemplum: additamenta/procella.stml. Plagula mala:
  *                causae nominantur, exitus I
+ * -possessiones VIA  quidquid lusor habet (glandes, res emptae,
+ *                asseclae) in VIA servatur. Ordinarie
+ *                build/ambulator/possessiones.volumen, sed nusquam cum
+ *                -editiones 0, -passus aut -fumus
  * -editiones N   EDITIONES HOMINIS in tabula communi: I ex
  *                build/ambulator/editiones.volumen leguntur et ibi
  *                servantur; 0 nullae. Ordinarie I, sed 0 cum -passus
@@ -412,7 +416,7 @@
 #define GIGANTIS_LOCATAE     720
 #define LOCATAE_MAXIMAE      (III * TERRENUM_TESSERAE_MAXIMAE + XXXII \
                               + PULVIS_MAXIMUS + CADENTIA_MAXIMA \
-                              + UNDA_GLEBAE_MAXIMAE \
+                              + UNDA_PICTURAE_LOCATAE \
                               + CASTELLA_SITUS_LOCI \
                               + SAXA_LOCATA_MAXIMA \
                               + AMBULATOR_PUGNAE_LOCATAE \
@@ -438,6 +442,7 @@
 /* tabula communis: acta editionum, additamenta lineae mandati */
 #define EDITIONUM_DIRECTORIUM   "build/ambulator"
 #define EDITIONUM_VIA           "build/ambulator/editiones.volumen"
+#define POSSESSIONUM_VIA        "build/ambulator/possessiones.volumen"
 #define ADDITAMENTA_MAXIMA      VIII
 /* -inclinatio non data */
 #define INCLINATIO_NULLA        (-C)
@@ -579,6 +584,8 @@ nomen structura {
     /* tabula communis (ambulator_constitutio.h) */
     constans character* additamenta[ADDITAMENTA_MAXIMA];
                    i32  additamentorum;
+    constans character* possessiones;  /* -possessiones; NIHIL: ut
+                                        * editiones */
                    s64  editiones;  /* -editiones; -I ordinarie */
 } Optiones;
 
@@ -784,6 +791,10 @@ nomen structura {
           constans Statua* alienorum_gressus[ANTRA_VICINA
                                        + CASTRA_VICINA];
         AmbulatorHypogeum* hypogeum;
+             Possessiones  possessiones;
+        HarenaMercesMores  mercium;       /* quid res emptae valeant */
+     PossessionesServatae* servatae;      /* NIHIL: non servantur */
+                      s32  servata_profunditas;
                       i32  antrorum_modus;
                       b32  in_hypogeo;
                       b32  intrandum;         /* velum clauditur */
@@ -818,6 +829,7 @@ usum_imprimere (vacuum)
         "                 [-rogationes 0|1|2] [-gyrus G]"
         " [-inclinatio I] [-minuta M]\n"
         "                 [-additamentum VIA]... [-editiones 0|1]\n"
+        "                 [-possessiones VIA]\n"
         "                 [-occulta LxA] [-defectus VIA|-]\n"
         "       ambulator -rogare VERBUM  (locus, status, castella,"
         " mandatum,\n"
@@ -2409,6 +2421,24 @@ _lineam_gigantis_curare (
     redde VERUM;
 }
 
+/* res emptae in corpus personae: eaedem ac in hypogeo */
+interior vacuum
+_auctus_ferre (
+    Cursus* cursus)
+{
+    PugnaAthleta a;
+    MundusAuctus m;
+
+    memset(&a, ZEPHYRUM, magnitudo(a));
+    peculium_augere(&cursus->possessiones.peculium,
+        &cursus->mercium.peculium, &a);
+    m.cursus        = a.cursus_auctus;
+    m.saltus        = a.saltus_auctus;
+    m.saltus_aeris  = a.saltus_additi;
+    m.ictus         = a.fugae_additae;
+    mundus_corpus_augere(&cursus->ambulator.latus.lusor.corpus, &m);
+}
+
 /* ante mundum (_personam_promovere). Redde: pingendum */
 interior b32
 _pugnam_curare (
@@ -2426,6 +2456,8 @@ _pugnam_curare (
     {
         redde FALSUM;
     }
+    peculium_augere(&cursus->possessiones.peculium,
+        &cursus->mercium.peculium, a);
     a->portata   = cursus->personae_portata;
     q.mores      = &cursus->constitutio.pugna;
     q.solum      = terrenum_tesserae_solum(cursus->terra.tesserae);
@@ -2472,9 +2504,11 @@ _personam_undae_inclinare (
     constans StatuaLocata* origo,
              StatuaLocata* locata)
 {
-    si (origo->statua == cursus->ambulator.latus.persona)
+    si (   cursus->unda.positura
+        && origo->statua == cursus->ambulator.latus.persona)
     {
-        unda_picturam_corpori(&cursus->unda.lusor, locata);
+        unda_posituram_locare(cursus->unda.positura,
+            &cursus->unda.lusor, locata);
     }
 }
 
@@ -2682,6 +2716,8 @@ _constitutionem_curare (
     Cursus* cursus)
 {
     (vacuum)ambulator_constitutionem_applicare(&cursus->constitutio);
+    castra_mores_ponere(&cursus->castra.index,
+        &cursus->constitutio.castra);
     cursus->ambulator.latus.lusor.mores  = cursus->constitutio.lusor;
     /* gigas vigilans: oculus leniter recedit */
     cursus->ambulator.latus.lusor.mores.oculi_distantia *= 1.0f
@@ -2797,6 +2833,8 @@ _undam_curare (
     q.pugna         = cursus->pugna_valet ? &cursus->pugna : NIHIL;
     q.nivalis       = _nix_adest(cursus);
     q.secundae      = (f32)ms / 1000.0f;
+    ambulator_undam_personae(&cursus->unda, m->persona,
+        m->tituli_personae, m->generatio_statuarum);
     si (!ambulator_undam_curare(&cursus->unda, &m->lusor, &q))
     {
         redde FALSUM;
@@ -3637,6 +3675,8 @@ _castra_parare (
 
     (vacuum)ambulator_castra_incipere(&cursus->castra, cursus->piscina,
         (i64)optiones->terrenum, mercator.statua);
+    castra_mores_ponere(&cursus->castra.index,
+        &cursus->constitutio.castra);
     /* tentoria ante tesseras primas adsint (gressus) */
     ambulator_castra_omnia(&cursus->castra, &cursus->regio_limacum,
         (f32)optiones->initium_x, (f32)optiones->initium_z);
@@ -3910,6 +3950,14 @@ _clavem_premere (
         e.datum.clavis.codex = (EventusCodex)(
             (s32)EVENTUS_CODEX_LITTERAE + (s32)(clavis - 'a'));
     }
+    si (cursus->in_hypogeo)
+    {
+        /* pressa et statim soluta */
+        ambulator_hypogeum_clavis(cursus->hypogeum, &e);
+        e.genus = EVENTUS_CLAVIS_LIBERATUS;
+        ambulator_hypogeum_clavis(cursus->hypogeum, &e);
+        redde;
+    }
     si (!ambulator_eventum_accipere(&cursus->ambulator, &e))
     {
         ludus_fenestra_tractare(cursus->ludus, &e, _nunc(cursus));
@@ -3995,6 +4043,12 @@ _iussum_perficere (
             ? '[' : ']');
         ambulator_pingendum_ponere(&cursus->ambulator);
         strcpy(r, "persona mutatur\n");
+        frange;
+    casus AMBULATOR_IUSSUM_CLAVIS:
+        _clavem_premere(cursus, (character)(s32)
+            iussum->numeri[ZEPHYRUM]);
+        ambulator_pingendum_ponere(&cursus->ambulator);
+        strcpy(r, "clavis pressa\n");
         frange;
     ordinarius:
         strcpy(r, "error: iussum ignotum\n");
@@ -4271,7 +4325,8 @@ _rogationes_aperire (
         / magnitudo(VERBA_ROGATIONUM[ZEPHYRUM]));
     forma.iussum    = _iussum_respondere;
     forma.iussa     = "iussa (cum -rogationes 2): i X Z, specta G [I],"
-        " hora H, tempus-anni N, aura N [1], nubes N, persona G";
+        " hora H, tempus-anni N, aura N [1], nubes N, persona G,"
+        " clavis N";
     forma.tabula  = cursus->constitutio.tabula;
     forma.datum   = cursus;
     tenens        = rogationes_aperire(&cursus->rogationes, &forma,
@@ -5696,6 +5751,18 @@ _ante_os_ponere (
     }
 }
 
+/* quod lusor habet in plagulam, si quid mutatum est */
+interior vacuum
+_possessiones_condere (
+    Cursus* cursus)
+{
+    si (!possessiones_servare(cursus->servatae, &cursus->possessiones,
+        (s64)hora_hybrida_physica()))
+    {
+        _notare(cursus, "possessiones scribi non potuerunt");
+    }
+}
+
 interior vacuum
 _hypogeum_intrare (
     Cursus* cursus)
@@ -5714,7 +5781,7 @@ _hypogeum_intrare (
     si (   !cursus->hypogeum
         || !ambulator_hypogeum_intrare(cursus->hypogeum,
                cursus->intrandi_os.semen,
-               _index_personae(cursus)))
+               _index_personae(cursus), &cursus->possessiones))
     {
         _notare(cursus, "hypogeum parari non potest");
         redde;
@@ -5742,6 +5809,18 @@ _hypogeum_agere (
     pictrix_magnitudo(cursus->pro.pictrix, &latitudo, &altitudo);
     intus = ambulator_hypogeum_agere(cursus->hypogeum, ms, latitudo,
         altitudo);
+    si (harena_descensus_profunditas(ambulator_hypogeum_descensus(
+        cursus->hypogeum)) != cursus->servata_profunditas)
+    {
+        /* solum novum: quadrum hoc iam longum est */
+        cursus->servata_profunditas = harena_descensus_profunditas(
+            ambulator_hypogeum_descensus(cursus->hypogeum));
+        _possessiones_condere(cursus);
+    }
+    si (ambulator_hypogeum_artes_mutatae(cursus->hypogeum))
+    {
+        _possessiones_condere(cursus);
+    }
     si (   cursus->antrorum_modus == III
         && ambulator_hypogeum_pugna(cursus->hypogeum)->passus > CXX)
     {
@@ -5752,6 +5831,7 @@ _hypogeum_agere (
         redde;
     }
     cursus->in_hypogeo   = FALSUM;
+    _possessiones_condere(cursus);
     _ante_os_ponere(cursus);
     cursus->velum        = 1.0f;
     cursus->veli_status  = VELUM_APERITUR;
@@ -6258,6 +6338,7 @@ _gradum_facere (
     _saltum_curare(cursus);
     eventa = structum || eventa;
     eventa = ambulator_officina_curare(&cursus->officina) || eventa;
+    _auctus_ferre(cursus);
     eventa = _castra_curare(cursus, ms) || eventa;
     eventa = _pugnam_curare(cursus, ms) || eventa;
     eventa = _undam_curare(cursus, ms) || eventa;
@@ -6829,6 +6910,11 @@ _optiones_legere (
                     valor;
             }
         }
+        alioquin si (strcmp(argv[k], "-possessiones") == ZEPHYRUM)
+        {
+            optiones->possessiones  = valor;
+            bene                    = valor != NIHIL;
+        }
         alioquin si (strcmp(argv[k], "-editiones") == ZEPHYRUM)
         {
             bene = _numerum_legere(valor, ZEPHYRUM, I,
@@ -7248,6 +7334,36 @@ _currere (
     redde bene;
 }
 
+/* plagula tenta aut laesa manet ut est: hoc cursu nihil servatur */
+interior vacuum
+_possessiones_parare (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    constans character* via = optiones->possessiones;
+    LudusServatusStatus status;
+
+    cursus->mercium = harena_merces_mores_ordinarii();
+    possessiones_incipere(&cursus->possessiones);
+    si (   !via && cursus->constitutio.volumen
+        && optiones->fumus == ZEPHYRUM)
+    {
+        via = POSSESSIONUM_VIA;
+    }
+    si (!via)
+    {
+        redde;
+    }
+    cursus->servatae = possessiones_aperire(via, cursus->piscina,
+        &cursus->possessiones, &status);
+    si (!cursus->servatae)
+    {
+        fprintf(stderr, "ambulator: %s: %s; hoc cursu nihil servatur\n",
+            via, status == LUDUS_SERVATUS_OCCUPATUS
+            ? "alius ambulator tenet" : "legi non potest");
+    }
+}
+
 /* tabula communis cum additamentis et editionibus. Vitia nominantur;
  * FALSUM si modulus aut additamentum recusatur */
 interior b32
@@ -7366,8 +7482,14 @@ principale (
     cursus->captura.directorium  = optiones.acta;
     cursus->captura.titulus      = "ambulator.png";
 
-    bene = _constitutionem_parare(cursus, &optiones)
-        && _currere(cursus, &optiones);
+    bene = _constitutionem_parare(cursus, &optiones);
+    si (bene)
+    {
+        _possessiones_parare(cursus, &optiones);
+        bene = _currere(cursus, &optiones);
+        _possessiones_condere(cursus);
+        possessiones_claudere(cursus->servatae);
+    }
     ambulator_constitutionem_destruere(&cursus->constitutio);
     piscina_destruere(piscina);
     redde bene ? ZEPHYRUM : I;

@@ -20,6 +20,29 @@ _scansionem_purgare (
     c->emersio_restat     = 0.0f;
 }
 
+i32
+mundus_ictuum_summa (
+    constans MundusCorpus* c)
+{
+    redde MUNDUS_ICTUS_COPIA + c->auctus.ictus;
+}
+
+vacuum
+mundus_corpus_augere (
+             MundusCorpus* c,
+    constans MundusAuctus* auctus)
+{
+    si (auctus->ictus > c->auctus.ictus)
+    {
+        c->ictus_copia += (f32)(auctus->ictus - c->auctus.ictus);
+    }
+    c->auctus = *auctus;
+    si (c->ictus_copia > (f32)mundus_ictuum_summa(c))
+    {
+        c->ictus_copia = (f32)mundus_ictuum_summa(c);
+    }
+}
+
 b32
 mundus_corpus_ponere (
 
@@ -43,7 +66,7 @@ mundus_corpus_ponere (
     c->celeritas         = 0.0f;
     c->salire_vult       = FALSUM;
     c->icere_vult        = FALSUM;
-    c->ictus_copia       = (f32)MUNDUS_ICTUS_COPIA;
+    c->ictus_copia       = (f32)mundus_ictuum_summa(c);
     c->ictus_restat      = 0.0f;
     c->ictus_quies       = 0.0f;
     c->in_aere           = FALSUM;
@@ -336,6 +359,8 @@ _saltum_incipere (
     MundusCorpus* c,
              b32  natat)
 {
+    f32 celeritas = MUNDUS_SALTUS_CELERITAS;
+
     si (!c->salire_vult)
     {
         redde;
@@ -343,14 +368,20 @@ _saltum_incipere (
     c->salire_vult = FALSUM;
     si (c->in_aere)
     {
-        si (c->saltus_aeris >= MUNDUS_SALTUS_AERIS)
+        si (c->saltus_aeris >= (s32)(MUNDUS_SALTUS_AERIS
+            + c->auctus.saltus_aeris))
         {
             redde;
         }
         c->saltus_aeris++;
     }
+    si (c->auctus.saltus > 0.0f)
+    {
+        /* altitudo quadratum celeritatis sequitur */
+        celeritas *= (f32)sqrt((f64)(1.0f + c->auctus.saltus));
+    }
     c->celeritas_y       = natat && !c->in_aere
-        ? MUNDUS_SALTUS_AQUAE : MUNDUS_SALTUS_CELERITAS;
+        ? MUNDUS_SALTUS_AQUAE : celeritas;
     c->in_aere           = VERUM;
     c->descensus_restat  = 0.0f;
 }
@@ -411,6 +442,13 @@ _directio_faciei (
     }
 }
 
+interior f32
+_celeritas_cursus (
+    constans MundusCorpus* c)
+{
+    redde MUNDUS_CELERITAS_CURSUS * (1.0f + c->auctus.cursus);
+}
+
 /* ictus: copia reficitur; petitio ictum incipit si ictus integer
  * paratus est; ictus currens corpus secundum faciem fert, sine
  * gravitate. Redde: secundae gradus quas ictus consumpsit */
@@ -433,7 +471,7 @@ _ictum_gradi (
     {
         c->ictus_quies += dt;
     }
-    alioquin si (c->ictus_copia < (f32)MUNDUS_ICTUS_COPIA)
+    alioquin si (c->ictus_copia < (f32)mundus_ictuum_summa(c))
     {
         /* otium: refectio celerior */
         c->ictus_copia += dt / (c->ictus_quies < MUNDUS_ICTUS_OTIUM
@@ -442,9 +480,9 @@ _ictum_gradi (
         {
             c->ictus_quies += dt;
         }
-        si (c->ictus_copia > (f32)MUNDUS_ICTUS_COPIA)
+        si (c->ictus_copia > (f32)mundus_ictuum_summa(c))
         {
-            c->ictus_copia = (f32)MUNDUS_ICTUS_COPIA;
+            c->ictus_copia = (f32)mundus_ictuum_summa(c);
         }
     }
     si (c->icere_vult)
@@ -505,7 +543,7 @@ _ictum_gradi (
         || !(c->ictus_restat > TEMPUS_MINIMUM))
     {
         c->ictus_restat  = 0.0f;
-        c->celeritas     = c->currere_vult ? MUNDUS_CELERITAS_CURSUS
+        c->celeritas     = c->currere_vult ? _celeritas_cursus(c)
             : MUNDUS_CELERITAS;
     }
     redde tempus;
@@ -937,10 +975,11 @@ _corpus_gradi (
                 {
                     c->celeritas = MUNDUS_CELERITAS;
                 }
-                c->celeritas += MUNDUS_CURSUS_ACCELERATIO * dt;
-                si (c->celeritas > MUNDUS_CELERITAS_CURSUS)
+                c->celeritas += MUNDUS_CURSUS_ACCELERATIO
+                    * (1.0f + c->auctus.cursus) * dt;
+                si (c->celeritas > _celeritas_cursus(c))
                 {
-                    c->celeritas = MUNDUS_CELERITAS_CURSUS;
+                    c->celeritas = _celeritas_cursus(c);
                 }
                 si (   aqua == I
                     && c->celeritas > MUNDUS_CELERITAS_CURSUS_VADI)
@@ -950,7 +989,8 @@ _corpus_gradi (
             }
             alioquin
             {
-                c->celeritas -= MUNDUS_CURSUS_RETARDATIO * dt;
+                c->celeritas -= MUNDUS_CURSUS_RETARDATIO
+                    * (1.0f + c->auctus.cursus) * dt;
                 si (c->celeritas < MUNDUS_CELERITAS)
                 {
                     c->celeritas = MUNDUS_CELERITAS;

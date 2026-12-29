@@ -497,6 +497,7 @@ personam_curare (
         m->persona                    = NIHIL;
         m->momenta_personae           = NIHIL;
         m->momentorum_personae        = ZEPHYRUM;
+        m->tituli_personae            = NIHIL;
         m->sigillum_personae.mensura  = ZEPHYRUM;
         m->causa_personae.mensura     = ZEPHYRUM;
         memset(&m->lusor.forma, ZEPHYRUM, magnitudo(m->lusor.forma));
@@ -513,6 +514,7 @@ personam_curare (
     m->persona              = NIHIL;
     m->momenta_personae     = NIHIL;
     m->momentorum_personae  = ZEPHYRUM;
+    m->tituli_personae      = NIHIL;
     m->sigillum_personae    = chorda_transcribere(x->sigillum_hex,
         m->piscina_personae);
     m->causa_personae.mensura = ZEPHYRUM;
@@ -544,6 +546,7 @@ personam_curare (
     m->persona = f.statua;
     m->momenta_personae = f.momenta;
     m->momentorum_personae = f.momentorum;
+    m->tituli_personae = f.tituli;
     m->lusor.forma = mundus_forma(m->persona, m->piscina_personae);
     /* persona nova a passu primo incipit */
     m->lusor.corpus.tempus_motus = 0.0f;
@@ -2055,9 +2058,10 @@ ictus_signa_pingere (
     constans MundusLatusMontatio* m,
                            Fines  pictura)
 {
+    s32 numerus = (s32)mundus_ictuum_summa(&m->lusor.corpus);
     s32 k;
 
-    per (k = ZEPHYRUM; k < MUNDUS_ICTUS_COPIA; k++)
+    per (k = ZEPHYRUM; k < numerus; k++)
     {
         s32 x     = pictura.x + ICTUS_SIGNI_MARGO
             + k * (III * ICTUS_SIGNI_UNITAS + ICTUS_SIGNI_SPATIUM);
@@ -2245,8 +2249,9 @@ refectionem_pingere (
     s32 x     = pictura.x + ICTUS_SIGNI_MARGO;
     s32 y     = pictura.y + ICTUS_SIGNI_MARGO
         + III * ICTUS_SIGNI_UNITAS + TORMENTI_VIRGAE_SPATIUM;
-    s32 lata  = (s32)MUNDUS_ICTUS_COPIA * III * ICTUS_SIGNI_UNITAS
-        + ((s32)MUNDUS_ICTUS_COPIA - I) * ICTUS_SIGNI_SPATIUM;
+    s32 ictus = (s32)mundus_ictuum_summa(&m->lusor.corpus);
+    s32 lata  = ictus * III * ICTUS_SIGNI_UNITAS
+        + (ictus - I) * ICTUS_SIGNI_SPATIUM;
     f32 pars;
 
     si (!(m->iactor.tormentum.refectio_restat > 0.0f))

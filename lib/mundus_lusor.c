@@ -182,7 +182,8 @@ mundus_lusor_agit (
         || l->corpus.status >= MUNDUS_STATUS_NATAT
         /* ictus, et copia eius dum reficitur (signa crescunt) */
         || l->corpus.icere_vult || l->corpus.ictus_restat > 0.0f
-        || l->corpus.ictus_copia < (f32)MUNDUS_ICTUS_COPIA;
+        || l->corpus.ictus_copia
+            < (f32)mundus_ictuum_summa(&l->corpus);
 }
 
 /* versio oculi iussa: sagittae tentae, aliter manus */
