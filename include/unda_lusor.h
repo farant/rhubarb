@@ -20,6 +20,10 @@
  * proclivis celeritatem auget; in clivum proclivem descendens casus in
  * celeritatem vertitur.
  *
+ * GYRI: in aere intentum in latus personam vertit (via minus flectitur);
+ * dimissum gyrum complet. Qui gyris integris terram tangit erumpit, qui
+ * in medio gyro partem celeritatis additae perdit.
+ *
  * SAXA angusta (latitudine infra IV unitates) unda tegit usque ad
  * mores.tegit: in agro saxorum aequa manet. Rupes et colles tota
  * altitudine manent.
@@ -117,6 +121,8 @@ nomen structura {
                 f32 onus_servatum; /* in aere dimissum: terram exspectat */
                 f32 labrum;        /* secundae: crepido adhuc iuvat */
                 f32 aeris_tempus;  /* secundae ex quo volat */
+                f32 gyrus;         /* gradus personae super facies */
+                f32 gyri_vis;      /* gradus per s; signum: latus */
                 f32 festinatio;    /* 0 .. 1: quantum ultra ordinariam,
                                     * lenita */
                 f32 recessus;      /* oculi, 0 .. 1, lenitus */
@@ -129,6 +135,8 @@ nomen structura {
                 b32 emissa;        /* superficiem reliquit */
                 b32 descendit;
                 b32 erumpit;
+                i32 gyri;          /* descendit: gyri integri, munde */
+                b32 titubat;       /* descendit in medio gyro */
                 b32 labro;         /* a crepidine adiuta est */
                 b32 finita;
                 b32 desiluit;      /* finita saltu */

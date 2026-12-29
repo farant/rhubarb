@@ -78,3 +78,18 @@
   downhill slope becomes speed; never below the ordinary speed.
 - Lake cliff, seed 7: about 2 units above the edge without a charge,
   about 9 with a full one released just after the edge.
+
+## 2026-12-29 - spins in the air
+
+- Sideways intent in the air (after 0.2 s, more than about 30 degrees off
+  the course) spins the rider; the course itself then bends at 40 % so a
+  jump still goes where it was aimed. Let go and the spin completes itself.
+- `gyrus` is added to the body only (`unda_positura`), `facies` stays the
+  course: camera, slabs and physics never see the spin.
+- Landing within 60 degrees of a whole turn = clean: `gyri` counts, burst of
+  0.35 charge per turn. Otherwise `titubat`: half the extra speed is lost,
+  never the ordinary speed.
+- A spin only starts when a whole turn still fits before the ground 0.75 s
+  ahead (`_gyrus_capitur`). Without it, steering during a small hop turned
+  the rider half round and cost speed. Below that, steering bends the
+  course at full strength.

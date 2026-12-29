@@ -55,6 +55,7 @@ structura UndaPositura {
                   f32  versura;      /* -1 .. 1 lenita */
                   f32  clivus;       /* gradus */
                   f32  facies;
+                  f32  gyrus;
                   f32  tempus;
    StereometriaMatrix  delta[UNDA_POSITURAE_NODI];
    StereometriaMatrix  matrices[UNDA_POSITURAE_NODI];
@@ -403,8 +404,9 @@ unda_posituram_gradui (
     }
     si (u->vehitur)
     {
-        p->facies = u->facies;
-        p->clivus = u->inclinatio;
+        p->facies  = u->facies;
+        p->gyrus   = u->gyrus;
+        p->clivus  = u->inclinatio;
     }
     p->tempus   += secundae;
     p->pondus   = _lenire(p->pondus, u->vehitur ? 1.0f : 0.0f,
@@ -733,7 +735,8 @@ unda_posituram_locare (
             -w * gradus * VERSURAE_CLIVUS * p->versura),
         stereometria_vector(1.0f, 1.0f, 1.0f)));
     m = stereometria_multiplicare(m,
-        stereometria_rotatio_y((versio - p->facies) * gradus));
+        stereometria_rotatio_y((versio + w * p->gyrus - p->facies)
+            * gradus));
     m = stereometria_multiplicare(stereometria_translatio(pes),
         stereometria_multiplicare(m, stereometria_translatio(
             stereometria_vector(-pes.x, -pes.y, -pes.z))));
