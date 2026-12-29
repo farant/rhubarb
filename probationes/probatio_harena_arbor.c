@@ -54,7 +54,7 @@ _sectio_claves (
     (vacuum)c;
     CREDO_VERUM(harena_ligamina_initiare(&l));
     artes_incipere(&artes);
-    harena_arborem_aperire(&a, ZEPHYRUM);
+    harena_arborem_aperire(&a, &l, ZEPHYRUM);
     CREDO_VERUM(a.patet);
 
     CREDO_GRADUS("ictus nodum emit, iterum reddit");
@@ -75,11 +75,12 @@ _sectio_claves (
         CREDO_VERUM(a.tabella.nodus != nodus);
     }
 
-    CREDO_GRADUS("K paginam vertit");
-    _premere(&l, 'k');
+    CREDO_GRADUS("numerus paginam eligit, personam non mutat");
+    _premere(&l, '3');
     (vacuum)harena_arborem_curare(&a, &l, &artes);
     CREDO_AEQUALIS_I32((i32)a.tabella.pagina,
         (i32)ARTES_PAGINA_SERVATAE);
+    CREDO_FALSUM(ligamina_ictum(&l, HARENA_ACTIO_PERSONA_I + II));
 
     CREDO_GRADUS("T claudit; ictus glandis hic pressus perit");
     _premere(&l, 'l');
@@ -88,6 +89,207 @@ _sectio_claves (
     CREDO_FALSUM(a.patet);
     CREDO_FALSUM(ligamina_ictum(&l, HARENA_ACTIO_IACTUS));
     CREDO_FALSUM(ligamina_ictum(&l, HARENA_ACTIO_ARBOR));
+}
+
+interior vacuum
+_bullam (
+           Ligamina* l,
+     ModeramenBulla  bulla,
+                b32  tenta)
+{
+    ModeramenNotitia n;
+
+    memset(&n, ZEPHYRUM, magnitudo(n));
+    n.genus          = MODERAMEN_NOTITIA_MUTATA;
+    n.lectio.bullae  = tenta ? (i32)I << (i32)bulla : ZEPHYRUM;
+    ligamina_notitiam_accipere(l, &n);
+}
+
+/* umeri paginas vertunt; B claudit, neque in ludo fugit */
+interior vacuum
+_sectio_moderamen (
+    CredoContextus* c)
+{
+    HarenaArbor a;
+       Ligamina l;
+          Artes artes;
+            i32 k;
+
+    (vacuum)c;
+    CREDO_VERUM(harena_ligamina_initiare(&l));
+    artes_incipere(&artes);
+    harena_arborem_aperire(&a, &l, ZEPHYRUM);
+
+    CREDO_GRADUS("umerus dexter per omnes it, sinister redit");
+    per (k = I; k <= (i32)ARTES_PAGINAE; k++)
+    {
+        _bullam(&l, MODERAMEN_BULLA_UMERUS_DEXTER, VERUM);
+        CREDO_FALSUM(harena_arborem_curare(&a, &l, &artes));
+        _bullam(&l, MODERAMEN_BULLA_UMERUS_DEXTER, FALSUM);
+        CREDO_AEQUALIS_I32((i32)a.tabella.pagina,
+            k % (i32)ARTES_PAGINAE);
+    }
+    _bullam(&l, MODERAMEN_BULLA_UMERUS_SINISTER, VERUM);
+    CREDO_FALSUM(harena_arborem_curare(&a, &l, &artes));
+    _bullam(&l, MODERAMEN_BULLA_UMERUS_SINISTER, FALSUM);
+    CREDO_AEQUALIS_I32((i32)a.tabella.pagina, (i32)ARTES_PAGINA_LIBER);
+    CREDO_FALSUM(ligamina_ictum(&l, HARENA_ACTIO_PERSONA));
+    CREDO_FALSUM(ligamina_ictum(&l, HARENA_ACTIO_PERSONA_PRIOR));
+
+    CREDO_GRADUS("Y in servatis statim servat, paginam non vertit");
+    harena_arborem_aperire(&a, &l, ZEPHYRUM);
+    a.tabella.pagina = ARTES_PAGINA_SERVATAE;
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, VERUM);
+    CREDO_VERUM(harena_arborem_curare(&a, &l, &artes));
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, FALSUM);
+    CREDO_AEQUALIS_I32((i32)a.tabella.pagina,
+        (i32)ARTES_PAGINA_SERVATAE);
+    a.tabella.pagina = ARTES_PAGINA_ARBOR;
+
+    CREDO_GRADUS("B cum solvitur claudit; fuga nulla restat");
+    _bullam(&l, MODERAMEN_BULLA_DEXTRA, VERUM);
+    (vacuum)harena_arborem_curare(&a, &l, &artes);
+    CREDO_VERUM(a.patet);
+    _bullam(&l, MODERAMEN_BULLA_DEXTRA, FALSUM);
+    (vacuum)harena_arborem_curare(&a, &l, &artes);
+    CREDO_FALSUM(a.patet);
+    CREDO_FALSUM(ligamina_ictum(&l, HARENA_ACTIO_FUGA));
+    CREDO_FALSUM(ligamina_tenta(&l, HARENA_ACTIO_FUGA));
+}
+
+/* quod ante tabellam pressum est nec ludus legit: olim F aut Y in antro
+ * pressa artes omnes reddebat cum tabella aperiretur */
+interior vacuum
+_sectio_ictus_veteres (
+    CredoContextus* c)
+{
+    HarenaArbor a;
+       Ligamina l;
+          Artes artes;
+            i32 nodi;
+
+    (vacuum)c;
+    CREDO_VERUM(harena_ligamina_initiare(&l));
+    artes_incipere(&artes);
+    harena_arborem_aperire(&a, &l, ZEPHYRUM);
+    _premere(&l, 'j');
+    CREDO_VERUM(harena_arborem_curare(&a, &l, &artes));
+    nodi = artes.nodi[ZEPHYRUM];
+    CREDO_VERUM(nodi != ZEPHYRUM);
+
+    CREDO_GRADUS("ictus veteres artes et paginam non mutant");
+    _premere(&l, 'f');
+    _premere(&l, 'r');
+    _premere(&l, 'j');
+    _premere(&l, '2');
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, VERUM);
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, FALSUM);
+    _bullam(&l, MODERAMEN_BULLA_UMERUS_DEXTER, VERUM);
+    _bullam(&l, MODERAMEN_BULLA_UMERUS_DEXTER, FALSUM);
+    harena_arborem_aperire(&a, &l, ZEPHYRUM);
+    CREDO_FALSUM(harena_arborem_curare(&a, &l, &artes));
+    CREDO_AEQUALIS_I32(artes.nodi[ZEPHYRUM], nodi);
+    CREDO_AEQUALIS_I32((i32)a.tabella.pagina, (i32)ARTES_PAGINA_ARBOR);
+    CREDO_VERUM(a.patet);
+
+    CREDO_GRADUS("F tacta nihil reddit");
+    _premere(&l, 'f');
+    CREDO_FALSUM(harena_arborem_curare(&a, &l, &artes));
+    CREDO_AEQUALIS_I32(artes.nodi[ZEPHYRUM], nodi);
+}
+
+/* artes omnes redduntur solum si Y hic pressa et diu tenta est */
+interior vacuum
+_sectio_reddere (
+    CredoContextus* c)
+{
+    HarenaArbor a;
+       Ligamina l;
+          Artes artes;
+            i32 nodi;
+            i32 k;
+            b32 mutatae = FALSUM;
+
+    (vacuum)c;
+    CREDO_VERUM(harena_ligamina_initiare(&l));
+    artes_incipere(&artes);
+    harena_arborem_aperire(&a, &l, ZEPHYRUM);
+    _premere(&l, 'j');
+    CREDO_VERUM(harena_arborem_curare(&a, &l, &artes));
+    nodi = artes.nodi[ZEPHYRUM];
+
+    CREDO_GRADUS("ante tabellam iam tenta non valet");
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, VERUM);
+    harena_arborem_aperire(&a, &l, ZEPHYRUM);
+    per (k = ZEPHYRUM; k < II * ARTES_REDDENDI_MORA; k++)
+    {
+        mutatae = harena_arborem_curare(&a, &l, &artes) || mutatae;
+    }
+    CREDO_FALSUM(mutatae);
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, FALSUM);
+    CREDO_FALSUM(harena_arborem_curare(&a, &l, &artes));
+
+    CREDO_GRADUS("ante moram soluta nihil reddit, iterum ab initio");
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, VERUM);
+    per (k = ZEPHYRUM; k < ARTES_REDDENDI_MORA; k++)
+    {
+        mutatae = harena_arborem_curare(&a, &l, &artes) || mutatae;
+    }
+    CREDO_FALSUM(mutatae);
+    CREDO_AEQUALIS_I32(a.tabella.reddenda, ARTES_REDDENDI_MORA);
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, FALSUM);
+    CREDO_FALSUM(harena_arborem_curare(&a, &l, &artes));
+    CREDO_AEQUALIS_I32(a.tabella.reddenda, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(artes.nodi[ZEPHYRUM], nodi);
+
+    CREDO_GRADUS("tota mora tenta semel omnia reddit");
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, VERUM);
+    per (k = ZEPHYRUM; k < ARTES_REDDENDI_MORA; k++)
+    {
+        CREDO_FALSUM(harena_arborem_curare(&a, &l, &artes));
+    }
+    CREDO_VERUM(harena_arborem_curare(&a, &l, &artes));
+    CREDO_AEQUALIS_I32(artes.nodi[ZEPHYRUM], ZEPHYRUM);
+    CREDO_FALSUM(harena_arborem_curare(&a, &l, &artes));
+    CREDO_AEQUALIS_I32(a.tabella.reddenda, ZEPHYRUM);
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, FALSUM);
+
+    CREDO_GRADUS("in pagina arcus arcum solum reddit");
+    (vacuum)artes_ponere(&artes, ZEPHYRUM, nodi);
+    (vacuum)artes_ponere(&artes, ARTES_ARCUS(ZEPHYRUM), I);
+    a.tabella.pagina = ARTES_PAGINA_ARCUS;
+    _bullam(&l, MODERAMEN_BULLA_SUPERA, VERUM);
+    per (k = ZEPHYRUM; k < ARTES_REDDENDI_MORA; k++)
+    {
+        CREDO_FALSUM(harena_arborem_curare(&a, &l, &artes));
+    }
+    CREDO_VERUM(harena_arborem_curare(&a, &l, &artes));
+    CREDO_AEQUALIS_I32(artes.nodi[ARTES_ARCUS(ZEPHYRUM)], ZEPHYRUM);
+    CREDO_AEQUALIS_I32(artes.nodi[ZEPHYRUM], nodi);
+
+    CREDO_GRADUS("tabella cum arcu in manu in pagina eius aperitur");
+    artes_telum_mutare(&artes, ZEPHYRUM, FALSUM);
+    harena_arborem_teli_aperire(&a, &l, &artes, ZEPHYRUM);
+    CREDO_AEQUALIS_I32((i32)a.tabella.pagina, (i32)ARTES_PAGINA_ARCUS);
+}
+
+/* littera sex pixela lata est, tabella CCCXX: libri descriptio a
+ * CVI incipit */
+interior vacuum
+_sectio_lineae (
+    CredoContextus* c)
+{
+    i32 k;
+
+    (vacuum)c;
+    per (k = ZEPHYRUM; k < (i32)ARTES_CONCURSUUM; k++)
+    {
+        ArtesConcursus q = (ArtesConcursus)k;
+
+        CREDO_VERUM(strlen(artes_concursus_titulus(q)) < 16);
+        CREDO_VERUM(strlen(artes_concursus_descriptio(q)) <= 35);
+        CREDO_VERUM(strlen(artes_concursus_indicium(q)) <= 35);
+    }
 }
 
 /* baculus dexter pressus: idem ac T */
@@ -108,7 +310,7 @@ _sectio_bulla (
     n.lectio.bullae  = (i32)I << MODERAMEN_BULLA_BACULUS_DEXTER;
     ligamina_notitiam_accipere(&l, &n);
     CREDO_VERUM(ligamina_ictum(&l, HARENA_ACTIO_ARBOR));
-    harena_arborem_aperire(&a, ZEPHYRUM);
+    harena_arborem_aperire(&a, &l, ZEPHYRUM);
 
     CREDO_GRADUS("tenta non claudit; iterum pressa claudit");
     ligamina_notitiam_accipere(&l, &n);
@@ -194,7 +396,7 @@ _sectio_baculus (
     (vacuum)c;
     CREDO_VERUM(harena_ligamina_initiare(&l));
     artes_incipere(&artes);
-    harena_arborem_aperire(&a, ZEPHYRUM);
+    harena_arborem_aperire(&a, &l, ZEPHYRUM);
 
     CREDO_GRADUS("inclinatus semel statim movet, deinde exspectat");
     _baculum(&l, 32000);
@@ -228,6 +430,11 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "claves", _sectio_claves, NIHIL, NIHIL, NIHIL, NIHIL },
     { "baculus", _sectio_baculus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "bulla", _sectio_bulla, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "moderamen", _sectio_moderamen, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ictus veteres", _sectio_ictus_veteres, NIHIL, NIHIL, NIHIL,
+        NIHIL },
+    { "reddere", _sectio_reddere, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "lineae", _sectio_lineae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "victi", _sectio_victi, NIHIL, NIHIL, NIHIL, NIHIL },
     { "caelum", _sectio_caelum, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

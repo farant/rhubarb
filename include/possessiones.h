@@ -11,7 +11,9 @@
  * NIHIL redditur et ludus sine servando currit.
  *
  * PARS NOVA: membrum in Possessiones, valor in
- * VALORES, linea in _legere et in possessiones_servare.
+ * VALORES, linea in _legere et in possessiones_servare; deinde
+ * POSSESSIONES_GRADUS augetur. Valor qui iam est formam NON mutat: pars
+ * nova valorem suum habet, quem aedificatio vetus nescit nec tangit.
  *
  * USUS:
  *   s = possessiones_aperire(via, piscina, &p, &status);
@@ -34,6 +36,12 @@
 
 /* textus post finem zephyris impletur (possessiones_nominare):
  * structurae octetis conferuntur */
+/* additamenta quae aedificatio haec novit. Plagula gradus minoris,
+ * antequam aperiatur, iuxta se transcribitur: "VIA.ante-N"; quod si fieri
+ * non potuit, possessiones_aperire NIHIL reddit.
+ * I: arcus (possessiones.arcus); II: persona et titulus */
+#define POSSESSIONES_GRADUS  II
+
 nomen structura {
     Peculium peculium;
        Artes artes;
@@ -81,7 +89,7 @@ possessiones_aperire (
           Possessiones* p,
    LudusServatusStatus* status);
 
-/* VERUM: linea artium in plagula laesa est aut versionis novioris.
+/* VERUM: linea artium aut arcus in plagula laesa est aut versionis novioris.
  * Lusor cum arbore nova ludit; linea ipsa in plagula manet, nec artes
  * hoc cursu servantur. Exemplar plagulae iuxta iacet,
  * "VIA.artes-HEX", semel per lineam quamque; quod si fieri non potuit,

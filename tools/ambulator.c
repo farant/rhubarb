@@ -8258,17 +8258,23 @@ interior vacuum
 _electionem_iudicare (
     Optiones* optiones)
 {
-    si (   !_homo_ludit(optiones) || optiones->electio == ZEPHYRUM
-        || optiones->terrenum >= ZEPHYRUM || optiones->genitor
+    b32 dictus = optiones->terrenum >= ZEPHYRUM || optiones->genitor
         || optiones->mundus || optiones->castellum >= ZEPHYRUM
-        || optiones->via_voluminis || optiones->possessiones
-        || optiones->persona || optiones->ad_castellum
-        || optiones->sine_machina || optiones->machina_plana)
+        || optiones->via_voluminis || optiones->ad_castellum
+        || optiones->sine_machina || optiones->machina_plana;
+
+    si (optiones->electio < ZEPHYRUM)
     {
-        optiones->electio = optiones->electio > ZEPHYRUM ? I : ZEPHYRUM;
+        optiones->electio = _homo_ludit(optiones) && !dictus
+            && !optiones->possessiones && !optiones->persona
+            ? I : ZEPHYRUM;
+    }
+    /* -electio I cursus occulti eundem mundum accipit: sic via hominis
+     * sine fenestra probatur */
+    si (optiones->electio == ZEPHYRUM || dictus)
+    {
         redde;
     }
-    optiones->electio      = I;
     optiones->terrenum     = VII;
     optiones->orbis        = CCLVI;
     optiones->vestita      = VERUM;

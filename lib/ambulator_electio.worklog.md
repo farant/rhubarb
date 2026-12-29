@@ -26,3 +26,13 @@ character switching while playing.
 - Trap: `ambulator_electio_aperire` is called with paths that live in
   the menu itself. Clearing the struct first made both empty, and the
   menu silently did not open. Read first, clear afterwards.
+
+## 2026-12-29 - joined with the bow's save format
+
+- Figure and name are step II of `POSSESSIONES_GRADUS`. A file from an
+  older build is therefore copied, byte for byte, to `VIA.ante-N` before
+  this build opens it for writing; without that copy it is not opened.
+  Looking at the list (`possessiones_inspicere`) never writes and makes no
+  copy.
+- `-electio 1` without a world option now also gives a hidden run the
+  world a person gets, renderer included, so that start can be tested.

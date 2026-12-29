@@ -127,8 +127,12 @@
              descriptio="quidquid lusor in omni parte ludi secum fert, et plagula eius"/>
     <familia titulus="iactus" moduli="iactus"
              descriptio="quid iactus faciat et quomodo modi eum mutent: numeri et regulae solae"/>
-    <familia titulus="artes" utitur="iactus" moduli="artes artes_praemium artes_tabella"
-             descriptio="arbor artium glandis: puncta, series servatae, liber concursuum, tabella eius"/>
+    <familia titulus="arcus" utitur="iactus" moduli="arcus"
+             descriptio="sagitta et modi eius XXI: numeri soli, regulis iactus"/>
+    <familia titulus="telum" utitur="iactus arcus" moduli="telum"
+             descriptio="quod telum in manu est, quando mittat: copia, mora, arcus tensio"/>
+    <familia titulus="artes" utitur="iactus arcus telum" moduli="artes artes_praemium artes_tabella"
+             descriptio="arbores artium glandis et arcus: puncta, series servatae, liber concursuum, tabella eius"/>
     <familia titulus="missilia" utitur="pugna iactus" moduli="missilia"
              descriptio="res iactae in pugna: volant, feriunt, resiliunt, turres gignunt; sine pictura"/>
     <familia titulus="trames" moduli="trames"

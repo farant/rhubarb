@@ -13,6 +13,7 @@
 #define AXES_IACTUS      IV
 #define ACTIONES_IACTUS  VI
 #define ACTIONES_FAUCES  VIII
+#define ACTIONES_TELUM   X
 
 hic_manens constans character* constans TITULI[] = {
     "ictus", "saltus", "fuga", NIHIL
@@ -28,19 +29,26 @@ hic_manens constans character* constans TITULI_FAUCES[] = {
     "ictus", "saltus", "fuga", "ictus_ii", "saltus_ii", "fuga_ii",
     "iactus", "iactus_ii", "fauces", "fauces_ii", NIHIL
 };
+hic_manens constans character* constans TITULI_TELORUM[] = {
+    "ictus", "saltus", "fuga", "ictus_ii", "saltus_ii", "fuga_ii",
+    "iactus", "iactus_ii", "fauces", "fauces_ii", "telum", "telum_ii",
+    NIHIL
+};
 hic_manens constans ActaLudiForma FORMA         = { II, TITULI };
 hic_manens constans ActaLudiForma FORMA_DUORUM  = { IV, TITULI_DUORUM };
 hic_manens constans ActaLudiForma FORMA_IACTUS  = { VIII,
     TITULI_IACTUS };
 hic_manens constans ActaLudiForma FORMA_FAUCES  = { VIII,
     TITULI_FAUCES };
+hic_manens constans ActaLudiForma FORMA_TELORUM = { VIII,
+    TITULI_TELORUM };
 
 b32
 harena_acta_creare (
     ActaLudi* acta,
      Piscina* piscina)
 {
-    redde acta_ludi_creare(acta, &FORMA_FAUCES, ACTA_MAXIMA, piscina);
+    redde acta_ludi_creare(acta, &FORMA_TELORUM, ACTA_MAXIMA, piscina);
 }
 
 b32
@@ -58,6 +66,8 @@ harena_acta_legere (
         || (acta_ludi_creare(acta, &FORMA_IACTUS, ACTA_MAXIMA, piscina)
             && acta_ludi_legere(acta, textus, &linea))
         || (acta_ludi_creare(acta, &FORMA_FAUCES, ACTA_MAXIMA, piscina)
+            && acta_ludi_legere(acta, textus, &linea))
+        || (acta_ludi_creare(acta, &FORMA_TELORUM, ACTA_MAXIMA, piscina)
             && acta_ludi_legere(acta, textus, &linea));
 }
 
@@ -78,10 +88,16 @@ harena_acta_scribere (
         {
             perge;
         }
-        si (v->actiones >> ACTIONES_FAUCES)
+        si (v->actiones >> ACTIONES_TELUM)
+        {
+            hic.forma = FORMA_TELORUM;
+            frange;
+        }
+        si (   hic.forma.actiones == FORMA_FAUCES.actiones
+            || v->actiones >> ACTIONES_FAUCES)
         {
             hic.forma = FORMA_FAUCES;
-            frange;
+            perge;
         }
         si (   v->axes[IV] || v->axes[V] || v->axes[VI] || v->axes[VII]
             || v->actiones >> ACTIONES_IACTUS)
@@ -145,6 +161,8 @@ harena_acta_addere (
                 = acta_ludi_centesimae(iactus[k].z);
             v.actiones |= iactus[k].iacit
                 ? (i32)I << (ACTIONES_IACTUS + k) : ZEPHYRUM;
+            v.actiones |= iactus[k].telum
+                ? (i32)I << (ACTIONES_TELUM + k) : ZEPHYRUM;
         }
         si (fauces && fauces[k])
         {
@@ -185,6 +203,7 @@ harena_acta_proxima (
                 / 100.0f;
             iactus[k].iacit  = ((v.actiones >> (ACTIONES_IACTUS + k))
                 & I) != ZEPHYRUM;
+            iactus[k].telum  = (v.actiones >> (ACTIONES_TELUM + k)) & I;
         }
         si (fauces)
         {

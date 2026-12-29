@@ -53,3 +53,74 @@
   dungeon, U everywhere (T moves the hour in the open world).
 - Trolls: one point for each one beaten (`artes.puncta.troll`), so a floor with
   three gives three.
+
+## 2026-12-29 - buttons on the screen
+
+- Fran: B leaves the screen, LB and RB turn the pages and must not change the
+  character. Keyboard: K closes too, 1 2 3 pick a page.
+- B closes when it is RELEASED. In the game a held B dodges, so closing on the
+  press would make the character dodge at once (in the open world the held
+  button would also arrive there as a new press).
+- Y and RB were one action (`PERSONA`), so RB on this screen used to give all
+  skills back. They are now separate: `HARENA_ACTIO_PAGINA`, `_PAGINA_PRIOR`,
+  `_ALTERA`, bound to the same buttons as the character change. The screen
+  empties every other press (`harena_arbor_ictus_delere`).
+
+## A second tree (the bow)
+
+What is tied to ONE tree today:
+
+- `lib/iactus.c` is general. A bow is a new form (like `iactus_glandis`) and
+  its nodes are new rows in `MODI`. But `IactusModus` is also the node number,
+  and `iactus_componere` walks all of `IACTUS_MODI`; flags sit in one `i32`,
+  21 of 32 bits used. So give the bow its own enum and table and pass the
+  table in, do not append to `IactusModus`.
+- `Artes.nodi[lusor]`, `ArtesServata.nodi`, `artes_pretium`, `artes_iudicare`,
+  `NODI_OMNES` and the title words are the acorn's. Smallest change: one more
+  index, `nodi[ARTES_ARBORES][ARTES_LUSORES]`, and an `arbor` argument on the
+  functions that take `lusor`. Keep 7 branches of 3 with 1/1/2 prices and all
+  of the arithmetic and the drawing works unchanged. `artes_residua` must then
+  subtract both trees if points are shared (ask Fran: shared or separate).
+- The saved line: add the bow's fields at the END, raise `VERSIO` to 3 and
+  accept 1 and 2 with an empty bow tree. Never lose bought skills. Check
+  `ARTES_LINEA_MAXIMA` (256) against the longest line.
+- The screen: a new `ARTES_PAGINA_ARCUS` after `ARTES_PAGINA_ARBOR`, one more
+  entry in `TITULI` in `artes_tabella_pingere`, and `_arborem` / `_in_arbore`
+  given the tree. LB, RB and the keys 1 2 3 .. follow `ARTES_PAGINAE` by
+  themselves. The header row has room for about one more short word: drop the
+  word "Player" there if it does not fit.
+- `ICONES` in `lib/artes_tabella.c` holds the icons, 11 x 11 characters each.
+- The notebook flags (`inventa`) have 18 of 32 bits free.
+
+## 2026-12-29 - the bow's tree is in
+
+- Done as one longer `nodi[ARTES_ARBORES]` instead of a second index: see
+  `lib/telum.worklog.md`. Pages are now acorn, bow, builds, notebook.
+- A build stores both trees. A tree that was empty when the build was saved is
+  left as it is when the build is recalled, so old builds do not wipe the bow.
+
+## 2026-12-29: old presses emptied the tree
+
+Fran saw the tree empty after entering a dungeon. `ligamina_ictum` keeps a
+press until somebody reads it, and in the walker's caves nobody reads F / Y
+(nor LB / RB). The next `harena_arborem_curare` read it as "give everything
+back", and the empty tree was saved on closing. The points were kept.
+`harena_arborem_aperire` now takes the player's `Ligamina` and empties every
+press first, so no caller can forget it. The same trap waits for any new
+screen that reads actions the game below does not.
+
+Same day: giving everything back now needs F or Y pressed on the tree page
+and HELD for 45 steps (`ARTES_REDDENDI_MORA`); a label and a filling bar say
+so. The count lives in `ArtesTabella.reddenda` because the picture shows it,
+but `harena_arbor` counts, as it alone knows what is held. Notebook texts
+may have 35 characters at most (the test checks), they ran off the edge.
+
+## 2026-12-29: the bow gets a line of its own
+
+- `artes_scribere` writes version 2 again, without the bow, so builds from
+  before the bow read it. `artes_arcum_scribere` / `artes_arcum_legere` hold
+  the bow's trees, the bow part of the eight builds and the weapons in hand.
+  Read the bow's line after the skill line: the points come from there.
+- Version 3 (bow at the end of the same line) is read, never written. See
+  `possessiones.worklog.md` for the reason.
+- `bin/harena` keeps the bow in `build/harena/arcus.txt` beside `artes.txt`.
