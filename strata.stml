@@ -169,7 +169,7 @@
              descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
              moduli="explosio harena_acta harena_conclave harena_fenestra harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura harena_mores
                      harena_personae harena_pictura harena_saltus harena_saltus_campus
-                     harena_saltus_pictura harena_sedes harena_sonus"
+                     harena_saltus_pictura harena_scriptura harena_sedes harena_sonus"
              plagulae="tools/harena.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
