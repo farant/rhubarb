@@ -207,6 +207,53 @@ _sectio_translatio_fracta (
     possessiones_claudere(s);
 }
 
+/* cursus prior plagulam vacuam reliquit, vetus plena manet */
+interior vacuum
+_sectio_vacua_relicta (
+    CredoContextus* c)
+{
+             character* vetus = _via(c, "v.volumen");
+             character* nova  = _via(c, "n/p.volumen");
+          Possessiones  data;
+          Possessiones  lecta;
+   LudusServatusStatus  status;
+  PossessionesServatae* s;
+
+    _implere(&data);
+    s = possessiones_aperire(nova, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    possessiones_claudere(s);
+    s = possessiones_aperire(vetus, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    possessiones_claudere(s);
+
+    CREDO_GRADUS("ambae vacuae: nihil fit");
+    CREDO_VERUM(possessiones_transferre(vetus, nova, c->piscina,
+        (s64)M, NIHIL) == POSSESSIONES_NIHIL_TRANSFERENDUM);
+
+    CREDO_GRADUS("vetus tenta: nova vacua manet, deinde redit totum");
+    s = possessiones_aperire(vetus, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_VERUM(possessiones_servare(s, &data, (s64)M));
+    CREDO_VERUM(possessiones_transferre(vetus, nova, c->piscina,
+        (s64)M, NIHIL) == POSSESSIONES_TRANSLATIO_FRACTA);
+    possessiones_claudere(s);
+    CREDO_VERUM(possessiones_transferre(vetus, nova, c->piscina,
+        (s64)MM, NIHIL) == POSSESSIONES_TRANSLATAE);
+    CREDO_VERUM(filum_existit(_via(c, "n/p.volumen.prior-1")));
+    CREDO_VERUM(filum_existit(vetus));
+    s = possessiones_aperire(nova, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_VERUM(memcmp(&data, &lecta, magnitudo(data)) == ZEPHYRUM);
+
+    CREDO_GRADUS("omnia consumpta: vetus NON redit");
+    possessiones_incipere(&data);
+    CREDO_VERUM(possessiones_servare(s, &data, (s64)MMM));
+    possessiones_claudere(s);
+    CREDO_VERUM(possessiones_transferre(vetus, nova, c->piscina,
+        (s64)MMM, NIHIL) == POSSESSIONES_NIHIL_TRANSFERENDUM);
+}
+
 /* linea artium cruda in plagula, sine possessionibus lecta aut scripta */
 interior vacuum
 _artes_crudae (
@@ -334,6 +381,8 @@ _sectio_artes_ignotae (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "translatio_fracta", _sectio_translatio_fracta, NIHIL, NIHIL,
       NIHIL, NIHIL },
+    { "vacua_relicta", _sectio_vacua_relicta, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { "artes_ignotae", _sectio_artes_ignotae, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "circuitus", _sectio_circuitus, NIHIL, NIHIL, NIHIL, NIHIL },

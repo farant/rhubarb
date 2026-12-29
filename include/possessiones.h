@@ -61,13 +61,17 @@ possessiones_artes_ignotae (
 
 nomen enumeratio {
     POSSESSIONES_NIHIL_TRANSFERENDUM = ZEPHYRUM,  /* @nova iam est aut
-                                                   * @vetus nulla */
+                                                   * @vetus nulla vel
+                                                   * vacua */
     POSSESSIONES_TRANSLATAE,
     POSSESSIONES_TRANSLATIO_FRACTA                /* iterum temptandum;
-                                                   * @nova NON est */
+                                                   * @nova non est aut
+                                                   * numquam scripta */
 } PossessionesTranslatio;
 
-/* plagula @vetus in @nova, si @nova nondum est; @vetus manet. Sub
+/* plagula @vetus in @nova, si @nova nondum est; @vetus manet. @nova
+ * quae creata est sed numquam scripta (translatio olim omissa) pro nulla
+ * habetur: seponitur ("NOVA.prior-N"), non deletur. Sub
  * nomine "NOVA.transitus" perficitur et relegitur, deinde nominatur:
  * @nova semifacta aut vacua numquam relinquitur. @status (NIHIL licet)
  * causam FRACTAE dicit */

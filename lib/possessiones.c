@@ -57,6 +57,7 @@ structura PossessionesServatae {
     LudusServatus* s;
       Constitutio* tabula;
      Possessiones  ultimae;          /* ut in plagula sunt */
+              b32  numquam_scripta;  /* creata, nihil commissum */
            chorda  artes_ignotae;    /* linea quae legi non potest,
                                       * verbatim; vacua: nulla */
 };
@@ -259,6 +260,9 @@ _aperire (
         constitutio_destruere(s->tabula);
         redde NIHIL;
     }
+    s->numquam_scripta = notitia.status == LUDUS_SERVATUS_VACUUS
+        || (   notitia.index.tempus == ZEPHYRUM
+            && notitia.index.summa.mensura == ZEPHYRUM);
     _legere(s, p, piscina);
     s->ultimae = *p;
     redde s;
@@ -427,6 +431,26 @@ _transitum_facere (
     redde memcmp(data, &lecta, magnitudo(*data)) == ZEPHYRUM;
 }
 
+/* plagula quae est, sed in qua nihil umquam commissum est. Laesa aut
+ * tenta: FALSUM, manet ut est */
+interior b32
+_numquam_scripta (
+    constans character* via,
+               Piscina* piscina)
+{
+    PossessionesServatae* s;
+            Possessiones  p;
+     LudusServatusStatus  status;
+
+    s = _aperire(via, piscina, &p, &status);
+    si (!s)
+    {
+        redde FALSUM;
+    }
+    possessiones_claudere(s);
+    redde s->numquam_scripta;
+}
+
 PossessionesTranslatio
 possessiones_transferre (
     constans character* vetus,
@@ -440,13 +464,16 @@ possessiones_transferre (
      LudusServatusStatus  causa;
                character  transitus[VIA_MENSURA];
                character  comes[VIA_MENSURA];
+                     b32  nova_est;
 
     si (!status)
     {
         status = &causa;
     }
     *status = LUDUS_SERVATUS_VACUUS;
-    si (filum_existit(nova) || !filum_existit(vetus))
+    nova_est = filum_existit(nova);
+    si (   !filum_existit(vetus)
+        || (nova_est && !_numquam_scripta(nova, piscina)))
     {
         redde POSSESSIONES_NIHIL_TRANSFERENDUM;
     }
@@ -461,6 +488,11 @@ possessiones_transferre (
         redde POSSESSIONES_TRANSLATIO_FRACTA;
     }
     possessiones_claudere(s);
+    si (s->numquam_scripta)
+    {
+        *status = LUDUS_SERVATUS_VACUUS;
+        redde POSSESSIONES_NIHIL_TRANSFERENDUM;
+    }
     /* linea artium ignota: plagula tota ut est transcribitur */
     sprintf(transitus, "%s.transitus", nova);
     sprintf(comes, "%s-wal", transitus);
@@ -478,7 +510,9 @@ possessiones_transferre (
         redde POSSESSIONES_TRANSLATIO_FRACTA;
     }
     *status = LUDUS_SERVATUS_INACCESSUS;
-    si (   filum_existit(comes) || filum_existit(nova)
+    si (   filum_existit(comes)
+        || (nova_est && !ludus_servatus_seponere(nova, piscina, NIHIL))
+        || filum_existit(nova)
         || !filum_movere(transitus, nova))
     {
         redde POSSESSIONES_TRANSLATIO_FRACTA;
