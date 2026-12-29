@@ -1,0 +1,11 @@
+<interrogationes unitas="harena_merces_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw the merchant camp and the pets?
+    <responsum symbolum="harena_merces_pictura_creare harena_merces_locare" via="lib/harena_merces_pictura.c">Create it
+      once; in the picture's locator call harena_merces_locare after
+      harena_hypogeum_locare. All shapes are built from code, no model
+      file is needed.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -206,6 +206,34 @@ _locum_legere (
     memset(locus->factores, ZEPHYRUM, magnitudo(locus->factores));
 }
 
+hic_manens constans structura {
+    constans character* titulus;
+                   f32  lucrum;
+      SonitusParametra  p;
+} RERUM[HARENA_SONI_RERUM] = {
+    { "harena_nummus", 0.45f, { 1.0f,
+        0.001f, 0.03f, 0.3f, 0.12f, 1320.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 1.5f, 0.04f, 0.5f, 0.0f, 6000.0f, 200.0f, 0.0f, 0.0f,
+        0.40f, 0.08f } },
+    { "harena_emptio", 0.6f, { 1.0f,
+        0.002f, 0.12f, 0.3f, 0.35f, 660.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 1.5f, 0.09f, 0.5f, 0.0f, 5000.0f, 120.0f, 0.0f, 0.0f,
+        0.45f, 0.02f } },
+    { "harena_negat", 0.5f, { 1.0f,
+        0.002f, 0.08f, 0.1f, 0.12f, 220.0f, -4.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 1800.0f, 80.0f, 0.0f, 0.0f,
+        0.45f, 0.02f } }
+};
+
+vacuum
+harena_sonum_rei (
+       HarenaSonus* s,
+    HarenaSonusRei  res)
+{
+    (vacuum)sonus_brevis_sonare(&s->ambiens, &s->rerum[res],
+        RERUM[res].lucrum, 0.0f);
+}
+
 b32
 harena_sonum_aperire (
             HarenaSonus* s,
@@ -243,6 +271,11 @@ harena_sonum_aperire (
         (vacuum)sonus_brevis_parare(&s->ambiens, EFFECTUS[k].titulus,
             &EFFECTUS[k].p, (i64)(k + I),
             &s->breves[EFFECTUS[k].eventus]);
+    }
+    per (k = ZEPHYRUM; k < HARENA_SONI_RERUM; k++)
+    {
+        (vacuum)sonus_brevis_parare(&s->ambiens, RERUM[k].titulus,
+            &RERUM[k].p, (i64)(k + L), &s->rerum[k]);
     }
     per (k = ZEPHYRUM; k < (i32)(magnitudo(GIGANTIS)
         / magnitudo(GIGANTIS[ZEPHYRUM])); k++)

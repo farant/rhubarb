@@ -21,7 +21,9 @@
  * clavem quaere, portam aperi, scala descende ad solum inferius.
  * -solum N a profunditate N, -cubiculum ROOM in cubiculo tali incipit
  * (pillars narrow ledges bridges hall barrels shrine treasure jumps
- * boss gate key hoist stairs): semen proximum quod tale habet.
+ * boss gate key hoist stairs camp): semen proximum quod tale habet.
+ * Creaturae victae glandes spargunt; mercator in castris res tres
+ * vendit (lib/harena_merces.c). -glandes N: cum N glandibus incipit.
  * Leges in lib/harena_hypogeum.c, pictura in harena_hypogeum_pictura.
  *
  * SOLA A LATERE: ex solis hypogei quaedam (numerus harena.saltus.per)
@@ -59,6 +61,9 @@
 #include "gigas.h"
 #include "harena_gigas_pictura.h"
 #include "harena_hypogeum.h"
+#include "harena_merces.h"
+#include "harena_merces_pictura.h"
+#include "harena_merces_scriptura.h"
 #include "harena_saltus.h"
 #include "harena_saltus_pictura.h"
 #include "harena_hypogeum_pictura.h"
@@ -142,6 +147,7 @@ nomen structura {
                    b32  gigas;
                    b32  duo;
                    s32  solum;          /* profunditas initii */
+                   s32  glandes;
     constans character* cubiculum;     /* ubi incipiendum; NIHIL */
 } Optiones;
 
@@ -168,6 +174,10 @@ nomen structura {
             GigasMores  gigantis;
     HarenaGigasPictura* gigantis_pictura;
                    s32  vita_visa;      /* gigantis: lente sequitur */
+          HarenaMerces  merces;
+     HarenaMercesMores  mercium;
+   HarenaMercesPictura* mercium_pictura;
+                   s32  glandes;        /* initio ludi */
                    i32  athletarum;
                    b32  socius_abest;   /* moderamen eius seiunctum */
                    f32  recessus;       /* oculi, cum duo distant */
@@ -221,7 +231,7 @@ _usus (vacuum)
         "              [-capturae A,B,C] [-basis PATH]\n"
         "              [-rogationes 0|1|FILE] [-volume 0..100]\n"
         "              [-hypogeum [-duo] [-solum N]\n"
-        "               [-cubiculum ROOM | -saltus]]\n"
+        "               [-cubiculum ROOM | -saltus] [-glandes N]]\n"
         "              [-gigas [-duo]]\n"
         "       harena -rogare WORDS\n"
         "characters: fox rabbit golem raccoon giraffe mushroom"
@@ -306,6 +316,11 @@ _numerus_optionis (
         o->solum = (s32)a;
         redde a > ZEPHYRUM && a <= M;
     }
+    si (strcmp(titulus, "-glandes") == ZEPHYRUM)
+    {
+        o->glandes = (s32)a;
+        redde a >= ZEPHYRUM && a <= PECULIUM_SUMMA;
+    }
     si (strcmp(titulus, "-volume") == ZEPHYRUM)
     {
         o->volumen = (f32)atof(valor) / 100.0f;
@@ -381,10 +396,11 @@ _optiones_legere (
             redde FALSUM;
         }
     }
-    si ((o->solum || o->cubiculum) && (!o->hypogeum || o->inscribe))
+    si (   (o->solum || o->cubiculum || o->glandes)
+        && (!o->hypogeum || o->inscribe))
     {
-        fprintf(stderr, "harena: -solum and -cubiculum need -hypogeum"
-            " and cannot be recorded\n");
+        fprintf(stderr, "harena: -solum, -cubiculum and -glandes need"
+            " -hypogeum and cannot be recorded\n");
         redde FALSUM;
     }
     si (o->gigas && o->hypogeum)
@@ -425,6 +441,8 @@ _tabulam_parare (
     cursus->in_hypogeo      = o->hypogeum;
     cursus->gigantis        = gigas_mores_ordinarii();
     cursus->in_gigante      = o->gigas;
+    cursus->mercium         = harena_merces_mores_ordinarii();
+    cursus->glandes         = o->glandes;
     cursus->tabula          = constitutio_creare(cursus->piscina);
     si (   !cursus->tabula
         || !pugna_constitutio_instituere(cursus->tabula, &cursus->mores,
@@ -435,8 +453,10 @@ _tabulam_parare (
             &cursus->incolarum, &causa)
         || !gigas_mores_instituere(cursus->tabula, &cursus->gigantis,
             &causa)
+        || !harena_merces_mores_instituere(cursus->tabula,
+            &cursus->mercium, &causa)
         || !constitutio_tabella_initiare(&cursus->tabella,
-            cursus->tabula, o->hypogeum ? "pugna harena hypogeum"
+            cursus->tabula, o->hypogeum ? "pugna harena hypogeum merces"
             : (o->gigas ? "gigas pugna harena" : "pugna harena")))
     {
         fprintf(stderr, "harena: %s\n", causa.textus);
@@ -639,10 +659,30 @@ _hypogeum_locare (
     Cursus* cursus = (Cursus*)datum;
 
     harena_hypogeum_locare(cursus->hypogei_pictura, index, mundi);
+    harena_merces_locare(cursus->mercium_pictura, &cursus->merces,
+        &cursus->hypogeum, index, mundi);
     si (   cursus->gigas_pingitur && harena_hypogeum_patet(
         &cursus->hypogeum, cursus->hypogeum.solum.arena))
     {
         harena_gigas_locare(cursus->gigantis_pictura, index, mundi);
+    }
+}
+
+interior vacuum
+_merces_sonare (
+    Cursus* cursus)
+{
+    si (cursus->merces.capti > ZEPHYRUM)
+    {
+        harena_sonum_rei(&cursus->sonus, HARENA_SONUS_NUMMUS);
+    }
+    si (cursus->merces.emit)
+    {
+        harena_sonum_rei(&cursus->sonus, HARENA_SONUS_EMPTIO);
+    }
+    si (cursus->merces.negat)
+    {
+        harena_sonum_rei(&cursus->sonus, HARENA_SONUS_NEGAT);
     }
 }
 
@@ -778,12 +818,17 @@ _pugnam_novam (
     }
     alioquin si (!harena_hypogeum_incipere(&cursus->hypogeum,
                  &cursus->pugna, &cursus->mores, &cursus->incolarum,
-                 cursus->athletarum, (i64)cursus->semen))
+                 cursus->athletarum, (i64)cursus->semen)
+                 || !harena_hypogeum_castra_sinere(&cursus->hypogeum,
+                 &cursus->pugna, &cursus->mores, &cursus->incolarum,
+                 cursus->mercium.castra))
     {
         fprintf(stderr, "harena: no floor from seed %u\n",
             cursus->semen);
         cursus->fractum = VERUM;
     }
+    harena_merces_incipere(&cursus->merces, cursus->glandes,
+        (i64)cursus->semen);
     cursus->hypogeum.gigantis  = &cursus->gigantis;
     cursus->in_saltu           = FALSUM;
     si (cursus->ab_saltu && cursus->in_hypogeo && !cursus->fractum)
@@ -815,7 +860,8 @@ _cubiculum_petitum (
         { "gate", HYPOGEUM_VESTIBULUM, HYPOGEUM_PLANA },
         { "key", HYPOGEUM_CLAVIS, HYPOGEUM_PLANA },
         { "hoist", HYPOGEUM_TROCHLEA, HYPOGEUM_PLANA },
-        { "stairs", HYPOGEUM_DEMERSUM, HYPOGEUM_PLANA }
+        { "stairs", HYPOGEUM_DEMERSUM, HYPOGEUM_PLANA },
+        { "camp", HYPOGEUM_CASTRA, HYPOGEUM_PLANA }
     };
     i32 j;
     s32 k;
@@ -1107,6 +1153,9 @@ _respondere_statum (
             h->solum.profunditas, h->cubiculum, h->clavis, h->porta,
             h->trochlea, h->descensus, p->athletarum,
             p->athletarum > I ? p->athletae[I].vita : ZEPHYRUM);
+        sprintf(responsum + strlen(responsum) - I, " glandes %d castra"
+            " %d merx %d\n", cursus->merces.peculium.nummi,
+            cursus->merces.cubiculum, cursus->merces.ad_mercem);
     }
     si (cursus->in_saltu)
     {
@@ -1367,6 +1416,10 @@ _chartam_pingere (
         {
             color = RGB(CC, CXL, LX);
         }
+        si (!hic && k == cursus->merces.cubiculum)
+        {
+            color = RGB(CCXXX, CX, XC);
+        }
         per (y = ZEPHYRUM; y < VIII; y++)
         {
             per (x = ZEPHYRUM; x < VIII; x++)
@@ -1562,6 +1615,15 @@ _hypogeum_scribere (
             TABULAE_LATITUDO - VI - (i32)strlen(textus) * VI, XXVIII,
             chorda_ex_literis(textus, cursus->piscina),
             RGB(CXC, CCXL, CC));
+    }
+    harena_merces_scribere(&cursus->merces, &cursus->mercium,
+        &cursus->pugna, cursus->scriptura, cursus->piscina,
+        !cursus->tabella_patet && !cursus->pausa
+            && cursus->pugna.exitus == PUGNA_PUGNATUR);
+    si (cursus->pausa && !cursus->tabella_patet)
+    {
+        harena_merces_res_scribere(&cursus->merces, cursus->scriptura,
+            cursus->piscina, CXXVI);
     }
     si (!cursus->tabella_patet)
     {
@@ -2137,8 +2199,14 @@ _hypogeum_agere (
         _picturam_novam(cursus);
         redde;
     }
+    cursus->hypogeum.castra = cursus->mercium.castra;
+    harena_merces_ante(&cursus->merces, &cursus->mercium,
+        &cursus->hypogeum, &cursus->pugna);
     harena_hypogeum_gradi(&cursus->hypogeum, &cursus->pugna,
         &cursus->mores, &cursus->incolarum, voluntates, PUGNA_DT);
+    harena_merces_post(&cursus->merces, &cursus->mercium,
+        &cursus->hypogeum, &cursus->pugna, &cursus->mores, voluntates,
+        cursus->prior.athletae, PUGNA_DT);
     cursus->adventus++;
     _recessum_curare(cursus);
     si (cursus->hypogeum.solum.profunditas != profunditas)
@@ -2157,6 +2225,7 @@ _hypogeum_agere (
         {
             cursus->fractum = VERUM;
         }
+        harena_merces_cadere(&cursus->merces, &cursus->mercium);
         /* idem ictus in pugna nova non ferit */
         cursus->pugna.athletae[ZEPHYRUM].prior_ictus  = VERUM;
         cursus->pugna.athletae[I].prior_ictus         = VERUM;
@@ -2235,6 +2304,10 @@ _gradum_agere (
     si (cursus->in_hypogeo)
     {
         _gigantem_hypogei_curare(cursus, &visus);
+        si (!cursus->in_saltu)
+        {
+            _merces_sonare(cursus);
+        }
     }
     si (cursus->in_gigante)
     {
@@ -2627,6 +2700,8 @@ _ludere (
     {
         cursus->hypogei_pictura = harena_hypogeum_pictura_creare(
             cursus->piscina);
+        cursus->mercium_pictura = harena_merces_pictura_creare(
+            cursus->piscina);
         cursus->saltus = (HarenaSaltus*)piscina_allocare_ordinatum(
             cursus->piscina, magnitudo(HarenaSaltus), VIII);
         cursus->saltus_pictura = harena_saltus_pictura_creare(
@@ -2650,7 +2725,8 @@ _ludere (
     }
     si (   !cursus->pictura || !cursus->scriptura
         || (cursus->in_hypogeo && (!cursus->hypogei_pictura
-        || !cursus->saltus || !cursus->saltus_pictura))
+        || !cursus->mercium_pictura || !cursus->saltus
+        || !cursus->saltus_pictura))
         || ((cursus->in_gigante || cursus->in_hypogeo)
         && !cursus->gigantis_pictura))
     {
@@ -2705,9 +2781,9 @@ _ludere (
         (longus)cursus->census.ms_maximum);
     si (cursus->in_hypogeo)
     {
-        imprimere("harena: solum %d casus %d\n",
+        imprimere("harena: solum %d casus %d glandes %d\n",
             cursus->hypogeum.solum.profunditas,
-            cursus->hypogeum.descensus);
+            cursus->hypogeum.descensus, cursus->merces.peculium.nummi);
     }
     si (cursus->in_gigante)
     {
