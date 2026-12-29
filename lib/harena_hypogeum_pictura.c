@@ -24,6 +24,7 @@
 #define PULPITI_IMUM      (-18)     /* quartae: HIATUS_IMUM */
 #define MOLIS_VISAE       5         /* quartae: humilior quam capsa */
 #define THEMATA           II        /* cella, caverna */
+#define ORNATUS_VARII     VIII      /* ad muros, sine corpore */
 #define PORTAE_LAPSUS     1.9f
 #define PORTAE_TEMPUS     0.7f
 #define RUDERUM_ORTUS     1.6f      /* secundae quibus tolluntur */
@@ -52,6 +53,12 @@ nomen structura {
            Forma forma;
 } FormaPartis;
 
+/* varietas index ipse est: paria et imparia colore differunt */
+hic_manens constans PartisGenus ORNATUS[ORNATUS_VARII] = {
+    PARS_FUNGI, PARS_FUNGI, PARS_CRYSTALLI, PARS_CRYSTALLI, PARS_FILICES,
+    PARS_FILICES, PARS_OSSA, PARS_RUDERA
+};
+
 structura HarenaHypogeumPictura {
                     Piscina* piscina;
                       Forma  fundus;
@@ -62,7 +69,7 @@ structura HarenaHypogeumPictura {
                       Forma  ostium[THEMATA];
                       Forma  columna[THEMATA];
                       Forma  soli_partes[II];    /* cavernae, circa foramen */
-                      Forma  fungi[II];
+                      Forma  ornatus[THEMATA][ORNATUS_VARII];
                       Forma  lucernae;
                       Forma  lucernae_ostii;
                       Forma  porta;
@@ -789,12 +796,15 @@ harena_hypogeum_pictura_creare (
             redde NIHIL;
         }
     }
-    per (k = ZEPHYRUM; k < II; k++)
+    per (j = ZEPHYRUM; j < THEMATA; j++)
     {
-        si (!_ex_partibus(p, I, PARS_FUNGI, IV, IV, ZEPHYRUM, IV, k,
-            &p->fungi[k]))
+        per (k = ZEPHYRUM; k < ORNATUS_VARII; k++)
         {
-            redde NIHIL;
+            si (!_ex_partibus(p, j, ORNATUS[k], IV, IV, ZEPHYRUM, IV, k,
+                &p->ornatus[j][k]))
+            {
+                redde NIHIL;
+            }
         }
     }
     si (   !_ex_partibus(p, I, PARS_SOLUM, 48, XX, SOLI_IMUM, ZEPHYRUM,
@@ -988,6 +998,34 @@ _muros_locare (
     }
 }
 
+/* pulpitum aut moles super locum (x, z) stat */
+interior b32
+_tectum (
+    constans HypogeumPars* partes,
+                      s32  numerus,
+                      f32  x,
+                      f32  z)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        f32 u = x - (f32)partes[k].x * 0.25f;
+        f32 w = z - (f32)partes[k].z * 0.25f;
+
+        si (   (partes[k].genus == HYPOGEUM_PARS_PULPITUM
+                || partes[k].genus == HYPOGEUM_PARS_MOLES)
+            && (f32)fabs((f64)u) < (f32)partes[k].latitudo * 0.125f
+                + 0.6f
+            && (f32)fabs((f64)w) < (f32)partes[k].profunditas * 0.125f
+                + 0.6f)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
 interior vacuum
 _partes_locare (
     HarenaHypogeumPictura* p,
@@ -1002,7 +1040,6 @@ _partes_locare (
                             cubiculum, partes);
                         f32 medium_x;
                         f32 medium_z;
-                        b32 moles = FALSUM;
                         s32 k;
 
     harena_hypogeum_medium(h, cubiculum, &medium_x, &medium_z);
@@ -1057,16 +1094,23 @@ _partes_locare (
                 == HYPOGEUM_PARS_PONS && pars->profunditas
                 > pars->latitudo ? PI * 0.5f : 0.0f);
         }
-        moles = moles || pars->genus == HYPOGEUM_PARS_MOLES;
     }
-    /* fungi corpus non habent: in angulis cubiculi pleni */
-    per (k = ZEPHYRUM; k < II && _thema(pallium) && !moles
+    /* ornatus corpus non habet: ad muros cubiculi pleni, quisque ex
+     * solo et cubiculo certus; locus unus aut alter vacat */
+    per (k = ZEPHYRUM; k < IV
         && !_struitur(&partes[ZEPHYRUM]); k++)
     {
-        f32 u = (cubiculum + k) % II ? 4.9f : -4.9f;
+        f32 u     = k % II ? 4.9f : -4.9f;
+        f32 w     = k / II ? 3.3f : -3.3f;
+        i32 quis  = (i32)(cubiculum * VII + k * V + h->solum.profunditas
+            * III) % (ORNATUS_VARII + IV);
 
-        _locare(index, &p->fungi[k], medium_x + u, 0.0f, medium_z
-            + (k ? 4.9f : -4.9f), (f32)cubiculum);
+        si (quis >= ORNATUS_VARII || _tectum(partes, numerus, u, w))
+        {
+            perge;
+        }
+        _locare(index, &p->ornatus[_thema(pallium)][quis], medium_x
+            + u, 0.0f, medium_z + w, (f32)(cubiculum + k));
     }
 }
 

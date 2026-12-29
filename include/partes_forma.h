@@ -47,6 +47,9 @@ nomen enumeratio {
     PARS_DOLIUM,
     PARS_ARCA,
     PARS_ARA,                 /* sacellum: crux et candelae */
+    PARS_CRYSTALLI,           /* lucentes; haec tria sine corpore */
+    PARS_OSSA,
+    PARS_FILICES,
     PARTES_GENERA
 } PartisGenus;
 

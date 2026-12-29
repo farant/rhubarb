@@ -34,8 +34,10 @@
  *   ambulator -fumus N [-volumen V] [-altitudo N] [-imago VIA]
  *             [-acta DIR]
  *
- * -volumen V     loci et personae (ordinarium build/mundus.volumen,
- *                quod tools/mundus_volumen.sh struit); solum legitur
+ * -volumen V     loci et personae; solum legitur. Ordinarium:
+ *                assets__ambulator/volumina/mundus.volumen in
+ *                bibliotheca rerum (vide -res); si abest, ambulator
+ *                recusat et viam nominat, volumen aliud non quaerit
  * -res V         bibliotheca rerum (statuae, soni): aliter variabilis
  *                RHUBARB_ASSETS, aliter ../rhubarb-assets iuxta
  *                arborem, postremo build/soni. Quid desit initio
@@ -320,7 +322,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define VOLUMEN_ORDINARIUM   "build/mundus.volumen"
+/* volumen ordinarium in bibliotheca rerum */
+#define VOLUMEN_COLLECTIO    "assets__ambulator"
+#define VOLUMEN_ORDINARIUM   "volumina/mundus.volumen"
 #define ALTITUDO_ORDINARIA   540
 #define ALTITUDO_MINIMA      64
 #define ALTITUDO_MAXIMA      4320
@@ -387,6 +391,7 @@
 #define TRAHENS_TENTUS       AMBULATOR_OFFICINA_TRAHENS
 
 nomen structura {
+    /* -volumen; NIHIL = ordinarium bibliothecae rerum */
     constans character* via_voluminis;
     constans character* via_imaginis;
     constans character* acta;
@@ -629,6 +634,8 @@ nomen structura {
     /* via plagularum soni ("<via>/<fons>.wav") a -soni;
      * NIHIL: bibliotheca rerum, deinde build/soni */
        BibliothecaRerum  bibliotheca;
+    /* volumen quod cursus legit (datum aut ordinarium) */
+    character via_voluminis[BIBLIOTHECA_RERUM_VIA_MAXIMA];
      constans character* sonus_via;
            SonusAmbiens  sonus;         /* strata et balatus */
             SonusTerrae  sonus_terrae;  /* regio sua: formae castellorum */
@@ -4876,7 +4883,7 @@ _optiones_legere (
 
     memset(optiones, ZEPHYRUM, magnitudo(*optiones));
     optiones->altitudo            = ALTITUDO_ORDINARIA;
-    optiones->via_voluminis       = VOLUMEN_ORDINARIUM;
+    optiones->via_voluminis       = NIHIL;
     optiones->umbratores          = "build/umbratores";
     optiones->terrenum            = -I;
     optiones->orbis               = ZEPHYRUM;
@@ -5321,8 +5328,7 @@ _optiones_legere (
  * pergit. Cum omnia adsunt linea una est */
 interior vacuum
 _res_nuntiare (
-               Cursus* cursus,
-    constans Optiones* optiones)
+    Cursus* cursus)
 {
     /* personae domus: index bibliotheca_rerum.stml */
     hic_manens constans character* constans PERSONAE[] = {
@@ -5406,12 +5412,68 @@ _res_nuntiare (
     }
     imprimere("ambulator: res: personae %u ex %u in %s\n",
         (insignatus integer)(n - desunt), (insignatus integer)n,
-        optiones->via_voluminis);
+        cursus->via_voluminis);
     si (desunt > ZEPHYRUM)
     {
         imprimere("ambulator: res: volumen plenum strue:"
             " ./tools/ambulator_volumen.sh VIA, deinde -volumen VIA\n");
     }
+}
+
+/* volumen datum (-volumen) aut ordinarium bibliothecae rerum aperire.
+ * Quod deest nominatur; volumen vetus (build/mundus.volumen) eius loco
+ * NUMQUAM tacite legitur: personas sine cyclis saltus fert */
+interior b32
+_volumen_cursus_aperire (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    character* via  = cursus->via_voluminis;
+          b32  adest;
+
+    via[ZEPHYRUM] = '\0';
+    si (optiones->via_voluminis)
+    {
+        adest = strlen(optiones->via_voluminis)
+            < magnitudo(cursus->via_voluminis);
+        si (adest)
+        {
+            strcpy(via, optiones->via_voluminis);
+            adest = filum_existit(via);
+        }
+    }
+    alioquin
+    {
+        adest = bibliotheca_rerum_invenire(&cursus->bibliotheca,
+            VOLUMEN_COLLECTIO, VOLUMEN_ORDINARIUM, NIHIL, via,
+            (i32)magnitudo(cursus->via_voluminis));
+    }
+    cursus->volumen = adest ? volumen_aperire(cursus->piscina, via)
+        : NIHIL;
+    si (cursus->volumen)
+    {
+        redde VERUM;
+    }
+    si (adest)
+    {
+        fprintf(stderr, "ambulator: volumen aperiri non potest: %s\n",
+            via);
+        redde FALSUM;
+    }
+    si (optiones->via_voluminis)
+    {
+        fprintf(stderr, "ambulator: volumen datum deest: %s\n",
+            optiones->via_voluminis);
+        redde FALSUM;
+    }
+    fprintf(stderr, "ambulator: volumen ordinarium deest: %s\n"
+        "ambulator: da aliud (-volumen VIA), aut bibliothecam rerum"
+        " (-res VIA), aut novum strue:"
+        " ./tools/ambulator_volumen.sh VIA\n",
+        via[ZEPHYRUM] != '\0' ? via
+        : BIBLIOTHECA_RERUM_VICINA "/" VOLUMEN_COLLECTIO "/"
+          VOLUMEN_ORDINARIUM);
+    redde FALSUM;
 }
 
 interior b32
@@ -5421,21 +5483,15 @@ _currere (
 {
     b32 bene;
 
-    cursus->volumen = filum_existit(optiones->via_voluminis)
-        ? volumen_aperire(cursus->piscina, optiones->via_voluminis)
-        : NIHIL;
-    si (!cursus->volumen)
-    {
-        fprintf(stderr, "ambulator: volumen '%s' aperiri non potest;"
-            " strue: ./tools/mundus_volumen.sh\n",
-            optiones->via_voluminis);
-        redde FALSUM;
-    }
-    cursus->sonus_via = optiones->via_sonorum;
     (vacuum)bibliotheca_rerum_aperire(&cursus->bibliotheca,
         optiones->via_rerum,
         lectiones_ambitus(BIBLIOTHECA_RERUM_AMBITUS), NIHIL);
-    _res_nuntiare(cursus, optiones);
+    si (!_volumen_cursus_aperire(cursus, optiones))
+    {
+        redde FALSUM;
+    }
+    cursus->sonus_via = optiones->via_sonorum;
+    _res_nuntiare(cursus);
     thema_initiare();
     moderamen_initiare(&cursus->pro.moderamen);
     _notare(cursus, "initium");
