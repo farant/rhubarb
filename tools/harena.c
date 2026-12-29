@@ -100,7 +100,8 @@ externus constans ProvenientiaRelatio provenientia_harena;
 #define SPORAE_STATUA         HARENAE_PERSONAE
 #define GIGANTIS_STATUA       (HARENAE_PERSONAE + I)
 #define SAXI_STATUA           (HARENAE_PERSONAE + II)
-#define STATUAE               (HARENAE_PERSONAE + III)
+#define COMITUM_STATUAE       (HARENAE_PERSONAE + III)
+#define STATUAE               (COMITUM_STATUAE + ASSECLAE_FORMAE)
 #define BESTIARUM_VIAE        "plastica/figurae"
 #define GRADUS_PER_SECUNDAM   LX
 #define GRADUS_PER_QUADRUM    V
@@ -596,7 +597,9 @@ _statuas_legere (
     per (k = ZEPHYRUM; k < STATUAE; k++)
     {
         petita = k < HARENAE_PERSONAE ? harena_persona(k)->via
-            : ALIAE[k - HARENAE_PERSONAE];
+            : k < COMITUM_STATUAE ? ALIAE[k - HARENAE_PERSONAE]
+            : harena_merces_comitis_via((AsseclaForma)(k
+                - COMITUM_STATUAE));
         memset(&fructus[k], ZEPHYRUM, magnitudo(fructus[k]));
         si (k > SPORAE_STATUA && !o->gigas && !o->hypogeum)
         {
@@ -605,8 +608,11 @@ _statuas_legere (
         si (!bibliotheca_rerum_invenire(&bibliotheca, COLLECTIO,
             petita, NIHIL, via, BIBLIOTHECA_RERUM_VIA_MAXIMA))
         {
-            imprimere("harena: no model %s, drawing a simple figure\n",
-                petita);
+            si (k < COMITUM_STATUAE)       /* comites: ex codice */
+            {
+                imprimere("harena: no model %s, drawing a simple"
+                    " figure\n", petita);
+            }
             perge;
         }
         fructus[k] = statua_glb_legere(filum_legere_totum(via,
@@ -2684,6 +2690,7 @@ _ludere (
 {
     StatuaFructus statuae[STATUAE];
            chorda bestiae[PUGNA_GENERA];
+              i32 k;
 
     si (   !passus_fixus_initiare(&cursus->passus, XVI)
         || (o->capturae && !passus_fixus_capturas_legere(
@@ -2731,6 +2738,12 @@ _ludere (
             cursus->piscina);
         cursus->mercium_pictura = harena_merces_pictura_creare(
             cursus->piscina);
+        per (k = ZEPHYRUM; k < ASSECLAE_FORMAE; k++)
+        {
+            (vacuum)harena_merces_comitem_vestire(
+                cursus->mercium_pictura, cursus->piscina,
+                (AsseclaForma)k, statuae[COMITUM_STATUAE + k].statua);
+        }
         cursus->saltus = (HarenaSaltus*)piscina_allocare_ordinatum(
             cursus->piscina, magnitudo(HarenaSaltus), VIII);
         cursus->saltus_pictura = harena_saltus_pictura_creare(

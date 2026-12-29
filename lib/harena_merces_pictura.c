@@ -2,6 +2,7 @@
 
 #include "harena_merces_pictura.h"
 #include "hypogeum_castra.h"
+#include "statua_mensura.h"
 #include "statua_structor.h"
 #include "stereometria.h"
 #include <math.h>
@@ -11,10 +12,13 @@
 #define AD_OCULUM     (-0.25f * PI)    /* +z formae ad oculum */
 #define FLAMMAE       III
 #define MERCIS_ALTUM  0.75f
+#define COMITIS_ALTITUDO  0.8f
 
 nomen structura {
                  Statua* statua;
      StereometriaMatrix* matrices;
+                    f32  scala;        /* 0: ut structa est */
+                    f32  pes;          /* imum statuae */
 } Forma;
 
 structura HarenaMercesPictura {
@@ -55,6 +59,8 @@ _finire (
     {
         redde FALSUM;
     }
+    forma->scala     = 0.0f;
+    forma->pes       = 0.0f;
     forma->statua    = statua;
     forma->matrices  = (StereometriaMatrix*)piscina_allocare_ordinatum(
         piscina, statua->nodorum * magnitudo(StereometriaMatrix), VIII);
@@ -531,6 +537,14 @@ _locare (
     l.matrices  = forma->matrices;
     l.locatio   = stereometria_multiplicare(stereometria_translatio(
         _v(x, y, z)), stereometria_rotatio_y(angulus));
+    si (forma->scala > 0.0f)
+    {
+        l.locatio = stereometria_multiplicare(l.locatio,
+            stereometria_ex_trs(
+            _v(0.0f, -forma->pes * forma->scala, 0.0f),
+            stereometria_quaternio_identitas(),
+            _v(forma->scala, forma->scala, forma->scala)));
+    }
     (vacuum)statua_locatae_addere(index, &l);
 }
 
@@ -584,6 +598,52 @@ _castra_locare (
                     + 0.5f * (f32)sin((f64)(mundi * 0.8f + (f32)k)));
         }
     }
+}
+
+constans character*
+harena_merces_comitis_via (
+    AsseclaForma forma)
+{
+    hic_manens constans character* constans VIAE[ASSECLAE_FORMAE] = {
+        "statuae/pet-sproutling.glb", "statuae/pet-thornling.glb",
+        "statuae/pet-puffling.glb", "statuae/pet-bloomling.glb"
+    };
+
+    redde (i32)forma < ASSECLAE_FORMAE ? VIAE[forma] : NIHIL;
+}
+
+b32
+harena_merces_comitem_vestire (
+     HarenaMercesPictura* pictura,
+                 Piscina* piscina,
+            AsseclaForma  forma,
+                  Statua* statua)
+{
+    StatuaMensura m;
+            Forma f;
+
+    si (!pictura || !statua || (i32)forma >= ASSECLAE_FORMAE)
+    {
+        redde FALSUM;
+    }
+    f.statua    = statua;
+    f.matrices  = (StereometriaMatrix*)piscina_allocare_ordinatum(
+        piscina, statua->nodorum * magnitudo(StereometriaMatrix), VIII);
+    si (!f.matrices)
+    {
+        redde FALSUM;
+    }
+    statua_positura(statua, -I, 0.0f, f.matrices);
+    si (!statua_mensuram_capere(statua, f.matrices, &m))
+    {
+        redde FALSUM;
+    }
+    f.scala  = statua_scala_ad_altitudinem(&m, COMITIS_ALTITUDO);
+    f.pes    = m.minimum.y;
+    pictura->comes[forma][ZEPHYRUM]                  = f;
+    pictura->comes[forma][I]                         = f;
+    pictura->merces[PECULIUM_ASSECLA + (i32)forma]   = f;
+    redde VERUM;
 }
 
 vacuum
