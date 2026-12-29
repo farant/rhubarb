@@ -1,0 +1,22 @@
+<interrogationes unitas="harena_descensus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run the dungeon inside another game?
+    <responsum symbolum="harena_descensus_creare harena_descensus_semen harena_descensus_incipere harena_descensus_gradi" via="probationes/probatio_harena_descensus.c">Create
+      one HarenaDescensus, set exitus_licet, and begin with
+      harena_descensus_semen(world seed, x, z), so that every place has
+      its own dungeon. Call harena_descensus_gradi once per step with the
+      players' wishes. LOCUS_NOVUS means a new floor to draw, FORAS means
+      the players have left; harena_hypogeum_viaticum then tells their
+      hearts.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a player leave the dungeon again?
+    <responsum symbolum="harena_descensus_gradi" via="probationes/probatio_harena_descensus.c">On
+      floor 1 only, by pushing against the stairs they came down for 45
+      steps. Standing beside them does nothing, because every run begins
+      there. ad_exitum says when a hint is due.</responsum>
+  </interrogatio>
+
+</interrogationes>

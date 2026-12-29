@@ -2,6 +2,7 @@
 
 #include "harena_scriptura.h"
 #include "chorda.h"
+#include "harena_merces_scriptura.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -72,7 +73,8 @@ _cor_pingere (
 interior vacuum
 _chartam_pingere (
     HarenaScriptura* s,
-    constans HarenaHypogeum* h)
+    constans HarenaHypogeum* h,
+    s32 castra)
 {
                         i32 origo_x = LATITUDO - XLVIII;
                         i32 origo_y = ALTITUDO - XXXVI;
@@ -105,6 +107,10 @@ _chartam_pingere (
             || (k == h->solum.saltus && !h->merces)))
         {
             color = RGB(CC, CXL, LX);
+        }
+        si (!hic && k == castra)
+        {
+            color = RGB(CCXXX, CX, XC);
         }
         per (y = ZEPHYRUM; y < VIII; y++)
         {
@@ -202,6 +208,10 @@ harena_scriptura_gigas (
                    : RGB(CCX, LXX, LX);
                i32 k;
 
+    si (g->actus == GIGAS_DORMIT)
+    {
+        s->vita_visa = g->vita;      /* cum evigilat, inde sequitur */
+    }
     si (s->vita_visa > g->vita && p->passus % II)
     {
         s->vita_visa -= (s->vita_visa - g->vita) / XX + I;
@@ -281,7 +291,9 @@ harena_scriptura_hypogeum (
             HarenaScriptura* s,
     constans HarenaHypogeum* h,
              constans Pugna* p,
-        constans GigasMores* gigantis)
+        constans GigasMores* gigantis,
+    constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium)
 {
                         i32 albus  = RGB(CCL, CCL, CCXL);
                   character textus[C];
@@ -303,9 +315,21 @@ harena_scriptura_hypogeum (
             chorda_ex_literis(textus, s->piscina),
             RGB(CXC, CCXL, CC));
     }
+    si (merces)
+    {
+        harena_merces_scribere(merces, mercium, p, s->tabula,
+            s->piscina, !s->tacet && !s->pausa
+                && p->exitus == PUGNA_PUGNATUR);
+        si (s->pausa && !s->tacet)
+        {
+            harena_merces_res_scribere(merces, s->tabula, s->piscina,
+                CXXVI);
+        }
+    }
     si (!s->tacet)
     {
-        _chartam_pingere(s, h);
+        _chartam_pingere(s, h, merces ? merces->cubiculum
+            : HYPOGEUM_ABEST);
     }
     si (   s->tacet || s->pausa
         || p->exitus != PUGNA_PUGNATUR)

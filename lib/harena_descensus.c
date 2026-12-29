@@ -69,6 +69,13 @@ harena_descensus_incipere (
     {
         redde FALSUM;
     }
+    si (   mores->mercium && !harena_hypogeum_castra_sinere(
+        &d->hypogeum, pugna, mores->pugnae, mores->incolarum,
+        mores->mercium->castra))
+    {
+        redde FALSUM;
+    }
+    harena_merces_incipere(&d->merces, ZEPHYRUM, semen);
     d->hypogeum.gigantis = mores->gigantis;
     redde VERUM;
 }
@@ -254,6 +261,7 @@ _hypogeum_agere (
 {
     HarenaHypogeum* h            = &d->hypogeum;
                s32  profunditas  = h->solum.profunditas;
+      PugnaAthleta  priores[PUGNA_ATHLETAE];
 
     si (   h->transitus == I && harena_saltus_solum_est(
         mores->saltus_per, profunditas + I)
@@ -262,8 +270,19 @@ _hypogeum_agere (
         /* hypogeum in fine scalae exspectat */
         redde HARENA_DESCENSUS_LOCUS_NOVUS;
     }
+    memcpy(priores, pugna->athletae, magnitudo(priores));
+    si (mores->mercium)
+    {
+        h->castra = mores->mercium->castra;
+        harena_merces_ante(&d->merces, mores->mercium, h, pugna);
+    }
     harena_hypogeum_gradi(h, pugna, mores->pugnae, mores->incolarum,
         voluntates, PUGNA_DT);
+    si (mores->mercium)
+    {
+        harena_merces_post(&d->merces, mores->mercium, h, pugna,
+            mores->pugnae, voluntates, priores, PUGNA_DT);
+    }
     si (h->solum.profunditas != profunditas)
     {
         _locum_novum(d);
@@ -286,6 +305,10 @@ _hypogeum_agere (
         mores->incolarum))
     {
         redde HARENA_DESCENSUS_FRACTUS;
+    }
+    si (mores->mercium)
+    {
+        harena_merces_cadere(&d->merces, mores->mercium);
     }
     /* idem ictus in pugna nova non ferit */
     pugna->athletae[ZEPHYRUM].prior_ictus  = VERUM;

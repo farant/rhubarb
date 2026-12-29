@@ -13,3 +13,15 @@ door, so they moved here, without window or picture.
 - If a side-scrolling floor cannot be built, the two hearts given for the
   stairs are taken back, because the ordinary stairs give them again.
   tools/harena.c gave them twice; it never happened in play.
+
+## 2026-12-28 the switch
+
+tools/harena.c now runs on harena_descensus, harena_descensus_pictura and
+harena_scriptura (2856 lines before, about 2200 after). Checked against
+the old program: 24 pictures from eight kinds of runs and the end
+signatures of four robot runs of 9000 steps were identical.
+
+- `merces` lasts a whole run. `harena_descensus_incipere` empties the
+  purse; a caller whose player comes back puts the old `d.merces` back.
+- The picture must be told of a new place (LOCUS_NOVUS) before the next
+  step is drawn, because the side-scrolling scene owns its own shapes.

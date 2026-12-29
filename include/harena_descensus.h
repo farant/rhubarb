@@ -24,6 +24,7 @@
 #include "latina.h"
 #include "gigas_mores.h"
 #include "harena_hypogeum.h"
+#include "harena_merces.h"
 #include "harena_saltus.h"
 #include "piscina.h"
 #include "pugna.h"
@@ -34,10 +35,12 @@
 
 /* quae vocans tenet et inter gradus mutare potest */
 nomen structura {
-       constans PugnaMores* pugnae;
-    constans HypogeumMores* incolarum;
-       constans GigasMores* gigantis;     /* NIHIL: gigas abest */
-                       s32  saltus_per;   /* HarenaMores */
+           constans PugnaMores* pugnae;
+        constans HypogeumMores* incolarum;
+           constans GigasMores* gigantis;     /* NIHIL: gigas abest */
+    constans HarenaMercesMores* mercium;      /* NIHIL: nec glandes nec
+                                               * mercator */
+                       s32 saltus_per;   /* HarenaMores */
 } HarenaDescensusMores;
 
 nomen enumeratio {
@@ -49,6 +52,7 @@ nomen enumeratio {
 
 nomen structura {
     HarenaHypogeum  hypogeum;
+      HarenaMerces  merces;         /* per cursum totum */
       HarenaSaltus* saltus;
            Piscina* piscina;
                b32  in_saltu;       /* nunc; hypogeum exspectat */
@@ -73,7 +77,8 @@ harena_descensus_creare (
     HarenaDescensus* d,
             Piscina* piscina);
 
-/* solum primum, lusores integri */
+/* solum primum, lusores integri, peculium vacuum. Qui rediens suum
+ * habeat: vocans d->merces postea reponit */
 b32
 harena_descensus_incipere (
                   HarenaDescensus* d,
