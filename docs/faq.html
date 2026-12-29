@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2426 questions in 644 units · quomodo 1351 · cur 334 · quid 338 · possumne 403</p>
+<p class="nota">2428 questions in 645 units · quomodo 1352 · cur 335 · quid 338 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -266,6 +266,7 @@
 <li><a href="#harena_merces">harena_merces</a> <span class="nota">1</span></li>
 <li><a href="#harena_merces_pictura">harena_merces_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_merces_scriptura">harena_merces_scriptura</a> <span class="nota">1</span></li>
+<li><a href="#harena_musica">harena_musica</a> <span class="nota">2</span></li>
 <li><a href="#harena_pictura">harena_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_saltus">harena_saltus</a> <span class="nota">3</span></li>
 <li><a href="#harena_saltus_campus">harena_saltus_campus</a> <span class="nota">1</span></li>
@@ -3710,6 +3711,15 @@
 <ol class="quaestiones">
 <li id="harena_merces_scriptura-1"><span class="status">quomodo</span>how do I show acorns and prices on the screen?
 <div class="responsum">harena_merces_scribere writes count, dash charges, the ware the player stands at and the last message into a TabulaPixelorum. harena_merces_res_scribere writes one line with everything bought, for the pause.<br><span class="nota">symbolum <code>harena_merces_scribere</code> <code>harena_merces_res_scribere</code> · via <a href="../lib/harena_merces_scriptura.c"><code>lib/harena_merces_scriptura.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_musica">harena_musica</h2>
+<p class="nota"><a href="../include/harena_musica.h"><code>include/harena_musica.h</code></a> · <a href="../lib/harena_musica.interrogationes.stml"><code>lib/harena_musica.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_musica-1"><span class="status">quomodo</span>how do I give a dungeon place its own music?
+<div class="responsum">Write the piece in carmina.stml, run tools/carmina_infigere.sh, and name it in harena_musica_carmen. The rest follows: the game asks every step, and sonus_musicus fades from one piece to the next.<br><span class="nota">symbolum <code>harena_musica_carmen</code> · via <a href="../lib/harena_musica.c"><code>lib/harena_musica.c</code></a></span></div></li>
+<li id="harena_musica-2"><span class="status">cur</span>why does the floor's piece not start over after a boss fight?
+<div class="responsum">sonus_musicus remembers the piece it interrupted and the bar it was in. When the same piece is asked for next, it goes on from the start of that bar.<br><span class="nota">symbolum <code>sonus_musicus_petere</code></span></div></li>
 </ol>
 
 <h2 id="harena_pictura">harena_pictura</h2>
