@@ -1181,16 +1181,16 @@ _sectio_clivus_servatus (
 {
                Piscina* piscina = piscina_generare_dynamicum(
                    "probatio_clivus_servatus", 1048576u);
-         CorporaMundus* mundus;
-     CorporaCliviMores  mores;
-   CorporaClivusTabula  tabula;
-        CorporaMateria  materia = corpora_materia_ordinaria();
-                   f32  altitudines[XXX];
-                    i8  genera[XX];
+           CorporaMundus* mundus;
+       CorporaCliviMores  mores;
+     CorporaClivusTabula  tabula;
+          CorporaMateria  materia = corpora_materia_ordinaria();
+                     f32  altitudines[XXX];
+                      i8  genera[XX];
     insignatus character* status;
-        memoriae_index  octeti;
-                   i32  versio  = II;
-                   i32  k;
+          memoriae_index  octeti;
+                     i32  versio  = II;
+                     i32  k;
 
     (vacuum)contextus;
     memset(&tabula, ZEPHYRUM, magnitudo(tabula));
@@ -1210,8 +1210,8 @@ _sectio_clivus_servatus (
     mores.materiarum  = I;
     CREDO_NECESSE (mundus != NIHIL && mores.clivus != NIHIL);
     /* sine clivo status idem est ac ante summam clivi */
-    octeti  = corpora_status_magnitudo(mundus);
-    status  = (insignatus character*)piscina_allocare(piscina, octeti);
+    octeti = corpora_status_magnitudo(mundus);
+    status = (insignatus character*)piscina_allocare(piscina, octeti);
     CREDO_NECESSE (status != NIHIL);
     CREDO_VERUM (corpora_servare(mundus, status, octeti));
     memcpy(&k, status + magnitudo(i32), magnitudo(k));

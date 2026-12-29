@@ -1509,11 +1509,11 @@ corpora_clivus_summa (
     {
         redde c->summa;
     }
-    summa  = _summare_f32(SUMMAE_INITIUM, c->fons.x);
-    summa  = _summare_f32(summa, c->fons.z);
-    summa  = _summare_f32(summa, c->fons.latus);
-    summa  = _summare(summa, t->columnae);
-    summa  = _summare(summa, t->ordines);
+    summa = _summare_f32(SUMMAE_INITIUM, c->fons.x);
+    summa = _summare_f32(summa, c->fons.z);
+    summa = _summare_f32(summa, c->fons.latus);
+    summa = _summare(summa, t->columnae);
+    summa = _summare(summa, t->ordines);
     /* functio: columnae ZEPHYRUM */
     per (i = ZEPHYRUM; i < t->columnae * t->ordines; i++)
     {

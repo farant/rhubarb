@@ -3912,7 +3912,7 @@ corpora_digestum (
 interior i32
 _versio_clivi (
              constans CorporaMundus* m,
-    constans insignatus character*  corpora,
+      constans insignatus character* corpora,
                                 i32  numerus)
 {
     i32 summa  = corpora_clivus_summa(m->clivus);
@@ -3997,7 +3997,7 @@ corpora_restitutionis_causa (
     memcpy(caput, p, OCTETI_CAPITIS);
     memcpy(&servatum, p + OCTETI_CAPITIS, magnitudo(servatum));
     si (   caput[ZEPHYRUM] != SIGNUM_STATUS
-        || (caput[I]       != VERSIO_STATUS
+        || (caput[I] != VERSIO_STATUS
         && (caput[I] & 0xFFu) != VERSIO_CUM_CLIVO)
         || caput[II]       != (i32)(m->octeti + m->octeti_indicis)
         || servatum.octeti != m->caput->octeti
