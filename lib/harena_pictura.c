@@ -146,6 +146,8 @@ structura HarenaPictura {
             f32  descensus[PUGNA_ATHLETAE];     /* tempus mundi */
   HarenaLocator  locator;            /* NIHIL: conclave */
          vacuum* locatoris_datum;
+            b32  a_latere;
+HarenaOculusLateralis  oculus_lateralis;
 };
 
 
@@ -832,6 +834,18 @@ harena_picturam_locum_ponere (
 {
     p->locator          = locator;
     p->locatoris_datum  = datum;
+}
+
+vacuum
+harena_picturam_a_latere (
+                     HarenaPictura* p,
+    constans HarenaOculusLateralis* oculus)
+{
+    p->a_latere = oculus != NIHIL;
+    si (oculus)
+    {
+        p->oculus_lateralis = *oculus;
+    }
 }
 
 vacuum
@@ -1748,6 +1762,25 @@ _lux (vacuum)
     redde lux;
 }
 
+/* oculus ante planum z = 0, paulo desuper; medium picturae @l est */
+interior vacuum
+_oculum_lateralem (
+    constans HarenaOculusLateralis* l,
+                               f32  qx,
+                               f32  qy,
+                      StatuaOculus* oculus,
+                  StatuaPictrixLux* lux)
+{
+    oculus->locus = _v(l->x + qx, l->y + qy + l->distantia
+        * (f32)tan((f64)(l->inclinatio * PI / 180.0f)), l->distantia);
+    oculus->gyrus            = 0.0f;
+    oculus->inclinatio       = l->inclinatio;
+    oculus->campus           = l->campus;
+    /* frontes ad spectantem lucere debent */
+    oculus->lux              = _v(-0.35f, 1.0f, 0.75f);
+    lux->umbrarum_distantia  = l->distantia * 2.0f;
+}
+
 b32
 harena_pictura_pingere (
           HarenaPictura* p,
@@ -1814,6 +1847,10 @@ harena_pictura_pingere (
     oculus.illuminatum      = VERUM;
     oculus.lux              = _v(-0.55f, 1.0f, 0.15f);
     lux.umbrarum_distantia  = mores->oculi_altitudo * 1.6f + distantia;
+    si (p->a_latere)
+    {
+        _oculum_lateralem(&p->oculus_lateralis, qx, qy, &oculus, &lux);
+    }
     redde statua_locatae_parare(index, sp) == ZEPHYRUM
         && statua_locatae_scaenam_pingere(index, sp, &oculus, ZEPHYRUM,
             ZEPHYRUM, latitudo, altitudo, &lux, NIHIL);

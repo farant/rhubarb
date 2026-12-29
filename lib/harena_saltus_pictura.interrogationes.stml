@@ -1,0 +1,10 @@
+<interrogationes unitas="harena_saltus_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw a platforming floor with a camera from the side?
+    <responsum symbolum="harena_saltus_picturam_incipere" via="lib/harena_saltus_pictura.c">Build the shapes of the floor with
+      harena_saltus_picturam_incipere, give harena_saltus_locare to
+      harena_picturam_locum_ponere, and before each frame pass the camera
+      from harena_saltus_oculus to harena_picturam_a_latere.</responsum>
+  </interrogatio>
+</interrogationes>
