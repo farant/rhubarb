@@ -1280,6 +1280,7 @@ _sectio_aperturae (
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
+    memset(&via, ZEPHYRUM, magnitudo(via));
     /* 0 vestita, via postea; I via ante; II nuda */
     per (j = ZEPHYRUM; j < III; j++)
     {
@@ -1313,7 +1314,6 @@ _sectio_aperturae (
         }
     }
     CREDO_VERUM (maxima > 2.0f);
-    memset(&via, ZEPHYRUM, magnitudo(via));
     via.x = solum->origo_x + ((f32)(electa % solum->latitudo) + 0.5f)
         / (f32)MUNDUS_CELLAE_PER_UNITATEM;
     via.z = solum->origo_z + ((f32)(electa / solum->latitudo) + 0.5f)
