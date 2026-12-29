@@ -131,7 +131,7 @@ hic_manens constans Turma MENSAE[] = {
 nomen enumeratio {
     REGIO_MURI = ZEPHYRUM,       /* iuxta murum */
     REGIO_MENSAE,                /* prope mensam */
-    REGIO_QUAELIBET
+    REGIO_LIBERA
 } Regio;
 
 hic_manens constans structura {
@@ -141,8 +141,8 @@ hic_manens constans structura {
 } CAMERAE[] = {
     { HARENA_RES_CISTA, IV, REGIO_MURI },
     { HARENA_RES_DOLIUM, V, REGIO_MURI },
-    { HARENA_RES_LIMAX, III, REGIO_QUAELIBET },
-    { HARENA_RES_SPORA, II, REGIO_QUAELIBET },
+    { HARENA_RES_LIMAX, III, REGIO_LIBERA },
+    { HARENA_RES_SPORA, II, REGIO_LIBERA },
     { HARENA_RES_URNA, VI, REGIO_MURI },
     { HARENA_RES_SCABELLUM, IV, REGIO_MENSAE },
     { HARENA_RES_SITULA, IV, REGIO_MENSAE }

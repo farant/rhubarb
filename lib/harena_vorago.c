@@ -202,7 +202,7 @@ harena_vorago_dimittere (
  * ================================================== */
 
 interior vacuum
-_phasim_ponere (
+_phasis_ponere (
           HarenaVorago* v,
     HarenaVoragoPhasis  phasis)
 {
@@ -301,7 +301,7 @@ _foramen_agere (
 
 /* phasis proxima, si haec peracta est */
 interior vacuum
-_phasim_curare (
+_phasis_curare (
            HarenaVorago* v,
                   Pugna* p,
     constans PugnaMores* mores,
@@ -314,7 +314,7 @@ _phasim_curare (
             {
                 v->mensa.fauces.mores.radii_celeritas = RADIUS_CELER;
                 fauces_claudere(&v->mensa.fauces);
-                _phasim_ponere(v, HARENA_VORAGO_TRANSITUS);
+                _phasis_ponere(v, HARENA_VORAGO_TRANSITUS);
             }
             frange;
         casus HARENA_VORAGO_TRANSITUS:
@@ -326,7 +326,7 @@ _phasim_curare (
             si (   v->camera.fauces.apertae
                 && v->gradus >= HARENA_VORAGO_TRANSITUS_GRADUS)
             {
-                _phasim_ponere(v, HARENA_VORAGO_CAMERA);
+                _phasis_ponere(v, HARENA_VORAGO_CAMERA);
             }
             frange;
         casus HARENA_VORAGO_CAMERA:
@@ -334,13 +334,13 @@ _phasim_curare (
             {
                 harena_aula_incipere(&v->aula, p, mores, gigantis,
                     &v->camera.fauces, v->semen);
-                _phasim_ponere(v, HARENA_VORAGO_RECESSUS);
+                _phasis_ponere(v, HARENA_VORAGO_RECESSUS);
             }
             frange;
         casus HARENA_VORAGO_RECESSUS:
             si (v->gradus >= HARENA_VORAGO_TRANSITUS_GRADUS)
             {
-                _phasim_ponere(v, HARENA_VORAGO_AULA);
+                _phasis_ponere(v, HARENA_VORAGO_AULA);
             }
             frange;
         casus HARENA_VORAGO_AULA:
@@ -349,14 +349,14 @@ _phasim_curare (
                 v->aula.scaena.fauces.mores.radii_celeritas =
                     RADIUS_CELER;
                 fauces_claudere(&v->aula.scaena.fauces);
-                _phasim_ponere(v, HARENA_VORAGO_FINIS);
+                _phasis_ponere(v, HARENA_VORAGO_FINIS);
             }
             frange;
         casus HARENA_VORAGO_FINIS:
             si (v->gradus > HARENA_VORAGO_FINIS_GRADUS)
             {
                 _athletas_reddere(v, p, mores);
-                _phasim_ponere(v, HARENA_VORAGO_SCALAE);
+                _phasis_ponere(v, HARENA_VORAGO_SCALAE);
             }
             frange;
         casus HARENA_VORAGO_SCALAE:
@@ -451,7 +451,7 @@ harena_vorago_gradi (
         p->athletae[k].prior_fuga    = voluntates[k].fuga;
     }
     _foramen_agere(v, p, mores, gigantis, voluntates);
-    _phasim_curare(v, p, mores, gigantis);
+    _phasis_curare(v, p, mores, gigantis);
 }
 
 b32
