@@ -1,0 +1,603 @@
+/* harena_bellum.c - vide harena_bellum.h */
+
+#include "harena_bellum.h"
+#include <math.h>
+#include <string.h>
+
+#define PRIMUM           VII      /* IV et X voraginis sunt */
+#define GIGANTIS         III
+#define MURI_ALTUM       30.0f
+#define ASCENDI_POTEST   1.6f     /* altius: non solum sed murus */
+#define TURRIS_LATUS     1.1f
+#define TURRIS_ALTUM     1.7f
+#define REPAGULI_LATUS   0.5f
+#define PROPE            0.1f
+#define EXCITAT          2.6f
+#define SCALAE_LATUS     1.4f
+#define SCALAE_X         33.2f
+#define TUTUM_ADVENAE    2.0f
+#define TUTUM_REDITUS    2.5f
+#define LEVATIO          1.5f
+#define LEVATIO_PROPE    1.5f
+#define VITA_LEVATI      II
+#define SIGNI_VITA       XL
+#define SIGNI_ALLICIT    9.0f
+#define TURBAE_PRIMAE    XXX
+#define TURBAE_PARS      0.72f    /* castra initio vacua */
+#define DONI_SORS        0.05f    /* turres multos necant */
+#define LIMAX_CELERIOR   1.6f
+#define ICTUS_PROPE      2.1f
+#define AUTOMATON_PETIT  5.0f
+
+
+/* ==================================================
+ * Terra
+ * ================================================== */
+
+interior CollisioCapsa*
+_capsam_addere (
+    HarenaBellum* b,
+             f32  x,
+             f32  y,
+             f32  z,
+             f32  longitudo,
+             f32  altitudo,
+             f32  latitudo)
+{
+    CollisioCapsa* c = &b->capsae[b->capsarum < HARENA_BELLI_CAPSAE
+        ? b->capsarum++ : HARENA_BELLI_CAPSAE - I];
+
+    c->id                    = b->capsarum;
+    c->genus                 = COLLISIO_SOLIDA;
+    c->minimum[COLLISIO_X]   = x - longitudo * 0.5f;
+    c->minimum[COLLISIO_Y]   = y;
+    c->minimum[COLLISIO_Z]   = z - latitudo * 0.5f;
+    c->maximum[COLLISIO_X]   = x + longitudo * 0.5f;
+    c->maximum[COLLISIO_Y]   = y + altitudo;
+    c->maximum[COLLISIO_Z]   = z + latitudo * 0.5f;
+    redde c;
+}
+
+interior vacuum
+_capsas_struere (
+    HarenaBellum* b)
+{
+    f32 longum  = 2.0f * HARENA_BELLI_LONGUM;
+    f32 latum   = 2.0f * HARENA_BELLI_LATUM;
+    i32 k;
+
+    b->capsarum = ZEPHYRUM;
+    (vacuum)_capsam_addere(b, 0.0f, -2.0f, 0.0f, longum + 4.0f, 2.0f,
+        latum + 4.0f);
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        f32 signum = k ? 1.0f : -1.0f;
+
+        (vacuum)_capsam_addere(b, signum * (HARENA_BELLI_LONGUM + 1.0f),
+            0.0f, 0.0f, 2.0f, MURI_ALTUM, latum + 4.0f);
+        (vacuum)_capsam_addere(b, 0.0f, 0.0f, signum
+            * (HARENA_BELLI_LATUM + 1.0f), longum + 4.0f, MURI_ALTUM,
+            2.0f);
+    }
+    per (k = ZEPHYRUM; k < HARENA_BELLI_RUPES; k++)
+    {
+        (vacuum)_capsam_addere(b, b->campus.rupes[k].x, 0.0f,
+            b->campus.rupes[k].z, (f32)HARENA_RUPIS_LONGA * 0.25f,
+            (f32)HARENA_RUPIS_ALTA * 0.25f, (f32)HARENA_RUPIS_LATA
+            * 0.25f);
+    }
+    per (k = ZEPHYRUM; k < b->campus.turrium; k++)
+    {
+        constans HarenaBellumTurris* t = &b->campus.turres[k];
+
+        (vacuum)_capsam_addere(b, t->x, t->y, t->z, TURRIS_LATUS,
+            TURRIS_ALTUM, TURRIS_LATUS);
+    }
+    (vacuum)_capsam_addere(b, 0.0f, 0.0f, 0.0f, 2.0f
+        * HARENA_SIGNI_RADIUS, 3.0f, 2.0f * HARENA_SIGNI_RADIUS);
+    b->repaguli_capsa = b->capsarum;
+    (vacuum)_capsam_addere(b, HARENA_BELLI_REPAGULUM, 0.0f, 0.0f,
+        REPAGULI_LATUS, MURI_ALTUM, latum + 4.0f);
+}
+
+/* PugnaTerra.movere: solae capsae circa viam corporis. Repagulum
+ * lusores (et quae iaciuntur) sistit, turbam non sistit */
+interior b32
+_terra_movere (
+    vacuum* contextus,
+       b32  athleta,
+       f32* x,
+       f32* y,
+       f32* z,
+       f32  radius,
+       f32  altitudo,
+       f32  motus_x,
+       f32  motus_y,
+       f32  motus_z)
+{
+    constans HarenaBellum* b = (constans HarenaBellum*)contextus;
+            CollisioCapsa  prope[HARENA_BELLI_CAPSAE];
+           CollisioCorpus  corpus;
+         CollisioEffectus  effectus;
+                      f32  motus[COLLISIO_AXES];
+                      i32  numerus = ZEPHYRUM;
+                      i32  axis;
+                      i32  k;
+
+    corpus.minimum[COLLISIO_X]  = *x - radius;
+    corpus.minimum[COLLISIO_Y]  = *y;
+    corpus.minimum[COLLISIO_Z]  = *z - radius;
+    corpus.mensura[COLLISIO_X]  = radius * 2.0f;
+    corpus.mensura[COLLISIO_Y]  = altitudo;
+    corpus.mensura[COLLISIO_Z]  = radius * 2.0f;
+    corpus.compressum           = FALSUM;
+    motus[COLLISIO_X]           = motus_x;
+    motus[COLLISIO_Y]           = motus_y;
+    motus[COLLISIO_Z]           = motus_z;
+    per (k = ZEPHYRUM; k < b->capsarum; k++)
+    {
+        constans CollisioCapsa* c       = &b->capsae[k];
+                           b32  tangit  = k != b->repaguli_capsa
+                               || (athleta && !b->patet);
+
+        per (axis = ZEPHYRUM; tangit && axis < COLLISIO_AXES; axis++)
+        {
+            f32 m = motus[axis];
+            f32 a = corpus.minimum[axis] + (m < 0.0f ? m : 0.0f);
+            f32 f = corpus.minimum[axis] + corpus.mensura[axis]
+                + (m > 0.0f ? m : 0.0f);
+
+            tangit = f + PROPE > c->minimum[axis]
+                && a - PROPE < c->maximum[axis];
+        }
+        si (tangit)
+        {
+            prope[numerus++] = *c;
+        }
+    }
+    collisio_movere(&corpus, prope, numerus, motus, FALSUM, &effectus);
+    *x = corpus.minimum[COLLISIO_X] + radius;
+    *y = corpus.minimum[COLLISIO_Y];
+    *z = corpus.minimum[COLLISIO_Z] + radius;
+    redde effectus.retro[COLLISIO_Y] != COLLISIO_NULLA;
+}
+
+interior b32
+_terra_solum (
+    vacuum* contextus,
+       f32  x,
+       f32  z,
+       f32* y)
+{
+    constans HarenaBellum* b       = (constans HarenaBellum*)contextus;
+                      f32  summum  = 0.0f;
+                      i32  k;
+
+    per (k = ZEPHYRUM; k < b->capsarum; k++)
+    {
+        constans CollisioCapsa* c = &b->capsae[k];
+
+        si (   c->maximum[COLLISIO_Y] > summum
+            && c->maximum[COLLISIO_Y] < ASCENDI_POTEST
+            && x >= c->minimum[COLLISIO_X]
+            && x <= c->maximum[COLLISIO_X]
+            && z >= c->minimum[COLLISIO_Z]
+            && z <= c->maximum[COLLISIO_Z])
+        {
+            summum = c->maximum[COLLISIO_Y];
+        }
+    }
+    *y = summum;
+    redde VERUM;
+}
+
+/* status copiari potest: index ad se ipsum quoque gradu ponitur */
+interior vacuum
+_terram_iungere (
+    HarenaBellum* b,
+           Pugna* p)
+{
+    b->terra.contextus  = b;
+    b->terra.movere     = _terra_movere;
+    b->terra.solum      = _terra_solum;
+    p->terra            = &b->terra;
+}
+
+
+/* ==================================================
+ * Initium
+ * ================================================== */
+
+b32
+harena_bellum_solum_est (
+    s32 per_sola,
+    s32 profunditas)
+{
+    redde per_sola > ZEPHYRUM && profunditas >= PRIMUM
+        && (profunditas - PRIMUM) % per_sola == ZEPHYRUM
+        && profunditas % GIGANTIS != ZEPHYRUM;
+}
+
+/* altius: plures, celerius */
+interior CatervaMores
+_mores_catervae (
+    s32 profunditas)
+{
+    CatervaMores m      = caterva_mores_ordinarii();
+             s32 altum  = profunditas > PRIMUM ? profunditas - PRIMUM
+                 : ZEPHYRUM;
+
+    altum     = altum > XV ? XV : altum;
+    m.mora    -= 0.03f * (f32)altum;
+    m.summa   += (i32)altum / III;
+    redde m;
+}
+
+interior PugnaMores
+_mores_belli (
+    constans PugnaMores* mores)
+{
+    PugnaMores m = *mores;
+
+    m.doni_sors        = m.doni_sors < DONI_SORS ? m.doni_sors
+        : DONI_SORS;
+    m.spora_timida     = FALSUM;
+    m.limax_celeritas  *= LIMAX_CELERIOR;
+    redde m;
+}
+
+interior vacuum
+_athletam_ponere (
+                  Pugna* p,
+    constans PugnaMores* mores,
+                    i32  index,
+                    f32  x,
+                    f32  tutum)
+{
+    PugnaAthleta* a = &p->athletae[index];
+
+    pugna_athletam_erigere(p, mores, index, tutum);
+    a->x       = x;
+    a->y       = 0.0f;
+    a->z       = index ? 1.4f : p->athletarum > I ? -1.4f : 0.0f;
+    a->vx      = 0.0f;
+    a->vy      = 0.0f;
+    a->vz      = 0.0f;
+    a->ante_x  = 1.0f;
+    a->ante_z  = 0.0f;
+    a->solum   = 0.0f;
+}
+
+vacuum
+harena_bellum_incipere (
+           HarenaBellum* b,
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+                    i64  semen,
+                    s32  profunditas)
+{
+    PugnaMores belli  = _mores_belli(mores);
+           i32 athletarum  = pugna->athletarum;
+           s32 vita[PUGNA_ATHLETAE];
+           i64 suum = semen * XXXI + (i64)(i32)profunditas;
+           i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+        vita[k] = pugna->athletae[k].vita;
+    }
+    memset(b, ZEPHYRUM, magnitudo(*b));
+    b->profunditas  = profunditas;
+    b->catervae     = _mores_catervae(profunditas);
+    b->turrium      = turres_mores_ordinarii();
+    harena_bellum_campum_generare(semen, profunditas, &b->campus);
+    _capsas_struere(b);
+    b->facies.solum.profunditas  = profunditas;
+    b->facies.semen              = semen;
+    b->facies.cubiculum          = HARENA_HYPOGEUM_NULLUM;
+    b->facies.cubiculum_socii    = HARENA_HYPOGEUM_NULLUM;
+    _terram_iungere(b, pugna);
+    pugna_in_terra_incipere(pugna, &belli, &b->terra, athletarum, suum);
+    per (k = ZEPHYRUM; k < athletarum; k++)
+    {
+        _athletam_ponere(pugna, &belli, k, HARENA_BELLI_INITIUM,
+            TUTUM_ADVENAE);
+        pugna->athletae[k].vita = vita[k] < I ? I
+            : vita[k] > mores->vita ? mores->vita : vita[k];
+    }
+    turres_incipere(&b->turres);
+    per (k = ZEPHYRUM; k < b->campus.turrium; k++)
+    {
+        constans HarenaBellumTurris* t = &b->campus.turres[k];
+
+        (vacuum)turrim_addere(&b->turres, t->genus, t->vigil, t->x,
+            t->y, t->z);
+    }
+    propositum_incipere(&b->signum, 0.0f, 0.0f, HARENA_BELLI_AREA,
+        HARENA_BELLI_SECUNDAE, SIGNI_VITA);
+    caterva_incipere(&b->caterva, suum);
+    b->caterva.escae_radius  = HARENA_SIGNI_RADIUS + 0.4f;
+    b->caterva.escae_visus   = SIGNI_ALLICIT;
+    caterva_implere(&b->caterva, &b->catervae, b->campus.tramites,
+        HARENA_BELLI_TRAMITES, pugna, &belli, TURBAE_PRIMAE,
+        TURBAE_PARS);
+}
+
+
+/* ==================================================
+ * Gradus
+ * ================================================== */
+
+interior vacuum
+_signum_curare (
+      HarenaBellum* b,
+    constans Pugna* p)
+{
+    b32 adest = FALSUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < p->athletarum; k++)
+    {
+        constans PugnaAthleta* a = &p->athletae[k];
+
+        adest = adest || (a->actus != PUGNA_IACET
+            && propositum_intra(&b->signum, a->x, a->z));
+    }
+    per (k = ZEPHYRUM; k < b->caterva.eventuum; k++)
+    {
+        si (b->caterva.eventus[k].genus == CATERVA_EVENTUS_IMPINGIT)
+        {
+            propositum_ferire(&b->signum, I);
+        }
+    }
+    propositum_gradi(&b->signum, adest, PUGNA_DT);
+    b->caterva.esca  = b->signum.phasis == PROPOSITUM_DEFENDITUR;
+    b->patet         = b->signum.phasis == PROPOSITUM_PERACTUM;
+    b->patet_tempus  += b->patet ? PUGNA_DT : 0.0f;
+}
+
+interior vacuum
+_levare (
+           HarenaBellum* b,
+                  Pugna* p,
+    constans PugnaMores* mores)
+{
+    i32 iacens = p->athletae[ZEPHYRUM].actus == PUGNA_IACET ? ZEPHYRUM
+        : I;
+    constans PugnaAthleta* a    = &p->athletae[iacens];
+    constans PugnaAthleta* c    = &p->athletae[I - iacens];
+                      f32  d_x  = a->x - c->x;
+                      f32  d_z  = a->z - c->z;
+
+    si (   p->athletarum < II || a->actus != PUGNA_IACET
+        || c->actus == PUGNA_IACET
+        || d_x * d_x + d_z * d_z > LEVATIO_PROPE * LEVATIO_PROPE)
+    {
+        b->levatio = 0.0f;
+        redde;
+    }
+    b->levatio += PUGNA_DT;
+    si (b->levatio >= LEVATIO)
+    {
+        b->levatio = 0.0f;
+        pugna_athletam_erigere(p, mores, iacens, TUTUM_REDITUS);
+        p->athletae[iacens].vita = VITA_LEVATI;
+    }
+}
+
+vacuum
+harena_bellum_gradi (
+              HarenaBellum* b,
+                     Pugna* pugna,
+       constans PugnaMores* mores,
+    constans PugnaVoluntas* voluntates)
+{
+    PugnaMores belli  = _mores_belli(mores);
+           b32 stat   = FALSUM;
+           b32 in_scala  = FALSUM;
+           i32 k;
+
+    _terram_iungere(b, pugna);
+    caterva_gradi(&b->caterva, &b->catervae, b->campus.tramites,
+        HARENA_BELLI_TRAMITES, pugna, &belli, PUGNA_DT);
+    pugna_gradi(pugna, &belli, voluntates, PUGNA_DT);
+    turres_gradi(&b->turres, &b->turrium, pugna, &belli, PUGNA_DT);
+    _signum_curare(b, pugna);
+    _levare(b, pugna, &belli);
+    b->excitata  = FALSUM;
+    b->lusor_x   = pugna->athletae[ZEPHYRUM].x;
+    b->lusor_z   = pugna->athletae[ZEPHYRUM].z;
+    per (k = ZEPHYRUM; k < pugna->athletarum; k++)
+    {
+        constans PugnaAthleta* a  = &pugna->athletae[k];
+                          f32  z  = a->z - b->campus.scala_z;
+
+        si (a->actus == PUGNA_IACET)
+        {
+            perge;
+        }
+        stat         = VERUM;
+        b->excitata  = turrim_excitare(&b->turres, a->x, a->z, EXCITAT)
+            != PUGNA_NEMO || b->excitata;
+        in_scala = in_scala || (b->patet && a->x > SCALAE_X
+            && z < SCALAE_LATUS && z > -SCALAE_LATUS);
+    }
+    si (!stat)
+    {
+        pugna->exitus = PUGNA_PERDITA;
+    }
+    si (b->finis > ZEPHYRUM || in_scala)
+    {
+        b->finis++;
+    }
+}
+
+b32
+harena_bellum_peractum (
+    constans HarenaBellum* b)
+{
+    redde b->finis > HARENA_BELLI_FINIS;
+}
+
+vacuum
+harena_bellum_resurgere (
+           HarenaBellum* b,
+                  Pugna* pugna,
+    constans PugnaMores* mores)
+{
+    i32 k;
+
+    pugna->exitus  = PUGNA_PUGNATUR;
+    b->finis       = ZEPHYRUM;
+    b->levatio     = 0.0f;
+    per (k = ZEPHYRUM; k < pugna->athletarum; k++)
+    {
+        _athletam_ponere(pugna, mores, k, b->patet ? -3.0f
+            : HARENA_BELLI_INITIUM, TUTUM_REDITUS);
+        /* idem ictus statim non ferit */
+        pugna->athletae[k].prior_ictus = VERUM;
+    }
+}
+
+vacuum
+harena_bellum_socium_ponere (
+           HarenaBellum* b,
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+                    b32  adest)
+{
+    constans PugnaAthleta* primus  = &pugna->athletae[ZEPHYRUM];
+             PugnaAthleta* a       = &pugna->athletae[I];
+
+    si (adest == (pugna->athletarum > I))
+    {
+        redde;
+    }
+    b->levatio         = 0.0f;
+    pugna->athletarum  = adest ? II : I;
+    si (!adest)
+    {
+        redde;
+    }
+    *a = *primus;
+    si (primus->actus != PUGNA_IACET)
+    {
+        memset(a, ZEPHYRUM, magnitudo(*a));
+        a->x        = primus->x;
+        a->y        = primus->y;
+        a->z        = primus->z;
+        a->ante_x   = primus->ante_x;
+        a->ante_z   = primus->ante_z;
+        a->in_solo  = primus->in_solo;
+        a->solum    = primus->solum;
+        a->portata  = primus->portata;
+        a->meta     = PUGNA_NEMO;
+        pugna_athletam_erigere(pugna, mores, I, TUTUM_REDITUS);
+    }
+}
+
+
+/* ==================================================
+ * Automaton
+ * ================================================== */
+
+/* index creaturae vivae proximae, distantia; PUGNA_NEMO */
+interior i32
+_proxima (
+           constans Pugna* p,
+    constans PugnaAthleta* a,
+                      f32* distantia)
+{
+    i32 electa  = PUGNA_NEMO;
+    i32 k;
+
+    *distantia = AUTOMATON_PETIT;
+    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+    {
+        constans PugnaCreatura* c    = &p->creaturae[k];
+                           f32  d_x  = c->x - a->x;
+                           f32  d_z  = c->z - a->z;
+                           f32  d;
+
+        si (!c->adest || c->motus == PUGNA_MORITUR)
+        {
+            perge;
+        }
+        d = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+        si (d < *distantia)
+        {
+            *distantia  = d;
+            electa      = k;
+        }
+    }
+    redde electa;
+}
+
+PugnaVoluntas
+harena_bellum_automaton (
+    constans HarenaBellum* b,
+           constans Pugna* pugna,
+                      i32  athleta)
+{
+    constans PugnaAthleta* a     = &pugna->athletae[athleta];
+          constans Trames* via   = &b->campus.tramites[I];
+            PugnaVoluntas  v;
+                      f32  x;
+                      f32  z;
+                      f32  d;
+                      f32  l;
+                      i32  hostis = _proxima(pugna, a, &d);
+
+    memset(&v, ZEPHYRUM, magnitudo(v));
+    si (pugna->exitus == PUGNA_PERDITA)
+    {
+        v.ictus = pugna->passus % XX < X;
+        redde v;
+    }
+    trames_locus(via, trames_proximum(via, a->x, a->z, NIHIL) - 2.0f,
+        0.0f, &x, &z);
+    si (b->patet && a->x > 27.0f)
+    {
+        x = HARENA_BELLI_LONGUM;
+        z = b->campus.scala_z;
+    }
+    alioquin si (!b->patet && a->x > -5.0f)
+    {
+        /* signum custodit */
+        x = -3.0f;
+        z = 1.5f;
+        si (hostis != PUGNA_NEMO)
+        {
+            x = pugna->creaturae[hostis].x;
+            z = pugna->creaturae[hostis].z;
+            x = x > 6.0f ? 6.0f : x;
+        }
+    }
+    x  -= a->x;
+    z  -= a->z;
+    l  = (f32)sqrt((f64)(x * x + z * z));
+    si (l > 0.3f)
+    {
+        v.x = x / l;
+        v.z = z / l;
+    }
+    v.ictus = hostis != PUGNA_NEMO && d < ICTUS_PROPE
+        && pugna->passus % XII < VI;
+    redde v;
+}
+
+i32
+harena_bellum_signatura (
+    constans HarenaBellum* b)
+{
+    i32 summa  = turres_signatura(&b->turres);
+    f32 tempus = b->signum.tempus + 0.0f;
+    i32 bita;
+
+    memcpy(&bita, &tempus, magnitudo(bita));
+    summa  = (summa ^ bita) * 16777619u;
+    summa  = (summa ^ (i32)b->signum.vita) * 16777619u;
+    summa  = (summa ^ b->caterva.emissae) * 16777619u;
+    summa  = (summa ^ b->caterva.transierunt) * 16777619u;
+    redde (summa ^ b->finis) * 16777619u;
+}

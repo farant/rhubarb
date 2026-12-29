@@ -392,6 +392,34 @@ new modifier needs no new code. `missilia` makes the thrown things fly.
 | `corvi_duces` | Three crows that come from behind the player, pass low overhead and fly ahead to a place, so that the way there is seen without looking up. | `corvi_duces_evocare(&d, semen, x, z, solum, &meta)`, then `corvi_duces_gradi(&d, &mores, dt, sola, x, y, z)` while `d.numerus` |
 | `corvi_pictura` | The crow itself, built in code: twelve wing poses, gliding, sitting, pecking. Drawn at any distance and never blurred. | `corvi_picturam_struere(&p, piscina)`, then `corvi_picturam_locare(&p, &avis, scala, index)` |
 
+### `trames`
+
+The first of four parts of a tower defence map (with `caterva`, `turres` and
+`propositum`), each without a picture and without knowing the game around it.
+`harena_bellum` puts them together.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `trames` | A lane: a bent line with a width. Where is a point along it, which lane is nearest. | `trames_addere(&lane, x, z)`, then `trames_locus(&lane, distance, side, &x, &z)` |
+
+### `caterva`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `caterva` | An endless stream of enemies along lanes. They turn on a player who comes near, and can be lured to a point. | `caterva_gradi(&c, &mores, lanes, count, &pugna, &pugnae, dt)` before `pugna_gradi` |
+
+### `turres`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `turres` | Friendly towers: a plain one and one with exploding shots. A new kind is a row of numbers. Sleeping towers wake when told. | `turrim_addere(&t, TURRIS_DISPLODENS, FALSUM, x, y, z)`, then `turres_gradi` after `pugna_gradi` |
+
+### `propositum`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `propositum` | A place to defend for some seconds: when the time runs, when it breaks, when it is done. | `propositum_gradi(&p, someone_is_there, dt)` |
+
 ### `antrum`
 
 | Module | What it is for | Start with |
@@ -679,7 +707,11 @@ minecart rides, where the cart rolls by itself and you jump: the setting
 `harena.carrus.per` says one in how many, and `-carrus` starts on one. On floor 4, and
 then every few floors (`harena.vorago.per`), you are a hole instead: you
 swallow the things on a table, then the whole room, then a hall with a
-stone golem and the rubble over the stairs; `-vorago` starts there. With `-gigas` you
+stone golem and the rubble over the stairs; `-vorago` starts there. On floor 7, and then every few floors
+(`harena.bellum.per`), you cross a battlefield: an endless stream of enemies
+walks down three lanes, friendly towers shoot at them, and halfway you defend
+a crystal for 30 seconds before the way to the stairs opens; `-bellum` starts
+there. With `-gigas` you
 fight one huge mossy golem instead; it also waits in the boss hall on every
 third floor. A second player can join there too.
 
@@ -705,6 +737,9 @@ them; `-hypogeum -solum 9 -cubiculum boss` starts in the hall of a floor.
 | `harena_vorago_aula` | The golem hall: thrown boulders feed the hole until the golem fits. | `harena_aula_gradi(&aula, &pugna, &mores, NIHIL, x, z, &devoratio)` |
 | `harena_vorago_campus` | Lays the table and furnishes the room from a seed; the solid shape of every thing. | `harena_vorago_mensam_instruere(res, semen)` |
 | `harena_vorago_pictura` | Draws it: cups, plates, potions, furniture, the shaft, and the camera that moves back from the table. | `harena_vorago_picturam_incipere(p, pictrix, &vorago)` |
+| `harena_bellum` | The rules of a battlefield floor: cross to the crystal, defend it, get to the stairs. | `harena_bellum_incipere(&bellum, &pugna, &mores, semen, profunditas)` |
+| `harena_bellum_campus` | Its map from a seed: lanes, ridges, towers. | `harena_bellum_campum_generare(semen, profunditas, &campus)` |
+| `harena_bellum_pictura` | Draws it: ground, towers and their shots, crystal, barrier, nests. | `harena_bellum_picturam_incipere(p, pictrix, &bellum)` |
 | `harena_lateris_formae` | Shapes that both kinds of side-scrolling floor use: lantern, stairs, tinted stone. | `harena_formam_lucernae(piscina, &forma, VERUM)` |
 | `harena_scriptura` | Writes over the picture: hearts, map, key, golem health, hints, the fade on the stairs. Knows no window. | `harena_scriptura_hypogeum(&s, &h, &pugna, &gigantis)` |
 | `harena_apparatus` | Loads every model the fight games need and builds their pictures, for any game that opens a fight room or dungeon. | `harena_apparatum_struere(&a, piscina, &library, sp, HARENA_LOCUS_HYPOGEUM)` |
