@@ -30,3 +30,13 @@ changes followed.
 - A calling animal is silent beyond 70 units (sonus_ambiens.c), so a
   distant flock's caw is placed 30 units from the player on the line to
   the real entrance.
+
+## 2026-12-29: keeping out of the camera
+
+A leading crow flew between the player and the camera and filled the
+screen. corvi_oculum_vitare keeps every flying crow at least
+CORVI_AB_OCULO (5) from the eye: it steers aside in advance, and a hard
+push does the rest, also when the camera swings into a bird
+(ambulator_corvi_oculum_ponere, once per picture, before drawing). The
+leading crows also aim 3.5 beyond the player as seen from the camera, so
+they pass in view and not behind it.

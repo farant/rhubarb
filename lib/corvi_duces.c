@@ -16,6 +16,7 @@
 #define SUPRA_SOLUM      2.4f
 #define GRADUS_ALTUM     0.12f
 #define TRANSITUS        10.0f     /* ultra personam: iam transierunt */
+#define ULTRA_PERSONAM   3.5f
 #define PROPE_METAM      14.0f
 #define AETAS_SUMMA      100.0f
 #define PROPERANTES      1.9f      /* partes celeritatis gregis */
@@ -105,7 +106,8 @@ _avis_gradi (
                     f32  solum,
                     f32  persona_x,
                     f32  persona_y,
-                    f32  persona_z)
+                    f32  persona_z,
+    constans CorviLocus* oculus)
 {
     f32 celeritas  = mores->celeritas * a->celeritas
         * (d->praeterierunt ? PRAEEUNTES : PROPERANTES);
@@ -132,10 +134,20 @@ _avis_gradi (
         f32 m_z  = d->meta.z - persona_z;
         f32 l    = (f32)sqrt((f64)(m_x * m_x + m_z * m_z)) + 0.001f;
 
-        m_x  /= l;
-        m_z  /= l;
-        p_x  += m_x * (TRANSITUS + 8.0f) - m_z * latus;
-        p_z  += m_z * (TRANSITUS + 8.0f) + m_x * latus;
+        m_x /= l;
+        m_z /= l;
+        p_x += m_x * (TRANSITUS + 8.0f) - m_z * latus;
+        p_z += m_z * (TRANSITUS + 8.0f) + m_x * latus;
+        si (oculus)
+        {
+            /* via paulo ultra personam: ab oculo spectatur */
+            f32 u_x = persona_x - oculus->x;
+            f32 u_z = persona_z - oculus->z;
+
+            l    = (f32)sqrt((f64)(u_x * u_x + u_z * u_z)) + 0.001f;
+            p_x  += u_x / l * ULTRA_PERSONAM;
+            p_z  += u_z / l * ULTRA_PERSONAM;
+        }
         l    = (f32)sqrt((f64)(p_x * p_x + p_z * p_z)) + 0.001f;
         d_x  = p_x / l;
         d_z  = p_z / l;
@@ -156,6 +168,10 @@ _avis_gradi (
     a->x += a->vx * dt;
     a->y += a->vy * dt;
     a->z += a->vz * dt;
+    si (oculus)
+    {
+        corvi_oculum_vitare(a, oculus, dt);
+    }
     si (a->y < solum + 1.0f)
     {
         a->y = solum + 1.0f;
@@ -195,7 +211,8 @@ corvi_duces_gradi (
            constans f32* sola,
                     f32  persona_x,
                     f32  persona_y,
-                    f32  persona_z)
+                    f32  persona_z,
+    constans CorviLocus* oculus)
 {
     f32 d_x;
     f32 d_z;
@@ -221,7 +238,7 @@ corvi_duces_gradi (
     per (k = ZEPHYRUM; k < d->numerus; k++)
     {
         _avis_gradi(d, mores, &d->aves[k], dt, sola[k], persona_x,
-            persona_y, persona_z);
+            persona_y, persona_z, oculus);
     }
     /* ultimus ad metam: cum grege miscentur */
     si (   d->aetas > AETAS_SUMMA

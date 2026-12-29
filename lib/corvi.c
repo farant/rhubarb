@@ -18,6 +18,8 @@
 #define VICES             6.0f
 #define VICES_NOCTIS      0.9f
 #define INCLINATIO_SUMMA  0.95f
+#define PRAEVISIO         22.0f     /* hinc oculus vitatur */
+#define DECLINATIO        24.0f     /* a latere, per secundam bis */
 
 CorviMores
 corvi_mores_ordinarii (vacuum)
@@ -187,6 +189,73 @@ corvi_incipere (
         a->vz      = -(f32)sinus * g->gyrus * mores->celeritas;
         a->angulus = (f32)mathematica_arcus_tangens((f64)a->vx,
             (f64)a->vz);
+    }
+}
+
+vacuum
+corvi_oculum_vitare (
+                 Corvus* a,
+    constans CorviLocus* oculus,
+                    f32  dt)
+{
+    f32 d_x      = a->x - oculus->x;
+    f32 d_y      = a->y - oculus->y;
+    f32 d_z      = a->z - oculus->z;
+    f32 radius2  = CORVI_AB_OCULO * CORVI_AB_OCULO - d_y * d_y;
+    f32 cursus   = (f32)sqrt((f64)(a->vx * a->vx + a->vz * a->vz));
+    f32 n_x      = 1.0f;
+    f32 n_z      = 0.0f;
+    f32 longe;
+    f32 radius;
+
+    si (a->status == CORVUS_SEDET || a->status == CORVUS_DESCENDIT)
+    {
+        redde;
+    }
+    si (cursus > 0.01f)
+    {
+        f32 ante   = -(d_x * a->vx + d_z * a->vz) / cursus;
+        f32 latus  = (d_x * a->vz - d_z * a->vx) / cursus;
+
+        n_x = a->vz / cursus;
+        n_z = -a->vx / cursus;
+        si (latus < 0.0f)
+        {
+            latus  = -latus;
+            n_x    = -n_x;
+            n_z    = -n_z;
+        }
+        si (   ante > 0.0f && ante < PRAEVISIO
+            && latus < CORVI_AB_OCULO + 1.0f
+            && d_y < CORVI_AB_OCULO + 1.0f
+            && d_y > -CORVI_AB_OCULO - 1.0f)
+        {
+            a->vx += n_x * DECLINATIO * dt;
+            a->vz += n_z * DECLINATIO * dt;
+        }
+    }
+    si (radius2 <= 0.0f)
+    {
+        redde;
+    }
+    radius  = (f32)sqrt((f64)radius2);
+    longe   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    si (longe >= radius)
+    {
+        redde;
+    }
+    si (longe > 0.01f)
+    {
+        n_x = d_x / longe;
+        n_z = d_z / longe;
+    }
+    a->x    = oculus->x + n_x * radius;
+    a->z    = oculus->z + n_z * radius;
+    cursus  = a->vx * n_x + a->vz * n_z;
+    si (cursus < 0.0f)
+    {
+        a->vx -= n_x * cursus;
+        a->vz -= n_z * cursus;
     }
 }
 
