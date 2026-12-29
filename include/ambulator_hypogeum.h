@@ -14,7 +14,8 @@
  *
  * USUS:
  *   h = ambulator_hypogeum_creare(piscina, sp, &bibliotheca, &sonus);
- *   si (ambulator_hypogeum_intrare(h, os->semen, persona, &p)) ...
+ *   si (ambulator_hypogeum_intrare(h, os->semen, persona, &p,
+ *           &mores)) ...
  *   eventum quemque: ambulator_hypogeum_clavis(h, &e);
  *   quoque quadro: si (!ambulator_hypogeum_agere(h, ms, lat, alt))
  *       foras; ambulator_hypogeum_pingere(h, pictrix, index);
@@ -28,6 +29,7 @@
 #include "bibliotheca_rerum.h"
 #include "eventus.h"
 #include "harena_descensus.h"
+#include "harena_mores.h"
 #include "moderamen.h"
 #include "pictrix.h"
 #include "piscina.h"
@@ -39,6 +41,20 @@
 
 nomen structura AmbulatorHypogeum AmbulatorHypogeum;
 
+/* mores vocantis (ambulator_constitutio.h): quoque gradu leguntur,
+ * ergo quod homo mutat statim valet. NIHIL nullum licet */
+nomen structura {
+             constans PugnaMores* pugna;
+            constans HarenaMores* visus;
+          constans HypogeumMores* incolarum;
+             constans GigasMores* gigantis;
+             constans GigasMores* truces;
+      constans HarenaMercesMores* mercium;
+      constans HarenaIactusMores* iactuum;
+    constans HarenaElementaMores* elementorum;
+             constans ArtesMores* artium;
+} AmbulatorHypogeumMores;
+
 /* @sonus: exitus ludi iam apertus, aut NIHIL (tacet). NIHIL: figurae
  * aut memoria desunt */
 AmbulatorHypogeum*
@@ -49,14 +65,14 @@ ambulator_hypogeum_creare (
                  SonusAmbiens* sonus);
 
 /* @persona: index personae ludi (personae_ludi.h). @possessiones:
- * et @artium maneant dum intus est */
+ * et quae @mores monstrat maneant dum intus est */
 b32
 ambulator_hypogeum_intrare (
-      AmbulatorHypogeum* h,
-                    i64  semen,
-                    i32  persona,
-           Possessiones* possessiones,
-    constans ArtesMores* artium);
+                 AmbulatorHypogeum* h,
+                               i64  semen,
+                               i32  persona,
+                      Possessiones* possessiones,
+    constans AmbulatorHypogeumMores* mores);
 
 vacuum
 ambulator_hypogeum_clavis (
