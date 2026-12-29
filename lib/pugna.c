@@ -24,6 +24,9 @@
 #define DISTANTIA_DUCIS 1000.0f
 /* vagans rarius salit quam petens */
 #define VAGATIONIS_MORA 2.2f
+#define TOLLIT          3.5f           /* ictus ultimus sursum pellit */
+#define ANGULUS_TOTUS   180.0f
+#define PARS_ULTIMI     0.55f          /* catenae perpetuae: denuo */
 
 
 /* ==================================================
@@ -397,7 +400,7 @@ _creaturam_ferire (
                     f32  ad_x,
                     f32  ad_z,
                     f32  impulsus,
-                    b32  tollit,
+                    f32  tollit,
                     f32  gelu)
 {
     PugnaCreatura* c = &p->creaturae[index];
@@ -430,9 +433,9 @@ _creaturam_ferire (
         c->y + 0.45f * c->scala, c->z, ad_x, ad_z, (f32)damnum);
     si (c->vita > ZEPHYRUM)
     {
-        si (tollit)
+        si (tollit > 0.0f)
         {
-            c->vy = 3.5f;
+            c->vy = tollit;
         }
         _creaturae_motum_ponere(c, PUGNA_DOLET);
         redde;
@@ -535,7 +538,7 @@ pugna_creaturam_percutere (
         redde FALSUM;
     }
     _creaturam_ferire(pugna, mores, index, damnum, ad_x, ad_z, impulsus,
-        FALSUM, 0.0f);
+        0.0f, 0.0f);
     redde VERUM;
 }
 
@@ -586,6 +589,89 @@ _proxima (
     redde optima;
 }
 
+f32
+pugna_ictus_distantia (
+      constans PugnaMores* mores,
+    constans PugnaAthleta* athleta)
+{
+    redde mores->ictus[athleta->ictus].distantia + athleta->portata
+        + athleta->ictus_longior;
+}
+
+b32
+pugna_ictus_ultimus (
+    constans PugnaAthleta* athleta)
+{
+    redde athleta->ictus == PUGNA_ICTUUM - I;
+}
+
+f32
+pugna_ictus_angulus (
+      constans PugnaMores* mores,
+    constans PugnaAthleta* athleta)
+{
+    si (athleta->finis_circumit && pugna_ictus_ultimus(athleta))
+    {
+        redde ANGULUS_TOTUS;
+    }
+    redde _minimum(mores->ictus[athleta->ictus].angulus
+        + athleta->ictus_latior, ANGULUS_TOTUS);
+}
+
+f32
+pugna_impressionis_distantia (
+      constans PugnaMores* mores,
+    constans PugnaAthleta* athleta)
+{
+    redde mores->impressio_distantia
+        * (1.0f + athleta->impressio_aucta);
+}
+
+/* duo primi alternant, ultimus semper idem: catena longior eosdem
+ * gestus repetit */
+interior i32
+_ictus_ordinis (
+    constans PugnaAthleta* a,
+                      i32  ordo)
+{
+    si (ordo + I >= PUGNA_ICTUUM + a->ictus_additi)
+    {
+        redde PUGNA_ICTUUM - I;
+    }
+    redde ordo % (PUGNA_ICTUUM - I);
+}
+
+/* licetne nunc ictum proximum catenae incipere? */
+interior b32
+_catena_licet (
+      constans PugnaMores* m,
+    constans PugnaAthleta* a)
+{
+    constans PugnaMosIctus* i = &m->ictus[a->ictus];
+
+    si (pugna_ictus_ultimus(a))
+    {
+        redde a->catena_perpetua && a->tempus >= i->finis * PARS_ULTIMI;
+    }
+    redde i->catena > 0.0f && a->tempus >= i->catena;
+}
+
+interior vacuum
+_percussam_notare (
+    PugnaAthleta* a,
+             i32  index)
+{
+    a->percussae[index / XXXII] |= (i32)I << (index % XXXII);
+}
+
+interior b32
+_percussa_est (
+    constans PugnaAthleta* a,
+                      i32  index)
+{
+    redde (a->percussae[index / XXXII] >> (index % XXXII)) & I;
+}
+
 interior vacuum
 _ictum_incipere (
                      Pugna* p,
@@ -606,12 +692,13 @@ _ictum_incipere (
         a->ante_z = z;
     }
     _actum_ponere(a, PUGNA_FERIT);
-    a->ictus        = ordo;
+    a->ictus_ordo   = ordo;
+    a->ictus        = _ictus_ordinis(a, ordo);
     a->iter         = 0.0f;
     a->petit_ictum  = 0.0f;
     a->meta         = _proxima(p, a, a->ante_x, a->ante_z,
         m->auxilium_distantia, m->auxilium_angulus);
-    _athleta_nuntiat(p, PUGNA_EVENTUS_VIBRAT, index, (f32)ordo);
+    _athleta_nuntiat(p, PUGNA_EVENTUS_VIBRAT, index, (f32)a->ictus);
 }
 
 /* fuga solita aut, dum ea reficitur, una ex additis */
@@ -776,7 +863,13 @@ _ictum_ferre (
 {
               PugnaAthleta* a        = &p->athletae[index];
     constans PugnaMosIctus* i        = &m->ictus[a->ictus];
-                       f32  cosinus  = _cosinus_graduum(i->angulus);
+                       f32  longe    = pugna_ictus_distantia(m, a);
+                       f32  angulus  = pugna_ictus_angulus(m, a);
+                       f32  cosinus  = _cosinus_graduum(angulus);
+                       b32  undique  = angulus >= ANGULUS_TOTUS;
+                       f32  tollit   = !pugna_ictus_ultimus(a) ? 0.0f
+                           : (a->finis_tollit > 0.0f ? a->finis_tollit
+                           : TOLLIT);
                        i32  numerus  = ZEPHYRUM;
                        i32  k;
 
@@ -797,13 +890,15 @@ _ictum_ferre (
             x = a->ante_x;
             z = a->ante_z;
         }
-        si (   l >= i->distantia + a->portata + 0.45f * c->scala
-            || (l >= 0.6f && x * a->ante_x + z * a->ante_z < cosinus))
+        si (   l >= longe + 0.45f * c->scala
+            || (!undique && l >= 0.6f
+            && x * a->ante_x + z * a->ante_z < cosinus))
         {
             perge;
         }
         _creaturam_ferire(p, m, k, i->damnum, x, z, i->impulsus,
-            a->ictus == PUGNA_ICTUUM - I, i->gelu);
+            tollit, i->gelu);
+        _percussam_notare(a, k);
         numerus++;
     }
     si (numerus > ZEPHYRUM)
@@ -813,11 +908,13 @@ _ictum_ferre (
     }
 }
 
+/* @levis: ictus ultimus solum quatit; quos ipse percussit praeterit */
 interior vacuum
 _imprimere_solum (
                   Pugna* p,
     constans PugnaMores* m,
-                    i32  index)
+                    i32  index,
+                    b32  levis)
 {
     PugnaAthleta* a        = &p->athletae[index];
              i32  numerus  = ZEPHYRUM;
@@ -841,15 +938,17 @@ _imprimere_solum (
             x = a->ante_x;
             z = a->ante_z;
         }
-        si (l >= m->impressio_distantia + 0.4f * c->scala)
+        si (   l >= pugna_impressionis_distantia(m, a) + 0.4f * c->scala
+            || (levis && _percussa_est(a, k)))
         {
             perge;
         }
-        prope = l - _eminentia(c) < m->impressio_prope;
+        prope = !levis && l - _eminentia(c) < m->impressio_prope;
         _creaturam_ferire(p, m, k, prope ? m->impressio_damnum
             : m->impressio_damnum_procul, x, z,
-            prope ? 2.0f : m->impressio_impulsus, !prope,
+            prope ? 2.0f : m->impressio_impulsus, prope ? 0.0f : TOLLIT,
             m->impressio_gelu);
+        _percussam_notare(a, k);
         numerus++;
     }
     si (numerus > ZEPHYRUM)
@@ -951,6 +1050,8 @@ _athletam_gradi (
              b32  gravis  = VERUM;
              b32  solum;
 
+    a->percussae[ZEPHYRUM]  = ZEPHYRUM;
+    a->percussae[I]         = ZEPHYRUM;
     _bullas_legere(a, m, v, dt);
     si (a->gelu > 0.0f)
     {
@@ -993,6 +1094,10 @@ _athletam_gradi (
                     ATHLETAE_ALTITUDO, a->ante_x * iter, 0.0f,
                     a->ante_z * iter);
                 _ictum_ferre(p, m, index);
+                si (a->finis_quatit && pugna_ictus_ultimus(a))
+                {
+                    _imprimere_solum(p, m, index, VERUM);
+                }
                 si (a->gelu > 0.0f)
                 {
                     redde;
@@ -1000,12 +1105,12 @@ _athletam_gradi (
             }
             si (a->percussit)
             {
-                b32 catena = i->catena > 0.0f
-                    && a->ictus + I < PUGNA_ICTUUM
-                    && a->tempus >= i->catena;
+                b32 catena  = _catena_licet(m, a);
+                i32 ordo    = pugna_ictus_ultimus(a) ? ZEPHYRUM
+                    : a->ictus_ordo + I;
 
                 si (_petita_facere(p, m, index, v, VERUM, VERUM, catena,
-                    a->ictus + I))
+                    ordo))
                 {
                     frange;
                 }
@@ -1166,7 +1271,7 @@ _athletam_gradi (
         si (a->actus == PUGNA_CADIT)
         {
             _actum_ponere(a, PUGNA_IMPRESSIT);
-            _imprimere_solum(p, m, index);
+            _imprimere_solum(p, m, index, FALSUM);
         }
         alioquin si (!a->in_solo)
         {

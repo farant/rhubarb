@@ -21,6 +21,7 @@
 #define ARCUS_ANTE         0.07f           /* secundae circa ictum */
 #define ARCUS_POST         0.10f
 #define ARCUS_ALTITUDO     0.75f
+#define LATIOR             0.45f           /* tangens versionis */
 #define PARTICULAE         DXII
 #define VAPORES            CXXVIII
 #define MIXTIO             0.07f           /* secundae inter cyclos */
@@ -1585,16 +1586,24 @@ _arcum_locare (
     f32 u = (t - m->ictus[a->ictus].tempus + ARCUS_ANTE)
         / (ARCUS_ANTE + ARCUS_POST);
     i32 gradus;
+    i32 k;
 
     si (u < 0.0f || u >= 1.0f)
     {
         redde;
     }
     gradus = (i32)(u * (f32)ARCUS_GRADUS);
-    _locare(index, p->arcus[a->ictus][gradus].statua,
-        p->arcus[a->ictus][gradus].matrices, _locatio(x,
-        y + ARCUS_ALTITUDO, z, a->ante_x, a->ante_z,
-        (m->ictus[a->ictus].distantia + a->portata) / 1.9f, 0.0f));
+    /* ictus latior bis pingitur, utrimque versus */
+    per (k = ZEPHYRUM; k < (a->ictus_latior > 0.0f ? II : I); k++)
+    {
+        f32 v = a->ictus_latior > 0.0f ? (k ? LATIOR : -LATIOR) : 0.0f;
+
+        _locare(index, p->arcus[a->ictus][gradus].statua,
+            p->arcus[a->ictus][gradus].matrices, _locatio(x,
+            y + ARCUS_ALTITUDO, z, a->ante_x + a->ante_z * v,
+            a->ante_z - a->ante_x * v,
+            pugna_ictus_distantia(m, a) / 1.9f, 0.0f));
+    }
 }
 
 interior vacuum

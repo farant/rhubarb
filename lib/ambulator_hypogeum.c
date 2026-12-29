@@ -433,6 +433,8 @@ ambulator_hypogeum_agere (
         h->possessiones->artes.nodi[ZEPHYRUM];
     h->descensus.iactus.arci[ZEPHYRUM] =
         h->possessiones->artes.nodi[ARTES_ARCUS(ZEPHYRUM)];
+    h->descensus.ictus.lusores[ZEPHYRUM].modi =
+        h->possessiones->artes.nodi[ARTES_ICTUS(ZEPHYRUM)];
     per (; gradus > ZEPHYRUM && intus; gradus--)
     {
         intus = _gradi(h, ratio);

@@ -34,8 +34,9 @@
 /* additamenta quae aedificatio haec novit. Plagula gradus minoris,
  * antequam aperiatur, iuxta se transcribitur: "VIA.ante-N"; quod si fieri
  * non potuit, possessiones_aperire NIHIL reddit.
- * I: arcus (possessiones.arcus) */
-#define POSSESSIONES_GRADUS  I
+ * I: arcus (possessiones.arcus); II: persona et titulus (alio in ramo
+ * scripta); III: ictus (possessiones.ictus) */
+#define POSSESSIONES_GRADUS  III
 
 nomen structura {
     Peculium peculium;
@@ -58,7 +59,8 @@ possessiones_aperire (
           Possessiones* p,
    LudusServatusStatus* status);
 
-/* VERUM: linea artium aut arcus in plagula laesa est aut versionis novioris.
+/* VERUM: linea artium, arcus aut ictuum in plagula laesa est aut
+ * versionis novioris.
  * Lusor cum arbore nova ludit; linea ipsa in plagula manet, nec artes
  * hoc cursu servantur. Exemplar plagulae iuxta iacet,
  * "VIA.artes-HEX", semel per lineam quamque; quod si fieri non potuit,

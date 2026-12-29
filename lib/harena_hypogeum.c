@@ -2127,15 +2127,16 @@ _ictu_tangitur (
     constans PugnaAthleta* a,
       constans PugnaMores* m)
 {
-    constans PugnaMosIctus* i = &m->ictus[a->ictus];
-                       f32  x = d->x - a->x;
-                       f32  z = d->z - a->z;
-                       f32  l = (f32)sqrt((f64)(x * x + z * z));
+    f32 angulus  = pugna_ictus_angulus(m, a);
+    f32 x        = d->x - a->x;
+    f32 z        = d->z - a->z;
+    f32 l        = (f32)sqrt((f64)(x * x + z * z));
 
     redde a->y < DOLII_SUMMUM + 0.6f && a->y > -1.0f
-        && l < i->distantia + a->portata + DOLII_LATUS
-        && (l < DOLII_IUXTA || x * a->ante_x + z * a->ante_z
-            >= l * (f32)cos((f64)(i->angulus * 0.01745329252f)));
+        && l < pugna_ictus_distantia(m, a) + DOLII_LATUS
+        && (l < DOLII_IUXTA || angulus >= 180.0f
+        || x * a->ante_x + z * a->ante_z
+            >= l * (f32)cos((f64)(angulus * 0.01745329252f)));
 }
 
 interior vacuum
@@ -2285,11 +2286,15 @@ _dolia_curare (
             constans PugnaEventus* e = &p->eventus[k];
                               f32  x = e->x - d->x;
                               f32  z = e->z - d->z;
-                              f32  r = m->impressio_distantia
-                                  + DOLII_LATUS;
+                              f32  r = DOLII_LATUS;
 
-            si (   e->genus == PUGNA_EVENTUS_IMPRIMIT
-                && x * x + z * z < r * r)
+            si (e->genus != PUGNA_EVENTUS_IMPRIMIT)
+            {
+                perge;
+            }
+            r += pugna_impressionis_distantia(m,
+                &p->athletae[e->index]);
+            si (x * x + z * z < r * r)
             {
                 _accendere(d, p, n->dolii_mora);
             }

@@ -124,6 +124,7 @@ externus constans ProvenientiaRelatio provenientia_harena;
 #define NUMERORUM_VIA         "build/harena/numeri.volumen"
 #define ARTIUM_VIA            "build/harena/artes.txt"
 #define ARCUS_VIA             "build/harena/arcus.txt"
+#define ICTUS_VIA             "build/harena/ictus.txt"
 #define DEFECTUUM_VIA         "build/harena/defectus.acta"
 #define PERSONAE_QUADRA       CL
 #define GRADUS_PER_SECUNDAM   LX
@@ -178,6 +179,7 @@ nomen structura {
                    i32  artes;         /* vexilla; 0: nullae */
                    i32  arcus;         /* idem, arcus */
                    b32  cum_arcu;      /* arcus in manu */
+                   i32  ictus;         /* idem, ictuum */
                    i32  pagina;        /* tabellae artium patentis */
 } Optiones;
 
@@ -284,7 +286,8 @@ _usus (vacuum)
         "               [-fauces N (H: be a hole, N times a floor)]\n"
         "               [-glandes N] [-modi split,bounce,big,sprout,\n"
         "                frost,fire,electric,frost-barrels]\n"
-        "               [-artes SKILLS] [-arcus SKILLS] [-pagina 1|2|3|4]\n"
+        "               [-artes SKILLS] [-arcus SKILLS] [-ictus SKILLS]\n"
+        "               [-pagina 1|2|3|4|5]\n"
         "               [-asseclae N [-formae]]]\n"
         "              [-gigas [-duo]] [-truces 1..3 [-duo]]\n"
         "       harena -rogare WORDS\n"
@@ -377,6 +380,11 @@ _numerus_optionis (
         o->arcus     = (i32)a;
         o->cum_arcu  = VERUM;
         redde a >= ZEPHYRUM;
+    }
+    si (strcmp(titulus, "-ictus") == ZEPHYRUM)
+    {
+        o->ictus = (i32)a;
+        redde a > ZEPHYRUM;
     }
     si (strcmp(titulus, "-pagina") == ZEPHYRUM)
     {
@@ -661,6 +669,7 @@ _artes_servare (
 {
     character linea[ARTES_LINEA_MAXIMA];
     character arcus[ARTES_LINEA_MAXIMA];
+    character ictus[ARTES_LINEA_MAXIMA];
 
     si (!cursus->artes_manent)
     {
@@ -668,9 +677,12 @@ _artes_servare (
     }
     artes_scribere(&cursus->artes, linea);
     artes_arcum_scribere(&cursus->artes, arcus);
+    artes_ictus_scribere(&cursus->artes, ictus);
     si (   !filum_scribere(ARTIUM_VIA, chorda_ex_literis(linea,
         cursus->piscina))
         || !filum_scribere(ARCUS_VIA, chorda_ex_literis(arcus,
+        cursus->piscina))
+        || !filum_scribere(ICTUS_VIA, chorda_ex_literis(ictus,
         cursus->piscina)))
     {
         fprintf(stderr, "harena: cannot write %s\n", ARTIUM_VIA);
@@ -732,7 +744,20 @@ _artes_aperire (
             cursus->artes_manent = FALSUM;
         }
     }
-    si (o->artes || o->cum_arcu)
+    si (cursus->artes_manent && filum_existit(ICTUS_VIA))
+    {
+        chorda t = filum_legere_totum(ICTUS_VIA, cursus->piscina);
+
+        si (!artes_ictus_legere(&cursus->artes, chorda_ut_cstr(t,
+            cursus->piscina)))
+        {
+            fprintf(stderr, "harena: %s: not readable, melee starts"
+                " without skills; the file stays as it is and skills"
+                " are not saved in this run\n", ICTUS_VIA);
+            cursus->artes_manent = FALSUM;
+        }
+    }
+    si (o->artes || o->cum_arcu || o->ictus)
     {
         cursus->artes_manent   = FALSUM;
         cursus->artes_omnes    = VERUM;
@@ -740,6 +765,8 @@ _artes_aperire (
         (vacuum)artes_ponere(&cursus->artes, ZEPHYRUM, o->artes);
         (vacuum)artes_ponere(&cursus->artes, ARTES_ARCUS(ZEPHYRUM),
             o->arcus);
+        (vacuum)artes_ponere(&cursus->artes, ARTES_ICTUS(ZEPHYRUM),
+            o->ictus);
         cursus->artes.tela[ZEPHYRUM] = o->cum_arcu ? (i32)TELUM_ARCUS
             : (i32)TELUM_GLANS;
     }
@@ -2348,6 +2375,8 @@ _gradum_agere (
         cursus->descensus.iactus.modi[k] = cursus->artes.nodi[k];
         cursus->descensus.iactus.arci[k]
             = cursus->artes.nodi[ARTES_ARCUS(k)];
+        cursus->descensus.ictus.lusores[k].modi
+            = cursus->artes.nodi[ARTES_ICTUS(k)];
         cursus->pugna.athletae[k].portata
             = cursus->visus.portata[cursus->persona[k]];
     }

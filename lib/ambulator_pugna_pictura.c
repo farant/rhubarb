@@ -16,6 +16,7 @@
 #define ARCUS_ANTE         0.07f           /* secundae circa ictum */
 #define ARCUS_POST         0.10f
 #define ARCUS_ALTITUDO     0.95f
+#define LATIOR             0.45f           /* tangens versionis */
 #define PARTICULAE         DXII
 #define MIXTIO             0.09f           /* secundae inter gestus */
 #define MIXTIO_ICTUS       0.03f
@@ -1095,6 +1096,7 @@ _arcum_locare (
     constans PugnaAthleta* b = &prior->athletae[ZEPHYRUM];
                       f32  u;
                       i32  gradus;
+                      i32  k;
 
     si (a->actus != PUGNA_FERIT)
     {
@@ -1107,12 +1109,20 @@ _arcum_locare (
         redde;
     }
     gradus = (i32)(u * (f32)ARCUS_GRADUS);
-    _locare(index, p->arcus[a->ictus][gradus].statua,
-        p->arcus[a->ictus][gradus].matrices, _locatio(
-        _inter(b->x, a->x, pars),
-        _inter(b->y, a->y, pars) + ARCUS_ALTITUDO,
-        _inter(b->z, a->z, pars), a->ante_x, a->ante_z,
-        m->ictus[a->ictus].distantia / 1.9f, 0.0f));
+    /* ictus latior bis pingitur, utrimque versus */
+    per (k = ZEPHYRUM; k < (a->ictus_latior > 0.0f ? II : I); k++)
+    {
+        f32 v = a->ictus_latior > 0.0f ? (k ? LATIOR : -LATIOR) : 0.0f;
+
+        _locare(index, p->arcus[a->ictus][gradus].statua,
+            p->arcus[a->ictus][gradus].matrices, _locatio(
+            _inter(b->x, a->x, pars),
+            _inter(b->y, a->y, pars) + ARCUS_ALTITUDO,
+            _inter(b->z, a->z, pars), a->ante_x + a->ante_z * v,
+            a->ante_z - a->ante_x * v,
+            (m->ictus[a->ictus].distantia + a->ictus_longior) / 1.9f,
+            0.0f));
+    }
 }
 
 i32
