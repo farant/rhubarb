@@ -425,7 +425,31 @@ _sectio_greges (
 }
 
 
+/* quidquid hypogea legunt in tabula ambulatoris est et statim valet */
+interior vacuum
+_sectio_hypogea (
+    CredoContextus* c)
+{
+    AmbulatorConstitutio  a;
+                    Xar* vitia;
+
+    CREDO_NECESSE(_creare(c, &a, NIHIL, NIHIL, &vitia));
+    CREDO_VERUM(_numerum_ponere(c, &a, "pugna.vita", VII));
+    CREDO_VERUM(_numerum_ponere(c, &a, "harena.saltus.per", ZEPHYRUM));
+    CREDO_VERUM(_numerum_ponere(c, &a, "hypogeum.aula.fungi", VI));
+    CREDO_VERUM(_numerum_ponere(c, &a, "trux.vita", XXV));
+    CREDO_VERUM(_numerum_ponere(c, &a, "merces.praeda.gigantis", IX));
+    (vacuum)ambulator_constitutionem_applicare(&a);
+    CREDO_AEQUALIS_S32(a.pugna.vita, VII);
+    CREDO_AEQUALIS_S32(a.visus.saltus_per, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(a.incolarum.aula.fungi, VI);
+    CREDO_AEQUALIS_S32(a.truces.vita, XXV);
+    CREDO_AEQUALIS_S32(a.mercium.gigantis, IX);
+    ambulator_constitutionem_destruere(&a);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "hypogea", _sectio_hypogea, NIHIL, NIHIL, NIHIL, NIHIL },
     { "creare", _sectio_creare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "postulata", _sectio_postulata, NIHIL, NIHIL, NIHIL, NIHIL },
     { "acta", _sectio_acta, NIHIL, NIHIL, NIHIL, NIHIL },

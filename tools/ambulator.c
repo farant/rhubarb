@@ -806,7 +806,6 @@ nomen structura {
                       b32  praeda_pingitur;
                       f32  nummi_conspicui;  /* secundae */
                       b32  nummi_servandi;
-        HarenaMercesMores  mercium;       /* quid res emptae valeant */
            AmbulatorArtes  artium;        /* tabella sub caelo */
      PossessionesServatae* servatae;      /* NIHIL: non servantur */
                       s32  servata_profunditas;
@@ -1141,8 +1140,8 @@ _ferire (
     b32 emptum;
 
     si (!ambulator_castra_emere(&cursus->castra,
-        &cursus->possessiones.peculium, &cursus->mercium.peculium, vita,
-        plena, &emptum))
+        &cursus->possessiones.peculium,
+        &cursus->constitutio.mercium.peculium, vita, plena, &emptum))
     {
         ambulator_pugna_ferire(&cursus->pugna);
         redde;
@@ -2420,8 +2419,8 @@ _superiora_pingere (
     {
         nummi = ambulator_castra_pingere(&cursus->castra,
             &cursus->possessiones.peculium,
-            &cursus->mercium.peculium, (Mandata*)mandata, x, y,
-            latitudo, altitudo, cursus->ambulator.per_moderamen
+            &cursus->constitutio.mercium.peculium, (Mandata*)mandata,
+            x, y, latitudo, altitudo, cursus->ambulator.per_moderamen
             ? "[X]" : "[J]");
     }
     si (!nummi && cursus->nummi_conspicui > 0.0f)
@@ -2601,7 +2600,7 @@ _auctus_ferre (
 
     memset(&a, ZEPHYRUM, magnitudo(a));
     peculium_augere(&cursus->possessiones.peculium,
-        &cursus->mercium.peculium, &a);
+        &cursus->constitutio.mercium.peculium, &a);
     m.cursus        = a.cursus_auctus;
     m.saltus        = a.saltus_auctus;
     m.saltus_aeris  = a.saltus_additi;
@@ -2665,7 +2664,7 @@ _pugnam_curare (
         redde FALSUM;
     }
     peculium_augere(&cursus->possessiones.peculium,
-        &cursus->mercium.peculium, a);
+        &cursus->constitutio.mercium.peculium, a);
     a->portata   = cursus->personae_portata;
     q.mores      = &cursus->constitutio.pugna;
     q.solum      = terrenum_tesserae_solum(cursus->terra.tesserae);
@@ -5106,9 +5105,11 @@ _oculum_quatere (
        StatuaOculus* oculus)
 {
     constans AmbulatorPugna* a = &cursus->pugna;
-    f32 vis = a->gigas.tremor * cursus->constitutio.gigantes.quassatio;
-    f64 t = (f64)(((f32)a->pugna.passus + a->pars) * PUGNA_DT);
+                        f32  vis;
+                        f64  t;
 
+    vis  = a->gigas.tremor * cursus->constitutio.gigantes.quassatio;
+    t    = (f64)(((f32)a->pugna.passus + a->pars) * PUGNA_DT);
     si (!cursus->pugna_valet || !(vis > 0.002f) || !_in_terra(cursus))
     {
         redde;
@@ -6020,6 +6021,17 @@ interior vacuum
 _hypogeum_intrare (
     Cursus* cursus)
 {
+    AmbulatorHypogeumMores mores;
+
+    mores.pugna        = &cursus->constitutio.pugna;
+    mores.visus        = &cursus->constitutio.visus;
+    mores.incolarum    = &cursus->constitutio.incolarum;
+    mores.gigantis     = &cursus->constitutio.gigantis;
+    mores.truces       = &cursus->constitutio.truces;
+    mores.mercium      = &cursus->constitutio.mercium;
+    mores.iactuum      = &cursus->constitutio.iactuum;
+    mores.elementorum  = &cursus->constitutio.elementorum;
+    mores.artium       = &cursus->constitutio.artes;
     si (!cursus->hypogeum && cursus->pro.pictrix)
     {
         cursus->hypogeum = ambulator_hypogeum_creare(cursus->piscina,
@@ -6035,7 +6047,7 @@ _hypogeum_intrare (
         || !ambulator_hypogeum_intrare(cursus->hypogeum,
                cursus->intrandi_os.semen,
                _index_personae(cursus), &cursus->possessiones,
-               &cursus->constitutio.artes))
+               &mores))
     {
         _notare(cursus, "hypogeum parari non potest");
         redde;
@@ -6538,7 +6550,7 @@ _castra_curare (
     si (   !_in_terra(cursus)
         || !ambulator_castra_gradui(&cursus->castra,
                &cursus->possessiones.peculium,
-               &cursus->mercium.peculium, c->x, c->z,
+               &cursus->constitutio.mercium.peculium, c->x, c->z,
                (f32)ms / 1000.0f))
     {
         redde FALSUM;
@@ -6608,6 +6620,7 @@ _gradum_facere (
 
     si (cursus->in_hypogeo)
     {
+        _constitutionem_curare(cursus);     /* antra eosdem legunt */
         _sonum_curare(cursus, ms);
         si (cursus->pro.fons)
         {
@@ -7747,7 +7760,6 @@ _possessiones_parare (
               character ordinaria[M];
     LudusServatusStatus status;
 
-    cursus->mercium = harena_merces_mores_ordinarii();
     possessiones_incipere(&cursus->possessiones);
     (vacuum)ambulator_artes_creare(&cursus->artium, cursus->piscina);
     si (!via && _possessionum_via(cursus, optiones, ordinaria))

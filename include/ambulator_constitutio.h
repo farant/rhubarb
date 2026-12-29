@@ -29,6 +29,11 @@
 #include "aura.h"
 #include "cadentia.h"
 #include "grex.h"
+#include "harena_elementa.h"
+#include "harena_iactus.h"
+#include "harena_merces.h"
+#include "harena_mores.h"
+#include "hypogeum.h"
 #include "mundus_lusor.h"
 #include "pugna_mores.h"
 #include "tormentum_lusor.h"
@@ -65,6 +70,13 @@ nomen structura {
                CastraMores castra;        /* mercatores vagi */
            AciesVisusMores acies;         /* quoque quadro lecti */
                 ArtesMores artes;         /* item, etiam in antris */
+    /* hypogea: 'pugna', 'gigantis' et 'artes' supra eadem sunt */
+               HarenaMores visus;
+             HypogeumMores incolarum;
+                GigasMores truces;
+         HarenaMercesMores mercium;       /* foris quoque: comites */
+         HarenaIactusMores iactuum;
+       HarenaElementaMores elementorum;
                        b32 aura_mutata;   /* applicatione ultima */
                        b32 oves_mutatae;
 } AmbulatorConstitutio;

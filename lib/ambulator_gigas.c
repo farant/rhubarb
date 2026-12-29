@@ -60,8 +60,8 @@ ambulator_gigantes_mores_ordinarii (vacuum)
 {
     AmbulatorGigantesMores m;
 
-    m.pars = 0.35f;
-    m.mora = 30.0f;
+    m.pars       = 0.35f;
+    m.mora       = 30.0f;
     m.moles      = 2.0f;
     m.recessus   = 1.9f;
     m.suspectus  = 10.0f;
@@ -285,9 +285,9 @@ _ponere (
             redde FALSUM;
         }
         _visum_ponere(g);
-        g->cella_x            = nidus->cella_x;
-        g->cella_z            = nidus->cella_z;
-        g->victus             = FALSUM;
+        g->cella_x  = nidus->cella_x;
+        g->cella_z  = nidus->cella_z;
+        g->victus   = FALSUM;
         redde VERUM;
     }
     redde FALSUM;
@@ -352,9 +352,11 @@ _praemia_relinquere (
         {
             perge;
         }
-        latus      = ((f32)residua - 2.0f) * 1.3f * g->mores.moles;
-        d->x       = c->x + c->ante_x * 3.4f * g->mores.moles - c->ante_z * latus;
-        d->z       = c->z + c->ante_z * 3.4f * g->mores.moles + c->ante_x * latus;
+        latus = ((f32)residua - 2.0f) * 1.3f * g->mores.moles;
+        d->x = c->x + c->ante_x * 3.4f * g->mores.moles
+            - c->ante_z * latus;
+        d->z = c->z + c->ante_z * 3.4f * g->mores.moles
+            + c->ante_x * latus;
         d->y       = c->y;
         d->tempus  = pugnae->doni_tempus * 2.0f;
         d->adest   = pugna->terra == NIHIL || pugna->terra->solum(

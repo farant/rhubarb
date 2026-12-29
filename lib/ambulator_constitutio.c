@@ -7,6 +7,7 @@
 #include "aura_constitutio.h"
 #include "cadentia_constitutio.h"
 #include "grex_constitutio.h"
+#include "hypogeum_constitutio.h"
 #include "mundus_lusor_constitutio.h"
 #include "pugna_constitutio.h"
 #include "tormentum_lusor_constitutio.h"
@@ -41,6 +42,22 @@ _acta_aperire (
     }
 }
 
+/* moduli quos hypogea soli legunt, iidem qui in tools/harena.c */
+interior b32
+_hypogea_instituere (
+    AmbulatorConstitutio* a,
+        ConstitutioCausa* causa)
+{
+    redde harena_mores_instituere(a->tabula, &a->visus, causa)
+        && hypogeum_constitutio_instituere(a->tabula, &a->incolarum,
+               causa)
+        && trux_mores_instituere(a->tabula, &a->truces, causa)
+        && harena_merces_mores_instituere(a->tabula, &a->mercium, causa)
+        && harena_iactus_mores_instituere(a->tabula, &a->iactuum, causa)
+        && harena_elementa_mores_instituere(a->tabula, &a->elementorum,
+               causa);
+}
+
 b32
 ambulator_constitutionem_creare (
                           AmbulatorConstitutio*  a,
@@ -65,6 +82,12 @@ ambulator_constitutionem_creare (
     a->castra     = castra_mores_ordinarii();
     a->acies      = acies_visus_mores_ordinarii();
     a->artes      = artes_mores_ordinarii();
+    a->visus        = harena_mores_ordinarii();
+    a->incolarum    = hypogeum_mores_ordinarii();
+    a->truces       = trux_mores_ordinarii();
+    a->mercium      = harena_merces_mores_ordinarii();
+    a->iactuum      = harena_iactus_mores_ordinarii();
+    a->elementorum  = harena_elementa_mores_ordinarii();
     *vitia        = xar_creare(piscina, (i32)magnitudo(chorda));
     a->tabula     = constitutio_creare(piscina);
     si (!a->tabula)
@@ -156,6 +179,12 @@ ambulator_constitutionem_creare (
     si (!artes_mores_instituere(a->tabula, &a->artes, &causa))
     {
         constitutio_vitium_addere(*vitia, piscina, "artes",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!_hypogea_instituere(a, &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "hypogea",
             causa.textus);
         redde FALSUM;
     }
