@@ -132,6 +132,10 @@
  *                anni tunc baculus dexter pressus mutat (aut clavis
  *                k), aciem clavis b. 0: nulla, claves ut antea. Cum
  *                -passus ordinarie 0.
+ * -moderamen N   MODERAMEN VERUM (manubrium): I legitur, 0 numquam.
+ *                Sine optione: I, sed 0 cum -occulta aut -ficta (homo
+ *                fortasse eodem moderamine alibi ludit). Cum -passus
+ *                numquam legitur
  * -cadentia N    RES CADENTES: I (ordinarium) nix hieme cadit et
  *                folia autumno ex arboribus latifoliis; in arca
  *                circa personam vivunt et eam sequuntur; 0 nullae.
@@ -441,6 +445,8 @@ nomen structura {
                                      * sub pedibus */
                    s64 pugna;       /* -pugna: 0 nulla, I limaces;
                                       * -I: I nisi passus fixus */
+                   s64 moderamen;   /* -moderamen: 0 verum non legitur;
+                                     * -I: I nisi occulta aut ficta */
                    s64 cadentia;    /* -cadentia: 0 nullae, I nix et
                                      * folia cadunt */
                    s64 rogationes;  /* -rogationes: 0 portus
@@ -711,7 +717,7 @@ usum_imprimere (vacuum)
         "                [-terrenum SEMEN [-plaga P] [-radius N]\n"
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-operarii N] [-oves N] [-acies N]\n"
-        "                 [-pugna 0|1]\n"
+        "                 [-pugna 0|1] [-moderamen 0|1]\n"
         "                 [-pulvis 0|1] [-cadentia 0|1]"
         " [-aura 0..4] [-nubes 0..100]\n"
         "                 [-rogationes 0|1|2] [-gyrus G]"
@@ -5130,8 +5136,9 @@ _vivere (
         redde FALSUM;
     }
     /* platforma sine fonte: claves manent. Passus fixus moderamen
-     * verum non legit */
-    si (!cursus->tempus.passus.activus)
+     * verum non legit, nec cursus occultus aut fictus */
+    si (   !cursus->tempus.passus.activus
+        && optiones->moderamen > ZEPHYRUM)
     {
         (vacuum)proscaenium_moderamen_aperire(&cursus->pro,
             cursus->piscina);
@@ -5219,6 +5226,12 @@ _passum_iudicare (
         /* imagines comparandae sine limacibus manent */
         optiones->pugna = optiones->passus.activus ? ZEPHYRUM : I;
     }
+    si (optiones->moderamen < ZEPHYRUM)
+    {
+        /* cursus sine homine: manubrium hominis non audit */
+        optiones->moderamen = (   optiones->occulta_latitudo > ZEPHYRUM
+            || optiones->ficta) ? ZEPHYRUM : I;
+    }
     si (!optiones->passus.activus)
     {
         si (   optiones->capturae || optiones->capturarum_basis
@@ -5285,6 +5298,7 @@ _optiones_legere (
     optiones->operarii            = -I;
     optiones->oves                = I;
     optiones->pugna               = -I;
+    optiones->moderamen           = -I;
     optiones->pulvis              = I;
     optiones->cadentia            = I;
     optiones->rogationes          = I;
@@ -5625,6 +5639,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, I,
                 &optiones->pugna);
+        }
+        alioquin si (strcmp(argv[k], "-moderamen") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, I,
+                &optiones->moderamen);
         }
         alioquin si (strcmp(argv[k], "-oves") == ZEPHYRUM)
         {
