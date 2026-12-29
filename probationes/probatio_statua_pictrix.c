@@ -1107,8 +1107,8 @@ _sectio_coacervatio (
     _scaenam_claudere(&s);
 }
 
-/* partes multae (ultra LXIV: digestio per octetos): quaeque statua, pars
- * et facies pictio una, quaeque instantia matricem suam servat */
+/* partes multae (ultra LXIV: digestio per octetos): quaeque statua,
+ * pars et facies pictio una, quaeque instantia matricem suam servat */
 #define MULTAE  60u
 
 interior vacuum
