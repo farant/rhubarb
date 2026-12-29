@@ -1063,6 +1063,136 @@ _sectio_frictio (
  * MORES, RUPTURA
  * ================================================== */
 
+/* capsa ex mundo aut ex altera pendens, elastro et impulsore simul
+ * acta. Redde: omnia finita manent */
+interior b32
+_finite_currit (
+      CorporaArticulusGenus  genus,
+    CorporaArticulusRegimen  r,
+                        f32  densitas,
+                        f32  tempus,
+                        i32  subgradus,
+                        f32  velocitas_maxima,
+                        b32  duo)
+{
+                     Piscina* piscina = piscina_generare_dynamicum(
+                         "probatio_finita", 65536u);
+            CorporaCapacitas  c = corpora_capacitas_ordinaria();
+                CorporaMores  m = corpora_mores_ordinarii();
+       CorporaArticulusMores  s = corpora_articulus_ordinarius(genus);
+              CorporaMateria  q = corpora_materia_ordinaria();
+             CorporaConvexum  solida[II];
+                CorporaForma  forma;
+               CorporaMundus* mundus;
+   CorporaArticulusManubrium  h;
+      CorporaArticulusStatus  status;
+                CorporaSitus  situs = _situs(0.5f, 0.1f, 0.0f);
+                         b32  bene = VERUM;
+                         i32  i;
+
+    c.corpora    = IV;
+    c.formae     = IV;
+    c.tactus     = XVI;
+    c.convexa    = II;
+    c.eventus    = IV;
+    m.tempus     = tempus;
+    m.subgradus  = subgradus;
+    m.velocitas_maxima = velocitas_maxima;
+    mundus       = corpora_creare(piscina, &c, &m);
+    CREDO_NECESSE (mundus != NIHIL);
+    CREDO_VERUM (corpora_articulos_parare(mundus, piscina, II));
+    corpora_convexum_capsa(_v(0.1f, 0.1f, 0.1f), &solida[ZEPHYRUM]);
+    corpora_convexum_capsa(_v(0.1f, 0.2f, 0.15f), &solida[I]);
+    si (duo)
+    {
+        CorporaSitus origo = corpora_situs_identitas();
+
+        s.a    = corpora_addere(mundus, CORPORA_MOBILE, &origo);
+        forma  = corpora_forma_convexum(&solida[ZEPHYRUM]);
+        CREDO_VERUM (corpora_formam_addere(mundus, s.a, &forma, NIHIL,
+            &q));
+    }
+    q.densitas  = densitas;
+    forma       = corpora_forma_convexum(&solida[I]);
+    s.b         = corpora_addere(mundus, CORPORA_MOBILE, &situs);
+    s.locus  = _v(0.2f, 0.0f, 0.0f);
+    s.axis   = _v(0.3f, 1.0f, 0.2f);
+    CREDO_VERUM (corpora_formam_addere(mundus, s.b, &forma, NIHIL, &q));
+    h = corpora_articulum_addere(mundus, &s);
+    CREDO_VERUM (corpora_articulum_regere(mundus, h, &r));
+    per (i = ZEPHYRUM; bene && i < (duo ? CCXL : CXX); i++)
+    {
+        CorporaSitus nunc;
+
+        corpora_gradi(mundus, NIHIL);
+        nunc  = corpora_situs(mundus, s.b);
+        bene  = corpora_articulum_legere(mundus, h, &status)
+            && fabs((f64)status.cursus) < 1.0e20
+            && (f64)status.vis < 1.0e20
+            && (f64)status.momentum < 1.0e20
+            && fabs((f64)nunc.positio.x) < 1.0e20
+            && fabs((f64)nunc.positio.y) < 1.0e20
+            && fabs((f64)nunc.versio.w) <= 1.001;
+    }
+    piscina_destruere(piscina);
+    redde bene;
+}
+
+/* elastrum durum et impulsor fortis alter alterum olim augebant donec
+ * numeri finiti non iam essent */
+interior vacuum
+_sectio_finita (
+    CredoContextus* contextus)
+{
+    hic_manens constans f32 VIRES[III]     = { 1.0e3f, 1.0e6f,
+        CORPORA_REGIMEN_VIS_MAXIMA };
+    hic_manens constans f32 DENSITATES[III]  = { 0.01f, 1.0f, 1000.0f };
+    hic_manens constans f32 TEMPORA[VI]    = { 0.0001f, 0.001f, 0.001f,
+        0.0166666667f, 0.0166666667f, 1.0f };
+    hic_manens constans i32 SUBGRADUS[VI] = { I, I, IV, IV, LXIV, I };
+                        i32 prava  = ZEPHYRUM;
+                        i32 i;
+
+    (vacuum)contextus;
+    /* numerus i omnes optiones dat */
+    per (i = ZEPHYRUM; i < III * III * VI * II * II * II * II; i++)
+    {
+        i32 n        = i / IX;
+        i32 k        = n % VI;
+        i32 optio    = n / VI;
+        CorporaArticulusRegimen r = _elastrum((optio & I) != ZEPHYRUM
+            ? CORPORA_REGIMEN_FREQUENTIA_MAXIMA : 150.0f, 0.0f, 0.3f);
+
+        r.vis_impulsoris  = VIRES[i % III];
+        r.velocitas       = (optio & II) != ZEPHYRUM ? 30.0f : 0.0f;
+        si ((optio & IV) != ZEPHYRUM)
+        {
+            r.cum_finibus  = VERUM;
+            r.imum         = -0.2f;
+            r.summum       = 0.4f;
+        }
+        prava += _finite_currit((optio & VIII) != ZEPHYRUM
+            ? CORPORA_ARTICULUS_CARDO : CORPORA_ARTICULUS_SULCUS, r,
+            DENSITATES[i / III % III], TEMPORA[k], SUBGRADUS[k],
+            200.0f, FALSUM) ? ZEPHYRUM : I;
+    }
+    /* mundus qui velocitates immodicas sinit */
+    {
+        CorporaArticulusRegimen r = _elastrum(500.0f, 0.0f, 0.3f);
+
+        r.vis_impulsoris  = 1.0e6f;
+        r.velocitas       = 30.0f;
+        prava += _finite_currit(CORPORA_ARTICULUS_SULCUS, r, 1000.0f,
+            1.0f, I, 1.0e6f, VERUM) ? ZEPHYRUM : I;
+        r                 = _elastrum(1.0f, 100.0f, 0.3f);
+        r.vis_impulsoris  = 3.16228e7f;
+        r.velocitas       = 1000.0f;
+        prava += _finite_currit(CORPORA_ARTICULUS_SULCUS, r, 10000.0f,
+            1.0f, VIII, 1.0e4f, VERUM) ? ZEPHYRUM : I;
+    }
+    CREDO_AEQUALIS_I32 (prava, ZEPHYRUM);
+}
+
 interior vacuum
 _sectio_mores (
     CredoContextus* contextus)
@@ -1119,6 +1249,10 @@ _sectio_mores (
         FALSUM);
     LICET(CORPORA_ARTICULUS_SULCUS, _impulsor(1.0f, (f32)HUGE_VAL),
         FALSUM);
+    LICET(CORPORA_ARTICULUS_SULCUS, _impulsor(1.0f, 1.01f
+        * CORPORA_REGIMEN_VIS_MAXIMA), FALSUM);
+    LICET(CORPORA_ARTICULUS_CARDO, _impulsor(1.0f, 1.01f
+        * CORPORA_REGIMEN_VIS_MAXIMA), FALSUM);
     r        = _liberum();
     r.conus  = 0.5f;
     CREDO_FALSUM (corpora_articulum_regere(t.mundus,
@@ -1438,6 +1572,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "tollendum", _sectio_tollendum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "frictio", _sectio_frictio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mores", _sectio_mores, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "finita", _sectio_finita, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ruptura", _sectio_ruptura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "status", _sectio_status, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fila", _sectio_fila, NIHIL, NIHIL, NIHIL, NIHIL },

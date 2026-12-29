@@ -50,6 +50,21 @@
  *   impulsor     velocitatem cursus tenet, vi non maiore quam data
  *                (CARDO, SULCUS). Velocitas 0: frictio. In fine cursus
  *                sistitur, non contra finem premit
+ *
+ * VIRES: elastrum, impulsor, finis per subgradum non plus dant quam
+ * corpora duo a velocitate maxima unius in contrariam vertit; ita
+ * omnia finita manent, quidquid regimen licitum petit. Vis maxima
+ * impulsoris CORPORA_REGIMEN_VIS_MAXIMA est.
+ *
+ * IMPULSOR CELER SINE FINIBUS articulum divellit: a centris longe
+ * abit, et error anguli parvus ibi magnus fit. Apertura per quattuor
+ * secundas mensa, duobus corporibus liberis similis molis:
+ *   SULCUS  10 m/s: 1-2 cm; 100 m/s: 0.3 m usque ad 1.0e4 N, a 1.0e5 N
+ *           50-110 m; 1000 m/s: centena metra iam a 1.0e3 N
+ *   CARDO   10 rad/s: 1 mm; 100 rad/s: 4 cm; 1000 rad/s: 0.1-1 m
+ * Articulus ad mundum fixus minus: SULCUS 100 m/s infra 1 cm. Velocem
+ * ergo finibus cohibe.
+ *
  * Anguli ultra semigyrum numerantur: porta quae bis vertit 4 pi habet.
  * Numerantur ex quo regimen datum est; regimen liberum numerum delet.
  *
@@ -136,6 +151,8 @@ nomen structura {
 #define CORPORA_REGIMEN_TARDITAS_MAXIMA     100.0f
 #define CORPORA_REGIMEN_CONUS_MINIMUS       0.02f
 #define CORPORA_REGIMEN_CURSUS_MAXIMUS      10000.0f
+/* impulsoris: newtonia, aut N m */
+#define CORPORA_REGIMEN_VIS_MAXIMA          1.0e9f
 
 /* articulus nunc, vires gradus ultimi */
 nomen structura {

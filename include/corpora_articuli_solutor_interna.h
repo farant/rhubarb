@@ -39,6 +39,11 @@ nomen structura {
                          f32  h;
                          f32  tempus;    /* gradus */
                          f32  velocitas_expellendi;
+                         f32  saltus_loci;     /* mutatio velocitatis
+                                                  maxima quam ordo
+                                                  regiminis per
+                                                  subgradum dat */
+                         f32  saltus_anguli;
 } ArticuliOpus;
 
 memoriae_index

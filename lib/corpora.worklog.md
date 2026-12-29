@@ -266,3 +266,34 @@ world).
 Cost on the mini, stage 1 kit against this one: 500 awake bodies without
 joints 1.999 and 1.996 ms per step (median); the plain joints of
 `-scaena articuli`, a million steps, 1.48 and 1.49 s. Nothing measurable.
+
+## 2026-12-29: motor and stiff spring together, numbers without end
+
+Found by the engine thread: a slider with a 1000 Hz spring and a motor of
+1e9 N filled the world with non-finite numbers. A sweep showed it is wider:
+light bodies diverged from 1e3 N, hinges too, and with steps of 1/1000 s
+half of all runs at 1000 Hz.
+
+Cause: the impulse of the spring is kept as one number along the direction
+of the joint and given again in the next substep. If the body turns within
+a substep, direction and reaction no longer fit, the hard rows take the
+rest over only softly, and the leftover grows with the impulse itself. A
+motor that holds against the spring keeps both impulses large. Nothing
+bounded that loop.
+
+Fix: in one substep a spring, a motor or (16 times as much) a limit gives
+at most the impulse that turns the pair from the greatest speed one way to
+the greatest speed the other way. Speeds are cut to that maximum anyway, so
+an impulse beyond it had no meaning. For worlds with a greatest speed above
+1000 m/s the ceiling stays at 1000. No existing hash changes.
+
+Measured, random settings over everything `corpora_creare` and
+`corpora_articulum_regere` accept (steps 1e-4 to 1 s, 1 to 16 substeps,
+density 1e-3 to 1e5, motor to 1e9): 100,085 runs of 240 steps, all finite.
+Without the ceiling on the motor alone, 6 of them diverge. A fixed grid of
+34,560 runs with 64 substeps too and motors up to 1e12 is finite as well;
+the public limit 1e9 therefore has a margin of 1000.
+
+Finite is not the same as pretty: 1000 Hz with a step that turns the body
+by half a radian per substep still shakes. For such springs take more
+substeps.

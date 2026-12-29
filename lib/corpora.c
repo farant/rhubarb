@@ -3737,7 +3737,8 @@ _regimen_licet (
         && s->frequentia <= CORPORA_REGIMEN_FREQUENTIA_MAXIMA))
         && s->tarditas >= 0.0f
         && s->tarditas <= CORPORA_REGIMEN_TARDITAS_MAXIMA
-        && s->vis_impulsoris >= 0.0f && _finitus(s->vis_impulsoris)
+        && s->vis_impulsoris >= 0.0f
+        && s->vis_impulsoris <= CORPORA_REGIMEN_VIS_MAXIMA
         && s->velocitas >= -maximus && s->velocitas <= maximus
         && (s->conus == 0.0f || (genus == (i32)CORPORA_ARTICULUS_GLOBUS
         && s->conus >= CORPORA_REGIMEN_CONUS_MINIMUS

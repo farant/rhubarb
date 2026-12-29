@@ -24,10 +24,15 @@
 /* elastrum hac propius ad metam: pervenit */
 #define META_LOCI            0.002f
 #define META_ANGULI          0.005f
-/* impulsor hac parte velocitatis movet */
 /* corpus extra fines plus quam hoc per gradum redit */
 #define REDITUS_MINIMUS      0.0002f
+/* impulsor hac parte velocitatis movet */
 #define PARS_MOTUS           0.01f
+/* finis elastrum et impulsorem simul et onus sustinet */
+#define FINIS_FORTIOR        16.0f
+/* metra per secundam: ultra has elastrum et impulsor non iuvant,
+ * quamvis mundus celeriora sinat */
+#define CELERITAS_MAXIMA     1000.0f
 #define PI_DUPLEX            3.14159265358979324
 
 /* directio impulsus et quod aequationes durae ei respondent. Ambo SIMUL
@@ -525,6 +530,7 @@ _finem_solvere (
                       f32  v,
                       f32  moles,
                       f32  reditus,
+                      f32  maximus,
                       b32  remissio,
                       f32* impulsus)
 {
@@ -548,7 +554,8 @@ _finem_solvere (
         novus   = prior - moles * o->lentor.moles * (v + petita)
             - o->lentor.impulsus * prior;
     }
-    *impulsus = novus > 0.0f ? novus : 0.0f;
+    novus      = novus > maximus ? maximus : novus;
+    *impulsus  = novus > 0.0f ? novus : 0.0f;
     redde *impulsus - prior;
 }
 
@@ -563,6 +570,9 @@ _regimen_solvere (
                                  f32  reditus = w->linearis
                                      ? o->velocitas_expellendi
                                      : REDITUS_ANGULI;
+                                 f32 saltus = w->linearis
+                                     ? o->saltus_loci : o->saltus_anguli;
+                                 f32 terminus = w->ordo.moles * saltus;
                                  f32 d;
                                  f32 v;
 
@@ -574,6 +584,11 @@ _regimen_solvere (
         d = -w->ordo.moles * w->lentor.moles * (v + w->lentor.celeritas
             * (w->cursus - s->petitum)) - w->lentor.impulsus
             * w->elastrum;
+        si (!(fabs((f64)(w->elastrum + d)) <= (f64)terminus))
+        {
+            d = (w->elastrum + d > 0.0f ? terminus : -terminus)
+                - w->elastrum;
+        }
         w->elastrum += d;
         _ordinem_impellere(u, &w->ordo, d);
     }
@@ -583,7 +598,8 @@ _regimen_solvere (
         f32 maximus  = s->vis_impulsoris * o->h;
         f32 novus;
 
-        v = _velocitas_ordinis(u, &w->ordo);
+        maximus  = maximus > terminus ? terminus : maximus;
+        v        = _velocitas_ordinis(u, &w->ordo);
         si (s->cum_finibus)
         {
             /* in finem, non contra eum; extra eum reditui non obstat:
@@ -611,12 +627,12 @@ _regimen_solvere (
         {
             v = _velocitas_ordinis(u, &w->ordo);
             d = _finem_solvere(o, w->cursus - s->imum, v, w->ordo.moles,
-                reditus, remissio, &w->imus);
+                reditus, FINIS_FORTIOR * terminus, remissio, &w->imus);
             _ordinem_impellere(u, &w->ordo, d);
         }
         v = -_velocitas_ordinis(u, &w->ordo);
         d = -_finem_solvere(o, s->summum - w->cursus, v, w->ordo.moles,
-            reditus, remissio, &w->summus);
+            reditus, FINIS_FORTIOR * terminus, remissio, &w->summus);
         _ordinem_impellere(u, &w->ordo, d);
     }
     si (s->conus > 0.0f)
@@ -624,7 +640,8 @@ _regimen_solvere (
         v = -_velocitas_ordinis(u, &w->ordo_coni);
         d = -_finem_solvere(o, s->conus - w->conus, v,
             w->ordo_coni.moles,
-            reditus, remissio, &w->impulsus_coni);
+            reditus, FINIS_FORTIOR * w->ordo_coni.moles * saltus, remissio,
+            &w->impulsus_coni);
         _ordinem_impellere(u, &w->ordo_coni, d);
     }
 }
@@ -772,6 +789,11 @@ corpora_articuli_parare (
     o.regimina_exitus = (CorporaRegimen*)(vacuum*)(o.exitus
         + o.numerus);
     o.velocitas_expellendi = pars->mores->velocitas_expellendi;
+    /* inter duo corpora quae ambo velocissima sunt */
+    o.saltus_loci    = 2.0f * (pars->mores->velocitas_maxima
+        < CELERITAS_MAXIMA ? pars->mores->velocitas_maxima
+        : CELERITAS_MAXIMA);
+    o.saltus_anguli  = 0.25f * BIS_PI / h;
     per (i = ZEPHYRUM; i < o.numerus; i++)
     {
         constans CorporaArticulus* a = &pars->articuli[
