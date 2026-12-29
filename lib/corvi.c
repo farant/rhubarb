@@ -198,13 +198,13 @@ corvi_oculum_vitare (
     constans CorviLocus* oculus,
                     f32  dt)
 {
-    f32 d_x      = a->x - oculus->x;
-    f32 d_y      = a->y - oculus->y;
-    f32 d_z      = a->z - oculus->z;
-    f32 radius2  = CORVI_AB_OCULO * CORVI_AB_OCULO - d_y * d_y;
-    f32 cursus   = (f32)sqrt((f64)(a->vx * a->vx + a->vz * a->vz));
-    f32 n_x      = 1.0f;
-    f32 n_z      = 0.0f;
+    f32 d_x        = a->x - oculus->x;
+    f32 d_y        = a->y - oculus->y;
+    f32 d_z        = a->z - oculus->z;
+    f32 quadratum  = CORVI_AB_OCULO * CORVI_AB_OCULO - d_y * d_y;
+    f32 cursus     = (f32)sqrt((f64)(a->vx * a->vx + a->vz * a->vz));
+    f32 n_x        = 1.0f;
+    f32 n_z        = 0.0f;
     f32 longe;
     f32 radius;
 
@@ -234,11 +234,11 @@ corvi_oculum_vitare (
             a->vz += n_z * DECLINATIO * dt;
         }
     }
-    si (radius2 <= 0.0f)
+    si (quadratum <= 0.0f)
     {
         redde;
     }
-    radius  = (f32)sqrt((f64)radius2);
+    radius  = (f32)sqrt((f64)quadratum);
     longe   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
     si (longe >= radius)
     {
