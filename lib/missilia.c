@@ -589,7 +589,7 @@ _scintillare (
     {
         f32 dx = 0.92387953f;     /* octava dimidia: nulla recta in
                                    * murum */
-        f32 dz = 0.38268343f;
+            f32  dz = 0.38268343f;
         Missile* filia;
 
         iactus_directio(&f, k, &dx, &dz);
@@ -910,9 +910,9 @@ _ab_hoste_repellere (
 {
     f32 celeritas = (f32)sqrt((f64)(v->vx * v->vx + v->vy * v->vy
         + v->vz * v->vz));
-    f32 dx    = -v->vx;
-    f32 dy    = 0.0f;
-    f32 dz    = -v->vz;
+    f32 dx = -v->vx;
+    f32 dy = 0.0f;
+    f32 dz = -v->vz;
     i32 meta  = missilia_hostem_quaerere(p, v->x, v->y, v->z, v->iter
         + SALTUS_ITER, id);
     f32 l;
@@ -921,17 +921,17 @@ _ab_hoste_repellere (
     {
         constans PugnaCreatura* c = &p->creaturae[meta];
 
-        dx  = c->x - v->x;
-        dy  = c->y + 0.5f * c->scala - v->y;
-        dz  = c->z - v->z;
+        dx = c->x - v->x;
+        dy = c->y + 0.5f * c->scala - v->y;
+        dz = c->z - v->z;
     }
     l = (f32)sqrt((f64)(dx * dx + dy * dy + dz * dz));
     l = l > 0.01f ? celeritas / l : 0.0f;
     _sagittam_repellere(m, v, dx * l, dy * l, dz * l, id);
     /* iter huius gradus in hoste finitur */
-    v->prior_x  = v->x;
-    v->prior_y  = v->y;
-    v->prior_z  = v->z;
+    v->prior_x = v->x;
+    v->prior_y = v->y;
+    v->prior_z = v->z;
 }
 
 /* VERUM: sagitta pergit */

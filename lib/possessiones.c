@@ -67,9 +67,9 @@ structura PossessionesServatae {
               b32  numquam_scripta;  /* creata, nihil commissum */
            chorda  artes_ignotae;    /* linea quae legi non potest,
                                       * verbatim; vacua: nulla */
-           chorda  arcus_ignotus;    /* item; etiam si artes ipsae
+           chorda arcus_ignotus;    /* item; etiam si artes ipsae
                                       * ignotae sunt */
-              s32  gradus;           /* plagulae */
+              s32 gradus;           /* plagulae */
 };
 
 vacuum
@@ -450,8 +450,8 @@ possessiones_servare (
         peculium_nummi_titulus(c->nummi),
         (integer)c->res[PECULIUM_ASSECLA]);
     memset(&index, ZEPHYRUM, magnitudo(index));
-    index.summa   = _ch(summa);
-    index.tempus  = tempus;
+    index.summa = _ch(summa);
+    index.tempus = tempus;
     factum = ludus_servatus_committere(s->s, grex, &index, NIHIL);
     si (factum)
     {
@@ -549,8 +549,8 @@ possessiones_transferre (
     {
         status = &causa;
     }
-    *status = LUDUS_SERVATUS_VACUUS;
-    nova_est = filum_existit(nova);
+    *status   = LUDUS_SERVATUS_VACUUS;
+    nova_est  = filum_existit(nova);
     si (   !filum_existit(vetus)
         || (nova_est && !_numquam_scripta(nova, piscina)))
     {
@@ -584,7 +584,7 @@ possessiones_transferre (
         }
     }
     alioquin si (!_transitum_facere(transitus, &data, piscina, tempus,
-        status))
+                 status))
     {
         redde POSSESSIONES_TRANSLATIO_FRACTA;
     }

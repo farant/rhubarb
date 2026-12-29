@@ -76,10 +76,10 @@ _sectio_circuitus (
 
     CREDO_GRADUS("et quod minuitur minutum manet");
     artes_reddere_omnes(&data.artes, ZEPHYRUM);
-    data.peculium.nummi                   = VII;
-    data.peculium.res[PECULIUM_ASSECLA]   = ZEPHYRUM;
-    data.peculium.formae[I]               = ASSECLA_SIMPLEX;
-    data.peculium.formae[III]             = ASSECLA_SIMPLEX;
+    data.peculium.nummi                  = VII;
+    data.peculium.res[PECULIUM_ASSECLA]  = ZEPHYRUM;
+    data.peculium.formae[I]              = ASSECLA_SIMPLEX;
+    data.peculium.formae[III]            = ASSECLA_SIMPLEX;
     CREDO_VERUM(possessiones_servare(s, &data, (s64)MMM));
     possessiones_claudere(s);
     s = possessiones_aperire(via, c->piscina, &lecta, &status);
@@ -92,8 +92,8 @@ interior vacuum
 _sectio_recusatur (
     CredoContextus* c)
 {
-             character* via  = _via(c, "possessiones.volumen");
-             character* mala = _via(c, "mala.volumen");
+             character* via   = _via(c, "possessiones.volumen");
+             character* mala  = _via(c, "mala.volumen");
           Possessiones  data;
           Possessiones  altera;
    LudusServatusStatus  status;
@@ -125,8 +125,8 @@ interior vacuum
 _sectio_transfertur (
     CredoContextus* c)
 {
-             character* vetus = _via(c, "aedificium/p.volumen");
-             character* nova  = _via(c, "domus/ludus/p.volumen");
+             character* vetus  = _via(c, "aedificium/p.volumen");
+             character* nova   = _via(c, "domus/ludus/p.volumen");
           Possessiones  data;
           Possessiones  lecta;
    LudusServatusStatus  status;
@@ -175,10 +175,10 @@ interior vacuum
 _sectio_translatio_fracta (
     CredoContextus* c)
 {
-             character* vetus    = _via(c, "v.volumen");
-             character* mala     = _via(c, "laesa.volumen");
-             character* nova     = _via(c, "n/p.volumen");
-             character* reliquum = _via(c, "n/p.volumen.transitus");
+             character* vetus     = _via(c, "v.volumen");
+             character* mala      = _via(c, "laesa.volumen");
+             character* nova      = _via(c, "n/p.volumen");
+             character* reliquum  = _via(c, "n/p.volumen.transitus");
           Possessiones  data;
           Possessiones  lecta;
    LudusServatusStatus  status;
@@ -213,8 +213,8 @@ interior vacuum
 _sectio_vacua_relicta (
     CredoContextus* c)
 {
-             character* vetus = _via(c, "v.volumen");
-             character* nova  = _via(c, "n/p.volumen");
+             character* vetus  = _via(c, "v.volumen");
+             character* nova   = _via(c, "n/p.volumen");
           Possessiones  data;
           Possessiones  lecta;
    LudusServatusStatus  status;
@@ -255,7 +255,8 @@ _sectio_vacua_relicta (
         (s64)MMM, NIHIL) == POSSESSIONES_NIHIL_TRANSFERENDUM);
 }
 
-/* linea artium cruda in plagula, sine possessionibus lecta aut scripta */
+/* linea artium cruda in plagula, sine possessionibus lecta aut
+ * scripta */
 interior vacuum
 _artes_crudae (
          CredoContextus* c,
@@ -280,7 +281,8 @@ _artes_crudae (
     forma.ludus   = "possessiones";
     forma.versio  = I;
     index.tempus  = (s64)MMM;
-    CREDO_VERUM(constitutio_modulum_instituere(tabula, "possessiones", I,
+    CREDO_VERUM(constitutio_modulum_instituere(tabula, "possessiones",
+        I,
         NIHIL));
     CREDO_VERUM(constitutio_valores_declarare(tabula, "possessiones",
         VALOR, I, NIHIL));
@@ -313,7 +315,7 @@ _exemplaria_tituli (
     DirectoriumIterator* iter = directorium_iterator_aperire(
         credo_area(c), c->piscina);
      DirectoriumIntroitus* intro;
-                    i32  n = ZEPHYRUM;
+                      i32  n = ZEPHYRUM;
 
     CREDO_NECESSE(iter != NIHIL);
     dum ((intro = directorium_iterator_proximum(iter)) != NIHIL)
@@ -372,7 +374,7 @@ _sectio_aedificatio_vetus (
     CREDO_VERUM(ante.mensura > ZEPHYRUM
         && chorda_aequalis(ante, exemplar));
 
-    CREDO_GRADUS("arcus servatur; linea artium versionis secundae manet");
+    CREDO_GRADUS("arcus servatur; linea artium forma vetere manet");
     s = possessiones_aperire(via, c->piscina, &lecta, &status);
     CREDO_NECESSE(s != NIHIL);
     lecta.artes.nodi[ARTES_ARCUS(ZEPHYRUM)]  = XVI;
@@ -433,8 +435,8 @@ _sectio_artes_ignotae (
     hic_manens constans character* constans LINEAE[] = {
         "artes 99 20 0 0 1 2 3 novum quid", "laesum"
     };
-             character* via  = _via(c, "a.volumen");
-             character* nova = _via(c, "b.volumen");
+             character* via   = _via(c, "a.volumen");
+             character* nova  = _via(c, "b.volumen");
           Possessiones  data;
           Possessiones  lecta;
    LudusServatusStatus  status;
