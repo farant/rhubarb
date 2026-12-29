@@ -46,6 +46,7 @@
 /* <aedilis corpus="lib/corpora.c"/> */
 
 #include "latina.h"
+#include "corpora_clivus.h"
 #include "corpora_forma.h"
 #include "corpora_solum.h"
 #include "opifices.h"
@@ -121,6 +122,25 @@ nomen structura {
                f32 celeritas_maxima;    /* foraminis */
                f32 accretio_maxima;     /* radii, per secundam */
 } CorporaSoliMores;
+
+/* solum inaequale: aut hoc aut planum. Genera superficiei (corpora_clivus.h)
+ * materias nominant; genus ultra seriem: materia prima. Densitas
+ * neglegitur */
+nomen structura {
+             CorporaClivus* clivus;       /* vocantis: mundo vivat */
+    constans CorporaMateria* materiae;    /* copiantur; NIHIL: una
+                                           * ordinaria */
+                        i32 materiarum;   /* ad CORPORA_CLIVI_MATERIAE */
+} CorporaCliviMores;
+
+#define CORPORA_CLIVI_MATERIAE  XVI
+
+/* cur foramen peti non possit */
+nomen enumeratio {
+    CORPORA_FORAMEN_LICET = ZEPHYRUM,
+    CORPORA_FORAMEN_SINE_SOLO,
+    CORPORA_FORAMEN_IN_CLIVO        /* ora rotunda solum planum poscit */
+} CorporaForaminisCausa;
 
 /* gradus ultimus et status praesens */
 nomen structura {
@@ -322,7 +342,8 @@ corpora_solum_ordinarium (
  *
  * Foramen statim ibi est. MOBILIA omnia excitantur.
  *
- * Redde: FALSUM (nihil mutato) si argumenta prava
+ * Redde: FALSUM (nihil mutato) si argumenta prava aut mundus clivum
+ * habet
  */
 b32
 corpora_solum_ponere (
@@ -336,7 +357,8 @@ corpora_solum_ponere (
  * dum aliud petitur. Clausum (radius ZEPHYRUM) statim transfertur.
  * Sola corpora quae foramen attingit excitantur.
  *
- * Redde: FALSUM si solum deest aut argumenta prava
+ * Redde: FALSUM si solum deest, si inaequale est, aut argumenta prava
+ * (corpora_foramen_causa)
  */
 b32
 corpora_foramen_petere (
@@ -344,6 +366,34 @@ corpora_foramen_petere (
               f32  x,
               f32  z,
               f32  radius);
+
+CorporaForaminisCausa
+corpora_foramen_causa (
+    constans CorporaMundus* mundus);
+
+/*
+ * corpora_clivum_ponere - solum inaequale mundo dare aut mutare
+ *
+ * @mores: NIHIL = tollere
+ *
+ * MOBILIA omnia excitantur. Clivus in statu servato NON est, sed ex
+ * altitudinibus iterum struitur: corpora_restituere mundum poscit cui
+ * clivus iam datus est, et tum eadem bita sequuntur.
+ *
+ * Redde: FALSUM (nihil mutato) si argumenta prava aut mundus solum
+ * planum habet
+ */
+b32
+corpora_clivum_ponere (
+                 CorporaMundus* mundus,
+    constans CorporaCliviMores* mores);
+
+/* genus superficiei in loco (ictus->locus, ex.gr.); solum planum aut
+ * nullum: ZEPHYRUM */
+i32
+corpora_superficies (
+    constans CorporaMundus* mundus,
+        StereometriaVector  locus);
 
 /* foramen nunc; velocitates gradus ultimi. Nullum si solum deest */
 CorporaForamen

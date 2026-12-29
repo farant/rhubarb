@@ -56,7 +56,8 @@ nomen structura {
 nomen enumeratio {
     CORPORA_SOLI_PLANUM = ZEPHYRUM,
     CORPORA_SOLI_ORA,
-    CORPORA_SOLI_PARIES
+    CORPORA_SOLI_PARIES,
+    CORPORA_SOLI_CLIVUS       /* corpora_clivus.h */
 } CorporaSoliPars;
 
 /* motus corporis: tactus proximi gradus praevidentur */
@@ -74,6 +75,7 @@ nomen structura {
                     f32 celeritas;     /* soli secundum normalem */
                     i32 vestigium;     /* idem dum partes eaedem */
         CorporaSoliPars pars;
+                    i32 genus;         /* CLIVI: superficiei */
 } CorporaSoliPunctum;
 
 nomen structura {
@@ -106,5 +108,13 @@ corpora_solum_attingit (
      constans CorporaSolum* solum,
      constans CorporaCapsa* capsa,
                        f32  margo);
+
+/* ex punctis plani unius summum CORPORA_SOLI_PLANA_MAXIMA eligere quae
+ * corpus tenent: indices in @electa. Redde: numerum */
+i32
+corpora_soli_plana_eligere (
+    constans CorporaSoliPunctum* plana,
+                            i32  planorum,
+                            i32* electa);
 
 #endif /* CORPORA_SOLUM_H */

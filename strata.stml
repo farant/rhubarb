@@ -168,7 +168,8 @@
     <familia titulus="polyhedrum" moduli="polyhedrum"/>
     <familia titulus="corpora"
              descriptio="corpora rigida: formae et moles, arbor capsarum, tactus, mundus"
-             moduli="corpora corpora_forma corpora_index corpora_interna
+             moduli="corpora corpora_clivus corpora_forma
+                     corpora_index corpora_interna
                      corpora_iter corpora_solum
                       corpora_quaterna_interna
                      corpora_solutor corpora_solutor_interna
