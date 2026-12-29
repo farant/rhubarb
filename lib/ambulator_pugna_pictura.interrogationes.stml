@@ -1,0 +1,12 @@
+<interrogationes unitas="ambulator_pugna_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make another character use its own fight animations in the walker?
+    <responsum symbolum="ambulator_pugna_pictura_personam_ponere mundus_latus_fontem_personae_ponere" via="tools/ambulator.c">Give
+      its model the clips attack_1, attack_2, attack_3, stomp_windup,
+      stomp_drop, stomp_hit, hurt, down and get_up, with a moment "ictus"
+      in the attacks, and save it as assets__harena/statuae/TITLE.glb
+      (TITLE as in the world file). A character without them swings,
+      leans and falls with its whole body.</responsum>
+  </interrogatio>
+</interrogationes>

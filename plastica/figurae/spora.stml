@@ -1,0 +1,97 @@
+<!-- spora: fungus parvus, forma simplex pro statua futura (harena).
+     Tituli cyclorum ut in limax.stml. Cardo in humo. Frons +z. -->
+<figura titulus="sporeling">
+  <articulus titulus="corpus">
+    <sphaera titulus="stipes" magnitudo="0.62 0.86 0.62" segmenta="10"
+             color="#efe0bd"/>
+    <articulus titulus="caput" locus="0 0.52 0">
+      <sphaera titulus="pileus" magnitudo="1.2 0.66 1.2" segmenta="12"
+               asperitas="0.03" semen="5" color="#a04a14"/>
+      <sphaera titulus="macula prima" magnitudo="0.3 0.14 0.26"
+               locus="0.1 0.56 0.16" color="#f6e6c0"/>
+      <sphaera titulus="macula altera" magnitudo="0.24 0.2 0.24"
+               locus="-0.36 0.34 0.22" color="#f6e6c0"/>
+      <sphaera titulus="macula tertia" magnitudo="0.22 0.2 0.22"
+               locus="0.32 0.36 -0.28" color="#f6e6c0"/>
+    </articulus>
+    <articulus titulus="oculus_sin" locus="0.13 0.42 0.27">
+      <sphaera titulus="pupilla sin" radius="0.07" locus="0 -0.07 0"
+               color="#201410"/>
+    </articulus>
+    <articulus titulus="oculus_dex" locus="-0.13 0.42 0.27">
+      <sphaera titulus="pupilla dex" radius="0.07" locus="0 -0.07 0"
+               color="#201410"/>
+    </articulus>
+  </articulus>
+
+  <positura titulus="respirat">
+    <art titulus="corpus" scala="1.03 0.95 1.03"/>
+    <art titulus="caput" rotatio="3 0 0"/>
+  </positura>
+  <positura titulus="sinistra">
+    <art titulus="corpus" rotatio="4 0 11" motus="0 0.09 0"/>
+    <art titulus="caput" rotatio="0 0 -8"/>
+  </positura>
+  <positura titulus="dextra">
+    <art titulus="corpus" rotatio="4 0 -11" motus="0 0.09 0"/>
+    <art titulus="caput" rotatio="0 0 8"/>
+  </positura>
+  <positura titulus="media">
+    <art titulus="corpus" scala="1.05 0.92 1.05" rotatio="4 0 0"/>
+  </positura>
+  <positura titulus="retracta">
+    <art titulus="corpus" scala="1.05 0.92 1.05" rotatio="-26 0 0"/>
+    <art titulus="caput" rotatio="-14 0 0"/>
+  </positura>
+  <positura titulus="impetus">
+    <art titulus="corpus" scala="0.95 1.08 0.95" rotatio="42 0 0"/>
+    <art titulus="caput" rotatio="24 0 0"/>
+  </positura>
+  <positura titulus="pressa">
+    <art titulus="corpus" scala="1.12 0.8 1.12" rotatio="14 0 0"/>
+  </positura>
+  <positura titulus="icta">
+    <art titulus="corpus" scala="1.2 0.68 1.2" rotatio="-18 0 0"/>
+    <art titulus="caput" rotatio="-16 0 0"/>
+  </positura>
+  <positura titulus="resilit">
+    <art titulus="corpus" scala="0.92 1.14 0.92"/>
+  </positura>
+  <positura titulus="collapsa">
+    <art titulus="corpus" scala="1.4 0.34 1.4"/>
+  </positura>
+  <positura titulus="lacuna" ex="collapsa">
+    <art titulus="corpus" scala="1.7 0.06 1.7"/>
+  </positura>
+
+  <cyclus titulus="idle" duratio="2.0" circulus="verum">
+    <clavis tempus="0" positura="quies" lenitas="lenis"/>
+    <clavis tempus="1.0" positura="respirat" lenitas="lenis"/>
+  </cyclus>
+  <cyclus titulus="walk" duratio="0.48" circulus="verum">
+    <clavis tempus="0" positura="media" lenitas="tardat"/>
+    <clavis tempus="0.12" positura="sinistra" lenitas="accelerat"/>
+    <clavis tempus="0.24" positura="media" lenitas="tardat"/>
+    <clavis tempus="0.36" positura="dextra" lenitas="accelerat"/>
+  </cyclus>
+  <cyclus titulus="attack" duratio="0.7">
+    <clavis tempus="0" positura="quies" lenitas="lenis"/>
+    <clavis tempus="0.2" positura="retracta" lenitas="accelerat"/>
+    <clavis tempus="0.32" positura="impetus" lenitas="tardat"/>
+    <clavis tempus="0.5" positura="pressa" lenitas="lenis"/>
+    <clavis tempus="0.7" positura="quies"/>
+    <momentum titulus="ictus" tempus="0.32"/>
+  </cyclus>
+  <cyclus titulus="hurt" duratio="0.45">
+    <clavis tempus="0" positura="quies" lenitas="tardat"/>
+    <clavis tempus="0.08" positura="icta" lenitas="lenis"/>
+    <clavis tempus="0.24" positura="resilit" lenitas="lenis"/>
+    <clavis tempus="0.45" positura="quies"/>
+  </cyclus>
+  <cyclus titulus="die" duratio="1.0">
+    <clavis tempus="0" positura="quies"/>
+    <clavis tempus="0.18" positura="resilit" lenitas="accelerat"/>
+    <clavis tempus="0.5" positura="collapsa" lenitas="tardat"/>
+    <clavis tempus="0.9" positura="lacuna"/>
+  </cyclus>
+</figura>

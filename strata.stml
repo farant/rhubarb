@@ -58,7 +58,7 @@
              descriptio="tabula communis: valores declarati, strata, editiones, acta"
              moduli="constitutio constitutio_valor constitutio_acta
                      constitutio_lectio constitutio_additamenta constitutio_canon constitutio_mores
-                     constitutio_rogatio ludus_servatus"/>
+                     constitutio_rogatio constitutio_tabella ludus_servatus"/>
     <familia titulus="pictrix"
              moduli="pictrix pictrix_ordo pictrix_ordo_umbratores
                      umbratores_conditi"/>
@@ -106,11 +106,22 @@
              descriptio="mundus latus terram generatam regit"
              utitur="orbis terrenum"/>
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
+    <familia titulus="acies" moduli="acies_visus acies_visus_constitutio"
+             descriptio="acies visus circa personam: quid acutum maneat"/>
     <familia titulus="arboretum" moduli="arboretum" utitur="genitor terrenum"/>
     <familia titulus="aspergo" moduli="aspergo"/>
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>
     <familia titulus="cadentia" moduli="cadentia cadentia_constitutio cadentia_viva"/>
     <familia titulus="diurnum" moduli="diurnum"/>
+    <familia titulus="pugna"
+             descriptio="certamen in plano: ictus, fuga, impressio, creaturae, undae; sine pictura"
+             moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_solum
+                     gigas gigas_mores"/>
+    <familia titulus="nidi" moduli="nidi"
+             descriptio="ubi hostes mundi domi sint, ex semine"/>
+    <familia titulus="plastica"
+             descriptio="statuae ex textu STML (figurae, formae, motus)"
+             moduli="plastica plastica_membrum plastica_motus plastica_textura"/>
     <familia titulus="pulvis" moduli="pulvis pulvis_mundus" utitur="mundus"/>
     <familia titulus="sonus_loci" moduli="sonus_loci sonus_ambiens sonus_brevis"/>
     <familia titulus="sonus_terrae" moduli="sonus_terrae"
@@ -140,8 +151,15 @@
              descriptio="foramen quod ducitur, res devorat, crescit; puteus eius"
              moduli="fauces fauces_pictura"/>
     <familia titulus="fixus" moduli="fixus"/>
-    <familia titulus="hypogeum" moduli="hypogeum hypogeum_constitutio"
+    <familia titulus="hypogeum" moduli="hypogeum hypogeum_constitutio hypogeum_partes"
              descriptio="consilium soli subterranei: cubicula, porta, clavis, incolae"/>
+    <familia titulus="partes_hypogei"
+             descriptio="partes modulares loci subterranei: muri, sola, suggestus, res; themata caverna et cella"
+             moduli="partes_hypogei partes_forma partes_faber partes_caverna partes_cella partes_ornatus"/>
+    <familia titulus="saltus"
+             descriptio="cursus et saltus in plano, campus, oculus lateralis, via quaesita; sine pictura"
+             moduli="saltator_acta saltator_campus saltator_ludus saltator_lusor
+                     saltator_mores saltator_oculus saltator_via"/>
     <familia titulus="superficies" moduli="superficies"
              utitur="fixus textura_genita"/>
     <familia titulus="textura_genita" moduli="textura_genita" utitur="fixus"/>
@@ -154,21 +172,26 @@
                      genitor_turris"/>
     <familia titulus="saltator"
              descriptio="ludus alter: saltus in plano, oculus lateralis; ambulatorem et compagem applicationum nescit"
-             moduli="saltator_acta saltator_campus saltator_constitutio
-                     saltator_editio saltator_ludus saltator_lusor saltator_mores
-                     saltator_oculus saltator_servata saltator_sonus saltator_via saltator_pictura
-                     saltator_fenestra"
+             moduli="saltator_constitutio saltator_editio saltator_servata
+                     saltator_sonus saltator_pictura saltator_fenestra"
              plagulae="tools/saltator.c"/>
     <familia titulus="vorago"
-             descriptio="ludus tertius: foramen in prato res devorat; ambulatorem et saltatorem nescit"
+             descriptio="ludus quartus: foramen in prato res devorat; ambulatorem et saltatorem nescit"
              moduli="vorago_acta vorago_campus vorago_dux vorago_fenestra
                      vorago_ludus vorago_mores vorago_oculus vorago_pictura
                      vorago_sagitta"
              plagulae="tools/vorago.c"/>
+    <familia titulus="harena"
+             descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
+             moduli="explosio harena_acta harena_conclave harena_fenestra harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura harena_mores
+                     harena_personae harena_pictura harena_saltus harena_saltus_campus
+                     harena_saltus_pictura harena_scriptura harena_sedes harena_sonus"
+             plagulae="tools/harena.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_castella ambulator_constitutio ambulator_silva
                      ambulator_iussum ambulator_officina
+                     ambulator_pugna ambulator_pugna_pictura ambulator_pugna_sonus
                      genitor_index genitor_tabella"
              plagulae="tools/ambulator.c"/>
     <familia titulus="mundi_vestigia"

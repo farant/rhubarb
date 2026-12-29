@@ -1,0 +1,21 @@
+<interrogationes unitas="gigas">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put the mossy golem boss in a room or on hills of my own?
+    <responsum symbolum="gigas_ponere gigas_curare gigas_tollere" via="probationes/probatio_gigas.c">gigas_ponere
+      lays it asleep in a fight you already run. Set visus (it wakes when
+      a player comes that near) and visus_finis (it sleeps again when all
+      is farther). Each step call pugna_gradi, then gigas_curare. When
+      cecidit is true it is dead; gigas_tollere removes it. The ground
+      height comes from Pugna.terra when there is one.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how can an explosion or something else than a strike hurt the boss?
+    <responsum symbolum="gigas_quatere">gigas_quatere takes damage and the
+      seconds it staggers; while it staggers strikes do extra damage. It
+      gives FALSUM while the boss sleeps, wakes, roars or is dead. For a
+      player use pugna_athletam_ferire, for a small creature
+      pugna_creaturam_percutere (pugna.h).</responsum>
+  </interrogatio>
+</interrogationes>

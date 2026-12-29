@@ -22,7 +22,7 @@
 #        directorium fontium). Fons qui non compilat obiectum non dat -
 #        probationes quae eum poscunt NON_AEDIFICATA nominantur, ceterae
 #        pergunt.
-#   IV.  probatio quaeque: compilatur, nectitur, currit (terminus CCC s)
+#   IV.  probatio quaeque: compilatur, nectitur, currit (terminus MDCCC s)
 #
 # Fructus in build/porta_windows/probationes/:
 #   summa.txt          linea per probationem:
@@ -157,6 +157,7 @@ while read -r dir; do
         } > "$EX/rsp/fontes_${planum}_$genus.rsp"
         cl "@$EX/rsp/fontes_${planum}_$genus.rsp" \
             > "$EX/fontes/${planum}_$genus.txt" 2>&1
+        [ "$NUMERUS" -le 20 ] || echo "fontes: $dir"
     done
 done < "$EX/directoria.txt"
 FONTES_OMNES="$(grep -c . "$EX/fontes.tsv")"
@@ -164,8 +165,15 @@ FONTES_BONI="$(find "$EX/obi" -name '*.obj' | wc -l)"
 echo "fontes clausurarum: $FONTES_BONI/$FONTES_OMNES compilati"
 
 # ---- IV. probatio quaeque ---------------------------------------------
+# linea per probationem finitam: silentium longum tunc aliquid significat
+# (sine verbo VIRIDIS aut FRACTA: lineae summae solae numerantur)
+probatio_nuntiata () {
+    probatio_una "$1"
+    [ "$NUMERUS" -le 20 ] \
+        || echo "[$(ls "$EX/acta" | grep -c '\.res$')/$NUMERUS] $(basename "$1" .c)"
+}
 probatio_una () {
-    local f t partes desunt o obi
+    local f t partes desunt o obi dir titulus
     f="$1"
     # sera iuvenis manet: sera.sh tenentem vivum post LX min derelinquit
     [ -d "${SERA_TENTA:-}" ] && touch "$SERA_TENTA"
@@ -179,9 +187,13 @@ probatio_una () {
         | awk -F'\t' '$1=="O" || $1=="V" {print $2}')"
     desunt=""
     obi=""
+    # sine processibus filiis: clausurae magnae plagulas DCC habent, et
+    # quisque processus in Windows tarde nascitur
     for o in $partes; do
-        o="$EX/obi/$(dirname "$o" | sed 's|/|__|g')/$(basename "$o" .c).obj"
-        if [ -f "$o" ]; then obi="$obi $o"; else desunt="$desunt $(basename "$o" .obj)"; fi
+        case "$o" in */*) dir="${o%/*}" ;; *) dir="." ;; esac
+        titulus="${o##*/}"; titulus="${titulus%.c}"
+        o="$EX/obi/${dir//\//__}/$titulus.obj"
+        if [ -f "$o" ]; then obi="$obi $o"; else desunt="$desunt $titulus"; fi
     done
     if [ -n "$desunt" ]; then
         echo "$t NON_AEDIFICATA fontes:$desunt" | cut -c1-200 > "$EX/acta/$t.res"
@@ -211,9 +223,9 @@ probatio_una () {
         echo "$t FRACTA $codex" > "$EX/acta/$t.res"
     fi
 }
-export -f probatio_una
-export VEXILLA_PROBATIONIS
-xargs -P "$OPERARII" -I{} bash -c 'probatio_una {}' < "$EX/electae.txt"
+export -f probatio_una probatio_nuntiata
+export VEXILLA_PROBATIONIS NUMERUS
+xargs -P "$OPERARII" -I{} bash -c 'probatio_nuntiata {}' < "$EX/electae.txt"
 
 cat "$EX"/acta/*.res | sort > "$EX/summa.txt"
 VIRIDES="$(grep -c ' VIRIDIS$' "$EX/summa.txt")"

@@ -2,7 +2,9 @@
  * numeratae, regula admissionis, pondus derivatum.
  *
  * Machina una, sessiones plures, arbores plures: cursus GRAVIS solus
- * currit, LEVES ad summum duo simul, omnes ordine quo venerunt. Onus
+ * currit, LEVES ad summum duo simul, ordine quo venerunt. Levis gravem
+ * EXSPECTANTEM praevenire potest (TRANSITUS), sed gravem unam ad
+ * summum ORDO_TRANSITUS_MAXIMI praeveniunt. Onus
  * machinae numquam metitur (mensura 2026-12-28 LXXXI per centum dixit
  * ubi XV ad XXX erant): pondus declaratur aut ex mandato derivatur.
  *
@@ -29,6 +31,16 @@
 /* leves simul */
 #define ORDO_LEVES_MAXIMI   II
 
+/* leves quae gravem unam exspectantem praevenire possunt */
+#define ORDO_TRANSITUS_MAXIMI III
+
+/* secundae per quas gravis, cui iam licet, levi transeunti cedit */
+#define ORDO_CESSIO_S       V
+
+/* silentium cursus quod monitum meretur: terminus probationis unius in
+ * tools/windows/probationes.sh. Monetur solum, nihil occiditur. */
+#define ORDO_SILENTIUM_S    1800
+
 /* cursus cum nominibus qui plures suitas tangit gravis est */
 #define ORDO_SUITAE_LEVES   XX
 
@@ -52,7 +64,14 @@ nomen structura {
      constans character* scopus;      /* aut mandatum ipsum */
      constans character* fixae;       /* suitae quae "/tmp/" manu
                                       * scribunt: ' a b ' aut "" */
-    constans character* causa;       /* cur exspectet */
+     constans character* causa;       /* cur exspectet */
+                    b32  transit;    /* custos eius transitum novit;
+                                      * programma prius: FALSUM */
+    constans character* petitum;    /* commissum cum petita est; "" =
+                                      * ignotum */
+     constans character* coeptum;    /* commissum cum coepit; "" */
+                    i32  transitus;  /* quot posteriores iam coeperint
+                                      * (ordo_transitus_numerare) */
 } OrdoTessera;
 
 nomen structura {
@@ -63,15 +82,30 @@ nomen structura {
 
 /* Licetne tesserae 'ego' (index) nunc incipere? tesserae: vivae omnes,
  * ordine quolibet. FALSUM: *obstat_out = index tesserae quae obstat.
- * Regulae: (I) nemo ante eam exspectat; (II) gravis sola; (III) leves
- * ad summum ORDO_LEVES_MAXIMI, numquam duae in arbore una, numquam
- * duae quae suitam eandem viarum fixarum habent. */
+ * Regulae: (I) nemo ante eam exspectat, nisi gravis quam transire
+ * licet: ego levis est et transit, arbor alia, transitus gravis infra
+ * ORDO_TRANSITUS_MAXIMI; (II) gravis sola; (III) leves ad summum
+ * ORDO_LEVES_MAXIMI, numquam duae in arbore una, numquam duae quae
+ * suitam eandem viarum fixarum habent.
+ * Levis levem exspectantem praevenit solum si illa gravem anteriorem
+ * transire numquam potest (programma prius, aut gravis arboris suae):
+ * aliter una talis ceteras omnes teneret. Haec quoque a limite gravis
+ * eiusdem terminatur, quam ego simul transeo. */
 b32
 ordo_licet (
     constans OrdoTessera* tesserae,
                      i32  numerus,
                      i32  ego,
                      i32* obstat_out);
+
+/* Debetne gravis 'ego', cui iam licet, cedere? VERUM si levis
+ * posterior quae transit NUNC incipere potest. Vocans non diutius quam
+ * ORDO_CESSIO_S cedit: levis quae non incipit gravem non tenet. */
+b32
+ordo_cedit (
+    constans OrdoTessera* tesserae,
+                     i32  numerus,
+                     i32  ego);
 
 /* Pondus ex mandato. argumenta: mandatum; locus: directorium scripti
  * quod currit (absolutum, '/'); directorium: unde vocatur. Leve solum
@@ -151,6 +185,16 @@ ordo_vivas_legere (
                    i32* numerus_out,
                Piscina* piscina);
 
+/* transitus cuiusque gravis exspectantis implere: cursus numeri
+ * maioris qui iam coeperunt (currentes et finiti). Ex tabula sola
+ * numerantur, ergo programmata diversa idem vident. */
+vacuum
+ordo_transitus_numerare (
+    constans character* sedes,
+           OrdoTessera* tesserae,
+                   i32  numerus,
+               Piscina* piscina);
+
 /* ---- sine porta ------------------------------------------------- */
 
 b32
@@ -177,6 +221,23 @@ ordo_exitum_legere (
                     i32*  codex_out,
      constans character** causa_out,
                 Piscina*  piscina);
+
+/* Quid probetur: "abc"; "abc, petitum xyz" si inter petitionem et
+ * initium mutatum est; "" si ignotum. "abc+N": mutationes nondum
+ * commissae erant. */
+constans character*
+ordo_commissum_scribere (
+    constans OrdoTessera* tessera,
+                 Piscina* piscina);
+
+/* secundae ex quo cursus currens novissime aliquid scripsit; ZEPHYRUM
+ * si non currit */
+s64
+ordo_silentium (
+      constans character* sedes,
+    constans OrdoTessera* tessera,
+                     s64  nunc,
+                 Piscina* piscina);
 
 /* Mora hominibus: "3h04m", "4m09s", "12s" */
 constans character*

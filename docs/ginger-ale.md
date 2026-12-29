@@ -20,9 +20,9 @@ the layers below it, never one above.
    here; see `docs/faq.html` for how to use them.
 2. `nucleus`: the core of the engine.
 3. `supellex`: kits that several games can use.
-4. `ludus`: the games: the walker, the platformer `saltator` and `vorago`,
-   where a hole in a meadow swallows everything. Each has only what it
-   needs itself.
+4. `ludus`: the games: the walker, the platformer `saltator`, `vorago`,
+   where a hole in a meadow swallows everything, and the fight room
+   `harena`. Each has only what it needs itself.
 
 Each header starts with its purpose and, for most modules, a block
 called `USUS` with a longer example. Four small programs show whole
@@ -39,6 +39,12 @@ For a complete second game, read `saltator`: a side-on platformer with
 levels in text files, live level editing, sound, saved games and a
 settings table, all without the walker. Start in `tools/saltator.c`; its
 libraries are listed under `ludus` below.
+
+For a fight seen from above at an angle, read `harena`: one room, waves of
+slimes and sporelings, exact replays, and every combat number adjustable
+in the game. Start in `tools/harena.c`. With `-hypogeum` it is a
+dungeon crawl instead, for one or two players: generated floors with a
+key, a gate, a hoist and stairs down.
 
 Short words used in the examples: `p` or `piscina` is a memory arena,
 `tabula` the table of settings, `ms` milliseconds since the last frame,
@@ -61,6 +67,7 @@ with undo and saved games.
 | `constitutio_canon` | The schema for plugin files, built into the program. Generated. | `constitutio_canon_textus(piscina)` |
 | `constitutio_mores` | Declares the fields of a module's settings struct and keeps the struct up to date. | `constitutio_mores_instituere(tabula, "aura", I, MORES, n, &mores, &causa)` |
 | `constitutio_rogatio` | Answers text questions about the table (list, one value, why). | `constitutio_rogationi_respondere(tabula, linea, responsum, capacitas)` |
+| `constitutio_tabella` | A panel in the game for choosing settings and changing them while playing. | `constitutio_tabella_mutare(&tabella, I, tempus, piscina)` |
 | `ludus_servatus` | Saved games: one file per save, written all or nothing, damage detected. | `ludus_servatus_aperire(via, &forma, tabula, piscina, &notitia)` |
 
 ### `pictrix`
@@ -248,6 +255,13 @@ A character in a level.
 | `aura_constitutio` | Weather settings in the settings table. | `aura_constitutio_instituere(tabula, &mores, &causa)` |
 | `aura_lux` | Applies the weather to the light, fog and drawn clouds. | `aura_in_lucem(&aura, &nubes, &lux)` |
 
+### `acies`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `acies_visus` | Depth of field around the character: strength, looking far, looking up. | `acies_visus_in_lucem(&status, &lux)` |
+| `acies_visus_constitutio` | The blur strength in the settings table. | `acies_visus_constitutio_instituere(tabula, &mores, &causa)` |
+
 ### `cadentia`
 
 | Module | What it is for | Start with |
@@ -274,6 +288,38 @@ A character in a level.
 |---|---|---|
 | `pulvis` | Dust, snow or splashes under the feet of any body. | `pulvis_curare(&p, &corpus, PULVIS_TERRA, 0.0f, ventus, ms)` |
 | `pulvis_mundus` | Lets `pulvis` read a body from `mundus`. | `pulvis_corpus_mundi(&persona, &corpus)` |
+
+### `pugna`
+
+A fight in a flat room or on real ground: strikes in a combo, dash, stomp,
+health, enemies and waves. It draws nothing and gives the same result on every machine.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pugna` | The whole fight, advanced one fixed step at a time. | `pugna_gradi(&pugna, &mores, voluntates, PUGNA_DT)` |
+| `pugna_mores` | All combat numbers in one place. | `pugna_mores_ordinarii()` |
+| `pugna_constitutio` | The same numbers in the settings table. | `pugna_constitutio_instituere(tabula, &mores, &causa)` |
+| `pugna_automaton` | A simple machine player for tests and demonstrations. | `pugna_automaton_voluntas(&pugna, ZEPHYRUM)` |
+| `pugna_solum` | Real ground for the fight, read from the walk table: slopes, cliffs, water. | `pugna_solum_incipere(&s); pugna_in_terra_incipere(&pugna, &mores, &s.terra, I, semen)` |
+| `gigas` | The mossy golem boss: boulder, ground slam with waves, sweep, openings, three stages. Works in its own room, in another room, or on hills. | `gigas_incipere(&g, &pugna, &mores, &gigantis, I, semen)`, elsewhere `gigas_ponere` and `gigas_curare` |
+| `gigas_mores` | Its size, health, warnings and speeds, as settings. | `gigas_mores_instituere(tabula, &gigantis, &causa)` |
+
+### `nidi`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `nidi` | Where enemies live in the world, from the seed; a cleared home stays empty for a while. | `nidi_quaerere(&nidi, x, z, 0.0f, 80.0f, aptus, ctx, exitus, XII)` |
+
+### `plastica`
+
+Models written as text: shapes, creatures with joints, and their motions.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `plastica` | Reads such a text and builds the model. | `plastica_legere(textus, piscina)` |
+| `plastica_membrum` | Finds the angles of a two-part limb so that its end reaches a point. | `plastica_membrum_solvere(...)` |
+| `plastica_motus` | Poses and motions of a creature. | `plastica_figura_legere(textus, ZEPHYRUM, piscina)` |
+| `plastica_textura` | Small patterns painted on the surfaces. | `plastica_textura_generare(...)` |
 
 ### `sonus_loci`
 
@@ -389,6 +435,46 @@ fighting in it. `bin/hypogeum -semen N` prints floors as text maps.
 |---|---|---|
 | `hypogeum` | Plans a floor from a seed: rooms, doorways, a locked gate, key and hoist, then where the creatures start. | `hypogeum_struere(semen, castellum_x, castellum_z, 1, &solum, &vitium)` |
 | `hypogeum_constitutio` | The creature numbers in the settings table. | `hypogeum_constitutio_instituere(tabula, &mores, &causa)` |
+| `hypogeum_partes` | What stands in one room and at which height: floor pieces, bridges, ledges, pillars, altar, chest. Rules and pictures both read it. | `hypogeum_partes(&solum, cubiculum, partes)` |
+
+### `partes_hypogei`
+
+Snap-together pieces for rooms under the ground: floors, water, walls,
+openings, corners, pillars, stalagmites, platforms, solid rock, bridges,
+water edges, mushrooms, rubble, barrels, a chest and a shrine, and glowing
+crystals, bones and ferns. Every piece
+exists in two themes, `PARTES_CAVERNA` and `PARTES_CELLA`, with the same
+sizes and collision boxes. Sizes are whole quarters of a unit.
+`bin/partes_specimen` (`tools/partes_specimen.c`) draws a sample room or
+all pieces to a picture.
+
+Origin: all pieces are made by this code for this game. No outside model,
+texture or generator was used, so there is no licence to record.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `partes_hypogei` | Builds one piece as a model, and gives its collision boxes. | `partes_hypogei_struere(piscina, PARTES_CAVERNA, &forma)` |
+| `partes_forma` | The kinds, themes, sizes and shared measures. | `PartisForma`, `PARTES_QUARTA` |
+| `partes_caverna` | How each piece looks in natural rock. | `partes_cavernam_struere(piscina, &forma)` |
+| `partes_cella` | How each piece looks in cut stone. | `partes_cellam_struere(piscina, &forma)` |
+| `partes_ornatus` | Crystals, bones and ferns, the same in both themes. | `partes_crystallos(faber, varietas)` |
+| `partes_faber` | Shapes both themes share: stones, turned shapes, candles, barrels. | `partes_saxum(faber, color, x, y, z, radius)` |
+
+### `saltus`
+
+Running and jumping seen from the side, with no drawing. Two games use it:
+the platformer `saltator` and the platforming floors of the dungeon in
+`harena`.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `saltator_ludus` | The state of the game, advanced one fixed step at a time. | `saltator_ludus_gradi(&ludus, &voluntas, dimidium)` |
+| `saltator_lusor` | The player's run and jump. | `saltator_lusor_gradi(&lusor, &mores, &voluntas, capsae, numerus, dt)` |
+| `saltator_mores` | All numbers of movement and camera in one place. | `saltator_mores_ordinarii()` |
+| `saltator_campus` | Reads a level from a text file. | `saltator_campus_legere(textus, piscina, &campus)` |
+| `saltator_via` | Searches for a way to the goal, to prove a level can be finished. | `saltator_via_quaerere(&campus, &mores, piscina, acta, &status_visi)` |
+| `saltator_acta` | Records and replays the player's input and the edits. | `saltator_acta_addere(acta, &voluntas)` |
+| `saltator_oculus` | The camera that follows from the side. | `saltator_oculus_gradi(&oculus, &mores, &lusor, sinister, dexter, dimidium, dt)` |
 
 ### `superficies`
 
@@ -432,6 +518,9 @@ The walker itself.
 | `ambulator_silva` | The walker's own list of tree species: sizes, seasons, where each one grows. | `ambulator_regio(semen, plaga)` |
 | `ambulator_iussum` | The commands that a running walker accepts on its port. | `ambulator_iussum_legere(linea, &iussum)` |
 | `ambulator_officina` | The generator workshop in the walker: panel, projects, favourites. | `ambulator_officina_curare(&o)` |
+| `ambulator_pugna` | Slimes and combat in the walker: who moves the character when, slime homes, hearts, getting up again. | `ambulator_pugna_curare(&a, &lusor, &quadrum)` |
+| `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
+| `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
 | `genitor_index` | The menu of projects in that workshop. | `genitor_index_addere(&index, textus)` |
 | `genitor_tabella` | The panel of generator parameters in that workshop. | `genitor_tabella_initiare(&t, g, petitio)` |
 | `tools/ambulator` | The program: its options, loop and drawing. | `bin/ambulator -h` |
@@ -439,19 +528,12 @@ The walker itself.
 ### `saltator`
 
 A complete second game: a side-on platformer that knows nothing of the
-walker.
+walker. Its rules of movement are in the family `saltus`.
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `saltator_ludus` | The state of the game, advanced one fixed step at a time. | `saltator_ludus_gradi(&ludus, &voluntas, dimidium)` |
-| `saltator_lusor` | The player's run and jump. | `saltator_lusor_gradi(&lusor, &mores, &voluntas, capsae, numerus, dt)` |
-| `saltator_mores` | All numbers of movement and camera in one place. | `saltator_mores_ordinarii()` |
 | `saltator_constitutio` | The same numbers in the settings table. | `saltator_constitutio_instituere(tabula, &mores, &causa)` |
-| `saltator_campus` | Reads a level from a text file. | `saltator_campus_legere(textus, piscina, &campus)` |
 | `saltator_editio` | Edits the level while the game runs, with undo. | `saltator_editio_facere(&editio, "move tabula_a 42 3")` |
-| `saltator_via` | Searches for a way to the goal, to prove a level can be finished. | `saltator_via_quaerere(&campus, &mores, piscina, acta, &status_visi)` |
-| `saltator_acta` | Records and replays the player's input and the edits. | `saltator_acta_addere(acta, &voluntas)` |
-| `saltator_oculus` | The camera that follows from the side. | `saltator_oculus_gradi(&oculus, &mores, &lusor, sinister, dexter, dimidium, dt)` |
 | `saltator_pictura` | Draws the level and the player. | `saltator_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, &numeri)` |
 | `saltator_sonus` | Sound effects and quiet background sound. | `saltator_sonum_aperire(&sonus, piscina, res, FALSUM, volumen)` |
 | `saltator_servata` | Saved games: coins, checkpoint, wins. | `saltator_servata_aperire(&servata, via, via_campi, tabula, piscina, &notitia)` |
@@ -476,6 +558,38 @@ lost.
 | `vorago_sagitta` | An arrow at the edge of the screen to the last things, when none is in view. | `vorago_sagittam_quaerere(&ludus, &oculus, latitudo, altitudo, &area, &sagitta)` |
 | `vorago_fenestra` | The window and which key does what. | `vorago_fenestra_aperire(&f, piscina, "Vorago", latitudo, altitudo, FALSUM, VERUM)` |
 | `tools/vorago` | The program: its options and loop. | `bin/vorago -dux` |
+
+### `harena`
+
+The fight room: one hand-made room, a fixed camera from above at an angle,
+waves of slimes and sporelings, which turn from kind to dark. Seven
+characters can fight there. With the option `-hypogeum` the room is replaced by floors from
+`hypogeum`, which you explore and leave by the stairs down. There a second
+player can join by pressing Start on another gamepad. Some of the floors are
+played from the side, like `saltator`: the setting `harena.saltus.per` says
+one in how many, and the option `-saltus` starts on one. With `-gigas` you
+fight one huge mossy golem instead; it also waits in the boss hall on every
+third floor. A second player can join there too.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `harena_conclave` | The room: its size and pillars. | `harena_conclave_incipere(&pugna, &mores, I, semen)` |
+| `harena_personae` | The characters you can play: name, model file, reach. | `harena_personam_invenire("golem")` |
+| `harena_pictura` | Draws the room, the figures, sparks and dust. | `harena_pictura_pingere(pictura, index, sp, &pugna, &prior, &mores, &visus, personae, pars, latitudo, altitudo)` |
+| `harena_hypogeum` | The rules of walking a generated floor: rooms, key, gate, hoist, stairs, sleeping creatures, and what two players do together. | `harena_hypogeum_incipere(&h, &pugna, &mores, &incolarum, I, semen)` |
+| `explosio` | Whom a blast reaches and how strongly; hurting them is a second call. | `explosio_tangere(&pugna, x, y, z, 3.5f, 1.0f, tacti)` |
+| `harena_hypogeum_pictura` | Draws a generated floor; walls in front of the player sink. | `harena_picturam_locum_ponere(pictura, harena_hypogeum_locare, hp)` |
+| `harena_saltus` | The rules of a platforming floor: hearts, lanterns to come back to, two players. | `harena_saltus_incipere(&saltus, &pugna, &mores, semen, profunditas, piscina)` |
+| `harena_saltus_campus` | Makes such a floor from a seed and a depth, and proves that it can be finished. | `harena_saltus_campum_generare(semen, profunditas, 0, &campus)` |
+| `harena_saltus_pictura` | Draws it: stones, planks, spikes, lanterns, and the camera from the side. | `harena_saltus_picturam_incipere(p, pictrix, &saltus)` |
+| `harena_scriptura` | Writes over the picture: hearts, map, key, golem health, hints, the fade on the stairs. Knows no window. | `harena_scriptura_hypogeum(&s, &h, &pugna, &gigantis)` |
+| `harena_gigas_pictura` | Draws the boss, its mossy room, boulders, floor warnings and waves. | `harena_picturam_locum_ponere(pictura, harena_gigas_locare, gp)` |
+| `harena_sedes` | Decides which gamepad belongs to which player. | `harena_sedes_accipere(&sedes, &notitia, VERUM)` |
+| `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
+| `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |
+| `harena_acta` | Records and replays the player's input. | `harena_acta_addere(&acta, voluntates)` |
+| `harena_fenestra` | The window and which key does what. | `harena_fenestra_aperire(&f, piscina, "Harena", latitudo, altitudo, FALSUM, VERUM)` |
+| `tools/harena` | The program: its options and loop. | `bin/harena -persona rabbit` |
 
 ### `mundi_vestigia`
 

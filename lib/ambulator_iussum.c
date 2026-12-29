@@ -31,7 +31,7 @@ hic_manens constans Verbum VERBA[] = {
         { 0.0f, AMBULATOR_IUSSUM_INCLINATIO_MINIMA },
         { 359.999f, AMBULATOR_IUSSUM_INCLINATIO_MAXIMA },
         FALSUM, "error: usus: specta GYRUS [INCLINATIO] (gyrus 0 .."
-                " 359, inclinatio -5 .. 60)\n" },
+                " 359, inclinatio -80 .. 60)\n" },
     { "hora", AMBULATOR_IUSSUM_HORA, I, I,
         { 0.0f, 0.0f }, { 23.999f, 0.0f },
         FALSUM, "error: usus: hora H (0 .. 23.99)\n" },

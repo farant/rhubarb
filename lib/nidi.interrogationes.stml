@@ -1,0 +1,13 @@
+<interrogationes unitas="nidi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I decide where enemies live in a generated world?
+    <responsum symbolum="nidi_incipere nidi_quaerere nidi_vastare nidi_gradi" via="probationes/probatio_nidi.c">nidi_incipere
+      takes the seed; nidi_quaerere gives the homes in a ring round a
+      point, nearest first, each with its place and number of enemies.
+      Your callback says whether a place is suitable. When all enemies of
+      a home are beaten call nidi_vastare: it is missing until its time
+      (mores.mora, advanced by nidi_gradi) is over. It neither creates nor
+      moves enemies.</responsum>
+  </interrogatio>
+</interrogationes>

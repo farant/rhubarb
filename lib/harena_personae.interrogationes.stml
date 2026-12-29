@@ -1,0 +1,12 @@
+<interrogationes unitas="harena_personae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a playable character to the fight room?
+    <responsum symbolum="HarenaPersona harena_persona" via="lib/harena_personae.c">add a line to PERSONAE in lib/harena_personae.c
+      (option name, name shown, model file, reach), raise HARENAE_PERSONAE,
+      and add its harena.portata line in lib/harena_mores.c. The model
+      needs the animations idle, run, jump_takeoff, fall, jump_land,
+      air_dash, attack_1 to attack_3, stomp_windup, stomp_drop, stomp_hit,
+      hurt and down.</responsum>
+  </interrogatio>
+</interrogationes>
