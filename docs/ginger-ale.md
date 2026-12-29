@@ -569,7 +569,9 @@ player can join by pressing Start on another gamepad. Some of the floors are
 played from the side, like `saltator`: the setting `harena.saltus.per` says
 one in how many, and the option `-saltus` starts on one. Some of these are
 minecart rides, where the cart rolls by itself and you jump: the setting
-`harena.carrus.per` says one in how many, and `-carrus` starts on one. With `-gigas` you
+`harena.carrus.per` says one in how many, and `-carrus` starts on one. On floor 4, and
+then every few floors (`harena.vorago.per`), you are a hole instead: you
+swallow the things on a table, then the whole room; `-vorago` starts there. With `-gigas` you
 fight one huge mossy golem instead; it also waits in the boss hall on every
 third floor. A second player can join there too.
 
@@ -587,6 +589,9 @@ third floor. A second player can join there too.
 | `harena_carrus` | The rules of a minecart floor: hearts, lanterns to come back to, acorns, two carts. | `harena_carrus_incipere(&carrus, &pugna, &mores, semen, profunditas, piscina)` |
 | `harena_carrus_campus` | Makes the track from a seed and a depth, moves a cart on it, and proves that it can be finished. | `harena_carrus_campum_generare(semen, profunditas, 0, &campus)` |
 | `harena_carrus_pictura` | Draws it: rails on trestles, carts, rocks, stalactites, acorns. | `harena_carrus_picturam_incipere(p, pictrix, &carrus)` |
+| `harena_vorago` | The rules of a hole floor: the hole eats a table, then the room with its monsters. Cannot be lost. | `harena_vorago_incipere(&vorago, &pugna, &mores, semen, profunditas)` |
+| `harena_vorago_campus` | Lays the table and furnishes the room from a seed; the solid shape of every thing. | `harena_vorago_mensam_instruere(res, semen)` |
+| `harena_vorago_pictura` | Draws it: cups, plates, potions, furniture, the shaft, and the camera that moves back from the table. | `harena_vorago_picturam_incipere(p, pictrix, &vorago)` |
 | `harena_lateris_formae` | Shapes that both kinds of side-scrolling floor use: lantern, stairs, tinted stone. | `harena_formam_lucernae(piscina, &forma, VERUM)` |
 | `harena_scriptura` | Writes over the picture: hearts, map, key, golem health, hints, the fade on the stairs. Knows no window. | `harena_scriptura_hypogeum(&s, &h, &pugna, &gigantis)` |
 | `harena_descensus` | One visit to the dungeon: floors in order, falls, the way back out. Knows no window, so another game can run it. | `harena_descensus_gradi(&d, &pugna, &mores, voluntates, dimidium)` |

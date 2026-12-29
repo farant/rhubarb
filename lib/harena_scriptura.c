@@ -343,6 +343,66 @@ harena_scripturae_vis_carri (
 }
 
 vacuum
+harena_scriptura_vorago (
+               HarenaScriptura* s,
+         constans HarenaVorago* vorago,
+                constans Pugna* p,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium,
+                           i32  adventus)
+{
+          i32 color = RGB(CCLV, CCXX, CXX);
+    character textus[C];
+
+    sprintf(textus, "Floor %d", vorago->profunditas);
+    tabula_pixelorum_pingere_chordam(s->tabula,
+        LATITUDO - VI - (i32)strlen(textus) * VI, VI,
+        chorda_ex_literis(textus, s->piscina), RGB(CCL, CCL, CCXL));
+    si (merces && mercium)
+    {
+        harena_merces_scribere(merces, mercium, p, s->tabula,
+            s->piscina, FALSUM);
+    }
+    si (s->tacet || s->pausa)
+    {
+        redde;
+    }
+    si (   vorago->phasis == HARENA_VORAGO_MENSA
+        && adventus < MONITI_GRADUS)
+    {
+        harena_scriptura_linea(s, CL, VERUM, color,
+            "You are the hole");
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "Swallow small things first to grow");
+    }
+    si (   vorago->phasis == HARENA_VORAGO_CAMERA
+        && vorago->gradus < MONITI_GRADUS / II)
+    {
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "Now the whole room");
+    }
+}
+
+i32
+harena_scripturae_vis_voraginis (
+    constans HarenaVorago* vorago,
+                      i32  adventus)
+{
+    i32 vis;
+
+    si (vorago->phasis == HARENA_VORAGO_FINIS)
+    {
+        /* foramen prius clauditur, deinde tenebrae */
+        vis = vorago->gradus * II > HARENA_VORAGO_FINIS_GRADUS
+            ? (vorago->gradus * II - HARENA_VORAGO_FINIS_GRADUS) * CCLV
+            / HARENA_VORAGO_FINIS_GRADUS : ZEPHYRUM;
+        redde vis > CCLV ? CCLV : vis;
+    }
+    redde adventus < ADVENTUS_GRADUS
+        ? CCLV - adventus * CCLV / ADVENTUS_GRADUS : ZEPHYRUM;
+}
+
+vacuum
 harena_scriptura_hypogeum (
             HarenaScriptura* s,
     constans HarenaHypogeum* h,

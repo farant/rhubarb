@@ -28,6 +28,7 @@ nomen structura {
                               * ZEPHYRUM: numquam */
     s32 carrus_per;          /* ex his tot unum in carro fossorio
                               * (harena_carrus_solum_est) */
+    s32 vorago_per;          /* harena_vorago_solum_est */
 } HarenaMores;
 
 HarenaMores

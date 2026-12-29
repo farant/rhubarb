@@ -427,6 +427,7 @@ harena_saltus_oculus (
         - p->oculus_prior.y) * pars;
     o->x           = p->medium_x;
     o->y           = p->medium_y;
+    o->z           = 0.0f;
     o->distantia   = _distantia(p->s, r);
     o->inclinatio  = INCLINATIO;
     o->campus      = p->s->ludi[ZEPHYRUM].mores.oculi_campus;

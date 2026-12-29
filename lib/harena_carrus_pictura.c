@@ -572,6 +572,7 @@ harena_carrus_oculus (
         - p->amplitudo_prior) * pars;
     o->x           = p->medium_x;
     o->y           = p->medium_y;
+    o->z           = 0.0f;
     o->distantia   = mores.oculi_distantia * RECESSUS
         * p->amplitudo_nunc;
     o->inclinatio  = INCLINATIO;

@@ -27,6 +27,7 @@
 #include "harena_hypogeum.h"
 #include "harena_merces.h"
 #include "harena_saltus.h"
+#include "harena_vorago.h"
 #include "piscina.h"
 #include "pugna.h"
 
@@ -43,6 +44,7 @@ nomen structura {
                                                * mercator */
                        s32 saltus_per;   /* HarenaMores */
                        s32 carrus_per;
+                       s32 vorago_per;
 } HarenaDescensusMores;
 
 nomen enumeratio {
@@ -60,6 +62,8 @@ nomen structura {
                b32  in_saltu;       /* nunc; hypogeum exspectat */
       HarenaCarrus* carrus;
                b32  in_carro;       /* item; numquam ambo */
+      HarenaVorago* vorago;
+               b32  in_voragine;    /* item */
                i64  semen;
                i32  adventus;       /* gradus in loco novo */
                i32  post_casum;        /* gradus post casum */
@@ -116,6 +120,19 @@ harena_descensus_in_carrum (
                             Pugna* pugna,
     constans HarenaDescensusMores* mores,
                               s32  profunditas);
+
+/* idem foramine quod mensam et cameram devorat (harena_vorago.h) */
+b32
+harena_descensus_in_voraginem (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas);
+
+/* hypogeum solitum non luditur? */
+b32
+harena_descensus_extra_hypogeum (
+    constans HarenaDescensus* d);
 
 /* gradus unus, pugna inclusa. @dimidium: dimidia latitudo mundi visa;
  * solum soli a latere */
