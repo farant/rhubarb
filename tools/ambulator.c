@@ -1111,6 +1111,34 @@ _undam_premere (
     ambulator_undam_premere(&cursus->unda, &m->lusor);
 }
 
+interior vacuum
+_possessiones_condere (
+    Cursus* cursus);
+
+/* bulla ictus: apud mercem emit, alibi ferit */
+interior vacuum
+_ferire (
+    Cursus* cursus)
+{
+    s32 plena  = cursus->constitutio.pugna.vita;
+    s32* vita  = cursus->pugna_valet
+        ? &cursus->pugna.pugna.athletae[ZEPHYRUM].vita : NIHIL;
+    b32 emptum;
+
+    si (!ambulator_castra_emere(&cursus->castra,
+        &cursus->possessiones.peculium, &cursus->mercium.peculium, vita,
+        plena, &emptum))
+    {
+        ambulator_pugna_ferire(&cursus->pugna);
+        redde;
+    }
+    si (emptum)
+    {
+        _possessiones_condere(cursus);
+    }
+    ambulator_pingendum_ponere(&cursus->ambulator);
+}
+
 /* X in terra infinita: tempus anni proximum. Bulla ex notitia
  * tollitur (ambulatori non traditur: visum non mutat) */
 interior vacuum
@@ -1141,7 +1169,7 @@ _bullam_temporis_capere (
             && !(cursus->bullae_temporis & ictus)
             && !mundus_latus_intus(&cursus->ambulator.latus))
         {
-            ambulator_pugna_ferire(&cursus->pugna);
+            _ferire(cursus);
         }
     }
     si (   (notitia->lectio.bullae & signum)
@@ -1344,7 +1372,7 @@ _clavem_pugnae (
     }
     si (e->datum.clavis.actio != EVENTUS_ACTIO_ITERATA)
     {
-        ambulator_pugna_ferire(&cursus->pugna);
+        _ferire(cursus);
     }
     redde VERUM;
 }
@@ -2289,6 +2317,14 @@ _superiora_pingere (
 
     ambulator_officina_pingere(&cursus->officina, mandata, x, y,
         latitudo, altitudo);
+    si (_in_terra(cursus))
+    {
+        ambulator_castra_pingere(&cursus->castra,
+            &cursus->possessiones.peculium,
+            &cursus->mercium.peculium, (Mandata*)mandata, x, y,
+            latitudo, altitudo, cursus->ambulator.per_moderamen
+            ? "[X]" : "[J]");
+    }
     si (cursus->corda_picta)
     {
         ambulator_pugna_corda_pingere((Mandata*)mandata, x + X, y + XL,
@@ -6124,7 +6160,7 @@ _mundum_parare (
     }
     /* tabella et index projectorum super picturam: semper */
     mundus_latus_pictorem_superiorem_ponere(&cursus->ambulator.latus,
-        ambulator_officina_pingere, &cursus->officina);
+        _superiora_pingere, cursus);
     _pugnam_parare(cursus, optiones);
     si (optiones->genitor && !_officinam_aperire(cursus, optiones))
     {
@@ -6254,7 +6290,9 @@ _castra_curare (
     constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
 
     si (   !_in_terra(cursus)
-        || !ambulator_castra_gradui(&cursus->castra, c->x, c->z,
+        || !ambulator_castra_gradui(&cursus->castra,
+               &cursus->possessiones.peculium,
+               &cursus->mercium.peculium, c->x, c->z,
                (f32)ms / 1000.0f))
     {
         redde FALSUM;
@@ -7447,6 +7485,7 @@ principale (
         redde I;
     }
     memset(cursus, ZEPHYRUM, magnitudo(*cursus));
+    cursus->gigantis_vita = -I;
     arboretum_initiare(&cursus->arboretum, AMBULATOR_SPECIES,
         AMBULATOR_SPECIERUM);
     cursus->piscina  = piscina;

@@ -150,9 +150,12 @@ probare_res (
     StatuaLocatarumNumeri numeri;
     StatuaLocatae* index  = statua_locatae_creare(piscina, C);
     constans Castra* c    = NIHIL;
+    PeculiumMores mores   = peculium_mores_ordinarii();
+         Peculium p;
               f32 x       = 0.0f;
               i32 k;
 
+    peculium_incipere(&p, C);
     CREDO_NON_NIHIL(index);
     CREDO_VERUM(ambulator_castra_incipere(&a, piscina, VII, NIHIL));
     /* ambulare donec castra adsint */
@@ -174,18 +177,74 @@ probare_res (
         CREDO_NON_NIHIL(a.gressus[k]);
     }
     CREDO_FALSUM(ambulator_castra_curare(&a, &regio, c->x, c->z));
-    CREDO_VERUM(ambulator_castra_gradui(&a, c->x + 3.0f, c->z, 0.016f));
+    CREDO_VERUM(ambulator_castra_gradui(&a, &p, &mores, c->x + 3.0f,
+        c->z, 0.016f));
     statua_locatae_vacare(index);
     ambulator_castra_locare(&a, index);
     statua_locatae_numeri(index, &numeri);
     CREDO_VERUM(numeri.numerus >= III);
 
-    CREDO_FALSUM(ambulator_castra_gradui(&a, c->x + 5000.0f, c->z,
-        0.016f));
+    CREDO_FALSUM(ambulator_castra_gradui(&a, &p, &mores,
+        c->x + 5000.0f, c->z, 0.016f));
     statua_locatae_vacare(index);
     ambulator_castra_locare(&a, index);
     statua_locatae_numeri(index, &numeri);
     CREDO_AEQUALIS_I32(numeri.numerus, ZEPHYRUM);
+}
+
+/* emptio apud castra: ictus consumitur, res capitur, merx vendita
+ * manet etiam postquam abiit et rediit */
+interior vacuum
+probare_tabernam (
+    Piscina* piscina)
+{
+    hic_manens AmbulatorCastra a;
+     TerrenumRegio regio = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
+     PeculiumMores mores  = peculium_mores_ordinarii();
+          Peculium p;
+    constans Castra* c    = NIHIL;
+              f32 x       = 0.0f;
+              s32 vita    = I;
+              b32 emptum;
+              i32 summa   = ZEPHYRUM;
+              i32 k;
+
+    peculium_incipere(&p, M);
+    CREDO_VERUM(ambulator_castra_incipere(&a, piscina, VII, NIHIL));
+    per (k = ZEPHYRUM; k < XX && !c; k++, x += CASTRA_CELLA)
+    {
+        ambulator_castra_omnia(&a, &regio, x, 0.0f);
+        c = castra_proxima(&a.index, x, 0.0f);
+    }
+    si (!c)
+    {
+        CREDO_VERUM(FALSUM);
+        redde;
+    }
+    /* longe a mercibus: ictus ferit, non emit */
+    (vacuum)ambulator_castra_gradui(&a, &p, &mores, c->x, c->z, 0.016f);
+    CREDO_FALSUM(ambulator_castra_emere(&a, &p, &mores, &vita, V,
+        &emptum));
+    per (k = ZEPHYRUM; k < PECULIUM_MERCES; k++)
+    {
+        (vacuum)ambulator_castra_gradui(&a, &p, &mores,
+            a.loca[k][ZEPHYRUM], a.loca[k][I], 0.016f);
+        CREDO_AEQUALIS_S32(a.mercatura.ad_mercem, (s32)k);
+        CREDO_VERUM(ambulator_castra_emere(&a, &p, &mores, &vita, V,
+            &emptum));
+        summa += emptum ? I : ZEPHYRUM;
+    }
+    CREDO_AEQUALIS_I32(summa, PECULIUM_MERCES);
+    CREDO_VERUM(p.nummi < M);
+    (vacuum)ambulator_castra_gradui(&a, &p, &mores, c->x + 5000.0f,
+        c->z, 0.016f);
+    CREDO_FALSUM(ambulator_castra_emere(&a, &p, &mores, &vita, V,
+        &emptum));
+    (vacuum)ambulator_castra_gradui(&a, &p, &mores,
+        a.loca[I][ZEPHYRUM], a.loca[I][I], 0.016f);
+    CREDO_AEQUALIS_I32(mercatura_venditae(&a.mercatura),
+        PECULIUM_MERCES);
+    CREDO_AEQUALIS_S32(a.mercatura.ad_mercem, MERCATURA_NULLA);
 }
 
 s32
@@ -201,6 +260,7 @@ principale (
     probare_nulla();
     probare_indicem();
     probare_res(piscina);
+    probare_tabernam(piscina);
     credo_imprimere_compendium();
     praeteritus = credo_omnia_praeterierunt();
     credo_claudere();
