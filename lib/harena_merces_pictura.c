@@ -207,7 +207,8 @@ _castra_locare (
             && p->asseclae.vivit[merx - PECULIUM_ASSECLA];
 
         harena_merces_locus(m, h, k, &x, &z);
-        forma_locanda_addere(index, &p->merces.tapes, x, 0.01f, z, AD_OCULUM);
+        forma_locanda_addere(index, &p->merces.tapes, x, 0.01f, z,
+            AD_OCULUM);
         si (!m->taberna.vendita[k])
         {
             constans FormaLocanda* forma = merces_pictura_forma(
@@ -250,7 +251,7 @@ harena_merces_comitem_vestire (
             AsseclaForma  forma,
                   Statua* statua)
 {
-    si (!pictura || !asseclae_picturam_vestire(&pictura->asseclae,
+    si (   !pictura || !asseclae_picturam_vestire(&pictura->asseclae,
         piscina, forma, statua))
     {
         redde FALSUM;

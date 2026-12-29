@@ -301,8 +301,8 @@ _tabernae_locus (
             redde &a->tabernae[k];
         }
     }
-    *nova = VERUM;
-    t = &a->tabernae[a->tabernarum % AMBULATOR_CASTRA_TABERNAE];
+    *nova  = VERUM;
+    t      = &a->tabernae[a->tabernarum % AMBULATOR_CASTRA_TABERNAE];
     a->tabernarum++;
     redde t;
 }
@@ -365,9 +365,9 @@ ambulator_castra_gradui (
            AmbulatorCastra* a,
          constans Peculium* peculium,
     constans PeculiumMores* mores,
-                f32  x,
-                f32  z,
-                f32  secundae)
+                       f32  x,
+                       f32  z,
+                       f32  secundae)
 {
     constans Castra* c = a->valet ? castra_proxima(&a->index, x, z)
         : NIHIL;
@@ -412,11 +412,11 @@ _mensam_locare (
                          f32  y,
                          f32  z)
 {
-             f32 basis   = _angulus(c);
-    constans Taberna* t  = &a->mercatura.taberna;
-         PeculiumRes res;
+                      f32  basis  = _angulus(c);
+         constans Taberna* t      = &a->mercatura.taberna;
+              PeculiumRes  res;
     constans FormaLocanda* forma;
-                  b32  stat = FALSUM;
+                      b32  stat = FALSUM;
 
     forma_locanda_addere(index, &a->merces.mensa, x, y, z, basis);
     si (c->semen != a->proxima || t->vendita[k])
@@ -523,10 +523,10 @@ ambulator_castra_pingere (
     };
      constans Castra* c = a->valet ? castra_proxima(&a->index,
          a->persona_x, a->persona_z) : NIHIL;
-     MercaturaTextus  t;
-           character  linea[MERCATURAE_LITTERAE + XXXII];
-                 i32  lineae;
-                 i32  k;
+     MercaturaTextus t;
+           character linea[MERCATURAE_LITTERAE + XXXII];
+                 i32 lineae;
+                 i32 k;
 
     si (   !c || a->proxima != c->semen
         || !_propinqua(c, a->persona_x, a->persona_z, EMPTURUS))

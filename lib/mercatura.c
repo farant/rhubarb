@@ -51,8 +51,8 @@ mercatura_gradui (
            f32  z,
            f32  dt)
 {
-    b32 nuntius = m->nuntii_tempus > 0.0f;
-    s32 prior   = m->ad_mercem;
+    b32 nuntius  = m->nuntii_tempus > 0.0f;
+    s32 prior    = m->ad_mercem;
 
     m->nuntii_tempus  = m->nuntii_tempus > dt ? m->nuntii_tempus - dt
         : 0.0f;

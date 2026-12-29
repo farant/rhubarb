@@ -56,7 +56,7 @@ nomen structura {
 
 nomen structura {
          i64 semen;       /* castrorum; 0: locus vacuus */
-    Taberna taberna;
+     Taberna taberna;
 } AmbulatorTaberna;
 
 nomen structura {
@@ -127,9 +127,9 @@ ambulator_castra_gradui (
            AmbulatorCastra* a,
          constans Peculium* peculium,
     constans PeculiumMores* mores,
-                f32  x,
-                f32  z,
-                f32  secundae);
+                       f32  x,
+                       f32  z,
+                       f32  secundae);
 
 /* bulla ictus nova. Redde: bulla consumpta (apud mercem stat: vocans
  * non feriat). @emptum: res empta, peculium servandum. @vita: ut in

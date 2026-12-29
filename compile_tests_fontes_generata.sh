@@ -405,6 +405,8 @@ declare -a SOURCE_FILES=(
     "lib/mensura.c"
     "lib/mensura_quaestio.c"
     "lib/mercator_pictura.c"
+    "lib/mercatura.c"
+    "lib/merces_pictura.c"
     "lib/mimen.c"
     "lib/missilia.c"
     "lib/mixtura.c"
