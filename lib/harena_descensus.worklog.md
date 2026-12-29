@@ -32,12 +32,12 @@ signatures of four robot runs of 9000 steps were identical.
   the foot of a dungeon staircase; after a hole, cart or side-scroller an
   ordinary floor was built without asking. By default every cart floor
   (5, 11, 17) follows a hole floor (4, 10, 16): 0 carts in 400 dungeons.
-- One function now chooses, `_solum_aliud_incipere`, and both ways down call
+- One function now chooses, `_locum_proprium_incipere`, and both ways down call
   it. A new kind of floor belongs there and nowhere else.
 - Why the tests missed it: each section switched on one kind of floor. The
   section "ordo" uses all defaults together, floors 1 to 18.
 - The hole leaves `alienus` set on the player who walked down its stairs;
   it is cleared before another special floor starts.
 - Joined with the warzone (floors 7, 13): `harena_descensus_locus` says which
-  kind a floor is, `_solum_aliud_incipere` starts it, and "ordo" covers the
+  kind a floor is, `_locum_proprium_incipere` starts it, and "ordo" covers the
   warzone and the side-scroller right after it (8, 14).

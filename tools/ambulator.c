@@ -6756,8 +6756,8 @@ _gradum_facere (
     eventa = ambulator_officina_curare(&cursus->officina) || eventa;
     _auctus_ferre(cursus);
     eventa = _castra_curare(cursus, ms) || eventa;
-    victus = cursus->pugna.gigas.victus;
     eventa = _corvos_curare(cursus, ms) || eventa;
+    victus = cursus->pugna.gigas.victus;
     eventa = _pugnam_curare(cursus, ms) || eventa;
     eventa = _victoriam_curare(cursus, victus, ms) || eventa;
     eventa = _undam_curare(cursus, ms) || eventa;

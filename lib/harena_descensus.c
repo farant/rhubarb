@@ -290,7 +290,7 @@ harena_descensus_in_bellum (
  * veniat nihil refert: scala hypogei et finis soli alius hinc ambo
  * eligunt. FALSUM: hypogeum ibi est */
 interior b32
-_solum_aliud_incipere (
+_locum_proprium_incipere (
                   HarenaDescensus* d,
                             Pugna* pugna,
     constans HarenaDescensusMores* mores,
@@ -321,7 +321,7 @@ _infra_pergere (
     d->in_saltu     = FALSUM;
     d->in_carro     = FALSUM;
     d->in_voragine  = FALSUM;
-    si (_solum_aliud_incipere(d, pugna, mores, profunditas + I))
+    si (_locum_proprium_incipere(d, pugna, mores, profunditas + I))
     {
         redde HARENA_DESCENSUS_LOCUS_NOVUS;
     }
@@ -546,7 +546,7 @@ _hypogeum_agere (
          mores->elementa, mores->incolarum);
 
     si (h->transitus == I
-        && _solum_aliud_incipere(d, pugna, mores, profunditas + I))
+        && _locum_proprium_incipere(d, pugna, mores, profunditas + I))
     {
         /* hypogeum in fine scalae exspectat */
         redde HARENA_DESCENSUS_LOCUS_NOVUS;
