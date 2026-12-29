@@ -6,7 +6,7 @@
 #include <string.h>
 
 #define VISUS            5.0f    /* ultra oram: foramen notat */
-#define VICINIA          3.6f    /* ultra oram: foramen quietum mirans */
+#define VICINIA          3.6f  /* ultra oram: foramen quietum mirans */
 #define LONGE            7.0f
 #define QUIES_MIRA       100u    /* foramen tamdiu stat */
 #define QUIETUM          0.012f  /* motus per gradum */
@@ -36,7 +36,8 @@ hic_manens constans Sententiae SPORAE[HARENA_VOX_CAUSAE] = {
         NIHIL, NIHIL, NIHIL },
     { "Eek!", "Not me!", "Run!", "Go away,|hole!", "Shoo! Shoo!",
         "I'm not|a snack!" },
-    { "Come back!", "My friend!", "It got|Gerald!", "Who's next?|Not me!",
+    { "Come back!", "My friend!", "It got|Gerald!",
+        "Who's next?|Not me!",
         NIHIL, NIHIL },
     { "Wheee!", "Bye-bye!", "I can fly!", "See you|downstairs!",
         "Oh no-o-o!", NIHIL }
@@ -57,7 +58,8 @@ hic_manens constans Sententiae LIMACES[HARENA_VOX_CAUSAE] = {
 
 hic_manens constans Sententiae GIGANTIS[HARENA_VOX_CAUSAE] = {
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "WHO DUG|THAT?", "HOLE? IN|MY HALL?", NIHIL, NIHIL, NIHIL, NIHIL },
+    { "WHO DUG|THAT?", "HOLE? IN|MY HALL?", NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL },
     { "TOO BIG", "STOP|GROWING", NIHIL, NIHIL, NIHIL, NIHIL },
     { "MY ROCK!", "GIVE ROCK|BACK!", "THAT WAS|GOOD ROCK", NIHIL,
@@ -102,7 +104,7 @@ _de_re (
         casus HARENA_RES_OLLA:        redde "The soup!";
         casus HARENA_RES_RETORTA:     redde "That took|all week!";
         casus HARENA_RES_MORTARIUM:   redde "I just|ground that";
-        casus HARENA_RES_CLEPSAMMIA:  redde "Out of|time!";
+        casus HARENA_RES_HOROLOGIUM:  redde "Out of|time!";
         casus HARENA_RES_FOCULUS:     redde "It was|bubbling!";
         casus HARENA_RES_HERBAE:      redde "My salad!";
         casus HARENA_RES_LEBES:       redde "Not the|cauldron!";
@@ -178,9 +180,9 @@ _locare (
     }
     altitudo  = vox->loquens >= HARENA_VOX_GIGANTIS
         ? visa->gigas_altus : VOX_ALTA;
-    vox->x    = c->x;
-    vox->y    = (c->y > 0.0f ? c->y : 0.0f) + altitudo;
-    vox->z    = c->z;
+    vox->x = c->x;
+    vox->y = (c->y > 0.0f ? c->y : 0.0f) + altitudo;
+    vox->z = c->z;
 }
 
 /* locus vocis novae in (@x, @z); HARENA_VOCES: nullus. Bulla vicina
@@ -266,7 +268,7 @@ _loqui (
             ? (_gigas(visa, loquens)->genus == GIGAS_TRUX
             ? &TRUCIS[causa] : &GIGANTIS[causa]) : limax
             ? &LIMACES[causa] : &SPORAE[causa];
-                        i32  k;
+                        i32 k;
 
         dum (numerus < SENTENTIAE && (*tabula)[numerus])
         {
@@ -278,7 +280,8 @@ _loqui (
         }
         k         = sors_intra(&v->sors, numerus);
         /* non bis deinceps eadem */
-        k         = numerus > I && k == v->prior ? (k + I) % numerus : k;
+        k = numerus > I
+            && k == v->prior ? (k + I) % numerus : k;
         v->prior  = k;
         textus    = (*tabula)[k];
     }
@@ -379,8 +382,8 @@ _devorata_dicere (
             maxima  = index;
         }
     }
-    genus = visa->devoratae[maxima].genus;
-    testis = _gigas_stans(visa);
+    genus   = visa->devoratae[maxima].genus;
+    testis  = _gigas_stans(visa);
     /* gigas de saxo suo semper, trux de ceteris interdum */
     si (   _gigas(visa, testis) && (genus == HARENA_RES_SAXUM
         || (_gigas(visa, testis)->genus == GIGAS_TRUX
@@ -418,9 +421,9 @@ _singulam_curare (
         (vacuum)_loqui(v, visa, k, HARENA_VOX_CADIT, NIHIL);
         redde;
     }
-    x  = c->x - visa->x;
-    z  = c->z - visa->z;
-    x  = (f32)sqrt((f64)(x * x + z * z)) - visa->radius;
+    x = c->x - visa->x;
+    z = c->z - visa->z;
+    x = (f32)sqrt((f64)(x * x + z * z)) - visa->radius;
     si (!(visa->radius > 0.0f) || (visa->in_solo && x > LONGE))
     {
         si (!sors_intra(&v->sors, OTII_SORS))
@@ -483,8 +486,8 @@ harena_voces_gradi (
     v->mora -= v->mora > ZEPHYRUM;
     v->quies = visa->radius > 0.0f && x * x + z * z < QUIETUM * QUIETUM
         ? v->quies + I : ZEPHYRUM;
-    v->foramen_x  = visa->x;
-    v->foramen_z  = visa->z;
+    v->foramen_x = visa->x;
+    v->foramen_z = visa->z;
     per (k = ZEPHYRUM; k < HARENA_VOCES; k++)
     {
         HarenaVox* vox = &v->singulae[k];
@@ -501,7 +504,7 @@ harena_voces_gradi (
     }
     _devorata_dicere(v, visa);
     /* foramen novum aut minutum: mensura nova */
-    si (!(v->radius_dictus > 0.0f)
+    si (   !(v->radius_dictus > 0.0f)
         || visa->radius < v->radius_dictus * 0.5f)
     {
         v->radius_dictus = visa->radius;
@@ -512,7 +515,7 @@ harena_voces_gradi (
             HARENA_VOX_CRESCIT, NIHIL);
 
         k = _testis(v, visa, LONGE);
-        si (dictum || (k != HARENA_VOX_GIGANTIS
+        si (   dictum || (k != HARENA_VOX_GIGANTIS
             && _loqui(v, visa, k, HARENA_VOX_CRESCIT, NIHIL)))
         {
             v->radius_dictus = visa->radius;

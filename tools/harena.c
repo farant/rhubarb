@@ -163,7 +163,7 @@ nomen structura {
                    b32  saltus;
                    b32  carrus;
                    b32  vorago;
-                   b32  alchemista;
+                   b32  officina;
                    b32  bellum;
                    b32  gigas;
                    i32  trucum;         /* 0: gigas lapideus */
@@ -473,7 +473,7 @@ _optiones_legere (
         {
             o->hypogeum    = VERUM;
             o->vorago      = VERUM;
-            o->alchemista  = VERUM;
+            o->officina  = VERUM;
         }
         alioquin si (strcmp(argv[k], "-gigas") == ZEPHYRUM)
         {
@@ -2830,7 +2830,8 @@ _ludere (
     cursus->ab_voragine  = o->vorago;
     cursus->ab_bello     = o->bellum;
     cursus->saltus_primus      = o->solum ? o->solum
-        : o->bellum ? VII : o->alchemista ? X : o->vorago ? IV : o->carrus ? V : II;
+        : o->bellum ? VII : o->officina ? X : o->vorago ? IV
+        : o->carrus ? V : II;
     cursus->persona[ZEPHYRUM]  = personam_ludi_invenire(o->persona);
     cursus->persona[I] = (cursus->persona[ZEPHYRUM] + I)
         % PERSONAE_LUDI;

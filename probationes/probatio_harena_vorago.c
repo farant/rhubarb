@@ -41,7 +41,7 @@ _parare (
 
 /* idem in officina alchemistae */
 interior Res*
-_parare_alchemistam (
+_parare_officinam (
     CredoContextus* c,
                i64  semen,
                i32  athletarum)
@@ -51,7 +51,7 @@ _parare_alchemistam (
     CREDO_VERUM(harena_vorago_incipere(&r->vorago, &r->pugna,
         &r->mores, semen, X));
     CREDO_AEQUALIS_I32((i32)r->vorago.genus,
-        (i32)HARENA_CAMERA_ALCHEMISTAE);
+        (i32)HARENA_CAMERA_OFFICINAE);
     redde r;
 }
 
@@ -92,9 +92,10 @@ _sectio_dispositio (
     (vacuum)c;
     per (k = I; k <= DISPOSITIONES * II; k++)
     {
-        HarenaCameraGenus camera = k & I ? HARENA_CAMERA_ALCHEMISTAE
+        HarenaCameraGenus camera = k & I ? HARENA_CAMERA_OFFICINAE
             : HARENA_CAMERA_CONVIVII;
-        i32 mensae  = harena_vorago_mensam_instruere(res, camera, (i64)k);
+        i32 mensae  = harena_vorago_mensam_instruere(res, camera,
+            (i64)k);
         i32 camerae;
 
         CREDO_VERUM(mensae >= XXXV);
@@ -102,7 +103,8 @@ _sectio_dispositio (
         CREDO_VERUM(camerae >= XXX);
         CREDO_AEQUALIS_I32((i32)res[ZEPHYRUM].genus,
             (i32)HARENA_RES_MENSA);
-        CREDO_VERUM(harena_vorago_aulam_instruere(res, camera, (i64)k) >= XXX);
+        CREDO_VERUM(harena_vorago_aulam_instruere(res, camera, (i64)k)
+            >= XXX);
         CREDO_AEQUALIS_I32((i32)res[ZEPHYRUM].genus,
             (i32)HARENA_RES_RUDERA);
     }
@@ -163,7 +165,7 @@ _sectio_truces (
 
     per (k = I; k <= SEMINA; k++)
     {
-        Res* r = _parare_alchemistam(c, (i64)k, I);
+        Res* r = _parare_officinam(c, (i64)k, I);
         i32  n;
 
         per (n = ZEPHYRUM; n < GRADUS_MAXIMI

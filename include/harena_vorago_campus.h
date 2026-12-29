@@ -46,7 +46,7 @@
 /* quid locus sit: res aliae, custodes alii */
 nomen enumeratio {
     HARENA_CAMERA_CONVIVII = ZEPHYRUM,    /* gigas lapideus */
-    HARENA_CAMERA_ALCHEMISTAE             /* truces duo */
+    HARENA_CAMERA_OFFICINAE             /* truces duo */
 } HarenaCameraGenus;
 
 nomen enumeratio {
@@ -65,7 +65,7 @@ nomen enumeratio {
     /* in mensa alchemistae */
     HARENA_RES_RETORTA,
     HARENA_RES_MORTARIUM,
-    HARENA_RES_CLEPSAMMIA,
+    HARENA_RES_HOROLOGIUM,
     HARENA_RES_FOCULUS,           /* ampulla super ignem */
     HARENA_RES_HERBAE,
     /* in camera */

@@ -61,7 +61,7 @@ hic_manens constans HarenaResForma FORMAE[HARENA_RES_FORMAE] = {
         { C_, 0.66f, 0.46f, 0.0f, 0.8f, 0.2f, 0.16f } }, III, VITRUM },
     { "mortarium", {
         { P_, 0.0f, 0.0f, 0.0f, 0.38f, 0.62f, 0.62f } }, I, SAXEUM },
-    { "clepsammia", {
+    { "horologium", {
         { P_, 0.0f, 0.0f, 0.0f, 0.44f, 1.3f, 0.44f } }, I, VITRUM },
     { "foculus", {
         { P_, 0.0f, 0.0f, 0.0f, 0.62f, 0.7f, 0.5f },
@@ -96,7 +96,8 @@ hic_manens constans HarenaResForma FORMAE[HARENA_RES_FORMAE] = {
         { C_, 0.0f, 0.0f, 0.0f, 1.6f, 1.9f, 0.46f } }, I, LIGNUM },
     { "lebes", {
         { P_, 0.0f, 0.0f, 0.0f, 0.36f, 0.34f, 0.62f },
-        { P_, 0.0f, 0.34f, 0.0f, 0.62f, 0.42f, 0.54f } }, II, FIGLINUM },
+        { P_, 0.0f, 0.34f, 0.0f, 0.62f, 0.42f, 0.54f } }, II,
+            FIGLINUM },
     { "fornax", {
         { C_, 0.0f, 0.0f, 0.0f, 1.4f, 1.3f, 1.1f },
         { C_, 0.0f, 1.3f, -0.1f, 0.6f, 0.7f, 0.6f } }, II, FIGLINUM },
@@ -151,7 +152,7 @@ hic_manens constans Turma MENSAE[] = {
     { HARENA_RES_NUMMUS, V, I, 0.0f }
 };
 
-hic_manens constans Turma MENSAE_ALCHEMISTAE[] = {
+hic_manens constans Turma MENSAE_OFFICINAE[] = {
     { HARENA_RES_RETORTA, II, I, 0.0f },
     { HARENA_RES_LIBER, I, III, 0.35f },
     { HARENA_RES_LIBER, II, I, 0.0f },
@@ -159,7 +160,7 @@ hic_manens constans Turma MENSAE_ALCHEMISTAE[] = {
     { HARENA_RES_HERBAE, III, I, 0.0f },
     { HARENA_RES_MORTARIUM, I, I, 0.0f },
     { HARENA_RES_POTIO, X, I, 0.0f },
-    { HARENA_RES_CLEPSAMMIA, II, I, 0.0f },
+    { HARENA_RES_HOROLOGIUM, II, I, 0.0f },
     { HARENA_RES_CANDELA, III, I, 0.0f },
     { HARENA_RES_POCULUM, I, I, 0.0f },
     { HARENA_RES_LAGENA, III, I, 0.0f },
@@ -191,7 +192,7 @@ hic_manens constans Turba CAMERAE[] = {
     { HARENA_RES_SITULA, IV, REGIO_MENSAE }
 };
 
-hic_manens constans Turba CAMERAE_ALCHEMISTAE[] = {
+hic_manens constans Turba CAMERAE_OFFICINAE[] = {
     { HARENA_RES_CISTA, III, REGIO_MURI },
     { HARENA_RES_LEBES, I, REGIO_MURI },
     { HARENA_RES_DOLIUM, III, REGIO_MURI },
@@ -223,7 +224,7 @@ hic_manens constans Certa CERTAE[] = {
     { HARENA_RES_CANDELABRUM, 3.2f, HARENA_MENSAE_Z - 1.6f, ZEPHYRUM }
 };
 
-hic_manens constans Certa CERTAE_ALCHEMISTAE[] = {
+hic_manens constans Certa CERTAE_OFFICINAE[] = {
     { HARENA_RES_MENSA, HARENA_MENSAE_X, HARENA_MENSAE_Z, ZEPHYRUM },
     { HARENA_RES_VASARIUM, -4.4f, -5.62f, ZEPHYRUM },
     { HARENA_RES_VASARIUM, 0.0f, -5.62f, ZEPHYRUM },
@@ -503,22 +504,22 @@ harena_vorago_mensam_instruere (
     HarenaCameraGenus  camera,
                   i64  semen)
 {
-    Sors sors;
+               Sors  sors;
      constans Turma* turmae = MENSAE;
-     i32 turmarum = ORDO(MENSAE);
-     f32 a        = HARENA_MENSAE_LONGA / HARENA_VORAGO_SCALA;
-     f32 c        = HARENA_MENSAE_LATA / HARENA_VORAGO_SCALA;
-     i32 numerus  = ZEPHYRUM;
-     i32 k;
-     i32 j;
-     i32 n;
+                i32  turmarum = ORDO(MENSAE);
+                f32  a = HARENA_MENSAE_LONGA / HARENA_VORAGO_SCALA;
+                f32  c = HARENA_MENSAE_LATA / HARENA_VORAGO_SCALA;
+                i32  numerus = ZEPHYRUM;
+                i32  k;
+                i32  j;
+                i32  n;
 
     memset(res, ZEPHYRUM, HARENA_VORAGO_RES * magnitudo(*res));
     sors_seminare(&sors, semen, RIVUS_MENSAE);
-    si (camera == HARENA_CAMERA_ALCHEMISTAE)
+    si (camera == HARENA_CAMERA_OFFICINAE)
     {
-        turmae    = MENSAE_ALCHEMISTAE;
-        turmarum  = ORDO(MENSAE_ALCHEMISTAE);
+        turmae    = MENSAE_OFFICINAE;
+        turmarum  = ORDO(MENSAE_OFFICINAE);
     }
     per (k = ZEPHYRUM; k < turmarum; k++)
     {
@@ -606,12 +607,14 @@ harena_vorago_cameram_instruere (
     HarenaCameraGenus  camera,
                   i64  semen)
 {
-    Sors sors;
-           b32  alchemista  = camera == HARENA_CAMERA_ALCHEMISTAE;
-    constans Certa* certae  = alchemista ? CERTAE_ALCHEMISTAE : CERTAE;
-    constans Turba* turbae  = alchemista ? CAMERAE_ALCHEMISTAE : CAMERAE;
-     i32 certarum = alchemista ? ORDO(CERTAE_ALCHEMISTAE) : ORDO(CERTAE);
-     i32 turbarum = alchemista ? ORDO(CAMERAE_ALCHEMISTAE)
+              Sors  sors;
+               b32  officina = camera == HARENA_CAMERA_OFFICINAE;
+    constans Certa* certae = officina ? CERTAE_OFFICINAE : CERTAE;
+    constans Turba* turbae =
+        officina ? CAMERAE_OFFICINAE : CAMERAE;
+     i32 certarum =
+         officina ? ORDO(CERTAE_OFFICINAE) : ORDO(CERTAE);
+     i32 turbarum = officina ? ORDO(CAMERAE_OFFICINAE)
          : ORDO(CAMERAE);
      i32 numerus = ZEPHYRUM;
      i32 k;
@@ -697,7 +700,7 @@ harena_vorago_aulam_instruere (
         / magnitudo(AULAE[ZEPHYRUM])); k++)
     {
                       HarenaResGenus genus = camera
-                          == HARENA_CAMERA_ALCHEMISTAE
+                          == HARENA_CAMERA_OFFICINAE
                           && AULAE[k].genus == HARENA_RES_ARCA
                           ? HARENA_RES_LEBES : AULAE[k].genus;
                       f32 latitudo  =
