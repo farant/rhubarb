@@ -60,9 +60,9 @@ _saxum_struere (
 {
     s32 lapides[IV];
     s32 tesserae[IV];
-    f32 l      = res->latitudo;
-    f32 summum = res->altitudo;
-    f32 visum  = summum < PROFUNDUM_VISUM ? summum : PROFUNDUM_VISUM;
+    f32 l       = res->latitudo;
+    f32 summum  = res->altitudo;
+    f32 visum   = summum < PROFUNDUM_VISUM ? summum : PROFUNDUM_VISUM;
     f32 y;
     f32 u;
     i32 ordo = ZEPHYRUM;
@@ -72,11 +72,14 @@ _saxum_struere (
     {
         f32 vis = 0.86f + sors_f32(sors) * 0.28f;
 
-        lapides[k]   = harena_forma_lapis(s, pallium, 84.0f, 95.0f, 112.0f, vis * 0.9f);
-        tesserae[k]  = harena_forma_lapis(s, pallium, 104.0f, 124.0f, 134.0f, vis * 0.88f);
+        lapides[k] = harena_forma_lapis(s, pallium, 84.0f, 95.0f,
+            112.0f, vis * 0.9f);
+        tesserae[k] = harena_forma_lapis(s, pallium, 104.0f, 124.0f,
+            134.0f, vis * 0.88f);
     }
     /* medium opacum: rimae non perlucent */
-    statua_structor_capsa(s, harena_forma_lapis(s, pallium, 40.0f, 46.0f, 56.0f,
+    statua_structor_capsa(s, harena_forma_lapis(s, pallium, 40.0f,
+        46.0f, 56.0f,
         1.0f), _v(0.0f, 0.0f, -0.05f), _v(l - 0.06f, summum - 0.1f,
         res->profunditas - 0.15f));
     per (y = summum - 0.3f - 0.75f; y > summum - visum - 0.01f;
@@ -206,7 +209,8 @@ _rem_struere (
     }
     si (res->genus == SALTATOR_STATIO)
     {
-        redde harena_formam_lucernae(p->piscina, &p->res[index], FALSUM);
+        redde harena_formam_lucernae(p->piscina, &p->res[index],
+            FALSUM);
     }
     s = statua_structor_creare(p->piscina);
     si (!s)
@@ -258,11 +262,13 @@ _murum_struere (
     sors_seminare(&sors, (i64)varietas + XC, ZEPHYRUM);
     per (k = ZEPHYRUM; k < IV; k++)
     {
-        lapides[k] = harena_forma_lapis(s, pallium, 44.0f, 52.0f, 64.0f, 0.88f
+        lapides[k] = harena_forma_lapis(s, pallium, 44.0f, 52.0f, 64.0f,
+            0.88f
             + sors_f32(&sors) * 0.24f);
     }
-    columna  = harena_forma_lapis(s, pallium, 60.0f, 70.0f, 84.0f, 1.0f);
-    tenebra  = statua_structor_materia(s, 14.0f, 19.0f, 26.0f, FALSUM);
+    columna = harena_forma_lapis(s, pallium, 60.0f, 70.0f, 84.0f,
+        1.0f);
+    tenebra = statua_structor_materia(s, 14.0f, 19.0f, 26.0f, FALSUM);
     statua_structor_capsa(s, tenebra, _v(0.0f, 0.0f, -0.3f),
         _v(MURI_LATUS, MURI_LATUS, 0.2f));
     per (y = 0.0f; y < MURI_LATUS - 0.1f; y += 1.5f)
@@ -272,7 +278,7 @@ _murum_struere (
             f32 d = (i32)(y / 1.5f) % II ? 1.5f : 0.0f;
 
             /* fenestra caeca in varietate altera */
-            si (varietas && y > 4.0f && y < 8.5f && x + d > -3.5f
+            si (   varietas && y > 4.0f && y < 8.5f && x + d > -3.5f
                 && x + d < 1.0f)
             {
                 perge;
@@ -304,7 +310,7 @@ harena_saltus_pictura_creare (
 
 interior vacuum
 _formam_dimittere (
-    StatuaPictrix* sp,
+          StatuaPictrix* sp,
    constans HarenaForma* forma)
 {
     si (forma->statua)
@@ -390,7 +396,8 @@ harena_saltus_picturam_incipere (
     }
     _loca_legere(p);
     _loca_legere(p);        /* prior idem ac nunc */
-    redde harena_formam_lucernae(p->piscina, &p->lucerna_accensa, VERUM);
+    redde harena_formam_lucernae(p->piscina, &p->lucerna_accensa,
+        VERUM);
 }
 
 vacuum
@@ -427,6 +434,7 @@ harena_saltus_oculus (
         - p->oculus_prior.y) * pars;
     o->x           = p->medium_x;
     o->y           = p->medium_y;
+    o->z           = 0.0f;
     o->distantia   = _distantia(p->s, r);
     o->inclinatio  = INCLINATIO;
     o->campus      = p->s->ludi[ZEPHYRUM].mores.oculi_campus;
@@ -478,15 +486,16 @@ harena_saltus_locare (
     _muros_locare(p, index);
     per (k = ZEPHYRUM; k < p->s->campus.numerus; k++)
     {
-        constans SaltatorRes* res = &p->s->campus.res[k];
-                 constans HarenaForma* forma = &p->res[k];
-                         f32  x = p->prior[k].x + (p->nunc[k].x
-                             - p->prior[k].x) * p->pars;
+                 constans SaltatorRes* res    =
+                     &p->s->campus.res[k];
+                 constans HarenaForma* forma  = &p->res[k];
+                                  f32  x = p->prior[k].x + (p->nunc[k].x
+                                      - p->prior[k].x) * p->pars;
                          f32 y = p->prior[k].y + (p->nunc[k].y
                              - p->prior[k].y) * p->pars;
-                         f32 z       = 0.0f;
-                         f32 angulus = 0.0f;
-                         f32 d       = x - p->medium_x;
+                         f32 z        = 0.0f;
+                         f32 angulus  = 0.0f;
+                         f32 d        = x - p->medium_x;
 
         d = (d < 0.0f ? -d : d) - res->latitudo * 0.5f;
         si (   !forma->statua || d > VISA_ULTRA

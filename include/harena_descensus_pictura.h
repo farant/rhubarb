@@ -28,6 +28,7 @@
 #include "harena_carrus_pictura.h"
 #include "harena_saltus_pictura.h"
 #include "harena_sonus.h"
+#include "harena_vorago_pictura.h"
 #include "piscina.h"
 #include "pugna.h"
 #include "statua_pictrix.h"
@@ -38,6 +39,7 @@ nomen structura {
      HarenaHypogeumPictura* hypogei;
        HarenaSaltusPictura* saltus;
        HarenaCarrusPictura* carrus;
+       HarenaVoragoPictura* vorago;
         HarenaGigasPictura* gigantis;
        HarenaMercesPictura* mercium;
        HarenaIactusPictura* iactuum;
@@ -90,7 +92,8 @@ harena_descensus_aquam_gradui (
             constans Pugna* pugna,
                HarenaSonus* sonus);
 
-/* in solo a latere oculum eius ponit; aliter nihil */
+/* in solo a latere aut voragine oculum eius (et foramen) ponit;
+ * aliter nihil */
 vacuum
 harena_descensus_oculus (
     HarenaDescensusPictura* p,

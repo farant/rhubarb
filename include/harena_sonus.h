@@ -26,6 +26,8 @@ nomen enumeratio {
     HARENA_SONUS_EMPTIO,
     HARENA_SONUS_NEGAT,              /* emi non potuit */
     HARENA_SONUS_SANAT,              /* assecla ducem */
+    HARENA_SONUS_VORAT,              /* foramen rem parvam */
+    HARENA_SONUS_VORAT_MAGNUM,
     HARENA_SONUS_ASPERGO,            /* aliquis in aquam cecidit */
     HARENA_SONUS_IACTUS,
     HARENA_SONUS_RUMPITUR,           /* glans iacta */

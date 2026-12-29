@@ -287,6 +287,52 @@ _sectio_carrus (
     CREDO_AEQUALIS_S32(l->d.merces.peculium.nummi, ante);
 }
 
+/* ex solo tertio in voraginem, inde in quintum; nummi mensae in
+ * peculium eunt, vita manet */
+interior vacuum
+_sectio_vorago (
+    CredoContextus* c)
+{
+             Ludus* l        = _ludum_parare(IV);
+    HarenaViaticum  v;
+               b32  devorat  = FALSUM;
+               s32  ante     = ZEPHYRUM;
+               f32  vita     = 0.0f;
+               i32  k;
+
+    (vacuum)c;
+    l->mores.vorago_per  = VI;
+    harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
+    v.profunditas        = III;
+    CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, IV,
+        &v));
+    per (k = ZEPHYRUM; k < GRADUS_MAXIMI
+        && harena_descensus_profunditas(&l->d) < V; k++)
+    {
+        si (_gradus(l, harena_descensus_automaton(&l->d, &l->p,
+            ZEPHYRUM)) == HARENA_DESCENSUS_FRACTUS)
+        {
+            frange;
+        }
+        si (l->d.in_voragine && !devorat)
+        {
+            devorat  = VERUM;
+            ante     = l->d.merces.peculium.nummi;
+            vita     = (f32)l->p.athletae[ZEPHYRUM].vita;
+            CREDO_AEQUALIS_S32(harena_descensus_profunditas(&l->d),
+                (s32)IV);
+            CREDO_VERUM(harena_descensus_extra_hypogeum(&l->d));
+        }
+    }
+    CREDO_VERUM(devorat);
+    CREDO_FALSUM(harena_descensus_extra_hypogeum(&l->d));
+    CREDO_AEQUALIS_S32(harena_descensus_profunditas(&l->d), (s32)V);
+    CREDO_VERUM(l->d.merces.peculium.nummi > ante + VI);
+    CREDO_VERUM((f32)l->p.athletae[ZEPHYRUM].vita >= vita);
+    CREDO_FALSUM(l->p.athletae[ZEPHYRUM].alienus);
+    CREDO_VERUM(l->p.athletae[ZEPHYRUM].y > -1.0f);
+}
+
 /* glans: copia, refectio, petitio, dolia; sine numeris eius nihil */
 interior vacuum
 _sectio_iactus (
@@ -363,6 +409,7 @@ _sectio_iactus (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "iactus", _sectio_iactus, _parare, _purgare, NIHIL, NIHIL },
     { "carrus", _sectio_carrus, _parare, _purgare, NIHIL, NIHIL },
+    { "vorago", _sectio_vorago, _parare, _purgare, NIHIL, NIHIL },
     { "cursus", _sectio_cursus, _parare, _purgare, NIHIL, NIHIL },
     { "exitus", _sectio_exitus, _parare, _purgare, NIHIL, NIHIL },
     { "casus", _sectio_casus, _parare, _purgare, NIHIL, NIHIL },
