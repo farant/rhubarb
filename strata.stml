@@ -111,7 +111,9 @@
     <familia titulus="diurnum" moduli="diurnum"/>
     <familia titulus="pugna"
              descriptio="certamen in plano: ictus, fuga, impressio, creaturae, undae; sine pictura"
-             moduli="pugna pugna_mores pugna_constitutio pugna_automaton"/>
+             moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_solum"/>
+    <familia titulus="nidi" moduli="nidi"
+             descriptio="ubi hostes mundi domi sint, ex semine"/>
     <familia titulus="plastica"
              descriptio="statuae ex textu STML (figurae, formae, motus)"
              moduli="plastica plastica_membrum plastica_motus plastica_textura"/>
