@@ -20,6 +20,7 @@
  *   quoque quadro:
  *     ambulator_corvi_curare(&a, &regio, &antra.antra, x, z);
  *     ambulator_corvi_gradui(&a, &mores, x, z, hora, secundae);
+ *     ambulator_corvi_oculum_ponere(&a, oculus);
  *     ambulator_corvi_locare(&a, &mores, oculus, index);
  *     dum (ambulator_corvi_vocem_haurire(&a, &x, &z)) sonus;
  */
@@ -78,6 +79,8 @@ nomen structura {
                        b32  vox;
                 CorviLocus  vox_loci;
     constans TerrenumRegio* regio;
+                CorviLocus  oculus;
+                       b32  oculus_notus;
 } AmbulatorCorvi;
 
 AmbulatorCorviMores
@@ -117,6 +120,13 @@ ambulator_corvi_gradui (
                              f32  z,
                              f32  hora,
                              f32  secundae);
+
+/* quoque quadro ante _locare: oculus huius picturae. Aves volantes
+ * statim ab eo recedunt et post eum declinant */
+vacuum
+ambulator_corvi_oculum_ponere (
+        AmbulatorCorvi* a,
+    StereometriaVector  oculus);
 
 vacuum
 ambulator_corvi_locare (

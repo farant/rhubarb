@@ -294,6 +294,22 @@ _os_seminis (
     redde NIHIL;
 }
 
+/* aves gregis volantes ab oculo */
+interior vacuum
+_gregem_avertere (
+    constans AmbulatorCorvi* a,
+                      Corvi* g,
+                        f32  secundae)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; a->oculus_notus && k < g->numerus; k++)
+    {
+        corvi_oculum_vitare(&g->aves[k], &a->oculus,
+            secundae > 0.1f ? 0.1f : secundae);
+    }
+}
+
 /* greges ad ora in conspectu; ceteri dimittuntur */
 interior vacuum
 _greges_curare (
@@ -444,7 +460,7 @@ _duces_curare (
         sola[k] = ibi > hic ? ibi : hic;
     }
     (vacuum)corvi_duces_gradi(&a->duces, &mores->grex, secundae, sola,
-        x, solum, z);
+        x, solum, z, a->oculus_notus ? &a->oculus : NIHIL);
     si (   a->duces.praeterierunt && a->duces.numerus > ZEPHYRUM
         && a->duces.aetas > 0.0f)
     {
@@ -497,10 +513,35 @@ ambulator_corvi_gradui (
         {
             corvi_gradi(&a->greges[k].corvi, &mores->grex, secundae,
                 nox, x, z);
+            _gregem_avertere(a, &a->greges[k].corvi, secundae);
             adsunt = VERUM;
         }
     }
     redde adsunt;
+}
+
+vacuum
+ambulator_corvi_oculum_ponere (
+        AmbulatorCorvi* a,
+    StereometriaVector  oculus)
+{
+    i32 k;
+
+    a->oculus.x      = oculus.x;
+    a->oculus.y      = oculus.y;
+    a->oculus.z      = oculus.z;
+    a->oculus_notus  = VERUM;
+    per (k = ZEPHYRUM; k < AMBULATOR_CORVI_GREGES; k++)
+    {
+        si (a->greges[k].vivit)
+        {
+            _gregem_avertere(a, &a->greges[k].corvi, 0.0f);
+        }
+    }
+    per (k = ZEPHYRUM; k < a->duces.numerus; k++)
+    {
+        corvi_oculum_vitare(&a->duces.aves[k], &a->oculus, 0.0f);
+    }
 }
 
 vacuum

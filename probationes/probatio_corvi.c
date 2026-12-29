@@ -292,7 +292,8 @@ _sectio_duces (
     CREDO_AEQUALIS_I32(d.numerus, CORVI_DUCES);
     CREDO_VERUM(d.aves[ZEPHYRUM].x < -30.0f);
     per (k = ZEPHYRUM; k < LX * C
-        && corvi_duces_gradi(&d, &m, TEMPUS, sola, 0.0f, 5.0f, 0.0f);
+        && corvi_duces_gradi(&d, &m, TEMPUS, sola, 0.0f, 5.0f, 0.0f,
+            NIHIL);
         k++)
     {
         transitum = transitum || d.praeterierunt;
@@ -322,6 +323,74 @@ _sectio_duces (
     CREDO_GRADUS("persona iam ad metam: nulli");
     corvi_duces_evocare(&d, SEMEN, 199.0f, 0.0f, 5.0f, &meta);
     CREDO_AEQUALIS_I32(d.numerus, ZEPHYRUM);
+}
+
+/* duces oculum undique positum vitant et tamen coram eo transeunt;
+ * oculus celeriter circumactus in nullum incidit */
+interior vacuum
+_sectio_oculus (
+    CredoContextus* c)
+{
+    CorviMores m = corvi_mores_ordinarii();
+    CorviLocus meta;
+    CorviLocus oculus;
+    CorviDuces d;
+           f32 sola[CORVI_DUCES];
+           f32 minima    = LONGE;
+           i32 visae     = ZEPHYRUM;
+           i32 casus_n   = ZEPHYRUM;
+           i32 perventi  = ZEPHYRUM;
+           i32 k;
+           i32 j;
+           i32 q;
+
+    (vacuum)c;
+    memset(&meta, ZEPHYRUM, magnitudo(meta));
+    meta.x = 150.0f;
+    per (k = ZEPHYRUM; k < CORVI_DUCES; k++)
+    {
+        sola[k] = 0.0f;
+    }
+    /* XXIV gyri per tres altitudines; ultimi XXIV oculo rotante */
+    per (q = ZEPHYRUM; q < XXIV * IV; q++)
+    {
+        b32 rotat    = q >= XXIV * III;
+        b32 vidit    = FALSUM;
+        f32 angulus  = (f32)(q % XXIV) * 0.2617994f;
+
+        corvi_duces_evocare(&d, SEMEN + q, 0.0f, 0.0f, 0.0f, &meta);
+        oculus.y = 2.0f + 1.5f * (f32)(q / XXIV);
+        per (k = ZEPHYRUM; k < XXX * LX && d.numerus; k++)
+        {
+            angulus   += rotat ? 6.0f * TEMPUS : 0.0f;
+            oculus.x  = (f32)sin((f64)angulus) * 6.0f;
+            oculus.z  = (f32)cos((f64)angulus) * 6.0f;
+            (vacuum)corvi_duces_gradi(&d, &m, TEMPUS, sola, 0.0f, 0.0f,
+                0.0f, &oculus);
+            per (j = ZEPHYRUM; j < d.numerus; j++)
+            {
+                f32 d_x = d.aves[j].x - oculus.x;
+                f32 d_y = d.aves[j].y - oculus.y;
+                f32 d_z = d.aves[j].z - oculus.z;
+                f32 l    = (f32)sqrt((f64)(d_x * d_x + d_y * d_y
+                    + d_z * d_z));
+
+                minima = l < minima ? l : minima;
+                vidit  = vidit || (l < 30.0f
+                    && -(d_x * oculus.x + d_z * oculus.z) / 6.0f
+                        > 0.85f * l);
+            }
+        }
+        perventi  += d.numerus == ZEPHYRUM ? I : ZEPHYRUM;
+        visae     += vidit ? I : ZEPHYRUM;
+        casus_n++;
+    }
+    CREDO_GRADUS("numquam propius");
+    CREDO_VERUM(minima > CORVI_AB_OCULO - 0.02f);
+    CREDO_GRADUS("ab omni gyro videntur");
+    CREDO_AEQUALIS_I32(visae, casus_n);
+    CREDO_GRADUS("omnes tamen perveniunt");
+    CREDO_AEQUALIS_I32(perventi, casus_n);
 }
 
 /* mundus verus: greges supra ora, neque plures neque pauciores */
@@ -419,6 +488,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "determinatus", _sectio_determinatus, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "duces", _sectio_duces, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "oculus", _sectio_oculus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ora", _sectio_ora, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

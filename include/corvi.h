@@ -29,6 +29,7 @@
 
 #define CORVI_MAXIMI      XX
 #define CORVI_PERTICAE    XX
+#define CORVI_AB_OCULO    5.0f    /* avis volans oculo propior numquam */
 
 nomen enumeratio {
     CORVUS_GYRAT = ZEPHYRUM,
@@ -118,6 +119,16 @@ corvi_gradi (
                     b32  nox,
                     f32  persona_x,
                     f32  persona_z);
+
+/* Avis volans OCULUM spectantis vitat: in cursu eius sita mature a
+ * latere declinat, et intra CORVI_AB_OCULO numquam manet (sic nec
+ * oculus subito motus in eam incidit). @dt ZEPHYRUM: expellitur
+ * solum. Sedentem aut descendentem non movet */
+vacuum
+corvi_oculum_vitare (
+                 Corvus* a,
+    constans CorviLocus* oculus,
+                    f32  dt);
 
 /* VERUM: avis quaedam vocavit, et ubi */
 b32
