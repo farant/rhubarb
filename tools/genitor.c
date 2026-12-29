@@ -548,13 +548,13 @@ _varia_pingere (
                Piscina* piscina)
 {
     constans Genitor* g = genitor_tentorium();
-      GenitorPetitio petitio;
-               Imago imago;
-                 i32 latitudo = o->latitudo ? o->latitudo : CCCXX;
-                 i32 altitudo = o->altitudo ? o->altitudo : CCCXX;
-                 i32 ordo;
-                 i32 columna;
-                 i32 k;
+      GenitorPetitio  petitio;
+               Imago  imago;
+                 i32  latitudo = o->latitudo ? o->latitudo : CCCXX;
+                 i32  altitudo = o->altitudo ? o->altitudo : CCCXX;
+                 i32  ordo;
+                 i32  columna;
+                 i32  k;
 
     si (!_imaginem_parare(&imago, latitudo * o->columnae, altitudo
         * (i32)GENITOR_TENTORIUM_FORMAE, piscina))
@@ -586,6 +586,7 @@ _varia_pingere (
     }
     redde _scribere(&imago, o->exitus, piscina);
 }
+
 
 /* ==================================================
  * Textura materiae

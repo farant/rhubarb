@@ -32,8 +32,8 @@ nomen enumeratio {
     GENITOR_TENTORIUM_CANTHERIUS = ZEPHYRUM,  /* tectum bipartitum */
     GENITOR_TENTORIUM_CONUS,       /* perticae in apice iunctae */
     GENITOR_TENTORIUM_PAPILIO,     /* parietes et tectum acutum */
-    GENITOR_TENTORIUM_TABERNA,     /* velum super mensam, frons aperta */
-    GENITOR_TENTORIUM_ARCUS,       /* pannus super arcus, ut in plaustro */
+    GENITOR_TENTORIUM_TABERNA,     /* velum super mensam */
+    GENITOR_TENTORIUM_ARCUS,       /* pannus super arcus ligneos */
     GENITOR_TENTORIUM_FORMAE
 } GenitorTentoriumForma;
 

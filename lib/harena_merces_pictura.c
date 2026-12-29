@@ -117,9 +117,9 @@ _statuam_formare (
      Statua* statua,
       Forma* forma)
 {
-    forma->scala     = 0.0f;
-    forma->pes       = 0.0f;
-    forma->statua    = statua;
+    forma->scala   = 0.0f;
+    forma->pes     = 0.0f;
+    forma->statua  = statua;
     forma->matrices  = (StereometriaMatrix*)piscina_allocare_ordinatum(
         piscina, statua->nodorum * magnitudo(StereometriaMatrix), VIII);
     si (!forma->matrices)
@@ -172,8 +172,8 @@ _glandem_addere (
                f32  y,
                f32  k)
 {
-    s32 corpus   = _color(s, 226.0f, 152.0f, 58.0f);
-    s32 cupula   = _color(s, 122.0f, 78.0f, 42.0f);
+    s32 corpus = _color(s, 226.0f, 152.0f, 58.0f);
+    s32 cupula = _color(s, 122.0f, 78.0f, 42.0f);
 
     _gleba(s, corpus, 0.0f, y, 0.0f, 0.17f * k, 0.22f * k);
     _gleba(s, cupula, 0.0f, y + 0.12f * k, 0.0f, 0.2f * k, 0.11f * k);
@@ -222,7 +222,7 @@ _tentoria_struere (
         (vacuum)genitor_valorem_ponere(g, &petitio,
             genitor_parametrum_invenire(g, "pannus"), PANNI[k]);
         statua = genitor_gignere(g, &petitio, piscina);
-        si (!statua || !_statuam_formare(piscina, statua,
+        si (   !statua || !_statuam_formare(piscina, statua,
             &p->tentoria[k]))
         {
             redde FALSUM;
@@ -251,12 +251,12 @@ _mercatorem_struere (
     Piscina* piscina,
       Forma* forma)
 {
-    StatuaStructor* s     = statua_structor_creare(piscina);
-               s32  pilus = _color(s, 178.0f, 98.0f, 54.0f);
-               s32  albus = _color(s, 244.0f, 224.0f, 194.0f);
-               s32  vestis = _color(s, 58.0f, 116.0f, 112.0f);
-               s32  aurum = _color(s, 240.0f, 190.0f, 74.0f);
-               s32  niger = _color(s, 24.0f, 20.0f, 24.0f);
+    StatuaStructor* s       = statua_structor_creare(piscina);
+               s32  pilus   = _color(s, 178.0f, 98.0f, 54.0f);
+               s32  albus   = _color(s, 244.0f, 224.0f, 194.0f);
+               s32  vestis  = _color(s, 58.0f, 116.0f, 112.0f);
+               s32  aurum   = _color(s, 240.0f, 190.0f, 74.0f);
+               s32  niger   = _color(s, 24.0f, 20.0f, 24.0f);
                i32  k;
 
     _gleba(s, vestis, 0.0f, 0.5f, 0.0f, 0.42f, 0.55f);
@@ -289,9 +289,9 @@ _ignem_struere (
                 Piscina* piscina,
     HarenaMercesPictura* p)
 {
-    StatuaStructor* s      = statua_structor_creare(piscina);
-               s32  lapis  = _color(s, 112.0f, 118.0f, 130.0f);
-               s32  lignum = _color(s, 104.0f, 66.0f, 40.0f);
+    StatuaStructor* s       = statua_structor_creare(piscina);
+               s32  lapis   = _color(s, 112.0f, 118.0f, 130.0f);
+               s32  lignum  = _color(s, 104.0f, 66.0f, 40.0f);
                i32  k;
                i32  j;
 
@@ -327,8 +327,8 @@ _ignem_struere (
         {
             redde FALSUM;
         }
-        p->flammae[j].statua->materiae[rubra].emissiva  = VERUM;
-        p->flammae[j].statua->materiae[flava].emissiva  = VERUM;
+        p->flammae[j].statua->materiae[rubra].emissiva = VERUM;
+        p->flammae[j].statua->materiae[flava].emissiva = VERUM;
     }
     redde VERUM;
 }
@@ -401,9 +401,9 @@ _comitem_struere (
     StatuaStructor* s     = statua_structor_creare(piscina);
                s32  cutis = _color(s, CUTES[species][ZEPHYRUM],
                    CUTES[species][I], CUTES[species][II]);
-               s32  folium = _color(s, 96.0f, 206.0f, 92.0f);
-               s32  niger = _color(s, 28.0f, 24.0f, 28.0f);
-               i32  k;
+               s32 folium  = _color(s, 96.0f, 206.0f, 92.0f);
+               s32 niger   = _color(s, 28.0f, 24.0f, 28.0f);
+               i32 k;
 
     _gleba(s, cutis, 0.0f, 0.3f, 0.0f, 0.2f, 0.23f);
     statua_structor_capsa(s, folium, _v(0.0f, 0.48f, 0.0f), _v(0.05f,
@@ -662,12 +662,12 @@ _mercatorem_movere (
                      f32  z,
                      f32  mundi)
 {
-    MercatorPositura* q      = &p->negotians;
-     constans Statua* statua = p->mercator.statua;
-                 i32  venditae = ZEPHYRUM;
-                 f32  distantia = 1000.0f;
-                 f32  petitum = 0.0f;       /* ab AD_OCULUM */
-                 f32  dt      = mundi - q->mundi;
+    MercatorPositura* q          = &p->negotians;
+     constans Statua* statua     = p->mercator.statua;
+                 i32  venditae   = ZEPHYRUM;
+                 f32  distantia  = 1000.0f;
+                 f32  petitum    = 0.0f;       /* ab AD_OCULUM */
+                 f32  dt         = mundi - q->mundi;
                  f32  duratio;
                  f32  pondus;
                  i32  k;
@@ -680,35 +680,35 @@ _mercatorem_movere (
         || venditae < q->venditae)
     {
         /* castra nova: nihil adhuc actum */
-        q->profunditas   = m->profunditas;
-        q->venditae      = venditae;
-        q->salutatum     = FALSUM;
-        q->negotium      = NEGOTIUM_QUIES;
-        q->prius         = NEGOTIUM_QUIES;
-        q->ab            = mundi - MERCATORIS_MISCENDI;
-        q->gyrus         = 0.0f;
-        dt               = 0.0f;
+        q->profunditas  = m->profunditas;
+        q->venditae     = venditae;
+        q->salutatum    = FALSUM;
+        q->negotium     = NEGOTIUM_QUIES;
+        q->prius        = NEGOTIUM_QUIES;
+        q->ab           = mundi - MERCATORIS_MISCENDI;
+        q->gyrus        = 0.0f;
+        dt              = 0.0f;
     }
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
-        f32 dx = h->tutus[k][COLLISIO_X] - x;
-        f32 dz = h->tutus[k][COLLISIO_Z] - z;
-        f32 d  = (f32)sqrt((f64)(dx * dx + dz * dz));
+        f32 dx  = h->tutus[k][COLLISIO_X] - x;
+        f32 dz  = h->tutus[k][COLLISIO_Z] - z;
+        f32 d   = (f32)sqrt((f64)(dx * dx + dz * dz));
 
         si (   d >= distantia
             || (k > ZEPHYRUM && h->cubiculum_socii == HYPOGEUM_ABEST))
         {
             perge;
         }
-        distantia = d;
-        petitum   = (f32)atan2((f64)dx, (f64)dz) - AD_OCULUM;
-        petitum   = petitum > PI ? petitum - 2.0f * PI : petitum;
+        distantia  = d;
+        petitum    = (f32)atan2((f64)dx, (f64)dz) - AD_OCULUM;
+        petitum    = petitum > PI ? petitum - 2.0f * PI : petitum;
     }
     petitum = distantia > OBLIVISCENDI ? 0.0f
         : petitum > CONVERTENDI ? CONVERTENDI
         : petitum < -CONVERTENDI ? -CONVERTENDI : petitum;
     q->gyrus += (petitum - q->gyrus) * (dt > 0.2f ? 1.0f : dt * 5.0f);
-    q->mundi  = mundi;
+    q->mundi = mundi;
 
     duratio = statua->cycli[q->cycli[q->negotium]].duratio;
     si (venditae > q->venditae)
@@ -721,8 +721,8 @@ _mercatorem_movere (
         _negotium_incipere(q, NEGOTIUM_SALUS, mundi);
         q->salutatum = VERUM;
     }
-    alioquin si (q->negotium != NEGOTIUM_QUIES
-        && mundi - q->ab >= duratio)
+    alioquin si (   q->negotium   != NEGOTIUM_QUIES
+                 && mundi - q->ab >= duratio)
     {
         _negotium_incipere(q, NEGOTIUM_QUIES, mundi);
     }
@@ -941,9 +941,9 @@ harena_merces_comitem_vestire (
             pictura->vivit[forma] = FALSUM;
         }
     }
-    pictura->comes[forma][ZEPHYRUM]                  = f;
-    pictura->comes[forma][I]                         = f;
-    pictura->merces[PECULIUM_ASSECLA + (i32)forma]   = f;
+    pictura->comes[forma][ZEPHYRUM]                 = f;
+    pictura->comes[forma][I]                        = f;
+    pictura->merces[PECULIUM_ASSECLA + (i32)forma]  = f;
     redde VERUM;
 }
 
@@ -1001,7 +1001,7 @@ _comitis_locum_ponere (
     }
     q->locus  = _v(c->x, c->y, c->z);
     u         = (mundi - q->resilit_ab) / RESILIENDI;
-    si (!q->resilit || c->actus != ASSECLA_SEQUITUR || u < 0.0f
+    si (   !q->resilit || c->actus != ASSECLA_SEQUITUR || u < 0.0f
         || u >= 1.0f)
     {
         q->resilit = FALSUM;
@@ -1019,9 +1019,9 @@ _comitem_movere (
        constans Assecla* c,
                     f32  mundi)
 {
-    ComitisPositura* q      = &p->positurae[index];
-    constans Statua* statua = p->comes[c->forma][ZEPHYRUM].statua;
-       constans s32* cycli  = p->cycli[c->forma];
+    ComitisPositura* q       = &p->positurae[index];
+    constans Statua* statua  = p->comes[c->forma][ZEPHYRUM].statua;
+       constans s32* cycli   = p->cycli[c->forma];
                 i32  motus;
                 f32  t;
                 f32  pondus;
@@ -1094,18 +1094,18 @@ harena_merces_locare (
     }
     per (k = ZEPHYRUM; k < merces->asseclae.numerus; k++)
     {
-        constans Assecla* c = &merces->asseclae.comites[k];
-                   i32  gressus = (i32)(mundi * 10.0f + (f32)k) % II;
-                   f32  salit   = c->currit && c->actus
-                       == ASSECLA_SEQUITUR ? 0.12f * (f32)fabs(sin(
+        constans Assecla* c        = &merces->asseclae.comites[k];
+                     i32  gressus  = (i32)(mundi * 10.0f + (f32)k) % II;
+                     f32  salit   = c->currit && c->actus
+                         == ASSECLA_SEQUITUR ? 0.12f * (f32)fabs(sin(
                            (f64)(mundi * 16.0f + (f32)k))) : 0.0f;
 
         si (pictura->vivit[c->forma])
         {
             constans StereometriaVector* v =
                 &pictura->positurae[k].locus;
-                                  Forma  f =
-                pictura->comes[c->forma][ZEPHYRUM];
+                                  Forma f =
+                                      pictura->comes[c->forma][ZEPHYRUM];
 
             _comitem_movere(pictura, k, c, mundi);
             f.matrices = pictura->positurae[k].matrices;

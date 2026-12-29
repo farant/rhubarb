@@ -133,6 +133,7 @@ nomen structura {
                s32  ferrum;
 } Opus;
 
+
 /* ==================================================
  * Adiutores
  * ================================================== */
@@ -197,9 +198,9 @@ _fustis (
     w = stereometria_crux(axis, u);
     per (k = ZEPHYRUM; k < (s32)VI; k += gradus)
     {
-        constans f32* p = HEXAGONUM[k];
-        constans f32* q = HEXAGONUM[(k + gradus) % (s32)VI];
-        StereometriaVector c = stereometria_addere(
+              constans f32* p = HEXAGONUM[k];
+              constans f32* q = HEXAGONUM[(k + gradus) % (s32)VI];
+        StereometriaVector  c = stereometria_addere(
             stereometria_scalare(u, p[ZEPHYRUM]),
             stereometria_scalare(w, p[I]));
         StereometriaVector d = stereometria_addere(
@@ -246,6 +247,7 @@ _bifrons (
     statua_structor_triangulum(o->s, interna, a, b, c, foris, NIHIL);
 }
 
+
 /* ==================================================
  * Superficies: punctum veli ad (u, v); v 0 summum, 1 imum
  * ================================================== */
@@ -261,8 +263,8 @@ _hiatus (
     f32 t = (v - initium) / 0.45f;
     f32 e;
 
-    t  = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
-    e  = o->apertura * 0.86f * t * (2.0f - t);
+    t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+    e = o->apertura * 0.86f * t * (2.0f - t);
     si (v > 0.6f)
     {
         e *= 1.0f - 0.45f * (v - 0.6f);
@@ -294,8 +296,8 @@ _sectio (
             &si_a, &co_a);
         *latus  = o->semilatus * (f32)sqrt(co_a) * (0.35f + 0.65f
             * (f32)co_a) * r;
-        *latus  = v >= 1.0f ? o->semilatus * r : *latus;
-        *altum  = o->altitudo * (f32)si_a * r;
+        *latus = v >= 1.0f ? o->semilatus * r : *latus;
+        *altum = o->altitudo * (f32)si_a * r;
         redde;
     }
     summum = o->altitudo * (1.0f - 0.09f * o->flexus * _arcus(u));
@@ -309,9 +311,9 @@ _sectio (
     t      = o->paries > 0.0f ? v / TECTI_PARS : v;
     sinus  = 0.1f * o->flexus * o->altitudo * _arcus(t)
         * (0.35f + 0.65f * _arcus(u));
-    *latus  = o->semilatus * t - 0.75f * sinus * t;
-    *altum  = summum + (o->paries - summum) * t - 0.65f * sinus;
-    *altum  = *altum < 0.0f ? 0.0f : *altum;
+    *latus = o->semilatus * t - 0.75f * sinus * t;
+    *altum = summum + (o->paries - summum) * t - 0.65f * sinus;
+    *altum = *altum < 0.0f ? 0.0f : *altum;
 }
 
 /* circuitus polygonius: @angulus a fronte (+z); @arcus: 0 in angulis
@@ -331,7 +333,7 @@ _circuitus (
     f64 r;
 
     g -= floor(g);
-    r  = 1.0 / mathematica_cosinus((g - 0.5) * passus);
+    r = 1.0 / mathematica_cosinus((g - 0.5) * passus);
     mathematica_sinus_cosinus(angulus, &si_a, &co_a);
     *x      = (f32)(si_a * r) * o->semilatus;
     *z      = (f32)(co_a * r) * o->semilongitudo;
@@ -468,9 +470,9 @@ _punctum (
 /* punctum a quo facies exterior aversa est */
 interior StereometriaVector
 _intus (
-    constans Opus* o,
-       VelumGenus  genus,
-    StereometriaVector m)
+         constans Opus* o,
+            VelumGenus  genus,
+    StereometriaVector  m)
 {
     commutatio (genus)
     {
@@ -492,6 +494,7 @@ _intus (
     }
 }
 
+
 /* ==================================================
  * Vela
  * ================================================== */
@@ -510,8 +513,9 @@ _velum (
 {
     StereometriaVector puncta[ORDINES_MAXIMI + I][COLUMNAE_MAXIMAE + I];
                   Sors sors = sors_derivare(&o->basis,
-        (i64)(RIVUS_VELI + (i32)genus * II + (signum > 0.0f ? I
-            : ZEPHYRUM)));
+                      (i64)(RIVUS_VELI + (i32)genus * II + (signum
+                          > 0.0f ? I
+                      : ZEPHYRUM)));
                    s32 i;
                    s32 j;
 
@@ -627,11 +631,11 @@ _limbum_suspendere (
             / (f32)linguae, v);
         StereometriaVector b  = _punctum(o, genus, signum, (f32)(k + I)
             / (f32)linguae, v);
-        StereometriaVector m  = stereometria_miscere(a, b, 0.5f);
-        StereometriaVector n  = _intus(o, genus, m);
-        StereometriaVector a1 = a;
-        StereometriaVector b1 = b;
-                       s32 c  = o->pannus[(k + I) % (s32)II][ZEPHYRUM];
+        StereometriaVector m   = stereometria_miscere(a, b, 0.5f);
+        StereometriaVector n   = _intus(o, genus, m);
+        StereometriaVector a1  = a;
+        StereometriaVector b1  = b;
+                       s32 c   = o->pannus[(k + I) % (s32)II][ZEPHYRUM];
 
         /* limbus verticalis: introrsum ad axem */
         n.y   = m.y;
@@ -642,13 +646,13 @@ _limbum_suspendere (
         si (genus == VELUM_LATUS)
         {
             /* foras a pariete, quem aliter secaret */
-            a1.x += signum * 0.1f;
-            b1.x += signum * 0.1f;
-            m.x  += signum * 0.12f;
+            a1.x  += signum * 0.1f;
+            b1.x  += signum * 0.1f;
+            m.x   += signum * 0.12f;
         }
-        a1.y -= 0.55f * longa;
-        b1.y -= 0.55f * longa;
-        m.y  -= longa;
+        a1.y  -= 0.55f * longa;
+        b1.y  -= 0.55f * longa;
+        m.y   -= longa;
         _bifrons(o, c, c, a, b, b1, n);
         _bifrons(o, c, c, a, b1, a1, n);
         _bifrons(o, c, c, a1, b1, m, n);
@@ -669,8 +673,8 @@ _panniculos_assuere (
 
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-        f32 signum = sors_intra(&sors, II) ? 1.0f : -1.0f;
-        f32 u      = 0.12f + 0.72f * sors_f32(&sors);
+        f32 signum  = sors_intra(&sors, II) ? 1.0f : -1.0f;
+        f32 u       = 0.12f + 0.72f * sors_f32(&sors);
         /* cantherius cum pariete plicam ad TECTI_PARS habet */
         f32 v      = genus == VELUM_LATUS && o->paries > 0.0f
             ? 0.12f + 0.3f * sors_f32(&sors)
@@ -725,6 +729,7 @@ _panniculos_assuere (
     }
 }
 
+
 /* ==================================================
  * Supellex
  * ================================================== */
@@ -741,7 +746,7 @@ _funem_tendere (
     StereometriaVector m = stereometria_miscere(a, b, 0.5f);
     StereometriaVector d = _v(x - a.x, 0.0f, z - a.z);
 
-    m.y -= 0.05f * stereometria_longitudo(d);
+    m.y  -= 0.05f * stereometria_longitudo(d);
     d    = stereometria_scalare(stereometria_normalizare(d), 0.09f);
     _fustis(o, o->funis, a, m, 0.016f, 0.016f, II);
     _fustis(o, o->funis, m, b, 0.016f, 0.016f, II);
@@ -754,21 +759,21 @@ _vexillum_figere (
                   Opus* o,
     StereometriaVector  a)
 {
-    StereometriaVector b = _v(a.x, a.y + 0.85f, a.z);
-    hic_manens constans f32 UNDA[IV] = { 0.0f, 0.09f, -0.04f, 0.06f };
-                   s32 k;
+         StereometriaVector b         = _v(a.x, a.y + 0.85f, a.z);
+    hic_manens constans f32 UNDA[IV]  = { 0.0f, 0.09f, -0.04f, 0.06f };
+                        s32 k;
 
     _fustis(o, o->lignum, a, b, 0.03f, 0.022f, I);
     statua_structor_gleba(o->s, o->ornatus, _v(b.x, b.y + 0.03f, b.z),
         _v(0.06f, 0.07f, 0.06f), 0.0f, I);
     per (k = ZEPHYRUM; k < (s32)III; k++)
     {
-        f32 x0 = (f32)k * 0.24f;
-        f32 x1 = (f32)(k + I) * 0.24f;
-        f32 h0 = 0.19f * (1.0f - (f32)k / 3.0f);
-        f32 h1 = 0.19f * (1.0f - (f32)(k + I) / 3.0f);
-        f32 m0 = b.y - 0.24f - 0.05f * (f32)k;
-        f32 m1 = b.y - 0.24f - 0.05f * (f32)(k + I);
+                       f32 x0 = (f32)k * 0.24f;
+                       f32 x1 = (f32)(k + I) * 0.24f;
+                       f32 h0 = 0.19f * (1.0f - (f32)k / 3.0f);
+                       f32 h1 = 0.19f * (1.0f - (f32)(k + I) / 3.0f);
+                       f32 m0 = b.y - 0.24f - 0.05f * (f32)k;
+                       f32 m1 = b.y - 0.24f - 0.05f * (f32)(k + I);
         StereometriaVector p = _v(b.x + x0, m0 + h0, b.z + UNDA[k]);
         StereometriaVector q = _v(b.x + x1, m1 + h1, b.z + UNDA[k + I]);
         StereometriaVector r = _v(b.x + x1, m1 - h1, b.z + UNDA[k + I]);
@@ -831,6 +836,7 @@ _tapetem_sternere (
         _v(0.0f, 0.0f, m), _v(latus * 0.8f, 0.045f, (b - a) * 0.86f));
 }
 
+
 /* ==================================================
  * Figurae
  * ================================================== */
@@ -845,7 +851,7 @@ _columnae (
     s32 n = fasciae > spatia ? fasciae : spatia;
     s32 k = n;
 
-    dum (k < minimum || (fasciae > ZEPHYRUM && k % fasciae
+    dum (   k < minimum || (fasciae > ZEPHYRUM && k % fasciae
         != ZEPHYRUM))
     {
         k = k < minimum && (fasciae < I || k % fasciae == ZEPHYRUM)
@@ -945,12 +951,12 @@ _oblongum_struere (
     _velum(o, VELUM_TERGUM, 1.0f, VIII, ordines, ZEPHYRUM, VERUM);
     /* culmen: pertica cum panno flectitur */
     p    = _punctum(o, VELUM_LATUS, 1.0f, 0.0f, 0.0f);
-    p.z -= 0.25f;
+    p.z  -= 0.25f;
     per (k = ZEPHYRUM; k <= (s32)VI; k++)
     {
         q    = _punctum(o, VELUM_LATUS, 1.0f, (f32)k / 6.0f, 0.0f);
-        q.y += 0.02f;
-        q.z += k == (s32)VI ? 0.45f : 0.0f;
+        q.y  += 0.02f;
+        q.z  += k == (s32)VI ? 0.45f : 0.0f;
         _fustis(o, o->lignum, p, q, 0.055f, 0.055f, I);
         p = q;
     }
@@ -961,8 +967,8 @@ _rotundum_struere (
     Opus* o,
      b32  funes)
 {
-                   b32 conus = o->forma == GENITOR_TENTORIUM_CONUS;
-                   s32 muri  = o->latera - o->ostii_latera;
+                   b32 conus  = o->forma == GENITOR_TENTORIUM_CONUS;
+                   s32 muri   = o->latera - o->ostii_latera;
     /* fasciae per latus: integrae, ut in angulis mutentur */
                    s32 lateris = o->fasciae > ZEPHYRUM ? (o->fasciae
                        + o->latera / (s32)II) / o->latera : ZEPHYRUM;
@@ -1095,6 +1101,7 @@ _tabernam_struere (
         + 0.335f), _v(x * 0.9f, 0.07f, 0.03f));
 }
 
+
 /* ==================================================
  * Genitor
  * ================================================== */
@@ -1123,17 +1130,18 @@ _gignere (
     constans GenitorPetitio* petitio,
                     Piscina* piscina)
 {
-    hic_manens constans f32 VIRES[TONI] = { 1.0f, 0.94f, 1.05f, 0.9f };
-    constans f32* v      = petitio->valores;
-             Opus o;
-           Statua* statua;
-              s32 pannus = _integer(v[PAR_PANNUS]);
-              b32 funes  = v[PAR_FUNES] >= 0.5f;
-              s32 lux    = -I;
-              s32 k;
-              s32 c;
-       VelumGenus tectum;
-              i32 m;
+    hic_manens constans f32 VIRES[TONI] = { 1.0f, 0.94f, 1.05f,
+        0.9f };
+               constans f32* v = petitio->valores;
+                       Opus  o;
+                     Statua* statua;
+                        s32  pannus  = _integer(v[PAR_PANNUS]);
+                        b32  funes   = v[PAR_FUNES] >= 0.5f;
+                        s32  lux     = -I;
+                        s32  k;
+                        s32  c;
+                 VelumGenus  tectum;
+                        i32  m;
 
     memset(&o, ZEPHYRUM, magnitudo(o));
     o.s = statua_structor_creare(piscina);
@@ -1230,8 +1238,8 @@ _gignere (
     statua = statua_structor_finire(o.s);
     si (statua && lux >= ZEPHYRUM)
     {
-        m                            = (i32)lux;
-        statua->materiae[m].emissiva = VERUM;
+        m                             = (i32)lux;
+        statua->materiae[m].emissiva  = VERUM;
     }
     redde statua;
 }
@@ -1247,6 +1255,7 @@ genitor_tentorium (vacuum)
 
     redde &TENTORIUM;
 }
+
 
 /* ==================================================
  * Varietas
@@ -1303,25 +1312,26 @@ genitor_tentorium_variare (
     /* semper trahitur: forma data cetera non mutat */
     electa = (s32)sors_intra(&sors, GENITOR_TENTORIUM_FORMAE);
     electa = forma < ZEPHYRUM ? electa : forma;
-    f      = &VARIETATES[electa];
-    v      = petitio->valores;
-    petitio->semen      = semen % (GENITOR_SEMEN_MAXIMUM + I);
-    v[PAR_FORMA]        = (f32)electa;
-    v[PAR_PANNUS]       = (f32)sors_intra(&sors, PANNI);
-    v[PAR_LATITUDO]     = _ex_finibus(&sors, f->latitudo, 0.1f);
-    v[PAR_PROFUNDITAS]  = _ex_finibus(&sors, f->profunditas, 0.1f);
-    v[PAR_ALTITUDO]     = _ex_finibus(&sors, f->altitudo, 0.1f);
-    v[PAR_PARIES]       = _ex_finibus(&sors, f->paries, 0.01f);
-    v[PAR_LATERA]       = (f32)LATERUM_ELECTIONES[sors_intra(&sors, VI)];
-    v[PAR_APERTURA]     = 0.55f + 0.05f * (f32)sors_intra(&sors, VII);
-    v[PAR_FLEXUS]       = 0.35f + 0.05f * (f32)sors_intra(&sors, X);
-    v[PAR_FASCIAE]      = (f32)f->fasciae[sors_intra(&sors, IV)];
-    v[PAR_LIMBUS]       = 0.3f + 0.1f * (f32)sors_intra(&sors, VI);
-    v[PAR_DETRITIO]     = 0.05f * (f32)sors_intra(&sors, XII);
-    v[PAR_PANNICULI]    = (f32)sors_intra(&sors, V);
-    v[PAR_FUNES]        = 1.0f;
-    v[PAR_VEXILLUM]     = (f32)sors_intra(&sors, II);
-    v[PAR_LUCERNA]      = sors_intra(&sors, III) ? 1.0f : 0.0f;
+    f = &VARIETATES[electa];
+    v = petitio->valores;
+    petitio->semen = semen % (GENITOR_SEMEN_MAXIMUM + I);
+    v[PAR_FORMA] = (f32)electa;
+    v[PAR_PANNUS] = (f32)sors_intra(&sors, PANNI);
+    v[PAR_LATITUDO] = _ex_finibus(&sors, f->latitudo, 0.1f);
+    v[PAR_PROFUNDITAS] = _ex_finibus(&sors, f->profunditas, 0.1f);
+    v[PAR_ALTITUDO] = _ex_finibus(&sors, f->altitudo, 0.1f);
+    v[PAR_PARIES] = _ex_finibus(&sors, f->paries, 0.01f);
+    v[PAR_LATERA] = (f32)LATERUM_ELECTIONES[sors_intra(&sors,
+        VI)];
+    v[PAR_APERTURA]   = 0.55f + 0.05f * (f32)sors_intra(&sors, VII);
+    v[PAR_FLEXUS]     = 0.35f + 0.05f * (f32)sors_intra(&sors, X);
+    v[PAR_FASCIAE]    = (f32)f->fasciae[sors_intra(&sors, IV)];
+    v[PAR_LIMBUS]     = 0.3f + 0.1f * (f32)sors_intra(&sors, VI);
+    v[PAR_DETRITIO]   = 0.05f * (f32)sors_intra(&sors, XII);
+    v[PAR_PANNICULI]  = (f32)sors_intra(&sors, V);
+    v[PAR_FUNES]      = 1.0f;
+    v[PAR_VEXILLUM]   = (f32)sors_intra(&sors, II);
+    v[PAR_LUCERNA]    = sors_intra(&sors, III) ? 1.0f : 0.0f;
     si (electa == (s32)GENITOR_TENTORIUM_CONUS && v[PAR_LATERA] < 6.0f)
     {
         v[PAR_LATERA] = 8.0f;

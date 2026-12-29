@@ -146,10 +146,10 @@ _tegentia (
 
     per (k = ZEPHYRUM; k < s->indicum; k += III)
     {
-        constans f32* a = s->positiones + s->indices[k] * III;
-        constans f32* b = s->positiones + s->indices[k + I] * III;
-        constans f32* d = s->positiones + s->indices[k + II] * III;
-                  f32 e = (b[ZEPHYRUM] - a[ZEPHYRUM]) * (y - a[I])
+         constans f32* a = s->positiones + s->indices[k] * III;
+         constans f32* b = s->positiones + s->indices[k + I] * III;
+         constans f32* d = s->positiones + s->indices[k + II] * III;
+                  f32  e = (b[ZEPHYRUM] - a[ZEPHYRUM]) * (y - a[I])
                       - (b[I] - a[I]) * (0.0f - a[ZEPHYRUM]);
                   f32 g = (d[ZEPHYRUM] - b[ZEPHYRUM]) * (y - b[I])
                       - (d[I] - b[I]) * (0.0f - b[ZEPHYRUM]);
@@ -267,8 +267,8 @@ interior vacuum
 _sectio_extrema (
     CredoContextus* c)
 {
-           constans Genitor* g       = genitor_tentorium();
-                    Piscina* piscina = _piscina();
+           constans Genitor* g        = genitor_tentorium();
+                    Piscina* piscina  = _piscina();
              GenitorPetitio  p;
                         s32  forma;
                         i32  k;
@@ -360,8 +360,8 @@ _digestum (
        memoriae_index  octeti,
                   i32  d)
 {
-    constans i8* p = (constans i8*)data;
-    memoriae_index k;
+       constans i8* p = (constans i8*)data;
+    memoriae_index  k;
 
     per (k = ZEPHYRUM; k < octeti; k++)
     {
@@ -391,7 +391,7 @@ _sectio_machinae (
         d = _digestum(s->normales, (memoriae_index)s->verticum * III
             * magnitudo(f32), d);
     }
-    CREDO_AEQUALIS_I32 (d, 0u);
+    CREDO_AEQUALIS_I32 (d, 3657349180u);
     piscina_destruere(piscina);
 }
 
