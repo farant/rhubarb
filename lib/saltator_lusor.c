@@ -6,6 +6,9 @@
 /* per tabulatum pervium descendentis celeritas prima: gradu uno
  * tolerantiam collisionis superat */
 #define DESCENSUS_INITIALIS  2.0f
+#define ANGULI_PARTES        VII
+#define MARGINIS_VY          3.0f    /* celerius ascendens per se venit */
+#define ULTRA_TARDATIO       0.25f   /* in aere supra celeritatem suam */
 
 interior f32
 _versus (
@@ -54,11 +57,128 @@ _currere (
         : (retinet && voluntas->x == 0.0f ? mores->frictio_aeris
             : mores->acceleratio_aeris);
 
+    si (   !lusor->in_solo && meta * lusor->vx > 0.0f
+        && meta * meta < lusor->vx * lusor->vx)
+    {
+        gradus = mores->frictio_aeris * ULTRA_TARDATIO;
+    }
     lusor->vx = _versus(lusor->vx, meta, gradus * dt);
     si (voluntas->x != 0.0f)
     {
         lusor->facies = voluntas->x > 0.0f ? 1.0f : -1.0f;
     }
+}
+
+/* solum intra @tempus tangetur, nullo TACTU (spinis) interposito */
+interior b32
+_solum_prope (
+    constans SaltatorLusor* lusor,
+    constans CollisioCapsa* capsae,
+                       i32  numerus,
+                       f32  tempus)
+{
+      CollisioCorpus corpus = lusor->corpus;
+    CollisioEffectus effectus;
+                 f32 motus[COLLISIO_AXES];
+
+    si (tempus <= 0.0f || lusor->vy >= 0.0f)
+    {
+        redde FALSUM;
+    }
+    motus[COLLISIO_X] = lusor->vx * tempus;
+    motus[COLLISIO_Y] = lusor->vy * tempus;
+    motus[COLLISIO_Z] = 0.0f;
+    collisio_movere(&corpus, capsae, numerus, motus, FALSUM, &effectus);
+    redde effectus.retro[COLLISIO_Y] != COLLISIO_NULLA
+        && collisio_tactum_quaerere(&corpus, capsae, numerus,
+            COLLISIO_TACTUS, ZEPHYRUM) == COLLISIO_NULLA;
+}
+
+/* caput angulum tacturum: corpus in latus quo it cedit, si paulum
+ * sufficit */
+interior vacuum
+_angulum_vitare (
+             SaltatorLusor* lusor,
+    constans SaltatorMores* mores,
+    constans CollisioCapsa* capsae,
+                       i32  numerus,
+                       f32  sursum)
+{
+    CollisioEffectus effectus;
+      CollisioCorpus corpus = lusor->corpus;
+                 f32 motus[COLLISIO_AXES];
+                 i32 k;
+
+    si (mores->venia_anguli <= 0.0f || sursum <= 0.0f)
+    {
+        redde;
+    }
+    motus[COLLISIO_X] = 0.0f;
+    motus[COLLISIO_Y] = sursum;
+    motus[COLLISIO_Z] = 0.0f;
+    collisio_movere(&corpus, capsae, numerus, motus, FALSUM, &effectus);
+    si (effectus.ante[COLLISIO_Y] == COLLISIO_NULLA)
+    {
+        redde;
+    }
+    per (k = II; k < (ANGULI_PARTES + I) * II; k++)
+    {
+        f32 latus = mores->venia_anguli * (f32)(k / II)
+            / (f32)ANGULI_PARTES * (k % II ? -1.0f : 1.0f);
+
+        si (latus * lusor->vx < 0.0f)
+        {
+            perge;
+        }
+        corpus                      = lusor->corpus;
+        corpus.minimum[COLLISIO_X]  += latus;
+        si (collisio_tactum_quaerere(&corpus, capsae, numerus,
+            COLLISIO_SOLIDA, ZEPHYRUM) != COLLISIO_NULLA)
+        {
+            perge;
+        }
+        collisio_movere(&corpus, capsae, numerus, motus, FALSUM,
+            &effectus);
+        si (effectus.ante[COLLISIO_Y] == COLLISIO_NULLA)
+        {
+            lusor->corpus.minimum[COLLISIO_X] += latus;
+            redde;
+        }
+    }
+}
+
+/* paries tactus est sed summum eius vix supra pedem: ascendit */
+interior b32
+_marginem_ascendere (
+             SaltatorLusor* lusor,
+    constans SaltatorMores* mores,
+    constans CollisioCapsa* capsae,
+                       i32  numerus,
+                       i32  paries,
+                       f32  directio)
+{
+    CollisioCorpus corpus = lusor->corpus;
+               f32 d;
+
+    si (   paries == COLLISIO_NULLA || directio * lusor->vx <= 0.0f
+        || lusor->vy > MARGINIS_VY)
+    {
+        redde FALSUM;
+    }
+    d = capsae[paries].maximum[COLLISIO_Y] - corpus.minimum[COLLISIO_Y];
+    si (d <= 0.0f || d > mores->venia_marginis)
+    {
+        redde FALSUM;
+    }
+    corpus.minimum[COLLISIO_Y] = capsae[paries].maximum[COLLISIO_Y];
+    corpus.minimum[COLLISIO_X] += directio > 0.0f ? 0.05f : -0.05f;
+    si (collisio_tactum_quaerere(&corpus, capsae, numerus,
+        COLLISIO_SOLIDA, ZEPHYRUM) != COLLISIO_NULLA)
+    {
+        redde FALSUM;
+    }
+    lusor->corpus = corpus;
+    redde VERUM;
 }
 
 b32
@@ -79,6 +199,7 @@ saltator_lusor_gradi (
                  f32 prior;
                  b32 transit  = FALSUM;
                  b32 saluit   = FALSUM;
+                 b32 ascensus = FALSUM;
                  b32 pressus  = voluntas->saltus
                      && !lusor->saltus_prior;
 
@@ -87,6 +208,8 @@ saltator_lusor_gradi (
         : lusor->margo - dt;
     lusor->petitus  = pressus ? mores->mora_saltus
         : lusor->petitus - dt;
+    lusor->despicit = lusor->in_solo && voluntas->deorsum
+        && voluntas->x == 0.0f ? lusor->despicit + dt : 0.0f;
     _currere(lusor, mores, voluntas, dt);
 
     si (pressus && voluntas->deorsum && lusor->in_solo)
@@ -105,14 +228,20 @@ saltator_lusor_gradi (
     si (   lusor->petitus > 0.0f
         && (lusor->in_solo || lusor->margo > 0.0f) && !transit)
     {
-        lusor->vy        = gravitas * tempus;
+        lusor->vy        = gravitas * tempus
+            + (lusor->vectoris_vy > 0.0f ? lusor->vectoris_vy
+            * mores->vectoris_impetus : 0.0f);
+        lusor->vx        += lusor->vectoris_vx
+            * mores->vectoris_impetus;
         lusor->margo     = 0.0f;
         lusor->petitus   = 0.0f;
         lusor->ascendit  = VERUM;
         saluit           = VERUM;
     }
     alioquin si (   pressus && !lusor->in_solo && !transit
-                 && lusor->saltus_usi < (i32)mores->saltus_aeris)
+                 && lusor->saltus_usi < (i32)mores->saltus_aeris
+                 && !_solum_prope(lusor, capsae, numerus,
+                     mores->venia_soli))
     {
         lusor->saltus_usi++;
         lusor->vy        = gravitas * tempus;
@@ -147,14 +276,20 @@ saltator_lusor_gradi (
     motus[COLLISIO_X] = lusor->vx * dt;
     motus[COLLISIO_Y] = (prior + lusor->vy) * 0.5f * dt;
     motus[COLLISIO_Z] = 0.0f;
+    _angulum_vitare(lusor, mores, capsae, numerus, motus[COLLISIO_Y]);
     collisio_movere(&lusor->corpus, capsae, numerus, motus, transit,
         &effectus);
     si (   effectus.ante[COLLISIO_X]  != COLLISIO_NULLA
         || effectus.retro[COLLISIO_X] != COLLISIO_NULLA)
     {
-        lusor->vx = 0.0f;
+        ascensus = !lusor->in_solo && _marginem_ascendere(lusor, mores,
+            capsae, numerus, effectus.ante[COLLISIO_X] != COLLISIO_NULLA
+            ? effectus.ante[COLLISIO_X] : effectus.retro[COLLISIO_X],
+            voluntas->x);
+        lusor->vx = ascensus ? lusor->vx : 0.0f;
     }
-    lusor->in_solo     = effectus.retro[COLLISIO_Y] != COLLISIO_NULLA;
+    lusor->in_solo     = ascensus
+        || effectus.retro[COLLISIO_Y] != COLLISIO_NULLA;
     lusor->saltus_usi  = lusor->in_solo ? ZEPHYRUM : lusor->saltus_usi;
     si (lusor->in_solo || effectus.ante[COLLISIO_Y] != COLLISIO_NULLA)
     {

@@ -15,6 +15,7 @@ nomen structura {
     constans character* monstrandus;   /* in ludo, Anglice */
     constans character* via;           /* in collectione harenae */
                    f32  portata;       /* ad vulpem addita */
+    constans character* statua;        /* in volumine mundi */
 } PersonaLudi;
 
 /* NIHIL si @index >= PERSONAE_LUDI */

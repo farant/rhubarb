@@ -10,6 +10,7 @@
 
 #define FORMAE            III
 #define INTERVALLUM       0.6f      /* unitates viae inter glebas */
+#define SECTIO_PICTA      0.25f     /* minor glebas non iacit */
 #define ANTE              1.1f      /* glebae ante undam surgunt */
 #define SURGENDI_TEMPUS   0.10f
 #define MANENDI_TEMPUS    0.09f
@@ -378,10 +379,11 @@ _glebam_addere (
     g->z           = u->z + s_z * ante * (f32)cos(c) - s_x * dextrorsum;
     g->facies      = u->facies + 24.0f * (sors_f32(&p->sors) - 0.5f);
     g->inclinatio  = u->inclinatio;
-    g->scala       = 0.9f + 0.25f * sors_f32(&p->sors);
-    g->tempus      = 0.0f;
-    g->manet       = MANENDI_TEMPUS;
-    g->cadit       = CADENDI_TEMPUS;
+    g->scala       = (0.9f + 0.25f * sors_f32(&p->sors))
+        * (1.0f + 0.4f * u->festinatio);
+    g->tempus  = 0.0f;
+    g->manet   = MANENDI_TEMPUS;
+    g->cadit   = CADENDI_TEMPUS;
     redde g;
 }
 
@@ -489,12 +491,36 @@ unda_picturam_gradui (
             (vacuum)_glebam_addere(p, u, genus,
                 0.7f * (sors_f32(&p->sors) - 0.5f),
                 ANTE - (u->via - p->via));
+            si (u->sectio > SECTIO_PICTA || u->sectio < -SECTIO_PICTA)
+            {
+                /* foras, a versura aversa */
+                  f32  latus = u->sectio > 0.0f ? -1.0f : 1.0f;
+                Gleba* g     = _glebam_addere(p, u, genus, latus * (1.2f
+                    + 0.5f * sors_f32(&p->sors)), -0.4f);
+
+                g->facies  += latus * 40.0f;
+                g->scala   *= 0.7f + 0.5f * latus * -u->sectio;
+            }
         }
         vivunt = VERUM;
     }
     alioquin
     {
         p->via = u->via;
+    }
+    si (u->erumpit && !u->volat)
+    {
+        /* utrimque terra exilit */
+        per (k = ZEPHYRUM; k < IV; k++)
+        {
+              f32  latus = k & I ? 1.0f : -1.0f;
+            Gleba* g = _glebam_addere(p, u, genus, latus * (1.7f
+                + 0.5f * (f32)(k >> I)), 0.4f - 1.1f * (f32)(k >> I));
+
+            g->facies  += latus * 30.0f;
+            g->scala   *= 1.3f;
+        }
+        vivunt = VERUM;
     }
     si (u->finita && (u->desiluit || !u->volat))
     {

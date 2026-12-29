@@ -389,7 +389,7 @@ nomen structura {
     PictrixCopia fluminum_indices;
              i32 fluminum_indicum;
     /* VAPORES (vaporum 0: nulli): globuli molles translucidi, post
-     * aquam picti si aqua adest; ultra STATUA_PICTRIX_VAPORES_MAXIMI
+     * aquam picti (etiam sine aqua); ultra STATUA_PICTRIX_VAPORES_MAXIMI
      * omittuntur. Series vocantis usque ad picturam vivat */
     constans StatuaVapor* vapores;
                      i32  vaporum;

@@ -5,10 +5,13 @@
 
 #include "corpora_articuli_tabula_interna.h"
 
+#include "mathematica.h"
+#include <math.h>
 #include <string.h>
 
 #define SIGNUM_TABULAE       0x54524155u    /* "UART" */
 #define CAPACITAS_MAXIMA     1000000u
+#define GYRUS_DIMIDIUS         3.14159265f
 
 interior memoriae_index
 _ad_octo (
@@ -25,6 +28,7 @@ corpora_tabula_creare (
 {
     CorporaArticuli* t;
           character* frustum;
+          character* regimina;
      memoriae_index  sedes[III];
      memoriae_index  summa;
 
@@ -42,7 +46,9 @@ corpora_tabula_creare (
     t        = (CorporaArticuli*)piscina_allocare(piscina,
         magnitudo(CorporaArticuli));
     frustum  = (character*)piscina_allocare(piscina, summa);
-    si (!t || !frustum)
+    regimina = (character*)piscina_allocare(piscina, VIII + capacitas
+        * magnitudo(CorporaRegimen));
+    si (!t || !frustum || !regimina)
     {
         redde NIHIL;
     }
@@ -50,13 +56,18 @@ corpora_tabula_creare (
     t->caput     = (CorporaArticuliCaput*)(vacuum*)frustum;
     t->articuli  = (CorporaArticulus*)(vacuum*)(frustum
         + sedes[ZEPHYRUM]);
-    t->primi = (s32*)(vacuum*)(frustum + sedes[I]);
-    t->rupturae = (CorporaRuptura*)(vacuum*)(frustum + sedes[II]);
-    t->octeti = summa;
-    t->caput->signum = SIGNUM_TABULAE;
-    t->caput->octeti = (i32)summa;
-    t->caput->capacitas = capacitas;
-    t->caput->corpora = corpora;
+    t->primi     = (s32*)(vacuum*)(frustum + sedes[I]);
+    t->rupturae  = (CorporaRuptura*)(vacuum*)(frustum + sedes[II]);
+    t->octeti    = summa;
+    t->octeti_regiminum  = VIII + capacitas
+        * magnitudo(CorporaRegimen);
+    memset(regimina, ZEPHYRUM, t->octeti_regiminum);
+    t->adhibita          = (i32*)(vacuum*)regimina;
+    t->regimina          = (CorporaRegimen*)(vacuum*)(regimina + VIII);
+    t->caput->signum     = SIGNUM_TABULAE;
+    t->caput->octeti     = (i32)summa;
+    t->caput->capacitas  = capacitas;
+    t->caput->corpora    = corpora;
     corpora_tabula_vacare(t);
     redde t;
 }
@@ -81,6 +92,7 @@ corpora_tabula_vacare (
     }
     memset(t->rupturae, ZEPHYRUM, c->capacitas
         * magnitudo(CorporaRuptura));
+    memset(t->adhibita, ZEPHYRUM, t->octeti_regiminum);
     c->vivi         = ZEPHYRUM;
     c->summa        = ZEPHYRUM;
     c->liber        = -I;
@@ -165,6 +177,8 @@ corpora_tabula_tollere (
     t->caput->seiungentes  -= a->collidunt ? ZEPHYRUM : I;
     generatio              = a->generatio;
     memset(a, ZEPHYRUM, magnitudo(*a));
+    memset(&t->regimina[articulus], ZEPHYRUM,
+        magnitudo(CorporaRegimen));
     a->generatio            = generatio;
     a->sequentes[ZEPHYRUM]  = t->caput->liber;
     t->caput->liber         = (s32)articulus;
@@ -225,6 +239,10 @@ corpora_tabula_sana (
     {
         si (!t->articuli[i].vivus)
         {
+            si (t->regimina[i].activum != ZEPHYRUM)
+            {
+                redde FALSUM;
+            }
             perge;
         }
         vivi++;
@@ -261,4 +279,53 @@ corpora_tabula_sana (
     redde nexus == ZEPHYRUM && vivi == c->vivi
         && vivi + liberi == c->summa && seiungentes == c->seiungentes
         && c->rupturae <= c->capacitas;
+}
+
+f32
+corpora_articuli_torsio (
+    StereometriaQuaternio  basis_a,
+    StereometriaQuaternio  basis_b,
+                      f32* conus)
+{
+    StereometriaQuaternio q = stereometria_quaternio_multiplicare(
+        stereometria_quaternio_coniugare(basis_a), basis_b);
+                      f64 x = (f64)q.x;
+                      f64 y = (f64)q.y;
+                      f64 z = (f64)q.z;
+                      f64 w = (f64)q.w;
+
+    si (conus)
+    {
+        *conus = (f32)(2.0 * mathematica_arcus_tangens(sqrt(x * x
+            + y * y), sqrt(z * z + w * w)));
+    }
+    /* q et -q idem situs: w positivum angulum in [-pi, pi] dat */
+    redde (f32)(2.0 * mathematica_arcus_tangens(w < 0.0 ? -z : z,
+        w < 0.0 ? -w : w));
+}
+
+s32
+corpora_articuli_gyri (
+    f32 prior,
+    f32 novus,
+    s32 gyri)
+{
+    redde novus - prior > GYRUS_DIMIDIUS ? gyri - I
+        : novus - prior < -GYRUS_DIMIDIUS ? gyri + I : gyri;
+}
+
+i32
+corpora_tabula_exacti (
+    constans CorporaRegimen* regimina,
+                        i32  numerus)
+{
+    i32 exacti = ZEPHYRUM;
+    i32 i;
+
+    per (i = ZEPHYRUM; i < numerus; i++)
+    {
+        exacti += (regimina[i].activum & REGIMEN_EXACTUM) != ZEPHYRUM
+            ? I : ZEPHYRUM;
+    }
+    redde exacti;
 }

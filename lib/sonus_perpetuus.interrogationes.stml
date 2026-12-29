@@ -1,0 +1,11 @@
+<interrogationes unitas="sonus_perpetuus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a sound that lasts while something moves, like wheels or an engine?
+    <responsum symbolum="sonus_perpetuus_parare sonus_perpetuus_ponere sonus_perpetuus_curare" via="lib/harena_sonus.c">Prepare
+      it once with one or more SonitusParametra layers. Each step, say
+      how loud it is with sonus_perpetuus_ponere; each frame, call
+      sonus_perpetuus_curare. If the game stops saying so, for example
+      in a pause, the sound falls silent by itself.</responsum>
+  </interrogatio>
+</interrogationes>

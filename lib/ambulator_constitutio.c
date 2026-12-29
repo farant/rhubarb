@@ -68,30 +68,30 @@ ambulator_constitutionem_creare (
     ConstitutioCausa causa;
 
     memset(a, ZEPHYRUM, magnitudo(*a));
-    a->piscina    = piscina;
-    a->aura       = aura_mores_ordinarii();
-    a->oves       = grex_mores_ovium();
-    a->cadentia   = cadentia_mores_ordinarii();
-    a->lusor      = mundus_lusor_mores_ordinarii();
-    a->tormentum  = tormentum_lusor_mores_ordinarii();
-    a->unda       = unda_lusor_mores_ordinarii();
-    a->pugna      = pugna_mores_ordinarii();
-    a->gigantis   = gigas_mores_ordinarii();
-    a->gigantes   = ambulator_gigantes_mores_ordinarii();
-    a->praeda     = ambulator_praedae_mores_ordinarii();
-    a->castra     = castra_mores_ordinarii();
-    a->corvi      = ambulator_corvi_mores_ordinarii();
-    a->visor      = ambulator_visor_mores_ordinarii();
-    a->acies      = acies_visus_mores_ordinarii();
-    a->artes      = artes_mores_ordinarii();
+    a->piscina      = piscina;
+    a->aura         = aura_mores_ordinarii();
+    a->oves         = grex_mores_ovium();
+    a->cadentia     = cadentia_mores_ordinarii();
+    a->lusor        = mundus_lusor_mores_ordinarii();
+    a->tormentum    = tormentum_lusor_mores_ordinarii();
+    a->unda         = unda_lusor_mores_ordinarii();
+    a->pugna        = pugna_mores_ordinarii();
+    a->gigantis     = gigas_mores_ordinarii();
+    a->gigantes     = ambulator_gigantes_mores_ordinarii();
+    a->praeda       = ambulator_praedae_mores_ordinarii();
+    a->castra       = castra_mores_ordinarii();
+    a->corvi        = ambulator_corvi_mores_ordinarii();
+    a->visor        = ambulator_visor_mores_ordinarii();
+    a->acies        = acies_visus_mores_ordinarii();
+    a->artes        = artes_mores_ordinarii();
     a->visus        = harena_mores_ordinarii();
     a->incolarum    = hypogeum_mores_ordinarii();
     a->truces       = trux_mores_ordinarii();
     a->mercium      = harena_merces_mores_ordinarii();
     a->iactuum      = harena_iactus_mores_ordinarii();
     a->elementorum  = harena_elementa_mores_ordinarii();
-    *vitia        = xar_creare(piscina, (i32)magnitudo(chorda));
-    a->tabula     = constitutio_creare(piscina);
+    *vitia          = xar_creare(piscina, (i32)magnitudo(chorda));
+    a->tabula       = constitutio_creare(piscina);
     si (!a->tabula)
     {
         constitutio_vitium_addere(*vitia, piscina, "tabula",

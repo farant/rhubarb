@@ -25,13 +25,18 @@
 #include "harena_elementa_pictura.h"
 #include "harena_fauces_pictura.h"
 #include "harena_iactus_pictura.h"
+#include "harena_machinae_pictura.h"
+#include "harena_ictus_pictura.h"
 #include "harena_merces_pictura.h"
 #include "harena_mores.h"
 #include "harena_pictura.h"
 #include "harena_carrus_pictura.h"
+#include "harena_circus_pictura.h"
 #include "harena_saltus_pictura.h"
+#include "harena_scriptura.h"
 #include "harena_sonus.h"
 #include "harena_vorago_pictura.h"
+#include "pictrix.h"
 #include "piscina.h"
 #include "pugna.h"
 #include "statua_pictrix.h"
@@ -43,11 +48,14 @@ nomen structura {
        HarenaSaltusPictura* saltus;
        HarenaCarrusPictura* carrus;
        HarenaVoragoPictura* vorago;
+       HarenaCircusPictura* circus;
        HarenaBellumPictura* bellum;
         HarenaGigasPictura* gigantis;
        HarenaMercesPictura* mercium;
        HarenaIactusPictura* iactuum;
      HarenaElementaPictura* elementorum;
+     HarenaMachinaePictura* machinarum;
+        HarenaIctusPictura* ictuum;
        HarenaFaucesPictura* faucium;
             constans Pugna* pugna;       /* gradus ultimi; NIHIL ante */
   constans HarenaDescensus* descensus;
@@ -105,6 +113,15 @@ vacuum
 harena_descensus_oculus (
     HarenaDescensusPictura* p,
                        f32  pars);
+
+/* voces creaturarum in solo voraginis super caput cuiusque
+ * scribuntur; alibi nihil. Post harena_descensus_oculus, ante cetera
+ * quae scribuntur. @pictrix: in quam s->tabula ponetur */
+vacuum
+harena_descensus_voces_scribere (
+    constans HarenaDescensusPictura* p,
+                   constans Pictrix* pictrix,
+                    HarenaScriptura* s);
 
 /* duo distantes: oculus lente recedit donec ambo videntur */
 vacuum

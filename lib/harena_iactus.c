@@ -288,7 +288,8 @@ _lusorem_gradi (
     l->viarum  = ZEPHYRUM;
     l->vultus  = l->vultus > dt ? l->vultus - dt : 0.0f;
     l->otium   += dt;
-    l->stat    = licet && a->actus != PUGNA_IACET;
+    /* natans manus vacuas non habet: arcus sine iactu remittitur */
+    l->stat    = licet && a->actus != PUGNA_IACET && !a->natat;
     si (!l->stat)
     {
         /* arcus tentus sine iactu remittitur; copia redire pergit */

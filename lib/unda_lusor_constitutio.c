@@ -41,6 +41,20 @@ hic_manens constans ConstitutioMos MORES[] = {
       "0", "40", "1",
       "Earth surfing: highest upward speed when flying off a cliff "
       "top" },
+    { "unda.onus", CONSTITUTIO_FRACTUS,
+      offsetof(UndaLusorMores, onerandi_tempus),
+      "0.1", "3", "0.1",
+      "Earth surfing: seconds of holding the jump button for a full "
+      "charge" },
+    { "unda.impetus", CONSTITUTIO_FRACTUS,
+      offsetof(UndaLusorMores, impetus),
+      "0", "40", "1",
+      "Earth surfing: speed a full charge adds when it is released" },
+    { "unda.summa", CONSTITUTIO_FRACTUS,
+      offsetof(UndaLusorMores, summa),
+      "10", "60", "1",
+      "Earth surfing: highest speed of all, with bursts and downhill "
+      "runs" },
     { "unda.oculus.recessus", CONSTITUTIO_FRACTUS,
       offsetof(UndaLusorMores, oculi_recessus),
       "1", "3", "0.05",

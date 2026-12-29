@@ -24,7 +24,9 @@
 #include "gigas_mores.h"
 #include "harena_bellum.h"
 #include "harena_carrus.h"
+#include "harena_circus.h"
 #include "harena_vorago.h"
+#include "harena_vorago_voces.h"
 #include "harena_hypogeum.h"
 #include "harena_merces.h"
 #include "harena_saltus.h"
@@ -93,6 +95,22 @@ harena_scriptura_carrus (
     constans HarenaMercesMores* mercium,
                            i32  adventus);
 
+/* circus: gyrus, locus, charta, numerus ante initium; @merces NIHIL
+ * licet */
+vacuum
+harena_scriptura_circus (
+               HarenaScriptura* s,
+         constans HarenaCircus* circus,
+                constans Pugna* p,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium,
+                           i32  adventus);
+
+i32
+harena_scripturae_vis_circi (
+    constans HarenaCircus* circus,
+                      i32  adventus);
+
 /* solum voraginis; @merces NIHIL licet */
 vacuum
 harena_scriptura_vorago (
@@ -102,6 +120,15 @@ harena_scriptura_vorago (
          constans HarenaMerces* merces,
     constans HarenaMercesMores* mercium,
                            i32  adventus);
+
+/* bulla sermonis (aut nubes cogitantis) supra (@x, @y), pixela
+ * tabulae. Paulo extra tabulam: ad oram eius; longe: nihil */
+vacuum
+harena_scriptura_vocem (
+       HarenaScriptura* s,
+    constans HarenaVox* vox,
+                   s32  x,
+                   s32  y);
 
 /* solum belli; @merces NIHIL licet */
 vacuum

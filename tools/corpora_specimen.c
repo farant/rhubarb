@@ -12,6 +12,9 @@
  * graduum imprimit. -scaena clivus: saxa et dolia per latus collis quem
  * terrenum.h dat devolvuntur (corpora_clivus.h). -scaena articuli:
  * genera quinque articulorum (corpora_articuli.h), unus rumpitur.
+ * -scaena regimen: fines, elastrum, impulsores eorum.
+ * -scaena catenae: catena cum onere centuplo et pluteus, a laeva
+ * iterati, a dextra exacte soluti (corpora_articuli.h, CURA MAIOR).
  *
  * Colores: A caerulea, B aurantia, puncta rubra, normalis (ab A ad B)
  * viridis.
@@ -96,7 +99,7 @@ _usum_imprimere (
         "  -mensura            tempus per par, omnia genera\n"
         "cum mundo toto:\n"
         "  -scaena NOMEN       strues acervus saxa capsae"
-        " clivus articuli\n"
+        " clivus articuli regimen catenae\n"
         "  -numerus N          corpora mobilia\n"
         "  -dormientia N       cubi in solo dormientes, praeterea\n"
         "  -gradus N           longitudo cursus (LX per secundam)\n"
@@ -1255,6 +1258,14 @@ _clivum_currere (
 
 #define ARTICULI_CORPORA   XI
 #define ARTICULI_NUMERUS   V
+#define REGIMEN_NUMERUS    VII
+#define CATENAE_ANULI      X
+#define CATENAE_CAPSAE     VIII
+/* trabs, murus, anuli, onus, pluteus */
+#define CATENAE_PARTIS     (III + CATENAE_ANULI + CATENAE_CAPSAE)
+#define CATENAE_CORPORA    (II * CATENAE_PARTIS)
+#define CATENAE_NUMERUS    (II * (CATENAE_ANULI + I + CATENAE_CAPSAE))
+#define ARTICULI_MAXIMI    CATENAE_NUMERUS
 
 /* capsa: medium, dimidiae mensurae, genus corporis */
 nomen structura {
@@ -1263,94 +1274,51 @@ nomen structura {
     CorporaCorporisGenus genus;
 } ArticuliCapsa;
 
+/* scaena articulorum: capsae, quae post eas pila cadit, tituli */
+nomen structura {
+             constans ArticuliCapsa* capsae;
+                                i32  capsarum;
+                                b32  cum_pila;
+     constans character* constans*  tituli;         /* NIHIL: catenae */
+                                i32 articulorum;
+                                i32 exactorum;
+    vacuum (*iungere) (
+                    CorporaMundus* mundus,
+        constans CorporaManubrium* corpora,
+        CorporaArticulusManubrium* articuli);
+} ArticuliScaena;
+
 /* A laeva: lucerna (globus), situla (intervallum), porta (cardo),
- * cataracta (sulcus), tabula ferruminata quam pila rumpit.
- * Redde: exitus */
-interior integer
-_articulos_currere (
-    constans Optiones* o)
+ * cataracta (sulcus), tabula ferruminata quam pila rumpit */
+hic_manens constans ArticuliCapsa ARTICULI_CAPSAE[ARTICULI_CORPORA
+    - I] = {
+    { { -4.0f, 3.1f, 0.0f }, { 1.6f, 0.1f, 0.15f }, CORPORA_FIXUM },
+    { { -4.9f, 1.8f, 0.0f }, { 0.2f, 0.3f, 0.2f }, CORPORA_MOBILE },
+    { { -3.1f, 1.3f, 0.0f }, { 0.3f, 0.3f, 0.3f }, CORPORA_MOBILE },
+    { { -1.7f, 1.1f, 0.0f }, { 0.12f, 1.1f, 0.12f },
+        CORPORA_FIXUM },
+    { { -0.9f, 1.1f, 0.0f }, { 0.65f, 0.9f, 0.05f },
+        CORPORA_MOBILE },
+    { { 0.9f, 1.8f, 0.0f }, { 0.12f, 1.8f, 0.2f }, CORPORA_FIXUM },
+    { { 2.7f, 1.8f, 0.0f }, { 0.12f, 1.8f, 0.2f }, CORPORA_FIXUM },
+    { { 1.8f, 2.8f, 0.0f }, { 0.75f, 0.8f, 0.06f },
+        CORPORA_MOBILE },
+    { { 3.9f, 1.0f, 0.0f }, { 0.12f, 1.0f, 0.12f }, CORPORA_FIXUM },
+    { { 4.6f, 1.6f, 0.0f }, { 0.55f, 0.08f, 0.3f }, CORPORA_MOBILE }
+};
+
+hic_manens constans character* constans
+ARTICULI_TITULI[ARTICULI_NUMERUS] =
+    {
+    "globus", "intervallum", "cardo", "sulcus", "ferrumen" };
+
+interior vacuum
+_articulos_iungere (
+                CorporaMundus* mundus,
+    constans CorporaManubrium* corpora,
+    CorporaArticulusManubrium* articuli)
 {
-    hic_manens constans ArticuliCapsa CAPSAE[ARTICULI_CORPORA - I] = {
-        { { -4.0f, 3.1f, 0.0f }, { 1.6f, 0.1f, 0.15f }, CORPORA_FIXUM },
-        { { -4.9f, 1.8f, 0.0f }, { 0.2f, 0.3f, 0.2f }, CORPORA_MOBILE },
-        { { -3.1f, 1.3f, 0.0f }, { 0.3f, 0.3f, 0.3f }, CORPORA_MOBILE },
-        { { -1.7f, 1.1f, 0.0f }, { 0.12f, 1.1f, 0.12f },
-            CORPORA_FIXUM },
-        { { -0.9f, 1.1f, 0.0f }, { 0.65f, 0.9f, 0.05f },
-            CORPORA_MOBILE },
-        { { 0.9f, 1.8f, 0.0f }, { 0.12f, 1.8f, 0.2f }, CORPORA_FIXUM },
-        { { 2.7f, 1.8f, 0.0f }, { 0.12f, 1.8f, 0.2f }, CORPORA_FIXUM },
-        { { 1.8f, 2.8f, 0.0f }, { 0.75f, 0.8f, 0.06f },
-            CORPORA_MOBILE },
-        { { 3.9f, 1.0f, 0.0f }, { 0.12f, 1.0f, 0.12f }, CORPORA_FIXUM },
-        { { 4.6f, 1.6f, 0.0f }, { 0.55f, 0.08f, 0.3f }, CORPORA_MOBILE }
-    };
-    hic_manens constans character* constans TITULI[ARTICULI_NUMERUS] = {
-        "globus", "intervallum", "cardo", "sulcus", "ferrumen" };
-     hic_manens CorporaConvexum  convexa[ARTICULI_CORPORA];
-      CorporaArticulusManubrium  articuli[ARTICULI_NUMERUS];
-          CorporaArticulusMores  m;
-       CorporaArticulorumNumeri  numeri;
-        constans CorporaRuptura* rupturae;
-               CorporaManubrium  corpora[ARTICULI_CORPORA];
-                   CorporaForma  formae[ARTICULI_CORPORA];
-                            i32  genera[ARTICULI_CORPORA];
-                CorporaConvexum  solum;
-                   CorporaForma  forma_soli;
-                   CorporaSitus  situs = corpora_situs_identitas();
-               CorporaManubrium  corpus;
-                  CorporaMundus* mundus;
-                        Piscina* piscina;
-                       Opifices* opifices  = NIHIL;
-                            i32  pictae    = ZEPHYRUM;
-                            i32  numerus;
-                            i32  i;
-                            i32  k;
-
-    piscina  = piscina_generare_dynamicum("corpora_articuli", M * M);
-    mundus   = piscina ? corpora_creare(piscina, NIHIL, NIHIL) : NIHIL;
-    si (   !mundus || o->gradus == ZEPHYRUM
-        || !corpora_articulos_parare(mundus, piscina, ARTICULI_NUMERUS))
-    {
-        fprintf(stderr, "corpora_specimen: mundus creari non potest\n");
-        redde I;
-    }
-    si (o->fila > ZEPHYRUM)
-    {
-        opifices = opifices_creare((s32)o->fila, piscina);
-    }
-    corpora_convexum_capsa(stereometria_vector(50.0f, 1.0f, 50.0f),
-        &solum);
-    forma_soli       = corpora_forma_convexum(&solum);
-    situs.positio.y  = -1.0f;
-    corpus           = corpora_addere(mundus, CORPORA_FIXUM, &situs);
-    corpora_formam_addere(mundus, corpus, &forma_soli, NIHIL, NIHIL);
-    per (i = ZEPHYRUM; i < ARTICULI_CORPORA; i++)
-    {
-        genera[i] = i;
-        si (i < ARTICULI_CORPORA - I)
-        {
-            constans ArticuliCapsa* c = &CAPSAE[i];
-
-            corpora_convexum_capsa(stereometria_vector(
-                c->dimidia[ZEPHYRUM], c->dimidia[I], c->dimidia[II]),
-                &convexa[i]);
-            formae[i]      = corpora_forma_convexum(&convexa[i]);
-            situs.positio  = stereometria_vector(c->locus[ZEPHYRUM],
-                c->locus[I], c->locus[II]);
-            corpora[i]     = corpora_addere(mundus, c->genus, &situs);
-        }
-        alioquin
-        {
-            formae[i]      = corpora_forma_sphaera(stereometria_vector(
-                0.0f, 0.0f, 0.0f), 0.3f);
-            situs.positio  = stereometria_vector(4.8f, 9.0f, 0.0f);
-            corpora[i]     = corpora_addere(mundus, CORPORA_MOBILE,
-                &situs);
-        }
-        corpora_formam_addere(mundus, corpora[i], &formae[i], NIHIL,
-            NIHIL);
-    }
+    CorporaArticulusMores m;
 
     m = corpora_articulus_ordinarius(CORPORA_ARTICULUS_GLOBUS);
     m.a = corpora[ZEPHYRUM];
@@ -1393,6 +1361,322 @@ _articulos_currere (
         0.0f, 600.0f), stereometria_vector(-3.0f, 1.4f, 0.0f));
     corpora_impellere(mundus, corpora[IV], stereometria_vector(0.0f,
         0.0f, 500.0f), stereometria_vector(-0.3f, 1.1f, 0.0f));
+}
+
+/* A laeva: lucerna in cono, situla in fune, porta cum fine, ianua cum
+ * elastro, mola contra pondus, tollendum onustum */
+hic_manens constans ArticuliCapsa REGIMEN_CAPSAE[ARTICULI_CORPORA] = {
+    { { -4.4f, 3.3f, 0.0f }, { 1.3f, 0.1f, 0.15f }, CORPORA_FIXUM },
+    { { -5.1f, 1.9f, 0.0f }, { 0.2f, 0.3f, 0.2f }, CORPORA_MOBILE },
+    { { -3.6f, 2.8f, 0.0f }, { 0.28f, 0.28f, 0.28f }, CORPORA_MOBILE },
+    { { -2.6f, 1.1f, 0.0f }, { 0.12f, 1.1f, 0.12f }, CORPORA_FIXUM },
+    { { -1.85f, 1.1f, 0.0f }, { 0.6f, 0.9f, 0.05f }, CORPORA_MOBILE },
+    { { -0.6f, 1.1f, 0.0f }, { 0.12f, 1.1f, 0.12f }, CORPORA_FIXUM },
+    { { 0.15f, 1.1f, 0.0f }, { 0.6f, 0.9f, 0.05f }, CORPORA_MOBILE },
+    { { 2.4f, 1.6f, 0.0f }, { 1.0f, 0.1f, 0.2f }, CORPORA_MOBILE },
+    { { 3.2f, 1.9f, 0.0f }, { 0.2f, 0.2f, 0.2f }, CORPORA_MOBILE },
+    { { 4.6f, 0.2f, 0.0f }, { 0.7f, 0.1f, 0.6f }, CORPORA_MOBILE },
+    { { 4.6f, 0.65f, 0.0f }, { 0.35f, 0.35f, 0.35f }, CORPORA_MOBILE }
+};
+hic_manens constans character* constans
+REGIMEN_TITULI[REGIMEN_NUMERUS] = {
+    "lucerna", "situla", "porta", "ianua", "mola", "pondus molae",
+    "tollendum" };
+
+interior vacuum
+_regimen_iungere (
+                CorporaMundus* mundus,
+    constans CorporaManubrium* corpora,
+    CorporaArticulusManubrium* articuli)
+{
+      CorporaArticulusMores m;
+    CorporaArticulusRegimen r;
+
+    m = corpora_articulus_ordinarius(CORPORA_ARTICULUS_GLOBUS);
+    m.a = corpora[ZEPHYRUM];
+    m.b = corpora[I];
+    m.locus = stereometria_vector(-5.1f, 3.2f, 0.0f);
+    m.axis = stereometria_vector(0.0f, -1.0f, 0.0f);
+    m.cum_axe = VERUM;
+    articuli[ZEPHYRUM] = corpora_articulum_addere(mundus, &m);
+    memset(&r, ZEPHYRUM, magnitudo(r));
+    r.conus  = 0.5f;
+    corpora_articulum_regere(mundus, articuli[ZEPHYRUM], &r);
+
+    m            = corpora_articulus_ordinarius(
+        CORPORA_ARTICULUS_INTERVALLUM);
+    m.a          = corpora[ZEPHYRUM];
+    m.b          = corpora[II];
+    m.locus      = stereometria_vector(-3.6f, 3.2f, 0.0f);
+    m.locus_b    = stereometria_vector(-3.6f, 3.08f, 0.0f);
+    articuli[I]  = corpora_articulum_addere(mundus, &m);
+    memset(&r, ZEPHYRUM, magnitudo(r));
+    r.cum_finibus  = VERUM;
+    r.summum       = 1.8f;
+    corpora_articulum_regere(mundus, articuli[I], &r);
+
+    m             = corpora_articulus_ordinarius(
+        CORPORA_ARTICULUS_CARDO);
+    m.a           = corpora[III];
+    m.b           = corpora[IV];
+    m.locus       = stereometria_vector(-2.5f, 1.1f, 0.0f);
+    articuli[II]  = corpora_articulum_addere(mundus, &m);
+    memset(&r, ZEPHYRUM, magnitudo(r));
+    r.cum_finibus     = VERUM;
+    r.imum            = -1.2f;
+    r.vis_impulsoris  = 5.0f;
+    corpora_articulum_regere(mundus, articuli[II], &r);
+
+    m.a            = corpora[V];
+    m.b            = corpora[VI];
+    m.locus        = stereometria_vector(-0.5f, 1.1f, 0.0f);
+    articuli[III]  = corpora_articulum_addere(mundus, &m);
+    memset(&r, ZEPHYRUM, magnitudo(r));
+    r.frequentia  = 0.4f;
+    r.tarditas    = 1.0f;
+    corpora_articulum_regere(mundus, articuli[III], &r);
+
+    m             = corpora_articulus_ordinarius(
+        CORPORA_ARTICULUS_CARDO);
+    m.b           = corpora[VII];
+    m.locus       = stereometria_vector(2.4f, 1.6f, 0.0f);
+    m.axis        = stereometria_vector(0.0f, 0.0f, 1.0f);
+    articuli[IV]  = corpora_articulum_addere(mundus, &m);
+    memset(&r, ZEPHYRUM, magnitudo(r));
+    r.velocitas       = 1.5f;
+    r.vis_impulsoris  = 1500.0f;
+    corpora_articulum_regere(mundus, articuli[IV], &r);
+
+    m            = corpora_articulus_ordinarius(
+        CORPORA_ARTICULUS_FERRUMEN);
+    m.a          = corpora[VII];
+    m.b          = corpora[VIII];
+    m.locus      = stereometria_vector(3.2f, 1.7f, 0.0f);
+    articuli[V]  = corpora_articulum_addere(mundus, &m);
+
+    m             = corpora_articulus_ordinarius(
+        CORPORA_ARTICULUS_SULCUS);
+    m.b           = corpora[IX];
+    m.locus       = stereometria_vector(4.6f, 0.2f, 0.0f);
+    articuli[VI]  = corpora_articulum_addere(mundus, &m);
+    memset(&r, ZEPHYRUM, magnitudo(r));
+    r.cum_finibus     = VERUM;
+    r.summum          = 2.0f;
+    r.velocitas       = 0.6f;
+    r.vis_impulsoris  = 20000.0f;
+    corpora_articulum_regere(mundus, articuli[VI], &r);
+
+    corpora_impellere(mundus, corpora[I], stereometria_vector(300.0f,
+        0.0f, 300.0f), stereometria_vector(-5.1f, 1.9f, 0.0f));
+    corpora_impellere(mundus, corpora[IV], stereometria_vector(0.0f,
+        0.0f, 500.0f), stereometria_vector(-1.3f, 1.1f, 0.0f));
+    corpora_impellere(mundus, corpora[VI], stereometria_vector(0.0f,
+        0.0f, 500.0f), stereometria_vector(0.7f, 1.1f, 0.0f));
+}
+
+/* partes duae pares: a laeva iterata, a dextra exacta. Onus centies
+ * gravius quam anulus */
+interior vacuum
+_catenas_disponere (
+    ArticuliCapsa* capsae)
+{
+    ArticuliCapsa* c = capsae;
+              i32  pars;
+              i32  i;
+
+    per (pars = ZEPHYRUM; pars < II; pars++)
+    {
+        f32 x = pars == ZEPHYRUM ? -8.6f : 0.4f;
+
+        memset(c, ZEPHYRUM, CATENAE_PARTIS * magnitudo(*c));
+        c->locus[ZEPHYRUM]    = x + 6.2f;
+        c->locus[I]           = 5.0f;
+        c->dimidia[ZEPHYRUM]  = 0.8f;
+        c->dimidia[I]         = 0.1f;
+        c->dimidia[II]        = 0.3f;
+        c->genus              = CORPORA_FIXUM;
+        c++;
+        c->locus[ZEPHYRUM]    = x;
+        c->locus[I]           = 1.6f;
+        c->dimidia[ZEPHYRUM]  = 0.2f;
+        c->dimidia[I]         = 1.6f;
+        c->dimidia[II]        = 0.6f;
+        c->genus              = CORPORA_FIXUM;
+        c++;
+        per (i = ZEPHYRUM; i <= CATENAE_ANULI; i++)
+        {
+            b32 onus = i == CATENAE_ANULI;
+
+            c->locus[ZEPHYRUM]    = x + 6.2f;
+            c->locus[I]           = onus ? 1.57f : 4.75f - 0.3f
+                * (f32)i;
+            c->dimidia[ZEPHYRUM]  = onus ? 0.33f : 0.05f;
+            c->dimidia[I]         = onus ? 0.33f : 0.14f;
+            c->dimidia[II]        = onus ? 0.33f : 0.05f;
+            c->genus              = CORPORA_MOBILE;
+            c++;
+        }
+        per (i = ZEPHYRUM; i < CATENAE_CAPSAE; i++)
+        {
+            c->locus[ZEPHYRUM]    = x + 0.45f + 0.5f * (f32)i;
+            c->locus[I]           = 2.6f;
+            c->dimidia[ZEPHYRUM]  = 0.25f;
+            c->dimidia[I]         = 0.1f;
+            c->dimidia[II]        = 0.4f;
+            c->genus              = CORPORA_MOBILE;
+            c++;
+        }
+    }
+}
+
+interior vacuum
+_catenas_iungere (
+                CorporaMundus* mundus,
+    constans CorporaManubrium* corpora,
+    CorporaArticulusManubrium* articuli)
+{
+    CorporaArticulusMores m;
+                      i32 pars;
+                      i32 i;
+
+    per (pars = ZEPHYRUM; pars < II; pars++)
+    {
+        f32 x = pars == ZEPHYRUM ? -8.6f : 0.4f;
+
+        per (i = ZEPHYRUM; i <= CATENAE_ANULI; i++)
+        {
+            m = corpora_articulus_ordinarius(CORPORA_ARTICULUS_GLOBUS);
+            m.a = corpora[i == ZEPHYRUM ? ZEPHYRUM : I + i];
+            m.b = corpora[II + i];
+            m.locus    = stereometria_vector(x + 6.2f, 4.9f - 0.3f
+                * (f32)i, 0.0f);
+            *articuli  = corpora_articulum_addere(mundus, &m);
+            corpora_articulum_exacte_solvere(mundus, *articuli++,
+                pars == I);
+        }
+        per (i = ZEPHYRUM; i < CATENAE_CAPSAE; i++)
+        {
+            m = corpora_articulus_ordinarius(
+                CORPORA_ARTICULUS_FERRUMEN);
+            m.a        = corpora[i == ZEPHYRUM ? I : II + CATENAE_ANULI
+                + i];
+            m.b        = corpora[III + CATENAE_ANULI + i];
+            m.locus    = stereometria_vector(x + 0.2f + 0.5f * (f32)i,
+                2.6f, 0.0f);
+            *articuli  = corpora_articulum_addere(mundus, &m);
+            corpora_articulum_exacte_solvere(mundus, *articuli++,
+                pars == I);
+        }
+        corpora += CATENAE_PARTIS;
+    }
+}
+
+interior vacuum
+_catenas_metiri (
+      constans CorporaMundus* mundus,
+    constans CorporaManubrium* corpora)
+{
+    i32 pars;
+
+    per (pars = ZEPHYRUM; pars < II; pars++)
+    {
+        imprimere("%-8s catena cedit %7.4f m, pluteus %7.4f m\n",
+            pars == ZEPHYRUM ? "iterata" : "exacta", 1.57
+            - (f64)corpora_situs(mundus, corpora[II + CATENAE_ANULI])
+            .positio.y, 2.6 - (f64)corpora_situs(mundus,
+            corpora[CATENAE_PARTIS - I]).positio.y);
+        corpora += CATENAE_PARTIS;
+    }
+}
+
+hic_manens constans ArticuliScaena SCAENA_ARTICULORUM = {
+    ARTICULI_CAPSAE, ARTICULI_CORPORA - I, VERUM, ARTICULI_TITULI,
+    ARTICULI_NUMERUS, ZEPHYRUM, _articulos_iungere };
+hic_manens constans ArticuliScaena SCAENA_REGIMINIS = {
+    REGIMEN_CAPSAE, ARTICULI_CORPORA, FALSUM, REGIMEN_TITULI,
+    REGIMEN_NUMERUS, ZEPHYRUM, _regimen_iungere };
+hic_manens ArticuliCapsa CATENAE_DISPOSITAE[CATENAE_CORPORA];
+hic_manens constans ArticuliScaena SCAENA_CATENARUM = {
+    CATENAE_DISPOSITAE, CATENAE_CORPORA, FALSUM, NIHIL, CATENAE_NUMERUS,
+    CATENAE_NUMERUS / II, _catenas_iungere };
+
+/* Redde: exitus */
+interior integer
+_articulos_currere (
+          constans Optiones* o,
+    constans ArticuliScaena* scaena)
+{
+     hic_manens CorporaConvexum  convexa[CATENAE_CORPORA];
+      CorporaArticulusManubrium  articuli[ARTICULI_MAXIMI];
+       CorporaArticulorumNumeri  numeri;
+        constans CorporaRuptura* rupturae;
+               CorporaManubrium  corpora[CATENAE_CORPORA];
+                   CorporaForma  formae[CATENAE_CORPORA];
+                            i32  genera[CATENAE_CORPORA];
+                CorporaConvexum  solum;
+                   CorporaForma  forma_soli;
+                   CorporaSitus  situs = corpora_situs_identitas();
+               CorporaManubrium  corpus;
+                  CorporaMundus* mundus;
+                        Piscina* piscina;
+                       Opifices* opifices  = NIHIL;
+                            i32  pictae    = ZEPHYRUM;
+                            i32  numerus;
+                            i32  i;
+                            i32  k;
+                            i32  numerus_corporum = scaena->capsarum
+                                + (scaena->cum_pila ? I : ZEPHYRUM);
+
+    piscina  = piscina_generare_dynamicum("corpora_articuli", M * M);
+    mundus   = piscina ? corpora_creare(piscina, NIHIL, NIHIL) : NIHIL;
+    si (   !mundus || o->gradus == ZEPHYRUM
+        || !corpora_articulos_parare(mundus, piscina,
+        scaena->articulorum)
+        || (scaena->exactorum > ZEPHYRUM
+        && !corpora_articulos_exactos_parare(mundus, piscina,
+        scaena->exactorum)))
+    {
+        fprintf(stderr, "corpora_specimen: mundus creari non potest\n");
+        redde I;
+    }
+    si (o->fila > ZEPHYRUM)
+    {
+        opifices = opifices_creare((s32)o->fila, piscina);
+    }
+    corpora_convexum_capsa(stereometria_vector(50.0f, 1.0f, 50.0f),
+        &solum);
+    forma_soli       = corpora_forma_convexum(&solum);
+    situs.positio.y  = -1.0f;
+    corpus           = corpora_addere(mundus, CORPORA_FIXUM, &situs);
+    corpora_formam_addere(mundus, corpus, &forma_soli, NIHIL, NIHIL);
+    per (i = ZEPHYRUM; i < numerus_corporum; i++)
+    {
+        genera[i] = i;
+        si (i < scaena->capsarum)
+        {
+            constans ArticuliCapsa* c = &scaena->capsae[i];
+
+            corpora_convexum_capsa(stereometria_vector(
+                c->dimidia[ZEPHYRUM], c->dimidia[I], c->dimidia[II]),
+                &convexa[i]);
+            formae[i]      = corpora_forma_convexum(&convexa[i]);
+            situs.positio  = stereometria_vector(c->locus[ZEPHYRUM],
+                c->locus[I], c->locus[II]);
+            corpora[i]     = corpora_addere(mundus, c->genus, &situs);
+        }
+        alioquin
+        {
+            formae[i]      = corpora_forma_sphaera(stereometria_vector(
+                0.0f, 0.0f, 0.0f), 0.3f);
+            situs.positio  = stereometria_vector(4.8f, 9.0f, 0.0f);
+            corpora[i]     = corpora_addere(mundus, CORPORA_MOBILE,
+                &situs);
+        }
+        corpora_formam_addere(mundus, corpora[i], &formae[i], NIHIL,
+            NIHIL);
+    }
+
+    scaena->iungere(mundus, corpora, articuli);
 
     per (i = ZEPHYRUM; i < o->gradus; i++)
     {
@@ -1403,7 +1687,7 @@ _articulos_currere (
 
             sprintf(via, "%.1000s-%u.png", o->series, ++pictae);
             si (!_mundum_pingere(o, mundus, corpora, formae, genera,
-                articuli, ARTICULI_NUMERUS, VERUM, ARTICULI_CORPORA,
+                articuli, scaena->articulorum, VERUM, numerus_corporum,
                 via))
             {
                 fprintf(stderr, "corpora_specimen: imago '%s' scribi "
@@ -1418,19 +1702,33 @@ _articulos_currere (
         {
             imprimere("ruptura: gradus %u, %s, vis %.0f N, momentum "
                 "%.0f N m\n", rupturae[k].gradus,
-                TITULI[rupturae[k].articulus.index],
+                scaena->tituli ? scaena->tituli[rupturae[k].articulus
+                .index] : "",
                 (f64)rupturae[k].vis, (f64)rupturae[k].momentum);
         }
     }
-    per (i = ZEPHYRUM; i < ARTICULI_NUMERUS; i++)
+    per (i = ZEPHYRUM; i < scaena->articulorum; i++)
     {
         CorporaArticulusStatus status;
 
-        si (corpora_articulum_legere(mundus, articuli[i], &status))
+        si (   scaena->tituli
+            && corpora_articulum_legere(mundus, articuli[i], &status))
         {
             imprimere("%-12s vis %.0f N, momentum %.0f N m\n",
-                TITULI[i], (f64)status.vis, (f64)status.momentum);
+                scaena->tituli[i], (f64)status.vis,
+                (f64)status.momentum);
+            si (!scaena->cum_pila)
+            {
+                imprimere("%-12s cursus %.3f, velocitas %.3f, conus "
+                    "%.3f, impulsor %.0f\n", "", (f64)status.cursus,
+                    (f64)status.velocitas, (f64)status.conus,
+                    (f64)status.vis_impulsoris);
+            }
         }
+    }
+    si (!scaena->tituli)
+    {
+        _catenas_metiri(mundus, corpora);
     }
     corpora_articulorum_numeri(mundus, &numeri);
     imprimere("articuli: vivi %u, rupti %u, digestum %08x\n",
@@ -1608,10 +1906,16 @@ principale (
     }
     si (o.scaena)
     {
+        _catenas_disponere(CATENAE_DISPOSITAE);
         redde strcmp(o.scaena, "clivus") == ZEPHYRUM
             ? _clivum_currere(&o)
             : strcmp(o.scaena, "articuli") == ZEPHYRUM
-            ? _articulos_currere(&o) : _scaenam_currere(&o);
+            ? _articulos_currere(&o, &SCAENA_ARTICULORUM)
+            : strcmp(o.scaena, "regimen") == ZEPHYRUM
+            ? _articulos_currere(&o, &SCAENA_REGIMINIS)
+            : strcmp(o.scaena, "catenae") == ZEPHYRUM
+            ? _articulos_currere(&o, &SCAENA_CATENARUM)
+            : _scaenam_currere(&o);
     }
     si (o.mensura)
     {

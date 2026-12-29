@@ -43,11 +43,6 @@ harena_hypogeum_picturam_gradui (
      HarenaHypogeumPictura* pictura,
    constans HarenaHypogeum* h);
 
-/* VERUM: solum in lacu stat (cisterna), aqua in PARTES_AQUAE_LIBRA */
-b32
-harena_hypogeum_aquosum (
-    constans HarenaHypogeum* h);
-
 /* anuli in aqua a (x, z) crescentes */
 vacuum
 harena_hypogeum_anulos_ponere (

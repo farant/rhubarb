@@ -1,0 +1,10 @@
+<interrogationes unitas="harena_circus_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw a race with the camera behind the kart?
+    <responsum symbolum="harena_circus_oculos" via="lib/harena_circus_pictura.c">Call harena_circus_picturam_incipere once per floor and
+      harena_circus_picturam_gradui once per step. Each frame,
+      harena_circus_oculos fills one free camera per player, which you hand to
+      harena_picturam_libere.</responsum>
+  </interrogatio>
+</interrogationes>

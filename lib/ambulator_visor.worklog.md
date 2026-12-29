@@ -36,6 +36,16 @@ For tests by hand through the query port: `specta G I` has positive I looking
 down. Slimes and golems appear only at some distance, so start further away and
 walk up to them.
 
+## 2026-12-29 - the shoulder camera and the surfing board
+
+Joining overworld shooting with surfing: `via` followed `promptum` alone, so
+with a weapon out the shoulder camera (closer, to the right) stayed on while
+surfing and worked against the wider surf camera. Now the caller sets
+`vehitur` while the board has the player. `via` then eases to 0 and back to 1
+afterwards, over the same time as drawing the weapon. `promptum` and the
+chosen weapon are left alone. Aiming needed nothing: `adductus` already
+depends on `agitur`, which is off on the board.
+
 ## 2026-12-29: the weapon made the character run by themselves (found by Fran)
 
 `_bullas_teli` pressed the run button when the stick was "moved", but compared

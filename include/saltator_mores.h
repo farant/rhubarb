@@ -32,6 +32,15 @@ nomen structura {
     f32 mora_marginis;        /* post marginem saltus adhuc licet */
     f32 mora_saltus;          /* clavis paulo ante solum pressa valet */
     s32 saltus_aeris;         /* quot in aere, antequam solum tangat */
+    /* venia: 0 nihil condonat */
+    f32 venia_anguli;         /* caput angulum tangit: tantum latus
+                               * datur */
+    f32 venia_marginis;       /* pes tantum infra marginem: ascendit */
+    f32 venia_soli;           /* secundae: solum tam prope est ut clavis
+                               * illud exspectet, non in aere saliat */
+    f32 venia_periculi;       /* pericula tanto angustiora */
+    f32 venia_nummi;          /* nummi tanto latiores */
+    f32 vectoris_impetus;     /* pars motus vectoris quam saltus fert */
     /* oculus lateralis */
     f32 oculi_distantia;
     f32 oculi_campus;         /* angulus verticalis, gradus */
@@ -41,6 +50,7 @@ nomen structura {
     f32 oculi_celeritas;      /* sequendi, per secundam: horizontalis */
     f32 oculi_celeritas_verticalis;
     f32 oculi_limes_verticalis;  /* ultra hoc et volantem sequitur */
+    f32 oculi_despectus;      /* deorsum tenta in solo: tantum infra */
 } SaltatorMores;
 
 SaltatorMores

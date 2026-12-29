@@ -519,18 +519,47 @@ corpora_solutor_articulorum_magnitudo (
     redde corpora_articuli_magnitudo(articulorum);
 }
 
-CorporaExitus
-corpora_solutor_solvere (
-    constans CorporaPars* pars,
-                  vacuum* memoria)
+memoriae_index
+corpora_solutor_exactorum_magnitudo (
+    i32 exactorum)
+{
+    redde corpora_exacti_magnitudo(exactorum);
+}
+
+/* impulsus tenti in subgradum alterius longitudinis */
+interior vacuum
+_vinculum_scalare (
+    Vinculum* u,
+         f32  factor,
+         i32  divisio)
+{
+    i32 k;
+
+    si (divisio == I)
+    {
+        redde;
+    }
+    u->volutatio = _scalare(u->volutatio, factor);
+    per (k = ZEPHYRUM; k < u->punctorum; k++)
+    {
+        u->puncta[k].impulsus           *= factor;
+        u->puncta[k].onus               *= factor;
+        u->puncta[k].frictio[ZEPHYRUM]  *= factor;
+        u->puncta[k].frictio[I]         *= factor;
+    }
+}
+
+/* insulae contiguae quae eandem divisionem habent */
+interior vacuum
+_cursum_solvere (
+      constans CorporaPars* pars,
+    constans CorporaExitus* exitus,
+                  Vinculum* vincula,
+             PunctumSoluti* puncta,
+                    Mobile* mobilia)
 {
     constans CorporaMores* mores = pars->mores;
-            CorporaExitus  exitus;
-                   Mobile* mobilia;
                    Mobile* liberum;
-                 Vinculum* vincula;
-            PunctumSoluti* puncta;
-           memoriae_index  sedes;
                    Lentor  lentor;
                    Lentor  lentor_duri;
              ArticuliOpus  articuli;
@@ -540,24 +569,11 @@ corpora_solutor_solvere (
                       i32  numerus_mobilium;
                       i32  gradus;
                       i32  i;
-                      i32  k;
+                      i32  passuum = mores->subgradus
+                          * pars->divisio;
+                      i32 k;
 
-    /* vincula prima, quia indices tenent */
-    vincula  = (Vinculum*)memoria;
-    sedes    = (memoriae_index)pars->iunctionum * magnitudo(Vinculum);
-    puncta   = (PunctumSoluti*)(vacuum*)((character*)memoria + sedes);
-    sedes += (memoriae_index)pars->iunctionum
-        * CORPORA_TACTUS_PUNCTA_MAXIMA * magnitudo(PunctumSoluti);
-    mobilia = (Mobile*)(vacuum*)((character*)memoria + sedes);
-    numerus_mobilium = pars->corporum + pars->iunctionum + I;
-    sedes += (memoriae_index)numerus_mobilium * magnitudo(Mobile);
-    exitus.motus = (CorporaMotus*)(vacuum*)((character*)memoria
-        + sedes);
-    sedes   += (memoriae_index)pars->corporum * magnitudo(CorporaMotus);
-    exitus.impulsus = (CorporaImpulsus*)(vacuum*)((character*)memoria
-        + sedes);
-
-    h           = mores->tempus / (f32)mores->subgradus;
+    h           = mores->tempus / (f32)passuum;
     frequentia  = 0.25f / h;
     frequentia  = mores->tactus_frequentia < frequentia
         ? mores->tactus_frequentia : frequentia;
@@ -620,16 +636,17 @@ corpora_solutor_solvere (
         vincula[i].puncta  = puncta;
         puncta             += j->punctorum;
         _vinculum_parare(&vincula[i], j, c[ZEPHYRUM], c[I]);
+        _vinculum_scalare(&vincula[i], 1.0f / (f32)pars->divisio,
+            pars->divisio);
     }
     numerus_mobilium  = (i32)(liberum - mobilia) + I;
-    exitus.articuli   = NIHIL;
     si (coniuncta)
     {
-        articuli         = corpora_articuli_parare(pars, mobilia, h);
-        exitus.articuli  = articuli.exitus;
+        articuli         = corpora_articuli_parare(pars, mobilia, h,
+            exitus);
     }
 
-    per (gradus = ZEPHYRUM; gradus < mores->subgradus; gradus++)
+    per (gradus = ZEPHYRUM; gradus < passuum; gradus++)
     {
         per (i = ZEPHYRUM; i < pars->corporum; i++)
         {
@@ -706,20 +723,22 @@ corpora_solutor_solvere (
 
     per (i = ZEPHYRUM; i < pars->corporum; i++)
     {
-        exitus.motus[i].centrum = _addere(
+        exitus->motus[i].centrum = _addere(
             pars->corpora[pars->ordo_corporum[i]].centrum,
             _ex_quadruplici(&mobilia[i].motus));
-        exitus.motus[i].versio     = mobilia[i].versio;
-        exitus.motus[i].velocitas  = _ex_quadruplici(
+        exitus->motus[i].versio     = mobilia[i].versio;
+        exitus->motus[i].velocitas  = _ex_quadruplici(
             &mobilia[i].velocitas);
-        exitus.motus[i].angularis  = _ex_quadruplici(
+        exitus->motus[i].angularis  = _ex_quadruplici(
             &mobilia[i].angularis);
     }
     per (i = ZEPHYRUM; i < pars->iunctionum; i++)
     {
-        constans Vinculum* u = &vincula[i];
-          CorporaImpulsus* e = &exitus.impulsus[i];
+                 Vinculum* u = &vincula[i];
+          CorporaImpulsus* e = &exitus->impulsus[i];
 
+        /* status impulsus subgradus integri tenet */
+        _vinculum_scalare(u, (f32)pars->divisio, pars->divisio);
         memset(e, ZEPHYRUM, magnitudo(*e));
         e->volutatio = u->resistentia > 0.0f ? u->volutatio
             : _vector(0.0f, 0.0f, 0.0f);
@@ -738,6 +757,101 @@ corpora_solutor_solvere (
                 e->velocitas = -s->accessus;
             }
         }
+    }
+}
+
+/* pars pars->prima usque ad pars->ultra ut pars propria */
+interior CorporaPars
+_cursum_facere (
+    constans CorporaPars* pars,
+                     i32  prima,
+                     i32  ultra)
+{
+    CorporaPars c = *pars;
+            i32 j = pars->initia_iunctionum[prima];
+            i32 a = pars->initia_articulorum[prima];
+
+    c.prima             = prima;
+    c.ultra             = ultra;
+    c.initium           = pars->initia_corporum[prima];
+    c.corporum          = pars->initia_corporum[ultra] - c.initium;
+    c.ordo_corporum     += c.initium - pars->initium;
+    c.iunctionum        = pars->initia_iunctionum[ultra] - j;
+    c.ordo_iunctionum   += j - pars->initia_iunctionum[pars->prima];
+    c.articulorum       = pars->initia_articulorum[ultra] - a;
+    c.ordo_articulorum  += a - pars->initia_articulorum[pars->prima];
+    c.exactorum         = corpora_articuli_exacti(&c);
+    redde c;
+}
+
+CorporaExitus
+corpora_solutor_solvere (
+    constans CorporaPars* pars,
+                  vacuum* memoria)
+{
+     CorporaExitus  exitus;
+     CorporaExitus  cursus_exitus;
+          Vinculum* vincula;
+     PunctumSoluti* puncta;
+            Mobile* mobilia;
+       CorporaPars  cursus;
+       CorporaPars  insula;
+    memoriae_index  sedes;
+               i32  prima;
+               i32  k;
+
+    /* vincula prima, quia indices tenent */
+    vincula  = (Vinculum*)memoria;
+    sedes    = (memoriae_index)pars->iunctionum * magnitudo(Vinculum);
+    puncta   = (PunctumSoluti*)(vacuum*)((character*)memoria + sedes);
+    sedes += (memoriae_index)pars->iunctionum
+        * CORPORA_TACTUS_PUNCTA_MAXIMA * magnitudo(PunctumSoluti);
+    mobilia = (Mobile*)(vacuum*)((character*)memoria + sedes);
+    sedes += ((memoriae_index)pars->corporum + pars->iunctionum + I)
+        * magnitudo(Mobile);
+    exitus.motus = (CorporaMotus*)(vacuum*)((character*)memoria
+        + sedes);
+    sedes += (memoriae_index)pars->corporum * magnitudo(CorporaMotus);
+    exitus.impulsus = (CorporaImpulsus*)(vacuum*)((character*)memoria
+        + sedes);
+    exitus.articuli = NIHIL;
+    exitus.regimina = NIHIL;
+    si (pars->articulorum > ZEPHYRUM)
+    {
+        corpora_articuli_exitum_locare(pars, &exitus);
+    }
+    cursus          = *pars;
+    cursus.divisio  = I;
+    si (pars->exactorum == ZEPHYRUM)
+    {
+        _cursum_solvere(&cursus, &exitus, vincula, puncta, mobilia);
+        redde exitus;
+    }
+    /* insula tensa subgradus suos dividit, ceterae non */
+    per (prima = pars->prima; prima < pars->ultra; prima = k)
+    {
+        cursus          = _cursum_facere(pars, prima, prima + I);
+        cursus.divisio  = corpora_articuli_divisio(&cursus);
+        per (k = prima + I; k < pars->ultra; k++)
+        {
+            insula = _cursum_facere(pars, k, k + I);
+            si (corpora_articuli_divisio(&insula) != cursus.divisio)
+            {
+                frange;
+            }
+        }
+        insula          = _cursum_facere(pars, prima, k);
+        insula.divisio  = cursus.divisio;
+        cursus_exitus.motus     = exitus.motus + (insula.initium
+            - pars->initium);
+        cursus_exitus.impulsus  = exitus.impulsus
+            + (insula.ordo_iunctionum - pars->ordo_iunctionum);
+        cursus_exitus.articuli  = exitus.articuli
+            + (insula.ordo_articulorum - pars->ordo_articulorum);
+        cursus_exitus.regimina  = exitus.regimina
+            + (insula.ordo_articulorum - pars->ordo_articulorum);
+        _cursum_solvere(&insula, &cursus_exitus, vincula, puncta,
+            mobilia);
     }
     redde exitus;
 }

@@ -70,6 +70,8 @@
                      statua_pictrix_umbratores stereometria"/>
     <familia titulus="particulae" moduli="particulae"/>
     <familia titulus="auditus" moduli="mixtura auditus"/>
+    <familia titulus="musica" moduli="concentus cantor carmen carmina_infixum cantus comitatus acordum"
+             descriptio="carmen scriptum in voces mixturae legitur"/>
     <familia titulus="moderamen"
              moduli="moderamen moderamen_fictum moderamen_fons
                      moderamen_fons_forma moderamen_fons_xinput moderamen_instrumentum
@@ -129,10 +131,14 @@
              descriptio="quid iactus faciat et quomodo modi eum mutent: numeri et regulae solae"/>
     <familia titulus="arcus" utitur="iactus" moduli="arcus"
              descriptio="sagitta et modi eius XXI: numeri soli, regulis iactus"/>
+    <familia titulus="ictus" moduli="ictus"
+             descriptio="artes XXI ictuum comminus: tituli et numeri soli"/>
     <familia titulus="telum" utitur="iactus arcus" moduli="telum"
              descriptio="quod telum in manu est, quando mittat: copia, mora, arcus tensio"/>
-    <familia titulus="artes" utitur="iactus arcus telum" moduli="artes artes_praemium artes_tabella"
-             descriptio="arbores artium glandis et arcus: puncta, series servatae, liber concursuum, tabella eius"/>
+    <familia titulus="artes" utitur="iactus arcus ictus telum" moduli="artes artes_praemium artes_tabella"
+             descriptio="arbores artium glandis, arcus, ictuum: puncta, series servatae, liber concursuum, tabella eius"/>
+    <familia titulus="pugna_ictus" utitur="pugna iactus ictus" moduli="pugna_ictus"
+             descriptio="quid artes ictuum in pugna faciant: falces, turbo, anulus, linea ignis; sine pictura"/>
     <familia titulus="missilia" utitur="pugna iactus" moduli="missilia"
              descriptio="res iactae in pugna: volant, feriunt, resiliunt, turres gignunt; sine pictura"/>
     <familia titulus="trames" moduli="trames"
@@ -155,7 +161,7 @@
              utitur="terrenum"
              descriptio="ora antrorum in rupibus: ubi, ex semine, et qua forma"/>
     <familia titulus="mercator_pictura"
-             moduli="forma_locanda mercator_pictura merces_pictura asseclae_pictura praeda_pictura" utitur="merces"
+             moduli="forma_locanda mercator_pictura merces_pictura asseclae_pictura asseclae_effectus praeda_pictura" utitur="merces pugna"
              descriptio="mercator, focus, cista: res pictae quas ludi plures locant"/>
     <familia titulus="nidi" moduli="nidi"
              descriptio="ubi hostes mundi domi sint, ex semine"/>
@@ -163,7 +169,7 @@
              descriptio="statuae ex textu STML (figurae, formae, motus)"
              moduli="plastica plastica_membrum plastica_motus plastica_textura"/>
     <familia titulus="pulvis" moduli="pulvis pulvis_mundus" utitur="mundus"/>
-    <familia titulus="sonus_loci" moduli="sonus_loci sonus_ambiens sonus_brevis"/>
+    <familia titulus="sonus_loci" moduli="sonus_loci sonus_ambiens sonus_brevis sonus_musicus sonus_perpetuus"/>
     <familia titulus="sonus_terrae" moduli="sonus_terrae"
              utitur="sonus_loci terrenum"/>
     <familia titulus="grex" moduli="grex grex_constitutio"/>
@@ -181,15 +187,20 @@
              utitur="fixus genitor polyhedrum superficies textura_genita"/>
     <familia titulus="solidum" moduli="solidum" utitur="fixus polyhedrum"/>
     <familia titulus="polyhedrum" moduli="polyhedrum"/>
+    <familia titulus="vehiculum"
+             descriptio="vehiculum quattuor elateribus nitens et curriculum clausum: motus, lapsus, dux; certamen ipsum ignorat"
+             moduli="curriculum vehiculum vehiculum_constitutio"/>
     <familia titulus="corpora"
              descriptio="corpora rigida: formae et moles, arbor capsarum, tactus, mundus"
-             moduli="corpora corpora_articuli
+             moduli="corpora corpora_articuli corpora_articuli_exacti
+                     corpora_articuli_exacti_interna
                      corpora_articuli_solutor
                      corpora_articuli_solutor_interna
                      corpora_articuli_tabula
                      corpora_articuli_tabula_interna corpora_clivus
                      corpora_forma corpora_index corpora_interna
-                     corpora_iter corpora_mobile_interna
+                     corpora_iter corpora_mobile_genus_interna
+                     corpora_mobile_interna
                      corpora_quaterna_interna corpora_solum
                      corpora_solutor corpora_solutor_interna
                      corpora_tactus corpora_tactus_interna
@@ -234,18 +245,23 @@
              moduli="explosio harena_dolia harena_acta harena_apparatus harena_arbor harena_artes
                      harena_bellum harena_bellum_campus harena_bellum_pictura
                      harena_carrus harena_carrus_campus
-                     harena_carrus_pictura harena_conclave harena_descensus
+                     harena_carrus_pictura
+                     harena_circus harena_circus_campus harena_circus_pictura
+                     harena_conclave harena_descensus
                      harena_descensus_pictura harena_elementa
                      harena_elementa_pictura harena_fauces
                      harena_fauces_pictura harena_fenestra
                      harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura
-                     harena_iactus harena_iactus_pictura
+                     harena_iactus harena_iactus_pictura harena_ictus_pictura
                      harena_lateris_formae
+                     harena_machinae harena_machinae_pictura
                      harena_merces harena_merces_pictura harena_merces_scriptura harena_mores
                      harena_pictura harena_saltus harena_saltus_campus
-                     harena_saltus_pictura harena_scriptura harena_sedes harena_sonus
+                     harena_saltus_pictura harena_scriptura harena_sedes harena_semitae
+                     harena_sonus
                      harena_vorago harena_vorago_aula harena_vorago_campus
-                     harena_vorago_pictura harena_vorago_scaena"
+                     harena_vorago_pictura harena_vorago_scaena
+                     harena_vorago_voces"
              plagulae="tools/harena.c"/>
     <familia titulus="vorago"
              descriptio="ludus quartus: foramen in prato res devorat; ambulatorem et saltatorem nescit"
@@ -256,7 +272,8 @@
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_silva
-                     ambulator_defectus ambulator_iussum ambulator_officina
+                     ambulator_defectus ambulator_electio ambulator_electio_scaena
+                     ambulator_iussum ambulator_officina ambulator_servata
                      ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_visor ambulator_visor_pictura
