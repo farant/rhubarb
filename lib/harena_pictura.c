@@ -2110,7 +2110,7 @@ _dona_locare (
             perge;
         }
         _locare(index, p->cor.statua, p->cor.matrices, _locatio(d->x,
-            0.55f + 0.08f * (f32)sin((f64)(t * 1.7f)), d->z,
+            d->y + 0.55f + 0.08f * (f32)sin((f64)(t * 1.7f)), d->z,
             (f32)sin((f64)t), (f32)cos((f64)t), 1.0f, 0.0f));
     }
 }
