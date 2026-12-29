@@ -381,8 +381,8 @@ _sectio_oculus (
                         > 0.85f * l);
             }
         }
-        perventi  += d.numerus == ZEPHYRUM;
-        visae     += vidit;
+        perventi  += d.numerus == ZEPHYRUM ? I : ZEPHYRUM;
+        visae     += vidit ? I : ZEPHYRUM;
         casus_n++;
     }
     CREDO_GRADUS("numquam propius");
