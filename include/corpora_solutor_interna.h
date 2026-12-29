@@ -104,6 +104,8 @@ nomen structura {
                constans i32* ordo_articulorum;
                         i32  articulorum;
                      vacuum* memoria_articulorum;
+    constans CorporaRegimen* regimina;          /* NIHIL si nullum
+                                                  umquam datum est */
 } CorporaPars;
 
 nomen structura {
@@ -126,6 +128,7 @@ nomen structura {
     StereometriaVector momentum;
                    f32 vis;            /* media gradus, newtonia */
                    f32 vis_momenti;    /* media gradus, N m */
+                   i32 vigil;          /* regimen dormire vetat */
 } CorporaArticulusImpulsus;
 
 /* ordine corporum, iunctionum, articulorum partis; articuli NIHIL si
@@ -134,6 +137,7 @@ nomen structura {
                 CorporaMotus* motus;
              CorporaImpulsus* impulsus;
     CorporaArticulusImpulsus* articuli;
+              CorporaRegimen* regimina;    /* activa sola implentur */
 } CorporaExitus;
 
 /* octeti quos solvere pro parte tanta poscit (exitu incluso) */

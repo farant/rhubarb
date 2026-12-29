@@ -207,3 +207,131 @@ looking 2 % in favour of the old one that was not there. Compare more than
 two builds, one of them a harmless change, before believing 2 %. And check
 that the new program was really built: a failed build leaves the old one in
 place, which compares very well with itself.
+
+## 2026-12-29: joints, stage 2 (limits, springs, motors)
+
+`corpora_articulum_regere` sets limits, a spring and a motor of one joint
+(CorporaArticulusRegimen). They act on what the joint leaves free, one
+number: angle, travel, length, or for the ball its twist; the ball also has
+a cone.
+
+- Records are a second table beside the joints (`CorporaRegimen`). It enters
+  the hash only once a regimen was ever set, so worlds with plain joints
+  keep their hash. It is always part of a saved state when joints are
+  prepared: such saves are longer than in stage 1.
+- Angles use the kit's own arc tangent of the relative rotation, and a
+  count of whole turns. A sine/cosine test would be exact but cannot tell
+  190 degrees from -170. The count assumes less than half a turn per
+  substep (over 700 rad/s) and starts when the first regimen is set.
+- A push row carries the REACTION of the locked directions with it
+  (`Ordo.reactio`, found by a unit push on resting copies of the bodies).
+  Two reasons. The spring needs the real inertia: a door hinged at its edge
+  has four times that about its own middle. And with that larger mass but
+  without the reaction the solver over-corrects: at 10:1 a stiff spring
+  threw the bodies apart.
+- Locked directions first, pushes after them. In the other order a body that
+  came back from outside its limit kept 0.5 rad/s and drifted away.
+- Return from outside a limit is a correction without speed (4 rad/s for
+  angles, `velocitas_expellendi` for lengths), so to the sleep rule it looks
+  like rest. The joint keeps its bodies awake while it makes progress. The
+  same for slow motors and slow springs.
+- At a limit the motor aims at the limit, not past it, and outside it does
+  not resist the return. Otherwise motor and limit press against each other
+  and the motor reports its greatest force.
+- A limit still ahead is met with exactly the speed that reaches it in this
+  substep, so there is no bounce and no overshoot at 45 rad/s. In the cone
+  hard sideways knocks pass it by 0.011 rad for a moment (the direction
+  turns within a substep).
+- Springs are implicit: stable for 0.001 to 1000 Hz and damping 0 to 100,
+  weights 1:10 either way. Measured with
+  damping 0: the frequency is right within 0.2 % up to 5 Hz, 3 % low at 10,
+  7 % at 20, 25 % at 40. The step adds damping of its own, a ratio of about
+  0.012 times the frequency: at 1 Hz a swing keeps 93 % of the one before,
+  at 5 Hz 68 %.
+
+Known, not done: ball joints have no motor, so a hanging lantern still
+swings on; twist is undefined when the ball is turned over by nearly 180
+degrees, there its limit does nothing.
+
+Test lesson: the first pinned hash held with gcc and MSVC and failed with
+clang. The scene called `sors_f32` twice inside one argument list, and C
+leaves the order of arguments to the compiler. Draw random numbers one per
+statement in anything that is hashed.
+
+35 planted faults, all caught by probatio_corpora_regimen. Four escaped at
+first: two were code that did nothing (removed: a stiffness cap and an
+initial angle), two got scenes (impulses of a removed spring, clearing a
+world).
+
+Cost on the mini, stage 1 kit against this one: 500 awake bodies without
+joints 1.999 and 1.996 ms per step (median); the plain joints of
+`-scaena articuli`, a million steps, 1.48 and 1.49 s. Nothing measurable.
+
+## 2026-12-29: motor and stiff spring together, numbers without end
+
+Found by the engine thread: a slider with a 1000 Hz spring and a motor of
+1e9 N filled the world with non-finite numbers. A sweep showed it is wider:
+light bodies diverged from 1e3 N, hinges too, and with steps of 1/1000 s
+half of all runs at 1000 Hz.
+
+Cause: the impulse of the spring is kept as one number along the direction
+of the joint and given again in the next substep. If the body turns within
+a substep, direction and reaction no longer fit, the hard rows take the
+rest over only softly, and the leftover grows with the impulse itself. A
+motor that holds against the spring keeps both impulses large. Nothing
+bounded that loop.
+
+Fix: in one substep a spring, a motor or (16 times as much) a limit gives
+at most the impulse that turns the pair from the greatest speed one way to
+the greatest speed the other way. Speeds are cut to that maximum anyway, so
+an impulse beyond it had no meaning. For worlds with a greatest speed above
+1000 m/s the ceiling stays at 1000. No existing hash changes.
+
+Measured, random settings over everything `corpora_creare` and
+`corpora_articulum_regere` accept (steps 1e-4 to 1 s, 1 to 16 substeps,
+density 1e-3 to 1e5, motor to 1e9): 100,085 runs of 240 steps, all finite.
+Without the ceiling on the motor alone, 6 of them diverge. A fixed grid of
+34,560 runs with 64 substeps too and motors up to 1e12 is finite as well;
+the public limit 1e9 therefore has a margin of 1000.
+
+Finite is not the same as pretty: 1000 Hz with a step that turns the body
+by half a radian per substep still shakes. For such springs take more
+substeps.
+
+## 2026-12-29: springs on long arms shook without end
+
+A 0.5 m box one metre from its hinge, spring at 10 Hz: 170 rad/s for ever.
+39 of 180 ordinary settings failed, and our tests only asked for finite
+numbers.
+
+The first guess was a wrong effective mass (the box's own inertia instead
+of the inertia about the pivot). It was not that: `Ordo.moles` has always
+been the response that is left after the hard equations are satisfied again.
+
+The cause: a spring impulse comes with a reaction at the pivot, and that
+reaction was added to the joint's own stored impulse. The hard equations
+are soft, they give back a part of the stored impulse every substep (about
+0.10 at 60 Hz and 240 substeps per second). So a tenth of the reaction was
+taken away again, which turns the box about its own centre: m b^2 / I = 24
+times easier than about the pivot. 0.10 x 24 = 2.5 times the spring itself,
+one substep late. That diverges.
+
+Now the reaction stays with its row: `_impulsus_regiminis` gives row and
+reaction together, `u->impulsus` holds only what the hard equations found.
+
+Measured, hinge, slider, distance joint, two free bodies, arms 0 to 5 m,
+three shapes, 0.5 to 60 Hz: 632 of 4158 settings shook before, none after.
+Against the ideal spring with the same substeps: 2 % of the way at most.
+The implicit step itself adds damping (asked 0.3: 0.31 at 0.5 Hz, 0.41 at
+10 Hz, 0.56 at 30 Hz) and lowers the frequency (10 -> 9.5, 30 -> 25).
+
+Two free bodies on long arms do not follow the ideal spring when they bend
+far, because their inertia changes with the angle (0.01 rad: 4 %).
+
+Chains with a spring in every hinge: good up to 15 Hz at 240 substeps,
+4 of 108 cases drift at 20, 21 of 108 at 30, 71 of 108 at 60. The bound of
+2026-12-29 never acts up to 20 Hz. It is still needed: without the motor
+and limit part 2 of 33335 random extremes are not finite.
+
+Lesson: "finite" is not a test of a spring. Settling, energy and the
+distance from the ideal are.

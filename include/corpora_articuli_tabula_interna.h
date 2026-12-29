@@ -45,6 +45,21 @@ nomen structura {
                       f32 momentum_gradus;
 } CorporaArticulus;
 
+/* fines, elastrum, impulsor articuli eiusdem indicis. Tabula propria
+ * est: articuli sine regimine idem digestum habent ac ante eam */
+nomen structura {
+    CorporaArticulusRegimen mores;
+                        i32 activum;       /* 0: cetera nulla */
+                        f32 angulus;       /* [-pi, pi]; vertentium */
+                        s32 gyri;          /* et praeterea integri */
+                        f32 elastrum;      /* impulsus subgradus */
+                        f32 impulsor;
+                        f32 imus;
+                        f32 summus;
+                        f32 conus;
+                        f32 vis_gradus;    /* impulsoris */
+} CorporaRegimen;
+
 nomen structura {
     i32 signum;
     i32 octeti;
@@ -65,6 +80,10 @@ nomen structura {
         CorporaArticulus* articuli;
                      s32* primi;       /* corporum: nexus */
           CorporaRuptura* rupturae;
+          CorporaRegimen* regimina;         /* tabula altera; ante eam
+                                               caput octetorum VIII */
+                     i32* adhibita;         /* regimen umquam datum */
+          memoriae_index  octeti_regiminum; /* ab adhibita */
           memoriae_index  octeti;      /* frusti a capite */
 } CorporaArticuli;
 
@@ -108,5 +127,21 @@ corpora_tabula_seiungit (
 b32
 corpora_tabula_sana (
     constans CorporaArticuli* tabula);
+
+/* torsio basis b circa axem z basis a, [-pi, pi]; @conus: angulus
+ * inter axes (NIHIL licet) */
+f32
+corpora_articuli_torsio (
+    StereometriaQuaternio  basis_a,
+    StereometriaQuaternio  basis_b,
+                      f32* conus);
+
+/* gyri integri novi: angulus novus a priore minus quam semigyrum abest
+ * */
+s32
+corpora_articuli_gyri (
+    f32 prior,
+    f32 novus,
+    s32 gyri);
 
 #endif /* CORPORA_ARTICULI_TABULA_INTERNA_H */
