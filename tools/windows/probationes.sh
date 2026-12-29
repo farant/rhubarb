@@ -22,7 +22,7 @@
 #        directorium fontium). Fons qui non compilat obiectum non dat -
 #        probationes quae eum poscunt NON_AEDIFICATA nominantur, ceterae
 #        pergunt.
-#   IV.  probatio quaeque: compilatur, nectitur, currit (terminus CCC s)
+#   IV.  probatio quaeque: compilatur, nectitur, currit (terminus MDCCC s)
 #
 # Fructus in build/porta_windows/probationes/:
 #   summa.txt          linea per probationem:
@@ -157,6 +157,7 @@ while read -r dir; do
         } > "$EX/rsp/fontes_${planum}_$genus.rsp"
         cl "@$EX/rsp/fontes_${planum}_$genus.rsp" \
             > "$EX/fontes/${planum}_$genus.txt" 2>&1
+        [ "$NUMERUS" -le 20 ] || echo "fontes: $dir"
     done
 done < "$EX/directoria.txt"
 FONTES_OMNES="$(grep -c . "$EX/fontes.tsv")"
@@ -164,19 +165,12 @@ FONTES_BONI="$(find "$EX/obi" -name '*.obj' | wc -l)"
 echo "fontes clausurarum: $FONTES_BONI/$FONTES_OMNES compilati"
 
 # ---- IV. probatio quaeque ---------------------------------------------
-# Progressus: linea per XXV probationes finitas (cursus plenus aliter
-# dimidiam horam silet). In effusionem solam scribitur, numquam in
-# summam.
+# linea per probationem finitam: silentium longum tunc aliquid significat
+# (sine verbo VIRIDIS aut FRACTA: lineae summae solae numerantur)
 probatio_nuntiata () {
-    local acta gradus
     probatio_una "$1"
-    acta=("$EX"/acta/*.res)
-    gradus=$((${#acta[@]} / 25))
-    # mkdir atomicum: linea quaeque semel, etiam si duae simul finiunt
-    if [ "$gradus" -gt 0 ] && [ ! -d "$EX/progressus/$gradus" ] \
-        && mkdir "$EX/progressus/$gradus" 2> /dev/null; then
-        printf 'progressus: %d ex %d, %(%H:%M)T\n' "${#acta[@]}" "$NUMERUS" -1
-    fi
+    [ "$NUMERUS" -le 20 ] \
+        || echo "[$(ls "$EX/acta" | grep -c '\.res$')/$NUMERUS] $(basename "$1" .c)"
 }
 probatio_una () {
     local f t partes desunt o obi dir titulus
@@ -231,7 +225,6 @@ probatio_una () {
 }
 export -f probatio_una probatio_nuntiata
 export VEXILLA_PROBATIONIS NUMERUS
-mkdir -p "$EX/progressus"
 xargs -P "$OPERARII" -I{} bash -c 'probatio_nuntiata {}' < "$EX/electae.txt"
 
 cat "$EX"/acta/*.res | sort > "$EX/summa.txt"

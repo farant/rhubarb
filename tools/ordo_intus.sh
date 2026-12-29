@@ -29,9 +29,18 @@ if [ "$pondus" = levis ] && [ -z "${PROBATIONES_FILA:-}" ]; then
 fi
 mandatum=()
 corpus=0
+locus=.
+prius=
 while IFS= read -r -d '' verbum; do
     if [ "$corpus" = 1 ]; then mandatum+=("$verbum")
-    elif [ "$verbum" = "--" ]; then corpus=1; fi
+    elif [ "$verbum" = "--" ]; then corpus=1
+    elif [ "$prius" = "-locus" ]; then locus="$verbum"; prius=
+    else prius="$verbum"; fi
 done < "$plagula"
-unset plagula pondus nuclei verbum corpus
+# quid nunc probetur (iuxta plagulam argumentorum); numquam obstat
+if source "${BASH_SOURCE[0]%/*}/ordo_commissum.sh" 2>/dev/null; then
+    echo "coeptum=$(commissum_notare "$locus")" > "${plagula%/*}/coeptum" 2>/dev/null
+    unset -f commissum_notare
+fi
+unset plagula pondus nuclei verbum corpus locus prius
 exec "${mandatum[@]}"

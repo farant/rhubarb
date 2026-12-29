@@ -1434,7 +1434,9 @@ statuae, graphis) built here unchanged.
 
 A full run of `tools/windows/probationes.sh` printed nothing between the
 compile step and the summary, so a healthy run of an hour was twice taken
-for a hang. It now prints `progressus: N ex M` once per 25 finished tests.
+for a hang. It now prints `[N/M] name` for each finished test (the queue
+thread's version; it also feeds the queue's warning after 30 silent
+minutes). Runs of up to 20 tests stay quiet.
 
 It was also slow for a reason that looked like a hang: for each test it
 started `dirname`, `sed` and `basename` once per object file. For
