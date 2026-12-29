@@ -91,6 +91,22 @@ _directionem_repetere (
         && a->tenta_gradus % REPETITIO_GRADUS == ZEPHYRUM);
 }
 
+vacuum
+harena_arbor_ictus_delere (
+    Ligamina* l)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < (i32)HARENA_ACTIONES; k++)
+    {
+        si (   k != HARENA_ACTIO_PAUSA && k != HARENA_ACTIO_ARBOR
+            && k != HARENA_ACTIO_EXI)
+        {
+            (vacuum)ligamina_ictum(l, k);
+        }
+    }
+}
+
 b32
 harena_arborem_curare (
     HarenaArbor* a,
@@ -103,9 +119,10 @@ harena_arborem_curare (
     } CLAVES[] = {
         { HARENA_ACTIO_SALTUS, ARTES_ACTIO_ELIGERE },
         { HARENA_ACTIO_ICTUS, ARTES_ACTIO_ELIGERE },
-        { HARENA_ACTIO_PERSONA, ARTES_ACTIO_ALTERA },
+        { HARENA_ACTIO_ALTERA, ARTES_ACTIO_ALTERA },
         { HARENA_ACTIO_ORDINARIUS, ARTES_ACTIO_ALTERA },
-        { HARENA_ACTIO_FUGA, ARTES_ACTIO_PAGINA }
+        { HARENA_ACTIO_PAGINA, ARTES_ACTIO_PAGINA },
+        { HARENA_ACTIO_PAGINA_PRIOR, ARTES_ACTIO_PAGINA_PRIOR }
     };
     ArtesActio actio;
            b32 mutatae = FALSUM;
@@ -124,7 +141,22 @@ harena_arborem_curare (
                 CLAVES[k].actio) || mutatae;
         }
     }
-    (vacuum)ligamina_ictum(l, HARENA_ACTIO_IACTUS);
+    per (k = ZEPHYRUM; k < (i32)ARTES_PAGINAE; k++)
+    {
+        si (ligamina_ictum(l, (i32)HARENA_ACTIO_PERSONA_I + k))
+        {
+            (vacuum)artes_tabella_agere(&a->tabella, artes,
+                (ArtesActio)((i32)ARTES_ACTIO_PAGINA_I + k));
+        }
+    }
+    si (ligamina_ictum(l, HARENA_ACTIO_FUGA))
+    {
+        a->claudit = VERUM;
+    }
+    si (a->claudit && !ligamina_tenta(l, HARENA_ACTIO_FUGA))
+    {
+        a->patet = FALSUM;
+    }
     /* singulae leguntur: ictus nullus restare debet */
     si (ligamina_ictum(l, HARENA_ACTIO_PAUSA))
     {
@@ -138,6 +170,7 @@ harena_arborem_curare (
     {
         a->patet = FALSUM;
     }
+    harena_arbor_ictus_delere(l);
     redde mutatae;
 }
 

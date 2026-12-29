@@ -251,6 +251,18 @@ artes_tabella_agere (
         t->pagina = (ArtesPagina)(((i32)t->pagina + I) % ARTES_PAGINAE);
         redde FALSUM;
     }
+    si (actio == ARTES_ACTIO_PAGINA_PRIOR)
+    {
+        t->pagina = (ArtesPagina)(((i32)t->pagina + ARTES_PAGINAE - I)
+            % ARTES_PAGINAE);
+        redde FALSUM;
+    }
+    si (actio >= ARTES_ACTIO_PAGINA_I)
+    {
+        t->pagina = (ArtesPagina)(((i32)actio
+            - (i32)ARTES_ACTIO_PAGINA_I) % ARTES_PAGINAE);
+        redde FALSUM;
+    }
     si (t->pagina == ARTES_PAGINA_ARBOR)
     {
         redde _in_arbore(t, artes, actio);
@@ -563,14 +575,16 @@ artes_tabella_pingere (
     p.piscina  = piscina;
     sprintf(textus, "Player %u", t->lusor + I);
     _textum(&p, X, VI, CLARUS, textus);
+    _textum(&p, x - III * LITTERA, VI, PALLIDUS, "LB");
     per (k = ZEPHYRUM; k < ARTES_PAGINAE; k++)
     {
         _textum(&p, x, VI, k == (i32)t->pagina ? AURUM : PALLIDUS,
             TITULI[k]);
         x += ((i32)strlen(TITULI[k]) + II) * LITTERA;
     }
-    _textum(&p, LATITUDO - X - X * LITTERA, VI, PALLIDUS,
-        "K, B: next");
+    _textum(&p, x - LITTERA, VI, PALLIDUS, "RB");
+    _textum(&p, LATITUDO - X - VIII * LITTERA, VI, PALLIDUS,
+        "B: close");
     commutatio (t->pagina)
     {
         casus ARTES_PAGINA_ARBOR:

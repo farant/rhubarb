@@ -30,6 +30,7 @@ nomen structura {
              b32 patet;
              i32 tenta_gradus;     /* directio eadem tenta */
       ArtesActio tenta_actio;
+             b32 claudit;          /* fuga pressa: soluta claudet */
 } HarenaArbor;
 
 vacuum
@@ -37,14 +38,21 @@ harena_arborem_aperire (
     HarenaArbor* a,
             i32  lusor);
 
-/* claves lusoris qui eam aperuit; pausa, tabella aut ipsa clavis eam
- * claudit. Ictus hic pressi in ludo non valent. VERUM: @artes mutatae
- * sunt */
+/* claves lusoris qui eam aperuit; pausa, tabella, ipsa clavis aut fuga
+ * (B, K) eam claudit. Fuga cum solvitur claudit: aliter bulla adhuc
+ * tenta statim in ludo fugeret. Umeri aut I .. III paginam mutant.
+ * Ictus hic pressi in ludo non valent. VERUM: @artes mutatae sunt */
 b32
 harena_arborem_curare (
     HarenaArbor* a,
        Ligamina* l,
           Artes* artes);
+
+/* ictus omnes @l delere praeter pausam, clavem arboris et exitum: quod
+ * dum tabella patet pressum est in ludo non valet */
+vacuum
+harena_arbor_ictus_delere (
+    Ligamina* l);
 
 /* totam tabulam @s tegit */
 vacuum
