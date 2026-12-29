@@ -118,6 +118,10 @@
     <familia titulus="merces" utitur="pugna"
              descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
              moduli="peculium praeda asseclae"/>
+    <familia titulus="iactus" moduli="iactus"
+             descriptio="quid iactus faciat et quomodo modi eum mutent: numeri et regulae solae"/>
+    <familia titulus="missilia" utitur="pugna iactus" moduli="missilia"
+             descriptio="res iactae in pugna: volant, feriunt, resiliunt, turres gignunt; sine pictura"/>
     <familia titulus="pedisequi" moduli="pedisequi"
              descriptio="bestiolae ducem laxe sequuntur; terram vocans curat"/>
     <familia titulus="nidi" moduli="nidi"
@@ -180,6 +184,7 @@
                      harena_carrus_pictura harena_conclave harena_descensus
                      harena_descensus_pictura harena_fenestra
                      harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura
+                     harena_iactus harena_iactus_pictura
                      harena_lateris_formae
                      harena_merces harena_merces_pictura harena_merces_scriptura harena_mores
                      harena_personae harena_pictura harena_saltus harena_saltus_campus

@@ -308,6 +308,23 @@ game that uses `pugna` can have it.
 | `praeda` | Beaten creatures scatter coins, which fly to a player who comes near. | after `pugna_gradi`: `praeda_gradi(&praeda, &mores, &pugna, PUGNA_DT)` |
 | `asseclae` | Pets that follow the players and attack awake enemies. | `asseclae_gradi(&a, &mores, numerus, &pugna, &pugna_mores, PUGNA_DT)` |
 
+### `iactus`
+
+A thrown attack that can be changed by modifiers. `iactus` is only numbers
+and rules: an attack is a row of numbers (how many, how far, how often it
+bounces), and a modifier is a row in a table that changes some of them, so a
+new modifier needs no new code. `missilia` makes the thrown things fly.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `iactus` | What one throw does, and what Split, Bounce, Big and Sprout change. Every combination works, in any order. | `iactus_componere(&base, IACTUS_VEXILLUM(IACTUS_FINDE), &throw)` |
+
+### `missilia`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `missilia` | Thrown things in a fight: flight, hits, bounces between enemies and off walls, little turrets, and where a throw would land. | `missilia_iacere(&m, &throw, player, x, y, z, ground, dx, dz)`, then `missilia_gradi` after `pugna_gradi` |
+
 ### `nidi`
 
 | Module | What it is for | Start with |
@@ -568,6 +585,8 @@ third floor. A second player can join there too.
 | `harena_merces` | Joins `merces` to the dungeon: buying, what is kept after a fall, the golem's reward, all numbers as settings. | `harena_merces_ante` before and `harena_merces_post` after `harena_hypogeum_gradi` |
 | `harena_merces_pictura` | Draws the camp, the merchant, wares, acorns and pets, all built from code. | `harena_merces_locare(mp, &merces, &h, index, mundi)` |
 | `harena_merces_scriptura` | Writes the acorn count, dash charges, prices and messages. | `harena_merces_scribere(&merces, &mores, &pugna, tabula, piscina, VERUM)` |
+| `harena_iactus` | Joins the thrown acorn to the dungeon: throws in hand that come back one by one, the nearest enemy when nobody aims, barrels, the switches as settings. | put `d->iactus.voluntates[k]` before `harena_descensus_gradi` |
+| `harena_iactus_pictura` | Draws acorns, turrets, the aimed path with its landing circle, and the throws left above the head. | `harena_iactus_locare(ip, &iactus, index, mundi)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
 | `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |
 | `harena_acta` | Records and replays the player's input. | `harena_acta_addere(&acta, voluntates)` |

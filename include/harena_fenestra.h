@@ -21,6 +21,7 @@ nomen enumeratio {
     HARENA_ACTIO_ICTUS,
     HARENA_ACTIO_SALTUS,
     HARENA_ACTIO_FUGA,
+    HARENA_ACTIO_IACTUS,
     HARENA_ACTIO_PAUSA,
     HARENA_ACTIO_ITERUM,
     HARENA_ACTIO_PERSONA,        /* alia persona */
@@ -44,6 +45,11 @@ nomen structura {
             b32 abest;           /* moderamen eius modo seiunctum */
             b32 focus_amissus;   /* ab ultima lectione */
             b32 initus;          /* FALSUM: claves negleguntur */
+            f32 mus_dextrorsum;  /* -1 .. 1 a medio fenestrae */
+            f32 mus_sursum;
+            b32 mus_tentus;      /* bulla sinistra */
+            b32 mus_ictus;       /* pressa ab ultima lectione */
+            b32 mus_motus;       /* item: motus aut pressus */
 } HarenaFenestra;
 
 /* ut saltator_fenestra_aperire */
@@ -66,6 +72,14 @@ harena_fenestra_curare (
 vacuum
 harena_fenestra_socium_dimittere (
     HarenaFenestra* f);
+
+/* baculus dexter, ut supra; claves nihil dant */
+vacuum
+harena_fenestra_intentum (
+    constans HarenaFenestra* f,
+                        i32  lusor,
+                        f32* dextrorsum,
+                        f32* sursum);
 
 /* in SCHIRMO: @dextrorsum et @sursum, -1 .. 1. @lusor: 0 aut I */
 vacuum

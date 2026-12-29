@@ -144,6 +144,20 @@ harena_directio_mundi (
      f32* x,
      f32* z);
 
+/* punctum schirmi (@dextrorsum, @sursum: -1 .. 1 a medio) ad planum
+ * altitudinis @y in mundo, oculo obliquo ut ultimo picto. FALSUM
+ * (nihil scriptum): oculus a latere, aut planum non videtur */
+b32
+harena_picturae_punctum (
+    constans HarenaPictura* pictura,
+      constans HarenaMores* mores,
+                       f32  dextrorsum,
+                       f32  sursum,
+                       f32  aspectus,
+                       f32  y,
+                       f32* x,
+                       f32* z);
+
 /* scaenam totam pingere, inter pictrix_quadrum_incipere et
  * praesentare. @prior: status gradus prioris; @pars 0 .. 1 inter
  * eos. @personae_index: index personae cuiusque athletae */

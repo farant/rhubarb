@@ -892,13 +892,13 @@ _metam_oculi (
     si (altum > ALTITUDO_SPECTATA)
     {
         StereometriaVector a = statua_oculi_axis(OCULI_GYRUS, 0.0f);
-                      f64  gradus = (f64)mores->oculi_inclinatio
-                          * 3.14159265358979 / 180.0;
+                       f64 gradus = (f64)mores->oculi_inclinatio
+                           * 3.14159265358979 / 180.0;
                       f32 iter = (altum - ALTITUDO_SPECTATA)
                           * (f32)(cos(gradus) / sin(gradus));
 
-        medium_x  += a.x * iter;
-        medium_z  += a.z * iter;
+        medium_x += a.x * iter;
+        medium_z += a.z * iter;
     }
     *x = medium_x * mores->oculi_sequela;
     *z = medium_z * mores->oculi_sequela;
@@ -1865,6 +1865,52 @@ _oculum_lateralem (
     /* frontes ad spectantem lucere debent */
     oculus->lux              = _v(-0.35f, 1.0f, 0.75f);
     lux->umbrarum_distantia  = l->distantia * 2.0f;
+}
+
+b32
+harena_picturae_punctum (
+    constans HarenaPictura* pictura,
+      constans HarenaMores* mores,
+                       f32  dextrorsum,
+                       f32  sursum,
+                       f32  aspectus,
+                       f32  y,
+                       f32* x,
+                       f32* z)
+{
+    StereometriaVector axis = statua_oculi_axis(OCULI_GYRUS,
+        mores->oculi_inclinatio);
+    StereometriaVector dextra;
+    StereometriaVector radius;
+                   f32 tangens = (f32)tan((f64)(mores->oculi_campus
+                       * 0.5f * PI / 180.0f));
+                   f32 distantia = mores->oculi_altitudo * 0.5f
+                       / tangens;
+                   f32 longitudo;
+                   f32 u;
+                   f32 w = sursum * tangens;
+
+    si (pictura->a_latere)
+    {
+        redde FALSUM;
+    }
+    u = dextrorsum * tangens * aspectus;
+    harena_directio_mundi(1.0f, 0.0f, &dextra.x, &dextra.z);
+    dextra.y = 0.0f;
+    /* sursum = dextra x axis */
+    radius.x = axis.x + dextra.x * u - dextra.z * axis.y * w;
+    radius.y = axis.y + (dextra.z * axis.x - dextra.x * axis.z) * w;
+    radius.z = axis.z + dextra.z * u + dextra.x * axis.y * w;
+    si (radius.y > -0.05f)
+    {
+        redde FALSUM;
+    }
+    longitudo  = (y - (0.6f - axis.y * distantia)) / radius.y;
+    *x         = pictura->oculus_x - axis.x * distantia + radius.x
+        * longitudo;
+    *z         = pictura->oculus_z - axis.z * distantia + radius.z
+        * longitudo;
+    redde VERUM;
 }
 
 b32
