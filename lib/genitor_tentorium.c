@@ -691,7 +691,7 @@ _panniculos_assuere (
         StereometriaVector normalis;
                        s32 i;
 
-        latum           *= 0.8f + 0.4f * sors_f32(&sors);
+        latum        *= 0.8f + 0.4f * sors_f32(&sors);
         p[ZEPHYRUM]  = _punctum(o, genus, signum, u, v);
         p[I]         = _punctum(o, genus, signum, u + latum, v
             + 0.03f * sors_f32(&sors));
