@@ -296,10 +296,10 @@ interior StereometriaVector
 _medium_cristae (
     constans StatuaLocatae* l)
 {
-                   i32  numerus;
-                   i32  k;
+                      i32  numerus;
+                      i32  k;
     constans StatuaLocata* s = statua_locatae_omnes(l, &numerus);
-     StereometriaVector m = stereometria_vector(0.0f, 0.0f, 0.0f);
+       StereometriaVector  m = stereometria_vector(0.0f, 0.0f, 0.0f);
 
     per (k = ZEPHYRUM; k < numerus; k++)
     {
@@ -314,13 +314,13 @@ interior vacuum
 _sectio_pictura (
     CredoContextus* c)
 {
-         Theatrum* t = _theatrum(c);
-      UndaPictura* p = unda_pictura_creare(c->piscina);
-    StatuaLocatae* l = statua_locatae_creare(c->piscina, C);
-              i32  k;
-              i32  in_via;
-              i32  exstant[IV];
-    StereometriaVector medium;
+              Theatrum* t = _theatrum(c);
+           UndaPictura* p = unda_pictura_creare(c->piscina);
+         StatuaLocatae* l = statua_locatae_creare(c->piscina, C);
+                   i32  k;
+                   i32  in_via;
+                   i32  exstant[IV];
+    StereometriaVector  medium;
 
     CREDO_GRADUS("glebae vehentem sequuntur, post finem crista manet");
     CREDO_NON_NIHIL(p);

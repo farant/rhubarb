@@ -612,9 +612,9 @@ _apertura (
     d      = t > longa ? t - longa : 0.0f;
     t      = t < 0.0f || !(longa > 0.001f) ? 0.0f
         : (t > longa ? longa : t) / longa;
-    o      = stereometria_addere(o, stereometria_scalare(v, t));
-    d      += (f32)sqrt((f64)(o.x * o.x + o.y * o.y + o.z * o.z));
-    d      = (d - CRISTAE_CLAUSA) / (CRISTAE_APERTA - CRISTAE_CLAUSA);
+    o = stereometria_addere(o, stereometria_scalare(v, t));
+    d += (f32)sqrt((f64)(o.x * o.x + o.y * o.y + o.z * o.z));
+    d = (d - CRISTAE_CLAUSA) / (CRISTAE_APERTA - CRISTAE_CLAUSA);
     redde d < 0.0f ? 0.0f : d > 1.0f ? 1.0f : d;
 }
 
