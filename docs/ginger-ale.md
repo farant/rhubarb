@@ -524,6 +524,20 @@ Models made by code from a few parameters, a seed and a season.
 |---|---|---|
 | `polyhedrum` | The faces of a convex shape given by planes. | `polyhedrum_facies(plana, n, ambitus, facies)` |
 
+### `vehiculum`
+
+Karts and the tracks they drive on, for any game. The module knows no dungeon,
+no race and no picture: ground and walls come from two functions of the caller,
+and a road made with `curriculum` supplies both. A kart stands on four springs,
+drifts, saves up a boost while it drifts, jumps and does tricks. All of it is
+strict arithmetic, so the same inputs give the same race on every system.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `vehiculum` | One kart: springs, steering, drift, boost, walls, spinning out, karts bumping into each other. | `vehiculum_gradi(&v, &mores, &campus, &voluntas, dt)` |
+| `vehiculum_constitutio` | Its settings (`vehiculum.*`) for the settings panel. | `vehiculum_constitutio_instituere(tabula, &mores, &causa)` |
+| `curriculum` | A closed road from a few points: height, banking, walls or open edges, jumps, boost pads, and a driver that follows it. | `curriculum_struere(&via, puncta, numerus, piscina)`, `curriculum_campus(&via)` |
+
 ### `corpora`
 
 Rigid bodies that fall, collide, slide, roll, bounce and sleep. The same
@@ -741,7 +755,10 @@ player can join by pressing Start on another gamepad. Some of the floors are
 played from the side, like `saltator`: the setting `harena.saltus.per` says
 one in how many, and the option `-saltus` starts on one. Some of these are
 minecart rides, where the cart rolls by itself and you jump: the setting
-`harena.carrus.per` says one in how many, and `-carrus` starts on one. On floor 4, and
+`harena.carrus.per` says one in how many, and `-carrus` starts on one. Every
+second one that is left is a kart race of three laps against five of the other
+characters (`harena.circus.per`; floors 8, 20 and 32, `-circus`): A drives, X
+brakes, B or a trigger hops and drifts, and a long drift gives a boost. On floor 4, and
 then every few floors (`harena.vorago.per`), you are a hole instead: you
 swallow the things on a table, then the whole room, then a hall with a
 stone golem and the rubble over the stairs; `-vorago` starts there. On floor 7, and then every few floors
@@ -774,6 +791,9 @@ down, so `-solum 7` is the battlefield.
 | `harena_carrus` | The rules of a minecart floor: hearts, lanterns to come back to, acorns, two carts. | `harena_carrus_incipere(&carrus, &pugna, &mores, semen, profunditas, piscina)` |
 | `harena_carrus_campus` | Makes the track from a seed and a depth, moves a cart on it, and proves that it can be finished. | `harena_carrus_campum_generare(semen, profunditas, 0, &campus)` |
 | `harena_carrus_pictura` | Draws it: rails on trestles, carts, rocks, stalactites, acorns. | `harena_carrus_picturam_incipere(p, pictrix, &carrus)` |
+| `harena_circus` | The rules of a race floor: start, three laps, places, five rivals, acorns, slimes on the road, coming back after a fall. Nobody can lose. | `harena_circus_incipere(&circus, &pugna, &mores, &vehiculi, semen, profunditas, piscina)` |
+| `harena_circus_campus` | Makes the track of a race floor from a seed and a depth, with ramps, boost pads, acorns and slimes. | `harena_circus_campum_generare(&campus, semen, profunditas, piscina)` |
+| `harena_circus_pictura` | Draws it: the road through a glowing cavern, karts with the other characters, sparks, and the camera behind the kart. | `harena_circus_picturam_incipere(p, pictrix, pictura, &circus)` |
 | `harena_vorago` | The rules of a hole floor, phase by phase: table, room, golem hall, rubble, then your own character walks down the stairs. Cannot be lost. | `harena_vorago_incipere(&vorago, &pugna, &mores, semen, profunditas)` |
 | `harena_vorago_scaena` | One set of things with its physics and its hole; what every phase shares. | `harena_scaena_agere(&scaena, &devoratio)` |
 | `harena_vorago_aula` | The golem hall: thrown boulders feed the hole until the golem fits. | `harena_aula_gradi(&aula, &pugna, &mores, NIHIL, x, z, &devoratio)` |

@@ -1,0 +1,16 @@
+<interrogationes unitas="harena_circus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a kart race run on a dungeon floor?
+    <responsum symbolum="harena_circus_gradi" via="lib/harena_circus.c">Start it with harena_circus_incipere and call harena_circus_gradi
+      once per step instead of pugna_gradi. When harena_circus_peractum
+      is true, go on to the next floor.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens when a player falls off the road?
+    <responsum symbolum="harena_circus_gradi" via="lib/harena_circus.c">Nobody loses a heart. The kart comes back on the road a moment
+      later, behind any gap it fell into, with up to three fewer acorns
+      of speed.</responsum>
+  </interrogatio>
+</interrogationes>

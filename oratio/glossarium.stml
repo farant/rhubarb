@@ -2588,4 +2588,16 @@
     <forma textus="nymphaeae" casus="nominativus" numerus="pluralis" genus="femininum"/>
     <forma textus="nymphaeas" casus="accusativus" numerus="pluralis" genus="femininum"/>
   </vocabulum>
+  <vocabulum lemma="modiolus" lingua="latina" classis="substantivum" nota="media rotae pars (Vitr.); harena_circus_pictura.c 2026-12-29">
+    <forma textus="modiolus" casus="nominativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="elater" lingua="latina" classis="substantivum" nota="spira resiliens sub vehiculo (Latine nova, ex Graeco); vehiculum.c 2026-12-29">
+    <forma textus="elateres" casus="nominativus" numerus="pluralis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="contorsio" lingua="latina" classis="substantivum" nota="actio contorquendi: vehiculum ictu se vertit; harena_circus.c 2026-12-29">
+    <forma textus="contorsio" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="rediit" lingua="latina" classis="substantivum" nota="perfectum verbi redire: vehiculum in viam repositum; harena_circus.h 2026-12-29">
+    <forma textus="rediit"/>
+  </vocabulum>
 </glossarium>

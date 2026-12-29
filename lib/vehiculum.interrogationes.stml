@@ -1,0 +1,19 @@
+<interrogationes unitas="vehiculum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I drive a kart in my own game?
+    <responsum symbolum="vehiculum_gradi" via="lib/vehiculum.c">Fill VehiculiMores with vehiculi_mores_ordinarii, place the
+      kart with vehiculum_ponere, then call vehiculum_gradi once per step
+      with a VehiculiCampus (your ground and wall functions) and a
+      VehiculiVoluntas (stick, gas, brake, drift). It returns the events
+      of the step for sound and sparks.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the kart not use the rigid bodies of corpora?
+    <responsum symbolum="vehiculum_gradi" via="lib/vehiculum.c">A kart that feels good is not a free body: grip, drift and boost
+      are set directly and only height, pitch and roll come from the
+      springs. That makes it cheap, easy to tune and the same on every
+      system.</responsum>
+  </interrogatio>
+</interrogationes>
