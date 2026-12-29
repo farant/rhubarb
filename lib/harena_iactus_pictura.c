@@ -8,7 +8,9 @@
 #include <string.h>
 
 #define PI             3.14159265f
-#define ANULI_PARTES   XX
+#define ANULI          V
+#define ANULI_CREBRITAS 40.0f      /* partes per radium */
+#define ANULI_LATUM    0.03f       /* dimidia latitudo cum limbo */
 #define ANULI_ALTUM    0.06f       /* supra solum */
 #define CAPUT          2.05f       /* copia supra pedes */
 #define SEGMENTUM      0.24f
@@ -18,6 +20,11 @@
 #define REPULSUS       0.22f       /* turris iaciens retro nutat */
 #define MAGNA          1.5f        /* area: iam terra tremit */
 
+/* glans simplex 0.9, magna 1.8: hae ipsae */
+hic_manens constans f32 ANULI_RADII[ANULI] = {
+    0.5f, 0.9f, 1.3f, 1.8f, 2.8f
+};
+
 nomen structura {
                 Statua* statua;
     StereometriaMatrix* matrices;
@@ -26,7 +33,7 @@ nomen structura {
 structura HarenaIactusPictura {
     Forma glans;                   /* radius I */
     Forma turris;
-    Forma anulus[PUGNA_ATHLETAE];  /* radius I, color lusoris */
+    Forma anulus[PUGNA_ATHLETAE][ANULI];   /* radii ANULI_RADII */
     Forma gutta[PUGNA_ATHLETAE];   /* viae punctum */
     Forma anulus_vanus;            /* in hiatum cadet */
     Forma plenum;                  /* segmentum */
@@ -159,31 +166,67 @@ _turrim_struere (
     redde _finire(piscina, s, forma, ZEPHYRUM, FALSUM);
 }
 
-/* anulus radii I ex capsis; et crux parva in medio */
+/* pars plana anuli, sursum spectans, inter radios et angulos */
+interior vacuum
+_partem_anuli (
+    StatuaStructor* s,
+               s32  materia,
+               f32  interna,
+               f32  externa,
+               f32  ab,
+               f32  ad,
+               f32  y)
+{
+    f32 c = (f32)cos((f64)ab);
+    f32 d = (f32)sin((f64)ab);
+    f32 e = (f32)cos((f64)ad);
+    f32 f = (f32)sin((f64)ad);
+
+    statua_structor_triangulum(s, materia, _v(c * interna, y,
+        d * interna), _v(c * externa, y, d * externa), _v(e * externa,
+        y, f * externa), _v(0.0f, -5.0f, 0.0f), NIHIL);
+    statua_structor_triangulum(s, materia, _v(c * interna, y,
+        d * interna), _v(e * externa, y, f * externa), _v(e * interna,
+        y, f * interna), _v(0.0f, -5.0f, 0.0f), NIHIL);
+}
+
+/* anulus tenuis radii @radius super limbum obscurum (in glacie clara
+ * quoque legitur); punctum in medio. Latitudo in mundo eadem,
+ * quantacumque area: forma ad radium suum struitur */
 interior b32
 _anulum_struere (
     Piscina* piscina,
       Forma* forma,
+        f32  radius,
         f32  r,
         f32  g,
         f32  b)
 {
-    StatuaStructor* s      = statua_structor_creare(piscina);
-               s32  color  = _color(s, r, g, b);
+    StatuaStructor* s       = statua_structor_creare(piscina);
+               s32  color   = _color(s, r, g, b);
+               s32  limbus  = _color(s, 30.0f, 26.0f, 34.0f);
+               i32  partes  = (i32)(radius * ANULI_CREBRITAS);
+               f32  passus  = 2.0f * PI / (f32)partes;
                i32  k;
 
-    per (k = ZEPHYRUM; k < ANULI_PARTES; k++)
+    per (k = ZEPHYRUM; k < partes; k++)
     {
-        f64 u = (f64)k * 2.0 * (f64)PI / (f64)ANULI_PARTES;
+        f32 u = (f32)k * passus;
 
-        statua_structor_capsa(s, color, _v((f32)cos(u), 0.0f,
-            (f32)sin(u)), _v(0.13f, 0.03f, 0.13f));
+        _partem_anuli(s, limbus, radius - ANULI_LATUM, radius
+            + ANULI_LATUM, u, u + passus, 0.0f);
+        _partem_anuli(s, color, radius - ANULI_LATUM * 0.62f, radius
+            + ANULI_LATUM * 0.62f, u, u + passus, 0.012f);
     }
-    statua_structor_capsa(s, color, _v(0.0f, 0.0f, 0.0f), _v(0.34f,
-        0.03f, 0.08f));
-    statua_structor_capsa(s, color, _v(0.0f, 0.0f, 0.0f), _v(0.08f,
-        0.03f, 0.34f));
-    redde _finire(piscina, s, forma, I, VERUM);
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        f32 u = (f32)k * 0.25f * PI;
+
+        _partem_anuli(s, limbus, 0.0f, 0.075f, u, u + 0.25f * PI, 0.0f);
+        _partem_anuli(s, color, 0.0f, 0.045f, u, u + 0.25f * PI,
+            0.012f);
+    }
+    redde _finire(piscina, s, forma, II, VERUM);
 }
 
 interior b32
@@ -213,6 +256,7 @@ harena_iactus_pictura_creare (
     HarenaIactusPictura* p = (HarenaIactusPictura*)piscina_allocare(
         piscina, magnitudo(HarenaIactusPictura));
     i32 k;
+    i32 j;
 
     si (!p)
     {
@@ -221,8 +265,8 @@ harena_iactus_pictura_creare (
     memset(p, ZEPHYRUM, magnitudo(*p));
     si (   !_glandem_struere(piscina, &p->glans)
         || !_turrim_struere(piscina, &p->turris)
-        || !_anulum_struere(piscina, &p->anulus_vanus, 150.0f, 150.0f,
-            160.0f)
+        || !_anulum_struere(piscina, &p->anulus_vanus, 0.36f, 150.0f,
+            150.0f, 160.0f)
         || !_capsam_struere(piscina, &p->plenum, 255.0f, 188.0f, 60.0f)
         || !_capsam_struere(piscina, &p->crescens, 255.0f, 240.0f,
             196.0f)
@@ -235,12 +279,18 @@ harena_iactus_pictura_creare (
     {
         constans f32* c = COLORES[k];
 
-        si (   !_anulum_struere(piscina, &p->anulus[k], c[ZEPHYRUM],
-                c[I], c[II])
-            || !_capsam_struere(piscina, &p->gutta[k], c[ZEPHYRUM],
-                c[I], c[II]))
+        si (!_capsam_struere(piscina, &p->gutta[k], c[ZEPHYRUM], c[I],
+            c[II]))
         {
             redde NIHIL;
+        }
+        per (j = ZEPHYRUM; j < ANULI; j++)
+        {
+            si (!_anulum_struere(piscina, &p->anulus[k][j],
+                ANULI_RADII[j], c[ZEPHYRUM], c[I], c[II]))
+            {
+                redde NIHIL;
+            }
         }
     }
     redde p;
@@ -336,10 +386,18 @@ _vias_locare (
                 StatuaLocatae* index,
                           f32  mundi)
 {
-    f32 pulsus = 1.0f + 0.04f * (f32)sin((f64)(mundi * 7.0f));
+    f32 pulsus  = 1.0f + 0.02f * (f32)sin((f64)(mundi * 7.0f));
+    i32 forma   = ZEPHYRUM;
+    f32 scala;
     i32 k;
     i32 j;
 
+    /* forma proxima non maior, ergo latitudo paene eadem manet */
+    dum (forma + I < ANULI && area >= ANULI_RADII[forma + I] - 0.01f)
+    {
+        forma++;
+    }
+    scala = area * pulsus / ANULI_RADII[forma];
     per (k = ZEPHYRUM; k < l->viarum; k++)
     {
         constans HarenaIactusVia* via = &l->viae[k];
@@ -348,20 +406,19 @@ _vias_locare (
         {
             _locare(index, &p->gutta[lusor], _v(via->puncta[j].x,
                 via->puncta[j].y, via->puncta[j].z), _gyrus(0.0f),
-                _v(0.07f, 0.07f, 0.07f));
+                _v(0.045f, 0.045f, 0.045f));
         }
         si (via->cadit)
         {
-            _locare(index, &p->anulus[lusor], _v(via->meta.x,
+            _locare(index, &p->anulus[lusor][forma], _v(via->meta.x,
                 via->meta.y + ANULI_ALTUM, via->meta.z),
-                _gyrus(mundi * 0.6f), _v(area * pulsus, 1.0f,
-                area * pulsus));
+                _gyrus(mundi * 0.4f), _v(scala, 1.0f, scala));
             perge;
         }
         /* in hiatum: ubi viam reliquit */
         _locare(index, &p->anulus_vanus, _v(via->meta.x,
             l->locus[I][I] + ANULI_ALTUM, via->meta.z), _gyrus(0.0f),
-            _v(0.4f, 1.0f, 0.4f));
+            _v(1.0f, 1.0f, 1.0f));
     }
 }
 
@@ -413,6 +470,16 @@ _copiam_locare (
     }
 }
 
+f32
+harena_iactus_pars (
+    constans HarenaIactus* iactus,
+                      f32  mundi)
+{
+    f32 pars = mundi / PUGNA_DT - (f32)iactus->passus + 1.0f;
+
+    redde pars < 0.0f ? 0.0f : (pars > 1.0f ? 1.0f : pars);
+}
+
 vacuum
 harena_iactus_locare (
     HarenaIactusPictura* p,
@@ -420,14 +487,13 @@ harena_iactus_locare (
           StatuaLocatae* index,
                     f32  mundi)
 {
-    f32 pars = mundi / PUGNA_DT - (f32)iactus->passus + 1.0f;
+    f32 pars = harena_iactus_pars(iactus, mundi);
     i32 k;
 
     si (!iactus->agitur)
     {
         redde;
     }
-    pars = pars < 0.0f ? 0.0f : (pars > 1.0f ? 1.0f : pars);
     _missilia_locare(p, &iactus->missilia, index, pars);
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {

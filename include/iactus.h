@@ -47,6 +47,9 @@ nomen enumeratio {
     IACTUS_IMPULSUS,
     IACTUS_SALTUS,               /* quotiens resiliat */
     IACTUS_GERMEN,               /* supra 0: ubi cadit turris crescit */
+    IACTUS_ONUS_FRIGORIS,        /* elementa: onus cuique tactae; */
+    IACTUS_ONUS_IGNIS,           /* ordo ut in PugnaElementum */
+    IACTUS_ONUS_FULMINIS,
     IACTUS_CAMPI
 } IactusCampus;
 
@@ -59,6 +62,9 @@ nomen enumeratio {
     IACTUS_RESILI,               /* Bounce */
     IACTUS_AUGE,                 /* Big */
     IACTUS_GERMINA,              /* Sprout */
+    IACTUS_FRIGIDA,              /* Frost */
+    IACTUS_IGNEA,                /* Fire */
+    IACTUS_FULGENS,              /* Electric */
     IACTUS_MODI
 } IactusModus;
 

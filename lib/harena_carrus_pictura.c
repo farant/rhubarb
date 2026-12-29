@@ -85,15 +85,16 @@ _tractum_struere (
                      HarenaForma* forma)
 {
     StatuaStructor* s        = statua_structor_creare(p->piscina);
-               s32  ferrum   = statua_structor_materia(s, 150.0f, 164.0f,
+               s32  ferrum   = statua_structor_materia(s, 150.0f,
+                   164.0f,
                    180.0f, FALSUM);
-               s32  ligna[II];
-               s32  tibicen  = statua_structor_materia(s, 104.0f, 72.0f,
+               s32 ligna[II];
+               s32 tibicen  = statua_structor_materia(s, 104.0f, 72.0f,
                    46.0f, FALSUM);
-               f32  l        = t->x_finis - t->x_initii;
-               f32  clivus   = (t->y_finis - t->y_initii) / l;
-               f32  x;
-               i32  k;
+               f32 l       = t->x_finis - t->x_initii;
+               f32 clivus  = (t->y_finis - t->y_initii) / l;
+               f32 x;
+               i32 k;
 
     ligna[ZEPHYRUM]  = statua_structor_materia(s, 150.0f, 104.0f, 62.0f,
         FALSUM);
@@ -172,7 +173,7 @@ _carrum_struere (
     StatuaStructor* s      = statua_structor_creare(p->piscina);
                s32  lignum = statua_structor_materia(s, 162.0f, 104.0f,
                    62.0f, FALSUM);
-               s32  tabula = statua_structor_materia(s, 132.0f, 82.0f,
+               s32 tabula = statua_structor_materia(s, 132.0f, 82.0f,
                    50.0f, FALSUM);
                s32 ferrum = statua_structor_materia(s, 92.0f, 102.0f,
                    120.0f, FALSUM);
@@ -226,7 +227,7 @@ _rotam_struere (
     StatuaStructor* s      = statua_structor_creare(p->piscina);
                s32  ferrum = statua_structor_materia(s, 66.0f, 74.0f,
                    90.0f, FALSUM);
-               s32  radii  = statua_structor_materia(s, 178.0f, 188.0f,
+               s32 radii  = statua_structor_materia(s, 178.0f, 188.0f,
                    202.0f, FALSUM);
                i32 k;
 
@@ -318,7 +319,7 @@ _glandem_struere (
     StatuaStructor* s      = statua_structor_creare(p->piscina);
                s32  corpus = statua_structor_materia(s, 244.0f, 170.0f,
                    66.0f, FALSUM);
-               s32  cupula = statua_structor_materia(s, 132.0f, 84.0f,
+               s32 cupula = statua_structor_materia(s, 132.0f, 84.0f,
                    46.0f, FALSUM);
 
     statua_structor_gleba(s, corpus, _v(0.0f, 0.0f, 0.0f), _v(0.26f,
@@ -476,8 +477,8 @@ harena_carrus_picturam_gradui (
     }
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
-        constans HarenaCarrusCorpus* corpus = &p->c->corpora[k];
-                              Locus* l      = &p->nunc[k];
+        constans HarenaCarrusCorpus* corpus  = &p->c->corpora[k];
+                              Locus* l       = &p->nunc[k];
 
         p->prior[k]  = *l;
         l->x         = corpus->x;
@@ -490,12 +491,12 @@ harena_carrus_picturam_gradui (
         }
         p->abfuit[k] = p->c->abest[k];
     }
-    p->oculus_x_prior  = p->oculus_x;
-    p->oculus_y_prior  = p->oculus_y;
-    p->amplitudo_prior = p->amplitudo;
-    p->amplitudo       = p->c->oculus_amplitudo;
-    p->oculus_x        = p->c->oculus_x;
-    p->oculus_y        = p->c->oculus_y;
+    p->oculus_x_prior   = p->oculus_x;
+    p->oculus_y_prior   = p->oculus_y;
+    p->amplitudo_prior  = p->amplitudo;
+    p->amplitudo        = p->c->oculus_amplitudo;
+    p->oculus_x         = p->c->oculus_x;
+    p->oculus_y         = p->c->oculus_y;
 }
 
 b32
@@ -504,7 +505,7 @@ harena_carrus_picturam_incipere (
            StatuaPictrix* sp,
    constans HarenaCarrus* c)
 {
-               i32  pallium = (i32)(c->profunditas > ZEPHYRUM
+               i32 pallium = (i32)(c->profunditas > ZEPHYRUM
                    ? c->profunditas - I : ZEPHYRUM) % HARENA_PALLIA;
     StatuaStructor* s;
                s32  lucens;
@@ -570,8 +571,9 @@ harena_carrus_oculus (
         - p->oculus_y_prior) * pars;
     p->amplitudo_nunc = p->amplitudo_prior + (p->amplitudo
         - p->amplitudo_prior) * pars;
-    o->x           = p->medium_x;
-    o->y           = p->medium_y;
+    o->x = p->medium_x;
+    o->y = p->medium_y;
+    o->z = 0.0f;
     o->distantia   = mores.oculi_distantia * RECESSUS
         * p->amplitudo_nunc;
     o->inclinatio  = INCLINATIO;
@@ -691,7 +693,7 @@ harena_carrus_locare (
     }
     per (k = ZEPHYRUM; k < c->glandium; k++)
     {
-        si (!p->c->captae[k] && _videtur(p, c->glandes[k].x,
+        si (   !p->c->captae[k] && _videtur(p, c->glandes[k].x,
             c->glandes[k].x))
         {
             harena_formam_locare(index, &p->glans, c->glandes[k].x,

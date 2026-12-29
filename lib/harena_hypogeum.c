@@ -1951,9 +1951,8 @@ _coniungere (
     }
 }
 
-/* inter puncta nihil altius dolio stat? */
-interior b32
-_linea_patet (
+b32
+harena_hypogeum_linea_patet (
     constans HarenaHypogeum* h,
                         f32  x,
                         f32  z,
@@ -2065,7 +2064,7 @@ _explodere (
                                 : p->creaturae[t->index].z;
 
         si (   damnum <= ZEPHYRUM
-            || !_linea_patet(h, d->x, d->z, x, z))
+            || !harena_hypogeum_linea_patet(h, d->x, d->z, x, z))
         {
             perge;
         }
@@ -2083,7 +2082,7 @@ _explodere (
         si (   v->status != HARENA_DOLIUM_ABEST
             && explosio_pars((f32)sqrt((f64)(x * x + z * z)), radius)
                 > 0.0f
-            && _linea_patet(h, d->x, d->z, v->x, v->z))
+            && harena_hypogeum_linea_patet(h, d->x, d->z, v->x, v->z))
         {
             _accendere(v, p, DOLII_CATENA);
         }

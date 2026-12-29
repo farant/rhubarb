@@ -337,11 +337,13 @@ ambulator_castella_opera_dare (
                 s32  numerus  = ZEPHYRUM;
                 s32  k;
 
+    c->operum_petita = ZEPHYRUM;
     /* castellum unum iussum: opus eius iam positum manet */
     si (!c->tesserae || c->castellum || (!c->situs && !c->aliena))
     {
         redde;
     }
+    c->operum_petita = c->alienorum;
     per (k = ZEPHYRUM; k < (s32)c->alienorum
         && numerus < TERRENUM_TESSERAE_OPERA_MAXIMA; k++)
     {
@@ -355,10 +357,14 @@ ambulator_castella_opera_dare (
             c->situs, k)->statuae;
                                   s32 i;
 
-        per (i = ZEPHYRUM; s && i < s->numerus
-            && numerus < TERRENUM_TESSERAE_OPERA_MAXIMA; i++)
+        per (i = ZEPHYRUM; s && i < s->numerus; i++)
         {
             si (!s->picturae[i] && !s->gressus[i])
+            {
+                perge;
+            }
+            c->operum_petita++;
+            si (numerus >= TERRENUM_TESSERAE_OPERA_MAXIMA)
             {
                 perge;
             }
@@ -390,8 +396,7 @@ ambulator_castella_opera_dare (
         }
         /* betulae luteae in muris et acervis: formae grallatoriae
          * terrae (tempus anni iam ferunt), minutae */
-        per (i = ZEPHYRUM; s && i < s->arborum_numerus
-            && numerus < TERRENUM_TESSERAE_OPERA_MAXIMA; i++)
+        per (i = ZEPHYRUM; s && i < s->arborum_numerus; i++)
         {
             constans CastellaHerbaeArbor* a = &s->arbores[i];
                                      s32  q = (s32)(a->sors & I);
@@ -400,7 +405,9 @@ ambulator_castella_opera_dare (
                                          * 0.0246f;
                    StereometriaQuaternio conversio;
 
-            si (!_betulam_parare(c, tempus_anni, q))
+            c->operum_petita++;
+            si (   numerus >= TERRENUM_TESSERAE_OPERA_MAXIMA
+                || !_betulam_parare(c, tempus_anni, q))
             {
                 perge;
             }

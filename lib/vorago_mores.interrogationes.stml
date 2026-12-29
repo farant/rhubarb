@@ -1,0 +1,10 @@
+<interrogationes unitas="vorago_mores">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change how fast the hole moves or grows?
+    <responsum symbolum="vorago_mores_ordinarii VoragoMores">Take vorago_mores_ordinarii, change fauces.celeritas or
+      fauces.incrementum, and give the struct to vorago_ludus_creare. The
+      gravity and the camera are in the same struct.</responsum>
+  </interrogatio>
+
+</interrogationes>

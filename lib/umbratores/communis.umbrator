@@ -53,6 +53,10 @@ truncus Quadrum : quadrum {
     f4 foraminis_lati_ora;  /* x ora eius in unitatibus */
     f4 horizontis_caligo;   /* rgb color caliginis rerum horizontis,
                              * w densitas per unitatem (0: nulla) */
+    f4 puteus;          /* PUTEUS: foramen rotundum in solo. x z
+                         * centrum mundi, y radius (0: nullus);
+                         * materiae PERFORABILES intra id non
+                         * pinguntur neque umbram iaciunt */
 }
 
 truncus Propria : propria {
@@ -69,8 +73,9 @@ truncus Propria : propria {
                          * expositio, y stria; y: I materia NIVEM
                          * accipit, II VIRIDIS est (colorem herbae
                          * temporis anni induit), IV LONGINQUA
-                         * (intra foramen quadri non pingitur);
-                         * summa eorum;
+                         * (intra foramen quadri non pingitur),
+                         * VIII HORIZONTIS, XVI PERFORABILIS (intra
+                         * puteum non pingitur); summa eorum;
                          * z VENTOSA (res
                          * tota vento flectitur, per altitudinem
                          * in statua), w TREMULA (folia tremunt) */
@@ -200,6 +205,16 @@ f32 foramine_excisum (f2 mundi, f2 pixeli, f32 longinqua)
         redde 0.0;
     }
     redde pondus > tremor ? 0.0 : 1.0;
+}
+
+/* VERUM (1) si locus mundi (x z) intra PUTEUM est. Margo durus:
+ * idem circulus ac in corporibus rigidis */
+f32 puteo_excisum (f2 mundi)
+{
+    f2 d = mundi - f2(quadrum.puteus.x, quadrum.puteus.z);
+
+    redde scalare(d, d) < quadrum.puteus.y * quadrum.puteus.y
+        ? 1.0 : 0.0;
 }
 
 f4 materia (Vertex v)

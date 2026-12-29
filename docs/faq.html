@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2313 questions in 581 units · quomodo 1275 · cur 315 · quid 327 · possumne 396</p>
+<p class="nota">2358 questions in 611 units · quomodo 1309 · cur 318 · quid 332 · possumne 398 · quando 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -41,7 +41,9 @@
 <li><a href="#ambulator">ambulator</a> <span class="nota">5</span></li>
 <li><a href="#ambulator_castella">ambulator_castella</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_constitutio">ambulator_constitutio</a> <span class="nota">3</span></li>
+<li><a href="#ambulator_defectus">ambulator_defectus</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_gigas">ambulator_gigas</a> <span class="nota">1</span></li>
+<li><a href="#ambulator_hypogeum">ambulator_hypogeum</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
 <li><a href="#ambulator_officina">ambulator_officina</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_pugna">ambulator_pugna</a> <span class="nota">1</span></li>
@@ -49,6 +51,7 @@
 <li><a href="#ambulator_pugna_sonus">ambulator_pugna_sonus</a> <span class="nota">1</span></li>
 <li><a href="#ansae">ansae</a> <span class="nota">2</span></li>
 <li><a href="#antiphonale">antiphonale</a> <span class="nota">2</span></li>
+<li><a href="#antrum">antrum</a> <span class="nota">1</span></li>
 <li><a href="#anulus">anulus</a> <span class="nota">8</span></li>
 <li><a href="#apns">apns</a> <span class="nota">2</span></li>
 <li><a href="#apns_mittens">apns_mittens</a> <span class="nota">3</span></li>
@@ -66,6 +69,7 @@
 <li><a href="#articulus">articulus</a> <span class="nota">2</span></li>
 <li><a href="#arx_caeli">arx_caeli</a> <span class="nota">2</span></li>
 <li><a href="#aspergo">aspergo</a> <span class="nota">2</span></li>
+<li><a href="#asseclae">asseclae</a> <span class="nota">1</span></li>
 <li><a href="#atomus">atomus</a> <span class="nota">2</span></li>
 <li><a href="#atrium">atrium</a> <span class="nota">4</span></li>
 <li><a href="#aura">aura</a> <span class="nota">7</span></li>
@@ -146,9 +150,10 @@
 <li><a href="#constitutio_valor">constitutio_valor</a> <span class="nota">1</span></li>
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
-<li><a href="#corpora">corpora</a> <span class="nota">7</span></li>
+<li><a href="#corpora">corpora</a> <span class="nota">9</span></li>
 <li><a href="#corpora_forma">corpora_forma</a> <span class="nota">4</span></li>
 <li><a href="#corpora_index">corpora_index</a> <span class="nota">4</span></li>
+<li><a href="#corpora_solum">corpora_solum</a> <span class="nota">3</span></li>
 <li><a href="#corpora_tactus">corpora_tactus</a> <span class="nota">4</span></li>
 <li><a href="#credentialia">credentialia</a> <span class="nota">3</span></li>
 <li><a href="#credo">credo</a> <span class="nota">15</span></li>
@@ -195,6 +200,8 @@
 <li><a href="#fasciculum">fasciculum</a> <span class="nota">3</span></li>
 <li><a href="#fasti">fasti</a> <span class="nota">9</span></li>
 <li><a href="#fasti_fontes">fasti_fontes</a> <span class="nota">4</span></li>
+<li><a href="#fauces">fauces</a> <span class="nota">4</span></li>
+<li><a href="#fauces_pictura">fauces_pictura</a> <span class="nota">1</span></li>
 <li><a href="#ferramenta">ferramenta</a> <span class="nota">3</span></li>
 <li><a href="#fictio">fictio</a> <span class="nota">3</span></li>
 <li><a href="#fiducia">fiducia</a> <span class="nota">4</span></li>
@@ -230,14 +237,26 @@
 <li><a href="#grex">grex</a> <span class="nota">4</span></li>
 <li><a href="#grex_constitutio">grex_constitutio</a> <span class="nota">3</span></li>
 <li><a href="#harena_acta">harena_acta</a> <span class="nota">1</span></li>
+<li><a href="#harena_carrus">harena_carrus</a> <span class="nota">3</span></li>
+<li><a href="#harena_carrus_campus">harena_carrus_campus</a> <span class="nota">1</span></li>
+<li><a href="#harena_carrus_pictura">harena_carrus_pictura</a> <span class="nota">1</span></li>
+<li><a href="#harena_descensus">harena_descensus</a> <span class="nota">2</span></li>
 <li><a href="#harena_fenestra">harena_fenestra</a> <span class="nota">1</span></li>
 <li><a href="#harena_hypogeum">harena_hypogeum</a> <span class="nota">5</span></li>
-<li><a href="#harena_hypogeum_pictura">harena_hypogeum_pictura</a> <span class="nota">1</span></li>
-<li><a href="#harena_personae">harena_personae</a> <span class="nota">1</span></li>
+<li><a href="#harena_hypogeum_pictura">harena_hypogeum_pictura</a> <span class="nota">2</span></li>
+<li><a href="#harena_lateris_formae">harena_lateris_formae</a> <span class="nota">1</span></li>
+<li><a href="#harena_merces">harena_merces</a> <span class="nota">1</span></li>
+<li><a href="#harena_merces_pictura">harena_merces_pictura</a> <span class="nota">1</span></li>
+<li><a href="#harena_merces_scriptura">harena_merces_scriptura</a> <span class="nota">1</span></li>
 <li><a href="#harena_pictura">harena_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_saltus">harena_saltus</a> <span class="nota">3</span></li>
 <li><a href="#harena_saltus_campus">harena_saltus_campus</a> <span class="nota">1</span></li>
 <li><a href="#harena_saltus_pictura">harena_saltus_pictura</a> <span class="nota">1</span></li>
+<li><a href="#harena_vorago">harena_vorago</a> <span class="nota">2</span></li>
+<li><a href="#harena_vorago_aula">harena_vorago_aula</a> <span class="nota">1</span></li>
+<li><a href="#harena_vorago_campus">harena_vorago_campus</a> <span class="nota">1</span></li>
+<li><a href="#harena_vorago_pictura">harena_vorago_pictura</a> <span class="nota">1</span></li>
+<li><a href="#harena_vorago_scaena">harena_vorago_scaena</a> <span class="nota">1</span></li>
 <li><a href="#harmonia">harmonia</a> <span class="nota">3</span></li>
 <li><a href="#herbarium">herbarium</a> <span class="nota">3</span></li>
 <li><a href="#historia">historia</a> <span class="nota">11</span></li>
@@ -257,6 +276,7 @@
 <li><a href="#http2_nexus">http2_nexus</a> <span class="nota">3</span></li>
 <li><a href="#http_vocatio">http_vocatio</a> <span class="nota">3</span></li>
 <li><a href="#hypogeum">hypogeum</a> <span class="nota">5</span></li>
+<li><a href="#hypogeum_castra">hypogeum_castra</a> <span class="nota">1</span></li>
 <li><a href="#ianua">ianua</a> <span class="nota">3</span></li>
 <li><a href="#icones">icones</a> <span class="nota">4</span></li>
 <li><a href="#imago">imago</a> <span class="nota">6</span></li>
@@ -400,9 +420,11 @@
 <li><a href="#partitio_aestimatio">partitio_aestimatio</a> <span class="nota">3</span></li>
 <li><a href="#partitura">partitura</a> <span class="nota">3</span></li>
 <li><a href="#passus_fixus">passus_fixus</a> <span class="nota">4</span></li>
+<li><a href="#peculium">peculium</a> <span class="nota">1</span></li>
 <li><a href="#pecunia">pecunia</a> <span class="nota">7</span></li>
 <li><a href="#pensa">pensa</a> <span class="nota">3</span></li>
 <li><a href="#personae">personae</a> <span class="nota">3</span></li>
+<li><a href="#personae_ludi">personae_ludi</a> <span class="nota">1</span></li>
 <li><a href="#pictor_actiones">pictor_actiones</a> <span class="nota">3</span></li>
 <li><a href="#pictor_applicatio">pictor_applicatio</a> <span class="nota">6</span></li>
 <li><a href="#pictor_communio">pictor_communio</a> <span class="nota">2</span></li>
@@ -424,6 +446,7 @@
 <li><a href="#portae">portae</a> <span class="nota">2</span></li>
 <li><a href="#praeconium">praeconium</a> <span class="nota">6</span></li>
 <li><a href="#praeconium_cantus">praeconium_cantus</a> <span class="nota">2</span></li>
+<li><a href="#praeda">praeda</a> <span class="nota">1</span></li>
 <li><a href="#processus">processus</a> <span class="nota">1</span></li>
 <li><a href="#proscaenium">proscaenium</a> <span class="nota">2</span></li>
 <li><a href="#provenientia">provenientia</a> <span class="nota">5</span></li>
@@ -595,6 +618,13 @@
 <li><a href="#vim">vim</a> <span class="nota">10</span></li>
 <li><a href="#vitrea_servus">vitrea_servus</a> <span class="nota">3</span></li>
 <li><a href="#volumen">volumen</a> <span class="nota">10</span></li>
+<li><a href="#vorago_acta">vorago_acta</a> <span class="nota">1</span></li>
+<li><a href="#vorago_campus">vorago_campus</a> <span class="nota">1</span></li>
+<li><a href="#vorago_dux">vorago_dux</a> <span class="nota">1</span></li>
+<li><a href="#vorago_fenestra">vorago_fenestra</a> <span class="nota">1</span></li>
+<li><a href="#vorago_ludus">vorago_ludus</a> <span class="nota">2</span></li>
+<li><a href="#vorago_mores">vorago_mores</a> <span class="nota">1</span></li>
+<li><a href="#vorago_pictura">vorago_pictura</a> <span class="nota">1</span></li>
 <li><a href="#widget">widget</a> <span class="nota">6</span></li>
 <li><a href="#windows_imago">windows_imago</a> <span class="nota">1</span></li>
 <li><a href="#xar">xar</a> <span class="nota">5</span></li>
@@ -896,18 +926,36 @@
 <div class="responsum">Reference pictures must depend on the code and the options alone. With -passus the edit log is off unless -editiones 1 asks for it.<br><span class="nota">symbolum <code>AmbulatorConstitutioOptiones</code></span></div></li>
 </ol>
 
+<h2 id="ambulator_defectus">ambulator_defectus</h2>
+<p class="nota"><a href="../include/ambulator_defectus.h"><code>include/ambulator_defectus.h</code></a> · <a href="../lib/ambulator_defectus.interrogationes.stml"><code>lib/ambulator_defectus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_defectus-1"><span class="status">quid</span>something was invisible in the walker; where do I look?
+<div class="responsum">In the file ~/.rhubarb/ambulator/defectus.acta (on Windows under C:\Users\NAME). Every normal walker session adds to it: a line when something first could not be drawn (INITIUM), when twice as much is missing (CRESCIT), every minute while it lasts (MANET) and when it is over (FINIS). Each line has the time, the limit, how many were wanted and left out, the character, position, seed and season. FINIS CURSUS gives the peak use of the session.<br><span class="nota">symbolum <code>ambulator_defectum_videre</code></span></div></li>
+<li id="ambulator_defectus-2"><span class="status">quomodo</span>how do I get this log from a hidden test run?
+<div class="responsum">Hidden, fixed step and windowless runs write none by default. Give the walker -defectus PATH; the folder must exist. -defectus - turns the log off in a normal run.<br><span class="nota">symbolum <code>ambulator_defectus_initiare</code></span></div></li>
+<li id="ambulator_defectus-3"><span class="status">quomodo</span>how do I log a new kind of limit?
+<div class="responsum">Add a value to AmbulatorDefectusGenus and its title in lib/ambulator_defectus.c. Call ambulator_defectum_videre every frame, also with zero left out, or the end is never seen. When it returns true, build the context text and call ambulator_defectum_scribere. For a counter that only grows use ambulator_defectus_summam_videre.<br><span class="nota">symbolum <code>ambulator_defectum_videre</code></span></div></li>
+</ol>
+
 <h2 id="ambulator_gigas">ambulator_gigas</h2>
 <p class="nota"><a href="../include/ambulator_gigas.h"><code>include/ambulator_gigas.h</code></a> · <a href="../lib/ambulator_gigas.interrogationes.stml"><code>lib/ambulator_gigas.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
 <li id="ambulator_gigas-1"><span class="status">quomodo</span>how does the rare mossy golem of the walker work?
-<div class="responsum">ambulator_pugna drives it: ambulator_gigas_quaerere once a second puts the nearest one down or takes a distant one away, ambulator_gigas_gradui after every pugna_gradi. Places come from the world seed and from ambulator_gigantis_locus_aptus; the setting gigantes.pars says how many of them have a golem.<br><span class="nota">symbolum <code>ambulator_gigantis_locus_aptus</code> <code>ambulator_gigas_quaerere</code> <code>ambulator_gigas_gradui</code> <code>ambulator_gigantes_mores_ordinarii</code> · via <a href="../lib/ambulator_pugna.c"><code>lib/ambulator_pugna.c</code></a></span></div></li>
+<div class="responsum">ambulator_pugna drives it: ambulator_gigas_quaerere once a second puts the nearest one down or takes a distant one away, ambulator_gigas_gradui after every pugna_gradi. Places come from the world seed and from ambulator_gigantis_locus_aptus; the setting gigantes.pars says how many of them have a golem, gigantes.moles how large it is, and gigantes.recessus and gigantes.suspectus what the camera does while one is awake (ambulator_gigantis_recessus).<br><span class="nota">symbolum <code>ambulator_gigantis_locus_aptus</code> <code>ambulator_gigas_quaerere</code> <code>ambulator_gigas_gradui</code> <code>ambulator_gigantes_mores_ordinarii</code> · via <a href="../lib/ambulator_pugna.c"><code>lib/ambulator_pugna.c</code></a></span></div></li>
+</ol>
+
+<h2 id="ambulator_hypogeum">ambulator_hypogeum</h2>
+<p class="nota"><a href="../include/ambulator_hypogeum.h"><code>include/ambulator_hypogeum.h</code></a> · <a href="../lib/ambulator_hypogeum.interrogationes.stml"><code>lib/ambulator_hypogeum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_hypogeum-1"><span class="status">quomodo</span>how does the walker go into a dungeon and come back?
+<div class="responsum">ambulator_hypogeum_creare loads the models once, at the first entrance. ambulator_hypogeum_intrare starts the dungeon of a seed. While it runs, send it keys and gamepad notices, call ambulator_hypogeum_agere each frame and draw with ambulator_hypogeum_pingere instead of the world. When agere returns FALSUM the player is outside again; acorns and pets are kept for the next visit.<br><span class="nota">symbolum <code>ambulator_hypogeum_creare</code> <code>ambulator_hypogeum_intrare</code> <code>ambulator_hypogeum_agere</code> <code>ambulator_hypogeum_pingere</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 </ol>
 
 <h2 id="ambulator_iussum">ambulator_iussum</h2>
 <p class="nota"><a href="../include/ambulator_iussum.h"><code>include/ambulator_iussum.h</code></a> · <a href="../lib/ambulator_iussum.interrogationes.stml"><code>lib/ambulator_iussum.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
 <li id="ambulator_iussum-1"><span class="status">quid</span>what are the walker's query port commands and what does this library do with them?
-<div class="responsum">A walker started with -rogationes 2 accepts commands that change the running game: i X Z (go to a position), specta G [I] (camera yaw and pitch in degrees), hora H, tempus-anni N, aura N [1] and nubes N. ambulator_iussum_legere only judges the line: it recognises the word, reads the numbers and checks their limits. It changes nothing; tools/ambulator.c carries the command out through the same setters the start options use.<br><span class="nota">symbolum <code>ambulator_iussum_legere</code></span></div></li>
+<div class="responsum">A walker started with -rogationes 2 accepts commands that change the running game: i X Z (go to a position), specta G [I] (camera yaw and pitch in degrees), hora H, tempus-anni N, aura N [1], nubes N and persona G (1 next character, -1 previous). ambulator_iussum_legere only judges the line: it recognises the word, reads the numbers and checks their limits. It changes nothing; tools/ambulator.c carries the command out through the same setters the start options use.<br><span class="nota">symbolum <code>ambulator_iussum_legere</code></span></div></li>
 <li id="ambulator_iussum-2"><span class="status">quomodo</span>how do I move a running walker somewhere and take a picture there?
 <div class="responsum">Start it with -rogationes 2. Then bin/ambulator -rogare &quot;i 750 -202&quot; starts the jump; the ground around the target is built over the next frames. Ask bin/ambulator -rogare status until it says saltus 0 and quadra_quieta is above about 30, then bin/ambulator -rogare &quot;imago here.png&quot; writes build/ambulator/here.png. A walker started without the flag answers every command with an error.<br><span class="nota">symbolum <code>ambulator_iussum_legere</code></span></div></li>
 <li id="ambulator_iussum-3"><span class="status">quomodo</span>how do I reproduce the view of a walker that someone else is running?
@@ -964,6 +1012,13 @@
 <div class="responsum">Open the pane with $antiphonale(path) on a .gabc file (with no path it shows &quot;Open a chant with $antiphonale(path)&quot;). The file is watched: write, delete or rename wakes the pane, which re-reads it. Editors that save by writing a temp file and renaming it over the chant work too. PageDown/PageUp (or j/k) turn pages, + and - change spacing. antiphonale_argumentum_ponere switches to another file (empty path: FALSE, nothing changes).<br><span class="nota">symbolum <code>antiphonale_montare</code> <code>antiphonale_argumentum_ponere</code> · via <a href="../include/antiphonale.h"><code>include/antiphonale.h</code></a></span></div></li>
 <li id="antiphonale-2"><span class="status">cur</span>why does the pane still show the old chant after I saved a broken file?
 <div class="responsum">On purpose: a bad version (parse error, empty file, missing file) KEEPS the last good version on screen and draws a banner at the top (&quot;3:8: causa&quot;, &quot;empty file&quot;, &quot;missing: path&quot;). The next good save removes the banner without a key press. Each version is a unit with its own piscina and the old one is destroyed only after the new one is built. After a swap the selected syllable keeps its INDEX (clamped to the last syllable if the new version is shorter).<br><span class="nota">symbolum <code>antiphonale_pulsare</code> · via <a href="../lib/antiphonale.worklog.md"><code>lib/antiphonale.worklog.md</code></a></span></div></li>
+</ol>
+
+<h2 id="antrum">antrum</h2>
+<p class="nota"><a href="../include/antrum.h"><code>include/antrum.h</code></a> · <a href="../lib/antrum.interrogationes.stml"><code>lib/antrum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="antrum-1"><span class="status">quomodo</span>how do I find places for cave entrances in a generated world?
+<div class="responsum">antra_incipere takes the seed; antra_curare examines one 160 by 160 cell a call, nearest first, and remembers the cells round the player; antra_proximum gives the nearest entrance: threshold, direction out of the cliff, and the seed of its own dungeon. The same seed gives the same entrances in any order.<br><span class="nota">symbolum <code>antra_incipere</code> <code>antra_curare</code> <code>antra_proximum</code> · via <a href="../probationes/probatio_antrum.c"><code>probationes/probatio_antrum.c</code></a></span></div></li>
 </ol>
 
 <h2 id="anulus">anulus</h2>
@@ -1171,6 +1226,13 @@
 <div class="responsum">Describe each fall as an AspergoFons and give the array to aspergo_fontes_ponere. Every frame call aspergo_curare with the viewer's place, the wind and the elapsed time, then aspergo_vapores and hand its puffs to the renderer (StatuaPictrixLux.vapores).<br><span class="nota">symbolum <code>aspergo_initiare</code> <code>aspergo_fontes_ponere</code> <code>aspergo_curare</code> <code>aspergo_vapores</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 <li id="aspergo-2"><span class="status">cur</span>why does a waterfall give no spray?
 <div class="responsum">It is lower than ASPERGO_ALTITUDO_MINIMA or farther from the viewer than ASPERGO_PROCUL. In the walker, -pulvis 0 turns spray off too.<br><span class="nota">symbolum <code>ASPERGO_PROCUL</code> <code>ASPERGO_ALTITUDO_MINIMA</code></span></div></li>
+</ol>
+
+<h2 id="asseclae">asseclae</h2>
+<p class="nota"><a href="../include/asseclae.h"><code>include/asseclae.h</code></a> · <a href="../lib/asseclae.interrogationes.stml"><code>lib/asseclae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="asseclae-1"><span class="status">quomodo</span>how do I give the player pets that fight?
+<div class="responsum">Call asseclae_incipere on each new floor and asseclae_gradi after each pugna_gradi with the number of pets there should be. They follow, attack awake enemies near their leader and cannot be hurt. Draw them from Asseclae.comites.<br><span class="nota">symbolum <code>asseclae_incipere</code> <code>asseclae_gradi</code> · via <a href="../probationes/probatio_asseclae.c"><code>probationes/probatio_asseclae.c</code></a></span></div></li>
 </ol>
 
 <h2 id="atomus">atomus</h2>
@@ -2158,6 +2220,10 @@
 <div class="responsum">No. The bits are the same with any number of workers or none. Threads help finding the contacts of many pairs and solving separate groups. One big pile is one group, and its solving stays on one thread.<br><span class="nota">symbolum <code>corpora_gradi</code></span></div></li>
 <li id="corpora-7"><span class="status">quid</span>what happens when the world is full?
 <div class="responsum">Adding a body or shape fails with an empty handle or FALSUM. Contact pairs over the limit are left out and counted in paria_omissa: those bodies pass through each other until there is room, so watch that number while you tune the capacities.<br><span class="nota">symbolum <code>CorporaCapacitas</code> <code>corpora_numeri</code></span></div></li>
+<li id="corpora-8"><span class="status">quomodo</span>how do I open a hole in the ground and move it?
+<div class="responsum">Put a ground down with corpora_solum_ponere, then tell the hole each step where to go and how wide to be with corpora_foramen_petere. It moves and grows no faster than the limits in CorporaSoliMores; corpora_foramen tells where it is now. Radius 0 closes it.<br><span class="nota">symbolum <code>corpora_solum_ordinarium</code> <code>corpora_solum_ponere</code> <code>corpora_foramen_petere</code> <code>corpora_foramen</code></span></div></li>
+<li id="corpora-9"><span class="status">quid</span>what happens to bodies that fall into the hole?
+<div class="responsum">They fall freely below the rim. A body under mores.limes_cadendi is listed by corpora_lapsa after that step. Read the list, then remove the body.<br><span class="nota">symbolum <code>corpora_lapsa</code> <code>CorporaMores</code></span></div></li>
 </ol>
 
 <h2 id="corpora_forma">corpora_forma</h2>
@@ -2184,6 +2250,17 @@
 <div class="responsum">Copy corpora_index_magnitudo(foliorum) bytes with memcpy. The tree holds numbers instead of pointers, so the copy works at once in another tree of the same capacity and continues exactly like the original.<br><span class="nota">symbolum <code>corpora_index_magnitudo</code></span></div></li>
 <li id="corpora_index-4"><span class="status">quomodo</span>how do I find what a line or a mouse click hits first?
 <div class="responsum">Give it a start and a vector to the end of the line. The numbers come back sorted by where the line enters each widened box. That is only a list of candidates: a body whose box is hit first need not be the one whose shape is hit first.<br><span class="nota">symbolum <code>corpora_index_radius</code></span></div></li>
+</ol>
+
+<h2 id="corpora_solum">corpora_solum</h2>
+<p class="nota"><a href="../include/corpora_solum.h"><code>include/corpora_solum.h</code></a> · <a href="../lib/corpora_solum.interrogationes.stml"><code>lib/corpora_solum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="corpora_solum-1"><span class="status">quid</span>what kinds of contact does a hole in the ground give?
+<div class="responsum">Three. The ground pushes corners outside the circle straight up. The rim pushes an edge that crosses it, somewhere between up and toward the middle. The wall pushes corners below the rim toward the middle.<br><span class="nota">symbolum <code>CorporaSoliPars</code> <code>corpora_solum_quaerere</code></span></div></li>
+<li id="corpora_solum-2"><span class="status">cur</span>why does a moving hole not drag the things above it?
+<div class="responsum">The ground itself stands still. Only the rim and the wall have a speed, and only along the direction in which they push, so friction never sees the hole move.<br><span class="nota">symbolum <code>CorporaSoliPunctum</code></span></div></li>
+<li id="corpora_solum-3"><span class="status">quomodo</span>how do I use a hole without a physics world?
+<div class="responsum">Fill a CorporaSolum with height, middle and radius and ask with your shape and placement. It allocates nothing. Most callers want corpora_solum_ponere of the world instead.<br><span class="nota">symbolum <code>corpora_solum_quaerere</code> <code>CorporaSolum</code></span></div></li>
 </ol>
 
 <h2 id="corpora_tactus">corpora_tactus</h2>
@@ -2846,6 +2923,26 @@
 <div class="responsum">fasti_introitum_textus(introitus, piscina). For genus natalis it says the person turns N when annus_originis is known, otherwise that it is their birthday; for any other genus it returns the title itself. The day view and the picture use this same function, so their wording matches.<br><span class="nota">symbolum <code>fasti_introitum_textus</code> · via <a href="../include/fasti_fontes.h"><code>include/fasti_fontes.h</code></a></span></div></li>
 </ol>
 
+<h2 id="fauces">fauces</h2>
+<p class="nota"><a href="../include/fauces.h"><code>include/fauces.h</code></a> · <a href="../lib/fauces.interrogationes.stml"><code>lib/fauces.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="fauces-1"><span class="status">quomodo</span>how do I put a hole that swallows creatures into my own game?
+<div class="responsum">Give your corpora world the ground from fauces_solum, list what can be swallowed as FaucesCibus, and make the calls under USUS in fauces.h each step. fauces_devorare tells you what fell in.<br><span class="nota">symbolum <code>fauces_incipere</code> <code>fauces_devorare</code></span></div></li>
+<li id="fauces-2"><span class="status">possumne</span>can the hole be opened and closed during play?
+<div class="responsum">Yes, also with things resting on it. While something is falling through, closing waits up to two seconds. A closed hole touches nothing and may be moved anywhere at once.<br><span class="nota">symbolum <code>fauces_aperire</code> <code>fauces_claudere</code></span></div></li>
+<li id="fauces-3"><span class="status">quomodo</span>how does a character with its own controller fall into the hole?
+<div class="responsum">Ask fauces_solum_deest with its feet each step. When it says yes, stop the controller and call fauces_personam_tradere: a capsule with the same place and speed falls in its stead.<br><span class="nota">symbolum <code>fauces_solum_deest</code> <code>fauces_personam_tradere</code></span></div></li>
+<li id="fauces-4"><span class="status">possumne</span>can a wall fall into the hole?
+<div class="responsum">No. Bodies of kind CORPORA_FIXUM never move, and nothing outside your FaucesCibus list is ever swallowed.<br><span class="nota">symbolum <code>FaucesCibus</code> <code>CORPORA_FIXUM</code></span></div></li>
+</ol>
+
+<h2 id="fauces_pictura">fauces_pictura</h2>
+<p class="nota"><a href="../include/fauces_pictura.h"><code>include/fauces_pictura.h</code></a> · <a href="../lib/fauces_pictura.interrogationes.stml"><code>lib/fauces_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="fauces_pictura-1"><span class="status">quomodo</span>how do I cut the hole into a dungeon floor?
+<div class="responsum">Call fauces_solum_aperire once for each floor model before it is drawn, and fauces_lucem_ponere each frame. The cut goes through every marked model at that place, whatever its height.<br><span class="nota">symbolum <code>fauces_solum_aperire</code> <code>fauces_lucem_ponere</code></span></div></li>
+</ol>
+
 <h2 id="ferramenta">ferramenta</h2>
 <p class="nota"><a href="../include/ferramenta.h"><code>include/ferramenta.h</code></a> · <a href="../lib/ferramenta.interrogationes.stml"><code>lib/ferramenta.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -3305,6 +3402,40 @@
 <div class="responsum">bin/harena -inscribe FILE records, with the seed and every changed number; bin/harena -acta FILE plays it back to the same end. In code: harena_acta_addere once per step, harena_acta_proxima once per step while replaying.<br><span class="nota">symbolum <code>harena_acta_addere</code> <code>harena_acta_proxima</code> · via <a href="../tools/harena.c"><code>tools/harena.c</code></a></span></div></li>
 </ol>
 
+<h2 id="harena_carrus">harena_carrus</h2>
+<p class="nota"><a href="../include/harena_carrus.h"><code>include/harena_carrus.h</code></a> · <a href="../lib/harena_carrus.interrogationes.stml"><code>lib/harena_carrus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_carrus-1"><span class="status">quomodo</span>how do I play a dungeon floor in a minecart?
+<div class="responsum">Start with harena_carrus_incipere, then call harena_carrus_gradi once per step instead of pugna_gradi. The cart rolls by itself; only the jump button counts. When harena_carrus_peractum is true, go on to the next floor.<br><span class="nota">symbolum <code>harena_carrus_incipere</code> · via <a href="../lib/harena_carrus.c"><code>lib/harena_carrus.c</code></a></span></div></li>
+<li id="harena_carrus-2"><span class="status">quomodo</span>which side-scrolling floors are minecart floors?
+<div class="responsum">Every harena.carrus.per-th of the side-scrolling floors, so 2 gives floors 5, 11 and 17. Zero means none.<br><span class="nota">symbolum <code>harena_carrus_solum_est</code> · via <a href="../lib/harena_carrus.c"><code>lib/harena_carrus.c</code></a></span></div></li>
+<li id="harena_carrus-3"><span class="status">quomodo</span>what happens when a minecart falls or hits a rock?
+<div class="responsum">Both cost one heart. After a fall the cart comes back at the last lantern, or beside the partner who is still rolling. After a rock it rolls on and is safe for a moment. A player without hearts comes back with two at the next lantern the partner reaches. When nobody is left, call harena_carrus_resurgere.<br><span class="nota">symbolum <code>harena_carrus_gradi</code> · via <a href="../lib/harena_carrus.c"><code>lib/harena_carrus.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_carrus_campus">harena_carrus_campus</h2>
+<p class="nota"><a href="../include/harena_carrus_campus.h"><code>include/harena_carrus_campus.h</code></a> · <a href="../lib/harena_carrus_campus.interrogationes.stml"><code>lib/harena_carrus_campus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_carrus_campus-1"><span class="status">quomodo</span>how do I generate a minecart track that can be finished?
+<div class="responsum">Call harena_carrus_campum_generare with seed, depth and variety, then harena_carrus_campum_probare. If the proof fails, try the next variety. The proof also writes the jumps and lays the acorns along their arcs.<br><span class="nota">symbolum <code>harena_carrus_campum_generare</code> · via <a href="../lib/harena_carrus_campus.c"><code>lib/harena_carrus_campus.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_carrus_pictura">harena_carrus_pictura</h2>
+<p class="nota"><a href="../include/harena_carrus_pictura.h"><code>include/harena_carrus_pictura.h</code></a> · <a href="../lib/harena_carrus_pictura.interrogationes.stml"><code>lib/harena_carrus_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_carrus_pictura-1"><span class="status">quomodo</span>how do I draw a minecart floor?
+<div class="responsum">Build the shapes with harena_carrus_picturam_incipere, give harena_carrus_locare to harena_picturam_locum_ponere, and before each frame pass the camera from harena_carrus_oculus to harena_picturam_a_latere.<br><span class="nota">symbolum <code>harena_carrus_picturam_incipere</code> · via <a href="../lib/harena_carrus_pictura.c"><code>lib/harena_carrus_pictura.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_descensus">harena_descensus</h2>
+<p class="nota"><a href="../include/harena_descensus.h"><code>include/harena_descensus.h</code></a> · <a href="../lib/harena_descensus.interrogationes.stml"><code>lib/harena_descensus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_descensus-1"><span class="status">quomodo</span>how do I run the dungeon inside another game?
+<div class="responsum">Create one HarenaDescensus, set exitus_licet, and begin with harena_descensus_semen(world seed, x, z), so that every place has its own dungeon. Call harena_descensus_gradi once per step with the players' wishes. LOCUS_NOVUS means a new floor to draw, FORAS means the players have left; harena_hypogeum_viaticum then tells their hearts.<br><span class="nota">symbolum <code>harena_descensus_creare</code> <code>harena_descensus_semen</code> <code>harena_descensus_incipere</code> <code>harena_descensus_gradi</code> · via <a href="../probationes/probatio_harena_descensus.c"><code>probationes/probatio_harena_descensus.c</code></a></span></div></li>
+<li id="harena_descensus-2"><span class="status">quomodo</span>how does a player leave the dungeon again?
+<div class="responsum">On floor 1 only, by pushing against the stairs they came down for 45 steps. Standing beside them does nothing, because every run begins there. ad_exitum says when a hint is due.<br><span class="nota">symbolum <code>harena_descensus_gradi</code> · via <a href="../probationes/probatio_harena_descensus.c"><code>probationes/probatio_harena_descensus.c</code></a></span></div></li>
+</ol>
+
 <h2 id="harena_fenestra">harena_fenestra</h2>
 <p class="nota"><a href="../include/harena_fenestra.h"><code>include/harena_fenestra.h</code></a> · <a href="../lib/harena_fenestra.interrogationes.stml"><code>lib/harena_fenestra.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -3332,13 +3463,36 @@
 <ol class="quaestiones">
 <li id="harena_hypogeum_pictura-1"><span class="status">quomodo</span>how does the dungeon keep walls from hiding the player?
 <div class="responsum">The two walls between the camera and the player's room sink into the floor, a little each step, until only a low edge is left. All other walls stay at full height.<br><span class="nota">symbolum <code>harena_hypogeum_picturam_gradui</code> · via <a href="../lib/harena_hypogeum_pictura.c"><code>lib/harena_hypogeum_pictura.c</code></a></span></div></li>
+<li id="harena_hypogeum_pictura-2"><span class="status">quomodo</span>how do I add an effect when somebody falls into the water of the cistern?
+<div class="responsum">Each step it compares the player and creature heights before and after. Whoever passes PARTES_AQUAE_LIBRA downwards gets drops, foam, rings (harena_hypogeum_anulos_ponere) and the splash sound. It only draws and sounds; the rules of the game do not know about water.<br><span class="nota">symbolum <code>harena_descensus_aquam_gradui</code> · via <a href="../lib/harena_descensus_pictura.c"><code>lib/harena_descensus_pictura.c</code></a></span></div></li>
 </ol>
 
-<h2 id="harena_personae">harena_personae</h2>
-<p class="nota"><a href="../include/harena_personae.h"><code>include/harena_personae.h</code></a> · <a href="../lib/harena_personae.interrogationes.stml"><code>lib/harena_personae.interrogationes.stml</code></a></p>
+<h2 id="harena_lateris_formae">harena_lateris_formae</h2>
+<p class="nota"><a href="../include/harena_lateris_formae.h"><code>include/harena_lateris_formae.h</code></a> · <a href="../lib/harena_lateris_formae.interrogationes.stml"><code>lib/harena_lateris_formae.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
-<li id="harena_personae-1"><span class="status">quomodo</span>how do I add a playable character to the fight room?
-<div class="responsum">add a line to PERSONAE in lib/harena_personae.c (option name, name shown, model file, reach), raise HARENAE_PERSONAE, and add its harena.portata line in lib/harena_mores.c. The model needs the animations idle, run, jump_takeoff, fall, jump_land, air_dash, attack_1 to attack_3, stomp_windup, stomp_drop, stomp_hit, hurt and down.<br><span class="nota">symbolum <code>HarenaPersona</code> <code>harena_persona</code> · via <a href="../lib/harena_personae.c"><code>lib/harena_personae.c</code></a></span></div></li>
+<li id="harena_lateris_formae-1"><span class="status">quomodo</span>how do I place a shape tilted in the plane of a side view?
+<div class="responsum">Use harena_formam_inclinare: it turns the shape around the z axis, as a cart on a slope needs. harena_formam_locare turns around the y axis.<br><span class="nota">symbolum <code>harena_formam_inclinare</code> · via <a href="../lib/harena_lateris_formae.c"><code>lib/harena_lateris_formae.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_merces">harena_merces</h2>
+<p class="nota"><a href="../include/harena_merces.h"><code>include/harena_merces.h</code></a> · <a href="../lib/harena_merces.interrogationes.stml"><code>lib/harena_merces.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_merces-1"><span class="status">quomodo</span>how do I add shops, acorns and pets to a dungeon run?
+<div class="responsum">Keep one HarenaMerces for the whole run. harena_merces_ante goes before harena_hypogeum_gradi, harena_merces_post after it, and harena_merces_cadere when everybody has fallen. Camps appear only after harena_hypogeum_castra_sinere.<br><span class="nota">symbolum <code>harena_merces_incipere</code> <code>harena_merces_ante</code> <code>harena_merces_post</code> <code>harena_merces_cadere</code> · via <a href="../probationes/probatio_harena_merces.c"><code>probationes/probatio_harena_merces.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_merces_pictura">harena_merces_pictura</h2>
+<p class="nota"><a href="../include/harena_merces_pictura.h"><code>include/harena_merces_pictura.h</code></a> · <a href="../lib/harena_merces_pictura.interrogationes.stml"><code>lib/harena_merces_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_merces_pictura-1"><span class="status">quomodo</span>how do I draw the merchant camp and the pets?
+<div class="responsum">Create it once; in the picture's locator call harena_merces_locare after harena_hypogeum_locare. All shapes are built from code, no model file is needed.<br><span class="nota">symbolum <code>harena_merces_pictura_creare</code> <code>harena_merces_locare</code> · via <a href="../lib/harena_merces_pictura.c"><code>lib/harena_merces_pictura.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_merces_scriptura">harena_merces_scriptura</h2>
+<p class="nota"><a href="../include/harena_merces_scriptura.h"><code>include/harena_merces_scriptura.h</code></a> · <a href="../lib/harena_merces_scriptura.interrogationes.stml"><code>lib/harena_merces_scriptura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_merces_scriptura-1"><span class="status">quomodo</span>how do I show acorns and prices on the screen?
+<div class="responsum">harena_merces_scribere writes count, dash charges, the ware the player stands at and the last message into a TabulaPixelorum. harena_merces_res_scribere writes one line with everything bought, for the pause.<br><span class="nota">symbolum <code>harena_merces_scribere</code> <code>harena_merces_res_scribere</code> · via <a href="../lib/harena_merces_scriptura.c"><code>lib/harena_merces_scriptura.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harena_pictura">harena_pictura</h2>
@@ -3371,6 +3525,43 @@
 <ol class="quaestiones">
 <li id="harena_saltus_pictura-1"><span class="status">quomodo</span>how do I draw a platforming floor with a camera from the side?
 <div class="responsum">Build the shapes of the floor with harena_saltus_picturam_incipere, give harena_saltus_locare to harena_picturam_locum_ponere, and before each frame pass the camera from harena_saltus_oculus to harena_picturam_a_latere.<br><span class="nota">symbolum <code>harena_saltus_picturam_incipere</code> · via <a href="../lib/harena_saltus_pictura.c"><code>lib/harena_saltus_pictura.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_vorago">harena_vorago</h2>
+<p class="nota"><a href="../include/harena_vorago.h"><code>include/harena_vorago.h</code></a> · <a href="../lib/harena_vorago.interrogationes.stml"><code>lib/harena_vorago.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_vorago-1"><span class="status">quomodo</span>how do I play a floor where the player is a hole?
+<div class="responsum">Start with harena_vorago_incipere, call harena_vorago_gradi once per step with the wishes of the players (x and z move the hole; in the last room they move the players again, see harena_vorago_persona), and when harena_vorago_peractum is true, go on to the next floor. Free it with harena_vorago_dimittere.<br><span class="nota">symbolum <code>harena_vorago_incipere</code> · via <a href="../lib/harena_vorago.c"><code>lib/harena_vorago.c</code></a></span></div></li>
+<li id="harena_vorago-2"><span class="status">quando</span>which dungeon floors are hole floors?
+<div class="responsum">Floor 4 and then every so many floors (setting harena.vorago.per), but never a floor with the golem boss.<br><span class="nota">symbolum <code>harena_vorago_solum_est</code> · via <a href="../lib/harena_vorago.c"><code>lib/harena_vorago.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_vorago_aula">harena_vorago_aula</h2>
+<p class="nota"><a href="../include/harena_vorago_aula.h"><code>include/harena_vorago_aula.h</code></a> · <a href="../lib/harena_vorago_aula.interrogationes.stml"><code>lib/harena_vorago_aula.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_vorago_aula-1"><span class="status">quomodo</span>how does the hole get big enough to swallow the stone golem?
+<div class="responsum">Everything it swallows in the hall makes it grow, and the golem throws boulders at it without end, so there is always enough. At radius HARENA_AULAE_GIGANTIS the golem falls in. Only then can the hole grow large enough for the rubble over the stairs.<br><span class="nota">symbolum <code>harena_aula_gradi</code> · via <a href="../lib/harena_vorago_aula.c"><code>lib/harena_vorago_aula.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_vorago_campus">harena_vorago_campus</h2>
+<p class="nota"><a href="../include/harena_vorago_campus.h"><code>include/harena_vorago_campus.h</code></a> · <a href="../lib/harena_vorago_campus.interrogationes.stml"><code>lib/harena_vorago_campus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_vorago_campus-1"><span class="status">quomodo</span>how do I add a new thing to the table or the room of a hole floor?
+<div class="responsum">Add a kind to HarenaResGenus, its solid parts to the table behind harena_res_forma, its number to harena_vorago_mensam_instruere or harena_vorago_cameram_instruere, and its model to lib/harena_vorago_pictura.c.<br><span class="nota">symbolum <code>harena_res_forma</code> · via <a href="../lib/harena_vorago_campus.c"><code>lib/harena_vorago_campus.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_vorago_pictura">harena_vorago_pictura</h2>
+<p class="nota"><a href="../include/harena_vorago_pictura.h"><code>include/harena_vorago_pictura.h</code></a> · <a href="../lib/harena_vorago_pictura.interrogationes.stml"><code>lib/harena_vorago_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_vorago_pictura-1"><span class="status">quomodo</span>how do I draw a hole floor with its table and the camera that moves back?
+<div class="responsum">Build the shapes with harena_vorago_picturam_incipere, give harena_vorago_locare to harena_picturam_locum_ponere, and before each frame pass the camera from harena_vorago_oculus to harena_picturam_a_latere and the hole from harena_vorago_foramen_visum to harena_picturam_fauces_ponere.<br><span class="nota">symbolum <code>harena_vorago_picturam_incipere</code> · via <a href="../lib/harena_vorago_pictura.c"><code>lib/harena_vorago_pictura.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_vorago_scaena">harena_vorago_scaena</h2>
+<p class="nota"><a href="../include/harena_vorago_scaena.h"><code>include/harena_vorago_scaena.h</code></a> · <a href="../lib/harena_vorago_scaena.interrogationes.stml"><code>lib/harena_vorago_scaena.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_vorago_scaena-1"><span class="status">quomodo</span>how do I add a new kind of level to the hole floor?
+<div class="responsum">Fill res and numerus of a HarenaVoragoScaena, call harena_scaena_incipere, add walls with harena_scaena_murum_addere, then harena_scaena_componere, and start its hole with fauces_incipere. Each step move the hole and call harena_scaena_agere; it reports what was swallowed. lib/harena_vorago_aula.c is an example with a rule of its own.<br><span class="nota">symbolum <code>harena_scaena_agere</code> · via <a href="../lib/harena_vorago_scaena.c"><code>lib/harena_vorago_scaena.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harmonia">harmonia</h2>
@@ -3646,6 +3837,13 @@
 <div class="responsum">Use hypogeum_mappam_scribere, or bin/hypogeum -semen N -castellum X Z. A row of # is the gate, a gap in a wall is a doorway, 6f(-2) means six sporelings of which one player meets four, 1l is one slime.<br><span class="nota">symbolum <code>hypogeum_mappam_scribere</code></span></div></li>
 <li id="hypogeum-5"><span class="status">quomodo</span>how do I add a new shape or purpose of dungeon room?
 <div class="responsum">Add a HypogeumForma or HypogeumMunus in hypogeum.h, let _formas_ponere or the side room code in hypogeum.c choose it, and describe its pieces in hypogeum_partes. Collision, creature places and pictures all read those pieces. probatio_hypogeum then checks on 1000 floors that every doorway is reached without a jump.<br><span class="nota">symbolum <code>hypogeum_partes</code> · via <a href="../lib/hypogeum_partes.c"><code>lib/hypogeum_partes.c</code></a></span></div></li>
+</ol>
+
+<h2 id="hypogeum_castra">hypogeum_castra</h2>
+<p class="nota"><a href="../include/hypogeum_castra.h"><code>include/hypogeum_castra.h</code></a> · <a href="../lib/hypogeum_castra.interrogationes.stml"><code>lib/hypogeum_castra.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="hypogeum_castra-1"><span class="status">quomodo</span>how do I put a merchant camp on a dungeon floor?
+<div class="responsum">Call hypogeum_castra_ponere after hypogeum_struere with a chance in percent. It changes one ordinary room and nothing else, so the floor can still be finished. hypogeum_castra_locus and hypogeum_castra_merx say where tent, merchant, fire and wares stand, measured from the middle of the room.<br><span class="nota">symbolum <code>hypogeum_castra_ponere</code> <code>hypogeum_castra_cubiculum</code> <code>hypogeum_castra_locus</code> · via <a href="../probationes/probatio_harena_merces.c"><code>probationes/probatio_harena_merces.c</code></a></span></div></li>
 </ol>
 
 <h2 id="ianua">ianua</h2>
@@ -5438,8 +5636,8 @@
 <ol class="quaestiones">
 <li id="partes_hypogei-1"><span class="status">quomodo</span>how do I build a cavern room out of ready-made pieces?
 <div class="responsum">Take a default form with partes_hypogei_forma, set its size in quarters of a unit, and pass it with a theme to partes_hypogei_struere. Place the model with quarter turns. See tools/partes_specimen.c for a whole room.<br><span class="nota">symbolum <code>partes_hypogei_struere</code> · via <a href="../lib/partes_hypogei.c"><code>lib/partes_hypogei.c</code></a></span></div></li>
-<li id="partes_hypogei-2"><span class="status">quomodo</span>how do I change a dungeon floor from cellar to cavern?
-<div class="responsum">Pass PARTES_CAVERNA instead of PARTES_CELLA. Every kind of piece exists in both themes with the same size and the same collision boxes, so nothing else changes.<br><span class="nota">symbolum <code>PartesThema</code> · via <a href="../include/partes_forma.h"><code>include/partes_forma.h</code></a></span></div></li>
+<li id="partes_hypogei-2"><span class="status">quomodo</span>how do I change a dungeon floor from cellar to cavern or cistern?
+<div class="responsum">Pass PARTES_CAVERNA or PARTES_CISTERNA instead of PARTES_CELLA. Every kind of piece exists in every theme with the same size and the same collision boxes, so nothing else changes.<br><span class="nota">symbolum <code>PartesThema</code> · via <a href="../include/partes_forma.h"><code>include/partes_forma.h</code></a></span></div></li>
 <li id="partes_hypogei-3"><span class="status">possumne</span>can players bump into the rough rock of a cavern wall?
 <div class="responsum">No. partes_hypogei_capsas gives plain boxes without the drawn detail. Water edges, mushrooms and rubble have none.<br><span class="nota">symbolum <code>partes_hypogei_capsas</code> · via <a href="../lib/partes_hypogei.c"><code>lib/partes_hypogei.c</code></a></span></div></li>
 </ol>
@@ -5507,6 +5705,13 @@
 <div class="responsum">The graphics card rounds a few pixels differently by one step in 255 when several programs share it, although it was sent the same bytes. Capture one scene at a time (the script's default) and capture the scene again: a change in the code comes back, a rounding does not.<br><span class="nota">symbolum <code>PassusFixus</code></span></div></li>
 </ol>
 
+<h2 id="peculium">peculium</h2>
+<p class="nota"><a href="../include/peculium.h"><code>include/peculium.h</code></a> · <a href="../lib/peculium.interrogationes.stml"><code>lib/peculium.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="peculium-1"><span class="status">quomodo</span>how do I sell upgrades to a player and make them work?
+<div class="responsum">peculium_tabernam_struere picks three offers from a seed and a depth. peculium_emere takes the price and marks the offer sold. Before every pugna_gradi call peculium_augere for each fighter: it writes the extra dashes, jumps and speed into PugnaAthleta. Prices, limits and strengths are in PeculiumMores.<br><span class="nota">symbolum <code>peculium_tabernam_struere</code> <code>peculium_emere</code> <code>peculium_augere</code> · via <a href="../probationes/probatio_peculium.c"><code>probationes/probatio_peculium.c</code></a></span></div></li>
+</ol>
+
 <h2 id="pecunia">pecunia</h2>
 <p class="nota"><a href="../include/pecunia.h"><code>include/pecunia.h</code></a> · <a href="../lib/pecunia.interrogationes.stml"><code>lib/pecunia.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -5546,6 +5751,13 @@
 <div class="responsum">Each setter writes one act and returns its seq (greater than 0), or 0 when refused: the person is missing or deleted, a tag is bad, or the birthday is bad. personae_telephona_ponere and personae_epistulas_ponere REPLACE the whole list with your Xar of chorda. Empty entries are dropped and NIHIL clears the list. personae_rubricas_ponere takes one space-separated string and replaces the whole set. personae_natalem_ponere takes a Dies, or NIHIL for none. Year 0 means no year, and 29 February is then allowed. personae_revocare undoes the last act and personae_reficere redoes it. A deleted person accepts no more acts.<br><span class="nota">symbolum <code>personae_telephona_ponere</code> <code>personae_rubricas_ponere</code> <code>personae_natalem_ponere</code> <code>personae_revocare</code> <code>personae_reficere</code> · via <a href="../include/personae.h"><code>include/personae.h</code></a></span></div></li>
 <li id="personae-3"><span class="status">possumne</span>can I keep a Persona pointer across edits?
 <div class="responsum">No. The Persona pointers from personae_index, personae_persona and personae_ordinatae are valid only until the next change to the document. Keep the id instead: it lives as long as the intern. ordo is a creation count that includes deleted people, so it is not an identity. personae_index walks living people in creation order. personae_ordinatae returns them sorted by sort key, then creation, in the caller's piscina. The clock is never read: persona_aetas(p, hodie) needs today's date from you, and returns -1 when there is no birthday or it has no year.<br><span class="nota">symbolum <code>personae_index</code> <code>personae_numerus</code> <code>personae_ordinatae</code> <code>Persona</code> · via <a href="../include/personae.h"><code>include/personae.h</code></a></span></div></li>
+</ol>
+
+<h2 id="personae_ludi">personae_ludi</h2>
+<p class="nota"><a href="../include/personae_ludi.h"><code>include/personae_ludi.h</code></a> · <a href="../lib/personae_ludi.interrogationes.stml"><code>lib/personae_ludi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="personae_ludi-1"><span class="status">quomodo</span>how do I add a playable character to the fight room and the walker?
+<div class="responsum">add a line to PERSONAE in lib/personae_ludi.c (option name, name shown, model file, reach), raise PERSONAE_LUDI, and add its harena.portata line in lib/harena_mores.c. The model needs the animations idle, run, jump_takeoff, fall, jump_land, air_dash, attack_1 to attack_3, stomp_windup, stomp_drop, stomp_hit, hurt and down.<br><span class="nota">symbolum <code>PersonaLudi</code> <code>persona_ludi</code> · via <a href="../lib/personae_ludi.c"><code>lib/personae_ludi.c</code></a></span></div></li>
 </ol>
 
 <h2 id="pictor_actiones">pictor_actiones</h2>
@@ -5859,6 +6071,13 @@
 <div class="responsum">From the shell, praeco cantus with an MML text, or -titulus T for a named jingle from the book, or -genus G for a random one of a kind; -intactus lets notes ring instead of being held. In C, call praeconium_cantum_parare(textus, intactus, &amp;e, piscina, &amp;vitium). It checks the text FIRST and only then fills the event: eventus &quot;cantus&quot;, genus &quot;intactus&quot; or empty, nuntius = a copy of the text. You fill the other fields (tempus, panellus, servitor, via) yourself before writing the event to the praeco log, which vicus reads and plays (the newest one, unless muted).<br><span class="nota">symbolum <code>praeconium_cantum_parare</code> <code>PraeconiumEventus</code> <code>CantualeVitium</code> · via <a href="../tools/praeco.c"><code>tools/praeco.c</code></a></span></div></li>
 <li id="praeconium_cantus-2"><span class="status">cur</span>why was my jingle refused with an offset of 200?
 <div class="responsum">The text is longer than PRAECONIUM_NUNTIUS_MAXIMUS (200 bytes). The log writer truncates nuntius at that length, and a cut jingle would play wrong in vicus with no error anywhere, so it is refused instead (causa &quot;textus longior quam CC octeti&quot;, offset 200). Any other failure comes from cantionem_legere (the same checks as a jingle in the book) with an offset into your text. On FALSUM the event is left untouched and nothing should be written.<br><span class="nota">symbolum <code>PRAECONIUM_NUNTIUS_MAXIMUS</code> <code>praeconium_cantum_parare</code> · via <a href="../lib/praeconium_cantus.worklog.md"><code>lib/praeconium_cantus.worklog.md</code></a></span></div></li>
+</ol>
+
+<h2 id="praeda">praeda</h2>
+<p class="nota"><a href="../include/praeda.h"><code>include/praeda.h</code></a> · <a href="../lib/praeda.interrogationes.stml"><code>lib/praeda.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="praeda-1"><span class="status">quomodo</span>how do beaten creatures drop coins?
+<div class="responsum">Call praeda_gradi after each pugna_gradi: it reads the death events and returns how many coins were picked up in this step; give that to peculium_nummos_addere. praeda_spargere scatters coins from any place, for a chest or a boss.<br><span class="nota">symbolum <code>praeda_gradi</code> <code>praeda_spargere</code> · via <a href="../probationes/probatio_praeda.c"><code>probationes/probatio_praeda.c</code></a></span></div></li>
 </ol>
 
 <h2 id="processus">processus</h2>
@@ -8090,6 +8309,57 @@
 <div class="responsum">volumen_actum_appendere(vol, genus, datum) appends to acta and returns the new seq (0 means failure). datum is meant to be JSON but is not checked; an empty genus, or an empty datum whose pointer is NIHIL (what chorda_ex_literis gives for &quot;&quot;), binds as SQL NULL and the NOT NULL columns refuse it; the timestamp (momentum, ISO UTC with milliseconds) is stamped by sqlite, not by C. Store image or other binary payloads with volumen_massam_condere and put the returned hex sigillum in the event's JSON: a blob is content, the event says how it is used.<br><span class="nota">symbolum <code>volumen_actum_appendere</code> <code>volumen_acta_legere</code> <code>VolumenActum</code></span></div></li>
 <li id="volumen-10"><span class="status">possumne</span>can I keep one Volumen open for the whole life of an application?
 <div class="responsum">Yes, but every write copies small strings (genus, sigillum hex, origo, the event JSON) into the piscina given at open, and an arena never frees them, so that piscina grows with each write. Read results go into the piscina you pass to each read call instead. The sqlite statements themselves are allocated by sqlite, not the piscina.<br><span class="nota">symbolum <code>volumen_plagulam_condere</code> <code>volumen_actum_appendere</code> <code>volumen_aperire</code></span></div></li>
+</ol>
+
+<h2 id="vorago_acta">vorago_acta</h2>
+<p class="nota"><a href="../include/vorago_acta.h"><code>include/vorago_acta.h</code></a> · <a href="../lib/vorago_acta.interrogationes.stml"><code>lib/vorago_acta.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_acta-1"><span class="status">quomodo</span>how do I record and replay a run of the hole game?
+<div class="responsum">bin/vorago -inscribe FILE records, bin/vorago -acta FILE replays. Round the steering with vorago_acta_rotundare before the step, or the replay differs.<br><span class="nota">symbolum <code>vorago_acta_addere</code> <code>vorago_acta_proxima</code></span></div></li>
+</ol>
+
+<h2 id="vorago_campus">vorago_campus</h2>
+<p class="nota"><a href="../include/vorago_campus.h"><code>include/vorago_campus.h</code></a> · <a href="../lib/vorago_campus.interrogationes.stml"><code>lib/vorago_campus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_campus-1"><span class="status">quomodo</span>how do I get another meadow for the hole game?
+<div class="responsum">Give vorago_campus_struere another seed. The same seed gives the same things in the same places on every system.<br><span class="nota">symbolum <code>vorago_campus_struere</code></span></div></li>
+</ol>
+
+<h2 id="vorago_dux">vorago_dux</h2>
+<p class="nota"><a href="../include/vorago_dux.h"><code>include/vorago_dux.h</code></a> · <a href="../lib/vorago_dux.interrogationes.stml"><code>lib/vorago_dux.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_dux-1"><span class="status">quomodo</span>how do I watch the hole game play itself?
+<div class="responsum">Start bin/vorago -dux. In code, call vorago_dux_voluntas each step and give the answer to vorago_ludus_gradi.<br><span class="nota">symbolum <code>vorago_dux_voluntas</code></span></div></li>
+</ol>
+
+<h2 id="vorago_fenestra">vorago_fenestra</h2>
+<p class="nota"><a href="../include/vorago_fenestra.h"><code>include/vorago_fenestra.h</code></a> · <a href="../lib/vorago_fenestra.interrogationes.stml"><code>lib/vorago_fenestra.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_fenestra-1"><span class="status">quid</span>which keys steer the hole game?
+<div class="responsum">Arrows, W A S D, the cross or the left stick. P pauses, R starts again, Q quits while paused.<br><span class="nota">symbolum <code>vorago_fenestra_voluntas</code> <code>VoragoActio</code></span></div></li>
+</ol>
+
+<h2 id="vorago_ludus">vorago_ludus</h2>
+<p class="nota"><a href="../include/vorago_ludus.h"><code>include/vorago_ludus.h</code></a> · <a href="../lib/vorago_ludus.interrogationes.stml"><code>lib/vorago_ludus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_ludus-1"><span class="status">quid</span>how does the hole game decide that something was swallowed?
+<div class="responsum">fauces_devorare reports every thing that is wholly below the ground, once, and adds its volume. The radius then eases to the new size.<br><span class="nota">symbolum <code>vorago_ludus_gradi</code> <code>fauces_devorare</code></span></div></li>
+<li id="vorago_ludus-2"><span class="status">cur</span>why can the hole game always be finished?
+<div class="responsum">Every thing fits through a hole that the things before it can pay for, and the border of the field moves out with anything that rolled away. probatio_vorago plays the whole level with vorago_dux.<br><span class="nota">symbolum <code>vorago_ludus_creare</code></span></div></li>
+</ol>
+
+<h2 id="vorago_mores">vorago_mores</h2>
+<p class="nota"><a href="../include/vorago_mores.h"><code>include/vorago_mores.h</code></a> · <a href="../lib/vorago_mores.interrogationes.stml"><code>lib/vorago_mores.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_mores-1"><span class="status">quomodo</span>how do I change how fast the hole moves or grows?
+<div class="responsum">Take vorago_mores_ordinarii, change fauces.celeritas or fauces.incrementum, and give the struct to vorago_ludus_creare. The gravity and the camera are in the same struct.<br><span class="nota">symbolum <code>vorago_mores_ordinarii</code> <code>VoragoMores</code></span></div></li>
+</ol>
+
+<h2 id="vorago_pictura">vorago_pictura</h2>
+<p class="nota"><a href="../include/vorago_pictura.h"><code>include/vorago_pictura.h</code></a> · <a href="../lib/vorago_pictura.interrogationes.stml"><code>lib/vorago_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_pictura-1"><span class="status">cur</span>why is the grass cut at the edge of the hole?
+<div class="responsum">Ground and grass are marked perforabilis, and the renderer leaves out their pixels inside StatuaPictrixLux.puteus, in the shadow map too. The shaft is an ordinary model.<br><span class="nota">symbolum <code>vorago_pictura_creare</code></span></div></li>
 </ol>
 
 <h2 id="widget">widget</h2>

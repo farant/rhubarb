@@ -6,6 +6,9 @@
 
 #define LIMINIS_RADIUS   2.4f
 #define LIMINIS_ALTUM    2.0f
+#define TRANSITUS_INTUS  0.35f     /* a limine foras: corpus portae fundum
+                                   * ad 0 tangit, hic iam nigro proximum */
+#define TRANSITUS_LATUS  1.3f      /* inter postes */
 
 b32
 ambulator_antra_incipere (
@@ -144,4 +147,25 @@ ambulator_antra_propinquum (
         redde NIHIL;
     }
     redde os;
+}
+
+constans Antrum*
+ambulator_antra_transitum (
+    constans AmbulatorAntra* a,
+                        f32  x,
+                        f32  y,
+                        f32  z)
+{
+    constans Antrum* os = ambulator_antra_propinquum(a, x, y, z);
+                f32  foras;
+                f32  latus;
+
+    si (!os)
+    {
+        redde NIHIL;
+    }
+    foras  = (x - os->x) * os->foras_x + (z - os->z) * os->foras_z;
+    latus  = (x - os->x) * os->foras_z - (z - os->z) * os->foras_x;
+    redde foras < TRANSITUS_INTUS && latus < TRANSITUS_LATUS
+        && latus > -TRANSITUS_LATUS ? os : NIHIL;
 }

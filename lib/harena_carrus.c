@@ -21,6 +21,9 @@
 #define VISUS_ALTUM      10.3f      /* unitates in quadro, amplitudine I */
 #define VISUS_MARGO      4.5f       /* supra ferrum et infra */
 #define AMPLITUDO_MORA   0.03f
+#define VOLATUS_ALTUS    5.0f       /* supra ferrum: planum non attingit */
+#define AMPLITUDO_VOLATUS 2.4f
+#define MORA_VOLATUS     0.05f
 #define LIBRA_MORA       0.09f
 #define CARRUS_IN_QUADRO 2.8f       /* a margine quadri saltem */
 #define PROFUNDUM_ABSENTIS 60.0f
@@ -307,6 +310,8 @@ _iuxta_redire (
     {
         redde;
     }
+    /* impetus communis, ne statim distent */
+    novum.velocitas        = c->corpora[alter].velocitas;
     c->corpora[k]          = novum;
     c->abest[k]            = FALSUM;
     p->athletae[k].tutum   = TUTUM_REDITUS;
@@ -406,12 +411,26 @@ _prospicere (
 interior f32
 _amplitudo (
     f32 imum,
-    f32 summum)
+    f32 summum,
+    f32 maxima)
 {
     f32 a = (summum - imum + VISUS_MARGO) / VISUS_ALTUM;
 
     a = a < 1.0f ? 1.0f : a;
-    redde a > HARENA_CARRUS_AMPLITUDO ? HARENA_CARRUS_AMPLITUDO : a;
+    redde a > maxima ? maxima : a;
+}
+
+/* a clivo alte volat: ferrum sub carro et carrus simul videantur */
+interior b32
+_alte_volat (
+    constans HarenaCarrusCampus* c,
+    constans HarenaCarrusCorpus* k)
+{
+    i32 tractus = k->tractus;
+    f32 y;
+
+    redde !k->in_ferro && harena_carrus_libra(c, k->x, 0.0f, &tractus, &y)
+        && k->y - y > VOLATUS_ALTUS;
 }
 
 interior vacuum
@@ -422,11 +441,11 @@ _oculum_movere (
     i32 dux    = ZEPHYRUM;
     f32 imum   = 0.0f;
     f32 summum = 0.0f;
-    i32 tractus;
     f32 pars;
     f32 latum;
     f32 x;
     f32 y;
+    b32 alte;
 
     si (c->abest[ZEPHYRUM] && p->athletarum > I && !c->abest[I])
     {
@@ -438,8 +457,14 @@ _oculum_movere (
     }
     x = c->corpora[dux].x - _locus_in_ordine(dux);
     _prospicere(&c->campus, x, &imum, &summum);
-    c->oculus_amplitudo += (_amplitudo(imum, summum)
-        - c->oculus_amplitudo) * AMPLITUDO_MORA;
+    alte = _alte_volat(&c->campus, &c->corpora[dux]);
+    si (alte && c->corpora[dux].y > summum)
+    {
+        summum = c->corpora[dux].y;
+    }
+    c->oculus_amplitudo += (_amplitudo(imum, summum,
+        alte ? AMPLITUDO_VOLATUS : HARENA_CARRUS_AMPLITUDO)
+        - c->oculus_amplitudo) * (alte ? MORA_VOLATUS : AMPLITUDO_MORA);
     /* late: medium viae; prope: carrus */
     pars  = (c->oculus_amplitudo - 1.0f) * 3.0f;
     pars  = pars > 1.0f ? 1.0f : pars;
@@ -447,10 +472,8 @@ _oculum_movere (
     y     += ((imum + summum) * 0.5f + 1.0f - y) * pars;
     x     += OCULUS_ANTE * c->oculus_amplitudo;
     /* cum carro fertur, ergo sine mora; post casum festinat */
-    tractus      = c->corpora[dux].tractus;
     c->oculus_x  += _volvitur(c, p, dux) && c->finis == ZEPHYRUM
-        ? harena_carrus_velocitas(&c->campus, c->corpora[dux].x,
-        &tractus) * PUGNA_DT : 0.0f;
+        ? c->corpora[dux].velocitas * PUGNA_DT : 0.0f;
     c->oculus_x  += (x - c->oculus_x) * 0.16f;
     c->oculus_y  += (y - c->oculus_y) * LIBRA_MORA;
     /* carrus numquam extra quadrum */
