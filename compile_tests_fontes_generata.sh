@@ -263,6 +263,7 @@ declare -a SOURCE_FILES=(
     "lib/genitor_scaena_plagula.c"
     "lib/genitor_scopulus.c"
     "lib/genitor_tabella.c"
+    "lib/genitor_tentorium.c"
     "lib/genitor_turris.c"
     "lib/genitores.c"
     "lib/genitores_ordinarii.c"
