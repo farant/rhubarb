@@ -263,6 +263,52 @@ ordo_fixae_communes (
     redde FALSUM;
 }
 
+/* levis exspectans t quae gravem anteriorem transire numquam potest */
+interior b32
+_post_gravem_manet (
+    constans OrdoTessera* tesserae,
+                     i32  numerus,
+    constans OrdoTessera* t)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        si (   tesserae[k].gravis && !tesserae[k].currit
+            && tesserae[k].numerus < t->numerus
+            && (!t->transit
+                || strcmp(tesserae[k].arbor, t->arbor) == ZEPHYRUM))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+/* Potestne ego tesseram exspectantem anteriorem t praevenire? */
+interior b32
+_transire_licet (
+    constans OrdoTessera* tesserae,
+                     i32  numerus,
+    constans OrdoTessera* mea,
+    constans OrdoTessera* t)
+{
+    si (mea->gravis || !mea->transit)
+    {
+        redde FALSUM;
+    }
+    /* cursus arboris unius ordinem suum semper servant */
+    si (strcmp(t->arbor, mea->arbor) == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    si (t->gravis)
+    {
+        redde t->transitus < ORDO_TRANSITUS_MAXIMI;
+    }
+    redde _post_gravem_manet(tesserae, numerus, t);
+}
+
 b32
 ordo_licet (
     constans OrdoTessera* tesserae,
@@ -285,7 +331,8 @@ ordo_licet (
         }
         si (!t->currit)
         {
-            obstat = t->numerus < mea->numerus;
+            obstat = t->numerus < mea->numerus
+                && !_transire_licet(tesserae, numerus, mea, t);
         }
         alioquin
         {
@@ -302,6 +349,32 @@ ordo_licet (
         }
     }
     redde VERUM;
+}
+
+b32
+ordo_cedit (
+    constans OrdoTessera* tesserae,
+                     i32  numerus,
+                     i32  ego)
+{
+    i32 obstat;
+    i32 k;
+
+    si (!tesserae[ego].gravis)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        si (   !tesserae[k].currit && !tesserae[k].gravis
+            && tesserae[k].transit
+            && tesserae[k].numerus > tesserae[ego].numerus
+            && ordo_licet(tesserae, numerus, k, &obstat))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
 }
 
 interior constans character*
@@ -619,7 +692,7 @@ ordo_tesseram_creare (
     n++;
     textus = (character*)piscina_allocare(piscina,
         strlen(forma->arbor) + strlen(forma->scopus)
-        + strlen(forma->fixae) + CCLVI);
+        + strlen(forma->fixae) + CCLXXXVIII);
     sprintf(textus, "%u\n", n);
     si (   !ordo_plagulam_scribere(via_numeri, textus, piscina)
         || !filum_directorium_creare(
@@ -629,7 +702,8 @@ ordo_tesseram_creare (
     }
     sprintf(textus,
         "gravis=%d\npetita=%lld\nterminus=%lld\narbor=%s\nscopus=%s\n"
-        "fixae=%s\n", (integer)forma->gravis, forma->petita,
+        "fixae=%s\ntransit=1\n", (integer)forma->gravis,
+        forma->petita,
         forma->terminus, _versum_facere(forma->arbor, piscina),
         _versum_facere(forma->scopus, piscina), forma->fixae);
     si (!ordo_plagulam_scribere(
@@ -667,6 +741,8 @@ ordo_tesseram_legere (
     tessera->arbor   = _campum_legere(t, "arbor", piscina);
     tessera->scopus  = _campum_legere(t, "scopus", piscina);
     tessera->fixae   = _campum_legere(t, "fixae", piscina);
+    tessera->transit = _campum_legere(t, "transit", piscina)[0]
+        == '1';
     tessera->coepta    = _numerum_legere(
         _campum_legere(s, "coepta", piscina));
     tessera->causa   = _campum_legere(s, "causa", piscina);
@@ -723,6 +799,54 @@ ordo_vivas_legere (
     }
     *numerus_out = n;
     redde v;
+}
+
+vacuum
+ordo_transitus_numerare (
+    constans character* sedes,
+           OrdoTessera* tesserae,
+                   i32  numerus,
+               Piscina* piscina)
+{
+    i32* cursus;
+    i32  minima = ZEPHYRUM;
+    i32  n;
+    i32  k;
+    i32  j;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        tesserae[k].transitus = ZEPHYRUM;
+        si (   tesserae[k].gravis && !tesserae[k].currit
+            && (minima == ZEPHYRUM || tesserae[k].numerus < minima))
+        {
+            minima = tesserae[k].numerus;
+        }
+    }
+    si (minima == ZEPHYRUM)
+    {
+        redde;
+    }
+    cursus = _numeros_legere(_iungere(sedes, "/cursus", "", piscina),
+        &n, piscina);
+    per (j = n; j > ZEPHYRUM && cursus[j - I] > minima; j--)
+    {
+        OrdoTessera t;
+
+        (vacuum)ordo_tesseram_legere(sedes, cursus[j - I], &t, piscina);
+        si (!t.currit)
+        {
+            perge;
+        }
+        per (k = ZEPHYRUM; k < numerus; k++)
+        {
+            si (   tesserae[k].gravis && !tesserae[k].currit
+                && tesserae[k].numerus < t.numerus)
+            {
+                tesserae[k].transitus++;
+            }
+        }
+    }
 }
 
 b32

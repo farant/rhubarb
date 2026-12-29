@@ -41,3 +41,34 @@ and vigil together leaves the run alive without a lock.
 
 Tests that need real processes are in `tools/ordo_fumus.sh`; the unit suite
 covers rule, weight and table.
+
+## 2026-12-28 - light runs may pass a waiting heavy one
+
+Strict arrival order made nine light runs (seven minutes of work in all) wait
+behind an hour of heavy ones. Now a light run may start before an older heavy
+one that is still waiting, at most `ORDO_TRANSITUS_MAXIMI` (3) times per heavy
+run. What may run at once has not changed.
+
+- **The count comes from the table, not from a counter.** A pass is a run with
+  a higher number that has started. No new shared state, so copies of the
+  program from different trees agree, and an older copy cannot forget to
+  count.
+- **The heavy run yields for up to `ORDO_CESSIO_S` (5 s).** Between two runs
+  the heavy one and the light one are both admissible and it would be a race.
+  The heavy one waits while a passing light run could start now, but never
+  longer than that, so a light run that never starts cannot hold it.
+- **Mixed copies.** Every runner decides for itself with the program it was
+  started with. A ticket says `transit=1` if its runner knows the rule; older
+  runners ignore the field and keep strict order. Both take the same gate and
+  look at the same running tickets, so exclusivity does not depend on the
+  version. An older heavy run does not yield, so there it is a race.
+- **A light run stuck behind a heavy one does not hold the others.** That is
+  an old copy, or a run from the heavy one's own tree (runs of one tree keep
+  their order). Without this, one old ticket would have blocked every new
+  light run. The heavy run's limit still bounds it.
+- **Runners far back ask less often** (0.3 s times the tickets ahead, up to
+  3 s). Twenty runners asking three times a second used about 0.4 of a core.
+
+`tools/ordo_mixtus_fumus.sh OLD_TREE [seed]` runs an older copy and this one
+in one private queue with dummy commands and checks: each run once, heavy
+alone, two light at most, no heavy run passed more than three times.

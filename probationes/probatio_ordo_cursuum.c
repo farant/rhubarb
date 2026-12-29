@@ -94,7 +94,7 @@ _sectio_licet (
     t[1].fixae = " z.c ";
     CREDO_VERUM (ordo_licet(t, II, 1U, &obstat));
 
-    /* levis gravem exspectantem non praevenit */
+    /* levis programmatis prioris gravem exspectantem non praevenit */
     t[0] = _tesseram_fingere(I, FALSUM, VERUM, "/a", "");
     t[1] = _tesseram_fingere(II, VERUM, FALSUM, "/b", "");
     t[2] = _tesseram_fingere(III, FALSUM, FALSUM, "/c", "");
@@ -102,6 +102,130 @@ _sectio_licet (
     CREDO_AEQUALIS_I32 (obstat, 0U);
     CREDO_FALSUM (ordo_licet(t, III, 2U, &obstat));
     CREDO_AEQUALIS_I32 (obstat, 1U);
+}
+
+
+    /* ==================================================
+     * TRANSITUS: levis gravem exspectantem praevenit, ter ad summum
+     * ================================================== */
+
+interior vacuum
+_sectio_transitus (
+    CredoContextus* c)
+{
+    OrdoTessera t[IV];
+            i32 obstat = ZEPHYRUM;
+
+    (vacuum)c;
+    t[0]          = _tesseram_fingere(I, VERUM, FALSUM, "/a", "");
+    t[1]          = _tesseram_fingere(II, FALSUM, FALSUM, "/b", "");
+    t[1].transit  = VERUM;
+    CREDO_VERUM (ordo_licet(t, II, 1U, &obstat));
+    /* gravi quoque licet, sed cedit */
+    CREDO_VERUM (ordo_licet(t, II, 0U, &obstat));
+    CREDO_VERUM (ordo_cedit(t, II, 0U));
+    CREDO_FALSUM (ordo_cedit(t, II, 1U));
+
+    /* limes: bis transita adhuc licet, ter non iam */
+    t[0].transitus = ORDO_TRANSITUS_MAXIMI - I;
+    CREDO_VERUM (ordo_licet(t, II, 1U, &obstat));
+    t[0].transitus = ORDO_TRANSITUS_MAXIMI;
+    CREDO_FALSUM (ordo_licet(t, II, 1U, &obstat));
+    CREDO_AEQUALIS_I32 (obstat, 0U);
+    CREDO_FALSUM (ordo_cedit(t, II, 0U));
+
+    /* gravis arboris suae numquam praevenitur */
+    t[0].transitus  = ZEPHYRUM;
+    t[1].arbor      = "/a";
+    CREDO_FALSUM (ordo_licet(t, II, 1U, &obstat));
+    CREDO_FALSUM (ordo_cedit(t, II, 0U));
+    t[1].arbor = "/b";
+
+    /* programma prius: nec transit nec ei ceditur */
+    t[1].transit = FALSUM;
+    CREDO_FALSUM (ordo_licet(t, II, 1U, &obstat));
+    CREDO_FALSUM (ordo_cedit(t, II, 0U));
+    t[1].transit = VERUM;
+
+    /* gravis currens numquam transitur; gravis gravem numquam */
+    t[0].currit = VERUM;
+    CREDO_FALSUM (ordo_licet(t, II, 1U, &obstat));
+    t[0].currit  = FALSUM;
+    t[1].gravis  = VERUM;
+    CREDO_FALSUM (ordo_licet(t, II, 1U, &obstat));
+    CREDO_FALSUM (ordo_cedit(t, II, 0U));
+    t[1].gravis = FALSUM;
+
+    /* levis prior quae transire nequit (programma prius, aut arbor
+     * gravis) ceteras non tenet; sine gravi ante eam ordo manet */
+    t[2]          = _tesseram_fingere(III, FALSUM, FALSUM, "/c", "");
+    t[2].transit  = VERUM;
+    t[1].transit  = FALSUM;
+    CREDO_VERUM (ordo_licet(t, III, 2U, &obstat));
+    t[0].transitus = ORDO_TRANSITUS_MAXIMI;
+    CREDO_FALSUM (ordo_licet(t, III, 2U, &obstat));
+    t[0].transitus  = ZEPHYRUM;
+    t[1].transit    = VERUM;
+    t[1].arbor      = "/a";
+    CREDO_VERUM (ordo_licet(t, III, 2U, &obstat));
+    t[1].arbor    = "/b";
+    t[1].transit  = FALSUM;
+    CREDO_FALSUM (ordo_licet(t + I, II, 1U, &obstat));
+    t[1].transit = VERUM;
+
+    /* levis levem exspectantem non praevenit; duo simul ad summum */
+    t[2]          = _tesseram_fingere(III, FALSUM, FALSUM, "/c", "");
+    t[2].transit  = VERUM;
+    CREDO_FALSUM (ordo_licet(t, III, 2U, &obstat));
+    CREDO_AEQUALIS_I32 (obstat, 1U);
+    t[1].currit = VERUM;
+    CREDO_VERUM (ordo_licet(t, III, 2U, &obstat));
+    CREDO_FALSUM (ordo_licet(t, III, 0U, &obstat));
+    t[2].currit   = VERUM;
+    t[3]          = _tesseram_fingere(IV, FALSUM, FALSUM, "/d", "");
+    t[3].transit  = VERUM;
+    CREDO_FALSUM (ordo_licet(t, IV, 3U, &obstat));
+
+    /* gravis utraque quae ante stat numeratur */
+    t[0]            = _tesseram_fingere(I, VERUM, FALSUM, "/a", "");
+    t[1]            = _tesseram_fingere(II, VERUM, FALSUM, "/b", "");
+    t[2].currit     = FALSUM;
+    t[1].transitus  = ORDO_TRANSITUS_MAXIMI;
+    CREDO_FALSUM (ordo_licet(t, III, 2U, &obstat));
+    CREDO_AEQUALIS_I32 (obstat, 1U);
+}
+
+/* numerus ex tabula: posteriores qui coeperunt, finiti quoque */
+interior vacuum
+_sectio_transitus_numerati (
+    CredoContextus* c)
+{
+                Piscina* p      = c->piscina;
+     constans character* sedes  = credo_area(c);
+            OrdoTessera  t;
+            OrdoTessera  v[II];
+                    i32  k;
+
+    CREDO_NECESSE_NON_NIHIL (sedes);
+    CREDO_NECESSE (ordo_sedem_parare(sedes, p));
+    /* I levis coepit; II gravis; III, IV leves coeperunt (IV finita);
+     * V gravis; VI levis exspectat; VII coepit */
+    per (k = I; k <= VII; k++)
+    {
+        t = _tesseram_fingere(ZEPHYRUM, k == II || k == V, FALSUM, "/a",
+            "");
+        CREDO_AEQUALIS_I32 (ordo_tesseram_creare(sedes, &t, p), k);
+        CREDO_VERUM (ordo_statum_scribere(sedes, k,
+            (k == II || k == V || k == VI) ? ZEPHYRUM : M, "", p));
+    }
+    CREDO_VERUM (ordo_exitum_scribere(sedes, IV, ZEPHYRUM, "finitus",
+        p));
+    CREDO_NECESSE (ordo_tesseram_legere(sedes, II, &v[0], p));
+    CREDO_NECESSE (ordo_tesseram_legere(sedes, V, &v[1], p));
+    CREDO_VERUM (v[0].transit);
+    ordo_transitus_numerare(sedes, v, II, p);
+    CREDO_AEQUALIS_I32 (v[0].transitus, III);
+    CREDO_AEQUALIS_I32 (v[1].transitus, I);
 }
 
 
@@ -232,6 +356,9 @@ _sectio_mora (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "licet", _sectio_licet, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "transitus numerati", _sectio_transitus_numerati, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { "pondus", _sectio_pondus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fixae", _sectio_fixae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tabula", _sectio_tabula, NIHIL, NIHIL, NIHIL, NIHIL },

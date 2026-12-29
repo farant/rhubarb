@@ -10,7 +10,8 @@
 # III.  pondus: nomina -> levis; sine nominibus, optio ignota, scriptum
 #       ignotum -> gravis; duo leves simul, tertius exspectat; leves in
 #       arbore una aut cum suita eadem "/tmp/" numquam simul
-# IV.   levis gravem exspectantem non praevenit
+# IV.   leves gravem exspectantem transeunt, tres ad summum, numquam
+#       gravem arboris suae; gravis semper sola
 # V.    custos occisus: 137, proles et nepotes mortui, ordo liber
 # VI.   custos exspectans occisus: ordo non obstat
 # VII.  vocans occisus (exspectans et currens): cursus pergit, -sequi
@@ -150,12 +151,17 @@ donec finitus "$n2"
 
 fi; if grex B; then
 export MORA=$LONGA
-echo "IV. levis gravem non praevenit"
-n1="$(mittere a ./compile_tests.sh una)"; n2="$(mittere b -gravis sleep 1)"; n3="$(mittere c ./compile_tests.sh una)"
-donec quis_habet "CURRIT    $n1"; sleep 0.6; "$O" -quis > "$T/q"
-grep -q "EXSPECTAT $n2 gravis" "$T/q" && grep -q "EXSPECTAT $n3 levis" "$T/q"; credo $? "levis currit; gravis et levis posterior exspectant"
-donec quis_habet "CURRIT    $n2"; quis_habet "EXSPECTAT $n3"; credo $? "gravis solus, levis post eum"
-donec finitus "$n3"
+echo "IV. transitus"
+: > "$ACTA"
+n1="$(MORA=$((LONGA * 3)) mittere a -gravis ./compile_tests.sh prima)"; donec quis_habet "CURRIT    $n1"
+MORA=1; n="$(mittere b -gravis ./compile_tests.sh GRAVIS)"
+for a in c d e a b; do n="$(mittere $a ./compile_tests.sh una)"; done
+donec quis_habet "EXSPECTAT $n "; quis_habet "CURRIT    $n1"; credo $? "omnes adsunt dum gravis prior currit"
+donec finitus "$n"
+s="$(sed -n -e 's/^initium arbor . GRAVIS/G/p' -e 's/^initium arbor \(.\) una/\1/p' "$ACTA" | tr -d '\n')"
+[ "${#s}" -eq 6 ] && [ "${s:3:1}" = G ] && [ "${s:4}" = ab ] && [ "$(echo "${s:0:3}" | fold -w1 | sort | tr -d '\n')" = cde ]; credo $? "tres leves transeunt, deinde gravis, ceterae post eam: $s"
+awk '/^initium/ {n++; g += /prima|GRAVIS/; if (n > 2 || (g && n > 1)) mala = 1} /^finis/ {n--; g -= /prima|GRAVIS/} END {exit mala || n}' "$ACTA"; credo $? "gravis semper sola, leves duae ad summum"
+export MORA=$LONGA
 
 fi; if grex D; then
 echo "V. custos occisus"

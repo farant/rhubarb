@@ -25,6 +25,7 @@
 #include <time.h>
 
 #define PAUSA_ORDINIS     300000
+#define PAUSAE_MAXIMAE    X       /* longe retro: rarius quaerit */
 #define PAUSA_CURSUS      100000
 #define PORTA_MORA_MS        30000
 #define GRATIA_FINIENDI_S    V
@@ -189,6 +190,8 @@ nomen structura {
                     b32  gravis;
               FilumSera* viva;
                 integer  vetus;
+                    s64  cedit;       /* ex quo levi cedit; ZEPHYRUM */
+                    i32  ante;        /* quot vivae ante eam stant */
 } Custos;
 
 /* tessera finita: exitus scribitur, serae solvuntur */
@@ -295,7 +298,31 @@ _admitti (
             frange;
         }
     }
+    c->ante = ego;
     licet = numerus > ZEPHYRUM && ordo_licet(v, numerus, ego, &obstat);
+    si (licet)
+    {
+        /* transitus ex plagulis multis legitur: solum cum cetera
+         * iam sinunt */
+        ordo_transitus_numerare(c->sedes, v, numerus, piscina);
+        licet = ordo_licet(v, numerus, ego, &obstat);
+    }
+    si (licet && ordo_cedit(v, numerus, ego))
+    {
+        si (c->cedit == ZEPHYRUM)
+        {
+            c->cedit = _nunc();
+        }
+        si (_nunc() - c->cedit < ORDO_CESSIO_S)
+        {
+            filum_seram_liberare(porta);
+            redde FALSUM;
+        }
+    }
+    alioquin
+    {
+        c->cedit = ZEPHYRUM;
+    }
     si (!licet)
     {
         sprintf(causa, "%s %u: %.120s",
@@ -487,7 +514,11 @@ _custodire (
             redde _finire(&c, ORDO_EXITUS_NIHIL,
                 "exspectatio finita - NIHIL cursum", piscina);
         }
-        fenestra_dormire(PAUSA_ORDINIS);
+        /* viginti custodes ter per secundam quaerentes dimidium nuclei
+         * edebant: qui longe retro stat rarius quaerit (ad III s,
+         * infra ORDO_CESSIO_S) */
+        fenestra_dormire(PAUSA_ORDINIS
+            * (c.ante < PAUSAE_MAXIMAE ? c.ante + I : PAUSAE_MAXIMAE));
     }
 }
 
