@@ -709,6 +709,8 @@ third floor. A second player can join there too.
 Trolls guard the hoist from floor 6: one on floor 6, two on 9, three on 12 and below
 (`harena_hypogeum_trucum`). `-truces 1`, `-truces 2` and `-truces 3` start in a room with
 them; `-hypogeum -solum 9 -cubiculum boss` starts in the hall of a floor.
+Without `-cubiculum`, `-solum N` gives the floor you would find on the way
+down, so `-solum 7` is the battlefield.
 
 | Module | What it is for | Start with |
 |---|---|---|

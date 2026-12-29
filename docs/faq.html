@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2361 questions in 614 units · quomodo 1312 · cur 318 · quid 332 · possumne 398 · quando 1</p>
+<p class="nota">2363 questions in 616 units · quomodo 1314 · cur 318 · quid 332 · possumne 398 · quando 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -103,6 +103,7 @@
 <li><a href="#castella">castella</a> <span class="nota">9</span></li>
 <li><a href="#castella_herbae">castella_herbae</a> <span class="nota">7</span></li>
 <li><a href="#castella_situs">castella_situs</a> <span class="nota">5</span></li>
+<li><a href="#caterva">caterva</a> <span class="nota">1</span></li>
 <li><a href="#cellae">cellae</a> <span class="nota">3</span></li>
 <li><a href="#censura">censura</a> <span class="nota">2</span></li>
 <li><a href="#chorda">chorda</a> <span class="nota">13</span></li>
@@ -596,6 +597,7 @@
 <li><a href="#tormentum_lusor">tormentum_lusor</a> <span class="nota">1</span></li>
 <li><a href="#tormentum_lusor_constitutio">tormentum_lusor_constitutio</a> <span class="nota">1</span></li>
 <li><a href="#tractator">tractator</a> <span class="nota">2</span></li>
+<li><a href="#turres">turres</a> <span class="nota">1</span></li>
 <li><a href="#umbratores_conditi">umbratores_conditi</a> <span class="nota">2</span></li>
 <li><a href="#unitates">unitates</a> <span class="nota">13</span></li>
 <li><a href="#unitates_arboris">unitates_arboris</a> <span class="nota">2</span></li>
@@ -1647,6 +1649,13 @@
 <div class="responsum">Make a second index with a wide fenestra (up to CASTELLA_SITUS_FENESTRA_MAXIMA) and novae_maximae I, so one new cell is searched per call of castella_situs_index_curare. Call castella_situs_index_statuas_parare with longinqua VERUM: each site then gets one plain model of its walls (flat colour, far material) instead of the full walls, plants and walk surface. castella_situs_index_formas_omnes gives all its landforms for the far ground.<br><span class="nota">symbolum <code>CastellaSitusStatuaePraecepta</code></span></div></li>
 <li id="castella_situs-5"><span class="status">quid</span>what does castella_situs_index_absentes tell me?
 <div class="responsum">How many cells of the window the last curare call left unloaded, because of novae_maximae or because every slot was taken. Zero means the index is complete for that point.<br><span class="nota">symbolum <code>castella_situs_index_absentes</code></span></div></li>
+</ol>
+
+<h2 id="caterva">caterva</h2>
+<p class="nota"><a href="../include/caterva.h"><code>include/caterva.h</code></a> · <a href="../lib/caterva.interrogationes.stml"><code>lib/caterva.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="caterva-1"><span class="status">quomodo</span>how do I make a stream of enemies attack a point instead of walking past?
+<div class="responsum">Set esca to VERUM and give the place, its radius and how far it attracts (escae_x, escae_z, escae_radius, escae_visus). An enemy that touches it disappears and reports CATERVA_EVENTUS_IMPINGIT.<br><span class="nota">symbolum <code>caterva_gradi</code> · via <a href="../lib/caterva.c"><code>lib/caterva.c</code></a></span></div></li>
 </ol>
 
 <h2 id="cellae">cellae</h2>
@@ -7964,6 +7973,13 @@
 <div class="responsum">Create the registry with registrum_tractatoris_creare(piscina, intern); both are required (NIHIL otherwise) and the names are interned in that InternamentumChorda. Register with registrum_tractatoris_registrare(reg, genus_entitatis, genus_nuntii, functio), e.g. (Page, open). A handler is a FunctioTractandi: it takes a ContextusTractandi (the receiving entity, the message, the repository, the cursus for sending more messages, a scratch piscina, and datum_custom) and returns VERUM when it handled the message. Look a handler up with registrum_tractatoris_invenire_literis, or with registrum_tractatoris_invenire when you already hold interned chorda pointers. Registering the same pair again replaces the handler.<br><span class="nota">symbolum <code>registrum_tractatoris_creare</code> <code>registrum_tractatoris_registrare</code> <code>registrum_tractatoris_invenire_literis</code> <code>FunctioTractandi</code> <code>ContextusTractandi</code> · via <a href="../include/tractator.h"><code>include/tractator.h</code></a> <a href="../probationes/probatio_tractator.c"><code>probationes/probatio_tractator.c</code></a></span></div></li>
 <li id="tractator-2"><span class="status">quid</span>what happens when no handler matches a message?
 <div class="responsum">invenire first looks for the exact (entity kind, message kind) pair, then for the fallback set with registrum_tractatoris_ponere_fallback for that entity kind, then returns NIHIL. Because registrum_tractatoris_habet just calls invenire, it also answers VERUM when only a fallback exists. registrum_tractatoris_numerus counts specific handlers only, not fallbacks.<br><span class="nota">symbolum <code>registrum_tractatoris_ponere_fallback</code> <code>registrum_tractatoris_invenire</code> <code>registrum_tractatoris_habet</code> <code>registrum_tractatoris_numerus</code> · via <a href="../lib/tractator.c"><code>lib/tractator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="turres">turres</h2>
+<p class="nota"><a href="../include/turres.h"><code>include/turres.h</code></a> · <a href="../lib/turres.interrogationes.stml"><code>lib/turres.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="turres-1"><span class="status">quomodo</span>how do I add a new kind of tower?
+<div class="responsum">Add a name to TurrisGenus and a row in turres_mores_ordinarii: what its throw does (the numbers of iactus.h), how often it shoots and how high its muzzle is. The rules in turres_gradi stay as they are; only a picture has to be drawn for it.<br><span class="nota">symbolum <code>turres_mores_ordinarii</code> · via <a href="../lib/turres.c"><code>lib/turres.c</code></a></span></div></li>
 </ol>
 
 <h2 id="umbratores_conditi">umbratores_conditi</h2>
