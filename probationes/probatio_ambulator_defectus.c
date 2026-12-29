@@ -24,7 +24,7 @@ _quadrum (
 /* quoties 'quaesitum' in actis legatur */
 interior i32
 _quoties (
-    CredoContextus* c,
+        CredoContextus* c,
     constans character* quaesitum)
 {
                 chorda  t = filum_legere_totum(VIA_ACTORUM, c->piscina);
@@ -144,7 +144,7 @@ interior vacuum
 _sectio_plagula (
     CredoContextus* c)
 {
-    AmbulatorDefectus d;
+    AmbulatorDefectus  d;
             character* magna;
 
     CREDO_GRADUS("sine via nihil scribitur");

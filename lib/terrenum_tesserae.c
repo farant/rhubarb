@@ -933,13 +933,13 @@ _solum_recipere (
     constans Tessera* exitus,
              Piscina* piscina)
 {
-    *q                     = *exitus;
-    q->piscina             = piscina;
-    q->struitur            = FALSUM;
-    q->soli_opus           = ZEPHYRUM;
-    q->vivit               = VERUM;
-    t->numeri.saxa_omissa  += q->saxa_omissa;
-    t->numeri.arbores_omissae += q->arbores_omissae;
+    *q                         = *exitus;
+    q->piscina                 = piscina;
+    q->struitur                = FALSUM;
+    q->soli_opus               = ZEPHYRUM;
+    q->vivit                   = VERUM;
+    t->numeri.saxa_omissa      += q->saxa_omissa;
+    t->numeri.arbores_omissae  += q->arbores_omissae;
     t->numeri.vivae++;
     t->numeri.structae++;
 }
@@ -2708,8 +2708,8 @@ terrenum_tesserae_numeri (
         {
             si (t->tesserae[k].vivit)
             {
-                numeri->arborum  += t->tesserae[k].arborum;
-                numeri->saxorum  += t->tesserae[k].saxorum;
+                numeri->arborum += t->tesserae[k].arborum;
+                numeri->saxorum += t->tesserae[k].saxorum;
             }
         }
     }

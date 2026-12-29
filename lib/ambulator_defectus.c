@@ -177,7 +177,7 @@ ambulator_defectum_videre (
                 s->modus = MODUS_INITIUM;
             }
         }
-        alioquin si (   omissa / II >= s->omissa_scripta
+        alioquin si (   omissa / II        >= s->omissa_scripta
                      && d->nunc - s->linea >= AMBULATOR_DEFECTUS_QUIES)
         {
             s->modus = MODUS_CRESCIT;
@@ -254,8 +254,8 @@ ambulator_defectum_scribere (
         s->scriptus          = VERUM;
         s->initium_scriptum  = d->nunc;
     }
-    s->linea  = d->nunc;
-    s->modus  = MODUS_NULLUS;
+    s->linea = d->nunc;
+    s->modus = MODUS_NULLUS;
     redde _lineam_appendere(d, textus);
 }
 

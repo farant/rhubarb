@@ -433,10 +433,10 @@ nomen structura {
                    b32  vestita;    /* rupes vestitae in terreno */
                    /* fila operaria molibus rupium: -1 = quot nuclei
                     * minus unus; 0 = nulla (moles in quadro ipso) */
-                   s64  operarii;
-                   s64  iter;        /* -iter: unitates per secundam */
-                   s64  acies;       /* -acies: ACIES_* */
-                   s64  acies_vis;   /* -acies-vis: centesimae; -I e
+                   s64 operarii;
+                   s64 iter;        /* -iter: unitates per secundam */
+                   s64 acies;       /* -acies: ACIES_* */
+                   s64 acies_vis;   /* -acies-vis: centesimae; -I e
                                       * tabula communi */
                    s64  umbrae;      /* -umbrae: radius, 0 ordinarius */
     constans character* ficta;      /* -ficta: series aut NIHIL */
@@ -1268,7 +1268,7 @@ _aciei_vim_mutare (
             constitutio_ansa(cursus->constitutio.tabula, "acies.vis",
                 CONSTITUTIO_FRACTUS, &causa));
     }
-    vis = acies_visus_vis_proxima(vis, plus);
+    vis                  = acies_visus_vis_proxima(vis, plus);
     auctor.auctor        = chorda_ex_literis("homo", cursus->piscina);
     auctor.additamentum  = chorda_ex_literis("", cursus->piscina);
     auctor.tempus        = (s64)hora_hybrida_physica();
@@ -2218,8 +2218,8 @@ _pugnae_vapores_addere (
     {
         cursus->vapores[lux->vaporum++] = v[k];
     }
-    cursus->vapores_omissi = cursus->vaporum_pugnae - k;
-    lux->vapores = cursus->vapores;
+    cursus->vapores_omissi  = cursus->vaporum_pugnae - k;
+    lux->vapores            = cursus->vapores;
 }
 
 
@@ -4488,6 +4488,7 @@ _scaenam_implere (
     _partem_finire(cursus, PARS_PERSONA);
 }
 
+
 /* ==================================================
  * Acta defectuum (ambulator_defectus.h)
  * ================================================== */
@@ -4540,12 +4541,12 @@ _partes_absentes_scribere (
                       i32  pars;
                       s32  usus    = ZEPHYRUM;
 
-    l = statua_locatae_omnes(cursus->pro.index, &numerus);
-    usus += sprintf(r, "absunt:");
+    l     = statua_locatae_omnes(cursus->pro.index, &numerus);
+    usus  += sprintf(r, "absunt:");
     per (pars = ZEPHYRUM; pars < PARTES_INDICIS; pars++)
     {
-        i32 prima    = k;
-        i32 absunt   = ZEPHYRUM;
+        i32 prima   = k;
+        i32 absunt  = ZEPHYRUM;
 
         per (; k < cursus->partium_fines[pars] && k < numerus; k++)
         {
@@ -4618,17 +4619,17 @@ _scaenam_absentem_notare (
         causa);
 }
 
-/* persona in indice et parata? Absens nominatur post PERSONAE_ABSENTIA */
+/* persona in indice et parata? Post PERSONAE_ABSENTIA nominatur */
 interior vacuum
 _personam_absentem_notare (
     Cursus* cursus)
 {
     constans StatuaLocata* l;
-       AmbulatorDefectus*  d       = &cursus->defectus;
+        AmbulatorDefectus* d       = &cursus->defectus;
                       i32  prima   = cursus->partium_fines
                           [PARS_PARTICULAE];
                       i32  numerus;
-      constans character*  causa   = NIHIL;
+       constans character* causa   = NIHIL;
 
     l = statua_locatae_omnes(cursus->pro.index, &numerus);
     si (prima >= cursus->partium_fines[PARS_PERSONA])
@@ -4641,7 +4642,7 @@ _personam_absentem_notare (
         causa = "certamen personam celat";
     }
     alioquin si (!statua_pictrix_parata(cursus->pro.sp,
-        l[prima].statua))
+                 l[prima].statua))
     {
         causa = "statua personae parata non est";
     }
@@ -4724,8 +4725,8 @@ _defectus_curare (
     }
     _onus_notare(cursus);
     _personam_absentem_notare(cursus);
-    onus.statuae           = ZEPHYRUM;
-    onus.statuae_maximae   = STATUA_PICTRIX_STATUAE_MAXIMAE;
+    onus.statuae          = ZEPHYRUM;
+    onus.statuae_maximae  = STATUA_PICTRIX_STATUAE_MAXIMAE;
     si (cursus->numeri.imparatae > ZEPHYRUM)
     {
         statua_pictrix_onus(cursus->pro.sp, &onus);
@@ -4753,9 +4754,9 @@ _defectus_curare (
         debetur ? pictrix_error_ultimus(cursus->pro.pictrix) : NIHIL);
     si (_in_terra(cursus))
     {
-         TerrenumTesseraeNumeri  t;
-        TerrenumLonginquaNumeri  l;
-        TerrenumLonginquaNumeri  h;
+         TerrenumTesseraeNumeri t;
+        TerrenumLonginquaNumeri l;
+        TerrenumLonginquaNumeri h;
                             i32 saxa = cursus->partium_fines[PARS_SAXA]
                                 - cursus->partium_fines[PARS_GRAMEN];
                             i32 arbores = cursus->partium_fines
@@ -6353,7 +6354,7 @@ _volumen_cursus_aperire (
     redde FALSUM;
 }
 
-/* acta defectuum aperire: -defectus, aut plagula domus cum homo ludit */
+/* acta defectuum: -defectus, aut plagula domus cum homo ludit */
 interior vacuum
 _defectus_parare (
                Cursus* cursus,
@@ -6362,8 +6363,8 @@ _defectus_parare (
               character  sedes[AMBULATOR_DEFECTUS_VIA / II];
               character  via[AMBULATOR_DEFECTUS_VIA];
               character  additum[CC];
-    constans character*  data   = optiones->via_defectuum;
-    constans character*  domus;
+     constans character* data   = optiones->via_defectuum;
+     constans character* domus;
 
     cursus->persona_visa = -I;
     si (data && strcmp(data, "-") == ZEPHYRUM)
@@ -6372,7 +6373,7 @@ _defectus_parare (
     }
     si (!data)
     {
-        si (   optiones->fumus            > ZEPHYRUM
+        si (   optiones->fumus > ZEPHYRUM
             || optiones->occulta_latitudo > ZEPHYRUM
             || cursus->tempus.genus != HOROLOGIUM_LUDI_VERUM)
         {
