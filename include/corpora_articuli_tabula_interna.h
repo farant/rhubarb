@@ -1,0 +1,112 @@
+/*
+ * corpora_articuli_tabula_interna.h - PRIVATUM: tabula articulorum
+ *
+ * Status articulorum mundi unius: frustum unum octetorum sine locis
+ * memoriae, ergo una copia servatur. Corpora sola per indices nota
+ * sunt; situs eorum mundus (corpora.c) dat.
+ *
+ * NEXUS: articuli eiusdem corporis in ordine pendent. Nexus unus est
+ * articulus * II + latus (0: a, 1: b); -I finis.
+ */
+
+#ifndef CORPORA_ARTICULI_TABULA_INTERNA_H
+#define CORPORA_ARTICULI_TABULA_INTERNA_H
+
+/* <aedilis corpus="lib/corpora_articuli_tabula.c"/> */
+
+#include "latina.h"
+#include "corpora.h"
+#include "corpora_articuli.h"
+#include "piscina.h"
+#include "stereometria.h"
+
+/* pro indice corporis: mundus fixus */
+#define CORPUS_MUNDI       0xFFFFFFFFu
+
+nomen structura {
+                      i32 genus;
+                      i32 vivus;
+                      i32 generatio;
+                      i32 collidunt;
+                      i32 corpora[II];     /* aut CORPUS_MUNDI */
+                      s32 sequentes[II];   /* nexus; liberorum:
+                                              [0] articulus */
+       StereometriaVector ancorae[II];     /* ab origine corporis, axibus
+                                              eius; mundi: in mundo */
+    StereometriaQuaternio bases[II];       /* in corpore; axis = z. Initio
+                                              in mundo pares: angulus et
+                                              via inde metiuntur */
+                      f32 longitudo;
+                      f32 vis_maxima;
+                      f32 momentum_maximum;
+       StereometriaVector impulsus;        /* subgradus ultimi, mundi */
+       StereometriaVector momentum;
+                      f32 vis_gradus;
+                      f32 momentum_gradus;
+} CorporaArticulus;
+
+nomen structura {
+    i32 signum;
+    i32 octeti;
+    i32 capacitas;
+    i32 corpora;        /* capacitas mundi */
+    i32 vivi;
+    i32 summa;          /* loci umquam adhibiti */
+    s32 liber;
+    i32 seiungentes;    /* vivi quorum corpora se non tangunt */
+    i32 recusati;
+    i32 rupti;
+    i32 rupturae;       /* gradus ultimi */
+    i32 reservatum;
+} CorporaArticuliCaput;
+
+nomen structura {
+    CorporaArticuliCaput* caput;
+        CorporaArticulus* articuli;
+                     s32* primi;       /* corporum: nexus */
+          CorporaRuptura* rupturae;
+          memoriae_index  octeti;      /* frusti a capite */
+} CorporaArticuli;
+
+/* NIHIL si argumenta prava aut memoria deficit */
+CorporaArticuli*
+corpora_tabula_creare (
+    Piscina* piscina,
+        i32  capacitas,
+        i32  corpora);
+
+/* omnes abeunt; generationes manent */
+vacuum
+corpora_tabula_vacare (
+    CorporaArticuli* tabula);
+
+/* @novus: genus, corpora, ancorae, bases, mores; cetera hic ponuntur.
+ * Redde: index, aut -I si plena (numeratur) */
+s32
+corpora_tabula_inserere (
+              CorporaArticuli* tabula,
+    constans CorporaArticulus* novus);
+
+vacuum
+corpora_tabula_tollere (
+    CorporaArticuli* tabula,
+                i32  articulus);
+
+/* index, aut -I si manubrium vetus */
+s32
+corpora_tabula_invenire (
+      constans CorporaArticuli* tabula,
+    CorporaArticulusManubrium  manubrium);
+
+/* articulus vivus duo corpora se tangere vetat */
+b32
+corpora_tabula_seiungit (
+    constans CorporaArticuli* tabula,
+                         i32  corpus_a,
+                         i32  corpus_b);
+
+b32
+corpora_tabula_sana (
+    constans CorporaArticuli* tabula);
+
+#endif /* CORPORA_ARTICULI_TABULA_INTERNA_H */

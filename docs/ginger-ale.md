@@ -502,6 +502,10 @@ start gives the same bits on every machine and with any number of threads.
 | `corpora_vis` | A blast: pushes and spins bodies near a place, stopped by walls, and lists all it reached, also targets that are not bodies. | `corpora_vim_effundere(mundus, &vis, metae, n, tacti, capacitas)` |
 | `corpora_solum` | Flat ground with one round hole: where a shape touches ground, rim and wall. | `corpora_solum_quaerere(&solum, &forma, &situs, NIHIL, margo, &t)`; in a world: `corpora_foramen_petere` |
 | `corpora_clivus` | Uneven ground from heights on a square grid: a table of numbers, or a function sampled in tiles as bodies move. No round hole in it. | `corpora_clivus_tabulae(piscina, x, z, latus, &tabula)`, then in a world: `corpora_clivum_ponere(mundus, &mores)` |
+| `corpora_articuli` | Joints between two bodies, or a body and the fixed world: ball, distance, weld, hinge, slider. Any joint can break above a force or torque. Hinge and slider move freely: no limits, springs or motors yet. | `corpora_articulos_parare(mundus, piscina, capacitas)` once, then `corpora_articulum_addere(mundus, &mores)`; breaks: `corpora_rupturae` |
+| `corpora_articuli_solutor`, `corpora_articuli_solutor_interna` | Internal: keeps joints together while bodies move. | use `corpora_articuli` |
+| `corpora_articuli_tabula`, `corpora_articuli_tabula_interna` | Internal: the fixed-size table of joints and which body has which. | use `corpora_articuli` |
+| `corpora_mobile_interna` | Private header: how the two solvers see a moving body. | use `corpora` |
 | `corpora_quaterna_interna` | Private header: four numbers at once (`QUATERNA_ADDERE` and others; SSE2 on Intel, NEON on Apple and ARM, plain C elsewhere, same bits). | use `stereometria` |
 | `corpora_solutor` | Internal: moves groups of touching bodies. | use `corpora` |
 | `corpora_interna` | Private header: reads places and shapes of a world, for `corpora_iter` and `corpora_vis`. | use `corpora` |
@@ -517,6 +521,12 @@ for about twice the step time.
 `-scaena acervus -series build/pile` it runs a whole world and saves eight
 pictures; `-mensura` prints the time per step. `-scaena clivus -semen 3`
 lets rocks, barrels and balls tumble down a hillside of the game's terrain.
+`-scaena articuli -oculus 0 8 17 -gradus 180` shows the five joints side by
+side: lantern, bucket, gate, portcullis, and a shelf that a ball breaks off.
+
+Joints stay within 5 mm in ordinary use and 1 cm after hard knocks, as long
+as the heavier of two jointed bodies weighs at most about ten times the
+lighter one. At 30 to 1 expect 1.5 cm, at 100 to 1 over 3 cm.
 
 ### `fauces`
 
