@@ -620,10 +620,11 @@ _servatas (
             quot += (j < ARTES_NODI ? s->nodi : s->arci)
                 & IACTUS_VEXILLUM(j % ARTES_NODI) ? I : ZEPHYRUM;
         }
-        spatium = quot * (ICO + II) > LATITUDO - XVI - ICONES_X
-            ? (LATITUDO - XVI - ICONES_X) / quot : ICO + II;
+        spatium = quot * (ICO + II) > LATITUDO - XXIV - ICONES_X
+            ? (LATITUDO - XXIV - ICONES_X) / quot : ICO + II;
         per (j = ZEPHYRUM; j < II * ARTES_NODI; j++)
         {
+            x += j == ARTES_NODI && s->nodi ? VIII : ZEPHYRUM;
             si ((j < ARTES_NODI ? s->nodi : s->arci)
                 & IACTUS_VEXILLUM(j % ARTES_NODI))
             {
