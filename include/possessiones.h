@@ -10,7 +10,7 @@
  * non frangit. Plagula laesa aut ab alio ludo tenta non tangitur:
  * NIHIL redditur et ludus sine servando currit.
  *
- * PARS NOVA (exempli gratia artes): membrum in Possessiones, valor in
+ * PARS NOVA: membrum in Possessiones, valor in
  * VALORES, linea in _legere et in possessiones_servare.
  *
  * USUS:
@@ -23,6 +23,7 @@
 
 /* <aedilis corpus="lib/possessiones.c"/> */
 
+#include "artes.h"
 #include "latina.h"
 #include "ludus_servatus.h"
 #include "peculium.h"
@@ -30,11 +31,12 @@
 
 nomen structura {
     Peculium peculium;
+       Artes artes;
 } Possessiones;
 
 nomen structura PossessionesServatae PossessionesServatae;   /* opacum */
 
-/* nihil habetur */
+/* nihil habetur praeter puncta artium prima */
 vacuum
 possessiones_incipere (
     Possessiones* p);

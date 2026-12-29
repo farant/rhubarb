@@ -47,7 +47,59 @@ hic_manens constans structura {
             FINIS } },
     { "Electric", "Electric: lightning that jumps from enemy to enemy",
         { { MUTATIO_ADDE, IACTUS_ONUS_FULMINIS, 1.0f }, FINIS, FINIS,
+            FINIS } },
+    { "Five", "Five: five acorns at once",
+        { { MUTATIO_ADDE, IACTUS_QUOT, 2.0f }, FINIS, FINIS, FINIS } },
+    { "Snowball", "Snowball: grows every time it bounces",
+        { { MUTATIO_ADDE, IACTUS_SALTUS, 1.0f },
+          { MUTATIO_ADDE, IACTUS_INCREMENTUM, 0.3f }, FINIS, FINIS } },
+    { "Launch", "Launch: throws enemies up into the air",
+        { { MUTATIO_ADDE, IACTUS_SUBLATIO, 9.0f }, FINIS, FINIS,
+            FINIS } },
+    { "Busy sprout", "Busy sprout: turrets shoot twice as fast",
+        { { MUTATIO_MULTIPLICA, IACTUS_VIGOR, 2.2f }, FINIS, FINIS,
+            FINIS } },
+    { "Deep freeze", "Deep freeze: freezes solid with one hit",
+        { { MUTATIO_ADDE, IACTUS_ONUS_FRIGORIS, 0.6f }, FINIS, FINIS,
+            FINIS } },
+    { "Wildfire", "Wildfire: leaves a much bigger fire",
+        { { MUTATIO_ADDE, IACTUS_MACULA_IGNIS, 0.8f }, FINIS, FINIS,
+            FINIS } },
+    { "Lightning rod", "Lightning rod: a miss still strikes someone",
+        { { MUTATIO_ADDE, IACTUS_FULMEN_CADENS, 5.0f }, FINIS, FINIS,
+            FINIS } },
+    { "Ring", "Ring: eight acorns, all around you",
+        { { MUTATIO_ADDE, IACTUS_QUOT, 3.0f },
+          { MUTATIO_PONE, IACTUS_ORBIS, 1.0f }, FINIS, FINIS } },
+    { "Boomerang", "Boomerang: flies back, catch it to throw again",
+        { { MUTATIO_PONE, IACTUS_REDITUS, 1.0f }, FINIS, FINIS,
+            FINIS } },
+    { "Giant", "Giant: an enormous acorn that hits even harder",
+        { { MUTATIO_MULTIPLICA, IACTUS_CORPUS, 1.6f },
+          { MUTATIO_MULTIPLICA, IACTUS_AREA, 1.5f },
+          { MUTATIO_ADDE, IACTUS_DAMNUM, 1.0f }, FINIS } },
+    { "Garden", "Garden: turrets shoot acorns that sprout too",
+        { { MUTATIO_ADDE, IACTUS_GERMEN, 1.0f }, FINIS, FINIS,
+            FINIS } },
+    { "Ice trail", "Ice trail: leaves ice behind as it flies",
+        { { MUTATIO_ADDE, IACTUS_VESTIGIUM_FRIGORIS, 0.8f }, FINIS,
+            FINIS, FINIS } },
+    { "Fire trail", "Fire trail: leaves fire behind as it flies",
+        { { MUTATIO_ADDE, IACTUS_VESTIGIUM_IGNIS, 0.8f }, FINIS, FINIS,
+            FINIS } },
+    { "Storm", "Storm: lightning strikes whatever it flies over",
+        { { MUTATIO_ADDE, IACTUS_FULMEN_VOLANS, 2.6f }, FINIS, FINIS,
             FINIS } }
+};
+
+/* octo directiones: numeri certi, sine sinu */
+#define DIAGONALIS  0.70710678f
+
+hic_manens constans f32 ORBIS[VIII][II] = {
+    { 1.0f, 0.0f }, { DIAGONALIS, DIAGONALIS }, { 0.0f, 1.0f },
+    { -DIAGONALIS, DIAGONALIS }, { -1.0f, 0.0f },
+    { -DIAGONALIS, -DIAGONALIS }, { 0.0f, -1.0f },
+    { DIAGONALIS, -DIAGONALIS }
 };
 
 IactusForma
@@ -67,6 +119,7 @@ iactus_glandis (vacuum)
     f.campi[IACTUS_IMPULSUS]   = 4.0f;
     f.campi[IACTUS_SALTUS]     = 0.0f;
     f.campi[IACTUS_GERMEN]     = 0.0f;
+    f.campi[IACTUS_VIGOR]      = 1.0f;
     redde f;
 }
 
@@ -145,6 +198,15 @@ iactus_directio (
     f32 rectum_x  = *x;
     f32 rectum_z  = *z;
 
+    si (forma->campi[IACTUS_ORBIS] > 0.0f)
+    {
+        constans f32* d = ORBIS[index * VIII / iactus_numerus(forma,
+            IACTUS_QUOT) % VIII];
+
+        *x = rectum_x * d[ZEPHYRUM] - rectum_z * d[I];
+        *z = rectum_z * d[ZEPHYRUM] + rectum_x * d[I];
+        redde;
+    }
     *x = (rectum_x - rectum_z * latus) * ratio;
     *z = (rectum_z + rectum_x * latus) * ratio;
 }

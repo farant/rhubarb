@@ -35,6 +35,10 @@ _implere (
     p->peculium.res[PECULIUM_ASSECLA]     = IV;
     p->peculium.formae[I]                 = ASSECLA_SPINA;
     p->peculium.formae[III]               = ASSECLA_FLOS;
+    (vacuum)artes_mutare(&p->artes, ZEPHYRUM, IACTUS_FRIGIDA);
+    (vacuum)artes_punctum_addere(&p->artes);
+    (vacuum)artes_invenire(&p->artes, ARTES_CONCURSUS_VAPOR);
+    artes_servare(&p->artes, ZEPHYRUM, V);
 }
 
 interior vacuum
@@ -64,7 +68,10 @@ _sectio_circuitus (
     CREDO_AEQUALIS_I32((i32)status, (i32)LUDUS_SERVATUS_BONUS);
     CREDO_VERUM(memcmp(&data, &lecta, magnitudo(data)) == ZEPHYRUM);
 
+    CREDO_VERUM(artes_habet(&lecta.artes, ZEPHYRUM, IACTUS_FRIGIDA));
+
     CREDO_GRADUS("et quod minuitur minutum manet");
+    artes_reddere_omnes(&data.artes, ZEPHYRUM);
     data.peculium.nummi                   = VII;
     data.peculium.res[PECULIUM_ASSECLA]   = ZEPHYRUM;
     data.peculium.formae[I]               = ASSECLA_SIMPLEX;

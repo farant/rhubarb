@@ -377,6 +377,8 @@ ambulator_hypogeum_agere (
     }
     (vacuum)ligamina_ictum(&h->ligamina, HARENA_ACTIO_EXI);
     (vacuum)ligamina_ictum(&h->ligamina, HARENA_ACTIO_TABELLA);
+    h->descensus.iactus.modi[ZEPHYRUM] =
+        h->possessiones->artes.nodi[ZEPHYRUM];
     per (; gradus > ZEPHYRUM && intus; gradus--)
     {
         intus = _gradi(h, ratio);

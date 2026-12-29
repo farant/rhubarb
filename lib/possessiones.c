@@ -9,6 +9,7 @@
 #define POSSESSOR        "possessiones"
 #define FORMAE_TITULUS   "possessiones.formae"
 #define FORMAE_MENSURA   LXIV
+#define ARTES_TITULUS    "possessiones.artes"
 #define SCHEDA           LXIV
 
 #define VALOR_NUMERUS(titulus, descriptio) \
@@ -26,7 +27,8 @@ hic_manens constans ConstitutioDeclaratio VALORES[] = {
     VALOR_NUMERUS("possessiones.pinnae", "Feathers"),
     VALOR_NUMERUS("possessiones.calcei", "Pairs of swift shoes"),
     VALOR_NUMERUS("possessiones.asseclae", "Pets"),
-    VALOR_TEXTUS(FORMAE_TITULUS, "63", "What each pet has grown into")
+    VALOR_TEXTUS(FORMAE_TITULUS, "63", "What each pet has grown into"),
+    VALOR_TEXTUS(ARTES_TITULUS, "255", "The skill tree")
 };
 
 nomen structura {
@@ -61,6 +63,7 @@ possessiones_incipere (
 {
     memset(p, ZEPHYRUM, magnitudo(*p));
     peculium_incipere(&p->peculium, ZEPHYRUM);
+    artes_incipere(&p->artes);
 }
 
 
@@ -114,6 +117,23 @@ _numerus (
         s->tabula, titulus, CONSTITUTIO_NUMERUS, NIHIL));
 }
 
+/* textus vacuus aut pravus: artes primae manent */
+interior vacuum
+_artes_legere (
+     Artes* a,
+    chorda  textus)
+{
+    character linea[ARTES_LINEA_MAXIMA];
+
+    si (   textus.mensura > ZEPHYRUM
+        && textus.mensura < (i32)ARTES_LINEA_MAXIMA)
+    {
+        memcpy(linea, textus.datum, (size_t)textus.mensura);
+        linea[textus.mensura] = '\\0';
+        (vacuum)artes_legere(a, linea);
+    }
+}
+
 interior vacuum
 _legere (
     constans PossessionesServatae* s,
@@ -134,6 +154,9 @@ _legere (
     }
     _formas_legere(c, constitutio_textus(s->tabula, constitutio_ansa(
         s->tabula, FORMAE_TITULUS, CONSTITUTIO_TEXTUS, NIHIL)));
+    _artes_legere(&p->artes, constitutio_textus(s->tabula,
+        constitutio_ansa(s->tabula, ARTES_TITULUS, CONSTITUTIO_TEXTUS,
+            NIHIL)));
 }
 
 PossessionesServatae*
@@ -218,6 +241,7 @@ possessiones_servare (
                 Piscina* scheda;
         ConstitutioGrex* grex;
               character  formae[FORMAE_MENSURA];
+              character  artes[ARTES_LINEA_MAXIMA];
               character  summa[CXXVIII];
                     b32  factum;
                     i32  k;
@@ -242,6 +266,9 @@ possessiones_servare (
     _formas_scribere(c, formae);
     constitutio_grex_ponere(grex, FORMAE_TITULUS,
         constitutio_valor_crudus(_ch(formae)));
+    artes_scribere(&p->artes, artes);
+    constitutio_grex_ponere(grex, ARTES_TITULUS,
+        constitutio_valor_crudus(_ch(artes)));
     sprintf(summa, "%d %s, %d pets", (integer)c->nummi,
         peculium_nummi_titulus(c->nummi),
         (integer)c->res[PECULIUM_ASSECLA]);

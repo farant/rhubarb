@@ -96,6 +96,9 @@
     <familia titulus="tormentum" utitur="mundus"
              descriptio="persona se in metam procul iacit"
              moduli="tormentum tormentum_lusor tormentum_lusor_constitutio"/>
+    <familia titulus="unda" utitur="mundus"
+             descriptio="persona in unda terrae vehitur"
+             moduli="unda_lusor unda_lusor_constitutio unda_pictura"/>
     <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
@@ -120,10 +123,12 @@
     <familia titulus="merces" utitur="pugna pedisequi"
              descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
              moduli="peculium praeda asseclae"/>
-    <familia titulus="possessiones" utitur="merces" moduli="possessiones"
+    <familia titulus="possessiones" utitur="merces artes" moduli="possessiones"
              descriptio="quidquid lusor in omni parte ludi secum fert, et plagula eius"/>
     <familia titulus="iactus" moduli="iactus"
              descriptio="quid iactus faciat et quomodo modi eum mutent: numeri et regulae solae"/>
+    <familia titulus="artes" utitur="iactus" moduli="artes artes_tabella"
+             descriptio="arbor artium glandis: puncta, series servatae, liber concursuum, tabella eius"/>
     <familia titulus="missilia" utitur="pugna iactus" moduli="missilia"
              descriptio="res iactae in pugna: volant, feriunt, resiliunt, turres gignunt; sine pictura"/>
     <familia titulus="pedisequi" moduli="pedisequi"
@@ -134,6 +139,9 @@
     <familia titulus="antrum" moduli="antrum antrum_statua"
              utitur="terrenum"
              descriptio="ora antrorum in rupibus: ubi, ex semine, et qua forma"/>
+    <familia titulus="mercator_pictura"
+             moduli="forma_locanda mercator_pictura"
+             descriptio="mercator, focus, cista: res pictae quas ludi plures locant"/>
     <familia titulus="nidi" moduli="nidi"
              descriptio="ubi hostes mundi domi sint, ex semine"/>
     <familia titulus="plastica"
@@ -189,6 +197,8 @@
              moduli="castella castella_herbae castella_materia castella_situs
                      castella_statua castella_terra muri muri_aureum
                      genitor_turris"/>
+    <familia titulus="castra" moduli="castra"
+             descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>
     <familia titulus="saltator"
              descriptio="ludus alter: saltus in plano, oculus lateralis; ambulatorem et compagem applicationum nescit"
              moduli="saltator_constitutio saltator_editio saltator_servata
@@ -196,7 +206,7 @@
              plagulae="tools/saltator.c"/>
     <familia titulus="harena"
              descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
-             moduli="explosio harena_acta harena_apparatus harena_carrus harena_carrus_campus
+             moduli="explosio harena_acta harena_apparatus harena_artes harena_carrus harena_carrus_campus
                      harena_carrus_pictura harena_conclave harena_descensus
                      harena_descensus_pictura harena_elementa
                      harena_elementa_pictura harena_fenestra
@@ -216,9 +226,9 @@
              plagulae="tools/vorago.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator ambulator_antra ambulator_castella ambulator_constitutio ambulator_silva
+             moduli="ambulator ambulator_antra ambulator_castella ambulator_castra ambulator_constitutio ambulator_silva
                      ambulator_defectus ambulator_iussum ambulator_officina
-                     ambulator_gigas ambulator_hypogeum ambulator_pugna
+                     ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda
                      ambulator_pugna_pictura ambulator_pugna_sonus
                      genitor_index genitor_tabella"
              plagulae="tools/ambulator.c"/>
