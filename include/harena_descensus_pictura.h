@@ -22,6 +22,7 @@
 #include "harena_gigas_pictura.h"
 #include "harena_hypogeum_pictura.h"
 #include "harena_elementa_pictura.h"
+#include "harena_fauces_pictura.h"
 #include "harena_iactus_pictura.h"
 #include "harena_merces_pictura.h"
 #include "harena_mores.h"
@@ -45,6 +46,7 @@ nomen structura {
        HarenaMercesPictura* mercium;
        HarenaIactusPictura* iactuum;
      HarenaElementaPictura* elementorum;
+       HarenaFaucesPictura* faucium;
             constans Pugna* pugna;       /* gradus ultimi; NIHIL ante */
   constans HarenaDescensus* descensus;
                        b32  gigas_pingitur;

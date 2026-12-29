@@ -1,0 +1,29 @@
+<interrogationes unitas="harena_fauces">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a player on a dungeon floor become a hole?
+    <responsum symbolum="harena_fauces_ante harena_fauces_post HarenaFauces" via="tools/harena.c">Set
+      HarenaDescensusMores.fauces to the settings, HarenaFauces.copia to
+      the number of uses, and petunt[k] from the button in every step.
+      harena_descensus calls harena_fauces_ante and harena_fauces_post
+      around the step of the floor. To try it: bin/harena -hypogeum
+      -fauces 9, then H or a press on the left stick.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the hole refuse to open or stop at a place on the floor?
+    <responsum symbolum="harena_fauces_licet">Its circle never touches a
+      wall, a tall thing, a gap or stairs, and it never enters a shrine or
+      a camp, so nothing sacred can be swallowed and the player can always
+      climb out where it is. It shrinks to pass a doorway. A refusal costs
+      no use; negatum tells it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens when the second player asks while the first is a hole?
+    <responsum symbolum="harena_fauces_lusor">Nothing: one hole per world.
+      The request is refused, no use is taken, and it works again once the
+      first hole has closed.</responsum>
+  </interrogatio>
+
+</interrogationes>

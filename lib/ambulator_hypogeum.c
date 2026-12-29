@@ -34,6 +34,7 @@ structura AmbulatorHypogeum {
                Pugna  pugna;
                Pugna  prior;
 AmbulatorHypogeumMores mores;         /* vocantis */
+   HarenaFaucesMores faucium;
             Ligamina  ligamina;
          GradusAequi  aequi;
          HarenaSonus  sonus;
@@ -73,6 +74,7 @@ ambulator_hypogeum_creare (
     memset(h, ZEPHYRUM, magnitudo(*h));
     h->piscina      = piscina;
     h->sp           = sp;
+    h->faucium      = harena_fauces_mores_ordinarii();
     h->scriptura  = tabula_pixelorum_creare_nuda(piscina,
         HARENA_SCRIPTURAE_LATITUDO, HARENA_SCRIPTURAE_ALTITUDO);
     si (   !h->scriptura
@@ -102,6 +104,7 @@ _mores (
     m.mercium     = h->mores.mercium;
     m.iactus      = h->mores.iactuum;
     m.elementa    = h->mores.elementorum;
+    m.fauces      = &h->faucium;
     m.saltus_per  = h->mores.visus->saltus_per;
     m.carrus_per  = h->mores.visus->carrus_per;
     m.vorago_per  = h->mores.visus->vorago_per;
@@ -308,6 +311,8 @@ _gradi (
     memset(voluntates, ZEPHYRUM, magnitudo(voluntates));
     voluntates[ZEPHYRUM]            = _voluntas(h);
     d->iactus.voluntates[ZEPHYRUM]  = _iactus_voluntas(h);
+    d->fauces->petunt[ZEPHYRUM]     = !h->automaton
+        && ligamina_ictum(&h->ligamina, HARENA_ACTIO_FAUCES);
     h->pugna.athletae[ZEPHYRUM].portata
         = h->mores.visus->portata[h->persona[ZEPHYRUM]];
     d->exitus_petitur  = h->exitus_petitur;

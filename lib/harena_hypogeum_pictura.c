@@ -1,6 +1,7 @@
 /* harena_hypogeum_pictura.c - vide harena_hypogeum_pictura.h */
 
 #include "harena_hypogeum_pictura.h"
+#include "fauces_pictura.h"
 #include "partes_hypogei.h"
 #include "sors.h"
 #include "statua_structor.h"
@@ -209,15 +210,21 @@ _ex_partibus (
                       i32  varietas,
                     Forma* forma)
 {
-    PartisForma f = partes_hypogei_forma(genus);
+    PartisForma  f = partes_hypogei_forma(genus);
+         Statua* statua;
 
     f.longitudo  = longitudo;
     f.latitudo   = latitudo;
     f.imum       = imum;
     f.summum     = summum;
     f.varietas   = varietas;
-    redde _formare(p->piscina, partes_hypogei_struere(p->piscina,
-        THEMA_PARTIUM[thema], &f), forma);
+    statua       = partes_hypogei_struere(p->piscina,
+        THEMA_PARTIUM[thema], &f);
+    si (statua && genus == PARS_SOLUM)
+    {
+        fauces_solum_aperire(statua);     /* harena_fauces.h */
+    }
+    redde _formare(p->piscina, statua, forma);
 }
 
 /* materia quae ipsa lucet: post finem ponitur */

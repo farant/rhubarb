@@ -1,0 +1,12 @@
+<interrogationes unitas="harena_fauces_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how is the player who became a hole drawn on a dungeon floor?
+    <responsum symbolum="harena_fauces_picturam_gradui harena_fauces_picturam_ponere harena_fauces_locare">After
+      each step harena_fauces_picturam_gradui hides that player and keeps
+      the last two places; in each frame harena_fauces_picturam_ponere
+      opens the floor between them and harena_fauces_locare draws the
+      shaft. harena_descensus_pictura does all three.</responsum>
+  </interrogatio>
+
+</interrogationes>

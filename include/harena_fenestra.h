@@ -29,6 +29,7 @@ nomen enumeratio {
     HARENA_ACTIO_ORDINARIUS,     /* in tabella: numerus ad ordinarium */
     HARENA_ACTIO_EXI,
     HARENA_ACTIO_ARBOR,          /* artes glandis */
+    HARENA_ACTIO_FAUCES,         /* lusor foramen fit */
     HARENA_ACTIO_PERSONA_PRIOR,
     HARENA_ACTIO_PERSONA_I,      /* haec et sex sequentes: 1 .. 7 */
     HARENA_ACTIO_PERSONA_ULTIMA = HARENA_ACTIO_PERSONA_I

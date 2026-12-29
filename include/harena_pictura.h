@@ -91,6 +91,13 @@ harena_picturam_athletas_celare (
     HarenaPictura* pictura,
               b32  celantur);
 
+/* unus tantum: nec ipse nec umbra eius nec vestigium. Initio nemo */
+vacuum
+harena_picturam_athletam_celare (
+    HarenaPictura* pictura,
+              i32  athleta,
+              b32  celatur);
+
 /* foramen in solo (fauces_pictura.h): intra circulum materiae
  * perforabiles non pinguntur. @radius ZEPHYRUM (initio): nullum */
 vacuum
