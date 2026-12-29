@@ -1073,3 +1073,17 @@ terrenum does not know orbis: the walker wires
   only species with negative `aqua_supra` grow. Reed cells come first.
 - A species with COPIA counts as an ARBOR resource: it is drawn by the
   tree path and shows in counts of trees.
+
+## 2026-12-28 - terrenum_colores read 21 floats through a 3-float array
+
+- `TerrenumColores` is seven colours of three floats. The blend ran one
+  loop of 21 over `colores.harena`. The members lie back to back, so the
+  values were the right ones with MSVC, clang and gcc, and no memory
+  outside the struct was touched. But indexing past `harena[2]` is
+  undefined in C: gcc -O2 warns (`aggressive-loop-optimizations`,
+  an error under our flags) and could cut the loop short one day.
+- Now each colour is added by name. Same order of operations, same bits.
+- Section "colores mixtos" checks all seven colours against their own
+  sum. The strict gcc run (`tools/linux/probatio.sh`, -O2 -Werror)
+  compiles this file and refuses the old form.
+- A gcc scan of every `lib/*.c` and `tools/*.c` found no second case.

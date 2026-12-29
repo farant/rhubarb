@@ -1279,6 +1279,38 @@ terrenum_clivus (
     redde (f32)sqrt((f64)(dx * dx + d_z * d_z));
 }
 
+/* c += pondus * a, color unus */
+interior vacuum
+_colorem_addere (
+             f32* c,
+    constans f32* a,
+             f32  pondus)
+{
+    i32 j;
+
+    per (j = ZEPHYRUM; j < III; j++)
+    {
+        c[j] += pondus * a[j];
+    }
+}
+
+/* summa += pondus * a, quisque color per nomen suum: una ansa per
+ * harena[0..20] fines seriei excederet, etsi colores contigui sunt */
+interior vacuum
+_colores_addere (
+             TerrenumColores* summa,
+    constans TerrenumColores* a,
+                         f32  pondus)
+{
+    _colorem_addere(summa->harena, a->harena, pondus);
+    _colorem_addere(summa->gramen, a->gramen, pondus);
+    _colorem_addere(summa->pratum, a->pratum, pondus);
+    _colorem_addere(summa->siccum, a->siccum, pondus);
+    _colorem_addere(summa->saxum, a->saxum, pondus);
+    _colorem_addere(summa->aqua_vadosa, a->aqua_vadosa, pondus);
+    _colorem_addere(summa->aqua_alta, a->aqua_alta, pondus);
+}
+
 vacuum
 terrenum_colores (
     constans TerrenumRegio* regio,
@@ -1286,29 +1318,21 @@ terrenum_colores (
                        f32  z,
            TerrenumColores* colores)
 {
-    f32  pondera[TERRENUM_MINORES_MAXIMAE + I];
-    f32* c = colores->harena;
-    i32  k;
-    i32  j;
+    f32 pondera[TERRENUM_MINORES_MAXIMAE + I];
+    i32 k;
 
     terrenum_pondera(regio, x, z, pondera);
-    /* TerrenumColores series f32 est: VII colores, XXI numeri */
-    per (j = ZEPHYRUM; j < XXI; j++)
-    {
-        c[j] = pondera[ZEPHYRUM] * regio->formula.colores.harena[j];
-    }
+    memset(colores, ZEPHYRUM, magnitudo(*colores));
+    _colores_addere(colores, &regio->formula.colores,
+        pondera[ZEPHYRUM]);
     per (k = ZEPHYRUM; k < regio->minorum_numerus; k++)
     {
-        constans f32* a = regio->minores[k].formula.colores.harena;
-
         si (pondera[k + I] <= 0.0f)
         {
             perge;
         }
-        per (j = ZEPHYRUM; j < XXI; j++)
-        {
-            c[j] += pondera[k + I] * a[j];
-        }
+        _colores_addere(colores, &regio->minores[k].formula.colores,
+            pondera[k + I]);
     }
 }
 
