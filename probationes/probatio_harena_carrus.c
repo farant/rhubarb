@@ -202,8 +202,8 @@ _sectio_altitudo_saltus (
     CREDO_VERUM(summa[IV] == summa[III]);
 }
 
-/* clivus: sursum tardius, deorsum citius; saltus in clivo a ferro idem
- * fere ac in plano se levat */
+/* clivus: sursum tardius, deorsum citius. Deorsum saltus super locum
+ * suum tam altus est quam in plano, sursum super ferrum */
 interior vacuum
 _sectio_clivus (
     CredoContextus* c)
@@ -219,6 +219,9 @@ _sectio_clivus (
         HarenaCarrusCorpus corpus;
                        f32 clivus   = k ? -1.0f : 1.0f;
                        f32 distans  = 0.0f;
+                       f32 altum    = 0.0f;
+                       f32 y_saltus;
+                       f32 altitudo;
                        i32 descensus = ZEPHYRUM;
 
         memset(&campus, ZEPHYRUM, magnitudo(campus));
@@ -227,6 +230,7 @@ _sectio_clivus (
         campus.tractus[0].y_finis  = 100.0f * clivus;
         campus.celeritas           = 9.0f;
         CREDO_VERUM(harena_carrus_corpus_ponere(&campus, 2.0f, &corpus));
+        y_saltus = corpus.y;
         per (n = ZEPHYRUM; n < C; n++)
         {
             f32 supra;
@@ -236,12 +240,15 @@ _sectio_clivus (
             CREDO_FALSUM(vexilla & HARENA_CARRUS_CECIDIT);
             supra    = corpus.y - corpus.x * clivus;
             distans  = supra > distans ? supra : distans;
+            altum    = corpus.y - y_saltus > altum && descensus == ZEPHYRUM
+                ? corpus.y - y_saltus : altum;
             descensus += vexilla & HARENA_CARRUS_DESCENDIT ? I
                 : ZEPHYRUM;
         }
         via[k] = corpus.x - 2.0f;
-        CREDO_VERUM(distans > 1.2f);
-        CREDO_VERUM(distans < 1.9f);
+        altitudo = k ? altum : distans;
+        CREDO_VERUM(altitudo > 1.4f);
+        CREDO_VERUM(altitudo < 1.7f);
         CREDO_AEQUALIS_I32(descensus, I);
         CREDO_VERUM(corpus.in_ferro);
     }
@@ -338,6 +345,56 @@ _sectio_oculus (
         CREDO_VERUM(summa <= HARENA_CARRUS_AMPLITUDO);
         CREDO_VERUM(r->carrus.oculus_amplitudo < 1.1f);
     }
+}
+
+/* saltus longissimi e clivo praecipiti: ferrum sub carro videtur */
+interior vacuum
+_sectio_volatus (
+    CredoContextus* c)
+{
+    i32 volat = ZEPHYRUM;
+    i32 extra = ZEPHYRUM;
+    i32 s;
+
+    per (s = I; s <= VI; s++)
+    {
+        Res* r       = _parare(c, (i64)s, XI, I);
+        i32  tenendi = ZEPHYRUM;
+        i32  n;
+
+        r->automaton[ZEPHYRUM] = VERUM;
+        per (n = ZEPHYRUM; n < GRADUS_MAXIMI
+            && !harena_carrus_peractum(&r->carrus); n++)
+        {
+               constans HarenaCarrus* carrus = &r->carrus;
+            constans HarenaCarrusCorpus* k = &carrus->corpora[ZEPHYRUM];
+            constans HarenaCarrusTractus* t
+                = &carrus->campus.tractus[k->tractus];
+            i32 tractus = k->tractus;
+            f32 y;
+
+            r->pugna.athletae[ZEPHYRUM].vita = V;
+            si (k->in_ferro && tenendi == ZEPHYRUM && t->y_finis
+                - t->y_initii < -0.7f * (t->x_finis - t->x_initii))
+            {
+                tenendi = HARENA_CARRUS_TENENDI_SUMMUM;
+            }
+            r->automaton[ZEPHYRUM] = tenendi == ZEPHYRUM;
+            r->v[ZEPHYRUM].saltus  = tenendi > ZEPHYRUM;
+            tenendi               -= tenendi > ZEPHYRUM ? I : ZEPHYRUM;
+            _gradus(r);
+            si (   !k->in_ferro && !carrus->abest[ZEPHYRUM]
+                && harena_carrus_libra(&carrus->campus, k->x, 0.0f,
+                &tractus, &y) && k->y - y > 5.0f)
+            {
+                volat++;
+                extra += carrus->oculus_y - y
+                    > 5.6f * carrus->oculus_amplitudo ? I : ZEPHYRUM;
+            }
+        }
+    }
+    CREDO_VERUM(volat > CC);
+    CREDO_VERUM(extra * XX < volat);
 }
 
 /* sine saltu: cadit, cor amittit, ad lucernam redit; tandem perit */
@@ -477,6 +534,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "clivus", _sectio_clivus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "impetus", _sectio_impetus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "oculus", _sectio_oculus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "volatus", _sectio_volatus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "casus", _sectio_casus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saxum", _sectio_saxum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "duo", _sectio_duo, NIHIL, NIHIL, NIHIL, NIHIL },

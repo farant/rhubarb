@@ -15,7 +15,7 @@
 #define GRAVITAS_LEVIS   22.0f
 #define GRAVITAS_TRACTUS 3.0f
 #define GRAVITAS         44.0f
-#define CASUS_MAXIMUS    20.0f
+#define CASUS_MAXIMUS    30.0f
 #define PETITIO          VII            /* gradus */
 #define MORA             V
 #define FERRI_TACTUS     0.6f
@@ -277,6 +277,10 @@ harena_carrus_corpus_gradi (
         k->petitio   = ZEPHYRUM;
         k->mora      = ZEPHYRUM;
         k->tenti     = ZEPHYRUM;
+        /* deorsum: motus clivi saltum non minuit, altitudo super locum
+         * saltus ubique plena est. Sursum: manet, aliter ferrum surgens
+         * carrum statim caperet */
+        k->clivi_vy  = k->clivi_vy < 0.0f ? 0.0f : k->clivi_vy;
         k->vy        = SALTUS_VIS + k->clivi_vy;
         k->in_ferro  = FALSUM;
         k->levat     = VERUM;
