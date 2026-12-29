@@ -27,6 +27,9 @@
  * SECTIO: versura acris in solo terram secat (gleba foras exilit); qui ex
  * ea exit, aut in alteram partem se vertit, impellitur.
  *
+ * OCULUS: ubi saxum post personam lineam eius secaret, oculus supra
+ * tollitur (oculi_elatio) potius quam ad personam trahitur.
+ *
  * SAXA angusta (latitudine infra IV unitates) unda tegit usque ad
  * mores.tegit: in agro saxorum aequa manet. Rupes et colles tota
  * altitudine manent.
@@ -130,6 +133,7 @@ nomen structura {
                 f32 festinatio;    /* 0 .. 1: quantum ultra ordinariam,
                                     * lenita */
                 f32 recessus;      /* oculi, 0 .. 1, lenitus */
+                f32 oculi_elatio;  /* gradus supra inclinationem suam */
                 f32 oculi_quies;   /* secundae ex quo manus oculum
                                     * vertit */
                 b32 finienda;      /* petitiones pendentes */

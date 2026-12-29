@@ -465,6 +465,66 @@ _sectio_sectionis (
     unda_lusor_purgare(&t->u, &t->l);
 }
 
+/* pars lineae oculi libera */
+interior f32
+_pars_oculi (
+    constans Theatrum* t)
+{
+    MundusOculiSitus situs = mundus_oculi_situs(t->l.oculi_gyrus);
+
+    situs.distantia   = t->l.mores.oculi_distantia;
+    situs.inclinatio  = t->l.oculi_inclinatio;
+    redde mundus_oculi_distantia_libera(&t->l.mundus, ZEPHYRUM,
+        t->l.forma.altitudo, &situs) / situs.distantia;
+}
+
+/* gradus @n ante murum, qui II unitates a tergo manet */
+interior vacuum
+_ante_murum (
+    Theatrum* t,
+         i32  n)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        t->u.z = 12.0f;
+        _gradi(t, I);
+    }
+}
+
+interior vacuum
+_sectio_elationis (
+    CredoContextus* c)
+{
+    Theatrum* t = _theatrum(c);
+
+    CREDO_GRADUS("muro a tergo oculus supra tollitur");
+    _ponere(t, 20.0f, 12.0f, 0.0f);
+    t->l.oculi_gyrus = mundus_oculi_gyrus_post(0.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    _ante_murum(t, XXX);
+    CREDO_F32_PROXIMUS(t->u.oculi_elatio, 0.0f, 0.001f);
+    CREDO_VERUM(_pars_oculi(t) < 0.5f);
+    _ante_murum(t, C);
+    CREDO_VERUM(t->u.oculi_elatio > 20.0f);
+    CREDO_VERUM(_pars_oculi(t) > 0.6f);
+
+    CREDO_GRADUS("manus regens oculum sibi retinet");
+    t->u.oculi_quies = 0.0f;
+    _gradi(t, I);
+    CREDO_F32_PROXIMUS(t->u.oculi_elatio, 0.0f, 0.001f);
+    unda_lusor_purgare(&t->u, &t->l);
+
+    CREDO_GRADUS("in aperto non tollitur");
+    _ponere(t, 20.0f, 20.0f, 0.0f);
+    t->l.oculi_inclinatio = MUNDUS_OCULI_INCLINATIO;
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    _gradi(t, LX);
+    CREDO_F32_PROXIMUS(t->u.oculi_elatio, 0.0f, 0.001f);
+    unda_lusor_purgare(&t->u, &t->l);
+}
+
 interior vacuum
 _sectio_pictura (
     CredoContextus* c)
@@ -705,6 +765,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "onus", _sectio_onus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gyri", _sectio_gyri, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sectio", _sectio_sectionis, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "elatio", _sectio_elationis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pictura", _sectio_pictura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saxa", _sectio_saxa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "positura", _sectio_positura, NIHIL, NIHIL, NIHIL, NIHIL },
