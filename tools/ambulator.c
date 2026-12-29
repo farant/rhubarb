@@ -491,11 +491,8 @@
 #define MUNDI_COMMUNIS_SEMEN  VII
 #define MUNDI_COMMUNIS_LATUS  CCLVI
 
-/* AEDIFICATIO PRAEGUSTUS (solum in MacBook): servata propria, ne vera
- * umquam tangantur, etiam sine -possessiones */
 #define POSSESSIONUM_VIA \
-    "Documents/projects/rhubarb-praegustus/build/ambulator/" \
-    "possessiones-praegustus.volumen"
+    ".rhubarb/servata/ambulator/possessiones.volumen"
 #define ADDITAMENTA_MAXIMA      VIII
 /* -inclinatio non data */
 #define INCLINATIO_NULLA        (-C)
