@@ -81,6 +81,12 @@ ambulator_hypogeum_agere (
                   i32  latitudo,
                   i32  altitudo);
 
+/* VERUM semel postquam lusor artes suas in tabella (T) mutavit et eam
+ * clausit: possessiones servandae */
+b32
+ambulator_hypogeum_artes_mutatae (
+    AmbulatorHypogeum* h);
+
 /* inter pictrix_quadrum_incipere et praesentare */
 b32
 ambulator_hypogeum_pingere (

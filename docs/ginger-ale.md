@@ -215,7 +215,8 @@ A character in a level.
 |---|---|---|
 | `unda_lusor` | Surfing on a wave of earth: twice running speed over any ground, up cliffs and across water. Works in any game built on `mundus_lusor`. | `unda_lusor_incipere(&u, &l)`, `unda_lusor_curare(&u, &l, dt)` |
 | `unda_lusor_constitutio` | Its settings (`unda.*`) in the settings table. | `unda_lusor_constitutio_instituere(tabula, &mores, &causa)` |
-| `unda_pictura` | The wave itself: slabs of earth, sand, rock, snow or water that burst up along the path, and the crest left at the end. | `unda_picturam_gradui(p, &u, genus, dt)` |
+| `unda_pictura` | The wave itself: slabs of earth, sand, rock, snow or water that burst up along the path, the long boulder under the feet, and the crest left at the end. | `unda_picturam_gradui(p, &u, genus, dt)` |
+| `unda_positura` | The surfing pose for any character: sideways, knees bent, arms out, with a throw and a landing. | `unda_posituram_locare(p, &u, &locata)` |
 
 ### `orbis`
 
@@ -694,6 +695,7 @@ third floor. A second player can join there too.
 | `harena_merces_pictura` | Draws the camp, the merchant, wares, acorns and pets, all built from code. | `harena_merces_locare(mp, &merces, &h, index, mundi)` |
 | `harena_merces_scriptura` | Writes the acorn count, dash charges, prices and messages. | `harena_merces_scribere(&merces, &mores, &pugna, tabula, piscina, VERUM)` |
 | `harena_artes` | Watches the fight for combinations of skills and elements and writes new ones into the notebook of `artes`. | after each step: `harena_artes_gradi(&h, &artes, &d->iactus.missilia, &d->elementa.leges)` |
+| `harena_arbor` | Works the skill tree screen with the dungeon's keys and left stick, and writes the "New in your notebook" message. Used by the dungeon game and by the walker's caves. | `harena_arborem_aperire(&a, player)`, then every step `harena_arborem_curare(&a, &ligamina, &artes)` |
 | `harena_iactus` | Joins the thrown acorn to the dungeon: throws in hand that come back one by one, the nearest enemy when nobody aims, barrels, the switches as settings. | put `d->iactus.voluntates[k]` before `harena_descensus_gradi` |
 | `harena_elementa` | Joins the elements to the dungeon; with the setting `elementa.dolia` every barrel is a frost barrel, and a thrown acorn with `iactus.frigida`, `iactus.ignea` or `iactus.fulgens` brings its element to whoever it hits and to the floor. | `harena_elementa_gradi` last, after everything that hurts |
 | `harena_elementa_pictura` | Draws frozen enemies' crystals, ice and fire on the floor, flames on burning enemies, lightning, what an acorn or sprout carries, and frosted barrels; throws shards, plays the sounds. It reads only the state of `pugna_elementa`, so frost from any source looks the same. | `harena_elementa_locare(p, &elementa, hypogeum, missilia, pugna, index, mundi, pars)` |

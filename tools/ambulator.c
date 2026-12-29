@@ -419,7 +419,7 @@
 #define GIGANTIS_LOCATAE     720
 #define LOCATAE_MAXIMAE      (III * TERRENUM_TESSERAE_MAXIMAE + XXXII \
                               + PULVIS_MAXIMUS + CADENTIA_MAXIMA \
-                              + UNDA_GLEBAE_MAXIMAE \
+                              + UNDA_PICTURAE_LOCATAE \
                               + CASTELLA_SITUS_LOCI \
                               + SAXA_LOCATA_MAXIMA \
                               + AMBULATOR_PUGNAE_LOCATAE \
@@ -2541,9 +2541,11 @@ _personam_undae_inclinare (
     constans StatuaLocata* origo,
              StatuaLocata* locata)
 {
-    si (origo->statua == cursus->ambulator.latus.persona)
+    si (   cursus->unda.positura
+        && origo->statua == cursus->ambulator.latus.persona)
     {
-        unda_picturam_corpori(&cursus->unda.lusor, locata);
+        unda_posituram_locare(cursus->unda.positura,
+            &cursus->unda.lusor, locata);
     }
 }
 
@@ -2756,6 +2758,8 @@ _constitutionem_curare (
     Cursus* cursus)
 {
     (vacuum)ambulator_constitutionem_applicare(&cursus->constitutio);
+    castra_mores_ponere(&cursus->castra.index,
+        &cursus->constitutio.castra);
     cursus->ambulator.latus.lusor.mores  = cursus->constitutio.lusor;
     /* gigas vigilans: oculus leniter recedit */
     cursus->ambulator.latus.lusor.mores.oculi_distantia *= 1.0f
@@ -2871,6 +2875,8 @@ _undam_curare (
     q.pugna         = cursus->pugna_valet ? &cursus->pugna : NIHIL;
     q.nivalis       = _nix_adest(cursus);
     q.secundae      = (f32)ms / 1000.0f;
+    ambulator_undam_personae(&cursus->unda, m->persona,
+        m->tituli_personae, m->generatio_statuarum);
     si (!ambulator_undam_curare(&cursus->unda, &m->lusor, &q))
     {
         redde FALSUM;
@@ -3711,6 +3717,8 @@ _castra_parare (
 
     (vacuum)ambulator_castra_incipere(&cursus->castra, cursus->piscina,
         (i64)optiones->terrenum, mercator.statua);
+    castra_mores_ponere(&cursus->castra.index,
+        &cursus->constitutio.castra);
     /* tentoria ante tesseras primas adsint (gressus) */
     ambulator_castra_omnia(&cursus->castra, &cursus->regio_limacum,
         (f32)optiones->initium_x, (f32)optiones->initium_z);
@@ -3984,6 +3992,14 @@ _clavem_premere (
         e.datum.clavis.codex = (EventusCodex)(
             (s32)EVENTUS_CODEX_LITTERAE + (s32)(clavis - 'a'));
     }
+    si (cursus->in_hypogeo)
+    {
+        /* pressa et statim soluta */
+        ambulator_hypogeum_clavis(cursus->hypogeum, &e);
+        e.genus = EVENTUS_CLAVIS_LIBERATUS;
+        ambulator_hypogeum_clavis(cursus->hypogeum, &e);
+        redde;
+    }
     si (!ambulator_eventum_accipere(&cursus->ambulator, &e))
     {
         ludus_fenestra_tractare(cursus->ludus, &e, _nunc(cursus));
@@ -4069,6 +4085,12 @@ _iussum_perficere (
             ? '[' : ']');
         ambulator_pingendum_ponere(&cursus->ambulator);
         strcpy(r, "persona mutatur\n");
+        frange;
+    casus AMBULATOR_IUSSUM_CLAVIS:
+        _clavem_premere(cursus, (character)(s32)
+            iussum->numeri[ZEPHYRUM]);
+        ambulator_pingendum_ponere(&cursus->ambulator);
+        strcpy(r, "clavis pressa\n");
         frange;
     ordinarius:
         strcpy(r, "error: iussum ignotum\n");
@@ -4345,7 +4367,8 @@ _rogationes_aperire (
         / magnitudo(VERBA_ROGATIONUM[ZEPHYRUM]));
     forma.iussum    = _iussum_respondere;
     forma.iussa     = "iussa (cum -rogationes 2): i X Z, specta G [I],"
-        " hora H, tempus-anni N, aura N [1], nubes N, persona G";
+        " hora H, tempus-anni N, aura N [1], nubes N, persona G,"
+        " clavis N";
     forma.tabula  = cursus->constitutio.tabula;
     forma.datum   = cursus;
     tenens        = rogationes_aperire(&cursus->rogationes, &forma,
@@ -5834,6 +5857,10 @@ _hypogeum_agere (
         /* solum novum: quadrum hoc iam longum est */
         cursus->servata_profunditas = harena_descensus_profunditas(
             ambulator_hypogeum_descensus(cursus->hypogeum));
+        _possessiones_condere(cursus);
+    }
+    si (ambulator_hypogeum_artes_mutatae(cursus->hypogeum))
+    {
         _possessiones_condere(cursus);
     }
     si (   cursus->antrorum_modus == III

@@ -23,3 +23,27 @@
   button is released.
 - The slime check, dust and sounds live in `ambulator_unda`; the slabs
   in `unda_pictura` are only drawn, they do not block anything.
+
+## 2026-12-29 - second version, after Fran played it
+
+- Fran's points: the character looked as if it floated, large boulders
+  threw it up too often, and it stood in the idle pose meanwhile.
+- Boulders: `_fundamentum` is a morphological opening (minimum, then
+  maximum) over a 1-unit grid. Anything narrower than about 4 units is
+  removed from the ground; wide ground, slopes and cliff edges stay. The
+  wave rides at the higher of that ground and "height minus
+  `mores.tegit`". So a boulder up to `tegit` vanishes and a taller one
+  is that much lower. Keep `tegit` below `altitudo`, then the feet stay
+  above every hidden boulder.
+- `ascensus` (how much it climbed just now) decides whether it flies off
+  a crest: after a short climb the ground must fall away by
+  `HIATUS_SAXI`, otherwise by `HIATUS`.
+- `libra` is the smoothed height that carries the body, the boulder
+  under the feet and the slabs.
+- Measured on seed 7 from (128, 128) over the first 34 units of a
+  boulder field: 2 throws and 0.91 s in the air before, 1 throw and
+  0.53 s now.
+- `unda_positura`: no animation clips. Every bone is turned towards a
+  direction in the space of the MODEL, not of the bone, so one pose fits
+  every skeleton (names in the tables at the top of the file). The feet
+  decide how far the body sinks.

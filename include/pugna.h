@@ -32,7 +32,7 @@
 
 #define PUGNA_DT          (1.0f / 60.0f)
 #define PUGNA_ATHLETAE    II
-#define PUGNA_CREATURAE   XXIV
+#define PUGNA_CREATURAE   LXIV
 #define PUGNA_CAPSAE      XXXII
 #define PUGNA_EVENTUS     LXIV
 #define PUGNA_DONA        VIII

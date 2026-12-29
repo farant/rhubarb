@@ -27,6 +27,11 @@ hic_manens constans ConstitutioMos MORES[] = {
       offsetof(UndaLusorMores, altitudo),
       "0", "3", "0.1",
       "Earth surfing: how high the wave lifts the player" },
+    { "unda.tegit", CONSTITUTIO_FRACTUS,
+      offsetof(UndaLusorMores, tegit),
+      "0", "3", "0.1",
+      "Earth surfing: boulders up to this height disappear under the "
+      "wave; keep it below unda.altitudo" },
     { "unda.saltus", CONSTITUTIO_FRACTUS,
       offsetof(UndaLusorMores, saltus),
       "0", "40", "1",

@@ -46,7 +46,8 @@ nomen enumeratio {
     AMBULATOR_IUSSUM_TEMPUS_ANNI,
     AMBULATOR_IUSSUM_AURA,
     AMBULATOR_IUSSUM_NUBES,
-    AMBULATOR_IUSSUM_PERSONA
+    AMBULATOR_IUSSUM_PERSONA,
+    AMBULATOR_IUSSUM_CLAVIS        /* codex litterae pressae */
 } AmbulatorIussumGenus;
 
 nomen structura {

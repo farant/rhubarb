@@ -18,7 +18,7 @@
 #define SOLA            1000
 #define LONGE           99
 /* summa omnium solorum cum incolis: mutata sola iam visa mutantur */
-#define SUMMA_FIXA      0x2EBE9D536A11619FULL
+#define SUMMA_FIXA      0xBB2D65D7029E6291ULL
 
 /* casus k: semina, castella (negativa quoque), profunditates varia */
 interior vacuum
@@ -137,6 +137,11 @@ _ostia_iudicare (
     }
     /* ansae: ostia ultra arborem */
     n = s->ostiorum - (s->cubiculorum - I);
+    si (   s->profunditas >= HYPOGEUM_ARENAE_MAGNAE
+        && s->profunditas % HYPOGEUM_ARENAE_PERIODUS == ZEPHYRUM)
+    {
+        n--;                       /* arena magna in orbem iungitur */
+    }
     si (n < I || n > II)
     {
         redde "numerus ansarum";
@@ -184,7 +189,7 @@ _munera_iudicare (
     s32 aperta[XII];
     s32 a_vestibulo[XII];
     s32 a_demerso[XII];
-    s32 munera[X];
+    s32 munera[HYPOGEUM_ALA + I];
     s32 a      = s->ostia[s->porta].a;
     s32 b      = s->ostia[s->porta].b;
     s32 ultra  = ZEPHYRUM;
@@ -221,7 +226,8 @@ _munera_iudicare (
     _ambulare(s, s->demersum, FALSUM, a_demerso);
     per (k = ZEPHYRUM; k < s->cubiculorum; k++)
     {
-        ultra += clausa[k] == LONGE && k != s->arena ? I : ZEPHYRUM;
+        ultra += clausa[k] == LONGE
+            && s->cubicula[k].munus <= HYPOGEUM_TROCHLEA ? I : ZEPHYRUM;
         si (aperta[k] == LONGE)
         {
             redde "porta aperta non omnia attinguntur";
@@ -246,7 +252,8 @@ _munera_iudicare (
     }
     per (k = ZEPHYRUM; k < s->cubiculorum; k++)
     {
-        si (clausa[k] != LONGE || k == s->arena)
+        si (   clausa[k] != LONGE
+            || s->cubicula[k].munus > HYPOGEUM_TROCHLEA)
         {
             perge;
         }
@@ -256,6 +263,93 @@ _munera_iudicare (
         {
             redde "trochlea non remotissima";
         }
+    }
+    redde NIHIL;
+}
+
+/* aula quattuor quadrorum in quadrato? */
+interior b32
+_quadratum (
+    constans Hypogeum* s,
+         constans s32* quadra,
+                  s32  numerus)
+{
+    s32 minimum_x = IV;
+    s32 minimum_z = IV;
+    s32 maximum_x = ZEPHYRUM;
+    s32 maximum_z = ZEPHYRUM;
+    s32 ostia     = ZEPHYRUM;
+    s32 j;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        s32 x = s->cubicula[quadra[k]].quadrum_x;
+        s32 z = s->cubicula[quadra[k]].quadrum_z;
+
+        minimum_x  = x < minimum_x ? x : minimum_x;
+        maximum_x  = x > maximum_x ? x : maximum_x;
+        minimum_z  = z < minimum_z ? z : minimum_z;
+        maximum_z  = z > maximum_z ? z : maximum_z;
+        per (j = ZEPHYRUM; j < numerus; j++)
+        {
+            s32 n;
+
+            per (n = ZEPHYRUM; n < s->ostiorum; n++)
+            {
+                ostia += s->ostia[n].a == quadra[j]
+                    && s->ostia[n].b == quadra[k]
+                    && s->ostia[n].amplum ? I : ZEPHYRUM;
+            }
+        }
+    }
+    redde numerus == IV && maximum_x - minimum_x == I
+        && maximum_z - minimum_z == I && ostia == IV;
+}
+
+/* aulae quando et ubi debentur, et ibi solum */
+interior constans character*
+_aulas_iudicare (
+    constans Hypogeum* s)
+{
+    s32 clausa[XII];
+    s32 magna[XII];
+    s32 arenae[XII];
+    s32 magnorum  = ZEPHYRUM;
+    s32 arenarum  = ZEPHYRUM;
+    b32 arena     = s->profunditas % HYPOGEUM_ARENAE_PERIODUS
+        == ZEPHYRUM;
+    s32 k;
+
+    _ambulare(s, s->scala, FALSUM, clausa);
+    per (k = ZEPHYRUM; k < s->cubiculorum; k++)
+    {
+        si (s->cubicula[k].magnum)
+        {
+            magna[magnorum++] = k;
+            si (   clausa[k] == LONGE || k == s->scala
+                || s->cubicula[k].forma  > HYPOGEUM_COLUMNATA
+                || s->cubicula[k].forma != s->cubicula[magna[
+                    ZEPHYRUM]].forma)
+            {
+                redde "aula magna loco aut forma prava";
+            }
+        }
+        si (hypogeum_in_arena(s, k))
+        {
+            arenae[arenarum++] = k;
+        }
+    }
+    si (!arena && s->profunditas >= HYPOGEUM_AULAE_PRIMA
+        ? !_quadratum(s, magna, magnorum) : magnorum != ZEPHYRUM)
+    {
+        redde "aula magna";
+    }
+    si (arena && s->profunditas >= HYPOGEUM_ARENAE_MAGNAE
+        ? !_quadratum(s, arenae, arenarum)
+        : arenarum != (arena ? II : ZEPHYRUM))
+    {
+        redde "arenae magnitudo";
     }
     redde NIHIL;
 }
@@ -281,7 +375,9 @@ _addita_iudicare (
     {
         HypogeumMunus m = s->cubicula[k].munus;
 
-        si (m <= HYPOGEUM_TROCHLEA)
+        si (   m <= HYPOGEUM_TROCHLEA || m == HYPOGEUM_ALA
+            || (m == HYPOGEUM_ARENA
+                && s->profunditas >= HYPOGEUM_ARENAE_MAGNAE))
         {
             perge;
         }
@@ -547,8 +643,13 @@ _incolas_iudicare (
         si (k == s->demersum)    p = &m->demersum;
         si (k == s->trochlea)    p = &m->trochlea;
         si (k == s->thesaurus)   p = &m->thesaurus;
-        si (k == s->arena)       p = &m->arena;
+
+        si (hypogeum_in_arena(s, k) && k != s->trochlea)
+        {
+            p = &m->arena;
+        }
         si (s->cubicula[k].forma == HYPOGEUM_PONTES)  p = &m->pontes;
+        si (s->cubicula[k].magnum)                    p = &m->aula;
         si (k == s->sacellum || k == s->saltus)
         {
             si (fungi[k] + limi[k] > ZEPHYRUM)
@@ -679,7 +780,7 @@ _sectio_mille (
              character  textus[CCLVI];
                    s32  cubicula[XIII];
                    s32  formae[V];
-                   s32  munera[X];
+                   s32  munera[HYPOGEUM_ALA + I];
                    s32  conatus_soli       = ZEPHYRUM;
                    s32  conatus_incolarum  = ZEPHYRUM;
                    s32  pravi              = ZEPHYRUM;
@@ -706,6 +807,7 @@ _sectio_mille (
         si (!causa)  causa = _ostia_iudicare(&solum);
         si (!causa)  causa = _munera_iudicare(&solum);
         si (!causa)  causa = _addita_iudicare(&solum);
+        si (!causa)  causa = _aulas_iudicare(&solum);
         per (n = ZEPHYRUM; !causa && n < solum.cubiculorum; n++)
         {
             causa = _vias_iudicare(&solum, n);
@@ -777,6 +879,67 @@ _sectio_mille (
 
     CREDO_GRADUS("summa in omni machina eadem");
     CREDO_AEQUALIS_I64(summa, SUMMA_FIXA);
+}
+
+/* aulae magnae et arenae magnae: sola alta multa */
+interior vacuum
+_sectio_aulae (
+    CredoContextus* c)
+{
+         HypogeumMores  mores = hypogeum_mores_ordinarii();
+       HypogeumIncolae  incolae;
+              Hypogeum  solum;
+    constans character* causa;
+             character  textus[CCLVI];
+                   s32  conatus   = ZEPHYRUM;
+                   s32  additae   = ZEPHYRUM;
+                   s32  pravi     = ZEPHYRUM;
+                   s32  k;
+                   s32  n;
+
+    (vacuum)c;
+    CREDO_GRADUS("sola alta aulas suas habent");
+    per (k = ZEPHYRUM; k < MCC; k++)
+    {
+        causa = NIHIL;
+        si (   !hypogeum_struere((s64)k * 7919, k % XI, -(k % VII),
+                IV + k % XII, &solum, NIHIL)
+            || !hypogeum_incolas_distribuere(&solum, &mores, k % IV,
+                &incolae, NIHIL))
+        {
+            causa = "non structum";
+        }
+        si (!causa)  causa = _ostia_iudicare(&solum);
+        si (!causa)  causa = _munera_iudicare(&solum);
+        si (!causa)  causa = _addita_iudicare(&solum);
+        si (!causa)  causa = _aulas_iudicare(&solum);
+        si (!causa)  causa = _incolas_iudicare(&solum, &mores,
+                         &incolae);
+        per (n = ZEPHYRUM; !causa && n < solum.cubiculorum; n++)
+        {
+            causa     = _vias_iudicare(&solum, n);
+            additae  += solum.cubicula[n].munus == HYPOGEUM_SACELLUM
+                || solum.cubicula[n].munus == HYPOGEUM_THESAURUS
+                || solum.cubicula[n].munus == HYPOGEUM_SALTUS
+                ? I : ZEPHYRUM;
+        }
+        si (causa)
+        {
+            si (pravi < V)
+            {
+                sprintf(textus, "solum altum %d: %s", k, causa);
+                CREDO_CULPA(textus);
+            }
+            pravi++;
+            perge;
+        }
+        conatus = solum.conatus > conatus ? solum.conatus : conatus;
+    }
+    CREDO_AEQUALIS_S32(pravi, ZEPHYRUM);
+    CREDO_MINOR_S32(conatus, HYPOGEUM_CONATUS_MAXIMI);
+    CREDO_MAIOR_S32(additae, MCC);
+    imprimere("sola alta: conatus maximi %d, addita %d\n", conatus,
+        additae);
 }
 
 interior vacuum
@@ -1033,6 +1196,7 @@ _sectio_mappa (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "mille", _sectio_mille, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "aulae", _sectio_aulae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iterum", _sectio_iterum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mores", _sectio_mores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vitia", _sectio_vitia, NIHIL, NIHIL, NIHIL, NIHIL },

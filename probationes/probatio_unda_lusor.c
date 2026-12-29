@@ -13,7 +13,10 @@
 #include "unda_lusor.h"
 #include "unda_lusor_constitutio.h"
 #include "unda_pictura.h"
+#include "unda_positura.h"
 #include "constitutio.h"
+#include "chorda.h"
+#include "stereometria.h"
 #include "credo.h"
 #include "mundus_locus_fictus.h"
 
@@ -166,6 +169,9 @@ _sectio_rupes (
         _gradi(t, I);
     }
     CREDO_VERUM(k < CC);
+    CREDO_F32_PROXIMUS(unda_lusor_clivus_standi(-10.0f), -10.0f,
+        0.001f);
+    CREDO_VERUM(unda_lusor_clivus_standi(90.0f) < 45.0f);
     CREDO_VERUM(t->u.z > 9.5f && t->u.z < 11.5f);
     per (k = ZEPHYRUM; k < CC && t->u.z > 6.0f; k++)
     {
@@ -330,6 +336,172 @@ _sectio_pictura (
     CREDO_AEQUALIS_I32(unda_picturam_locare(p, l), ZEPHYRUM);
 }
 
+/* agger angustus (II latus) altitudinis @alta per viam in x 14 .. 16.
+ * Redde: y summa undae */
+interior f32
+_trans_aggerem (
+    CredoContextus* c,
+          Theatrum* t,
+               f32  alta,
+               f32* corporis_y)
+{
+    LociFictiQuadratum q[III];
+                   f32 summa = 0.0f;
+                   i32 k;
+
+    q[ZEPHYRUM] = loci_ficti_quadratum(0.0f, 14.0f, 0.0f, 40.0f, 0.0f,
+        0.0f, LOCI_FICTI_GRESSIBILE);
+    q[I] = loci_ficti_quadratum(14.0f, 16.0f, 0.0f, 40.0f, alta, alta,
+        LOCI_FICTI_GRESSIBILE);
+    q[II] = loci_ficti_quadratum(16.0f, 40.0f, 0.0f, 40.0f, 0.0f, 0.0f,
+        LOCI_FICTI_GRESSIBILE);
+    unda_lusor_purgare(&t->u, &t->l);
+    mundus_lusor_solum_ponere(&t->l,
+        mundus_solum_struere(loci_ficti_statua(c, q, III), c->piscina));
+    _ponere(t, 4.0f, 20.0f, 90.0f);
+    *corporis_y = 1.0e9f;
+    si (!unda_lusor_incipere(&t->u, &t->l))
+    {
+        redde -1.0f;
+    }
+    t->emissae = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < CC && t->u.x < 24.0f; k++)
+    {
+        _gradi(t, I);
+        summa = t->u.y > summa ? t->u.y : summa;
+        si (   t->u.x > 14.5f && t->u.x < 15.5f
+            && t->l.corpus.y < *corporis_y)
+        {
+            *corporis_y = t->l.corpus.y;
+        }
+    }
+    redde summa;
+}
+
+interior vacuum
+_sectio_saxa (
+    CredoContextus* c)
+{
+    Theatrum* t = _theatrum(c);
+         f32  corpus;
+         f32  summa;
+
+    CREDO_GRADUS("saxum humile sub unda evanescit, pedes supra eunt");
+    CREDO_VERUM(t->u.mores.tegit < t->u.mores.altitudo);
+    summa = _trans_aggerem(c, t, 1.25f, &corpus);
+    CREDO_F32_PROXIMUS(summa, 0.0f, 0.05f);
+    CREDO_AEQUALIS_I32(t->emissae, ZEPHYRUM);
+    CREDO_VERUM(corpus > 1.25f);
+
+    CREDO_GRADUS("saxum altius tanto minus altum est");
+    summa = _trans_aggerem(c, t, 2.5f, &corpus);
+    CREDO_VERUM(summa > 0.9f);
+    CREDO_VERUM(summa < 1.5f);
+    CREDO_AEQUALIS_I32(t->emissae, ZEPHYRUM);
+    CREDO_VERUM(corpus > 2.0f);
+}
+
+/* homunculus: radix, truncus, caput, brachia deorsum, crura recta. Os
+ * quodque suum manus aut pedem habet */
+#define HOMUNCULI_NODI X
+
+interior Statua*
+_homunculus (
+    CredoContextus* c,
+            chorda* tituli)
+{
+    hic_manens constans structura {
+        constans character* titulus;
+                       s32  parens;
+                       f32  x;
+                       f32  y;
+    } OSSA[HOMUNCULI_NODI] = {
+        { "root", -I, 0.0f, 0.0f }, { "torso", ZEPHYRUM, 0.0f, 1.0f },
+        { "head", I, 0.0f, 0.6f }, { "arm_l", I, 0.3f, 0.5f },
+        { "hand_l", III, 0.0f, -0.5f }, { "arm_r", I, -0.3f, 0.5f },
+        { "hand_r", V, 0.0f, -0.5f }, { "leg_l", ZEPHYRUM, 0.2f, 0.9f },
+        { "foot_l", VII, 0.0f, -0.9f }, { "leg_r", ZEPHYRUM, -0.2f,
+            0.9f }
+    };
+    Statua* s = (Statua*)loci_ficti_memoria(c, magnitudo(Statua));
+       i32  k;
+
+    s->nodorum  = HOMUNCULI_NODI;
+    s->nodi     = (StatuaNodus*)loci_ficti_memoria(c, HOMUNCULI_NODI
+        * magnitudo(StatuaNodus));
+    s->ordo     = (i32*)loci_ficti_memoria(c, HOMUNCULI_NODI
+        * magnitudo(i32));
+    per (k = ZEPHYRUM; k < HOMUNCULI_NODI; k++)
+    {
+        s->ordo[k]         = k;
+        s->nodi[k].parens  = OSSA[k].parens;
+        s->nodi[k].rete    = -I;
+        s->nodi[k].translatio   = stereometria_vector(OSSA[k].x,
+            OSSA[k].y, 0.0f);
+        s->nodi[k].rotatio  = stereometria_quaternio_identitas();
+        s->nodi[k].scala    = stereometria_vector(1.0f, 1.0f, 1.0f);
+        tituli[k]               = chorda_ex_literis(OSSA[k].titulus,
+            c->piscina);
+    }
+    redde s;
+}
+
+interior vacuum
+_sectio_positura (
+    CredoContextus* c)
+{
+              Theatrum* t = _theatrum(c);
+          UndaPositura* p = unda_positura_creare(c->piscina);
+                chorda  tituli[HOMUNCULI_NODI];
+                Statua* s = _homunculus(c, tituli);
+    StereometriaMatrix  data[HOMUNCULI_NODI];
+          StatuaLocata  l;
+                   i32  k;
+
+    CREDO_GRADUS("artus ex titulis inveniuntur; os sine fine deest");
+    CREDO_NON_NIHIL(p);
+    CREDO_AEQUALIS_I32(unda_posituram_personae(p, s, NIHIL), ZEPHYRUM);
+    CREDO_AEQUALIS_I32(unda_posituram_personae(p, s, tituli), III);
+    statua_positura(s, -I, 0.0f, data);
+
+    CREDO_GRADUS("ante undam positura data non mutatur");
+    memset(&l, ZEPHYRUM, magnitudo(l));
+    l.statua    = s;
+    l.matrices  = data;
+    l.locatio   = stereometria_identitas();
+    CREDO_FALSUM(unda_posituram_gradui(p, &t->u, GRADUS));
+    unda_posituram_locare(p, &t->u, &l);
+    CREDO_VERUM(l.matrices == data);
+
+    CREDO_GRADUS("vehens brachia extendit, corpus subsidit, pes in terra "
+        "manet");
+    _ponere(t, 4.0f, 20.0f, 90.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    per (k = ZEPHYRUM; k < LX; k++)
+    {
+        _gradi(t, I);
+        CREDO_VERUM(unda_posituram_gradui(p, &t->u, GRADUS));
+    }
+    CREDO_VERUM(unda_positurae_pondus(p) > 0.95f);
+    unda_posituram_locare(p, &t->u, &l);
+    CREDO_VERUM(l.matrices != data);
+    CREDO_VERUM(l.matrices[IV].e[XII] > 0.6f);
+    CREDO_VERUM(l.matrices[VI].e[XII] < -0.6f);
+    CREDO_VERUM(l.matrices[I].e[XIII] < 0.95f);
+    CREDO_F32_PROXIMUS(l.matrices[VIII].e[XIII], 0.0f, 0.01f);
+    CREDO_VERUM(l.matrices[VIII].e[XII] > 0.4f);
+    CREDO_F32_PROXIMUS(data[IV].e[XII], 0.3f, 0.001f);
+
+    CREDO_GRADUS("post undam habitus evanescit");
+    unda_lusor_desinere(&t->u);
+    per (k = ZEPHYRUM; k < LX; k++)
+    {
+        _gradi(t, I);
+        (vacuum)unda_posituram_gradui(p, &t->u, GRADUS);
+    }
+    CREDO_F32_PROXIMUS(unda_positurae_pondus(p), 0.0f, 0.0001f);
+}
+
 interior vacuum
 _sectio_constitutio (
     CredoContextus* c)
@@ -357,6 +529,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "saltus_et_oculus", _sectio_saltus_et_oculus, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "pictura", _sectio_pictura, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "saxa", _sectio_saxa, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "positura", _sectio_positura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "constitutio", _sectio_constitutio, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

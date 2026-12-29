@@ -1,0 +1,60 @@
+/* harena_arbor.h - TABELLA ARTIUM MANIBUS REGITUR: claves et baculus
+ * hypogei in actus tabellae (artes_tabella.h) vertuntur
+ *
+ * Idem in ludo harenae et in hypogeis ambulatoris. Dum patet, vocans
+ * pugnam non movet.
+ *
+ * USUS, gradu quoque (LX in secunda; repetitio clavis tentae gradus
+ * numerat):
+ *   si (ligamina_ictum(l, HARENA_ACTIO_ARBOR))
+ *       harena_arborem_aperire(&a, ZEPHYRUM);
+ *   si (a.patet && harena_arborem_curare(&a, l, &artes)) mutatae sunt
+ *   quoque quadro: harena_arborem_pingere(&a, &artes, &scriptor)
+ */
+#ifndef HARENA_ARBOR_H
+#define HARENA_ARBOR_H
+
+/* <aedilis corpus="lib/harena_arbor.c"/> */
+
+#include "latina.h"
+#include "artes.h"
+#include "artes_tabella.h"
+#include "harena_artes.h"
+#include "harena_scriptura.h"
+#include "ligamina.h"
+
+nomen structura {
+    ArtesTabella tabella;
+             b32 patet;
+             i32 tenta_gradus;     /* directio eadem tenta */
+      ArtesActio tenta_actio;
+} HarenaArbor;
+
+vacuum
+harena_arborem_aperire (
+    HarenaArbor* a,
+            i32  lusor);
+
+/* claves lusoris qui eam aperuit; pausa, tabella aut ipsa clavis eam
+ * claudit. Ictus hic pressi in ludo non valent. VERUM: @artes mutatae
+ * sunt */
+b32
+harena_arborem_curare (
+    HarenaArbor* a,
+       Ligamina* l,
+          Artes* artes);
+
+/* totam tabulam @s tegit */
+vacuum
+harena_arborem_pingere (
+    constans HarenaArbor* a,
+          constans Artes* artes,
+         HarenaScriptura* s);
+
+/* concursus modo inventus, dum novus est */
+vacuum
+harena_arbor_nuntiare (
+    constans HarenaArtes* liber,
+         HarenaScriptura* s);
+
+#endif /* HARENA_ARBOR_H */

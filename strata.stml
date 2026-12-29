@@ -98,7 +98,7 @@
              moduli="tormentum tormentum_lusor tormentum_lusor_constitutio"/>
     <familia titulus="unda" utitur="mundus"
              descriptio="persona in unda terrae vehitur"
-             moduli="unda_lusor unda_lusor_constitutio unda_pictura"/>
+             moduli="unda_lusor unda_lusor_constitutio unda_pictura unda_positura"/>
     <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
@@ -206,7 +206,7 @@
              plagulae="tools/saltator.c"/>
     <familia titulus="harena"
              descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
-             moduli="explosio harena_acta harena_apparatus harena_artes harena_carrus harena_carrus_campus
+             moduli="explosio harena_acta harena_apparatus harena_arbor harena_artes harena_carrus harena_carrus_campus
                      harena_carrus_pictura harena_conclave harena_descensus
                      harena_descensus_pictura harena_elementa
                      harena_elementa_pictura harena_fenestra
