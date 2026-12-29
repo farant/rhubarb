@@ -495,6 +495,8 @@ personam_curare (
         piscina_vacare(m->piscina_personae);
         m->generatio_statuarum++;
         m->persona                    = NIHIL;
+        m->momenta_personae           = NIHIL;
+        m->momentorum_personae        = ZEPHYRUM;
         m->sigillum_personae.mensura  = ZEPHYRUM;
         m->causa_personae.mensura     = ZEPHYRUM;
         memset(&m->lusor.forma, ZEPHYRUM, magnitudo(m->lusor.forma));
@@ -508,13 +510,25 @@ personam_curare (
     }
     piscina_vacare(m->piscina_personae);
     m->generatio_statuarum++;
-    m->persona            = NIHIL;
-    m->sigillum_personae  = chorda_transcribere(x->sigillum_hex,
+    m->persona              = NIHIL;
+    m->momenta_personae     = NIHIL;
+    m->momentorum_personae  = ZEPHYRUM;
+    m->sigillum_personae    = chorda_transcribere(x->sigillum_hex,
         m->piscina_personae);
     m->causa_personae.mensura = ZEPHYRUM;
     memset(&m->lusor.forma, ZEPHYRUM, magnitudo(m->lusor.forma));
-    octeti = volumen_massam_promere(m->volumen, x->sigillum_hex,
-        m->piscina_personae, &inventum);
+    memset(&octeti, ZEPHYRUM, magnitudo(octeti));
+    si (m->fons_personae)
+    {
+        octeti    = m->fons_personae(m->fontis_personae_ctx, x->titulus,
+            m->piscina_personae);
+        inventum  = octeti.mensura > ZEPHYRUM;
+    }
+    si (!inventum)
+    {
+        octeti = volumen_massam_promere(m->volumen, x->sigillum_hex,
+            m->piscina_personae, &inventum);
+    }
     si (!inventum)
     {
         m->causa_personae = chorda_ex_literis("the character's data is "
@@ -527,7 +541,9 @@ personam_curare (
         m->causa_personae = f.error;
         redde VERUM;
     }
-    m->persona      = f.statua;
+    m->persona              = f.statua;
+    m->momenta_personae     = f.momenta;
+    m->momentorum_personae  = f.momentorum;
     m->lusor.forma  = mundus_forma(m->persona, m->piscina_personae);
     /* persona nova a passu primo incipit */
     m->lusor.corpus.tempus_motus = 0.0f;
@@ -1566,6 +1582,20 @@ mundus_latus_locum_dare (
         m->piscina_loci);
     m->quadri_clavis[ZEPHYRUM] = '\0';
     redde VERUM;
+}
+
+vacuum
+mundus_latus_fontem_personae_ponere (
+        MundusLatusMontatio* m,
+    MundusLatusFonsPersonae  fons,
+                     vacuum* ctx)
+{
+    si (m)
+    {
+        m->fons_personae              = fons;
+        m->fontis_personae_ctx        = ctx;
+        m->sigillum_personae.mensura  = ZEPHYRUM;
+    }
 }
 
 vacuum

@@ -18,6 +18,7 @@
 
 #include "latina.h"
 #include "chorda.h"
+#include "mandatum.h"
 #include "piscina.h"
 #include "pugna.h"
 #include "statua.h"
@@ -80,5 +81,15 @@ ambulator_pugna_pictura_personam (
       constans PugnaMores* mores,
                       f32  pars,
              StatuaLocata* locata);
+
+/* corda plana super picturam, ab (x, y) dextrorsum: @plena rubra,
+ * cetera ad @summam fusca */
+vacuum
+ambulator_pugna_corda_pingere (
+    Mandata* md,
+        s32  x,
+        s32  y,
+        s32  plena,
+        s32  summa);
 
 #endif /* AMBULATOR_PUGNA_PICTURA_H */

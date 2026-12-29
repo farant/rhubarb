@@ -1227,3 +1227,79 @@ ambulator_pugna_pictura_personam (
     redde !(a->tutum > III * PUGNA_DT && a->actus != PUGNA_LAESUS
         && a->actus != PUGNA_IACET && pugna->passus % VIII < III);
 }
+
+
+/* ==================================================
+ * Corda super picturam
+ * ================================================== */
+
+#define CORDIS_LATUS     VII
+#define CORDIS_ALTITUDO  VI
+#define CORDIS_PIXELUM   III
+#define CORDIS_SPATIUM   VI
+/* pixela tabulae: a, b, g, r */
+#define COR_LIMBUS       0xFF181014
+#define COR_PLENUM       0xFF3E30E0
+#define COR_VACUUM       0xFF5C5058
+
+interior vacuum
+_cor_pingere (
+    Mandata* md,
+        s32  x,
+        s32  y,
+        i32  color)
+{
+    /* ordines: initium et finis partium plenarum */
+    hic_manens constans character* constans FORMA[CORDIS_ALTITUDO] = {
+        ".##.##.", "#######", "#######", ".#####.", "..###..",
+        "...#..."
+    };
+    s32 j;
+    s32 k;
+    s32 a;
+
+    per (j = ZEPHYRUM; j < CORDIS_ALTITUDO; j++)
+    {
+        per (k = ZEPHYRUM; k < CORDIS_LATUS; k = a + I)
+        {
+            ColorMandati c;
+                   Fines f;
+
+            per (a = k; a < CORDIS_LATUS && FORMA[j][a] == '#'; a++)
+            {
+            }
+            si (a == k)
+            {
+                perge;
+            }
+            f.x          = x + k * CORDIS_PIXELUM;
+            f.y          = y + j * CORDIS_PIXELUM;
+            f.latitudo   = (a - k) * CORDIS_PIXELUM;
+            f.altitudo   = CORDIS_PIXELUM;
+            c.genus      = COLOR_MANDATI_RGBA;
+            c.valor      = color;
+            mandata_rectangulum(md, f, c, VERUM);
+        }
+    }
+}
+
+vacuum
+ambulator_pugna_corda_pingere (
+    Mandata* md,
+        s32  x,
+        s32  y,
+        s32  plena,
+        s32  summa)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < summa; k++)
+    {
+        s32 locus = x + k * (CORDIS_LATUS * CORDIS_PIXELUM
+            + CORDIS_SPATIUM);
+
+        _cor_pingere(md, locus + II, y + II, COR_LIMBUS);
+        _cor_pingere(md, locus, y, k < plena
+            ? COR_PLENUM : COR_VACUUM);
+    }
+}
