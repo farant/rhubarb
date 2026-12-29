@@ -80,7 +80,7 @@ _vicinas_accendere (
     {
         si (   ignes[k].status != IGNIS_ABEST
             && corpora_vis_tangit(mundus, vis, ignes[k].corpus, &t)
-            && t.pars >= mores->limen)
+            && t.pars          >= mores->limen)
         {
             (vacuum)ignis_accendere(&ignes[k], mores->mora_catenae);
         }
@@ -130,8 +130,8 @@ ignes_gradi (
         {
             perge;
         }
-        e       = &explosiones[quot++];
-        situs   = corpora_situs(mundus, ignes[k].corpus);
+        e      = &explosiones[quot++];
+        situs  = corpora_situs(mundus, ignes[k].corpus);
         vis     = corpora_vis_ordinaria(corpora_situs_punctum(&situs,
             corpora_moles(mundus, ignes[k].corpus).centrum),
             mores->radius, mores->impulsus);
@@ -143,13 +143,13 @@ ignes_gradi (
         _vicinas_accendere(ignes, numerus, mundus, mores, &vis);
         omnes = corpora_vim_effundere(mundus, &vis, metae, metarum,
             tacti ? tacti + scripti : NIHIL, capacitas - scripti);
-        e->ignis     = k;
-        e->locus     = vis.locus;
-        e->primus    = scripti;
+        e->ignis   = k;
+        e->locus   = vis.locus;
+        e->primus  = scripti;
         e->tactorum  = omnes < capacitas - scripti ? omnes
             : capacitas - scripti;
-        e->omissi    = omnes - e->tactorum;
-        scripti += e->tactorum;
+        e->omissi  = omnes - e->tactorum;
+        scripti    += e->tactorum;
     }
     redde quot;
 }

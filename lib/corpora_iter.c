@@ -99,10 +99,10 @@ _linea_sphaeram (
     StereometriaVector c,
                    f32 r)
 {
-    StereometriaVector o  = _subtrahere(a, c);
-                   f32 dd = _productum(d, d);
-                   f32 b  = _productum(o, d);
-                   f32 q  = _productum(o, o) - r * r;
+    StereometriaVector o   = _subtrahere(a, c);
+                   f32 dd  = _productum(d, d);
+                   f32 b   = _productum(o, d);
+                   f32 q   = _productum(o, o) - r * r;
                    f32 s;
 
     /* intus incipit, aut recedit */
@@ -122,11 +122,11 @@ _linea_capsulam (
 {
     StereometriaVector u   = _subtrahere(f->b, f->a);
     StereometriaVector o   = _subtrahere(a, f->a);
-                   f32 uu  = _productum(u, u);
-                   f32 du  = _productum(d, u);
-                   f32 ou  = _productum(o, u);
+                   f32 quadratum  = _productum(u, u);
+                   f32 d_in_u  = _productum(d, u);
+                   f32 o_in_u  = _productum(o, u);
                    f32 rr  = f->radius * f->radius;
-                   f32 t   = uu > 0.0f ? ou / uu : 0.0f;
+                   f32 t   = quadratum > 0.0f ? o_in_u / quadratum : 0.0f;
                    f32 p;
                    f32 q;
                    f32 s;
@@ -144,21 +144,21 @@ _linea_capsulam (
     {
         redde VERUM;
     }
-    si (!(uu > 0.0f))
+    si (!(quadratum > 0.0f))
     {
         redde FALSUM;
     }
     /* latus cylindri */
-    p  = _productum(d, d) - du * du / uu;
-    q  = _productum(o, d) - ou * du / uu;
-    s  = q * q - p * (_productum(o, o) - ou * ou / uu - rr);
+    p = _productum(d, d) - d_in_u * d_in_u / quadratum;
+    q = _productum(o, d) - o_in_u * d_in_u / quadratum;
+    s = q * q - p * (_productum(o, o) - o_in_u * o_in_u / quadratum - rr);
     si (!(p > 0.0f) || !(s > 0.0f))
     {
         redde FALSUM;
     }
     t = (-q - (f32)sqrt((f64)s)) / p;
-    s = ou + du * t;
-    redde t > 0.0f && t < 1.0f && s > 0.0f && s < uu;
+    s = o_in_u + d_in_u * t;
+    redde t > 0.0f && t < 1.0f && s > 0.0f && s < quadratum;
 }
 
 interior b32
@@ -214,9 +214,9 @@ _linea_solum (
     {
         redde FALSUM;
     }
-    t  = -h / d.y;
-    x  = a.x + d.x * t - s->foramen.x;
-    z  = a.z + d.z * t - s->foramen.z;
+    t = -h / d.y;
+    x = a.x + d.x * t - s->foramen.x;
+    z = a.z + d.z * t - s->foramen.z;
     redde x * x + z * z >= s->foramen.radius * s->foramen.radius;
 }
 
@@ -358,11 +358,11 @@ _formam_temptare (
 
 interior vacuum
 _solum_temptare (
-                  Cursus* c,
+                   Cursus* c,
     constans CorporaSolum* s)
 {
-    f32 spatium = c->a.y - c->radius - s->altitudo;
-    f32 t       = 0.0f;
+    f32 spatium  = c->a.y - c->radius - s->altitudo;
+    f32 t        = 0.0f;
     f32 x;
     f32 z;
 
@@ -378,8 +378,8 @@ _solum_temptare (
         }
         t = spatium / -c->motus.y;
     }
-    x  = c->a.x + c->motus.x * t - s->foramen.x;
-    z  = c->a.z + c->motus.z * t - s->foramen.z;
+    x = c->a.x + c->motus.x * t - s->foramen.x;
+    z = c->a.z + c->motus.z * t - s->foramen.z;
     si (   x * x + z * z < s->foramen.radius * s->foramen.radius
         || (c->inventa && t >= c->offensio.pars))
     {
@@ -407,15 +407,15 @@ _corpora_temptare (
       constans CorporaIter* iter,
                     Cursus* c)
 {
-    f32 via = _longitudo(initium->motus);
-    i32 loci = corpora_loci(mundus);
+    f32 via   = _longitudo(initium->motus);
+    i32 loci  = corpora_loci(mundus);
     i32 k;
 
     per (k = ZEPHYRUM; k < loci; k++)
     {
-        CorporaLocus l;
-                 f32 longe;
-                 s32 f;
+          CorporaLocus l;
+                   f32 longe;
+                   s32 f;
     StereometriaVector d;
 
         si (   !corpora_locum_legere(mundus, k, &l)

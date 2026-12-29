@@ -46,8 +46,8 @@ _aperire (
     memset(t, ZEPHYRUM, magnitudo(*t));
     t->piscina  = piscina_generare_dynamicum("probatio_ignis",
         1048576u);
-    t->mundus   = corpora_creare(t->piscina, NIHIL, NIHIL);
-    t->mores    = ignis_mores_ordinarii();
+    t->mundus  = corpora_creare(t->piscina, NIHIL, NIHIL);
+    t->mores   = ignis_mores_ordinarii();
     CREDO_NON_NIHIL (t->mundus);
     CREDO_VERUM (corpora_solum_ponere(t->mundus, &solum));
 }
@@ -61,15 +61,15 @@ _capsam (
 {
      CorporaConvexum c;
         CorporaForma f;
-        CorporaSitus s       = corpora_situs_identitas();
-      CorporaMateria materia = corpora_materia_ordinaria();
+        CorporaSitus s        = corpora_situs_identitas();
+      CorporaMateria materia  = corpora_materia_ordinaria();
     CorporaManubrium m;
 
     s.positio         = p;
     materia.densitas  = 200.0f;
     corpora_convexum_capsa(dimidium, &c);
-    f  = corpora_forma_convexum(&c);
-    m  = corpora_addere(t->mundus, genus, &s);
+    f = corpora_forma_convexum(&c);
+    m = corpora_addere(t->mundus, genus, &s);
     CREDO_VERUM (corpora_formam_addere(t->mundus, m, &f, NIHIL,
         &materia));
     redde m;

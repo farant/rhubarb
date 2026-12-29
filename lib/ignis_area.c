@@ -70,11 +70,11 @@ ignis_aream_creare (
     CorporaMores mores = corpora_mores_ordinarii();
 
     memset(area, ZEPHYRUM, magnitudo(*area));
-    mores.limes_cadendi    = -5.0f;
-    area->mundus           = corpora_creare(piscina, NIHIL, &mores);
-    area->mores            = ignis_mores_ordinarii();
-    area->mores.radius     = 3.2f;
-    area->mores.impulsus   = 420.0f;
+    mores.limes_cadendi   = -5.0f;
+    area->mundus          = corpora_creare(piscina, NIHIL, &mores);
+    area->mores           = ignis_mores_ordinarii();
+    area->mores.radius    = 3.2f;
+    area->mores.impulsus  = 420.0f;
     redde area->mundus && ignis_aream_incipere(area);
 }
 
@@ -174,8 +174,9 @@ ignis_aream_incipere (
 {
     CorporaSoliMores solum    = corpora_solum_ordinarium();
         CorporaForma capsula  = corpora_forma_capsula(_v(0.0f,
-        IGNIS_PERSONAE_RADIUS, 0.0f), _v(0.0f, IGNIS_PERSONAE_ALTITUDO
-        - IGNIS_PERSONAE_RADIUS, 0.0f), IGNIS_PERSONAE_RADIUS);
+            IGNIS_PERSONAE_RADIUS, 0.0f), _v(0.0f,
+            IGNIS_PERSONAE_ALTITUDO
+            - IGNIS_PERSONAE_RADIUS, 0.0f), IGNIS_PERSONAE_RADIUS);
                  b32 bene     = VERUM;
                  i32 k;
 
@@ -208,9 +209,9 @@ ignis_aream_incipere (
         IgnisPersona* p = &a->personae[k];
 
         memset(p, ZEPHYRUM, magnitudo(*p));
-        p->x       = PERSONAE[k][0];
-        p->z       = PERSONAE[k][I];
-        p->vita    = IGNIS_AREAE_VITA;
+        p->x     = PERSONAE[k][0];
+        p->z     = PERSONAE[k][I];
+        p->vita  = IGNIS_AREAE_VITA;
         p->corpus  = _corpus_ponere(a->mundus, CORPORA_DUCTUM, _v(p->x,
             0.0f, p->z), &capsula, 1000.0f, &bene);
     }
@@ -315,9 +316,9 @@ _manum_curare (
                  IgnisArea* a,
     constans IgnisVoluntas* v)
 {
-    constans IgnisPersona* l = &a->personae[LUSOR];
-             CorporaSitus  s = corpora_situs_identitas();
-       StereometriaVector  nulla = _v(0.0f, 0.0f, 0.0f);
+    constans IgnisPersona* l      = &a->personae[LUSOR];
+             CorporaSitus  s      = corpora_situs_identitas();
+       StereometriaVector  nulla  = _v(0.0f, 0.0f, 0.0f);
 
     si (v->manus && a->tenetur < ZEPHYRUM)
     {
@@ -383,8 +384,8 @@ ignis_aream_gradi (
     }
     si (l > 0.1f)
     {
-        a->visus_x  = v->x / l;
-        a->visus_z  = v->z / l;
+        a->visus_x = v->x / l;
+        a->visus_z = v->z / l;
     }
     per (k = ZEPHYRUM; k < IGNIS_AREAE_METAE; k++)
     {
@@ -433,7 +434,7 @@ ignis_aream_gradi (
             }
         }
     }
-    si (   a->tenetur >= ZEPHYRUM
+    si (   a->tenetur                  >= ZEPHYRUM
         && a->dolia[a->tenetur].status == IGNIS_ABEST)
     {
         a->tenetur = -I;
@@ -455,24 +456,24 @@ ignis_areae_dux (
     hic_manens constans i32 GRADUS[] = { XC, 330u, 420u, 600u, 630u,
         650u, 900u };
              IgnisVoluntas  v;
-    constans IgnisPersona* l = &a->personae[LUSOR];
-                      i32  k = ZEPHYRUM;
-                      f32  x;
-                      f32  z;
-                      f32  d;
+     constans IgnisPersona* l = &a->personae[LUSOR];
+                       i32  k = ZEPHYRUM;
+                       f32  x;
+                       f32  z;
+                       f32  d;
 
     memset(&v, ZEPHYRUM, magnitudo(v));
     dum (k < VI && a->gradus >= GRADUS[k])
     {
         k++;
     }
-    x  = VIA[k][0] - l->x;
-    z  = VIA[k][I] - l->z;
-    d  = (f32)sqrt((f64)_quadratum(x, z));
+    x = VIA[k][0] - l->x;
+    z = VIA[k][I] - l->z;
+    d = (f32)sqrt((f64)_quadratum(x, z));
     si (d > 0.15f)
     {
-        v.x  = x / d;
-        v.z  = z / d;
+        v.x = x / d;
+        v.z = z / d;
     }
     si (a->gradus + I == GRADUS[k])
     {

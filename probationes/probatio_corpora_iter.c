@@ -65,10 +65,10 @@ _aperire (
 {
     CorporaCapacitas c = corpora_capacitas_ordinaria();
 
-    c.corpora   = CXXVIII;
-    c.formae    = CXXVIII;
-    c.tactus    = 1024u;
-    c.convexa   = CXXVIII;
+    c.corpora  = CXXVIII;
+    c.formae   = CXXVIII;
+    c.tactus   = 1024u;
+    c.convexa  = CXXVIII;
     t->piscina  = piscina_generare_dynamicum("probatio_corpora_iter",
         1048576u);
     t->mundus   = corpora_creare(t->piscina, &c, NIHIL);
@@ -125,7 +125,7 @@ _sectio_proximum (
        CorporaConvexum c;
           CorporaForma capsa;
           CorporaForma capsula  = corpora_forma_capsula(_v(0.0f, -1.0f,
-        0.0f), _v(0.0f, 1.0f, 0.0f), 0.5f);
+              0.0f), _v(0.0f, 1.0f, 0.0f), 0.5f);
           CorporaSitus s        = _situs(_v(10.0f, 0.0f, 0.0f));
     StereometriaVector p;
 
@@ -195,8 +195,8 @@ _sectio_linea_iudex (
     CredoContextus* contextus)
 {
     Sors s;
-     i32 discordant = ZEPHYRUM;
-     i32 obstant = ZEPHYRUM;
+     i32 discordant  = ZEPHYRUM;
+     i32 obstant     = ZEPHYRUM;
      i32 k;
 
     (vacuum)contextus;
@@ -221,8 +221,8 @@ _sectio_linea_iudex (
             : k % III == I ? corpora_forma_sphaera(_v(0.2f, 0.1f, 0.0f),
             1.2f) : corpora_forma_capsula(_v(-0.7f, 0.0f, 0.0f),
             _v(0.7f, 0.9f, 0.0f), 0.5f);
-        situs.versio.x  = sors_f32(&s);
-        situs.versio.y  = sors_f32(&s);
+        situs.versio.x = sors_f32(&s);
+        situs.versio.y = sors_f32(&s);
         situs.versio    = stereometria_quaternio_normalizare(
             situs.versio);
         (vacuum)_addere_formam(&t, CORPORA_FIXUM, situs, forma);
@@ -230,9 +230,10 @@ _sectio_linea_iudex (
         {
             f32 q = (f32)i / (f32)PASSUS;
             StereometriaVector p;
-            f32 d = corpora_proximum(&forma, &situs, _v(a.x + (b.x
-                - a.x) * q, a.y + (b.y - a.y) * q, a.z + (b.z - a.z)
-                * q), 100.0f, &p);
+            StereometriaVector locus = _v(a.x + (b.x - a.x) * q,
+                a.y + (b.y - a.y) * q, a.z + (b.z - a.z) * q);
+            f32 d = corpora_proximum(&forma, &situs, locus, 100.0f,
+                &p);
 
             minima = d < minima ? d : minima;
         }
@@ -286,11 +287,11 @@ _sectio_iter (
     CREDO_FALSUM (corpora_iter_quaerere(t.mundus, &i, NIHIL, ZEPHYRUM,
         &o));
     /* metae: punctum et capsula stans; propior vincit */
-    m[ZEPHYRUM].a       = _v(9.0f, 1.05f, 0.0f);
-    m[ZEPHYRUM].b       = m[ZEPHYRUM].a;
-    m[I].a              = _v(8.0f, 0.3f, 0.2f);
-    m[I].b              = _v(8.0f, 1.5f, 0.2f);
-    m[I].radius         = 0.3f;
+    m[ZEPHYRUM].a  = _v(9.0f, 1.05f, 0.0f);
+    m[ZEPHYRUM].b  = m[ZEPHYRUM].a;
+    m[I].a         = _v(8.0f, 0.3f, 0.2f);
+    m[I].b         = _v(8.0f, 1.5f, 0.2f);
+    m[I].radius    = 0.3f;
     CREDO_VERUM (corpora_iter_quaerere(t.mundus, &i, m, I, &o));
     CREDO_AEQUALIS_I32 ((i32)o.genus, (i32)CORPORA_OFFENDIT_METAM);
     CREDO_AEQUALIS_I32 (o.meta, ZEPHYRUM);
@@ -362,8 +363,8 @@ _sectio_iter_iudex (
         {
             situs[j] = _situs(_fortuitum(&s, _v(-4.0f, -0.5f, -0.5f),
                 _v(9.0f, 4.0f, 4.0f)));
-            situs[j].versio.x  = sors_f32(&s);
-            situs[j].versio.z  = sors_f32(&s);
+            situs[j].versio.x = sors_f32(&s);
+            situs[j].versio.z = sors_f32(&s);
             situs[j].versio    = stereometria_quaternio_normalizare(
                 situs[j].versio);
             formae[j] = j % II ? corpora_forma_convexum(&c)
@@ -380,9 +381,12 @@ _sectio_iter_iudex (
             {
                 StereometriaVector p;
                                f32 d = corpora_proximum(&formae[j],
-                    &situs[j], _v(iter.a.x + (iter.b.x - iter.a.x) * q,
-                    iter.a.y + (iter.b.y - iter.a.y) * q, iter.a.z
-                    + (iter.b.z - iter.a.z) * q), 1.0f, &p);
+                                   &situs[j], _v(iter.a.x + (iter.b.x
+                                       - iter.a.x) * q,
+                                   iter.a.y + (iter.b.y - iter.a.y) * q,
+                                   iter.a.z
+                                   + (iter.b.z - iter.a.z) * q), 1.0f,
+                                   &p);
 
                 si (d >= 0.0f && d < iter.radius && prima < ZEPHYRUM)
                 {
@@ -405,8 +409,9 @@ _sectio_iter_iudex (
         si (inventa)
         {
             StereometriaVector p;
-            f32 d = corpora_proximum(&formae[o.corpus.index],
-                &situs[o.corpus.index], o.centrum, 1.0f, &p);
+            i32 ictum = o.corpus.index;
+            f32 d = corpora_proximum(&formae[ictum], &situs[ictum], o.centrum,
+                1.0f, &p);
 
             /* ibi vere tangit */
             si (d < iter.radius - 0.003f || d > iter.radius + 0.003f)
@@ -428,8 +433,8 @@ interior vacuum
 _sectio_celeria (
     CredoContextus* contextus)
 {
-    i32 inventae  = ZEPHYRUM;
-    i32 transeunt = ZEPHYRUM;
+    i32 inventae   = ZEPHYRUM;
+    i32 transeunt  = ZEPHYRUM;
     i32 k;
 
     (vacuum)contextus;
@@ -461,8 +466,8 @@ _sectio_celeria (
             corpora_gradi(t.mundus, NIHIL);
             iter = _iter(a, corpora_situs(t.mundus, granata).positio,
                 0.05f);
-            iter.tempus  = mores.tempus;
-            iter.auctor  = granata;
+            iter.tempus = mores.tempus;
+            iter.auctor = granata;
             inventa = corpora_iter_quaerere(t.mundus, &iter, NIHIL,
                 ZEPHYRUM, &o)
                 && o.corpus.index == tabula.index;

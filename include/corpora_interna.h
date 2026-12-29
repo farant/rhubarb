@@ -17,7 +17,7 @@
 
 nomen structura {
          CorporaManubrium manubrium;
-    CorporaCorporisGenus  genus;
+     CorporaCorporisGenus genus;
        StereometriaVector centrum;      /* molis, in mundo */
        StereometriaVector velocitas;
                       f32 moles;

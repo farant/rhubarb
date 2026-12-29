@@ -180,19 +180,20 @@ _optiones_legere (
             o->capturae = v;
             k++;
         }
-        alioquin si (v && strcmp(t, "-quadra") == ZEPHYRUM
-            && atoi(v) > ZEPHYRUM)
+        alioquin si (   v && strcmp(t, "-quadra") == ZEPHYRUM
+                     && atoi(v) > ZEPHYRUM)
         {
             o->quadra = (i32)atoi(v);
             k++;
         }
-        alioquin si (v && strcmp(t, "-magnitudo") == ZEPHYRUM
-            && sscanf(v, "%dx%d", &latitudo, &altitudo) == II
-            && latitudo >= 160 && altitudo >= 90 && latitudo <= 7680
-            && altitudo <= 4320)
+        alioquin si (   v && strcmp(t, "-magnitudo") == ZEPHYRUM
+                     && sscanf(v, "%dx%d", &latitudo, &altitudo) == II
+                     && latitudo >= 160 && altitudo >= 90
+                     && latitudo <= 7680
+                     && altitudo <= 4320)
         {
-            o->latitudo  = (i32)latitudo;
-            o->altitudo  = (i32)altitudo;
+            o->latitudo = (i32)latitudo;
+            o->altitudo = (i32)altitudo;
             k++;
         }
         alioquin
@@ -444,16 +445,18 @@ _personas_locare (
     per (k = ZEPHYRUM; k < IGNIS_AREAE_METAE; k++)
     {
         constans IgnisPersona* p = &c->area.personae[k];
-        StereometriaQuaternio q = stereometria_quaternio_identitas();
+        StereometriaQuaternio q;
         constans Figura* f = k == LUSOR ? &c->lusor : &c->straminea;
 
+        q = stereometria_quaternio_identitas();
         si (k == LUSOR)
         {
             q = stereometria_quaternio_ex_axe(_v(0.0f, 1.0f, 0.0f),
-                (f32)atan2((f64)-c->area.visus_z, (f64)c->area.visus_x));
+                (f32)atan2((f64)-c->area.visus_z,
+                (f64)c->area.visus_x));
         }
-        alioquin si (p->ictus && (p->vita <= ZEPHYRUM
-            || c->area.gradus < p->ictus + XII))
+        alioquin si (   p->ictus && (p->vita <= ZEPHYRUM
+                     || c->area.gradus < p->ictus + XII))
         {
             f = &c->straminea_icta;
         }
@@ -480,9 +483,9 @@ _fulgores_locare (
 
     per (k = ZEPHYRUM; k < FULGORES; k++)
     {
-        constans Fulgor* f = &c->fulgores[k];
-                     f32 t = (f32)(c->area.gradus - f->gradus)
-            / (f32)FULGORIS_GRADUS;
+         constans Fulgor* f = &c->fulgores[k];
+                     f32  t = (f32)(c->area.gradus - f->gradus)
+                         / (f32)FULGORIS_GRADUS;
 
         si (f->gradus == ZEPHYRUM || t >= 1.0f)
         {
@@ -497,9 +500,10 @@ _fulgores_locare (
         }
         per (j = ZEPHYRUM; j < VAPORES_FULGORIS; j++)
         {
-            f64 a = (f64)j * 2.4;
-            f32 d = 0.4f + 1.7f * t * (0.5f + 0.05f * (f32)j);
-            StatuaVapor* v = &c->vapores[vaporum++];
+                    f64 a   = (f64)j * 2.4;
+                    f32 d   = 0.4f + 1.7f * t * (0.5f
+                        + 0.05f * (f32)j);
+            StatuaVapor* v  = &c->vapores[vaporum++];
 
             v->x       = f->locus.x + d * (f32)cos(a);
             v->y       = f->locus.y + 0.2f * (f32)(j % IV) + 2.0f * t;
@@ -557,16 +561,16 @@ _scaenam_pingere (
        i32  latitudo,
        i32  altitudo)
 {
-        StatuaOculus oculus = _oculus();
-    StatuaPictrixLux lux = statua_pictrix_lux_ordinaria();
+        StatuaOculus oculus  = _oculus();
+    StatuaPictrixLux lux     = statua_pictrix_lux_ordinaria();
                  i32 k;
 
     statua_locatae_vacare(c->pro.index);
     _locare(c, &c->solum, stereometria_identitas());
     per (k = ZEPHYRUM; k < IGNIS_AREAE_DOLIA; k++)
     {
-        constans Ignis* d = &c->area.dolia[k];
-                   f32 pars = ignis_pars(d);
+        constans Ignis* d     = &c->area.dolia[k];
+                   f32  pars  = ignis_pars(d);
 
         si (d->status != IGNIS_ABEST)
         {
@@ -721,8 +725,8 @@ _ansa (
     gradus_aequi_initiare(&aequi, LX, V);
     horologium_ludi_initiare(&tempus, NIHIL, IV, NIHIL);
     horologium_ludi_incipere(&tempus, ZEPHYRUM);
-    dum (_eventus_curare(c) && !c->fractum
-        && (o->quadra == ZEPHYRUM || quadra < o->quadra))
+    dum (   _eventus_curare(c) && !c->fractum
+         && (o->quadra == ZEPHYRUM || quadra < o->quadra))
     {
         IgnisVoluntas v;
 
@@ -800,8 +804,8 @@ _ludere (
     optiones.locatae                   = CCLVI;
     si (o->occulta)
     {
-        optiones.pictrix.latitudo  = o->latitudo;
-        optiones.pictrix.altitudo  = o->altitudo;
+        optiones.pictrix.latitudo = o->latitudo;
+        optiones.pictrix.altitudo = o->altitudo;
     }
     c->scriptura = tabula_pixelorum_creare_nuda(c->piscina,
         TABULAE_LATITUDO, TABULAE_ALTITUDO);
@@ -860,7 +864,8 @@ principale (
     }
     alioquin
     {
-        fprintf(stderr, "ignis_specimen: the yard could not be built\n");
+        fprintf(stderr,
+            "ignis_specimen: the yard could not be built\n");
     }
     piscina_destruere(piscina);
     redde exitus;

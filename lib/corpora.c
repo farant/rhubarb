@@ -2998,7 +2998,7 @@ corpora_locum_legere (
     {
         redde FALSUM;
     }
-    c = &m->corpora[index];
+    c                   = &m->corpora[index];
     locus->manubrium    = _manubrium(m, index);
     locus->genus        = (CorporaCorporisGenus)c->genus;
     locus->centrum      = c->centrum;
@@ -3033,7 +3033,7 @@ corpora_fixa_quaerere (
     i32* signa    = m->opus.signa;
     i32  inventa  = corpora_index_quaerere(m->index, capsa, signa,
         m->caput->capacitas.formae);
-    i32  i;
+    i32 i;
 
     *numerus = ZEPHYRUM;
     per (i = ZEPHYRUM; i < inventa; i++)

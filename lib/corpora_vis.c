@@ -39,8 +39,8 @@ _directio (
 
     si (!(l > MINIMA))
     {
-        d  = stereometria_subtrahere(medium, a);
-        l  = (f32)sqrt((f64)stereometria_productum(d, d));
+        d = stereometria_subtrahere(medium, a);
+        l = (f32)sqrt((f64)stereometria_productum(d, d));
     }
     redde l > MINIMA ? stereometria_scalare(d, 1.0f / l)
         : stereometria_vector(0.0f, 1.0f, 0.0f);
@@ -57,8 +57,10 @@ _tactum_facere (
           CorporaVisTactus* t)
 {
     si (   !(distantia <= v->radius)
-        || !corpora_linea_patet(mundus, v->locus, stereometria_addere(proximum,
-            stereometria_scalare(stereometria_subtrahere(medium, proximum), PARS_INTUS))))
+        || !corpora_linea_patet(mundus, v->locus,
+        stereometria_addere(proximum,
+            stereometria_scalare(stereometria_subtrahere(medium,
+            proximum), PARS_INTUS))))
     {
         redde FALSUM;
     }
@@ -108,8 +110,8 @@ _pellere (
      constans CorporaLocus* l,
  constans CorporaVisTactus* t)
 {
-    StereometriaVector d = t->directio;
-                   f32 celeritas = v->impulsus * t->pars / l->moles;
+    StereometriaVector d          = t->directio;
+                   f32 celeritas  = v->impulsus * t->pars / l->moles;
                    f32 longitudo;
 
     d.y        += v->sursum;
@@ -121,7 +123,8 @@ _pellere (
     si (longitudo > MINIMA)
     {
         (vacuum)corpora_impellere(mundus, l->manubrium,
-            stereometria_scalare(d, celeritas * l->moles / longitudo), t->locus);
+            stereometria_scalare(d, celeritas * l->moles / longitudo),
+            t->locus);
     }
 }
 
@@ -132,10 +135,11 @@ _metam_temptare (
       constans CorporaMeta* m,
           CorporaVisTactus* t)
 {
-    StereometriaVector u  = stereometria_subtrahere(m->b, m->a);
-    StereometriaVector o  = stereometria_subtrahere(v->locus, m->a);
-                   f32 uu = stereometria_productum(u, u);
-                   f32 s  = uu > 0.0f ? stereometria_productum(o, u) / uu : 0.0f;
+    StereometriaVector u   = stereometria_subtrahere(m->b, m->a);
+    StereometriaVector o   = stereometria_subtrahere(v->locus, m->a);
+                   f32 quadratum  = stereometria_productum(u, u);
+                   f32 s = quadratum > 0.0f ? stereometria_productum(o, u)
+                       / quadratum : 0.0f;
     StereometriaVector medium;
     StereometriaVector d;
                    f32 l;
@@ -152,7 +156,8 @@ _metam_temptare (
     {
         redde _tactum_facere(mundus, v, v->locus, medium, 0.0f, t);
     }
-    redde _tactum_facere(mundus, v, stereometria_addere(medium, stereometria_scalare(d, m->radius / l)),
+    redde _tactum_facere(mundus, v, stereometria_addere(medium,
+        stereometria_scalare(d, m->radius / l)),
         medium, l - m->radius, t);
 }
 

@@ -82,8 +82,8 @@ _capsam (
 
     s.positio = p;
     corpora_convexum_capsa(dimidium, &c);
-    f  = corpora_forma_convexum(&c);
-    m  = corpora_addere(t->mundus, genus, &s);
+    f = corpora_forma_convexum(&c);
+    m = corpora_addere(t->mundus, genus, &s);
     CREDO_VERUM (corpora_formam_addere(t->mundus, m, &f, NIHIL, NIHIL));
     redde m;
 }
@@ -103,7 +103,7 @@ _sectio_decrementum (
 {
           Theatrum t;
         CorporaVis v = corpora_vis_ordinaria(_v(0.0f, 0.0f, 0.0f), 4.0f,
-        5000.0f);
+            5000.0f);
   CorporaManubrium m[IV];
   CorporaVisTactus tacti[TACTI];
                i32 k;
@@ -111,10 +111,10 @@ _sectio_decrementum (
     (vacuum)contextus;
     v.sursum = 0.0f;
     _aperire(&t, 0.0f);
-    m[0]  = _cubum(&t, _v(1.5f, 0.0f, 0.0f));     /* latus ad 1 */
-    m[1]  = _cubum(&t, _v(0.0f, 0.0f, 3.5f));     /* ad 3 */
-    m[2]  = _cubum(&t, _v(0.0f, 4.49f, 0.0f));    /* ad 3.99 */
-    m[3]  = _cubum(&t, _v(-4.6f, 0.0f, 0.0f));    /* ad 4.1: extra */
+    m[0] = _cubum(&t, _v(1.5f, 0.0f, 0.0f));     /* latus ad 1 */
+    m[1] = _cubum(&t, _v(0.0f, 0.0f, 3.5f));     /* ad 3 */
+    m[2] = _cubum(&t, _v(0.0f, 4.49f, 0.0f));    /* ad 3.99 */
+    m[3] = _cubum(&t, _v(-4.6f, 0.0f, 0.0f));    /* ad 4.1: extra */
     CREDO_AEQUALIS_I32 (corpora_vim_effundere(t.mundus, &v, NIHIL,
         ZEPHYRUM, tacti, TACTI), III);
     per (k = ZEPHYRUM; k < III; k++)
@@ -148,7 +148,7 @@ _sectio_volutatio (
 {
           Theatrum t;
         CorporaVis v = corpora_vis_ordinaria(_v(0.0f, -0.45f, 0.0f),
-        4.0f, 5000.0f);
+            4.0f, 5000.0f);
   CorporaManubrium a;
   CorporaManubrium b;
 
@@ -182,7 +182,7 @@ _sectio_murus (
 {
           Theatrum t;
         CorporaVis v = corpora_vis_ordinaria(_v(0.0f, 0.5f, 0.0f), 6.0f,
-        5000.0f);
+            5000.0f);
        CorporaMeta metae[III];
   CorporaVisTactus tacti[TACTI];
   CorporaManubrium tecta;
@@ -199,13 +199,13 @@ _sectio_murus (
     ianua  = _capsam(&t, CORPORA_DUCTUM, _v(0.0f, 0.5f, 3.0f), _v(0.5f,
         0.5f, 0.1f));
     /* post murum; ante; alta super murum eminet */
-    metae[0].a = _v(4.0f, 0.3f, 1.0f);
-    metae[0].b = _v(4.0f, 1.5f, 1.0f);
-    metae[1].a = _v(-1.0f, 0.3f, 2.0f);
-    metae[1].b = _v(-1.0f, 1.5f, 2.0f);
-    metae[2].a = _v(0.0f, 0.5f, 0.1f);
-    metae[2].b = _v(0.0f, 0.5f, 0.1f);
-    metae[0].radius = metae[1].radius = 0.4f;
+    metae[0].a       = _v(4.0f, 0.3f, 1.0f);
+    metae[0].b       = _v(4.0f, 1.5f, 1.0f);
+    metae[1].a       = _v(-1.0f, 0.3f, 2.0f);
+    metae[1].b       = _v(-1.0f, 1.5f, 2.0f);
+    metae[2].a       = _v(0.0f, 0.5f, 0.1f);
+    metae[2].b       = _v(0.0f, 0.5f, 0.1f);
+    metae[0].radius  = metae[1].radius = 0.4f;
     CREDO_AEQUALIS_I32 (corpora_vim_effundere(t.mundus, &v, metae, III,
         tacti, TACTI), III);
     CREDO_AEQUALIS_I32 (tacti[0].corpus.index, nuda.index);
@@ -230,7 +230,7 @@ _sectio_excitatio (
           Theatrum t;
   CorporaSoliMores solum = corpora_solum_ordinarium();
         CorporaVis v = corpora_vis_ordinaria(_v(0.0f, 0.45f, 0.0f),
-        3.0f, 5000.0f);
+            3.0f, 5000.0f);
   CorporaManubrium prope;
   CorporaManubrium strues;
   CorporaManubrium longe;
@@ -268,7 +268,7 @@ _sectio_prava (
 {
           Theatrum t;
         CorporaVis v = corpora_vis_ordinaria(_v(0.0f, 0.0f, 0.0f), 9.0f,
-        5000.0f);
+            5000.0f);
   CorporaVisTactus tacti[TACTI];
   CorporaManubrium m;
                i32 digestum;
@@ -297,8 +297,8 @@ _sectio_prava (
         ZEPHYRUM, NIHIL, ZEPHYRUM), ZEPHYRUM);
     CREDO_AEQUALIS_I32 (corpora_digestum(t.mundus), digestum);
     /* series brevis: numerus verus, omnia pelluntur */
-    v.margo        = 0.25f;
-    tacti[II].pars = -7.0f;
+    v.margo         = 0.25f;
+    tacti[II].pars  = -7.0f;
     CREDO_AEQUALIS_I32 (corpora_vim_effundere(t.mundus, &v, NIHIL,
         ZEPHYRUM, tacti, II), V);
     CREDO_F32_PROXIMUS (tacti[II].pars, -7.0f, 0.0f);
@@ -338,7 +338,8 @@ _acervum_currere (
     }
     per (k = ZEPHYRUM; k < VIII; k++)
     {
-        metae[k].a       = _fortuitum(&s, _v(-6.0f, 0.3f, -6.0f), _v(12.0f, 0.0f,
+        metae[k].a       = _fortuitum(&s, _v(-6.0f, 0.3f, -6.0f),
+            _v(12.0f, 0.0f,
             12.0f));
         metae[k].b       = metae[k].a;
         metae[k].b.y     = 1.5f;
@@ -352,11 +353,12 @@ _acervum_currere (
     {
         si (k % L == XX)
         {
-            CorporaVis v = corpora_vis_ordinaria(_fortuitum(&s, _v(-5.0f, 0.4f,
+            CorporaVis v = corpora_vis_ordinaria(_fortuitum(&s,
+                _v(-5.0f, 0.4f,
                 -5.0f), _v(10.0f, 0.0f, 10.0f)), 3.0f,
                 3000.0f);
                    i32 n = corpora_vim_effundere(t.mundus, &v, metae,
-                VIII, tacti, TACTI);
+                       VIII, tacti, TACTI);
 
             per (j = ZEPHYRUM; j < n; j++)
             {
