@@ -149,7 +149,7 @@ _statuam_locare (
                 f32  scala)
 {
            StatuaLocata  l;
-    StereometriaMatrix* matrices;
+     StereometriaMatrix* matrices;
 
     memset(&l, ZEPHYRUM, magnitudo(l));
     matrices = statua ? (StereometriaMatrix*)piscina_allocare_ordinatum(
@@ -237,7 +237,7 @@ _personam (
         cursus->piscina), cursus->piscina);
     si (fructus.successus)
     {
-           StatuaMensura  mensura;
+             StatuaMensura  mensura;
         StereometriaMatrix* matrices = (StereometriaMatrix*)
             piscina_allocare_ordinatum(cursus->piscina,
             (memoriae_index)fructus.statua->nodorum
@@ -282,44 +282,65 @@ _cubiculum (
               Cursus* cursus,
     BibliothecaRerum* bibliotheca)
 {
-    _molem(cursus, PARS_SOLUM, VIII, XII, -VIII, ZEPHYRUM, I, -6.0f, 0.0f, 0, 0.0f);
-    _molem(cursus, PARS_SOLUM, IV, IV, -VIII, ZEPHYRUM, II, 0.0f, -4.0f, 0, 0.0f);
-    _molem(cursus, PARS_SOLUM, VIII, VIII, -VIII, ZEPHYRUM, III, 6.0f, -2.0f, 0,
+    _molem(cursus, PARS_SOLUM, VIII, XII, -VIII, ZEPHYRUM, I, -6.0f,
+        0.0f, 0, 0.0f);
+    _molem(cursus, PARS_SOLUM, IV, IV, -VIII, ZEPHYRUM, II, 0.0f, -4.0f,
+        0, 0.0f);
+    _molem(cursus, PARS_SOLUM, VIII, VIII, -VIII, ZEPHYRUM, III, 6.0f,
+        -2.0f, 0,
         0.0f);
-    _molem(cursus, PARS_SOLUM, II, IV, -VIII, ZEPHYRUM, IV, 9.0f, 4.0f, 0, 0.0f);
+    _molem(cursus, PARS_SOLUM, II, IV, -VIII, ZEPHYRUM, IV, 9.0f, 4.0f,
+        0, 0.0f);
 
-    _molem(cursus, PARS_AQUA, IV, VIII, ZEPHYRUM, ZEPHYRUM, I, 0.0f, 2.0f, 0, 0.0f);
-    _molem(cursus, PARS_RIPA, VIII, I, ZEPHYRUM, ZEPHYRUM, I, -2.0f, 2.0f, I, 0.0f);
-    _molem(cursus, PARS_RIPA, IV, I, ZEPHYRUM, ZEPHYRUM, II, 2.0f, 0.0f, -I, 0.0f);
-    _molem(cursus, PARS_RIPA, IV, I, ZEPHYRUM, ZEPHYRUM, III, 0.0f, -2.0f, 0, 0.0f);
+    _molem(cursus, PARS_AQUA, IV, VIII, ZEPHYRUM, ZEPHYRUM, I, 0.0f,
+        2.0f, 0, 0.0f);
+    _molem(cursus, PARS_RIPA, VIII, I, ZEPHYRUM, ZEPHYRUM, I, -2.0f,
+        2.0f, I, 0.0f);
+    _molem(cursus, PARS_RIPA, IV, I, ZEPHYRUM, ZEPHYRUM, II, 2.0f, 0.0f,
+        -I, 0.0f);
+    _molem(cursus, PARS_RIPA, IV, I, ZEPHYRUM, ZEPHYRUM, III, 0.0f,
+        -2.0f, 0, 0.0f);
     _molem(cursus, PARS_MOLES, IV, I, -8, 1, I, 2.0f, 4.0f, I, 0.0f);
     _rem(cursus, PARS_RIPAE_ANGULUS, I, -2.0f, -2.0f);
     _rem(cursus, PARS_RIPAE_ANGULUS, II, 2.0f, -2.0f);
-    _molem(cursus, PARS_PONS, IV, II, ZEPHYRUM, ZEPHYRUM, I, 0.0f, 0.6f, 0, 0.0f);
+    _molem(cursus, PARS_PONS, IV, II, ZEPHYRUM, ZEPHYRUM, I, 0.0f, 0.6f,
+        0, 0.0f);
 
     /* saxa in hiatu */
-    _molem(cursus, PARS_SUGGESTUS, II, II, -VIII, ZEPHYRUM, V, 4.4f, 4.2f, 0,
+    _molem(cursus, PARS_SUGGESTUS, II, II, -VIII, ZEPHYRUM, V, 4.4f,
+        4.2f, 0,
         0.0f);
     _molem(cursus, PARS_SUGGESTUS, II, II, -8, 3, VI, 7.0f, 3.9f, 0,
         0.0f);
 
-    _molem(cursus, PARS_MURUS, VIII, I, ZEPHYRUM, ZEPHYRUM, I, -6.0f, -6.0f, 0, 0.0f);
-    _molem(cursus, PARS_OSTIUM, IV, I, ZEPHYRUM, ZEPHYRUM, I, 0.0f, -6.0f, 0, 0.0f);
-    _molem(cursus, PARS_MURUS, VIII, I, ZEPHYRUM, ZEPHYRUM, II, 6.0f, -6.0f, 0, 0.0f);
-    _molem(cursus, PARS_MURUS, XII, I, ZEPHYRUM, ZEPHYRUM, III, 10.0f, 0.0f, -I,
+    _molem(cursus, PARS_MURUS, VIII, I, ZEPHYRUM, ZEPHYRUM, I, -6.0f,
+        -6.0f, 0, 0.0f);
+    _molem(cursus, PARS_OSTIUM, IV, I, ZEPHYRUM, ZEPHYRUM, I, 0.0f,
+        -6.0f, 0, 0.0f);
+    _molem(cursus, PARS_MURUS, VIII, I, ZEPHYRUM, ZEPHYRUM, II, 6.0f,
+        -6.0f, 0, 0.0f);
+    _molem(cursus, PARS_MURUS, XII, I, ZEPHYRUM, ZEPHYRUM, III, 10.0f,
+        0.0f, -I,
         0.0f);
-    _molem(cursus, PARS_MURUS, XII, I, ZEPHYRUM, ZEPHYRUM, IV, -10.0f, 0.0f, I,
+    _molem(cursus, PARS_MURUS, XII, I, ZEPHYRUM, ZEPHYRUM, IV, -10.0f,
+        0.0f, I,
         -DEMISSIO);
-    _molem(cursus, PARS_MURUS, X, I, ZEPHYRUM, ZEPHYRUM, V, -5.0f, 6.0f, II,
+    _molem(cursus, PARS_MURUS, X, I, ZEPHYRUM, ZEPHYRUM, V, -5.0f, 6.0f,
+        II,
         -DEMISSIO);
-    _molem(cursus, PARS_MURUS, X, I, ZEPHYRUM, ZEPHYRUM, VI, 5.0f, 6.0f, II,
+    _molem(cursus, PARS_MURUS, X, I, ZEPHYRUM, ZEPHYRUM, VI, 5.0f, 6.0f,
+        II,
         -DEMISSIO);
-    _molem(cursus, PARS_ANGULUS, I, I, ZEPHYRUM, ZEPHYRUM, I, 10.0f, -6.0f, 0, 0.0f);
-    _molem(cursus, PARS_ANGULUS, I, I, ZEPHYRUM, ZEPHYRUM, II, -10.0f, -6.0f, 0,
+    _molem(cursus, PARS_ANGULUS, I, I, ZEPHYRUM, ZEPHYRUM, I, 10.0f,
+        -6.0f, 0, 0.0f);
+    _molem(cursus, PARS_ANGULUS, I, I, ZEPHYRUM, ZEPHYRUM, II, -10.0f,
+        -6.0f, 0,
         -DEMISSIO);
-    _molem(cursus, PARS_ANGULUS, I, I, ZEPHYRUM, ZEPHYRUM, III, -10.0f, 6.0f, 0,
+    _molem(cursus, PARS_ANGULUS, I, I, ZEPHYRUM, ZEPHYRUM, III, -10.0f,
+        6.0f, 0,
         -DEMISSIO);
-    _molem(cursus, PARS_ANGULUS, I, I, ZEPHYRUM, ZEPHYRUM, IV, 10.0f, 6.0f, 0,
+    _molem(cursus, PARS_ANGULUS, I, I, ZEPHYRUM, ZEPHYRUM, IV, 10.0f,
+        6.0f, 0,
         -DEMISSIO);
 
     /* suggestus gradatim ad angulum remotum */
@@ -347,7 +368,8 @@ _cubiculum (
     _rem(cursus, PARS_NYMPHAEAE, II, -0.9f, -1.0f);
     _rem(cursus, PARS_DOLIUM, I, -8.9f, -4.9f);
     _rem(cursus, PARS_DOLIUM, II, -8.9f, -3.8f);
-    _molem(cursus, PARS_ARCA, II, II, ZEPHYRUM, ZEPHYRUM, I, 8.2f, -4.4f, 0, 2.25f);
+    _molem(cursus, PARS_ARCA, II, II, ZEPHYRUM, ZEPHYRUM, I, 8.2f,
+        -4.4f, 0, 2.25f);
 
     _personam(cursus, bibliotheca, "statuae/fox-tinkerer.glb", -6.2f,
         0.0f, 0.9f, -0.6f);
@@ -410,8 +432,8 @@ _pingere (
                Cursus* cursus,
     constans Optiones* o)
 {
-      StatuaPictrixLux lux       = _lux(o->thema);
-    StereometriaVector axis      = statua_oculi_axis(GYRUS, INCLINATIO);
+      StatuaPictrixLux lux   = _lux(o->thema);
+    StereometriaVector axis  = statua_oculi_axis(GYRUS, INCLINATIO);
                    f32 visa      = o->series ? 19.0f : o->longe ? 19.0f
                        : 11.4f;
                    f32 distantia = visa * 0.5f / (f32)tan((f64)(CAMPUS

@@ -1,0 +1,202 @@
+modulus "constantes.c"
+
+functio $scripta_f () -> s32
+@initium_0:
+    %t0 = movere.f32 8.0
+    %t1 = integrare.f32.s32 %t0
+    redde %t1
+
+functio $scripta_d () -> s32
+@initium_0:
+    %t0 = movere.f64 8.9000000000000004
+    %t1 = integrare.f64.s32 %t0
+    redde %t1
+
+functio $scripta_negativa () -> s32
+@initium_0:
+    %t0 = negare.f32 2.5
+    %t1 = integrare.f32.s32 %t0
+    %t2 = addere.s32 10, %t1
+    redde %t2
+
+functio $scripta_signo_carens () -> s32
+@initium_0:
+    %t0 = movere.f32 8.0
+    %t1 = integrare.f32.i32 %t0
+    %t2 = dividere.i32 540, %t1
+    redde %t2
+
+functio $scripta_brevis () -> s32
+@initium_0:
+    %t0 = movere.f64 65.200000000000003
+    %t1 = integrare.f64.i8 %t0
+    %t2 = extendere.i8.s32 %t1
+    redde %t2
+
+functio $scripta_duplex () -> s32
+@initium_0:
+    %t0 = movere.f32 8.9000000000000004
+    %t1 = integrare.f32.s32 %t0
+    redde %t1
+
+functio $tacita_initiator () -> s32
+@initium_0:
+    %t1 = movere.f64 8.9000000000000004
+    %t2 = integrare.f64.s32 %t1
+    %a = movere.s32 %t2
+    redde %a
+
+functio $tacita_assignatio () -> s32
+@initium_0:
+    %t1 = movere.f32 5.5
+    %t2 = integrare.f32.s32 %t1
+    %a = movere.s32 %t2
+    redde %a
+
+functio $constantes_c.idem (s32 %x) -> s32
+@initium_0:
+    redde %x
+
+functio $tacita_argumentum () -> s32
+@initium_0:
+    %t0 = movere.f64 3.7000000000000002
+    %t1 = integrare.f64.s32 %t0
+    %t2 = vocare.s32 $constantes_c.idem, s32 %t1
+    redde %t2
+
+functio $tacita_fructus () -> s32
+@initium_0:
+    %t0 = movere.f32 7.9000000000000004
+    %t1 = integrare.f32.s32 %t0
+    redde %t1
+
+functio $tacita_composita () -> s32
+@initium_0:
+    %a = movere.s32 5
+    %t1 = fluitare.s32.f64 %a
+    %t2 = addere.f64 %t1, 1.5
+    %t3 = integrare.f64.s32 %t2
+    %a = movere.s32 %t3
+    redde %a
+
+functio $dilatata () -> s32
+@initium_0:
+    %f = movere.f32 0.10000000000000001
+    %t3 = dilatare.f32.f64 %f
+    %d = movere.f64 %t3
+    %e = movere.f64 0.10000000149011612
+    %t4 = movere.s32 0
+    %t5 = movere.s32 0
+    %t6 = aequalis.f64 %d, %e
+    ramus %t6 -> @et_alter_4 | @et_finis_6
+@et_alter_1:
+    %t9 = inaequalis.f64 0.10000000149011612, 0.10000000000000001
+    ramus %t9 -> @et_verum_2 | @et_finis_3
+@et_verum_2:
+    %t4 = movere.s32 1
+    salire @et_finis_3
+@et_finis_3:
+    redde %t4
+@et_alter_4:
+    %t7 = movere.f64 0.10000000149011612
+    %t8 = aequalis.f64 %e, %t7
+    ramus %t8 -> @et_verum_5 | @et_finis_6
+@et_verum_5:
+    %t5 = movere.s32 1
+    salire @et_finis_6
+@et_finis_6:
+    ramus %t5 -> @et_alter_1 | @et_finis_3
+
+functio $dilatata_statica () -> s32
+@initium_0:
+    %f = movere.f32 0.10000000000000001
+    %t2 = dilatare.f32.f64 %f
+    %d = movere.f64 %t2
+    %t3 = movere.s32 0
+    %t4 = movere.s32 0
+    %t5 = movere.s32 0
+    %t6 = movere.s32 0
+    %t7 = locus $constantes_c.latus_f
+    %t8 = legere.f64 %t7
+    %t9 = aequalis.f64 %t8, %d
+    ramus %t9 -> @et_alter_10 | @et_finis_12
+@et_alter_1:
+    %t20 = locus $constantes_c.angustum
+    %t21 = legere.f32 %t20
+    %t22 = aequalis.f32 %t21, %f
+    ramus %t22 -> @et_verum_2 | @et_finis_3
+@et_verum_2:
+    %t3 = movere.s32 1
+    salire @et_finis_3
+@et_finis_3:
+    redde %t3
+@et_alter_4:
+    %t17 = locus $constantes_c.plenum
+    %t18 = legere.f64 %t17
+    %t19 = inaequalis.f64 %t18, %d
+    ramus %t19 -> @et_verum_5 | @et_finis_6
+@et_verum_5:
+    %t4 = movere.s32 1
+    salire @et_finis_6
+@et_finis_6:
+    ramus %t4 -> @et_alter_1 | @et_finis_3
+@et_alter_7:
+    %t13 = locus $constantes_c.latus_neg
+    %t14 = legere.f64 %t13
+    %t15 = negare.f64 %d
+    %t16 = aequalis.f64 %t14, %t15
+    ramus %t16 -> @et_verum_8 | @et_finis_9
+@et_verum_8:
+    %t5 = movere.s32 1
+    salire @et_finis_9
+@et_finis_9:
+    ramus %t5 -> @et_alter_4 | @et_finis_6
+@et_alter_10:
+    %t10 = locus $constantes_c.latus_scr
+    %t11 = legere.f64 %t10
+    %t12 = aequalis.f64 %t11, %d
+    ramus %t12 -> @et_verum_11 | @et_finis_12
+@et_verum_11:
+    %t6 = movere.s32 1
+    salire @et_finis_12
+@et_finis_12:
+    ramus %t6 -> @et_alter_7 | @et_finis_9
+
+functio $integra_statica () -> s32
+@initium_0:
+    %t0 = movere.s32 0
+    %t1 = locus $constantes_c.truncatum
+    %t2 = legere.f64 %t1
+    %t3 = aequalis.f64 %t2, 8.0
+    ramus %t3 -> @et_alter_1 | @et_finis_3
+@et_alter_1:
+    %t4 = locus $constantes_c.divisum
+    %t5 = legere.f64 %t4
+    %t6 = aequalis.f64 %t5, 0.0
+    ramus %t6 -> @et_verum_2 | @et_finis_3
+@et_verum_2:
+    %t0 = movere.s32 1
+    salire @et_finis_3
+@et_finis_3:
+    redde %t0
+
+datum $constantes_c.latus_f magnitudo 8 ordinatio 8
+    octeti 000000a0 9999b93f
+
+datum $constantes_c.latus_scr magnitudo 8 ordinatio 8
+    octeti 000000a0 9999b93f
+
+datum $constantes_c.latus_neg magnitudo 8 ordinatio 8
+    octeti 000000a0 9999b9bf
+
+datum $constantes_c.truncatum magnitudo 8 ordinatio 8
+    octeti 00000000 00002040
+
+datum $constantes_c.divisum magnitudo 8 ordinatio 8
+    octeti 00000000 00000000
+
+datum $constantes_c.plenum magnitudo 8 ordinatio 8
+    octeti 9a999999 9999b93f
+
+datum $constantes_c.angustum magnitudo 4 ordinatio 4
+    octeti cdcccc3d

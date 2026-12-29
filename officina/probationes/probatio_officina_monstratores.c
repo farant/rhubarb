@@ -12,6 +12,8 @@
  *   S catena lecta          s catena, NIHIL licet
  *   D sedes octetorum       p sedes verbi, NIHIL licet
  *   t structura, NIHIL licet
+ *   q sedes verbi, NIHIL licet, sed vocatio SANA hospitis solius est
+ *     (aedificata Windows): NIHIL non curritur, extra regionem sic
  *   n i64 8    k s32 8    i s32 10    z i64 0
  *   e ansa 2 (stderr)       h ansa ex tmpfile
  *   . variadicum (finis)                                         */
@@ -110,11 +112,76 @@ hic_manens constans AedificatumProbatum PROBATA[] = {
 #endif /* !_WIN32 */
     { "strncat", "i64", "DSn" },
     { "strpbrk", "i64", "SS" },
+    { "strspn", "i64", "SS" },
     { "_systema_assertio_fracta", "s32", "SSi" }
 };
 
 #define PROBATA_NUMERUS \
     ((s32)(magnitudo(PROBATA) / magnitudo(PROBATA[ZEPHYRUM])))
+
+/* M6 2b.3: aedificata Windows sola. Lineae eorum in omni hospite
+ * stant et sub tabula "windows" probantur: monstrator malus ANTE
+ * vocationem hospitis sistit, ergo probatio in omni hospite currit. */
+hic_manens constans AedificatumProbatum PROBATA_WINDOWS[] = {
+    { "_open", "s32", "Si." },
+    { "_write", "s32", "iDn" },
+    { "_chmod", "s32", "Si" },
+    { "_mkdir", "s32", "S" },
+    { "_rmdir", "s32", "S" },
+    { "_getcwd", "i64", "Dn" },
+    { "FindFirstFileA", "i64", "SD" },
+    { "FindNextFileA", "s32", "nD" },
+    { "GetFileAttributesA", "s32", "S" },
+    { "GetFileAttributesExA", "s32", "SzD" },
+    { "GetFullPathNameA", "s32", "SnDq" },
+    { "DeleteFileA", "s32", "S" },
+    { "MoveFileExA", "s32", "SSi" },
+    { "RemoveDirectoryA", "s32", "S" },
+    { "SetFileAttributesA", "s32", "Si" },
+    /* M6 2b.4: credo sine custode */
+    { "GetSystemTimeAsFileTime", "s32", "D" },
+    { "CreateDirectoryA", "s32", "Sq" },
+    { "GetProcessMemoryInfo", "s32", "nDn" },
+    { "_putenv_s", "s32", "SS" },
+    /* M6 2b.6: numerator pulsuum */
+    { "QueryPerformanceCounter", "s32", "D" },
+    { "QueryPerformanceFrequency", "s32", "D" },
+    /* M6 2b.6: processus alii */
+    { "QueryUnbiasedInterruptTime", "s32", "D" },
+    { "GetSystemDirectoryA", "s32", "Dn" },
+    { "_stricmp", "s32", "SS" },
+    { "CreatePipe", "s32", "DDqi" },
+    { "CreateFileA", "i64", "Siiqiiz" },
+    { "ReadFile", "s32", "nDnDz" },
+    { "PeekNamedPipe", "s32", "nqnqqq" },
+    { "GetExitCodeProcess", "s32", "nD" },
+    { "GetProcessTimes", "s32", "nDDDD" },
+    { "CreateJobObjectA", "i64", "qq" },
+    { "SetInformationJobObject", "s32", "niDn" },
+    { "QueryInformationJobObject", "s32", "niDnq" },
+    { "InitializeProcThreadAttributeList", "s32", "qiiD" },
+    { "UpdateProcThreadAttribute", "s32", "DinDnqq" },
+    { "DeleteProcThreadAttributeList", "s32", "D" },
+    { "CreateProcessA", "s32", "qqqqiiqqDD" },
+    { "BCryptGenRandom", "s32", "zDni" }
+};
+
+#define PROBATA_WINDOWS_NUMERUS \
+    ((s32)(magnitudo(PROBATA_WINDOWS) \
+        / magnitudo(PROBATA_WINDOWS[ZEPHYRUM])))
+
+/* Windows sola sine monstratoribus (numeri, ansae quas machinula
+ * ipsa in catena sua quaerit) */
+hic_manens constans character* constans SINE_WINDOWS[] = {
+    "_close", "_lseek", "_commit", "_locking", "GetLastError", "Sleep",
+    "FindClose", "GetCurrentProcessId", "GetCurrentProcess",
+    "CloseHandle", "SetHandleInformation", "WaitForSingleObject",
+    "OpenProcess", "TerminateProcess", "ResumeThread",
+    "AssignProcessToJobObject", "TerminateJobObject"
+};
+
+#define SINE_WINDOWS_NUMERUS \
+    ((s32)(magnitudo(SINE_WINDOWS) / magnitudo(SINE_WINDOWS[ZEPHYRUM])))
 
 /* nullum monstratorem hospiti tradunt: numeri, ansae (per tabulam
  * ansarum solutae), aut monstratores quos regio ipsa validat (free,
@@ -123,12 +190,13 @@ hic_manens constans character* constans SINE_MONSTRATORIBUS[] = {
     "malloc", "free", "realloc", "fabs", "exit", "fclose", "fseek",
     "ftell", "fputc", "fflush", "setbuf", "feof", "labs", "abs",
     "rewind", "srand", "rand", "acos",
+    "asin", "tan", "tanh",
         "isalpha", "isdigit",
         "islower",
     "isupper", "isspace", "iscntrl", "tolower", "toupper", "sin", "cos",
     "sqrt", "floor", "pow", "fmod", "ldexp", "clock", "getpid",
     "_exit", "exp", "ceil", "fgetc", "close", "dup2", "calloc",
-    "ungetc", "tmpfile", "log", "log10", "atan2", "ferror"
+    "ungetc", "tmpfile", "log", "log10", "atan2", "ferror", "strerror"
 #ifndef _WIN32
     /* in Windows absunt (tabula aedificatorum: '#ifndef _WIN32') */
 , "readdir", "closedir", "fork", "kill", "WIFEXITED",
@@ -241,6 +309,20 @@ hic_manens constans character* constans SINE_MONSTRATORIBUS[] = {
     "    %z = aequalis.i64 %v, 0\n" \
     "    redde %z\n" \
     "\n" \
+    "functio $nuntius_erroris () -> s32\n" \
+    "@initium:\n" \
+    "    %v = vocare.i64 $strerror, s32 2\n" \
+    "    %w = vocare.i64 $strerror, s32 13\n" \
+    "    %c = legere.i8 %v\n" \
+    "    redde %c\n" \
+    "\n" \
+    "functio $nuntius_erroris_idem () -> s32\n" \
+    "@initium:\n" \
+    "    %v = vocare.i64 $strerror, s32 2\n" \
+    "    %w = vocare.i64 $strerror, s32 2\n" \
+    "    %z = aequalis.i64 %v, %w\n" \
+    "    redde %z\n" \
+    "\n" \
     "functio $tempus_locale () -> s32\n" \
     "@initium:\n" \
     "    %t = arca 8, 8\n" \
@@ -269,7 +351,7 @@ _genus_monstratoris (
     character genus)
 {
     redde (b32)(   genus == 'S' || genus == 's' || genus == 'D'
-                || genus == 'p' || genus == 't');
+                || genus == 'p' || genus == 't' || genus == 'q');
 }
 
 interior b32
@@ -318,11 +400,12 @@ _datum_addere (
  * <positio> ex $malus lecto, ceteris sanis */
 interior character*
 _functionem_struere (
-    character* cursor,
-          s32  ordo,
-          s32  positio)
+                       character* cursor,
+    constans AedificatumProbatum* tabula,
+                             s32  ordo,
+                             s32  positio)
 {
-    constans AedificatumProbatum* p = &PROBATA[ordo];
+    constans AedificatumProbatum* p = &tabula[ordo];
                              s32  k;
 
     cursor += sprintf(cursor, "functio $t_%d_%d () -> s32\n@initium:\n",
@@ -348,6 +431,7 @@ _functionem_struere (
         casus 'D':
         casus 'p':
         casus 't':
+        casus 'q':
             cursor += sprintf(cursor, "    %%a%d = locus $sedes\n",
                 (int)k);
             frange;
@@ -391,7 +475,10 @@ _functionem_struere (
 
 interior vacuum
 _textum_struere (
-    character* textus)
+                       character* textus,
+    constans AedificatumProbatum* tabula,
+                             s32  numerus,
+                             b32  plenus)
 {
     character  sedes[SEDES_MAGNITUDO];
     character* cursor = textus;
@@ -399,9 +486,9 @@ _textum_struere (
           s32  k;
 
     cursor += sprintf(cursor, "modulus \"monstratores.medulla\"\n\n");
-    per (ordo = ZEPHYRUM; ordo < PROBATA_NUMERUS; ordo++)
+    per (ordo = ZEPHYRUM; ordo < numerus; ordo++)
     {
-        constans AedificatumProbatum* p = &PROBATA[ordo];
+        constans AedificatumProbatum* p = &tabula[ordo];
 
         cursor += sprintf(cursor, "externum $%s (", p->titulus);
         per (k = ZEPHYRUM; p->argumenta[k] != '\0'; k++)
@@ -413,18 +500,31 @@ _textum_struere (
         }
         cursor += sprintf(cursor, ") -> %s\n", p->reditus);
     }
-    cursor += sprintf(cursor, "externum $tmpfile () -> i64\n\n");
-    per (ordo = ZEPHYRUM; ordo < PROBATA_NUMERUS; ordo++)
+    si (plenus)
     {
-        per (k = ZEPHYRUM; PROBATA[ordo].argumenta[k] != '\0'; k++)
+        cursor += sprintf(cursor, "externum $tmpfile () -> i64\n");
+        cursor += sprintf(cursor, "externum $strerror (s32) -> i64\n");
+    }
+    cursor += sprintf(cursor, "\n");
+    per (ordo = ZEPHYRUM; ordo < numerus; ordo++)
+    {
+        per (k = ZEPHYRUM; tabula[ordo].argumenta[k] != '\0'; k++)
         {
-            si (_genus_monstratoris(PROBATA[ordo].argumenta[k]))
+            si (_genus_monstratoris(tabula[ordo].argumenta[k]))
             {
-                cursor = _functionem_struere(cursor, ordo, k);
+                cursor = _functionem_struere(cursor, tabula, ordo, k);
             }
         }
     }
-    cursor += sprintf(cursor, "%s", TEXTUS_STATICUS);
+    si (plenus)
+    {
+        cursor += sprintf(cursor, "%s", TEXTUS_STATICUS);
+    }
+    alioquin
+    {
+        cursor += sprintf(cursor,
+            "functio $sana () -> s32\n@initium:\n    redde 42\n\n");
+    }
     memset(sedes, ZEPHYRUM, magnitudo(sedes));
     cursor = _datum_addere(cursor, "bona", "abc", IV, I);
     cursor = _datum_addere(cursor, "forma_s", "%s", III, I);
@@ -441,10 +541,13 @@ _textum_struere (
 /* machinula super textum generatum, custodia regionis posita;
  * *malus_out = sedes verbi ex quo functiones monstratorem legunt */
 interior Machinula*
-_machinulam_parare (
-    CredoContextus*  c,
-             Regio** regio_out,
-               i64** malus_out)
+_machinulam_tabulae_parare (
+                  CredoContextus*  c,
+    constans AedificatumProbatum*  tabula,
+                             s32   numerus,
+                             b32   plenus,
+                           Regio** regio_out,
+                             i64** malus_out)
 {
                i32  linea_erroris = ZEPHYRUM;
          character* textus = piscina_allocare(c->piscina,
@@ -457,7 +560,7 @@ _machinulam_parare (
     {
         redde NIHIL;
     }
-    _textum_struere(textus);
+    _textum_struere(textus, tabula, numerus, plenus);
     si (strlen(textus) >= TEXTUS_CAPACITAS)
     {
         redde NIHIL;
@@ -480,6 +583,16 @@ _machinulam_parare (
     *regio_out = regio;
     *malus_out = conexio_sedes_quaerere(conexio, _ch("malus"));
     redde machinula_creare(c->piscina, conexio, regio);
+}
+
+interior Machinula*
+_machinulam_parare (
+    CredoContextus*  c,
+             Regio** regio_out,
+               i64** malus_out)
+{
+    redde _machinulam_tabulae_parare(c, PROBATA, PROBATA_NUMERUS,
+        VERUM, regio_out, malus_out);
 }
 
 /* halitus VITIUM cum nuntio exacto, et machinula postea currit */
@@ -547,6 +660,20 @@ _sectio_tabula_plena (
                 inventa++;
             }
         }
+        per (k = ZEPHYRUM; k < PROBATA_WINDOWS_NUMERUS; k++)
+        {
+            si (strcmp(PROBATA_WINDOWS[k].titulus, titulus) == ZEPHYRUM)
+            {
+                inventa++;
+            }
+        }
+        per (k = ZEPHYRUM; k < SINE_WINDOWS_NUMERUS; k++)
+        {
+            si (strcmp(SINE_WINDOWS[k], titulus) == ZEPHYRUM)
+            {
+                inventa++;
+            }
+        }
         si (inventa != I)
         {
             imprimere("AEDIFICATUM %s: in tabulis %d (debet 1)\n",
@@ -555,7 +682,8 @@ _sectio_tabula_plena (
         CREDO_AEQUALIS_S32 (inventa, I);
         numerus++;
     }
-    CREDO_AEQUALIS_S32 (numerus, PROBATA_NUMERUS + SINE_NUMERUS);
+    CREDO_AEQUALIS_S32 (numerus, PROBATA_NUMERUS + SINE_NUMERUS
+        + PROBATA_WINDOWS_NUMERUS + SINE_WINDOWS_NUMERUS);
     CREDO_VERUM (machinula_aedificatum_titulus(-I) == NIHIL);
     /* fructum in regionem exscribunt, ergo statum tangunt: NON pura
      * (codex nativus per pontem venit et monstratorem regionis
@@ -610,6 +738,15 @@ _sectio_fructus_hospitis (
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
     CREDO_VERUM (exitus.codex == (s64)'a');
 
+    /* strerror (M6 2b.6): textus in regione legibilis; nuntius prior
+     * post alterum manet ("No such file or directory") */
+    exitus = machinula_currere(machinula, _ch("nuntius_erroris"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)'N');
+    exitus = machinula_currere(machinula, _ch("nuntius_erroris_idem"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)I);
+
     /* tm: annus 2001 (1000000000 s) in zona quavis = 101 */
     exitus = machinula_currere(machinula, _ch("tempus_locale"));
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
@@ -626,25 +763,29 @@ _sectio_fructus_hospitis (
  * ================================================== */
 
 interior vacuum
-_sectio_monstratores_mali (
-    CredoContextus* c)
+_monstratores_tabulae_probare (
+                  CredoContextus* c,
+    constans AedificatumProbatum* tabula,
+                             s32  numerus,
+                             b32  plenus)
 {
           character  extra[LXIV];
           character  functio[XLVIII];
-              Regio* regio      = NIHIL;
-                i64* malus      = NIHIL;
-          Machinula* machinula  = _machinulam_parare(c, &regio, &malus);
-    MachinulaExitus  exitus;
-                s32  ordo;
-                s32  k;
+              Regio* regio = NIHIL;
+                i64* malus = NIHIL;
+          Machinula* machinula  = _machinulam_tabulae_parare(c,
+              tabula, numerus, plenus, &regio, &malus);
+    MachinulaExitus exitus;
+                s32 ordo;
+                s32 k;
 
     CREDO_NECESSE_NON_NIHIL (machinula);
     CREDO_NECESSE_NON_NIHIL (malus);
-    per (ordo = ZEPHYRUM; ordo < PROBATA_NUMERUS; ordo++)
+    per (ordo = ZEPHYRUM; ordo < numerus; ordo++)
     {
-        per (k = ZEPHYRUM; PROBATA[ordo].argumenta[k] != '\0'; k++)
+        per (k = ZEPHYRUM; tabula[ordo].argumenta[k] != '\0'; k++)
         {
-            character genus = PROBATA[ordo].argumenta[k];
+            character genus = tabula[ordo].argumenta[k];
 
             si (!_genus_monstratoris(genus))
             {
@@ -654,13 +795,17 @@ _sectio_monstratores_mali (
 
             /* NULLUS: halitus, nisi lex C NIHIL permittit */
             *malus = ZEPHYRUM;
-            si (_nihil_licet(genus))
+            si (genus == 'q')
+            {
+                /* NIHIL licet, sed vocatio sana hospitis solius */
+            }
+            alioquin si (_nihil_licet(genus))
             {
                 exitus = machinula_currere(machinula, _ch(functio));
                 si (exitus.genus != MACHINULA_BENE)
                 {
                     imprimere("DISPAR %s %s (nullus licitus): genus "
-                        "%d (%.*s)\n", PROBATA[ordo].titulus, functio,
+                        "%d (%.*s)\n", tabula[ordo].titulus, functio,
                         (int)exitus.genus, (int)exitus.nuntius.mensura,
                         (constans character*)exitus.nuntius.datum);
                 }
@@ -682,6 +827,24 @@ _sectio_monstratores_mali (
         }
     }
     regio_destruere(regio);
+}
+
+interior vacuum
+_sectio_monstratores_mali (
+    CredoContextus* c)
+{
+    _monstratores_tabulae_probare(c, PROBATA, PROBATA_NUMERUS, VERUM);
+}
+
+/* M6 2b.3: aedificata Windows sub tabula "windows", in omni hospite */
+interior vacuum
+_sectio_monstratores_windows (
+    CredoContextus* c)
+{
+    CREDO_NECESSE (machinula_tabulam_hospitis_ponere("windows"));
+    _monstratores_tabulae_probare(c, PROBATA_WINDOWS,
+        PROBATA_WINDOWS_NUMERUS, FALSUM);
+    (vacuum)machinula_tabulam_hospitis_ponere(NIHIL);
 }
 
 
@@ -747,6 +910,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "monstratores mali", _sectio_monstratores_mali, NIHIL, NIHIL,
         NIHIL, NIHIL },
+    { "monstratores mali windows", _sectio_monstratores_windows, NIHIL,
+        NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

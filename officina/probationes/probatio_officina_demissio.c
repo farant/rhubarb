@@ -323,6 +323,21 @@ _magnitudines_probare (
         "magnitudines.c");
 }
 
+/* M6 2b.6: constans fluitans in alium typum conversa */
+interior vacuum
+_constantes_probare (
+    CredoContextus* c)
+{
+    si (c->datum == NIHIL)
+    {
+        redde;   /* sine assertione: sectio VACUA, suita FRACTA */
+    }
+    _plagulam_probare(c->piscina, (SilvaPiscina*)c->datum,
+        "officina/probationes/fixa/constantes.c",
+        "officina/probationes/fixa/constantes.medulla",
+        "constantes.c");
+}
+
 /* M5b II.1: constantes inscriptionis in initiatoribus staticis -
  * forma offsetof (& viae membri super basim nullam) et acies plus
  * integer plene demittuntur (nulla nota 'inaestimabilis') */
@@ -1139,6 +1154,9 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "demissionem: officina/probationes/fixa/magnitudines.c",
         _magnitudines_probare, _silvam_parare, _silvam_purgare, NIHIL,
+        NIHIL },
+    { "demissionem: officina/probationes/fixa/constantes.c",
+        _constantes_probare, _silvam_parare, _silvam_purgare, NIHIL,
         NIHIL },
     { "demissionem: officina/probationes/fixa/descriptores.c",
         _descriptores_probare, _silvam_parare, _silvam_purgare, NIHIL,

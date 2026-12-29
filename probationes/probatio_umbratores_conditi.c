@@ -8,8 +8,31 @@
 #include <stdio.h>
 #include <string.h>
 
-#define RADIX  "build/probatio_umbratores"
-#define SEDES  RADIX "/intus/sedes"
+/* via sub area sectionis (credo_area), non in build/ arboris: fabrica
+ * scripturam extra aream membri recusat ('scripsit extra vestigium') */
+interior constans character*
+_sub_radice (
+        CredoContextus* c,
+    constans character* suffixum)
+{
+    constans character* area = credo_area(c);
+                chorda  via;
+
+    si (area == NIHIL)
+    {
+        area = "build";
+    }
+    via = chorda_concatenare(chorda_ex_literis(area, c->piscina),
+        chorda_ex_literis(suffixum, c->piscina), c->piscina);
+    redde chorda_ut_cstr(via, c->piscina);
+}
+
+interior constans character*
+_sedes (
+    CredoContextus* c)
+{
+    redde _sub_radice(c, "/umbratores/intus/sedes");
+}
 
 interior i32
 _partes_facere (
@@ -27,13 +50,13 @@ _partes_facere (
 /* plagula unica quam sedes habet: via eius per clavem eandem */
 interior b32
 _reddit (
-             Piscina* piscina,
-     constans chorda* partes,
+        CredoContextus* c,
+       constans chorda* partes,
     constans character* codex)
 {
     chorda lectus;
 
-    redde umbratores_conditi_legere(SEDES, partes, III, piscina,
+    redde umbratores_conditi_legere(_sedes(c), partes, III, c->piscina,
         &lectus) && chorda_aequalis_literis(lectus, codex);
 }
 
@@ -45,37 +68,40 @@ _sectio_circuitus (
     chorda q[III];
     chorda lectus;
 
-    (vacuum)filum_arborem_delere(RADIX);
+    (vacuum)filum_arborem_delere(_sub_radice(c, "/umbratores"));
     (vacuum)_partes_facere(p, c->piscina, "XLVII", "fons umbratoris");
     CREDO_GRADUS("frigidus: nihil; sedes quae deest creatur");
-    CREDO_FALSUM(_reddit(c->piscina, p, "codex"));
-    CREDO_VERUM(umbratores_conditi_scribere(SEDES, I, p, III,
+    CREDO_FALSUM(_reddit(c, p, "codex"));
+    CREDO_VERUM(umbratores_conditi_scribere(_sedes(c), I, p, III,
         chorda_ex_literis("codex", c->piscina)));
-    CREDO_VERUM(_reddit(c->piscina, p, "codex"));
+    CREDO_VERUM(_reddit(c, p, "codex"));
 
     CREDO_GRADUS("pars quaelibet mutata: alia clavis");
     (vacuum)_partes_facere(q, c->piscina, "XLVIII", "fons umbratoris");
-    CREDO_FALSUM(_reddit(c->piscina, q, "codex"));
+    CREDO_FALSUM(_reddit(c, q, "codex"));
     (vacuum)_partes_facere(q, c->piscina, "XLVII", "fons umbratoriS");
-    CREDO_FALSUM(_reddit(c->piscina, q, "codex"));
+    CREDO_FALSUM(_reddit(c, q, "codex"));
     CREDO_GRADUS("fines partium ad clavem pertinent");
     (vacuum)_partes_facere(q, c->piscina, "XLVIIf", "ons umbratoris");
-    CREDO_FALSUM(_reddit(c->piscina, q, "codex"));
+    CREDO_FALSUM(_reddit(c, q, "codex"));
 
     CREDO_GRADUS("iterum conditus: novus substituit");
-    CREDO_VERUM(umbratores_conditi_scribere(SEDES, II, p, III,
+    CREDO_VERUM(umbratores_conditi_scribere(_sedes(c), II, p, III,
         chorda_ex_literis("codex alter", c->piscina)));
-    CREDO_VERUM(_reddit(c->piscina, p, "codex alter"));
+    CREDO_VERUM(_reddit(c, p, "codex alter"));
 
     CREDO_GRADUS("thesaurus clausus; sedes quae creari non potest");
     CREDO_FALSUM(umbratores_conditi_legere(NIHIL, p, III, c->piscina,
         &lectus));
     CREDO_FALSUM(umbratores_conditi_scribere(NIHIL, I, p, III,
         chorda_ex_literis("codex", c->piscina)));
-    CREDO_VERUM(filum_scribere_literis(RADIX "/plagula", "x"));
-    CREDO_FALSUM(umbratores_conditi_scribere(RADIX "/plagula/sedes", I,
+    CREDO_VERUM(filum_scribere_literis(_sub_radice(c,
+        "/umbratores/plagula"), "x"));
+    CREDO_FALSUM(umbratores_conditi_scribere(_sub_radice(c,
+        "/umbratores/plagula/sedes"), I,
         p, III, chorda_ex_literis("codex", c->piscina)));
-    CREDO_FALSUM(umbratores_conditi_legere(RADIX "/plagula/sedes", p,
+    CREDO_FALSUM(umbratores_conditi_legere(_sub_radice(c,
+        "/umbratores/plagula/sedes"), p,
         III, c->piscina, &lectus));
 }
 
@@ -84,35 +110,35 @@ interior vacuum
 _sectio_laesa (
     CredoContextus* c)
 {
-    hic_manens constans character* constans VIA =
-        SEDES "/d765d5e8526bf968452cdf624eeb2a9509e83609.umbra";
+    constans character* via = _sub_radice(c, "/umbratores/intus/sedes/"
+        "d765d5e8526bf968452cdf624eeb2a9509e83609.umbra");
     chorda p[III];
     chorda sana;
     chorda laesa;
        i32 k;
 
-    (vacuum)filum_arborem_delere(RADIX);
+    (vacuum)filum_arborem_delere(_sub_radice(c, "/umbratores"));
     (vacuum)_partes_facere(p, c->piscina, "XLVII", "f");
-    CREDO_NECESSE(umbratores_conditi_scribere(SEDES, I, p, III,
+    CREDO_NECESSE(umbratores_conditi_scribere(_sedes(c), I, p, III,
         chorda_ex_literis("codex", c->piscina)));
-    sana = filum_legere_totum(VIA, c->piscina);
+    sana = filum_legere_totum(via, c->piscina);
     CREDO_NECESSE(sana.datum != NIHIL);
     per (k = ZEPHYRUM; k < sana.mensura; k++)
     {
         sana.datum[k] = (i8)(sana.datum[k] ^ 0x41u);
-        CREDO_VERUM(filum_scribere(VIA, sana));
-        CREDO_FALSUM(_reddit(c->piscina, p, "codex"));
+        CREDO_VERUM(filum_scribere(via, sana));
+        CREDO_FALSUM(_reddit(c, p, "codex"));
         sana.datum[k]  = (i8)(sana.datum[k] ^ 0x41u);
         laesa          = sana;
         laesa.mensura  = k;
-        CREDO_VERUM(filum_scribere(VIA, laesa));
-        CREDO_FALSUM(_reddit(c->piscina, p, "codex"));
+        CREDO_VERUM(filum_scribere(via, laesa));
+        CREDO_FALSUM(_reddit(c, p, "codex"));
     }
     CREDO_GRADUS("post laesionem conditus iterum valet");
-    CREDO_VERUM(umbratores_conditi_scribere(SEDES, I, p, III,
+    CREDO_VERUM(umbratores_conditi_scribere(_sedes(c), I, p, III,
         chorda_ex_literis("codex", c->piscina)));
-    CREDO_VERUM(_reddit(c->piscina, p, "codex"));
-    (vacuum)filum_arborem_delere(RADIX);
+    CREDO_VERUM(_reddit(c, p, "codex"));
+    (vacuum)filum_arborem_delere(_sub_radice(c, "/umbratores"));
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

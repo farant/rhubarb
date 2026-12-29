@@ -24,8 +24,8 @@ _extremum (
     {
         f32 v = statua->positiones[k * III + axis];
 
-        v  = axis != I && v < 0.0f ? -v : v;
-        m  = v > m ? v : m;
+        v = axis != I && v < 0.0f ? -v : v;
+        m = v > m ? v : m;
     }
     redde m;
 }
@@ -98,15 +98,15 @@ _sectio_mensurae (
     {
         per (k = ZEPHYRUM; k < IV; k++)
         {
-            PartisForma f = partes_hypogei_forma(PARS_SUGGESTUS);
+            PartisForma  f = partes_hypogei_forma(PARS_SUGGESTUS);
                  Statua* s;
                     f32  x = (f32)LATERA[k][ZEPHYRUM] * 0.125f;
                     f32  z = (f32)LATERA[k][I] * 0.125f;
                     f32  y = (f32)SUMMA[k] * PARTES_QUARTA;
 
-            f.longitudo  = LATERA[k][ZEPHYRUM];
-            f.latitudo   = LATERA[k][I];
-            f.summum     = SUMMA[k];
+            f.longitudo = LATERA[k][ZEPHYRUM];
+            f.latitudo = LATERA[k][I];
+            f.summum = SUMMA[k];
             s = partes_hypogei_struere(piscina, (PartesThema)t, &f);
             CREDO_NON_NIHIL(s);
             si (s)
@@ -119,9 +119,9 @@ _sectio_mensurae (
             }
 
             /* laminae soli margine recto vicinas tangunt */
-            f          = partes_hypogei_forma(PARS_SOLUM);
-            f.longitudo  = LATERA[k][ZEPHYRUM];
-            f.latitudo   = LATERA[k][I];
+            f = partes_hypogei_forma(PARS_SOLUM);
+            f.longitudo = LATERA[k][ZEPHYRUM];
+            f.latitudo = LATERA[k][I];
             s = partes_hypogei_struere(piscina, (PartesThema)t, &f);
             CREDO_NON_NIHIL(s);
             si (s)
@@ -187,8 +187,8 @@ interior vacuum
 _sectio_pravae (
     CredoContextus* contextus)
 {
-       Piscina* piscina = piscina_generare_dynamicum("partes", M * M);
-    PartisForma f       = partes_hypogei_forma(PARS_SUGGESTUS);
+        Piscina* piscina  = piscina_generare_dynamicum("partes", M * M);
+    PartisForma  f        = partes_hypogei_forma(PARS_SUGGESTUS);
 
     (vacuum)contextus;
 
@@ -200,8 +200,8 @@ _sectio_pravae (
     f         = partes_hypogei_forma(PARS_SUGGESTUS);
     f.summum  = f.imum;
     CREDO_FALSUM(partes_hypogei_valet(&f));
-    f        = partes_hypogei_forma(PARS_SOLUM);
-    f.imum   = ZEPHYRUM;
+    f       = partes_hypogei_forma(PARS_SOLUM);
+    f.imum  = ZEPHYRUM;
     CREDO_FALSUM(partes_hypogei_valet(&f));
     f = partes_hypogei_forma(PARS_MURUS);
     CREDO_NIHIL(partes_hypogei_struere(NIHIL, PARTES_CELLA, &f));

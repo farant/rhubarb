@@ -1031,3 +1031,80 @@ in fixa/machinula/pura_altera.medulla (red first), table 112 -> 119.
   program sees the sequence its native build sees on that host.
 - acos carries its pure pointer (native backend can call it); the
   others are NIHIL like their neighbours.
+
+## 2026-12-26 - M6 2b.3: 22 Windows-only built-ins (files and paths)
+
+- Rows for Windows-only names stand on every host; only the host call
+  is under `#ifdef _WIN32`. Order inside each glue: session refusal,
+  pointer checks, then the host call or, off Windows,
+  `_hospes_alienus` (RECUSATIO, "<nomen> in hoc hospite abest"). Keep
+  that order: the bad-pointer tests on the Mac depend on the checks
+  coming before the host branch.
+- `machinula_aedificatum_quaerere` hides `NOMINA_WINDOWS_SOLA` on a
+  POSIX host unless the table "windows" is set. On Windows nothing is
+  hidden (the POSIX-only rows do not exist there).
+- `machinula_aedificatum_titulus(n)` still enumerates ALL rows on
+  every host, hidden or not. probatio_officina_monstratores counts
+  with it, so its four lists must cover every row on every host.
+- The glue block must sit after `_descriptores_recusati` and
+  `_aed_mkdir`; I first put it beside closedir and the amalgam
+  generator answered with "nomen inclassificabile: _aed_commit_windows"
+  - that message was only the echo of an implicit-declaration error.
+- `FORMA_INVENTI_WINDOWS` 320 and `FORMA_ATTRIBUTORUM_WINDOWS` 36 are
+  the certified sizes; on Windows a negative-array typedef fails the
+  build if the real headers disagree.
+- `_error_retro` right after the host call, before `lectiones_notare`
+  (the note may touch files and change the host's last error).
+- `long` is 32 bits on Windows: `_lseek` offset and `_locking` count
+  are read as S32.
+- A script lesson: `printf("%d %d", f(), g())` with side effects
+  prints differently under `cl` (right to left). The comparison list
+  compares outputs, so such a script reports NON PAR for a reason
+  that is not the interpreter's.
+
+## 2026-12-28 - six built-ins from the Windows sweep (M6 2b.6)
+
+`tan`, `tanh`, `asin`, `strspn` (pure, every host, called directly by
+the native backend) and `QueryPerformanceCounter` /
+`QueryPerformanceFrequency` (Windows only; both refused in a session
+that refuses time, checked pointer of 8 bytes, real call only under
+`_WIN32`). `fscanf` was left out: one suite needs it and it wants a
+scanner over a file handle.
+
+## 2026-12-28 - starting other programs on Windows (M6 2b.6, group 2)
+
+24 built-ins, everything lib/processus_windows.c and
+lib/memoria_processus_windows.c call. Decisions:
+
+- HANDLES. The program holds the real host handle, but the VM accepts
+  only handles it gave out itself (chain `ansae_windows`). An invented
+  number could close one of the interpreter's own handles or kill an
+  unrelated process, so it halts by name ("CloseHandle: ansa
+  insana"). This is stricter than Windows, which would answer FALSE.
+  `machinula_ansas_claudere` closes what is left, and a job with
+  KILL_ON_JOB_CLOSE then takes its tree with it.
+- ATTRIBUTE LIST. It lives in the program's own memory in a layout
+  only Windows knows, so its address is noted (`indices_windows`) and
+  only a noted address may be changed, deleted or handed to
+  CreateProcessA. Only the HANDLE_LIST attribute is carried; each
+  handle in it is checked.
+- CreateProcessA reads the start-up record first: three stream
+  handles, the list, and the environment block string by string up to
+  the empty one. A Unicode environment is refused.
+- Order in every row: session, pointers, handles, host call,
+  `_error_retro`.
+- OpenProcess takes any process id, like `kill` on POSIX.
+- `ReadFile` with OVERLAPPED and `CreateFileA` with a template halt by
+  name: nothing in the house uses them.
+- `strerror` (every host) came with them: five suites reached it right
+  after the first child process ran. The host's text is copied into the
+  region, one block per error number, so an earlier message stays valid
+  after a later call (the library keeps such pointers). The copying
+  part of `getenv` is now shared (`_textum_exscribere`).
+
+## 2026-12-29 - BCryptGenRandom (M6 2b.6)
+
+System generator only (algorithm handle NULL); a handle cannot be
+opened, so any other value halts. Refused in a session like the clock:
+the result cannot be repeated. The `#pragma comment(lib, "bcrypt")`
+sits beside the glue so that no build script has to name the library.

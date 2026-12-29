@@ -48,6 +48,9 @@ esac
 #   nostrum textus noster solus + eadem tabula
 #   ambo    capita vera + declarationes NOSTRAE functionum: cl
 #           redeclarationem discordem recusat (C2371 / C2373)
+# Parametrum discors (C4028-C4031) error est, non monitum; C4273
+# ('inconsistent dll linkage': declaratio nostra sine dllimport)
+# monitum manet et exspectatur.
 # NON certificata: 'stat' in TU ambo (caput Microsoft eam ut functionem
 # inline staticam definit - redeclaratio externa nexum mutaret; forma
 # structurae et valores certificantur, signatura non).
@@ -63,7 +66,13 @@ if [ "$HOSPES" = windows ]; then
     }
     #   T|typus|magnitudo|signatus (1, 0, aut -)
     #   M|macrum|valor
-    #   O|structura|campus|offset|magnitudo
+    #   O|structura|campus|offset|magnitudo   ('struct <structura>')
+    #   P|typus|campus|offset|magnitudo       (typus per typedef
+    #                                          nominatus: formae Win32)
+    #   E|titulus|expressio                   (expressio vera esse debet)
+    # Lineae Win32 (M6 2b.2) ex programmate sub cl 19.52 currente
+    # scriptae (sizeof / offsetof / valores impressi), non ex
+    # documentis.
     TABULA_WINDOWS="\
 T|intptr_t|8|1
 T|int8_t|1|1
@@ -113,7 +122,195 @@ M|EISCONN|113
 M|ENOTSUP|129
 M|EWOULDBLOCK|140
 M|_WIN32|1
-M|_WIN64|1"
+M|_WIN64|1
+T|DWORD|4|0
+T|LONG|4|1
+T|ULONG|4|0
+T|PUCHAR|8|-
+T|NTSTATUS|4|1
+T|BCRYPT_ALG_HANDLE|8|-
+T|ULONGLONG|8|0
+T|BOOL|4|1
+T|WORD|2|0
+T|BYTE|1|0
+T|UINT|4|0
+T|SIZE_T|8|0
+T|ULONG_PTR|8|0
+T|LONGLONG|8|1
+T|HANDLE|8|-
+T|LPVOID|8|-
+T|FILETIME|8|-
+T|ULARGE_INTEGER|8|-
+T|LARGE_INTEGER|8|-
+T|WIN32_FIND_DATAA|320|-
+T|WIN32_FILE_ATTRIBUTE_DATA|36|-
+T|STARTUPINFOA|104|-
+T|PROCESS_INFORMATION|24|-
+T|SECURITY_ATTRIBUTES|24|-
+T|JOBOBJECT_BASIC_LIMIT_INFORMATION|64|-
+T|IO_COUNTERS|48|-
+T|JOBOBJECT_EXTENDED_LIMIT_INFORMATION|144|-
+T|PROCESS_MEMORY_COUNTERS|72|-
+T|GET_FILEEX_INFO_LEVELS|4|-
+T|JOBOBJECTINFOCLASS|4|-
+P|FILETIME|dwLowDateTime|0|4
+P|FILETIME|dwHighDateTime|4|4
+P|ULARGE_INTEGER|u.LowPart|0|4
+P|ULARGE_INTEGER|u.HighPart|4|4
+P|ULARGE_INTEGER|QuadPart|0|8
+P|LARGE_INTEGER|u.LowPart|0|4
+P|LARGE_INTEGER|u.HighPart|4|4
+P|LARGE_INTEGER|QuadPart|0|8
+P|WIN32_FIND_DATAA|dwFileAttributes|0|4
+P|WIN32_FIND_DATAA|ftCreationTime|4|8
+P|WIN32_FIND_DATAA|ftLastAccessTime|12|8
+P|WIN32_FIND_DATAA|ftLastWriteTime|20|8
+P|WIN32_FIND_DATAA|nFileSizeHigh|28|4
+P|WIN32_FIND_DATAA|nFileSizeLow|32|4
+P|WIN32_FIND_DATAA|dwReserved0|36|4
+P|WIN32_FIND_DATAA|dwReserved1|40|4
+P|WIN32_FIND_DATAA|cFileName|44|260
+P|WIN32_FIND_DATAA|cAlternateFileName|304|14
+P|WIN32_FILE_ATTRIBUTE_DATA|dwFileAttributes|0|4
+P|WIN32_FILE_ATTRIBUTE_DATA|ftCreationTime|4|8
+P|WIN32_FILE_ATTRIBUTE_DATA|ftLastAccessTime|12|8
+P|WIN32_FILE_ATTRIBUTE_DATA|ftLastWriteTime|20|8
+P|WIN32_FILE_ATTRIBUTE_DATA|nFileSizeHigh|28|4
+P|WIN32_FILE_ATTRIBUTE_DATA|nFileSizeLow|32|4
+P|STARTUPINFOA|cb|0|4
+P|STARTUPINFOA|lpReserved|8|8
+P|STARTUPINFOA|lpDesktop|16|8
+P|STARTUPINFOA|lpTitle|24|8
+P|STARTUPINFOA|dwX|32|4
+P|STARTUPINFOA|dwY|36|4
+P|STARTUPINFOA|dwXSize|40|4
+P|STARTUPINFOA|dwYSize|44|4
+P|STARTUPINFOA|dwXCountChars|48|4
+P|STARTUPINFOA|dwYCountChars|52|4
+P|STARTUPINFOA|dwFillAttribute|56|4
+P|STARTUPINFOA|dwFlags|60|4
+P|STARTUPINFOA|wShowWindow|64|2
+P|STARTUPINFOA|cbReserved2|66|2
+P|STARTUPINFOA|lpReserved2|72|8
+P|STARTUPINFOA|hStdInput|80|8
+P|STARTUPINFOA|hStdOutput|88|8
+P|STARTUPINFOA|hStdError|96|8
+T|STARTUPINFOEXA|112|-
+P|STARTUPINFOEXA|StartupInfo|0|104
+P|STARTUPINFOEXA|lpAttributeList|104|8
+T|LPPROC_THREAD_ATTRIBUTE_LIST|8|-
+T|DWORD_PTR|8|0
+T|JOBOBJECT_BASIC_PROCESS_ID_LIST|16|-
+P|JOBOBJECT_BASIC_PROCESS_ID_LIST|NumberOfAssignedProcesses|0|4
+P|JOBOBJECT_BASIC_PROCESS_ID_LIST|NumberOfProcessIdsInList|4|4
+P|JOBOBJECT_BASIC_PROCESS_ID_LIST|ProcessIdList|8|8
+M|JobObjectBasicProcessIdList|3
+M|CREATE_SUSPENDED|4
+M|EXTENDED_STARTUPINFO_PRESENT|524288
+M|STARTF_USESTDHANDLES|256
+M|HANDLE_FLAG_INHERIT|1
+M|GENERIC_READ|2147483648
+M|FILE_SHARE_READ|1
+M|FILE_SHARE_WRITE|2
+M|OPEN_EXISTING|3
+M|PROC_THREAD_ATTRIBUTE_HANDLE_LIST|131074
+M|STILL_ACTIVE|259
+M|BCRYPT_USE_SYSTEM_PREFERRED_RNG|2
+M|ERROR_ACCESS_DENIED|5
+M|ERROR_NOT_ENOUGH_MEMORY|8
+M|ERROR_INVALID_NAME|123
+M|ERROR_BAD_EXE_FORMAT|193
+M|ERROR_MORE_DATA|234
+M|ERROR_DIRECTORY|267
+M|ENOEXEC|8
+P|PROCESS_INFORMATION|hProcess|0|8
+P|PROCESS_INFORMATION|hThread|8|8
+P|PROCESS_INFORMATION|dwProcessId|16|4
+P|PROCESS_INFORMATION|dwThreadId|20|4
+P|SECURITY_ATTRIBUTES|nLength|0|4
+P|SECURITY_ATTRIBUTES|lpSecurityDescriptor|8|8
+P|SECURITY_ATTRIBUTES|bInheritHandle|16|4
+P|JOBOBJECT_BASIC_LIMIT_INFORMATION|PerProcessUserTimeLimit|0|8
+P|JOBOBJECT_BASIC_LIMIT_INFORMATION|PerJobUserTimeLimit|8|8
+P|JOBOBJECT_BASIC_LIMIT_INFORMATION|LimitFlags|16|4
+P|JOBOBJECT_BASIC_LIMIT_INFORMATION|MinimumWorkingSetSize|24|8
+P|JOBOBJECT_BASIC_LIMIT_INFORMATION|MaximumWorkingSetSize|32|8
+P|JOBOBJECT_BASIC_LIMIT_INFORMATION|ActiveProcessLimit|40|4
+P|JOBOBJECT_BASIC_LIMIT_INFORMATION|Affinity|48|8
+P|JOBOBJECT_BASIC_LIMIT_INFORMATION|PriorityClass|56|4
+P|JOBOBJECT_BASIC_LIMIT_INFORMATION|SchedulingClass|60|4
+P|IO_COUNTERS|ReadOperationCount|0|8
+P|IO_COUNTERS|WriteOperationCount|8|8
+P|IO_COUNTERS|OtherOperationCount|16|8
+P|IO_COUNTERS|ReadTransferCount|24|8
+P|IO_COUNTERS|WriteTransferCount|32|8
+P|IO_COUNTERS|OtherTransferCount|40|8
+P|JOBOBJECT_EXTENDED_LIMIT_INFORMATION|BasicLimitInformation|0|64
+P|JOBOBJECT_EXTENDED_LIMIT_INFORMATION|IoInfo|64|48
+P|JOBOBJECT_EXTENDED_LIMIT_INFORMATION|ProcessMemoryLimit|112|8
+P|JOBOBJECT_EXTENDED_LIMIT_INFORMATION|JobMemoryLimit|120|8
+P|JOBOBJECT_EXTENDED_LIMIT_INFORMATION|PeakProcessMemoryUsed|128|8
+P|JOBOBJECT_EXTENDED_LIMIT_INFORMATION|PeakJobMemoryUsed|136|8
+P|PROCESS_MEMORY_COUNTERS|cb|0|4
+P|PROCESS_MEMORY_COUNTERS|PageFaultCount|4|4
+P|PROCESS_MEMORY_COUNTERS|PeakWorkingSetSize|8|8
+P|PROCESS_MEMORY_COUNTERS|WorkingSetSize|16|8
+P|PROCESS_MEMORY_COUNTERS|QuotaPeakPagedPoolUsage|24|8
+P|PROCESS_MEMORY_COUNTERS|QuotaPagedPoolUsage|32|8
+P|PROCESS_MEMORY_COUNTERS|QuotaPeakNonPagedPoolUsage|40|8
+P|PROCESS_MEMORY_COUNTERS|QuotaNonPagedPoolUsage|48|8
+P|PROCESS_MEMORY_COUNTERS|PagefileUsage|56|8
+P|PROCESS_MEMORY_COUNTERS|PeakPagefileUsage|64|8
+M|TRUE|1
+M|FALSE|0
+M|MAX_PATH|260
+M|INFINITE|4294967295
+M|INVALID_FILE_ATTRIBUTES|4294967295
+E|ansa_invalida|((long long)INVALID_HANDLE_VALUE) == -1
+M|ERROR_FILE_NOT_FOUND|2
+M|ERROR_PATH_NOT_FOUND|3
+M|FILE_ATTRIBUTE_DIRECTORY|16
+M|FILE_ATTRIBUTE_READONLY|1
+M|FILE_ATTRIBUTE_REPARSE_POINT|1024
+M|FILE_MAP_ALL_ACCESS|983071
+M|JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE|8192
+M|MOVEFILE_REPLACE_EXISTING|1
+M|PAGE_READWRITE|4
+M|PROCESS_QUERY_LIMITED_INFORMATION|4096
+M|PROCESS_VM_READ|16
+M|SEM_FAILCRITICALERRORS|1
+M|SEM_NOGPFAULTERRORBOX|2
+M|SEM_NOOPENFILEERRORBOX|32768
+M|WAIT_TIMEOUT|258
+M|WAIT_OBJECT_0|0
+M|GetFileExInfoStandard|0
+M|JobObjectExtendedLimitInformation|9
+M|_LK_NBLCK|2
+M|_LK_UNLCK|0
+M|_LK_LOCK|1
+M|_LK_NBRLCK|4
+M|_LK_RLCK|3
+M|_O_RDONLY|0
+M|_O_WRONLY|1
+M|_O_RDWR|2
+M|_O_APPEND|8
+M|_O_CREAT|256
+M|_O_TRUNC|512
+M|_O_EXCL|1024
+M|_O_BINARY|32768
+M|_O_TEXT|16384
+M|EACCES|13
+M|_WRITE_ABORT_MSG|1
+M|_CALL_REPORTFAULT|2
+M|_S_IFMT|0170000
+M|_S_IFDIR|0040000
+M|_S_IFREG|0100000
+M|_S_IREAD|0000400
+M|_S_IWRITE|0000200
+M|_S_IEXEC|64
+M|_O_NOINHERIT|128
+M|EACCES|13
+P|ULARGE_INTEGER|u|0|8"
 
     emittere_asserta_windows () {
         local n=0
@@ -131,6 +328,13 @@ M|_WIN64|1"
                 M)
                     echo "typedef char assertum_${n}_valor_${a}[((${a}) == (${b})) ? 1 : -1];"
                     ;;
+                P)
+                    echo "typedef char assertum_${n}_offset[(((char*)&(((${a}*)0)->${b})) - (char*)0 == ${c}) ? 1 : -1];"
+                    echo "typedef char assertum_${n}_latitudo[(sizeof(((${a}*)0)->${b}) == ${d}) ? 1 : -1];"
+                    ;;
+                E)
+                    echo "typedef char assertum_${n}_${a}[(${b}) ? 1 : -1];"
+                    ;;
                 O)
                     echo "typedef char assertum_${n}_offset_${b}[(((char*)&(((struct ${a}*)0)->${b})) - (char*)0 == ${c}) ? 1 : -1];"
                     echo "typedef char assertum_${n}_latitudo_${b}[(sizeof(((struct ${a}*)0)->${b}) == ${d}) ? 1 : -1];"
@@ -140,8 +344,10 @@ M|_WIN64|1"
     }
     emittere_capita_windows () {
         local caput
-        for caput in stdint.h stddef.h stdio.h sys/types.h sys/stat.h \
-                     fcntl.h errno.h io.h direct.h process.h; do
+        # winsock2 ANTE windows.h, ut lib/systema_windows.h
+        for caput in winsock2.h windows.h bcrypt.h psapi.h stdint.h stddef.h \
+                     stdio.h stdlib.h sys/types.h sys/stat.h fcntl.h \
+                     errno.h io.h direct.h process.h sys/locking.h; do
             echo "#include <$caput>"
         done
     }
@@ -149,6 +355,14 @@ M|_WIN64|1"
     # lineae 'typus nomen(...);' quarum nomen in tabula aedificatorum
     # Windows est. stat excipitur (vide supra).
     NOMINA_AMBO="open close read write dup2 chmod unlink mkdir rmdir getcwd getpid _exit snprintf"
+    # M6 2b.2: nomina CRT cum linea subducta et functiones Win32 quas
+    # corpora Windows bibliothecarum nuclei vocant
+    NOMINA_AMBO="$NOMINA_AMBO _open _close _write _dup _dup2 _commit _lseek _locking _chmod _unlink _mkdir _rmdir _getcwd _getpid _putenv_s _set_abort_behavior"
+    NOMINA_AMBO="$NOMINA_AMBO CloseHandle GetLastError Sleep GetTickCount GetSystemTimeAsFileTime QueryPerformanceCounter QueryPerformanceFrequency SetErrorMode InterlockedExchange GetCurrentProcessId GetCurrentProcess GetCommandLineA GetModuleFileNameA GetFileAttributesA GetFileAttributesExA SetFileAttributesA GetFullPathNameA DeleteFileA MoveFileExA CreateDirectoryA RemoveDirectoryA FindFirstFileA FindNextFileA FindClose CreateFileMappingA OpenFileMappingA MapViewOfFile CreateJobObjectA SetInformationJobObject AssignProcessToJobObject CreateProcessA OpenProcess TerminateProcess GetExitCodeProcess WaitForSingleObject GetProcessMemoryInfo"
+    # M6 2b.6: lib/processus_windows.c
+    NOMINA_AMBO="$NOMINA_AMBO _stricmp QueryUnbiasedInterruptTime GetSystemDirectoryA CreatePipe CreateFileA ReadFile PeekNamedPipe SetHandleInformation GetProcessTimes ResumeThread QueryInformationJobObject TerminateJobObject InitializeProcThreadAttributeList UpdateProcThreadAttribute DeleteProcThreadAttributeList"
+    # M6 2b.6: lib/fortuita.c
+    NOMINA_AMBO="$NOMINA_AMBO BCryptGenRandom"
     # forma formatoris domus: typus in linea sua, deinde 'nomen (',
     # parametra, ');' in fine
     emittere_declarationes () {
@@ -170,7 +384,7 @@ M|_WIN64|1"
         > "$GEN_DIR/nostrum.c"
     { emittere_capita_windows; emittere_declarationes; } \
         > "$GEN_DIR/ambo.c"
-    DECLARATAE=$(emittere_declarationes | grep -c -E "^[a-z_0-9]+ \(")
+    DECLARATAE=$(emittere_declarationes | grep -c -E "^[A-Za-z_0-9]+ \(")
     EXPECTATAE=$(echo $NOMINA_AMBO | wc -w | tr -d ' ')
 
     source "$RADIX_DIR/tools/windows/ambitus.sh"
@@ -178,7 +392,11 @@ M|_WIN64|1"
     BENE=1
     for tu in verum nostrum ambo; do
         # lineae: vexilla cum '-' (Git Bash '/Zs' in viam mutat)
+        # -we4028..4031: parametrum redeclarationis DISCORS (typus
+        # alius, numerus alius) sub cl in C MONITUM solum est; hic
+        # error fit (M6 2b.2: planta 'DWORD -> int' transibat)
         ( cd "$GEN_DIR" && cl -nologo -TC -Zs -W3 -wd4117 \
+            -we4028 -we4029 -we4030 -we4031 \
             -D_CRT_SECURE_NO_WARNINGS -D_CRT_NONSTDC_NO_WARNINGS \
             "$tu.c" ) > "$GEN_DIR/$tu.error" 2>&1
         if grep -a -q -E "error C[0-9]+" "$GEN_DIR/$tu.error"; then

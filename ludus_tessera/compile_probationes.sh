@@ -244,6 +244,7 @@ declare -a RADIX_FONTES=(
     "statuae_repositorium"
     "statua"
     "statua_glb"
+    "statua_mensura"      # origin/main 4d64e4a72
     "statua_pictura"
     "stereometria"
     "membrum__delectus"
@@ -253,6 +254,10 @@ declare -a RADIX_FONTES=(
     # mundus-plan T10: latus mundi ($world) et quae trahit
     "mundus_latus"
     "tormentum"           # iactus (mundus_latus vocat; origin/main ddcf84bd5)
+    "tormentum_lusor"     # origin/main 4d64e4a72: lusor et iactus extracti
+    "mundus_lusor"
+    "mundus_forma"
+    "mundus_oculi_situs"
     "mundus_pictura"
     "mundus_oculus"
     "clavis_brevitatis"   # Ctrl pro Cmd (schirmata, pictor_actiones)
@@ -264,6 +269,7 @@ declare -a RADIX_FONTES=(
     "scaena_latus"
     "scaena_repositorium"
     "scaena"
+    "scaena_titulus"      # origin/main 4d64e4a72
     "graphis"
     "graphis_lumen"
     "psalterium"      # psalterium T7: latus psalmorum ($psalterium)

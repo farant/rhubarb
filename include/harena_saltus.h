@@ -65,7 +65,7 @@ b32
 harena_saltus_incipere (
             HarenaSaltus* saltus,
                    Pugna* pugna,
-    constans PugnaMores* mores,
+     constans PugnaMores* mores,
                      i64  semen,
                      s32  profunditas,
                  Piscina* piscina);

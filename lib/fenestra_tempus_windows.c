@@ -82,8 +82,10 @@ fenestra_tempus_parietis_ms (
     ULARGE_INTEGER intervalla;
 
     GetSystemTimeAsFileTime(&ft);
-    intervalla.LowPart   = ft.dwLowDateTime;
-    intervalla.HighPart  = ft.dwHighDateTime;
+    /* per membrum nominatum 'u': structura sine nomine C89 non est,
+     * et officina eam non legit */
+    intervalla.u.LowPart   = ft.dwLowDateTime;
+    intervalla.u.HighPart  = ft.dwHighDateTime;
     redde (s64)(intervalla.QuadPart / 10000U) - (s64)11644473600000;
 }
 
