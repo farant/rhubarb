@@ -101,3 +101,15 @@
   a burst of up to 0.3 charge. So weaving pumps speed, as on a skateboard;
   the decay and `mores.summa` keep it bounded.
 - The slabs on the outer side come from `sectio` in `unda_pictura`.
+
+## 2026-12-29 - camera beside cliffs
+
+- The camera stops at the first rock on the line behind the rider, so with a
+  wall at the back it was drawn to 0.7 units (seed 7, -744 1010, gyrus 0:
+  0.8 s in the gorge, just while charging). Now `_elationem_quaerere` looks
+  for a steeper angle (up to +50 degrees) with at least 65 % of the line
+  free, for the present place and for the one 0.4 s ahead.
+- `oculi_elatio` is kept apart from the ordinary angle: it rises fast,
+  sinks slowly, and belongs to the player as soon as they turn the camera.
+- In a fall the place ahead must not lie below the ground, or every angle
+  looks blocked and nothing rises.

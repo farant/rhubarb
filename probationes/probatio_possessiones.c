@@ -44,6 +44,12 @@ _implere (
     (vacuum)artes_invenire(&p->artes, ARTES_CONCURSUS_VAPOR);
     artes_servare(&p->artes, ZEPHYRUM, V);
     possessiones_nominare(p, "fox", "Crazy Hazel");
+    p->locus.notus     = I;
+    p->locus.terrenum  = VII;
+    p->locus.orbis     = CCLVI;
+    p->locus.x         = -12345;
+    p->locus.z         = 138612;
+    p->locus.gyrus     = CCCLIX;
 }
 
 interior vacuum
@@ -305,6 +311,18 @@ _sectio_inspicitur (
     CREDO_VERUM(visum.status != LUDUS_SERVATUS_BONUS
         && visum.status != LUDUS_SERVATUS_VACUUS);
     CREDO_VERUM(filum_existit(mala));
+
+    CREDO_GRADUS("sine loco: nullus manet, prior non redit");
+    memset(&data.locus, ZEPHYRUM, magnitudo(data.locus));
+    s = possessiones_aperire(via, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_AEQUALIS_S32(lecta.locus.x, (s32)-12345);
+    CREDO_VERUM(possessiones_servare(s, &data, (s64)MMM));
+    possessiones_claudere(s);
+    s = possessiones_aperire(via, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    possessiones_claudere(s);
+    CREDO_AEQUALIS_S32(lecta.locus.notus, (s32)ZEPHYRUM);
 
     CREDO_GRADUS("nomen nimis longum deciditur, reliquiae non manent");
     possessiones_nominare(&data, NIHIL,

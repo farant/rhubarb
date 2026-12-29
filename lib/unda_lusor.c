@@ -31,6 +31,13 @@
 #define TRUNCI_VIS        9.0f      /* unitates per s in latus */
 #define LENITAS_CLIVI     12.0f
 #define OCULI_MORA        0.6f
+/* oculus supra saxum tollitur */
+#define ELATIO_GRADUS     10.0f     /* passus quaerendi */
+#define ELATIO_PASSUS     V
+#define ELATIO_SATIS      0.65f     /* pars distantiae libera quae satis est */
+#define ELATIO_ANTE       0.4f      /* secundae: locus proximus quoque */
+#define ELATIO_CELERITAS  9.0f
+#define ELATIO_REDITUS    1.5f
 #define OCULI_CLIVUS      0.3f
 #define RECESSUS_LENITAS  3.0f
 #define LIBRAE_LENITAS    16.0f     /* corpus superficiem sequitur */
@@ -1114,6 +1121,87 @@ _desilire (
     _onus_purgare(u);
 }
 
+/* pars distantiae libera post corpus quod in (@x, @y, @z) stat */
+interior f32
+_pars_libera (
+    constans MundusLusor* l,
+                     f32  x,
+                     f32  y,
+                     f32  z,
+                     f32  inclinatio)
+{
+    MundusOculiSitus situs   = mundus_oculi_situs(l->oculi_gyrus);
+              Mundus mundus  = l->mundus;
+        MundusCorpus corpus  = l->corpus;
+
+    situs.distantia   = l->mores.oculi_distantia;
+    situs.inclinatio  = inclinatio;
+    corpus.x          = x;
+    corpus.y          = y;
+    corpus.z          = z;
+    mundus.corpora    = &corpus;
+    mundus.corporum   = I;
+    redde mundus_oculi_distantia_libera(&mundus, ZEPHYRUM,
+        l->forma.altitudo, &situs) / situs.distantia;
+}
+
+/* quantum supra @inclinatio oculus tolli debeat ut lineam liberam
+ * habeat, et nunc et paulo post */
+interior f32
+_elationem_quaerere (
+      constans UndaLusor* u,
+    constans MundusLusor* l,
+                     f32  inclinatio)
+{
+    f32 optima = 0.0f;
+    f32 maxima = -1.0f;
+    f32 dx;
+    f32 d_z;
+    f32 x;
+    f32 y;
+    f32 z;
+    b32 aqua;
+    b32 ante;
+    i32 k;
+
+    si (!(l->mores.oculi_distantia > 0.0f))
+    {
+        redde 0.0f;
+    }
+    _directio(u, &dx, &d_z);
+    x     = u->x + dx * u->planum * ELATIO_ANTE;
+    z     = u->z + d_z * u->planum * ELATIO_ANTE;
+    ante  = unda_lusor_superficies(u, l->mundus.solum, x, z, &y, &aqua);
+    y     += u->mores.altitudo;
+    si (u->volat && l->corpus.y + u->vy * ELATIO_ANTE > y)
+    {
+        y = l->corpus.y + u->vy * ELATIO_ANTE;
+    }
+    per (k = ZEPHYRUM; k <= ELATIO_PASSUS; k++)
+    {
+        f32 elatio = (f32)k * ELATIO_GRADUS;
+        f32 pars   = _pars_libera(l, l->corpus.x, l->corpus.y,
+            l->corpus.z, inclinatio + elatio);
+
+        si (ante && pars > maxima)
+        {
+            f32 proxima = _pars_libera(l, x, y, z, inclinatio + elatio);
+
+            pars = proxima < pars ? proxima : pars;
+        }
+        si (pars > maxima)
+        {
+            maxima = pars;
+            optima = elatio;
+        }
+        si (pars >= ELATIO_SATIS)
+        {
+            frange;
+        }
+    }
+    redde optima;
+}
+
 /* oculus post undam leniter venit, nisi manus eum regit; ante rupem
  * sursum spectat */
 interior vacuum
@@ -1125,11 +1213,15 @@ _oculum_ducere (
     f32 d;
     f32 meta;
     f32 pars;
+    f32 sua;
+    f32 elatio;
 
     u->oculi_quies = mundus_lusor_vertit(l) ? 0.0f
         : u->oculi_quies + dt;
     si (!l->oculus_liber || u->oculi_quies < OCULI_MORA)
     {
+        /* manus regit: quod sublatum est eius est */
+        u->oculi_elatio = 0.0f;
         redde;
     }
     pars  = 1.0f - (f32)exp(-(f64)(dt * u->mores.oculi_sequela));
@@ -1143,7 +1235,13 @@ _oculum_ducere (
     l->oculi_gyrus       = _in_gyro(l->oculi_gyrus + d * pars);
     meta                 = MUNDUS_OCULI_INCLINATIO
         - OCULI_CLIVUS * u->inclinatio;
-    l->oculi_inclinatio  += (meta - l->oculi_inclinatio) * pars;
+    sua     = l->oculi_inclinatio - u->oculi_elatio;
+    sua     += (meta - sua) * pars;
+    elatio  = _elationem_quaerere(u, l, sua);
+    u->oculi_elatio      += (elatio - u->oculi_elatio) * (1.0f
+        - (f32)exp(-(f64)(dt * (elatio > u->oculi_elatio
+            ? ELATIO_CELERITAS : ELATIO_REDITUS))));
+    l->oculi_inclinatio  = sua + u->oculi_elatio;
 }
 
 
@@ -1198,6 +1296,7 @@ unda_lusor_incipere (
     u->via           = 0.0f;
     u->tempus        = 0.0f;
     u->oculi_quies   = 0.0f;
+    u->oculi_elatio  = 0.0f;
     u->aeris_tempus  = 1.0f;
     u->festinatio    = 0.0f;
     u->gyrus         = 0.0f;

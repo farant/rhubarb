@@ -36,3 +36,16 @@ character switching while playing.
   copy.
 - `-electio 1` without a world option now also gives a hidden run the
   world a person gets, renderer included, so that start can be tested.
+
+## 2026-12-29 - a character continues where it last stood
+
+- Line `possessiones.locus` ("1 seed island x z heading", centimetres),
+  step IV of `POSSESSIONES_GRADUS`; III is reserved for the melee tree.
+  Written only in the world a person gets without options, and only while
+  the figure stands on ground, so nobody comes back in mid air, on a wall
+  or at sea. Entering a cave stores the spot in front of its mouth.
+- The walk window cannot be moved at once to a distant place: until the
+  new tiles are built the OLD window stays, and `mundus_lusor_ponere` then
+  takes the nearest free cell of the old one, without any error. So the
+  menu uses the walker's jump (`_saltum_curare`) under the black screen,
+  also for the way back to the start.

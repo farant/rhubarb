@@ -13,6 +13,8 @@
 #define ARTES_TITULUS    "possessiones.artes"
 #define PERSONAE_TITULUS "possessiones.persona"
 #define NOMINIS_TITULUS  "possessiones.titulus"
+#define LOCI_TITULUS     "possessiones.locus"
+#define LOCI_MENSURA     XCVI
 #define ARCUS_TITULUS    "possessiones.arcus"
 #define GRADUS_TITULUS   "possessiones.gradus"
 #define EXEMPLARIA_MAXIMA  CXXVIII
@@ -39,6 +41,7 @@ hic_manens constans ConstitutioDeclaratio VALORES[] = {
     VALOR_TEXTUS(ARTES_TITULUS, "255", "The skill tree"),
     VALOR_TEXTUS(PERSONAE_TITULUS, "47", "Which figure the player is"),
     VALOR_TEXTUS(NOMINIS_TITULUS, "31", "The player's name"),
+    VALOR_TEXTUS(LOCI_TITULUS, "95", "Where the player last stood"),
     VALOR_TEXTUS(ARCUS_TITULUS, "255", "The bow's skill tree"),
     VALOR_NUMERUS(GRADUS_TITULUS, "Which additions this save has seen")
 };
@@ -154,6 +157,53 @@ _formas_legere (
 }
 
 
+/* linea "I terrenum orbis x z gyrus"; vacua, laesa aut versionis alterius:
+ * nullus, et lusor in loco initii incipit */
+interior vacuum
+_locum_legere (
+    PossessionesLocus* locus,
+               chorda  textus)
+{
+     character  linea[LOCI_MENSURA];
+       integer  versio;
+       integer  n[V];
+
+    memset(locus, ZEPHYRUM, magnitudo(*locus));
+    si (textus.mensura <= ZEPHYRUM || textus.mensura >= LOCI_MENSURA)
+    {
+        redde;
+    }
+    memcpy(linea, textus.datum, (size_t)textus.mensura);
+    linea[textus.mensura] = '\0';
+    si (   sscanf(linea, "%d %d %d %d %d %d", &versio, &n[ZEPHYRUM],
+               &n[I], &n[II], &n[III], &n[IV]) != VI
+        || versio != I)
+    {
+        redde;
+    }
+    locus->notus     = I;
+    locus->terrenum  = (s32)n[ZEPHYRUM];
+    locus->orbis     = (s32)n[I];
+    locus->x         = (s32)n[II];
+    locus->z         = (s32)n[III];
+    locus->gyrus     = (s32)n[IV];
+}
+
+interior vacuum
+_locum_scribere (
+    constans PossessionesLocus* locus,
+                     character* linea)
+{
+    linea[ZEPHYRUM] = '\0';
+    si (locus->notus)
+    {
+        sprintf(linea, "1 %d %d %d %d %d", (integer)locus->terrenum,
+            (integer)locus->orbis, (integer)locus->x,
+            (integer)locus->z, (integer)locus->gyrus);
+    }
+}
+
+
 /* ==================================================
  * Legere
  * ================================================== */
@@ -232,6 +282,7 @@ _legere (
     t = _textus(s, NOMINIS_TITULUS);
     _textum_ponere(p->titulus, POSSESSIONES_TITULUS_MENSURA,
         (constans character*)t.datum, t.mensura);
+    _locum_legere(&p->locus, _textus(s, LOCI_TITULUS));
     artes  = _textus(s, ARTES_TITULUS);
     arcus  = _textus(s, ARCUS_TITULUS);
     s->gradus = _numerus(s, GRADUS_TITULUS);
@@ -491,6 +542,7 @@ possessiones_servare (
               character  formae[FORMAE_MENSURA];
               character  artes[ARTES_LINEA_MAXIMA];
               character  arcus[ARTES_LINEA_MAXIMA];
+              character  locus[LOCI_MENSURA];
               character  summa[CXXVIII];
                     b32  factum;
                     i32  k;
@@ -523,6 +575,9 @@ possessiones_servare (
         constitutio_valor_crudus(_ch(p->persona)));
     constitutio_grex_ponere(grex, NOMINIS_TITULUS,
         constitutio_valor_crudus(_ch(p->titulus)));
+    _locum_scribere(&p->locus, locus);
+    constitutio_grex_ponere(grex, LOCI_TITULUS,
+        constitutio_valor_crudus(_ch(locus)));
     si (!possessiones_artes_ignotae(s))
     {
         artes_arcum_scribere(&p->artes, arcus);

@@ -34,14 +34,26 @@
 #define POSSESSIONES_PERSONA_MENSURA  XLVIII  /* cum fine */
 #define POSSESSIONES_TITULUS_MENSURA  XXXII
 
-/* textus post finem zephyris impletur (possessiones_nominare):
- * structurae octetis conferuntur */
 /* additamenta quae aedificatio haec novit. Plagula gradus minoris,
  * antequam aperiatur, iuxta se transcribitur: "VIA.ante-N"; quod si fieri
  * non potuit, possessiones_aperire NIHIL reddit.
- * I: arcus (possessiones.arcus); II: persona et titulus */
-#define POSSESSIONES_GRADUS  II
+ * I: arcus (possessiones.arcus); II: persona et titulus; III: ictus
+ * (ramo suo); IV: locus */
+#define POSSESSIONES_GRADUS  IV
 
+/* ubi lusor in mundo ultimum stetit. Centesimae et gradus integri: idem
+ * locus eandem lineam dat */
+nomen structura {
+    s32 notus;       /* ZEPHYRUM: nullus, cetera nihil valent */
+    s32 terrenum;    /* semen mundi */
+    s32 orbis;       /* latus insulae */
+    s32 x;           /* centesimae */
+    s32 z;
+    s32 gyrus;       /* oculi, gradus 0..359 */
+} PossessionesLocus;
+
+/* textus post finem zephyris impletur (possessiones_nominare):
+ * structurae octetis conferuntur */
 nomen structura {
     Peculium peculium;
        Artes artes;
@@ -50,6 +62,7 @@ nomen structura {
                             * vetus, nondum electa */
    character titulus[POSSESSIONES_TITULUS_MENSURA];  /* nomen lusoris;
                             * vacuum licet */
+    PossessionesLocus locus;
 } Possessiones;
 
 nomen structura PossessionesServatae PossessionesServatae;   /* opacum */
