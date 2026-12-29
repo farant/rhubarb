@@ -1132,7 +1132,8 @@ _muros_locare (
             _locare(index, &p->porta, m.x, -PORTAE_LAPSUS * pars * pars,
                 m.z, angulus);
         }
-        per (j = ZEPHYRUM; j < II; j++)
+        /* in medio aulae magnae columna nulla est */
+        per (j = ZEPHYRUM; !m.amplum && j < II; j++)
         {
             f32 u = j ? 6.0f : -6.0f;
             s32 x = (s32)floor((f64)((m.x + (m.secundum_x ? u : 0.0f)
