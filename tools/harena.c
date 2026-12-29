@@ -2507,10 +2507,7 @@ _arborem_curare (
         Ligamina* l = k ? &cursus->fenestra.secunda
             : &cursus->fenestra.ligamina;
 
-        (vacuum)ligamina_ictum(l, HARENA_ACTIO_ICTUS);
-        (vacuum)ligamina_ictum(l, HARENA_ACTIO_SALTUS);
-        (vacuum)ligamina_ictum(l, HARENA_ACTIO_FUGA);
-        (vacuum)ligamina_ictum(l, HARENA_ACTIO_IACTUS);
+        harena_arbor_ictus_delere(l);
         si (ligamina_ictum(l, HARENA_ACTIO_PAUSA))
         {
             cursus->arbor.patet = FALSUM;
