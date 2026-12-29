@@ -3829,6 +3829,65 @@ _aed_acos (
     redde VERUM;
 }
 
+/* asin(x) */
+interior b32
+_aed_asin (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = _verbum_de_f64(asin(_f64_de_verbo(a[ZEPHYRUM])));
+    redde VERUM;
+}
+
+/* tan(x) */
+interior b32
+_aed_tan (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = _verbum_de_f64(tan(_f64_de_verbo(a[ZEPHYRUM])));
+    redde VERUM;
+}
+
+/* tanh(x) */
+interior b32
+_aed_tanh (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)m; (vacuum)n;
+    *fr = _verbum_de_f64(tanh(_f64_de_verbo(a[ZEPHYRUM])));
+    redde VERUM;
+}
+
+/* strspn(textus, signa): longitudo praefixi */
+interior b32
+_aed_strspn (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (   !_catenam_probare(m, a[ZEPHYRUM])
+        || !_catenam_probare(m, a[I]))
+    {
+        redde FALSUM;
+    }
+    *fr = (i64)strspn(
+        (constans character*)(memoriae_index)a[ZEPHYRUM],
+        (constans character*)(memoriae_index)a[I]);
+    redde VERUM;
+}
+
 interior b32
 _aed_atan2 (
        Machinula* m,
@@ -4921,6 +4980,66 @@ _aed_tempus_systematis_windows (
 #endif
 }
 
+/* QueryPerformanceCounter(numerus). Sessio: recusatur (tempus) */
+interior b32
+_aed_pulsus_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_TEMPUS)
+    {
+        _recusare(m,
+            "QueryPerformanceCounter in sessione recusatum");
+        redde FALSUM;
+    }
+    si (!_memoriam_probare(m, a[ZEPHYRUM], (s32)magnitudo(s64)))
+    {
+        redde FALSUM;
+    }
+    *fr = ZEPHYRUM;
+#ifdef _WIN32
+    *fr = (i64)QueryPerformanceCounter(
+        (LARGE_INTEGER*)(memoriae_index)a[ZEPHYRUM]);
+    redde VERUM;
+#else
+    redde _hospes_alienus(m,
+        "QueryPerformanceCounter in hoc hospite abest");
+#endif
+}
+
+/* QueryPerformanceFrequency(numerus). Sessio: recusatur (tempus) */
+interior b32
+_aed_frequentia_windows (
+       Machinula* m,
+    constans i64* a,
+             s32  n,
+             i64* fr)
+{
+    (vacuum)n;
+    si (m->recusationes & MACHINULA_RECUSARE_TEMPUS)
+    {
+        _recusare(m,
+            "QueryPerformanceFrequency in sessione recusatum");
+        redde FALSUM;
+    }
+    si (!_memoriam_probare(m, a[ZEPHYRUM], (s32)magnitudo(s64)))
+    {
+        redde FALSUM;
+    }
+    *fr = ZEPHYRUM;
+#ifdef _WIN32
+    *fr = (i64)QueryPerformanceFrequency(
+        (LARGE_INTEGER*)(memoriae_index)a[ZEPHYRUM]);
+    redde VERUM;
+#else
+    redde _hospes_alienus(m,
+        "QueryPerformanceFrequency in hoc hospite abest");
+#endif
+}
+
 /* GetCurrentProcessId(). Sessio: recusatur ut getpid */
 interior b32
 _aed_processus_identitas_windows (
@@ -5268,6 +5387,15 @@ interior constans AedificatumNota AEDIFICATA[] = {
         (AedificatumPurum)atan2 },
     { "acos", _aed_acos,
         (AedificatumPurum)acos },
+    /* M6 2b.6 */
+    { "asin", _aed_asin,
+        (AedificatumPurum)asin },
+    { "tan", _aed_tan,
+        (AedificatumPurum)tan },
+    { "tanh", _aed_tanh,
+        (AedificatumPurum)tanh },
+    { "strspn", _aed_strspn,
+        (AedificatumPurum)strspn },
     { "_systema_assertio_fracta", _aed_assertio_fracta, NIHIL },
     /* M6 2b.3: nomina Windows sola (NOMINA_WINDOWS_SOLA). Septem
      * priora eadem functio hospitis sunt ac nomen sine linea */
@@ -5300,7 +5428,10 @@ interior constans AedificatumNota AEDIFICATA[] = {
     { "GetCurrentProcess", _aed_processus_praesens_windows, NIHIL },
     { "CreateDirectoryA", _aed_directorium_creare_windows, NIHIL },
     { "GetProcessMemoryInfo", _aed_memoria_processus_windows, NIHIL },
-    { "_putenv_s", _aed_ambitum_ponere_windows, NIHIL }
+    { "_putenv_s", _aed_ambitum_ponere_windows, NIHIL },
+    /* M6 2b.6: numerator pulsuum */
+    { "QueryPerformanceCounter", _aed_pulsus_windows, NIHIL },
+    { "QueryPerformanceFrequency", _aed_frequentia_windows, NIHIL }
 };
 /* structuralis - numerus falsus (44 vs 42 verae) lectiones extra
  * tabulam in ansa ligationis fecit; magnitudo drift vetat */
@@ -5967,7 +6098,7 @@ hic_manens constans character* constans NOMINA_POSIX_SOLA[] = {
     "nanosleep", "gettimeofday", "clock_gettime", "fsync", NIHIL
 };
 
-/* XXVIII nomina Windows sola (M6 2b.3, 2b.4). Lineae eorum in omni hospite
+/* XXX nomina Windows sola (M6 2b.3, 2b.4, 2b.6). Lineae eorum in omni hospite
  * stant; in hospite POSIX tabula nativa eas CELAT (programma POSIX
  * quod tale nomen ipsum definit suum habet), tabula "windows" posita
  * ostendit. */
@@ -5979,7 +6110,8 @@ hic_manens constans character* constans NOMINA_WINDOWS_SOLA[] = {
     "DeleteFileA", "MoveFileExA", "RemoveDirectoryA",
     "SetFileAttributesA", "GetSystemTimeAsFileTime",
     "GetCurrentProcessId", "GetCurrentProcess", "CreateDirectoryA",
-    "GetProcessMemoryInfo", "_putenv_s", NIHIL
+    "GetProcessMemoryInfo", "_putenv_s", "QueryPerformanceCounter",
+    "QueryPerformanceFrequency", NIHIL
 };
 
 /* tabula hospitis posita: VERUM = nomina POSIX sola celantur */

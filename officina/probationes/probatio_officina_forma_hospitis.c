@@ -398,9 +398,9 @@ hic_manens constans character* constans PROPINQUA_WINDOWS[] = {
     ((s32)(magnitudo(PROPINQUA_WINDOWS) \
         / magnitudo(PROPINQUA_WINDOWS[0])))
 
-/* XXVIII nomina Windows sola: bibliotheca C Microsoft (sub linea) et
- * Win32 pro plagulis et viis (M6 2b.3), deinde sex quae credo sine
- * custode attingit (M6 2b.4). In tabula "windows" ADSUNT, in tabula
+/* XXX nomina Windows sola: bibliotheca C Microsoft (sub linea) et
+ * Win32 pro plagulis et viis (M6 2b.3), sex quae credo sine custode
+ * attingit (M6 2b.4), numerator pulsuum (M6 2b.6). In tabula "windows" ADSUNT, in tabula
  * POSIX celantur. */
 hic_manens constans character* constans PROPRIA_WINDOWS[] = {
     "_open", "_close", "_write", "_lseek", "_commit", "_locking",
@@ -410,13 +410,14 @@ hic_manens constans character* constans PROPRIA_WINDOWS[] = {
     "MoveFileExA", "RemoveDirectoryA", "SetFileAttributesA",
     "GetLastError", "Sleep", "GetSystemTimeAsFileTime",
     "GetCurrentProcessId", "CreateDirectoryA", "GetCurrentProcess",
-    "GetProcessMemoryInfo", "_putenv_s"
+    "GetProcessMemoryInfo", "_putenv_s", "QueryPerformanceCounter",
+    "QueryPerformanceFrequency"
 };
 #define PROPRIA_NUMERUS \
     ((s32)(magnitudo(PROPRIA_WINDOWS) \
         / magnitudo(PROPRIA_WINDOWS[0])))
 
-#define TABULA_PLENA_POSIX    119
+#define TABULA_PLENA_POSIX    123
 #define TABULA_PLENA_WINDOWS \
     (TABULA_PLENA_POSIX - ABSENTIA_NUMERUS + PROPRIA_NUMERUS)
 
@@ -1380,6 +1381,36 @@ hic_manens constans character* constans FONTES_MONSTRATORIS_MALI[] = {
     "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
     "    _putenv_s(\"RHUBARB_PROBA_T\", (const char*)8);\n"
     "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    QueryPerformanceCounter((LARGE_INTEGER*)8);\n"
+    "    return 0;\n"
+    "}\n",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    QueryPerformanceFrequency((LARGE_INTEGER*)8);\n"
+    "    return 0;\n"
     "}\n"
 };
 #define MALI_NUMERUS \
@@ -1765,6 +1796,38 @@ hic_manens constans FonsNominatus FONTES_HOSPITIS_ALIENI[] = {
     "    FILETIME ft; GetSystemTimeAsFileTime(&ft);\n"
     "    return 0;\n"
     "}\n" },
+    { "QueryPerformanceCounter",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    LARGE_INTEGER p; QueryPerformanceCounter(&p);\n"
+    "    return 0;\n"
+    "}\n" },
+    { "QueryPerformanceFrequency",
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    LARGE_INTEGER p; QueryPerformanceFrequency(&p);\n"
+    "    return 0;\n"
+    "}\n" },
     { "GetCurrentProcessId",
     "#include <windows.h>\n"
     "#include <psapi.h>\n"
@@ -1902,6 +1965,38 @@ hic_manens constans character FONS_TEMPUS_SESSIONIS[] =
     "    FILETIME ft; GetSystemTimeAsFileTime(&ft);\n"
     "    return 0;\n"
     "}\n";
+hic_manens constans character FONS_PULSUS_SESSIONIS[] =
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    LARGE_INTEGER p; QueryPerformanceCounter(&p);\n"
+    "    return 0;\n"
+    "}\n";
+hic_manens constans character FONS_FREQUENTIA_SESSIONIS[] =
+    "#include <windows.h>\n"
+    "#include <psapi.h>\n"
+    "#include <io.h>\n"
+    "#include <direct.h>\n"
+    "#include <fcntl.h>\n"
+    "#include <sys/stat.h>\n"
+    "#include <sys/locking.h>\n"
+    "#include <string.h>\n"
+    "int main(void) {\n"
+    "    WIN32_FIND_DATAA d; WIN32_FILE_ATTRIBUTE_DATA ad;\n"
+    "    char alveus[64]; char* pars;\n"
+    "    (void)d; (void)ad; (void)alveus; (void)pars;\n"
+    "    LARGE_INTEGER p; QueryPerformanceFrequency(&p);\n"
+    "    return 0;\n"
+    "}\n";
 /* GetLastError: valor SERVATUS machinulae, initio zephyrum */
 hic_manens constans character FONS_ERROR_INITIALIS[] =
     "#include <windows.h>\n"
@@ -2024,6 +2119,16 @@ hic_manens constans character FONS_CIRCUITUS_WIN32[] =
     "            { return 45; }\n"
     "        (void)_putenv_s(\"RHUBARB_PROBA_T\", \"\");\n"
     "    }\n"
+    "    {\n"
+    "        LARGE_INTEGER fr; LARGE_INTEGER p1; LARGE_INTEGER p2;\n"
+    "        fr.QuadPart = 0; p1.QuadPart = 0; p2.QuadPart = 0;\n"
+    "        if (!QueryPerformanceFrequency(&fr)) { return 46; }\n"
+    "        if (fr.QuadPart <= 0) { return 47; }\n"
+    "        if (!QueryPerformanceCounter(&p1)) { return 48; }\n"
+    "        Sleep(2);\n"
+    "        if (!QueryPerformanceCounter(&p2)) { return 49; }\n"
+    "        if (p2.QuadPart <= p1.QuadPart) { return 50; }\n"
+    "    }\n"
     "    return 99;\n"
     "}\n";
 #endif
@@ -2093,6 +2198,16 @@ _sectio_aedificata_windows (
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
     CREDO_VERUM (_continet(exitus.nuntius,
         "GetSystemTimeAsFileTime in sessione recusatum"));
+    exitus = _cum_capitibus_et_vexillis_currere(c, &lexicon,
+        FONS_PULSUS_SESSIONIS, MACHINULA_RECUSARE_TEMPUS);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+    CREDO_VERUM (_continet(exitus.nuntius,
+        "QueryPerformanceCounter in sessione recusatum"));
+    exitus = _cum_capitibus_et_vexillis_currere(c, &lexicon,
+        FONS_FREQUENTIA_SESSIONIS, MACHINULA_RECUSARE_TEMPUS);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_RECUSATIO);
+    CREDO_VERUM (_continet(exitus.nuntius,
+        "QueryPerformanceFrequency in sessione recusatum"));
 
     exitus = _cum_capitibus_currere(c, &lexicon, FONS_ERROR_INITIALIS);
     CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
@@ -2221,7 +2336,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "capita windows", _sectio_capita_windows, _silvam_parare,
       _silvam_purgare, NIHIL, NIHIL },
     { "aedificata windows", _sectio_aedificata_windows, _silvam_parare,
-      _silvam_purgare, NIHIL, NIHIL },
+      _silvam_purgare, "gravis", NIHIL },
     { "capita per praeparatorem", _sectio_praeparator_capita,
       _silvam_parare, _silvam_purgare, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

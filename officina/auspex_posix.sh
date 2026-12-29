@@ -326,7 +326,7 @@ P|ULARGE_INTEGER|u|0|8"
     # M6 2b.2: nomina CRT cum linea subducta et functiones Win32 quas
     # corpora Windows bibliothecarum nuclei vocant
     NOMINA_AMBO="$NOMINA_AMBO _open _close _write _dup _dup2 _commit _lseek _locking _chmod _unlink _mkdir _rmdir _getcwd _getpid _putenv_s _set_abort_behavior"
-    NOMINA_AMBO="$NOMINA_AMBO CloseHandle GetLastError Sleep GetTickCount GetSystemTimeAsFileTime SetErrorMode InterlockedExchange GetCurrentProcessId GetCurrentProcess GetCommandLineA GetModuleFileNameA GetFileAttributesA GetFileAttributesExA SetFileAttributesA GetFullPathNameA DeleteFileA MoveFileExA CreateDirectoryA RemoveDirectoryA FindFirstFileA FindNextFileA FindClose CreateFileMappingA OpenFileMappingA MapViewOfFile CreateJobObjectA SetInformationJobObject AssignProcessToJobObject CreateProcessA OpenProcess TerminateProcess GetExitCodeProcess WaitForSingleObject GetProcessMemoryInfo"
+    NOMINA_AMBO="$NOMINA_AMBO CloseHandle GetLastError Sleep GetTickCount GetSystemTimeAsFileTime QueryPerformanceCounter QueryPerformanceFrequency SetErrorMode InterlockedExchange GetCurrentProcessId GetCurrentProcess GetCommandLineA GetModuleFileNameA GetFileAttributesA GetFileAttributesExA SetFileAttributesA GetFullPathNameA DeleteFileA MoveFileExA CreateDirectoryA RemoveDirectoryA FindFirstFileA FindNextFileA FindClose CreateFileMappingA OpenFileMappingA MapViewOfFile CreateJobObjectA SetInformationJobObject AssignProcessToJobObject CreateProcessA OpenProcess TerminateProcess GetExitCodeProcess WaitForSingleObject GetProcessMemoryInfo"
     # forma formatoris domus: typus in linea sua, deinde 'nomen (',
     # parametra, ');' in fine
     emittere_declarationes () {

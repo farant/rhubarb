@@ -498,6 +498,12 @@ GetTickCount (void);
 void
 GetSystemTimeAsFileTime (
     LPFILETIME tempus);
+BOOL
+QueryPerformanceCounter (
+    LARGE_INTEGER* pulsus);
+BOOL
+QueryPerformanceFrequency (
+    LARGE_INTEGER* frequentia);
 UINT
 SetErrorMode (
     UINT modus);

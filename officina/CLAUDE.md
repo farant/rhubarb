@@ -343,8 +343,8 @@ When narrowing scope: name the deferred use case and the path back.
   pass / 0 red / 1 omitted; Windows 18 / 0 / 5 omitted by name.
   Comparison list: 20 equal to native on each host. House suites:
   Ubuntu sweep 292 of 547 pass (Mac 293), Linux gate list 234;
-  Windows (2026-12-28, M6 2b.5) 251 of 625 at 60 s, 248 of them equal
-  to native; 19 more pass with 300 s.
+  Windows (2026-12-28, M6 2b.6) 256 of 625 at 60 s, 252 of them equal
+  to native; 29 more pass with 300 s.
   Run on Ubuntu: `./officina/compile_probationes.sh`,
   `./officina/scripta_paria.sh`, `./officina/cursor_porta.sh`. Run on
   Windows (Git Bash): `bash officina/probationes_windows.sh`,

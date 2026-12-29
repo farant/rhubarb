@@ -1956,6 +1956,12 @@ _sectio_pura_altera (
         { "legit_ad_finem", 3 },      /* feof ante 0, post non 0 */
         { "longum_absolutum", 7 },    /* labs(-7) */
         { "arcus", 1570 },            /* acos(0) * 1000 */
+        { "arcus_sinus", 1570 },      /* asin(1) * 1000 */
+        { "tangens", 1557 },          /* tan(1) * 1000 */
+        { "tangens_hyperbolica", 761 }, /* tanh(1) * 1000 */
+        { "spatium", 3 },             /* strspn: praefixum */
+        { "spatium_nullum", 0 },
+        { "spatium_totum", 6 },       /* ad terminatorem */
         { "sors_repetita", 3 },       /* srand, rand */
         { "revolvit", 3 }             /* rewind */
     };

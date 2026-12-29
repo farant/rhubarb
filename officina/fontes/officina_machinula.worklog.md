@@ -1061,3 +1061,12 @@ in fixa/machinula/pura_altera.medulla (red first), table 112 -> 119.
   prints differently under `cl` (right to left). The comparison list
   compares outputs, so such a script reports NON PAR for a reason
   that is not the interpreter's.
+
+## 2026-12-28 - six built-ins from the Windows sweep (M6 2b.6)
+
+`tan`, `tanh`, `asin`, `strspn` (pure, every host, called directly by
+the native backend) and `QueryPerformanceCounter` /
+`QueryPerformanceFrequency` (Windows only; both refused in a session
+that refuses time, checked pointer of 8 bytes, real call only under
+`_WIN32`). `fscanf` was left out: one suite needs it and it wants a
+scanner over a file handle.

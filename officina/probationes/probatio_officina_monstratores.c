@@ -112,6 +112,7 @@ hic_manens constans AedificatumProbatum PROBATA[] = {
 #endif /* !_WIN32 */
     { "strncat", "i64", "DSn" },
     { "strpbrk", "i64", "SS" },
+    { "strspn", "i64", "SS" },
     { "_systema_assertio_fracta", "s32", "SSi" }
 };
 
@@ -141,7 +142,10 @@ hic_manens constans AedificatumProbatum PROBATA_WINDOWS[] = {
     { "GetSystemTimeAsFileTime", "s32", "D" },
     { "CreateDirectoryA", "s32", "Sq" },
     { "GetProcessMemoryInfo", "s32", "nDn" },
-    { "_putenv_s", "s32", "SS" }
+    { "_putenv_s", "s32", "SS" },
+    /* M6 2b.6: numerator pulsuum */
+    { "QueryPerformanceCounter", "s32", "D" },
+    { "QueryPerformanceFrequency", "s32", "D" }
 };
 
 #define PROBATA_WINDOWS_NUMERUS \
@@ -165,6 +169,7 @@ hic_manens constans character* constans SINE_MONSTRATORIBUS[] = {
     "malloc", "free", "realloc", "fabs", "exit", "fclose", "fseek",
     "ftell", "fputc", "fflush", "setbuf", "feof", "labs", "abs",
     "rewind", "srand", "rand", "acos",
+    "asin", "tan", "tanh",
         "isalpha", "isdigit",
         "islower",
     "isupper", "isspace", "iscntrl", "tolower", "toupper", "sin", "cos",

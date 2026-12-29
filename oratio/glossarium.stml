@@ -1271,6 +1271,8 @@
   <vocabulum lemma="failcriticalerrors" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 'SEM_FAILCRITICALERRORS' (nomen alienum, mutari nequit); systema_posix_windows.h 2026-12-26 pro corporibus Windows bibliothecarum domus (M6 2b.2)"/>
   <vocabulum lemma="nogpfaulterrorbox" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 'SEM_NOGPFAULTERRORBOX' (nomen alienum, mutari nequit); systema_posix_windows.h 2026-12-26 pro corporibus Windows bibliothecarum domus (M6 2b.2)"/>
   <vocabulum lemma="noopenfileerrorbox" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 'SEM_NOOPENFILEERRORBOX' (nomen alienum, mutari nequit); systema_posix_windows.h 2026-12-26 pro corporibus Windows bibliothecarum domus (M6 2b.2)"/>
+  <vocabulum lemma="performance" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (QueryPerformanceCounter); M6 2b.6"/>
+  <vocabulum lemma="frequency" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis Win32 (QueryPerformanceFrequency); M6 2b.6"/>
   <vocabulum lemma="utimensat" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen functionis POSIX (tempora plagulae nanosecundis ponere); systema_posix.h 2026-12-14 pro clonatio_posix"/>
   <vocabulum lemma="enametoolong" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen erroris POSIX (via nimis longa); systema_posix.h 2026-12-14 pro clonatio_posix"/>
   <vocabulum lemma="enotsup" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen erroris POSIX (operatio non sustenta); systema_posix.h 2026-12-14 pro clonatio_posix"/>

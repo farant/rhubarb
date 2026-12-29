@@ -9037,3 +9037,48 @@ Built on f8f5f2088.
 - Checked: Mac 24 / 0; Ubuntu 23 / 0 / 1 omitted, list 22 equal, gate
   list 234 sane; Windows 18 / 0 / 6 omitted, list 22 equal,
   probatio_quadratum equal to native.
+
+## 2026-12-28 - M6 2b.6 (ii): math and time built-ins
+
+Built on 69731720c.
+
+- New: `tan`, `tanh`, `asin`, `strspn` on every host;
+  `QueryPerformanceCounter`, `QueryPerformanceFrequency` on Windows
+  (refused in a session that refuses time). `fscanf` left out: one
+  suite, and it needs a scanner over a file handle.
+- lib/fenestra_tempus_windows.c writes `x.u.LowPart` (the nameless
+  member is a Microsoft extension that silva does not parse).
+- FULL SWEEP on Windows, 625 suites at 60 s, 17 min:
+
+                           before   now
+      pass                    251   256
+        equal to native       248   252
+      over 60 s                49    63
+      trap                     24     6
+      stop by name             53    52
+      exit code 1               5     6
+      fault                     2     1
+      refused / guardian    238/3 238/3
+
+  The fault that went is probatio_quadratum (part (i)). The four not
+  equal: psalmodia_tabula and norma_gignere as before, gabc_pictura
+  and multipart differ from themselves natively.
+- Most suites that got past a trap now run out of time: 14 are new
+  over 60 s. With 300 s, 10 of them pass, all equal to native, and 4
+  do not finish (auris, auris_relatio, mundus_locus,
+  plastica_specimen). cellae and mundus_pictura, which stopped at
+  `tan` and `tanh`, do not finish in 300 s either.
+- Six traps are left at 60 s: GetCurrentThreadId, fscanf, and four
+  functions of house libraries with no body in the closure (clonatio_facere, fixa_norma_usus, persona_scribere,
+  rete_addressus_locales).
+- LESSON: a change under lib/ makes build/probationes/libradix.a
+  stale; `captare` then refuses and probatio_officina_lanceatores and
+  the cursor gate go red. Run `./compile_tests.sh <filter>` first, on
+  each host.
+- Checked: Mac 24 / 0 (lanceatores after the rebuild); Ubuntu 23 / 0
+  / 1 omitted (same), list 22 equal, gate list 234 sane; Windows
+  18 / 0 / 6 omitted, list 22 equal, lexicon certified by `cl` (205
+  rows, 65 declarations).
+- DECISION (Fran, 2026-12-28): no sockets for the interpreter on
+  Windows for now. Next: the functions for starting other programs
+  (lib/processus_windows.c), then the stop rule.
