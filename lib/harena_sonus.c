@@ -421,7 +421,7 @@ _effectus_parare (
     {
         _illisum_parare(s, k);
     }
-    s->illisus_electus = I;
+    s->illisus_electus = ZEPHYRUM;
     (vacuum)sonus_perpetuus_parare(&s->rotae, s->ambiens,
         "harena_rotae", ROTAE, II, CI);
     (vacuum)sonus_musicus_parare(&s->musica, s->ambiens,
