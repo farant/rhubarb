@@ -727,7 +727,8 @@ _artes_aperire (
     }
     si (o->pagina)
     {
-        harena_arborem_aperire(&cursus->arbor, ZEPHYRUM);
+        harena_arborem_aperire(&cursus->arbor,
+            &cursus->fenestra.ligamina, ZEPHYRUM);
         cursus->arbor.tabella.pagina = (ArtesPagina)(o->pagina - I);
     }
 }
@@ -2499,7 +2500,9 @@ _arborem_aperire (
         redde;
     }
     _initium_artium_curare(cursus);
-    harena_arborem_teli_aperire(&cursus->arbor, &cursus->artes,
+    harena_arborem_teli_aperire(&cursus->arbor, lusor
+        ? &cursus->fenestra.secunda : &cursus->fenestra.ligamina,
+        &cursus->artes,
         lusor);
     cursus->praemium.restat  = 0.0f;
     cursus->pausa            = FALSUM;

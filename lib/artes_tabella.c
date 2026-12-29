@@ -241,13 +241,13 @@ artes_tabella_aperire (
     t->nodus = III;
 }
 
-/* arbor paginae: numerus quem artes.h 'lusor' vocat */
-interior i32
-_arbor (
+i32
+artes_tabella_arbor (
     constans ArtesTabella* t)
 {
-    redde t->pagina == ARTES_PAGINA_ARCUS ? ARTES_ARCUS(t->lusor)
-        : t->lusor;
+    redde t->pagina == ARTES_PAGINA_ARBOR ? t->lusor
+        : t->pagina == ARTES_PAGINA_ARCUS ? ARTES_ARCUS(t->lusor)
+        : ARTES_ARBORES;
 }
 
 interior b32
@@ -277,13 +277,13 @@ _in_arbore (
                 : t->nodus - ramus;
             redde FALSUM;
         casus ARTES_ACTIO_ELIGERE:
-            t->exitus   = artes_mutare(artes, _arbor(t),
+            t->exitus   = artes_mutare(artes, artes_tabella_arbor(t),
                 t->nodus);
             t->recusat  = t->exitus == ARTES_PAUPER
                 || t->exitus == ARTES_CLAUSA;
             redde !t->recusat;
         casus ARTES_ACTIO_ALTERA:
-            artes_reddere_omnes(artes, _arbor(t));
+            artes_reddere_omnes(artes, artes_tabella_arbor(t));
             redde VERUM;
         ordinarius:
             redde FALSUM;
@@ -344,6 +344,10 @@ artes_tabella_agere (
 {
     t->recusat   = FALSUM;
     t->servavit  = FALSUM;
+    si (actio >= ARTES_ACTIO_PAGINA)
+    {
+        t->reddenda = ZEPHYRUM;     /* arboris alterius est */
+    }
     si (actio == ARTES_ACTIO_PAGINA)
     {
         t->pagina = (ArtesPagina)(((i32)t->pagina + I) % ARTES_PAGINAE);
@@ -476,7 +480,7 @@ _ramos (
 
     per (nodus = ZEPHYRUM; nodus < ARTES_NODI; nodus++)
     {
-        b32 habet = artes_habet(artes, _arbor(t), nodus);
+        b32 habet = artes_habet(artes, artes_tabella_arbor(t), nodus);
         i32 color = habet ? VIRIDIS : LIGNUM;
         i32 x;
         i32 y;
@@ -502,7 +506,8 @@ _capsam (
            constans Artes* artes,
                       i32  nodus)
 {
-    ArtesExitus quid    = artes_iudicare(artes, _arbor(t), nodus);
+    ArtesExitus quid    = artes_iudicare(artes,
+        artes_tabella_arbor(t), nodus);
             i32 semi    = CAPSA / II;
             b32 electa  = nodus == t->nodus;
             i32 margo = quid == ARTES_ABLATA ? VIRIDIS : quid
@@ -551,7 +556,7 @@ _arborem (
         _capsam(p, t, artes, k);
     }
     sprintf(textus, "%d of %d points left", artes_residua(artes,
-        _arbor(t)), artes_puncta(artes));
+        artes_tabella_arbor(t)), artes_puncta(artes));
     _medium(p, LATITUDO / II, XLIX - XXXVI + VI, AURUM, textus);
     /* "Split: three acorns at once": titulus et quid faciat */
     sprintf(descriptio, "%.90s", telum_modi_descriptio(
@@ -565,7 +570,7 @@ _arborem (
         _medium(p, LATITUDO / II, GLANS_Y + XIII, CLARUS, finis + II);
     }
     quid = "Jump: take it";
-    commutatio (artes_iudicare(artes, _arbor(t), t->nodus))
+    commutatio (artes_iudicare(artes, artes_tabella_arbor(t), t->nodus))
     {
         casus ARTES_ABLATA:
             quid = "Jump: give it back";
@@ -581,6 +586,18 @@ _arborem (
     }
     _medium(p, LATITUDO / II, GLANS_Y + XXIII, t->recusat ? RUBER
         : PALLIDUS, quid);
+    si (artes->nodi[artes_tabella_arbor(t)] == ZEPHYRUM)
+    {
+        redde;
+    }
+    si (t->reddenda)
+    {
+        _campum(p, LX, GLANS_Y + XXXII, CC, X, CAPSA_NUDA);
+        _campum(p, LX, GLANS_Y + XXXII, CC * t->reddenda
+            / (ARTES_REDDENDI_MORA + I), X, LIGNUM);
+    }
+    _medium(p, LATITUDO / II, GLANS_Y + XXXIII, t->reddenda ? ALBUS
+        : PALLIDUS, "Hold F or Y: give them all back");
 }
 
 interior vacuum

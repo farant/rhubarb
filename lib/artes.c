@@ -32,11 +32,11 @@ hic_manens constans structura {
     constans character* descriptio;
     constans character* indicium;
 } CONCURSUS[ARTES_CONCURSUUM] = {
-    { "Steam burst", "Fire on a frozen enemy bursts into steam",
+    { "Steam burst", "Fire on a frozen enemy makes steam",
         "Frost + Fire" },
-    { "Firebomb", "Lightning makes a burning enemy explode",
+    { "Firebomb", "Lightning blows up a burning enemy",
         "Fire + Electric" },
-    { "Shocking ice", "Lightning hits everyone on the same ice",
+    { "Shocking ice", "Lightning hits all on the same ice",
         "Electric + ice on the floor" },
     { "Fire brigade", "Frost puts out a burning enemy",
         "Something is on fire..." },
@@ -46,7 +46,7 @@ hic_manens constans structura {
         "Frost + a crowd" },
     { "Long chain", "Lightning struck four times at once",
         "Electric + a crowd" },
-    { "Rainbow acorn", "One acorn hits with all three elements",
+    { "Rainbow acorn", "One acorn hits with all 3 elements",
         "Frost + Fire + Electric" },
     { "Magic garden", "A turret shoots an element",
         "Sprout + an element" },
@@ -54,11 +54,11 @@ hic_manens constans structura {
         "The top of the Sprout branch" },
     { "Snowball fight", "An acorn grew four times, then hit",
         "The Bounce branch" },
-    { "Juggling", "Hit an enemy while it is up in the air",
+    { "Juggling", "Hit an enemy while it is airborne",
         "Launch + a second acorn" },
-    { "Good hands", "Caught three acorns within one second",
+    { "Good hands", "Caught three acorns in one second",
         "Boomerang + more acorns" },
-    { "Steam train", "One acorn left both ice and fire behind",
+    { "Steam train", "One acorn left ice and fire behind",
         "Two trails" }
 };
 
