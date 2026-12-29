@@ -2,6 +2,8 @@
  * ordine, solum a latere, casus, exitus sursum, viaticum */
 
 #include "latina.h"
+#include "arcus.h"
+#include "telum.h"
 #include "credo.h"
 #include "gigas_mores.h"
 #include "harena_descensus.h"
@@ -517,6 +519,66 @@ _sectio_iactus (
         (i32)HARENA_DOLIUM_ARDET);
 }
 
+interior i32
+_volantia (
+    constans Ludus* l)
+{
+    i32 volant = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < MISSILIA_MAXIMA; k++)
+    {
+        volant += l->d.iactus.missilia.volantia[k].adest ? I : ZEPHYRUM;
+    }
+    redde volant;
+}
+
+/* arcus: tenta tendit, soluta mittit; modi arcus ei soli prosunt */
+interior vacuum
+_sectio_arcus (
+    CredoContextus* c)
+{
+                Ludus* l        = _ludum_parare(II);
+    HarenaIactusMores  iactuum  = harena_iactus_mores_ordinarii();
+           TelumManus* m = &l->d.iactus.lusores[ZEPHYRUM].manus;
+       IactusVoluntas* v = &l->d.iactus.voluntates[ZEPHYRUM];
+        PugnaVoluntas  stat = _versus(0.0f, 0.0f);
+                  i32  k;
+
+    (vacuum)c;
+    l->mores.iactus  = &iactuum;
+    v->telum         = (i32)TELUM_ARCUS;
+    v->x             = 1.0f;
+    v->iacit         = VERUM;
+
+    CREDO_GRADUS("tentus tendit, nihil emittit, glandes manent");
+    per (k = ZEPHYRUM; k < CC && m->tensio < 1.0f; k++)
+    {
+        (vacuum)_gradus(l, stat);
+    }
+    CREDO_VERUM(k > V && k < CC);
+    CREDO_AEQUALIS_I32(_volantia(l), ZEPHYRUM);
+
+    CREDO_GRADUS("solutus sagittam unam rectam mittit");
+    v->iacit = FALSUM;
+    (vacuum)_gradus(l, stat);
+    CREDO_AEQUALIS_I32(_volantia(l), I);
+    CREDO_VERUM(m->tensio < 0.01f);
+
+    CREDO_GRADUS("modi glandis arcum non tangunt, arcus tangunt");
+    l->d.iactus.modi[ZEPHYRUM] = IACTUS_VEXILLUM(IACTUS_FINDE);
+    l->d.iactus.arci[ZEPHYRUM] = IACTUS_VEXILLUM(ARCUS_EXPANDE);
+    missilia_incipere(&l->d.iactus.missilia);
+    v->iacit = VERUM;
+    per (k = ZEPHYRUM; k < CC && m->tensio < 1.0f; k++)
+    {
+        (vacuum)_gradus(l, stat);
+    }
+    v->iacit = FALSUM;
+    (vacuum)_gradus(l, stat);
+    CREDO_MAIOR_I32(_volantia(l), III);
+}
+
 /* dolium frigidum: creatura iuxta non laeditur sed riget, glacies in
  * solo manet; ictus sequens frangit */
 interior vacuum
@@ -642,6 +704,7 @@ _sectio_dolia (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "dolia", _sectio_dolia, _parare, _purgare, NIHIL, NIHIL },
     { "frigus", _sectio_frigus, _parare, _purgare, NIHIL, NIHIL },
+    { "arcus", _sectio_arcus, _parare, _purgare, NIHIL, NIHIL },
     { "iactus", _sectio_iactus, _parare, _purgare, NIHIL, NIHIL },
     { "carrus", _sectio_carrus, _parare, _purgare, NIHIL, NIHIL },
     { "vorago", _sectio_vorago, _parare, _purgare, NIHIL, NIHIL },

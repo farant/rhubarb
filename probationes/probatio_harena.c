@@ -5,6 +5,7 @@
 #include "constitutio.h"
 #include "constitutio_tabella.h"
 #include "harena_acta.h"
+#include "telum.h"
 #include "harena_sonus.h"
 #include "harena_conclave.h"
 #include "harena_mores.h"
@@ -136,6 +137,20 @@ _sectio_acta (
     {
         iteratae += petunt[I] && lecti[I].iacit ? I : ZEPHYRUM;
         CREDO_FALSUM(petunt[ZEPHYRUM]);
+    }
+    CREDO_AEQUALIS_I32(iteratae, I);
+
+    CREDO_GRADUS("arcus in manu servatur; glans sine eo ut antea");
+    iactus[ZEPHYRUM].telum = (i32)TELUM_ARCUS;
+    CREDO_VERUM(harena_acta_addere(&acta, v, iactus, petunt));
+    CREDO_VERUM(harena_acta_legere(&lecta, harena_acta_scribere(&acta,
+        c->piscina), c->piscina));
+    iteratae = ZEPHYRUM;
+    dum (harena_acta_proxima(&lecta, w, lecti, petunt))
+    {
+        iteratae += lecti[ZEPHYRUM].telum == (i32)TELUM_ARCUS ? I
+            : ZEPHYRUM;
+        CREDO_AEQUALIS_I32(lecti[I].telum, (i32)TELUM_GLANS);
     }
     CREDO_AEQUALIS_I32(iteratae, I);
 }
