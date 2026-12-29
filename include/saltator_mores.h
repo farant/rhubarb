@@ -31,6 +31,7 @@ nomen structura {
     f32 summi_gravitas;       /* ibi gravitas, clave tenta */
     f32 mora_marginis;        /* post marginem saltus adhuc licet */
     f32 mora_saltus;          /* clavis paulo ante solum pressa valet */
+    s32 saltus_aeris;         /* quot in aere, antequam solum tangat */
     /* oculus lateralis */
     f32 oculi_distantia;
     f32 oculi_campus;         /* angulus verticalis, gradus */

@@ -13,8 +13,13 @@
  * SALTUS. Post hostem aut solum ad hostem alium propinquum salit, si
  * nullus est recta pergit; a muro repercutitur.
  *
+ * REDITUS (IACTUS_REDITUS). Ubi iter finitum est, ad lusorem recta
+ * redit, tactos in via ferit; qui eam capit nuntiatur (RECIPITUR). Murus
+ * eam sistit.
+ *
  * TURRIS ubi ultimum cecidit crescit, hostes propinquos eadem forma
- * petit (sed ipsa turres non gignit), deinde marcescit. Plures quam
+ * petit (sed ipsa turres non gignit, nisi IACTUS_GERMEN supra 1),
+ * deinde marcescit. Plures quam
  * MISSILIA_TURRES_LUSORIS: vetustissima cedit.
  *
  * Status totus in structura est; idem cursus eadem dat ad bitum (sola
@@ -64,6 +69,8 @@ nomen structura {
             f32 tempus;
             i32 saltus;          /* residui */
             i32 tacta;           /* id creaturae ultimae; 0 nulla */
+            i32 crevit;          /* quot saltibus */
+            b32 redit;           /* ad manum lusoris */
 } Missile;
 
 nomen structura {
@@ -85,7 +92,9 @@ nomen enumeratio {
     MISSILIA_EVENTUS_RUMPITUR,   /* vis: area */
     MISSILIA_EVENTUS_RESILIT,    /* a muro */
     MISSILIA_EVENTUS_GERMINAT,
-    MISSILIA_EVENTUS_MARCESCIT
+    MISSILIA_EVENTUS_MARCESCIT,
+    MISSILIA_EVENTUS_RECIPITUR,  /* lusor glandem reducem cepit */
+    MISSILIA_EVENTUUM_GENERA
 } MissiliaEventusGenus;
 
 nomen structura {
@@ -94,6 +103,8 @@ nomen structura {
                      f32 y;
                      f32 z;
                      f32 vis;
+                     i32 lusor;
+                     b32 ex_turri;
              IactusForma forma;  /* rei quae rumpitur */
 } MissiliaEventus;
 
@@ -101,6 +112,10 @@ nomen structura {
  * portat (elementa) dat */
 nomen structura {
             i32 index;
+            i32 lusor;
+            b32 ex_turri;
+            i32 crevit;          /* saltibus quot glans creverit */
+            b32 in_aere;         /* creatura iam volabat */
     IactusForma forma;
 } MissiliaTactus;
 

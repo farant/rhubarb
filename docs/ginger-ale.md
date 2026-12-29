@@ -344,6 +344,16 @@ game that uses `pugna` can have it.
 | `gigas_pictura` | Draws the golem, its boulders, ground warnings and waves anywhere; the caller adds dust. | `gigas_picturam_locare(gp, index, pars, mundi)` |
 | `gigas_sonus` | The golem's sounds through the caller's ambient sound, quieter with distance. | `gigas_sonum_gradui(&s, &ambiens, &gigas, x, z, 45.0f)` |
 
+### `artes`
+
+The skill tree of the thrown acorn. It is one plain struct without pointers,
+so a game can keep it beside the purse and carry it from place to place.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `artes` | Points to spend, seven branches of three skills, free respec, eight saved builds with names, a notebook of synergies, and all of it as one line of text. | `artes_incipere(&a)`, `artes_mutare(&a, player, IACTUS_FRIGIDA)`, then `iactus.modi[player] = a.nodi[player]` |
+| `artes_tabella` | The screen for it: three pages drawn into a 320 x 180 pixel table, worked with four directions and three buttons. | `artes_tabella_agere(&t, &a, ARTES_ACTIO_ELIGERE)`, `artes_tabella_pingere(&t, &a, pixels, piscina)` |
+
 ### `iactus`
 
 A thrown attack that can be changed by modifiers. `iactus` is only numbers
@@ -353,7 +363,7 @@ new modifier needs no new code. `missilia` makes the thrown things fly.
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `iactus` | What one throw does, and what Split, Bounce, Big and Sprout change. Every combination works, in any order. | `iactus_componere(&base, IACTUS_VEXILLUM(IACTUS_FINDE), &throw)` |
+| `iactus` | What one throw does, and what each of the 21 skills changes. Every combination works, in any order. | `iactus_componere(&base, IACTUS_VEXILLUM(IACTUS_FINDE), &throw)` |
 
 ### `missilia`
 
@@ -367,6 +377,13 @@ new modifier needs no new code. `missilia` makes the thrown things fly.
 |---|---|---|
 | `antrum` | Cave entrances in the cliffs of a generated world, from the seed: flat dry ground in front, a steep wall behind. | `antra_curare(&antra, &regio, x, z)` each frame, then `antra_proximum(&antra, x, z)` |
 | `antrum_statua` | The stone gate itself, with torches, and simple boxes that stop the walker. | `antrum_statuas_struere(&s, piscina, k)`, placed with `antrum_locatio(&os)` |
+
+### `mercator_pictura`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `forma_locanda` | A model with its standing pose, height and foot point, ready to be placed anywhere. | `forma_locanda_facere(piscina, statua, &forma)`, then `forma_locanda_addere(index, &forma, x, y, z, angulus)` |
+| `mercator_pictura` | The merchant badger, the campfire and the crate, for any game: he greets, looks at the player and nods. | `mercator_picturam_struere(&p, piscina)`, then `mercator_actum_gradui` and `mercator_locare` |
 
 ### `nidi`
 
@@ -574,6 +591,12 @@ Ruined castles.
 | `muri_aureum` | Reads the reference walls that the tests compare with. | `muri_aureum_legere(piscina, via, &aureum)` |
 | `genitor_turris` | A generator for a single ruined tower. | `genitor_turris()` |
 
+### `castra`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `castra` | Where travelling merchants camp in a generated world, from the seed: under a castle, in front of a cave, on a lake shore, now and then in a meadow. Rules only. | `castra_indicem_curare(&index, &regio, x, z)` each frame, then `castra_proxima(&index, x, z)` |
+
 ### `ambulator`
 
 The walker itself.
@@ -583,6 +606,7 @@ The walker itself.
 | `ambulator` | The `$world` pane of the desktop app as a program of its own. | `ambulator_pulsare(&ambulator)` |
 | `ambulator_antra` | The cave entrances near the walking player, ready to draw, and the one the player stands in front of. | `ambulator_antra_propinquum(&a, x, y, z)` |
 | `ambulator_castella` | The castles near the walking player. | `ambulator_castella_situs_parare(&c, &regio, x, z)` |
+| `ambulator_castra` | The merchant camps near the walking player: a tent of its own shape for each, the badger, fire and crate, and boxes that stop the walker. | `ambulator_castra_curare(&a, &regio, x, z)` each frame, then `ambulator_castra_locare(&a, index)` |
 | `ambulator_hypogeum` | The whole dungeon game inside the walker: give it keys and time, draw it instead of the world, until it says the player is outside again. | `ambulator_hypogeum_intrare(h, os->semen, player)` |
 | `ambulator_constitutio` | The walker's settings table, with its plugins and edits. | `ambulator_constitutionem_creare(&a, &optiones, piscina, &vitia)` |
 | `ambulator_silva` | The walker's own list of tree species: sizes, seasons, where each one grows. | `ambulator_regio(semen, plaga)` |
@@ -658,6 +682,7 @@ third floor. A second player can join there too.
 | `harena_merces` | Joins `merces` to the dungeon: buying, what is kept after a fall, the golem's reward, all numbers as settings. | `harena_merces_ante` before and `harena_merces_post` after `harena_hypogeum_gradi` |
 | `harena_merces_pictura` | Draws the camp, the merchant, wares, acorns and pets, all built from code. | `harena_merces_locare(mp, &merces, &h, index, mundi)` |
 | `harena_merces_scriptura` | Writes the acorn count, dash charges, prices and messages. | `harena_merces_scribere(&merces, &mores, &pugna, tabula, piscina, VERUM)` |
+| `harena_artes` | Watches the fight for combinations of skills and elements and writes new ones into the notebook of `artes`. | after each step: `harena_artes_gradi(&h, &artes, &d->iactus.missilia, &d->elementa.leges)` |
 | `harena_iactus` | Joins the thrown acorn to the dungeon: throws in hand that come back one by one, the nearest enemy when nobody aims, barrels, the switches as settings. | put `d->iactus.voluntates[k]` before `harena_descensus_gradi` |
 | `harena_elementa` | Joins the elements to the dungeon; with the setting `elementa.dolia` every barrel is a frost barrel, and a thrown acorn with `iactus.frigida`, `iactus.ignea` or `iactus.fulgens` brings its element to whoever it hits and to the floor. | `harena_elementa_gradi` last, after everything that hurts |
 | `harena_elementa_pictura` | Draws frozen enemies' crystals, ice and fire on the floor, flames on burning enemies, lightning, what an acorn or sprout carries, and frosted barrels; throws shards, plays the sounds. It reads only the state of `pugna_elementa`, so frost from any source looks the same. | `harena_elementa_locare(p, &elementa, hypogeum, missilia, pugna, index, mundi, pars)` |
