@@ -63,6 +63,11 @@ harena_fenestra_aperire (
                    b32  occulta,
                    b32  initus);
 
+/* tabula ligaminum sola: ludus alius fenestram suam habet */
+b32
+harena_ligamina_initiare (
+    Ligamina* l);
+
 /* eventus haurire. FALSUM si fenestra clauditur */
 b32
 harena_fenestra_curare (

@@ -2,6 +2,7 @@
 
 #include "gigas_mores.h"
 #include "constitutio_mores.h"
+#include <math.h>
 #include <stddef.h>
 
 hic_manens constans ConstitutioMos MORES[] = {
@@ -142,7 +143,30 @@ gigas_mores_ordinarii (vacuum)
     m.verrendi_quies      = 0.9f;
     m.damnum              = I;
     m.corda               = II;
+    m.moles               = 1.0f;
     redde m;
+}
+
+vacuum
+gigas_mores_augere (
+    constans GigasMores* mores,
+                    f32  moles,
+             GigasMores* exitus)
+{
+    f32 mora = (f32)sqrt((f64)moles);
+
+    *exitus                      = *mores;
+    exitus->altitudo            *= moles;
+    exitus->iactus_radius       *= moles;
+    exitus->quassus_radius      *= moles;
+    exitus->verrendi_radius     *= moles;
+    exitus->moles               *= moles;
+    exitus->celeritas           *= mora;
+    exitus->iactus_admonitio    *= mora;
+    exitus->iactus_volatus      *= mora;
+    exitus->quassus_admonitio   *= mora;
+    exitus->verrendi_admonitio  *= mora;
+    exitus->gyrus               /= mora;
 }
 
 b32

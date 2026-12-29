@@ -116,7 +116,8 @@ _fuga_brevis (
 
     redde _petitur(a, FUGAE_SPATIUM)
         || (ambulator_gigas_vigilat(&a->gigas)
-        && _distantia(c->x - p->x, c->z - p->z) < FUGAE_GIGANTIS);
+        && _distantia(c->x - p->x, c->z - p->z)
+            < ambulator_gigantis_spatium(&a->gigas, FUGAE_GIGANTIS));
 }
 
 
@@ -241,7 +242,8 @@ _giganti_vicinus (
         a->gigas.gigas.index];
 
     redde a->gigas.gigas.adest
-        && _distantia(c->x - x, c->z - z) < GIGANTIS_VICINIA;
+        && _distantia(c->x - x, c->z - z) < ambulator_gigantis_spatium(
+            &a->gigas, GIGANTIS_VICINIA);
 }
 
 interior vacuum
@@ -261,7 +263,7 @@ _nidos_quaerere (
         AmbulatorGigantisLocus l;
 
         l.pugnae     = q->mores;
-        l.gigantis   = q->gigantis;
+        l.gigantis   = &a->gigas.mores;
         l.gigantes   = q->gigantes;
         l.solum      = &a->solum;
         l.aptus      = q->gigantis_aptus;
@@ -508,7 +510,7 @@ _gradum_facere (
     si (q->gigantis)
     {
         ambulator_gigas_gradui(&a->gigas, &a->pugna, q->mores,
-            q->gigantis, PUGNA_DT);
+            &a->gigas.mores, PUGNA_DT);
     }
     _vitam_curare(a, q->mores);
     si (p->actus == PUGNA_LIBER)
@@ -543,6 +545,7 @@ ambulator_pugna_curare (
 {
     f32 secundae  = q->secundae;
     i32 gradus    = ZEPHYRUM;
+    b32 movetur;
 
     a->solum.solum = q->solum;
     si (!q->solum || !lusor->positum || !(secundae > 0.0f))
@@ -550,6 +553,13 @@ ambulator_pugna_curare (
         redde FALSUM;
     }
     a->licuit = q->licet;
+    si (q->gigantis && q->gigantes)
+    {
+        ambulator_gigantis_mores_ponere(&a->gigas, q->gigantis,
+            q->gigantes);
+    }
+    movetur = ambulator_gigantis_oculum_gradui(&a->gigas,
+        secundae);
     _petita_legere(a, &lusor->corpus, q->licet);
     nidi_gradi(&a->nidi, secundae);
     ambulator_gigas_tempus(&a->gigas, secundae);
@@ -582,7 +592,7 @@ ambulator_pugna_curare (
         _corpus_scribere(a, &lusor->corpus, secundae);
     }
     redde a->fert || a->conspicua > 0.0f
-        || ambulator_gigas_agitur(&a->gigas)
+        || movetur || ambulator_gigas_agitur(&a->gigas)
         || ambulator_pugna_limaces(a) > ZEPHYRUM;
 }
 

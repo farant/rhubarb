@@ -62,7 +62,8 @@ ambulator_pugna_picturam_gradui (
 vacuum
 ambulator_pugna_picturam_gigantis (
     AmbulatorPugnaPictura* p,
-           constans Gigas* g);
+           constans Gigas* g,
+                      f32  moles);
 
 /* omnia praeter personam et gigantem in indicem. Redde: quot vapores (vide
  * ambulator_pugna_pictura_vapores) */

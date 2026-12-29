@@ -322,3 +322,26 @@ Fran: the blur is too extreme, and the camera does not look up far.
   `gigas_pictura`, its sounds out of `harena_sonus` into `gigas_sonus`,
   so the walker does not link the fight room's picture. One visible
   change there: going back to sleep now takes 1.6 s instead of 0.12 s.
+
+## 2026-12-28 - the golem twice as large, the camera backs away
+
+Fran, after playing: make the walker's golem about twice as large and
+ease the camera out while it is awake.
+
+- `gigas_mores_augere` makes a golem N times larger: body, boulder, slam
+  and sweep grow by N; warnings, boulder flight and walking by sqrt(N),
+  because you have further to run. Health and the height of the wave stay:
+  you do not jump higher. `GigasMores.moles` scales the distances that
+  were constants in `gigas.c`; at 1 nothing changes, so the dungeon boss
+  is the same.
+- `gigantes.moles` (2) is a walker setting. The numbers in use are in
+  `AmbulatorGigas.mores`; use those for drawing, never
+  `constitutio.gigantis`. Wake, give-up, hearing and slime distances grow
+  by half as much (`ambulator_gigantis_spatium`): 18 and 60.
+- Camera: `gigantes.recessus` (1.9 times the distance) and
+  `gigantes.suspectus` (10 degrees further up). Distance alone cut its
+  head off. Out in 1.8 s, back in 2.6 s, smooth at both ends, and the
+  blur drops to 40 percent, otherwise either you or the golem is unsharp.
+- `gigantes.quassatio`: slams, falls and boulders shake the camera, less
+  with distance. Time comes from the fight's step count, so fixed-step
+  films repeat.

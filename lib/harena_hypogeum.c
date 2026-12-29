@@ -2165,11 +2165,11 @@ harena_hypogeum_dolia_accendere (
     per (j = ZEPHYRUM; j < h->doliorum; j++)
     {
         HarenaDolium* d   = &h->dolia[j];
-                 f32  dx  = d->x - x;
-                 f32  dz  = d->z - z;
+                 f32  d_x  = d->x - x;
+                 f32  d_z  = d->z - z;
 
         si (   d->status == HARENA_DOLIUM_STAT
-            && dx * dx + dz * dz < r * r)
+            && d_x * d_x + d_z * d_z < r * r)
         {
             _accendere(d, pugna, incolarum->dolii_mora);
         }
