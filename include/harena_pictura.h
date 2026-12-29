@@ -222,6 +222,26 @@ harena_statuam_tingere (
                 f32  pars,
                 b32  lucet);
 
+/* athleta pallidus ipse lucet: creaturae eum non vident, lusor videt */
+vacuum
+harena_picturam_spectrum_ponere (
+    HarenaPictura* pictura,
+              i32  athleta,
+              b32  spectrum);
+
+/* punctum mundi in fenestra: @fx, @fy 0 .. 1 a sinistro summo.
+ * Inversa harena_picturae_punctum. FALSUM: post oculum, aut oculus alius */
+b32
+harena_picturae_proiectum (
+    constans HarenaPictura* pictura,
+      constans HarenaMores* mores,
+                       f32  x,
+                       f32  y,
+                       f32  z,
+                       f32  aspectus,
+                       f32* fx,
+                       f32* fy);
+
 /* ornatus et oculus ad initium pugnae */
 vacuum
 harena_picturam_incipere (

@@ -309,6 +309,19 @@ harena_sonum_rei (
         RERUM[res].lucrum, 0.0f);
 }
 
+vacuum
+harena_sonum_scalae (
+    HarenaSonus* s,
+            i32  gradus)
+{
+    dum (gradus >= HARENA_SONUS_SCALAE)
+    {
+        gradus -= V;
+    }
+    (vacuum)sonus_brevis_sonare(_exitus(s), &s->scala[gradus], 0.55f,
+        0.0f);
+}
+
 /* ILLISUS: strata ad moras suas mixta. I ligneus et mollis; II
  * ligneus, rotae duae deinceps crepitant; III idem cum ferro
  * tinniente (partiales inharmonicae) */
@@ -415,6 +428,13 @@ _illisum_parare (
     s->illisus[forma].longitudo  = longitudo;
 }
 
+/* lignum tinnulum, breve */
+#define SCALAE_IMA  261.6f
+hic_manens constans SonitusParametra SCALA = { 3.0f,
+    0.001f, 0.03f, 0.35f, 0.24f, 261.6f, 0.0f, 0.0f, 0.0f,
+    0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 7000.0f, 60.0f, 0.0f, 0.0f, 0.5f,
+    0.0f };
+
 /* effectus omnes in s->ambiens; exitus apertus sit aut mox fiat */
 interior vacuum
 _effectus_parare (
@@ -442,6 +462,21 @@ _effectus_parare (
         _illisum_parare(s, k);
     }
     s->illisus_electus = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < HARENA_SONUS_SCALAE; k++)
+    {
+        /* pentatonica: nullae duae inter se discordant */
+        hic_manens constans f32 PENTATONICA[V] = {
+            1.0f, 1.125f, 1.25f, 1.5f, 1.6667f
+        };
+        SonitusParametra p = SCALA;
+               character titulus[XXXII];
+
+        p.frequentia = SCALAE_IMA * PENTATONICA[k % V]
+            * (f32)((i32)I << (k / V));
+        sprintf(titulus, "harena_scala_%u", k + I);
+        (vacuum)sonus_brevis_parare(s->ambiens, titulus, &p, (i64)(k
+            + CCC), &s->scala[k]);
+    }
     (vacuum)sonus_perpetuus_parare(&s->rotae, s->ambiens,
         "harena_rotae", ROTAE, II, CI);
     (vacuum)sonus_musicus_parare(&s->musica, s->ambiens,

@@ -74,6 +74,7 @@ nomen structura {
 nomen structura {
     constans Statua* statua;
     constans Statua* alba;
+    constans Statua* spectrum;            /* invisi */
                 f32  scala;
                 f32  pes;
                 s32  cycli[CYCLI];
@@ -169,6 +170,7 @@ HarenaOculusLateralis  oculus_lateralis;
                   i32  electae[PUGNA_ATHLETAE];
                   b32  athletae_celantur;
                   b32  celati[PUGNA_ATHLETAE];
+                  b32  spectra[PUGNA_ATHLETAE];
                   f32  fauces[III];          /* x, z, radius */
 };
 
@@ -606,7 +608,9 @@ _personam_parare (
     persona->alba = harena_statuam_tingere(p->piscina, persona->statua,
         1.0f, 1.0f,
         1.0f, 1.0f, VERUM);
-    si (!matrices || !persona->alba)
+    persona->spectrum = harena_statuam_tingere(p->piscina,
+        persona->statua, 0.12f, 0.38f, 0.85f, 0.9f, VERUM);
+    si (!matrices || !persona->alba || !persona->spectrum)
     {
         redde FALSUM;
     }
@@ -1001,6 +1005,15 @@ harena_picturam_athletam_celare (
               b32  celatur)
 {
     p->celati[athleta] = celatur;
+}
+
+vacuum
+harena_picturam_spectrum_ponere (
+    HarenaPictura* p,
+              i32  athleta,
+              b32  spectrum)
+{
+    p->spectra[athleta] = spectrum;
 }
 
 vacuum
@@ -1853,7 +1866,8 @@ _athletas_locare (
         {
             perge;
         }
-        _locare(index, alba ? persona->alba : persona->statua,
+        _locare(index, alba ? persona->alba : p->spectra[k]
+            ? persona->spectrum : persona->statua,
             p->athletae[k].matrices, _locatio_elastica(_locatio(x, y, z,
             _inter(b->ante_x, a->ante_x, pars), _inter(b->ante_z,
             a->ante_z, pars),
@@ -2326,6 +2340,49 @@ harena_picturae_punctum (
         * longitudo;
     *z         = pictura->oculus_z - axis.z * distantia + radius.z
         * longitudo;
+    redde VERUM;
+}
+
+b32
+harena_picturae_proiectum (
+    constans HarenaPictura* pictura,
+      constans HarenaMores* mores,
+                       f32  x,
+                       f32  y,
+                       f32  z,
+                       f32  aspectus,
+                       f32* fx,
+                       f32* fy)
+{
+    StereometriaVector axis = statua_oculi_axis(OCULI_GYRUS,
+        mores->oculi_inclinatio);
+    StereometriaVector dextra;
+                   f32 tangens = (f32)tan((f64)(mores->oculi_campus
+                       * 0.5f * PI / 180.0f));
+                   f32 distantia = mores->oculi_altitudo * 0.5f
+                       / tangens;
+                   f32 ante;
+                   f32 latus;
+                   f32 sursum;
+
+    si (pictura->a_latere || pictura->liberi > ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    harena_directio_mundi(1.0f, 0.0f, &dextra.x, &dextra.z);
+    x     -= pictura->oculus_x - axis.x * distantia;
+    y     -= 0.6f - axis.y * distantia;
+    z     -= pictura->oculus_z - axis.z * distantia;
+    ante  = x * axis.x + y * axis.y + z * axis.z;
+    si (ante < 0.5f)
+    {
+        redde FALSUM;
+    }
+    latus   = x * dextra.x + z * dextra.z;
+    sursum  = -x * dextra.z * axis.y + y * (dextra.z * axis.x - dextra.x
+        * axis.z) + z * dextra.x * axis.y;
+    *fx     = 0.5f + 0.5f * latus / (ante * tangens * aspectus);
+    *fy     = 0.5f - 0.5f * sursum / (ante * tangens);
     redde VERUM;
 }
 
