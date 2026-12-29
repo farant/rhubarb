@@ -262,6 +262,7 @@
                      harena_sonus
                      harena_vorago harena_vorago_aula harena_vorago_campus
                      harena_vorago_pictura harena_vorago_scaena
+                     harena_vorago_sermones sermones
                      harena_vorago_voces"
              plagulae="tools/harena.c"/>
     <familia titulus="vorago"

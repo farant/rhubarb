@@ -608,8 +608,8 @@ harena_vorago_cameram_instruere (
                   i64  semen)
 {
               Sors  sors;
-               b32  officina = camera == HARENA_CAMERA_OFFICINAE;
-    constans Certa* certae = officina ? CERTAE_OFFICINAE : CERTAE;
+               b32  officina  = camera == HARENA_CAMERA_OFFICINAE;
+    constans Certa* certae    = officina ? CERTAE_OFFICINAE : CERTAE;
     constans Turba* turbae =
         officina ? CAMERAE_OFFICINAE : CAMERAE;
      i32 certarum =
