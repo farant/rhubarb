@@ -471,7 +471,9 @@ artes_legere (
     {
         redde FALSUM;
     }
-    nova.initium  = versio == VERSIO_PRIOR ? (s32)ARTES_PUNCTA
+    /* versio prior: puncta omnia gratis erant. Quae empta sunt manent,
+     * ergo legendo arbor tota licet, deinde pretium eorum partum fit */
+    nova.initium  = versio == VERSIO_PRIOR ? (s32)ARTES_PUNCTA_SUMMA
         : (s32)initium;
     nova.merita   = (s32)merita;
     per (k = ZEPHYRUM; k < ARTES_LUSORES; k++)
@@ -481,6 +483,19 @@ artes_legere (
             redde FALSUM;
         }
         (vacuum)artes_ponere(&nova, k, nodi[k]);
+    }
+    si (versio == VERSIO_PRIOR)
+    {
+        nova.initium = (s32)ARTES_PUNCTA;
+        per (k = ZEPHYRUM; k < ARTES_LUSORES; k++)
+        {
+            s32 desunt = artes_sumptus(nova.nodi[k]) - nova.initium;
+
+            si (desunt > nova.merita)
+            {
+                nova.merita = desunt;
+            }
+        }
     }
     per (k = ZEPHYRUM; k < ARTES_SERVATAE; k++)
     {
