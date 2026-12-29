@@ -1403,7 +1403,7 @@ _respondere_statum (
         sprintf(responsum + strlen(responsum) - I, " gigas_vita %d/%d"
             " gigas_gradus %u gigas_actus %d gigas_signatura %08x"
             " lusores %u vita_ii %d\n", g->vita, g->vita_summa,
-            g->gradus, (integer)g->actus, 
+            g->gradus, (integer)g->actus,
             gigantes_signatura(&cursus->gigantes),
             p->athletarum, p->athletarum > I ? p->athletae[I].vita
             : ZEPHYRUM);
@@ -1693,7 +1693,7 @@ _statum_scribere (
         harena_scriptura_linea(s, LXV, VERUM, albus,
             "Strike to try again");
     }
-    alioquin si (cursus->in_gigante
+    alioquin si (   cursus->in_gigante
                  && cursus->gigantes.singuli[ZEPHYRUM].levatio > 0.0f)
     {
         harena_scriptura_linea(s, L, VERUM, RGB(CCLV, CCXX, CXX),
@@ -1926,8 +1926,8 @@ _pingere (
     _scripturam_pingere(cursus);
     capturae = (s64)fenestra_tempus_ms();
     _capturas_curare(cursus);
-    praesentatio = (s64)fenestra_tempus_ms();
-    initium += praesentatio - capturae; /* imaginem scribere ludi non est */
+    praesentatio  = (s64)fenestra_tempus_ms();
+    initium       += praesentatio - capturae; /* imaginem scribere ludi non est */
     (vacuum)pictrix_praesentare(cursus->fenestra.pro.pictrix);
     quadrorum_census_addere(&cursus->census,
         (s64)fenestra_tempus_ms() - initium,

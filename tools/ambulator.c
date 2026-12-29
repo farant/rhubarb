@@ -805,7 +805,7 @@ nomen structura {
      * struitur, deinde manet; dum in_hypogeo mundus stat */
            AmbulatorAntra antra;
     /* CASTRA MERCATORUM (-castra); cum portis antrorum traduntur */
-          AmbulatorCastra  castra;
+          AmbulatorCastra castra;
     /* CORVI SUPRA ORA (-corvi) */
            AmbulatorCorvi  corvi;
              StatuaLocata  aliena[ANTRA_VICINA + CASTRA_VICINA];
@@ -1147,7 +1147,7 @@ interior vacuum
 _ferire (
     Cursus* cursus)
 {
-    s32 plena  = cursus->constitutio.pugna.vita;
+    s32  plena  = cursus->constitutio.pugna.vita;
     s32* vita  = cursus->pugna_valet
         ? &cursus->pugna.pugna.athletae[ZEPHYRUM].vita : NIHIL;
     b32 emptum;
@@ -2434,8 +2434,8 @@ _superiora_pingere (
        s32  latitudo,
        s32  altitudo)
 {
-    Cursus* cursus = (Cursus*)contextus;
-    b32 nummi = FALSUM;
+    Cursus* cursus  = (Cursus*)contextus;
+       b32  nummi   = FALSUM;
 
     ambulator_officina_pingere(&cursus->officina, mandata, x, y,
         latitudo, altitudo);
@@ -2640,8 +2640,8 @@ _nummos_curare (
     Cursus* cursus,
        f32  secundae)
 {
-    s32 capti        = ambulator_praedam_tradere(&cursus->pugna.praeda);
-    b32 conspicuum   = cursus->nummi_conspicui > 0.0f;
+    s32 capti       = ambulator_praedam_tradere(&cursus->pugna.praeda);
+    b32 conspicuum  = cursus->nummi_conspicui > 0.0f;
 
     si (capti > ZEPHYRUM)
     {
@@ -5586,9 +5586,9 @@ interior vacuum
 _tabulas_iudicare (
     Cursus* cursus)
 {
-        AmbulatorDefectus* d = &cursus->defectus;
-         StatuaPictrixOnus onus;
-    StatuaLocatarumNumeri  index;
+         AmbulatorDefectus* d = &cursus->defectus;
+         StatuaPictrixOnus  onus;
+     StatuaLocatarumNumeri  index;
 
     onus.statuae          = ZEPHYRUM;
     onus.statuae_maximae  = STATUA_PICTRIX_STATUAE_MAXIMAE;
@@ -7880,9 +7880,9 @@ _possessiones_parare (
                Cursus* cursus,
     constans Optiones* optiones)
 {
-    constans character* via = optiones->possessiones;
-              character ordinaria[M];
-    LudusServatusStatus status;
+     constans character* via = optiones->possessiones;
+              character  ordinaria[M];
+    LudusServatusStatus  status;
 
     possessiones_incipere(&cursus->possessiones);
     (vacuum)ambulator_artes_creare(&cursus->artium, cursus->piscina);
