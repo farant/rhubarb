@@ -3465,7 +3465,8 @@ _clavem_premere (
     e.datum.clavis.runa      = (s32)clavis;
     si (clavis >= 'a' && clavis <= 'z')
     {
-        e.datum.clavis.codex = EVENTUS_CODEX_LITTERAE + (clavis - 'a');
+        e.datum.clavis.codex = (EventusCodex)(
+            (s32)EVENTUS_CODEX_LITTERAE + (s32)(clavis - 'a'));
     }
     si (!ambulator_eventum_accipere(&cursus->ambulator, &e))
     {
