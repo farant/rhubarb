@@ -107,6 +107,7 @@ _sectio_tabula (
      constans Sermo* tabula = harena_vorago_sermones(&numerus);
                 i32  k;
 
+    (vacuum)c;
     CREDO_VERUM(numerus > CD && numerus <= SERMONES_MAXIMI);
     per (k = ZEPHYRUM; k < numerus; k++)
     {
@@ -133,7 +134,7 @@ _sectio_tabula (
                 longitudo   = *t == '|' ? ZEPHYRUM : longitudo + I;
                 CREDO_VERUM(longitudo <= HARENA_SERMONIS_LITTERAE);
             }
-            CREDO_VERUM(linearum <= III);
+            CREDO_VERUM(longitudo > ZEPHYRUM && linearum <= III);
         }
         per (j = ZEPHYRUM; j < k; j++)
         {

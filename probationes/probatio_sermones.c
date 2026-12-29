@@ -52,6 +52,7 @@ _sectio_aptae (
     SermonesPetitum petitum;
                 i32 electae[NUMERUS];
 
+    (vacuum)c;
     memset(&memoria, ZEPHYRUM, magnitudo(memoria));
     memset(&petitum, ZEPHYRUM, magnitudo(petitum));
     petitum.quis  = I;
@@ -88,6 +89,7 @@ _sectio_recentes (
                Sors sors;
                 i32 k;
 
+    (vacuum)c;
     memset(&memoria, ZEPHYRUM, magnitudo(memoria));
     memset(&petitum, ZEPHYRUM, magnitudo(petitum));
     petitum.quis  = II;
