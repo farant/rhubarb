@@ -25,3 +25,16 @@ signatures of four robot runs of 9000 steps were identical.
   purse; a caller whose player comes back puts the old `d.merces` back.
 - The picture must be told of a new place (LOCUS_NOVUS) before the next
   step is drawn, because the side-scrolling scene owns its own shapes.
+
+## 2026-12-29 - the cart never came
+
+- Fran saw only holes and side-scrollers. The next floor was chosen only at
+  the foot of a dungeon staircase; after a hole, cart or side-scroller an
+  ordinary floor was built without asking. By default every cart floor
+  (5, 11, 17) follows a hole floor (4, 10, 16): 0 carts in 400 dungeons.
+- One function now chooses, `_solum_aliud_incipere`, and both ways down call
+  it. A new kind of floor belongs there and nowhere else.
+- Why the tests missed it: each section switched on one kind of floor. The
+  section "ordo" uses all defaults together, floors 1 to 18.
+- The hole leaves `alienus` set on the player who walked down its stairs;
+  it is cleared before another special floor starts.
