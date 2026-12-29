@@ -256,12 +256,12 @@ _sectio_ponere (
     /* SURSUM: infra IMAM locus idem manet, visus solus ascendit,
      * continue, usque ad -MAXIMAM */
     {
-        StatuaOculus ima;
+        StatuaOculus infima;
                  i32 k;
 
         s.inclinatio = MUNDUS_OCULI_INCLINATIO_INFIMA;
         CREDO_VERUM (mundus_oculum_ponere(&t->mundus, ZEPHYRUM, 2.0f,
-            &s, &ima));
+            &s, &infima));
         per (k = V; k <= XC; k++)
         {
             f32 petita = k < LXXX ? -(f32)k
@@ -271,9 +271,9 @@ _sectio_ponere (
             CREDO_VERUM (mundus_oculum_ponere(&t->mundus, ZEPHYRUM,
                 2.0f, &s, &o));
             CREDO_F32_PROXIMUS (o.inclinatio, petita, 0.001f);
-            CREDO_VERUM (   o.locus.x == ima.locus.x
-                && o.locus.y == ima.locus.y
-                && o.locus.z == ima.locus.z);
+            CREDO_VERUM (   o.locus.x == infima.locus.x
+                && o.locus.y == infima.locus.y
+                && o.locus.z == infima.locus.z);
         }
     }
 
