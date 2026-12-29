@@ -142,8 +142,9 @@ _sectio_manus (
     CREDO_FALSUM(telum_manum_gradi(&h, &m, &f, FALSUM, PUGNA_DT, &e));
 
     CREDO_GRADUS("Triple shot: tres deinceps; Quick draw: citius");
-    f      = telum_forma(TELUM_ARCUS, V_(ARCUS_TENDE) | V_(ARCUS_TERNA));
-    iacta  = ZEPHYRUM;
+    f = telum_forma(TELUM_ARCUS, V_(ARCUS_TENDE)
+        | V_(ARCUS_TERNA));
+    iacta = ZEPHYRUM;
     per (k = ZEPHYRUM; k < XX; k++)
     {
         (vacuum)telum_manum_gradi(&h, &m, &f, VERUM, PUGNA_DT, &e);
@@ -208,8 +209,8 @@ _sectio_volatus (
 
     CREDO_GRADUS("portata finem facit");
     _incipere(&l);
-    prima = _limacem(&l, 14.9f, 0.0f);
-    l.p.creaturae[prima].x = 16.5f;
+    prima                   = _limacem(&l, 14.9f, 0.0f);
+    l.p.creaturae[prima].x  = 16.5f;
     _mittere(&l, ZEPHYRUM);
     _gradus(&l, LX);
     CREDO_AEQUALIS_S32(_vulnera(&l, prima), ZEPHYRUM);
@@ -260,8 +261,8 @@ _sectio_modi (
     _gradus(&l, LX);
     CREDO_AEQUALIS_I32(l.eventa[MISSILIA_EVENTUS_FIGITUR], I);
     CREDO_AEQUALIS_S32(_vulnera(&l, prima), III);
-    locus = l.p.creaturae[prima].x;
-    l.p.creaturae[prima].x -= 0.4f;
+    locus                   = l.p.creaturae[prima].x;
+    l.p.creaturae[prima].x  -= 0.4f;
     _gradus(&l, I);
     CREDO_VERUM(l.p.creaturae[prima].x > locus - 0.1f);
     _gradus(&l, CC);

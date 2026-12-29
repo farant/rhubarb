@@ -253,9 +253,9 @@ _sagittam_struere (
     StatuaStructor* s        = statua_structor_creare(piscina);
                s32  cuspis   = _color(s, color[ZEPHYRUM], color[I],
                    color[II]);
-               s32  lignum   = _color(s, 214.0f, 164.0f, 96.0f);
-               s32  penna    = _color(s, 250.0f, 246.0f, 236.0f);
-               i32  k;
+               s32 lignum  = _color(s, 214.0f, 164.0f, 96.0f);
+               s32 penna   = _color(s, 250.0f, 246.0f, 236.0f);
+               i32 k;
 
     statua_structor_tubus(s, cuspis, _v(0.0f, 0.0f, -0.26f), 0.095f,
         _v(0.0f, 0.0f, 0.02f), 0.004f, VI, 0.0f, 1.0f, VERUM);
@@ -263,8 +263,8 @@ _sagittam_struere (
         0.032f, _v(0.0f, 0.0f, -0.24f), 0.032f, VI, 0.0f, 1.0f, VERUM);
     per (k = ZEPHYRUM; k < II; k++)
     {
-        f32 latum  = k ? 0.22f : 0.026f;
-        f32 altum  = k ? 0.026f : 0.22f;
+        f32 latum = k ? 0.22f : 0.026f;
+        f32 altum = k ? 0.026f : 0.22f;
 
         statua_structor_capsa(s, penna, _v(0.0f, -altum * 0.5f,
             -SAGITTA_LONGA + 0.13f), _v(latum, altum, 0.24f));
@@ -505,13 +505,16 @@ _sagittam_locare (
           StatuaLocatae* index,
                     f32  pars)
 {
-                   f32  x      = v->prior_x + (v->x - v->prior_x) * pars;
-                   f32  y      = v->prior_y + (v->y - v->prior_y) * pars;
-                   f32  z      = v->prior_z + (v->z - v->prior_z) * pars;
-                   f32  r      = v->forma.campi[IACTUS_CORPUS];
-                   i32  genus  = _elementum_sagittae(&v->forma);
-    StereometriaVector  cuspis;
-    StereometriaVector  cauda;
+                   f32 x = v->prior_x + (v->x
+                       - v->prior_x) * pars;
+                   f32 y = v->prior_y + (v->y
+                       - v->prior_y) * pars;
+                   f32 z = v->prior_z + (v->z
+                       - v->prior_z) * pars;
+                   f32 r      = v->forma.campi[IACTUS_CORPUS];
+                   i32 genus  = _elementum_sagittae(&v->forma);
+    StereometriaVector cuspis;
+    StereometriaVector cauda;
 
     si (v->mora > 0.0f)
     {
@@ -544,23 +547,23 @@ _arcum_locare (
                 StatuaLocatae* index,
                           f32  pars)
 {
-                      f32  x = l->locus[ZEPHYRUM][ZEPHYRUM]
+                      f32 x = l->locus[ZEPHYRUM][ZEPHYRUM]
                           + (l->locus[I][ZEPHYRUM]
                           - l->locus[ZEPHYRUM][ZEPHYRUM]) * pars;
-                      f32  y = l->locus[ZEPHYRUM][I] + (l->locus[I][I]
+                      f32 y = l->locus[ZEPHYRUM][I] + (l->locus[I][I]
                           - l->locus[ZEPHYRUM][I]) * pars
                           + ARCUS_ALTUS;
-                      f32  z = l->locus[ZEPHYRUM][II] + (l->locus[I][II]
+                      f32 z = l->locus[ZEPHYRUM][II] + (l->locus[I][II]
                           - l->locus[ZEPHYRUM][II]) * pars;
-                      f32  ax      = l->spectat_x;
-                      f32  az      = l->spectat_z;
-                      f32  tensio  = l->manus.tensio;
-                      f32  z_nervi = NERVI_Z - NERVI_TRACTUS * tensio;
-                      b32  tendit  = l->manus.tendit || l->manus.series;
-    StereometriaQuaternio  gyrus   = _gyrus((f32)atan2((f64)ax,
+                      f32 ax       = l->spectat_x;
+                      f32 az       = l->spectat_z;
+                      f32 tensio   = l->manus.tensio;
+                      f32 z_nervi  = NERVI_Z - NERVI_TRACTUS * tensio;
+                      b32 tendit   = l->manus.tendit || l->manus.series;
+    StereometriaQuaternio gyrus   = _gyrus((f32)atan2((f64)ax,
         (f64)az));
-       StereometriaVector  tractus;
-                      i32  k;
+       StereometriaVector tractus;
+                      i32 k;
 
     si (!l->gerit || l->manus.telum != TELUM_ARCUS)
     {
@@ -568,13 +571,13 @@ _arcum_locare (
     }
     si (tendit || l->vultus > 0.0f)
     {
-        x  += ax * ARCUS_ANTE;
-        z  += az * ARCUS_ANTE;
+        x += ax * ARCUS_ANTE;
+        z += az * ARCUS_ANTE;
     }
     alioquin
     {
-        x        -= ax * 0.3f;
-        z        -= az * 0.3f;
+        x -= ax * 0.3f;
+        z -= az * 0.3f;
         gyrus    = stereometria_quaternio_multiplicare(gyrus,
             stereometria_quaternio_multiplicare(
             stereometria_quaternio_ex_axe(_v(0.0f, 0.0f, 1.0f), 0.6f),
@@ -599,7 +602,8 @@ _arcum_locare (
     }
     si (tensio >= 1.0f && forma->campi[IACTUS_TRABS] > 0.0f)
     {
-        f32 r = forma->campi[IACTUS_CORPUS] * forma->campi[IACTUS_TRABS];
+        f32 r =
+            forma->campi[IACTUS_CORPUS] * forma->campi[IACTUS_TRABS];
 
         _locare(index, &p->truncus, _v(tractus.x + ax * r * 5.4f,
             tractus.y, tractus.z + az * r * 5.4f), gyrus, _v(r, r, r));
@@ -619,8 +623,8 @@ _lineas_locare (
                           i32  lusor,
                 StatuaLocatae* index)
 {
-               b32  plenus = l->manus.tensio >= 1.0f;
-    constans Forma* forma  = plenus ? &p->gutta[lusor] : &p->crescens;
+               b32  plenus  = l->manus.tensio >= 1.0f;
+    constans Forma* forma   = plenus ? &p->gutta[lusor] : &p->crescens;
                i32  k;
 
     per (k = ZEPHYRUM; k < l->viarum; k++)
@@ -771,8 +775,8 @@ _copiam_locare (
         redde;
     }
     /* arcus: segmenta tria tensionem monstrant */
-    copia  = arcus ? III : copia;
-    latus  = (f32)copia * (SEGMENTUM + INTERVALLUM) - INTERVALLUM;
+    copia = arcus ? III : copia;
+    latus = (f32)copia * (SEGMENTUM + INTERVALLUM) - INTERVALLUM;
     harena_directio_mundi(1.0f, 0.0f, &dextra_x, &dextra_z);
     gyrus = _gyrus((f32)atan2(-(f64)dextra_z, (f64)dextra_x));
     per (k = ZEPHYRUM; k < copia; k++)
@@ -784,8 +788,8 @@ _copiam_locare (
 
         si (arcus)
         {
-            q  = l->manus.tensio * 3.0f - (f32)k;
-            q  = q < 0.0f ? 0.0f : (q > 1.0f ? 1.0f : q);
+            q = l->manus.tensio * 3.0f - (f32)k;
+            q = q < 0.0f ? 0.0f : (q > 1.0f ? 1.0f : q);
         }
         _locare(index, &p->vacuum_segmentum, _v(x + dextra_x * medium,
             y, z + dextra_z * medium), gyrus, _v(SEGMENTUM + 0.04f,

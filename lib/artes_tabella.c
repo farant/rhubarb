@@ -521,7 +521,8 @@ _capsam (
     _campum(p, x - semi + I, y - semi + I, CAPSA - II, CAPSA - II,
         quid == ARTES_ABLATA ? CAPSA_EMPTA : quid == ARTES_CLAUSA
         ? CAPSA_CLAUSA : CAPSA_NUDA);
-    _iconem(p, t->pagina == ARTES_PAGINA_ARCUS, nodus, x - ICO / II, y - ICO / II - I,
+    _iconem(p, t->pagina == ARTES_PAGINA_ARCUS, nodus, x - ICO / II, y
+        - ICO / II - I,
         quid == ARTES_CLAUSA);
     /* pretium: puncta sub icone */
     per (k = ZEPHYRUM; k < artes_pretium(nodus); k++)
@@ -592,14 +593,14 @@ _servatas (
 
     per (k = ZEPHYRUM; k < ARTES_SERVATAE; k++)
     {
-                 character titulus[ARTES_TITULUS_MAXIMUS];
-    constans ArtesServata* s     = &artes->servatae[k];
-                       b32 plena = _plena(s);
-                       i32 y     = XXIV + k * LINEA_SERVATAE;
-                       i32 x     = ICONES_X;
-                       i32 quot  = ZEPHYRUM;
-                       i32 spatium;
-                       i32 j;
+                 character  titulus[ARTES_TITULUS_MAXIMUS];
+     constans ArtesServata* s      = &artes->servatae[k];
+                       b32  plena  = _plena(s);
+                       i32  y      = XXIV + k * LINEA_SERVATAE;
+                       i32  x      = ICONES_X;
+                       i32  quot   = ZEPHYRUM;
+                       i32  spatium;
+                       i32  j;
 
         si (k == t->sedes)
         {

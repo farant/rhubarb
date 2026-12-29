@@ -14,8 +14,8 @@
  * nullus est recta pergit; a muro repercutitur.
  *
  * REDITUS (IACTUS_REDITUS). Ubi iter finitum est, ad lusorem recta
- * redit, tactos in via ferit; qui eam capit nuntiatur (RECIPITUR). Murus
- * eam sistit.
+ * redit, tactos in via ferit; qui eam capit nuntiatur (RECIPITUR).
+ * Murus eam sistit.
  *
  * TURRIS ubi ultimum cecidit crescit, hostes propinquos eadem forma
  * petit (sed ipsa turres non gignit, nisi IACTUS_GERMEN supra 1),

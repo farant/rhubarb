@@ -91,3 +91,10 @@ What is tied to ONE tree today:
   word "Player" there if it does not fit.
 - `ICONES` in `lib/artes_tabella.c` holds the icons, 11 x 11 characters each.
 - The notebook flags (`inventa`) have 18 of 32 bits free.
+
+## 2026-12-29 - the bow's tree is in
+
+- Done as one longer `nodi[ARTES_ARBORES]` instead of a second index: see
+  `lib/telum.worklog.md`. Pages are now acorn, bow, builds, notebook.
+- A build stores both trees. A tree that was empty when the build was saved is
+  left as it is when the build is recalled, so old builds do not wipe the bow.

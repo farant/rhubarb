@@ -72,9 +72,9 @@ vacuum
 telum_manum_laxare (
     TelumManus* manus)
 {
-    manus->tensio  = 0.0f;
-    manus->tendit  = FALSUM;
-    manus->series  = ZEPHYRUM;
+    manus->tensio = 0.0f;
+    manus->tendit = FALSUM;
+    manus->series = ZEPHYRUM;
 }
 
 vacuum
@@ -105,8 +105,8 @@ telum_tensa (
     constans IactusForma* forma,
                      f32  tensio)
 {
-    IactusForma f     = *forma;
-            f32 trabs = forma->campi[IACTUS_TRABS];
+    IactusForma f      = *forma;
+            f32 trabs  = forma->campi[IACTUS_TRABS];
 
     si (tensio < 1.0f)
     {
@@ -165,8 +165,8 @@ _arcum_gradi (
         {
             redde FALSUM;
         }
-        *emissa  = m->emissa;
-        m->mora  = --m->series ? SERIEI_MORA : ARCUS_MORA;
+        *emissa = m->emissa;
+        m->mora = --m->series ? SERIEI_MORA : ARCUS_MORA;
         redde VERUM;
     }
     si (tenet)
@@ -177,9 +177,9 @@ _arcum_gradi (
         {
             redde FALSUM;
         }
-        m->tensio  += dt * forma->campi[IACTUS_TENDIT] / tempus;
-        m->tensio  = m->tensio < 1.0f ? m->tensio : 1.0f;
-        m->tendit  = VERUM;
+        m->tensio += dt * forma->campi[IACTUS_TENDIT] / tempus;
+        m->tensio = m->tensio < 1.0f ? m->tensio : 1.0f;
+        m->tendit = VERUM;
         redde FALSUM;
     }
     si (!m->tendit)

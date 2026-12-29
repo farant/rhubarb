@@ -312,8 +312,8 @@ _sectio_vorago (
                i32  k;
 
     (vacuum)c;
-    l->mores.vorago_per  = VI;
-    l->mores.saltus_per  = ZEPHYRUM;     /* V hypogeum sit */
+    l->mores.vorago_per = VI;
+    l->mores.saltus_per = ZEPHYRUM;     /* V hypogeum sit */
     harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
     v.profunditas        = III;
     CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, IV,
@@ -360,10 +360,10 @@ _sectio_ordo (
         Ludus* l = _ludum_parare(semen);
           i32  k;
 
-        l->mores.saltus_per  = visus.saltus_per;
-        l->mores.carrus_per  = visus.carrus_per;
-        l->mores.vorago_per  = visus.vorago_per;
-        l->mores.bellum_per  = visus.bellum_per;
+        l->mores.saltus_per = visus.saltus_per;
+        l->mores.carrus_per = visus.carrus_per;
+        l->mores.vorago_per = visus.vorago_per;
+        l->mores.bellum_per = visus.bellum_per;
         per (k = ZEPHYRUM; k < CD
             && harena_descensus_profunditas(&l->d) < XIX; k++)
         {
@@ -410,9 +410,9 @@ _sectio_bellum (
                i32  k;
 
     (vacuum)c;
-    l->mores.carrus_per  = II;
-    l->mores.vorago_per  = VI;
-    l->mores.bellum_per  = VI;
+    l->mores.carrus_per = II;
+    l->mores.vorago_per = VI;
+    l->mores.bellum_per = VI;
     CREDO_AEQUALIS_I32((i32)harena_descensus_locus(&l->mores, I),
         (i32)HARENA_DESCENSUS_HYPOGEUM);
     CREDO_AEQUALIS_I32((i32)harena_descensus_locus(&l->mores, II),
