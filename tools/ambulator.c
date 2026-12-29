@@ -3461,7 +3461,7 @@ _clavem_premere (
     memset(&e, ZEPHYRUM, magnitudo(e));
     e.genus                  = EVENTUS_CLAVIS_DEPRESSUS;
     e.datum.clavis.producta  = (s32)clavis;
-    e.datum.clavis.clavis    = clavis;
+    e.datum.clavis.clavis    = (clavis_t)clavis;
     e.datum.clavis.runa      = (s32)clavis;
     si (clavis >= 'a' && clavis <= 'z')
     {
