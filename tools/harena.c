@@ -180,6 +180,8 @@ nomen structura {
     constans character* cubiculum;     /* ubi incipiendum; NIHIL */
     constans character* modi;          /* iactus */
                    i32  artes;         /* vexilla; 0: nullae */
+                   i32  arcus;         /* idem, arcus */
+                   b32  cum_arcu;      /* arcus in manu */
                    i32  pagina;        /* tabellae artium patentis */
 } Optiones;
 
@@ -289,7 +291,7 @@ _usus (vacuum)
         "               [-fauces N (H: be a hole, N times a floor)]\n"
         "               [-glandes N] [-modi split,bounce,big,sprout,\n"
         "                frost,fire,electric,frost-barrels]\n"
-        "               [-artes SKILLS] [-pagina 1|2|3]\n"
+        "               [-artes SKILLS] [-arcus SKILLS] [-pagina 1|2|3|4]\n"
         "               [-asseclae N [-formae]]]\n"
         "              [-gigas [-duo]] [-truces 1..3 [-duo]]\n"
         "       harena -rogare WORDS\n"
@@ -376,6 +378,12 @@ _numerus_optionis (
     {
         o->artes = (i32)a;
         redde a > ZEPHYRUM;
+    }
+    si (strcmp(titulus, "-arcus") == ZEPHYRUM)
+    {
+        o->arcus     = (i32)a;
+        o->cum_arcu  = VERUM;
+        redde a >= ZEPHYRUM;
     }
     si (strcmp(titulus, "-pagina") == ZEPHYRUM)
     {
@@ -701,7 +709,7 @@ _initium_artium_curare (
     {
         redde;
     }
-    per (k = ZEPHYRUM; k < ARTES_LUSORES; k++)
+    per (k = ZEPHYRUM; k < ARTES_ARBORES; k++)
     {
         _artes_inscribere(cursus, k);
     }
@@ -729,12 +737,16 @@ _artes_aperire (
             cursus->artes_manent = FALSUM;
         }
     }
-    si (o->artes)
+    si (o->artes || o->cum_arcu)
     {
         cursus->artes_manent   = FALSUM;
         cursus->artes_omnes    = VERUM;
         cursus->artes.initium  = (s32)ARTES_PUNCTA_SUMMA;
         (vacuum)artes_ponere(&cursus->artes, ZEPHYRUM, o->artes);
+        (vacuum)artes_ponere(&cursus->artes, ARTES_ARCUS(ZEPHYRUM),
+            o->arcus);
+        cursus->artes.tela[ZEPHYRUM] = o->cum_arcu ? (i32)TELUM_ARCUS
+            : (i32)TELUM_GLANS;
     }
     si (o->pagina)
     {
@@ -1313,7 +1325,7 @@ _inscriptionem_incipere (
         sprintf(linea, "saltus %d", cursus->saltus_primus);
         _iussum_inscribere(cursus, linea);
     }
-    per (k = ZEPHYRUM; k < ARTES_LUSORES; k++)
+    per (k = ZEPHYRUM; k < ARTES_ARBORES; k++)
     {
         si (cursus->artes.nodi[k])
         {
@@ -1734,9 +1746,9 @@ _statum_scribere (
         si (cursus->in_hypogeo)
         {
             harena_scriptura_linea(s, CXXXI, VERUM, albus,
-                "Throw acorns: mouse, or L for the nearest enemy");
+                "Acorn or bow: mouse, or L for the nearest enemy");
             harena_scriptura_linea(s, CXLII, VERUM, albus,
-                "Gamepad: right stick aims, right trigger throws");
+                "Gamepad: right stick, right trigger; LB RB: weapon");
             harena_scriptura_linea(s, CLIII, VERUM, RGB(CCLV, CCXX,
                 CXX), "Skill tree: T, or press the right stick");
             si (cursus->descensus.merces.peculium.res[PECULIUM_FAUCES]
@@ -1823,7 +1835,7 @@ _statum_scribere (
             "Dash: K   Stomp: strike in the air   Numbers: Tab");
         harena_scriptura_linea(s, CLXXII, VERUM, albus,
             cursus->in_hypogeo
-            ? "Throw acorns: mouse or L   Skill tree: T"
+            ? "Shoot: mouse or L   Bow: E   Skill tree: T"
             : "Character: 1 to 7, or F for the next one");
     }
 }
@@ -2102,7 +2114,7 @@ _iussa_actorum (
             perge;
         }
         si (   sscanf(linea, "artes %u %u", &semen, &nodi) == II
-            && semen < ARTES_LUSORES)
+            && semen < ARTES_ARBORES)
         {
             /* puncta tum habita in actis non stant */
             cursus->artes_omnes    = VERUM;
@@ -2201,7 +2213,10 @@ _iactus_voluntas (
                       i32  altitudo;
 
     memset(&v, ZEPHYRUM, magnitudo(v));
-    portata = cursus->iactuum.forma.campi[IACTUS_PORTATA];
+    v.telum  = cursus->artes.tela[lusor];
+    portata  = v.telum == (i32)TELUM_ARCUS
+        ? cursus->iactuum.sagitta.campi[IACTUS_PORTATA]
+        : cursus->iactuum.forma.campi[IACTUS_PORTATA];
     si (cursus->automaton)
     {
         i32 meta = cursus->automaton_iacit ? missilia_hostem_quaerere(
@@ -2214,7 +2229,9 @@ _iactus_voluntas (
                 / portata;
             v.z      = (cursus->pugna.creaturae[meta].z - a->z)
                 / portata;
-            v.iacit  = VERUM;
+            /* arcum plenum solvit */
+            v.iacit  = v.telum != (i32)TELUM_ARCUS || cursus
+                ->descensus.iactus.lusores[lusor].manus.tensio < 1.0f;
         }
         redde harena_acta_iactus(v);
     }
@@ -2389,6 +2406,8 @@ _gradum_agere (
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
         cursus->descensus.iactus.modi[k] = cursus->artes.nodi[k];
+        cursus->descensus.iactus.arci[k]
+            = cursus->artes.nodi[ARTES_ARCUS(k)];
         cursus->pugna.athletae[k].portata
             = cursus->visus.portata[cursus->persona[k]];
     }
@@ -2561,8 +2580,9 @@ _arborem_aperire (
         redde;
     }
     _initium_artium_curare(cursus);
-    harena_arborem_aperire(&cursus->arbor, lusor
+    harena_arborem_teli_aperire(&cursus->arbor, lusor
         ? &cursus->fenestra.secunda : &cursus->fenestra.ligamina,
+        &cursus->artes,
         lusor);
     cursus->praemium.restat  = 0.0f;
     cursus->pausa            = FALSUM;
@@ -2640,6 +2660,10 @@ _personam_eligere (
     {
         _personam_ponere(cursus, ZEPHYRUM, persona);
     }
+    si (harena_arbor_telum_curare(l, &cursus->artes, ZEPHYRUM))
+    {
+        _artes_servare(cursus);
+    }
 }
 
 /* lusor secundus: accessus, abitus, persona, pausa */
@@ -2684,6 +2708,10 @@ _socium_curare (
     {
         _arborem_aperire(cursus, I);
         redde;
+    }
+    si (harena_arbor_telum_curare(l, &cursus->artes, I))
+    {
+        _artes_servare(cursus);
     }
     si (pausam)
     {
@@ -2939,7 +2967,8 @@ _ludere (
     {
         redde _usus();
     }
-    cursus->automaton_iacit = o->automaton && (o->modi || o->artes);
+    cursus->automaton_iacit = o->automaton && (o->modi || o->artes
+        || o->cum_arcu);
     si (cursus->in_hypogeo && cursus->pictura)
     {
         si (!harena_descensus_creare(&cursus->descensus,
