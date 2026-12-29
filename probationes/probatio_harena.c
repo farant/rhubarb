@@ -7,6 +7,7 @@
 #include "harena_acta.h"
 #include "harena_conclave.h"
 #include "harena_mores.h"
+#include "harena_personae.h"
 #include "piscina.h"
 #include "pugna.h"
 #include "pugna_automaton.h"
@@ -177,10 +178,37 @@ _sectio_tabella (
     CREDO_VERUM(t.electa <= hic);
 }
 
+interior vacuum
+_sectio_personae (
+    CredoContextus* c)
+{
+         Constitutio* tabula  = constitutio_creare(c->piscina);
+         HarenaMores  visus   = harena_mores_ordinarii();
+    ConstitutioCausa  causa;
+                 i32  k;
+
+    causa.textus[ZEPHYRUM] = '\0';
+    CREDO_VERUM(harena_mores_instituere(tabula, &visus, &causa));
+    CREDO_NIHIL(harena_persona(HARENAE_PERSONAE));
+    CREDO_AEQUALIS_I32(harena_personam_invenire("nemo"),
+        HARENAE_PERSONAE);
+    per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
+    {
+        constans HarenaPersona* persona = harena_persona(k);
+
+        CREDO_NON_NIHIL(persona);
+        CREDO_AEQUALIS_I32(harena_personam_invenire(persona->titulus),
+            k);
+        CREDO_VERUM(visus.portata[k] > persona->portata - 0.0001f
+            && visus.portata[k] < persona->portata + 0.0001f);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "conclave", _sectio_conclave, NIHIL, NIHIL, NIHIL, NIHIL },
     { "acta", _sectio_acta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tabella", _sectio_tabella, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "personae", _sectio_personae, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

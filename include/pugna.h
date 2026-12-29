@@ -75,6 +75,8 @@ nomen structura {
            i32 ictus;            /* index catenae */
            b32 percussit;        /* ictus iam tulit */
            i32 meta;             /* creatura petita aut PUGNA_NEMO */
+           f32 portata;          /* ad ictus distantiam additur;
+                                  * ludus ponit, 0 solita */
            f32 iter;             /* ad metam hoc ictu iam factum */
            b32 in_solo;
            s32 vita;

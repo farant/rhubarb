@@ -549,7 +549,7 @@ _personam_parare (
                    Persona* persona)
 {
     hic_manens constans character* constans TITULI[CYCLI] = {
-        "idle", "run", "jump_takeoff", "falling", "jump_land",
+        "idle", "run", "jump_takeoff", "fall", "jump_land",
         "air_dash", "attack_1", "attack_2", "attack_3", "stomp_windup",
         "stomp_drop", "stomp_hit", "hurt", "down"
     };
@@ -1355,7 +1355,7 @@ _arcum_locare (
     _locare(index, p->arcus[a->ictus][gradus].statua,
         p->arcus[a->ictus][gradus].matrices, _locatio(x,
         y + ARCUS_ALTITUDO, z, a->ante_x, a->ante_z,
-        m->ictus[a->ictus].distantia / 1.9f, 0.0f));
+        (m->ictus[a->ictus].distantia + a->portata) / 1.9f, 0.0f));
 }
 
 interior vacuum

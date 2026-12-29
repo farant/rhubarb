@@ -18,6 +18,7 @@
 #include "latina.h"
 #include "chorda.h"
 #include "harena_mores.h"
+#include "harena_personae.h"
 #include "piscina.h"
 #include "pugna.h"
 #include "statua.h"
@@ -25,7 +26,6 @@
 #include "statua_locatae.h"
 #include "statua_pictrix.h"
 
-#define HARENAE_PERSONAE  II
 
 nomen structura HarenaPictura HarenaPictura;
 

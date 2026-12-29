@@ -5,7 +5,7 @@
  * ipsum in lib/pugna.c est (sine pictura); hic main, ansa, scriptura.
  *
  * Usus:
- *   bin/harena [-persona fox|rabbit] [-magnitudo LxA] [-res RADIX]
+ *   bin/harena [-persona TITULUS] [-magnitudo LxA] [-res RADIX]
  *              [-numeri VIA] [-acta VIA] [-inscribe VIA] [-semen N]
  *              [-automaton] [-fixus] [-occulta] [-quadra N]
  *              [-capturae A,B,C] [-basis VIA] [-rogationes 0|1|VIA]
@@ -15,7 +15,7 @@
  * Claves: sagittae aut WASD; J aut X ferit; spatium salit (et in aere
  * J: impressio); K aut C fugit; F personam mutat; Tab numeros aperit; P
  * aut Esc pausa; R iterum; Q in pausa exit. Moderamen: baculus, X
- * ferit, A salit, B fugit, Y persona, view numeri, menu pausa.
+ * ferit, A salit, B fugit, Y et umeri persona, view numeri, menu pausa.
  *
  * -hypogeum: non conclave cum undis, sed sola generata sub castello:
  * clavem quaere, portam aperi, scala descende ad solum inferius.
@@ -49,6 +49,7 @@
 #include "harena_hypogeum.h"
 #include "harena_hypogeum_pictura.h"
 #include "harena_mores.h"
+#include "harena_personae.h"
 #include "harena_pictura.h"
 #include "harena_sonus.h"
 #include "hora_hybrida.h"
@@ -74,6 +75,7 @@ externus constans ProvenientiaRelatio provenientia_harena;
 #define NUMERORUM_VIA         "build/harena/numeri.volumen"
 #define COLLECTIO             "assets__harena"
 /* post personas: spora */
+#define PERSONAE_QUADRA       CL
 #define SPORAE_STATUA         HARENAE_PERSONAE
 #define STATUAE               (HARENAE_PERSONAE + I)
 #define BESTIARUM_VIAE        "plastica/figurae"
@@ -149,6 +151,7 @@ nomen structura {
                    b32  tabella_patet;
                    i32  tenta_gradus;  /* clavis tabellae */
                    i32  persona[PUGNA_ATHLETAE];
+                   i32  persona_quadra;  /* titulus adhuc monstratur */
                    i32  semen;
                    b32  semen_datum;
                    i32  finis_gradus;  /* post exitum pugnae */
@@ -167,14 +170,16 @@ interior integer
 _usus (vacuum)
 {
     fprintf(stderr,
-        "usage: harena [-persona fox|rabbit] [-magnitudo WxH]\n"
+        "usage: harena [-persona NAME] [-magnitudo WxH]\n"
         "              [-res DIR] [-numeri FILE] [-acta FILE]\n"
         "              [-inscribe FILE] [-semen N] [-automaton]\n"
         "              [-fixus] [-occulta] [-quadra N]\n"
         "              [-capturae A,B,C] [-basis PATH]\n"
         "              [-rogationes 0|1|FILE] [-volume 0..100]\n"
         "              [-hypogeum]\n"
-        "       harena -rogare WORDS\n");
+        "       harena -rogare WORDS\n"
+        "characters: fox rabbit golem raccoon giraffe mushroom"
+        " aviator\n");
     redde II;
 }
 
@@ -310,10 +315,9 @@ _optiones_legere (
             redde FALSUM;
         }
     }
-    si (   strcmp(o->persona, "fox")    != ZEPHYRUM
-        && strcmp(o->persona, "rabbit") != ZEPHYRUM)
+    si (harena_personam_invenire(o->persona) >= HARENAE_PERSONAE)
     {
-        fprintf(stderr, "harena: -persona fox or rabbit\n");
+        fprintf(stderr, "harena: no character %s\n", o->persona);
         redde FALSUM;
     }
     redde VERUM;
@@ -459,24 +463,23 @@ _statuas_legere (
     constans Optiones* o,
         StatuaFructus* fructus)
 {
-    hic_manens constans character* constans VIAE[STATUAE] = {
-        "statuae/fox-tinkerer.glb", "statuae/rabbit-seamstress.glb",
-        "statuae/sporeling.glb"
-    };
-    BibliothecaRerum bibliotheca;
-           character via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
-                 i32 k;
+    BibliothecaRerum  bibliotheca;
+           character  via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
+                 i32  k;
+  constans character* petita;
 
     (vacuum)bibliotheca_rerum_aperire(&bibliotheca, o->res,
         lectiones_ambitus(BIBLIOTHECA_RERUM_AMBITUS), NIHIL);
     per (k = ZEPHYRUM; k < STATUAE; k++)
     {
+        petita = k == SPORAE_STATUA ? "statuae/sporeling.glb"
+            : harena_persona(k)->via;
         memset(&fructus[k], ZEPHYRUM, magnitudo(fructus[k]));
         si (!bibliotheca_rerum_invenire(&bibliotheca, COLLECTIO,
-            VIAE[k], NIHIL, via, BIBLIOTHECA_RERUM_VIA_MAXIMA))
+            petita, NIHIL, via, BIBLIOTHECA_RERUM_VIA_MAXIMA))
         {
             imprimere("harena: no model %s, drawing a simple figure\n",
-                VIAE[k]);
+                petita);
             perge;
         }
         fructus[k] = statua_glb_legere(filum_legere_totum(via,
@@ -568,6 +571,28 @@ _pugnam_novam (
     _picturam_novam(cursus);
 }
 
+/* portata ex persona pendet, ergo persona in actis est */
+interior vacuum
+_personam_inscribere (
+    Cursus* cursus)
+{
+    character linea[IUSSUM_MAXIMUM];
+
+    sprintf(linea, "persona %s",
+        harena_persona(cursus->persona[ZEPHYRUM])->titulus);
+    _iussum_inscribere(cursus, linea);
+}
+
+interior vacuum
+_personam_ponere (
+    Cursus* cursus,
+       i32  persona)
+{
+    cursus->persona[ZEPHYRUM]  = persona % HARENAE_PERSONAE;
+    cursus->persona_quadra     = PERSONAE_QUADRA;
+    _personam_inscribere(cursus);
+}
+
 /* inscriptio ab initio: numeri mutati, deinde semen quod pugnam
  * incipit */
 interior vacuum
@@ -597,6 +622,7 @@ _inscriptionem_incipere (
             _iussum_inscribere(cursus, linea);
         }
     }
+    _personam_inscribere(cursus);
     sprintf(linea, "semen %u", cursus->semen);
     _iussum_inscribere(cursus, linea);
 }
@@ -751,6 +777,25 @@ _respondere_initium (
 }
 
 interior vacuum
+_respondere_personam (
+                vacuum* datum,
+    constans character* argumentum,
+             character* responsum,
+                   i32  capacitas)
+{
+    i32 k = harena_personam_invenire(argumentum);
+
+    (vacuum)capacitas;
+    si (k >= HARENAE_PERSONAE)
+    {
+        sprintf(responsum, "error: no such character\n");
+        redde;
+    }
+    _personam_ponere((Cursus*)datum, k);
+    sprintf(responsum, "ok\n");
+}
+
+interior vacuum
 _respondere_exitum (
                 vacuum* datum,
     constans character* argumentum,
@@ -769,6 +814,7 @@ hic_manens constans RogatioVerbum VERBA[] = {
     { "pausa", FALSUM, "pausa", _respondere_pausam },
     { "tabella", FALSUM, "tabella", _respondere_tabellam },
     { "iterum", FALSUM, "iterum", _respondere_initium },
+    { "persona", VERUM, "persona golem", _respondere_personam },
     { "exi", FALSUM, "exi", _respondere_exitum }
 };
 
@@ -981,7 +1027,7 @@ _hypogeum_scribere (
     si (   !cursus->tabella_patet && !cursus->pausa && h->obstat
         && cursus->pugna.exitus == PUGNA_PUGNATUR)
     {
-        _scribere(cursus, XL, VERUM, RGB(CCLV, CCXX, CXX),
+        _scribere(cursus, L, VERUM, RGB(CCLV, CCXX, CXX),
             "The gate is locked. Find the key.");
     }
 }
@@ -1022,11 +1068,21 @@ _statum_scribere (
     {
         redde;
     }
+    si (cursus->persona_quadra > ZEPHYRUM)
+    {
+        cursus->persona_quadra--;
+        sprintf(textus, "%s   %u of %u",
+            harena_persona(cursus->persona[ZEPHYRUM])->monstrandus,
+            cursus->persona[ZEPHYRUM] + I, HARENAE_PERSONAE);
+        _scribere(cursus, XXXIV, VERUM, RGB(CCLV, CCXX, CXX), textus);
+    }
     si (cursus->pausa)
     {
         _scribere(cursus, LX, VERUM, albus, "Paused");
         _scribere(cursus, LXXV, VERUM, albus,
             "P goes on   R starts again   Tab numbers   Q quits");
+        _scribere(cursus, LXXXVI, VERUM, albus,
+            "Character: 1 to 7, or F for the next one");
     }
     alioquin si (p->exitus == PUGNA_VICTA)
     {
@@ -1051,6 +1107,8 @@ _statum_scribere (
             "Move: arrows, WASD   Strike: J   Jump: Space");
         _scribere(cursus, CLXI, VERUM, albus,
             "Dash: K   Stomp: strike in the air   Numbers: Tab");
+        _scribere(cursus, CLXXII, VERUM, albus,
+            "Character: 1 to 7, or F for the next one");
     }
 }
 
@@ -1197,7 +1255,15 @@ _iussa_actorum (
     dum ((linea = acta_ludi_iussum(&cursus->acta)) != NIHIL)
     {
         insignatus semen;
+         character titulus[C];
 
+        si (   sscanf(linea, "persona %99s", titulus) == I
+            && harena_personam_invenire(titulus) < HARENAE_PERSONAE)
+        {
+            cursus->persona[ZEPHYRUM] = harena_personam_invenire(
+                titulus);
+            perge;
+        }
         si (sscanf(linea, "semen %u", &semen) == I)
         {
             (vacuum)constitutio_ligata_scribere(cursus->tabula, FALSUM);
@@ -1294,6 +1360,7 @@ _gradum_agere (
     PugnaVoluntas voluntates[PUGNA_ATHLETAE];
               b32 dantur = VERUM;
       HarenaMores visus  = _visus(cursus);
+              i32 k;
 
     memset(voluntates, ZEPHYRUM, magnitudo(voluntates));
     si (cursus->acta_dantur)
@@ -1321,6 +1388,11 @@ _gradum_agere (
         cursus->inscribitur = FALSUM;
     }
     (vacuum)constitutio_ligata_scribere(cursus->tabula, FALSUM);
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+        cursus->pugna.athletae[k].portata
+            = cursus->visus.portata[cursus->persona[k]];
+    }
     cursus->prior = cursus->pugna;
     si (cursus->in_hypogeo)
     {
@@ -1435,6 +1507,41 @@ _tabellam_curare (
     }
 }
 
+/* numerus ipsam eligit, ceterae proximam aut priorem. Acta personam
+ * suam ferunt */
+interior vacuum
+_personam_eligere (
+    Cursus* cursus)
+{
+    Ligamina* l        = &cursus->fenestra.ligamina;
+         i32  persona  = cursus->persona[ZEPHYRUM];
+         b32  mutata   = FALSUM;
+         i32  k;
+
+    si (ligamina_ictum(l, HARENA_ACTIO_PERSONA))
+    {
+        persona  = persona + I;
+        mutata   = VERUM;
+    }
+    si (ligamina_ictum(l, HARENA_ACTIO_PERSONA_PRIOR))
+    {
+        persona  = persona + HARENAE_PERSONAE - I;
+        mutata   = VERUM;
+    }
+    per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
+    {
+        si (ligamina_ictum(l, (i32)HARENA_ACTIO_PERSONA_I + k))
+        {
+            persona  = k;
+            mutata   = VERUM;
+        }
+    }
+    si (mutata && !cursus->acta_dantur)
+    {
+        _personam_ponere(cursus, persona);
+    }
+}
+
 /* FALSUM: exeundum */
 interior b32
 _iussa_curare (
@@ -1470,11 +1577,7 @@ _iussa_curare (
     {
         cursus->pausa = !cursus->pausa;
     }
-    si (ligamina_ictum(&f->ligamina, HARENA_ACTIO_PERSONA))
-    {
-        cursus->persona[ZEPHYRUM] = (cursus->persona[ZEPHYRUM] + I)
-            % HARENAE_PERSONAE;
-    }
+    _personam_eligere(cursus);
     si (   ligamina_ictum(&f->ligamina, HARENA_ACTIO_ITERUM)
         && !cursus->acta_dantur)
     {
@@ -1587,13 +1690,14 @@ _ludere (
     {
         redde _usus();
     }
-    cursus->captura.basis  = o->basis;
-    cursus->automaton      = o->automaton;
-    cursus->semen          = o->semen ? o->semen : I;
-    cursus->semen_datum    = o->semen > ZEPHYRUM || o->fixus;
-    cursus->persona[ZEPHYRUM] = strcmp(o->persona, "rabbit")
-        == ZEPHYRUM ? I : ZEPHYRUM;
-    cursus->persona[I]        = I - cursus->persona[ZEPHYRUM];
+    cursus->captura.basis      = o->basis;
+    cursus->automaton          = o->automaton;
+    cursus->semen              = o->semen ? o->semen : I;
+    cursus->semen_datum        = o->semen > ZEPHYRUM || o->fixus;
+    cursus->persona[ZEPHYRUM]  = harena_personam_invenire(o->persona);
+    cursus->persona[I] = (cursus->persona[ZEPHYRUM] + I)
+        % HARENAE_PERSONAE;
+    cursus->persona_quadra = PERSONAE_QUADRA;
     si (   !filum_directorium_creare_cum_parentibus(DIRECTORIUM)
         || !harena_fenestra_aperire(&cursus->fenestra, cursus->piscina,
             "Harena", o->latitudo, o->altitudo, o->occulta, !o->fixus))
