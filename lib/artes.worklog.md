@@ -40,7 +40,9 @@
   and never touches earned points. If fewer free points no longer pay for the
   skills, `artes_initium_ponere` drops what cannot be paid.
 - The saved line is version 2. A version 1 line is still read: its ten points
-  were all free, so it comes back with none earned; builds and notebook stay.
+  were all free. Bought skills must survive (Fran has such a save), so what
+  they cost beyond the free start is written down as earned: everything bought
+  stays, zero points left, never negative. Builds and notebook stay too.
 - `artes_praemium` is the award for any boss. To add one: a value in
   `ArtesVictus`, its name and one settings line. In the dungeon the rules only
   count (`merces.victi[ARTES_VICTUS_...]++`); the game gives the points. In
@@ -49,3 +51,5 @@
   dungeon; in the walker it changed the season, which is now d-pad up (key k
   as before). The left stick press is taken by surfing. Keyboard: T in the
   dungeon, U everywhere (T moves the hour in the open world).
+- Trolls: one point for each one beaten (`artes.puncta.troll`), so a floor with
+  three gives three.

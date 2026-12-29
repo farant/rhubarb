@@ -1,11 +1,15 @@
 /* ambulator_castra.c - vide ambulator_castra.h */
 
 #include "ambulator_castra.h"
+#include "chorda.h"
 #include "constitutio_mores.h"
+#include "figura.h"
 #include "genitor_tentorium.h"
 #include "statua_structor.h"
 #include "stereometria.h"
+#include "thema.h"
 #include <math.h>
+#include <stdio.h>
 #include <stddef.h>
 #include <string.h>
 
@@ -14,13 +18,17 @@
 #define MOVENTUR        90.0f     /* mercator, focus, cista */
 #define TENTORII_Z      (-1.2f)   /* a medio castrorum, retro */
 #define IMUM            (-1.0f)   /* corpora in clivum descendunt */
+#define EMPTURUS        12.0f     /* nummi in schirmo */
+#define SIGNI_LITTERA   VI
+#define SIGNI_LINEA     XII
 
 /* res circa medium castrorum; frons +z */
 nomen enumeratio {
     RES_MERCATOR = ZEPHYRUM,
     RES_FOCUS,
     RES_CISTA,
-    RERUM
+    RES_MERX,                         /* PECULIUM_MERCES deinceps */
+    RERUM = RES_MERX + PECULIUM_MERCES
 } CastraRes;
 
 nomen structura {
@@ -33,7 +41,10 @@ nomen structura {
 hic_manens constans ResLocus RES[RERUM] = {
     { 0.25f, 1.5f, 0.8f, 1.7f },
     { 2.2f, 1.7f, 0.9f, 0.4f },
-    { -1.9f, 1.0f, 0.8f, 0.8f }
+    { -1.9f, 1.0f, 0.8f, 0.8f },
+    { -1.6f, 2.8f, 0.8f, 0.7f },
+    { 0.0f, 3.2f, 0.8f, 0.7f },
+    { 1.6f, 2.9f, 0.8f, 0.7f }
 };
 
 hic_manens constans ConstitutioMos MORES[] = {
@@ -128,7 +139,8 @@ ambulator_castra_incipere (
     memset(a, ZEPHYRUM, magnitudo(*a));
     castra_indicem_incipere(&a->index, semen);
     a->piscina = piscina;
-    si (!mercator_picturam_struere(&a->mercator, piscina))
+    si (   !mercator_picturam_struere(&a->mercator, piscina)
+        || !merces_picturam_struere(&a->merces, piscina))
     {
         redde FALSUM;
     }
@@ -271,12 +283,91 @@ ambulator_castra_curare (
     redde _colligere(a, x, z);
 }
 
+/* tabernae locus in memoria: iam visae, aut vetustissimae */
+interior AmbulatorTaberna*
+_tabernae_locus (
+    AmbulatorCastra* a,
+                i64  semen,
+                b32* nova)
+{
+    AmbulatorTaberna* t;
+                 i32  k;
+
+    *nova = FALSUM;
+    per (k = ZEPHYRUM; k < AMBULATOR_CASTRA_TABERNAE; k++)
+    {
+        si (a->tabernae[k].semen == semen)
+        {
+            redde &a->tabernae[k];
+        }
+    }
+    *nova  = VERUM;
+    t      = &a->tabernae[a->tabernarum % AMBULATOR_CASTRA_TABERNAE];
+    a->tabernarum++;
+    redde t;
+}
+
+interior vacuum
+_tabernam_aperire (
+           AmbulatorCastra* a,
+           constans Castra* c,
+         constans Peculium* peculium,
+    constans PeculiumMores* mores)
+{
+    AmbulatorTaberna* t;
+                 b32  nova;
+                 i32  k;
+
+    t = _tabernae_locus(a, c->semen, &nova);
+    si (nova)
+    {
+        t->semen = c->semen;
+        peculium_tabernam_struere(peculium, mores, c->semen, I,
+            &t->taberna);
+    }
+    mercatura_aperire(&a->mercatura, &t->taberna);
+    per (k = ZEPHYRUM; k < PECULIUM_MERCES; k++)
+    {
+        _in_mundum(c, RES[RES_MERX + k].x, RES[RES_MERX + k].z,
+            &a->loca[k][ZEPHYRUM], &a->loca[k][I]);
+    }
+}
+
+b32
+ambulator_castra_emere (
+           AmbulatorCastra* a,
+                  Peculium* peculium,
+    constans PeculiumMores* mores,
+                       s32* vita,
+                       s32  plena,
+                       b32* emptum)
+{
+    b32 nova;
+
+    *emptum = FALSUM;
+    si (   !a->valet || a->proxima == ZEPHYRUM
+        || a->mercatura.ad_mercem == MERCATURA_NULLA)
+    {
+        redde FALSUM;
+    }
+    *emptum = mercatura_emere(&a->mercatura, peculium, mores, vita,
+        plena);
+    si (*emptum)
+    {
+        _tabernae_locus(a, a->proxima, &nova)->taberna =
+            a->mercatura.taberna;
+    }
+    redde VERUM;
+}
+
 b32
 ambulator_castra_gradui (
-    AmbulatorCastra* a,
-                f32  x,
-                f32  z,
-                f32  secundae)
+           AmbulatorCastra* a,
+         constans Peculium* peculium,
+    constans PeculiumMores* mores,
+                       f32  x,
+                       f32  z,
+                       f32  secundae)
 {
     constans Castra* c = a->valet ? castra_proxima(&a->index, x, z)
         : NIHIL;
@@ -295,16 +386,57 @@ ambulator_castra_gradui (
     si (a->proxima != c->semen)
     {
         a->proxima = c->semen;
-        mercator_actum_renovare(&a->mercator, ZEPHYRUM, a->mundi);
+        _tabernam_aperire(a, c, peculium, mores);
+        mercator_actum_renovare(&a->mercator,
+            mercatura_venditae(&a->mercatura), a->mundi);
     }
+    (vacuum)mercatura_gradui(&a->mercatura, a->loca, x, z, secundae);
     _in_mundum(c, RES[RES_MERCATOR].x, RES[RES_MERCATOR].z, &m_x, &m_z);
     petitum = (f32)atan2((f64)(x - m_x), (f64)(z - m_z)) - _angulus(c);
     petitum = petitum > PI ? petitum - 2.0f * PI
         : petitum < -PI ? petitum + 2.0f * PI : petitum;
     mercator_actum_gradui(&a->mercator, (f32)sqrt((f64)((x - m_x)
-        * (x - m_x) + (z - m_z) * (z - m_z))), petitum, ZEPHYRUM,
-        a->mundi);
+        * (x - m_x) + (z - m_z) * (z - m_z))), petitum,
+        mercatura_venditae(&a->mercatura), a->mundi);
     redde VERUM;
+}
+
+/* mensa et, si castra proxima sunt, merx eius nondum vendita */
+interior vacuum
+_mensam_locare (
+    constans AmbulatorCastra* a,
+             constans Castra* c,
+                         i32  k,
+               StatuaLocatae* index,
+                         f32  x,
+                         f32  y,
+                         f32  z)
+{
+                      f32  basis  = _angulus(c);
+         constans Taberna* t      = &a->mercatura.taberna;
+              PeculiumRes  res;
+    constans FormaLocanda* forma;
+                      b32  stat = FALSUM;
+
+    forma_locanda_addere(index, &a->merces.mensa, x, y, z, basis);
+    si (c->semen != a->proxima || t->vendita[k])
+    {
+        redde;
+    }
+    res    = t->merx[k];
+    forma  = merces_pictura_forma(&a->merces, res);
+    si (!forma && a->bestiae)
+    {
+        forma  = &a->bestiae[res - PECULIUM_ASSECLA];
+        stat   = a->vivunt && a->vivunt[res - PECULIUM_ASSECLA];
+    }
+    si (forma)
+    {
+        /* quae pendent, humilius quam super tapete */
+        mercem_locare(index, forma, stat, a->mercatura.ad_mercem
+            == (s32)k, k, x, y + (stat ? MERCIUM_MENSA_ALTUM : 0.0f), z,
+            basis, a->mundi);
+    }
 }
 
 vacuum
@@ -342,11 +474,84 @@ ambulator_castra_locare (
                     mercator_focum_locare(&a->mercator, index, x, y, z,
                         _angulus(c), a->mundi);
                     frange;
-                ordinarius:
+                casus RES_CISTA:
                     forma_locanda_addere(index, &a->mercator.cista, x,
                         y - 0.04f, z, _angulus(c) + 0.35f);
                     frange;
+                ordinarius:
+                    _mensam_locare(a, c, j - RES_MERX, index, x, y, z);
+                    frange;
             }
         }
+    }
+}
+
+interior vacuum
+_lineam_pingere (
+               Mandata* md,
+                   s32  x,
+                   s32  y,
+    constans character* textus,
+          ColorMandati  color)
+{
+    Fines f;
+
+    f.x         = x;
+    f.y         = y;
+    f.latitudo  = (s32)strlen(textus) * SIGNI_LITTERA + VIII;
+    f.altitudo  = SIGNI_LINEA + II;
+    mandata_rectangulum(md, f, figura_color_thematis(COLOR_BACKGROUND),
+        VERUM);
+    mandata_textus(md, x + IV, y + III, chorda_ex_literis(textus,
+        md->piscina), ZEPHYRUM, color);
+}
+
+vacuum
+ambulator_castra_pingere (
+    constans AmbulatorCastra* a,
+           constans Peculium* peculium,
+      constans PeculiumMores* mores,
+                     Mandata* md,
+                         s32  x,
+                         s32  y,
+                         s32  latitudo,
+                         s32  altitudo,
+          constans character* bulla)
+{
+      hic_manens constans i32 COLORES[] = {
+        COLOR_TEXT, COLOR_TEXT, COLOR_TEXT, COLOR_TEXT
+    };
+     constans Castra* c = a->valet ? castra_proxima(&a->index,
+         a->persona_x, a->persona_z) : NIHIL;
+     MercaturaTextus t;
+           character linea[MERCATURAE_LITTERAE + XXXII];
+                 i32 lineae;
+                 i32 k;
+
+    si (   !c || a->proxima != c->semen
+        || !_propinqua(c, a->persona_x, a->persona_z, EMPTURUS))
+    {
+        redde;
+    }
+    sprintf(linea, "%d %s", peculium->nummi,
+        peculium_nummi_titulus(peculium->nummi));
+    _lineam_pingere(md, x + latitudo - (s32)strlen(linea)
+        * SIGNI_LITTERA - XVIII, y + XL, linea,
+        figura_color_thematis(COLOR_TEXT));
+    lineae = mercatura_textus(&a->mercatura, peculium, mores, &t);
+    per (k = ZEPHYRUM; k < lineae; k++)
+    {
+        si (k == I)
+        {
+            sprintf(linea, "%s. %s Buy", t.lineae[k], bulla);
+        }
+        alioquin
+        {
+            strcpy(linea, t.lineae[k]);
+        }
+        _lineam_pingere(md, x + (latitudo - (s32)strlen(linea)
+            * SIGNI_LITTERA) / II, y + altitudo - altitudo / IV
+            + (s32)k * (SIGNI_LINEA + II), linea,
+            figura_color_thematis(COLORES[t.colores[k]]));
     }
 }

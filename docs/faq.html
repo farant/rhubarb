@@ -15,11 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<<<<<<< HEAD
-<p class="nota">2358 questions in 611 units · quomodo 1309 · cur 318 · quid 332 · possumne 398 · quando 1</p>
-=======
-<p class="nota">2341 questions in 596 units · quomodo 1290 · cur 320 · quid 331 · possumne 400</p>
->>>>>>> ginger-ale/ignis
+<p class="nota">2361 questions in 614 units · quomodo 1312 · cur 318 · quid 332 · possumne 398 · quando 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -154,13 +150,11 @@
 <li><a href="#constitutio_valor">constitutio_valor</a> <span class="nota">1</span></li>
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
-<li><a href="#corpora">corpora</a> <span class="nota">10</span></li>
+<li><a href="#corpora">corpora</a> <span class="nota">9</span></li>
 <li><a href="#corpora_forma">corpora_forma</a> <span class="nota">4</span></li>
 <li><a href="#corpora_index">corpora_index</a> <span class="nota">4</span></li>
-<li><a href="#corpora_iter">corpora_iter</a> <span class="nota">2</span></li>
 <li><a href="#corpora_solum">corpora_solum</a> <span class="nota">3</span></li>
 <li><a href="#corpora_tactus">corpora_tactus</a> <span class="nota">4</span></li>
-<li><a href="#corpora_vis">corpora_vis</a> <span class="nota">2</span></li>
 <li><a href="#credentialia">credentialia</a> <span class="nota">3</span></li>
 <li><a href="#credo">credo</a> <span class="nota">15</span></li>
 <li><a href="#crustula">crustula</a> <span class="nota">3</span></li>
@@ -231,6 +225,7 @@
 <li><a href="#gabc_visus">gabc_visus</a> <span class="nota">2</span></li>
 <li><a href="#genitor">genitor</a> <span class="nota">11</span></li>
 <li><a href="#genitor_scaena">genitor_scaena</a> <span class="nota">7</span></li>
+<li><a href="#gigantes">gigantes</a> <span class="nota">1</span></li>
 <li><a href="#gigas">gigas</a> <span class="nota">2</span></li>
 <li><a href="#gigas_pictura">gigas_pictura</a> <span class="nota">1</span></li>
 <li><a href="#gigas_sonus">gigas_sonus</a> <span class="nota">1</span></li>
@@ -285,7 +280,6 @@
 <li><a href="#hypogeum_castra">hypogeum_castra</a> <span class="nota">1</span></li>
 <li><a href="#ianua">ianua</a> <span class="nota">3</span></li>
 <li><a href="#icones">icones</a> <span class="nota">4</span></li>
-<li><a href="#ignis">ignis</a> <span class="nota">3</span></li>
 <li><a href="#imago">imago</a> <span class="nota">6</span></li>
 <li><a href="#imago_collatio">imago_collatio</a> <span class="nota">4</span></li>
 <li><a href="#imago_deminutio">imago_deminutio</a> <span class="nota">3</span></li>
@@ -2233,8 +2227,6 @@
 <div class="responsum">Put a ground down with corpora_solum_ponere, then tell the hole each step where to go and how wide to be with corpora_foramen_petere. It moves and grows no faster than the limits in CorporaSoliMores; corpora_foramen tells where it is now. Radius 0 closes it.<br><span class="nota">symbolum <code>corpora_solum_ordinarium</code> <code>corpora_solum_ponere</code> <code>corpora_foramen_petere</code> <code>corpora_foramen</code></span></div></li>
 <li id="corpora-9"><span class="status">quid</span>what happens to bodies that fall into the hole?
 <div class="responsum">They fall freely below the rim. A body under mores.limes_cadendi is listed by corpora_lapsa after that step. Read the list, then remove the body.<br><span class="nota">symbolum <code>corpora_lapsa</code> <code>CorporaMores</code></span></div></li>
-<li id="corpora-10"><span class="status">cur</span>why does my stack of coins or plates sink into itself?
-<div class="responsum">With the ordinary settings every contact may overlap by 5 mm and gives a little under load. Give the world corpora_mores_minuti() when you create it: a stack of 2 cm thick things then sinks at most 1 mm per surface, for about twice the step time. Coins of real size (2 mm) are still too thin: make them larger.<br><span class="nota">symbolum <code>corpora_mores_minuti</code></span></div></li>
 </ol>
 
 <h2 id="corpora_forma">corpora_forma</h2>
@@ -2263,15 +2255,6 @@
 <div class="responsum">Give it a start and a vector to the end of the line. The numbers come back sorted by where the line enters each widened box. That is only a list of candidates: a body whose box is hit first need not be the one whose shape is hit first.<br><span class="nota">symbolum <code>corpora_index_radius</code></span></div></li>
 </ol>
 
-<h2 id="corpora_iter">corpora_iter</h2>
-<p class="nota"><a href="../include/corpora_iter.h"><code>include/corpora_iter.h</code></a> · <a href="../lib/corpora_iter.interrogationes.stml"><code>lib/corpora_iter.interrogationes.stml</code></a></p>
-<ol class="quaestiones">
-<li id="corpora_iter-1"><span class="status">quomodo</span>how do I notice that a fast grenade hit something it would fly through?
-<div class="responsum">After each step call corpora_iter_quaerere with the grenade's last place, its place now, its radius and the length of the step. It answers with the first thing on the way, also when that thing moved.<br><span class="nota">symbolum <code>corpora_iter_quaerere</code> <code>CorporaIter</code></span></div></li>
-<li id="corpora_iter-2"><span class="status">possumne</span>can I ask whether one point sees another?
-<div class="responsum">Yes. corpora_linea_patet is true when no fixed body and no ground lies between them.<br><span class="nota">symbolum <code>corpora_linea_patet</code></span></div></li>
-</ol>
-
 <h2 id="corpora_solum">corpora_solum</h2>
 <p class="nota"><a href="../include/corpora_solum.h"><code>include/corpora_solum.h</code></a> · <a href="../lib/corpora_solum.interrogationes.stml"><code>lib/corpora_solum.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -2294,15 +2277,6 @@
 <div class="responsum">It remembers which face or edges separated this pair in the last step. The next step keeps that choice unless another one is clearly better, so a resting body does not flicker between two directions. Keep one per pair, start with zeros, or pass NIHIL.<br><span class="nota">symbolum <code>CorporaTactusMemoria</code></span></div></li>
 <li id="corpora_tactus-4"><span class="status">quomodo</span>how do I recognise the same contact point in the next step?
 <div class="responsum">Compare vestigium. It is built from the faces, edges and corners that make the point, not from its position, so it stays equal while a body rests or trembles. Swapping A and B gives other numbers: always ask in the same order.<br><span class="nota">symbolum <code>CorporaTactusPunctum</code></span></div></li>
-</ol>
-
-<h2 id="corpora_vis">corpora_vis</h2>
-<p class="nota"><a href="../include/corpora_vis.h"><code>include/corpora_vis.h</code></a> · <a href="../lib/corpora_vis.interrogationes.stml"><code>lib/corpora_vis.interrogationes.stml</code></a></p>
-<ol class="quaestiones">
-<li id="corpora_vis-1"><span class="status">quomodo</span>how do I push everything away from an explosion?
-<div class="responsum">Fill a CorporaVis with corpora_vis_ordinaria and call corpora_vim_effundere between two steps. Bodies are pushed at the point nearest the blast, so they also spin.<br><span class="nota">symbolum <code>corpora_vis_ordinaria</code> <code>corpora_vim_effundere</code></span></div></li>
-<li id="corpora_vis-2"><span class="status">possumne</span>do walls protect from an explosion?
-<div class="responsum">Yes. One line goes from the blast to each thing; a CORPORA_FIXUM body or the ground in between stops it. Crates and doors that move do not.<br><span class="nota">symbolum <code>corpora_linea_patet</code> <code>CORPORA_FIXUM</code></span></div></li>
 </ol>
 
 <h2 id="credentialia">credentialia</h2>
@@ -3305,6 +3279,13 @@
 <div class="responsum">In the parameter panel press A (Enter): the walker writes the current values, spreads and seed to genitores/TITULUS/electa/electum_NNN.stml (an electum element with par children; the season is not stored, the world gives it) and shows the name in a notice. The file name without .stml is the favourite's key; the titulus inside is only for display, so rename the title freely, or rename the file to a better key (lower case letters, digits, _ and - only). The project list shows every favourite; choosing one loads it into the panel. A recipe sheet names one with electum=&quot;KEY&quot; on a res (that exact thing: values and seed) or a sparsio (a population using the favourite's spreads); par children after it override single parameters, and the panel no longer changes that rule. A sheet that names a missing favourite is refused with its line number.<br><span class="nota">symbolum <code>GenitorElectum</code> <code>genitor_electa_servare</code> <code>genitor_electa_legere</code> <code>genitor_electa_enumerare</code> <code>genitor_scaena_plagula_legere</code> <code>genitor_tabella_statum_ponere</code></span></div></li>
 </ol>
 
+<h2 id="gigantes">gigantes</h2>
+<p class="nota"><a href="../include/gigantes.h"><code>include/gigantes.h</code></a> · <a href="../lib/gigantes.interrogationes.stml"><code>lib/gigantes.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="gigantes-1"><span class="status">quomodo</span>how do I put one, two or three trolls in a fight as one boss?
+<div class="responsum">gigantes_ponere with trux_mores_ordinarii and the number lays them asleep side by side; gigantes_fines_ponere says where the walls are. Each step call pugna_gradi, then gigantes_curare. gigantes_victi is true when the last one falls. They take turns: of two one attacks until either gets angry, of three at most two. With number 1 it is exactly the single boss of gigas.h.<br><span class="nota">symbolum <code>gigantes_ponere</code> <code>gigantes_curare</code> <code>gigantes_victi</code> · via <a href="../lib/harena_hypogeum.c"><code>lib/harena_hypogeum.c</code></a></span></div></li>
+</ol>
+
 <h2 id="gigas">gigas</h2>
 <p class="nota"><a href="../include/gigas.h"><code>include/gigas.h</code></a> · <a href="../lib/gigas.interrogationes.stml"><code>lib/gigas.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -3897,17 +3878,6 @@
 <div class="responsum">Yes, sizes larger than the cropped square are simply skipped and reported as flag bits in fructus.omissa; fructus.latera_fontis holds the square's side. If NONE of the requested sizes fits, or the side is under 16, icones_reddere refuses with ICONES_ERROR_MINIMUS and sedes_vitii lists the requested sizes, because an icon set with no parts would be no icon. To enlarge instead, icones_amplificare takes a SQUARE source: integer factors use nearest neighbour so pixel art stays sharp, other factors scale smoothly, and the result is made opaque over white.<br><span class="nota">symbolum <code>icones_reddere</code> <code>IconesStatus</code> · via <a href="../include/icones.h"><code>include/icones.h</code></a></span></div></li>
 <li id="icones-4"><span class="status">cur</span>why are the ic04 and ic05 chunks in the .icns not PNG?
 <div class="responsum">Finder and iconutil misread PNG in the ic04 and ic05 slots and show noise (measured 2026-09-12), so for those two codes onus_icns carries ARGB of the same pixels, while the .iconset file still holds the PNG. The two outputs agree in pixels, not always in bytes. Ten .iconset files come from seven renders, since three sizes appear twice under different logical names with identical bytes.<br><span class="nota">symbolum <code>IconesPars</code> <code>icones_icns_codificare</code> · via <a href="../lib/icones.worklog.md"><code>lib/icones.worklog.md</code></a></span></div></li>
-</ol>
-
-<h2 id="ignis">ignis</h2>
-<p class="nota"><a href="../include/ignis.h"><code>include/ignis.h</code></a> · <a href="../lib/ignis.interrogationes.stml"><code>lib/ignis.interrogationes.stml</code></a></p>
-<ol class="quaestiones">
-<li id="ignis-1"><span class="status">quomodo</span>how do I make a barrel that explodes when it is lit?
-<div class="responsum">Add a body to the corpora world, give it to ignis_ponere, and call ignis_accendere with the fuse in steps when something lights it. ignes_gradi after every corpora_gradi counts the fuses, sets off what is due and takes the body away.<br><span class="nota">symbolum <code>ignis_ponere</code> <code>ignis_accendere</code> <code>ignes_gradi</code></span></div></li>
-<li id="ignis-2"><span class="status">quomodo</span>how does an explosion hurt creatures that are not bodies?
-<div class="responsum">Pass them as capsules (metae). The list of what was reached names each one with its strength from 0 to 1 and a direction; your game takes life and pushes them by its own rules.<br><span class="nota">symbolum <code>CorporaMeta</code> <code>ignes_gradi</code></span></div></li>
-<li id="ignis-3"><span class="status">cur</span>why does a row of barrels not go off all at once?
-<div class="responsum">A blast only shortens the fuse of its neighbours to mora_catenae steps, so the chain takes that long from one to the next. A larger number makes it slower.<br><span class="nota">symbolum <code>IgnisMores</code></span></div></li>
 </ol>
 
 <h2 id="imago">imago</h2>

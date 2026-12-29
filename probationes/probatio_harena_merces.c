@@ -441,7 +441,7 @@ _sectio_victi (
     l.h.solum.profunditas  = IX;
     l.h.gigantes.numerus   = II;
     _gradus(&l, _quies(), V);
-    CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_TROLL], II);
+    CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_TRUX], II);
     CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_GIGAS], I);
 }
 

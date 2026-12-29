@@ -32,6 +32,7 @@
 #define AMBULATOR_PUGNA_H
 
 #include "latina.h"
+#include "ambulator_asseclae.h"
 #include "ambulator_gigas.h"
 #include "mundus_lusor.h"
 #include "nidi.h"
@@ -63,6 +64,7 @@ nomen structura {
                       f32 pars;           /* 0 .. 1 inter eos */
                PugnaSolum solum;
                      Nidi nidi;
+        AmbulatorAsseclae asseclae;
            AmbulatorGigas gigas;      /* aut nullus */
       AmbulatorNidusVivus vivi[AMBULATOR_PUGNAE_NIDI];
                      Sors sors;
@@ -94,6 +96,9 @@ nomen structura {
               constans GigasMores* gigantis;
   constans AmbulatorGigantesMores* gigantes;
                    NidiLocusAptus  gigantis_aptus;
+                             /* NIHIL: comites nulli */
+                constans Peculium* peculium;
+                              f32  celeritas;   /* cursus personae */
 } AmbulatorPugnaeQuadrum;
 
 /* @a non movendum: pugna in solum eius spectat */

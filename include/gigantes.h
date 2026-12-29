@@ -10,11 +10,11 @@
  *   somnus   uno excitato omnes surgunt
  *
  * USUS:
- *   gigantes_ponere(&gg, &pugna, &pugnae, &mores, II, x, z, ax, az);
- *   gigantes_fines_ponere(&gg, ...);
- *   quoque gradu: pugna_gradi(...); gigantes_curare(&gg, &pugna,
+ *   gigantes_ponere(&grex, &pugna, &pugnae, &mores, II, x, z, ax, az);
+ *   gigantes_fines_ponere(&grex, ...);
+ *   quoque gradu: pugna_gradi(...); gigantes_curare(&grex, &pugna,
  *       &pugnae, &mores, PUGNA_DT);
- *   gigantes_victi(&gg): omnes moriuntur aut iacent
+ *   gigantes_victi(&grex): omnes moriuntur aut iacent
  * In conclavi proprio: gigantes_incipere, gigantes_gradi.
  */
 #ifndef GIGANTES_H

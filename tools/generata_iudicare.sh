@@ -114,6 +114,7 @@ done < "$T/commissa"
 
 iudicata=0
 negatae=0
+incerta=0
 malae=$((sine_iudicio + sine_signo))
 while IFS='	' read -r via verdictum causa; do
     if [[ "$causa" == "MEMORIA NEGATA"* ]]; then
@@ -125,6 +126,7 @@ while IFS='	' read -r via verdictum causa; do
     if [ "$verdictum" != "RECENS" ]; then
         echo "  $verdictum $via - $causa"
         malae=$((malae + 1))
+        [ "$verdictum" = "FORTASSE" ] && incerta=$((incerta + 1))
     fi
 done < "$T/verdicta.tsv"
 malae=$((malae + negatae))
@@ -143,6 +145,15 @@ echo "  artificia commissa: $iudicata iudicata, $((malae - negatae - sine_iudici
 if [ "$malae" -eq 0 ]; then
     echo "generata: sana"
     exit 0
+fi
+# FORTASSE = artificium ipsum NON convictum: ingressus eius (saepe locale,
+# sub build/, quod tempus commissi fert - speculum_hospes) post commissum
+# mutatum nondum sanatus est. Regeneratio artificii nihil tunc mutat.
+if [ "$incerta" -gt 0 ]; then
+    echo "  FORTASSE ($incerta) non est vitium probatum: ingressus supra nominatus" \
+        "vetus est, artificium ipsum iudicari nondum potest. Sana ingressum" \
+        "prius (bin/fabrica sanare -siccum enumerat; bin/fabrica sanare VIA)," \
+        "deinde hanc portam repete."
 fi
 echo "generata: FRACTA"
 exit 1
