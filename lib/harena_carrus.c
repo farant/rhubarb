@@ -306,6 +306,8 @@ _iuxta_redire (
     {
         redde;
     }
+    /* impetus communis, ne statim distent */
+    novum.velocitas        = c->corpora[alter].velocitas;
     c->corpora[k]          = novum;
     c->abest[k]            = FALSUM;
     p->athletae[k].tutum   = TUTUM_REDITUS;
@@ -421,7 +423,6 @@ _oculum_movere (
     i32 dux    = ZEPHYRUM;
     f32 imum   = 0.0f;
     f32 summum = 0.0f;
-    i32 tractus;
     f32 pars;
     f32 latum;
     f32 x;
@@ -446,10 +447,8 @@ _oculum_movere (
     y     += ((imum + summum) * 0.5f + 1.0f - y) * pars;
     x     += OCULUS_ANTE * c->oculus_amplitudo;
     /* cum carro fertur, ergo sine mora; post casum festinat */
-    tractus      = c->corpora[dux].tractus;
     c->oculus_x  += _volvitur(c, p, dux) && c->finis == ZEPHYRUM
-        ? harena_carrus_velocitas(&c->campus, c->corpora[dux].x,
-        &tractus) * PUGNA_DT : 0.0f;
+        ? c->corpora[dux].velocitas * PUGNA_DT : 0.0f;
     c->oculus_x  += (x - c->oculus_x) * 0.16f;
     c->oculus_y  += (y - c->oculus_y) * LIBRA_MORA;
     /* carrus numquam extra quadrum */

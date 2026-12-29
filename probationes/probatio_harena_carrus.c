@@ -249,6 +249,59 @@ _sectio_clivus (
     CREDO_VERUM(via[I] > 1.2f * 15.0f);
 }
 
+/* impetus clivi in saltu manet; post descensum paulatim evanescit */
+interior vacuum
+_sectio_impetus (
+    CredoContextus* c)
+{
+    HarenaCarrusCampus campus;
+    HarenaCarrusCorpus corpus;
+                   f32 in_saltu  = 0.0f;
+                   f32 prior;
+                   f32 casus_max = 0.0f;
+                   i32 volans    = ZEPHYRUM;
+                   i32 mutata    = ZEPHYRUM;
+                   i32 n;
+
+    (vacuum)c;
+    memset(&campus, ZEPHYRUM, magnitudo(campus));
+    campus.tractuum           = II;
+    campus.tractus[0].y_initii = 30.0f;
+    campus.tractus[0].x_finis = 30.0f;
+    campus.tractus[1].x_initii = 30.0f;
+    campus.tractus[1].x_finis = 200.0f;
+    campus.celeritas          = 9.0f;
+    CREDO_VERUM(harena_carrus_corpus_ponere(&campus, 2.0f, &corpus));
+    dum (corpus.x < 28.0f)
+    {
+        harena_carrus_corpus_gradi(&campus, &corpus, FALSUM, FALSUM, 1.0f);
+    }
+    prior = corpus.velocitas;
+    CREDO_VERUM(prior > 1.2f * campus.celeritas);
+    per (n = ZEPHYRUM; n < CC; n++)
+    {
+        i32 vexilla = harena_carrus_corpus_gradi(&campus, &corpus,
+            n < XX, FALSUM, 1.0f);
+
+        CREDO_FALSUM(vexilla & HARENA_CARRUS_CECIDIT);
+        si (!corpus.in_ferro)
+        {
+            volans++;
+            in_saltu = corpus.velocitas;
+            mutata   += corpus.velocitas < prior - 0.001f ? I : ZEPHYRUM;
+        }
+        casus_max = prior - corpus.velocitas > casus_max
+            ? prior - corpus.velocitas : casus_max;
+        prior = corpus.velocitas;
+    }
+    CREDO_VERUM(volans > XX);
+    CREDO_AEQUALIS_I32(mutata, ZEPHYRUM);
+    CREDO_VERUM(in_saltu > 1.2f * campus.celeritas);
+    CREDO_VERUM(casus_max < 0.2f);          /* numquam subito */
+    CREDO_VERUM(corpus.in_ferro);
+    CREDO_VERUM(corpus.velocitas < campus.celeritas + 0.01f);
+}
+
 /* in montibus oculus recedit, in fine redit; carrus semper videtur */
 interior vacuum
 _sectio_oculus (
@@ -422,6 +475,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "fracta", _sectio_via_fracta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "altitudo", _sectio_altitudo_saltus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "clivus", _sectio_clivus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "impetus", _sectio_impetus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "oculus", _sectio_oculus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "casus", _sectio_casus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saxum", _sectio_saxum, NIHIL, NIHIL, NIHIL, NIHIL },

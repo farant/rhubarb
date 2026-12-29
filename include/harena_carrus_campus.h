@@ -8,9 +8,10 @@
  * viam in sectiones dividunt: a proxima resurgitur. Sectiones quaedam
  * MONTES habent: ascensus et lapsus longi.
  *
- * CELERITAS ex solo loco pendet (clivo tractus): sursum tardius,
- * deorsum citius. Ergo gradus n locum semper eundem dat, et probatio
- * linea una manet. Saltus motum clivi secum fert.
+ * CELERITAS: ferrum quodque suam petit (harena_carrus_velocitas:
+ * sursum tardius, deorsum citius), carrus paulatim ad eam venit. In
+ * aere celeritas non mutatur: qui e clivo salit impetum secum fert, et
+ * post descensum demum tardatur.
  *
  * LEX UNA: harena_carrus_corpus_gradi et ludum et probationem movet.
  * Probatio severa est: fines ferri breviores, obstacula maiora, nulla
@@ -101,6 +102,7 @@ nomen structura {
     f32 x;
     f32 y;                    /* rotae in ferro */
     f32 vy;
+    f32 velocitas;            /* dextrorsum, per secundam */
     b32 in_ferro;
     b32 saltus_prior;
     b32 levat;                /* bulla adhuc tenta, sursum */
@@ -139,7 +141,8 @@ harena_carrus_libra (
                             i32* tractus,
                             f32* y);
 
-/* celeritas ad @x; @tractus ut in harena_carrus_libra */
+/* celeritas quam ferrum ad @x petit; @tractus ut in
+ * harena_carrus_libra */
 f32
 harena_carrus_velocitas (
     constans HarenaCarrusCampus* campus,
