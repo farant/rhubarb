@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2424 questions in 642 units · quomodo 1349 · cur 334 · quid 338 · possumne 403</p>
+<p class="nota">2426 questions in 644 units · quomodo 1351 · cur 334 · quid 338 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -276,6 +276,7 @@
 <li><a href="#harena_vorago_campus">harena_vorago_campus</a> <span class="nota">2</span></li>
 <li><a href="#harena_vorago_pictura">harena_vorago_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_vorago_scaena">harena_vorago_scaena</a> <span class="nota">1</span></li>
+<li><a href="#harena_vorago_sermones">harena_vorago_sermones</a> <span class="nota">1</span></li>
 <li><a href="#harena_vorago_voces">harena_vorago_voces</a> <span class="nota">2</span></li>
 <li><a href="#harmonia">harmonia</a> <span class="nota">3</span></li>
 <li><a href="#herbarium">herbarium</a> <span class="nota">3</span></li>
@@ -535,6 +536,7 @@
 <li><a href="#sententia_paginarium">sententia_paginarium</a> <span class="nota">3</span></li>
 <li><a href="#sententiae">sententiae</a> <span class="nota">4</span></li>
 <li><a href="#series_terminalis">series_terminalis</a> <span class="nota">3</span></li>
+<li><a href="#sermones">sermones</a> <span class="nota">1</span></li>
 <li><a href="#servitium">servitium</a> <span class="nota">2</span></li>
 <li><a href="#sigillum">sigillum</a> <span class="nota">7</span></li>
 <li><a href="#sigillum_instrumentum">sigillum_instrumentum</a> <span class="nota">3</span></li>
@@ -3788,13 +3790,20 @@
 <div class="responsum">Fill res and numerus of a HarenaVoragoScaena, call harena_scaena_incipere, add walls with harena_scaena_murum_addere, then harena_scaena_componere, and start its hole with fauces_incipere. Each step move the hole and call harena_scaena_agere; it reports what was swallowed. lib/harena_vorago_aula.c is an example with a rule of its own.<br><span class="nota">symbolum <code>harena_scaena_agere</code> · via <a href="../lib/harena_vorago_scaena.c"><code>lib/harena_vorago_scaena.c</code></a></span></div></li>
 </ol>
 
+<h2 id="harena_vorago_sermones">harena_vorago_sermones</h2>
+<p class="nota"><a href="../include/harena_vorago_sermones.h"><code>include/harena_vorago_sermones.h</code></a> · <a href="../lib/harena_vorago_sermones.interrogationes.stml"><code>lib/harena_vorago_sermones.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_vorago_sermones-1"><span class="status">quomodo</span>how do I write a line that only comes when the hole is big, or in the alchemist's lab?
+<div class="responsum">Give the row a condition instead of SEMPER: INGENS, PARVUM, OFFICINA, CONVIVIUM, AULA, MENSA, SOLUS, or several with '|'. RARUM makes it a rare surprise.<br><span class="nota">symbolum <code>harena_vorago_sermones</code> · via <a href="../lib/harena_vorago_sermones.c"><code>lib/harena_vorago_sermones.c</code></a></span></div></li>
+</ol>
+
 <h2 id="harena_vorago_voces">harena_vorago_voces</h2>
 <p class="nota"><a href="../include/harena_vorago_voces.h"><code>include/harena_vorago_voces.h</code></a> · <a href="../lib/harena_vorago_voces.interrogationes.stml"><code>lib/harena_vorago_voces.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
 <li id="harena_vorago_voces-1"><span class="status">quomodo</span>how do the creatures on a hole floor get their speech bubbles?
-<div class="responsum">harena_voces_gradi watches each step what happened (seen, grown, something swallowed, running, falling) and picks a line from the table of the speaker: sporelings speak, slimes think, the golem shouts. harena_descensus_voces_scribere draws them over the heads.<br><span class="nota">symbolum <code>harena_voces_gradi</code> · via <a href="../lib/harena_vorago_voces.c"><code>lib/harena_vorago_voces.c</code></a></span></div></li>
+<div class="responsum">harena_voces_gradi watches each step what happened (seen, grown, something swallowed, running, falling) and picks a line from harena_vorago_sermones.c: sporelings speak, slimes think, the golem and the trolls shout. harena_descensus_voces_scribere draws them over the heads.<br><span class="nota">symbolum <code>harena_voces_gradi</code> · via <a href="../lib/harena_vorago_voces.c"><code>lib/harena_vorago_voces.c</code></a></span></div></li>
 <li id="harena_vorago_voces-2"><span class="status">quomodo</span>how do I add a new line for a creature to say?
-<div class="responsum">Put it into SPORAE, LIMACES or GIGANTIS in the row of its cause (at most SENTENTIAE per row, at most 16 letters per line, '|' starts a new line). What sporelings say about one kind of thing stands in _de_re.<br><span class="nota">via <a href="../lib/harena_vorago_voces.c"><code>lib/harena_vorago_voces.c</code></a></span></div></li>
+<div class="responsum">Add one row to the table: DICTUM for a plain line, DE_RE about a thing just swallowed, DE_AMICO about a creature, COLLOQUIUM for a short exchange. At most 16 letters per line, '|' starts a new line. Keep it gentle: children read it.<br><span class="nota">symbolum <code>harena_vorago_sermones</code> · via <a href="../lib/harena_vorago_sermones.c"><code>lib/harena_vorago_sermones.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harmonia">harmonia</h2>
@@ -7097,6 +7106,13 @@
 <div class="responsum">The lexer has no clock; the caller does the timeout. After a read, series_lector_pendet(lector) says whether it is mid-sequence. If it still is after your delay, call series_lectorem_evacuare(lector, &amp;lexema): it returns the pending bytes as a SERIES_FUGA lexeme (raw bytes, introducer, prefix flag) and goes back to ground state, or FALSUM if there was nothing to flush. For keyboard input also call series_lectorem_initus_ponere(lector, VERUM): the input direction reads ESC plus a byte as alt+key in several cases where the write direction would read a sequence.<br><span class="nota">symbolum <code>series_lector_pendet</code> <code>series_lectorem_evacuare</code> · via <a href="../include/series_terminalis.h"><code>include/series_terminalis.h</code></a></span></div></li>
 <li id="series_terminalis-3"><span class="status">quid</span>what happens to a sequence that gets interrupted or has too many parameters?
 <div class="responsum">An interrupted sequence (ESC, CAN or SUB in the middle, or ESC followed by a high byte) comes out as SERIES_FUGA with its raw bytes rather than being silently dropped, and the interrupting byte is NOT consumed, so the next call handles it. A CSI with more than SERIES_PARAMETRA_MAXIMA (24) parameters is discarded whole, like Ghostty. Bytes 0x80 to 0x9F are never C1 controls; they print as UTF-8 continuation bytes. DEL in ground state is EXSEQUI (the backspace key), not printed.<br><span class="nota">symbolum <code>SERIES_PARAMETRA_MAXIMA</code> <code>series_lexema_proximum</code> · via <a href="../include/series_terminalis.h"><code>include/series_terminalis.h</code></a></span></div></li>
+</ol>
+
+<h2 id="sermones">sermones</h2>
+<p class="nota"><a href="../include/sermones.h"><code>include/sermones.h</code></a> · <a href="../lib/sermones.interrogationes.stml"><code>lib/sermones.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="sermones-1"><span class="status">quomodo</span>how do I let creatures in another room say or think short lines without repeating themselves?
+<div class="responsum">Write a table of Sermo rows with your own numbers for speaker and cause, keep one SermonesMemoria per game, ask sermones_eligere for a row and call sermones_audire when it is really said. A row heard within the last SERMONES_RECENTES is not offered again.<br><span class="nota">symbolum <code>sermones_eligere</code> · via <a href="../lib/sermones.c"><code>lib/sermones.c</code></a></span></div></li>
 </ol>
 
 <h2 id="servitium">servitium</h2>
