@@ -320,8 +320,8 @@ _cuspidem_delineare (
        f32  dimidium,
      Color  color)
 {
-    f32 basis_x  = x - dx * longitudo;
-    f32 basis_y  = y - dy * longitudo;
+    f32 basis_x = x - dx * longitudo;
+    f32 basis_y = y - dy * longitudo;
 
     delineare_triangulum_plenum(cursus->stilus, (i32)(x + 0.5f),
         (i32)(y + 0.5f), (i32)(basis_x - dy * dimidium + 0.5f),
@@ -373,8 +373,8 @@ _sagittam_pingere (
     dx         = sagitta.directio_x / scala_x;
     dy         = sagitta.directio_y / scala_y;
     longitudo  = (f32)sqrt((f64)(dx * dx + dy * dy));
-    dx        /= longitudo;
-    dy        /= longitudo;
+    dx         /= longitudo;
+    dy         /= longitudo;
     sagitta.x  = (sagitta.x - (f32)x) / scala_x;
     sagitta.y  = (sagitta.y - (f32)y) / scala_y;
     _cuspidem_delineare(cursus, sagitta.x, sagitta.y, dx, dy,

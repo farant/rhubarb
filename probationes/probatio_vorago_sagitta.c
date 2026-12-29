@@ -60,8 +60,8 @@ _oculus (
 interior vacuum
 _sectio_partium (vacuum)
 {
-          StatuaOculus oculus  = _oculus(15.0f);
-    StereometriaVector medium  = stereometria_vector(0.0f, 0.0f, 0.0f);
+          StatuaOculus oculus = _oculus(15.0f);
+    StereometriaVector medium = stereometria_vector(0.0f, 0.0f, 0.0f);
          VoragoSagitta s;
                    f32 x;
                    f32 y;
@@ -127,8 +127,8 @@ _sectio_circuli (vacuum)
             a.z + 30.0f * (f32)sin((f64)angulus));
                        f32 x;
                        f32 y;
-                       f32 ax;
-                       f32 ay;
+                       f32 basis_x;
+                       f32 basis_y;
                        f32 profunditas;
 
         si (!vorago_sagittam_ponere(&oculus, LATITUDO, ALTITUDO, &AREA,
@@ -153,10 +153,10 @@ _sectio_circuli (vacuum)
         }
         /* ante oculum: sagitta recta ad locum pictum rei spectat */
         (vacuum)statua_oculus_proicere(&oculus, LATITUDO, ALTITUDO, a,
-            &ax, &ay, &profunditas);
+            &basis_x, &basis_y, &profunditas);
         {
-            f32 vx  = x - ax;
-            f32 vy  = y - ay;
+            f32 vx  = x - basis_x;
+            f32 vy  = y - basis_y;
             f32 l   = (f32)sqrt((f64)(vx * vx + vy * vy));
 
             visae++;
@@ -176,9 +176,9 @@ _sectio_circuli (vacuum)
 interior vacuum
 _sectio_pravorum (vacuum)
 {
-          StatuaOculus oculus  = _oculus(12.0f);
-    StereometriaVector medium  = stereometria_vector(0.0f, 0.0f, 0.0f);
-    StereometriaVector ad      = stereometria_vector(9.0f, 0.0f, 0.0f);
+          StatuaOculus oculus   = _oculus(12.0f);
+    StereometriaVector medium   = stereometria_vector(0.0f, 0.0f, 0.0f);
+    StereometriaVector ad       = stereometria_vector(9.0f, 0.0f, 0.0f);
     VoragoSagittaeArea inversa  = AREA;
          VoragoSagitta s;
 
@@ -281,9 +281,9 @@ _sectio_ludi (
 interior vacuum
 _sectio_quando (vacuum)
 {
-    StatuaOculus oculus;
+     StatuaOculus oculus;
     VoragoSagitta s;
-             i32 k;
+              i32 k;
 
     imprimere("--- quando ---\n");
     vorago_ludus_incipere(&ludus);
@@ -294,8 +294,8 @@ _sectio_quando (vacuum)
     {
         ludus.cibi[k].devoratus = VERUM;
     }
-    ludus.reliquae  = V;
-    ludus.fauces.z  = -90.0f;
+    ludus.reliquae = V;
+    ludus.fauces.z = -90.0f;
     CREDO_VERUM (vorago_sagittam_quaerere(&ludus, &oculus, LATITUDO,
         ALTITUDO, &AREA, &s));
     CREDO_MINOR_I32 (s.res, V);

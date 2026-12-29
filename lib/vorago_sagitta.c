@@ -80,9 +80,9 @@ vorago_sagittam_ponere (
     pondus  = -p.z;
     scala   = 0.5f * (f32)altitudo
         / (f32)tan((f64)(oculus->campus * PI / 360.0f));
-    dx = p.x * scala + ((f32)latitudo * 0.5f - x) * pondus;
-    dy = -p.y * scala + ((f32)altitudo * 0.5f - y) * pondus;
-    longitudo = (f32)sqrt((f64)(dx * dx + dy * dy));
+    dx         = p.x * scala + ((f32)latitudo * 0.5f - x) * pondus;
+    dy         = -p.y * scala + ((f32)altitudo * 0.5f - y) * pondus;
+    longitudo  = (f32)sqrt((f64)(dx * dx + dy * dy));
     si (!(longitudo > LONGITUDO_MIN))
     {
         redde FALSUM;
@@ -90,16 +90,16 @@ vorago_sagittam_ponere (
     dx /= longitudo;
     dy /= longitudo;
 
-    x  = _cogere(x, area->sinister, area->dexter);
-    y  = _cogere(y, area->summus, area->imus);
-    t  = _ad_marginem(x, dx, area->sinister, area->dexter, 1.0e20f);
-    t  = _ad_marginem(y, dy, area->summus, area->imus, t);
+    x = _cogere(x, area->sinister, area->dexter);
+    y = _cogere(y, area->summus, area->imus);
+    t = _ad_marginem(x, dx, area->sinister, area->dexter, 1.0e20f);
+    t = _ad_marginem(y, dy, area->summus, area->imus, t);
     sagitta->x           = _cogere(x + dx * t, area->sinister,
         area->dexter);
     sagitta->y           = _cogere(y + dy * t, area->summus,
         area->imus);
-    sagitta->directio_x  = dx;
-    sagitta->directio_y  = dy;
+    sagitta->directio_x = dx;
+    sagitta->directio_y = dy;
     redde VERUM;
 }
 
@@ -140,9 +140,9 @@ vorago_sagittam_quaerere (
             perge;
         }
         locus = corpora_situs(ludus->mundus, ludus->corpora[k]).positio;
-        sphaera.x       = locus.x;
-        sphaera.y       = locus.y;
-        sphaera.z       = locus.z;
+        sphaera.x = locus.x;
+        sphaera.y = locus.y;
+        sphaera.z = locus.z;
         sphaera.radius  = PARS_VISA
             * vorago_rei_latitudo(ludus->campus, k);
         si (!statua_sphaera_extra_visum(oculus, latitudo, altitudo,

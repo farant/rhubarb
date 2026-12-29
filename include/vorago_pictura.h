@@ -45,7 +45,7 @@ vorago_pictura_creare (
                   Piscina* piscina,
     constans VoragoCampus* campus);
 
-/* oculus quo vorago_pictura_pingere cum eisdem @prior et @pars pingit */
+/* oculus quo vorago_pictura_pingere cum eisdem argumentis pingit */
 StatuaOculus
 vorago_pictura_oculus (
     constans VoragoLudus* ludus,
