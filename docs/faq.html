@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2377 questions in 619 units · quomodo 1320 · cur 323 · quid 333 · possumne 400 · quando 1</p>
+<p class="nota">2369 questions in 617 units · quomodo 1316 · cur 320 · quid 332 · possumne 400 · quando 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -151,7 +151,6 @@
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
 <li><a href="#corpora">corpora</a> <span class="nota">10</span></li>
-<li><a href="#corpora_clivus">corpora_clivus</a> <span class="nota">5</span></li>
 <li><a href="#corpora_forma">corpora_forma</a> <span class="nota">4</span></li>
 <li><a href="#corpora_index">corpora_index</a> <span class="nota">4</span></li>
 <li><a href="#corpora_iter">corpora_iter</a> <span class="nota">2</span></li>
@@ -245,7 +244,6 @@
 <li><a href="#harena_carrus_campus">harena_carrus_campus</a> <span class="nota">1</span></li>
 <li><a href="#harena_carrus_pictura">harena_carrus_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_descensus">harena_descensus</a> <span class="nota">2</span></li>
-<li><a href="#harena_dolia">harena_dolia</a> <span class="nota">3</span></li>
 <li><a href="#harena_fenestra">harena_fenestra</a> <span class="nota">1</span></li>
 <li><a href="#harena_hypogeum">harena_hypogeum</a> <span class="nota">5</span></li>
 <li><a href="#harena_hypogeum_pictura">harena_hypogeum_pictura</a> <span class="nota">2</span></li>
@@ -2236,21 +2234,6 @@
 <div class="responsum">With the ordinary settings every contact may overlap by 5 mm and gives a little under load. Give the world corpora_mores_minuti() when you create it: a stack of 2 cm thick things then sinks at most 1 mm per surface, for about twice the step time. Coins of real size (2 mm) are still too thin: make them larger.<br><span class="nota">symbolum <code>corpora_mores_minuti</code></span></div></li>
 </ol>
 
-<h2 id="corpora_clivus">corpora_clivus</h2>
-<p class="nota"><a href="../include/corpora_clivus.h"><code>include/corpora_clivus.h</code></a> · <a href="../lib/corpora_clivus.interrogationes.stml"><code>lib/corpora_clivus.interrogationes.stml</code></a></p>
-<ol class="quaestiones">
-<li id="corpora_clivus-1"><span class="status">quomodo</span>how do I give a physics world hills instead of a flat floor?
-<div class="responsum">Heights on a regular grid: from your own function (CorporaClivusFons, corpora_clivus_creare) or from an array (corpora_clivus_tabulae). Then corpora_clivum_ponere(world, CorporaCliviMores). A world has either a flat floor or uneven ground, not both. To see it: bin/corpora_specimen -scaena clivus -series build/hill.<br><span class="nota">symbolum <code>corpora_clivus_creare</code> <code>corpora_clivus_tabulae</code> <code>corpora_clivum_ponere</code> · via <a href="../tools/corpora_specimen.c"><code>tools/corpora_specimen.c</code></a></span></div></li>
-<li id="corpora_clivus-2"><span class="status">cur</span>why does the same hillside give different results on another machine?
-<div class="responsum">The height function uses sin, cos, exp or pow, whose last bits differ between maths libraries. The module itself uses only + - * / and sqrt. Round the heights once to whole numbers and share those (CorporaClivusTabula.numeri with scala).<br><span class="nota">symbolum <code>CorporaClivusTabula</code> <code>CorporaClivusFons</code></span></div></li>
-<li id="corpora_clivus-3"><span class="status">cur</span>why can the hole of corpora_foramen_petere not open on uneven ground?
-<div class="responsum">Its round rim is computed for a flat floor. The call returns FALSUM and corpora_foramen_causa says CORPORA_FORAMEN_IN_CLIVO.<br><span class="nota">symbolum <code>corpora_foramen_causa</code></span></div></li>
-<li id="corpora_clivus-4"><span class="status">quomodo</span>how do I make rock slippery and grass grippy, and know what a body landed on?
-<div class="responsum">A kind number per grid cell (genera, or the genus function) picks a material from CorporaCliviMores.materiae. corpora_superficies (world, place) names the kind at a hit.<br><span class="nota">symbolum <code>corpora_clivus_genus</code> <code>corpora_superficies</code></span></div></li>
-<li id="corpora_clivus-5"><span class="status">quomodo</span>how do I save and restore a world that stands on hills?
-<div class="responsum">The ground is not in the saved state. Give the new world the same ground first, then corpora_restituere: it goes on bit for bit.<br><span class="nota">symbolum <code>corpora_restituere</code> <code>corpora_clivum_ponere</code></span></div></li>
-</ol>
-
 <h2 id="corpora_forma">corpora_forma</h2>
 <p class="nota"><a href="../include/corpora_forma.h"><code>include/corpora_forma.h</code></a> · <a href="../lib/corpora_forma.interrogationes.stml"><code>lib/corpora_forma.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -3484,17 +3467,6 @@
 <div class="responsum">Create one HarenaDescensus, set exitus_licet, and begin with harena_descensus_semen(world seed, x, z), so that every place has its own dungeon. Call harena_descensus_gradi once per step with the players' wishes. LOCUS_NOVUS means a new floor to draw, FORAS means the players have left; harena_hypogeum_viaticum then tells their hearts.<br><span class="nota">symbolum <code>harena_descensus_creare</code> <code>harena_descensus_semen</code> <code>harena_descensus_incipere</code> <code>harena_descensus_gradi</code> · via <a href="../probationes/probatio_harena_descensus.c"><code>probationes/probatio_harena_descensus.c</code></a></span></div></li>
 <li id="harena_descensus-2"><span class="status">quomodo</span>how does a player leave the dungeon again?
 <div class="responsum">On floor 1 only, by pushing against the stairs they came down for 45 steps. Standing beside them does nothing, because every run begins there. ad_exitum says when a hint is due.<br><span class="nota">symbolum <code>harena_descensus_gradi</code> · via <a href="../probationes/probatio_harena_descensus.c"><code>probationes/probatio_harena_descensus.c</code></a></span></div></li>
-</ol>
-
-<h2 id="harena_dolia">harena_dolia</h2>
-<p class="nota"><a href="../include/harena_dolia.h"><code>include/harena_dolia.h</code></a> · <a href="../lib/harena_dolia.interrogationes.stml"><code>lib/harena_dolia.interrogationes.stml</code></a></p>
-<ol class="quaestiones">
-<li id="harena_dolia-1"><span class="status">quomodo</span>how do the barrels of a dungeon floor get their physics?
-<div class="responsum">Make the bodies once with harena_dolia_creare and hand them over with harena_hypogeum_dolia_dare after harena_hypogeum_incipere. Every later floor reuses them; nothing is allocated after that. harena_descensus does both for you.<br><span class="nota">symbolum <code>harena_dolia_creare</code> <code>harena_hypogeum_dolia_dare</code></span></div></li>
-<li id="harena_dolia-2"><span class="status">cur</span>why can a barrel on my dungeon floor not be lit?
-<div class="responsum">The floor has no bodies: harena_hypogeum_dolia_dare was not called after harena_hypogeum_incipere, or it returned FALSUM. Barrels then only stand in the way.<br><span class="nota">symbolum <code>harena_hypogeum_dolia_dare</code></span></div></li>
-<li id="harena_dolia-3"><span class="status">quid</span>does a barrel pushed by a blast still block the way?
-<div class="responsum">Yes, where it now lies: its box and the free cells around it follow. It can still be lit and blown up.<br><span class="nota">symbolum <code>HarenaDolium</code> <code>harena_dolia_gradi</code></span></div></li>
 </ol>
 
 <h2 id="harena_fenestra">harena_fenestra</h2>

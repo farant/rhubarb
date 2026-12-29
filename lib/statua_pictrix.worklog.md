@@ -996,3 +996,44 @@ automated test draws it; the CPU picture path ignores all of it.
   and in the shadow pass. Radius 0: nothing is cut.
 - The circle is vertical and endless, so mark only the ground and what
   grows on it.
+
+## 2026-12-29 - speed without changing a picture
+
+Walker, mini, 1920x1080 hidden, 300 frames, mean per frame before ->
+after (all steps here plus the Metal timer change in
+`pictrix.worklog.md`): near trees 9.3 -> 5.6 ms, night 7.0 -> 4.0,
+castle 9.7 -> 6.3. 32 reference pictures identical after each step.
+
+- Shrinking the window to 240x136 still cost 7.3 ms of 9.6: the frame
+  was held back by geometry, not pixels. Models come with three own
+  vertices per triangle, about 2.4 M shadow and 2.6 M scene triangles a
+  frame.
+- `_coniungere`: vertices with equal bytes are written once at upload.
+  Triangles, their order and all numbers stay, so the picture stays.
+  The index buffer holds a second list "by position only", which the
+  shadow map uses (it needs no uv). About -20 % frame time.
+- Shadow draws of materials without cut-out use the `plani` pipeline:
+  same vertex shader, and into a depth-only target it runs without a
+  pixel shader. Anything that DISCARDS in `umbrosus.umbrator` must be
+  excluded here too: the well (`puteus`) is, while one is open.
+- `_umbra_inutilis`: a caster whose bounding sphere, swept away from
+  the sun to the bottom of the shadow map, stays outside one side of
+  the eye's view is left out. Halves the shadow triangles. If
+  `vertices.umbrator` ever moves vertices further in the wind, the
+  bound here must follow.
+- Tried, no gain, dropped: sky after the scene at depth 0 (both
+  machines), drawing near batches first (both machines), keeping one
+  Metal encoder open across passes with the same target.
+- What is left is mostly triangle count: trees and boulders. Cheaper
+  distant models would help but would change pictures.
+
+## 2026-12-29 - guard for discarding shadow materials
+
+`_pictionem_componere` draws shadow casters without a pixel shader
+unless it knows that `umbrosus.umbrator` may discard them. A discard
+added to the shader alone would give wrong shadows without any error.
+Section "custos umbrae" of `probatio_statua_pictrix` reads the
+generated shader text and fails when the number of discards or one of
+the two known conditions changes. The fix is then: exclude the new case
+in `_pictionem_componere`, add a picture check to `_sectio_umbrae`,
+update the expected text.
