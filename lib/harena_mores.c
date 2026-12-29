@@ -69,7 +69,11 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "harena.admonitio", CONSTITUTIO_VERITAS,
       offsetof(HarenaMores, admonitio),
       NIHIL, NIHIL, NIHIL,
-      "Creatures turn red before they attack" }
+      "Creatures turn red before they attack" },
+    { "harena.saltus.per", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMores, saltus_per),
+      "0", "9", "1",
+      "Dungeon: one platforming floor in this many (0: none)" }
 };
 
 HarenaMores
@@ -88,6 +92,7 @@ harena_mores_ordinarii (vacuum)
     m.vestigium         = VERUM;
     m.candor            = VERUM;
     m.admonitio         = VERUM;
+    m.saltus_per        = III;
     per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
     {
         m.portata[k] = harena_persona(k)->portata;

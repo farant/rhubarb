@@ -54,30 +54,31 @@ _sectio_acta (
             Pugna altera;
        PugnaMores m = pugna_mores_ordinarii();
     PugnaVoluntas v[PUGNA_ATHLETAE];
-              i32 linea = ZEPHYRUM;
+    PugnaVoluntas w[PUGNA_ATHLETAE];
+    PugnaVoluntas ultima;
               i32 k;
               i32 iteratae = ZEPHYRUM;
 
     CREDO_GRADUS("cursus scriptus et lectus eundem finem habet");
     memset(v, ZEPHYRUM, magnitudo(v));
+    memset(&ultima, ZEPHYRUM, magnitudo(ultima));
     CREDO_VERUM(harena_acta_creare(&acta, c->piscina));
-    CREDO_VERUM(harena_acta_creare(&lecta, c->piscina));
     harena_conclave_incipere(&prima, &m, I, XVII);
     per (k = ZEPHYRUM; k < GRADUS; k++)
     {
         v[ZEPHYRUM] = harena_acta_voluntas(pugna_automaton_voluntas(
             &prima, ZEPHYRUM));
-        si (!harena_acta_addere(&acta, &v[ZEPHYRUM]))
+        si (!harena_acta_addere(&acta, v))
         {
             CREDO_VERUM(FALSUM);
             redde;
         }
         pugna_gradi(&prima, &m, v, PUGNA_DT);
     }
-    CREDO_VERUM(acta_ludi_legere(&lecta, acta_ludi_scribere(&acta,
-        c->piscina), &linea));
+    CREDO_VERUM(harena_acta_legere(&lecta, harena_acta_scribere(&acta,
+        c->piscina), c->piscina));
     harena_conclave_incipere(&altera, &m, I, XVII);
-    dum (harena_acta_proxima(&lecta, &v[ZEPHYRUM]))
+    dum (harena_acta_proxima(&lecta, v))
     {
         pugna_gradi(&altera, &m, v, PUGNA_DT);
         iteratae++;
@@ -85,6 +86,20 @@ _sectio_acta (
     CREDO_AEQUALIS_I32(iteratae, GRADUS);
     CREDO_AEQUALIS_I32(pugna_signatura(&altera),
         pugna_signatura(&prima));
+
+    CREDO_GRADUS("acta unius axes duos, duorum quattuor habent");
+    CREDO_AEQUALIS_I32(lecta.forma.axium, II);
+    v[I].x       = -1.0f;
+    v[I].saltus  = VERUM;
+    CREDO_VERUM(harena_acta_addere(&acta, v));
+    CREDO_VERUM(harena_acta_legere(&lecta, harena_acta_scribere(&acta,
+        c->piscina), c->piscina));
+    CREDO_AEQUALIS_I32(lecta.forma.axium, IV);
+    dum (harena_acta_proxima(&lecta, w))
+    {
+        ultima = w[I];
+    }
+    CREDO_VERUM(ultima.x < -0.99f && ultima.saltus && !ultima.ictus);
 }
 
 /* tabella ad nomen movetur */
@@ -176,6 +191,7 @@ _sectio_tabella (
     CREDO_VERUM(t.electa > hic + I);
     constitutio_tabella_saltare(&t, -I);
     CREDO_VERUM(t.electa <= hic);
+    constitutio_destruere(tabula);
 }
 
 interior vacuum
@@ -202,6 +218,7 @@ _sectio_personae (
         CREDO_VERUM(visus.portata[k] > persona->portata - 0.0001f
             && visus.portata[k] < persona->portata + 0.0001f);
     }
+    constitutio_destruere(tabula);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

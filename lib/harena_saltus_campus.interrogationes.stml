@@ -1,0 +1,10 @@
+<interrogationes unitas="harena_saltus_campus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I generate a platformer level that can always be finished?
+    <responsum symbolum="harena_saltus_campum_probare" via="lib/harena_saltus_campus.c">Make a level with harena_saltus_campum_generare, then
+      ask harena_saltus_campum_probare, which plays the real game step by
+      step until it finds a way to the stairs. If it finds none, generate
+      again with the next varietas.</responsum>
+  </interrogatio>
+</interrogationes>

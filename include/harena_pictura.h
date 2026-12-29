@@ -29,6 +29,16 @@
 
 nomen structura HarenaPictura HarenaPictura;
 
+/* formae particularum */
+nomen enumeratio {
+    HARENA_FRUSTUM_LIMACIS = ZEPHYRUM,
+    HARENA_FRUSTUM_SCINTILLAE,
+    HARENA_FRUSTUM_STELLAE,
+    HARENA_FRUSTUM_SPORAE,
+    HARENA_FRUSTUM_LAPIDIS,
+    HARENA_FRUSTUM_PULVERIS            /* vapor, non forma */
+} HarenaFrustum;
+
 /* @personae: fructus legendi (statua NIHIL: forma prima), HARENAE_
  * PERSONAE numero, vivant dum pictura. @bestiae: textus
  * figurarum plasticarum, PUGNA_GENERA numero. NIHIL si
@@ -39,6 +49,77 @@ harena_pictura_creare (
     constans StatuaFructus* personae,
            constans chorda* bestiae,
     constans StatuaFructus* spora);
+
+/* locus alius pro conclavi: res eius quoque quadro in indicem
+ * addit. @mundi: secundae */
+nomen vacuum (*HarenaLocator) (
+           vacuum* datum,
+    StatuaLocatae* index,
+              f32  mundi);
+
+/* @locator NIHIL: conclave (initio) */
+vacuum
+harena_picturam_locum_ponere (
+    HarenaPictura* pictura,
+    HarenaLocator  locator,
+           vacuum* datum);
+
+/* oculus a latere, plano z = 0 obversus: x dextrorsum, y sursum */
+nomen structura {
+    f32 x;               /* medium picturae */
+    f32 y;
+    f32 distantia;
+    f32 inclinatio;      /* gradus sub horizonte */
+    f32 campus;          /* angulus verticalis */
+} HarenaOculusLateralis;
+
+/* pro oculo obliquo, donec NIHIL ponitur. Copiatur: ante quadrum
+ * quodque iterum ponatur */
+vacuum
+harena_picturam_a_latere (
+                     HarenaPictura* pictura,
+    constans HarenaOculusLateralis* oculus);
+
+/* oculus ad (x, z) parte @pars 0 .. I trahitur, ultra athletas; 0
+ * (initio): solos athletas spectat */
+vacuum
+harena_picturae_focum_ponere (
+    HarenaPictura* pictura,
+              f32  x,
+              f32  z,
+              f32  pars);
+
+/* ornatus quem vocans ipse addit, ut ex eventibus pugnae */
+vacuum
+harena_picturam_spargere (
+    HarenaPictura* pictura,
+    HarenaFrustum  genus,
+              f32  x,
+              f32  y,
+              f32  z,
+              i32  numerus,
+              f32  celeritas,
+              f32  mensura,
+              f32  vita);
+
+/* oculus tremit; vis 0.05 levis, 0.25 magna */
+vacuum
+harena_picturam_quatere (
+    HarenaPictura* pictura,
+              f32  vis);
+
+/* statua eadem, materiis tinctis: @pars 0 color suus, I color datus.
+ * Vertices communes sunt. @lucet: lucem neglegit. NIHIL si memoria
+ * deest */
+constans Statua*
+harena_statuam_tingere (
+            Piscina* piscina,
+    constans Statua* statua,
+                f32  rubrum,
+                f32  viride,
+                f32  caeruleum,
+                f32  pars,
+                b32  lucet);
 
 /* ornatus et oculus ad initium pugnae */
 vacuum

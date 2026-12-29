@@ -1,0 +1,22 @@
+<interrogationes unitas="explosio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make something explode in a fight?
+    <responsum symbolum="explosio_tangere" via="lib/explosio.c">Call
+      explosio_tangere with a place, a radius and a strength. It changes
+      nothing and lists the players and creatures reached, each with its
+      strength and direction. Leave out those behind a wall, then call
+      explosio_ferre for each to hurt it by the usual fight
+      rules.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change the barrels in the dungeon?
+    <responsum symbolum="HypogeumMores" via="lib/hypogeum_constitutio.c">The
+      settings hypogeum.dolium.mora, radius, damnum and damnum_athletae
+      hold the fuse in steps, the reach in quarter units, and the damage
+      to creatures and to players. With damnum_athletae 0 barrels never
+      hurt players.</responsum>
+  </interrogatio>
+
+</interrogationes>

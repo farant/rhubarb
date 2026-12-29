@@ -89,7 +89,10 @@ harena_fenestra_aperire (
         optiones.pictrix.latitudo = latitudo;
         optiones.pictrix.altitudo = altitudo;
     }
+    harena_sedes_initiare(&f->sedes);
     si (   !ligamina_initiare(&f->ligamina, LIGAMINA, LIGAMINUM,
+            HARENA_ACTIONES)
+        || !ligamina_initiare(&f->secunda, LIGAMINA, LIGAMINUM,
             HARENA_ACTIONES)
         || !proscaenium_fenestram_aperire(&f->pro, piscina,
             &configuratio)
@@ -111,6 +114,64 @@ harena_fenestra_aperire (
     redde VERUM;
 }
 
+interior vacuum
+_seiungere (
+     Ligamina* l,
+          i32  sedes)
+{
+    ModeramenNotitia n;
+
+    memset(&n, ZEPHYRUM, magnitudo(n));
+    n.sedes = sedes;
+    n.genus = MODERAMEN_NOTITIA_SEIUNCTA;
+    ligamina_notitiam_accipere(l, &n);
+}
+
+/* notitiam lusori suo dare */
+interior vacuum
+_notitiam_accipere (
+               HarenaFenestra* f,
+    constans ModeramenNotitia* notitia)
+{
+    commutatio (harena_sedes_accipere(&f->sedes, notitia,
+        f->socius_licet))
+    {
+        casus HARENA_NOTITIA_SECUNDI:
+            ligamina_notitiam_accipere(&f->secunda, notitia);
+            frange;
+        casus HARENA_NOTITIA_ACCEDIT:
+            _seiungere(&f->ligamina, notitia->sedes);
+            ligamina_notitiam_accipere(&f->secunda, notitia);
+            /* bulla qua accessit ludum non sistit */
+            (vacuum)ligamina_ictum(&f->secunda, HARENA_ACTIO_PAUSA);
+            f->accessit  = VERUM;
+            f->abest     = FALSUM;
+            frange;
+        casus HARENA_NOTITIA_ABEST:
+            ligamina_notitiam_accipere(&f->secunda, notitia);
+            f->abest = VERUM;
+            frange;
+        casus HARENA_NOTITIA_PRIMI:
+        ordinarius:
+            ligamina_notitiam_accipere(&f->ligamina, notitia);
+            frange;
+    }
+}
+
+vacuum
+harena_fenestra_socium_dimittere (
+    HarenaFenestra* f)
+{
+    si (f->sedes.secunda != HARENA_SEDES_NULLA)
+    {
+        _seiungere(&f->secunda, (i32)f->sedes.secunda);
+    }
+    harena_sedes_dimittere(&f->sedes);
+    ligamina_liberare(&f->secunda);
+    f->accessit  = FALSUM;
+    f->abest     = FALSUM;
+}
+
 b32
 harena_fenestra_curare (
     HarenaFenestra* f)
@@ -129,16 +190,19 @@ harena_fenestra_curare (
         si (e.genus == EVENTUS_DEFOCUS)
         {
             f->focus_amissus = VERUM;
+            ligamina_liberare(&f->secunda);
         }
         si (f->initus)
         {
             (vacuum)ligamina_eventum_accipere(&f->ligamina, &e);
+            f->sedes.claviatura = f->sedes.claviatura
+                || e.genus == EVENTUS_CLAVIS_DEPRESSUS;
         }
     }
     proscaenium_moderamen_colligere(&f->pro);
     dum (proscaenium_notitiam_haurire(&f->pro, &notitia))
     {
-        ligamina_notitiam_accipere(&f->ligamina, &notitia);
+        _notitiam_accipere(f, &notitia);
     }
     redde manet && !fenestra_debet_claudere(f->pro.fenestra);
 }
@@ -146,12 +210,15 @@ harena_fenestra_curare (
 vacuum
 harena_fenestra_directio (
     constans HarenaFenestra* f,
+                        i32  lusor,
                         f32* dextrorsum,
                         f32* sursum)
 {
-    *dextrorsum = ligamina_axis(&f->ligamina,
+    constans Ligamina* l = lusor ? &f->secunda : &f->ligamina;
+
+    *dextrorsum = ligamina_axis(l,
         HARENA_ACTIO_SINISTRORSUM, HARENA_ACTIO_DEXTRORSUM,
-        ligamina_baculus(&f->ligamina).dextrorsum);
-    *sursum = ligamina_axis(&f->ligamina, HARENA_ACTIO_DEORSUM,
-        HARENA_ACTIO_SURSUM, ligamina_baculus(&f->ligamina).sursum);
+        ligamina_baculus(l).dextrorsum);
+    *sursum = ligamina_axis(l, HARENA_ACTIO_DEORSUM,
+        HARENA_ACTIO_SURSUM, ligamina_baculus(l).sursum);
 }

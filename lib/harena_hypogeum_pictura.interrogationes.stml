@@ -1,0 +1,9 @@
+<interrogationes unitas="harena_hypogeum_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the dungeon keep walls from hiding the player?
+    <responsum symbolum="harena_hypogeum_picturam_gradui" via="lib/harena_hypogeum_pictura.c">The two walls between the camera and the
+      player's room sink into the floor, a little each step, until only a
+      low edge is left. All other walls stay at full height.</responsum>
+  </interrogatio>
+</interrogationes>

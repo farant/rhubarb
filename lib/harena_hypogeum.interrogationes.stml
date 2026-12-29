@@ -1,0 +1,43 @@
+<interrogationes unitas="harena_hypogeum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I walk and fight through a generated dungeon floor?
+    <responsum symbolum="harena_hypogeum_incipere" via="lib/harena_hypogeum.c">Start with harena_hypogeum_incipere, then call
+      harena_hypogeum_gradi once per step instead of pugna_gradi. It puts
+      the walls into the fight, wakes the creatures of a room when a player
+      enters, and moves to the next floor when the stairs are reached.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>what changes on deeper dungeon floors?
+    <responsum symbolum="harena_hypogeum_mores_profundi" via="lib/harena_hypogeum.c">Every even floor adds one slime and every odd
+      floor from the third one sporeling to each room that already has that
+      kind, up to the limits of hypogeum.h.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a second player join a dungeon floor?
+    <responsum symbolum="harena_hypogeum_socium_ponere" via="lib/harena_hypogeum.c">Call harena_hypogeum_socium_ponere with VERUM; the
+      second player appears beside the first. FALSUM takes them away. Two
+      players stay within HARENA_HYPOGEUM_DISTANTIA of each other, and one
+      who is down gets up when the other stands beside them for two
+      seconds.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does another kind of level take over from a dungeon floor?
+    <responsum symbolum="harena_hypogeum_viaticum" via="lib/harena_hypogeum.c">Set
+      alia_per; at the stairs of every such floor exspectat becomes VERUM
+      instead of a new floor. Take the players, hearts and charms with
+      harena_hypogeum_viaticum, play the other level, then come back with
+      harena_hypogeum_ex_viatico.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I start the dungeon in a certain kind of room to look at it?
+    <responsum symbolum="harena_hypogeum_in_cubiculo" via="tools/harena.c">bin/harena
+      -hypogeum -cubiculum shrine (or pillars, narrow, ledges, bridges,
+      hall, treasure, jumps, boss, gate, key, hoist, stairs) takes the
+      next seed that has such a room. -solum 3 starts on floor 3.</responsum>
+  </interrogatio>
+</interrogationes>

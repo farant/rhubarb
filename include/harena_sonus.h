@@ -10,17 +10,19 @@
 
 #include "latina.h"
 #include "bibliotheca_rerum.h"
+#include "gigas.h"
 #include "piscina.h"
 #include "pugna.h"
 #include "sonus_ambiens.h"
 #include "sonus_brevis.h"
 
-#define HARENA_SONI  XXIII             /* index: genus eventus, plus
+#define HARENA_SONI  XXIV              /* index: genus eventus, plus
                                       * ictus tertius */
 
 nomen structura {
         SonusAmbiens ambiens;
          SonusBrevis breves[HARENA_SONI];
+         SonusBrevis gigantis[GIGAS_EVENTUS_CADIT + I];
     BibliothecaRerum bibliotheca;
 } HarenaSonus;
 
@@ -38,6 +40,12 @@ vacuum
 harena_sonum_gradui (
        HarenaSonus* s,
     constans Pugna* pugna);
+
+/* idem ex eventibus gigantis, ubi is adest */
+vacuum
+harena_sonum_gigantis (
+       HarenaSonus* s,
+    constans Gigas* gigas);
 
 /* quoque quadro */
 vacuum
