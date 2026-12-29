@@ -1,4 +1,4 @@
-/* probatio_pugna_ictus.c - artes ictuum: longius, latius, plures, falces,
+/* probatio_pugna_ictus.c - artes ictuum: longius, latius, plures, falx,
  * turbo, elementa, tremor; modis nullis pugna eadem manet */
 
 #include "latina.h"
