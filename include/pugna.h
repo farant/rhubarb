@@ -95,6 +95,15 @@ nomen structura {
                                   * ante, in_solo ante gradum scribit;
                                   * pugna eum nec movet nec tollit */
            f32 solum;            /* altitudo soli sub pedibus */
+                                 /* AUCTUS: vocans ponit; omnia 0
+                                  * motum solitum relinquunt */
+           i32 fugae_additae;    /* fugae ultra solitam, summa */
+           i32 fugae_paratae;    /* ex eis nunc plenae */
+           f32 fugae_refectio;   /* secundae donec una redeat */
+           i32 saltus_additi;    /* in aere, summa */
+           i32 saltus_usi;       /* ex quo solum reliquit */
+           f32 saltus_auctus;    /* pars altitudinis: 1 duplicat */
+           f32 cursus_auctus;    /* pars celeritatis: 1 duplicat */
 } PugnaAthleta;
 
 nomen enumeratio {

@@ -82,7 +82,8 @@ nomen enumeratio {
     HYPOGEUM_SACELLUM,
     HYPOGEUM_THESAURUS,
     HYPOGEUM_SALTUS,
-    HYPOGEUM_ARENA
+    HYPOGEUM_ARENA,
+    HYPOGEUM_CASTRA                   /* mercator: hypogeum_castra.h */
 } HypogeumMunus;
 
 nomen enumeratio {

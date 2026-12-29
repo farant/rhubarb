@@ -577,6 +577,81 @@ _ictum_incipere (
 }
 
 /* bullae memoratae quae in hoc actu licent. Redde: actus novus */
+/* fuga solita aut, dum ea reficitur, una ex additis */
+interior b32
+_fugam_sumere (
+    constans PugnaMores* m,
+           PugnaAthleta* a)
+{
+    si (a->fugae_mora <= 0.0f)
+    {
+        redde VERUM;
+    }
+    si (a->fugae_paratae == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    a->fugae_paratae--;
+    si (a->fugae_refectio <= 0.0f)
+    {
+        a->fugae_refectio = m->fugae_refectio;
+    }
+    redde VERUM;
+}
+
+/* additae singulae redeunt */
+interior vacuum
+_fugas_reficere (
+    constans PugnaMores* m,
+           PugnaAthleta* a,
+                    f32  dt)
+{
+    si (a->fugae_paratae >= a->fugae_additae)
+    {
+        a->fugae_paratae   = a->fugae_additae;
+        a->fugae_refectio  = 0.0f;
+        redde;
+    }
+    a->fugae_refectio -= dt;
+    si (a->fugae_refectio <= 0.0f)
+    {
+        a->fugae_paratae++;
+        a->fugae_refectio = a->fugae_paratae < a->fugae_additae
+            ? m->fugae_refectio : 0.0f;
+    }
+}
+
+/* celeritas currentis: @gradus 1 celeritati, 2 accelerationi, ut iter
+ * sistendi idem maneat */
+interior f32
+_cursus_auctus (
+    constans PugnaAthleta* a,
+                      i32  gradus)
+{
+    f32 k = 1.0f + a->cursus_auctus;
+
+    si (a->cursus_auctus <= 0.0f)
+    {
+        redde 1.0f;
+    }
+    redde gradus > I ? k * k : k;
+}
+
+/* fuga currente semper celerior est */
+interior f32
+_fugae_celeritas (
+      constans PugnaMores* m,
+    constans PugnaAthleta* a)
+{
+    f32 cursus = m->celeritas * _cursus_auctus(a, I) * 1.25f;
+
+    si (a->cursus_auctus <= 0.0f)
+    {
+        redde m->fuga_celeritas;
+    }
+    redde _maximum(m->fuga_celeritas, cursus);
+}
+
 interior b32
 _petita_facere (
                      Pugna* p,
@@ -593,7 +668,7 @@ _petita_facere (
              f32  z = v->z;
              f32  l;
 
-    si (fuga && a->petit_fugam > 0.0f && a->fugae_mora <= 0.0f)
+    si (fuga && a->petit_fugam > 0.0f && _fugam_sumere(m, a))
     {
         si (_normare(&x, &z, &l) && l > VOLUNTAS_MINIMA)
         {
@@ -606,11 +681,18 @@ _petita_facere (
         _athleta_nuntiat(p, PUGNA_EVENTUS_FUGIT, index, 0.0f);
         redde VERUM;
     }
-    si (saltus && a->petit_saltum > 0.0f && a->in_solo)
+    si (   saltus && a->petit_saltum > 0.0f
+        && (a->in_solo || a->saltus_usi < a->saltus_additi))
     {
         _actum_ponere(a, PUGNA_LIBER);
+        a->saltus_usi    = a->in_solo ? ZEPHYRUM : a->saltus_usi + I;
         a->petit_saltum  = 0.0f;
         a->vy            = m->saltus_vis;
+        si (a->saltus_auctus > 0.0f)
+        {
+            /* altitudo quadratum celeritatis sequitur */
+            a->vy *= (f32)sqrt((f64)(1.0f + a->saltus_auctus));
+        }
         a->in_solo       = FALSUM;
         _athleta_nuntiat(p, PUGNA_EVENTUS_SALIT, index, 0.0f);
         redde VERUM;
@@ -837,6 +919,7 @@ _athletam_gradi (
     }
     a->tutum          = _maximum(a->tutum - dt, 0.0f);
     a->fugae_mora     = _maximum(a->fugae_mora - dt, 0.0f);
+    _fugas_reficere(m, a, dt);
     a->seriei_tempus  = _maximum(a->seriei_tempus - dt, 0.0f);
     si (a->seriei_tempus <= 0.0f)
     {
@@ -900,8 +983,10 @@ _athletam_gradi (
             {
                 _actum_ponere(a, PUGNA_LIBER);
                 a->fugae_mora  = m->fuga_mora;
-                a->vx          = a->ante_x * m->celeritas * l;
-                a->vz          = a->ante_z * m->celeritas * l;
+                a->vx          = a->ante_x * m->celeritas
+                    * _cursus_auctus(a, I) * l;
+                a->vz          = a->ante_z * m->celeritas
+                    * _cursus_auctus(a, I) * l;
                 (vacuum)_petita_facere(p, m, index, v, FALSUM, VERUM,
                     VERUM, ZEPHYRUM);
             }
@@ -947,9 +1032,10 @@ _athletam_gradi (
     {
         casus PUGNA_LIBER:
         {
-            f32 summa = a->in_solo ? m->celeritas : m->aer_celeritas;
+            f32 summa = (a->in_solo ? m->celeritas : m->aer_celeritas)
+                * _cursus_auctus(a, I);
             f32 acer  = (a->in_solo ? m->acceleratio
-                : m->aer_acceleratio) * dt;
+                : m->aer_acceleratio) * _cursus_auctus(a, II) * dt;
             f32 mutat_x = x * l * summa - a->vx;
             f32 mutat_z = z * l * summa - a->vz;
             f32 mutatio;
@@ -980,8 +1066,8 @@ _athletam_gradi (
             a->vz  = 0.0f;
             frange;
         casus PUGNA_FUGIT:
-            a->vx   = a->ante_x * m->fuga_celeritas;
-            a->vz   = a->ante_z * m->fuga_celeritas;
+            a->vx   = a->ante_x * _fugae_celeritas(m, a);
+            a->vz   = a->ante_z * _fugae_celeritas(m, a);
             gravis  = FALSUM;
             frange;
         casus PUGNA_PENDET:
@@ -1037,6 +1123,10 @@ _athletam_gradi (
     si (a->actus != PUGNA_FUGIT)
     {
         a->in_solo = solum;
+    }
+    si (a->in_solo)
+    {
+        a->saltus_usi = ZEPHYRUM;
     }
 }
 

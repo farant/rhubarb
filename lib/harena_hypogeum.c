@@ -2,6 +2,7 @@
 
 #include "harena_hypogeum.h"
 #include "explosio.h"
+#include "hypogeum_castra.h"
 #include "pugna_automaton.h"
 #include <math.h>
 #include <string.h>
@@ -28,6 +29,10 @@
 #define DUCTUS_LATUS   0.8f /* tam prope axem ostii transit */
 #define CAPSAE_PROPE   LXIV            /* circa corpus unum */
 #define MURI_SUMMUM    6.0f
+/* corpora sistunt altius quam pinguntur: caligae et pinnae supra murum
+ * pictum tollerent, unde lusor extra solum caderet */
+#define MURI_VERI      80.0f
+#define EXCELSUM       5.5f            /* hinc murus, non suggestus */
 #define SOLI_IMUM      (-2.0f)
 #define ASCENDI_POTEST 2.5f            /* altior: non solum */
 #define NUSQUAM        (-6.0f)         /* solum in hiatu */
@@ -300,7 +305,32 @@ _murum_addere (
                f32  profunditas)
 {
     redde _capsam_addere(h, x, z, latitudo, profunditas, 0.0f,
-        MURI_SUMMUM);
+        MURI_VERI);
+}
+
+/* res mercatoris corpora sistunt; merces ipsae non */
+interior vacuum
+_castra_addere (
+    HarenaHypogeum* h)
+{
+    s32 cubiculum = hypogeum_castra_cubiculum(&h->solum);
+    f32 x;
+    f32 z;
+    i32 k;
+
+    si (cubiculum == HYPOGEUM_ABEST)
+    {
+        redde;
+    }
+    harena_hypogeum_medium(h, cubiculum, &x, &z);
+    per (k = ZEPHYRUM; k < HYPOGEUM_CASTRA_RES; k++)
+    {
+        HypogeumCastraLocus l = hypogeum_castra_locus(
+            (HypogeumCastraRes)k);
+
+        (vacuum)_capsam_addere(h, x + l.x, z + l.z, l.latus, l.latus,
+            0.0f, MURI_SUMMUM);
+    }
 }
 
 /* altitudo soli quod ascendi potest; NUSQUAM: hiatus */
@@ -592,7 +622,8 @@ _partes_ponere (
             i32 capsa = _capsam_addere(h, x + (f32)p->x * quarta,
                 z + (f32)p->z * quarta, (f32)p->latitudo * quarta,
                 (f32)p->profunditas * quarta, (f32)p->imum * quarta,
-                (f32)p->summum * quarta);
+                (f32)p->summum * quarta >= EXCELSUM ? MURI_VERI
+                : (f32)p->summum * quarta);
 
             si (   p->genus == HYPOGEUM_PARS_DOLIUM
                 && h->doliorum < HARENA_HYPOGEUM_DOLIA)
@@ -630,7 +661,9 @@ _capsas_ponere (
     per (k = I; k < p->capsarum; k++)
     {
         /* muri extremi conclavis; solum per cubicula ponitur */
-        h->capsae[h->capsarum++] = p->capsae[k];
+        h->capsae[h->capsarum] = p->capsae[k];
+        h->capsae[h->capsarum].maximum[COLLISIO_Y] = MURI_VERI;
+        h->capsarum++;
     }
     per (k = ZEPHYRUM; k < (i32)h->solum.cubiculorum; k++)
     {
@@ -697,6 +730,7 @@ _capsas_ponere (
     harena_hypogeum_medium(h, h->solum.trochlea, &x, &z);
     (vacuum)_murum_addere(h, x, z, TROCHLEAE_LATUS,
         TROCHLEAE_LATUS);
+    _castra_addere(h);
     _cellas_computare(h);
 }
 
@@ -808,17 +842,23 @@ _solum_novum (
 {
     i32 alia_per    = h->alia_per;
     s32 alia_prima  = h->alia_prima;
+    s32 castra      = h->castra;
 
     memset(h, ZEPHYRUM, magnitudo(*h));
     h->semen        = semen;
     h->alia_per     = alia_per;
     h->alia_prima   = alia_prima;
+    h->castra       = castra;
     h->vita_addita  = viaticum->vita_addita;
     h->amuleta      = viaticum->amuleta;
-    redde hypogeum_struere((s64)semen, ZEPHYRUM, ZEPHYRUM,
-            viaticum->profunditas, &h->solum, NIHIL)
-        && _solum_incipere(h, pugna, mores, incolarum,
-            viaticum->athletarum);
+    si (!hypogeum_struere((s64)semen, ZEPHYRUM, ZEPHYRUM,
+        viaticum->profunditas, &h->solum, NIHIL))
+    {
+        redde FALSUM;
+    }
+    (vacuum)hypogeum_castra_ponere(&h->solum, castra);
+    redde _solum_incipere(h, pugna, mores, incolarum,
+        viaticum->athletarum);
 }
 
 b32
@@ -837,7 +877,23 @@ harena_hypogeum_incipere (
     v.athletarum   = athletarum;
     h->alia_per    = ZEPHYRUM;
     h->alia_prima  = ZEPHYRUM;
+    h->castra      = ZEPHYRUM;
     redde _solum_novum(h, pugna, mores, incolarum, semen, &v);
+}
+
+b32
+harena_hypogeum_castra_sinere (
+            HarenaHypogeum* h,
+                     Pugna* pugna,
+       constans PugnaMores* mores,
+    constans HypogeumMores* incolarum,
+                       s32  centesimae)
+{
+    HarenaViaticum v;
+
+    harena_hypogeum_viaticum(h, pugna, &v);
+    h->castra = centesimae;
+    redde harena_hypogeum_ex_viatico(h, pugna, mores, incolarum, &v);
 }
 
 b32

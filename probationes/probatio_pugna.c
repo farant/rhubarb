@@ -122,6 +122,132 @@ _sectio_motus (
     CREDO_VERUM(z > 4.0f && z < 4.8f);
 }
 
+/* aucta: quot fugae gradibus @numerum bulla iterum iterumque pressa */
+interior i32
+_fugae_pressae (
+         Pugna* p,
+    PugnaMores* m,
+           i32  numerus)
+{
+    i32 visae = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        visae += _gradus(p, m, _voluntas(0.0f, k % XL < XX ? 1.0f
+            : -1.0f, FALSUM, FALSUM, k % II == ZEPHYRUM), I,
+            PUGNA_EVENTUS_FUGIT);
+    }
+    redde visae;
+}
+
+/* altitudo summa saltus; @numerus: bulla quotiens premitur, quoties
+ * casus incipit */
+interior f32
+_altitudo_saltus (
+         Pugna* p,
+    PugnaMores* m,
+           i32  pressurae)
+{
+    PugnaAthleta* a      = &p->athletae[ZEPHYRUM];
+             f32  summa  = 0.0f;
+             b32  premit = VERUM;
+             i32  k;
+
+    per (k = ZEPHYRUM; k < CCC; k++)
+    {
+        (vacuum)_gradus(p, m, _voluntas(0.0f, 0.0f, FALSUM, premit,
+            FALSUM), I, PUGNA_EVENTUS_SALIT);
+        premit = FALSUM;
+        summa  = a->y > summa ? a->y : summa;
+        si (a->in_solo)
+        {
+            frange;
+        }
+        si (a->vy < 0.0f && pressurae > I)
+        {
+            pressurae--;
+            premit = VERUM;
+            (vacuum)_gradus(p, m, _voluntas(0.0f, 0.0f, FALSUM, FALSUM,
+                FALSUM), I, PUGNA_EVENTUS_SALIT);
+        }
+    }
+    redde summa;
+}
+
+interior vacuum
+_sectio_auctus (
+    CredoContextus* c)
+{
+           Pugna  p;
+      PugnaMores  m;
+    PugnaAthleta* a = &p.athletae[ZEPHYRUM];
+             f32  solita;
+             f32  alta;
+             i32  sine;
+             i32  k;
+
+    (vacuum)c;
+    CREDO_GRADUS("fugae additae sine mora continuantur");
+    _conclave(&p, &m);
+    sine = _fugae_pressae(&p, &m, XLV);
+    _conclave(&p, &m);
+    a->fugae_additae = II;
+    a->fugae_paratae = II;
+    CREDO_AEQUALIS_I32(sine, II);
+    CREDO_AEQUALIS_I32(_fugae_pressae(&p, &m, XLV), III);
+    CREDO_AEQUALIS_I32(a->fugae_paratae, ZEPHYRUM);
+
+    CREDO_GRADUS("additae singulae redeunt, non ultra summam");
+    (vacuum)_gradus(&p, &m, _voluntas(0.0f, 0.0f, FALSUM, FALSUM,
+        FALSUM), XC, PUGNA_EVENTUS_FUGIT);
+    CREDO_AEQUALIS_I32(a->fugae_paratae, I);
+    (vacuum)_gradus(&p, &m, _voluntas(0.0f, 0.0f, FALSUM, FALSUM,
+        FALSUM), CCC, PUGNA_EVENTUS_FUGIT);
+    CREDO_AEQUALIS_I32(a->fugae_paratae, II);
+
+    CREDO_GRADUS("caligae altitudinem duplicant");
+    _conclave(&p, &m);
+    solita            = _altitudo_saltus(&p, &m, I);
+    a->saltus_auctus  = 1.0f;
+    alta              = _altitudo_saltus(&p, &m, I);
+    CREDO_VERUM(alta > solita * 1.9f && alta < solita * 2.1f);
+
+    CREDO_GRADUS("sine pinna saltus in aere nullus, cum pinna unus");
+    _conclave(&p, &m);
+    CREDO_VERUM(_altitudo_saltus(&p, &m, III) < solita * 1.05f);
+    a->saltus_additi = I;
+    alta = _altitudo_saltus(&p, &m, III);
+    CREDO_VERUM(alta > solita * 1.7f && alta < solita * 2.05f);
+    CREDO_AEQUALIS_I32(a->saltus_usi, ZEPHYRUM);
+
+    CREDO_GRADUS("cursus: quisque auctus celeritatem solitam addit");
+    per (k = I; k <= V; k++)
+    {
+        _conclave(&p, &m);
+        a->z              = -5.0f;
+        a->cursus_auctus  = (f32)k;
+        (vacuum)_gradus(&p, &m, _voluntas(0.0f, 1.0f, FALSUM, FALSUM,
+            FALSUM), VI, PUGNA_EVENTUS_SALIT);
+        CREDO_VERUM(a->vz > m.celeritas * (f32)(k + I) - 0.1f
+            && a->vz < m.celeritas * (f32)(k + I) + 0.1f);
+        (vacuum)_gradus(&p, &m, _voluntas(0.0f, 0.0f, FALSUM, FALSUM,
+            FALSUM), VI, PUGNA_EVENTUS_SALIT);
+        CREDO_VERUM(a->vz == 0.0f);
+    }
+
+    CREDO_GRADUS("quinquies auctus murum non transit, nec fuga");
+    _conclave(&p, &m);
+    a->cursus_auctus  = 5.0f;
+    a->fugae_additae  = V;
+    (vacuum)_gradus(&p, &m, _voluntas(1.0f, 1.0f, FALSUM, FALSUM,
+        FALSUM), CC, PUGNA_EVENTUS_SALIT);
+    CREDO_VERUM(a->z > 5.6f && a->z < 5.66f);
+    CREDO_VERUM(a->x > 7.6f && a->x < 7.66f);
+    (vacuum)_fugae_pressae(&p, &m, CC);
+    CREDO_VERUM(a->z > -5.67f && a->z < 5.67f);
+}
+
 interior vacuum
 _sectio_ictus (
     CredoContextus* c)
@@ -491,6 +617,7 @@ _sectio_constitutio (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "motus", _sectio_motus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "auctus", _sectio_auctus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ictus", _sectio_ictus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "limax", _sectio_limax, NIHIL, NIHIL, NIHIL, NIHIL },
     { "spora", _sectio_spora, NIHIL, NIHIL, NIHIL, NIHIL },

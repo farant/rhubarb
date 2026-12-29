@@ -18,9 +18,18 @@
 #define HARENA_SONI  XXIV              /* index: genus eventus, plus
                                       * ictus tertius */
 
+/* quae pugna ipsa non nuntiat */
+nomen enumeratio {
+    HARENA_SONUS_NUMMUS = ZEPHYRUM,
+    HARENA_SONUS_EMPTIO,
+    HARENA_SONUS_NEGAT,              /* emi non potuit */
+    HARENA_SONI_RERUM
+} HarenaSonusRei;
+
 nomen structura {
         SonusAmbiens ambiens;
          SonusBrevis breves[HARENA_SONI];
+         SonusBrevis rerum[HARENA_SONI_RERUM];
     BibliothecaRerum bibliotheca;
 } HarenaSonus;
 
@@ -38,6 +47,11 @@ vacuum
 harena_sonum_gradui (
        HarenaSonus* s,
     constans Pugna* pugna);
+
+vacuum
+harena_sonum_rei (
+       HarenaSonus* s,
+    HarenaSonusRei  res);
 
 /* quoque quadro */
 vacuum
