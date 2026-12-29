@@ -85,3 +85,9 @@ array for groups of four must pad every array that is read with it.
 Compared outside the suite, old against new: 240,000 random contacts, 24
 random worlds (bodies added, removed, moved; hole; full pair table;
 workers), all equal, also with the plain C branch.
+
+The pinned digest first differed between Windows and the Mac: the test's
+`_situs_craticulae` drew three random numbers inside one argument list,
+and compilers evaluate those in different orders (`_vector_inter` already
+warned of it). Drawn one by one now; the old code on Windows and the new
+NEON code on the Mac both give 0x9A10E180.

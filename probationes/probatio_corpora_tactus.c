@@ -24,8 +24,8 @@
 #define SOLIDORUM            XXIV
 #define MARGO                0.05f
 #define BITORUM_DIGESTUM     0xC72C268Au
-/* casus fortuiti omnes, ordine utroque: ex via antiqua sine quaternis */
-#define FORTUITORUM_DIGESTUM 0x6127BCC8u
+/* casus fortuiti omnes, ordine utroque: ex via antiqua */
+#define FORTUITORUM_DIGESTUM 0x9A10E180u
 /* praelatio: quingentesima mensurae minoris, et rotundatio */
 #define PRAELATIO            0.0021
 #define EPSILON_F            1.0e-4f
@@ -102,10 +102,10 @@ _situs_craticulae (
 {
     CorporaSitus situs;
 
-    situs.positio = stereometria_vector(
-        (f32)sors_inter(s, -(s32)VI, VI) * 0.25f,
-        (f32)sors_inter(s, -(s32)VI, VI) * 0.25f,
-        (f32)sors_inter(s, -(s32)VI, VI) * 0.25f);
+    /* singillatim: vide _vector_inter */
+    situs.positio.x  = (f32)sors_inter(s, -(s32)VI, VI) * 0.25f;
+    situs.positio.y  = (f32)sors_inter(s, -(s32)VI, VI) * 0.25f;
+    situs.positio.z  = (f32)sors_inter(s, -(s32)VI, VI) * 0.25f;
     situs.versio.x  = (f32)sors_inter(s, -I, I);
     situs.versio.y  = (f32)sors_inter(s, -I, I);
     situs.versio.z  = (f32)sors_inter(s, -I, I);
@@ -865,8 +865,8 @@ _sectio_fortuita (
         /* ordine verso */
         iterum = corpora_tactus_quaerere(&fb, &sb, &fa, &sa, MARGO,
             NIHIL, &versus);
-        digestum  = _digerere(digestum, &t, magnitudo(t));
-        digestum  = _digerere(digestum, &versus, magnitudo(versus));
+        digestum = _digerere(digestum, &t, magnitudo(t));
+        digestum = _digerere(digestum, &versus, magnitudo(versus));
         si (separatio < -1.0e-5 && tangit && iterum)
         {
             si (_iudicare(&fb, &sb, &fa, &sa, iterum, &versus,
