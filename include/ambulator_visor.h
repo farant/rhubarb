@@ -16,6 +16,9 @@
  * SUB CAELO SPATIUM MAIUS est quam in hypogeo: portata et celeritas
  * formae multiplicantur.
  *
+ * IN UNDA TERRAE ('vehitur') oculus undae est: ab umero leniter recedit,
+ * telum electum manet, et post undam oculus leniter redit.
+ *
  * TELUM CONDITUR sua sponte numquam: ubi persona natat, scandit aut
  * iacet solum quiescit ('licet' FALSUM) et postea pergit. Quod iam
  * volat, etiam telo condito volat.
@@ -65,6 +68,7 @@ nomen structura {
                 b32 promptum;
                 b32 tenet;       /* bulla iactus: vocans scribit */
                 b32 adducit;     /* vocans scribit */
+                b32 vehitur;     /* vocans scribit: oculus undae est */
                 b32 agitur;      /* promptum, et persona potest */
                 f32 via;         /* 0 .. 1: oculus super umerum */
                 f32 adductus;    /* 0 .. 1 */

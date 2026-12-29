@@ -3112,6 +3112,7 @@ _pugnam_curare (
         || cursus->iactus_clavis;
     cursus->visor.adducit  = cursus->adductus_bulla
         || cursus->adductus_clavis;
+    cursus->visor.vehitur  = ambulator_unda_tenet(&cursus->unda);
     corda  = ambulator_visor_curare(&cursus->visor,
         &cursus->constitutio.visor, &m->lusor, &cursus->pugna.pugna,
         q.licet && cursus->veli_status == VELUM_NULLUM, q.secundae);
