@@ -3719,7 +3719,7 @@ _quoties (
  * deinde numerum et condicionem hic muta. Aliter umbra falsa sine
  * ullo errore pingitur */
 interior vacuum
-_sectio_excisiones_umbrae (
+_sectio_custos_umbrae (
     CredoContextus* c)
 {
     (vacuum)c;
@@ -4765,7 +4765,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "ventus", _sectio_ventus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "umbrae", _sectio_umbrae, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "excisiones umbrae", _sectio_excisiones_umbrae, NIHIL, NIHIL,
+    { "custos umbrae", _sectio_custos_umbrae, NIHIL, NIHIL,
       NIHIL, NIHIL },
     { "nebula", _sectio_nebula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },

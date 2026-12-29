@@ -1032,7 +1032,7 @@ castle 9.7 -> 6.3. 32 reference pictures identical after each step.
 `_pictionem_componere` draws shadow casters without a pixel shader
 unless it knows that `umbrosus.umbrator` may discard them. A discard
 added to the shader alone would give wrong shadows without any error.
-Section "excisiones umbrae" of `probatio_statua_pictrix` reads the
+Section "custos umbrae" of `probatio_statua_pictrix` reads the
 generated shader text and fails when the number of discards or one of
 the two known conditions changes. The fix is then: exclude the new case
 in `_pictionem_componere`, add a picture check to `_sectio_umbrae`,
