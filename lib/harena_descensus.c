@@ -607,6 +607,7 @@ _hypogeum_agere (
       PugnaAthleta  priores[PUGNA_ATHLETAE];
      HypogeumMores  incolarum    = harena_elementa_incolae(
          mores->elementa, mores->incolarum);
+               i32  k;
 
     si (   h->transitus == I
         && _locum_proprium_incipere(d, pugna, mores, profunditas + I))
@@ -628,6 +629,14 @@ _hypogeum_agere (
         si (harena_fauces_lusor(d->fauces) != HARENA_FAUCES_NEMO)
         {
             d->iactus.voluntates[d->fauces->lusor].iacit = FALSUM;
+        }
+    }
+    per (k = ZEPHYRUM; k < pugna->athletarum; k++)
+    {
+        /* natans manus non vacuas habet */
+        si (pugna->athletae[k].natat)
+        {
+            d->iactus.voluntates[k].iacit = FALSUM;
         }
     }
     memcpy(priores, pugna->athletae, magnitudo(priores));
