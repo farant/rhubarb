@@ -175,7 +175,7 @@ _sectio_fines (
         r->v[ZEPHYRUM].x = VIAE[k / CCC][ZEPHYRUM];
         r->v[ZEPHYRUM].z = VIAE[k / CCC][I];
         harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, NIHIL,
-        r->v);
+            r->v);
         CREDO_VERUM(harena_vorago_foramen(&r->vorago, &locus, &radius));
         CREDO_VERUM(fabs((f64)(locus.x - HARENA_MENSAE_X))
             + (f64)radius <= (f64)HARENA_MENSAE_LONGA + 1.0e-4);
@@ -209,7 +209,7 @@ _sectio_transitus (
     {
         r->v[ZEPHYRUM].x = 1.0f;       /* non oboedit */
         harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, NIHIL,
-        r->v);
+            r->v);
         clausum = clausum || !harena_vorago_foramen(&r->vorago, &locus,
             &radius);
     }
@@ -226,12 +226,12 @@ interior vacuum
 _sectio_aula (
     CredoContextus* c)
 {
-                Res* r = _parare(c, II, I);
+                 Res* r = _parare(c, II, I);
      constans Fauces* f = &r->vorago.aula.scaena.fauces;
-                f32  prior;
-                i32  k;
-                i32  j;
-                i32  saxa = ZEPHYRUM;
+                 f32  prior;
+                 i32  k;
+                 i32  j;
+                 i32  saxa = ZEPHYRUM;
 
     CREDO_VERUM(HARENA_AULAE_LIMES
         < harena_res_latitudo(HARENA_RES_RUDERA));
@@ -316,7 +316,7 @@ _sectio_duo (
     per (k = ZEPHYRUM; k < XXX; k++)
     {
         harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, NIHIL,
-        r->v);
+            r->v);
     }
     (vacuum)harena_vorago_foramen(&r->vorago, &prior, &radius);
     r->v[ZEPHYRUM].x  = 1.0f;
@@ -324,7 +324,7 @@ _sectio_duo (
     per (k = ZEPHYRUM; k < XXX; k++)
     {
         harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, NIHIL,
-        r->v);
+            r->v);
     }
     (vacuum)harena_vorago_foramen(&r->vorago, &locus, &radius);
     CREDO_VERUM(fabs((f64)(locus.x - prior.x)) < 1.0e-4);
@@ -332,7 +332,7 @@ _sectio_duo (
     per (k = ZEPHYRUM; k < XXX; k++)
     {
         harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores, NIHIL,
-        r->v);
+            r->v);
     }
     (vacuum)harena_vorago_foramen(&r->vorago, &locus, &radius);
     CREDO_VERUM(locus.x < prior.x - 0.1f);

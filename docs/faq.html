@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2358 questions in 611 units · quomodo 1309 · cur 318 · quid 332 · possumne 398 · quando 1</p>
+<p class="nota">2355 questions in 610 units · quomodo 1307 · cur 318 · quid 331 · possumne 398 · quando 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -41,7 +41,6 @@
 <li><a href="#ambulator">ambulator</a> <span class="nota">5</span></li>
 <li><a href="#ambulator_castella">ambulator_castella</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_constitutio">ambulator_constitutio</a> <span class="nota">3</span></li>
-<li><a href="#ambulator_defectus">ambulator_defectus</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_gigas">ambulator_gigas</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_hypogeum">ambulator_hypogeum</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
@@ -926,17 +925,6 @@
 <div class="responsum">Reference pictures must depend on the code and the options alone. With -passus the edit log is off unless -editiones 1 asks for it.<br><span class="nota">symbolum <code>AmbulatorConstitutioOptiones</code></span></div></li>
 </ol>
 
-<h2 id="ambulator_defectus">ambulator_defectus</h2>
-<p class="nota"><a href="../include/ambulator_defectus.h"><code>include/ambulator_defectus.h</code></a> · <a href="../lib/ambulator_defectus.interrogationes.stml"><code>lib/ambulator_defectus.interrogationes.stml</code></a></p>
-<ol class="quaestiones">
-<li id="ambulator_defectus-1"><span class="status">quid</span>something was invisible in the walker; where do I look?
-<div class="responsum">In the file ~/.rhubarb/ambulator/defectus.acta (on Windows under C:\Users\NAME). Every normal walker session adds to it: a line when something first could not be drawn (INITIUM), when twice as much is missing (CRESCIT), every minute while it lasts (MANET) and when it is over (FINIS). Each line has the time, the limit, how many were wanted and left out, the character, position, seed and season. FINIS CURSUS gives the peak use of the session.<br><span class="nota">symbolum <code>ambulator_defectum_videre</code></span></div></li>
-<li id="ambulator_defectus-2"><span class="status">quomodo</span>how do I get this log from a hidden test run?
-<div class="responsum">Hidden, fixed step and windowless runs write none by default. Give the walker -defectus PATH; the folder must exist. -defectus - turns the log off in a normal run.<br><span class="nota">symbolum <code>ambulator_defectus_initiare</code></span></div></li>
-<li id="ambulator_defectus-3"><span class="status">quomodo</span>how do I log a new kind of limit?
-<div class="responsum">Add a value to AmbulatorDefectusGenus and its title in lib/ambulator_defectus.c. Call ambulator_defectum_videre every frame, also with zero left out, or the end is never seen. When it returns true, build the context text and call ambulator_defectum_scribere. For a counter that only grows use ambulator_defectus_summam_videre.<br><span class="nota">symbolum <code>ambulator_defectum_videre</code></span></div></li>
-</ol>
-
 <h2 id="ambulator_gigas">ambulator_gigas</h2>
 <p class="nota"><a href="../include/ambulator_gigas.h"><code>include/ambulator_gigas.h</code></a> · <a href="../lib/ambulator_gigas.interrogationes.stml"><code>lib/ambulator_gigas.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -955,7 +943,7 @@
 <p class="nota"><a href="../include/ambulator_iussum.h"><code>include/ambulator_iussum.h</code></a> · <a href="../lib/ambulator_iussum.interrogationes.stml"><code>lib/ambulator_iussum.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
 <li id="ambulator_iussum-1"><span class="status">quid</span>what are the walker's query port commands and what does this library do with them?
-<div class="responsum">A walker started with -rogationes 2 accepts commands that change the running game: i X Z (go to a position), specta G [I] (camera yaw and pitch in degrees), hora H, tempus-anni N, aura N [1], nubes N and persona G (1 next character, -1 previous). ambulator_iussum_legere only judges the line: it recognises the word, reads the numbers and checks their limits. It changes nothing; tools/ambulator.c carries the command out through the same setters the start options use.<br><span class="nota">symbolum <code>ambulator_iussum_legere</code></span></div></li>
+<div class="responsum">A walker started with -rogationes 2 accepts commands that change the running game: i X Z (go to a position), specta G [I] (camera yaw and pitch in degrees), hora H, tempus-anni N, aura N [1] and nubes N. ambulator_iussum_legere only judges the line: it recognises the word, reads the numbers and checks their limits. It changes nothing; tools/ambulator.c carries the command out through the same setters the start options use.<br><span class="nota">symbolum <code>ambulator_iussum_legere</code></span></div></li>
 <li id="ambulator_iussum-2"><span class="status">quomodo</span>how do I move a running walker somewhere and take a picture there?
 <div class="responsum">Start it with -rogationes 2. Then bin/ambulator -rogare &quot;i 750 -202&quot; starts the jump; the ground around the target is built over the next frames. Ask bin/ambulator -rogare status until it says saltus 0 and quadra_quieta is above about 30, then bin/ambulator -rogare &quot;imago here.png&quot; writes build/ambulator/here.png. A walker started without the flag answers every command with an error.<br><span class="nota">symbolum <code>ambulator_iussum_legere</code></span></div></li>
 <li id="ambulator_iussum-3"><span class="status">quomodo</span>how do I reproduce the view of a walker that someone else is running?
@@ -3517,7 +3505,7 @@
 <p class="nota"><a href="../include/harena_saltus_campus.h"><code>include/harena_saltus_campus.h</code></a> · <a href="../lib/harena_saltus_campus.interrogationes.stml"><code>lib/harena_saltus_campus.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
 <li id="harena_saltus_campus-1"><span class="status">quomodo</span>how do I generate a platformer level that can always be finished?
-<div class="responsum">Make a level with harena_saltus_campum_generare, then ask harena_saltus_campum_probare, which plays the real game step by step until it finds a way to the stairs. If it finds none, generate again with the next varietas. Always ask with the plain body (harena_saltus_mores_corporis with the free jumps in the air), so the level can be finished without any bought item.<br><span class="nota">symbolum <code>harena_saltus_campum_probare</code> · via <a href="../lib/harena_saltus_campus.c"><code>lib/harena_saltus_campus.c</code></a></span></div></li>
+<div class="responsum">Make a level with harena_saltus_campum_generare, then ask harena_saltus_campum_probare, which plays the real game step by step until it finds a way to the stairs. If it finds none, generate again with the next varietas.<br><span class="nota">symbolum <code>harena_saltus_campum_probare</code> · via <a href="../lib/harena_saltus_campus.c"><code>lib/harena_saltus_campus.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harena_saltus_pictura">harena_saltus_pictura</h2>

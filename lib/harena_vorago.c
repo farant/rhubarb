@@ -164,8 +164,8 @@ harena_vorago_incipere (
     {
         redde FALSUM;
     }
-    v->profunditas     = profunditas;
-    v->semen           = proprium;
+    v->profunditas  = profunditas;
+    v->semen        = proprium;
     v->mensa.numerus   = harena_vorago_mensam_instruere(v->mensa.res,
         proprium);
     v->camera.numerus  = harena_vorago_cameram_instruere(v->camera.res,
@@ -259,9 +259,9 @@ _foramen_agere (
                 b32 parum = v->phasis == HARENA_VORAGO_MENSA
                     || v->phasis == HARENA_VORAGO_CAMERA
                     || v->phasis == HARENA_VORAGO_AULA;
-                f32 scala = 1.0f;
-                f32 x     = 0.0f;
-                f32 z     = 0.0f;
+                f32 scala  = 1.0f;
+                f32 x      = 0.0f;
+                f32 z      = 0.0f;
                 i32 k;
 
     per (k = ZEPHYRUM; parum && k < p->athletarum; k++)
@@ -280,7 +280,8 @@ _foramen_agere (
     }
     alioquin si (v->phasis < HARENA_VORAGO_RECESSUS)
     {
-        hic_manens constans f32 CELLA[I][IV] = { { -HARENA_CAMERAE_LONGA,
+        hic_manens constans f32 CELLA[I][IV] =
+            { { -HARENA_CAMERAE_LONGA,
             HARENA_CAMERAE_LONGA, -HARENA_CAMERAE_LATA,
             HARENA_CAMERAE_LATA } };
 
@@ -394,7 +395,7 @@ _conclave_agere (
     {
         redde;
     }
-    a = &p->athletae[v->descendens];
+    a           = &p->athletae[v->descendens];
     a->alienus  = VERUM;
     a->x        *= 0.9f;
     a->z        -= DESCENSUS_VIA * PUGNA_DT;
@@ -548,8 +549,8 @@ harena_vorago_automaton (
 {
     constans HarenaVoragoScaena* s = v->phasis == HARENA_VORAGO_MENSA
         ? &v->mensa : &v->camera;
-                  PugnaVoluntas  voluntas;
-             StereometriaVector  meta;
+                  PugnaVoluntas voluntas;
+             StereometriaVector meta;
 
     memset(&voluntas, ZEPHYRUM, magnitudo(voluntas));
     si (v->phasis == HARENA_VORAGO_SCALAE)
@@ -587,8 +588,8 @@ harena_vorago_signatura (
 {
     i32 summa = SIGILLUM_PRIMUM;
 
-    summa  = harena_scaena_miscere(summa, &v->mensa);
-    summa  = harena_scaena_miscere(summa, &v->camera);
-    summa  = harena_scaena_miscere(summa, &v->aula.scaena);
+    summa = harena_scaena_miscere(summa, &v->mensa);
+    summa = harena_scaena_miscere(summa, &v->camera);
+    summa = harena_scaena_miscere(summa, &v->aula.scaena);
     redde (summa ^ v->gradus ^ ((i32)v->phasis << XVI)) * 16777619u;
 }

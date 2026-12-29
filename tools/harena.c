@@ -43,7 +43,8 @@
  * statim a tali solo incipit (cum -solum N: profunditate N).
  * -carrus: item, sed in carro fossorio (lib/harena_carrus.c).
  * -vorago: item, sed lusor foramen est quod mensam, deinde cameram
- * et aulam gigantis devorat (lib/harena_vorago.c; numerus harena.vorago.per).
+ * et aulam gigantis devorat (lib/harena_vorago.c; numerus
+ * harena.vorago.per).
  *
  * -gigas: hostis unus ingens in conclavi suo (lib/gigas.c, pictura in
  * harena_gigas_pictura): saxa vita, undas transsili, fessum feri.

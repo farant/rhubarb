@@ -611,7 +611,7 @@ harena_vorago_aulam_instruere (
     per (k = ZEPHYRUM; k < (i32)(magnitudo(AULAE)
         / magnitudo(AULAE[ZEPHYRUM])); k++)
     {
-                      f32  latitudo  =
+                      f32 latitudo  =
                           harena_res_latitudo(AULAE[k].genus);
            constans Cella* c         = &CELLAE[AULAE[k].cella];
                       b32  ad_murum = AULAE[k].genus
