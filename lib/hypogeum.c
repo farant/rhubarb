@@ -6,12 +6,13 @@
 
 #include "hypogeum.h"
 #include "chorda_aedificator.h"
+#include "hypogeum_partes.h"
 #include "sors.h"
 
 #include <stdio.h>
 #include <string.h>
 
-#define NULLUM          (-1)
+#define NULLUM          HYPOGEUM_ABEST
 #define PARIA_MAXIMA    XVII     /* latera communia craticulae */
 #define SERIES_SOLI     0x68797001ULL
 #define SERIES_INCOLAE  0x68797002ULL
@@ -35,6 +36,7 @@ nomen structura {
     s32 clavis;
     s32 demersum;
     s32 trochlea;
+    s32 addita[HYPOGEUM_QUADRA];     /* munus; 0: nullum */
 } Adumbratio;
 
 interior vacuum
@@ -329,6 +331,225 @@ _ansas_addere (
     redde VERUM;
 }
 
+/* quadrum liberum munere impletur, ostio uno iunctum. @hospes: NULLUM:
+ * quodvis primum citra portam */
+interior b32
+_additum_ponere (
+       Adumbratio* f,
+             Sors* sors,
+              s32  hospes,
+    HypogeumMunus  munus)
+{
+    Par paria[II * PARIA_MAXIMA];
+    s32 numerus = ZEPHYRUM;
+    s32 electum;
+    s32 a;
+    s32 b;
+
+    per (a = ZEPHYRUM; a < HYPOGEUM_QUADRA; a++)
+    {
+        si (   !f->adest[a] || f->addita[a]
+            || (hospes == NULLUM ? f->ultra[a] : a != hospes))
+        {
+            perge;
+        }
+        per (b = ZEPHYRUM; b < HYPOGEUM_QUADRA; b++)
+        {
+            si (!f->adest[b] && _vicina(a, b))
+            {
+                paria[numerus].a = a;
+                paria[numerus].b = b;
+                numerus++;
+            }
+        }
+    }
+    si (numerus == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    electum       = _sortiri(sors, numerus);
+    a             = paria[electum].a;
+    b             = paria[electum].b;
+    f->adest[b]   = VERUM;
+    f->ultra[b]   = f->ultra[a];
+    f->addita[b]  = (s32)munus;
+    _iungere(f, a, b, VERUM);
+    redde VERUM;
+}
+
+/* (V) addita. FALSUM: arena debita locum non habet */
+interior b32
+_addita_ponere (
+    Adumbratio* f,
+          Sors* sors,
+           s32  profunditas)
+{
+    HypogeumMunus munera[HYPOGEUM_ADDITA_MAXIMA];
+              s32 petita;
+              s32 k;
+
+    si (   profunditas % HYPOGEUM_ARENAE_PERIODUS == ZEPHYRUM
+        && !_additum_ponere(f, sors, f->trochlea, HYPOGEUM_ARENA))
+    {
+        redde FALSUM;
+    }
+    munera[ZEPHYRUM]  = HYPOGEUM_SACELLUM;
+    munera[I]         = HYPOGEUM_THESAURUS;
+    munera[II]        = HYPOGEUM_SALTUS;
+    per (k = HYPOGEUM_ADDITA_MAXIMA - I; k > ZEPHYRUM; k--)
+    {
+                  s32 alter  = _sortiri(sors, k + I);
+        HypogeumMunus m      = munera[k];
+
+        munera[k]      = munera[alter];
+        munera[alter]  = m;
+    }
+    petita = I + _sortiri(sors, HYPOGEUM_ADDITA_MAXIMA);
+    per (k = ZEPHYRUM; k < petita; k++)
+    {
+        si (!_additum_ponere(f, sors, NULLUM, munera[k]))
+        {
+            frange;
+        }
+    }
+    redde VERUM;
+}
+
+/* primum cubiculum quod munus habet; NULLUM licet */
+interior s32
+_cum_munere (
+    constans Hypogeum* solum,
+        HypogeumMunus  munus)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < solum->cubiculorum; k++)
+    {
+        si (solum->cubicula[k].munus == munus)
+        {
+            redde k;
+        }
+    }
+    redde NULLUM;
+}
+
+interior b32
+_ampliari_potest (
+    HypogeumMunus munus)
+{
+    redde munus == HYPOGEUM_COMMUNE || munus == HYPOGEUM_VESTIBULUM
+        || munus == HYPOGEUM_CLAVIS;
+}
+
+/* quid cubiculum sit, ex munere et ostiis */
+interior vacuum
+_formam_eligere (
+    Hypogeum* solum,
+         s32  cubiculum,
+        Sors* sors)
+{
+    HypogeumCubiculum* c = &solum->cubicula[cubiculum];
+        HypogeumForma  formae[VIII];
+                  s32  numerus = ZEPHYRUM;
+                  b32  latera[IV];
+                  s32  ostia;
+
+    ostia = hypogeum_ostia_cubiculi(solum, cubiculum, latera);
+    formae[numerus++] = HYPOGEUM_PLANA;
+    commutatio (c->munus)
+    {
+        casus HYPOGEUM_COMMUNE:
+            formae[numerus++] = HYPOGEUM_COLUMNATA;
+            formae[numerus++] = HYPOGEUM_PULPITA;
+            formae[numerus++] = HYPOGEUM_PONTES;
+            si (   ostia == II
+                && ((latera[ZEPHYRUM] && latera[II])
+                    || (latera[I] && latera[III])))
+            {
+                /* raro licet: ergo ubi licet saepius */
+                formae[numerus++] = HYPOGEUM_ANGUSTA;
+                formae[numerus++] = HYPOGEUM_ANGUSTA;
+                formae[numerus++] = HYPOGEUM_ANGUSTA;
+            }
+            frange;
+        casus HYPOGEUM_VESTIBULUM:
+        casus HYPOGEUM_CLAVIS:
+            formae[numerus++] = HYPOGEUM_COLUMNATA;
+            formae[numerus++] = HYPOGEUM_PULPITA;
+            frange;
+        casus HYPOGEUM_DEMERSUM:
+        casus HYPOGEUM_TROCHLEA:
+            formae[numerus++] = HYPOGEUM_PLANA;
+            formae[numerus++] = HYPOGEUM_COLUMNATA;
+            frange;
+        casus HYPOGEUM_SACELLUM:
+        casus HYPOGEUM_THESAURUS:
+            formae[ZEPHYRUM] = HYPOGEUM_COLUMNATA;
+            frange;
+        casus HYPOGEUM_SCALA:
+        casus HYPOGEUM_SALTUS:
+        casus HYPOGEUM_ARENA:
+        ordinarius:
+            frange;
+    }
+    c->forma     = formae[_sortiri(sors, numerus)];
+    c->varietas  = _sortiri(sors, II * HYPOGEUM_SALTUS_FORMAE);
+    si (c->forma == HYPOGEUM_ANGUSTA)
+    {
+        /* moles secus viam: I si via secundum x */
+        c->varietas = latera[I] ? I : ZEPHYRUM;
+    }
+    alioquin si (c->munus != HYPOGEUM_SALTUS)
+    {
+        c->varietas = c->varietas % II;
+    }
+}
+
+/* formae cubiculorum; interdum duo in aulam unam coeunt */
+interior vacuum
+_formas_ponere (
+    Hypogeum* solum,
+        Sors* sors)
+{
+    s32 loca[HYPOGEUM_OSTIA_MAXIMA];
+    s32 numerus = ZEPHYRUM;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < solum->cubiculorum; k++)
+    {
+        _formam_eligere(solum, k, sors);
+    }
+    per (k = ZEPHYRUM; k < solum->ostiorum; k++)
+    {
+        HypogeumOstium* o = &solum->ostia[k];
+
+        si (o->a == solum->arena || o->b == solum->arena)
+        {
+            o->amplum                               = VERUM;
+            solum->cubicula[solum->trochlea].forma  = HYPOGEUM_PLANA;
+        }
+        alioquin si (   k != solum->porta
+                     && _ampliari_potest(solum->cubicula[o->a].munus)
+                     && _ampliari_potest(solum->cubicula[o->b].munus))
+        {
+            loca[numerus++] = k;
+        }
+    }
+    si (numerus > ZEPHYRUM && _sortiri(sors, II) == ZEPHYRUM)
+    {
+        HypogeumOstium* o = &solum->ostia[loca[_sortiri(sors,
+            numerus)]];
+          HypogeumForma forma = _sortiri(sors, III) == ZEPHYRUM
+              ? HYPOGEUM_PLANA : HYPOGEUM_COLUMNATA;
+
+        o->amplum                       = VERUM;
+        solum->cubicula[o->a].forma     = forma;
+        solum->cubicula[o->b].forma     = forma;
+        solum->cubicula[o->a].varietas  = ZEPHYRUM;
+        solum->cubicula[o->b].varietas  = ZEPHYRUM;
+    }
+}
+
 interior HypogeumMunus
 _munus (
     constans Adumbratio* f,
@@ -339,7 +560,7 @@ _munus (
     si (quadrum == f->clavis)      redde HYPOGEUM_CLAVIS;
     si (quadrum == f->demersum)    redde HYPOGEUM_DEMERSUM;
     si (quadrum == f->trochlea)    redde HYPOGEUM_TROCHLEA;
-    redde HYPOGEUM_COMMUNE;
+    redde (HypogeumMunus)f->addita[quadrum];
 }
 
 interior vacuum
@@ -370,6 +591,10 @@ _transcribere (
     solum->clavis      = indices[f->clavis];
     solum->demersum    = indices[f->demersum];
     solum->trochlea    = indices[f->trochlea];
+    solum->sacellum    = _cum_munere(solum, HYPOGEUM_SACELLUM);
+    solum->thesaurus   = _cum_munere(solum, HYPOGEUM_THESAURUS);
+    solum->saltus      = _cum_munere(solum, HYPOGEUM_SALTUS);
+    solum->arena       = _cum_munere(solum, HYPOGEUM_ARENA);
     per (a = ZEPHYRUM; a < HYPOGEUM_QUADRA; a++)
     {
         per (b = a + I; b < HYPOGEUM_QUADRA; b++)
@@ -433,7 +658,7 @@ hypogeum_struere (
     /* numeri ante conatus eliguntur: aliter conatus fracti solis parvis
      * nocerent, quae saepius franguntur */
     cubiculorum = HYPOGEUM_CUBICULA_MINIMA + _sortiri(&stratum,
-        HYPOGEUM_CUBICULA_MAXIMA - HYPOGEUM_CUBICULA_MINIMA + I);
+        HYPOGEUM_PRIMA_MAXIMA - HYPOGEUM_CUBICULA_MINIMA + I);
     ultra_portam = HYPOGEUM_ULTRA_MINIMA + _sortiri(&stratum,
         HYPOGEUM_ULTRA_MAXIMA - HYPOGEUM_ULTRA_MINIMA + I);
     per (k = ZEPHYRUM; k < HYPOGEUM_CONATUS_MAXIMI; k++)
@@ -445,7 +670,8 @@ hypogeum_struere (
         _cubicula_ponere(&f, &sors);
         si (   !_portam_eligere(&f, &sors)
             || !_scalam_et_clavem_ponere(&f, &sors)
-            || !_ansas_addere(&f, &sors))
+            || !_ansas_addere(&f, &sors)
+            || !_addita_ponere(&f, &sors, profunditas))
         {
             perge;
         }
@@ -455,6 +681,7 @@ hypogeum_struere (
         exitus->profunditas  = profunditas;
         exitus->conatus      = k + I;
         _transcribere(&f, exitus);
+        _formas_ponere(exitus, &sors);
         _vitium_ponere(vitium, HYPOGEUM_BENE);
         redde VERUM;
     }
@@ -480,6 +707,12 @@ hypogeum_mores_ordinarii (vacuum)
     m.demersum.limi             = I;
     m.trochlea.fungi            = ZEPHYRUM;
     m.trochlea.limi             = ZEPHYRUM;
+    m.thesaurus.fungi           = IV;
+    m.thesaurus.limi            = II;
+    m.arena.fungi               = VI;
+    m.arena.limi                = I;
+    m.pontes.fungi              = ZEPHYRUM;
+    m.pontes.limi               = I;
     m.communia[ZEPHYRUM].fungi  = IV;
     m.communia[ZEPHYRUM].limi   = ZEPHYRUM;
     m.communia[I].fungi         = ZEPHYRUM;
@@ -525,6 +758,9 @@ _mores_validi (
         && _portio_valida(&m->clavis)
         && _portio_valida(&m->demersum)
         && _portio_valida(&m->trochlea)
+        && _portio_valida(&m->thesaurus)
+        && _portio_valida(&m->arena)
+        && _portio_valida(&m->pontes)
         && m->fungi_soli >= ZEPHYRUM
         && m->remedii_numerator >= ZEPHYRUM
         && m->remedii_denominator >= I
@@ -570,7 +806,11 @@ _solum_validum (
             || (m == HYPOGEUM_VESTIBULUM) != (k == solum->vestibulum)
             || (m == HYPOGEUM_CLAVIS)     != (k == solum->clavis)
             || (m == HYPOGEUM_DEMERSUM)   != (k == solum->demersum)
-            || (m == HYPOGEUM_TROCHLEA)   != (k == solum->trochlea))
+            || (m == HYPOGEUM_TROCHLEA)   != (k == solum->trochlea)
+            || (m == HYPOGEUM_SACELLUM)   != (k == solum->sacellum)
+            || (m == HYPOGEUM_THESAURUS)  != (k == solum->thesaurus)
+            || (m == HYPOGEUM_SALTUS)     != (k == solum->saltus)
+            || (m == HYPOGEUM_ARENA)      != (k == solum->arena))
         {
             redde FALSUM;
         }
@@ -613,12 +853,15 @@ _vestigium (
         h = _miscere(h, (i64)(i32)solum->cubicula[k].quadrum_x);
         h = _miscere(h, (i64)(i32)solum->cubicula[k].quadrum_z);
         h = _miscere(h, (i64)(i32)solum->cubicula[k].munus);
+        h = _miscere(h, (i64)(i32)solum->cubicula[k].forma);
+        h = _miscere(h, (i64)(i32)solum->cubicula[k].varietas);
     }
     h = _miscere(h, (i64)(i32)solum->ostiorum);
     per (k = ZEPHYRUM; k < solum->ostiorum; k++)
     {
         h = _miscere(h, (i64)(i32)solum->ostia[k].a);
         h = _miscere(h, (i64)(i32)solum->ostia[k].b);
+        h = _miscere(h, (i64)(i32)solum->ostia[k].amplum);
     }
     redde _miscere(h, (i64)(i32)solum->porta);
 }
@@ -637,6 +880,57 @@ _remotum (
     redde d_x * d_x + d_z * d_z >= spatium * spatium;
 }
 
+/* estne circa (x, z), a medio cubiculi, solum planum et vacuum? */
+interior b32
+_partes_sinunt (
+    constans HypogeumPars* partes,
+                      s32  numerus,
+                      s32  x,
+                      s32  z)
+{
+    s32 a;
+    s32 k;
+
+    x *= HYPOGEUM_QUARTAE;
+    z *= HYPOGEUM_QUARTAE;
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        constans HypogeumPars* p = &partes[k];
+
+        si (   p->summum > ZEPHYRUM
+            && II * (x - p->x) < p->latitudo + HYPOGEUM_QUARTAE
+            && II * (p->x - x) < p->latitudo + HYPOGEUM_QUARTAE
+            && II * (z - p->z) < p->profunditas + HYPOGEUM_QUARTAE
+            && II * (p->z - z) < p->profunditas + HYPOGEUM_QUARTAE)
+        {
+            redde FALSUM;
+        }
+    }
+    /* anguli IV incolae omnes in solo stant */
+    per (a = ZEPHYRUM; a < IV; a++)
+    {
+        s32 a_x   = x + (a % II ? III : -III);
+        s32 a_z   = z + (a / II ? III : -III);
+        b32 stat  = FALSUM;
+
+        per (k = ZEPHYRUM; k < numerus && !stat; k++)
+        {
+            constans HypogeumPars* p = &partes[k];
+
+            stat = p->summum == ZEPHYRUM
+                && II * a_x >= II * p->x - p->latitudo
+                && II * a_x <= II * p->x + p->latitudo
+                && II * a_z >= II * p->z - p->profunditas
+                && II * a_z <= II * p->z + p->profunditas;
+        }
+        si (!stat)
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
 /* loca cubiculi ubi incola stare potest: procul a parietibus, ostiis,
  * re media (si munus rem habet) */
 interior s32
@@ -647,6 +941,8 @@ _loca_colligere (
                        Par* loca)
 {
     HypogeumMunus munus = solum->cubicula[cubiculum].munus;
+     HypogeumPars partes[HYPOGEUM_PARTES_MAXIMAE];
+              s32 partium;
               s32 medium_x;
               s32 medium_z;
               s32 numerus = ZEPHYRUM;
@@ -656,14 +952,17 @@ _loca_colligere (
               s32 k;
               b32 licet;
 
+    partium = hypogeum_partes(solum, cubiculum, partes);
     hypogeum_medium(solum, cubiculum, &medium_x, &medium_z);
     per (z = medium_z - spatium; z <= medium_z + spatium; z++)
     {
         per (x = medium_x - spatium; x <= medium_x + spatium; x++)
         {
-            licet = munus == HYPOGEUM_COMMUNE
+            licet = (munus == HYPOGEUM_COMMUNE
                 || munus == HYPOGEUM_VESTIBULUM
-                || _remotum(x, z, medium_x, medium_z, mores->spatium);
+                || _remotum(x, z, medium_x, medium_z, mores->spatium))
+                && _partes_sinunt(partes, partium, x - medium_x,
+                    z - medium_z);
             per (k = ZEPHYRUM; licet && k < solum->ostiorum; k++)
             {
                 constans HypogeumOstium* o = &solum->ostia[k];
@@ -744,13 +1043,19 @@ _portiones_ponere (
             HypogeumPortio* portiones)
 {
     HypogeumPortio communia[HYPOGEUM_COMMUNIA_MAXIMA];
-               s32 numerus = solum->cubiculorum - V;
+               s32 numerus = ZEPHYRUM;
                s32 proxima = ZEPHYRUM;
                s32 k;
 
     per (k = ZEPHYRUM; k < HYPOGEUM_COMMUNIA_MAXIMA; k++)
     {
         communia[k] = mores->communia[k];
+    }
+    per (k = ZEPHYRUM; k < solum->cubiculorum; k++)
+    {
+        numerus += solum->cubicula[k].munus == HYPOGEUM_COMMUNE
+            && solum->cubicula[k].forma != HYPOGEUM_PONTES
+            ? I : ZEPHYRUM;
     }
     per (k = numerus - I; k > ZEPHYRUM; k--)
     {
@@ -778,11 +1083,24 @@ _portiones_ponere (
             casus HYPOGEUM_TROCHLEA:
                 portiones[k] = mores->trochlea;
                 frange;
+            casus HYPOGEUM_THESAURUS:
+                portiones[k] = mores->thesaurus;
+                frange;
+            casus HYPOGEUM_ARENA:
+                portiones[k] = mores->arena;
+                frange;
             casus HYPOGEUM_COMMUNE:
+                si (solum->cubicula[k].forma == HYPOGEUM_PONTES)
+                {
+                    portiones[k] = mores->pontes;
+                    frange;
+                }
                 portiones[k] = communia[proxima];
                 proxima++;
                 frange;
             casus HYPOGEUM_SCALA:
+            casus HYPOGEUM_SACELLUM:
+            casus HYPOGEUM_SALTUS:
             ordinarius:
                 frange;
         }
@@ -928,6 +1246,10 @@ hypogeum_munus_titulus (
         casus HYPOGEUM_CLAVIS:      redde "CLAVIS";
         casus HYPOGEUM_DEMERSUM:    redde "DEMERSUM";
         casus HYPOGEUM_TROCHLEA:    redde "TROCHLEA";
+        casus HYPOGEUM_SACELLUM:    redde "SACELLUM";
+        casus HYPOGEUM_THESAURUS:   redde "THESAURUS";
+        casus HYPOGEUM_SALTUS:      redde "SALTUS";
+        casus HYPOGEUM_ARENA:       redde "ARENA";
         casus HYPOGEUM_COMMUNE:
         ordinarius:                 redde "";
     }
@@ -981,6 +1303,9 @@ _cubiculum_pingere (
 constans HypogeumIncolae* incolae,
                    s32  cubiculum)
 {
+    hic_manens constans character* constans FORMAE[] = {
+        "", "columnae", "angusta", "pulpita", "pontes"
+    };
     constans HypogeumCubiculum* c = &solum->cubicula[cubiculum];
                      character  textus[LXIV];
                            s32  x0      = c->quadrum_x * CELLA_LATA;
@@ -1004,7 +1329,7 @@ constans HypogeumIncolae* incolae,
     }
     _lineam_ponere(&mappa[z0 + I][x0 + II],
         hypogeum_munus_titulus(c->munus));
-    sprintf(textus, "%d", cubiculum);
+    sprintf(textus, "%d %s", cubiculum, FORMAE[c->forma]);
     _lineam_ponere(&mappa[z0 + II][x0 + II], textus);
     per (k = ZEPHYRUM; incolae && k < incolae->numerus; k++)
     {
@@ -1073,9 +1398,15 @@ hypogeum_mappam_scribere (
             == c->quadrum_z)
         {
             mappa[z0 + II][x0 + CELLA_LATA] = signum;
+            si (solum->ostia[k].amplum)
+            {
+                mappa[z0 + I][x0 + CELLA_LATA]    = ' ';
+                mappa[z0 + III][x0 + CELLA_LATA]  = ' ';
+            }
             perge;
         }
-        per (n = IV; n <= CELLA_LATA - IV; n++)
+        per (n = solum->ostia[k].amplum ? I : IV; n <= CELLA_LATA
+            - (solum->ostia[k].amplum ? I : IV); n++)
         {
             mappa[z0 + CELLA_ALTA][x0 + n] = signum;
         }

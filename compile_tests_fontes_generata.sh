@@ -289,6 +289,7 @@ declare -a SOURCE_FILES=(
     "lib/http_vocatio.c"
     "lib/hypogeum.c"
     "lib/hypogeum_constitutio.c"
+    "lib/hypogeum_partes.c"
     "lib/ianua.c"
     "lib/icones.c"
     "lib/imago.c"

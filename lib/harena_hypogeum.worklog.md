@@ -32,3 +32,16 @@
   Start joins only when the first player already plays on something else.
 - Recordings of one player keep two axes; a second player adds two more
   axes and `ictus_ii` etc. The reader tries both forms.
+
+## 2026-12-28 heights, falls and rewards
+
+- The floor has its own collision boxes, given to pugna by `Pugna.terra`;
+  pugna's limit of 32 boxes no longer matters here (at most 81 used).
+- A fall below y = -4 costs a heart and returns to the last safe place.
+  Creatures never walk into a chasm.
+- Narrow rooms cannot hold the largest groups of deep floors, so
+  `_incolas_ponere` lowers the growth step by step until they fit.
+- Measured jump: 2.32 high, 4.75 long. The jumping room asks for at most
+  2.5 long and 0.75 high.
+- The low masses in narrow rooms are drawn 1.0 high but block fully;
+  drawn at full height they hid the way behind them.
