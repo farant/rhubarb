@@ -271,6 +271,16 @@ harena_hypogeum_gradi (
     constans PugnaVoluntas* voluntates,
                        f32  dt);
 
+/* dolia intra @radium loci accenduntur, ut ab ictu */
+vacuum
+harena_hypogeum_dolia_accendere (
+            HarenaHypogeum* h,
+                     Pugna* pugna,
+    constans HypogeumMores* incolarum,
+                       f32  x,
+                       f32  z,
+                       f32  radius);
+
 /* cubiculum ad locum mundi, muris @margo ablatis; NULLUM licet */
 s32
 harena_hypogeum_cubiculum (

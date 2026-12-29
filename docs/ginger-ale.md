@@ -254,6 +254,13 @@ A character in a level.
 | `aura_constitutio` | Weather settings in the settings table. | `aura_constitutio_instituere(tabula, &mores, &causa)` |
 | `aura_lux` | Applies the weather to the light, fog and drawn clouds. | `aura_in_lucem(&aura, &nubes, &lux)` |
 
+### `acies`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `acies_visus` | Depth of field around the character: strength, looking far, looking up. | `acies_visus_in_lucem(&status, &lux)` |
+| `acies_visus_constitutio` | The blur strength in the settings table. | `acies_visus_constitutio_instituere(tabula, &mores, &causa)` |
+
 ### `cadentia`
 
 | Module | What it is for | Start with |
@@ -307,6 +314,42 @@ game that uses `pugna` can have it.
 | `peculium` | The purse, the prices, the shop from a seed, and what each item changes on a fighter. The currency is named in one place. | `peculium_tabernam_struere(&p, &mores, semen, profunditas, &taberna)`, then `peculium_emere`; before each step `peculium_augere` |
 | `praeda` | Beaten creatures scatter coins, which fly to a player who comes near. | after `pugna_gradi`: `praeda_gradi(&praeda, &mores, &pugna, PUGNA_DT)` |
 | `asseclae` | Pets that follow the players and attack awake enemies. | `asseclae_gradi(&a, &mores, numerus, &pugna, &pugna_mores, PUGNA_DT)` |
+
+### `pedisequi`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pedisequi` | Small animals that follow a leader loosely: each wants to go somewhere, the caller moves it over its own ground. Works in the dungeon and in the open world. | `pedisequi_sentire(&c[k], &dux, laxitas, dt)`, `pedisequi_velle(c, numerus, k, &dux, locus, &mores, dt, &vx, &vz)`, then `pedisequi_renuntiare` |
+
+### `personae_ludi`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `personae_ludi` | The characters you can play, in the fight room and in the walker: name, model file, reach. | `personam_ludi_invenire("golem")` |
+
+### `gigas_pictura`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `gigas_pictura` | Draws the golem, its boulders, ground warnings and waves anywhere; the caller adds dust. | `gigas_picturam_locare(gp, index, pars, mundi)` |
+| `gigas_sonus` | The golem's sounds through the caller's ambient sound, quieter with distance. | `gigas_sonum_gradui(&s, &ambiens, &gigas, x, z, 45.0f)` |
+
+### `iactus`
+
+A thrown attack that can be changed by modifiers. `iactus` is only numbers
+and rules: an attack is a row of numbers (how many, how far, how often it
+bounces), and a modifier is a row in a table that changes some of them, so a
+new modifier needs no new code. `missilia` makes the thrown things fly.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `iactus` | What one throw does, and what Split, Bounce, Big and Sprout change. Every combination works, in any order. | `iactus_componere(&base, IACTUS_VEXILLUM(IACTUS_FINDE), &throw)` |
+
+### `missilia`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `missilia` | Thrown things in a fight: flight, hits, bounces between enemies and off walls, little turrets, and where a throw would land. | `missilia_iacere(&m, &throw, player, x, y, z, ground, dx, dz)`, then `missilia_gradi` after `pugna_gradi` |
 
 ### `nidi`
 
@@ -437,9 +480,9 @@ fighting in it. `bin/hypogeum -semen N` prints floors as text maps.
 Snap-together pieces for rooms under the ground: floors, water, walls,
 openings, corners, pillars, stalagmites, platforms, solid rock, bridges,
 water edges, mushrooms, rubble, barrels, a chest and a shrine, and glowing
-crystals, bones and ferns. Every piece
-exists in two themes, `PARTES_CAVERNA` and `PARTES_CELLA`, with the same
-sizes and collision boxes. Sizes are whole quarters of a unit.
+crystals, bones, ferns, clay jars and water lilies. Every piece exists in
+three themes, `PARTES_CAVERNA`, `PARTES_CELLA` and `PARTES_CISTERNA` (a
+flooded cistern), with the same sizes and collision boxes. Sizes are whole quarters of a unit.
 `bin/partes_specimen` (`tools/partes_specimen.c`) draws a sample room or
 all pieces to a picture.
 
@@ -452,8 +495,10 @@ texture or generator was used, so there is no licence to record.
 | `partes_forma` | The kinds, themes, sizes and shared measures. | `PartisForma`, `PARTES_QUARTA` |
 | `partes_caverna` | How each piece looks in natural rock. | `partes_cavernam_struere(piscina, &forma)` |
 | `partes_cella` | How each piece looks in cut stone. | `partes_cellam_struere(piscina, &forma)` |
-| `partes_ornatus` | Crystals, bones and ferns, the same in both themes. | `partes_crystallos(faber, varietas)` |
-| `partes_faber` | Shapes both themes share: stones, turned shapes, candles, barrels. | `partes_saxum(faber, color, x, y, z, radius)` |
+| `partes_cisterna` | How each piece looks in the flooded cistern: brick arches, pale columns, water. | `partes_cisternam_struere(piscina, &forma)` |
+| `partes_lapidea` | Stonework the cellar and the cistern share: rows of blocks, paving, the altar. | `partes_ordines(faber, color, corona, l, imum, summum, z, longa)` |
+| `partes_ornatus` | Crystals, bones, ferns, jars and water lilies, the same in every theme. | `partes_crystallos(faber, varietas)` |
+| `partes_faber` | Shapes all themes share: stones, turned shapes, candles, barrels. | `partes_saxum(faber, color, x, y, z, radius)` |
 
 ### `saltus`
 
@@ -513,6 +558,10 @@ The walker itself.
 | `ambulator_silva` | The walker's own list of tree species: sizes, seasons, where each one grows. | `ambulator_regio(semen, plaga)` |
 | `ambulator_iussum` | The commands that a running walker accepts on its port. | `ambulator_iussum_legere(linea, &iussum)` |
 | `ambulator_officina` | The generator workshop in the walker: panel, projects, favourites. | `ambulator_officina_curare(&o)` |
+| `ambulator_gigas` | The rare mossy golem of the walker: which lonely rocky places have one, when it wakes and when it gives up. | `ambulator_gigas_quaerere(&g, &pugna, &locus)` |
+| `ambulator_pugna` | Slimes and combat in the walker: who moves the character when, slime homes, hearts, getting up again. | `ambulator_pugna_curare(&a, &lusor, &quadrum)` |
+| `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
+| `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
 | `genitor_index` | The menu of projects in that workshop. | `genitor_index_addere(&index, textus)` |
 | `genitor_tabella` | The panel of generator parameters in that workshop. | `genitor_tabella_initiare(&t, g, petitio)` |
 | `tools/ambulator` | The program: its options, loop and drawing. | `bin/ambulator -h` |
@@ -549,7 +598,6 @@ third floor. A second player can join there too.
 | Module | What it is for | Start with |
 |---|---|---|
 | `harena_conclave` | The room: its size and pillars. | `harena_conclave_incipere(&pugna, &mores, I, semen)` |
-| `harena_personae` | The characters you can play: name, model file, reach. | `harena_personam_invenire("golem")` |
 | `harena_pictura` | Draws the room, the figures, sparks and dust. | `harena_pictura_pingere(pictura, index, sp, &pugna, &prior, &mores, &visus, personae, pars, latitudo, altitudo)` |
 | `harena_hypogeum` | The rules of walking a generated floor: rooms, key, gate, hoist, stairs, sleeping creatures, and what two players do together. | `harena_hypogeum_incipere(&h, &pugna, &mores, &incolarum, I, semen)` |
 | `explosio` | Whom a blast reaches and how strongly; hurting them is a second call. | `explosio_tangere(&pugna, x, y, z, 3.5f, 1.0f, tacti)` |
@@ -564,11 +612,13 @@ third floor. A second player can join there too.
 | `harena_scriptura` | Writes over the picture: hearts, map, key, golem health, hints, the fade on the stairs. Knows no window. | `harena_scriptura_hypogeum(&s, &h, &pugna, &gigantis)` |
 | `harena_descensus` | One visit to the dungeon: floors in order, falls, the way back out. Knows no window, so another game can run it. | `harena_descensus_gradi(&d, &pugna, &mores, voluntates, dimidium)` |
 | `harena_descensus_pictura` | Picture and sound for that visit: decides which place is drawn now. | `harena_descensus_picturam_locare(&dp, &d)` |
-| `harena_gigas_pictura` | Draws the boss, its mossy room, boulders, floor warnings and waves. | `harena_picturam_locum_ponere(pictura, harena_gigas_locare, gp)` |
+| `harena_gigas_pictura` | The boss's mossy room, dust, shaking and camera; the golem itself is drawn by gigas_pictura. | `harena_gigas_pictura_creare(piscina, &gigas_glb, &saxum_glb)` |
 | `harena_sedes` | Decides which gamepad belongs to which player. | `harena_sedes_accipere(&sedes, &notitia, VERUM)` |
 | `harena_merces` | Joins `merces` to the dungeon: buying, what is kept after a fall, the golem's reward, all numbers as settings. | `harena_merces_ante` before and `harena_merces_post` after `harena_hypogeum_gradi` |
 | `harena_merces_pictura` | Draws the camp, the merchant, wares, acorns and pets, all built from code. | `harena_merces_locare(mp, &merces, &h, index, mundi)` |
 | `harena_merces_scriptura` | Writes the acorn count, dash charges, prices and messages. | `harena_merces_scribere(&merces, &mores, &pugna, tabula, piscina, VERUM)` |
+| `harena_iactus` | Joins the thrown acorn to the dungeon: throws in hand that come back one by one, the nearest enemy when nobody aims, barrels, the switches as settings. | put `d->iactus.voluntates[k]` before `harena_descensus_gradi` |
+| `harena_iactus_pictura` | Draws acorns, turrets, the aimed path with its landing circle, and the throws left above the head. | `harena_iactus_locare(ip, &iactus, index, mundi)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
 | `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |
 | `harena_acta` | Records and replays the player's input. | `harena_acta_addere(&acta, voluntates)` |

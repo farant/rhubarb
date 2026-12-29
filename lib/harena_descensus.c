@@ -53,6 +53,7 @@ _locum_novum (
     d->post_casum  = ZEPHYRUM;
     d->exitus      = ZEPHYRUM;
     d->ad_exitum   = FALSUM;
+    harena_iactus_incipere(&d->iactus);
 }
 
 b32
@@ -205,8 +206,8 @@ _in_hypogeum_redire (
     HarenaViaticum v;
 
     /* amuleta et corda addita hypogeum interim servavit */
-    d->in_saltu  = FALSUM;
-    d->in_carro  = FALSUM;
+    d->in_saltu = FALSUM;
+    d->in_carro = FALSUM;
     harena_hypogeum_viaticum(&d->hypogeum, pugna, &v);
     v.profunditas = profunditas + I;
     _locum_novum(d);
@@ -311,11 +312,11 @@ _exitum_curare (
     per (k = ZEPHYRUM; k < pugna->athletarum; k++)
     {
         constans PugnaAthleta* a      = &pugna->athletae[k];
-                          f32  dx     = x - a->x;
-                          f32  dz     = z - a->z;
-                          f32  longe  = dx * dx + dz * dz;
-                          f32  versus = dx * voluntates[k].x
-                              + dz * voluntates[k].z;
+                          f32  d_x     = x - a->x;
+                          f32  d_z     = z - a->z;
+                          f32  longe  = d_x * d_x + d_z * d_z;
+                          f32  versus = d_x * voluntates[k].x
+                              + d_z * voluntates[k].z;
 
         si (   a->actus == PUGNA_IACET || longe
             > MONITI_PROPE * MONITI_PROPE)
@@ -347,7 +348,8 @@ _hypogeum_agere (
     si (   h->transitus == I && harena_saltus_solum_est(
         mores->saltus_per, profunditas + I)
         && ((harena_carrus_solum_est(mores->saltus_per,
-        mores->carrus_per, profunditas + I) && harena_descensus_in_carrum(
+        mores->carrus_per, profunditas + I)
+            && harena_descensus_in_carrum(
         d, pugna, mores, profunditas + I))
         || harena_descensus_in_saltum(d, pugna, mores,
         profunditas + I)))
@@ -367,6 +369,11 @@ _hypogeum_agere (
     {
         harena_merces_post(&d->merces, mores->mercium, h, pugna,
             mores->pugnae, voluntates, priores, PUGNA_DT);
+    }
+    si (mores->iactus && h->solum.profunditas == profunditas)
+    {
+        harena_iactus_gradi(&d->iactus, mores->iactus, h, pugna,
+            mores->pugnae, mores->incolarum, PUGNA_DT);
     }
     si (h->solum.profunditas != profunditas)
     {

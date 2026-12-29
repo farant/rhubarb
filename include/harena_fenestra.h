@@ -7,7 +7,7 @@
 /* <aedilis corpus="lib/harena_fenestra.c"/> */
 
 #include "latina.h"
-#include "harena_personae.h"
+#include "personae_ludi.h"
 #include "harena_sedes.h"
 #include "ligamina.h"
 #include "piscina.h"
@@ -21,6 +21,7 @@ nomen enumeratio {
     HARENA_ACTIO_ICTUS,
     HARENA_ACTIO_SALTUS,
     HARENA_ACTIO_FUGA,
+    HARENA_ACTIO_IACTUS,
     HARENA_ACTIO_PAUSA,
     HARENA_ACTIO_ITERUM,
     HARENA_ACTIO_PERSONA,        /* alia persona */
@@ -30,7 +31,7 @@ nomen enumeratio {
     HARENA_ACTIO_PERSONA_PRIOR,
     HARENA_ACTIO_PERSONA_I,      /* haec et sex sequentes: 1 .. 7 */
     HARENA_ACTIO_PERSONA_ULTIMA = HARENA_ACTIO_PERSONA_I
-        + (integer)HARENAE_PERSONAE - I,
+        + (integer)PERSONAE_LUDI - I,
     HARENA_ACTIONES
 } HarenaActio;
 
@@ -44,6 +45,11 @@ nomen structura {
             b32 abest;           /* moderamen eius modo seiunctum */
             b32 focus_amissus;   /* ab ultima lectione */
             b32 initus;          /* FALSUM: claves negleguntur */
+            f32 mus_dextrorsum;  /* -1 .. 1 a medio fenestrae */
+            f32 mus_sursum;
+            b32 mus_tentus;      /* bulla sinistra */
+            b32 mus_ictus;       /* pressa ab ultima lectione */
+            b32 mus_motus;       /* item: motus aut pressus */
 } HarenaFenestra;
 
 /* ut saltator_fenestra_aperire */
@@ -66,6 +72,14 @@ harena_fenestra_curare (
 vacuum
 harena_fenestra_socium_dimittere (
     HarenaFenestra* f);
+
+/* baculus dexter, ut supra; claves nihil dant */
+vacuum
+harena_fenestra_intentum (
+    constans HarenaFenestra* f,
+                        i32  lusor,
+                        f32* dextrorsum,
+                        f32* sursum);
 
 /* in SCHIRMO: @dextrorsum et @sursum, -1 .. 1. @lusor: 0 aut I */
 vacuum

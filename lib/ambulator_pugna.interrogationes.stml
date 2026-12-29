@@ -1,0 +1,12 @@
+<interrogationes unitas="ambulator_pugna">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do slimes and combat work in the walker?
+    <responsum symbolum="ambulator_pugna_incipere ambulator_pugna_ferire ambulator_pugna_curare ambulator_pugna_purgare" via="tools/ambulator.c">ambulator_pugna_incipere
+      once, ambulator_pugna_ferire for a strike press, and
+      ambulator_pugna_curare every frame BEFORE the world moves. It fills
+      slime homes near the character and moves the body itself only while
+      the character strikes, dodges, stomps, is hurt or lies down. Call
+      ambulator_pugna_purgare when the character is carried elsewhere.</responsum>
+  </interrogatio>
+</interrogationes>

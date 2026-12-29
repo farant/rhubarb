@@ -1,5 +1,5 @@
 /* harena_gigas_pictura.h - PICTURA GIGANTIS: conclave eius muscosum,
- * gigas ipse, saxa, undae soli et loca signata, in indicem scaenae
+ * pulvis, tremor, oculus. Gigantem ipsum gigas_pictura.h pingit.
  *
  * Cyclus cuiusque actus per partes ita aptatur, ut ictus picturae et
  * ictus gigantis (gigas.h) simul cadant, quicumque numeri in tabula

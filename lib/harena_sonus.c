@@ -108,58 +108,6 @@ hic_manens constans structura {
         0.95f, 0.05f } }
 };
 
-/* gigas: omnia gravia et longa; index: GigasEventusGenus */
-hic_manens constans structura {
-    GigasEventusGenus  eventus;
-   constans character* titulus;
-                  f32  lucrum;
-     SonitusParametra  p;
-} GIGANTIS[] = {
-    { GIGAS_EVENTUS_SURGIT, "gigas_surgit", 0.6f, { 4.0f, 0.10f,
-        0.60f, 0.0f, 0.80f, 160.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-        0.0f, 0.5f, 0.0f, 520.0f, 0.0f, 0.0f, 0.0f, 0.80f, 0.1f } },
-    { GIGAS_EVENTUS_RUGIT, "gigas_rugit", 0.9f, { 1.0f, 0.06f, 0.55f,
-        0.2f, 0.60f, 62.0f, -0.6f, 0.0f, 1.6f, 17.0f, 1.0f, 0.0f,
-        0.5f, 0.0f, 900.0f, 0.0f, 0.0f, 0.0f, 0.70f, 0.1f } },
-    { GIGAS_EVENTUS_PASSUS, "gigas_passus", 0.45f, { 4.0f, 0.001f,
-        0.05f, 0.7f, 0.22f, 150.0f, -3.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-        0.0f, 0.5f, 0.0f, 420.0f, 0.0f, 0.0f, 0.0f, 0.80f, 0.15f } },
-    { GIGAS_EVENTUS_ADMONET, "gigas_admonet", 0.6f, { 1.0f, 0.05f,
-        0.22f, 0.0f, 0.25f, 88.0f, 3.0f, 0.0f, 0.8f, 13.0f, 1.0f,
-        0.0f, 0.5f, 0.0f, 1100.0f, 0.0f, 0.0f, 0.0f, 0.50f, 0.1f } },
-    { GIGAS_EVENTUS_IACIT, "gigas_iacit", 0.6f, { 4.0f, 0.03f, 0.10f,
-        0.0f, 0.30f, 900.0f, -4.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-        0.5f, 0.0f, 1500.0f, 120.0f, 0.0f, 0.0f, 0.60f, 0.1f } },
-    { GIGAS_EVENTUS_FRANGITUR, "gigas_frangitur", 0.8f, { 4.0f, 0.001f,
-        0.07f, 0.8f, 0.35f, 340.0f, -4.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-        0.0f, 0.5f, 0.0f, 1300.0f, 0.0f, 0.0f, 0.0f, 0.80f, 0.15f } },
-    { GIGAS_EVENTUS_QUATIT, "gigas_quatit", 1.0f, { 4.0f, 0.001f, 0.14f,
-        0.9f, 0.70f, 170.0f, -2.5f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-        0.5f, 0.0f, 620.0f, 0.0f, 0.0f, 0.0f, 0.95f, 0.05f } },
-    { GIGAS_EVENTUS_UNDA, "gigas_unda", 0.5f, { 4.0f, 0.08f, 0.35f,
-        0.0f, 0.60f, 260.0f, 1.5f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.5f,
-        0.0f, 800.0f, 0.0f, 0.0f, 0.0f, 0.60f, 0.1f } },
-    { GIGAS_EVENTUS_VERRIT, "gigas_verrit", 0.7f, { 4.0f, 0.04f, 0.08f,
-        0.0f, 0.28f, 620.0f, -5.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-        0.5f, 0.0f, 1200.0f, 80.0f, 0.0f, 0.0f, 0.75f, 0.1f } },
-    { GIGAS_EVENTUS_RESISTIT, "gigas_resistit", 0.45f, { 0.0f, 0.001f,
-        0.015f, 0.6f, 0.07f, 720.0f, -6.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-        0.0f, 0.25f, 0.0f, 2600.0f, 300.0f, 0.0f, 0.0f, 0.35f,
-        0.2f } },
-    { GIGAS_EVENTUS_DOLET, "gigas_dolet", 0.6f, { 4.0f, 0.001f, 0.05f,
-        0.7f, 0.18f, 420.0f, -8.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-        0.5f, 0.0f, 1800.0f, 0.0f, 0.0f, 0.0f, 0.70f, 0.15f } },
-    { GIGAS_EVENTUS_TITUBAT, "gigas_titubat", 0.8f, { 1.0f, 0.02f,
-        0.25f, 0.3f, 0.45f, 105.0f, -2.0f, 0.0f, 1.2f, 11.0f, 1.0f,
-        0.0f, 0.5f, 0.0f, 1000.0f, 0.0f, 0.0f, 0.0f, 0.60f, 0.1f } },
-    { GIGAS_EVENTUS_GENUA, "gigas_genua", 0.8f, { 4.0f, 0.001f, 0.08f,
-        0.8f, 0.40f, 170.0f, -3.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-        0.5f, 0.0f, 560.0f, 0.0f, 0.0f, 0.0f, 0.90f, 0.05f } },
-    { GIGAS_EVENTUS_CADIT, "gigas_cadit", 1.0f, { 4.0f, 0.001f, 0.25f,
-        0.9f, 1.10f, 140.0f, -1.5f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-        0.5f, 0.0f, 560.0f, 0.0f, 0.0f, 0.0f, 0.95f, 0.0f } }
-};
-
 /* catena finita: gravior */
 hic_manens constans SonitusParametra MAGNUS = { 4.0f,
         0.001f, 0.05f, 0.9f, 0.24f, 520.0f, -9.0f, 0.0f, 0.0f,
@@ -173,10 +121,14 @@ hic_manens constans SonusLociStratum STRATA[] = {
     { "ventus", "ventus", SONUS_LOCI_CONTINUUM, 0.07f,
         { 1.0f, 1.0f, 1.0f, 1.0f }, 0.0f, 0.0f, 0.0f,
         { SEMPER, SEMPER, SEMPER, SEMPER, SEMPER, SEMPER }, 0.0f,
-        0.0f }
+        0.0f },
+    { "rivus", "rivus", SONUS_LOCI_CONTINUUM, 0.13f,
+        { 1.0f, 1.0f, 1.0f, 1.0f }, 0.0f, 0.0f, 0.0f,
+        { SEMPER, SEMPER, SEMPER, { 0.0f, 1.0f }, SEMPER, SEMPER },
+        0.0f, 0.0f }
 };
 
-/* contextus: BibliothecaRerum */
+/* contextus hic: BibliothecaRerum; in _locum_legere: HarenaSonus */
 interior b32
 _viam_soni (
               vacuum* contextus,
@@ -202,8 +154,9 @@ _locum_legere (
            vacuum* contextus,
    SonusLociLocus* locus)
 {
-    (vacuum)contextus;
     memset(locus->factores, ZEPHYRUM, magnitudo(locus->factores));
+    locus->factores[SONUS_LOCI_AQUA]
+        = ((constans HarenaSonus*)contextus)->aqua;
 }
 
 hic_manens constans structura {
@@ -226,7 +179,27 @@ hic_manens constans structura {
     { "harena_sanat", 0.5f, { 1.0f,
         0.02f, 0.15f, 0.1f, 0.4f, 520.0f, 1.5f, 0.0f, 0.0f,
         0.0f, 1.25f, 0.12f, 0.5f, 0.0f, 4000.0f, 100.0f, 0.0f, 0.0f,
-        0.42f, 0.02f } }
+        0.42f, 0.02f } },
+    { "harena_aspergo", 0.75f, { 4.0f,
+        0.004f, 0.07f, 0.6f, 0.45f, 1400.0f, -3.5f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 1900.0f, 160.0f, 0.0f, 0.0f,
+        0.70f, 0.1f } },
+    { "harena_iactus", 0.4f, { 1.0f,
+        0.002f, 0.03f, 0.1f, 0.1f, 380.0f, 6.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 3000.0f, 120.0f, 0.0f, 0.0f,
+        0.42f, 0.06f } },
+    { "harena_rumpitur", 0.5f, { 1.0f,
+        0.001f, 0.03f, 0.3f, 0.12f, 240.0f, -8.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 3200.0f, 70.0f, 0.0f, 0.0f,
+        0.45f, 0.08f } },
+    { "harena_resilit", 0.4f, { 1.0f,
+        0.001f, 0.02f, 0.2f, 0.09f, 620.0f, 5.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 4000.0f, 150.0f, 0.0f, 0.0f,
+        0.42f, 0.08f } },
+    { "harena_germinat", 0.5f, { 1.0f,
+        0.01f, 0.12f, 0.2f, 0.3f, 300.0f, 4.0f, 0.0f, 0.0f,
+        0.0f, 1.5f, 0.08f, 0.5f, 0.0f, 3600.0f, 90.0f, 0.0f, 0.0f,
+        0.42f, 0.03f } }
 };
 
 vacuum
@@ -281,13 +254,7 @@ harena_sonum_aperire (
         (vacuum)sonus_brevis_parare(&s->ambiens, RERUM[k].titulus,
             &RERUM[k].p, (i64)(k + L), &s->rerum[k]);
     }
-    per (k = ZEPHYRUM; k < (i32)(magnitudo(GIGANTIS)
-        / magnitudo(GIGANTIS[ZEPHYRUM])); k++)
-    {
-        (vacuum)sonus_brevis_parare(&s->ambiens, GIGANTIS[k].titulus,
-            &GIGANTIS[k].p, (i64)(k + CC),
-            &s->gigantis[GIGANTIS[k].eventus]);
-    }
+    gigas_sonum_parare(&s->gigantis, &s->ambiens);
     (vacuum)sonus_brevis_parare(&s->ambiens, "harena_magnus", &MAGNUS,
         XCIX, &s->breves[SONUS_MAGNUS]);
     redde sonus_ambiens_aperire(&s->ambiens);
@@ -333,29 +300,16 @@ harena_sonum_gigantis (
        HarenaSonus* s,
     constans Gigas* gigas)
 {
-    i32 sonuerunt = ZEPHYRUM;
-    i32 k;
-    i32 j;
+    gigas_sonum_gradui(&s->gigantis, &s->ambiens, gigas, 0.0f, 0.0f,
+        0.0f);
+}
 
-    per (k = ZEPHYRUM; k < gigas->eventuum; k++)
-    {
-        GigasEventusGenus genus = gigas->eventus[k].genus;
-
-        si (sonuerunt & ((i32)I << (i32)genus))
-        {
-            perge;
-        }
-        sonuerunt |= (i32)I << (i32)genus;
-        per (j = ZEPHYRUM; j < (i32)(magnitudo(GIGANTIS)
-            / magnitudo(GIGANTIS[ZEPHYRUM])); j++)
-        {
-            si (GIGANTIS[j].eventus == genus)
-            {
-                (vacuum)sonus_brevis_sonare(&s->ambiens,
-                    &s->gigantis[genus], GIGANTIS[j].lucrum, 0.0f);
-            }
-        }
-    }
+vacuum
+harena_sonum_aquae (
+    HarenaSonus* s,
+            f32  pars)
+{
+    s->aqua = pars;
 }
 
 vacuum
@@ -364,7 +318,7 @@ harena_sonum_curare (
             s64  ms)
 {
     (vacuum)sonus_ambiens_curare(&s->ambiens, TEMPUS_ANNI, (f32)HORA,
-        ms, _locum_legere, NIHIL);
+        ms, _locum_legere, s);
 }
 
 vacuum

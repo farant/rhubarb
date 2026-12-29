@@ -132,7 +132,7 @@ _sectio_recusare (
     CREDO_FALSUM(acta_ludi_iussum_addere(&a, "a\nb"));
 
     prava        = FORMA;
-    prava.axium  = V;
+    prava.axium  = ACTA_LUDI_AXES + I;
     CREDO_FALSUM(acta_ludi_creare(&a, &prava, II, c->piscina));
 }
 

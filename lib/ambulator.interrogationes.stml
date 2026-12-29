@@ -32,5 +32,22 @@
       relative to it. In the fixed view the right stick does
       nothing.</responsum>
   </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>which keys and gamepad buttons fight the slimes in the walker?
+    <responsum symbolum="ambulator_pugna_ferire" via="tools/ambulator.c">Gamepad
+      X, key j, or key x away from a wall strikes; three presses make a
+      chain; in the air it is a stomp. B or f dodges while a slime hunts
+      you and is the long dash otherwise. The season is then on the right
+      stick click (or k) and the focus mode on b. -pugna 0 turns slimes
+      and combat off.</responsum>
+  </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn down or turn off the blur in the walker?
+    <responsum symbolum="acies_visus_in_lucem" via="tools/ambulator.c">Keys
+      - and = make it weaker and stronger, and the walker remembers it.
+      -acies-vis N starts with a strength in percent: 0 off, 50 the
+      default, 100 the small-model look. -passus runs use 100, so
+      reference pictures do not change.</responsum>
+  </interrogatio>
 
 </interrogationes>

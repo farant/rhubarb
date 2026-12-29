@@ -91,7 +91,7 @@ _sectio_distributio (
 
     CREDO_GRADUS("verbum solum, et verbum cum argumento");
     rogationes_respondere(&f, "locus", r, ROGATIONES_RESPONSUM);
-    CREDO_LITERAE_AEQUALES(r, "locus [] 4096\n");
+    CREDO_LITERAE_AEQUALES(r, "locus [] 16384\n");
     rogationes_respondere(&f, "imago a b.png", r,
         ROGATIONES_RESPONSUM);
     CREDO_LITERAE_AEQUALES(r, "imago [a b.png]\n");
@@ -130,7 +130,7 @@ _sectio_iussa (
     rogationes_respondere(&f, "i 1 2", r, ROGATIONES_RESPONSUM);
     CREDO_LITERAE_AEQUALES(r, "itur\n");
     rogationes_respondere(&f, "locus", r, ROGATIONES_RESPONSUM);
-    CREDO_LITERAE_AEQUALES(r, "locus [] 4096\n");
+    CREDO_LITERAE_AEQUALES(r, "locus [] 16384\n");
     CREDO_AEQUALIS_I32(ludus.iussa, I);
 
     CREDO_GRADUS("tabula communis sine opere ludi");

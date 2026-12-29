@@ -7,7 +7,7 @@
 #include "harena_acta.h"
 #include "harena_conclave.h"
 #include "harena_mores.h"
-#include "harena_personae.h"
+#include "personae_ludi.h"
 #include "piscina.h"
 #include "pugna.h"
 #include "pugna_automaton.h"
@@ -56,6 +56,8 @@ _sectio_acta (
     PugnaVoluntas v[PUGNA_ATHLETAE];
     PugnaVoluntas w[PUGNA_ATHLETAE];
     PugnaVoluntas ultima;
+   IactusVoluntas iactus[PUGNA_ATHLETAE];
+   IactusVoluntas lecti[PUGNA_ATHLETAE];
               i32 k;
               i32 iteratae = ZEPHYRUM;
 
@@ -68,7 +70,7 @@ _sectio_acta (
     {
         v[ZEPHYRUM] = harena_acta_voluntas(pugna_automaton_voluntas(
             &prima, ZEPHYRUM));
-        si (!harena_acta_addere(&acta, v))
+        si (!harena_acta_addere(&acta, v, NIHIL))
         {
             CREDO_VERUM(FALSUM);
             redde;
@@ -78,7 +80,7 @@ _sectio_acta (
     CREDO_VERUM(harena_acta_legere(&lecta, harena_acta_scribere(&acta,
         c->piscina), c->piscina));
     harena_conclave_incipere(&altera, &m, I, XVII);
-    dum (harena_acta_proxima(&lecta, v))
+    dum (harena_acta_proxima(&lecta, v, NIHIL))
     {
         pugna_gradi(&altera, &m, v, PUGNA_DT);
         iteratae++;
@@ -91,15 +93,34 @@ _sectio_acta (
     CREDO_AEQUALIS_I32(lecta.forma.axium, II);
     v[I].x       = -1.0f;
     v[I].saltus  = VERUM;
-    CREDO_VERUM(harena_acta_addere(&acta, v));
+    CREDO_VERUM(harena_acta_addere(&acta, v, NIHIL));
     CREDO_VERUM(harena_acta_legere(&lecta, harena_acta_scribere(&acta,
         c->piscina), c->piscina));
     CREDO_AEQUALIS_I32(lecta.forma.axium, IV);
-    dum (harena_acta_proxima(&lecta, w))
+    dum (harena_acta_proxima(&lecta, w, NIHIL))
     {
         ultima = w[I];
     }
     CREDO_VERUM(ultima.x < -0.99f && ultima.saltus && !ultima.ictus);
+
+    CREDO_GRADUS("iactus utriusque servatur; motus secundi manet");
+    memset(iactus, ZEPHYRUM, magnitudo(iactus));
+    iactus[ZEPHYRUM].x  = 0.5f;
+    iactus[I].z         = -1.0f;
+    iactus[I].iacit     = VERUM;
+    CREDO_VERUM(harena_acta_addere(&acta, v, iactus));
+    CREDO_VERUM(harena_acta_legere(&lecta, harena_acta_scribere(&acta,
+        c->piscina), c->piscina));
+    CREDO_AEQUALIS_I32(lecta.forma.axium, VIII);
+    memset(iactus, ZEPHYRUM, magnitudo(iactus));
+    dum (harena_acta_proxima(&lecta, w, lecti))
+    {
+        ultima = w[I];
+        memcpy(iactus, lecti, magnitudo(iactus));
+    }
+    CREDO_VERUM(ultima.x < -0.99f && ultima.saltus);
+    CREDO_VERUM(iactus[ZEPHYRUM].x > 0.49f && !iactus[ZEPHYRUM].iacit);
+    CREDO_VERUM(iactus[I].z < -0.99f && iactus[I].iacit);
 }
 
 /* tabella ad nomen movetur */
@@ -205,15 +226,15 @@ _sectio_personae (
 
     causa.textus[ZEPHYRUM] = '\0';
     CREDO_VERUM(harena_mores_instituere(tabula, &visus, &causa));
-    CREDO_NIHIL(harena_persona(HARENAE_PERSONAE));
-    CREDO_AEQUALIS_I32(harena_personam_invenire("nemo"),
-        HARENAE_PERSONAE);
-    per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
+    CREDO_NIHIL(persona_ludi(PERSONAE_LUDI));
+    CREDO_AEQUALIS_I32(personam_ludi_invenire("nemo"),
+        PERSONAE_LUDI);
+    per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
     {
-        constans HarenaPersona* persona = harena_persona(k);
+        constans PersonaLudi* persona = persona_ludi(k);
 
         CREDO_NON_NIHIL(persona);
-        CREDO_AEQUALIS_I32(harena_personam_invenire(persona->titulus),
+        CREDO_AEQUALIS_I32(personam_ludi_invenire(persona->titulus),
             k);
         CREDO_VERUM(visus.portata[k] > persona->portata - 0.0001f
             && visus.portata[k] < persona->portata + 0.0001f);

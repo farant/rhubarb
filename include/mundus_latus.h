@@ -215,6 +215,11 @@ nomen structura {
                   Statua* persona;      /* NIHIL: nulla aut recusata */
                   chorda  sigillum_personae;
                   chorda  causa_personae;
+          StatuaMomentum* momenta_personae;    /* in piscina_personae */
+                     i32  momentorum_personae;
+    /* mundus_latus_fontem_personae_ponere; NIHIL: volumen solum */
+    chorda (*fons_personae)(vacuum*, chorda, Piscina*);
+                  vacuum* fontis_personae_ctx;
     /* persona ducta: corpus, iussa, oculus (kinetica);
      * lusor.oculus_liber ex statu 'visus' ante usum scribitur */
              MundusLusor lusor;
@@ -519,6 +524,20 @@ nomen vacuum (*MundusLatusPictorSuperior) (
        s32  y,
        s32  latitudo,
        s32  altitudo);
+
+/* FONS PERSONAE: octeti GLB pro statua voluminis eiusdem tituli (ut
+ * eadem persona cum cyclis pluribus); chorda vacua: volumen legitur.
+ * Persona iam lecta denuo legitur */
+nomen chorda (*MundusLatusFonsPersonae) (
+     vacuum* ctx,
+     chorda  titulus,
+    Piscina* piscina);
+
+vacuum
+mundus_latus_fontem_personae_ponere (
+        MundusLatusMontatio* m,
+    MundusLatusFonsPersonae  fons,
+                     vacuum* ctx);
 
 vacuum
 mundus_latus_pictorem_superiorem_ponere (

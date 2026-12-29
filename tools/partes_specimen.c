@@ -2,7 +2,7 @@
  * subterranei (partes_hypogei.h) in cubiculo uno compositae, oculo
  * harenae, in plagulam PNG
  *
- * Usus: bin/partes_specimen [-thema caverna|cella] [-magnitudo LxA]
+ * Usus: bin/partes_specimen [-thema caverna|cella|cisterna] [-magnitudo LxA]
  *           [-basis VIA] [-res RADIX] [-series] [-longe]
  *   -series: non cubiculum, sed partes omnes in ordine
  *   -longe:  oculus remotior, cubiculum totum
@@ -61,7 +61,7 @@ interior integer
 _usus (vacuum)
 {
     fprintf(stderr,
-        "usage: partes_specimen [-thema caverna|cella] [-series]\n"
+        "usage: partes_specimen [-thema caverna|cella|cisterna] [-series]\n"
         "                       [-longe] [-magnitudo WxH]\n"
         "                       [-basis PATH] [-res DIR]\n"
         "Draws the room pieces to PATH.png, with a hidden window.\n"
@@ -111,9 +111,11 @@ _optiones_legere (
         }
         alioquin si (   strcmp(argv[k], "-thema")  == ZEPHYRUM
                      && (strcmp(valor, "caverna")  == ZEPHYRUM
-                         || strcmp(valor, "cella") == ZEPHYRUM))
+                         || strcmp(valor, "cella") == ZEPHYRUM
+                         || strcmp(valor, "cisterna") == ZEPHYRUM))
         {
-            o->thema = valor[I] == 'a' ? PARTES_CAVERNA : PARTES_CELLA;
+            o->thema = valor[I] == 'a' ? PARTES_CAVERNA : valor[I] == 'e'
+                ? PARTES_CELLA : PARTES_CISTERNA;
         }
         alioquin si (   strcmp(argv[k], "-magnitudo") == ZEPHYRUM
                      && sscanf(valor, "%dx%d", &l, &a) == II && l >= 160
@@ -340,6 +342,9 @@ _cubiculum (
     _rem(cursus, PARS_CRYSTALLI, I, 4.9f, -5.0f);
     _rem(cursus, PARS_CRYSTALLI, II, -9.0f, 2.4f);
     _rem(cursus, PARS_FILICES, I, -1.9f, -5.0f);
+    _rem(cursus, PARS_AMPHORAE, I, 1.9f, -4.6f);
+    _rem(cursus, PARS_NYMPHAEAE, I, 0.9f, 3.4f);
+    _rem(cursus, PARS_NYMPHAEAE, II, -0.9f, -1.0f);
     _rem(cursus, PARS_DOLIUM, I, -8.9f, -4.9f);
     _rem(cursus, PARS_DOLIUM, II, -8.9f, -3.8f);
     _molem(cursus, PARS_ARCA, II, II, ZEPHYRUM, ZEPHYRUM, I, 8.2f, -4.4f, 0, 2.25f);

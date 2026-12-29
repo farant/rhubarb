@@ -322,7 +322,7 @@ harena_scriptura_carrus (
         harena_scriptura_linea(s, CL, VERUM, color,
             "Jump the gaps and the rocks");
         harena_scriptura_linea(s, CLXI, VERUM, color,
-            "Hold the button to jump higher");
+            "The longer you hold, the higher you jump");
     }
 }
 

@@ -1,0 +1,10 @@
+<interrogationes unitas="ambulator_pugna_sonus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do combat events make a sound in the walker?
+    <responsum symbolum="ambulator_pugna_sonum_parare ambulator_pugna_sonum_gradui" via="tools/ambulator.c">ambulator_pugna_sonum_parare
+      builds the short sounds for an ambient sound that is already
+      started; ambulator_pugna_sonum_gradui after each fight step plays
+      one per kind of event, quieter with distance.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -27,6 +27,7 @@
 
 #define HARENA_CARRUS_FINIS  XLVIII      /* gradus post metam */
 #define HARENA_CARRUS_SEDES  0.55f       /* pedes supra rotas */
+#define HARENA_CARRUS_AMPLITUDO 1.9f     /* oculi summa */
 
 nomen structura {
     HarenaCarrusCampus campus;
@@ -44,6 +45,8 @@ nomen structura {
                                       * nondum */
                    f32 oculus_x;
                    f32 oculus_y;
+                   f32 oculus_amplitudo;   /* I: solita; in montibus
+                                            * ipsa crescit */
 } HarenaCarrus;
 
 /* suntne ex solis a latere quaedam carri? quodque @per_carros-um eorum

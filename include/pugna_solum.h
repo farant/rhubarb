@@ -33,7 +33,7 @@
 #define PUGNA_SOLUM_ATHLETA 0.5f
 
 nomen structura {
-              PugnaTerra terra;
+              PugnaTerra  terra;
     constans MundusSolum* solum;     /* vocans scribit; NIHIL: nullum */
 } PugnaSolum;
 

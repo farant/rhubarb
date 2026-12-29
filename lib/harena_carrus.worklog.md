@@ -16,3 +16,24 @@
 - The acorns lie on the arcs of proven jumps, so all can be collected.
 - `pugna_gradi` never runs here either: the athletes are written from
   outside, as in `harena_saltus`.
+
+## 2026-12-28 (night): longer jumps, hills, zoom (after Fran played it)
+
+- Jump: a tap is as before (1.5 high). The upward speed falls fast to 5 and
+  is then nearly constant while the button is held, so height follows the
+  hold time: 20 steps 2.7 (the old maximum), 46 steps about 4.4.
+- Speed depends on the place only (slope of the tract), never on what
+  happened before. So step n is always at the same x and the proof stays a
+  search along one line. Do not add speed that depends on the player.
+- A jump keeps the vertical motion of the slope (`clivi_vy`). Without it a
+  jump on a steep climb would hardly leave the rails. Landing compares with
+  the motion of the rail below, so a cart rising out of a climb is not
+  pulled onto a ledge from beneath.
+- "Fallen" is now measured from the lower of the last rail and the rail
+  below, because one can fly far down a hill.
+- Sections 2, 5, 8 are hills: climb and drop, a broken crest, a valley with
+  a rock, a drop into a gap. Slope at most about 1.2.
+- Zoom comes from the track alone: the range of rail heights from 5 behind
+  to 19 ahead must fit. Flat sections stay at 1, hills reach about 1.9.
+- 1200 tracks all finishable again, tightest window 9 steps, 134 ms per
+  track on the Alienware.

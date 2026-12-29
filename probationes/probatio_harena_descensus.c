@@ -287,7 +287,81 @@ _sectio_carrus (
     CREDO_AEQUALIS_S32(l->d.merces.peculium.nummi, ante);
 }
 
+/* glans: copia, refectio, petitio, dolia; sine numeris eius nihil */
+interior vacuum
+_sectio_iactus (
+    CredoContextus* c)
+{
+                 Ludus* l        = _ludum_parare(II);
+     HarenaIactusMores  iactuum  = harena_iactus_mores_ordinarii();
+     HarenaIactusLusor* m        = &l->d.iactus.lusores[ZEPHYRUM];
+        IactusVoluntas* v        = &l->d.iactus.voluntates[ZEPHYRUM];
+         PugnaVoluntas  stat     = _versus(0.0f, 0.0f);
+                   i32  k;
+                   i32  volant = ZEPHYRUM;
+                   f32  x;
+
+    (vacuum)c;
+    v->x      = 0.5f;
+    v->iacit  = VERUM;
+    CREDO_GRADUS("sine numeris nemo iacit");
+    (vacuum)_gradus(l, stat);
+    CREDO_FALSUM(l->d.iactus.agitur);
+
+    CREDO_GRADUS("bulla tenta: copia exit, una post alteram redit");
+    l->mores.iactus = &iactuum;
+    (vacuum)_gradus(l, stat);
+    CREDO_AEQUALIS_S32(m->glandes, (s32)II);
+    CREDO_VERUM(m->viarum == I && m->viae[ZEPHYRUM].cadit);
+    CREDO_VERUM(l->p.athletae[ZEPHYRUM].ante_x > 0.99f);
+    per (k = ZEPHYRUM; k < XL; k++)
+    {
+        (vacuum)_gradus(l, stat);
+    }
+    CREDO_AEQUALIS_S32(m->glandes, (s32)ZEPHYRUM);
+    CREDO_VERUM(m->refectio > 0.4f);
+    v->iacit = FALSUM;
+    per (k = ZEPHYRUM; k < 72u; k++)
+    {
+        (vacuum)_gradus(l, stat);
+    }
+    CREDO_AEQUALIS_S32(m->glandes, (s32)I);
+
+    CREDO_GRADUS("athleta interim suo itinere it");
+    x = l->p.athletae[ZEPHYRUM].x;
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        (vacuum)_gradus(l, _versus(-1.0f, 0.0f));
+    }
+    CREDO_VERUM(l->p.athletae[ZEPHYRUM].x < x - 0.3f);
+
+    CREDO_GRADUS("modi in ludo ipso mutantur");
+    iactuum.modi[IACTUS_FINDE]  = VERUM;
+    v->iacit                    = VERUM;
+    (vacuum)_gradus(l, stat);
+    per (k = ZEPHYRUM; k < MISSILIA_MAXIMA; k++)
+    {
+        volant += l->d.iactus.missilia.volantia[k].adest ? I : ZEPHYRUM;
+    }
+    CREDO_AEQUALIS_I32(volant, III);
+
+    CREDO_GRADUS("dolium accenditur");
+    l->d.hypogeum.doliorum                = I;
+    l->d.hypogeum.dolia[ZEPHYRUM].x       = 50.0f;
+    l->d.hypogeum.dolia[ZEPHYRUM].z       = 50.0f;
+    l->d.hypogeum.dolia[ZEPHYRUM].status  = HARENA_DOLIUM_STAT;
+    harena_hypogeum_dolia_accendere(&l->d.hypogeum, &l->p,
+        &l->incolarum, 53.0f, 50.0f, 1.0f);
+    CREDO_AEQUALIS_I32((i32)l->d.hypogeum.dolia[ZEPHYRUM].status,
+        (i32)HARENA_DOLIUM_STAT);
+    harena_hypogeum_dolia_accendere(&l->d.hypogeum, &l->p,
+        &l->incolarum, 51.0f, 50.0f, 1.0f);
+    CREDO_AEQUALIS_I32((i32)l->d.hypogeum.dolia[ZEPHYRUM].status,
+        (i32)HARENA_DOLIUM_ARDET);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "iactus", _sectio_iactus, _parare, _purgare, NIHIL, NIHIL },
     { "carrus", _sectio_carrus, _parare, _purgare, NIHIL, NIHIL },
     { "cursus", _sectio_cursus, _parare, _purgare, NIHIL, NIHIL },
     { "exitus", _sectio_exitus, _parare, _purgare, NIHIL, NIHIL },
