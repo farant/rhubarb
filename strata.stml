@@ -76,6 +76,8 @@
                      moderamen_frons moderamen_intentum moderamen_introitus moderamen_lusor
                      moderamen_sedes moderamen_stml moderamen_zona"/>
     <familia titulus="solum" moduli="mundus_solum"/>
+    <familia titulus="mathematica" moduli="mathematica"
+             descriptio="sinus, cosinus, potentia: bita eadem in omni machina"/>
     <familia titulus="collisio" moduli="collisio"
              descriptio="capsae mobiles inter capsas: geometria sola"/>
     <familia titulus="opera" moduli="opifices stamen auscultator captura passus_fixus
@@ -129,9 +131,13 @@
     <familia titulus="solidum" moduli="solidum" utitur="fixus polyhedrum"/>
     <familia titulus="polyhedrum" moduli="polyhedrum"/>
     <familia titulus="corpora"
-             descriptio="corpora rigida: formae et moles, arbor capsarum, tactus"
-             moduli="corpora_forma corpora_index corpora_tactus"/>
+             descriptio="corpora rigida: formae et moles, arbor capsarum, tactus, mundus"
+             moduli="corpora corpora_forma corpora_index corpora_solutor
+                     corpora_solutor_interna corpora_tactus
+                     corpora_tactus_interna corpora_vector_interna"/>
     <familia titulus="fixus" moduli="fixus"/>
+    <familia titulus="hypogeum" moduli="hypogeum hypogeum_constitutio"
+             descriptio="consilium soli subterranei: cubicula, porta, clavis, incolae"/>
     <familia titulus="superficies" moduli="superficies"
              utitur="fixus textura_genita"/>
     <familia titulus="textura_genita" moduli="textura_genita" utitur="fixus"/>
@@ -155,6 +161,10 @@
                      ambulator_iussum ambulator_officina
                      genitor_index genitor_tabella"
              plagulae="tools/ambulator.c"/>
+    <familia titulus="mundi_vestigia"
+             descriptio="friationes mundi generati, ut machinae comparentur"
+             moduli="mundi_vestigia"
+             plagulae="tools/mundi_vestigia.c"/>
   </stratum>
 
   <!-- mundus_oculus et mundus_pictura: pictura tabulae $world; statuae_quadrum

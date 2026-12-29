@@ -1,0 +1,2550 @@
+/*
+ * corpora.c - mundus corporum rigidorum (vide corpora.h)
+ *
+ * GRADUS: paria nova ex arbore; tactus omnium parium vigilantium;
+ * excitatio; insulae; solutor; motus relatus; celeria ante fixum
+ * retenta; quies; eventus.
+ *
+ * STATUS est frustum unum (caput, deinde tabulae) et arbor capsarum.
+ * Memoria operis (MundusOpus) inter gradus nihil tenet et non
+ * servatur.
+ */
+
+#include "corpora.h"
+#include "corpora_index.h"
+#include "corpora_solutor_interna.h"
+#include "corpora_tactus.h"
+#include "corpora_tactus_interna.h"
+#include "corpora_vector_interna.h"
+
+#include <math.h>
+#include <string.h>
+
+#define VERSIO_STATUS        I
+#define SIGNUM_STATUS        0x43525055u    /* "CRPU" */
+#define CAPACITAS_MAXIMA     1000000u
+#define FINITUM_MAXIMUM      1.0e12f
+#define DIGESTUM_INITIUM     0x811C9DC5u
+#define DIGESTUM_FACTOR      0x01000193u
+/* folia arboris: quantum capsae augeantur et quot gradus motus
+ * praevideantur */
+#define MARGO_FOLII          0.1f
+#define GRADUS_PRAEVISI      4.0f
+/* pauciora paria: operarii moram solam addunt */
+#define PARIA_OPERIS         XXXII
+#define PARTES_MAXIMAE       (OPIFICES_OPERARII_MAXIMI + I)
+/* pars crassitudinis quam corpus uno gradu sine cura transit */
+#define PARS_CELERIS         0.5f
+#define ITERATIONES_CELERIS  XXXII
+
+nomen structura {
+                   i32 genus;
+    StereometriaVector a;
+    StereometriaVector b;
+                   f32 radius;
+                   s32 convexum;       /* -I: nullum */
+          CorporaSitus situs;          /* in corpore */
+        CorporaMateria materia;
+          CorporaMoles moles;          /* in corpore, iam locata */
+          CorporaCapsa capsa;          /* arta, margine aucta */
+                   i32 corpus;
+                   s32 sequens;        /* eiusdem corporis; aut inter
+                                          liberas */
+                   s32 folium;
+                   i32 viva;
+                   i32 mota;           /* paria eius quaerenda */
+} FormaStatus;
+
+nomen structura {
+    CorporaConvexum solidum;
+                f32 interior_radius;   /* a medio ad faciem proximam */
+                i32 usus;              /* 0: locus liber */
+} ConvexumStatus;
+
+nomen structura {
+             i32 signum;
+             i32 versio;
+             i32 octeti;
+CorporaCapacitas capacitas;
+    CorporaMores mores;
+             i32 corpora;              /* viva */
+             i32 formae;
+             i32 convexa;
+             i32 iunctiones;           /* in ordine */
+             s32 corpus_liberum;
+             s32 forma_libera;
+             i32 corporum_summa;       /* loci umquam adhibiti */
+             i32 formarum_summa;
+             i32 iunctiones_liberae;   /* in acervo */
+             i32 ictus;
+             i32 sopita;
+             i32 lapsa;
+   CorporaNumeri numeri;
+} Caput;
+
+/* quod de iunctione quoque gradu percurritur: paucis octetis, quia
+ * iunctiones dormientium multae sunt */
+nomen structura {
+    i32 corpus_a;
+    i32 corpus_b;
+    i32 punctorum;
+} Nodus;
+
+nomen structura {
+           CorporaTactus tactus;
+    CorporaTactusMemoria memoria;
+} TactusExitus;
+
+/* memoria gradus: nihil manet */
+nomen structura {
+             i32* signa;           /* formarum */
+      CorporaPar* nova;            /* iunctionum */
+      CorporaPar* nova_altera;
+             i32* activae;         /* iunctionum */
+             i32* tangentes;       /* iunctionum, ordine */
+              i8* agunt;           /* corporum */
+    TactusExitus* exitus;          /* iunctionum */
+             i32* parentes;        /* corporum */
+             i32* excitanda;       /* corporum */
+             i32* insula;          /* corporis: numerus insulae */
+             i32* sedes;           /* corporis in ordine */
+             i32  tangentium;
+             i32* ordo_corporum;
+             i32* ordo_iunctionum;
+             i32* initia_corporum;      /* insularum, + I */
+             i32* initia_iunctionum;
+          vacuum* solutor;
+} MundusOpus;
+
+structura CorporaMundus {
+             Caput* caput;
+     CorporaCorpus* corpora;
+       FormaStatus* formae;
+    ConvexumStatus* convexa;
+    CorporaIunctio* iunctiones;
+             Nodus* nodi;          /* iunctionum: idem locus */
+               i32* ordo;          /* iunctiones, ordine formarum */
+               i32* liberae;       /* acervus locorum iunctionum */
+      CorporaIctus* ictus;
+  CorporaManubrium* sopita;
+  CorporaManubrium* lapsa;
+      CorporaIndex* index;
+    memoriae_index  octeti;        /* capitis et tabularum */
+    memoriae_index  octeti_indicis;
+        MundusOpus  opus;
+};
+
+
+/* ==================================================
+ * AUXILIA
+ * ================================================== */
+
+interior b32
+_finitus (
+    f32 x)
+{
+    redde x >= -FINITUM_MAXIMUM && x <= FINITUM_MAXIMUM;
+}
+
+interior b32
+_vector_finitus (
+    StereometriaVector v)
+{
+    redde _finitus(v.x) && _finitus(v.y) && _finitus(v.z);
+}
+
+interior b32
+_situs_bonus (
+    constans CorporaSitus* s)
+{
+    f32 q = s->versio.x * s->versio.x + s->versio.y * s->versio.y
+        + s->versio.z * s->versio.z + s->versio.w * s->versio.w;
+
+    redde _vector_finitus(s->positio) && q > 0.99f && q < 1.01f;
+}
+
+/* index corporis, aut -I si manubrium vetus */
+interior s32
+_corpus_invenire (
+    constans CorporaMundus* m,
+          CorporaManubrium  h)
+{
+    si (   !m || h.generatio == ZEPHYRUM
+        || h.index >= m->caput->corporum_summa
+        || m->corpora[h.index].generatio != h.generatio
+        || (m->corpora[h.index].vexilla & CORPUS_VIVUM) == ZEPHYRUM)
+    {
+        redde -I;
+    }
+    redde (s32)h.index;
+}
+
+interior CorporaManubrium
+_manubrium (
+    constans CorporaMundus* m,
+                       i32  corpus)
+{
+    CorporaManubrium h;
+
+    h.index      = corpus;
+    h.generatio  = m->corpora[corpus].generatio;
+    redde h;
+}
+
+interior CorporaSitus
+_situs_corporis (
+    constans CorporaCorpus* c)
+{
+    CorporaSitus s;
+
+    s.versio   = c->versio;
+    s.positio  = _subtrahere(c->centrum, _vertere(c->versio,
+        c->centrum_intus));
+    redde s;
+}
+
+interior CorporaSitus
+_situs_formae (
+      constans CorporaSitus* corporis,
+       constans FormaStatus* forma)
+{
+    redde corpora_situs_componere(corporis, &forma->situs);
+}
+
+interior CorporaForma
+_forma (
+    constans CorporaMundus* m,
+      constans FormaStatus* s)
+{
+    CorporaForma f;
+
+    f.genus   = (CorporaGenus)s->genus;
+    f.a       = s->a;
+    f.b       = s->b;
+    f.radius  = s->radius;
+    f.convexum  = s->convexum >= ZEPHYRUM
+        ? &m->convexa[s->convexum].solidum : NIHIL;
+    redde f;
+}
+
+interior b32
+_capsae_tangunt (
+    constans CorporaCapsa* p,
+    constans CorporaCapsa* q)
+{
+    redde p->imum.x <= q->summum.x && q->imum.x <= p->summum.x
+        && p->imum.y <= q->summum.y && q->imum.y <= p->summum.y
+        && p->imum.z <= q->summum.z && q->imum.z <= p->summum.z;
+}
+
+/* corpus quod alia movere potest */
+interior b32
+_agit (
+    constans CorporaCorpus* c)
+{
+    si (c->genus == (i32)CORPORA_MOBILE)
+    {
+        redde (c->vexilla & CORPUS_QUIESCENS) == ZEPHYRUM;
+    }
+    redde c->genus == (i32)CORPORA_DUCTUM
+        && _productum(c->velocitas, c->velocitas)
+        + _productum(c->angularis, c->angularis) > 0.0f;
+}
+
+interior b32
+_vigilat (
+    constans CorporaCorpus* c)
+{
+    redde c->genus == (i32)CORPORA_MOBILE
+        && (c->vexilla & (CORPUS_VIVUM | CORPUS_QUIESCENS))
+        == CORPUS_VIVUM;
+}
+
+interior i32
+_digerere (
+                i32  digestum,
+    constans vacuum* data,
+     memoriae_index  octeti)
+{
+          constans i32* p      = (constans i32*)data;
+        memoriae_index  verba  = octeti / magnitudo(i32);
+        memoriae_index  i;
+
+    per (i = ZEPHYRUM; i < verba; i++)
+    {
+        digestum = (digestum ^ p[i]) * DIGESTUM_FACTOR;
+    }
+    redde digestum;
+}
+
+
+/* ==================================================
+ * MUNDUS
+ * ================================================== */
+
+CorporaCapacitas
+corpora_capacitas_ordinaria (
+    vacuum)
+{
+    CorporaCapacitas c;
+
+    c.corpora  = MMXLVIII;
+    c.formae   = 4096u;
+    c.convexa  = CCLVI;
+    c.tactus   = 16384u;
+    c.eventus  = CCLVI;
+    redde c;
+}
+
+CorporaMores
+corpora_mores_ordinarii (
+    vacuum)
+{
+    CorporaMores m;
+
+    m.gravitas              = _vector(0.0f, -9.81f, 0.0f);
+    m.tempus                = 1.0f / 60.0f;
+    m.subgradus             = IV;
+    m.tactus_frequentia     = 30.0f;
+    m.tactus_lentor         = 10.0f;
+    m.velocitas_expellendi  = 3.0f;
+    m.margo                 = 0.02f;
+    m.laxitas               = 0.005f;
+    m.limen_resultus        = 1.0f;
+    m.limen_ictus           = 1.0f;
+    m.quies_velocitas       = 0.05f;
+    m.quies_tempus          = 0.5f;
+    m.velocitas_maxima      = 200.0f;
+    m.limes_cadendi         = -100.0f;
+    redde m;
+}
+
+CorporaMateria
+corpora_materia_ordinaria (
+    vacuum)
+{
+    CorporaMateria m;
+
+    m.densitas   = 1000.0f;
+    m.frictio    = 0.6f;
+    m.resultus   = 0.0f;
+    m.volutatio  = 0.0f;
+    redde m;
+}
+
+interior b32
+_mores_boni (
+    constans CorporaMores* m)
+{
+    redde _vector_finitus(m->gravitas) && m->tempus > 1.0e-5f
+        && m->tempus <= 1.0f && m->subgradus > ZEPHYRUM
+        && m->subgradus <= LXIV && m->tactus_frequentia > 0.0f
+        && _finitus(m->tactus_frequentia) && m->tactus_lentor >= 0.0f
+        && _finitus(m->tactus_lentor)
+        && m->velocitas_expellendi >= 0.0f
+        && _finitus(m->velocitas_expellendi) && m->margo >= 0.0f
+        && _finitus(m->margo) && m->laxitas >= 0.0f
+        && m->laxitas <= m->margo && m->limen_resultus >= 0.0f
+        && m->limen_ictus >= 0.0f && m->quies_velocitas >= 0.0f
+        && m->quies_tempus >= 0.0f && m->velocitas_maxima > 0.0f
+        && _finitus(m->velocitas_maxima)
+        && _finitus(m->limes_cadendi);
+}
+
+/* tabula ad VIII octetos ordinata; NIHIL si iam defecit */
+interior vacuum*
+_tabula (
+           Piscina* piscina,
+               i32  numerus,
+    memoriae_index  latitudo,
+               b32* bene)
+{
+    memoriae_index  octeti = (memoriae_index)numerus * latitudo;
+            vacuum* p;
+
+    si (!*bene)
+    {
+        redde NIHIL;
+    }
+    p = piscina_allocare(piscina, octeti);
+    si (!p)
+    {
+        *bene = FALSUM;
+        redde NIHIL;
+    }
+    memset(p, ZEPHYRUM, octeti);
+    redde p;
+}
+
+interior memoriae_index
+_ad_octo (
+    memoriae_index octeti)
+{
+    redde (octeti + VII) / VIII * VIII;
+}
+
+CorporaMundus*
+corpora_creare (
+                       Piscina* piscina,
+     constans CorporaCapacitas* capacitas,
+         constans CorporaMores* mores)
+{
+    CorporaCapacitas c  = capacitas ? *capacitas
+        : corpora_capacitas_ordinaria();
+        CorporaMores s  =
+            mores ? *mores : corpora_mores_ordinarii();
+      memoriae_index  sedes[XI];
+      memoriae_index  summa;
+       CorporaMundus* m;
+          MundusOpus* o;
+           character* frustum;
+                 b32  bene = VERUM;
+
+    si (   !piscina || !_mores_boni(&s) || c.corpora == ZEPHYRUM
+        || c.corpora > CAPACITAS_MAXIMA || c.formae == ZEPHYRUM
+        || c.formae > CAPACITAS_MAXIMA || c.convexa == ZEPHYRUM
+        || c.convexa > CAPACITAS_MAXIMA || c.tactus == ZEPHYRUM
+        || c.tactus > CAPACITAS_MAXIMA || c.eventus == ZEPHYRUM
+        || c.eventus > CAPACITAS_MAXIMA)
+    {
+        redde NIHIL;
+    }
+    m = (CorporaMundus*)_tabula(piscina, I, magnitudo(CorporaMundus),
+        &bene);
+    si (!m)
+    {
+        redde NIHIL;
+    }
+    summa = _ad_octo(magnitudo(Caput));
+    sedes[ZEPHYRUM] = summa;
+    summa += _ad_octo(c.corpora * magnitudo(CorporaCorpus));
+    sedes[I] = summa;
+    summa += _ad_octo(c.formae * magnitudo(FormaStatus));
+    sedes[II] = summa;
+    summa += _ad_octo(c.convexa * magnitudo(ConvexumStatus));
+    sedes[III] = summa;
+    summa += _ad_octo(c.tactus * magnitudo(CorporaIunctio));
+    sedes[IV] = summa;
+    summa += _ad_octo(c.tactus * magnitudo(i32));
+    sedes[V] = summa;
+    summa += _ad_octo(c.tactus * magnitudo(i32));
+    sedes[VI] = summa;
+    summa += _ad_octo(c.eventus * magnitudo(CorporaIctus));
+    sedes[VII] = summa;
+    summa += _ad_octo(c.eventus * magnitudo(CorporaManubrium));
+    sedes[VIII] = summa;
+    summa += _ad_octo(c.eventus * magnitudo(CorporaManubrium));
+    sedes[IX] = summa;
+    summa += _ad_octo(c.tactus * magnitudo(Nodus));
+    si (summa > (memoriae_index)0x7FFFFFFF)
+    {
+        redde NIHIL;
+    }
+    frustum = (character*)_tabula(piscina, I, summa, &bene);
+    si (!frustum)
+    {
+        redde NIHIL;
+    }
+    m->octeti  = summa;
+    m->caput   = (Caput*)(vacuum*)frustum;
+    m->corpora     = (CorporaCorpus*)(vacuum*)(frustum
+        + sedes[ZEPHYRUM]);
+    m->formae      = (FormaStatus*)(vacuum*)(frustum + sedes[I]);
+    m->convexa     = (ConvexumStatus*)(vacuum*)(frustum + sedes[II]);
+    m->iunctiones  = (CorporaIunctio*)(vacuum*)(frustum + sedes[III]);
+    m->ordo        = (i32*)(vacuum*)(frustum + sedes[IV]);
+    m->liberae     = (i32*)(vacuum*)(frustum + sedes[V]);
+    m->ictus       = (CorporaIctus*)(vacuum*)(frustum + sedes[VI]);
+    m->sopita      = (CorporaManubrium*)(vacuum*)(frustum + sedes[VII]);
+    m->lapsa       = (CorporaManubrium*)(vacuum*)(frustum
+        + sedes[VIII]);
+    m->nodi = (Nodus*)(vacuum*)(frustum + sedes[IX]);
+    m->index = corpora_index_creare(piscina, c.formae, MARGO_FOLII);
+    m->octeti_indicis = corpora_index_magnitudo(c.formae);
+    o = &m->opus;
+    o->signa = (i32*)_tabula(piscina, c.formae, magnitudo(i32), &bene);
+    o->nova = (CorporaPar*)_tabula(piscina, c.tactus,
+        magnitudo(CorporaPar), &bene);
+    o->nova_altera = (CorporaPar*)_tabula(piscina, c.tactus,
+        magnitudo(CorporaPar), &bene);
+    o->activae = (i32*)_tabula(piscina, c.tactus, magnitudo(i32),
+        &bene);
+    o->tangentes = (i32*)_tabula(piscina, c.tactus, magnitudo(i32),
+        &bene);
+    o->agunt = (i8*)_tabula(piscina, c.corpora, magnitudo(i8), &bene);
+    o->exitus = (TactusExitus*)_tabula(piscina, c.tactus,
+        magnitudo(TactusExitus), &bene);
+    o->parentes = (i32*)_tabula(piscina, c.corpora, magnitudo(i32),
+        &bene);
+    o->excitanda = (i32*)_tabula(piscina, c.corpora, magnitudo(i32),
+        &bene);
+    o->insula = (i32*)_tabula(piscina, c.corpora, magnitudo(i32),
+        &bene);
+    o->sedes = (i32*)_tabula(piscina, c.corpora, magnitudo(i32), &bene);
+    o->ordo_corporum = (i32*)_tabula(piscina, c.corpora,
+        magnitudo(i32), &bene);
+    o->ordo_iunctionum = (i32*)_tabula(piscina, c.tactus,
+        magnitudo(i32), &bene);
+    o->initia_corporum = (i32*)_tabula(piscina, c.corpora + II,
+        magnitudo(i32), &bene);
+    o->initia_iunctionum = (i32*)_tabula(piscina, c.corpora + II,
+        magnitudo(i32), &bene);
+    o->solutor = _tabula(piscina, I, corpora_solutor_magnitudo(
+        c.corpora, c.tactus), &bene);
+    si (!bene || !m->index)
+    {
+        redde NIHIL;
+    }
+    m->caput->signum     = SIGNUM_STATUS;
+    m->caput->versio     = VERSIO_STATUS;
+    m->caput->octeti     = (i32)summa;
+    m->caput->capacitas  = c;
+    m->caput->mores      = s;
+    corpora_vacare(m);
+    redde m;
+}
+
+vacuum
+corpora_vacare (
+    CorporaMundus* m)
+{
+    Caput caput;
+      i32 i;
+
+    si (!m)
+    {
+        redde;
+    }
+    /* generationes manent: manubria vetera numquam reviviscunt */
+    per (i = ZEPHYRUM; i < m->caput->capacitas.corpora; i++)
+    {
+        i32 generatio = m->corpora[i].generatio;
+
+        memset(&m->corpora[i], ZEPHYRUM, magnitudo(CorporaCorpus));
+        m->corpora[i].generatio = generatio;
+    }
+    memset(&caput, ZEPHYRUM, magnitudo(caput));
+    caput.signum          = m->caput->signum;
+    caput.versio          = m->caput->versio;
+    caput.octeti          = m->caput->octeti;
+    caput.capacitas       = m->caput->capacitas;
+    caput.mores           = m->caput->mores;
+    caput.corpus_liberum  = -I;
+    caput.forma_libera    = -I;
+    memset(m->formae, ZEPHYRUM, m->octeti - (memoriae_index)(
+        (character*)m->formae - (character*)m->caput));
+    *m->caput = caput;
+    /* minimus locus primus sumitur */
+    per (i = ZEPHYRUM; i < caput.capacitas.tactus; i++)
+    {
+        m->liberae[i] = caput.capacitas.tactus - I - i;
+    }
+    m->caput->iunctiones_liberae = caput.capacitas.tactus;
+    corpora_index_vacare(m->index);
+}
+
+vacuum
+corpora_numeri (
+    constans CorporaMundus* m,
+             CorporaNumeri* numeri)
+{
+    si (!numeri)
+    {
+        redde;
+    }
+    memset(numeri, ZEPHYRUM, magnitudo(*numeri));
+    si (!m)
+    {
+        redde;
+    }
+    *numeri          = m->caput->numeri;
+    numeri->corpora  = m->caput->corpora;
+    numeri->formae   = m->caput->formae;
+    numeri->convexa  = m->caput->convexa;
+    numeri->paria    = m->caput->iunctiones;
+}
+
+
+/* ==================================================
+ * EXCITARE
+ * ================================================== */
+
+interior vacuum
+_insulas_excitare (
+    CorporaMundus* m)
+{
+    i32 i;
+
+    per (i = ZEPHYRUM; i < m->caput->corporum_summa; i++)
+    {
+        CorporaCorpus* c = &m->corpora[i];
+
+        si (   (c->vexilla & CORPUS_QUIESCENS) != ZEPHYRUM
+            && m->opus.excitanda[c->insula]    != ZEPHYRUM)
+        {
+            c->vexilla  &= ~CORPUS_QUIESCENS;
+            c->quies    = 0.0f;
+        }
+    }
+    memset(m->opus.excitanda, ZEPHYRUM, m->caput->capacitas.corpora
+        * magnitudo(i32));
+}
+
+interior vacuum
+_notare_excitandum (
+    CorporaMundus* m,
+              i32  corpus)
+{
+    si ((m->corpora[corpus].vexilla & CORPUS_QUIESCENS) != ZEPHYRUM)
+    {
+        m->opus.excitanda[m->corpora[corpus].insula] = I;
+    }
+}
+
+/* corpus et quae tangit */
+interior vacuum
+_vicina_excitare (
+    CorporaMundus* m,
+              i32  corpus)
+{
+    i32 i;
+
+    _notare_excitandum(m, corpus);
+    per (i = ZEPHYRUM; i < m->caput->iunctiones; i++)
+    {
+        constans CorporaIunctio* j = &m->iunctiones[m->ordo[i]];
+
+        si (j->punctorum == ZEPHYRUM)
+        {
+            perge;
+        }
+        si (j->corpus_a == corpus)
+        {
+            _notare_excitandum(m, j->corpus_b);
+        }
+        si (j->corpus_b == corpus)
+        {
+            _notare_excitandum(m, j->corpus_a);
+        }
+    }
+    _insulas_excitare(m);
+}
+
+
+/* ==================================================
+ * CORPORA
+ * ================================================== */
+
+CorporaManubrium
+corpora_addere (
+             CorporaMundus* m,
+      CorporaCorporisGenus  genus,
+     constans CorporaSitus* situs)
+{
+    CorporaManubrium  h;
+       CorporaCorpus* c;
+                 i32  index;
+                 i32  generatio;
+
+    h.index      = ZEPHYRUM;
+    h.generatio  = ZEPHYRUM;
+    si (   !m || !situs || !_situs_bonus(situs)
+        || (genus != CORPORA_FIXUM && genus != CORPORA_MOBILE
+        && genus != CORPORA_DUCTUM))
+    {
+        redde h;
+    }
+    si (m->caput->corpus_liberum >= ZEPHYRUM)
+    {
+        index                     = (i32)m->caput->corpus_liberum;
+        m->caput->corpus_liberum  = m->corpora[index].forma_prima;
+    }
+    alioquin si (m->caput->corporum_summa
+                 < m->caput->capacitas.corpora)
+    {
+        index = m->caput->corporum_summa++;
+    }
+    alioquin
+    {
+        redde h;
+    }
+    c          = &m->corpora[index];
+    generatio  = c->generatio + I;
+    memset(c, ZEPHYRUM, magnitudo(*c));
+    c->generatio    = generatio == ZEPHYRUM ? I : generatio;
+    c->genus        = (i32)genus;
+    c->vexilla      = CORPUS_VIVUM;
+    c->forma_prima  = -I;
+    c->centrum      = situs->positio;
+    c->versio       = stereometria_quaternio_normalizare(situs->versio);
+    m->caput->corpora++;
+    redde _manubrium(m, index);
+}
+
+/* moles, inertia, mensurae ex formis; velocitas puncti manet */
+interior vacuum
+_moles_computare (
+    CorporaMundus* m,
+              i32  corpus)
+{
+         CorporaCorpus* c      = &m->corpora[corpus];
+          CorporaSitus  situs  = _situs_corporis(c);
+    StereometriaVector  g      = _vector(0.0f, 0.0f, 0.0f);
+    StereometriaVector  vetus  = c->centrum;
+                   f32  summa  = 0.0f;
+                   f32  maxima;
+                   s32  f;
+                   i32  i;
+
+    /* duobus circuitibus: centrum, deinde inertia (numerus formarum
+     * tabulam non poscit) */
+    per (f = c->forma_prima; f >= ZEPHYRUM; f = m->formae[f].sequens)
+    {
+        summa  += m->formae[f].moles.moles;
+        g       = _secundum(g, m->formae[f].moles.centrum,
+            m->formae[f].moles.moles);
+    }
+    memset(&c->inertia, ZEPHYRUM, magnitudo(c->inertia));
+    memset(&c->inversa, ZEPHYRUM, magnitudo(c->inversa));
+    c->moles          = 0.0f;
+    c->moles_inversa  = 0.0f;
+    c->vexilla        &= ~CORPUS_GYRANS;
+    si (c->genus == (i32)CORPORA_MOBILE && summa > 0.0f)
+    {
+        g = _scalare(g, 1.0f / summa);
+        per (f = c->forma_prima; f >= ZEPHYRUM;
+            f = m->formae[f].sequens)
+        {
+            constans CorporaMoles* p = &m->formae[f].moles;
+               StereometriaVector  d = _subtrahere(p->centrum, g);
+                              f32* e = c->inertia.e;
+
+            per (i = ZEPHYRUM; i < IX; i++)
+            {
+                e[i] += p->inertia.e[i];
+            }
+            e[ZEPHYRUM]  += p->moles * (d.y * d.y + d.z * d.z);
+            e[IV]        += p->moles * (d.x * d.x + d.z * d.z);
+            e[VIII]      += p->moles * (d.x * d.x + d.y * d.y);
+            e[I]         -= p->moles * d.x * d.y;
+            e[III]       -= p->moles * d.x * d.y;
+            e[II]        -= p->moles * d.x * d.z;
+            e[VI]        -= p->moles * d.x * d.z;
+            e[V]         -= p->moles * d.y * d.z;
+            e[VII]       -= p->moles * d.y * d.z;
+        }
+        si (stereometria_ternaria_symmetrica_inversa(c->inertia,
+            &c->inversa))
+        {
+            constans f32* e = c->inertia.e;
+
+            c->moles = summa;
+            c->moles_inversa = 1.0f / summa;
+            maxima = e[ZEPHYRUM] > e[IV] ? e[ZEPHYRUM] : e[IV];
+            maxima = e[VIII] > maxima ? e[VIII] : maxima;
+            maxima = maxima * 1.0e-3f;
+            si (   fabs((f64)(e[ZEPHYRUM] - e[IV])) > (f64)maxima
+                || fabs((f64)(e[IV] - e[VIII])) > (f64)maxima
+                || fabs((f64)e[I]) > (f64)maxima
+                || fabs((f64)e[II]) > (f64)maxima
+                || fabs((f64)e[V]) > (f64)maxima)
+            {
+                c->vexilla |= CORPUS_GYRANS;
+            }
+        }
+    }
+    alioquin
+    {
+        g = _vector(0.0f, 0.0f, 0.0f);
+    }
+    c->centrum_intus  = g;
+    c->centrum        = corpora_situs_punctum(&situs, g);
+    c->velocitas      = _addere(c->velocitas, _crux(c->angularis,
+        _subtrahere(c->centrum, vetus)));
+    /* radius et crassitudo */
+    c->radius      = 0.0f;
+    c->crassitudo  = 0.0f;
+    per (f = c->forma_prima; f >= ZEPHYRUM; f = m->formae[f].sequens)
+    {
+                        constans FormaStatus* s =
+                            &m->formae[f];
+                                         f32 crassitudo =
+                                             s->radius;
+                                         f32 distantia =
+                                             0.0f;
+                                         i32 numerus =
+                                             II;
+                    constans CorporaConvexum* solidum = NIHIL;
+
+        si (s->convexum >= ZEPHYRUM)
+        {
+            solidum     = &m->convexa[s->convexum].solidum;
+            crassitudo  = m->convexa[s->convexum].interior_radius;
+            numerus     = solidum->angulorum;
+        }
+        per (i = ZEPHYRUM; i < numerus; i++)
+        {
+            StereometriaVector p = solidum ? solidum->anguli[i]
+                : i == ZEPHYRUM ? s->a : s->b;
+
+            p          = _subtrahere(corpora_situs_punctum(&s->situs,
+                p), g);
+            maxima     = (f32)sqrt((f64)_productum(p, p)) + s->radius;
+            distantia  = maxima > distantia ? maxima : distantia;
+        }
+        c->radius = distantia > c->radius ? distantia : c->radius;
+        c->crassitudo = f == c->forma_prima
+            || crassitudo < c->crassitudo ? crassitudo : c->crassitudo;
+    }
+}
+
+/* solidum in tabula invenire aut copiare; -I si plena */
+interior s32
+_convexum_addere (
+               CorporaMundus* m,
+    constans CorporaConvexum* solidum)
+{
+    ConvexumStatus* s;
+               s32  liber = -I;
+               i32  i;
+
+    per (i = ZEPHYRUM; i < m->caput->capacitas.convexa; i++)
+    {
+        s = &m->convexa[i];
+        si (s->usus == ZEPHYRUM)
+        {
+            liber = liber < ZEPHYRUM ? (s32)i : liber;
+        }
+        alioquin si (memcmp(&s->solidum, solidum, magnitudo(*solidum))
+                     == ZEPHYRUM)
+        {
+            s->usus++;
+            redde (s32)i;
+        }
+    }
+    si (liber < ZEPHYRUM)
+    {
+        redde liber;
+    }
+    s                   = &m->convexa[liber];
+    s->solidum          = *solidum;
+    s->usus             = I;
+    s->interior_radius  = solidum->mensura;
+    per (i = ZEPHYRUM; i < solidum->facierum; i++)
+    {
+        f32 d = solidum->facies[i].distantia - _productum(
+            solidum->facies[i].normalis, solidum->medium);
+
+        s->interior_radius = d < s->interior_radius ? d
+            : s->interior_radius;
+    }
+    m->caput->convexa++;
+    redde liber;
+}
+
+interior vacuum
+_convexum_dimittere (
+    CorporaMundus* m,
+              s32  convexum)
+{
+    si (   convexum                    >= ZEPHYRUM
+        && --m->convexa[convexum].usus == ZEPHYRUM)
+    {
+        m->caput->convexa--;
+    }
+}
+
+b32
+corpora_formam_addere (
+              CorporaMundus* m,
+           CorporaManubrium  corpus,
+      constans CorporaForma* forma,
+      constans CorporaSitus* situs,
+    constans CorporaMateria* materia)
+{
+            s32 c  = _corpus_invenire(m, corpus);
+    FormaStatus s;
+   CorporaSitus mundi;
+   CorporaForma propria;
+            i32 index;
+
+    si (   c < ZEPHYRUM || !corpora_forma_valida(forma)
+        || (situs && !_situs_bonus(situs)))
+    {
+        redde FALSUM;
+    }
+    memset(&s, ZEPHYRUM, magnitudo(s));
+    s.genus    = (i32)forma->genus;
+    s.a        = forma->a;
+    s.b        = forma->b;
+    s.radius   = forma->radius;
+    s.situs    = situs ? *situs : corpora_situs_identitas();
+    s.materia  = materia ? *materia : corpora_materia_ordinaria();
+    si (   !(s.materia.frictio >= 0.0f)
+        || !_finitus(s.materia.frictio)
+        || !(s.materia.resultus >= 0.0f)
+        || !(s.materia.resultus <= 1.0f)
+        || !(s.materia.volutatio >= 0.0f)
+        || !_finitus(s.materia.volutatio)
+        || !corpora_moles_formae(forma, s.materia.densitas, &s.moles))
+    {
+        redde FALSUM;
+    }
+    s.moles     = corpora_moles_locare(&s.moles, &s.situs);
+    s.corpus    = (i32)c;
+    s.convexum  = -I;
+    s.viva      = I;
+    s.mota      = I;
+    si (   m->caput->forma_libera < ZEPHYRUM
+        && m->caput->formarum_summa == m->caput->capacitas.formae)
+    {
+        redde FALSUM;
+    }
+    index = m->caput->forma_libera >= ZEPHYRUM
+        ? (i32)m->caput->forma_libera : m->caput->formarum_summa;
+    si (forma->genus == CORPORA_CONVEXUM)
+    {
+        s.convexum = _convexum_addere(m, forma->convexum);
+        si (s.convexum < ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+    }
+    mundi    = _situs_corporis(&m->corpora[c]);
+    mundi    = _situs_formae(&mundi, &s);
+    propria  = _forma(m, &s);
+    s.capsa  = corpora_forma_capsa(&propria, &mundi,
+        m->caput->mores.margo);
+    s.folium = corpora_index_inserere(m->index, s.capsa, index);
+    si (s.folium < ZEPHYRUM)
+    {
+        _convexum_dimittere(m, s.convexum);
+        redde FALSUM;
+    }
+    si (m->caput->forma_libera >= ZEPHYRUM)
+    {
+        m->caput->forma_libera = m->formae[index].sequens;
+    }
+    alioquin
+    {
+        m->caput->formarum_summa++;
+    }
+    s.sequens                  = m->corpora[c].forma_prima;
+    m->formae[index]           = s;
+    m->corpora[c].forma_prima  = (s32)index;
+    m->caput->formae++;
+    _moles_computare(m, (i32)c);
+    _vicina_excitare(m, (i32)c);
+    redde VERUM;
+}
+
+/* iunctiones notatas (forma mortua aut capsae seiunctae) tollere;
+ * ordo manet */
+interior vacuum
+_iunctiones_purgare (
+    CorporaMundus* m)
+{
+    i32 scripta = ZEPHYRUM;
+    i32 i;
+
+    per (i = ZEPHYRUM; i < m->caput->iunctiones; i++)
+    {
+                            i32  locus  = m->ordo[i];
+        constans CorporaIunctio* j      = &m->iunctiones[locus];
+           constans FormaStatus* a      = &m->formae[j->forma_a];
+           constans FormaStatus* b      = &m->formae[j->forma_b];
+                            b32  manet  = a->viva && b->viva;
+
+        si (manet && (a->mota || b->mota))
+        {
+            CorporaCapsa p = corpora_index_capsa(m->index, a->folium);
+            CorporaCapsa q = corpora_index_capsa(m->index, b->folium);
+
+            manet = _capsae_tangunt(&p, &q);
+        }
+        si (manet)
+        {
+            m->ordo[scripta++] = locus;
+        }
+        alioquin
+        {
+            m->liberae[m->caput->iunctiones_liberae++] = locus;
+        }
+    }
+    m->caput->iunctiones = scripta;
+}
+
+b32
+corpora_tollere (
+       CorporaMundus* m,
+    CorporaManubrium  corpus)
+{
+    s32 c = _corpus_invenire(m, corpus);
+    s32 f;
+    i32 generatio;
+
+    si (c < ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    _vicina_excitare(m, (i32)c);
+    f = m->corpora[c].forma_prima;
+    dum (f >= ZEPHYRUM)
+    {
+        s32 sequens = m->formae[f].sequens;
+
+        corpora_index_tollere(m->index, m->formae[f].folium);
+        _convexum_dimittere(m, m->formae[f].convexum);
+        memset(&m->formae[f], ZEPHYRUM, magnitudo(FormaStatus));
+        m->formae[f].sequens    = m->caput->forma_libera;
+        m->caput->forma_libera  = f;
+        m->caput->formae--;
+        f = sequens;
+    }
+    _iunctiones_purgare(m);
+    generatio = m->corpora[c].generatio;
+    memset(&m->corpora[c], ZEPHYRUM, magnitudo(CorporaCorpus));
+    m->corpora[c].generatio    = generatio;
+    m->corpora[c].forma_prima  = m->caput->corpus_liberum;
+    m->caput->corpus_liberum   = c;
+    m->caput->corpora--;
+    redde VERUM;
+}
+
+b32
+corpora_vivit (
+    constans CorporaMundus* m,
+          CorporaManubrium  corpus)
+{
+    redde _corpus_invenire(m, corpus) >= ZEPHYRUM;
+}
+
+CorporaSitus
+corpora_situs (
+    constans CorporaMundus* m,
+          CorporaManubrium  corpus)
+{
+    s32 c = _corpus_invenire(m, corpus);
+
+    redde c < ZEPHYRUM ? corpora_situs_identitas()
+        : _situs_corporis(&m->corpora[c]);
+}
+
+/* capsas formarum corporis in arbore renovare */
+interior vacuum
+_folia_movere (
+         CorporaMundus* m,
+                   i32  corpus,
+    StereometriaVector  motus)
+{
+    constans CorporaCorpus* c      = &m->corpora[corpus];
+              CorporaSitus  situs  = _situs_corporis(c);
+                       s32  f;
+
+    per (f = c->forma_prima; f >= ZEPHYRUM; f = m->formae[f].sequens)
+    {
+        CorporaForma forma = _forma(m, &m->formae[f]);
+        CorporaSitus mundi = _situs_formae(&situs, &m->formae[f]);
+
+        m->formae[f].capsa = corpora_forma_capsa(&forma, &mundi,
+            m->caput->mores.margo);
+        si (corpora_index_movere(m->index, m->formae[f].folium,
+            m->formae[f].capsa, motus))
+        {
+            m->formae[f].mota = I;
+        }
+    }
+}
+
+b32
+corpora_situm_ponere (
+             CorporaMundus* m,
+          CorporaManubrium  corpus,
+     constans CorporaSitus* situs)
+{
+             s32  c = _corpus_invenire(m, corpus);
+   CorporaCorpus* p;
+
+    si (c < ZEPHYRUM || !situs || !_situs_bonus(situs))
+    {
+        redde FALSUM;
+    }
+    _vicina_excitare(m, (i32)c);
+    p          = &m->corpora[c];
+    p->versio  = stereometria_quaternio_normalizare(situs->versio);
+    p->centrum  = _addere(situs->positio, _vertere(p->versio,
+        p->centrum_intus));
+    p->vexilla &= ~CORPUS_LAPSUM;
+    _folia_movere(m, (i32)c, _vector(0.0f, 0.0f, 0.0f));
+    redde VERUM;
+}
+
+StereometriaVector
+corpora_velocitas (
+    constans CorporaMundus* m,
+          CorporaManubrium  corpus)
+{
+    s32 c = _corpus_invenire(m, corpus);
+
+    redde c < ZEPHYRUM ? _vector(0.0f, 0.0f, 0.0f)
+        : m->corpora[c].velocitas;
+}
+
+StereometriaVector
+corpora_velocitas_angularis (
+    constans CorporaMundus* m,
+          CorporaManubrium  corpus)
+{
+    s32 c = _corpus_invenire(m, corpus);
+
+    redde c < ZEPHYRUM ? _vector(0.0f, 0.0f, 0.0f)
+        : m->corpora[c].angularis;
+}
+
+b32
+corpora_velocitatem_ponere (
+         CorporaMundus* m,
+      CorporaManubrium  corpus,
+    StereometriaVector  velocitas,
+    StereometriaVector  angularis)
+{
+    s32 c = _corpus_invenire(m, corpus);
+
+    si (   c < ZEPHYRUM || !_vector_finitus(velocitas)
+        || !_vector_finitus(angularis)
+        || m->corpora[c].genus == (i32)CORPORA_FIXUM)
+    {
+        redde FALSUM;
+    }
+    m->corpora[c].velocitas = velocitas;
+    m->corpora[c].angularis = angularis;
+    redde corpora_excitare(m, corpus);
+}
+
+b32
+corpora_impellere (
+         CorporaMundus* m,
+      CorporaManubrium  corpus,
+    StereometriaVector  impulsus,
+    StereometriaVector  locus)
+{
+                   s32  c = _corpus_invenire(m, corpus);
+         CorporaCorpus* p;
+    StereometriaVector  l;
+
+    si (   c < ZEPHYRUM || !_vector_finitus(impulsus)
+        || !_vector_finitus(locus)
+        || m->corpora[c].genus != (i32)CORPORA_MOBILE)
+    {
+        redde FALSUM;
+    }
+    corpora_excitare(m, corpus);
+    p             = &m->corpora[c];
+    p->velocitas  = _secundum(p->velocitas, impulsus,
+        p->moles_inversa);
+    l = _vertere(stereometria_quaternio_coniugare(p->versio),
+        _crux(_subtrahere(locus, p->centrum), impulsus));
+    p->angularis  = _addere(p->angularis, _vertere(p->versio,
+        stereometria_ternaria_applicare(p->inversa, l)));
+    redde VERUM;
+}
+
+b32
+corpora_excitare (
+       CorporaMundus* m,
+    CorporaManubrium  corpus)
+{
+    s32 c = _corpus_invenire(m, corpus);
+
+    si (c < ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    m->corpora[c].quies = 0.0f;
+    si ((m->corpora[c].vexilla & CORPUS_QUIESCENS) != ZEPHYRUM)
+    {
+        _notare_excitandum(m, (i32)c);
+        _insulas_excitare(m);
+    }
+    redde VERUM;
+}
+
+b32
+corpora_quiescit (
+    constans CorporaMundus* m,
+          CorporaManubrium  corpus)
+{
+    s32 c = _corpus_invenire(m, corpus);
+
+    redde c >= ZEPHYRUM && (m->corpora[c].vexilla & CORPUS_QUIESCENS)
+        != ZEPHYRUM;
+}
+
+CorporaMoles
+corpora_moles (
+    constans CorporaMundus* m,
+          CorporaManubrium  corpus)
+{
+    CorporaMoles moles;
+             s32 c = _corpus_invenire(m, corpus);
+
+    memset(&moles, ZEPHYRUM, magnitudo(moles));
+    si (c >= ZEPHYRUM)
+    {
+        moles.moles    = m->corpora[c].moles;
+        moles.centrum  = m->corpora[c].centrum_intus;
+        moles.inertia  = m->corpora[c].inertia;
+    }
+    redde moles;
+}
+
+
+/* ==================================================
+ * PARIA
+ * ================================================== */
+
+interior b32
+_par_minus (
+    constans CorporaPar* a,
+    constans CorporaPar* b)
+{
+    redde a->minor < b->minor || (a->minor == b->minor
+        && a->maior < b->maior);
+}
+
+/* fusio ab imo; Redde: tabula in qua ordinata iacent */
+interior CorporaPar*
+_paria_ordinare (
+    CorporaPar* a,
+    CorporaPar* b,
+           i32  numerus)
+{
+    i32 latitudo;
+
+    per (latitudo = I; latitudo < numerus; latitudo *= II)
+    {
+        CorporaPar* t;
+               i32  initium;
+
+        per (initium = ZEPHYRUM; initium < numerus;
+            initium += latitudo * II)
+        {
+            i32 i       = initium;
+            i32 medium  = initium + latitudo < numerus
+                ? initium + latitudo : numerus;
+            i32 k       = medium;
+            i32 finis   = medium + latitudo < numerus
+                ? medium + latitudo : numerus;
+            i32 n;
+
+            per (n = initium; n < finis; n++)
+            {
+                b[n] = i < medium && (k >= finis
+                    || !_par_minus(&a[k], &a[i])) ? a[i++] : a[k++];
+            }
+        }
+        t = a;
+        a = b;
+        b = t;
+    }
+    redde a;
+}
+
+interior vacuum
+_iunctionem_creare (
+        CorporaMundus* m,
+                  i32  locus,
+           CorporaPar  par)
+{
+           CorporaIunctio* j = &m->iunctiones[locus];
+     constans FormaStatus* a = &m->formae[par.minor];
+     constans FormaStatus* b = &m->formae[par.maior];
+
+    memset(j, ZEPHYRUM, magnitudo(*j));
+    j->forma_a   = par.minor;
+    j->forma_b   = par.maior;
+    j->corpus_a  = a->corpus;
+    j->corpus_b  = b->corpus;
+    j->frictio      = (f32)sqrt((f64)(a->materia.frictio
+        * b->materia.frictio));
+    j->resultus     = a->materia.resultus > b->materia.resultus
+        ? a->materia.resultus : b->materia.resultus;
+    j->resistentia  = a->materia.volutatio > b->materia.volutatio
+        ? a->materia.volutatio : b->materia.volutatio;
+    m->nodi[locus].corpus_a   = a->corpus;
+    m->nodi[locus].corpus_b   = b->corpus;
+    m->nodi[locus].punctorum  = ZEPHYRUM;
+}
+
+/* formae motae: paria vetera purgare, nova quaerere, inserere */
+interior vacuum
+_paria_renovare (
+    CorporaMundus* m)
+{
+         Caput* caput  = m->caput;
+    MundusOpus* o      = &m->opus;
+    CorporaPar* nova;
+           i32  numerus  = ZEPHYRUM;
+           i32  addenda;
+           i32  motae    = ZEPHYRUM;
+           i32  i;
+           i32  k;
+           i32  n;
+
+    per (i = ZEPHYRUM; i < caput->formarum_summa; i++)
+    {
+        motae += m->formae[i].mota;
+    }
+    si (motae == ZEPHYRUM)
+    {
+        redde;
+    }
+    _iunctiones_purgare(m);
+    per (i = ZEPHYRUM; i < caput->formarum_summa; i++)
+    {
+           FormaStatus* a = &m->formae[i];
+                   i32  inventa;
+                   b32  omissa = FALSUM;
+
+        si (a->mota == ZEPHYRUM)
+        {
+            perge;
+        }
+        inventa = corpora_index_quaerere(m->index,
+            corpora_index_capsa(m->index, a->folium), o->signa,
+            caput->capacitas.formae);
+        per (k = ZEPHYRUM; k < inventa; k++)
+        {
+            constans FormaStatus* b = &m->formae[o->signa[k]];
+
+            /* a->mota inferiores iam II factae: vide infra */
+            si (   (b->mota != ZEPHYRUM && o->signa[k] <= i)
+                || b->corpus == a->corpus
+                || (m->corpora[a->corpus].genus != (i32)CORPORA_MOBILE
+                && m->corpora[b->corpus].genus != (i32)CORPORA_MOBILE))
+            {
+                perge;
+            }
+            si (numerus == caput->capacitas.tactus)
+            {
+                omissa = VERUM;
+                caput->numeri.paria_omissa++;
+                perge;
+            }
+            o->nova[numerus].minor = i < o->signa[k] ? i : o->signa[k];
+            o->nova[numerus].maior = i < o->signa[k] ? o->signa[k] : i;
+            numerus++;
+        }
+        a->mota = omissa ? III : II;
+    }
+    nova = _paria_ordinare(o->nova, o->nova_altera, numerus);
+    /* iam nota abicere: ordines duo simul percurruntur */
+    addenda  = ZEPHYRUM;
+    k        = ZEPHYRUM;
+    per (i = ZEPHYRUM; i < numerus; i++)
+    {
+        CorporaPar vetus;
+
+        vetus.minor = ZEPHYRUM;
+        vetus.maior = ZEPHYRUM;
+        per (; k < caput->iunctiones; k++)
+        {
+            vetus.minor = m->iunctiones[m->ordo[k]].forma_a;
+            vetus.maior = m->iunctiones[m->ordo[k]].forma_b;
+            si (!_par_minus(&vetus, &nova[i]))
+            {
+                frange;
+            }
+        }
+        si (   k < caput->iunctiones && vetus.minor == nova[i].minor
+            && vetus.maior == nova[i].maior)
+        {
+            perge;
+        }
+        si (addenda == caput->iunctiones_liberae)
+        {
+            caput->numeri.paria_omissa++;
+            m->formae[nova[i].minor].mota = III;
+            perge;
+        }
+        nova[addenda++] = nova[i];
+    }
+    /* a fine ad initium, in eadem tabula */
+    i                  = caput->iunctiones;
+    k                  = addenda;
+    caput->iunctiones  += addenda;
+    n                  = caput->iunctiones;
+    dum (k > ZEPHYRUM)
+    {
+        CorporaPar vetus;
+
+        si (i > ZEPHYRUM)
+        {
+            vetus.minor = m->iunctiones[m->ordo[i - I]].forma_a;
+            vetus.maior = m->iunctiones[m->ordo[i - I]].forma_b;
+            si (_par_minus(&nova[k - I], &vetus))
+            {
+                m->ordo[--n] = m->ordo[--i];
+                perge;
+            }
+        }
+        k--;
+        m->ordo[--n] = m->liberae[--caput->iunctiones_liberae];
+        _iunctionem_creare(m, m->ordo[n], nova[k]);
+    }
+    /* III: par omissum est, gradu proximo iterum quaeritur */
+    per (i = ZEPHYRUM; i < caput->formarum_summa; i++)
+    {
+        m->formae[i].mota = m->formae[i].mota == III ? I : ZEPHYRUM;
+    }
+}
+
+
+/* ==================================================
+ * TACTUS
+ * ================================================== */
+
+nomen structura {
+    constans CorporaMundus* mundus;
+                       i32  initium;
+                       i32  numerus;
+} OpusTactuum;
+
+interior vacuum
+_tactus_computare (
+    constans OpusTactuum* opus,
+            TactusExitus* exitus)
+{
+    constans CorporaMundus* m = opus->mundus;
+                       i32  i;
+
+    per (i = ZEPHYRUM; i < opus->numerus; i++)
+    {
+        constans CorporaIunctio* j = &m->iunctiones[
+            m->opus.activae[opus->initium + i]];
+         constans FormaStatus* a        = &m->formae[j->forma_a];
+         constans FormaStatus* b        = &m->formae[j->forma_b];
+                 CorporaForma  forma_a  = _forma(m, a);
+                 CorporaForma  forma_b  = _forma(m, b);
+                 CorporaSitus  situs_a;
+                 CorporaSitus  situs_b;
+
+        exitus[i].memoria = j->memoria;
+        /* capsae artae utraque margine auctae: seiunctae tactum
+         * habere non possunt */
+        si (!_capsae_tangunt(&a->capsa, &b->capsa))
+        {
+            memset(&exitus[i].tactus, ZEPHYRUM,
+                magnitudo(exitus[i].tactus));
+            perge;
+        }
+        situs_a = _situs_corporis(&m->corpora[j->corpus_a]);
+        situs_a = _situs_formae(&situs_a, a);
+        situs_b = _situs_corporis(&m->corpora[j->corpus_b]);
+        situs_b = _situs_formae(&situs_b, b);
+        corpora_tactus_quaerere(&forma_a, &situs_a, &forma_b, &situs_b,
+            m->caput->mores.margo, &exitus[i].memoria,
+            &exitus[i].tactus);
+    }
+}
+
+/* opus operarii: exitus in piscina propria */
+interior vacuum*
+_tactus_opus (
+               constans vacuum* ingressus,
+                       Piscina* piscina,
+    constans OpificisContextus* contextus)
+{
+    constans OpusTactuum* opus = (constans OpusTactuum*)ingressus;
+            TactusExitus* exitus;
+
+    (vacuum)contextus;
+    exitus = (TactusExitus*)piscina_allocare(piscina,
+        (memoriae_index)opus->numerus * magnitudo(TactusExitus));
+    si (exitus)
+    {
+        _tactus_computare(opus, exitus);
+    }
+    redde exitus;
+}
+
+/* quot partes: dominus unam ipse facit */
+interior i32
+_partes (
+    Opifices* opifices,
+         i32  labor,
+         i32  minimum)
+{
+    OpificesNumeri n;
+               i32 partes;
+
+    si (!opifices)
+    {
+        redde I;
+    }
+    opifices_numeri(opifices, &n);
+    partes = n.operarii + I;
+    partes = partes > PARTES_MAXIMAE ? PARTES_MAXIMAE : partes;
+    si (labor / minimum < partes)
+    {
+        partes = labor / minimum;
+    }
+    redde partes == ZEPHYRUM ? I : partes;
+}
+
+/* tactum novum in iunctionem: impulsus per vestigia manent */
+interior vacuum
+_iunctionem_renovare (
+           CorporaIunctio* j,
+    constans TactusExitus* e)
+{
+    CorporaTactusStatus vetera[CORPORA_TACTUS_PUNCTA_MAXIMA];
+                    i32 numerus = j->punctorum;
+                    i32 i;
+                    i32 k;
+
+    memcpy(vetera, j->puncta, magnitudo(vetera));
+    memset(j->puncta, ZEPHYRUM, magnitudo(j->puncta));
+    j->memoria    = e->memoria;
+    j->normalis   = e->tactus.normalis;
+    j->novus      = numerus == ZEPHYRUM ? I : ZEPHYRUM;
+    j->punctorum  = e->tactus.punctorum;
+    per (i = ZEPHYRUM; i < j->punctorum; i++)
+    {
+        CorporaTactusStatus* p = &j->puncta[i];
+
+        p->vestigium    = e->tactus.puncta[i].vestigium;
+        p->locus        = e->tactus.puncta[i].locus;
+        p->profunditas  = e->tactus.puncta[i].profunditas;
+        per (k = ZEPHYRUM; k < numerus; k++)
+        {
+            si (vetera[k].vestigium == p->vestigium)
+            {
+                p->impulsus          = vetera[k].impulsus;
+                p->impulsus_frictio  = vetera[k].impulsus_frictio;
+                frange;
+            }
+        }
+    }
+    si (j->punctorum == ZEPHYRUM)
+    {
+        j->volutatio = _vector(0.0f, 0.0f, 0.0f);
+    }
+}
+
+interior vacuum
+_tactus_renovare (
+    CorporaMundus* m,
+         Opifices* opifices)
+{
+         MundusOpus* o       = &m->opus;
+        OpusTactuum  opera[PARTES_MAXIMAE];
+    OpificisTessera  tesserae[PARTES_MAXIMAE];
+                i32  numerus  = ZEPHYRUM;
+                i32  partes;
+                i32  i;
+                b32  excitandum = FALSUM;
+
+    per (i = ZEPHYRUM; i < m->caput->corporum_summa; i++)
+    {
+        o->agunt[i] = _agit(&m->corpora[i]) ? I : ZEPHYRUM;
+    }
+    per (i = ZEPHYRUM; i < m->caput->iunctiones; i++)
+    {
+        constans Nodus* j = &m->nodi[m->ordo[i]];
+
+        si ((o->agunt[j->corpus_a] | o->agunt[j->corpus_b])
+            != ZEPHYRUM)
+        {
+            o->activae[numerus++] = m->ordo[i];
+        }
+    }
+    partes = _partes(opifices, numerus, PARIA_OPERIS);
+    per (i = ZEPHYRUM; i < partes; i++)
+    {
+        opera[i].mundus   = m;
+        opera[i].initium  = numerus / partes * i
+            + (i < numerus % partes ? i : numerus % partes);
+        opera[i].numerus  = numerus / partes
+            + (i < numerus % partes ? I : ZEPHYRUM);
+        tesserae[i]       = ZEPHYRUM;
+        si (i > ZEPHYRUM)
+        {
+            tesserae[i] = opifices_mittere(opifices, _tactus_opus,
+                &opera[i], magnitudo(opera[i]),
+                (memoriae_index)opera[i].numerus
+                * magnitudo(TactusExitus) + CCLVI);
+        }
+    }
+    _tactus_computare(&opera[ZEPHYRUM], o->exitus);
+    per (i = I; i < partes; i++)
+    {
+         vacuum* exitus   = NIHIL;
+        Piscina* piscina  = NIHIL;
+
+        si (tesserae[i] != ZEPHYRUM)
+        {
+            opifices_exspectare(opifices, tesserae[i], ZEPHYRUM);
+            opifices_metere(opifices, tesserae[i], &exitus, &piscina);
+        }
+        si (exitus)
+        {
+            memcpy(o->exitus + opera[i].initium, exitus,
+                opera[i].numerus * magnitudo(TactusExitus));
+        }
+        alioquin
+        {
+            /* opus recusatum aut memoria defecit: hic fit */
+            _tactus_computare(&opera[i], o->exitus + opera[i].initium);
+        }
+        si (piscina)
+        {
+            piscina_destruere(piscina);
+        }
+    }
+    per (i = ZEPHYRUM; i < numerus; i++)
+    {
+        CorporaIunctio* j = &m->iunctiones[o->activae[i]];
+
+        si (   o->exitus[i].tactus.punctorum == ZEPHYRUM
+            && j->punctorum                  == ZEPHYRUM)
+        {
+            j->memoria = o->exitus[i].memoria;
+            perge;
+        }
+        _iunctionem_renovare(j, &o->exitus[i]);
+        m->nodi[o->activae[i]].punctorum = j->punctorum;
+        si (j->punctorum > ZEPHYRUM)
+        {
+            si (((m->corpora[j->corpus_a].vexilla
+                | m->corpora[j->corpus_b].vexilla) & CORPUS_QUIESCENS)
+                != ZEPHYRUM)
+            {
+                _notare_excitandum(m, j->corpus_a);
+                _notare_excitandum(m, j->corpus_b);
+                excitandum = VERUM;
+            }
+        }
+    }
+    si (excitandum)
+    {
+        _insulas_excitare(m);
+    }
+    /* tangentes cum corpore vigilante, post excitationem */
+    per (i = ZEPHYRUM; i < m->caput->corporum_summa; i++)
+    {
+        o->agunt[i] = _vigilat(&m->corpora[i]) ? I : ZEPHYRUM;
+    }
+    numerus                     = ZEPHYRUM;
+    m->caput->numeri.tangentia  = ZEPHYRUM;
+    per (i = ZEPHYRUM; i < m->caput->iunctiones; i++)
+    {
+        constans Nodus* j = &m->nodi[m->ordo[i]];
+
+        si (j->punctorum == ZEPHYRUM)
+        {
+            perge;
+        }
+        m->caput->numeri.tangentia++;
+        si ((o->agunt[j->corpus_a] | o->agunt[j->corpus_b])
+            != ZEPHYRUM)
+        {
+            o->tangentes[numerus++] = m->ordo[i];
+        }
+    }
+    o->tangentium = numerus;
+}
+
+
+/* ==================================================
+ * INSULAE
+ * ================================================== */
+
+interior i32
+_radix (
+    i32* parentes,
+    i32  i)
+{
+    dum (parentes[i] != i)
+    {
+        parentes[i]  = parentes[parentes[i]];
+        i            = parentes[i];
+    }
+    redde i;
+}
+
+/* Redde: numerus insularum. Insulae ordine corporis minimi; in
+ * quaque corpora et iunctiones ordine suo */
+interior i32
+_insulas_struere (
+    CorporaMundus* m)
+{
+    MundusOpus* o        = &m->opus;
+           i32  summa    = m->caput->corporum_summa;
+           i32  insulae  = ZEPHYRUM;
+           i32  i;
+
+    per (i = ZEPHYRUM; i < summa; i++)
+    {
+        o->parentes[i] = i;
+    }
+    per (i = ZEPHYRUM; i < o->tangentium; i++)
+    {
+                 constans Nodus* j = &m->nodi[o->tangentes[i]];
+                            i32  a;
+                            i32  b;
+
+        si (   o->agunt[j->corpus_a] == ZEPHYRUM
+            || o->agunt[j->corpus_b] == ZEPHYRUM)
+        {
+            perge;
+        }
+        a = _radix(o->parentes, j->corpus_a);
+        b = _radix(o->parentes, j->corpus_b);
+        si (a < b)
+        {
+            o->parentes[b] = a;
+        }
+        alioquin
+        {
+            o->parentes[a] = b;
+        }
+    }
+    memset(o->initia_corporum, ZEPHYRUM, (summa + II)
+        * magnitudo(i32));
+    memset(o->initia_iunctionum, ZEPHYRUM, (summa + II)
+        * magnitudo(i32));
+    /* radix insulae est corpus eius minimum: primum occurrit */
+    per (i = ZEPHYRUM; i < summa; i++)
+    {
+        si (o->agunt[i] == ZEPHYRUM)
+        {
+            perge;
+        }
+        si (o->parentes[i] == i)
+        {
+            o->insula[i] = insulae++;
+        }
+        alioquin
+        {
+            o->insula[i] = o->insula[_radix(o->parentes, i)];
+        }
+        o->initia_corporum[o->insula[i] + II]++;
+    }
+    per (i = ZEPHYRUM; i < o->tangentium; i++)
+    {
+                 constans Nodus* j =
+                     &m->nodi[o->tangentes[i]];
+                            b32 a = o->agunt[j->corpus_a] != ZEPHYRUM;
+
+        o->initia_iunctionum[o->insula[a ? j->corpus_a : j->corpus_b]
+            + II]++;
+    }
+    per (i = II; i < insulae + II; i++)
+    {
+        o->initia_corporum[i]    += o->initia_corporum[i - I];
+        o->initia_iunctionum[i]  += o->initia_iunctionum[i - I];
+    }
+    /* initium insulae k nunc in k + I; scribendo in k + I progreditur
+     * et sic initium insulae k + I fit */
+    per (i = ZEPHYRUM; i < summa; i++)
+    {
+        si (o->agunt[i] != ZEPHYRUM)
+        {
+            o->sedes[i] = o->initia_corporum[o->insula[i] + I]++;
+            o->ordo_corporum[o->sedes[i]] = i;
+        }
+    }
+    per (i = ZEPHYRUM; i < o->tangentium; i++)
+    {
+                 constans Nodus* j =
+                     &m->nodi[o->tangentes[i]];
+                            b32 a = o->agunt[j->corpus_a] != ZEPHYRUM;
+
+        o->ordo_iunctionum[o->initia_iunctionum[o->insula[a
+            ? j->corpus_a : j->corpus_b] + I]++] = o->tangentes[i];
+    }
+    redde insulae;
+}
+
+interior CorporaPars
+_partem_facere (
+    constans CorporaMundus* m,
+                       i32  prima,
+                       i32  ultra)
+{
+    constans MundusOpus* o = &m->opus;
+            CorporaPars  p;
+
+    p.mores          = &m->caput->mores;
+    p.corpora        = m->corpora;
+    p.iunctiones     = m->iunctiones;
+    p.initium        = o->initia_corporum[prima];
+    p.corporum       = o->initia_corporum[ultra] - p.initium;
+    p.ordo_corporum  = o->ordo_corporum + p.initium;
+    p.ordo_iunctionum  = o->ordo_iunctionum
+        + o->initia_iunctionum[prima];
+    p.iunctionum       = o->initia_iunctionum[ultra]
+        - o->initia_iunctionum[prima];
+    p.sedes            = o->sedes;
+    redde p;
+}
+
+interior vacuum*
+_partis_opus (
+               constans vacuum* ingressus,
+                       Piscina* piscina,
+    constans OpificisContextus* contextus)
+{
+    constans CorporaPars* pars = (constans CorporaPars*)ingressus;
+           CorporaExitus* exitus;
+                  vacuum* memoria;
+
+    (vacuum)contextus;
+    exitus   = (CorporaExitus*)piscina_allocare(piscina,
+        magnitudo(CorporaExitus));
+    memoria  = piscina_allocare(piscina, corpora_solutor_magnitudo(
+        pars->corporum, pars->iunctionum));
+    si (!exitus || !memoria)
+    {
+        redde NIHIL;
+    }
+    *exitus = corpora_solutor_solvere(pars, memoria);
+    redde exitus;
+}
+
+interior vacuum
+_exitum_referre (
+             CorporaMundus* m,
+      constans CorporaPars* pars,
+    constans CorporaExitus* exitus)
+{
+    i32 i;
+    i32 k;
+
+    per (i = ZEPHYRUM; i < pars->corporum; i++)
+    {
+        /* situs prior in motus manet, ut celeria retineri possint */
+          CorporaCorpus* c        = &m->corpora[pars->ordo_corporum[i]];
+           CorporaMotus* q        = &exitus->motus[i];
+     StereometriaVector  centrum  = c->centrum;
+  StereometriaQuaternio  versio   = c->versio;
+
+        c->centrum    = q->centrum;
+        c->versio     = q->versio;
+        c->velocitas  = q->velocitas;
+        c->angularis  = q->angularis;
+        q->centrum    = centrum;
+        q->versio     = versio;
+    }
+    per (i = ZEPHYRUM; i < pars->iunctionum; i++)
+    {
+               CorporaIunctio* j = &m->iunctiones[
+                   pars->ordo_iunctionum[i]];
+        constans CorporaImpulsus* e = &exitus->impulsus[i];
+
+        j->volutatio = e->volutatio;
+        per (k = ZEPHYRUM; k < j->punctorum; k++)
+        {
+            j->puncta[k].impulsus          = e->impulsus[k];
+            j->puncta[k].impulsus_frictio  = e->frictio[k];
+        }
+    }
+}
+
+
+/* ==================================================
+ * CELERIA
+ * ================================================== */
+
+interior CorporaSitus
+_situs_inter (
+     constans CorporaCorpus* c,
+      constans CorporaMotus* prior,
+                        f32  t)
+{
+             CorporaSitus s;
+    StereometriaQuaternio q = c->versio;
+    StereometriaQuaternio p = prior->versio;
+       StereometriaVector g = _secundum(prior->centrum,
+           _subtrahere(c->centrum, prior->centrum), t);
+
+    q.x        = p.x + (q.x - p.x) * t;
+    q.y        = p.y + (q.y - p.y) * t;
+    q.z        = p.z + (q.z - p.z) * t;
+    q.w        = p.w + (q.w - p.w) * t;
+    s.versio   = stereometria_quaternio_normalizare(q);
+    s.positio  = _subtrahere(g, _vertere(s.versio, c->centrum_intus));
+    redde s;
+}
+
+/* nucleus formae: sphaera parva in medio. Formae iam tangentis
+ * extrema murum tenuem transire possunt (solutor ea reducit), nucleus
+ * numquam. Tota forma hic non valet: capsula circa finem tangentem
+ * versa ibi haereret */
+interior CorporaForma
+_nucleus (
+    constans CorporaMundus* m,
+      constans FormaStatus* s)
+{
+    CorporaForma f = _forma(m, s);
+
+    si (s->convexum >= ZEPHYRUM)
+    {
+        redde corpora_forma_sphaera(f.convexum->medium, 0.5f
+            * m->convexa[s->convexum].interior_radius);
+    }
+    redde corpora_forma_sphaera(_scalare(_addere(f.a, f.b), 0.5f),
+        0.5f * f.radius);
+}
+
+/* pars gradus qua forma mota fixam nondum tangit; I si numquam;
+ * -I si iam initio tangebat. Progressus conservativus: spatium per
+ * axem separantem quantum corpus sine ictu ire possit probat.
+ * @meta: spatium quod manere debet; 0: nucleus */
+interior f32
+_progressus (
+      constans CorporaMundus* m,
+      constans CorporaCorpus* c,
+       constans CorporaMotus* prior,
+        constans FormaStatus* mota,
+       constans CorporaForma* forma_a,
+        constans FormaStatus* fixa,
+                         f32  rotatio,
+                         f32  meta,
+          StereometriaVector* normalis)
+{
+          CorporaForma forma_b  = _forma(m, fixa);
+          CorporaSitus situs_b;
+    StereometriaVector motus = _subtrahere(c->centrum, prior->centrum);
+    StereometriaVector n;
+                   f32 t     = 0.0f;
+                   i32 i;
+
+    situs_b = _situs_corporis(&m->corpora[fixa->corpus]);
+    situs_b = _situs_formae(&situs_b, fixa);
+    per (i = ZEPHYRUM; i < ITERATIONES_CELERIS; i++)
+    {
+        CorporaSitus situs_a = _situs_inter(c, prior, t);
+                 f32 spatium;
+                 f32 accessus;
+
+        situs_a  = _situs_formae(&situs_a, mota);
+        spatium  = corpora_tactus_separatio(forma_a, &situs_a,
+            &forma_b, &situs_b, &n);
+        si (i == ZEPHYRUM && meta == 0.0f)
+        {
+            /* nucleus: quamdiu non tangit, propius quam ad dimidium
+             * spatium numquam accedit */
+            si (spatium < -forma_a->radius)
+            {
+                redde -1.0f;
+            }
+            *normalis = n;
+            si (!(spatium > 0.0f))
+            {
+                redde _productum(n, motus) + rotatio > 0.0f ? 0.0f
+                    : 1.0f;
+            }
+            meta = spatium * 0.5f;
+        }
+        si (spatium < meta)
+        {
+            redde i == ZEPHYRUM ? -1.0f : t;
+        }
+        accessus = _productum(n, motus) + rotatio;
+        si (!(accessus > 0.0f))
+        {
+            redde 1.0f;
+        }
+        t += (spatium - meta * 0.5f) / accessus;
+        si (t >= 1.0f)
+        {
+            redde 1.0f;
+        }
+    }
+    redde t;
+}
+
+interior vacuum
+_celere_retinere (
+              CorporaMundus* m,
+                        i32  corpus,
+      constans CorporaMotus* prior)
+{
+         CorporaCorpus* c      = &m->corpora[corpus];
+    StereometriaVector  motus  = _subtrahere(c->centrum,
+        prior->centrum);
+    StereometriaQuaternio d;
+                      f32 rotatio;
+                      f32 via;
+                      f32 minimum = 1.0f;
+                      s32 f;
+                      i32 i;
+
+    /* quaterniones recta iunguntur, itaque rotatio in media via
+     * celerrima est: chorda bis per distantiam ab origine. Solutor
+     * plus quam dimidium circulum per gradum non sinit */
+    d.x      = c->versio.x - prior->versio.x;
+    d.y      = c->versio.y - prior->versio.y;
+    d.z      = c->versio.z - prior->versio.z;
+    d.w      = c->versio.w - prior->versio.w;
+    rotatio  = d.x * d.x + d.y * d.y + d.z * d.z + d.w * d.w;
+    rotatio  = rotatio > 3.0f ? 3.0f : rotatio;
+    rotatio  = 2.02f * (f32)sqrt((f64)(rotatio
+        / (1.0f - 0.25f * rotatio))) * c->radius;
+    via      = (f32)sqrt((f64)_productum(motus, motus));
+    si (via + rotatio <= PARS_CELERIS * c->crassitudo)
+    {
+        redde;
+    }
+    per (f = c->forma_prima; f >= ZEPHYRUM; f = m->formae[f].sequens)
+    {
+          CorporaForma forma    = _forma(m, &m->formae[f]);
+          CorporaForma nucleus  = _nucleus(m, &m->formae[f]);
+          CorporaSitus situs    = _situs_inter(c, prior, 0.0f);
+          CorporaCapsa capsa;
+                   i32 inventa;
+    StereometriaVector medium;
+                   f32 rotatio_nuclei;
+
+        /* sphaera in se versa locum non mutat: distantia medii sola */
+        medium = _subtrahere(corpora_situs_punctum(&m->formae[f].situs,
+            nucleus.a), c->centrum_intus);
+        rotatio_nuclei = rotatio * (f32)sqrt((f64)_productum(medium,
+            medium)) / c->radius;
+        /* capsa viae: initium, extensum motu, auctum rotatione */
+        situs = _situs_formae(&situs, &m->formae[f]);
+        capsa = corpora_forma_capsa(&forma, &situs, rotatio);
+        si (motus.x < 0.0f) capsa.imum.x += motus.x;
+        alioquin capsa.summum.x += motus.x;
+        si (motus.y < 0.0f) capsa.imum.y += motus.y;
+        alioquin capsa.summum.y += motus.y;
+        si (motus.z < 0.0f) capsa.imum.z += motus.z;
+        alioquin capsa.summum.z += motus.z;
+        inventa = corpora_index_quaerere(m->index, capsa,
+            m->opus.signa, m->caput->capacitas.formae);
+        per (i = ZEPHYRUM; i < inventa; i++)
+        {
+            constans FormaStatus* b = &m->formae[m->opus.signa[i]];
+                             f32  t;
+                             b32  retenta;
+              StereometriaVector  normalis;
+
+            si (m->corpora[b->corpus].genus != (i32)CORPORA_FIXUM)
+            {
+                perge;
+            }
+            t = _progressus(m, c, prior, &m->formae[f], &forma, b,
+                rotatio, m->caput->mores.laxitas, &normalis);
+            retenta = FALSUM;
+            si (t < 0.0f)
+            {
+                t = _progressus(m, c, prior, &m->formae[f], &nucleus,
+                    b, rotatio_nuclei, 0.0f, &normalis);
+                /* medium ipsum iam intus: solutori relinquitur */
+                t        = t < 0.0f ? 1.0f : t;
+                retenta  = t < 1.0f;
+            }
+            minimum = t < minimum ? t : minimum;
+            /* ubi nucleus murum attingit, impetus in murum perit:
+             * aliter corpus se versans numquam desineret */
+            si (retenta)
+            {
+                f32 impetus = _productum(c->velocitas, normalis);
+
+                si (impetus > 0.0f)
+                {
+                    c->velocitas = _secundum(c->velocitas, normalis,
+                        -impetus);
+                }
+            }
+        }
+    }
+    si (minimum < 1.0f)
+    {
+        CorporaSitus situs = _situs_inter(c, prior, minimum);
+
+        c->centrum  = _secundum(prior->centrum, motus, minimum);
+        c->versio   = situs.versio;
+        m->caput->numeri.sistuntur++;
+    }
+}
+
+
+/* ==================================================
+ * GRADUS
+ * ================================================== */
+
+interior vacuum
+_eventum_corporis (
+       CorporaMundus* m,
+    CorporaManubrium* tabula,
+                 i32* numerus,
+                 i32  corpus)
+{
+    si (*numerus == m->caput->capacitas.eventus)
+    {
+        m->caput->numeri.eventus_omissi++;
+        redde;
+    }
+    tabula[(*numerus)++] = _manubrium(m, corpus);
+}
+
+/* post solutorem, corpus unum: retentio, arbor, casus */
+interior vacuum
+_corpus_finire (
+             CorporaMundus* m,
+                       i32  corpus)
+{
+    CorporaCorpus* c = &m->corpora[corpus];
+
+    _folia_movere(m, corpus, _scalare(c->velocitas,
+        m->caput->mores.tempus * GRADUS_PRAEVISI));
+    si (   c->centrum.y < m->caput->mores.limes_cadendi
+        && (c->vexilla & CORPUS_LAPSUM) == ZEPHYRUM)
+    {
+        c->vexilla |= CORPUS_LAPSUM;
+        _eventum_corporis(m, m->lapsa, &m->caput->lapsa, corpus);
+    }
+}
+
+interior vacuum
+_partem_finire (
+             CorporaMundus* m,
+      constans CorporaPars* pars,
+    constans CorporaExitus* exitus)
+{
+    i32 i;
+
+    _exitum_referre(m, pars, exitus);
+    per (i = ZEPHYRUM; i < pars->corporum; i++)
+    {
+        _celere_retinere(m, pars->ordo_corporum[i], &exitus->motus[i]);
+        _corpus_finire(m, pars->ordo_corporum[i]);
+    }
+    per (i = ZEPHYRUM; i < pars->iunctionum; i++)
+    {
+         constans CorporaIunctio* j = &m->iunctiones[
+             pars->ordo_iunctionum[i]];
+        constans CorporaImpulsus* e = &exitus->impulsus[i];
+                    CorporaIctus* t;
+                             i32  k;
+
+        si (   j->novus == ZEPHYRUM || !(e->summa > 0.0f)
+            || e->velocitas < m->caput->mores.limen_ictus)
+        {
+            perge;
+        }
+        si (m->caput->ictus == m->caput->capacitas.eventus)
+        {
+            m->caput->numeri.eventus_omissi++;
+            perge;
+        }
+        t             = &m->ictus[m->caput->ictus++];
+        t->a          = _manubrium(m, j->corpus_a);
+        t->b          = _manubrium(m, j->corpus_b);
+        t->normalis   = j->normalis;
+        t->velocitas  = e->velocitas;
+        t->impulsus   = e->summa;
+        t->locus      = j->puncta[ZEPHYRUM].locus;
+        per (k = I; k < j->punctorum; k++)
+        {
+            t->locus = _addere(t->locus, j->puncta[k].locus);
+        }
+        t->locus = _scalare(t->locus, 1.0f / (f32)j->punctorum);
+    }
+}
+
+interior vacuum
+_insulas_solvere (
+    CorporaMundus* m,
+         Opifices* opifices,
+              i32  insulae)
+{
+         MundusOpus* o = &m->opus;
+        CorporaPars  partes[PARTES_MAXIMAE];
+    OpificisTessera  tesserae[PARTES_MAXIMAE];
+                i32  labor;
+                i32  numerus;
+                i32  prima  = ZEPHYRUM;
+                i32  i;
+
+    si (insulae == ZEPHYRUM)
+    {
+        redde;
+    }
+    labor = o->initia_corporum[insulae]
+        + o->initia_iunctionum[insulae] * IV;
+    numerus = _partes(opifices, labor, CXXVIII);
+    numerus = numerus > insulae ? insulae : numerus;
+    per (i = ZEPHYRUM; i < numerus; i++)
+    {
+        /* insulae integrae donec portio impletur */
+        i32 ultra = prima;
+
+        dum (   ultra < insulae && (i + I == numerus
+            || (o->initia_corporum[ultra]
+            + o->initia_iunctionum[ultra] * IV) * numerus
+            < labor * (i + I)))
+        {
+            ultra++;
+        }
+        partes[i]    = _partem_facere(m, prima, ultra);
+        prima        = ultra;
+        tesserae[i]  = ZEPHYRUM;
+        si (i > ZEPHYRUM && partes[i].corporum > ZEPHYRUM)
+        {
+            tesserae[i] = opifices_mittere(opifices, _partis_opus,
+                &partes[i], magnitudo(partes[i]),
+                corpora_solutor_magnitudo(partes[i].corporum,
+                partes[i].iunctionum) + MXXIV);
+        }
+    }
+    /* status non mutatur donec omnes partes solutae sunt */
+    {
+        CorporaExitus exitus = corpora_solutor_solvere(
+            &partes[ZEPHYRUM], o->solutor);
+              Piscina* piscinae[PARTES_MAXIMAE];
+        CorporaExitus* exitus_partium[PARTES_MAXIMAE];
+
+        per (i = I; i < numerus; i++)
+        {
+            vacuum* p = NIHIL;
+
+            piscinae[i] = NIHIL;
+            si (tesserae[i] != ZEPHYRUM)
+            {
+                opifices_exspectare(opifices, tesserae[i], ZEPHYRUM);
+                opifices_metere(opifices, tesserae[i], &p,
+                    &piscinae[i]);
+            }
+            exitus_partium[i] = (CorporaExitus*)p;
+        }
+        _partem_finire(m, &partes[ZEPHYRUM], &exitus);
+        per (i = I; i < numerus; i++)
+        {
+            si (exitus_partium[i])
+            {
+                _partem_finire(m, &partes[i], exitus_partium[i]);
+            }
+            alioquin si (partes[i].corporum > ZEPHYRUM)
+            {
+                /* insulae seiunctae: ordo solvendi nihil mutat */
+                exitus = corpora_solutor_solvere(&partes[i],
+                    o->solutor);
+                _partem_finire(m, &partes[i], &exitus);
+            }
+            si (piscinae[i])
+            {
+                piscina_destruere(piscinae[i]);
+            }
+        }
+    }
+}
+
+/* insula tota quiescit cum corpus maxime motum satis diu quievit */
+interior vacuum
+_quietem_curare (
+    CorporaMundus* m,
+              i32  insulae)
+{
+    constans CorporaMores* mores  = &m->caput->mores;
+               MundusOpus* o      = &m->opus;
+                      i32  k;
+                      i32  i;
+
+    per (k = ZEPHYRUM; k < insulae; k++)
+    {
+        f32 minimum  = FINITUM_MAXIMUM;
+        i32 finis    = o->initia_corporum[k + I];
+
+        per (i = o->initia_corporum[k]; i < finis; i++)
+        {
+            CorporaCorpus* c = &m->corpora[o->ordo_corporum[i]];
+                      f32  v;
+
+            v = (f32)sqrt((f64)_productum(c->velocitas, c->velocitas))
+                + c->radius * (f32)sqrt((f64)_productum(c->angularis,
+                c->angularis));
+            c->quies = v < mores->quies_velocitas
+                ? c->quies + mores->tempus : 0.0f;
+            minimum = c->quies < minimum ? c->quies : minimum;
+        }
+        si (   !(minimum >= mores->quies_tempus)
+            || !(mores->quies_velocitas > 0.0f))
+        {
+            perge;
+        }
+        per (i = o->initia_corporum[k]; i < finis; i++)
+        {
+            CorporaCorpus* c = &m->corpora[o->ordo_corporum[i]];
+
+            c->vexilla    |= CORPUS_QUIESCENS;
+            c->insula     = o->ordo_corporum[o->initia_corporum[k]];
+            c->velocitas  = _vector(0.0f, 0.0f, 0.0f);
+            c->angularis  = c->velocitas;
+            _eventum_corporis(m, m->sopita, &m->caput->sopita,
+                o->ordo_corporum[i]);
+        }
+    }
+}
+
+vacuum
+corpora_gradi (
+    CorporaMundus* m,
+         Opifices* opifices)
+{
+    CorporaNumeri* numeri;
+              i32  insulae;
+              i32  i;
+
+    si (!m)
+    {
+        redde;
+    }
+    numeri            = &m->caput->numeri;
+    m->caput->ictus   = ZEPHYRUM;
+    m->caput->sopita  = ZEPHYRUM;
+    m->caput->lapsa   = ZEPHYRUM;
+    numeri->gradus++;
+    _paria_renovare(m);
+    _tactus_renovare(m, opifices);
+    insulae                = _insulas_struere(m);
+    numeri->insulae        = insulae;
+    numeri->insula_maxima  = ZEPHYRUM;
+    numeri->vigilantia     = m->opus.initia_corporum[insulae];
+    per (i = ZEPHYRUM; i < insulae; i++)
+    {
+        i32 n = m->opus.initia_corporum[i + I]
+            - m->opus.initia_corporum[i];
+
+        numeri->insula_maxima = n > numeri->insula_maxima ? n
+            : numeri->insula_maxima;
+    }
+    _insulas_solvere(m, opifices, insulae);
+    per (i = ZEPHYRUM; i < m->caput->corporum_summa; i++)
+    {
+        CorporaCorpus* c = &m->corpora[i];
+
+        si (   (c->vexilla & CORPUS_VIVUM) == ZEPHYRUM
+            || c->genus != (i32)CORPORA_DUCTUM || !_agit(c))
+        {
+            perge;
+        }
+        c->centrum = _secundum(c->centrum, c->velocitas,
+            m->caput->mores.tempus);
+        c->versio  = stereometria_quaternio_provehere(c->versio,
+            c->angularis, m->caput->mores.tempus);
+        _corpus_finire(m, i);
+    }
+    _quietem_curare(m, insulae);
+}
+
+
+/* ==================================================
+ * EVENTUS
+ * ================================================== */
+
+constans CorporaIctus*
+corpora_ictus (
+    constans CorporaMundus* m,
+                       i32* numerus)
+{
+    si (numerus)
+    {
+        *numerus = m ? m->caput->ictus : ZEPHYRUM;
+    }
+    redde m ? m->ictus : NIHIL;
+}
+
+constans CorporaManubrium*
+corpora_sopita (
+    constans CorporaMundus* m,
+                       i32* numerus)
+{
+    si (numerus)
+    {
+        *numerus = m ? m->caput->sopita : ZEPHYRUM;
+    }
+    redde m ? m->sopita : NIHIL;
+}
+
+constans CorporaManubrium*
+corpora_lapsa (
+    constans CorporaMundus* m,
+                       i32* numerus)
+{
+    si (numerus)
+    {
+        *numerus = m ? m->caput->lapsa : ZEPHYRUM;
+    }
+    redde m ? m->lapsa : NIHIL;
+}
+
+
+/* ==================================================
+ * SERVARE
+ * ================================================== */
+
+/* caput octetorum servatorum: digestum, reservatum */
+#define OCTETI_CAPITIS       XVI
+
+memoriae_index
+corpora_status_magnitudo (
+    constans CorporaMundus* m)
+{
+    redde m ? OCTETI_CAPITIS + m->octeti + m->octeti_indicis : ZEPHYRUM;
+}
+
+i32
+corpora_digestum (
+    constans CorporaMundus* m)
+{
+    redde m ? _digerere(_digerere(DIGESTUM_INITIUM, m->caput,
+        m->octeti), m->index, m->octeti_indicis) : ZEPHYRUM;
+}
+
+b32
+corpora_servare (
+    constans CorporaMundus* m,
+                    vacuum* status,
+            memoriae_index  octeti)
+{
+    character* p = (character*)status;
+          i32  caput[IV];
+
+    si (!m || !status || octeti < corpora_status_magnitudo(m))
+    {
+        redde FALSUM;
+    }
+    caput[ZEPHYRUM]  = SIGNUM_STATUS;
+    caput[I]         = VERSIO_STATUS;
+    caput[II]        = (i32)(m->octeti + m->octeti_indicis);
+    caput[III]       = corpora_digestum(m);
+    memcpy(p, caput, OCTETI_CAPITIS);
+    memcpy(p + OCTETI_CAPITIS, m->caput, m->octeti);
+    memcpy(p + OCTETI_CAPITIS + m->octeti, m->index, m->octeti_indicis);
+    redde VERUM;
+}
+
+b32
+corpora_restituere (
+      CorporaMundus* m,
+    constans vacuum* status,
+     memoriae_index  octeti)
+{
+    constans insignatus character* p =
+        (constans insignatus character*)status;
+                              i32 caput[IV];
+                            Caput servatum;
+                              i32 digestum = DIGESTUM_INITIUM;
+                   memoriae_index i;
+
+    si (!m || !status || octeti != corpora_status_magnitudo(m))
+    {
+        redde FALSUM;
+    }
+    memcpy(caput, p, OCTETI_CAPITIS);
+    memcpy(&servatum, p + OCTETI_CAPITIS, magnitudo(servatum));
+    si (   caput[ZEPHYRUM] != SIGNUM_STATUS
+        || caput[I]        != VERSIO_STATUS
+        || caput[II]       != (i32)(m->octeti + m->octeti_indicis)
+        || servatum.octeti != m->caput->octeti
+        || memcmp(&servatum.capacitas, &m->caput->capacitas,
+        magnitudo(CorporaCapacitas)) != ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    /* octeti vocantis ordinati non esse possunt */
+    per (i = OCTETI_CAPITIS; i + magnitudo(i32) <= octeti;
+        i += magnitudo(i32))
+    {
+        i32 verbum;
+
+        memcpy(&verbum, p + i, magnitudo(verbum));
+        digestum = (digestum ^ verbum) * DIGESTUM_FACTOR;
+    }
+    si (digestum != caput[III])
+    {
+        redde FALSUM;
+    }
+    memcpy(m->caput, p + OCTETI_CAPITIS, m->octeti);
+    memcpy(m->index, p + OCTETI_CAPITIS + m->octeti, m->octeti_indicis);
+    redde VERUM;
+}
+
+b32
+corpora_sani (
+    constans CorporaMundus* m)
+{
+    constans Caput* caput;
+               i32  corpora  = ZEPHYRUM;
+               i32  formae   = ZEPHYRUM;
+               i32  i;
+
+    si (!m || !corpora_index_sanus(m->index))
+    {
+        redde FALSUM;
+    }
+    caput = m->caput;
+    per (i = ZEPHYRUM; i < caput->corporum_summa; i++)
+    {
+        constans CorporaCorpus* c = &m->corpora[i];
+                           s32  f;
+
+        si ((c->vexilla & CORPUS_VIVUM) == ZEPHYRUM)
+        {
+            perge;
+        }
+        corpora++;
+        si (   !_vector_finitus(c->centrum)
+            || !_vector_finitus(c->velocitas)
+            || !_vector_finitus(c->angularis)
+            || c->insula >= caput->capacitas.corpora)
+        {
+            redde FALSUM;
+        }
+        per (f = c->forma_prima; f >= ZEPHYRUM;
+            f = m->formae[f].sequens)
+        {
+            si (   (i32)f              >= caput->formarum_summa
+                || m->formae[f].corpus != i || !m->formae[f].viva
+                || ++formae > caput->formae)
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    per (i = ZEPHYRUM; i < caput->iunctiones; i++)
+    {
+        constans CorporaIunctio* j = &m->iunctiones[m->ordo[i]];
+
+        si (   j->forma_a   >= j->forma_b
+            || j->punctorum > CORPORA_TACTUS_PUNCTA_MAXIMA
+            || j->punctorum != m->nodi[m->ordo[i]].punctorum
+            || j->corpus_a  != m->nodi[m->ordo[i]].corpus_a
+            || j->corpus_b  != m->nodi[m->ordo[i]].corpus_b
+            || !m->formae[j->forma_a].viva
+            || !m->formae[j->forma_b].viva)
+        {
+            redde FALSUM;
+        }
+        si (i > ZEPHYRUM)
+        {
+            constans CorporaIunctio* k =
+                &m->iunctiones[m->ordo[i - I]];
+
+            si (   k->forma_a > j->forma_a
+                || (k->forma_a == j->forma_a
+                && k->forma_b >= j->forma_b))
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    redde corpora == caput->corpora && formae == caput->formae
+        && caput->iunctiones + caput->iunctiones_liberae
+        == caput->capacitas.tactus
+        && corpora_index_numerus(m->index) == caput->formae;
+}

@@ -2439,4 +2439,17 @@
     <forma textus="typhae" casus="genitivus" numerus="singularis" genus="femininum"/>
     <forma textus="typham" casus="accusativus" numerus="singularis" genus="femininum"/>
   </vocabulum>
+  <vocabulum lemma="solutor" lingua="latina" classis="substantivum" nota="vox domus: qui aequationes aut vincula solvit (Anglice 'solver'); corpora_solutor.c 2026-12-28">
+    <forma textus="solutor" casus="nominativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="iunctio" lingua="latina" classis="substantivum" nota="vox domus: par formarum vicinarum cum tactu suo (Anglice 'contact pair'); corpora_solutor_interna.h 2026-12-28">
+    <forma textus="iunctionem" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="iunctiones" casus="nominativus" numerus="pluralis" genus="femininum"/>
+    <forma textus="iunctionum" casus="genitivus" numerus="pluralis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="volutatio" lingua="latina" classis="substantivum" nota="actus volvendi; hic resistentia volutationis corporum (Anglice 'rolling'); corpora.h 2026-12-28">
+    <forma textus="volutatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="volutationem" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="volutationis" casus="genitivus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
 </glossarium>

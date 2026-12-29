@@ -309,6 +309,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/orbis" provenientia="relatio"/>
   </actio>
+  <!-- mundi_vestigia (include/mundi_vestigia.h): friationes mundi
+       generati, ut machinae comparentur -->
+  <actio titulus="mundi_vestigia" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/mundi_vestigia_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/mundi_vestigia"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/mundi_vestigia/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/mundi_vestigia_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/mundi_vestigia" provenientia="relatio"/>
+  </actio>
   <!-- genitor (include/genitor.h): res genitas (betula) pingere et
        enumerare -->
   <actio titulus="genitor" genus="institutio">
@@ -396,6 +411,20 @@
     <ingressus genus="fasciculus" via="tools/corpora_specimen_struere.sh"/>
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/corpora_specimen" provenientia="relatio"/>
+  </actio>
+  <!-- hypogeum: solum subterraneum ut mappa literis picta -->
+  <actio titulus="hypogeum" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/hypogeum_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/hypogeum"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/hypogeum/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/hypogeum_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/hypogeum" provenientia="relatio"/>
   </actio>
   <!-- vulcanus: demonstratio terrae ex forma propria
        (machina Ginger Ale sine orbe, sine ambulatore) -->
