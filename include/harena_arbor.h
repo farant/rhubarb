@@ -18,7 +18,9 @@
 
 #include "latina.h"
 #include "artes.h"
+#include "artes_praemium.h"
 #include "artes_tabella.h"
+#include "harena_merces.h"
 #include "harena_artes.h"
 #include "harena_scriptura.h"
 #include "ligamina.h"
@@ -56,5 +58,22 @@ vacuum
 harena_arbor_nuntiare (
     constans HarenaArtes* liber,
          HarenaScriptura* s);
+
+/* quos lusores hoc gradu vicerunt (@merces.victi): puncta pro eis
+ * dantur et victi numerantur. VERUM: @artes servandae sunt */
+b32
+harena_arbor_victos_praemiare (
+          ArtesPraemium* p,
+                  Artes* artes,
+    constans ArtesMores* mores,
+           HarenaMerces* merces);
+
+/* puncta modo data, dum nova sunt; @monitum: quomodo tabella
+ * aperiatur */
+vacuum
+harena_arbor_praemium_nuntiare (
+    constans ArtesPraemium* p,
+        constans character* monitum,
+           HarenaScriptura* s);
 
 #endif /* HARENA_ARBOR_H */

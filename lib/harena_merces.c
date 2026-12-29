@@ -426,6 +426,7 @@ harena_merces_post (
         constans PugnaCreatura* g = &pugna->creaturae[h->gigas.index];
 
         merces->gigas = VERUM;
+        merces->victi[ARTES_VICTUS_GIGAS]++;
         praeda_spargere(&merces->praeda, g->x, 0.0f, g->z,
             mores->gigantis);
     }

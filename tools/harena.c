@@ -69,6 +69,7 @@
 #include "constitutio.h"
 #include "constitutio_acta.h"
 #include "artes.h"
+#include "artes_praemium.h"
 #include "constitutio_tabella.h"
 #include "delineare_mandata.h"
 #include "filum.h"
@@ -214,7 +215,10 @@ HarenaDescensusPictura  descensus_pictura;
                   Artes  artes;
             HarenaArtes  liber;
             HarenaArbor  arbor;
+             ArtesMores  artium;
+          ArtesPraemium  praemium;
                     b32  artes_manent;  /* in lima servantur */
+                    b32  artes_omnes;   /* puncta omnia: -artes, acta */
       HarenaIactusMores  iactuum;
     HarenaElementaMores  elementorum;
                     i32  mus_gradus;    /* mus adhuc petit; 0: non */
@@ -496,12 +500,15 @@ _tabulam_parare (
     cursus->mercium         = harena_merces_mores_ordinarii();
     cursus->iactuum         = harena_iactus_mores_ordinarii();
     cursus->elementorum     = harena_elementa_mores_ordinarii();
+    cursus->artium          = artes_mores_ordinarii();
     cursus->glandes         = o->glandes;
     cursus->asseclae        = o->asseclae;
     cursus->formae          = o->formae;
     cursus->tabula          = constitutio_creare(cursus->piscina);
     si (   !cursus->tabula
         /* prima: ordine declarationis in tabella stant */
+        || !artes_mores_instituere(cursus->tabula, &cursus->artium,
+            &causa)
         || !harena_iactus_mores_instituere(cursus->tabula,
             &cursus->iactuum, &causa)
         || !harena_elementa_mores_instituere(cursus->tabula,
@@ -518,7 +525,7 @@ _tabulam_parare (
             &cursus->mercium, &causa)
         || !constitutio_tabella_initiare(&cursus->tabella,
             cursus->tabula, o->hypogeum
-            ? "iactus elementa pugna harena hypogeum merces"
+            ? "artes iactus elementa pugna harena hypogeum merces"
             : (o->gigas ? "gigas pugna harena" : "pugna harena")))
     {
         fprintf(stderr, "harena: %s\n", causa.textus);
@@ -601,6 +608,26 @@ _artes_servare (
     }
 }
 
+/* puncta gratis ex tabula; pauciora facta nodos adimere possunt */
+interior vacuum
+_initium_artium_curare (
+    Cursus* cursus)
+{
+    i32 k;
+
+    si (   cursus->artes_omnes
+        || !artes_initium_ponere(&cursus->artes,
+            cursus->artium.initium))
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < ARTES_LUSORES; k++)
+    {
+        _artes_inscribere(cursus, k);
+    }
+    _artes_servare(cursus);
+}
+
 interior vacuum
 _artes_aperire (
                Cursus* cursus,
@@ -622,8 +649,9 @@ _artes_aperire (
     }
     si (o->artes)
     {
-        cursus->artes_manent = FALSUM;
-        cursus->artes.puncta = (s32)ARTES_PUNCTA_SUMMA;
+        cursus->artes_manent   = FALSUM;
+        cursus->artes_omnes    = VERUM;
+        cursus->artes.initium  = (s32)ARTES_PUNCTA_SUMMA;
         (vacuum)artes_ponere(&cursus->artes, ZEPHYRUM, o->artes);
     }
     si (o->pagina)
@@ -1464,6 +1492,8 @@ _statum_scribere (
     si (cursus->in_hypogeo)
     {
         harena_arbor_nuntiare(&cursus->liber, s);
+        harena_arbor_praemium_nuntiare(&cursus->praemium,
+            "Press the right stick, or T, to use it", s);
     }
     si (a->series > I && !cursus->tabella_patet)
     {
@@ -1502,7 +1532,7 @@ _statum_scribere (
             harena_scriptura_linea(s, CXLII, VERUM, albus,
                 "Gamepad: right stick aims, right trigger throws");
             harena_scriptura_linea(s, CLIII, VERUM, RGB(CCLV, CCXX,
-                CXX), "Skill tree: strike now, or T any time");
+                CXX), "Skill tree: T, or press the right stick");
         }
         si (cursus->socius_abest)
         {
@@ -1767,7 +1797,8 @@ _iussa_actorum (
             && semen < ARTES_LUSORES)
         {
             /* puncta tum habita in actis non stant */
-            cursus->artes.puncta = (s32)ARTES_PUNCTA_SUMMA;
+            cursus->artes_omnes    = VERUM;
+            cursus->artes.initium  = (s32)ARTES_PUNCTA_SUMMA;
             (vacuum)artes_ponere(&cursus->artes, semen, nodi);
             perge;
         }
@@ -1995,6 +2026,7 @@ _gradum_agere (
         cursus->inscribitur = FALSUM;
     }
     (vacuum)constitutio_ligata_scribere(cursus->tabula, FALSUM);
+    _initium_artium_curare(cursus);
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
         cursus->descensus.iactus.modi[k] = cursus->artes.nodi[k];
@@ -2014,7 +2046,11 @@ _gradum_agere (
                 &cursus->descensus.iactus.missilia,
                 &cursus->descensus.elementa.leges);
         }
-        si (cursus->artes.inventa != inventa)
+        artes_praemium_promovere(&cursus->praemium, PUGNA_DT);
+        si (   harena_arbor_victos_praemiare(&cursus->praemium,
+                &cursus->artes, &cursus->artium,
+                &cursus->descensus.merces)
+            || cursus->artes.inventa != inventa)
         {
             _artes_servare(cursus);
         }
@@ -2157,8 +2193,10 @@ _arborem_aperire (
     {
         redde;
     }
+    _initium_artium_curare(cursus);
     harena_arborem_aperire(&cursus->arbor, lusor);
-    cursus->pausa = FALSUM;
+    cursus->praemium.restat  = 0.0f;
+    cursus->pausa            = FALSUM;
 }
 
 /* tabella artium: claves lusoris qui eam aperuit */
@@ -2188,6 +2226,10 @@ _arborem_curare (
         (vacuum)ligamina_ictum(l, HARENA_ACTIO_FUGA);
         (vacuum)ligamina_ictum(l, HARENA_ACTIO_IACTUS);
         si (ligamina_ictum(l, HARENA_ACTIO_PAUSA))
+        {
+            cursus->arbor.patet = FALSUM;
+        }
+        si (ligamina_ictum(l, HARENA_ACTIO_ARBOR))
         {
             cursus->arbor.patet = FALSUM;
         }
@@ -2246,6 +2288,7 @@ _socium_curare (
                    HARENA_ACTIO_PERSONA_PRIOR);
                b32 pausam  = ligamina_ictum(l, HARENA_ACTIO_PAUSA);
                b32 abit    = ligamina_ictum(l, HARENA_ACTIO_TABELLA);
+               b32 arborem = ligamina_ictum(l, HARENA_ACTIO_ARBOR);
 
     f->socius_licet = _duo_licent(cursus) && !cursus->acta_dantur
         && !cursus->automaton && cursus->athletarum < II;
@@ -2269,6 +2312,11 @@ _socium_curare (
     si (   cursus->athletarum < II || cursus->tabella_patet
         || cursus->acta_dantur)
     {
+        redde;
+    }
+    si (arborem)
+    {
+        _arborem_aperire(cursus, I);
         redde;
     }
     si (pausam)

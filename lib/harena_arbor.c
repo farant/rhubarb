@@ -168,3 +168,42 @@ harena_arbor_nuntiare (
     harena_scriptura_linea(s, LXIII, VERUM, RGB(CCL, CCL, CCXL),
         artes_concursus_descriptio(liber->novus));
 }
+
+b32
+harena_arbor_victos_praemiare (
+          ArtesPraemium* p,
+                  Artes* artes,
+    constans ArtesMores* mores,
+           HarenaMerces* merces)
+{
+    b32 data = FALSUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < (i32)ARTES_VICTI; k++)
+    {
+        per (; merces->victi[k] > ZEPHYRUM; merces->victi[k]--)
+        {
+            data = artes_praemiare(p, artes, mores, (ArtesVictus)k)
+                || data;
+        }
+    }
+    redde data;
+}
+
+vacuum
+harena_arbor_praemium_nuntiare (
+    constans ArtesPraemium* p,
+        constans character* monitum,
+           HarenaScriptura* s)
+{
+    character textus[ARTES_PRAEMII_TEXTUS];
+
+    si (p->restat <= 0.0f || s->tacet)
+    {
+        redde;
+    }
+    artes_praemii_textus(p, textus);
+    harena_scriptura_linea(s, XXII, VERUM, RGB(CCLV, CCXX, CXX), textus);
+    harena_scriptura_linea(s, XXXIII, VERUM, RGB(CCL, CCL, CCXL),
+        monitum);
+}

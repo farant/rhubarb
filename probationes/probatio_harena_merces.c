@@ -413,7 +413,24 @@ _sectio_constitutio (
     piscina_destruere(piscina);
 }
 
+/* gigas victus semel numeratur */
+interior vacuum
+_sectio_victi (
+    CredoContextus* c)
+{
+    Ludus l;
+
+    (vacuum)c;
+    CREDO_NECESSE(_incipere(&l, I, ZEPHYRUM, ZEPHYRUM));
+    _gradus(&l, _quies(), II);
+    CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_GIGAS], ZEPHYRUM);
+    l.h.gigas_victus = VERUM;
+    _gradus(&l, _quies(), V);
+    CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_GIGAS], I);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "victi", _sectio_victi, NIHIL, NIHIL, NIHIL, NIHIL },
     { "castra", _sectio_castra, NIHIL, NIHIL, NIHIL, NIHIL },
     { "emptio", _sectio_emptio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cursus", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
