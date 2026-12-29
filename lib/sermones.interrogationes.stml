@@ -1,0 +1,11 @@
+<interrogationes unitas="sermones">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let creatures in another room say or think short lines without repeating themselves?
+    <responsum symbolum="sermones_eligere" via="lib/sermones.c">Write a table of Sermo rows with your own numbers for
+      speaker and cause, keep one SermonesMemoria per game, ask
+      sermones_eligere for a row and call sermones_audire when it is
+      really said. A row heard within the last SERMONES_RECENTES is not
+      offered again.</responsum>
+  </interrogatio>
+</interrogationes>

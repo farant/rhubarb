@@ -189,7 +189,7 @@ harena_descensus_locus (
 {
     si (harena_saltus_solum_est(mores->saltus_per, profunditas))
     {
-        si (mores->vehiculorum && harena_circus_solum_est(
+        si (   mores->vehiculorum && harena_circus_solum_est(
             mores->saltus_per, mores->carrus_per, mores->circus_per,
             profunditas))
         {
@@ -620,7 +620,7 @@ _hypogeum_agere (
       PugnaAthleta  priores[PUGNA_ATHLETAE];
      HypogeumMores  incolarum    = harena_elementa_incolae(
          mores->elementa, mores->incolarum);
-               i32  k;
+               i32 k;
 
     si (   h->transitus == I
         && _locum_proprium_incipere(d, pugna, mores, profunditas + I))

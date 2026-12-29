@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2421 questions in 642 units · quomodo 1348 · cur 332 · quid 338 · possumne 403</p>
+<p class="nota">2428 questions in 645 units · quomodo 1352 · cur 335 · quid 338 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -155,7 +155,7 @@
 <li><a href="#contractio">contractio</a> <span class="nota">3</span></li>
 <li><a href="#copia_terminalis">copia_terminalis</a> <span class="nota">2</span></li>
 <li><a href="#corpora">corpora</a> <span class="nota">10</span></li>
-<li><a href="#corpora_articuli">corpora_articuli</a> <span class="nota">7</span></li>
+<li><a href="#corpora_articuli">corpora_articuli</a> <span class="nota">10</span></li>
 <li><a href="#corpora_clivus">corpora_clivus</a> <span class="nota">5</span></li>
 <li><a href="#corpora_forma">corpora_forma</a> <span class="nota">4</span></li>
 <li><a href="#corpora_index">corpora_index</a> <span class="nota">4</span></li>
@@ -266,6 +266,7 @@
 <li><a href="#harena_merces">harena_merces</a> <span class="nota">1</span></li>
 <li><a href="#harena_merces_pictura">harena_merces_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_merces_scriptura">harena_merces_scriptura</a> <span class="nota">1</span></li>
+<li><a href="#harena_musica">harena_musica</a> <span class="nota">2</span></li>
 <li><a href="#harena_pictura">harena_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_saltus">harena_saltus</a> <span class="nota">3</span></li>
 <li><a href="#harena_saltus_campus">harena_saltus_campus</a> <span class="nota">1</span></li>
@@ -276,6 +277,7 @@
 <li><a href="#harena_vorago_campus">harena_vorago_campus</a> <span class="nota">2</span></li>
 <li><a href="#harena_vorago_pictura">harena_vorago_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_vorago_scaena">harena_vorago_scaena</a> <span class="nota">1</span></li>
+<li><a href="#harena_vorago_sermones">harena_vorago_sermones</a> <span class="nota">1</span></li>
 <li><a href="#harena_vorago_voces">harena_vorago_voces</a> <span class="nota">2</span></li>
 <li><a href="#harmonia">harmonia</a> <span class="nota">3</span></li>
 <li><a href="#herbarium">herbarium</a> <span class="nota">3</span></li>
@@ -535,6 +537,7 @@
 <li><a href="#sententia_paginarium">sententia_paginarium</a> <span class="nota">3</span></li>
 <li><a href="#sententiae">sententiae</a> <span class="nota">4</span></li>
 <li><a href="#series_terminalis">series_terminalis</a> <span class="nota">3</span></li>
+<li><a href="#sermones">sermones</a> <span class="nota">1</span></li>
 <li><a href="#servitium">servitium</a> <span class="nota">2</span></li>
 <li><a href="#sigillum">sigillum</a> <span class="nota">7</span></li>
 <li><a href="#sigillum_instrumentum">sigillum_instrumentum</a> <span class="nota">3</span></li>
@@ -2299,13 +2302,19 @@
 <li id="corpora_articuli-3"><span class="status">cur</span>why do two jointed bodies pass through each other?
 <div class="responsum">By default jointed bodies do not collide, so that a gate may overlap its post. Set collidunt to VERUM. If a pair has several joints, one that forbids is enough.<br><span class="nota">symbolum <code>CorporaArticulusMores</code></span></div></li>
 <li id="corpora_articuli-4"><span class="status">cur</span>why does my joint stretch visibly?
-<div class="responsum">The heavier body weighs much more than the lighter one. Up to about 10 to 1 the error stays near 5 mm, at 30 to 1 1.5 cm, at 100 to 1 over 3 cm. Table in lib/corpora.worklog.md.<br><span class="nota">symbolum <code>corpora_articulum_addere</code></span></div></li>
-<li id="corpora_articuli-5"><span class="status">quomodo</span>how do I limit a gate, close a door by itself, or drive a lift or a wheel?
+<div class="responsum">The heavier body weighs much more than the lighter one. Up to about 10 to 1 the error stays near 5 mm, at 30 to 1 1.5 cm, at 100 to 1 over 3 cm. Long chains add up. Solve such joints exactly instead: see the next question. Table in lib/corpora.worklog.md.<br><span class="nota">symbolum <code>corpora_articulum_addere</code></span></div></li>
+<li id="corpora_articuli-5"><span class="status">quomodo</span>how do I hang something heavy on a long chain, or build a shelf or bridge that does not sag?
+<div class="responsum">Call corpora_articulos_exactos_parare once, then corpora_articulum_exacte_solvere(mundus, articulus, VERUM) for every joint of the chain. A 20-link chain with a load of 100 links then stays within its length (it stretched 48 percent before), a welded shelf of eight boxes sags under 1 mm (67 cm before). A falling chain costs two to five times more, a resting one nothing. A motor, spring or limit on an exact joint feels the whole weight behind it; a chain with a limit in every hinge still goes past them under heavy load. To see it: bin/corpora_specimen -scaena catenae -oculus 0 8 23 -gradus 400 -series build/chain.<br><span class="nota">symbolum <code>corpora_articulum_exacte_solvere</code> <code>corpora_articulos_exactos_parare</code> · via <a href="../probationes/probatio_corpora_exacti.c"><code>probationes/probatio_corpora_exacti.c</code></a></span></div></li>
+<li id="corpora_articuli-6"><span class="status">cur</span>why are some of my exact joints counted in omissi?
+<div class="responsum">Too many joints meet in one body, or every body is tied to far ones, so the shared system no longer fits its fixed memory. That group is solved the ordinary way for the step. Thirteen joints on one body still fit, fourteen do not.<br><span class="nota">symbolum <code>CorporaArticulorumNumeri</code></span></div></li>
+<li id="corpora_articuli-7"><span class="status">quomodo</span>how do I limit a gate, close a door by itself, or drive a lift or a wheel?
 <div class="responsum">Fill a CorporaArticulusRegimen (all zero is a free joint) and call corpora_articulum_regere, at any time between steps. Limits: cum_finibus, imum, summum. Self-closing door: frequentia 0.4, tarditas 1, petitum 0. Wheel or lift: velocitas and vis_impulsoris. Rope: INTERVALLUM with imum 0 and summum its length. Lantern: GLOBUS with cum_axe and conus. To see them: bin/corpora_specimen -scaena regimen -oculus 0.35 0.25 17 -series build/regimen.<br><span class="nota">symbolum <code>corpora_articulum_regere</code> <code>CorporaArticulusRegimen</code> · via <a href="../tools/corpora_specimen.c"><code>tools/corpora_specimen.c</code></a></span></div></li>
-<li id="corpora_articuli-6"><span class="status">cur</span>why does my gate swing for ever and never sleep?
-<div class="responsum">Joints have no friction of their own. Give a hinge or slider a motor with velocitas 0 and a small vis_impulsoris: that is friction. Ball joints have no motor yet.<br><span class="nota">symbolum <code>CorporaArticulusRegimen</code></span></div></li>
-<li id="corpora_articuli-7"><span class="status">cur</span>why did a limit, spring or motor break my joint?
+<li id="corpora_articuli-8"><span class="status">cur</span>why does my gate swing for ever and never sleep?
+<div class="responsum">Joints have no friction of their own. Give a hinge or slider a motor with velocitas 0 and a small vis_impulsoris: that is friction. On a ball joint vis_impulsoris is friction too, with velocitas left at 0; a 400 g lantern sleeps after 2.5 seconds with 0.05 N m.<br><span class="nota">symbolum <code>CorporaArticulusRegimen</code></span></div></li>
+<li id="corpora_articuli-9"><span class="status">cur</span>why did a limit, spring or motor break my joint?
 <div class="responsum">Their force counts: the joint breaks by the vector sum of everything it does in a step. On a hinge or ball they add torque (momentum_maximum), on a slider or distance force (vis_maxima). A gate slammed into its limit gives a large torque for one step.<br><span class="nota">symbolum <code>corpora_rupturae</code></span></div></li>
+<li id="corpora_articuli-10"><span class="status">cur</span>why does my motor shake, or not lift, a heavy load through a light axle?
+<div class="responsum">The joints between the light axle and the load give way. Mark all of them exact, also the one with the motor: a 1 kg axle then turns 100 kg on a 1 m arm at the asked speed from 1200 N m. Or put the motor between the world and the load itself.<br><span class="nota">symbolum <code>corpora_articulum_exacte_solvere</code> · via <a href="../probationes/probatio_corpora_exacti.c"><code>probationes/probatio_corpora_exacti.c</code></a></span></div></li>
 </ol>
 
 <h2 id="corpora_clivus">corpora_clivus</h2>
@@ -3704,6 +3713,15 @@
 <div class="responsum">harena_merces_scribere writes count, dash charges, the ware the player stands at and the last message into a TabulaPixelorum. harena_merces_res_scribere writes one line with everything bought, for the pause.<br><span class="nota">symbolum <code>harena_merces_scribere</code> <code>harena_merces_res_scribere</code> · via <a href="../lib/harena_merces_scriptura.c"><code>lib/harena_merces_scriptura.c</code></a></span></div></li>
 </ol>
 
+<h2 id="harena_musica">harena_musica</h2>
+<p class="nota"><a href="../include/harena_musica.h"><code>include/harena_musica.h</code></a> · <a href="../lib/harena_musica.interrogationes.stml"><code>lib/harena_musica.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_musica-1"><span class="status">quomodo</span>how do I give a dungeon place its own music?
+<div class="responsum">Write the piece in carmina.stml, run tools/carmina_infigere.sh, and name it in harena_musica_carmen. The rest follows: the game asks every step, and sonus_musicus fades from one piece to the next.<br><span class="nota">symbolum <code>harena_musica_carmen</code> · via <a href="../lib/harena_musica.c"><code>lib/harena_musica.c</code></a></span></div></li>
+<li id="harena_musica-2"><span class="status">cur</span>why does the floor's piece not start over after a boss fight?
+<div class="responsum">sonus_musicus remembers the piece it interrupted and the bar it was in. When the same piece is asked for next, it goes on from the start of that bar.<br><span class="nota">symbolum <code>sonus_musicus_petere</code></span></div></li>
+</ol>
+
 <h2 id="harena_pictura">harena_pictura</h2>
 <p class="nota"><a href="../include/harena_pictura.h"><code>include/harena_pictura.h</code></a> · <a href="../lib/harena_pictura.interrogationes.stml"><code>lib/harena_pictura.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -3782,13 +3800,20 @@
 <div class="responsum">Fill res and numerus of a HarenaVoragoScaena, call harena_scaena_incipere, add walls with harena_scaena_murum_addere, then harena_scaena_componere, and start its hole with fauces_incipere. Each step move the hole and call harena_scaena_agere; it reports what was swallowed. lib/harena_vorago_aula.c is an example with a rule of its own.<br><span class="nota">symbolum <code>harena_scaena_agere</code> · via <a href="../lib/harena_vorago_scaena.c"><code>lib/harena_vorago_scaena.c</code></a></span></div></li>
 </ol>
 
+<h2 id="harena_vorago_sermones">harena_vorago_sermones</h2>
+<p class="nota"><a href="../include/harena_vorago_sermones.h"><code>include/harena_vorago_sermones.h</code></a> · <a href="../lib/harena_vorago_sermones.interrogationes.stml"><code>lib/harena_vorago_sermones.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_vorago_sermones-1"><span class="status">quomodo</span>how do I write a line that only comes when the hole is big, or in the alchemist's lab?
+<div class="responsum">Give the row a condition instead of SEMPER: INGENS, PARVUM, OFFICINA, CONVIVIUM, AULA, MENSA, SOLUS, or several with '|'. RARUM makes it a rare surprise.<br><span class="nota">symbolum <code>harena_vorago_sermones</code> · via <a href="../lib/harena_vorago_sermones.c"><code>lib/harena_vorago_sermones.c</code></a></span></div></li>
+</ol>
+
 <h2 id="harena_vorago_voces">harena_vorago_voces</h2>
 <p class="nota"><a href="../include/harena_vorago_voces.h"><code>include/harena_vorago_voces.h</code></a> · <a href="../lib/harena_vorago_voces.interrogationes.stml"><code>lib/harena_vorago_voces.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
 <li id="harena_vorago_voces-1"><span class="status">quomodo</span>how do the creatures on a hole floor get their speech bubbles?
-<div class="responsum">harena_voces_gradi watches each step what happened (seen, grown, something swallowed, running, falling) and picks a line from the table of the speaker: sporelings speak, slimes think, the golem shouts. harena_descensus_voces_scribere draws them over the heads.<br><span class="nota">symbolum <code>harena_voces_gradi</code> · via <a href="../lib/harena_vorago_voces.c"><code>lib/harena_vorago_voces.c</code></a></span></div></li>
+<div class="responsum">harena_voces_gradi watches each step what happened (seen, grown, something swallowed, running, falling) and picks a line from harena_vorago_sermones.c: sporelings speak, slimes think, the golem and the trolls shout. harena_descensus_voces_scribere draws them over the heads.<br><span class="nota">symbolum <code>harena_voces_gradi</code> · via <a href="../lib/harena_vorago_voces.c"><code>lib/harena_vorago_voces.c</code></a></span></div></li>
 <li id="harena_vorago_voces-2"><span class="status">quomodo</span>how do I add a new line for a creature to say?
-<div class="responsum">Put it into SPORAE, LIMACES or GIGANTIS in the row of its cause (at most SENTENTIAE per row, at most 16 letters per line, '|' starts a new line). What sporelings say about one kind of thing stands in _de_re.<br><span class="nota">via <a href="../lib/harena_vorago_voces.c"><code>lib/harena_vorago_voces.c</code></a></span></div></li>
+<div class="responsum">Add one row to the table: DICTUM for a plain line, DE_RE about a thing just swallowed, DE_AMICO about a creature, COLLOQUIUM for a short exchange. At most 16 letters per line, '|' starts a new line. Keep it gentle: children read it.<br><span class="nota">symbolum <code>harena_vorago_sermones</code> · via <a href="../lib/harena_vorago_sermones.c"><code>lib/harena_vorago_sermones.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harmonia">harmonia</h2>
@@ -7091,6 +7116,13 @@
 <div class="responsum">The lexer has no clock; the caller does the timeout. After a read, series_lector_pendet(lector) says whether it is mid-sequence. If it still is after your delay, call series_lectorem_evacuare(lector, &amp;lexema): it returns the pending bytes as a SERIES_FUGA lexeme (raw bytes, introducer, prefix flag) and goes back to ground state, or FALSUM if there was nothing to flush. For keyboard input also call series_lectorem_initus_ponere(lector, VERUM): the input direction reads ESC plus a byte as alt+key in several cases where the write direction would read a sequence.<br><span class="nota">symbolum <code>series_lector_pendet</code> <code>series_lectorem_evacuare</code> · via <a href="../include/series_terminalis.h"><code>include/series_terminalis.h</code></a></span></div></li>
 <li id="series_terminalis-3"><span class="status">quid</span>what happens to a sequence that gets interrupted or has too many parameters?
 <div class="responsum">An interrupted sequence (ESC, CAN or SUB in the middle, or ESC followed by a high byte) comes out as SERIES_FUGA with its raw bytes rather than being silently dropped, and the interrupting byte is NOT consumed, so the next call handles it. A CSI with more than SERIES_PARAMETRA_MAXIMA (24) parameters is discarded whole, like Ghostty. Bytes 0x80 to 0x9F are never C1 controls; they print as UTF-8 continuation bytes. DEL in ground state is EXSEQUI (the backspace key), not printed.<br><span class="nota">symbolum <code>SERIES_PARAMETRA_MAXIMA</code> <code>series_lexema_proximum</code> · via <a href="../include/series_terminalis.h"><code>include/series_terminalis.h</code></a></span></div></li>
+</ol>
+
+<h2 id="sermones">sermones</h2>
+<p class="nota"><a href="../include/sermones.h"><code>include/sermones.h</code></a> · <a href="../lib/sermones.interrogationes.stml"><code>lib/sermones.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="sermones-1"><span class="status">quomodo</span>how do I let creatures in another room say or think short lines without repeating themselves?
+<div class="responsum">Write a table of Sermo rows with your own numbers for speaker and cause, keep one SermonesMemoria per game, ask sermones_eligere for a row and call sermones_audire when it is really said. A row heard within the last SERMONES_RECENTES is not offered again.<br><span class="nota">symbolum <code>sermones_eligere</code> · via <a href="../lib/sermones.c"><code>lib/sermones.c</code></a></span></div></li>
 </ol>
 
 <h2 id="servitium">servitium</h2>

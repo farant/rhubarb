@@ -412,7 +412,7 @@ ambulator_visor_curare (
     v->agitur = v->promptum && licet && lusor->positum
         && lusor->mundus.solum != NIHIL
         && pugna->athletae[ZEPHYRUM].actus != PUGNA_IACET;
-    movetur = _movere(&v->via, v->promptum,
+    movetur = _movere(&v->via, v->promptum && !v->vehitur,
         secundae / PROMENDI_MORA);
     movetur = _movere(&v->adductus, v->agitur && v->adducit,
         secundae / ADDUCENDI_MORA) || movetur;

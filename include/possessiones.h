@@ -35,8 +35,8 @@
 #define POSSESSIONES_TITULUS_MENSURA  XXXII
 
 /* additamenta quae aedificatio haec novit. Plagula gradus minoris,
- * antequam aperiatur, iuxta se transcribitur: "VIA.ante-N"; quod si fieri
- * non potuit, possessiones_aperire NIHIL reddit.
+ * antequam aperiatur, iuxta se transcribitur: "VIA.ante-N"; quod si
+ * fieri non potuit, possessiones_aperire NIHIL reddit.
  * I: arcus (possessiones.arcus); II: persona et titulus; III: ictus
  * (ramo solo, ante iunctionem); IV: locus; V: ictus
  * (possessiones.ictus) iuncti: plagula IV sine ictu esse potest */

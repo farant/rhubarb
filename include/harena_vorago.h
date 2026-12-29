@@ -68,6 +68,7 @@ nomen structura {
     HarenaVoragoScaena  camera;
       HarenaVoragoAula  aula;
      HarenaVoragoVoces  voces;           /* quid creaturae dicant */
+       SermonesMemoria  memoria;         /* sola omnia superat */
     HarenaVoragoPhasis  phasis;
                    i32  gradus;          /* in phasi */
                    i32  ieiunium;        /* gradus ex re devorata */
@@ -102,7 +103,7 @@ harena_vorago_incipere (
                     i64  semen,
                     s32  profunditas);
 
-/* memoriam reddere; bis licet */
+/* memoriam reddere; bis licet. Sententiae auditae retinentur */
 vacuum
 harena_vorago_dimittere (
     HarenaVorago* v);

@@ -1,6 +1,7 @@
 /* harena_descensus_pictura.c - vide harena_descensus_pictura.h */
 
 #include "harena_descensus_pictura.h"
+#include "harena_musica.h"
 #include "partes_forma.h"
 #include <math.h>
 #include <string.h>
@@ -57,12 +58,11 @@ _ictus_locare (
              StatuaLocatae* index,
                        f32  mundi)
 {
-    si (!p->pugna)
+    si (p->pugna)
     {
-        redde;
+        harena_ictus_locare(p->ictuum, &p->descensus->ictus, p->pugna,
+            index, _pars_gradus(p->pugna, mundi));
     }
-    harena_ictus_locare(p->ictuum, &p->descensus->ictus, p->pugna,
-        index, _pars_gradus(p->pugna, mundi));
 }
 
 /* solum et, si adest, gigas eius */
@@ -390,7 +390,8 @@ harena_descensus_sonare (
                     i32  numerus;
                     i32  k;
 
-    harena_sonum_musicae(sonus, d->in_carro ? "fodina" : NIHIL);
+    harena_sonum_musicae(sonus, harena_musica_carmen(d),
+        harena_musica_transitus(d));
     si (d->in_saltu)
     {
         redde;

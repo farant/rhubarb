@@ -32,8 +32,34 @@
     <quaestio! (>why does my joint stretch visibly?
     <responsum symbolum="corpora_articulum_addere">The heavier body weighs
       much more than the lighter one. Up to about 10 to 1 the error stays
-      near 5 mm, at 30 to 1 1.5 cm, at 100 to 1 over 3 cm. Table in
-      lib/corpora.worklog.md.</responsum>
+      near 5 mm, at 30 to 1 1.5 cm, at 100 to 1 over 3 cm. Long chains add
+      up. Solve such joints exactly instead: see the next question. Table
+      in lib/corpora.worklog.md.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I hang something heavy on a long chain, or build a shelf or bridge that does not sag?
+    <responsum symbolum="corpora_articulum_exacte_solvere corpora_articulos_exactos_parare" via="probationes/probatio_corpora_exacti.c">Call
+      corpora_articulos_exactos_parare once, then
+      corpora_articulum_exacte_solvere(mundus, articulus, VERUM) for every
+      joint of the chain. A 20-link chain with a load of 100 links then
+      stays within its length (it stretched 48 percent before), a welded
+      shelf of eight boxes sags under 1 mm (67 cm before). A falling chain
+      costs two to five times more, a resting one nothing. A motor,
+      spring or limit on an exact joint feels the whole weight behind
+      it; a chain with a limit in every hinge still goes past them under
+      heavy load. To see it: bin/corpora_specimen
+      -scaena catenae -oculus 0 8 23 -gradus 400 -series build/chain.
+      </responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are some of my exact joints counted in omissi?
+    <responsum symbolum="CorporaArticulorumNumeri">Too many joints meet in
+      one body, or every body is tied to far ones, so the shared system
+      no longer fits its fixed memory. That group is solved the ordinary
+      way for the step. Thirteen joints on one body still fit, fourteen
+      do not.</responsum>
   </interrogatio>
 
   <interrogatio genus="quomodo">
@@ -53,8 +79,9 @@
     <quaestio! (>why does my gate swing for ever and never sleep?
     <responsum symbolum="CorporaArticulusRegimen">Joints have no friction
       of their own. Give a hinge or slider a motor with velocitas 0 and
-      a small vis_impulsoris: that is friction. Ball joints have no
-      motor yet.</responsum>
+      a small vis_impulsoris: that is friction. On a ball joint
+      vis_impulsoris is friction too, with velocitas left at 0; a
+      400 g lantern sleeps after 2.5 seconds with 0.05 N m.</responsum>
   </interrogatio>
 
   <interrogatio genus="cur">
@@ -64,6 +91,15 @@
       hinge or ball they add torque (momentum_maximum), on a slider or
       distance force (vis_maxima). A gate slammed into its limit gives a
       large torque for one step.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does my motor shake, or not lift, a heavy load through a light axle?
+    <responsum symbolum="corpora_articulum_exacte_solvere" via="probationes/probatio_corpora_exacti.c">The
+      joints between the light axle and the load give way. Mark all of
+      them exact, also the one with the motor: a 1 kg axle then turns
+      100 kg on a 1 m arm at the asked speed from 1200 N m. Or put the
+      motor between the world and the load itself.</responsum>
   </interrogatio>
 
 </interrogationes>

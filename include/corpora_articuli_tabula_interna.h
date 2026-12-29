@@ -45,11 +45,16 @@ nomen structura {
                       f32 momentum_gradus;
 } CorporaArticulus;
 
+/* CorporaRegimen.activum */
+#define REGIMEN_DATUM      0x01u
+#define REGIMEN_EXACTUM    0x02u    /* articulus exacte solvitur */
+
 /* fines, elastrum, impulsor articuli eiusdem indicis. Tabula propria
  * est: articuli sine regimine idem digestum habent ac ante eam */
 nomen structura {
     CorporaArticulusRegimen mores;
-                        i32 activum;       /* 0: cetera nulla */
+                        i32 activum;       /* REGIMEN_*; 0: cetera
+                                              nulla */
                         f32 angulus;       /* [-pi, pi]; vertentium */
                         s32 gyri;          /* et praeterea integri */
                         f32 elastrum;      /* impulsus subgradus */
@@ -72,7 +77,7 @@ nomen structura {
     i32 recusati;
     i32 rupti;
     i32 rupturae;       /* gradus ultimi */
-    i32 reservatum;
+    i32 omissi;         /* gradus ultimi: exacti qui iterati sunt */
 } CorporaArticuliCaput;
 
 nomen structura {
@@ -127,6 +132,12 @@ corpora_tabula_seiungit (
 b32
 corpora_tabula_sana (
     constans CorporaArticuli* tabula);
+
+/* quot primorum @numerus exacte solvantur */
+i32
+corpora_tabula_exacti (
+    constans CorporaRegimen* regimina,
+                        i32  numerus);
 
 /* torsio basis b circa axem z basis a, [-pi, pi]; @conus: angulus
  * inter axes (NIHIL licet) */

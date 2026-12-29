@@ -225,6 +225,35 @@ _sectio_status (
     CREDO_FALSUM (ambulator_visor_vivit(&l->v));
     l->licet = VERUM;
 
+    CREDO_GRADUS("in unda: oculus ab umero recedit, telum manet");
+    l->licet      = FALSUM;
+    l->v.vehitur  = VERUM;
+    l->v.adducit  = VERUM;
+    telum_mutare(&l->v.manus, TELUM_ARCUS);
+    _quadra(l, LX);
+    CREDO_VERUM (l->v.promptum);
+    CREDO_VERUM (l->v.manus.telum == TELUM_ARCUS);
+    CREDO_FALSUM (l->lusor.corpus.spectat);
+    CREDO_F32_PROXIMUS (l->lusor.mores.oculi_distantia, distantia,
+        0.0001f);
+    CREDO_F32_PROXIMUS (l->lusor.mores.oculi_umerus, 0.0f, 0.0001f);
+    CREDO_F32_PROXIMUS (l->lusor.mores.oculi_campus,
+        l->mores_lusoris.oculi_campus, 0.0001f);
+
+    CREDO_GRADUS("post undam: oculus gradatim ad umerum redit");
+    l->licet      = VERUM;
+    l->v.vehitur  = FALSUM;
+    l->v.adducit  = FALSUM;
+    l->v.tenet    = FALSUM;
+    _quadra(l, VI);
+    CREDO_VERUM (l->lusor.mores.oculi_umerus > 0.0f);
+    CREDO_VERUM (l->lusor.mores.oculi_umerus
+        < l->mores_visoris.umerus * 0.9f);
+    _quadra(l, XXX);
+    CREDO_F32_PROXIMUS (l->lusor.mores.oculi_umerus,
+        l->mores_visoris.umerus, 0.001f);
+    CREDO_VERUM (l->v.manus.telum == TELUM_ARCUS);
+
     CREDO_GRADUS("conditum: oculus redit");
     l->v.tenet = FALSUM;
     ambulator_visor_commutare(&l->v);

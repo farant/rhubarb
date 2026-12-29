@@ -159,17 +159,16 @@ _formas_legere (
     }
 }
 
-
-/* linea "I terrenum orbis x z gyrus"; vacua, laesa aut versionis alterius:
- * nullus, et lusor in loco initii incipit */
+/* linea "I terrenum orbis x z gyrus"; vacua, laesa aut versionis
+ * alterius: nullus, et lusor in loco initii incipit */
 interior vacuum
 _locum_legere (
     PossessionesLocus* locus,
                chorda  textus)
 {
-     character  linea[LOCI_MENSURA];
-       integer  versio;
-       integer  n[V];
+     character linea[LOCI_MENSURA];
+       integer versio;
+       integer n[V];
 
     memset(locus, ZEPHYRUM, magnitudo(*locus));
     si (textus.mensura <= ZEPHYRUM || textus.mensura >= LOCI_MENSURA)
@@ -430,7 +429,9 @@ _aperire (
         || (   notitia.index.tempus == ZEPHYRUM
             && notitia.index.summa.mensura == ZEPHYRUM);
     _legere(s, p, piscina);
+    /* post 'ultimae': puncta reddita scribenda sunt */
     s->ultimae = *p;
+    (vacuum)artes_conciliare(&p->artes);
     redde s;
 }
 

@@ -100,7 +100,8 @@
              moduli="tormentum tormentum_lusor tormentum_lusor_constitutio"/>
     <familia titulus="unda" utitur="mundus"
              descriptio="persona in unda terrae vehitur"
-             moduli="unda_lusor unda_lusor_constitutio unda_pictura unda_positura"/>
+             moduli="unda_lusor unda_lusor_constitutio unda_pictura unda_positura
+                      unda_scintillae"/>
     <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
@@ -192,13 +193,15 @@
              moduli="curriculum vehiculum vehiculum_constitutio"/>
     <familia titulus="corpora"
              descriptio="corpora rigida: formae et moles, arbor capsarum, tactus, mundus"
-             moduli="corpora corpora_articuli
+             moduli="corpora corpora_articuli corpora_articuli_exacti
+                     corpora_articuli_exacti_interna
                      corpora_articuli_solutor
                      corpora_articuli_solutor_interna
                      corpora_articuli_tabula
                      corpora_articuli_tabula_interna corpora_clivus
                      corpora_forma corpora_index corpora_interna
-                     corpora_iter corpora_mobile_interna
+                     corpora_iter corpora_mobile_genus_interna
+                     corpora_mobile_interna
                      corpora_quaterna_interna corpora_solum
                      corpora_solutor corpora_solutor_interna
                      corpora_tactus corpora_tactus_interna
@@ -251,15 +254,18 @@
                      harena_fauces_pictura harena_fenestra
                      harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura
                      harena_iactus harena_iactus_pictura harena_ictus_pictura
+                     harena_insidiae harena_insidiae_pictura
                      harena_lateris_formae
                      harena_machinae harena_machinae_pictura
                      harena_merces harena_merces_pictura harena_merces_scriptura harena_mores
+                     harena_musica
                      harena_pictura harena_saltus harena_saltus_campus
                      harena_saltus_pictura harena_scriptura harena_sedes harena_semitae
                      harena_sonus
                      harena_vorago harena_vorago_aula harena_vorago_campus
                      harena_vorago_pictura harena_vorago_scaena
-                     harena_vorago_voces"
+                     harena_vorago_sermones sermones
+                     harena_vorago_voces insidiae"
              plagulae="tools/harena.c"/>
     <familia titulus="vorago"
              descriptio="ludus quartus: foramen in prato res devorat; ambulatorem et saltatorem nescit"

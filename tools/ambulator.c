@@ -877,11 +877,11 @@ nomen structura {
                       b32  electio_intrat;     /* velum clauditur */
                       b32  electio_lusa;       /* mundus iam ab alia
                                                 * persona calcatus */
-                      s32  electio_ponit;      /* sub velo nigro persona
+                      s32 electio_ponit;      /* sub velo nigro persona
                                                 * ad locum suum it (I)
                                                 * aut ad initium (II);
                                                 * ZEPHYRUM: neutrum */
-                      b32  mundus_communis;    /* mundus hominis: ibi
+                      b32 mundus_communis;    /* mundus hominis: ibi
                                                 * solum locus lusoris
                                                 * servatur */
                       b32 fenestra_clausa;
@@ -2919,6 +2919,24 @@ _asseclas_parare (
     }
 }
 
+/* pugna nova, et ludi initio et cum alia persona e servatis intrat:
+ * incipere omnia delet, ergo vocanda hic solum iunguntur */
+interior vacuum
+_pugnam_incipere (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    ambulator_visor_incipere(&cursus->visor,
+        &cursus->constitutio.iactuum);
+    ambulator_pugna_incipere(&cursus->pugna, &cursus->constitutio.pugna,
+        (i64)optiones->terrenum);
+    cursus->pugna.missilia     = _telum_gradui;
+    cursus->pugna.post_gradum  = _pugnae_gradum_ornare;
+    cursus->pugna.contextus    = cursus;
+    cursus->gigantis_id        = ZEPHYRUM;
+    cursus->gigantis_vita      = -I;
+}
+
 /* post solum paratum. Figura limacis deest: ludus sine certamine */
 interior vacuum
 _pugnam_parare (
@@ -2947,13 +2965,7 @@ _pugnam_parare (
         imprimere("ambulator: telum: memoria deest\n");
         redde;
     }
-    ambulator_visor_incipere(&cursus->visor,
-        &cursus->constitutio.iactuum);
-    ambulator_pugna_incipere(&cursus->pugna, &cursus->constitutio.pugna,
-        (i64)optiones->terrenum);
-    cursus->pugna.missilia     = _telum_gradui;
-    cursus->pugna.post_gradum  = _pugnae_gradum_ornare;
-    cursus->pugna.contextus    = cursus;
+    _pugnam_incipere(cursus, optiones);
     _gigantem_parare(cursus);
     _asseclas_parare(cursus);
     cursus->praeda_pingitur = praedae_picturam_struere(
@@ -3111,6 +3123,7 @@ _pugnam_curare (
         || cursus->iactus_clavis;
     cursus->visor.adducit  = cursus->adductus_bulla
         || cursus->adductus_clavis;
+    cursus->visor.vehitur  = ambulator_unda_tenet(&cursus->unda);
     corda  = ambulator_visor_curare(&cursus->visor,
         &cursus->constitutio.visor, &m->lusor, &cursus->pugna.pugna,
         q.licet && cursus->veli_status == VELUM_NULLUM, q.secundae);
@@ -5793,9 +5806,19 @@ _scaenam_implere (
         (vacuum)statua_locatae_capere(l, _cadentia_locare(cursus, locus,
             liberae));
     }
-    si (cursus->unda.pictura && _in_terra(cursus))
+    si (cursus->undae_valet && _in_terra(cursus))
     {
-        (vacuum)unda_picturam_locare(cursus->unda.pictura, l);
+        constans MundusLusor* lusor = &cursus->ambulator.latus.lusor;
+
+        si (cursus->unda.pictura)
+        {
+            unda_picturam_spectare(cursus->unda.pictura,
+                scaena->oculus.locus, stereometria_vector(
+                    lusor->corpus.x, lusor->corpus.y
+                        + lusor->forma.altitudo * 0.5f,
+                    lusor->corpus.z));
+        }
+        (vacuum)ambulator_undam_locare(&cursus->unda, l);
     }
     si (_in_terra(cursus))
     {
@@ -7362,7 +7385,8 @@ _locus_valet (
 
 /* saltus sub velo nigro (_saltum_curare): tesserae loci longinqui per
  * quadra struuntur. Fenestra gressus statim moveri non potest: donec
- * tesserae adsunt vetus manet, et persona in cella eius proxima staret */
+ * tesserae adsunt vetus manet, et persona in cella eius proxima
+ * staret */
 interior vacuum
 _positionem_incipere (
                Cursus* cursus,
@@ -7409,7 +7433,7 @@ _positionem_curare (
     redde VERUM;
 }
 
-/* mundus ut initio: oculus, limaces, vita, tabernae. Tempus anni et hora
+/* mundus ut initio: limaces, vita, tabernae. Tempus anni et hora
  * manent */
 interior vacuum
 _mundum_renovare (
@@ -7422,12 +7446,7 @@ _mundum_renovare (
     }
     si (cursus->pugna_valet)
     {
-        ambulator_pugna_incipere(&cursus->pugna,
-            &cursus->constitutio.pugna, (i64)optiones->terrenum);
-        cursus->pugna.post_gradum  = _pugnae_gradum_ornare;
-        cursus->pugna.contextus    = cursus;
-        cursus->gigantis_id        = ZEPHYRUM;
-        cursus->gigantis_vita      = -I;
+        _pugnam_incipere(cursus, optiones);
     }
     memset(cursus->castra.tabernae, ZEPHYRUM,
         magnitudo(cursus->castra.tabernae));
@@ -7486,8 +7505,8 @@ _velum_electi_aperire (
     _notare(cursus, "persona intrat");
 }
 
-/* sub velo nigro: servatum aperitur, mundus eius personae incipit; velum
- * aperitur cum persona in loco suo stat */
+/* sub velo nigro: servatum aperitur, mundus eius personae incipit;
+ * velum aperitur cum persona in loco suo stat */
 interior vacuum
 _electum_intrare (
                Cursus* cursus,
