@@ -1049,6 +1049,144 @@ _sectio_sarcina_magna (
             == ZEPHYRUM);
 }
 
+/* repositorium syntheticum '<area><titulus>': HEAD solutum in @caput,
+ * info/alternates = @alternata (NIHIL: nulla). Redde: radix */
+interior constans character*
+_repositorium_mutuum (
+     constans character* area,
+     constans character* titulus,
+     constans character* caput,
+     constans character* alternata,
+                Piscina* piscina)
+{
+    constans character* radix = _serere(piscina, area, titulus, "");
+
+    CREDO_VERUM(filum_directorium_creare_cum_parentibus(_serere(
+        piscina, radix, "/.git/objects/info", "")));
+    CREDO_VERUM(filum_scribere_literis(_serere(piscina, radix,
+        "/.git/HEAD", ""), _serere(piscina, caput, "\n", "")));
+    si (alternata)
+    {
+        CREDO_VERUM(filum_scribere_literis(_serere(piscina, radix,
+            "/.git/objects/info/alternates", ""), alternata));
+    }
+    redde radix;
+}
+
+/* ALTERNATA (clone --shared, --reference): obiecta mutuata leguntur ut
+ * sua, etiam per catenam et circulum; quod nusquam est 'deficit' ponit,
+ * via autem quae ad commissum non exsistit non ponit. */
+interior vacuum
+_sectio_alternata (
+    CredoContextus* c)
+{
+    /* 'printf abc | git hash-object --stdin' */
+    hic_manens constans character LAXUM[] =
+        "f2ba8f84ab5c1bce84a7b441cb1959cfc7093b7f";
+    hic_manens constans character IGNOTUM[] =
+        "0123456789abcdef0123456789abcdef01234567";
+    constans MundusGit* m        = (constans MundusGit*)c->suita;
+               Piscina* piscina  = c->piscina;
+    constans character* area     = credo_area(c);
+    constans character* radices[II];
+    constans character* fractus;
+                    i8  crudum[XVI];
+                chorda  veritas;
+                chorda  lecta;
+        FlaturaFructus  compressa;
+     ChordaAedificator* a;
+       GitRepositorium* r;
+           GitObiectum  o;
+             character  sha[GIT_SHA_HEX_MENSURA];
+             character  praefixum[XIII];
+                   b32  inventum;
+                   i32  adler_a = I;
+                   i32  adler_b = ZEPHYRUM;
+                   i32  k;
+
+    CREDO_NECESSE_NON_NIHIL(area);
+    veritas = _massa_per_git(piscina);
+    CREDO_NECESSE(veritas.mensura > ZEPHYRUM);
+    memcpy(praefixum, m->caput, XII);
+    praefixum[XII] = '\0';
+
+    /* primum: via absoluta (obiecta arboris huius) et circulus ad
+     * alterum; alterum: commentum, via relativa, obiectum laxum suum */
+    radices[ZEPHYRUM] = _repositorium_mutuum(area, "/mutuum_a",
+        m->caput, _serere(piscina, m->repositorium->via_communis,
+            "/objects\n../../../mutuum_b/.git/objects\n", ""),
+        piscina);
+    radices[I] = _repositorium_mutuum(area, "/mutuum_b", m->caput,
+        "# commentum\n\n../../../mutuum_a/.git/objects\n", piscina);
+    memcpy(crudum, "blob 3\0abc", X);
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        adler_a = (adler_a + (i32)crudum[k]) % (i32)65521;
+        adler_b = (adler_b + adler_a) % (i32)65521;
+    }
+    compressa = flatura_deflare(crudum, X,
+        FLATURA_COMPRESSIO_ORDINARIA, piscina);
+    CREDO_NECESSE((i32)compressa.status == (i32)FLATURA_STATUS_OK);
+    a = chorda_aedificator_creare(piscina, CCLVI);
+    (vacuum)chorda_aedificator_appendere_character(a, (character)0x78);
+    (vacuum)chorda_aedificator_appendere_character(a, (character)0x9C);
+    (vacuum)chorda_aedificator_appendere_chorda(a, chorda_ex_buffer(
+        compressa.datum, compressa.mensura));
+    _sarcinam_scribere_i32(a, (adler_b << XVI) | adler_a);
+    CREDO_NECESSE(filum_directorium_creare_cum_parentibus(_serere(
+        piscina, radices[I], "/.git/objects/f2", "")));
+    CREDO_NECESSE(filum_scribere(_serere(piscina, radices[I],
+        "/.git/objects/f2/", LAXUM + II),
+        chorda_aedificator_finire(a)));
+
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        CREDO_GRADUS (k == ZEPHYRUM ? "via absoluta" : "catena");
+        r = git_aperire(piscina, radices[k]);
+        CREDO_NECESSE_NON_NIHIL(r);
+        CREDO_AEQUALIS_I32(xar_numerus(r->loci),
+            xar_numerus(m->repositorium->loci) + II);
+        CREDO_VERUM(git_ref_resolvere(r, "HEAD~1", sha));
+        CREDO_VERUM(git_ref_resolvere(r, praefixum, sha));
+        CREDO_VERUM(strcmp(sha, m->caput) == ZEPHYRUM);
+        lecta = git_massam_per_viam(r, m->caput, "include/latina.h",
+            piscina, &inventum);
+        CREDO_VERUM(inventum);
+        CREDO_VERUM(chorda_aequalis(lecta, veritas));
+        /* laxum: suum aut mutuatum */
+        o = git_obiectum_legere(r, LAXUM, piscina);
+        CREDO_VERUM(o.successus && o.datum.mensura == III
+            && memcmp(o.datum.datum, "abc", III) == ZEPHYRUM);
+        /* via absens: obiecta omnia lecta sunt, nihil deficit */
+        (vacuum)git_massam_per_viam(r, m->caput, "non/est.c", piscina,
+            &inventum);
+        CREDO_FALSUM(inventum);
+        CREDO_FALSUM(r->deficit);
+        CREDO_AEQUALIS_I32((i32)r->sha_deficiens[ZEPHYRUM], ZEPHYRUM);
+    }
+
+    CREDO_GRADUS ("obiecta desunt");
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        /* sine alternatis; alternata quae nusquam sunt */
+        fractus = _repositorium_mutuum(area, k == ZEPHYRUM ? "/solum"
+            : "/ruptum", m->caput, k == ZEPHYRUM ? NIHIL
+            : "/non/est/objects\n", piscina);
+        r = git_aperire(piscina, fractus);
+        CREDO_NECESSE_NON_NIHIL(r);
+        CREDO_FALSUM(r->deficit);
+        (vacuum)git_massam_per_viam(r, m->caput, "include/latina.h",
+            piscina, &inventum);
+        CREDO_FALSUM(inventum);
+        CREDO_VERUM(r->deficit);
+        CREDO_VERUM(strcmp(r->sha_deficiens, m->caput) == ZEPHYRUM);
+        /* primum manet */
+        o = git_obiectum_legere(r, IGNOTUM, piscina);
+        CREDO_FALSUM(o.successus);
+        CREDO_VERUM(strcmp(r->sha_deficiens, m->caput) == ZEPHYRUM);
+    }
+}
+
 /* ANTECESSIO (budget B9): git_continet contra oraculum 'git merge-base
  * --is-ancestor' (git ipsum) - paria ex historia vera: fusio ultima
  * (parentes ambo: via per parentem SECUNDUM), antecessor profundior,
@@ -1184,6 +1322,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
       _sectio_antecessio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sarcinam magnam (compressa > LXIV K)", _sectio_sarcina_magna,
       NIHIL, NIHIL, NIHIL, NIHIL },
+    { "alternata (obiecta mutuata, obiecta absentia)",
+        _sectio_alternata, NIHIL, NIHIL, NIHIL, NIHIL },
     { "indicem (oraculum git ls-files -s)", _sectio_index, NIHIL,
       NIHIL, NIHIL, NIHIL },
     { "indicem fictum (II, III, gradus, extensio, recusationes, arbor "
