@@ -1,0 +1,10 @@
+<interrogationes unitas="vorago_pictura">
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the grass cut at the edge of the hole?
+    <responsum symbolum="vorago_pictura_creare">Ground and grass are marked perforabilis, and the
+      renderer leaves out their pixels inside StatuaPictrixLux.puteus,
+      in the shadow map too. The shaft is an ordinary model.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -989,6 +989,14 @@ automated test draws it; the CPU picture path ignores all of it.
   model several times a frame. It is a chained hash by pointer now.
 - Geometry and texture searches stop at the highest slot ever used.
 
+## 2026-12-28 puteus: a round cut in the ground
+
+- `StatuaPictrixLux.puteus` = x, z, radius. Pixels of materials marked
+  `perforabilis` inside that circle are discarded, in the colour pass
+  and in the shadow pass. Radius 0: nothing is cut.
+- The circle is vertical and endless, so mark only the ground and what
+  grows on it.
+
 ## 2026-12-29 - speed without changing a picture
 
 Walker, mini, 1920x1080 hidden, 300 frames, mean per frame before ->
@@ -1006,7 +1014,8 @@ castle 9.7 -> 6.3. 32 reference pictures identical after each step.
   shadow map uses (it needs no uv). About -20 % frame time.
 - Shadow draws of materials without cut-out use the `plani` pipeline:
   same vertex shader, and into a depth-only target it runs without a
-  pixel shader.
+  pixel shader. Anything that DISCARDS in `umbrosus.umbrator` must be
+  excluded here too: the well (`puteus`) is, while one is open.
 - `_umbra_inutilis`: a caster whose bounding sphere, swept away from
   the sun to the bottom of the shadow map, stays outside one side of
   the eye's view is left out. Halves the shadow triangles. If

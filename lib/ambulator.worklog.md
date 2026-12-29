@@ -322,3 +322,20 @@ Fran: the blur is too extreme, and the camera does not look up far.
   `gigas_pictura`, its sounds out of `harena_sonus` into `gigas_sonus`,
   so the walker does not link the fight room's picture. One visible
   change there: going back to sleep now takes 1.6 s instead of 0.12 s.
+
+## 2026-12-29 - picture script: no mode, no comparison; odd pictures repeated
+
+`tools/ambulator_scaenae.sh conferre` now refuses a set without modus.txt
+(before: a warning). If at most two scenes differ it takes them twice more
+with the same binary and volume (cursus.txt, new) and compares every
+picture of those scenes. All three runs agree: MUTATA, a real change,
+exit 1. They disagree: INSTABILIS, exit 3, still a failure, because a
+picture that does not come back can also be a real fault, such as a value
+never set. All pictures are kept.
+
+Why: two pictures once differed by 1 and 2 pixels between two sets taken
+through a visible window. In hidden mode 18 repeats of those two scenes
+(144 pictures; old and new build, empty and filled shader cache) were all
+identical, so a first run is not the cause; the cause in visible mode is
+unproven. `tools/ambulator_scaenae_probare.sh` tests the script with a
+fake walker.

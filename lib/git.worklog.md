@@ -181,3 +181,18 @@ Test: 36 ordered pairs from real history (latest merge, both its parents, a
 deeper second-parent ancestor, an older first-parent commit, HEAD) against
 `git merge-base --is-ancestor` itself; unknown sha -> FALSUM. Plants: only
 the first parent followed; unreadable treated as "no" - each red.
+
+## 2026-12-29 - ancestry walk gives its memory back
+
+`probatio_git` was about to cross the 256 MiB section limit of credo, and
+grew with every commit of the project. Cause: `git_continet` read every
+commit into the CALLER's arena and kept it. A packed object costs at least
+its 64 KB read window plus the copies made for the sha check, and the test
+asks about 36 pairs in one section.
+
+Now the walk has two arenas of its own: `lectio` is emptied after every
+commit (only the time and the parents' ids are copied out), `ambulatio`
+holds the ids seen. Both are destroyed on return. The same commits are
+visited in the same order. `git_obiectum_legere` also builds the loose
+object's path in the caller's arena, not in the repository's, which never
+shrinks. The test checks for each of the 36 pairs that neither arena grew.

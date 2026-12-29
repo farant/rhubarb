@@ -3620,6 +3620,17 @@ _sectio_umbrae (
     CREDO_AEQUALIS_I32(numeri.umbrantes, I);
     CREDO_VERUM(_prope(_octetus(&s, LII, XLVIII), lucet));
 
+    CREDO_GRADUS("puteus: sol per tegmen perforabile cadit");
+    tegmen->materiae[ZEPHYRUM].perforabilis = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(_octetus(&s, LII, XLVIII), ZEPHYRUM);
+    lux.puteus[II] = 0.9f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, &numeri));
+    CREDO_VERUM(_prope(_octetus(&s, LII, XLVIII), lucet));
+    CREDO_VERUM(_prope(_octetus(&s, LVII, XLVIII), lucet));
+    lux.puteus[II]                           = 0.0f;
+    tegmen->materiae[ZEPHYRUM].perforabilis  = FALSUM;
+
     /* arca parva circa (0, 5.75, 0): tegmen procul extra est; humi
      * sphaera magna eam tangit (iudicium per sphaeras largum est) */
     CREDO_GRADUS("extra arcam umbrarum: lux, et tegmen non colligitur");
@@ -4485,6 +4496,112 @@ _sectio_foramen (
     _scaenam_claudere(&s);
 }
 
+/* PUTEUS: circulus in materia perforabili, in scaena et in umbra */
+interior vacuum
+_sectio_puteus (
+    CredoContextus* c)
+{
+                 Scaena  s;
+                 Statua* q = _statuam_parare(c, I, Z_UNUM);
+          StatuaMateria* m = &q->materiae[ZEPHYRUM];
+           StatuaLocata* l;
+       StatuaPictrixLux  lux;
+           StatuaOculus  o;
+                    i32  plena;
+                    i32  vacua;
+                    i32  summa;
+                    i32  tincta;
+                    i32  x;
+                    i32  y;
+                    i32  aperta  = ZEPHYRUM;
+                    i32  prava   = ZEPHYRUM;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    _colorare(q, ZEPHYRUM, 0.3f, 0.6f, 0.1f);
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    l              = _locatas(c, &q, NIHIL, I, FALSUM);
+    o              = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.0f, 1.0f);
+    lux            = _lux_nulla();
+    _tria(lux.sol, 1.0f);
+
+    CREDO_GRADUS("puteus nullus: materia perforabilis tota pingitur");
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    plena            = MEDIUM(&s);
+    summa            = _summa(&s);
+    m->perforabilis  = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_summa(&s), summa);
+
+    CREDO_GRADUS("puteus: circulus patet, extra solum manet");
+    lux.puteus[ZEPHYRUM]  = 0.0f;
+    lux.puteus[I]         = 0.0f;
+    lux.puteus[II]        = 0.3f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    vacua = MEDIUM(&s);
+    CREDO_VERUM(vacua >= plena + XL || plena >= vacua + XL);
+    /* planum z = 0 est: circulus fascia x in [-0.3, 0.3] videtur */
+    per (y = ALTA / II - VIII; y <= ALTA / II + VIII; y++)
+    {
+        per (x = LATA / II - XII; x <= LATA / II + XII; x++)
+        {
+            i32 octetus = _octetus(&s, x, y);
+
+            aperta += octetus == vacua ? I : ZEPHYRUM;
+            prava  += octetus != vacua && octetus != plena ? I
+                : ZEPHYRUM;
+        }
+    }
+    imprimere("    puteus: aperta %u ex 425, prava %u\n", aperta,
+        prava);
+    CREDO_AEQUALIS_I32(prava, ZEPHYRUM);
+    CREDO_VERUM(aperta > XVII);
+
+    CREDO_GRADUS("centrum z valet: circulus planum non tangit");
+    lux.puteus[I] = 0.31f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_summa(&s), summa);
+
+    CREDO_GRADUS("centrum x valet: medium manet, latus patet");
+    lux.puteus[ZEPHYRUM]  = 5.0f;
+    lux.puteus[I]         = 0.0f;
+    lux.puteus[II]        = 4.98f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_octetus(&s, LATA / II - VIII, ALTA / II),
+        plena);
+    CREDO_AEQUALIS_I32(_octetus(&s, LATA / II + VIII, ALTA / II),
+        vacua);
+
+    CREDO_GRADUS("materia non perforabilis in puteo manet");
+    m->perforabilis = FALSUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_summa(&s), summa);
+
+    CREDO_GRADUS("signa cetera iuxta perforabilem adhuc leguntur");
+    lux.puteus[II]        = 0.0f;
+    lux.herbae[ZEPHYRUM]  = 2.0f;
+    lux.herbae[I]         = 0.6f;
+    lux.herbae[II]        = 0.2f;
+    lux.herbae_vis        = 1.0f;
+    m->viridis            = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    tincta = _summa(&s);
+    CREDO_VERUM(tincta != summa);
+    m->perforabilis = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_summa(&s), tincta);
+    m->viridis = FALSUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_summa(&s), summa);
+    _scaenam_claudere(&s);
+}
+
 /* VAPORES: globuli molles post aquam picti */
 interior vacuum
 _sectio_vapores (
@@ -4597,6 +4714,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "herbae", _sectio_herbae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "foramen", _sectio_foramen, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "puteus", _sectio_puteus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gramen", _sectio_gramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ventus", _sectio_ventus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
