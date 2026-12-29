@@ -80,9 +80,9 @@ _ad_umerum (
                    f64 angulus = (f64)(situs->gyrus * STEREOMETRIA_PI
                        / 180.0f);
     StereometriaVector dextra;
-                   f32 superficies = 0.0f;
-                   f32 libera      = 0.0f;
-                   f32 impedita    = 1.0f;
+                   f32 superficies  = 0.0f;
+                   f32 libera       = 0.0f;
+                   f32 impedita     = 1.0f;
                    i32 k;
 
     si (situs->umerus == 0.0f)

@@ -473,23 +473,23 @@ _extra_hiatum (
 interior b32
 _corpus_movere (
     constans HarenaHypogeum* h,
-       b32* sistitur,
-       f32* x,
-       f32* y,
-       f32* z,
-       f32  radius,
-       f32  altitudo,
-       f32  motus_x,
-       f32  motus_y,
-       f32  motus_z)
+                        b32* sistitur,
+                        f32* x,
+                        f32* y,
+                        f32* z,
+                        f32  radius,
+                        f32  altitudo,
+                        f32  motus_x,
+                        f32  motus_y,
+                        f32  motus_z)
 {
-              CollisioCapsa  prope[CAPSAE_PROPE];
-             CollisioCorpus  corpus;
-           CollisioEffectus  effectus;
-                        f32  motus[COLLISIO_AXES];
-                        i32  numerus  = ZEPHYRUM;
-                        i32  axis;
-                        i32  k;
+              CollisioCapsa prope[CAPSAE_PROPE];
+             CollisioCorpus corpus;
+           CollisioEffectus effectus;
+                        f32 motus[COLLISIO_AXES];
+                        i32 numerus  = ZEPHYRUM;
+                        i32 axis;
+                        i32 k;
 
     corpus.minimum[COLLISIO_X]  = *x - radius;
     corpus.minimum[COLLISIO_Y]  = *y;
@@ -579,8 +579,8 @@ _in_cisterna_movere (
                         f32  motus_y,
                         f32  motus_z)
 {
-    b32 natat      = *y < ORA_LIMEN;
-    b32 tenetur    = FALSUM;
+    b32 natat    = *y < ORA_LIMEN;
+    b32 tenetur  = FALSUM;
     b32 sistitur;
     b32 solum;
     f32 infra      = HARENA_HYPOGEUM_NATANS - *y;
@@ -619,8 +619,8 @@ _terra_movere (
        f32  motus_z)
 {
     constans HarenaHypogeum* h = (constans HarenaHypogeum*)contextus;
-                        f32  ante_x   = *x;
-                        f32  ante_z   = *z;
+                        f32  ante_x = *x;
+                        f32  ante_z = *z;
                         b32  solum;
 
     si (athleta && harena_hypogeum_aquosum(h))
