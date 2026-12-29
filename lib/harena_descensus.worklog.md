@@ -38,3 +38,6 @@ signatures of four robot runs of 9000 steps were identical.
   section "ordo" uses all defaults together, floors 1 to 18.
 - The hole leaves `alienus` set on the player who walked down its stairs;
   it is cleared before another special floor starts.
+- Joined with the warzone (floors 7, 13): `harena_descensus_locus` says which
+  kind a floor is, `_solum_aliud_incipere` starts it, and "ordo" covers the
+  warzone and the side-scroller right after it (8, 14).

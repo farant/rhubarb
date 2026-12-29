@@ -1,0 +1,10 @@
+<interrogationes unitas="caterva">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a stream of enemies attack a point instead of walking past?
+    <responsum symbolum="caterva_gradi" via="lib/caterva.c">Set esca to VERUM and give the place, its radius and how far
+      it attracts (escae_x, escae_z, escae_radius, escae_visus). An
+      enemy that touches it disappears and reports
+      CATERVA_EVENTUS_IMPINGIT.</responsum>
+  </interrogatio>
+</interrogationes>
