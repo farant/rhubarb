@@ -382,15 +382,15 @@ _gradus_viae (
 b32
 harena_saltus_campum_probare (
     constans SaltatorCampus* campus,
+     constans SaltatorMores* corporis,
                     Piscina* piscina,
             HarenaSaltusVia* via)
 {
-       SaltatorMores mores = harena_saltus_mores_corporis();
     SaltatorVoluntas v;
             ActaLudi acta;
 
     si (   !saltator_acta_creare(&acta, piscina)
-        || !saltator_via_quaerere(campus, &mores, piscina, &acta,
+        || !saltator_via_quaerere(campus, corporis, piscina, &acta,
             NIHIL))
     {
         redde FALSUM;

@@ -50,6 +50,28 @@ _iacet (
     redde a->vita <= ZEPHYRUM;
 }
 
+/* corpus athletae: solitum, auctibus eius mutatum */
+interior SaltatorMores
+_corpus (
+      constans PugnaMores* mores,
+    constans PugnaAthleta* a)
+{
+    SaltatorMores m = harena_saltus_mores_corporis();
+              f32 cursus  = 1.0f + a->cursus_auctus;
+              f32 saltus  = 1.0f + a->saltus_auctus;
+
+    m.celeritas          *= cursus;
+    m.acceleratio        *= cursus;
+    m.frictio            *= cursus;
+    m.acceleratio_aeris  *= cursus;
+    m.frictio_aeris      *= cursus;
+    /* gravitas eadem manet: tempus radicem altitudinis sequitur */
+    m.saltus_altitudo  *= saltus;
+    m.saltus_tempus    *= (f32)sqrt((f64)saltus);
+    m.saltus_aeris     = mores->saltus_aeris + (s32)a->saltus_additi;
+    redde m;
+}
+
 /* locus et aspectus lusoris in athletam */
 interior vacuum
 _athletam_scribere (
@@ -69,6 +91,7 @@ _athletam_scribere (
     a->vz       = 0.0f;
     a->in_solo  = l->in_solo;
     a->solum    = a->y;
+    a->saltus_usi = l->saltus_usi;
     a->ante_x   = g;
     /* per faciem ad spectantem versus vertitur */
     a->ante_z   = (f32)sqrt((f64)(1.0f - g * g));
@@ -149,22 +172,34 @@ harena_saltus_incipere (
                  Piscina* piscina)
 {
      SaltatorMores corporis  = harena_saltus_mores_corporis();
+     SaltatorMores aucti     = _corpus(mores,
+         &p->athletae[ZEPHYRUM]);
     PiscinaNotatio nota      = piscina_notare(piscina);
                b32 probatum  = FALSUM;
                i32 k;
 
+    /* saltus in aere solitus omnibus est: cum eo probatur. Sine eo
+     * quaesitio saepe secundas integras capit */
+    corporis.saltus_aeris = mores->saltus_aeris;
     memset(s, ZEPHYRUM, magnitudo(*s));
     per (k = ZEPHYRUM; k < VARIETATES && !probatum; k++)
     {
         harena_saltus_campum_generare(semen, profunditas, k,
             &s->campus);
-        probatum = harena_saltus_campum_probare(&s->campus, piscina,
-            &s->via);
+        probatum = harena_saltus_campum_probare(&s->campus, &corporis,
+            piscina, &s->via);
         piscina_reficere(piscina, nota);
     }
     si (!probatum)
     {
         redde FALSUM;
+    }
+    si (memcmp(&aucti, &corporis, magnitudo(aucti)) != ZEPHYRUM)
+    {
+        /* machina corpore vero currit: via eius denuo quaeritur */
+        (vacuum)harena_saltus_campum_probare(&s->campus, &aucti,
+            piscina, &s->via);
+        piscina_reficere(piscina, nota);
     }
     s->profunditas  = profunditas;
     s->statio       = s->campus.initium;
@@ -176,6 +211,7 @@ harena_saltus_incipere (
     {
         PugnaAthleta* a = &p->athletae[k];
 
+        corporis = _corpus(mores, a);
         saltator_ludus_incipere(&s->ludi[k], &s->campus, &corporis);
         s->gyrus[k]  = 1.0f;
         a->vita      = a->vita < I ? I : a->vita;
@@ -266,6 +302,7 @@ _lusorem_agere (
                  i32  vexilla;
 
     memset(&v, ZEPHYRUM, magnitudo(v));
+    l->mores = _corpus(mores, a);
     si (_iacet(a) || s->quies[k] > ZEPHYRUM || s->finis > ZEPHYRUM)
     {
         s->quies[k] -= s->quies[k] > ZEPHYRUM ? I : ZEPHYRUM;
