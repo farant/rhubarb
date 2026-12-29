@@ -172,6 +172,16 @@ statua_pictrix_parata (
     constans StatuaPictrix* sp,
            constans Statua* statua);
 
+/* Sphaerae partium statuae PARATAE (statua_sphaerae_partium), semel
+ * computatae cum primum petuntur; vivunt donec statua dimittitur.
+ *
+ * Redde: NIHIL si statua parata non est, partibus caret aut memoria
+ * deficit */
+constans StatuaSphaera*
+statua_pictrix_sphaerae (
+      StatuaPictrix* sp,
+    constans Statua* statua);
+
 /* Res in machina vivae post communionem: paria copiarum (vertices et
  * indices) et texturae */
 i32

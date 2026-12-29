@@ -104,6 +104,10 @@ harena_apparatum_struere (
         "/spora.stml", piscina);
     a->pictura = harena_pictura_creare(piscina, statuae, bestiae,
         &statuae[SPORAE_STATUA]);
+    si (a->pictura)
+    {
+        (vacuum)harena_picturam_praeparare(a->pictura, sp);
+    }
     si (!a->pictura || locus == HARENA_LOCUS_CONCLAVE)
     {
         redde a->pictura != NIHIL;

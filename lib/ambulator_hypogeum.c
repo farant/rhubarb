@@ -558,6 +558,13 @@ ambulator_hypogeum_pingere (
     redde bene;
 }
 
+constans StatuaPictrixNumeri*
+ambulator_hypogeum_numeri (
+    constans AmbulatorHypogeum* h)
+{
+    redde harena_picturae_numeri(h->apparatus.pictura);
+}
+
 f32
 ambulator_hypogeum_aqua (
     constans AmbulatorHypogeum* h)

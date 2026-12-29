@@ -68,10 +68,10 @@ ambulator_hypogeum_creare (
  * et quae @mores monstrat maneant dum intus est */
 b32
 ambulator_hypogeum_intrare (
-                 AmbulatorHypogeum* h,
-                               i64  semen,
-                               i32  persona,
-                      Possessiones* possessiones,
+                  AmbulatorHypogeum* h,
+                                i64  semen,
+                                i32  persona,
+                       Possessiones* possessiones,
     constans AmbulatorHypogeumMores* mores);
 
 vacuum
@@ -111,6 +111,11 @@ ambulator_hypogeum_pingere (
     AmbulatorHypogeum* h,
               Pictrix* pictrix,
         StatuaLocatae* index);
+
+/* quadri ultimi: harena_picturae_numeri */
+constans StatuaPictrixNumeri*
+ambulator_hypogeum_numeri (
+    constans AmbulatorHypogeum* h);
 
 /* pars aquae in loco, ad stratum rivi; 0 siccum */
 f32

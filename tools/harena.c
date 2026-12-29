@@ -78,6 +78,7 @@
 #include "chorda.h"
 #include "constitutio.h"
 #include "constitutio_acta.h"
+#include "ambulator_defectus.h"
 #include "artes.h"
 #include "artes_praemium.h"
 #include "constitutio_tabella.h"
@@ -122,6 +123,7 @@ externus constans ProvenientiaRelatio provenientia_harena;
 #define ROGATIONUM_VIA        "build/harena/portus.txt"
 #define NUMERORUM_VIA         "build/harena/numeri.volumen"
 #define ARTIUM_VIA            "build/harena/artes.txt"
+#define DEFECTUUM_VIA         "build/harena/defectus.acta"
 #define PERSONAE_QUADRA       CL
 #define GRADUS_PER_SECUNDAM   LX
 #define GRADUS_PER_QUADRUM    V
@@ -213,6 +215,10 @@ HarenaDescensusPictura  descensus_pictura;
                 Volumen* volumen;
      ConstitutioTabella  tabella;
          HarenaFenestra  fenestra;
+      AmbulatorDefectus  defectus;
+                    i32  nimiae_dictae;    /* plurimae nuntiatae */
+                    i32  omissae_dictae;
+                    i32  omissae_priores;  /* summa quadri prioris */
           HarenaPictura* pictura;
             HarenaSonus  sonus;
                ActaLudi  acta;
@@ -1847,6 +1853,70 @@ _capturas_curare (
     }
 }
 
+/* linea in acta si debetur; in stderr cum numerus duplicatur, etiam
+ * cursu certo aut occulto, ubi acta nulla sunt */
+interior vacuum
+_defectum_nuntiare (
+                    Cursus* cursus,
+    AmbulatorDefectusGenus  genus,
+        constans character* quid,
+                       i32  maximum,
+                       i32  omissa,
+                       b32  debetur,
+                       i32* dictae)
+{
+    character additum[CC];
+
+    si (debetur)
+    {
+        sprintf(additum, "semen %u, solum %u, passus %u",
+            (insignatus integer)cursus->semen,
+            cursus->in_hypogeo ? (insignatus integer)
+                harena_descensus_profunditas(&cursus->descensus) : 0u,
+            (insignatus integer)cursus->pugna.passus);
+        (vacuum)ambulator_defectum_scribere(&cursus->defectus, genus,
+            additum);
+    }
+    si (omissa > ZEPHYRUM && omissa / II >= *dictae)
+    {
+        *dictae = omissa;
+        fprintf(stderr, "harena: too many %s, %u over the limit of %u"
+            " not drawn\n", quid, (insignatus integer)omissa,
+            (insignatus integer)maximum);
+    }
+}
+
+/* post scaenam pictam: quid ultra limites omissum sit */
+interior vacuum
+_defectus_curare (
+    Cursus* cursus)
+{
+    constans StatuaPictrixNumeri* n = harena_picturae_numeri(
+        cursus->pictura);
+            StatuaLocatarumNumeri index;
+
+    si (!n)
+    {
+        redde;
+    }
+    ambulator_defectus_quadrum(&cursus->defectus,
+        (s64)fenestra_tempus_ms());
+    _defectum_nuntiare(cursus, AMBULATOR_DEFECTUS_PICTIONES, "pieces",
+        HARENA_FENESTRA_PICTIONES, n->nimiae,
+        ambulator_defectum_videre(&cursus->defectus,
+            AMBULATOR_DEFECTUS_PICTIONES,
+            HARENA_FENESTRA_PICTIONES + n->nimiae,
+            HARENA_FENESTRA_PICTIONES, n->nimiae),
+        &cursus->nimiae_dictae);
+    statua_locatae_numeri(cursus->fenestra.pro.index, &index);
+    _defectum_nuntiare(cursus, AMBULATOR_DEFECTUS_INDEX, "models",
+        index.capacitas, index.omissae - cursus->omissae_priores,
+        ambulator_defectus_summam_videre(&cursus->defectus,
+            AMBULATOR_DEFECTUS_INDEX, index.capacitas, index.omissae),
+        &cursus->omissae_dictae);
+    cursus->omissae_priores = index.omissae;
+}
+
 /* @pars: ubi inter gradum priorem et praesentem */
 interior vacuum
 _pingere (
@@ -1878,6 +1948,7 @@ _pingere (
     {
         cursus->fractum = VERUM;
     }
+    _defectus_curare(cursus);
     _scripturam_pingere(cursus);
     capturae = (s64)fenestra_tempus_ms();
     _capturas_curare(cursus);
@@ -2763,6 +2834,8 @@ _ludere (
     cursus->fenestra.sedes.exspectat = cursus->athletarum > I;
     _numeros_aperire(cursus, o);
     _artes_aperire(cursus, o);
+    (vacuum)ambulator_defectus_initiare(&cursus->defectus,
+        cursus->artes_manent ? DEFECTUUM_VIA : NIHIL);
     (vacuum)bibliotheca_rerum_aperire(&bibliotheca, o->res,
         lectiones_ambitus(BIBLIOTHECA_RERUM_AMBITUS), NIHIL);
     si (!harena_apparatum_struere(&apparatus, cursus->piscina,

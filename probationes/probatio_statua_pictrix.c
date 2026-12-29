@@ -769,6 +769,52 @@ _sectio_sphaerae (
     _scaenam_claudere(&s);
 }
 
+/* sphaerae quas pictrix ipsa servat: eaedem ac computatae, per statuam,
+ * semel; statua dimissa et locus alii datus veteres non reddit */
+interior vacuum
+_sectio_sphaerae_servatae (
+    CredoContextus* c)
+{
+    hic_manens constans f32  Z_LONGE[III] = { 0.0f, -50.0f, 7.0f };
+                     Scaena  s;
+                     Statua* a = _statuam_parare(c, II, Z_LONGE);
+                     Statua* b = _statuam_parare(c, III, Z_LONGE);
+     constans StatuaSphaera* datae;
+              StatuaSphaera* verae;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    CREDO_NECESSE(statua_finire(a, c->piscina));
+    CREDO_NECESSE(statua_finire(b, c->piscina));
+    CREDO_GRADUS("imparata: nullae");
+    CREDO_NIHIL(statua_pictrix_sphaerae(s.sp, a));
+    CREDO_NIHIL(statua_pictrix_sphaerae(NIHIL, a));
+    CREDO_NIHIL(statua_pictrix_sphaerae(s.sp, NIHIL));
+
+    CREDO_GRADUS("parata: ut computatae, semel");
+    CREDO_VERUM(statua_pictrix_parare(s.sp, a));
+    datae = statua_pictrix_sphaerae(s.sp, a);
+    verae = statua_sphaerae_partium(a, c->piscina);
+    CREDO_NECESSE(datae != NIHIL && verae != NIHIL);
+    CREDO_VERUM(memcmp(datae, verae, (memoriae_index)a->partium
+        * magnitudo(StatuaSphaera)) == ZEPHYRUM);
+    CREDO_VERUM(statua_pictrix_sphaerae(s.sp, a) == datae);
+
+    CREDO_GRADUS("dimissa: nullae; locus alii datus: alterius");
+    statua_pictrix_dimittere(s.sp, a);
+    CREDO_NIHIL(statua_pictrix_sphaerae(s.sp, a));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, b));
+    datae = statua_pictrix_sphaerae(s.sp, b);
+    verae = statua_sphaerae_partium(b, c->piscina);
+    CREDO_NECESSE(datae != NIHIL && verae != NIHIL);
+    CREDO_VERUM(memcmp(datae, verae, (memoriae_index)b->partium
+        * magnitudo(StatuaSphaera)) == ZEPHYRUM);
+    _scaenam_claudere(&s);
+}
+
 /* praeparatio: imparata non pingitur; contentum idem res communes
  * habet; dimissio solvit; nimiae numerantur; argumenta prava */
 interior vacuum
@@ -1059,6 +1105,58 @@ _sectio_coacervatio (
     CREDO_AEQUALIS_I32(numeri.pictiones, VI);
     CREDO_AEQUALIS_I32(numeri.coacervatae, IV);
     CREDO_AEQUALIS_I32(numeri.pictae, IV);
+    _scaenam_claudere(&s);
+}
+
+/* partes multae (ultra LXIV: digestio per octetos): quaeque statua,
+ * pars et facies pictio una, quaeque instantia matricem suam servat */
+#define MULTAE  60u
+
+interior vacuum
+_sectio_ordinatio (
+    CredoContextus* c)
+{
+                 Scaena  s;
+                 Statua* duae[II];
+                 Statua* statuae[MULTAE];
+     StereometriaMatrix  locationes[MULTAE];
+    StatuaPictrixNumeri  numeri;
+           StatuaOculus  o;
+               Collatio  r;
+                    i32  k;
+
+    si (!_scaenam(c, &s, C * II))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        duae[k] = _statuam_parare(c, II, Z_DUO);
+        _colorare(duae[k], ZEPHYRUM, k ? 0.1f : 0.9f, 0.3f, 0.1f);
+        _colorare(duae[k], I, 0.1f, k ? 0.9f : 0.4f, 0.9f);
+        CREDO_NECESSE(statua_finire(duae[k], c->piscina));
+    }
+    per (k = ZEPHYRUM; k < MULTAE; k++)
+    {
+        statuae[k]     = duae[(k * VII / III) & I];
+        locationes[k]  = stereometria_translatio(stereometria_vector(
+            (f32)(k % X) * 2.6f - 11.7f,
+            (f32)(k / X) * 2.6f - 6.5f, -(f32)(k % VII) * 0.3f));
+        si (k % V == ZEPHYRUM)
+        {
+            locationes[k].e[ZEPHYRUM] = -1.0f;
+        }
+    }
+    o              = _oculus(0.0f, 0.0f, 18.0f, 0.0f, 0.0f);
+    o.illuminatum  = VERUM;
+    r = _ambo(c, &s, statuae, locationes, MULTAE, &o, FALSUM, &numeri,
+        NIHIL);
+    CREDO_MAIOR_I32(r.tecta, 1000u);
+    CREDO_MINOR_AUT_AEQUALIS_I32(r.differentia, r.tecta / X);
+    CREDO_AEQUALIS_I32(numeri.pictiones, MULTAE * II);
+    CREDO_AEQUALIS_I32(numeri.coacervatae, VIII);
+    CREDO_AEQUALIS_I32(numeri.pictae, VIII);
     _scaenam_claudere(&s);
 }
 
@@ -3262,9 +3360,10 @@ _sectio_transitus (
     CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, ZEPHYRUM) >= 0.0);
     CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, I) >= 0.0);
     CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, II) >= 0.0);
-    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, III) >= 0.0);
-    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, IV) >= 0.0);
-    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, V) >= 0.0);
+    /* sine aqua, nebula, acie: vacant, ergo tempus nullum */
+    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, III) < 0.0);
+    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, IV) < 0.0);
+    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, V) < 0.0);
     _scaenam_claudere(&s);
 }
 
@@ -4785,8 +4884,11 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "profunditas", _sectio_profunditas, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statuae", _sectio_statuae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sphaerae", _sectio_sphaerae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sphaerae servatae", _sectio_sphaerae_servatae, NIHIL, NIHIL,
+      NIHIL, NIHIL },
     { "praeparatio", _sectio_praeparatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "coacervatio", _sectio_coacervatio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ordinatio", _sectio_ordinatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lucis", _sectio_lucis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "materia", _sectio_materia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tabulae", _sectio_tabulae, NIHIL, NIHIL, NIHIL, NIHIL },
