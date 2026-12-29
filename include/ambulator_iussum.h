@@ -34,7 +34,7 @@
 /* locus maximus: idem ac -initium-x et -initium-z */
 #define AMBULATOR_IUSSUM_LOCUS_MAXIMUS       100000.0f
 /* inclinatio oculi liberi (mundus_latus.h) */
-#define AMBULATOR_IUSSUM_INCLINATIO_MINIMA   (-5.0f)
+#define AMBULATOR_IUSSUM_INCLINATIO_MINIMA   (-80.0f)
 #define AMBULATOR_IUSSUM_INCLINATIO_MAXIMA   60.0f
 
 nomen enumeratio {

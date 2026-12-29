@@ -3243,7 +3243,7 @@ _sectio_visus (
         0.0001f);
     CREDO_VERUM (w->m.lusor.oculi_inclinatio
         > w->m.lusor.mores.oculi_inclinatio_minima);
-    _pulsus_multi(w, XL);
+    _pulsus_multi(w, LXXX);
     CREDO_F32_PROXIMUS (w->m.lusor.oculi_inclinatio,
         w->m.lusor.mores.oculi_inclinatio_minima, 0.0001f);
     _sagitta(w, CLAVIS_SURSUM, FALSUM);

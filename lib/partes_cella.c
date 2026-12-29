@@ -93,8 +93,8 @@ _corpus (
             f32 q;
             i32 j;
 
-            n  = n < I ? I : n;
-            q  = (b - 0.8f) / (f32)n;
+            n = n < I ? I : n;
+            q = (b - 0.8f) / (f32)n;
             per (j = ZEPHYRUM; j < n; j++)
             {
                 partes_lapis(f, c->lapis, signum * (l * 0.5f - 0.2f), y,
@@ -116,21 +116,21 @@ _pavimentum (
             f32  y,
             f32  cavum)
 {
-    i32 nx  = (i32)(l + 0.5f);
-    i32 nz  = (i32)(b + 0.5f);
+    i32 nx   = (i32)(l + 0.5f);
+    i32 n_z  = (i32)(b + 0.5f);
     i32 x;
     i32 z;
 
-    nx  = nx < I ? I : nx;
-    nz  = nz < I ? I : nz;
+    nx   = nx < I ? I : nx;
+    n_z  = n_z < I ? I : n_z;
     per (x = ZEPHYRUM; x < nx; x++)
     {
-        per (z = ZEPHYRUM; z < nz; z++)
+        per (z = ZEPHYRUM; z < n_z; z++)
         {
             partes_lapis(f, color, ((f32)x + 0.5f) * l / (f32)nx - l
-                * 0.5f, y - 0.16f, ((f32)z + 0.5f) * b / (f32)nz - b
+                * 0.5f, y - 0.16f, ((f32)z + 0.5f) * b / (f32)n_z - b
                 * 0.5f, l / (f32)nx - 0.05f, 0.16f - sors_f32(&f->sors)
-                * cavum, b / (f32)nz - 0.05f);
+                * cavum, b / (f32)n_z - 0.05f);
         }
     }
 }
@@ -182,8 +182,8 @@ _aram (
          PartesFaber* f,
     constans Colores* c)
 {
-    PartesColor crux  = partes_color(f, 226.0f, 186.0f, 96.0f, 0.05f);
-    PartesColor cera  = partes_color(f, 232.0f, 222.0f, 196.0f, 0.04f);
+    PartesColor crux = partes_color(f, 226.0f, 186.0f, 96.0f, 0.05f);
+    PartesColor cera = partes_color(f, 232.0f, 222.0f, 196.0f, 0.04f);
     PartesColor linteum = partes_color(f, 214.0f, 210.0f, 200.0f,
         0.03f);
             s32 lux = partes_lucem(f, 255.0f, 206.0f, 120.0f);
@@ -212,19 +212,22 @@ interior vacuum
 _fungos (
     PartesFaber* f)
 {
-    PartesColor stipes  = partes_color(f, 190.0f, 184.0f, 168.0f, 0.05f);
-    PartesColor pileus  = partes_color(f, 172.0f, 120.0f, 84.0f, 0.1f);
+    PartesColor stipes = partes_color(f, 190.0f, 184.0f, 168.0f,
+        0.05f);
+    PartesColor pileus = partes_color(f, 172.0f, 120.0f, 84.0f, 0.1f);
             i32 k;
 
     per (k = ZEPHYRUM; k < VI; k++)
     {
         PartesAnulus anuli[III];
-                 f32 a     = (f32)k * PI / 3.0f + partes_tremor(f, 0.4f);
-                 f32 d     = k ? 0.36f + sors_f32(&f->sors) * 0.2f : 0.0f;
+                 f32 a = (f32)k * PI / 3.0f + partes_tremor(f,
+                     0.4f);
+                 f32 d = k ? 0.36f
+                     + sors_f32(&f->sors) * 0.2f : 0.0f;
                  f32 alta  = k ? 0.22f + sors_f32(&f->sors) * 0.3f
                      : 0.7f;
-                 f32 x     = d * (f32)cos((f64)a);
-                 f32 z     = d * (f32)sin((f64)a);
+                 f32 x = d * (f32)cos((f64)a);
+                 f32 z = d * (f32)sin((f64)a);
 
         anuli[ZEPHYRUM].y       = -0.03f;
         anuli[ZEPHYRUM].radius  = alta * 0.12f;
@@ -247,8 +250,8 @@ _aquam (
             f32  l,
             f32  b)
 {
-    PartesColor alta  = partes_color(f, 38.0f, 84.0f, 92.0f, 0.08f);
-    PartesColor vada  = partes_color(f, 48.0f, 104.0f, 108.0f, 0.06f);
+    PartesColor alta = partes_color(f, 38.0f, 84.0f, 92.0f, 0.08f);
+    PartesColor vada = partes_color(f, 48.0f, 104.0f, 108.0f, 0.06f);
 
     partes_planum(f, alta, vada, l, b, PARTES_AQUAE_LIBRA, 0.05f);
 }
@@ -260,10 +263,10 @@ partes_cellam_struere (
 {
     PartesFaber f;
         Colores c;
-            f32 l = (f32)forma->longitudo * PARTES_QUARTA;
-            f32 b = (f32)forma->latitudo * PARTES_QUARTA;
-            f32 imum = (f32)forma->imum * PARTES_QUARTA;
-            f32 h = (f32)forma->summum * PARTES_QUARTA;
+            f32 l     = (f32)forma->longitudo * PARTES_QUARTA;
+            f32 b     = (f32)forma->latitudo * PARTES_QUARTA;
+            f32 imum  = (f32)forma->imum * PARTES_QUARTA;
+            f32 h     = (f32)forma->summum * PARTES_QUARTA;
             i32 k;
 
     si (!partes_fabrum_parare(&f, piscina, forma->varietas * XXXI

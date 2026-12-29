@@ -21,10 +21,12 @@
 #include "piscina.h"
 #include "xar.h"
 #include "volumen.h"
+#include "acies_visus.h"
 #include "aura.h"
 #include "cadentia.h"
 #include "grex.h"
 #include "mundus_lusor.h"
+#include "pugna_mores.h"
 #include "tormentum_lusor.h"
 #include "constitutio.h"
 #include "constitutio_acta.h"
@@ -50,6 +52,8 @@ nomen structura {
     /* vocans quoque quadro in personam ductam transcribit */
     MundusLusorMores lusor;
  TormentumLusorMores tormentum;
+          PugnaMores pugna;         /* quoque gradu lecti */
+     AciesVisusMores acies;         /* quoque quadro lecti */
                  b32 aura_mutata;   /* applicatione ultima */
                  b32 oves_mutatae;
 } AmbulatorConstitutio;

@@ -16,3 +16,7 @@ NOMINA -> CONNEXIO -> PACTIO (TLS with ALPN {"h2"} required) -> VIVUS -> CLAUSUS
 ## 2026-10-31 - final review fixes
 
 `http2_nexum_claudere` now destroys the h2 connection (and the creation-failure path frees what it made); the header says claudere must be called even after death. `_perire` keeps a deferred request's own causa/retentabilis (as claudere already did) and marks never-sent requests (still queued above the peer's MAX_CONCURRENT_STREAMS) retryable. Test: 251 slow GETs against Go's default limit of 250, server killed -> the 251st comes back `retentabilis` VERUM, the others FALSUM. Go 1.23's stdlib can't lower MaxConcurrentStreams (http.Server.HTTP2 is 1.24), hence 251.
+
+## 2026-12-28 - Go oracle is built with CGO_ENABLED=0
+
+After the Mac mini moved to Command Line Tools 27.3 (clang 21), every start of the Go oracle failed there in four suites (http2_nexus, apns_mittens, apns_vivum, exemplar_applicatio): `servum_oraculi_incipere` waited 3 s in vain. The server had been killed by dyld: "missing LC_UUID load command". Go 1.22.5 links through the Apple linker when cgo is on, and with these tools the result has no LC_UUID. Both build sites (`probationes/servus_oraculi.h`, `probatio_http2_nexus.c`) now set `CGO_ENABLED=0`, so Go links by itself. The oracle doesn't need cgo: it listens on the literal 127.0.0.1 and reads its certificate from files, so neither the system resolver nor the system trust store is involved.

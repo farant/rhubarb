@@ -112,6 +112,9 @@ _suitam_parare (
     sprintf(cella, "%s/gocache", area);
     (vacuum)setenv("GOCACHE", cella, I);
     (vacuum)setenv("GOTELEMETRY", "off", I);
+    /* sine nexore Apple: Go I.XXII cum instrumentis XXVII binarium sine
+     * LC_UUID facit, quod macOS incipere recusat (2026-12-28) */
+    (vacuum)setenv("CGO_ENABLED", "0", I);
     argumenta[ZEPHYRUM] = _compilator_oraculi();
     argumenta[I] = "build";
     argumenta[II] = "-o";
