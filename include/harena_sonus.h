@@ -37,13 +37,13 @@ nomen enumeratio {
 } HarenaSonusRei;
 
 nomen structura {
-       SonusAmbiens* ambiens;      /* proprius aut ludi alius */
-        SonusAmbiens proprius;
-         SonusBrevis breves[HARENA_SONI];
-         SonusBrevis rerum[HARENA_SONI_RERUM];
-          GigasSonus gigantis;
-    BibliothecaRerum bibliotheca;
-                 f32 aqua;           /* 0 .. 1: rivus in fundo */
+        SonusAmbiens* ambiens;      /* proprius aut ludi alius */
+        SonusAmbiens  proprius;
+         SonusBrevis  breves[HARENA_SONI];
+         SonusBrevis  rerum[HARENA_SONI_RERUM];
+          GigasSonus  gigantis;
+    BibliothecaRerum  bibliotheca;
+                 f32  aqua;           /* 0 .. 1: rivus in fundo */
 } HarenaSonus;
 
 /* @res: radix bibliothecae aut NIHIL. @volumen 0 .. 1. Structura suo

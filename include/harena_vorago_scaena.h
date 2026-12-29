@@ -27,14 +27,14 @@
 nomen structura {
        CorporaMundus* mundus;
               Fauces  fauces;
-          HarenaRes  res[HARENA_VORAGO_RES];
+           HarenaRes  res[HARENA_VORAGO_RES];
     CorporaManubrium  corpora[HARENA_VORAGO_RES]; /* creaturae: post
                                                    * casum demum */
-         FaucesCibus  cibi[HARENA_VORAGO_RES];
-                 b32  devorata[HARENA_VORAGO_RES];
-                 i32  creaturae[HARENA_VORAGO_RES]; /* index in pugna */
-                 i32  numerus;
-                 i32  reliquae;
+         FaucesCibus cibi[HARENA_VORAGO_RES];
+                 b32 devorata[HARENA_VORAGO_RES];
+                 i32 creaturae[HARENA_VORAGO_RES]; /* index in pugna */
+                 i32 numerus;
+                 i32 reliquae;
 } HarenaVoragoScaena;
 
 /* quae hoc gradu devorata sint */
@@ -99,7 +99,7 @@ vacuum
 harena_scaena_creaturas_curare (
        HarenaVoragoScaena* s,
                     Pugna* p,
-    constans f32           cellae[][IV],
+             constans f32  cellae[][IV],
                       i32  n);
 
 /* capsae pugnae ex rebus stantibus, ultra eas quae iam adsunt */
@@ -149,7 +149,7 @@ harena_athletam_celare (
 
 i32
 harena_scaena_miscere (
-                         i32  summa,
+                            i32  summa,
     constans HarenaVoragoScaena* s);
 
 #endif /* HARENA_VORAGO_SCAENA_H */

@@ -55,8 +55,8 @@ _locare (
 /* gigas soli praesentis; NIHIL: nullus pingendus */
 interior constans Gigas*
 _gigas_praesens (
-       constans HarenaDescensus* d,
-    constans GigasMores**        mores)
+       constans HarenaDescensus*  d,
+            constans GigasMores** mores)
 {
     si (d->in_voragine)
     {

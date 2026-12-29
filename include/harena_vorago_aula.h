@@ -79,7 +79,7 @@ harena_aula_gradi (
     constans GigasMores* gigantis,
                     f32  x,
                     f32  z,
-       HarenaDevoratio* d);
+        HarenaDevoratio* d);
 
 /* rudera devorata */
 b32

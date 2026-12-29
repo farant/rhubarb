@@ -811,20 +811,20 @@ _crystallum_fingere (
     hic_manens constans PartesAnulus PES[] = {
         { 0.0f, 0.6f }, { 0.2f, 0.5f }, { 0.3f, 0.2f }
     };
-    constans f32* c = COLORES[varietas % VARII];
-            s32 lux = partes_lucem(f, c[ZEPHYRUM], c[I], c[II]);
-    PartesColor color = _ex_tabula(f, COLORES, varietas, 0.08f);
-            i32 k;
+    constans f32* c      = COLORES[varietas % VARII];
+             s32  lux    = partes_lucem(f, c[ZEPHYRUM], c[I], c[II]);
+     PartesColor  color  = _ex_tabula(f, COLORES, varietas, 0.08f);
+             i32  k;
 
     partes_tornus(f, _lapis_color(f, 0.8f), _lapis_color(f, 1.0f), 0.0f,
         0.0f, PES, III, IX, 0.1f);
     per (k = ZEPHYRUM; k < VI; k++)
     {
-        f64 a    = (f64)k * 1.257;
-        f32 r    = k ? 0.26f : 0.0f;
-        f32 alta = k ? 0.62f + partes_tremor(f, 0.2f) : 1.5f;
-        f32 x    = r * (f32)cos(a);
-        f32 z    = r * (f32)sin(a);
+        f64 a     = (f64)k * 1.257;
+        f32 r     = k ? 0.26f : 0.0f;
+        f32 alta  = k ? 0.62f + partes_tremor(f, 0.2f) : 1.5f;
+        f32 x     = r * (f32)cos(a);
+        f32 z     = r * (f32)sin(a);
 
         statua_structor_tubus(f->s, k % II ? lux
             : partes_materia(f, color), _v(x, 0.1f, z), k ? 0.12f
@@ -1134,7 +1134,8 @@ _muros_struere (
             p->muri[k] = p->muri[j];
         }
         alioquin si (!_partem_struere(p, MURI[k].quartae ? PARS_MURUS
-            : PARS_ANGULUS, MURI[k].quartae, ZEPHYRUM, &p->muri[k]))
+                     : PARS_ANGULUS, MURI[k].quartae, ZEPHYRUM,
+                     &p->muri[k]))
         {
             redde FALSUM;
         }
@@ -1148,15 +1149,15 @@ interior b32
 _scalas_struere (
     HarenaVoragoPictura* p)
 {
-    PartesFaber f;
-    PartesColor lapis;
-    PartesColor ora;
-            s32 nigra;
-            s32 flamma;
+    PartesFaber  f;
+    PartesColor  lapis;
+    PartesColor  ora;
+            s32  nigra;
+            s32  flamma;
          Statua* statua;
-            f32 a = HARENA_SCALARUM_LATA;
-            f32 c = HARENA_SCALARUM_LONGA;
-            i32 k;
+            f32  a = HARENA_SCALARUM_LATA;
+            f32  c = HARENA_SCALARUM_LONGA;
+            i32  k;
 
     si (!partes_fabrum_parare(&f, p->piscina, V))
     {
@@ -1449,14 +1450,14 @@ harena_vorago_oculus (
                       f32  pars,
     HarenaOculusLateralis* o)
 {
-                    f32  r = _inter(p->prior.recessus, p->nunc.recessus,
+                    f32 r = _inter(p->prior.recessus, p->nunc.recessus,
                         pars);
                     i32 basis = p->nunc.conclave ? III
                         : r >= 1.0f ? I : ZEPHYRUM;
     constans Conspectus* a = &CONSPECTUS[basis];
     constans Conspectus* b = basis == III ? a : a + I;
-                    f32 sequela;
-                    f32 x = _inter(p->prior.oculus_x, p->nunc.oculus_x,
+                    f32  sequela;
+                    f32  x = _inter(p->prior.oculus_x, p->nunc.oculus_x,
                         pars);
                     f32 z = _inter(p->prior.oculus_z, p->nunc.oculus_z,
                         pars);
