@@ -61,19 +61,19 @@ unda_lusor_mores_ordinarii (
 {
     UndaLusorMores m;
 
-    m.activa          = VERUM;
-    m.celeritas       = II * MUNDUS_CELERITAS_CURSUS;
-    m.acceleratio     = 30.0f;
-    m.versura         = 150.0f;
-    m.altitudo        = 1.5f;
-    m.tegit           = 1.3f;
-    m.saltus          = 17.0f;
-    m.volatus         = 13.0f;
-    m.onerandi_tempus = 0.8f;
-    m.impetus         = 16.0f;
-    m.summa           = 40.0f;
-    m.oculi_recessus  = 1.7f;
-    m.oculi_sequela   = 2.0f;
+    m.activa           = VERUM;
+    m.celeritas        = II * MUNDUS_CELERITAS_CURSUS;
+    m.acceleratio      = 30.0f;
+    m.versura          = 150.0f;
+    m.altitudo         = 1.5f;
+    m.tegit            = 1.3f;
+    m.saltus           = 17.0f;
+    m.volatus          = 13.0f;
+    m.onerandi_tempus  = 0.8f;
+    m.impetus          = 16.0f;
+    m.summa            = 40.0f;
+    m.oculi_recessus   = 1.7f;
+    m.oculi_sequela    = 2.0f;
     redde m;
 }
 
@@ -505,9 +505,9 @@ _deseritur (
                      f32  dx,
                      f32  d_z)
 {
-    f32 planum  = u->celeritas * u->celeritas - u->vy * u->vy;
-    f32 volatus = _volatus_summus(u);
-    f32 vy      = u->vy > volatus ? volatus : u->vy;
+    f32 planum   = u->celeritas * u->celeritas - u->vy * u->vy;
+    f32 volatus  = _volatus_summus(u);
+    f32 vy       = u->vy > volatus ? volatus : u->vy;
     f32 t;
     f32 y;
     b32 aqua;
@@ -532,8 +532,8 @@ interior vacuum
 _emittere (
     UndaLusor* u)
 {
-    f32 planum  = u->celeritas * u->celeritas - u->vy * u->vy;
-    f32 volatus = _volatus_summus(u);
+    f32 planum   = u->celeritas * u->celeritas - u->vy * u->vy;
+    f32 volatus  = _volatus_summus(u);
 
     planum     = planum > 0.0f ? (f32)sqrt((f64)planum) : 0.0f;
     u->planum  = planum < PLANUM_MINIMUM * u->celeritas
@@ -869,9 +869,9 @@ _onus_curare (
         /* bulla undae est: mundus non salit */
         l->corpus.salire_vult  = FALSUM;
         /* vocans bullam tentam fortasse post hunc gradum nuntiat */
-        u->onerat              = VERUM;
-        u->onus                = 0.0f;
-        u->oneris_tempus       = dt;
+        u->onerat         = VERUM;
+        u->onus           = 0.0f;
+        u->oneris_tempus  = dt;
         redde;
     }
     si (!u->onerat)
@@ -1041,21 +1041,21 @@ unda_lusor_incipere (
     {
         u->y = y;
     }
-    u->libra        = u->y;
-    u->versio       = 0.0f;
-    u->ascensus     = 0.0f;
-    u->in_aqua      = aqua;
-    u->inclinatio   = 0.0f;
-    u->via          = 0.0f;
-    u->tempus       = 0.0f;
-    u->oculi_quies  = 0.0f;
-    u->aeris_tempus = 1.0f;
-    u->festinatio   = 0.0f;
+    u->libra         = u->y;
+    u->versio        = 0.0f;
+    u->ascensus      = 0.0f;
+    u->in_aqua       = aqua;
+    u->inclinatio    = 0.0f;
+    u->via           = 0.0f;
+    u->tempus        = 0.0f;
+    u->oculi_quies   = 0.0f;
+    u->aeris_tempus  = 1.0f;
+    u->festinatio    = 0.0f;
     _onus_purgare(u);
-    u->finienda     = FALSUM;
-    u->salienda     = FALSUM;
-    u->incepit      = VERUM;
-    u->vehitur      = VERUM;
+    u->finienda  = FALSUM;
+    u->salienda  = FALSUM;
+    u->incepit   = VERUM;
+    u->vehitur   = VERUM;
     redde VERUM;
 }
 

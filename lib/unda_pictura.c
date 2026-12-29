@@ -368,9 +368,9 @@ _glebam_addere (
     g->inclinatio  = u->inclinatio;
     g->scala       = (0.9f + 0.25f * sors_f32(&p->sors))
         * (1.0f + 0.4f * u->festinatio);
-    g->tempus      = 0.0f;
-    g->manet       = MANENDI_TEMPUS;
-    g->cadit       = CADENDI_TEMPUS;
+    g->tempus  = 0.0f;
+    g->manet   = MANENDI_TEMPUS;
+    g->cadit   = CADENDI_TEMPUS;
     redde g;
 }
 
@@ -490,7 +490,7 @@ unda_picturam_gradui (
         /* utrimque terra exilit */
         per (k = ZEPHYRUM; k < IV; k++)
         {
-            f32 latus = k & I ? 1.0f : -1.0f;
+              f32  latus = k & I ? 1.0f : -1.0f;
             Gleba* g = _glebam_addere(p, u, genus, latus * (1.7f
                 + 0.5f * (f32)(k >> I)), 0.4f - 1.1f * (f32)(k >> I));
 
