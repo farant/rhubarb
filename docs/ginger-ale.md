@@ -820,8 +820,9 @@ down, so `-solum 7` is the battlefield.
 ### `vorago`
 
 A small game about rigid bodies: a hole in the ground is steered under
-boulders, stumps and posts, and grows with what falls in. It cannot be
-lost.
+things and grows with what falls in. It has five levels (meadow, orchard,
+sheepfold, market, quarry), chosen with keys, gamepad or a click, and
+keeps the best times. It cannot be lost.
 
 | Module | What it is for | Start with |
 |---|---|---|
@@ -835,11 +836,13 @@ lost.
 | `vorago_grex` | Sheep that graze, wander and run from the hole, and become ordinary tumbling bodies when the ground goes. | `vorago_grex_gradi(&grex, &campus, mundus, corpora, cibi, &fauces, dt)` |
 | `vorago_regio` | What is around a level and never touched: ground, grass, trees, walls. One table row per look. | `vorago_regionem_struere(&campus, &regio, piscina)` |
 | `vorago_dux` | A player that plays itself, to prove the level can be finished. | `vorago_dux_voluntas(&dux, &ludus)` |
-| `vorago_acta` | Records and replays the player's steering. | `vorago_acta_addere(&acta, &voluntas)` |
+| `vorago_acta` | Records and replays the player's steering and throws. | `vorago_acta_addere(&acta, &voluntas)` |
 | `vorago_pictura` | Draws the meadow, the hole and its shaft. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, NIHIL)` |
 | `vorago_oculus` | The camera that looks at the meadow. | `vorago_oculus(&mores, x, z, distantia)` |
 | `vorago_sagitta` | An arrow at the edge of the screen to the last things, when none is in view. | `vorago_sagittam_quaerere(&ludus, &oculus, latitudo, altitudo, &area, &sagitta)` |
 | `vorago_fenestra` | The window and which key does what. | `vorago_fenestra_aperire(&f, piscina, "Vorago", latitudo, altitudo, FALSUM, VERUM)` |
+| `vorago_tabella` | The large buttons for choosing a level, pausing and going on: the same for a finger, the mouse, keys and gamepad. | `vorago_tabellam_electionis(&tabella, tituli, optima, numerus, campus)` |
+| `vorago_tempora` | Best time per level, kept in a saved game. | `vorago_tempora_addere(&tempora, campus, gradus, hora, &servatum)` |
 | `tools/vorago` | The program: its options and loop. | `bin/vorago -dux` |
 
 ### `mundi_vestigia`

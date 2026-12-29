@@ -72,7 +72,7 @@ _strata_lucem (
 
 /* solum et quae in eo crescunt */
 interior Statua*
-_perforabilem_finire (
+_solum_finire (
     StatuaStructor* s)
 {
     Statua* statua = statua_structor_finire(s);
@@ -219,7 +219,7 @@ _solum_struere (
     }
     _quadrum_addere(s, materia, _v(-d, 0.0f, -d), _v(d, 0.0f, -d),
         _v(d, 0.0f, d), _v(-d, 0.0f, d), infra);
-    redde _perforabilem_finire(s);
+    redde _solum_finire(s);
 }
 
 interior vacuum
@@ -304,7 +304,7 @@ _herbas_struere (
             _v(x, y, z - d), _v(x + d, y, z), _v(x, y, z + d),
             _v(x, -1.0f, z));
     }
-    redde _perforabilem_finire(s);
+    redde _solum_finire(s);
 }
 
 /* abietes circa pratum: finem campi monstrant */

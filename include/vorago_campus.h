@@ -47,6 +47,7 @@
 #define VORAGO_RES_MAXIMAE     DXII
 #define VORAGO_RADIUS_MAXIMUS  60.0f
 #define VORAGO_CAUSA_MAXIMA    CC       /* STML_STRICTE_CAUSA */
+#define VORAGO_TITULUS_MAXIMUS  LXIV
 
 /* quale solum et quid circa campum: picturae solius */
 nomen enumeratio {
@@ -68,7 +69,7 @@ nomen structura {
 } VoragoRes;
 
 nomen structura {
-         character titulus[LXIV];    /* homini, Anglice */
+         character titulus[VORAGO_TITULUS_MAXIMUS];    /* homini, Anglice */
     VoragoAspectus aspectus;
                f32 radius;           /* res et foramen intra hunc circa
                                       * originem */
@@ -81,6 +82,14 @@ nomen structura {
                i32 numerus;
          character causa[VORAGO_CAUSA_MAXIMA];
 } VoragoCampus;
+
+/* titulus solus (quem homo legit), nulla forma structa. FALSUM si
+ * plagula legi nequit */
+b32
+vorago_campus_inscriptio (
+       chorda  textus,
+    character  titulus[VORAGO_TITULUS_MAXIMUS],
+      Piscina* piscina);
 
 /* FALSUM si plagula recusatur aut memoria deficit: tunc causa plena,
  * cetera non adhibenda */

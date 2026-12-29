@@ -93,7 +93,7 @@ _sectio_pascuae (
     {
         via += ludus.grex.oves[j].via;
     }
-    imprimere("  via %.0f m, remotissima %.2f m, axis minimus %.3f,"
+    imprimere("  via %.0f m, longissima %.2f m, axis minimus %.3f,"
         " reliquae %u\n", (f64)via, sqrt((f64)maxima), (f64)minima,
         ludus.reliquae);
     CREDO_VERUM (modi[VORAGO_OVIS_PASCITUR]);

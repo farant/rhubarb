@@ -445,6 +445,21 @@ _nodum_legere (
 }
 
 b32
+vorago_campus_inscriptio (
+       chorda  textus,
+    character  titulus[VORAGO_TITULUS_MAXIMUS],
+      Piscina* piscina)
+{
+    StmlResultus resultus = stml_legere(textus, piscina,
+        internamentum_creare(piscina));
+
+    titulus[ZEPHYRUM] = '\0';
+    redde resultus.successus && resultus.elementum_radix
+        && stml_stricte_textus_integer(resultus.elementum_radix,
+            "titulus", titulus, VORAGO_TITULUS_MAXIMUS);
+}
+
+b32
 vorago_campus_legere (
           chorda  textus,
     VoragoCampus* c,

@@ -99,3 +99,35 @@ the speed and the camera feel right has to be judged by hand.
 - Sheep run at 2.2 m/s, the hole at 4 and more, so none can be missed.
 - The flock is in the hash only when a level has one; the meadow's hash
   is unchanged.
+
+## 2026-12-29 the market, the quarry and the throw
+
+- Stacks: a plank over round barrels never came to rest (ten-sided rims
+  under a plank rock like the eight-cornered tree foot). The shelf of
+  pots now stands on crates and sleeps after 58 steps.
+- The scripted hole does not aim at things that stand on others: they
+  come down with what carries them. Before that it sat under a pot on a
+  stall for ever.
+- Something can hang in the mouth of the hole, leaning on its walls (the
+  sheepfold's hut did). Moving the hole frees it. The scripted hole
+  waits 150 steps and then moves around; a player does that by itself.
+- Quarry shelves are slabs on four loose pillars. Taking one pillar
+  brings the slab and its load down, so steering alone finishes it.
+- The throw first went up in an arc and landed gently ON its target. At
+  a tall target it now flies flat at 9 m/s and knocks the thing off.
+- The thrown thing is a new body, so drawing must not blend from the old
+  position: `VoragoVisus` keeps the handle beside the position.
+- Throw state is in the hash only when the level has a throw.
+
+## 2026-12-29 level choice and best times
+
+- Buttons are chosen when the finger leaves the same button it touched.
+  Nothing depends on hovering. The smallest is the pause button, 36 x 24
+  of the 320 x 180 table.
+- A best time belongs to one version of a level: the hash of the level
+  text is saved beside it, and a changed level starts without a time.
+- Record names in the saved game must begin with `progressus:`,
+  otherwise the save is refused (found by the test, not on screen).
+- A level lives in its own arena. Before that is freed the renderer must
+  forget all models (`statua_pictrix_omnes_dimittere`), because it knows
+  them by address.

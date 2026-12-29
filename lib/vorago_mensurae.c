@@ -35,23 +35,23 @@ _circulus (
     per (k = I; k <= CENTRI; k++)
     {
         f32 maximus      = -1.0f;
-        i32 remotissima  = ZEPHYRUM;
+        i32 longissima  = ZEPHYRUM;
 
         per (j = ZEPHYRUM; j < numerus; j++)
         {
-            f32 dx = u[j].x - x;
-            f32 dz = u[j].z - z;
-            f32 d  = (f32)sqrt((f64)(dx * dx + dz * dz)) + u[j].radius;
+            f32 procul_x = u[j].x - x;
+            f32 procul_z = u[j].z - z;
+            f32 d  = (f32)sqrt((f64)(procul_x * procul_x + procul_z * procul_z)) + u[j].radius;
 
             si (d > maximus)
             {
                 maximus      = d;
-                remotissima  = j;
+                longissima  = j;
             }
         }
         optimus = maximus < optimus ? maximus : optimus;
-        x += (u[remotissima].x - x) / (f32)(k + I);
-        z += (u[remotissima].z - z) / (f32)(k + I);
+        x += (u[longissima].x - x) / (f32)(k + I);
+        z += (u[longissima].z - z) / (f32)(k + I);
     }
     redde optimus;
 }
