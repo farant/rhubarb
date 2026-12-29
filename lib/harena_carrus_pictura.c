@@ -10,7 +10,9 @@
 #include <string.h>
 
 #define FERRI_Z          0.55f
-#define TIBICINUM_ALTUM  11.0f
+#define TIBICINUM_ALTUM  24.0f    /* infra quadrum etiam in montibus */
+#define TRABIUM          VIII
+#define TIGNORUM_PASSUS  0.7f
 #define TIBICINUM_LATUS  3.25f
 #define ROTAE_RADIUS     0.24f
 #define ROTAE_X          0.58f
@@ -23,7 +25,7 @@
 #define INCLINATIO       9.0f
 #define RECESSUS         1.12f    /* paulo longius quam saltator: via
                                    * praevideatur */
-#define VISA_ULTRA       28.0f
+#define VISA_ULTRA       18.0f    /* ad amplitudinem I */
 #define SCALAE_POST      7.0f     /* post metam */
 #define CLIVI_CELERITAS  0.25f    /* carrus ad clivum se vertit */
 
@@ -53,6 +55,9 @@ structura HarenaCarrusPictura {
                       f32  oculus_y_prior;
                       f32  oculus_x;
                       f32  oculus_y;
+                      f32  amplitudo_prior;
+                      f32  amplitudo;
+                      f32  amplitudo_nunc;   /* huius quadri */
                       f32  pars;
                       f32  medium_x;
                       f32  medium_y;
@@ -104,12 +109,20 @@ _tractum_struere (
         statua_structor_tubus(s, tibicen, _v(0.0f, -0.42f, z), 0.17f,
             _v(l, clivus * l - 0.42f, z), 0.17f, IV, 0.0f, 1.0f, VERUM);
     }
-    per (x = 0.3f, k = ZEPHYRUM; x < l; x += 0.7f, k++)
+    /* tigna et tibicines in quadris mundi, ne in tractibus vicinis
+     * geminentur aut desint */
+    k = (i32)(s32)ceil((f64)((t->x_initii + 60.0f) / TIGNORUM_PASSUS));
+    per (x = (f32)k * TIGNORUM_PASSUS - 60.0f - t->x_initii; x < l;
+        x += TIGNORUM_PASSUS, k++)
     {
+        si (   (t->liber_initio && x < 0.4f)
+            || (t->liber_fine && x > l - 0.4f))
+        {
+            perge;                /* ibi trabs rubra est */
+        }
         statua_structor_capsa(s, ligna[k % II], _v(x, clivus * x
             - 0.28f, 0.0f), _v(0.34f, 0.13f, 1.75f));
     }
-    /* tibicines in quadris mundi, ne in tractibus vicinis geminentur */
     x = (f32)ceil((f64)(t->x_initii / TIBICINUM_LATUS))
         * TIBICINUM_LATUS - t->x_initii;
     per (; x < l; x += TIBICINUM_LATUS)
@@ -122,7 +135,7 @@ _tractum_struere (
                 k ? FERRI_Z : -FERRI_Z), _v(0.24f, TIBICINUM_ALTUM,
                 0.24f));
         }
-        per (k = ZEPHYRUM; k < III; k++)
+        per (k = ZEPHYRUM; k < TRABIUM; k++)
         {
             f32 h = y - 1.2f - (f32)k * 2.6f;
 
@@ -283,7 +296,7 @@ _stalactitem_struere (
     statua_structor_tubus(s, lapis, _v(0.0f, 0.9f, 0.0f), 0.3f,
         _v(0.0f, 3.2f, 0.0f), 0.62f, VI, 0.0f, 1.0f, VERUM);
     statua_structor_tubus(s, lapis, _v(0.0f, 3.2f, 0.0f), 0.62f,
-        _v(0.0f, 12.0f, 0.0f), 1.5f, VII, 0.0f, 1.0f, VERUM);
+        _v(0.0f, 24.0f, 0.0f), 2.4f, VII, 0.0f, 1.0f, VERUM);
     per (k = ZEPHYRUM; k < IV; k++)
     {
         f32 x = ((f32)k - 1.5f) * 0.62f;
@@ -479,6 +492,8 @@ harena_carrus_picturam_gradui (
     }
     p->oculus_x_prior  = p->oculus_x;
     p->oculus_y_prior  = p->oculus_y;
+    p->amplitudo_prior = p->amplitudo;
+    p->amplitudo       = p->c->oculus_amplitudo;
     p->oculus_x        = p->c->oculus_x;
     p->oculus_y        = p->c->oculus_y;
 }
@@ -553,9 +568,12 @@ harena_carrus_oculus (
         - p->oculus_x_prior) * pars;
     p->medium_y    = p->oculus_y_prior + (p->oculus_y
         - p->oculus_y_prior) * pars;
+    p->amplitudo_nunc = p->amplitudo_prior + (p->amplitudo
+        - p->amplitudo_prior) * pars;
     o->x           = p->medium_x;
     o->y           = p->medium_y;
-    o->distantia   = mores.oculi_distantia * RECESSUS;
+    o->distantia   = mores.oculi_distantia * RECESSUS
+        * p->amplitudo_nunc;
     o->inclinatio  = INCLINATIO;
     o->campus      = mores.oculi_campus;
 }
@@ -626,8 +644,10 @@ _videtur (
                              f32  x_initii,
                              f32  x_finis)
 {
-    redde x_finis > p->medium_x - VISA_ULTRA
-        && x_initii < p->medium_x + VISA_ULTRA;
+    f32 ultra = VISA_ULTRA * p->amplitudo_nunc;
+
+    redde x_finis > p->medium_x - ultra
+        && x_initii < p->medium_x + ultra;
 }
 
 vacuum
