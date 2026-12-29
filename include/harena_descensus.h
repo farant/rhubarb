@@ -24,6 +24,7 @@
 #include "latina.h"
 #include "gigas_mores.h"
 #include "harena_carrus.h"
+#include "harena_dolia.h"
 #include "harena_elementa.h"
 #include "harena_hypogeum.h"
 #include "harena_iactus.h"
@@ -67,6 +68,7 @@ nomen structura {
     HarenaElementa  elementa;
       HarenaSaltus* saltus;
            Piscina* piscina;
+       HarenaDolia* dolia;         /* corpora doliorum, soli cuiusque */
                b32  in_saltu;       /* nunc; hypogeum exspectat */
       HarenaCarrus* carrus;
                b32  in_carro;       /* item; numquam ambo */
