@@ -68,6 +68,8 @@ nomen structura {
                                   [AMBULATOR_CASTELLA_BETULAE];
              StatuaSphaera* betularum_sphaerae[ARBORETUM_TEMPORA]
                                   [AMBULATOR_CASTELLA_BETULAE];
+    i32 operum_petita;    /* ultima opera_dare: quot pingenda, etiam
+                           * ultra TERRENUM_TESSERAE_OPERA_MAXIMA */
 } AmbulatorCastella;
 
 /* @operarii: fila operibus situum (0: opus in mittendo perficitur).

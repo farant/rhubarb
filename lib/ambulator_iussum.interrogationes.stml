@@ -5,7 +5,8 @@
     <responsum symbolum="ambulator_iussum_legere">A walker started with
       -rogationes 2 accepts commands that change the running game: i X
       Z (go to a position), specta G [I] (camera yaw and pitch in
-      degrees), hora H, tempus-anni N, aura N [1] and nubes N.
+      degrees), hora H, tempus-anni N, aura N [1], nubes N and persona G (1 next
+      character, -1 previous).
       ambulator_iussum_legere only judges the line: it recognises the
       word, reads the numbers and checks their limits. It changes
       nothing; tools/ambulator.c carries the command out through the

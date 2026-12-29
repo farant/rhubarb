@@ -1215,8 +1215,8 @@ git_obiectum_legere (
 
     /* laxum primum */
     {
-        ChordaAedificator* aed = chorda_aedificator_creare(
-            repositorium->piscina, (memoriae_index)128);
+        ChordaAedificator* aed = chorda_aedificator_creare(piscina,
+            (memoriae_index)128);
         constans character* via_laxa;
 
         chorda_aedificator_appendere_literis(aed,
@@ -1227,7 +1227,7 @@ git_obiectum_legere (
         chorda_aedificator_appendere_character(aed, '/');
         chorda_aedificator_appendere_literis(aed, sha + 2);
         via_laxa = chorda_ut_cstr(chorda_aedificator_finire(aed),
-            repositorium->piscina);
+            piscina);
 
         si (filum_existit(via_laxa))
         {
@@ -2496,27 +2496,37 @@ git_arbores_differre (
 
 #define GIT_ANTECESSIO_LAXITAS  ((s64)LXXXVI * (s64)M + (s64)CD)
 
-b32
-git_continet (
+/* Ambulatio ipsa. 'ambulatio' visa et agmen tenet (sha XL octeti per
+ * commissum); 'lectio' post QUODQUE commissum vacuatur: obiectum
+ * lectum fenestram LXIV K et copias verificationis fert, ergo sine
+ * vacuatione memoria cum historia crescit. Ex 'lectio' nihil manet nisi
+ * tempus et sha parentum, ante vacuationem transcripta. */
+interior b32
+_antecessionem_ambulare (
        GitRepositorium* repositorium,
     constans character* posterius,
     constans character* prius,
-               Piscina* piscina,
+               Piscina* ambulatio,
+               Piscina* lectio,
+                   b32* continet);
+
+interior b32
+_antecessionem_ambulare (
+       GitRepositorium* repositorium,
+    constans character* posterius,
+    constans character* prius,
+               Piscina* ambulatio,
+               Piscina* lectio,
                    b32* continet)
 {
       GitCommissum  basis;
     TabulaDispersa* visa;
                Xar* agmen;
+            chorda* prima;
                i32  caput = ZEPHYRUM;
                s64  limes;
 
-    *continet = FALSUM;
-    si (   repositorium == NIHIL || posterius == NIHIL || prius == NIHIL
-        || piscina      == NIHIL)
-    {
-        redde FALSUM;
-    }
-    basis = git_commissum_legere(repositorium, prius, piscina);
+    basis = git_commissum_legere(repositorium, prius, lectio);
     si (!basis.successus)
     {
         redde FALSUM;
@@ -2527,14 +2537,18 @@ git_continet (
         redde VERUM;
     }
     limes  = basis.tempus - GIT_ANTECESSIO_LAXITAS;
-    visa   = tabula_dispersa_creare_chorda(piscina, CCLVI);
-    agmen  = xar_creare(piscina, (i32)magnitudo(chorda));
+    visa   = tabula_dispersa_creare_chorda(ambulatio, CCLVI);
+    agmen  = xar_creare(ambulatio, (i32)magnitudo(chorda));
     si (visa == NIHIL || agmen == NIHIL)
     {
         redde FALSUM;
     }
-    *(chorda*)xar_addere(agmen) = chorda_transcribere(chorda_ex_literis(
-        posterius, piscina), piscina);
+    prima = (chorda*)xar_addere(agmen);
+    si (prima == NIHIL)
+    {
+        redde FALSUM;
+    }
+    *prima = chorda_ex_literis(posterius, ambulatio);
     dum (caput < xar_numerus(agmen))
     {
               chorda sha = *(chorda*)xar_obtinere(agmen, caput);
@@ -2552,8 +2566,9 @@ git_continet (
             *continet = VERUM;
             redde VERUM;
         }
+        piscina_vacare(lectio);
         c = git_commissum_legere(repositorium, chorda_ut_cstr(sha,
-            piscina), piscina);
+            lectio), lectio);
         si (!c.successus)
         {
             redde FALSUM;
@@ -2565,16 +2580,60 @@ git_continet (
         per (k = ZEPHYRUM; c.parentes != NIHIL
              && k < xar_numerus(c.parentes); k++)
         {
-            chorda* cella = (chorda*)xar_addere(agmen);
+            chorda  parens  = *(chorda*)xar_obtinere(c.parentes, k);
+            chorda* cella;
 
-            si (cella != NIHIL)
+            si (tabula_dispersa_continet(visa, parens))
             {
-                *cella = *(chorda*)xar_obtinere(c.parentes, k);
+                perge;   /* iam visum: ne transcribatur quidem */
             }
+            cella = (chorda*)xar_addere(agmen);
+            si (cella == NIHIL)
+            {
+                redde FALSUM;
+            }
+            *cella = chorda_transcribere(parens, ambulatio);
         }
     }
     redde VERUM;
 }
+
+b32
+git_continet (
+       GitRepositorium* repositorium,
+    constans character* posterius,
+    constans character* prius,
+               Piscina* piscina,
+                   b32* continet)
+{
+    Piscina* ambulatio;
+    Piscina* lectio;
+        b32  successus;
+
+    *continet = FALSUM;
+    si (   repositorium == NIHIL || posterius == NIHIL || prius == NIHIL
+        || piscina      == NIHIL)
+    {
+        redde FALSUM;
+    }
+    ambulatio  = piscina_generare_dynamicum("git_antecessio",
+        (memoriae_index)65536);
+    lectio     = piscina_generare_dynamicum("git_antecessio_lectio",
+        (memoriae_index)262144);
+    successus  = ambulatio != NIHIL && lectio != NIHIL
+        && _antecessionem_ambulare(repositorium, posterius, prius,
+               ambulatio, lectio, continet);
+    si (lectio != NIHIL)
+    {
+        piscina_destruere(lectio);
+    }
+    si (ambulatio != NIHIL)
+    {
+        piscina_destruere(ambulatio);
+    }
+    redde successus;
+}
+
 
 
 /* ==================================================
