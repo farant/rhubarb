@@ -340,6 +340,12 @@ _suggestum (
             alioquin si (k > ZEPHYRUM && !(summus && planus))
             {
                 y += partes_tremor(f, 0.07f);
+
+                /* suggestus humilis: latus super summum ne emineat */
+                si (planus && y > h - 0.02f)
+                {
+                    y = h - 0.02f;
+                }
             }
             p[k][j] = _v(x[j] * (1.0f + extra / a) + partes_tremor(f,
                 t), y, z[j] * (1.0f + extra / b) + partes_tremor(f, t));
