@@ -453,11 +453,13 @@ walker.
 ### `harena`
 
 The fight room: one hand-made room, a fixed camera from above at an angle,
-waves of slimes and sporelings, which turn from kind to dark.
+waves of slimes and sporelings, which turn from kind to dark. Seven
+characters can fight there.
 
 | Module | What it is for | Start with |
 |---|---|---|
 | `harena_conclave` | The room: its size and pillars. | `harena_conclave_incipere(&pugna, &mores, I, semen)` |
+| `harena_personae` | The characters you can play: name, model file, reach. | `harena_personam_invenire("golem")` |
 | `harena_pictura` | Draws the room, the figures, sparks and dust. | `harena_pictura_pingere(pictura, index, sp, &pugna, &prior, &mores, &visus, personae, pars, latitudo, altitudo)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
 | `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |

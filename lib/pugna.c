@@ -597,7 +597,7 @@ _ictum_ferre (
             x = a->ante_x;
             z = a->ante_z;
         }
-        si (   l >= i->distantia + 0.45f * c->scala
+        si (   l >= i->distantia + a->portata + 0.45f * c->scala
             || (l >= 0.6f && x * a->ante_x + z * a->ante_z < cosinus))
         {
             perge;

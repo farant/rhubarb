@@ -146,6 +146,18 @@ _sectio_ictus (
     CREDO_VERUM(p.creaturae[k].z > 1.9f);
     CREDO_VERUM(p.athletae[ZEPHYRUM].ante_x > 0.5f);
 
+    CREDO_GRADUS("portata brevior metam longinquam non attingit");
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        _conclave(&p, &m);
+        m.appulsus_maximus            = 0.0f;
+        p.athletae[ZEPHYRUM].portata  = k ? -0.6f : 0.0f;
+        (vacuum)_limacem_quietam(&p, &m, 0.0f, 2.2f);
+        percussa = _gradus(&p, &m, ferit, II, PUGNA_EVENTUS_PERCUTIT);
+        percussa += _gradus(&p, &m, quies, XXX, PUGNA_EVENTUS_PERCUTIT);
+        CREDO_AEQUALIS_I32(percussa, I - k);
+    }
+
     CREDO_GRADUS("sine auxilio ictus creaturam a latere non invenit");
     _conclave(&p, &m);
     m.auxilium_distantia = 0.0f;
