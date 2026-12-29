@@ -40,6 +40,7 @@ ambulator_pugna_incipere (
     a->prior                             = a->pugna;
     nidi_incipere(&a->nidi, semen, NIHIL);
     ambulator_gigas_incipere(&a->gigas, semen);
+    ambulator_asseclas_incipere(&a->asseclae);
     sors_seminare(&a->sors, semen, ZEPHYRUM);
 }
 
@@ -512,6 +513,11 @@ _gradum_facere (
         ambulator_gigas_gradui(&a->gigas, &a->pugna, q->mores,
             &a->gigas.mores, PUGNA_DT);
     }
+    si (q->peculium)
+    {
+        ambulator_asseclas_gradui(&a->asseclae, q->peculium, &a->pugna,
+            q->mores, q->celeritas, q->licet, PUGNA_DT);
+    }
     _vitam_curare(a, q->mores);
     si (p->actus == PUGNA_LIBER)
     {
@@ -593,6 +599,7 @@ ambulator_pugna_curare (
     }
     redde a->fert || a->conspicua > 0.0f
         || movetur || ambulator_gigas_agitur(&a->gigas)
+        || a->asseclae.asseclae.numerus > ZEPHYRUM
         || ambulator_pugna_limaces(a) > ZEPHYRUM;
 }
 
@@ -605,6 +612,7 @@ ambulator_pugna_purgare (
              i32  k;
 
     ambulator_gigas_purgare(&a->gigas, &a->pugna);
+    ambulator_asseclas_incipere(&a->asseclae);
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
     {
         a->pugna.creaturae[k].adest = FALSUM;

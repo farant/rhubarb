@@ -117,9 +117,54 @@ _sectio_recusatur (
     possessiones_claudere(NIHIL);
 }
 
+interior vacuum
+_sectio_transfertur (
+    CredoContextus* c)
+{
+             character* vetus = _via(c, "aedificium/p.volumen");
+             character* nova  = _via(c, "domus/ludus/p.volumen");
+          Possessiones  data;
+          Possessiones  lecta;
+   LudusServatusStatus  status;
+  PossessionesServatae* s;
+
+    CREDO_GRADUS("sine vetere nihil fit, nec nova creatur");
+    CREDO_FALSUM(possessiones_transferre(vetus, nova, c->piscina,
+        (s64)M));
+    CREDO_FALSUM(filum_existit(vetus));
+    CREDO_FALSUM(filum_existit(nova));
+
+    CREDO_GRADUS("vetus in novam, et ipsa manet");
+    _implere(&data);
+    s = possessiones_aperire(vetus, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_VERUM(possessiones_servare(s, &data, (s64)M));
+    CREDO_FALSUM(possessiones_transferre(vetus, nova, c->piscina,
+        (s64)M));                     /* adhuc tenetur */
+    possessiones_claudere(s);
+    CREDO_VERUM(possessiones_transferre(vetus, nova, c->piscina,
+        (s64)MM));
+    CREDO_VERUM(filum_existit(vetus));
+    s = possessiones_aperire(nova, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_VERUM(memcmp(&data, &lecta, magnitudo(data)) == ZEPHYRUM);
+
+    CREDO_GRADUS("nova quae iam est numquam obruitur");
+    data.peculium.nummi = IX;
+    CREDO_VERUM(possessiones_servare(s, &data, (s64)MMM));
+    possessiones_claudere(s);
+    CREDO_FALSUM(possessiones_transferre(vetus, nova, c->piscina,
+        (s64)MMM));
+    s = possessiones_aperire(nova, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_AEQUALIS_S32(lecta.peculium.nummi, IX);
+    possessiones_claudere(s);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "circuitus", _sectio_circuitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "recusatur", _sectio_recusatur, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "transfertur", _sectio_transfertur, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -3,6 +3,7 @@
 #include "possessiones.h"
 #include "chorda.h"
 #include "constitutio.h"
+#include "filum.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -281,5 +282,43 @@ possessiones_servare (
         s->ultimae = *p;
     }
     piscina_destruere(scheda);
+    redde factum;
+}
+
+
+/* ==================================================
+ * Transferre
+ * ================================================== */
+
+b32
+possessiones_transferre (
+    constans character* vetus,
+    constans character* nova,
+               Piscina* piscina,
+                   s64  tempus)
+{
+    PossessionesServatae* s;
+            Possessiones  data;
+            Possessiones  vacuae;
+     LudusServatusStatus  status;
+                     b32  factum;
+
+    si (filum_existit(nova) || !filum_existit(vetus))
+    {
+        redde FALSUM;
+    }
+    s = possessiones_aperire(vetus, piscina, &data, &status);
+    si (!s)
+    {
+        redde FALSUM;
+    }
+    possessiones_claudere(s);
+    s = possessiones_aperire(nova, piscina, &vacuae, &status);
+    si (!s)
+    {
+        redde FALSUM;
+    }
+    factum = possessiones_servare(s, &data, tempus);
+    possessiones_claudere(s);
     redde factum;
 }
