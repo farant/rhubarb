@@ -759,7 +759,7 @@ one in how many, and the option `-saltus` starts on one. Some of these are
 minecart rides, where the cart rolls by itself and you jump: the setting
 `harena.carrus.per` says one in how many, and `-carrus` starts on one. There the wheels throw sparks
 and rumble on the rails, and the piece `fodina` from the song book plays
-(`harena.musica` is its volume; `bin/auditio -carmen fodina` plays it alone).
+(`harena.musica` is its volume; `harena.carrus.illisus` picks one of three landing sounds; `bin/auditio -carmen fodina` plays it alone).
 On floor 4, and
 then every few floors (`harena.vorago.per`), you are a hole instead: you
 swallow the things on a table, then the whole room, then a hall with a

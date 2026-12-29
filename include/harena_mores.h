@@ -31,6 +31,7 @@ nomen structura {
     s32 vorago_per;          /* harena_vorago_solum_est */
     s32 bellum_per;          /* harena_bellum_solum_est */
     f32 musica;              /* 0: nulla; I ordinaria */
+    s32 carri_illisus;       /* I .. III, harena_sonum_illisus_eligere */
 } HarenaMores;
 
 HarenaMores

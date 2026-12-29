@@ -1987,8 +1987,9 @@ _particulas_locare (
     HarenaPictura* p,
     StatuaLocatae* index)
 {
-    i32 numerus = particulae_numerus(p->particulae);
-    i32 vapores = ZEPHYRUM;
+    i32 numerus    = particulae_numerus(p->particulae);
+    i32 vapores    = ZEPHYRUM;
+    b32 sine_solo  = p->a_latere && p->oculus_lateralis.sine_solo;
     i32 k;
 
     per (k = ZEPHYRUM; k < numerus; k++)
@@ -2017,7 +2018,7 @@ _particulas_locare (
         }
         forma  = &p->frusta[v.genus];
         m      = stereometria_multiplicare(stereometria_translatio(
-            _v(v.x, v.y < 0.03f ? 0.03f : v.y, v.z)),
+            _v(v.x, v.y < 0.03f && !sine_solo ? 0.03f : v.y, v.z)),
             stereometria_rotatio_x(v.angulus * PI / 180.0f));
         m      = stereometria_multiplicare(m, stereometria_ex_trs(
             _v(0.0f, 0.0f, 0.0f), stereometria_quaternio_identitas(),
