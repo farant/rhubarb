@@ -7,7 +7,7 @@
  *   umbrae=1024        latus tabulae umbrarum (0: nullae umbrae)
  *   umbrarum-ratio=0.5 distantia umbrarum minuitur
  *   textura=128        texturae maiores ad hoc latus minuuntur
- *   parva=0.01         res minores (radius per distantiam) absunt
+ *   parva=0.01         res minores (pars dimidiae altitudinis) absunt
  *   umbra-parva=0.02   umbrae earum absunt
  *   sine-acie          acies visus numquam
  *   sine-tabulis       relevum et asperitas numquam

@@ -2130,18 +2130,89 @@ _latera_visus_ponere (
     c->latera[IV][III] -= oculus->prope;
 }
 
-/* sphaera partis ex oculo minor videtur quam qualitas pingi iubet */
+/* pars dimidiae altitudinis picturae -> radius per distantiam: oculus
+ * artus (campus parvus) res longinquas magnas videt */
+interior f32
+_limen_parvarum (
+    constans StatuaOculus* oculus,
+                      f32  minima)
+{
+    redde minima * (f32)tan((f64)(oculus->campus * STEREOMETRIA_PI
+        / 360.0f));
+}
+
+/* statua TOTA minor videtur quam qualitas pingi iubet. De parte sola
+ * numquam iudicatur: paries frustis careret, persona membris. Quod
+ * cyclos habet (persona, bestia) semper pingitur, ne hostis lateat */
 interior b32
 _nimis_parva (
-    constans Collectio* c,
-    StereometriaVector  centrum,
-                   f32  radius)
+        constans Collectio* c,
+     constans StatuaLocata* locata,
+        StereometriaMatrix  basis)
 {
-    f32 x = centrum.x - c->oculus.x;
-    f32 y = centrum.y - c->oculus.y;
-    f32 z = centrum.z - c->oculus.z;
+        constans Statua* s = locata->statua;
+     StereometriaVector  medium;
+                    f32  ambitus = 0.0f;
+                    f32  x;
+                    f32  y;
+                    f32  z;
+                    b32  inventa = FALSUM;
+                    i32  nodus;
+                    i32  j;
 
-    redde radius * radius
+    si (c->minima <= 0.0f || !locata->sphaerae || s->cyclorum > ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    medium = stereometria_vector(0.0f, 0.0f, 0.0f);
+    per (nodus = ZEPHYRUM; nodus < s->nodorum; nodus++)
+    {
+        constans StatuaRete* rete;
+         StereometriaMatrix  m;
+                        f32  amplificatio;
+
+        si (s->nodi[nodus].rete < ZEPHYRUM)
+        {
+            perge;
+        }
+        rete          = &s->retia[s->nodi[nodus].rete];
+        m             = stereometria_multiplicare(basis,
+            locata->matrices[nodus]);
+        amplificatio  = statua_amplificatio(m);
+        per (j = ZEPHYRUM; j < rete->partium; j++)
+        {
+            constans StatuaSphaera* sphaera
+                = &locata->sphaerae[rete->pars_prima + j];
+                StereometriaVector  centrum;
+                               f32  extensio;
+
+            centrum = stereometria_punctum_transformare(m,
+                stereometria_vector(sphaera->x, sphaera->y,
+                    sphaera->z), NIHIL);
+            si (!inventa)
+            {
+                medium   = centrum;
+                inventa  = VERUM;
+            }
+            x         = centrum.x - medium.x;
+            y         = centrum.y - medium.y;
+            z         = centrum.z - medium.z;
+            extensio  = (f32)sqrt((f64)(x * x + y * y + z * z))
+                + sphaera->radius * amplificatio;
+            si (extensio > ambitus)
+            {
+                ambitus = extensio;
+            }
+        }
+    }
+    si (!inventa)
+    {
+        redde FALSUM;
+    }
+    x  = medium.x - c->oculus.x;
+    y  = medium.y - c->oculus.y;
+    z  = medium.z - c->oculus.z;
+    redde ambitus * ambitus
         < c->minima * c->minima * (x * x + y * y + z * z);
 }
 
@@ -2183,6 +2254,11 @@ _colligere (
             perge;
         }
         basis = stereometria_multiplicare(c->visus, locata->locatio);
+        si (_nimis_parva(c, locata, basis))
+        {
+            summa->parvae++;
+            perge;
+        }
         per (nodus = ZEPHYRUM; nodus < s->nodorum; nodus++)
         {
             b32 speculum;
@@ -2226,12 +2302,6 @@ _colligere (
                 }
                 si (pars->indicum == ZEPHYRUM)
                 {
-                    perge;
-                }
-                si (   c->minima > 0.0f && sphaera
-                    && _nimis_parva(c, centrum, radius))
-                {
-                    summa->parvae++;
                     perge;
                 }
                 materia = pars->materia >= ZEPHYRUM
@@ -2342,7 +2412,8 @@ _pictiones_parare (
     c.truncus      = sp->truncus;
     c.apparatus    = !lucida ? sp->plani
         : sp->qualitas.umbrator_simplex ? sp->simplices : sp->lucidi;
-    c.minima       = lucida ? sp->qualitas.res_minima : 0.0f;
+    c.minima       = lucida ? _limen_parvarum(oculus,
+        sp->qualitas.res_minima) : 0.0f;
     c.visus        = statua_oculi_matrix(oculus);
     c.cribrum      = statua_cribrum(oculus, latitudo, altitudo);
     c.illuminatum  = oculus->illuminatum;
@@ -2701,7 +2772,8 @@ _umbras_parare (
     c.ventus       = (f32)sqrt((f64)(lux->ventus[0] * lux->ventus[0]
         + lux->ventus[I] * lux->ventus[I]));
     c.margo        = pixelum * 8.0f;
-    c.minima       = sp->qualitas.umbra_minima;
+    c.minima       = _limen_parvarum(oculus,
+        sp->qualitas.umbra_minima);
     c.oculus       = stereometria_punctum_transformare(visus,
         stereometria_vector(inversa.e[XII], inversa.e[XIII],
             inversa.e[XIV]), NIHIL);

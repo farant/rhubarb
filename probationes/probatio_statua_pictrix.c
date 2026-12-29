@@ -4945,18 +4945,30 @@ _sectio_qualitas (
     imprimere("    simplex %u, plenus %u\n", MEDIUM(&s), medium);
     CREDO_VERUM(_prope(MEDIUM(&s), medium));
 
-    /* radius quadrati radix II, distantia IV: 0.354 */
+    /* radius quadrati radix II, distantia IV, campus LX: 0.612 */
     CREDO_GRADUS("res parva omittitur, maior limite manet");
     qualitas = statua_pictrix_qualitas_ordinaria();
-    qualitas.res_minima = 0.3f;
+    qualitas.res_minima = 0.55f;
     statua_pictrix_qualitatem_ponere(s.sp, &qualitas);
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &n));
     CREDO_AEQUALIS_I32(n.pictiones, I);
-    qualitas.res_minima = 0.4f;
+    qualitas.res_minima = 0.7f;
     statua_pictrix_qualitatem_ponere(s.sp, &qualitas);
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &n));
     CREDO_AEQUALIS_I32(n.pictiones, ZEPHYRUM);
     CREDO_AEQUALIS_I32(n.parvae, I);
+
+    CREDO_GRADUS("oculus artus rem auget: iterum pingitur");
+    o.campus = 30.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &n));
+    CREDO_AEQUALIS_I32(n.pictiones, I);
+    o.campus = 60.0f;
+
+    CREDO_GRADUS("quod cyclos habet numquam omittitur");
+    q->cyclorum = I;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &n));
+    CREDO_AEQUALIS_I32(n.pictiones, I);
+    q->cyclorum = ZEPHYRUM;
 
     CREDO_GRADUS("ordinaria iterum: pictura prior ad octetum");
     statua_pictrix_qualitatem_ponere(s.sp, NIHIL);

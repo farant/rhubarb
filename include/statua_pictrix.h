@@ -106,7 +106,7 @@ nomen structura {
     i32 umbrantes;      /* partes in tabulam umbrarum pictae */
     i32 trianguli;      /* partium visarum */
     i32 trianguli_umbrarum;
-    i32 parvae;         /* partes per qualitatem omissae (res_minima,
+    i32 parvae;         /* statuae per qualitatem omissae (res_minima,
                          * umbra_minima) */
 } StatuaPictrixNumeri;
 
@@ -123,9 +123,10 @@ nomen structura {
     i32 texturae_latus;     /* textura maior per dimidia minuitur;
                              * ZEPHYRUM: numquam. Statuas iam paratas
                              * non mutat */
-    f32 res_minima;         /* pars omittitur si radius eius per
-                             * distantiam ab oculo minor est;
-                             * 0: nulla */
+    f32 res_minima;         /* statua tota omittitur si radius eius
+                             * in pictura hac parte dimidiae
+                             * altitudinis minor est; 0: nulla. Quae
+                             * cyclos habent semper pinguntur */
     f32 umbra_minima;       /* item, umbra eius sola */
     b32 sine_acie;          /* acies visus numquam; meta eius abest */
     b32 sine_tabulis;       /* relevum et asperitas numquam */

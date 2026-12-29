@@ -544,6 +544,7 @@ declare -a SOURCE_FILES=(
     "lib/pictrix_ordo.c"
     "lib/pictrix_ordo_umbratores.c"
     "lib/pictrix_probatio_umbratores.c"
+    "lib/pictura_qualitas.c"
     "lib/pinacotheca_visus.c"
     "lib/piscina.c"
     "lib/planta_lectio.c"
