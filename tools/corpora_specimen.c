@@ -1260,7 +1260,7 @@ _clivum_currere (
 nomen structura {
              f32 locus[III];
              f32 dimidia[III];
-    CorporaGenus genus;
+    CorporaCorporisGenus genus;
 } ArticuliCapsa;
 
 /* A laeva: lucerna (globus), situla (intervallum), porta (cardo),

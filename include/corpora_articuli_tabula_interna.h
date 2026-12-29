@@ -33,9 +33,9 @@ nomen structura {
                                               [0] articulus */
        StereometriaVector ancorae[II];     /* ab origine corporis, axibus
                                               eius; mundi: in mundo */
-    StereometriaQuaternio bases[II];       /* in corpore; axis = z. Initio
-                                              in mundo pares: angulus et
-                                              via inde metiuntur */
+    StereometriaQuaternio bases[II];       /* in corpore; axis = z.
+                                              Initio in mundo pares:
+                                              angulus et via inde metiuntur */
                       f32 longitudo;
                       f32 vis_maxima;
                       f32 momentum_maximum;
