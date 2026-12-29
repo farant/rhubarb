@@ -3595,6 +3595,16 @@ _sectio_umbrae (
     CREDO_AEQUALIS_I32(numeri.umbrantes, II);
     CREDO_AEQUALIS_I32(_octetus(&s, XCII, XLVIII), ZEPHYRUM);
     CREDO_VERUM(_prope(_octetus(&s, XL, XLVIII), lucet));
+
+    /* oculus ex altera parte: tegmen et umbra eius ambo post latus
+     * sinistrum visus iacent, quamquam intra arcam umbrarum */
+    CREDO_GRADUS("umbra quam nullum pixelum videt non pingitur");
+    o.locus = stereometria_vector(2.3f, 2.0f, 0.0f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(numeri.pictiones, I);
+    CREDO_AEQUALIS_I32(numeri.umbrantes, I);
+    CREDO_VERUM(_prope(_octetus(&s, XL, XLVIII), lucet));
+    CREDO_VERUM(_prope(_octetus(&s, XCII, XLVIII), lucet));
     o.locus = stereometria_vector(0.0f, 6.0f, 0.0f);
 
     CREDO_GRADUS("limen alpha: pars excisa umbram non iacit");
