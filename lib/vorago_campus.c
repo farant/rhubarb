@@ -24,11 +24,11 @@ nomen structura {
 
 /* maxima prima: locus eis difficilior est */
 hic_manens constans Turma TURMAE[] = {
-    { VORAGO_SAXUM, V, 3.0f, 4.2f, 16.0f, 24.0f },
-    { VORAGO_SAXUM, XI, 1.6f, 2.5f, 10.0f, 24.5f },
-    { VORAGO_SAXUM, XVIII, 0.8f, 1.35f, 5.0f, 24.0f },
-    { VORAGO_TRUNCUS, XVI, 0.5f, 0.85f, 4.0f, 23.0f },
-    { VORAGO_SAXUM, XXVI, 0.4f, 0.7f, 1.8f, 17.0f }
+    { VORAGO_SAXUM, V, 3.0f, 4.2f, 12.5f, 19.0f },
+    { VORAGO_SAXUM, XI, 1.6f, 2.5f, 8.5f, 20.0f },
+    { VORAGO_SAXUM, XVIII, 0.8f, 1.35f, 4.5f, 20.0f },
+    { VORAGO_TRUNCUS, XVI, 0.5f, 0.85f, 3.5f, 19.5f },
+    { VORAGO_SAXUM, XXVI, 0.4f, 0.7f, 1.8f, 14.0f }
 };
 
 /* circulus in XII partes sine sin et cos */
@@ -326,11 +326,11 @@ _palos_ponere (
 
         t           = sors_f32(sors);
         r->forma    = VORAGO_FORMAE - I;
-        r->mensura  = 1.15f + 0.25f * t;
+        r->mensura  = 0.85f + 0.2f * t;
         t           = sors_f32(sors);
         t           = (t - 0.5f) * 0.2f;
-        r->x        = k < XII ? s * 1.3f - 2.0f : 12.0f + t;
-        r->z        = k < XII ? -7.0f + t : s * 1.3f + 3.0f;
+        r->x        = k < XII ? s * 1.25f - 2.0f : 10.5f + t;
+        r->z        = k < XII ? -6.0f + t : s * 1.25f + 3.0f;
         r->versio   = stereometria_quaternio_identitas();
     }
 }

@@ -29,7 +29,7 @@
 #define VORAGO_TRUNCI          XVI
 #define VORAGO_PALI            XXIV
 /* res omnes intra hunc radium circa originem */
-#define VORAGO_CAMPI_RADIUS    26.0f
+#define VORAGO_CAMPI_RADIUS    21.0f
 
 nomen enumeratio {
     VORAGO_SAXUM = ZEPHYRUM,   /* mensura: latitudo */

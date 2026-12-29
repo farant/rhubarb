@@ -17,8 +17,8 @@
 #define GRADUS_MAXIMI  36000u
 #define SEMEN          I
 /* status idem in omni machina */
-#define SIGILLUM_INITII  0xCD94BA43u
-#define SIGILLUM_FINIS   0xBC23072Fu
+#define SIGILLUM_INITII  0xEEAA0651u
+#define SIGILLUM_FINIS   0xD58B25ADu
 
 hic_manens VoragoCampus campus;
 hic_manens  VoragoLudus ludus;
@@ -136,7 +136,7 @@ _sectio_motus (vacuum)
     }
     CREDO_VERUM (ludus.x * ludus.x + ludus.z * ludus.z
         < (VORAGO_CAMPI_RADIUS + 1.0f) * (VORAGO_CAMPI_RADIUS + 1.0f));
-    CREDO_VERUM (ludus.x < -10.0f);
+    CREDO_VERUM (ludus.x < -8.0f);
     CREDO_F32_PROXIMUS (ludus.oculus_x, ludus.x, 1.5f);
     vorago_ludus_incipere(&ludus);
 }

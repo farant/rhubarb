@@ -21,6 +21,11 @@ nomen structura {
     f32 celeritas;            /* foraminis summa */
     f32 celeritas_radii;      /* insuper, per metrum radii */
     f32 acceleratio;
+    /* res */
+    f32 gravitas;             /* metra per secundam quadratam; plus
+                               * quam vera: res celeriter cadunt */
+    f32 volutatio;            /* resistentia volutationis, metra:
+                               * saxa pulsa mox stant */
     /* oculus */
     f32 oculi_inclinatio;     /* deorsum */
     f32 oculi_campus;         /* angulus verticalis */

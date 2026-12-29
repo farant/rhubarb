@@ -51,7 +51,8 @@ _rem_addere (
     }
     situs.positio     = stereometria_vector(r->x, 0.0f, r->z);
     situs.versio      = r->versio;
-    materia.densitas  = saxum ? DENSITAS_SAXI : DENSITAS_LIGNI;
+    materia.densitas   = saxum ? DENSITAS_SAXI : DENSITAS_LIGNI;
+    materia.volutatio  = l->mores.volutatio;
     forma             = corpora_forma_convexum(&convexum);
     l->corpora[k]     = corpora_addere(l->mundus, CORPORA_MOBILE,
         &situs);
@@ -85,6 +86,8 @@ vorago_ludus_creare (
     capacitas.convexa    = VORAGO_RES_MAXIMAE;
     capacitas.tactus     = M;
     leges.limes_cadendi  = VORAGO_IMUM;
+    leges.gravitas       = stereometria_vector(0.0f, -l->mores.gravitas,
+        0.0f);
     l->mundus = corpora_creare(piscina, &capacitas, &leges);
     si (!l->mundus || !_solum_ponere(l))
     {
