@@ -154,11 +154,11 @@ interior vacuum
 _sectio_liber (
     CredoContextus* c)
 {
-    HarenaArtes h;
-          Artes a;
-hic_manens Missilia m;
+             HarenaArtes h;
+                   Artes a;
+     hic_manens Missilia m;
 hic_manens PugnaElementa e;
-            i32 k;
+                     i32 k;
 
     (vacuum)c;
     CREDO_GRADUS("tituli et indicia omnibus sunt");
@@ -180,8 +180,8 @@ hic_manens PugnaElementa e;
     CREDO_AEQUALIS_I32(a.inventa, ZEPHYRUM);
 
     CREDO_GRADUS("una fracta: fractura; tres celeres: ruina");
-    e.eventuum = I;
-    e.eventus[ZEPHYRUM].genus = PUGNA_ELEMENTA_EVENTUS_FRANGITUR;
+    e.eventuum                 = I;
+    e.eventus[ZEPHYRUM].genus  = PUGNA_ELEMENTA_EVENTUS_FRANGITUR;
     harena_artes_gradi(&h, &a, &m, &e);
     CREDO_VERUM(artes_inventum(&a, ARTES_CONCURSUS_FRANGIT));
     CREDO_VERUM(h.novus_restat > ZEPHYRUM);
@@ -191,11 +191,11 @@ hic_manens PugnaElementa e;
     CREDO_VERUM(artes_inventum(&a, ARTES_CONCURSUS_RUINA));
 
     CREDO_GRADUS("glans turris cum elemento, in volantem");
-    e.eventuum = ZEPHYRUM;
-    m.tactorum = I;
-    m.tacti[ZEPHYRUM].ex_turri  = VERUM;
-    m.tacti[ZEPHYRUM].in_aere   = VERUM;
-    m.tacti[ZEPHYRUM].forma.campi[IACTUS_ONUS_IGNIS] = 1.0f;
+    e.eventuum                                        = ZEPHYRUM;
+    m.tactorum                                        = I;
+    m.tacti[ZEPHYRUM].ex_turri                        = VERUM;
+    m.tacti[ZEPHYRUM].in_aere                         = VERUM;
+    m.tacti[ZEPHYRUM].forma.campi[IACTUS_ONUS_IGNIS]  = 1.0f;
     harena_artes_gradi(&h, &a, &m, &e);
     CREDO_VERUM(artes_inventum(&a, ARTES_CONCURSUS_HORTUS));
     CREDO_VERUM(artes_inventum(&a, ARTES_CONCURSUS_IN_AERE));

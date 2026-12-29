@@ -156,8 +156,8 @@ artes_tabella_aperire (
              i32  lusor)
 {
     memset(t, ZEPHYRUM, magnitudo(*t));
-    t->lusor  = lusor % ARTES_LUSORES;
-    t->nodus  = III;
+    t->lusor = lusor % ARTES_LUSORES;
+    t->nodus = III;
 }
 
 interior b32
@@ -289,7 +289,7 @@ _medium (
                      i32  x,
                      i32  y,
                      i32  color,
-     constans character* textus)
+      constans character* textus)
 {
     _textum(p, x - (i32)strlen(textus) * LITTERA / II, y, color,
         textus);
@@ -362,8 +362,8 @@ _ramos (
 
     per (nodus = ZEPHYRUM; nodus < ARTES_NODI; nodus++)
     {
-        b32 habet  = artes_habet(artes, t->lusor, nodus);
-        i32 color  = habet ? VIRIDIS : LIGNUM;
+        b32 habet = artes_habet(artes, t->lusor, nodus);
+        i32 color = habet ? VIRIDIS : LIGNUM;
         i32 x;
         i32 y;
 

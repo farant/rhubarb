@@ -52,12 +52,12 @@ _missilia_legere (
 
     per (k = ZEPHYRUM; k < m->tactorum; k++)
     {
-        constans MissiliaTactus* t  = &m->tacti[k];
-                   constans f32* c  = t->forma.campi;
+        constans MissiliaTactus* t = &m->tacti[k];
+                   constans f32* c = t->forma.campi;
                             b32  frigus = c[IACTUS_ONUS_FRIGORIS]
                                 > 0.0f;
-                            b32  ignis = c[IACTUS_ONUS_IGNIS] > 0.0f;
-                            b32  fulmen = c[IACTUS_ONUS_FULMINIS]
+                            b32 ignis = c[IACTUS_ONUS_IGNIS] > 0.0f;
+                            b32 fulmen = c[IACTUS_ONUS_FULMINIS]
                                 > 0.0f;
 
         si (frigus && ignis && fulmen)

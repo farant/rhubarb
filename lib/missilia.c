@@ -68,12 +68,12 @@ _nuntiare (
     {
         redde;
     }
-    e         = &m->eventus[m->eventuum++];
-    e->genus  = genus;
-    e->x      = x;
-    e->y      = y;
-    e->z      = z;
-    e->vis    = vis;
+    e            = &m->eventus[m->eventuum++];
+    e->genus     = genus;
+    e->x         = x;
+    e->y         = y;
+    e->z         = z;
+    e->vis       = vis;
     e->lusor     = ZEPHYRUM;
     e->ex_turri  = FALSUM;
     memset(&e->forma, ZEPHYRUM, magnitudo(e->forma));
@@ -432,15 +432,15 @@ _turrim_gignere (
         redde;
     }
     memset(sedes, ZEPHYRUM, magnitudo(*sedes));
-    sedes->adest                       = VERUM;
-    sedes->lusor                       = v->lusor;
-    sedes->forma                       = _forma_turris(&v->forma);
-    sedes->x                           = v->x;
-    sedes->y                           = y;
-    sedes->z                           = v->z;
-    sedes->ante_z                      = 1.0f;
-    sedes->iecit                       = 10.0f;
-    k = m->eventuum;
+    sedes->adest   = VERUM;
+    sedes->lusor   = v->lusor;
+    sedes->forma   = _forma_turris(&v->forma);
+    sedes->x       = v->x;
+    sedes->y       = y;
+    sedes->z       = v->z;
+    sedes->ante_z  = 1.0f;
+    sedes->iecit   = 10.0f;
+    k              = m->eventuum;
     _nuntiare(m, MISSILIA_EVENTUS_GERMINAT, sedes->x, sedes->y,
         sedes->z, 0.0f);
     si (m->eventuum > k)
@@ -703,8 +703,8 @@ _missile_gradi (
         _redire(m, p, mores, v, dt);
         redde;
     }
-    solum  = _volare(p, v, dt, &murus_x, &murus_z);
-    tacta  = _tangere(p, v);
+    solum = _volare(p, v, dt, &murus_x, &murus_z);
+    tacta = _tangere(p, v);
     si (v->y < PROFUNDUM || v->tempus > TEMPUS_SUMMUM)
     {
         v->adest = FALSUM;

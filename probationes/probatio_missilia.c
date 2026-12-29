@@ -389,8 +389,8 @@ _sectio_artes (
   IactusForma f = _forma(IACTUS_VEXILLUM(IACTUS_TOLLE));
           i32 k;
           i32 gradus;
-          f32 summa  = 0.0f;
-          b32 capta  = FALSUM;
+          f32 summa = 0.0f;
+          b32 capta = FALSUM;
           i32 signaturae[II];
 
     (vacuum)c;
@@ -428,8 +428,8 @@ _sectio_artes (
     CREDO_GRADUS("reditus: ad manum venit et capitur");
     f = _forma(IACTUS_VEXILLUM(IACTUS_REDI));
     _incipere(&l);
-    l.p.athletae[ZEPHYRUM].x  = 0.0f;
-    l.p.athletae[ZEPHYRUM].z  = 0.0f;
+    l.p.athletae[ZEPHYRUM].x = 0.0f;
+    l.p.athletae[ZEPHYRUM].z = 0.0f;
     (vacuum)missilia_iacere(&l.s, &f, ZEPHYRUM, 0.0f, MISSILIA_MANUS,
         0.0f, 0.0f, 6.0f, 0.0f);
     per (gradus = ZEPHYRUM; gradus < CCC && _volantia(&l); gradus++)

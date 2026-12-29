@@ -212,8 +212,8 @@ interior vacuum
 _titulum_fingere (
     ArtesServata* s)
 {
-    s32 maxima  = -I;
-    s32 altera  = -I;
+    s32 maxima = -I;
+    s32 altera = -I;
     i32 ramus;
 
     s->primum   = ZEPHYRUM;
@@ -252,8 +252,8 @@ artes_servare (
       i32  lusor,
       i32  sedes)
 {
-    ArtesServata* s  = &a->servatae[sedes % ARTES_SERVATAE];
-             b32 nova = s->nodi == ZEPHYRUM;
+    ArtesServata* s     = &a->servatae[sedes % ARTES_SERVATAE];
+             b32  nova  = s->nodi == ZEPHYRUM;
 
     s->nodi = a->nodi[lusor];
     si (nova)
@@ -330,7 +330,7 @@ artes_invenire (
              Artes* a,
     ArtesConcursus  concursus)
 {
-    si ((i32)concursus >= ARTES_CONCURSUUM || artes_inventum(a,
+    si (   (i32)concursus >= ARTES_CONCURSUUM || artes_inventum(a,
         concursus))
     {
         redde FALSUM;
@@ -386,9 +386,9 @@ artes_scribere (
 /* numerus proximus intra @summam; @linea promovetur */
 interior b32
 _numerum_legere (
-    constans character** linea,
-                    i32  summa,
-                    i32* valor)
+     constans character** linea,
+                    i32   summa,
+                    i32*  valor)
 {
             character* finis;
     insignatus longus  lectus;
@@ -402,8 +402,8 @@ _numerum_legere (
     {
         redde FALSUM;
     }
-    *linea  = finis;
-    *valor  = (i32)lectus;
+    *linea = finis;
+    *valor = (i32)lectus;
     redde VERUM;
 }
 
