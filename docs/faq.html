@@ -625,7 +625,9 @@
 <li><a href="#vorago_fenestra">vorago_fenestra</a> <span class="nota">1</span></li>
 <li><a href="#vorago_ludus">vorago_ludus</a> <span class="nota">2</span></li>
 <li><a href="#vorago_mores">vorago_mores</a> <span class="nota">1</span></li>
+<li><a href="#vorago_oculus">vorago_oculus</a> <span class="nota">1</span></li>
 <li><a href="#vorago_pictura">vorago_pictura</a> <span class="nota">1</span></li>
+<li><a href="#vorago_sagitta">vorago_sagitta</a> <span class="nota">1</span></li>
 <li><a href="#widget">widget</a> <span class="nota">6</span></li>
 <li><a href="#windows_imago">windows_imago</a> <span class="nota">1</span></li>
 <li><a href="#xar">xar</a> <span class="nota">5</span></li>
@@ -8363,11 +8365,25 @@
 <div class="responsum">Take vorago_mores_ordinarii, change fauces.celeritas or fauces.incrementum, and give the struct to vorago_ludus_creare. The gravity and the camera are in the same struct.<br><span class="nota">symbolum <code>vorago_mores_ordinarii</code> <code>VoragoMores</code></span></div></li>
 </ol>
 
+<h2 id="vorago_oculus">vorago_oculus</h2>
+<p class="nota"><a href="../include/vorago_oculus.h"><code>include/vorago_oculus.h</code></a> · <a href="../lib/vorago_oculus.interrogationes.stml"><code>lib/vorago_oculus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_oculus-1"><span class="status">quomodo</span>how do I change the angle from which the meadow is seen?
+<div class="responsum">Change oculi_inclinatio (degrees downwards) or oculi_campus in VoragoMores. The picture and the arrow to the last things both take their camera from vorago_oculus.<br><span class="nota">symbolum <code>vorago_oculus</code> <code>VoragoMores</code></span></div></li>
+</ol>
+
 <h2 id="vorago_pictura">vorago_pictura</h2>
 <p class="nota"><a href="../include/vorago_pictura.h"><code>include/vorago_pictura.h</code></a> · <a href="../lib/vorago_pictura.interrogationes.stml"><code>lib/vorago_pictura.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
 <li id="vorago_pictura-1"><span class="status">cur</span>why is the grass cut at the edge of the hole?
 <div class="responsum">Ground and grass are marked perforabilis, and the renderer leaves out their pixels inside StatuaPictrixLux.puteus, in the shadow map too. The shaft is an ordinary model.<br><span class="nota">symbolum <code>vorago_pictura_creare</code></span></div></li>
+</ol>
+
+<h2 id="vorago_sagitta">vorago_sagitta</h2>
+<p class="nota"><a href="../include/vorago_sagitta.h"><code>include/vorago_sagitta.h</code></a> · <a href="../lib/vorago_sagitta.interrogationes.stml"><code>lib/vorago_sagitta.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_sagitta-1"><span class="status">quomodo</span>how does the player find the last things in the meadow?
+<div class="responsum">When no more than VoragoMores.sagittae_reliquae things are left and none of them is on the screen, an arrow at the edge points along the straight way from the hole to the nearest one. Set the number to 0 for no arrow.<br><span class="nota">symbolum <code>vorago_sagittam_quaerere</code> <code>VoragoMores</code></span></div></li>
 </ol>
 
 <h2 id="widget">widget</h2>

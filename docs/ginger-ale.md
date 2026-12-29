@@ -729,6 +729,8 @@ lost.
 | `vorago_dux` | A player that plays itself, to prove the level can be finished. | `vorago_dux_voluntas(&dux, &ludus)` |
 | `vorago_acta` | Records and replays the player's steering. | `vorago_acta_addere(&acta, &voluntas)` |
 | `vorago_pictura` | Draws the meadow, the hole and its shaft. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, NIHIL)` |
+| `vorago_oculus` | The camera that looks at the meadow. | `vorago_oculus(&mores, x, z, distantia)` |
+| `vorago_sagitta` | An arrow at the edge of the screen to the last things, when none is in view. | `vorago_sagittam_quaerere(&ludus, &oculus, latitudo, altitudo, &area, &sagitta)` |
 | `vorago_fenestra` | The window and which key does what. | `vorago_fenestra_aperire(&f, piscina, "Vorago", latitudo, altitudo, FALSUM, VERUM)` |
 | `tools/vorago` | The program: its options and loop. | `bin/vorago -dux` |
 

@@ -10,6 +10,7 @@ RADIX_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$RADIX_DIR"
 mkdir -p bin
 
+[ -x bin/aedilis ] || ./tools/aedilis_struere.sh >&2 || exit 1
 bin/aedilis tools/vorago.c >/dev/null || {
     echo "vorago: aedilis fracta"; exit 1; }
 # provenientia (fabrica T7): digestum ingressuum in binarium scribitur;

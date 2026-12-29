@@ -731,6 +731,8 @@ declare -a SOURCE_FILES=(
     "lib/vorago_dux.c"
     "lib/vorago_ludus.c"
     "lib/vorago_mores.c"
+    "lib/vorago_oculus.c"
+    "lib/vorago_sagitta.c"
     "lib/widget.c"
     "lib/windows_imago.c"
     "lib/windows_nuntii.c"
