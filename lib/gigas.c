@@ -97,10 +97,10 @@ _nuntiare (
 
 interior vacuum
 _de_corpore_nuntiare (
-                   Gigas* g,
+                     Gigas* g,
     constans PugnaCreatura* c,
-       GigasEventusGenus  genus,
-                     f32  vis)
+         GigasEventusGenus  genus,
+                       f32  vis)
 {
     _nuntiare(g, genus, c->x, c->y, c->z, vis);
 }
@@ -175,8 +175,8 @@ _intra (
                f32* x,
                f32* z)
 {
-    f32 lx  = p->latitudo * 0.5f - margo;
-    f32 lz  = p->profunditas * 0.5f - margo;
+    f32 lx = p->latitudo * 0.5f - margo;
+    f32 lz = p->profunditas * 0.5f - margo;
 
     si (p->terra)
     {
@@ -214,11 +214,11 @@ _convertere (
     {
         angulus = -angulus;
     }
-    x          = c->ante_x - c->ante_z * angulus;
-    z          = c->ante_z + c->ante_x * angulus;
+    x = c->ante_x - c->ante_z * angulus;
+    z = c->ante_z + c->ante_x * angulus;
     (vacuum)_normare(&x, &z, &l);
-    c->ante_x  = x;
-    c->ante_z  = z;
+    c->ante_x = x;
+    c->ante_z = z;
 }
 
 /* iacens non petitur, si alter stat */
@@ -274,9 +274,9 @@ _circulum_ferire (
 
     per (k = ZEPHYRUM; k < p->athletarum; k++)
     {
-        constans PugnaAthleta* a = &p->athletae[k];
-                          f32  l_x = a->x - x;
-                          f32  l_z = a->z - z;
+        constans PugnaAthleta* a    = &p->athletae[k];
+                          f32  l_x  = a->x - x;
+                          f32  l_z  = a->z - z;
 
         si (   a->y - a->solum < altitudo && _eodem_plano(a, y)
             && l_x * l_x + l_z * l_z < radius * radius)
@@ -406,7 +406,7 @@ _undas_curare (
             perge;
         }
         prius      = u->tempus > 0.0f;
-        u->tempus += dt;
+        u->tempus  += dt;
         si (u->tempus <= 0.0f)
         {
             perge;
@@ -456,8 +456,8 @@ _metam_saxi (
 {
     constans PugnaAthleta* a = &p->athletae[g->petitus];
 
-    g->meta_x  = a->x + a->vx * m->iactus_volatus * 0.4f;
-    g->meta_z  = a->z + a->vz * m->iactus_volatus * 0.4f;
+    g->meta_x = a->x + a->vx * m->iactus_volatus * 0.4f;
+    g->meta_z = a->z + a->vz * m->iactus_volatus * 0.4f;
     _intra(p, 0.5f, &g->meta_x, &g->meta_z);
 }
 
@@ -469,7 +469,7 @@ _oppugnare (
              GigasActus  actus)
 {
     constans PugnaCreatura* c = &p->creaturae[g->index];
-    constans PugnaAthleta*  a = &p->athletae[g->petitus];
+     constans PugnaAthleta* a = &p->athletae[g->petitus];
 
     g->continuae    = actus == g->prior ? g->continuae + I : I;
     g->prior        = actus;
@@ -618,9 +618,9 @@ _quatere_solum (
     constans PugnaCreatura* c = &p->creaturae[g->index];
                        f32  x = c->x + c->ante_x * m->altitudo
                            * GIGAS_PUGNI_ANTE;
-                       f32  z = c->z + c->ante_z * m->altitudo
+                       f32 z = c->z + c->ante_z * m->altitudo
                            * GIGAS_PUGNI_ANTE;
-                       i32  k;
+                       i32 k;
 
     _nuntiare(g, GIGAS_EVENTUS_QUATIT, x, c->y, z, 1.0f);
     _circulum_ferire(p, pugnae, m, x, c->y, z, m->quassus_radius,
@@ -652,7 +652,7 @@ _verrere (
                           f32  z = a->z - c->z;
                           f32  l;
 
-        si (g->laesit[k] || a->y - a->solum > VERRENDI_SUPRA
+        si (   g->laesit[k] || a->y - a->solum > VERRENDI_SUPRA
             || !_eodem_plano(a, c->y))
         {
             perge;
@@ -708,11 +708,13 @@ _corda_relinquere (
         {
             perge;
         }
-        latus      = (residua % II ? 1.6f : -1.6f) * m->moles;
-        d->adest   = VERUM;
-        d->x       = c->x + c->ante_x * 3.2f * m->moles - c->ante_z * latus;
-        d->z       = c->z + c->ante_z * 3.2f * m->moles + c->ante_x * latus;
-        d->tempus  = pugnae->doni_tempus;
+        latus     = (residua % II ? 1.6f : -1.6f) * m->moles;
+        d->adest  = VERUM;
+        d->x = c->x + c->ante_x * 3.2f * m->moles
+            - c->ante_z * latus;
+        d->z = c->z + c->ante_z * 3.2f * m->moles
+            + c->ante_x * latus;
+        d->tempus = pugnae->doni_tempus;
         _intra(p, 0.8f, &d->x, &d->z);
         d->y = _solum(p, d->x, d->z, c->y);
         residua--;
@@ -831,10 +833,10 @@ _ambulare (
                     f32  dt)
 {
     PugnaCreatura* c = &p->creaturae[g->index];
-    f32 x         = p->athletae[g->petitus].x - c->x;
-    f32 z         = p->athletae[g->petitus].z - c->z;
-    f32 distantia;
-    f32 passus;
+              f32  x = p->athletae[g->petitus].x - c->x;
+              f32  z = p->athletae[g->petitus].z - c->z;
+              f32  distantia;
+              f32  passus;
 
     _convertere(c, x, z, m->gyrus * dt);
     (vacuum)_normare(&x, &z, &distantia);
@@ -845,7 +847,7 @@ _ambulare (
     }
     distantia  -= 0.5f * c->scala;
     g->mora    -= dt;
-    si (distantia > ACCESSUS * m->moles
+    si (   distantia > ACCESSUS * m->moles
         && x * c->ante_x + z * c->ante_z > 0.5f)
     {
         passus = m->celeritas * dt;
@@ -916,7 +918,7 @@ _agere (
                     f32  dt)
 {
              PugnaCreatura* c = &p->creaturae[g->index];
-    constans PugnaAthleta*  a = &p->athletae[g->petitus];
+     constans PugnaAthleta* a = &p->athletae[g->petitus];
 
     g->tempus += dt;
     commutatio (g->actus)
@@ -1076,9 +1078,9 @@ _levare (
     constans PugnaMores* pugnae,
                     f32  dt)
 {
-    i32 iacens = _stat(p, ZEPHYRUM) ? I : ZEPHYRUM;
-    f32 x      = p->athletae[I].x - p->athletae[ZEPHYRUM].x;
-    f32 z      = p->athletae[I].z - p->athletae[ZEPHYRUM].z;
+    i32 iacens  = _stat(p, ZEPHYRUM) ? I : ZEPHYRUM;
+    f32 x       = p->athletae[I].x - p->athletae[ZEPHYRUM].x;
+    f32 z       = p->athletae[I].z - p->athletae[ZEPHYRUM].z;
 
     si (   p->athletarum < II || p->exitus != PUGNA_PUGNATUR
         || _stat(p, iacens) || !_stat(p, I - iacens)
@@ -1225,8 +1227,8 @@ gigas_socium_ponere (
     constans GigasMores* mores,
                     b32  adest)
 {
-    PugnaAthleta* a = &pugna->athletae[I];
-    f32 pars = (f32)g->vita / (f32)g->vita_summa;
+    PugnaAthleta* a     = &pugna->athletae[I];
+             f32  pars  = (f32)g->vita / (f32)g->vita_summa;
 
     si (adest == (pugna->athletarum > I))
     {
@@ -1236,8 +1238,8 @@ gigas_socium_ponere (
     si (adest)
     {
         memset(a, ZEPHYRUM, magnitudo(*a));
-        *a = pugna->athletae[ZEPHYRUM];
-        a->x += 1.0f;
+        *a    = pugna->athletae[ZEPHYRUM];
+        a->x  += 1.0f;
         _intra(pugna, 0.6f, &a->x, &a->z);
         pugna_athletam_erigere(pugna, pugnae, I, TUTUM_SURGENTIS);
     }
@@ -1317,7 +1319,7 @@ _miscere (
     f32  valor)
 {
     insignatus character octeti[magnitudo(f32)];
-                    i32  k;
+                     i32 k;
 
     memcpy(octeti, &valor, magnitudo(octeti));
     per (k = ZEPHYRUM; k < magnitudo(octeti); k++)
@@ -1366,17 +1368,17 @@ gigas_signatura (
 /* periculum proximum vitat; VERUM si vitandum est */
 interior b32
 _vitare (
-         constans Gigas* g,
-         constans Pugna* p,
-    constans GigasMores* m,
+          constans Gigas* g,
+          constans Pugna* p,
+     constans GigasMores* m,
    constans PugnaAthleta* a,
-         PugnaVoluntas* v)
+           PugnaVoluntas* v)
 {
     constans PugnaCreatura* c = &p->creaturae[g->index];
-    f32 x;
-    f32 z;
-    f32 l;
-    i32 k;
+                       f32  x;
+                       f32  z;
+                       f32  l;
+                       i32  k;
 
     per (k = ZEPHYRUM; k < GIGAS_UNDAE; k++)
     {
@@ -1401,7 +1403,7 @@ _vitare (
 
         x = a->x - s->ad_x;
         z = a->z - s->ad_z;
-        si (!s->adest || x * x + z * z > (s->radius + 0.4f)
+        si (   !s->adest || x * x + z * z > (s->radius + 0.4f)
             * (s->radius + 0.4f))
         {
             perge;
@@ -1410,8 +1412,8 @@ _vitare (
         {
             x = 1.0f;
         }
-        v->x     = x;
-        v->z     = z;
+        v->x = x;
+        v->z = z;
         v->fuga  = s->volatus - s->tempus < 0.35f
             && p->passus % II == ZEPHYRUM;
         redde VERUM;
@@ -1422,8 +1424,8 @@ _vitare (
     si (   (g->actus == GIGAS_VERRIT && l < m->verrendi_radius + 0.5f)
         || (g->actus == GIGAS_QUASSAT && l < m->altitudo))
     {
-        v->x     = x;
-        v->z     = z;
+        v->x = x;
+        v->z = z;
         v->fuga  = g->admonitio - g->tempus < 0.3f
             && p->passus % II == ZEPHYRUM;
         redde VERUM;
@@ -1438,7 +1440,7 @@ gigas_automaton (
     constans GigasMores* mores,
                     i32  athleta)
 {
-    constans PugnaAthleta*  a = &pugna->athletae[athleta];
+     constans PugnaAthleta* a = &pugna->athletae[athleta];
     constans PugnaCreatura* c = &pugna->creaturae[g->index];
              PugnaVoluntas  v;
                        f32  x = c->x - a->x;
