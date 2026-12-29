@@ -173,8 +173,8 @@ missilia_iacere (
                      f32  ad_z);
 
 /* directione (@ad_x, @ad_y, @ad_z), longitudine I, in spatio: ubi
- * oculus * dirigit. Sagitta recta it et sursum deorsumque petit; glans eadem
- * celeritate emissa cadit. FALSUM: nulla sedes libera */
+ * oculus dirigit. Sagitta recta it et sursum deorsumque petit; glans
+ * eadem celeritate emissa cadit. FALSUM: nulla sedes libera */
 b32
 missilia_dirigere (
                 Missilia* m,
