@@ -653,6 +653,7 @@ harena_carrus_oculus (
         * p->amplitudo_nunc;
     o->inclinatio  = INCLINATIO;
     o->campus      = mores.oculi_campus;
+    o->sine_solo   = VERUM;
 }
 
 interior vacuum

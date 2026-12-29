@@ -36,6 +36,7 @@ nomen structura {
     f32 musica;              /* 0: nulla; I ordinaria */
     s32 circus_per;          /* ex solis a latere quae carrus relinquit
                               * (harena_circus_solum_est) */
+    s32 carri_illisus;       /* I .. III, harena_sonum_illisus_eligere */
 } HarenaMores;
 
 HarenaMores

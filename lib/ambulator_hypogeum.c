@@ -369,6 +369,7 @@ _gradi (
     si (h->sonat)
     {
         harena_sonum_musicae_lucrum(&h->sonus, visus.musica);
+        harena_sonum_illisus_eligere(&h->sonus, visus.carri_illisus);
         harena_sonum_gradui(&h->sonus, &h->pugna);
         harena_descensus_sonare(d, &h->sonus);
     }

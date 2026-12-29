@@ -19,6 +19,8 @@
 #include "sonus_musicus.h"
 #include "sonus_perpetuus.h"
 
+#define HARENA_SONUS_ILLISUS_VARIAE  III
+
 #define HARENA_SONI  XXIV              /* index: genus eventus, plus
                                       * ictus tertius */
 
@@ -47,7 +49,6 @@ nomen enumeratio {
     HARENA_SONUS_STRIDOR,            /* valva aperitur */
     HARENA_SONUS_VALVA,              /* valva percussa */
     HARENA_SONUS_IUNCTURA,           /* rota iuncturam ferri transit */
-    HARENA_SONUS_ILLISUS,            /* carrus in ferrum cadit */
     HARENA_SONUS_ARCUS,              /* sagitta mittitur */
     HARENA_SONUS_FIGITUR,            /* hostis muro affixus */
     HARENA_SONI_RERUM
@@ -64,6 +65,10 @@ nomen structura {
       SonusPerpetuus  rotae;          /* in ferro volvuntur */
                  f32  rotarum_vis[PUGNA_ATHLETAE];
                  f32  rotarum_x[PUGNA_ATHLETAE];
+                 i32  volatus[PUGNA_ATHLETAE];     /* gradus in aere */
+         /* carrus in ferrum recidit: formae tres, una eligitur */
+         SonusBrevis  illisus[HARENA_SONUS_ILLISUS_VARIAE];
+                 i32  illisus_electus;
         SonusMusicus  musica;
 } HarenaSonus;
 
@@ -115,6 +120,13 @@ harena_sonum_rotarum (
             i32  lusor,
             f32  x,
             f32  vis);
+
+/* I .. III: quo sono carrus in ferrum recidat, ex moribus
+ * (HarenaMores.carri_illisus); alius in proximum finem coercetur */
+vacuum
+harena_sonum_illisus_eligere (
+    HarenaSonus* s,
+            s32  forma);
 
 /* quoque gradu: carmen loci (sonus_musicus_petere), NIHIL: nullum */
 vacuum

@@ -795,7 +795,7 @@ one in how many, and the option `-saltus` starts on one. Some of these are
 minecart rides, where the cart rolls by itself and you jump: the setting
 `harena.carrus.per` says one in how many, and `-carrus` starts on one. There the wheels throw sparks
 and rumble on the rails, and the piece `fodina` from the song book plays
-(`harena.musica` is its volume; `bin/auditio -carmen fodina` plays it alone). Every
+(`harena.musica` is its volume; `harena.carrus.illisus` picks one of three landing sounds; `bin/auditio -carmen fodina` plays it alone). Every
 second one that is left is a kart race of three laps against five of the other
 characters (`harena.circus.per`; floors 8, 20 and 32, `-circus`): A drives, X
 brakes, B or a trigger hops and drifts, and a long drift gives a boost. On floor 4, and

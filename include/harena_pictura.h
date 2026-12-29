@@ -85,6 +85,8 @@ nomen structura {
     f32 distantia;
     f32 inclinatio;      /* gradus sub horizonte */
     f32 campus;          /* angulus verticalis */
+    b32 sine_solo;       /* locus et infra y = 0 iacet: frusta illuc
+                          * cadunt, non in solo plano sistunt */
 } HarenaOculusLateralis;
 
 /* pro oculo obliquo, donec NIHIL ponitur. Copiatur: ante quadrum
