@@ -93,3 +93,11 @@
   ahead (`_gyrus_capitur`). Without it, steering during a small hop turned
   the rider half round and cost speed. Below that, steering bends the
   course at full strength.
+
+## 2026-12-29 - carving
+
+- A sharp turn on the ground (more than 60 % of the turning speed) fills
+  `sectio` in 0.6 s; coming out of it, or swinging to the other side, gives
+  a burst of up to 0.3 charge. So weaving pumps speed, as on a skateboard;
+  the decay and `mores.summa` keep it bounded.
+- The slabs on the outer side come from `sectio` in `unda_pictura`.

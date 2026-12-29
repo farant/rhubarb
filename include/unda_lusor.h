@@ -24,6 +24,9 @@
  * dimissum gyrum complet. Qui gyris integris terram tangit erumpit, qui
  * in medio gyro partem celeritatis additae perdit.
  *
+ * SECTIO: versura acris in solo terram secat (gleba foras exilit); qui ex
+ * ea exit, aut in alteram partem se vertit, impellitur.
+ *
  * SAXA angusta (latitudine infra IV unitates) unda tegit usque ad
  * mores.tegit: in agro saxorum aequa manet. Rupes et colles tota
  * altitudine manent.
@@ -122,6 +125,7 @@ nomen structura {
                 f32 labrum;        /* secundae: crepido adhuc iuvat */
                 f32 aeris_tempus;  /* secundae ex quo volat */
                 f32 gyrus;         /* gradus personae super facies */
+                f32 sectio;        /* -1 .. 1: quantum secuit; signum: latus */
                 f32 gyri_vis;      /* gradus per s; signum: latus */
                 f32 festinatio;    /* 0 .. 1: quantum ultra ordinariam,
                                     * lenita */

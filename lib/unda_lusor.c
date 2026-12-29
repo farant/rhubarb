@@ -64,6 +64,12 @@
 #define GYRI_VERSURA      0.4f      /* pars versurae dum vertitur */
 #define GYRI_REDITUS      10.0f
 
+/* sectio: versura acris in solo */
+#define SECTIO_ACRIS      0.6f      /* versio ex qua secat */
+#define SECTIO_TEMPUS     0.6f      /* secundae ad plenam */
+#define SECTIO_MINIMA     0.5f      /* minor nihil dat */
+#define SECTIO_PRAEMIUM   0.3f      /* onus sectionis plenae */
+
 #define EXITUS_CELERITAS  9.0f      /* sine saltu */
 
 UndaLusorMores
@@ -941,6 +947,34 @@ _onus_dimittere (
     u->onus_servatum = onus;
 }
 
+interior vacuum
+_sectionem_curare (
+    UndaLusor* u,
+          f32  dt)
+{
+    f32 latus  = u->versio > SECTIO_ACRIS ? 1.0f
+        : u->versio < -SECTIO_ACRIS ? -1.0f : 0.0f;
+    f32 quanta = u->sectio < 0.0f ? -u->sectio : u->sectio;
+
+    si (u->volat)
+    {
+        u->sectio = 0.0f;
+        redde;
+    }
+    si (latus != 0.0f && latus * u->sectio >= 0.0f)
+    {
+        quanta     += dt / SECTIO_TEMPUS;
+        u->sectio  = latus * (quanta < 1.0f ? quanta : 1.0f);
+        redde;
+    }
+    /* recta iterum aut in alteram partem */
+    si (quanta >= SECTIO_MINIMA)
+    {
+        _erumpere(u, SECTIO_PRAEMIUM * quanta);
+    }
+    u->sectio = 0.0f;
+}
+
 /* terra tacta: gyri numerantur; quod restat leniter redit */
 interior vacuum
 _gyros_finire (
@@ -1168,6 +1202,7 @@ unda_lusor_incipere (
     u->festinatio    = 0.0f;
     u->gyrus         = 0.0f;
     u->gyri_vis      = 0.0f;
+    u->sectio        = 0.0f;
     _onus_purgare(u);
     u->finienda  = FALSUM;
     u->salienda  = FALSUM;
@@ -1265,6 +1300,7 @@ unda_lusor_curare (
     si (u->vehitur)
     {
         _onus_curare(u, l, secundae);
+        _sectionem_curare(u, secundae);
     }
     _celeritatem_curare(u, secundae);
     ultra = (u->celeritas - u->mores.celeritas) / (u->mores.summa
