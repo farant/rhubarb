@@ -3359,9 +3359,10 @@ _sectio_transitus (
     CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, ZEPHYRUM) >= 0.0);
     CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, I) >= 0.0);
     CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, II) >= 0.0);
-    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, III) >= 0.0);
-    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, IV) >= 0.0);
-    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, V) >= 0.0);
+    /* sine aqua, nebula, acie: vacant, ergo tempus nullum */
+    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, III) < 0.0);
+    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, IV) < 0.0);
+    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, V) < 0.0);
     _scaenam_claudere(&s);
 }
 
