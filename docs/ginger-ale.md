@@ -321,6 +321,13 @@ game that uses `pugna` can have it.
 |---|---|---|
 | `pedisequi` | Small animals that follow a leader loosely: each wants to go somewhere, the caller moves it over its own ground. Works in the dungeon and in the open world. | `pedisequi_sentire(&c[k], &dux, laxitas, dt)`, `pedisequi_velle(c, numerus, k, &dux, locus, &mores, dt, &vx, &vz)`, then `pedisequi_renuntiare` |
 
+### `gigas_pictura`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `gigas_pictura` | Draws the golem, its boulders, ground warnings and waves anywhere; the caller adds dust. | `gigas_picturam_locare(gp, index, pars, mundi)` |
+| `gigas_sonus` | The golem's sounds through the caller's ambient sound, quieter with distance. | `gigas_sonum_gradui(&s, &ambiens, &gigas, x, z, 45.0f)` |
+
 ### `nidi`
 
 | Module | What it is for | Start with |
@@ -525,6 +532,7 @@ The walker itself.
 | `ambulator_silva` | The walker's own list of tree species: sizes, seasons, where each one grows. | `ambulator_regio(semen, plaga)` |
 | `ambulator_iussum` | The commands that a running walker accepts on its port. | `ambulator_iussum_legere(linea, &iussum)` |
 | `ambulator_officina` | The generator workshop in the walker: panel, projects, favourites. | `ambulator_officina_curare(&o)` |
+| `ambulator_gigas` | The rare mossy golem of the walker: which lonely rocky places have one, when it wakes and when it gives up. | `ambulator_gigas_quaerere(&g, &pugna, &locus)` |
 | `ambulator_pugna` | Slimes and combat in the walker: who moves the character when, slime homes, hearts, getting up again. | `ambulator_pugna_curare(&a, &lusor, &quadrum)` |
 | `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
 | `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
@@ -579,7 +587,7 @@ third floor. A second player can join there too.
 | `harena_scriptura` | Writes over the picture: hearts, map, key, golem health, hints, the fade on the stairs. Knows no window. | `harena_scriptura_hypogeum(&s, &h, &pugna, &gigantis)` |
 | `harena_descensus` | One visit to the dungeon: floors in order, falls, the way back out. Knows no window, so another game can run it. | `harena_descensus_gradi(&d, &pugna, &mores, voluntates, dimidium)` |
 | `harena_descensus_pictura` | Picture and sound for that visit: decides which place is drawn now. | `harena_descensus_picturam_locare(&dp, &d)` |
-| `harena_gigas_pictura` | Draws the boss, its mossy room, boulders, floor warnings and waves. | `harena_picturam_locum_ponere(pictura, harena_gigas_locare, gp)` |
+| `harena_gigas_pictura` | The boss's mossy room, dust, shaking and camera; the golem itself is drawn by gigas_pictura. | `harena_gigas_pictura_creare(piscina, &gigas_glb, &saxum_glb)` |
 | `harena_sedes` | Decides which gamepad belongs to which player. | `harena_sedes_accipere(&sedes, &notitia, VERUM)` |
 | `harena_merces` | Joins `merces` to the dungeon: buying, what is kept after a fall, the golem's reward, all numbers as settings. | `harena_merces_ante` before and `harena_merces_post` after `harena_hypogeum_gradi` |
 | `harena_merces_pictura` | Draws the camp, the merchant, wares, acorns and pets, all built from code. | `harena_merces_locare(mp, &merces, &h, index, mundi)` |

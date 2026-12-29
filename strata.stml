@@ -122,6 +122,9 @@
              moduli="peculium praeda asseclae"/>
     <familia titulus="pedisequi" moduli="pedisequi"
              descriptio="bestiolae ducem laxe sequuntur; terram vocans curat"/>
+    <familia titulus="gigas_pictura" moduli="gigas_pictura gigas_sonus"
+             utitur="pugna sonus_loci"
+             descriptio="gigas pictus et sonans, quolibet loco"/>
     <familia titulus="nidi" moduli="nidi"
              descriptio="ubi hostes mundi domi sint, ex semine"/>
     <familia titulus="plastica"
@@ -191,7 +194,7 @@
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_castella ambulator_constitutio ambulator_silva
                      ambulator_iussum ambulator_officina
-                     ambulator_pugna ambulator_pugna_pictura ambulator_pugna_sonus
+                     ambulator_gigas ambulator_pugna ambulator_pugna_pictura ambulator_pugna_sonus
                      genitor_index genitor_tabella"
              plagulae="tools/ambulator.c"/>
     <familia titulus="mundi_vestigia"

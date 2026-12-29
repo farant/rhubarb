@@ -19,7 +19,7 @@
 #define PARTICULAE         DXII
 #define MIXTIO             0.09f           /* secundae inter gestus */
 #define MIXTIO_ICTUS       0.03f
-#define FRUSTA             III
+#define FRUSTA             IV
 #define SURGENDI_INITIUM   2.0f            /* postquam iacuit */
 /* persona sine cyclis: gradus versionis corporis */
 #define VERSIO_ICTUS       55.0f
@@ -55,6 +55,7 @@ nomen enumeratio {
     FRUSTUM_LIMACIS = ZEPHYRUM,
     FRUSTUM_SCINTILLAE,
     FRUSTUM_STELLAE,
+    FRUSTUM_LAPIDIS,
     FRUSTUM_PULVERIS                       /* vapor, non forma */
 } FrustumGenus;
 
@@ -305,7 +306,8 @@ _frusta_struere (
     hic_manens constans f32 COLORES[FRUSTA][III] = {
         { 70.0f, 170.0f, 235.0f },
         { 255.0f, 214.0f, 110.0f },
-        { 255.0f, 255.0f, 255.0f }
+        { 255.0f, 255.0f, 255.0f },
+        { 118.0f, 124.0f, 112.0f }
     };
     i32 k;
 
@@ -316,7 +318,7 @@ _frusta_struere (
                        COLORES[k][ZEPHYRUM], COLORES[k][I],
                        COLORES[k][II], FALSUM);
 
-        si (k == FRUSTUM_LIMACIS)
+        si (k == FRUSTUM_LIMACIS || k == FRUSTUM_LAPIDIS)
         {
             statua_structor_gleba(s, color, _v(0.0f, 0.0f, 0.0f),
                 _v(0.5f, 0.5f, 0.5f), 0.1f, I);
@@ -331,7 +333,7 @@ _frusta_struere (
             redde FALSUM;
         }
         p->frusta[k].statua->materiae[color].emissiva
-            = k != FRUSTUM_LIMACIS;
+            = k != FRUSTUM_LIMACIS && k != FRUSTUM_LAPIDIS;
     }
     redde VERUM;
 }
@@ -540,6 +542,11 @@ _spargere (
             r.gravitas            = 16.0f;
             y                    += 0.2f;
             frange;
+        casus FRUSTUM_LAPIDIS:
+            r.directio[I]         = 1.0f;
+            r.dispersio           = 1.4f;
+            r.gravitas            = 16.0f;
+            frange;
         casus FRUSTUM_SCINTILLAE:
         casus FRUSTUM_STELLAE:
             r.directio[ZEPHYRUM]  = e->ante_x;
@@ -627,6 +634,72 @@ ambulator_pugna_picturam_gradui (
         _spargere(p, FRUSTUM_PULVERIS, &e, II, 0.6f, 0.3f, 0.3f);
     }
     particulae_gradi(p->particulae, PUGNA_DT, NIHIL, NIHIL, NIHIL);
+}
+
+
+/* quid eventus gigantis spargat: lapides, pulvis */
+hic_manens constans structura {
+    GigasEventusGenus genus;
+                  f32 supra;         /* lapides supra locum */
+                  i32 lapides;
+                  f32 lapidum_celeritas;
+                  f32 lapidum_mensura;
+                  i32 pulvis;
+                  f32 pulveris_celeritas;
+                  f32 pulveris_mensura;
+} GIGANTIS[] = {
+    { GIGAS_EVENTUS_SURGIT,    1.2f, XVIII, 5.0f, 0.25f, XVI, 4.0f,
+      0.7f },
+    { GIGAS_EVENTUS_RUGIT,     0.0f, ZEPHYRUM, 0.0f, 0.0f, XX, 9.0f,
+      0.6f },
+    { GIGAS_EVENTUS_PASSUS,    0.0f, ZEPHYRUM, 0.0f, 0.0f, VI, 3.0f,
+      0.45f },
+    { GIGAS_EVENTUS_FRANGITUR, 0.3f, XXII, 9.0f, 0.36f, XVI, 6.0f,
+      0.6f },
+    { GIGAS_EVENTUS_QUATIT,    0.2f, XVIII, 8.0f, 0.3f, XXII, 8.0f,
+      0.8f },
+    { GIGAS_EVENTUS_VERRIT,    0.0f, ZEPHYRUM, 0.0f, 0.0f, XIV, 8.0f,
+      0.55f },
+    { GIGAS_EVENTUS_TITUBAT,   2.0f, XVI, 7.0f, 0.3f, ZEPHYRUM, 0.0f,
+      0.0f },
+    { GIGAS_EVENTUS_GENUA,     0.0f, ZEPHYRUM, 0.0f, 0.0f, XVI, 6.0f,
+      0.7f },
+    { GIGAS_EVENTUS_CADIT,     0.8f, XXX, 9.0f, 0.36f, XXX, 9.0f,
+      1.0f }
+};
+
+vacuum
+ambulator_pugna_picturam_gigantis (
+    AmbulatorPugnaPictura* p,
+           constans Gigas* g)
+{
+    i32 k;
+    i32 j;
+
+    per (k = ZEPHYRUM; k < g->eventuum; k++)
+    {
+        PugnaEventus e;
+
+        memset(&e, ZEPHYRUM, magnitudo(e));
+        e.x = g->eventus[k].x;
+        e.z = g->eventus[k].z;
+        per (j = ZEPHYRUM; j < (i32)(magnitudo(GIGANTIS)
+            / magnitudo(GIGANTIS[ZEPHYRUM])); j++)
+        {
+            si (GIGANTIS[j].genus != g->eventus[k].genus)
+            {
+                perge;
+            }
+            e.y = g->eventus[k].y + GIGANTIS[j].supra;
+            _spargere(p, FRUSTUM_LAPIDIS, &e, GIGANTIS[j].lapides,
+                GIGANTIS[j].lapidum_celeritas,
+                GIGANTIS[j].lapidum_mensura, 0.9f);
+            e.y = g->eventus[k].y;
+            _spargere(p, FRUSTUM_PULVERIS, &e, GIGANTIS[j].pulvis,
+                GIGANTIS[j].pulveris_celeritas,
+                GIGANTIS[j].pulveris_mensura, 0.8f);
+        }
+    }
 }
 
 
@@ -839,7 +912,7 @@ _creaturas_locare (
                            f32  scala   = c->scala;
                            f32  t;
 
-        si (!c->adest)
+        si (!c->adest || c->aliena)
         {
             p->creaturae[k].id = ZEPHYRUM;
             perge;
@@ -1304,4 +1377,64 @@ ambulator_pugna_corda_pingere (
         _cor_pingere(md, locus, y, k < plena
             ? COR_PLENUM : COR_VACUUM);
     }
+}
+
+
+/* ==================================================
+ * Vita gigantis
+ * ================================================== */
+
+#define LINEAE_ALTITUDO  X
+#define GIGAS_VIVUS      0xFF3C46D2
+#define GIGAS_FESSUS     0xFF64DCFF
+#define GIGAS_NOTA       0xFFE0F0F0
+
+interior vacuum
+_partem_pingere (
+    Mandata* md,
+        s32  x,
+        s32  y,
+        s32  latitudo,
+        s32  altitudo,
+        i32  color)
+{
+    ColorMandati c;
+           Fines f;
+
+    si (latitudo <= ZEPHYRUM)
+    {
+        redde;
+    }
+    f.x         = x;
+    f.y         = y;
+    f.latitudo  = latitudo;
+    f.altitudo  = altitudo;
+    c.genus     = COLOR_MANDATI_RGBA;
+    c.valor     = color;
+    mandata_rectangulum(md, f, c, VERUM);
+}
+
+vacuum
+ambulator_pugna_gigantem_pingere (
+    Mandata* md,
+        s32  x,
+        s32  y,
+        s32  latitudo,
+        f32  pars,
+        f32  gradus_ii,
+        f32  gradus_iii,
+        b32  apertus)
+{
+    f32 l = (f32)latitudo;
+
+    pars = pars < 0.0f ? 0.0f : (pars > 1.0f ? 1.0f : pars);
+    _partem_pingere(md, x - II, y - II, latitudo + IV,
+        LINEAE_ALTITUDO + IV, COR_LIMBUS);
+    _partem_pingere(md, x, y, latitudo, LINEAE_ALTITUDO, COR_VACUUM);
+    _partem_pingere(md, x, y, (s32)(pars * l), LINEAE_ALTITUDO,
+        apertus ? GIGAS_FESSUS : GIGAS_VIVUS);
+    _partem_pingere(md, x + (s32)(gradus_ii * l), y, II,
+        LINEAE_ALTITUDO, GIGAS_NOTA);
+    _partem_pingere(md, x + (s32)(gradus_iii * l), y, II,
+        LINEAE_ALTITUDO, GIGAS_NOTA);
 }

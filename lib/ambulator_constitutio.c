@@ -57,6 +57,8 @@ ambulator_constitutionem_creare (
     a->lusor      = mundus_lusor_mores_ordinarii();
     a->tormentum  = tormentum_lusor_mores_ordinarii();
     a->pugna      = pugna_mores_ordinarii();
+    a->gigantis   = gigas_mores_ordinarii();
+    a->gigantes   = ambulator_gigantes_mores_ordinarii();
     a->acies      = acies_visus_mores_ordinarii();
     *vitia        = xar_creare(piscina, (i32)magnitudo(chorda));
     a->tabula     = constitutio_creare(piscina);
@@ -102,6 +104,19 @@ ambulator_constitutionem_creare (
     si (!pugna_constitutio_instituere(a->tabula, &a->pugna, &causa))
     {
         constitutio_vitium_addere(*vitia, piscina, "pugna",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!gigas_mores_instituere(a->tabula, &a->gigantis, &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "gigas",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!ambulator_gigantes_constitutio_instituere(a->tabula,
+            &a->gigantes, &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "gigantes",
             causa.textus);
         redde FALSUM;
     }
