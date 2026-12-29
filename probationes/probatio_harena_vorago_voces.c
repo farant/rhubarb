@@ -6,6 +6,7 @@
 #include "delineare_mandata.h"
 #include "harena_scriptura.h"
 #include "harena_vorago.h"
+#include "harena_vorago_sermones.h"
 #include "harena_vorago_voces.h"
 #include "piscina.h"
 #include "pugna.h"
@@ -13,7 +14,6 @@
 #include <string.h>
 
 #define GRADUS_MAXIMI  9000u
-#define LINEA_MAXIMA   XVI      /* litterae: bulla in schirmo capitur */
 
 nomen structura {
      HarenaVorago vorago;
@@ -80,7 +80,7 @@ _sectio_solum_totum (
             per (t = vox->textus; *t; t++)
             {
                 longitudo = *t == '|' ? ZEPHYRUM : longitudo + I;
-                CREDO_VERUM(longitudo <= LINEA_MAXIMA);
+                CREDO_VERUM(longitudo <= HARENA_SERMONIS_LITTERAE);
             }
         }
     }
@@ -98,6 +98,109 @@ _sectio_solum_totum (
     harena_vorago_dimittere(&r->vorago);
 }
 
+/* tabula ipsa: bullae capiunt, causae verae, nulla bis scripta */
+interior vacuum
+_sectio_tabula (
+    CredoContextus* c)
+{
+                i32  numerus;
+     constans Sermo* tabula = harena_vorago_sermones(&numerus);
+                i32  k;
+
+    CREDO_VERUM(numerus > CD && numerus <= SERMONES_MAXIMI);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        i32 pars;
+        i32 j;
+
+        CREDO_VERUM(tabula[k].quis && tabula[k].causa
+            < HARENA_VOX_CAUSAE);
+        CREDO_VERUM(tabula[k].res == SERMONES_RES_NULLA
+            || tabula[k].res < HARENA_RES_GENERA);
+        CREDO_NON_NIHIL(tabula[k].partes[ZEPHYRUM]);
+        CREDO_AEQUALIS_I32(tabula[k].partes[I] != NIHIL,
+            tabula[k].respondet != ZEPHYRUM);
+        per (pars = ZEPHYRUM; pars < SERMONES_PARTES
+            && tabula[k].partes[pars]; pars++)
+        {
+            constans character* t;
+                           i32  longitudo = ZEPHYRUM;
+                           i32  linearum  = I;
+
+            per (t = tabula[k].partes[pars]; *t; t++)
+            {
+                linearum   += *t == '|' ? I : ZEPHYRUM;
+                longitudo   = *t == '|' ? ZEPHYRUM : longitudo + I;
+                CREDO_VERUM(longitudo <= HARENA_SERMONIS_LITTERAE);
+            }
+            CREDO_VERUM(linearum <= III);
+        }
+        per (j = ZEPHYRUM; j < k; j++)
+        {
+            CREDO_VERUM(tabula[j].quis != tabula[k].quis
+                || tabula[j].respondet || tabula[k].respondet
+                || strcmp(tabula[j].partes[ZEPHYRUM],
+                tabula[k].partes[ZEPHYRUM]) != ZEPHYRUM);
+        }
+    }
+}
+
+/* duo sola deinceps: nihil iterum auditur, colloquia finiuntur */
+interior vacuum
+_sectio_recentes (
+    CredoContextus* c)
+{
+                 Res* r = _parare(c, V);
+                 i32  numerus;
+      constans Sermo* tabula = harena_vorago_sermones(&numerus);
+                 b32* audita = (b32*)piscina_allocare(c->piscina,
+                     numerus * magnitudo(b32));
+                 i32  responsa = ZEPHYRUM;
+                 i32  s;
+
+    memset(audita, ZEPHYRUM, numerus * magnitudo(b32));
+    per (s = ZEPHYRUM; s < II; s++)
+    {
+        i32 n;
+
+        CREDO_VERUM(harena_vorago_incipere(&r->vorago, &r->pugna,
+            &r->mores, V, s ? X : IV));
+        per (n = ZEPHYRUM; n < GRADUS_MAXIMI
+            && !harena_vorago_peractum(&r->vorago); n++)
+        {
+            i32 k;
+
+            r->v[ZEPHYRUM] = harena_vorago_automaton(&r->vorago,
+                &r->pugna, ZEPHYRUM);
+            harena_vorago_gradi(&r->vorago, &r->pugna, &r->mores,
+                NIHIL, r->v);
+            per (k = ZEPHYRUM; k < HARENA_VOCES; k++)
+            {
+                constans HarenaVox* vox = &r->vorago.voces.singulae[k];
+                               i32  j;
+
+                per (j = ZEPHYRUM; vox->adest && !vox->gradus
+                    && j < numerus; j++)
+                {
+                    si (vox->textus == tabula[j].partes[I])
+                    {
+                        responsa++;
+                        frange;
+                    }
+                    si (vox->textus == tabula[j].partes[ZEPHYRUM])
+                    {
+                        CREDO_FALSUM(audita[j]);
+                        audita[j] = VERUM;
+                        frange;
+                    }
+                }
+            }
+        }
+    }
+    CREDO_VERUM(responsa > ZEPHYRUM);
+    harena_vorago_dimittere(&r->vorago);
+}
+
 /* foramen iuxta creaturam quiescens: haec miratur, non fugit */
 interior vacuum
 _sectio_curiosa (
@@ -105,6 +208,7 @@ _sectio_curiosa (
 {
                   Res* r = _parare(c, III);
     HarenaVoragoVoces  voces;
+      SermonesMemoria  memoria;
       HarenaVocesVisa  visa;
         PugnaCreatura* creatura;
                   i32  sedes;
@@ -117,6 +221,7 @@ _sectio_curiosa (
         CREDO_VERUM(sedes + I < r->vorago.camera.numerus);
     }
     creatura = &r->pugna.creaturae[r->vorago.camera.creaturae[sedes]];
+    memset(&memoria, ZEPHYRUM, magnitudo(memoria));
     memset(&visa, ZEPHYRUM, magnitudo(visa));
     visa.scaena   = &r->vorago.camera;
     visa.pugna    = &r->pugna;
@@ -124,7 +229,7 @@ _sectio_curiosa (
     visa.radius   = 0.5f;
     visa.x        = creatura->x + 3.0f;
     visa.z        = creatura->z;
-    harena_voces_incipere(&voces, I);
+    harena_voces_incipere(&voces, &memoria, I);
     per (k = ZEPHYRUM; k < M; k++)
     {
         i32 j;
@@ -139,7 +244,7 @@ _sectio_curiosa (
     }
     CREDO_VERUM(mirata);
     /* foramen semper movens numquam mirantur */
-    harena_voces_incipere(&voces, I);
+    harena_voces_incipere(&voces, &memoria, I);
     per (k = ZEPHYRUM; k < M; k++)
     {
         i32 j;
@@ -208,6 +313,8 @@ _sectio_bulla (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "solum_totum", _sectio_solum_totum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "tabula", _sectio_tabula, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "recentes", _sectio_recentes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "curiosa", _sectio_curiosa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "bulla", _sectio_bulla, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
