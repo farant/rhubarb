@@ -354,7 +354,7 @@ _saxa_curare (
         _nuntiare(g, GIGAS_EVENTUS_FRANGITUR, s->ad_x, s->ad_y, s->ad_z,
             s->radius);
         _circulum_ferire(p, pugnae, m, s->ad_x, s->ad_y, s->ad_z,
-            s->radius, SAXI_SUPRA);
+            s->radius, SAXI_SUPRA * m->moles);
     }
 }
 
@@ -501,22 +501,23 @@ _oppugnare (
 /* quid proxime: ex distantia et sorte; eadem ter continuo numquam */
 interior GigasActus
 _eligere (
-    constans Gigas* g,
-             Pugna* p,
-               f32  distantia)
+         constans Gigas* g,
+                  Pugna* p,
+    constans GigasMores* m,
+                    f32  distantia)
 {
     f32 pondera[III];                 /* iacit, quassat, verrit */
     f32 summa = 0.0f;
     f32 sors;
     i32 k;
 
-    si (distantia < PROPE)
+    si (distantia < PROPE * m->moles)
     {
         pondera[ZEPHYRUM]  = 0.25f;
         pondera[I]         = 0.35f;
         pondera[II]        = 0.4f;
     }
-    alioquin si (distantia < LONGE)
+    alioquin si (distantia < LONGE * m->moles)
     {
         pondera[ZEPHYRUM]  = 0.55f;
         pondera[I]         = 0.45f;
@@ -583,7 +584,8 @@ _saxa_demittere (
     {
         GigasSaxum* s = _saxum_novum(g);
                i32  j = (i32)k % p->athletarum;
-               f32  varietas = k < (s32)p->athletarum ? 1.0f : 9.0f;
+               f32  varietas = k < (s32)p->athletarum ? 1.0f
+                   : 9.0f * m->moles;
 
         si (!s)
         {
@@ -602,7 +604,7 @@ _saxa_demittere (
         s->ab_z     = s->ad_z;
         s->tempus   = -0.5f - (f32)k * 0.22f;
         s->volatus  = CADENTIS_TEMPUS;
-        s->radius   = CADENTIS_RADIUS;
+        s->radius   = CADENTIS_RADIUS * m->moles;
     }
 }
 
@@ -706,10 +708,10 @@ _corda_relinquere (
         {
             perge;
         }
-        latus      = residua % II ? 1.6f : -1.6f;
+        latus      = (residua % II ? 1.6f : -1.6f) * m->moles;
         d->adest   = VERUM;
-        d->x       = c->x + c->ante_x * 3.2f - c->ante_z * latus;
-        d->z       = c->z + c->ante_z * 3.2f + c->ante_x * latus;
+        d->x       = c->x + c->ante_x * 3.2f * m->moles - c->ante_z * latus;
+        d->z       = c->z + c->ante_z * 3.2f * m->moles + c->ante_x * latus;
         d->tempus  = pugnae->doni_tempus;
         _intra(p, 0.8f, &d->x, &d->z);
         d->y = _solum(p, d->x, d->z, c->y);
@@ -843,7 +845,8 @@ _ambulare (
     }
     distantia  -= 0.5f * c->scala;
     g->mora    -= dt;
-    si (distantia > ACCESSUS && x * c->ante_x + z * c->ante_z > 0.5f)
+    si (distantia > ACCESSUS * m->moles
+        && x * c->ante_x + z * c->ante_z > 0.5f)
     {
         passus = m->celeritas * dt;
         (vacuum)pugna_corpus_movere(p, &c->x, &c->y, &c->z,
@@ -862,7 +865,7 @@ _ambulare (
     si (   g->mora <= 0.0f && p->exitus == PUGNA_PUGNATUR
         && x * c->ante_x + z * c->ante_z > 0.8f)
     {
-        _oppugnare(g, p, m, _eligere(g, p, distantia));
+        _oppugnare(g, p, m, _eligere(g, p, m, distantia));
     }
 }
 

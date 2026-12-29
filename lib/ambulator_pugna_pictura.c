@@ -668,11 +668,22 @@ hic_manens constans structura {
       1.0f }
 };
 
+interior i32
+_multiplicare (
+    i32 numerus,
+    f32 moles)
+{
+    redde (i32)((f32)numerus * moles + 0.5f);
+}
+
 vacuum
 ambulator_pugna_picturam_gigantis (
     AmbulatorPugnaPictura* p,
-           constans Gigas* g)
+           constans Gigas* g,
+                      f32  moles)
 {
+    /* maioris frusta longius et maiora volant */
+    f32 impetus = (f32)sqrt((f64)moles);
     i32 k;
     i32 j;
 
@@ -690,14 +701,17 @@ ambulator_pugna_picturam_gigantis (
             {
                 perge;
             }
-            e.y = g->eventus[k].y + GIGANTIS[j].supra;
-            _spargere(p, FRUSTUM_LAPIDIS, &e, GIGANTIS[j].lapides,
-                GIGANTIS[j].lapidum_celeritas,
-                GIGANTIS[j].lapidum_mensura, 0.9f);
+            e.y = g->eventus[k].y + GIGANTIS[j].supra * moles;
+            _spargere(p, FRUSTUM_LAPIDIS, &e, _multiplicare(
+                GIGANTIS[j].lapides, moles),
+                GIGANTIS[j].lapidum_celeritas * impetus,
+                GIGANTIS[j].lapidum_mensura * impetus, 0.9f * impetus);
             e.y = g->eventus[k].y;
-            _spargere(p, FRUSTUM_PULVERIS, &e, GIGANTIS[j].pulvis,
-                GIGANTIS[j].pulveris_celeritas,
-                GIGANTIS[j].pulveris_mensura, 0.8f);
+            _spargere(p, FRUSTUM_PULVERIS, &e, _multiplicare(
+                GIGANTIS[j].pulvis, moles),
+                GIGANTIS[j].pulveris_celeritas * impetus,
+                GIGANTIS[j].pulveris_mensura * impetus,
+                0.8f * impetus);
         }
     }
 }

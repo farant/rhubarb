@@ -185,7 +185,8 @@ _sectio_somnus (
     CREDO_FALSUM(ambulator_pugna_pugnatur(&l.a));
 
     CREDO_GRADUS("procul dormit, prope surgit");
-    _personam_ponere(&l, AMBULATOR_GIGANTIS_VISUS + 2.0f);
+    CREDO_VERUM(g->visus > AMBULATOR_GIGANTIS_VISUS);
+    _personam_ponere(&l, g->visus + 2.0f);
     _quadra(&l, CXX);
     CREDO_VERUM(g->actus == GIGAS_DORMIT);
     _personam_ponere(&l, 8.0f);
@@ -196,7 +197,7 @@ _sectio_somnus (
     CREDO_GRADUS("persona fugiente desistit et vitam recuperat");
     _quadra(&l, CC);
     CREDO_VERUM(gigas_quatere(g, &l.a.pugna, X, 0.0f));
-    _personam_ponere(&l, AMBULATOR_GIGANTIS_FINIS + 6.0f);
+    _personam_ponere(&l, g->visus_finis + 3.0f);
     per (k = ZEPHYRUM; k < 900 && g->actus != GIGAS_DORMIT; k++)
     {
         _quadra(&l, I);
@@ -285,6 +286,63 @@ _sectio_finis (
     }
 }
 
+/* oculus leniter recedit et redit; ictus eum quatiunt */
+interior vacuum
+_sectio_oculus (
+    CredoContextus* contextus)
+{
+             Ludus  l;
+             Gigas* g = &l.a.gigas.gigas;
+    AmbulatorGigas* a = &l.a.gigas;
+               f32  prior;
+               f32  tremor   = 0.0f;
+               b32  lenis    = VERUM;
+               b32  crescit  = VERUM;
+               i32  k;
+
+    CREDO_GRADUS("moles: corpus bis tantum, longius videt");
+    _incipere(&l, contextus->piscina);
+    _quadra(&l, II);
+    CREDO_VERUM(g->adest);
+    CREDO_F32_PROXIMUS(a->mores.altitudo, 2.0f * l.gigantis.altitudo,
+        0.001f);
+    CREDO_F32_PROXIMUS(l.a.pugna.creaturae[g->index].scala,
+        0.58f * a->mores.altitudo, 0.001f);
+    CREDO_VERUM(g->visus_finis > AMBULATOR_GIGANTIS_FINIS);
+    CREDO_F32_PROXIMUS(ambulator_gigantis_recessus(a), 0.0f, 0.0001f);
+
+    CREDO_GRADUS("vigilante recedit sine saltu");
+    _personam_ponere(&l, 9.0f);
+    per (k = ZEPHYRUM; k < CCC; k++)
+    {
+        prior = ambulator_gigantis_recessus(a);
+        _quadra(&l, I);
+        crescit  = crescit && ambulator_gigantis_recessus(a) >= prior;
+        lenis    = lenis
+            && ambulator_gigantis_recessus(a) - prior < 0.02f;
+    }
+    CREDO_VERUM(crescit);
+    CREDO_VERUM(lenis);
+    CREDO_F32_PROXIMUS(ambulator_gigantis_recessus(a), 1.0f, 0.0001f);
+
+    CREDO_GRADUS("ictus quatiunt, deinde quies");
+    per (k = ZEPHYRUM; k < 900; k++)
+    {
+        _quadra(&l, I);
+        l.a.pugna.athletae[ZEPHYRUM].vita = V;
+        tremor = a->tremor > tremor ? a->tremor : tremor;
+    }
+    CREDO_VERUM(tremor > 0.05f);
+    CREDO_VERUM(tremor < 0.5f);
+
+    CREDO_GRADUS("persona procul: redit");
+    _personam_ponere(&l, g->visus_finis + 3.0f);
+    _quadra(&l, 900);
+    CREDO_VERUM(g->actus == GIGAS_DORMIT);
+    CREDO_F32_PROXIMUS(ambulator_gigantis_recessus(a), 0.0f, 0.0001f);
+    CREDO_VERUM(a->tremor < 0.002f);
+}
+
 /* sine plagulis GLB: formae simplices */
 interior vacuum
 _sectio_pictura (
@@ -343,6 +401,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "locum", _sectio_locus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "somnum", _sectio_somnus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "finem", _sectio_finis, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "oculum", _sectio_oculus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "picturam", _sectio_pictura, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

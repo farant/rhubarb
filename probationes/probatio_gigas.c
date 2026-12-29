@@ -449,6 +449,42 @@ _sectio_cursus (
     CREDO_AEQUALIS_I32 (signaturae[ZEPHYRUM], signaturae[I]);
 }
 
+/* maior: spatia et morae crescunt, vita et unda non */
+interior vacuum
+_sectio_moles (
+    CredoContextus* contextus)
+{
+     Certamen c;
+    GigasMores minor = gigas_mores_ordinarii();
+    GigasMores maior;
+
+    (vacuum)contextus;
+    CREDO_GRADUS("moles una nihil mutat");
+    gigas_mores_augere(&minor, 1.0f, &maior);
+    CREDO_AEQUALIS_S32((s32)memcmp(&minor, &maior, magnitudo(minor)),
+        ZEPHYRUM);
+
+    CREDO_GRADUS("bis maior");
+    gigas_mores_augere(&minor, 2.0f, &maior);
+    CREDO_F32_PROXIMUS(maior.altitudo, 2.0f * minor.altitudo, 0.001f);
+    CREDO_F32_PROXIMUS(maior.verrendi_radius,
+        2.0f * minor.verrendi_radius, 0.001f);
+    CREDO_VERUM(maior.verrendi_admonitio > minor.verrendi_admonitio);
+    CREDO_AEQUALIS_S32(maior.vita, minor.vita);
+    CREDO_F32_PROXIMUS(maior.undae_altitudo, minor.undae_altitudo,
+        0.0001f);
+
+    CREDO_GRADUS("verrens longius attingit, nec ultra circulum suum");
+    _parare(&c, GIGAS_VERRIT, 0.3f, minor.verrendi_radius + 1.0f);
+    c.gm = maior;
+    (vacuum)_gradus(&c, FALSUM, XL, GIGAS_EVENTUS_VERRIT);
+    CREDO_VERUM(c.p.athletae[ZEPHYRUM].vita < c.m.vita);
+    _parare(&c, GIGAS_VERRIT, 0.3f, maior.verrendi_radius + 0.5f);
+    c.gm = maior;
+    (vacuum)_gradus(&c, FALSUM, XL, GIGAS_EVENTUS_VERRIT);
+    CREDO_AEQUALIS_S32(c.p.athletae[ZEPHYRUM].vita, c.m.vita);
+}
+
 interior vacuum
 _sectio_constitutio (
     CredoContextus* c)
@@ -482,6 +518,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "duos", _sectio_duo, NIHIL, NIHIL, NIHIL, NIHIL },
     { "terram", _sectio_terra, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cursum", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "molem", _sectio_moles, NIHIL, NIHIL, NIHIL, NIHIL },
     { "constitutio", _sectio_constitutio, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
