@@ -269,6 +269,15 @@ _creaturae_radius (
     redde 0.5f * c->scala;
 }
 
+/* quantum corpus alienum ultra unitatem eminet: distantiae ad ingentem
+ * a latere eius numerantur; ceteris 0 */
+interior f32
+_eminentia (
+    constans PugnaCreatura* c)
+{
+    redde c->aliena ? _maximum(0.5f * c->scala - 0.5f, 0.0f) : 0.0f;
+}
+
 /* ferri potest? */
 interior b32
 _viva (
@@ -392,6 +401,17 @@ _creaturam_ferire (
 {
     PugnaCreatura* c = &p->creaturae[index];
 
+    si (c->aliena)
+    {
+        c->accepti++;
+        c->acceptum  += damnum;
+        c->candor    = CANDOR;
+        _nuntiare(p, PUGNA_EVENTUS_PERCUTIT, index,
+            c->x - ad_x * _creaturae_radius(c), c->y + 0.9f,
+            c->z - ad_z * _creaturae_radius(c), ad_x, ad_z,
+            (f32)damnum);
+        redde;
+    }
     c->vita    -= damnum;
     /* mitis percussa statim irascitur; fugiens non */
     si (   c->genus == PUGNA_SPORA && c->motus != PUGNA_TIMET
@@ -463,6 +483,22 @@ _feriri_potest (
 {
     redde a->actus != PUGNA_IACET && a->tutum <= 0.0f
         && !(a->actus == PUGNA_FUGIT && m->fuga_tuta);
+}
+
+b32
+pugna_corpus_movere (
+    constans Pugna* pugna,
+               f32* x,
+               f32* y,
+               f32* z,
+               f32  radius,
+               f32  altitudo,
+               f32  motus_x,
+               f32  motus_y,
+               f32  motus_z)
+{
+    redde _movere(pugna, FALSUM, x, y, z, radius, altitudo, motus_x,
+        motus_y, motus_z);
 }
 
 b32
@@ -539,6 +575,7 @@ _proxima (
         {
             redde k;
         }
+        l -= _eminentia(c);
         si (l < minima && x * ad_x + z * ad_z >= cosinus)
         {
             minima = l;
@@ -806,7 +843,7 @@ _imprimere_solum (
         {
             perge;
         }
-        prope = l < m->impressio_prope;
+        prope = l - _eminentia(c) < m->impressio_prope;
         _creaturam_ferire(p, m, k, prope ? m->impressio_damnum
             : m->impressio_damnum_procul, x, z,
             prope ? 2.0f : m->impressio_impulsus, !prope,
@@ -886,6 +923,7 @@ _ictus_iter (
             _convertere(&a->ante_x, &a->ante_z, x, z, m->gyrus * 2.0f,
                 dt);
         }
+        l        -= _eminentia(c);
         iter     = (l - m->appulsus) * (nunc - prius) / (1.0f - prius);
         iter     = _minimum(iter, m->appulsus_maximus - a->iter);
         iter     = _maximum(iter, 0.0f);
@@ -948,7 +986,8 @@ _athletam_gradi (
             {
                 a->percussit  = VERUM;
                 iter          = _ictus_iter(p, m, a, dt);
-                (vacuum)_movere(p, VERUM, &a->x, &a->y, &a->z, ATHLETAE_RADIUS,
+                (vacuum)_movere(p, VERUM, &a->x, &a->y, &a->z,
+                    ATHLETAE_RADIUS,
                     ATHLETAE_ALTITUDO, a->ante_x * iter, 0.0f,
                     a->ante_z * iter);
                 _ictum_ferre(p, m, index);
@@ -1075,10 +1114,22 @@ _athletam_gradi (
             si (   a->meta < PUGNA_CREATURAE && _viva(
                 &p->creaturae[a->meta]))
             {
-                f32 k = _minimum(9.0f * dt, 1.0f) / dt;
+                constans PugnaCreatura* c = &p->creaturae[a->meta];
+                                   f32  k = _minimum(9.0f * dt, 1.0f)
+                                       / dt;
 
-                a->vx = (p->creaturae[a->meta].x - a->x) * k;
-                a->vz = (p->creaturae[a->meta].z - a->z) * k;
+                si (c->aliena)
+                {
+                    /* ad latus ingentis, non in medium */
+                    f32 l_x  = c->x - a->x;
+                    f32 l_z  = c->z - a->z;
+                    f32 d    = _radix(l_x * l_x + l_z * l_z);
+
+                    k *= d > _creaturae_radius(c)
+                        ? (d - _creaturae_radius(c)) / d : 0.0f;
+                }
+                a->vx = (c->x - a->x) * k;
+                a->vz = (c->z - a->z) * k;
             }
             frange;
         casus PUGNA_CADIT:
@@ -1339,14 +1390,14 @@ _partiri (
         {
             PugnaCreatura* c = &p->creaturae[filia];
 
-            c->y            = mater.y;
-            c->solum        = mater.solum;
-            c->visus        = mater.visus;
-            c->visus_finis  = mater.visus_finis;
-            c->vagatio      = mater.vagatio;
-            c->sedes_x      = mater.sedes_x;
-            c->sedes_z      = mater.sedes_z;
-            c->vidit        = mater.vidit;
+            c->y = mater.y;
+            c->solum = mater.solum;
+            c->visus = mater.visus;
+            c->visus_finis = mater.visus_finis;
+            c->vagatio = mater.vagatio;
+            c->sedes_x = mater.sedes_x;
+            c->sedes_z = mater.sedes_z;
+            c->vidit = mater.vidit;
             c->ante_x = mater.ante_x;
             c->ante_z = mater.ante_z;
             c->vx = lx * 4.0f * signum + mater.vx * 0.35f;
@@ -1375,7 +1426,8 @@ _impetu_tangere (
                           f32  z = a->z - c->z;
                           f32  l;
 
-        si (!_feriri_potest(a, m) || a->y - (p->terra ? c->y : 0.0f) > 0.75f * c->scala
+        si (   !_feriri_potest(a, m)
+            || a->y - (p->terra ? c->y : 0.0f) > 0.75f * c->scala
             || _dirempti(p, a->y, c->y))
         {
             perge;
@@ -1600,6 +1652,11 @@ _creaturam_gradi (
               b32  solum;
 
     c->candor = _maximum(c->candor - dt, 0.0f);
+    si (c->aliena)
+    {
+        c->gelu = 0.0f;
+        redde;
+    }
     si (c->gelu > 0.0f)
     {
         c->gelu -= dt;
@@ -1726,7 +1783,7 @@ _creaturam_gradi (
             }
             frange;
         casus PUGNA_DOLET:
-            si (c->tempus >= impetus.laesa
+            si (   c->tempus       >= impetus.laesa
                 && c->y - c->solum <= 0.001f)
             {
                 _creaturae_motum_ponere(c, c->genus == PUGNA_SPORA
@@ -1817,12 +1874,18 @@ _corpora_separare (
             {
                 f32 d = (spatium - l) * 0.25f;
 
-                (vacuum)_movere(p, FALSUM, &a->x, &a->y, &a->z,
-                    _creaturae_radius(a) * 0.9f, 0.8f * a->scala,
-                    -x * d, 0.0f, -z * d);
-                (vacuum)_movere(p, FALSUM, &b->x, &b->y, &b->z,
-                    _creaturae_radius(b) * 0.9f, 0.8f * b->scala,
-                    x * d, 0.0f, z * d);
+                si (!a->aliena)
+                {
+                    (vacuum)_movere(p, FALSUM, &a->x, &a->y, &a->z,
+                        _creaturae_radius(a) * 0.9f, 0.8f * a->scala,
+                        -x * d, 0.0f, -z * d);
+                }
+                si (!b->aliena)
+                {
+                    (vacuum)_movere(p, FALSUM, &b->x, &b->y, &b->z,
+                        _creaturae_radius(b) * 0.9f, 0.8f * b->scala,
+                        x * d, 0.0f, z * d);
+                }
             }
         }
     }
@@ -1844,7 +1907,8 @@ _corpora_separare (
                                f32  spatium;
 
             si (   !_viva(c) || c->motus == PUGNA_NASCITUR
-                || a->y - (p->terra ? c->y : 0.0f) > 0.8f * c->scala
+                || a->y - (p->terra ? c->y : 0.0f)
+                    > (c->aliena ? 2.0f : 0.8f) * c->scala
                 || c->y - c->solum > ATHLETAE_ALTITUDO
                 || _dirempti(p, a->y, c->y))
             {
@@ -1860,7 +1924,8 @@ _corpora_separare (
             {
                 f32 d = (spatium - l) * 0.5f;
 
-                (vacuum)_movere(p, VERUM, &a->x, &a->y, &a->z, ATHLETAE_RADIUS,
+                (vacuum)_movere(p, VERUM, &a->x, &a->y, &a->z,
+                    ATHLETAE_RADIUS,
                     ATHLETAE_ALTITUDO, x * d, 0.0f, z * d);
             }
         }

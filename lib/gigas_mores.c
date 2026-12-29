@@ -1,0 +1,157 @@
+/* gigas_mores.c - vide gigas_mores.h */
+
+#include "gigas_mores.h"
+#include "constitutio_mores.h"
+#include <stddef.h>
+
+hic_manens constans ConstitutioMos MORES[] = {
+    { "gigas.altitudo", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, altitudo),
+      "2", "8", "0.2",
+      "Height of the boss; you are 1.6" },
+    { "gigas.vita", CONSTITUTIO_NUMERUS,
+      offsetof(GigasMores, vita),
+      "5", "500", "5",
+      "Health of the boss" },
+    { "gigas.vita.duorum", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, vita_duorum),
+      "1", "4", "0.1",
+      "Health is multiplied by this when two play" },
+    { "gigas.gradus.ii", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, gradus_ii),
+      "0", "1", "0.05",
+      "Second stage starts at this part of its health" },
+    { "gigas.gradus.iii", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, gradus_iii),
+      "0", "1", "0.05",
+      "Third stage starts at this part of its health" },
+    { "gigas.festinatio", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, festinatio),
+      "0.4", "1.2", "0.02",
+      "Each stage: warnings and rests get this much shorter" },
+    { "gigas.celeritas", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, celeritas),
+      "0", "10", "0.2",
+      "Walking speed" },
+    { "gigas.gyrus", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, gyrus),
+      "0.2", "12", "0.2",
+      "How fast it turns to face you" },
+    { "gigas.quies", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, quies),
+      "0", "6", "0.1",
+      "Seconds between attacks" },
+    { "gigas.damnum.clausi", CONSTITUTIO_NUMERUS,
+      offsetof(GigasMores, damnum_clausi),
+      "0", "10", "1",
+      "Most one hit can do while it is not worn out" },
+    { "gigas.damnum.aperti", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, damnum_aperti),
+      "0.5", "10", "0.25",
+      "Hits while it is worn out are multiplied by this" },
+    { "gigas.iactus.admonitio", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, iactus_admonitio),
+      "0.3", "4", "0.05",
+      "Boulder: seconds of warning" },
+    { "gigas.iactus.volatus", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, iactus_volatus),
+      "0.2", "3", "0.05",
+      "Boulder: seconds in the air" },
+    { "gigas.iactus.radius", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, iactus_radius),
+      "0.3", "5", "0.1",
+      "Boulder: size of the place it hits" },
+    { "gigas.quassus.admonitio", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, quassus_admonitio),
+      "0.3", "4", "0.05",
+      "Ground slam: seconds of warning" },
+    { "gigas.quassus.radius", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, quassus_radius),
+      "0.3", "6", "0.1",
+      "Ground slam: size of the place the fists hit" },
+    { "gigas.undae.celeritas", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, undae_celeritas),
+      "1", "25", "0.5",
+      "Ground slam: speed of the wave" },
+    { "gigas.undae.altitudo", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, undae_altitudo),
+      "0.1", "2", "0.05",
+      "Ground slam: how high you must be to clear the wave" },
+    { "gigas.undae.mora", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, undae_mora),
+      "0.2", "3", "0.05",
+      "Ground slam: seconds between waves" },
+    { "gigas.haeret", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, haeret),
+      "0", "10", "0.1",
+      "Ground slam: seconds its fists stay stuck" },
+    { "gigas.saxa.cadentia", CONSTITUTIO_NUMERUS,
+      offsetof(GigasMores, saxa_cadentia),
+      "0", "8", "1",
+      "Third stage: rocks that fall after a slam" },
+    { "gigas.verrendi.admonitio", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, verrendi_admonitio),
+      "0.2", "4", "0.05",
+      "Sweep: seconds of warning" },
+    { "gigas.verrendi.radius", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, verrendi_radius),
+      "1", "8", "0.1",
+      "Sweep: how far it reaches" },
+    { "gigas.verrendi.quies", CONSTITUTIO_FRACTUS,
+      offsetof(GigasMores, verrendi_quies),
+      "0", "5", "0.1",
+      "Sweep: seconds it rests afterwards" },
+    { "gigas.damnum", CONSTITUTIO_NUMERUS,
+      offsetof(GigasMores, damnum),
+      "0", "10", "1",
+      "Hearts you lose to any of its attacks" },
+    { "gigas.corda", CONSTITUTIO_NUMERUS,
+      offsetof(GigasMores, corda),
+      "0", "6", "1",
+      "Hearts it drops when a new stage starts" }
+};
+
+GigasMores
+gigas_mores_ordinarii (vacuum)
+{
+    GigasMores m;
+
+    m.altitudo            = 4.6f;
+    m.vita                = LXX;
+    m.vita_duorum         = 1.6f;
+    m.gradus_ii           = 0.66f;
+    m.gradus_iii          = 0.33f;
+    m.festinatio          = 0.86f;
+    m.celeritas           = 1.8f;
+    m.gyrus               = 2.6f;
+    m.quies               = 1.1f;
+    m.damnum_clausi       = I;
+    m.damnum_aperti       = 2.5f;
+    m.iactus_admonitio    = 1.15f;
+    m.iactus_volatus      = 0.85f;
+    m.iactus_radius       = 1.5f;
+    m.quassus_admonitio   = 0.95f;
+    m.quassus_radius      = 1.8f;
+    m.undae_celeritas     = 7.0f;
+    m.undae_altitudo      = 0.45f;
+    m.undae_mora          = 0.75f;
+    m.haeret              = 2.4f;
+    m.saxa_cadentia       = IV;
+    m.verrendi_admonitio  = 0.85f;
+    m.verrendi_radius     = 3.6f;
+    m.verrendi_quies      = 0.9f;
+    m.damnum              = I;
+    m.corda               = II;
+    redde m;
+}
+
+b32
+gigas_mores_instituere (
+         Constitutio* tabula,
+          GigasMores* mores,
+    ConstitutioCausa* causa)
+{
+    redde constitutio_mores_instituere(tabula, "gigas", I, MORES,
+        (i32)(magnitudo(MORES) / magnitudo(MORES[ZEPHYRUM])), mores,
+        causa);
+}

@@ -373,7 +373,7 @@ _merces_struere (
     {
         redde FALSUM;
     }
-    redde _comitem_struere(piscina, &p->merces[PECULIUM_COMES], 0.0f);
+    redde _comitem_struere(piscina, &p->merces[PECULIUM_ASSECLA], 0.0f);
 }
 
 HarenaMercesPictura*
@@ -516,6 +516,10 @@ harena_merces_locare (
 {
     i32 k;
 
+    si (merces->profunditas != h->solum.profunditas)
+    {
+        redde;                   /* solum novum nondum paratum */
+    }
     si (   merces->cubiculum != HYPOGEUM_ABEST
         && harena_hypogeum_patet(h, merces->cubiculum))
     {
@@ -531,12 +535,12 @@ harena_merces_locare (
                 mundi * 3.0f + (f32)k);
         }
     }
-    per (k = ZEPHYRUM; k < merces->comitatus.numerus; k++)
+    per (k = ZEPHYRUM; k < merces->asseclae.numerus; k++)
     {
-        constans Comes* c = &merces->comitatus.comites[k];
+        constans Assecla* c = &merces->asseclae.comites[k];
                    i32  gressus = (i32)(mundi * 10.0f + (f32)k) % II;
                    f32  salit   = c->currit && c->actus
-                       == COMES_SEQUITUR ? 0.12f * (f32)fabs(sin(
+                       == ASSECLA_SEQUITUR ? 0.12f * (f32)fabs(sin(
                            (f64)(mundi * 16.0f + (f32)k))) : 0.0f;
 
         _locare(index, &pictura->comes[c->currit ? gressus : ZEPHYRUM],

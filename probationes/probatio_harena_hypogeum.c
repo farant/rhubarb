@@ -961,6 +961,80 @@ _sectio_dolia (
     CREDO_AEQUALIS_S32(a->vita, vita);
 }
 
+interior vacuum
+_sectio_gigas (
+    CredoContextus* c)
+{
+      GigasMores  gigantis = gigas_mores_ordinarii();
+           Ludus  l;
+    PugnaAthleta* a = &l.p.athletae[ZEPHYRUM];
+             f32  x;
+             f32  z;
+             i32  k;
+
+    (vacuum)c;
+    CREDO_GRADUS("in arena dormit, incolae alii absunt");
+    (vacuum)_incipere(&l, VII);
+    l.h.gigantis = &gigantis;
+    CREDO_NECESSE(hypogeum_struere(VII, ZEPHYRUM, ZEPHYRUM, III,
+        &l.h.solum, NIHIL));
+    CREDO_NECESSE(harena_hypogeum_resurgere(&l.h, &l.p, &l.m,
+        &l.incolarum));
+    _gradus(&l, _quies(), CC);
+    CREDO_VERUM(l.h.gigas.adest);
+    CREDO_AEQUALIS_S32((s32)l.h.gigas.actus, (s32)GIGAS_DORMIT);
+    CREDO_AEQUALIS_S32(harena_hypogeum_cubiculum(&l.h,
+        l.p.creaturae[l.h.gigas.index].x,
+        l.p.creaturae[l.h.gigas.index].z, 0.0f), l.h.solum.arena);
+
+    CREDO_GRADUS("lusor intrat: surgit; trochlea clausa est");
+    harena_hypogeum_medium(&l.h, l.h.solum.trochlea, &x, &z);
+    _athletam_ponere(&l, x, z);
+    _gradus(&l, _quies(), II);
+    CREDO_VERUM(l.h.ad_gigantem);
+    CREDO_FALSUM(l.h.trochlea);
+    per (k = ZEPHYRUM; k < CC; k++)
+    {
+        a->vita = V;
+        _gradus(&l, _quies(), I);
+    }
+    CREDO_VERUM(l.h.gigas.actus != GIGAS_DORMIT);
+    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+    {
+        CREDO_VERUM(!l.p.creaturae[k].adest || k == l.h.gigas.index
+            || !(harena_hypogeum_cubiculum(&l.h, l.p.creaturae[k].x,
+                l.p.creaturae[k].z, 0.0f) == l.h.solum.arena));
+    }
+
+    CREDO_GRADUS("qui abit tutus est, et gigas redormit in aula");
+    harena_hypogeum_medium(&l.h, l.h.solum.scala, &x, &z);
+    per (k = ZEPHYRUM; k < M; k++)
+    {
+        si (k == ZEPHYRUM)
+        {
+            _athletam_ponere(&l, x, z + 3.0f);
+        }
+        _gradus(&l, _quies(), I);
+    }
+    CREDO_AEQUALIS_S32((s32)l.h.gigas.actus, (s32)GIGAS_DORMIT);
+    CREDO_VERUM(harena_hypogeum_cubiculum(&l.h,
+        l.p.creaturae[l.h.gigas.index].x,
+        l.p.creaturae[l.h.gigas.index].z, 0.0f) == l.h.solum.arena
+        || harena_hypogeum_cubiculum(&l.h,
+        l.p.creaturae[l.h.gigas.index].x,
+        l.p.creaturae[l.h.gigas.index].z, 0.0f) == l.h.solum.trochlea);
+
+    CREDO_GRADUS("victus: trochlea movetur");
+    l.h.gigas.vita = ZEPHYRUM;
+    _gradus(&l, _quies(), II);
+    CREDO_VERUM(l.h.gigas_victus);
+    CREDO_AEQUALIS_S32((s32)l.h.nuntius, (s32)HARENA_NUNTIUS_GIGAS);
+    harena_hypogeum_medium(&l.h, l.h.solum.trochlea, &x, &z);
+    _athletam_ponere(&l, x, z);
+    _gradus(&l, _quies(), II);
+    CREDO_VERUM(l.h.trochlea);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "capsae", _sectio_capsae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "incolae", _sectio_incolae, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -972,6 +1046,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "hiatus", _sectio_hiatus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "addita", _sectio_addita, NIHIL, NIHIL, NIHIL, NIHIL },
     { "dolia", _sectio_dolia, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "gigas", _sectio_gigas, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sedes", _sectio_sedes, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

@@ -1,0 +1,58 @@
+/* gigas_mores.h - MORES GIGANTIS: numeri certaminis cum hoste ingenti
+ * (gigas.h), et nexus eorum in tabula communi "gigas.*"
+ *
+ * Omnia dum luditur mutari possunt.
+ */
+#ifndef GIGAS_MORES_H
+#define GIGAS_MORES_H
+
+/* <aedilis corpus="lib/gigas_mores.c"/> */
+
+#include "latina.h"
+#include "constitutio.h"
+
+nomen structura {
+    f32 altitudo;                /* athleta: 1.6 */
+    s32 vita;
+    f32 vita_duorum;             /* cum duobus multiplicatur */
+    f32 gradus_ii;               /* pars vitae ubi gradus II incipit */
+    f32 gradus_iii;
+    f32 festinatio;              /* per gradum: morae multiplicantur */
+    f32 celeritas;               /* ambulandi */
+    f32 gyrus;                   /* conversio, radiani per secundam */
+    f32 quies;                   /* inter oppugnationes */
+    /* extra occasionem ictus quisque summum hoc nocet; in occasione
+     * multiplicatur */
+    s32 damnum_clausi;
+    f32 damnum_aperti;
+    /* saxum iacit */
+    f32 iactus_admonitio;
+    f32 iactus_volatus;
+    f32 iactus_radius;
+    /* solum quatit: ictus ipse et undae super quas salitur */
+    f32 quassus_admonitio;
+    f32 quassus_radius;
+    f32 undae_celeritas;
+    f32 undae_altitudo;          /* pedes supra hanc tuti */
+    f32 undae_mora;              /* inter undas */
+    f32 haeret;                  /* pugni in solo haerent: occasio */
+    s32 saxa_cadentia;           /* gradu III */
+    /* bracchio verrit */
+    f32 verrendi_admonitio;
+    f32 verrendi_radius;
+    f32 verrendi_quies;          /* occasio brevis */
+    s32 damnum;                  /* athletae, omnis oppugnatio */
+    s32 corda;                   /* gradu novo relicta */
+} GigasMores;
+
+GigasMores
+gigas_mores_ordinarii (vacuum);
+
+/* modulum "gigas" instituere et @mores (ordinarios) ligare */
+b32
+gigas_mores_instituere (
+         Constitutio* tabula,
+          GigasMores* mores,
+    ConstitutioCausa* causa);
+
+#endif /* GIGAS_MORES_H */

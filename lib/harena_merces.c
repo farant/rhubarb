@@ -30,6 +30,9 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "merces.praeda.trahit", CONSTITUTIO_FRACTUS,
       offsetof(HarenaMercesMores, praeda.trahit), "0.8", "12", "0.2",
       "Acorns: from how far they fly to you" },
+    { "merces.praeda.gigantis", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMercesMores, gigantis), "0", "48", "1",
+      "Acorns: how many the giant golem drops" },
     { "merces.casus", CONSTITUTIO_FRACTUS,
       offsetof(HarenaMercesMores, peculium.casus_pars), "0", "1",
       "0.05",
@@ -46,8 +49,8 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "merces.pretium.calcei", CONSTITUTIO_NUMERUS,
       REI(pretium, PECULIUM_CALCEI), "0", "999", "1",
       "Swift shoes: price in acorns" },
-    { "merces.pretium.comes", CONSTITUTIO_NUMERUS,
-      REI(pretium, PECULIUM_COMES), "0", "999", "1",
+    { "merces.pretium.assecla", CONSTITUTIO_NUMERUS,
+      REI(pretium, PECULIUM_ASSECLA), "0", "999", "1",
       "Sproutling pet: price in acorns" },
     { "merces.pretium.remedium", CONSTITUTIO_NUMERUS,
       REI(pretium, PECULIUM_REMEDIUM), "0", "999", "1",
@@ -64,8 +67,8 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "merces.maxima.calcei", CONSTITUTIO_NUMERUS,
       REI(maxima, PECULIUM_CALCEI), "0", "9", "1",
       "Swift shoes: most you can own (0: never sold)" },
-    { "merces.maxima.comes", CONSTITUTIO_NUMERUS,
-      REI(maxima, PECULIUM_COMES), "0", "12", "1",
+    { "merces.maxima.assecla", CONSTITUTIO_NUMERUS,
+      REI(maxima, PECULIUM_ASSECLA), "0", "12", "1",
       "Sproutling pet: most you can own (0: never sold)" },
     { "merces.maxima.remedium", CONSTITUTIO_NUMERUS,
       REI(maxima, PECULIUM_REMEDIUM), "0", "1", "1",
@@ -82,8 +85,8 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "merces.pondus.calcei", CONSTITUTIO_NUMERUS,
       REI(pondus, PECULIUM_CALCEI), "0", "20", "1",
       "Swift shoes: how often merchants have it" },
-    { "merces.pondus.comes", CONSTITUTIO_NUMERUS,
-      REI(pondus, PECULIUM_COMES), "0", "20", "1",
+    { "merces.pondus.assecla", CONSTITUTIO_NUMERUS,
+      REI(pondus, PECULIUM_ASSECLA), "0", "20", "1",
       "Sproutling pet: how often merchants have it" },
     { "merces.pondus.remedium", CONSTITUTIO_NUMERUS,
       REI(pondus, PECULIUM_REMEDIUM), "0", "20", "1",
@@ -100,18 +103,18 @@ hic_manens constans ConstitutioMos MORES[] = {
       offsetof(HarenaMercesMores, peculium.remedii_vita), "1", "20",
       "1",
       "Berry: hearts it gives back" },
-    { "merces.comes.damnum", CONSTITUTIO_NUMERUS,
-      offsetof(HarenaMercesMores, comitatus.damnum), "0", "20", "1",
+    { "merces.assecla.damnum", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMercesMores, asseclae.damnum), "0", "20", "1",
       "Sproutling pet: damage of one hit" },
-    { "merces.comes.mora", CONSTITUTIO_FRACTUS,
-      offsetof(HarenaMercesMores, comitatus.mora), "0.2", "10", "0.1",
+    { "merces.assecla.mora", CONSTITUTIO_FRACTUS,
+      offsetof(HarenaMercesMores, asseclae.mora), "0.2", "10", "0.1",
       "Sproutling pet: seconds between hits" },
-    { "merces.comes.celeritas", CONSTITUTIO_FRACTUS,
-      offsetof(HarenaMercesMores, comitatus.celeritas), "2", "20",
+    { "merces.assecla.celeritas", CONSTITUTIO_FRACTUS,
+      offsetof(HarenaMercesMores, asseclae.celeritas), "2", "20",
       "0.5",
       "Sproutling pet: speed" },
-    { "merces.comes.conspectus", CONSTITUTIO_FRACTUS,
-      offsetof(HarenaMercesMores, comitatus.conspectus), "1", "15",
+    { "merces.assecla.conspectus", CONSTITUTIO_FRACTUS,
+      offsetof(HarenaMercesMores, asseclae.conspectus), "1", "15",
       "0.5",
       "Sproutling pet: how far from you it attacks" }
 };
@@ -123,8 +126,9 @@ harena_merces_mores_ordinarii (vacuum)
 
     m.peculium   = peculium_mores_ordinarii();
     m.praeda     = praeda_mores_ordinarii();
-    m.comitatus  = comitatus_mores_ordinarii();
+    m.asseclae  = asseclae_mores_ordinarii();
     m.castra     = LX;
+    m.gigantis   = XX;
     redde m;
 }
 
@@ -153,17 +157,19 @@ harena_merces_incipere (
     merces->ad_mercem  = HARENA_MERCES_NULLA;
 }
 
-vacuum
-harena_merces_solum_novum (
+interior vacuum
+_solum_novum (
                   HarenaMerces* merces,
     constans HarenaMercesMores* mores,
        constans HarenaHypogeum* h)
 {
     memset(merces->praeda.nummi, ZEPHYRUM,
         magnitudo(merces->praeda.nummi));
-    comitatus_incipere(&merces->comitatus);
+    asseclae_incipere(&merces->asseclae);
     peculium_tabernam_struere(&merces->peculium, &mores->peculium,
         merces->semen, h->solum.profunditas, &merces->taberna);
+    merces->profunditas    = h->solum.profunditas;
+    merces->gigas          = FALSUM;
     merces->cubiculum      = hypogeum_castra_cubiculum(&h->solum);
     merces->ad_mercem      = HARENA_MERCES_NULLA;
     merces->nuntii_tempus  = 0.0f;
@@ -171,12 +177,17 @@ harena_merces_solum_novum (
 
 vacuum
 harena_merces_ante (
-         constans HarenaMerces* merces,
+                  HarenaMerces* merces,
     constans HarenaMercesMores* mores,
+       constans HarenaHypogeum* h,
                          Pugna* pugna)
 {
     i32 k;
 
+    si (merces->profunditas != h->solum.profunditas)
+    {
+        _solum_novum(merces, mores, h);
+    }
     per (k = ZEPHYRUM; k < pugna->athletarum; k++)
     {
         peculium_augere(&merces->peculium, &mores->peculium,
@@ -274,6 +285,7 @@ _emere (
         {
             m->sanus   = VERUM;
             m->emptio  = PECULIUM_NIHIL_EMPTUM;
+            m->negat   = VERUM;
             redde;
         }
     }
@@ -281,6 +293,7 @@ _emere (
         &m->taberna, (i32)index);
     si (m->emptio != PECULIUM_EMPTUM)
     {
+        m->negat = VERUM;
         redde;
     }
     m->emit = VERUM;
@@ -345,12 +358,26 @@ harena_merces_post (
          constans PugnaAthleta* priores,
                            f32  dt)
 {
-    merces->emit           = FALSUM;
+    merces->emit   = FALSUM;
+    merces->negat  = FALSUM;
+    merces->capti  = ZEPHYRUM;
+    si (merces->profunditas != h->solum.profunditas)
+    {
+        redde;                   /* hoc gradu descensum est */
+    }
+    si (h->gigas_victus && !merces->gigas)
+    {
+        constans PugnaCreatura* g = &pugna->creaturae[h->gigas.index];
+
+        merces->gigas = VERUM;
+        praeda_spargere(&merces->praeda, g->x, 0.0f, g->z,
+            mores->gigantis);
+    }
     merces->nuntii_tempus  = merces->nuntii_tempus > dt
         ? merces->nuntii_tempus - dt : 0.0f;
     /* comites ante praedam: quos ipsi vincunt eodem gradu spargunt */
-    (vacuum)comitatus_gradi(&merces->comitatus, &mores->comitatus,
-        (i32)merces->peculium.res[PECULIUM_COMES], pugna, pugna_mores,
+    (vacuum)asseclae_gradi(&merces->asseclae, &mores->asseclae,
+        (i32)merces->peculium.res[PECULIUM_ASSECLA], pugna, pugna_mores,
         dt);
     merces->capti = praeda_gradi(&merces->praeda, &mores->praeda, pugna,
         dt);
@@ -370,7 +397,7 @@ harena_merces_cadere (
     merces->sanus   = FALSUM;
     memset(merces->praeda.nummi, ZEPHYRUM,
         magnitudo(merces->praeda.nummi));
-    comitatus_incipere(&merces->comitatus);
+    asseclae_incipere(&merces->asseclae);
     merces->nuntii_tempus = merces->amissi > ZEPHYRUM ? 2.0f * NUNTIUS
         : 0.0f;
 }

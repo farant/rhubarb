@@ -36,7 +36,7 @@ nomen enumeratio {
     PECULIUM_CALIGAE,                /* saltus altior */
     PECULIUM_PINNA,                  /* saltus in aere */
     PECULIUM_CALCEI,                 /* cursus celerior */
-    PECULIUM_COMES,                  /* bestiola quae sequitur */
+    PECULIUM_ASSECLA,                  /* bestiola quae sequitur */
     PECULIUM_REMEDIUM,               /* statim sanat, non servatur */
     PECULIUM_RES
 } PeculiumRes;

@@ -56,3 +56,16 @@
   touch is lit whichever way you strike (`DOLII_IUXTA`).
 - `pugna_athletam_ferire` and `pugna_creaturam_percutere` are copied word
   for word from the golem thread, so that the merge is clean.
+
+## 2026-12-28 caverns, side floors and the golem in one program
+
+- `h->gigantis` (set by the caller after `harena_hypogeum_incipere`) turns
+  the golem on; NIHIL keeps the old sporelings, as most tests want.
+- The golem's own sleep rule measures distance through walls, so
+  `_gigantem_curare` sets `visus` by hand: awake while someone stands in the
+  hall. Waking needs 1 unit from the wall, staying awake does not, or a
+  player hugging a wall would send it to sleep.
+- Its waves reach 26 units and ignore walls: players outside the hall are
+  made untouchable for the length of `gigas_curare` only.
+- The arena square has no door of its own (the wide opening leads to the
+  hoist square), so a start "in the arena" uses the hoist square's door.
