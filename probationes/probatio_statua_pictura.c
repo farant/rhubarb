@@ -1887,6 +1887,13 @@ _sectio_oculus_extra (
         &sphaera));
     CREDO_FALSUM (statua_sphaera_extra_visum(&o, ZEPHYRUM, C, m,
         &sphaera));
+
+    CREDO_GRADUS ("amplificatio: axes obliqui non minuuntur");
+    m = stereometria_identitas();
+    CREDO_VERUM (statua_amplificatio(m) >= 1.0f);
+    CREDO_F32_PROXIMUS (statua_amplificatio(m), 1.0f, 0.002f);
+    m.e[IV] = 1.0f;         /* (1,1,0) in (2,1,0): vis vera 1.618 */
+    CREDO_VERUM (statua_amplificatio(m) >= 1.618f);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

@@ -1063,8 +1063,8 @@ statua_sphaerae_partium (
 /* quantum matrix (pars III x III) longitudinem maxime augere potest:
  * axes recti - axis longissimus (exactum); aliter radix summae
  * quadratorum (numquam minus quam verum) */
-interior f32
-_amplificatio (
+f32
+statua_amplificatio (
     StereometriaMatrix m)
 {
     StereometriaVector a = stereometria_vector(m.e[ZEPHYRUM], m.e[I],
@@ -1148,6 +1148,45 @@ statua_oculi_lux (
         : _lux_visus();
 }
 
+StatuaCribrum
+statua_cribrum (
+    constans StatuaOculus* oculus,
+                      i32  latitudo,
+                      i32  altitudo)
+{
+    StatuaCribrum r;
+
+    memset(&r, ZEPHYRUM, magnitudo(r));
+    r.valet = _oculus_validus(oculus) && latitudo != ZEPHYRUM
+        && altitudo != ZEPHYRUM;
+    si (r.valet)
+    {
+        r.prope = oculus->prope;
+        _oculi_proiectio(oculus, latitudo, altitudo, &r.fx, &r.fy);
+        r.norma_x = (f32)sqrt((f64)(r.fx * r.fx + 1.0f));
+        r.norma_y = (f32)sqrt((f64)(r.fy * r.fy + 1.0f));
+    }
+    redde r;
+}
+
+b32
+statua_cribrum_excludit (
+    constans StatuaCribrum* cribrum,
+        StereometriaVector  centrum,
+                       f32  radius)
+{
+    f32 r = radius * SPHAERAE_CAUTIO + SPHAERAE_MARGO;
+    f32 x = cribrum->fx * centrum.x;
+    f32 y = cribrum->fy * centrum.y;
+
+    /* latus dextrum: fx * x + z <= 0 intra; normalis (fx, 0, 1) */
+    redde cribrum->valet && (centrum.z - r > -cribrum->prope
+        || x + centrum.z > r * cribrum->norma_x
+        || -x + centrum.z > r * cribrum->norma_x
+        || y + centrum.z > r * cribrum->norma_y
+        || -y + centrum.z > r * cribrum->norma_y);
+}
+
 b32
 statua_sphaera_extra_visum (
      constans StatuaOculus* oculus,
@@ -1156,16 +1195,12 @@ statua_sphaera_extra_visum (
         StereometriaMatrix  m,
     constans StatuaSphaera* sphaera)
 {
-    Tabula tab;
+    StatuaCribrum cribrum = statua_cribrum(oculus, latitudo, altitudo);
 
-    si (   !_oculus_validus(oculus) || !sphaera
-        || latitudo == ZEPHYRUM || altitudo == ZEPHYRUM)
-    {
-        redde FALSUM;
-    }
-    tab.prope = oculus->prope;
-    _oculi_proiectio(oculus, latitudo, altitudo, &tab.fx, &tab.fy);
-    redde _sphaera_extra(&tab, m, _amplificatio(m), sphaera);
+    redde sphaera && statua_cribrum_excludit(&cribrum,
+        stereometria_punctum_transformare(m, stereometria_vector(
+            sphaera->x, sphaera->y, sphaera->z), NIHIL),
+        sphaera->radius * statua_amplificatio(m));
 }
 
 b32
@@ -1286,7 +1321,8 @@ statua_scaenam_pingere_oculo (
             rete  = &statua->retia[statua->nodi[n].rete];
             m     = stereometria_multiplicare(basis,
                 locata->matrices[n]);
-            amplificatio = locata->sphaerae ? _amplificatio(m) : 0.0f;
+            amplificatio =
+                locata->sphaerae ? statua_amplificatio(m) : 0.0f;
             per (j = ZEPHYRUM; j < rete->partium; j++)
             {
                 si (   locata->sphaerae

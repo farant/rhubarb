@@ -1067,3 +1067,25 @@ generated shader text and fails when the number of discards or one of
 the two known conditions changes. The fix is then: exclude the new case
 in `_pictionem_componere`, add a picture check to `_sectio_umbrae`,
 update the expected text.
+
+## 2026-12-29 - collecting parts: work per frame, not per part
+
+`_colligere` computed the view planes (tan, two sqrt), the scale of the
+node matrix (sqrt) and the sphere centre anew for every part, some of
+them twice. Now the planes are one `StatuaCribrum` per frame, the scale
+is once per node and the centre once per part. `qsort` became a byte
+sort; the function is the one from the dungeon thread, word for word.
+
+FIXED on the way: this file had its own `_amplificatio` = longest axis.
+For slanted axes (a turned part under uneven scale) that is LESS than
+the true stretch, so a sphere could be judged outside too early. Both
+the light box and the useless-shadow test (new today) used it. Now
+`statua_amplificatio` from statua_pictura, which is never too small.
+
+Not kept: reusing the walker's painted 2D table while its draw list is
+unchanged. With the cheap pattern fill it adds 3 % on the mini. On the
+Alienware the CPU part falls by about 0.5 ms (11 %), but true time per
+frame (long run minus short run) shows no clear gain: 5.3 against
+5.5 ms, single runs 3.5 to 7.7. The reported GPU time rises with it
+(about 7 to 10 ms), yet the card is no busier: those numbers are spans
+with waiting in them, not work.
