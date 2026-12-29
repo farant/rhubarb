@@ -26,6 +26,7 @@
 #include "harena_carrus.h"
 #include "harena_circus.h"
 #include "harena_vorago.h"
+#include "harena_vorago_voces.h"
 #include "harena_hypogeum.h"
 #include "harena_merces.h"
 #include "harena_saltus.h"
@@ -119,6 +120,15 @@ harena_scriptura_vorago (
          constans HarenaMerces* merces,
     constans HarenaMercesMores* mercium,
                            i32  adventus);
+
+/* bulla sermonis (aut nubes cogitantis) supra (@x, @y), pixela
+ * tabulae. Paulo extra tabulam: ad oram eius; longe: nihil */
+vacuum
+harena_scriptura_vocem (
+       HarenaScriptura* s,
+    constans HarenaVox* vox,
+                   s32  x,
+                   s32  y);
 
 /* solum belli; @merces NIHIL licet */
 vacuum

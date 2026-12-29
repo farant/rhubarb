@@ -11,7 +11,8 @@
  *              [-capturae A,B,C] [-basis VIA] [-rogationes 0|1|VIA]
  *              [-volume 0..100] [-hypogeum | -gigas |
  *              -truces 1..3] [-saltus]
- *              [-circus] [-vorago] [-bellum] [-duo]
+ *              [-circus] [-vorago] [-alchemista] [-bellum]
+ *              [-duo]
  *   bin/harena -rogare VERBA   ludum currentem rogare aut mutare
  *
  * Claves: sagittae aut WASD; J aut X ferit; spatium salit (et in aere
@@ -52,7 +53,7 @@
  * harena.circus.per; ipsa vehicula: vehiculum.*).
  * -vorago: item, sed lusor foramen est quod mensam, deinde cameram
  * et aulam gigantis devorat (lib/harena_vorago.c; numerus
- * harena.vorago.per).
+ * harena.vorago.per). -alchemista: vorago in officina alchemistae
  * -bellum: item, sed campus belli: flumen hostium, turres sociae,
  * signum defendendum (lib/harena_bellum.c; numerus
  * harena.bellum.per).
@@ -167,6 +168,7 @@ nomen structura {
                    b32  carrus;
                    b32  circus;
                    b32  vorago;
+                   b32  officina;
                    b32  bellum;
                    b32  gigas;
                    i32  trucum;         /* 0: gigas lapideus */
@@ -283,7 +285,7 @@ _usus (vacuum)
     fprintf(stderr,
         "              [-hypogeum [-duo] [-solum N]\n"
         "               [-cubiculum ROOM | -saltus | -carrus"
-        " | -circus | -vorago | -bellum]\n"
+        " | -circus | -vorago | -alchemista | -bellum]\n"
         "               [-fauces N (H: be a hole, N times a floor)]\n"
         "               [-glandes N] [-modi split,bounce,big,sprout,\n"
         "                frost,fire,electric,frost-barrels]\n"
@@ -478,6 +480,12 @@ _optiones_legere (
         {
             o->hypogeum  = VERUM;
             o->vorago    = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-alchemista") == ZEPHYRUM)
+        {
+            o->hypogeum    = VERUM;
+            o->vorago      = VERUM;
+            o->officina  = VERUM;
         }
         alioquin si (strcmp(argv[k], "-gigas") == ZEPHYRUM)
         {
@@ -1427,7 +1435,8 @@ _respondere_statum (
             " radius %.2f\n",
             v->profunditas, (i32)v->phasis, v->mensa.reliquae,
             v->camera.reliquae, v->aula.scaena.reliquae,
-            (i32)(v->aula.gigas.adest != FALSUM),
+            (i32)(v->phasis >= HARENA_VORAGO_RECESSUS
+            && !v->aula.gigas_devoratus),
             (f64)(v->phasis == HARENA_VORAGO_MENSA
             ? v->mensa.fauces.radius
             : v->phasis < HARENA_VORAGO_RECESSUS
@@ -1863,6 +1872,11 @@ _scripturam_pingere (
             ? harena_scripturae_vis_circi(d->circus, d->adventus)
             : harena_scripturae_vis(&d->hypogeum, d->in_saltu
             ? d->saltus : NIHIL, d->adventus));
+    }
+    si (cursus->in_hypogeo)
+    {
+        harena_descensus_voces_scribere(&cursus->descensus_pictura,
+            cursus->fenestra.pro.pictrix, s);
     }
     _statum_scribere(cursus);
     si (cursus->arbor.patet)
@@ -2883,7 +2897,8 @@ _ludere (
     cursus->ab_voragine  = o->vorago;
     cursus->ab_bello     = o->bellum;
     cursus->saltus_primus      = o->solum ? o->solum
-        : o->bellum ? VII : o->circus ? VIII : o->vorago ? IV
+        : o->bellum ? VII : o->circus ? VIII : o->officina ? X
+        : o->vorago ? IV
         : o->carrus ? V : II;
     cursus->persona[ZEPHYRUM]  = personam_ludi_invenire(o->persona);
     cursus->persona[I] = (cursus->persona[ZEPHYRUM] + I)

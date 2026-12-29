@@ -14,6 +14,8 @@
 #define LINEARUM_SPATIUM VIII
 #define MONITI_GRADUS    240u
 #define LINEA_SIGNI      LXXX     /* vitae signi pixela */
+/* loquens tot pixelis extra schirmum adhuc iuxta oram auditur */
+#define EXTRA            70
 /* in solo novo tenebrae recedunt */
 #define ADVENTUS_GRADUS  XXX
 
@@ -274,12 +276,12 @@ harena_scriptura_gigantes (
     per (k = ZEPHYRUM; k < numerus; k++)
     {
         si (   g[k].actus == GIGAS_MORITUR
-            && p->exitus != PUGNA_PUGNATUR && numerus == I)
+            && p->exitus  != PUGNA_PUGNATUR && numerus == I)
         {
             redde;
         }
-        apertus  = apertus || gigas_apertus(&g[k]);
-        vigilat  = vigilat || g[k].actus != GIGAS_DORMIT;
+        apertus = apertus || gigas_apertus(&g[k]);
+        vigilat = vigilat || g[k].actus != GIGAS_DORMIT;
         _vitam_gigantis_pingere(s, &g[k], p, mores, &s->vitae_visae[k],
             (LATITUDO - latitudo) / II + k * (linea + LINEARUM_SPATIUM),
             y, linea);
@@ -656,7 +658,7 @@ harena_scriptura_bellum (
         harena_scriptura_linea(s, XXII, VERUM, RGB(CCXL, C, C),
             "The crystal broke. Try again.");
     }
-    alioquin si (signum->phasis == PROPOSITUM_PERACTUM
+    alioquin si (   signum->phasis == PROPOSITUM_PERACTUM
                  && bellum->patet_tempus < 5.0f)
     {
         harena_scriptura_linea(s, XXII, VERUM, color,
@@ -726,15 +728,174 @@ harena_scriptura_vorago (
         && vorago->gradus < MONITI_GRADUS)
     {
         harena_scriptura_linea(s, CL, VERUM, color,
-            "A stone golem guards the hall");
+            vorago->genus == HARENA_CAMERA_OFFICINAE
+            ? "Two trolls guard the hall"
+            : "A stone golem guards the hall");
         harena_scriptura_linea(s, CLXI, VERUM, color,
-            "Swallow the boulders it throws");
+            vorago->genus == HARENA_CAMERA_OFFICINAE
+            ? "Grow until they fit in"
+            : "Swallow the boulders it throws");
     }
     si (   vorago->phasis == HARENA_VORAGO_AULA
         && vorago->aula.gigas_devoratus)
     {
         harena_scriptura_linea(s, CLXI, VERUM, color,
             "Pull down the rubble above the stairs");
+    }
+}
+
+/* pixelum si in tabula est */
+interior vacuum
+_punctum (
+    TabulaPixelorum* t,
+                s32  x,
+                s32  y,
+                i32  color)
+{
+    si (   x >= (s32)ZEPHYRUM && y >= (s32)ZEPHYRUM
+        && x < (s32)LATITUDO && y < (s32)ALTITUDO)
+    {
+        tabula_pixelorum_ponere_pixelum(t, (i32)x, (i32)y, color);
+    }
+}
+
+/* rectangulum angulis recisis; @angulus pixela in quoque angulo */
+interior vacuum
+_bullam_implere (
+    TabulaPixelorum* t,
+                s32  x,
+                s32  y,
+                s32  lata,
+                s32  alta,
+                s32  angulus,
+                i32  color)
+{
+    s32 i;
+    s32 j;
+
+    per (j = ZEPHYRUM; j < alta; j++)
+    {
+        s32 ora    = j < alta - 1 - j ? j : alta - 1 - j;
+        s32 minus  = ora < angulus ? angulus - ora : 0;
+
+        per (i = minus; i < lata - minus; i++)
+        {
+            _punctum(t, x + i, y + j, color);
+        }
+    }
+}
+
+/* cauda: sermonis cuspis, cogitantis bullulae duae */
+interior vacuum
+_caudam_pingere (
+    TabulaPixelorum* t,
+                s32  x,
+                s32  y,
+                b32  cogitat,
+                i32  color,
+                i32  ora)
+{
+    s32 j;
+    s32 i;
+
+    si (cogitat)
+    {
+        _bullam_implere(t, x - 3, y, 6, 5, 1, ora);
+        _bullam_implere(t, x - 2, y + 1, 4, 3, 1, color);
+        _bullam_implere(t, x - 1, y + 5, 3, 3, 1, ora);
+        _punctum(t, x, y + 6, color);
+        redde;
+    }
+    per (j = -1; j < 5; j++)
+    {
+        s32 dimidium = j < 0 ? 4 : 4 - j;
+
+        per (i = -dimidium; i <= dimidium; i++)
+        {
+            _punctum(t, x + i, y + j, i == -dimidium || i == dimidium
+                ? ora : color);
+        }
+    }
+}
+
+vacuum
+harena_scriptura_vocem (
+       HarenaScriptura* s,
+    constans HarenaVox* vox,
+                   s32  x,
+                   s32  y)
+{
+    constans character* linea = vox->textus;
+                   i32  color  = vox->cogitat ? RGB(CCXIV, CCXXXII, CCL)
+                       : RGB(CCL, CCXLVI, CCXXXII);
+                   i32 ora         = RGB(XXX, XXVI, XL);
+                   s32 longissima  = ZEPHYRUM;
+                   s32 linearum    = I;
+                   s32 longitudo   = ZEPHYRUM;
+                   s32 angulus     = vox->cogitat ? 4 : 2;
+                   s32 lata;
+                   s32 alta;
+                   s32 laeva;
+                   s32 summa;
+                   s32 cauda;
+                   i32 k;
+
+    si (   x < -EXTRA || x > (s32)LATITUDO + EXTRA || y < -EXTRA
+        || y > (s32)ALTITUDO + EXTRA)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; vox->textus[k]; k++)
+    {
+        si (vox->textus[k] == '|')
+        {
+            linearum++;
+            longitudo = ZEPHYRUM;
+            perge;
+        }
+        longitudo++;
+        longissima = longitudo > longissima ? longitudo : longissima;
+    }
+    lata = longissima * 6 + 9;
+    alta = linearum * 9 + 6;
+    si (vox->gradus < V)               /* exsilit */
+    {
+        lata      = lata * (s32)(vox->gradus + I) / 6;
+        alta      = alta * (s32)(vox->gradus + I) / 6;
+        lata      = lata < 9 ? 9 : lata;
+        alta      = alta < 7 ? 7 : alta;
+        linearum  = ZEPHYRUM;
+    }
+    cauda = vox->cogitat ? 8 : 5;
+    summa = y - alta - cauda;
+    summa  = summa < 18 ? 18 : summa > (s32)ALTITUDO - alta - cauda - 3
+        ? (s32)ALTITUDO - alta - cauda - 3 : summa;
+    laeva  = x - lata / 2;
+    laeva  = laeva < 3 ? 3 : laeva > (s32)LATITUDO - lata - 3
+        ? (s32)LATITUDO - lata - 3 : laeva;
+    x      = x < laeva + 8 ? laeva + 8 : x > laeva + lata - 9
+        ? laeva + lata - 9 : x;
+    x      = lata < 17 ? laeva + lata / 2 : x;
+    _bullam_implere(s->tabula, laeva - 1, summa - 1, lata + 2, alta + 2,
+        angulus, ora);
+    _bullam_implere(s->tabula, laeva, summa, lata, alta, angulus,
+        color);
+    _caudam_pingere(s->tabula, x, summa + alta, vox->cogitat, color,
+        ora);
+    per (k = ZEPHYRUM; k < (i32)linearum; k++)
+    {
+        character textus[XXXII];
+              i32 j = ZEPHYRUM;
+
+        dum (*linea && *linea != '|' && j + I < XXXII)
+        {
+            textus[j++] = *linea++;
+        }
+        textus[j]  = '\0';
+        linea      += *linea == '|';
+        tabula_pixelorum_pingere_chordam(s->tabula, (i32)(laeva
+            + (lata - (s32)j * 6 + 1) / 2), (i32)(summa + 4)
+            + k * IX, chorda_ex_literis(textus, s->piscina), ora);
     }
 }
 
@@ -830,7 +991,8 @@ harena_scriptura_hypogeum (
     }
     si (h->gigantes.numerus > ZEPHYRUM && !h->gigas_victus)
     {
-        constans GigasMores* custodis = harena_hypogeum_custodis_mores(h);
+        constans GigasMores* custodis =
+            harena_hypogeum_custodis_mores(h);
 
         harena_scriptura_gigantes(s, h->gigantes.singuli,
             h->gigantes.numerus, p, custodis ? custodis : gigantis);

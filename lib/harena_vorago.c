@@ -6,6 +6,7 @@
 
 #define PRIMUM            4         /* solum primum */
 #define GIGANTIS          3         /* sola gigantis: numquam */
+#define ALTERNATIO        6         /* sola ab officina ad convivium */
 #define LAPSUS_MINIMUS    0.35f     /* res a margine mensae */
 #define ORA_MENSAE        0.12f     /* linteum circa foramen */
 #define ULTRA_MURUM       0.35f     /* pars radii */
@@ -47,6 +48,14 @@ harena_vorago_solum_est (
     redde per_sola > ZEPHYRUM && profunditas >= PRIMUM
         && (profunditas - PRIMUM) % per_sola == ZEPHYRUM
         && profunditas % GIGANTIS != ZEPHYRUM;
+}
+
+HarenaCameraGenus
+harena_vorago_camerae_genus (
+    s32 profunditas)
+{
+    redde profunditas > ZEPHYRUM && profunditas / ALTERNATIO % II
+        ? HARENA_CAMERA_OFFICINAE : HARENA_CAMERA_CONVIVII;
 }
 
 interior i32
@@ -166,13 +175,15 @@ harena_vorago_incipere (
     }
     v->profunditas  = profunditas;
     v->semen        = proprium;
+    v->genus        = harena_vorago_camerae_genus(profunditas);
     v->mensa.numerus   = harena_vorago_mensam_instruere(v->mensa.res,
-        proprium);
+        v->genus, proprium);
     v->camera.numerus  = harena_vorago_cameram_instruere(v->camera.res,
-        proprium);
+        v->genus, proprium);
     si (   !_scaenam_struere(&v->mensa, v->piscina, VERUM)
         || !_scaenam_struere(&v->camera, v->piscina, FALSUM)
-        || !harena_aula_parare(&v->aula, v->piscina, proprium))
+        || !harena_aula_parare(&v->aula, v->piscina, v->genus,
+        proprium))
     {
         harena_vorago_dimittere(v);
         redde FALSUM;
@@ -181,6 +192,7 @@ harena_vorago_incipere (
         HARENA_CAMERAE_LATA * 2.0f, proprium);
     harena_scaena_capsas_ponere(&v->camera, p);
     harena_scaena_creaturas_addere(&v->camera, p, mores);
+    harena_voces_incipere(&v->voces, proprium);
     fauces_aperire(&v->mensa.fauces);
     redde VERUM;
 }
@@ -248,6 +260,36 @@ _athletas_reddere (
 
 /* foramen ducitur: voluntatum summa, extra ludum nihil */
 interior vacuum
+_voces_curare (
+                HarenaVorago* v,
+              constans Pugna* p,
+    constans HarenaDevoratio* d,
+                         b32  in_mensa)
+{
+    HarenaVocesVisa visa;
+ StereometriaVector locus;
+                b32 in_aula = v->phasis >= HARENA_VORAGO_RECESSUS;
+
+    memset(&visa, ZEPHYRUM, magnitudo(visa));
+    visa.scaena     = in_aula ? &v->aula.scaena : &v->camera;
+    visa.devoratae  = in_mensa ? v->mensa.res : visa.scaena->res;
+    visa.devoratio  = d;
+    visa.pugna      = p;
+    visa.gigantes    = in_aula && !v->aula.gigas_devoratus
+        ? &v->aula.gigantes : NIHIL;
+    visa.cadunt       = v->aula.cadunt;
+    visa.gigas_altus  = v->aula.mores.altitudo;
+    visa.in_solo      = !in_mensa;
+    si (!harena_vorago_foramen(v, &locus, &visa.radius))
+    {
+        visa.radius = 0.0f;
+    }
+    visa.x = locus.x;
+    visa.z = locus.z;
+    harena_voces_gradi(&v->voces, &visa);
+}
+
+interior vacuum
 _foramen_agere (
               HarenaVorago* v,
                      Pugna* p,
@@ -259,9 +301,10 @@ _foramen_agere (
                 b32 parum = v->phasis == HARENA_VORAGO_MENSA
                     || v->phasis == HARENA_VORAGO_CAMERA
                     || v->phasis == HARENA_VORAGO_AULA;
-                f32 scala  = 1.0f;
-                f32 x      = 0.0f;
-                f32 z      = 0.0f;
+                f32 scala     = 1.0f;
+                f32 x         = 0.0f;
+                f32 z         = 0.0f;
+                b32 in_mensa  = FALSUM;
                 i32 k;
 
     per (k = ZEPHYRUM; parum && k < p->athletarum; k++)
@@ -276,7 +319,8 @@ _foramen_agere (
         fauces_ducere(&v->mensa.fauces, x, z, PUGNA_DT);
         _retinere(&v->mensa.fauces, VERUM);
         harena_scaena_agere(&v->mensa, &d);
-        scala = HARENA_VORAGO_SCALA;
+        scala     = HARENA_VORAGO_SCALA;
+        in_mensa  = VERUM;
     }
     alioquin si (v->phasis < HARENA_VORAGO_RECESSUS)
     {
@@ -298,6 +342,7 @@ _foramen_agere (
     v->nummi     = d.nummi;
     v->maxima    = d.maxima * scala;
     v->ieiunium  = d.numerus > ZEPHYRUM ? ZEPHYRUM : v->ieiunium;
+    _voces_curare(v, p, &d, in_mensa);
 }
 
 /* phasis proxima, si haec peracta est */
@@ -335,6 +380,7 @@ _phasis_curare (
             {
                 harena_aula_incipere(&v->aula, p, mores, gigantis,
                     &v->camera.fauces, v->semen);
+                harena_voces_incipere(&v->voces, v->semen + I);
                 _phasis_ponere(v, HARENA_VORAGO_RECESSUS);
             }
             frange;

@@ -439,8 +439,9 @@ _voraginem_agere (
 {
     PugnaMores leges = _mores_saltus(d, mores);
 
-    harena_vorago_gradi(d->vorago, pugna, &leges, mores->gigantis,
-        voluntates);
+    harena_vorago_gradi(d->vorago, pugna, &leges,
+        d->vorago->genus == HARENA_CAMERA_OFFICINAE ? mores->truces
+        : mores->gigantis, voluntates);
     d->merces.capti = ZEPHYRUM;        /* sono: nummi mensae */
     si (mores->mercium && d->vorago->nummi > ZEPHYRUM)
     {

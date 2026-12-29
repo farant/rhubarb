@@ -9,10 +9,8 @@
 #define RIVUS_MENSAE    XVII
 #define RIVUS_CAMERAE   XIX
 #define RIVUS_AULAE     XXIII
-#define ORDO_MENSAE     (i32)(magnitudo(MENSAE) \
-    / magnitudo(MENSAE[ZEPHYRUM]))
-#define ORDO_CAMERAE    (i32)(magnitudo(CAMERAE) \
-    / magnitudo(CAMERAE[ZEPHYRUM]))
+#define ORDO(tabula)    (i32)(magnitudo(tabula) \
+    / magnitudo(tabula[ZEPHYRUM]))
 
 #define C_  HARENA_PARS_CAPSA
 #define P_  HARENA_PARS_PRISMA
@@ -57,6 +55,19 @@ hic_manens constans HarenaResForma FORMAE[HARENA_RES_FORMAE] = {
     { "olla", {
         { P_, 0.0f, 0.0f, 0.0f, 0.8f, 0.6f, 1.2f },
         { P_, 0.0f, 0.6f, 0.0f, 1.2f, 0.6f, 1.05f } }, II, FIGLINUM },
+    { "retorta", {
+        { P_, 0.0f, 0.0f, 0.0f, 0.3f, 0.32f, 0.56f },
+        { P_, 0.0f, 0.32f, 0.0f, 0.56f, 0.42f, 0.24f },
+        { C_, 0.66f, 0.46f, 0.0f, 0.8f, 0.2f, 0.16f } }, III, VITRUM },
+    { "mortarium", {
+        { P_, 0.0f, 0.0f, 0.0f, 0.38f, 0.62f, 0.62f } }, I, SAXEUM },
+    { "horologium", {
+        { P_, 0.0f, 0.0f, 0.0f, 0.44f, 1.3f, 0.44f } }, I, VITRUM },
+    { "foculus", {
+        { P_, 0.0f, 0.0f, 0.0f, 0.62f, 0.7f, 0.5f },
+        { P_, 0.0f, 0.7f, 0.0f, 0.46f, 0.7f, 0.16f } }, II, VITRUM },
+    { "herbae", {
+        { C_, 0.0f, 0.0f, 0.0f, 1.3f, 0.34f, 0.56f } }, I, LIGNUM },
     { "situla", {
         { P_, 0.0f, 0.0f, 0.0f, 0.2f, 0.45f, 0.28f } }, I, LIGNUM },
     { "scabellum", {
@@ -82,6 +93,20 @@ hic_manens constans HarenaResForma FORMAE[HARENA_RES_FORMAE] = {
     { "arca", {
         { C_, 0.0f, 0.0f, 0.0f, 1.24f, 0.78f, 0.8f } }, I, LIGNUM },
     { "pluteus", {
+        { C_, 0.0f, 0.0f, 0.0f, 1.6f, 1.9f, 0.46f } }, I, LIGNUM },
+    { "lebes", {
+        { P_, 0.0f, 0.0f, 0.0f, 0.36f, 0.34f, 0.62f },
+        { P_, 0.0f, 0.34f, 0.0f, 0.62f, 0.42f, 0.54f } }, II,
+            FIGLINUM },
+    { "fornax", {
+        { C_, 0.0f, 0.0f, 0.0f, 1.4f, 1.3f, 1.1f },
+        { C_, 0.0f, 1.3f, -0.1f, 0.6f, 0.7f, 0.6f } }, II, FIGLINUM },
+    { "alembicum", {
+        { P_, 0.0f, 0.0f, 0.0f, 0.5f, 0.9f, 0.52f },
+        { P_, 0.0f, 0.9f, 0.0f, 0.42f, 0.5f, 0.16f },
+        { P_, 0.86f, 0.0f, 0.0f, 0.22f, 0.6f, 0.22f } }, III,
+        FIGLINUM },
+    { "vasarium", {
         { C_, 0.0f, 0.0f, 0.0f, 1.6f, 1.9f, 0.46f } }, I, LIGNUM },
     { "mensa", {
         { T_, 0.0f, 0.0f, 0.0f, HARENA_MENSAE_LONGA * 2.0f,
@@ -127,6 +152,23 @@ hic_manens constans Turma MENSAE[] = {
     { HARENA_RES_NUMMUS, V, I, 0.0f }
 };
 
+hic_manens constans Turma MENSAE_OFFICINAE[] = {
+    { HARENA_RES_RETORTA, II, I, 0.0f },
+    { HARENA_RES_LIBER, I, III, 0.35f },
+    { HARENA_RES_LIBER, II, I, 0.0f },
+    { HARENA_RES_FOCULUS, II, I, 0.0f },
+    { HARENA_RES_HERBAE, III, I, 0.0f },
+    { HARENA_RES_MORTARIUM, I, I, 0.0f },
+    { HARENA_RES_POTIO, X, I, 0.0f },
+    { HARENA_RES_HOROLOGIUM, II, I, 0.0f },
+    { HARENA_RES_CANDELA, III, I, 0.0f },
+    { HARENA_RES_POCULUM, I, I, 0.0f },
+    { HARENA_RES_LAGENA, III, I, 0.0f },
+    { HARENA_RES_POMUM, I, I, 0.0f },
+    { HARENA_RES_NUMMUS, II, III, 0.14f },
+    { HARENA_RES_NUMMUS, V, I, 0.0f }
+};
+
 /* ubi res fortuitae camerae stent */
 nomen enumeratio {
     REGIO_MURI = ZEPHYRUM,       /* iuxta murum */
@@ -134,11 +176,13 @@ nomen enumeratio {
     REGIO_LIBERA
 } Regio;
 
-hic_manens constans structura {
+nomen structura {
     HarenaResGenus genus;
                i32 numerus;
              Regio regio;
-} CAMERAE[] = {
+} Turba;
+
+hic_manens constans Turba CAMERAE[] = {
     { HARENA_RES_CISTA, IV, REGIO_MURI },
     { HARENA_RES_DOLIUM, V, REGIO_MURI },
     { HARENA_RES_LIMAX, III, REGIO_LIBERA },
@@ -148,13 +192,26 @@ hic_manens constans structura {
     { HARENA_RES_SITULA, IV, REGIO_MENSAE }
 };
 
+hic_manens constans Turba CAMERAE_OFFICINAE[] = {
+    { HARENA_RES_CISTA, III, REGIO_MURI },
+    { HARENA_RES_LEBES, I, REGIO_MURI },
+    { HARENA_RES_DOLIUM, III, REGIO_MURI },
+    { HARENA_RES_LIMAX, III, REGIO_LIBERA },
+    { HARENA_RES_SPORA, II, REGIO_LIBERA },
+    { HARENA_RES_URNA, VI, REGIO_MURI },
+    { HARENA_RES_SCABELLUM, III, REGIO_MENSAE },
+    { HARENA_RES_SITULA, IV, REGIO_MENSAE }
+};
+
 /* res quae locum certum habent; ultima versio: quarta gyri */
-hic_manens constans structura {
+nomen structura {
     HarenaResGenus genus;
                f32 x;
                f32 z;
                i32 quartae;      /* frons: 0 +z, 1 +x, 2 -z, 3 -x */
-} CERTAE[] = {
+} Certa;
+
+hic_manens constans Certa CERTAE[] = {
     { HARENA_RES_MENSA, HARENA_MENSAE_X, HARENA_MENSAE_Z, ZEPHYRUM },
     { HARENA_RES_PLUTEUS, -4.4f, -5.62f, ZEPHYRUM },
     { HARENA_RES_PLUTEUS, 4.4f, -5.62f, ZEPHYRUM },
@@ -163,6 +220,20 @@ hic_manens constans structura {
     { HARENA_RES_SELLA, 1.1f, HARENA_MENSAE_Z + 2.1f, II },
     { HARENA_RES_SELLA, -1.1f, HARENA_MENSAE_Z - 2.0f, ZEPHYRUM },
     { HARENA_RES_SELLA, 1.0f, HARENA_MENSAE_Z - 2.1f, ZEPHYRUM },
+    { HARENA_RES_CANDELABRUM, -3.2f, HARENA_MENSAE_Z - 1.6f, ZEPHYRUM },
+    { HARENA_RES_CANDELABRUM, 3.2f, HARENA_MENSAE_Z - 1.6f, ZEPHYRUM }
+};
+
+hic_manens constans Certa CERTAE_OFFICINAE[] = {
+    { HARENA_RES_MENSA, HARENA_MENSAE_X, HARENA_MENSAE_Z, ZEPHYRUM },
+    { HARENA_RES_VASARIUM, -4.4f, -5.62f, ZEPHYRUM },
+    { HARENA_RES_VASARIUM, 0.0f, -5.62f, ZEPHYRUM },
+    { HARENA_RES_PLUTEUS, 4.4f, -5.62f, ZEPHYRUM },
+    { HARENA_RES_FORNAX, 7.8f, -5.2f, ZEPHYRUM },
+    { HARENA_RES_ALEMBICUM, -7.8f, -5.0f, ZEPHYRUM },
+    { HARENA_RES_LEBES, -5.6f, 1.4f, ZEPHYRUM },
+    { HARENA_RES_LEBES, 5.4f, -1.6f, ZEPHYRUM },
+    { HARENA_RES_SELLA, 1.1f, HARENA_MENSAE_Z + 2.1f, II },
     { HARENA_RES_CANDELABRUM, -3.2f, HARENA_MENSAE_Z - 1.6f, ZEPHYRUM },
     { HARENA_RES_CANDELABRUM, 3.2f, HARENA_MENSAE_Z - 1.6f, ZEPHYRUM }
 };
@@ -429,22 +500,30 @@ _in_mensa (
 
 i32
 harena_vorago_mensam_instruere (
-    HarenaRes* res,
-          i64  semen)
+            HarenaRes* res,
+    HarenaCameraGenus  camera,
+                  i64  semen)
 {
-    Sors sors;
-     f32 a        = HARENA_MENSAE_LONGA / HARENA_VORAGO_SCALA;
-     f32 c        = HARENA_MENSAE_LATA / HARENA_VORAGO_SCALA;
-     i32 numerus  = ZEPHYRUM;
-     i32 k;
-     i32 j;
-     i32 n;
+               Sors  sors;
+     constans Turma* turmae = MENSAE;
+                i32  turmarum = ORDO(MENSAE);
+                f32  a = HARENA_MENSAE_LONGA / HARENA_VORAGO_SCALA;
+                f32  c = HARENA_MENSAE_LATA / HARENA_VORAGO_SCALA;
+                i32  numerus = ZEPHYRUM;
+                i32  k;
+                i32  j;
+                i32  n;
 
     memset(res, ZEPHYRUM, HARENA_VORAGO_RES * magnitudo(*res));
     sors_seminare(&sors, semen, RIVUS_MENSAE);
-    per (k = ZEPHYRUM; k < ORDO_MENSAE; k++)
+    si (camera == HARENA_CAMERA_OFFICINAE)
     {
-        constans Turma* t         = &MENSAE[k];
+        turmae    = MENSAE_OFFICINAE;
+        turmarum  = ORDO(MENSAE_OFFICINAE);
+    }
+    per (k = ZEPHYRUM; k < turmarum; k++)
+    {
+        constans Turma* t         = &turmae[k];
                    f32  latitudo  = harena_res_latitudo(t->genus);
 
         per (j = ZEPHYRUM; j < t->acervi; j++)
@@ -524,38 +603,46 @@ _in_regione (
 
 i32
 harena_vorago_cameram_instruere (
-    HarenaRes* res,
-          i64  semen)
+            HarenaRes* res,
+    HarenaCameraGenus  camera,
+                  i64  semen)
 {
-    Sors sors;
+              Sors  sors;
+               b32  officina = camera == HARENA_CAMERA_OFFICINAE;
+    constans Certa* certae = officina ? CERTAE_OFFICINAE : CERTAE;
+    constans Turba* turbae =
+        officina ? CAMERAE_OFFICINAE : CAMERAE;
+     i32 certarum =
+         officina ? ORDO(CERTAE_OFFICINAE) : ORDO(CERTAE);
+     i32 turbarum = officina ? ORDO(CAMERAE_OFFICINAE)
+         : ORDO(CAMERAE);
      i32 numerus = ZEPHYRUM;
      i32 k;
      i32 j;
 
     memset(res, ZEPHYRUM, HARENA_VORAGO_RES * magnitudo(*res));
     sors_seminare(&sors, semen, RIVUS_CAMERAE);
-    per (k = ZEPHYRUM; k < (i32)(magnitudo(CERTAE)
-        / magnitudo(CERTAE[ZEPHYRUM])); k++)
+    per (k = ZEPHYRUM; k < certarum; k++)
     {
         HarenaRes* r = &res[numerus++];
 
-        r->genus     = CERTAE[k].genus;
-        r->x         = CERTAE[k].x;
-        r->z         = CERTAE[k].z;
+        r->genus     = certae[k].genus;
+        r->x         = certae[k].x;
+        r->z         = certae[k].z;
         r->varietas  = sors_intra(&sors, XII);
-        r->versio    = _versio_quartae(CERTAE[k].quartae);
+        r->versio    = _versio_quartae(certae[k].quartae);
     }
-    per (k = ZEPHYRUM; k < ORDO_CAMERAE; k++)
+    per (k = ZEPHYRUM; k < turbarum; k++)
     {
-        f32 latitudo = harena_res_latitudo(CAMERAE[k].genus);
+        f32 latitudo = harena_res_latitudo(turbae[k].genus);
 
-        per (j = ZEPHYRUM; j < CAMERAE[k].numerus; j++)
+        per (j = ZEPHYRUM; j < turbae[k].numerus; j++)
         {
             HarenaRes r;
                   i32 conatus;
 
             memset(&r, ZEPHYRUM, magnitudo(r));
-            r.genus     = CAMERAE[k].genus;
+            r.genus     = turbae[k].genus;
             r.varietas  = sors_intra(&sors, XII);
             r.versio    = _versio(&sors);
             per (conatus = ZEPHYRUM; conatus < CONATUS; conatus++)
@@ -563,7 +650,7 @@ harena_vorago_cameram_instruere (
                 f32 x;
                 f32 z;
 
-                _in_regione(&sors, CAMERAE[k].regio, latitudo, &r.x,
+                _in_regione(&sors, turbae[k].regio, latitudo, &r.x,
                     &r.z);
                 x = r.x - HARENA_CAMERAE_FORAMEN_X;
                 z = r.z - HARENA_CAMERAE_FORAMEN_Z;
@@ -586,8 +673,9 @@ harena_vorago_cameram_instruere (
 
 i32
 harena_vorago_aulam_instruere (
-    HarenaRes* res,
-          i64  semen)
+            HarenaRes* res,
+    HarenaCameraGenus  camera,
+                  i64  semen)
 {
     Sors sors;
      i32 numerus = ZEPHYRUM;
@@ -611,10 +699,14 @@ harena_vorago_aulam_instruere (
     per (k = ZEPHYRUM; k < (i32)(magnitudo(AULAE)
         / magnitudo(AULAE[ZEPHYRUM])); k++)
     {
+                      HarenaResGenus genus = camera
+                          == HARENA_CAMERA_OFFICINAE
+                          && AULAE[k].genus == HARENA_RES_ARCA
+                          ? HARENA_RES_LEBES : AULAE[k].genus;
                       f32 latitudo  =
-                          harena_res_latitudo(AULAE[k].genus);
+                          harena_res_latitudo(genus);
            constans Cella* c         = &CELLAE[AULAE[k].cella];
-                      b32  ad_murum = AULAE[k].genus
+                      b32  ad_murum = genus
                           < HARENA_RES_FORMAE;
 
         per (j = ZEPHYRUM; j < AULAE[k].numerus; j++)
@@ -623,7 +715,7 @@ harena_vorago_aulam_instruere (
                   i32 conatus;
 
             memset(&r, ZEPHYRUM, magnitudo(r));
-            r.genus     = AULAE[k].genus;
+            r.genus     = genus;
             r.varietas  = sors_intra(&sors, XII);
             r.versio    = _versio(&sors);
             per (conatus = ZEPHYRUM; conatus < CONATUS; conatus++)
