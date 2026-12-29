@@ -376,6 +376,8 @@
 #include "ambulator_unda.h"
 #include "ambulator_visor.h"
 #include "ambulator_visor_pictura.h"
+#include "harena_ictus_pictura.h"
+#include "pugna_ictus.h"
 #include "harena_elementa_pictura.h"
 #include "harena_iactus_pictura.h"
 #include "harena_sonus.h"
@@ -826,6 +828,8 @@ nomen structura {
     /* TELUM SUB CAELO (ambulator_visor.h): bulla aut clavis tenta */
             AmbulatorVisor  visor;
      AmbulatorVisorPictura* visoris_pictura;
+                PugnaIctus  ictus;          /* artes ictuum */
+       HarenaIctusPictura* ictuum_pictura;
                HarenaSonus  visoris_soni;
                        b32  iactus_bulla;
                        b32  iactus_clavis;
@@ -1295,55 +1299,6 @@ _notitiam_artium (
     redde VERUM;
 }
 
-/* INITIUM LUDI claves et notitias omnes capit dum patet; ligamina
- * eadem ac tabellae artium. Redde: VERUM si captum est */
-interior b32
-_clavem_electionis (
-              Cursus* cursus,
-    constans Eventus* e)
-{
-    si (!cursus->in_electione)
-    {
-        redde FALSUM;
-    }
-    si (e->genus == EVENTUS_CLAVIS_DEPRESSUS)
-    {
-        cursus->electio->per_moderamen = FALSUM;
-    }
-    (vacuum)ligamina_eventum_accipere(&cursus->artium.ligamina, e);
-    redde VERUM;
-}
-
-interior b32
-_notitiam_electionis (
-                       Cursus* cursus,
-    constans ModeramenNotitia* n)
-{
-    si (!cursus->in_electione)
-    {
-        redde FALSUM;
-    }
-    si (   n->genus         == MODERAMEN_NOTITIA_MUTATA
-        && n->lectio.bullae != ZEPHYRUM)
-    {
-        cursus->electio->per_moderamen = VERUM;
-    }
-    ligamina_notitiam_accipere(&cursus->artium.ligamina, n);
-    cursus->bulla_intus      = VERUM;
-    cursus->bullae_temporis  = n->lectio.bullae;
-    redde VERUM;
-}
-
-/* cum index patet, persona per claves [ ] non mutatur: servati est */
-interior b32
-_clavem_personae_tacere (
-     constans Cursus* cursus,
-    constans Eventus* e)
-{
-    redde cursus->electio && e->genus == EVENTUS_CLAVIS_DEPRESSUS
-        && (e->datum.clavis.runa == '[' || e->datum.clavis.runa == ']');
-}
-
 /* TELUM SUB CAELO: persona foris est, tormentum quiescit */
 interior b32
 _telum_licet (
@@ -1513,6 +1468,55 @@ _clavem_teli (
         ordinarius:
             redde FALSUM;
     }
+}
+
+/* INITIUM LUDI claves et notitias omnes capit dum patet; ligamina
+ * eadem ac tabellae artium. Redde: VERUM si captum est */
+interior b32
+_clavem_electionis (
+              Cursus* cursus,
+    constans Eventus* e)
+{
+    si (!cursus->in_electione)
+    {
+        redde FALSUM;
+    }
+    si (e->genus == EVENTUS_CLAVIS_DEPRESSUS)
+    {
+        cursus->electio->per_moderamen = FALSUM;
+    }
+    (vacuum)ligamina_eventum_accipere(&cursus->artium.ligamina, e);
+    redde VERUM;
+}
+
+interior b32
+_notitiam_electionis (
+                       Cursus* cursus,
+    constans ModeramenNotitia* n)
+{
+    si (!cursus->in_electione)
+    {
+        redde FALSUM;
+    }
+    si (   n->genus         == MODERAMEN_NOTITIA_MUTATA
+        && n->lectio.bullae != ZEPHYRUM)
+    {
+        cursus->electio->per_moderamen = VERUM;
+    }
+    ligamina_notitiam_accipere(&cursus->artium.ligamina, n);
+    cursus->bulla_intus      = VERUM;
+    cursus->bullae_temporis  = n->lectio.bullae;
+    redde VERUM;
+}
+
+/* cum index patet, persona per claves [ ] non mutatur: servati est */
+interior b32
+_clavem_personae_tacere (
+     constans Cursus* cursus,
+    constans Eventus* e)
+{
+    redde cursus->electio && e->genus == EVENTUS_CLAVIS_DEPRESSUS
+        && (e->datum.clavis.runa == '[' || e->datum.clavis.runa == ']');
 }
 
 /* X in terra infinita: tempus anni proximum. Bulla ex notitia
@@ -2704,6 +2708,48 @@ _gigantis_gradum_ornare (
     }
 }
 
+/* quod artes ictuum hoc gradu fecerunt: frusta */
+interior vacuum
+_ictus_ornare (
+    Cursus* cursus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < cursus->ictus.eventuum; k++)
+    {
+        constans PugnaIctusEventus* e = &cursus->ictus.eventus[k];
+
+        commutatio (e->genus)
+        {
+            casus PUGNA_ICTUS_EVENTUS_FALX_SECAT:
+            casus PUGNA_ICTUS_EVENTUS_FALX_FRANGITUR:
+                ambulator_pugna_picturam_spargere(
+                    cursus->pugnae_pictura,
+                    AMBULATOR_FRUSTUM_SCINTILLAE, e->x, e->y, e->z,
+                    VIII, 5.0f, 0.18f, 0.35f);
+                frange;
+            casus PUGNA_ICTUS_EVENTUS_GYRUS:
+                ambulator_pugna_picturam_spargere(
+                    cursus->pugnae_pictura, AMBULATOR_FRUSTUM_PULVERIS,
+                    e->x, e->y + 0.2f, e->z, XII, 6.0f, 0.4f, 0.4f);
+                frange;
+            casus PUGNA_ICTUS_EVENTUS_ANULUS:
+                ambulator_pugna_picturam_spargere(
+                    cursus->pugnae_pictura, AMBULATOR_FRUSTUM_GLACIEI,
+                    e->x, e->y + 0.3f, e->z, XXIV, 9.0f, 0.24f, 0.5f);
+                frange;
+            casus PUGNA_ICTUS_EVENTUS_TONITRUS:
+                ambulator_pugna_picturam_spargere(
+                    cursus->pugnae_pictura, AMBULATOR_FRUSTUM_FULGORIS,
+                    e->x, e->y + 0.5f, e->z, XXIV, 10.0f, 0.24f, 0.4f);
+                frange;
+            casus PUGNA_ICTUS_EVENTUS_FALX:
+            ordinarius:
+                frange;
+        }
+    }
+}
+
 interior vacuum
 _pugnae_gradum_ornare (
             vacuum* contextus,
@@ -2725,8 +2771,10 @@ _pugnae_gradum_ornare (
     _gigantis_gradum_ornare(cursus, pugna);
     ambulator_visor_picturam_gradui(cursus->visoris_pictura,
         &cursus->visor, cursus->pugnae_pictura);
+    _ictus_ornare(cursus);
     si (cursus->pugnae_sonant)
     {
+        harena_ictus_sonare(&cursus->ictus, &cursus->visoris_soni);
         harena_iactus_sonare(&cursus->visor.iactus,
             &cursus->visoris_soni);
         harena_elementa_sonare(&cursus->visor.elementa,
@@ -2751,6 +2799,8 @@ _telum_gradui (
     q.modi[TELUM_GLANS]  = cursus->possessiones.artes.nodi[ZEPHYRUM];
     q.modi[TELUM_ARCUS]  = cursus->possessiones.artes.nodi[
         ARTES_ARCUS(ZEPHYRUM)];
+    pugna_ictus_gradi(&cursus->ictus, pugna, mores,
+        &cursus->visor.elementa.leges, PUGNA_DT);
     ambulator_visor_gradui(&cursus->visor, &q, pugna, PUGNA_DT);
 }
 
@@ -2890,7 +2940,10 @@ _pugnam_parare (
     }
     cursus->visoris_pictura = ambulator_visor_pictura_creare(
         cursus->piscina);
-    si (!cursus->visoris_pictura)
+    cursus->ictuum_pictura = harena_ictus_pictura_creare(
+        cursus->piscina);
+    pugna_ictus_incipere(&cursus->ictus);
+    si (!cursus->visoris_pictura || !cursus->ictuum_pictura)
     {
         imprimere("ambulator: telum: memoria deest\n");
         redde;
@@ -3062,6 +3115,10 @@ _pugnam_curare (
     corda  = ambulator_visor_curare(&cursus->visor,
         &cursus->constitutio.visor, &m->lusor, &cursus->pugna.pugna,
         q.licet && cursus->veli_status == VELUM_NULLUM, q.secundae);
+    cursus->ictus.lusores[ZEPHYRUM].modi =
+        cursus->possessiones.artes.nodi[ARTES_ICTUS(ZEPHYRUM)];
+    pugna_ictus_ante(&cursus->ictus, &cursus->pugna.pugna);
+    corda = pugna_ictus_vivit(&cursus->ictus) || corda;
     si (corda)
     {
         ambulator_pingendum_ponere(&cursus->ambulator);
@@ -3150,6 +3207,8 @@ _pugnam_locare (
                 * STEREOMETRIA_PI / 180.0f);
     }
     ambulator_visor_locare(cursus->visoris_pictura, &cursus->visor,
+        &a->pugna, cursus->pro.index, a->pars);
+    harena_ictus_locare(cursus->ictuum_pictura, &cursus->ictus,
         &a->pugna, cursus->pro.index, a->pars);
     si (cursus->praeda_pingitur)
     {
@@ -4572,6 +4631,7 @@ _saltum_curare (
         {
             ambulator_pugna_purgare(&cursus->pugna, &m->lusor);
             ambulator_visor_purgare(&cursus->visor);
+            pugna_ictus_purgare(&cursus->ictus);
         }
         unda_lusor_purgare(&cursus->unda.lusor, &m->lusor);
         cursus->saltus_fractus = !mundus_latus_locum_dare(m,
@@ -6625,6 +6685,7 @@ _hypogeum_intrare (
         &cursus->ambulator.latus.lusor);
     mundus_latus_focus_amissus(&cursus->ambulator.latus);
     ambulator_visor_purgare(&cursus->visor);
+    pugna_ictus_purgare(&cursus->ictus);
     _telum_solvere(cursus);
     cursus->longe_tenta  = FALSUM;
     /* qui intus desinit ante os incipit, non in ipso ore */
@@ -7402,6 +7463,9 @@ _ad_electionem_redire (
     unda_lusor_purgare(&cursus->unda.lusor,
         &cursus->ambulator.latus.lusor);
     mundus_latus_focus_amissus(&cursus->ambulator.latus);
+    ambulator_visor_purgare(&cursus->visor);
+    pugna_ictus_purgare(&cursus->ictus);
+    _telum_solvere(cursus);
     cursus->longe_tenta = FALSUM;
     _electionem_monstrare(cursus, cursus->electio->via);
     _notare(cursus, "initium ludi");

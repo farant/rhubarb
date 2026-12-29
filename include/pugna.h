@@ -106,6 +106,19 @@ nomen structura {
            f32 cursus_auctus;    /* pars celeritatis: 1 duplicat */
            b32 natat;            /* pictori: vocans ponit; pugna
                                   * ipsa aquam non novit */
+                                 /* AUCTUS ICTUUM (ictus.h): item */
+           f32 ictus_longior;    /* unitates distantiae additae */
+           f32 ictus_latior;     /* gradus dimidio angulo additi */
+           b32 finis_circumit;   /* ultimus catenae undique ferit */
+           i32 ictus_additi;     /* catena longior */
+           b32 catena_perpetua;  /* post ultimum denuo incipit */
+           f32 finis_tollit;     /* celeritas sursum; 0: solita */
+           b32 finis_quatit;     /* ultimus etiam solum quatit */
+           f32 impressio_aucta;  /* pars radii: 1 duplicat */
+                                 /* pugna scribit: */
+           i32 ictus_ordo;       /* quotus in catena, a ZEPHYRUM */
+           i32 percussae[II];    /* vexilla creaturarum quas hoc gradu
+                                  * ipse percussit */
 } PugnaAthleta;
 
 nomen enumeratio {
@@ -383,6 +396,28 @@ pugna_corpus_movere (
                f32  motus_x,
                f32  motus_y,
                f32  motus_z);
+
+/* distantia et angulus (dimidius, gradus) ictus quem athleta nunc fert,
+ * auctibus inclusis. Angulus CLXXX: undique */
+f32
+pugna_ictus_distantia (
+      constans PugnaMores* mores,
+    constans PugnaAthleta* athleta);
+
+f32
+pugna_ictus_angulus (
+      constans PugnaMores* mores,
+    constans PugnaAthleta* athleta);
+
+f32
+pugna_impressionis_distantia (
+      constans PugnaMores* mores,
+    constans PugnaAthleta* athleta);
+
+/* ictus catenae ultimus est? */
+b32
+pugna_ictus_ultimus (
+    constans PugnaAthleta* athleta);
 
 /* creaturae vivae (morientes non numerantur) */
 i32

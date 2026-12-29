@@ -380,6 +380,21 @@ The bow: a straight shot, beside the thrown acorn. It uses the rules of
 |---|---|---|
 | `arcus` | What one arrow does, and what each of the 21 bow skills changes. | `arcus_sagitta(&base)`, then `arcus_componere(&base, IACTUS_VEXILLUM(ARCUS_IGNEA), &shot)` |
 
+### `ictus`
+
+Skills for the melee swing. The tree has the same shape as those of the
+acorn and the bow; `artes` holds the points for all three.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `ictus` | The names and one-line descriptions of the 21 melee skills, in the order of the tree. | `ictus_modi_descriptio(ICTUS_FALX)` |
+
+### `pugna_ictus`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pugna_ictus` | What the melee skills do in a fight: longer and wider swings, longer combos, flying blades, the whirlwind, the frost ring, the line of fire, thunder on a slam. Works in the dungeon and in the open world; without skills the fight stays exactly as it was. | set `ictus.lusores[k].modi`, then `pugna_ictus_ante(&ictus, &pugna)` before and `pugna_ictus_gradi(&ictus, &pugna, &mores, &elementa, PUGNA_DT)` after every step |
+
 ### `telum`
 
 | Module | What it is for | Start with |
@@ -865,6 +880,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_iactus_pictura` | Draws acorns, turrets, the aimed path with its landing circle, and the throws left above the head. | `harena_iactus_locare(ip, &iactus, index, mundi)` |
 | `harena_machinae` | Things on joints in the dungeon, in the same physics world as the barrels: double doors in ordinary doorways that swing when somebody walks through, a hit, an acorn or a blast moves them, and close by themselves; lanterns on chains at the pillars that fall and burn when hit again or hard; lifts beside high platforms that rise when a player stands on them and put a heart on the platform; mills on bridge crossings whose turning beam shoves players and creatures, can be jumped, and hurts creatures when a hit whirls it. The way to the stairs never needs any of them. The setting harena.machinae says how many of the places get a door, lift or mill, in percent; 0 removes all of them. | `harena_machinae_ante(m, partes, &h, &pugna)` before `harena_hypogeum_gradi`; after the acorns and before `harena_elementa_gradi`: `harena_machinae_post(...)`; `harena_descensus` does both |
 | `harena_machinae_pictura` | Draws doors, lanterns, chains, brackets, lifts and mills, smoothly between two steps; throws sparks and plays the sounds. | `harena_machinae_locare(p, machinae, hypogeum, index, pars)` |
+| `harena_ictus_pictura` | Draws what the melee skills do: flying blades, the whirlwind, the frost ring, the shaken ground, and swings in the colour of their element. The dungeon and the open world both use it. | `harena_ictus_locare(p, &ictus, &pugna, index, pars)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
 | `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |
 | `harena_acta` | Records and replays the player's input. | `harena_acta_addere(&acta, voluntates)` |
