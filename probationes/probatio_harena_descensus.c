@@ -406,7 +406,66 @@ _sectio_iactus (
         (i32)HARENA_DOLIUM_ARDET);
 }
 
+/* dolium frigidum: creatura iuxta non laeditur sed riget, glacies in
+ * solo manet; ictus sequens frangit */
+interior vacuum
+_sectio_frigus (
+    CredoContextus* c)
+{
+    HarenaElementaMores  frigus  = harena_elementa_mores_ordinarii();
+                  Ludus* l       = NIHIL;
+          PugnaElementa* e;
+           HarenaDolium* d;
+                    i64  semen;
+                    i32  index;
+                    i32  k;
+
+    (vacuum)c;
+    per (semen = I; semen < C; semen++)
+    {
+        l = _ludum_parare(semen);
+        si (l->d.hypogeum.doliorum > ZEPHYRUM)
+        {
+            frange;
+        }
+    }
+    CREDO_MAIOR_I32(l->d.hypogeum.doliorum, ZEPHYRUM);
+    si (l->d.hypogeum.doliorum == ZEPHYRUM)
+    {
+        redde;
+    }
+    e                  = &l->d.elementa.leges;
+    d                  = &l->d.hypogeum.dolia[ZEPHYRUM];
+    l->mores.elementa  = &frigus;
+    frigus.dolia       = VERUM;
+    index = pugna_creaturam_addere(&l->p, &l->pugnae, PUGNA_LIMAX, 1.0f,
+        d->x + 0.9f, d->z);
+    l->p.creaturae[index].vita    = C;
+    l->p.creaturae[index].dormit  = VERUM;
+    CREDO_GRADUS("explodit: riget, vita integra, macula iacet");
+    harena_hypogeum_dolia_accendere(&l->d.hypogeum, &l->p,
+        &l->incolarum, d->x, d->z, 0.5f);
+    per (k = ZEPHYRUM; k < 300u && !pugna_elementa_riget(e, &l->p,
+        index); k++)
+    {
+        (vacuum)_gradus(l, _versus(0.0f, 0.0f));
+    }
+    CREDO_VERUM(pugna_elementa_riget(e, &l->p, index));
+    CREDO_VERUM(e->maculae[ZEPHYRUM].adest);
+    CREDO_AEQUALIS_S32(l->p.creaturae[index].vita, (s32)C);
+
+    CREDO_GRADUS("ictus frangit");
+    (vacuum)pugna_creaturam_percutere(&l->p, &l->pugnae, index, I, 1.0f,
+        0.0f, 2.0f);
+    (vacuum)_gradus(l, _versus(0.0f, 0.0f));
+    CREDO_FALSUM(pugna_elementa_riget(e, &l->p, index));
+    CREDO_AEQUALIS_S32(l->p.creaturae[index].vita, (s32)C - (s32)I
+        - pugna_elementa_forma(PUGNA_ELEMENTUM_FRIGUS)
+        ->fracturae_damnum);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "frigus", _sectio_frigus, _parare, _purgare, NIHIL, NIHIL },
     { "iactus", _sectio_iactus, _parare, _purgare, NIHIL, NIHIL },
     { "carrus", _sectio_carrus, _parare, _purgare, NIHIL, NIHIL },
     { "vorago", _sectio_vorago, _parare, _purgare, NIHIL, NIHIL },

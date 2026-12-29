@@ -21,6 +21,7 @@
 #include "harena_descensus.h"
 #include "harena_gigas_pictura.h"
 #include "harena_hypogeum_pictura.h"
+#include "harena_elementa_pictura.h"
 #include "harena_iactus_pictura.h"
 #include "harena_merces_pictura.h"
 #include "harena_mores.h"
@@ -43,6 +44,8 @@ nomen structura {
         HarenaGigasPictura* gigantis;
        HarenaMercesPictura* mercium;
        HarenaIactusPictura* iactuum;
+     HarenaElementaPictura* elementorum;
+            constans Pugna* pugna;       /* gradus ultimi; NIHIL ante */
   constans HarenaDescensus* descensus;
                        b32  gigas_pingitur;
 } HarenaDescensusPictura;
@@ -66,7 +69,8 @@ harena_descensus_picturam_locare (
 /* muri, porta, scala: post harena_descensus_gradi */
 vacuum
 harena_descensus_picturam_gradui (
-    HarenaDescensusPictura* p);
+    HarenaDescensusPictura* p,
+            constans Pugna* pugna);
 
 /* gigas aulae */
 vacuum

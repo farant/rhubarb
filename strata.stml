@@ -115,7 +115,7 @@
     <familia titulus="diurnum" moduli="diurnum"/>
     <familia titulus="pugna"
              descriptio="certamen in plano: ictus, fuga, impressio, creaturae, undae; sine pictura"
-             moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_solum
+             moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_elementa pugna_solum
                      gigas gigas_mores"/>
     <familia titulus="merces" utitur="pugna pedisequi"
              descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
@@ -196,7 +196,8 @@
              descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
              moduli="explosio harena_acta harena_apparatus harena_carrus harena_carrus_campus
                      harena_carrus_pictura harena_conclave harena_descensus
-                     harena_descensus_pictura harena_fenestra
+                     harena_descensus_pictura harena_elementa
+                     harena_elementa_pictura harena_fenestra
                      harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura
                      harena_iactus harena_iactus_pictura
                      harena_lateris_formae

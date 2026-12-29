@@ -4,7 +4,9 @@
 #include "delineare_mandata.h"
 #include "gigas_mores.h"
 #include "harena_apparatus.h"
+#include "harena_elementa.h"
 #include "harena_fenestra.h"
+#include "harena_iactus.h"
 #include "harena_mores.h"
 #include "harena_scriptura.h"
 #include "harena_sonus.h"
@@ -32,6 +34,8 @@ structura AmbulatorHypogeum {
        HypogeumMores  incolarum;
           GigasMores  gigantis;
    HarenaMercesMores  mercium;
+   HarenaIactusMores  iactuum;
+ HarenaElementaMores  elementorum;
             Ligamina  ligamina;
          GradusAequi  aequi;
          HarenaSonus  sonus;
@@ -67,6 +71,8 @@ ambulator_hypogeum_creare (
     h->incolarum  = hypogeum_mores_ordinarii();
     h->gigantis   = gigas_mores_ordinarii();
     h->mercium    = harena_merces_mores_ordinarii();
+    h->iactuum      = harena_iactus_mores_ordinarii();
+    h->elementorum  = harena_elementa_mores_ordinarii();
     h->scriptura  = tabula_pixelorum_creare_nuda(piscina,
         HARENA_SCRIPTURAE_LATITUDO, HARENA_SCRIPTURAE_ALTITUDO);
     si (   !h->scriptura
@@ -93,8 +99,11 @@ _mores (
     m.incolarum   = &h->incolarum;
     m.gigantis    = &h->gigantis;
     m.mercium     = &h->mercium;
+    m.iactus      = &h->iactuum;
+    m.elementa    = &h->elementorum;
     m.saltus_per  = h->visus.saltus_per;
     m.carrus_per  = h->visus.carrus_per;
+    m.vorago_per  = h->visus.vorago_per;
     redde m;
 }
 
@@ -199,7 +208,7 @@ _voluntas (
         HARENA_ACTIO_DEXTRORSUM, ligamina_baculus(l).dextrorsum);
     sursum = ligamina_axis(l, HARENA_ACTIO_DEORSUM,
         HARENA_ACTIO_SURSUM, ligamina_baculus(l).sursum);
-    si (h->descensus.in_saltu || h->descensus.in_carro)
+    si (harena_descensus_extra_hypogeum(&h->descensus))
     {
         v.x  = dextrorsum;
         v.z  = -sursum;
@@ -217,6 +226,31 @@ _voluntas (
     redde v;
 }
 
+/* L aut trahens dexter; baculus dexter dirigit, aliter hostis proximus
+ * petitur */
+interior IactusVoluntas
+_iactus_voluntas (
+    AmbulatorHypogeum* h)
+{
+             Ligamina* l = &h->ligamina;
+       IactusVoluntas  v;
+    ModeramenIntentum  b;
+
+    b = moderamen_lusor_intentum_dexter(&l->lusor);
+    memset(&v, ZEPHYRUM, magnitudo(v));
+    si (h->automaton)
+    {
+        redde v;
+    }
+    v.iacit = ligamina_ictum(l, HARENA_ACTIO_IACTUS)
+        || ligamina_tenta(l, HARENA_ACTIO_IACTUS);
+    si (b.dextrorsum != 0.0f || b.sursum != 0.0f)
+    {
+        harena_directio_mundi(b.dextrorsum, b.sursum, &v.x, &v.z);
+    }
+    redde v;
+}
+
 /* gradus unus. FALSUM: foras */
 interior b32
 _gradi (
@@ -231,7 +265,8 @@ _gradi (
     HarenaDescensusEventus  eventus;
 
     memset(voluntates, ZEPHYRUM, magnitudo(voluntates));
-    voluntates[ZEPHYRUM] = _voluntas(h);
+    voluntates[ZEPHYRUM]            = _voluntas(h);
+    d->iactus.voluntates[ZEPHYRUM]  = _iactus_voluntas(h);
     h->pugna.athletae[ZEPHYRUM].portata
         = h->visus.portata[h->persona[ZEPHYRUM]];
     h->prior  = h->pugna;
@@ -242,7 +277,7 @@ _gradi (
     {
         redde FALSUM;
     }
-    si (!a_latere && !d->in_saltu && !d->in_carro)
+    si (!a_latere && !harena_descensus_extra_hypogeum(d))
     {
         harena_recessum_curare(&h->recessus, &h->pugna);
     }
@@ -252,9 +287,10 @@ _gradi (
         redde FALSUM;
     }
     si (   eventus != HARENA_DESCENSUS_LOCUS_NOVUS
-        || (!d->in_saltu && !d->in_carro))
+        || !harena_descensus_extra_hypogeum(d))
     {
-        harena_descensus_picturam_gradui(&h->apparatus.descensus);
+        harena_descensus_picturam_gradui(&h->apparatus.descensus,
+            &h->pugna);
     }
     harena_picturam_gradui(h->apparatus.pictura, &h->pugna, &h->mores,
         &visus);
@@ -317,7 +353,9 @@ _scribere (
                          i32  albus  = RGB(CCL, CCL, CCXL);
                          i32  aurum  = RGB(CCLV, CCXX, CXX);
 
-    harena_scriptura_tenebrae(s, d->in_carro
+    harena_scriptura_tenebrae(s, d->in_voragine
+        ? harena_scripturae_vis_voraginis(d->vorago, d->adventus)
+        : d->in_carro
         ? harena_scripturae_vis_carri(d->carrus, d->adventus)
         : harena_scripturae_vis(&d->hypogeum, d->in_saltu
         ? d->saltus : NIHIL, d->adventus));
@@ -327,6 +365,11 @@ _scribere (
     si (d->in_saltu)
     {
         harena_scriptura_saltus(s, d->saltus, &h->pugna, d->adventus);
+    }
+    alioquin si (d->in_voragine)
+    {
+        harena_scriptura_vorago(s, d->vorago, &h->pugna, &d->merces,
+            &h->mercium, d->adventus);
     }
     alioquin si (d->in_carro)
     {
@@ -351,8 +394,8 @@ _scribere (
         harena_scriptura_linea(s, CXXXIX, VERUM, aurum,
             "Keep walking up the stairs to go back outside");
     }
-    alioquin si (   h->pugna.passus < CDXX && !d->in_saltu
-                 && !d->in_carro
+    alioquin si (   h->pugna.passus < CDXX
+                 && !harena_descensus_extra_hypogeum(d)
                  && harena_descensus_profunditas(d) <= I)
     {
         harena_scriptura_linea(s, CXXXIX, VERUM, aurum,
@@ -360,7 +403,7 @@ _scribere (
         harena_scriptura_linea(s, CL, VERUM, albus,
             "WASD move  J strike  Space jump  K dash");
         harena_scriptura_linea(s, CLXI, VERUM, albus,
-            "P pauses, and lets you leave");
+            "L throws an acorn, P pauses or leaves");
     }
 }
 

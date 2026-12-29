@@ -9,7 +9,8 @@
  *              [-numeri VIA] [-acta VIA] [-inscribe VIA] [-semen N]
  *              [-automaton] [-fixus] [-occulta] [-quadra N]
  *              [-capturae A,B,C] [-basis VIA] [-rogationes 0|1|VIA]
- *              [-volume 0..100] [-hypogeum | -gigas] [-saltus] [-vorago] [-duo]
+ *              [-volume 0..100] [-hypogeum | -gigas] [-saltus]
+ *              [-vorago] [-duo]
  *   bin/harena -rogare VERBA   ludum currentem rogare aut mutare
  *
  * Claves: sagittae aut WASD; J aut X ferit; spatium salit (et in aere
@@ -169,48 +170,49 @@ HarenaDescensusPictura  descensus_pictura;
              GigasMores  gigantis;
      HarenaGigasPictura* gigantis_pictura;
         HarenaScriptura  scriptor;
-      HarenaMercesMores  mercium;
-                    s32  glandes;        /* initio ludi */
-                    s32  asseclae;       /* item */
-                    b32  formae;         /* item: variae */
-                    i32  athletarum;
-                    b32  socius_abest;   /* moderamen eius seiunctum */
-                    f32  recessus;       /* oculi, cum duo distant */
-            Constitutio* tabula;
-        ConstitutioActa* numeri;
-                Volumen* volumen;
-     ConstitutioTabella  tabella;
-         HarenaFenestra  fenestra;
-          HarenaPictura* pictura;
-            HarenaSonus  sonus;
-               ActaLudi  acta;
-                    b32  acta_dantur;
-               ActaLudi  inscripta;
-                    b32  inscribitur;
-         HorologiumLudi  tempus;
-            PassusFixus  passus;        /* indices capturarum */
-                Captura  captura;
-             Rogationes  rogationes;
-              character  petita[CAPTURA_TITULUS_MAXIMUS];
-        TabulaPixelorum* scriptura;
-        QuadrorumCensus  census;
-                    b32  automaton;
-                    b32  automaton_iacit;
-                    b32  pausa;
-                    b32  tabella_patet;
-                    i32  tenta_gradus;  /* clavis tabellae */
-      HarenaIactusMores  iactuum;
-                    i32  mus_gradus;    /* mus adhuc petit; 0: non */
-                    i32  persona[PUGNA_ATHLETAE];
-                    i32  persona_quadra;  /* titulus adhuc monstratur */
-                    i32  persona_mutata;  /* cuius titulus */
-                    i32  semen;
-                    b32  semen_datum;
-                    i32  finis_gradus;  /* post exitum pugnae */
-                    i32  victoriae;
-                    b32  exeundum;
-                    b32  fractum;
-                    i32  quadra;
+     HarenaMercesMores  mercium;
+                   s32  glandes;        /* initio ludi */
+                   s32  asseclae;       /* item */
+                   b32  formae;         /* item: variae */
+                   i32  athletarum;
+                   b32  socius_abest;   /* moderamen eius seiunctum */
+                   f32  recessus;       /* oculi, cum duo distant */
+           Constitutio* tabula;
+       ConstitutioActa* numeri;
+               Volumen* volumen;
+    ConstitutioTabella  tabella;
+        HarenaFenestra  fenestra;
+         HarenaPictura* pictura;
+           HarenaSonus  sonus;
+              ActaLudi  acta;
+                   b32  acta_dantur;
+              ActaLudi  inscripta;
+                   b32  inscribitur;
+        HorologiumLudi  tempus;
+           PassusFixus  passus;        /* indices capturarum */
+               Captura  captura;
+            Rogationes  rogationes;
+             character  petita[CAPTURA_TITULUS_MAXIMUS];
+       TabulaPixelorum* scriptura;
+       QuadrorumCensus  census;
+                   b32  automaton;
+                   b32  automaton_iacit;
+                   b32  pausa;
+                   b32  tabella_patet;
+                   i32  tenta_gradus;  /* clavis tabellae */
+     HarenaIactusMores  iactuum;
+   HarenaElementaMores  elementorum;
+                   i32  mus_gradus;    /* mus adhuc petit; 0: non */
+                   i32  persona[PUGNA_ATHLETAE];
+                   i32  persona_quadra;  /* titulus adhuc monstratur */
+                   i32  persona_mutata;  /* cuius titulus */
+                   i32  semen;
+                   b32  semen_datum;
+                   i32  finis_gradus;  /* post exitum pugnae */
+                   i32  victoriae;
+                   b32  exeundum;
+                   b32  fractum;
+                   i32  quadra;
 } Cursus;
 
 
@@ -232,7 +234,8 @@ _usus (vacuum)
         "              [-hypogeum [-duo] [-solum N]\n"
         "               [-cubiculum ROOM | -saltus | -carrus"
         " | -vorago]\n"
-        "               [-glandes N] [-modi split,bounce,big,sprout]\n"
+        "               [-glandes N] [-modi split,bounce,big,sprout,\n"
+        "                frost-barrels]\n"
         "               [-asseclae N [-formae]]]\n"
         "              [-gigas [-duo]]\n"
         "       harena -rogare WORDS\n"
@@ -466,6 +469,7 @@ _tabulam_parare (
     cursus->in_gigante      = o->gigas;
     cursus->mercium         = harena_merces_mores_ordinarii();
     cursus->iactuum         = harena_iactus_mores_ordinarii();
+    cursus->elementorum     = harena_elementa_mores_ordinarii();
     cursus->glandes         = o->glandes;
     cursus->asseclae        = o->asseclae;
     cursus->formae          = o->formae;
@@ -474,6 +478,8 @@ _tabulam_parare (
         /* prima: ordine declarationis in tabella stant */
         || !harena_iactus_mores_instituere(cursus->tabula,
             &cursus->iactuum, &causa)
+        || !harena_elementa_mores_instituere(cursus->tabula,
+            &cursus->elementorum, &causa)
         || !pugna_constitutio_instituere(cursus->tabula, &cursus->mores,
             &causa)
         || !harena_mores_instituere(cursus->tabula, &cursus->visus,
@@ -486,7 +492,7 @@ _tabulam_parare (
             &cursus->mercium, &causa)
         || !constitutio_tabella_initiare(&cursus->tabella,
             cursus->tabula, o->hypogeum
-            ? "iactus pugna harena hypogeum merces"
+            ? "iactus elementa pugna harena hypogeum merces"
             : (o->gigas ? "gigas pugna harena" : "pugna harena")))
     {
         fprintf(stderr, "harena: %s\n", causa.textus);
@@ -597,12 +603,15 @@ _modos_ponere (
     hic_manens constans structura {
         constans character* titulus;
         constans character* iussum;
-    } MODI[IACTUS_MODI] = {
+    } MODI[] = {
         { "split", "pone iactus.finde verum" },
         { "bounce", "pone iactus.resili verum" },
         { "big", "pone iactus.auge verum" },
-        { "sprout", "pone iactus.germina verum" }
+        { "sprout", "pone iactus.germina verum" },
+        { "frost-barrels", "pone elementa.dolia verum" }
     };
+    constans i32 numerus = (i32)(magnitudo(MODI)
+        / magnitudo(MODI[ZEPHYRUM]));
     ConstitutioCausa causa;
                  i32 k;
 
@@ -610,7 +619,7 @@ _modos_ponere (
     {
         memoriae_index longitudo = strcspn(modi, ",");
 
-        per (k = ZEPHYRUM; k < IACTUS_MODI; k++)
+        per (k = ZEPHYRUM; k < numerus; k++)
         {
             si (   strlen(MODI[k].titulus) == longitudo
                 && !strncmp(modi, MODI[k].titulus, longitudo))
@@ -619,7 +628,7 @@ _modos_ponere (
             }
         }
         causa.textus[ZEPHYRUM] = '\0';
-        si (   k == IACTUS_MODI || !_ponere(cursus, MODI[k].iussum,
+        si (k == numerus || !_ponere(cursus, MODI[k].iussum,
             &causa))
         {
             fprintf(stderr, "harena: -modi %s? %s\n", modi,
@@ -688,6 +697,7 @@ _mores_descensus (
     m.gigantis    = &cursus->gigantis;
     m.mercium     = &cursus->mercium;
     m.iactus      = &cursus->iactuum;
+    m.elementa    = &cursus->elementorum;
     m.saltus_per  = cursus->visus.saltus_per;
     m.carrus_per  = cursus->visus.carrus_per;
     m.vorago_per  = cursus->visus.vorago_per;
@@ -1811,7 +1821,8 @@ _descensum_agere (
     si (   eventus != HARENA_DESCENSUS_LOCUS_NOVUS
         || !harena_descensus_extra_hypogeum(d))
     {
-        harena_descensus_picturam_gradui(&cursus->descensus_pictura);
+        harena_descensus_picturam_gradui(&cursus->descensus_pictura,
+            &cursus->pugna);
     }
 }
 

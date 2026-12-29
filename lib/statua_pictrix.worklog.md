@@ -988,6 +988,7 @@ automated test draws it; the CPU picture path ignores all of it.
 - `_inscriptionem_quaerere` was a linear scan, called for every placed
   model several times a frame. It is a chained hash by pointer now.
 - Geometry and texture searches stop at the highest slot ever used.
+
 ## 2026-12-28 puteus: a round cut in the ground
 
 - `StatuaPictrixLux.puteus` = x, z, radius. Pixels of materials marked
