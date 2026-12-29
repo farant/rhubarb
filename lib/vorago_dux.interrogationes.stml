@@ -1,0 +1,10 @@
+<interrogationes unitas="vorago_dux">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I watch the hole game play itself?
+    <responsum symbolum="vorago_dux_voluntas">Start bin/vorago -dux. In code, call
+      vorago_dux_voluntas each step and give the answer to
+      vorago_ludus_gradi.</responsum>
+  </interrogatio>
+
+</interrogationes>

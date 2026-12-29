@@ -1,0 +1,18 @@
+<interrogationes unitas="vorago_ludus">
+
+  <interrogatio genus="quid">
+    <quaestio! (>how does the hole game decide that something was swallowed?
+    <responsum symbolum="vorago_ludus_gradi VORAGO_IMUM">The physics world removes a body that
+      falls below VORAGO_IMUM and reports it. The game then adds its
+      volume, and the area of the hole eases to the new size.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why can the hole game always be finished?
+    <responsum symbolum="vorago_ludus_creare">Every thing fits through a hole that the
+      things before it can pay for, and the border of the field moves
+      out with anything that rolled away. probatio_vorago plays the
+      whole level with vorago_dux.</responsum>
+  </interrogatio>
+
+</interrogationes>

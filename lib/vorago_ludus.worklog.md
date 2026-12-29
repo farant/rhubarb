@@ -1,0 +1,31 @@
+# vorago: worklog
+
+## 2026-12-28 tuning of the meadow
+
+Measured with a hole swept in a straight line under each of the 100
+things, hole radius a multiple of the thing's own radius, and counted
+how many fell in. "Full" is top speed.
+
+- First numbers (gravity 9.8, speed 4.5): at full speed about half fell
+  in; the rest were tipped or pushed, and round boulders rolled up to
+  tens of metres.
+- Gravity 16 instead of 9.8: things fall in 0.5 s instead of 0.7 s, and
+  more of them are caught. 22 gave little more and looked hasty.
+- Rolling resistance 0.02 m: pushed boulders stop. A small hole at full
+  speed can still send a round one far (worst 22 m), so the border of
+  the field follows anything that leaves.
+- Speed 4.0 instead of 4.5, and smaller posts. At three quarters of full
+  speed 88 to 96 of 100 now fall in, at full speed 63 to 72. The posts
+  are what a fast hole misses: thin, tall, and passed in a few steps.
+  Kept on purpose: slowing down under a thing is the skill.
+- Field radius 21 m instead of 26 m: less empty driving. The scripted
+  player finishes in 116 s instead of 141 s.
+
+The scripted player is not a person: it stops under each thing. Whether
+the speed and the camera feel right has to be judged by hand.
+
+## 2026-12-28 pictures
+
+- The shaft is 0.4 % wider than the cut, or its 64 corners show gaps.
+- Things are drawn between two steps; the state is never changed.
+- Grass tufts are one mesh, cut by the same circle as the ground.

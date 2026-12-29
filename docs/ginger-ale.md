@@ -20,8 +20,9 @@ the layers below it, never one above.
    here; see `docs/faq.html` for how to use them.
 2. `nucleus`: the core of the engine.
 3. `supellex`: kits that several games can use.
-4. `ludus`: the two games, the walker and the platformer `saltator`, each
-   with what only it needs.
+4. `ludus`: the games: the walker, the platformer `saltator` and `vorago`,
+   where a hole in a meadow swallows everything. Each has only what it
+   needs itself.
 
 Each header starts with its purpose and, for most modules, a block
 called `USUS` with a longer example. Four small programs show whole
@@ -430,3 +431,20 @@ walker.
 | `saltator_servata` | Saved games: coins, checkpoint, wins. | `saltator_servata_aperire(&servata, via, via_campi, tabula, piscina, &notitia)` |
 | `saltator_fenestra` | The window and which key does what. | `saltator_fenestra_aperire(&f, piscina, "Saltator", latitudo, altitudo, FALSUM, VERUM)` |
 | `tools/saltator` | The program: its options and loop. | `bin/saltator -h` |
+
+### `vorago`
+
+A small game about rigid bodies: a hole in the ground is steered under
+boulders, stumps and posts, and grows with what falls in. It cannot be
+lost.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `vorago_ludus` | The state of the game, advanced one fixed step at a time. | `vorago_ludus_gradi(&ludus, &voluntas, NIHIL)` |
+| `vorago_mores` | All numbers of hole, growth, fall and camera in one place. | `vorago_mores_ordinarii()` |
+| `vorago_campus` | The meadow: which things stand where, from a seed. | `vorago_campus_struere(&campus, semen, piscina)` |
+| `vorago_dux` | A player that plays itself, to prove the level can be finished. | `vorago_dux_voluntas(&dux, &ludus)` |
+| `vorago_acta` | Records and replays the player's steering. | `vorago_acta_addere(&acta, &voluntas)` |
+| `vorago_pictura` | Draws the meadow, the hole and its shaft. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, NIHIL)` |
+| `vorago_fenestra` | The window and which key does what. | `vorago_fenestra_aperire(&f, piscina, "Vorago", latitudo, altitudo, FALSUM, VERUM)` |
+| `tools/vorago` | The program: its options and loop. | `bin/vorago -dux` |
