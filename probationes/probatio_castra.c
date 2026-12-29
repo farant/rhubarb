@@ -145,15 +145,15 @@ interior vacuum
 probare_res (
     Piscina* piscina)
 {
-      hic_manens AmbulatorCastra a;
-    TerrenumRegio regio;
-    StatuaLocatarumNumeri numeri;
-    StatuaLocatae* index;
-    constans Castra* c    = NIHIL;
-    PeculiumMores mores   = peculium_mores_ordinarii();
-         Peculium p;
-              f32 x       = 0.0f;
-              i32 k;
+      hic_manens AmbulatorCastra  a;
+                   TerrenumRegio  regio;
+           StatuaLocatarumNumeri  numeri;
+                   StatuaLocatae* index;
+                 constans Castra* c      = NIHIL;
+                   PeculiumMores  mores  = peculium_mores_ordinarii();
+                        Peculium  p;
+                             f32  x       = 0.0f;
+                             i32  k;
 
     regio = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
     peculium_incipere(&p, C);
