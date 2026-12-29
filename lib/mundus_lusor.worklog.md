@@ -23,3 +23,14 @@ NOT A SPEED-UP: the frame time the walker reports (`quadrum medium`,
 `quadrum_medium_ms`) no longer includes moving the player, because the
 clock starts at the paint decision. Do not compare that number with
 runs from before this date.
+
+## 2026-12-28: looking up to 80 degrees
+
+The lowest tilt was -5 because the eye orbits the character: lower, it
+goes into the ground behind, and the rescue (lift the eye, aim again at
+the character) undid the tilt. Now the orbit stops at
+`MUNDUS_OCULI_INCLINATIO_IMA` (-5) and only the view tilts on, so the
+eye stays where it was and the character leaves through the bottom of
+the picture. Where a slope or wall lifted the eye and aimed it down,
+the remaining way to -80 is shared out over the stick's way, so there
+is no jump and the sky can always be reached.

@@ -1,0 +1,10 @@
+<interrogationes unitas="harena_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the fight room keep a character's strike in time with the blow?
+    <responsum symbolum="harena_pictura_pingere" via="lib/harena_pictura.c">The time of the action is
+      stretched piece by piece: from the start to the moment "ictus" marked
+      in the animation, and from there to its end. So the picture lands on
+      the same step as the blow, whatever numbers are in the settings.</responsum>
+  </interrogatio>
+</interrogationes>

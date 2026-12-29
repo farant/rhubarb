@@ -255,3 +255,49 @@ Consequence: checkouts share this file. Opening it leaves the bytes
 unchanged today, but `volumen_aperire` runs migrations, so a branch that
 adds one would write to it. Work on such a branch with a copy and
 `-volumen`.
+
+## 2026-12-28 - slimes and combat (ambulator_pugna*)
+
+The fight is `pugna` as in the fight room, on real ground (`pugna_solum`),
+with slimes from `nidi`. Decisions:
+
+- Two owners of the character. While the athlete is LIBER the walker
+  moves the body and `ambulator_pugna` copies it in before each 60 Hz
+  step; in every other state the fight moves it and writes it back with
+  `mundus_corpus_ferre`. Jump and dash presses are read from the body
+  (`salire_vult`, `icere_vult`) before the world sees them, so no input
+  code changed.
+- The dash becomes the short safe dodge only while a slime hunts you
+  within 7 units; otherwise it stays the long dash.
+- Fight clips come from `assets__harena/statuae/<title>.glb`, which
+  replaces the volume's model of the same title
+  (`mundus_latus_fontem_personae_ponere`). They are supersets: same
+  skeleton, same first 17 clips. A character without the clips (the
+  sheep) turns its whole body instead.
+- Keys: X on the gamepad strikes, so the season moved to the right stick
+  click (key k stays); f dashes, so the focus mode moved to key b.
+- `-pugna` is 0 by default with `-passus`: the reference pictures stay
+  without slimes, and the scene that presses X still changes the season.
+- The sound table in `ambulator_pugna_sonus.c` is a copy of the one in
+  `harena_sonus.c` (that one opens its own output). Join them in a
+  `pugna_sonus` when the fight room files are free.
+
+## 2026-12-28 - blur strength; looking up
+
+Fran: the blur is too extreme, and the camera does not look up far.
+
+- `acies_visus` (new) holds the numbers that were inside
+  `_aciem_in_lucem`. One strength moves three of them like closing a
+  lens: smaller blur, wider sharp zone, longer transition. At 1 the
+  fields are exactly the old ones; the walker's picture at
+  `-acies-vis 100` is byte-identical to the build before (one view,
+  1920x1080).
+- Default 0.5, setting `acies.vis`. With `-passus` the default stays
+  100, so the 32 reference pictures keep their look and stay
+  comparable with older builds.
+- Keys - and = read the strength from the table, not from the struct:
+  the struct changes only between steps, so two presses in one frame
+  counted once.
+- Looking up steeply moves the sharp zone out to the sky: the character
+  is out of the picture then. It reads the player's own tilt, not
+  `-suspicere`, so the scenes that use that option do not change.

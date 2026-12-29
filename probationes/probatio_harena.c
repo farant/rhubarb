@@ -1,0 +1,219 @@
+/* probatio_harena.c - harena sine fenestra: conclave, acta cursus,
+ * mores visus, tabella numerorum */
+
+#include "latina.h"
+#include "constitutio.h"
+#include "constitutio_tabella.h"
+#include "harena_acta.h"
+#include "harena_conclave.h"
+#include "harena_mores.h"
+#include "harena_personae.h"
+#include "piscina.h"
+#include "pugna.h"
+#include "pugna_automaton.h"
+#include "pugna_constitutio.h"
+#include "credo.h"
+#include <stdio.h>
+#include <string.h>
+
+#define GRADUS  MD
+
+interior vacuum
+_sectio_conclave (
+    CredoContextus* c)
+{
+                       Pugna  p;
+                  PugnaMores  m = pugna_mores_ordinarii();
+                         i32  numerus;
+      constans HarenaColumna* columnae;
+                         i32  k;
+
+    (vacuum)c;
+    CREDO_GRADUS("columnae intra muros, longe ab athleta incipiente");
+    columnae = harena_conclavis_columnae(&numerus);
+    harena_conclave_incipere(&p, &m, I, I);
+    CREDO_AEQUALIS_I32(p.capsarum, V + numerus);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        f32 x = columnae[k].x < 0.0f ? -columnae[k].x : columnae[k].x;
+        f32 z = columnae[k].z < 0.0f ? -columnae[k].z : columnae[k].z;
+
+        CREDO_VERUM(x + columnae[k].latus < HARENAE_LATITUDO * 0.5f);
+        CREDO_VERUM(z + columnae[k].latus < HARENAE_PROFUNDITAS * 0.5f);
+        CREDO_VERUM(x + z > 3.0f);
+    }
+}
+
+interior vacuum
+_sectio_acta (
+    CredoContextus* c)
+{
+         ActaLudi acta;
+         ActaLudi lecta;
+            Pugna prima;
+            Pugna altera;
+       PugnaMores m = pugna_mores_ordinarii();
+    PugnaVoluntas v[PUGNA_ATHLETAE];
+              i32 linea = ZEPHYRUM;
+              i32 k;
+              i32 iteratae = ZEPHYRUM;
+
+    CREDO_GRADUS("cursus scriptus et lectus eundem finem habet");
+    memset(v, ZEPHYRUM, magnitudo(v));
+    CREDO_VERUM(harena_acta_creare(&acta, c->piscina));
+    CREDO_VERUM(harena_acta_creare(&lecta, c->piscina));
+    harena_conclave_incipere(&prima, &m, I, XVII);
+    per (k = ZEPHYRUM; k < GRADUS; k++)
+    {
+        v[ZEPHYRUM] = harena_acta_voluntas(pugna_automaton_voluntas(
+            &prima, ZEPHYRUM));
+        si (!harena_acta_addere(&acta, &v[ZEPHYRUM]))
+        {
+            CREDO_VERUM(FALSUM);
+            redde;
+        }
+        pugna_gradi(&prima, &m, v, PUGNA_DT);
+    }
+    CREDO_VERUM(acta_ludi_legere(&lecta, acta_ludi_scribere(&acta,
+        c->piscina), &linea));
+    harena_conclave_incipere(&altera, &m, I, XVII);
+    dum (harena_acta_proxima(&lecta, &v[ZEPHYRUM]))
+    {
+        pugna_gradi(&altera, &m, v, PUGNA_DT);
+        iteratae++;
+    }
+    CREDO_AEQUALIS_I32(iteratae, GRADUS);
+    CREDO_AEQUALIS_I32(pugna_signatura(&altera),
+        pugna_signatura(&prima));
+}
+
+/* tabella ad nomen movetur */
+interior b32
+_eligere (
+     ConstitutioTabella* t,
+     constans character* titulus)
+{
+    ConstitutioDescriptio d;
+
+    constitutio_tabella_movere(t, -M);
+    per (;;)
+    {
+        i32 prior = t->electa;
+
+        si (constitutio_describere(t->tabula, t->ansae[t->electa], &d)
+            && chorda_aequalis_literis(d.titulus, titulus))
+        {
+            redde VERUM;
+        }
+        constitutio_tabella_movere(t, I);
+        si (t->electa == prior)
+        {
+            redde FALSUM;
+        }
+    }
+}
+
+interior vacuum
+_sectio_tabella (
+    CredoContextus* c)
+{
+           Constitutio* tabula  = constitutio_creare(c->piscina);
+            PugnaMores  m       = pugna_mores_ordinarii();
+           HarenaMores  visus   = harena_mores_ordinarii();
+    ConstitutioTabella  t;
+      ConstitutioCausa  causa;
+                   s32  vita    = m.limax_vita;
+                   f32  prius   = m.celeritas;
+                   b32  candor  = visus.candor;
+                   i32  hic;
+                   i32  k;
+
+    causa.textus[ZEPHYRUM] = '\0';
+    CREDO_VERUM(pugna_constitutio_instituere(tabula, &m, &causa));
+    CREDO_VERUM(harena_mores_instituere(tabula, &visus, &causa));
+    CREDO_FALSUM(constitutio_tabella_initiare(&t, tabula, "nemo"));
+    CREDO_VERUM(constitutio_tabella_initiare(&t, tabula,
+        "pugna harena"));
+
+    CREDO_GRADUS("numerus integer: gradus, fines, ordinarius");
+    CREDO_VERUM(_eligere(&t, "pugna.limax.vita"));
+    CREDO_VERUM(constitutio_tabella_mutare(&t, II, I, c->piscina));
+    (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
+    CREDO_AEQUALIS_S32(m.limax_vita, vita + II);
+    CREDO_VERUM(strcmp(t.mutata, "pugna.limax.vita 6") == ZEPHYRUM);
+    CREDO_VERUM(constitutio_tabella_mutare(&t, -M, I, c->piscina));
+    CREDO_FALSUM(constitutio_tabella_mutare(&t, -I, I, c->piscina));
+    CREDO_VERUM(constitutio_tabella_ordinare(&t, I, c->piscina));
+    (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
+    CREDO_AEQUALIS_S32(m.limax_vita, vita);
+
+    CREDO_GRADUS("fractus: decem gradus sursum, decem deorsum");
+    CREDO_VERUM(_eligere(&t, "pugna.celeritas"));
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        CREDO_VERUM(constitutio_tabella_mutare(&t, I, I, c->piscina));
+    }
+    (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
+    CREDO_VERUM(m.celeritas > prius);
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        CREDO_VERUM(constitutio_tabella_mutare(&t, -I, I, c->piscina));
+    }
+    (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
+    CREDO_VERUM(m.celeritas > prius - 0.0001f
+        && m.celeritas < prius + 0.0001f);
+
+    CREDO_GRADUS("veritas vertitur");
+    CREDO_VERUM(_eligere(&t, "harena.candor"));
+    CREDO_VERUM(constitutio_tabella_mutare(&t, I, I, c->piscina));
+    (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
+    CREDO_VERUM(visus.candor != candor);
+
+    CREDO_GRADUS("saltus inter partes");
+    CREDO_VERUM(_eligere(&t, "pugna.limax.vita"));
+    hic = t.electa;
+    constitutio_tabella_saltare(&t, I);
+    CREDO_VERUM(t.electa > hic + I);
+    constitutio_tabella_saltare(&t, -I);
+    CREDO_VERUM(t.electa <= hic);
+}
+
+interior vacuum
+_sectio_personae (
+    CredoContextus* c)
+{
+         Constitutio* tabula  = constitutio_creare(c->piscina);
+         HarenaMores  visus   = harena_mores_ordinarii();
+    ConstitutioCausa  causa;
+                 i32  k;
+
+    causa.textus[ZEPHYRUM] = '\0';
+    CREDO_VERUM(harena_mores_instituere(tabula, &visus, &causa));
+    CREDO_NIHIL(harena_persona(HARENAE_PERSONAE));
+    CREDO_AEQUALIS_I32(harena_personam_invenire("nemo"),
+        HARENAE_PERSONAE);
+    per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
+    {
+        constans HarenaPersona* persona = harena_persona(k);
+
+        CREDO_NON_NIHIL(persona);
+        CREDO_AEQUALIS_I32(harena_personam_invenire(persona->titulus),
+            k);
+        CREDO_VERUM(visus.portata[k] > persona->portata - 0.0001f
+            && visus.portata[k] < persona->portata + 0.0001f);
+    }
+}
+
+hic_manens constans CredoSectio SECTIONES[] = {
+    { "conclave", _sectio_conclave, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "acta", _sectio_acta, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "tabella", _sectio_tabella, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "personae", _sectio_personae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
+};
+
+s32
+principale (vacuum)
+{
+    redde credo_suitam_currere("harena", SECTIONES);
+}

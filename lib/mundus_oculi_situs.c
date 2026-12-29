@@ -45,7 +45,31 @@ _impeditum (
     redde p.y < y + MUNDUS_OCULI_SUPRA_SOLUM;
 }
 
-/* scopus et axis lineae oculi; inclinatio coacta redditur */
+/* visus sursum: @directa ad scopum, @petita infra IMAM. Quam partem
+ * itineris ab IMA ad -MAXIMAM petita emensa est, eandem partem a
+ * directa ad -MAXIMAM emetitur */
+interior f32
+_visum_attollere (
+    f32 directa,
+    f32 petita)
+{
+    f32 pars = (MUNDUS_OCULI_INCLINATIO_IMA - petita)
+        / (MUNDUS_OCULI_INCLINATIO_IMA
+            + MUNDUS_OCULI_INCLINATIO_MAXIMA);
+
+    si (!(pars > 0.0f))
+    {
+        redde directa;
+    }
+    si (pars >= 1.0f)
+    {
+        redde -MUNDUS_OCULI_INCLINATIO_MAXIMA;
+    }
+    redde directa - (directa + MUNDUS_OCULI_INCLINATIO_MAXIMA) * pars;
+}
+
+/* scopus et axis lineae oculi; inclinatio LINEAE (inter IMAM et
+ * MAXIMAM) redditur */
 interior f32
 _lineam_parare (
         constans MundusCorpus* c,
@@ -60,9 +84,9 @@ _lineam_parare (
     {
         inclinatio = MUNDUS_OCULI_INCLINATIO_MAXIMA;
     }
-    si (inclinatio < -MUNDUS_OCULI_INCLINATIO_MAXIMA)
+    si (inclinatio < MUNDUS_OCULI_INCLINATIO_IMA)
     {
-        inclinatio = -MUNDUS_OCULI_INCLINATIO_MAXIMA;
+        inclinatio = MUNDUS_OCULI_INCLINATIO_IMA;
     }
     *scopus  = stereometria_vector(c->x,
         c->y + altitudo * MUNDUS_OCULI_SCOPUS, c->z);
@@ -210,7 +234,8 @@ mundus_oculum_ponere (
     }
     oculus->locus        = p;
     oculus->gyrus        = situs->gyrus;
-    oculus->inclinatio   = inclinatio;
+    oculus->inclinatio   = _visum_attollere(inclinatio,
+        situs->inclinatio);
     oculus->campus       = situs->campus;
     oculus->prope        = MUNDUS_OCULI_PROPE;
     oculus->illuminatum  = VERUM;

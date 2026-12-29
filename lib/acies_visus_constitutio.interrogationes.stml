@@ -1,0 +1,10 @@
+<interrogationes unitas="acies_visus_constitutio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how can a plugin or a user file change the strength of the depth of field blur?
+    <responsum symbolum="acies_visus_constitutio_instituere">It adds
+      AciesVisusMores to the settings table under the name acies.vis, 0
+      (none) to 1.5.</responsum>
+  </interrogatio>
+
+</interrogationes>

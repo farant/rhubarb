@@ -1,0 +1,12 @@
+<interrogationes unitas="pugna_solum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the fight follow hills and stop at cliffs and water?
+    <responsum symbolum="pugna_solum_incipere pugna_solum_aptum" via="probationes/probatio_pugna_solum.c">pugna_solum_incipere
+      fills a PugnaTerra; before each step write the present walk table
+      (MundusSolum) into its field solum. Bodies then follow slopes and
+      stop at cliff edges, walls and water, by the rule the walking player
+      obeys. pugna_solum_aptum says whether a creature may stand at a
+      place.</responsum>
+  </interrogatio>
+</interrogationes>

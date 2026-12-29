@@ -1,0 +1,38 @@
+/* harena_mores.h - MORES HARENAE: oculus et ornatus ludi (certamen
+ * ipsum: pugna_mores.h), et nexus eorum in tabula communi "harena.*"
+ */
+#ifndef HARENA_MORES_H
+#define HARENA_MORES_H
+
+/* <aedilis corpus="lib/harena_mores.c"/> */
+
+#include "latina.h"
+#include "constitutio.h"
+#include "harena_personae.h"
+
+nomen structura {
+    f32 oculi_altitudo;      /* mundi pars visa a summo ad imum */
+    f32 oculi_campus;        /* angulus verticalis; angustus: paene
+                              * sine perspectiva */
+    f32 oculi_inclinatio;    /* gradus sub horizonte */
+    f32 oculi_celeritas;     /* sequendi, per secundam */
+    f32 oculi_sequela;       /* 0: conclavis medium, I: athleta */
+    f32 quassatio;           /* 0: nulla; I ordinaria */
+    f32 spora_altitudo;      /* athleta: 2 */
+    f32 portata[HARENAE_PERSONAE];
+    b32 vestigium;           /* arcus teli */
+    b32 candor;              /* percussa albescit */
+    b32 admonitio;           /* limax ante ictum rubescit */
+} HarenaMores;
+
+HarenaMores
+harena_mores_ordinarii (vacuum);
+
+/* modulum "harena" instituere et @mores (ordinarios) ligare */
+b32
+harena_mores_instituere (
+         Constitutio* tabula,
+         HarenaMores* mores,
+    ConstitutioCausa* causa);
+
+#endif /* HARENA_MORES_H */

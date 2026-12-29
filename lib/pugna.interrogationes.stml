@@ -1,0 +1,36 @@
+<interrogationes unitas="pugna">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run a fight between a player and enemies on a flat floor?
+    <responsum symbolum="pugna_incipere pugna_capsam_addere pugna_creaturam_addere pugna_gradi pugna_signatura" via="probationes/probatio_pugna.c">pugna_incipere sets the room size, the
+      number of players and the seed; pugna_capsam_addere adds pillars.
+      Then call pugna_gradi once per fixed step (PUGNA_DT) with what each
+      player wants. It draws nothing: read the positions, and the list of
+      events of that step (hit, split, hurt, wave cleared) for effects and
+      sound. The same seed and input give the same fight on every machine;
+      compare pugna_signatura.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run a fight outdoors, where another module already moves the player?
+    <responsum symbolum="pugna_in_terra_incipere pugna_solum_incipere pugna_athletam_erigere" via="probationes/probatio_pugna_solum.c">start
+      with pugna_in_terra_incipere and a PugnaTerra (pugna_solum makes
+      one from the walk table): no room and no waves. Set alienus on the
+      athlete: while it is PUGNA_LIBER the caller writes x, y, z, ante and
+      in_solo before each step, and pugna moves it only during a strike,
+      dash, stomp, hurt or fall. A jump that cancels a strike is reported
+      as PUGNA_EVENTUS_SALIT; the caller then jumps. A fallen athlete
+      lies until pugna_athletam_erigere.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make an enemy stay at home, sleep, or walk to a point?
+    <responsum symbolum="PugnaCreatura pugna_creaturam_addere" via="probationes/probatio_pugna_solum.c">after
+      pugna_creaturam_addere write the fields of the creature: visus and
+      visus_finis (sees a player inside the first, forgets beyond the
+      second; 0 sees always), sedes_x, sedes_z and vagatio (wanders about
+      home), dormit (stands and seeks nobody), ducitur with dux_x, dux_z
+      (seeks that point and does not attack). Pugna.pax makes everybody
+      forget the players for that many seconds.</responsum>
+  </interrogatio>
+</interrogationes>

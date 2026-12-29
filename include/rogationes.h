@@ -31,8 +31,9 @@
 #include "auscultator.h"
 #include "constitutio.h"
 
-/* capacitas responsi, cum fine */
-#define ROGATIONES_RESPONSUM  4096
+/* capacitas responsi, cum fine: tabula ambulatoris tota (verbum
+ * "valores") cum numeris pugnae 4096 characteres excedit */
+#define ROGATIONES_RESPONSUM  16384
 
 /* responsum in @responsum scribit (iam vacuum est). @argumentum: quod
  * post verbum et spatium sequitur, "" si verbum argumentum non habet */

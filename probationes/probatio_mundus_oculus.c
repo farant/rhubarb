@@ -233,22 +233,49 @@ _sectio_ponere (
         0.0f, 0.0f), &s, &o));
     s.distantia = MUNDUS_OCULI_DISTANTIA;
 
-    /* solum impedit: inclinatio -X (sursum spectat), linea retro
-     * descendit: y = 1.5 - d * sin 10 < 0.5 ultra d = 5.7588; locus
-     * impedimenti per bisectionem quaeritur: liberum ultimum intra
-     * 4 mm citra eum */
-    s.inclinatio = -10.0f;
+    /* solum impedit: inclinatio -V (paulum sursum), distantia XVI,
+     * linea retro descendit: y = 1.5 - d * sin 5 < 0.5 ultra d =
+     * 11.4737; locus impedimenti per bisectionem quaeritur: liberum
+     * ultimum intra 4 mm citra eum */
+    s.inclinatio  = -5.0f;
+    s.distantia   = 16.0f;
     CREDO_VERUM (mundus_oculum_ponere(&t->mundus, ZEPHYRUM, 2.0f, &s,
         &o));
-    CREDO_F32_PROXIMUS (o.locus.y, 1.5f - 5.757f * 0.173648f, 0.002f);
-    CREDO_F32_PROXIMUS (o.locus.z, 20.0f - 5.757f * 0.984808f, 0.004f);
+    CREDO_F32_PROXIMUS (o.locus.y, 1.5f - 11.472f * 0.087156f, 0.002f);
+    CREDO_F32_PROXIMUS (o.locus.z, 20.0f - 11.472f * 0.996195f,
+        0.004f);
     CREDO_F32_PROXIMUS (mundus_oculi_distantia_libera(&t->mundus,
-        ZEPHYRUM, 2.0f, &s), 5.757f, 0.003f);
+        ZEPHYRUM, 2.0f, &s), 11.472f, 0.003f);
     CREDO_VERUM (mundus_oculi_distantia_libera(&t->mundus, ZEPHYRUM,
-        2.0f, &s) <= 5.7588f);
-    CREDO_F32_PROXIMUS (o.inclinatio, -10.0f, 0.0001f);
+        2.0f, &s) <= 11.4738f);
+    CREDO_F32_PROXIMUS (o.inclinatio, -5.0f, 0.0001f);
     CREDO_VERUM (o.locus.y >= MUNDUS_OCULI_SUPRA_SOLUM);
     _scopus_in_medio(c, &o, 20.0f, 1.5f, 20.0f);
+    s.distantia = MUNDUS_OCULI_DISTANTIA;
+
+    /* SURSUM: infra IMAM locus idem manet, visus solus ascendit,
+     * continue, usque ad -MAXIMAM */
+    {
+        StatuaOculus ima;
+                 i32 k;
+
+        s.inclinatio = MUNDUS_OCULI_INCLINATIO_IMA;
+        CREDO_VERUM (mundus_oculum_ponere(&t->mundus, ZEPHYRUM, 2.0f,
+            &s, &ima));
+        per (k = V; k <= XC; k++)
+        {
+            f32 petita = k < LXXX ? -(f32)k
+                : -MUNDUS_OCULI_INCLINATIO_MAXIMA;
+
+            s.inclinatio = -(f32)k;
+            CREDO_VERUM (mundus_oculum_ponere(&t->mundus, ZEPHYRUM,
+                2.0f, &s, &o));
+            CREDO_F32_PROXIMUS (o.inclinatio, petita, 0.001f);
+            CREDO_VERUM (   o.locus.x == ima.locus.x
+                && o.locus.y == ima.locus.y
+                && o.locus.z == ima.locus.z);
+        }
+    }
 
     /* moles impedit: gyrus 0 ad -z spectat, oculus ad +z retro, moles
      * a z = 22. z = 20 + d * cos 18 >= 22 ultra d = 2.1029; liberum
@@ -352,6 +379,27 @@ _sectio_ponere (
     CREDO_F32_PROXIMUS (o.inclinatio, 64.57f, 0.05f);
     CREDO_F32_PROXIMUS (o.gyrus, 0.0f, 0.0001f);
     _scopus_in_medio(c, &o, 20.0f, 1.5f, 21.0f);
+    /* ibidem sursum: oculus supra molem stat et deorsum directus est;
+     * visus inde sine saltu ascendit et caelum tamen attingit */
+    {
+        f32 prior = 90.0f;
+        i32 k;
+
+        per (k = V; k <= LXXX; k++)
+        {
+            s.inclinatio = -(f32)k;
+            CREDO_VERUM (mundus_oculum_ponere(&t->mundus, ZEPHYRUM,
+                2.0f, &s, &o));
+            CREDO_VERUM (o.locus.y
+                >= 5.0f + MUNDUS_OCULI_SUPRA_SOLUM - 0.001f);
+            CREDO_VERUM (o.inclinatio < prior);
+            CREDO_VERUM (k == V || prior - o.inclinatio < 2.0f);
+            prior = o.inclinatio;
+        }
+        CREDO_F32_PROXIMUS (prior, -MUNDUS_OCULI_INCLINATIO_MAXIMA,
+            0.0001f);
+        s = mundus_oculi_situs(0.0f);
+    }
 
     /* extra locum nihil impedit: corpus ad marginem, oculus extra */
     CREDO_VERUM (mundus_corpus_ponere(&t->mundus, &t->corpus, 5.0f,

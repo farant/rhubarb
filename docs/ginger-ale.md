@@ -20,8 +20,8 @@ the layers below it, never one above.
    here; see `docs/faq.html` for how to use them.
 2. `nucleus`: the core of the engine.
 3. `supellex`: kits that several games can use.
-4. `ludus`: the two games, the walker and the platformer `saltator`, each
-   with what only it needs.
+4. `ludus`: the games: the walker, the platformer `saltator` and the fight
+   room `harena`, each with what only it needs.
 
 Each header starts with its purpose and, for most modules, a block
 called `USUS` with a longer example. Four small programs show whole
@@ -38,6 +38,10 @@ For a complete second game, read `saltator`: a side-on platformer with
 levels in text files, live level editing, sound, saved games and a
 settings table, all without the walker. Start in `tools/saltator.c`; its
 libraries are listed under `ludus` below.
+
+For a fight seen from above at an angle, read `harena`: one room, waves of
+slimes and sporelings, exact replays, and every combat number adjustable
+in the game. Start in `tools/harena.c`.
 
 Short words used in the examples: `p` or `piscina` is a memory arena,
 `tabula` the table of settings, `ms` milliseconds since the last frame,
@@ -60,6 +64,7 @@ with undo and saved games.
 | `constitutio_canon` | The schema for plugin files, built into the program. Generated. | `constitutio_canon_textus(piscina)` |
 | `constitutio_mores` | Declares the fields of a module's settings struct and keeps the struct up to date. | `constitutio_mores_instituere(tabula, "aura", I, MORES, n, &mores, &causa)` |
 | `constitutio_rogatio` | Answers text questions about the table (list, one value, why). | `constitutio_rogationi_respondere(tabula, linea, responsum, capacitas)` |
+| `constitutio_tabella` | A panel in the game for choosing settings and changing them while playing. | `constitutio_tabella_mutare(&tabella, I, tempus, piscina)` |
 | `ludus_servatus` | Saved games: one file per save, written all or nothing, damage detected. | `ludus_servatus_aperire(via, &forma, tabula, piscina, &notitia)` |
 
 ### `pictrix`
@@ -247,6 +252,13 @@ A character in a level.
 | `aura_constitutio` | Weather settings in the settings table. | `aura_constitutio_instituere(tabula, &mores, &causa)` |
 | `aura_lux` | Applies the weather to the light, fog and drawn clouds. | `aura_in_lucem(&aura, &nubes, &lux)` |
 
+### `acies`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `acies_visus` | Depth of field around the character: strength, looking far, looking up. | `acies_visus_in_lucem(&status, &lux)` |
+| `acies_visus_constitutio` | The blur strength in the settings table. | `acies_visus_constitutio_instituere(tabula, &mores, &causa)` |
+
 ### `cadentia`
 
 | Module | What it is for | Start with |
@@ -273,6 +285,36 @@ A character in a level.
 |---|---|---|
 | `pulvis` | Dust, snow or splashes under the feet of any body. | `pulvis_curare(&p, &corpus, PULVIS_TERRA, 0.0f, ventus, ms)` |
 | `pulvis_mundus` | Lets `pulvis` read a body from `mundus`. | `pulvis_corpus_mundi(&persona, &corpus)` |
+
+### `pugna`
+
+A fight in a flat room or on real ground: strikes in a combo, dash, stomp,
+health, enemies and waves. It draws nothing and gives the same result on every machine.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pugna` | The whole fight, advanced one fixed step at a time. | `pugna_gradi(&pugna, &mores, voluntates, PUGNA_DT)` |
+| `pugna_mores` | All combat numbers in one place. | `pugna_mores_ordinarii()` |
+| `pugna_constitutio` | The same numbers in the settings table. | `pugna_constitutio_instituere(tabula, &mores, &causa)` |
+| `pugna_automaton` | A simple machine player for tests and demonstrations. | `pugna_automaton_voluntas(&pugna, ZEPHYRUM)` |
+| `pugna_solum` | Real ground for the fight, read from the walk table: slopes, cliffs, water. | `pugna_solum_incipere(&s); pugna_in_terra_incipere(&pugna, &mores, &s.terra, I, semen)` |
+
+### `nidi`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `nidi` | Where enemies live in the world, from the seed; a cleared home stays empty for a while. | `nidi_quaerere(&nidi, x, z, 0.0f, 80.0f, aptus, ctx, exitus, XII)` |
+
+### `plastica`
+
+Models written as text: shapes, creatures with joints, and their motions.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `plastica` | Reads such a text and builds the model. | `plastica_legere(textus, piscina)` |
+| `plastica_membrum` | Finds the angles of a two-part limb so that its end reaches a point. | `plastica_membrum_solvere(...)` |
+| `plastica_motus` | Poses and motions of a creature. | `plastica_figura_legere(textus, ZEPHYRUM, piscina)` |
+| `plastica_textura` | Small patterns painted on the surfaces. | `plastica_textura_generare(...)` |
 
 ### `sonus_loci`
 
@@ -420,6 +462,9 @@ The walker itself.
 | `ambulator_silva` | The walker's own list of tree species: sizes, seasons, where each one grows. | `ambulator_regio(semen, plaga)` |
 | `ambulator_iussum` | The commands that a running walker accepts on its port. | `ambulator_iussum_legere(linea, &iussum)` |
 | `ambulator_officina` | The generator workshop in the walker: panel, projects, favourites. | `ambulator_officina_curare(&o)` |
+| `ambulator_pugna` | Slimes and combat in the walker: who moves the character when, slime homes, hearts, getting up again. | `ambulator_pugna_curare(&a, &lusor, &quadrum)` |
+| `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
+| `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
 | `genitor_index` | The menu of projects in that workshop. | `genitor_index_addere(&index, textus)` |
 | `genitor_tabella` | The panel of generator parameters in that workshop. | `genitor_tabella_initiare(&t, g, petitio)` |
 | `tools/ambulator` | The program: its options, loop and drawing. | `bin/ambulator -h` |
@@ -445,6 +490,23 @@ walker.
 | `saltator_servata` | Saved games: coins, checkpoint, wins. | `saltator_servata_aperire(&servata, via, via_campi, tabula, piscina, &notitia)` |
 | `saltator_fenestra` | The window and which key does what. | `saltator_fenestra_aperire(&f, piscina, "Saltator", latitudo, altitudo, FALSUM, VERUM)` |
 | `tools/saltator` | The program: its options and loop. | `bin/saltator -h` |
+
+### `harena`
+
+The fight room: one hand-made room, a fixed camera from above at an angle,
+waves of slimes and sporelings, which turn from kind to dark. Seven
+characters can fight there.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `harena_conclave` | The room: its size and pillars. | `harena_conclave_incipere(&pugna, &mores, I, semen)` |
+| `harena_personae` | The characters you can play: name, model file, reach. | `harena_personam_invenire("golem")` |
+| `harena_pictura` | Draws the room, the figures, sparks and dust. | `harena_pictura_pingere(pictura, index, sp, &pugna, &prior, &mores, &visus, personae, pars, latitudo, altitudo)` |
+| `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
+| `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |
+| `harena_acta` | Records and replays the player's input. | `harena_acta_addere(&acta, &voluntas)` |
+| `harena_fenestra` | The window and which key does what. | `harena_fenestra_aperire(&f, piscina, "Harena", latitudo, altitudo, FALSUM, VERUM)` |
+| `tools/harena` | The program: its options and loop. | `bin/harena -persona rabbit` |
 
 ### `mundi_vestigia`
 

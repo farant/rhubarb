@@ -2439,6 +2439,14 @@
     <forma textus="typhae" casus="genitivus" numerus="singularis" genus="femininum"/>
     <forma textus="typham" casus="accusativus" numerus="singularis" genus="femininum"/>
   </vocabulum>
+
+  <vocabulum lemma="spora" lingua="latina" classis="substantivum" nota="Neolatina ex Graeco (spora, -ae): semen fungi; creatura fungina parva (Anglice 'sporeling'); pugna.h 2026-12-28">
+    <forma textus="spora" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="sporae" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="sporam" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="sporarum" casus="genitivus" numerus="pluralis" genus="femininum"/>
+    <forma textus="sporas" casus="accusativus" numerus="pluralis" genus="femininum"/>
+  </vocabulum>
   <vocabulum lemma="solutor" lingua="latina" classis="substantivum" nota="vox domus: qui aequationes aut vincula solvit (Anglice 'solver'); corpora_solutor.c 2026-12-28">
     <forma textus="solutor" casus="nominativus" numerus="singularis" genus="masculinum"/>
   </vocabulum>
@@ -2451,5 +2459,12 @@
     <forma textus="volutatio" casus="nominativus" numerus="singularis" genus="femininum"/>
     <forma textus="volutationem" casus="accusativus" numerus="singularis" genus="femininum"/>
     <forma textus="volutationis" casus="genitivus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="vagatio" lingua="latina" classis="substantivum" nota="actus vagandi (Anglice 'wandering'); pugna.c, ambulator_pugna.c 2026-12-28">
+    <forma textus="vagatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="vagationis" casus="genitivus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="propior" lingua="latina" classis="adiectivum" nota="comparativus sine positivo (Anglice 'nearer'); nidi.c 2026-12-28">
+    <forma textus="propior" casus="nominativus" numerus="singularis" genus="masculinum"/>
   </vocabulum>
 </glossarium>
