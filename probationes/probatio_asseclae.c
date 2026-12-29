@@ -100,6 +100,21 @@ _sectio_sequuntur (
     _gradus(&l, 0.0f, ASSECLAE_MAXIMUS, CXX);
     CREDO_VERUM(_a_duce(&l, ZEPHYRUM) < 5.5f);
 
+    CREDO_GRADUS("post arcum duce stante non praetervolat");
+    l.p.athletae[ZEPHYRUM].x = 0.0f;
+    l.p.athletae[ZEPHYRUM].z = 0.0f;
+    _gradus(&l, 0.0f, ASSECLAE_MAXIMUS, CC);
+    l.a.comites[ZEPHYRUM].x = -9.5f;
+    l.a.comites[ZEPHYRUM].z = 0.0f;
+    remotae = ZEPHYRUM;
+    _gradus(&l, 0.0f, ASSECLAE_MAXIMUS, XL);
+    per (k = ZEPHYRUM; k < CCC; k++)
+    {
+        _gradus(&l, 0.0f, ASSECLAE_MAXIMUS, I);
+        remotae += _a_duce(&l, ZEPHYRUM) > 5.5f ? I : ZEPHYRUM;
+    }
+    CREDO_AEQUALIS_I32(remotae, ZEPHYRUM);
+
     CREDO_GRADUS("numerus minor: ceterae absunt");
     _gradus(&l, 0.0f, II, I);
     CREDO_VERUM(l.a.comites[I].adest);
@@ -205,7 +220,33 @@ _sectio_formae (
     _gradus(&l, 0.0f, I, (i32)(l.mores.floris_mora / PUGNA_DT) + X);
     CREDO_AEQUALIS_S32(dux->vita, (s32)V);
 
+    CREDO_GRADUS("sanatio ut eventus servatur et ducem sequitur");
+    _incipere(&l);
+    l.plena             = V;
+    l.formae[ZEPHYRUM]  = ASSECLA_FLOS;
+    dux->vita           = II;
+    _gradus(&l, 0.0f, I, I);
+    CREDO_AEQUALIS_I32(l.a.eventuum, I);
+    CREDO_VERUM(l.a.eventus[ZEPHYRUM].adest);
+    CREDO_VERUM(l.a.eventus[ZEPHYRUM].genus == ASSECLAE_SANATIO);
+    _gradus(&l, 1.0f, I, XXX);
+    CREDO_VERUM(fabs((f64)(l.a.eventus[ZEPHYRUM].x - dux->x)) < 0.2);
+    _gradus(&l, 0.0f, I, CXX);
+    CREDO_FALSUM(l.a.eventus[ZEPHYRUM].adest);
+
+    CREDO_GRADUS("nubes boleti radium suum et solum planum tenet");
+    _ictum_metiri(&l, ASSECLA_BOLETUS, &a, &b);
+    CREDO_AEQUALIS_I32(l.a.eventuum, II);
+    CREDO_VERUM(l.a.eventus[ZEPHYRUM].genus == ASSECLAE_NUBES);
+    CREDO_VERUM(l.a.eventus[ZEPHYRUM].radius == l.mores.boleti_radius);
+    CREDO_VERUM(fabs((f64)l.a.eventus[ZEPHYRUM].solum[III]) < 0.1);
+    CREDO_VERUM(l.a.eventus[I].genus == ASSECLAE_ICTUS);
+    CREDO_VERUM(l.a.eventus[I].forma == ASSECLA_BOLETUS);
+
     CREDO_GRADUS("iacentem non excitat");
+    _incipere(&l);
+    l.plena             = V;
+    l.formae[ZEPHYRUM]  = ASSECLA_FLOS;
     dux->vita   = ZEPHYRUM;
     dux->actus  = PUGNA_IACET;
     _gradus(&l, 0.0f, I, I);

@@ -1966,3 +1966,41 @@ terrenum_color_altitudinis (
         }
     }
 }
+
+/* ==================================================
+ * Aperturae
+ * ================================================== */
+
+f32
+terrenum_aperturae_altitudo (
+    constans TerrenumApertura* a,
+                          f32  x,
+                          f32  z)
+{
+    f32 d_x    = x - a->x;
+    f32 d_z    = z - a->z;
+    f32 ante   = d_x * a->foras_x + d_z * a->foras_z;
+    f32 latus  = (f32)fabs((f64)(d_x * a->foras_z - d_z * a->foras_x));
+    f32 intus  = ante + a->retro;
+    f32 finis  = a->longitudo - ante;
+    f32 margo  = a->dimidium
+        + a->expansio * (ante > 0.0f ? ante : 0.0f) - latus;
+
+    intus = finis < intus ? finis : intus;
+    redde margo < intus ? margo : intus;
+}
+
+b32
+terrenum_apertura_tangit (
+    constans TerrenumApertura* a,
+                          f32  x0,
+                          f32  z0,
+                          f32  latus)
+{
+    /* circulus qui aperturam totam et molem (duas unitates) tegit */
+    f32 radius = a->longitudo + a->dimidium
+        + a->expansio * a->longitudo + 2.0f;
+
+    redde a->x + radius > x0 && a->x - radius < x0 + latus
+        && a->z + radius > z0 && a->z - radius < z0 + latus;
+}

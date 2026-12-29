@@ -17,6 +17,7 @@
 
 #include "latina.h"
 #include "gigas.h"
+#include "gigantes.h"
 #include "gigas_mores.h"
 #include "harena_vorago_scaena.h"
 #include "piscina.h"
@@ -27,19 +28,25 @@
 #define HARENA_AULAE_MURI         X
 /* gigas eo maior quam in tabula "gigas.altitudo" */
 #define HARENA_GIGANTIS_FACTOR    1.6f
+#define HARENA_TRUCIS_FACTOR      1.25f
+#define HARENA_TRUCES             II
 /* foramen: quo radio gigas cadat, quo crescere desinat dum stat, quem
  * postea habeat */
 #define HARENA_AULAE_GIGANTIS     4.0f
+#define HARENA_AULAE_TRUCIS       3.5f
 #define HARENA_AULAE_LIMES        4.2f
 #define HARENA_AULAE_ULTIMUS      5.4f
 
 nomen structura {
     HarenaVoragoScaena scaena;
-                 Gigas gigas;
-            GigasMores mores;          /* huius gigantis */
-                   b32 gigas_cadit;
-                   b32 gigas_devoratus;
-      CorporaManubrium gigantis;       /* corpus cadentis */
+     HarenaCameraGenus genus;
+              Gigantes gigantes;
+            GigasMores mores;          /* horum */
+                   f32 fauces_gigantis; /* quo radio cadant */
+                   b32 cadunt[GIGANTES_MAXIMI];
+      CorporaManubrium cadentes[GIGANTES_MAXIMI];
+                   b32 gigas_cadit;    /* quisquam cecidit */
+                   b32 gigas_devoratus; /* omnes */
                    i32 rudera;         /* index rei */
 } HarenaVoragoAula;
 
@@ -52,6 +59,7 @@ b32
 harena_aula_parare (
     HarenaVoragoAula* a,
              Piscina* piscina,
+   HarenaCameraGenus  genus,
                  i64  semen);
 
 /* foramen e camera venit; pugna nova instituitur */

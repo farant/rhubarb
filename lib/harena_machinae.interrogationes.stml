@@ -1,0 +1,56 @@
+<interrogationes unitas="harena_machinae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put swinging doors and hanging lanterns on a dungeon floor?
+    <responsum symbolum="harena_machinae_ante harena_machinae_post">Call
+      harena_machinae_ante before and harena_machinae_post after
+      harena_hypogeum_gradi in every step, with the percentage of doorways
+      that get doors. A new floor is noticed without being told. The floor
+      needs its barrel bodies (harena_hypogeum_dolia_dare).
+      harena_descensus does all of this for you.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a swinging door block a player or a creature?
+    <responsum symbolum="harena_machinae_ante">No. Walking and path finding
+      do not know the doors. Players and creatures are moved bodies in the
+      physics world: they push doors, and nothing pushes them back.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are there no doors or lanterns on my dungeon floor?
+    <responsum symbolum="HarenaMachinae harena_machinae_ante">The setting
+      harena.machinae is 0, or the floor has no barrel bodies. Lanterns
+      hang only in rooms with pillars, and the locked gate and wide halls
+      never get swinging doors.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens when a dungeon lantern is hit?
+    <responsum symbolum="HarenaLucerna harena_machinae_post">The first
+      ordinary hit makes it swing. The second one, the last hit of a combo,
+      an acorn or a barrel's blast breaks the chain: it flies the way it was
+      hit, hurts what is near where it lands, lights barrels and leaves fire
+      on the floor.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a dungeon lift carry a player up to a platform?
+    <responsum symbolum="HarenaPegma harena_machinae_ante">The board is a
+      body on a sliding joint with limits and a motor. harena_machinae_ante
+      copies its height into a collision box of the floor and moves whoever
+      stands on it by the same amount. A player who stays on it makes it
+      rise; left empty it goes down again. The first ride puts a heart on
+      the platform.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the turning mill on a dungeon bridge do?
+    <responsum symbolum="HarenaMola harena_machinae_post">Its beam turns
+      slowly while a player is near and shoves players and creatures that
+      it touches, also over an edge. It can be jumped over. A hit, an acorn
+      or a blast whirls it, and while it is fast it hurts creatures, never
+      players.</responsum>
+  </interrogatio>
+
+</interrogationes>

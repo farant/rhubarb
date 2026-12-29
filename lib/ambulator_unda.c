@@ -37,7 +37,10 @@ hic_manens constans structura {
         600.0f, 0.0f, 0.0f, 0.0f, 0.85f, 0.1f } },
     { "unda_finitur", 0.85f, { 4.0f, 0.001f, 0.14f, 0.9f, 0.65f,
         170.0f, -2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.5f, 0.0f,
-        700.0f, 0.0f, 0.0f, 0.0f, 0.90f, 0.08f } }
+        700.0f, 0.0f, 0.0f, 0.0f, 0.90f, 0.08f } },
+    { "unda_erumpit", 0.9f, { 4.0f, 0.001f, 0.12f, 0.9f, 0.55f, 210.0f,
+        2.5f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 1100.0f, 0.0f,
+        0.0f, 0.0f, 0.80f, 0.12f } }
 };
 
 /* extra tabulam gressus: generator ipse */
@@ -138,16 +141,22 @@ _sonos_curare (
     {
         _sonare(a, AMBULATOR_UNDAE_FINITUR, u->desiluit ? 0.6f : 1.0f);
     }
+    si (u->erumpit)
+    {
+        _sonare(a, AMBULATOR_UNDAE_ERUMPIT, u->labro ? 1.2f : 1.0f);
+    }
     si (!u->vehitur || u->volat)
     {
         redde;
     }
-    a->fremitus_mora -= secundae;
+    /* onerata crebrius fremit */
+    a->fremitus_mora -= secundae * (1.0f + 1.5f * u->onus);
     si (a->fremitus_mora <= 0.0f)
     {
         a->fremitus_mora = FREMITUS_MORA;
         _sonare(a, AMBULATOR_UNDAE_FREMIT,
-            u->celeritas / u->mores.celeritas);
+            (u->celeritas < u->mores.celeritas ? u->celeritas
+                / u->mores.celeritas : 1.0f) + 0.4f * u->onus);
     }
 }
 
@@ -264,6 +273,11 @@ ambulator_undam_premere (
 {
     si (unda_lusor_vehitur(&a->lusor))
     {
+        si (a->lusor.onerat)
+        {
+            unda_lusor_salire(&a->lusor);
+            redde;
+        }
         unda_lusor_desinere(&a->lusor);
         redde;
     }

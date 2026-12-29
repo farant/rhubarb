@@ -1,0 +1,13 @@
+<interrogationes unitas="arcus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add or change a skill of the bow?
+    <responsum symbolum="arcus_sagitta arcus_componere ArcusModus" via="probationes/probatio_arcus.c">a
+      skill is a name in ArcusModus and a row in the table of
+      lib/arcus.c: which numbers of the arrow it sets, adds to or
+      multiplies. arcus_componere applies the chosen skills to
+      arcus_sagitta, in any combination. The same number is the node in
+      the skill tree of artes.h.</responsum>
+  </interrogatio>
+
+</interrogationes>

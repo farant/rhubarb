@@ -129,4 +129,10 @@ antrum_locus_aptus (
                        f32  foras_x,
                        f32  foras_z);
 
+/* via libera ab ore foras, quam rupes vestitae vacuam servant */
+vacuum
+antrum_apertura (
+      constans Antrum* os,
+     TerrenumApertura* apertura);
+
 #endif /* ANTRUM_H */

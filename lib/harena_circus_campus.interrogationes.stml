@@ -1,0 +1,10 @@
+<interrogationes unitas="harena_circus_campus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add another track shape?
+    <responsum symbolum="harena_circus_campum_generare" via="lib/harena_circus_campus.c">Add a ring of twelve points to FORMAE and raise
+      HARENA_CIRCI_FORMAE. The start line must lie on a straight. Ramps,
+      boost pads, acorns and slimes are placed from the curves by
+      harena_circus_campum_generare.</responsum>
+  </interrogatio>
+</interrogationes>

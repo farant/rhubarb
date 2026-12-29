@@ -10,6 +10,11 @@
  * ante solum pressa in tactu valet. Ad summum gravitas minuitur dum
  * clavis tenetur. IN AERE saltus tot licent quot mores dant
  * (saltus_aeris): clavis denuo pressa.
+ *
+ * VENIA (mores): caput angulum vix tangens circa eum labitur; pes
+ * marginem vix non attingens in eum tollitur; clavis paulo ante solum
+ * pressa saltum in aere non consumit. Qui a VECTORE salit motum eius
+ * secum fert, et celeritas maior in aere lente tantum minuitur.
  */
 #ifndef SALTATOR_LUSOR_H
 #define SALTATOR_LUSOR_H
@@ -41,6 +46,9 @@ nomen structura {
                b32 ascendit;    /* saltus nondum incisus */
                b32 saltus_prior;    /* clavis gradu priore */
                i32 saltus_usi;      /* in aere, ex quo solum reliquit */
+               f32 vectoris_vx;     /* soli mobilis; vocans ponit */
+               f32 vectoris_vy;
+               f32 despicit;        /* secundae: deorsum tenta, stans */
 } SaltatorLusor;
 
 /* lusorem quietum ponere: @x medium, @pes imum. Clavis saltus pro

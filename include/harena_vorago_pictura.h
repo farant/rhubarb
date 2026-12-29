@@ -57,6 +57,18 @@ harena_vorago_foramen_visum (
                              f32* z,
                              f32* radius);
 
+/* punctum mundi in schirmo, post harena_vorago_oculus: 0 .. 1 a
+ * sinistra et a summo. FALSUM: post oculum */
+b32
+harena_vorago_punctum_visum (
+    constans HarenaVoragoPictura* pictura,
+                             f32  aspectus,
+                             f32  mundi_x,
+                             f32  mundi_y,
+                             f32  mundi_z,
+                             f32* x,
+                             f32* y);
+
 /* HarenaLocator; @datum: HarenaVoragoPictura* */
 vacuum
 harena_vorago_locare (

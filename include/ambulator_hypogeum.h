@@ -90,6 +90,11 @@ ambulator_hypogeum_automaton_ponere (
     AmbulatorHypogeum* h,
                   b32  automaton);
 
+/* persona foras est: musica hypogei desinit (sonus ambulatoris est) */
+vacuum
+ambulator_hypogeum_relinquere (
+    AmbulatorHypogeum* h);
+
 /* tempus @ms promovere. FALSUM: persona foras exiit */
 b32
 ambulator_hypogeum_agere (

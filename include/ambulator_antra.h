@@ -63,6 +63,14 @@ ambulator_antra_curare (
                        f32  x,
                        f32  z);
 
+/* viae orum quae nunc patent (terrenum_tesserae_aperturas_mutare).
+ * Redde: numerus scriptarum */
+i32
+ambulator_antra_aperturae (
+    constans AmbulatorAntra* a,
+           TerrenumApertura* aperturae,
+                        i32  capacitas);
+
 /* os cuius limini persona adstat, aut NIHIL */
 constans Antrum*
 ambulator_antra_propinquum (

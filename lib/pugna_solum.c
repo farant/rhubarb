@@ -9,6 +9,8 @@
 #define PARTICULAE     LXIV
 /* pes tam prope solum in solo stat */
 #define PROPE_SOLUM    0.05f
+/* tenuius nullum corpus est: res iacta, vestigium suum servat */
+#define TENUE          0.3f
 
 /* altitudo soli; super saxum aut aquam summum cellae */
 interior b32
@@ -116,7 +118,7 @@ _movere (
     {
         redde VERUM;
     }
-    si (athleta)
+    si (athleta && radius > TENUE)
     {
         radius = PUGNA_SOLUM_ATHLETA;
     }

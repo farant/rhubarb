@@ -514,6 +514,10 @@ _gradum_facere (
         ambulator_gigas_gradui(&a->gigas, &a->pugna, q->mores,
             &a->gigas.mores, PUGNA_DT);
     }
+    si (a->missilia)
+    {
+        a->missilia(a->contextus, &a->pugna, q->mores);
+    }
     si (q->peculium)
     {
         ambulator_asseclas_gradui(&a->asseclae, q->peculium, &a->pugna,
