@@ -11,7 +11,7 @@
  *              [-capturae A,B,C] [-basis VIA] [-rogationes 0|1|VIA]
  *              [-volume 0..100] [-hypogeum | -gigas |
  *              -truces 1..3] [-saltus]
- *              [-vorago] [-duo]
+ *              [-vorago] [-bellum] [-duo]
  *   bin/harena -rogare VERBA   ludum currentem rogare aut mutare
  *
  * Claves: sagittae aut WASD; J aut X ferit; spatium salit (et in aere
@@ -46,6 +46,9 @@
  * -vorago: item, sed lusor foramen est quod mensam, deinde cameram
  * et aulam gigantis devorat (lib/harena_vorago.c; numerus
  * harena.vorago.per).
+ * -bellum: item, sed campus belli: flumen hostium, turres sociae,
+ * signum defendendum (lib/harena_bellum.c; numerus
+ * harena.bellum.per).
  *
  * -gigas: hostis unus ingens in conclavi suo (lib/gigas.c, pictura in
  * harena_gigas_pictura): saxa vita, undas transsili, fessum feri.
@@ -153,6 +156,7 @@ nomen structura {
                    b32  saltus;
                    b32  carrus;
                    b32  vorago;
+                   b32  bellum;
                    b32  gigas;
                    i32  trucum;         /* 0: gigas lapideus */
                    b32  duo;
@@ -181,6 +185,7 @@ HarenaDescensusPictura  descensus_pictura;
                     s32  saltus_primus;  /* profunditas eius */
                     b32  ab_carro;       /* item in carro */
                     b32  ab_voragine;    /* item foramine */
+                    b32  ab_bello;       /* item in campo belli */
                     b32  in_gigante;     /* pro conclavi */
                Gigantes  gigantes;
              GigasMores  gigantis;
@@ -258,7 +263,7 @@ _usus (vacuum)
     fprintf(stderr,
         "              [-hypogeum [-duo] [-solum N]\n"
         "               [-cubiculum ROOM | -saltus | -carrus"
-        " | -vorago]\n"
+        " | -vorago | -bellum]\n"
         "               [-glandes N] [-modi split,bounce,big,sprout,\n"
         "                frost,fire,electric,frost-barrels]\n"
         "               [-artes SKILLS] [-pagina 1|2|3]\n"
@@ -432,6 +437,11 @@ _optiones_legere (
         {
             o->hypogeum  = VERUM;
             o->carrus    = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-bellum") == ZEPHYRUM)
+        {
+            o->hypogeum  = VERUM;
+            o->bellum    = VERUM;
         }
         alioquin si (strcmp(argv[k], "-vorago") == ZEPHYRUM)
         {
@@ -854,6 +864,7 @@ _mores_descensus (
     m.saltus_per  = cursus->visus.saltus_per;
     m.carrus_per  = cursus->visus.carrus_per;
     m.vorago_per  = cursus->visus.vorago_per;
+    m.bellum_per  = cursus->visus.bellum_per;
     redde m;
 }
 
@@ -930,7 +941,12 @@ _pugnam_novam (
                 cursus->descensus.merces.peculium.formae[k]
                     = (AsseclaForma)(k % ASSECLAE_FORMAE);
             }
-            si (cursus->ab_voragine)
+            si (cursus->ab_bello)
+            {
+                (vacuum)harena_descensus_in_bellum(&cursus->descensus,
+                    &cursus->pugna, &mores, cursus->saltus_primus);
+            }
+            alioquin si (cursus->ab_voragine)
             {
                 (vacuum)harena_descensus_in_voraginem(
                     &cursus->descensus, &cursus->pugna, &mores,
@@ -1180,7 +1196,12 @@ _inscriptionem_incipere (
         _personam_inscribere(cursus, I);
         _iussum_inscribere(cursus, "socius 1");
     }
-    si (cursus->ab_voragine)
+    si (cursus->ab_bello)
+    {
+        sprintf(linea, "bellum %d", cursus->saltus_primus);
+        _iussum_inscribere(cursus, linea);
+    }
+    alioquin si (cursus->ab_voragine)
     {
         sprintf(linea, "vorago %d", cursus->saltus_primus);
         _iussum_inscribere(cursus, linea);
@@ -1296,6 +1317,17 @@ _respondere_statum (
             " %d merx %d\n", cursus->descensus.merces.peculium.nummi,
             cursus->descensus.merces.cubiculum,
             cursus->descensus.merces.ad_mercem);
+    }
+    si (cursus->descensus.in_bello)
+    {
+        constans HarenaBellum* b = cursus->descensus.bellum;
+
+        sprintf(responsum + strlen(responsum) - I, " bellum %d"
+            " phasis %u restat %.1f vita_signi %d emissae %u"
+            " transierunt %u nummi %d\n", b->profunditas,
+            (i32)b->signum.phasis, (f64)propositum_restat(&b->signum),
+            b->signum.vita, b->caterva.emissae, b->caterva.transierunt,
+            b->nummi);
     }
     si (cursus->descensus.in_voragine)
     {
@@ -1512,6 +1544,11 @@ _statum_scribere (
     {
         harena_scriptura_saltus(s, d->saltus, p, d->adventus);
     }
+    alioquin si (cursus->descensus.in_bello)
+    {
+        harena_scriptura_bellum(s, d->bellum, p, &d->merces,
+            &cursus->mercium, d->adventus);
+    }
     alioquin si (cursus->descensus.in_voragine)
     {
         harena_scriptura_vorago(s, d->vorago, p, &d->merces,
@@ -1705,7 +1742,9 @@ _scripturam_pingere (
     tabula_pixelorum_vacare(cursus->scriptura, ZEPHYRUM);
     si (cursus->in_hypogeo)
     {
-        harena_scriptura_tenebrae(s, d->in_voragine
+        harena_scriptura_tenebrae(s, d->in_bello
+            ? harena_scripturae_vis_belli(d->bellum, d->adventus)
+            : d->in_voragine
             ? harena_scripturae_vis_voraginis(d->vorago, d->adventus)
             : d->in_carro
             ? harena_scripturae_vis_carri(d->carrus, d->adventus)
@@ -1846,6 +1885,13 @@ _iussa_actorum (
             cursus->saltus_primus  = profunditas;
             perge;
         }
+        si (   cursus->in_hypogeo && sscanf(linea, "bellum %d",
+            &profunditas) == I)
+        {
+            cursus->ab_bello       = VERUM;
+            cursus->saltus_primus  = profunditas;
+            perge;
+        }
         si (   cursus->in_hypogeo && sscanf(linea, "vorago %d",
             &profunditas) == I)
         {
@@ -1909,7 +1955,7 @@ _voluntas (
     harena_fenestra_directio(&cursus->fenestra, lusor, &dextrorsum,
         &sursum);
     si (   cursus->in_hypogeo
-        && harena_descensus_extra_hypogeum(&cursus->descensus))
+        && harena_descensus_oculo_alio(&cursus->descensus))
     {
         v.x = dextrorsum;
         v.z = -sursum;
@@ -2023,7 +2069,7 @@ _descensum_agere (
         voluntates, a_latere ? harena_saltus_dimidium(d->saltus,
             (f32)latitudo / (f32)(altitudo > ZEPHYRUM ? altitudo : I))
             : 0.0f);
-    si (!a_latere && !harena_descensus_extra_hypogeum(d))
+    si (!a_latere && !harena_descensus_oculo_alio(d))
     {
         harena_recessum_curare(&cursus->recessus, &cursus->pugna);
     }
@@ -2591,8 +2637,9 @@ _ludere (
     cursus->ab_saltu     = o->saltus;
     cursus->ab_carro     = o->carrus;
     cursus->ab_voragine  = o->vorago;
+    cursus->ab_bello     = o->bellum;
     cursus->saltus_primus      = o->solum ? o->solum
-        : o->vorago ? IV : o->carrus ? V : II;
+        : o->bellum ? VII : o->vorago ? IV : o->carrus ? V : II;
     cursus->persona[ZEPHYRUM]  = personam_ludi_invenire(o->persona);
     cursus->persona[I] = (cursus->persona[ZEPHYRUM] + I)
         % PERSONAE_LUDI;
@@ -2647,7 +2694,7 @@ _ludere (
         redde I;
     }
     _incipere(cursus);
-    si (   !o->saltus && !o->carrus && !o->vorago
+    si (   !o->saltus && !o->carrus && !o->vorago && !o->bellum
         && (o->solum || o->cubiculum)
         && !_initium_ponere(cursus, o))
     {
