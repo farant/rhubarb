@@ -70,6 +70,8 @@
                      statua_pictrix_umbratores stereometria"/>
     <familia titulus="particulae" moduli="particulae"/>
     <familia titulus="auditus" moduli="mixtura auditus"/>
+    <familia titulus="musica" moduli="concentus cantor carmen carmina_infixum cantus comitatus acordum"
+             descriptio="carmen scriptum in voces mixturae legitur"/>
     <familia titulus="moderamen"
              moduli="moderamen moderamen_fictum moderamen_fons
                      moderamen_fons_forma moderamen_fons_xinput moderamen_instrumentum
@@ -159,7 +161,7 @@
              descriptio="statuae ex textu STML (figurae, formae, motus)"
              moduli="plastica plastica_membrum plastica_motus plastica_textura"/>
     <familia titulus="pulvis" moduli="pulvis pulvis_mundus" utitur="mundus"/>
-    <familia titulus="sonus_loci" moduli="sonus_loci sonus_ambiens sonus_brevis"/>
+    <familia titulus="sonus_loci" moduli="sonus_loci sonus_ambiens sonus_brevis sonus_musicus sonus_perpetuus"/>
     <familia titulus="sonus_terrae" moduli="sonus_terrae"
              utitur="sonus_loci terrenum"/>
     <familia titulus="grex" moduli="grex grex_constitutio"/>

@@ -40,6 +40,7 @@ nomen enumeratio {
     HARENA_FRUSTUM_FLAMMAE,            /* ascendunt */
     HARENA_FRUSTUM_FULGORIS,
     HARENA_FRUSTUM_NEBULAE,            /* vapor densus erumpens */
+    HARENA_FRUSTUM_FAVILLAE,           /* a rotis, iacentes */
     HARENA_FRUSTUM_PULVERIS            /* vapor, non forma */
 } HarenaFrustum;
 
@@ -123,6 +124,17 @@ harena_picturae_focum_ponere (
               f32  x,
               f32  z,
               f32  pars);
+
+/* favillae a rota in ferro: retro (-x) et sursum ab (x, y, z), motu
+ * @impetus (III) eius unde exeunt pars earum additur */
+vacuum
+harena_picturam_favillas_iacere (
+    HarenaPictura* pictura,
+              f32  x,
+              f32  y,
+              f32  z,
+              i32  numerus,
+     constans f32* impetus);
 
 /* ornatus quem vocans ipse addit, ut ex eventibus pugnae */
 vacuum

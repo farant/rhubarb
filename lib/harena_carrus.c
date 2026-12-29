@@ -555,6 +555,22 @@ harena_carrus_gradi (
     _oculum_movere(c, p);
 }
 
+f32
+harena_carrus_rotae (
+    constans HarenaCarrus* c,
+                      i32  lusor)
+{
+    f32 vis = c->corpora[lusor].velocitas / (c->campus.celeritas
+        * 1.35f) * (1.0f - (f32)c->finis / (f32)HARENA_CARRUS_FINIS);
+
+    si (   c->abest[lusor] || c->quies[lusor] != ZEPHYRUM
+        || !c->corpora[lusor].in_ferro || !(vis > 0.0f))
+    {
+        redde 0.0f;
+    }
+    redde vis > 1.0f ? 1.0f : vis;
+}
+
 b32
 harena_carrus_peractum (
     constans HarenaCarrus* c)

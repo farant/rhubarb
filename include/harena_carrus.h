@@ -76,6 +76,13 @@ harena_carrus_gradi (
        constans PugnaMores* mores,
     constans PugnaVoluntas* voluntates);
 
+/* 0 .. 1: quam celeriter rotae @lusor-is in ferro volvantur; in aere,
+ * ante cursum, extra viam 0. Legit tantum: pictura et sonus */
+f32
+harena_carrus_rotae (
+    constans HarenaCarrus* carrus,
+                      i32  lusor);
+
 b32
 harena_carrus_peractum (
     constans HarenaCarrus* carrus);

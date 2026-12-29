@@ -34,6 +34,12 @@
 #include "piscina.h"
 #include "sonus_loci.h"
 
+/* sedes mixturae: primae soni ambientis et brevium, ceterae ALIENAE -
+ * musicae (sonus_musicus.h), quae rectorem suum habet */
+#define SONUS_AMBIENS_VOCES            XXXII
+#define SONUS_AMBIENS_ALIENAE          XXXII
+#define SONUS_AMBIENS_NUNTII           CXXVIII  /* alieni nondum lecti */
+
 #define SONUS_AMBIENS_SEGMENTA_MAXIMA  VIII  /* voces strati unius */
 #define SONUS_AMBIENS_CLAMORES_MAXIMI  IV    /* fontes clamorum */
 #define SONUS_AMBIENS_CLAMORIS_VOCES   XXIV  /* voces clamoris unius */
@@ -99,6 +105,10 @@ nomen structura {
                         f32 aula_mora;
                         f32 aula_missa;
                         f32 census_mora;
+    /* nuntii sedium alienarum, anulus */
+             MixturaNuntius alieni[SONUS_AMBIENS_NUNTII];
+                        i32 alienus_primus;
+                        i32 alienorum;
     /* census */
                         i32 plagulae;     /* lectae */
                         i32 voces;        /* strata sonantia */
@@ -145,6 +155,13 @@ sonus_ambiens_clamare (
              f32  ante_x,
              f32  ante_z);
 
+/* nuntius sedis alienae (>= SONUS_AMBIENS_VOCES) proximus, a curare
+ * servatus. FALSUM: nullus */
+b32
+sonus_ambiens_nuntium_alienum (
+      SonusAmbiens* s,
+    MixturaNuntius* nuntius);
+
 /* tutum si non apertus */
 vacuum
 sonus_ambiens_claudere (
@@ -154,6 +171,15 @@ sonus_ambiens_claudere (
 /* ==================================================
  * PLAGULAE (ab aperire vocatae; statum initiatum volunt)
  * ================================================== */
+
+/* tabulam @n exemplorum (plus quam IV s) in circulum vertit: secunda
+ * ultima in primam mixta, vis aequata. Redde: longitudo nova, ZEPHYRUM
+ * si nimis brevis */
+i32
+sonus_ambiens_circulum_iungere (
+    f32* x,
+    i32  n,
+    f32* factor);
 
 /* circulus sine iunctura audibili, vi aequata. NIHIL: nec plagula nec
  * sonitus, aut nimis brevis */

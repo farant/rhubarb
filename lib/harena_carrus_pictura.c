@@ -28,6 +28,9 @@
 #define VISA_ULTRA       18.0f    /* ad amplitudinem I */
 #define SCALAE_POST      7.0f     /* post metam */
 #define CLIVI_CELERITAS  0.25f    /* carrus ad clivum se vertit */
+#define FAVILLAE_ILLISUS XVIII    /* post saltum */
+#define ARDOR_PLANI      0.45f    /* favillae per gradum */
+#define ARDOR_CLIVI      2.2f
 
 nomen structura {
     f32 x;
@@ -51,6 +54,9 @@ structura HarenaCarrusPictura {
                     Locus  prior[PUGNA_ATHLETAE];
                     Locus  nunc[PUGNA_ATHLETAE];
                       b32  abfuit[PUGNA_ATHLETAE];
+                      f32  volvit[PUGNA_ATHLETAE];  /* gradu priore */
+                      f32  favillae[PUGNA_ATHLETAE]; /* debitae */
+                      i32  axis;            /* alternis */
                       f32  oculus_x_prior;
                       f32  oculus_y_prior;
                       f32  oculus_x;
@@ -497,6 +503,75 @@ harena_carrus_picturam_gradui (
     p->amplitudo        = p->c->oculus_amplitudo;
     p->oculus_x         = p->c->oculus_x;
     p->oculus_y         = p->c->oculus_y;
+}
+
+/* quot favillae per gradum: in plano rarae, celeritate crescunt, post
+ * metam rotae retentae fundunt */
+interior f32
+_ardor (
+    constans HarenaCarrus* c,
+                      i32  k)
+{
+    f32 vis   = harena_carrus_rotae(c, k);
+    f32 ratio = c->corpora[k].velocitas / c->campus.celeritas;
+
+    si (!(vis > 0.0f))
+    {
+        redde 0.0f;
+    }
+    si (c->finis > ZEPHYRUM)
+    {
+        redde ARDOR_CLIVI * vis;
+    }
+    ratio = (ratio - 1.0f) * 8.0f;
+    redde ARDOR_PLANI + (ratio < 0.0f ? 0.0f : ratio > ARDOR_CLIVI
+        ? ARDOR_CLIVI : ratio);
+}
+
+vacuum
+harena_carrus_picturam_scintillare (
+    HarenaCarrusPictura* p,
+          HarenaPictura* pictura)
+{
+    i32 k;
+
+    si (!p->c)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+        constans Locus* l        = &p->nunc[k];
+                   f32  vis      = harena_carrus_rotae(p->c, k);
+                   f32  c        = (f32)cos((f64)l->clivus);
+                   f32  s        = (f32)sin((f64)l->clivus);
+                   i32  numerus;
+                   f32  impetus[III];
+                   i32  j;
+
+        impetus[ZEPHYRUM]  = p->c->corpora[k].velocitas * 0.35f;
+        impetus[I]         = 0.0f;
+        impetus[II]        = 0.0f;
+        p->favillae[k]     += _ardor(p->c, k);
+        numerus            = (i32)p->favillae[k];
+        p->favillae[k]     -= (f32)numerus;
+        /* in ferrum recidit: rotae ambae */
+        si (   vis > 0.0f && !(p->volvit[k] > 0.0f)
+            && l->x - p->prior[k].x > 0.02f)
+        {
+            numerus += FAVILLAE_ILLISUS;
+        }
+        p->volvit[k] = vis;
+        per (j = ZEPHYRUM; j < numerus; j++)
+        {
+            f32 r = p->axis % II ? ROTAE_X : -ROTAE_X;
+
+            p->axis++;
+            harena_picturam_favillas_iacere(pictura, l->x + r * c,
+                l->y + r * s + 0.04f, p->axis % IV ? FERRI_Z + 0.12f
+                : -FERRI_Z, I, impetus);
+        }
+    }
 }
 
 b32

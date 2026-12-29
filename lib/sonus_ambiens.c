@@ -138,6 +138,33 @@ _generare (
     redde x;
 }
 
+i32
+sonus_ambiens_circulum_iungere (
+    f32* x,
+    i32  n,
+    f32* factor)
+{
+    i32 k;
+
+    *factor = 0.0f;
+    si (!x || n <= IV * SONUS_IUNCTURA)
+    {
+        redde ZEPHYRUM;
+    }
+    n -= SONUS_IUNCTURA;
+    per (k = ZEPHYRUM; k < SONUS_IUNCTURA; k++)
+    {
+        f64 pars = ((f64)k + 0.5) / (f64)SONUS_IUNCTURA
+            * 1.5707963267948966;
+
+        x[k] = (f32)((f64)x[k] * sin(pars)
+            + (f64)x[n + k] * cos(pars));
+    }
+    *factor = sonus_loci_aequare(x, n, SONUS_FREQUENTIA,
+        SONUS_CIRCULI_VIS);
+    redde n;
+}
+
 /* tabula iterans strati continui: plagula si adest, aliter sonitus
  * generatus; cauda (I s) in caput mixta (potentia aequa) ne iunctura
  * audiatur; vis aequata. Redde: exempla (longitudo in *longitudo)
@@ -152,7 +179,6 @@ sonus_ambiens_circulum_legere (
     f32* x;
     f32  factor;
     i32  n = ZEPHYRUM;
-    i32  k;
 
     x = _ex_plagula(s, fons, SONUS_CIRCULI_MAXIMA,
         s->piscina, &n);
@@ -169,17 +195,7 @@ sonus_ambiens_circulum_legere (
     {
         redde NIHIL;
     }
-    n -= SONUS_IUNCTURA;
-    per (k = ZEPHYRUM; k < SONUS_IUNCTURA; k++)
-    {
-        f64 pars = ((f64)k + 0.5) / (f64)SONUS_IUNCTURA
-            * 1.5707963267948966;
-
-        x[k] = (f32)((f64)x[k] * sin(pars)
-            + (f64)x[n + k] * cos(pars));
-    }
-    factor = sonus_loci_aequare(x, n, SONUS_FREQUENTIA,
-        SONUS_CIRCULI_VIS);
+    n = sonus_ambiens_circulum_iungere(x, n, &factor);
     imprimere("%s: sonus: %s: circulus %.1f s, factor %.2f, vis"
         " aurium %.4f\n",
         s->forma.titulus, fons, (duplex)n / (duplex)SONUS_FREQUENTIA,
@@ -449,17 +465,19 @@ sonus_ambiens_aperire (
     {
         redde VERUM;
     }
-    forma_mixturae.voces   = XXXII;
-    forma_mixturae.iussa   = CXXVIII;
-    forma_mixturae.nuntii  = CXXVIII;
-    forma.iussa            = CXXVIII;
-    forma.nuntii           = CXXVIII;
+    /* musica notas CCL ms ante iubet: anuli capaces */
+    forma_mixturae.voces   = SONUS_AMBIENS_VOCES
+        + SONUS_AMBIENS_ALIENAE;
+    forma_mixturae.iussa   = DXII;
+    forma_mixturae.nuntii  = CCLVI;
+    forma.iussa            = DXII;
+    forma.nuntii           = CCLVI;
     strata                 = s->forma.strata;
     n                      = s->loci.numerus;
     s->mixtura  = mixtura_creare(s->piscina,
         &forma_mixturae);
     s->rector   = mixtura_rectorem_creare(s->piscina,
-        forma_mixturae.voces);
+        SONUS_AMBIENS_VOCES);
     si (   !s->mixtura || !s->rector
         || n == ZEPHYRUM
         || !auditus_aperire(s->mixtura, &forma,
@@ -531,6 +549,39 @@ sonus_ambiens_aperire (
     redde VERUM;
 }
 
+/* plenus (nemo legit): vetustissimus perit */
+interior vacuum
+_alienum_servare (
+               SonusAmbiens* s,
+    constans MixturaNuntius* nuntius)
+{
+    si (s->alienorum == SONUS_AMBIENS_NUNTII)
+    {
+        s->alienus_primus = (s->alienus_primus + I)
+            % SONUS_AMBIENS_NUNTII;
+        s->alienorum--;
+    }
+    s->alieni[(s->alienus_primus + s->alienorum)
+        % SONUS_AMBIENS_NUNTII] = *nuntius;
+    s->alienorum++;
+}
+
+b32
+sonus_ambiens_nuntium_alienum (
+      SonusAmbiens* s,
+    MixturaNuntius* nuntius)
+{
+    si (s->alienorum == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    *nuntius           = s->alieni[s->alienus_primus];
+    s->alienus_primus  = (s->alienus_primus + I)
+        % SONUS_AMBIENS_NUNTII;
+    s->alienorum--;
+    redde VERUM;
+}
+
 b32
 sonus_ambiens_curare (
          SonusAmbiens* s,
@@ -553,6 +604,12 @@ sonus_ambiens_curare (
     }
     dum (auditus_nuntium_legere(&nuntius))
     {
+        si (   nuntius.genus == MIXTURA_NUNTIUS_VOX_FINITA
+            && nuntius.ansa.sedes >= SONUS_AMBIENS_VOCES)
+        {
+            _alienum_servare(s, &nuntius);
+            perge;
+        }
         si (nuntius.genus == MIXTURA_NUNTIUS_CENSUS)
         {
             si (nuntius.census.apex > s->apex)

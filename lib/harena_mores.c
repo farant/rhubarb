@@ -94,7 +94,11 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "harena.machinae", CONSTITUTIO_NUMERUS,
       offsetof(HarenaMores, machinae),
       "0", "100", "5",
-      "Dungeon: percent of doorways with doors (0: no lanterns either)" }
+      "Dungeon: percent of doorways with doors (0: no lanterns either)" },
+    { "harena.musica", CONSTITUTIO_FRACTUS,
+      offsetof(HarenaMores, musica),
+      "0", "1", "0.05",
+      "Dungeon: volume of the music (0: none)" }
 };
 
 HarenaMores
@@ -119,6 +123,7 @@ harena_mores_ordinarii (vacuum)
     m.vorago_per        = VI;
     m.bellum_per        = VI;
     m.machinae          = LX;
+    m.musica            = 0.7f;
     per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
     {
         m.portata[k] = persona_ludi(k)->portata;

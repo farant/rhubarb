@@ -255,6 +255,7 @@ harena_descensus_picturam_gradui (
     si (p->descensus->in_carro)
     {
         harena_carrus_picturam_gradui(p->carrus);
+        harena_carrus_picturam_scintillare(p->carrus, p->pictura);
         redde;
     }
     si (p->descensus->in_voragine)
@@ -330,12 +331,18 @@ harena_descensus_sonare (
                     i32  numerus;
                     i32  k;
 
+    harena_sonum_musicae(sonus, d->in_carro ? "fodina" : NIHIL);
     si (d->in_saltu)
     {
         redde;
     }
     si (d->in_carro)
     {
+        per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+        {
+            harena_sonum_rotarum(sonus, k, d->carrus->corpora[k].x,
+                harena_carrus_rotae(d->carrus, k));
+        }
         si (d->merces.capti > ZEPHYRUM)
         {
             harena_sonum_rei(sonus, HARENA_SONUS_NUMMUS);

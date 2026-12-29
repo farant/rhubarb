@@ -33,6 +33,7 @@ nomen structura {
     s32 vorago_per;          /* harena_vorago_solum_est */
     s32 bellum_per;          /* harena_bellum_solum_est */
     s32 machinae;            /* centesimae ostiorum cum valvis */
+    f32 musica;              /* 0: nulla; I ordinaria */
 } HarenaMores;
 
 HarenaMores

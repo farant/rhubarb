@@ -526,6 +526,45 @@ _sectio_frequentia (
     }
 }
 
+/* rotae: signum quod sonum et favillas movet */
+interior vacuum
+_sectio_rotae (
+    CredoContextus* c)
+{
+    Res* r            = _parare(c, I, I, XI);
+    i32  in_ferro     = ZEPHYRUM;
+    i32  in_aere      = ZEPHYRUM;
+    i32  prava        = ZEPHYRUM;
+    i32  n;
+
+    CREDO_GRADUS("in ferro currente positivum, in aere nihil");
+    r->automaton[ZEPHYRUM] = VERUM;
+    per (n = ZEPHYRUM; n < GRADUS_MAXIMI && !harena_carrus_peractum(
+        &r->carrus); n++)
+    {
+        f32 vis;
+
+        _gradus(r);
+        vis    = harena_carrus_rotae(&r->carrus, ZEPHYRUM);
+        prava  += vis < 0.0f || vis > 1.0f;
+        si (!r->carrus.corpora[ZEPHYRUM].in_ferro)
+        {
+            in_aere++;
+            prava += vis != 0.0f;
+        }
+        alioquin si (vis > 0.0f)
+        {
+            in_ferro++;
+        }
+    }
+    CREDO_AEQUALIS_I32(prava, ZEPHYRUM);
+    CREDO_VERUM(in_ferro > C && in_aere > X);
+
+    CREDO_GRADUS("cursu peracto rotae stant; carrus absens tacet");
+    CREDO_VERUM(harena_carrus_rotae(&r->carrus, ZEPHYRUM) == 0.0f);
+    CREDO_VERUM(harena_carrus_rotae(&r->carrus, I) == 0.0f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "viae", _sectio_viae_perficiuntur, NIHIL, NIHIL, NIHIL, NIHIL },
     { "semen", _sectio_semen_idem, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -540,6 +579,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "duo", _sectio_duo, NIHIL, NIHIL, NIHIL, NIHIL },
     { "accedit", _sectio_accedit, NIHIL, NIHIL, NIHIL, NIHIL },
     { "frequentia", _sectio_frequentia, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "rotae", _sectio_rotae, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
