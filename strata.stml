@@ -104,6 +104,8 @@
              descriptio="mundus latus terram generatam regit"
              utitur="orbis terrenum"/>
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
+    <familia titulus="acies" moduli="acies_visus acies_visus_constitutio"
+             descriptio="acies visus circa personam: quid acutum maneat"/>
     <familia titulus="arboretum" moduli="arboretum" utitur="genitor terrenum"/>
     <familia titulus="aspergo" moduli="aspergo"/>
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>

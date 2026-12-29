@@ -3,6 +3,7 @@
  */
 
 #include "ambulator_constitutio.h"
+#include "acies_visus_constitutio.h"
 #include "aura_constitutio.h"
 #include "cadentia_constitutio.h"
 #include "grex_constitutio.h"
@@ -56,6 +57,7 @@ ambulator_constitutionem_creare (
     a->lusor      = mundus_lusor_mores_ordinarii();
     a->tormentum  = tormentum_lusor_mores_ordinarii();
     a->pugna      = pugna_mores_ordinarii();
+    a->acies      = acies_visus_mores_ordinarii();
     *vitia        = xar_creare(piscina, (i32)magnitudo(chorda));
     a->tabula     = constitutio_creare(piscina);
     si (!a->tabula)
@@ -100,6 +102,13 @@ ambulator_constitutionem_creare (
     si (!pugna_constitutio_instituere(a->tabula, &a->pugna, &causa))
     {
         constitutio_vitium_addere(*vitia, piscina, "pugna",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!acies_visus_constitutio_instituere(a->tabula, &a->acies,
+            &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "acies",
             causa.textus);
         redde FALSUM;
     }

@@ -267,3 +267,23 @@ with slimes from `nidi`. Decisions:
 - The sound table in `ambulator_pugna_sonus.c` is a copy of the one in
   `harena_sonus.c` (that one opens its own output). Join them in a
   `pugna_sonus` when the fight room files are free.
+
+## 2026-12-28 - blur strength; looking up
+
+Fran: the blur is too extreme, and the camera does not look up far.
+
+- `acies_visus` (new) holds the numbers that were inside
+  `_aciem_in_lucem`. One strength moves three of them like closing a
+  lens: smaller blur, wider sharp zone, longer transition. At 1 the
+  fields are exactly the old ones; the walker's picture at
+  `-acies-vis 100` is byte-identical to the build before (one view,
+  1920x1080).
+- Default 0.5, setting `acies.vis`. With `-passus` the default stays
+  100, so the 32 reference pictures keep their look and stay
+  comparable with older builds.
+- Keys - and = read the strength from the table, not from the struct:
+  the struct changes only between steps, so two presses in one frame
+  counted once.
+- Looking up steeply moves the sharp zone out to the sky: the character
+  is out of the picture then. It reads the player's own tilt, not
+  `-suspicere`, so the scenes that use that option do not change.

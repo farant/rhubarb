@@ -246,6 +246,13 @@ A character in a level.
 | `aura_constitutio` | Weather settings in the settings table. | `aura_constitutio_instituere(tabula, &mores, &causa)` |
 | `aura_lux` | Applies the weather to the light, fog and drawn clouds. | `aura_in_lucem(&aura, &nubes, &lux)` |
 
+### `acies`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `acies_visus` | Depth of field around the character: strength, looking far, looking up. | `acies_visus_in_lucem(&status, &lux)` |
+| `acies_visus_constitutio` | The blur strength in the settings table. | `acies_visus_constitutio_instituere(tabula, &mores, &causa)` |
+
 ### `cadentia`
 
 | Module | What it is for | Start with |

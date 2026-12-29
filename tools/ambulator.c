@@ -11,7 +11,8 @@
  *             [-sine-machina] [-liber]
  *             [-terrenum SEMEN [-plaga P] [-radius N]
  *              [-initium-x X] [-initium-z Z] [-vestita]
- *              [-operarii N] [-oves N] [-acies N] [-pulvis 0|1]
+ *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
+ *              [-pulvis 0|1]
  *              [-pugna 0|1]
  *              [-cadentia 0|1] [-aura 0..4] [-nubes 0..100]
  *              [-rogationes 0|1]
@@ -163,7 +164,7 @@
  *                est. -fenestra et -machina secum fert. Cum -imago,
  *                -capturae aut rogatione 'imago' utendum.
  * -gyrus G       oculus liber initio G gradus spectat (0 .. 359);
- *                -inclinatio I: gradus (-5 .. 60). -minuta M: cum
+ *                -inclinatio I: gradus (-80 .. 60). -minuta M: cum
  *                -hora, minutae horae (0 .. 59).
  * -rogare VERBUM  PARS ROGANTIS (solum argumentum): ambulatorem
  *                CURRENTEM rogat, responsum imprimit et exit; nulla
@@ -189,6 +190,11 @@
  *                profunditate vera (mundus ut exemplar parvum).
  *                In modis I et III, dum tormentum dirigitur, fascia.
  *                Clavis f modos in orbem commutat.
+ * -acies-vis N   VIS ACIEI in centesimis (0 .. 150): C exemplar
+ *                parvum; minor plus acutum relinquit; 0 nulla. Claves
+ *                - et = eam per XXV mutant et in tabula communi
+ *                ("acies.vis") servant, unde sine optione legitur.
+ *                Cum -passus ordinarie C (imagines comparandae)
  * -specula N     oculus N unitatibus levatur et paulum deorsum
  *                spectat (pictor lucis; ad imagines terrae
  *                longinquae capiendas, non ad ludendum)
@@ -311,6 +317,8 @@
 #include "harena_personae.h"
 #include "ambulator_silva.h"
 #include "ambulator_constitutio.h"
+#include "acies_visus.h"
+#include "hora_hybrida.h"
 #include "arboretum.h"
 #include "cadentia_viva.h"
 #include "aspergo.h"
@@ -359,18 +367,8 @@
 #define PICTOR_LUCIS         I
 #define PICTOR_PLANUS        II
 #define TRANSITUS_LUCIS      VII   /* transitus viae lucis */
-/* acies visus (clavis f, optio -acies): modi */
-#define ACIES_NULLA          ZEPHYRUM
-#define ACIES_PROFUNDA       I     /* procul hebes; tormentum
-                                    * dirigens: fascia */
-#define ACIES_FASCIA         II    /* semper fascia ("tilt-shift") */
-#define ACIES_EXEMPLAR       III   /* acies tenuis circa personam:
-                                    * ante ET post eam hebes (mundus
-                                    * ut exemplar parvum, sed ex
-                                    * profunditate vera) */
-#define ACIES_MODI           IV
+/* modi et vis aciei visus: acies_visus.h */
 #define ACIES_LONGE_MORA     0.45f /* secundae: acies it et redit */
-#define ACIES_LONGE_FINIS    2000000.0f /* ultra caelum umbratoris */
 #define PICTORES             III
 /* solum sine fine: ubi persona incipit; locatae summae quadri */
 #define TERRENI_INITIUM      128.0f
@@ -428,6 +426,8 @@ nomen structura {
                    s64  operarii;
                    s64  iter;        /* -iter: unitates per secundam */
                    s64  acies;       /* -acies: ACIES_* */
+                   s64  acies_vis;   /* -acies-vis: centesimae; -I e
+                                      * tabula communi */
                    s64  umbrae;      /* -umbrae: radius, 0 ordinarius */
     constans character* ficta;      /* -ficta: series aut NIHIL */
     constans character* umbratores; /* -umbratores: directorium */
@@ -636,6 +636,7 @@ nomen structura {
                     b32 horologium;
     /* clavis n: lux specularis (materiae physicae) tollitur */
                     i32 acies;           /* ACIES_* (clavis f) */
+                    f32 acies_vis;       /* optio; negativa: tabula */
                     f32 ventus;          /* vis venti, unitates */
                     f32 lactea;          /* vis viae lacteae */
     /* TEMPUS ANNI terrae infinitae (0 ver .. III hiems): formae
@@ -716,7 +717,8 @@ usum_imprimere (vacuum)
         "                [-res VIA] [-soni VIA]\n"
         "                [-terrenum SEMEN [-plaga P] [-radius N]\n"
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
-        "                 [-operarii N] [-oves N] [-acies N]\n"
+        "                 [-operarii N] [-oves N] [-acies N]"
+        " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-moderamen 0|1]\n"
         "                 [-pulvis 0|1] [-cadentia 0|1]"
         " [-aura 0..4] [-nubes 0..100]\n"
@@ -1208,6 +1210,41 @@ _clavem_pugnae (
     redde VERUM;
 }
 
+/* vim aciei gradu uno mutare: editio hominis, quae manet */
+interior vacuum
+_aciei_vim_mutare (
+    Cursus* cursus,
+       b32  plus)
+{
+    ConstitutioAuctor auctor;
+     ConstitutioCausa causa;
+            character nuntius[CXXVIII];
+                  f32 vis = cursus->acies_vis;
+
+    si (vis < 0.0f)
+    {
+        /* ex tabula, non ex moribus: mores inter passus solum
+         * mutantur, et clavis bis in quadro uno premi potest */
+        vis = constitutio_fractus(cursus->constitutio.tabula,
+            constitutio_ansa(cursus->constitutio.tabula, "acies.vis",
+                CONSTITUTIO_FRACTUS, &causa));
+    }
+    vis = acies_visus_vis_proxima(vis, plus);
+    auctor.auctor        = chorda_ex_literis("homo", cursus->piscina);
+    auctor.additamentum  = chorda_ex_literis("", cursus->piscina);
+    auctor.tempus        = (s64)hora_hybrida_physica();
+    si (!constitutio_ponere(cursus->constitutio.tabula,
+            CONSTITUTIO_MANUS, &auctor, "acies.vis",
+            constitutio_valor_fractus(vis), &causa))
+    {
+        _notare(cursus, causa.textus);
+        redde;
+    }
+    cursus->acies_vis = -1.0f;
+    sprintf(nuntius, "acies visus: vis %.2f", (f64)vis);
+    _notare(cursus, nuntius);
+}
+
 /* claves pictoris machinae. Redde: VERUM si clavis consumpta */
 interior b32
 _clavem_pictoris (
@@ -1270,6 +1307,11 @@ _clavem_pictoris (
         cursus->longe_clavis = !cursus->longe_clavis;
         _notare(cursus, cursus->longe_clavis
             ? "acies visus: longe" : "acies visus: ad personam");
+        redde VERUM;
+    }
+    si (runa == '-' || runa == '=' || runa == '+')
+    {
+        _aciei_vim_mutare(cursus, runa != '-');
         redde VERUM;
     }
     si (runa == 'f' || runa == 'F')
@@ -4086,6 +4128,16 @@ _foramina_in_lucem (
     }
 }
 
+/* vis aciei: optio -acies-vis vincit donec clavis valorem tabulae
+ * communis mutat */
+interior f32
+_aciei_vis (
+    constans Cursus* cursus)
+{
+    redde cursus->acies_vis >= 0.0f ? cursus->acies_vis
+        : cursus->constitutio.acies.vis;
+}
+
 /* acies visus ad personam */
 interior vacuum
 _aciem_in_lucem (
@@ -4097,57 +4149,35 @@ _aciem_in_lucem (
                              f32  via_x;
                              f32  via_y;
                              f32  via_z;
-                             f32  ad_personam;
-                             b32  dirigit;
+                AciesVisusStatus  acies;
 
-    si (cursus->acies == ACIES_NULLA)
+    acies.vis = _aciei_vis(cursus);
+    si (cursus->acies == ACIES_NULLA || !(acies.vis > 0.0f))
     {
         redde;
     }
     via_x = m->lusor.corpus.x - oculus->locus.x;
     via_y = m->lusor.corpus.y + 1.0f - oculus->locus.y;
     via_z = m->lusor.corpus.z - oculus->locus.z;
-    ad_personam = (f32)sqrt((f64)(via_x * via_x + via_y * via_y
+    acies.ad_personam = (f32)sqrt((f64)(via_x * via_x + via_y * via_y
         + via_z * via_z));
-    dirigit = m->iactor.tormentum.status == TORMENTUM_DIRIGIT
-        || m->iactor.tormentum.status == TORMENTUM_NUMERAT;
-    /* omnia ab oculo usque ad duplum distantiae personae
-     * acuta; ultra, hebetudo lente crescit */
-    lux->acies_distantia  = ad_personam;
-    lux->acies_zona       = ad_personam;
-    lux->acies_transitus  = 40.0f + 3.0f * ad_personam;
-    lux->acies_radius     = 0.007f;
-    /* tormentum dirigens: oculus altus et obliquus, ubi
-     * fascia optime legitur et profunditas fere una est */
-    si (cursus->acies == ACIES_EXEMPLAR && !dirigit)
+    acies.modus   = cursus->acies;
+    acies.longe   = 0.0f;
+    acies.sursum  = 0.0f;
+    si (   m->iactor.tormentum.status == TORMENTUM_DIRIGIT
+        || m->iactor.tormentum.status == TORMENTUM_NUMERAT)
     {
-        /* zona acuta [citra, ultra]. Longe tenta: citra ad
-         * 2.5 distantias it; ultra per LOGARITHMUM ad finem
-         * (unda aciei foras currit, caelum ultimum acuitur) */
-        f32 p      = _aciem_longe_movere(cursus);
-        f32 citra  = (0.82f + 1.68f * p) * ad_personam;
-        f32 ultra  = 1.18f * ad_personam;
-
-        si (p > 0.0f)
-        {
-            ultra = (f32)((f64)ultra * exp((f64)p
-                * log((f64)(ACIES_LONGE_FINIS / ultra))));
-        }
-        lux->acies_distantia  = 0.5f * (citra + ultra);
-        lux->acies_zona       = 0.5f * (ultra - citra);
-        lux->acies_transitus  = (1.1f + 0.9f * p) * ad_personam;
-        lux->acies_radius     = 0.012f;
-        /* prospectus: margines leniter obscurantur */
-        lux->marginum_umbra   = 0.55f * p;
+        /* oculus altus et obliquus, ubi fascia optime legitur et
+         * profunditas fere una est */
+        acies.modus = ACIES_FASCIA;
     }
-    alioquin si (cursus->acies == ACIES_FASCIA || dirigit)
+    alioquin si (cursus->acies == ACIES_EXEMPLAR)
     {
-        lux->acies_fascia             = 1.0f;
-        lux->acies_fasciae_centrum    = 0.5f;
-        lux->acies_fasciae_latitudo   = 0.14f;
-        lux->acies_fasciae_transitus  = 0.30f;
-        lux->acies_radius             = 0.012f;
+        acies.longe   = _aciem_longe_movere(cursus);
+        acies.sursum  = acies_visus_sursum(
+            m->lusor.oculi_inclinatio);
     }
+    acies_visus_in_lucem(&acies, lux);
 }
 
 /* aqua, ventus, caelum nocturnum terrae infinitae */
@@ -4765,6 +4795,7 @@ _mores_ponere (
     constans Optiones* optiones)
 {
     cursus->acies         = (i32)optiones->acies;
+    cursus->acies_vis     = (f32)optiones->acies_vis / 100.0f;
     cursus->ventus        = (f32)optiones->ventus / 100.0f;
     cursus->ventus_basis  = cursus->ventus;
     cursus->aura_coacta   = optiones->aura >= ZEPHYRUM;
@@ -5226,6 +5257,11 @@ _passum_iudicare (
         /* imagines comparandae sine limacibus manent */
         optiones->pugna = optiones->passus.activus ? ZEPHYRUM : I;
     }
+    si (optiones->acies_vis < ZEPHYRUM && optiones->passus.activus)
+    {
+        /* imagines comparandae vim priorem tenent */
+        optiones->acies_vis = C;
+    }
     si (optiones->moderamen < ZEPHYRUM)
     {
         /* cursus sine homine: manubrium hominis non audit */
@@ -5323,6 +5359,7 @@ _optiones_legere (
     optiones->via_sonorum         = NIHIL;
     optiones->via_liminis         = "tools/ambulator_limen.png";
     optiones->acies               = ACIES_EXEMPLAR;
+    optiones->acies_vis           = -I;
     optiones->plaga               = TERRENUM_PLAGA_PINETUM;
     optiones->initium_x           = (s64)TERRENI_INITIUM;
     optiones->initium_z           = (s64)TERRENI_INITIUM;
@@ -5485,6 +5522,12 @@ _optiones_legere (
             bene = _numerum_legere(valor, ZEPHYRUM, ACIES_MODI - I,
                 &optiones->acies);
         }
+        alioquin si (strcmp(argv[k], "-acies-vis") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM,
+                (s64)(ACIES_VIS_MAXIMA * 100.0f),
+                &optiones->acies_vis);
+        }
         alioquin si (strcmp(argv[k], "-gramen") == ZEPHYRUM)
         {
             bene = _numerum_legere(valor, ZEPHYRUM, V,
@@ -5627,7 +5670,7 @@ _optiones_legere (
         }
         alioquin si (strcmp(argv[k], "-inclinatio") == ZEPHYRUM)
         {
-            bene = _numerum_legere(valor, -V, LX,
+            bene = _numerum_legere(valor, -LXXX, LX,
                 &optiones->inclinatio);
         }
         alioquin si (strcmp(argv[k], "-minuta") == ZEPHYRUM)

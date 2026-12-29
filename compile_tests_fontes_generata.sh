@@ -16,6 +16,8 @@ declare -a SOURCE_FILES=(
     "html/fontes/html_arbor.c"
     "html/fontes/html_lexicon.c"
     "html/fontes/html_registrum_coctum.c"
+    "lib/acies_visus.c"
+    "lib/acies_visus_constitutio.c"
     "lib/acordum.c"
     "lib/acta_ludi.c"
     "lib/actio.c"

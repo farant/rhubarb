@@ -21,6 +21,7 @@
 #include "piscina.h"
 #include "xar.h"
 #include "volumen.h"
+#include "acies_visus.h"
 #include "aura.h"
 #include "cadentia.h"
 #include "grex.h"
@@ -52,6 +53,7 @@ nomen structura {
     MundusLusorMores lusor;
  TormentumLusorMores tormentum;
           PugnaMores pugna;         /* quoque gradu lecti */
+     AciesVisusMores acies;         /* quoque quadro lecti */
                  b32 aura_mutata;   /* applicatione ultima */
                  b32 oves_mutatae;
 } AmbulatorConstitutio;
