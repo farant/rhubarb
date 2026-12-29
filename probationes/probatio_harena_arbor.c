@@ -94,8 +94,8 @@ _sectio_claves (
 interior vacuum
 _bullam (
            Ligamina* l,
-    ModeramenBulla  bulla,
-               b32  tenta)
+     ModeramenBulla  bulla,
+                b32  tenta)
 {
     ModeramenNotitia n;
 
