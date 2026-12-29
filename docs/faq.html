@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2372 questions in 618 units · quomodo 1317 · cur 321 · quid 333 · possumne 400 · quando 1</p>
+<p class="nota">2375 questions in 621 units · quomodo 1320 · cur 321 · quid 333 · possumne 400 · quando 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -158,6 +158,7 @@
 <li><a href="#corpora_solum">corpora_solum</a> <span class="nota">3</span></li>
 <li><a href="#corpora_tactus">corpora_tactus</a> <span class="nota">4</span></li>
 <li><a href="#corpora_vis">corpora_vis</a> <span class="nota">2</span></li>
+<li><a href="#corvi">corvi</a> <span class="nota">1</span></li>
 <li><a href="#credentialia">credentialia</a> <span class="nota">3</span></li>
 <li><a href="#credo">credo</a> <span class="nota">15</span></li>
 <li><a href="#crustula">crustula</a> <span class="nota">3</span></li>
@@ -2310,6 +2311,13 @@
 <div class="responsum">Fill a CorporaVis with corpora_vis_ordinaria and call corpora_vim_effundere between two steps. Bodies are pushed at the point nearest the blast, so they also spin.<br><span class="nota">symbolum <code>corpora_vis_ordinaria</code> <code>corpora_vim_effundere</code></span></div></li>
 <li id="corpora_vis-2"><span class="status">possumne</span>do walls protect from an explosion?
 <div class="responsum">Yes. One line goes from the blast to each thing; a CORPORA_FIXUM body or the ground in between stops it. Crates and doors that move do not.<br><span class="nota">symbolum <code>corpora_linea_patet</code> <code>CORPORA_FIXUM</code></span></div></li>
+</ol>
+
+<h2 id="corvi">corvi</h2>
+<p class="nota"><a href="../include/corvi.h"><code>include/corvi.h</code></a> · <a href="../lib/corvi.interrogationes.stml"><code>lib/corvi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="corvi-1"><span class="status">quomodo</span>how do I make birds circle over a place so it can be found from far away?
+<div class="responsum">corvi_incipere takes a seed, the settings and a CorviSedes: the middle, the open direction, the height above which they circle, and the perches. corvi_gradi moves the flock; corvi_picturam_locare draws each bird. Distant birds are drawn larger (corvi_scala), and their material is marked ubique, so neither the edge of the near terrain nor the depth of field hides them.<br><span class="nota">symbolum <code>corvi_incipere</code> <code>corvi_gradi</code> <code>corvi_picturam_locare</code> · via <a href="../probationes/probatio_corvi.c"><code>probationes/probatio_corvi.c</code></a></span></div></li>
 </ol>
 
 <h2 id="credentialia">credentialia</h2>
