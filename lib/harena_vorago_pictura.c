@@ -975,7 +975,7 @@ _mortarium_fingere (
 }
 
 interior vacuum
-_clepsammiam_fingere (
+_horologium_fingere (
     PartesFaber* f)
 {
     hic_manens constans PartesAnulus IMUM[] = {
@@ -988,7 +988,7 @@ _clepsammiam_fingere (
         { 0.12f, 0.31f }, { 0.36f, 0.3f }, { 0.65f, 0.06f },
         { 0.94f, 0.3f }, { 1.18f, 0.31f }
     };
-    hic_manens constans PartesAnulus HARENA_IMA[] = {
+    hic_manens constans PartesAnulus SABULUM[] = {
         { 0.12f, 0.325f }, { 0.3f, 0.32f }, { 0.4f, 0.27f }
     };
     PartesColor lignum = partes_color(f, 132.0f, 82.0f, 48.0f, 0.06f);
@@ -999,7 +999,7 @@ _clepsammiam_fingere (
     _tornare(f, partes_color(f, 206.0f, 226.0f, 232.0f, 0.02f), VITRUM,
         V);
     _tornare(f, partes_color(f, 236.0f, 196.0f, 112.0f, 0.03f),
-        HARENA_IMA, III);
+        SABULUM, III);
     per (k = ZEPHYRUM; k < III; k++)
     {
         f64 a = (f64)k * 2.0944 + 0.5;
@@ -1028,12 +1028,13 @@ _foculum_fingere (
         { 0.94f, 0.36f }, { 1.2f, 0.12f }, { 1.38f, 0.12f },
         { 1.4f, 0.18f }
     };
-    PartesColor ferrum = partes_color(f, 76.0f, 80.0f, 96.0f, 0.05f);
-    PartesColor aes = partes_color(f, 188.0f, 132.0f, 62.0f, 0.05f);
-    constans f32* c = LIQUORES[varietas % VARII];
-            s32 flamma  = partes_lucem(f, 255.0f, 176.0f, 84.0f);
-            s32 lux     = partes_lucem(f, c[ZEPHYRUM], c[I], c[II]);
-            i32 k;
+     PartesColor ferrum = partes_color(f, 76.0f, 80.0f, 96.0f, 0.05f);
+     PartesColor aes = partes_color(f, 188.0f, 132.0f, 62.0f,
+         0.05f);
+    constans f32* c       = LIQUORES[varietas % VARII];
+             s32  flamma  = partes_lucem(f, 255.0f, 176.0f, 84.0f);
+             s32  lux     = partes_lucem(f, c[ZEPHYRUM], c[I], c[II]);
+             i32  k;
 
     _tornare(f, aes, LUCERNA, III);
     statua_structor_gleba(f->s, flamma, _v(0.0f, 0.4f, 0.0f), _v(0.13f,
@@ -1068,16 +1069,16 @@ _herbas_fingere (
         { 238.0f, 196.0f, 84.0f }, { 188.0f, 122.0f, 214.0f },
         { 236.0f, 120.0f, 132.0f }
     };
-    PartesColor caulis = partes_color(f, 104.0f, 152.0f, 74.0f, 0.12f);
-    PartesColor folium = partes_color(f, 84.0f, 136.0f, 70.0f, 0.12f);
-    PartesColor flos = _ex_tabula(f, FLORES, varietas, 0.05f);
+    PartesColor caulis  = partes_color(f, 104.0f, 152.0f, 74.0f, 0.12f);
+    PartesColor folium  = partes_color(f, 84.0f, 136.0f, 70.0f, 0.12f);
+    PartesColor flos    = _ex_tabula(f, FLORES, varietas, 0.05f);
             i32 k;
 
     per (k = ZEPHYRUM; k < IX; k++)
     {
-        f32 u  = ((f32)(k % III) - 1.0f) * 0.09f;
-        f32 y  = 0.07f + (f32)(k / III) * 0.08f;
-        f32 e  = u * 2.6f + partes_tremor(f, 0.05f);
+        f32 u = ((f32)(k % III) - 1.0f) * 0.09f;
+        f32 y = 0.07f + (f32)(k / III) * 0.08f;
+        f32 e = u * 2.6f + partes_tremor(f, 0.05f);
 
         statua_structor_tubus(f->s, partes_materia(f, caulis),
             _v(-0.62f, y, u * 1.4f), 0.03f, _v(0.4f, y + 0.03f, e),
@@ -1104,10 +1105,10 @@ _lebetem_fingere (
     hic_manens constans PartesAnulus LIQUOR[] = {
         { 0.5f, 0.2f }, { 0.68f, 0.5f }
     };
-    PartesColor ferrum = partes_color(f, 70.0f, 72.0f, 90.0f, 0.06f);
-    constans f32* c = LIQUORES[varietas % VARII];
-            s32 lux = partes_lucem(f, c[ZEPHYRUM], c[I], c[II]);
-            i32 k;
+     PartesColor  ferrum  = partes_color(f, 70.0f, 72.0f, 90.0f, 0.06f);
+    constans f32* c       = LIQUORES[varietas % VARII];
+             s32  lux     = partes_lucem(f, c[ZEPHYRUM], c[I], c[II]);
+             i32  k;
 
     _tornare(f, ferrum, CORPUS, VIII);
     _tornare(f, _ex_tabula(f, LIQUORES, varietas, 0.03f), LIQUOR, II);
@@ -1192,15 +1193,15 @@ _alembicum_fingere (
     hic_manens constans PartesAnulus FASCIA[] = {
         { 0.3f, 0.525f }, { 0.4f, 0.53f }
     };
-    PartesColor cuprum = partes_color(f, 206.0f, 122.0f, 74.0f, 0.05f);
-    PartesColor aes = partes_color(f, 236.0f, 186.0f, 78.0f, 0.04f);
+    PartesColor metallum  = partes_color(f, 206.0f, 122.0f, 74.0f, 0.05f);
+    PartesColor aes     = partes_color(f, 236.0f, 186.0f, 78.0f, 0.04f);
 
-    _tornare(f, cuprum, CORPUS, IX);
+    _tornare(f, metallum, CORPUS, IX);
     _tornare(f, aes, FASCIA, II);
-    statua_structor_tubus(f->s, partes_materia(f, cuprum), _v(0.0f,
+    statua_structor_tubus(f->s, partes_materia(f, metallum), _v(0.0f,
         1.36f, 0.0f), 0.13f, _v(0.52f, 1.3f, 0.0f), 0.09f, VIII, 0.0f,
         1.0f, FALSUM);
-    statua_structor_tubus(f->s, partes_materia(f, cuprum), _v(0.5f,
+    statua_structor_tubus(f->s, partes_materia(f, metallum), _v(0.5f,
         1.32f, 0.0f), 0.09f, _v(0.86f, 0.56f, 0.0f), 0.05f, VIII, 0.0f,
         1.0f, FALSUM);
     _ampullam_ponere(f, _ex_tabula(f, LIQUORES, varietas, 0.04f), 0.86f,
@@ -1213,8 +1214,8 @@ _vasarium_fingere (
     PartesFaber* f,
             i32  varietas)
 {
-    PartesColor lignum = partes_color(f, 122.0f, 78.0f, 46.0f, 0.06f);
-    PartesColor umbra = partes_color(f, 58.0f, 38.0f, 28.0f, 0.0f);
+    PartesColor lignum  = partes_color(f, 122.0f, 78.0f, 46.0f, 0.06f);
+    PartesColor umbra   = partes_color(f, 58.0f, 38.0f, 28.0f, 0.0f);
     PartesColor liquores[V];
             i32 k;
             i32 j;
@@ -1259,15 +1260,15 @@ _vasarium_fingere (
 interior Statua*
 _mensam_fingere (
     PartesFaber* f,
-            b32  alchemista)
+            b32  officina)
 {
-            PartesColor album = alchemista
+            PartesColor album = officina
                 ? partes_color(f, 92.0f, 70.0f, 124.0f, 0.02f)
                 : partes_color(f, 236.0f, 222.0f, 192.0f, 0.015f);
-            PartesColor rubrum = alchemista
+            PartesColor rubrum = officina
                 ? partes_color(f, 226.0f, 178.0f, 82.0f, 0.03f)
                 : partes_color(f, 176.0f, 60.0f, 54.0f, 0.03f);
-            PartesColor latus = alchemista
+            PartesColor latus = officina
                 ? partes_color(f, 80.0f, 60.0f, 110.0f, 0.03f)
                 : partes_color(f, 224.0f, 206.0f, 174.0f, 0.03f);
                     f32 a = HARENA_MENSAE_LONGA;
@@ -1410,8 +1411,8 @@ _rem_fingere (
         casus HARENA_RES_MORTARIUM:
             _mortarium_fingere(&f);
             frange;
-        casus HARENA_RES_CLEPSAMMIA:
-            _clepsammiam_fingere(&f);
+        casus HARENA_RES_HOROLOGIUM:
+            _horologium_fingere(&f);
             frange;
         casus HARENA_RES_FOCULUS:
             _foculum_fingere(&f, varietas);
@@ -1460,7 +1461,7 @@ _rem_fingere (
             frange;
         casus HARENA_RES_MENSA:
             redde _mensam_fingere(&f, camera
-                == HARENA_CAMERA_ALCHEMISTAE);
+                == HARENA_CAMERA_OFFICINAE);
         casus HARENA_RES_COLUMNA:
             _columnam_fingere(&f);
             frange;
@@ -1498,7 +1499,7 @@ _partem_struere (
 {
     PartisForma f = partes_hypogei_forma(genus);
     PartesThema thema = p->v->profunditas % II
-        || p->v->genus == HARENA_CAMERA_ALCHEMISTAE ? PARTES_CELLA
+        || p->v->genus == HARENA_CAMERA_OFFICINAE ? PARTES_CELLA
         : PARTES_CAVERNA;
          Statua* statua;
 
@@ -1862,22 +1863,22 @@ harena_vorago_punctum_visum (
     constans HarenaOculusLateralis* o = &p->oculus;
                                f64  angulus = (f64)(o->inclinatio * PI
                                    / 180.0f);
-                               f32  c = (f32)cos(angulus);
-                               f32  s = (f32)sin(angulus);
-                               f32  tangens = (f32)tan((f64)(o->campus
+                               f32 c = (f32)cos(angulus);
+                               f32 s = (f32)sin(angulus);
+                               f32 tangens = (f32)tan((f64)(o->campus
                                    * 0.5f * PI / 180.0f));
-                               f32  dx = mundi_x - o->x;
-                               f32  dy = mundi_y - o->y - o->distantia
+                               f32 d_x = mundi_x - o->x;
+                               f32 d_y = mundi_y - o->y - o->distantia
                                    * s / c;
-                               f32  dz = mundi_z - o->z - o->distantia;
-                               f32  ante = -dy * s - dz * c;
+                               f32 d_z = mundi_z - o->z - o->distantia;
+                               f32 ante = -d_y * s - d_z * c;
 
     si (ante < 0.1f)
     {
         redde FALSUM;
     }
-    *x = 0.5f + 0.5f * dx / (ante * tangens * aspectus);
-    *y = 0.5f - 0.5f * (dy * c - dz * s) / (ante * tangens);
+    *x = 0.5f + 0.5f * d_x / (ante * tangens * aspectus);
+    *y = 0.5f - 0.5f * (d_y * c - d_z * s) / (ante * tangens);
     redde VERUM;
 }
 

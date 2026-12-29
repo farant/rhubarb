@@ -276,12 +276,12 @@ harena_scriptura_gigantes (
     per (k = ZEPHYRUM; k < numerus; k++)
     {
         si (   g[k].actus == GIGAS_MORITUR
-            && p->exitus != PUGNA_PUGNATUR && numerus == I)
+            && p->exitus  != PUGNA_PUGNATUR && numerus == I)
         {
             redde;
         }
-        apertus  = apertus || gigas_apertus(&g[k]);
-        vigilat  = vigilat || g[k].actus != GIGAS_DORMIT;
+        apertus = apertus || gigas_apertus(&g[k]);
+        vigilat = vigilat || g[k].actus != GIGAS_DORMIT;
         _vitam_gigantis_pingere(s, &g[k], p, mores, &s->vitae_visae[k],
             (LATITUDO - latitudo) / II + k * (linea + LINEARUM_SPATIUM),
             y, linea);
@@ -494,7 +494,7 @@ harena_scriptura_bellum (
         harena_scriptura_linea(s, XXII, VERUM, RGB(CCXL, C, C),
             "The crystal broke. Try again.");
     }
-    alioquin si (signum->phasis == PROPOSITUM_PERACTUM
+    alioquin si (   signum->phasis == PROPOSITUM_PERACTUM
                  && bellum->patet_tempus < 5.0f)
     {
         harena_scriptura_linea(s, XXII, VERUM, color,
@@ -564,11 +564,11 @@ harena_scriptura_vorago (
         && vorago->gradus < MONITI_GRADUS)
     {
         harena_scriptura_linea(s, CL, VERUM, color,
-            vorago->genus == HARENA_CAMERA_ALCHEMISTAE
+            vorago->genus == HARENA_CAMERA_OFFICINAE
             ? "Two trolls guard the hall"
             : "A stone golem guards the hall");
         harena_scriptura_linea(s, CLXI, VERUM, color,
-            vorago->genus == HARENA_CAMERA_ALCHEMISTAE
+            vorago->genus == HARENA_CAMERA_OFFICINAE
             ? "Grow until they fit in"
             : "Swallow the boulders it throws");
     }
@@ -595,7 +595,7 @@ _punctum (
     }
 }
 
-/* rectangulum angulis recisis; @recisio pixela in quoque angulo */
+/* rectangulum angulis recisis; @angulus pixela in quoque angulo */
 interior vacuum
 _bullam_implere (
     TabulaPixelorum* t,
@@ -603,7 +603,7 @@ _bullam_implere (
                 s32  y,
                 s32  lata,
                 s32  alta,
-                s32  recisio,
+                s32  angulus,
                 i32  color)
 {
     s32 i;
@@ -612,7 +612,7 @@ _bullam_implere (
     per (j = ZEPHYRUM; j < alta; j++)
     {
         s32 ora    = j < alta - 1 - j ? j : alta - 1 - j;
-        s32 minus  = ora < recisio ? recisio - ora : 0;
+        s32 minus  = ora < angulus ? angulus - ora : 0;
 
         per (i = minus; i < lata - minus; i++)
         {
@@ -664,17 +664,17 @@ harena_scriptura_vocem (
     constans character* linea = vox->textus;
                    i32  color  = vox->cogitat ? RGB(CCXIV, CCXXXII, CCL)
                        : RGB(CCL, CCXLVI, CCXXXII);
-                   i32  ora       = RGB(XXX, XXVI, XL);
-                   s32  longissima = ZEPHYRUM;
-                   s32  linearum  = I;
-                   s32  longitudo = ZEPHYRUM;
-                   s32  recisio   = vox->cogitat ? 4 : 2;
-                   s32  lata;
-                   s32  alta;
-                   s32  laeva;
-                   s32  summa;
-                   s32  cauda;
-                   i32  k;
+                   i32 ora         = RGB(XXX, XXVI, XL);
+                   s32 longissima  = ZEPHYRUM;
+                   s32 linearum    = I;
+                   s32 longitudo   = ZEPHYRUM;
+                   s32 angulus     = vox->cogitat ? 4 : 2;
+                   s32 lata;
+                   s32 alta;
+                   s32 laeva;
+                   s32 summa;
+                   s32 cauda;
+                   i32 k;
 
     si (   x < -EXTRA || x > (s32)LATITUDO + EXTRA || y < -EXTRA
         || y > (s32)ALTITUDO + EXTRA)
@@ -702,8 +702,8 @@ harena_scriptura_vocem (
         alta      = alta < 7 ? 7 : alta;
         linearum  = ZEPHYRUM;
     }
-    cauda  = vox->cogitat ? 8 : 5;
-    summa  = y - alta - cauda;
+    cauda = vox->cogitat ? 8 : 5;
+    summa = y - alta - cauda;
     summa  = summa < 18 ? 18 : summa > (s32)ALTITUDO - alta - cauda - 3
         ? (s32)ALTITUDO - alta - cauda - 3 : summa;
     laeva  = x - lata / 2;
@@ -713,8 +713,9 @@ harena_scriptura_vocem (
         ? laeva + lata - 9 : x;
     x      = lata < 17 ? laeva + lata / 2 : x;
     _bullam_implere(s->tabula, laeva - 1, summa - 1, lata + 2, alta + 2,
-        recisio, ora);
-    _bullam_implere(s->tabula, laeva, summa, lata, alta, recisio, color);
+        angulus, ora);
+    _bullam_implere(s->tabula, laeva, summa, lata, alta, angulus,
+        color);
     _caudam_pingere(s->tabula, x, summa + alta, vox->cogitat, color,
         ora);
     per (k = ZEPHYRUM; k < (i32)linearum; k++)
@@ -826,7 +827,8 @@ harena_scriptura_hypogeum (
     }
     si (h->gigantes.numerus > ZEPHYRUM && !h->gigas_victus)
     {
-        constans GigasMores* custodis = harena_hypogeum_custodis_mores(h);
+        constans GigasMores* custodis =
+            harena_hypogeum_custodis_mores(h);
 
         harena_scriptura_gigantes(s, h->gigantes.singuli,
             h->gigantes.numerus, p, custodis ? custodis : gigantis);

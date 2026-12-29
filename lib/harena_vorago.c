@@ -55,7 +55,7 @@ harena_vorago_camerae_genus (
     s32 profunditas)
 {
     redde profunditas > ZEPHYRUM && profunditas / ALTERNATIO % II
-        ? HARENA_CAMERA_ALCHEMISTAE : HARENA_CAMERA_CONVIVII;
+        ? HARENA_CAMERA_OFFICINAE : HARENA_CAMERA_CONVIVII;
 }
 
 interior i32
@@ -261,25 +261,25 @@ _athletas_reddere (
 /* foramen ducitur: voluntatum summa, extra ludum nihil */
 interior vacuum
 _voces_curare (
-              HarenaVorago* v,
-            constans Pugna* p,
+                HarenaVorago* v,
+              constans Pugna* p,
     constans HarenaDevoratio* d,
-                       b32  in_mensa)
+                         b32  in_mensa)
 {
     HarenaVocesVisa visa;
  StereometriaVector locus;
                 b32 in_aula = v->phasis >= HARENA_VORAGO_RECESSUS;
 
     memset(&visa, ZEPHYRUM, magnitudo(visa));
-    visa.scaena      = in_aula ? &v->aula.scaena : &v->camera;
-    visa.devoratae   = in_mensa ? v->mensa.res : visa.scaena->res;
-    visa.devoratio   = d;
-    visa.pugna       = p;
+    visa.scaena     = in_aula ? &v->aula.scaena : &v->camera;
+    visa.devoratae  = in_mensa ? v->mensa.res : visa.scaena->res;
+    visa.devoratio  = d;
+    visa.pugna      = p;
     visa.gigantes    = in_aula && !v->aula.gigas_devoratus
         ? &v->aula.gigantes : NIHIL;
-    visa.cadunt      = v->aula.cadunt;
-    visa.gigas_altus = v->aula.mores.altitudo;
-    visa.in_solo     = !in_mensa;
+    visa.cadunt       = v->aula.cadunt;
+    visa.gigas_altus  = v->aula.mores.altitudo;
+    visa.in_solo      = !in_mensa;
     si (!harena_vorago_foramen(v, &locus, &visa.radius))
     {
         visa.radius = 0.0f;
@@ -301,9 +301,9 @@ _foramen_agere (
                 b32 parum = v->phasis == HARENA_VORAGO_MENSA
                     || v->phasis == HARENA_VORAGO_CAMERA
                     || v->phasis == HARENA_VORAGO_AULA;
-                f32 scala  = 1.0f;
-                f32 x      = 0.0f;
-                f32 z      = 0.0f;
+                f32 scala     = 1.0f;
+                f32 x         = 0.0f;
+                f32 z         = 0.0f;
                 b32 in_mensa  = FALSUM;
                 i32 k;
 

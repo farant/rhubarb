@@ -331,6 +331,7 @@ declare -a SOURCE_FILES=(
     "lib/harena_vorago_aula.c"
     "lib/harena_vorago_campus.c"
     "lib/harena_vorago_scaena.c"
+    "lib/harena_vorago_voces.c"
     "lib/harmonia.c"
     "lib/herbarium.c"
     "lib/historia.c"

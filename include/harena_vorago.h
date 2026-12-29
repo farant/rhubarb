@@ -86,7 +86,7 @@ harena_vorago_solum_est (
     s32 per_sola,
     s32 profunditas);
 
-/* convivium et officina alchemistae alternant: IV, XVI ... et X, XXII */
+/* convivium et officina alternant: IV, XVI ... et X, XXII */
 HarenaCameraGenus
 harena_vorago_camerae_genus (
     s32 profunditas);
@@ -107,7 +107,7 @@ vacuum
 harena_vorago_dimittere (
     HarenaVorago* v);
 
-/* gradus unus, pugna inclusa. @gigantis: custodum loci (v->genus: lapidei aut
+/* gradus unus, pugna inclusa. @gigantis: custodum loci (lapidei aut
  * trucum); NIHIL si ordinarii */
 vacuum
 harena_vorago_gradi (

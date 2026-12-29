@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2388 questions in 625 units · quomodo 1327 · cur 326 · quid 335 · possumne 400</p>
+<p class="nota">2391 questions in 626 units · quomodo 1330 · cur 326 · quid 335 · possumne 400</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -264,9 +264,10 @@
 <li><a href="#harena_saltus_pictura">harena_saltus_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_vorago">harena_vorago</a> <span class="nota">2</span></li>
 <li><a href="#harena_vorago_aula">harena_vorago_aula</a> <span class="nota">1</span></li>
-<li><a href="#harena_vorago_campus">harena_vorago_campus</a> <span class="nota">1</span></li>
+<li><a href="#harena_vorago_campus">harena_vorago_campus</a> <span class="nota">2</span></li>
 <li><a href="#harena_vorago_pictura">harena_vorago_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_vorago_scaena">harena_vorago_scaena</a> <span class="nota">1</span></li>
+<li><a href="#harena_vorago_voces">harena_vorago_voces</a> <span class="nota">2</span></li>
 <li><a href="#harmonia">harmonia</a> <span class="nota">3</span></li>
 <li><a href="#herbarium">herbarium</a> <span class="nota">3</span></li>
 <li><a href="#historia">historia</a> <span class="nota">11</span></li>
@@ -3660,6 +3661,8 @@
 <ol class="quaestiones">
 <li id="harena_vorago_campus-1"><span class="status">quomodo</span>how do I add a new thing to the table or the room of a hole floor?
 <div class="responsum">Add a kind to HarenaResGenus, its solid parts to the table behind harena_res_forma, its number to harena_vorago_mensam_instruere or harena_vorago_cameram_instruere, and its model to lib/harena_vorago_pictura.c.<br><span class="nota">symbolum <code>harena_res_forma</code> · via <a href="../lib/harena_vorago_campus.c"><code>lib/harena_vorago_campus.c</code></a></span></div></li>
+<li id="harena_vorago_campus-2"><span class="status">quomodo</span>how do I add another setting for a hole floor, like the alchemist's lab?
+<div class="responsum">Add a kind to HarenaCameraGenus, its tables of things next to MENSAE_ALCHEMISTAE and CERTAE_ALCHEMISTAE in lib/harena_vorago_campus.c, its guards to harena_aula_incipere, and let harena_vorago_camerae_genus choose it.<br><span class="nota">symbolum <code>harena_vorago_camerae_genus</code> · via <a href="../lib/harena_vorago.c"><code>lib/harena_vorago.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harena_vorago_pictura">harena_vorago_pictura</h2>
@@ -3674,6 +3677,15 @@
 <ol class="quaestiones">
 <li id="harena_vorago_scaena-1"><span class="status">quomodo</span>how do I add a new kind of level to the hole floor?
 <div class="responsum">Fill res and numerus of a HarenaVoragoScaena, call harena_scaena_incipere, add walls with harena_scaena_murum_addere, then harena_scaena_componere, and start its hole with fauces_incipere. Each step move the hole and call harena_scaena_agere; it reports what was swallowed. lib/harena_vorago_aula.c is an example with a rule of its own.<br><span class="nota">symbolum <code>harena_scaena_agere</code> · via <a href="../lib/harena_vorago_scaena.c"><code>lib/harena_vorago_scaena.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_vorago_voces">harena_vorago_voces</h2>
+<p class="nota"><a href="../include/harena_vorago_voces.h"><code>include/harena_vorago_voces.h</code></a> · <a href="../lib/harena_vorago_voces.interrogationes.stml"><code>lib/harena_vorago_voces.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_vorago_voces-1"><span class="status">quomodo</span>how do the creatures on a hole floor get their speech bubbles?
+<div class="responsum">harena_voces_gradi watches each step what happened (seen, grown, something swallowed, running, falling) and picks a line from the table of the speaker: sporelings speak, slimes think, the golem shouts. harena_descensus_voces_scribere draws them over the heads.<br><span class="nota">symbolum <code>harena_voces_gradi</code> · via <a href="../lib/harena_vorago_voces.c"><code>lib/harena_vorago_voces.c</code></a></span></div></li>
+<li id="harena_vorago_voces-2"><span class="status">quomodo</span>how do I add a new line for a creature to say?
+<div class="responsum">Put it into SPORAE, LIMACES or GIGANTIS in the row of its cause (at most SENTENTIAE per row, at most 16 letters per line, '|' starts a new line). What sporelings say about one kind of thing stands in _de_re.<br><span class="nota">via <a href="../lib/harena_vorago_voces.c"><code>lib/harena_vorago_voces.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harmonia">harmonia</h2>

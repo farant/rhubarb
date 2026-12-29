@@ -44,17 +44,17 @@ nomen structura {
          HarenaVoxCausa causa;
                     i32 loquens;      /* index rei in scaena, aut
                                        * HARENA_VOX_GIGANTIS */
-                    i32 gradus;       /* ex quo loquitur */
-                    i32 duratio;
-                    f32 x;            /* supra caput */
-                    f32 y;
-                    f32 z;
-    constans character* textus;       /* '|' lineas dividit */
+                    i32  gradus;       /* ex quo loquitur */
+                    i32  duratio;
+                    f32  x;            /* supra caput */
+                    f32  y;
+                    f32  z;
+     constans character* textus;       /* '|' lineas dividit */
 } HarenaVox;
 
 nomen structura {
     HarenaVox singulae[HARENA_VOCES];
-          i32 silet[HARENA_VORAGO_RES];     /* gradus ante vocem novam */
+          i32 silet[HARENA_VORAGO_RES];   /* gradus ante vocem novam */
           b32 notavit[HARENA_VORAGO_RES];
           b32 cecidit[HARENA_VORAGO_RES];
           i32 mora;                         /* omnium */
@@ -70,17 +70,17 @@ nomen structura {
 
 /* quid hoc gradu acciderit */
 nomen structura {
-    constans HarenaVoragoScaena* scaena;    /* creaturarum */
+     constans HarenaVoragoScaena* scaena;    /* creaturarum */
               constans HarenaRes* devoratae; /* res quarum indices */
         constans HarenaDevoratio* devoratio;
                   constans Pugna* pugna;
                constans Gigantes* gigantes;  /* NIHIL: nullus */
                     constans b32* cadunt;    /* cuiusque eorum */
-                             f32 gigas_altus;
-                             f32 x;          /* foramen, mundi */
-                             f32 z;
-                             f32 radius;     /* ZEPHYRUM: clausum */
-                             b32 in_solo;    /* FALSUM: in mensa */
+                             f32  gigas_altus;
+                             f32  x;          /* foramen, mundi */
+                             f32  z;
+                             f32  radius;     /* ZEPHYRUM: clausum */
+                             b32  in_solo;    /* FALSUM: in mensa */
 } HarenaVocesVisa;
 
 vacuum

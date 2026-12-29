@@ -11,7 +11,7 @@
   <interrogatio genus="quomodo">
     <quaestio! (>how do I add another setting for a hole floor, like the alchemist's lab?
     <responsum symbolum="harena_vorago_camerae_genus" via="lib/harena_vorago.c">Add a kind to HarenaCameraGenus, its tables of
-      things next to MENSAE_ALCHEMISTAE and CERTAE_ALCHEMISTAE in
+      things next to MENSAE_OFFICINAE and CERTAE_OFFICINAE in
       lib/harena_vorago_campus.c, its guards to harena_aula_incipere, and
       let harena_vorago_camerae_genus choose it.</responsum>
   </interrogatio>

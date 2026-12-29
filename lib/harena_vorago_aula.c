@@ -183,9 +183,10 @@ _mores_ponere (
        HarenaVoragoAula* a,
     constans GigasMores* mores)
 {
-    b32 truces = a->genus == HARENA_CAMERA_ALCHEMISTAE;
+    b32 truces = a->genus == HARENA_CAMERA_OFFICINAE;
 
-    a->mores           = mores ? *mores : truces ? trux_mores_ordinarii()
+    a->mores           =
+        mores ? *mores : truces ? trux_mores_ordinarii()
         : gigas_mores_ordinarii();
     a->mores.altitudo  *= truces ? HARENA_TRUCIS_FACTOR
         : HARENA_GIGANTIS_FACTOR;
@@ -217,14 +218,15 @@ harena_aula_incipere (
     harena_aula_ante(a, p);
     harena_scaena_creaturas_addere(&a->scaena, p, pugnae);
     _mores_ponere(a, gigantis);
-    a->fauces_gigantis = a->genus == HARENA_CAMERA_ALCHEMISTAE
+    a->fauces_gigantis = a->genus == HARENA_CAMERA_OFFICINAE
         ? HARENA_AULAE_TRUCIS : HARENA_AULAE_GIGANTIS;
     si (gigantes_ponere(&a->gigantes, p, pugnae, &a->mores,
-        a->genus == HARENA_CAMERA_ALCHEMISTAE ? HARENA_TRUCES : I,
+        a->genus == HARENA_CAMERA_OFFICINAE ? HARENA_TRUCES : I,
         GIGANTIS_X, GIGANTIS_Z, -0.8f, 0.6f))
     {
         gigantes_visum_ponere(&a->gigantes, 0.01f, 0.0f);
-        gigantes_fines_ponere(&a->gigantes, HARENA_AULAE_FINES[I][ZEPHYRUM],
+        gigantes_fines_ponere(&a->gigantes,
+            HARENA_AULAE_FINES[I][ZEPHYRUM],
             HARENA_AULAE_FINES[I][I], HARENA_AULAE_FINES[I][II],
             HARENA_AULAE_FINES[I][III]);
     }
@@ -319,13 +321,13 @@ _gigantem_deicere (
         stereometria_vector(c->x, 0.0f, c->z),
         stereometria_vector((a->scaena.fauces.x - c->x) * 0.8f, 0.0f,
         (a->scaena.fauces.z - c->z) * 0.8f),
-        a->genus == HARENA_CAMERA_ALCHEMISTAE ? TRUCIS_CORPUS
+        a->genus == HARENA_CAMERA_OFFICINAE ? TRUCIS_CORPUS
         : GIGANTIS_CORPUS,
         a->mores.altitudo, &cibus);
     a->cadunt[index]  = VERUM;
     a->gigas_cadit    = VERUM;
-    g->actus   = GIGAS_TITUBAT;
-    g->tempus  = 0.0f;
+    g->actus          = GIGAS_TITUBAT;
+    g->tempus         = 0.0f;
     /* solum tremit, pulvis surgit */
     g->eventuum                 = I;
     g->eventus[ZEPHYRUM].genus  = GIGAS_EVENTUS_CADIT;
@@ -386,8 +388,8 @@ _cadentem_ducere (
                 StereometriaVector velocitas = corpora_velocitas(
                     a->scaena.mundus, a->cadentes[index]);
 
-                velocitas.x  = f->vx + x / l * ORAE_TRACTUS;
-                velocitas.z  = f->vz + z / l * ORAE_TRACTUS;
+                velocitas.x = f->vx + x / l * ORAE_TRACTUS;
+                velocitas.z = f->vz + z / l * ORAE_TRACTUS;
                 corpora_velocitatem_ponere(a->scaena.mundus,
                     a->cadentes[index], velocitas,
                     stereometria_vector(0.0f, 0.0f, 0.0f));
@@ -410,8 +412,8 @@ _gigantes_curare (
                   Pugna* p,
     constans PugnaMores* pugnae)
 {
-        Fauces* f        = &a->scaena.fauces;
-  PugnaAthleta  servatus = p->athletae[ZEPHYRUM];
+        Fauces* f         = &a->scaena.fauces;
+  PugnaAthleta  servatus  = p->athletae[ZEPHYRUM];
            b32  adsunt[GIGANTES_MAXIMI];
            i32  reliqui  = ZEPHYRUM;
            i32  j;
@@ -431,9 +433,10 @@ _gigantes_curare (
             _cadentem_ducere(a, p, j);
         }
         /* saliens foramen transvolat, nisi in id descendit */
-        alioquin si (g->adest && !(g->altum > 0.0f)
-            && fauces_solum_deest(f, stereometria_vector(c->x, 0.0f,
-            c->z), a->fauces_gigantis))
+        alioquin si (   g->adest && !(g->altum > 0.0f)
+                     && fauces_solum_deest(f, stereometria_vector(c->x,
+                     0.0f,
+                     c->z), a->fauces_gigantis))
         {
             _gigantem_deicere(a, p, j);
         }

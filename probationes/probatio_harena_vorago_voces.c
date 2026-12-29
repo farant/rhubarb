@@ -72,7 +72,8 @@ _sectio_solum_totum (
             }
             novae++;
             auditae[vox->causa]++;
-            gigantis += vox->loquens >= HARENA_VOX_GIGANTIS ? I : ZEPHYRUM;
+            gigantis += vox->loquens
+                >= HARENA_VOX_GIGANTIS ? I : ZEPHYRUM;
             cogitatae += vox->cogitat ? I : ZEPHYRUM;
             CREDO_NON_NIHIL(vox->textus);
             CREDO_VERUM(vox->y > 0.5f);
@@ -184,9 +185,9 @@ _sectio_bulla (
     s.piscina    = c->piscina;
     s.tabula     = tabula_pixelorum_creare_nuda(c->piscina,
         HARENA_SCRIPTURAE_LATITUDO, HARENA_SCRIPTURAE_ALTITUDO);
-    vox.adest    = VERUM;
-    vox.textus   = "Grandma's|vase!";
-    vox.gradus   = XX;
+    vox.adest   = VERUM;
+    vox.textus  = "Grandma's|vase!";
+    vox.gradus  = XX;
     tabula_pixelorum_vacare(s.tabula, ZEPHYRUM);
     harena_scriptura_vocem(&s, &vox, 160, 90);
     plena = _tincta(s.tabula);
