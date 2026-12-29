@@ -419,7 +419,7 @@ _altitudo_soli (
     redde solum < PROFUNDUM ? y : solum;
 }
 
-/* @dx, @dy, @dz: directio, longitudo I */
+/* @ad_x, @ad_y, @ad_z: directio, longitudo I */
 interior vacuum
 _sagittam_parare (
                  Missile* v,
@@ -427,9 +427,9 @@ _sagittam_parare (
                      f32  x,
                      f32  y,
                      f32  z,
-                     f32  dx,
-                     f32  dy,
-                     f32  dz)
+                     f32  ad_x,
+                     f32  ad_y,
+                     f32  ad_z)
 {
     f32 celeritas = forma->campi[IACTUS_CELERITAS];
 
@@ -442,9 +442,9 @@ _sagittam_parare (
     v->prior_x  = x;
     v->prior_y  = y;
     v->prior_z  = z;
-    v->vx       = dx * celeritas;
-    v->vy       = dy * celeritas;
-    v->vz       = dz * celeritas;
+    v->vx       = ad_x * celeritas;
+    v->vy       = ad_y * celeritas;
+    v->vz       = ad_z * celeritas;
     v->saltus   = iactus_numerus(forma, IACTUS_SALTUS);
     v->transit  = iactus_numerus(forma, IACTUS_PENETRAT);
     v->iter     = forma->campi[IACTUS_PORTATA];
@@ -459,26 +459,26 @@ _sagittam_dirigere (
                      f32  x,
                      f32  y,
                      f32  z,
-                     f32  dx,
-                     f32  dy,
-                     f32  dz)
+                     f32  ad_x,
+                     f32  ad_y,
+                     f32  ad_z)
 {
     f32 spatium  = forma->campi[IACTUS_PARALLELA];
-    f32 l        = _longitudo(dx, dz);
+    f32 l        = _longitudo(ad_x, ad_z);
 
     si (spatium > 0.0f && l > 0.001f)
     {
         f32 latus = ((f32)index - ((f32)iactus_numerus(forma,
             IACTUS_QUOT) - 1.0f) * 0.5f) * spatium / l;
 
-        x -= dz * latus;
-        z += dx * latus;
+        x -= ad_z * latus;
+        z += ad_x * latus;
     }
     alioquin si (l > 0.001f)
     {
-        iactus_directio(forma, index, &dx, &dz);
+        iactus_directio(forma, index, &ad_x, &ad_z);
     }
-    _sagittam_parare(v, forma, x, y, z, dx, dy, dz);
+    _sagittam_parare(v, forma, x, y, z, ad_x, ad_y, ad_z);
 }
 
 /* sedes libera; sagitta quae muro ornatui haeret cedit */
@@ -498,9 +498,9 @@ _sagittam_gignere (
                      f32  x,
                      f32  y,
                      f32  z,
-                     f32  dx,
-                     f32  dy,
-                     f32  dz)
+                     f32  ad_x,
+                     f32  ad_y,
+                     f32  ad_z)
 {
     i32 k;
 
@@ -513,7 +513,7 @@ _sagittam_gignere (
             i32 lusor = mater->lusor;
             f32 laxum = mater->laxum;
 
-            _sagittam_parare(v, forma, x, y, z, dx, dy, dz);
+            _sagittam_parare(v, forma, x, y, z, ad_x, ad_y, ad_z);
             v->lusor = lusor;
             v->laxum = laxum;
             redde v;
@@ -587,14 +587,14 @@ _scintillare (
     f.campi[IACTUS_ORBIS]      = 1.0f;
     per (k = ZEPHYRUM; k < quot; k++)
     {
-        f32 dx = 0.92387953f;     /* octava dimidia: nulla recta in
+        f32 ad_x = 0.92387953f;     /* octava dimidia: nulla recta in
                                    * murum */
-            f32  dz = 0.38268343f;
+            f32  ad_z = 0.38268343f;
         Missile* filia;
 
-        iactus_directio(&f, k, &dx, &dz);
+        iactus_directio(&f, k, &ad_x, &ad_z);
         filia = _sagittam_gignere(m, v, &f, v->x - v->vx * retro, v->y,
-            v->z - v->vz * retro, dx, 0.0f, dz);
+            v->z - v->vz * retro, ad_x, 0.0f, ad_z);
         si (filia)
         {
             /* aliter omnes in creatura modo tacta perirent */
@@ -910,9 +910,9 @@ _ab_hoste_repellere (
 {
     f32 celeritas = (f32)sqrt((f64)(v->vx * v->vx + v->vy * v->vy
         + v->vz * v->vz));
-    f32 dx = -v->vx;
-    f32 dy = 0.0f;
-    f32 dz = -v->vz;
+    f32 ad_x = -v->vx;
+    f32 ad_y = 0.0f;
+    f32 ad_z = -v->vz;
     i32 meta  = missilia_hostem_quaerere(p, v->x, v->y, v->z, v->iter
         + SALTUS_ITER, id);
     f32 l;
@@ -921,13 +921,13 @@ _ab_hoste_repellere (
     {
         constans PugnaCreatura* c = &p->creaturae[meta];
 
-        dx = c->x - v->x;
-        dy = c->y + 0.5f * c->scala - v->y;
-        dz = c->z - v->z;
+        ad_x = c->x - v->x;
+        ad_y = c->y + 0.5f * c->scala - v->y;
+        ad_z = c->z - v->z;
     }
-    l = (f32)sqrt((f64)(dx * dx + dy * dy + dz * dz));
+    l = (f32)sqrt((f64)(ad_x * ad_x + ad_y * ad_y + ad_z * ad_z));
     l = l > 0.01f ? celeritas / l : 0.0f;
-    _sagittam_repellere(m, v, dx * l, dy * l, dz * l, id);
+    _sagittam_repellere(m, v, ad_x * l, ad_y * l, ad_z * l, id);
     /* iter huius gradus in hoste finitur */
     v->prior_x = v->x;
     v->prior_y = v->y;
@@ -1241,9 +1241,9 @@ missilia_dirigere (
                      f32  x,
                      f32  y,
                      f32  z,
-                     f32  dx,
-                     f32  dy,
-                     f32  dz)
+                     f32  ad_x,
+                     f32  ad_y,
+                     f32  ad_z)
 {
     i32 quot   = iactus_numerus(forma, IACTUS_QUOT);
     i32 iacta  = ZEPHYRUM;
@@ -1255,8 +1255,8 @@ missilia_dirigere (
 
         si (_vacat(v))
         {
-            _sagittam_dirigere(v, forma, iacta, x, y, z, dx, dy,
-                dz);
+            _sagittam_dirigere(v, forma, iacta, x, y, z, ad_x, ad_y,
+                ad_z);
             v->lusor = lusor;
             iacta++;
         }
