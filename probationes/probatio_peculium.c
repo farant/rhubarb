@@ -23,7 +23,19 @@ _sectio_taberna (
     (vacuum)c;
     memset(visa, ZEPHYRUM, magnitudo(visa));
     peculium_incipere(&p, ZEPHYRUM);
+    CREDO_GRADUS("sine bestiola formae non offeruntur");
+    per (d = I; d <= C; d++)
+    {
+        peculium_tabernam_struere(&p, &m, VII, d, &t);
+        per (k = ZEPHYRUM; k < PECULIUM_MERCES; k++)
+        {
+            CREDO_FALSUM(t.merx[k] >= PECULIUM_SPINA
+                && t.merx[k] <= PECULIUM_FLOS);
+        }
+    }
+
     CREDO_GRADUS("tres diversae, ex semine et profunditate");
+    p.res[PECULIUM_ASSECLA] = I;
     per (d = I; d <= M; d++)
     {
         peculium_tabernam_struere(&p, &m, VII, d, &t);
@@ -124,6 +136,41 @@ _sectio_emptio (
 }
 
 interior vacuum
+_sectio_formae (
+    CredoContextus* c)
+{
+    PeculiumMores m = peculium_mores_ordinarii();
+         Peculium p;
+          Taberna t;
+
+    (vacuum)c;
+    memset(&t, ZEPHYRUM, magnitudo(t));
+    t.merx[ZEPHYRUM]  = PECULIUM_FLOS;
+    t.merx[I]         = PECULIUM_SPINA;
+    t.merx[II]        = PECULIUM_BOLETUS;
+    peculium_incipere(&p, C);
+
+    CREDO_GRADUS("sine bestiola nihil mutandum, nihil solutum");
+    CREDO_AEQUALIS_S32((s32)peculium_emere(&p, &m, &t, ZEPHYRUM),
+        (s32)PECULIUM_PLENUM);
+    CREDO_AEQUALIS_S32(p.nummi, (s32)C);
+
+    CREDO_GRADUS("prima simplex mutatur, numerus idem");
+    p.res[PECULIUM_ASSECLA] = II;
+    CREDO_AEQUALIS_S32((s32)peculium_emere(&p, &m, &t, ZEPHYRUM),
+        (s32)PECULIUM_EMPTUM);
+    CREDO_AEQUALIS_S32((s32)peculium_emere(&p, &m, &t, I),
+        (s32)PECULIUM_EMPTUM);
+    CREDO_AEQUALIS_S32(p.res[PECULIUM_ASSECLA], (s32)II);
+    CREDO_AEQUALIS_S32((s32)p.formae[ZEPHYRUM], (s32)ASSECLA_FLOS);
+    CREDO_AEQUALIS_S32((s32)p.formae[I], (s32)ASSECLA_SPINA);
+
+    CREDO_GRADUS("omnes mutatae: plenum");
+    CREDO_AEQUALIS_S32((s32)peculium_emere(&p, &m, &t, II),
+        (s32)PECULIUM_PLENUM);
+}
+
+interior vacuum
 _sectio_auctus (
     CredoContextus* c)
 {
@@ -165,6 +212,7 @@ _sectio_auctus (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "taberna", _sectio_taberna, NIHIL, NIHIL, NIHIL, NIHIL },
     { "emptio", _sectio_emptio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "formae", _sectio_formae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "auctus", _sectio_auctus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

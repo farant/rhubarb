@@ -6,7 +6,7 @@
 #include <string.h>
 
 #define NUMMORUM_Y   XXXVIII
-#define MERCIS_Y     LXIV
+#define MERCIS_Y     CXII
 #define FUGARUM_X    VI
 #define FLAVUS       RGB(CCLV, CCXX, CXX)
 #define VIRIDIS      RGB(CXC, CCXL, CC)
@@ -138,7 +138,10 @@ _nuntium (
             frange;
         }
         casus PECULIUM_PLENUM:
-            sprintf(textus, "You cannot carry another one");
+            sprintf(textus, m->res >= PECULIUM_SPINA
+                && m->res <= PECULIUM_FLOS
+                ? "You have no pet left to change"
+                : "You cannot carry another one");
             frange;
         casus PECULIUM_NIHIL_EMPTUM:
         ordinarius:
@@ -202,7 +205,8 @@ harena_merces_res_scribere (
                       i32  y)
 {
     hic_manens constans character* constans BREVES[PECULIUM_RES] = {
-        "dash", "boots", "feather", "speed", "pets", ""
+        "dash", "boots", "feather", "speed", "pets", "thorn", "puff",
+        "bloom", ""
     };
     character textus[CC];
           i32 k;

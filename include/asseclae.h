@@ -6,6 +6,9 @@
  * resilit. Ipsae tangi non possunt et neminem obstant. Creaturas
  * dormientes et sporas mites non tangunt.
  *
+ * FORMAE. Quaeque simplex nascitur; SPINA gravius et saepius ferit,
+ * BOLETUS etiam hostes circa petitum, FLOS interdum ducem laesum sanat.
+ *
  * OBSTACULA. Ut creaturae in capsis sistuntur et in hiatum non cadunt.
  * Quae a duce relicta est arcu ad eum salit: numquam amittitur.
  *
@@ -32,7 +35,19 @@ nomen structura {
     f32 celeritas;
     f32 conspectus;              /* hostem intra hanc a duce petit */
     f32 impulsus;
+    s32 spinae_damnum;           /* pro damno solito */
+    f32 spinae_mora;             /* pars morae solitae */
+    f32 boleti_radius;
+    f32 floris_mora;             /* secundae inter sanationes */
 } AsseclaeMores;
+
+nomen enumeratio {
+    ASSECLA_SIMPLEX = ZEPHYRUM,
+    ASSECLA_SPINA,
+    ASSECLA_BOLETUS,
+    ASSECLA_FLOS,
+    ASSECLAE_FORMAE
+} AsseclaForma;
 
 nomen enumeratio {
     ASSECLA_SEQUITUR = ZEPHYRUM,
@@ -42,6 +57,8 @@ nomen enumeratio {
 
 nomen structura {
              b32 adest;
+    AsseclaForma forma;
+             f32 sanatio;        /* FLOS: usque ad sanationem */
              f32 x;
              f32 y;
              f32 z;
@@ -61,6 +78,7 @@ nomen structura {
 nomen structura {
     Assecla comites[ASSECLAE_MAXIMUS];
       i32 numerus;
+      i32 sanati;                /* hoc gradu */
 } Asseclae;
 
 AsseclaeMores
@@ -70,13 +88,16 @@ vacuum
 asseclae_incipere (
     Asseclae* asseclae);
 
-/* @numerus: quot adsint; novae iuxta ducem apparent. Redde: quot hoc
+/* @formae: una per asseclam aut NIHIL (omnes simplices); @plena: vita
+ * athletae integri. @numerus: quot adsint; novae iuxta ducem apparent. Redde: quot hoc
  * gradu hostem percusserint */
 i32
 asseclae_gradi (
                   Asseclae* asseclae,
     constans AsseclaeMores* mores,
                         i32  numerus,
+      constans AsseclaForma* formae,
+                        s32  plena,
                       Pugna* pugna,
         constans PugnaMores* pugna_mores,
                         f32  dt);

@@ -23,7 +23,9 @@ harena_descensus_picturam_creare (
     p->hypogei   = harena_hypogeum_pictura_creare(piscina);
     p->mercium   = harena_merces_pictura_creare(piscina);
     p->saltus    = harena_saltus_pictura_creare(piscina);
-    redde pictura && gigantis && p->hypogei && p->mercium && p->saltus;
+    p->carrus    = harena_carrus_pictura_creare(piscina);
+    redde pictura && gigantis && p->hypogei && p->mercium && p->saltus
+        && p->carrus;
 }
 
 /* solum et, si adest, gigas eius */
@@ -53,6 +55,19 @@ harena_descensus_picturam_locare (
     p->descensus       = d;
     p->gigas_pingitur  = FALSUM;
     harena_gigas_picturam_dimittere(p->gigantis, p->pictura);
+    si (d->in_carro)
+    {
+        harena_saltus_picturam_dimittere(p->saltus, p->pictrix);
+        si (!harena_carrus_picturam_incipere(p->carrus, p->pictrix,
+            d->carrus))
+        {
+            redde FALSUM;
+        }
+        harena_picturam_locum_ponere(p->pictura, harena_carrus_locare,
+            p->carrus);
+        redde VERUM;
+    }
+    harena_carrus_picturam_dimittere(p->carrus, p->pictrix);
     si (d->in_saltu)
     {
         si (!harena_saltus_picturam_incipere(p->saltus, p->pictrix,
@@ -80,6 +95,11 @@ harena_descensus_picturam_gradui (
         harena_saltus_picturam_gradui(p->saltus);
         redde;
     }
+    si (p->descensus->in_carro)
+    {
+        harena_carrus_picturam_gradui(p->carrus);
+        redde;
+    }
     harena_hypogeum_picturam_gradui(p->hypogei,
         &p->descensus->hypogeum);
 }
@@ -93,7 +113,8 @@ harena_descensus_gigantem_gradui (
 {
     constans HarenaHypogeum* h = &p->descensus->hypogeum;
 
-    si (!h->gigas.adest || p->descensus->in_saltu)
+    si (   !h->gigas.adest || p->descensus->in_saltu
+        || p->descensus->in_carro)
     {
         redde;
     }
@@ -121,6 +142,14 @@ harena_descensus_sonare (
     {
         redde;
     }
+    si (d->in_carro)
+    {
+        si (d->merces.capti > ZEPHYRUM)
+        {
+            harena_sonum_rei(sonus, HARENA_SONUS_NUMMUS);
+        }
+        redde;
+    }
     si (d->hypogeum.gigas.adest)
     {
         harena_sonum_gigantis(sonus, &d->hypogeum.gigas);
@@ -132,6 +161,10 @@ harena_descensus_sonare (
     si (d->merces.emit)
     {
         harena_sonum_rei(sonus, HARENA_SONUS_EMPTIO);
+    }
+    si (d->merces.asseclae.sanati > ZEPHYRUM)
+    {
+        harena_sonum_rei(sonus, HARENA_SONUS_SANAT);
     }
     si (d->merces.negat)
     {
@@ -149,6 +182,11 @@ harena_descensus_oculus (
     si (p->descensus->in_saltu)
     {
         harena_saltus_oculus(p->saltus, pars, &oculus);
+        harena_picturam_a_latere(p->pictura, &oculus);
+    }
+    si (p->descensus->in_carro)
+    {
+        harena_carrus_oculus(p->carrus, pars, &oculus);
         harena_picturam_a_latere(p->pictura, &oculus);
     }
 }

@@ -1,6 +1,9 @@
 /* harena_merces_pictura.h - PICTURA MERCIUM: nummi, castra, comites
  *
  * Formae omnes ex codice semel struuntur; quoque quadro locantur.
+ * Comites plagulam GLB pro forma ex codice accipere possunt
+ * (harena_merces_comitem_vestire): facies mutatur, leges non.
+ *
  * Vocans post solum ipsum locat (harena_hypogeum_locare).
  *
  * USUS:
@@ -16,6 +19,7 @@
 #include "harena_hypogeum.h"
 #include "harena_merces.h"
 #include "piscina.h"
+#include "statua.h"
 #include "statua_locatae.h"
 
 nomen structura HarenaMercesPictura HarenaMercesPictura;
@@ -24,6 +28,21 @@ nomen structura HarenaMercesPictura HarenaMercesPictura;
 HarenaMercesPictura*
 harena_merces_pictura_creare (
     Piscina* piscina);
+
+/* via plagulae formae, quae abesse potest: statuae/pet-....glb */
+constans character*
+harena_merces_comitis_via (
+    AsseclaForma forma);
+
+/* statua (frons +z) ad altitudinem comitis redacta et in imo posita;
+ * et in tapete mercatoris. FALSUM, nihil mutato: statua sine corpore
+ * aut memoria deest */
+b32
+harena_merces_comitem_vestire (
+     HarenaMercesPictura* pictura,
+                 Piscina* piscina,
+            AsseclaForma  forma,
+                  Statua* statua);
 
 vacuum
 harena_merces_locare (
