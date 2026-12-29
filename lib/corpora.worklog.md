@@ -317,3 +317,41 @@ not open: such games must keep their heights as a table.
 
 States saved before this check (plain version 2) are accepted without it.
 Saves without uneven ground are the same bytes as before.
+
+## 2026-12-29: springs on long arms shook without end
+
+A 0.5 m box one metre from its hinge, spring at 10 Hz: 170 rad/s for ever.
+39 of 180 ordinary settings failed, and our tests only asked for finite
+numbers.
+
+The first guess was a wrong effective mass (the box's own inertia instead
+of the inertia about the pivot). It was not that: `Ordo.moles` has always
+been the response that is left after the hard equations are satisfied again.
+
+The cause: a spring impulse comes with a reaction at the pivot, and that
+reaction was added to the joint's own stored impulse. The hard equations
+are soft, they give back a part of the stored impulse every substep (about
+0.10 at 60 Hz and 240 substeps per second). So a tenth of the reaction was
+taken away again, which turns the box about its own centre: m b^2 / I = 24
+times easier than about the pivot. 0.10 x 24 = 2.5 times the spring itself,
+one substep late. That diverges.
+
+Now the reaction stays with its row: `_impulsus_regiminis` gives row and
+reaction together, `u->impulsus` holds only what the hard equations found.
+
+Measured, hinge, slider, distance joint, two free bodies, arms 0 to 5 m,
+three shapes, 0.5 to 60 Hz: 632 of 4158 settings shook before, none after.
+Against the ideal spring with the same substeps: 2 % of the way at most.
+The implicit step itself adds damping (asked 0.3: 0.31 at 0.5 Hz, 0.41 at
+10 Hz, 0.56 at 30 Hz) and lowers the frequency (10 -> 9.5, 30 -> 25).
+
+Two free bodies on long arms do not follow the ideal spring when they bend
+far, because their inertia changes with the angle (0.01 rad: 4 %).
+
+Chains with a spring in every hinge: good up to 15 Hz at 240 substeps,
+4 of 108 cases drift at 20, 21 of 108 at 30, 71 of 108 at 60. The bound of
+2026-12-29 never acts up to 20 Hz. It is still needed: without the motor
+and limit part 2 of 33335 random extremes are not finite.
+
+Lesson: "finite" is not a test of a spring. Settling, energy and the
+distance from the ideal are.

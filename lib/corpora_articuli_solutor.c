@@ -386,15 +386,16 @@ _velocitas_ordinis (
         _subtrahere(b, a));
 }
 
-/* impulsum @d dare, reactione addita */
+/* impulsum @d dare, reactione addita. Reactio cum ordine manet, non in
+ * impulsu articuli: aequationes durae lentae impulsum suum partim
+ * remittunt, et reactio remissa corpus parvum in brachio longo circa
+ * centrum suum torquet, multo fortius quam ordo ipse */
 interior vacuum
 _ordinem_impellere (
     ArticulusSolutus* u,
        constans Ordo* q,
                  f32  d)
 {
-    u->impulsus = _secundum(u->impulsus, q->reactio, d);
-    u->momentum = _secundum(u->momentum, q->reactio_momenti, d);
     _impellere(u, _scalare(_addere(q->vis, q->reactio), d),
         _scalare(_addere(q->momentum, q->reactio_momenti), d));
 }
@@ -668,7 +669,7 @@ _excessus (
     redde e;
 }
 
-/* impulsus ordinum omnium simul */
+/* impulsus ordinum omnium simul, reactionibus additis */
 interior vacuum
 _impulsus_regiminis (
       constans RegimenSolutum* w,
@@ -677,9 +678,13 @@ _impulsus_regiminis (
 {
     f32 cursus = w->elastrum + w->impulsor + w->imus - w->summus;
 
-    *vis       = _scalare(w->ordo.vis, cursus);
-    *momentum  = _secundum(_scalare(w->ordo.momentum, cursus),
-        w->ordo_coni.momentum, -w->impulsus_coni);
+    *vis       = _secundum(_scalare(_addere(w->ordo.vis,
+        w->ordo.reactio), cursus), w->ordo_coni.reactio,
+        -w->impulsus_coni);
+    *momentum  = _secundum(_scalare(_addere(w->ordo.momentum,
+        w->ordo.reactio_momenti), cursus), _addere(
+        w->ordo_coni.momentum, w->ordo_coni.reactio_momenti),
+        -w->impulsus_coni);
 }
 
 interior vacuum
