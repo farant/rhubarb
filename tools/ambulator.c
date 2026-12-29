@@ -419,7 +419,7 @@
 #define GIGANTIS_LOCATAE     720
 #define LOCATAE_MAXIMAE      (III * TERRENUM_TESSERAE_MAXIMAE + XXXII \
                               + PULVIS_MAXIMUS + CADENTIA_MAXIMA \
-                              + UNDA_GLEBAE_MAXIMAE \
+                              + UNDA_PICTURAE_LOCATAE \
                               + CASTELLA_SITUS_LOCI \
                               + SAXA_LOCATA_MAXIMA \
                               + AMBULATOR_PUGNAE_LOCATAE \
@@ -2585,9 +2585,11 @@ _personam_undae_inclinare (
     constans StatuaLocata* origo,
              StatuaLocata* locata)
 {
-    si (origo->statua == cursus->ambulator.latus.persona)
+    si (   cursus->unda.positura
+        && origo->statua == cursus->ambulator.latus.persona)
     {
-        unda_picturam_corpori(&cursus->unda.lusor, locata);
+        unda_posituram_locare(cursus->unda.positura,
+            &cursus->unda.lusor, locata);
     }
 }
 
@@ -2795,6 +2797,8 @@ _constitutionem_curare (
     Cursus* cursus)
 {
     (vacuum)ambulator_constitutionem_applicare(&cursus->constitutio);
+    castra_mores_ponere(&cursus->castra.index,
+        &cursus->constitutio.castra);
     cursus->ambulator.latus.lusor.mores  = cursus->constitutio.lusor;
     /* gigas vigilans: oculus leniter recedit */
     cursus->ambulator.latus.lusor.mores.oculi_distantia *= 1.0f
@@ -2910,6 +2914,8 @@ _undam_curare (
     q.pugna         = cursus->pugna_valet ? &cursus->pugna : NIHIL;
     q.nivalis       = _nix_adest(cursus);
     q.secundae      = (f32)ms / 1000.0f;
+    ambulator_undam_personae(&cursus->unda, m->persona,
+        m->tituli_personae, m->generatio_statuarum);
     si (!ambulator_undam_curare(&cursus->unda, &m->lusor, &q))
     {
         redde FALSUM;
@@ -3750,6 +3756,8 @@ _castra_parare (
 
     (vacuum)ambulator_castra_incipere(&cursus->castra, cursus->piscina,
         (i64)optiones->terrenum, mercator.statua);
+    castra_mores_ponere(&cursus->castra.index,
+        &cursus->constitutio.castra);
     /* tentoria ante tesseras primas adsint (gressus) */
     ambulator_castra_omnia(&cursus->castra, &cursus->regio_limacum,
         (f32)optiones->initium_x, (f32)optiones->initium_z);

@@ -18,6 +18,7 @@ nomen structura {
               PugnaMores pugnae;
            HypogeumMores incolarum;
               GigasMores gigantis;
+              GigasMores truces;
        HarenaMercesMores mercium;
     HarenaDescensusMores mores;
 } Ludus;
@@ -52,10 +53,12 @@ _ludum_parare (
     l->pugnae            = pugna_mores_ordinarii();
     l->incolarum         = hypogeum_mores_ordinarii();
     l->gigantis          = gigas_mores_ordinarii();
+    l->truces            = trux_mores_ordinarii();
     l->mores.pugnae      = &l->pugnae;
     l->mores.incolarum   = &l->incolarum;
     l->mercium           = harena_merces_mores_ordinarii();
     l->mores.gigantis    = &l->gigantis;
+    l->mores.truces      = &l->truces;
     l->mores.mercium     = &l->mercium;
     l->mores.saltus_per  = III;
     CREDO_VERUM(harena_descensus_creare(&l->d, _piscina));

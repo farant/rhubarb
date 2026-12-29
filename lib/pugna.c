@@ -6,6 +6,7 @@
 
 #define CRASSITUDO      1.0f           /* murorum */
 #define MURI_ALTITUDO   8.0f
+#define UNDAE_MAXIMA      XII       /* creaturae in unda una */
 #define ATHLETAE_RADIUS 0.35f
 #define ATHLETAE_ALTITUDO 1.6f
 #define VOLUNTAS_MINIMA 0.3f           /* baculus infra hanc quiescit */
@@ -2029,7 +2030,7 @@ _undam_mittere (
     _nuntiare(p, PUGNA_EVENTUS_UNDA, ZEPHYRUM, 0.0f, 0.0f, 0.0f, 0.0f,
         1.0f, (f32)p->unda);
     per (k = ZEPHYRUM; k < limaces + sporae
-        && k < PUGNA_CREATURAE / II; k++)
+        && k < UNDAE_MAXIMA; k++)
     {
         i32 conatus;
         i32 nova;

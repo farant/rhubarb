@@ -77,7 +77,6 @@ vacuum
 harena_descensus_gigantem_gradui (
     HarenaDescensusPictura* p,
             constans Pugna* pugna,
-       constans GigasMores* mores,
       constans HarenaMores* visus);
 
 /* gigas et merces; ictus et cetera harena_sonum_gradui */

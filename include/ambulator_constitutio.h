@@ -22,6 +22,7 @@
 #include "xar.h"
 #include "volumen.h"
 #include "acies_visus.h"
+#include "ambulator_castra.h"
 #include "ambulator_gigas.h"
 #include "artes_praemium.h"
 #include "aura.h"
@@ -59,6 +60,7 @@ nomen structura {
                 PugnaMores pugna;         /* quoque gradu lecti */
                 GigasMores gigantis;      /* quoque gradu lecti */
     AmbulatorGigantesMores gigantes;  /* ubi et quam crebro */
+               CastraMores castra;        /* mercatores vagi */
            AciesVisusMores acies;         /* quoque quadro lecti */
                 ArtesMores artes;         /* item, etiam in antris */
                        b32 aura_mutata;   /* applicatione ultima */

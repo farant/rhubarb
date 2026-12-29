@@ -29,6 +29,7 @@
 
 nomen enumeratio {
     ARTES_VICTUS_GIGAS = ZEPHYRUM,
+    ARTES_VICTUS_TRUX,              /* pugna tota: unus aut plures */
     ARTES_VICTI
 } ArtesVictus;
 
@@ -67,7 +68,7 @@ artes_praemium_promovere (
     ArtesPraemium* p,
               f32  dt);
 
-/* "The golem fell: 1 new skill point!"; @textus ARTES_PRAEMII_TEXTUS
+/* "Golem beaten: 1 new skill point!"; @textus ARTES_PRAEMII_TEXTUS
  * capit */
 vacuum
 artes_praemii_textus (

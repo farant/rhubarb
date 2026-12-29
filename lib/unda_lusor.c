@@ -13,7 +13,10 @@
 #define LIBRA_CELLAE      0.2f      /* cella propior sine clivo valet */
 #define PROSPECTUS        2.5f      /* unitates ante crepidinem */
 #define PROSPECTUS_TEMPUS 0.15f
-#define HIATUS            1.0f      /* tantum sub arcu: unda volat */
+#define HIATUS            1.4f      /* tantum sub arcu: unda volat */
+#define HIATUS_SAXI       2.4f      /* post ascensum brevem: ex saxo
+                                     * mediocri non volat */
+#define ASCENSUS_BREVIS   2.0f
 #define IMPETUS_TEMPUS    0.1f      /* celeritas sursum lenitur: saxum
                                      * parvum undam non iacit */
 #define SURSUM_MINIMUM    4.0f
@@ -30,6 +33,13 @@
 #define OCULI_MORA        0.6f
 #define OCULI_CLIVUS      0.3f
 #define RECESSUS_LENITAS  3.0f
+#define LIBRAE_LENITAS    16.0f     /* corpus superficiem sequitur */
+#define LIBRAE_MORA       0.6f      /* unitates: numquam plus abest */
+/* apertio: minima vicinitatis, deinde maxima minimorum */
+#define APERTIONIS_RADIUS II        /* exempla in quamque partem */
+#define APERTIONIS_LATUS  V
+#define STANDI_PLENUS     25.0f     /* gradus: eousque ut terra */
+#define STANDI_PARS       0.2f      /* ultra */
 #define EXITUS_CELERITAS  9.0f      /* sine saltu */
 
 UndaLusorMores
@@ -42,7 +52,8 @@ unda_lusor_mores_ordinarii (
     m.celeritas       = II * MUNDUS_CELERITAS_CURSUS;
     m.acceleratio     = 30.0f;
     m.versura         = 150.0f;
-    m.altitudo        = 0.9f;
+    m.altitudo        = 1.5f;
+    m.tegit           = 1.3f;
     m.saltus          = 17.0f;
     m.volatus         = 13.0f;
     m.oculi_recessus  = 1.35f;
@@ -68,6 +79,19 @@ unda_lusor_vehitur (
     constans UndaLusor* u)
 {
     redde u && u->vehitur;
+}
+
+f32
+unda_lusor_clivus_standi (
+    f32 inclinatio)
+{
+    f32 a = inclinatio < 0.0f ? -inclinatio : inclinatio;
+
+    si (a > STANDI_PLENUS)
+    {
+        a = STANDI_PLENUS + (a - STANDI_PLENUS) * STANDI_PARS;
+    }
+    redde inclinatio < 0.0f ? -a : a;
 }
 
 f32
@@ -154,6 +178,58 @@ _altitudo_media (
     redde VERUM;
 }
 
+/* altitudo terrae sine rebus angustis (saxis): APERTIO morphologica
+ * super reticulum exemplorum unitatis unius. Planum et clivus aequus
+ * integra manent, crepido rupis quoque */
+interior f32
+_fundamentum (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  y)
+{
+    f32 h[IX][IX];
+    f32 summa  = -1.0e9f;
+    s32 lata   = IV * APERTIONIS_RADIUS + I;
+    s32 i;
+    s32 j;
+    s32 a;
+    s32 b;
+
+    per (j = ZEPHYRUM; j < lata; j++)
+    {
+        per (i = ZEPHYRUM; i < lata; i++)
+        {
+            si (!_altitudo_media(s, x + (f32)(i - II
+                    * APERTIONIS_RADIUS), z + (f32)(j - II
+                    * APERTIONIS_RADIUS), &h[j][i]))
+            {
+                h[j][i] = y;
+            }
+        }
+    }
+    per (j = ZEPHYRUM; j < APERTIONIS_LATUS; j++)
+    {
+        per (i = ZEPHYRUM; i < APERTIONIS_LATUS; i++)
+        {
+            f32 minima = 1.0e9f;
+
+            per (b = ZEPHYRUM; b < APERTIONIS_LATUS; b++)
+            {
+                per (a = ZEPHYRUM; a < APERTIONIS_LATUS; a++)
+                {
+                    si (h[j + b][i + a] < minima)
+                    {
+                        minima = h[j + b][i + a];
+                    }
+                }
+            }
+            summa = minima > summa ? minima : summa;
+        }
+    }
+    redde summa < y ? summa : y;
+}
+
 b32
 unda_lusor_superficies (
       constans UndaLusor* u,
@@ -180,6 +256,11 @@ unda_lusor_superficies (
     ci = _index(x, solum->origo_x);
     cj = _index(z, solum->origo_z);
     (vacuum)_cellam_legere(solum, ci, cj, &h, aqua, &truncus);
+    si (u->mores.tegit > 0.0f)
+    {
+        h   = _fundamentum(solum, x, z, *y);
+        *y  = *y - u->mores.tegit > h ? *y - u->mores.tegit : h;
+    }
     per (j = -r; j <= r; j++)
     {
         per (i = -r; i <= r; i++)
@@ -193,7 +274,7 @@ unda_lusor_superficies (
 
             si (   !_cellam_legere(solum, ci + i, cj + j, &h, &alia,
                        &truncus)
-                || h <= *y)
+                || (h -= u->mores.tegit) <= *y)
             {
                 perge;
             }
@@ -322,6 +403,7 @@ _vertere (
     f32 d;
     f32 finis;
 
+    u->versio = 0.0f;
     si (!mundus_lusor_intentum(l, &x, &z))
     {
         redde;
@@ -332,6 +414,10 @@ _vertere (
         / STEREOMETRIA_PI, u->facies);
     d          = d > finis ? finis : d < -finis ? -finis : d;
     u->facies  = _in_gyro(u->facies + d);
+    si (u->mores.versura > 0.0f)
+    {
+        u->versio = d / (u->mores.versura * dt);
+    }
 }
 
 /* trunci prope viam undam in latus trudunt; sine effectu: transit */
@@ -408,7 +494,8 @@ _deseritur (
     {
         redde FALSUM;
     }
-    redde u->y + vy * t - 0.5f * MUNDUS_GRAVITAS * t * t - y > HIATUS;
+    redde u->y + vy * t - 0.5f * MUNDUS_GRAVITAS * t * t - y
+        > (u->ascensus < ASCENSUS_BREVIS ? HIATUS_SAXI : HIATUS);
 }
 
 interior vacuum
@@ -477,8 +564,9 @@ _repere (
             u->x += ad_z * latus * h;
             u->z -= ad_x * latus * h;
         }
-        dy    = pondus * h < dy ? pondus * h : dy;
-        u->y  += dy;
+        dy           = pondus * h < dy ? pondus * h : dy;
+        u->y         += dy;
+        u->ascensus  += dy;
         _impetum_lenire(u, u->celeritas * pondus, h);
         redde h;
     }
@@ -499,6 +587,10 @@ _repere (
     u->x += dx * h;
     u->z += d_z * h;
     u->y += dy;
+    /* descensus eum cito delet, planum lente */
+    u->ascensus += dy > 0.0f ? dy : II * dy;
+    u->ascensus = u->ascensus * (1.0f - 0.1f * h);
+    u->ascensus = u->ascensus < 0.0f ? 0.0f : u->ascensus;
     _impetum_lenire(u, u->celeritas * dy / via, via);
     u->in_aqua  = aqua;
     redde via;
@@ -556,6 +648,7 @@ _volare (
         u->volat      = FALSUM;
         u->in_aqua    = aqua;
         u->descendit  = VERUM;
+        u->ascensus   = 0.0f;
         redde;
     }
 }
@@ -594,6 +687,21 @@ _finiri_licet (
     redde VERUM;
 }
 
+/* corpus superficiem leniter sequitur: saxa parva non quatiunt */
+interior vacuum
+_librare (
+    UndaLusor* u,
+          f32  dt)
+{
+    f32 d;
+
+    u->libra += u->vy * dt;
+    d = (u->y - u->libra) * (f32)exp(-(f64)(dt * LIBRAE_LENITAS));
+    d = d > LIBRAE_MORA ? LIBRAE_MORA : d < -LIBRAE_MORA ? -LIBRAE_MORA
+        : d;
+    u->libra = u->volat ? u->y : u->y - d;
+}
+
 interior vacuum
 _corpus_ferre (
     constans UndaLusor* u,
@@ -607,7 +715,7 @@ _corpus_ferre (
 
     _directio(u, &dx, &d_z);
     mundus_corpus_ferre(&l->corpus, u->x + dx * retro,
-        u->y + (f32)cos(r) * u->mores.altitudo, u->z + d_z * retro,
+        u->libra + (f32)cos(r) * u->mores.altitudo, u->z + d_z * retro,
         u->facies, u->desilit ? MUNDUS_STATUS_SALIT
             : MUNDUS_STATUS_QUIES, dt);
 }
@@ -730,6 +838,9 @@ unda_lusor_incipere (
     {
         u->y = y;
     }
+    u->libra        = u->y;
+    u->versio       = 0.0f;
+    u->ascensus     = 0.0f;
     u->in_aqua      = aqua;
     u->inclinatio   = 0.0f;
     u->via          = 0.0f;
@@ -851,6 +962,7 @@ unda_lusor_curare (
         / STEREOMETRIA_PI;
     u->inclinatio += (meta - u->inclinatio)
         * (1.0f - (f32)exp(-(f64)(secundae * LENITAS_CLIVI)));
+    _librare(u, secundae);
     _corpus_ferre(u, l, secundae);
     _oculum_ducere(u, l, secundae);
     redde VERUM;

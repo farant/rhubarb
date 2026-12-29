@@ -25,6 +25,7 @@
 
 #include "latina.h"
 #include "castra.h"
+#include "constitutio.h"
 #include "forma_locanda.h"
 #include "mercator_pictura.h"
 #include "piscina.h"
@@ -60,6 +61,14 @@ nomen structura {
                     f32  persona_z;
                     i64  proxima;        /* semen castrorum; 0 nulla */
 } AmbulatorCastra;
+
+/* modulum "castra" instituere et @mores (ordinarios) ligare. Mutati
+ * per castra_mores_ponere in a->index ponuntur */
+b32
+ambulator_castra_constitutio_instituere (
+         Constitutio* tabula,
+         CastraMores* mores,
+    ConstitutioCausa* causa);
 
 /* @mercator: statua ex plagula aut NIHIL (forma ex codice). FALSUM:
  * memoria deest, castra nulla */

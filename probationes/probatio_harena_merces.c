@@ -431,6 +431,16 @@ _sectio_victi (
     l.h.gigas_victus = VERUM;
     _gradus(&l, _quies(), V);
     CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_GIGAS], I);
+
+    CREDO_GRADUS("truces tres una pugna sunt: semel numerantur");
+    CREDO_NECESSE(_incipere(&l, I, ZEPHYRUM, ZEPHYRUM));
+    _gradus(&l, _quies(), II);
+    l.h.gigantes.numerus                  = III;
+    l.h.gigantes.singuli[ZEPHYRUM].genus  = GIGAS_TRUX;
+    l.h.gigas_victus                      = VERUM;
+    _gradus(&l, _quies(), V);
+    CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_TRUX], I);
+    CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_GIGAS], ZEPHYRUM);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

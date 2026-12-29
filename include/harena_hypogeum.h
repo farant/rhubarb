@@ -56,6 +56,7 @@
 /* <aedilis corpus="lib/harena_hypogeum.c"/> */
 
 #include "latina.h"
+#include "gigantes.h"
 #include "gigas.h"
 #include "collisio.h"
 #include "hypogeum.h"
@@ -174,11 +175,23 @@ nomen structura {
                 /* vocans ponit post incipere; NIHIL: arena incolas
                  * solitos habet */
 constans GigasMores* gigantis;
-              Gigas  gigas;        /* aulae trochleae custos */
-                b32  gigas_victus;
+constans GigasMores* truces;       /* idem; NIHIL: lapideus semper */
+           Gigantes  gigantes;     /* aulae trochleae custodes */
+                b32  gigas_victus; /* omnes huius soli victi */
                 i32  gigas_athletarum;
                 b32  ad_gigantem;  /* ad trochleam, custos vivit */
 } HarenaHypogeum;
+
+/* quot truces aulam soli custodiant: ZEPHYRUM (gigas lapideus) in
+ * arena prima, deinde unus, duo, tres */
+i32
+harena_hypogeum_trucum (
+    s32 profunditas);
+
+/* mores custodum soli praesentis; NIHIL: nulli */
+constans GigasMores*
+harena_hypogeum_custodis_mores (
+    constans HarenaHypogeum* h);
 
 /* mores ad profunditatem aucti: solo pari plures limaces, impari
  * plures sporae, usque ad fines hypogei */
@@ -296,6 +309,17 @@ harena_hypogeum_medium (
                         s32  cubiculum,
                         f32* x,
                         f32* z);
+
+/* aula custodis tota in mundo: XII x XXIV, a solo
+ * HYPOGEUM_ARENAE_MAGNAE XXIV x XXIV; ibi custodes duo aut tres
+ * capiuntur. FALSUM: solum arenam non habet */
+b32
+harena_hypogeum_arenae_fines (
+    constans HarenaHypogeum* h,
+                        f32* minimum_x,
+                        f32* maximum_x,
+                        f32* minimum_z,
+                        f32* maximum_z);
 
 /* latus @index craticulae, 0 .. HARENA_HYPOGEUM_MURI - I */
 HarenaMurus

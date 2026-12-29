@@ -41,6 +41,8 @@ nomen structura {
            constans PugnaMores* pugnae;
         constans HypogeumMores* incolarum;
            constans GigasMores* gigantis;     /* NIHIL: gigas abest */
+           constans GigasMores* truces;       /* NIHIL: lapideus
+                                               * semper */
     constans HarenaMercesMores* mercium;      /* NIHIL: nec glandes nec
                                                * mercator */
     constans HarenaIactusMores* iactus;       /* NIHIL: nemo iacit */
@@ -76,7 +78,7 @@ nomen structura {
                b32  exitus_licet;   /* vocans ponit */
                b32  exitus_petitur; /* vocans ante gradum ponit; gradu
                                      * consumitur */
-               b32  ad_exitum;      /* lusor ad scalam sursum stat et eam
+               b32 ad_exitum;      /* lusor ad scalam sursum stat et eam
                                      * spectat: monendus */
 } HarenaDescensus;
 

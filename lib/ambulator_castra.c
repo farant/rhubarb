@@ -1,10 +1,12 @@
 /* ambulator_castra.c - vide ambulator_castra.h */
 
 #include "ambulator_castra.h"
+#include "constitutio_mores.h"
 #include "genitor_tentorium.h"
 #include "statua_structor.h"
 #include "stereometria.h"
 #include <math.h>
+#include <stddef.h>
 #include <string.h>
 
 #define PI              3.14159265f
@@ -33,6 +35,28 @@ hic_manens constans ResLocus RES[RERUM] = {
     { 2.2f, 1.7f, 0.9f, 0.4f },
     { -1.9f, 1.0f, 0.8f, 0.8f }
 };
+
+hic_manens constans ConstitutioMos MORES[] = {
+    { "castra.pars", CONSTITUTIO_FRACTUS,
+      offsetof(CastraMores, pars),
+      "0", "1", "0.05",
+      "How many places by a castle, cave or lake get a merchant" },
+    { "castra.prata", CONSTITUTIO_FRACTUS,
+      offsetof(CastraMores, prata),
+      "0", "1", "0.05",
+      "How many of the other places have a merchant in a meadow" }
+};
+
+b32
+ambulator_castra_constitutio_instituere (
+         Constitutio* tabula,
+         CastraMores* mores,
+    ConstitutioCausa* causa)
+{
+    redde constitutio_mores_instituere(tabula, "castra", I, MORES,
+        (i32)(magnitudo(MORES) / magnitudo(MORES[ZEPHYRUM])), mores,
+        causa);
+}
 
 /* tentorium k: figura per ordinem, cetera ex semine. Mensurae ita
  * finitae ut area castrorum et loca rerum omnibus conveniant */

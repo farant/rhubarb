@@ -1,6 +1,7 @@
 /* <aedilis corpus="lib/unda_pictura.c"/> */
 /* unda_pictura.h - UNDA TERRAE PICTA: glebae quae ante personam e solo
- * erumpunt, post eam recidunt; ubi unda finitur crista brevis stat
+ * erumpunt, post eam recidunt; sub pedibus saxum longum semisepultum, quod cum
+ * persona it; ubi unda finitur crista brevis stat
  *
  * Quaeque gleba suo loco manet et clivum sui loci tenet, ergo unda per
  * rupem et dorsum collis sequitur sine rete deformando. Genus soli
@@ -12,7 +13,6 @@
  *     unda_picturam_gradui(p, &u, genus, dt);
  *   quadro quoque:
  *     unda_picturam_locare(p, index);
- *     unda_picturam_corpori(&u, &locata);    persona in clivum inclinata
  */
 
 #ifndef UNDA_PICTURA_H
@@ -36,6 +36,8 @@ nomen enumeratio {
 
 /* glebae simul vivae */
 #define UNDA_GLEBAE_MAXIMAE  LXXX
+/* locatae quadri: glebae et saxum */
+#define UNDA_PICTURAE_LOCATAE (UNDA_GLEBAE_MAXIMAE + I)
 
 nomen structura UndaPictura UndaPictura;
 
@@ -57,12 +59,6 @@ i32
 unda_picturam_locare (
     constans UndaPictura* p,
            StatuaLocatae* index);
-
-/* personam in clivum undae inclinare; non vehitur: nihil */
-vacuum
-unda_picturam_corpori (
-    constans UndaLusor* u,
-          StatuaLocata* locata);
 
 vacuum
 unda_picturam_purgare (
