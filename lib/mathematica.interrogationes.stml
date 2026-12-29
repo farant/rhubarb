@@ -1,0 +1,33 @@
+<interrogationes unitas="mathematica">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I compute a sine, cosine or angle in a generator so that every machine builds the same world?
+    <responsum symbolum="mathematica_sinus mathematica_cosinus mathematica_arcus_tangens mathematica_sinus_cosinus">Call
+      mathematica_sinus, mathematica_cosinus and
+      mathematica_arcus_tangens(y, x) instead of sin, cos and atan2
+      from math.h. They take and return f64; for f32 convert at the
+      call. When you need both the sine and the cosine of one angle,
+      mathematica_sinus_cosinus does the work once.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why not use sin and cos from math.h?
+    <responsum symbolum="mathematica_sinus" via="lib/mathematica.worklog.md">The
+      C standard lets each system round their last bit its own way, and
+      Windows, Mac and Linux do differ (about 2 to 5 results in 100).
+      In a chain of f64 steps that ends in a decision, such as how many
+      stones fit in a wall, the last bit can change the result. sqrt,
+      fabs, floor, ceil and fmod are exact everywhere and are
+      safe.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I raise a number to a power the same way on every machine?
+    <responsum symbolum="mathematica_potentia mathematica_exponentialis mathematica_logarithmus">mathematica_potentia(basis,
+      exponens) replaces pow, mathematica_exponentialis replaces exp and
+      mathematica_logarithmus replaces log. The special cases (zero,
+      infinity, a negative base) are those of the C
+      standard.</responsum>
+  </interrogatio>
+
+</interrogationes>

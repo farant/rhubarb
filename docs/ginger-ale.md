@@ -101,6 +101,12 @@ What a game opens at the start, and its controls.
 | `statua_pictrix_umbratores` | The shader text for models. Generated. | `UMBRATOR_PLANUS_HLSL` |
 | `stereometria` | Vectors, rotations and matrices. | `stereometria_vector(x, y, z)` |
 
+### `mathematica`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `mathematica` | Sine, cosine, arctangent, power, exponential and logarithm with the same bits on every machine. For generated worlds and physics. | `mathematica_sinus(angulus)` |
+
 ### `particulae`
 
 | Module | What it is for | Start with |
@@ -374,6 +380,16 @@ built on it; any game with a `corpora` world and a flat floor can use it.
 |---|---|---|
 | `fixus` | Whole-number arithmetic and noise, equal on every computer. | `fixus_misce(a, b, t)` |
 
+### `hypogeum`
+
+The plan of a dungeon floor under a castle, with no drawing and no
+fighting in it. `bin/hypogeum -semen N` prints floors as text maps.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `hypogeum` | Plans a floor from a seed: rooms, doorways, a locked gate, key and hoist, then where the creatures start. | `hypogeum_struere(semen, castellum_x, castellum_z, 1, &solum, &vitium)` |
+| `hypogeum_constitutio` | The creature numbers in the settings table. | `hypogeum_constitutio_instituere(tabula, &mores, &causa)` |
+
 ### `superficies`
 
 | Module | What it is for | Start with |
@@ -458,3 +474,10 @@ lost.
 | `vorago_pictura` | Draws the meadow, the hole and its shaft. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, NIHIL)` |
 | `vorago_fenestra` | The window and which key does what. | `vorago_fenestra_aperire(&f, piscina, "Vorago", latitudo, altitudo, FALSUM, VERUM)` |
 | `tools/vorago` | The program: its options and loop. | `bin/vorago -dux` |
+
+### `mundi_vestigia`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `mundi_vestigia` | Hashes of the parts of a generated world, to compare two machines. | `mundi_vestigia_computare("terra", &auditor)` |
+| `tools/mundi_vestigia` | The program: prints the hashes, one line for each part. | `bin/mundi_vestigia -sectio castella` |

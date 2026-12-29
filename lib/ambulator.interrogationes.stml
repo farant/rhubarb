@@ -4,13 +4,14 @@
     <quaestio! (>how do I run $world on its own, outside vicus?
     <responsum symbolum="ambulator_aedificare" via="tools/ambulator.c tools/mundus_volumen.sh">Build
       it with tools/ambulator_struere.sh on a Mac, or
-      tools/windows/instrumentum_struere.sh ambulator on Windows; make
-      a world once with tools/mundus_volumen.sh (build/mundus.volumen,
-      from the sheets in this repository); then run bin/ambulator from
-      the repository root: full screen, or -fenestra for a window.
-      -volumen V reads another volume, such as vicus's; nothing is
-      written to it. Escape or Menu leaves. -acta DIR and -fumus N work
-      as in bin/quadratum.</responsum>
+      tools/windows/instrumentum_struere.sh ambulator on Windows; then
+      run bin/ambulator from the repository root: full screen, or
+      -fenestra for a window. By default it reads the world file of the
+      asset library (assets__ambulator/volumina/mundus.volumen; see
+      -res) and stops with a message if that is missing. -volumen V
+      reads another volume, such as vicus's or one made with
+      tools/ambulator_volumen.sh; nothing is written to it. Escape or
+      Menu leaves. -acta DIR and -fumus N work as in bin/quadratum.</responsum>
   </interrogatio>
 
   <interrogatio genus="quid">

@@ -13,7 +13,7 @@
 
   <interrogatio genus="quomodo">
     <quaestio! (>how do waterfalls appear in the river data, and how do I change their height?
-    <responsum symbolum="OrbisFluminisPunctum lapsus_minimus lapsus_maximus lapsus_summus fluminis_clivus">A
+    <responsum symbolum="OrbisFluminisPunctum OrbisFormula">A
       point with lapsus above 0 drops that far to the next point, about
       one unit away. Between falls the water never descends faster than
       fluminis_clivus (per 10000 units of path). lapsus_minimus and

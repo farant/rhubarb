@@ -17,8 +17,8 @@
 #                ludi passu XVI: terra structa, transitus longinquae
 #                peractus)
 #   -binarium    ambulator (ordinarius bin/ambulator)
-#   -volumen     fons statuarum (ordinarie build/terrenum/mundus.volumen
-#                si adest, alioquin build/mundus.volumen)
+#   -volumen     fons statuarum (ordinarie quod ambulator ipse eligit:
+#                volumen bibliothecae rerum)
 #   cetera       ambulatori traduntur ut scripta sunt: -terrenum 7
 #                -initium-x 750 -initium-z -202 -gyrus 200 -hora 11
 #                -aura 0 ... (linea 'visus' rogationis 'mandatum' hic
@@ -74,14 +74,9 @@ while [ $# -gt 0 ]; do
     esac
 done
 [ "$QUADRUM" -ge 1 ] 2> /dev/null || usum_imprimere
-if [ -z "$VOLUMEN" ]; then
-    VOLUMEN=build/mundus.volumen
-    [ -f build/terrenum/mundus.volumen ] \
-        && VOLUMEN=build/terrenum/mundus.volumen
-fi
 [ -x "$BINARIUM" ] || {
     echo "ambulator_imago: $BINARIUM deest" >&2; exit 1; }
-[ -f "$VOLUMEN" ] || {
+[ -z "$VOLUMEN" ] || [ -f "$VOLUMEN" ] || {
     echo "ambulator_imago: $VOLUMEN deest" >&2; exit 1; }
 [ -d "$(dirname "$IMAGO")" ] || {
     echo "ambulator_imago: directorium imaginis deest" >&2; exit 1; }
@@ -90,7 +85,8 @@ BASIS="${IMAGO%.png}"
 CAPTA="$(printf '%s_%06d.png' "$BASIS" "$QUADRUM")"
 rm -f "$CAPTA"
 # -passus ordinarius prior: optiones datae suum postea ponere possunt
-"$BINARIUM" -passus 16 -volumen "$VOLUMEN" ${CETERA[@]+"${CETERA[@]}"} \
+[ -z "$VOLUMEN" ] || CETERA=(-volumen "$VOLUMEN" ${CETERA[@]+"${CETERA[@]}"})
+"$BINARIUM" -passus 16 ${CETERA[@]+"${CETERA[@]}"} \
     -occulta "$MAGNITUDO" -capturae "$QUADRUM" -capturae-via "$BASIS" \
     > "$IMAGO.acta.txt" 2>&1
 EXITUS=$?
