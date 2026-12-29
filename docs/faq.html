@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2270 questions in 554 units · quomodo 1234 · quid 327 · cur 314 · possumne 395</p>
+<p class="nota">2310 questions in 578 units · quomodo 1272 · cur 315 · quid 327 · possumne 396</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -188,6 +188,7 @@
 <li><a href="#exemplar">exemplar</a> <span class="nota">3</span></li>
 <li><a href="#exemplaria">exemplaria</a> <span class="nota">5</span></li>
 <li><a href="#explicatio">explicatio</a> <span class="nota">3</span></li>
+<li><a href="#explosio">explosio</a> <span class="nota">2</span></li>
 <li><a href="#extensio">extensio</a> <span class="nota">3</span></li>
 <li><a href="#fabrica">fabrica</a> <span class="nota">13</span></li>
 <li><a href="#fasciculum">fasciculum</a> <span class="nota">3</span></li>
@@ -216,6 +217,7 @@
 <li><a href="#gabc_visus">gabc_visus</a> <span class="nota">2</span></li>
 <li><a href="#genitor">genitor</a> <span class="nota">11</span></li>
 <li><a href="#genitor_scaena">genitor_scaena</a> <span class="nota">7</span></li>
+<li><a href="#gigas">gigas</a> <span class="nota">2</span></li>
 <li><a href="#git">git</a> <span class="nota">4</span></li>
 <li><a href="#glyphae_ductae">glyphae_ductae</a> <span class="nota">3</span></li>
 <li><a href="#gramen">gramen</a> <span class="nota">4</span></li>
@@ -226,8 +228,13 @@
 <li><a href="#grex_constitutio">grex_constitutio</a> <span class="nota">3</span></li>
 <li><a href="#harena_acta">harena_acta</a> <span class="nota">1</span></li>
 <li><a href="#harena_fenestra">harena_fenestra</a> <span class="nota">1</span></li>
+<li><a href="#harena_hypogeum">harena_hypogeum</a> <span class="nota">5</span></li>
+<li><a href="#harena_hypogeum_pictura">harena_hypogeum_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_personae">harena_personae</a> <span class="nota">1</span></li>
 <li><a href="#harena_pictura">harena_pictura</a> <span class="nota">1</span></li>
+<li><a href="#harena_saltus">harena_saltus</a> <span class="nota">3</span></li>
+<li><a href="#harena_saltus_campus">harena_saltus_campus</a> <span class="nota">1</span></li>
+<li><a href="#harena_saltus_pictura">harena_saltus_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harmonia">harmonia</a> <span class="nota">3</span></li>
 <li><a href="#herbarium">herbarium</a> <span class="nota">3</span></li>
 <li><a href="#historia">historia</a> <span class="nota">11</span></li>
@@ -246,6 +253,7 @@
 <li><a href="#http2_forma">http2_forma</a> <span class="nota">3</span></li>
 <li><a href="#http2_nexus">http2_nexus</a> <span class="nota">3</span></li>
 <li><a href="#http_vocatio">http_vocatio</a> <span class="nota">3</span></li>
+<li><a href="#hypogeum">hypogeum</a> <span class="nota">5</span></li>
 <li><a href="#ianua">ianua</a> <span class="nota">3</span></li>
 <li><a href="#icones">icones</a> <span class="nota">4</span></li>
 <li><a href="#imago">imago</a> <span class="nota">6</span></li>
@@ -383,6 +391,7 @@
 <li><a href="#pagina">pagina</a> <span class="nota">3</span></li>
 <li><a href="#paginarium">paginarium</a> <span class="nota">2</span></li>
 <li><a href="#paginatio">paginatio</a> <span class="nota">3</span></li>
+<li><a href="#partes_hypogei">partes_hypogei</a> <span class="nota">3</span></li>
 <li><a href="#particulae">particulae</a> <span class="nota">6</span></li>
 <li><a href="#partitio">partitio</a> <span class="nota">3</span></li>
 <li><a href="#partitio_aestimatio">partitio_aestimatio</a> <span class="nota">3</span></li>
@@ -2729,6 +2738,15 @@
 <div class="responsum">A window lasts while the pitch CLASS of the lowest sounding note stays the same, and bar lines always cut it, so E2 E3 E2 E3 is one window. Outside declared chords, a bass that LEAPS (3 semitones or more) within the bar to a class already sounding in the window, with nothing else starting there, does not cut it either: alternating F C under held A C stays F rather than F then F/C. Inside a declared chord span from &lt;acorda&gt; the windows follow the declared chord changes and bar lines only, never the bass, and the window's chord is the declared one. A bass moving by step under upper voices that all stay in the previous chord is a passing bass and keeps that chord (C D E under C E reads C/D).<br><span class="nota">symbolum <code>explicatio_carminis</code> <code>ExplicatioFenestra</code> · via <a href="../include/explicatio.h"><code>include/explicatio.h</code></a></span></div></li>
 </ol>
 
+<h2 id="explosio">explosio</h2>
+<p class="nota"><a href="../include/explosio.h"><code>include/explosio.h</code></a> · <a href="../lib/explosio.interrogationes.stml"><code>lib/explosio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="explosio-1"><span class="status">quomodo</span>how do I make something explode in a fight?
+<div class="responsum">Call explosio_tangere with a place, a radius and a strength. It changes nothing and lists the players and creatures reached, each with its strength and direction. Leave out those behind a wall, then call explosio_ferre for each to hurt it by the usual fight rules.<br><span class="nota">symbolum <code>explosio_tangere</code> · via <a href="../lib/explosio.c"><code>lib/explosio.c</code></a></span></div></li>
+<li id="explosio-2"><span class="status">quomodo</span>how do I change the barrels in the dungeon?
+<div class="responsum">The settings hypogeum.dolium.mora, radius, damnum and damnum_athletae hold the fuse in steps, the reach in quarter units, and the damage to creatures and to players. With damnum_athletae 0 barrels never hurt players.<br><span class="nota">symbolum <code>HypogeumMores</code> · via <a href="../lib/hypogeum_constitutio.c"><code>lib/hypogeum_constitutio.c</code></a></span></div></li>
+</ol>
+
 <h2 id="extensio">extensio</h2>
 <p class="nota"><a href="../include/extensio.h"><code>include/extensio.h</code></a> · <a href="../lib/extensio.interrogationes.stml"><code>lib/extensio.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -3151,6 +3169,15 @@
 <div class="responsum">In the parameter panel press A (Enter): the walker writes the current values, spreads and seed to genitores/TITULUS/electa/electum_NNN.stml (an electum element with par children; the season is not stored, the world gives it) and shows the name in a notice. The file name without .stml is the favourite's key; the titulus inside is only for display, so rename the title freely, or rename the file to a better key (lower case letters, digits, _ and - only). The project list shows every favourite; choosing one loads it into the panel. A recipe sheet names one with electum=&quot;KEY&quot; on a res (that exact thing: values and seed) or a sparsio (a population using the favourite's spreads); par children after it override single parameters, and the panel no longer changes that rule. A sheet that names a missing favourite is refused with its line number.<br><span class="nota">symbolum <code>GenitorElectum</code> <code>genitor_electa_servare</code> <code>genitor_electa_legere</code> <code>genitor_electa_enumerare</code> <code>genitor_scaena_plagula_legere</code> <code>genitor_tabella_statum_ponere</code></span></div></li>
 </ol>
 
+<h2 id="gigas">gigas</h2>
+<p class="nota"><a href="../include/gigas.h"><code>include/gigas.h</code></a> · <a href="../lib/gigas.interrogationes.stml"><code>lib/gigas.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="gigas-1"><span class="status">quomodo</span>how do I put the mossy golem boss in a room or on hills of my own?
+<div class="responsum">gigas_ponere lays it asleep in a fight you already run. Set visus (it wakes when a player comes that near) and visus_finis (it sleeps again when all is farther). Each step call pugna_gradi, then gigas_curare. When cecidit is true it is dead; gigas_tollere removes it. The ground height comes from Pugna.terra when there is one.<br><span class="nota">symbolum <code>gigas_ponere</code> <code>gigas_curare</code> <code>gigas_tollere</code> · via <a href="../probationes/probatio_gigas.c"><code>probationes/probatio_gigas.c</code></a></span></div></li>
+<li id="gigas-2"><span class="status">quomodo</span>how can an explosion or something else than a strike hurt the boss?
+<div class="responsum">gigas_quatere takes damage and the seconds it staggers; while it staggers strikes do extra damage. It gives FALSUM while the boss sleeps, wakes, roars or is dead. For a player use pugna_athletam_ferire, for a small creature pugna_creaturam_percutere (pugna.h).<br><span class="nota">symbolum <code>gigas_quatere</code></span></div></li>
+</ol>
+
 <h2 id="git">git</h2>
 <p class="nota"><a href="../include/git.h"><code>include/git.h</code></a> · <a href="../lib/git.interrogationes.stml"><code>lib/git.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -3261,6 +3288,28 @@
 <div class="responsum">The table LIGAMINA in lib/harena_fenestra.c binds them: arrows or WASD and the stick move, J or X strikes, Space jumps, K or C dashes, Tab opens the numbers.<br><span class="nota">symbolum <code>harena_fenestra_directio</code> <code>HarenaActio</code> · via <a href="../lib/harena_fenestra.c"><code>lib/harena_fenestra.c</code></a></span></div></li>
 </ol>
 
+<h2 id="harena_hypogeum">harena_hypogeum</h2>
+<p class="nota"><a href="../include/harena_hypogeum.h"><code>include/harena_hypogeum.h</code></a> · <a href="../lib/harena_hypogeum.interrogationes.stml"><code>lib/harena_hypogeum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_hypogeum-1"><span class="status">quomodo</span>how do I walk and fight through a generated dungeon floor?
+<div class="responsum">Start with harena_hypogeum_incipere, then call harena_hypogeum_gradi once per step instead of pugna_gradi. It puts the walls into the fight, wakes the creatures of a room when a player enters, and moves to the next floor when the stairs are reached.<br><span class="nota">symbolum <code>harena_hypogeum_incipere</code> · via <a href="../lib/harena_hypogeum.c"><code>lib/harena_hypogeum.c</code></a></span></div></li>
+<li id="harena_hypogeum-2"><span class="status">quomodo</span>what changes on deeper dungeon floors?
+<div class="responsum">Every even floor adds one slime and every odd floor from the third one sporeling to each room that already has that kind, up to the limits of hypogeum.h.<br><span class="nota">symbolum <code>harena_hypogeum_mores_profundi</code> · via <a href="../lib/harena_hypogeum.c"><code>lib/harena_hypogeum.c</code></a></span></div></li>
+<li id="harena_hypogeum-3"><span class="status">quomodo</span>how does a second player join a dungeon floor?
+<div class="responsum">Call harena_hypogeum_socium_ponere with VERUM; the second player appears beside the first. FALSUM takes them away. Two players stay within HARENA_HYPOGEUM_DISTANTIA of each other, and one who is down gets up when the other stands beside them for two seconds.<br><span class="nota">symbolum <code>harena_hypogeum_socium_ponere</code> · via <a href="../lib/harena_hypogeum.c"><code>lib/harena_hypogeum.c</code></a></span></div></li>
+<li id="harena_hypogeum-4"><span class="status">quomodo</span>how does another kind of level take over from a dungeon floor?
+<div class="responsum">Set alia_per; at the stairs of every such floor exspectat becomes VERUM instead of a new floor. Take the players, hearts and charms with harena_hypogeum_viaticum, play the other level, then come back with harena_hypogeum_ex_viatico.<br><span class="nota">symbolum <code>harena_hypogeum_viaticum</code> · via <a href="../lib/harena_hypogeum.c"><code>lib/harena_hypogeum.c</code></a></span></div></li>
+<li id="harena_hypogeum-5"><span class="status">quomodo</span>how do I start the dungeon in a certain kind of room to look at it?
+<div class="responsum">bin/harena -hypogeum -cubiculum shrine (or pillars, narrow, ledges, bridges, hall, treasure, jumps, boss, gate, key, hoist, stairs) takes the next seed that has such a room. -solum 3 starts on floor 3.<br><span class="nota">symbolum <code>harena_hypogeum_in_cubiculo</code> · via <a href="../tools/harena.c"><code>tools/harena.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_hypogeum_pictura">harena_hypogeum_pictura</h2>
+<p class="nota"><a href="../include/harena_hypogeum_pictura.h"><code>include/harena_hypogeum_pictura.h</code></a> · <a href="../lib/harena_hypogeum_pictura.interrogationes.stml"><code>lib/harena_hypogeum_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_hypogeum_pictura-1"><span class="status">quomodo</span>how does the dungeon keep walls from hiding the player?
+<div class="responsum">The two walls between the camera and the player's room sink into the floor, a little each step, until only a low edge is left. All other walls stay at full height.<br><span class="nota">symbolum <code>harena_hypogeum_picturam_gradui</code> · via <a href="../lib/harena_hypogeum_pictura.c"><code>lib/harena_hypogeum_pictura.c</code></a></span></div></li>
+</ol>
+
 <h2 id="harena_personae">harena_personae</h2>
 <p class="nota"><a href="../include/harena_personae.h"><code>include/harena_personae.h</code></a> · <a href="../lib/harena_personae.interrogationes.stml"><code>lib/harena_personae.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -3273,6 +3322,31 @@
 <ol class="quaestiones">
 <li id="harena_pictura-1"><span class="status">quomodo</span>how does the fight room keep a character's strike in time with the blow?
 <div class="responsum">The time of the action is stretched piece by piece: from the start to the moment &quot;ictus&quot; marked in the animation, and from there to its end. So the picture lands on the same step as the blow, whatever numbers are in the settings.<br><span class="nota">symbolum <code>harena_pictura_pingere</code> · via <a href="../lib/harena_pictura.c"><code>lib/harena_pictura.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_saltus">harena_saltus</h2>
+<p class="nota"><a href="../include/harena_saltus.h"><code>include/harena_saltus.h</code></a> · <a href="../lib/harena_saltus.interrogationes.stml"><code>lib/harena_saltus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_saltus-1"><span class="status">quomodo</span>how do I play a dungeon floor from the side, as a platformer?
+<div class="responsum">Start with harena_saltus_incipere, then call harena_saltus_gradi once per step instead of pugna_gradi. The Pugna keeps the hearts and tells the picture and the sounds what happened. When harena_saltus_peractum is true, go on to the next floor.<br><span class="nota">symbolum <code>harena_saltus_incipere</code> · via <a href="../lib/harena_saltus.c"><code>lib/harena_saltus.c</code></a></span></div></li>
+<li id="harena_saltus-2"><span class="status">quomodo</span>which dungeon floors are played from the side?
+<div class="responsum">Floor 2 and then one in every harena.saltus.per floors, but never a floor whose number divides by three, because the boss lives there. Zero means none.<br><span class="nota">symbolum <code>harena_saltus_solum_est</code> · via <a href="../lib/harena_saltus.c"><code>lib/harena_saltus.c</code></a></span></div></li>
+<li id="harena_saltus-3"><span class="status">quomodo</span>what happens when a player falls on a platforming floor?
+<div class="responsum">A fall or spikes cost one heart, and the player comes back at the last lantern that anyone reached. With no hearts left the player lies there until the other stands beside them for two seconds. When nobody stands, call harena_saltus_resurgere.<br><span class="nota">symbolum <code>harena_saltus_gradi</code> · via <a href="../lib/harena_saltus.c"><code>lib/harena_saltus.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_saltus_campus">harena_saltus_campus</h2>
+<p class="nota"><a href="../include/harena_saltus_campus.h"><code>include/harena_saltus_campus.h</code></a> · <a href="../lib/harena_saltus_campus.interrogationes.stml"><code>lib/harena_saltus_campus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_saltus_campus-1"><span class="status">quomodo</span>how do I generate a platformer level that can always be finished?
+<div class="responsum">Make a level with harena_saltus_campum_generare, then ask harena_saltus_campum_probare, which plays the real game step by step until it finds a way to the stairs. If it finds none, generate again with the next varietas.<br><span class="nota">symbolum <code>harena_saltus_campum_probare</code> · via <a href="../lib/harena_saltus_campus.c"><code>lib/harena_saltus_campus.c</code></a></span></div></li>
+</ol>
+
+<h2 id="harena_saltus_pictura">harena_saltus_pictura</h2>
+<p class="nota"><a href="../include/harena_saltus_pictura.h"><code>include/harena_saltus_pictura.h</code></a> · <a href="../lib/harena_saltus_pictura.interrogationes.stml"><code>lib/harena_saltus_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_saltus_pictura-1"><span class="status">quomodo</span>how do I draw a platforming floor with a camera from the side?
+<div class="responsum">Build the shapes of the floor with harena_saltus_picturam_incipere, give harena_saltus_locare to harena_picturam_locum_ponere, and before each frame pass the camera from harena_saltus_oculus to harena_picturam_a_latere.<br><span class="nota">symbolum <code>harena_saltus_picturam_incipere</code> · via <a href="../lib/harena_saltus_pictura.c"><code>lib/harena_saltus_pictura.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harmonia">harmonia</h2>
@@ -3533,6 +3607,21 @@
 <div class="responsum">No. Code of the call still runs after finis returns (the reader checks its finished flag after the callback), so destroying the call's piscina in finis is a use-after-free. Release it on the next pass of your loop instead. Also: the serialized request is zeroed after sending and at finis, because it may carry an API key.<br><span class="nota">symbolum <code>http_vocare</code> <code>HttpVocatioFinis</code> · via <a href="../lib/http_vocatio.worklog.md"><code>lib/http_vocatio.worklog.md</code></a></span></div></li>
 <li id="http_vocatio-3"><span class="status">quid</span>what timeouts, streaming and redirect behaviour does a call have?
 <div class="responsum">Two timeouts, no total one: mora_connexionis_ms covers DNS + TCP connect + TLS handshake together (0 = the request's own timeout, or 30 s when the request has none) and mora_otii_ms is an idle limit reset on every byte (0 = 60 s). The rivus callback gets body bytes as they arrive but ONLY for 2xx; the whole body is also collected into the response anyway, and rivus may be NIHIL. Redirects are not followed unless redirectiones_maximae is above 0; then 301, 302, 303, 307 and 308 with Location are followed, Authorization and Cookie are dropped when the origin changes, and too many give IRRITA. http_vocatio_url gives the current URL after redirects. http_vocationem_abrumpere is idempotent and calls finis (ABRUPTA) before it returns.<br><span class="nota">symbolum <code>HttpVocatioOptiones</code> <code>http_vocationem_abrumpere</code> <code>http_vocatio_url</code> · via <a href="../include/http_vocatio.h"><code>include/http_vocatio.h</code></a></span></div></li>
+</ol>
+
+<h2 id="hypogeum">hypogeum</h2>
+<p class="nota"><a href="../include/hypogeum.h"><code>include/hypogeum.h</code></a> · <a href="../lib/hypogeum.interrogationes.stml"><code>lib/hypogeum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="hypogeum-1"><span class="status">quomodo</span>how do I generate a dungeon floor and its creatures?
+<div class="responsum">Call hypogeum_struere with the island seed, the castle's grid square and a depth of 1 or more. Then call hypogeum_incolas_distribuere with the settings and the number of times the players have gone down. Both return FALSUM and name a HypogeumVitium when something is wrong; the result is then empty.<br><span class="nota">symbolum <code>hypogeum_struere</code> · via <a href="../tools/hypogeum.c"><code>tools/hypogeum.c</code></a></span></div></li>
+<li id="hypogeum-2"><span class="status">quomodo</span>which part of a dungeon floor changes between visits?
+<div class="responsum">Only the creatures: which ordinary room gets which group, where each one stands and what it drops. Rooms, doorways, gate, key and hoist come from hypogeum_struere, which does not know the visit.<br><span class="nota">symbolum <code>hypogeum_incolas_distribuere</code></span></div></li>
+<li id="hypogeum-3"><span class="status">quomodo</span>how do I change how many creatures a dungeon room has?
+<div class="responsum">Change HypogeumMores, or the &quot;hypogeum.*&quot; values in the settings table after hypogeum_constitutio_instituere. The next call to hypogeum_incolas_distribuere uses them. A creature marked duorum belongs only in a game with two players.<br><span class="nota">symbolum <code>HypogeumMores</code></span></div></li>
+<li id="hypogeum-4"><span class="status">quomodo</span>how do I print a dungeon floor as a text map?
+<div class="responsum">Use hypogeum_mappam_scribere, or bin/hypogeum -semen N -castellum X Z. A row of # is the gate, a gap in a wall is a doorway, 6f(-2) means six sporelings of which one player meets four, 1l is one slime.<br><span class="nota">symbolum <code>hypogeum_mappam_scribere</code></span></div></li>
+<li id="hypogeum-5"><span class="status">quomodo</span>how do I add a new shape or purpose of dungeon room?
+<div class="responsum">Add a HypogeumForma or HypogeumMunus in hypogeum.h, let _formas_ponere or the side room code in hypogeum.c choose it, and describe its pieces in hypogeum_partes. Collision, creature places and pictures all read those pieces. probatio_hypogeum then checks on 1000 floors that every doorway is reached without a jump.<br><span class="nota">symbolum <code>hypogeum_partes</code> · via <a href="../lib/hypogeum_partes.c"><code>lib/hypogeum_partes.c</code></a></span></div></li>
 </ol>
 
 <h2 id="ianua">ianua</h2>
@@ -5318,6 +5407,17 @@
 <div class="responsum">Sort by the single i64 from paginatio_clavis(p), or paginatio_clavis_chordae(s) straight from the text. Roman pages key as their value, Arabic pages as PAGINATIO_BANDA (1000000) plus their value, and an empty or invalid page as twice PAGINATIO_BANDA, so front matter sorts before the body and notes without a page sort last. Every sorter (the store, any view) compares the same number and cannot disagree.<br><span class="nota">symbolum <code>paginatio_clavis</code> <code>paginatio_clavis_chordae</code> <code>PAGINATIO_BANDA</code> · via <a href="../lib/paginatio.c"><code>lib/paginatio.c</code></a></span></div></li>
 <li id="paginatio-3"><span class="status">quid</span>what is the difference between paginatio and pagina?
 <div class="responsum">paginatio is the numbering SCHEME of a printed book's pages (the i, ii ... then 1, 2 ... series). The name pagina was already taken by the 2D text editor widget (include/pagina.h), which has nothing to do with book pages. The record machinery (gesta.c) checks page fields with this type, so an invalid page never enters the store from the app or from MCP.<br><span class="nota">symbolum <code>Paginatio</code> · via <a href="../include/paginatio.h"><code>include/paginatio.h</code></a></span></div></li>
+</ol>
+
+<h2 id="partes_hypogei">partes_hypogei</h2>
+<p class="nota"><a href="../include/partes_hypogei.h"><code>include/partes_hypogei.h</code></a> · <a href="../lib/partes_hypogei.interrogationes.stml"><code>lib/partes_hypogei.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="partes_hypogei-1"><span class="status">quomodo</span>how do I build a cavern room out of ready-made pieces?
+<div class="responsum">Take a default form with partes_hypogei_forma, set its size in quarters of a unit, and pass it with a theme to partes_hypogei_struere. Place the model with quarter turns. See tools/partes_specimen.c for a whole room.<br><span class="nota">symbolum <code>partes_hypogei_struere</code> · via <a href="../lib/partes_hypogei.c"><code>lib/partes_hypogei.c</code></a></span></div></li>
+<li id="partes_hypogei-2"><span class="status">quomodo</span>how do I change a dungeon floor from cellar to cavern?
+<div class="responsum">Pass PARTES_CAVERNA instead of PARTES_CELLA. Every kind of piece exists in both themes with the same size and the same collision boxes, so nothing else changes.<br><span class="nota">symbolum <code>PartesThema</code> · via <a href="../include/partes_forma.h"><code>include/partes_forma.h</code></a></span></div></li>
+<li id="partes_hypogei-3"><span class="status">possumne</span>can players bump into the rough rock of a cavern wall?
+<div class="responsum">No. partes_hypogei_capsas gives plain boxes without the drawn detail. Water edges, mushrooms and rubble have none.<br><span class="nota">symbolum <code>partes_hypogei_capsas</code> · via <a href="../lib/partes_hypogei.c"><code>lib/partes_hypogei.c</code></a></span></div></li>
 </ol>
 
 <h2 id="particulae">particulae</h2>
