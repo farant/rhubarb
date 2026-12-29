@@ -148,7 +148,7 @@ probare_res (
       hic_manens AmbulatorCastra a;
     TerrenumRegio regio;
     StatuaLocatarumNumeri numeri;
-    StatuaLocatae* index  = statua_locatae_creare(piscina, C);
+    StatuaLocatae* index;
     constans Castra* c    = NIHIL;
     PeculiumMores mores   = peculium_mores_ordinarii();
          Peculium p;
@@ -157,6 +157,7 @@ probare_res (
 
     regio = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
     peculium_incipere(&p, C);
+    index = statua_locatae_creare(piscina, C);
     CREDO_NON_NIHIL(index);
     CREDO_VERUM(ambulator_castra_incipere(&a, piscina, VII, NIHIL));
     /* ambulare donec castra adsint */
@@ -199,16 +200,16 @@ interior vacuum
 probare_tabernam (
     Piscina* piscina)
 {
-    hic_manens AmbulatorCastra a;
-     TerrenumRegio regio;
-     PeculiumMores mores = peculium_mores_ordinarii();
-          Peculium p;
-    constans Castra* c  = NIHIL;
-              f32 x     = 0.0f;
-              s32 vita  = I;
-              b32 emptum;
-              i32 summa   = ZEPHYRUM;
-              i32 k;
+    hic_manens AmbulatorCastra  a;
+                 TerrenumRegio  regio;
+                 PeculiumMores  mores = peculium_mores_ordinarii();
+                      Peculium  p;
+               constans Castra* c     = NIHIL;
+                           f32  x     = 0.0f;
+                           s32  vita  = I;
+                           b32  emptum;
+                           i32  summa   = ZEPHYRUM;
+                           i32  k;
 
     regio = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
     peculium_incipere(&p, M);
