@@ -776,6 +776,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_vorago` | The rules of a hole floor, phase by phase: table, room, golem hall, rubble, then your own character walks down the stairs. Cannot be lost. | `harena_vorago_incipere(&vorago, &pugna, &mores, semen, profunditas)` |
 | `harena_vorago_scaena` | One set of things with its physics and its hole; what every phase shares. | `harena_scaena_agere(&scaena, &devoratio)` |
 | `harena_vorago_aula` | The golem hall: thrown boulders feed the hole until the golem fits. | `harena_aula_gradi(&aula, &pugna, &mores, NIHIL, x, z, &devoratio)` |
+| `harena_vorago_voces` | What the creatures say or think about the hole: short lines by cause, at most three at a time. | `harena_voces_gradi(&voces, &visa)` |
 | `harena_vorago_campus` | Lays the table and furnishes the room from a seed; the solid shape of every thing. | `harena_vorago_mensam_instruere(res, semen)` |
 | `harena_vorago_pictura` | Draws it: cups, plates, potions, furniture, the shaft, and the camera that moves back from the table. | `harena_vorago_picturam_incipere(p, pictrix, &vorago)` |
 | `harena_bellum` | The rules of a battlefield floor: cross to the crystal, defend it, get to the stairs. | `harena_bellum_incipere(&bellum, &pugna, &mores, semen, profunditas)` |

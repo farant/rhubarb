@@ -552,6 +552,11 @@ ambulator_hypogeum_pingere (
     h->scriptor.tacet    = FALSUM;
     h->scriptor.pausa    = h->pausa;
     tabula_pixelorum_vacare(h->scriptura, ZEPHYRUM);
+    si (!h->arbor.patet)
+    {
+        harena_descensus_voces_scribere(&h->apparatus.descensus,
+            pictrix, &h->scriptor);
+    }
     _scribere(h);
     (vacuum)pictrix_tabulam_pingere(pictrix, h->scriptura, VERUM);
     piscina_reficere(h->piscina, nota);

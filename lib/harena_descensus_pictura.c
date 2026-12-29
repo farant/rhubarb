@@ -455,3 +455,49 @@ harena_recessum_curare (
     }
     *recessus += (meta - *recessus) * 0.08f;
 }
+
+vacuum
+harena_descensus_voces_scribere (
+    constans HarenaDescensusPictura* p,
+                   constans Pictrix* pictrix,
+                    HarenaScriptura* s)
+{
+    constans HarenaVoragoVoces* voces;
+                           i32  latitudo;
+                           i32  altitudo;
+                           i32  locus_x;
+                           i32  locus_y;
+                           i32  lata;
+                           i32  alta;
+                           i32  k;
+
+    si (!p->descensus || !p->descensus->in_voragine || s->tacet)
+    {
+        redde;
+    }
+    pictrix_magnitudo(pictrix, &latitudo, &altitudo);
+    si (   !altitudo || !pictrix_tabulae_locus(pictrix, s->tabula,
+        ZEPHYRUM, ZEPHYRUM, s->tabula->latitudo, s->tabula->altitudo,
+        &locus_x, &locus_y, &lata, &alta) || !lata || !alta)
+    {
+        redde;
+    }
+    voces = &p->descensus->vorago->voces;
+    per (k = ZEPHYRUM; k < HARENA_VOCES; k++)
+    {
+        constans HarenaVox* vox = &voces->singulae[k];
+                       f32  x;
+                       f32  y;
+
+        si (   vox->adest && harena_vorago_punctum_visum(p->vorago,
+            (f32)latitudo / (f32)altitudo, vox->x, vox->y, vox->z, &x,
+            &y))
+        {
+            x = (x * (f32)latitudo - (f32)(s32)locus_x) / (f32)lata;
+            y = (y * (f32)altitudo - (f32)(s32)locus_y) / (f32)alta;
+            harena_scriptura_vocem(s, vox, (s32)(x
+                * (f32)s->tabula->latitudo), (s32)(y
+                * (f32)s->tabula->altitudo));
+        }
+    }
+}

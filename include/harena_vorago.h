@@ -33,6 +33,7 @@
 #include "harena_vorago_aula.h"
 #include "harena_vorago_campus.h"
 #include "harena_vorago_scaena.h"
+#include "harena_vorago_voces.h"
 #include "piscina.h"
 #include "pugna.h"
 #include "pugna_mores.h"
@@ -65,6 +66,7 @@ nomen structura {
     HarenaVoragoScaena  mensa;
     HarenaVoragoScaena  camera;
       HarenaVoragoAula  aula;
+     HarenaVoragoVoces  voces;           /* quid creaturae dicant */
     HarenaVoragoPhasis  phasis;
                    i32  gradus;          /* in phasi */
                    i32  ieiunium;        /* gradus ex re devorata */

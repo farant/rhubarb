@@ -1812,6 +1812,11 @@ _scripturam_pingere (
             : harena_scripturae_vis(&d->hypogeum, d->in_saltu
             ? d->saltus : NIHIL, d->adventus));
     }
+    si (cursus->in_hypogeo)
+    {
+        harena_descensus_voces_scribere(&cursus->descensus_pictura,
+            cursus->fenestra.pro.pictrix, s);
+    }
     _statum_scribere(cursus);
     si (cursus->arbor.patet)
     {

@@ -177,6 +177,7 @@ structura HarenaVoragoPictura {
                     Visus  prior;
                     Visus  nunc;
                       f32  pars;
+    HarenaOculusLateralis  oculus;            /* ultimus */
 };
 
 interior StereometriaVector
@@ -1444,6 +1445,38 @@ _inter (
     redde a + (b - a) * pars;
 }
 
+b32
+harena_vorago_punctum_visum (
+    constans HarenaVoragoPictura* p,
+                             f32  aspectus,
+                             f32  mundi_x,
+                             f32  mundi_y,
+                             f32  mundi_z,
+                             f32* x,
+                             f32* y)
+{
+    constans HarenaOculusLateralis* o = &p->oculus;
+                               f64  angulus = (f64)(o->inclinatio * PI
+                                   / 180.0f);
+                               f32  c = (f32)cos(angulus);
+                               f32  s = (f32)sin(angulus);
+                               f32  tangens = (f32)tan((f64)(o->campus
+                                   * 0.5f * PI / 180.0f));
+                               f32  dx = mundi_x - o->x;
+                               f32  dy = mundi_y - o->y - o->distantia
+                                   * s / c;
+                               f32  dz = mundi_z - o->z - o->distantia;
+                               f32  ante = -dy * s - dz * c;
+
+    si (ante < 0.1f)
+    {
+        redde FALSUM;
+    }
+    *x = 0.5f + 0.5f * dx / (ante * tangens * aspectus);
+    *y = 0.5f - 0.5f * (dy * c - dz * s) / (ante * tangens);
+    redde VERUM;
+}
+
 vacuum
 harena_vorago_oculus (
       HarenaVoragoPictura* p,
@@ -1472,6 +1505,7 @@ harena_vorago_oculus (
     o->distantia   = _inter(a->distantia, b->distantia, r);
     o->inclinatio  = _inter(a->inclinatio, b->inclinatio, r);
     o->campus      = OCULI_CAMPUS;
+    p->oculus      = *o;
 }
 
 /* clausum aut in alio solo: non interpolatur */

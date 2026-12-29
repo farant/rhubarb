@@ -13,7 +13,9 @@
 #define BESTIAE_RADIUS    0.42f
 #define BESTIAE_ALTITUDO  0.95f
 #define VAGATIO           1.3f
-#define TIMOR             2.4f      /* ultra oram foraminis */
+#define TIMOR             1.9f      /* ultra oram foraminis */
+#define TIMOR_RADII       0.45f     /* magnum longius timetur */
+#define SALTUS_TIMORIS    3.4f
 #define A_MURO            0.8f
 #define ABSENTIA          (-60.0f)
 #define LAXITAS           1.12f     /* automaton: vide vorago_dux.c */
@@ -275,12 +277,18 @@ _fugere (
     f32 x = c->x - f->x;
     f32 z = c->z - f->z;
     f32 d = (f32)sqrt((f64)(x * x + z * z));
+    b32 ducebatur;
 
-    c->ducitur = !fauces_clausae(f) && d < f->radius + TIMOR
-        && d > 0.01f;
+    ducebatur  = c->ducitur;
+    c->ducitur = !fauces_clausae(f) && d < f->radius * (1.0f
+        + TIMOR_RADII) + TIMOR && d > 0.01f;
     si (!c->ducitur)
     {
         redde;
+    }
+    si (!ducebatur && c->y < 0.05f)
+    {
+        c->vy = SALTUS_TIMORIS;        /* territa exsilit */
     }
     x = c->x + x / d * 3.0f;
     z = c->z + z / d * 3.0f;
