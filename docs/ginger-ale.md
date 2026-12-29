@@ -814,6 +814,10 @@ minecart rides, where the cart rolls by itself and you jump: the setting
 `harena.carrus.per` says one in how many, and `-carrus` starts on one. There the wheels throw sparks
 and rumble on the rails, and the piece `fodina` from the song book plays
 (`harena.musica` is its volume; `harena.carrus.illisus` picks one of three landing sounds; `bin/auditio -carmen fodina` plays it alone).
+Once or twice in a ride the camera swings behind the cart and there are three
+rails side by side: left and right change rails, rocks are jumped, beams are
+ducked under (hold down, or the dodge button), and wagons have to be steered
+around. Then it swings back. `-semitae` starts right before such a stretch.
 Every
 second one that is left is a kart race of three laps against five of the other
 characters (`harena.circus.per`; floors 8, 20 and 32, `-circus`): A drives, X
@@ -849,6 +853,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_saltus_pictura` | Draws it: stones, planks, spikes, lanterns, and the camera from the side. | `harena_saltus_picturam_incipere(p, pictrix, &saltus)` |
 | `harena_carrus` | The rules of a minecart floor: hearts, lanterns to come back to, acorns, two carts. | `harena_carrus_incipere(&carrus, &pugna, &mores, semen, profunditas, piscina)` |
 | `harena_carrus_campus` | Makes the track from a seed and a depth, moves a cart on it, and proves that it can be finished. | `harena_carrus_campum_generare(semen, profunditas, 0, &campus)` |
+| `harena_semitae` | The stretch seen from behind the cart: three rails, rocks to jump, beams to duck under, wagons to steer around, and a path that is always free. | `harena_semitas_generare(&sors, x, y, celeritas, difficultas, docet, &semitae)` |
 | `harena_carrus_pictura` | Draws it: rails on trestles, carts, rocks, stalactites, acorns. | `harena_carrus_picturam_incipere(p, pictrix, &carrus)` |
 | `harena_circus` | The rules of a race floor: start, three laps, places, five rivals, acorns, slimes on the road, coming back after a fall. Nobody can lose. | `harena_circus_incipere(&circus, &pugna, &mores, &vehiculi, semen, profunditas, piscina)` |
 | `harena_circus_campus` | Makes the track of a race floor from a seed and a depth, with ramps, boost pads, acorns and slimes. | `harena_circus_campum_generare(&campus, semen, profunditas, piscina)` |

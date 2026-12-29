@@ -49,6 +49,8 @@
  * sicut saltator luduntur (lib/harena_saltus.c). -saltus: hypogeum
  * statim a tali solo incipit (cum -solum N: profunditate N).
  * -carrus: item, sed in carro fossorio (lib/harena_carrus.c).
+ * -semitae: ut -carrus, sed statim ante viam triplicem quae a tergo
+ * spectatur (lib/harena_semitae.c).
  * -circus: item, sed certamen vehiculorum (lib/harena_circus.c; numerus
  * harena.circus.per; ipsa vehicula: vehiculum.*).
  * -vorago: item, sed lusor foramen est quod mensam, deinde cameram
@@ -168,6 +170,7 @@ nomen structura {
                    b32  hypogeum;
                    b32  saltus;
                    b32  carrus;
+                   b32  semitae;
                    b32  circus;
                    b32  vorago;
                    b32  officina;
@@ -203,6 +206,7 @@ HarenaDescensusPictura  descensus_pictura;
                                          * incipit */
                     s32  saltus_primus;  /* profunditas eius */
                     b32  ab_carro;       /* item in carro */
+                    b32  ab_semitis;     /* ... ante viam triplicem */
                     b32  ab_circo;       /* item in circo */
                     b32  ab_voragine;    /* item foramine */
                     b32  ab_bello;       /* item in campo belli */
@@ -289,7 +293,7 @@ _usus (vacuum)
         "              [-rogationes 0|1|FILE] [-volume 0..100]\n");
     fprintf(stderr,
         "              [-hypogeum [-duo] [-solum N]\n"
-        "               [-cubiculum ROOM | -saltus | -carrus"
+        "               [-cubiculum ROOM | -saltus | -carrus | -semitae"
         " | -circus | -vorago | -alchemista | -bellum]\n"
         "               [-fauces N (H: be a hole, N times a floor)]\n"
         "               [-glandes N] [-modi split,bounce,big,sprout,\n"
@@ -484,6 +488,12 @@ _optiones_legere (
             o->hypogeum  = VERUM;
             o->carrus    = VERUM;
         }
+        alioquin si (strcmp(argv[k], "-semitae") == ZEPHYRUM)
+        {
+            o->hypogeum  = VERUM;
+            o->carrus    = VERUM;
+            o->semitae   = VERUM;
+        }
         alioquin si (strcmp(argv[k], "-circus") == ZEPHYRUM)
         {
             o->hypogeum  = VERUM;
@@ -501,8 +511,8 @@ _optiones_legere (
         }
         alioquin si (strcmp(argv[k], "-alchemista") == ZEPHYRUM)
         {
-            o->hypogeum    = VERUM;
-            o->vorago      = VERUM;
+            o->hypogeum  = VERUM;
+            o->vorago    = VERUM;
             o->officina  = VERUM;
         }
         alioquin si (strcmp(argv[k], "-gigas") == ZEPHYRUM)
@@ -590,13 +600,13 @@ _tabulam_parare (
     cursus->iactuum         = harena_iactus_mores_ordinarii();
     cursus->faucium         = harena_fauces_mores_ordinarii();
     vehiculi_mores_ordinarii(&cursus->vehiculorum);
-    cursus->elementorum     = harena_elementa_mores_ordinarii();
-    cursus->artium          = artes_mores_ordinarii();
-    cursus->glandes         = o->glandes;
-    cursus->asseclae        = o->asseclae;
-    cursus->usus_faucium    = o->fauces;
-    cursus->formae          = o->formae;
-    cursus->tabula          = constitutio_creare(cursus->piscina);
+    cursus->elementorum   = harena_elementa_mores_ordinarii();
+    cursus->artium        = artes_mores_ordinarii();
+    cursus->glandes       = o->glandes;
+    cursus->asseclae      = o->asseclae;
+    cursus->usus_faucium  = o->fauces;
+    cursus->formae        = o->formae;
+    cursus->tabula        = constitutio_creare(cursus->piscina);
     si (   !cursus->tabula
         /* prima: ordine declarationis in tabella stant */
         || !artes_mores_instituere(cursus->tabula, &cursus->artium,
@@ -961,14 +971,14 @@ _mores_descensus (
 {
     HarenaDescensusMores m;
 
-    m.pugnae      = &cursus->mores;
-    m.incolarum   = &cursus->incolarum;
-    m.gigantis    = &cursus->gigantis;
-    m.truces      = &cursus->truces;
-    m.mercium     = &cursus->mercium;
-    m.iactus      = &cursus->iactuum;
-    m.elementa    = &cursus->elementorum;
-    m.fauces      = &cursus->faucium;
+    m.pugnae     = &cursus->mores;
+    m.incolarum  = &cursus->incolarum;
+    m.gigantis   = &cursus->gigantis;
+    m.truces     = &cursus->truces;
+    m.mercium    = &cursus->mercium;
+    m.iactus     = &cursus->iactuum;
+    m.elementa   = &cursus->elementorum;
+    m.fauces     = &cursus->faucium;
 
     m.vehiculorum = &cursus->vehiculorum;
 
@@ -1071,6 +1081,11 @@ _pugnam_novam (
             {
                 (vacuum)harena_descensus_in_carrum(&cursus->descensus,
                     &cursus->pugna, &mores, cursus->saltus_primus);
+                si (cursus->ab_semitis && cursus->descensus.in_carro)
+                {
+                    (vacuum)harena_carrus_ad_semitas(
+                        cursus->descensus.carrus, &cursus->pugna);
+                }
             }
             alioquin si (cursus->ab_circo)
             {
@@ -1358,7 +1373,8 @@ _inscriptionem_incipere (
     }
     alioquin si (cursus->ab_carro)
     {
-        sprintf(linea, "carrus %d", cursus->saltus_primus);
+        sprintf(linea, cursus->ab_semitis ? "semitae %d" : "carrus %d",
+            cursus->saltus_primus);
         _iussum_inscribere(cursus, linea);
     }
     alioquin si (cursus->ab_circo)
@@ -1510,8 +1526,8 @@ _respondere_statum (
     }
     si (cursus->descensus.in_circo)
     {
-              constans HarenaCircus* c  = cursus->descensus.circus;
-        constans HarenaCircusCurrus* q  = &c->currus[ZEPHYRUM];
+              constans HarenaCircus* c = cursus->descensus.circus;
+        constans HarenaCircusCurrus* q = &c->currus[ZEPHYRUM];
 
         sprintf(responsum + strlen(responsum) - I, " circus %d"
             " gyrus %u locus %u meta %u celeritas %.1f s %.0f/%.0f"
@@ -2135,6 +2151,14 @@ _iussa_actorum (
             &profunditas) == I)
         {
             cursus->ab_carro       = VERUM;
+            cursus->saltus_primus  = profunditas;
+            perge;
+        }
+        si (   cursus->in_hypogeo && sscanf(linea, "semitae %d",
+            &profunditas) == I)
+        {
+            cursus->ab_carro       = VERUM;
+            cursus->ab_semitis     = VERUM;
             cursus->saltus_primus  = profunditas;
             perge;
         }
@@ -2971,6 +2995,7 @@ _ludere (
     cursus->semen_datum  = o->semen > ZEPHYRUM || o->fixus;
     cursus->ab_saltu     = o->saltus;
     cursus->ab_carro     = o->carrus;
+    cursus->ab_semitis   = o->semitae;
     cursus->ab_circo     = o->circus;
     cursus->ab_voragine  = o->vorago;
     cursus->ab_bello     = o->bellum;

@@ -1193,8 +1193,9 @@ _alembicum_fingere (
     hic_manens constans PartesAnulus FASCIA[] = {
         { 0.3f, 0.525f }, { 0.4f, 0.53f }
     };
-    PartesColor metallum  = partes_color(f, 206.0f, 122.0f, 74.0f, 0.05f);
-    PartesColor aes     = partes_color(f, 236.0f, 186.0f, 78.0f, 0.04f);
+    PartesColor metallum = partes_color(f, 206.0f, 122.0f, 74.0f,
+        0.05f);
+    PartesColor aes = partes_color(f, 236.0f, 186.0f, 78.0f, 0.04f);
 
     _tornare(f, metallum, CORPUS, IX);
     _tornare(f, aes, FASCIA, II);
@@ -1911,6 +1912,8 @@ harena_vorago_oculus (
     o->inclinatio  = _inter(a->inclinatio, b->inclinatio, r);
     o->campus      = OCULI_CAMPUS;
     o->sine_solo   = FALSUM;
+    o->gyrus       = 0.0f;
+    o->tenebrae    = 0.0f;
     p->oculus      = *o;
 }
 
