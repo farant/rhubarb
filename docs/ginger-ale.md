@@ -461,6 +461,7 @@ The walker itself.
 | `ambulator_constitutio` | The walker's settings table, with its plugins and edits. | `ambulator_constitutionem_creare(&a, &optiones, piscina, &vitia)` |
 | `ambulator_silva` | The walker's own list of tree species: sizes, seasons, where each one grows. | `ambulator_regio(semen, plaga)` |
 | `ambulator_iussum` | The commands that a running walker accepts on its port. | `ambulator_iussum_legere(linea, &iussum)` |
+| `ambulator_defectus` | The log of what the walker could not draw: which limit, when, where. | `ambulator_defectum_videre(&d, genus, petita, maximum, omissa)` |
 | `ambulator_officina` | The generator workshop in the walker: panel, projects, favourites. | `ambulator_officina_curare(&o)` |
 | `ambulator_pugna` | Slimes and combat in the walker: who moves the character when, slime homes, hearts, getting up again. | `ambulator_pugna_curare(&a, &lusor, &quadrum)` |
 | `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |

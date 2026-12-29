@@ -59,3 +59,8 @@ jump while inside a scene interior is refused but was not tried.
 
 The view line left out the island size, so "return here" loaded another
 world. `AmbulatorVisus.orbis` (0: no island) now writes `-orbis N`.
+
+## 2026-12-28 persona G
+
+`persona 1` and `persona -1` press the keys `]` and `[`: next and
+previous character, so a hidden test can change characters.

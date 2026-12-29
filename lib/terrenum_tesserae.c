@@ -58,6 +58,7 @@ nomen structura {
           SaxumLocatum* saxa;
                    i32  saxorum;
                    i32  saxa_omissa;  /* tessera plena non cepit */
+                   i32  arbores_omissae;
     /* arbores positae (forma = genus * ARBORES_MAXIMAE + index) */
           SaxumLocatum* arbores;
                    i32  arborum;
@@ -667,12 +668,19 @@ _gressum_implere (
                     _solidum_signare(q, x0, z0, res.x, res.z,
                         truncus < 0.15f ? 0.15f : truncus, h + 3.0f);
                 }
-                si (   q->arbores && q->arborum < ARBORES_TESSERAE
+                si (   q->arbores
                     && res.x >= x0 && res.z >= z0
                     && res.x < x0 + TERRENUM_TESSERAE_LATUS
                     && res.z < z0 + TERRENUM_TESSERAE_LATUS)
                 {
-                    q->arbores[q->arborum++] = arbor;
+                    si (q->arborum < ARBORES_TESSERAE)
+                    {
+                        q->arbores[q->arborum++] = arbor;
+                    }
+                    alioquin
+                    {
+                        q->arbores_omissae++;
+                    }
                 }
             }
             alioquin si (res.genus == TERRENUM_RES_ARBOR)
@@ -931,6 +939,7 @@ _solum_recipere (
     q->soli_opus           = ZEPHYRUM;
     q->vivit               = VERUM;
     t->numeri.saxa_omissa  += q->saxa_omissa;
+    t->numeri.arbores_omissae += q->arbores_omissae;
     t->numeri.vivae++;
     t->numeri.structae++;
 }
@@ -2690,8 +2699,18 @@ terrenum_tesserae_numeri (
     constans TerrenumTesserae* t,
        TerrenumTesseraeNumeri* numeri)
 {
+    i32 k;
+
     si (t && numeri)
     {
         *numeri = t->numeri;
+        per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
+        {
+            si (t->tesserae[k].vivit)
+            {
+                numeri->arborum  += t->tesserae[k].arborum;
+                numeri->saxorum  += t->tesserae[k].saxorum;
+            }
+        }
     }
 }

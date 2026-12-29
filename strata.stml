@@ -173,7 +173,7 @@
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_castella ambulator_constitutio ambulator_silva
-                     ambulator_iussum ambulator_officina
+                     ambulator_defectus ambulator_iussum ambulator_officina
                      ambulator_pugna ambulator_pugna_pictura ambulator_pugna_sonus
                      genitor_index genitor_tabella"
              plagulae="tools/ambulator.c"/>

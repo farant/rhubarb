@@ -42,12 +42,12 @@
 #pragma comment(lib, "d3dcompiler")
 
 #define MONITUM_MAXIMUM   4096
-#define COPIAE_MAXIMAE    4096
-#define TEXTURAE_MAXIMAE  2048
+#define COPIAE_MAXIMAE    16384
+#define TEXTURAE_MAXIMAE  8192
 #define APPARATUS_MAXIMI  CXXVIII
 #define ERROR_MAXIMUS     DXII
 #define HOROLOGII_ANULUS  IV      /* quadra donec responsum venit */
-#define SOLVENDAE_MAXIMAE 8192    /* res quae praesentationem
+#define SOLVENDAE_MAXIMAE 32768   /* res quae praesentationem
                                    * expectant */
 
 nomen structura {
