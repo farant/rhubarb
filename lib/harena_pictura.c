@@ -49,6 +49,8 @@ nomen enumeratio {
     CYCLUS_LAESUS,
     CYCLUS_IACET,
     CYCLUS_VOLUTIO,
+    CYCLUS_NATAT,
+    CYCLUS_FLUITAT,
     CYCLI
 } PersonaeCyclus;
 
@@ -580,7 +582,8 @@ _personam_parare (
     hic_manens constans character* constans TITULI[CYCLI] = {
         "idle", "run", "jump_takeoff", "fall", "jump_land",
         "air_dash", "attack_1", "attack_2", "attack_3", "stomp_windup",
-        "stomp_drop", "stomp_hit", "hurt", "down", "somersault"
+        "stomp_drop", "stomp_hit", "hurt", "down", "somersault",
+        "breaststroke", "tread"
     };
             StatuaMensura  m;
        StereometriaMatrix* matrices;
@@ -1610,6 +1613,17 @@ _athletae_cyclum (
         casus PUGNA_LIBER:
         ordinarius:
             frange;
+    }
+    si (a->natat && a->in_solo)
+    {
+        /* figura sine cyclis natandi currit aut stat */
+        *cyclus = v > 0.4f ? CYCLUS_NATAT : CYCLUS_FLUITAT;
+        si (persona->cycli[*cyclus] < ZEPHYRUM)
+        {
+            *cyclus = v > 0.4f ? CYCLUS_CURSUS : CYCLUS_QUIES;
+        }
+        *tempus = mundi;
+        redde;
     }
     si (!a->in_solo)
     {
