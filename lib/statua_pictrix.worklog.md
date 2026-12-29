@@ -1043,5 +1043,8 @@ the light box and the useless-shadow test (new today) used it. Now
 
 Not kept: reusing the walker's painted 2D table while its draw list is
 unchanged. With the cheap pattern fill it adds 3 % on the mini. On the
-Alienware the CPU part falls by 0.6 ms, but the reported GPU time rises
-from about 11 to 20 ms in every pair, cause unknown.
+Alienware the CPU part falls by about 0.5 ms (11 %), but true time per
+frame (long run minus short run) shows no clear gain: 5.3 against
+5.5 ms, single runs 3.5 to 7.7. The reported GPU time rises with it
+(about 7 to 10 ms), yet the card is no busier: those numbers are spans
+with waiting in them, not work.
