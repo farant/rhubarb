@@ -90,7 +90,7 @@ hic_manens constans character* constans ICONES[ARTES_NODI] = {
     "....ddd....""...ddddd...""...........",
     /* Ring */
     ".....o....."".o...o...o.""..o.....o..""...www....."
-    "...wwww...."".oowwwwoo.""....wwww...""...www....."
+    "...wwww...."".oowwwwwoo.""....wwww...""...www....."
     "..o.....o.."".o...o...o."".....o.....",
     /* Boomerang */
     "...wwww....""..ww..ww..."".ww....ww..""......w.ww."
