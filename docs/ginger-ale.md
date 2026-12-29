@@ -389,6 +389,7 @@ new modifier needs no new code. `missilia` makes the thrown things fly.
 | Module | What it is for | Start with |
 |---|---|---|
 | `corvi` | A flock of crows at one place: most circle in a column above it, some sit at the perches the caller gives, all sit at night, and sitting ones fly up when somebody comes close. Knows no ground and draws nothing. | `corvi_incipere(&g, semen, &mores, &sedes, nox)`, then `corvi_gradi(&g, &mores, dt, nox, x, z)` each step |
+| `corvi_duces` | Three crows that come from behind the player, pass low overhead and fly ahead to a place, so that the way there is seen without looking up. | `corvi_duces_evocare(&d, semen, x, z, solum, &meta)`, then `corvi_duces_gradi(&d, &mores, dt, sola, x, y, z)` while `d.numerus` |
 | `corvi_pictura` | The crow itself, built in code: twelve wing poses, gliding, sitting, pecking. Drawn at any distance and never blurred. | `corvi_picturam_struere(&p, piscina)`, then `corvi_picturam_locare(&p, &avis, scala, index)` |
 
 ### `antrum`

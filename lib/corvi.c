@@ -26,9 +26,9 @@ corvi_mores_ordinarii (vacuum)
 
     m.numerus    = XVI;
     m.sedentes   = IV;
-    m.altum      = 14.0f;
-    m.crassum    = 36.0f;
-    m.radius     = 14.0f;
+    m.altum      = 5.0f;
+    m.crassum    = 34.0f;
+    m.radius     = 17.0f;
     m.celeritas  = 7.0f;
     m.metus      = 11.0f;
     redde m;
@@ -157,6 +157,8 @@ corvi_incipere (
         /* locus in columna aequaliter divisus, radius sursum crescit */
         a->gradus     = _cogere(((f32)k + _inter(g, 0.0f, 1.0f))
             / (f32)g->numerus, 0.0f, 1.0f);
+        /* plures infra quam supra: humiles facilius videntur */
+        a->gradus     = 0.4f * a->gradus + 0.6f * a->gradus * a->gradus;
         a->radius     = 0.55f + 0.55f * a->gradus
             + _inter(g, -0.12f, 0.12f);
         a->celeritas  = _inter(g, 0.88f, 1.15f);

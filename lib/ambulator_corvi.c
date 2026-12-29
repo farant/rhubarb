@@ -17,6 +17,13 @@
 #define NOX_AD            4.5f
 #define AMPLIFICANDI      55.0f     /* hinc corvi crescunt */
 #define SEDENTIS_SCALA    1.3f
+#define DUCUM_PRIMI       7.0f      /* secundae ante primos duces */
+#define DUCTUS_MINIMUS    45.0f     /* propius nemo ducendus est */
+#define DUCUM_ANTE        9.0f      /* solum et hoc ante aves legitur */
+#define DUCUM_CRESCENDI   25.0f     /* hinc duces crescunt */
+#define DUCUM_APPARITIO   1.2f
+#define VOCIS_LONGE       50.0f     /* ultra: vox quasi propior */
+#define VOCIS_LOCUS       30.0f
 
 /* loca in porta (antrum_statua.c): superliminare et lapis summus */
 hic_manens constans CorviLocus IN_PORTA[PORTAE_PERTICAE] = {
@@ -61,7 +68,15 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "corvi.amplificatio", CONSTITUTIO_FRACTUS,
       offsetof(AmbulatorCorviMores, amplificatio),
       "1", "12", "0.5",
-      "How much larger than life distant crows are drawn" }
+      "How much larger than life distant crows are drawn" },
+    { "corvi.ductus", CONSTITUTIO_FRACTUS,
+      offsetof(AmbulatorCorviMores, ductus),
+      "0", "700", "20",
+      "Within this distance of an entrance crows come and lead the way" },
+    { "corvi.ductus_mora", CONSTITUTIO_FRACTUS,
+      offsetof(AmbulatorCorviMores, ductus_mora),
+      "2", "300", "5",
+      "Seconds between two visits of the leading crows" }
 };
 
 AmbulatorCorviMores
@@ -72,6 +87,8 @@ ambulator_corvi_mores_ordinarii (vacuum)
     m.grex          = corvi_mores_ordinarii();
     m.conspectus    = 700.0f;
     m.amplificatio  = 5.0f;
+    m.ductus        = 420.0f;
+    m.ductus_mora   = 28.0f;
     redde m;
 }
 
@@ -93,7 +110,10 @@ ambulator_corvi_incipere (
                i64  semen)
 {
     memset(a, ZEPHYRUM, magnitudo(*a));
-    a->semen = semen;
+    a->semen       = semen;
+    a->ducum_mora  = DUCUM_PRIMI;
+    a->vocis_mora  = 4.0f;
+    sors_seminare(&a->sors, semen, 0xCA3A);
     a->valet = corvi_picturam_struere(&a->pictura, piscina);
     redde a->valet;
 }
@@ -334,6 +354,115 @@ _greges_curare (
     }
 }
 
+/* os proximum cuius grex vivit, aut NIHIL */
+interior constans CorviSedes*
+_proxima (
+    constans AmbulatorCorvi* a,
+                        f32  x,
+                        f32  z,
+                        f32* distantia)
+{
+    constans CorviSedes* optima = NIHIL;
+                    i32  k;
+
+    per (k = ZEPHYRUM; k < AMBULATOR_CORVI_GREGES; k++)
+    {
+        constans CorviSedes* s = &a->greges[k].corvi.sedes;
+                        f32  d;
+
+        si (   !a->greges[k].vivit
+            || a->greges[k].corvi.numerus == ZEPHYRUM)
+        {
+            perge;
+        }
+        d = _distantia(s->medium.x - x, s->medium.z - z);
+        si (!optima || d < *distantia)
+        {
+            optima      = s;
+            *distantia  = d;
+        }
+    }
+    redde optima;
+}
+
+/* duces evocare et movere; vocem gregis longinqui parare */
+interior vacuum
+_duces_curare (
+                  AmbulatorCorvi* a,
+    constans AmbulatorCorviMores* mores,
+                             f32  x,
+                             f32  z,
+                             b32  nox,
+                             f32  secundae)
+{
+                    f32  distantia  = 0.0f;
+    constans CorviSedes* s          = _proxima(a, x, z, &distantia);
+                    f32  solum      = terrenum_altitudo(a->regio, x, z);
+                    f32  sola[CORVI_DUCES];
+                    i32  k;
+
+    a->vocis_mora -= secundae;
+    si (s && a->vocis_mora <= 0.0f)
+    {
+        a->vocis_mora = 7.0f + 11.0f * sors_f32(&a->sors);
+        si (   !nox && distantia > VOCIS_LONGE
+            && distantia < mores->ductus)
+        {
+            a->vox         = VERUM;
+            a->vox_loci.x  = x + (s->medium.x - x) / distantia
+                * VOCIS_LOCUS;
+            a->vox_loci.z  = z + (s->medium.z - z) / distantia
+                * VOCIS_LOCUS;
+        }
+    }
+    si (a->duces.numerus == ZEPHYRUM)
+    {
+        si (   nox || !s || distantia < DUCTUS_MINIMUS
+            || distantia > mores->ductus)
+        {
+            redde;
+        }
+        a->ducum_mora -= secundae;
+        si (a->ducum_mora > 0.0f)
+        {
+            redde;
+        }
+        a->ducum_mora = mores->ductus_mora;
+        a->ducum_ordo++;
+        corvi_duces_evocare(&a->duces, a->semen + a->ducum_ordo, x, z,
+            solum, &s->medium);
+    }
+    per (k = ZEPHYRUM; k < CORVI_DUCES; k++)
+    {
+        constans Corvus* c    = &a->duces.aves[k];
+                    f32  l    = _distantia(c->vx, c->vz) + 0.01f;
+                    f32  hic  = terrenum_altitudo(a->regio, c->x, c->z);
+                    f32  ibi = terrenum_altitudo(a->regio,
+                        c->x + c->vx / l * DUCUM_ANTE,
+                        c->z + c->vz / l * DUCUM_ANTE);
+
+        sola[k] = ibi > hic ? ibi : hic;
+    }
+    (vacuum)corvi_duces_gradi(&a->duces, &mores->grex, secundae, sola,
+        x, solum, z);
+    si (   a->duces.praeterierunt && a->duces.numerus > ZEPHYRUM
+        && a->duces.aetas > 0.0f)
+    {
+        /* transeuntes semel clamant */
+        si (!a->ducum_clamor)
+        {
+            a->vox         = VERUM;
+            a->vox_loci.x  = a->duces.aves[ZEPHYRUM].x;
+            a->vox_loci.z  = a->duces.aves[ZEPHYRUM].z;
+        }
+        a->ducum_clamor = VERUM;
+    }
+    alioquin
+    {
+        a->ducum_clamor = FALSUM;
+    }
+}
+
 b32
 ambulator_corvi_gradui (
                   AmbulatorCorvi* a,
@@ -361,6 +490,7 @@ ambulator_corvi_gradui (
         }
     }
     _greges_curare(a, mores, x, z, nox);
+    _duces_curare(a, mores, x, z, nox, secundae);
     per (k = ZEPHYRUM; k < AMBULATOR_CORVI_GREGES; k++)
     {
         si (a->greges[k].vivit && a->greges[k].corvi.numerus > ZEPHYRUM)
@@ -402,6 +532,20 @@ ambulator_corvi_locare (
             corvi_picturam_locare(&a->pictura, c, scala, index);
         }
     }
+    per (j = ZEPHYRUM; a->valet && j < a->duces.numerus; j++)
+    {
+        constans Corvus* c = &a->duces.aves[j];
+                    f32  scala = corvi_scala(stereometria_longitudo(
+                        stereometria_subtrahere(stereometria_vector(
+                            c->x, c->y, c->z), oculus)),
+                        DUCUM_CRESCENDI, mores->amplificatio);
+
+        si (a->duces.aetas < DUCUM_APPARITIO)
+        {
+            scala *= a->duces.aetas / DUCUM_APPARITIO + 0.02f;
+        }
+        corvi_picturam_locare(&a->pictura, c, scala, index);
+    }
 }
 
 b32
@@ -412,6 +556,13 @@ ambulator_corvi_vocem_haurire (
 {
     i32 k;
 
+    si (a->vox)
+    {
+        a->vox  = FALSUM;
+        *x      = a->vox_loci.x;
+        *z      = a->vox_loci.z;
+        redde VERUM;
+    }
     per (k = ZEPHYRUM; k < AMBULATOR_CORVI_GREGES; k++)
     {
         si (   a->greges[k].vivit
