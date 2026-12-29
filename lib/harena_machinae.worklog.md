@@ -22,3 +22,7 @@
   (dungeon seed 7, 720 steps: same signature ba357c9a).
 - Closed doors and still lanterns are put exactly on their place and then
   left alone, so the world can sleep.
+- compile_tests_fontes_generare.sh on Windows cannot work out the macOS
+  list, so a new library lands in the Linux and Windows parts instead of
+  the common one, and macOS would not link it. Run it on the Mac, or move
+  the line to the common list by hand.
