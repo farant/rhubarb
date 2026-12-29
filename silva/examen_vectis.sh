@@ -1,3 +1,7 @@
+# examen ipsum quoque: infra binarium directe vocatur. Sine hoc in
+# clone novo binarium deerat (transitus primus ruber), alibi binarium
+# VETUS iudicabatur - examen.sh demum post corpora vocabatur
+"$SILVA_DIR/examen.sh" -struere || exit 1
 #!/bin/bash
 
 # silva/examen_vectis.sh - VECTIS DIFFERENTIALIS M4a (chunk D)
