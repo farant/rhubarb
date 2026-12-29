@@ -7,7 +7,10 @@
  * ut portae antrorum); quae moventur quoque quadro in indicem scaenae
  * veniunt.
  *
- * Nihil adhuc venit nec emitur: mercator salutat solum.
+ * TABERNA (mercatura.h) castrorum PROXIMORUM patet: tres merces in
+ * mensis, ex semine castrorum. Quod venditum est venditum manet dum
+ * ludus currit (AMBULATOR_CASTRA_TABERNAE castra ultima). Eaedem res et
+ * pretia ac in hypogeo; peculium vocantis est.
  *
  * USUS:
  *   ambulator_castra_incipere(&a, piscina, semen, statua_mercatoris);
@@ -15,7 +18,8 @@
  *   quoque quadro:
  *       si (ambulator_castra_curare(&a, &regio, x, z)) opera denuo
  *           danda;
- *       agitur = ambulator_castra_gradui(&a, x, z, secundae);
+ *       agitur = ambulator_castra_gradui(&a, &peculium, &mores, x, z,
+ *           secundae);
  *       ambulator_castra_locare(&a, index);
  */
 #ifndef AMBULATOR_CASTRA_H
@@ -27,7 +31,11 @@
 #include "castra.h"
 #include "constitutio.h"
 #include "forma_locanda.h"
+#include "mandatum.h"
+#include "mercatura.h"
+#include "merces_pictura.h"
 #include "mercator_pictura.h"
+#include "peculium.h"
 #include "piscina.h"
 #include "statua.h"
 #include "statua_locatae.h"
@@ -36,6 +44,8 @@
 
 /* tentoria diversa: struuntur cum primum opus est, deinde manent */
 #define AMBULATOR_CASTRA_TENTORIA  XX
+/* tabernae quarum venditiones memoria tenentur */
+#define AMBULATOR_CASTRA_TABERNAE  XVI
 
 nomen structura {
               b32  structum;
@@ -45,11 +55,25 @@ nomen structura {
 } AmbulatorTentorium;
 
 nomen structura {
+         i64 semen;       /* castrorum; 0: locus vacuus */
+     Taberna taberna;
+} AmbulatorTaberna;
+
+nomen structura {
                     b32  valet;
                 Piscina* piscina;
             CastraIndex  index;
      AmbulatorTentorium  tentoria[AMBULATOR_CASTRA_TENTORIA];
         MercatorPictura  mercator;
+          MercesPictura  merces;
+  /* simulacra bestiolarum venalium, ASSECLAE_FORMAE; NIHIL: non
+   * pinguntur. @vivunt: stant, non pendent */
+  constans FormaLocanda* bestiae;
+           constans b32* vivunt;
+              Mercatura  mercatura;      /* castrorum proximorum */
+                    f32  loca[PECULIUM_MERCES][II];
+       AmbulatorTaberna  tabernae[AMBULATOR_CASTRA_TABERNAE];
+                    i32  tabernarum;     /* omnium umquam apertarum */
     /* castra quae nunc prope sunt */
            StatuaLocata  picturae[CASTRA_VICINA];
         constans Statua* gressus[CASTRA_VICINA];
@@ -100,12 +124,40 @@ ambulator_castra_curare (
  * quod movetur (quadrum pingendum) */
 b32
 ambulator_castra_gradui (
-    AmbulatorCastra* a,
-                f32  x,
-                f32  z,
-                f32  secundae);
+           AmbulatorCastra* a,
+         constans Peculium* peculium,
+    constans PeculiumMores* mores,
+                       f32  x,
+                       f32  z,
+                       f32  secundae);
 
-/* mercatores, foci, cistae in conspectu */
+/* bulla ictus nova. Redde: bulla consumpta (apud mercem stat: vocans
+ * non feriat). @emptum: res empta, peculium servandum. @vita: ut in
+ * mercatura_emere */
+b32
+ambulator_castra_emere (
+           AmbulatorCastra* a,
+                  Peculium* peculium,
+    constans PeculiumMores* mores,
+                       s32* vita,
+                       s32  plena,
+                       b32* emptum);
+
+/* prope castra: nummi, merx apud quam stat, nuntius. @bulla: qua
+ * emitur */
+vacuum
+ambulator_castra_pingere (
+    constans AmbulatorCastra* a,
+           constans Peculium* peculium,
+      constans PeculiumMores* mores,
+                     Mandata* md,
+                         s32  x,
+                         s32  y,
+                         s32  latitudo,
+                         s32  altitudo,
+          constans character* bulla);
+
+/* mercatores, foci, cistae, mensae in conspectu */
 vacuum
 ambulator_castra_locare (
     constans AmbulatorCastra* a,
