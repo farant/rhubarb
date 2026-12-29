@@ -92,3 +92,18 @@ Fran found jump height and run speed fun but too strong. Boots now add
 50% height (was 100%), each pair of shoes 30% speed (was 100%), so
 three pairs give +90%. Dungeon runs by the robot still finish 6 of 6
 with every set of items.
+
+## 2026-12-29: the Hungry hole as an item
+
+- `PECULIUM_FAUCES`: owned for good; `res[PECULIUM_FAUCES]` is how many
+  times per dungeon floor each player may become the hole. The counting of
+  uses belongs to the hole's own module.
+- Not sold and not found while `maxima[PECULIUM_FAUCES]` is 0. The commit
+  that makes the power playable sets it to 2. That also changes which wares
+  a given seed shows, so tests with fixed shops may move then.
+- With 2 allowed and one pet owned it shows up in 207 of 1000 shops (three
+  wares each, weight 1). `merces.pondus.fauces` can only be 0 or more, so
+  rarer means raising the others.
+- A beaten boss leaves one in 10 of 100 cases (`merces.fauces.domini`),
+  chosen by run seed and floor, so a replay finds the same.
+- `peculium_invenire` gives any item for free; chests can use it.
