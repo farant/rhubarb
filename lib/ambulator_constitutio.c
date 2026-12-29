@@ -81,6 +81,7 @@ ambulator_constitutionem_creare (
     a->praeda     = ambulator_praedae_mores_ordinarii();
     a->castra     = castra_mores_ordinarii();
     a->corvi      = ambulator_corvi_mores_ordinarii();
+    a->visor      = ambulator_visor_mores_ordinarii();
     a->acies      = acies_visus_mores_ordinarii();
     a->artes      = artes_mores_ordinarii();
     a->visus        = harena_mores_ordinarii();
@@ -174,6 +175,13 @@ ambulator_constitutionem_creare (
             &causa))
     {
         constitutio_vitium_addere(*vitia, piscina, "corvi",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!ambulator_visor_constitutio_instituere(a->tabula, &a->visor,
+            &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "visor",
             causa.textus);
         redde FALSUM;
     }

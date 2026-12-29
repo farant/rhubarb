@@ -32,6 +32,19 @@
 
 nomen structura AmbulatorPugnaPictura AmbulatorPugnaPictura;
 
+/* formae particularum */
+nomen enumeratio {
+    AMBULATOR_FRUSTUM_LIMACIS = ZEPHYRUM,
+    AMBULATOR_FRUSTUM_SCINTILLAE,
+    AMBULATOR_FRUSTUM_STELLAE,
+    AMBULATOR_FRUSTUM_LAPIDIS,
+    AMBULATOR_FRUSTUM_GLACIEI,
+    AMBULATOR_FRUSTUM_FLAMMAE,         /* ascendunt */
+    AMBULATOR_FRUSTUM_FULGORIS,
+    AMBULATOR_FRUSTUM_FOLII,
+    AMBULATOR_FRUSTUM_PULVERIS         /* vapor, non forma */
+} AmbulatorFrustum;
+
 /* @limax: textus figurae plasticae. NIHIL: memoria aut figura prava */
 AmbulatorPugnaPictura*
 ambulator_pugna_pictura_creare (
@@ -56,6 +69,19 @@ vacuum
 ambulator_pugna_picturam_gradui (
     AmbulatorPugnaPictura* p,
            constans Pugna* pugna);
+
+/* ornatus quem vocans ipse addit */
+vacuum
+ambulator_pugna_picturam_spargere (
+    AmbulatorPugnaPictura* p,
+         AmbulatorFrustum  genus,
+                      f32  x,
+                      f32  y,
+                      f32  z,
+                      i32  numerus,
+                      f32  celeritas,
+                      f32  mensura,
+                      f32  vita);
 
 /* idem pro gigante (corpus eius gigas_pictura.h pingit): pulvis et
  * frusta lapidum ex eventibus */

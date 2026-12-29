@@ -1,0 +1,58 @@
+/* <aedilis corpus="lib/ambulator_visor_pictura.c"/> */
+/* ambulator_visor_pictura.h - TELUM SUB CAELO visum: missilia, turres,
+ * elementa, frusta eorum; signum in medio schirmi et copia sub eo
+ *
+ * Missilia et elementa eadem forma ac in hypogeo pinguntur
+ * (harena_iactus_pictura.h, harena_elementa_pictura.h); frusta autem in
+ * particulas ambulatoris (ambulator_pugna_pictura.h) eunt.
+ *
+ * SIGNUM: album dum solum petitur, rubrum in creatura, fuscum ultra
+ * portatam. Iactu patescit; arcus dum tenditur claudit.
+ */
+
+#ifndef AMBULATOR_VISOR_PICTURA_H
+#define AMBULATOR_VISOR_PICTURA_H
+
+#include "latina.h"
+#include "ambulator_pugna_pictura.h"
+#include "ambulator_visor.h"
+#include "mandatum.h"
+#include "piscina.h"
+#include "pugna.h"
+#include "statua_locatae.h"
+
+nomen structura AmbulatorVisorPictura AmbulatorVisorPictura;
+
+/* NIHIL si memoria deest */
+AmbulatorVisorPictura*
+ambulator_visor_pictura_creare (
+    Piscina* piscina);
+
+/* post gradum quemque: frusta ex eventibus eius */
+vacuum
+ambulator_visor_picturam_gradui (
+    AmbulatorVisorPictura* p,
+    constans AmbulatorVisor* v,
+    AmbulatorPugnaPictura* frusta);
+
+/* omnia in indicem. @pars 0 .. 1 inter gradus */
+vacuum
+ambulator_visor_locare (
+      AmbulatorVisorPictura* p,
+    constans AmbulatorVisor* v,
+             constans Pugna* pugna,
+              StatuaLocatae* index,
+                        f32  pars);
+
+/* signum circa medium areae (x, y, latitudo, altitudo), copia sub eo,
+ * telum in angulo dextro imo */
+vacuum
+ambulator_visor_signum_pingere (
+    constans AmbulatorVisor* v,
+                    Mandata* md,
+                        s32  x,
+                        s32  y,
+                        s32  latitudo,
+                        s32  altitudo);
+
+#endif /* AMBULATOR_VISOR_PICTURA_H */

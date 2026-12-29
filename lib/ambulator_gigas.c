@@ -173,12 +173,18 @@ ambulator_gigantis_spatium (
 
 interior vacuum
 _visum_ponere (
-    AmbulatorGigas* g)
+    AmbulatorGigas* g,
+               b32  ictus)
 {
     f32 finis = ambulator_gigantis_spatium(g, AMBULATOR_GIGANTIS_FINIS);
 
     g->gigas.visus = ambulator_gigantis_spatium(g,
         AMBULATOR_GIGANTIS_VISUS);
+    /* procul ictus excitatur, nec impune dormit */
+    si (ictus)
+    {
+        g->gigas.visus = FINIS_ULTIMUS;
+    }
     /* ante desistit quam tollitur */
     g->gigas.visus_finis = finis < FINIS_ULTIMUS ? finis
         : FINIS_ULTIMUS;
@@ -284,7 +290,7 @@ _ponere (
         {
             redde FALSUM;
         }
-        _visum_ponere(g);
+        _visum_ponere(g, FALSUM);
         g->cella_x  = nidus->cella_x;
         g->cella_z  = nidus->cella_z;
         g->victus   = FALSUM;
@@ -387,7 +393,8 @@ ambulator_gigas_gradui (
         memset(i->saxa, ZEPHYRUM, magnitudo(i->saxa));
         memset(i->undae, ZEPHYRUM, magnitudo(i->undae));
     }
-    _visum_ponere(g);
+    _visum_ponere(g, i->actus == GIGAS_DORMIT
+        && pugna->creaturae[i->index].accepti > ZEPHYRUM);
     si (pugna->pax > 0.0f)
     {
         i->visus = VISUS_NULLUS;
