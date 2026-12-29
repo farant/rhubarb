@@ -54,6 +54,14 @@ harena_pictura_creare (
            constans chorda* bestiae,
     constans StatuaFructus* spora);
 
+/* creaturas, cum omnibus tincturis suis, statim in machinam fert: aliter
+ * quaeque in quadro quo primum videtur feretur, quod tum haeret.
+ * FALSUM: tabulae plenae (pictura tamen iterum conabitur) */
+b32
+harena_picturam_praeparare (
+    constans HarenaPictura* pictura,
+             StatuaPictrix* sp);
+
 /* locus alius pro conclavi: res eius quoque quadro in indicem
  * addit. @mundi: secundae */
 nomen vacuum (*HarenaLocator) (

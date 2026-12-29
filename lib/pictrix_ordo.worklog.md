@@ -91,3 +91,12 @@ channels), and linear light 0.003 shown through the screen
 conversion must come out 10 (the straight part below 0.0031308;
 10.0 for 12.92 gives 8). Both shown red by re-applying the
 breakages.
+
+## 2026-12-29 — passes that say they are empty
+
+A pass may give `vacat(contextus)`. When it answers true the pass does
+not run at all: no target is bound, loaded or stored. Before, an empty
+pass still cost a full-screen load and store, which a tile GPU (the Mac
+mini) feels. A target that only skipped passes would have written is not
+cleared for its reader; the reader gets texture handle 0, as for a pass
+that never existed. A target that another pass did write is read as usual.

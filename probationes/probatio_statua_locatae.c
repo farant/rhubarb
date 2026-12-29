@@ -269,6 +269,39 @@ _sectio_pictura (
     }
     CREDO_VERUM(mutata > C);
 
+    CREDO_GRADUS("sphaerae suppletae: extra visum omittitur, data"
+        " manet");
+    {
+        StatuaSphaera sua[I];
+        StatuaPictrixNumeri n;
+
+        sua[ZEPHYRUM].x       = 0.0f;
+        sua[ZEPHYRUM].y       = 0.0f;
+        sua[ZEPHYRUM].z       = 0.0f;
+        sua[ZEPHYRUM].radius  = 1000.0f;
+        locata.locatio = stereometria_translatio(
+            stereometria_vector(500.0f, 0.0f, 0.0f));
+        CREDO_VERUM(statua_locatae_addere(l, &locata));
+        CREDO_VERUM(_quadrum(pictrix, sp, l, &n, prius));
+        CREDO_VERUM(n.pictiones > ambae.pictiones);
+        statua_locatae_sphaeras_supplere(l, sp);
+        CREDO_VERUM(_quadrum(pictrix, sp, l, &n, prius));
+        CREDO_AEQUALIS_I32(n.pictiones, ambae.pictiones);
+        CREDO_VERUM(n.praeteritae > ZEPHYRUM);
+        mutata = ZEPHYRUM;
+        per (k = ZEPHYRUM; k < LATA * ALTA; k++)
+        {
+            mutata += prius[k] != postea[k] ? I : ZEPHYRUM;
+        }
+        CREDO_AEQUALIS_I32(mutata, ZEPHYRUM);
+        statua_locatae_vacare(l);
+        locata.sphaerae = sua;
+        CREDO_VERUM(statua_locatae_addere(l, &locata));
+        statua_locatae_sphaeras_supplere(l, sp);
+        CREDO_VERUM(statua_locatae_omnes(l, NIHIL)->sphaerae == sua);
+        statua_locatae_sphaeras_supplere(NIHIL, sp);
+    }
+
     CREDO_GRADUS("index vacuus: caelum solum, sine errore");
     statua_locatae_vacare(l);
     CREDO_VERUM(_quadrum(pictrix, sp, l, &sola, postea));

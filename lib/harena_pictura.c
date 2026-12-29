@@ -879,6 +879,29 @@ harena_pictura_creare (
     redde p;
 }
 
+b32
+harena_picturam_praeparare (
+    constans HarenaPictura* p,
+             StatuaPictrix* sp)
+{
+    b32 paratae = VERUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_GENERA; k++)
+    {
+        constans Bestia* b = &p->bestiae[k];
+
+        paratae = statua_pictrix_parare(sp, b->statua) && paratae;
+        paratae = statua_pictrix_parare(sp, b->alba) && paratae;
+        paratae = statua_pictrix_parare(sp, b->rubra) && paratae;
+        paratae = statua_pictrix_parare(sp, b->frigida) && paratae;
+        paratae = statua_pictrix_parare(sp, b->rigida) && paratae;
+        paratae = statua_pictrix_parare(sp, b->ardens) && paratae;
+        paratae = statua_pictrix_parare(sp, b->stupens) && paratae;
+    }
+    redde paratae;
+}
+
 
 /* ==================================================
  * Ornatus per gradus
@@ -2110,7 +2133,11 @@ harena_pictura_pingere (
     }
     fauces_lucem_ponere(&lux, p->fauces[ZEPHYRUM], p->fauces[I],
         p->fauces[II]);
-    redde statua_locatae_parare(index, sp) == ZEPHYRUM
-        && statua_locatae_scaenam_pingere(index, sp, &oculus, ZEPHYRUM,
-            ZEPHYRUM, latitudo, altitudo, &lux, NIHIL);
+    si (statua_locatae_parare(index, sp) != ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    statua_locatae_sphaeras_supplere(index, sp);
+    redde statua_locatae_scaenam_pingere(index, sp, &oculus, ZEPHYRUM,
+        ZEPHYRUM, latitudo, altitudo, &lux, NIHIL);
 }
