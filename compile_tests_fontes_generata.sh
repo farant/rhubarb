@@ -697,6 +697,7 @@ declare -a SOURCE_FILES=(
     "lib/unda_lusor.c"
     "lib/unda_lusor_constitutio.c"
     "lib/unda_pictura.c"
+    "lib/unda_positura.c"
     "lib/unitates.c"
     "lib/uri.c"
     "lib/url.c"

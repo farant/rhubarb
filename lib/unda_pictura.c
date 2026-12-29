@@ -15,11 +15,13 @@
 #define MANENDI_TEMPUS    0.09f
 #define CADENDI_TEMPUS    0.34f
 #define PROFUNDUM         1.5f      /* unde surgunt, quo recidunt */
-#define CORPORIS_CLIVUS   0.4f      /* persona minus quam terra
-                                     * inclinatur */
-#define CORPORIS_VERSIO   58.0f     /* gradus: in latus versa stat, ut
-                                     * qui tabula undas secat */
-#define CORPORIS_PRONUM   -9.0f     /* paulum in viam nutat */
+/* saxum longum quo persona stat */
+#define SAXI_ANULI        VII
+#define SAXI_LATERA       VIII
+#define SAXI_ORTUS        9.0f      /* pars per s: surgit, mergitur */
+#define SAXI_OCCASUS      3.5f
+#define SAXI_PROFUNDUM    3.2f
+#define GLEBAE_ELATIO     0.45f     /* pars altitudinis pedum */
 /* crista ubi unda finitur */
 #define CRISTAE_GLEBAE    VII
 #define CRISTAE_TEMPUS    7.0f
@@ -56,6 +58,13 @@ nomen structura {
 structura UndaPictura {
        constans Statua* statuae[UNDA_SOLUM_GENERA][FORMAE];
     StereometriaMatrix* matrices[UNDA_SOLUM_GENERA][FORMAE];
+       constans Statua* saxa[UNDA_SOLUM_GENERA];
+    StereometriaMatrix* saxorum_matrices[UNDA_SOLUM_GENERA];
+             UndaSolum  saxi_genus;
+                   f32  saxi_eminet;    /* 0 sub terra .. 1 */
+    StereometriaVector  saxi_locus;     /* summum sub pedibus */
+                   f32  saxi_facies;
+                   f32  saxi_inclinatio;
                  Gleba  glebae[UNDA_GLEBAE_MAXIMAE];
                    i32  proxima;
                    f32  via;            /* ubi gleba ultima surrexit */
@@ -174,6 +183,112 @@ _glebam_struere (
     redde statua_structor_finire(s);
 }
 
+/* saxum longum, semisepultum: summum planum in y 0 sub pedibus, rostrum
+ * ante eminet et paulum surgit, alvus alte sub terram it */
+interior constans Statua*
+_saxum_struere (
+      Piscina* piscina,
+    UndaSolum  genus)
+{
+    /* z, semilatitudo, summum, imum */
+    hic_manens constans f32 ANULI[SAXI_ANULI][IV] = {
+        { -1.9f, 0.18f, -0.75f, -1.3f }, { -1.35f, 0.62f, -0.22f,
+            -2.6f },
+        { -0.5f, 0.86f, 0.0f, -3.0f }, { 0.55f, 0.84f, 0.0f, -3.0f },
+        { 1.5f, 0.66f, 0.1f, -2.3f }, { 2.35f, 0.42f, 0.24f, -1.2f },
+        { 2.95f, 0.1f, 0.3f, -0.15f }
+    };
+    /* circuitus: x pars semilatitudinis, y pars inter imum et summum */
+    hic_manens constans f32 CIRCUITUS[SAXI_LATERA][II] = {
+        { -0.62f, 1.0f }, { 0.62f, 1.0f }, { 1.0f, 0.8f }, { 0.95f,
+            0.45f },
+        { 0.4f, 0.0f }, { -0.4f, 0.0f }, { -0.95f, 0.45f }, { -1.0f,
+            0.8f }
+    };
+    StereometriaVector  v[SAXI_ANULI][SAXI_LATERA];
+    StereometriaVector  intus  = stereometria_vector(0.0f, -0.6f, 0.4f);
+        StatuaStructor* s      = statua_structor_creare(piscina);
+                  Sors  sors;
+                   s32  corpus;
+                   s32  summum;
+                   i32  a;
+                   i32  k;
+
+    si (!s)
+    {
+        redde NIHIL;
+    }
+    sors_seminare(&sors, CCXI, ZEPHYRUM);
+    corpus = statua_structor_materia(s, COLORES[genus][ZEPHYRUM][
+        ZEPHYRUM], COLORES[genus][ZEPHYRUM][I],
+        COLORES[genus][ZEPHYRUM][II], FALSUM);
+    summum = statua_structor_materia(s, COLORES[genus][I][ZEPHYRUM],
+        COLORES[genus][I][I], COLORES[genus][I][II], FALSUM);
+    (vacuum)statua_structor_materia_nivalis(s, corpus, FALSUM);
+    (vacuum)statua_structor_materia_nivalis(s, summum, FALSUM);
+    si (genus == UNDA_SOLUM_AQUA)
+    {
+        (vacuum)statua_structor_materiam_polire(s, corpus, 0.8f, 0.0f);
+    }
+    per (a = ZEPHYRUM; a < SAXI_ANULI; a++)
+    {
+        per (k = ZEPHYRUM; k < SAXI_LATERA; k++)
+        {
+            constans f32* q      = ANULI[a];
+                     f32  t      = CIRCUITUS[k][I];
+                     f32  asper  = k < II ? 0.05f : 0.22f;
+
+            v[a][k] = stereometria_vector(
+                CIRCUITUS[k][ZEPHYRUM] * q[I]
+                    * (0.92f + 0.2f * sors_f32(&sors)),
+                q[III] + (q[II] - q[III]) * t
+                    + asper * (sors_f32(&sors) - 0.5f),
+                q[ZEPHYRUM] + asper * (sors_f32(&sors) - 0.5f));
+        }
+    }
+    per (a = ZEPHYRUM; a + I < SAXI_ANULI; a++)
+    {
+        per (k = ZEPHYRUM; k < SAXI_LATERA; k++)
+        {
+            i32 q        = (k + I) % SAXI_LATERA;
+            s32 materia  = k == ZEPHYRUM || k == I
+                || k == SAXI_LATERA - I ? summum : corpus;
+
+            statua_structor_triangulum(s, materia, v[a][k], v[a][q],
+                v[a + I][q], intus, NIHIL);
+            statua_structor_triangulum(s, materia, v[a][k],
+                v[a + I][q], v[a + I][k], intus, NIHIL);
+        }
+    }
+    per (k = I; k + I < SAXI_LATERA; k++)
+    {
+        statua_structor_triangulum(s, corpus, v[ZEPHYRUM][ZEPHYRUM],
+            v[ZEPHYRUM][k], v[ZEPHYRUM][k + I], intus, NIHIL);
+        statua_structor_triangulum(s, corpus,
+            v[SAXI_ANULI - I][ZEPHYRUM], v[SAXI_ANULI - I][k],
+            v[SAXI_ANULI - I][k + I], intus, NIHIL);
+    }
+    redde statua_structor_finire(s);
+}
+
+/* matrices quietis statuae; NIHIL si memoria deficit */
+interior StereometriaMatrix*
+_matrices_quietis (
+            Piscina* piscina,
+    constans Statua* s)
+{
+    StereometriaMatrix* m = s ? (StereometriaMatrix*)
+        piscina_conari_allocare(piscina, ((memoriae_index)s->nodorum
+            + I)
+            * magnitudo(StereometriaMatrix)) : NIHIL;
+
+    si (m)
+    {
+        statua_positura(s, -I, 0.0f, m);
+    }
+    redde m;
+}
+
 UndaPictura*
 unda_pictura_creare (
     Piscina* piscina)
@@ -196,20 +311,19 @@ unda_pictura_creare (
             constans Statua* s = _glebam_struere(piscina, (UndaSolum)g,
                 f);
 
-            si (!s)
-            {
-                redde NIHIL;
-            }
-            p->matrices[g][f] = (StereometriaMatrix*)
-                piscina_conari_allocare(piscina,
-                    ((memoriae_index)s->nodorum + I)
-                        * magnitudo(StereometriaMatrix));
+            p->matrices[g][f]  = _matrices_quietis(piscina, s);
+            p->statuae[g][f]   = s;
             si (!p->matrices[g][f])
             {
                 redde NIHIL;
             }
-            statua_positura(s, -I, 0.0f, p->matrices[g][f]);
-            p->statuae[g][f] = s;
+        }
+        p->saxa[g] = _saxum_struere(piscina, (UndaSolum)g);
+        p->saxorum_matrices[g] = _matrices_quietis(piscina,
+            p->saxa[g]);
+        si (!p->saxorum_matrices[g])
+        {
+            redde NIHIL;
         }
     }
     redde p;
@@ -235,12 +349,14 @@ _glebam_addere (
       f32  s_x  = (f32)sin(r);
       f32  s_z  = (f32)cos(r);
 
-    p->proxima     = (p->proxima + I) % UNDA_GLEBAE_MAXIMAE;
-    g->vivit       = VERUM;
-    g->genus       = genus;
-    g->forma       = sors_intra(&p->sors, FORMAE);
-    g->x           = u->x + s_x * ante * (f32)cos(c) + s_z * dextrorsum;
-    g->y           = u->y + ante * (f32)sin(c);
+    p->proxima  = (p->proxima + I) % UNDA_GLEBAE_MAXIMAE;
+    g->vivit    = VERUM;
+    g->genus    = genus;
+    g->forma    = sors_intra(&p->sors, FORMAE);
+    g->x        = u->x + s_x * ante * (f32)cos(c) + s_z * dextrorsum;
+    /* cum pedibus: glebae altius surgunt ubi unda altius fert */
+    g->y           = u->libra + ante * (f32)sin(c)
+        + GLEBAE_ELATIO * u->mores.altitudo * (f32)cos(c);
     g->z           = u->z + s_z * ante * (f32)cos(c) - s_x * dextrorsum;
     g->facies      = u->facies + 24.0f * (sors_f32(&p->sors) - 0.5f);
     g->inclinatio  = u->inclinatio;
@@ -276,6 +392,39 @@ _cristam_addere (
             : u->desiluit ? CRISTAE_SALTUS : CRISTAE_TEMPUS;
         g->cadit   = CRISTAE_CADENDI;
     }
+}
+
+/* saxum sub pedibus: dum unda terram tangit cum ea it; proiecta aut
+ * finita ubi est manet et mergitur. Redde: videtur */
+interior b32
+_saxum_curare (
+           UndaPictura* p,
+    constans UndaLusor* u,
+             UndaSolum  genus,
+                   f32  dt)
+{
+    b32 fert   = u->vehitur && !u->volat;
+    f64 r      = (f64)(u->facies * STEREOMETRIA_PI / 180.0f);
+    f64 c      = (f64)(u->inclinatio * STEREOMETRIA_PI / 180.0f);
+    f32 retro  = -(f32)sin(c) * u->mores.altitudo;
+
+    si (fert)
+    {
+        p->saxi_genus  = genus;
+        p->saxi_locus  = stereometria_vector(
+            u->x + (f32)sin(r) * retro,
+            u->libra + (f32)cos(c) * u->mores.altitudo,
+            u->z + (f32)cos(r) * retro);
+        p->saxi_facies      = u->facies;
+        p->saxi_inclinatio  = unda_lusor_clivus_standi(u->inclinatio);
+        p->saxi_eminet      += SAXI_ORTUS * dt;
+        p->saxi_eminet      = p->saxi_eminet > 1.0f ? 1.0f
+            : p->saxi_eminet;
+        redde VERUM;
+    }
+    p->saxi_eminet -= SAXI_OCCASUS * dt;
+    p->saxi_eminet = p->saxi_eminet < 0.0f ? 0.0f : p->saxi_eminet;
+    redde p->saxi_eminet > 0.0f;
 }
 
 b32
@@ -333,7 +482,7 @@ unda_picturam_gradui (
         _cristam_addere(p, u, genus);
         vivunt = VERUM;
     }
-    redde vivunt;
+    redde _saxum_curare(p, u, genus, secundae) || vivunt;
 }
 
 
@@ -411,31 +560,23 @@ unda_picturam_locare (
                     g->inclinatio), scala));
         n += statua_locatae_seriem_addere(index, &l, I);
     }
-    redde n;
-}
-
-vacuum
-unda_picturam_corpori (
-    constans UndaLusor* u,
-          StatuaLocata* locata)
-{
-    StereometriaVector pes;
-    StereometriaMatrix m;
-
-    si (!u->vehitur)
+    si (p->saxi_eminet > 0.0f)
     {
-        redde;
+        StatuaLocata l;
+                 f32 e = 1.0f - p->saxi_eminet;
+
+        l.statua    = p->saxa[p->saxi_genus];
+        l.matrices  = p->saxorum_matrices[p->saxi_genus];
+        l.sphaerae  = NIHIL;
+        l.locatio   = stereometria_multiplicare(
+            stereometria_translatio(p->saxi_locus),
+            stereometria_multiplicare(_clivus(p->saxi_facies,
+                p->saxi_inclinatio), stereometria_translatio(
+                stereometria_vector(0.0f, -e * e * SAXI_PROFUNDUM,
+                    0.0f))));
+        n += statua_locatae_seriem_addere(index, &l, I);
     }
-    /* circa pedes: columna translationis locationis */
-    pes = stereometria_vector(locata->locatio.e[XII],
-        locata->locatio.e[XIII], locata->locatio.e[XIV]);
-    m = stereometria_multiplicare(_clivus(u->facies, u->inclinatio
-        * CORPORIS_CLIVUS + CORPORIS_PRONUM), stereometria_rotatio_y(
-        (CORPORIS_VERSIO - u->facies) * STEREOMETRIA_PI / 180.0f));
-    m = stereometria_multiplicare(stereometria_translatio(pes),
-        stereometria_multiplicare(m, stereometria_translatio(
-            stereometria_vector(-pes.x, -pes.y, -pes.z))));
-    locata->locatio = stereometria_multiplicare(m, locata->locatio);
+    redde n;
 }
 
 vacuum
@@ -443,4 +584,5 @@ unda_picturam_purgare (
     UndaPictura* p)
 {
     memset(p->glebae, ZEPHYRUM, magnitudo(p->glebae));
+    p->saxi_eminet = 0.0f;
 }
