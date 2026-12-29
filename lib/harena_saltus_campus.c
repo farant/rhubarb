@@ -161,9 +161,9 @@ interior vacuum
 _spinas (
     Genitura* g)
 {
-    i32 n         = II + (g->difficultas > 0.5f ? I : ZEPHYRUM);
-    f32 a         = g->x;
-    f32 longitudo = 1.0f;
+    i32 n          = II + (g->difficultas > 0.5f ? I : ZEPHYRUM);
+    f32 a          = g->x;
+    f32 longitudo  = 1.0f;
     i32 k;
 
     per (k = ZEPHYRUM; k < n; k++)
@@ -229,8 +229,9 @@ interior vacuum
 _vectorem (
     Genitura* g)
 {
-            f32  lata     = _inter(g, 8.5f, 10.5f) + g->difficultas * 2.0f;
-            f32  tabulae  = 3.0f - g->difficultas * 0.8f;
+            f32 lata = _inter(g, 8.5f, 10.5f)
+                + g->difficultas * 2.0f;
+            f32  tabulae = 3.0f - g->difficultas * 0.8f;
     SaltatorRes* res;
 
     res = _rem_addere(g, SALTATOR_SOLIDUM, SALTATOR_LIGNUM,
@@ -382,15 +383,15 @@ _gradus_viae (
 b32
 harena_saltus_campum_probare (
     constans SaltatorCampus* campus,
+     constans SaltatorMores* corporis,
                     Piscina* piscina,
             HarenaSaltusVia* via)
 {
-       SaltatorMores mores = harena_saltus_mores_corporis();
     SaltatorVoluntas v;
             ActaLudi acta;
 
     si (   !saltator_acta_creare(&acta, piscina)
-        || !saltator_via_quaerere(campus, &mores, piscina, &acta,
+        || !saltator_via_quaerere(campus, corporis, piscina, &acta,
             NIHIL))
     {
         redde FALSUM;

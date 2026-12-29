@@ -94,24 +94,28 @@ _sectio_hypogeum (
 
     (vacuum)c;
     _incipere(&l, _piscina);
-    harena_scriptura_hypogeum(&l.s, &l.h, &l.p, &l.gigantis);
+    harena_scriptura_hypogeum(&l.s, &l.h, &l.p, &l.gigantis,
+        NIHIL, NIHIL);
     parva = _tincta(&l, 140u, HARENA_SCRIPTURAE_ALTITUDO);
     CREDO_MAIOR_I32(_tincta(&l, ZEPHYRUM, XX), ZEPHYRUM);
     CREDO_MAIOR_I32(parva, ZEPHYRUM);
     /* cubiculum visum chartam auget */
     memset(l.h.visa, VERUM, magnitudo(l.h.visa));
     tabula_pixelorum_vacare(l.s.tabula, ZEPHYRUM);
-    harena_scriptura_hypogeum(&l.s, &l.h, &l.p, &l.gigantis);
+    harena_scriptura_hypogeum(&l.s, &l.h, &l.p, &l.gigantis,
+        NIHIL, NIHIL);
     CREDO_MAIOR_I32(_tincta(&l, 140u, HARENA_SCRIPTURAE_ALTITUDO),
         parva);
     /* monitum; sub tabella nec monitum nec charta */
     l.h.obstat = VERUM;
     tabula_pixelorum_vacare(l.s.tabula, ZEPHYRUM);
-    harena_scriptura_hypogeum(&l.s, &l.h, &l.p, &l.gigantis);
+    harena_scriptura_hypogeum(&l.s, &l.h, &l.p, &l.gigantis,
+        NIHIL, NIHIL);
     CREDO_MAIOR_I32(_tincta(&l, L, LX), ZEPHYRUM);
     l.s.tacet = VERUM;
     tabula_pixelorum_vacare(l.s.tabula, ZEPHYRUM);
-    harena_scriptura_hypogeum(&l.s, &l.h, &l.p, &l.gigantis);
+    harena_scriptura_hypogeum(&l.s, &l.h, &l.p, &l.gigantis,
+        NIHIL, NIHIL);
     CREDO_AEQUALIS_I32(_tincta(&l, L, HARENA_SCRIPTURAE_ALTITUDO),
         ZEPHYRUM);
 }
@@ -126,25 +130,27 @@ _sectio_gigantem (
     (vacuum)c;
     _incipere(&l, _piscina);
     memset(&g, ZEPHYRUM, magnitudo(g));
-    g.adest        = VERUM;
-    g.vita_summa   = C;
-    g.vita         = XL;
-    g.actus        = GIGAS_DORMIT;
-    l.s.vita_visa  = C;
+    g.adest       = VERUM;
+    g.vita_summa  = C;
+    g.vita        = XL;
+    g.actus       = GIGAS_DORMIT;
     harena_scriptura_gigas(&l.s, &g, &l.p, &l.gigantis);
     CREDO_AEQUALIS_I32(_tincta(&l, ZEPHYRUM,
         HARENA_SCRIPTURAE_ALTITUDO), ZEPHYRUM);
-    g.actus     = GIGAS_AMBULAT;
-    l.p.passus  = I;
+    /* cum evigilat, inde sequitur */
+    CREDO_AEQUALIS_S32(l.s.vitae_visae[ZEPHYRUM], (s32)XL);
+    l.s.vitae_visae[ZEPHYRUM]  = C;
+    g.actus        = GIGAS_AMBULAT;
+    l.p.passus     = I;
     harena_scriptura_gigas(&l.s, &g, &l.p, &l.gigantis);
     CREDO_MAIOR_I32(_tincta(&l, CLX, HARENA_SCRIPTURAE_ALTITUDO),
         ZEPHYRUM);
     /* quod amisit lente sequitur, numquam infra veram vitam */
-    CREDO_MINOR_S32(l.s.vita_visa, (s32)C);
-    CREDO_MAIOR_S32(l.s.vita_visa, (s32)XL);
-    l.s.vita_visa = V;
+    CREDO_MINOR_S32(l.s.vitae_visae[ZEPHYRUM], (s32)C);
+    CREDO_MAIOR_S32(l.s.vitae_visae[ZEPHYRUM], (s32)XL);
+    l.s.vitae_visae[ZEPHYRUM] = V;
     harena_scriptura_gigas(&l.s, &g, &l.p, &l.gigantis);
-    CREDO_AEQUALIS_S32(l.s.vita_visa, (s32)XL);
+    CREDO_AEQUALIS_S32(l.s.vitae_visae[ZEPHYRUM], (s32)XL);
 }
 
 interior vacuum

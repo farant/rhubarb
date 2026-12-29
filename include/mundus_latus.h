@@ -217,6 +217,8 @@ nomen structura {
                   chorda  causa_personae;
           StatuaMomentum* momenta_personae;    /* in piscina_personae */
                      i32  momentorum_personae;
+                  chorda* tituli_personae;     /* nomina nodorum, ut
+                                                * StatuaFructus */
     /* mundus_latus_fontem_personae_ponere; NIHIL: volumen solum */
     chorda (*fons_personae)(vacuum*, chorda, Piscina*);
                   vacuum* fontis_personae_ctx;

@@ -60,6 +60,12 @@
  *           <functio> [argumenta...]
  *       ./officina/interpretare.sh [-mora n] [-plagulae a,b,c]
  *           -cursus <via>...
+ *       ./officina/interpretare.sh -sistentia <via>
+ *           (M6 2b.2) programma et clausuram eius DEMITTIT, nihil
+ *           currit: instructiones 'sistere' cuiusque plagulae cum
+ *           causa numerat - quod demissio facere non potuit et ad
+ *           cursum demum sisteret (nomen non declaratum, forma non
+ *           sustenta). Exitus 0 = census factus | 45 = onus recusatum
  * Exitus: 0 = BENE | 1 = halitus/functio absens | 2 = usus/mundus
  *         -cursus: 0 = omnia praeterierunt | 1 = aliter
  */
@@ -99,6 +105,9 @@ hic_manens Piscina* piscina_officinae = NIHIL;
 hic_manens Xar* moduli_mundi = NIHIL;
 hic_manens Xar* lineae_mundi = NIHIL;    /* MedullaLineae*
                                           * parallelae modulis */
+hic_manens Xar* viae_mundi = NIHIL;      /* constans character*
+                                          * parallelae modulis */
+hic_manens b32 sistentia_petita = FALSUM;   /* -sistentia */
 
 hic_manens constans character* plagulae_quaesitae[PLAGULAE_MAXIMAE];
 hic_manens i32 numerus_quaesitarum = ZEPHYRUM;
@@ -415,9 +424,22 @@ _modulum_addere (
     {
         MedullaModulus** locellus    = xar_addere(moduli_mundi);
          MedullaLineae** locellus_l  = xar_addere(lineae_mundi);
+    constans character** locellus_v  = xar_addere(viae_mundi);
 
         *locellus    = modulus;
         *locellus_l  = lineae;
+        si (locellus_v != NIHIL)
+        {
+                 size_t  m = strlen(via) + I;
+              character* exemplar = piscina_allocare(
+                             piscina_officinae, m);
+
+            si (exemplar != NIHIL)
+            {
+                memcpy(exemplar, via, m);
+            }
+            *locellus_v = exemplar;
+        }
     }
 }
 
@@ -541,6 +563,180 @@ _mundum_totum_demittere (
     _vias_demittere(ctx, viae);
     piscina_destruere(temporaria);
     redde VERUM;
+}
+
+/* PROLES sine -plagulae (M6 2b.1): clausura PROGRAMMATIS ipsius -
+ * quae capita domus includit, eorum corpora (varians hospitis) per
+ * bibliothecas derivantur et demittuntur. Programma sine inclusione
+ * citata (libc sola) resolutorem non vocat. Clausura quae derivari
+ * nequit (caput nusquam, fons venditus, .m sola, fons nimius):
+ * FALSUM cum versu 'ONUS RECUSATUM (causa)' - programma non currit.
+ * Via programmatis extra arborem licet (textus eius legitur). */
+hic_manens b32
+_clausuram_programmatis_demittere (
+    constans SilvaContextus* ctx,
+         constans character* via)
+{
+          Piscina* temporaria;
+     Bibliothecae* b;
+           chorda  causa;
+           chorda  textus;
+              Xar* viae;
+             long  mensura = 0L;
+        character* fons;
+
+    temporaria = piscina_generare_dynamicum("interpretare_clausura",
+        1048576);
+    si (temporaria == NIHIL)
+    {
+        redde FALSUM;
+    }
+    fons = _systema_legere(temporaria, via, &mensura);
+    si (fons == NIHIL)
+    {
+        /* plagula illegibilis: demissio eam iam nominavit */
+        piscina_destruere(temporaria);
+        redde VERUM;
+    }
+    fons[mensura] = '\0';
+    si (strstr(fons, "#include \"") == NIHIL)
+    {
+        piscina_destruere(temporaria);
+        redde VERUM;
+    }
+    causa.datum     = NIHIL;
+    causa.mensura   = ZEPHYRUM;
+    textus.datum    = (i8*)fons;
+    textus.mensura  = (i32)mensura;
+    b               = bibliothecae_creare(temporaria, ".", &causa);
+    viae = (b != NIHIL)
+        ? bibliothecae_ex_textu(b, textus, temporaria, &causa)
+        : NIHIL;
+    si (viae == NIHIL)
+    {
+        fprintf(stderr, "%-44s ONUS RECUSATUM (%.*s)\n", via,
+            (int)causa.mensura, (constans character*)causa.datum);
+        piscina_destruere(temporaria);
+        redde FALSUM;
+    }
+    {
+        i32 k;
+
+        per (k = ZEPHYRUM; k < xar_numerus(viae); k++)
+        {
+                        chorda  una   = *(chorda*)xar_obtinere(viae, k);
+                           i32  ante  = xar_numerus(moduli_mundi);
+            constans character* via_k = chorda_ut_cstr(una,
+                                            piscina_officinae);
+
+            _modulum_addere(ctx, via_k);
+            si (xar_numerus(moduli_mundi) == ante)
+            {
+                /* plagula clausurae demitti non potuit (M6 2b.2):
+                 * olim tacite praeterita, vocationes in eam
+                 * decipulae fiebant - nunc programma recusatur */
+                fprintf(stderr, "%-44s ONUS RECUSATUM (bibliotheca"
+                    " demitti nequit: %s)\n", via, via_k);
+                piscina_destruere(temporaria);
+                redde FALSUM;
+            }
+        }
+    }
+    piscina_destruere(temporaria);
+    redde VERUM;
+}
+
+/* -sistentia (M6 2b.2): census instructionum 'sistere' mundi demissi,
+ * per plagulam; quaeque cum functione et causa nominatur (linea
+ * non datur: arbores plagularum post demissionem destructae sunt,
+ * 'origo' instructionis iam legi non potest - in Windows ruebat).
+ * Nihil currit. */
+hic_manens integer
+_sistentia_numerare (
+    constans character* via)
+{
+    long summa = 0L;
+     i32 m;
+
+    per (m = ZEPHYRUM; m < xar_numerus(moduli_mundi); m++)
+    {
+        constans MedullaModulus* modulus =
+            *(MedullaModulus**)xar_obtinere(moduli_mundi, m);
+             constans character* via_m =
+                 *(constans character**)xar_obtinere(viae_mundi, m);
+                           long usus[CXXVIII];
+                            i32 causae = xar_numerus(modulus->causae);
+                            i32 f;
+                            i32 i;
+
+        si (causae > (i32)CXXVIII)
+        {
+            causae = CXXVIII;
+        }
+        per (i = ZEPHYRUM; i < causae; i++)
+        {
+            usus[i] = 0L;
+        }
+        per (f = ZEPHYRUM; f < xar_numerus(modulus->functiones); f++)
+        {
+            MedullaFunctio** functio = (MedullaFunctio**)xar_obtinere(
+                modulus->functiones, f);
+                       i32 b;
+
+            per (b = ZEPHYRUM; b < xar_numerus((*functio)->blocci); b++)
+            {
+                constans MedullaBloccus* bloccus =
+                    (constans MedullaBloccus*)xar_obtinere(
+                        (*functio)->blocci, b);
+                                    i32 k;
+
+                per (k = ZEPHYRUM;
+                     k < xar_numerus(bloccus->instructiones); k++)
+                {
+                    constans MedullaInstructio* instructio =
+                        (constans MedullaInstructio*)xar_obtinere(
+                            bloccus->instructiones, k);
+
+                    si (   instructio->op == (s32)MEDULLA_OP_SISTERE
+                        && instructio->a.genus
+                            == (s32)MEDULLA_OPERANDUM_CAUSA
+                        && instructio->a.datum.index >= ZEPHYRUM
+                        && instructio->a.datum.index < (s32)causae)
+                    {
+                        constans chorda* causa_k =
+                            medulla_causam_obtinere(modulus,
+                                instructio->a.datum.index);
+
+                        usus[instructio->a.datum.index]++;
+                        fprintf(stderr,
+                            "  [sistere] %s %.*s: %.*s\n",
+                            via_m != NIHIL ? via_m : "?",
+                            (int)(*functio)->titulus.mensura,
+                            (constans character*)
+                                (*functio)->titulus.datum,
+                            causa_k != NIHIL ? (int)causa_k->mensura
+                                             : 0,
+                            causa_k != NIHIL
+                                ? (constans character*)causa_k->datum
+                                : "");
+                    }
+                }
+            }
+        }
+        per (i = ZEPHYRUM; i < causae; i++)
+        {
+            constans chorda* causa = medulla_causam_obtinere(modulus,
+                (s32)i);
+
+            si (usus[i] > 0L && causa != NIHIL)
+            {
+                summa += usus[i];
+            }
+        }
+    }
+    fprintf(stderr, "%-44s SISTENTIA %ld in %d plagulis\n", via, summa,
+        (int)xar_numerus(moduli_mundi));
+    redde ZEPHYRUM;
 }
 
 hic_manens vacuum
@@ -749,6 +945,7 @@ _cursum_parentis (
        long ruinae        = 0L;
        long tempora       = 0L;
        long nexus_fracti  = 0L;
+       long onera         = 0L;
         i32 i;
 
     si (piscina == NIHIL)
@@ -756,6 +953,16 @@ _cursum_parentis (
         fprintf(stderr, "interpretare: piscina deest\n");
         redde II;
     }
+#ifdef _WIN32
+    /* M6 2b.4 (decretum B2): credo in Windows custodem per
+     * CreateProcessA agit, quem interpres non fert. Proles custodita
+     * huius instrumenti isolatio EST, ergo credo SINE custode currit.
+     * Ambitus iam positus (usor aliud vult) non mutatur. */
+    si (getenv("CREDO_ISOLATIO") == NIHIL)
+    {
+        (vacuum)_putenv_s("CREDO_ISOLATIO", "intra");
+    }
+#endif
     per (i = ZEPHYRUM; i < numerus; i++)
     {
         constans character* argumenta[VIII];
@@ -808,6 +1015,7 @@ _cursum_parentis (
                     casus 42: decipulae++; frange;
                     casus 43: vitia++; frange;
                     casus 44: nexus_fracti++; frange;
+                    casus 45: onera++; frange;
                     ordinarius:
                         fprintf(stderr, "%-44s RUINA (codex prolis"
                             " %lu)\n", viae[i],
@@ -820,10 +1028,10 @@ _cursum_parentis (
     }
     fprintf(stderr, "\n=== TABULA: %ld praeteritae | %ld exitus"
         " mali | %ld sisterae | %ld decipulae | %ld vitia |"
-        " %ld ruinae | %ld tempora | %ld nexus fracti /"
-        " %ld suites ===\n",
+        " %ld ruinae | %ld tempora | %ld onera recusata |"
+        " %ld nexus fracti / %ld suites ===\n",
         praeteritae, exitus_mali, sisterae, decipulae, vitia, ruinae,
-        tempora, nexus_fracti, (long)numerus);
+        tempora, onera, nexus_fracti, (long)numerus);
     piscina_destruere(piscina);
     redde (praeteritae == (long)numerus) ? ZEPHYRUM : I;
 }
@@ -1074,6 +1282,15 @@ principale (
         {
             sine_custode = VERUM;
         }
+        alioquin si (   strcmp(argv[a], "-sistentia") == ZEPHYRUM
+                     && a + I < argc)
+        {
+            a++;
+            sistentia_petita    = VERUM;
+            via_infantis        = argv[a];
+            via_fontis          = argv[a];
+            titulus_functionis  = "main";
+        }
         alioquin si (   strcmp(argv[a], "-infans") == ZEPHYRUM
                      && a + I < argc)
         {
@@ -1157,6 +1374,8 @@ principale (
         (i32)magnitudo(MedullaModulus*));
     lineae_mundi = xar_creare(piscina_ctx,
         (i32)magnitudo(MedullaLineae*));
+    viae_mundi = xar_creare(piscina_ctx,
+        (i32)magnitudo(constans character*));
 
     /* systema concatenatum ISO+POSIX (exemplar cursor) */
     {
@@ -1300,6 +1519,12 @@ principale (
         {
             _bibliothecam_demittere(ctx);
         }
+        alioquin si (   via_infantis != NIHIL
+                     && !_clausuram_programmatis_demittere(ctx,
+                            via_infantis))
+        {
+            redde 45;
+        }
     }
     alioquin si (numerus_quaesitarum == ZEPHYRUM)
     {
@@ -1325,6 +1550,10 @@ principale (
     alioquin
     {
         _bibliothecam_demittere(ctx);
+    }
+    si (sistentia_petita)
+    {
+        redde _sistentia_numerare(via_infantis);
     }
     si (via_infantis != NIHIL)
     {

@@ -26,7 +26,6 @@
 #include "statua_pictrix.h"
 #include "statua_pictrix_umbratores.h"
 #include "stereometria.h"
-#include "friatio.h"
 #include "chorda.h"
 #include <math.h>
 #include <stdlib.h>
@@ -76,6 +75,9 @@ nomen structura {
                 i32  texturarum;
                 i32  capacitas;     /* indices allocati: locus iterum
                                      * usus eos servat */
+      StatuaSphaera* sphaerae;      /* partium; item servantur */
+                i32  sphaerarum;    /* allocatae */
+                b32  sphaeratae;    /* computatae pro hac statua */
 } Inscriptio;
 
 /* trunci umbratorum: structurae GENERATAE ex lib/umbratores (quid
@@ -134,7 +136,7 @@ structura StatuaPictrix {
        PictrixPictio* pictiones_umbrarum;
              Propria* propria_umbrarum;
                 Visa* visae;
-                Visa* visae_alterae;  /* ordinationi */
+                Visa* visae_alterae;    /* digestioni; permutantur */
                  f32* matrices;         /* ordine collectionis */
                  f32* matrices_ordinatae;
                  i32  pictionum_maximum;
@@ -171,13 +173,32 @@ structura StatuaPictrix {
  * Claves
  * ================================================== */
 
-interior chorda
-_octeti (
+/* Duae friationes simul, verbum (IV octeti) per gradum: contenta
+ * magna sunt (pixela, vertices) et quaeque statua nova ea legit, etiam
+ * tincta. Rotatio octetos summos deorsum fert, ne signa versa inter se
+ * tollantur. Claves in memoria sola vivunt: ordo octetorum machinae
+ * nihil refert. @datum: ad IV octetos ordinatum */
+interior vacuum
+_verba_miscere (
     constans vacuum* datum,
-     memoriae_index  mensura)
+                i32  verborum,
+                i32* friatio_a,
+                i32* friatio_b)
 {
-    redde chorda_ex_buffer((i8*)(vacuum*)(memoriae_index)datum,
-        (i32)mensura);
+    constans i32* v = (constans i32*)datum;
+             i32  a = *friatio_a;
+             i32  b = *friatio_b;
+             i32  k;
+
+    per (k = ZEPHYRUM; k < verborum; k++)
+    {
+        a = (a ^ v[k]) * 0x9E3779B1u;
+        a = (a << XIII) | (a >> XIX);
+        b = (b + v[k]) * 0x85EBCA77u;
+        b ^= b >> XV;
+    }
+    *friatio_a = a;
+    *friatio_b = b;
 }
 
 interior b32
@@ -195,16 +216,14 @@ _clavis_geometriae (
     constans Statua* s)
 {
     Clavis c;
-    chorda loci = _octeti(s->positiones,
-        (memoriae_index)s->verticum * III * magnitudo(f32));
-    chorda coordinatae = _octeti(s->coordinatae,
-        (memoriae_index)s->verticum * II * magnitudo(f32));
-    chorda indices = _octeti(s->indices,
-        (memoriae_index)s->indicum * magnitudo(i32));
 
-    c.friatio_a  = friatio_fnv1a(loci) ^ (friatio_fnv1a(indices) * 31u);
-    c.friatio_b  = friatio_djb2(coordinatae)
-        ^ (friatio_djb2(loci) * 31u) ^ friatio_djb2(indices);
+    c.friatio_a = I;
+    c.friatio_b = II;
+    _verba_miscere(s->positiones, s->verticum * III, &c.friatio_a,
+        &c.friatio_b);
+    _verba_miscere(s->coordinatae, s->verticum * II, &c.friatio_a,
+        &c.friatio_b);
+    _verba_miscere(s->indices, s->indicum, &c.friatio_a, &c.friatio_b);
     c.mensura_a = s->verticum;
     c.mensura_b = s->indicum;
     redde c;
@@ -215,11 +234,11 @@ _clavis_texturae (
     constans Imago* imago)
 {
     Clavis c;
-    chorda pixela = _octeti(imago->pixela,
-        (memoriae_index)imago->latitudo * imago->altitudo * IV);
 
-    c.friatio_a = friatio_fnv1a(pixela);
-    c.friatio_b = friatio_djb2(pixela);
+    c.friatio_a = I;
+    c.friatio_b = II;
+    _verba_miscere(imago->pixela, imago->latitudo * imago->altitudo,
+        &c.friatio_a, &c.friatio_b);
     c.mensura_a = imago->latitudo;
     c.mensura_b = imago->altitudo;
     redde c;
@@ -997,6 +1016,30 @@ _vapores_ponere (
     }
 }
 
+/* transitus qui hoc quadro nihil pingerent (hypogeum: nec aqua nec
+ * nebula nec acies) */
+interior b32
+_aqua_vacat (
+    constans vacuum* contextus)
+{
+    redde !((constans StatuaPictrix*)contextus)->aqua_adest;
+}
+
+interior b32
+_nebula_vacat (
+    constans vacuum* contextus)
+{
+    redde !(((constans StatuaPictrix*)contextus)
+        ->propria_nebulae.oculus[3] > 0.0f);
+}
+
+interior b32
+_acies_vacat (
+    constans vacuum* contextus)
+{
+    redde !((constans StatuaPictrix*)contextus)->acies_adest;
+}
+
 interior b32
 _ordinem_struere (
     StatuaPictrix* sp)
@@ -1058,6 +1101,7 @@ _ordinem_struere (
     d.legit[ZEPHYRUM]  = STATUA_PICTRIX_META_PROFUNDITATIS;
     d.color            = STATUA_PICTRIX_META_LUCIS;
     d.functio          = _transitus_aquae;
+    d.vacat            = _aqua_vacat;
     d.contextus        = sp;
     si (!pictrix_ordo_transitum_addere(sp->ordo, &d))
     {
@@ -1068,6 +1112,7 @@ _ordinem_struere (
     d.legit[ZEPHYRUM]  = STATUA_PICTRIX_META_PROFUNDITATIS;
     d.color            = STATUA_PICTRIX_META_LUCIS;
     d.functio          = _transitus_nebulae;
+    d.vacat            = _nebula_vacat;
     d.contextus        = sp;
     si (!pictrix_ordo_transitum_addere(sp->ordo, &d))
     {
@@ -1079,6 +1124,7 @@ _ordinem_struere (
     d.legit[I]         = STATUA_PICTRIX_META_PROFUNDITATIS;
     d.color            = STATUA_PICTRIX_META_ACIEI;
     d.functio          = _transitus_aciei;
+    d.vacat            = _acies_vacat;
     d.contextus        = sp;
     si (!pictrix_ordo_transitum_addere(sp->ordo, &d))
     {
@@ -1306,7 +1352,7 @@ statua_pictrix_parare (
         s32* indices    = in->texturae;
         i32  capacitas  = in->capacitas;
 
-        memset(in, ZEPHYRUM, magnitudo(*in));
+        in->sphaeratae = FALSUM;
         si (!indices || capacitas < statua->texturarum + I)
         {
             capacitas = statua->texturarum + I;
@@ -1390,16 +1436,12 @@ statua_pictrix_dimittere (
     {
         _texturam_dimittere(sp, in->texturae[k]);
     }
-    {
-        /* indices allocati loco manent: paratio proxima iis utitur */
-        s32* indices    = in->texturae;
-        i32  capacitas  = in->capacitas;
-
-        _inscriptionem_solvere(sp, locus);
-        memset(in, ZEPHYRUM, magnitudo(*in));
-        in->texturae   = indices;
-        in->capacitas  = capacitas;
-    }
+    /* quod allocatum est loco manet: paratio proxima eo utitur */
+    _inscriptionem_solvere(sp, locus);
+    in->statua      = NIHIL;
+    in->geometria   = ZEPHYRUM;
+    in->texturarum  = ZEPHYRUM;
+    in->sphaeratae  = FALSUM;
 }
 
 vacuum
@@ -1425,6 +1467,49 @@ statua_pictrix_parata (
 {
     redde sp && sp->pictrix && statua
         && _inscriptionem_quaerere(sp, statua) >= ZEPHYRUM;
+}
+
+constans StatuaSphaera*
+statua_pictrix_sphaerae (
+      StatuaPictrix* sp,
+    constans Statua* statua)
+{
+        Inscriptio* in;
+               s32  locus = sp && sp->pictrix && statua
+                   ? _inscriptionem_quaerere(sp, statua) : SINE_INDICE;
+    PiscinaNotatio  nota;
+     StatuaSphaera* computatae;
+
+    si (locus < ZEPHYRUM || statua->partium == ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    in = &sp->inscriptiones[locus];
+    si (in->sphaeratae)
+    {
+        redde in->sphaerae;
+    }
+    si (in->sphaerarum < statua->partium)
+    {
+        in->sphaerae = (StatuaSphaera*)piscina_conari_allocare(
+            sp->piscina, (memoriae_index)statua->partium
+                * magnitudo(StatuaSphaera));
+        in->sphaerarum = in->sphaerae ? statua->partium : ZEPHYRUM;
+        si (!in->sphaerae)
+        {
+            redde NIHIL;
+        }
+    }
+    nota        = piscina_notare(sp->piscina);
+    computatae  = statua_sphaerae_partium(statua, sp->piscina);
+    si (computatae)
+    {
+        memcpy(in->sphaerae, computatae, (memoriae_index)statua->partium
+            * magnitudo(StatuaSphaera));
+        in->sphaeratae = VERUM;
+    }
+    piscina_reficere(sp->piscina, nota);
+    redde in->sphaeratae ? in->sphaerae : NIHIL;
 }
 
 i32
@@ -1660,7 +1745,9 @@ _pictionem_componere (
             + (materia->viridis ? 2.0f : 0.0f)
             + (materia->longinqua ? 4.0f : 0.0f)
             + (materia->horizontis ? 8.0f : 0.0f)
-            + (materia->perforabilis ? 16.0f : 0.0f);
+            + (materia->perforabilis && !materia->ubique ? 16.0f
+                : 0.0f)
+            + (materia->ubique ? 32.0f : 0.0f);
         propria->tempestas[2]  = materia->ventosa;
         propria->tempestas[3]  = materia->tremula;
         propria->varia[3]      = materia->metallum;

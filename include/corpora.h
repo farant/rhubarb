@@ -152,6 +152,22 @@ CorporaMores
 corpora_mores_ordinarii (
     vacuum);
 
+/* MUNDUS RERUM MINUTARUM: nummi, catini, pocula in mensa. Ut
+ * ordinarii, sed laxitas 0.5 mm, tactus 120 Hz, subgradus XII.
+ *
+ * Quando: res tenues (infra 5 cm crassae) aut acervi earum. Moribus
+ * ordinariis acervus talis in se subsidit: quinque nummi 12 x 2 cm
+ * 35 mm, his moribus infra 5 mm (ad 1 mm per superficiem).
+ * Pretium: gradus fere duplum temporis poscit (dormientes nihil).
+ * XII, non VIII: cum VIII decem nummi numquam quiescunt et lente ad
+ * latus repunt. Usque ad XV nummos probatum.
+ * Fines: nummi veri (2 mm crassi) etiam sic nimis subsidunt: maiores
+ * finge (2 cm), aut laxitas 0.2 mm, tactus 240 Hz, subgradus XVI.
+ * Mundo toti dantur (corpora_creare), non singulis corporibus */
+CorporaMores
+corpora_mores_minuti (
+    vacuum);
+
 /* densitas M, frictio 0.6, sine resultu et resistentia */
 CorporaMateria
 corpora_materia_ordinaria (

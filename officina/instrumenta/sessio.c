@@ -1587,6 +1587,16 @@ _bibliothecas_inclusas_onerare (
     {
         s->bibliothecae = bibliothecae_creare(s->piscina, s->radix,
             &causa);
+        /* varians oneris hospitem SESSIONIS sequitur (M6 2b.2):
+         * sessio cum hospite "windows" corpora x_windows.c onerat in
+         * omni machina, ut lexicon et forma eius; hospes NIHIL =
+         * nativus (ordinaria resolutoris) */
+        si (s->bibliothecae != NIHIL && s->praeparatio.hospes != NIHIL)
+        {
+            (vacuum)bibliothecae_variantem_ponere(s->bibliothecae,
+                strcmp(s->praeparatio.hospes, "windows") == ZEPHYRUM
+                    ? "windows" : "posix");
+        }
     }
     viae = s->bibliothecae == NIHIL ? NIHIL
         : bibliothecae_ex_textu(s->bibliothecae, textus, s->piscina,

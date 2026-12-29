@@ -1,0 +1,10 @@
+<interrogationes unitas="harena_carrus_campus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I generate a minecart track that can be finished?
+    <responsum symbolum="harena_carrus_campum_generare" via="lib/harena_carrus_campus.c">Call harena_carrus_campum_generare with seed, depth and
+      variety, then harena_carrus_campum_probare. If the proof fails, try
+      the next variety. The proof also writes the jumps and lays the
+      acorns along their arcs.</responsum>
+  </interrogatio>
+</interrogationes>

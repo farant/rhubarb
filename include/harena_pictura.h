@@ -18,7 +18,7 @@
 #include "latina.h"
 #include "chorda.h"
 #include "harena_mores.h"
-#include "harena_personae.h"
+#include "personae_ludi.h"
 #include "piscina.h"
 #include "pugna.h"
 #include "statua.h"
@@ -36,6 +36,10 @@ nomen enumeratio {
     HARENA_FRUSTUM_STELLAE,
     HARENA_FRUSTUM_SPORAE,
     HARENA_FRUSTUM_LAPIDIS,
+    HARENA_FRUSTUM_GLACIEI,
+    HARENA_FRUSTUM_FLAMMAE,            /* ascendunt */
+    HARENA_FRUSTUM_FULGORIS,
+    HARENA_FRUSTUM_NEBULAE,            /* vapor densus erumpens */
     HARENA_FRUSTUM_PULVERIS            /* vapor, non forma */
 } HarenaFrustum;
 
@@ -49,6 +53,14 @@ harena_pictura_creare (
     constans StatuaFructus* personae,
            constans chorda* bestiae,
     constans StatuaFructus* spora);
+
+/* creaturas, cum omnibus tincturis suis, statim in machinam fert: aliter
+ * quaeque in quadro quo primum videtur feretur, quod tum haeret.
+ * FALSUM: tabulae plenae (pictura tamen iterum conabitur) */
+b32
+harena_picturam_praeparare (
+    constans HarenaPictura* pictura,
+             StatuaPictrix* sp);
 
 /* locus alius pro conclavi: res eius quoque quadro in indicem
  * addit. @mundi: secundae */
@@ -64,10 +76,11 @@ harena_picturam_locum_ponere (
     HarenaLocator  locator,
            vacuum* datum);
 
-/* oculus a latere, plano z = 0 obversus: x dextrorsum, y sursum */
+/* oculus a latere, plano z obversus: x dextrorsum, y sursum */
 nomen structura {
     f32 x;               /* medium picturae */
     f32 y;
+    f32 z;               /* planum quod spectatur */
     f32 distantia;
     f32 inclinatio;      /* gradus sub horizonte */
     f32 campus;          /* angulus verticalis */
@@ -79,6 +92,21 @@ vacuum
 harena_picturam_a_latere (
                      HarenaPictura* pictura,
     constans HarenaOculusLateralis* oculus);
+
+/* athletae nec pinguntur nec quidquid eorum */
+vacuum
+harena_picturam_athletas_celare (
+    HarenaPictura* pictura,
+              b32  celantur);
+
+/* foramen in solo (fauces_pictura.h): intra circulum materiae
+ * perforabiles non pinguntur. @radius ZEPHYRUM (initio): nullum */
+vacuum
+harena_picturam_fauces_ponere (
+    HarenaPictura* pictura,
+              f32  x,
+              f32  z,
+              f32  radius);
 
 /* oculus ad (x, z) parte @pars 0 .. I trahitur, ultra athletas; 0
  * (initio): solos athletas spectat */
@@ -144,6 +172,20 @@ harena_directio_mundi (
      f32* x,
      f32* z);
 
+/* punctum schirmi (@dextrorsum, @sursum: -1 .. 1 a medio) ad planum
+ * altitudinis @y in mundo, oculo obliquo ut ultimo picto. FALSUM
+ * (nihil scriptum): oculus a latere, aut planum non videtur */
+b32
+harena_picturae_punctum (
+    constans HarenaPictura* pictura,
+      constans HarenaMores* mores,
+                       f32  dextrorsum,
+                       f32  sursum,
+                       f32  aspectus,
+                       f32  y,
+                       f32* x,
+                       f32* z);
+
 /* scaenam totam pingere, inter pictrix_quadrum_incipere et
  * praesentare. @prior: status gradus prioris; @pars 0 .. 1 inter
  * eos. @personae_index: index personae cuiusque athletae */
@@ -160,5 +202,11 @@ harena_pictura_pingere (
                     f32  pars,
                     i32  latitudo,
                     i32  altitudo);
+
+/* numeri quadri ultimi picti: nimiae et imparatae pictae non sunt.
+ * NIHIL si pictura NIHIL */
+constans StatuaPictrixNumeri*
+harena_picturae_numeri (
+    constans HarenaPictura* pictura);
 
 #endif /* HARENA_PICTURA_H */

@@ -4,7 +4,8 @@
  * colliguntur, quodque si circulus EIUS pixelum attingit. Res
  * posterior super anteriorem acutam non effluit (circulus eius ad
  * duplum circuli medii cogitur). Lux linearis manet: ante tonum
- * currit. imago hic lux scaenae est. */
+ * currit. imago hic lux scaenae est; alpha eius supra 1.5 notat
+ * rem ubique acutam (aves procul: lucidus.umbrator). */
 
 includere "triangulum.umbrator"
 
@@ -44,13 +45,14 @@ f32 circulus (f2 uv, f32 z)
 
 pixelum f4 pixela (Vertex v)
 {
-    f3  media   = lege_gradu(imago, proximus, v.uv, 0.0).rgb;
+    f4  hic     = lege_gradu(imago, proximus, v.uv, 0.0);
+    f3  media   = hic.rgb;
     f32 z0      = distantia(v.uv);
     f32 c0      = circulus(v.uv, z0);
     f32 numerus = 1.0;
     f32 gradus  = 0.5;
     f2  axis    = f2(1.0, 0.0);
-    f3  color;
+    f4  color;
     f2  q;
     f32 r;
     f32 z;
@@ -58,6 +60,10 @@ pixelum f4 pixela (Vertex v)
     f32 pondus;
     i32 k;
 
+    si (hic.a > 1.5)
+    {
+        redde f4(media, 1.0);
+    }
     per (k = 0; k < 40; k++)
     {
         r = radix(gradus / 40.0) * propria.focus.w;
@@ -70,10 +76,11 @@ pixelum f4 pixela (Vertex v)
         }
         /* punctum valet si circulus eius huc pervenit; pondus 0:
          * media EXACTE manet (pixelum acutum non mutatur) */
+        color   = lege_gradu(imago, proximus, q, 0.0);
+        c       = color.a > 1.5 ? 0.0 : c;
         pondus  = coerce((c - r) / propria.visus.z, 0.0, 1.0);
-        color   = lege_gradu(imago, proximus, q, 0.0).rgb;
         numerus += 1.0;
-        media   += (color - media) * (pondus / numerus);
+        media   += (color.rgb - media) * (pondus / numerus);
         gradus  += 1.0;
         /* angulus aureus */
         axis = f2(axis.x * (0.0 - 0.7373688) - axis.y * 0.6755109,

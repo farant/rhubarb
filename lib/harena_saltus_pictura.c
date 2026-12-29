@@ -1,6 +1,7 @@
 /* harena_saltus_pictura.c - vide harena_saltus_pictura.h */
 
 #include "harena_saltus_pictura.h"
+#include "harena_lateris_formae.h"
 #include "saltator_campus.h"
 #include "sors.h"
 #include "statua_structor.h"
@@ -9,7 +10,6 @@
 #include <string.h>
 
 #define PI               3.14159265f
-#define PALLIA           IV
 #define LAPIS            1.5f
 #define PROFUNDUM_VISUM  9.0f     /* saxum infra hoc non singulatim */
 #define MURI_LATUS       12.0f
@@ -20,11 +20,6 @@
 #define VISA_ULTRA       26.0f    /* a latere oculi adhuc locatur */
 
 nomen structura {
-        constans Statua* statua;
-     StereometriaMatrix* matrices;
-} Forma;
-
-nomen structura {
     f32 x;
     f32 y;
 } Locus;
@@ -32,9 +27,9 @@ nomen structura {
 structura HarenaSaltusPictura {
                   Piscina* piscina;     /* soli huius; NIHIL: nullum */
     constans HarenaSaltus* s;
-                    Forma  res[SALTATOR_RES_MAXIMAE];
-                    Forma  lucerna_accensa;
-                    Forma  muri[MURI_VARII];
+                    HarenaForma  res[SALTATOR_RES_MAXIMAE];
+                    HarenaForma  lucerna_accensa;
+                    HarenaForma  muri[MURI_VARII];
                     Locus  prior[SALTATOR_RES_MAXIMAE];
                     Locus  nunc[SALTATOR_RES_MAXIMAE];
                     Locus  oculus_prior;
@@ -46,15 +41,6 @@ structura HarenaSaltusPictura {
                       f32  medium_y;
 };
 
-/* idem ordo ac harena_hypogeum_pictura.c: glaucum, muscosum,
- * violaceum, rubiginosum */
-hic_manens constans f32 COLORES[PALLIA][III] = {
-    { 0.62f, 1.0f, 1.0f },
-    { 0.85f, 1.05f, 0.55f },
-    { 1.0f, 0.72f, 1.25f },
-    { 1.45f, 0.78f, 0.55f }
-};
-
 interior StereometriaVector
 _v (
     f32 x,
@@ -62,56 +48,6 @@ _v (
     f32 z)
 {
     redde stereometria_vector(x, y, z);
-}
-
-interior b32
-_finire (
-           Piscina* piscina,
-    StatuaStructor* s,
-             Forma* forma,
-               s32  lucens)       /* materia quae ipsa lucet, aut -I */
-{
-    Statua* statua = statua_structor_finire(s);
-
-    si (!statua)
-    {
-        redde FALSUM;
-    }
-    si (lucens >= ZEPHYRUM)
-    {
-        statua->materiae[lucens].emissiva = VERUM;
-    }
-    forma->statua    = statua;
-    forma->matrices  = (StereometriaMatrix*)piscina_allocare_ordinatum(
-        piscina, statua->nodorum * magnitudo(StereometriaMatrix), VIII);
-    si (!forma->matrices)
-    {
-        redde FALSUM;
-    }
-    statua_positura(statua, -I, 0.0f, forma->matrices);
-    redde VERUM;
-}
-
-interior s32
-_lapis (
-    StatuaStructor* s,
-               i32  pallium,
-               f32  r,
-               f32  g,
-               f32  b,
-               f32  vis)
-{
-    f32 c[III];
-    i32 k;
-
-    c[ZEPHYRUM]  = r * COLORES[pallium][ZEPHYRUM] * vis;
-    c[I]         = g * COLORES[pallium][I] * vis;
-    c[II]        = b * COLORES[pallium][II] * vis;
-    per (k = ZEPHYRUM; k < III; k++)
-    {
-        c[k] = c[k] > 255.0f ? 255.0f : c[k];
-    }
-    redde statua_structor_materia(s, c[ZEPHYRUM], c[I], c[II], FALSUM);
 }
 
 /* saxum: tesserae in summo, ordines lapidum in fronte */
@@ -124,9 +60,9 @@ _saxum_struere (
 {
     s32 lapides[IV];
     s32 tesserae[IV];
-    f32 l      = res->latitudo;
-    f32 summum = res->altitudo;
-    f32 visum  = summum < PROFUNDUM_VISUM ? summum : PROFUNDUM_VISUM;
+    f32 l       = res->latitudo;
+    f32 summum  = res->altitudo;
+    f32 visum   = summum < PROFUNDUM_VISUM ? summum : PROFUNDUM_VISUM;
     f32 y;
     f32 u;
     i32 ordo = ZEPHYRUM;
@@ -136,11 +72,14 @@ _saxum_struere (
     {
         f32 vis = 0.86f + sors_f32(sors) * 0.28f;
 
-        lapides[k]   = _lapis(s, pallium, 84.0f, 95.0f, 112.0f, vis * 0.9f);
-        tesserae[k]  = _lapis(s, pallium, 104.0f, 124.0f, 134.0f, vis * 0.88f);
+        lapides[k] = harena_forma_lapis(s, pallium, 84.0f, 95.0f,
+            112.0f, vis * 0.9f);
+        tesserae[k] = harena_forma_lapis(s, pallium, 104.0f, 124.0f,
+            134.0f, vis * 0.88f);
     }
     /* medium opacum: rimae non perlucent */
-    statua_structor_capsa(s, _lapis(s, pallium, 40.0f, 46.0f, 56.0f,
+    statua_structor_capsa(s, harena_forma_lapis(s, pallium, 40.0f,
+        46.0f, 56.0f,
         1.0f), _v(0.0f, 0.0f, -0.05f), _v(l - 0.06f, summum - 0.1f,
         res->profunditas - 0.15f));
     per (y = summum - 0.3f - 0.75f; y > summum - visum - 0.01f;
@@ -234,40 +173,6 @@ _spinas_struere (
     }
 }
 
-/* postis cum lucerna; accensa: flamma ipsa lucet */
-interior b32
-_lucernam_struere (
-    Piscina* piscina,
-      Forma* forma,
-        b32  accensa)
-{
-    StatuaStructor* s = statua_structor_creare(piscina);
-               s32  ferrum = statua_structor_materia(s, 82.0f, 90.0f,
-                   106.0f, FALSUM);
-               s32 flamma = accensa
-                   ? statua_structor_materia(s, 255.0f, 200.0f, 104.0f,
-                       FALSUM)
-                   : statua_structor_materia(s, 58.0f, 66.0f, 78.0f,
-                       FALSUM);
-               f32 r = accensa ? 0.24f : 0.17f;
-
-    statua_structor_capsa(s, ferrum, _v(0.0f, 0.0f, 0.0f), _v(0.6f,
-        0.16f, 0.6f));
-    statua_structor_capsa(s, ferrum, _v(0.0f, 0.1f, 0.0f), _v(0.14f,
-        1.65f, 0.14f));
-    statua_structor_capsa(s, ferrum, _v(0.0f, 1.7f, 0.0f), _v(0.56f,
-        0.1f, 0.56f));
-    statua_structor_capsa(s, ferrum, _v(0.0f, 2.36f, 0.0f), _v(0.62f,
-        0.12f, 0.62f));
-    statua_structor_capsa(s, ferrum, _v(-0.24f, 1.75f, 0.0f), _v(0.06f,
-        0.62f, 0.06f));
-    statua_structor_capsa(s, ferrum, _v(0.24f, 1.75f, 0.0f), _v(0.06f,
-        0.62f, 0.06f));
-    statua_structor_gleba(s, flamma, _v(0.0f, 2.06f, 0.0f), _v(r, r,
-        r), 0.12f, III);
-    redde _finire(piscina, s, forma, accensa ? flamma : -I);
-}
-
 /* cor crassum in medio suo */
 interior s32
 _cor_struere (
@@ -287,41 +192,6 @@ _cor_struere (
     redde rubrum;
 }
 
-/* ostium cum gradibus deorsum: finis soli */
-interior s32
-_scalam_struere (
-    StatuaStructor* s,
-               i32  pallium)
-{
-    s32 lapis   = _lapis(s, pallium, 128.0f, 140.0f, 158.0f, 1.0f);
-    s32 tenebra = statua_structor_materia(s, 10.0f, 14.0f, 20.0f,
-        FALSUM);
-    s32 filum   = statua_structor_materia(s, 96.0f, 214.0f, 226.0f,
-        FALSUM);
-    i32 k;
-
-    statua_structor_capsa(s, tenebra, _v(0.0f, 0.0f, -1.5f), _v(2.2f,
-        2.9f, 0.2f));
-    per (k = ZEPHYRUM; k < II; k++)
-    {
-        f32 x = k ? 1.3f : -1.3f;
-
-        statua_structor_capsa(s, lapis, _v(x, 0.0f, -1.3f), _v(0.5f,
-            3.0f, 0.7f));
-        statua_structor_capsa(s, filum, _v(x, 1.2f, -0.92f), _v(0.12f,
-            0.9f, 0.06f));
-    }
-    statua_structor_capsa(s, lapis, _v(0.0f, 2.9f, -1.3f), _v(3.3f,
-        0.5f, 0.8f));
-    per (k = ZEPHYRUM; k < III; k++)
-    {
-        statua_structor_capsa(s, lapis, _v(0.0f, 0.0f, -1.3f
-            + (f32)k * 0.02f), _v(2.0f, 0.75f - (f32)k * 0.25f,
-            0.3f + (f32)k * 0.24f));
-    }
-    redde filum;
-}
-
 interior b32
 _rem_struere (
     HarenaSaltusPictura* p,
@@ -339,7 +209,8 @@ _rem_struere (
     }
     si (res->genus == SALTATOR_STATIO)
     {
-        redde _lucernam_struere(p->piscina, &p->res[index], FALSUM);
+        redde harena_formam_lucernae(p->piscina, &p->res[index],
+            FALSUM);
     }
     s = statua_structor_creare(p->piscina);
     si (!s)
@@ -353,7 +224,7 @@ _rem_struere (
             lucens = _cor_struere(s, res);
             frange;
         casus SALTATOR_META:
-            lucens = _scalam_struere(s, pallium);
+            lucens = harena_formam_scalae(s, pallium);
             frange;
         casus SALTATOR_PERICULUM:
             _spinas_struere(s, res);
@@ -369,7 +240,7 @@ _rem_struere (
             }
             frange;
     }
-    redde _finire(p->piscina, s, &p->res[index], lucens);
+    redde harena_formam_finire(p->piscina, s, &p->res[index], lucens);
 }
 
 /* murus longinquus: quadrum MURI_LATUS, repetitur */
@@ -391,11 +262,13 @@ _murum_struere (
     sors_seminare(&sors, (i64)varietas + XC, ZEPHYRUM);
     per (k = ZEPHYRUM; k < IV; k++)
     {
-        lapides[k] = _lapis(s, pallium, 44.0f, 52.0f, 64.0f, 0.88f
+        lapides[k] = harena_forma_lapis(s, pallium, 44.0f, 52.0f, 64.0f,
+            0.88f
             + sors_f32(&sors) * 0.24f);
     }
-    columna  = _lapis(s, pallium, 60.0f, 70.0f, 84.0f, 1.0f);
-    tenebra  = statua_structor_materia(s, 14.0f, 19.0f, 26.0f, FALSUM);
+    columna = harena_forma_lapis(s, pallium, 60.0f, 70.0f, 84.0f,
+        1.0f);
+    tenebra = statua_structor_materia(s, 14.0f, 19.0f, 26.0f, FALSUM);
     statua_structor_capsa(s, tenebra, _v(0.0f, 0.0f, -0.3f),
         _v(MURI_LATUS, MURI_LATUS, 0.2f));
     per (y = 0.0f; y < MURI_LATUS - 0.1f; y += 1.5f)
@@ -405,7 +278,7 @@ _murum_struere (
             f32 d = (i32)(y / 1.5f) % II ? 1.5f : 0.0f;
 
             /* fenestra caeca in varietate altera */
-            si (varietas && y > 4.0f && y < 8.5f && x + d > -3.5f
+            si (   varietas && y > 4.0f && y < 8.5f && x + d > -3.5f
                 && x + d < 1.0f)
             {
                 perge;
@@ -418,7 +291,7 @@ _murum_struere (
     }
     statua_structor_capsa(s, columna, _v(-6.0f, 0.0f, 0.5f), _v(1.3f,
         MURI_LATUS, 1.0f));
-    redde _finire(p->piscina, s, &p->muri[varietas], -I);
+    redde harena_formam_finire(p->piscina, s, &p->muri[varietas], -I);
 }
 
 HarenaSaltusPictura*
@@ -437,8 +310,8 @@ harena_saltus_pictura_creare (
 
 interior vacuum
 _formam_dimittere (
-    StatuaPictrix* sp,
-   constans Forma* forma)
+          StatuaPictrix* sp,
+   constans HarenaForma* forma)
 {
     si (forma->statua)
     {
@@ -496,7 +369,7 @@ harena_saltus_picturam_incipere (
    constans HarenaSaltus* saltus)
 {
     i32 pallium = (i32)(saltus->profunditas > ZEPHYRUM
-        ? saltus->profunditas - I : ZEPHYRUM) % PALLIA;
+        ? saltus->profunditas - I : ZEPHYRUM) % HARENA_PALLIA;
     i32 k;
 
     harena_saltus_picturam_dimittere(p, sp);
@@ -523,7 +396,8 @@ harena_saltus_picturam_incipere (
     }
     _loca_legere(p);
     _loca_legere(p);        /* prior idem ac nunc */
-    redde _lucernam_struere(p->piscina, &p->lucerna_accensa, VERUM);
+    redde harena_formam_lucernae(p->piscina, &p->lucerna_accensa,
+        VERUM);
 }
 
 vacuum
@@ -560,6 +434,7 @@ harena_saltus_oculus (
         - p->oculus_prior.y) * pars;
     o->x           = p->medium_x;
     o->y           = p->medium_y;
+    o->z           = 0.0f;
     o->distantia   = _distantia(p->s, r);
     o->inclinatio  = INCLINATIO;
     o->campus      = p->s->ludi[ZEPHYRUM].mores.oculi_campus;
@@ -572,25 +447,6 @@ harena_saltus_dimidium (
 {
     redde (f32)tan((f64)(s->ludi[ZEPHYRUM].mores.oculi_campus * 0.5f
         * PI / 180.0f)) * _distantia(s, s->recessus) * ratio;
-}
-
-interior vacuum
-_locare (
-     StatuaLocatae* index,
-    constans Forma* forma,
-               f32  x,
-               f32  y,
-               f32  z,
-               f32  angulus)
-{
-    StatuaLocata l;
-
-    memset(&l, ZEPHYRUM, magnitudo(l));
-    l.statua    = forma->statua;
-    l.matrices  = forma->matrices;
-    l.locatio   = stereometria_multiplicare(stereometria_translatio(
-        _v(x, y, z)), stereometria_rotatio_y(angulus));
-    (vacuum)statua_locatae_addere(index, &l);
 }
 
 interior vacuum
@@ -607,7 +463,7 @@ _muros_locare (
     {
         per (y = cy - II; y <= cy + II; y++)
         {
-            _locare(index, &p->muri[(x + y * II) & I],
+            harena_formam_locare(index, &p->muri[(x + y * II) & I],
                 ((f32)x + 0.5f) * MURI_LATUS, (f32)y * MURI_LATUS,
                 MURI_Z, 0.0f);
         }
@@ -630,15 +486,16 @@ harena_saltus_locare (
     _muros_locare(p, index);
     per (k = ZEPHYRUM; k < p->s->campus.numerus; k++)
     {
-        constans SaltatorRes* res = &p->s->campus.res[k];
-                 constans Forma* forma = &p->res[k];
-                         f32  x = p->prior[k].x + (p->nunc[k].x
-                             - p->prior[k].x) * p->pars;
+                 constans SaltatorRes* res    =
+                     &p->s->campus.res[k];
+                 constans HarenaForma* forma  = &p->res[k];
+                                  f32  x = p->prior[k].x + (p->nunc[k].x
+                                      - p->prior[k].x) * p->pars;
                          f32 y = p->prior[k].y + (p->nunc[k].y
                              - p->prior[k].y) * p->pars;
-                         f32 z       = 0.0f;
-                         f32 angulus = 0.0f;
-                         f32 d       = x - p->medium_x;
+                         f32 z        = 0.0f;
+                         f32 angulus  = 0.0f;
+                         f32 d        = x - p->medium_x;
 
         d = (d < 0.0f ? -d : d) - res->latitudo * 0.5f;
         si (   !forma->statua || d > VISA_ULTRA
@@ -657,6 +514,6 @@ harena_saltus_locare (
             y        += 0.1f * (f32)sin((f64)(mundi * 2.6f));
             angulus  = 0.6f * (f32)sin((f64)(mundi * 1.8f));
         }
-        _locare(index, forma, x, y, z, angulus);
+        harena_formam_locare(index, forma, x, y, z, angulus);
     }
 }

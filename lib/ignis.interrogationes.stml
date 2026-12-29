@@ -1,0 +1,27 @@
+<interrogationes unitas="ignis">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a barrel that explodes when it is lit?
+    <responsum symbolum="ignis_ponere ignis_accendere ignes_gradi">Add a
+      body to the corpora world, give it to ignis_ponere, and call
+      ignis_accendere with the fuse in steps when something lights it.
+      ignes_gradi after every corpora_gradi counts the fuses, sets off
+      what is due and takes the body away.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does an explosion hurt creatures that are not bodies?
+    <responsum symbolum="CorporaMeta ignes_gradi">Pass them as capsules
+      (metae). The list of what was reached names each one with its
+      strength from 0 to 1 and a direction; your game takes life and
+      pushes them by its own rules.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a row of barrels not go off all at once?
+    <responsum symbolum="IgnisMores">A blast only shortens the fuse of its
+      neighbours to mora_catenae steps, so the chain takes that long from
+      one to the next. A larger number makes it slower.</responsum>
+  </interrogatio>
+
+</interrogationes>

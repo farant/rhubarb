@@ -3,13 +3,15 @@
 #include "partes_hypogei.h"
 #include "partes_caverna.h"
 #include "partes_cella.h"
+#include "partes_cisterna.h"
 #include <string.h>
 
 hic_manens constans character* constans TITULI[PARTES_GENERA] = {
     "solum", "aqua", "murus", "ostium", "angulus", "columna",
-    "stalagmitae", "suggestus", "moles", "pons", "ripa", "ripae_angulus",
+    "stalagmitae", "suggestus", "moles", "pons", "ripa",
+        "ripae_angulus",
     "fungi", "rudera", "dolium", "arca", "ara", "crystalli", "ossa",
-    "filices"
+    "filices", "amphorae", "nymphaeae"
 };
 
 PartisForma
@@ -49,7 +51,8 @@ partes_hypogei_valet (
     {
         redde FALSUM;
     }
-    moles = forma->genus == PARS_SUGGESTUS || forma->genus == PARS_MOLES;
+    moles = forma->genus == PARS_SUGGESTUS
+        || forma->genus == PARS_MOLES;
     redde forma->longitudo >= PARTES_LATUS_MINIMUM
         && forma->longitudo <= PARTES_LATUS_MAXIMUM
         && forma->latitudo >= PARTES_LATUS_MINIMUM
@@ -76,6 +79,8 @@ partes_hypogei_struere (
             redde partes_cavernam_struere(piscina, forma);
         casus PARTES_CELLA:
             redde partes_cellam_struere(piscina, forma);
+        casus PARTES_CISTERNA:
+            redde partes_cisternam_struere(piscina, forma);
         ordinarius:
             redde NIHIL;
     }

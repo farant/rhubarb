@@ -14,6 +14,7 @@ nomen structura {
                i32 latitudo_fixa;  /* ZEPHYRUM: picturae */
                i32 altitudo_fixa;
                b32 scripta;        /* hoc quadro */
+               b32 praeterita;     /* scriptor eius vacabat */
 } Meta;
 
 nomen structura {
@@ -26,6 +27,7 @@ nomen structura {
                         b32  profunditatem_purgat;
     PictrixTransitusFunctio  functio;
                      vacuum* contextus;
+      PictrixTransitusVacat  vacat;
                         b32  activus;
                         b32  cucurrit;      /* quadro ultimo */
 } Transitus;
@@ -301,6 +303,7 @@ pictrix_ordo_transitum_addere (
     memcpy(t.purgatio, d->purgatio, magnitudo(t.purgatio));
     t.functio                            = d->functio;
     t.contextus                          = d->contextus;
+    t.vacat                              = d->vacat;
     t.activus                            = VERUM;
     ordo->transitus[ordo->transituum++]  = t;
     redde VERUM;
@@ -392,7 +395,10 @@ _transitum_currere (
     memset(&status, ZEPHYRUM, magnitudo(status));
     per (k = ZEPHYRUM; k < PICTRIX_ORDO_LECTAE_MAXIMAE; k++)
     {
-        si (t->legit[k] >= 0)
+        /* praeterita: lectori ansa ZEPHYRA, sine purgatione */
+        si (   t->legit[k] >= 0
+            && (ordo->metae[t->legit[k]].scripta
+                || !ordo->metae[t->legit[k]].praeterita))
         {
             _metam_vacuare(ordo, t->legit[k]);
             status.lectae[k] = ordo->metae[t->legit[k]].textura;
@@ -504,7 +510,8 @@ pictrix_ordo_currere (
     }
     per (k = ZEPHYRUM; k < ordo->metarum; k++)
     {
-        ordo->metae[k].scripta = FALSUM;
+        ordo->metae[k].scripta     = FALSUM;
+        ordo->metae[k].praeterita  = FALSUM;
     }
     per (k = ZEPHYRUM; k < ordo->transituum; k++)
     {
@@ -513,6 +520,16 @@ pictrix_ordo_currere (
             || (   ordo->monstrata != META_NULLA
                 && ordo->transitus[k].color == META_FENESTRA))
         {
+            perge;
+        }
+        si (   ordo->transitus[k].vacat
+            && ordo->transitus[k].vacat(ordo->transitus[k].contextus))
+        {
+            si (ordo->transitus[k].color >= 0)
+            {
+                ordo->metae[ordo->transitus[k].color].praeterita
+                    = VERUM;
+            }
             perge;
         }
         _transitum_currere(ordo, k, x, y, quadrum);

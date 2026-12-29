@@ -80,6 +80,8 @@
  *   - ALTITUDO ex bulla tenta: dum 'saltum_dimisit' VERUM est et
  *     corpus surgit, celeritas sursum ad MUNDUS_SALTUS_BREVIS
  *     praeciditur. Ictus brevis saltum parvum dat, bulla tenta plenum.
+ *   - AUCTUS (corpus.auctus, vocans ponit): saltus altior, saltus in
+ *     aere plures, cursus celerior, ictus plures. Omnia 0: mos solitus.
  *   - In aere: saltus ALTER semel licet (MUNDUS_SALTUS_AERIS); solum
  *     tactum eum reddit. Status VOLVIT MUNDUS_VOLUTIO secundas manet
  *     (etiam cadens), ut volutio tota pingatur.
@@ -219,6 +221,13 @@
 #define MUNDUS_CORPORIS_ALTITUDO 2.0f
 
 nomen structura {
+    f32 cursus;         /* pars celeritatis currendi: 1 duplicat */
+    f32 saltus;         /* pars altitudinis saltus: 1 duplicat */
+    i32 saltus_aeris;   /* ultra MUNDUS_SALTUS_AERIS */
+    i32 ictus;          /* ultra MUNDUS_ICTUS_COPIA */
+} MundusAuctus;
+
+nomen structura {
     f32 x;              /* locus in solo */
     f32 z;
     f32 y;              /* altitudo pedum: soli sub corpore, nisi in
@@ -235,7 +244,7 @@ nomen structura {
     b32 saltum_dimisit; /* bulla saltus NON tenetur: saltus brevis.
                          * FALSUM (ordinarium) = saltus plenus */
     b32 icere_vult;     /* ictus petitur; gradu proximo consumitur */
-    f32 ictus_copia;    /* ictus parati, [0, MUNDUS_ICTUS_COPIA];
+    f32 ictus_copia;    /* ictus parati, [0, mundus_ictuum_summa];
                          * pars fracta = refectio currens */
     f32 ictus_restat;   /* secundae ictus currentis quae restant */
     f32 ictus_quies;    /* secundae ab ictu ultimo incepto (ad
@@ -282,6 +291,7 @@ nomen structura {
                          * mundus_gradi corpus non movet */
     s32 forma;          /* index vocantis (quae statua); mundus eum
                          * non legit */
+    MundusAuctus auctus; /* vocans ponit; ponere id non mutat */
 } MundusCorpus;
 
 nomen structura {
@@ -289,6 +299,17 @@ nomen structura {
             MundusCorpus* corpora;
                      i32  corporum;
 } Mundus;
+
+/* ictus quos corpus paratos habere potest */
+i32
+mundus_ictuum_summa (
+    constans MundusCorpus* c);
+
+/* auctus novi: ictus additi pleni veniunt, ablati abeunt */
+vacuum
+mundus_corpus_augere (
+             MundusCorpus* c,
+    constans MundusAuctus* auctus);
 
 /*
  * mundus_corpus_ferre - corpus AB EXTRA ferre (tormentum: volatus per

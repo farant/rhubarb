@@ -1,0 +1,13 @@
+<interrogationes unitas="hypogeum_castra">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a merchant camp on a dungeon floor?
+    <responsum symbolum="hypogeum_castra_ponere hypogeum_castra_cubiculum hypogeum_castra_locus" via="probationes/probatio_harena_merces.c">Call
+      hypogeum_castra_ponere after hypogeum_struere with a chance in
+      percent. It changes one ordinary room and nothing else, so the
+      floor can still be finished. hypogeum_castra_locus and
+      hypogeum_castra_merx say where tent, merchant, fire and wares
+      stand, measured from the middle of the room.</responsum>
+  </interrogatio>
+
+</interrogationes>

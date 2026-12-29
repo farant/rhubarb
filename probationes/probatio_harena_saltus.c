@@ -101,7 +101,7 @@ _lucerna (
     per (k = ZEPHYRUM; k < r->saltus.campus.numerus; k++)
     {
         si (   r->saltus.campus.res[k].genus == SALTATOR_STATIO
-            && --quota == ZEPHYRUM)
+            && --quota                       == ZEPHYRUM)
         {
             redde k;
         }
@@ -180,8 +180,10 @@ _sectio_campus_fractus (
     SaltatorCampus* campus = (SaltatorCampus*)
         piscina_allocare_ordinatum(c->piscina, magnitudo(*campus),
             VIII);
-    i32 k;
+    SaltatorMores corporis = harena_saltus_mores_corporis();
+              i32 k;
 
+    corporis.saltus_aeris = I;
     harena_saltus_campum_generare(VII, III, ZEPHYRUM, campus);
     per (k = ZEPHYRUM; k < campus->numerus; k++)
     {
@@ -190,17 +192,117 @@ _sectio_campus_fractus (
             campus->res[k].y += 30.0f;
         }
     }
-    CREDO_FALSUM(harena_saltus_campum_probare(campus, c->piscina,
-        NIHIL));
+    CREDO_FALSUM(harena_saltus_campum_probare(campus, &corporis,
+        c->piscina, NIHIL));
+}
+
+/* altitudo summa cum clavis in summo quoque denuo premitur */
+interior f32
+_altitudo (
+    Res* r,
+    i32  pressurae)
+{
+    constans PugnaAthleta* a     = &r->pugna.athletae[ZEPHYRUM];
+                      f32  imum;
+                      f32  summa;
+                      i32  k;
+
+    memset(r->v, ZEPHYRUM, magnitudo(r->v));
+    _gradi(r, XL);
+    imum   = a->y;
+    summa  = a->y;
+    CREDO_VERUM(a->in_solo);
+    per (k = ZEPHYRUM; k < CCC; k++)
+    {
+        si (r->v[ZEPHYRUM].saltus && a->vy < 0.0f)
+        {
+            r->v[ZEPHYRUM].saltus = FALSUM;
+        }
+        alioquin si (   pressurae > ZEPHYRUM
+                     && (a->in_solo || a->vy < 0.0f))
+        {
+            pressurae--;
+            r->v[ZEPHYRUM].saltus = VERUM;
+        }
+        _gradi(r, I);
+        summa = a->y > summa ? a->y : summa;
+        si (a->in_solo && k > V)
+        {
+            frange;
+        }
+    }
+    CREDO_AEQUALIS_I32(a->saltus_usi, ZEPHYRUM);
+    redde summa - imum;
+}
+
+/* res emptae a latere quoque valent */
+interior vacuum
+_sectio_auctus (
+    CredoContextus* c)
+{
+             Res* r = _parare(c, III, II, I);
+    PugnaAthleta* a = &r->pugna.athletae[ZEPHYRUM];
+             f32  solita;
+             f32  alta;
+
+    CREDO_GRADUS("saltus in aere unus solitus, pinna alterum addit");
+    solita  = _altitudo(r, I);
+    alta    = _altitudo(r, IV);
+    CREDO_VERUM(alta > solita * 1.8f && alta < solita * 2.05f);
+    a->saltus_additi = I;
+    alta = _altitudo(r, IV);
+    CREDO_VERUM(alta > solita * 2.6f && alta < solita * 3.05f);
+
+    CREDO_GRADUS("caligae altitudinem augent");
+    a->saltus_additi  = ZEPHYRUM;
+    a->saltus_auctus  = 0.5f;
+    alta              = _altitudo(r, I);
+    CREDO_VERUM(alta > solita * 1.45f && alta < solita * 1.55f);
+
+    CREDO_GRADUS("calcei celeritatem augent");
+    a->saltus_auctus     = 0.0f;
+    a->cursus_auctus     = 0.6f;
+    r->v[ZEPHYRUM].x     = 1.0f;
+    _gradi(r, XII);
+    CREDO_VERUM(a->vx > 12.7f && a->vx < 12.9f);
+}
+
+/* omnibus emptis machina campos etiam perficit */
+interior vacuum
+_sectio_aucti_perficiunt (
+    CredoContextus* c)
+{
+    i32 semen;
+    i32 k;
+
+    per (semen = I; semen <= SEMINA; semen++)
+    {
+                 Res* r = _parare(c, (i64)semen, (s32)semen + I, I);
+        PugnaAthleta* a = &r->pugna.athletae[ZEPHYRUM];
+
+        a->saltus_additi  = III;
+        a->saltus_auctus  = 0.5f;
+        a->cursus_auctus  = 0.9f;
+        CREDO_VERUM(harena_saltus_incipere(&r->saltus, &r->pugna,
+            &r->mores, (i64)semen, (s32)semen + I, c->piscina));
+        per (k = ZEPHYRUM; k < HARENA_SALTUS_VIA_MAXIMA
+            && r->saltus.finis == ZEPHYRUM; k++)
+        {
+            r->v[ZEPHYRUM] = harena_saltus_automaton(&r->saltus);
+            _gradi(r, I);
+        }
+        CREDO_VERUM(r->saltus.finis > ZEPHYRUM);
+        CREDO_AEQUALIS_I32(r->saltus.ludi[ZEPHYRUM].mortes, ZEPHYRUM);
+    }
 }
 
 interior vacuum
 _sectio_casus (
     CredoContextus* c)
 {
-    Res* r         = _parare(c, III, II, I);
-    i32  lucerna   = _lucerna(r, I);
-    s32  vita      = r->pugna.athletae[ZEPHYRUM].vita;
+    Res* r        = _parare(c, III, II, I);
+    i32  lucerna  = _lucerna(r, I);
+    s32  vita     = r->pugna.athletae[ZEPHYRUM].vita;
 
     _ad_rem(r, ZEPHYRUM, lucerna);
     _gradi(r, I);
@@ -339,6 +441,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "campi", _sectio_campi_perficiuntur, NIHIL, NIHIL, NIHIL, NIHIL },
     { "semen", _sectio_semen_idem, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fractus", _sectio_campus_fractus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "auctus", _sectio_auctus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "aucti", _sectio_aucti_perficiunt, NIHIL, NIHIL, NIHIL, NIHIL },
     { "casus", _sectio_casus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cor", _sectio_cor, NIHIL, NIHIL, NIHIL, NIHIL },
     { "duo", _sectio_duo, NIHIL, NIHIL, NIHIL, NIHIL },

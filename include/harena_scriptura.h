@@ -10,7 +10,8 @@
  *   s.tacet = tabella patet; s.pausa = ludus stat;
  *   harena_scriptura_tenebrae(&s, vis);
  *   harena_scriptura_vita(&s, ZEPHYRUM, vita, plena, VI);
- *   harena_scriptura_hypogeum(&s, &hypogeum, &pugna, &gigantis);
+ *   harena_scriptura_hypogeum(&s, &hypogeum, &pugna, &gigantis,
+ *       &merces, &mercium);
  */
 #ifndef HARENA_SCRIPTURA_H
 #define HARENA_SCRIPTURA_H
@@ -18,9 +19,14 @@
 /* <aedilis corpus="lib/harena_scriptura.c"/> */
 
 #include "latina.h"
+#include "gigantes.h"
 #include "gigas.h"
 #include "gigas_mores.h"
+#include "harena_bellum.h"
+#include "harena_carrus.h"
+#include "harena_vorago.h"
 #include "harena_hypogeum.h"
+#include "harena_merces.h"
 #include "harena_saltus.h"
 #include "piscina.h"
 #include "pugna.h"
@@ -35,8 +41,9 @@ nomen structura {
                 b32  tacet;       /* alia tabula patet: monita et
                                    * charta omittuntur */
                 b32 pausa;       /* monita omittuntur */
-                s32 vita_visa;   /* gigantis: lente sequitur. Vocans
-                                   * vitam eius initio ponit */
+                s32 vitae_visae[GIGANTES_MAXIMI];
+                                  /* gigantum: lente sequuntur. Vocans
+                                   * vitas eorum initio ponit */
 } HarenaScriptura;
 
 /* linea textus cum umbra; @medium aut a sinistra */
@@ -57,13 +64,16 @@ harena_scriptura_vita (
                 s32  plena,
                 i32  y);
 
-/* solum, clavis, amuleta, charta, gigas, monita */
+/* solum, clavis, amuleta, glandes, charta, gigas, monita. @merces
+ * NIHIL licet */
 vacuum
 harena_scriptura_hypogeum (
-            HarenaScriptura* s,
-    constans HarenaHypogeum* h,
-             constans Pugna* p,
-        constans GigasMores* gigantis);
+               HarenaScriptura* s,
+       constans HarenaHypogeum* h,
+                constans Pugna* p,
+           constans GigasMores* gigantis,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium);
 
 /* solum a latere. @adventus: gradus ex quo lusores advenerunt */
 vacuum
@@ -73,6 +83,52 @@ harena_scriptura_saltus (
            constans Pugna* p,
                       i32  adventus);
 
+/* solum in carro; @merces NIHIL licet */
+vacuum
+harena_scriptura_carrus (
+               HarenaScriptura* s,
+         constans HarenaCarrus* carrus,
+                constans Pugna* p,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium,
+                           i32  adventus);
+
+/* solum voraginis; @merces NIHIL licet */
+vacuum
+harena_scriptura_vorago (
+               HarenaScriptura* s,
+         constans HarenaVorago* vorago,
+                constans Pugna* p,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium,
+                           i32  adventus);
+
+/* solum belli; @merces NIHIL licet */
+vacuum
+harena_scriptura_bellum (
+               HarenaScriptura* s,
+         constans HarenaBellum* bellum,
+                constans Pugna* p,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium,
+                           i32  adventus);
+
+i32
+harena_scripturae_vis_belli (
+    constans HarenaBellum* bellum,
+                      i32  adventus);
+
+i32
+harena_scripturae_vis_voraginis (
+    constans HarenaVorago* vorago,
+                      i32  adventus);
+
+/* tenebrae soli in carro: ut harena_scripturae_vis */
+i32
+harena_scripturae_vis_carri (
+    constans HarenaCarrus* carrus,
+                      i32  adventus);
+
 /* vita gigantis in imo */
 vacuum
 harena_scriptura_gigas (
@@ -80,6 +136,15 @@ harena_scriptura_gigas (
          constans Gigas* g,
          constans Pugna* p,
     constans GigasMores* mores);
+
+/* idem pro serie: linea cuique sua */
+vacuum
+harena_scriptura_gigantes (
+         HarenaScriptura* s,
+          constans Gigas* g,
+                     i32  numerus,
+          constans Pugna* p,
+     constans GigasMores* mores);
 
 /* @vis: ZEPHYRUM (nihil) .. CCLV (omnia operta) */
 vacuum

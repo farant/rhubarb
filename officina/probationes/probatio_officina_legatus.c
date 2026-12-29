@@ -1601,10 +1601,10 @@ probatio_macra (
         "\"params\":{\"textDocument\":{\"uri\":"
         "\"file://%s/lib/legatus_phantasma_m.c\",\"version\":1,"
         "\"languageId\":\"c\",\"text\":"
-        "\"#define GRADUS 7\\n"
+        "\"#define LEMURA 7\\n"
         "#define DUPLICARE(x) ((x) * 2)\\n"
         "int probatio_macro_functio(int a)\\n{\\n"
-        "    return DUPLICARE(a) + GRADUS;\\n}\\n"
+        "    return DUPLICARE(a) + LEMURA;\\n}\\n"
         "#define SUMMA(x, y) \\\\\\n"
         "    ((x) + \\\\\\n"
         "     (y))\\n"
@@ -1612,7 +1612,7 @@ probatio_macra (
         "    return SUMMA(a, 2);\\n}\\n\"}}}", _radix());
     _scribe(intra, p, corpus);
 
-    /* hover usus GRADUS (linea 4, char 26) - expansio est litterale
+    /* hover usus LEMURA (linea 4, char 26) - expansio est litterale
      * 7; invocatio scripta vincere debet */
     sprintf(corpus,
         "{\"jsonrpc\":\"2.0\",\"id\":20,"
@@ -1641,7 +1641,7 @@ probatio_macra (
         "\"position\":{\"line\":0,\"character\":8}}}", _radix());
     _scribe(intra, p, corpus);
 
-    /* definitio ex usu GRADUS -> linea 0 */
+    /* definitio ex usu LEMURA -> linea 0 */
     sprintf(corpus,
         "{\"jsonrpc\":\"2.0\",\"id\":23,"
         "\"method\":\"textDocument/definition\",\"params\":"
@@ -1650,7 +1650,10 @@ probatio_macra (
         "\"position\":{\"line\":4,\"character\":26}}}", _radix());
     _scribe(intra, p, corpus);
 
-    /* references GRADUS cum declaratione: sedes + usus = 2 */
+    /* references LEMURA cum declaratione: sedes + usus = 2 */
+    /* titulus macri in corpore UNICUS esse debet: index references
+     * totius corporis colligit ('GRADUS' in duabus probationibus
+     * definitus numerum auxit, 2026-12-29) */
     sprintf(corpus,
         "{\"jsonrpc\":\"2.0\",\"id\":24,"
         "\"method\":\"textDocument/references\",\"params\":"
@@ -1664,7 +1667,7 @@ probatio_macra (
     _scribe(intra, p,
         "{\"jsonrpc\":\"2.0\",\"id\":25,"
         "\"method\":\"workspace/symbol\",\"params\":"
-        "{\"query\":\"GRADUS\"}}");
+        "{\"query\":\"LEMURA\"}}");
 
     /* documentSymbol - functio + duo macra */
     sprintf(corpus,
@@ -1710,9 +1713,9 @@ probatio_macra (
     CREDO_VERUM(bene);
     CREDO_VERUM(_diagnostica_numerus(&n) == (s32)ZEPHYRUM);
 
-    n = _lege(extra, p, &bene);   /* hover GRADUS */
+    n = _lege(extra, p, &bene);   /* hover LEMURA */
     CREDO_VERUM(bene);
-    CREDO_VERUM(_hover_valor_est(&n, "#define GRADUS 7"));
+    CREDO_VERUM(_hover_valor_est(&n, "#define LEMURA 7"));
 
     n = _lege(extra, p, &bene);   /* hover DUPLICARE */
     CREDO_VERUM(bene);
@@ -1721,7 +1724,7 @@ probatio_macra (
 
     n = _lege(extra, p, &bene);   /* hover directivae */
     CREDO_VERUM(bene);
-    CREDO_VERUM(_hover_valor_est(&n, "#define GRADUS 7"));
+    CREDO_VERUM(_hover_valor_est(&n, "#define LEMURA 7"));
 
     n = _lege(extra, p, &bene);   /* definitio -> linea 0 */
     CREDO_VERUM(bene);
@@ -1761,7 +1764,7 @@ probatio_macra (
             && json_tabulatum_numerus(resultatum) >= I);
         primum = json_tabulatum_obtinere(resultatum, ZEPHYRUM);
         CREDO_VERUM(_chorda_est(json_ad_chorda(
-            json_objectum_capere(primum, "name")), "GRADUS"));
+            json_objectum_capere(primum, "name")), "LEMURA"));
         CREDO_VERUM(json_ad_integer(json_objectum_capere(primum,
             "kind")) == XIV);
     }
@@ -1779,7 +1782,7 @@ probatio_macra (
         CREDO_VERUM(json_tabulatum_numerus(resultatum) == V);
         macro_v = json_tabulatum_obtinere(resultatum, II);
         CREDO_VERUM(_chorda_est(json_ad_chorda(
-            json_objectum_capere(macro_v, "name")), "GRADUS"));
+            json_objectum_capere(macro_v, "name")), "LEMURA"));
         CREDO_VERUM(json_ad_integer(json_objectum_capere(macro_v,
             "kind")) == XIV);
     }

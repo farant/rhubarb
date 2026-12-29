@@ -1,0 +1,14 @@
+<interrogationes unitas="ambulator_hypogeum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the walker go into a dungeon and come back?
+    <responsum symbolum="ambulator_hypogeum_creare ambulator_hypogeum_intrare ambulator_hypogeum_agere ambulator_hypogeum_pingere" via="tools/ambulator.c">ambulator_hypogeum_creare
+      loads the models once, at the first entrance.
+      ambulator_hypogeum_intrare starts the dungeon of a seed. While it
+      runs, send it keys and gamepad notices, call
+      ambulator_hypogeum_agere each frame and draw with
+      ambulator_hypogeum_pingere instead of the world. When agere returns
+      FALSUM the player is outside again; acorns and pets are kept for the
+      next visit.</responsum>
+  </interrogatio>
+</interrogationes>

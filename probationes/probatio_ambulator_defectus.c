@@ -4,12 +4,38 @@
 #include "latina.h"
 #include "credo.h"
 #include "ambulator_defectus.h"
+#include "chorda.h"
 #include "filum.h"
 #include "piscina.h"
 #include <string.h>
 
-#define VIA_ACTORUM  "build/probatio_ambulator_defectus.acta"
-#define G            AMBULATOR_DEFECTUS_STATUAE
+#define G  AMBULATOR_DEFECTUS_STATUAE
+
+/* via sub area sectionis (credo_area), non in build/ arboris: fabrica
+ * scripturam extra aream membri recusat */
+interior constans character*
+_sub_area (
+        CredoContextus* c,
+    constans character* suffixum)
+{
+    constans character* area = credo_area(c);
+                chorda  via;
+
+    si (area == NIHIL)
+    {
+        area = "build";
+    }
+    via = chorda_concatenare(chorda_ex_literis(area, c->piscina),
+        chorda_ex_literis(suffixum, c->piscina), c->piscina);
+    redde chorda_ut_cstr(via, c->piscina);
+}
+
+interior constans character*
+_acta_via (
+    CredoContextus* c)
+{
+    redde _sub_area(c, "/defectus.acta");
+}
 
 interior b32
 _quadrum (
@@ -27,7 +53,8 @@ _quoties (
         CredoContextus* c,
     constans character* quaesitum)
 {
-                chorda  t = filum_legere_totum(VIA_ACTORUM, c->piscina);
+                chorda  t = filum_legere_totum(_acta_via(c),
+                    c->piscina);
              character* textus;
     constans character* p;
                    i32  n = ZEPHYRUM;
@@ -50,13 +77,13 @@ _sectio_eventus (
 {
     AmbulatorDefectus d;
 
-    (vacuum)filum_delere(VIA_ACTORUM);
-    CREDO_VERUM(ambulator_defectus_initiare(&d, VIA_ACTORUM));
+    (vacuum)filum_delere(_acta_via(c));
+    CREDO_VERUM(ambulator_defectus_initiare(&d, _acta_via(c)));
 
     CREDO_GRADUS("sine defectu nihil debetur, plagula non nascitur");
     CREDO_FALSUM(_quadrum(&d, 0, ZEPHYRUM));
     CREDO_FALSUM(ambulator_defectum_scribere(&d, G, "x"));
-    CREDO_FALSUM(filum_existit(VIA_ACTORUM));
+    CREDO_FALSUM(filum_existit(_acta_via(c)));
 
     CREDO_GRADUS("initium statim, deinde silentium dum idem manet");
     CREDO_VERUM(_quadrum(&d, 1000, X));
@@ -95,8 +122,8 @@ _sectio_silentium (
                   s64 t;
                   i32 linearum = ZEPHYRUM;
 
-    (vacuum)filum_delere(VIA_ACTORUM);
-    CREDO_VERUM(ambulator_defectus_initiare(&d, VIA_ACTORUM));
+    (vacuum)filum_delere(_acta_via(c));
+    CREDO_VERUM(ambulator_defectus_initiare(&d, _acta_via(c)));
 
     CREDO_GRADUS("eventus brevis repetitus tacetur et numeratur");
     CREDO_VERUM(_quadrum(&d, 0, I));
@@ -154,10 +181,10 @@ _sectio_plagula (
     CREDO_FALSUM(ambulator_defectus_notare(&d, "NOTA", "x"));
 
     CREDO_GRADUS("cursus alter ad finem addit");
-    (vacuum)filum_delere(VIA_ACTORUM);
-    CREDO_VERUM(ambulator_defectus_initiare(&d, VIA_ACTORUM));
+    (vacuum)filum_delere(_acta_via(c));
+    CREDO_VERUM(ambulator_defectus_initiare(&d, _acta_via(c)));
     CREDO_VERUM(ambulator_defectus_notare(&d, "PRIMUS", "a"));
-    CREDO_VERUM(ambulator_defectus_initiare(&d, VIA_ACTORUM));
+    CREDO_VERUM(ambulator_defectus_initiare(&d, _acta_via(c)));
     CREDO_VERUM(ambulator_defectus_notare(&d, "ALTER", NIHIL));
     CREDO_AEQUALIS_I32(_quoties(c, "PRIMUS: a\n"), I);
     CREDO_AEQUALIS_I32(_quoties(c, "ALTER: \n"), I);
@@ -167,14 +194,14 @@ _sectio_plagula (
         (memoriae_index)AMBULATOR_DEFECTUS_OCTETI + II);
     memset(magna, 'z', (memoriae_index)AMBULATOR_DEFECTUS_OCTETI + I);
     magna[AMBULATOR_DEFECTUS_OCTETI + I] = '\0';
-    CREDO_VERUM(filum_scribere_literis(VIA_ACTORUM, magna));
-    CREDO_VERUM(ambulator_defectus_initiare(&d, VIA_ACTORUM));
-    CREDO_FALSUM(filum_existit(VIA_ACTORUM));
-    CREDO_VERUM(filum_existit(VIA_ACTORUM ".prior"));
+    CREDO_VERUM(filum_scribere_literis(_acta_via(c), magna));
+    CREDO_VERUM(ambulator_defectus_initiare(&d, _acta_via(c)));
+    CREDO_FALSUM(filum_existit(_acta_via(c)));
+    CREDO_VERUM(filum_existit(_sub_area(c, "/defectus.acta.prior")));
     CREDO_VERUM(ambulator_defectus_notare(&d, "NOVUS", "a"));
     CREDO_AEQUALIS_I32(_quoties(c, "NOVUS: a\n"), I);
-    (vacuum)filum_delere(VIA_ACTORUM ".prior");
-    (vacuum)filum_delere(VIA_ACTORUM);
+    (vacuum)filum_delere(_sub_area(c, "/defectus.acta.prior"));
+    (vacuum)filum_delere(_acta_via(c));
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

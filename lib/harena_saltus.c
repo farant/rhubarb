@@ -20,10 +20,10 @@
 
 interior vacuum
 _nuntiare (
-               Pugna* p,
-    PugnaEventusGenus genus,
-                 i32  index,
-                 f32  vis)
+                Pugna* p,
+    PugnaEventusGenus  genus,
+                  i32  index,
+                  f32  vis)
 {
     PugnaEventus* e;
 
@@ -50,6 +50,28 @@ _iacet (
     redde a->vita <= ZEPHYRUM;
 }
 
+/* corpus athletae: solitum, auctibus eius mutatum */
+interior SaltatorMores
+_corpus (
+      constans PugnaMores* mores,
+    constans PugnaAthleta* a)
+{
+    SaltatorMores m = harena_saltus_mores_corporis();
+              f32 cursus  = 1.0f + a->cursus_auctus;
+              f32 saltus  = 1.0f + a->saltus_auctus;
+
+    m.celeritas          *= cursus;
+    m.acceleratio        *= cursus;
+    m.frictio            *= cursus;
+    m.acceleratio_aeris  *= cursus;
+    m.frictio_aeris      *= cursus;
+    /* gravitas eadem manet: tempus radicem altitudinis sequitur */
+    m.saltus_altitudo  *= saltus;
+    m.saltus_tempus    *= (f32)sqrt((f64)saltus);
+    m.saltus_aeris     = mores->saltus_aeris + (s32)a->saltus_additi;
+    redde m;
+}
+
 /* locus et aspectus lusoris in athletam */
 interior vacuum
 _athletam_scribere (
@@ -69,6 +91,7 @@ _athletam_scribere (
     a->vz       = 0.0f;
     a->in_solo  = l->in_solo;
     a->solum    = a->y;
+    a->saltus_usi = l->saltus_usi;
     a->ante_x   = g;
     /* per faciem ad spectantem versus vertitur */
     a->ante_z   = (f32)sqrt((f64)(1.0f - g * g));
@@ -122,9 +145,9 @@ _oculum_metiri (
     d   = p->athletae[ZEPHYRUM].x - p->athletae[I].x;
     d   = d < 0.0f ? -d : d;
     /* fenestra latior quam alta est */
-    h  = (p->athletae[ZEPHYRUM].y - p->athletae[I].y) * 1.8f;
-    h  = h < 0.0f ? -h : h;
-    d  = d > h ? d : h;
+    h = (p->athletae[ZEPHYRUM].y - p->athletae[I].y) * 1.8f;
+    h = h < 0.0f ? -h : h;
+    d = d > h ? d : h;
     *recessus = d > RECESSUS_AB ? (d - RECESSUS_AB) * RECESSUS_PER
         : 0.0f;
 }
@@ -143,28 +166,40 @@ b32
 harena_saltus_incipere (
             HarenaSaltus* s,
                    Pugna* p,
-    constans PugnaMores* mores,
+     constans PugnaMores* mores,
                      i64  semen,
                      s32  profunditas,
                  Piscina* piscina)
 {
      SaltatorMores corporis  = harena_saltus_mores_corporis();
+     SaltatorMores aucti     = _corpus(mores,
+         &p->athletae[ZEPHYRUM]);
     PiscinaNotatio nota      = piscina_notare(piscina);
                b32 probatum  = FALSUM;
                i32 k;
 
+    /* saltus in aere solitus omnibus est: cum eo probatur. Sine eo
+     * quaesitio saepe secundas integras capit */
+    corporis.saltus_aeris = mores->saltus_aeris;
     memset(s, ZEPHYRUM, magnitudo(*s));
     per (k = ZEPHYRUM; k < VARIETATES && !probatum; k++)
     {
         harena_saltus_campum_generare(semen, profunditas, k,
             &s->campus);
-        probatum = harena_saltus_campum_probare(&s->campus, piscina,
-            &s->via);
+        probatum = harena_saltus_campum_probare(&s->campus, &corporis,
+            piscina, &s->via);
         piscina_reficere(piscina, nota);
     }
     si (!probatum)
     {
         redde FALSUM;
+    }
+    si (memcmp(&aucti, &corporis, magnitudo(aucti)) != ZEPHYRUM)
+    {
+        /* machina corpore vero currit: via eius denuo quaeritur */
+        (vacuum)harena_saltus_campum_probare(&s->campus, &aucti,
+            piscina, &s->via);
+        piscina_reficere(piscina, nota);
     }
     s->profunditas  = profunditas;
     s->statio       = s->campus.initium;
@@ -176,6 +211,7 @@ harena_saltus_incipere (
     {
         PugnaAthleta* a = &p->athletae[k];
 
+        corporis = _corpus(mores, a);
         saltator_ludus_incipere(&s->ludi[k], &s->campus, &corporis);
         s->gyrus[k]  = 1.0f;
         a->vita      = a->vita < I ? I : a->vita;
@@ -187,8 +223,8 @@ harena_saltus_incipere (
         _actum(a, PUGNA_LIBER);
         _athletam_scribere(s, p, k);
     }
-    s->oculus_x  = s->ludi[ZEPHYRUM].oculus.x;
-    s->oculus_y  = s->ludi[ZEPHYRUM].oculus.y;
+    s->oculus_x = s->ludi[ZEPHYRUM].oculus.x;
+    s->oculus_y = s->ludi[ZEPHYRUM].oculus.y;
     redde VERUM;
 }
 
@@ -258,14 +294,15 @@ _lusorem_agere (
                        i32  k,
                        f32  dimidium)
 {
-        PugnaAthleta* a       = &p->athletae[k];
-       SaltatorLudus* l       = &s->ludi[k];
-                 b32  steterat = l->lusor.in_solo;
+        PugnaAthleta* a         = &p->athletae[k];
+       SaltatorLudus* l         = &s->ludi[k];
+                 b32  steterat  = l->lusor.in_solo;
     SaltatorVoluntas  v;
                  f32  gyri    = GYRI_CELERITAS * PUGNA_DT;
                  i32  vexilla;
 
     memset(&v, ZEPHYRUM, magnitudo(v));
+    l->mores = _corpus(mores, a);
     si (_iacet(a) || s->quies[k] > ZEPHYRUM || s->finis > ZEPHYRUM)
     {
         s->quies[k] -= s->quies[k] > ZEPHYRUM ? I : ZEPHYRUM;
@@ -332,9 +369,9 @@ _levare (
                   Pugna* p,
     constans PugnaMores* mores)
 {
-    i32 iacens = _iacet(&p->athletae[ZEPHYRUM]) ? ZEPHYRUM : I;
-    f32 x      = p->athletae[I].x - p->athletae[ZEPHYRUM].x;
-    f32 y      = p->athletae[I].y - p->athletae[ZEPHYRUM].y;
+    i32 iacens  = _iacet(&p->athletae[ZEPHYRUM]) ? ZEPHYRUM : I;
+    f32 x       = p->athletae[I].x - p->athletae[ZEPHYRUM].x;
+    f32 y       = p->athletae[I].y - p->athletae[ZEPHYRUM].y;
 
     si (   !_iacet(&p->athletae[iacens])
         || _iacet(&p->athletae[I - iacens])
@@ -414,13 +451,13 @@ harena_saltus_gradi (
     /* unus: oculus saltatoris ipse; duo: idem lente */
     si (p->athletarum < II)
     {
-        s->oculus_x  = x;
-        s->oculus_y  = y;
+        s->oculus_x = x;
+        s->oculus_y = y;
     }
     alioquin
     {
-        s->oculus_x  += (x - s->oculus_x) * 0.15f;
-        s->oculus_y  += (y - s->oculus_y) * 0.15f;
+        s->oculus_x += (x - s->oculus_x) * 0.15f;
+        s->oculus_y += (y - s->oculus_y) * 0.15f;
     }
     s->recessus += (recessus - s->recessus) * 0.08f;
 }
@@ -440,9 +477,9 @@ harena_saltus_resurgere (
 {
     i32 k;
 
-    p->exitus   = PUGNA_PUGNATUR;
-    p->eventuum = ZEPHYRUM;
-    s->levatio  = 0.0f;
+    p->exitus    = PUGNA_PUGNATUR;
+    p->eventuum  = ZEPHYRUM;
+    s->levatio   = 0.0f;
     per (k = ZEPHYRUM; k < p->athletarum; k++)
     {
         pugna_athletam_erigere(p, mores, k, TUTUM_REDITUS);

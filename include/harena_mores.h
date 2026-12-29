@@ -8,7 +8,7 @@
 
 #include "latina.h"
 #include "constitutio.h"
-#include "harena_personae.h"
+#include "personae_ludi.h"
 
 nomen structura {
     f32 oculi_altitudo;      /* mundi pars visa a summo ad imum */
@@ -19,13 +19,17 @@ nomen structura {
     f32 oculi_sequela;       /* 0: conclavis medium, I: athleta */
     f32 quassatio;           /* 0: nulla; I ordinaria */
     f32 spora_altitudo;      /* athleta: 2 */
-    f32 portata[HARENAE_PERSONAE];
+    f32 portata[PERSONAE_LUDI];
     b32 vestigium;           /* arcus teli */
     b32 candor;              /* percussa albescit */
     b32 admonitio;           /* limax ante ictum rubescit */
     s32 saltus_per;          /* hypogeum: ex solis tot unum a latere
                               * luditur (harena_saltus_solum_est);
                               * ZEPHYRUM: numquam */
+    s32 carrus_per;          /* ex his tot unum in carro fossorio
+                              * (harena_carrus_solum_est) */
+    s32 vorago_per;          /* harena_vorago_solum_est */
+    s32 bellum_per;          /* harena_bellum_solum_est */
 } HarenaMores;
 
 HarenaMores

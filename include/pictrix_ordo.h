@@ -63,6 +63,13 @@ nomen structura {
 nomen vacuum (*PictrixTransitusFunctio)(
     constans PictrixTransitus* transitus);
 
+/* VERUM: transitus hoc quadro nihil pingeret. Tum omnino non currit:
+ * meta nec ponitur nec servatur (in machinis quae per tegulas pingunt
+ * transitus vacuus quoque metam totam legit et scribit). Quod eam
+ * solam metam scribit et praeteritur, lectori ansam ZEPHYRAM dat. */
+nomen b32 (*PictrixTransitusVacat)(
+    constans vacuum* contextus);
+
 nomen structura {
         constans character* titulus;
         constans character* legit[PICTRIX_ORDO_LECTAE_MAXIMAE];
@@ -78,6 +85,7 @@ nomen structura {
                         b32  profunditatem_purgat;
     PictrixTransitusFunctio  functio;
                      vacuum* contextus;
+      PictrixTransitusVacat  vacat;     /* NIHIL: semper currit */
 } PictrixTransitusDescriptio;
 
 /* horologium_primum: transitus k locum horologii pictricis

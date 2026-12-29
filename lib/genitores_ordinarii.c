@@ -10,6 +10,7 @@
 #include "genitor_lapis.h"
 #include "genitor_saxum.h"
 #include "genitor_scopulus.h"
+#include "genitor_tentorium.h"
 
 nomen constans Genitor* (*GenitorNominator)(vacuum);
 
@@ -29,7 +30,8 @@ hic_manens constans GenitorNominator ORDINARII[] = {
     genitor_abies,
     genitor_ammophila,
     genitor_typha,
-    genitor_vaccinium
+    genitor_vaccinium,
+    genitor_tentorium
 };
 
 b32

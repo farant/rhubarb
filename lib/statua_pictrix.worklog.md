@@ -1027,6 +1027,47 @@ castle 9.7 -> 6.3. 32 reference pictures identical after each step.
 - What is left is mostly triangle count: trees and boulders. Cheaper
   distant models would help but would change pictures.
 
+## 2026-12-29 — dungeon: off-screen parts, content keys, sort order
+
+- `statua_pictrix_sphaerae` keeps the part spheres of a registered model
+  beside it, so callers that place models without spheres (the dungeon)
+  can have parts outside the view left out:
+  `statua_locatae_sphaeras_supplere` fills them in after
+  `statua_locatae_parare`. A sphere bounds the model AT REST: parts that
+  the shader moves (wind, grass) need a margin of their own.
+- This also ended silent losses. The dungeon allows 4096 drawn pieces a
+  frame, and the busiest effects room passed that on 535 of 600 frames;
+  hearts, ice chunks and mushroom pads were dropped without a word.
+  Leaving off-screen pieces out was NOT enough: the true peak found so
+  far is 4229 (floor 7, seed 3, room of barrels, all upgrades), and the
+  placed models reached 2022 of 2048. An earlier version of this note
+  gave 2573, which was the maximum of one short run. The limits are now
+  16384 pieces and 8192 models (`harena_fenestra.h`), and both the
+  dungeon game and the walker report when one is passed.
+- Content keys hash words instead of bytes: uploading a model is mostly
+  hashing. Keys never leave the process, so their values may change.
+- `_visas_ordinare` replaces `qsort`: digits of the 4 key bytes, bytes
+  equal in all keys skipped. It is stable, `qsort` was not promised to be.
+- Water, fog and depth blur say when they have nothing to do (`vacat`,
+  see `pictrix_ordo.worklog.md`).
+- Looked at and left alone: reading the 16 dungeon models takes about
+  110 ms (JSON 40, animation channels 33, PNG 19). It happens once, at
+  start or behind the black curtain of the first cave.
+- Measuring trap: without `-res` a worktree finds no models and draws
+  simple figures, with one log line each. Check the log before trusting
+  a time.
+
+## 2026-12-29 - guard for discarding shadow materials
+
+`_pictionem_componere` draws shadow casters without a pixel shader
+unless it knows that `umbrosus.umbrator` may discard them. A discard
+added to the shader alone would give wrong shadows without any error.
+Section "custos umbrae" of `probatio_statua_pictrix` reads the
+generated shader text and fails when the number of discards or one of
+the two known conditions changes. The fix is then: exclude the new case
+in `_pictionem_componere`, add a picture check to `_sectio_umbrae`,
+update the expected text.
+
 ## 2026-12-29 - collecting parts: work per frame, not per part
 
 `_colligere` computed the view planes (tan, two sqrt), the scale of the

@@ -36,6 +36,7 @@ nomen structura {
     f32 aer_celeritas;
     f32 aer_acceleratio;
     f32 saltus_vis;
+    s32 saltus_aeris;                /* in aere, sine pinnis */
     f32 gravitas;
     /* fuga: impetus brevis quo periculum vitatur */
     f32 fuga_celeritas;
@@ -114,6 +115,8 @@ nomen structura {
     s32 undae;
     s32 sporarum;                    /* in unda pari; 0: nullae */
     f32 undarum_mora;
+    /* fuga addita (PugnaAthleta.fugae_additae): secundae refectionis */
+    f32 fugae_refectio;
 } PugnaMores;
 
 PugnaMores

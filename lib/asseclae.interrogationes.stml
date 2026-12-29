@@ -1,0 +1,12 @@
+<interrogationes unitas="asseclae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give the player pets that fight?
+    <responsum symbolum="asseclae_incipere asseclae_gradi" via="probationes/probatio_asseclae.c">Call asseclae_incipere on
+      each new floor and asseclae_gradi after each pugna_gradi with the
+      number of pets there should be. They follow, attack awake enemies
+      near their leader and cannot be hurt. Draw them from
+      Asseclae.comites.</responsum>
+  </interrogatio>
+
+</interrogationes>

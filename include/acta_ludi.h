@@ -32,7 +32,7 @@
 #include "chorda.h"
 #include "piscina.h"
 
-#define ACTA_LUDI_AXES      IV
+#define ACTA_LUDI_AXES      VIII
 #define ACTA_LUDI_ACTIONES  XXXII
 /* summa graduum in linea una */
 #define ACTA_LUDI_GRADUS_MAXIMI  1000000u

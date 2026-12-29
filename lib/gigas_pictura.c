@@ -19,6 +19,9 @@
 #define HAERET_INITIUM    0.4f         /* post ictum: finis slam */
 #define TITUBAT_INITIUM   0.8f
 #define STELLAE           IV
+#define CLAVAE_CASUS      0.1f         /* post ictum adhuc deprimitur */
+#define ROTATUS_ORBIS     0.48f        /* secundae per gyrum */
+#define LINEAE_MARGO      0.13f
 
 nomen enumeratio {
     CYCLUS_QUIES = ZEPHYRUM,
@@ -33,6 +36,13 @@ nomen enumeratio {
     CYCLUS_VERRIT_SINISTRO,
     CYCLUS_TITUBAT,
     CYCLUS_MORITUR,
+    CYCLUS_FERIT,                      /* hinc trucis solius */
+    CYCLUS_SALIT,
+    CYCLUS_ROTATUM_PARAT,
+    CYCLUS_ROTAT,
+    CYCLUS_VERTIGO,
+    CYCLUS_CURSUM_PARAT,
+    CYCLUS_CURRIT,
     CYCLI
 } GigantisCyclus;
 
@@ -52,6 +62,10 @@ structura GigasPictura {
                     f32  quassat;
                     f32  verrendi_initium;
                     f32  verrendi_finis;
+                    b32  trux;
+                    f32  ferit;
+                    f32  saltus;
+                    f32  salit;            /* descendit */
                     s32  pugni[II];        /* nodi */
                     f32  altitudo;         /* statuae */
                     f32  pes;
@@ -59,6 +73,9 @@ structura GigasPictura {
                     f32  saxi_scala;
                   Forma  nota;             /* discus locum implens */
                   Forma  notae_margo;
+                  Forma  fascia;           /* linea signata: x -I .. I,
+                                            * z 0 .. I */
+                  Forma  fasciae_margo;
                   Forma  stella;
                   Forma  unda[UNDAE_VARII];
                   Gigas  nunc;
@@ -217,6 +234,38 @@ _circulum_struere (
     redde VERUM;
 }
 
+/* quadratum planum lucens */
+interior b32
+_fasciam_struere (
+    GigasPictura* p,
+           Forma* forma,
+             f32  r,
+             f32  g,
+             f32  b)
+{
+    StatuaStructor* s = statua_structor_creare(p->piscina);
+               s32  color;
+
+    si (!s)
+    {
+        redde FALSUM;
+    }
+    color = statua_structor_materia(s, r, g, b, VERUM);
+    statua_structor_triangulum(s, color, _v(-1.0f, 0.0f, 0.0f),
+        _v(1.0f, 0.0f, 0.0f), _v(1.0f, 0.0f, 1.0f),
+        _v(0.0f, -5.0f, 0.0f), NIHIL);
+    statua_structor_triangulum(s, color, _v(-1.0f, 0.0f, 0.0f),
+        _v(1.0f, 0.0f, 1.0f), _v(-1.0f, 0.0f, 1.0f),
+        _v(0.0f, -5.0f, 0.0f), NIHIL);
+    si (!_finire(p->piscina, s, forma))
+    {
+        redde FALSUM;
+    }
+    forma->statua->materiae[color].emissiva    = VERUM;
+    forma->statua->materiae[color].sine_umbra  = VERUM;
+    redde VERUM;
+}
+
 interior b32
 _minora_struere (
     GigasPictura* p)
@@ -258,6 +307,9 @@ _minora_struere (
     p->stella.statua->materiae[a].emissiva = VERUM;
     redde _circulum_struere(p, &p->nota, 0.0f, 214.0f, 70.0f, 40.0f)
         && _circulum_struere(p, &p->notae_margo, 0.88f, 255.0f, 110.0f,
+            60.0f)
+        && _fasciam_struere(p, &p->fascia, 214.0f, 70.0f, 40.0f)
+        && _fasciam_struere(p, &p->fasciae_margo, 255.0f, 110.0f,
             60.0f);
 }
 
@@ -346,9 +398,14 @@ _gigantem_parare (
     constans StatuaFructus* fructus,
     constans StatuaFructus* saxum)
 {
-    hic_manens constans character* constans TITULI[CYCLI] = {
-        "idle", "walk", "wake", "roar", "throw", "slam", "tired",
-        "rise", "sweep_right", "sweep_left", "stagger", "die"
+    /* NIHIL: hoc genus cyclum non habet */
+    hic_manens constans character* constans TITULI[II][CYCLI] = {
+        { "idle", "walk", "wake", "roar", "throw", "slam", "tired",
+          "rise", "sweep_right", "sweep_left", "stagger", "die",
+          NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL },
+        { "idle", "walk", "wake", "roar", NIHIL, NIHIL, "tired",
+          "rise", NIHIL, NIHIL, "bonk", "die",
+          "smash", "leap", "windup", "whirl", "dizzy", "paw", "charge" }
     };
      StatuaMensura m;
                i32 k;
@@ -374,9 +431,17 @@ _gigantem_parare (
     }
     per (k = ZEPHYRUM; k < CYCLI; k++)
     {
-        p->cycli[k] = statua_cyclum_invenire(p->gigas.statua, TITULI[k],
-            NIHIL);
+        constans character* titulus = TITULI[p->trux ? I : ZEPHYRUM][k];
+
+        p->cycli[k] = titulus ? statua_cyclum_invenire(p->gigas.statua,
+            titulus, NIHIL) : -I;
     }
+    p->ferit   = _momentum(fructus, p->cycli[CYCLUS_FERIT], "ictus",
+        1.0f);
+    p->saltus  = _momentum(fructus, p->cycli[CYCLUS_SALIT], "saltus",
+        0.58f);
+    p->salit   = _momentum(fructus, p->cycli[CYCLUS_SALIT], "ictus",
+        1.1f);
     p->tollit   = _momentum(fructus, p->cycli[CYCLUS_IACIT], "tollit",
         0.36f);
     p->iacit    = _momentum(fructus, p->cycli[CYCLUS_IACIT], "ictus",
@@ -401,11 +466,12 @@ _gigantem_parare (
     redde p->altitudo > 0.01f;
 }
 
-GigasPictura*
-gigas_pictura_creare (
+interior GigasPictura*
+_picturam_creare (
                    Piscina* piscina,
     constans StatuaFructus* gigas,
-    constans StatuaFructus* saxum)
+    constans StatuaFructus* saxum,
+                       b32  trux)
 {
     GigasPictura* p = (GigasPictura*)piscina_allocare_ordinatum(
         piscina, magnitudo(*p), VIII);
@@ -415,12 +481,33 @@ gigas_pictura_creare (
         redde NIHIL;
     }
     memset(p, ZEPHYRUM, magnitudo(*p));
-    p->piscina = piscina;
+    p->piscina  = piscina;
+    p->trux     = trux;
     si (!_minora_struere(p) || !_gigantem_parare(p, gigas, saxum))
     {
         redde NIHIL;
     }
     redde p;
+}
+
+GigasPictura*
+gigas_pictura_creare (
+                   Piscina* piscina,
+    constans StatuaFructus* gigas,
+    constans StatuaFructus* saxum)
+{
+    redde _picturam_creare(piscina, gigas, saxum, FALSUM);
+}
+
+GigasPictura*
+trux_pictura_creare (
+                   Piscina* piscina,
+    constans StatuaFructus* trux)
+{
+    StatuaFructus nullum;
+
+    memset(&nullum, ZEPHYRUM, magnitudo(nullum));
+    redde _picturam_creare(piscina, trux, &nullum, VERUM);
 }
 
 
@@ -548,6 +635,90 @@ _finis (
         : 0.0f;
 }
 
+/* actus quos trux aliter pingit; FALSUM: ut lapideus */
+interior b32
+_cyclum_trucis (
+          constans GigasPictura* p,
+                            f32  t,
+                            f32* tempus,
+                 GigantisCyclus* cyclus)
+{
+    constans Gigas* g = &p->nunc;
+               f32  a = g->admonitio;
+
+    commutatio (g->actus)
+    {
+        casus GIGAS_FERIT:
+            *cyclus = CYCLUS_FERIT;
+            *tempus = t < a ? _aptare(t, 0.0f, a, 0.0f, p->ferit)
+                : _aptare(t, a, a + CLAVAE_CASUS, p->ferit,
+                    p->ferit + CLAVAE_CASUS);
+            redde VERUM;
+        casus GIGAS_SALIT:
+            *cyclus = CYCLUS_SALIT;
+            *tempus = t < a ? _aptare(t, 0.0f, a, 0.0f, p->saltus)
+                : _aptare(t, a, a + p->mores.saltus_volatus, p->saltus,
+                    p->salit);
+            redde VERUM;
+        casus GIGAS_ROTAT:
+            si (t < a)
+            {
+                *cyclus = CYCLUS_ROTATUM_PARAT;
+                *tempus = _aptare(t, 0.0f, a, 0.0f, _finis(p,
+                    CYCLUS_ROTATUM_PARAT));
+                redde VERUM;
+            }
+            *cyclus = CYCLUS_ROTAT;
+            t       = (t - a) / ROTATUS_ORBIS;
+            *tempus = (t - (f32)floor((f64)t)) * _finis(p,
+                CYCLUS_ROTAT);
+            redde VERUM;
+        casus GIGAS_CURRIT:
+            si (t < a)
+            {
+                *cyclus = CYCLUS_CURSUM_PARAT;
+                *tempus = _aptare(t, 0.0f, a, 0.0f, _finis(p,
+                    CYCLUS_CURSUM_PARAT));
+                redde VERUM;
+            }
+            *cyclus = CYCLUS_CURRIT;
+            *tempus = _finis(p, CYCLUS_CURRIT) * g->iter
+                / p->mores.altitudo;
+            redde VERUM;
+        casus GIGAS_HAERET:
+            si (g->prior == GIGAS_ROTAT)
+            {
+                *cyclus = CYCLUS_VERTIGO;
+                *tempus = t;
+                redde VERUM;
+            }
+            si (t >= HAERET_INITIUM)
+            {
+                redde FALSUM;
+            }
+            *cyclus = g->prior == GIGAS_SALIT ? CYCLUS_SALIT
+                : CYCLUS_FERIT;
+            *tempus = _aptare(t, 0.0f, HAERET_INITIUM,
+                g->prior == GIGAS_SALIT ? p->salit : p->ferit
+                + CLAVAE_CASUS, _finis(p, *cyclus));
+            redde VERUM;
+        casus GIGAS_TITUBAT:
+            si (t < TITUBAT_INITIUM)
+            {
+                redde FALSUM;
+            }
+            *cyclus  = CYCLUS_VERTIGO;
+            *tempus  = t - TITUBAT_INITIUM;
+            redde VERUM;
+        casus GIGAS_RESPIRAT:
+            *cyclus  = CYCLUS_FESSUS;
+            *tempus  = t;
+            redde VERUM;
+        ordinarius:
+            redde FALSUM;
+    }
+}
+
 interior GigantisCyclus
 _cyclum_eligere (
           constans GigasPictura* p,
@@ -559,6 +730,10 @@ _cyclum_eligere (
                f32  a = g->admonitio;
     GigantisCyclus  c;
 
+    si (p->trux && _cyclum_trucis(p, t, tempus, &c))
+    {
+        redde c;
+    }
     commutatio (g->actus)
     {
         casus GIGAS_DORMIT:
@@ -706,6 +881,108 @@ _notam_locare (
 }
 
 interior vacuum
+_fasciam_locare (
+         StatuaLocatae* index,
+        constans Forma* forma,
+                   f32  x,
+                   f32  y,
+                   f32  z,
+                   f32  angulus,
+                   f32  latitudo,
+                   f32  longitudo)
+{
+    StatuaLocata l;
+
+    memset(&l, ZEPHYRUM, magnitudo(l));
+    l.statua    = forma->statua;
+    l.matrices  = forma->matrices;
+    l.locatio   = stereometria_multiplicare(stereometria_multiplicare(
+        stereometria_translatio(_v(x, y, z)),
+        stereometria_rotatio_y(angulus)), stereometria_ex_trs(
+        _v(0.0f, 0.0f, 0.0f), stereometria_quaternio_identitas(),
+        _v(latitudo, 1.0f, longitudo)));
+    (vacuum)statua_locatae_addere(index, &l);
+}
+
+/* linea signata ab (x, z) secundum (ante_x, ante_z): margo, et fascia
+ * quae in longum crescit donec ictus cadat */
+interior vacuum
+_lineam_notare (
+          GigasPictura* p,
+         StatuaLocatae* index,
+                   f32  x,
+                   f32  z,
+                   f32  ante_x,
+                   f32  ante_z,
+                   f32  latitudo,
+                   f32  longitudo,
+                   f32  pars)
+{
+    f32 y        = _solum(p, x, z);
+    f32 angulus  = (f32)atan2((f64)ante_x, (f64)ante_z);
+    f32 m        = LINEAE_MARGO * p->mores.moles;
+    f32 intus    = latitudo - 0.5f * m;
+    f32 finis    = longitudo - m;
+
+    si (longitudo < 2.0f * m)
+    {
+        redde;
+    }
+    _fasciam_locare(index, &p->fasciae_margo, x + ante_z * intus,
+        y + 0.035f, z - ante_x * intus, angulus, 0.5f * m, longitudo);
+    _fasciam_locare(index, &p->fasciae_margo, x - ante_z * intus,
+        y + 0.035f, z + ante_x * intus, angulus, 0.5f * m, longitudo);
+    _fasciam_locare(index, &p->fasciae_margo, x + ante_x * finis,
+        y + 0.035f, z + ante_z * finis, angulus, latitudo, m);
+    pars = pars > 1.0f ? 1.0f : pars;
+    si (pars > 0.02f)
+    {
+        _fasciam_locare(index, &p->fascia, x, y + 0.03f, z, angulus,
+            latitudo - 1.6f * m, (longitudo - 1.6f * m) * pars);
+    }
+}
+
+/* quae trux in solo signat */
+interior vacuum
+_notas_trucis (
+          GigasPictura* p,
+         StatuaLocatae* index,
+                   f32  x,
+                   f32  z,
+                   f32  t)
+{
+            constans Gigas* g = &p->nunc;
+    constans PugnaCreatura* c = &p->corpus;
+       constans GigasMores* m = &p->mores;
+                       f32  a = g->admonitio;
+
+    commutatio (g->actus)
+    {
+        casus GIGAS_FERIT:
+            si (t < a)
+            {
+                _lineam_notare(p, index, x, z, c->ante_x, c->ante_z,
+                    m->clavae_latitudo, m->clavae_longitudo, t / a);
+            }
+            frange;
+        casus GIGAS_SALIT:
+            _notam_locare(p, index, g->meta_x, g->meta_z,
+                m->saltus_radius, t / (a + m->saltus_volatus));
+            frange;
+        casus GIGAS_ROTAT:
+            _notam_locare(p, index, x, z, m->rotatus_radius, t / a);
+            frange;
+        casus GIGAS_CURRIT:
+            _lineam_notare(p, index, x, z, c->ante_x, c->ante_z,
+                m->cursus_latitudo, g->longitudo + m->cursus_latitudo,
+                t / a);
+            frange;
+        ordinarius:
+            frange;
+    }
+}
+
+interior vacuum
 _saxa_locare (
           GigasPictura* p,
          StatuaLocatae* index,
@@ -731,7 +1008,8 @@ _saxa_locare (
         si (s.tempus > 0.0f)
         {
             _locare(index, p->saxum.statua, p->saxum.matrices, x,
-                y + 0.3f, z, s.tempus * 5.0f, p->saxi_scala
+                y + 0.3f * p->mores.moles, z, s.tempus * 5.0f
+                / p->mores.moles, p->saxi_scala * p->mores.moles
                 * (s.cadit ? 0.8f : 1.0f));
         }
     }
@@ -809,7 +1087,7 @@ _saxum_tentum_locare (
     m_z  = (a->e[XIV] + b->e[XIV]) * 0.5f * scala;
     _locare(index, p->saxum.statua, p->saxum.matrices,
         x + m_x * c + m_z * s, y + m_y, z - m_x * s + m_z * c, angulus,
-        p->saxi_scala);
+        p->saxi_scala * p->mores.moles);
 }
 
 interior vacuum
@@ -840,7 +1118,8 @@ _gigantem_locare (
     cyclus = p->cycli[_cyclum_eligere(p, t, mundi, &tempus)];
     _posituram_ponere(p, cyclus, tempus, mundi);
     admonet = (g->actus == GIGAS_IACIT || g->actus == GIGAS_QUASSAT
-        || g->actus == GIGAS_VERRIT) && residuum > 0.0f;
+        || g->actus == GIGAS_VERRIT || g->actus >= GIGAS_FERIT)
+        && residuum > 0.0f;
     /* parte ultima admonitionis micat, ante ictum rubet */
     si (   p->admonitio && admonet && residuum < 0.45f
         && (residuum < 0.14f || (i32)(residuum * 22.0f) % II == I))
@@ -867,12 +1146,18 @@ _gigantem_locare (
 
             _locare(index, p->stella.statua, p->stella.matrices,
                 x + c->ante_x * p->mores.altitudo * 0.3f
-                + (f32)sin((f64)a) * 0.8f, y + p->mores.altitudo
+                + (f32)sin((f64)a) * 0.8f * p->mores.moles, y
+                + p->mores.altitudo
                 * (g->actus == GIGAS_RESPIRAT ? 1.0f : 0.78f)
                 + 0.1f * (f32)sin((f64)(a * 2.0f)),
                 z + c->ante_z * p->mores.altitudo * 0.3f
-                + (f32)cos((f64)a) * 0.8f, a, 1.0f);
+                + (f32)cos((f64)a) * 0.8f * p->mores.moles, a,
+                p->mores.moles);
         }
+    }
+    si (p->trux)
+    {
+        _notas_trucis(p, index, x, z, t);
     }
     si (admonet && g->actus == GIGAS_IACIT && !g->ictum)
     {

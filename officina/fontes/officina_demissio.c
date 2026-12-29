@@ -7,6 +7,7 @@
 #include "officina_demissio.h"
 #include "tabula_dispersa.h"
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -614,10 +615,16 @@ _octetos_integri (
     }
 }
 
+interior b32
+_fluitantem_aestimare (
+               Demissio* d,
+    constans SilvaNodus* nodus,
+                    f64* valor_fructus);
+
 /* aestimator fluitantium staticus (aestimator publicus integralis
  * solum est): folium fluitans/integer, -, +, parenthesis, conversio */
 interior b32
-_fluitantem_aestimare (
+_fluitantem_crudum_aestimare (
                Demissio* d,
     constans SilvaNodus* nodus,
                     f64* valor_fructus)
@@ -731,6 +738,35 @@ _fluitantem_aestimare (
         redde VERUM;
     }
     redde FALSUM;
+}
+
+/* valor crudus per typum nodi: f32 rotundatur, integer truncatur
+ * (M6 2b.6; conversio scripta nodus suus est, ergo hic quoque) */
+interior b32
+_fluitantem_aestimare (
+               Demissio* d,
+    constans SilvaNodus* nodus,
+                    f64* valor_fructus)
+{
+    s32 mt;
+
+    nodus = _canonicus(nodus);
+    si (   nodus == NIHIL
+        || !_fluitantem_crudum_aestimare(d, nodus, valor_fructus))
+    {
+        redde FALSUM;
+    }
+    mt = _typus_medullae(silva_c89_typus_expressionis(d->sem, nodus));
+    si (mt == (s32)MEDULLA_TYPUS_F32)
+    {
+        *valor_fructus = (f64)(f32)*valor_fructus;
+    }
+    alioquin si (mt >= ZEPHYRUM && mt != (s32)MEDULLA_TYPUS_F64)
+    {
+        *valor_fructus = (*valor_fructus < 0.0)
+            ? ceil(*valor_fructus) : floor(*valor_fructus);
+    }
+    redde VERUM;
 }
 
 
@@ -3709,6 +3745,40 @@ _expressionem (
     redde fructus;
 }
 
+/* constans fluitans ut operandum typi FINALIS (M6 2b.6): idem typus =
+ * immediatum; fluitans in fluitantem = immediatum rotundatum; in
+ * integrum = conversio in medulla visibilis. Immediatum nudum in
+ * typo integro octetos fluitantis pro numero daret. */
+interior MedullaOperandum
+_fluitantem_convertere (
+               Demissio* d,
+    constans SilvaNodus* folium,
+                    f64  valor)
+{
+    constans TypusC89* naturalis = silva_c89_typus_expressionis(
+        d->sem, folium);
+    constans TypusC89* finalis      = _typus_finalis(d, folium);
+                  s32  mt_naturalis  =
+                      _typus_medullae(naturalis);
+                  s32 mt_finalis    =
+                      _typus_medullae(finalis);
+
+    /* typus finalis f32: machinula ipsa immediatum rotundat */
+    si (   mt_naturalis == mt_finalis
+        || mt_finalis   == (s32)MEDULLA_TYPUS_F32
+        || mt_naturalis < ZEPHYRUM || mt_finalis < ZEPHYRUM)
+    {
+        redde medulla_op_immediatum_f(valor);
+    }
+    si (mt_finalis == (s32)MEDULLA_TYPUS_F64)
+    {
+        redde medulla_op_immediatum_f((f64)(f32)valor);
+    }
+    redde medulla_op_registrum(_conversionem(d, folium,
+        _movere(d, folium, mt_naturalis, _registrum_temporarium(d),
+            medulla_op_immediatum_f(valor)), naturalis, finalis));
+}
+
 interior MedullaOperandum
 _ut_operandum (
                Demissio* d,
@@ -3752,7 +3822,8 @@ _ut_operandum (
             memcpy(littera, textus.datum,
                 (memoriae_index)textus.mensura);
             littera[textus.mensura] = '\0';
-            redde medulla_op_immediatum_f(strtod(littera, NIHIL));
+            redde _fluitantem_convertere(d, canonicus,
+                strtod(littera, NIHIL));
         }
     }
     redde medulla_op_registrum(_expressionem(d, nodus));

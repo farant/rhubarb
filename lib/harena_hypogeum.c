@@ -2,6 +2,7 @@
 
 #include "harena_hypogeum.h"
 #include "explosio.h"
+#include "hypogeum_castra.h"
 #include "pugna_automaton.h"
 #include <math.h>
 #include <string.h>
@@ -10,7 +11,8 @@
     ((f32)(HYPOGEUM_COLUMNAE * HYPOGEUM_LATUS) * 0.5f)
 #define MEDIUM_Z       ((f32)(HYPOGEUM_ORDINES * HYPOGEUM_LATUS) * 0.5f)
 #define SINE_UNDIS     1000000.0f
-#define ADESSE_MAXIMAE XX              /* ceterae sedes partiendis */
+#define AUTOMATI_RADIUS 0.35f          /* corpus lusoris */
+#define ADESSE_MAXIMAE XLVIII /* ceterae sedes partiendis */
 #define INTRARE        1.0f            /* a latere: intravit */
 #define TACTUS_CLAVIS  1.0f
 #define TACTUS_PORTAE  2.0f
@@ -28,6 +30,11 @@
 #define DUCTUS_LATUS   0.8f /* tam prope axem ostii transit */
 #define CAPSAE_PROPE   LXIV            /* circa corpus unum */
 #define MURI_SUMMUM    6.0f
+/* corpora sistunt altius quam pinguntur: caligae et pinnae supra murum
+ * pictum tollerent, unde lusor extra solum caderet */
+#define MURI_VERI      80.0f
+#define MURI_IMUM      -20.0f
+#define EXCELSUM       5.5f            /* hinc murus, non suggestus */
 #define SOLI_IMUM      (-2.0f)
 #define ASCENDI_POTEST 2.5f            /* altior: non solum */
 #define NUSQUAM        (-6.0f)         /* solum in hiatu */
@@ -38,7 +45,7 @@
 #define VITA_SERVATI   III
 #define TACTUS_ARAE    1.9f
 #define TACTUS_MERCEDIS 1.0f
-#define DOLII_LATUS    0.5f
+#define DOLII_LATUS    HARENA_DOLII_DIMIDIUM
 #define DOLII_SUMMUM   1.0f
 #define DOLII_IUXTA    1.3f            /* qui tangit, undique ferit */
 #define GIGANTIS_MARGO 2.4f            /* a muris aulae */
@@ -264,6 +271,8 @@ harena_hypogeum_mores_profundi (
     _portionem_augere(&m.thesaurus, fungi, limi);
     _portionem_augere(&m.arena, fungi, limi);
     _portionem_augere(&m.pontes, fungi, limi);
+    /* aula quadra IV habet: limi, qui partiuntur, tardius crescunt */
+    _portionem_augere(&m.aula, fungi, limi / II);
     per (k = ZEPHYRUM; k < HYPOGEUM_COMMUNIA_MAXIMA; k++)
     {
         _portionem_augere(&m.communia[k], fungi, limi);
@@ -301,7 +310,51 @@ _murum_addere (
                f32  profunditas)
 {
     redde _capsam_addere(h, x, z, latitudo, profunditas, 0.0f,
-        MURI_SUMMUM);
+        MURI_VERI);
+}
+
+/* murus infra solum quoque stat: in hiatum lapsus sub eo non transit */
+interior vacuum
+_muros_fundare (
+    HarenaHypogeum* h)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < h->capsarum; k++)
+    {
+        CollisioCapsa* c = &h->capsae[k];
+
+        si (   c->maximum[COLLISIO_Y] >= MURI_VERI
+            && c->minimum[COLLISIO_Y] < 0.01f)
+        {
+            c->minimum[COLLISIO_Y] = MURI_IMUM;
+        }
+    }
+}
+
+/* res mercatoris corpora sistunt; merces ipsae non */
+interior vacuum
+_castra_addere (
+    HarenaHypogeum* h)
+{
+    s32 cubiculum = hypogeum_castra_cubiculum(&h->solum);
+    f32 x;
+    f32 z;
+    i32 k;
+
+    si (cubiculum == HYPOGEUM_ABEST)
+    {
+        redde;
+    }
+    harena_hypogeum_medium(h, cubiculum, &x, &z);
+    per (k = ZEPHYRUM; k < HYPOGEUM_CASTRA_RES; k++)
+    {
+        HypogeumCastraLocus l = hypogeum_castra_locus(
+            (HypogeumCastraRes)k);
+
+        (vacuum)_capsam_addere(h, x + l.x, z + l.z, l.latus, l.latus,
+            0.0f, MURI_SUMMUM);
+    }
 }
 
 interior f32
@@ -531,6 +584,10 @@ _capsam_tollere (
 
     c->minimum[COLLISIO_Y] = -20.0f;
     c->maximum[COLLISIO_Y] = -18.0f;
+    si (h->corpora_doliorum)
+    {
+        harena_dolia_capsam_tollere(h->corpora_doliorum, index);
+    }
     _cellas_computare(h);
 }
 
@@ -602,7 +659,8 @@ _partes_ponere (
             i32 capsa = _capsam_addere(h, x + (f32)p->x * quarta,
                 z + (f32)p->z * quarta, (f32)p->latitudo * quarta,
                 (f32)p->profunditas * quarta, (f32)p->imum * quarta,
-                (f32)p->summum * quarta);
+                (f32)p->summum * quarta >= EXCELSUM ? MURI_VERI
+                : (f32)p->summum * quarta);
 
             si (   p->genus == HYPOGEUM_PARS_DOLIUM
                 && h->doliorum < HARENA_HYPOGEUM_DOLIA)
@@ -618,6 +676,20 @@ _partes_ponere (
             }
         }
     }
+}
+
+/* corpora quae solum non capiunt abeunt: dolia tum non accenduntur */
+interior b32
+_dolia_struere (
+    HarenaHypogeum* h)
+{
+    si (   h->corpora_doliorum
+        && !harena_dolia_struere(h->corpora_doliorum,
+        h->capsae, h->capsarum, h->dolia, h->doliorum))
+    {
+        h->corpora_doliorum = NIHIL;
+    }
+    redde h->corpora_doliorum != NIHIL;
 }
 
 /* muri inter cubicula, quadra vacua plena, res in mediis */
@@ -640,7 +712,9 @@ _capsas_ponere (
     per (k = I; k < p->capsarum; k++)
     {
         /* muri extremi conclavis; solum per cubicula ponitur */
-        h->capsae[h->capsarum++] = p->capsae[k];
+        h->capsae[h->capsarum]                      = p->capsae[k];
+        h->capsae[h->capsarum].maximum[COLLISIO_Y]  = MURI_VERI;
+        h->capsarum++;
     }
     per (k = ZEPHYRUM; k < (i32)h->solum.cubiculorum; k++)
     {
@@ -707,7 +781,10 @@ _capsas_ponere (
     harena_hypogeum_medium(h, h->solum.trochlea, &x, &z);
     (vacuum)_murum_addere(h, x, z, TROCHLEAE_LATUS,
         TROCHLEAE_LATUS);
+    _castra_addere(h);
+    _muros_fundare(h);
     _cellas_computare(h);
+    (vacuum)_dolia_struere(h);
 }
 
 interior b32
@@ -803,7 +880,7 @@ _solum_incipere (
     h->obstat                = FALSUM;
     h->ruderibus             = FALSUM;
     /* pugna nova est: gigas cum ea abiit, integer redit */
-    memset(&h->gigas, ZEPHYRUM, magnitudo(h->gigas));
+    memset(&h->gigantes, ZEPHYRUM, magnitudo(h->gigantes));
     h->gigas_victus  = FALSUM;
     h->ad_gigantem   = FALSUM;
     redde VERUM;
@@ -823,18 +900,28 @@ _solum_novum (
                     i32  alia_per    = h->alia_per;
                     s32  alia_prima  = h->alia_prima;
     constans GigasMores* gigantis    = h->gigantis;
+    constans GigasMores* truces      = h->truces;
+            HarenaDolia* corpora     = h->corpora_doliorum;
+                    s32  castra      = h->castra;
 
     memset(h, ZEPHYRUM, magnitudo(*h));
-    h->semen        = semen;
-    h->alia_per     = alia_per;
-    h->alia_prima   = alia_prima;
-    h->gigantis     = gigantis;
-    h->vita_addita  = viaticum->vita_addita;
-    h->amuleta      = viaticum->amuleta;
-    redde hypogeum_struere((s64)semen, ZEPHYRUM, ZEPHYRUM,
-            viaticum->profunditas, &h->solum, NIHIL)
-        && _solum_incipere(h, pugna, mores, incolarum,
-            viaticum->athletarum);
+    h->semen             = semen;
+    h->alia_per          = alia_per;
+    h->alia_prima        = alia_prima;
+    h->castra            = castra;
+    h->gigantis          = gigantis;
+    h->truces            = truces;
+    h->corpora_doliorum  = corpora;
+    h->vita_addita       = viaticum->vita_addita;
+    h->amuleta           = viaticum->amuleta;
+    si (!hypogeum_struere((s64)semen, ZEPHYRUM, ZEPHYRUM,
+        viaticum->profunditas, &h->solum, NIHIL))
+    {
+        redde FALSUM;
+    }
+    (vacuum)hypogeum_castra_ponere(&h->solum, castra);
+    redde _solum_incipere(h, pugna, mores, incolarum,
+        viaticum->athletarum);
 }
 
 b32
@@ -849,12 +936,30 @@ harena_hypogeum_incipere (
     HarenaViaticum v;
 
     memset(&v, ZEPHYRUM, magnitudo(v));
-    v.profunditas  = I;
-    v.athletarum   = athletarum;
-    h->alia_per    = ZEPHYRUM;
-    h->alia_prima  = ZEPHYRUM;
-    h->gigantis    = NIHIL;
+    v.profunditas        = I;
+    v.athletarum         = athletarum;
+    h->alia_per          = ZEPHYRUM;
+    h->alia_prima        = ZEPHYRUM;
+    h->castra            = ZEPHYRUM;
+    h->gigantis          = NIHIL;
+    h->truces            = NIHIL;
+    h->corpora_doliorum  = NIHIL;
     redde _solum_novum(h, pugna, mores, incolarum, semen, &v);
+}
+
+b32
+harena_hypogeum_castra_sinere (
+            HarenaHypogeum* h,
+                     Pugna* pugna,
+       constans PugnaMores* mores,
+    constans HypogeumMores* incolarum,
+                       s32  centesimae)
+{
+    HarenaViaticum v;
+
+    harena_hypogeum_viaticum(h, pugna, &v);
+    h->castra = centesimae;
+    redde harena_hypogeum_ex_viatico(h, pugna, mores, incolarum, &v);
 }
 
 b32
@@ -993,14 +1098,79 @@ _gigas_hic (
     redde h->gigantis && h->solum.arena != HYPOGEUM_ABEST;
 }
 
+i32
+harena_hypogeum_trucum (
+    s32 profunditas)
+{
+    s32 arena = profunditas / (s32)HYPOGEUM_ARENAE_PERIODUS;
+
+    redde arena < II ? ZEPHYRUM : (arena > (s32)GIGANTES_MAXIMI
+        ? GIGANTES_MAXIMI : (i32)arena - I);
+}
+
+constans GigasMores*
+harena_hypogeum_custodis_mores (
+    constans HarenaHypogeum* h)
+{
+    redde h->gigantis && h->truces && harena_hypogeum_trucum(
+        h->solum.profunditas) > ZEPHYRUM ? h->truces : h->gigantis;
+}
+
 interior b32
 _in_aula (
     constans HarenaHypogeum* h,
                         s32  cubiculum)
 {
-    redde cubiculum != HARENA_HYPOGEUM_NULLUM
-        && (cubiculum == h->solum.arena
-        || cubiculum == h->solum.trochlea);
+    redde hypogeum_in_arena(&h->solum, cubiculum);
+}
+
+/* aula sine muris locus unus est: qui partem intrat, totam intrat */
+interior b32
+_aula_eadem (
+    constans HarenaHypogeum* h,
+                        s32  a,
+                        s32  b)
+{
+    redde a == b || (h->solum.cubicula[a].magnum
+        && h->solum.cubicula[b].magnum)
+        || (_in_aula(h, a) && _in_aula(h, b));
+}
+
+b32
+harena_hypogeum_arenae_fines (
+    constans HarenaHypogeum* h,
+                        f32* minimum_x,
+                        f32* maximum_x,
+                        f32* minimum_z,
+                        f32* maximum_z)
+{
+    f32 latus = HARENA_HYPOGEUM_LATUS * 0.5f;
+    f32 x;
+    f32 z;
+    s32 k;
+
+    si (h->solum.arena == HYPOGEUM_ABEST)
+    {
+        redde FALSUM;
+    }
+    harena_hypogeum_medium(h, h->solum.arena, &x, &z);
+    *minimum_x = x - latus;
+    *maximum_x = x + latus;
+    *minimum_z = z - latus;
+    *maximum_z = z + latus;
+    per (k = ZEPHYRUM; k < h->solum.cubiculorum; k++)
+    {
+        si (!_in_aula(h, k))
+        {
+            perge;
+        }
+        harena_hypogeum_medium(h, k, &x, &z);
+        *minimum_x = x - latus < *minimum_x ? x - latus : *minimum_x;
+        *maximum_x = x + latus > *maximum_x ? x + latus : *maximum_x;
+        *minimum_z = z - latus < *minimum_z ? z - latus : *minimum_z;
+        *maximum_z = z + latus > *maximum_z ? z + latus : *maximum_z;
+    }
+    redde VERUM;
 }
 
 /* incolas cubiculi in pugnam, dormientes */
@@ -1064,10 +1234,14 @@ _incolas_curare (
                           s32 latius = harena_hypogeum_cubiculum(h,
                               a->x, a->z, 0.0f);
 
-        si (c != HARENA_HYPOGEUM_NULLUM)
+        per (j = ZEPHYRUM; c != HARENA_HYPOGEUM_NULLUM
+            && j < h->solum.cubiculorum; j++)
         {
-            intratum[c]  = VERUM;
-            h->visa[c]   = VERUM;
+            si (_aula_eadem(h, c, j))
+            {
+                intratum[j]  = VERUM;
+                h->visa[j]   = VERUM;
+            }
         }
         si (latius != HARENA_HYPOGEUM_NULLUM)
         {
@@ -1083,7 +1257,8 @@ _incolas_curare (
             per (j = ZEPHYRUM; j < h->solum.cubiculorum; j++)
             {
                 prope[j] = prope[j]
-                    || harena_hypogeum_iuncta(h, latius, j);
+                    || harena_hypogeum_iuncta(h, latius, j)
+                    || _aula_eadem(h, latius, j);
             }
         }
         si (a->actus != PUGNA_IACET || p->athletarum < II)
@@ -1321,22 +1496,26 @@ harena_hypogeum_in_cubiculo (
     s32 j;
     i32 k;
 
-    /* arena ostium proprium non habet: per trochleam intratur */
-    si (cubiculum == h->solum.arena)
+    /* arena ostium proprium non habet: per trochleam intratur; aula
+     * magna per ostium suum primum */
+    si (_in_aula(h, cubiculum))
     {
         cubiculum = h->solum.trochlea;
     }
-    harena_hypogeum_medium(h, cubiculum, &medium_x, &medium_z);
     per (j = ZEPHYRUM; j < h->solum.ostiorum; j++)
     {
         constans HypogeumOstium* o = &h->solum.ostia[j];
                             f32  x = (f32)o->x - MEDIUM_X;
                             f32  z = (f32)o->z - MEDIUM_Z;
+                            s32  intus;
 
-        si ((o->a != cubiculum && o->b != cubiculum) || o->amplum)
+        si (   o->amplum || (!_aula_eadem(h, o->a, cubiculum)
+            && !_aula_eadem(h, o->b, cubiculum)))
         {
             perge;
         }
+        intus = _aula_eadem(h, o->a, cubiculum) ? o->a : o->b;
+        harena_hypogeum_medium(h, intus, &medium_x, &medium_z);
         per (k = ZEPHYRUM; k < pugna->athletarum; k++)
         {
             PugnaAthleta* a = &pugna->athletae[k];
@@ -1651,8 +1830,8 @@ _amuleto_servare (
     _dicere(h, HARENA_NUNTIUS_SERVATUS);
 }
 
-/* gigas in arena iacet; vigilat dum lusor stans in aula est, et aulam
- * non relinquit. Qui extra aulam sunt, eos non attingit */
+/* custodes in arena iacent; vigilant dum lusor stans in aula est, et
+ * aulam non relinquunt. Qui extra aulam sunt, eos non attingunt */
 interior vacuum
 _gigantem_curare (
          HarenaHypogeum* h,
@@ -1660,46 +1839,50 @@ _gigantem_curare (
     constans PugnaMores* m,
                     f32  dt)
 {
-    PugnaCreatura* c;
-              f32  tuti[PUGNA_ATHLETAE];
-              b32  intus[PUGNA_ATHLETAE];
-              b32  vigilat = FALSUM;
-              f32  a_x;
-              f32  a_z;
-              f32  t_x;
-              f32  t_z;
-              f32  latus;
-              i32  k;
+    constans GigasMores* gm = harena_hypogeum_custodis_mores(h);
+                    f32  tuti[PUGNA_ATHLETAE];
+                    b32  intus[PUGNA_ATHLETAE];
+                    b32  vigilat = FALSUM;
+                    b32  dormiunt;
+                    f32  a_x;
+                    f32  a_z;
+                    f32  t_x;
+                    f32  t_z;
+                    f32  minimum_x;
+                    f32  maximum_x;
+                    f32  minimum_z;
+                    f32  maximum_z;
+                    i32  truces;
+                    i32  k;
 
-    si (!_gigas_hic(h))
+    si (!_gigas_hic(h) || !harena_hypogeum_arenae_fines(h, &minimum_x,
+        &maximum_x, &minimum_z, &maximum_z))
     {
         redde;
     }
-    latus = HARENA_HYPOGEUM_LATUS * 0.5f - GIGANTIS_MARGO;
     harena_hypogeum_medium(h, h->solum.arena, &a_x, &a_z);
     harena_hypogeum_medium(h, h->solum.trochlea, &t_x, &t_z);
-    si (   h->gigas.adest && h->gigas.actus == GIGAS_DORMIT
+    si (   gigantes_dormiunt(&h->gigantes)
         && h->gigas_athletarum != p->athletarum
-        && h->gigas.vita       == h->gigas.vita_summa)
+        && gigantes_integri(&h->gigantes))
     {
-        gigas_tollere(&h->gigas, p);    /* vita pro numero lusorum */
+        gigantes_tollere(&h->gigantes, p);  /* vita pro numero lusorum */
     }
-    si (!h->gigas.adest)
+    si (h->gigantes.numerus == ZEPHYRUM)
     {
-        si (!gigas_ponere(&h->gigas, p, m, h->gigantis, a_x, a_z,
+        truces = harena_hypogeum_trucum(h->solum.profunditas);
+        si (!gigantes_ponere(&h->gigantes, p, m, gm,
+            gm->genus == GIGAS_TRUX ? truces : I, a_x, a_z,
             a_x == t_x ? 0.0f : (t_x > a_x ? 1.0f : -1.0f),
             a_x == t_x ? (t_z > a_z ? 1.0f : -1.0f) : 0.0f))
         {
             redde;
         }
-        h->gigas_athletarum = p->athletarum;
-        latus = HARENA_HYPOGEUM_LATUS * 0.5f;
-        gigas_fines_ponere(&h->gigas, (a_x < t_x ? a_x : t_x) - latus,
-            (a_x > t_x ? a_x : t_x) + latus,
-            (a_z < t_z ? a_z : t_z) - latus,
-            (a_z > t_z ? a_z : t_z) + latus);
-        latus -= GIGANTIS_MARGO;
+        h->gigas_athletarum  = p->athletarum;
+        gigantes_fines_ponere(&h->gigantes, minimum_x, maximum_x,
+            minimum_z, maximum_z);
     }
+    dormiunt = gigantes_dormiunt(&h->gigantes);
     per (k = ZEPHYRUM; k < p->athletarum; k++)
     {
         PugnaAthleta* a = &p->athletae[k];
@@ -1708,16 +1891,16 @@ _gigantem_curare (
             a->z, 0.0f));
         tuti[k]   = a->tutum;
         vigilat   = vigilat || (a->actus != PUGNA_IACET && _in_aula(h,
-            harena_hypogeum_cubiculum(h, a->x, a->z, h->gigas.actus
-                == GIGAS_DORMIT ? INTRARE : 0.0f)));
+            harena_hypogeum_cubiculum(h, a->x, a->z, dormiunt
+                ? INTRARE : 0.0f)));
         si (!intus[k])
         {
             a->tutum = 1.0f;
         }
     }
-    h->gigas.visus        = vigilat ? 0.0f : 0.01f;
-    h->gigas.visus_finis  = vigilat ? 0.0f : 0.01f;
-    gigas_curare(&h->gigas, p, m, h->gigantis, dt);
+    gigantes_visum_ponere(&h->gigantes, vigilat ? 0.0f : 0.01f,
+        vigilat ? 0.0f : 0.01f);
+    gigantes_curare(&h->gigantes, p, m, gm, dt);
     per (k = ZEPHYRUM; k < p->athletarum; k++)
     {
         si (!intus[k])
@@ -1725,12 +1908,16 @@ _gigantem_curare (
             p->athletae[k].tutum = tuti[k];
         }
     }
-    c     = &p->creaturae[h->gigas.index];
-    c->x  = _cogere(c->x, (a_x < t_x ? a_x : t_x) - latus,
-        (a_x > t_x ? a_x : t_x) + latus);
-    c->z  = _cogere(c->z, (a_z < t_z ? a_z : t_z) - latus,
-        (a_z > t_z ? a_z : t_z) + latus);
-    si (h->gigas.actus == GIGAS_MORITUR && !h->gigas_victus)
+    per (k = ZEPHYRUM; k < h->gigantes.numerus; k++)
+    {
+        PugnaCreatura* c = &p->creaturae[h->gigantes.singuli[k].index];
+
+        c->x = _cogere(c->x, minimum_x + GIGANTIS_MARGO,
+            maximum_x - GIGANTIS_MARGO);
+        c->z = _cogere(c->z, minimum_z + GIGANTIS_MARGO,
+            maximum_z - GIGANTIS_MARGO);
+    }
+    si (gigantes_victi(&h->gigantes) && !h->gigas_victus)
     {
         h->gigas_victus = VERUM;
         _dicere(h, HARENA_NUNTIUS_GIGAS);
@@ -1874,9 +2061,8 @@ _coniungere (
     }
 }
 
-/* inter puncta nihil altius dolio stat? */
-interior b32
-_linea_patet (
+b32
+harena_hypogeum_linea_patet (
     constans HarenaHypogeum* h,
                         f32  x,
                         f32  z,
@@ -1954,41 +2140,28 @@ _ictu_tangitur (
 
 interior vacuum
 _explodere (
-              HarenaHypogeum* h,
-                       Pugna* p,
-         constans PugnaMores* m,
-      constans HypogeumMores* n,
-                HarenaDolium* d)
+                   HarenaHypogeum* h,
+                            Pugna* p,
+              constans PugnaMores* m,
+           constans HypogeumMores* n,
+     constans HarenaDoliiExplosio* e)
 {
-    ExplosioTactus tacti[EXPLOSIO_TACTI];
-               f32 radius  = (f32)n->dolii_radius
-                   / (f32)HYPOGEUM_QUARTAE;
-               i32 numerus = explosio_tangere(p, d->x, 0.0f, d->z,
-                   radius, 1.0f, tacti);
-               i32 k;
+    i32 k;
 
-    d->status = HARENA_DOLIUM_ABEST;
-    _capsam_tollere(h, d->capsa);
     si (p->eventuum < PUGNA_EVENTUS)
     {
-        _nuntiare(p, PUGNA_EVENTUS_EXPLODIT, d->x, d->z);
-        p->eventus[p->eventuum - I].vis = radius;
+        _nuntiare(p, PUGNA_EVENTUS_EXPLODIT, e->x, e->z);
+        p->eventus[p->eventuum - I].vis = h->dolii_radius;
     }
-    per (k = ZEPHYRUM; k < numerus; k++)
+    per (k = ZEPHYRUM; k < e->tactorum; k++)
     {
-        constans ExplosioTactus* t = &tacti[k];
-                            s32  damnum = t->athleta
+        constans ExplosioTactus* t = harena_dolia_tactus(
+            h->corpora_doliorum, e->primus + k);
+                            s32 damnum = t->athleta
                                 ? n->dolii_damnum_athletae
                                 : n->dolii_damnum;
-                            f32 x = t->athleta
-                                ? p->athletae[t->index].x
-                                : p->creaturae[t->index].x;
-                            f32 z = t->athleta
-                                ? p->athletae[t->index].z
-                                : p->creaturae[t->index].z;
 
-        si (   damnum <= ZEPHYRUM
-            || !_linea_patet(h, d->x, d->z, x, z))
+        si (damnum <= ZEPHYRUM)
         {
             perge;
         }
@@ -1997,18 +2170,72 @@ _explodere (
         (vacuum)explosio_ferre(p, m, t, damnum < I ? I : damnum,
             DOLII_IMPULSUS * t->vis);
     }
+}
+
+/* cellae circa locum: dolium motum viam mutat */
+interior vacuum
+_cellas_circa (
+    HarenaHypogeum* h,
+               f32  x,
+               f32  z)
+{
+    s32 c_x = (s32)floor((f64)(x + MEDIUM_X));
+    s32 c_z = (s32)floor((f64)(z + MEDIUM_Z));
+    s32 j;
+    s32 k;
+
+    per (j = c_z - II; j <= c_z + II; j++)
+    {
+        per (k = c_x - II; k <= c_x + II; k++)
+        {
+            si (   j >= ZEPHYRUM && j < CELLAE_Z && k >= ZEPHYRUM
+                && k < CELLAE_X)
+            {
+                h->cellae[j * CELLAE_X + k] = (i8)_locus_liber(h,
+                    (f32)k + 0.5f - MEDIUM_X, (f32)j + 0.5f - MEDIUM_Z);
+            }
+        }
+    }
+}
+
+/* mora, vis, catena: harena_dolia.h; hic pugna et cellae sequuntur */
+interior vacuum
+_ignes_curare (
+           HarenaHypogeum* h,
+                    Pugna* p,
+      constans PugnaMores* m,
+   constans HypogeumMores* n)
+{
+    HarenaDolium priora[HARENA_HYPOGEUM_DOLIA];
+             i32 quot;
+             i32 k;
+
+    memcpy(priora, h->dolia, magnitudo(priora));
+    quot = harena_dolia_gradi(h->corpora_doliorum, h->dolia,
+        h->doliorum, h->capsae, h->dolii_radius, DOLII_CATENA, p);
+    per (k = ZEPHYRUM; k < quot; k++)
+    {
+        _explodere(h, p, m, n, harena_dolia_explosio(
+            h->corpora_doliorum, k));
+    }
     per (k = ZEPHYRUM; k < h->doliorum; k++)
     {
-        HarenaDolium* v = &h->dolia[k];
-                 f32  x = v->x - d->x;
-                 f32  z = v->z - d->z;
+        constans HarenaDolium* d = &h->dolia[k];
 
-        si (   v->status != HARENA_DOLIUM_ABEST
-            && explosio_pars((f32)sqrt((f64)(x * x + z * z)), radius)
-                > 0.0f
-            && _linea_patet(h, d->x, d->z, v->x, v->z))
+        si (   d->status        == HARENA_DOLIUM_ABEST
+            && priora[k].status != HARENA_DOLIUM_ABEST)
         {
-            _accendere(v, p, DOLII_CATENA);
+            _capsam_tollere(h, d->capsa);
+        }
+        alioquin si (d->x != priora[k].x || d->z != priora[k].z)
+        {
+            _cellas_circa(h, priora[k].x, priora[k].z);
+            _cellas_circa(h, d->x, d->z);
+        }
+        si (   d->status        == HARENA_DOLIUM_ARDET
+            && priora[k].status == HARENA_DOLIUM_STAT)
+        {
+            _nuntiare(p, PUGNA_EVENTUS_ADMONET, d->x, d->z);
         }
     }
 }
@@ -2026,18 +2253,15 @@ _dolia_curare (
     i32 k;
 
     h->dolii_radius = (f32)n->dolii_radius / (f32)HYPOGEUM_QUARTAE;
+    si (!h->corpora_doliorum)
+    {
+        redde;
+    }
+    _ignes_curare(h, p, m, n);
     per (j = ZEPHYRUM; j < h->doliorum; j++)
     {
         HarenaDolium* d = &h->dolia[j];
 
-        si (d->status == HARENA_DOLIUM_ARDET)
-        {
-            d->mora--;
-            si (d->mora <= ZEPHYRUM)
-            {
-                _explodere(h, p, m, n, d);
-            }
-        }
         si (d->status != HARENA_DOLIUM_STAT)
         {
             perge;
@@ -2069,6 +2293,41 @@ _dolia_curare (
             {
                 _accendere(d, p, n->dolii_mora);
             }
+        }
+    }
+}
+
+b32
+harena_hypogeum_dolia_dare (
+    HarenaHypogeum* h,
+       HarenaDolia* corpora)
+{
+    h->corpora_doliorum = corpora;
+    redde _dolia_struere(h);
+}
+
+vacuum
+harena_hypogeum_dolia_accendere (
+            HarenaHypogeum* h,
+                     Pugna* pugna,
+    constans HypogeumMores* incolarum,
+                       f32  x,
+                       f32  z,
+                       f32  radius)
+{
+    f32 r = radius + DOLII_LATUS;
+    i32 j;
+
+    per (j = ZEPHYRUM; h->corpora_doliorum && j < h->doliorum; j++)
+    {
+        HarenaDolium* d    = &h->dolia[j];
+                 f32  d_x  = d->x - x;
+                 f32  d_z  = d->z - z;
+
+        si (   d->status == HARENA_DOLIUM_STAT
+            && d_x * d_x + d_z * d_z < r * r)
+        {
+            _accendere(d, pugna, incolarum->dolii_mora);
         }
     }
 }
@@ -2239,6 +2498,52 @@ _meta (
         : h->solum.trochlea, x, z);
 }
 
+/* hostis proximus post rem altam (rudera, columnam) latet? Tum circum
+ * eam eundum est, ad (x, z): recta uterque haereret */
+interior b32
+_hostis_obtectus (
+    constans HarenaHypogeum* h,
+             constans Pugna* p,
+      constans PugnaAthleta* a,
+                        f32* x,
+                        f32* z)
+{
+    f32 minimum = 1.0e9f;
+    f32 d_x;
+    f32 d_z;
+    f32 l;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+    {
+        constans PugnaCreatura* c = &p->creaturae[k];
+                           f32  d = (c->x - a->x) * (c->x - a->x)
+                               + (c->z - a->z) * (c->z - a->z);
+
+        si (c->adest && c->motus != PUGNA_MORITUR && d < minimum)
+        {
+            minimum  = d;
+            *x       = c->x;
+            *z       = c->z;
+        }
+    }
+    si (minimum >= 1.0e9f)
+    {
+        redde FALSUM;
+    }
+    /* latera ambo corporis, ne angulus haereat */
+    d_x  = -(*z - a->z);
+    d_z  = *x - a->x;
+    l    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    l    = l > 0.001f ? AUTOMATI_RADIUS / l : 0.0f;
+    d_x  *= l;
+    d_z  *= l;
+    redde !harena_hypogeum_linea_patet(h, a->x + d_x, a->z + d_z,
+            *x + d_x, *z + d_z)
+        || !harena_hypogeum_linea_patet(h, a->x - d_x, a->z - d_z,
+            *x - d_x, *z - d_z);
+}
+
 PugnaVoluntas
 harena_hypogeum_automaton (
     constans HarenaHypogeum* h,
@@ -2261,25 +2566,34 @@ harena_hypogeum_automaton (
     {
         PugnaCreatura* b = &hic.creaturae[k];
 
-        si (   b->adest && (b->dormit || b->aliena
-            || harena_hypogeum_cubiculum(h, b->x, b->z, 0.0f) != c))
+        si (b->adest)
         {
-            b->adest = FALSUM;
+            s32 illic = harena_hypogeum_cubiculum(h, b->x, b->z, 0.0f);
+
+            b->adest = !b->dormit && !b->aliena && (illic == c
+                || (illic != HARENA_HYPOGEUM_NULLUM
+                && c != HARENA_HYPOGEUM_NULLUM
+                && h->solum.cubicula[c].magnum
+                && h->solum.cubicula[illic].magnum));
         }
         hostes = hostes || (b->adest && b->motus != PUGNA_MORITUR);
     }
-    si (   h->gigas.adest && !h->gigas_victus
-        && h->gigas.actus != GIGAS_DORMIT && _in_aula(h, c))
+    si (   h->gigantes.numerus > ZEPHYRUM && !h->gigas_victus
+        && !gigantes_dormiunt(&h->gigantes) && _in_aula(h, c))
     {
-        redde gigas_automaton(&h->gigas, pugna, h->gigantis, athleta);
+        redde gigantes_automaton(&h->gigantes, pugna,
+            harena_hypogeum_custodis_mores(h), athleta);
     }
-    si (hostes)
+    si (hostes && !_hostis_obtectus(h, &hic, a, &x, &z))
     {
         redde pugna_automaton_voluntas(&hic, athleta);
     }
     memset(&v, ZEPHYRUM, magnitudo(v));
-    _meta(h, &x, &z);
-    si (   pugna->athletarum > I
+    si (!hostes)
+    {
+        _meta(h, &x, &z);
+    }
+    si (   !hostes && pugna->athletarum > I
         && pugna->athletae[I - athleta].actus == PUGNA_IACET)
     {
         /* socium levat */
@@ -2297,8 +2611,16 @@ harena_hypogeum_automaton (
     l = (f32)sqrt((f64)(x * x + z * z));
     si (l > 0.05f)
     {
-        v.x = x / l;
-        v.z = z / l;
+        f32 pars = 1.0f;
+
+        si (a->cursus_auctus > 0.0f)
+        {
+            /* velox prope metam lentius it, ne semper transiliat */
+            pars = (1.0f + l) / (1.0f + a->cursus_auctus);
+            pars = pars > 1.0f ? 1.0f : pars;
+        }
+        v.x = x / l * pars;
+        v.z = z / l * pars;
     }
     redde v;
 }

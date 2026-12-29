@@ -1,0 +1,219 @@
+/* artes.h - ARTES glandis: arbor cuius nodos lusor punctis emit, series
+ * servatae cum titulis, liber concursuum inventorum
+ *
+ * Regulae solae: neque pictura neque locus neque lima. Structura Artes
+ * sine indicibus est: tuto copiatur, ergo una ex rebus personae est
+ * quae inter mundum et hypogeum transeunt.
+ *
+ * ARBOR. Rami IACTUS_RAMI, in quoque ARTES_ORDINES nodi; nodus modus
+ * iactus est (iactus.h) idemque numerus. Nodus superior inferiorem
+ * eiusdem rami poscit. Omnia gratis redduntur, quandocumque.
+ *
+ * SERVATAE. Series nodorum cum titulo ex verbis duobus, ut sine
+ * clavibus (moderamine solo) nominari possit. Titulus primus ex nodis
+ * ipsis fit.
+ *
+ * LIBER. Concursus quos lusor invenit; ceteri indicium solum dant.
+ *
+ * USUS:
+ *   artes_incipere(&a);
+ *   exitus = artes_mutare(&a, ZEPHYRUM, IACTUS_FRIGIDA);
+ *   iactus.modi[k] = a.nodi[k];
+ *   artes_scribere(&a, linea);  ...  artes_legere(&a, linea);
+ */
+#ifndef ARTES_H
+#define ARTES_H
+
+/* <aedilis corpus="lib/artes.c"/> */
+
+#include "latina.h"
+#include "iactus.h"
+
+#define ARTES_ORDINES    III
+#define ARTES_NODI       XXI
+#define ARTES_LUSORES    II
+#define ARTES_PUNCTA     I          /* initio; vide artes_praemium.h */
+#define ARTES_PUNCTA_SUMMA  XXVIII  /* arbor tota */
+#define ARTES_SERVATAE   VIII
+#define ARTES_VERBA      XVI        /* tituli: quot prima, quot altera */
+#define ARTES_TITULUS_MAXIMUS  XXXII
+#define ARTES_LINEA_MAXIMA     CCLVI
+
+nomen structura {
+    i32 nodi;                       /* vexilla; 0: sedes vacua */
+    i32 primum;                     /* verba tituli */
+    i32 alterum;
+} ArtesServata;
+
+nomen structura {
+             s32 initium;           /* puncta gratis data */
+             s32 merita;            /* puncta parta: victoriis */
+             i32 nodi[ARTES_LUSORES];
+    ArtesServata servatae[ARTES_SERVATAE];
+             i32 inventa;           /* vexilla ArtesConcursus */
+} Artes;
+
+nomen enumeratio {
+    ARTES_ADDITA = ZEPHYRUM,
+    ARTES_ABLATA,                   /* cum superioribus */
+    ARTES_PAUPER,                   /* puncta non sufficiunt */
+    ARTES_CLAUSA                    /* inferior deest */
+} ArtesExitus;
+
+nomen enumeratio {
+    ARTES_CONCURSUS_VAPOR = ZEPHYRUM,
+    ARTES_CONCURSUS_FLAGRAT,
+    ARTES_CONCURSUS_CONDUCIT,
+    ARTES_CONCURSUS_EXSTINGUIT,
+    ARTES_CONCURSUS_FRANGIT,
+    ARTES_CONCURSUS_RUINA,          /* tres fractae intra secundam */
+    ARTES_CONCURSUS_CATENA,         /* fulmen quattuor tangit */
+    ARTES_CONCURSUS_TRIAS,          /* tria elementa in glande una */
+    ARTES_CONCURSUS_HORTUS,         /* turris elementum iacit */
+    ARTES_CONCURSUS_PROGENIES,      /* turris turrem gignit */
+    ARTES_CONCURSUS_PILA,           /* quater crevit et tangit */
+    ARTES_CONCURSUS_IN_AERE,        /* volantem tangit */
+    ARTES_CONCURSUS_RECEPTAE,       /* tres captae intra secundam */
+    ARTES_CONCURSUS_AMBAE_VIAE,     /* glacies et ignis relicta */
+    ARTES_CONCURSUUM
+} ArtesConcursus;
+
+/* nodi nulli; tres series exempli gratia iam servatae */
+vacuum
+artes_incipere (
+    Artes* a);
+
+/* quot habeantur; quisque lusor tot habet */
+s32
+artes_puncta (
+    constans Artes* a);
+
+/* puncta gratis: numerus mutari potest, tunc nodi qui iam constare
+ * nequeunt cadunt. VERUM: nodi alicuius mutati sunt */
+b32
+artes_initium_ponere (
+    Artes* a,
+      s32  initium);
+
+/* punctum lusori utrique; FALSUM si arbor tota iam emi potest */
+b32
+artes_punctum_addere (
+    Artes* a);
+
+s32
+artes_pretium (
+    i32 nodus);
+
+/* summa pretiorum */
+s32
+artes_sumptus (
+    i32 nodi);
+
+/* puncta nondum impensa */
+s32
+artes_residua (
+    constans Artes* a,
+               i32  lusor);
+
+b32
+artes_habet (
+    constans Artes* a,
+               i32  lusor,
+               i32  nodus);
+
+/* quid artes_mutare faceret, nihil mutando */
+ArtesExitus
+artes_iudicare (
+    constans Artes* a,
+               i32  lusor,
+               i32  nodus);
+
+/* nodus emitur aut, si habetur, redditur */
+ArtesExitus
+artes_mutare (
+    Artes* a,
+      i32  lusor,
+      i32  nodus);
+
+vacuum
+artes_reddere_omnes (
+    Artes* a,
+      i32  lusor);
+
+/* nodi quicumque: sine inferiore aut ultra puncta omittuntur. Redde
+ * vexilla quae manent */
+i32
+artes_ponere (
+    Artes* a,
+      i32  lusor,
+      i32  nodi);
+
+/* arbor lusoris in sedem; vacua sedem vacat. Titulus sedis occupatae
+ * manet */
+vacuum
+artes_servare (
+    Artes* a,
+      i32  lusor,
+      i32  sedes);
+
+/* FALSUM: sedes vacua */
+b32
+artes_revocare (
+    Artes* a,
+      i32  lusor,
+      i32  sedes);
+
+/* verbum primum per @primum gradus, alterum per @alterum */
+vacuum
+artes_titulum_mutare (
+    Artes* a,
+      i32  sedes,
+      s32  primum,
+      s32  alterum);
+
+/* "Frosty Cannon"; @titulus ARTES_TITULUS_MAXIMUS capit. Vacua: "" */
+vacuum
+artes_titulus (
+    constans Artes* a,
+               i32  sedes,
+         character* titulus);
+
+/* VERUM si novum est */
+b32
+artes_invenire (
+             Artes* a,
+    ArtesConcursus  concursus);
+
+b32
+artes_inventum (
+    constans Artes* a,
+    ArtesConcursus  concursus);
+
+/* Anglice: "Steam burst" */
+constans character*
+artes_concursus_titulus (
+    ArtesConcursus concursus);
+
+/* quid fiat: inventis */
+constans character*
+artes_concursus_descriptio (
+    ArtesConcursus concursus);
+
+/* ex quibus fiat: nondum inventis */
+constans character*
+artes_concursus_indicium (
+    ArtesConcursus concursus);
+
+/* linea una sine fine lineae; ARTES_LINEA_MAXIMA capit */
+vacuum
+artes_scribere (
+    constans Artes* a,
+         character* linea);
+
+/* linea prava aut versionis alienae: FALSUM, @a intacta */
+b32
+artes_legere (
+                 Artes* a,
+    constans character* linea);
+
+#endif /* ARTES_H */

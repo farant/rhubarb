@@ -7,9 +7,11 @@
 #include "aura_constitutio.h"
 #include "cadentia_constitutio.h"
 #include "grex_constitutio.h"
+#include "hypogeum_constitutio.h"
 #include "mundus_lusor_constitutio.h"
 #include "pugna_constitutio.h"
 #include "tormentum_lusor_constitutio.h"
+#include "unda_lusor_constitutio.h"
 #include "constitutio_additamenta.h"
 
 #include <string.h>
@@ -40,6 +42,22 @@ _acta_aperire (
     }
 }
 
+/* moduli quos hypogea soli legunt, iidem qui in tools/harena.c */
+interior b32
+_hypogea_instituere (
+    AmbulatorConstitutio* a,
+        ConstitutioCausa* causa)
+{
+    redde harena_mores_instituere(a->tabula, &a->visus, causa)
+        && hypogeum_constitutio_instituere(a->tabula, &a->incolarum,
+               causa)
+        && trux_mores_instituere(a->tabula, &a->truces, causa)
+        && harena_merces_mores_instituere(a->tabula, &a->mercium, causa)
+        && harena_iactus_mores_instituere(a->tabula, &a->iactuum, causa)
+        && harena_elementa_mores_instituere(a->tabula, &a->elementorum,
+               causa);
+}
+
 b32
 ambulator_constitutionem_creare (
                           AmbulatorConstitutio*  a,
@@ -56,10 +74,21 @@ ambulator_constitutionem_creare (
     a->cadentia   = cadentia_mores_ordinarii();
     a->lusor      = mundus_lusor_mores_ordinarii();
     a->tormentum  = tormentum_lusor_mores_ordinarii();
+    a->unda       = unda_lusor_mores_ordinarii();
     a->pugna      = pugna_mores_ordinarii();
     a->gigantis   = gigas_mores_ordinarii();
     a->gigantes   = ambulator_gigantes_mores_ordinarii();
+    a->praeda     = ambulator_praedae_mores_ordinarii();
+    a->castra     = castra_mores_ordinarii();
+    a->corvi      = ambulator_corvi_mores_ordinarii();
     a->acies      = acies_visus_mores_ordinarii();
+    a->artes      = artes_mores_ordinarii();
+    a->visus        = harena_mores_ordinarii();
+    a->incolarum    = hypogeum_mores_ordinarii();
+    a->truces       = trux_mores_ordinarii();
+    a->mercium      = harena_merces_mores_ordinarii();
+    a->iactuum      = harena_iactus_mores_ordinarii();
+    a->elementorum  = harena_elementa_mores_ordinarii();
     *vitia        = xar_creare(piscina, (i32)magnitudo(chorda));
     a->tabula     = constitutio_creare(piscina);
     si (!a->tabula)
@@ -101,6 +130,13 @@ ambulator_constitutionem_creare (
             causa.textus);
         redde FALSUM;
     }
+    si (!unda_lusor_constitutio_instituere(a->tabula, &a->unda,
+            &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "unda",
+            causa.textus);
+        redde FALSUM;
+    }
     si (!pugna_constitutio_instituere(a->tabula, &a->pugna, &causa))
     {
         constitutio_vitium_addere(*vitia, piscina, "pugna",
@@ -120,10 +156,43 @@ ambulator_constitutionem_creare (
             causa.textus);
         redde FALSUM;
     }
+    si (!ambulator_praedae_constitutio_instituere(a->tabula, &a->praeda,
+            &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "praeda",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!ambulator_castra_constitutio_instituere(a->tabula, &a->castra,
+            &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "castra",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!ambulator_corvi_constitutio_instituere(a->tabula, &a->corvi,
+            &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "corvi",
+            causa.textus);
+        redde FALSUM;
+    }
     si (!acies_visus_constitutio_instituere(a->tabula, &a->acies,
             &causa))
     {
         constitutio_vitium_addere(*vitia, piscina, "acies",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!artes_mores_instituere(a->tabula, &a->artes, &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "artes",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!_hypogea_instituere(a, &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "hypogea",
             causa.textus);
         redde FALSUM;
     }

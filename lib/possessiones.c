@@ -1,0 +1,522 @@
+/* possessiones.c - vide possessiones.h */
+
+#include "possessiones.h"
+#include "chorda.h"
+#include "constitutio.h"
+#include "filum.h"
+#include <stdio.h>
+#include <string.h>
+
+#define POSSESSOR        "possessiones"
+#define FORMAE_TITULUS   "possessiones.formae"
+#define FORMAE_MENSURA   LXIV
+#define ARTES_TITULUS    "possessiones.artes"
+#define SCHEDA           LXIV
+#define VIA_MENSURA      (LUDUS_SERVATUS_VIA_MAXIMA + XXXII)
+
+#define VALOR_NUMERUS(titulus, descriptio) \
+    { titulus, CONSTITUTIO_NUMERUS, "0", "0", NIHIL, NIHIL, NIHIL, \
+      descriptio, NIHIL, I, VERUM }
+#define VALOR_TEXTUS(titulus, maximum, descriptio) \
+    { titulus, CONSTITUTIO_TEXTUS, "", NIHIL, maximum, NIHIL, NIHIL, \
+      descriptio, NIHIL, I, VERUM }
+
+/* additur solum, nec quidquam renominatur: plagulae hominum sunt */
+hic_manens constans ConstitutioDeclaratio VALORES[] = {
+    VALOR_NUMERUS("possessiones.nummi", "Acorns in the purse"),
+    VALOR_NUMERUS("possessiones.crystalli", "Dash crystals"),
+    VALOR_NUMERUS("possessiones.caligae", "High jump boots"),
+    VALOR_NUMERUS("possessiones.pinnae", "Feathers"),
+    VALOR_NUMERUS("possessiones.calcei", "Pairs of swift shoes"),
+    VALOR_NUMERUS("possessiones.asseclae", "Pets"),
+    VALOR_TEXTUS(FORMAE_TITULUS, "63", "What each pet has grown into"),
+    VALOR_TEXTUS(ARTES_TITULUS, "255", "The skill tree")
+};
+
+nomen structura {
+    constans character* titulus;
+           PeculiumRes  res;
+} ResServata;
+
+/* cetera peculii statim consumuntur aut in formis sunt */
+hic_manens constans ResServata RES[] = {
+    { "possessiones.crystalli", PECULIUM_CRYSTALLUS },
+    { "possessiones.caligae",   PECULIUM_CALIGAE },
+    { "possessiones.pinnae",    PECULIUM_PINNA },
+    { "possessiones.calcei",    PECULIUM_CALCEI },
+    { "possessiones.asseclae",  PECULIUM_ASSECLA }
+};
+
+#define RERUM    ((i32)(magnitudo(RES) / magnitudo(RES[ZEPHYRUM])))
+
+hic_manens constans LudusServatusForma FORMA = {
+    POSSESSOR, I, NIHIL
+};
+
+structura PossessionesServatae {
+    LudusServatus* s;
+      Constitutio* tabula;
+     Possessiones  ultimae;          /* ut in plagula sunt */
+              b32  numquam_scripta;  /* creata, nihil commissum */
+           chorda  artes_ignotae;    /* linea quae legi non potest,
+                                      * verbatim; vacua: nulla */
+};
+
+vacuum
+possessiones_incipere (
+    Possessiones* p)
+{
+    memset(p, ZEPHYRUM, magnitudo(*p));
+    peculium_incipere(&p->peculium, ZEPHYRUM);
+    artes_incipere(&p->artes);
+}
+
+
+/* ==================================================
+ * Formae bestiolarum: littera una cuique
+ * ================================================== */
+
+interior vacuum
+_formas_scribere (
+    constans Peculium* p,
+            character  textus[FORMAE_MENSURA])
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < ASSECLAE_MAXIMUS; k++)
+    {
+        textus[k] = (character)('0' + (integer)p->formae[k]);
+    }
+    textus[ASSECLAE_MAXIMUS] = '\0';
+}
+
+/* forma ignota (plagula novior): simplex */
+interior vacuum
+_formas_legere (
+    Peculium* p,
+      chorda  textus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < ASSECLAE_MAXIMUS; k++)
+    {
+        i32 forma = k < textus.mensura && textus.datum[k] >= (i8)'0'
+            ? (i32)textus.datum[k] - (i32)'0' : (i32)ASSECLA_SIMPLEX;
+
+        p->formae[k] = forma < (i32)ASSECLAE_FORMAE
+            ? (AsseclaForma)forma : ASSECLA_SIMPLEX;
+    }
+}
+
+
+/* ==================================================
+ * Legere
+ * ================================================== */
+
+interior s32
+_numerus (
+    constans PossessionesServatae* s,
+               constans character* titulus)
+{
+    redde (s32)constitutio_numerus(s->tabula, constitutio_ansa(
+        s->tabula, titulus, CONSTITUTIO_NUMERUS, NIHIL));
+}
+
+/* textus vacuus: artes primae. FALSUM: textus est sed legi non
+ * potest (laesus aut novior); artes primae manent */
+interior b32
+_artes_legere (
+     Artes* a,
+    chorda  textus)
+{
+    character linea[ARTES_LINEA_MAXIMA];
+
+    si (textus.mensura <= ZEPHYRUM)
+    {
+        redde VERUM;
+    }
+    si (textus.mensura >= (i32)ARTES_LINEA_MAXIMA)
+    {
+        redde FALSUM;
+    }
+    memcpy(linea, textus.datum, (size_t)textus.mensura);
+    linea[textus.mensura] = '\0';
+    redde artes_legere(a, linea);
+}
+
+interior vacuum
+_legere (
+    PossessionesServatae* s,
+            Possessiones* p,
+                 Piscina* piscina)
+{
+    Peculium* c = &p->peculium;
+      chorda  artes;
+         i32  k;
+
+    possessiones_incipere(p);
+    peculium_nummos_addere(c, _numerus(s, "possessiones.nummi"));
+    per (k = ZEPHYRUM; k < RERUM; k++)
+    {
+        c->res[RES[k].res] = _numerus(s, RES[k].titulus);
+    }
+    si (c->res[PECULIUM_ASSECLA] > (s32)ASSECLAE_MAXIMUS)
+    {
+        c->res[PECULIUM_ASSECLA] = (s32)ASSECLAE_MAXIMUS;
+    }
+    _formas_legere(c, constitutio_textus(s->tabula, constitutio_ansa(
+        s->tabula, FORMAE_TITULUS, CONSTITUTIO_TEXTUS, NIHIL)));
+    artes = constitutio_textus(s->tabula, constitutio_ansa(s->tabula,
+        ARTES_TITULUS, CONSTITUTIO_TEXTUS, NIHIL));
+    si (!_artes_legere(&p->artes, artes))
+    {
+        s->artes_ignotae = chorda_transcribere(artes, piscina);
+    }
+}
+
+/* plagulam CLAUSAM transcribere et octetis conferre */
+interior b32
+_plagulam_copiare (
+    constans character* fons,
+    constans character* meta,
+               Piscina* piscina)
+{
+    character comes[VIA_MENSURA];
+       chorda a;
+       chorda b;
+
+    sprintf(comes, "%s-wal", fons);
+    si (filum_existit(comes) || !filum_copiare(fons, meta))
+    {
+        redde FALSUM;
+    }
+    a = filum_legere_totum(fons, piscina);
+    b = filum_legere_totum(meta, piscina);
+    redde a.mensura > ZEPHYRUM && chorda_aequalis(a, b);
+}
+
+/* exemplar plagulae CLAUSAE, semel per lineam ignotam quamque */
+interior b32
+_exemplar_condere (
+    constans character* via,
+                chorda  linea,
+               Piscina* piscina)
+{
+    character exemplar[VIA_MENSURA];
+    character meta[VIA_MENSURA];
+          i32 signum = 5381u;
+          i32 k;
+
+    per (k = ZEPHYRUM; k < linea.mensura; k++)
+    {
+        signum = (signum * 33u) ^ (i32)(insignatus character)
+            linea.datum[k];
+    }
+    sprintf(exemplar, "%s.artes-%08x", via, (insignatus integer)signum);
+    si (filum_existit(exemplar))
+    {
+        redde VERUM;
+    }
+    sprintf(meta, "%s.artes-fit", via);
+    redde _plagulam_copiare(via, meta, piscina)
+        && filum_movere(meta, exemplar);
+}
+
+interior PossessionesServatae*
+_aperire (
+    constans character* via,
+               Piscina* piscina,
+          Possessiones* p,
+   LudusServatusStatus* status)
+{
+    PossessionesServatae* s;
+    LudusServatusNotitia  notitia;
+
+    possessiones_incipere(p);
+    *status  = LUDUS_SERVATUS_INACCESSUS;
+    s        = (PossessionesServatae*)piscina_allocare_ordinatum(
+        piscina, magnitudo(*s), VIII);
+    si (!s)
+    {
+        redde NIHIL;
+    }
+    memset(s, ZEPHYRUM, magnitudo(*s));
+    s->tabula = constitutio_creare(piscina);
+    si (   !s->tabula
+        || !constitutio_modulum_instituere(s->tabula, POSSESSOR, I,
+               NIHIL)
+        || !constitutio_valores_declarare(s->tabula, POSSESSOR, VALORES,
+               (i32)(magnitudo(VALORES) / magnitudo(VALORES[ZEPHYRUM])),
+               NIHIL))
+    {
+        redde NIHIL;
+    }
+    memset(&notitia, ZEPHYRUM, magnitudo(notitia));
+    s->s = ludus_servatus_aperire(via, &FORMA, s->tabula, piscina,
+        &notitia);
+    *status = notitia.status;
+    si (!s->s)
+    {
+        constitutio_destruere(s->tabula);
+        redde NIHIL;
+    }
+    s->numquam_scripta = notitia.status == LUDUS_SERVATUS_VACUUS
+        || (   notitia.index.tempus == ZEPHYRUM
+            && notitia.index.summa.mensura == ZEPHYRUM);
+    _legere(s, p, piscina);
+    s->ultimae = *p;
+    redde s;
+}
+
+PossessionesServatae*
+possessiones_aperire (
+    constans character* via,
+               Piscina* piscina,
+          Possessiones* p,
+   LudusServatusStatus* status)
+{
+    PossessionesServatae* s = _aperire(via, piscina, p, status);
+
+    si (!possessiones_artes_ignotae(s))
+    {
+        redde s;
+    }
+    /* clauditur ut exemplar integrum sit, deinde iterum aperitur */
+    possessiones_claudere(s);
+    si (!_exemplar_condere(via, s->artes_ignotae, piscina))
+    {
+        possessiones_incipere(p);
+        *status = LUDUS_SERVATUS_INACCESSUS;
+        redde NIHIL;
+    }
+    redde _aperire(via, piscina, p, status);
+}
+
+b32
+possessiones_artes_ignotae (
+    constans PossessionesServatae* s)
+{
+    redde s && s->artes_ignotae.mensura > ZEPHYRUM;
+}
+
+vacuum
+possessiones_claudere (
+    PossessionesServatae* s)
+{
+    si (!s)
+    {
+        redde;
+    }
+    ludus_servatus_claudere(s->s);
+    constitutio_destruere(s->tabula);
+}
+
+
+/* ==================================================
+ * Scribere
+ * ================================================== */
+
+interior chorda
+_ch (
+    constans character* literae)
+{
+    chorda c;
+
+    c.datum    = (i8*)(memoriae_index)literae;
+    c.mensura  = (i32)strlen(literae);
+    redde c;
+}
+
+b32
+possessiones_servare (
+     PossessionesServatae* s,
+    constans Possessiones* p,
+                      s64  tempus)
+{
+      constans Peculium* c = &p->peculium;
+     LudusServatusIndex  index;
+                Piscina* scheda;
+        ConstitutioGrex* grex;
+              character  formae[FORMAE_MENSURA];
+              character  artes[ARTES_LINEA_MAXIMA];
+              character  summa[CXXVIII];
+                    b32  factum;
+                    i32  k;
+
+    si (!s || memcmp(p, &s->ultimae, magnitudo(*p)) == ZEPHYRUM)
+    {
+        redde VERUM;
+    }
+    scheda = piscina_generare_dynamicum("possessiones", SCHEDA * M);
+    si (!scheda)
+    {
+        redde FALSUM;
+    }
+    grex = ludus_servatus_gregem_incipere(s->s, "", tempus, scheda);
+    constitutio_grex_ponere(grex, "possessiones.nummi",
+        constitutio_valor_numerus(c->nummi));
+    per (k = ZEPHYRUM; k < RERUM; k++)
+    {
+        constitutio_grex_ponere(grex, RES[k].titulus,
+            constitutio_valor_numerus(c->res[RES[k].res]));
+    }
+    _formas_scribere(c, formae);
+    constitutio_grex_ponere(grex, FORMAE_TITULUS,
+        constitutio_valor_crudus(_ch(formae)));
+    artes_scribere(&p->artes, artes);
+    constitutio_grex_ponere(grex, ARTES_TITULUS,
+        constitutio_valor_crudus(possessiones_artes_ignotae(s)
+            ? s->artes_ignotae : _ch(artes)));
+    sprintf(summa, "%d %s, %d pets", (integer)c->nummi,
+        peculium_nummi_titulus(c->nummi),
+        (integer)c->res[PECULIUM_ASSECLA]);
+    memset(&index, ZEPHYRUM, magnitudo(index));
+    index.summa   = _ch(summa);
+    index.tempus  = tempus;
+    factum = ludus_servatus_committere(s->s, grex, &index, NIHIL);
+    si (factum)
+    {
+        s->ultimae = *p;
+    }
+    piscina_destruere(scheda);
+    redde factum;
+}
+
+
+/* ==================================================
+ * Transferre
+ * ================================================== */
+
+/* data in viam transitus scribere et relegere: VERUM solum si plagula
+ * clausa eadem reddit. Reliquiae laesae cursus prioris seponuntur */
+interior b32
+_transitum_facere (
+        constans character* via,
+     constans Possessiones* data,
+                   Piscina* piscina,
+                       s64  tempus,
+       LudusServatusStatus* status)
+{
+    PossessionesServatae* s;
+            Possessiones  lecta;
+                     b32  factum;
+
+    s = _aperire(via, piscina, &lecta, status);
+    si (!s && *status != LUDUS_SERVATUS_OCCUPATUS)
+    {
+        si (!ludus_servatus_seponere(via, piscina, NIHIL))
+        {
+            redde FALSUM;
+        }
+        s = _aperire(via, piscina, &lecta, status);
+    }
+    si (!s)
+    {
+        redde FALSUM;
+    }
+    *status  = LUDUS_SERVATUS_INACCESSUS;
+    factum   = possessiones_servare(s, data, tempus);
+    possessiones_claudere(s);
+    si (!factum)
+    {
+        redde FALSUM;
+    }
+    s = _aperire(via, piscina, &lecta, status);
+    si (!s)
+    {
+        redde FALSUM;
+    }
+    possessiones_claudere(s);
+    *status = LUDUS_SERVATUS_INACCESSUS;
+    redde memcmp(data, &lecta, magnitudo(*data)) == ZEPHYRUM;
+}
+
+/* plagula quae est, sed in qua nihil umquam commissum est. Laesa aut
+ * tenta: FALSUM, manet ut est */
+interior b32
+_numquam_scripta (
+    constans character* via,
+               Piscina* piscina)
+{
+    PossessionesServatae* s;
+            Possessiones  p;
+     LudusServatusStatus  status;
+
+    s = _aperire(via, piscina, &p, &status);
+    si (!s)
+    {
+        redde FALSUM;
+    }
+    possessiones_claudere(s);
+    redde s->numquam_scripta;
+}
+
+PossessionesTranslatio
+possessiones_transferre (
+    constans character* vetus,
+    constans character* nova,
+               Piscina* piscina,
+                   s64  tempus,
+   LudusServatusStatus* status)
+{
+    PossessionesServatae* s;
+            Possessiones  data;
+     LudusServatusStatus  causa;
+               character  transitus[VIA_MENSURA];
+               character  comes[VIA_MENSURA];
+                     b32  nova_est;
+
+    si (!status)
+    {
+        status = &causa;
+    }
+    *status = LUDUS_SERVATUS_VACUUS;
+    nova_est = filum_existit(nova);
+    si (   !filum_existit(vetus)
+        || (nova_est && !_numquam_scripta(nova, piscina)))
+    {
+        redde POSSESSIONES_NIHIL_TRANSFERENDUM;
+    }
+    *status = LUDUS_SERVATUS_INACCESSUS;
+    si (strlen(nova) > LUDUS_SERVATUS_VIA_MAXIMA - XXXII)
+    {
+        redde POSSESSIONES_TRANSLATIO_FRACTA;
+    }
+    s = _aperire(vetus, piscina, &data, status);
+    si (!s)
+    {
+        redde POSSESSIONES_TRANSLATIO_FRACTA;
+    }
+    possessiones_claudere(s);
+    si (s->numquam_scripta)
+    {
+        *status = LUDUS_SERVATUS_VACUUS;
+        redde POSSESSIONES_NIHIL_TRANSFERENDUM;
+    }
+    /* linea artium ignota: plagula tota ut est transcribitur */
+    sprintf(transitus, "%s.transitus", nova);
+    sprintf(comes, "%s-wal", transitus);
+    si (possessiones_artes_ignotae(s))
+    {
+        si (   !ludus_servatus_seponere(transitus, piscina, NIHIL)
+            || !_plagulam_copiare(vetus, transitus, piscina))
+        {
+            redde POSSESSIONES_TRANSLATIO_FRACTA;
+        }
+    }
+    alioquin si (!_transitum_facere(transitus, &data, piscina, tempus,
+        status))
+    {
+        redde POSSESSIONES_TRANSLATIO_FRACTA;
+    }
+    *status = LUDUS_SERVATUS_INACCESSUS;
+    si (   filum_existit(comes)
+        || (nova_est && !ludus_servatus_seponere(nova, piscina, NIHIL))
+        || filum_existit(nova)
+        || !filum_movere(transitus, nova))
+    {
+        redde POSSESSIONES_TRANSLATIO_FRACTA;
+    }
+    *status = LUDUS_SERVATUS_BONUS;
+    redde POSSESSIONES_TRANSLATAE;
+}

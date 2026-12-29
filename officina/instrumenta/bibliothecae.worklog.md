@@ -125,3 +125,31 @@ implementation, look for `lib/<x>_macos.m` on disk
 (`_viam_macos_solam`). One naming rule, same on every host. The
 fixed lists in probatio_officina_bibliothecae "mundus totus" are
 the proof that this equals the old detection on today's tree.
+
+## 2026-12-26 - M6 2b.1: the variant is the host's, and can be pinned
+
+The loader asked aedilis for the "posix" variant on every host. On
+Windows that would load `x_posix.c` bodies the native build there
+never uses. Now the variant is a field of the resolver: default
+"windows" on Windows and "posix" elsewhere (`VARIANS_ONERIS`), set
+with `bibliothecae_variantem_ponere(b, "posix" | "windows")`; any
+other name is refused and the variant stays.
+
+Every user of the loader gets the host default: interpretare,
+sessio, cursor, census_nativus. On Windows the session therefore
+answers `#include "fenestra.h"` differently: under "posix" the
+header is refused as macOS-only (`lib/fenestra_macos.m`); under
+"windows" it has a body, `lib/fenestra_windows.c`, which cannot be
+lowered yet (`windows.h` is absent in the Windows lexicon) and the
+session says `bibliotheca demitti nequit: lib/fenestra_windows.c`.
+probatio_officina_sessio expects that text on Windows.
+
+Tests: the suite's helper pins "posix", so the old sections judge
+the same thing on every host; new section "varians windows" pins
+"windows" and runs everywhere, the Mac included (fenestra_tempus
+and fenestra resolve to their `_windows.c` files; an unknown name is
+refused). A planted wrong variant turned 5 of its 10 checks red.
+
+Not looked at: `_viam_macos_solam` under the Windows variant (a
+header whose only body is `.m` and has no `_windows.c` is still
+refused as macOS-only, which is right, but no test pins it).

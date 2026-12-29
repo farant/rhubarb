@@ -1,0 +1,13 @@
+<interrogationes unitas="peculium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I sell upgrades to a player and make them work?
+    <responsum symbolum="peculium_tabernam_struere peculium_emere peculium_augere" via="probationes/probatio_peculium.c">peculium_tabernam_struere
+      picks three offers from a seed and a depth. peculium_emere takes the
+      price and marks the offer sold. Before every pugna_gradi call
+      peculium_augere for each fighter: it writes the extra dashes, jumps
+      and speed into PugnaAthleta. Prices, limits and strengths are in
+      PeculiumMores.</responsum>
+  </interrogatio>
+
+</interrogationes>

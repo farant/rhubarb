@@ -45,6 +45,8 @@ nomen structura {
                  b32  legit;        /* lectam primam multiplicat */
                  f32  z;
                  i32  vocationes;
+                 b32  vacat;
+      PictrixTextura  lecta_altera;
                  i32  latitudo;     /* quae transitus vidit */
                  i32  altitudo;
                  i32  metae_latitudo;
@@ -71,6 +73,7 @@ _opus_pingere (
     o->metae_latitudo  = t->metae_latitudo;
     o->metae_altitudo  = t->metae_altitudo;
     o->lecta           = t->lectae[ZEPHYRUM];
+    o->lecta_altera    = t->lectae[I];
     memset(&propria, ZEPHYRUM, magnitudo(propria));
     memcpy(propria.color, o->color, magnitudo(propria.color));
     propria.modus[0] = o->legit ? 1.0f : 0.0f;
@@ -440,6 +443,84 @@ _sectio_ordo (
     CREDO_AEQUALIS_I32(transfert.vocationes, II);
     CREDO_AEQUALIS_I32(_intus(&s), COLOR_FUNDI);
     CREDO_AEQUALIS_I32(_extra(&s), COLOR_FUNDI);
+    _scaenam_claudere(&s);
+}
+
+interior b32
+_opus_vacat (
+    constans vacuum* contextus)
+{
+    redde ((constans Opus*)contextus)->vacat;
+}
+
+/* transitus vacans: nec functio vocatur nec meta tangitur; meta quam
+ * nemo alius scripsit lectori ansam ZEPHYRAM dat */
+interior vacuum
+_sectio_vacans (
+    CredoContextus* c)
+{
+                        Scaena s;
+                          Opus fundus;
+                          Opus super;
+                          Opus sola;
+                          Opus transfert;
+    PictrixTransitusDescriptio d;
+
+    si (!_scaenam(c, &s))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    fundus     = _opus(&s, &s.planus, 1.0f, 0.0f, 0.0f, 1.0f, FALSUM);
+    super      = _opus(&s, &s.planus, 0.0f, 1.0f, 0.0f, 1.0f, FALSUM);
+    sola       = super;
+    transfert  = _opus(&s, &s.planus, 1.0f, 1.0f, 1.0f, 1.0f, VERUM);
+    CREDO_VERUM(pictrix_ordo_metam_declarare(s.ordo, "a",
+        PICTRIX_META_RGBA8));
+    CREDO_VERUM(pictrix_ordo_metam_declarare(s.ordo, "b",
+        PICTRIX_META_RGBA8));
+    d = _descriptio("fundus", NIHIL, "a", NIHIL, VERUM, &fundus);
+    CREDO_VERUM(pictrix_ordo_transitum_addere(s.ordo, &d));
+    d        = _descriptio("super", NIHIL, "a", NIHIL, FALSUM, &super);
+    d.vacat  = _opus_vacat;
+    CREDO_VERUM(pictrix_ordo_transitum_addere(s.ordo, &d));
+    d        = _descriptio("sola", NIHIL, "b", NIHIL, FALSUM, &sola);
+    d.vacat  = _opus_vacat;
+    CREDO_VERUM(pictrix_ordo_transitum_addere(s.ordo, &d));
+    d = _descriptio("transfert", "a", PICTRIX_ORDO_FENESTRA, NIHIL,
+        FALSUM, &transfert);
+    d.legit[I] = "b";
+    CREDO_VERUM(pictrix_ordo_transitum_addere(s.ordo, &d));
+
+    CREDO_GRADUS("non vacant: ut ceteri currunt");
+    CREDO_NECESSE(_quadrum(&s));
+    CREDO_AEQUALIS_I32(super.vocationes, I);
+    CREDO_AEQUALIS_I32(pictrix_ordo_cursus(s.ordo), IV);
+    CREDO_VERUM(transfert.lecta_altera.ansa != ZEPHYRUM);
+    CREDO_AEQUALIS_I32(_alieni_intus(&s, RGBA(0u, 255u, 0u, 255u)),
+        ZEPHYRUM);
+
+    CREDO_GRADUS("vacant: pictura prioris manet, meta sola non datur");
+    super.vacat  = VERUM;
+    sola.vacat   = VERUM;
+    CREDO_NECESSE(_quadrum(&s));
+    CREDO_AEQUALIS_I32(super.vocationes, I);
+    CREDO_AEQUALIS_I32(sola.vocationes, I);
+    CREDO_AEQUALIS_I32(pictrix_ordo_cursus(s.ordo), VI);
+    CREDO_VERUM(transfert.lecta.ansa != ZEPHYRUM);
+    CREDO_AEQUALIS_I32(transfert.lecta_altera.ansa, ZEPHYRUM);
+    CREDO_VERUM(pictrix_ordo_transitus_ms(s.ordo, I) < 0.0);
+    CREDO_AEQUALIS_I32(_alieni_intus(&s, RGBA(255u, 0u, 0u, 255u)),
+        ZEPHYRUM);
+
+    CREDO_GRADUS("iterum currunt");
+    super.vacat  = FALSUM;
+    sola.vacat   = FALSUM;
+    CREDO_NECESSE(_quadrum(&s));
+    CREDO_AEQUALIS_I32(super.vocationes, II);
+    CREDO_VERUM(transfert.lecta_altera.ansa != ZEPHYRUM);
+    CREDO_AEQUALIS_I32(_alieni_intus(&s, RGBA(0u, 255u, 0u, 255u)),
+        ZEPHYRUM);
     _scaenam_claudere(&s);
 }
 
@@ -1001,6 +1082,7 @@ _sectio_tempora (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "vacua", _sectio_vacua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ordo", _sectio_ordo, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "vacans", _sectio_vacans, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nihil_vetus", _sectio_nihil_vetus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "profunditas_vetus", _sectio_profunditas_vetus, NIHIL, NIHIL,
       NIHIL, NIHIL },
