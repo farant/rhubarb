@@ -2002,6 +2002,7 @@ _oves_parare (
 #define GIGANTIS_STATUA     "statuae/mossy-golem.glb"
 #define GIGANTIS_SAXUM      "statuae/golem-boulder.glb"
 #define GIGANTIS_AUDITUS    45.0f
+#define ACIES_GIGANTIS      0.6f         /* pars hebetudinis ablata */
 #define GIGANTIS_LINEA      320          /* vita, pixela */
 #define SIGNI_LITTERA       VI           /* latitudo litterae parvae */
 
@@ -2097,12 +2098,14 @@ _gigantis_gradum_ornare (
         cursus->gigantis_id = id;
     }
     gigas_picturam_gradui(cursus->gigantis_pictura, g, pugna,
-        &cursus->constitutio.gigantis);
-    ambulator_pugna_picturam_gigantis(cursus->pugnae_pictura, g);
+        &cursus->pugna.gigas.mores);
+    ambulator_pugna_picturam_gigantis(cursus->pugnae_pictura, g,
+        cursus->pugna.gigas.mores.moles);
     si (cursus->pugnae_sonant)
     {
         gigas_sonum_gradui(&cursus->gigantis_soni, &cursus->sonus, g,
-            p->x, p->z, GIGANTIS_AUDITUS);
+            p->x, p->z, ambulator_gigantis_spatium(
+                &cursus->pugna.gigas, GIGANTIS_AUDITUS));
     }
 }
 
@@ -2536,6 +2539,15 @@ _auram_curare (
     aura_nubes_gradi(&cursus->nubes, cursus->ventus, ms);
 }
 
+/* 0 .. I: quantum gigas vigilans oculum removerit */
+interior f32
+_recessus (
+    constans Cursus* cursus)
+{
+    redde cursus->pugna_valet && _in_terra(cursus)
+        ? ambulator_gigantis_recessus(&cursus->pugna.gigas) : 0.0f;
+}
+
 /* semel per quadrum, ante passum: valores tabulae communis mutati in
  * mores modulorum. Aura coacta metam statim tenet; quae iussu portus
  * lente fluit, ad metam novam pergit */
@@ -2545,6 +2557,10 @@ _constitutionem_curare (
 {
     (vacuum)ambulator_constitutionem_applicare(&cursus->constitutio);
     cursus->ambulator.latus.lusor.mores  = cursus->constitutio.lusor;
+    /* gigas vigilans: oculus leniter recedit */
+    cursus->ambulator.latus.lusor.mores.oculi_distantia *= 1.0f
+        + (cursus->constitutio.gigantes.recessus - 1.0f)
+        * _recessus(cursus);
     cursus->ambulator.latus.iactor.mores =
         cursus->constitutio.tormentum;
     si (cursus->constitutio.oves_mutatae && cursus->oves)
@@ -4437,7 +4453,9 @@ _aciem_in_lucem (
                              f32  via_z;
                 AciesVisusStatus  acies;
 
-    acies.vis = _aciei_vis(cursus);
+    /* gigas et persona ambo legendi sunt */
+    acies.vis = _aciei_vis(cursus)
+        * (1.0f - ACIES_GIGANTIS * _recessus(cursus));
     si (cursus->acies == ACIES_NULLA || !(acies.vis > 0.0f))
     {
         redde;
@@ -4518,6 +4536,37 @@ _lucem_quadri (
     _aciem_in_lucem(cursus, oculus, &lux);
     _aquam_in_lucem(cursus, &lux);
     redde lux;
+}
+
+/* gigas vigilans maior est quam ut in quadro sit: oculus leniter
+ * sursum spectat, persona infra medium stat */
+interior vacuum
+_ad_gigantem_suspicere (
+    constans Cursus* cursus,
+       StatuaOculus* oculus)
+{
+    oculus->inclinatio -= cursus->constitutio.gigantes.suspectus
+        * _recessus(cursus);
+}
+
+/* ictus gigantis oculum quatiunt; tempus pugnae, ut passu fixo eadem
+ * pictura fiat */
+interior vacuum
+_oculum_quatere (
+    constans Cursus* cursus,
+       StatuaOculus* oculus)
+{
+    constans AmbulatorPugna* a = &cursus->pugna;
+    f32 vis  = a->gigas.tremor * cursus->constitutio.gigantes.quassatio;
+    f64 t    = (f64)(((f32)a->pugna.passus + a->pars) * PUGNA_DT);
+
+    si (!cursus->pugna_valet || !(vis > 0.002f) || !_in_terra(cursus))
+    {
+        redde;
+    }
+    oculus->locus.x += vis * 0.6f * (f32)sin(t * 71.0);
+    oculus->locus.y += vis * (f32)sin(t * 93.0);
+    oculus->locus.z += vis * 0.6f * (f32)sin(t * 83.0);
 }
 
 /* oculus ad caelum aut e specula (optiones imaginum) */
@@ -4702,6 +4751,8 @@ _scaenam_pingere (
             &scaena.oculus);
 
         _oculum_attollere(cursus, &scaena.oculus);
+        _ad_gigantem_suspicere(cursus, &scaena.oculus);
+        _oculum_quatere(cursus, &scaena.oculus);
         si (statua_locatae_scaenam_pingere(cursus->pro.index,
             cursus->pro.sp, &scaena.oculus, x, y, latitudo, altitudo,
             &lux,

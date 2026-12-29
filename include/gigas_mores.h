@@ -43,10 +43,23 @@ nomen structura {
     f32 verrendi_quies;          /* occasio brevis */
     s32 damnum;                  /* athletae, omnis oppugnatio */
     s32 corda;                   /* gradu novo relicta */
+    f32 moles;                   /* gigas_mores_augere: spatia certaminis
+                                  * cum corpore crescunt. I; extra
+                                  * tabulam */
 } GigasMores;
 
 GigasMores
 gigas_mores_ordinarii (vacuum);
+
+/* idem gigas @moles-plo maior: corpus et quidquid ferit pari ratione
+ * crescunt; admonitiones, volatus et gressus radice eius lentiores aut
+ * longiores, ut effugere tempus sit. Altitudo undae et vita eaedem
+ * manent: persona non altius salit */
+vacuum
+gigas_mores_augere (
+    constans GigasMores* mores,
+                    f32  moles,
+             GigasMores* exitus);
 
 /* modulum "gigas" instituere et @mores (ordinarios) ligare */
 b32
