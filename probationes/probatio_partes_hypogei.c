@@ -3,6 +3,7 @@
 
 #include "latina.h"
 #include "credo.h"
+#include "hypogeum_partes.h"
 #include "partes_hypogei.h"
 #include "piscina.h"
 #include <string.h>
@@ -179,10 +180,57 @@ _sectio_pravae (vacuum)
     piscina_destruere(piscina);
 }
 
+interior vacuum
+_sectio_hypogeum (vacuum)
+{
+    s32 semen;
+
+    /* quas mensuras hypogeum poscit, eas partes ferunt: aliter pars
+     * corpus haberet et non videretur */
+    per (semen = ZEPHYRUM; semen < XL; semen++)
+    {
+           Hypogeum solum;
+       HypogeumPars partes[HYPOGEUM_PARTES_MAXIMAE];
+                s32 cubiculum;
+
+        CREDO_VERUM(hypogeum_struere((s64)semen, II, III, semen % VI
+            + I, &solum, NIHIL));
+        per (cubiculum = ZEPHYRUM; cubiculum < solum.cubiculorum;
+            cubiculum++)
+        {
+            s32 n = hypogeum_partes(&solum, cubiculum, partes);
+            s32 k;
+
+            per (k = ZEPHYRUM; k < n; k++)
+            {
+                PartisForma f = partes_hypogei_forma(partes[k].genus
+                    == HYPOGEUM_PARS_PULPITUM ? PARS_SUGGESTUS
+                    : partes[k].genus == HYPOGEUM_PARS_SOLUM
+                        ? PARS_SOLUM : PARS_PONS);
+
+                si (   partes[k].genus > HYPOGEUM_PARS_MOLES
+                    || partes[k].genus == HYPOGEUM_PARS_COLUMNA)
+                {
+                    perge;
+                }
+                f.longitudo  = (i32)partes[k].latitudo;
+                f.latitudo   = (i32)partes[k].profunditas;
+                si (f.genus == PARS_SUGGESTUS)
+                {
+                    f.imum    = partes[k].imum;
+                    f.summum  = partes[k].summum;
+                }
+                CREDO_VERUM(partes_hypogei_valet(&f));
+            }
+        }
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "genera", _sectio_genera, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mensurae", _sectio_mensurae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "capsae", _sectio_capsae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "hypogeum", _sectio_hypogeum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pravae", _sectio_pravae, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

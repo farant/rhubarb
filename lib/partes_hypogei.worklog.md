@@ -22,3 +22,9 @@ Design:
   materials and do not light the rock.
 - The first platform top was a fan of triangles around the middle and looked
   like a cut pie; it is now a grid slightly below the rim.
+
+Fran approved the look on 2026-12-28. The dungeon now draws with these pieces
+(lib/harena_hypogeum_pictura.c, `_ex_partibus`): even floors are caverns, odd
+floors cellars. Solid rock is drawn 1.25 high although its box is 6, so that
+players behind it stay visible. The dungeon keeps its own chest and barrel,
+because those open and burn.
