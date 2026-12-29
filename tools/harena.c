@@ -2329,6 +2329,8 @@ _ludere (
     }
     si (o->fixus)
     {
+        (vacuum)harena_sonum_aperire(&cursus->sonus, cursus->piscina,
+            o->res, 0.0f);            /* tacet, sed vocari potest */
         _ansa_fixa(cursus, o);
     }
     alioquin
