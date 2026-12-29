@@ -11,7 +11,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#define PARS       0.75f
 #define LATUS      IV          /* cellae -IV .. III */
 
 /* loca: idonea, in cella sua, eadem semper, generum variorum */
@@ -22,6 +21,7 @@ probare_loca (
     TerrenumRegio regio = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
            Castra castra;
            Castra iterum;
+      CastraMores mores       = castra_mores_ordinarii();
               i32 generum[IV]  = { 0, 0, 0, 0 };
               i32 numerus      = ZEPHYRUM;
               i32 mala         = ZEPHYRUM;
@@ -33,10 +33,10 @@ probare_loca (
     {
         per (i = -LATUS; i < LATUS; i++)
         {
-            b32 inventa = castra_cellae(VII, PARS, &regio, i, j,
+            b32 inventa = castra_cellae(VII, mores, &regio, i, j,
                 &castra);
 
-            si (castra_cellae(VII, PARS, &regio, i, j, &iterum)
+            si (castra_cellae(VII, mores, &regio, i, j, &iterum)
                 != inventa)
             {
                 inaequalia++;
@@ -65,10 +65,11 @@ probare_loca (
     }
     CREDO_AEQUALIS_I32(mala, ZEPHYRUM);
     CREDO_AEQUALIS_I32(inaequalia, ZEPHYRUM);
-    CREDO_VERUM(numerus >= X);
-    CREDO_VERUM(numerus <= XL);
-    /* non omnia in prato */
-    CREDO_VERUM(numerus - generum[CASTRA_IN_PRATO] >= III);
+    CREDO_VERUM(numerus >= III);
+    CREDO_VERUM(numerus <= XX);
+    /* pleraque ad aliquid insigne, pauca in prato */
+    CREDO_VERUM(numerus - generum[CASTRA_IN_PRATO]
+        > generum[CASTRA_IN_PRATO]);
 }
 
 /* parte nulla castra nulla */
@@ -78,11 +79,14 @@ probare_nulla (
 {
     TerrenumRegio regio = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
            Castra castra;
+      CastraMores mores;
               i32 k;
 
+    mores.pars   = 0.0f;
+    mores.prata  = 1.0f;
     per (k = ZEPHYRUM; k < X; k++)
     {
-        CREDO_FALSUM(castra_cellae(VII, 0.0f, &regio, (s32)k, ZEPHYRUM,
+        CREDO_FALSUM(castra_cellae(VII, mores, &regio, (s32)k, ZEPHYRUM,
             &castra));
     }
 }
@@ -94,6 +98,7 @@ probare_indicem (
 {
     TerrenumRegio regio = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
       CastraIndex index;
+      CastraMores mores;
               i32 vocatus = ZEPHYRUM;
               i32 k;
 
@@ -105,13 +110,25 @@ probare_indicem (
         vocatus++;
     }
     CREDO_VERUM(castra_index_quietus(&index));
+    /* mores iidem nihil turbant; alii omnia denuo quaerunt */
+    mores = castra_mores_ordinarii();
+    castra_mores_ponere(&index, &mores);
+    CREDO_VERUM(castra_index_quietus(&index));
+    mores.prata = 1.0f;
+    castra_mores_ponere(&index, &mores);
+    CREDO_FALSUM(castra_index_quietus(&index));
+    dum (!castra_index_quietus(&index) && vocatus < 2000)
+    {
+        (vacuum)castra_indicem_curare(&index, &regio, 10.0f, 10.0f);
+        vocatus++;
+    }
     per (k = ZEPHYRUM; k < CASTRA_VICINA; k++)
     {
         constans CastraCella* c = &index.cellae[k];
                       Castra  directa;
                          b32  inventa;
 
-        inventa = castra_cellae(index.semen, index.pars, &regio,
+        inventa = castra_cellae(index.semen, index.mores, &regio,
             c->cella_x, c->cella_z, &directa);
         CREDO_VERUM(c->lecta);
         CREDO_AEQUALIS_I32((i32)c->adsunt, (i32)inventa);

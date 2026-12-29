@@ -50,10 +50,17 @@ nomen structura {
             i64 semen;       /* castrorum; numquam 0 */
 } Castra;
 
+nomen structura {
+    f32 pars;       /* quot cellae (0 .. 1) omnino temptent */
+    f32 prata;      /* quot earum quae nihil insigne habent in prato
+                     * castra ferant */
+} CastraMores;
+
 /* quaestio cellae unius per gradus */
 nomen structura {
       Sors sors;
        i64 antrorum_semen;
+       b32 prato_licet;
        f32 imum_x;          /* angulus cellae */
        f32 imum_z;
        s32 cella_x;
@@ -83,12 +90,21 @@ nomen structura {
 
 nomen structura {
             i64 semen;
-            f32 pars;                 /* 0 .. 1: quot cellae temptent */
+    CastraMores mores;
     CastraCella cellae[CASTRA_VICINA];
             b32 quaeritur;
             i32 quaesita;             /* index cellae */
 CastraQuaesitio quaesitio;
 } CastraIndex;
+
+CastraMores
+castra_mores_ordinarii (vacuum);
+
+/* mores novi: cellae omnes denuo quaerendae. Iidem: nihil fit */
+vacuum
+castra_mores_ponere (
+            CastraIndex* index,
+    constans CastraMores* mores);
 
 vacuum
 castra_indicem_incipere (
@@ -120,7 +136,7 @@ castra_proxima (
 b32
 castra_cellae (
                        i64  semen,
-                       f32  pars,
+                       CastraMores  mores,
     constans TerrenumRegio* regio,
                        s32  cella_x,
                        s32  cella_z,
@@ -132,7 +148,7 @@ vacuum
 castra_quaestionem_incipere (
     CastraQuaesitio* q,
                 i64  semen,
-                f32  pars,
+                CastraMores  mores,
                 s32  cella_x,
                 s32  cella_z);
 

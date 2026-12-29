@@ -337,7 +337,7 @@ vacuum
 castra_quaestionem_incipere (
     CastraQuaesitio* q,
                 i64  semen,
-                f32  pars,
+                CastraMores  mores,
                 s32  cella_x,
                 s32  cella_z)
 {
@@ -352,8 +352,11 @@ castra_quaestionem_incipere (
     q->imum_x          = (f32)cella_x * CASTRA_CELLA;
     q->imum_z          = (f32)cella_z * CASTRA_CELLA;
     q->castra.semen    = (i64)sors_proximum(&q->sors) | I;
+    /* ex semine, non ex sorte: mores loca ceterorum non movent */
+    q->prato_licet     = (f32)((q->castra.semen >> XVI) & 0xFFFF)
+        / 65536.0f < mores.prata;
     q->primum          = sors_intra(&q->sors, II);
-    si (sors_f32(&q->sors) >= pars)
+    si (sors_f32(&q->sors) >= mores.pars)
     {
         q->gradus = GRADUS_PRATI + I;       /* nihil quaeritur */
     }
@@ -389,7 +392,7 @@ castra_quaestionem_gradui (
     }
     alioquin
     {
-        inventa = _in_prato(q, regio);
+        inventa = q->prato_licet && _in_prato(q, regio);
     }
     redde inventa ? CASTRA_INVENTA
         : q->gradus > GRADUS_PRATI ? CASTRA_NULLA : CASTRA_QUAERUNTUR;
@@ -398,7 +401,7 @@ castra_quaestionem_gradui (
 b32
 castra_cellae (
                        i64  semen,
-                       f32  pars,
+                       CastraMores  mores,
     constans TerrenumRegio* regio,
                        s32  cella_x,
                        s32  cella_z,
@@ -407,7 +410,7 @@ castra_cellae (
     CastraQuaesitio q;
        CastraExitus exitus;
 
-    castra_quaestionem_incipere(&q, semen, pars, cella_x, cella_z);
+    castra_quaestionem_incipere(&q, semen, mores, cella_x, cella_z);
     fac
     {
         exitus = castra_quaestionem_gradui(&q, regio);
@@ -422,6 +425,32 @@ castra_cellae (
  * Index
  * ================================================== */
 
+CastraMores
+castra_mores_ordinarii (vacuum)
+{
+    CastraMores m;
+
+    m.pars   = 0.75f;
+    m.prata  = 0.15f;
+    redde m;
+}
+
+vacuum
+castra_mores_ponere (
+            CastraIndex* index,
+    constans CastraMores* mores)
+{
+    i64 semen = index->semen;
+
+    si (   index->mores.pars == mores->pars
+        && index->mores.prata == mores->prata)
+    {
+        redde;
+    }
+    castra_indicem_incipere(index, semen);
+    index->mores = *mores;
+}
+
 vacuum
 castra_indicem_incipere (
     CastraIndex* index,
@@ -429,7 +458,7 @@ castra_indicem_incipere (
 {
     memset(index, ZEPHYRUM, magnitudo(*index));
     index->semen  = semen;
-    index->pars   = 0.75f;
+    index->mores  = castra_mores_ordinarii();
 }
 
 b32
@@ -490,7 +519,7 @@ castra_indicem_curare (
                 index->quaeritur  = VERUM;
                 index->quaesita   = k;
                 castra_quaestionem_incipere(&index->quaesitio,
-                    index->semen, index->pars, c_x, c_z);
+                    index->semen, index->mores, c_x, c_z);
                 redde aderant;
             }
         }
