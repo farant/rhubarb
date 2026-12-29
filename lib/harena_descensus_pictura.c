@@ -23,10 +23,11 @@ harena_descensus_picturam_creare (
     p->gigantis  = gigantis;
     p->hypogei   = harena_hypogeum_pictura_creare(piscina);
     p->mercium   = harena_merces_pictura_creare(piscina);
+    p->iactuum   = harena_iactus_pictura_creare(piscina);
     p->saltus    = harena_saltus_pictura_creare(piscina);
     p->carrus    = harena_carrus_pictura_creare(piscina);
     redde pictura && gigantis && p->hypogei && p->mercium && p->saltus
-        && p->carrus;
+        && p->carrus && p->iactuum;
 }
 
 /* solum et, si adest, gigas eius */
@@ -41,6 +42,8 @@ _locare (
 
     harena_hypogeum_locare(p->hypogei, index, mundi);
     harena_merces_locare(p->mercium, &p->descensus->merces, h, index,
+        mundi);
+    harena_iactus_locare(p->iactuum, &p->descensus->iactus, index,
         mundi);
     si (p->gigas_pingitur && harena_hypogeum_patet(h, h->solum.arena))
     {
@@ -103,6 +106,7 @@ harena_descensus_picturam_gradui (
     }
     harena_hypogeum_picturam_gradui(p->hypogei,
         &p->descensus->hypogeum);
+    harena_iactus_picturam_gradui(&p->descensus->iactus, p->pictura);
 }
 
 vacuum
@@ -171,6 +175,7 @@ harena_descensus_sonare (
     {
         harena_sonum_rei(sonus, HARENA_SONUS_NEGAT);
     }
+    harena_iactus_sonare(&d->iactus, sonus);
 }
 
 interior vacuum

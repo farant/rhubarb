@@ -21,6 +21,7 @@
 #include "harena_descensus.h"
 #include "harena_gigas_pictura.h"
 #include "harena_hypogeum_pictura.h"
+#include "harena_iactus_pictura.h"
 #include "harena_merces_pictura.h"
 #include "harena_mores.h"
 #include "harena_pictura.h"
@@ -39,6 +40,7 @@ nomen structura {
        HarenaCarrusPictura* carrus;
         HarenaGigasPictura* gigantis;
        HarenaMercesPictura* mercium;
+       HarenaIactusPictura* iactuum;
   constans HarenaDescensus* descensus;
                        b32  gigas_pingitur;
 } HarenaDescensusPictura;

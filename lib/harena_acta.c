@@ -9,6 +9,9 @@
 #define FUGA         IV
 /* actiones et axes secundi post primi */
 #define ACTIONES     III
+/* iactus post utrumque */
+#define AXES_IACTUS      IV
+#define ACTIONES_IACTUS  VI
 
 hic_manens constans character* constans TITULI[] = {
     "ictus", "saltus", "fuga", NIHIL
@@ -16,15 +19,21 @@ hic_manens constans character* constans TITULI[] = {
 hic_manens constans character* constans TITULI_DUORUM[] = {
     "ictus", "saltus", "fuga", "ictus_ii", "saltus_ii", "fuga_ii", NIHIL
 };
+hic_manens constans character* constans TITULI_IACTUS[] = {
+    "ictus", "saltus", "fuga", "ictus_ii", "saltus_ii", "fuga_ii",
+    "iactus", "iactus_ii", NIHIL
+};
 hic_manens constans ActaLudiForma FORMA         = { II, TITULI };
 hic_manens constans ActaLudiForma FORMA_DUORUM  = { IV, TITULI_DUORUM };
+hic_manens constans ActaLudiForma FORMA_IACTUS  = { VIII,
+    TITULI_IACTUS };
 
 b32
 harena_acta_creare (
     ActaLudi* acta,
      Piscina* piscina)
 {
-    redde acta_ludi_creare(acta, &FORMA_DUORUM, ACTA_MAXIMA, piscina);
+    redde acta_ludi_creare(acta, &FORMA_IACTUS, ACTA_MAXIMA, piscina);
 }
 
 b32
@@ -38,6 +47,8 @@ harena_acta_legere (
     redde (acta_ludi_creare(acta, &FORMA, ACTA_MAXIMA, piscina)
             && acta_ludi_legere(acta, textus, &linea))
         || (acta_ludi_creare(acta, &FORMA_DUORUM, ACTA_MAXIMA, piscina)
+            && acta_ludi_legere(acta, textus, &linea))
+        || (acta_ludi_creare(acta, &FORMA_IACTUS, ACTA_MAXIMA, piscina)
             && acta_ludi_legere(acta, textus, &linea));
 }
 
@@ -54,8 +65,18 @@ harena_acta_scribere (
     {
         constans ActaLudiVoluntas* v = &acta->acta[k].voluntas;
 
-        si (   !acta->acta[k].iussum && (v->axes[II] || v->axes[III]
-            || v->actiones >> ACTIONES))
+        si (acta->acta[k].iussum)
+        {
+            perge;
+        }
+        si (   v->axes[IV] || v->axes[V] || v->axes[VI] || v->axes[VII]
+            || v->actiones >> ACTIONES_IACTUS)
+        {
+            hic.forma = FORMA_IACTUS;
+            frange;
+        }
+        si (   v->axes[II] || v->axes[III]
+            || v->actiones >> ACTIONES)
         {
             hic.forma = FORMA_DUORUM;
         }
@@ -72,10 +93,20 @@ harena_acta_voluntas (
     redde voluntas;
 }
 
+IactusVoluntas
+harena_acta_iactus (
+    IactusVoluntas voluntas)
+{
+    voluntas.x = (f32)acta_ludi_centesimae(voluntas.x) / 100.0f;
+    voluntas.z = (f32)acta_ludi_centesimae(voluntas.z) / 100.0f;
+    redde voluntas;
+}
+
 b32
 harena_acta_addere (
-                  ActaLudi* acta,
-    constans PugnaVoluntas* voluntates)
+                   ActaLudi* acta,
+     constans PugnaVoluntas* voluntates,
+    constans IactusVoluntas* iactus)
 {
     ActaLudiVoluntas v;
                  i32 k;
@@ -91,14 +122,24 @@ harena_acta_addere (
         v.axes[k * II]      = acta_ludi_centesimae(w->x);
         v.axes[k * II + I]  = acta_ludi_centesimae(w->z);
         v.actiones          |= actiones << (k * ACTIONES);
+        si (iactus)
+        {
+            v.axes[AXES_IACTUS + k * II]
+                = acta_ludi_centesimae(iactus[k].x);
+            v.axes[AXES_IACTUS + k * II + I]
+                = acta_ludi_centesimae(iactus[k].z);
+            v.actiones |= iactus[k].iacit
+                ? (i32)I << (ACTIONES_IACTUS + k) : ZEPHYRUM;
+        }
     }
     redde acta_ludi_addere(acta, &v);
 }
 
 b32
 harena_acta_proxima (
-         ActaLudi* acta,
-    PugnaVoluntas* voluntates)
+          ActaLudi* acta,
+     PugnaVoluntas* voluntates,
+    IactusVoluntas* iactus)
 {
     ActaLudiVoluntas v;
                  b32 adest;
@@ -116,6 +157,15 @@ harena_acta_proxima (
         w->ictus   = (actiones & ICTUS) != ZEPHYRUM;
         w->saltus  = (actiones & SALTUS) != ZEPHYRUM;
         w->fuga    = (actiones & FUGA) != ZEPHYRUM;
+        si (iactus)
+        {
+            iactus[k].x      = (f32)v.axes[AXES_IACTUS + k * II]
+                / 100.0f;
+            iactus[k].z      = (f32)v.axes[AXES_IACTUS + k * II + I]
+                / 100.0f;
+            iactus[k].iacit  = ((v.actiones >> (ACTIONES_IACTUS + k))
+                & I) != ZEPHYRUM;
+        }
     }
     redde adest;
 }
