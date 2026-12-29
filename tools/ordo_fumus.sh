@@ -20,7 +20,7 @@
 #       tollere non potest
 # IX.   proles relicta post finem occiditur; cursus intra cursum statim
 # X.    -quis: currens, exspectans, silentium; finiti veteres delentur,
-#       vivi numquam
+#       vivi numquam; commissum petitum et coeptum
 # XI.   sera vetus (ubi python): tenens vetus novum tenet, gravis et
 #       levis novi veterem tenent, vetus intra novum statim currit
 # Greges V simul currunt (A I IX X, B II IV XI, C III, D V VI, E VII
@@ -210,9 +210,17 @@ for k in $(seq 9001 9120); do mkdir -p "$T/ficti/$k"; echo "codex=0" > "$T/ficti
 "$O" -quis | grep -q liber; credo $? "liber post omnia"
 n1="$(mittere a -gravis -terminus 50 -scopus "opus longum" sleep $((LONGA + 3)))"; donec quis_habet "CURRIT    $n1"; sleep 2
 "$O" -quis > "$T/q"; [ $? -eq 1 ] && grep -qE "CURRIT    $n1 gravis [0-9]+s, silet [2-9]s, terminus 50s \| .*arbor a \| opus longum" "$T/q"; credo $? "-quis: $(cat "$T/q")"
+! grep -q MONITUM "$T/q"; credo $? "silentium breve: sine monito"
+echo $(($(date +%s) - 2400)) > "$ORDO_SEDES/cursus/$n1/ultimum"; "$O" -quis | grep -qE "MONITUM: cursus $n1 diu silet \(40m"; credo $? "silentium XL minutorum monetur"
 mv "$T"/ficti/* "$ORDO_SEDES/cursus/"
 n2="$(mittere b true)"; "$O" -tace -sequi "$n2"; [ -d "$ORDO_SEDES/cursus/$n1" ] && [ "$(ls "$ORDO_SEDES/cursus" | wc -l)" -le 103 ]; credo $? "finiti ad C, vivus manet ($(ls "$ORDO_SEDES/cursus" | wc -l | tr -d ' '))"
 donec finitus "$n1"
+g () { git -C "$T/repo" -c user.name=f -c user.email=f "$@" > /dev/null 2>&1; }
+mkdir "$T/repo"; g init; echo 1 > "$T/repo/x"; g add x; g commit -m a; c1="$(git -C "$T/repo" rev-parse --short=9 HEAD)"
+( cd "$T/repo" && "$O" true ) 2> "$T/err"; grep -q "probavit $c1$" "$T/err"; credo $? "commissum cum exitu: $(grep probavit "$T/err")"
+n1="$(mittere a -gravis sleep $LONGA)"; n2="$(cd "$T/repo" && "$O" -tace -dimitte -gravis sleep 3)"; donec quis_habet "EXSPECTAT $n2 .* $c1$"; credo $? "-quis: commissum petitum"
+echo 2 > "$T/repo/x"; donec quis_habet "CURRIT    $n2 .* $c1+[0-9]*, petitum $c1 (interim mutatum)"; credo $? "-quis: $("$O" -quis | sed 's/.*| //')"
+donec finitus "$n2"; "$O" -sequi "$n2" 2>&1 | grep -q "petitum $c1 (interim"; credo $? "mutatum cum exitu"
 
 fi; if grex B; then
 echo "XI. sera vetus"

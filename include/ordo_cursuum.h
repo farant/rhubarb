@@ -37,6 +37,10 @@
 /* secundae per quas gravis, cui iam licet, levi transeunti cedit */
 #define ORDO_CESSIO_S       V
 
+/* silentium cursus quod monitum meretur: terminus probationis unius in
+ * tools/windows/probationes.sh. Monetur solum, nihil occiditur. */
+#define ORDO_SILENTIUM_S    1800
+
 /* cursus cum nominibus qui plures suitas tangit gravis est */
 #define ORDO_SUITAE_LEVES   XX
 
@@ -63,6 +67,9 @@ nomen structura {
     constans character* causa;       /* cur exspectet */
                     b32  transit;    /* custos eius transitum novit;
                                       * programma prius: FALSUM */
+    constans character* petitum;    /* commissum cum petita est; "" =
+                                      * ignotum */
+    constans character* coeptum;    /* commissum cum coepit; "" */
                     i32  transitus;  /* quot posteriores iam coeperint
                                       * (ordo_transitus_numerare) */
 } OrdoTessera;
@@ -214,6 +221,23 @@ ordo_exitum_legere (
                     i32*  codex_out,
      constans character** causa_out,
                 Piscina*  piscina);
+
+/* Quid probetur: "abc"; "abc, petitum xyz" si inter petitionem et
+ * initium mutatum est; "" si ignotum. "abc+N": mutationes nondum
+ * commissae erant. */
+constans character*
+ordo_commissum_scribere (
+    constans OrdoTessera* tessera,
+                 Piscina* piscina);
+
+/* secundae ex quo cursus currens novissime aliquid scripsit; ZEPHYRUM
+ * si non currit */
+s64
+ordo_silentium (
+    constans character* sedes,
+    constans OrdoTessera* tessera,
+                    s64  nunc,
+               Piscina* piscina);
 
 /* Mora hominibus: "3h04m", "4m09s", "12s" */
 constans character*

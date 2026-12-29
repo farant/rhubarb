@@ -39,6 +39,7 @@ nomen structura {
      constans character* locus;
      constans character* vetus;
      constans character* scopus;
+     constans character* commissum;
                     s64  exspecta;    /* -I = sine fine */
                     s64  terminus;
                     b32  gravis;
@@ -95,6 +96,7 @@ _optiones_legere (
 
     memset(o, ZEPHYRUM, magnitudo(*o));
     o->exspecta  = -I;
+    o->commissum = "";
     v            = ordo_argumenta_legere(via, &n, piscina);
     per (k = ZEPHYRUM; k < n; k++)
     {
@@ -135,6 +137,10 @@ _optiones_legere (
         alioquin si (strcmp(a, "-locus") == ZEPHYRUM)   o->locus = b;
         alioquin si (strcmp(a, "-vetus") == ZEPHYRUM)   o->vetus = b;
         alioquin si (strcmp(a, "-scopus") == ZEPHYRUM)  o->scopus = b;
+        alioquin si (strcmp(a, "-commissum") == ZEPHYRUM)
+        {
+            o->commissum = b;
+        }
         alioquin si (strcmp(a, "-exspecta") == ZEPHYRUM)
         {
             o->exspecta = (s64)atol(b);
@@ -244,6 +250,7 @@ _tesseram_capere (
     forma.scopus    = _scopum_facere(c->o, piscina);
     forma.terminus  = c->o->terminus;
     forma.petita    = _nunc();
+    forma.petitum   = c->o->commissum;
 
     porta = _portam_capere(c->sedes, piscina);
     si (porta == NIHIL)
@@ -573,6 +580,7 @@ _sequi (
                integer  def     = -I;
                integer  der     = -I;
                    i32  pulsus  = ZEPHYRUM;
+                   i32  monita  = ZEPHYRUM;
 
     causa_prior[0] = '\0';
     via_ef = ordo_via(sedes, "cursus", numerus, "effusio.txt", piscina);
@@ -598,6 +606,16 @@ _sequi (
         (vacuum)_transmittere(&der, via_er, II);
         si (finitus)
         {
+            OrdoTessera         t;
+            constans character* q;
+
+            si (   !tace
+                && ordo_tesseram_legere(sedes, numerus, &t, g)
+                && (q = ordo_commissum_scribere(&t, g))[0] != '\0')
+            {
+                fprintf(stderr, "ordo: cursus %u probavit %s\n",
+                    numerus, q);
+            }
             si (!tace && strcmp(causa, "finitus") != ZEPHYRUM)
             {
                 fprintf(stderr, "ordo: cursus %u: %s (exitus %u)\n",
@@ -618,6 +636,34 @@ _sequi (
                 fprintf(stderr, "ordo: cursus %u exspectat - %s\n",
                     numerus, t.causa);
                 sprintf(causa_prior, "%.500s", t.causa);
+            }
+        }
+        /* semel per cursum currentem: diu silet */
+        si (!tace && pulsus % CCC == CCXCIX)
+        {
+            FilumSera* porta = _portam_capere(sedes, g);
+
+            si (porta != NIHIL)
+            {
+                OrdoTessera* v;
+                        i32  n;
+                        i32  k;
+
+                v = ordo_vivas_legere(sedes, ZEPHYRUM, &n, g);
+                filum_seram_liberare(porta);
+                per (k = ZEPHYRUM; k < n; k++)
+                {
+                    s64 silet = ordo_silentium(sedes, &v[k], _nunc(), g);
+
+                    si (silet >= ORDO_SILENTIUM_S && v[k].numerus != monita)
+                    {
+                        fprintf(stderr, "ordo: MONITUM: cursus %u (%s)"
+                            " diu silet (%s): fortasse pendet\n",
+                            v[k].numerus, v[k].arbor,
+                            ordo_mora_scribere(silet, g));
+                        monita = v[k].numerus;
+                    }
+                }
             }
         }
         /* custos occisus exitum non scribit: qui sequitur notat */
@@ -735,22 +781,15 @@ _quis (
     per (k = ZEPHYRUM; k < numerus; k++)
     {
         constans character* pondus = v[k].gravis ? "gravis" : "levis";
+                       s64 silet  = ZEPHYRUM;
 
         si (v[k].currit)
         {
-            constans character* via = ordo_via(sedes, "cursus",
-                v[k].numerus, "ultimum", piscina);
-                           s64 ultimum = v[k].coepta;
-
-            si (filum_existit(via))
-            {
-                ultimum = (s64)atol(chorda_ut_cstr(
-                    filum_legere_totum(via, piscina), piscina));
-            }
+            silet = ordo_silentium(sedes, &v[k], nunc, piscina);
             imprimere("CURRIT    %u %s %s, silet %s", v[k].numerus,
                 pondus,
                 ordo_mora_scribere(nunc - v[k].coepta, piscina),
-                ordo_mora_scribere(nunc - ultimum, piscina));
+                ordo_mora_scribere(silet, piscina));
             si (v[k].terminus > ZEPHYRUM)
             {
                 imprimere(", terminus %s",
@@ -763,7 +802,18 @@ _quis (
                 ordo_mora_scribere(nunc - v[k].petita, piscina),
                 v[k].causa);
         }
-        imprimere(" | %s | %s\n", v[k].arbor, v[k].scopus);
+        imprimere(" | %s | %s", v[k].arbor, v[k].scopus);
+        si (ordo_commissum_scribere(&v[k], piscina)[0] != '\0')
+        {
+            imprimere(" | %s", ordo_commissum_scribere(&v[k], piscina));
+        }
+        imprimere("\n");
+        si (silet >= ORDO_SILENTIUM_S)
+        {
+            imprimere("          MONITUM: cursus %u diu silet (%s):"
+                " fortasse pendet. Rogate arborem %s\n", v[k].numerus,
+                ordo_mora_scribere(silet, piscina), v[k].arbor);
+        }
     }
     redde I;
 }

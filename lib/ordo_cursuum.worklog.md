@@ -72,3 +72,22 @@ run. What may run at once has not changed.
 `tools/ordo_mixtus_fumus.sh OLD_TREE [seed]` runs an older copy and this one
 in one private queue with dummy commands and checks: each run once, heavy
 alone, two light at most, no heavy run passed more than three times.
+
+### What a run tested
+
+A waiting run tests whatever is in the tree when it *starts*. So `ordo.sh`
+notes the commit when the run is queued (`petitum=` in the ticket) and
+`ordo_intus.sh` notes it again just before the command (`cursus/N/coeptum`);
+`-quis` and the last line of the caller show it, and both if they differ.
+`abc+N` means uncommitted changes, N is a checksum of them. It is kept out of
+the runner on purpose: git is only called from the two scripts, never under
+the gate, and a failure leaves the field empty. Runners started by an older
+copy but using a replaced `ordo_intus.sh` write `coeptum` too; they ignore it.
+
+### Silence
+
+A full Windows run printed nothing for 48 minutes and was taken for hung (it
+was not: suites were finishing all the time). `probationes.sh` now prints a
+line per finished suite. `-quis` and waiting callers warn after
+`ORDO_SILENTIUM_S` (30 min), which is that script's limit for one suite.
+Nothing is ever stopped because of silence.

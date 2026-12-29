@@ -205,6 +205,47 @@ ordo_argumenta_legere (
 }
 
 constans character*
+ordo_commissum_scribere (
+    constans OrdoTessera* tessera,
+                 Piscina* piscina)
+{
+    si (tessera->coeptum[0] == '\0')
+    {
+        redde tessera->currit ? "" : tessera->petitum;
+    }
+    si (   tessera->petitum[0] == '\0'
+        || strcmp(tessera->petitum, tessera->coeptum) == ZEPHYRUM)
+    {
+        redde tessera->coeptum;
+    }
+    redde _iungere(_iungere(tessera->coeptum, ", petitum ",
+        tessera->petitum, piscina), " (interim mutatum)", "", piscina);
+}
+
+s64
+ordo_silentium (
+    constans character* sedes,
+    constans OrdoTessera* tessera,
+                    s64  nunc,
+               Piscina* piscina)
+{
+    constans character* via;
+                   s64  ultimum = tessera->coepta;
+
+    si (!tessera->currit)
+    {
+        redde ZEPHYRUM;
+    }
+    via = ordo_via(sedes, "cursus", tessera->numerus, "ultimum",
+        piscina);
+    si (filum_existit(via))
+    {
+        ultimum = _numerum_legere(_plagulam_legere(via, piscina));
+    }
+    redde nunc > ultimum ? nunc - ultimum : ZEPHYRUM;
+}
+
+constans character*
 ordo_mora_scribere (
         s64  secundae,
     Piscina* piscina)
@@ -692,7 +733,7 @@ ordo_tesseram_creare (
     n++;
     textus = (character*)piscina_allocare(piscina,
         strlen(forma->arbor) + strlen(forma->scopus)
-        + strlen(forma->fixae) + CCLXXXVIII);
+        + strlen(forma->fixae) + strlen(forma->petitum) + CCC);
     sprintf(textus, "%u\n", n);
     si (   !ordo_plagulam_scribere(via_numeri, textus, piscina)
         || !filum_directorium_creare(
@@ -702,10 +743,10 @@ ordo_tesseram_creare (
     }
     sprintf(textus,
         "gravis=%d\npetita=%lld\nterminus=%lld\narbor=%s\nscopus=%s\n"
-        "fixae=%s\ntransit=1\n", (integer)forma->gravis,
+        "fixae=%s\ntransit=1\npetitum=%s\n", (integer)forma->gravis,
         forma->petita,
         forma->terminus, _versum_facere(forma->arbor, piscina),
-        _versum_facere(forma->scopus, piscina), forma->fixae);
+        _versum_facere(forma->scopus, piscina), forma->fixae, forma->petitum);
     si (!ordo_plagulam_scribere(
             ordo_via(sedes, "cursus", n, "tessera", piscina), textus,
             piscina))
@@ -741,6 +782,11 @@ ordo_tesseram_legere (
     tessera->arbor   = _campum_legere(t, "arbor", piscina);
     tessera->scopus  = _campum_legere(t, "scopus", piscina);
     tessera->fixae   = _campum_legere(t, "fixae", piscina);
+    tessera->petitum = _campum_legere(t, "petitum", piscina);
+    tessera->coeptum = _campum_legere(
+        _plagulam_legere(ordo_via(sedes, "cursus", numerus, "coeptum",
+            piscina), piscina),
+        "coeptum", piscina);
     tessera->transit = _campum_legere(t, "transit", piscina)[0]
         == '1';
     tessera->coepta    = _numerum_legere(

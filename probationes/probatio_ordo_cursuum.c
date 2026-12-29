@@ -29,6 +29,8 @@ _tesseram_fingere (
     t.scopus   = "probatio";
     t.fixae    = fixae;
     t.causa    = "";
+    t.petitum  = "";
+    t.coeptum  = "";
     redde t;
 }
 
@@ -292,6 +294,7 @@ _sectio_tabula (
         " f.c ");
     t.petita    = MMXXVI;
     t.terminus  = LX;
+    t.petitum   = "abc";
     n           = ordo_tesseram_creare(sedes, &t, p);
     CREDO_AEQUALIS_I32 (n, I);
     CREDO_NECESSE (ordo_tesseram_legere(sedes, n, &lecta, p));
@@ -300,6 +303,21 @@ _sectio_tabula (
     CREDO_AEQUALIS_S64 (lecta.terminus, LX);
     CREDO_VERUM (strcmp(lecta.arbor, "/arbor cum spatio") == ZEPHYRUM);
     CREDO_VERUM (strcmp(lecta.fixae, " f.c ") == ZEPHYRUM);
+
+    /* commissum petitum et coeptum */
+    CREDO_VERUM (strcmp(ordo_commissum_scribere(&lecta, p), "abc")
+        == ZEPHYRUM);
+    CREDO_NECESSE (ordo_plagulam_scribere(
+        ordo_via(sedes, "cursus", n, "coeptum", p), "coeptum=abc\n", p));
+    CREDO_NECESSE (ordo_tesseram_legere(sedes, n, &lecta, p));
+    CREDO_VERUM (strcmp(ordo_commissum_scribere(&lecta, p), "abc")
+        == ZEPHYRUM);
+    CREDO_NECESSE (ordo_plagulam_scribere(
+        ordo_via(sedes, "cursus", n, "coeptum", p), "coeptum=xyz+7\n",
+        p));
+    CREDO_NECESSE (ordo_tesseram_legere(sedes, n, &lecta, p));
+    CREDO_VERUM (strcmp(ordo_commissum_scribere(&lecta, p),
+        "xyz+7, petitum abc (interim mutatum)") == ZEPHYRUM);
 
     CREDO_FALSUM (ordo_exitum_legere(sedes, n, &codex, &causa, p));
     CREDO_VERUM (ordo_exitum_scribere(sedes, n, XLII, "finitus", p));

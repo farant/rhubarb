@@ -22,7 +22,7 @@
 #        directorium fontium). Fons qui non compilat obiectum non dat -
 #        probationes quae eum poscunt NON_AEDIFICATA nominantur, ceterae
 #        pergunt.
-#   IV.  probatio quaeque: compilatur, nectitur, currit (terminus CCC s)
+#   IV.  probatio quaeque: compilatur, nectitur, currit (terminus MDCCC s)
 #
 # Fructus in build/porta_windows/probationes/:
 #   summa.txt          linea per probationem:
@@ -157,6 +157,7 @@ while read -r dir; do
         } > "$EX/rsp/fontes_${planum}_$genus.rsp"
         cl "@$EX/rsp/fontes_${planum}_$genus.rsp" \
             > "$EX/fontes/${planum}_$genus.txt" 2>&1
+        [ "$NUMERUS" -le 20 ] || echo "fontes: $dir"
     done
 done < "$EX/directoria.txt"
 FONTES_OMNES="$(grep -c . "$EX/fontes.tsv")"
@@ -164,6 +165,13 @@ FONTES_BONI="$(find "$EX/obi" -name '*.obj' | wc -l)"
 echo "fontes clausurarum: $FONTES_BONI/$FONTES_OMNES compilati"
 
 # ---- IV. probatio quaeque ---------------------------------------------
+# linea per probationem finitam: silentium longum tunc aliquid significat
+# (sine verbo VIRIDIS aut FRACTA: lineae summae solae numerantur)
+probatio_nuntiata () {
+    probatio_una "$1"
+    [ "$NUMERUS" -le 20 ] \
+        || echo "[$(ls "$EX/acta" | grep -c '\.res$')/$NUMERUS] $(basename "$1" .c)"
+}
 probatio_una () {
     local f t partes desunt o obi
     f="$1"
@@ -211,9 +219,9 @@ probatio_una () {
         echo "$t FRACTA $codex" > "$EX/acta/$t.res"
     fi
 }
-export -f probatio_una
-export VEXILLA_PROBATIONIS
-xargs -P "$OPERARII" -I{} bash -c 'probatio_una {}' < "$EX/electae.txt"
+export -f probatio_una probatio_nuntiata
+export VEXILLA_PROBATIONIS NUMERUS
+xargs -P "$OPERARII" -I{} bash -c 'probatio_nuntiata {}' < "$EX/electae.txt"
 
 cat "$EX"/acta/*.res | sort > "$EX/summa.txt"
 VIRIDES="$(grep -c ' VIRIDIS$' "$EX/summa.txt")"
