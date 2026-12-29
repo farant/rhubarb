@@ -761,7 +761,7 @@ _castra_locare (
         i32 merx    = (i32)m->taberna.merx[k];
         /* comites in tapete stant, cetera pendent */
         b32 stat    = merx >= PECULIUM_ASSECLA
-            && merx < PECULIUM_ASSECLA + ASSECLAE_FORMAE
+            && merx < PECULIUM_ASSECLA + (i32)ASSECLAE_FORMAE
             && p->vivit[merx - PECULIUM_ASSECLA];
 
         harena_merces_locus(m, h, k, &x, &z);
