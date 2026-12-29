@@ -89,6 +89,10 @@ nomen structura {
            b32 prior_fuga;
            i32 series;           /* ictus continui */
            f32 seriei_tempus;
+           b32 alienus;          /* liberum vocans movet: x, y, z,
+                                  * ante, in_solo ante gradum scribit;
+                                  * pugna eum nec movet nec tollit */
+           f32 solum;            /* altitudo soli sub pedibus */
 } PugnaAthleta;
 
 nomen enumeratio {
@@ -135,12 +139,31 @@ nomen structura {
            f32 candor;           /* secundae albae residuae */
            b32 irata;            /* spora: mitis non oppugnat */
            b32 tetigit;          /* hoc impetu iam laesit */
+           f32 solum;            /* altitudo soli sub ea */
+           /* quae vocans post additionem scribit; ZEPHYRUM: ut in
+            * conclavi, hostem semper petit */
+           b32 dormit;           /* stat, neminem petit */
+           b32 ducitur;          /* (dux_x, dux_z) pro hoste petit,
+                                  * interim non oppugnat */
+           f32 dux_x;
+           f32 dux_z;
+           f32 visus;            /* hostem intra hanc videt; 0:
+                                  * semper */
+           f32 visus_finis;      /* visum ultra hanc obliviscitur */
+           f32 vagatio;          /* sine hoste: radius circa sedem quo
+                                  * vagatur; 0: stat */
+           f32 sedes_x;
+           f32 sedes_z;
+           b32 vidit;            /* hostem nunc videt */
+           f32 via_x;            /* quo vagans proxime salit */
+           f32 via_z;
 } PugnaCreatura;
 
 /* cor in solo: tangens sanatur */
 nomen structura {
     b32 adest;
     f32 x;
+    f32 y;
     f32 z;
     f32 tempus;                  /* residuum */
 } PugnaDonum;
@@ -186,6 +209,32 @@ nomen enumeratio {
     PUGNA_PERDITA                /* athletae omnes iacent */
 } PugnaExitus;
 
+/* SOLUM VERUM (colles, ripae) pro conclavi plano: vocans dat.
+ *
+ * movere: corpus, pedibus in (*x, *y, *z), motum temptat; quantum licet
+ * scribit; redde VERUM si in solo stat. Qui in solo stabat nec sursum
+ * movetur solum per clivum sequitur.
+ * solum: altitudo soli in (x, z); FALSUM (nihil scriptum): nullum */
+nomen structura {
+    vacuum* contextus;
+    b32 (*movere) (
+        vacuum* contextus,
+           b32  athleta,
+           f32* x,
+           f32* y,
+           f32* z,
+           f32  radius,
+           f32  altitudo,
+           f32  motus_x,
+           f32  motus_y,
+           f32  motus_z);
+    b32 (*solum) (
+        vacuum* contextus,
+           f32  x,
+           f32  z,
+           f32* y);
+} PugnaTerra;
+
 nomen structura {
               f32 latitudo;      /* conclavis, centro in origine */
               f32 profunditas;
@@ -203,6 +252,10 @@ nomen structura {
               f32 undae_mora;
       PugnaExitus exitus;
               i32 passus;
+              b32 sine_undis;    /* nec undae nec exitus */
+              f32 pax;           /* secundae: nulla creatura quemquam
+                                  * videt */
+    constans PugnaTerra* terra;  /* NIHIL: conclave planum */
 } Pugna;
 
 /* conclave vacuum cum solo et muris quattuor; unda prima post moram
@@ -215,6 +268,24 @@ pugna_incipere (
                     f32  profunditas,
                     i32  athletarum,
                     i64  semen);
+
+/* pugna in terra vera: nec conclave nec undae. @terra vivat dum pugna
+ * vivit. Athletae et creaturae ubi vocans ponit */
+vacuum
+pugna_in_terra_incipere (
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+    constans PugnaTerra* terra,
+                    i32  athletarum,
+                    i64  semen);
+
+/* qui iacet surgit: vita plena, tutus @tutum secundas */
+vacuum
+pugna_athletam_erigere (
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+                    i32  index,
+                    f32  tutum);
 
 /* columna aut murus in conclavi, centro (x, z). FALSUM: series plena */
 b32

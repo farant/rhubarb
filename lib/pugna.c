@@ -18,6 +18,11 @@
 #define MITIS_CELERITAS 0.6f           /* pars celeritatis iratae */
 #define DONI_TACTUS     0.64f          /* quadratum distantiae */
 #define NIHIL_FERE      0.0001f
+/* in terra vera: qui altius distant se non tangunt */
+#define GRADUS_CORPORUM 1.6f
+#define DISTANTIA_DUCIS 1000.0f
+/* vagans rarius salit quam petens */
+#define VAGATIONIS_MORA 2.2f
 
 
 /* ==================================================
@@ -194,6 +199,7 @@ _creatura_nuntiat (
 interior b32
 _movere (
     constans Pugna* p,
+               b32  athleta,
                f32* x,
                f32* y,
                f32* z,
@@ -207,6 +213,11 @@ _movere (
     CollisioEffectus effectus;
                  f32 motus[COLLISIO_AXES];
 
+    si (p->terra)
+    {
+        redde p->terra->movere(p->terra->contextus, athleta, x, y, z,
+            radius, altitudo, medium_x, my, medium_z);
+    }
     corpus.minimum[COLLISIO_X]  = *x - radius;
     corpus.minimum[COLLISIO_Y]  = *y;
     corpus.minimum[COLLISIO_Z]  = *z - radius;
@@ -223,6 +234,32 @@ _movere (
     *y = corpus.minimum[COLLISIO_Y];
     *z = corpus.minimum[COLLISIO_Z] + radius;
     redde effectus.retro[COLLISIO_Y] != COLLISIO_NULLA;
+}
+
+/* altitudo soli in (x, z); conclave: 0 */
+interior vacuum
+_solum_legere (
+    constans Pugna* p,
+               f32  x,
+               f32  z,
+               f32* solum)
+{
+    si (p->terra)
+    {
+        (vacuum)p->terra->solum(p->terra->contextus, x, z, solum);
+    }
+}
+
+/* altitudines nimis distant ut corpora se tangant? */
+interior b32
+_dirempti (
+    constans Pugna* p,
+               f32  a,
+               f32  b)
+{
+    f32 d = a - b;
+
+    redde p->terra && (d > GRADUS_CORPORUM || d < -GRADUS_CORPORUM);
 }
 
 interior f32
@@ -288,9 +325,10 @@ _donum_relinquere (
         }
         d->adest   = VERUM;
         d->x       = c->x;
+        d->y       = c->solum;
         d->z       = c->z;
         d->tempus  = m->doni_tempus;
-        _nuntiare(p, PUGNA_EVENTUS_DONUM, k, d->x, 0.0f, d->z, 0.0f,
+        _nuntiare(p, PUGNA_EVENTUS_DONUM, k, d->x, d->y, d->z, 0.0f,
             1.0f, 0.0f);
         redde;
     }
@@ -322,7 +360,8 @@ _dona_curare (
                      f32  z = a->z - d->z;
 
             si (   a->actus == PUGNA_IACET || a->vita >= m->vita
-                || a->y > 1.0f || x * x + z * z > DONI_TACTUS)
+                || a->y - d->y > 1.0f || _dirempti(p, a->y, d->y)
+                || x * x + z * z > DONI_TACTUS)
             {
                 perge;
             }
@@ -453,7 +492,9 @@ _proxima (
                            f32  z = c->z - a->z;
                            f32  l;
 
-        si (!_viva(c) || c->motus == PUGNA_NASCITUR)
+        /* desuper solum metae refert, non altitudo salientis */
+        si (   !_viva(c) || c->motus == PUGNA_NASCITUR
+            || _dirempti(p, a->solum, c->solum))
         {
             perge;
         }
@@ -544,7 +585,7 @@ _petita_facere (
             _ictum_incipere(p, m, index, v, ordo);
             redde VERUM;
         }
-        si (m->impressio && a->y > m->impressio_altitudo)
+        si (m->impressio && a->y - a->solum > m->impressio_altitudo)
         {
             _actum_ponere(a, PUGNA_PENDET);
             a->petit_ictum  = 0.0f;
@@ -588,7 +629,8 @@ _ictum_ferre (
                            f32  z = c->z - a->z;
                            f32  l;
 
-        si (!_viva(c) || c->y > 1.5f)
+        si (   !_viva(c) || c->y - c->solum > 1.5f
+            || _dirempti(p, a->y, c->y))
         {
             perge;
         }
@@ -631,7 +673,8 @@ _imprimere_solum (
                            f32  l;
                            b32  prope;
 
-        si (!_viva(c) || c->y > 1.5f)
+        si (   !_viva(c) || c->y - c->solum > 1.5f
+            || _dirempti(p, a->y, c->y))
         {
             perge;
         }
@@ -773,8 +816,9 @@ _athletam_gradi (
     commutatio (a->actus)
     {
         casus PUGNA_LIBER:
-            (vacuum)_petita_facere(p, m, index, v, VERUM, VERUM, VERUM,
-                ZEPHYRUM);
+            /* alienus sua vi salit */
+            (vacuum)_petita_facere(p, m, index, v, VERUM, !a->alienus,
+                VERUM, ZEPHYRUM);
             frange;
         casus PUGNA_FERIT:
         {
@@ -784,7 +828,7 @@ _athletam_gradi (
             {
                 a->percussit  = VERUM;
                 iter          = _ictus_iter(p, m, a, dt);
-                (vacuum)_movere(p, &a->x, &a->y, &a->z, ATHLETAE_RADIUS,
+                (vacuum)_movere(p, VERUM, &a->x, &a->y, &a->z, ATHLETAE_RADIUS,
                     ATHLETAE_ALTITUDO, a->ante_x * iter, 0.0f,
                     a->ante_z * iter);
                 _ictum_ferre(p, m, index);
@@ -853,6 +897,12 @@ _athletam_gradi (
         casus PUGNA_IACET:
         ordinarius:
             frange;
+    }
+
+    si (a->alienus && a->actus == PUGNA_LIBER)
+    {
+        /* hinc vocans eum movet; saltu ictum abrumpens vy iam habet */
+        redde;
     }
 
     /* motus secundum actum (fortasse modo mutatum) */
@@ -930,9 +980,10 @@ _athletam_gradi (
     {
         a->vy -= m->gravitas * dt;
     }
-    solum = _movere(p, &a->x, &a->y, &a->z, ATHLETAE_RADIUS,
+    solum = _movere(p, VERUM, &a->x, &a->y, &a->z, ATHLETAE_RADIUS,
         ATHLETAE_ALTITUDO, a->vx * dt + a->ante_x * iter, a->vy * dt,
         a->vz * dt + a->ante_z * iter);
+    _solum_legere(p, a->x, a->z, &a->solum);
     si (solum)
     {
         a->vy = 0.0f;
@@ -1003,6 +1054,8 @@ pugna_creaturam_addere (
         c->x       = x;
         c->z       = z;
         c->ante_z  = 1.0f;
+        _solum_legere(pugna, x, z, &c->solum);
+        c->y = c->solum;
         c->vita   = genus == PUGNA_SPORA ? mores->spora_vita
             : (scala > 0.9f ? mores->limax_vita
                 : mores->limax_vita_parva);
@@ -1014,7 +1067,7 @@ pugna_creaturam_addere (
 
 /* athleta stans proximus, directio et distantia; FALSUM si nullus */
 interior b32
-_hostis (
+_athleta_proximus (
             constans Pugna* p,
     constans PugnaCreatura* c,
                        f32* ad_x,
@@ -1035,6 +1088,12 @@ _hostis (
         {
             perge;
         }
+        si (   c->visus > 0.0f
+            && _dirempti(p, a->solum * 0.4f, c->solum * 0.4f))
+        {
+            /* in rupe aut sub ea: non videt */
+            perge;
+        }
         si (!_normare(&x, &z, &l))
         {
             x = c->ante_x;
@@ -1049,6 +1108,58 @@ _hostis (
         }
     }
     redde adest;
+}
+
+/* quem creatura petat. FALSUM: neminem; directio aspectus sui */
+interior b32
+_hostis (
+     constans Pugna* p,
+      PugnaCreatura* c,
+                f32* ad_x,
+                f32* ad_z,
+                f32* distantia)
+{
+    f32 x = c->ante_x;
+    f32 z = c->ante_z;
+    f32 l = 0.0f;
+
+    si (c->dormit)
+    {
+        c->vidit = FALSUM;
+        redde FALSUM;
+    }
+    si (c->ducitur)
+    {
+        x = c->dux_x - c->x;
+        z = c->dux_z - c->z;
+        si (!_normare(&x, &z, NIHIL))
+        {
+            redde FALSUM;
+        }
+        *ad_x       = x;
+        *ad_z       = z;
+        *distantia  = DISTANTIA_DUCIS;
+        redde VERUM;
+    }
+    si (p->pax > 0.0f || !_athleta_proximus(p, c, &x, &z, &l))
+    {
+        c->vidit = FALSUM;
+        redde FALSUM;
+    }
+    si (c->visus > 0.0f)
+    {
+        c->vidit = l < (c->vidit ? _maximum(c->visus, c->visus_finis)
+            : c->visus);
+        si (!c->vidit)
+        {
+            redde FALSUM;
+        }
+    }
+    c->vidit    = VERUM;
+    *ad_x       = x;
+    *ad_z       = z;
+    *distantia  = l;
+    redde VERUM;
 }
 
 interior i32
@@ -1101,7 +1212,14 @@ _partiri (
         {
             PugnaCreatura* c = &p->creaturae[filia];
 
-            c->y = mater.y;
+            c->y            = mater.y;
+            c->solum        = mater.solum;
+            c->visus        = mater.visus;
+            c->visus_finis  = mater.visus_finis;
+            c->vagatio      = mater.vagatio;
+            c->sedes_x      = mater.sedes_x;
+            c->sedes_z      = mater.sedes_z;
+            c->vidit        = mater.vidit;
             c->ante_x = mater.ante_x;
             c->ante_z = mater.ante_z;
             c->vx = lx * 4.0f * signum + mater.vx * 0.35f;
@@ -1130,7 +1248,8 @@ _impetu_tangere (
                           f32  z = a->z - c->z;
                           f32  l;
 
-        si (!_feriri_potest(a, m) || a->y > 0.75f * c->scala)
+        si (!_feriri_potest(a, m) || a->y - (p->terra ? c->y : 0.0f) > 0.75f * c->scala
+            || _dirempti(p, a->y, c->y))
         {
             perge;
         }
@@ -1183,6 +1302,49 @@ _oppugnare_licet (
         && _oppugnantes(p) < (i32)m->oppugnantes;
 }
 
+/* vivae quae non dormiunt */
+interior i32
+_vigilantes (
+    constans Pugna* p)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+    {
+        si (   p->creaturae[k].adest && !p->creaturae[k].dormit
+            && p->creaturae[k].motus != PUGNA_MORITUR)
+        {
+            numerus++;
+        }
+    }
+    redde numerus;
+}
+
+/* sine hoste: locus proximus quo salit, in disco circa sedem */
+interior vacuum
+_vagari (
+            Pugna* p,
+    PugnaCreatura* c)
+{
+    f32 x;
+    f32 z;
+
+    /* punctum quadrati; angulos circulus non poscit */
+    x = c->sedes_x + (sors_f32(&p->sors) * 2.0f - 1.0f) * c->vagatio
+        - c->x;
+    z = c->sedes_z + (sors_f32(&p->sors) * 2.0f - 1.0f) * c->vagatio
+        - c->z;
+    si (_normare(&x, &z, NIHIL))
+    {
+        c->via_x = x;
+        c->via_z = z;
+        _creaturae_motum_ponere(c, PUGNA_COMPRIMITUR);
+        redde;
+    }
+    c->mora = 1.0f;
+}
+
 /* mites omnes simul vertuntur */
 interior vacuum
 _sporas_mutare (
@@ -1225,13 +1387,15 @@ _sporam_ambulare (
               f32  x;
               f32  z;
 
-    si (   m->spora_timida && pugna_vivae(p) == I
+    si (   m->spora_timida && _vigilantes(p) == I
         && p->id_proximum > I)
     {
         /* a muro ad medium flectit, ne in angulo haereat */
-        x = -ad_x - 0.9f * c->x / (p->latitudo * 0.5f)
+        x = -ad_x - (p->latitudo > 0.0f
+                ? 0.9f * c->x / (p->latitudo * 0.5f) : 0.0f)
             - ad_z * gyrus * 0.4f;
-        z = -ad_z - 0.9f * c->z / (p->profunditas * 0.5f)
+        z = -ad_z - (p->profunditas > 0.0f
+                ? 0.9f * c->z / (p->profunditas * 0.5f) : 0.0f)
             + ad_x * gyrus * 0.4f;
         si (c->irata)
         {
@@ -1323,6 +1487,11 @@ _creaturam_gradi (
             c->mora -= dt;
             si (!hostis)
             {
+                si (   c->vagatio > 0.0f && !c->dormit
+                    && c->mora <= 0.0f)
+                {
+                    _vagari(p, c);
+                }
                 frange;
             }
             _convertere(&c->ante_x, &c->ante_z, ad_x, ad_z, 5.0f, dt);
@@ -1362,6 +1531,11 @@ _creaturam_gradi (
             }
             frange;
         casus PUGNA_COMPRIMITUR:
+            si (!hostis && c->vagatio > 0.0f)
+            {
+                ad_x = c->via_x;
+                ad_z = c->via_z;
+            }
             _convertere(&c->ante_x, &c->ante_z, ad_x, ad_z, 8.0f, dt);
             si (c->tempus >= m->limax_compressio)
             {
@@ -1383,6 +1557,10 @@ _creaturam_gradi (
             si (c->tempus >= m->limax_saltus)
             {
                 _quiescere(p, m, c);
+                si (!hostis && c->vagatio > 0.0f)
+                {
+                    c->mora *= VAGATIONIS_MORA;
+                }
             }
             frange;
         casus PUGNA_ADMONET:
@@ -1421,7 +1599,8 @@ _creaturam_gradi (
             }
             frange;
         casus PUGNA_DOLET:
-            si (c->tempus >= impetus.laesa && c->y <= 0.001f)
+            si (c->tempus >= impetus.laesa
+                && c->y - c->solum <= 0.001f)
             {
                 _creaturae_motum_ponere(c, c->genus == PUGNA_SPORA
                     ? PUGNA_AMBULAT : PUGNA_QUIESCIT);
@@ -1443,16 +1622,17 @@ _creaturam_gradi (
     }
     si (!agit)
     {
-        f32 k = c->y > 0.001f ? 1.0f
+        f32 k = c->y - c->solum > 0.001f ? 1.0f
             : 1.0f / (1.0f + m->limax_frictio * dt);
 
         c->vx *= k;
         c->vz *= k;
     }
     c->vy -= 20.0f * dt;
-    solum  = _movere(p, &c->x, &c->y, &c->z,
+    solum  = _movere(p, FALSUM, &c->x, &c->y, &c->z,
         _creaturae_radius(c) * 0.9f,
         0.8f * c->scala, c->vx * dt, c->vy * dt, c->vz * dt);
+    _solum_legere(p, c->x, c->z, &c->solum);
     si (solum)
     {
         c->vy = 0.0f;
@@ -1495,7 +1675,8 @@ _corpora_separare (
                       f32  l;
                       f32  spatium;
 
-            si (!_viva(b) || b->gelu > 0.0f)
+            si (   !_viva(b) || b->gelu > 0.0f
+                || _dirempti(p, a->y, b->y))
             {
                 perge;
             }
@@ -1509,10 +1690,10 @@ _corpora_separare (
             {
                 f32 d = (spatium - l) * 0.25f;
 
-                (vacuum)_movere(p, &a->x, &a->y, &a->z,
+                (vacuum)_movere(p, FALSUM, &a->x, &a->y, &a->z,
                     _creaturae_radius(a) * 0.9f, 0.8f * a->scala,
                     -x * d, 0.0f, -z * d);
-                (vacuum)_movere(p, &b->x, &b->y, &b->z,
+                (vacuum)_movere(p, FALSUM, &b->x, &b->y, &b->z,
                     _creaturae_radius(b) * 0.9f, 0.8f * b->scala,
                     x * d, 0.0f, z * d);
             }
@@ -1536,7 +1717,9 @@ _corpora_separare (
                                f32  spatium;
 
             si (   !_viva(c) || c->motus == PUGNA_NASCITUR
-                || a->y > 0.8f * c->scala || c->y > ATHLETAE_ALTITUDO)
+                || a->y - (p->terra ? c->y : 0.0f) > 0.8f * c->scala
+                || c->y - c->solum > ATHLETAE_ALTITUDO
+                || _dirempti(p, a->y, c->y))
             {
                 perge;
             }
@@ -1550,7 +1733,7 @@ _corpora_separare (
             {
                 f32 d = (spatium - l) * 0.5f;
 
-                (vacuum)_movere(p, &a->x, &a->y, &a->z, ATHLETAE_RADIUS,
+                (vacuum)_movere(p, VERUM, &a->x, &a->y, &a->z, ATHLETAE_RADIUS,
                     ATHLETAE_ALTITUDO, x * d, 0.0f, z * d);
             }
         }
@@ -1682,7 +1865,7 @@ _undas_curare (
     i32 stantes = ZEPHYRUM;
     i32 k;
 
-    si (p->exitus != PUGNA_PUGNATUR)
+    si (p->sine_undis || p->exitus != PUGNA_PUGNATUR)
     {
         redde;
     }
@@ -1771,6 +1954,38 @@ pugna_incipere (
     }
 }
 
+vacuum
+pugna_in_terra_incipere (
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+    constans PugnaTerra* terra,
+                    i32  athletarum,
+                    i64  semen)
+{
+    pugna_incipere(pugna, mores, 0.0f, 0.0f, athletarum, semen);
+    pugna->capsarum    = ZEPHYRUM;
+    pugna->sine_undis  = VERUM;
+    pugna->terra       = terra;
+}
+
+vacuum
+pugna_athletam_erigere (
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+                    i32  index,
+                    f32  tutum)
+{
+    PugnaAthleta* a = &pugna->athletae[index];
+
+    _actum_ponere(a, PUGNA_LIBER);
+    a->vita   = mores->vita;
+    a->tutum  = tutum;
+    a->gelu   = 0.0f;
+    a->vx     = 0.0f;
+    a->vy     = 0.0f;
+    a->vz     = 0.0f;
+}
+
 b32
 pugna_capsam_addere (
     Pugna* pugna,
@@ -1799,10 +2014,16 @@ pugna_gradi (
 {
     i32 k;
 
-    pugna->eventuum = ZEPHYRUM;
+    pugna->eventuum  = ZEPHYRUM;
+    pugna->pax       = _maximum(pugna->pax - dt, 0.0f);
     pugna->passus++;
     per (k = ZEPHYRUM; k < pugna->athletarum; k++)
     {
+        si (pugna->athletae[k].alienus)
+        {
+            _solum_legere(pugna, pugna->athletae[k].x,
+                pugna->athletae[k].z, &pugna->athletae[k].solum);
+        }
         _athletam_gradi(pugna, mores, k, &voluntates[k], dt);
     }
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)

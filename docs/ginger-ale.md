@@ -275,8 +275,8 @@ A character in a level.
 
 ### `pugna`
 
-A fight on a flat floor: strikes in a combo, dash, stomp, health, enemies
-and waves. It draws nothing and gives the same result on every machine.
+A fight in a flat room or on real ground: strikes in a combo, dash, stomp,
+health, enemies and waves. It draws nothing and gives the same result on every machine.
 
 | Module | What it is for | Start with |
 |---|---|---|
@@ -284,6 +284,13 @@ and waves. It draws nothing and gives the same result on every machine.
 | `pugna_mores` | All combat numbers in one place. | `pugna_mores_ordinarii()` |
 | `pugna_constitutio` | The same numbers in the settings table. | `pugna_constitutio_instituere(tabula, &mores, &causa)` |
 | `pugna_automaton` | A simple machine player for tests and demonstrations. | `pugna_automaton_voluntas(&pugna, ZEPHYRUM)` |
+| `pugna_solum` | Real ground for the fight, read from the walk table: slopes, cliffs, water. | `pugna_solum_incipere(&s); pugna_in_terra_incipere(&pugna, &mores, &s.terra, I, semen)` |
+
+### `nidi`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `nidi` | Where enemies live in the world, from the seed; a cleared home stays empty for a while. | `nidi_quaerere(&nidi, x, z, 0.0f, 80.0f, aptus, ctx, exitus, XII)` |
 
 ### `plastica`
 
