@@ -288,7 +288,8 @@ _usus (vacuum)
         "               [-glandes N] [-modi split,bounce,big,sprout,\n"
         "                frost,fire,electric,frost-barrels]\n"
         "               [-artes SKILLS] [-pagina 1|2|3]\n"
-        "               [-asseclae N [-formae]]]\n"
+        "               [-asseclae N [-formae]]]\n");
+    fprintf(stderr,
         "              [-gigas [-duo]] [-truces 1..3 [-duo]]\n"
         "       harena -rogare WORDS\n"
         "characters: fox rabbit golem raccoon giraffe mushroom"
