@@ -45,6 +45,7 @@ harena_arborem_aperire (
 /* claves lusoris qui eam aperuit; pausa, tabella, ipsa clavis aut fuga
  * (B, K) eam claudit. Fuga cum solvitur claudit: aliter bulla adhuc
  * tenta statim in ludo fugeret. Umeri aut I .. III paginam mutant.
+ * F aut Y TENTA (ARTES_REDDENDI_MORA) artes omnes reddit.
  * Ictus hic pressi in ludo non valent. VERUM: @artes mutatae sunt */
 b32
 harena_arborem_curare (

@@ -477,6 +477,18 @@ _arborem (
     }
     _medium(p, LATITUDO / II, GLANS_Y + XXIII, t->recusat ? RUBER
         : PALLIDUS, quid);
+    si (artes->nodi[t->lusor] == ZEPHYRUM)
+    {
+        redde;
+    }
+    si (t->reddenda)
+    {
+        _campum(p, LX, GLANS_Y + XXXII, CC, X, CAPSA_NUDA);
+        _campum(p, LX, GLANS_Y + XXXII, CC * t->reddenda
+            / (ARTES_REDDENDI_MORA + I), X, LIGNUM);
+    }
+    _medium(p, LATITUDO / II, GLANS_Y + XXXIII, t->reddenda ? ALBUS
+        : PALLIDUS, "Hold F or Y: give them all back");
 }
 
 interior vacuum
