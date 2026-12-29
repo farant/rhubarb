@@ -1075,7 +1075,8 @@ _pugnam_novam (
     {
         /* victoria: circuitus proxima. Acta a prima semper incipiunt */
         k = cursus->inscribitur || cursus->acta_dantur
-            || !cursus->insidiae.circuitus ? I : cursus->insidiae.circuitus
+            || !cursus->insidiae.circuitus ? I
+            : cursus->insidiae.circuitus
             + (cursus->pugna.exitus == PUGNA_VICTA ? I : ZEPHYRUM);
         harena_insidiae_incipere(&cursus->insidiae, &cursus->pugna,
             &cursus->mores, (i64)cursus->semen, k);
@@ -3311,7 +3312,8 @@ _ludere (
     }
     si (cursus->in_insidiis)
     {
-        imprimere("harena: insidiae circuitus %u nexus %u occisae %u optima"
+        imprimere("harena: insidiae circuitus %u nexus %u occisae %u"
+            " optima"
             " %u supersunt %u signatura %08x\n",
             cursus->insidiae.circuitus, cursus->insidiae.nexus,
             cursus->insidiae.occisae, cursus->insidiae.optima,

@@ -6,9 +6,9 @@
  *
  * POSITIO: bulla pressa unam ponit, iuxta proximam ad spatium iustum
  * adhaerentem; TENTA seriem post lusorem ducit. Funis a pressu ad
- * remissionem tenditur; brevi pressu trans viam iacet. LINEA (detonator)
- * iuxta insidiam pressa cum lusore exit; ubi remittitur cista stat, qua
- * percussa insidia illa e longinquo agit.
+ * remissionem tenditur; brevi pressu trans viam iacet. LINEA iuxta
+ * insidiam pressa cum lusore exit; ubi remittitur cista stat, qua
+ * percussa insidia illa e longinquo agit (detonator).
  *
  * PROPOSITUM: quoque gradu, quid pressus aut remissio NUNC poneret, et
  * quas id ageret. Positio ipsa ex eodem consilio fit: quod ostenditur,
@@ -92,7 +92,7 @@ nomen structura {
         i32 meta;                    /* lineae */
         i32 quot;                    /* quas ageret, tota catena */
         b32 tactae[INSIDIAE_MAXIMAE];
-        b32 proximae[INSIDIAE_MAXIMAE];     /* quas ipsa */
+        b32 vicinae[INSIDIAE_MAXIMAE];     /* quas ipsa */
 } HarenaInsidiaePropositum;
 
 nomen structura {

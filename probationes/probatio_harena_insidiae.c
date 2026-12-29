@@ -151,8 +151,8 @@ _sectio_funis (
     r->s.evanescit                 = VERUM;
     r->pugna.athletae[ZEPHYRUM].x  = 0.0f;
     r->pugna.athletae[ZEPHYRUM].z  = 0.0f;
-    r->h.manu                       = INSIDIA_DOLIUM;
-    r->s.proxima                    = VERUM;
+    r->h.manu                      = INSIDIA_DOLIUM;
+    r->s.proxima                   = VERUM;
     _gradus(r, I);
     CREDO_AEQUALIS_I32(r->h.manu, INSIDIA_FUNIS);
     r->s.ponit        = VERUM;
@@ -286,10 +286,10 @@ interior vacuum
 _sectio_propositum (
     CredoContextus* c)
 {
-    Res* r = _parare(c, IX);
-    Sors s;
-     i32 conatus;
-     i32 positae = ZEPHYRUM;
+     Res* r = _parare(c, IX);
+    Sors  s;
+     i32  conatus;
+     i32  positae = ZEPHYRUM;
 
     sors_seminare(&s, XVII, III);
     _vacare(r);
@@ -297,19 +297,20 @@ _sectio_propositum (
         0.89f, -15.0f, -10.0f);
     per (conatus = ZEPHYRUM; conatus < CC; conatus++)
     {
-        PugnaAthleta* a = &r->pugna.athletae[ZEPHYRUM];
-                 f32  angulus = sors_f32(&s) * 6.28f;
-        HarenaInsidiaePropositum q;
-        constans Insidia* p;
-        Insidiae ludens;
-        i32 nexus;
+                    PugnaAthleta* a =
+                        &r->pugna.athletae[ZEPHYRUM];
+                             f32  angulus = sors_f32(&s) * 6.28f;
+        HarenaInsidiaePropositum  q;
+                constans Insidia* p;
+                        Insidiae  ludens;
+                             i32  nexus;
 
-        r->h.latebra = 1.0f;
-        r->h.manu    = (InsidiaGenus)sors_intra(&s, INSIDIA_FUNIS);
-        a->x         = sors_f32(&s) * 12.0f - 6.0f;
-        a->z         = sors_f32(&s) * 12.0f - 6.0f;
-        a->ante_x    = (f32)cos((f64)angulus);
-        a->ante_z    = (f32)sin((f64)angulus);
+        r->h.latebra  = 1.0f;
+        r->h.manu     = (InsidiaGenus)sors_intra(&s, INSIDIA_FUNIS);
+        a->x          = sors_f32(&s) * 12.0f - 6.0f;
+        a->z          = sors_f32(&s) * 12.0f - 6.0f;
+        a->ante_x     = (f32)cos((f64)angulus);
+        a->ante_z     = (f32)sin((f64)angulus);
         _gradus(r, I);
         q           = r->h.propositum;
         r->s.ponit  = VERUM;

@@ -4,9 +4,9 @@
  * Machina sola: nec pugna, nec pictura, nec sors. Saxum in axem suum
  * cadit, ab eo aversum qui impulit; dolium post funem brevem displodit;
  * funis tactus ad ambos palos flammam mittit. LINEA a cista ad unam
- * insidiam per solum iacet: cistam nihil nisi insidiam_agere agit, deinde
- * flamma ad illam currit. Quod attingitur ipsum agit, et numerus catenae
- * crescit.
+ * insidiam per solum iacet: cistam nihil nisi insidiam_agere agit;
+ * deinde flamma ad illam currit. Quod attingitur ipsum agit, et numerus
+ * catenae crescit.
  *
  * LEX EXACTA: corpora physica non sunt. Ergo quod insidiae_praevidere
  * promittit, id ipsum fit; ordo recte positus numquam casu sistit.
@@ -150,14 +150,14 @@ insidiae_praevidere (
                   b32* tactae);
 
 /* quas @index agens IPSA attingat, sine catena; saxum utrovis versu.
- * @proximae: INSIDIAE_MAXIMAE vexilla. Reddit quot sint */
+ * @vicinae: INSIDIAE_MAXIMAE vexilla. Reddit quot sint */
 i32
 insidiae_attingere (
     constans Insidiae* i,
                   i32  index,
-                  b32* proximae);
+                  b32* vicinae);
 
-/* distantia puncti a funis segmento; @pars (NIHIL licet): ubi, 0 .. 1 */
+/* distantia puncti a funis segmento; @pars (NIHIL licet) ubi: 0..1 */
 f32
 insidiae_ad_funem (
     constans Insidia* funis,

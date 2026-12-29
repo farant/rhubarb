@@ -73,7 +73,7 @@ insidiam_lineam_ponere (
 constans Insidia* m;
              b32  alter;
 
-    si (   meta >= INSIDIAE_MAXIMAE
+    si (   meta                     >= INSIDIAE_MAXIMAE
         || i->singulae[meta].status != INSIDIA_STAT)
     {
         redde INSIDIA_NULLA;
@@ -83,13 +83,13 @@ constans Insidia* m;
     {
         redde k;
     }
-    s        = &i->singulae[k];
-    m        = &i->singulae[meta];
+    s = &i->singulae[k];
+    m = &i->singulae[meta];
     alter    = (m->ad_x - x) * (m->ad_x - x) + (m->ad_z - z) * (m->ad_z
         - z) < (m->x - x) * (m->x - x) + (m->z - z) * (m->z - z);
-    s->meta  = meta;
-    s->ad_x  = alter ? m->ad_x : m->x;
-    s->ad_z  = alter ? m->ad_z : m->z;
+    s->meta = meta;
+    s->ad_x = alter ? m->ad_x : m->x;
+    s->ad_z = alter ? m->ad_z : m->z;
     redde k;
 }
 
@@ -153,7 +153,7 @@ insidiae_ad_funem (
 {
     f32 via_x  = funis->ad_x - funis->x;
     f32 via_z  = funis->ad_z - funis->z;
-    f32 q   = via_x * via_x + via_z * via_z;
+    f32 q      = via_x * via_x + via_z * via_z;
     f32 t  = q > 0.0001f ? _limitatum(((x - funis->x) * via_x
         + (z - funis->z) * via_z) / q) : 0.0f;
 
@@ -513,13 +513,13 @@ i32
 insidiae_attingere (
     constans Insidiae* i,
                   i32  index,
-                  b32* proximae)
+                  b32* vicinae)
 {
     constans Insidia* s;
                  i32  numerus = ZEPHYRUM;
                  i32  k;
 
-    memset(proximae, ZEPHYRUM, INSIDIAE_MAXIMAE * magnitudo(*proximae));
+    memset(vicinae, ZEPHYRUM, INSIDIAE_MAXIMAE * magnitudo(*vicinae));
     si (index >= INSIDIAE_MAXIMAE)
     {
         redde ZEPHYRUM;
@@ -543,7 +543,7 @@ insidiae_attingere (
             ? _intra(v, s->x, s->z, INSIDIAE_PALI_RADIUS)
                 || _intra(v, s->ad_x, s->ad_z, INSIDIAE_PALI_RADIUS)
             : k == s->meta;
-        proximae[k]  = ita;
+        vicinae[k]  = ita;
         numerus      += ita ? I : ZEPHYRUM;
     }
     redde numerus;

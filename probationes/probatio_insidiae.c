@@ -209,21 +209,21 @@ _sectio_linea (
     CredoContextus* c)
 {
     Insidiae* i = _novae(c);
-         b32  proximae[INSIDIAE_MAXIMAE];
+         b32  vicinae[INSIDIAE_MAXIMAE];
          i32  dolium = insidiam_ponere(i, INSIDIA_DOLIUM, 0.0f, 0.0f,
              1.0f, 0.0f);
-         i32  alterum = insidiam_ponere(i, INSIDIA_DOLIUM, 2.8f, 0.0f,
+         i32 alterum = insidiam_ponere(i, INSIDIA_DOLIUM, 2.8f, 0.0f,
              1.0f, 0.0f);
-         i32  linea = insidiam_lineam_ponere(i, dolium, 0.0f, 12.0f);
-         i32  altera = insidiam_lineam_ponere(i, alterum, 1.0f, 1.0f);
+         i32 linea   = insidiam_lineam_ponere(i, dolium, 0.0f, 12.0f);
+         i32 altera  = insidiam_lineam_ponere(i, alterum, 1.0f, 1.0f);
 
     CREDO_VERUM(linea != INSIDIA_NULLA);
     CREDO_VERUM(insidiam_lineam_ponere(i, INSIDIA_NULLA, 0.0f, 0.0f)
         == INSIDIA_NULLA);
-    CREDO_AEQUALIS_I32(insidiae_attingere(i, linea, proximae), I);
-    CREDO_VERUM(proximae[dolium]);
-    CREDO_AEQUALIS_I32(insidiae_attingere(i, dolium, proximae), I);
-    CREDO_VERUM(proximae[alterum]);
+    CREDO_AEQUALIS_I32(insidiae_attingere(i, linea, vicinae), I);
+    CREDO_VERUM(vicinae[dolium]);
+    CREDO_AEQUALIS_I32(insidiae_attingere(i, dolium, vicinae), I);
+    CREDO_VERUM(vicinae[alterum]);
     CREDO_AEQUALIS_I32(insidiae_praevidere(i, linea, NIHIL), III);
     (vacuum)insidiam_agere(i, linea, 0.0f, 13.0f, VERUM);
     CREDO_AEQUALIS_I32(i->singulae[dolium].status, INSIDIA_STAT);

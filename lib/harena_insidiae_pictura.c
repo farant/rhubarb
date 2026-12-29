@@ -78,25 +78,25 @@ structura HarenaInsidiarumPictura {
                 HarenaForma  cistae[SAXI_VARIA];
                 HarenaForma  futura[II][INSIDIARUM_GENERA]; /* negata,
                                                              * apta */
-                HarenaForma  orbis;         /* radius I */
-                HarenaForma  limes;         /* quo saxum cadat */
-                HarenaForma  scintilla;
-                HarenaForma  flammae[FLAMMAE_FORMAE];
-                HarenaForma  unda;
-                HarenaForma  umbra;         /* sub lusore invisus */
-                        i32  aetas[INSIDIAE_MAXIMAE];
-                     Flamma  ardentes[FLAMMARUM];
-                        i32  proxima;
-                        i32  passus;
-                        f32  unda_prior;
-                        i32  nuntius;       /* gradus residui */
-                        i32  pulsus;        /* numerus modo crevit */
-                        i32  nexus_visus;
-                        b32  invisus;
-                        f32  lusor_x;
-                        f32  lusor_z;
-                        f32  lusor_prior_x;
-                        f32  lusor_prior_z;
+                HarenaForma orbis;         /* radius I */
+                HarenaForma limes;         /* quo saxum cadat */
+                HarenaForma scintilla;
+                HarenaForma flammae[FLAMMAE_FORMAE];
+                HarenaForma unda;
+                HarenaForma umbra;         /* sub lusore invisus */
+                        i32 aetas[INSIDIAE_MAXIMAE];
+                     Flamma ardentes[FLAMMARUM];
+                        i32 proxima;
+                        i32 passus;
+                        f32 unda_prior;
+                        i32 nuntius;       /* gradus residui */
+                        i32 pulsus;        /* numerus modo crevit */
+                        i32 nexus_visus;
+                        b32 invisus;
+                        f32 lusor_x;
+                        f32 lusor_z;
+                        f32 lusor_prior_x;
+                        f32 lusor_prior_z;
 };
 
 interior StereometriaVector
@@ -301,8 +301,8 @@ _cistam_struere (
     {
         redde FALSUM;
     }
-    rubra  = statua_structor_materia(s, 214.0f, 54.0f, 46.0f, FALSUM);
-    ferrum = statua_structor_materia(s, 62.0f, 60.0f, 72.0f, FALSUM);
+    rubra   = statua_structor_materia(s, 214.0f, 54.0f, 46.0f, FALSUM);
+    ferrum  = statua_structor_materia(s, 62.0f, 60.0f, 72.0f, FALSUM);
     lux    = statua_structor_materia(s, LUCES[forma][ZEPHYRUM],
         LUCES[forma][I], LUCES[forma][II], FALSUM);
     statua_structor_capsa(s, rubra, _v(0.0f, 0.0f, 0.0f), _v(0.84f,
@@ -411,10 +411,11 @@ _res_struere (
     {
         hic_manens constans i32 COLORES[FILI_VARIA] = { SAXUM_TACTUM,
             SAXUM_NEXUM, SAXUM_PETITUM, SAXUM_QUIETUM };
-        hic_manens constans f32 PALLOR[III] = { 206.0f, 202.0f, 186.0f };
+        hic_manens constans f32 PALLOR[III] = { 206.0f, 202.0f,
+            186.0f };
         constans f32* color = k % FILI_VARIA == FILUM_PLACIDUM ? PALLOR
             : LUCES[COLORES[k % FILI_VARIA]];
-                 b32  humi  = k >= FILI_VARIA;
+                 b32 humi  = k >= FILI_VARIA;
 
         s    = statua_structor_creare(p->piscina);
         lux  = statua_structor_materia(s, color[ZEPHYRUM], color[I],
@@ -760,11 +761,11 @@ _propositum_locare (
     HarenaInsidiarumPictura* p,
               StatuaLocatae* index)
 {
-    constans HarenaInsidiaePropositum* q     = &p->h->propositum;
-                     constans Insidia* s     = &q->res;
+    constans HarenaInsidiaePropositum* q = &p->h->propositum;
+                     constans Insidia* s = &q->res;
                  constans HarenaForma* forma =
                      &p->futura[q->licet ? I : ZEPHYRUM][s->genus];
-                                  f32  gyrus = (f32)atan2(
+                                  f32 gyrus = (f32)atan2(
                                       (f64)s->axis_x, (f64)s->axis_z);
 
     si (!q->adest || !q->cistae_locus)
@@ -879,7 +880,7 @@ _omnia_locare (
             forma = SAXUM_PETITUM;
         }
         si (   s->status == INSIDIA_STAT && h->propositum.adest
-            && h->propositum.proximae[k])
+            && h->propositum.vicinae[k])
         {
             _orbem_locare(p, index, s->x, s->z, 0.85f);
         }
@@ -1086,7 +1087,7 @@ harena_insidias_sonare (
         si (e->genus == INSIDIAE_EVENTUS_AGIT)
         {
             harena_sonum_scalae(sonus, e->ordo - I);
-            si (h->machina.singulae[e->index].genus == INSIDIA_FUNIS
+            si (   h->machina.singulae[e->index].genus == INSIDIA_FUNIS
                 || h->machina.singulae[e->index].genus == INSIDIA_LINEA)
             {
                 harena_sonum_rei(sonus, HARENA_SONUS_FULMEN);
@@ -1172,7 +1173,8 @@ _tabellam_ponere (
                 && a < (s32)s->tabula->latitudo
                 && b < (s32)s->tabula->altitudo)
             {
-                tabula_pixelorum_ponere_pixelum(s->tabula, (i32)a, (i32)b,
+                tabula_pixelorum_ponere_pixelum(s->tabula, (i32)a,
+                    (i32)b,
                     RGBA(X, XIV, XX, CC));
             }
         }
@@ -1229,13 +1231,12 @@ _in_tabula (
     {
         redde FALSUM;
     }
-    a = (a * (f32)latitudo - (f32)(s32)locus_x) / (f32)lata;
-    b = (b * (f32)altitudo - (f32)(s32)locus_y) / (f32)alta;
-    *picta_x = (s32)(a * (f32)s->tabula->latitudo);
-    *picta_y = (s32)(b * (f32)s->tabula->altitudo);
+    a         = (a * (f32)latitudo - (f32)(s32)locus_x) / (f32)lata;
+    b         = (b * (f32)altitudo - (f32)(s32)locus_y) / (f32)alta;
+    *picta_x  = (s32)(a * (f32)s->tabula->latitudo);
+    *picta_y  = (s32)(b * (f32)s->tabula->altitudo);
     redde VERUM;
 }
-
 
 interior b32
 _iuxta_cistam (
@@ -1288,7 +1289,8 @@ _propositum_scribere (
     {
         redde FALSUM;
     }
-    alioquin si (q->res.genus == INSIDIA_LINEA && q->meta == INSIDIA_NULLA)
+    alioquin si (   q->res.genus == INSIDIA_LINEA
+                 && q->meta      == INSIDIA_NULLA)
     {
         strcpy(textus, "Stand by a piece");
     }
@@ -1358,17 +1360,17 @@ _tangunt (
 /* ubi harena_scriptura_vocem bullam plenam ponat */
 interior Fines
 _bullae_fines (
-     constans HarenaVox* vox,
+          constans HarenaVox* vox,
     constans HarenaScriptura* s,
-                    s32  x,
-                    s32  y)
+                         s32  x,
+                         s32  y)
 {
-    s32 longissima  = ZEPHYRUM;
-    s32 longitudo   = ZEPHYRUM;
-    s32 linearum    = I;
-    s32 latitudo    = (s32)s->tabula->latitudo;
+      s32 longissima  = ZEPHYRUM;
+      s32 longitudo   = ZEPHYRUM;
+      s32 linearum    = I;
+      s32 latitudo    = (s32)s->tabula->latitudo;
     Fines f;
-    i32 k;
+      i32 k;
 
     per (k = ZEPHYRUM; vox->textus[k]; k++)
     {
@@ -1383,8 +1385,8 @@ _bullae_fines (
     f.laeva     = x - longissima / II;
     f.laeva     = f.laeva > latitudo - longissima - II ? latitudo
         - longissima - II : f.laeva;
-    f.laeva     = f.laeva < II ? II : f.laeva;
-    f.dextra    = f.laeva + longissima;
+    f.laeva   = f.laeva < II ? II : f.laeva;
+    f.dextra  = f.laeva + longissima;
     redde f;
 }
 
@@ -1507,7 +1509,7 @@ harena_insidias_scribere (
     si (!s->pausa && pugna->exitus == PUGNA_PUGNATUR)
     {
         /* numerus catenae summus in medio */
-        si (h->phasis != HARENA_INSIDIAE_STRUIT || p->nuntius
+        si (   h->phasis != HARENA_INSIDIAE_STRUIT || p->nuntius
             || h->praevisa > I)
         {
             b32 currit  = h->phasis != HARENA_INSIDIAE_STRUIT;
