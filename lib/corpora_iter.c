@@ -231,6 +231,7 @@ corpora_linea_patet (
     StereometriaVector  d = _subtrahere(b, a);
           CorporaCapsa  capsa;
           CorporaSolum  solum;
+         CorporaClivus* clivus;
           constans i32* formae;
                    i32  numerus;
                    i32  i;
@@ -241,6 +242,11 @@ corpora_linea_patet (
     }
     si (   corpora_solum_legere(mundus, &solum)
         && _linea_solum(&solum, a, d))
+    {
+        redde FALSUM;
+    }
+    clivus = corpora_clivum_legere(mundus);
+    si (clivus && corpora_clivus_iter(clivus, a, d, 0.0f, NIHIL, NIHIL))
     {
         redde FALSUM;
     }
@@ -458,9 +464,10 @@ corpora_iter_quaerere (
                        i32  metarum,
            CorporaOffensio* offensio)
 {
-          Cursus c;
-    CorporaSolum solum;
-             i32 k;
+          Cursus  c;
+    CorporaSolum  solum;
+   CorporaClivus* clivus;
+             i32  k;
 
     si (   !mundus || !iter || !offensio || (metarum && !metae)
         || !_finitus(iter->a) || !_finitus(iter->b)
@@ -478,6 +485,22 @@ corpora_iter_quaerere (
     si (!iter->sine_fixis && corpora_solum_legere(mundus, &solum))
     {
         _solum_temptare(&c, &solum);
+    }
+    clivus = iter->sine_fixis ? NIHIL : corpora_clivum_legere(mundus);
+    si (clivus)
+    {
+        StereometriaVector n;
+                       f32 t;
+
+        si (   corpora_clivus_iter(clivus, c.a, c.motus, c.radius, &t,
+                &n) && (!c.inventa || t < c.offensio.pars))
+        {
+            c.inventa            = VERUM;
+            c.offensio.genus     = CORPORA_OFFENDIT_SOLUM;
+            c.offensio.pars      = t;
+            c.offensio.centrum   = _secundum(c.a, c.motus, t);
+            c.offensio.normalis  = n;
+        }
     }
     per (k = ZEPHYRUM; k < metarum; k++)
     {

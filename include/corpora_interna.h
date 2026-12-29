@@ -60,4 +60,9 @@ corpora_solum_legere (
     constans CorporaMundus* mundus,
               CorporaSolum* solum);
 
+/* NIHIL si mundus clivum non habet. Quaestio tesseras implet */
+CorporaClivus*
+corpora_clivum_legere (
+    constans CorporaMundus* mundus);
+
 #endif /* CORPORA_INTERNA_H */

@@ -537,6 +537,7 @@ start gives the same bits on every machine and with any number of threads.
 | `corpora_iter` | What a small fast thing meets on its way in one step, also things that move, the ground and targets that are not bodies; whether a straight line is free of walls; the nearest point of a shape. | `corpora_iter_quaerere(mundus, &iter, metae, n, &offensio)`, `corpora_linea_patet` |
 | `corpora_vis` | A blast: pushes and spins bodies near a place, stopped by walls, and lists all it reached, also targets that are not bodies. | `corpora_vim_effundere(mundus, &vis, metae, n, tacti, capacitas)` |
 | `corpora_solum` | Flat ground with one round hole: where a shape touches ground, rim and wall. | `corpora_solum_quaerere(&solum, &forma, &situs, NIHIL, margo, &t)`; in a world: `corpora_foramen_petere` |
+| `corpora_clivus` | Uneven ground from heights on a square grid: a table of numbers, or a function sampled in tiles as bodies move. No round hole in it. | `corpora_clivus_tabulae(piscina, x, z, latus, &tabula)`, then in a world: `corpora_clivum_ponere(mundus, &mores)` |
 | `corpora_quaterna_interna` | Private header: four numbers at once (`QUATERNA_ADDERE` and others; SSE2 on Intel, NEON on Apple and ARM, plain C elsewhere, same bits). | use `stereometria` |
 | `corpora_solutor` | Internal: moves groups of touching bodies. | use `corpora` |
 | `corpora_interna` | Private header: reads places and shapes of a world, for `corpora_iter` and `corpora_vis`. | use `corpora` |
@@ -550,7 +551,8 @@ for about twice the step time.
 
 `bin/corpora_specimen` draws two shapes and their contacts to a PNG. With
 `-scaena acervus -series build/pile` it runs a whole world and saves eight
-pictures; `-mensura` prints the time per step.
+pictures; `-mensura` prints the time per step. `-scaena clivus -semen 3`
+lets rocks, barrels and balls tumble down a hillside of the game's terrain.
 
 ### `fauces`
 

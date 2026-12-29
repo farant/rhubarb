@@ -594,18 +594,18 @@ _area (
  * ceterorum profundissima. Area sola inter omnes eligi non licet: in
  * imo rotundo anguli exteriores altiores sunt, et profundi sine tactu
  * mergerentur */
-interior vacuum
-_plana_eligere (
-    constans Collectio* c,
-     CorporaSoliTactus* tactus)
+i32
+corpora_soli_plana_eligere (
+    constans CorporaSoliPunctum* plana,
+                            i32  planorum,
+                            i32* electa)
 {
-    i32 electa[CORPORA_SOLI_PLANA_MAXIMA];
     i32 numerus = ZEPHYRUM;
     i32 i;
 
-    si (c->planorum <= CORPORA_SOLI_PLANA_MAXIMA)
+    si (planorum <= CORPORA_SOLI_PLANA_MAXIMA)
     {
-        per (i = ZEPHYRUM; i < c->planorum; i++)
+        per (i = ZEPHYRUM; i < planorum; i++)
         {
             electa[numerus++] = i;
         }
@@ -617,23 +617,23 @@ _plana_eligere (
         f32 limen;
 
         electa[ZEPHYRUM] = ZEPHYRUM;
-        per (i = I; i < c->planorum; i++)
+        per (i = I; i < planorum; i++)
         {
-            si (c->plana[i].profunditas
-                > c->plana[electa[ZEPHYRUM]].profunditas)
+            si (plana[i].profunditas
+                > plana[electa[ZEPHYRUM]].profunditas)
             {
                 electa[ZEPHYRUM] = i;
             }
         }
-        limen = c->plana[electa[ZEPHYRUM]].profunditas
+        limen = plana[electa[ZEPHYRUM]].profunditas
             - PAR_PROFUNDITAS;
         electa[I] = electa[ZEPHYRUM];
-        per (i = ZEPHYRUM; i < c->planorum; i++)
+        per (i = ZEPHYRUM; i < planorum; i++)
         {
-            f32 d = _quadratum_distantiae(c->plana[i].locus,
-                c->plana[electa[ZEPHYRUM]].locus);
+            f32 d = _quadratum_distantiae(plana[i].locus,
+                plana[electa[ZEPHYRUM]].locus);
 
-            si (d > optima && c->plana[i].profunditas >= limen)
+            si (d > optima && plana[i].profunditas >= limen)
             {
                 optima     = d;
                 electa[I]  = i;
@@ -642,12 +642,12 @@ _plana_eligere (
         optima       = 0.0f;
         electa[II]   = electa[ZEPHYRUM];
         electa[III]  = electa[ZEPHYRUM];
-        per (i = ZEPHYRUM; i < c->planorum; i++)
+        per (i = ZEPHYRUM; i < planorum; i++)
         {
-            f32 a = _area(c->plana[electa[ZEPHYRUM]].locus,
-                c->plana[electa[I]].locus, c->plana[i].locus);
+            f32 a = _area(plana[electa[ZEPHYRUM]].locus,
+                plana[electa[I]].locus, plana[i].locus);
 
-            si (c->plana[i].profunditas < limen)
+            si (plana[i].profunditas < limen)
             {
                 perge;
             }
@@ -673,31 +673,44 @@ _plana_eligere (
         }
         dum (numerus < CORPORA_SOLI_PLANA_MAXIMA)
         {
-            i32 proxima = c->planorum;
+            i32 proxima = planorum;
             i32 k;
 
-            per (i = ZEPHYRUM; i < c->planorum; i++)
+            per (i = ZEPHYRUM; i < planorum; i++)
             {
-                b32 electum = c->plana[i].profunditas >= limen;
+                b32 electum = plana[i].profunditas >= limen;
 
                 per (k = ZEPHYRUM; k < numerus && !electum; k++)
                 {
                     electum = electa[k] == i;
                 }
-                si (   !electum && (proxima == c->planorum
-                    || c->plana[i].profunditas
-                    > c->plana[proxima].profunditas))
+                si (   !electum && (proxima == planorum
+                    || plana[i].profunditas
+                    > plana[proxima].profunditas))
                 {
                     proxima = i;
                 }
             }
-            si (proxima == c->planorum)
+            si (proxima == planorum)
             {
                 frange;
             }
             electa[numerus++] = proxima;
         }
     }
+    redde numerus;
+}
+
+interior vacuum
+_plana_eligere (
+    constans Collectio* c,
+     CorporaSoliTactus* tactus)
+{
+    i32 electa[CORPORA_SOLI_PLANA_MAXIMA];
+    i32 numerus = corpora_soli_plana_eligere(c->plana, c->planorum,
+        electa);
+    i32 i;
+
     per (i = ZEPHYRUM; i < numerus; i++)
     {
         tactus->puncta[tactus->punctorum++] = c->plana[electa[i]];
