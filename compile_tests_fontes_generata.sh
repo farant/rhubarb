@@ -440,6 +440,7 @@ declare -a SOURCE_FILES=(
     "lib/partes_cella.c"
     "lib/partes_faber.c"
     "lib/partes_hypogei.c"
+    "lib/partes_ornatus.c"
     "lib/partitio.c"
     "lib/partitio_aestimatio.c"
     "lib/partitura.c"

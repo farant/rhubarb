@@ -2,6 +2,7 @@
 
 #include "partes_caverna.h"
 #include "partes_faber.h"
+#include "partes_ornatus.h"
 #include <math.h>
 
 #define PI  3.14159265f
@@ -757,6 +758,15 @@ partes_cavernam_struere (
             frange;
         casus PARS_ARA:
             _aram(&f, &c);
+            frange;
+        casus PARS_CRYSTALLI:
+            partes_crystallos(&f, forma->varietas);
+            frange;
+        casus PARS_OSSA:
+            partes_ossa(&f);
+            frange;
+        casus PARS_FILICES:
+            partes_filices(&f);
             frange;
         ordinarius:
             redde NIHIL;
