@@ -76,13 +76,13 @@ ambulator_hypogeum_creare (
         redde NIHIL;
     }
     memset(h, ZEPHYRUM, magnitudo(*h));
-    h->piscina    = piscina;
-    h->sp         = sp;
-    h->mores      = pugna_mores_ordinarii();
-    h->visus      = harena_mores_ordinarii();
-    h->incolarum  = hypogeum_mores_ordinarii();
-    h->gigantis   = gigas_mores_ordinarii();
-    h->mercium    = harena_merces_mores_ordinarii();
+    h->piscina      = piscina;
+    h->sp           = sp;
+    h->mores        = pugna_mores_ordinarii();
+    h->visus        = harena_mores_ordinarii();
+    h->incolarum    = hypogeum_mores_ordinarii();
+    h->gigantis     = gigas_mores_ordinarii();
+    h->mercium      = harena_merces_mores_ordinarii();
     h->iactuum      = harena_iactus_mores_ordinarii();
     h->elementorum  = harena_elementa_mores_ordinarii();
     h->scriptura  = tabula_pixelorum_creare_nuda(piscina,
@@ -163,12 +163,12 @@ ambulator_hypogeum_intrare (
     h->arbor.patet                = FALSUM;
     h->persona[ZEPHYRUM]  = persona < PERSONAE_LUDI ? persona
         : ZEPHYRUM;
-    h->persona[I]  = h->persona[ZEPHYRUM];
-    h->pausa       = FALSUM;
+    h->persona[I]      = h->persona[ZEPHYRUM];
+    h->pausa           = FALSUM;
     h->exitus_petitur  = FALSUM;
     h->bulla_infera    = VERUM;      /* foris fortasse tenta */
     h->bulla_exitus    = FALSUM;
-    h->recessus    = 0.0f;
+    h->recessus        = 0.0f;
     ligamina_liberare(&h->ligamina);
     gradus_aequi_initiare(&h->aequi, GRADUS_PER_SECUNDAM,
         GRADUS_PER_QUADRUM);
@@ -202,8 +202,8 @@ ambulator_hypogeum_notitia (
              AmbulatorHypogeum* h,
      constans ModeramenNotitia* notitia)
 {
-    ModeramenNotitia n      = *notitia;
-                 i32 signum = (i32)I << MODERAMEN_BULLA_INFERA;
+    ModeramenNotitia n       = *notitia;
+                 i32 signum  = (i32)I << MODERAMEN_BULLA_INFERA;
 
     si (n.genus == MODERAMEN_NOTITIA_MUTATA)
     {
@@ -213,14 +213,14 @@ ambulator_hypogeum_notitia (
             || n.lectio.bullae != ZEPHYRUM
             || abs(n.lectio.sinister_x) > BACULUS_MOTUS
             || abs(n.lectio.sinister_y) > BACULUS_MOTUS;
-        si (tenta && !h->bulla_infera && !h->pausa
+        si (   tenta && !h->bulla_infera && !h->pausa
             && !h->arbor.patet && h->descensus.ad_exitum)
         {
             h->exitus_petitur  = VERUM;
             h->bulla_exitus    = VERUM;
         }
-        h->bulla_infera  = tenta;
-        h->bulla_exitus  = h->bulla_exitus && tenta;
+        h->bulla_infera = tenta;
+        h->bulla_exitus = h->bulla_exitus && tenta;
         si (h->bulla_exitus)
         {
             n.lectio.bullae ^= signum;
@@ -258,8 +258,8 @@ _voluntas (
         HARENA_ACTIO_SURSUM, ligamina_baculus(l).sursum);
     si (harena_descensus_extra_hypogeum(&h->descensus))
     {
-        v.x  = dextrorsum;
-        v.z  = -sursum;
+        v.x = dextrorsum;
+        v.z = -sursum;
     }
     alioquin
     {
@@ -319,7 +319,7 @@ _gradi (
         = h->visus.portata[h->persona[ZEPHYRUM]];
     d->exitus_petitur  = h->exitus_petitur;
     h->exitus_petitur  = FALSUM;
-    h->prior  = h->pugna;
+    h->prior           = h->pugna;
     eventus   = harena_descensus_gradi(d, &h->pugna, &mores, voluntates,
         a_latere ? harena_saltus_dimidium(d->saltus, ratio) : 0.0f);
     si (   eventus == HARENA_DESCENSUS_FORAS
@@ -377,8 +377,8 @@ ambulator_hypogeum_agere (
 {
     f32 ratio  = (f32)latitudo / (f32)(altitudo > ZEPHYRUM ? altitudo
         : I);
-    i32 gradus = gradus_aequi_quot(&h->aequi, ms);
-    b32 intus  = VERUM;
+    i32 gradus  = gradus_aequi_quot(&h->aequi, ms);
+    b32 intus   = VERUM;
 
     si (h->arbor.patet)
     {

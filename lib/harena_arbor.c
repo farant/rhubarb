@@ -29,8 +29,8 @@ _directionem_legere (
         HARENA_ACTIO_DEXTRORSUM, ligamina_baculus(l).dextrorsum);
     f32 sursum      = ligamina_axis(l, HARENA_ACTIO_DEORSUM,
         HARENA_ACTIO_SURSUM, ligamina_baculus(l).sursum);
-    f32 latum       = dextrorsum < 0.0f ? -dextrorsum : dextrorsum;
-    f32 altum       = sursum < 0.0f ? -sursum : sursum;
+    f32 latum = dextrorsum < 0.0f ? -dextrorsum : dextrorsum;
+    f32 altum = sursum < 0.0f ? -sursum : sursum;
 
     si (latum < BACULI_LIMEN && altum < BACULI_LIMEN)
     {
@@ -66,8 +66,8 @@ _directionem_repetere (
     {
         si (ligamina_ictum(l, CLAVES[k]))
         {
-            pressa  = VERUM;
-            *actio  = ACTUS[k];
+            pressa = VERUM;
+            *actio = ACTUS[k];
         }
     }
     si (pressa)
