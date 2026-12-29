@@ -555,13 +555,13 @@ _arcum_locare (
                           + ARCUS_ALTUS;
                       f32 z = l->locus[ZEPHYRUM][II] + (l->locus[I][II]
                           - l->locus[ZEPHYRUM][II]) * pars;
-                      f32 ax       = l->spectat_x;
-                      f32 az       = l->spectat_z;
+                      f32 ad_x     = l->spectat_x;
+                      f32 ad_z     = l->spectat_z;
                       f32 tensio   = l->manus.tensio;
                       f32 z_nervi  = NERVI_Z - NERVI_TRACTUS * tensio;
                       b32 tendit   = l->manus.tendit || l->manus.series;
-    StereometriaQuaternio gyrus   = _gyrus((f32)atan2((f64)ax,
-        (f64)az));
+    StereometriaQuaternio gyrus   = _gyrus((f32)atan2((f64)ad_x,
+        (f64)ad_z));
        StereometriaVector tractus;
                       i32 k;
 
@@ -571,13 +571,13 @@ _arcum_locare (
     }
     si (tendit || l->vultus > 0.0f)
     {
-        x += ax * ARCUS_ANTE;
-        z += az * ARCUS_ANTE;
+        x += ad_x * ARCUS_ANTE;
+        z += ad_z * ARCUS_ANTE;
     }
     alioquin
     {
-        x -= ax * 0.3f;
-        z -= az * 0.3f;
+        x -= ad_x * 0.3f;
+        z -= ad_z * 0.3f;
         gyrus    = stereometria_quaternio_multiplicare(gyrus,
             stereometria_quaternio_multiplicare(
             stereometria_quaternio_ex_axe(_v(0.0f, 0.0f, 1.0f), 0.6f),
@@ -605,13 +605,14 @@ _arcum_locare (
         f32 r =
             forma->campi[IACTUS_CORPUS] * forma->campi[IACTUS_TRABS];
 
-        _locare(index, &p->truncus, _v(tractus.x + ax * r * 5.4f,
-            tractus.y, tractus.z + az * r * 5.4f), gyrus, _v(r, r, r));
+        _locare(index, &p->truncus, _v(tractus.x + ad_x * r * 5.4f,
+            tractus.y, tractus.z + ad_z * r * 5.4f), gyrus, _v(r, r,
+            r));
         redde;
     }
     _locare(index, &p->sagitta[_elementum_sagittae(forma)],
-        _v(tractus.x + ax * SAGITTA_LONGA, tractus.y, tractus.z
-        + az * SAGITTA_LONGA), gyrus, _v(1.0f, 1.0f, 1.0f));
+        _v(tractus.x + ad_x * SAGITTA_LONGA, tractus.y, tractus.z
+        + ad_z * SAGITTA_LONGA), gyrus, _v(1.0f, 1.0f, 1.0f));
 }
 
 /* linea recta: tenuis dum arcus tenditur, plena aurea aut caerulea;

@@ -172,9 +172,9 @@ missilia_iacere (
                      f32  ad_x,
                      f32  ad_z);
 
-/* directione (@dx, @dy, @dz), longitudine I, in spatio: ubi oculus
- * dirigit. Sagitta recta it et sursum deorsumque petit; glans eadem
- * celeritate emissa cadit. FALSUM: nulla sedes libera */
+/* directione (@ad_x, @ad_y, @ad_z), longitudine I, in spatio: ubi
+ * oculus dirigit. Sagitta recta it et sursum deorsumque petit; glans
+ * eadem celeritate emissa cadit. FALSUM: nulla sedes libera */
 b32
 missilia_dirigere (
                 Missilia* m,
@@ -183,9 +183,9 @@ missilia_dirigere (
                      f32  x,
                      f32  y,
                      f32  z,
-                     f32  dx,
-                     f32  dy,
-                     f32  dz);
+                     f32  ad_x,
+                     f32  ad_y,
+                     f32  ad_z);
 
 /* creatura vigilans et infesta, proxima intra @distantiam, ad quam via
  * patet; @praeter: id omittenda aut 0. PUGNA_NEMO si nulla */

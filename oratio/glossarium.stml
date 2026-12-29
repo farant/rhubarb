@@ -2588,4 +2588,8 @@
     <forma textus="nymphaeae" casus="nominativus" numerus="pluralis" genus="femininum"/>
     <forma textus="nymphaeas" casus="accusativus" numerus="pluralis" genus="femininum"/>
   </vocabulum>
+  <vocabulum lemma="tensio" lingua="latina" classis="substantivum" nota="actus tendendi (Latina posterior, ex tendere): quantum nervus arcus tractus sit; telum.h 2026-12-29">
+    <forma textus="tensio" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="tensionem" casus="accusativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
 </glossarium>
