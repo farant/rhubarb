@@ -5,7 +5,11 @@
 #include "stereometria.h"
 #include "vorago_oculus.h"
 #include "vorago_regio.h"
+#include <math.h>
 #include <string.h>
+
+#define PASSUS    9.0f     /* radiantes per metrum */
+#define SUBSILIT  0.07f
 
 
 nomen structura {
@@ -16,6 +20,7 @@ nomen structura {
 structura VoragoPictura {
     constans VoragoCampus* campus;
                    Figura  formae[VORAGO_FORMAE_MAXIMAE];
+                   Figura  alterae[VORAGO_FORMAE_MAXIMAE];
                    Figura  solum;
                    Figura  herbae;
                    Figura  cinctura;
@@ -75,7 +80,9 @@ vorago_pictura_creare (
     {
         constans VoragoForma* f = &campus->formae[k];
 
-        bene = _figuram_ponere(piscina, f->statua, &p->formae[k]);
+        bene = _figuram_ponere(piscina, f->statua, &p->formae[k])
+            && (!f->altera || _figuram_ponere(piscina, f->altera,
+                &p->alterae[k]));
     }
     bene = bene && vorago_regionem_struere(campus, &regio, piscina)
         && _figuram_ponere(piscina, regio.solum, &p->solum)
@@ -143,21 +150,32 @@ _rem_locare (
                         i32  k,
       constans CorporaSitus* prior,
       constans CorporaSitus* nunc,
+         constans VoragoOvis* ovis,
                         f32  pars)
 {
       constans VoragoRes* r      = &p->campus->res[k];
     constans VoragoForma* f      = &p->campus->formae[r->forma];
                      f32  scala  = f->scala * r->mensura;
       StereometriaMatrix  m;
+      StereometriaVector  p_nunc;
 
+    p_nunc = stereometria_miscere(prior->positio, nunc->positio, pars);
+    si (ovis && ovis->modus != VORAGO_OVIS_VOLVITUR)
+    {
+        /* gradus: passibus subsilit */
+        f32 s = (f32)sin((f64)(ovis->via * PASSUS));
+
+        p_nunc.y += (s < 0.0f ? -s : s) * SUBSILIT * r->mensura;
+    }
     m = stereometria_ex_trs(
-        stereometria_miscere(prior->positio, nunc->positio, pars),
+        p_nunc,
         stereometria_quaternio_slerp(prior->versio, nunc->versio,
             pars),
         _v(scala, scala, scala));
     m = stereometria_multiplicare(m, stereometria_translatio(
         stereometria_scalare(f->origo, -1.0f)));
-    _figuram_locare(index, &p->formae[r->forma], m);
+    _figuram_locare(index, ovis && ovis->modus == VORAGO_OVIS_PASCITUR
+        ? &p->alterae[r->forma] : &p->formae[r->forma], m);
 }
 
 StatuaOculus
@@ -233,7 +251,7 @@ vorago_pictura_pingere (
             && corpora_vivit(ludus->mundus, ludus->corpora[k]))
         {
             _rem_locare(p, index, k, &prior->situs[k], &nunc.situs[k],
-                pars);
+                vorago_grex_ovis(&ludus->grex, k), pars);
         }
     }
 

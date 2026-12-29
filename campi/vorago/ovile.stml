@@ -1,0 +1,76 @@
+<campus titulus="The sheepfold" aspectus="ovile" radius="21">
+  <foramen x="0" z="9" radius="0.5" incrementum="1.25"/>
+  <oculus distantia="11.5" recessus="4.6" inclinatio="50" angulus="38"/>
+
+  <!-- ovile ipsum: crates circum, ostium ad spectatorem -->
+  <res forma="saepes" x="-5" z="-9" numerus="6" passus_x="2"/>
+  <res forma="saepes" x="-5" z="-1" numerus="2" passus_x="2"/>
+  <res forma="saepes" x="3" z="-1" numerus="2" passus_x="2"/>
+  <res forma="saepes" x="-6.2" z="-7.8" gradus="90" numerus="4" passus_z="1.9"/>
+  <res forma="saepes" x="6.2" z="-7.8" gradus="90" numerus="4" passus_z="1.9"/>
+  <res forma="saepes" x="-1.5" z="0.6" gradus="75"/>
+  <res forma="saepes" x="1.5" z="0.6" gradus="105"/>
+
+  <res forma="ovis" x="-3" z="-6"/>
+  <res forma="ovis" x="-1" z="-7" gradus="80"/>
+  <res forma="ovis" x="1.5" z="-6.2" gradus="200"/>
+  <res forma="ovis" x="3.5" z="-4" gradus="300"/>
+  <res forma="ovis" x="-3.6" z="-3.4" gradus="130"/>
+  <res forma="ovis_nigra" x="0.4" z="-4" gradus="30"/>
+  <res forma="labrum" x="4.2" z="-7.6"/>
+  <res forma="labrum" x="-4" z="-7.8"/>
+
+  <!-- extra ovile: oves, agni -->
+  <res forma="ovis" x="-10" z="2" gradus="50"/>
+  <res forma="ovis" x="-11.5" z="4" gradus="160"/>
+  <res forma="ovis" mensura="0.6" x="-9" z="3.6" gradus="10"/>
+  <res forma="ovis" mensura="0.6" x="-12" z="1.6" gradus="220"/>
+  <res forma="ovis" x="11" z="3" gradus="250"/>
+  <res forma="ovis" x="13" z="5" gradus="90"/>
+  <res forma="ovis" mensura="0.6" x="12" z="1.4" gradus="140"/>
+  <res forma="ovis_nigra" mensura="0.6" x="9.6" z="4.2" gradus="330"/>
+  <res forma="ovis" mensura="0.6" x="3" z="6.4" gradus="180"/>
+  <res forma="ovis" mensura="0.6" x="-4" z="5.4" gradus="30"/>
+  <res forma="ovis" x="6" z="13" gradus="20"/>
+  <res forma="ovis" x="-7" z="13.5" gradus="110"/>
+
+  <!-- fenum structum -->
+  <copia id="strues">
+    <res forma="fenum" z="-0.52"/>
+    <res forma="fenum"/>
+    <res forma="fenum" z="0.52"/>
+    <res forma="fenum" x="1.03" z="-0.52"/>
+    <res forma="fenum" x="1.03"/>
+    <res forma="fenum" x="1.03" z="0.52"/>
+    <res forma="fenum" x="0.25" y="0.47" z="-0.26" gradus="90"/>
+    <res forma="fenum" x="0.79" y="0.47" z="-0.1" gradus="90"/>
+    <res forma="fenum" x="0.5" y="0.94"/>
+  </copia>
+  <pone copia="strues" x="10" z="-5" gradus="25"/>
+  <pone copia="strues" x="-11.5" z="-5.5" gradus="-30"/>
+  <res forma="fenum" x="8.2" z="-1.6" gradus="70"/>
+  <res forma="fenum" x="-8.4" z="-1.2" gradus="10"/>
+  <res forma="fenum" x="4.4" z="9.8" gradus="40"/>
+  <res forma="fenum" x="-3.4" z="11.6" gradus="100"/>
+
+  <!-- rapa et situlae -->
+  <copia id="rapa">
+    <res forma="rapum" numerus="5" passus_x="0.7"/>
+    <res forma="rapum" x="0.3" z="0.7" numerus="5" passus_x="0.7"/>
+  </copia>
+  <pone copia="rapa" x="-2.6" z="7"/>
+  <pone copia="rapa" x="1.4" z="10.6" gradus="20"/>
+  <pone copia="rapa" x="-13" z="8" gradus="60"/>
+  <pone copia="rapa" x="9.6" z="9.2" gradus="-35"/>
+  <pone copia="rapa" x="13" z="-10" gradus="100"/>
+  <res forma="situla" x="2.4" z="8.4"/>
+  <res forma="situla" x="2.9" z="8.9"/>
+  <res forma="situla" x="-2" z="9.2"/>
+  <res forma="situla" x="-7.6" z="6.6"/>
+  <res forma="situla" x="7.8" z="6"/>
+  <res forma="situla" x="5" z="0.6"/>
+
+  <res forma="meta" x="-12.5" z="-11"/>
+  <res forma="meta" x="13.5" z="-1.5"/>
+  <res forma="casa" x="0" z="-13.5" gradus="8"/>
+</campus>

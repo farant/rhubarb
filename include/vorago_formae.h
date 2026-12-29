@@ -52,6 +52,8 @@ nomen structura {
                                       * origo */
                    f32  ambitus;     /* circa medium */
                 Statua* statua;
+                Statua* altera;      /* animalis pascentis; ceterarum
+                                      * NIHIL */
     StereometriaVector  origo;       /* in statua */
                    f32  scala;       /* statua -> forma */
 } VoragoForma;

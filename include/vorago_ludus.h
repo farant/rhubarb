@@ -27,6 +27,7 @@
 #include "piscina.h"
 #include "stereometria.h"
 #include "vorago_campus.h"
+#include "vorago_grex.h"
 #include "vorago_mores.h"
 
 #define VORAGO_GRADUS_PER_SECUNDAM  LX
@@ -46,6 +47,7 @@ nomen structura {
               FaucesCibus  cibi[VORAGO_RES_MAXIMAE];   /* ordo rerum */
                       i32  reliquae;
                    Fauces  fauces;
+               VoragoGrex  grex;
     /* oculus: quo spectet, quam longe */
                      f32  oculus_x;
                      f32  oculus_z;

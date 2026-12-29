@@ -1,0 +1,10 @@
+<interrogationes unitas="vorago_grex">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a thing in the hole game walk by itself?
+    <responsum symbolum="vorago_grex_gradi">Give its row in lib/vorago_structurae.c a second figure (head down).
+      vorago_ludus then lets vorago_grex_gradi steer it: it grazes, wanders,
+      runs from the hole, and tumbles when the ground goes.</responsum>
+  </interrogatio>
+
+</interrogationes>

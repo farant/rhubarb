@@ -15,7 +15,7 @@
 #define ERROR_VERSIONIS  0.0001f
 
 hic_manens constans character* constans ASPECTUS[] = {
-    "pratum", "pomarium", NIHIL
+    "pratum", "pomarium", "ovile", NIHIL
 };
 hic_manens constans character* constans LICITA_CAMPI[] = {
     "titulus", "aspectus", "radius", NIHIL

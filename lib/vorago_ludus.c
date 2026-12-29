@@ -135,6 +135,7 @@ vorago_ludus_incipere (
         l->cibi[k].devoratus = FALSUM;
     }
     l->reliquae  = l->campus->numerus;
+    vorago_grex_incipere(&l->grex, l->campus);
     fauces_incipere(&l->fauces, &l->mores.fauces, 0.0f,
         l->campus->foramen_x, l->campus->foramen_z);
     fauces_aperire(&l->fauces);
@@ -205,6 +206,8 @@ vorago_ludus_gradi (
     fauces_ducere(&l->fauces, voluntas->x, voluntas->z, VORAGO_DT);
     _in_campo_retinere(l, distantia);
     (vacuum)fauces_petere(&l->fauces, l->mundus, VORAGO_DT);
+    vorago_grex_gradi(&l->grex, l->campus, l->mundus, l->corpora,
+        l->cibi, &l->fauces, VORAGO_DT);
     corpora_gradi(l->mundus, opifices);
     numerus = fauces_devorare(&l->fauces, l->mundus, l->cibi,
         l->campus->numerus, NIHIL);
@@ -273,6 +276,12 @@ vorago_ludus_sigillum (
     numeri[VII]       = l->oculus_z;
     numeri[VIII]      = l->oculus_distantia;
     summa             = _miscere(summa, numeri, (i32)magnitudo(numeri));
+    si (l->grex.numerus > ZEPHYRUM)
+    {
+        summa = _miscere(summa, l->grex.oves, l->grex.numerus
+            * (i32)magnitudo(VoragoOvis));
+        summa = _miscere(summa, &l->grex.sors, (i32)magnitudo(Sors));
+    }
     summa             = _miscere(summa, &l->gradus, IV);
     summa             = _miscere(summa, &l->gradus_ludi, IV);
     redde _miscere(summa, &l->reliquae, IV);

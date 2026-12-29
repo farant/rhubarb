@@ -24,7 +24,8 @@ hic_manens constans structura {
                    i32  finis;
 } CAMPI[] = {
     { "pratum", 0xEEAA0651u, 0x9B4250B6u },
-    { "pomarium", 0xCACD8866u, 0xDEFE2D12u }
+    { "pomarium", 0xCACD8866u, 0xDEFE2D12u },
+    { "ovile", 0x169B6265u, 0xC1367B3Eu }
 };
 
 hic_manens VoragoCampus campus;

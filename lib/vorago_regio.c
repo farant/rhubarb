@@ -418,6 +418,53 @@ _pomarium_cingere (
     redde statua_structor_finire(s);
 }
 
+/* ovile: saepes viva, post eam arbores rotundae */
+interior Statua*
+_ovile_cingere (
+    Piscina* piscina,
+       Sors* sors,
+        f32  campus_radius)
+{
+    StatuaStructor* s = statua_structor_creare(piscina);
+               f32  radius   = campus_radius + 2.4f;
+               i32  dumi     = (i32)(radius * 2.0f * PI / 0.9f);
+               s32  truncus = statua_structor_materia(s, 104.0f, 82.0f,
+                   62.0f, FALSUM);
+               s32 coma[III];
+               i32 k;
+
+    coma[ZEPHYRUM]  = statua_structor_materia(s, 66.0f, 112.0f, 56.0f,
+        FALSUM);
+    coma[I]         = statua_structor_materia(s, 82.0f, 126.0f, 60.0f,
+        FALSUM);
+    coma[II]        = statua_structor_materia(s, 56.0f, 98.0f, 54.0f,
+        FALSUM);
+    per (k = ZEPHYRUM; k < dumi; k++)
+    {
+        f32 angulus  = (f32)k * 2.0f * PI / (f32)dumi;
+        f32 h        = 0.75f + sors_f32(sors) * 0.3f;
+
+        statua_structor_gleba(s, coma[k * V % VII % III],
+            _v(radius * (f32)cos((f64)angulus), h * 0.6f,
+            radius * (f32)sin((f64)angulus)), _v(0.8f, h, 0.8f), 0.3f,
+            k + I);
+    }
+    per (k = ZEPHYRUM; k < ARBORES / III; k++)
+    {
+        f32 x;
+        f32 z;
+        f32 h;
+
+        _locum_ducere(sors, campus_radius + 7.0f, 62.0f, &x, &z);
+        h = 2.2f + sors_f32(sors) * 1.8f;
+        statua_structor_tubus(s, truncus, _v(x, 0.0f, z), h * 0.12f,
+            _v(x, h, z), h * 0.08f, VI, 0.0f, 1.0f, FALSUM);
+        statua_structor_gleba(s, coma[k % III], _v(x, h * 1.5f, z),
+            _v(h * 0.75f, h * 0.7f, h * 0.75f), 0.25f, k + M);
+    }
+    redde statua_structor_finire(s);
+}
+
 
 /* ==================================================
  * Species
@@ -444,6 +491,16 @@ hic_manens constans Regio REGIONES[VORAGO_ASPECTUS_NUMERUS] = {
         { { 250.0f, 226.0f, 232.0f }, { 252.0f, 248.0f, 240.0f },
             { 240.0f, 178.0f, 60.0f } },
         _pomarium_cingere
+    },
+    {
+        { 86.0f, 134.0f, 62.0f }, { 40.0f, 22.0f, 18.0f }, FALSUM,
+        3000u,
+        { { 106.0f, 156.0f, 68.0f }, { 122.0f, 166.0f, 78.0f },
+            { 92.0f, 140.0f, 62.0f } },
+        D,
+        { { 252.0f, 250.0f, 244.0f }, { 252.0f, 220.0f, 70.0f },
+            { 250.0f, 250.0f, 250.0f } },
+        _ovile_cingere
     }
 };
 

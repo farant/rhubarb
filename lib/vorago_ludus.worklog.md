@@ -87,3 +87,15 @@ the speed and the camera feel right has to be judged by hand.
   A tall light thing needs a foot with few corners.
 - Every level must be fully asleep when it starts;
   `probatio_vorago_gradus` checks that and plays each level to the end.
+
+## 2026-12-29 the sheepfold
+
+- A sheep is a body of the physics world from the start and not a figure
+  that is exchanged for one: `vorago_grex` gives it a speed and keeps it
+  upright while it stands, and simply stops doing so when its middle is
+  over the hole. So hurdles and hay stop it, it can push, and there is no
+  moment of exchange to see. A grazing sheep gets no speed and may sleep.
+- One knocked over without falling lies for 80 steps and then hops up.
+- Sheep run at 2.2 m/s, the hole at 4 and more, so none can be missed.
+- The flock is in the hash only when a level has one; the meadow's hash
+  is unchanged.

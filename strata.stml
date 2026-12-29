@@ -251,7 +251,7 @@
     <familia titulus="vorago"
              descriptio="ludus quartus: foramen res devorat, campis ex plagulis; ambulatorem et saltatorem nescit"
              moduli="vorago_acta vorago_campi vorago_campus vorago_dux vorago_fenestra
-                     vorago_formae vorago_ludus vorago_mensurae vorago_mores
+                     vorago_formae vorago_grex vorago_ludus vorago_mensurae vorago_mores
                      vorago_oculus vorago_pictura vorago_regio
                      vorago_sagitta vorago_structurae"
              plagulae="tools/vorago.c tools/vorago_specimen.c"/>
