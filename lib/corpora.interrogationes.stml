@@ -78,4 +78,14 @@
       remove the body.</responsum>
   </interrogatio>
 
+  <interrogatio genus="cur">
+    <quaestio! (>why does my stack of coins or plates sink into itself?
+    <responsum symbolum="corpora_mores_minuti">With the ordinary settings
+      every contact may overlap by 5 mm and gives a little under load.
+      Give the world corpora_mores_minuti() when you create it: a stack
+      of 2 cm thick things then sinks at most 1 mm per surface, for about
+      twice the step time. Coins of real size (2 mm) are still too thin:
+      make them larger.</responsum>
+  </interrogatio>
+
 </interrogationes>

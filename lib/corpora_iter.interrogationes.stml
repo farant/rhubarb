@@ -1,0 +1,17 @@
+<interrogationes unitas="corpora_iter">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I notice that a fast grenade hit something it would fly through?
+    <responsum symbolum="corpora_iter_quaerere CorporaIter">After each step
+      call corpora_iter_quaerere with the grenade's last place, its place
+      now, its radius and the length of the step. It answers with the
+      first thing on the way, also when that thing moved.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I ask whether one point sees another?
+    <responsum symbolum="corpora_linea_patet">Yes. corpora_linea_patet is
+      true when no fixed body and no ground lies between them.</responsum>
+  </interrogatio>
+
+</interrogationes>

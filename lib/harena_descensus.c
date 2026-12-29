@@ -47,8 +47,9 @@ harena_descensus_creare (
     {
         memset(d->vorago, ZEPHYRUM, magnitudo(*d->vorago));
     }
+    d->dolia    = harena_dolia_creare(piscina);
     redde d->saltus != NIHIL && d->carrus != NIHIL
-        && d->vorago != NIHIL;
+        && d->vorago != NIHIL && d->dolia != NIHIL;
 }
 
 interior vacuum
@@ -90,7 +91,7 @@ harena_descensus_incipere (
     harena_merces_incipere(&d->merces, ZEPHYRUM, semen);
     d->hypogeum.gigantis  = mores->gigantis;
     d->hypogeum.truces    = mores->truces;
-    redde VERUM;
+    redde harena_hypogeum_dolia_dare(&d->hypogeum, d->dolia);
 }
 
 b32

@@ -577,8 +577,8 @@ _res_struere (
         {
             f32 l = gradus == II ? 0.94f : (gradus % II ? 0.92f
                 : 0.8f);
-            s32 materia = gradus % II ? b : a;
-            f32 y = (f32)gradus * 0.2f;
+            s32 materia  = gradus % II ? b : a;
+            f32 y        = (f32)gradus * 0.2f;
 
             statua_structor_capsa(s, materia, _v(0.0f, y, 0.0f), _v(l,
                 0.2f, l * 0.5f));
@@ -770,12 +770,13 @@ _lacum_struere (
                    f32  c = 0.07f - (f32)k * 0.005f;
                    i32  j;
 
-        lux = statua_structor_materia(a, 176.0f, 232.0f, 230.0f, FALSUM);
+        lux = statua_structor_materia(a, 176.0f, 232.0f, 230.0f,
+            FALSUM);
         per (j = ZEPHYRUM; j < XVI; j++)
         {
-            f32 u  = (f32)j * PI * 0.125f;
-            f32 w  = u + PI * 0.125f;
-            f32 y  = PARTES_AQUAE_LIBRA + 0.03f;
+                           f32 u = (f32)j * PI * 0.125f;
+                           f32 w = u + PI * 0.125f;
+                           f32 y = PARTES_AQUAE_LIBRA + 0.03f;
             StereometriaVector q[IV];
 
             q[ZEPHYRUM] = _v(r * (f32)cos((f64)u), y, r
@@ -800,7 +801,8 @@ _lacum_struere (
     lux = statua_structor_materia(s, 138.0f, 214.0f, 214.0f, FALSUM);
     per (k = ZEPHYRUM; k < IX; k++)
     {
-        statua_structor_capsa(s, lux, _v((sors_f32(&sors) - 0.5f) * 11.0f,
+        statua_structor_capsa(s, lux, _v((sors_f32(&sors)
+            - 0.5f) * 11.0f,
             PARTES_AQUAE_LIBRA - 0.05f, (sors_f32(&sors) - 0.5f)
             * 11.0f), _v(0.3f + sors_f32(&sors) * 0.5f, 0.02f, 0.05f));
     }
@@ -928,7 +930,8 @@ harena_hypogeum_pictura_creare (
     {
         per (k = ZEPHYRUM; k < ORNATUS_VARII; k++)
         {
-            si (!_ex_partibus(p, j, ORNATUS[j][k], IV, IV, ZEPHYRUM, IV, k,
+            si (!_ex_partibus(p, j, ORNATUS[j][k], IV, IV, ZEPHYRUM, IV,
+                k,
                 &p->ornatus[j][k]))
             {
                 redde NIHIL;
@@ -1253,9 +1256,9 @@ _lacum_locare (
     /* duo anuli concentrici, interior serior */
     per (k = ZEPHYRUM; k < ANULORUM_LOCI * II; k++)
     {
-        constans AnulusAquae* a = &p->anuli_vivi[k / II];
-                         i32  aetas = ANULORUM_GRADUS - a->gradus;
-                         i32  mora = k % II ? XX : ZEPHYRUM;
+        constans AnulusAquae* a      = &p->anuli_vivi[k / II];
+                         i32  aetas  = ANULORUM_GRADUS - a->gradus;
+                         i32  mora   = k % II ? XX : ZEPHYRUM;
 
         si (a->gradus > ZEPHYRUM && aetas >= mora)
         {
@@ -1278,7 +1281,7 @@ _lacum_locare (
         _locare(index, &p->lacus[k % LACUS_VARII], x, 0.02f
             * _fluctus(mundi, 0.0f), z, (f32)(k % IV) * PI * 0.5f);
         si (   columna == ZEPHYRUM || columna == LACUS_COLUMNAE - I
-            || ordo == ZEPHYRUM || ordo == LACUS_ORDINES - I)
+            || ordo    == ZEPHYRUM || ordo == LACUS_ORDINES - I)
         {
             perge;
         }
@@ -1390,7 +1393,8 @@ _partes_locare (
 
         si (quis % IV && _in_hiatu(partes, numerus, u, w))
         {
-            _nymphaeas_locare(p, index, quis, medium_x + u, medium_z + w,
+            _nymphaeas_locare(p, index, quis, medium_x + u, medium_z
+                + w,
                 mundi);
         }
     }
@@ -1399,8 +1403,8 @@ _partes_locare (
     per (k = ZEPHYRUM; k < IV
         && !_struitur(&partes[ZEPHYRUM]); k++)
     {
-        f32 u     = k % II ? 4.9f : -4.9f;
-        f32 w     = k / II ? 3.3f : -3.3f;
+        f32 u = k % II ? 4.9f : -4.9f;
+        f32 w = k / II ? 3.3f : -3.3f;
         i32 quis  = (i32)(cubiculum * VII + k * V + h->solum.profunditas
             * III) % (ORNATUS_VARII + IV);
 
@@ -1411,6 +1415,32 @@ _partes_locare (
         _locare(index, &p->ornatus[_thema(pallium)][quis], medium_x
             + u, 0.0f, medium_z + w, (f32)(cubiculum + k));
     }
+}
+
+/* motum: ut corpus iacet; forma a fundo incipit, corpus a medio */
+interior vacuum
+_dolium_locare (
+            StatuaLocatae* index,
+           constans Forma* forma,
+    constans HarenaDolium* d,
+                      f32  angulus)
+{
+    StatuaLocata l;
+
+    si (!d->motum)
+    {
+        _locare(index, forma, d->x, 0.0f, d->z, angulus);
+        redde;
+    }
+    memset(&l, ZEPHYRUM, magnitudo(l));
+    l.statua    = forma->statua;
+    l.matrices  = forma->matrices;
+    l.locatio   = stereometria_multiplicare(stereometria_ex_trs(
+        d->situs.positio, d->situs.versio, _v(1.0f, 1.0f, 1.0f)),
+        stereometria_multiplicare(stereometria_translatio(_v(0.0f,
+        -HARENA_DOLII_DIMIDIUM, 0.0f)),
+        stereometria_rotatio_y(angulus)));
+    (vacuum)statua_locatae_addere(index, &l);
 }
 
 /* ardentis candor celerius micat quo propior finis; circulus in solo
@@ -1428,7 +1458,7 @@ _dolia_locare (
     per (k = ZEPHYRUM; k < h->doliorum; k++)
     {
         constans HarenaDolium* d = &h->dolia[k];
-                         b32  candet;
+                          b32  candet;
 
         si (   d->status == HARENA_DOLIUM_ABEST
             || !harena_hypogeum_patet(h, d->cubiculum))
@@ -1438,13 +1468,14 @@ _dolia_locare (
         candet = d->status == HARENA_DOLIUM_ARDET
             && (d->mora / (d->mora > XXX ? VIII : III)) % II
                 == ZEPHYRUM;
-        _locare(index, candet ? &p->dolium_ardens : &p->dolium, d->x,
-            0.0f, d->z, (f32)k * 0.7f);
+        _dolium_locare(index, candet ? &p->dolium_ardens : &p->dolium,
+            d, (f32)k * 0.7f);
         si (d->status != HARENA_DOLIUM_ARDET)
         {
             perge;
         }
-        _locare(index, &p->scintilla, d->x, 1.22f, d->z, mundi * 9.0f);
+        _locare(index, &p->scintilla, d->x, d->situs.positio.y + 0.72f,
+            d->z, mundi * 9.0f);
         per (j = ZEPHYRUM; j < XX; j++)
         {
             f32 angulus = (f32)j * PI * 0.1f + mundi * 0.5f;
@@ -1491,13 +1522,17 @@ harena_hypogeum_locare (
             _locare(index, &p->demersum[pallium], x, 0.0f, z, 0.0f);
             si (_thema(pallium))
             {
-                _locare(index, &p->soli_partes[_thema(pallium)][ZEPHYRUM], x, 0.0f,
+                _locare(index,
+                    &p->soli_partes[_thema(pallium)][ZEPHYRUM], x, 0.0f,
                     z - 3.5f, 0.0f);
-                _locare(index, &p->soli_partes[_thema(pallium)][ZEPHYRUM], x, 0.0f,
+                _locare(index,
+                    &p->soli_partes[_thema(pallium)][ZEPHYRUM], x, 0.0f,
                     z + 3.5f, PI);
-                _locare(index, &p->soli_partes[_thema(pallium)][I], x - 3.5f, 0.0f, z,
+                _locare(index, &p->soli_partes[_thema(pallium)][I], x
+                    - 3.5f, 0.0f, z,
                     0.0f);
-                _locare(index, &p->soli_partes[_thema(pallium)][I], x + 3.5f, 0.0f, z,
+                _locare(index, &p->soli_partes[_thema(pallium)][I], x
+                    + 3.5f, 0.0f, z,
                     PI);
             }
         }

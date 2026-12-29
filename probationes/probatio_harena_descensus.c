@@ -7,10 +7,12 @@
 #include "harena_descensus.h"
 #include "piscina.h"
 #include "pugna_mores.h"
+#include <stdio.h>
 #include <string.h>
 
 #define GRADUS_MAXIMI  36000u          /* X minuta */
 #define DIMIDIUM       10.0f
+#define ITERATIONIS_GRADUS 6000u
 
 nomen structura {
          HarenaDescensus d;
@@ -472,7 +474,72 @@ _sectio_frigus (
         ->fracturae_damnum);
 }
 
+/* cursus idem bis, dolia per iter accensa: signatura quoque gradu
+ * eadem, etsi mundus corporum iam per alia sola usus est */
+interior vacuum
+_sectio_dolia (
+    CredoContextus* c)
+{
+               i32* signaturae   = (i32*)piscina_allocare(_piscina,
+                   ITERATIONIS_GRADUS * magnitudo(i32));
+                i32 explosiones  = ZEPHYRUM;
+                i32 discrepant   = ZEPHYRUM;
+                i32 cursus;
+                i32 j;
+                i32 k;
+
+    (vacuum)c;
+    CREDO_NECESSE(signaturae != NIHIL);
+    CREDO_GRADUS("dolia: cursus iteratus idem dat");
+    per (cursus = ZEPHYRUM; cursus < II; cursus++)
+    {
+        Ludus* l = _ludum_parare(III);
+
+        si (cursus == I)
+        {
+            CREDO_VERUM(harena_descensus_incipere(&l->d, &l->p,
+                &l->mores, IV, I));
+            CREDO_VERUM(harena_descensus_incipere(&l->d, &l->p,
+                &l->mores, III, I));
+        }
+        per (k = ZEPHYRUM; k < ITERATIONIS_GRADUS; k++)
+        {
+            HarenaHypogeum* h = &l->d.hypogeum;
+
+            si (k % L == ZEPHYRUM && h->doliorum > ZEPHYRUM)
+            {
+                constans HarenaDolium* d = &h->dolia[k / L
+                    % h->doliorum];
+
+                harena_hypogeum_dolia_accendere(h, &l->p, &l->incolarum,
+                    d->x, d->z, 0.5f);
+            }
+            (vacuum)_gradus(l, harena_descensus_automaton(&l->d, &l->p,
+                ZEPHYRUM));
+            per (j = ZEPHYRUM; j < l->p.eventuum; j++)
+            {
+                explosiones += l->p.eventus[j].genus
+                    == PUGNA_EVENTUS_EXPLODIT ? I : ZEPHYRUM;
+            }
+            si (cursus == ZEPHYRUM)
+            {
+                signaturae[k] = pugna_signatura(&l->p);
+            }
+            alioquin
+            {
+                discrepant += signaturae[k] != pugna_signatura(&l->p);
+            }
+        }
+        imprimere("dolia: explosiones %u, profunditas %d, signatura"
+            " %08x\n", explosiones, l->d.hypogeum.solum.profunditas,
+            pugna_signatura(&l->p));
+    }
+    CREDO_MAIOR_I32(explosiones, X);
+    CREDO_AEQUALIS_I32(discrepant, ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "dolia", _sectio_dolia, _parare, _purgare, NIHIL, NIHIL },
     { "frigus", _sectio_frigus, _parare, _purgare, NIHIL, NIHIL },
     { "iactus", _sectio_iactus, _parare, _purgare, NIHIL, NIHIL },
     { "carrus", _sectio_carrus, _parare, _purgare, NIHIL, NIHIL },
