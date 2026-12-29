@@ -207,8 +207,47 @@ harena_sonum_rei (
        HarenaSonus* s,
     HarenaSonusRei  res)
 {
-    (vacuum)sonus_brevis_sonare(&s->ambiens, &s->rerum[res],
+    (vacuum)sonus_brevis_sonare(s->ambiens, &s->rerum[res],
         RERUM[res].lucrum, 0.0f);
+}
+
+/* effectus omnes in s->ambiens; exitus apertus sit aut mox fiat */
+interior vacuum
+_effectus_parare (
+    HarenaSonus* s)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < (i32)(magnitudo(EFFECTUS)
+        / magnitudo(EFFECTUS[ZEPHYRUM])); k++)
+    {
+        (vacuum)sonus_brevis_parare(s->ambiens, EFFECTUS[k].titulus,
+            &EFFECTUS[k].p, (i64)(k + I),
+            &s->breves[EFFECTUS[k].eventus]);
+    }
+    per (k = ZEPHYRUM; k < HARENA_SONI_RERUM; k++)
+    {
+        (vacuum)sonus_brevis_parare(s->ambiens, RERUM[k].titulus,
+            &RERUM[k].p, (i64)(k + L), &s->rerum[k]);
+    }
+    gigas_sonum_parare(&s->gigantis, s->ambiens);
+    (vacuum)sonus_brevis_parare(s->ambiens, "harena_magnus", &MAGNUS,
+        XCIX, &s->breves[SONUS_MAGNUS]);
+}
+
+b32
+harena_sonum_in_alieno (
+     HarenaSonus* s,
+    SonusAmbiens* alienus)
+{
+    memset(s, ZEPHYRUM, magnitudo(*s));
+    s->ambiens = alienus;
+    si (!alienus || !alienus->apertus)
+    {
+        redde FALSUM;
+    }
+    _effectus_parare(s);
+    redde VERUM;
 }
 
 b32
@@ -219,9 +258,9 @@ harena_sonum_aperire (
                     f32  volumen)
 {
     SonusAmbiensForma forma;
-                  i32 k;
 
     memset(s, ZEPHYRUM, magnitudo(*s));
+    s->ambiens = &s->proprius;
     si (!(volumen > 0.0f))
     {
         redde FALSUM;
@@ -238,26 +277,12 @@ harena_sonum_aperire (
     forma.volumen      = volumen;
     forma.tempus_anni  = TEMPUS_ANNI;
     forma.via          = _viam_soni;
-    si (!sonus_ambiens_initiare(&s->ambiens, &forma, piscina))
+    si (!sonus_ambiens_initiare(s->ambiens, &forma, piscina))
     {
         redde FALSUM;
     }
-    per (k = ZEPHYRUM; k < (i32)(magnitudo(EFFECTUS)
-        / magnitudo(EFFECTUS[ZEPHYRUM])); k++)
-    {
-        (vacuum)sonus_brevis_parare(&s->ambiens, EFFECTUS[k].titulus,
-            &EFFECTUS[k].p, (i64)(k + I),
-            &s->breves[EFFECTUS[k].eventus]);
-    }
-    per (k = ZEPHYRUM; k < HARENA_SONI_RERUM; k++)
-    {
-        (vacuum)sonus_brevis_parare(&s->ambiens, RERUM[k].titulus,
-            &RERUM[k].p, (i64)(k + L), &s->rerum[k]);
-    }
-    gigas_sonum_parare(&s->gigantis, &s->ambiens);
-    (vacuum)sonus_brevis_parare(&s->ambiens, "harena_magnus", &MAGNUS,
-        XCIX, &s->breves[SONUS_MAGNUS]);
-    redde sonus_ambiens_aperire(&s->ambiens);
+    _effectus_parare(s);
+    redde sonus_ambiens_aperire(s->ambiens);
 }
 
 vacuum
@@ -288,7 +313,7 @@ harena_sonum_gradui (
         {
             si (EFFECTUS[j].eventus == e->genus)
             {
-                (vacuum)sonus_brevis_sonare(&s->ambiens,
+                (vacuum)sonus_brevis_sonare(s->ambiens,
                     &s->breves[sonus], EFFECTUS[j].lucrum, 0.0f);
             }
         }
@@ -300,7 +325,7 @@ harena_sonum_gigantis (
        HarenaSonus* s,
     constans Gigas* gigas)
 {
-    gigas_sonum_gradui(&s->gigantis, &s->ambiens, gigas, 0.0f, 0.0f,
+    gigas_sonum_gradui(&s->gigantis, s->ambiens, gigas, 0.0f, 0.0f,
         0.0f);
 }
 
@@ -317,7 +342,7 @@ harena_sonum_curare (
     HarenaSonus* s,
             s64  ms)
 {
-    (vacuum)sonus_ambiens_curare(&s->ambiens, TEMPUS_ANNI, (f32)HORA,
+    (vacuum)sonus_ambiens_curare(s->ambiens, TEMPUS_ANNI, (f32)HORA,
         ms, _locum_legere, s);
 }
 
@@ -325,5 +350,5 @@ vacuum
 harena_sonum_claudere (
     HarenaSonus* s)
 {
-    sonus_ambiens_claudere(&s->ambiens);
+    sonus_ambiens_claudere(s->ambiens);
 }

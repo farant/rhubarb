@@ -1,0 +1,12 @@
+<interrogationes unitas="antrum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find places for cave entrances in a generated world?
+    <responsum symbolum="antra_incipere antra_curare antra_proximum" via="probationes/probatio_antrum.c">antra_incipere
+      takes the seed; antra_curare examines one 160 by 160 cell a call,
+      nearest first, and remembers the cells round the player;
+      antra_proximum gives the nearest entrance: threshold, direction out
+      of the cliff, and the seed of its own dungeon. The same seed gives
+      the same entrances in any order.</responsum>
+  </interrogatio>
+</interrogationes>
