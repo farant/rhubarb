@@ -183,6 +183,24 @@ _sectio_servatae (
     CREDO_AEQUALIS_S32(b.merita, ZEPHYRUM);
     CREDO_AEQUALIS_I32(b.inventa, V);
     CREDO_AEQUALIS_I32(b.servatae[ZEPHYRUM].nodi, XVI);
+
+    CREDO_GRADUS("versio prior: empta omnia manent, nihil infra nihil");
+    _incipere(&a);
+    CREDO_VERUM(artes_ponere(&a, ZEPHYRUM,
+        IACTUS_VEXILLUM(ARTES_NODI) - I) != ZEPHYRUM);
+    (vacuum)artes_ponere(&a, I, I);
+    sprintf(linea, "artes 1 10 0 %u %u 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"
+        " 0 0 0 0 0 0 0 0", a.nodi[ZEPHYRUM], a.nodi[I]);
+    CREDO_VERUM(artes_legere(&b, linea));
+    CREDO_AEQUALIS_I32(b.nodi[ZEPHYRUM], a.nodi[ZEPHYRUM]);
+    CREDO_AEQUALIS_I32(b.nodi[I], a.nodi[I]);
+    CREDO_AEQUALIS_S32(b.initium, (s32)ARTES_PUNCTA);
+    CREDO_AEQUALIS_S32(artes_residua(&b, ZEPHYRUM), ZEPHYRUM);
+    CREDO_VERUM(artes_residua(&b, I) >= ZEPHYRUM);
+    CREDO_FALSUM(artes_initium_ponere(&b, (s32)ARTES_PUNCTA));
+    artes_scribere(&b, linea);
+    CREDO_VERUM(artes_legere(&a, linea));
+    CREDO_AEQUALIS_I32((i32)memcmp(&a, &b, magnitudo(a)), ZEPHYRUM);
 }
 
 interior vacuum
