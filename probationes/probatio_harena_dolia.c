@@ -184,7 +184,7 @@ _sectio_hiatus (
     CREDO_VERUM(_struere(&a));
     _accendere(&a.series[ZEPHYRUM]);
     CREDO_AEQUALIS_I32(_gradus(&a, 3.5f, I), I);
-    a.series[I].mora = (s32)M;
+    a.series[I].status = HARENA_DOLIUM_STAT;
     CREDO_AEQUALIS_I32(_gradus(&a, 3.5f, CCC), ZEPHYRUM);
     CREDO_VERUM(a.series[I].status == HARENA_DOLIUM_ABEST);
 }
