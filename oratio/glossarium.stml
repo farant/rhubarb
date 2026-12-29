@@ -2604,4 +2604,12 @@
     <forma textus="tensio" casus="nominativus" numerus="singularis" genus="femininum"/>
     <forma textus="tensionem" casus="accusativus" numerus="singularis" genus="femininum"/>
   </vocabulum>
+  <vocabulum lemma="petalum" lingua="latina" classis="substantivum" nota="folium floris (Latina botanicorum, ex Graeco petalon); asseclae_effectus.c 2026-12-29">
+    <forma textus="petalum" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="petala" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+    <forma textus="petalorum" casus="genitivus" numerus="pluralis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="tardatio" lingua="latina" classis="substantivum" nota="actus tardandi (ex tardare; Cic. tarditas); saltator_lusor.c 2026-12-29">
+    <forma textus="tardatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
 </glossarium>
