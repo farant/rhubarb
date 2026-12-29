@@ -24,8 +24,9 @@
 /* <aedilis corpus="lib/corpora_articuli_solutor.c"/> */
 
 #include "latina.h"
+#include "corpora_articuli_exacti_interna.h"
 #include "corpora_articuli_tabula_interna.h"
-#include "corpora_mobile_interna.h"
+#include "corpora_mobile_genus_interna.h"
 #include "corpora_solutor_interna.h"
 
 nomen structura ArticulusSolutus ArticulusSolutus;
@@ -38,7 +39,9 @@ nomen structura {
                       Lentor  lentor;
                          f32  h;
                          f32  tempus;    /* gradus */
+                         f32  divisio;
                          f32  velocitas_expellendi;
+                  ExactiOpus  exacti;     /* numerus ZEPHYRUM: nulli */
                          f32  saltus_loci;     /* mutatio velocitatis
                                                   maxima quam ordo
                                                   regiminis per
@@ -50,12 +53,29 @@ memoriae_index
 corpora_articuli_magnitudo (
     i32 articulorum);
 
+i32
+corpora_articuli_exacti (
+    constans CorporaPars* pars);
+
+/* tabulae exitus articulorum in memoria partis */
+vacuum
+corpora_articuli_exitum_locare (
+    constans CorporaPars* pars,
+           CorporaExitus* exitus);
+
 /* @mobilia: ordine corporum partis, iam parata. Memoria: partis */
 ArticuliOpus
 corpora_articuli_parare (
-    constans CorporaPars* pars,
-                  Mobile* mobilia,
-                     f32  h);
+      constans CorporaPars* pars,
+                    Mobile* mobilia,
+                       f32  h,
+    constans CorporaExitus* exitus);
+
+/* in quot partes subgradus insulae articulorum partis dividi debeat,
+ * ut vires articulorum exactorum stabiles maneant */
+i32
+corpora_articuli_divisio (
+    constans CorporaPars* pars);
 
 /* impulsus subgradus prioris iterum dare */
 vacuum

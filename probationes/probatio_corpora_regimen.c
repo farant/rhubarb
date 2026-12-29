@@ -1469,7 +1469,8 @@ _sectio_brachia_catenae (
 
             h[k] = _iungere(&t, CORPORA_ARTICULUS_CARDO, prior, hoc,
                 _v(b * (f32)k, 0.0f, 0.0f), _v(0.0f, 0.0f, 1.0f));
-            _regere(&t, h[k], _elastrum(CELERITATES[i % IV], 1.0f, 0.1f));
+            _regere(&t, h[k], _elastrum(CELERITATES[i % IV], 1.0f,
+                0.1f));
             prior = hoc;
         }
         per (j = ZEPHYRUM; j < MCC; j++)

@@ -604,11 +604,14 @@ start gives the same bits on every machine and with any number of threads.
 | `corpora_vis` | A blast: pushes and spins bodies near a place, stopped by walls, and lists all it reached, also targets that are not bodies. | `corpora_vim_effundere(mundus, &vis, metae, n, tacti, capacitas)` |
 | `corpora_solum` | Flat ground with one round hole: where a shape touches ground, rim and wall. | `corpora_solum_quaerere(&solum, &forma, &situs, NIHIL, margo, &t)`; in a world: `corpora_foramen_petere` |
 | `corpora_clivus` | Uneven ground from heights on a square grid: a table of numbers, or a function sampled in tiles as bodies move. No round hole in it. | `corpora_clivus_tabulae(piscina, x, z, latus, &tabula)`, then in a world: `corpora_clivum_ponere(mundus, &mores)` |
-| `corpora_articuli` | Joints between two bodies, or a body and the fixed world: ball, distance, weld, hinge, slider. Any joint can break above a force or torque. Limits (also a cone for the ball and a rope), springs and motors can be set and changed while the game runs. | `corpora_articulos_parare(mundus, piscina, capacitas)` once, then `corpora_articulum_addere(mundus, &mores)`; limits, spring, motor: `corpora_articulum_regere(mundus, joint, &regimen)`; breaks: `corpora_rupturae` |
+| `corpora_articuli` | Joints between two bodies, or a body and the fixed world: ball, distance, weld, hinge, slider. Any joint can break above a force or torque. Limits (also a cone for the ball and a rope), springs and motors can be set and changed while the game runs; a ball can have friction. Long chains, heavy loads and shelves hold when their joints are marked to be solved exactly. | `corpora_articulos_parare(mundus, piscina, capacitas)` once, then `corpora_articulum_addere(mundus, &mores)`; limits, spring, motor: `corpora_articulum_regere(mundus, joint, &regimen)`; breaks: `corpora_rupturae`; exact: `corpora_articulos_exactos_parare` once, then `corpora_articulum_exacte_solvere(mundus, joint, VERUM)` |
+| `corpora_articuli_exacti` | Internal: solves all exact joints that hang together at once. | use `corpora_articuli` |
+| `corpora_articuli_exacti_interna` | Private header of `corpora_articuli_exacti`. | use `corpora_articuli` |
 | `corpora_articuli_solutor` | Internal: keeps joints together while bodies move. | use `corpora_articuli` |
 | `corpora_articuli_solutor_interna` | Private header of `corpora_articuli_solutor`. | use `corpora_articuli` |
 | `corpora_articuli_tabula` | Internal: the fixed-size table of joints and which body has which. | use `corpora_articuli` |
 | `corpora_articuli_tabula_interna` | Private header of `corpora_articuli_tabula`. | use `corpora_articuli` |
+| `corpora_mobile_genus_interna` | Private header: the type of a moving body, without functions. | use `corpora` |
 | `corpora_mobile_interna` | Private header: how the two solvers see a moving body. | use `corpora` |
 | `corpora_quaterna_interna` | Private header: four numbers at once (`QUATERNA_ADDERE` and others; SSE2 on Intel, NEON on Apple and ARM, plain C elsewhere, same bits). | use `stereometria` |
 | `corpora_solutor` | Internal: moves groups of touching bodies. | use `corpora` |
@@ -631,6 +634,16 @@ side: lantern, bucket, gate, portcullis, and a shelf that a ball breaks off.
 Joints stay within 5 mm in ordinary use and 1 cm after hard knocks, as long
 as the heavier of two jointed bodies weighs at most about ten times the
 lighter one. At 30 to 1 expect 1.5 cm, at 100 to 1 over 3 cm.
+
+For more than that, mark the joints as exact. All of them are then solved
+together, without changing any weight. A 20-link chain carrying 100 links'
+weight stays within its length instead of stretching by half, and a welded
+shelf of eight one-metre boxes sags under 1 mm instead of 67 cm. Falling, such
+a chain costs about 0.1 to 0.25 ms per step instead of 0.04; at rest nothing.
+A motor, spring or limit on an exact joint feels the whole weight behind it, so
+a motor turns 100 kg through a 1 kg axle without shaking. A chain with a limit
+in every hinge still goes past them under heavy load. `-scaena catenae -oculus 0 8 23
+-gradus 400` draws both kinds side by side.
 
 ### `fauces`
 

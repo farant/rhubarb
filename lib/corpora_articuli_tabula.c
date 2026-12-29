@@ -313,3 +313,19 @@ corpora_articuli_gyri (
     redde novus - prior > GYRUS_DIMIDIUS ? gyri - I
         : novus - prior < -GYRUS_DIMIDIUS ? gyri + I : gyri;
 }
+
+i32
+corpora_tabula_exacti (
+    constans CorporaRegimen* regimina,
+                        i32  numerus)
+{
+    i32 exacti = ZEPHYRUM;
+    i32 i;
+
+    per (i = ZEPHYRUM; i < numerus; i++)
+    {
+        exacti += (regimina[i].activum & REGIMEN_EXACTUM) != ZEPHYRUM
+            ? I : ZEPHYRUM;
+    }
+    redde exacti;
+}

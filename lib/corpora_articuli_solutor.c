@@ -33,6 +33,11 @@
 /* metra per secundam: ultra has elastrum et impulsor non iuvant,
  * quamvis mundus celeriora sinat */
 #define CELERITAS_MAXIMA     1000.0f
+/* Vis magna corpus leve quod trahit ut pendulum celerrimum vertit:
+ * (h omega)^2 = h * impulsus * brachium / inertia. Gradus explicitus
+ * summa duorum articulorum infra IV stabilis est; mensura: infra 1.7 */
+#define RIGOR_SECURUS        0.5f
+#define ERROR_NEGLECTUS      1.0e-4f    /* m, exacte solutis */
 #define PI_DUPLEX            3.14159265358979324
 
 /* directio impulsus et quod aequationes durae ei respondent. Ambo SIMUL
@@ -52,21 +57,29 @@ nomen structura {
                               Lentor  lentor;     /* elastri */
                                 Ordo  ordo;       /* cursus */
                                 Ordo  ordo_coni;
-                                 f32  cursus;
-                                 f32  angulus;
-                                 s32  gyri;
-                                 f32  conus;
-                                 f32  elastrum;   /* impulsus */
-                                 f32  impulsor;
-                                 f32  imus;
-                                 f32  summus;
-                                 f32  impulsus_coni;
-                                 f32  summa;      /* impulsoris */
-                                 f32  excessus;   /* extra fines, initio
+                                 f32  moles;      /* ordinis: exactis
+                                                     totius complexus */
+                                 f32 moles_coni;
+                                 b32 mensum;     /* sic hoc situ */
+                                 b32 mensum_coni;
+                                 f32 cursus;
+                                 f32 angulus;
+                                 s32 gyri;
+                                 f32 conus;
+                                 f32 elastrum;   /* impulsus */
+                                 f32 impulsor;
+                                 f32 imus;
+                                 f32 summus;
+                                 f32 impulsus_coni;
+                                 f32 summa;      /* impulsoris */
+                                 f32 excessus;   /* extra fines, initio
                                                      gradus */
                                  b32 linearis;   /* metra */
                                  b32 laxum;      /* INTERVALLUM non
                                                      iam rigidum */
+               StereometriaVector reactiones[III];     /* frictionis
+                                                          GLOBI */
+             StereometriaTernaria moles_frictionis;
 } RegimenSolutum;
 
 structura ArticulusSolutus {
@@ -91,6 +104,8 @@ structura ArticulusSolutus {
        StereometriaVector  summa;           /* gradus */
        StereometriaVector  summa_momenti;
            RegimenSolutum* regimen;        /* NIHIL plerumque */
+             ExactusNodus* nodus;          /* NIHIL: iteratur */
+                      i32  omissus;
 };
 
 
@@ -440,6 +455,35 @@ _ordinem_parare (
     u->momentum         = impetus;
 }
 
+/* frictio GLOBI: responsum trium axium, ancora tenta */
+interior vacuum
+_frictionem_parare (
+    ArticulusSolutus* u)
+{
+          RegimenSolutum* w = u->regimen;
+    StereometriaTernaria  m;
+      StereometriaVector  v;
+                    Ordo  q;
+                     i32  i;
+
+    memset(&q, ZEPHYRUM, magnitudo(q));
+    per (i = ZEPHYRUM; i < III; i++)
+    {
+        q.momentum = _vector(i == ZEPHYRUM ? 1.0f : 0.0f,
+            i == I ? 1.0f : 0.0f, i == II ? 1.0f : 0.0f);
+        _ordinem_parare(u, &q);
+        w->reactiones[i] = q.reactio;
+        v = _addere(_applicare(&u->a->inversa, _addere(q.momentum,
+            _crux(u->brachium_a, q.reactio))), _applicare(
+            &u->b->inversa, _addere(q.momentum, _crux(u->brachium_b,
+            q.reactio))));
+        m.e[III * i]       = v.x;
+        m.e[III * i + I]   = v.y;
+        m.e[III * i + II]  = v.z;
+    }
+    w->moles_frictionis = _inversa_aut_nulla(m);
+}
+
 /* post _geometria: cursus, directiones, moles */
 interior vacuum
 _geometria_regiminis (
@@ -459,6 +503,8 @@ _geometria_regiminis (
                       f32 novus;
                       f32 longitudo;
 
+    w->mensum       = FALSUM;
+    w->mensum_coni  = FALSUM;
     si (w->linearis)
     {
         d = _addere(u->initium, _subtrahere(_ex_quadruplici(
@@ -485,6 +531,7 @@ _geometria_regiminis (
             }
         }
         _ordinem_parare(u, &w->ordo);
+        w->moles = w->ordo.moles;
         redde;
     }
 
@@ -517,9 +564,16 @@ _geometria_regiminis (
         si (w->mores->conus > 0.0f)
         {
             _ordinem_parare(u, &w->ordo_coni);
+            w->moles_coni = w->ordo_coni.moles;
         }
     }
     _ordinem_parare(u, &w->ordo);
+    w->moles = w->ordo.moles;
+    si (   u->genus == (i32)CORPORA_ARTICULUS_GLOBUS
+        && w->mores->vis_impulsoris > 0.0f)
+    {
+        _frictionem_parare(u);
+    }
 }
 
 /* ordo qui in unam partem tantum premit: @spatium usque ad finem, @v
@@ -560,11 +614,185 @@ _finem_solvere (
     redde *impulsus - prior;
 }
 
+/* vis qua ancora tenetur dum @m frictionis agit */
+interior StereometriaVector
+_vis_ancorae (
+    constans RegimenSolutum* w,
+         StereometriaVector  m)
+{
+    redde _secundum(_secundum(_scalare(w->reactiones[ZEPHYRUM], m.x),
+        w->reactiones[I], m.y), w->reactiones[II], m.z);
+}
+
+/* GLOBUS: frictio omnem rotationem relativam sistit, momento non maiore
+ * quam dato. Impulsus eius est u->momentum, quod GLOBUS aliter non
+ * habet: ita servatur et iterum datur */
+interior vacuum
+_frictionem_solvere (
+    ArticulusSolutus* u,
+                 f32  maximus)
+{
+    constans RegimenSolutum* w      = u->regimen;
+         StereometriaVector  v;
+         StereometriaVector  novus;
+         StereometriaVector  d;
+                        f32  longitudo;
+
+    v          = _subtrahere(_ex_quadruplici(&u->b->angularis),
+        _ex_quadruplici(&u->a->angularis));
+    novus      = _subtrahere(u->momentum,
+        _applicare(&w->moles_frictionis,
+        v));
+    longitudo  = (f32)sqrt((f64)_productum(novus, novus));
+    si (longitudo > maximus)
+    {
+        novus = _scalare(novus, maximus / longitudo);
+    }
+    d            = _subtrahere(novus, u->momentum);
+    u->momentum  = novus;
+    _impellere(u, _vis_ancorae(w, d), d);
+}
+
+/* complexu exacte soluto: quam grave est quod ordo movet. Moles duorum
+ * corporum solorum fallit ubi axis levis onus ferruminatum vertit: vis
+ * tum gradibus multis colligitur et metam transit */
+interior f32
+_molem_exactam (
+             ArticuliOpus* o,
+constans ArticulusSolutus* u,
+            constans Ordo* q)
+{
+    StereometriaVector p = _addere(q->vis, q->reactio);
+    StereometriaVector m = _addere(q->momentum, q->reactio_momenti);
+    StereometriaVector v[II];
+    StereometriaVector w[II];
+                   f64 responsum;
+                   f64 terminus;
+                   i32 i;
+                   i32 k;
+                   i32 l;
+
+    v[ZEPHYRUM]  = _scalare(p, -u->a->moles_inversa);
+    v[I]         = _scalare(p, u->b->moles_inversa);
+    w[ZEPHYRUM]  = _scalare(_applicare(&u->a->inversa, _addere(m,
+        _crux(u->brachium_a, p))), -1.0f);
+    w[I]         = _applicare(&u->b->inversa, _addere(m,
+        _crux(u->brachium_b, p)));
+    responsum    = (f64)_productum(p, _subtrahere(_addere(v[I],
+        _crux(w[I], u->brachium_b)), _addere(v[ZEPHYRUM],
+        _crux(w[ZEPHYRUM], u->brachium_a)))) + (f64)_productum(m,
+        _subtrahere(w[I], w[ZEPHYRUM]));
+    /* summa f32 ultra hoc nihil dicit */
+    terminus = 1.0e-6 * responsum;
+    per (i = u->nodus->initium; i < u->nodus->finis; i++)
+    {
+          ExactusNodus* n = &o->exacti.nodi[o->exacti.sedes[i]];
+    StereometriaVector  a = _vector(0.0f, 0.0f, 0.0f);
+    StereometriaVector  b = a;
+
+        per (l = ZEPHYRUM; l < II; l++)
+        {
+            constans Mobile* c = l == ZEPHYRUM ? u->a : u->b;
+
+            si (c == n->a)
+            {
+                a = _subtrahere(a, _addere(v[l], _crux(w[l],
+                    n->brachium_a)));
+                b = _subtrahere(b, w[l]);
+            }
+            si (c == n->b)
+            {
+                a = _addere(a, _addere(v[l], _crux(w[l],
+                    n->brachium_b)));
+                b = _addere(b, w[l]);
+            }
+        }
+        per (k = ZEPHYRUM; k < n->ordines; k++)
+        {
+            n->dextra[k] = (f64)_productum(n->vis[k], a)
+                + (f64)_productum(n->momentum[k], b);
+            n->summa[k]     = 0.0;
+            n->responsa[k]  = n->dextra[k];
+        }
+    }
+    corpora_exacti_solvere(&o->exacti, u->nodus->initium,
+        u->nodus->finis);
+    per (i = u->nodus->initium; i < u->nodus->finis; i++)
+    {
+        constans ExactusNodus* n =
+            &o->exacti.nodi[o->exacti.sedes[i]];
+
+        per (k = ZEPHYRUM; k < n->ordines; k++)
+        {
+            responsum += n->responsa[k] * n->dextra[k];
+        }
+    }
+    redde !(terminus > 0.0) ? 0.0f
+        : (f32)(1.0 / (responsum > terminus ? responsum : terminus));
+}
+
+/* regimen articuli exacti: moles vera ubi quid agit */
+interior vacuum
+_regimen_metiri (
+    ArticuliOpus* o,
+ArticulusSolutus* u)
+{
+                      RegimenSolutum* w = u->regimen;
+    constans CorporaArticulusRegimen* s = w->mores;
+                                 f32  v;
+
+    v = w->cursus + o->h * _velocitas_ordinis(u, &w->ordo);
+    si (!w->mensum && (s->frequentia > 0.0f || (s->vis_impulsoris > 0.0f
+        && u->genus != (i32)CORPORA_ARTICULUS_GLOBUS)
+        || (s->cum_finibus && (v < s->imum || v > s->summum
+        || w->imus != 0.0f || w->summus != 0.0f))))
+    {
+        w->moles   = _molem_exactam(o, u, &w->ordo);
+        w->mensum  = VERUM;
+    }
+    si (   !w->mensum_coni && s->conus > 0.0f
+        && (w->impulsus_coni != 0.0f || w->conus + o->h
+        * _velocitas_ordinis(u, &w->ordo_coni) > s->conus))
+    {
+        w->moles_coni   = _molem_exactam(o, u, &w->ordo_coni);
+        w->mensum_coni  = VERUM;
+    }
+}
+
+interior vacuum
+_exactos_solvere (
+    ArticuliOpus* o,
+             f32  correctio,
+             i32  initium,
+             i32  finis);
+
+/* in complexu exacto ceteri articuli statim respondent: ordo sequens,
+ * ut finis oppositus, aliter celeritatem legit quam axis levis solus
+ * habet, et contra eam pugnat */
+interior vacuum
+_ordinem_dare (
+        ArticuliOpus* o,
+    ArticulusSolutus* u,
+       constans Ordo* q,
+                 f32  d,
+                 f32  correctio)
+{
+    _ordinem_impellere(u, q, d);
+    si (u->nodus && d != 0.0f)
+    {
+        _exactos_solvere(o, correctio, u->nodus->initium,
+            u->nodus->finis);
+        o->exacti.nodi[o->exacti.sedes[u->nodus->initium]].turbatus =
+            ZEPHYRUM;
+    }
+}
+
 interior vacuum
 _regimen_solvere (
-    constans ArticuliOpus* o,
+             ArticuliOpus* o,
          ArticulusSolutus* u,
-                      b32  remissio)
+                      b32  remissio,
+                      f32  correctio)
 {
                       RegimenSolutum* w = u->regimen;
     constans CorporaArticulusRegimen* s = w->mores;
@@ -574,7 +802,7 @@ _regimen_solvere (
                                  f32 saltus = w->linearis
                                      ? o->saltus_loci
                                      : o->saltus_anguli;
-                                 f32 terminus = w->ordo.moles * saltus;
+                                 f32 terminus = w->moles * saltus;
                                  f32 d;
                                  f32 v;
 
@@ -583,18 +811,37 @@ _regimen_solvere (
     si (s->frequentia > 0.0f && !remissio)
     {
         v = _velocitas_ordinis(u, &w->ordo);
-        d = -w->ordo.moles * w->lentor.moles * (v + w->lentor.celeritas
-            * (w->cursus - s->petitum)) - w->lentor.impulsus
-            * w->elastrum;
+        si (w->moles != w->ordo.moles && w->ordo.moles > 0.0f)
+        {
+            /* rigor ex molibus duorum corporum, ut semper; sed
+             * complexus totus ei cedit */
+            f32 cessio  = w->lentor.impulsus / (w->lentor.moles
+                * w->ordo.moles);
+            f32 moles   = w->moles / (1.0f + w->moles * cessio);
+
+            d = -moles * (v + w->lentor.celeritas * (w->cursus
+                - s->petitum) + cessio * w->elastrum);
+        }
+        alioquin
+        {
+            d = -w->ordo.moles * w->lentor.moles * (v
+                + w->lentor.celeritas * (w->cursus - s->petitum))
+                - w->lentor.impulsus * w->elastrum;
+        }
         si (!(fabs((f64)(w->elastrum + d)) <= (f64)terminus))
         {
             d = (w->elastrum + d > 0.0f ? terminus : -terminus)
                 - w->elastrum;
         }
         w->elastrum += d;
-        _ordinem_impellere(u, &w->ordo, d);
+        _ordinem_dare(o, u, &w->ordo, d, correctio);
     }
-    si (s->vis_impulsoris > 0.0f)
+    si (   s->vis_impulsoris > 0.0f
+        && u->genus == (i32)CORPORA_ARTICULUS_GLOBUS)
+    {
+        _frictionem_solvere(u, s->vis_impulsoris * o->h);
+    }
+    alioquin si (s->vis_impulsoris > 0.0f)
     {
         f32 petita   = s->velocitas;
         f32 maximus  = s->vis_impulsoris * o->h;
@@ -614,12 +861,12 @@ _regimen_solvere (
             petita  = petita > supra ? supra : petita < infra ? infra
                 : petita;
         }
-        novus  = w->impulsor - w->ordo.moles * (v - petita);
+        novus  = w->impulsor - w->moles * (v - petita);
         novus  = novus > maximus ? maximus : novus < -maximus ? -maximus
             : novus;
         d            = novus - w->impulsor;
         w->impulsor  = novus;
-        _ordinem_impellere(u, &w->ordo, d);
+        _ordinem_dare(o, u, &w->ordo, d, correctio);
     }
     si (s->cum_finibus)
     {
@@ -628,24 +875,24 @@ _regimen_solvere (
             || s->imum > 0.0f)
         {
             v = _velocitas_ordinis(u, &w->ordo);
-            d = _finem_solvere(o, w->cursus - s->imum, v, w->ordo.moles,
+            d = _finem_solvere(o, w->cursus - s->imum, v, w->moles,
                 reditus, FINIS_FORTIOR * terminus, remissio, &w->imus);
-            _ordinem_impellere(u, &w->ordo, d);
+            _ordinem_dare(o, u, &w->ordo, d, correctio);
         }
         v = -_velocitas_ordinis(u, &w->ordo);
-        d = -_finem_solvere(o, s->summum - w->cursus, v, w->ordo.moles,
+        d = -_finem_solvere(o, s->summum - w->cursus, v, w->moles,
             reditus, FINIS_FORTIOR * terminus, remissio, &w->summus);
-        _ordinem_impellere(u, &w->ordo, d);
+        _ordinem_dare(o, u, &w->ordo, d, correctio);
     }
     si (s->conus > 0.0f)
     {
         v = -_velocitas_ordinis(u, &w->ordo_coni);
         d = -_finem_solvere(o, s->conus - w->conus, v,
-            w->ordo_coni.moles,
-            reditus, FINIS_FORTIOR * w->ordo_coni.moles * saltus,
+            w->moles_coni,
+            reditus, FINIS_FORTIOR * w->moles_coni * saltus,
             remissio,
             &w->impulsus_coni);
-        _ordinem_impellere(u, &w->ordo_coni, d);
+        _ordinem_dare(o, u, &w->ordo_coni, d, correctio);
     }
 }
 
@@ -669,14 +916,17 @@ _excessus (
     redde e;
 }
 
-/* impulsus ordinum omnium simul, reactionibus additis */
+/* impulsus ordinum omnium simul, reactionibus additis; frictionis GLOBI
+ * reactio sola, momentum eius in @u est */
 interior vacuum
 _impulsus_regiminis (
-      constans RegimenSolutum* w,
+    constans ArticulusSolutus* u,
            StereometriaVector* vis,
            StereometriaVector* momentum)
 {
-    f32 cursus = w->elastrum + w->impulsor + w->imus - w->summus;
+    constans RegimenSolutum* w      = u->regimen;
+                        f32  cursus = w->elastrum + w->impulsor
+                            + w->imus - w->summus;
 
     *vis       = _secundum(_scalare(_addere(w->ordo.vis,
         w->ordo.reactio), cursus), w->ordo_coni.reactio,
@@ -685,6 +935,11 @@ _impulsus_regiminis (
         w->ordo.reactio_momenti), cursus), _addere(
         w->ordo_coni.momentum, w->ordo_coni.reactio_momenti),
         -w->impulsus_coni);
+    si (   u->genus == (i32)CORPORA_ARTICULUS_GLOBUS
+        && w->mores->vis_impulsoris > 0.0f)
+    {
+        *vis = _addere(*vis, _vis_ancorae(w, u->momentum));
+    }
 }
 
 interior vacuum
@@ -729,7 +984,7 @@ _regimen_finire (
                                  b32 vigil  = FALSUM;
 
     r->mores       = *s;
-    r->activum     = I;
+    r->activum     = REGIMEN_DATUM;
     r->angulus     = w->angulus;
     r->gyri        = w->gyri;
     r->elastrum    = w->elastrum;
@@ -759,8 +1014,290 @@ _regimen_finire (
 
 
 /* ==================================================
+ * EXACTI
+ * ================================================== */
+
+interior i32
+_ordines_generis (
+    i32 genus)
+{
+    commutatio (genus)
+    {
+        casus CORPORA_ARTICULUS_INTERVALLUM:
+            redde I;
+        casus CORPORA_ARTICULUS_FERRUMEN:
+            redde VI;
+        casus CORPORA_ARTICULUS_CARDO:
+        casus CORPORA_ARTICULUS_SULCUS:
+            redde V;
+        ordinarius:
+            redde III;
+    }
+}
+
+/* post _geometria: eaedem aequationes, ut ordines */
+interior vacuum
+_nodum_implere (
+    constans ArticulusSolutus* u)
+{
+          ExactusNodus* n       = u->nodus;
+    StereometriaVector  nullus  = _vector(0.0f, 0.0f, 0.0f);
+    StereometriaVector  axis   = _vertere(
+        stereometria_quaternio_multiplicare(u->a->versio,
+        u->bases[ZEPHYRUM]), _vector(0.0f, 0.0f, 1.0f));
+    StereometriaVector t[III];
+    StereometriaVector e[III];
+                   i32 virium      = III;
+                   i32 momentorum  = n->ordines - III;
+                   i32 i;
+                   f32 longitudo;
+
+    e[ZEPHYRUM]  = _vector(1.0f, 0.0f, 0.0f);
+    e[I]         = _vector(0.0f, 1.0f, 0.0f);
+    e[II]        = _vector(0.0f, 0.0f, 1.0f);
+    _tangentes_ponere(axis, t);
+    n->a           = u->a;
+    n->b           = u->b;
+    n->brachium_a  = u->brachium_a;
+    n->brachium_b  = u->brachium_b;
+    si (u->genus == (i32)CORPORA_ARTICULUS_INTERVALLUM)
+    {
+        virium      = I;
+        momentorum  = ZEPHYRUM;
+        e[ZEPHYRUM]  = _addere(u->initium, _subtrahere(_ex_quadruplici(
+            &u->b->motus), _ex_quadruplici(&u->a->motus)));
+        e[ZEPHYRUM]  = _addere(e[ZEPHYRUM], _subtrahere(u->brachium_b,
+            u->brachium_a));
+        longitudo    = (f32)sqrt((f64)_productum(e[ZEPHYRUM],
+            e[ZEPHYRUM]));
+        e[ZEPHYRUM]  = longitudo > LONGITUDO_MINIMA ? _scalare(
+            e[ZEPHYRUM], 1.0f / longitudo) : _vector(0.0f, 1.0f, 0.0f);
+    }
+    alioquin si (u->genus == (i32)CORPORA_ARTICULUS_SULCUS)
+    {
+        virium      = II;
+        momentorum  = III;
+    }
+    per (i = ZEPHYRUM; i < virium; i++)
+    {
+        n->vis[i] = u->genus == (i32)CORPORA_ARTICULUS_SULCUS ? t[i]
+            : e[i];
+        n->momentum[i] = nullus;
+    }
+    per (i = ZEPHYRUM; i < momentorum; i++)
+    {
+        n->vis[virium + i] = nullus;
+        n->momentum[virium + i] = u->genus
+            == (i32)CORPORA_ARTICULUS_CARDO ? t[i] : e[i];
+    }
+}
+
+/* impulsus qui omnes simul exacte tollunt: complexus in sedibus ab
+ * @initio usque ad @finem. Complexus alieni numquam tanguntur: qui eadem
+ * parte solvuntur a filis pendet */
+interior vacuum
+_exactos_solvere (
+    ArticuliOpus* o,
+             f32  correctio,
+             i32  initium,
+             i32  finis)
+{
+    i32 i;
+    i32 k;
+
+    per (i = initium; i < finis; i++)
+    {
+                     ExactusNodus* n =
+                         &o->exacti.nodi[o->exacti.sedes[i]];
+        constans ArticulusSolutus* u = &o->articuli[n->articulus];
+               StereometriaVector  v;
+               StereometriaVector  w;
+                              f32  error;
+
+        w = _subtrahere(_ex_quadruplici(&u->b->angularis),
+            _ex_quadruplici(&u->a->angularis));
+        v = _subtrahere(_addere(_ex_quadruplici(&u->b->velocitas),
+            _crux(_ex_quadruplici(&u->b->angularis), u->brachium_b)),
+            _addere(_ex_quadruplici(&u->a->velocitas),
+            _crux(_ex_quadruplici(&u->a->angularis), u->brachium_a)));
+        error = (f32)sqrt((f64)_productum(u->error, u->error));
+        /* catena inter duo puncta tenta error nullo stare nequit: vis
+         * infinita esset, et correctio eam semper moveret */
+        v  = _secundum(v, u->error, error > ERROR_NEGLECTUS ? correctio
+            * (1.0f - ERROR_NEGLECTUS / error) : 0.0f);
+        w  = _secundum(w, u->error_anguli, correctio);
+        per (k = ZEPHYRUM; k < n->ordines; k++)
+        {
+            n->dextra[k] = (f64)_productum(n->vis[k], v)
+                + (f64)_productum(n->momentum[k], w);
+            n->summa[k] = (f64)_productum(n->vis[k], u->impulsus)
+                + (f64)_productum(n->momentum[k], u->momentum);
+        }
+    }
+    corpora_exacti_solvere(&o->exacti, initium, finis);
+    per (i = initium; i < finis; i++)
+    {
+        constans ExactusNodus* n =
+            &o->exacti.nodi[o->exacti.sedes[i]];
+             ArticulusSolutus* u = &o->articuli[n->articulus];
+           StereometriaVector  p = _vector(0.0f, 0.0f, 0.0f);
+           StereometriaVector  m = p;
+
+        per (k = ZEPHYRUM; k < n->ordines; k++)
+        {
+            p = _secundum(p, n->vis[k], (f32)n->dextra[k]);
+            m = _secundum(m, n->momentum[k], (f32)n->dextra[k]);
+        }
+        u->impulsus = _addere(u->impulsus, p);
+        u->momentum = _addere(u->momentum, m);
+        _impellere(u, p, m);
+    }
+}
+
+/* complexus semel per gradum; qui nimis densi sunt iterantur */
+interior vacuum
+_exactos_parare (
+    constans CorporaPars* pars,
+            ArticuliOpus* o)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 i;
+
+    o->exacti.numerus  = ZEPHYRUM;
+    o->exacti.soluti   = ZEPHYRUM;
+    si (pars->exactorum == ZEPHYRUM)
+    {
+        redde;
+    }
+    o->exacti = corpora_exacti_creare(pars->memoria_exactorum,
+        pars->exactorum);
+    per (i = ZEPHYRUM; i < o->numerus; i++)
+    {
+        ArticulusSolutus* u = &o->articuli[i];
+
+        si (   (pars->regimina[pars->ordo_articulorum[i]].activum
+            & REGIMEN_EXACTUM) == ZEPHYRUM
+            || (u->regimen && u->regimen->laxum))
+        {
+            perge;
+        }
+        u->nodus             = &o->exacti.nodi[numerus++];
+        u->nodus->articulus  = i;
+        u->nodus->turbatus   = ZEPHYRUM;
+        u->nodus->ordines    = _ordines_generis(u->genus);
+        _nodum_implere(u);
+    }
+    o->exacti.numerus = numerus;
+    corpora_exacti_ordinare(&o->exacti);
+    per (i = ZEPHYRUM; i < o->numerus; i++)
+    {
+        ArticulusSolutus* u = &o->articuli[i];
+
+        si (u->nodus && u->nodus->exclusus != ZEPHYRUM)
+        {
+            u->nodus    = NIHIL;
+            u->omissus  = I;
+        }
+    }
+    corpora_exacti_resolvere(&o->exacti);
+}
+
+
+/* ==================================================
  * INTERFACIES
  * ================================================== */
+
+i32
+corpora_articuli_exacti (
+    constans CorporaPars* pars)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 i;
+
+    per (i = ZEPHYRUM; pars->regimina && i < pars->articulorum; i++)
+    {
+        numerus += (pars->regimina[pars->ordo_articulorum[i]].activum
+            & REGIMEN_EXACTUM) != ZEPHYRUM ? I : ZEPHYRUM;
+    }
+    redde numerus;
+}
+
+vacuum
+corpora_articuli_exitum_locare (
+    constans CorporaPars* pars,
+           CorporaExitus* exitus)
+{
+    character* p = (character*)pars->memoria_articulorum
+        + (memoriae_index)pars->articulorum
+        * (magnitudo(ArticulusSolutus) + magnitudo(RegimenSolutum));
+
+    exitus->articuli = (CorporaArticulusImpulsus*)(vacuum*)p;
+    exitus->regimina = (CorporaRegimen*)(vacuum*)(exitus->articuli
+        + pars->articulorum);
+}
+
+i32
+corpora_articuli_divisio (
+    constans CorporaPars* pars)
+{
+    f32 h       = pars->mores->tempus / (f32)pars->mores->subgradus;
+    f32 maxima  = 0.0f;
+    f32 divisio;
+    i32 i;
+    i32 k;
+
+    per (i = ZEPHYRUM; i < pars->articulorum; i++)
+    {
+                              i32  index  = pars->ordo_articulorum[i];
+        constans CorporaArticulus* a      = &pars->articuli[index];
+                              f32  vis;
+
+        si ((pars->regimina[index].activum & REGIMEN_EXACTUM)
+            == ZEPHYRUM)
+        {
+            perge;
+        }
+        vis = (f32)sqrt((f64)_productum(a->impulsus, a->impulsus));
+        /* et quod regimen per articulum tenet */
+        vis = a->vis_gradus * h > vis ? a->vis_gradus * h : vis;
+        per (k = ZEPHYRUM; k < II; k++)
+        {
+            constans CorporaCorpus* c;
+                StereometriaVector  r;
+                StereometriaVector  t[II];
+                StereometriaVector  w;
+                               f32  longitudo;
+                               i32  j;
+
+            si (a->corpora[k] == CORPUS_MUNDI)
+            {
+                perge;
+            }
+            c          = &pars->corpora[a->corpora[k]];
+            r          = _subtrahere(a->ancorae[k], c->centrum_intus);
+            longitudo  = (f32)sqrt((f64)_productum(r, r));
+            si (   c->genus != (i32)CORPORA_MOBILE
+                || !(longitudo > LONGITUDO_MINIMA))
+            {
+                perge;
+            }
+            _tangentes_ponere(_scalare(r, 1.0f / longitudo), t);
+            per (j = ZEPHYRUM; j < II; j++)
+            {
+                f32 rigor;
+
+                w = _applicare(&c->inversa, t[j]);
+                rigor = h * vis * longitudo * (f32)sqrt(
+                    (f64)_productum(w, w));
+                maxima = rigor > maxima ? rigor : maxima;
+            }
+        }
+    }
+    divisio = (f32)sqrt((f64)(maxima / RIGOR_SECURUS));
+    redde !(divisio > 1.0f) ? I
+        : divisio >= (f32)CORPORA_ARTICULI_DIVISIO_MAXIMA
+        ? CORPORA_ARTICULI_DIVISIO_MAXIMA : (i32)divisio + I;
+}
 
 memoriae_index
 corpora_articuli_magnitudo (
@@ -773,9 +1310,10 @@ corpora_articuli_magnitudo (
 
 ArticuliOpus
 corpora_articuli_parare (
-    constans CorporaPars* pars,
-                  Mobile* mobilia,
-                     f32  h)
+      constans CorporaPars* pars,
+                    Mobile* mobilia,
+                       f32  h,
+    constans CorporaExitus* exitus)
 {
       ArticuliOpus  o;
     RegimenSolutum* regimina;
@@ -785,16 +1323,15 @@ corpora_articuli_parare (
 
     frequentia  = 2.0f * pars->mores->tactus_frequentia < frequentia
         ? 2.0f * pars->mores->tactus_frequentia : frequentia;
-    o.lentor    = _lentor(frequentia, LENTOR_ARTICULI, h);
-    o.numerus   = pars->articulorum;
-    o.h         = h;
-    o.tempus    = pars->mores->tempus;
-    o.articuli  = (ArticulusSolutus*)pars->memoria_articulorum;
-    regimina    = (RegimenSolutum*)(vacuum*)(o.articuli + o.numerus);
-    o.exitus    = (CorporaArticulusImpulsus*)(vacuum*)(regimina
-        + o.numerus);
-    o.regimina_exitus = (CorporaRegimen*)(vacuum*)(o.exitus
-        + o.numerus);
+    o.lentor = _lentor(frequentia, LENTOR_ARTICULI, h);
+    o.numerus = pars->articulorum;
+    o.h = h;
+    o.tempus = pars->mores->tempus;
+    o.articuli = (ArticulusSolutus*)pars->memoria_articulorum;
+    regimina = (RegimenSolutum*)(vacuum*)(o.articuli + o.numerus);
+    o.exitus = exitus->articuli;
+    o.regimina_exitus = exitus->regimina;
+    o.divisio = (f32)pars->divisio;
     o.velocitas_expellendi = pars->mores->velocitas_expellendi;
     /* inter duo corpora quae ambo velocissima sunt */
     o.saltus_loci    = 2.0f * (pars->mores->velocitas_maxima
@@ -847,15 +1384,39 @@ corpora_articuli_parare (
         u->longitudo  = a->longitudo;
         u->impulsus   = a->impulsus;
         u->momentum   = a->momentum;
+        si (pars->divisio > I)
+        {
+            u->impulsus = _scalare(u->impulsus, 1.0f / o.divisio);
+            u->momentum = _scalare(u->momentum, 1.0f / o.divisio);
+        }
         _geometria(u);
         si (   pars->regimina
-            && pars->regimina[pars->ordo_articulorum[i]].activum
-            != ZEPHYRUM)
+            && (pars->regimina[pars->ordo_articulorum[i]].activum
+            & REGIMEN_DATUM) != ZEPHYRUM)
         {
             _regimen_parare(u, &regimina[i],
                 &pars->regimina[pars->ordo_articulorum[i]], h);
+            si (pars->divisio > I)
+            {
+                RegimenSolutum* w = u->regimen;
+                           f32  c = 1.0f / o.divisio;
+
+                w->elastrum       *= c;
+                w->impulsor       *= c;
+                w->imus           *= c;
+                w->summus         *= c;
+                w->impulsus_coni  *= c;
+            }
+        }
+        /* frictio remota nihil relinquit */
+        si (   u->genus == (i32)CORPORA_ARTICULUS_GLOBUS
+            && !(u->regimen && u->regimen->mores->vis_impulsoris
+            > 0.0f))
+        {
+            u->momentum = _vector(0.0f, 0.0f, 0.0f);
         }
     }
+    _exactos_parare(pars, &o);
     redde o;
 }
 
@@ -874,7 +1435,7 @@ corpora_articuli_iterare (
             StereometriaVector vis;
             StereometriaVector momentum;
 
-            _impulsus_regiminis(o->articuli[i].regimen, &vis,
+            _impulsus_regiminis(&o->articuli[i], &vis,
                 &momentum);
             _impellere(&o->articuli[i], vis, momentum);
         }
@@ -893,31 +1454,67 @@ corpora_articuli_solvere (
                        : o->lentor.impulsus;
                    i32 i;
 
+    si (o->exacti.numerus > ZEPHYRUM)
+    {
+        _exactos_solvere(o, correctio, ZEPHYRUM, o->exacti.soluti);
+    }
     per (i = ZEPHYRUM; i < o->numerus; i++)
     {
           ArticulusSolutus* u = &o->articuli[i];
 
-        _rigida_solvere(u, correctio, moles, lenitas);
+        si (!u->nodus)
+        {
+            _rigida_solvere(u, correctio, moles, lenitas);
+        }
         /* post duras: reactione sua illas non turbant, itaque utraeque
          * tenentur */
+        si (u->regimen && u->nodus)
+        {
+            _regimen_metiri(o, u);
+            _regimen_solvere(o, u, remissio, correctio);
+            si (   u->genus == (i32)CORPORA_ARTICULUS_GLOBUS
+                && u->regimen->mores->vis_impulsoris > 0.0f)
+            {
+                /* semel pro omnibus infra */
+                o->exacti.nodi[o->exacti.sedes[u->nodus->initium]]
+                    .turbatus = I;
+            }
+        }
+        alioquin si (u->regimen)
+        {
+            _regimen_solvere(o, u, remissio, correctio);
+        }
+    }
+    per (i = ZEPHYRUM; i < o->exacti.soluti; i++)
+    {
+        ExactusNodus* n = &o->exacti.nodi[o->exacti.sedes[i]];
+
+        si (n->turbatus != ZEPHYRUM)
+        {
+            n->turbatus = ZEPHYRUM;
+            _exactos_solvere(o, correctio, n->initium, n->finis);
+        }
+    }
+    per (i = ZEPHYRUM; remissio && i < o->numerus; i++)
+    {
+          ArticulusSolutus* u = &o->articuli[i];
+
+        u->summa          = _addere(u->summa, u->impulsus);
+        u->summa_momenti  = _addere(u->summa_momenti, u->momentum);
         si (u->regimen)
         {
-            _regimen_solvere(o, u, remissio);
-        }
-        si (remissio)
-        {
-            u->summa          = _addere(u->summa, u->impulsus);
-            u->summa_momenti  = _addere(u->summa_momenti, u->momentum);
-            si (u->regimen)
-            {
-                StereometriaVector vis;
-                StereometriaVector momentum;
+            StereometriaVector vis;
+            StereometriaVector momentum;
 
-                _impulsus_regiminis(u->regimen, &vis, &momentum);
-                u->summa           = _addere(u->summa, vis);
-                u->summa_momenti   = _addere(u->summa_momenti,
-                    momentum);
-                u->regimen->summa  += u->regimen->impulsor;
+            _impulsus_regiminis(u, &vis, &momentum);
+            u->summa           = _addere(u->summa, vis);
+            u->summa_momenti   = _addere(u->summa_momenti,
+                momentum);
+            u->regimen->summa  += u->regimen->impulsor;
+            si (u->genus == (i32)CORPORA_ARTICULUS_GLOBUS)
+            {
+                u->regimen->summa += (f32)sqrt((f64)_productum(
+                    u->momentum, u->momentum));
             }
         }
     }
@@ -951,6 +1548,14 @@ corpora_articuli_promovere (
         {
             _geometria_regiminis(u);
         }
+        si (u->nodus)
+        {
+            _nodum_implere(u);
+        }
+    }
+    si (o->exacti.numerus > ZEPHYRUM)
+    {
+        corpora_exacti_resolvere(&o->exacti);
     }
 }
 
@@ -965,13 +1570,30 @@ corpora_articuli_finire (
             constans ArticulusSolutus* u = &o->articuli[i];
              CorporaArticulusImpulsus* e = &o->exitus[i];
 
-        e->impulsus = u->impulsus;
-        e->momentum = u->momentum;
+        e->omissus   = u->omissus;
+        e->impulsus  = u->impulsus;
+        e->momentum  = u->momentum;
+        si (o->divisio > 1.0f)
+        {
+            /* status impulsus subgradus integri tenet */
+            e->impulsus = _scalare(e->impulsus, o->divisio);
+            e->momentum = _scalare(e->momentum, o->divisio);
+        }
         e->vis       = (f32)sqrt((f64)_productum(u->summa, u->summa))
             / o->tempus;
         e->vis_momenti = (f32)sqrt((f64)_productum(u->summa_momenti,
             u->summa_momenti)) / o->tempus;
         e->vigil = u->regimen && _regimen_finire(u, o->tempus,
             &o->regimina_exitus[i]) ? I : ZEPHYRUM;
+        si (u->regimen && o->divisio > 1.0f)
+        {
+            CorporaRegimen* r = &o->regimina_exitus[i];
+
+            r->elastrum  *= o->divisio;
+            r->impulsor  *= o->divisio;
+            r->imus      *= o->divisio;
+            r->summus    *= o->divisio;
+            r->conus     *= o->divisio;
+        }
     }
 }
