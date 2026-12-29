@@ -2,6 +2,8 @@
  * ordine, solum a latere, casus, exitus sursum, viaticum */
 
 #include "latina.h"
+#include "arcus.h"
+#include "telum.h"
 #include "credo.h"
 #include "gigas_mores.h"
 #include "harena_descensus.h"
@@ -312,8 +314,8 @@ _sectio_vorago (
                i32  k;
 
     (vacuum)c;
-    l->mores.vorago_per  = VI;
-    l->mores.saltus_per  = ZEPHYRUM;     /* V hypogeum sit */
+    l->mores.vorago_per = VI;
+    l->mores.saltus_per = ZEPHYRUM;     /* V hypogeum sit */
     harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
     v.profunditas        = III;
     CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, IV,
@@ -360,10 +362,10 @@ _sectio_ordo (
         Ludus* l = _ludum_parare(semen);
           i32  k;
 
-        l->mores.saltus_per  = visus.saltus_per;
-        l->mores.carrus_per  = visus.carrus_per;
-        l->mores.vorago_per  = visus.vorago_per;
-        l->mores.bellum_per  = visus.bellum_per;
+        l->mores.saltus_per = visus.saltus_per;
+        l->mores.carrus_per = visus.carrus_per;
+        l->mores.vorago_per = visus.vorago_per;
+        l->mores.bellum_per = visus.bellum_per;
         per (k = ZEPHYRUM; k < CD
             && harena_descensus_profunditas(&l->d) < XIX; k++)
         {
@@ -410,9 +412,9 @@ _sectio_bellum (
                i32  k;
 
     (vacuum)c;
-    l->mores.carrus_per  = II;
-    l->mores.vorago_per  = VI;
-    l->mores.bellum_per  = VI;
+    l->mores.carrus_per = II;
+    l->mores.vorago_per = VI;
+    l->mores.bellum_per = VI;
     CREDO_AEQUALIS_I32((i32)harena_descensus_locus(&l->mores, I),
         (i32)HARENA_DESCENSUS_HYPOGEUM);
     CREDO_AEQUALIS_I32((i32)harena_descensus_locus(&l->mores, II),
@@ -515,6 +517,66 @@ _sectio_iactus (
         &l->incolarum, 51.0f, 50.0f, 1.0f);
     CREDO_AEQUALIS_I32((i32)l->d.hypogeum.dolia[ZEPHYRUM].status,
         (i32)HARENA_DOLIUM_ARDET);
+}
+
+interior i32
+_volantia (
+    constans Ludus* l)
+{
+    i32 volant = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < MISSILIA_MAXIMA; k++)
+    {
+        volant += l->d.iactus.missilia.volantia[k].adest ? I : ZEPHYRUM;
+    }
+    redde volant;
+}
+
+/* arcus: tenta tendit, soluta mittit; modi arcus ei soli prosunt */
+interior vacuum
+_sectio_arcus (
+    CredoContextus* c)
+{
+                Ludus* l        = _ludum_parare(II);
+    HarenaIactusMores  iactuum  = harena_iactus_mores_ordinarii();
+           TelumManus* m = &l->d.iactus.lusores[ZEPHYRUM].manus;
+       IactusVoluntas* v = &l->d.iactus.voluntates[ZEPHYRUM];
+        PugnaVoluntas  stat = _versus(0.0f, 0.0f);
+                  i32  k;
+
+    (vacuum)c;
+    l->mores.iactus  = &iactuum;
+    v->telum         = (i32)TELUM_ARCUS;
+    v->x             = 1.0f;
+    v->iacit         = VERUM;
+
+    CREDO_GRADUS("tentus tendit, nihil emittit, glandes manent");
+    per (k = ZEPHYRUM; k < CC && m->tensio < 1.0f; k++)
+    {
+        (vacuum)_gradus(l, stat);
+    }
+    CREDO_VERUM(k > V && k < CC);
+    CREDO_AEQUALIS_I32(_volantia(l), ZEPHYRUM);
+
+    CREDO_GRADUS("solutus sagittam unam rectam mittit");
+    v->iacit = FALSUM;
+    (vacuum)_gradus(l, stat);
+    CREDO_AEQUALIS_I32(_volantia(l), I);
+    CREDO_VERUM(m->tensio < 0.01f);
+
+    CREDO_GRADUS("modi glandis arcum non tangunt, arcus tangunt");
+    l->d.iactus.modi[ZEPHYRUM] = IACTUS_VEXILLUM(IACTUS_FINDE);
+    l->d.iactus.arci[ZEPHYRUM] = IACTUS_VEXILLUM(ARCUS_EXPANDE);
+    missilia_incipere(&l->d.iactus.missilia);
+    v->iacit = VERUM;
+    per (k = ZEPHYRUM; k < CC && m->tensio < 1.0f; k++)
+    {
+        (vacuum)_gradus(l, stat);
+    }
+    v->iacit = FALSUM;
+    (vacuum)_gradus(l, stat);
+    CREDO_MAIOR_I32(_volantia(l), III);
 }
 
 /* dolium frigidum: creatura iuxta non laeditur sed riget, glacies in
@@ -642,6 +704,7 @@ _sectio_dolia (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "dolia", _sectio_dolia, _parare, _purgare, NIHIL, NIHIL },
     { "frigus", _sectio_frigus, _parare, _purgare, NIHIL, NIHIL },
+    { "arcus", _sectio_arcus, _parare, _purgare, NIHIL, NIHIL },
     { "iactus", _sectio_iactus, _parare, _purgare, NIHIL, NIHIL },
     { "carrus", _sectio_carrus, _parare, _purgare, NIHIL, NIHIL },
     { "vorago", _sectio_vorago, _parare, _purgare, NIHIL, NIHIL },

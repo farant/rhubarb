@@ -35,6 +35,8 @@ nomen enumeratio {
     HARENA_ACTIO_EXI,
     HARENA_ACTIO_ARBOR,          /* artes glandis */
     HARENA_ACTIO_FAUCES,         /* lusor foramen fit */
+    HARENA_ACTIO_TELUM,          /* glans, arcus: proximum */
+    HARENA_ACTIO_TELUM_PRIUS,
     HARENA_ACTIO_PERSONA_PRIOR,
     HARENA_ACTIO_PAGINA,         /* in tabella artium: proxima */
     HARENA_ACTIO_PAGINA_PRIOR,

@@ -5,8 +5,8 @@
  * hypogeo (harena_iactus.h) et ubi oculus dirigit.
  *
  * GLANS: dum bulla tenetur iacitur, quamdiu copia et mora sinunt.
- * ARCUS: tenta tendit, soluta mittit. Ictus brevis sagittam debilem dat,
- * arcus plenus celerem, longam, duplo damno. Arcus copiam non habet.
+ * ARCUS: tenta tendit, soluta mittit. Ictus brevis sagittam debilem
+ * dat, arcus plenus celerem, longam, duplo damno. Arcus copiam non habet.
  *
  * USUS, gradu quoque:
  *   forma = telum_forma(manus.telum, modi)      (aut forma sua)

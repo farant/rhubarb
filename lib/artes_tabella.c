@@ -2,6 +2,7 @@
 
 #include "artes_tabella.h"
 #include "chorda.h"
+#include "telum.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -15,6 +16,7 @@
 #define ORDINIS_SPATIUM  32
 #define GLANS_Y       137
 #define LINEA_SERVATAE   15
+#define ICONES_X      126            /* in servatis */
 #define LIBRI_LINEA   10
 #define LIBRI_LINEAE  (ARTES_CONCURSUUM / 2)
 
@@ -118,6 +120,85 @@ hic_manens constans character* constans ICONES[ARTES_NODI] = {
     "...y....y..""..y....y...""..........."
 };
 
+/* NIHIL: ut glandis */
+hic_manens constans character* constans ICONES_ARCUS[ARTES_NODI] = {
+    /* Pierce */
+    "..........w""........ww."".d.....ow.."".dd...o...."
+    "..d.o......""...od......""..o.dd....."".o...d....."
+    "o..........""...........""...........",
+    /* Twin */
+    "....w.....w""...www...ww""....o.....o""....o.....o"
+    "....o.....o""....o.....o""....o.....o""....o.....o"
+    "...ooo...oo""....o.....o""...........",
+    /* Quick draw */
+    "...bbb.....""....wbb....""yy..w.bb...""....w..b..."
+    ".yy.w..b...""oooooooooow"".yy.w..b...""....w..b..."
+    "yy..w.bb...""....wbb....""...bbb.....",
+    /* Ricochet */
+    "ddddddddddd"".....w.....""....o.o....""...o...o..."
+    "..o.....o.."".o.......o.""o.....w...o""......ww.oo"
+    "......wwwo.""...........""...........",
+    NIHIL,
+    NIHIL,
+    NIHIL,
+    /* Skewer */
+    "..........."".ggg...ggg.""ggggg.ggggg""gdgdg.gdgdg"
+    "oooooooooow""gwwwg.gwwwg"".ggg...ggg.""..........."
+    "...........""...........""...........",
+    /* Fan */
+    "w....w....w""ww..www..ww"".o...w...o.""..o..o..o.."
+    "..o..o..o..""...o.o.o...""...o.o.o...""....ooo...."
+    "....ooo...."".....o.....""...........",
+    /* Triple shot */
+    "..........."".......w...""oooooooww.."".......w..."
+    "..........w""...ooooooow""..........w"".......w..."
+    "oooooooww.."".......w...""...........",
+    /* Splinter */
+    "ddddddddddd""ddddddddddd""...o.w.o...""..o..w..o.."
+    ".o..www..o.""ww...o...ww""w....o....w"".....o....."
+    ".....o....."".....o.....""...........",
+    /* Ice lane */
+    "...........""........w..""ooooooooww.""........w.."
+    "...........""..........."".cwcccwccc.""ccccccccccc"
+    "ccwccccwccc"".ccccccccc.""...........",
+    /* Fire lane */
+    "...........""........w..""ooooooooww.""........w.."
+    "..........."".r...r...r."".rr.rr..rr.""rrorrorrorr"
+    "royoroyoroy""ryyoryyoryy"".rrrrrrrrr.",
+    /* Live wire */
+    "y....y....y"".y..y....y.""..y..y..y..""........w.."
+    "ooooooooww.""........w..""..y..y..y.."".y..y....y."
+    "y....y....y""...........""...........",
+    /* Nail */
+    ".........dd""..ggg....dd"".ggggg...dd"".gdgdg...dd"
+    "ooooooooood"".gwwwg...dd""..ggg....dd"".........dd"
+    ".........dd"".........dd""...........",
+    /* Arrow rain */
+    ".dddd.ddd..""ddddddddddd""..........."".o...o...o."
+    ".o...o...o."".w...w...w.""...o...o...""...o...o..."
+    "...w...w..."".o...o...o."".w...w...w.",
+    /* Ballista */
+    "...........""..........w""bbbbbbbbbww""bobbbbobbww"
+    "bbbbbbbbbww""bbobbbbbbww""bbbbbbbbbww""bbbbobbbbww"
+    "..........w""...........""...........",
+    /* Seeker */
+    ".......ggg.""......ggggg""......gdgdg"".......www."
+    "........o.."".......o...""..oooo....."".o........."
+    "o..........""o..........""...........",
+    /* Blizzard */
+    "...ccccc..."".cc..c..cc."".c.w.c.w.c.""c...wcw...c"
+    "c..wwcww..c""ccccccccccc""c..wwcww..c""c...wcw...c"
+    ".c.w.c.w.c."".cc..c..cc.""...ccccc...",
+    /* Firework */
+    ".....r....."".r...o...r.""..o..y..o..""...y...y..."
+    "...........""roy..w..yor""...........""...y...y..."
+    "..o..y..o.."".r...o...r."".....r.....",
+    /* Thunderbolt */
+    "......yyy.."".....yyy...""....yyy....""...yyyyy..."
+    ".....yyy...""....yy.....""...yy....w.""...y....ww."
+    "..y...oo...""....oo.....""..oo......."
+};
+
 interior i32
 _color (
     character littera)
@@ -160,6 +241,15 @@ artes_tabella_aperire (
     t->nodus = III;
 }
 
+i32
+artes_tabella_arbor (
+    constans ArtesTabella* t)
+{
+    redde t->pagina == ARTES_PAGINA_ARBOR ? t->lusor
+        : t->pagina == ARTES_PAGINA_ARCUS ? ARTES_ARCUS(t->lusor)
+        : ARTES_ARBORES;
+}
+
 interior b32
 _in_arbore (
     ArtesTabella* t,
@@ -187,16 +277,24 @@ _in_arbore (
                 : t->nodus - ramus;
             redde FALSUM;
         casus ARTES_ACTIO_ELIGERE:
-            t->exitus   = artes_mutare(artes, t->lusor, t->nodus);
+            t->exitus   = artes_mutare(artes, artes_tabella_arbor(t),
+                t->nodus);
             t->recusat  = t->exitus == ARTES_PAUPER
                 || t->exitus == ARTES_CLAUSA;
             redde !t->recusat;
         casus ARTES_ACTIO_ALTERA:
-            artes_reddere_omnes(artes, t->lusor);
+            artes_reddere_omnes(artes, artes_tabella_arbor(t));
             redde VERUM;
         ordinarius:
             redde FALSUM;
     }
+}
+
+interior b32
+_plena (
+    constans ArtesServata* s)
+{
+    redde s->nodi || s->arci;
 }
 
 interior b32
@@ -214,14 +312,14 @@ _in_servatis (
             t->sedes = (t->sedes + I) % ARTES_SERVATAE;
             redde FALSUM;
         casus ARTES_ACTIO_SINISTRORSUM:
-            si (artes->servatae[t->sedes].nodi)
+            si (_plena(&artes->servatae[t->sedes]))
             {
                 artes_titulum_mutare(artes, t->sedes, I, ZEPHYRUM);
                 redde VERUM;
             }
             redde FALSUM;
         casus ARTES_ACTIO_DEXTRORSUM:
-            si (artes->servatae[t->sedes].nodi)
+            si (_plena(&artes->servatae[t->sedes]))
             {
                 artes_titulum_mutare(artes, t->sedes, ZEPHYRUM, I);
                 redde VERUM;
@@ -246,6 +344,10 @@ artes_tabella_agere (
 {
     t->recusat   = FALSUM;
     t->servavit  = FALSUM;
+    si (actio >= ARTES_ACTIO_PAGINA)
+    {
+        t->reddenda = ZEPHYRUM;     /* arboris alterius est */
+    }
     si (actio == ARTES_ACTIO_PAGINA)
     {
         t->pagina = (ArtesPagina)(((i32)t->pagina + I) % ARTES_PAGINAE);
@@ -263,7 +365,8 @@ artes_tabella_agere (
             - (i32)ARTES_ACTIO_PAGINA_I) % ARTES_PAGINAE);
         redde FALSUM;
     }
-    si (t->pagina == ARTES_PAGINA_ARBOR)
+    si (   t->pagina == ARTES_PAGINA_ARBOR
+        || t->pagina == ARTES_PAGINA_ARCUS)
     {
         redde _in_arbore(t, artes, actio);
     }
@@ -343,16 +446,19 @@ _nodi_locus (
 interior vacuum
 _iconem (
     Penicillus* p,
+           b32  arcus,
            i32  nodus,
            i32  x,
            i32  y,
            b32  obscura)
 {
+    constans character* ico = arcus && ICONES_ARCUS[nodus]
+        ? ICONES_ARCUS[nodus] : ICONES[nodus];
     i32 k;
 
     per (k = ZEPHYRUM; k < ICO * ICO; k++)
     {
-        i32 color = _color(ICONES[nodus][k]);
+        i32 color = _color(ico[k]);
 
         si (color)
         {
@@ -374,7 +480,7 @@ _ramos (
 
     per (nodus = ZEPHYRUM; nodus < ARTES_NODI; nodus++)
     {
-        b32 habet = artes_habet(artes, t->lusor, nodus);
+        b32 habet = artes_habet(artes, artes_tabella_arbor(t), nodus);
         i32 color = habet ? VIRIDIS : LIGNUM;
         i32 x;
         i32 y;
@@ -400,7 +506,8 @@ _capsam (
            constans Artes* artes,
                       i32  nodus)
 {
-    ArtesExitus quid    = artes_iudicare(artes, t->lusor, nodus);
+    ArtesExitus quid    = artes_iudicare(artes,
+        artes_tabella_arbor(t), nodus);
             i32 semi    = CAPSA / II;
             b32 electa  = nodus == t->nodus;
             i32 margo = quid == ARTES_ABLATA ? VIRIDIS : quid
@@ -419,7 +526,8 @@ _capsam (
     _campum(p, x - semi + I, y - semi + I, CAPSA - II, CAPSA - II,
         quid == ARTES_ABLATA ? CAPSA_EMPTA : quid == ARTES_CLAUSA
         ? CAPSA_CLAUSA : CAPSA_NUDA);
-    _iconem(p, nodus, x - ICO / II, y - ICO / II - I,
+    _iconem(p, t->pagina == ARTES_PAGINA_ARCUS, nodus, x - ICO / II, y
+        - ICO / II - I,
         quid == ARTES_CLAUSA);
     /* pretium: puncta sub icone */
     per (k = ZEPHYRUM; k < artes_pretium(nodus); k++)
@@ -448,11 +556,12 @@ _arborem (
         _capsam(p, t, artes, k);
     }
     sprintf(textus, "%d of %d points left", artes_residua(artes,
-        t->lusor), artes_puncta(artes));
+        artes_tabella_arbor(t)), artes_puncta(artes));
     _medium(p, LATITUDO / II, XLIX - XXXVI + VI, AURUM, textus);
     /* "Split: three acorns at once": titulus et quid faciat */
-    sprintf(descriptio, "%.90s", iactus_modi_descriptio(
-        (IactusModus)t->nodus));
+    sprintf(descriptio, "%.90s", telum_modi_descriptio(
+        t->pagina == ARTES_PAGINA_ARCUS ? TELUM_ARCUS : TELUM_GLANS,
+        t->nodus));
     finis = strchr(descriptio, ':');
     si (finis)
     {
@@ -461,7 +570,7 @@ _arborem (
         _medium(p, LATITUDO / II, GLANS_Y + XIII, CLARUS, finis + II);
     }
     quid = "Jump: take it";
-    commutatio (artes_iudicare(artes, t->lusor, t->nodus))
+    commutatio (artes_iudicare(artes, artes_tabella_arbor(t), t->nodus))
     {
         casus ARTES_ABLATA:
             quid = "Jump: give it back";
@@ -477,6 +586,18 @@ _arborem (
     }
     _medium(p, LATITUDO / II, GLANS_Y + XXIII, t->recusat ? RUBER
         : PALLIDUS, quid);
+    si (artes->nodi[artes_tabella_arbor(t)] == ZEPHYRUM)
+    {
+        redde;
+    }
+    si (t->reddenda)
+    {
+        _campum(p, LX, GLANS_Y + XXXII, CC, X, CAPSA_NUDA);
+        _campum(p, LX, GLANS_Y + XXXII, CC * t->reddenda
+            / (ARTES_REDDENDI_MORA + I), X, LIGNUM);
+    }
+    _medium(p, LATITUDO / II, GLANS_Y + XXXIII, t->reddenda ? ALBUS
+        : PALLIDUS, "Hold F or Y: give them all back");
 }
 
 interior vacuum
@@ -489,11 +610,14 @@ _servatas (
 
     per (k = ZEPHYRUM; k < ARTES_SERVATAE; k++)
     {
-          character titulus[ARTES_TITULUS_MAXIMUS];
-                i32 y     = XXIV + k * LINEA_SERVATAE;
-                i32 nodi  = artes->servatae[k].nodi;
-                i32 x     = CXXX;
-                i32 j;
+                 character  titulus[ARTES_TITULUS_MAXIMUS];
+     constans ArtesServata* s      = &artes->servatae[k];
+                       b32  plena  = _plena(s);
+                       i32  y      = XXIV + k * LINEA_SERVATAE;
+                       i32  x      = ICONES_X;
+                       i32  quot   = ZEPHYRUM;
+                       i32  spatium;
+                       i32  j;
 
         si (k == t->sedes)
         {
@@ -503,21 +627,35 @@ _servatas (
                 - II, CAPSA_NUDA);
         }
         artes_titulus(artes, k, titulus);
-        _textum(p, XIV, y + I, nodi == ZEPHYRUM ? PALLIDUS
-            : nodi == artes->nodi[t->lusor] ? VIRIDIS : ALBUS, nodi
-            ? titulus : "(empty)");
-        per (j = ZEPHYRUM; j < ARTES_NODI; j++)
+        _textum(p, XIV, y + I, !plena ? PALLIDUS
+            : s->nodi == artes->nodi[t->lusor]
+            && s->arci == artes->nodi[ARTES_ARCUS(t->lusor)] ? VIRIDIS
+            : ALBUS, plena ? titulus : "(empty)");
+        /* glandis, deinde arcus; multae densius stant */
+        per (j = ZEPHYRUM; j < II * ARTES_NODI; j++)
         {
-            si (nodi & IACTUS_VEXILLUM(j))
+            quot += (j < ARTES_NODI ? s->nodi : s->arci)
+                & IACTUS_VEXILLUM(j % ARTES_NODI) ? I : ZEPHYRUM;
+        }
+        spatium = quot * (ICO + II) > LATITUDO - XXIV - ICONES_X
+            ? (LATITUDO - XXIV - ICONES_X) / quot : ICO + II;
+        per (j = ZEPHYRUM; j < II * ARTES_NODI; j++)
+        {
+            x += j == ARTES_NODI && s->nodi ? VIII : ZEPHYRUM;
+            si ((j < ARTES_NODI ? s->nodi : s->arci)
+                & IACTUS_VEXILLUM(j % ARTES_NODI))
             {
-                _iconem(p, j, x, y - I, FALSUM);
-                x += ICO + IV;
+                _iconem(p, j >= ARTES_NODI, j % ARTES_NODI, x, y - I,
+                    FALSUM);
+                x += spatium;
             }
         }
     }
     _medium(p, LATITUDO / II, CXLVIII, t->servavit ? AURUM : CLARUS,
         t->servavit ? "Saved!"
         : artes_sumptus(artes->servatae[t->sedes].nodi)
+            > artes_puncta(artes)
+        || artes_sumptus(artes->servatae[t->sedes].arci)
             > artes_puncta(artes)
         ? "Jump: take what your points allow   F, Y: save here"
         : "Jump: use this build   F or Y: save yours here");
@@ -564,16 +702,16 @@ artes_tabella_pingere (
                   Piscina* piscina)
 {
     hic_manens constans character* constans TITULI[ARTES_PAGINAE] = {
-        "Skills", "Builds", "Notebook"
+        "Acorn", "Bow", "Builds", "Notebook"
     };
     Penicillus p;
      character textus[XVI];
-           i32 x = LXXXII;
+           i32 x = LII;
            i32 k;
 
     p.tabula   = tabula;
     p.piscina  = piscina;
-    sprintf(textus, "Player %u", t->lusor + I);
+    sprintf(textus, "P%u", t->lusor + I);
     _textum(&p, X, VI, CLARUS, textus);
     _textum(&p, x - III * LITTERA, VI, PALLIDUS, "LB");
     per (k = ZEPHYRUM; k < ARTES_PAGINAE; k++)
@@ -588,6 +726,7 @@ artes_tabella_pingere (
     commutatio (t->pagina)
     {
         casus ARTES_PAGINA_ARBOR:
+        casus ARTES_PAGINA_ARCUS:
             _arborem(&p, t, artes);
             frange;
         casus ARTES_PAGINA_SERVATAE:

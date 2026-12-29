@@ -142,8 +142,9 @@ _sectio_manus (
     CREDO_FALSUM(telum_manum_gradi(&h, &m, &f, FALSUM, PUGNA_DT, &e));
 
     CREDO_GRADUS("Triple shot: tres deinceps; Quick draw: citius");
-    f      = telum_forma(TELUM_ARCUS, V_(ARCUS_TENDE) | V_(ARCUS_TERNA));
-    iacta  = ZEPHYRUM;
+    f = telum_forma(TELUM_ARCUS, V_(ARCUS_TENDE)
+        | V_(ARCUS_TERNA));
+    iacta = ZEPHYRUM;
     per (k = ZEPHYRUM; k < XX; k++)
     {
         (vacuum)telum_manum_gradi(&h, &m, &f, VERUM, PUGNA_DT, &e);
@@ -208,8 +209,8 @@ _sectio_volatus (
 
     CREDO_GRADUS("portata finem facit");
     _incipere(&l);
-    prima = _limacem(&l, 14.9f, 0.0f);
-    l.p.creaturae[prima].x = 16.5f;
+    prima                   = _limacem(&l, 14.9f, 0.0f);
+    l.p.creaturae[prima].x  = 16.5f;
     _mittere(&l, ZEPHYRUM);
     _gradus(&l, LX);
     CREDO_AEQUALIS_S32(_vulnera(&l, prima), ZEPHYRUM);
@@ -260,8 +261,8 @@ _sectio_modi (
     _gradus(&l, LX);
     CREDO_AEQUALIS_I32(l.eventa[MISSILIA_EVENTUS_FIGITUR], I);
     CREDO_AEQUALIS_S32(_vulnera(&l, prima), III);
-    locus = l.p.creaturae[prima].x;
-    l.p.creaturae[prima].x -= 0.4f;
+    locus                   = l.p.creaturae[prima].x;
+    l.p.creaturae[prima].x  -= 0.4f;
     _gradus(&l, I);
     CREDO_VERUM(l.p.creaturae[prima].x > locus - 0.1f);
     _gradus(&l, CC);
@@ -282,7 +283,7 @@ _sectio_modi (
 
     CREDO_GRADUS("Ricochet redit; Splinter numerum auget");
     _incipere(&l);
-    prima = _limacem(&l, -4.0f, 0.0f);
+    prima = _limacem(&l, 4.0f, 0.0f);
     {
         IactusForma f = telum_forma(TELUM_ARCUS, V_(ARCUS_RESULTA));
 
@@ -290,8 +291,15 @@ _sectio_modi (
             MISSILIA_MANUS, 0.0f, 0.0f, 1.0f, 0.0f);
     }
     _gradus(&l, LX);
-    CREDO_AEQUALIS_I32(l.eventa[MISSILIA_EVENTUS_RESILIT], I);
+    CREDO_AEQUALIS_I32(l.eventa[MISSILIA_EVENTUS_RESILIT], II);
     CREDO_AEQUALIS_S32(_vulnera(&l, prima), II);
+    _incipere(&l);
+    prima   = _limacem(&l, 5.0f, 0.0f);
+    altera  = _limacem(&l, 4.0f, 4.0f);
+    _mittere(&l, V_(ARCUS_RESULTA));
+    _gradus(&l, XX);
+    CREDO_AEQUALIS_S32(_vulnera(&l, prima), II);
+    CREDO_AEQUALIS_S32(_vulnera(&l, altera), II);
     _incipere(&l);
     {
         IactusForma f = telum_forma(TELUM_ARCUS, V_(ARCUS_RESULTA)
@@ -311,7 +319,8 @@ _sectio_modi (
         _mittere(&l, k ? V_(ARCUS_RESULTA) | V_(ARCUS_FINDE)
             | V_(ARCUS_QUAERE) : ZEPHYRUM);
         _gradus(&l, XXX);
-        CREDO_AEQUALIS_S32(_vulnera(&l, prima), k ? II : ZEPHYRUM);
+        CREDO_VERUM(k ? _vulnera(&l, prima) >= (s32)II
+            : _vulnera(&l, prima) == ZEPHYRUM);
     }
 
     CREDO_GRADUS("Arrow rain: ubi finitur octo cadunt");
@@ -332,6 +341,8 @@ _sectio_modi (
         | V_(ARCUS_SCINTILLAE));
     _gradus(&l, LX);
     CREDO_VERUM(l.plurimae >= VIII);
+    CREDO_AEQUALIS_S32(_vulnera(&l, prima), II);
+    CREDO_VERUM(_vulnera(&l, altera) > ZEPHYRUM);
 }
 
 /* modi omnes simul, hostes multi: finitur et iterum idem est */

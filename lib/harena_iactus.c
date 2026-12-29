@@ -230,7 +230,7 @@ _arcum_gradi (
                PugnaAthleta* a      = &p->athletae[index];
                         b32  petit  = v->x * v->x + v->z * v->z
                                  > PETITUM * PETITUM;
-                IactusForma  emissa;
+                IactusForma emissa;
 
     si (petit || v->iacit || l->manus.tendit || l->manus.series)
     {
@@ -381,8 +381,8 @@ harena_iactus_gradi (
 {
     b32 licet  = h->transitus == ZEPHYRUM
         && pugna->exitus == PUGNA_PUGNATUR;
-    i32 modi   = ZEPHYRUM;
-    i32 arci   = ZEPHYRUM;
+    i32 modi = ZEPHYRUM;
+    i32 arci = ZEPHYRUM;
     i32 k;
 
     per (k = ZEPHYRUM; k < IACTUS_MODI; k++)
