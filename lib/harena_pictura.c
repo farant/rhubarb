@@ -1,6 +1,7 @@
 /* harena_pictura.c - vide harena_pictura.h */
 
 #include "harena_pictura.h"
+#include "fauces_pictura.h"
 #include "harena_conclave.h"
 #include "particulae.h"
 #include "plastica_motus.h"
@@ -126,7 +127,7 @@ structura HarenaPictura {
                 Forma  conclave;
                 Forma  arcus[III][ARCUS_GRADUS];
                 Forma  frusta[FRUSTA];
-              Persona  personae[HARENAE_PERSONAE];
+              Persona  personae[PERSONAE_LUDI];
              Positura  athletae[PUGNA_ATHLETAE];
              Positura  creaturae[PUGNA_CREATURAE];
                Bestia  bestiae[PUGNA_GENERA];
@@ -147,6 +148,8 @@ structura HarenaPictura {
                vacuum* locatoris_datum;
                   b32  a_latere;
 HarenaOculusLateralis  oculus_lateralis;
+                  b32  athletae_celantur;
+                  f32  fauces[III];          /* x, z, radius */
 };
 
 
@@ -826,7 +829,7 @@ harena_pictura_creare (
             }
         }
     }
-    per (k = ZEPHYRUM; k < HARENAE_PERSONAE; k++)
+    per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
     {
         si (!_personam_parare(p, &personae[k], &p->personae[k]))
         {
@@ -899,6 +902,26 @@ harena_picturam_a_latere (
     {
         p->oculus_lateralis = *oculus;
     }
+}
+
+vacuum
+harena_picturam_athletas_celare (
+    HarenaPictura* p,
+              b32  celantur)
+{
+    p->athletae_celantur = celantur;
+}
+
+vacuum
+harena_picturam_fauces_ponere (
+    HarenaPictura* p,
+              f32  x,
+              f32  z,
+              f32  radius)
+{
+    p->fauces[ZEPHYRUM]  = x;
+    p->fauces[I]         = z;
+    p->fauces[II]        = radius;
 }
 
 vacuum
@@ -1548,7 +1571,7 @@ _athletas_locare (
         constans PugnaAthleta* a = &pugna->athletae[k];
         constans PugnaAthleta* b = &prior->athletae[k];
              constans Persona* persona = &p->personae[personae_index[k]
-                 % HARENAE_PERSONAE];
+                 % PERSONAE_LUDI];
                           f32 x = _inter(b->x, a->x, pars);
                           f32 y = _inter(b->y, a->y, pars);
                           f32 z = _inter(b->z, a->z, pars);
@@ -1935,7 +1958,7 @@ _lux (vacuum)
     redde lux;
 }
 
-/* oculus ante planum z = 0, paulo desuper; medium picturae @l est */
+/* oculus ante planum z, paulo desuper; medium picturae @l est */
 interior vacuum
 _oculum_lateralem (
     constans HarenaOculusLateralis* l,
@@ -1945,7 +1968,8 @@ _oculum_lateralem (
                   StatuaPictrixLux* lux)
 {
     oculus->locus = _v(l->x + qx, l->y + qy + l->distantia
-        * (f32)tan((f64)(l->inclinatio * PI / 180.0f)), l->distantia);
+        * (f32)tan((f64)(l->inclinatio * PI / 180.0f)),
+        l->z + l->distantia);
     oculus->gyrus       = 0.0f;
     oculus->inclinatio  = l->inclinatio;
     oculus->campus      = l->campus;
@@ -2040,8 +2064,11 @@ harena_pictura_pingere (
         _locare(index, p->conclave.statua, p->conclave.matrices,
             stereometria_identitas());
     }
-    _athletas_locare(p, index, pugna, prior, pugnae, mores,
-        personae_index, pars, mundi);
+    si (!p->athletae_celantur)
+    {
+        _athletas_locare(p, index, pugna, prior, pugnae, mores,
+            personae_index, pars, mundi);
+    }
     _creaturas_locare(p, index, pugna, prior, pugnae, mores, pars,
         mundi);
     _pileos_locare(p, index, mores, mundi);
@@ -2070,6 +2097,8 @@ harena_pictura_pingere (
     {
         _oculum_lateralem(&p->oculus_lateralis, qx, qy, &oculus, &lux);
     }
+    fauces_lucem_ponere(&lux, p->fauces[ZEPHYRUM], p->fauces[I],
+        p->fauces[II]);
     redde statua_locatae_parare(index, sp) == ZEPHYRUM
         && statua_locatae_scaenam_pingere(index, sp, &oculus, ZEPHYRUM,
             ZEPHYRUM, latitudo, altitudo, &lux, NIHIL);

@@ -6,16 +6,26 @@
 #include <math.h>
 #include <string.h>
 
-/* motus: saltus plenus 2.7 altus et 0.85 secundas longus, brevissimus
- * circa 1.5 et 0.5 */
+/* motus: saltus brevissimus circa 1.5 altus et 0.5 secundas longus; post
+ * 20 gradus 2.7 et 0.85; bulla usque ad finem tenta 4.4 et 1.2.
+ * Vis celeriter ad TRACTUM_VIS minuitur, inde bulla carrum fere aequaliter
+ * tollit: altitudo tempori respondet */
 #define SALTUS_VIS       11.0f
+#define TRACTUM_VIS      5.0f
 #define GRAVITAS_LEVIS   22.0f
+#define GRAVITAS_TRACTUS 3.0f
 #define GRAVITAS         44.0f
-#define CASUS_MAXIMUS    20.0f
+#define CASUS_MAXIMUS    30.0f
 #define PETITIO          VII            /* gradus */
 #define MORA             V
 #define FERRI_TACTUS     0.6f
 #define PROFUNDUM        8.0f           /* infra ferrum: cecidit */
+#define SURSUM_TARDAT    0.28f          /* pars celeritatis per clivum */
+#define DEORSUM_CITAT    0.32f
+#define CELERITAS_MINIMA 0.72f
+#define CELERITAS_SUMMA  1.35f
+#define ACCELERATIO      14.0f          /* per secundam, deorsum */
+#define TARDATIO         6.0f           /* post clivum aut descensum */
 
 /* corpus cum lusore */
 #define CORPORIS_DIMIDIUM 0.7f
@@ -28,13 +38,18 @@
 
 #define SERIES_VIAE      0x43415252
 #define DIFFICULTAS_SUMMA XII
-#define OPTIONES         V
-#define VOLATUS_MAXIMUS  CXX            /* gradus */
+#define OPTIONES         VII
+#define VOLATUS_MAXIMUS  180u           /* gradus */
+#define CURSUS_MAXIMUS   150u           /* donec impetus evanescat */
+#define VELOCITAS_EADEM  0.15f
 #define NULLUM           0xFFFFFFFFu
 #define SALTUS_GLANDIUM  VIII           /* tot saltus glandes habent */
 #define GLANDES_PER      III
+#define COLLIS_PARTES    VIII
+#define MONTES_PER       III            /* sectio secunda, quinta ... */
 
-hic_manens constans i32 TENENDI[OPTIONES] = { III, VII, XII, XX, XXXI };
+hic_manens constans i32 TENENDI[OPTIONES] = { III, VII, XII, XX, XXVIII,
+    XXXVI, HARENA_CARRUS_TENENDI_SUMMUM };
 
 
 /* ==================================================
@@ -66,6 +81,34 @@ harena_carrus_libra (
     redde VERUM;
 }
 
+interior f32
+_clivus_tractus (
+    constans HarenaCarrusTractus* t)
+{
+    redde (t->y_finis - t->y_initii) / (t->x_finis - t->x_initii);
+}
+
+f32
+harena_carrus_velocitas (
+    constans HarenaCarrusCampus* c,
+                            f32  x,
+                            i32* tractus)
+{
+    f32 clivus;
+    f32 pars;
+
+    dum (*tractus + I < c->tractuum && c->tractus[*tractus].x_finis < x)
+    {
+        (*tractus)++;
+    }
+    clivus  = _clivus_tractus(&c->tractus[*tractus]);
+    pars    = 1.0f - clivus * (clivus > 0.0f ? SURSUM_TARDAT
+        : DEORSUM_CITAT);
+    pars    = pars < CELERITAS_MINIMA ? CELERITAS_MINIMA : pars;
+    pars    = pars > CELERITAS_SUMMA ? CELERITAS_SUMMA : pars;
+    redde c->celeritas * pars;
+}
+
 b32
 harena_carrus_corpus_ponere (
     constans HarenaCarrusCampus* c,
@@ -77,6 +120,9 @@ harena_carrus_corpus_ponere (
     corpus->in_ferro  = harena_carrus_libra(c, x, 0.0f,
         &corpus->tractus, &corpus->y);
     corpus->libra     = corpus->y;
+    corpus->velocitas = harena_carrus_velocitas(c, x, &corpus->tractus);
+    corpus->clivi_vy  = corpus->velocitas
+        * _clivus_tractus(&c->tractus[corpus->tractus]);
     redde corpus->in_ferro;
 }
 
@@ -121,6 +167,73 @@ _obicem_tangere (
     redde NULLUM;
 }
 
+/* in ferro: paulatim ad celeritatem loci */
+interior f32
+_velocitas_proxima (
+    constans HarenaCarrusCampus* c,
+                            f32  x,
+                            f32  velocitas,
+                            i32* tractus)
+{
+    f32 petita = harena_carrus_velocitas(c, x, tractus);
+
+    si (velocitas < petita)
+    {
+        velocitas += ACCELERATIO * PUGNA_DT;
+        redde velocitas > petita ? petita : velocitas;
+    }
+    velocitas -= TARDATIO * PUGNA_DT;
+    redde velocitas < petita ? petita : velocitas;
+}
+
+/* volatus per gradum unum; @velocitas: progressus ad hunc locum */
+interior vacuum
+_volatum_gradi (
+    constans HarenaCarrusCampus* c,
+             HarenaCarrusCorpus* k,
+                            b32  saltus,
+                            f32  margo,
+                            f32  velocitas,
+                            i32* vexilla)
+{
+    constans HarenaCarrusTractus* t;
+                            f32  relativa = k->vy - k->clivi_vy;
+                            f32  casus_vy = (k->clivi_vy < 0.0f
+                                ? k->clivi_vy : 0.0f) - CASUS_MAXIMUS;
+                            f32  imum;
+                            f32  y;
+                            b32  ferrum;
+
+    k->levat = k->levat && saltus && relativa > 0.0f
+        && k->tenti < HARENA_CARRUS_TENENDI_SUMMUM;
+    k->vy  -= (k->levat ? (relativa > TRACTUM_VIS ? GRAVITAS_LEVIS
+        : GRAVITAS_TRACTUS) : GRAVITAS) * PUGNA_DT;
+    k->vy  = k->vy < casus_vy ? casus_vy : k->vy;
+    k->y   += k->vy * PUGNA_DT;
+    ferrum = harena_carrus_libra(c, k->x, margo, &k->tractus, &y);
+    t      = &c->tractus[k->tractus];
+    /* descendit qui ad ferrum ipsum appropinquat, quod et ipsum clivo
+     * suo surgit aut cadit */
+    si (   ferrum && k->vy <= velocitas * _clivus_tractus(t)
+        && k->y <= y && k->y > y - FERRI_TACTUS)
+    {
+        k->y         = y;
+        k->libra     = y;
+        k->clivi_vy  = velocitas * _clivus_tractus(t);
+        k->vy        = 0.0f;
+        k->in_ferro  = VERUM;
+        *vexilla     |= HARENA_CARRUS_DESCENDIT;
+        redde;
+    }
+    /* imum: ferrum relictum aut quod sub carro (aut ante eum) est */
+    imum = ferrum ? y : t->y_initii;
+    imum = imum < k->libra ? imum : k->libra;
+    si (k->y < imum - PROFUNDUM)
+    {
+        *vexilla |= HARENA_CARRUS_CECIDIT;
+    }
+}
+
 i32
 harena_carrus_corpus_gradi (
     constans HarenaCarrusCampus* c,
@@ -131,9 +244,16 @@ harena_carrus_corpus_gradi (
 {
     f32 margo   = severum ? MARGO : 0.0f;
     i32 vexilla = ZEPHYRUM;
+    f32 velocitas;
     f32 y;
 
-    k->x += c->celeritas * PUGNA_DT * impetus;
+    si (k->in_ferro)
+    {
+        k->velocitas = _velocitas_proxima(c, k->x, k->velocitas,
+            &k->tractus);
+    }
+    velocitas  = k->velocitas * impetus;
+    k->x       += velocitas * PUGNA_DT;
     si (saltus && !k->saltus_prior)
     {
         k->petitio = PETITIO;
@@ -157,7 +277,11 @@ harena_carrus_corpus_gradi (
         k->petitio   = ZEPHYRUM;
         k->mora      = ZEPHYRUM;
         k->tenti     = ZEPHYRUM;
-        k->vy        = SALTUS_VIS;
+        /* deorsum: motus clivi saltum non minuit, altitudo super locum
+         * saltus ubique plena est. Sursum: manet, aliter ferrum surgens
+         * carrum statim caperet */
+        k->clivi_vy  = k->clivi_vy < 0.0f ? 0.0f : k->clivi_vy;
+        k->vy        = SALTUS_VIS + k->clivi_vy;
         k->in_ferro  = FALSUM;
         k->levat     = VERUM;
         vexilla      |= HARENA_CARRUS_SALUIT;
@@ -167,41 +291,26 @@ harena_carrus_corpus_gradi (
         si (   harena_carrus_libra(c, k->x, margo, &k->tractus, &y)
             && y - k->y < FERRI_TACTUS && k->y - y < FERRI_TACTUS)
         {
-            k->y      = y;
-            k->libra  = y;
+            k->y         = y;
+            k->libra     = y;
+            k->clivi_vy  = velocitas
+                * _clivus_tractus(&c->tractus[k->tractus]);
         }
         alioquin
         {
             k->in_ferro  = FALSUM;
             k->levat     = FALSUM;
-            k->vy        = 0.0f;
+            k->vy        = k->clivi_vy;
         }
     }
     si (!k->in_ferro)
     {
-        k->levat  = k->levat && saltus && k->vy > 0.0f;
-        k->vy     -= (k->levat ? GRAVITAS_LEVIS : GRAVITAS) * PUGNA_DT;
-        k->vy     = k->vy < -CASUS_MAXIMUS ? -CASUS_MAXIMUS : k->vy;
-        k->y      += k->vy * PUGNA_DT;
-        si (   k->vy <= 0.0f
-            && harena_carrus_libra(c, k->x, margo, &k->tractus, &y)
-            && k->y <= y && k->y > y - FERRI_TACTUS)
-        {
-            k->y         = y;
-            k->libra     = y;
-            k->vy        = 0.0f;
-            k->in_ferro  = VERUM;
-            vexilla      |= HARENA_CARRUS_DESCENDIT;
-        }
+        _volatum_gradi(c, k, saltus, margo, velocitas, &vexilla);
     }
     k->obex = _obicem_tangere(c, k, severum);
     si (k->obex != NULLUM)
     {
         vexilla |= HARENA_CARRUS_OFFENDIT;
-    }
-    si (k->y < k->libra - PROFUNDUM)
-    {
-        vexilla |= HARENA_CARRUS_CECIDIT;
     }
     redde vexilla;
 }
@@ -211,7 +320,7 @@ harena_carrus_corporis_automaton (
     constans HarenaCarrusCampus* c,
     constans HarenaCarrusCorpus* corpus)
 {
-    f32 passus = c->celeritas * PUGNA_DT;
+    f32 passus = corpus->velocitas * PUGNA_DT;
     i32 k;
 
     si (!corpus->in_ferro && !corpus->levat)
@@ -264,8 +373,19 @@ nomen enumeratio {
     PARS_CLIVUS,
     PARS_INSULAE,
     PARS_SPECUS,              /* saxum sub stalactite */
+    PARS_GRADUS_ALTUS,        /* bulla diu tenenda: alte ... */
+    PARS_LACUNA_LONGA,        /* ... aut longe */
     PARTES_VIAE
 } ParsViae;
+
+/* partes sectionis montanae */
+nomen enumeratio {
+    MONS_SOLUS = ZEPHYRUM,    /* ascensus, vertex, lapsus */
+    MONS_FRACTUS,             /* e vertice in viam inferiorem volat */
+    MONS_VALLIS,              /* lapsus in saxum, ascensus */
+    MONS_LAPSUS_LACUNA,       /* lapsus, tum lacuna lata */
+    MONTIUM_GENERA
+} MonsGenus;
 
 /* ad quartas unitatis: numeri in omni machina iidem */
 interior f32
@@ -358,6 +478,28 @@ _obex (
     o->altitudo  = altitudo;
 }
 
+/* clivus lenis in initio et in fine, in medio @ascensus * 1.5 /
+ * @longitudo */
+interior vacuum
+_collis (
+    Structor* s,
+         f32  longitudo,
+         f32  ascensus)
+{
+    f32 prior = 0.0f;
+    i32 k;
+
+    per (k = I; k <= COLLIS_PARTES; k++)
+    {
+        f32 t = (f32)k / (f32)COLLIS_PARTES;
+        f32 y = _quartae(ascensus * t * t * (3.0f - 2.0f * t) * 4.0f)
+            * 0.25f;
+
+        _ferrum(s, longitudo / (f32)COLLIS_PARTES, y - prior);
+        prior = y;
+    }
+}
+
 /* spatium in quo lusor proximum videt et parat */
 interior vacuum
 _quies (
@@ -416,6 +558,16 @@ _partem_struere (
             }
             _lacuna(s, _via_temporis(s, 0.35f), 0.0f);
             frange;
+        casus PARS_GRADUS_ALTUS:
+            _lacuna(s, _via_temporis(s, 0.45f), 2.75f
+                + (f32)sors_intra(&s->sors, III) * 0.25f);
+            _ferrum(s, _via_temporis(s, 0.5f), 0.0f);
+            frange;
+        casus PARS_LACUNA_LONGA:
+            _lacuna(s, _via_temporis(s, _gradatim(s, 0.66f, 0.8f)),
+                0.0f);
+            _ferrum(s, _via_temporis(s, 0.3f), 0.0f);
+            frange;
         casus PARS_LACUNA:
         casus PARTES_VIAE:
         ordinarius:
@@ -437,9 +589,77 @@ _partem_eligere (
         pars = (ParsViae)sors_intra(&s->sors, PARTES_VIAE);
     } dum (pars == prior
         || (pars == PARS_LACUNA_SURSUM && s->y > 5.0f)
+        || (pars == PARS_GRADUS_ALTUS && s->y > 4.0f)
         || (pars == PARS_LACUNA_DEORSUM && s->y < -5.0f)
         || (pars == PARS_SPECUS && s->difficultas < III));
     redde pars;
+}
+
+/* longitudo collis: summus clivus circa @clivus */
+interior f32
+_longitudo_collis (
+    f32 altitudo,
+    f32 clivus)
+{
+    redde _quartae(altitudo * 1.5f / clivus);
+}
+
+/* montes duo aut tres, in fine ad libram initii */
+interior vacuum
+_montes_struere (
+    Structor* s)
+{
+          f32 libra  = s->y;
+    MonsGenus prior  = MONTIUM_GENERA;
+          i32 numerus = II + sors_intra(&s->sors, II);
+          i32 k;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        MonsGenus genus;
+              f32 altum = _gradatim(s, 7.0f, 11.0f)
+                  + (f32)sors_intra(&s->sors, V) * 0.5f;
+              f32 imum  = altum + (f32)sors_intra(&s->sors, V) * 0.5f;
+
+        fac
+        {
+            genus = (MonsGenus)sors_intra(&s->sors, MONTIUM_GENERA);
+        } dum (genus == prior || (k == ZEPHYRUM && genus
+            == MONS_VALLIS));
+        prior = genus;
+        si (genus == MONS_VALLIS)
+        {
+            _collis(s, _longitudo_collis(altum, 1.1f), -altum);
+            _ferrum(s, _via_temporis(s, 0.55f), 0.0f);
+            _obex(s, HARENA_OBEX_SAXUM, s->x, s->y, 0.75f, 0.75f);
+            _ferrum(s, _via_temporis(s, 0.6f), 0.0f);
+            _collis(s, _longitudo_collis(altum, 0.85f), altum);
+            _quies(s);
+            perge;
+        }
+        _collis(s, _longitudo_collis(altum, 0.85f), altum);
+        _ferrum(s, _via_temporis(s, 0.6f), 0.0f);
+        si (genus == MONS_FRACTUS)
+        {
+            _lacuna(s, _via_temporis(s, _gradatim(s, 0.6f, 0.85f)),
+                -3.0f);
+            _ferrum(s, _via_temporis(s, 0.8f), 0.0f);
+            imum -= 3.0f;
+        }
+        _collis(s, _longitudo_collis(imum, 1.2f), -imum);
+        _quies(s);
+        si (genus == MONS_LAPSUS_LACUNA)
+        {
+            _lacuna(s, _via_temporis(s, _gradatim(s, 0.45f, 0.65f)),
+                0.0f);
+            _quies(s);
+        }
+    }
+    si (s->y < libra - 3.0f)
+    {
+        _collis(s, _longitudo_collis(libra - s->y, 0.7f), libra - s->y);
+        _quies(s);
+    }
 }
 
 vacuum
@@ -476,6 +696,11 @@ harena_carrus_campum_generare (
         c->stationum++;
         _ferrum(&s, 6.0f, 0.0f);
         _quies(&s);
+        si (j % MONTES_PER == I)
+        {
+            _montes_struere(&s);
+            perge;
+        }
         per (k = ZEPHYRUM; k < partes; k++)
         {
             /* primae duae docent: lacuna, tum saxum */
@@ -493,21 +718,70 @@ harena_carrus_campum_generare (
 /* ==================================================
  * Probatio
  *
- * Celeritas una est: gradus n locum x dat, et in ferro status alius non
- * est. Ergo satis est a fine retro notare unde perveniatur.
+ * CURSUS COMMUNIS: carrus qui numquam salit; gradus n locum et
+ * celeritatem dat (nodus). Qui salit alia celeritate descendit: tum
+ * volvitur donec celeritas eadem fiat ac in cursu communi, et ibi in
+ * nodum proximum redit. Periculum interim attactum reicit saltum (severe:
+ * interim salire liceret). Ergo satis est a fine retro notare unde
+ * perveniatur; ludus ipse postea viam scriptam agit (_viam_agere).
  * ================================================== */
 
 nomen structura {
     f32 x;
+    f32 velocitas;
     b32 in_ferro;             /* et sine obice */
     b32 bonus;                /* hinc finis attingitur */
-    i32 exitus[OPTIONES];     /* gradus descensus boni aut NULLUM */
+    i32 exitus[OPTIONES];     /* nodus ubi cursus communis repetitur
+                               * aut NULLUM */
 } Nodus;
 
+/* a descensu volvitur; redde nodum in quo cursus communis repetitur */
+interior i32
+_cursum_repetere (
+    constans HarenaCarrusCampus* c,
+             HarenaCarrusCorpus* k,
+                 constans Nodus* nodi,
+                            i32  numerus,
+                            i32  m)
+{
+    i32 n;
+
+    per (n = ZEPHYRUM; n < CURSUS_MAXIMUS; n++)
+    {
+        f32 differentia;
+        i32 vexilla;
+
+        dum (m + I < numerus && nodi[m + I].x <= k->x)
+        {
+            m++;
+        }
+        si (m + I >= numerus)
+        {
+            redde NULLUM;
+        }
+        differentia = k->velocitas - nodi[m].velocitas;
+        si (differentia < VELOCITAS_EADEM
+            && differentia > -VELOCITAS_EADEM)
+        {
+            redde k->x - nodi[m].x > nodi[m + I].x - k->x ? m + I : m;
+        }
+        vexilla = harena_carrus_corpus_gradi(c, k, FALSUM, VERUM, 1.0f);
+        si (!k->in_ferro || (vexilla & HARENA_CARRUS_OFFENDIT))
+        {
+            redde NULLUM;
+        }
+    }
+    redde NULLUM;
+}
+
+/* a nodo @m salit; redde nodum ubi cursus communis repetitur */
 interior i32
 _volare (
     constans HarenaCarrusCampus* c,
     constans HarenaCarrusCorpus* ab,
+                 constans Nodus* nodi,
+                            i32  numerus,
+                            i32  m,
                             i32  tenendi)
 {
     HarenaCarrusCorpus k = *ab;
@@ -524,7 +798,7 @@ _volare (
         }
         si (vexilla & HARENA_CARRUS_DESCENDIT)
         {
-            redde n + I;
+            redde _cursum_repetere(c, &k, nodi, numerus, m);
         }
     }
     redde NULLUM;
@@ -540,8 +814,8 @@ _nodos_struere (
                           Nodus** exitus)
 {
                    f32 passus  = c->celeritas * PUGNA_DT;
-                   i32 numerus = (i32)((finis - x) / passus)
-                       + VOLATUS_MAXIMUS + II;
+                   i32 numerus = (i32)((finis - x) / (passus
+                       * CELERITAS_MINIMA)) + VOLATUS_MAXIMUS + II;
                  Nodus* nodi   = (Nodus*)piscina_allocare_ordinatum(
                      piscina, numerus * magnitudo(Nodus), VIII);
     HarenaCarrusCorpus* corpora = (HarenaCarrusCorpus*)
@@ -549,6 +823,8 @@ _nodos_struere (
         * magnitudo(HarenaCarrusCorpus), VIII);
                    i32 tractus = ZEPHYRUM;
                    i32 obex    = ZEPHYRUM;
+                   f32 velocitas = harena_carrus_velocitas(c, x,
+                       &tractus);
                    i32 k;
                    i32 n;
 
@@ -566,14 +842,24 @@ _nodos_struere (
         p->obex_primus  = obex;
         p->in_ferro     = harena_carrus_libra(c, x, MARGO, &p->tractus,
             &p->y);
+        p->velocitas      = velocitas;
+        p->clivi_vy       = velocitas
+            * _clivus_tractus(&c->tractus[p->tractus]);
         p->libra          = p->y;
         nodi[n].x         = x;
+        nodi[n].velocitas = velocitas;
         nodi[n].in_ferro  = p->in_ferro
             && _obicem_tangere(c, p, VERUM) == NULLUM;
         nodi[n].bonus  = nodi[n].in_ferro && x >= finis;
         tractus        = p->tractus;
         obex           = p->obex_primus;
-        x              += passus;
+        velocitas      = _velocitas_proxima(c, x, velocitas, &tractus);
+        x              += velocitas * PUGNA_DT;
+        /* ultra finem satis viae ad volatum ultimum */
+        si (x > finis + (f32)VOLATUS_MAXIMUS * passus)
+        {
+            numerus = n + I;
+        }
     }
     per (n = numerus; n-- > ZEPHYRUM;)
     {
@@ -588,12 +874,13 @@ _nodos_struere (
         nodi[n].bonus = n + I < numerus && nodi[n + I].bonus;
         per (k = ZEPHYRUM; k < OPTIONES; k++)
         {
-            i32 volatus = _volare(c, &corpora[n], TENENDI[k]);
+            i32 exitus_saltus = _volare(c, &corpora[n], nodi, numerus,
+                n, TENENDI[k]);
 
-            si (   volatus != NULLUM && n + volatus < numerus
-                && nodi[n + volatus].bonus)
+            si (   exitus_saltus != NULLUM && exitus_saltus > n
+                && nodi[exitus_saltus].bonus)
             {
-                nodi[n].exitus[k]  = n + volatus;
+                nodi[n].exitus[k]  = exitus_saltus;
                 nodi[n].bonus      = VERUM;
             }
         }

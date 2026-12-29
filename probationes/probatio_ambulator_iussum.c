@@ -135,15 +135,17 @@ _sectio_limites (
     CREDO_VERUM(_recusatur("i 0 -100001", AMBULATOR_IUSSUM_IRE));
 
     CREDO_GRADUS("limites oculi");
-    CREDO_VERUM(_valet("specta 0 -5", AMBULATOR_IUSSUM_SPECTARE, II,
-        0.0f, -5.0f));
+    CREDO_VERUM(_valet("specta 0 -80", AMBULATOR_IUSSUM_SPECTARE, II,
+        0.0f, -80.0f));
+    CREDO_VERUM(_recusatur("specta 0 -81",
+        AMBULATOR_IUSSUM_SPECTARE));
     CREDO_VERUM(_valet("specta 359 60", AMBULATOR_IUSSUM_SPECTARE,
         II, 359.0f, 60.0f));
     CREDO_VERUM(_recusatur("specta 360", AMBULATOR_IUSSUM_SPECTARE));
     CREDO_VERUM(_recusatur("specta -1", AMBULATOR_IUSSUM_SPECTARE));
     CREDO_VERUM(_recusatur("specta 10 61",
         AMBULATOR_IUSSUM_SPECTARE));
-    CREDO_VERUM(_recusatur("specta 10 -6",
+    CREDO_VERUM(_recusatur("specta 10 -81",
         AMBULATOR_IUSSUM_SPECTARE));
 
     CREDO_GRADUS("limites horae");
@@ -172,6 +174,10 @@ _sectio_limites (
     CREDO_VERUM(_recusatur("nubes 101", AMBULATOR_IUSSUM_NUBES));
     CREDO_VERUM(_recusatur("nubes -2", AMBULATOR_IUSSUM_NUBES));
     CREDO_VERUM(_recusatur("nubes 12.5", AMBULATOR_IUSSUM_NUBES));
+    CREDO_GRADUS("persona proxima et prior");
+    CREDO_VERUM(_valet("persona -1", AMBULATOR_IUSSUM_PERSONA, I,
+        -1.0f, 0.0f));
+    CREDO_VERUM(_recusatur("persona 2", AMBULATOR_IUSSUM_PERSONA));
 }
 
 interior vacuum

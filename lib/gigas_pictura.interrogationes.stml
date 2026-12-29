@@ -1,0 +1,10 @@
+<interrogationes unitas="gigas_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do i draw the mossy golem outside its own room?
+    <responsum symbolum="gigas_pictura_creare gigas_picturam_incipere gigas_picturam_gradui gigas_picturam_locare" via="tools/ambulator.c">gigas_pictura_creare
+      once with both models, gigas_picturam_incipere for each new golem,
+      gigas_picturam_gradui after each step and gigas_picturam_locare each
+      frame. It draws no dust: read gigas.eventus for that.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -1,0 +1,28 @@
+<interrogationes unitas="corpora_solum">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what kinds of contact does a hole in the ground give?
+    <responsum symbolum="CorporaSoliPars corpora_solum_quaerere">Three.
+      The ground pushes corners outside the circle straight up. The rim
+      pushes an edge that crosses it, somewhere between up and toward
+      the middle. The wall pushes corners below the rim toward the
+      middle.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a moving hole not drag the things above it?
+    <responsum symbolum="CorporaSoliPunctum">The ground itself stands
+      still. Only the rim and the wall have a speed, and only along the
+      direction in which they push, so friction never sees the hole
+      move.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I use a hole without a physics world?
+    <responsum symbolum="corpora_solum_quaerere CorporaSolum">Fill a
+      CorporaSolum with height, middle and radius and ask with your
+      shape and placement. It allocates nothing. Most callers want
+      corpora_solum_ponere of the world instead.</responsum>
+  </interrogatio>
+
+</interrogationes>

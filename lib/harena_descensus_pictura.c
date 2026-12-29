@@ -1,6 +1,7 @@
 /* harena_descensus_pictura.c - vide harena_descensus_pictura.h */
 
 #include "harena_descensus_pictura.h"
+#include "partes_forma.h"
 #include <math.h>
 #include <string.h>
 
@@ -26,8 +27,9 @@ harena_descensus_picturam_creare (
     p->elementorum  = harena_elementa_pictura_creare(piscina);
     p->saltus       = harena_saltus_pictura_creare(piscina);
     p->carrus       = harena_carrus_pictura_creare(piscina);
+    p->vorago       = harena_vorago_pictura_creare(piscina);
     redde pictura && gigantis && p->hypogei && p->mercium && p->saltus
-        && p->carrus && p->iactuum && p->elementorum;
+        && p->carrus && p->vorago && p->iactuum && p->elementorum;
 }
 
 /* solum et, si adest, gigas eius */
@@ -55,6 +57,41 @@ _locare (
     }
 }
 
+/* gigas soli praesentis; NIHIL: nullus pingendus */
+interior constans Gigas*
+_gigas_praesens (
+       constans HarenaDescensus* d,
+    constans GigasMores**        mores)
+{
+    si (d->in_voragine)
+    {
+        constans HarenaVorago* v = d->vorago;
+
+        *mores = &v->aula.mores;
+        redde v->phasis >= HARENA_VORAGO_RECESSUS
+            && v->phasis < HARENA_VORAGO_SCALAE && v->aula.gigas.adest
+            ? &v->aula.gigas : NIHIL;
+    }
+    redde !harena_descensus_extra_hypogeum(d)
+        && d->hypogeum.gigas.adest ? &d->hypogeum.gigas : NIHIL;
+}
+
+/* solum voraginis et gigas qui in id cadit */
+interior vacuum
+_voraginem_locare (
+           vacuum* datum,
+    StatuaLocatae* index,
+              f32  mundi)
+{
+    HarenaDescensusPictura* p = (HarenaDescensusPictura*)datum;
+
+    harena_vorago_locare(p->vorago, index, mundi);
+    si (p->gigas_pingitur)
+    {
+        harena_gigas_locare(p->gigantis, index, mundi);
+    }
+}
+
 b32
 harena_descensus_picturam_locare (
       HarenaDescensusPictura* p,
@@ -63,6 +100,21 @@ harena_descensus_picturam_locare (
     p->descensus       = d;
     p->gigas_pingitur  = FALSUM;
     harena_gigas_picturam_dimittere(p->gigantis, p->pictura);
+    harena_picturam_athletas_celare(p->pictura, d->in_voragine);
+    harena_picturam_fauces_ponere(p->pictura, 0.0f, 0.0f, 0.0f);
+    si (d->in_voragine)
+    {
+        harena_saltus_picturam_dimittere(p->saltus, p->pictrix);
+        harena_carrus_picturam_dimittere(p->carrus, p->pictrix);
+        si (!harena_vorago_picturam_incipere(p->vorago, p->pictrix,
+            d->vorago))
+        {
+            redde FALSUM;
+        }
+        harena_picturam_locum_ponere(p->pictura, _voraginem_locare, p);
+        redde VERUM;
+    }
+    harena_vorago_picturam_dimittere(p->vorago, p->pictrix);
     si (d->in_carro)
     {
         harena_saltus_picturam_dimittere(p->saltus, p->pictrix);
@@ -110,6 +162,13 @@ harena_descensus_picturam_gradui (
         harena_carrus_picturam_gradui(p->carrus);
         redde;
     }
+    si (p->descensus->in_voragine)
+    {
+        harena_picturam_athletas_celare(p->pictura,
+            !harena_vorago_persona(p->descensus->vorago));
+        harena_vorago_picturam_gradui(p->vorago);
+        redde;
+    }
     harena_hypogeum_picturam_gradui(p->hypogei,
         &p->descensus->hypogeum);
     harena_iactus_picturam_gradui(&p->descensus->iactus, p->pictura);
@@ -126,22 +185,27 @@ harena_descensus_gigantem_gradui (
        constans GigasMores* mores,
       constans HarenaMores* visus)
 {
-    constans HarenaHypogeum* h = &p->descensus->hypogeum;
+    constans Gigas* g = _gigas_praesens(p->descensus, &mores);
 
-    si (   !h->gigas.adest || p->descensus->in_saltu
-        || p->descensus->in_carro)
+    si (!g)
     {
+        si (p->gigas_pingitur && p->descensus->in_voragine)
+        {
+            harena_gigas_picturam_dimittere(p->gigantis, p->pictura);
+            p->gigas_pingitur = FALSUM;
+        }
         redde;
     }
     si (!p->gigas_pingitur)
     {
-        harena_gigas_picturam_incipere(p->gigantis, p->pictura,
-            &h->gigas, pugna);
+        harena_gigas_picturam_incipere(p->gigantis, p->pictura, g,
+            pugna);
         p->gigas_pingitur = VERUM;
     }
-    harena_gigas_picturam_gradui(p->gigantis, p->pictura, &h->gigas,
-        pugna, mores, visus);
-    si (h->gigas.actus == GIGAS_DORMIT || h->gigas_victus)
+    harena_gigas_picturam_gradui(p->gigantis, p->pictura, g, pugna,
+        mores, visus);
+    si (   p->descensus->in_voragine || g->actus == GIGAS_DORMIT
+        || p->descensus->hypogeum.gigas_victus)
     {
         /* dormientem aut mortuum oculus non sequitur */
         harena_picturae_focum_ponere(p->pictura, 0.0f, 0.0f, 0.0f);
@@ -153,6 +217,8 @@ harena_descensus_sonare (
     constans HarenaDescensus* d,
                  HarenaSonus* sonus)
 {
+    constans GigasMores* mores;
+
     si (d->in_saltu)
     {
         redde;
@@ -162,6 +228,23 @@ harena_descensus_sonare (
         si (d->merces.capti > ZEPHYRUM)
         {
             harena_sonum_rei(sonus, HARENA_SONUS_NUMMUS);
+        }
+        redde;
+    }
+    si (d->in_voragine)
+    {
+        si (d->merces.capti > ZEPHYRUM)
+        {
+            harena_sonum_rei(sonus, HARENA_SONUS_NUMMUS);
+        }
+        si (d->vorago->devorati > d->vorago->nummi)
+        {
+            harena_sonum_rei(sonus, d->vorago->maxima > 0.4f
+                ? HARENA_SONUS_VORAT_MAGNUM : HARENA_SONUS_VORAT);
+        }
+        si (_gigas_praesens(d, &mores))
+        {
+            harena_sonum_gigantis(sonus, &d->vorago->aula.gigas);
         }
         redde;
     }
@@ -189,6 +272,56 @@ harena_descensus_sonare (
     harena_elementa_sonare(&d->elementa, sonus);
 }
 
+interior vacuum
+_aspergere (
+    HarenaDescensusPictura* p,
+               HarenaSonus* sonus,
+                       f32  x,
+                       f32  z)
+{
+    harena_picturam_spargere(p->pictura, HARENA_FRUSTUM_LIMACIS, x,
+        PARTES_AQUAE_LIBRA, z, XII, 7.0f, 0.26f, 0.7f);
+    harena_picturam_spargere(p->pictura, HARENA_FRUSTUM_STELLAE, x,
+        PARTES_AQUAE_LIBRA + 0.1f, z, XXVI, 9.0f, 0.2f, 0.6f);
+    harena_hypogeum_anulos_ponere(p->hypogei, x, z);
+    harena_sonum_rei(sonus, HARENA_SONUS_ASPERGO);
+}
+
+vacuum
+harena_descensus_aquam_gradui (
+    HarenaDescensusPictura* p,
+            constans Pugna* prior,
+            constans Pugna* pugna,
+               HarenaSonus* sonus)
+{
+    b32 aqua = !harena_descensus_extra_hypogeum(p->descensus)
+        && harena_hypogeum_aquosum(&p->descensus->hypogeum);
+    i32 k;
+
+    harena_sonum_aquae(sonus, aqua ? 1.0f : 0.0f);
+    per (k = ZEPHYRUM; aqua && k < pugna->athletarum; k++)
+    {
+        constans PugnaAthleta* a = &pugna->athletae[k];
+
+        si (   prior->athletae[k].y >= PARTES_AQUAE_LIBRA
+            && a->y < PARTES_AQUAE_LIBRA)
+        {
+            _aspergere(p, sonus, a->x, a->z);
+        }
+    }
+    per (k = ZEPHYRUM; aqua && k < PUGNA_CREATURAE; k++)
+    {
+        constans PugnaCreatura* c = &pugna->creaturae[k];
+
+        si (   c->id != ZEPHYRUM && c->id == prior->creaturae[k].id
+            && prior->creaturae[k].y >= PARTES_AQUAE_LIBRA
+            && c->y < PARTES_AQUAE_LIBRA)
+        {
+            _aspergere(p, sonus, c->x, c->z);
+        }
+    }
+}
+
 vacuum
 harena_descensus_oculus (
     HarenaDescensusPictura* p,
@@ -205,6 +338,17 @@ harena_descensus_oculus (
     {
         harena_carrus_oculus(p->carrus, pars, &oculus);
         harena_picturam_a_latere(p->pictura, &oculus);
+    }
+    si (p->descensus->in_voragine)
+    {
+        f32 x;
+        f32 z;
+        f32 radius;
+
+        harena_vorago_oculus(p->vorago, pars, &oculus);
+        harena_picturam_a_latere(p->pictura, &oculus);
+        harena_vorago_foramen_visum(p->vorago, &x, &z, &radius);
+        harena_picturam_fauces_ponere(p->pictura, x, z, radius);
     }
 }
 

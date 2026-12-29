@@ -15,7 +15,7 @@ mundus_lusor_mores_ordinarii (
     m.oculi_campus                   = MUNDUS_OCULI_CAMPUS;
     m.oculi_celeritas                = 120.0f;
     m.oculi_celeritas_inclinationis  = 60.0f;
-    m.oculi_inclinatio_minima        = -5.0f;
+    m.oculi_inclinatio_minima        = -MUNDUS_OCULI_INCLINATIO_MAXIMA;
     m.oculi_inclinatio_maxima        = 60.0f;
     redde m;
 }

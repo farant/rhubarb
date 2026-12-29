@@ -8,7 +8,7 @@
 #include <stddef.h>
 
 /* distantia minima est MUNDUS_OCULI_DISTANTIA_MINIMA; inclinatio
- * maxima MUNDUS_OCULI_INCLINATIO_MAXIMA */
+ * maxima MUNDUS_OCULI_INCLINATIO_MAXIMA, minima eadem negata */
 hic_manens constans ConstitutioMos MORES[] = {
     { "lusor.oculus.distantia", CONSTITUTIO_FRACTUS,
       offsetof(MundusLusorMores, oculi_distantia),
@@ -30,7 +30,7 @@ hic_manens constans ConstitutioMos MORES[] = {
       "Camera: tilting speed, degrees per second" },
     { "lusor.oculus.inclinatio_minima", CONSTITUTIO_FRACTUS,
       offsetof(MundusLusorMores, oculi_inclinatio_minima),
-      "-30", "15", "1",
+      "-80", "15", "1",
       "Camera: lowest tilt, degrees; negative looks up" },
     { "lusor.oculus.inclinatio_maxima", CONSTITUTIO_FRACTUS,
       offsetof(MundusLusorMores, oculi_inclinatio_maxima),

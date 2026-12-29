@@ -94,6 +94,9 @@ nomen structura {
     i32 ordo;           /* ordo collectionis: matrix, sors parium */
 } Visa;
 
+/* situlae inscriptionum: potentia duorum */
+#define SITULAE  8192u
+
 structura StatuaPictrix {
              Pictrix* pictrix;
                  b32  sine_tabulis;  /* pictionis lucis currentis */
@@ -117,6 +120,13 @@ structura StatuaPictrix {
            Geometria  geometriae[STATUA_PICTRIX_STATUAE_MAXIMAE];
        TexturaParata  texturae[STATUA_PICTRIX_TEXTURAE_MAXIMAE];
           Inscriptio  inscriptiones[STATUA_PICTRIX_STATUAE_MAXIMAE];
+                 /* inscriptiones per statuam: caput catenae cuiusque
+                  * situlae et proxima in catena (index + I; ZEPHYRUM:
+                  * finis). Infra 'summas' loci usi omnes sunt */
+                 i32  situlae[SITULAE];
+                 i32  proximae[STATUA_PICTRIX_STATUAE_MAXIMAE];
+                 i32  geometriarum_summa;
+                 i32  texturarum_summa;
        PictrixPictio* pictiones;
              Propria* propria;
        PictrixPictio* pictiones_umbrarum;
@@ -217,21 +227,79 @@ _clavis_texturae (
  * Tabulae
  * ================================================== */
 
+interior i32
+_situla (
+    constans Statua* statua)
+{
+    memoriae_index a = (memoriae_index)statua;
+
+    redde (i32)(((a >> IV) ^ (a >> XVII)) & (SITULAE - I));
+}
+
 interior s32
 _inscriptionem_quaerere (
     constans StatuaPictrix* sp,
            constans Statua* statua)
 {
+    i32 k = sp->situlae[_situla(statua)];
+
+    dum (k > ZEPHYRUM)
+    {
+        si (sp->inscriptiones[k - I].statua == statua)
+        {
+            redde (s32)(k - I);
+        }
+        k = sp->proximae[k - I];
+    }
+    redde SINE_INDICE;
+}
+
+/* locus liber infimus */
+interior s32
+_inscriptionem_liberam (
+    constans StatuaPictrix* sp)
+{
     s32 k;
 
     per (k = ZEPHYRUM; k < STATUA_PICTRIX_STATUAE_MAXIMAE; k++)
     {
-        si (sp->inscriptiones[k].statua == statua)
+        si (!sp->inscriptiones[k].statua)
         {
             redde k;
         }
     }
     redde SINE_INDICE;
+}
+
+interior vacuum
+_inscriptionem_nectere (
+      StatuaPictrix* sp,
+                s32  locus,
+    constans Statua* statua)
+{
+    i32 s = _situla(statua);
+
+    sp->inscriptiones[locus].statua  = statua;
+    sp->proximae[locus]              = sp->situlae[s];
+    sp->situlae[s]                   = (i32)locus + I;
+}
+
+interior vacuum
+_inscriptionem_solvere (
+    StatuaPictrix* sp,
+              s32  locus)
+{
+    i32* k = &sp->situlae[_situla(sp->inscriptiones[locus].statua)];
+
+    dum (*k > ZEPHYRUM && *k != (i32)locus + I)
+    {
+        k = &sp->proximae[*k - I];
+    }
+    si (*k > ZEPHYRUM)
+    {
+        *k = sp->proximae[locus];
+    }
+    sp->proximae[locus] = ZEPHYRUM;
 }
 
 interior vacuum
@@ -290,7 +358,8 @@ _texturam_tenere (
         redde SINE_INDICE;
     }
     clavis = _clavis_texturae(imago);
-    per (k = ZEPHYRUM; k < STATUA_PICTRIX_TEXTURAE_MAXIMAE; k++)
+    per (k = ZEPHYRUM; k < STATUA_PICTRIX_TEXTURAE_MAXIMAE
+        && k <= (s32)sp->texturarum_summa; k++)
     {
         si (sp->texturae[k].tenentes == ZEPHYRUM)
         {
@@ -320,6 +389,10 @@ _texturam_tenere (
     }
     sp->texturae[liber].clavis    = clavis;
     sp->texturae[liber].tenentes  = I;
+    si ((i32)liber >= sp->texturarum_summa)
+    {
+        sp->texturarum_summa = (i32)liber + I;
+    }
     redde liber;
 }
 
@@ -336,7 +409,8 @@ _geometriam_tenere (
                s32  k;
                i32  v;
 
-    per (k = ZEPHYRUM; k < STATUA_PICTRIX_STATUAE_MAXIMAE; k++)
+    per (k = ZEPHYRUM; k < STATUA_PICTRIX_STATUAE_MAXIMAE
+        && k <= (s32)sp->geometriarum_summa; k++)
     {
         si (sp->geometriae[k].tenentes == ZEPHYRUM)
         {
@@ -392,6 +466,10 @@ _geometriam_tenere (
     }
     sp->geometriae[liber].clavis    = clavis;
     sp->geometriae[liber].tenentes  = I;
+    si ((i32)liber >= sp->geometriarum_summa)
+    {
+        sp->geometriarum_summa = (i32)liber + I;
+    }
     redde liber;
 }
 
@@ -1084,7 +1162,7 @@ statua_pictrix_parare (
     {
         redde VERUM;
     }
-    locus = _inscriptionem_quaerere(sp, NIHIL);
+    locus = _inscriptionem_liberam(sp);
     si (locus < ZEPHYRUM)
     {
         redde FALSUM;
@@ -1116,7 +1194,7 @@ statua_pictrix_parare (
     {
         in->texturae[k] = SINE_INDICE;
     }
-    in->statua = statua;
+    _inscriptionem_nectere(sp, locus, statua);
     si (statua->verticum > ZEPHYRUM && statua->indicum > ZEPHYRUM)
     {
         in->geometria = _geometriam_tenere(sp, statua);
@@ -1184,6 +1262,7 @@ statua_pictrix_dimittere (
         s32* indices    = in->texturae;
         i32  capacitas  = in->capacitas;
 
+        _inscriptionem_solvere(sp, locus);
         memset(in, ZEPHYRUM, magnitudo(*in));
         in->texturae   = indices;
         in->capacitas  = capacitas;
@@ -1243,6 +1322,31 @@ statua_pictrix_texturae (
     redde numerus;
 }
 
+vacuum
+statua_pictrix_onus (
+    constans StatuaPictrix* sp,
+         StatuaPictrixOnus* onus)
+{
+    i32 k;
+
+    si (!onus)
+    {
+        redde;
+    }
+    memset(onus, ZEPHYRUM, magnitudo(*onus));
+    onus->statuae_maximae   = STATUA_PICTRIX_STATUAE_MAXIMAE;
+    onus->texturae_maximae  = STATUA_PICTRIX_TEXTURAE_MAXIMAE;
+    onus->geometriae        = statua_pictrix_geometriae(sp);
+    onus->texturae          = statua_pictrix_texturae(sp);
+    per (k = ZEPHYRUM; sp && k < STATUA_PICTRIX_STATUAE_MAXIMAE; k++)
+    {
+        si (sp->inscriptiones[k].statua)
+        {
+            onus->statuae++;
+        }
+    }
+}
+
 
 /* ==================================================
  * Pictura
@@ -1267,10 +1371,10 @@ _speculat (
  * una pictio fiunt. Bita statuae
  * STATUA_PICTRIX_STATUAE_MAXIMAE capere debent: limes auctus sine
  * his bitis inscriptionem FALSAM legit (ruina, 2026-12-22) */
-#define CLAVIS_PARTIS_BITA    XX
-#define CLAVIS_PARS_MAXIMA    0xFFFFFu
-#define CLAVIS_STATUAE_BITA   X
-#define CLAVIS_STATUA_MAXIMA  0x3FFu
+#define CLAVIS_PARTIS_BITA    XVIII
+#define CLAVIS_PARS_MAXIMA    0x3FFFFu
+#define CLAVIS_STATUAE_BITA   XII
+#define CLAVIS_STATUA_MAXIMA  0xFFFu
 
 nomen character clavis_statuas_capit[
     STATUA_PICTRIX_STATUAE_MAXIMAE <= CLAVIS_STATUA_MAXIMA + I
@@ -1358,7 +1462,8 @@ _pictionem_componere (
         propria->tempestas[1]  = (materia->nivalis ? 1.0f : 0.0f)
             + (materia->viridis ? 2.0f : 0.0f)
             + (materia->longinqua ? 4.0f : 0.0f)
-            + (materia->horizontis ? 8.0f : 0.0f);
+            + (materia->horizontis ? 8.0f : 0.0f)
+            + (materia->perforabilis ? 16.0f : 0.0f);
         propria->tempestas[2]  = materia->ventosa;
         propria->tempestas[3]  = materia->tremula;
         propria->varia[3]      = materia->metallum;
@@ -1889,10 +1994,23 @@ statua_pictrix_lux_ordinaria (vacuum)
         { ZEPHYRUM },
         ZEPHYRUM,
         NIHIL,                      /* vapores: nulli */
-        ZEPHYRUM
+        ZEPHYRUM,
+        { 0.0f, 0.0f, 0.0f }        /* puteus: nullus */
     };
 
     redde ORDINARIA;
+}
+
+/* PUTEUS in truncum quadri: idem in scaena et in tabula umbrarum */
+interior vacuum
+_puteum_ponere (
+                 TruncusQuadri* truncus,
+     constans StatuaPictrixLux* l)
+{
+    truncus->puteus[ZEPHYRUM]  = l->puteus[ZEPHYRUM];
+    truncus->puteus[I]         = l->puteus[II] > 0.0f
+        ? l->puteus[II] : 0.0f;
+    truncus->puteus[II]        = l->puteus[I];
 }
 
 interior vacuum
@@ -2018,6 +2136,7 @@ _umbras_parare (
     truncus_solis.sursum[2] = visus.e[VI];
     _ventum_ponere(&truncus_solis, lux, visus,
         _rigidam_invertere(visus));
+    _puteum_ponere(&truncus_solis, lux);
     si (   !_colligere(sp, locatae, numerus, &c, &summa)
         || !pictrix_copiam_renovare(sp->pictrix, sp->truncus_umbrarum,
                &truncus_solis, (i32)magnitudo(truncus_solis)))
@@ -2104,6 +2223,7 @@ statua_pictrix_scaenam_pingere (
                 truncus.lux[2])));
     _umbras_nubium_ponere(&truncus, &l, sol);
     _ventum_ponere(&truncus, &l, visus, inversa);
+    _puteum_ponere(&truncus, &l);
     si (   l.umbrarum_distantia > 0.0f && oculus->illuminatum
         && !_umbras_parare(sp, locatae, numerus, inversa, sol,
                l.umbrarum_distantia, &l, &truncus, &n))

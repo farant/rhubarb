@@ -18,7 +18,7 @@
 #include "latina.h"
 #include "chorda.h"
 #include "harena_mores.h"
-#include "harena_personae.h"
+#include "personae_ludi.h"
 #include "piscina.h"
 #include "pugna.h"
 #include "statua.h"
@@ -68,10 +68,11 @@ harena_picturam_locum_ponere (
     HarenaLocator  locator,
            vacuum* datum);
 
-/* oculus a latere, plano z = 0 obversus: x dextrorsum, y sursum */
+/* oculus a latere, plano z obversus: x dextrorsum, y sursum */
 nomen structura {
     f32 x;               /* medium picturae */
     f32 y;
+    f32 z;               /* planum quod spectatur */
     f32 distantia;
     f32 inclinatio;      /* gradus sub horizonte */
     f32 campus;          /* angulus verticalis */
@@ -83,6 +84,21 @@ vacuum
 harena_picturam_a_latere (
                      HarenaPictura* pictura,
     constans HarenaOculusLateralis* oculus);
+
+/* athletae nec pinguntur nec quidquid eorum */
+vacuum
+harena_picturam_athletas_celare (
+    HarenaPictura* pictura,
+              b32  celantur);
+
+/* foramen in solo (fauces_pictura.h): intra circulum materiae
+ * perforabiles non pinguntur. @radius ZEPHYRUM (initio): nullum */
+vacuum
+harena_picturam_fauces_ponere (
+    HarenaPictura* pictura,
+              f32  x,
+              f32  z,
+              f32  radius);
 
 /* oculus ad (x, z) parte @pars 0 .. I trahitur, ultra athletas; 0
  * (initio): solos athletas spectat */

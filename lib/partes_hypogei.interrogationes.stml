@@ -9,9 +9,9 @@
   </interrogatio>
 
   <interrogatio genus="quomodo">
-    <quaestio! (>how do I change a dungeon floor from cellar to cavern?
-    <responsum symbolum="PartesThema" via="include/partes_forma.h">Pass PARTES_CAVERNA instead of PARTES_CELLA.
-      Every kind of piece exists in both themes with the same size and the
+    <quaestio! (>how do I change a dungeon floor from cellar to cavern or cistern?
+    <responsum symbolum="PartesThema" via="include/partes_forma.h">Pass PARTES_CAVERNA or PARTES_CISTERNA instead of
+      PARTES_CELLA. Every kind of piece exists in every theme with the same size and the
       same collision boxes, so nothing else changes.</responsum>
   </interrogatio>
 

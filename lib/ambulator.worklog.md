@@ -222,6 +222,20 @@ trees at the picture's edge is still dithered; at 180 nothing is.
 Pictures are comparable only on the same machine (see the note in
 tools/ambulator_scaenae.sh).
 
+## 2026-12-28 - picture sets are taken with a hidden window
+
+`tools/ambulator_scaenae.sh` opened a visible window (`-fenestra`),
+while the reference set in use had been taken hidden (`-occulta
+1920x1080`). A visible set differs from it in 18 of 32 pictures, by 1 to
+6 pixels and one step of 255. It is always the same difference, so
+repeating the run does not show it. The proof: one binary, run hidden,
+gave all 32 pictures identical to the reference.
+
+The script now takes pictures hidden unless `-visibilis` is given, and
+writes the mode to `modus.txt` in the set. `conferre` refuses two sets
+taken in different ways, and warns if a set has no `modus.txt`. Why a
+visible window rounds differently is not known.
+
 ## 2026-12-28 - default world file comes from the asset library
 
 Fran: "not seeing double jump animation". Not a code fault: without
@@ -241,3 +255,93 @@ Consequence: checkouts share this file. Opening it leaves the bytes
 unchanged today, but `volumen_aperire` runs migrations, so a branch that
 adds one would write to it. Work on such a branch with a copy and
 `-volumen`.
+
+## 2026-12-28 - slimes and combat (ambulator_pugna*)
+
+The fight is `pugna` as in the fight room, on real ground (`pugna_solum`),
+with slimes from `nidi`. Decisions:
+
+- Two owners of the character. While the athlete is LIBER the walker
+  moves the body and `ambulator_pugna` copies it in before each 60 Hz
+  step; in every other state the fight moves it and writes it back with
+  `mundus_corpus_ferre`. Jump and dash presses are read from the body
+  (`salire_vult`, `icere_vult`) before the world sees them, so no input
+  code changed.
+- The dash becomes the short safe dodge only while a slime hunts you
+  within 7 units; otherwise it stays the long dash.
+- Fight clips come from `assets__harena/statuae/<title>.glb`, which
+  replaces the volume's model of the same title
+  (`mundus_latus_fontem_personae_ponere`). They are supersets: same
+  skeleton, same first 17 clips. A character without the clips (the
+  sheep) turns its whole body instead.
+- Keys: X on the gamepad strikes, so the season moved to the right stick
+  click (key k stays); f dashes, so the focus mode moved to key b.
+- `-pugna` is 0 by default with `-passus`: the reference pictures stay
+  without slimes, and the scene that presses X still changes the season.
+- The sound table in `ambulator_pugna_sonus.c` is a copy of the one in
+  `harena_sonus.c` (that one opens its own output). Join them in a
+  `pugna_sonus` when the fight room files are free.
+
+## 2026-12-28 - blur strength; looking up
+
+Fran: the blur is too extreme, and the camera does not look up far.
+
+- `acies_visus` (new) holds the numbers that were inside
+  `_aciem_in_lucem`. One strength moves three of them like closing a
+  lens: smaller blur, wider sharp zone, longer transition. At 1 the
+  fields are exactly the old ones; the walker's picture at
+  `-acies-vis 100` is byte-identical to the build before (one view,
+  1920x1080).
+- Default 0.5, setting `acies.vis`. With `-passus` the default stays
+  100, so the 32 reference pictures keep their look and stay
+  comparable with older builds.
+- Keys - and = read the strength from the table, not from the struct:
+  the struct changes only between steps, so two presses in one frame
+  counted once.
+- Looking up steeply moves the sharp zone out to the sky: the character
+  is out of the picture then. It reads the player's own tilt, not
+  `-suspicere`, so the scenes that use that option do not change.
+
+## 2026-12-28 - the rare mossy golem
+
+- Fran's idea: the fight room's boss as a rarer creature of the walker.
+  All fighting is `gigas`; `ambulator_gigas` only says where one lies,
+  when it gives up and what a beaten one leaves (three hearts, its place
+  empty for `gigantes.mora` minutes).
+- `terrenum_saxetum` is almost the same thing as slope, so "rocky AND
+  flat" matches nowhere. A place is flat itself and has cliffs 13 units
+  away in at least two of eight directions. Cells of 64, a third of them:
+  15 golems on the island of seed 7 (50 at `gigantes.pars` 1).
+- `gigas` wakes at 12 and sleeps again beyond 40. When the character has
+  no hearts left it sleeps where it stands, and while `Pugna.pax` lasts
+  its sight is nearly 0, otherwise it would rise again at once. Asleep it
+  gets its health back.
+- It counts as one creature of `Pugna` (`aliena`). Slime code must skip
+  it: drawing, the limit of twelve, the status line.
+- The golem's drawing moved out of `harena_gigas_pictura` into
+  `gigas_pictura`, its sounds out of `harena_sonus` into `gigas_sonus`,
+  so the walker does not link the fight room's picture. One visible
+  change there: going back to sleep now takes 1.6 s instead of 0.12 s.
+
+## 2026-12-28 - the golem twice as large, the camera backs away
+
+Fran, after playing: make the walker's golem about twice as large and
+ease the camera out while it is awake.
+
+- `gigas_mores_augere` makes a golem N times larger: body, boulder, slam
+  and sweep grow by N; warnings, boulder flight and walking by sqrt(N),
+  because you have further to run. Health and the height of the wave stay:
+  you do not jump higher. `GigasMores.moles` scales the distances that
+  were constants in `gigas.c`; at 1 nothing changes, so the dungeon boss
+  is the same.
+- `gigantes.moles` (2) is a walker setting. The numbers in use are in
+  `AmbulatorGigas.mores`; use those for drawing, never
+  `constitutio.gigantis`. Wake, give-up, hearing and slime distances grow
+  by half as much (`ambulator_gigantis_spatium`): 18 and 60.
+- Camera: `gigantes.recessus` (1.9 times the distance) and
+  `gigantes.suspectus` (10 degrees further up). Distance alone cut its
+  head off. Out in 1.8 s, back in 2.6 s, smooth at both ends, and the
+  blur drops to 40 percent, otherwise either you or the golem is unsharp.
+- `gigantes.quassatio`: slams, falls and boulders shake the camera, less
+  with distance. Time comes from the fight's step count, so fixed-step
+  films repeat.

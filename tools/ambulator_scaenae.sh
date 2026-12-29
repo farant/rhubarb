@@ -6,7 +6,8 @@
 #
 # Usus:
 #   ./tools/ambulator_scaenae.sh capere NOMEN [-binarium VIA]
-#                                [-volumen VIA] [-simul N] [SCAENA...]
+#                                [-volumen VIA] [-simul N]
+#                                [-visibilis] [SCAENA...]
 #   ./tools/ambulator_scaenae.sh conferre NOMEN ALTER
 #   ./tools/ambulator_scaenae.sh enumerare
 #
@@ -24,6 +25,14 @@
 #               celerius sed NON CERTUM: processor graphicus inter
 #               cursus partitus pixela pauca gradu uno (I ex CCLV)
 #               interdum aliter rotundat, quamvis data eadem sint
+#   -visibilis  fenestra monstratur. Sine hoc imagines OCCULTE capiuntur
+#               (ambulator -occulta 1920x1080): copia referentiae semper
+#               ita. Fenestra visa pixela pauca aliter rotundat, semper
+#               eadem (mensum 2026-12-28: 18 ex 32, gradu uno)
+#
+# MODUS cuiusque copiae in modus.txt scribitur. Copias modo diverso
+# captas 'conferre' RECUSAT (exitus 2); copia vetus sine modus.txt
+# monitum solum dat.
 #
 # Si imago una an duae praeter exspectationem differunt: scaenam solam
 # iterum cape. Mutatio codicis semper redit, rotundatio non redit.
@@ -56,6 +65,8 @@ summam_dare () {
         shasum -a 256 < "$1" | cut -d' ' -f1
     fi
 }
+
+MODUS="occulta 1920x1080"
 
 SCAENAE="castellum palus locus nox imber nix tempora nubes"
 
@@ -109,7 +120,7 @@ scaenam_currere () {
     # $1 = scaena, $2 = directorium
     scaenam_describere "$1" || return 2
     # -passus ordinarius prior: scaena suum postea ponere potest
-    "$BINARIUM" -passus 16 -fenestra -machina \
+    "$BINARIUM" -passus 16 -$MODUS -machina \
         -volumen "$2/scaenae.volumen" "${ARG[@]}" \
         -capturae-via "$2/$1" > "$2/$1.acta.txt" 2>&1
     echo $? > "$2/$1.exitus"
@@ -142,6 +153,7 @@ capere () {
         -binarium) BINARIUM="${2:?}"; shift 2 ;;
         -volumen)  volumen="${2:?}"; shift 2 ;;
         -simul)    simul="${2:?}"; shift 2 ;;
+        -visibilis) MODUS="fenestra"; shift ;;
         *)         scaenam_describere "$1" || usum_imprimere
                    electae="$electae $1"; shift ;;
         esac
@@ -173,6 +185,7 @@ capere () {
     done
     [ $fracta -eq 0 ] || exit 2
     summam_dare "$volumen" > "$dir/volumen.summa"
+    printf '%s\n' "$MODUS" > "$dir/modus.txt"
     for s in "$dir"/*.png; do
         printf '%s  %s\n' "$(summam_dare "$s")" "$(basename "$s")"
     done > "$dir/summae.txt"
@@ -187,6 +200,16 @@ conferre () {
             echo "ambulator_scaenae: $d/summae.txt deest aut vacua" >&2
             exit 2; }
     done
+    if [ ! -f "$a/modus.txt" ] || [ ! -f "$b/modus.txt" ]; then
+        echo "MONITUM: modus capiendi ignotus (modus.txt deest):" \
+             "$1: $(cat "$a/modus.txt" 2> /dev/null || echo ignotus)," \
+             "$2: $(cat "$b/modus.txt" 2> /dev/null || echo ignotus)"
+    elif ! cmp -s "$a/modus.txt" "$b/modus.txt"; then
+        echo "ambulator_scaenae: modi capiendi diversi, collatio nihil" \
+             "probat: $1: $(cat "$a/modus.txt")," \
+             "$2: $(cat "$b/modus.txt")" >&2
+        exit 2
+    fi
     cmp -s "$a/volumen.summa" "$b/volumen.summa" \
         || echo "NOTA: volumina fontis differunt (statuae aut loci)"
     awk -v a="$1" -v b="$2" '

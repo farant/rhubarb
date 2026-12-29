@@ -24,6 +24,7 @@
 #include "opifices.h"
 #include "piscina.h"
 #include "statua.h"
+#include "statua_pictura.h"
 #include "stereometria.h"
 #include "terrenum.h"
 #include "terrenum_longinqua.h"
@@ -68,6 +69,12 @@ nomen structura {
                                   [AMBULATOR_CASTELLA_BETULAE];
              StatuaSphaera* betularum_sphaerae[ARBORETUM_TEMPORA]
                                   [AMBULATOR_CASTELLA_BETULAE];
+    /* opera aliena cum castellis tesseris tradita */
+     constans StatuaLocata* aliena;
+    constans Statua* constans* alienorum_gressus;
+                        i32 alienorum;
+    i32 operum_petita;    /* ultima opera_dare: quot pingenda, etiam
+                           * ultra TERRENUM_TESSERAE_OPERA_MAXIMA */
 } AmbulatorCastella;
 
 /* @operarii: fila operibus situum (0: opus in mittendo perficitur).
@@ -121,6 +128,16 @@ ambulator_castella_longe_parare (
                        i32  anuli,
                        f32  x,
                        f32  z);
+
+/* opera ALIENA (portae antrorum) quae cum situum statuis tesseris
+ * traduntur, prima; tabulae vocantis vivant. Valent ab
+ * ambulator_castella_opera_dare proximo */
+vacuum
+ambulator_castella_aliena_ponere (
+             AmbulatorCastella* c,
+         constans StatuaLocata* picturae,
+    constans Statua* constans* gressus,
+                           i32  numerus);
 
 /* statuas situum praesentium tesseris dare, plantas ad @tempus anni */
 vacuum

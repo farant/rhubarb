@@ -97,16 +97,16 @@ partes_triangulum (
     StereometriaVector  c,
     StereometriaVector  intus)
 {
-    f32 ux  = b.x - a.x;
-    f32 uy  = b.y - a.y;
-    f32 uz  = b.z - a.z;
-    f32 vx  = c.x - a.x;
-    f32 vy  = c.y - a.y;
-    f32 vz  = c.z - a.z;
-    f32 nx  = uy * vz - uz * vy;
-    f32 ny  = uz * vx - ux * vz;
-    f32 nz  = ux * vy - uy * vx;
-    f32 l   = (f32)sqrt((f64)(nx * nx + ny * ny + nz * nz));
+    f32 ux   = b.x - a.x;
+    f32 uy   = b.y - a.y;
+    f32 uz   = b.z - a.z;
+    f32 vx   = c.x - a.x;
+    f32 vy   = c.y - a.y;
+    f32 vz   = c.z - a.z;
+    f32 nx   = uy * vz - uz * vy;
+    f32 ny   = uz * vx - ux * vz;
+    f32 n_z  = ux * vy - uy * vx;
+    f32 l    = (f32)sqrt((f64)(nx * nx + ny * ny + n_z * n_z));
     b32 sursum;
 
     si (l < 0.000001f)
@@ -144,7 +144,8 @@ partes_tornus (
     }
     per (k = ZEPHYRUM; k < anulorum; k++)
     {
-        f32 altitudo = k > ZEPHYRUM ? anuli[k].y - anuli[k - I].y : 0.0f;
+        f32 altitudo = k > ZEPHYRUM ? anuli[k].y - anuli[k
+            - I].y : 0.0f;
 
         per (j = ZEPHYRUM; j < latera; j++)
         {
@@ -167,7 +168,8 @@ partes_tornus (
             intus.y += (anuli[k].radius - anuli[k - I].radius) * 0.5f;
             partes_triangulum(f, color, summus, prior[j], prior[n],
                 hic[n], intus);
-            partes_triangulum(f, color, summus, prior[j], hic[n], hic[j],
+            partes_triangulum(f, color, summus, prior[j], hic[n],
+                hic[j],
                 intus);
         }
         memcpy(prior, hic, magnitudo(prior));
@@ -193,7 +195,7 @@ _punctum_plani (
               i32  k,
               i32  j,
               i32  nx,
-              i32  nz,
+              i32  n_z,
               f32  longitudo,
               f32  latitudo,
               f32  y,
@@ -201,11 +203,11 @@ _punctum_plani (
 {
     Sors s      = sors_derivare(parens, (i64)k * M + (i64)j);
      f32 gx     = longitudo / (f32)nx;
-     f32 gz     = latitudo / (f32)nz;
+     f32 gz     = latitudo / (f32)n_z;
      f32 a      = sors_f32(&s) - 0.5f;
      f32 b      = sors_f32(&s) - 0.5f;
      f32 h      = sors_f32(&s) * cavum;
-     b32 margo  = k == ZEPHYRUM || k == nx || j == ZEPHYRUM || j == nz;
+     b32 margo  = k == ZEPHYRUM || k == nx || j == ZEPHYRUM || j == n_z;
 
     /* margo rectus et planus: plana vicina congruunt */
     si (margo)
@@ -228,19 +230,19 @@ partes_planum (
                    f32  y,
                    f32  cavum)
 {
-    StereometriaVector infra  = _v(0.0f, y - 100.0f, 0.0f);
-                  Sors parens = f->sors;
-                   i32 nx     = (i32)(longitudo / 0.7f + 0.5f);
-                   i32 nz     = (i32)(latitudo / 0.7f + 0.5f);
+    StereometriaVector infra   = _v(0.0f, y - 100.0f, 0.0f);
+                  Sors parens  = f->sors;
+                   i32 nx      = (i32)(longitudo / 0.7f + 0.5f);
+                   i32 n_z     = (i32)(latitudo / 0.7f + 0.5f);
                    i32 j;
                    i32 k;
                    i32 q;
 
-    nx  = nx < I ? I : nx;
-    nz  = nz < I ? I : nz;
+    nx   = nx < I ? I : nx;
+    n_z  = n_z < I ? I : n_z;
     per (k = ZEPHYRUM; k < nx; k++)
     {
-        per (j = ZEPHYRUM; j < nz; j++)
+        per (j = ZEPHYRUM; j < n_z; j++)
         {
             StereometriaVector p[IV];
                    PartesColor c = sors_casu(&f->sors, I, VII) ? alter
@@ -251,7 +253,7 @@ partes_planum (
             per (q = ZEPHYRUM; q < IV; q++)
             {
                 p[q] = _punctum_plani(&parens, k + (q == I || q == II
-                    ? I : ZEPHYRUM), j + q / II, nx, nz, longitudo,
+                    ? I : ZEPHYRUM), j + q / II, nx, n_z, longitudo,
                     latitudo, y, cavum);
             }
             partes_triangulum(f, c, c, p[versa ? I : ZEPHYRUM],

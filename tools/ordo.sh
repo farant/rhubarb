@@ -114,12 +114,14 @@ if [ -f "$scriptum" ]; then
     locus="$(via_nativa "$(cd "$(dirname "$scriptum")" && pwd -P)")"
 fi
 
+source "$ORDO_RADIX/tools/ordo_commissum.sh"
 umask 077
 mkdir -p "$SEDES/nova" || exit 2
 nova="$(mktemp "$SEDES/nova/n.XXXXXX")" || exit 2
 printf '%s\0' -bash "$(via_nativa "$BASH")" \
     -intus "$(via_nativa "$ORDO_RADIX/tools/ordo_intus.sh")" \
     -directorium "$hic" -locus "$locus" -vetus "$VETUS" \
+    -commissum "$(commissum_notare "$locus")" \
     ${OPTIONES[@]+"${OPTIONES[@]}"} -- "$@" > "$nova" || exit 2
 # porta natalis custodem per hoc nomen invenit
 [ -n "${ORDO_FUMUS_NOVA:-}" ] && basename "$nova" > "$ORDO_FUMUS_NOVA"

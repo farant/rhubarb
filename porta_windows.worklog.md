@@ -1429,3 +1429,17 @@ bin/ambulator is $world as its own program (lib/ambulator.worklog.md).
 tools/mundus_volumen.sh makes a world to walk in from the repository,
 on both systems. The five tools it needs (plastica, mundus, scaena,
 statuae, graphis) built here unchanged.
+
+## 2026-12-28 - the test runner says how far it is
+
+A full run of `tools/windows/probationes.sh` printed nothing between the
+compile step and the summary, so a healthy run of an hour was twice taken
+for a hang. It now prints `[N/M] name` for each finished test (the queue
+thread's version; it also feeds the queue's warning after 30 silent
+minutes). Runs of up to 20 tests stay quiet.
+
+It was also slow for a reason that looked like a hang: for each test it
+started `dirname`, `sed` and `basename` once per object file. For
+`probatio_vicus_navigator` (265 files) that took 59 s on a busy machine,
+with no compiler visible. The paths are now built in the shell itself
+(under 1 s); the lists were compared and are the same.

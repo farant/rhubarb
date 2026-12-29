@@ -7,7 +7,7 @@
 /* <aedilis corpus="lib/harena_fenestra.c"/> */
 
 #include "latina.h"
-#include "harena_personae.h"
+#include "personae_ludi.h"
 #include "harena_sedes.h"
 #include "ligamina.h"
 #include "piscina.h"
@@ -32,7 +32,7 @@ nomen enumeratio {
     HARENA_ACTIO_PERSONA_PRIOR,
     HARENA_ACTIO_PERSONA_I,      /* haec et sex sequentes: 1 .. 7 */
     HARENA_ACTIO_PERSONA_ULTIMA = HARENA_ACTIO_PERSONA_I
-        + (integer)HARENAE_PERSONAE - I,
+        + (integer)PERSONAE_LUDI - I,
     HARENA_ACTIONES
 } HarenaActio;
 
@@ -63,6 +63,11 @@ harena_fenestra_aperire (
                    i32  altitudo,
                    b32  occulta,
                    b32  initus);
+
+/* tabula ligaminum sola: ludus alius fenestram suam habet */
+b32
+harena_ligamina_initiare (
+    Ligamina* l);
 
 /* eventus haurire. FALSUM si fenestra clauditur */
 b32

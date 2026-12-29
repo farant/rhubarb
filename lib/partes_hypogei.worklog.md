@@ -38,3 +38,32 @@ Added crystals, bones and ferns (partes_ornatus.c, the same in both themes, no
 boxes). The dungeon places up to four decorations beside the side walls of each
 whole room, chosen from floor and room number, never under a platform or rock.
 Crystals use four emissive tints, because one emissive colour hides the facets.
+
+2026-12-28, first Mac run: the test did not compile with clang, because its
+sections took `vacuum` instead of `CredoContextus*`; cl accepts that silently.
+Strict clang and gcc checks under WSL (-fsyntax-only with the house flags) find
+this in seconds, before a Mac run.
+
+2026-12-28, third theme: flooded cistern (partes_cisterna.c). The stonework it
+shares with the cellar moved unchanged to partes_lapidea.c; the row pictures of
+cellar and cavern are pixel-identical before and after, apart from the two new
+kinds (jars, water lilies).
+- Shallow puddles in the floor must not share the lake's blue: in the first
+  pictures they read as holes. They are now pale.
+- In the dungeon the lake is one water piece per 12 x 12 cell under the whole
+  floor, at PARTES_AQUAE_LIBRA. The rules know nothing of water: a gap is a gap,
+  and whoever falls passes the surface and is put back as before.
+- Themes turn over the floors seen from above (1 cellar, 3 cistern, 4 cavern, 6
+  cellar ...), because every third floor from the second is played from the side.
+  A plain "every third floor" would have given the caverns only side floors.
+- The per-room piece cache of the dungeon drawing grew from 192 to 512 entries:
+  when it is full, a piece has a body but is not drawn.
+
+## 2026-12-28: splash and water sound
+
+- harena_descensus_aquam_gradui compares heights before and after a step; a
+  crossing of PARTES_AQUAE_LIBRA makes one splash. No rule changes.
+- The slime-blue drops alone vanish against the lake; the white ones carry it.
+- The stream loop (soni/rivus.wav, or the generated one) runs as a second layer
+  of the arena background, at gain 0 away from cistern floors. Its level (0.13)
+  and the generated splash were set by numbers, not by ear.

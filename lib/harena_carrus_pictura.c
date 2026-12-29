@@ -10,7 +10,9 @@
 #include <string.h>
 
 #define FERRI_Z          0.55f
-#define TIBICINUM_ALTUM  11.0f
+#define TIBICINUM_ALTUM  24.0f    /* infra quadrum etiam in montibus */
+#define TRABIUM          VIII
+#define TIGNORUM_PASSUS  0.7f
 #define TIBICINUM_LATUS  3.25f
 #define ROTAE_RADIUS     0.24f
 #define ROTAE_X          0.58f
@@ -23,7 +25,7 @@
 #define INCLINATIO       9.0f
 #define RECESSUS         1.12f    /* paulo longius quam saltator: via
                                    * praevideatur */
-#define VISA_ULTRA       28.0f
+#define VISA_ULTRA       18.0f    /* ad amplitudinem I */
 #define SCALAE_POST      7.0f     /* post metam */
 #define CLIVI_CELERITAS  0.25f    /* carrus ad clivum se vertit */
 
@@ -53,6 +55,9 @@ structura HarenaCarrusPictura {
                       f32  oculus_y_prior;
                       f32  oculus_x;
                       f32  oculus_y;
+                      f32  amplitudo_prior;
+                      f32  amplitudo;
+                      f32  amplitudo_nunc;   /* huius quadri */
                       f32  pars;
                       f32  medium_x;
                       f32  medium_y;
@@ -80,15 +85,16 @@ _tractum_struere (
                      HarenaForma* forma)
 {
     StatuaStructor* s        = statua_structor_creare(p->piscina);
-               s32  ferrum   = statua_structor_materia(s, 150.0f, 164.0f,
+               s32  ferrum   = statua_structor_materia(s, 150.0f,
+                   164.0f,
                    180.0f, FALSUM);
-               s32  ligna[II];
-               s32  tibicen  = statua_structor_materia(s, 104.0f, 72.0f,
+               s32 ligna[II];
+               s32 tibicen  = statua_structor_materia(s, 104.0f, 72.0f,
                    46.0f, FALSUM);
-               f32  l        = t->x_finis - t->x_initii;
-               f32  clivus   = (t->y_finis - t->y_initii) / l;
-               f32  x;
-               i32  k;
+               f32 l       = t->x_finis - t->x_initii;
+               f32 clivus  = (t->y_finis - t->y_initii) / l;
+               f32 x;
+               i32 k;
 
     ligna[ZEPHYRUM]  = statua_structor_materia(s, 150.0f, 104.0f, 62.0f,
         FALSUM);
@@ -104,12 +110,20 @@ _tractum_struere (
         statua_structor_tubus(s, tibicen, _v(0.0f, -0.42f, z), 0.17f,
             _v(l, clivus * l - 0.42f, z), 0.17f, IV, 0.0f, 1.0f, VERUM);
     }
-    per (x = 0.3f, k = ZEPHYRUM; x < l; x += 0.7f, k++)
+    /* tigna et tibicines in quadris mundi, ne in tractibus vicinis
+     * geminentur aut desint */
+    k = (i32)(s32)ceil((f64)((t->x_initii + 60.0f) / TIGNORUM_PASSUS));
+    per (x = (f32)k * TIGNORUM_PASSUS - 60.0f - t->x_initii; x < l;
+        x += TIGNORUM_PASSUS, k++)
     {
+        si (   (t->liber_initio && x < 0.4f)
+            || (t->liber_fine && x > l - 0.4f))
+        {
+            perge;                /* ibi trabs rubra est */
+        }
         statua_structor_capsa(s, ligna[k % II], _v(x, clivus * x
             - 0.28f, 0.0f), _v(0.34f, 0.13f, 1.75f));
     }
-    /* tibicines in quadris mundi, ne in tractibus vicinis geminentur */
     x = (f32)ceil((f64)(t->x_initii / TIBICINUM_LATUS))
         * TIBICINUM_LATUS - t->x_initii;
     per (; x < l; x += TIBICINUM_LATUS)
@@ -122,7 +136,7 @@ _tractum_struere (
                 k ? FERRI_Z : -FERRI_Z), _v(0.24f, TIBICINUM_ALTUM,
                 0.24f));
         }
-        per (k = ZEPHYRUM; k < III; k++)
+        per (k = ZEPHYRUM; k < TRABIUM; k++)
         {
             f32 h = y - 1.2f - (f32)k * 2.6f;
 
@@ -159,7 +173,7 @@ _carrum_struere (
     StatuaStructor* s      = statua_structor_creare(p->piscina);
                s32  lignum = statua_structor_materia(s, 162.0f, 104.0f,
                    62.0f, FALSUM);
-               s32  tabula = statua_structor_materia(s, 132.0f, 82.0f,
+               s32 tabula = statua_structor_materia(s, 132.0f, 82.0f,
                    50.0f, FALSUM);
                s32 ferrum = statua_structor_materia(s, 92.0f, 102.0f,
                    120.0f, FALSUM);
@@ -213,7 +227,7 @@ _rotam_struere (
     StatuaStructor* s      = statua_structor_creare(p->piscina);
                s32  ferrum = statua_structor_materia(s, 66.0f, 74.0f,
                    90.0f, FALSUM);
-               s32  radii  = statua_structor_materia(s, 178.0f, 188.0f,
+               s32 radii  = statua_structor_materia(s, 178.0f, 188.0f,
                    202.0f, FALSUM);
                i32 k;
 
@@ -283,7 +297,7 @@ _stalactitem_struere (
     statua_structor_tubus(s, lapis, _v(0.0f, 0.9f, 0.0f), 0.3f,
         _v(0.0f, 3.2f, 0.0f), 0.62f, VI, 0.0f, 1.0f, VERUM);
     statua_structor_tubus(s, lapis, _v(0.0f, 3.2f, 0.0f), 0.62f,
-        _v(0.0f, 12.0f, 0.0f), 1.5f, VII, 0.0f, 1.0f, VERUM);
+        _v(0.0f, 24.0f, 0.0f), 2.4f, VII, 0.0f, 1.0f, VERUM);
     per (k = ZEPHYRUM; k < IV; k++)
     {
         f32 x = ((f32)k - 1.5f) * 0.62f;
@@ -305,7 +319,7 @@ _glandem_struere (
     StatuaStructor* s      = statua_structor_creare(p->piscina);
                s32  corpus = statua_structor_materia(s, 244.0f, 170.0f,
                    66.0f, FALSUM);
-               s32  cupula = statua_structor_materia(s, 132.0f, 84.0f,
+               s32 cupula = statua_structor_materia(s, 132.0f, 84.0f,
                    46.0f, FALSUM);
 
     statua_structor_gleba(s, corpus, _v(0.0f, 0.0f, 0.0f), _v(0.26f,
@@ -463,8 +477,8 @@ harena_carrus_picturam_gradui (
     }
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
-        constans HarenaCarrusCorpus* corpus = &p->c->corpora[k];
-                              Locus* l      = &p->nunc[k];
+        constans HarenaCarrusCorpus* corpus  = &p->c->corpora[k];
+                              Locus* l       = &p->nunc[k];
 
         p->prior[k]  = *l;
         l->x         = corpus->x;
@@ -477,10 +491,12 @@ harena_carrus_picturam_gradui (
         }
         p->abfuit[k] = p->c->abest[k];
     }
-    p->oculus_x_prior  = p->oculus_x;
-    p->oculus_y_prior  = p->oculus_y;
-    p->oculus_x        = p->c->oculus_x;
-    p->oculus_y        = p->c->oculus_y;
+    p->oculus_x_prior   = p->oculus_x;
+    p->oculus_y_prior   = p->oculus_y;
+    p->amplitudo_prior  = p->amplitudo;
+    p->amplitudo        = p->c->oculus_amplitudo;
+    p->oculus_x         = p->c->oculus_x;
+    p->oculus_y         = p->c->oculus_y;
 }
 
 b32
@@ -489,7 +505,7 @@ harena_carrus_picturam_incipere (
            StatuaPictrix* sp,
    constans HarenaCarrus* c)
 {
-               i32  pallium = (i32)(c->profunditas > ZEPHYRUM
+               i32 pallium = (i32)(c->profunditas > ZEPHYRUM
                    ? c->profunditas - I : ZEPHYRUM) % HARENA_PALLIA;
     StatuaStructor* s;
                s32  lucens;
@@ -553,9 +569,13 @@ harena_carrus_oculus (
         - p->oculus_x_prior) * pars;
     p->medium_y    = p->oculus_y_prior + (p->oculus_y
         - p->oculus_y_prior) * pars;
-    o->x           = p->medium_x;
-    o->y           = p->medium_y;
-    o->distantia   = mores.oculi_distantia * RECESSUS;
+    p->amplitudo_nunc = p->amplitudo_prior + (p->amplitudo
+        - p->amplitudo_prior) * pars;
+    o->x = p->medium_x;
+    o->y = p->medium_y;
+    o->z = 0.0f;
+    o->distantia   = mores.oculi_distantia * RECESSUS
+        * p->amplitudo_nunc;
     o->inclinatio  = INCLINATIO;
     o->campus      = mores.oculi_campus;
 }
@@ -626,8 +646,10 @@ _videtur (
                              f32  x_initii,
                              f32  x_finis)
 {
-    redde x_finis > p->medium_x - VISA_ULTRA
-        && x_initii < p->medium_x + VISA_ULTRA;
+    f32 ultra = VISA_ULTRA * p->amplitudo_nunc;
+
+    redde x_finis > p->medium_x - ultra
+        && x_initii < p->medium_x + ultra;
 }
 
 vacuum
@@ -671,7 +693,7 @@ harena_carrus_locare (
     }
     per (k = ZEPHYRUM; k < c->glandium; k++)
     {
-        si (!p->c->captae[k] && _videtur(p, c->glandes[k].x,
+        si (   !p->c->captae[k] && _videtur(p, c->glandes[k].x,
             c->glandes[k].x))
         {
             harena_formam_locare(index, &p->glans, c->glandes[k].x,

@@ -1,11 +1,17 @@
 /* harena_carrus_campus.h - VIA FERRATA GENITA: cursus carri fossorii
  * ex semine et profunditate
  *
- * Carrus ipse volvitur, celeritate una; lusor solum salit, et quo
- * diutius bulla tenetur eo altius. Via ex TRACTIBUS rectis constat,
- * inter quos lacunae sunt; in ferro SAXA iacent, supra ea interdum
- * STALACTITES pendent (saltus altus tum nocet). Lucernae viam in
- * sectiones dividunt: a proxima resurgitur.
+ * Carrus ipse volvitur; lusor solum salit, et quo diutius bulla tenetur
+ * eo altius (HARENA_CARRUS_TENENDI_SUMMUM gradus). Via ex TRACTIBUS
+ * rectis constat, inter quos lacunae sunt; in ferro SAXA iacent, supra
+ * ea interdum STALACTITES pendent (saltus altus tum nocet). Lucernae
+ * viam in sectiones dividunt: a proxima resurgitur. Sectiones quaedam
+ * MONTES habent: ascensus et lapsus longi.
+ *
+ * CELERITAS: ferrum quodque suam petit (harena_carrus_velocitas:
+ * sursum tardius, deorsum citius), carrus paulatim ad eam venit. In
+ * aere celeritas non mutatur: qui e clivo salit impetum secum fert, et
+ * post descensum demum tardatur.
  *
  * LEX UNA: harena_carrus_corpus_gradi et ludum et probationem movet.
  * Probatio severa est: fines ferri breviores, obstacula maiora, nulla
@@ -26,12 +32,13 @@
 #include "latina.h"
 #include "piscina.h"
 
-#define HARENA_CARRUS_TRACTUS     256u
+#define HARENA_CARRUS_TRACTUS     384u
 #define HARENA_CARRUS_OBICES      96u
 #define HARENA_CARRUS_SALTUS      96u
 #define HARENA_CARRUS_STATIONES   12u
 #define HARENA_CARRUS_GLANDES     24u
 #define HARENA_CARRUS_FENESTRA    8u       /* gradus: 0.13 secundae */
+#define HARENA_CARRUS_TENENDI_SUMMUM 46u   /* ultra: nihil additur */
 #define HARENA_CARRUS_INTERVALLUM 2.5f     /* carrus alter post primum */
 
 /* vexilla gradus */
@@ -80,7 +87,7 @@ nomen structura {
                     i32 obicum;
       HarenaCarrusLocus stationes[HARENA_CARRUS_STATIONES];
                     i32 stationum;
-                    f32 celeritas;      /* unitates per secundam */
+                    f32 celeritas;      /* in plano; per secundam */
                     f32 finis_x;
                     b32 plenus;         /* tabulae exceduntur: vitium */
     /* haec probatio scribit */
@@ -95,6 +102,7 @@ nomen structura {
     f32 x;
     f32 y;                    /* rotae in ferro */
     f32 vy;
+    f32 velocitas;            /* dextrorsum, per secundam */
     b32 in_ferro;
     b32 saltus_prior;
     b32 levat;                /* bulla adhuc tenta, sursum */
@@ -102,6 +110,7 @@ nomen structura {
     i32 mora;                 /* paulo post finem ferri adhuc licet */
     i32 tenti;                /* gradus a saltu: automaton */
     f32 libra;                /* ferri ultimi */
+    f32 clivi_vy;             /* motus eius sursum: volatus eum fert */
     i32 tractus;              /* indices: numquam retro */
     i32 obex_primus;
     i32 obex;                 /* offensus */
@@ -131,6 +140,14 @@ harena_carrus_libra (
                             f32  margo,
                             i32* tractus,
                             f32* y);
+
+/* celeritas quam ferrum ad @x petit; @tractus ut in
+ * harena_carrus_libra */
+f32
+harena_carrus_velocitas (
+    constans HarenaCarrusCampus* campus,
+                            f32  x,
+                            i32* tractus);
 
 /* carrus in ferro ad @x. FALSUM: ferrum ibi deest */
 b32
