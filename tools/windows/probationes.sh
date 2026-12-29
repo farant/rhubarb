@@ -164,8 +164,22 @@ FONTES_BONI="$(find "$EX/obi" -name '*.obj' | wc -l)"
 echo "fontes clausurarum: $FONTES_BONI/$FONTES_OMNES compilati"
 
 # ---- IV. probatio quaeque ---------------------------------------------
+# Progressus: linea per XXV probationes finitas (cursus plenus aliter
+# dimidiam horam silet). In effusionem solam scribitur, numquam in
+# summam.
+probatio_nuntiata () {
+    local acta gradus
+    probatio_una "$1"
+    acta=("$EX"/acta/*.res)
+    gradus=$((${#acta[@]} / 25))
+    # mkdir atomicum: linea quaeque semel, etiam si duae simul finiunt
+    if [ "$gradus" -gt 0 ] && [ ! -d "$EX/progressus/$gradus" ] \
+        && mkdir "$EX/progressus/$gradus" 2> /dev/null; then
+        printf 'progressus: %d ex %d, %(%H:%M)T\n' "${#acta[@]}" "$NUMERUS" -1
+    fi
+}
 probatio_una () {
-    local f t partes desunt o obi
+    local f t partes desunt o obi dir titulus
     f="$1"
     # sera iuvenis manet: sera.sh tenentem vivum post LX min derelinquit
     [ -d "${SERA_TENTA:-}" ] && touch "$SERA_TENTA"
@@ -179,9 +193,13 @@ probatio_una () {
         | awk -F'\t' '$1=="O" || $1=="V" {print $2}')"
     desunt=""
     obi=""
+    # sine processibus filiis: clausurae magnae plagulas DCC habent, et
+    # quisque processus in Windows tarde nascitur
     for o in $partes; do
-        o="$EX/obi/$(dirname "$o" | sed 's|/|__|g')/$(basename "$o" .c).obj"
-        if [ -f "$o" ]; then obi="$obi $o"; else desunt="$desunt $(basename "$o" .obj)"; fi
+        case "$o" in */*) dir="${o%/*}" ;; *) dir="." ;; esac
+        titulus="${o##*/}"; titulus="${titulus%.c}"
+        o="$EX/obi/${dir//\//__}/$titulus.obj"
+        if [ -f "$o" ]; then obi="$obi $o"; else desunt="$desunt $titulus"; fi
     done
     if [ -n "$desunt" ]; then
         echo "$t NON_AEDIFICATA fontes:$desunt" | cut -c1-200 > "$EX/acta/$t.res"
@@ -211,9 +229,10 @@ probatio_una () {
         echo "$t FRACTA $codex" > "$EX/acta/$t.res"
     fi
 }
-export -f probatio_una
-export VEXILLA_PROBATIONIS
-xargs -P "$OPERARII" -I{} bash -c 'probatio_una {}' < "$EX/electae.txt"
+export -f probatio_una probatio_nuntiata
+export VEXILLA_PROBATIONIS NUMERUS
+mkdir -p "$EX/progressus"
+xargs -P "$OPERARII" -I{} bash -c 'probatio_nuntiata {}' < "$EX/electae.txt"
 
 cat "$EX"/acta/*.res | sort > "$EX/summa.txt"
 VIRIDES="$(grep -c ' VIRIDIS$' "$EX/summa.txt")"
