@@ -30,10 +30,12 @@ harena_descensus_picturam_creare (
     p->saltus       = harena_saltus_pictura_creare(piscina);
     p->carrus       = harena_carrus_pictura_creare(piscina);
     p->vorago       = harena_vorago_pictura_creare(piscina);
+    p->circus       = harena_circus_pictura_creare(piscina);
     p->bellum       = harena_bellum_pictura_creare(piscina);
     redde pictura && gigantis && p->hypogei && p->mercium && p->saltus
         && p->carrus && p->vorago && p->bellum && p->iactuum
-        && p->elementorum && p->faucium && p->machinarum;
+        && p->elementorum && p->faucium && p->machinarum
+        && p->circus;
 }
 
 /* quota pars gradus proximi tempore @mundi transierit */
@@ -151,10 +153,16 @@ harena_descensus_picturam_locare (
     p->descensus       = d;
     p->gigas_pingitur  = FALSUM;
     harena_gigas_picturam_dimittere(p->gigantis, p->pictura);
-    harena_picturam_athletas_celare(p->pictura, d->in_voragine);
+    harena_picturam_athletas_celare(p->pictura, d->in_voragine
+        || d->in_circo);
+    harena_picturam_libere(p->pictura, NIHIL, ZEPHYRUM);
     harena_picturam_fauces_ponere(p->pictura, 0.0f, 0.0f, 0.0f);
     harena_fauces_picturam_vacare(p->faucium, p->pictura);
     p->pugna = NIHIL;             /* loci prioris */
+    si (!d->in_circo)
+    {
+        harena_circus_picturam_dimittere(p->circus, p->pictrix);
+    }
     si (d->in_bello)
     {
         harena_saltus_picturam_dimittere(p->saltus, p->pictrix);
@@ -183,6 +191,20 @@ harena_descensus_picturam_locare (
         redde VERUM;
     }
     harena_vorago_picturam_dimittere(p->vorago, p->pictrix);
+    si (d->in_circo)
+    {
+        harena_saltus_picturam_dimittere(p->saltus, p->pictrix);
+        harena_carrus_picturam_dimittere(p->carrus, p->pictrix);
+        si (!harena_circus_picturam_incipere(p->circus, p->pictrix,
+            p->pictura, d->circus))
+        {
+            redde FALSUM;
+        }
+        harena_picturam_a_latere(p->pictura, NIHIL);
+        harena_picturam_locum_ponere(p->pictura, harena_circus_locare,
+            p->circus);
+        redde VERUM;
+    }
     si (d->in_carro)
     {
         harena_saltus_picturam_dimittere(p->saltus, p->pictrix);
@@ -256,6 +278,11 @@ harena_descensus_picturam_gradui (
     {
         harena_carrus_picturam_gradui(p->carrus);
         harena_carrus_picturam_scintillare(p->carrus, p->pictura);
+        redde;
+    }
+    si (p->descensus->in_circo)
+    {
+        harena_circus_picturam_gradui(p->circus);
         redde;
     }
     si (p->descensus->in_voragine)
@@ -336,9 +363,9 @@ harena_descensus_sonare (
     {
         redde;
     }
-    si (d->in_carro)
+    si (d->in_carro || d->in_circo)
     {
-        per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+        per (k = ZEPHYRUM; d->in_carro && k < PUGNA_ATHLETAE; k++)
         {
             harena_sonum_rotarum(sonus, k, d->carrus->corpora[k].x,
                 harena_carrus_rotae(d->carrus, k));
@@ -467,6 +494,7 @@ harena_descensus_oculus (
                        f32  pars)
 {
     HarenaOculusLateralis oculus;
+    HarenaOculusLiber     liberi[HARENA_PICTURAE_OCULI];
 
     si (p->descensus->in_saltu)
     {
@@ -477,6 +505,11 @@ harena_descensus_oculus (
     {
         harena_carrus_oculus(p->carrus, pars, &oculus);
         harena_picturam_a_latere(p->pictura, &oculus);
+    }
+    si (p->descensus->in_circo)
+    {
+        harena_picturam_libere(p->pictura, liberi, harena_circus_oculos(
+            p->circus, pars, liberi));
     }
     si (p->descensus->in_voragine)
     {

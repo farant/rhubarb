@@ -35,6 +35,7 @@ structura AmbulatorHypogeum {
                  Pugna  prior;
 AmbulatorHypogeumMores  mores;         /* vocantis */
      HarenaFaucesMores  faucium;
+         VehiculiMores  vehiculorum;
               Ligamina  ligamina;
            GradusAequi  aequi;
            HarenaSonus  sonus;
@@ -75,6 +76,7 @@ ambulator_hypogeum_creare (
     h->piscina  = piscina;
     h->sp       = sp;
     h->faucium  = harena_fauces_mores_ordinarii();
+    vehiculi_mores_ordinarii(&h->vehiculorum);
     h->scriptura  = tabula_pixelorum_creare_nuda(piscina,
         HARENA_SCRIPTURAE_LATITUDO, HARENA_SCRIPTURAE_ALTITUDO);
     si (   !h->scriptura
@@ -105,11 +107,13 @@ _mores (
     m.iactus      = h->mores.iactuum;
     m.elementa    = h->mores.elementorum;
     m.fauces      = &h->faucium;
+    m.vehiculorum = &h->vehiculorum;
     m.saltus_per  = h->mores.visus->saltus_per;
     m.carrus_per  = h->mores.visus->carrus_per;
     m.vorago_per  = h->mores.visus->vorago_per;
     m.bellum_per  = h->mores.visus->bellum_per;
     m.machinae    = h->mores.visus->machinae;
+    m.circus_per  = h->mores.visus->circus_per;
     redde m;
 }
 
@@ -271,6 +275,11 @@ _voluntas (
         || ligamina_tenta(l, HARENA_ACTIO_SALTUS);
     v.fuga    = ligamina_ictum(l, HARENA_ACTIO_FUGA)
         || ligamina_tenta(l, HARENA_ACTIO_FUGA);
+    si (h->descensus.in_circo)
+    {
+        v.fuga = v.fuga || ligamina_ictum(l, HARENA_ACTIO_IACTUS)
+            || ligamina_tenta(l, HARENA_ACTIO_IACTUS);
+    }
     redde v;
 }
 
@@ -472,6 +481,8 @@ _scribere (
         ? harena_scripturae_vis_voraginis(d->vorago, d->adventus)
         : d->in_carro
         ? harena_scripturae_vis_carri(d->carrus, d->adventus)
+        : d->in_circo
+        ? harena_scripturae_vis_circi(d->circus, d->adventus)
         : harena_scripturae_vis(&d->hypogeum, d->in_saltu
         ? d->saltus : NIHIL, d->adventus));
     harena_scriptura_vita(s, ZEPHYRUM,
@@ -494,6 +505,11 @@ _scribere (
     alioquin si (d->in_carro)
     {
         harena_scriptura_carrus(s, d->carrus, &h->pugna, &d->merces,
+            h->mores.mercium, d->adventus);
+    }
+    alioquin si (d->in_circo)
+    {
+        harena_scriptura_circus(s, d->circus, &h->pugna, &d->merces,
             h->mores.mercium, d->adventus);
     }
     alioquin

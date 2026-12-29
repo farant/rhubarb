@@ -25,6 +25,7 @@
 #include "gigas_mores.h"
 #include "harena_bellum.h"
 #include "harena_carrus.h"
+#include "harena_circus.h"
 #include "harena_dolia.h"
 #include "harena_elementa.h"
 #include "harena_fauces.h"
@@ -36,6 +37,7 @@
 #include "harena_vorago.h"
 #include "piscina.h"
 #include "pugna.h"
+#include "vehiculum.h"
 
 #define HARENA_DESCENSUS_CASUS   45u    /* gradus post casum: tum demum
                                          * ictus novus resuscitat */
@@ -52,11 +54,13 @@ nomen structura {
     constans HarenaIactusMores* iactus;       /* NIHIL: nemo iacit */
   constans HarenaElementaMores* elementa;     /* NIHIL: nulla */
     constans HarenaFaucesMores* fauces;      /* NIHIL: nemo foramen fit */
+        constans VehiculiMores* vehiculorum;  /* NIHIL: nullus circus */
                            s32  saltus_per;   /* HarenaMores */
                            s32  carrus_per;
                            s32  vorago_per;
                            s32  bellum_per;
                            s32  machinae;     /* harena.machinae */
+                           s32  circus_per;
 } HarenaDescensusMores;
 
 /* qualia sola descensus habeat */
@@ -65,7 +69,8 @@ nomen enumeratio {
     HARENA_DESCENSUS_SALTUS,
     HARENA_DESCENSUS_CARRUS,
     HARENA_DESCENSUS_VORAGO,
-    HARENA_DESCENSUS_BELLUM
+    HARENA_DESCENSUS_BELLUM,
+    HARENA_DESCENSUS_CIRCUS
 } HarenaDescensusLocus;
 
 nomen enumeratio {
@@ -95,6 +100,8 @@ nomen structura {
       HarenaBellum* bellum;
                b32  in_bello;       /* item; oculus obliquus ut in
                                      * hypogeo, potentiae lusoris manent */
+      HarenaCircus* circus;
+               b32  in_circo;       /* item; oculus post vehiculum */
                i64  semen;
                i32  adventus;       /* gradus in loco novo */
                i32  post_casum;        /* gradus post casum */
@@ -157,6 +164,14 @@ harena_descensus_in_carrum (
 /* idem foramine quod mensam et cameram devorat (harena_vorago.h) */
 b32
 harena_descensus_in_voraginem (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas);
+
+/* idem in circo vehiculorum (harena_circus.h) */
+b32
+harena_descensus_in_circum (
                   HarenaDescensus* d,
                             Pugna* pugna,
     constans HarenaDescensusMores* mores,

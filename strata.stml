@@ -179,6 +179,9 @@
              utitur="fixus genitor polyhedrum superficies textura_genita"/>
     <familia titulus="solidum" moduli="solidum" utitur="fixus polyhedrum"/>
     <familia titulus="polyhedrum" moduli="polyhedrum"/>
+    <familia titulus="vehiculum"
+             descriptio="vehiculum quattuor elateribus nitens et curriculum clausum: motus, lapsus, dux; certamen ipsum ignorat"
+             moduli="curriculum vehiculum vehiculum_constitutio"/>
     <familia titulus="corpora"
              descriptio="corpora rigida: formae et moles, arbor capsarum, tactus, mundus"
              moduli="corpora corpora_articuli
@@ -232,7 +235,9 @@
              moduli="explosio harena_dolia harena_acta harena_apparatus harena_arbor harena_artes
                      harena_bellum harena_bellum_campus harena_bellum_pictura
                      harena_carrus harena_carrus_campus
-                     harena_carrus_pictura harena_conclave harena_descensus
+                     harena_carrus_pictura
+                     harena_circus harena_circus_campus harena_circus_pictura
+                     harena_conclave harena_descensus
                      harena_descensus_pictura harena_elementa
                      harena_elementa_pictura harena_fauces
                      harena_fauces_pictura harena_fenestra

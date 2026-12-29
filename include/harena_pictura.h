@@ -94,6 +94,48 @@ harena_picturam_a_latere (
                      HarenaPictura* pictura,
     constans HarenaOculusLateralis* oculus);
 
+/* oculus liber in mundo, ut post vehiculum. Gyrus radiani: directio
+ * (sin, cos) in plano (x, z), ut ante_x, ante_z */
+nomen structura {
+    StereometriaVector locus;
+                   f32 gyrus;
+                   f32 inclinatio;          /* gradus sub horizonte */
+                   f32 campus;
+                   f32 umbrarum_distantia;
+                   f32 nebula[III];         /* et caelum ipsum */
+                   f32 nebulae_densitas;
+} HarenaOculusLiber;
+
+#define HARENA_PICTURAE_OCULI  II
+
+/* pro oculo obliquo et laterali, donec @numerus ZEPHYRUM ponitur.
+ * Copiantur. Duo: fenestra in partem superam et inferam dividitur */
+vacuum
+harena_picturam_libere (
+                 HarenaPictura* pictura,
+    constans HarenaOculusLiber* oculi,
+                           i32  numerus);
+
+#define HARENA_PICTURAE_SEDENTES VI
+
+/* persona quaevis quolibet loco, stans, ex HarenaLocator vocanda.
+ * @sedes: memoria positurae, 0 .. HARENA_PICTURAE_SEDENTES. @locus:
+ * pedes; inclinationes licent */
+vacuum
+harena_picturam_personam_locare (
+                  HarenaPictura* pictura,
+                  StatuaLocatae* index,
+                            i32  sedes,
+                            i32  persona,
+    constans StereometriaMatrix* locus,
+                            f32  tempus);
+
+/* persona athletae in quadro ultimo picto (index personae) */
+i32
+harena_picturae_persona (
+    constans HarenaPictura* pictura,
+                       i32  athleta);
+
 /* athletae nec pinguntur nec quidquid eorum */
 vacuum
 harena_picturam_athletas_celare (

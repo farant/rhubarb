@@ -30,6 +30,7 @@
 #include "harena_mores.h"
 #include "harena_pictura.h"
 #include "harena_carrus_pictura.h"
+#include "harena_circus_pictura.h"
 #include "harena_saltus_pictura.h"
 #include "harena_scriptura.h"
 #include "harena_sonus.h"
@@ -46,6 +47,7 @@ nomen structura {
        HarenaSaltusPictura* saltus;
        HarenaCarrusPictura* carrus;
        HarenaVoragoPictura* vorago;
+       HarenaCircusPictura* circus;
        HarenaBellumPictura* bellum;
         HarenaGigasPictura* gigantis;
        HarenaMercesPictura* mercium;
