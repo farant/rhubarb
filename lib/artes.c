@@ -1,0 +1,456 @@
+/* artes.c - vide artes.h */
+
+#include "artes.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define VERSIO          I
+#define NODI_OMNES      (((i32)I << ARTES_NODI) - I)
+#define CONCURSUS_OMNES (((i32)I << (i32)ARTES_CONCURSUUM) - I)
+
+hic_manens constans s32 PRETIA[ARTES_ORDINES] = { I, I, II };
+
+/* verba prima septem et altera septem ramis respondent */
+hic_manens constans character* constans PRIMA[ARTES_VERBA] = {
+    "Crazy", "Bouncy", "Mighty", "Leafy", "Frosty", "Fiery", "Stormy",
+    "Golden", "Secret", "Royal", "Wild", "Silly", "Happy", "Sneaky",
+    "Super", "Tiny"
+};
+
+hic_manens constans character* constans ALTERA[ARTES_VERBA] = {
+    "Party", "Pinball", "Giant", "Garden", "Blizzard", "Volcano",
+    "Thunder", "Acorn", "Cannon", "Dragon", "Wizard", "Rocket",
+    "Squirrel", "Knight", "Comet", "Turtle"
+};
+
+hic_manens constans structura {
+    constans character* titulus;
+    constans character* descriptio;
+    constans character* indicium;
+} CONCURSUS[ARTES_CONCURSUUM] = {
+    { "Steam burst", "Fire on a frozen enemy bursts into steam",
+        "Frost + Fire" },
+    { "Firebomb", "Lightning makes a burning enemy explode",
+        "Fire + Electric" },
+    { "Shocking ice", "Lightning hits everyone on the same ice",
+        "Electric + ice on the floor" },
+    { "Fire brigade", "Frost puts out a burning enemy",
+        "Something is on fire..." },
+    { "Smash", "Hit a frozen enemy and it shatters",
+        "Frost + any hit" },
+    { "Avalanche", "Three shattered within one second",
+        "Frost + a crowd" },
+    { "Long chain", "Lightning struck four times at once",
+        "Electric + a crowd" },
+    { "Rainbow acorn", "One acorn hits with all three elements",
+        "Frost + Fire + Electric" },
+    { "Magic garden", "A turret shoots an element",
+        "Sprout + an element" },
+    { "Grandchildren", "A turret grew another turret",
+        "The top of the Sprout branch" },
+    { "Snowball fight", "An acorn grew four times, then hit",
+        "The Bounce branch" },
+    { "Juggling", "Hit an enemy while it is up in the air",
+        "Launch + a second acorn" },
+    { "Good hands", "Caught three acorns within one second",
+        "Boomerang + more acorns" },
+    { "Steam train", "One acorn left both ice and fire behind",
+        "Two trails" }
+};
+
+#define V_(modus)  IACTUS_VEXILLUM(modus)
+
+/* singulae puncta decem non excedunt */
+hic_manens constans i32 EXEMPLA[] = {
+    V_(IACTUS_RESILI) | V_(IACTUS_CRESCE) | V_(IACTUS_FRIGIDA)
+        | V_(IACTUS_CONGELA) | V_(IACTUS_VIA_GLACIEI),
+    V_(IACTUS_GERMINA) | V_(IACTUS_VIGE) | V_(IACTUS_PROPAGA)
+        | V_(IACTUS_IGNEA),
+    V_(IACTUS_FINDE) | V_(IACTUS_QUINQUE) | V_(IACTUS_CIRCUMDA)
+        | V_(IACTUS_FULGENS) | V_(IACTUS_ATTRAHE)
+};
+
+vacuum
+artes_incipere (
+    Artes* a)
+{
+    i32 k;
+
+    memset(a, ZEPHYRUM, magnitudo(*a));
+    a->puncta = ARTES_PUNCTA;
+    per (k = ZEPHYRUM; k < (i32)(magnitudo(EXEMPLA)
+        / magnitudo(EXEMPLA[ZEPHYRUM])); k++)
+    {
+        a->nodi[ZEPHYRUM] = EXEMPLA[k];
+        artes_servare(a, ZEPHYRUM, k);
+    }
+    a->nodi[ZEPHYRUM] = ZEPHYRUM;
+}
+
+b32
+artes_punctum_addere (
+    Artes* a)
+{
+    si (a->puncta >= (s32)ARTES_PUNCTA_SUMMA)
+    {
+        redde FALSUM;
+    }
+    a->puncta++;
+    redde VERUM;
+}
+
+s32
+artes_pretium (
+    i32 nodus)
+{
+    redde nodus < ARTES_NODI ? PRETIA[nodus / IACTUS_RAMI] : ZEPHYRUM;
+}
+
+interior s32
+_impensa (
+    i32 nodi)
+{
+    s32 summa = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < ARTES_NODI; k++)
+    {
+        summa += nodi & IACTUS_VEXILLUM(k) ? artes_pretium(k)
+            : ZEPHYRUM;
+    }
+    redde summa;
+}
+
+s32
+artes_residua (
+    constans Artes* a,
+               i32  lusor)
+{
+    redde a->puncta - _impensa(a->nodi[lusor]);
+}
+
+b32
+artes_habet (
+    constans Artes* a,
+               i32  lusor,
+               i32  nodus)
+{
+    redde (a->nodi[lusor] & IACTUS_VEXILLUM(nodus)) != ZEPHYRUM;
+}
+
+ArtesExitus
+artes_iudicare (
+    constans Artes* a,
+               i32  lusor,
+               i32  nodus)
+{
+    si (artes_habet(a, lusor, nodus))
+    {
+        redde ARTES_ABLATA;
+    }
+    si (   nodus >= ARTES_NODI || (nodus >= IACTUS_RAMI
+        && !artes_habet(a, lusor, nodus - IACTUS_RAMI)))
+    {
+        redde ARTES_CLAUSA;
+    }
+    redde artes_residua(a, lusor) < artes_pretium(nodus) ? ARTES_PAUPER
+        : ARTES_ADDITA;
+}
+
+ArtesExitus
+artes_mutare (
+    Artes* a,
+      i32  lusor,
+      i32  nodus)
+{
+    ArtesExitus exitus = artes_iudicare(a, lusor, nodus);
+
+    si (exitus == ARTES_ADDITA)
+    {
+        a->nodi[lusor] |= IACTUS_VEXILLUM(nodus);
+    }
+    si (exitus == ARTES_ABLATA)
+    {
+        per (; nodus < ARTES_NODI; nodus += IACTUS_RAMI)
+        {
+            a->nodi[lusor] &= ~IACTUS_VEXILLUM(nodus);
+        }
+    }
+    redde exitus;
+}
+
+vacuum
+artes_reddere_omnes (
+    Artes* a,
+      i32  lusor)
+{
+    a->nodi[lusor] = ZEPHYRUM;
+}
+
+i32
+artes_ponere (
+    Artes* a,
+      i32  lusor,
+      i32  nodi)
+{
+    i32 k;
+
+    a->nodi[lusor] = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < ARTES_NODI; k++)
+    {
+        si (nodi & IACTUS_VEXILLUM(k))
+        {
+            (vacuum)artes_mutare(a, lusor, k);
+        }
+    }
+    redde a->nodi[lusor];
+}
+
+/* rami duo in quibus plurima impensa sunt */
+interior vacuum
+_titulum_fingere (
+    ArtesServata* s)
+{
+    s32 maxima = -I;
+    s32 altera = -I;
+    i32 ramus;
+
+    s->primum   = ZEPHYRUM;
+    s->alterum  = VII;
+    per (ramus = ZEPHYRUM; ramus < IACTUS_RAMI; ramus++)
+    {
+        s32 summa  = ZEPHYRUM;
+        i32 nodus;
+
+        per (nodus = ramus; nodus < ARTES_NODI; nodus += IACTUS_RAMI)
+        {
+            summa += s->nodi & IACTUS_VEXILLUM(nodus)
+                ? artes_pretium(nodus) : ZEPHYRUM;
+        }
+        si (summa > maxima)
+        {
+            si (maxima > ZEPHYRUM)
+            {
+                s->alterum = s->primum;
+            }
+            altera     = maxima;
+            maxima     = summa;
+            s->primum  = ramus;
+        }
+        alioquin si (summa > altera && summa > ZEPHYRUM)
+        {
+            altera      = summa;
+            s->alterum  = ramus;
+        }
+    }
+}
+
+vacuum
+artes_servare (
+    Artes* a,
+      i32  lusor,
+      i32  sedes)
+{
+    ArtesServata* s     = &a->servatae[sedes % ARTES_SERVATAE];
+             b32  nova  = s->nodi == ZEPHYRUM;
+
+    s->nodi = a->nodi[lusor];
+    si (nova)
+    {
+        _titulum_fingere(s);
+    }
+}
+
+b32
+artes_revocare (
+    Artes* a,
+      i32  lusor,
+      i32  sedes)
+{
+    constans ArtesServata* s = &a->servatae[sedes % ARTES_SERVATAE];
+
+    si (!s->nodi)
+    {
+        redde FALSUM;
+    }
+    (vacuum)artes_ponere(a, lusor, s->nodi);
+    redde VERUM;
+}
+
+interior i32
+_circumire (
+    i32 verbum,
+    s32 gradus)
+{
+    s32 summa = (s32)ARTES_VERBA;
+
+    redde (i32)((((s32)verbum + gradus) % summa + summa) % summa);
+}
+
+vacuum
+artes_titulum_mutare (
+    Artes* a,
+      i32  sedes,
+      s32  primum,
+      s32  alterum)
+{
+    ArtesServata* s = &a->servatae[sedes % ARTES_SERVATAE];
+
+    s->primum   = _circumire(s->primum, primum);
+    s->alterum  = _circumire(s->alterum, alterum);
+}
+
+vacuum
+artes_titulus (
+    constans Artes* a,
+               i32  sedes,
+         character* titulus)
+{
+    constans ArtesServata* s = &a->servatae[sedes % ARTES_SERVATAE];
+
+    titulus[ZEPHYRUM] = '\0';
+    si (s->nodi)
+    {
+        sprintf(titulus, "%s %s", PRIMA[s->primum],
+            ALTERA[s->alterum]);
+    }
+}
+
+b32
+artes_inventum (
+    constans Artes* a,
+    ArtesConcursus  concursus)
+{
+    redde (a->inventa & ((i32)I << (i32)concursus)) != ZEPHYRUM;
+}
+
+b32
+artes_invenire (
+             Artes* a,
+    ArtesConcursus  concursus)
+{
+    si (   (i32)concursus >= ARTES_CONCURSUUM || artes_inventum(a,
+        concursus))
+    {
+        redde FALSUM;
+    }
+    a->inventa |= (i32)I << (i32)concursus;
+    redde VERUM;
+}
+
+constans character*
+artes_concursus_titulus (
+    ArtesConcursus concursus)
+{
+    redde (i32)concursus < ARTES_CONCURSUUM
+        ? CONCURSUS[concursus].titulus : "";
+}
+
+constans character*
+artes_concursus_descriptio (
+    ArtesConcursus concursus)
+{
+    redde (i32)concursus < ARTES_CONCURSUUM
+        ? CONCURSUS[concursus].descriptio : "";
+}
+
+constans character*
+artes_concursus_indicium (
+    ArtesConcursus concursus)
+{
+    redde (i32)concursus < ARTES_CONCURSUUM
+        ? CONCURSUS[concursus].indicium : "";
+}
+
+vacuum
+artes_scribere (
+    constans Artes* a,
+         character* linea)
+{
+    i32 k;
+
+    linea += sprintf(linea, "artes %u %d %u", VERSIO, a->puncta,
+        a->inventa);
+    per (k = ZEPHYRUM; k < ARTES_LUSORES; k++)
+    {
+        linea += sprintf(linea, " %u", a->nodi[k]);
+    }
+    per (k = ZEPHYRUM; k < ARTES_SERVATAE; k++)
+    {
+        linea += sprintf(linea, " %u %u %u", a->servatae[k].nodi,
+            a->servatae[k].primum, a->servatae[k].alterum);
+    }
+}
+
+/* numerus proximus intra @summam; @linea promovetur */
+interior b32
+_numerum_legere (
+     constans character** linea,
+                    i32   summa,
+                    i32*  valor)
+{
+            character* finis;
+    insignatus longus  lectus;
+
+    si (**linea != ' ' || (*linea)[I] < '0' || (*linea)[I] > '9')
+    {
+        redde FALSUM;
+    }
+    lectus = strtoul(*linea, &finis, X);
+    si (lectus > summa)
+    {
+        redde FALSUM;
+    }
+    *linea = finis;
+    *valor = (i32)lectus;
+    redde VERUM;
+}
+
+b32
+artes_legere (
+                 Artes* a,
+    constans character* linea)
+{
+    Artes nova;
+      i32 versio;
+      i32 puncta;
+      i32 nodi[ARTES_LUSORES];
+      i32 k;
+
+    artes_incipere(&nova);
+    si (strncmp(linea, "artes", V) != ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    linea += V;
+    si (   !_numerum_legere(&linea, VERSIO, &versio)
+        || versio != VERSIO
+        || !_numerum_legere(&linea, ARTES_PUNCTA_SUMMA, &puncta)
+        || !_numerum_legere(&linea, CONCURSUS_OMNES, &nova.inventa))
+    {
+        redde FALSUM;
+    }
+    nova.puncta = (s32)puncta;
+    per (k = ZEPHYRUM; k < ARTES_LUSORES; k++)
+    {
+        si (!_numerum_legere(&linea, NODI_OMNES, &nodi[k]))
+        {
+            redde FALSUM;
+        }
+        (vacuum)artes_ponere(&nova, k, nodi[k]);
+    }
+    per (k = ZEPHYRUM; k < ARTES_SERVATAE; k++)
+    {
+        ArtesServata* s = &nova.servatae[k];
+
+        si (   !_numerum_legere(&linea, NODI_OMNES, &s->nodi)
+            || !_numerum_legere(&linea, ARTES_VERBA - I, &s->primum)
+            || !_numerum_legere(&linea, ARTES_VERBA - I, &s->alterum))
+        {
+            redde FALSUM;
+        }
+    }
+    *a = nova;
+    redde VERUM;
+}

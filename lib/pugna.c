@@ -719,7 +719,8 @@ _petita_facere (
         redde VERUM;
     }
     si (   saltus && a->petit_saltum > 0.0f
-        && (a->in_solo || a->saltus_usi < a->saltus_additi))
+        && (a->in_solo
+            || a->saltus_usi < (i32)m->saltus_aeris + a->saltus_additi))
     {
         _actum_ponere(a, PUGNA_LIBER);
         a->saltus_usi    = a->in_solo ? ZEPHYRUM : a->saltus_usi + I;

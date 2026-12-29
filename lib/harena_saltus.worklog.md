@@ -17,3 +17,21 @@
   `saltator_via.c`, or prove section by section.
 - The dungeon stands still at `transitus == 1` while a platforming floor
   is played. Its next step then goes down as always.
+
+## 2026-12-29: one double jump for everyone, and what you bought counts here
+
+The body of each player is now built every step by `_corpus` from
+harena_saltus_mores_corporis plus the athlete's upgrades: run speed
+scales speed and accelerations, jump height scales height with the
+same gravity (time grows with the root), and air jumps are
+`pugna.saltus.aeris` (1) plus feathers.
+
+A level is proved with the plain body and its free air jump, never with
+bought items. That is also much faster: the search without any air jump
+took up to 3 seconds on some seeds, with one it stayed under 0.1 s
+on the same ten seeds. When the player owns upgrades the
+search runs a second time with the real body, only so the robot has a
+way that fits it.
+
+The flip is picked in harena_pictura from `saltus_usi > 0` and the first
+half second of the jump, so any mode that fills those two fields gets it.
