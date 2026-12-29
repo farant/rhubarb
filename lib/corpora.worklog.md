@@ -262,3 +262,7 @@ statement in anything that is hashed.
 first: two were code that did nothing (removed: a stiffness cap and an
 initial angle), two got scenes (impulses of a removed spring, clearing a
 world).
+
+Cost on the mini, stage 1 kit against this one: 500 awake bodies without
+joints 1.999 and 1.996 ms per step (median); the plain joints of
+`-scaena articuli`, a million steps, 1.48 and 1.49 s. Nothing measurable.

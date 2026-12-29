@@ -50,7 +50,7 @@ nomen structura {
 nomen structura {
     CorporaArticulusRegimen mores;
                         i32 activum;       /* 0: cetera nulla */
-                        f32 angulus;       /* [-pi, pi]; CARDO, GLOBUS */
+                        f32 angulus;       /* [-pi, pi]; vertentium */
                         s32 gyri;          /* et praeterea integri */
                         f32 elastrum;      /* impulsus subgradus */
                         f32 impulsor;
