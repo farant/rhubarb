@@ -420,6 +420,8 @@ declare -a SOURCE_FILES=(
     "lib/json_instrumentum.c"
     "lib/kalendarium.c"
     "lib/kana.c"
+    "lib/lamina.c"
+    "lib/lamina_umbratores.c"
     "lib/lapifex_generare.c"
     "lib/lapifex_lexere.c"
     "lib/lapifex_parsere.c"

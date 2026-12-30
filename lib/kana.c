@@ -7,7 +7,6 @@
 #define HIRAGANA_PRIMA  0x3041
 #define KATAKANA_PRIMA  0x30A1
 #define SYLLABARUM      86u       /* ぁ .. ゖ */
-#define PRODUCTIO       87u       /* ー */
 #define GEMINATIO       34u       /* っ */
 
 hic_manens constans character SONI[SYLLABARUM][IV] = {
@@ -42,7 +41,7 @@ _littera (
     si (runa == 0x30FC)
     {
         *scriptura = I;
-        redde (s32)PRODUCTIO;
+        redde (s32)KANA_PRODUCTIO;
     }
     *scriptura  = runa >= KATAKANA_PRIMA ? I : ZEPHYRUM;
     runa       -= *scriptura ? KATAKANA_PRIMA : HIRAGANA_PRIMA;
@@ -148,103 +147,200 @@ _coniungere (
     redde VERUM;
 }
 
-/* unitas sine contextu (っ, ー sine sono) */
-interior b32
-_unitas_nuda (
-        chorda  textus,
-           i32  locus,
-    KanaUnitas* u)
+/* littera sine punctis; *notae signum puncti aut ZEPHYRUM */
+interior i32
+_nudare (
+    i32  littera,
+    i32* notae)
 {
-    i32 scriptura;
-    i32 altera;
-    i32 mensura;
-    i32 parva;
-    s32 littera = _littera(textus, locus, &scriptura, &u->mensura);
-    s32 sequens;
+    *notae = ZEPHYRUM;
+    si (littera >= X && littera <= 33u && (littera & I))
+    {
+        *notae = KANA_PUNCTA;
+        redde littera - I;
+    }
+    si (littera == 36u || littera == 38u || littera == 40u)
+    {
+        *notae = KANA_PUNCTA;
+        redde littera - I;
+    }
+    si (littera >= 46u && littera <= 60u && (littera - 46u) % III)
+    {
+        *notae = (littera - 46u) % III == I ? KANA_PUNCTA
+            : KANA_CIRCULUS;
+        redde littera - (littera - 46u) % III;
+    }
+    si (littera == 83u)
+    {
+        *notae = KANA_PUNCTA;            /* ゔ */
+        redde V;
+    }
+    redde littera;
+}
 
-    si (littera < ZEPHYRUM)
+interior b32
+_scitum (
+    constans KanaScita* scita,
+                   i32  signum)
+{
+    redde !scita || kana_scita(scita, signum);
+}
+
+interior vacuum
+_signum_addere (
+            KanaUnitas* u,
+    constans KanaScita* scita,
+                   i32  signum)
+{
+    u->signa[u->signorum++] = signum;
+    si (u->ignotum < ZEPHYRUM && !_scitum(scita, signum))
     {
-        redde FALSUM;
+        u->ignotum = (s32)signum;
     }
-    u->index            = (scriptura * KANA_LITTERAE + (i32)littera)
-        * KANA_PARVAE;
-    u->sonus[ZEPHYRUM]  = '\0';
-    si (littera == (s32)PRODUCTIO)
+}
+
+/* littera ultima ante @locus eiusque vocalis; '\0' si nulla aut
+ * ignota */
+interior character
+_vocalis_prior (
+                chorda  textus,
+                   i32  locus,
+    constans KanaScita* scita)
+{
+    dum (locus > ZEPHYRUM)
     {
-        redde VERUM;
+        constans character* sonus;
+                       i32  scriptura;
+                       i32  mensura;
+                       i32  notae;
+                       i32  nuda;
+                       s32  littera;
+
+        locus--;
+        si (utf8_est_continuatio(textus.datum[locus]))
+        {
+            perge;
+        }
+        littera = _littera(textus, locus, &scriptura, &mensura);
+        si (littera < ZEPHYRUM)
+        {
+            redde '\0';
+        }
+        si (littera == (s32)KANA_PRODUCTIO)
+        {
+            perge;
+        }
+        nuda   = _nudare((i32)littera, &notae);
+        sonus  = SONI[littera];
+        si (   *sonus == '\0' || strcmp(sonus, "n") == ZEPHYRUM
+            || !_scitum(scita, scriptura * KANA_PER_SCRIPTURAM + nuda)
+            || (notae && !_scitum(scita, scriptura
+                * KANA_PER_SCRIPTURAM + notae)))
+        {
+            redde '\0';
+        }
+        redde sonus[strlen(sonus) - I];
     }
-    strcpy(u->sonus, SONI[littera]);
-    sequens = _littera(textus, locus + u->mensura, &altera, &mensura);
-    parva   = sequens < ZEPHYRUM || altera != scriptura ? ZEPHYRUM
-        : _parva(sequens);
-    si (_coniungere(littera, parva, u->sonus))
-    {
-        u->index    += parva;
-        u->mensura  += mensura;
-    }
-    alioquin
-    {
-        strcpy(u->sonus, SONI[littera]);
-    }
-    redde VERUM;
+    redde '\0';
 }
 
 b32
 kana_unitas (
-        chorda  textus,
-           i32  locus,
-    KanaUnitas* u)
+                chorda  textus,
+                   i32  locus,
+    constans KanaScita* scita,
+            KanaUnitas* u)
 {
-    KanaUnitas alia;
-           i32 littera;
+    character coniunctus[KANA_SONUS_MAXIMUS];
+          i32 scriptura;
+          i32 altera;
+          i32 mensura;
+          i32 sequentis;
+          i32 geminatio = ZEPHYRUM;      /* octeti っ */
+          i32 notae;
+          i32 nuda;
+          i32 series;
+          i32 parva;
+          b32 prima_scita;
+          s32 littera = _littera(textus, locus, &scriptura, &mensura);
+          s32 sequens;
 
-    si (!_unitas_nuda(textus, locus, u))
+    memset(u, ZEPHYRUM, magnitudo(*u));
+    u->ignotum = -I;
+    si (littera < ZEPHYRUM)
     {
         redde FALSUM;
     }
-    littera = u->index / KANA_PARVAE % KANA_LITTERAE;
-    si (littera == GEMINATIO)
+    series      = scriptura * KANA_PER_SCRIPTURAM;
+    u->mensura  = mensura;
+    u->sub      = mensura;
+    si (littera == (s32)KANA_PRODUCTIO)
     {
-        /* consonans sequens; っ in fine vocem abrumpit */
-        si (   _unitas_nuda(textus, locus + u->mensura, &alia)
-            && alia.sonus[ZEPHYRUM] != '\0'
-            && !strchr("aiueon", alia.sonus[ZEPHYRUM]))
+        _signum_addere(u, scita, series + KANA_PRODUCTIO);
+        si (u->ignotum < ZEPHYRUM)
         {
-            /* Hepburn: matcha, non maccha */
-            u->sonus[ZEPHYRUM] = alia.sonus[ZEPHYRUM] == 'c' ? 't'
-                : alia.sonus[ZEPHYRUM];
+            u->sonus[ZEPHYRUM] = _vocalis_prior(textus, locus, scita);
         }
-        alioquin
-        {
-            u->sonus[ZEPHYRUM] = '-';
-        }
-        u->sonus[I] = '\0';
+        redde VERUM;
     }
-    si (littera == PRODUCTIO)
+    si (littera == (s32)GEMINATIO)
     {
-        i32 k = locus;
-
-        strcpy(u->sonus, "-");
-        /* retro ad litteram priorem, quae vocalem habet */
-        dum (k > ZEPHYRUM)
+        sequens = _littera(textus, locus + mensura, &altera,
+            &sequentis);
+        _signum_addere(u, scita, series + GEMINATIO);
+        si (   sequens < ZEPHYRUM || altera != scriptura
+            || sequens == (s32)KANA_PRODUCTIO
+            || SONI[sequens][ZEPHYRUM] == '\0'
+            || strchr("aiueon", SONI[sequens][ZEPHYRUM]))
         {
-            k--;
-            si (utf8_est_continuatio(textus.datum[k]))
-            {
-                perge;
-            }
-            si (!_unitas_nuda(textus, k, &alia))
-            {
-                frange;
-            }
-            si (alia.sonus[ZEPHYRUM] != '\0')
-            {
-                character v = alia.sonus[strlen(alia.sonus) - I];
-
-                u->sonus[ZEPHYRUM] = v == 'n' ? '-' : v;
-                frange;
-            }
+            redde VERUM;               /* sola: nihil sonat */
         }
+        geminatio    = mensura;
+        littera      = sequens;
+        mensura      = sequentis;
+        u->mensura  += mensura;
+    }
+    nuda = _nudare((i32)littera, &notae);
+    _signum_addere(u, scita, series + nuda);
+    si (notae)
+    {
+        _signum_addere(u, scita, series + notae);
+    }
+    prima_scita = _scitum(scita, series + nuda)
+        && (!notae || _scitum(scita, series + notae));
+    sequens = _littera(textus, locus + u->mensura, &altera, &sequentis);
+    parva   = sequens < ZEPHYRUM || altera != scriptura ? ZEPHYRUM
+        : _parva(sequens);
+    si (!_coniungere(littera, parva, coniunctus))
+    {
+        parva = ZEPHYRUM;
+    }
+    alioquin
+    {
+        u->mensura += sequentis;
+        _signum_addere(u, scita, series + (i32)sequens);
+    }
+    si (!prima_scita)
+    {
+        redde VERUM;
+    }
+    strcpy(u->sonus, SONI[littera]);
+    u->initium  = geminatio;
+    u->sub      = mensura;
+    si (parva && _scitum(scita, series + (i32)sequens))
+    {
+        strcpy(u->sonus, coniunctus);
+        u->sub += sequentis;
+    }
+    si (geminatio && _scitum(scita, series + GEMINATIO))
+    {
+        character c = u->sonus[ZEPHYRUM];
+
+        /* consonans duplex; Hepburn: matcha, non maccha */
+        memmove(u->sonus + I, u->sonus, strlen(u->sonus) + I);
+        u->sonus[ZEPHYRUM]  = c == 'c' ? 't' : c;
+        u->initium          = ZEPHYRUM;
+        u->sub             += geminatio;
     }
     redde VERUM;
 }
@@ -252,19 +348,27 @@ kana_unitas (
 b32
 kana_scita (
     constans KanaScita* s,
-                   i32  index)
+                   i32  signum)
 {
-    redde index < KANA_NUMERUS
-        && ((s->partes[index / 32u] >> (index % 32u)) & I) != ZEPHYRUM;
+    redde signum < KANA_SIGNA
+        && ((s->partes[signum / 32u] >> (signum % 32u)) & I)
+            != ZEPHYRUM;
 }
 
 vacuum
 kana_discere (
     KanaScita* s,
-          i32  index)
+          i32  signum)
 {
-    si (index < KANA_NUMERUS)
+    si (signum < KANA_SIGNA)
     {
-        s->partes[index / 32u] |= (i32)I << (index % 32u);
+        s->partes[signum / 32u] |= (i32)I << (signum % 32u);
     }
+}
+
+i32
+kana_signum_alterum (
+    i32 signum)
+{
+    redde (signum + KANA_PER_SCRIPTURAM) % KANA_SIGNA;
 }

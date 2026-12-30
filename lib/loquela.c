@@ -223,6 +223,34 @@ loquela_pingere (
         l->dictum_y, COLORES, l->picti);
 }
 
+b32
+loquela_area (
+    constans Loquela* l,
+                 s32* x,
+                 s32* y,
+                 i32* latitudo,
+                 i32* altitudo)
+{
+    constans Bulla* b       = &l->bulla;
+               s32  dextra  = b->x + (s32)b->latitudo;
+               s32  ima     = b->y + (s32)b->altitudo;
+
+    si (!l->patet || !l->picta || b->latitudo == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    *x         = b->cauda_x < b->x ? b->cauda_x : b->x;
+    *y         = b->cauda_y < b->y ? b->cauda_y : b->y;
+    dextra     = b->cauda_x > dextra ? b->cauda_x : dextra;
+    ima        = b->cauda_y > ima ? b->cauda_y : ima;
+    /* I: margo litterarum lenitarum */
+    *x        -= I;
+    *y        -= I;
+    *latitudo  = (i32)(dextra + I - *x);
+    *altitudo  = (i32)(ima + I - *y);
+    redde VERUM;
+}
+
 constans DictumLocus*
 loquela_locus (
     constans Loquela* l,

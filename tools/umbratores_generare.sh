@@ -12,6 +12,7 @@
 #   imagines_schirmi_umbratores  imagines super scaenam
 #   pictrix_probatio_umbratores  umbratores probationum machinae
 #                                (ex probationes/fixa/pictrix)
+#   lamina_umbratores            rectangulum in schirmo manens
 #
 # Usus: ./tools/umbratores_generare.sh            # scribit
 #       ./tools/umbratores_generare.sh -probare   # recens? 0/1 (2 fractum)
@@ -26,7 +27,7 @@ cd "$RADIX_DIR"
 
 PARIA="statua_pictrix_umbratores pictrix_ordo_umbratores
 pictrix_specimen_umbratores imagines_schirmi_umbratores
-pictrix_probatio_umbratores"
+pictrix_probatio_umbratores lamina_umbratores"
 FONTES="lib/umbratores"
 FIXA="probationes/fixa/pictrix"
 PROBARE=0
@@ -87,6 +88,9 @@ generare () {
                 excisor="$FIXA/excisor.umbrator" \
                 instantiae="$FIXA/instantiae.umbrator" \
                 ordinis="$FIXA/ordinis.umbrator" >/dev/null ;;
+        lamina_umbratores)
+            "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
+                lamina="$FONTES/lamina.umbrator" >/dev/null ;;
         *) return 2 ;;
     esac
 }

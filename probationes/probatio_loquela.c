@@ -17,8 +17,9 @@
 #define ALTITUDO  720u
 #define PIXELA    (LATITUDO * ALTITUDO)
 
-/* pictura spectata et probata 2026-12-30 */
-#define DIGESTUM  0xFCFF713Fu
+/* picturae spectatae et probatae 2026-12-30 */
+#define DIGESTUM           0xFCFF713Fu
+#define DIGESTUM_SONORUM   0xDB3BBFBCu
 
 hic_manens             i32  pixela[PIXELA];
 hic_manens             i32  altera[PIXELA];
@@ -97,6 +98,7 @@ _probare_picturam (
     CredoContextus* c)
 {
             Loquela l;
+          KanaScita scita;
     TabulaPixelorum t = _tabula(pixela);
     TabulaPixelorum u = _tabula(altera);
                 i32 digestum;
@@ -151,7 +153,54 @@ _probare_picturam (
     }
     imprimere("  differentia maxima %u\n", (insignatus integer)maxima);
     CREDO_VERUM(maxima <= II);
+
+    /* soni super kana omnia */
+    memset(&scita, 0xFF, magnitudo(scita));
+    l.kana = &scita;
+    CREDO_VERUM(loquela_dicere(&l, dicta.lineae[III].textus,
+        dicta.verba, dicta.verborum, LATITUDO, ALTITUDO));
+    loquela_complere(&l);
+    t = _tabula(pixela);
+    loquela_pingere(&l, &t, 640, 400);
+    digestum = _digestum(pixela);
+    imprimere("  soni: %08X\n", (insignatus integer)digestum);
+    CREDO_AEQUALIS_I32(digestum, DIGESTUM_SONORUM);
     loquela_destruere(&l);
+}
+
+/* area tegit quidquid pictum est, etiam cauda in margine */
+interior vacuum
+_probare_aream (
+    Loquela* l)
+{
+    hic_manens constans s32 CAPITA[V][II] = {
+        { 640, 400 }, { 3, 500 }, { 1277, 500 }, { 640, 5 },
+        { -200, 710 }
+    };
+    TabulaPixelorum t;
+                s32 x;
+                s32 y;
+                i32 latitudo;
+                i32 altitudo;
+                i32 k;
+                i32 j;
+                i32 extra = ZEPHYRUM;
+
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        t = _tabula(pixela);
+        loquela_pingere(l, &t, CAPITA[k][ZEPHYRUM], CAPITA[k][I]);
+        CREDO_VERUM(loquela_area(l, &x, &y, &latitudo, &altitudo));
+        per (j = ZEPHYRUM; j < PIXELA; j++)
+        {
+            s32 px = (s32)(j % LATITUDO);
+            s32 py = (s32)(j / LATITUDO);
+
+            extra += pixela[j] != ZEPHYRUM && (px < x || py < y
+                || px >= x + (s32)latitudo || py >= y + (s32)altitudo);
+        }
+    }
+    CREDO_AEQUALIS_I32(extra, ZEPHYRUM);
 }
 
 interior vacuum
@@ -164,6 +213,8 @@ _probare_usum (
                     i32  k;
                     s32  x;
                     s32  y;
+                    i32  latitudo;
+                    i32  altitudo;
                     i32  mali = ZEPHYRUM;
 
     CREDO_VERUM(loquela_initiare(&l, fons, c->piscina));
@@ -206,6 +257,7 @@ _probare_usum (
             + (s32)q->altitudo / II) == q);
     }
     CREDO_NIHIL(loquela_locus(&l, l.bulla.x, l.bulla.y));
+    _probare_aream(&l);
 
     CREDO_VERUM(loquela_dicere(&l, dicta.lineae[I].textus, dicta.verba,
         dicta.verborum, CLX, XC));
@@ -218,6 +270,7 @@ _probare_usum (
     CREDO_VERUM(loquela_mutata(&l, LXXX, XL));
     loquela_pingere(&l, &t, LXXX, XL);
     CREDO_FALSUM(loquela_mutata(&l, LXXX, XL));
+    CREDO_FALSUM(loquela_area(&l, &x, &y, &latitudo, &altitudo));
     CREDO_VERUM(loquela_finita(&l));
     loquela_destruere(&l);
     CREDO_FALSUM(loquela_initiare(&l, dicta.lineae[ZEPHYRUM].textus,
