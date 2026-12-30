@@ -260,11 +260,14 @@ _sectio (
     {
         /* linea per duo puncta tecti: fines columnae, aut apex et
          * finis */
-                       f32 a   = cuspis && j ? apex : d[ZEPHYRUM];
-                       f32 b   = cuspis && !j ? apex : d[I];
-                       f32 alta_a  = _tectum(q, k, fasciculus, a, &apex);
-                       f32 alta_b  = _tectum(q, k, fasciculus, b, &apex);
-                       f32 clivus = (alta_a - alta_b) / _maior(0.1f, b - a)
+                       f32 a = cuspis && j ? apex : d[ZEPHYRUM];
+                       f32 b = cuspis && !j ? apex : d[I];
+                       f32 alta_a = _tectum(q, k, fasciculus, a,
+                           &apex);
+                       f32 alta_b = _tectum(q, k, fasciculus, b,
+                           &apex);
+                       f32 clivus = (alta_a - alta_b) / _maior(0.1f, b
+                           - a)
                            * vis;
                        f32 locus = cuspis ? apex : (a + b) * 0.5f;
                        f32 alta = (cuspis ? (j ? alta_a : alta_b)

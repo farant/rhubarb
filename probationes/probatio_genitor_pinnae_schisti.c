@@ -49,7 +49,8 @@ _unam_petere (
     _ponere(p, "crassitudo", 2.5f);
     _ponere(p, "cella", 1.0f);
     _ponere(p, "inclinatio", 90.0f);
-    _ponere(p, "directio", 0.0f);
+    /* pinna secundum x currit, foras z */
+    _ponere(p, "directio", 90.0f);
     _ponere(p, "dorsum", 0.0f);
     _ponere(p, "ruina", 0.0f);
 }
