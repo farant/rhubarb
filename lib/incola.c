@@ -2208,6 +2208,11 @@ _bracchium (
         incola_fabrica_anulos(f->f, inferior, P_RISUS, a, IV, X,
             -180.0f, 180.0f, &regiones[II]);
     }
+    si (f->p->ornatus & INCOLAE_ORNATUS_SINUS)
+    {
+        /* manus in sinibus: non finguntur, ne per paenulam emineant */
+        redde;
+    }
     /* antebracchium pilosum et manus */
     a[ZEPHYRUM]  = _anulus(x, 1.22f, 0.02f, 0.16f, 0.18f);
     a[I]         = _anulus(x, 1.04f, 0.03f, 0.165f, 0.185f);
