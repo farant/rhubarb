@@ -552,8 +552,8 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         0.0f, 0.0f, TERRENUM_POSCIT_TOFUM, 0.6f, -1.0f,
         0.2f, 200.0f,
         0.0f, 0.0f,
-        { COPIA(PINETUM, 0.30f), COPIA(LUCUS, 0.32f),
-          COPIA(PRATUM, 0.10f), COPIA(SAXETUM, 0.20f) } },
+        { COPIA(PINETUM, 0.60f), COPIA(LUCUS, 0.65f),
+          COPIA(PRATUM, 0.20f), COPIA(SAXETUM, 0.40f) } },
       genitor_phyllitis, VI, I, XXIX, XLI,
       { 0.0f, 0.0f }, _phyllitidem_aptare },
 
