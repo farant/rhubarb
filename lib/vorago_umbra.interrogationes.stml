@@ -1,0 +1,20 @@
+<interrogationes unitas="vorago_umbra">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the hole game show the best earlier run as a ghost?
+    <responsum symbolum="vorago_umbra_parare">The steering of the best run is saved with its time. Before and
+      during play it is replayed in a second game of its own, ahead of
+      the player, and only the path of the hole is kept. The two games
+      share nothing, so the ghost swallows and touches nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is no ghost shown although a best time exists?
+    <responsum symbolum="vorago_umbra_creare">The recording names its level by hash and ends with the hash of
+      the finished game. If the level file differs, or the replay does
+      not end at the same step with the same hash (another version of the
+      game), the status is VORAGO_UMBRA_ALIENA and nothing is shown.
+      Times saved before recordings existed have none.</responsum>
+  </interrogatio>
+
+</interrogationes>

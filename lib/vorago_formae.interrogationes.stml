@@ -1,0 +1,9 @@
+<interrogationes unitas="vorago_formae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>which things can stand in a level of the hole game?
+    <responsum symbolum="vorago_formae_titulus">vorago_formae_titulus(k) names them, from 0 until it
+      returns NIHIL. A level file uses the same names in forma="...".</responsum>
+  </interrogatio>
+
+</interrogationes>

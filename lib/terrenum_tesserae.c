@@ -1,6 +1,7 @@
 /* terrenum_tesserae.c - vide terrenum_tesserae.h */
 #include "terrenum_tesserae.h"
 #include "terrenum_statua.h"
+#include "statua_copia.h"
 #include "terrenum_hedera.h"
 #include "terrenum_moles.h"
 #include "terrenum_umor.h"
@@ -14,7 +15,10 @@
 #define CELLAE  TERRENUM_TESSERAE_CELLAE
 /* facies soli in latere tesserae (latus unitatis unius) */
 #define FACIES  XXXII
-#define PISCINA_TESSERAE  ((memoriae_index)DXII * MXXIV)
+/* labor structionis cum opere perit; tessera statuas compactas tenet
+ * (statua_copia.h), ergo piscina eius parva incipit */
+#define PISCINA_LABORIS   ((memoriae_index)DXII * MXXIV)
+#define PISCINA_TESSERAE  ((memoriae_index)XVI * MXXIV)
 
 #define ARBORUM_GENERA  TERRENUM_ARBORES_MAXIMAE
 #define ARBORES_TESSERAE  CCLVI
@@ -861,6 +865,72 @@ _soli_ingressum (
     ingressus->t_z    = t_z;
 }
 
+/* statuam ex @labore in @piscinam compactam copiare, laborem
+ * destruere. Imagines rupis omnibus communes manent: pictor texturam
+ * per pixela agnoscit. @statua NIHIL: NIHIL */
+interior Statua*
+_compactam_servare (
+    constans SoliMores* t,
+       constans Statua* statua,
+               Piscina* labor,
+               Piscina* piscina)
+{
+    constans i8* communia[XVIII];
+            i32  communium = ZEPHYRUM;
+            i32  k;
+         Statua* copia;
+
+    si (t->rupes_valet && t->rupes.color)
+    {
+        communia[communium++] = t->rupes.color->pixela;
+    }
+    si (t->rupes_valet && t->rupes.normales)
+    {
+        communia[communium++] = t->rupes.normales->pixela;
+    }
+    si (t->rupes_valet && t->rupes.physica)
+    {
+        communia[communium++] = t->rupes.physica->pixela;
+    }
+    per (k = TERRENUM_MOLES_LAMINA; k <= TERRENUM_MOLES_FRACTURA; k++)
+    {
+        constans TerrenumRupesMateria* m = &t->schistus[k];
+
+        si (m->color)
+        {
+            communia[communium++] = m->color->pixela;
+        }
+        si (m->normales)
+        {
+            communia[communium++] = m->normales->pixela;
+        }
+        si (m->physica)
+        {
+            communia[communium++] = m->physica->pixela;
+        }
+    }
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        constans TerrenumRupesMateria* m = &t->tofi[k];
+
+        si (m->color)
+        {
+            communia[communium++] = m->color->pixela;
+        }
+        si (m->normales)
+        {
+            communia[communium++] = m->normales->pixela;
+        }
+        si (m->physica)
+        {
+            communia[communium++] = m->physica->pixela;
+        }
+    }
+    copia = statua_copiare(statua, communia, communium, piscina);
+    piscina_destruere(labor);
+    redde copia;
+}
+
 #define TOFI_NUDUM  II
 
 /* materia petrae valet (color et tegula adsunt) */
@@ -911,7 +981,8 @@ _soli_opus (
         constans SoliMores* t = &p->mores;
                    Tessera* q = (Tessera*)piscina_allocare(piscina,
                        magnitudo(Tessera));
-                       b32 arboreta;
+                   Piscina* labor;
+                       b32  arboreta;
 
     (vacuum)contextus;
     si (!q)
@@ -922,10 +993,17 @@ _soli_opus (
     arboreta  = _formae_arborum(t) > ZEPHYRUM;
     q->tx     = p->tx;
     q->t_z    = p->t_z;
+    labor     = piscina_generare_dynamicum("tessera: labor",
+        PISCINA_LABORIS);
+    si (!labor)
+    {
+        redde NIHIL;
+    }
     q->statua  = terrenum_statuam_rupis_struere(&t->regio,
         (f32)p->tx * TERRENUM_TESSERAE_LATUS,
         (f32)p->t_z * TERRENUM_TESSERAE_LATUS, TERRENUM_TESSERAE_LATUS,
-        1.0f, _rupes_tesserae(t, p->tx, p->t_z), piscina);
+        1.0f, _rupes_tesserae(t, p->tx, p->t_z), labor);
+    q->statua       = _compactam_servare(t, q->statua, labor, piscina);
     q->scandibilia  = (i8*)piscina_allocare(piscina,
         (memoriae_index)CELLAE * CELLAE);
     q->genera       = (i8*)piscina_allocare(piscina,
@@ -1527,6 +1605,7 @@ _molem_recipere (
     constans TerrenumMolesReticulum* moles = exitus
         ? &exitus->moles : NIHIL;
     StatuaStructor* structor;
+           Piscina* labor;
             Statua* statua = NIHIL;
                s32  materia;
                s32  petrae[III];
@@ -1540,7 +1619,13 @@ _molem_recipere (
     {
         redde;
     }
-    structor = statua_structor_creare(q->piscina);
+    labor = piscina_generare_dynamicum("moles: labor",
+        PISCINA_LABORIS);
+    si (!labor)
+    {
+        redde;
+    }
+    structor = statua_structor_creare(labor);
     si (   t->mores.rupes_valet && t->mores.rupes.color
         && t->mores.rupes.color->pixela
         && t->mores.rupes.tegula > 0.0f)
@@ -1693,6 +1778,7 @@ _molem_recipere (
             statua->texturae[j++] = *m->physica;
         }
     }
+    statua = _compactam_servare(&t->mores, statua, labor, q->piscina);
     si (statua)
     {
         _molem_in_gressum(q, moles);
@@ -1715,7 +1801,8 @@ _molem_recipere (
     t->numeri.vestitae++;
 }
 
-#define PISCINA_GRAMINIS  ((memoriae_index)MXXIV * MXXIV)
+#define PISCINA_LABORIS_GRAMINIS  ((memoriae_index)MXXIV * MXXIV)
+#define PISCINA_GRAMINIS          ((memoriae_index)IV * MXXIV)
 
 /* quod opus graminis accipit (copia: opifices.h R1). @solum: imago
  * soli in piscina TESSERAE - tessera non dimittitur dum opus pendet
@@ -1749,7 +1836,9 @@ _graminis_opus (
         = (constans GraminisIngressus*)ingressus;
        GraminisExitus* exitus = (GraminisExitus*)piscina_allocare(
            piscina, magnitudo(GraminisExitus));
-         GramenNumeri numeri;
+         GramenNumeri  numeri;
+              Piscina* labor;
+          constans i8* pixela = p->solum->pixela;
 
     (vacuum)contextus;
     si (!exitus)
@@ -1757,9 +1846,19 @@ _graminis_opus (
         redde NIHIL;
     }
     memset(exitus, ZEPHYRUM, magnitudo(*exitus));
+    labor = piscina_generare_dynamicum("gramen: labor",
+        PISCINA_LABORIS_GRAMINIS);
+    si (!labor)
+    {
+        redde NIHIL;
+    }
     exitus->gramen = gramen_tesseram_struere(&p->regio, p->x0, p->z0,
-        TERRENUM_TESSERAE_LATUS, 1.0f, &p->mores, p->solum, piscina,
+        TERRENUM_TESSERAE_LATUS, 1.0f, &p->mores, p->solum, labor,
         &numeri);
+    /* textura soli tesserae est, et pictor eam per pixela agnoscit */
+    exitus->gramen = statua_copiare(exitus->gramen, &pixela, I,
+        piscina);
+    piscina_destruere(labor);
     si (!exitus->gramen)
     {
         redde exitus;
@@ -3079,6 +3178,25 @@ terrenum_tesserae_gramen_ponere (
     }
     t->gramen_mores   = *mores;
     t->gramen_radius  = (s32)radius;
+    redde VERUM;
+}
+
+b32
+terrenum_tesserae_radium_ponere (
+    TerrenumTesserae* t,
+                 i32  radius_picturae)
+{
+    si (   !t || radius_picturae < I
+        || radius_picturae > TERRENUM_TESSERAE_RADIUS_MAXIMUS
+        || radius_picturae < t->radius_gressus)
+    {
+        redde FALSUM;
+    }
+    t->radius_picturae = radius_picturae;
+    si (t->gramen_radius > (s32)radius_picturae)
+    {
+        t->gramen_radius = (s32)radius_picturae;
+    }
     redde VERUM;
 }
 

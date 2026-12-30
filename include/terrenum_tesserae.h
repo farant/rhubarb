@@ -77,6 +77,8 @@ nomen structura {
     i32 soli_pendentes;      /* tesserae in ordine operum, nondum
                               * vivae */
     i32 graminis_pendentes;  /* gramina in ordine operum */
+    i32 relicta;             /* opera tesserarum dimissarum quae adhuc
+                              * currunt: formas regionis legunt */
     i32 arbores_omissae;     /* ab initio: ut saxa_omissa */
     i32 arborum;     /* tesserarum vivarum, nunc: quot pingendae */
     i32 saxorum;     /* idem */
@@ -479,6 +481,16 @@ terrenum_tesserae_gramen_ponere (
          TerrenumTesserae* t,
      constans GramenMores* mores,
                       i32  radius);
+
+/* RADIUS PICTURAE vivo mutatur (I .. TERRENUM_TESSERAE_RADIUS_MAXIMUS,
+ * nec infra radium gressus): tesserae nimis remotae proximo curare
+ * abeunt, novae per vocatus struuntur. Gressus idem manet. Gramen ad
+ * radium novum coercetur; radio aucto terrenum_tesserae_gramen_ponere
+ * denuo vocandum. FALSUM: extra fines, nihil mutatur */
+b32
+terrenum_tesserae_radium_ponere (
+    TerrenumTesserae* t,
+                 i32  radius_picturae);
 
 /* gramina tesserarum vivarum ut locatae, ut
  * terrenum_tesserae_locatas; Redde: numerus scriptarum */

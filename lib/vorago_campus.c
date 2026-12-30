@@ -1,437 +1,729 @@
 /* vorago_campus.c - vide vorago_campus.h */
 
 #include "vorago_campus.h"
-#include "genitor_saxum.h"
-#include "sors.h"
+#include "internamentum.h"
+#include "mathematica.h"
+#include "stml.h"
+#include "stml_stricte.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
-#define DIRECTIONES      L
-#define CONATUS          4096u
-#define INTERVALLUM      0.4f    /* inter res */
-#define AREA_LIBERA      1.6f    /* circa foramen nascens */
-#define RIVUS_LOCORUM    LXXI
+#define PI               3.14159265358979323846
+#define LOCUS_MAXIMUS    100.0f
+/* quaternio plagulae unitarius sit, intra rotundationem */
+#define ERROR_VERSIONIS  0.0001f
 
-/* res eiusdem generis et magnitudinis similis */
+hic_manens constans character* constans ASPECTUS[] = {
+    "pratum", "pomarium", "ovile", "forum", "lapicidina", "turris",
+    "castrum", NIHIL
+};
+hic_manens constans character* constans LICITA_CAMPI[] = {
+    "titulus", "aspectus", "radius", NIHIL
+};
+hic_manens constans character* constans LICITA_FORAMINIS[] = {
+    "x", "z", "radius", "incrementum", "iactus", NIHIL
+};
+hic_manens constans character* constans LICITA_OCULI[] = {
+    "distantia", "recessus", "inclinatio", "angulus", NIHIL
+};
+hic_manens constans character* constans LICITA_MURI[] = {
+    "x", "z", "x_finis", "z_finis", "radius", "crassitudo",
+    "altitudo", "passus", "ordines", "pinnae", "porta",
+    "portae_ordines", "fenestrae", "fasciae", "lapis",
+    "incrementum", NIHIL
+};
+/* ordine VoragoLapisGenus */
+hic_manens constans character* constans LAPIDES[] = {
+    "granitum", "arenarius", "calcarius", NIHIL
+};
+hic_manens constans character* constans LICITA_COPIAE[] = {
+    "id", NIHIL
+};
+hic_manens constans character* constans LICITA_LOCI[] = {
+    "copia", "x", "y", "z", "gradus", "numerus", "passus_x",
+    "passus_y", "passus_z", NIHIL
+};
+hic_manens constans character* constans LICITA_REI[] = {
+    "forma", "mensura", "x", "y", "z", "gradus", "versio_y",
+    "versio_w", "numerus", "passus_x", "passus_y", "passus_z", NIHIL
+};
+
 nomen structura {
-    VoragoGenus genus;
-            i32 numerus;
-            f32 mensura_minima;
-            f32 mensura_maxima;
-            f32 propius;      /* distantia a medio */
-            f32 longius;
-} Turma;
+     StereometriaVector positio;
+     StereometriaVector passus;
+                    i32 numerus;
+  StereometriaQuaternio versio;
+} Locus;
 
-/* maxima prima: locus eis difficilior est */
-hic_manens constans Turma TURMAE[] = {
-    { VORAGO_SAXUM, V, 3.0f, 4.2f, 12.5f, 19.0f },
-    { VORAGO_SAXUM, XI, 1.6f, 2.5f, 8.5f, 20.0f },
-    { VORAGO_SAXUM, XVIII, 0.8f, 1.35f, 4.5f, 20.0f },
-    { VORAGO_TRUNCUS, XVI, 0.5f, 0.85f, 3.5f, 19.5f },
-    { VORAGO_SAXUM, XXVI, 0.4f, 0.7f, 1.8f, 14.0f }
-};
+nomen structura {
+    VoragoCampus* campus;
+       StmlNodus* radix;
+         Piscina* piscina;
+} Lector;
 
-/* circulus in XII partes sine sin et cos */
-hic_manens constans f32 CIRCULUS[XII][II] = {
-    { 1.0f, 0.0f }, { 0.8660254f, 0.5f }, { 0.5f, 0.8660254f },
-    { 0.0f, 1.0f }, { -0.5f, 0.8660254f }, { -0.8660254f, 0.5f },
-    { -1.0f, 0.0f }, { -0.8660254f, -0.5f }, { -0.5f, -0.8660254f },
-    { 0.0f, -1.0f }, { 0.5f, -0.8660254f }, { 0.8660254f, -0.5f }
-};
-
-
-/* ==================================================
- * Formae
- * ================================================== */
-
-interior vacuum
-_formam_metiri (
-    VoragoForma* f)
-{
-    f32 plana  = 0.0f;
-    f32 tota   = 0.0f;
-    i32 k;
-
-    per (k = ZEPHYRUM; k < f->numerus; k++)
-    {
-        StereometriaVector p = f->puncta[k];
-                       f32 d = p.x * p.x + p.z * p.z;
-
-        plana  = d > plana ? d : plana;
-        d      += p.y * p.y;
-        tota   = d > tota ? d : tota;
-    }
-    f->latitudo = (f32)sqrt((f64)plana);
-    f->extensio = (f32)sqrt((f64)tota);
-}
-
-/* directio k: XXVI cubi, deinde XXIV obliquae */
-interior StereometriaVector
-_directio (
-    i32 k)
-{
-    si (k < XXVI)
-    {
-        i32 n = k < XIII ? k : k + I;
-
-        redde stereometria_vector((f32)(n % III) - 1.0f,
-            (f32)(n / III % III) - 1.0f, (f32)(n / IX) - 1.0f);
-    }
-    k -= XXVI;
-    {
-        f32 a[III];
-        i32 axis = k / VIII;
-
-        a[axis]               = k & I ? 1.0f : -1.0f;
-        a[(axis + I) % III]   = k & II ? 0.45f : -0.45f;
-        a[(axis + II) % III]  = k & IV ? 0.45f : -0.45f;
-        redde stereometria_vector(a[ZEPHYRUM], a[I], a[II]);
-    }
-}
-
-/* puncta statuae extrema in directiones certas: solidum intus manet,
- * et angulorum numerus finitus est */
 interior b32
-_saxum_metiri (
-    VoragoForma* f)
+_recusare (
+                Lector* l,
+    constans StmlNodus* nodus,
+    constans character* quid,
+    constans character* res)
 {
-       constans Statua* s = f->statua;
-    StereometriaVector  minimum;
-    StereometriaVector  maximum;
-                   f32  latus;
-                   i32  k;
-                   i32  j;
-
-    si (!s || s->verticum == ZEPHYRUM)
-    {
-        redde FALSUM;
-    }
-    minimum = stereometria_vector(s->positiones[ZEPHYRUM],
-        s->positiones[I], s->positiones[II]);
-    maximum = minimum;
-    per (k = I; k < s->verticum; k++)
-    {
-        constans f32* p = s->positiones + k * III;
-
-        minimum.x = p[ZEPHYRUM] < minimum.x ? p[ZEPHYRUM] : minimum.x;
-        minimum.y = p[I] < minimum.y ? p[I] : minimum.y;
-        minimum.z = p[II] < minimum.z ? p[II] : minimum.z;
-        maximum.x = p[ZEPHYRUM] > maximum.x ? p[ZEPHYRUM] : maximum.x;
-        maximum.z = p[II] > maximum.z ? p[II] : maximum.z;
-    }
-    latus = maximum.x - minimum.x;
-    latus = maximum.z - minimum.z > latus ? maximum.z - minimum.z
-        : latus;
-    si (!(latus > 0.0f))
-    {
-        redde FALSUM;
-    }
-    f->origo = stereometria_vector((minimum.x + maximum.x) * 0.5f,
-        minimum.y, (minimum.z + maximum.z) * 0.5f);
-    f->scala    = 1.0f / latus;
-    f->numerus  = ZEPHYRUM;
-    per (k = ZEPHYRUM; k < DIRECTIONES
-        && f->numerus < CORPORA_ANGULI_MAXIMI; k++)
-    {
-        StereometriaVector d        = _directio(k);
-        StereometriaVector optimum  = minimum;
-                       f32 valor    = -1.0e30f;
-                       b32 novum    = VERUM;
-
-        per (j = ZEPHYRUM; j < s->verticum; j++)
-        {
-            StereometriaVector p = stereometria_vector(
-                s->positiones[j * III], s->positiones[j * III + I],
-                s->positiones[j * III + II]);
-            f32 e = stereometria_productum(d, p);
-
-            si (e > valor)
-            {
-                valor    = e;
-                optimum  = p;
-            }
-        }
-        optimum = stereometria_scalare(stereometria_subtrahere(optimum,
-            f->origo), f->scala);
-        per (j = ZEPHYRUM; j < f->numerus; j++)
-        {
-            novum = novum && stereometria_longitudo(
-                stereometria_subtrahere(optimum, f->puncta[j]))
-                > 0.04f;
-        }
-        si (novum)
-        {
-            f->puncta[f->numerus++] = optimum;
-        }
-    }
-    _formam_metiri(f);
-    redde VERUM;
+    redde stml_stricte_recusare(l->campus->causa, nodus, quid, res);
 }
 
-interior vacuum
-_valorem_ponere (
-      constans Genitor* g,
-        GenitorPetitio* petitio,
+/* absens: *exitus manet */
+interior b32
+_numerus (
+                Lector* l,
+    constans StmlNodus* nodus,
     constans character* titulus,
-                   f32  valor)
+                   f32  minimum,
+                   f32  maximum,
+                   f32* exitus)
 {
-    (vacuum)genitor_valorem_ponere(g, petitio,
-        genitor_parametrum_invenire(g, titulus), valor);
+    redde stml_stricte_numerus(l->campus->causa, nodus, titulus,
+        *exitus, minimum, maximum, exitus);
 }
 
 interior b32
-_saxum_struere (
-    VoragoForma* f,
-            i32  k,
-        Piscina* piscina)
+_versionem_legere (
+                Lector* l,
+    constans StmlNodus* nodus,
+                 Locus* locus)
 {
-    constans Genitor* g = genitor_saxum();
-      GenitorPetitio  petitio;
+    f32 gradus = 0.0f;
+    f32 longitudo;
+    f64 sinus;
+    f64 cosinus;
 
-    genitor_petitio_ordinaria(g, &petitio);
-    petitio.semen = k * XXXVII + XI;
-    _valorem_ponere(g, &petitio, "rotunditas",
-        0.25f + 0.05f * (f32)(k % VI));
-    _valorem_ponere(g, &petitio, "facies",
-        6.0f + (f32)(k * V % VII));
-    _valorem_ponere(g, &petitio, "fracturae", (f32)(k % III));
-    _valorem_ponere(g, &petitio, "sepultura", 0.0f);
-    _valorem_ponere(g, &petitio, "nutus", 0.0f);
-    _valorem_ponere(g, &petitio, "tabula", 1.0f);
-    f->genus   = VORAGO_SAXUM;
-    f->statua  = genitor_gignere(g, &petitio, piscina);
-    redde _saxum_metiri(f);
-}
-
-/* prisma XII laterum, sursum paulo angustius */
-interior vacuum
-_truncum_struere (
-    VoragoForma* f,
-            f32  altitudo,
-            f32  summum)
-{
-    i32 k;
-
-    f->genus    = VORAGO_TRUNCUS;
-    f->scala    = 1.0f;
-    f->numerus  = XXIV;
-    per (k = ZEPHYRUM; k < XII; k++)
-    {
-        f32 x = CIRCULUS[k][ZEPHYRUM] * 0.5f;
-        f32 z = CIRCULUS[k][I] * 0.5f;
-
-        f->puncta[k]        = stereometria_vector(x, 0.0f, z);
-        f->puncta[k + XII]  = stereometria_vector(x * summum, altitudo,
-            z * summum);
-    }
-    _formam_metiri(f);
-}
-
-/* palus quadratus cum cacumine */
-interior vacuum
-_palum_struere (
-    VoragoForma* f)
-{
-    i32 k;
-
-    f->genus    = VORAGO_PALUS;
-    f->scala    = 1.0f;
-    f->numerus  = IX;
-    per (k = ZEPHYRUM; k < VIII; k++)
-    {
-        f->puncta[k] = stereometria_vector(k & I ? 0.075f : -0.075f,
-            k & IV ? 0.92f : 0.0f, k & II ? 0.075f : -0.075f);
-    }
-    f->puncta[VIII] = stereometria_vector(0.0f, 1.0f, 0.0f);
-    _formam_metiri(f);
-}
-
-
-/* ==================================================
- * Loci
- * ================================================== */
-
-/* punctum in disco radii I, sine sin et cos */
-interior vacuum
-_in_disco (
-    Sors* sors,
-     f32* x,
-     f32* z,
-     f32* quadratum)
-{
-    fac
-    {
-        *x          = sors_f32(sors);
-        *z          = sors_f32(sors);
-        *x          = *x * 2.0f - 1.0f;
-        *z          = *z * 2.0f - 1.0f;
-        *quadratum  = *x * *x + *z * *z;
-    } dum (*quadratum > 1.0f || *quadratum < 0.0001f);
-}
-
-interior StereometriaQuaternio
-_versio (
-    Sors* sors)
-{
-    StereometriaQuaternio q;
-                      f32 quadratum;
-
-    q.x = 0.0f;
-    q.z = 0.0f;
-    _in_disco(sors, &q.y, &q.w, &quadratum);
-    redde stereometria_quaternio_normalizare(q);
-}
-
-interior b32
-_vacat (
-    constans VoragoCampus* campus,
-       constans VoragoRes* res)
-{
-    f32 latitudo  = campus->formae[res->forma].latitudo * res->mensura;
-    f32 d         = res->x * res->x + res->z * res->z;
-    f32 minimum   = AREA_LIBERA + latitudo;
-    i32 k;
-
-    si (d < minimum * minimum)
+    si (!_numerus(l, nodus, "gradus", -360.0f, 360.0f, &gradus))
     {
         redde FALSUM;
     }
-    per (k = ZEPHYRUM; k < campus->numerus; k++)
+    si (gradus != 0.0f)
     {
-        constans VoragoRes* r = &campus->res[k];
-                       f32  x = r->x - res->x;
-                       f32  z = r->z - res->z;
-
-        minimum = latitudo + vorago_rei_latitudo(campus, k)
-            + INTERVALLUM;
-        si (x * x + z * z < minimum * minimum)
-        {
-            redde FALSUM;
-        }
+        mathematica_sinus_cosinus((f64)gradus * PI / 360.0, &sinus,
+            &cosinus);
+        locus->versio.y = (f32)sinus;
+        locus->versio.w = (f32)cosinus;
+        redde VERUM;
+    }
+    si (   !_numerus(l, nodus, "versio_y", -1.0f, 1.0f,
+            &locus->versio.y)
+        || !_numerus(l, nodus, "versio_w", -1.0f, 1.0f,
+            &locus->versio.w))
+    {
+        redde FALSUM;
+    }
+    longitudo = locus->versio.y * locus->versio.y
+        + locus->versio.w * locus->versio.w - 1.0f;
+    si (longitudo > ERROR_VERSIONIS || longitudo < -ERROR_VERSIONIS)
+    {
+        redde _recusare(l, nodus, "versio_y and versio_w must be a"
+            " unit rotation", NIHIL);
     }
     redde VERUM;
-}
-
-/* pali in ordines duos: saepes sine transtris */
-interior vacuum
-_palos_ponere (
-    VoragoCampus* campus,
-            Sors* sors)
-{
-    i32 k;
-
-    per (k = ZEPHYRUM; k < VORAGO_PALI; k++)
-    {
-        VoragoRes* r = &campus->res[campus->numerus++];
-              f32  s = (f32)(k % XII) - 5.5f;
-              f32  t;
-
-        t           = sors_f32(sors);
-        r->forma    = VORAGO_FORMAE - I;
-        r->mensura  = 0.85f + 0.2f * t;
-        t           = sors_f32(sors);
-        t           = (t - 0.5f) * 0.2f;
-        r->x        = k < XII ? s * 1.25f - 2.0f : 10.5f + t;
-        r->z        = k < XII ? -6.0f + t : s * 1.25f + 3.0f;
-        r->versio   = stereometria_quaternio_identitas();
-    }
 }
 
 interior b32
-_turmam_ponere (
-      VoragoCampus* campus,
-    constans Turma* turma,
-              Sors* sors)
+_locum_legere (
+                Lector* l,
+    constans StmlNodus* nodus,
+                 Locus* locus)
 {
-    i32 prima   = turma->genus == VORAGO_SAXUM ? ZEPHYRUM
-        : VORAGO_SAXORUM_FORMAE;
-    i32 formae  = turma->genus == VORAGO_SAXUM ? VORAGO_SAXORUM_FORMAE
-        : VORAGO_FORMAE - I - VORAGO_SAXORUM_FORMAE;
-    i32 k;
+    f32 numerus = 1.0f;
 
-    per (k = ZEPHYRUM; k < turma->numerus; k++)
+    memset(locus, ZEPHYRUM, magnitudo(*locus));
+    locus->versio = stereometria_quaternio_identitas();
+    si (   !_numerus(l, nodus, "x", -LOCUS_MAXIMUS, LOCUS_MAXIMUS,
+            &locus->positio.x)
+        || !_numerus(l, nodus, "y", 0.0f, LOCUS_MAXIMUS,
+            &locus->positio.y)
+        || !_numerus(l, nodus, "z", -LOCUS_MAXIMUS, LOCUS_MAXIMUS,
+            &locus->positio.z)
+        || !_numerus(l, nodus, "passus_x", -LOCUS_MAXIMUS,
+            LOCUS_MAXIMUS, &locus->passus.x)
+        || !_numerus(l, nodus, "passus_y", 0.0f, LOCUS_MAXIMUS,
+            &locus->passus.y)
+        || !_numerus(l, nodus, "passus_z", -LOCUS_MAXIMUS,
+            LOCUS_MAXIMUS, &locus->passus.z)
+        || !_numerus(l, nodus, "numerus", 1.0f,
+            (f32)VORAGO_RES_MAXIMAE, &numerus))
     {
-        VoragoRes r;
-              f32 t;
-              f32 d;
-              i32 conatus;
+        redde FALSUM;
+    }
+    locus->numerus = (i32)numerus;
+    si ((f32)locus->numerus != numerus)
+    {
+        redde _recusare(l, nodus, "numerus must be a whole number",
+            NIHIL);
+    }
+    redde _versionem_legere(l, nodus, locus);
+}
 
-        r.forma  = prima + sors_intra(sors, formae);
-        t        = sors_f32(sors);
-        r.mensura  = turma->mensura_minima + t
-            * (turma->mensura_maxima - turma->mensura_minima);
-        r.versio = _versio(sors);
-        per (conatus = ZEPHYRUM; conatus < CONATUS; conatus++)
+/* index formae, quae si nova est struitur; VORAGO_FORMAE_MAXIMAE si
+ * recusatur */
+interior i32
+_formam_quaerere (
+                Lector* l,
+    constans StmlNodus* nodus)
+{
+    VoragoCampus* c = l->campus;
+       character  titulus[VORAGO_FORMAE_TITULUS];
+             i32  k;
+
+    (vacuum)stml_stricte_textus_integer(nodus, "forma", titulus,
+        VORAGO_FORMAE_TITULUS);
+    per (k = ZEPHYRUM; k < c->formarum; k++)
+    {
+        si (strcmp(c->formae[k].titulus, titulus) == ZEPHYRUM)
         {
-            _in_disco(sors, &r.x, &r.z, &d);
-            r.x *= turma->longius;
-            r.z *= turma->longius;
-            si (   d * turma->longius * turma->longius
-                   > turma->propius * turma->propius
-                && _vacat(campus, &r))
+            redde k;
+        }
+    }
+    si (c->formarum == VORAGO_FORMAE_MAXIMAE)
+    {
+        (vacuum)_recusare(l, nodus, "one shape too many", titulus);
+        redde VORAGO_FORMAE_MAXIMAE;
+    }
+    si (!vorago_formam_struere(titulus, &c->formae[c->formarum],
+        l->piscina))
+    {
+        (vacuum)_recusare(l, nodus, "unknown or missing forma",
+            titulus);
+        redde VORAGO_FORMAE_MAXIMAE;
+    }
+    redde c->formarum++;
+}
+
+/* @basis: copiae locus, NIHIL extra copiam */
+interior b32
+_rem_legere (
+                Lector* l,
+    constans StmlNodus* nodus,
+        constans Locus* basis,
+    StereometriaVector  basis_positio)
+{
+    VoragoCampus* c = l->campus;
+           Locus  locus;
+             f32  mensura = 1.0f;
+             i32  forma;
+             i32  k;
+
+    si (   !stml_stricte_attributa_licita(c->causa, nodus, LICITA_REI)
+        || !_locum_legere(l, nodus, &locus)
+        || !_numerus(l, nodus, "mensura", 0.05f, 20.0f, &mensura))
+    {
+        redde FALSUM;
+    }
+    forma = _formam_quaerere(l, nodus);
+    si (forma == VORAGO_FORMAE_MAXIMAE)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < locus.numerus; k++)
+    {
+                 VoragoRes* r;
+        StereometriaVector  p = locus.positio;
+
+        si (c->numerus == VORAGO_RES_MAXIMAE)
+        {
+            redde _recusare(l, nodus, "one thing too many", NIHIL);
+        }
+        si (k > ZEPHYRUM)
+        {
+            p = stereometria_addere(p, stereometria_scalare(
+                locus.passus, (f32)k));
+        }
+        r           = &c->res[c->numerus];
+        r->forma    = forma;
+        r->mensura  = mensura;
+        r->murus    = ZEPHYRUM;
+        r->cellula  = ZEPHYRUM;
+        r->versio   = locus.versio;
+        si (basis)
+        {
+            p = stereometria_addere(basis_positio,
+                stereometria_quaternio_vertere(basis->versio, p));
+            r->versio = stereometria_quaternio_normalizare(
+                stereometria_quaternio_multiplicare(basis->versio,
+                locus.versio));
+        }
+        r->x = p.x;
+        r->y = p.y;
+        r->z = p.z;
+        si (p.x * p.x + p.z * p.z > c->radius * c->radius)
+        {
+            redde _recusare(l, nodus, "stands outside the radius of"
+                " the level", c->formae[forma].titulus);
+        }
+        c->numerus++;
+    }
+    redde VERUM;
+}
+
+/* NIHIL si nulla */
+interior StmlNodus*
+_copiam_quaerere (
+                Lector* l,
+    constans character* id)
+{
+    StmlNodus* n;
+    character  alter[XXXII];
+
+    per (n = stml_primus_liberum(l->radix); n;
+        n = stml_frater_proximus(n))
+    {
+        si (   stml_stricte_elementum_est(n, "copia")
+            && stml_stricte_textus_integer(n, "id", alter, XXXII)
+            && strcmp(alter, id) == ZEPHYRUM)
+        {
+            redde n;
+        }
+    }
+    redde NIHIL;
+}
+
+interior b32
+_copiam_ponere (
+                Lector* l,
+    constans StmlNodus* nodus)
+{
+             StmlNodus* copia;
+             StmlNodus* n;
+             character  id[XXXII];
+                 Locus  locus;
+                   i32  k;
+
+    si (   !stml_stricte_attributa_licita(l->campus->causa, nodus,
+            LICITA_LOCI)
+        || !_locum_legere(l, nodus, &locus))
+    {
+        redde FALSUM;
+    }
+    (vacuum)stml_stricte_textus_integer(nodus, "copia", id, XXXII);
+    copia = _copiam_quaerere(l, id);
+    si (!copia)
+    {
+        redde _recusare(l, nodus, "unknown or missing copia", id);
+    }
+    per (k = ZEPHYRUM; k < locus.numerus; k++)
+    {
+        StereometriaVector p = stereometria_addere(locus.positio,
+            stereometria_scalare(locus.passus, (f32)k));
+
+        per (n = stml_primus_liberum(copia); n;
+            n = stml_frater_proximus(n))
+        {
+            si (   n->genus == STML_NODUS_ELEMENTUM
+                && !_rem_legere(l, n, &locus, p))
             {
-                frange;
+                redde FALSUM;
             }
         }
-        si (conatus == CONATUS)
+    }
+    redde VERUM;
+}
+
+/* copia ipsa nihil ponit: hic solum recte scripta esse probatur */
+interior b32
+_copiam_probare (
+       Lector* l,
+    StmlNodus* nodus)
+{
+    StmlNodus* n;
+    character  id[XXXII];
+
+    si (!stml_stricte_attributa_licita(l->campus->causa, nodus,
+        LICITA_COPIAE))
+    {
+        redde FALSUM;
+    }
+    si (!stml_stricte_textus_integer(nodus, "id", id, XXXII))
+    {
+        redde _recusare(l, nodus, "needs an id", NIHIL);
+    }
+    si (_copiam_quaerere(l, id) != nodus)
+    {
+        redde _recusare(l, nodus, "id used twice", id);
+    }
+    per (n = stml_primus_liberum(nodus); n; n = stml_frater_proximus(n))
+    {
+        si (   n->genus == STML_NODUS_ELEMENTUM
+            && !stml_stricte_elementum_est(n, "res"))
+        {
+            redde _recusare(l, n, "only <res> belongs in a <copia>",
+                NIHIL);
+        }
+    }
+    redde VERUM;
+}
+
+/* absens: *exitus manet */
+interior b32
+_integer_legere (
+                Lector* l,
+    constans StmlNodus* nodus,
+    constans character* titulus,
+                   f32  maximum,
+                   i32* exitus)
+{
+    f32 numerus = (f32)*exitus;
+
+    si (!_numerus(l, nodus, titulus, 0.0f, maximum, &numerus))
+    {
+        redde FALSUM;
+    }
+    *exitus = (i32)numerus;
+    si ((f32)*exitus != numerus)
+    {
+        redde _recusare(l, nodus, "needs a whole number", titulus);
+    }
+    redde VERUM;
+}
+
+interior b32
+_veritatem_legere (
+                Lector* l,
+    constans StmlNodus* nodus,
+    constans character* titulus,
+                   b32* exitus)
+{
+    character textus[VIII];
+
+    si (!stml_attributum_habet(nodus, titulus))
+    {
+        redde VERUM;
+    }
+    (vacuum)stml_stricte_textus_integer(nodus, titulus, textus, VIII);
+    *exitus = strcmp(textus, "verum") == ZEPHYRUM;
+    si (!*exitus && strcmp(textus, "falsum") != ZEPHYRUM)
+    {
+        redde _recusare(l, nodus, "must be verum or falsum", titulus);
+    }
+    redde VERUM;
+}
+
+interior b32
+_praecepta_muri_legere (
+                   Lector* l,
+       constans StmlNodus* nodus,
+     VoragoMurusPraecepta* p)
+{
+    character lapis[XXXII];
+          i32 k;
+
+    p->rotunda = stml_attributum_habet(nodus, "radius");
+    si (   !_numerus(l, nodus, "x", -LOCUS_MAXIMUS, LOCUS_MAXIMUS,
+            &p->x)
+        || !_numerus(l, nodus, "z", -LOCUS_MAXIMUS, LOCUS_MAXIMUS,
+            &p->z)
+        || !_numerus(l, nodus, "x_finis", -LOCUS_MAXIMUS,
+            LOCUS_MAXIMUS, &p->x_finis)
+        || !_numerus(l, nodus, "z_finis", -LOCUS_MAXIMUS,
+            LOCUS_MAXIMUS, &p->z_finis)
+        || !_numerus(l, nodus, "radius", 1.0f, 20.0f, &p->radius)
+        || !_numerus(l, nodus, "crassitudo", 0.3f, 6.0f,
+            &p->crassitudo)
+        || !_numerus(l, nodus, "altitudo", 0.2f, 2.0f, &p->altitudo)
+        || !_numerus(l, nodus, "passus", 0.3f, 4.0f, &p->passus)
+        || !_integer_legere(l, nodus, "ordines", 40.0f, &p->ordines)
+        || !_integer_legere(l, nodus, "pinnae", 4.0f, &p->pinnae)
+        || !_numerus(l, nodus, "porta", 0.0f, 10.0f, &p->porta)
+        || !_numerus(l, nodus, "incrementum", 0.0f, 1.0f,
+            &p->incrementum)
+        || !_integer_legere(l, nodus, "portae_ordines", 20.0f,
+            &p->portae_ordines)
+        || !_veritatem_legere(l, nodus, "fenestrae", &p->fenestrae)
+        || !_veritatem_legere(l, nodus, "fasciae", &p->fasciae))
+    {
+        redde FALSUM;
+    }
+    si (!stml_attributum_habet(nodus, "lapis"))
+    {
+        redde VERUM;
+    }
+    (vacuum)stml_stricte_textus_integer(nodus, "lapis", lapis, XXXII);
+    per (k = ZEPHYRUM; LAPIDES[k]; k++)
+    {
+        si (strcmp(LAPIDES[k], lapis) == ZEPHYRUM)
+        {
+            p->lapis = (VoragoLapisGenus)k;
+            redde VERUM;
+        }
+    }
+    redde _recusare(l, nodus, "unknown lapis", lapis);
+}
+
+/* index formae lapidis; VORAGO_FORMAE_MAXIMAE si recusatur */
+interior i32
+_formam_lapidis (
+                  Lector* l,
+      constans StmlNodus* nodus,
+    constans VoragoMurus* murus,
+    constans VoragoLapis* lapis)
+{
+    VoragoCampus* c = l->campus;
+       character  titulus[VORAGO_FORMAE_TITULUS];
+             i32  k;
+
+    vorago_lapidis_titulus(murus, lapis, titulus);
+    per (k = ZEPHYRUM; k < c->formarum; k++)
+    {
+        si (strcmp(c->formae[k].titulus, titulus) == ZEPHYRUM)
+        {
+            redde k;
+        }
+    }
+    si (   c->formarum == VORAGO_FORMAE_MAXIMAE
+        || !vorago_lapidis_formam_struere(murus, lapis,
+            &c->formae[c->formarum], l->piscina))
+    {
+        (vacuum)_recusare(l, nodus, "one shape of stone too many",
+            titulus);
+        redde VORAGO_FORMAE_MAXIMAE;
+    }
+    redde c->formarum++;
+}
+
+interior b32
+_murum_legere (
+                Lector* l,
+    constans StmlNodus* nodus)
+{
+            VoragoCampus* c = l->campus;
+             VoragoMurus* m;
+             VoragoLapis* lapides;
+    VoragoMurusPraecepta  p = vorago_muri_praecepta();
+                     i32  k;
+
+    si (   !stml_stricte_attributa_licita(c->causa, nodus, LICITA_MURI)
+        || !_praecepta_muri_legere(l, nodus, &p))
+    {
+        redde FALSUM;
+    }
+    si (c->murorum == VORAGO_MURI_MAXIMI)
+    {
+        redde _recusare(l, nodus, "one wall too many", NIHIL);
+    }
+    m = &c->muri[c->murorum];
+    si (!vorago_murum_struere(&p, m, l->piscina))
+    {
+        redde _recusare(l, nodus, "this wall cannot be built", NIHIL);
+    }
+    m->prima    = c->numerus;
+    m->numerus  = vorago_muri_lapides(m, NIHIL, ZEPHYRUM);
+    si (m->numerus > VORAGO_RES_MAXIMAE - c->numerus)
+    {
+        redde _recusare(l, nodus, "too many stones", NIHIL);
+    }
+    lapides = (VoragoLapis*)piscina_allocare_ordinatum(l->piscina,
+        m->numerus * magnitudo(*lapides), VIII);
+    si (!lapides)
+    {
+        redde _recusare(l, nodus, "out of memory", NIHIL);
+    }
+    (vacuum)vorago_muri_lapides(m, lapides, m->numerus);
+    per (k = ZEPHYRUM; k < m->numerus; k++)
+    {
+                   VoragoRes* r = &c->res[c->numerus];
+        constans VoragoLapis* q = &lapides[k];
+
+        r->forma = _formam_lapidis(l, nodus, m, q);
+        si (r->forma == VORAGO_FORMAE_MAXIMAE)
         {
             redde FALSUM;
         }
-        campus->res[campus->numerus++] = r;
+        r->mensura  = 1.0f;
+        r->x        = q->positio.x;
+        r->y        = q->positio.y;
+        r->z        = q->positio.z;
+        r->versio   = q->versio;
+        r->murus    = c->murorum + I;
+        r->cellula  = q->cellula;
+        si (r->x * r->x + r->z * r->z > c->radius * c->radius)
+        {
+            redde _recusare(l, nodus, "stands outside the radius of"
+                " the level", NIHIL);
+        }
+        c->numerus++;
     }
+    c->murorum++;
     redde VERUM;
+}
+
+interior b32
+_radicem_legere (
+    Lector* l)
+{
+    VoragoCampus* c = l->campus;
+       character  textus[XXXII];
+             i32  k;
+
+    si (!stml_stricte_elementum_est(l->radix, "campus"))
+    {
+        redde _recusare(l, l->radix, "the root must be <campus>",
+            NIHIL);
+    }
+    si (!stml_stricte_attributa_licita(c->causa, l->radix,
+        LICITA_CAMPI))
+    {
+        redde FALSUM;
+    }
+    si (!stml_stricte_textus_integer(l->radix, "titulus", c->titulus,
+        LXIV))
+    {
+        redde _recusare(l, l->radix,
+            "needs a titulus of at most 63 letters", NIHIL);
+    }
+    (vacuum)stml_stricte_textus_integer(l->radix, "aspectus", textus,
+        XXXII);
+    per (k = ZEPHYRUM; ASPECTUS[k]; k++)
+    {
+        si (strcmp(ASPECTUS[k], textus) == ZEPHYRUM)
+        {
+            frange;
+        }
+    }
+    si (!ASPECTUS[k])
+    {
+        redde _recusare(l, l->radix, "unknown or missing aspectus",
+            textus);
+    }
+    c->aspectus = (VoragoAspectus)k;
+    si (!stml_attributum_habet(l->radix, "radius"))
+    {
+        redde _recusare(l, l->radix, "needs a radius", NIHIL);
+    }
+    redde _numerus(l, l->radix, "radius", 4.0f, VORAGO_RADIUS_MAXIMUS,
+        &c->radius);
+}
+
+interior b32
+_nodum_legere (
+       Lector* l,
+    StmlNodus* n)
+{
+          VoragoCampus* c      = l->campus;
+           VoragoMores* m      = &c->mores;
+    StereometriaVector  origo  = stereometria_vector(0.0f, 0.0f, 0.0f);
+
+    si (stml_stricte_elementum_est(n, "res"))
+    {
+        redde _rem_legere(l, n, NIHIL, origo);
+    }
+    si (stml_stricte_elementum_est(n, "murus"))
+    {
+        redde _murum_legere(l, n);
+    }
+    si (stml_stricte_elementum_est(n, "pone"))
+    {
+        redde _copiam_ponere(l, n);
+    }
+    si (stml_stricte_elementum_est(n, "copia"))
+    {
+        redde _copiam_probare(l, n);
+    }
+    si (stml_stricte_elementum_est(n, "foramen"))
+    {
+        redde stml_stricte_attributa_licita(c->causa, n,
+                LICITA_FORAMINIS)
+            && _numerus(l, n, "x", -c->radius, c->radius,
+                &c->foramen_x)
+            && _numerus(l, n, "z", -c->radius, c->radius,
+                &c->foramen_z)
+            && _numerus(l, n, "radius", 0.1f, 5.0f,
+                &m->fauces.radius_initialis)
+            && _numerus(l, n, "incrementum", 0.01f, 20.0f,
+                &m->fauces.incrementum)
+            && _numerus(l, n, "iactus", 0.0f, 20.0f, &m->iactus);
+    }
+    si (stml_stricte_elementum_est(n, "oculus"))
+    {
+        redde stml_stricte_attributa_licita(c->causa, n, LICITA_OCULI)
+            && _numerus(l, n, "distantia", 2.0f, 60.0f,
+                &m->oculi_distantia)
+            && _numerus(l, n, "recessus", 0.0f, 20.0f,
+                &m->oculi_distantia_radii)
+            && _numerus(l, n, "inclinatio", 20.0f, 85.0f,
+                &m->oculi_inclinatio)
+            && _numerus(l, n, "angulus", 15.0f, 80.0f,
+                &m->oculi_campus);
+    }
+    redde _recusare(l, n, "unknown element", NIHIL);
 }
 
 b32
-vorago_campus_struere (
-    VoragoCampus* campus,
-             i32  semen,
+vorago_campus_inscriptio (
+       chorda  textus,
+    character  titulus[VORAGO_TITULUS_MAXIMUS],
+      Piscina* piscina)
+{
+    StmlResultus resultus = stml_legere(textus, piscina,
+        internamentum_creare(piscina));
+
+    titulus[ZEPHYRUM] = '\0';
+    redde resultus.successus && resultus.elementum_radix
+        && stml_stricte_textus_integer(resultus.elementum_radix,
+            "titulus", titulus, VORAGO_TITULUS_MAXIMUS);
+}
+
+b32
+vorago_campus_legere (
+          chorda  textus,
+    VoragoCampus* c,
          Piscina* piscina)
 {
-    Sors sors;
-     i32 k;
+    StmlResultus  resultus;
+       StmlNodus* n;
+          Lector  l;
 
-    memset(campus, ZEPHYRUM, magnitudo(*campus));
-    per (k = ZEPHYRUM; k < VORAGO_SAXORUM_FORMAE; k++)
+    memset(c, ZEPHYRUM, magnitudo(*c));
+    c->mores  = vorago_mores_ordinarii();
+    resultus  = stml_legere(textus, piscina,
+        internamentum_creare(piscina));
+    si (!resultus.successus || !resultus.elementum_radix)
     {
-        si (!_saxum_struere(&campus->formae[k], k, piscina))
+        sprintf(c->causa, "line %d: not readable STML",
+            (integer)resultus.linea_erroris);
+        redde FALSUM;
+    }
+    l.campus   = c;
+    l.radix    = resultus.elementum_radix;
+    l.piscina  = piscina;
+    si (!_radicem_legere(&l))
+    {
+        redde FALSUM;
+    }
+    per (n = stml_primus_liberum(l.radix); n;
+        n = stml_frater_proximus(n))
+    {
+        si (n->genus == STML_NODUS_ELEMENTUM && !_nodum_legere(&l, n))
         {
             redde FALSUM;
         }
     }
-    _truncum_struere(&campus->formae[k], 0.7f, 0.86f);
-    _truncum_struere(&campus->formae[k + I], 0.95f, 0.8f);
-    _truncum_struere(&campus->formae[k + II], 0.5f, 0.9f);
-    _palum_struere(&campus->formae[k + III]);
-    sors_seminare(&sors, (i64)semen, RIVUS_LOCORUM);
-    _palos_ponere(campus, &sors);
-    per (k = ZEPHYRUM; k < (i32)(magnitudo(TURMAE)
-        / magnitudo(TURMAE[ZEPHYRUM])); k++)
+    si (c->numerus == ZEPHYRUM)
     {
-        si (!_turmam_ponere(campus, &TURMAE[k], &sors))
-        {
-            redde FALSUM;
-        }
+        redde _recusare(&l, l.radix, "needs at least one <res>",
+            NIHIL);
     }
     redde VERUM;
 }
 
 CorporaConvexumExitus
-vorago_rei_solidum (
+vorago_rei_pars (
     constans VoragoCampus* campus,
                       i32  res,
-          CorporaConvexum* convexum)
+                      i32  pars,
+          CorporaConvexum* convexum,
+             CorporaForma* forma)
 {
-       constans VoragoRes* r = &campus->res[res];
-     constans VoragoForma* f = &campus->formae[r->forma];
-       StereometriaVector  puncta[CORPORA_ANGULI_MAXIMI];
-                      i32  k;
+    constans VoragoRes* r = &campus->res[res];
 
-    per (k = ZEPHYRUM; k < f->numerus; k++)
-    {
-        puncta[k] = stereometria_scalare(f->puncta[k], r->mensura);
-    }
-    redde corpora_convexum_struere(puncta, f->numerus, convexum);
+    redde compages_pars_forma(&campus->formae[r->forma].partes[pars],
+        r->mensura, convexum, forma);
 }
 
 f32
@@ -440,5 +732,14 @@ vorago_rei_latitudo (
                       i32  res)
 {
     redde campus->formae[campus->res[res].forma].latitudo
+        * campus->res[res].mensura;
+}
+
+f32
+vorago_rei_ambitus (
+    constans VoragoCampus* campus,
+                      i32  res)
+{
+    redde campus->formae[campus->res[res].forma].ambitus
         * campus->res[res].mensura;
 }

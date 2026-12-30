@@ -1,0 +1,40 @@
+<campus titulus="The tower" aspectus="turris" radius="18">
+  <foramen x="0" z="11" radius="0.5" incrementum="1.6"/>
+  <oculus distantia="16" recessus="3.6" inclinatio="43" angulus="44"/>
+
+  <copia id="strues">
+    <res forma="cista" x="-0.55" numerus="2" passus_x="1.1"/>
+    <res forma="cista" y="0.73"/>
+    <res forma="doliolum" x="0.1" z="1.1"/>
+  </copia>
+  <copia id="ruina">
+    <res forma="saxum_2" x="-0.7"/>
+    <res forma="saxum_4" mensura="0.8" x="0.7" z="0.4" gradus="50"/>
+    <res forma="cuneus" x="0" z="1" gradus="20"/>
+    <res forma="cuneus" x="0.4" z="-0.8" gradus="80"/>
+  </copia>
+
+  <pone copia="strues" x="-5.6" z="6.4" gradus="25"/>
+  <pone copia="strues" x="6" z="5.6" gradus="-30"/>
+  <pone copia="strues" x="8.4" z="-5" gradus="70"/>
+  <pone copia="ruina" x="-3" z="9.4"/>
+  <pone copia="ruina" x="3.6" z="9.6" gradus="60"/>
+  <pone copia="ruina" x="-9.4" z="0.6" gradus="130"/>
+  <pone copia="ruina" x="9.6" z="1.4" gradus="200"/>
+  <pone copia="ruina" x="-6" z="-8.6" gradus="20"/>
+
+  <res forma="situla" x="-1.2" z="8.8"/>
+  <res forma="situla" x="1.2" z="8.6"/>
+  <res forma="situla" x="0.4" z="7.4"/>
+  <res forma="olla" x="-1" z="12.6"/>
+  <res forma="olla" x="0.8" z="13"/>
+  <res forma="olla" x="2" z="12"/>
+  <res forma="saccus" x="-4.2" z="12"/>
+  <res forma="saccus" x="4.6" z="12.4" gradus="40"/>
+  <res forma="saccus" x="-7.6" z="9.4" gradus="70"/>
+  <res forma="fenum" x="-10.4" z="7" gradus="20"/>
+  <res forma="fenum" x="10.6" z="7.2" gradus="-50"/>
+  <res forma="carrus" x="7.4" z="-10" gradus="35"/>
+
+  <murus x="0" z="-2.4" radius="3.2" crassitudo="1.5" altitudo="0.7" passus="1.4" ordines="12" pinnae="2" fenestrae="verum" fasciae="verum" lapis="calcarius" incrementum="0.3"/>
+</campus>

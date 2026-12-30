@@ -17,7 +17,7 @@
 
 #include "latina.h"
 #include "arboretum.h"
-#include "castella_materia.h"
+#include "muri_materia.h"
 #include "castella_situs.h"
 #include "castella_terra.h"
 #include "imago.h"
@@ -58,8 +58,8 @@ nomen structura {
               CastellaTerra* castellum;    /* unum iussum aut NIHIL */
          CastellaSitusIndex* situs;        /* prope ambulantem */
          CastellaSitusIndex* longe;        /* colles longinqui */
-            CastellaMateria  materia;
-   constans CastellaMateria* texturae;    /* aut NIHIL: plani */
+                MuriMateria  materia;
+       constans MuriMateria* texturae;    /* aut NIHIL: plani */
                         i32  longe_onusti;   /* mutationes */
                         i32  longe_deleti;   /* cellae */
     /* betulae: positura et sphaerae per tempus anni, semel paratae */

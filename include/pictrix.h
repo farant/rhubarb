@@ -48,6 +48,10 @@ nomen structura {
      * vertuntur. Pictura eadem est. Direct3D solum utitur: Metal
      * bibliothecam e fonte versam servari non sinit */
     constans character* umbratorum_sedes;
+    /* CHARTA GRAPHICA: ZEPHYRUM quam systema dat; N charta N-ta
+     * systematis (a I). Ad mensuram in charta debili. Direct3D solum;
+     * charta quae deest: creare NIHIL reddit */
+    i32 charta;
 } PictrixOptiones;
 
 #define PICTRIX_META_FIXA_MAXIMA  8192
@@ -70,6 +74,23 @@ pictrix_destruere (
     Pictrix* pictrix);
 
 /* VERUM si stratum vigilis systematis adest et auscultat */
+/* OCTETI rerum machinae nunc vivarum, ex mensuris petitis computati
+ * (machina ipsa plus tenere potest). Copiae mutabiles semel
+ * numerantur. */
+nomen structura {
+    i32 vertices;       /* copiae verticum fixae */
+    i32 indices;
+    i32 mutabiles;      /* instantiae, trunci parametrorum */
+    i32 texturae;       /* cum gradibus minoribus */
+    i32 metae;          /* in quas pingitur, tabula umbrarum inclusa */
+    i32 fenestrae;      /* catena duplex et profunditas eius */
+} PictrixMemoria;
+
+vacuum
+pictrix_memoria (
+    constans Pictrix* pictrix,
+      PictrixMemoria* memoria);
+
 b32
 pictrix_vigilat (
     constans Pictrix* pictrix);

@@ -45,9 +45,9 @@
 
   <interrogatio genus="quomodo">
     <quaestio! (>how do I get a 3D model of a ruined wall?
-    <responsum symbolum="castella_statua_materias_parare castella_statua_murum_addere" via="include/castella_statua.h">create
-      a statua_structor, call castella_statua_materias_parare once for
-      the stone kind, then castella_statua_murum_addere for each wall
+    <responsum symbolum="muri_statua_materias_parare muri_statua_murum_addere" via="include/muri_statua.h">create
+      a statua_structor, call muri_statua_materias_parare once with
+      the colours of the stone, then muri_statua_murum_addere for each wall
       (it draws the wall at its present age and its rubble), then
       statua_structor_finire. The generator "turris" does exactly this
       for one tower. Colours are flat; lean is not drawn yet.</responsum>
@@ -77,11 +77,11 @@
 
   <interrogatio genus="quomodo">
     <quaestio! (>how do I give castle walls stone textures instead of flat colours?
-    <responsum symbolum="castella_materia_generare castella_statua_materias_parare" via="include/castella_materia.h">call
-      castella_materia_generare ONCE (pass the terrain's granite colour
+    <responsum symbolum="muri_materia_generare muri_statua_materias_parare" via="include/muri_materia.h">call
+      muri_materia_generare ONCE (pass the terrain's granite colour
       image and its tile size to quarry the stones from the local
       rock, or NIHIL for plain grey) and hand the result to
-      castella_statua_materias_parare, or set
+      muri_statua_materias_parare, or set
       CastellaTerraPraecepta.texturae. The images are shared, not
       copied: keep them alive as long as any wall model.</responsum>
   </interrogatio>

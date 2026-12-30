@@ -144,3 +144,16 @@
   on after it is full costs nothing.
 - `rampa` is now called `agger` (setting `unda.agger`): a real Latin word, so
   the word check knows it.
+
+## 2026-12-30 - B gets off the wave (Fran)
+
+- While surfing, B used to reach `mundus_latus_icere` (the dash): it asked
+  for a dash and did not end the ride. Now B ends the ride, also during a
+  charge (a plain stop, no leap). Left stick press and R are unchanged.
+- `ambulator_undam_exitum_capere` takes the press while the wave holds the
+  character and keeps it silent until B is released, so that one press never
+  becomes a dash after the ride. A B already held when the ride starts does
+  not end it.
+- A panel (skill tree, workshop) shows the walker an empty reading, so B used
+  to close it would look newly pressed one reading later:
+  `ambulator_undam_exitum_tacere` keeps that press from ending the ride.

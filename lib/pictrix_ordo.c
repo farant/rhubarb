@@ -41,6 +41,9 @@ structura PictrixOrdo {
                  i32  transituum;
                  i32  latitudo;
                  i32  altitudo;
+                 i32  fenestrae_latitudo;   /* rectangulum picturae */
+                 i32  fenestrae_altitudo;
+                 f32  scala;        /* metarum ad picturam; 0: I */
                  s32  monstrata;    /* index metae aut META_NULLA */
     PictrixApparatus  monstrator;
                  i32  cursus;
@@ -430,8 +433,8 @@ _transitum_currere (
     }
     si (t->color == META_FENESTRA)
     {
-        pictrix_visum_ponere(ordo->pictrix, x, y, ordo->latitudo,
-            ordo->altitudo);
+        pictrix_visum_ponere(ordo->pictrix, x, y,
+            ordo->fenestrae_latitudo, ordo->fenestrae_altitudo);
     }
     status.pictrix   = ordo->pictrix;
     status.latitudo  = ordo->latitudo;
@@ -472,8 +475,8 @@ _metam_monstrare (
     {
         redde;
     }
-    pictrix_visum_ponere(ordo->pictrix, x, y, ordo->latitudo,
-        ordo->altitudo);
+    pictrix_visum_ponere(ordo->pictrix, x, y,
+        ordo->fenestrae_latitudo, ordo->fenestrae_altitudo);
     memset(&propria, ZEPHYRUM, magnitudo(propria));
     propria.modus[0] = m->forma == PICTRIX_META_PROFUNDITAS ? 2.0f
         : m->forma == PICTRIX_META_RGBA16F ? 1.0f : 0.0f;
@@ -491,6 +494,57 @@ _metam_monstrare (
         ordo->horologium_primum + PICTRIX_ORDO_TRANSITUS_MAXIMI);
 }
 
+vacuum
+pictrix_ordo_scalam_ponere (
+    PictrixOrdo* ordo,
+            f32  scala)
+{
+    si (ordo)
+    {
+        ordo->scala = scala > 0.0f && scala < 1.0f ? scala : 0.0f;
+    }
+}
+
+i32
+pictrix_ordo_ad_scalam (
+    constans PictrixOrdo* ordo,
+                     i32  latus)
+{
+    i32 n;
+
+    si (!ordo || ordo->scala <= 0.0f)
+    {
+        redde latus;
+    }
+    n = (i32)((f32)latus * ordo->scala + 0.5f);
+    redde n > ZEPHYRUM ? n : (latus > ZEPHYRUM ? I : ZEPHYRUM);
+}
+
+b32
+pictrix_ordo_metam_mensurare (
+           PictrixOrdo* ordo,
+    constans character* titulus,
+                   i32  latitudo,
+                   i32  altitudo)
+{
+    s32 k = ordo && titulus ? _metam_quaerere(ordo, titulus)
+        : META_NULLA;
+
+    si (   k == META_NULLA || (latitudo == ZEPHYRUM)
+        != (altitudo == ZEPHYRUM))
+    {
+        redde FALSUM;
+    }
+    si (   ordo->metae[k].latitudo_fixa != latitudo
+        || ordo->metae[k].altitudo_fixa != altitudo)
+    {
+        ordo->metae[k].latitudo_fixa = latitudo;
+        ordo->metae[k].altitudo_fixa = altitudo;
+        _metas_solvere(ordo);
+    }
+    redde VERUM;
+}
+
 b32
 pictrix_ordo_currere (
          PictrixOrdo* ordo,
@@ -504,10 +558,14 @@ pictrix_ordo_currere (
 
     si (   !ordo || !ordo->pictrix || latitudo == ZEPHYRUM
         || altitudo == ZEPHYRUM
-        || !_metas_aptare(ordo, latitudo, altitudo))
+        || !_metas_aptare(ordo,
+               pictrix_ordo_ad_scalam(ordo, latitudo),
+               pictrix_ordo_ad_scalam(ordo, altitudo)))
     {
         redde FALSUM;
     }
+    ordo->fenestrae_latitudo = latitudo;
+    ordo->fenestrae_altitudo = altitudo;
     per (k = ZEPHYRUM; k < ordo->metarum; k++)
     {
         ordo->metae[k].scripta     = FALSUM;

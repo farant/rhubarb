@@ -45,11 +45,11 @@
                      thema fons fons_6x8 delineare delineare_mandata modulus exemplaria
                      runae runae_tabulae"/>
     <familia titulus="fenestrae"
-             moduli="fenestra fenestra_tempus windows_nuntii claves_physicae
+             moduli="fenestra fenestra_tempus tempus windows_nuntii claves_physicae
                      eventus eventus_cauda fasti mandatum"/>
     <familia titulus="soni"
              descriptio="sonitus et tibia a musica quoque adhibentur (cantor, carmen, tintinnabulum)"
-             moduli="sonus sonus_wav sonitus tibia"/>
+             moduli="sonus sonus_wav sonitus sonoritas tibia"/>
   </stratum>
 
   <stratum titulus="nucleus" conspectus="docs/ginger-ale.md"
@@ -66,7 +66,7 @@
              moduli="proscaenium ligamina"/>
     <familia titulus="statua"
              moduli="statua statua_pictura statua_glb statua_glb_scriptor
-                     statua_structor statua_mensura statua_iunctio statua_locatae statua_pictrix
+                     statua_structor statua_mensura statua_iunctio statua_copia statua_locatae statua_pictrix
                      statua_pictrix_umbratores stereometria"/>
     <familia titulus="particulae" moduli="particulae"/>
     <familia titulus="auditus" moduli="mixtura auditus"/>
@@ -102,6 +102,13 @@
              descriptio="persona in unda terrae vehitur"
              moduli="unda_lusor unda_lusor_constitutio unda_pictura unda_positura
                       unda_scintillae"/>
+    <familia titulus="aliger" utitur="mundus"
+             descriptio="persona machina alata pedibus acta volat"
+             moduli="aliger aliger_constitutio aliger_lusor aliger_statua aliger_vocatio sessor_positura
+                      arborum_comae"/>
+    <familia titulus="muri" moduli="muri muri_aureum muri_materia muri_statua"
+             descriptio="murus lapideus per cellulas: ruina per aetates, statua, texturae; castellum nescit"
+             utitur="fixus superficies textura_genita"/>
     <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
@@ -114,6 +121,8 @@
              descriptio="mundus latus terram generatam regit"
              utitur="orbis terrenum"/>
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
+    <familia titulus="pictura_qualitas" moduli="pictura_qualitas pictura_constitutio"
+             descriptio="quantum operae pictura poscat: optio lineae et pictura simplex tabulae communis"/>
     <familia titulus="acies" moduli="acies_visus acies_visus_constitutio"
              descriptio="acies visus circa personam: quid acutum maneat"/>
     <familia titulus="arboretum" moduli="arboretum" utitur="genitor terrenum"/>
@@ -220,6 +229,9 @@
                      corpora_solutor corpora_solutor_interna
                      corpora_tactus corpora_tactus_interna
                      corpora_vector_interna corpora_vis"/>
+    <familia titulus="compages_rerum" utitur="corpora"
+             descriptio="res ex partibus: statua et solida ex eisdem punctis"
+             moduli="compages"/>
     <familia titulus="fauces" utitur="corpora"
              descriptio="foramen quod ducitur, res devorat, crescit; puteus eius"
              moduli="fauces fauces_pictura"/>
@@ -245,9 +257,8 @@
 
   <stratum titulus="ludus" conspectus="docs/ginger-ale.md" descriptio="ambulator: ludus unus et quae eius sola sunt">
     <familia titulus="castella"
-             moduli="castella castella_herbae castella_materia castella_situs
-                     castella_statua castella_terra muri muri_aureum
-                     genitor_turris"/>
+             moduli="castella castella_herbae castella_loca castella_situs castella_terra
+                      genitor_turris"/>
     <familia titulus="castra" moduli="castra"
              descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>
     <familia titulus="saltator"
@@ -282,17 +293,21 @@
                      harena_vorago_voces insidiae"
              plagulae="tools/harena.c"/>
     <familia titulus="vorago"
-             descriptio="ludus quartus: foramen in prato res devorat; ambulatorem et saltatorem nescit"
-             moduli="vorago_acta vorago_campus vorago_dux vorago_fenestra
-                     vorago_ludus vorago_mores vorago_oculus vorago_pictura
-                     vorago_sagitta"
-             plagulae="tools/vorago.c"/>
+             descriptio="ludus quartus: foramen res devorat, campis ex plagulis; ambulatorem et saltatorem nescit"
+             moduli="vorago_acta vorago_campi vorago_campus vorago_caverna
+                     vorago_caverna_pictura vorago_dux vorago_fenestra
+                     vorago_formae vorago_grex vorago_ludus vorago_mensurae vorago_mores vorago_murus
+                     vorago_oculus vorago_pictura vorago_regio
+                     vorago_sagitta vorago_soni vorago_sonus
+                     vorago_structurae vorago_tabella vorago_tempora
+                     vorago_umbra"
+             plagulae="tools/vorago.c tools/vorago_specimen.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_silva
+             moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_dies ambulator_silva
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_servata
-                     ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda
+                     ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda ambulator_aliger
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"

@@ -1,0 +1,17 @@
+<interrogationes unitas="vorago_mensurae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check that a level of the hole game can always be finished?
+    <responsum symbolum="vorago_campum_iudicare">vorago_campum_iudicare(&ludus, &iudicium) looks for an order in which
+      every free thing fits the hole of that moment; iudicium.semper says
+      if it reaches the end. From the command line, with a scripted hole
+      that also plays it: bin/vorago_specimen campus NAME</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>what is the smallest hole a shape falls through?
+    <responsum symbolum="vorago_formam_metiri">vorago_formam_metiri(&forma, &mensura): minimum is the hole it
+      passes when well turned, certum the hole it passes however it lies.</responsum>
+  </interrogatio>
+
+</interrogationes>

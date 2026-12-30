@@ -64,6 +64,7 @@ nomen structura {
       ID3D11DepthStencilView* profundum;  /* meta profunditatis */
                          i32  latitudo;   /* metae tantum */
                          i32  altitudo;
+                         i32  octeti;     /* pictrix_memoria */
 } Textura;
 
 nomen structura {
@@ -346,17 +347,36 @@ interior b32
 _machinam_creare (
     Pictrix* p,
         b32  mollis,
-        b32  vigil)
+        b32  vigil,
+        i32  charta)
 {
+           IDXGIFactory* officina   = NIHIL;
+           IDXGIAdapter* adaptator  = NIHIL;
     D3D_FEATURE_LEVEL gradus    = D3D_FEATURE_LEVEL_11_0;
     D3D_FEATURE_LEVEL obtentus;
       D3D_DRIVER_TYPE genus     = mollis ? D3D_DRIVER_TYPE_WARP
                                          : D3D_DRIVER_TYPE_HARDWARE;
               HRESULT r         = E_FAIL;
 
+    si (charta > ZEPHYRUM && !mollis)
+    {
+        /* charta electa: genus tum ignotum esse debet */
+        si (SUCCEEDED(CreateDXGIFactory(&IID_IDXGIFactory,
+            (vacuum**)&officina)) && officina)
+        {
+            (vacuum)IDXGIFactory_EnumAdapters(officina,
+                (UINT)(charta - I), &adaptator);
+            (vacuum)IDXGIFactory_Release(officina);
+        }
+        si (!adaptator)
+        {
+            redde FALSUM;
+        }
+        genus = D3D_DRIVER_TYPE_UNKNOWN;
+    }
     si (vigil)
     {
-        r = D3D11CreateDevice(NIHIL, genus, NIHIL,
+        r = D3D11CreateDevice(adaptator, genus, NIHIL,
             D3D11_CREATE_DEVICE_DEBUG, &gradus, I, D3D11_SDK_VERSION,
             &p->machina, &obtentus, &p->contextus);
         si (SUCCEEDED(r))
@@ -367,9 +387,14 @@ _machinam_creare (
     }
     si (FAILED(r))
     {
-        r = D3D11CreateDevice(NIHIL, genus, NIHIL, ZEPHYRUM, &gradus,
+        r = D3D11CreateDevice(adaptator, genus, NIHIL, ZEPHYRUM,
+            &gradus,
             I, D3D11_SDK_VERSION, &p->machina, &obtentus,
             &p->contextus);
+    }
+    si (adaptator)
+    {
+        (vacuum)IDXGIAdapter_Release(adaptator);
     }
     redde SUCCEEDED(r) && p->machina && p->contextus ? VERUM : FALSUM;
 }
@@ -1249,7 +1274,8 @@ pictrix_creare (
         (memoriae_index)SOLVENDAE_MAXIMAE * magnitudo(IUnknown*),
         VIII);
     si (!p->ansa || !p->solvendae
-        || !_machinam_creare(p, optiones->mollis, optiones->vigil)
+        || !_machinam_creare(p, optiones->mollis, optiones->vigil,
+               optiones->charta)
         || !_catenam_creare(p)
         || !_metam_creare(p)
         || !_res_creare(p))
@@ -1718,6 +1744,77 @@ pictrix_copiam_solvere (
     (vacuum)ansae_solvere(&p->ansae_copiarum, copia.ansa);
 }
 
+/* octeti texturae RGBA8, cum gradibus minoribus si petuntur */
+interior i32
+_octeti_texturae (
+    i32 latitudo,
+    i32 altitudo,
+    b32 gradus)
+{
+    i32 summa = latitudo * altitudo * IV;
+
+    dum (gradus && (latitudo > I || altitudo > I))
+    {
+        latitudo  = latitudo > I ? latitudo / II : I;
+        altitudo  = altitudo > I ? altitudo / II : I;
+        summa     += latitudo * altitudo * IV;
+    }
+    redde summa;
+}
+
+vacuum
+pictrix_memoria (
+    constans Pictrix* p,
+      PictrixMemoria* m)
+{
+    i32 k;
+
+    si (!m)
+    {
+        redde;
+    }
+    memset(m, ZEPHYRUM, magnitudo(*m));
+    si (!p || !p->copiae || !p->texturae)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < COPIAE_MAXIMAE; k++)
+    {
+        constans Copia* c = &p->copiae[k];
+
+        si (!c->res)
+        {
+            perge;
+        }
+        si (c->mutabilis || c->genus == PICTRIX_COPIA_PARAMETRORUM)
+        {
+            m->mutabiles += c->mensura;
+        }
+        alioquin si (c->genus == PICTRIX_COPIA_INDICUM)
+        {
+            m->indices += c->mensura;
+        }
+        alioquin
+        {
+            m->vertices += c->mensura;
+        }
+    }
+    per (k = ZEPHYRUM; k < TEXTURAE_MAXIMAE; k++)
+    {
+        constans Textura* t = &p->texturae[k];
+
+        si (t->latitudo > ZEPHYRUM)
+        {
+            m->metae += t->octeti;
+        }
+        alioquin
+        {
+            m->texturae += t->octeti;
+        }
+    }
+    m->fenestrae = p->latitudo * p->altitudo * XII;
+}
+
 PictrixTextura
 pictrix_texturam_creare (
                Pictrix* p,
@@ -1808,6 +1905,7 @@ pictrix_texturam_creare (
         ID3D11DeviceContext_GenerateMips(p->contextus, t->visa);
     }
     _nominare((ID3D11DeviceChild*)t->res, titulus);
+    t->octeti = _octeti_texturae(latitudo, altitudo, gradus);
     redde textura;
 }
 
@@ -2374,6 +2472,8 @@ pictrix_metam_creare (
     }
     t->latitudo  = latitudo;
     t->altitudo  = altitudo;
+    t->octeti    = latitudo * altitudo
+        * (forma == PICTRIX_META_RGBA16F ? VIII : IV);
     _nominare((ID3D11DeviceChild*)t->res, titulus);
     redde textura;
 }

@@ -1,0 +1,11 @@
+<interrogationes unitas="statua_copia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep a generated model without the generator's working memory?
+    <responsum symbolum="statua_copiare">Build the model in a temporary
+      piscina, copy it into the lasting one, destroy the temporary one.
+      The copy is one allocation and equal to the byte. Name the pixels
+      many models share and they are borrowed, not copied.</responsum>
+  </interrogatio>
+
+</interrogationes>

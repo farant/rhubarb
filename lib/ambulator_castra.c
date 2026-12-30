@@ -248,6 +248,27 @@ _colligere (
     redde mutata || a->numerus != prior;
 }
 
+/* gradus unus, si castella cellae quaesitae iam nota sunt */
+interior vacuum
+_indicem_curare (
+           AmbulatorCastra* a,
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    constans CastraCella* c = &a->index.cellae[a->index.quaesita];
+
+    si (a->index.quaeritur)
+    {
+        regio = castella_loca_cellae(a->sedes, regio, CASTRA_CELLA,
+            c->cella_x, c->cella_z);
+    }
+    si (regio)
+    {
+        (vacuum)castra_indicem_curare(&a->index, regio, x, z);
+    }
+}
+
 vacuum
 ambulator_castra_omnia (
            AmbulatorCastra* a,
@@ -262,7 +283,7 @@ ambulator_castra_omnia (
     a->regio = regio;
     dum (!castra_index_quietus(&a->index))
     {
-        (vacuum)castra_indicem_curare(&a->index, regio, x, z);
+        _indicem_curare(a, regio, x, z);
     }
     (vacuum)_colligere(a, x, z);
 }
@@ -279,7 +300,7 @@ ambulator_castra_curare (
         redde FALSUM;
     }
     a->regio = regio;
-    (vacuum)castra_indicem_curare(&a->index, regio, x, z);
+    _indicem_curare(a, regio, x, z);
     redde _colligere(a, x, z);
 }
 

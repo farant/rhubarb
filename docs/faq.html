@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2428 questions in 645 units · quomodo 1352 · cur 335 · quid 338 · possumne 403</p>
+<p class="nota">2465 questions in 665 units · quomodo 1375 · cur 338 · quid 349 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -42,6 +42,7 @@
 <li><a href="#ambulator_castella">ambulator_castella</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_constitutio">ambulator_constitutio</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_defectus">ambulator_defectus</a> <span class="nota">3</span></li>
+<li><a href="#ambulator_dies">ambulator_dies</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_gigas">ambulator_gigas</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_hypogeum">ambulator_hypogeum</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
@@ -134,6 +135,7 @@
 <li><a href="#communio_cliens">communio_cliens</a> <span class="nota">4</span></li>
 <li><a href="#communio_forma">communio_forma</a> <span class="nota">3</span></li>
 <li><a href="#communio_servus">communio_servus</a> <span class="nota">4</span></li>
+<li><a href="#compages">compages</a> <span class="nota">2</span></li>
 <li><a href="#compilator">compilator</a> <span class="nota">3</span></li>
 <li><a href="#componens">componens</a> <span class="nota">8</span></li>
 <li><a href="#concentus">concentus</a> <span class="nota">3</span></li>
@@ -303,6 +305,7 @@
 <li><a href="#icones">icones</a> <span class="nota">4</span></li>
 <li><a href="#ictus">ictus</a> <span class="nota">1</span></li>
 <li><a href="#ignis">ignis</a> <span class="nota">3</span></li>
+<li><a href="#ignis_area">ignis_area</a> <span class="nota">1</span></li>
 <li><a href="#imago">imago</a> <span class="nota">6</span></li>
 <li><a href="#imago_collatio">imago_collatio</a> <span class="nota">4</span></li>
 <li><a href="#imago_deminutio">imago_deminutio</a> <span class="nota">3</span></li>
@@ -399,7 +402,7 @@
 <li><a href="#mundus_ostia">mundus_ostia</a> <span class="nota">4</span></li>
 <li><a href="#mundus_pictura">mundus_pictura</a> <span class="nota">5</span></li>
 <li><a href="#mundus_solum">mundus_solum</a> <span class="nota">8</span></li>
-<li><a href="#muri">muri</a> <span class="nota">5</span></li>
+<li><a href="#muri">muri</a> <span class="nota">7</span></li>
 <li><a href="#musicxml">musicxml</a> <span class="nota">3</span></li>
 <li><a href="#musicxml_carmen">musicxml_carmen</a> <span class="nota">3</span></li>
 <li><a href="#natura">natura</a> <span class="nota">4</span></li>
@@ -457,6 +460,8 @@
 <li><a href="#pictor_figurae">pictor_figurae</a> <span class="nota">3</span></li>
 <li><a href="#pictrix">pictrix</a> <span class="nota">16</span></li>
 <li><a href="#pictrix_ordo">pictrix_ordo</a> <span class="nota">6</span></li>
+<li><a href="#pictura_constitutio">pictura_constitutio</a> <span class="nota">2</span></li>
+<li><a href="#pictura_qualitas">pictura_qualitas</a> <span class="nota">1</span></li>
 <li><a href="#pinacotheca_visus">pinacotheca_visus</a> <span class="nota">3</span></li>
 <li><a href="#piscina">piscina</a> <span class="nota">5</span></li>
 <li><a href="#plastica">plastica</a> <span class="nota">4</span></li>
@@ -564,6 +569,7 @@
 <li><a href="#sputnik_syntaxis">sputnik_syntaxis</a> <span class="nota">2</span></li>
 <li><a href="#stamen">stamen</a> <span class="nota">1</span></li>
 <li><a href="#statua">statua</a> <span class="nota">4</span></li>
+<li><a href="#statua_copia">statua_copia</a> <span class="nota">1</span></li>
 <li><a href="#statua_glb">statua_glb</a> <span class="nota">3</span></li>
 <li><a href="#statua_glb_scriptor">statua_glb_scriptor</a> <span class="nota">2</span></li>
 <li><a href="#statua_iunctio">statua_iunctio</a> <span class="nota">2</span></li>
@@ -651,14 +657,28 @@
 <li><a href="#vitrea_servus">vitrea_servus</a> <span class="nota">3</span></li>
 <li><a href="#volumen">volumen</a> <span class="nota">10</span></li>
 <li><a href="#vorago_acta">vorago_acta</a> <span class="nota">1</span></li>
-<li><a href="#vorago_campus">vorago_campus</a> <span class="nota">1</span></li>
+<li><a href="#vorago_campi">vorago_campi</a> <span class="nota">1</span></li>
+<li><a href="#vorago_campus">vorago_campus</a> <span class="nota">3</span></li>
+<li><a href="#vorago_caverna">vorago_caverna</a> <span class="nota">2</span></li>
+<li><a href="#vorago_caverna_pictura">vorago_caverna_pictura</a> <span class="nota">1</span></li>
 <li><a href="#vorago_dux">vorago_dux</a> <span class="nota">1</span></li>
 <li><a href="#vorago_fenestra">vorago_fenestra</a> <span class="nota">1</span></li>
-<li><a href="#vorago_ludus">vorago_ludus</a> <span class="nota">2</span></li>
+<li><a href="#vorago_formae">vorago_formae</a> <span class="nota">1</span></li>
+<li><a href="#vorago_grex">vorago_grex</a> <span class="nota">1</span></li>
+<li><a href="#vorago_ludus">vorago_ludus</a> <span class="nota">3</span></li>
+<li><a href="#vorago_mensurae">vorago_mensurae</a> <span class="nota">2</span></li>
 <li><a href="#vorago_mores">vorago_mores</a> <span class="nota">1</span></li>
+<li><a href="#vorago_murus">vorago_murus</a> <span class="nota">2</span></li>
 <li><a href="#vorago_oculus">vorago_oculus</a> <span class="nota">1</span></li>
 <li><a href="#vorago_pictura">vorago_pictura</a> <span class="nota">1</span></li>
+<li><a href="#vorago_regio">vorago_regio</a> <span class="nota">1</span></li>
 <li><a href="#vorago_sagitta">vorago_sagitta</a> <span class="nota">1</span></li>
+<li><a href="#vorago_soni">vorago_soni</a> <span class="nota">3</span></li>
+<li><a href="#vorago_sonus">vorago_sonus</a> <span class="nota">2</span></li>
+<li><a href="#vorago_structurae">vorago_structurae</a> <span class="nota">1</span></li>
+<li><a href="#vorago_tabella">vorago_tabella</a> <span class="nota">1</span></li>
+<li><a href="#vorago_tempora">vorago_tempora</a> <span class="nota">3</span></li>
+<li><a href="#vorago_umbra">vorago_umbra</a> <span class="nota">2</span></li>
 <li><a href="#widget">widget</a> <span class="nota">6</span></li>
 <li><a href="#windows_imago">windows_imago</a> <span class="nota">1</span></li>
 <li><a href="#xar">xar</a> <span class="nota">5</span></li>
@@ -969,6 +989,15 @@
 <div class="responsum">Hidden, fixed step and windowless runs write none by default. Give the walker -defectus PATH; the folder must exist. -defectus - turns the log off in a normal run.<br><span class="nota">symbolum <code>ambulator_defectus_initiare</code></span></div></li>
 <li id="ambulator_defectus-3"><span class="status">quomodo</span>how do I log a new kind of limit?
 <div class="responsum">Add a value to AmbulatorDefectusGenus and its title in lib/ambulator_defectus.c. Call ambulator_defectum_videre every frame, also with zero left out, or the end is never seen. When it returns true, build the context text and call ambulator_defectum_scribere. For a counter that only grows use ambulator_defectus_summam_videre.<br><span class="nota">symbolum <code>ambulator_defectum_videre</code></span></div></li>
+</ol>
+
+<h2 id="ambulator_dies">ambulator_dies</h2>
+<p class="nota"><a href="../include/ambulator_dies.h"><code>include/ambulator_dies.h</code></a> · <a href="../lib/ambulator_dies.interrogationes.stml"><code>lib/ambulator_dies.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_dies-1"><span class="status">quomodo</span>how do I change how long a day or a season lasts in the walker?
+<div class="responsum">Settings dies.secundae (seconds a whole day lasts, 1200) and dies.tempori (days in each season, 3). For one run, -dies N and -tempus-dies N win over them; -dies 0 stops the clock. Without -dies the clock only runs by itself when a person plays in endless ground.<br><span class="nota">symbolum <code>ambulator_dies_mores_ordinarii</code></span></div></li>
+<li id="ambulator_dies-2"><span class="status">cur</span>why does the walker ignore -hora or -tempus-anni?
+<div class="responsum">The saved character has its own time of day, season and day, and they win. The two options are the start for a character that has none yet. In play, t and T move the clock and X changes the season. Runs with -passus never read the saved day.<br><span class="nota">symbolum <code>ambulator_diem_legere</code></span></div></li>
 </ol>
 
 <h2 id="ambulator_gigas">ambulator_gigas</h2>
@@ -1660,13 +1689,13 @@
 <li id="castella-5"><span class="status">quid</span>which site kinds exist?
 <div class="responsum">ring on a knoll, spur, crag, shore fort and lone watchtower, plus a test kind (a straight wall with one tower). CASTELLA_QUODLIBET lets the seed choose among the five.<br><span class="nota">symbolum <code>castella_genus</code> <code>castella_genus_titulus</code> · via <a href="../include/castella.h"><code>include/castella.h</code></a></span></div></li>
 <li id="castella-6"><span class="status">quomodo</span>how do I get a 3D model of a ruined wall?
-<div class="responsum">create a statua_structor, call castella_statua_materias_parare once for the stone kind, then castella_statua_murum_addere for each wall (it draws the wall at its present age and its rubble), then statua_structor_finire. The generator &quot;turris&quot; does exactly this for one tower. Colours are flat; lean is not drawn yet.<br><span class="nota">symbolum <code>castella_statua_materias_parare</code> <code>castella_statua_murum_addere</code> · via <a href="../include/castella_statua.h"><code>include/castella_statua.h</code></a></span></div></li>
+<div class="responsum">create a statua_structor, call muri_statua_materias_parare once with the colours of the stone, then muri_statua_murum_addere for each wall (it draws the wall at its present age and its rubble), then statua_structor_finire. The generator &quot;turris&quot; does exactly this for one tower. Colours are flat; lean is not drawn yet.<br><span class="nota">symbolum <code>muri_statua_materias_parare</code> <code>muri_statua_murum_addere</code> · via <a href="../include/muri_statua.h"><code>include/muri_statua.h</code></a></span></div></li>
 <li id="castella-7"><span class="status">quomodo</span>how do I put a castle ruin onto generated terrain?
 <div class="responsum">fill CastellaTerraPraecepta (castella_terra_praecepta_ordinaria, then kind, seed, age), and call castella_terra_ponere with the region and a centre BEFORE the region is copied anywhere: it sets the site's hill into the region (TerrenumRegio.forma) and returns one picture model and one walking model per wall plus the transform that places them. Hand those to terrenum_tesserae_opera_ponere before any chunk is built. The walker does this for &quot;-castellum SEED&quot;.<br><span class="nota">symbolum <code>castella_terra_ponere</code> <code>terrenum_tesserae_opera_ponere</code> · via <a href="../include/castella_terra.h"><code>include/castella_terra.h</code></a></span></div></li>
 <li id="castella-8"><span class="status">cur</span>why are there no trees inside the castle walls?
 <div class="responsum">the site keeps terrain trees and boulders ten units from masonry and out of the whole enclosure (TerrenumForma.area_rerum); the castle's own plants are a later step. Grass grows everywhere but in the masonry itself.<br><span class="nota">symbolum <code>CASTELLA_TERRA_SPATIUM_RERUM</code> · via <a href="../include/castella_terra.h"><code>include/castella_terra.h</code></a></span></div></li>
 <li id="castella-9"><span class="status">quomodo</span>how do I give castle walls stone textures instead of flat colours?
-<div class="responsum">call castella_materia_generare ONCE (pass the terrain's granite colour image and its tile size to quarry the stones from the local rock, or NIHIL for plain grey) and hand the result to castella_statua_materias_parare, or set CastellaTerraPraecepta.texturae. The images are shared, not copied: keep them alive as long as any wall model.<br><span class="nota">symbolum <code>castella_materia_generare</code> <code>castella_statua_materias_parare</code> · via <a href="../include/castella_materia.h"><code>include/castella_materia.h</code></a></span></div></li>
+<div class="responsum">call muri_materia_generare ONCE (pass the terrain's granite colour image and its tile size to quarry the stones from the local rock, or NIHIL for plain grey) and hand the result to muri_statua_materias_parare, or set CastellaTerraPraecepta.texturae. The images are shared, not copied: keep them alive as long as any wall model.<br><span class="nota">symbolum <code>muri_materia_generare</code> <code>muri_statua_materias_parare</code> · via <a href="../include/muri_materia.h"><code>include/muri_materia.h</code></a></span></div></li>
 </ol>
 
 <h2 id="castella_herbae">castella_herbae</h2>
@@ -1683,7 +1712,7 @@
 <li id="castella_herbae-5"><span class="status">quomodo</span>how do castle plants change colour with the season?
 <div class="responsum">call castella_herbae_tempus on the turf model and castella_herbae_scandentium_tempus on the climber model with the season (0 spring .. 3 winter); they set the material colours in place. The climber call returns FALSUM in winter: do not draw the model then. CastellaSitusStatuae.genera says which model is which; tools/ambulator.c does this in _situs_opera_dare.<br><span class="nota">symbolum <code>castella_herbae_tempus</code> <code>castella_herbae_scandentium_tempus</code> · via <a href="../include/castella_herbae.h"><code>include/castella_herbae.h</code></a></span></div></li>
 <li id="castella_herbae-6"><span class="status">quomodo</span>how do I get brambles on the rubble heaps of a castle?
-<div class="responsum">castella_herbae_dumi_struere returns a third plant model: one rough lump per bramble, on the side points of the heap cross-sections that castella_statua_acervi gives (the same points the wall model draws its heaps with). Pass the same rubble amount as the wall model. Nothing before age 5; colour by season through castella_herbae_dumorum_tempus.<br><span class="nota">symbolum <code>castella_herbae_dumi_struere</code> <code>castella_statua_acervi</code> · via <a href="../include/castella_herbae.h"><code>include/castella_herbae.h</code></a></span></div></li>
+<div class="responsum">castella_herbae_dumi_struere returns a third plant model: one rough lump per bramble, on the side points of the heap cross-sections that muri_statua_acervi gives (the same points the wall model draws its heaps with). Pass the same rubble amount as the wall model. Nothing before age 5; colour by season through castella_herbae_dumorum_tempus.<br><span class="nota">symbolum <code>castella_herbae_dumi_struere</code> <code>muri_statua_acervi</code> · via <a href="../include/castella_herbae.h"><code>include/castella_herbae.h</code></a></span></div></li>
 <li id="castella_herbae-7"><span class="status">quomodo</span>how do trees get onto a castle wall or rubble heap?
 <div class="responsum">castella_herbae_arbores gives spots only (position, size, a random number, wall or heap), at most CASTELLA_HERBAE_ARBORES_MAXIMAE per castle. The site job stores them in CastellaSitusStatuae.arbores; the caller places a tree model there. The walker uses its stilt-root yellow birch shapes of the current season, scaled down.<br><span class="nota">symbolum <code>castella_herbae_arbores</code> <code>CastellaHerbaeArbor</code> · via <a href="../include/castella_herbae.h"><code>include/castella_herbae.h</code></a></span></div></li>
 </ol>
@@ -2043,6 +2072,15 @@
 <div class="responsum">Allow an address with communio_epistulam_permittere(servus, epistula, civis, spatium). The device posts /communio/intrare with address, token digest and title and gets 202 with an aditus id whether the address is allowed or not (400 only for a malformed body or address, 429 when rate-limited), after a fixed delay (COMMUNIO_INTRARE_MORA_MS) so the two cannot be told apart. For an allowed address a mail with an VIII-character code and a link is sent (only SHA-256 of each is stored); the aditus lives XV minutes, works once and allows V code attempts. Confirm by code (POST /communio/confirmare) or by the link, whose GET only shows a Sign in button, because mail scanners prefetch links; only the form POST registers the device. Without an epistularius no mail is sent and stderr says so.<br><span class="nota">symbolum <code>communio_epistulam_permittere</code> <code>communio_aditum_petere</code> <code>communio_aditum_confirmare</code> <code>communio_servum_epistularium_ponere</code> · via <a href="../lib/communio_servus.worklog.md"><code>lib/communio_servus.worklog.md</code></a></span></div></li>
 <li id="communio_servus-4"><span class="status">possumne</span>can I revoke a lost phone?
 <div class="responsum">Yes: communio_apparatum_revocare(servus, id). A revoked device never verifies again, but its acts stay. communio_epistulam_revocare only refuses NEW sign-ins for that address; devices already registered must be revoked separately. communio_apparatus_enumerare lists devices in registration order and never returns the digest.<br><span class="nota">symbolum <code>communio_apparatum_revocare</code> <code>communio_epistulam_revocare</code> <code>communio_apparatus_enumerare</code></span></div></li>
+</ol>
+
+<h2 id="compages">compages</h2>
+<p class="nota"><a href="../include/compages.h"><code>include/compages.h</code></a> · <a href="../lib/compages.interrogationes.stml"><code>lib/compages.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="compages-1"><span class="status">quomodo</span>how do I make a thing out of several blocks, with a model and collision shapes that agree?
+<div class="responsum">Call compages_incipere, then one call per block (compages_capsam, compages_trabem, compages_conum, compages_glebam, compages_sphaeram), then compages_finire. Each block becomes both triangles and one convex solid; COMPAGES_PICTA draws only and COMPAGES_OCCULTA collides only.<br><span class="nota">symbolum <code>compages_conum</code></span></div></li>
+<li id="compages-2"><span class="status">quomodo</span>how do I give a physics body the shapes of such a thing?
+<div class="responsum">For every block: compages_pars_forma(&amp;partes[k], mensura, &amp;convexum, &amp;forma), then corpora_formam_addere. The density of a block is a share of the density of the whole thing.<br><span class="nota">symbolum <code>compages_pars_forma</code></span></div></li>
 </ol>
 
 <h2 id="compilator">compilator</h2>
@@ -4140,6 +4178,13 @@
 <div class="responsum">A blast only shortens the fuse of its neighbours to mora_catenae steps, so the chain takes that long from one to the next. A larger number makes it slower.<br><span class="nota">symbolum <code>IgnisMores</code></span></div></li>
 </ol>
 
+<h2 id="ignis_area">ignis_area</h2>
+<p class="nota"><a href="../include/ignis_area.h"><code>include/ignis_area.h</code></a> · <a href="../lib/ignis_area.interrogationes.stml"><code>lib/ignis_area.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ignis_area-1"><span class="status">quid</span>how do I try the exploding barrels without the dungeon?
+<div class="responsum">In the demo yard: bin/ignis_specimen shows it in a window, and with -mensura it runs without one.<br><span class="nota">symbolum <code>ignis_aream_creare</code></span></div></li>
+</ol>
+
 <h2 id="imago">imago</h2>
 <p class="nota"><a href="../include/imago.h"><code>include/imago.h</code></a> · <a href="../lib/imago.interrogationes.stml"><code>lib/imago.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -5433,6 +5478,10 @@
 <div class="responsum">they were written by the JavaScript workbench whose look was approved. The library must give the same states after every round, byte for byte, so a change to any rule shows as a failing wall. muri_digestum is the same hash the files carry.<br><span class="nota">symbolum <code>muri_digestum</code> · via <a href="../probationes/probatio_muri.c"><code>probationes/probatio_muri.c</code></a></span></div></li>
 <li id="muri-5"><span class="status">quomodo</span>how do I build a wall from a plan?
 <div class="responsum">fill a MuriConsilium with corners (a corner with a radius gets a tower) or one round tower, take muri_praecepta_ordinaria, and call muri_struere with a ground-height callback. The wall comes back ready for muri_incipere.<br><span class="nota">symbolum <code>muri_struere</code> <code>muri_viam_ducere</code> <code>muri_praecepta_ordinaria</code> · via <a href="../lib/muri.c"><code>lib/muri.c</code></a></span></div></li>
+<li id="muri-6"><span class="status">quomodo</span>how do I build a house wall with a door and windows?
+<div class="responsum">give the MuriConsilium corners without a radius and fill fenestrae: which run, how far from its first corner, first and last course, half width. A door is a window whose first course is negative. Lintels are laid for you. In MuriPraecepta set pinnae to 0 and fasciae to FALSUM for a plain top. The section &quot;domus&quot; of the test does exactly this.<br><span class="nota">symbolum <code>muri_struere</code> <code>MuriFenestra</code> <code>MuriPraecepta</code> · via <a href="../probationes/probatio_muri.c"><code>probationes/probatio_muri.c</code></a></span></div></li>
+<li id="muri-7"><span class="status">quomodo</span>how do I use a stone that is not granite, sandstone or limestone?
+<div class="responsum">write a MuriLapis (length of a piece, strength of face, core, corner, band and lintel) into MuriPraecepta.lapis, and a MuriColores for the model; muri_statua_colores gives a ready one to start from. Mixtures of 0 switch moss and lichen off. Castles carry the colours in CastellaTerraPraecepta.colores.<br><span class="nota">symbolum <code>MuriLapis</code> <code>MuriColores</code> <code>muri_statua_colores</code> · via <a href="../include/muri_statua.h"><code>include/muri_statua.h</code></a></span></div></li>
 </ol>
 
 <h2 id="musicxml">musicxml</h2>
@@ -6176,6 +6225,22 @@
 <div class="responsum">Because no pass had written it yet in this frame. The plan never lets a pass see the previous frame's content; the first writer of a frame always starts from an empty target.<br><span class="nota">symbolum <code>pictrix_ordo_currere</code> <code>PictrixTransitusDescriptio</code> · via <a href="../lib/pictrix_ordo.worklog.md"><code>lib/pictrix_ordo.worklog.md</code></a></span></div></li>
 <li id="pictrix_ordo-6"><span class="status">quomodo</span>how do I declare a render target that does not follow the picture size, like a shadow map?
 <div class="responsum">Use pictrix_ordo_metam_fixam_declarare with a width and height. The colour and depth targets of one pass must have the same size. The pass callback reads the size of what it writes from PictrixTransitus.metae_latitudo and metae_altitudo.<br><span class="nota">symbolum <code>pictrix_ordo_metam_fixam_declarare</code> <code>PictrixTransitus</code> · via <a href="../lib/pictrix_ordo.worklog.md"><code>lib/pictrix_ordo.worklog.md</code></a></span></div></li>
+</ol>
+
+<h2 id="pictura_constitutio">pictura_constitutio</h2>
+<p class="nota"><a href="../include/pictura_constitutio.h"><code>include/pictura_constitutio.h</code></a> · <a href="../lib/pictura_constitutio.interrogationes.stml"><code>lib/pictura_constitutio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="pictura_constitutio-1"><span class="status">quomodo</span>how do I turn on the simpler potato picture for a slow machine?
+<div class="responsum">It adds pictura.tuber to the settings table, off by default. In the walker the F3 key or left and right in the character list change it; in the dungeon program it is the first line of the Tab list.<br><span class="nota">symbolum <code>pictura_constitutio_instituere</code></span></div></li>
+<li id="pictura_constitutio-2"><span class="status">quid</span>which picture settings does the potato picture use?
+<div class="responsum">Half resolution, a 1024 shadow map with half the reach, textures of at most 128, no blur, no relief maps and the simple shader. The walker also draws terrain to 3 tiles and grass to 1.<br><span class="nota">symbolum <code>pictura_tuberis_qualitas</code></span></div></li>
+</ol>
+
+<h2 id="pictura_qualitas">pictura_qualitas</h2>
+<p class="nota"><a href="../include/pictura_qualitas.h"><code>include/pictura_qualitas.h</code></a> · <a href="../lib/pictura_qualitas.interrogationes.stml"><code>lib/pictura_qualitas.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="pictura_qualitas-1"><span class="status">quomodo</span>how do I try one rendering quality lever from the command line?
+<div class="responsum">It reads the text of the -qualitas option of the walker and the dungeon program, such as scala=0.5,umbrae=1024,simplex; every word left out keeps the full picture.<br><span class="nota">symbolum <code>pictura_qualitatem_legere</code></span></div></li>
 </ol>
 
 <h2 id="pinacotheca_visus">pinacotheca_visus</h2>
@@ -7451,6 +7516,13 @@
 <div class="responsum">No to both. Only nodes move (translation, rotation and scale through keys); vertices stay in their own mesh space, and there are no skins - statua_glb_legere refuses a GLB that has them. Everything lives in the caller's piscina as flat tables with indices, and once statua_finire has returned VERUM the Statua is not modified. If statua_finire returns FALSUM (an index out of range, a parent cycle, an index count not a multiple of III, keys not increasing, or the piscina failing) the Statua must not be used.<br><span class="nota">symbolum <code>Statua</code> <code>StatuaNodus</code> <code>statua_finire</code> <code>statua_glb_legere</code> · via <a href="../include/statua.h"><code>include/statua.h</code></a></span></div></li>
 </ol>
 
+<h2 id="statua_copia">statua_copia</h2>
+<p class="nota"><a href="../include/statua_copia.h"><code>include/statua_copia.h</code></a> · <a href="../lib/statua_copia.interrogationes.stml"><code>lib/statua_copia.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="statua_copia-1"><span class="status">quomodo</span>how do I keep a generated model without the generator's working memory?
+<div class="responsum">Build the model in a temporary piscina, copy it into the lasting one, destroy the temporary one. The copy is one allocation and equal to the byte. Name the pixels many models share and they are borrowed, not copied.<br><span class="nota">symbolum <code>statua_copiare</code></span></div></li>
+</ol>
+
 <h2 id="statua_glb">statua_glb</h2>
 <p class="nota"><a href="../include/statua_glb.h"><code>include/statua_glb.h</code></a> · <a href="../lib/statua_glb.interrogationes.stml"><code>lib/statua_glb.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -8648,11 +8720,38 @@
 <div class="responsum">bin/vorago -inscribe FILE records, bin/vorago -acta FILE replays. Round the steering with vorago_acta_rotundare before the step, or the replay differs.<br><span class="nota">symbolum <code>vorago_acta_addere</code> <code>vorago_acta_proxima</code></span></div></li>
 </ol>
 
+<h2 id="vorago_campi">vorago_campi</h2>
+<p class="nota"><a href="../include/vorago_campi.h"><code>include/vorago_campi.h</code></a> · <a href="../lib/vorago_campi.interrogationes.stml"><code>lib/vorago_campi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_campi-1"><span class="status">quomodo</span>which levels does the hole game have, and where are their files?
+<div class="responsum">vorago_campi_titulus(k) names them in the order of play. The files are campi/vorago/NAME.stml; tools/vorago_campos_infigere.sh writes them into lib/vorago_campi.c, so the program needs no files when it runs.<br><span class="nota">symbolum <code>vorago_campi_titulus</code></span></div></li>
+</ol>
+
 <h2 id="vorago_campus">vorago_campus</h2>
 <p class="nota"><a href="../include/vorago_campus.h"><code>include/vorago_campus.h</code></a> · <a href="../lib/vorago_campus.interrogationes.stml"><code>lib/vorago_campus.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
-<li id="vorago_campus-1"><span class="status">quomodo</span>how do I get another meadow for the hole game?
-<div class="responsum">Give vorago_campus_struere another seed. The same seed gives the same things in the same places on every system.<br><span class="nota">symbolum <code>vorago_campus_struere</code></span></div></li>
+<li id="vorago_campus-1"><span class="status">quomodo</span>how do I make a level for the hole game?
+<div class="responsum">Write an STML file like campi/vorago/pratum.stml: where each thing stands, how large it is, the size and growth of the hole, the camera. Try it with bin/vorago -campus FILE. A mistake is refused with its line and the reason. To build it into the program, add its name to tools/vorago_campos_infigere.sh.<br><span class="nota">symbolum <code>vorago_campus_legere</code></span></div></li>
+<li id="vorago_campus-2"><span class="status">quomodo</span>how do I put the same stack of things in a level several times?
+<div class="responsum">Describe it once in a &lt;copia id=&quot;...&quot;&gt; and place it with &lt;pone copia=&quot;...&quot; x=&quot;&quot; z=&quot;&quot; gradus=&quot;&quot;/&gt;. numerus and passus_x, passus_y, passus_z make a row or a stack of one thing.<br><span class="nota">symbolum <code>vorago_campus_legere</code></span></div></li>
+<li id="vorago_campus-3"><span class="status">quomodo</span>how do I put a wall, a tower or a castle in a hole game level?
+<div class="responsum">Write &lt;murus x=&quot;&quot; z=&quot;&quot; radius=&quot;&quot; ordines=&quot;&quot;/&gt; for a round tower, or give x_finis and z_finis instead of radius for a straight wall; porta is the width of a gate. Every stone becomes a thing of the level. It stands still until the hole takes its support away. See campi/vorago/castrum.stml.<br><span class="nota">symbolum <code>vorago_campus_legere</code></span></div></li>
+</ol>
+
+<h2 id="vorago_caverna">vorago_caverna</h2>
+<p class="nota"><a href="../include/vorago_caverna.h"><code>include/vorago_caverna.h</code></a> · <a href="../lib/vorago_caverna.interrogationes.stml"><code>lib/vorago_caverna.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_caverna-1"><span class="status">quomodo</span>how does everything the hole swallowed end up in a pile?
+<div class="responsum">When a level is finished, a second physics world is made: a round floor with sloping walls. Each step vorago_caverna_gradi drops the next thing, in the order of swallowing, as soon as its place above the pile is free.<br><span class="nota">symbolum <code>vorago_caverna_creare</code></span></div></li>
+<li id="vorago_caverna-2"><span class="status">quomodo</span>how do I know that the pile of swallowed things has come to rest?
+<div class="responsum">Mostly 2 to 6 seconds after the last thing. One thing rocking under a pile, too little to be seen, can keep its neighbours awake for longer, so do not wait for this function to end a scene.<br><span class="nota">symbolum <code>vorago_caverna_quiescit</code></span></div></li>
+</ol>
+
+<h2 id="vorago_caverna_pictura">vorago_caverna_pictura</h2>
+<p class="nota"><a href="../include/vorago_caverna_pictura.h"><code>include/vorago_caverna_pictura.h</code></a> · <a href="../lib/vorago_caverna_pictura.interrogationes.stml"><code>lib/vorago_caverna_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_caverna_pictura-1"><span class="status">quomodo</span>how do I draw the cavern under the hole with its pile?
+<div class="responsum">Make it once with vorago_caverna_pictura_creare from the cavern and the picture of the level, whose models it uses again. Call vorago_caverna_pictura_dimittere before its arena goes, so that the renderer lets go of the rock.<br><span class="nota">symbolum <code>vorago_caverna_pingere</code></span></div></li>
 </ol>
 
 <h2 id="vorago_dux">vorago_dux</h2>
@@ -8669,6 +8768,20 @@
 <div class="responsum">Arrows, W A S D, the cross or the left stick. P pauses, R starts again, Q quits while paused.<br><span class="nota">symbolum <code>vorago_fenestra_voluntas</code> <code>VoragoActio</code></span></div></li>
 </ol>
 
+<h2 id="vorago_formae">vorago_formae</h2>
+<p class="nota"><a href="../include/vorago_formae.h"><code>include/vorago_formae.h</code></a> · <a href="../lib/vorago_formae.interrogationes.stml"><code>lib/vorago_formae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_formae-1"><span class="status">quomodo</span>which things can stand in a level of the hole game?
+<div class="responsum">vorago_formae_titulus(k) names them, from 0 until it returns NIHIL. A level file uses the same names in forma=&quot;...&quot;.<br><span class="nota">symbolum <code>vorago_formae_titulus</code></span></div></li>
+</ol>
+
+<h2 id="vorago_grex">vorago_grex</h2>
+<p class="nota"><a href="../include/vorago_grex.h"><code>include/vorago_grex.h</code></a> · <a href="../lib/vorago_grex.interrogationes.stml"><code>lib/vorago_grex.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_grex-1"><span class="status">quomodo</span>how do I make a thing in the hole game walk by itself?
+<div class="responsum">Give its row in lib/vorago_structurae.c a second figure (head down). vorago_ludus then lets vorago_grex_gradi steer it: it grazes, wanders, runs from the hole, and tumbles when the ground goes.<br><span class="nota">symbolum <code>vorago_grex_gradi</code></span></div></li>
+</ol>
+
 <h2 id="vorago_ludus">vorago_ludus</h2>
 <p class="nota"><a href="../include/vorago_ludus.h"><code>include/vorago_ludus.h</code></a> · <a href="../lib/vorago_ludus.interrogationes.stml"><code>lib/vorago_ludus.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -8676,6 +8789,17 @@
 <div class="responsum">fauces_devorare reports every thing that is wholly below the ground, once, and adds its volume. The radius then eases to the new size.<br><span class="nota">symbolum <code>vorago_ludus_gradi</code> <code>fauces_devorare</code></span></div></li>
 <li id="vorago_ludus-2"><span class="status">cur</span>why can the hole game always be finished?
 <div class="responsum">Every thing fits through a hole that the things before it can pay for, and the border of the field moves out with anything that rolled away. probatio_vorago plays the whole level with vorago_dux.<br><span class="nota">symbolum <code>vorago_ludus_creare</code></span></div></li>
+<li id="vorago_ludus-3"><span class="status">quid</span>what does the throw in the hole game do?
+<div class="responsum">Where the level file gives iactus, a step with voluntas.iacit brings the last swallowed thing back up. It flies flat at the nearest tall thing in the steering direction, or in a high arc if there is none. Swallowed again it does not grow the hole a second time. No level needs it.<br><span class="nota">symbolum <code>vorago_ludus_gradi</code> <code>VoragoMores</code></span></div></li>
+</ol>
+
+<h2 id="vorago_mensurae">vorago_mensurae</h2>
+<p class="nota"><a href="../include/vorago_mensurae.h"><code>include/vorago_mensurae.h</code></a> · <a href="../lib/vorago_mensurae.interrogationes.stml"><code>lib/vorago_mensurae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_mensurae-1"><span class="status">quomodo</span>how do I check that a level of the hole game can always be finished?
+<div class="responsum">vorago_campum_iudicare(&amp;ludus, &amp;iudicium) looks for an order in which every free thing fits the hole of that moment; iudicium.semper says if it reaches the end. From the command line, with a scripted hole that also plays it: bin/vorago_specimen campus NAME<br><span class="nota">symbolum <code>vorago_campum_iudicare</code></span></div></li>
+<li id="vorago_mensurae-2"><span class="status">quomodo</span>what is the smallest hole a shape falls through?
+<div class="responsum">vorago_formam_metiri(&amp;forma, &amp;mensura): minimum is the hole it passes when well turned, certum the hole it passes however it lies.<br><span class="nota">symbolum <code>vorago_formam_metiri</code></span></div></li>
 </ol>
 
 <h2 id="vorago_mores">vorago_mores</h2>
@@ -8683,6 +8807,15 @@
 <ol class="quaestiones">
 <li id="vorago_mores-1"><span class="status">quomodo</span>how do I change how fast the hole moves or grows?
 <div class="responsum">Take vorago_mores_ordinarii, change fauces.celeritas or fauces.incrementum, and give the struct to vorago_ludus_creare. The gravity and the camera are in the same struct.<br><span class="nota">symbolum <code>vorago_mores_ordinarii</code> <code>VoragoMores</code></span></div></li>
+</ol>
+
+<h2 id="vorago_murus">vorago_murus</h2>
+<p class="nota"><a href="../include/vorago_murus.h"><code>include/vorago_murus.h</code></a> · <a href="../lib/vorago_murus.interrogationes.stml"><code>lib/vorago_murus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_murus-1"><span class="status">quomodo</span>how do I make a wall fall down stone by stone in the hole game?
+<div class="responsum">Build it with vorago_murum_struere, make a state with vorago_muri_statum_creare, and tell it each step where the hole is. Stones whose status turned to MURI_LAPSA have lost their support. vorago_ludus does all this for a &lt;murus&gt; in a level.<br><span class="nota">symbolum <code>vorago_murum_subruere</code></span></div></li>
+<li id="vorago_murus-2"><span class="status">cur</span>why does a small hole under a wall bring down so few stones?
+<div class="responsum">Stones lean on their neighbours, so a narrow gap is bridged like an arch. vorago_muri_minimum gives the hole that brings the whole wall down when it is drawn along it.<br><span class="nota">symbolum <code>muri_sustinere</code></span></div></li>
 </ol>
 
 <h2 id="vorago_oculus">vorago_oculus</h2>
@@ -8699,11 +8832,72 @@
 <div class="responsum">Ground and grass are marked perforabilis, and the renderer leaves out their pixels inside StatuaPictrixLux.puteus, in the shadow map too. The shaft is an ordinary model.<br><span class="nota">symbolum <code>vorago_pictura_creare</code></span></div></li>
 </ol>
 
+<h2 id="vorago_regio">vorago_regio</h2>
+<p class="nota"><a href="../include/vorago_regio.h"><code>include/vorago_regio.h</code></a> · <a href="../lib/vorago_regio.interrogationes.stml"><code>lib/vorago_regio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_regio-1"><span class="status">quomodo</span>how do I give a level of the hole game its own ground and surroundings?
+<div class="responsum">Add a name to VoragoAspectus and to ASPECTUS in lib/vorago_campus.c, an optio in vorago.canon, and one row to REGIONES in lib/vorago_regio.c: ground colours, tufts, flowers, and a function that draws the surroundings.<br><span class="nota">symbolum <code>vorago_regionem_struere</code></span></div></li>
+</ol>
+
 <h2 id="vorago_sagitta">vorago_sagitta</h2>
 <p class="nota"><a href="../include/vorago_sagitta.h"><code>include/vorago_sagitta.h</code></a> · <a href="../lib/vorago_sagitta.interrogationes.stml"><code>lib/vorago_sagitta.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
 <li id="vorago_sagitta-1"><span class="status">quomodo</span>how does the player find the last things in the meadow?
 <div class="responsum">When no more than VoragoMores.sagittae_reliquae things are left and none of them is on the screen, an arrow at the edge points along the straight way from the hole to the nearest one. Set the number to 0 for no arrow.<br><span class="nota">symbolum <code>vorago_sagittam_quaerere</code> <code>VoragoMores</code></span></div></li>
+</ol>
+
+<h2 id="vorago_soni">vorago_soni</h2>
+<p class="nota"><a href="../include/vorago_soni.h"><code>include/vorago_soni.h</code></a> · <a href="../lib/vorago_soni.interrogationes.stml"><code>lib/vorago_soni.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_soni-1"><span class="status">quid</span>where do the sounds of the hole game come from?
+<div class="responsum">They are made by the code from a table of numbers when the game starts. There is no sound file and nothing was downloaded.<br><span class="nota">symbolum <code>vorago_soni_exempla</code></span></div></li>
+<li id="vorago_soni-2"><span class="status">quid</span>how do I check the sounds without playing them?
+<div class="responsum">It prints length, peak and loudness of each; with -basis PATH it also writes WAV files. Nothing is played.<br><span class="nota">imperium <code>bin/vorago_specimen soni</code></span></div></li>
+<li id="vorago_soni-3"><span class="status">quid</span>why does a big heap not turn into noise?
+<div class="responsum">The same kind of sound waits a few steps before it sounds again, and one step gives at most six sounds.<br><span class="nota">symbolum <code>VORAGO_SONI_GRADUS</code></span></div></li>
+</ol>
+
+<h2 id="vorago_sonus">vorago_sonus</h2>
+<p class="nota"><a href="../include/vorago_sonus.h"><code>include/vorago_sonus.h</code></a> · <a href="../lib/vorago_sonus.interrogationes.stml"><code>lib/vorago_sonus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_sonus-1"><span class="status">quid</span>what does the hole game do without a sound device?
+<div class="responsum">It says so in one line, stays silent and plays on. Sound never changes the state of the game.<br><span class="nota">symbolum <code>vorago_sonum_aperire</code></span></div></li>
+<li id="vorago_sonus-2"><span class="status">quid</span>how do I turn the sound of the hole game down or off?
+<div class="responsum">With the Sound button in the pause menu (off, low, middle, full) or with M. The choice is saved with the best times. -sonus 0..3 sets it for one run and -sine-sono opens no device.<br><span class="nota">symbolum <code>vorago_sonum_gradum_ponere</code></span></div></li>
+</ol>
+
+<h2 id="vorago_structurae">vorago_structurae</h2>
+<p class="nota"><a href="../include/vorago_structurae.h"><code>include/vorago_structurae.h</code></a> · <a href="../lib/vorago_structurae.interrogationes.stml"><code>lib/vorago_structurae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_structurae-1"><span class="status">quomodo</span>how do I add a new thing made of several blocks to the hole game?
+<div class="responsum">Write a function that builds it with compages.h and add one row to TABULA in lib/vorago_structurae.c: name, function, density, friction. Then look at it: bin/vorago_specimen formae -basis /tmp/f NAME<br><span class="nota">symbolum <code>vorago_structuram_struere</code></span></div></li>
+</ol>
+
+<h2 id="vorago_tabella">vorago_tabella</h2>
+<p class="nota"><a href="../include/vorago_tabella.h"><code>include/vorago_tabella.h</code></a> · <a href="../lib/vorago_tabella.interrogationes.stml"><code>lib/vorago_tabella.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_tabella-1"><span class="status">quomodo</span>how do I handle a click or tap on a button of the hole game?
+<div class="responsum">Give the press to vorago_tabellam_premere and the release to vorago_tabellam_solvere, both in pixels of the 320 x 180 table. The release answers the button only if it is the one that was pressed. Keys use vorago_tabellam_movere and vorago_tabellae_electa.<br><span class="nota">symbolum <code>vorago_tabellam_premere</code> <code>vorago_tabellam_solvere</code></span></div></li>
+</ol>
+
+<h2 id="vorago_tempora">vorago_tempora</h2>
+<p class="nota"><a href="../include/vorago_tempora.h"><code>include/vorago_tempora.h</code></a> · <a href="../lib/vorago_tempora.interrogationes.stml"><code>lib/vorago_tempora.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_tempora-1"><span class="status">quid</span>where does the hole game keep its best times?
+<div class="responsum">In .rhubarb/servata/vorago/tempora.ludus in the home folder, or in the folder given with -servata. Each time is saved with the hash of its level, so a changed level starts without one.<br><span class="nota">symbolum <code>vorago_tempora_aperire</code></span></div></li>
+<li id="vorago_tempora-2"><span class="status">quid</span>what happens when the best times cannot be saved?
+<div class="responsum">The file stays as it is, the game goes on, and times are kept in memory until it is closed.<br><span class="nota">symbolum <code>vorago_tempora_addere</code></span></div></li>
+<li id="vorago_tempora-3"><span class="status">quid</span>which run is recorded for the ghost?
+<div class="responsum">The shortest one that has a recording. It can be slower than the best time, if that was set before recordings existed; then the ghost is the slower run until a faster one is recorded.<br><span class="nota">symbolum <code>vorago_tempora_addere</code></span></div></li>
+</ol>
+
+<h2 id="vorago_umbra">vorago_umbra</h2>
+<p class="nota"><a href="../include/vorago_umbra.h"><code>include/vorago_umbra.h</code></a> · <a href="../lib/vorago_umbra.interrogationes.stml"><code>lib/vorago_umbra.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_umbra-1"><span class="status">quomodo</span>how does the hole game show the best earlier run as a ghost?
+<div class="responsum">The steering of the best run is saved with its time. Before and during play it is replayed in a second game of its own, ahead of the player, and only the path of the hole is kept. The two games share nothing, so the ghost swallows and touches nothing.<br><span class="nota">symbolum <code>vorago_umbra_parare</code></span></div></li>
+<li id="vorago_umbra-2"><span class="status">cur</span>why is no ghost shown although a best time exists?
+<div class="responsum">The recording names its level by hash and ends with the hash of the finished game. If the level file differs, or the replay does not end at the same step with the same hash (another version of the game), the status is VORAGO_UMBRA_ALIENA and nothing is shown. Times saved before recordings existed have none.<br><span class="nota">symbolum <code>vorago_umbra_creare</code></span></div></li>
 </ol>
 
 <h2 id="widget">widget</h2>

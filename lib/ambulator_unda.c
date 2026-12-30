@@ -285,6 +285,36 @@ ambulator_undam_premere (
     (vacuum)unda_lusor_incipere(&a->lusor, lusor);
 }
 
+b32
+ambulator_undam_exitum_capere (
+    AmbulatorUnda* a,
+              b32  tenta,
+              b32  nova)
+{
+    si (!tenta)
+    {
+        a->exitus_tacet = FALSUM;
+        redde FALSUM;
+    }
+    si (nova && !a->exitus_tacet && ambulator_unda_tenet(a))
+    {
+        si (unda_lusor_vehitur(&a->lusor))
+        {
+            unda_lusor_desinere(&a->lusor);
+        }
+        a->exitus_tacet = VERUM;
+    }
+    redde a->exitus_tacet;
+}
+
+vacuum
+ambulator_undam_exitum_tacere (
+    AmbulatorUnda* a,
+              b32  tenta)
+{
+    a->exitus_tacet = tenta && ambulator_unda_tenet(a);
+}
+
 vacuum
 ambulator_undam_personae (
       AmbulatorUnda* a,

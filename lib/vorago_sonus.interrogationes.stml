@@ -1,0 +1,16 @@
+<interrogationes unitas="vorago_sonus">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the hole game do without a sound device?
+    <responsum symbolum="vorago_sonum_aperire">It says so in one line, stays silent and plays on. Sound never
+      changes the state of the game.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>how do I turn the sound of the hole game down or off?
+    <responsum symbolum="vorago_sonum_gradum_ponere">With the Sound button in the pause menu (off, low, middle, full) or
+      with M. The choice is saved with the best times. -sonus 0..3 sets
+      it for one run and -sine-sono opens no device.</responsum>
+  </interrogatio>
+
+</interrogationes>

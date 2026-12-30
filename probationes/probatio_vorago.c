@@ -7,6 +7,7 @@
 #include "opifices.h"
 #include "piscina.h"
 #include "vorago_acta.h"
+#include "vorago_campi.h"
 #include "vorago_campus.h"
 #include "vorago_dux.h"
 #include "vorago_ludus.h"
@@ -15,10 +16,9 @@
 
 /* X minuta: dux multo citius finire debet */
 #define GRADUS_MAXIMI  36000u
-#define SEMEN          I
 /* status idem in omni machina */
-#define SIGILLUM_INITII  0xEEAA0651u
-#define SIGILLUM_FINIS   0x9B4250B6u
+#define SIGILLUM_INITII  0xF7CB721Cu
+#define SIGILLUM_FINIS   0xFE122F9Bu
 
 hic_manens VoragoCampus campus;
 hic_manens  VoragoLudus ludus;
@@ -29,6 +29,7 @@ _sectio_campi (
     Piscina* piscina)
 {
     CorporaConvexum convexum;
+       CorporaForma forma;
                 i32 genera[III];
                 i32 bona = ZEPHYRUM;
                 i32 k;
@@ -37,12 +38,14 @@ _sectio_campi (
 
     imprimere("--- campus ---\n");
     memset(genera, ZEPHYRUM, magnitudo(genera));
-    CREDO_NECESSE (vorago_campus_struere(&campus, SEMEN, piscina));
+    CREDO_NECESSE (vorago_campus_legere(vorago_campi_textus(ZEPHYRUM),
+        &campus, piscina));
     CREDO_AEQUALIS_I32 (campus.numerus, C);
     per (k = ZEPHYRUM; k < campus.numerus; k++)
     {
         genera[campus.formae[campus.res[k].forma].genus]++;
-        bona += vorago_rei_solidum(&campus, k, &convexum)
+        bona += vorago_rei_pars(&campus, k, ZEPHYRUM, &convexum,
+            &forma)
             == CORPORA_CONVEXUM_BONUM
             && convexum.angulorum <= CORPORA_ANGULI_MAXIMI;
         per (j = ZEPHYRUM; j < k; j++)
@@ -55,15 +58,15 @@ _sectio_campi (
             separatae = separatae && x * x + z * z > s * s;
         }
     }
-    CREDO_AEQUALIS_I32 (genera[VORAGO_SAXUM], VORAGO_SAXA);
-    CREDO_AEQUALIS_I32 (genera[VORAGO_TRUNCUS], VORAGO_TRUNCI);
-    CREDO_AEQUALIS_I32 (genera[VORAGO_PALUS], VORAGO_PALI);
+    CREDO_AEQUALIS_I32 (genera[VORAGO_SAXUM], LX);
+    CREDO_AEQUALIS_I32 (genera[VORAGO_TRUNCUS], XVI);
+    CREDO_AEQUALIS_I32 (genera[VORAGO_PALUS], XXIV);
     CREDO_AEQUALIS_I32 (bona, campus.numerus);
     CREDO_VERUM (separatae);
-    per (k = ZEPHYRUM; k < VORAGO_FORMAE; k++)
+    per (k = ZEPHYRUM; k < campus.formarum; k++)
     {
         imprimere("    forma %u: puncta %u latitudo %.4f extensio"
-            " %.4f\n", k, campus.formae[k].numerus,
+            " %.4f\n", k, campus.formae[k].partes->numerus,
             (f64)campus.formae[k].latitudo,
             (f64)campus.formae[k].extensio);
     }
@@ -74,7 +77,7 @@ _sectio_initii (
     Piscina* piscina)
 {
      CorporaNumeri numeri;
-    VoragoVoluntas quies;
+    VoragoVoluntas quies = { 0.0f, 0.0f, FALSUM };
                f32 motus = 0.0f;
                f32 summa = 0.0f;
                i32 sigillum;
@@ -116,7 +119,7 @@ _sectio_initii (
 interior vacuum
 _sectio_motus (vacuum)
 {
-    VoragoVoluntas v;
+    VoragoVoluntas v = { 0.0f, 0.0f, FALSUM };
                i32 k;
 
     imprimere("--- motus foraminis ---\n");
@@ -139,7 +142,7 @@ _sectio_motus (vacuum)
     }
     CREDO_VERUM (ludus.fauces.x * ludus.fauces.x
         + ludus.fauces.z * ludus.fauces.z
-        < (VORAGO_CAMPI_RADIUS + 1.0f) * (VORAGO_CAMPI_RADIUS + 1.0f));
+        < (campus.radius + 1.0f) * (campus.radius + 1.0f));
     CREDO_VERUM (ludus.fauces.x < -8.0f);
     CREDO_F32_PROXIMUS (ludus.oculus_x, ludus.fauces.x, 1.5f);
     vorago_ludus_incipere(&ludus);
@@ -151,7 +154,7 @@ interior vacuum
 _sectio_extra_campum (vacuum)
 {
       CorporaSitus situs;
-    VoragoVoluntas v;
+    VoragoVoluntas v        = { 0.0f, 0.0f, FALSUM };
                f32 saltus   = 0.0f;
                f32 longius  = 0.0f;
                f32 passus;
@@ -169,7 +172,7 @@ _sectio_extra_campum (vacuum)
         }
     }
     situs = corpora_situs(ludus.mundus, ludus.corpora[minima]);
-    situs.positio.x = VORAGO_CAMPI_RADIUS + 9.0f;
+    situs.positio.x = campus.radius + 9.0f;
     situs.positio.z = 0.0f;
     CREDO_VERUM (corpora_situm_ponere(ludus.mundus,
         ludus.corpora[minima], &situs));
@@ -189,9 +192,9 @@ _sectio_extra_campum (vacuum)
     imprimere("    longissime %.2f, saltus maximus %.3f\n",
         (f64)longius, (f64)saltus);
     CREDO_VERUM (ludus.cibi[minima].devoratus);
-    CREDO_VERUM (longius > VORAGO_CAMPI_RADIUS + 7.0f);
+    CREDO_VERUM (longius > campus.radius + 7.0f);
     CREDO_VERUM (saltus < 0.2f);
-    CREDO_VERUM (ludus.fauces.x > VORAGO_CAMPI_RADIUS + 7.0f);
+    CREDO_VERUM (ludus.fauces.x > campus.radius + 7.0f);
     prior  = ludus.fauces.x;
     v.x    = 1.0f;
     per (k = ZEPHYRUM; k < LX; k++)
@@ -204,7 +207,7 @@ _sectio_extra_campum (vacuum)
     {
         (vacuum)vorago_ludus_gradi(&ludus, &v, NIHIL);
     }
-    CREDO_VERUM (ludus.fauces.x < VORAGO_CAMPI_RADIUS);
+    CREDO_VERUM (ludus.fauces.x < campus.radius);
     vorago_ludus_incipere(&ludus);
 }
 
@@ -256,7 +259,7 @@ _sectio_totius (
           ActaLudi  acta;
           ActaLudi  lecta;
          VoragoDux  dux;
-    VoragoVoluntas  v;
+    VoragoVoluntas  v = { 0.0f, 0.0f, FALSUM };
           Opifices* opifices;
                i32  linea    = ZEPHYRUM;
                i32  cumulus  = ZEPHYRUM;

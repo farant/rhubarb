@@ -590,6 +590,13 @@ _area (
     redde (b.x - a.x) * (p.z - a.z) - (b.z - a.z) * (p.x - a.x);
 }
 
+/* septem aut octo anguli circum: alterni, non ordine circuli. Solutor
+ * puncta deinceps percurrit; si eodem semper sensu circumit, res altas
+ * in perpetuum torquet (corpora_solum.worklog.md) */
+hic_manens constans i32 ALTERNI[CORPORA_SOLI_PLANA_MAXIMA] = {
+    ZEPHYRUM, IV, II, VI, I, V, III, VII
+};
+
 /* Ex paribus profundissimo quattuor quae aream maximam tenent, deinde
  * ceterorum profundissima. Area sola inter omnes eligi non licet: in
  * imo rotundo anguli exteriores altiores sunt, et profundi sine tactu
@@ -605,9 +612,17 @@ corpora_soli_plana_eligere (
 
     si (planorum <= CORPORA_SOLI_PLANA_MAXIMA)
     {
-        per (i = ZEPHYRUM; i < planorum; i++)
+        i32 locorum = planorum > VI ? CORPORA_SOLI_PLANA_MAXIMA
+            : planorum;
+
+        per (i = ZEPHYRUM; i < locorum; i++)
         {
-            electa[numerus++] = i;
+            i32 k = planorum > VI ? ALTERNI[i] : i;
+
+            si (k < planorum)
+            {
+                electa[numerus++] = k;
+            }
         }
     }
     alioquin

@@ -87,10 +87,10 @@ antrum_locus_aptus (
 
         per (j = ZEPHYRUM; j < III; j++)
         {
-            f32 ante  = (f32)j * AREA * 0.5f;
-            f32 p_x   = x + foras_x * ante - foras_z * latus;
-            f32 p_z   = z + foras_z * ante + foras_x * latus;
-            f32 error = (f32)fabs((f64)(_altum(regio, p_x, p_z) - y));
+            f32 ante   = (f32)j * AREA * 0.5f;
+            f32 p_x    = x + foras_x * ante - foras_z * latus;
+            f32 p_z    = z + foras_z * ante + foras_x * latus;
+            f32 error  = (f32)fabs((f64)(_altum(regio, p_x, p_z) - y));
 
             si (error > AREAE_GRADUS || !_liber(regio, p_x, p_z))
             {
@@ -279,12 +279,25 @@ _cella (
     redde (s32)floor((f64)(v / ANTRUM_CELLA));
 }
 
+/* cella (c_x, c_z) semper eundem locum memoriae tenet */
+interior i32
+_locus (
+    s32 c_x,
+    s32 c_z)
+{
+    s32 m_x = ((c_x % CELLAE_LATUS) + CELLAE_LATUS) % CELLAE_LATUS;
+    s32 m_z = ((c_z % CELLAE_LATUS) + CELLAE_LATUS) % CELLAE_LATUS;
+
+    redde (i32)(m_z * CELLAE_LATUS + m_x);
+}
+
 b32
-antra_curare (
-                    Antra* a,
-    constans TerrenumRegio* regio,
-                       f32  x,
-                       f32  z)
+antra_cellam_petere (
+    constans Antra* a,
+               f32  x,
+               f32  z,
+               s32* cella_x,
+               s32* cella_z)
 {
     s32 media_x = _cella(x);
     s32 media_z = _cella(z);
@@ -292,36 +305,52 @@ antra_curare (
     s32 i;
     s32 j;
 
-    /* anuli a medio: proxima primum. Cella (cx, cz) semper eundem
-     * locum memoriae tenet */
+    /* anuli a medio: proxima primum */
     per (ordo = ZEPHYRUM; ordo <= II; ordo++)
     {
         per (j = -ordo; j <= ordo; j++)
         {
             per (i = -ordo; i <= ordo; i++)
             {
-                        s32  c_x = media_x + i;
-                        s32  c_z = media_z + j;
-                        s32  m_x = ((c_x % CELLAE_LATUS)
-                            + CELLAE_LATUS) % CELLAE_LATUS;
-                        s32  m_z = ((c_z % CELLAE_LATUS)
-                            + CELLAE_LATUS) % CELLAE_LATUS;
-                AntrumCella* c = &a->cellae[m_z * CELLAE_LATUS + m_x];
+                             s32  c_x  = media_x + i;
+                             s32  c_z  = media_z + j;
+            constans AntrumCella* c    = &a->cellae[_locus(c_x, c_z)];
 
                 si (c->lecta && c->cella_x == c_x && c->cella_z == c_z)
                 {
                     perge;
                 }
-                c->cella_x  = c_x;
-                c->cella_z  = c_z;
-                c->lecta    = VERUM;
-                c->patet    = antrum_cellae(a->semen, a->pars, regio,
-                    c_x, c_z, &c->os);
-                redde c->patet;
+                *cella_x = c_x;
+                *cella_z = c_z;
+                redde VERUM;
             }
         }
     }
     redde FALSUM;
+}
+
+b32
+antra_curare (
+                     Antra* a,
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    AntrumCella* c;
+            s32  c_x;
+            s32  c_z;
+
+    si (!antra_cellam_petere(a, x, z, &c_x, &c_z))
+    {
+        redde FALSUM;
+    }
+    c           = &a->cellae[_locus(c_x, c_z)];
+    c->cella_x  = c_x;
+    c->cella_z  = c_z;
+    c->lecta    = VERUM;
+    c->patet    = antrum_cellae(a->semen, a->pars, regio, c_x, c_z,
+        &c->os);
+    redde c->patet;
 }
 
 b32
@@ -352,10 +381,10 @@ antra_proximum (
 
     per (k = ZEPHYRUM; k < ANTRA_VICINA; k++)
     {
-        constans AntrumCella* c = &a->cellae[k];
-                         f32  d_x = c->os.x - x;
-                         f32  d_z = c->os.z - z;
-                         f32  d   = d_x * d_x + d_z * d_z;
+        constans AntrumCella* c    = &a->cellae[k];
+                         f32  d_x  = c->os.x - x;
+                         f32  d_z  = c->os.z - z;
+                         f32  d    = d_x * d_x + d_z * d_z;
 
         si (c->patet && (!proximum || d < minima))
         {

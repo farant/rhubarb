@@ -1298,8 +1298,8 @@ _sectio_aperturae (
             IX);
         (vacuum)terrenum_tesserae_curare(t[II], -35.0f, -70.0f, IX);
     }
-    solum  = terrenum_tesserae_solum(t[ZEPHYRUM]);
-    nudum  = terrenum_tesserae_solum(t[II]);
+    solum = terrenum_tesserae_solum(t[ZEPHYRUM]);
+    nudum = terrenum_tesserae_solum(t[II]);
     CREDO_NECESSE (solum != NIHIL && nudum != NIHIL);
 
     /* via per cellam quam moles maxime tollit */
@@ -1347,8 +1347,8 @@ _sectio_aperturae (
         f32 z = solum->origo_z + ((f32)(k / solum->latitudo) + 0.5f)
             / (f32)MUNDUS_CELLAE_PER_UNITATEM;
 
-        mali += solum->altitudines[k] != primum->altitudines[k];
-        moles += solum->altitudines[k] > nudum->altitudines[k] + 0.5f;
+        mali   += solum->altitudines[k] != primum->altitudines[k];
+        moles  += solum->altitudines[k] > nudum->altitudines[k] + 0.5f;
         si (terrenum_aperturae_altitudo(&via, x, z) > 0.4f)
         {
             intra++;
@@ -2108,6 +2108,56 @@ _sectio_arbores (
      * GRAMEN: statua tertia circa mediam
      * ================================================== */
 
+/* radius picturae vivo mutatus: tesserae abeunt et redeunt, gressus
+ * manet */
+interior vacuum
+_sectio_radius (
+    CredoContextus* c)
+{
+             Piscina* piscina = piscina_generare_dynamicum(
+                 "tesserae radius", (memoriae_index)IV * MXXIV * MXXIV);
+       TerrenumRegio  r = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
+    TerrenumTesserae* t = terrenum_tesserae_creare(&r, III, I,
+        piscina);
+    TerrenumTesseraeNumeri n;
+               GramenMores mores = gramen_mores_ordinarii();
+                       i32 k;
+
+    (vacuum)c;
+    CREDO_NECESSE (t != NIHIL);
+    (vacuum)terrenum_tesserae_gramen_ponere(t, &mores, II);
+    per (k = ZEPHYRUM; k < XXX; k++)
+    {
+        (vacuum)terrenum_tesserae_curare(t, -44.0f, 25.0f, C);
+    }
+    terrenum_tesserae_numeri(t, &n);
+    CREDO_AEQUALIS_I32 (n.vivae, XLIX);
+
+    CREDO_GRADUS ("extra fines negatur");
+    CREDO_FALSUM (terrenum_tesserae_radium_ponere(NIHIL, I));
+    CREDO_FALSUM (terrenum_tesserae_radium_ponere(t, ZEPHYRUM));
+    CREDO_FALSUM (terrenum_tesserae_radium_ponere(t,
+        TERRENUM_TESSERAE_RADIUS_MAXIMUS + I));
+
+    CREDO_GRADUS ("minutus: ultra radium + I dimittuntur");
+    CREDO_VERUM (terrenum_tesserae_radium_ponere(t, I));
+    (vacuum)terrenum_tesserae_curare(t, -44.0f, 25.0f, C);
+    terrenum_tesserae_numeri(t, &n);
+    CREDO_AEQUALIS_I32 (n.vivae, XXV);
+    CREDO_MINOR_AUT_AEQUALIS_I32 (n.herbosae, XXV);
+
+    CREDO_GRADUS ("auctus: omnes redeunt");
+    CREDO_VERUM (terrenum_tesserae_radium_ponere(t, III));
+    per (k = ZEPHYRUM; k < XII; k++)
+    {
+        (vacuum)terrenum_tesserae_curare(t, -44.0f, 25.0f, C);
+    }
+    terrenum_tesserae_numeri(t, &n);
+    CREDO_AEQUALIS_I32 (n.vivae, XLIX);
+    terrenum_tesserae_destruere(t);
+    piscina_destruere(piscina);
+}
+
 interior vacuum
 _sectio_gramen (
     CredoContextus* c)
@@ -2561,6 +2611,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "opifices", _sectio_opifices, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saxa", _sectio_saxa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "arbores", _sectio_arbores, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "radius", _sectio_radius, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gramen", _sectio_gramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "opera_soli", _sectio_opera_soli, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

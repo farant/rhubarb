@@ -31,6 +31,7 @@
 
 #include "latina.h"
 #include "antrum.h"
+#include "castella_loca.h"
 #include "constitutio.h"
 #include "corvi.h"
 #include "corvi_duces.h"
@@ -62,11 +63,14 @@ nomen structura {
 } AmbulatorGrexCorvorum;
 
 nomen structura {
-                       b32  valet;
-                       i64  semen;
-               AntrumCella  cellae[AMBULATOR_CORVI_CELLAE];
-            AntrumQuaestio  quaestio;
-                       b32  quaeritur;
+                       b32 valet;
+                       i64 semen;
+               AntrumCella cellae[AMBULATOR_CORVI_CELLAE];
+            AntrumQuaestio quaestio;
+                       b32 quaeritur;
+    /* castella ex semine: loca ab itinere non pendent (aut NIHIL:
+     * regio data ipsa) */
+              CastellaLoca* sedes;
      AmbulatorGrexCorvorum  greges[AMBULATOR_CORVI_GREGES];
               CorviPictura  pictura;
                 CorviMores  prior;    /* mutati: greges renascuntur */
