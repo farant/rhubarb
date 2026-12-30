@@ -78,10 +78,10 @@ _sectio_aqua (
     GenitorPetitio  p;
             Statua* sicca;
             Statua* madida;
-               f32  summa  = 0.0f;
-               f32  infima   = 1000.0f;
-               f32  retro  = 0.0f;
-               f32  ante   = 0.0f;
+               f32  summa   = 0.0f;
+               f32  infima  = 1000.0f;
+               f32  retro   = 0.0f;
+               f32  ante    = 0.0f;
                i32  k;
            Piscina* piscina  = _piscina();
 
