@@ -1,0 +1,11 @@
+<interrogationes unitas="vorago_regio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a level of the hole game its own ground and surroundings?
+    <responsum symbolum="vorago_regionem_struere">Add a name to VoragoAspectus and to ASPECTUS in lib/vorago_campus.c, an
+      optio in vorago.canon, and one row to REGIONES in lib/vorago_regio.c:
+      ground colours, tufts, flowers, and a function that draws the
+      surroundings.</responsum>
+  </interrogatio>
+
+</interrogationes>

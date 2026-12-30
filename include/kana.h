@@ -72,6 +72,13 @@ kana_discere (
     KanaScita* s,
           i32  signum);
 
+/* signa omnia textus discere; "all": omnia quae sunt. Puncta et
+ * circulus in utraque scriptura eadem notae sunt: semel discuntur */
+vacuum
+kana_textum_discere (
+    KanaScita* s,
+       chorda  textus);
+
 /* signum idem alterius scripturae (か: カ) */
 i32
 kana_signum_alterum (

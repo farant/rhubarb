@@ -45,7 +45,7 @@
 externus constans ProvenientiaRelatio provenientia_mercator_loquens;
 
 #define DIRECTORIUM        "build/mercator_loquens"
-#define SEDES_TEXTUUM      "probationes/fixa/dictum"
+#define SEDES_TEXTUUM      "linguae/iaponica"
 #define COLLECTIO          "assets__harena"
 #define PICTIONES_MAXIMAE  4096u
 #define LOCATAE_MAXIMAE    LXIV
@@ -300,39 +300,14 @@ _nota_legere (
                 Cursus* cursus,
     constans character* nota)
 {
-    DictaTabula* t = &cursus->dicta;
-         chorda  id;
-            i32  k;
+    chorda malum;
 
-    si (strcmp(nota, "all") == ZEPHYRUM)
+    si (!dicta_verba_discere(&cursus->dicta, nota, &malum))
     {
-        per (k = ZEPHYRUM; k < t->verborum; k++)
-        {
-            t->verba[k].inventum = VERUM;
-        }
-        redde VERUM;
-    }
-    dum (*nota)
-    {
-        constans character* finis = strchr(nota, ',');
-                       s32  verbum;
-
-        id          = chorda_ex_literis(nota, cursus->piscina);
-        id.mensura  = finis ? (i32)(finis - nota) : id.mensura;
-        verbum      = dicta_verbum_invenire(t, id);
-        si (verbum < ZEPHYRUM)
-        {
-            fprintf(stderr, "mercator_loquens: no word %.*s in"
-                " " SEDES_TEXTUUM "/verba.tsv\n", (integer)id.mensura,
-                (constans character*)id.datum);
-            redde FALSUM;
-        }
-        t->verba[verbum].inventum = VERUM;
-        si (!finis)
-        {
-            frange;
-        }
-        nota = finis + I;
+        fprintf(stderr, "mercator_loquens: no word %.*s in"
+            " " SEDES_TEXTUUM "/verba.tsv\n", (integer)malum.mensura,
+            (constans character*)malum.datum);
+        redde FALSUM;
     }
     redde VERUM;
 }
@@ -350,34 +325,6 @@ _signum_discere (
     si (intra == KANA_PUNCTA || intra == KANA_CIRCULUS)
     {
         kana_discere(&cursus->kana, kana_signum_alterum(signum));
-    }
-}
-
-interior vacuum
-_kana_legere (
-                Cursus* cursus,
-    constans character* litterae)
-{
-        chorda t     = chorda_ex_literis(litterae, cursus->piscina);
-    KanaUnitas u;
-           i32 locus = ZEPHYRUM;
-           i32 k;
-
-    si (strcmp(litterae, "all") == ZEPHYRUM)
-    {
-        per (k = ZEPHYRUM; k < KANA_SIGNA; k++)
-        {
-            kana_discere(&cursus->kana, k);
-        }
-        redde;
-    }
-    dum (kana_unitas(t, locus, NIHIL, &u))
-    {
-        per (k = ZEPHYRUM; k < u.signorum; k++)
-        {
-            _signum_discere(cursus, u.signa[k]);
-        }
-        locus += u.mensura;
     }
 }
 
@@ -406,7 +353,8 @@ _dicta_parare (
     cursus->loquela.soni_lectionis  = o->lectiones;
     si (o->kana)
     {
-        _kana_legere(cursus, o->kana);
+        kana_textum_discere(&cursus->kana, chorda_ex_literis(o->kana,
+            p));
     }
     redde !o->nota || _nota_legere(cursus, o->nota);
 }

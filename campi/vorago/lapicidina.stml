@@ -1,0 +1,78 @@
+<campus titulus="The quarry" aspectus="lapicidina" radius="19">
+  <foramen x="0" z="7.5" radius="0.5" incrementum="1.5" iactus="10.5"/>
+  <oculus distantia="11.5" recessus="4.6" inclinatio="48" angulus="38"/>
+
+  <!-- lamina in pilis quattuor, onere vario: pilae subrutae eam
+       deiciunt -->
+  <copia id="tabulatum_quadrarum">
+    <res forma="pila" x="-1" z="-0.45" numerus="2" passus_x="2"/>
+    <res forma="pila" x="-1" z="0.45" numerus="2" passus_x="2"/>
+    <res forma="lamina" y="1.01"/>
+    <res forma="quadra" x="-0.8" y="1.24" z="-0.3" numerus="3" passus_x="0.8"/>
+    <res forma="quadra" x="-0.8" y="1.24" z="0.3" numerus="3" passus_x="0.8"/>
+    <res forma="quadra" x="-0.4" y="1.61" numerus="2" passus_x="0.8"/>
+  </copia>
+  <copia id="tabulatum_tympanorum">
+    <res forma="pila" x="-1" z="-0.45" numerus="2" passus_x="2"/>
+    <res forma="pila" x="-1" z="0.45" numerus="2" passus_x="2"/>
+    <res forma="lamina" y="1.01"/>
+    <res forma="tympanum" x="-0.7" y="1.24"/>
+    <res forma="tympanum" x="0.4" y="1.24"/>
+    <res forma="malleus" x="0" y="1.24" z="0.58"/>
+  </copia>
+  <!-- duo tabulata -->
+  <copia id="turris">
+    <res forma="pila" x="-1" z="-0.45" numerus="2" passus_x="2"/>
+    <res forma="pila" x="-1" z="0.45" numerus="2" passus_x="2"/>
+    <res forma="lamina" y="1.01"/>
+    <res forma="pila" x="-1" y="1.24" z="-0.45" numerus="2" passus_x="2"/>
+    <res forma="pila" x="-1" y="1.24" z="0.45" numerus="2" passus_x="2"/>
+    <res forma="lamina" y="2.25"/>
+    <res forma="quadra" x="-0.6" y="2.48" numerus="3" passus_x="0.7"/>
+  </copia>
+  <copia id="strues">
+    <res forma="quadra_magna" x="-0.7" numerus="2" passus_x="1.4"/>
+    <res forma="quadra_magna" y="0.81"/>
+    <res forma="cuneus" x="-0.3" y="1.62" numerus="3" passus_x="0.3" gradus="90"/>
+  </copia>
+  <copia id="acervus">
+    <res forma="quadra" x="-0.64" numerus="3" passus_x="0.64"/>
+    <res forma="quadra" x="-0.32" y="0.37" numerus="2" passus_x="0.64"/>
+    <res forma="quadra" y="0.74"/>
+  </copia>
+
+  <pone copia="tabulatum_quadrarum" x="-6" z="0" gradus="15"/>
+  <pone copia="tabulatum_quadrarum" x="8.4" z="-6.5" gradus="-30"/>
+  <pone copia="tabulatum_tympanorum" x="6" z="0.6" gradus="-12"/>
+  <pone copia="tabulatum_tympanorum" x="-9" z="-7" gradus="35"/>
+  <pone copia="turris" x="0" z="-7.5"/>
+  <pone copia="turris" x="-3.4" z="-12.5" gradus="12"/>
+  <pone copia="strues" x="12" z="1" gradus="-70"/>
+  <pone copia="strues" x="-12.6" z="1.4" gradus="80"/>
+  <pone copia="strues" x="4" z="-12.6" gradus="-10"/>
+  <pone copia="acervus" x="-4" z="10" gradus="30"/>
+  <pone copia="acervus" x="5.4" z="8.4" gradus="-40"/>
+  <pone copia="acervus" x="-11" z="8" gradus="60"/>
+  <pone copia="acervus" x="12" z="7.6" gradus="15"/>
+
+  <res forma="cuneus" x="-1.6" z="5" gradus="20"/>
+  <res forma="cuneus" x="-0.4" z="4.4" gradus="70"/>
+  <res forma="cuneus" x="1.2" z="5.2" gradus="-20"/>
+  <res forma="cuneus" x="2.2" z="8.6" gradus="40"/>
+  <res forma="cuneus" x="-1.4" z="10.6" gradus="110"/>
+  <res forma="cuneus" x="0.6" z="11.4"/>
+  <res forma="malleus" x="1.6" z="6.6" gradus="60"/>
+  <res forma="malleus" x="-2.2" z="7.6" gradus="-30"/>
+  <res forma="malleus" x="-7.6" z="5" gradus="10"/>
+  <res forma="malleus" x="8.8" z="3.8" gradus="100"/>
+  <res forma="situla" x="3.2" z="4.2"/>
+  <res forma="situla" x="-3.4" z="4.2"/>
+  <res forma="situla" x="-6.6" z="-4.2"/>
+  <res forma="saxum_2" mensura="0.6" x="3.4" z="12"/>
+  <res forma="saxum_4" mensura="0.7" x="-7" z="12.6" gradus="40"/>
+  <res forma="saxum_7" mensura="0.6" x="8.4" z="11.6" gradus="70"/>
+  <res forma="saxum_3" mensura="0.8" x="-14.4" z="-4" gradus="110"/>
+  <res forma="saxum_8" mensura="0.8" x="14.6" z="-3" gradus="20"/>
+  <res forma="carrus" x="-1.6" z="0.6" gradus="100"/>
+  <res forma="machina" x="11.6" z="-11" gradus="-140"/>
+</campus>

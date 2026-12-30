@@ -15,4 +15,13 @@
       whole level with vorago_dux.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quid">
+    <quaestio! (>what does the throw in the hole game do?
+    <responsum symbolum="vorago_ludus_gradi VoragoMores">Where the level file gives iactus, a step with
+      voluntas.iacit brings the last swallowed thing back up. It flies
+      flat at the nearest tall thing in the steering direction, or in a
+      high arc if there is none. Swallowed again it does not grow the
+      hole a second time. No level needs it.</responsum>
+  </interrogatio>
+
 </interrogationes>

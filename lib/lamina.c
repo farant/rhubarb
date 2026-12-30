@@ -104,6 +104,16 @@ lamina_renovare (
 }
 
 vacuum
+lamina_locare (
+    Lamina* l,
+       i32  x,
+       i32  y)
+{
+    l->x  = x;
+    l->y  = y;
+}
+
+vacuum
 lamina_pingere (
     constans Lamina* l)
 {

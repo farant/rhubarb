@@ -1,0 +1,19 @@
+<interrogationes unitas="compages">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a thing out of several blocks, with a model and collision shapes that agree?
+    <responsum symbolum="compages_conum">Call compages_incipere, then one call per block
+      (compages_capsam, compages_trabem, compages_conum, compages_glebam,
+      compages_sphaeram), then compages_finire. Each block becomes both
+      triangles and one convex solid; COMPAGES_PICTA draws only and
+      COMPAGES_OCCULTA collides only.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a physics body the shapes of such a thing?
+    <responsum symbolum="compages_pars_forma">For every block: compages_pars_forma(&partes[k], mensura,
+      &convexum, &forma), then corpora_formam_addere. The density of a
+      block is a share of the density of the whole thing.</responsum>
+  </interrogatio>
+
+</interrogationes>

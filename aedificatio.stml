@@ -395,6 +395,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/harena" provenientia="relatio"/>
   </actio>
+  <!-- vorago_specimen: formae et campi voraginis probati -->
+  <actio titulus="vorago_specimen" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/vorago_specimen_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/vorago_specimen"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/vorago_specimen/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/vorago_specimen_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/vorago_specimen" provenientia="relatio"/>
+  </actio>
+
   <!-- vorago: foramen in prato res devorat (machina Ginger Ale) -->
   <actio titulus="vorago" genus="institutio">
     <mandatum>
@@ -1242,6 +1257,20 @@
     <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="constitutio.canon"/>
     <exitus via="lib/constitutio_canon.c" provenientia="regeneratio"/>
+  </actio>
+  <!-- campi voraginis infixi: ludus plagulas ad cursum non poscit -->
+  <actio titulus="vorago_campi" genus="generator">
+    <mandatum>
+      <verbum! (>./tools/vorago_campos_infigere.sh
+    </mandatum>
+    <ingressus genus="fasciculus" via="tools/vorago_campos_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
+    <ingressus genus="fasciculus" via="campi/vorago/pratum.stml"/>
+    <ingressus genus="fasciculus" via="campi/vorago/pomarium.stml"/>
+    <ingressus genus="fasciculus" via="campi/vorago/ovile.stml"/>
+    <ingressus genus="fasciculus" via="campi/vorago/forum.stml"/>
+    <ingressus genus="fasciculus" via="campi/vorago/lapicidina.stml"/>
+    <exitus via="lib/vorago_campi.c" provenientia="regeneratio"/>
   </actio>
   <!-- canon conspectus infixus (proiectiones D4a, mos organum_canon):
        conspectus.canon -> lib/conspectus_canon.c -->

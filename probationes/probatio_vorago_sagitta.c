@@ -5,6 +5,7 @@
 #include "credo.h"
 #include "piscina.h"
 #include "vorago_acta.h"
+#include "vorago_campi.h"
 #include "vorago_campus.h"
 #include "vorago_dux.h"
 #include "vorago_ludus.h"
@@ -19,7 +20,7 @@
 #define PI               3.14159265f
 #define GRADUS_MAXIMI    36000u
 /* idem ac in probatio_vorago.c: sagitta ludum non mutat */
-#define SIGILLUM_FINIS   0x9B4250B6u
+#define SIGILLUM_FINIS   0xFE122F9Bu
 
 hic_manens        VoragoCampus campus;
 hic_manens         VoragoLudus ludus;
@@ -290,7 +291,8 @@ _sectio_ludi (
 
     imprimere("--- ludus ---\n");
     memset(&dux, ZEPHYRUM, magnitudo(dux));
-    CREDO_NECESSE (vorago_campus_struere(&campus, I, piscina));
+    CREDO_NECESSE (vorago_campus_legere(vorago_campi_textus(ZEPHYRUM),
+        &campus, piscina));
     CREDO_NECESSE (vorago_ludus_creare(&ludus, &campus, NIHIL,
         piscina));
     CREDO_AEQUALIS_I32 (ludus.mores.sagittae_reliquae, V);

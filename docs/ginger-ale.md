@@ -92,6 +92,34 @@ What a game opens at the start, and its controls.
 | `proscaenium` | Opens window, graphics and gamepad in the right order, and closes them again. | `proscaenium_fenestram_aperire(&p, piscina, &configuratio)` |
 | `ligamina` | Binds keys and buttons to named actions: held, or just pressed. | `ligamina_ictum(&l, ACTIO_SALIT)` |
 
+### `lamina`
+
+A picture that stays on the screen.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `lamina` | Keeps one rectangle of a pixel table on the graphics card and draws it each frame. It is sent again only when you say it changed; moving it costs nothing. | `lamina_initiare(&l, pictrix)`, `lamina_renovare(&l, table, x, y, w, h, piscina)` on a change, then `lamina_pingere(&l)` each frame |
+| `lamina_umbratores` | Its shader text. Generated. | `UMBRATOR_LAMINA_HLSL` |
+
+### `textus`
+
+Text from real font files, in Japanese first, with readings, English
+under the words a player has found and sounds over the letters learned.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `loquela` | A character speaks: one line in a bubble over the head, letter by letter. | `loquela_dicere(&l, text, words, n, w, h)`, then `loquela_gradui` and `loquela_pingere` |
+| `dictum` | Lays out one marked line (`[id\|written\|reading]`). Learning a word never moves the line. | `dictum_componere(&d, text, words, n, &form, piscina)` |
+| `dicta_tabula` | Reads words and lines from two TSV files. | `dicta_tabulam_legere(&t, words, lines, &bad, piscina)` |
+| `kana` | Hiragana and katakana: which letters make one sound, and what a player has learned of them. | `kana_unitas(text, at, &known, &unit)` |
+| `bulla` | Draws the speech bubble and its tail. | `bulla_pingere(&b, pixels, w, h, piscina)` |
+| `glyphotheca` | Keeps drawn letters for reuse. | `glyphotheca_initiare(&g, piscina, n, bytes)` |
+| `runae_linea` | Where a line of any script may break (Unicode). | See `runae_linea.h` |
+| `runae_linea_tabulae` | Its tables. Generated. | `RUNAE_LINEA_PRIMUS` |
+| `fusura` | Reads OpenType and TrueType fonts. | See `fusura.h` |
+| `lineamenta` | Outlines made of lines and curves. | See `lineamenta.h` |
+| `atramentum` | Fills outlines with exact coverage, the same bits on every computer. | `atramentum_pingere(&a, &outline, num, den, 0, piscina)` |
+
 ### `statua`
 
 3D models and drawing them.
@@ -506,6 +534,14 @@ The first of four parts of a tower defence map (with `caterva`, `turres` and
 | `praeda_pictura` | Dropped acorns as models that spin on the ground and fly to you, smooth between fight steps. | `praedae_picturam_struere(&p, piscina)`, then `praedam_locare` each frame |
 | `merces_pictura` | The wares as models (crystal, boots, feather, shoes, berry), with a rug and a small table to lie on. | `merces_picturam_struere(&p, piscina)`, then `mercem_locare` |
 
+### `sermo_mercatoris`
+
+What a merchant says and when, in his own language.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `sermo_mercatoris` | He greets, names the real price, advises a poor customer, gives thanks, and talks when idle. Words and letters get English and sounds only once learned. Text comes from a language pack (`linguae/iaponica`). | `sermo_mercatoris_incipere(&s, "linguae/iaponica", piscina)`, `sermo_mercatoris_gradui(&s, &status, ms)`, then `sermo_mercatoris_pingere` after the scene |
+
 ### `nidi`
 
 | Module | What it is for | Start with |
@@ -663,6 +699,14 @@ A motor, spring or limit on an exact joint feels the whole weight behind it, so
 a motor turns 100 kg through a 1 kg axle without shaking. A chain with a limit
 in every hinge still goes past them under heavy load. `-scaena catenae -oculus 0 8 23
 -gradus 400` draws both kinds side by side.
+
+### `compages_rerum`
+
+Things a game can touch, made of blocks.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `compages` | Things made of several blocks: model and collision shapes from the same points. | `compages_conum(&s, COMPAGES_UTRUMQUE, materia, a, ra, b, rb, 8)` |
 
 ### `fauces`
 
@@ -949,21 +993,31 @@ down, so `-solum 7` is the battlefield.
 ### `vorago`
 
 A small game about rigid bodies: a hole in the ground is steered under
-boulders, stumps and posts, and grows with what falls in. It cannot be
-lost.
+things and grows with what falls in. It has five levels (meadow, orchard,
+sheepfold, market, quarry), chosen with keys, gamepad or a click, and
+keeps the best times. It cannot be lost.
 
 | Module | What it is for | Start with |
 |---|---|---|
 | `vorago_ludus` | The state of the game, advanced one fixed step at a time. | `vorago_ludus_gradi(&ludus, &voluntas, NIHIL)` |
 | `vorago_mores` | All numbers of hole, growth, fall and camera in one place. | `vorago_mores_ordinarii()` |
-| `vorago_campus` | The meadow: which things stand where, from a seed. | `vorago_campus_struere(&campus, semen, piscina)` |
+| `vorago_campus` | A level: which things stand where, how fast the hole grows, the camera. Read from an STML file. | `vorago_campus_legere(textus, &campus, piscina)` |
+| `vorago_campi` | The levels built into the program, in the order they are played. Generated from `campi/vorago/`. | `vorago_campi_textus(k)` |
+| `vorago_formae` | The things a hole can swallow, by name: their solid shape and their model. | `vorago_formam_struere("saxum_3", &forma, piscina)` |
+| `vorago_structurae` | The things that are more than one block: trees, baskets, carts. One table row each. | `vorago_structuram_struere("malus", &forma, piscina)` |
+| `vorago_mensurae` | The smallest hole a shape fits through, and whether a level can always be finished. | `vorago_campum_iudicare(&ludus, &iudicium)` |
+| `vorago_grex` | Sheep that graze, wander and run from the hole, and become ordinary tumbling bodies when the ground goes. | `vorago_grex_gradi(&grex, &campus, mundus, corpora, cibi, &fauces, dt)` |
+| `vorago_regio` | What is around a level and never touched: ground, grass, trees, walls. One table row per look. | `vorago_regionem_struere(&campus, &regio, piscina)` |
 | `vorago_dux` | A player that plays itself, to prove the level can be finished. | `vorago_dux_voluntas(&dux, &ludus)` |
-| `vorago_acta` | Records and replays the player's steering. | `vorago_acta_addere(&acta, &voluntas)` |
+| `vorago_acta` | Records and replays the player's steering and throws. | `vorago_acta_addere(&acta, &voluntas)` |
 | `vorago_pictura` | Draws the meadow, the hole and its shaft. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, NIHIL)` |
 | `vorago_oculus` | The camera that looks at the meadow. | `vorago_oculus(&mores, x, z, distantia)` |
 | `vorago_sagitta` | An arrow at the edge of the screen to the last things, when none is in view. | `vorago_sagittam_quaerere(&ludus, &oculus, latitudo, altitudo, &area, &sagitta)` |
 | `vorago_fenestra` | The window and which key does what. | `vorago_fenestra_aperire(&f, piscina, "Vorago", latitudo, altitudo, FALSUM, VERUM)` |
+| `vorago_tabella` | The large buttons for choosing a level, pausing and going on: the same for a finger, the mouse, keys and gamepad. | `vorago_tabellam_electionis(&tabella, tituli, optima, numerus, campus)` |
+| `vorago_tempora` | Best time per level, kept in a saved game. | `vorago_tempora_addere(&tempora, campus, gradus, hora, &servatum)` |
 | `tools/vorago` | The program: its options and loop. | `bin/vorago -dux` |
+| `tools/vorago_specimen` | Checks levels without a window: smallest holes, whether each can be finished, time per step. | `bin/vorago_specimen campus pomarium` |
 
 ### `mundi_vestigia`
 

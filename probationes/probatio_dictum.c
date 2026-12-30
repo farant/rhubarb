@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define SEDES  "probationes/fixa/dictum/"
+#define SEDES  "linguae/iaponica/"
 #define P      ((s32)ATRAMENTUM_PIXELUM)
 
 hic_manens      Fusura fons;

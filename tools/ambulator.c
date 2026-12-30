@@ -135,6 +135,10 @@
  *                cum -passus 0) mercator vagus hic illic tentorium
  *                suum ponit - sub castello, ante os antri, in ripa
  *                lacus, in prato - et accedentem salutat. 0 nulla.
+ *                Mercator Iaponice loquitur (linguae/iaponica):
+ * -verba LISTA   verba inventa, quae glossam habent: "glans,emere"
+ *                (linguae/iaponica/verba.tsv) aut "all"
+ * -kana LISTA    litterae notae, quarum sonus videtur, aut "all"
  * -corvi N       CORVI SUPRA ORA ANTRORUM: I (ordinarium ubi -antra;
  *                cum -passus 0) supra quodque os grex gyrat et e
  *                longinquo viam ad hypogeum monstrat; pauci in porta
@@ -359,6 +363,7 @@
 #include "ambulator_artes.h"
 #include "ambulator_castella.h"
 #include "ambulator_castra.h"
+#include "sermo_mercatoris.h"
 #include "ambulator_corvi.h"
 #include "ambulator_electio.h"
 #include "ambulator_electio_scaena.h"
@@ -417,6 +422,8 @@
 #include <string.h>
 
 /* volumen ordinarium in bibliotheca rerum */
+#define SARCINA_LINGUAE    "linguae/iaponica"
+#define PLUVIA_SERMONIS    0.2f   /* mercator de pluvia loquitur */
 #define VOLUMEN_COLLECTIO    "assets__ambulator"
 #define VOLUMEN_ORDINARIUM   "volumina/mundus.volumen"
 #define ALTITUDO_ORDINARIA   540
@@ -537,6 +544,8 @@ nomen structura {
                                      * II, III probationes */
                    s64 castra;      /* -castra: 0 nulla; -I: I nisi
                                      * passus fixus */
+   constans character* verba;       /* -verba, -kana; NIHIL nulla */
+   constans character* kana;
                    s64 corvi;       /* -corvi: 0 nulli; -I: I nisi
                                      * passus fixus */
                    s64 pugna;       /* -pugna: 0 nulla, I limaces;
@@ -851,6 +860,7 @@ nomen structura {
            AmbulatorAntra antra;
     /* CASTRA MERCATORUM (-castra); cum portis antrorum traduntur */
           AmbulatorCastra castra;
+           SermoMercatoris sermo;
     /* CORVI SUPRA ORA (-corvi) */
            AmbulatorCorvi  corvi;
              StatuaLocata  aliena[ANTRA_VICINA + CASTRA_VICINA];
@@ -914,6 +924,7 @@ usum_imprimere (vacuum)
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-castra 0|1]"
+        " [-verba LIST|all] [-kana LIST|all]"
         " [-corvi 0|1]\n"
         "                 [-moderamen 0|1]\n"
         "                 [-pulvis 0|1] [-cadentia 0|1]"
@@ -4363,13 +4374,40 @@ _aliena_tradere (
         cursus->tempus_anni);
 }
 
+/* sarcina linguae absens: mercator tacet, taberna patet */
+interior vacuum
+_sermonem_parare (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    si (   !sermo_mercatoris_incipere(&cursus->sermo, SARCINA_LINGUAE,
+            cursus->piscina)
+        || !sermo_machinam_ligare(&cursus->sermo, cursus->pro.pictrix))
+    {
+        fprintf(stderr, "ambulator: mercator tacet (" SARCINA_LINGUAE
+            ")\n");
+        redde;
+    }
+    si (   optiones->verba
+        && !sermo_verba_discere(&cursus->sermo, optiones->verba))
+    {
+        fprintf(stderr, "ambulator: -verba: unknown word in %s\n",
+            optiones->verba);
+    }
+    si (optiones->kana)
+    {
+        sermo_kana_discere(&cursus->sermo, optiones->kana);
+    }
+}
+
 interior vacuum
 _castra_parare (
                Cursus* cursus,
     constans Optiones* optiones)
 {
-    StatuaFructus mercator = _statuam_gigantis_legere(cursus,
-        mercator_statuae_via());
+       StatuaFructus  mercator = _statuam_gigantis_legere(cursus,
+           mercator_statuae_via());
+    constans Castra* proxima;
 
     (vacuum)ambulator_castra_incipere(&cursus->castra, cursus->piscina,
         (i64)optiones->terrenum, mercator.statua);
@@ -4387,6 +4425,14 @@ _castra_parare (
     /* tentoria ante tesseras primas adsint (gressus) */
     ambulator_castra_omnia(&cursus->castra, &cursus->regio_limacum,
         (f32)optiones->initium_x, (f32)optiones->initium_z);
+    proxima = castra_proxima(&cursus->castra.index,
+        (f32)optiones->initium_x, (f32)optiones->initium_z);
+    si (proxima)
+    {
+        imprimere("ambulator: castra proxima: %.0f %.0f, frons %.2f"
+            " %.2f\n", (f64)proxima->x, (f64)proxima->z,
+            (f64)proxima->frons_x, (f64)proxima->frons_z);
+    }
     _aliena_tradere(cursus);
 }
 
@@ -6243,6 +6289,8 @@ _scaenam_pingere (
             cursus->quadra_machinae++;
         }
         _defectus_curare(cursus, mutata);
+        sermo_mercatoris_pingere(&cursus->sermo, &scaena.oculus, x, y,
+            latitudo, altitudo);
         redde;
     }
     pictrix_visum_ponere(cursus->pro.pictrix, x, y, latitudo, altitudo);
@@ -6252,6 +6300,8 @@ _scaenam_pingere (
         cursus->quadra_machinae++;
     }
     _defectus_curare(cursus, mutata);
+    sermo_mercatoris_pingere(&cursus->sermo, &scaena.oculus, x, y,
+        latitudo, altitudo);
 }
 
 /* VELUM: tabula nigra super omnia (scaenam, personam, signa), alpha
@@ -7142,6 +7192,10 @@ _pictricem_parare (
         (vacuum)cadentia_viva_initiare(&cursus->cadentia,
             cursus->piscina);
     }
+    si (cursus->castra.valet && cursus->pro.pictrix)
+    {
+        _sermonem_parare(cursus, optiones);
+    }
     _notare(cursus, !cursus->pro.pictrix ? "pictrix: deest"
         : cursus->pro.sp ? "pictrix: parata"
         : "pictrix: sine statuis");
@@ -7215,12 +7269,25 @@ _castra_curare (
        s64  ms)
 {
     constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
+              SermoStatus  status;
+                      b32  adsunt;
 
-    si (   !_in_terra(cursus)
-        || !ambulator_castra_gradui(&cursus->castra,
+    memset(&status, ZEPHYRUM, magnitudo(status));
+    adsunt = _in_terra(cursus)
+        && ambulator_castra_gradui(&cursus->castra,
                &cursus->possessiones.peculium,
                &cursus->constitutio.mercium.peculium, c->x, c->z,
-               (f32)ms / 1000.0f))
+               (f32)ms / 1000.0f);
+    si (adsunt)
+    {
+        ambulator_castra_sermo(&cursus->castra,
+            &cursus->possessiones.peculium,
+            &cursus->constitutio.mercium.peculium, &status);
+        status.pluit = cursus->aura_valet
+            && aura_effectus(&cursus->aura).pluvia > PLUVIA_SERMONIS;
+    }
+    sermo_mercatoris_gradui(&cursus->sermo, &status, (i32)ms);
+    si (!adsunt)
     {
         redde FALSUM;
     }
@@ -7767,6 +7834,7 @@ _finire (
         _machinam_notare(cursus);
         _terrenum_notare(cursus);
         _libras_solvere(cursus);
+        sermo_mercatoris_claudere(&cursus->sermo);
         terrenum_vivum_claudere(&cursus->terra);
         relictae = proscaenium_pictricem_claudere(&cursus->pro);
         si (relictae > ZEPHYRUM)
@@ -8422,6 +8490,16 @@ _optiones_legere (
         {
             optiones->via_defectuum  = valor;
             bene                     = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-verba") == ZEPHYRUM)
+        {
+            optiones->verba  = valor;
+            bene             = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-kana") == ZEPHYRUM)
+        {
+            optiones->kana  = valor;
+            bene            = VERUM;
         }
         alioquin si (strcmp(argv[k], "-res") == ZEPHYRUM)
         {

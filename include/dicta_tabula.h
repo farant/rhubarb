@@ -45,4 +45,12 @@ dicta_verbum_invenire (
     constans DictaTabula* t,
                   chorda  id);
 
+/* verba inventa notare: "id,id,..." aut "all". FALSUM: id ignotum, in
+ * *malum; priora notata manent */
+b32
+dicta_verba_discere (
+           DictaTabula* t,
+    constans character* indices,
+                chorda* malum);
+
 #endif /* DICTA_TABULA_H */
