@@ -4371,7 +4371,8 @@ _castella_parare (
 
 /* cellae et muri prope focum et personam. OMNIS regio quae formas
  * castellorum tenet hic sequi debet (oves; sonus; limaces, castra,
- * corvi, antra): quae omittitur castella deleta monstrat */
+ * corvi, antra, machina volans): quae omittitur castella deleta
+ * monstrat */
 interior vacuum
 _castella_curare (
     Cursus* cursus,
