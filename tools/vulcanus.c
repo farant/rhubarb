@@ -227,21 +227,24 @@ hic_manens constans ArboretumSpecies PLANTAE[] = {
     /* plantae sine trunco: corpus eas transit */
     { { "typha", NIHIL, FALSUM, FALSUM, FALSUM, 0, FALSUM,
         0, 0, 18.0f, -0.6f, 0.2f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, FALSUM,
+        0.0f, 0.0f, TERRENUM_POSCIT_NIHIL,
+        0.0f, 0.0f, 0.0f, NIHIL,
         -0.9f, 0.3f, 0.0f, 0.0f,
         { SEDES(PALUS, COPIA, 0.9f), SEDES(PRATUM, COPIA, 0.5f) } },
       genitor_typha, IV, I, VII, I, { 0.0f, 0.0f }, NIHIL },
 
     { { "vaccinium", NIHIL, VERUM, VERUM, FALSUM, 0, FALSUM,
         0, 0, 25.0f, -0.5f, 0.3f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, FALSUM,
+        0.0f, 0.0f, TERRENUM_POSCIT_NIHIL,
+        0.0f, 0.0f, 0.0f, NIHIL,
         0.5f, 200.0f, 0.0f, 0.0f,
         { SEDES(PRATUM, COPIA, 0.12f), SEDES(PALUS, COPIA, 0.2f) } },
       genitor_vaccinium, IV, I, VII, II, { 0.0f, 0.0f }, NIHIL },
 
     { { "ammophila", NIHIL, FALSUM, FALSUM, FALSUM, 0, FALSUM,
         0, 0, 20.0f, -0.5f, 0.3f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, FALSUM,
+        0.0f, 0.0f, TERRENUM_POSCIT_NIHIL,
+        0.0f, 0.0f, 0.0f, NIHIL,
         0.8f, 8.0f, 0.0f, 0.0f,
         { SEDES(LITUS, COPIA, 0.6f) } },
       genitor_ammophila, IV, I, VII, IV, { 0.0f, 0.0f }, NIHIL }

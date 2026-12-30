@@ -2631,4 +2631,26 @@
     <forma textus="sessor" casus="nominativus" numerus="singularis" genus="masculinum"/>
     <forma textus="sessoris" casus="genitivus" numerus="singularis" genus="masculinum"/>
   </vocabulum>
+  <vocabulum lemma="athyrium" lingua="latina" classis="substantivum" nota="filix silvatica (Latina botanicorum: Athyrium filix-femina); genitor_filix.c 2026-12-30">
+    <forma textus="athyrium" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="athyrii" casus="genitivus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="polystichum" lingua="latina" classis="substantivum" nota="filix rigida semper virens (Latina botanicorum, ex Graeco); genitor_filix.c 2026-12-30">
+    <forma textus="polystichum" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="polystichi" casus="genitivus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="phyllitis" lingua="latina" classis="substantivum" nota="filix folio integro, lingua cervina (Plin., ex Graeco); genitor_filix.c 2026-12-30">
+    <forma textus="phyllitis" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="phyllitidem" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="phyllitidis" casus="genitivus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="mador" lingua="latina" classis="substantivum" nota="umor quo lapis madet (Sall.); terrenum_umor.h 2026-12-30">
+    <forma textus="mador" casus="nominativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="petiolus" lingua="latina" classis="substantivum" nota="pediculus folii (Cels.); genitor_filix.c 2026-12-30">
+    <forma textus="petiolus" casus="nominativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="semilatus" lingua="latina" classis="substantivum" nota="dimidia latitudo (compositum domus: semi + latus); terrenum_umor.c 2026-12-30">
+    <forma textus="semilatus" casus="nominativus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
 </glossarium>

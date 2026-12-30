@@ -55,8 +55,8 @@ terrenum_tofi_udum (
         constans TerrenumTofiFons* p = &f->puncta[k];
         constans TerrenumTofiFons* caput = &f->puncta[k
             - k % TERRENUM_TOFI_RIVI_PUNCTA];
-                              f32 dx = p->x - x;
-                              f32 dz = p->z - z;
+                              f32 d_x = p->x - x;
+                              f32 d_z = p->z - z;
                               f32 vx = p->x - caput->x;
                               f32 vz = p->z - caput->z;
                               f32 via = (f32)sqrt((f64)(vx * vx
@@ -67,11 +67,11 @@ terrenum_tofi_udum (
                                           : 0.0f);
                               f32 u;
 
-        si (dx * dx + dz * dz >= radius * radius)
+        si (d_x * d_x + d_z * d_z >= radius * radius)
         {
             perge;
         }
-        u     = 1.5f * (1.0f - (f32)sqrt((f64)(dx * dx + dz * dz))
+        u     = 1.5f * (1.0f - (f32)sqrt((f64)(d_x * d_x + d_z * d_z))
             / radius);
         udum  = u > udum ? u : udum;
     }

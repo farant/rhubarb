@@ -86,18 +86,18 @@ _clausum (
      f32  x,
      f32  z)
 {
-           s32  qx = (s32)floor((f64)(x / QUADRATUM));
-           s32  qz = (s32)floor((f64)(z / QUADRATUM));
-    SitusNotus* q  = &o->noti[((i32)qx * VII + (i32)qz * XXXI)
+           s32  q_x = (s32)floor((f64)(x / QUADRATUM));
+           s32  q_z = (s32)floor((f64)(z / QUADRATUM));
+    SitusNotus* q  = &o->noti[((i32)q_x * VII + (i32)q_z * XXXI)
         % MEMORIA_SITUS];
 
-    si (!q->plena || q->x != qx || q->z != qz)
+    si (!q->plena || q->x != q_x || q->z != q_z)
     {
-        q->x      = qx;
-        q->z      = qz;
+        q->x      = q_x;
+        q->z      = q_z;
         q->plena  = VERUM;
         q->situs  = terrenum_situs(o->regio,
-            ((f32)qx + 0.5f) * QUADRATUM, ((f32)qz + 0.5f) * QUADRATUM);
+            ((f32)q_x + 0.5f) * QUADRATUM, ((f32)q_z + 0.5f) * QUADRATUM);
         q->situs  = q->situs < 0.0f ? 0.0f : q->situs;
     }
     redde q->situs;
@@ -243,8 +243,8 @@ _densitas (
     StereometriaVector  n)
 {
     f32 l = (f32)sqrt((f64)(n.x * n.x + n.z * n.z));
-    f32 px;
-    f32 pz;
+    f32 p_x;
+    f32 p_z;
     f32 supra;
     f32 clausum;
     f32 campus;
@@ -254,9 +254,9 @@ _densitas (
     {
         redde 0.0f;
     }
-    px       = p.x + n.x / l * PES;
-    pz       = p.z + n.z / l * PES;
-    clausum  = _clausum(o, px, pz);
+    p_x       = p.x + n.x / l * PES;
+    p_z       = p.z + n.z / l * PES;
+    clausum  = _clausum(o, p_x, p_z);
     si (clausum < 0.05f)
     {
         redde 0.0f;
@@ -268,7 +268,7 @@ _densitas (
     campus    = (campus - 0.28f) / 0.14f;
     ascensus  = ASCENSUS * (0.15f + 0.85f * _strepitus(p.x / 2.3f,
         p.z / 2.3f, RIVUS_ASCENSUS, o->semen));
-    supra   = p.y - terrenum_altitudo(o->regio, px, pz);
+    supra   = p.y - terrenum_altitudo(o->regio, p_x, p_z);
     campus  = campus > 1.0f ? 1.0f : campus;
     si (campus <= 0.0f)
     {
@@ -318,14 +318,14 @@ _parietem_vestire (
         per (a = (s32)floor((f64)(imum_u / SPATIUM));
             (f32)a * SPATIUM <= summum_u; a++)
         {
-            f32 pu = ((f32)a + _fortuna(a, b, RIVUS_SEDIS, o->semen))
+            f32 p_u = ((f32)a + _fortuna(a, b, RIVUS_SEDIS, o->semen))
                 * SPATIUM;
-            f32 pv = ((f32)b + _fortuna(b, a, RIVUS_SEDIS, o->semen))
+            f32 p_v = ((f32)b + _fortuna(b, a, RIVUS_SEDIS, o->semen))
                 * SPATIUM;
-            f32 w1 = ((pu - u[ZEPHYRUM]) * (t[II].y - t[ZEPHYRUM].y)
-                - (u[II] - u[ZEPHYRUM]) * (pv - t[ZEPHYRUM].y)) / area;
-            f32 w2 = ((u[I] - u[ZEPHYRUM]) * (pv - t[ZEPHYRUM].y)
-                - (pu - u[ZEPHYRUM]) * (t[I].y - t[ZEPHYRUM].y))
+            f32 w1 = ((p_u - u[ZEPHYRUM]) * (t[II].y - t[ZEPHYRUM].y)
+                - (u[II] - u[ZEPHYRUM]) * (p_v - t[ZEPHYRUM].y)) / area;
+            f32 w2 = ((u[I] - u[ZEPHYRUM]) * (p_v - t[ZEPHYRUM].y)
+                - (p_u - u[ZEPHYRUM]) * (t[I].y - t[ZEPHYRUM].y))
                 / area;
             StereometriaVector p;
 
