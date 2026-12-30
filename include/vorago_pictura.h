@@ -26,6 +26,8 @@ nomen structura VoragoPictura VoragoPictura;
 /* quae gradu moventur */
 nomen structura {
     CorporaSitus situs[VORAGO_RES_MAXIMAE];
+    /* cuius situs: res iacta corpus novum habet, prior nihil dicit */
+CorporaManubrium corpora[VORAGO_RES_MAXIMAE];
              f32 x;
              f32 z;
              f32 radius;

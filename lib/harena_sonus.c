@@ -275,7 +275,7 @@ hic_manens constans structura {
         0.001f, 0.03f, 0.7f, 0.16f, 210.0f, -5.0f, 0.0f, 0.0f,
         0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 900.0f, 60.0f, 0.0f, 0.0f,
         0.60f, 0.10f } },
-    /* ictus ferri brevis et obscurus */
+    /* rota iuncturam transit: ictus ferri brevis et obscurus */
     { "harena_iunctura", 0.32f, { 4.0f,
         0.001f, 0.012f, 0.5f, 0.055f, 1500.0f, -6.0f, 0.0f, 0.0f,
         0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 1900.0f, 160.0f, 0.0f, 0.0f,
@@ -345,10 +345,10 @@ harena_sonum_scalae (
     0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f }
 
 hic_manens constans structura {
-                 i32  forma;
-                 f32  mora;      /* s ante initium */
-                 f32  pondus;
-    SonitusParametra  p;
+                 i32 forma;
+                 f32 mora;      /* s ante initium */
+                 f32 pondus;
+    SonitusParametra p;
 } ILLISUS[] = {
     { ZEPHYRUM, 0.0f,   0.80f, FUNDUS_ILLISUS },
     { ZEPHYRUM, 0.0f,   0.70f, TABULATUM },
@@ -374,13 +374,13 @@ _illisum_parare (
     HarenaSonus* s,
             i32  forma)
 {
-    character titulus[XXXII];
-         f32* summa;
-         f32* unum;
-         f32  apex       = 0.0f;
-         i32  longitudo  = SONUS_FREQUENTIA / II;
-         i32  j;
-         i32  k;
+    character  titulus[XXXII];
+          f32* summa;
+          f32* unum;
+          f32  apex       = 0.0f;
+          i32  longitudo  = SONUS_FREQUENTIA / II;
+          i32  j;
+          i32  k;
 
     sprintf(titulus, "%s%d", ILLISUS_TITULUS, (integer)forma + I);
     si (sonus_brevis_parare(s->ambiens, titulus, NIHIL, ZEPHYRUM,
@@ -564,7 +564,7 @@ harena_sonum_gradui (
                 f32 lucrum = EFFECTUS[j].lucrum;
 
                 /* descensus levis vix sonat, gravis clare */
-                si (e->genus == PUGNA_EVENTUS_DESCENDIT
+                si (   e->genus == PUGNA_EVENTUS_DESCENDIT
                     && e->vis > 0.0f)
                 {
                     lucrum *= e->vis < 3.0f ? 0.0f : e->vis < 20.0f
@@ -653,7 +653,8 @@ harena_sonum_rotarum (
     s->volatus[lusor]      = vis > 0.0f ? ZEPHYRUM
         : s->volatus[lusor] + I;
     s->rotarum_vis[lusor]  = vis;
-    maxima                 = s->rotarum_vis[ZEPHYRUM] > s->rotarum_vis[I]
+    maxima                 = s->rotarum_vis[ZEPHYRUM]
+        > s->rotarum_vis[I]
         ? s->rotarum_vis[ZEPHYRUM] : s->rotarum_vis[I];
     sonus_perpetuus_ponere(&s->rotae, maxima * ROTARUM_LUCRUM, 0.0f);
 }
@@ -664,7 +665,7 @@ harena_sonum_musicae (
     constans character* titulus,
                    s64  transitus)
 {
-    sonus_musicus_evanescentiam_ponere(&s->musica, transitus);
+    sonus_musicus_transitum_ponere(&s->musica, transitus);
     sonus_musicus_petere(&s->musica, titulus);
 }
 

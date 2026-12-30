@@ -98,7 +98,8 @@ harena_musica_transitus (
 
     peractum = d->in_voragine ? !_voratur(d)
         : d->in_circo ? d->circus->finis != ZEPHYRUM
-        : !harena_descensus_extra_hypogeum(d) && d->hypogeum.gigas_victus;
+        : !harena_descensus_extra_hypogeum(d)
+            && d->hypogeum.gigas_victus;
     redde peractum ? HARENA_MUSICAE_TRANSITUS_VICTIS
         : HARENA_MUSICAE_TRANSITUS;
 }

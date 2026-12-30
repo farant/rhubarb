@@ -36,7 +36,7 @@ artes_mores_ordinarii (vacuum)
     memset(&m, ZEPHYRUM, magnitudo(m));
     m.initium                    = (s32)ARTES_PUNCTA;
     m.victi[ARTES_VICTUS_GIGAS]  = I;
-    m.victi[ARTES_VICTUS_TRUX]  = I;
+    m.victi[ARTES_VICTUS_TRUX]   = I;
     redde m;
 }
 

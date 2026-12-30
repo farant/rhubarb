@@ -893,7 +893,8 @@ nomen structura {
                       b32 bulla_intus;       /* tenta cum foras itur:
                                                * tacet donec solvitur */
                       i32 altitudo_petita;   /* tabulae: -altitudo */
-    /* UNDA TERRAE (ambulator_unda.h): R, aut baculus sinister pressus */
+    /* UNDA TERRAE (ambulator_unda.h): R, aut baculus sinister
+     * pressus; B quoque finit */
                       b32 undae_valet;
             AmbulatorUnda unda;
 } Cursus;
@@ -1294,6 +1295,8 @@ _notitiam_artium (
     }
     ambulator_artes_notitia(&cursus->artium, notitia);
     cursus->bullae_temporis = notitia->lectio.bullae;
+    ambulator_undam_exitum_tacere(&cursus->unda, (cursus->bullae_temporis
+        & ((i32)I << MODERAMEN_BULLA_DEXTRA)) != ZEPHYRUM);
     memset(&notitia->lectio, ZEPHYRUM, magnitudo(notitia->lectio));
     ambulator_notitiam_accipere(&cursus->ambulator, notitia);
     redde VERUM;
@@ -1529,6 +1532,8 @@ _bullam_temporis_capere (
     i32 signum  = (i32)I << MODERAMEN_BULLA_SINISTRA;
     i32 ictus   = signum;
     i32 arbor   = (i32)I << MODERAMEN_BULLA_BACULUS_DEXTER;
+    i32 exitus  = (i32)I << MODERAMEN_BULLA_DEXTRA;
+    i32 capta   = ZEPHYRUM;
     i32 pressae;
 
     si (notitia->genus != MODERAMEN_NOTITIA_MUTATA)
@@ -1547,6 +1552,14 @@ _bullam_temporis_capere (
             & ((i32)I << MODERAMEN_BULLA_BACULUS_SINISTER)))
     {
         _undam_premere(cursus);
+    }
+    si (ambulator_undam_exitum_capere(&cursus->unda,
+        (notitia->lectio.bullae & exitus) != ZEPHYRUM,
+        !(cursus->bullae_temporis & exitus)))
+    {
+        /* B undam finit neque simul ictus fit */
+        notitia->lectio.bullae  ^= exitus;
+        capta                   = exitus;
     }
     si (cursus->pugna_valet)
     {
@@ -1575,7 +1588,7 @@ _bullam_temporis_capere (
     }
     pressae                  = notitia->lectio.bullae
         ^ (notitia->lectio.bullae & cursus->bullae_temporis);
-    cursus->bullae_temporis  = notitia->lectio.bullae;
+    cursus->bullae_temporis  = notitia->lectio.bullae | capta;
     notitia->lectio.bullae   ^= notitia->lectio.bullae
         & (signum | ictus | arbor);
     si (cursus->pugna_valet)
@@ -1939,6 +1952,9 @@ _moderamina_haurire (
 
     dum (proscaenium_notitiam_haurire(&cursus->pro, &notitia))
     {
+        i32 bullae  = notitia.lectio.bullae;
+        b32 capta   = FALSUM;
+
         si (cursus->in_hypogeo)
         {
             ambulator_hypogeum_notitia(cursus->hypogeum, &notitia);
@@ -1958,8 +1974,14 @@ _moderamina_haurire (
              * videt (baculi quiescunt, bullae solutae) */
             memset(&notitia.lectio, ZEPHYRUM,
                 magnitudo(notitia.lectio));
+            capta = VERUM;
         }
         _bullam_temporis_capere(cursus, &notitia);
+        si (capta)
+        {
+            ambulator_undam_exitum_tacere(&cursus->unda, (bullae
+                & ((i32)I << MODERAMEN_BULLA_DEXTRA)) != ZEPHYRUM);
+        }
         cursus->longe_tenta
             = notitia.genus == MODERAMEN_NOTITIA_MUTATA
             && (notitia.lectio.trahens_sinister > TRAHENS_TENTUS
@@ -5810,14 +5832,10 @@ _scaenam_implere (
     {
         constans MundusLusor* lusor = &cursus->ambulator.latus.lusor;
 
-        si (cursus->unda.pictura)
-        {
-            unda_picturam_spectare(cursus->unda.pictura,
-                scaena->oculus.locus, stereometria_vector(
-                    lusor->corpus.x, lusor->corpus.y
-                        + lusor->forma.altitudo * 0.5f,
-                    lusor->corpus.z));
-        }
+        unda_picturam_spectare(cursus->unda.pictura,
+            scaena->oculus.locus, stereometria_vector(lusor->corpus.x,
+                lusor->corpus.y + lusor->forma.altitudo * 0.5f,
+                lusor->corpus.z));
         (vacuum)ambulator_undam_locare(&cursus->unda, l);
     }
     si (_in_terra(cursus))

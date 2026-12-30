@@ -1080,7 +1080,8 @@ _pugnam_novam (
     {
         /* victoria: circuitus proxima. Acta a prima semper incipiunt */
         k = cursus->inscribitur || cursus->acta_dantur
-            || !cursus->insidiae.circuitus ? I : cursus->insidiae.circuitus
+            || !cursus->insidiae.circuitus ? I
+            : cursus->insidiae.circuitus
             + (cursus->pugna.exitus == PUGNA_VICTA ? I : ZEPHYRUM);
         harena_insidiae_incipere(&cursus->insidiae, &cursus->pugna,
             &cursus->mores, (i64)cursus->semen, k);
@@ -1871,7 +1872,7 @@ _statum_scribere (
             harena_scriptura_linea(s, CXIV, VERUM, albus,
                 "Gamepad: Y vanish, trigger place, RB next piece");
             harena_scriptura_linea(s, CXXV, VERUM, albus,
-                "Strike a piece to set it off");
+                "Strike a piece or a detonator to set it off");
         }
         si (cursus->in_hypogeo)
         {
@@ -2375,9 +2376,9 @@ _iactus_voluntas (
         v.iacit = ligamina_ictum(l, HARENA_ACTIO_IACTUS)
             || ligamina_tenta(l, HARENA_ACTIO_IACTUS) || f->mus_ictus
             || f->mus_tentus;
-        f->mus_ictus            = FALSUM;
-        v.telum                 = cursus->genera_petita > ZEPHYRUM;
-        cursus->genera_petita   -= v.telum ? I : ZEPHYRUM;
+        f->mus_ictus           = FALSUM;
+        v.telum                = cursus->genera_petita > ZEPHYRUM;
+        cursus->genera_petita  -= v.telum ? I : ZEPHYRUM;
         redde v;
     }
     v.telum  = cursus->artes.tela[lusor];
@@ -2549,13 +2550,13 @@ _insidiarum_automaton (
 
 interior vacuum
 _insidias_agere (
-                   Cursus* cursus,
+                    Cursus* cursus,
     constans PugnaVoluntas* voluntates,
                        b32  evanescit)
 {
     constans IactusVoluntas* iactus =
         &cursus->descensus.iactus.voluntates[ZEPHYRUM];
-           InsidiaeVoluntas  struens;
+           InsidiaeVoluntas struens;
 
     memset(&struens, ZEPHYRUM, magnitudo(struens));
     struens.ponit      = iactus->iacit;
@@ -3322,7 +3323,8 @@ _ludere (
     }
     si (cursus->in_insidiis)
     {
-        imprimere("harena: insidiae circuitus %u nexus %u occisae %u optima"
+        imprimere("harena: insidiae circuitus %u nexus %u occisae %u"
+            " optima"
             " %u supersunt %u signatura %08x\n",
             cursus->insidiae.circuitus, cursus->insidiae.nexus,
             cursus->insidiae.occisae, cursus->insidiae.optima,

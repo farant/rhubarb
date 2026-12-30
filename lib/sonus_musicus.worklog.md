@@ -18,7 +18,7 @@
 
 ## 2026-12-29 - fades with a chosen length, and going back
 
-- `sonus_musicus_evanescentiam_ponere` sets how long the old piece fades.
+- `sonus_musicus_transitum_ponere` sets how long the old piece fades.
 - One interrupted piece is remembered, with its bar. If that same piece is the
   next one asked for after the interruption, it goes on from the start of the
   bar, fading in over `SONUS_MUSICUS_REDITUS`. `sistere` forgets it.

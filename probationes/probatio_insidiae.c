@@ -47,8 +47,8 @@ _sectio_ordo (
 
     per (versus = ZEPHYRUM; versus < II; versus++)
     {
-        Insidiae* i = _novae(c);
-             i32  caput = versus ? XIX : ZEPHYRUM;
+        Insidiae* i      = _novae(c);
+             i32  caput  = versus ? XIX : ZEPHYRUM;
 
         per (k = ZEPHYRUM; k < XX; k++)
         {
@@ -118,9 +118,10 @@ _sectio_funis (
     CredoContextus* c)
 {
     Insidiae* i = _novae(c);
-         i32  funis = insidiam_ponere(i, INSIDIA_FUNIS, 0.0f, 0.0f, 1.0f,
+         i32  funis = insidiam_ponere(i, INSIDIA_FUNIS, 0.0f, 0.0f,
+             1.0f,
              0.0f);
-         f32  pars;
+         f32 pars;
 
     i->singulae[funis].ad_x = 6.0f;
     (vacuum)insidiam_ponere(i, INSIDIA_DOLIUM, -1.2f, 0.0f, 1.0f, 0.0f);
@@ -165,6 +166,7 @@ _sectio_praevisio (
             {
                 i->singulae[index].ad_x = sors_f32(&s) * 14.0f;
             }
+            i->singulae[index].meta = sors_intra(&s, XXX);
         }
         *j     = *i;
         k      = sors_intra(&s, XXX);
@@ -200,12 +202,45 @@ _sectio_plena (
         ZEPHYRUM);
 }
 
+/* cista e longinquo unam agit; explosio et casus lineam non tangunt;
+ * linea cuius meta periit in manum redit */
+interior vacuum
+_sectio_linea (
+    CredoContextus* c)
+{
+    Insidiae* i = _novae(c);
+         b32  vicinae[INSIDIAE_MAXIMAE];
+         i32  dolium = insidiam_ponere(i, INSIDIA_DOLIUM, 0.0f, 0.0f,
+             1.0f, 0.0f);
+         i32 alterum = insidiam_ponere(i, INSIDIA_DOLIUM, 2.8f, 0.0f,
+             1.0f, 0.0f);
+         i32 linea   = insidiam_lineam_ponere(i, dolium, 0.0f, 12.0f);
+         i32 altera  = insidiam_lineam_ponere(i, alterum, 1.0f, 1.0f);
+
+    CREDO_VERUM(linea != INSIDIA_NULLA);
+    CREDO_VERUM(insidiam_lineam_ponere(i, INSIDIA_NULLA, 0.0f, 0.0f)
+        == INSIDIA_NULLA);
+    CREDO_AEQUALIS_I32(insidiae_attingere(i, linea, vicinae), I);
+    CREDO_VERUM(vicinae[dolium]);
+    CREDO_AEQUALIS_I32(insidiae_attingere(i, dolium, vicinae), I);
+    CREDO_VERUM(vicinae[alterum]);
+    CREDO_AEQUALIS_I32(insidiae_praevidere(i, linea, NIHIL), III);
+    (vacuum)insidiam_agere(i, linea, 0.0f, 13.0f, VERUM);
+    CREDO_AEQUALIS_I32(i->singulae[dolium].status, INSIDIA_STAT);
+    (vacuum)_currere(i);
+    CREDO_AEQUALIS_I32(i->nexus, III);
+    CREDO_AEQUALIS_I32(i->singulae[altera].status, INSIDIA_STAT);
+    insidiae_colligere(i);
+    CREDO_AEQUALIS_I32(insidiae_quot(i, INSIDIA_LINEA), ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "ordo", _sectio_ordo, NIHIL, NIHIL, NIHIL, NIHIL },
     { "benigne", _sectio_benigne, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mixta", _sectio_mixta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "funis", _sectio_funis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "praevisio", _sectio_praevisio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "linea", _sectio_linea, NIHIL, NIHIL, NIHIL, NIHIL },
     { "plena", _sectio_plena, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

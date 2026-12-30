@@ -7,49 +7,52 @@
 #define LAXITAS        1.12f
 #define MORAE_MAXIMAE  D
 #define MORAE_CIRCUM   CC
-
-interior StereometriaVector
-_locus (
-    constans VoragoLudus* l,
-                     i32  k)
-{
-    redde corpora_situs(l->mundus, l->corpora[k]).positio;
-}
+#define PENDENS_MAXIMA CL
+#define ALTUM          0.1f
 
 interior i32
 _metam_eligere (
       constans VoragoDux* dux,
     constans VoragoLudus* l)
 {
-    f32 minima   = 1.0e30f;
-    i32 optima   = ZEPHYRUM;
-    f32 angusta  = 1.0e30f;
-    i32 minor    = ZEPHYRUM;
+    f32 minima      = 1.0e30f;
+    i32 optima      = ZEPHYRUM;
+    f32 angusta     = 1.0e30f;
+    i32 minor       = ZEPHYRUM;
+    b32 minor_alta  = FALSUM;
     i32 k;
 
     per (k = ZEPHYRUM; k < l->campus->numerus; k++)
     {
-        f32 latitudo;
-        f32 iter_x;
-        f32 iter_z;
+                       f32 latitudo;
+        StereometriaVector p;
+                       b32 alta;
 
         si (   l->cibi[k].devoratus || (dux->vitata == k + I
             && l->reliquae > I))
         {
             perge;
         }
-        latitudo  = vorago_rei_latitudo(l->campus, k);
-        iter_x    = _locus(l, k).x - l->fauces.x;
-        iter_z    = _locus(l, k).z - l->fauces.z;
-        si (latitudo < angusta)
+        latitudo  = vorago_rei_ambitus(l->campus, k);
+        p         = vorago_ludus_rei_locus(l, k);
+        /* quod in altero stat, cum eo cadet */
+        alta  = p.y > latitudo + ALTUM;
+        p.x   -= l->fauces.x;
+        p.z   -= l->fauces.z;
+        si (alta && angusta < 1.0e29f)
         {
-            angusta  = latitudo;
-            minor    = k + I;
+            perge;
         }
-        si (   latitudo * LAXITAS < l->fauces.radius
-            && iter_x * iter_x + iter_z * iter_z < minima)
+        si (latitudo < angusta || (minor_alta && !alta))
         {
-            minima = iter_x * iter_x + iter_z * iter_z;
+            angusta     = latitudo;
+            minor       = k + I;
+            minor_alta  = alta;
+        }
+        si (   !alta && latitudo * LAXITAS < l->fauces.radius
+            && p.x * p.x + p.z * p.z < minima)
+        {
+            minima = p.x * p.x + p.z * p.z;
             optima = k + I;
         }
     }
@@ -65,8 +68,9 @@ vorago_dux_voluntas (
     StereometriaVector p;
                    f32 longitudo;
 
-    v.x = 0.0f;
-    v.z = 0.0f;
+    v.x      = 0.0f;
+    v.z      = 0.0f;
+    v.iacit  = FALSUM;
     si (l->reliquae == ZEPHYRUM)
     {
         redde v;
@@ -78,17 +82,27 @@ vorago_dux_voluntas (
     }
     si (!dux->meta || l->cibi[dux->meta - I].devoratus)
     {
-        dux->meta   = _metam_eligere(dux, l);
-        dux->morae  = ZEPHYRUM;
+        dux->meta     = _metam_eligere(dux, l);
+        dux->morae    = ZEPHYRUM;
+        dux->pendens  = ZEPHYRUM;
     }
     dux->morae++;
-    p = _locus(l, dux->meta - I);
+    p = vorago_ludus_rei_locus(l, dux->meta - I);
     si (p.y < -0.3f)
     {
-        /* iam cadit: ad proximam ne exspectes, sed noli eam premere */
-        redde v;
+        /* iam cadit: ad proximam ne exspectes, sed noli eam premere;
+         * quae in ore haeret, foramine moto solvitur */
+        si (dux->pendens < PENDENS_MAXIMA)
+        {
+            dux->pendens++;
+            redde v;
+        }
     }
-    si (dux->morae > MORAE_CIRCUM)
+    alioquin
+    {
+        dux->pendens = ZEPHYRUM;
+    }
+    si (dux->morae > MORAE_CIRCUM || dux->pendens >= PENDENS_MAXIMA)
     {
         i32 pars  = dux->morae / XXX % IV;
         f32 d     = l->fauces.radius * 0.6f;

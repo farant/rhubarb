@@ -2383,8 +2383,8 @@ harena_picturae_proiectum (
     latus   = x * dextra.x + z * dextra.z;
     sursum  = -x * dextra.z * axis.y + y * (dextra.z * axis.x - dextra.x
         * axis.z) + z * dextra.x * axis.y;
-    *pars_x     = 0.5f + 0.5f * latus / (ante * tangens * aspectus);
-    *pars_y     = 0.5f - 0.5f * sursum / (ante * tangens);
+    *pars_x = 0.5f + 0.5f * latus / (ante * tangens * aspectus);
+    *pars_y = 0.5f - 0.5f * sursum / (ante * tangens);
     redde VERUM;
 }
 

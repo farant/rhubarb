@@ -2641,7 +2641,7 @@ probatio_mcp (
     {
         chorda textus = _mcp_textus(&n);
 
-        CREDO_VERUM(_chorda_continet(textus, "machinula_aperire"));
+        CREDO_VERUM(_chorda_continet(textus, "_currere_cum"));
     }
 
     n = _lege_lineam(extra, p, &bene);   /* vocantes */

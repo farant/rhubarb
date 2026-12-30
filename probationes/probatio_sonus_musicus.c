@@ -121,6 +121,16 @@ _parare (
     CREDO_NECESSE(sonus_musicus_parare(m, s, c->piscina, &exitus));
 }
 
+hic_manens f32 _exempla[II * AGMEN];
+
+interior vacuum
+_exempla_parare (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    memset(_exempla, ZEPHYRUM, magnitudo(_exempla));
+}
+
 /* pulsus @numerus ludi; apicem omnium reddit */
 interior f32
 _ludere (
@@ -128,7 +138,6 @@ _ludere (
     SonusMusicus* m,
              i32  numerus)
 {
-    hic_manens f32 exempla[II * AGMEN];
                f32 apex = 0.0f;
                i32 k;
                i32 j;
@@ -136,11 +145,11 @@ _ludere (
     per (k = ZEPHYRUM; k < numerus; k++)
     {
         sonus_musicus_curare(m, XVI);
-        mixtura_reddere(f->mixtura, exempla, AGMEN);
+        mixtura_reddere(f->mixtura, _exempla, AGMEN);
         f->apex = 0.0f;
         per (j = ZEPHYRUM; j < II * AGMEN; j++)
         {
-            f32 a = (f32)fabs((f64)exempla[j]);
+            f32 a = (f32)fabs((f64)_exempla[j]);
 
             f->apex = a > f->apex ? a : f->apex;
         }
@@ -245,7 +254,7 @@ _sectio_redire (
     (vacuum)_ludere(&f, &m, CDL);
 
     CREDO_GRADUS("evanescentia a vocante: longior diutius sonat");
-    sonus_musicus_evanescentiam_ponere(&m, MM);
+    sonus_musicus_transitum_ponere(&m, MM);
     sonus_musicus_petere(&m, "korobeiniki");
     (vacuum)_ludere(&f, &m, C);
     CREDO_VERUM(m.nunc != m.petitum);
@@ -257,7 +266,7 @@ _sectio_redire (
     CREDO_VERUM(cantor_pulsus(m.cantor) < cadens);
 
     CREDO_GRADUS("intermissum ad mensuram suam redit, lente crescens");
-    sonus_musicus_evanescentiam_ponere(&m, ZEPHYRUM);
+    sonus_musicus_transitum_ponere(&m, ZEPHYRUM);
     sonus_musicus_petere(&m, "fodina");
     per (k = ZEPHYRUM; k < C && m.nunc != m.petitum; k++)
     {
@@ -325,10 +334,10 @@ _sectio_tacere (
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
-    { "sonare", _sectio_sonare, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "mutare", _sectio_mutare, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "redire", _sectio_redire, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "tacere", _sectio_tacere, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sonare", _sectio_sonare, _exempla_parare, NIHIL, NIHIL, NIHIL },
+    { "mutare", _sectio_mutare, _exempla_parare, NIHIL, NIHIL, NIHIL },
+    { "redire", _sectio_redire, _exempla_parare, NIHIL, NIHIL, NIHIL },
+    { "tacere", _sectio_tacere, _exempla_parare, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

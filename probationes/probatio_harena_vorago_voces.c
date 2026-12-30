@@ -125,16 +125,16 @@ _sectio_tabula (
             && tabula[k].partes[pars]; pars++)
         {
             constans character* t;
-                           i32  longitudo = ZEPHYRUM;
-                           i32  linearum  = I;
+                           i32  longitudo  = ZEPHYRUM;
+                           i32  linearum   = I;
 
             per (t = tabula[k].partes[pars]; *t; t++)
             {
                 linearum   += *t == '|' ? I : ZEPHYRUM;
-                longitudo   = *t == '|' ? ZEPHYRUM : longitudo + I;
+                longitudo  = *t == '|' ? ZEPHYRUM : longitudo + I;
                 CREDO_VERUM(longitudo <= HARENA_SERMONIS_LITTERAE);
             }
-            CREDO_VERUM(linearum <= III);
+            CREDO_VERUM(longitudo > ZEPHYRUM && linearum <= III);
         }
         per (j = ZEPHYRUM; j < k; j++)
         {
@@ -156,8 +156,8 @@ _sectio_recentes (
       constans Sermo* tabula = harena_vorago_sermones(&numerus);
                  b32* audita = (b32*)piscina_allocare(c->piscina,
                      numerus * magnitudo(b32));
-                 i32  responsa = ZEPHYRUM;
-                 i32  s;
+                 i32 responsa = ZEPHYRUM;
+                 i32 s;
 
     memset(audita, ZEPHYRUM, numerus * magnitudo(b32));
     per (s = ZEPHYRUM; s < II; s++)

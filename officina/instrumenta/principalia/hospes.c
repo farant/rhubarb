@@ -558,6 +558,18 @@ int main(void)
                 && machinula_numerus_aedificatorum(machinula) == 0
                 && machinula_stiva_apex(machinula) > 0,
                 "machinula census");
+            /* M6 III.1: argumenta programmatis et valores dati */
+            {
+                const char* const datae[] = { "hospes" };
+
+                proba(machinula_argumenta_programmatis_ponere(
+                          machinula, 1, datae),
+                    "machinula argumenta programmatis");
+                fructus_m = machinula_currere_cum(machinula,
+                    ch("main"), NULL, 0);
+                proba(fructus_m.genus == MACHINULA_BENE
+                    && fructus_m.codex == 42, "machinula currere cum");
+            }
             /* M3 chunk 4: gressus + puncta + inspectio */
             {
                 unsigned long long valor = 0;

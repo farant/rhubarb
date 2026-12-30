@@ -648,6 +648,14 @@ a motor turns 100 kg through a 1 kg axle without shaking. A chain with a limit
 in every hinge still goes past them under heavy load. `-scaena catenae -oculus 0 8 23
 -gradus 400` draws both kinds side by side.
 
+### `compages_rerum`
+
+Things a game can touch, made of blocks.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `compages` | Things made of several blocks: model and collision shapes from the same points. | `compages_conum(&s, COMPAGES_UTRUMQUE, materia, a, ra, b, rb, 8)` |
+
 ### `fauces`
 
 A hole that a game steers, that swallows things and grows. `vorago` is
@@ -795,7 +803,7 @@ The walker itself.
 | `ambulator_pugna` | Slimes and combat in the walker: who moves the character when, slime homes, hearts, getting up again. | `ambulator_pugna_curare(&a, &lusor, &quadrum)` |
 | `ambulator_visor` | The ranged weapon under the open sky: taking it out, the camera over the shoulder, what the middle of the screen aims at, and shots that fly there. | `ambulator_visor_curare(&v, &mores, &lusor, &pugna, may, seconds)` each frame, `ambulator_visor_gradui(&v, &q, &pugna, PUGNA_DT)` in each fight step |
 | `ambulator_visor_pictura` | Draws those shots, their sparks, the crosshair, the ammunition and the held weapon. | `ambulator_visor_signum_pingere(&v, md, x, y, w, h)` |
-| `ambulator_unda` | Earth surfing in the walker: ground kind, dust, sounds, slimes thrown aside. | `ambulator_undam_curare(&a, &lusor, &q)` |
+| `ambulator_unda` | Earth surfing in the walker: ground kind, dust, sounds, slimes thrown aside, B to get off. | `ambulator_undam_curare(&a, &lusor, &q)` |
 | `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
 | `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
 | `genitor_index` | The menu of projects in that workshop. | `genitor_index_addere(&index, textus)` |
@@ -933,21 +941,31 @@ down, so `-solum 7` is the battlefield.
 ### `vorago`
 
 A small game about rigid bodies: a hole in the ground is steered under
-boulders, stumps and posts, and grows with what falls in. It cannot be
-lost.
+things and grows with what falls in. It has five levels (meadow, orchard,
+sheepfold, market, quarry), chosen with keys, gamepad or a click, and
+keeps the best times. It cannot be lost.
 
 | Module | What it is for | Start with |
 |---|---|---|
 | `vorago_ludus` | The state of the game, advanced one fixed step at a time. | `vorago_ludus_gradi(&ludus, &voluntas, NIHIL)` |
 | `vorago_mores` | All numbers of hole, growth, fall and camera in one place. | `vorago_mores_ordinarii()` |
-| `vorago_campus` | The meadow: which things stand where, from a seed. | `vorago_campus_struere(&campus, semen, piscina)` |
+| `vorago_campus` | A level: which things stand where, how fast the hole grows, the camera. Read from an STML file. | `vorago_campus_legere(textus, &campus, piscina)` |
+| `vorago_campi` | The levels built into the program, in the order they are played. Generated from `campi/vorago/`. | `vorago_campi_textus(k)` |
+| `vorago_formae` | The things a hole can swallow, by name: their solid shape and their model. | `vorago_formam_struere("saxum_3", &forma, piscina)` |
+| `vorago_structurae` | The things that are more than one block: trees, baskets, carts. One table row each. | `vorago_structuram_struere("malus", &forma, piscina)` |
+| `vorago_mensurae` | The smallest hole a shape fits through, and whether a level can always be finished. | `vorago_campum_iudicare(&ludus, &iudicium)` |
+| `vorago_grex` | Sheep that graze, wander and run from the hole, and become ordinary tumbling bodies when the ground goes. | `vorago_grex_gradi(&grex, &campus, mundus, corpora, cibi, &fauces, dt)` |
+| `vorago_regio` | What is around a level and never touched: ground, grass, trees, walls. One table row per look. | `vorago_regionem_struere(&campus, &regio, piscina)` |
 | `vorago_dux` | A player that plays itself, to prove the level can be finished. | `vorago_dux_voluntas(&dux, &ludus)` |
-| `vorago_acta` | Records and replays the player's steering. | `vorago_acta_addere(&acta, &voluntas)` |
+| `vorago_acta` | Records and replays the player's steering and throws. | `vorago_acta_addere(&acta, &voluntas)` |
 | `vorago_pictura` | Draws the meadow, the hole and its shaft. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, NIHIL)` |
 | `vorago_oculus` | The camera that looks at the meadow. | `vorago_oculus(&mores, x, z, distantia)` |
 | `vorago_sagitta` | An arrow at the edge of the screen to the last things, when none is in view. | `vorago_sagittam_quaerere(&ludus, &oculus, latitudo, altitudo, &area, &sagitta)` |
 | `vorago_fenestra` | The window and which key does what. | `vorago_fenestra_aperire(&f, piscina, "Vorago", latitudo, altitudo, FALSUM, VERUM)` |
+| `vorago_tabella` | The large buttons for choosing a level, pausing and going on: the same for a finger, the mouse, keys and gamepad. | `vorago_tabellam_electionis(&tabella, tituli, optima, numerus, campus)` |
+| `vorago_tempora` | Best time per level, kept in a saved game. | `vorago_tempora_addere(&tempora, campus, gradus, hora, &servatum)` |
 | `tools/vorago` | The program: its options and loop. | `bin/vorago -dux` |
+| `tools/vorago_specimen` | Checks levels without a window: smallest holes, whether each can be finished, time per step. | `bin/vorago_specimen campus pomarium` |
 
 ### `mundi_vestigia`
 

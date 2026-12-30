@@ -249,8 +249,8 @@ _sectio_auctus (
     solita  = _altitudo(r, I);
     alta    = _altitudo(r, IV);
     CREDO_VERUM(alta > solita * 1.8f && alta < solita * 2.05f);
-    a->saltus_additi = I;
-    alta = _altitudo(r, IV);
+    a->saltus_additi  = I;
+    alta              = _altitudo(r, IV);
     CREDO_VERUM(alta > solita * 2.6f && alta < solita * 3.05f);
 
     CREDO_GRADUS("caligae altitudinem augent");
@@ -260,9 +260,9 @@ _sectio_auctus (
     CREDO_VERUM(alta > solita * 1.45f && alta < solita * 1.55f);
 
     CREDO_GRADUS("calcei celeritatem augent");
-    a->saltus_auctus     = 0.0f;
-    a->cursus_auctus     = 0.6f;
-    r->v[ZEPHYRUM].x     = 1.0f;
+    a->saltus_auctus = 0.0f;
+    a->cursus_auctus = 0.6f;
+    r->v[ZEPHYRUM].x = 1.0f;
     _gradi(r, XII);
     CREDO_VERUM(a->vx > 12.7f && a->vx < 12.9f);
 }
@@ -280,9 +280,9 @@ _sectio_aucti_perficiunt (
                  Res* r = _parare(c, (i64)semen, (s32)semen + I, I);
         PugnaAthleta* a = &r->pugna.athletae[ZEPHYRUM];
 
-        a->saltus_additi  = III;
-        a->saltus_auctus  = 0.5f;
-        a->cursus_auctus  = 0.9f;
+        a->saltus_additi = III;
+        a->saltus_auctus = 0.5f;
+        a->cursus_auctus = 0.9f;
         CREDO_VERUM(harena_saltus_incipere(&r->saltus, &r->pugna,
             &r->mores, (i64)semen, (s32)semen + I, c->piscina));
         per (k = ZEPHYRUM; k < HARENA_SALTUS_VIA_MAXIMA
@@ -440,8 +440,8 @@ _sectio_fuga (
 
     CREDO_GRADUS("fuga addita iterum in aere, et consumitur");
     _gradi(r, XX);
-    a->fugae_additae  = I;
-    a->fugae_paratae  = I;
+    a->fugae_additae = I;
+    a->fugae_paratae = I;
     _fugere(r, ZEPHYRUM);
     CREDO_AEQUALIS_S32((s32)a->actus, (s32)PUGNA_FUGIT);
     CREDO_AEQUALIS_I32(a->fugae_paratae, ZEPHYRUM);
@@ -468,8 +468,8 @@ _sectio_fuga (
     CREDO_GRADUS("spinae fugientem laedunt");
     memset(r->v, ZEPHYRUM, magnitudo(r->v));
     _gradi(r, C);
-    vita = a->vita;
-    r->v[ZEPHYRUM].fuga = VERUM;
+    vita                 = a->vita;
+    r->v[ZEPHYRUM].fuga  = VERUM;
     _in_spinas(r, ZEPHYRUM);
     _gradi(r, I);
     CREDO_AEQUALIS_S32(a->vita, vita - I);

@@ -1,0 +1,90 @@
+<campus titulus="The market" aspectus="forum" radius="19">
+  <foramen x="0" z="7" radius="0.5" incrementum="1.2"/>
+  <oculus distantia="11.5" recessus="4.6" inclinatio="50" angulus="38"/>
+
+  <!-- cistae III, II, I -->
+  <copia id="pyramis">
+    <res forma="cista" x="-0.72" numerus="3" passus_x="0.72"/>
+    <res forma="cista" x="-0.36" y="0.51" numerus="2" passus_x="0.72"/>
+    <res forma="cista" y="1.02"/>
+  </copia>
+  <copia id="turricula">
+    <res forma="cista" x="-0.36" z="-0.26" numerus="2" passus_x="0.72"/>
+    <res forma="cista" x="-0.36" z="0.26" numerus="2" passus_x="0.72"/>
+    <res forma="cista" x="-0.36" y="0.51" z="-0.26" numerus="2" passus_x="0.72"/>
+    <res forma="cista" x="-0.36" y="0.51" z="0.26" numerus="2" passus_x="0.72"/>
+    <res forma="cista" x="0" y="1.02" gradus="90"/>
+  </copia>
+  <!-- cistae binae, in eis asser, super eum ollae -->
+  <copia id="pluteus">
+    <res forma="cista" x="-0.75" gradus="90"/>
+    <res forma="cista" x="0.75" gradus="90"/>
+    <res forma="cista" x="-0.75" y="0.51" gradus="90"/>
+    <res forma="cista" x="0.75" y="0.51" gradus="90"/>
+    <res forma="asser" y="1.02"/>
+    <res forma="olla" x="-0.75" y="1.09" numerus="4" passus_x="0.5"/>
+  </copia>
+  <copia id="dolia">
+    <res forma="doliolum" x="-0.4" z="0.25"/>
+    <res forma="doliolum" x="0.4" z="0.25"/>
+    <res forma="doliolum" z="-0.45"/>
+    <res forma="doliolum" x="1.15" z="-0.4"/>
+  </copia>
+
+  <copia id="pomaria">
+    <res forma="taberna_rubra"/>
+    <res forma="pomum" x="-0.8" y="0.87" z="0.25" numerus="6" passus_x="0.32"/>
+    <res forma="pomum_flavum" x="-0.8" y="0.87" z="-0.1" numerus="6" passus_x="0.32"/>
+  </copia>
+  <copia id="casearia">
+    <res forma="taberna_caerulea"/>
+    <res forma="caseus" x="-0.75" y="0.87" numerus="4" passus_x="0.5"/>
+    <res forma="caseus" x="-0.75" y="1.03" numerus="4" passus_x="0.5"/>
+  </copia>
+  <copia id="figularis">
+    <res forma="taberna_rubra"/>
+    <res forma="olla" x="-0.75" y="0.87" z="0.2" numerus="4" passus_x="0.5"/>
+    <res forma="olla" x="-0.5" y="0.87" z="-0.24" numerus="3" passus_x="0.5"/>
+  </copia>
+  <copia id="holitoria">
+    <res forma="taberna_caerulea"/>
+    <res forma="caulis" x="-0.8" y="0.87" z="0.2" numerus="5" passus_x="0.4"/>
+    <res forma="rapum" x="-0.7" y="0.87" z="-0.2" numerus="5" passus_x="0.35"/>
+  </copia>
+
+  <pone copia="pomaria" x="-5.5" z="1.5" gradus="12"/>
+  <pone copia="casearia" x="5.5" z="1.5" gradus="-12"/>
+  <pone copia="figularis" x="-9" z="-5.5" gradus="35"/>
+  <pone copia="holitoria" x="9" z="-5.5" gradus="-35"/>
+  <pone copia="holitoria" x="-3.4" z="-11.5" gradus="8"/>
+  <pone copia="pomaria" x="3.4" z="-11.5" gradus="-8"/>
+
+  <res forma="fons" x="0" z="-4.6"/>
+
+  <pone copia="pyramis" x="-10.4" z="3.6" gradus="70"/>
+  <pone copia="pyramis" x="11.4" z="1" gradus="-60"/>
+  <pone copia="turricula" x="-12.6" z="-1.6" gradus="20"/>
+  <pone copia="turricula" x="7.4" z="9.4" gradus="-25"/>
+  <pone copia="pluteus" x="-6.6" z="9" gradus="25"/>
+  <pone copia="pluteus" x="12.6" z="5.4" gradus="-75"/>
+  <pone copia="dolia" x="-13" z="7.4" gradus="40"/>
+  <pone copia="dolia" x="8.6" z="-11" gradus="10"/>
+
+  <!-- res parvae in via -->
+  <res forma="caulis" x="-1.6" z="5.2"/>
+  <res forma="caulis" x="1.8" z="5.6"/>
+  <res forma="caulis" x="1.2" z="9.4"/>
+  <res forma="caulis" x="-2.2" z="8.6"/>
+  <res forma="olla" x="3" z="7.4" numerus="3" passus_x="0.6"/>
+  <res forma="olla" x="-3.6" z="6.6" numerus="2" passus_z="0.7"/>
+  <res forma="situla" x="0.6" z="3.4"/>
+  <res forma="situla" x="-0.6" z="11.2"/>
+  <res forma="situla" x="-9.6" z="-0.6"/>
+  <res forma="saccus" x="3.2" z="11.2" numerus="3" passus_x="0.8"/>
+  <res forma="saccus" x="-4.4" z="12.6" numerus="3" passus_x="0.8"/>
+  <res forma="saccus" x="-7.6" z="-9.8" numerus="2" passus_x="0.8"/>
+  <res forma="corbis" x="-2.4" z="1"/>
+  <res forma="corbis" x="2.6" z="0.6"/>
+  <res forma="carrus" x="13.4" z="-3.4" gradus="100"/>
+  <res forma="carrus" x="-14" z="-8" gradus="-30"/>
+</campus>

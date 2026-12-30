@@ -1,9 +1,19 @@
 <interrogationes unitas="vorago_campus">
 
   <interrogatio genus="quomodo">
-    <quaestio! (>how do I get another meadow for the hole game?
-    <responsum symbolum="vorago_campus_struere">Give vorago_campus_struere another seed. The same
-      seed gives the same things in the same places on every system.</responsum>
+    <quaestio! (>how do I make a level for the hole game?
+    <responsum symbolum="vorago_campus_legere">Write an STML file like campi/vorago/pratum.stml:
+      where each thing stands, how large it is, the size and growth of the
+      hole, the camera. Try it with bin/vorago -campus FILE. A mistake is
+      refused with its line and the reason. To build it into the program,
+      add its name to tools/vorago_campos_infigere.sh.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put the same stack of things in a level several times?
+    <responsum symbolum="vorago_campus_legere">Describe it once in a &lt;copia id="..."> and place it
+      with &lt;pone copia="..." x="" z="" gradus=""/>. numerus and passus_x,
+      passus_y, passus_z make a row or a stack of one thing.</responsum>
   </interrogatio>
 
 </interrogationes>
