@@ -50,8 +50,8 @@ _strepitus (
     f32 d    = _fortuna(ix, i_z + I, rivus, semen);
     f32 e    = _fortuna(ix + I, i_z + I, rivus, semen);
 
-    u  = u * u * (3.0f - 2.0f * u);
-    v  = v * v * (3.0f - 2.0f * v);
+    u = u * u * (3.0f - 2.0f * u);
+    v = v * v * (3.0f - 2.0f * v);
     a += (b - a) * u;
     d += (e - d) * u;
     redde a + (d - a) * v;
@@ -90,11 +90,11 @@ terrenum_petrae_ordinariae (
     p.semen       = semen;
     p.inclinatio  = 35.0f + 20.0f * _fortuna(I, ZEPHYRUM, RIVUS_SITUS,
         semen);
-    p.directio    = 360.0f * _fortuna(II, ZEPHYRUM, RIVUS_SITUS, semen);
-    p.schistus    = 0.5f;
-    p.unda        = 160.0f;
-    p.venae       = 0.6f;
-    p.zona        = 22.0f;
+    p.directio  = 360.0f * _fortuna(II, ZEPHYRUM, RIVUS_SITUS, semen);
+    p.schistus  = 0.5f;
+    p.unda      = 160.0f;
+    p.venae     = 0.6f;
+    p.zona      = 22.0f;
     redde p;
 }
 
@@ -130,14 +130,14 @@ terrenum_petrae_venae (
     constans TerrenumPetrae* petrae,
          StereometriaVector  punctum)
 {
-    f32 s = terrenum_petrae_confinium(petrae, punctum);
+                   f32 s = terrenum_petrae_confinium(petrae, punctum);
     StereometriaVector n;
     StereometriaVector a;
     StereometriaVector d;
-    f32 pars;
-    f32 locus;
-    s32 k;
-    s32 i;
+                   f32 pars;
+                   f32 locus;
+                   s32 k;
+                   s32 i;
 
     si (!(s < petrae->zona) || !(petrae->venae > 0.0f))
     {
@@ -174,8 +174,8 @@ terrenum_petrae_venae (
             perge;
         }
         distantia  = locus > medium ? locus - medium : medium - locus;
-        distantia -= dimidia;
-        s = distantia < s ? distantia : s;
+        distantia  -= dimidia;
+        s          = distantia < s ? distantia : s;
     }
     redde s;
 }
@@ -196,10 +196,10 @@ terrenum_petrae_iuncturae (
 
 vacuum
 terrenum_petrae_coordinatas (
-       constans TerrenumPetrae* petrae,
-                            i8  facies,
+        constans TerrenumPetrae* petrae,
+                             i8  facies,
     constans StereometriaVector* anguli,
-                           f32  coordinatae[VI])
+                            f32  coordinatae[VI])
 {
     StereometriaVector n;
     StereometriaVector a;
@@ -209,8 +209,8 @@ terrenum_petrae_coordinatas (
                    i32 k;
 
     _axes(petrae, &n, &a, &d);
-    s  = d;
-    t  = a;
+    s = d;
+    t = a;
     si (facies != TERRENUM_PETRAE_LAMINA)
     {
         StereometriaVector normalis = stereometria_crux(

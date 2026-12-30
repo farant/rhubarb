@@ -980,12 +980,23 @@ _declivitas_transitus (
                  f64  t,
                  f64  g[III])
 {
-    s32 e[III];
-    s32 transversus;
+    constans f32* medius;
+          longus  passus[III];
+             b32  intra;
+             s32  e[III];
+             s32  transversus;
 
     e[ZEPHYRUM]  = axis == ZEPHYRUM ? I : ZEPHYRUM;
     e[I]         = axis == I ? I : ZEPHYRUM;
     e[II]        = axis == II ? I : ZEPHYRUM;
+    /* via celer: omnia puncta intra craticulam sunt, ergo passus recti
+     * sine coactione (eadem puncta, idem valores) */
+    intra = i >= II && j >= II && k >= II && i + III < s->lata
+        && j + III < s->alta && k + III < s->longa;
+    medius            = s->valores + _index(s, i, j, k);
+    passus[ZEPHYRUM]  = I;
+    passus[I]         = (longus)s->lata;
+    passus[II]        = (longus)s->lata * (longus)s->alta;
     g[axis] = (f64)_valor_coactus(s, i + e[ZEPHYRUM], j + e[I],
         k + e[II]) - (f64)_valor_coactus(s, i, j, k);
     per (transversus = ZEPHYRUM; transversus < III; transversus++)
@@ -1002,15 +1013,29 @@ _declivitas_transitus (
         }
         per (n = ZEPHYRUM; n < V; n++)
         {
-            s32 m        = n - II;
-            s32 ultra_i  = transversus == ZEPHYRUM ? m : ZEPHYRUM;
-            s32 ultra_j  = transversus == I ? m : ZEPHYRUM;
-            s32 ultra_k  = transversus == II ? m : ZEPHYRUM;
-            f64 a = (f64)_valor_coactus(s, i + ultra_i, j + ultra_j, k
-                + ultra_k);
-            f64 b   = (f64)_valor_coactus(s, i + ultra_i + e[ZEPHYRUM],
-                j + ultra_j + e[I], k + ultra_k + e[II]);
+            s32 m = n - II;
+            s32 ultra_i;
+            s32 ultra_j;
+            s32 ultra_k;
+            f64 a;
+            f64 b;
 
+            si (intra)
+            {
+                constans f32* v = medius + m * passus[transversus];
+
+                a     = (f64)v[ZEPHYRUM];
+                b     = (f64)v[passus[axis]];
+                w[n]  = a + t * (b - a);
+                perge;
+            }
+            ultra_i = transversus == ZEPHYRUM ? m : ZEPHYRUM;
+            ultra_j = transversus == I ? m : ZEPHYRUM;
+            ultra_k = transversus == II ? m : ZEPHYRUM;
+            a = (f64)_valor_coactus(s, i + ultra_i, j + ultra_j,
+                k + ultra_k);
+            b = (f64)_valor_coactus(s, i + ultra_i + e[ZEPHYRUM],
+                j + ultra_j + e[I], k + ultra_k + e[II]);
             w[n] = a + t * (b - a);
         }
         flexus_ante = w[IV] - 2.0 * w[III] + w[II];

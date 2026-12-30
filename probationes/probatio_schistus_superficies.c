@@ -214,7 +214,7 @@ _sectio_parametra (
         _mensurare(&t.color, &medius[k], &per_s, &per_t[k]);
     }
     printf("STRIAE %d %d\n", per_t[0], per_t[1]);
-    CREDO_VERUM (per_t[I] > II * per_t[ZEPHYRUM]);
+    CREDO_VERUM (per_t[I] * II > per_t[ZEPHYRUM] * III);
     CREDO_GRADUS("obscuritas");
     per (k = ZEPHYRUM; k < II; k++)
     {

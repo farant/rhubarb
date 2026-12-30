@@ -1203,11 +1203,11 @@ _molis_ingressum (
 
     /* octeti inter campos quoque definiti: copia tota transit */
     memset(ingressus, ZEPHYRUM, magnitudo(*ingressus));
-    ingressus->regio  = t->mores.regio;
+    ingressus->regio          = t->mores.regio;
     ingressus->petrae         = t->mores.petrae;
     ingressus->petrae_valent  = t->mores.petrae_valent;
-    ingressus->x0     = (f32)q->tx * TERRENUM_TESSERAE_LATUS;
-    ingressus->z0     = (f32)q->t_z * TERRENUM_TESSERAE_LATUS;
+    ingressus->x0             = (f32)q->tx * TERRENUM_TESSERAE_LATUS;
+    ingressus->z0             = (f32)q->t_z * TERRENUM_TESSERAE_LATUS;
     per (k = ZEPHYRUM; k < t->aperturarum
         && ingressus->aperturarum < MOLIS_APERTURAE; k++)
     {
@@ -1245,21 +1245,21 @@ interior s32
 _schisti_materia (
                    StatuaStructor* structor,
     constans TerrenumRupesMateria* m,
-                    constans f32* color)
+                     constans f32* color)
 {
     hic_manens i8 pixelum[IV] = { CXXVII, CXXVII, CCLV, CCLV };
-    Imago imago;
-      s32 materia;
+            Imago imago;
+              s32 materia;
 
     si (!_materia_adest(m) || !m->normales || !m->physica)
     {
         redde statua_structor_materia(structor, color[ZEPHYRUM],
             color[I], color[II], FALSUM);
     }
-    imago           = *m->color;
-    imago.pixela    = pixelum;
-    imago.latitudo  = I;
-    imago.altitudo  = I;
+    imago = *m->color;
+    imago.pixela = pixelum;
+    imago.latitudo = I;
+    imago.altitudo = I;
     materia = statua_structor_materia_texturae(structor, &imago);
     si (   materia >= ZEPHYRUM
         && (!statua_structor_tabulam_normalium(structor, materia,
@@ -1426,8 +1426,8 @@ _molem_recipere (
             &t->mores.schistus[k], COLOR_SCHISTI[k]) : materia;
         si (petrae[k] < ZEPHYRUM)
         {
-            petrae[k] = materia;
-            habet[k]  = FALSUM;
+            petrae[k]  = materia;
+            habet[k]   = FALSUM;
         }
     }
     si (structor && materia >= ZEPHYRUM)
@@ -1455,7 +1455,8 @@ _molem_recipere (
                         ? TERRENUM_PETRAE_LAMINA
                         : genus == TERRENUM_MOLES_CASUS
                             ? TERRENUM_PETRAE_DELAPSA
-                            : TERRENUM_PETRAE_FRACTURA), a, coordinatae);
+                            : TERRENUM_PETRAE_FRACTURA), a,
+                            coordinatae);
                 per (j = ZEPHYRUM; j < VI; j++)
                 {
                     coordinatae[j] /= tegula > 0.0f ? tegula : 1.0f;

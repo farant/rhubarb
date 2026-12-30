@@ -107,10 +107,10 @@ nomen structura {
                    f32  declinatio;   /* gradus deorsum */
                    f32  passus;       /* latus faciei soli */
                    b32  vestita;      /* rupes vestitae (moles) */
-                   f32  schistus;     /* cum -vestita: pars schisti; < 0:
+                   f32  schistus;     /* cum -vestita: pars; < 0:
                                        * granitum solum */
-                   b32  sine_solo;    /* cum -vestita: solum omissum */
-                   b32  castella;     /* situs castellorum notati */
+                   b32 sine_solo;    /* cum -vestita: solum omissum */
+                   b32 castella;     /* situs castellorum notati */
 } Optiones;
 
 nomen structura {
@@ -1400,12 +1400,13 @@ _obliquum_pingere (
         /* tabula censoria: area secundum clivum faciei (erecta
          * ultra LX gradus, obliqua XX .. LX, plana infra XX; prona
          * deorsum spectat) et cellulae sublatae */
-        f64 areae[IV]       = { 0.0, 0.0, 0.0, 0.0 };
-        f64 erecta_angulus  = 0.0;
-        i32 remotae         = ZEPHYRUM;
-        i32 tenues          = ZEPHYRUM;
-        i32 pendentes       = ZEPHYRUM;
-        TerrenumPetrae petrae = terrenum_petrae_ordinariae(regio.semen);
+                   f64 areae[IV]       = { 0.0, 0.0, 0.0, 0.0 };
+                   f64 erecta_angulus  = 0.0;
+                   i32 remotae         = ZEPHYRUM;
+                   i32 tenues          = ZEPHYRUM;
+                   i32 pendentes       = ZEPHYRUM;
+        TerrenumPetrae petrae = terrenum_petrae_ordinariae(
+            regio.semen);
         TerrenumMolesForma forma = terrenum_moles_forma_ordinaria();
 
         si (o->schistus >= 0.0f)
