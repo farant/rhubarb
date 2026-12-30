@@ -35,3 +35,13 @@ already paid it.
 This was one of the two things in the way of running the cold suites
 in parallel (B7); the suites still share what radix builds (compiled
 objects, tools), so "independent" is not yet true for wall time.
+
+## 2026-12-29 - the root archive, same story as the symbol index
+
+probatio_officina_lanceatores runs the cursor gate, which links through
+captare.sh against build/probationes/libradix.a. Only compile_tests.sh makes
+that file. In a fresh clone where officina ran first, the sections "cursor
+porta" and "cursor porta sana" were red with "libradix.a deest". The runner
+now makes the archive when it is missing or older than lib/ and include/
+(captare.sh's own rule), by running one small root suite. Nothing extra
+happens when the archive is current or the filter leaves lanceatores out.

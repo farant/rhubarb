@@ -1,0 +1,9 @@
+<interrogationes unitas="harena_vorago_sermones">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I write a line that only comes when the hole is big, or in the alchemist's lab?
+    <responsum symbolum="harena_vorago_sermones" via="lib/harena_vorago_sermones.c">Give the row a condition instead of SEMPER: INGENS,
+      PARVUM, OFFICINA, CONVIVIUM, AULA, MENSA, SOLUS, or several with
+      '|'. RARUM makes it a rare surprise.</responsum>
+  </interrogatio>
+</interrogationes>
