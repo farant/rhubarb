@@ -22,7 +22,9 @@
 /* sub pavimento terra tantum deprimitur; ora ultra marginem, quia
  * facies terrae unitate I latae sunt */
 #define DEPRESSIO        (U * II / V)
-#define ORA              (U * XIII / X)
+/* plus quam diagonalis cellae soli (1.414): aliter angulus altus
+ * cellae quae viam tangit per pavimentum eminet */
+#define ORA              (U * III / II)
 /* pavimentum sub domos tantum procedit */
 #define SUB_DOMO         (U * IV / V)
 
@@ -1882,10 +1884,49 @@ _punctum_incidere (
         /* horti: gramen, arbores nullae */
         *spatium = _minor(*spatium, U);
     }
+    /* porticus cellarum quoque (_cellam: altitudo 4.4 supra y) */
+    per (k = ZEPHYRUM; k < o->cellarum; k++)
+    {
+        constans OppidumCella* e = &o->cellae[k];
+
+        si (   _absolutum(x - e->x) < III * U && z > e->z - IV * U
+            && z < e->z + III * U)
+        {
+            h = _minor(h, e->y + IV * U);
+        }
+    }
+    /* summum muri ex solo eminet */
+    per (k = ZEPHYRUM; k < o->murorum; k++)
+    {
+        constans OppidumMurus* m = &o->muri[k];
+                          s32  pars;
+                          s32  d;
+
+        si (   x < _minor(m->x[ZEPHYRUM], m->x[I]) - II * U
+            || x > _maior(m->x[ZEPHYRUM], m->x[I]) + II * U
+            || z < _minor(m->z[ZEPHYRUM], m->z[I]) - II * U
+            || z > _maior(m->z[ZEPHYRUM], m->z[I]) + II * U)
+        {
+            perge;
+        }
+        d = _a_segmento(x, z, m->x[ZEPHYRUM], m->z[ZEPHYRUM], m->x[I],
+            m->z[I], &pars);
+        si (d < m->crassitudo / II + U)
+        {
+            h = _minor(h, fixus_misce(m->summum[ZEPHYRUM], m->summum[I],
+                pars) - DEPRESSIO);
+        }
+    }
     per (k = ZEPHYRUM; k < o->aedificiorum; k++)
     {
         constans OppidumAedificium* a = &o->aedificia[k];
 
+        /* tecta et summa turrium supra solum manent */
+        si (   _absolutum(x - a->x[ZEPHYRUM]) < XL * U
+            && _intra(a->x, a->z, x, z, U))
+        {
+            h = _minor(h, a->cornix - U);
+        }
         si (   *spatium > ZEPHYRUM
             && _absolutum(x - a->x[ZEPHYRUM]) < XL * U
             && _intra(a->x, a->z, x, z, ZEPHYRUM))

@@ -26,9 +26,11 @@
 #include "postulata_posix.h"
 #include "latina.h"
 #include "piscina.h"
+#include "statua_concursus.h"
 #include "imago_typus.h"
 #include "imago_png.h"
 #include "oppidum.h"
+#include "oppidum_statua.h"
 #include "oppidum_clivus.h"
 #include "oppidum_iudicium.h"
 #include <math.h>
@@ -896,6 +898,134 @@ _iudicare (
     redde summa;
 }
 
+/* ==================================================
+ * Concursus: facies fere coplanares (pixela vacillantia)
+ * ================================================== */
+
+#define CONCURSUUM_MAXIMUM  32768
+#define CONCURSUS_DISTANTIA 0.04f
+#define CONCURSUS_AREA      0.02f
+#define MATERIARUM_MAXIMUM  XL
+#define MATERIA_SOLI        (MATERIARUM_MAXIMUM - I)
+
+interior s32
+_concursus (
+     Piscina* piscina,
+    Optiones* q)
+{
+    hic_manens i32 numeri[MATERIARUM_MAXIMUM][MATERIARUM_MAXIMUM][III];
+    hic_manens f64 areae[MATERIARUM_MAXIMUM][MATERIARUM_MAXIMUM][III];
+    hic_manens StatuaConcursus prima[MATERIARUM_MAXIMUM]
+        [MATERIARUM_MAXIMUM][III];
+    hic_manens s32 semina[MATERIARUM_MAXIMUM][MATERIARUM_MAXIMUM][III];
+    s32 summa = ZEPHYRUM;
+    s32 a;
+    s32 b;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < q->semina; k++)
+    {
+         PiscinaNotatio  ante = piscina_notare(piscina);
+            OppidumPars  partes[OPPIDUM_PARTES_MAXIMAE];
+        constans Statua* statuae[OPPIDUM_PARTES_MAXIMAE + I];
+        StatuaConcursus* c;
+                Oppidum* o = oppidum_struere(piscina, &q->praecepta,
+                    oppidum_clivi_altitudo, &q->clivus);
+                    b32  memoria;
+                    i32  n;
+                    i32  i;
+
+        c = (StatuaConcursus*)piscina_allocare(piscina,
+            CONCURSUUM_MAXIMUM * magnitudo(StatuaConcursus));
+        si (!o || !c)
+        {
+            redde -I;
+        }
+        n = oppidum_statuas_struere(piscina, o, NIHIL, NIHIL, q->gradus,
+            partes);
+        per (i = ZEPHYRUM; i < n; i++)
+        {
+            statuae[i] = partes[i].pictura;
+        }
+        statuae[n]  = oppidum_solum_statua(piscina, o);
+        n           = statua_concursus_quaerere(piscina, statuae, n + I,
+            CONCURSUS_DISTANTIA, CONCURSUS_AREA, c, CONCURSUUM_MAXIMUM,
+            &memoria);
+        si (!memoria)
+        {
+            redde -I;
+        }
+        si (n > CONCURSUUM_MAXIMUM)
+        {
+            fprintf(stderr, "oppidum: semen %u: concursus %u, %d "
+                "numerati\n", (insignatus integer)q->praecepta.semen,
+                (insignatus integer)n, CONCURSUUM_MAXIMUM);
+        }
+        per (i = ZEPHYRUM; i < n && i < CONCURSUUM_MAXIMUM; i++)
+        {
+            s32 m[II];
+            s32 j;
+
+            /* arduae eiusdem materiae: textura mundo affixa eadem
+             * pixela dat, nihil vacillat */
+            si (   c[i].tectus
+                || (c[i].axis != I && c[i].materiae[ZEPHYRUM]
+                    == c[i].materiae[I]))
+            {
+                perge;
+            }
+            summa++;
+            per (j = ZEPHYRUM; j < II; j++)
+            {
+                m[j] = !statuae[c[i].statuae[j]]
+                    || statuae[c[i].statuae[j]]->materiarum == I
+                    ? MATERIA_SOLI : c[i].materiae[j]
+                    - OPPIDUM_STATUA_FONTES;
+                m[j] = m[j] < ZEPHYRUM ? ZEPHYRUM : m[j];
+            }
+            a = m[ZEPHYRUM] < m[I] ? m[ZEPHYRUM] : m[I];
+            b = m[ZEPHYRUM] < m[I] ? m[I] : m[ZEPHYRUM];
+            si (numeri[a][b][c[i].axis]++ == ZEPHYRUM
+                || c[i].area > prima[a][b][c[i].axis].area)
+            {
+                prima[a][b][c[i].axis]   = c[i];
+                semina[a][b][c[i].axis]  = (s32)q->praecepta.semen;
+            }
+            areae[a][b][c[i].axis] += (f64)c[i].area;
+        }
+        q->praecepta.semen++;
+        q->clivus.semen++;
+        piscina_reficere(piscina, ante);
+    }
+    per (a = ZEPHYRUM; a < MATERIARUM_MAXIMUM; a++)
+    {
+        per (b = a; b < MATERIARUM_MAXIMUM; b++)
+        {
+            per (k = ZEPHYRUM; k < III; k++)
+            {
+                constans StatuaConcursus* c = &prima[a][b][k];
+
+                si (numeri[a][b][k] > ZEPHYRUM)
+                {
+                    printf("%-10s %-10s axis %c  numerus %5u  area "
+                        "%8.1f  maxima %6.2f: semen %d (%.1f, %.1f, "
+                        "%.1f) distantia %.3f\n",
+                        oppidum_statua_coloris_titulus(a),
+                        oppidum_statua_coloris_titulus(b), 'x'
+                        + (integer)k, (insignatus integer)
+                        numeri[a][b][k], areae[a][b][k], (f64)c->area,
+                        (integer)semina[a][b][k], (f64)c->locus.x,
+                        (f64)c->locus.y, (f64)c->locus.z,
+                        (f64)c->distantia);
+                }
+            }
+        }
+    }
+    printf("semina %d, concursus %d\n", (integer)q->semina,
+        (integer)summa);
+    redde summa;
+}
+
 integer
 principale (
       integer  argc,
@@ -911,11 +1041,12 @@ principale (
     si (   argc < II || !_optiones_legere(argc, argv, &q)
         || (strcmp(argv[I], "pingere") && strcmp(argv[I], "enumerare")
             && strcmp(argv[I], "iudicare")
-            && strcmp(argv[I], "metiri")))
+            && strcmp(argv[I], "metiri")
+            && strcmp(argv[I], "concursus")))
     {
         fprintf(stderr,
             "usus: oppidum pingere -o VIA.png | enumerare | iudicare | "
-            "metiri "
+            "metiri | concursus "
             "[-semen N] [-collis N] [-latitudo N] [-longitudo N] "
             "[-viae N] [-turris N] [-suburbium N] [-gradus N] "
             "[-scala N]\n");
@@ -937,6 +1068,12 @@ principale (
     si (strcmp(argv[I], "metiri") == ZEPHYRUM)
     {
         exitus = _metiri(piscina, &q) ? ZEPHYRUM : I;
+        piscina_destruere(piscina);
+        redde exitus;
+    }
+    si (strcmp(argv[I], "concursus") == ZEPHYRUM)
+    {
+        exitus = _concursus(piscina, &q) == ZEPHYRUM ? ZEPHYRUM : I;
         piscina_destruere(piscina);
         redde exitus;
     }

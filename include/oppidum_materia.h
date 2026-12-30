@@ -28,10 +28,15 @@
 
 #include "latina.h"
 #include "imago.h"
+#include "muri_materia.h"
 #include "piscina.h"
 #include "textura_genita.h"
 
 #define OPPIDUM_MATERIA_LATUS       DXII
+/* tectorium: pixelum operis = pixelum tectorii (tegula operis bis et
+ * quater repetita), ut lapides sub calce lapsa iidem sint */
+#define OPPIDUM_TECTORII_LATITUDO   (OPPIDUM_MATERIA_LATUS * II)
+#define OPPIDUM_TECTORII_ALTITUDO   (OPPIDUM_MATERIA_LATUS * IV)
 #define OPPIDUM_TECTORII_COLORES    III
 
 /* latera tegularum in unitatibus mundi: s (secus), t (deorsum) */
@@ -51,6 +56,7 @@ nomen structura {
     TexturaGenita tegulae;
             Imago via;       /* color solus: relevum operis valet */
     TexturaGenita lignum;
+      MuriMateria arcuum;          /* lapides arcuum (muri_statua.h) */
 } OppidumMateria;
 
 /*

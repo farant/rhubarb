@@ -9,9 +9,11 @@
 #include "oppidum_iudicium.h"
 #include "oppidum_locus.h"
 #include "oppidum_statua.h"
+#include "statua_concursus.h"
 #include <string.h>
 
 #define SEMINA  XII
+#define CONCURSUUM_MAXIMUM  32768
 
 interior Oppidum*
 _struere (
@@ -255,11 +257,12 @@ _sectio_materia (
     per (k = ZEPHYRUM; k < OPPIDUM_TECTORII_COLORES; k++)
     {
         CREDO_AEQUALIS_I32 (m.tectorium[k].latitudo,
-            OPPIDUM_MATERIA_LATUS);
+            OPPIDUM_TECTORII_LATITUDO);
         CREDO_VERUM (_calor(&m.tectorium[k]) > XX);
         CREDO_VERUM (memcmp(m.tectorium[k].pixela,
             iterum.tectorium[k].pixela, (memoriae_index)IV
-                * OPPIDUM_MATERIA_LATUS * OPPIDUM_MATERIA_LATUS)
+                * OPPIDUM_TECTORII_LATITUDO
+                * OPPIDUM_TECTORII_ALTITUDO)
                     == ZEPHYRUM);
     }
     CREDO_VERUM (_calor(&m.tegulae.color) > XL);
@@ -271,6 +274,86 @@ _sectio_materia (
     per (k = ZEPHYRUM; k < n; k++)
     {
         CREDO_AEQUALIS_I32 (vestitae[k].triangula, nudae[k].triangula);
+    }
+    piscina_destruere(piscina);
+}
+
+interior b32
+_stratum_est (
+    s32 materia)
+{
+    constans character* t = oppidum_statua_coloris_titulus(materia
+        - OPPIDUM_STATUA_FONTES);
+
+    redde strcmp(t, "lane") == ZEPHYRUM
+        || strcmp(t, "stairs") == ZEPHYRUM
+        || strcmp(t, "square") == ZEPHYRUM
+        || strcmp(t, "townwall") == ZEPHYRUM;
+}
+
+/* pavimenta neque inter se neque cum solo contendunt (pixela
+ * vacillantia) */
+interior vacuum
+_sectio_pavimenta (
+    CredoContextus* c)
+{
+    Piscina* piscina = piscina_generare_dynamicum("pavimenta",
+        M * M);
+    i32 semen;
+
+    (vacuum)c;
+    per (semen = I; semen <= SEMINA; semen++)
+    {
+         PiscinaNotatio  ante = piscina_notare(piscina);
+          OppidumClivus  clivus;
+                Oppidum* o = _struere(piscina, &clivus, semen);
+            OppidumPars  partes[OPPIDUM_PARTES_MAXIMAE];
+        constans Statua* statuae[OPPIDUM_PARTES_MAXIMAE + I];
+        StatuaConcursus* r;
+                    f32  strata   = 0.0f;
+                    f32  terrena  = 0.0f;
+                    b32  memoria;
+                    i32  n;
+                    i32  numerus;
+                    i32  k;
+
+        r = (StatuaConcursus*)piscina_allocare(piscina,
+            CONCURSUUM_MAXIMUM * magnitudo(StatuaConcursus));
+        n = oppidum_statuas_struere(piscina, o, NIHIL, NIHIL,
+            OPPIDUM_GRADUUM, partes);
+        CREDO_VERUM (n > ZEPHYRUM);
+        per (k = ZEPHYRUM; k < n; k++)
+        {
+            statuae[k] = partes[k].pictura;
+        }
+        statuae[n]  = oppidum_solum_statua(piscina, o);
+        numerus     = statua_concursus_quaerere(piscina, statuae,
+            n + I, 0.04f, 0.02f, r, CONCURSUUM_MAXIMUM, &memoria);
+        CREDO_VERUM (memoria);
+        CREDO_VERUM (numerus <= CONCURSUUM_MAXIMUM);
+        per (k = ZEPHYRUM; k < numerus && k < CONCURSUUM_MAXIMUM; k++)
+        {
+            b32 solum_i   = r[k].statuae[ZEPHYRUM] == n;
+            b32 solum_ii  = r[k].statuae[I] == n;
+
+            si (r[k].tectus || r[k].axis != I
+                || (!solum_i && !_stratum_est(r[k].materiae[ZEPHYRUM]))
+                || (!solum_ii && !_stratum_est(r[k].materiae[I])))
+            {
+                perge;
+            }
+            si (solum_i || solum_ii)
+            {
+                terrena += r[k].area;
+            }
+            alioquin
+            {
+                strata += r[k].area;
+            }
+        }
+        CREDO_VERUM (strata < 0.5f);
+        CREDO_VERUM (terrena < 0.5f);
+        piscina_reficere(piscina, ante);
     }
     piscina_destruere(piscina);
 }
@@ -308,6 +391,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "iudex", _sectio_iudex, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statuae", _sectio_statuae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "materia", _sectio_materia, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "pavimenta", _sectio_pavimenta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "locus", _sectio_locus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

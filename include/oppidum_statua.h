@@ -26,6 +26,8 @@ nomen structura {
     Statua* pictura;
     Statua* gressus;    /* aut NIHIL */
        i32  triangula;  /* picturae */
+    i32 arcus_simplices;   /* arcus quos muri.h recusavit: forma
+                            * plana pinguntur */
 } OppidumPars;
 
 /*
@@ -50,5 +52,21 @@ oppidum_statuas_struere (
      constans TexturaGenita* rupes,
                         i32  gradus,
                 OppidumPars* partes);
+
+/* materia coloris k in quaque pictura: OPPIDUM_STATUA_FONTES + k */
+#define OPPIDUM_STATUA_FONTES  IX
+
+/* titulus Anglicus coloris (relationes instrumentorum); "ground" extra
+ * fines */
+constans character*
+oppidum_statua_coloris_titulus (
+    s32 color);
+
+/* solum incisum iuxta opera, cella I unitatis, ut statua: probationibus
+ * et instrumento (statua_concursus.h) */
+Statua*
+oppidum_solum_statua (
+             Piscina* piscina,
+    constans Oppidum* o);
 
 #endif /* OPPIDUM_STATUA_H */

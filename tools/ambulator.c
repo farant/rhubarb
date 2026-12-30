@@ -3080,6 +3080,7 @@ _oppidum_parare (
     TerrenumTesseraeOpus* opera;
                      s64  ante       = fenestra_tempus_ms();
                      i32  triangula  = ZEPHYRUM;
+                     i32  simplices  = ZEPHYRUM;
                      i32  numerus;
                      i32  k;
 
@@ -3113,11 +3114,14 @@ _oppidum_parare (
         opera[k].locatio  = stereometria_translatio(stereometria_vector(
             OPPIDUM_LOCUS_X, cursus->oppidum.libra, OPPIDUM_LOCUS_Z));
         triangula += partes[k].triangula;
+        simplices += partes[k].arcus_simplices;
     }
     (vacuum)terrenum_tesserae_opera_ponere(cursus->terra.tesserae,
         opera, numerus);
-    imprimere("ambulator: oppidum: partes %u, triangula %u, %ld ms\n",
+    imprimere("ambulator: oppidum: partes %u, triangula %u, arcus sine "
+        "cuneis %u, %ld ms\n",
         (insignatus integer)numerus, (insignatus integer)triangula,
+        (insignatus integer)simplices,
         (longus)(fenestra_tempus_ms() - ante));
 }
 
