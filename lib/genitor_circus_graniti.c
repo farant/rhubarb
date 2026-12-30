@@ -162,7 +162,7 @@ _fundus (
         * 3.6f, RIVUS_COSTARUM + I)) * _gradatio(-0.6f, 0.1f, -w);
     si (vis > 0.0f)
     {
-        /* ubi vis evanescit conus sub fundum descendit, non abrumpitur */
+        /* vi evanescente conus sub fundum descendit */
         h = _maior(h, q->aqua + 0.62f * (r - pes - 0.75f * crista
             * (1.0f - _minor(1.0f, vis * 4.0f)) + vis * 0.36f
             * crista) + 0.35f * _strepitus(q, x / 2.1f, 1.5f, z / 2.1f,
@@ -179,18 +179,18 @@ _extra (
     constans Circus* q = (constans Circus*)contextus;
                 f32  r = (f32)sqrt((f64)(p.x * p.x + p.z * p.z))
                     + 0.001f;
-                f32  u = p.x / r;
-                f32  w = p.z / r;
-                f32  crista;
-                f32  alta;
-                f32  intus;
-                f32  foras;
-                f32  s;
-                f32  murus;
-                f32  costa;
-                f32  declivitas;
-                f32  t;
-                f32  arduum;
+                f32 u = p.x / r;
+                f32 w = p.z / r;
+                f32 crista;
+                f32 alta;
+                f32 intus;
+                f32 foras;
+                f32 s;
+                f32 murus;
+                f32 costa;
+                f32 declivitas;
+                f32 t;
+                f32 arduum;
 
     _cristam_legere(q, u, w, &crista, &alta);
     arduum  = _gradatio(-0.75f, -0.2f, -w);
@@ -272,8 +272,8 @@ _saxa (
     constans vacuum* contextus,
             Solidum* solidum)
 {
-    constans Circus* q = (constans Circus*)contextus;
-                s32  numerus = (s32)(q->ruina * 110.0f);
+    constans Circus* q        = (constans Circus*)contextus;
+                s32  numerus  = (s32)(q->ruina * 110.0f);
                 s32  k;
 
     per (k = ZEPHYRUM; k < numerus; k++)
@@ -292,12 +292,12 @@ _saxa (
                 RIVUS_SAXORUM);
         }
         /* arcus posterior CCLX graduum; maxima ad imum acervi */
-        g  = (f[ZEPHYRUM] - 0.5f) * 4.5f;
-        r  = q->radius * (0.36f + 0.24f * f[I]);
-        m  = q->radius * (0.012f + 0.035f * f[II] * f[II] * f[II]);
-        m  = _maior(m, solidum->gradus * 1.5f);
-        x  = r * (f32)sin((f64)g);
-        z  = -r * (f32)cos((f64)g);
+        g = (f[ZEPHYRUM] - 0.5f) * 4.5f;
+        r = q->radius * (0.36f + 0.24f * f[I]);
+        m = q->radius * (0.012f + 0.035f * f[II] * f[II] * f[II]);
+        m = _maior(m, solidum->gradus * 1.5f);
+        x = r * (f32)sin((f64)g);
+        z = -r * (f32)cos((f64)g);
         granitum_moles_lapidem(solidum, stereometria_vector(x,
             _altitudo(q, x, z) + m * 0.25f, z), stereometria_vector(m
                 * (0.9f + 0.6f * f[III]), m * (0.6f + 0.3f * f[IV]),
@@ -368,11 +368,11 @@ _circum_parare (
     constans f32* v = petitio->valores;
 
     memset(q, ZEPHYRUM, magnitudo(*q));
-    q->semen       = petitio->semen;
-    q->radius      = granitum_unitates(v[PAR_LATITUDO]) * 0.5f;
-    q->limen       = granitum_unitates(v[PAR_LIMEN]);
-    q->alta        = q->limen + granitum_unitates(v[PAR_MURUS]);
-    q->aqua        = q->limen - AQUA_SUB_LIMINE;
+    q->semen   = petitio->semen;
+    q->radius  = granitum_unitates(v[PAR_LATITUDO]) * 0.5f;
+    q->limen   = granitum_unitates(v[PAR_LIMEN]);
+    q->alta    = q->limen + granitum_unitates(v[PAR_MURUS]);
+    q->aqua    = q->limen - AQUA_SUB_LIMINE;
     q->lacus       = q->radius * PARS_FUNDI * (0.25f + 0.62f
         * v[PAR_LACUS]);
     q->inaequalis  = v[PAR_CRISTA];
@@ -387,7 +387,7 @@ _gignere (
     constans GenitorPetitio* petitio,
                     Piscina* piscina)
 {
-    hic_manens constans f32  CELLAE[IV] = {
+    hic_manens constans f32 CELLAE[IV] = {
         0.034f, 0.024f, 0.017f, 0.013f
     };
              StatuaStructor* structor = statua_structor_creare(piscina);
@@ -401,9 +401,9 @@ _gignere (
     }
     _circum_parare(&q, petitio);
     memset(&m, ZEPHYRUM, magnitudo(m));
-    ultra        = q.radius * 1.14f + q.costae * 9.0f + 3.0f;
-    m.valores    = petitio->valores;
-    m.semen      = petitio->semen;
+    ultra      = q.radius * 1.14f + q.costae * 9.0f + 3.0f;
+    m.valores  = petitio->valores;
+    m.semen    = petitio->semen;
     m.summum     = stereometria_vector(ultra + q.alta
         / DECLIVITAS_EXTRA, q.alta * 1.1f, ultra + q.limen
         / DECLIVITAS_LIMINIS + 4.0f);

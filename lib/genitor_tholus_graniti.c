@@ -74,22 +74,22 @@ nomen structura {
 } Cicatrix;
 
 nomen structura {
-    f32 a;           /* semiaxes pedis */
-    f32 b;
-    f32 alta;
-    f32 potentia;    /* profilum: r^potentia + h^altera = I */
-    f32 altera;
-    f32 rimae;
-    f32 abscissa;    /* locus plani secundum z; LONGE sine eo */
-    f32 glacies;
-    f32 crustae[CRUSTAE_MAXIMAE + I];   /* profunditas */
-    i32 crustarum;
-    i32 cicatricum;
+         f32 a;           /* semiaxes pedis */
+         f32 b;
+         f32 alta;
+         f32 potentia;    /* profilum: r^potentia + h^altera = I */
+         f32 altera;
+         f32 rimae;
+         f32 abscissa;    /* locus plani secundum z; LONGE sine eo */
+         f32 glacies;
+         f32 crustae[CRUSTAE_MAXIMAE + I];   /* profunditas */
+         i32 crustarum;
+         i32 cicatricum;
     Cicatrix cicatrices[CICATRICES_MAXIMAE];
-    f32 ruina;
-    f32 directio_s;
-    f32 directio_c;
-    i32 semen;
+         f32 ruina;
+         f32 directio_s;
+         f32 directio_c;
+         i32 semen;
 } Tholus;
 
 interior f32
@@ -141,11 +141,11 @@ _integrum (
                 f32  z,
                 f32* radius)
 {
-    f32 u    = x / q->a;
-    f32 w    = z / q->b;
-    f32 r    = (f32)sqrt((f64)(u * u + w * w)) + 0.0001f;
-    f32 h    = _maior(0.0f, y) / q->alta;
-    f32 m    = 1.9f / q->b;
+    f32 u = x / q->a;
+    f32 w = z / q->b;
+    f32 r = (f32)sqrt((f64)(u * u + w * w)) + 0.0001f;
+    f32 h = _maior(0.0f, y) / q->alta;
+    f32 m = 1.9f / q->b;
     f32 pr;
     f32 ph;
     f32 g_r;
@@ -184,10 +184,10 @@ _in_cicatrice (
 
     per (k = ZEPHYRUM; k < q->cicatricum; k++)
     {
-        constans Cicatrix* c = &q->cicatrices[k];
-                      f32  d = angulus - c->angulus;
-                      f32  lata = c->latitudo * pars;
-                      f32  alta = c->altitudo * (pars * 0.5f + 0.5f);
+        constans Cicatrix* c     = &q->cicatrices[k];
+                      f32  d     = angulus - c->angulus;
+                      f32  lata  = c->latitudo * pars;
+                      f32  alta  = c->altitudo * (pars * 0.5f + 0.5f);
                       f32  v;
 
         dum (d > PI_VERUS)
@@ -329,8 +329,8 @@ _saxa (
     constans vacuum* contextus,
             Solidum* solidum)
 {
-    constans Tholus* q = (constans Tholus*)contextus;
-                f32  mensura = 1.2f + q->crustae[I] * 0.9f;
+    constans Tholus* q        = (constans Tholus*)contextus;
+                f32  mensura  = 1.2f + q->crustae[I] * 0.9f;
                 i32  k;
 
     si (!(q->ruina > 0.0f))
@@ -340,9 +340,9 @@ _saxa (
     /* sub cicatricibus: crusta quae cecidit */
     per (k = ZEPHYRUM; k < q->cicatricum; k++)
     {
-        f32 a  = q->cicatrices[k].angulus;
-        f32 x  = q->a * (f32)mathematica_cosinus((f64)a);
-        f32 z  = q->b * (f32)mathematica_sinus((f64)a);
+        f32 a = q->cicatrices[k].angulus;
+        f32 x = q->a * (f32)mathematica_cosinus((f64)a);
+        f32 z = q->b * (f32)mathematica_sinus((f64)a);
 
         granitum_moles_ruinam(solidum, (s32)(q->ruina * 15.0f),
             mensura, q->alta * 0.1f + 3.0f,
@@ -367,33 +367,33 @@ _tholum_parare (
                     Tholus* q,
     constans GenitorPetitio* petitio)
 {
-    constans f32* v = petitio->valores;
-             f32  profundum = 0.0f;
+    constans f32* v          = petitio->valores;
+             f32  profundum  = 0.0f;
              f32  crassa;
              f64  s;
              f64  c;
              i32  k;
 
     memset(q, ZEPHYRUM, magnitudo(*q));
-    q->semen = petitio->semen;
-    q->b     = granitum_unitates(v[PAR_LATITUDO]) * 0.5f;
-    q->a     = q->b * v[PAR_ELONGATIO];
-    q->alta  = granitum_unitates(v[PAR_ALTITUDO]);
+    q->semen     = petitio->semen;
+    q->b         = granitum_unitates(v[PAR_LATITUDO]) * 0.5f;
+    q->a         = q->b * v[PAR_ELONGATIO];
+    q->alta      = granitum_unitates(v[PAR_ALTITUDO]);
     q->potentia  = 1.8f + 2.2f * v[PAR_CONVEXITAS];
     q->altera    = 0.85f + 0.55f * v[PAR_CONVEXITAS] + 1.1f
         * v[PAR_PLANITIES];
     q->rimae     = v[PAR_RIMAE];
     q->abscissa  = v[PAR_ABSCISSA] > 0.01f
         ? q->b * (0.95f - 0.95f * v[PAR_ABSCISSA]) : LONGE;
-    q->glacies   = v[PAR_GLACIES];
-    q->ruina     = v[PAR_RUINA];
-    q->crustarum = (i32)(v[PAR_CRUSTAE] + 0.5f);
-    crassa       = granitum_unitates(v[PAR_CRASSITUDO]);
+    q->glacies    = v[PAR_GLACIES];
+    q->ruina      = v[PAR_RUINA];
+    q->crustarum  = (i32)(v[PAR_CRUSTAE] + 0.5f);
+    crassa        = granitum_unitates(v[PAR_CRASSITUDO]);
     per (k = ZEPHYRUM; k <= CRUSTAE_MAXIMAE; k++)
     {
-        q->crustae[k] = profundum;
-        profundum += crassa;
-        crassa *= CRESCIT;
+        q->crustae[k]  = profundum;
+        profundum      += crassa;
+        crassa         *= CRESCIT;
     }
     mathematica_sinus_cosinus((f64)v[GRANITUM_DIRECTIO] * (f64)PI_VERUS
         / 180.0, &s, &c);
@@ -434,7 +434,7 @@ _gignere (
     constans GenitorPetitio* petitio,
                     Piscina* piscina)
 {
-    hic_manens constans f32  CELLAE[IV] = {
+    hic_manens constans f32 CELLAE[IV] = {
         0.022f, 0.015f, 0.0105f, 0.0075f
     };
              StatuaStructor* structor = statua_structor_creare(piscina);
@@ -450,16 +450,16 @@ _gignere (
     memset(&m, ZEPHYRUM, magnitudo(m));
     ultra        = q.a * 1.12f + 4.0f + (q.ruina > 0.0f
         ? q.alta * 0.12f + 8.0f : 0.0f);
-    m.valores    = petitio->valores;
-    m.semen      = petitio->semen;
-    m.imum       = stereometria_vector(-ultra, 0.0f, -ultra);
+    m.valores  = petitio->valores;
+    m.semen    = petitio->semen;
+    m.imum     = stereometria_vector(-ultra, 0.0f, -ultra);
     m.summum     = stereometria_vector(ultra, q.alta * 1.06f + 1.0f,
         ultra);
     /* capsa versa: latus angustum minus spatii poscit */
     {
-        f32 s = q.directio_s < 0.0f ? -q.directio_s : q.directio_s;
-        f32 c = q.directio_c < 0.0f ? -q.directio_c : q.directio_c;
-        f32 margo = ultra - q.a;
+        f32 s      = q.directio_s < 0.0f ? -q.directio_s : q.directio_s;
+        f32 c      = q.directio_c < 0.0f ? -q.directio_c : q.directio_c;
+        f32 margo  = ultra - q.a;
 
         m.summum.x = (f32)sqrt((f64)(q.a * q.a * c * c + q.b * q.b * s
             * s)) + margo;

@@ -639,9 +639,9 @@ mundus_solum_natandi (
                 f32 delta_x;
                 f32 delta_z;
                 f32 superficies;
-                f32 terrae = 0.0f;
-                b32 terra  = FALSUM;
-                b32 tangit = FALSUM;
+                f32 terrae  = 0.0f;
+                b32 terra   = FALSUM;
+                b32 tangit  = FALSUM;
                 s32 cella_x;
                 s32 cella_z;
                 s32 ambitus;
@@ -653,9 +653,9 @@ mundus_solum_natandi (
     {
         redde FALSUM;
     }
-    superficies = s->aquae_altitudo;
-    cella_x = _cella(x, s->origo_x);
-    cella_z = _cella(z, s->origo_z);
+    superficies  = s->aquae_altitudo;
+    cella_x      = _cella(x, s->origo_x);
+    cella_z      = _cella(z, s->origo_z);
     ambitus  = (s32)ceil((f64)(radius
         * (f32)MUNDUS_CELLAE_PER_UNITATEM)) + I;
     per (j = cella_z - ambitus; j <= cella_z + ambitus; j++)
@@ -681,8 +681,8 @@ mundus_solum_natandi (
                 f32 h = s->altitudines[_index(s, i, j)];
 
                 /* lacus altus supra mare: libra eius, non maris */
-                superficies = h > superficies ? h : superficies;
-                tangit      = VERUM;
+                superficies  = h > superficies ? h : superficies;
+                tangit       = VERUM;
             }
             alioquin si (genus != MUNDUS_SOLUM_GRESSIBILE)
             {
@@ -692,8 +692,8 @@ mundus_solum_natandi (
             {
                 f32 h = s->altitudines[_index(s, i, j)];
 
-                terrae = !terra || h > terrae ? h : terrae;
-                terra  = VERUM;
+                terrae  = !terra || h > terrae ? h : terrae;
+                terra   = VERUM;
             }
         }
     }

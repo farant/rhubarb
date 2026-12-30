@@ -931,14 +931,14 @@ _sectio_lacus_altus (
     CredoContextus* c)
 {
             Scaena* s = _scaena_aquae(c, 2.0f, 4.5f);
-       MundusSolum* t = (MundusSolum*)s->mundus.solum;
-    memoriae_index  n = (memoriae_index)t->latitudo * t->altitudo;
+       MundusSolum  t = *s->mundus.solum;   /* tabulae communes */
+    memoriae_index  n = (memoriae_index)t.latitudo * t.altitudo;
     memoriae_index  k;
 
     per (k = ZEPHYRUM; k < n; k++)
     {
-        t->altitudines[k] += 10.0f;
-        t->fundi[k]       += 10.0f;
+        t.altitudines[k]  += 10.0f;
+        t.fundi[k]        += 10.0f;
     }
     CREDO_VERUM (mundus_corpus_ponere(&s->mundus, &s->corpus, 2.0f,
         4.5f));
@@ -1750,7 +1750,7 @@ _altitudo_saltuum (
 
     per (k = ZEPHYRUM; k < CD; k++)
     {
-        si (petitiones > ZEPHYRUM && (!s->corpus.in_aere
+        si (   petitiones > ZEPHYRUM && (!s->corpus.in_aere
             || s->corpus.celeritas_y <= 0.0f))
         {
             petitiones--;
@@ -1790,8 +1790,8 @@ _sectio_auctus (
     CREDO_F32_PROXIMUS (_altitudo_saltuum(s, V), 9.6f, 0.2f);
 
     CREDO_GRADUS("cursus celerior, ambulatio eadem");
-    s = _scaena(c, 3.55f, 1.5f);
-    a.cursus = 0.6f;
+    s         = _scaena(c, 3.55f, 1.5f);
+    a.cursus  = 0.6f;
     mundus_corpus_augere(&s->corpus, &a);
     _intendere(s, 0.0f, 1.0f);
     _currere(s, X, 0.01f);

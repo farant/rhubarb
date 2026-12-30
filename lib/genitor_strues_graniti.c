@@ -69,14 +69,14 @@ nomen structura {
 } Saxum;
 
 nomen structura {
-    i32   semen;
-    f32   rotunditas;
-    f32   ruina;
-    f32   stratum;
-    f32   alta;
-    f32   dimidia_x;
-    f32   dimidia_z;
-    i32   saxorum;
+      i32 semen;
+      f32 rotunditas;
+      f32 ruina;
+      f32 stratum;
+      f32 alta;
+      f32 dimidia_x;
+      f32 dimidia_z;
+      i32 saxorum;
     Saxum saxa[SAXA_MAXIMA];
 } Strues;
 
@@ -128,12 +128,12 @@ _saxum_addere (
     {
         redde;
     }
-    t            = &q->saxa[q->saxorum];
-    t->centrum   = stereometria_vector(x, y, z);
+    t                  = &q->saxa[q->saxorum];
+    t->centrum         = stereometria_vector(x, y, z);
     t->semi[ZEPHYRUM]  = semi_x;
     t->semi[I]         = semi_y;
     t->semi[II]        = semi_z;
-    minimum      = _minor(semi_y, _minor(semi_x, semi_z));
+    minimum            = _minor(semi_y, _minor(semi_x, semi_z));
     t->radius    = minimum * (0.12f + 0.86f * q->rotunditas)
         * (0.8f + 0.2f * _fortuna(q, k, I, RIVUS_SAXI));
     t->ambitus   = 1.08f * (f32)sqrt((f64)(semi_x * semi_x + semi_y
@@ -153,10 +153,10 @@ _saxum_extra (
     StereometriaVector  p)
 {
     f32 d[III];
-    f32 extra = 0.0f;
-    f32 intus = -1000.0f;
-    f32 x = p.x - t->centrum.x;
-    f32 z = p.z - t->centrum.z;
+    f32 extra  = 0.0f;
+    f32 intus  = -1000.0f;
+    f32 x      = p.x - t->centrum.x;
+    f32 z      = p.z - t->centrum.z;
     s32 k;
 
     d[ZEPHYRUM]  = x * t->c + z * t->s;
@@ -178,18 +178,18 @@ _extra (
        constans vacuum* contextus,
     StereometriaVector  p)
 {
-    constans Strues* q = (constans Strues*)contextus;
-                f32  optimum = 1000.0f;
-                f32  mollities = 0.12f + 0.3f * q->rotunditas;
+    constans Strues* q          = (constans Strues*)contextus;
+                f32  optimum    = 1000.0f;
+                f32  mollities  = 0.12f + 0.3f * q->rotunditas;
                 i32  k;
 
     per (k = ZEPHYRUM; k < q->saxorum; k++)
     {
-        constans Saxum* t = &q->saxa[k];
-                   f32  x = p.x - t->centrum.x;
-                   f32  y = p.y - t->centrum.y;
-                   f32  z = p.z - t->centrum.z;
-                   f32  longe = optimum + mollities + t->ambitus;
+        constans Saxum* t      = &q->saxa[k];
+                   f32  x      = p.x - t->centrum.x;
+                   f32  y      = p.y - t->centrum.y;
+                   f32  z      = p.z - t->centrum.z;
+                   f32  longe  = optimum + mollities + t->ambitus;
                    f32  d;
 
         si (longe > 0.0f && x * x + y * y + z * z > longe * longe)
@@ -239,8 +239,8 @@ _pilam_addere (
 
     per (n = ZEPHYRUM; n < STRATA_MAXIMA && y < alta; n++)
     {
-        s32 clavis = pila * XX + n;
-        f32 pars = _maior(0.0f, y / alta);
+        s32 clavis  = pila * XX + n;
+        f32 pars    = _maior(0.0f, y / alta);
         /* supra tenuiora (3.2.3) */
         f32 crassum = q->stratum * (1.15f - 0.6f * pars) * (0.7f
             + 0.6f * _fortuna(q, clavis, I, RIVUS_STRATI));
@@ -275,8 +275,8 @@ _pilam_addere (
             /* locus iuncturae per tria strata idem */
             f32 sectio = partes_x == II ? 0.36f * (_fortuna(q, pila
                 * XX + n / III, IX, RIVUS_STRATI) - 0.5f) * a : 0.0f;
-            f32 ab   = i == ZEPHYRUM ? -a : sectio + hiatus * 0.5f;
-            f32 ad   = i == partes_x - I ? a : sectio - hiatus * 0.5f;
+            f32 ab = i == ZEPHYRUM ? -a : sectio + hiatus * 0.5f;
+            f32 ad = i == partes_x - I ? a : sectio - hiatus * 0.5f;
 
             per (j = ZEPHYRUM; j < partes_z; j++)
             {
@@ -292,7 +292,7 @@ _pilam_addere (
                     perge;
                 }
                 /* saxum quod cecidit: numquam ex imo, rarum */
-                si (partes_x * partes_z > I && n > I && _fortuna(q,
+                si (   partes_x * partes_z > I && n > I && _fortuna(q,
                     clavis * IV + i * II + j, XI, RIVUS_STRATI)
                     < 0.22f * erosio)
                 {
@@ -313,7 +313,8 @@ _pilam_addere (
         f32 m = _minor(semi_x, semi_z) * (0.42f + 0.2f * _fortuna(q,
             pila, IV, RIVUS_PILARUM));
 
-        _saxum_addere(q, x + semi_x * 0.12f, y + m * 0.56f, z, m * 1.35f,
+        _saxum_addere(q, x + semi_x * 0.12f, y + m * 0.56f, z,
+            m * 1.35f,
             m * 0.68f, m, gyrus + 0.5f, 0.25f);
     }
 }
@@ -323,11 +324,11 @@ _struem_parare (
                     Strues* q,
     constans GenitorPetitio* petitio)
 {
-    constans f32* v = petitio->valores;
-             s32  pilae = (s32)(v[PAR_PILAE] + 0.5f);
-             f32  longa = granitum_unitates(v[PAR_LONGITUDO]) * 0.5f;
-             f32  lata  = granitum_unitates(v[PAR_LATITUDO]) * 0.5f;
-             f32  margo = 0.0f;
+    constans f32* v      = petitio->valores;
+             s32  pilae  = (s32)(v[PAR_PILAE] + 0.5f);
+             f32  longa  = granitum_unitates(v[PAR_LONGITUDO]) * 0.5f;
+             f32  lata   = granitum_unitates(v[PAR_LATITUDO]) * 0.5f;
+             f32  margo  = 0.0f;
              f32  latera[PILAE_MAXIMAE];
              f32  summa = 0.0f;
              s32  k;
@@ -343,14 +344,14 @@ _struem_parare (
     q->dimidia_z   = lata;
     per (k = ZEPHYRUM; k < pilae; k++)
     {
-        latera[k] = 0.6f + 0.8f * _fortuna(q, k, V, RIVUS_PILARUM);
-        summa += latera[k];
+        latera[k]  = 0.6f + 0.8f * _fortuna(q, k, V, RIVUS_PILARUM);
+        summa      += latera[k];
     }
     margo = -longa;
     per (k = ZEPHYRUM; k < pilae; k++)
     {
-        f32 pars = 2.0f * longa * latera[k] / summa;
-        f32 hiatus = pilae > I ? 0.25f + 0.02f * pars : 0.0f;
+        f32 pars    = 2.0f * longa * latera[k] / summa;
+        f32 hiatus  = pilae > I ? 0.25f + 0.02f * pars : 0.0f;
         /* pila altissima non in fine */
         f32 alta = granitum_unitates(v[PAR_ALTITUDO]) * (k == pilae
             / II ? 0.94f : 0.5f + 0.36f * _fortuna(q, k, VI,
@@ -365,13 +366,13 @@ _struem_parare (
     /* saxa iacentia, rotunda ut pilae */
     per (k = ZEPHYRUM; k < (s32)(q->ruina * 26.0f + 0.5f); k++)
     {
-        f32 a = 2.0f * PI_VERUS * _fortuna(q, k, I, RIVUS_CASUUM);
-        f32 f = _fortuna(q, k, II, RIVUS_CASUUM);
-        f32 m = q->stratum * (0.2f + 0.42f * f * f);
-        f32 procul = _fortuna(q, k, III, RIVUS_CASUUM);
-        f32 t = 1.0f + 0.12f + 0.75f * procul * procul;
-        f32 c = (f32)mathematica_cosinus((f64)a);
-        f32 s = (f32)mathematica_sinus((f64)a);
+        f32 a       = 2.0f * PI_VERUS * _fortuna(q, k, I, RIVUS_CASUUM);
+        f32 f       = _fortuna(q, k, II, RIVUS_CASUUM);
+        f32 m       = q->stratum * (0.2f + 0.42f * f * f);
+        f32 procul  = _fortuna(q, k, III, RIVUS_CASUUM);
+        f32 t       = 1.0f + 0.12f + 0.75f * procul * procul;
+        f32 c       = (f32)mathematica_cosinus((f64)a);
+        f32 s       = (f32)mathematica_sinus((f64)a);
 
         _saxum_addere(q, longa * t * c + m * c, m * 0.32f, lata * t * s
             + (m + (t - 1.0f) * longa * 0.5f) * s, m * (0.9f + 0.6f
@@ -399,7 +400,7 @@ _gignere (
              StatuaStructor* structor = statua_structor_creare(piscina);
                      Strues* q = (Strues*)piscina_allocare(piscina,
                          magnitudo(Strues));
-              GranitumMoles  m;
+              GranitumMoles m;
 
     si (!structor || !q)
     {
@@ -407,8 +408,8 @@ _gignere (
     }
     _struem_parare(q, petitio);
     memset(&m, ZEPHYRUM, magnitudo(m));
-    m.valores    = petitio->valores;
-    m.semen      = petitio->semen;
+    m.valores  = petitio->valores;
+    m.semen    = petitio->semen;
     m.summum     = stereometria_vector(q->dimidia_x + 0.5f, q->alta
         + 0.5f, q->dimidia_z + 0.5f);
     m.imum       = stereometria_vector(-m.summum.x, 0.0f,

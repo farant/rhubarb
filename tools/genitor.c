@@ -136,11 +136,11 @@ _optiones_legere (
     integer k;
 
     memset(o, ZEPHYRUM, magnitudo(*o));
-    o->tempus    = GENITOR_AESTAS;
-    o->gyrus     = 30.0f;
+    o->tempus      = GENITOR_AESTAS;
+    o->gyrus       = 30.0f;
     o->inclinatio  = 10.0f;
-    o->procul    = 1.0f;
-    o->columnae  = IV;
+    o->procul      = 1.0f;
+    o->columnae    = IV;
     si (argc < II)
     {
         redde FALSUM;
@@ -309,16 +309,16 @@ _colores_reddere (
 /* rem unam in fenestram imaginis pingere */
 interior b32
 _cellam_pingere (
-           constans Genitor* g,
-    constans GenitorPetitio* petitio,
+            constans Genitor* g,
+     constans GenitorPetitio* petitio,
            constans Optiones* o,
-                      Imago* imago,
-                        i32  x0,
-                        i32  y0,
-                        i32  latitudo,
-                        i32  altitudo,
-                        i32* triangula,
-                    Piscina* piscina)
+                       Imago* imago,
+                         i32  x0,
+                         i32  y0,
+                         i32  latitudo,
+                         i32  altitudo,
+                         i32* triangula,
+                     Piscina* piscina)
 {
     StatuaScaenaPictura  pictura;
            StatuaLocata  locatae[II];

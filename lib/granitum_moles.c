@@ -96,9 +96,9 @@ granitum_moles_strepitus (
         f32 e = (f32)fixus_fortuitum((i32)(n[ZEPHYRUM] + I),
             (i32)(n[II] + I), s);
 
-        a += (b - a) * t[ZEPHYRUM];
-        d += (e - d) * t[ZEPHYRUM];
-        summae[k] = a + (d - a) * t[II];
+        a          += (b - a) * t[ZEPHYRUM];
+        d          += (e - d) * t[ZEPHYRUM];
+        summae[k]  = a + (d - a) * t[II];
     }
     redde 2.0f * (summae[ZEPHYRUM] + (summae[I] - summae[ZEPHYRUM])
         * t[I]) / (f32)FIXUS_UNUM - 1.0f;
@@ -383,10 +383,10 @@ _pondera (
  * arduas (6.3); y in strepitu contracta est, ergo fascia longa */
 interior vacuum
 _maculare (
-    StereometriaVector  p,
-                   f32  n_y,
-                   i32  semen,
-                   f32  pondera[II])
+    StereometriaVector p,
+                   f32 n_y,
+                   i32 semen,
+                   f32 pondera[II])
 {
     f32 macula = 0.65f * granitum_moles_strepitus(stereometria_vector(
         p.x / 17.0f, p.y / 23.0f, p.z / 17.0f), semen + RIVUS_MACULAE)
@@ -446,14 +446,14 @@ granitum_moles_materia (
 
 vacuum
 granitum_moles_pingere (
-              constans Solidum* solidum,
+               constans Solidum* solidum,
     constans StereometriaVector* anguli,
-                           i32  triangula,
-                           s32  materia,
-                           f32  expositio,
-                           f32  imum,
-                           i32  semen,
-                StatuaStructor* structor)
+                            i32  triangula,
+                            s32  materia,
+                            f32  expositio,
+                            f32  imum,
+                            i32  semen,
+                 StatuaStructor* structor)
 {
     i32 k;
     i32 a;

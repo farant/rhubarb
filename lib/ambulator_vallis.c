@@ -34,9 +34,9 @@ _formam_gignere (
 
 interior b32
 _formam_petere (
-             constans Genitores* index,
+               constans Genitores* index,
     constans TerrenumGranitiForma* f,
-                           Forma* exitus)
+                            Forma* exitus)
 {
     i32 i;
 
@@ -70,13 +70,13 @@ _sine_lacu (
     StatuaRete* rete   = (StatuaRete*)piscina_allocare(piscina,
         magnitudo(StatuaRete));
 
-    si (!exitus || !rete || s->retium != I
+    si (   !exitus || !rete || s->retium != I
         || s->retia[ZEPHYRUM].partium < II)
     {
         redde s;
     }
-    *exitus        = *s;
-    *rete          = s->retia[ZEPHYRUM];
+    *exitus  = *s;
+    *rete    = s->retia[ZEPHYRUM];
     rete->partium--;
     exitus->retia  = rete;
     redde exitus;
@@ -97,14 +97,14 @@ _ponere (
                       constans Statua* s = formae[m->forma];
                  TerrenumTesseraeOpus* o = &vallis->opera[
                      vallis->posita];
-                StereometriaQuaternio  rotatio;
+                StereometriaQuaternio rotatio;
 
         si (!s)
         {
             perge;
         }
-        o->pictura  = s;
-        o->gressus  = s;
+        o->pictura = s;
+        o->gressus = s;
         si (petitae[m->forma].genitor == genitor_circus_graniti())
         {
             f32 libra   = 0.0f;
@@ -112,16 +112,16 @@ _ponere (
 
             genitor_circus_graniti_lacum(&petitae[m->forma].petitio,
                 &libra, &radius);
-            locus->lacus_x       = m->x;
-            locus->lacus_z       = m->z;
-            locus->lacus_radius  = radius;
-            locus->lacus_libra   = libra - MERSA + locus->humus;
+            locus->lacus_x = m->x;
+            locus->lacus_z = m->z;
+            locus->lacus_radius = radius;
+            locus->lacus_libra = libra - MERSA + locus->humus;
             o->gressus = _sine_lacu(s, vallis->piscinae[m->forma]);
         }
-        rotatio.x   = 0.0f;
-        rotatio.y   = (f32)sin((f64)(m->gyrus * 0.5f));
-        rotatio.z   = 0.0f;
-        rotatio.w   = (f32)cos((f64)(m->gyrus * 0.5f));
+        rotatio.x = 0.0f;
+        rotatio.y = (f32)sin((f64)(m->gyrus * 0.5f));
+        rotatio.z = 0.0f;
+        rotatio.w = (f32)cos((f64)(m->gyrus * 0.5f));
         o->locatio  = stereometria_ex_trs(stereometria_vector(m->x,
             locus->humus - MERSA, m->z), rotatio,
             stereometria_vector(1.0f, 1.0f, 1.0f));
@@ -195,8 +195,8 @@ ambulator_vallem_gignere (
         {
             perge;
         }
-        s = (Statua*)exitus;
-        formae[k] = s;
+        s          = (Statua*)exitus;
+        formae[k]  = s;
         /* montes ultra terram propinquam quoque videntur */
         per (i = ZEPHYRUM; s && i < s->materiarum; i++)
         {

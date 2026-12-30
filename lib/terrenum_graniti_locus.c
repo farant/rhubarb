@@ -216,10 +216,10 @@ terrenum_graniti_locum_ponere (
         redde FALSUM;
     }
     memset(exitus, ZEPHYRUM, magnitudo(*exitus));
-    exitus->semen           = regio->semen;
-    exitus->aqua            = regio->aqua;
-    exitus->humus           = regio->aqua + CAMPUS;
-    regio->minorum_numerus  = ZEPHYRUM;
+    exitus->semen                   = regio->semen;
+    exitus->aqua                    = regio->aqua;
+    exitus->humus                   = regio->aqua + CAMPUS;
+    regio->minorum_numerus          = ZEPHYRUM;
     regio->fundamentum.altitudo     = terrenum_graniti_altitudo;
     regio->fundamentum.datum        = exitus;
     regio->fundamentum.libra        = regio->aqua;

@@ -269,7 +269,8 @@ _sectio_fines (
             genitor_petitio_ordinaria(g, &p);
             per (k = ZEPHYRUM; k < numerus; k++)
             {
-                constans GenitorParametrum* q = genitor_parametrum(g, k);
+                constans GenitorParametrum* q = genitor_parametrum(g,
+                    k);
 
                 p.valores[k] = finis ? q->maximum : q->minimum;
             }

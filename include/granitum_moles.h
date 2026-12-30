@@ -48,8 +48,8 @@ nomen structura {
     StereometriaVector  summum;
                    f32  cella;       /* gradus optatus; crescit si
                                       * puncta nimis multa sunt */
-                   b32  vestis;      /* FALSUM: color canus */
-                   f32  expositio;   /* quam longe umbra petrae
+                   b32 vestis;      /* FALSUM: color canus */
+                   f32 expositio;   /* quam longe umbra petrae
                                       * quaeratur, unitates */
         GranitumCorpus  extra;
           GranitumSaxa  saxa;        /* aut NIHIL */
@@ -76,14 +76,14 @@ granitum_moles_materia (
  * Triangula tota infra @imum omittuntur */
 vacuum
 granitum_moles_pingere (
-              constans Solidum* solidum,
+               constans Solidum* solidum,
     constans StereometriaVector* anguli,
-                           i32  triangula,
-                           s32  materia,
-                           f32  expositio,
-                           f32  imum,
-                           i32  semen,
-                StatuaStructor* structor);
+                            i32  triangula,
+                            s32  materia,
+                            f32  expositio,
+                            f32  imum,
+                            i32  semen,
+                 StatuaStructor* structor);
 
 /* fortuitum [0, 1) */
 f32

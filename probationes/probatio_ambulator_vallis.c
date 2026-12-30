@@ -51,7 +51,8 @@ _vallis_friatio (
     {
         constans Statua* s = v->opera[k].pictura;
 
-        f = _friatio(&v->opera[k].locatio, magnitudo(StereometriaMatrix),
+        f = _friatio(&v->opera[k].locatio,
+            magnitudo(StereometriaMatrix),
             f);
         f = _friatio(s->positiones, s->verticum * III * magnitudo(f32),
             f);
@@ -120,12 +121,12 @@ _ire (
             m.solum = terrenum_tesserae_solum(t);
         }
         mundus_gradi(&m, 1.0f / 60.0f);
-        u = c.x - x;
-        w = c.z - z;
-        u = (f32)sqrt((f64)(u * u + w * w));
-        iter->longissime = u > iter->longissime ? u : iter->longissime;
-        iter->summum     = c.y > iter->summum ? c.y : iter->summum;
-        iter->imum       = c.y < iter->imum ? c.y : iter->imum;
+        u                 = c.x - x;
+        w                 = c.z - z;
+        u                 = (f32)sqrt((f64)(u * u + w * w));
+        iter->longissime  = u > iter->longissime ? u : iter->longissime;
+        iter->summum      = c.y > iter->summum ? c.y : iter->summum;
+        iter->imum        = c.y < iter->imum ? c.y : iter->imum;
         iter->natavit    = iter->natavit || mundus_solum_aqua(m.solum,
             c.x, c.z, NIHIL, NIHIL);
         y = (f32)fabs((f64)(c.y - y));
@@ -150,7 +151,7 @@ _sectio_vallis (
                  Piscina* piscina = piscina_generare_dynamicum(
                      "probatio_ambulator_vallis",
                      (memoriae_index)M * M);
-           TerrenumRegio  regio = terrenum_regio(VII,
+           TerrenumRegio regio = terrenum_regio(VII,
                TERRENUM_PLAGA_PINETUM);
     TerrenumGranitiLocus  locus;
     TerrenumGranitiLocus  altera;
@@ -185,12 +186,14 @@ _sectio_vallis (
         v->posita), TERRENUM_GRANITI_MOLES);
 
     CREDO_GRADUS("tholus ascenditur");
-    CREDO_NECESSE (_ire(t, -125.0f, 30.0f, -215.0f, -30.0f, 30.0f, FALSUM,
+    CREDO_NECESSE (_ire(t, -125.0f, 30.0f, -215.0f, -30.0f, 30.0f,
+        FALSUM,
         &iter));
     CREDO_VERUM (iter.summum > locus.humus + 85.0f);
     CREDO_VERUM (iter.longissime > 105.0f);
     CREDO_GRADUS("de tholo descenditur, sine casu");
-    CREDO_NECESSE (_ire(t, -215.0f, -30.0f, -80.0f, 60.0f, 30.0f, FALSUM,
+    CREDO_NECESSE (_ire(t, -215.0f, -30.0f, -80.0f, 60.0f, 30.0f,
+        FALSUM,
         &iter));
     CREDO_VERUM (iter.summum > locus.humus + 85.0f);
     CREDO_VERUM (iter.imum < locus.humus + 1.0f);
@@ -204,7 +207,8 @@ _sectio_vallis (
     CREDO_VERUM (iter.imum > locus.lacus_libra - 2.5f);
     CREDO_VERUM (iter.longissime > 140.0f);
     CREDO_GRADUS("tholus dimidius: facies praerupta corpus sistit");
-    CREDO_NECESSE (_ire(t, 120.0f, -70.0f, 235.0f, -65.0f, 14.0f, FALSUM,
+    CREDO_NECESSE (_ire(t, 120.0f, -70.0f, 235.0f, -65.0f, 14.0f,
+        FALSUM,
         &iter));
     CREDO_VERUM (iter.summum < locus.humus + 12.0f);
     CREDO_VERUM (iter.longissime > 60.0f && iter.longissime < 90.0f);
@@ -213,10 +217,12 @@ _sectio_vallis (
         &iter));
     CREDO_VERUM (iter.summum > locus.humus + 5.0f);
     CREDO_GRADUS("strues");
-    CREDO_NECESSE (_ire(t, -15.0f, 28.0f, -48.0f, 28.0f, 8.0f, FALSUM, &iter));
+    CREDO_NECESSE (_ire(t, -15.0f, 28.0f, -48.0f, 28.0f, 8.0f, FALSUM,
+        &iter));
     CREDO_VERUM (iter.longissime > 5.0f);
     CREDO_GRADUS("per vallem in circum");
-    CREDO_NECESSE (_ire(t, 0.0f, 70.0f, 0.0f, -225.0f, 45.0f, FALSUM, &iter));
+    CREDO_NECESSE (_ire(t, 0.0f, 70.0f, 0.0f, -225.0f, 45.0f, FALSUM,
+        &iter));
     CREDO_VERUM (iter.longissime > 285.0f);
     terrenum_tesserae_destruere(t);
     ambulator_vallem_destruere(v);

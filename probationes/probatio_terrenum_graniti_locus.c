@@ -67,9 +67,10 @@ _sectio_moles (
         CREDO_NECESSE (a->forma < TERRENUM_GRANITI_FORMAE);
         per (i = k + I; i < TERRENUM_GRANITI_MOLES; i++)
         {
-            constans TerrenumGranitiMoles* b = terrenum_graniti_moles(i);
-                                      f64  u = (f64)(a->x - b->x);
-                                      f64  w = (f64)(a->z - b->z);
+            constans TerrenumGranitiMoles* b =
+                terrenum_graniti_moles(i);
+                                      f64 u = (f64)(a->x - b->x);
+                                      f64 w = (f64)(a->z - b->z);
 
             CREDO_VERUM (sqrt(u * u + w * w)
                 >= (f64)(terrenum_graniti_forma(a->forma)->radius
@@ -84,10 +85,10 @@ interior vacuum
 _sectio_solum (
     CredoContextus* c)
 {
-           TerrenumRegio  regio = terrenum_regio(VII,
-        TERRENUM_PLAGA_PINETUM);
-    TerrenumGranitiLocus  locus;
-                     i32  k;
+           TerrenumRegio regio = terrenum_regio(VII,
+               TERRENUM_PLAGA_PINETUM);
+    TerrenumGranitiLocus locus;
+                     i32 k;
 
     (vacuum)c;
     CREDO_FALSUM (terrenum_graniti_locum_ponere(NIHIL, &locus));
