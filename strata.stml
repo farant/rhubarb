@@ -106,6 +106,9 @@
              descriptio="persona machina alata pedibus acta volat"
              moduli="aliger aliger_constitutio aliger_lusor aliger_statua sessor_positura
                       arborum_comae"/>
+    <familia titulus="muri" moduli="muri muri_aureum muri_materia muri_statua"
+             descriptio="murus lapideus per cellulas: ruina per aetates, statua, texturae; castellum nescit"
+             utitur="fixus superficies textura_genita"/>
     <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
@@ -240,9 +243,8 @@
 
   <stratum titulus="ludus" conspectus="docs/ginger-ale.md" descriptio="ambulator: ludus unus et quae eius sola sunt">
     <familia titulus="castella"
-             moduli="castella castella_herbae castella_loca castella_materia castella_situs
-                     castella_statua castella_terra muri muri_aureum
-                     genitor_turris"/>
+             moduli="castella castella_herbae castella_loca castella_situs castella_terra
+                      genitor_turris"/>
     <familia titulus="castra" moduli="castra"
              descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>
     <familia titulus="saltator"

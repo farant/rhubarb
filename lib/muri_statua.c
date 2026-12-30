@@ -1,6 +1,6 @@
-/* castella_statua.c - murum dirutum in statuam vertere: vide
- * castella_statua.h */
-#include "castella_statua.h"
+/* muri_statua.c - murum dirutum in statuam vertere: vide
+ * muri_statua.h */
+#include "muri_statua.h"
 #include "fixus.h"
 #include "stereometria.h"
 #include <math.h>
@@ -107,7 +107,7 @@ _coordinatae (
  * ================================================== */
 
 /* colores officinae (sRGB 0 .. 1): facies, nucleus, angulus, tabula */
-hic_manens constans f64 COLORES[CASTELLA_LAPIDES][IV][III] = {
+hic_manens constans f64 COLORES[MURI_LAPIDES][IV][III] = {
     { { 0.60, 0.60, 0.64 }, { 0.45, 0.42, 0.40 }, { 0.69, 0.69, 0.72 },
         { 0.40, 0.41, 0.46 } },
     { { 0.74, 0.54, 0.37 }, { 0.58, 0.42, 0.30 }, { 0.81, 0.62, 0.44 },
@@ -194,21 +194,21 @@ _exemplar (
 }
 
 b32
-castella_statua_materias_parare (
+muri_statua_materias_parare (
               StatuaStructor* structor,
                          s32  lapis,
                          b32  lateres,
-    constans CastellaMateria* texturae,
-      CastellaStatuaMateriae* materiae)
+        constans MuriMateria* texturae,
+          MuriStatuaMateriae* materiae)
 {
     /* pes muri et subtus; deinde tres gradus (0.88 .. 1.12) */
-    hic_manens constans f64 UMBRAE[CASTELLA_STATUA_UMBRAE] = {
+    hic_manens constans f64 UMBRAE[MURI_STATUA_UMBRAE] = {
         0.72, 0.92, 1.0, 1.08
     };
     hic_manens constans f64  UMBRAE_RUDERUM[III] = { 0.86, 0.97, 1.09 };
     hic_manens constans f64  UMBRAE_SAXORUM[III] = { 0.82, 0.95, 1.08 };
                         f64  colores[IV][III];
-               constans f64* generis[CASTELLA_STATUA_GENERA];
+               constans f64* generis[MURI_STATUA_GENERA];
                         s32  strata   = -I;
                         s32  rudis    = -I;
                         s32  solutus  = -I;
@@ -217,7 +217,7 @@ castella_statua_materias_parare (
                         s32  k;
 
     si (   !structor || !materiae || lapis < ZEPHYRUM
-        || lapis >= CASTELLA_LAPIDES)
+        || lapis >= MURI_LAPIDES)
     {
         redde FALSUM;
     }
@@ -231,7 +231,7 @@ castella_statua_materias_parare (
         {
             colores[k][u] = COLORES[lapis][k][u];
             si (   texturae && texturae->petra
-                && lapis == CASTELLA_LAPIS_GRANITUM)
+                && lapis == MURI_LAPIS_GRANITUM)
             {
                 colores[k][u] = (f64)texturae->medius[u] / 255.0
                     * COLORES[lapis][k][u]
@@ -250,13 +250,13 @@ castella_statua_materias_parare (
         si (   strata < ZEPHYRUM || rudis < ZEPHYRUM
             || solutus < ZEPHYRUM
             || !statua_structor_materiam_proicere(structor, solutus,
-                CASTELLA_MATERIA_LAPIDIS_TEGULA))
+                MURI_MATERIA_LAPIDIS_TEGULA))
         {
             redde FALSUM;
         }
         materiae->texturae = VERUM;
     }
-    per (genus = ZEPHYRUM; genus < CASTELLA_STATUA_GENERA; genus++)
+    per (genus = ZEPHYRUM; genus < MURI_STATUA_GENERA; genus++)
     {
         constans f64* color;
 
@@ -276,7 +276,7 @@ castella_statua_materias_parare (
                 color = colores[ZEPHYRUM];
                 frange;
         }
-        per (u = ZEPHYRUM; u < CASTELLA_STATUA_UMBRAE; u++)
+        per (u = ZEPHYRUM; u < MURI_STATUA_UMBRAE; u++)
         {
             materiae->genera[genus][u] = _materia(structor, strata,
                 color, UMBRAE[u]);
@@ -312,7 +312,7 @@ castella_statua_materias_parare (
     /* muscus et lichen POST ceteras (indices earum manent): color
      * generis ad viride aut pallidum mixtus, tegula strata; summum
      * muscosum tegula rudi */
-    per (genus = ZEPHYRUM; genus < CASTELLA_STATUA_GENERA; genus++)
+    per (genus = ZEPHYRUM; genus < MURI_STATUA_GENERA; genus++)
     {
         f64 mixtus[III];
 
@@ -346,9 +346,9 @@ castella_statua_materias_parare (
 }
 
 b32
-castella_statua_materias_gressus (
+muri_statua_materias_gressus (
             StatuaStructor* structor,
-    CastellaStatuaMateriae* materiae)
+        MuriStatuaMateriae* materiae)
 {
     hic_manens constans f64 CINEREUS[III] = { 0.5, 0.5, 0.5 };
                         s32 una;
@@ -365,9 +365,9 @@ castella_statua_materias_gressus (
         redde FALSUM;
     }
     memset(materiae, ZEPHYRUM, magnitudo(*materiae));
-    per (genus = ZEPHYRUM; genus < CASTELLA_STATUA_GENERA; genus++)
+    per (genus = ZEPHYRUM; genus < MURI_STATUA_GENERA; genus++)
     {
-        per (u = ZEPHYRUM; u < CASTELLA_STATUA_UMBRAE; u++)
+        per (u = ZEPHYRUM; u < MURI_STATUA_UMBRAE; u++)
         {
             materiae->genera[genus][u]      = una;
             materiae->rudia[genus][u]       = una;
@@ -717,15 +717,15 @@ _columnae_spatia (
 }
 
 s32
-castella_statua_materia_longinqua (
+muri_statua_materia_longinqua (
               StatuaStructor* structor,
                          s32  lapis,
-    constans CastellaMateria* texturae)
+        constans MuriMateria* texturae)
 {
     f64 color[III];
     s32 u;
 
-    si (!structor || lapis < ZEPHYRUM || lapis >= CASTELLA_LAPIDES)
+    si (!structor || lapis < ZEPHYRUM || lapis >= MURI_LAPIDES)
     {
         redde -I;
     }
@@ -733,7 +733,7 @@ castella_statua_materia_longinqua (
     {
         color[u] = COLORES[lapis][ZEPHYRUM][u];
         si (   texturae && texturae->petra
-            && lapis == CASTELLA_LAPIS_GRANITUM)
+            && lapis == MURI_LAPIS_GRANITUM)
         {
             color[u] = (f64)texturae->medius[u] / 255.0;
         }
@@ -742,7 +742,7 @@ castella_statua_materia_longinqua (
 }
 
 b32
-castella_statua_murum_longinquum_addere (
+muri_statua_murum_longinquum_addere (
     StatuaStructor* structor,
                s32  materia,
     constans Murus* murus,
@@ -947,12 +947,12 @@ _demissa (
 interior vacuum
 _cellulam_addere (
                      StatuaStructor* s,
-    constans CastellaStatuaMateriae* materiae,
+        constans MuriStatuaMateriae* materiae,
                      constans Murus* m,
                                 s32  h,
                                 s32  k,
                                 s32  d,
-                CastellaStatuaSumma* summa)
+                    MuriStatuaSumma* summa)
 {
           constans MuriVia* via  = m->via;
         constans MuriLocus* p    = &m->locus[h & I][k];
@@ -1205,13 +1205,13 @@ _cellulam_addere (
         medium = _punctum((o0.x + o1.x + i0.x + i1.x) / 4.0, y0 + 0.4,
             (o0.z + o1.z + i0.z + i1.z) / 4.0);
         /* coordinatae texturae: u secundum viam, v altitudo, e
-         * crassitudo; tegula CASTELLA_MATERIA_TEGULA unitatum */
-        u0 = w / CASTELLA_MATERIA_TEGULA * mensura;
-        u1 = (w + b - a) / CASTELLA_MATERIA_TEGULA * mensura;
-        v0 = y0 / CASTELLA_MATERIA_TEGULA * mensura;
-        v1 = (y0 + 1.0) / CASTELLA_MATERIA_TEGULA * mensura;
-        e0 = _altum(g, d) / CASTELLA_MATERIA_TEGULA;
-        e1 = _altum(g, d + I) / CASTELLA_MATERIA_TEGULA;
+         * crassitudo; tegula MURI_MATERIA_TEGULA unitatum */
+        u0 = w / MURI_MATERIA_TEGULA * mensura;
+        u1 = (w + b - a) / MURI_MATERIA_TEGULA * mensura;
+        v0 = y0 / MURI_MATERIA_TEGULA * mensura;
+        v1 = (y0 + 1.0) / MURI_MATERIA_TEGULA * mensura;
+        e0 = _altum(g, d) / MURI_MATERIA_TEGULA;
+        e1 = _altum(g, d + I) / MURI_MATERIA_TEGULA;
         si (ante)
         {
             _coordinatae(tabula, u1, v0, u0, v0, u0, v1, u1, v1);
@@ -1271,7 +1271,7 @@ _cellulam_addere (
  * Rudera
  * ================================================== */
 
-#define ACERVI_PUNCTA CASTELLA_STATUA_ACERVI_PUNCTA
+#define ACERVI_PUNCTA MURI_STATUA_ACERVI_PUNCTA
 /* latus tegulae rudis in acervis: caementa minora quam in nucleo */
 #define ACERVI_TEGULA 3.2
 
@@ -1336,7 +1336,7 @@ _saxum_addere (
 interior vacuum
 _rudera_addere (
                      StatuaStructor* s,
-    constans CastellaStatuaMateriae* materiae,
+        constans MuriStatuaMateriae* materiae,
                      constans Murus* m,
                                 s32  copia,
                                 f64  turris,
@@ -1345,7 +1345,7 @@ _rudera_addere (
                        constans f64* foris,
                        constans f64* intus,
                                Ordo* ordines,
-                CastellaStatuaSumma* summa)
+                    MuriStatuaSumma* summa)
 {
     s32 n = m->loci;
     s32 k;
@@ -1509,8 +1509,8 @@ _rudera_addere (
     }
 }
 
-CastellaStatuaAcervus*
-castella_statua_acervi (
+MuriStatuaAcervus*
+muri_statua_acervi (
            Piscina* piscina,
     constans Murus* murus,
                s32  rudera,
@@ -1522,7 +1522,7 @@ castella_statua_acervi (
                       f64* foris;
                       f64* intus;
                      Ordo* ordines;
-    CastellaStatuaAcervus* acervi;
+        MuriStatuaAcervus* acervi;
                       s32  k;
                       s32  j;
 
@@ -1538,8 +1538,8 @@ castella_statua_acervi (
         n * magnitudo(f64));
     ordines  = (Ordo*)piscina_conari_allocare(piscina,
         n * magnitudo(Ordo));
-    acervi   = (CastellaStatuaAcervus*)piscina_conari_allocare(piscina,
-        n * magnitudo(CastellaStatuaAcervus));
+    acervi   = (MuriStatuaAcervus*)piscina_conari_allocare(piscina,
+        n * magnitudo(MuriStatuaAcervus));
     si (   !foris || !intus || !ordines || !acervi
         || !muri_rudera(murus, rudera, foris, intus))
     {
@@ -1561,18 +1561,18 @@ castella_statua_acervi (
 }
 
 b32
-castella_statua_murum_addere (
+muri_statua_murum_addere (
                             Piscina* piscina,
                      StatuaStructor* structor,
-    constans CastellaStatuaMateriae* materiae,
+        constans MuriStatuaMateriae* materiae,
                      constans Murus* murus,
                                 s32  rudera,
                                 f64  turris,
                        MuriAltitudo  altitudo,
                              vacuum* datum,
-                CastellaStatuaSumma* summa)
+                    MuriStatuaSumma* summa)
 {
-    CastellaStatuaSumma numeri;
+        MuriStatuaSumma numeri;
                     s32 h;
                     s32 k;
                     s32 d;

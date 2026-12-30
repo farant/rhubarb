@@ -246,6 +246,17 @@ A character in a level.
 | `arborum_comae` | Turns tree models into soft bodies, measured from their own shape, so something flying brushes off the leaves. Low shrubs are ignored. | `arborum_comae_colligere(&c, locatae, n, x, z)`, `arborum_comae_tangere(&c, x, y, z, radius, &normalis, &altum)` |
 | `sessor_positura` | Seats any character on any vehicle: hips on the saddle, feet on the pedals, hands on the handlebar. | `sessor_posituram_locare(p, &sedes, facies, &locata)` |
 
+### `muri`
+
+Stone walls that fall into ruin. They know nothing of castles.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `muri` | One wall, stone by stone, and how it falls down over the ages. | `muri_creare(piscina, loci, ordines)` |
+| `muri_statua` | Turns a ruined wall into a model. | `muri_statua_murum_longinquum_addere(s, materia, murus, &facies)` |
+| `muri_materia` | The stone and brick textures. | `muri_materia_generare(piscina, petra, tegula, semen, &materia)` |
+| `muri_aureum` | Reads the reference walls that the tests compare with. | `muri_aureum_legere(piscina, via, &aureum)` |
+
 ### `orbis`
 
 | Module | What it is for | Start with |
@@ -786,13 +797,9 @@ Ruined castles.
 |---|---|---|
 | `castella` | Plans one ruined castle: where it stands, its ground and its walls. | `castella_struere(piscina, &praecepta)` |
 | `castella_herbae` | Turf, ferns, climbers and shrubs on the ruins. | `castella_herbae_struere(piscina, castellum, aetas, semen, &numeri)` |
-| `castella_materia` | The stone and brick textures. | `castella_materia_generare(piscina, petra, tegula, semen, &materia)` |
 | `castella_situs` | Decides where castles stand in endless ground. | `castella_situs_quaerere(&regio, &praecepta, cella_x, cella_z, &situs)` |
 | `castella_loca` | Gives the castles around a spot from the seed, so cave and camp places never depend on which castles are loaded. | `castella_loca_regio(loca, x0, z0, x1, z1)` |
-| `castella_statua` | Turns a ruined wall into a model. | `castella_statua_murum_longinquum_addere(s, materia, murus, &facies)` |
 | `castella_terra` | Sets a castle into generated ground. | `castella_terra_ponere(piscina, &praecepta, &regio, x, z)` |
-| `muri` | One wall, stone by stone, and how it falls down over the ages. | `muri_creare(piscina, loci, ordines)` |
-| `muri_aureum` | Reads the reference walls that the tests compare with. | `muri_aureum_legere(piscina, via, &aureum)` |
 | `genitor_turris` | A generator for a single ruined tower. | `genitor_turris()` |
 
 ### `castra`

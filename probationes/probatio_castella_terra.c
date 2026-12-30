@@ -10,7 +10,7 @@
 #include "ambulator_silva.h"
 #include "castella.h"
 #include "castella_terra.h"
-#include "castella_statua.h"
+#include "muri_statua.h"
 #include "gramen.h"
 #include "mundus_solum.h"
 #include "muri.h"
@@ -299,7 +299,7 @@ _sectio_ponere (
     CREDO_VERUM(castella_terra_ponere(c->piscina, &p, &r, 0.0f, 0.0f)
         == NIHIL);
     p.aetas = X;
-    p.lapis = CASTELLA_LAPIDES;
+    p.lapis = MURI_LAPIDES;
     CREDO_VERUM(castella_terra_ponere(c->piscina, &p, &r, 0.0f, 0.0f)
         == NIHIL);
     p.lapis   = ZEPHYRUM;

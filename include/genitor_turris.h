@@ -3,7 +3,7 @@
  *
  * Specula rotunda castelli (castella.h, genus specula) in humo plana:
  * murus ex consilio structus (muri_struere), per aetates dirutus,
- * coloribus planis pictus (castella_statua.h). Gradus III operis
+ * coloribus planis pictus (muri_statua.h). Gradus III operis
  * castellorum: ut videatur an res STRUCTA appareat.
  *
  * Semen idem, turris eadem; aetas maior eandem turrim magis dirutam

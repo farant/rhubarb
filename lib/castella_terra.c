@@ -1,7 +1,7 @@
 /* castella_terra.c - castellum in terra positum; vide caput */
 
 #include "castella_terra.h"
-#include "castella_statua.h"
+#include "muri_statua.h"
 #include "muri.h"
 #include "statua_structor.h"
 #include <math.h>
@@ -17,7 +17,7 @@ castella_terra_praecepta_ordinaria (
     p.praecepta  = castella_praecepta_ordinaria();
     p.aetas      = X;
     p.rudera     = LV;
-    p.lapis      = CASTELLA_LAPIS_GRANITUM;
+    p.lapis      = MURI_LAPIS_GRANITUM;
     redde p;
 }
 
@@ -124,7 +124,7 @@ _statua (
                                 b32  gressus)
 {
             StatuaStructor* s = statua_structor_creare(piscina);
-    CastellaStatuaMateriae  materiae;
+        MuriStatuaMateriae  materiae;
      constans CastellaOpus* o = &c->opera[opus];
 
     si (!s)
@@ -132,14 +132,14 @@ _statua (
         redde NIHIL;
     }
     si (gressus
-        ? !castella_statua_materias_gressus(s, &materiae)
-        : !castella_statua_materias_parare(s, praecepta->lapis,
+        ? !muri_statua_materias_gressus(s, &materiae)
+        : !muri_statua_materias_parare(s, praecepta->lapis,
             o->praecepta.fasciae && o->praecepta.lateres,
             praecepta->texturae, &materiae))
     {
         redde NIHIL;
     }
-    si (!castella_statua_murum_addere(piscina, s, &materiae, o->murus,
+    si (!muri_statua_murum_addere(piscina, s, &materiae, o->murus,
         praecepta->rudera, o->praecepta.turris, castella_altitudo,
         &c->solum, NIHIL))
     {
@@ -167,7 +167,7 @@ _statua_longinqua (
     {
         redde NIHIL;
     }
-    materia = castella_statua_materia_longinqua(s, praecepta->lapis,
+    materia = muri_statua_materia_longinqua(s, praecepta->lapis,
         praecepta->texturae);
     si (materia < ZEPHYRUM)
     {
@@ -175,7 +175,7 @@ _statua_longinqua (
     }
     per (i = ZEPHYRUM; i < c->opera_numerus; i++)
     {
-        si (!castella_statua_murum_longinquum_addere(s, materia,
+        si (!muri_statua_murum_longinquum_addere(s, materia,
             c->opera[i].murus, NIHIL))
         {
             redde NIHIL;
@@ -251,7 +251,7 @@ castella_terra_struere (
         || praecepta->aetas < ZEPHYRUM
         || praecepta->aetas > MURI_AETATES
         || praecepta->lapis < ZEPHYRUM
-        || praecepta->lapis >= CASTELLA_LAPIDES
+        || praecepta->lapis >= MURI_LAPIDES
         || praecepta->rudera < ZEPHYRUM || praecepta->rudera > C)
     {
         redde NIHIL;
