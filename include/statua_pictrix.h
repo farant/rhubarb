@@ -168,7 +168,7 @@ statua_pictrix_qualitas_ordinaria (
 /* Ex quadro proximo valet. NIHIL: ordinaria */
 vacuum
 statua_pictrix_qualitatem_ponere (
-                    StatuaPictrix* sp,
+                     StatuaPictrix* sp,
     constans StatuaPictrixQualitas* qualitas);
 
 /* Omnes res suas in machina solvit (statuas paratas quoque). Ante

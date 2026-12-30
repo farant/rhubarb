@@ -387,7 +387,8 @@ _machinam_creare (
     }
     si (FAILED(r))
     {
-        r = D3D11CreateDevice(adaptator, genus, NIHIL, ZEPHYRUM, &gradus,
+        r = D3D11CreateDevice(adaptator, genus, NIHIL, ZEPHYRUM,
+            &gradus,
             I, D3D11_SDK_VERSION, &p->machina, &obtentus,
             &p->contextus);
     }

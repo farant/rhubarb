@@ -1298,8 +1298,8 @@ _sectio_aperturae (
             IX);
         (vacuum)terrenum_tesserae_curare(t[II], -35.0f, -70.0f, IX);
     }
-    solum  = terrenum_tesserae_solum(t[ZEPHYRUM]);
-    nudum  = terrenum_tesserae_solum(t[II]);
+    solum = terrenum_tesserae_solum(t[ZEPHYRUM]);
+    nudum = terrenum_tesserae_solum(t[II]);
     CREDO_NECESSE (solum != NIHIL && nudum != NIHIL);
 
     /* via per cellam quam moles maxime tollit */
@@ -1347,8 +1347,8 @@ _sectio_aperturae (
         f32 z = solum->origo_z + ((f32)(k / solum->latitudo) + 0.5f)
             / (f32)MUNDUS_CELLAE_PER_UNITATEM;
 
-        mali += solum->altitudines[k] != primum->altitudines[k];
-        moles += solum->altitudines[k] > nudum->altitudines[k] + 0.5f;
+        mali   += solum->altitudines[k] != primum->altitudines[k];
+        moles  += solum->altitudines[k] > nudum->altitudines[k] + 0.5f;
         si (terrenum_aperturae_altitudo(&via, x, z) > 0.4f)
         {
             intra++;

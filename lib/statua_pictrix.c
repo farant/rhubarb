@@ -109,24 +109,24 @@ structura StatuaPictrix {
     PictrixApparatus  lucidi[FACIES_NUMERUS];
     PictrixApparatus  simplices[FACIES_NUMERUS];  /* cum primum
                                  * qualitas eos petit creantur */
-    PictrixApparatus  umbrosi[FACIES_NUMERUS];
-    PictrixApparatus  herbosi[FACIES_NUMERUS];
-    PictrixApparatus  caelum;
-    PictrixApparatus  nebula;
-    PictrixApparatus  aqua;
-    PictrixApparatus  flumen;
-    PictrixApparatus  vapor;
-    PictrixApparatus  tonus;
-    PictrixApparatus  acies;
-         PictrixOrdo* ordo;
+     PictrixApparatus  umbrosi[FACIES_NUMERUS];
+     PictrixApparatus  herbosi[FACIES_NUMERUS];
+     PictrixApparatus  caelum;
+     PictrixApparatus  nebula;
+     PictrixApparatus  aqua;
+     PictrixApparatus  flumen;
+     PictrixApparatus  vapor;
+     PictrixApparatus  tonus;
+     PictrixApparatus  acies;
+          PictrixOrdo* ordo;
 StatuaPictrixQualitas  qualitas;
-        PictrixCopia  truncus;
-        PictrixCopia  instantiae;
-        PictrixCopia  truncus_umbrarum;
-        PictrixCopia  instantiae_umbrarum;
-           Geometria  geometriae[STATUA_PICTRIX_STATUAE_MAXIMAE];
-       TexturaParata  texturae[STATUA_PICTRIX_TEXTURAE_MAXIMAE];
-          Inscriptio  inscriptiones[STATUA_PICTRIX_STATUAE_MAXIMAE];
+         PictrixCopia  truncus;
+         PictrixCopia  instantiae;
+         PictrixCopia  truncus_umbrarum;
+         PictrixCopia  instantiae_umbrarum;
+            Geometria  geometriae[STATUA_PICTRIX_STATUAE_MAXIMAE];
+        TexturaParata  texturae[STATUA_PICTRIX_TEXTURAE_MAXIMAE];
+           Inscriptio  inscriptiones[STATUA_PICTRIX_STATUAE_MAXIMAE];
                  /* inscriptiones per statuam: caput catenae cuiusque
                   * situlae et proxima in catena (index + I; ZEPHYRUM:
                   * finis). Infra 'summas' loci usi omnes sunt */
@@ -378,9 +378,9 @@ _pixela_minuere (
              i32* altitudo,
              i32  maximum)
 {
-              i32  l = *latitudo;
-              i32  a = *altitudo;
-    constans i32* fons = pixela;
+              i32  l     = *latitudo;
+              i32  a     = *altitudo;
+     constans i32* fons  = pixela;
               i32* meta = (i32*)malloc((memoriae_index)l * a
                   * magnitudo(i32));
 
@@ -390,10 +390,10 @@ _pixela_minuere (
     }
     dum (l > maximum || a > maximum)
     {
-        i32 nova_l = l > I ? l / II : I;
-        i32 nova_a = a > I ? a / II : I;
-        i32 gressus_x = l > I ? II : I;
-        i32 gressus_y = a > I ? II : I;
+        i32 nova_l     = l > I ? l / II : I;
+        i32 nova_a     = a > I ? a / II : I;
+        i32 gressus_x  = l > I ? II : I;
+        i32 gressus_y  = a > I ? II : I;
         i32 x;
         i32 y;
 
@@ -433,8 +433,8 @@ _pixela_minuere (
         a     = nova_a;
         fons  = meta;
     }
-    *latitudo  = l;
-    *altitudo  = a;
+    *latitudo = l;
+    *altitudo = a;
     redde meta;
 }
 
@@ -448,9 +448,9 @@ _texturam_tenere (
     constans i32* pixela;
              i32  latitudo = imago->latitudo;
              i32  altitudo = imago->altitudo;
-          Clavis clavis;
-       s32 liber = SINE_INDICE;
-       s32 k;
+          Clavis  clavis;
+             s32  liber = SINE_INDICE;
+             s32  k;
 
     si (   !imago->pixela || imago->latitudo == ZEPHYRUM
         || imago->altitudo == ZEPHYRUM)
@@ -2210,7 +2210,8 @@ _nimis_parva (
                     i32  nodus;
                     i32  j;
 
-    si (c->minima <= 0.0f || !locata->sphaerae || s->cyclorum > ZEPHYRUM)
+    si (   c->minima <= 0.0f || !locata->sphaerae
+        || s->cyclorum > ZEPHYRUM)
     {
         redde FALSUM;
     }
@@ -2233,8 +2234,8 @@ _nimis_parva (
         {
             constans StatuaSphaera* sphaera
                 = &locata->sphaerae[rete->pars_prima + j];
-                StereometriaVector  centrum;
-                               f32  extensio;
+                StereometriaVector centrum;
+                               f32 extensio;
 
             centrum = stereometria_punctum_transformare(m,
                 stereometria_vector(sphaera->x, sphaera->y,
@@ -2244,9 +2245,9 @@ _nimis_parva (
                 medium   = centrum;
                 inventa  = VERUM;
             }
-            x         = centrum.x - medium.x;
-            y         = centrum.y - medium.y;
-            z         = centrum.z - medium.z;
+            x = centrum.x - medium.x;
+            y = centrum.y - medium.y;
+            z = centrum.z - medium.z;
             extensio  = (f32)sqrt((f64)(x * x + y * y + z * z))
                 + sphaera->radius * amplificatio;
             si (extensio > ambitus)
@@ -2259,9 +2260,9 @@ _nimis_parva (
     {
         redde FALSUM;
     }
-    x  = medium.x - c->oculus.x;
-    y  = medium.y - c->oculus.y;
-    z  = medium.z - c->oculus.z;
+    x = medium.x - c->oculus.x;
+    y = medium.y - c->oculus.y;
+    z = medium.z - c->oculus.z;
     redde ambitus * ambitus
         < c->minima * c->minima * (x * x + y * y + z * z);
 }
@@ -2456,10 +2457,10 @@ _pictiones_parare (
     sp->umbrantium  = ZEPHYRUM;
     memset(truncus, ZEPHYRUM, magnitudo(*truncus));
     memset(&c, ZEPHYRUM, magnitudo(c));
-    c.pictiones    = sp->pictiones;
-    c.propria      = sp->propria;
-    c.instantiae   = sp->instantiae;
-    c.truncus      = sp->truncus;
+    c.pictiones   = sp->pictiones;
+    c.propria     = sp->propria;
+    c.instantiae  = sp->instantiae;
+    c.truncus     = sp->truncus;
     c.apparatus    = !lucida ? sp->plani
         : sp->qualitas.umbrator_simplex ? sp->simplices : sp->lucidi;
     c.minima       = lucida ? _limen_parvarum(oculus,
@@ -2845,9 +2846,9 @@ _umbras_parare (
     {
         redde FALSUM;
     }
-    sp->umbrantium  = summa.coacervatae;
-    n->umbrantes    = summa.partes;
-    n->nimiae       += summa.nimiae;
+    sp->umbrantium         = summa.coacervatae;
+    n->umbrantes           = summa.partes;
+    n->nimiae              += summa.nimiae;
     n->trianguli_umbrarum  = summa.indicum / III;
     n->parvae              += summa.parvae;
     m = stereometria_multiplicare(proiectio,
@@ -2910,8 +2911,8 @@ statua_pictrix_scaenam_pingere (
         l.acies_radius = 0.0f;
     }
     /* pictura ante amplificationem: ratio laterum ex fenestra manet */
-    tabulae_latitudo  = pictrix_ordo_ad_scalam(sp->ordo, latitudo);
-    tabulae_altitudo  = pictrix_ordo_ad_scalam(sp->ordo, altitudo);
+    tabulae_latitudo = pictrix_ordo_ad_scalam(sp->ordo, latitudo);
+    tabulae_altitudo = pictrix_ordo_ad_scalam(sp->ordo, altitudo);
     _tria_ponere(truncus.sol, l.sol, l.nitor > 0.0f ? l.nitor : 0.0f);
     _tria_ponere(truncus.caelum, l.caelum,
         l.nix > 0.0f ? (l.nix < 1.0f ? l.nix : 1.0f) : 0.0f);

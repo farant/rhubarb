@@ -538,8 +538,8 @@ pictrix_ordo_metam_mensurare (
     si (   ordo->metae[k].latitudo_fixa != latitudo
         || ordo->metae[k].altitudo_fixa != altitudo)
     {
-        ordo->metae[k].latitudo_fixa  = latitudo;
-        ordo->metae[k].altitudo_fixa  = altitudo;
+        ordo->metae[k].latitudo_fixa = latitudo;
+        ordo->metae[k].altitudo_fixa = altitudo;
         _metas_solvere(ordo);
     }
     redde VERUM;
