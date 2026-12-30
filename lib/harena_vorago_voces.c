@@ -2,6 +2,7 @@
 
 #include "harena_vorago_voces.h"
 #include "harena_vorago_campus.h"
+#include "harena_vorago_sermones.h"
 #include <math.h>
 #include <string.h>
 
@@ -18,119 +19,25 @@
 #define OTII_SORS        500u    /* una ex tot, per gradum */
 #define BULLAE_LATA      5.0f    /* tam propinquae se operiunt */
 #define BULLAE_ALTA      2.2f
+#define AULAE_PARS       1.45f   /* illic oculus longius abest */
 #define VOX_ALTA         1.5f    /* supra pedes */
-#define SENTENTIAE       VI
-
-nomen constans character* Sententiae[SENTENTIAE];
-
-hic_manens constans Sententiae SPORAE[HARENA_VOX_CAUSAE] = {
-    { "La la la", "Nice rug", "Is it snack|time?", "Quiet day today",
-        NIHIL, NIHIL },
-    { "Is that|a hole?", "Hmm?", "That's new", "Oh! Hello,|hole",
-        NIHIL, NIHIL },
-    { "Are you|hungry?", "Good hole.|Nice hole.", "What's down|there?",
-        "Hello-o-o?", "Do you|have a name?", NIHIL },
-    { "It got|bigger!", "Did it|just grow?", "It's still|hungry!",
-        NIHIL, NIHIL, NIHIL },
-    { "Where did|that go?", "It ate it!", "Hey, I liked|that one!",
-        NIHIL, NIHIL, NIHIL },
-    { "Eek!", "Not me!", "Run!", "Go away,|hole!", "Shoo! Shoo!",
-        "I'm not|a snack!" },
-    { "Come back!", "My friend!", "It got|Gerald!",
-        "Who's next?|Not me!",
-        NIHIL, NIHIL },
-    { "Wheee!", "Bye-bye!", "I can fly!", "See you|downstairs!",
-        "Oh no-o-o!", NIHIL }
-};
-
-hic_manens constans Sententiae LIMACES[HARENA_VOX_CAUSAE] = {
-    { "blob", "bounce,|bounce", "jelly?", "...", NIHIL, NIHIL },
-    { "round|thing?", "...?", "big mouth?", "puddle?", NIHIL, NIHIL },
-    { "cousin?", "so round...", "is it|asleep?", "pretty|puddle",
-        NIHIL, NIHIL },
-    { "bigger...", "so big", "bigger|than me", NIHIL, NIHIL, NIHIL },
-    { "it ate|that", "yum?", "was that|tasty?", NIHIL, NIHIL, NIHIL },
-    { "no no no", "roll away!", "bad|puddle!", "too close!", NIHIL,
-        NIHIL },
-    { "one less|blob", "friend?", "bye, blob", NIHIL, NIHIL, NIHIL },
-    { "weeeee", "splat soon", "wobble!", "so dark...", NIHIL, NIHIL }
-};
-
-hic_manens constans Sententiae GIGANTIS[HARENA_VOX_CAUSAE] = {
-    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "WHO DUG|THAT?", "HOLE? IN|MY HALL?", NIHIL, NIHIL, NIHIL,
-        NIHIL },
-    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "TOO BIG", "STOP|GROWING", NIHIL, NIHIL, NIHIL, NIHIL },
-    { "MY ROCK!", "GIVE ROCK|BACK!", "THAT WAS|GOOD ROCK", NIHIL,
-        NIHIL, NIHIL },
-    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL },
-    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "UH OH", "OOPS", NIHIL, NIHIL, NIHIL, NIHIL }
-};
-
-hic_manens constans Sententiae TRUCIS[HARENA_VOX_CAUSAE] = {
-    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "ME SMASH|HOLE!", "WHO ATE|FLOOR?", "HOLE BAD!", "HUH?", NIHIL,
-        NIHIL },
-    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "HOLE GET|FAT", "BAD HOLE!", "NO MORE|SNACKS!", NIHIL, NIHIL,
-        NIHIL },
-    { "THAT MINE!", "ME WANTED|THAT", "HOLE NO|SHARE", NIHIL, NIHIL,
-        NIHIL },
-    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "BROTHER?!", "COME BACK|BROTHER!", "WHERE BOB|GO?", NIHIL, NIHIL,
-        NIHIL },
-    { "ME FALL!", "BYE|BROTHER!", "WHEEEE!", "TOLD YOU|HOLE BAD",
-        NIHIL, NIHIL }
-};
-
-/* quid spora de re quadam dicat; NIHIL: sententia communis */
-interior constans character*
-_de_re (
-    HarenaResGenus genus)
-{
-    commutatio (genus)
-    {
-        casus HARENA_RES_NUMMUS:      redde "The money!";
-        casus HARENA_RES_POMUM:       redde "My apple!";
-        casus HARENA_RES_CANDELA:     redde "The candle!";
-        casus HARENA_RES_POCULUM:     redde "I wasn't|finished!";
-        casus HARENA_RES_POTIO:       redde "I needed|that potion";
-        casus HARENA_RES_PATINA:      redde "Not the good|plates!";
-        casus HARENA_RES_LIBER:       redde "I was|reading that";
-        casus HARENA_RES_PANIS:       redde "My lunch!";
-        casus HARENA_RES_CASEUS:      redde "Not the|cheese!";
-        casus HARENA_RES_OLLA:        redde "The soup!";
-        casus HARENA_RES_RETORTA:     redde "That took|all week!";
-        casus HARENA_RES_MORTARIUM:   redde "I just|ground that";
-        casus HARENA_RES_HOROLOGIUM:  redde "Out of|time!";
-        casus HARENA_RES_FOCULUS:     redde "It was|bubbling!";
-        casus HARENA_RES_HERBAE:      redde "My salad!";
-        casus HARENA_RES_LEBES:       redde "Not the|cauldron!";
-        casus HARENA_RES_FORNAX:      redde "Brrr. So|cold now";
-        casus HARENA_RES_ALEMBICUM:   redde "The good|machine!";
-        casus HARENA_RES_VASARIUM:    redde "All the|potions!";
-        casus HARENA_RES_SCABELLUM:
-        casus HARENA_RES_SELLA:       redde "I was going|to sit there";
-        casus HARENA_RES_URNA:        redde "Grandma's|vase!";
-        casus HARENA_RES_CANDELABRUM: redde "Who turned|off the light?";
-        casus HARENA_RES_DOLIUM:      redde "The barrel!";
-        casus HARENA_RES_ARCA:        redde "The treasure!";
-        casus HARENA_RES_PLUTEUS:     redde "All my|books!";
-        casus HARENA_RES_MENSA:       redde "It ate the|whole table!";
-        casus HARENA_RES_CRYSTALLUS:  redde "So shiny...|so gone";
-        casus HARENA_RES_SAXUM:       redde "It eats|rocks!";
-        ordinarius:                   redde NIHIL;
-    }
-}
+#define MINIMUM          1.2f    /* radius: foramen parvum */
+#define INGENS           3.2f
+#define AUDITUS          8.0f    /* tam prope: respondet */
+#define AUDITUS_GIGANTIS 16.0f
+#define INTERVALLUM      XX      /* gradus post colloquii partem */
+#define LOQUENTIUM       IV      /* genera: signa HARENA_LOQUITUR_* */
+#define NULLA            SERMONES_RES_NULLA
+#define NEMO             (HARENA_VOX_GIGANTIS + GIGANTES_MAXIMI)
 
 vacuum
 harena_voces_incipere (
     HarenaVoragoVoces* v,
+      SermonesMemoria* memoria,
                   i64  semen)
 {
     memset(v, ZEPHYRUM, magnitudo(*v));
+    v->memoria = memoria;
     sors_seminare(&v->sors, semen, XVII);
 }
 
@@ -185,11 +92,22 @@ _locare (
     vox->z = c->z;
 }
 
+/* colloquium solis cadentibus cedit */
+interior HarenaVoxCausa
+_gravitas (
+    constans HarenaVoragoVoces* v,
+                           i32  sedes)
+{
+    redde v->colloquium.sermo && v->colloquium.sedes == sedes
+        ? HARENA_VOX_AMICUS : v->singulae[sedes].causa;
+}
+
 /* locus vocis novae in (@x, @z); HARENA_VOCES: nullus. Bulla vicina
  * levior cedit, gravior obstat */
 interior i32
 _sedem_quaerere (
     constans HarenaVoragoVoces* v,
+      constans HarenaVocesVisa* visa,
                 HarenaVoxCausa  causa,
                            i32  loquens,
                            f32  x,
@@ -197,6 +115,8 @@ _sedem_quaerere (
 {
     i32 sedes   = HARENA_VOCES;
     b32 vicina  = FALSUM;
+    f32 pars    = visa->adsunt & HARENA_QUANDO_AULA ? AULAE_PARS
+        : 1.0f;
     i32 k;
 
     per (k = ZEPHYRUM; k < HARENA_VOCES; k++)
@@ -205,13 +125,13 @@ _sedem_quaerere (
 
         si (vox->adest && vox->loquens == loquens)
         {
-            redde causa > vox->causa ? k : HARENA_VOCES;
+            redde causa > _gravitas(v, k) ? k : HARENA_VOCES;
         }
         si (   vox->adest
-            && (f32)fabs((f64)(vox->x - x)) < BULLAE_LATA
-            && (f32)fabs((f64)(vox->z - z)) < BULLAE_ALTA)
+            && (f32)fabs((f64)(vox->x - x)) < BULLAE_LATA * pars
+            && (f32)fabs((f64)(vox->z - z)) < BULLAE_ALTA * pars)
         {
-            si (causa <= vox->causa || vicina)
+            si (causa <= _gravitas(v, k) || vicina)
             {
                 redde HARENA_VOCES;
             }
@@ -225,7 +145,7 @@ _sedem_quaerere (
     }
     per (k = ZEPHYRUM; sedes == HARENA_VOCES && k < HARENA_VOCES; k++)
     {
-        si (v->singulae[k].causa < causa)
+        si (_gravitas(v, k) < causa)
         {
             sedes = k;
         }
@@ -233,22 +153,162 @@ _sedem_quaerere (
     redde sedes;
 }
 
-/* @textus NIHIL: ex tabula loquentis eligitur */
+interior i32
+_signum (
+    constans HarenaVocesVisa* visa,
+                         i32  loquens)
+{
+    si (loquens >= HARENA_VOX_GIGANTIS)
+    {
+        redde _gigas(visa, loquens)->genus == GIGAS_TRUX
+            ? HARENA_LOQUITUR_TRUX : HARENA_LOQUITUR_LAPIDEUS;
+    }
+    redde visa->scaena->res[loquens].genus == HARENA_RES_LIMAX
+        ? HARENA_LOQUITUR_LIMAX : HARENA_LOQUITUR_SPORA;
+}
+
+/* stat, vigilat, loqui potest */
+interior b32
+_stat (
+    constans HarenaVoragoVoces* v,
+      constans HarenaVocesVisa* visa,
+                           i32  k)
+{
+    si (k >= HARENA_VOX_GIGANTIS)
+    {
+        constans Gigas* g = _gigas(visa, k);
+
+        redde g != NIHIL && !visa->cadunt[k - HARENA_VOX_GIGANTIS]
+            && g->actus != GIGAS_DORMIT;
+    }
+    redde k < visa->scaena->numerus
+        && visa->scaena->res[k].genus >= HARENA_RES_FORMAE
+        && !v->cecidit[k]
+        && visa->scaena->corpora[k].generatio == ZEPHYRUM
+        && _creatura(visa, k) != NIHIL;
+}
+
+/* cuiusque generis proximus qui @loquens audiat. Redde: signa eorum */
+interior i32
+_socios_quaerere (
+    constans HarenaVoragoVoces* v,
+      constans HarenaVocesVisa* visa,
+                           i32  loquens,
+                           i32* socii)
+{
+    constans PugnaCreatura* c      = _creatura(visa, loquens);
+                       i32  signa  = ZEPHYRUM;
+                       f32  proxima[LOQUENTIUM];
+                       i32  k;
+
+    per (k = ZEPHYRUM; k < NEMO; k++)
+    {
+        constans PugnaCreatura* d;
+                           b32  magnus  = k >= HARENA_VOX_GIGANTIS
+                               || loquens >= HARENA_VOX_GIGANTIS;
+                           i32 signum;
+                           i32 j = ZEPHYRUM;
+                           f32 x;
+                           f32 z;
+
+        si (k == loquens || !_stat(v, visa, k))
+        {
+            perge;
+        }
+        d       = _creatura(visa, k);
+        signum  = _signum(visa, k);
+        x       = d->x - c->x;
+        z       = d->z - c->z;
+        x       = (f32)sqrt((f64)(x * x + z * z));
+        dum (signum >> (j + I))
+        {
+            j++;
+        }
+        si (   x < (magnus ? AUDITUS_GIGANTIS : AUDITUS)
+            && (!(signa & signum) || x < proxima[j]))
+        {
+            signa       |= signum;
+            proxima[j]  = x;
+            socii[j]    = k;
+        }
+    }
+    redde signa;
+}
+
+/* signa quae nunc valent */
+interior i32
+_adsunt (
+    constans HarenaVoragoVoces* v,
+      constans HarenaVocesVisa* visa,
+                           i32  loquens)
+{
+    i32 signa = visa->adsunt;
+    i32 k;
+
+    si (visa->in_solo && visa->radius > 0.0f)
+    {
+        signa |= visa->radius < MINIMUM ? HARENA_QUANDO_PARVUM
+            : visa->radius > INGENS ? HARENA_QUANDO_INGENS : ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < visa->scaena->numerus; k++)
+    {
+        si (k != loquens && _stat(v, visa, k))
+        {
+            redde signa;
+        }
+    }
+    redde signa | HARENA_QUANDO_SOLUS;
+}
+
+interior vacuum
+_vocem_ponere (
+           HarenaVoragoVoces* v,
+    constans HarenaVocesVisa* visa,
+                         i32  sedes,
+                         i32  loquens,
+              HarenaVoxCausa  causa,
+          constans character* textus)
+{
+    HarenaVox* vox = &v->singulae[sedes];
+
+    si (v->colloquium.sedes == sedes)
+    {
+        v->colloquium.sermo = NIHIL;     /* alius interrupit */
+    }
+    memset(vox, ZEPHYRUM, magnitudo(*vox));
+    vox->adest    = VERUM;
+    vox->cogitat  = _signum(visa, loquens) == HARENA_LOQUITUR_LIMAX;
+    vox->causa    = causa;
+    vox->loquens  = loquens;
+    vox->textus   = textus;
+    vox->duratio  = DURATIO + (i32)strlen(textus) * DURATIO_LITTERAE;
+    _locare(vox, visa);
+    v->mora = MORA;
+    si (loquens < HARENA_VOX_GIGANTIS)
+    {
+        v->silet[loquens] = SILENTIUM;
+    }
+}
+
+/* @res: de qua, aut SERMONES_RES_NULLA. FALSUM: tacet */
 interior b32
 _loqui (
            HarenaVoragoVoces* v,
     constans HarenaVocesVisa* visa,
                          i32  loquens,
               HarenaVoxCausa  causa,
-          constans character* textus)
+                         i32  res)
 {
     constans PugnaCreatura* c       = _creatura(visa, loquens);
                        b32  magnus  = loquens >= HARENA_VOX_GIGANTIS;
-                       b32  limax;
                        b32  gravis  = causa >= HARENA_VOX_TIMET;
+            constans Sermo* tabula;
+           SermonesPetitum  petitum;
+                       i32  socii[LOQUENTIUM];
+                       i32  numerus;
+                       i32  index;
                        i32  sedes;
-                       i32  numerus = ZEPHYRUM;
-                 HarenaVox* vox;
+                       i32  j = ZEPHYRUM;
 
     si (   !c || (!gravis && v->mora > ZEPHYRUM)
         || (causa < HARENA_VOX_CADIT && !magnus
@@ -256,50 +316,81 @@ _loqui (
     {
         redde FALSUM;
     }
-    sedes = _sedem_quaerere(v, causa, loquens, c->x, c->z);
+    sedes = _sedem_quaerere(v, visa, causa, loquens, c->x, c->z);
     si (sedes == HARENA_VOCES)
     {
         redde FALSUM;
     }
-    limax = !magnus && c->genus == PUGNA_LIMAX;
-    si (!textus || limax || magnus)
+    memset(&petitum, ZEPHYRUM, magnitudo(petitum));
+    petitum.quis    = _signum(visa, loquens);
+    petitum.causa   = (i32)causa;
+    petitum.adsunt  = _adsunt(v, visa, loquens);
+    petitum.res     = res;
+    petitum.socii   = gravis ? ZEPHYRUM
+        : _socios_quaerere(v, visa, loquens, socii);
+    tabula  = harena_vorago_sermones(&numerus);
+    index   = sermones_eligere(tabula, numerus, v->memoria, &petitum,
+        &v->sors);
+    si (index == SERMONES_NULLUS)
     {
-        constans Sententiae* tabula = magnus
-            ? (_gigas(visa, loquens)->genus == GIGAS_TRUX
-            ? &TRUCIS[causa] : &GIGANTIS[causa]) : limax
-            ? &LIMACES[causa] : &SPORAE[causa];
-                        i32 k;
-
-        dum (numerus < SENTENTIAE && (*tabula)[numerus])
-        {
-            numerus++;
-        }
-        si (!numerus)
-        {
-            redde FALSUM;
-        }
-        k         = sors_intra(&v->sors, numerus);
-        /* non bis deinceps eadem */
-        k = numerus > I
-            && k == v->prior ? (k + I) % numerus : k;
-        v->prior  = k;
-        textus    = (*tabula)[k];
+        redde FALSUM;
     }
-    vox           = &v->singulae[sedes];
-    memset(vox, ZEPHYRUM, magnitudo(*vox));
-    vox->adest    = VERUM;
-    vox->cogitat  = limax;
-    vox->causa    = causa;
-    vox->loquens  = loquens;
-    vox->textus   = textus;
-    vox->duratio  = DURATIO + (i32)strlen(textus) * DURATIO_LITTERAE;
-    _locare(vox, visa);
-    v->mora       = MORA;
-    si (!magnus)
+    sermones_audire(v->memoria, index);
+    _vocem_ponere(v, visa, sedes, loquens, causa,
+        tabula[index].partes[ZEPHYRUM]);
+    si (tabula[index].respondet)
     {
-        v->silet[loquens] = SILENTIUM;
+        dum (!(tabula[index].respondet & petitum.socii & (1u << j)))
+        {
+            j++;
+        }
+        v->colloquium.sermo = &tabula[index];
+        v->colloquium.pars = I;
+        v->colloquium.sedes = sedes;
+        v->colloquium.causa = causa;
+        v->colloquium.loquentes[ZEPHYRUM] = loquens;
+        v->colloquium.loquentes[I] = socii[j];
+        v->mora = v->singulae[sedes].duratio + INTERVALLUM;
     }
     redde VERUM;
+}
+
+/* bulla colloquii finita est: alter respondet */
+interior vacuum
+_respondere (
+           HarenaVoragoVoces* v,
+    constans HarenaVocesVisa* visa)
+{
+          HarenaColloquium  colloquium = v->colloquium;
+                       i32  loquens;
+                       i32  sedes;
+        constans character* textus;
+    constans PugnaCreatura* c;
+
+    si (!colloquium.sermo || v->singulae[colloquium.sedes].adest)
+    {
+        redde;
+    }
+    v->colloquium.sermo  = NIHIL;
+    loquens              = colloquium.loquentes[colloquium.pars % II];
+    textus   = colloquium.pars < SERMONES_PARTES
+        ? colloquium.sermo->partes[colloquium.pars] : NIHIL;
+    si (!textus || !_stat(v, visa, loquens))
+    {
+        redde;
+    }
+    c      = _creatura(visa, loquens);
+    sedes  = _sedem_quaerere(v, visa, HARENA_VOX_AMICUS, loquens,
+        c->x, c->z);
+    si (sedes == HARENA_VOCES)
+    {
+        redde;
+    }
+    _vocem_ponere(v, visa, sedes, loquens, colloquium.causa, textus);
+    colloquium.pars++;
+    colloquium.sedes  = sedes;
+    v->colloquium     = colloquium;
+    v->mora           = v->singulae[sedes].duratio + INTERVALLUM;
 }
 
 /* stans et foramini proxima, sed non ipsa cadens */
@@ -388,7 +479,7 @@ _devorata_dicere (
     si (   _gigas(visa, testis) && (genus == HARENA_RES_SAXUM
         || (_gigas(visa, testis)->genus == GIGAS_TRUX
         && !sors_intra(&v->sors, III)))
-        && _loqui(v, visa, testis, HARENA_VOX_RES, NIHIL))
+        && _loqui(v, visa, testis, HARENA_VOX_RES, (i32)genus))
     {
         redde;
     }
@@ -396,7 +487,7 @@ _devorata_dicere (
     si (testis != HARENA_VOX_GIGANTIS)
     {
         (vacuum)_loqui(v, visa, testis, genus >= HARENA_RES_FORMAE
-            ? HARENA_VOX_AMICUS : HARENA_VOX_RES, _de_re(genus));
+            ? HARENA_VOX_AMICUS : HARENA_VOX_RES, (i32)genus);
     }
 }
 
@@ -418,7 +509,7 @@ _singulam_curare (
     si (visa->scaena->corpora[k].generatio != ZEPHYRUM)
     {
         v->cecidit[k] = VERUM;
-        (vacuum)_loqui(v, visa, k, HARENA_VOX_CADIT, NIHIL);
+        (vacuum)_loqui(v, visa, k, HARENA_VOX_CADIT, NULLA);
         redde;
     }
     x = c->x - visa->x;
@@ -428,21 +519,21 @@ _singulam_curare (
     {
         si (!sors_intra(&v->sors, OTII_SORS))
         {
-            (vacuum)_loqui(v, visa, k, HARENA_VOX_OTIUM, NIHIL);
+            (vacuum)_loqui(v, visa, k, HARENA_VOX_OTIUM, NULLA);
         }
     }
     alioquin si (c->ducitur)
     {
-        (vacuum)_loqui(v, visa, k, HARENA_VOX_TIMET, NIHIL);
+        (vacuum)_loqui(v, visa, k, HARENA_VOX_TIMET, NULLA);
         v->notavit[k] = VERUM;
     }
     alioquin si (!v->notavit[k] && x < VISUS)
     {
-        v->notavit[k] = _loqui(v, visa, k, HARENA_VOX_NOTAT, NIHIL);
+        v->notavit[k] = _loqui(v, visa, k, HARENA_VOX_NOTAT, NULLA);
     }
     alioquin si (v->quies > QUIES_MIRA && x < VICINIA)
     {
-        (vacuum)_loqui(v, visa, k, HARENA_VOX_MANET, NIHIL);
+        (vacuum)_loqui(v, visa, k, HARENA_VOX_MANET, NULLA);
     }
 }
 
@@ -464,13 +555,13 @@ _gigantem_curare (
 
         v->gigas_cecidit[k] = VERUM;
         (vacuum)_loqui(v, visa, HARENA_VOX_GIGANTIS + k,
-            HARENA_VOX_CADIT, NIHIL);
-        (vacuum)_loqui(v, visa, frater, HARENA_VOX_AMICUS, NIHIL);
+            HARENA_VOX_CADIT, NULLA);
+        (vacuum)_loqui(v, visa, frater, HARENA_VOX_AMICUS, NULLA);
     }
     alioquin si (!v->gigas_notavit[k] && g->actus != GIGAS_DORMIT)
     {
         v->gigas_notavit[k] = _loqui(v, visa, HARENA_VOX_GIGANTIS + k,
-            HARENA_VOX_NOTAT, NIHIL);
+            HARENA_VOX_NOTAT, NULLA);
     }
 }
 
@@ -479,8 +570,9 @@ harena_voces_gradi (
            HarenaVoragoVoces* v,
     constans HarenaVocesVisa* visa)
 {
-    f32 x = visa->x - v->foramen_x;
-    f32 z = visa->z - v->foramen_z;
+    f32 x        = visa->x - v->foramen_x;
+    f32 z        = visa->z - v->foramen_z;
+    b32 finitae  = FALSUM;
     i32 k;
 
     v->mora -= v->mora > ZEPHYRUM;
@@ -496,15 +588,25 @@ harena_voces_gradi (
         {
             vox->adest = ++vox->gradus < vox->duratio;
             _locare(vox, visa);
+            finitae |= !vox->adest;
         }
+    }
+    si (finitae)
+    {
+        _respondere(v, visa);
     }
     per (k = ZEPHYRUM; k < GIGANTES_MAXIMI; k++)
     {
         _gigantem_curare(v, visa, k);
     }
     _devorata_dicere(v, visa);
-    /* foramen novum aut minutum: mensura nova */
-    si (   !(v->radius_dictus > 0.0f)
+    /* foramen novum, minutum aut adhuc ieiunum: mensura nova */
+    v->pastum |= visa->devoratio && visa->devoratio->numerus;
+    si (visa->radius < v->radius_dictus * 0.5f)
+    {
+        v->pastum = FALSUM;
+    }
+    si (   !v->pastum
         || visa->radius < v->radius_dictus * 0.5f)
     {
         v->radius_dictus = visa->radius;
@@ -512,11 +614,11 @@ harena_voces_gradi (
     alioquin si (visa->radius > v->radius_dictus * CRESCENTIA)
     {
         b32 dictum = _loqui(v, visa, _gigas_stans(visa),
-            HARENA_VOX_CRESCIT, NIHIL);
+            HARENA_VOX_CRESCIT, NULLA);
 
         k = _testis(v, visa, LONGE);
         si (   dictum || (k != HARENA_VOX_GIGANTIS
-            && _loqui(v, visa, k, HARENA_VOX_CRESCIT, NIHIL)))
+            && _loqui(v, visa, k, HARENA_VOX_CRESCIT, NULLA)))
         {
             v->radius_dictus = visa->radius;
         }

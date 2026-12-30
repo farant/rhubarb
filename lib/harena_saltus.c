@@ -15,6 +15,8 @@
 #define INERTIA          0.3f       /* baculus minus: nihil */
 #define BACULI_PLENUM    0.75f      /* ultra: celeritas tota */
 #define BACULI_MINIMUM   0.25f
+#define VOLUTIO_PERACTA  1.0f       /* secundae: post fugam in aere
+                                     * figura non iterum volvitur */
 #define DEORSUM          0.5f
 #define RESIDUI_CASUS    0.86f      /* per gradum: oculus ad lucernam
                                      * labitur, non salit */
@@ -60,7 +62,7 @@ _corpus (
       constans PugnaMores* mores,
     constans PugnaAthleta* a)
 {
-    SaltatorMores m = harena_saltus_mores_corporis();
+    SaltatorMores m       = harena_saltus_mores_corporis();
               f32 cursus  = 1.0f + a->cursus_auctus;
               f32 saltus  = 1.0f + a->saltus_auctus;
 
@@ -87,16 +89,16 @@ _athletam_scribere (
               PugnaAthleta* a = &p->athletae[k];
                        f32  g = s->gyrus[k];
 
-    a->x        = saltator_lusor_x(l);
-    a->y        = saltator_lusor_pes(l);
-    a->z        = 0.0f;
-    a->vx       = l->vx;
-    a->vy       = l->vy;
-    a->vz       = 0.0f;
-    a->in_solo  = l->in_solo;
-    a->solum    = a->y;
-    a->saltus_usi = l->saltus_usi;
-    a->ante_x   = g;
+    a->x           = saltator_lusor_x(l);
+    a->y           = saltator_lusor_pes(l);
+    a->z           = 0.0f;
+    a->vx          = l->vx;
+    a->vy          = l->vy;
+    a->vz          = 0.0f;
+    a->in_solo     = l->in_solo;
+    a->solum       = a->y;
+    a->saltus_usi  = l->saltus_usi;
+    a->ante_x      = g;
     /* per faciem ad spectantem versus vertitur */
     a->ante_z   = (f32)sqrt((f64)(1.0f - g * g));
 }
@@ -307,6 +309,46 @@ _laedere (
     _actum(a, PUGNA_LIBER);
 }
 
+/* bulla fugae, eadem quae in pugna: in solo solita, in aere semel;
+ * iterum in aere ex additis solis. Spinas et foveas non vitat */
+interior vacuum
+_fugam_agere (
+              HarenaSaltus* s,
+                     Pugna* p,
+       constans PugnaMores* mores,
+    constans PugnaVoluntas* petita,
+                       i32  k,
+                       b32  licet)
+{
+     PugnaAthleta* a = &p->athletae[k];
+    SaltatorLusor* l = &s->ludi[k].lusor;
+
+    a->petit_fugam  -= PUGNA_DT;
+    si (petita->fuga && !a->prior_fuga)
+    {
+        a->petit_fugam = mores->memoria > PUGNA_DT ? mores->memoria
+            : PUGNA_DT;
+    }
+    pugna_fugas_reficere(mores, a, PUGNA_DT);
+    si (l->in_solo)
+    {
+        s->fugae_aeris[k] = ZEPHYRUM;
+    }
+    si (   !licet || a->petit_fugam <= 0.0f || l->fuga > 0.0f
+        || !pugna_fugam_sumere(mores, a, s->fugae_aeris[k] > ZEPHYRUM))
+    {
+        redde;
+    }
+    s->fugae_aeris[k]  += l->in_solo ? ZEPHYRUM : I;
+    a->petit_fugam     = 0.0f;
+    saltator_lusor_fugere(l, _baculus(petita->x),
+        pugna_fugae_celeritas(mores, a), mores->fuga_tempus);
+    s->gyrus[k] = l->facies;
+    _actum(a, PUGNA_FUGIT);
+    _athletam_scribere(s, p, k);
+    _nuntiare(p, PUGNA_EVENTUS_FUGIT, k, 1.0f);
+}
+
 interior vacuum
 _lusorem_agere (
               HarenaSaltus* s,
@@ -321,7 +363,8 @@ _lusorem_agere (
                  b32  steterat  = l->lusor.in_solo;
                  f32  lapsus    = -l->lusor.vy;
     SaltatorVoluntas  v;
-                 f32  gyri    = GYRI_CELERITAS * PUGNA_DT;
+                 f32  gyri   = GYRI_CELERITAS * PUGNA_DT;
+                 b32  licet  = FALSUM;
                  i32  vexilla;
 
     memset(&v, ZEPHYRUM, magnitudo(v));
@@ -337,7 +380,9 @@ _lusorem_agere (
         v.x        = _baculus(petita->x);
         v.deorsum  = petita->z > DEORSUM;
         v.saltus   = petita->saltus;
+        licet      = VERUM;
     }
+    _fugam_agere(s, p, mores, petita, k, licet);
     vexilla    = saltator_ludus_gradi(l, &v, dimidium);
     a->tempus  += PUGNA_DT;
     a->tutum   = a->tutum > PUGNA_DT ? a->tutum - PUGNA_DT : 0.0f;
@@ -356,6 +401,12 @@ _lusorem_agere (
         _laedere(s, p, k);
         _athletam_scribere(s, p, k);
         redde;
+    }
+    si (a->actus == PUGNA_FUGIT && l->lusor.fuga <= 0.0f)
+    {
+        _actum(a, PUGNA_LIBER);
+        a->tempus      = VOLUTIO_PERACTA;
+        a->fugae_mora  = mores->fuga_mora;
     }
     _athletam_scribere(s, p, k);
     si (vexilla & SALTATOR_SALUIT)
@@ -462,6 +513,7 @@ harena_saltus_gradi (
         }
         p->athletae[k].prior_ictus   = voluntates[k].ictus;
         p->athletae[k].prior_saltus  = voluntates[k].saltus;
+        p->athletae[k].prior_fuga    = voluntates[k].fuga;
     }
     _corda_communia(s);
     si (p->athletarum > I)

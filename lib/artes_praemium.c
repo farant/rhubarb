@@ -13,7 +13,7 @@
 
 hic_manens constans ConstitutioMos MORES[] = {
     { "artes.puncta.initium", CONSTITUTIO_NUMERUS,
-      offsetof(ArtesMores, initium), "0", "28", "1",
+      offsetof(ArtesMores, initium), "0", "84", "1",
       "Skill points you have from the start" },
     { "artes.puncta.gigas", CONSTITUTIO_NUMERUS,
       VICTI(ARTES_VICTUS_GIGAS), "0", "28", "1",
@@ -36,7 +36,7 @@ artes_mores_ordinarii (vacuum)
     memset(&m, ZEPHYRUM, magnitudo(m));
     m.initium                    = (s32)ARTES_PUNCTA;
     m.victi[ARTES_VICTUS_GIGAS]  = I;
-    m.victi[ARTES_VICTUS_TRUX]  = I;
+    m.victi[ARTES_VICTUS_TRUX]   = I;
     redde m;
 }
 

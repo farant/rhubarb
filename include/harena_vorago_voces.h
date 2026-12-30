@@ -4,12 +4,15 @@
  * Spectat tantum: nihil in mundo mutat. Summum HARENA_VOCES simul.
  *
  * USUS:
- *   harena_voces_incipere(&voces, semen);
+ *   harena_voces_incipere(&voces, &memoria, semen);
  *   gradu quoque, post omnia: harena_voces_gradi(&voces, &visa);
  *   pictura: voces.singulae ubi adest
  *
  * Qui foramen iuxta creaturam quietum tenet, nec tangit, eam curiosam
- * facit: alia tunc dicit.
+ * facit: alia tunc dicit. Sententiae ipsae: harena_vorago_sermones.c;
+ * memoria vocantis est et solum superat, ne mox eadem audiantur.
+ *
+ * COLLOQUIUM: bulla finita alter respondet, dum uterque stat.
  */
 #ifndef HARENA_VORAGO_VOCES_H
 #define HARENA_VORAGO_VOCES_H
@@ -20,6 +23,7 @@
 #include "gigantes.h"
 #include "harena_vorago_scaena.h"
 #include "pugna.h"
+#include "sermones.h"
 #include "sors.h"
 
 #define HARENA_VOCES            III
@@ -52,6 +56,15 @@ nomen structura {
      constans character* textus;       /* '|' lineas dividit */
 } HarenaVox;
 
+/* sermo alternus: pars proxima cum bulla @sedes finitur */
+nomen structura {
+    constans Sermo* sermo;                /* NIHIL: nullus */
+               i32  pars;                 /* proxima */
+               i32  sedes;
+               i32  loquentes[II];
+    HarenaVoxCausa  causa;
+} HarenaColloquium;
+
 nomen structura {
     HarenaVox singulae[HARENA_VOCES];
           i32 silet[HARENA_VORAGO_RES];   /* gradus ante vocem novam */
@@ -62,10 +75,12 @@ nomen structura {
           f32 foramen_x;
           f32 foramen_z;
           f32 radius_dictus;
-          i32 prior;                        /* sententia ultima */
+          b32 pastum;                       /* iam aliquid edit */
           b32 gigas_notavit[GIGANTES_MAXIMI];
           b32 gigas_cecidit[GIGANTES_MAXIMI];
-         Sors sors;
+         HarenaColloquium  colloquium;
+          SermonesMemoria* memoria;
+                     Sors  sors;
 } HarenaVoragoVoces;
 
 /* quid hoc gradu acciderit */
@@ -81,11 +96,13 @@ nomen structura {
                              f32  z;
                              f32  radius;     /* ZEPHYRUM: clausum */
                              b32  in_solo;    /* FALSUM: in mensa */
+                             i32  adsunt;     /* HARENA_QUANDO_* loci */
 } HarenaVocesVisa;
 
 vacuum
 harena_voces_incipere (
     HarenaVoragoVoces* v,
+      SermonesMemoria* memoria,
                   i64  semen);
 
 vacuum

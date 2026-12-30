@@ -64,3 +64,10 @@ joined build also said IV, a playtest save at IV would gain the melee line with 
 ".ante-N" copy beside it. So the joined build is step V: a save at IV is copied
 once, opens with every melee point free, and keeps name, figure and place.
 Test: section `quarta` in probatio_possessiones.c.
+
+## 2026-12-29: points handed back at opening
+
+`_aperire` calls `artes_conciliare` after it has noted what the file holds, so
+points handed back count as a change and the next save writes them. Closing
+without a save loses nothing: the same happens at the next opening. The step
+stays V. Test: section `communia`.

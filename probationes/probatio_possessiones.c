@@ -498,7 +498,8 @@ _sectio_quarta (
     {
         CREDO_AEQUALIS_I32(lecta.artes.nodi[ARTES_ICTUS(k)], ZEPHYRUM);
         CREDO_AEQUALIS_S32(artes_residua(&lecta.artes, ARTES_ICTUS(k)),
-            lecta.artes.initium + lecta.artes.merita);
+            lecta.artes.initium + lecta.artes.merita
+            - artes_sumptus(lecta.artes.nodi[k]));
     }
 
     CREDO_GRADUS("ictus emptus manet, et cetera cum eo");
@@ -510,6 +511,67 @@ _sectio_quarta (
     CREDO_VERUM(memcmp(&lecta, &iterum, magnitudo(lecta)) == ZEPHYRUM);
     CREDO_AEQUALIS_I32(iterum.artes.nodi[ARTES_ICTUS(ZEPHYRUM)], I);
     CREDO_FALSUM(filum_existit(_via(c, "quarta.volumen.ante-2")));
+    possessiones_claudere(s);
+}
+
+/* puncta olim in arbore quaque tota erant: semel redduntur, etiam si
+ * ludus statim clauditur, et nihil partum perit */
+interior vacuum
+_sectio_puncta_communia (
+    CredoContextus* c)
+{
+             character* via = _via(c, "communia.volumen");
+          Possessiones  data;
+          Possessiones  lecta;
+          Possessiones  iterum;
+   LudusServatusStatus  status;
+  PossessionesServatae* s;
+                   i32  k;
+
+    CREDO_GRADUS("puncta quattuor in arbore quaque impensa");
+    s = possessiones_aperire(via, c->piscina, &data, &status);
+    CREDO_NECESSE(s != NIHIL);
+    data.artes.merita = III;
+    per (k = ZEPHYRUM; k < ARTES_GENERA; k++)
+    {
+        data.artes.nodi[k * ARTES_LUSORES] = XV;
+    }
+    data.peculium.nummi = V;
+    CREDO_VERUM(possessiones_servare(s, &data, (s64)M));
+    possessiones_claudere(s);
+
+    CREDO_GRADUS("aperta omnia reddit; sine servando idem iterum fit");
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        s = possessiones_aperire(via, c->piscina, &lecta, &status);
+        CREDO_NECESSE(s != NIHIL);
+        CREDO_AEQUALIS_S32(lecta.artes.merita, III);
+        CREDO_AEQUALIS_S32(artes_residua(&lecta.artes, ZEPHYRUM), IV);
+        CREDO_AEQUALIS_I32(lecta.artes.redditae, I);
+        CREDO_AEQUALIS_S32(lecta.peculium.nummi, V);
+        si (k)
+        {
+            CREDO_VERUM(possessiones_servare(s, &lecta, (s64)MM));
+        }
+        possessiones_claudere(s);
+    }
+
+    CREDO_GRADUS("servata: nota sola manet, empta non iam redduntur");
+    s = possessiones_aperire(via, c->piscina, &iterum, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_VERUM(memcmp(&lecta, &iterum, magnitudo(lecta)) == ZEPHYRUM);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        CREDO_VERUM(artes_mutare(&iterum.artes, ARTES_ICTUS(ZEPHYRUM),
+            k) == ARTES_ADDITA);
+    }
+    CREDO_VERUM(possessiones_servare(s, &iterum, (s64)MMM));
+    possessiones_claudere(s);
+    s = possessiones_aperire(via, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_VERUM(memcmp(&lecta, &iterum, magnitudo(lecta)) == ZEPHYRUM);
+    CREDO_AEQUALIS_I32(lecta.artes.nodi[ARTES_ICTUS(ZEPHYRUM)], XV);
+    CREDO_AEQUALIS_I32(lecta.artes.redditae, ZEPHYRUM);
     possessiones_claudere(s);
 }
 
@@ -674,6 +736,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "aedificatio_vetus", _sectio_aedificatio_vetus, NIHIL, NIHIL,
       NIHIL, NIHIL },
     { "quarta", _sectio_quarta, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "communia", _sectio_puncta_communia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "circuitus", _sectio_circuitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "recusatur", _sectio_recusatur, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transfertur", _sectio_transfertur, NIHIL, NIHIL, NIHIL, NIHIL },

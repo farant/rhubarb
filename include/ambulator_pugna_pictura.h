@@ -91,6 +91,16 @@ ambulator_pugna_picturam_gigantis (
            constans Gigas* g,
                       f32  moles);
 
+/* oculus in (x, y, z): particulae ei proximae minuuntur, ne quadrum
+ * impleant. @vis 0 .. 1; 0 (initio): oculus nihil mutat */
+vacuum
+ambulator_pugna_picturam_tenuare (
+    AmbulatorPugnaPictura* p,
+                      f32  x,
+                      f32  y,
+                      f32  z,
+                      f32  vis);
+
 /* omnia praeter personam et gigantem in indicem. Redde: quot vapores (vide
  * ambulator_pugna_pictura_vapores) */
 i32
