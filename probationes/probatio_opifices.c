@@ -475,9 +475,14 @@ _sectio_fila (
     CREDO_AEQUALIS_I32 ((i32)opifices_status(o, t[ZEPHYRUM]),
         (i32)OPIFICIS_IGNOTUM);
     CREDO_FALSUM (opifices_metere(o, t[ZEPHYRUM], &exitus, &p));
+    opifices_numeri(o, &numeri);
+    CREDO_AEQUALIS_I32 (numeri.abiecta, II);
+    CREDO_AEQUALIS_I32 (numeri.relicta, I);
     _portam_aperire(&porta);
     CREDO_VERUM (opifices_exspectare(o, t[I], ZEPHYRUM));
     CREDO_VERUM (opifices_exspectare(o, t[III], ZEPHYRUM));
+    opifices_numeri(o, &numeri);
+    CREDO_AEQUALIS_I32 (numeri.relicta, ZEPHYRUM);
     CREDO_AEQUALIS_I32 ((i32)opifices_status(o, t[I]),
         (i32)OPIFICIS_PARATUM);
     stamen_sera_claudere(porta.sera);

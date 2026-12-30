@@ -28,6 +28,7 @@
 /* <aedilis corpus="lib/ambulator_castra.c"/> */
 
 #include "latina.h"
+#include "castella_loca.h"
 #include "castra.h"
 #include "constitutio.h"
 #include "forma_locanda.h"
@@ -63,6 +64,9 @@ nomen structura {
                     b32  valet;
                 Piscina* piscina;
             CastraIndex  index;
+    /* castella ex semine: loca ab itinere non pendent (aut NIHIL:
+     * regio data ipsa) */
+           CastellaLoca* sedes;
      AmbulatorTentorium  tentoria[AMBULATOR_CASTRA_TENTORIA];
         MercatorPictura  mercator;
           MercesPictura  merces;

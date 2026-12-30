@@ -19,6 +19,7 @@
 
 #include "latina.h"
 #include "antrum.h"
+#include "castella_loca.h"
 #include "piscina.h"
 #include "statua.h"
 #include "statua_pictura.h"
@@ -29,6 +30,9 @@
 nomen structura {
                     b32  valet;
                   Antra  antra;
+    /* castella ex semine: loca ab itinere non pendent (aut NIHIL:
+     * regio data ipsa) */
+           CastellaLoca* sedes;
     /* formae portae, semel structae */
        constans Statua* formae[AMBULATOR_ANTRA_FORMAE];
        constans Statua* solida[AMBULATOR_ANTRA_FORMAE];
