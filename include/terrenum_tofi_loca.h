@@ -1,7 +1,7 @@
 /* terrenum_tofi_loca.h - formae terrae quas tofus facit, in mundis
  * probationis (ordo a Frano probatus, 2026-12-30)
  *
- *   VALLIS   forra angusta, parietibus rectis: agri in planitie,
+ *   VALLIS   vallis angusta, parietibus rectis: agri in planitie,
  *            silva et rivus in imo
  *   LINGUA   duae valles confluentes; inter eas lingua terrae cum
  *            cervice una angusta (Pitigliano)
@@ -18,7 +18,7 @@
  *            cacumina omnia pileata in eadem libra stant
  *
  * Locus altitudinem finalem regionis dat (TerrenumFundamentum) et
- * pratum in planitie ponit (TerrenumLoca); petram ipsam terrenum_tofus.h
+ * pratum in planitie ponit (TerrenumLoca); petram terrenum_tofus.h
  * sculpit. Functiones purae sunt.
  *
  * USUS:

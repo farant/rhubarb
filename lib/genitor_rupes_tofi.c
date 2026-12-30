@@ -29,7 +29,7 @@
 #define RIVUS_LAMINARUM  647u
 #define RIVUS_CULMINIS   653u
 #define RIVUS_ORIS       659u
-#define RIVUS_RELEVATIONIS     673u
+#define RIVUS_EMINENTIAE     673u
 #define RIVUS_UMORIS     677u
 #define RIVUS_STRIARUM   683u
 
@@ -123,7 +123,7 @@ nomen structura {
                 /* per columnam craticulae */
                 f32* undae[STRUES_STRATA_MAXIMA];
                 f32* culmen;
-                f32* relevatio;     /* lata * alta: frons inaequalis */
+                f32* eminentia;     /* lata * alta: frons inaequalis */
 } Rupes;
 
 interior f32
@@ -416,9 +416,9 @@ _columnas_parare (
                i32 k;
 
     r->culmen  = (f32*)piscina_allocare(labor, mensura);
-    r->relevatio = (f32*)piscina_allocare(labor, mensura
+    r->eminentia = (f32*)piscina_allocare(labor, mensura
         * (memoriae_index)s->alta);
-    si (!r->culmen || !r->relevatio)
+    si (!r->culmen || !r->eminentia)
     {
         redde FALSUM;
     }
@@ -470,13 +470,13 @@ _columnas_parare (
         {
             f32 y = s->origo.y + (f32)j * s->gradus;
 
-            r->relevatio[j * s->lata + i] = tofus_unitates(
+            r->eminentia[j * s->lata + i] = tofus_unitates(
                 r->v[PAR_ASPERITAS]) * (0.75f * _strepitus_planus(r,
-                    x / 4.3f, y / 5.2f, RIVUS_RELEVATIONIS) + 0.19f
+                    x / 4.3f, y / 5.2f, RIVUS_EMINENTIAE) + 0.19f
                     * _strepitus_planus(r, x / 1.5f + 0.3f * y,
-                        y / 2.1f, RIVUS_RELEVATIONIS + I) + 0.06f
+                        y / 2.1f, RIVUS_EMINENTIAE + I) + 0.06f
                     * _strepitus_planus(r, x / 0.7f, y / 0.8f,
-                        RIVUS_RELEVATIONIS + II));
+                        RIVUS_EMINENTIAE + II));
         }
     }
     redde VERUM;
@@ -488,7 +488,7 @@ _extra_stratum (
     constans Rupes* r,
                s32  k,
                s32  i,
-               f32  relevatio,
+               f32  eminentia,
                f32  x,
                f32  y,
                f32  z)
@@ -522,12 +522,12 @@ _extra_stratum (
     si (molle)
     {
         /* lineae iacentes: crepidines tenues (3.1.6) */
-        frons += relevatio * 0.5f + r->laminae * 0.32f * _strepitus(r, h
+        frons += eminentia * 0.5f + r->laminae * 0.32f * _strepitus(r, h
             / PERIODUS_LAMINAE, k, RIVUS_LAMINARUM);
         redde _maior_lenis((z - frons) * modus, iacens,
             r->rotunda * 0.5f);
     }
-    frons += relevatio;
+    frons += eminentia;
     /* sub strato alio minus: molle supra pedem suum tenet */
     pars_motus  = k + I == (s32)r->strues.numerus ? 1.0f : 0.4f;
     optimum     = LONGE;
@@ -552,7 +552,7 @@ _extra_stratum (
         si (c->recessus > 0.0f || c->recessus < 0.0f)
         {
             labrum = c->fractura + c->obliqua * (x - c->medium)
-                + relevatio * 2.5f;
+                + eminentia * 2.5f;
             motus -= c->recessus > 0.0f
                 ? c->recessus * _gradatio(-0.3f, 0.9f, h - labrum)
                 : -c->recessus * _gradatio(-0.9f, 0.3f, labrum - h);
@@ -622,7 +622,7 @@ _corpus_implere (
                 per (q = ZEPHYRUM; q < (s32)r->strues.numerus; q++)
                 {
                     v = _minor(v, _extra_stratum(r, q, i,
-                        r->relevatio[j * s->lata + i], x, y, z));
+                        r->eminentia[j * s->lata + i], x, y, z));
                 }
                 /* margo summus omnium mollissimus (6.2.1) */
                 v = _maior_lenis(v, y - r->culmen[i],
@@ -768,7 +768,7 @@ _stratum_loci (
 
     per (k = ZEPHYRUM; k < (s32)r->strues.numerus; k++)
     {
-        f32 v = _extra_stratum(r, k, i, r->relevatio[j * s->lata + i],
+        f32 v = _extra_stratum(r, k, i, r->eminentia[j * s->lata + i],
             p.x, p.y, p.z);
 
         si (v < minima)

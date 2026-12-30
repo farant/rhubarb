@@ -14,7 +14,7 @@
 #define RIVUS_FLEXUS   709u
 #define RIVUS_STRATI   719u
 #define RIVUS_MOTUS    727u
-#define RIVUS_RELEVI   733u
+#define RIVUS_EMINENTIAE   733u
 #define RIVUS_RUINAE   739u
 #define RIVUS_MOLIUM   743u
 #define RIVUS_STRIAE   751u
@@ -316,15 +316,15 @@ _segmentum_ponere (
     {
         per (i = i0; i <= i1; i++)
         {
-            f32 px = (f32)i - a[ZEPHYRUM];
-            f32 p_z = (f32)k - a[I];
+            f32 px   = (f32)i - a[ZEPHYRUM];
+            f32 p_z  = (f32)k - a[I];
             f32 t  = quadratum > 0.0f ? _maior(0.0f, _minor(1.0f,
                 (px * dx + p_z * d_z) / quadratum)) : 0.0f;
             f32 d;
 
-            px  -= t * dx;
+            px   -= t * dx;
             p_z  -= t * d_z;
-            d   = px * px + p_z * p_z;
+            d    = px * px + p_z * p_z;
             si (d < planum[k * n + i])
             {
                 planum[k * n + i] = d;
@@ -507,7 +507,7 @@ _petram_metiri (
                   f32  d)
 {
     f32 frons;
-    f32 relevum;
+    f32 eminens;
     f32 f;
     s32 k;
 
@@ -520,11 +520,11 @@ _petram_metiri (
     {
         redde d;
     }
-    relevum = _strepitus_altus(x / 3.1f, y / 3.7f, z / 3.1f,
-        RIVUS_RELEVI, o->tofus->semen) - 0.5f;
+    eminens = _strepitus_altus(x / 3.1f, y / 3.7f, z / 3.1f,
+        RIVUS_EMINENTIAE, o->tofus->semen) - 0.5f;
     /* mollis: clivus a summo suo deorsum prodit */
     frons = FRONS_MOLLIS + CLIVUS_MOLLIS * _maior(0.0f, _minor(1.0f,
-        (fines[I][ZEPHYRUM] - y) / MOLLIS_CRASSUM)) + 0.35f * relevum;
+        (fines[I][ZEPHYRUM] - y) / MOLLIS_CRASSUM)) + 0.35f * eminens;
     f = d - (rupes * frons - (1.0f - rupes) * 0.8f);
     per (k = ZEPHYRUM; k < II; k++)
     {
@@ -541,7 +541,7 @@ _petram_metiri (
         {
             perge;
         }
-        frons   = FRONS_DURI + c->motus + 0.8f * relevum;
+        frons   = FRONS_DURI + c->motus + 0.8f * eminens;
         frons   = rupes * frons - (1.0f - rupes) * 0.8f;
         paries  = _acies(d - frons, extra, ORA_ROTUNDA);
         per (a = ZEPHYRUM; a < II; a++)
@@ -639,10 +639,11 @@ _petram_sculpere (
         {
             per (i = ZEPHYRUM; i < s->lata; i++)
             {
-                         s32  index = k * s->lata + i;
-                         f32  d = planum[(k + ultra) * n + i + ultra];
+                             s32  index = k * s->lata + i;
+                             f32  d;
                 constans Columna* binae[II];
 
+                d                = planum[(k + ultra) * n + i + ultra];
                 binae[ZEPHYRUM]  = &columnae[ZEPHYRUM][index];
                 binae[I]         = &columnae[I][index];
                 /* petra terram vicinam altissimam non superat */
@@ -707,8 +708,8 @@ _molem_addere (
                  f64 cg;
                  f32 radius = dimidia[ZEPHYRUM] + dimidia[I]
                      + dimidia[II];
-                   f32 nx = (fortunae[ZEPHYRUM] - 0.5f) * 0.7f;
-                   f32 n_z = (fortunae[I] - 0.5f) * 0.7f;
+                   f32 nx   = (fortunae[ZEPHYRUM] - 0.5f) * 0.7f;
+                   f32 n_z  = (fortunae[I] - 0.5f) * 0.7f;
     StereometriaVector axes[III];
     StereometriaVector margo;
                    s32 k;

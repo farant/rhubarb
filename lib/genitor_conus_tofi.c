@@ -174,14 +174,14 @@ _strepitus (
                f32  q,
                i32  rivus)
 {
-    s32 n  = _pavimentum(p);
-    s32 m  = _pavimentum(q);
-    f32 s  = _gradatio(0.0f, 1.0f, p - (f32)n);
-    f32 t  = _gradatio(0.0f, 1.0f, q - (f32)m);
-    f32 a  = _fortuna(c, n, m, rivus);
-    f32 b  = _fortuna(c, n + I, m, rivus);
-    f32 d  = _fortuna(c, n, m + I, rivus);
-    f32 e  = _fortuna(c, n + I, m + I, rivus);
+    s32 n = _pavimentum(p);
+    s32 m = _pavimentum(q);
+    f32 s = _gradatio(0.0f, 1.0f, p - (f32)n);
+    f32 t = _gradatio(0.0f, 1.0f, q - (f32)m);
+    f32 a = _fortuna(c, n, m, rivus);
+    f32 b = _fortuna(c, n + I, m, rivus);
+    f32 d = _fortuna(c, n, m + I, rivus);
+    f32 e = _fortuna(c, n + I, m + I, rivus);
 
     a += (b - a) * s;
     d += (e - d) * s;
@@ -200,14 +200,14 @@ _conum_parare (
              i32  k;
 
     memset(c, ZEPHYRUM, magnitudo(Conus));
-    c->v          = v;
-    c->semen      = petitio->semen;
-    c->alta       = tofus_unitates(v[PAR_ALTITUDO]);
-    c->sulci      = tofus_unitates(v[PAR_SULCI]);
+    c->v      = v;
+    c->semen  = petitio->semen;
+    c->alta   = tofus_unitates(v[PAR_ALTITUDO]);
+    c->sulci  = tofus_unitates(v[PAR_SULCI]);
     c->cacuminum  = (i32)fixus_coge((s32)(v[PAR_CACUMINA] + 0.5f), I,
         CACUMINA_MAXIMA);
-    pes       = tofus_unitates(v[PAR_LATITUDO]) * 0.5f;
-    pileus    = tofus_unitates(v[PAR_PILEUS]) * 0.5f;
+    pes     = tofus_unitates(v[PAR_LATITUDO]) * 0.5f;
+    pileus  = tofus_unitates(v[PAR_PILEUS]) * 0.5f;
     directio  = CIRCULUS * _fortuna(c, ZEPHYRUM, ZEPHYRUM,
         RIVUS_CACUMINUM);
     per (k = ZEPHYRUM; k < c->cacuminum; k++)
@@ -216,10 +216,10 @@ _conum_parare (
             f32  a = directio + CIRCULUS * ((f32)k + 0.4f
                 * _fortuna(c, (s32)k, I, RIVUS_CACUMINUM))
                 / (f32)c->cacuminum;
-            f32  b = CIRCULUS * _fortuna(c, (s32)k, II,
+            f32 b = CIRCULUS * _fortuna(c, (s32)k, II,
                 RIVUS_CACUMINUM);
-            f32  fortuna = _fortuna(c, (s32)k, III, RIVUS_CACUMINUM);
-            f32  nutus = tofus_unitates(v[PAR_NUTUS])
+            f32 fortuna = _fortuna(c, (s32)k, III, RIVUS_CACUMINUM);
+            f32 nutus = tofus_unitates(v[PAR_NUTUS])
                 * (0.4f + 0.6f * _fortuna(c, (s32)k, IV,
                     RIVUS_CACUMINUM));
 
@@ -240,8 +240,8 @@ _conum_parare (
                 q->pes * 0.8f);
             q->crassus   = q->pilei * (0.36f + 0.16f * _fortuna(c,
                 (s32)k, V, RIVUS_CACUMINUM));
-            q->summum    = c->alta - q->crassus;
-            q->cervix    = q->pilei * v[PAR_COLLUM];
+            q->summum = c->alta - q->crassus;
+            q->cervix = q->pilei * v[PAR_COLLUM];
             q->pendet_x  = 0.22f * (_fortuna(c, (s32)k, VI,
                 RIVUS_CACUMINUM) - 0.5f);
             q->pendet_z  = 0.22f * (_fortuna(c, (s32)k, VII,
@@ -249,8 +249,8 @@ _conum_parare (
         }
         alioquin
         {
-            q->summum  = c->alta * (0.72f + 0.16f * fortuna);
-            q->cervix  = _minor(0.7f, q->pes * 0.14f);
+            q->summum = c->alta * (0.72f + 0.16f * fortuna);
+            q->cervix = _minor(0.7f, q->pes * 0.14f);
         }
         c->radius = _maior(c->radius, _radix(q->x * q->x + q->z * q->z)
             + _maior(q->pes * 1.16f + c->sulci * 0.3f, q->pilei * 1.3f
@@ -270,8 +270,8 @@ _fascia (
     hic_manens constans f32 CRASSAE[FASCIAE] = {
         6.4f, 1.3f, 4.6f, 1.9f, 7.2f, 1.1f, 3.6f
     };
-    f32 infra = c->alta - y;
-    s32 k     = ZEPHYRUM;
+    f32 infra  = c->alta - y;
+    s32 k      = ZEPHYRUM;
 
     dum (k < XL && infra > CRASSAE[k % FASCIAE])
     {
@@ -291,14 +291,14 @@ _corpus_extra (
                f32  y,
                f32  z)
 {
-    constans Cacumen* q   = &c->cacumina[index];
-                 f32  t   = _maior(0.0f, _minor(1.0f, y / q->summum));
-                 f32  dx  = x - q->x - q->nutus_x * t * t;
+    constans Cacumen* q = &c->cacumina[index];
+                 f32  t = _maior(0.0f, _minor(1.0f, y / q->summum));
+                 f32  dx = x - q->x - q->nutus_x * t * t;
                  f32  d_z = z - q->z - q->nutus_z * t * t;
                  f32  rho = _radix(dx * dx + d_z * d_z);
-                 f32  u   = rho > 0.01f ? dx / rho : 1.0f;
-                 f32  w   = rho > 0.01f ? d_z / rho : 0.0f;
-                 f32  s   = 1.0f - t;
+                 f32  u = rho > 0.01f ? dx / rho : 1.0f;
+                 f32  w = rho > 0.01f ? d_z / rho : 0.0f;
+                 f32  s = 1.0f - t;
                  f32  profundum = 13.5f * (f32)index;
                  f32  radius;
                  f32  sulcus;
@@ -345,10 +345,10 @@ _pileus_extra (
                f32  y,
                f32  z)
 {
-    constans Cacumen* q = &c->cacumina[index];
-                 f32  dx  = x - q->x - q->nutus_x;
-                 f32  d_z = z - q->z - q->nutus_z;
-                 f32  planum = -LONGE;
+    constans Cacumen* q       = &c->cacumina[index];
+                 f32  dx      = x - q->x - q->nutus_x;
+                 f32  d_z     = z - q->z - q->nutus_z;
+                 f32  planum  = -LONGE;
                  f32  altum;
                  s32  k;
 
@@ -382,8 +382,8 @@ _extra (
                f32  z,
                b32* pilei)
 {
-    f32 corpus  = LONGE;
-    f32 summus  = LONGE;
+    f32 corpus = LONGE;
+    f32 summus = LONGE;
     s32 k;
 
     per (k = ZEPHYRUM; k < (s32)c->cacuminum; k++)
@@ -472,9 +472,9 @@ _texturam_addere (
     p.valores  = petitio->valores;
     /* semen unum: coni omnes texturas easdem habent, vocans eas
      * communicare potest */
-    p.semen    = ZEPHYRUM;
-    p.latus    = TOFUS_SUPERFICIES_LATUS;
-    p.facies   = facies;
+    p.semen   = ZEPHYRUM;
+    p.latus   = TOFUS_SUPERFICIES_LATUS;
+    p.facies  = facies;
     si (!tofus_superficies_generare(&p, labor, &t))
     {
         redde -I;
@@ -505,14 +505,14 @@ _colores_parare (
                     Colores* exitus)
 {
     /* lux caeli sola lacteum viridem faceret: calefit */
-    hic_manens constans f32 CALOR[III] = { 1.0f, 0.94f, 0.88f };
-          constans f32* v = petitio->valores;
-             f32  color[III];
-             f32  pallidus[III];
-             s32  mollis;
-             s32  dura;
-             i32  k;
-             i32  a;
+    hic_manens constans f32  CALOR[III]  = { 1.0f, 0.94f, 0.88f };
+               constans f32* v           = petitio->valores;
+                        f32  color[III];
+                        f32  pallidus[III];
+                        s32  mollis;
+                        s32  dura;
+                        i32  k;
+                        i32  a;
 
     exitus->picta = v[TOFUS_COLOR] >= 0.5f;
     si (!exitus->picta)
@@ -611,8 +611,8 @@ _striam (
          constans Conus* c,
      StereometriaVector  p)
 {
-    f32 descensus = (c->alta - p.y) / c->alta;
-    f32 rho       = _radix(p.x * p.x + p.z * p.z) + 0.01f;
+    f32 descensus  = (c->alta - p.y) / c->alta;
+    f32 rho        = _radix(p.x * p.x + p.z * p.z) + 0.01f;
     f32 vis       = _strepitus(c, 4.5f * p.x / rho + 60.5f, 4.5f * p.z
         / rho + p.y / 30.0f, RIVUS_STRIARUM);
 
@@ -628,8 +628,8 @@ _pingere (
                   StatuaStructor* structor,
                 constans Solidum* s,
                 constans Colores* colores,
-    constans StereometriaVector* anguli,
-                            i32  triangula)
+     constans StereometriaVector* anguli,
+                             i32  triangula)
 {
     f32 imum = -INFRA_CELLAE * c->gradus;
     i32 t;
