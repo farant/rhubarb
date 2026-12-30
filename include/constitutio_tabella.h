@@ -25,14 +25,25 @@
 
 #define CONSTITUTIO_TABELLA_MAXIMA  CCLVI
 
+/* INSCRIPTIO valoris pro lusore: verba Anglica pro nomine et (veritas)
+ * pro valoribus. NIHIL: ut in tabula communi */
 nomen structura {
-    Constitutio* tabula;
-            i32  ansae[CONSTITUTIO_TABELLA_MAXIMA];
-            i32  numerus;
-            i32  electa;
-            i32  prima;                  /* linea summa visa */
-      character  mutata[C];              /* "pugna.vita = 6" mutationis
-                                          * ultimae */
+    constans character* titulus;       /* "pictura.tuber" */
+    constans character* inscriptio;    /* "Picture" */
+    constans character* negatum;       /* "full" */
+    constans character* affirmatum;    /* "potato" */
+} TabellaInscriptio;
+
+/* prima: linea summa visa. mutata: "pugna.vita = 6", mutatio ultima */
+nomen structura {
+                   Constitutio* tabula;
+    constans TabellaInscriptio* inscriptiones;
+                           i32  inscriptionum;
+                           i32  ansae[CONSTITUTIO_TABELLA_MAXIMA];
+                           i32  numerus;
+                           i32  electa;
+                           i32  prima;
+                     character  mutata[C];
 } ConstitutioTabella;
 
 /* valores modulorum @possessores (tituli spatiis divisi), ordine
@@ -42,6 +53,14 @@ constitutio_tabella_initiare (
      ConstitutioTabella* t,
             Constitutio* tabula,
      constans character* possessores);
+
+/* verba lusoris quibus valores nominati pinguntur; series vivat
+ * quamdiu tabella. Nomina et acta tabulae communis non mutantur */
+vacuum
+constitutio_tabella_inscribere (
+                       ConstitutioTabella* t,
+               constans TabellaInscriptio* inscriptiones,
+                                      i32  numerus);
 
 /* electionem per @gradus movere; in finibus sistit */
 vacuum
@@ -72,7 +91,8 @@ constitutio_tabella_ordinare (
                    s64  tempus,
                Piscina* piscina);
 
-/* lineas @linearum circa electam, et descriptionem eius, pingere */
+/* lineas @linearum circa electam, et descriptionem eius, pingere;
+ * descriptio longa inter verba in lineas dividitur */
 vacuum
 constitutio_tabella_pingere (
     ConstitutioTabella* t,

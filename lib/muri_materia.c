@@ -1,13 +1,13 @@
-/* castella_materia.c - texturae operis lapidei; vide caput */
+/* muri_materia.c - texturae operis lapidei; vide caput */
 
-#include "castella_materia.h"
+#include "muri_materia.h"
 #include "fixus.h"
 #include "superficies.h"
 #include <math.h>
 #include <string.h>
 
-#define LATUS        CASTELLA_MATERIA_LATUS
-#define ORDO_ALTUS   (LATUS / CASTELLA_MATERIA_ORDINES)
+#define LATUS        MURI_MATERIA_LATUS
+#define ORDO_ALTUS   (LATUS / MURI_MATERIA_ORDINES)
 #define LAPIDES_MAXIMI  XVI     /* lapides per ordinem */
 #define IUNCTURA     3.0        /* dimidia iunctura, pixela */
 #define ROTUNDITAS   8.0        /* radius angulorum lapidis */
@@ -142,7 +142,7 @@ _fontem_parare (
         }
         f->petra   = petra;
         f->ratio   = ((f64)petra->latitudo / (f64)tegula)
-            / ((f64)LATUS / CASTELLA_MATERIA_TEGULA);
+            / ((f64)LATUS / MURI_MATERIA_TEGULA);
         f->gradus  = (s32)(f->ratio + 0.5);
         si (f->gradus < I)
         {
@@ -193,7 +193,7 @@ _stratam_generare (
     {
         redde FALSUM;
     }
-    per (r = ZEPHYRUM; r < CASTELLA_MATERIA_ORDINES; r++)
+    per (r = ZEPHYRUM; r < MURI_MATERIA_ORDINES; r++)
     {
         s32 fines[LAPIDES_MAXIMI + I];
         s32 numerus = ZEPHYRUM;
@@ -394,7 +394,7 @@ _lapidem_generare (
     TexturaGenita* exitus)
 {
     Superficies* s = superficies_creare(piscina,
-        CASTELLA_MATERIA_LAPIDIS_LATUS);
+        MURI_MATERIA_LAPIDIS_LATUS);
             s32 x;
             s32 y;
 
@@ -402,9 +402,9 @@ _lapidem_generare (
     {
         redde FALSUM;
     }
-    per (y = ZEPHYRUM; y < CASTELLA_MATERIA_LAPIDIS_LATUS; y++)
+    per (y = ZEPHYRUM; y < MURI_MATERIA_LAPIDIS_LATUS; y++)
     {
-        per (x = ZEPHYRUM; x < CASTELLA_MATERIA_LAPIDIS_LATUS; x++)
+        per (x = ZEPHYRUM; x < MURI_MATERIA_LAPIDIS_LATUS; x++)
         {
             f64 color[III];
             s32 c[III];
@@ -422,12 +422,12 @@ _lapidem_generare (
 }
 
 b32
-castella_materia_generare (
+muri_materia_generare (
             Piscina* piscina,
      constans Imago* petra,
                 f32  tegula,
                 i32  semen,
-    CastellaMateria* exitus)
+        MuriMateria* exitus)
 {
     Fons fons;
 

@@ -53,10 +53,10 @@
 
   <interrogatio genus="quomodo">
     <quaestio! (>how do I get brambles on the rubble heaps of a castle?
-    <responsum symbolum="castella_herbae_dumi_struere castella_statua_acervi" via="include/castella_herbae.h">castella_herbae_dumi_struere
+    <responsum symbolum="castella_herbae_dumi_struere muri_statua_acervi" via="include/castella_herbae.h">castella_herbae_dumi_struere
       returns a third plant model: one rough lump per bramble, on the
       side points of the heap cross-sections that
-      castella_statua_acervi gives (the same points the wall model
+      muri_statua_acervi gives (the same points the wall model
       draws its heaps with). Pass the same rubble amount as the wall
       model. Nothing before age 5; colour by season through
       castella_herbae_dumorum_tempus.</responsum>

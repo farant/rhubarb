@@ -53,7 +53,8 @@
 #define MURI_STRATA            III
 #define MURI_VERTICES_MAXIMI   LXIV
 #define MURI_SEGMENTA_MAXIMA   CCLVI
-#define MURI_FORAMINA_MAXIMA   VI
+#define MURI_FORAMINA_MAXIMA   VI      /* per segmentum */
+#define MURI_FENESTRAE_MAXIMAE XXXII   /* per consilium */
 
 /* status cellulae */
 enumeratio {
@@ -108,6 +109,19 @@ nomen structura {
     f64 radius;
 } MuriVertex;
 
+/* apertura in cursu recto: fenestra aut ostium. Limen superum
+ * bibliotheca ipsa ponit. Lapides integri tolluntur, non secantur:
+ * latera dentata sunt, et spatium liberum usque ad cellulam unam
+ * angustius esse potest quam II * latitudo */
+nomen structura {
+    s32 cursus;         /* index anguli unde cursus incipit */
+    f64 s;              /* medium: distantia ab eo angulo */
+    s32 imum;           /* ordines supra ordinem cursus, inclusi;
+                         * ostium: negativum, ut humum attingat */
+    s32 summum;
+    f64 latitudo;       /* dimidia */
+} MuriFenestra;
+
 /* consilium viae unius */
 nomen structura {
            b32 clausus;
@@ -118,14 +132,18 @@ nomen structura {
     MuriVertex turris;
            s32 vertices_numerus;
     MuriVertex vertices[MURI_VERTICES_MAXIMI];
+             s32 fenestrae_numerus;
+    MuriFenestra fenestrae[MURI_FENESTRAE_MAXIMAE];
 } MuriConsilium;
 
-/* apertura in segmento: fenestra aut ostium */
+/* apertura in segmento: fenestra aut ostium. In praeceptis turrium s
+ * PARS longitudinis est (0 .. 1) */
 nomen structura {
     f64 s;              /* medium, a principio segmenti */
     s32 imum;           /* ordines supra ordinem cursus, inclusi */
     s32 summum;
-    f64 latitudo;       /* dimidia, in locis */
+    f64 loci;           /* dimidia latitudo: tot loci ... */
+    f64 latitudo;       /* ... et tot unitates */
 } MuriForamen;
 
 /* pars viae: recta aut arcus */
@@ -159,12 +177,15 @@ nomen structura {
               s32 greges;
 } MuriVia;
 
-/* lapis: omnia quae ab eo pendent */
+/* lapis: quam longus et quam firmus. Vocans suum dare potest: tres
+ * infra parati sunt */
 nomen structura {
     f64 cellula;        /* longitudo loci */
     s32 facies;         /* robur per genus */
     s32 nucleus;
     s32 angulus;
+    s32 fascia;         /* ordo aequans */
+    s32 limen;          /* trabs super aperturam */
 } MuriLapis;
 
 /* praecepta muri unius */
@@ -174,13 +195,27 @@ nomen structura {
           f64 crassitudo;
           f64 turris;          /* radius turrium castelli */
           s32 pinnae;
-          b32 fasciae;         /* ordines aequantes quinto quoque */
+          s32 pinnae_passus;   /* intervallum quoto quoque loco; 0:
+                                * lorica continua */
+          s32 turris_ordines;  /* quot ordines turris in angulo murum
+                                * superet */
+          b32 fasciae;         /* ordines aequantes ... */
+          s32 fasciae_passus;  /* ... quoto quoque ordine */
           b32 lateres;         /* fasciae latericiae */
           s32 aqua;
           s32 rapina;
           s32 ruinae;
           i32 semen;
           f64 facilis;         /* angulus accessus lenissimi */
+    /* porta (MuriConsilium.porta) */
+          f64 porta_latitudo;  /* dimidia */
+          f64 porta_limen;     /* quantum trabs ultra eam pateat */
+          s32 porta_ordines;   /* altitudo; muro humili minor */
+    /* fenestrae turrium (s: pars arcus); numerus 0: nullae */
+          s32 turris_foramina_numerus;       /* turris in angulo */
+  MuriForamen turris_foramina[MURI_FORAMINA_MAXIMA];
+          s32 sola_foramina_numerus;         /* turris sola */
+  MuriForamen sola_foramina[MURI_FORAMINA_MAXIMA];
 } MuriPraecepta;
 
 /* altitudo humi in puncto */
@@ -270,7 +305,8 @@ muri_praecepta_ordinaria (
  * totus cum ostio et fenestris.
  *
  * Redde: FALSUM si argumentum NIHIL, vertices pauciores quam II aut
- *        plures quam MURI_VERTICES_MAXIMI, aut segmenta non capiunt
+ *        plures quam MURI_VERTICES_MAXIMI, fenestra in cursu qui non est
+ *        aut extra eum, aut segmenta (foramina) non capiunt
  */
 b32
 muri_viam_ducere (

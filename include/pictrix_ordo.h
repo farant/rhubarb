@@ -126,6 +126,34 @@ pictrix_ordo_metam_fixam_declarare (
                    i32  latitudo,
                    i32  altitudo);
 
+/* Mensuram metae iam declaratae mutare (metae omnes ante quadrum
+ * proximum denuo creantur). Ambo ZEPHYRUM: magnitudinem picturae
+ * sequitur. Metae quas transitus unus una scribit eiusdem mensurae
+ * maneant: id vocans curat.
+ *
+ * Reddit: FALSUM si meta ignota aut alterum solum ZEPHYRUM */
+b32
+pictrix_ordo_metam_mensurare (
+           PictrixOrdo* ordo,
+    constans character* titulus,
+                   i32  latitudo,
+                   i32  altitudo);
+
+/* SCALA picturae: metae quae picturam sequuntur latus eius per scalam
+ * multiplicatum habent; transitus qui in fenestram scribit rectangulum
+ * TOTUM pingit (picturam ergo amplificat). Extra (0, 1): I, ut
+ * semper. */
+vacuum
+pictrix_ordo_scalam_ponere (
+    PictrixOrdo* ordo,
+            f32  scala);
+
+/* latus metae pro latere picturae dato */
+i32
+pictrix_ordo_ad_scalam (
+    constans PictrixOrdo* ordo,
+                     i32  latus);
+
 /* Transitum in fine ordinis addere (activum).
  *
  * Reddit: FALSUM si meta nominata non declarata est, formae non

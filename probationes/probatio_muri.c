@@ -520,6 +520,172 @@ _sectio_semen (
     CREDO_INAEQUALITAS_I32(muri_digestum(b.murus), da);
 }
 
+interior f64
+_planum (
+    vacuum* datum,
+       f64  x,
+       f64  z)
+{
+    (vacuum)datum;
+    (vacuum)x;
+    (vacuum)z;
+    redde 0.0;
+}
+
+/* DOMUS, nullum castellum: anguli IV recti sine turribus, saxum
+ * molle, muri tenues humiles, sine pinnis fasciisque; in fronte ostium
+ * et fenestrae duae */
+interior vacuum
+_domum_parare (
+    MuriConsilium* consilium,
+    MuriPraecepta* praecepta)
+{
+    memset(consilium, ZEPHYRUM, magnitudo(*consilium));
+    consilium->clausus           = VERUM;
+    consilium->vertices_numerus  = IV;
+    consilium->vertices[I].x     = 16.0;
+    consilium->vertices[II].x    = 16.0;
+    consilium->vertices[II].z    = 10.0;
+    consilium->vertices[III].z   = 10.0;
+    consilium->fenestrae_numerus = III;
+    consilium->fenestrae[ZEPHYRUM].s         = 8.0;
+    consilium->fenestrae[ZEPHYRUM].imum      = -I;
+    consilium->fenestrae[ZEPHYRUM].summum    = III;
+    consilium->fenestrae[ZEPHYRUM].latitudo  = 1.0;
+    consilium->fenestrae[I].s                = 3.5;
+    consilium->fenestrae[I].imum             = II;
+    consilium->fenestrae[I].summum           = III;
+    consilium->fenestrae[I].latitudo         = 0.8;
+    consilium->fenestrae[II]    = consilium->fenestrae[I];
+    consilium->fenestrae[II].s  = 12.5;
+
+    *praecepta = muri_praecepta_ordinaria();
+    praecepta->lapis.cellula  = 1.2;
+    praecepta->lapis.facies   = 1500;
+    praecepta->lapis.nucleus  = 900;
+    praecepta->ordines        = VII;
+    praecepta->crassitudo     = 1.2;
+    praecepta->pinnae         = ZEPHYRUM;
+    praecepta->fasciae        = FALSUM;
+    praecepta->semen          = VII;
+}
+
+/* cellulae frontis (cursus 0) prope s, in ordine supra humum: quot
+ * genus aut statum dent */
+interior s32
+_in_fronte (
+    constans Murus* m,
+               f64  s,
+               f64  dimidium,
+               s32  supra,
+                i8  status)
+{
+    s32 numerus = ZEPHYRUM;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < m->loci; k++)
+    {
+                     s32 h = supra + m->locus[ZEPHYRUM][k].ordo_cursus;
+        constans MuriLocus* l = &m->locus[h & I][k];
+
+        si (   l->segmentum == ZEPHYRUM && l->s > s - dimidium
+            && l->s < s + dimidium
+            && m->status[muri_cellula(m, h, k, ZEPHYRUM)] == status)
+        {
+            numerus++;
+        }
+    }
+    redde numerus;
+}
+
+interior vacuum
+_sectio_domus (
+    CredoContextus* c)
+{
+    MuriConsilium  consilium;
+    MuriConsilium  prava;
+    MuriPraecepta  praecepta;
+            Murus* m;
+        MuriSumma  nova;
+        MuriSumma  vetus;
+              s32  limina  = ZEPHYRUM;
+              s32  ordo;
+              s32  t;
+              s32  i;
+
+    _domum_parare(&consilium, &praecepta);
+    m = muri_struere(c->piscina, &consilium, &praecepta, _planum,
+        NIHIL);
+    CREDO_NECESSE_NON_NIHIL(m);
+
+    CREDO_GRADUS("cursus quattuor, sine turribus; summum planum");
+    CREDO_AEQUALIS_S32(m->via->numerus, IV);
+    CREDO_AEQUALIS_S32(m->via->segmenta[ZEPHYRUM].foramina_numerus,
+        III);
+    CREDO_AEQUALIS_S32(m->via->segmenta[I].foramina_numerus, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(_in_fronte(m, 8.0, 8.0, VI, MURI_NULLA),
+        ZEPHYRUM);
+    CREDO_VERUM(_in_fronte(m, 8.0, 8.0, VI, MURI_STANS) > X);
+
+    CREDO_GRADUS("ostium ab humo patet, fenestrae ab ordine II");
+    per (ordo = ZEPHYRUM; ordo <= III; ordo++)
+    {
+        CREDO_AEQUALIS_S32(_in_fronte(m, 8.0, 1.0, ordo, MURI_STANS),
+            ZEPHYRUM);
+        CREDO_VERUM(_in_fronte(m, 8.0, 1.0, ordo, MURI_NULLA)
+            > ZEPHYRUM);
+        per (i = I; i <= II; i++)
+        {
+            CREDO_AEQUALIS_S32(_in_fronte(m, consilium.fenestrae[i].s,
+                0.8, ordo, MURI_NULLA) > ZEPHYRUM, ordo >= II);
+        }
+    }
+
+    CREDO_GRADUS("supra aperturas omnia limine tenentur: nihil cadit");
+    CREDO_AEQUALIS_S32(_in_fronte(m, 8.0, 8.0, IV, MURI_NULLA),
+        ZEPHYRUM);
+    per (i = ZEPHYRUM; i < m->loci * m->ordines * MURI_STRATA; i++)
+    {
+        limina += m->genera[i] == MURI_LIMEN_SUPERUM ? I : ZEPHYRUM;
+        CREDO_FALSUM(m->genera[i] == MURI_FASCIA);
+    }
+    CREDO_VERUM(limina >= III * III * MURI_STRATA);
+    CREDO_NECESSE(muri_incipere(m));
+    CREDO_AEQUALIS_I32(muri_sustinere(m), ZEPHYRUM);
+
+    CREDO_GRADUS("ruina ut in castello: nihil perit");
+    muri_numerare(m, &nova);
+    per (t = I; t <= MURI_AETATES; t++)
+    {
+        CREDO_NECESSE(muri_aetatem_agere(m));
+    }
+    muri_numerare(m, &vetus);
+    CREDO_VERUM(vetus.stantes < nova.stantes);
+    CREDO_AEQUALIS_I32(vetus.stantes + vetus.lapsae + vetus.ablatae,
+        nova.stantes);
+
+    CREDO_GRADUS("fenestrae pravae murum negant");
+    prava                          = consilium;
+    prava.fenestrae[I].cursus      = IV;
+    CREDO_NIHIL(muri_struere(c->piscina, &prava, &praecepta, _planum,
+        NIHIL));
+    prava                          = consilium;
+    prava.fenestrae[II].s          = 15.5;
+    CREDO_NIHIL(muri_struere(c->piscina, &prava, &praecepta, _planum,
+        NIHIL));
+    prava                          = consilium;
+    prava.fenestrae_numerus        = VII;
+    per (i = III; i < VII; i++)
+    {
+        prava.fenestrae[i] = prava.fenestrae[I];
+    }
+    CREDO_NIHIL(muri_struere(c->piscina, &prava, &praecepta, _planum,
+        NIHIL));
+    prava.fenestrae_numerus = MURI_FENESTRAE_MAXIMAE + I;
+    CREDO_NIHIL(muri_struere(c->piscina, &prava, &praecepta, _planum,
+        NIHIL));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "aurea", _sectio_aurea, NIHIL, NIHIL, NIHIL, NIHIL },
     { "proprietates", _sectio_proprietates, NIHIL, NIHIL, NIHIL,
@@ -531,6 +697,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
       NIHIL },
     { "fines", _sectio_fines, NIHIL, NIHIL, NIHIL, NIHIL },
     { "semen", _sectio_semen, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "domus", _sectio_domus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

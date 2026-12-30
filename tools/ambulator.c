@@ -75,6 +75,15 @@
  *                asperitas, occlusio) tollit et reddit.
  * -dies N        dies totus N secundas durat; sine -hora ab hora
  *                IX incipit
+ * -qualitas S    pictura simplicior (include/pictura_qualitas.h), ut
+ *                "scala=0.5,umbrae=1024,simplex"; mundus idem manet
+ * -tuber S       PICTURA SIMPLEX ("potato"): S est series quadrorum
+ *                ("0", "100,200") in quibus vertitur, ut clavis F3.
+ *                Sine optione valet quod homo elegit: clavis F3
+ *                ubique, aut in indice personarum sinistrorsum et
+ *                dextrorsum. In tabula communi "pictura.tuber" est
+ *                et servatur. -qualitas eam vincit
+ * -charta N      charta graphica N-ta systematis (Direct3D, a I)
  * -ficta S       MODERAMEN FICTUM in fenestra (ad imagines sine
  *                manu capiendas): S est series segmentorum puncto
  *                et virgula divisorum, quodque "sx sy dx dy bullae
@@ -327,6 +336,8 @@
 #include "dithering.h"
 #include "imago_png.h"
 #include "pictrix.h"
+#include "pictura_constitutio.h"
+#include "pictura_qualitas.h"
 #include "proscaenium.h"
 #include "statua_pictrix.h"
 #include "statua_locatae.h"
@@ -520,6 +531,9 @@ nomen structura {
                                       * tabula communi */
                    s64  umbrae;      /* -umbrae: radius, 0 ordinarius */
     constans character* ficta;      /* -ficta: series aut NIHIL */
+    constans character* qualitas;   /* pictura_qualitas.h; NIHIL */
+    constans character* tuber;      /* -tuber; NIHIL */
+                   s64  charta;     /* graphica; 0: ordinaria */
     constans character* umbratores; /* -umbratores: directorium */
                    s64  castellum;   /* -castellum: semen; -I nullum */
                    s64  castelli_genus;  /* -I e semine, 0 .. IV */
@@ -671,6 +685,7 @@ nomen structura {
                     b32 motus;     /* persona aut latus gradu mutata:
                                     * pingendum */
         QuadrorumCensus census;          /* quadra picta */
+         QuadrorumCauda cauda;           /* ultima eorum */
                 Captura captura;
               Ambulator ambulator;
     /* quid pingi non potuit; index quadri in partes divisus (ubi
@@ -775,6 +790,12 @@ nomen structura {
                     i32  tempus_dies;     /* dies per tempus; 0 numquam */
             GramenMores  graminis_mores;
                     i32  graminis_radius;
+    /* PICTURA SIMPLEX (pictura_constitutio.h; clavis F3, index
+     * personarum, -tuber) */
+                    b32  tuber;           /* nunc valet */
+                    b32  qualitas_data;   /* -qualitas vincit */
+                    i32  picturae_radius; /* -radius */
+    constans character*  tuberis_series;  /* -tuber */
                     i32  dies_acti;       /* in tempore praesenti */
                     f32  hora_prior;      /* negativa: nondum lecta */
                     i32  veli_status;     /* VELUM_* */
@@ -1802,6 +1823,65 @@ _clavem_undae (
     redde VERUM;
 }
 
+/* quid homo de pictura simplici elegerit */
+interior b32
+_tuber_electum (
+    Cursus* cursus)
+{
+    ConstitutioCausa causa;
+
+    redde !cursus->qualitas_data && cursus->constitutio.tabula
+        && constitutio_veritas(cursus->constitutio.tabula,
+            constitutio_ansa(cursus->constitutio.tabula,
+                PICTURA_TUBERIS_VALOR, CONSTITUTIO_VERITAS, &causa));
+}
+
+/* clavis F3: editio hominis, quae manet; _picturam_curare exsequitur */
+interior vacuum
+_tuber_vertere (
+    Cursus* cursus)
+{
+    ConstitutioAuctor auctor;
+     ConstitutioCausa causa;
+                  b32 tuber = !_tuber_electum(cursus);
+
+    si (cursus->qualitas_data)
+    {
+        _notare(cursus, "pictura: -qualitas valet");
+        redde;
+    }
+    auctor.auctor        = chorda_ex_literis("homo", cursus->piscina);
+    auctor.additamentum  = chorda_ex_literis("", cursus->piscina);
+    auctor.tempus        = (s64)hora_hybrida_physica();
+    si (!constitutio_ponere(cursus->constitutio.tabula,
+            CONSTITUTIO_MANUS, &auctor, PICTURA_TUBERIS_VALOR,
+            constitutio_valor_veritas(tuber), &causa))
+    {
+        _notare(cursus, causa.textus);
+        redde;
+    }
+    _notare(cursus, tuber ? "pictura: simplex (tuber)"
+        : "pictura: plena");
+}
+
+/* ubique valet: in mundo, in hypogeis, in indice personarum */
+interior b32
+_clavem_picturae (
+              Cursus* cursus,
+    constans Eventus* e)
+{
+    si (   e->genus != EVENTUS_CLAVIS_DEPRESSUS
+        || (i32)e->datum.clavis.clavis != (i32)CLAVIS_F3)
+    {
+        redde FALSUM;
+    }
+    si (e->datum.clavis.actio != EVENTUS_ACTIO_ITERATA)
+    {
+        _tuber_vertere(cursus);
+    }
+    redde VERUM;
+}
+
 /* vim aciei gradu uno mutare: editio hominis, quae manet */
 interior vacuum
 _aciei_vim_mutare (
@@ -2001,6 +2081,8 @@ _finem_notare (
         mundus_latus_intus(m) ? " intus" : "");
     _notare(cursus, linea);
     imprimere("ambulator: %s\n", linea);
+    imprimere("ambulator: cauda: quadra ultima %.2f ms\n",
+        quadrorum_cauda_medium(&cursus->cauda));
 }
 
 interior vacuum
@@ -2040,6 +2122,25 @@ _machinam_notare (
             (insignatus integer)cursus->numeri.umbrantes,
             (insignatus integer)pictrix_monita(cursus->pro.pictrix),
             (insignatus integer)pictrix_errores(cursus->pro.pictrix));
+        _notare(cursus, linea);
+        imprimere("ambulator: %s\n", linea);
+    }
+    {
+        PictrixMemoria m;
+
+        pictrix_memoria(cursus->pro.pictrix, &m);
+        sprintf(linea, "onus: trianguli %u, umbrarum %u, partes parvae"
+            " omissae %u; memoria machinae KiB: vertices %u indices %u"
+            " mutabiles %u texturae %u metae %u fenestra %u",
+            (insignatus integer)cursus->numeri.trianguli,
+            (insignatus integer)cursus->numeri.trianguli_umbrarum,
+            (insignatus integer)cursus->numeri.parvae,
+            (insignatus integer)(m.vertices >> X),
+            (insignatus integer)(m.indices >> X),
+            (insignatus integer)(m.mutabiles >> X),
+            (insignatus integer)(m.texturae >> X),
+            (insignatus integer)(m.metae >> X),
+            (insignatus integer)(m.fenestrae >> X));
         _notare(cursus, linea);
         imprimere("ambulator: %s\n", linea);
     }
@@ -2298,17 +2399,30 @@ hic_manens constans f32 HERBAE_TEMPORIS[IV][IV] = {
     { 1.60f, 0.86f, 0.55f, 0.90f }
 };
 
+/* quod optio dicit; pictura simplex id minuit */
+interior i32
+_radium_tuberis (
+    constans Cursus* cursus,
+                i32  radius,
+                i32  tuberis)
+{
+    redde cursus->tuber && radius > tuberis ? tuberis : radius;
+}
+
 /* gramen temporis anni: hieme STIPULAE (rarae, breves, paucarum
  * laminarum) e nive exstant; aliter ut optiones dicunt */
 interior vacuum
 _gramen_temporis_ponere (
     Cursus* cursus)
 {
+    i32 radius = _radium_tuberis(cursus, cursus->graminis_radius,
+        PICTURA_TUBERIS_GRAMEN);
+
     si (!cursus->terra.tesserae)
     {
         redde;
     }
-    si (cursus->graminis_radius == ZEPHYRUM)
+    si (radius == ZEPHYRUM)
     {
         (vacuum)terrenum_tesserae_gramen_ponere(cursus->terra.tesserae,
             NIHIL, ZEPHYRUM);
@@ -2328,13 +2442,51 @@ _gramen_temporis_ponere (
             stipulae.laminae = III;
         }
         (vacuum)terrenum_tesserae_gramen_ponere(cursus->terra.tesserae,
-            &stipulae, cursus->graminis_radius);
+            &stipulae, radius);
     }
     alioquin
     {
         (vacuum)terrenum_tesserae_gramen_ponere(cursus->terra.tesserae,
-            &cursus->graminis_mores, cursus->graminis_radius);
+            &cursus->graminis_mores, radius);
     }
+}
+
+/* semel per quadrum, ante picturam: electio mutata in pictricem et
+ * tesseras. Fenestra gressus eadem manet, ergo mundus idem est */
+interior vacuum
+_picturam_curare (
+    Cursus* cursus)
+{
+    StatuaPictrixQualitas qualitas = pictura_tuberis_qualitas();
+                character* finis;
+                       b32 tuber;
+
+    si (   cursus->tuberis_series
+        && cursus->census.quadra >= (i32)strtoul(cursus->tuberis_series,
+            &finis, X))
+    {
+        cursus->tuberis_series = *finis == ',' ? finis + I : NIHIL;
+        _tuber_vertere(cursus);
+    }
+    tuber = _tuber_electum(cursus);
+    si (tuber == cursus->tuber)
+    {
+        redde;
+    }
+    cursus->tuber = tuber;
+    si (cursus->pro.sp)
+    {
+        statua_pictrix_qualitatem_ponere(cursus->pro.sp,
+            tuber ? &qualitas : NIHIL);
+    }
+    si (cursus->terra.tesserae)
+    {
+        (vacuum)terrenum_tesserae_radium_ponere(cursus->terra.tesserae,
+            _radium_tuberis(cursus, cursus->picturae_radius,
+                PICTURA_TUBERIS_RADIUS));
+        _gramen_temporis_ponere(cursus);
+    }
+    ambulator_pingendum_ponere(&cursus->ambulator);
 }
 
 /* -specula: oculus tot gradibus deorsum spectat */
@@ -4435,7 +4587,8 @@ _terrenum_parare (
     _castella_parare(cursus, optiones, &regio);
 
     si (!terrenum_vivum_parare(&cursus->terra, &regio,
-        (i32)optiones->radius))
+        _radium_tuberis(cursus, cursus->picturae_radius,
+            PICTURA_TUBERIS_RADIUS)))
     {
         redde FALSUM;
     }
@@ -4682,6 +4835,10 @@ _clavem_premere (
     {
         e.datum.clavis.codex = (EventusCodex)(
             (s32)EVENTUS_CODEX_LITTERAE + (s32)(clavis - 'a'));
+    }
+    si (_clavem_picturae(cursus, &e))
+    {
+        redde;
     }
     si (cursus->in_hypogeo)
     {
@@ -6312,6 +6469,8 @@ _electionem_pingere (
               PiscinaNotatio nota;
                          b32 bene;
 
+    cursus->electio->pictura = cursus->qualitas_data ? NIHIL
+        : cursus->tuber ? "potato" : "full";
     memset(&q, ZEPHYRUM, magnitudo(q));
     q.persona   = ambulator_electio_persona(cursus->electio);
     q.peculium  = ambulator_electio_peculium(cursus->electio);
@@ -6426,6 +6585,7 @@ _quadrum (
 
     b32 stat             = cursus->in_hypogeo || cursus->in_electione;
 
+    _picturam_curare(cursus);
     si (   !stat
         && !ludus_fenestra_pingendum(cursus->ludus, eventa, nunc))
     {
@@ -6830,6 +6990,10 @@ _eventa_tractare (
             cursus->ambulator.exeundum  = VERUM;
             perge;
         }
+        si (_clavem_picturae(cursus, &e))
+        {
+            perge;
+        }
         si (cursus->in_hypogeo)
         {
             ambulator_hypogeum_clavis(cursus->hypogeum, &e);
@@ -6989,6 +7153,11 @@ _mores_ponere (
     cursus->specula          = (f32)optiones->specula;
     cursus->transitus        = (f32)optiones->transitus;
     cursus->umbrarum_radius  = (f32)optiones->umbrae;
+    cursus->picturae_radius  = (i32)optiones->radius;
+    cursus->tuberis_series   = optiones->tuber;
+    cursus->qualitas_data    = optiones->qualitas != NIHIL;
+    /* ab initio: mundus plenus numquam struitur */
+    cursus->tuber            = _tuber_electum(cursus);
     moderamen_fictum_ponere(&cursus->fictum, optiones->ficta);
     cursus->nix_coacta = optiones->nix >= ZEPHYRUM
         ? (f32)optiones->nix / 100.0f : -1.0f;
@@ -7114,18 +7283,30 @@ _pictricem_parare (
                Cursus* cursus,
     constans Optiones* optiones)
 {
-    ProscaeniumOptiones scaenae;
+      ProscaeniumOptiones scaenae;
+    StatuaPictrixQualitas qualitas;
 
     memset(&scaenae, ZEPHYRUM, magnitudo(scaenae));
     scaenae.pictrix.latitudo = (i32)optiones->occulta_latitudo;
     scaenae.pictrix.altitudo = (i32)optiones->occulta_altitudo;
     scaenae.pictrix.umbratorum_sedes = strcmp(optiones->umbratores, "-")
         == ZEPHYRUM ? NIHIL : optiones->umbratores;
+    scaenae.pictrix.charta = (i32)optiones->charta;
     scaenae.pictiones  = PICTIONES_MAXIMAE;
     scaenae.locatae    = LOCATAE_MAXIMAE;
     /* quid desit partes ipsae infra dicunt */
     (vacuum)proscaenium_pictricem_aperire(&cursus->pro,
         cursus->piscina, &scaenae);
+    si (optiones->qualitas
+        && pictura_qualitatem_legere(optiones->qualitas, &qualitas))
+    {
+        statua_pictrix_qualitatem_ponere(cursus->pro.sp, &qualitas);
+    }
+    alioquin si (cursus->tuber && cursus->pro.sp)
+    {
+        qualitas = pictura_tuberis_qualitas();
+        statua_pictrix_qualitatem_ponere(cursus->pro.sp, &qualitas);
+    }
     si (!cursus->pro.pictrix && optiones->occulta_latitudo > ZEPHYRUM)
     {
         fprintf(stderr, "ambulator: -occulta pictricem poscit,"
@@ -7583,6 +7764,10 @@ _electionem_agere (
             (s64)hora_hybrida_physica());
 
         cursus->electio_intrat = exitus == AMBULATOR_ELECTIO_INTRAT;
+        si (exitus == AMBULATOR_ELECTIO_PICTURAM_MUTAT)
+        {
+            _tuber_vertere(cursus);
+        }
         si (exitus == AMBULATOR_ELECTIO_EXIT)
         {
             cursus->ambulator.exeundum = VERUM;
@@ -7833,6 +8018,7 @@ _vivere (
         }
         eventa = _gradum_facere(cursus, optiones, ms) || eventa;
         _quadrum(cursus, fenestra, eventa);
+        quadrorum_caudam_addere(&cursus->cauda, fenestra_tempus_ms());
         eventa = FALSUM;
         rogationes_curare(&cursus->rogationes);
         _petita_curare(cursus);
@@ -8422,6 +8608,24 @@ _optiones_legere (
         {
             optiones->via_defectuum  = valor;
             bene                     = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-tuber") == ZEPHYRUM)
+        {
+            optiones->tuber  = valor;
+            bene             = valor && *valor >= '0' && *valor <= '9';
+        }
+        alioquin si (strcmp(argv[k], "-qualitas") == ZEPHYRUM)
+        {
+            StatuaPictrixQualitas q;
+
+            optiones->qualitas  = valor;
+            bene                = valor != NIHIL
+                && pictura_qualitatem_legere(valor, &q);
+        }
+        alioquin si (strcmp(argv[k], "-charta") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, XV,
+                &optiones->charta);
         }
         alioquin si (strcmp(argv[k], "-res") == ZEPHYRUM)
         {

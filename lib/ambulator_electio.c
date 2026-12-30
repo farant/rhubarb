@@ -291,6 +291,8 @@ _in_indice (
             redde AMBULATOR_ELECTIO_EXIT;
         casus ELECTIO_ACTIO_PRIOR:
         casus ELECTIO_ACTIO_PROXIMA:
+            redde e->pictura ? AMBULATOR_ELECTIO_PICTURAM_MUTAT
+                : AMBULATOR_ELECTIO_MANET;
         casus ELECTIO_ACTIO_REDIRE:
         casus ELECTIO_ACTIONES:
         ordinarius:
@@ -621,6 +623,22 @@ _spectatam_pingere (
     _medium(p, SCAENAE_MEDIUM, 146, CLARUS, textus);
 }
 
+/* summa scaena: qualitas picturae */
+interior vacuum
+_qualitatem_pingere (
+                    Penicillus* p,
+    constans AmbulatorElectio* e)
+{
+    character linea[LXXX];
+
+    si (!e->pictura || e->modus != AMBULATOR_ELECTIO_INDEX)
+    {
+        redde;
+    }
+    sprintf(linea, "Picture: < %.40s >", e->pictura);
+    _medium(p, SCAENAE_MEDIUM, VIII, CLARUS, linea);
+}
+
 interior vacuum
 _creationem_pingere (
                     Penicillus* p,
@@ -711,6 +729,7 @@ ambulator_electio_pingere (
     {
         _indicem_pingere(&p, e);
         _spectatam_pingere(&p, e);
+        _qualitatem_pingere(&p, e);
     }
     _monita_pingere(&p, e);
 }

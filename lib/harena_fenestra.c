@@ -95,7 +95,8 @@ harena_fenestra_aperire (
                    i32  latitudo,
                    i32  altitudo,
                    b32  occulta,
-                   b32  initus)
+                   b32  initus,
+                   i32  charta)
 {
     FenestraConfiguratio configuratio;
      ProscaeniumOptiones optiones;
@@ -109,6 +110,7 @@ harena_fenestra_aperire (
     configuratio.vexilla   = occulta ? FENESTRA_OCCULTA
         : (FENESTRA_ORDINARIA | FENESTRA_CENTRATA);
     optiones.pictrix.umbratorum_sedes  = PROSCAENII_UMBRATORES;
+    optiones.pictrix.charta            = charta;
     optiones.pictiones                 = HARENA_FENESTRA_PICTIONES;
     optiones.locatae                   = HARENA_FENESTRA_LOCATAE;
     si (occulta)

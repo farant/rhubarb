@@ -1089,3 +1089,66 @@ frame (long run minus short run) shows no clear gain: 5.3 against
 5.5 ms, single runs 3.5 to 7.7. The reported GPU time rises with it
 (about 7 to 10 ms), yet the card is no busier: those numbers are spans
 with waiting in them, not work.
+
+## 2026-12-29 - quality levers ("potato" rendering)
+
+`StatuaPictrixQualitas` (all off by default; 32 walker and 15 dungeon pictures byte-identical to 432a33718). Tools: `-qualitas S` (words in `pictura_qualitas.h`), `-charta N` (choose the graphics card, D3D only; 2 = Intel UHD 630 on the Alienware), lines "onus" (triangles, graphics memory) and "cauda" (time of the last 100 frames).
+
+Mac mini, 1024x600, seed 7, day, standing still (frame ms / whole-process peak MiB). Today: 2.3-2.5 / 1215.
+
+| lever | ms | MiB | note |
+|---|---|---|---|
+| no shadows | 1.9 | 1120 | shadow map alone is 64 MB |
+| shadow map 1024 | 2.3 | 1148 | memory only |
+| shadow reach half | 2.2 | 1196 | shadow triangles 1.72 M -> 0.53 M |
+| near tiles radius 3 / 2 | 2.0 / 1.8 | 1125 / 1088 | picture only; collision window is separate |
+| no grass | 2.1 | 1065 | 30 MB vertices |
+| no distant land | 2.15 | 1047 | at 1080p it was SLOWER than with it (3.2 vs 2.9 ms), unexplained |
+| picture scale 0.5 | 2.3 | 1105 | at 1080p 2.9 -> 2.3 ms |
+| no blur | 2.3 | 1196 | at 1080p 2.9 -> 2.4 ms |
+| cheap light shader | 2.3 | 1205 | at 1080p 2.9 -> 2.6 ms |
+| textures 32 | 2.3 | 1181 | no time |
+| skip tiny (0.04) | 2.4 | 1193 | no time on this GPU |
+
+Presets: potato = `scala=0.5,umbrae=1024,umbrarum-ratio=0.5,textura=128,parva=0.02,umbra-parva=0.04,sine-acie,sine-tabulis,simplex` + `-radius 3 -gramen 1`: 1.8 ms, ~760 MiB; dungeon ~195 MiB (today 491). Smallest = `scala=0.5,umbrae=0,textura=32,parva=0.04,sine-acie,sine-tabulis,simplex` + `-radius 2 -gramen 0`: 1.3 ms, ~630 MiB; dungeon 355 MiB (higher than potato, repeatable, unexplained).
+
+Where the outdoor memory is (malloc_history, normal look): graphics accounted ~205 MB; ordinary memory ~840 MB: distant land with its trees ~236 MB, tree and boulder models' builders ~290 MB (arenas kept after building), near tiles ~140 MB, castles ~120 MB. Freeing the builders and dropping CPU copies after upload would change no pixel.
+
+Traps:
+- "Skip tiny" first judged single parts by radius/distance. The dungeon camera is far away with a narrow field, so hero, enemies, doors and wall pieces vanished. Now the whole statue is judged, with the field of view, and anything with animation cycles is always drawn.
+- Long run minus short run is NOT a frame time in the first hundreds of frames: the world is still being built. Use "cauda" after 400 frames.
+- Textures at 64 lose the mushroom's spots; 128 keeps them.
+
+## 2026-12-29 - "Potato" as a setting
+
+`pictura.tuber` (include/pictura_constitutio.h), off by default. Walker: F3 anywhere, or left/right in the character list; `harena`: first line of the Tab list; runs without a person: `-tuber 120,300` flips it at those frames. `-qualitas` on the command line wins over the setting. The setting can change while statues are prepared, so `statua_pictrix_qualitatem_ponere` now remakes the textures of prepared statues when their size limit changes: anything that later drops CPU pixels after upload must keep a way to do this.
+
+The dungeon memory puzzle (smallest preset 355 MiB, potato 195) was the measurement, not the preset. On the Mac mini Metal grows its own pool of working memory (IOAccelerator, ~20 MB to ~200 MB) while hidden runs draw frames without a pause. Without shadows more frames per second go by, so the short run already caught the grown pool; a 60,000 frame potato run reaches 424 MiB as well, then the pool turns "reclaimable". Our own accounted memory is lower without shadows (metae 1.8 against 5.9 MB). For dungeon memory compare `footprint` of runs long enough, or the "onus" line.
+
+## 2026-12-29 - the levers on a weak chip (Intel UHD 630, `-charta 2`)
+
+1024x600, mean of the last 100 frames, one hidden run each, Windows. The first outdoor run (38 ms) was the chip waking up and is dropped; treat differences under about 2 ms outdoors as noise.
+
+| | dungeon ms | outdoors ms |
+|---|---|---|
+| today | 9.3 | 26.9 |
+| picture scale 0.5 | 4.1 | 19.1 |
+| no shadows | 6.6 | 20.6 |
+| shadow map 1024 | 8.5 | 23.0 |
+| no blur | 9.4 | 23.4 |
+| cheap light shader | 6.0 | 30.5 (one noisy run, not trusted) |
+| skip tiny 0.02 / 0.04 | 9.3 / - | 26.7 / 25.8 |
+| textures 32 | 9.3 | 26.9 |
+| no grass | - | 26.1 |
+| near tiles radius 3 / 2 | - | 25.7 / 24.0 |
+| no distant land | - | 24.3 |
+| Potato | 2.4 | 13.1 |
+| smallest | 1.6 | 8.8 |
+
+On a weak chip pixels cost more than triangles: scale and shadows lead. Fire 7 ESTIMATE (its chip is perhaps 5 to 10 times weaker): Potato dungeon 12-25 ms, Potato outdoors 65-130 ms, smallest outdoors 45-90 ms. So the dungeon should be playable there and the open world probably not yet.
+
+## 2026-12-29 - walker memory before and after the compact copies
+
+Mac mini, 1024x600, 400 frames, peak footprint, two runs each: normal 1,313 -> 1,153 MB, Potato 732-736 -> 575-584 MB; frame time unchanged. What the Potato run still holds (malloc_history): tree models 112 MB, distant land 111 MB, castle surface textures 32 MB, grass 22 MB, castles 15 MB, ground 21 MB. The tree and distant-land blocks are the processor-side copies of geometry the graphics card already has. Dropping them after upload is the next big saving, but models are uploaded again when they are re-prepared, so that path must be able to rebuild them first.
+
+Two traps on the mini: switching a checkout between versions left stale objects (walker crashed in dispensator until everything was rebuilt), and `cp` over an existing signed binary makes macOS kill it (`rm` first).

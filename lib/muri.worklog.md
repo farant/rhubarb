@@ -87,3 +87,59 @@ by its layer; three smoothing passes over neighbours (wrapping on a
 closed wall); height = min(8, sqrt(sum * 2 * 1.35 * copia/100 * 0.7)).
 Used by castella_statua for the heaps. Tested in
 `probatio_castella_statua.c` (section rudera).
+
+## 2026-12-30 - the walls become a kit of their own
+
+Stratum `supellex`, family `muri`: `muri`, `muri_aureum`, and, renamed,
+`muri_statua` (was `castella_statua`) and `muri_materia` (was
+`castella_materia`), with all their names (`MuriStatua...`,
+`MURI_LAPIS_...`). Entries before this date use the old names. Family
+`castella` (stratum `ludus`) keeps what only a castle needs: plan, sites,
+ground, plants.
+
+A pure move: no line of behaviour changed. Checked against the untouched
+base 957d204f2: all 603 values of tools/mundi_vestigia equal; pictures see
+the commit's report. What is still a castle's in here, and becomes the
+caller's data next: the list of three stones, their strength, gate and
+arrow slits, battlements, tower height.
+
+## 2026-12-30 - the stone is the caller's data
+
+`MuriLapis` (length and strengths) gains `fascia` and `limen`, until now
+3300 and 3000 inside muri_struere. Colours are a record `MuriColores`
+(face, core, corner, band, brick, moss, lichen, how much of the last two,
+and whether the site's own rock sets the tone). Three stones stay ready
+made (`muri_lapis_*`, `muri_statua_colores`), any other can be written out
+by the caller; mixtures of 0 switch moss off. Castles now carry
+`colores` instead of a number from the list.
+
+Not offered, because nothing would come of it yet: the course height (one
+unit is one course everywhere: ground, windows, rubble, plants) and the
+tilt of stones (castella-spec C11 is not drawn).
+
+## 2026-12-30 - openings, gate, battlements and bands are data
+
+`muri_praecepta_ordinaria` still gives the castle's values; everything can
+be changed by the caller:
+
+- gate: half width, lintel overhang, height (was 2.9, 2.3, 6);
+- slits: a list for corner towers and one for a lone tower, as parts of
+  the arc, width in places (was fixed inside muri_viam_ducere);
+- doors and windows in straight runs: `MuriConsilium.fenestrae`, width in
+  units. One outside its run, or a seventh in one run, makes muri_struere
+  return NIHIL instead of leaving it out in silence;
+- battlement gaps every n-th place (0 or 1: none), extra courses on corner
+  towers, bands every n-th course.
+
+`probatio_muri` section "domus" is a small house: four corners, no towers,
+thin walls, a door and two windows. It stands and falls by the same rules.
+
+Only straight lintels exist, so there is no setting for arches. The bond
+(half a stone's shift) stays inside: `MuriLocus.sub` is the only place
+that would have to know another one.
+
+Seen in pictures of that house: openings take away whole stones, so their
+sides are toothed by half a stone, as at the castle gate. In a wall of
+1.2 unit stones a door two units wide looks ragged, and the clear width
+can be one stone less than asked for. Straight sides need cut half stones
+at the opening (cells, support and model); not built.

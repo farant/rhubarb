@@ -103,6 +103,7 @@ What a game opens at the start, and its controls.
 | `statua_structor` | Builds a model from triangles, boxes and other shapes in code. | `statua_structor_capsa(s, materia, imum, mensura)` |
 | `statua_mensura` | Measures a model, scales it to a height and finds an animation by name. | `statua_cyclum_invenire(statua, "run", NIHIL)` |
 | `statua_iunctio` | Joins several models into one. | `statua_coniungere(basis, addendae, n, piscina)` |
+| `statua_copia` | Copies a finished model into one compact block, so the memory its builder used can be freed. | `statua_copiare(statua, communia, n, piscina)` |
 | `statua_locatae` | The list of everything to draw this frame. | `statua_locatae_addere(l, &locata)` |
 | `statua_pictrix` | Draws placed models with the graphics card: light, shadows, sky, fog, water. | `statua_pictrix_creare(piscina, pictrix, pictiones)` |
 | `statua_pictrix_umbratores` | The shader text for models. Generated. | `UMBRATOR_PLANUS_HLSL` |
@@ -234,6 +235,17 @@ A character in a level.
 | `unda_scintillae` | The charge made visible: glowing shards circle the rider, more and closer as the charge grows, with a golden ring when it is full. | `unda_scintillas_gradui(s, &u, x, y, z, altitudo, dt)` |
 | `unda_positura` | The surfing pose for any character: sideways, knees bent, arms out, with a throw and a landing. | `unda_posituram_locare(p, &u, &locata)` |
 
+### `muri`
+
+Stone walls that fall into ruin. They know nothing of castles.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `muri` | One wall, stone by stone, and how it falls down over the ages. | `muri_struere(piscina, &consilium, &praecepta, altitudo, datum)` |
+| `muri_statua` | Turns a ruined wall into a model. | `muri_statua_murum_longinquum_addere(s, materia, murus, &facies)` |
+| `muri_materia` | The stone and brick textures. | `muri_materia_generare(piscina, petra, tegula, semen, &materia)` |
+| `muri_aureum` | Reads the reference walls that the tests compare with. | `muri_aureum_legere(piscina, via, &aureum)` |
+
 ### `orbis`
 
 | Module | What it is for | Start with |
@@ -259,6 +271,13 @@ A character in a level.
 | Module | What it is for | Start with |
 |---|---|---|
 | `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes, rivers and biomes. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
+
+### `pictura_qualitas`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pictura_qualitas` | Reads one line of words into rendering quality: picture scale, shadow size, texture size and so on. For the tools' `-qualitas`. | `pictura_qualitatem_legere(textus, &qualitas)` |
+| `pictura_constitutio` | The "Potato" picture as one shared setting, off by default: a simpler picture for slow machines, same game. | `pictura_constitutio_instituere(tabula, &mores, &causa)` |
 
 ### `gramen`
 
@@ -767,12 +786,8 @@ Ruined castles.
 |---|---|---|
 | `castella` | Plans one ruined castle: where it stands, its ground and its walls. | `castella_struere(piscina, &praecepta)` |
 | `castella_herbae` | Turf, ferns, climbers and shrubs on the ruins. | `castella_herbae_struere(piscina, castellum, aetas, semen, &numeri)` |
-| `castella_materia` | The stone and brick textures. | `castella_materia_generare(piscina, petra, tegula, semen, &materia)` |
 | `castella_situs` | Decides where castles stand in endless ground. | `castella_situs_quaerere(&regio, &praecepta, cella_x, cella_z, &situs)` |
-| `castella_statua` | Turns a ruined wall into a model. | `castella_statua_murum_longinquum_addere(s, materia, murus, &facies)` |
 | `castella_terra` | Sets a castle into generated ground. | `castella_terra_ponere(piscina, &praecepta, &regio, x, z)` |
-| `muri` | One wall, stone by stone, and how it falls down over the ages. | `muri_creare(piscina, loci, ordines)` |
-| `muri_aureum` | Reads the reference walls that the tests compare with. | `muri_aureum_legere(piscina, via, &aureum)` |
 | `genitor_turris` | A generator for a single ruined tower. | `genitor_turris()` |
 
 ### `castra`

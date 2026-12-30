@@ -168,4 +168,26 @@ f64
 quadrorum_census_medium_praesentationis (
     constans QuadrorumCensus* census);
 
+/* CAUDA QUADRORUM: medium quadrorum ULTIMORUM solum. In quadris primis
+ * mundus adhuc struitur; cauda pretium quietum monstrat. Nullata:
+ * vacua */
+#define QUADRORUM_CAUDA C
+
+nomen structura {
+    s64 fines[QUADRORUM_CAUDA + I];   /* anulus: finis quadri cuiusque */
+    i32 numerus;                      /* quot additi */
+} QuadrorumCauda;
+
+/* quadrum unum finitum esse @nunc (ms) */
+vacuum
+quadrorum_caudam_addere (
+    QuadrorumCauda* cauda,
+               s64  nunc);
+
+/* ms per quadrum, QUADRORUM_CAUDA ultimorum aut quot sunt; 0.0 si
+ * minus quam duo fines */
+f64
+quadrorum_cauda_medium (
+    constans QuadrorumCauda* cauda);
+
 #endif /* HOROLOGIUM_LUDI_H */

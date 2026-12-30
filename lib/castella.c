@@ -471,6 +471,7 @@ nomen structura {
     s32 porta_ad;       /* cursus portae; -I: lenissimus eligitur */
     f64 longe;          /* cursus longissimus sine turri */
     f64 radius;
+    f64 porta_latitudo;
 } Ornatus;
 
 interior vacuum
@@ -563,7 +564,7 @@ _ornare (
         si (i == porta)
         {
             f64 r        = o->radius * 0.75;
-            f64 spatium  = r + 2.9;
+            f64 spatium  = r + o->porta_latitudo;
 
             c->porta    = VERUM;
             c->porta_x  = a->x + d_x * longitudo / 2.0;
@@ -684,6 +685,7 @@ _consilia_facere (
     memset(&o, ZEPHYRUM, magnitudo(o));
     o.porta_ad  = -I;
     o.radius    = radius;
+    o.porta_latitudo = praecepta->muri.porta_latitudo;
     commutatio (castellum->genus)
     {
         casus CASTELLA_PROBA:

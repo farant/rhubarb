@@ -1,18 +1,18 @@
 /*
- * castella_materia.h - texturae operis lapidei castellorum
+ * muri_materia.h - texturae operis lapidei castellorum
  * (castella-spec, gradus V: "a laid-stone tile with coordinates along
  * the path, brick, core and rubble; shared textures")
  *
  * Duae tegulae repetentes, ut in officina (view.js: `laid`, `rough`):
  *
  *   STRATA  lapides in octo ordinibus cum iuncturis calcis. Latus
- *           tegulae CASTELLA_MATERIA_TEGULA unitatum muri est, ergo
+ *           tegulae MURI_MATERIA_TEGULA unitatum muri est, ergo
  *           ordo tegulae ordo muri est. Facies muri (et, minore
  *           mensura, fasciae latericiae) eam ferunt.
  *   RUDIS   caementa in calce: nucleus, summa fracta, latera, acervi.
  *
  * et tertia minor, LAPIS: lapis solus sine iuncturis, pro saxis
- * solutis (per locum proiecta, CASTELLA_MATERIA_LAPIDIS_TEGULA).
+ * solutis (per locum proiecta, MURI_MATERIA_LAPIDIS_TEGULA).
  *
  * LAPIS LOCI: si imago petrae datur (tegula graniti qua rupes terreni
  * vestiuntur), quisque lapis ex ea impletur, loco suo fortuito, ut
@@ -27,21 +27,21 @@
  * Octeti iidem in omni machina: numeri integri, radix sola fluitans.
  */
 
-#ifndef CASTELLA_MATERIA_H
-#define CASTELLA_MATERIA_H
+#ifndef MURI_MATERIA_H
+#define MURI_MATERIA_H
 
-/* <aedilis corpus="lib/castella_materia.c"/> */
+/* <aedilis corpus="lib/muri_materia.c"/> */
 
 #include "latina.h"
 #include "imago.h"
 #include "piscina.h"
 #include "textura_genita.h"
 
-#define CASTELLA_MATERIA_LATUS    DXII   /* pixela per latus */
-#define CASTELLA_MATERIA_ORDINES  VIII   /* ordines lapidum in tegula */
-#define CASTELLA_MATERIA_TEGULA   8.0    /* latus in unitatibus muri */
-#define CASTELLA_MATERIA_LAPIDIS_LATUS   CCLVI
-#define CASTELLA_MATERIA_LAPIDIS_TEGULA  4.0f   /* eadem densitas */
+#define MURI_MATERIA_LATUS    DXII   /* pixela per latus */
+#define MURI_MATERIA_ORDINES  VIII   /* ordines lapidum in tegula */
+#define MURI_MATERIA_TEGULA   8.0    /* latus in unitatibus muri */
+#define MURI_MATERIA_LAPIDIS_LATUS   CCLVI
+#define MURI_MATERIA_LAPIDIS_TEGULA  4.0f   /* eadem densitas */
 
 nomen structura {
     TexturaGenita strata;
@@ -50,10 +50,10 @@ nomen structura {
               f32 medius[III];  /* color medius petrae, sRGB 0 .. 255;
                                  * sine petra cinereus */
               b32 petra;        /* imago petrae data est */
-} CastellaMateria;
+} MuriMateria;
 
 /*
- * castella_materia_generare - tegulas in piscina facere
+ * muri_materia_generare - tegulas in piscina facere
  *
  * @petra:  imago coloris petrae loci (repetens), aut NIHIL
  * @tegula: latus imaginis petrae in unitatibus muri (maius ZEPHYRO
@@ -64,11 +64,11 @@ nomen structura {
  *        prava, aut memoria deficit
  */
 b32
-castella_materia_generare (
+muri_materia_generare (
             Piscina* piscina,
      constans Imago* petra,
                 f32  tegula,
                 i32  semen,
-    CastellaMateria* exitus);
+        MuriMateria* exitus);
 
-#endif /* CASTELLA_MATERIA_H */
+#endif /* MURI_MATERIA_H */

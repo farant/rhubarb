@@ -1,11 +1,15 @@
 /* terrenum_longinqua.c - terra longinqua: vide terrenum_longinqua.h */
 #include "terrenum_longinqua.h"
 #include "terrenum_statua.h"
+#include "statua_copia.h"
 #include "stereometria.h"
 #include <math.h>
 #include <string.h>
 
-#define PISCINA_LONGINQUAE  ((memoriae_index)CXXVIII * MXXIV)
+/* labor magnus est et cum opere perit; tessera statuam compactam
+ * tenet (statua_copia.h), ergo piscina eius parva incipit */
+#define PISCINA_LABORIS     ((memoriae_index)CXXVIII * MXXIV)
+#define PISCINA_LONGINQUAE  ((memoriae_index)IV * MXXIV)
 
 nomen structura {
                     b32  vivit;
@@ -219,6 +223,7 @@ _opus (
     constans Ingressus* p = (constans Ingressus*)ingressus;
              Longinqua* q = (Longinqua*)piscina_allocare(piscina,
                  magnitudo(Longinqua));
+               Piscina* labor;
 
     (vacuum)contextus;
     si (!q)
@@ -228,11 +233,20 @@ _opus (
     memset(q, ZEPHYRUM, magnitudo(*q));
     q->tx   = p->tx;
     q->t_z  = p->t_z;
-    q->statua  = terrenum_statuam_longinquam_arboream_struere(
-        &p->regio, (f32)p->tx * p->mensura.latus,
-        (f32)p->t_z * p->mensura.latus, p->mensura.latus,
-        p->mensura.facies, p->mensura.pixela, p->mensura.demissio,
-        &p->arbores, piscina);
+    labor   = piscina_generare_dynamicum("longinqua: labor",
+        PISCINA_LABORIS);
+    si (!labor)
+    {
+        redde NIHIL;
+    }
+    q->statua  = statua_copiare(
+        terrenum_statuam_longinquam_arboream_struere(&p->regio,
+            (f32)p->tx * p->mensura.latus,
+            (f32)p->t_z * p->mensura.latus, p->mensura.latus,
+            p->mensura.facies, p->mensura.pixela, p->mensura.demissio,
+            &p->arbores, labor),
+        NIHIL, ZEPHYRUM, piscina);
+    piscina_destruere(labor);
     si (!q->statua)
     {
         redde NIHIL;
