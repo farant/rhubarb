@@ -62,6 +62,25 @@ _valorem (
 }
 
 /* idem semen eadem statua; aliud alia */
+/* numeri omnes finiti: comparatio cum NaN falsa est, et arbor nulla
+ * C unitates excedit */
+interior b32
+_finita (
+    constans Statua* a)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < a->verticum * III; k++)
+    {
+        si (   !(a->positiones[k] > -100.0f)
+            || !(a->positiones[k] < 100.0f))
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
 interior vacuum
 _determinatum_probare (
     constans Genitor* g,
@@ -69,6 +88,7 @@ _determinatum_probare (
 {
     GenitorPetitio  p;
             Statua* a;
+               i32  k;
 
     genitor_petitio_ordinaria(g, &p);
     a = genitor_gignere(g, &p, piscina);
@@ -77,6 +97,21 @@ _determinatum_probare (
     CREDO_VERUM (_aequales(a, genitor_gignere(g, &p, piscina)));
     p.semen = V;
     CREDO_FALSUM (_aequales(a, genitor_gignere(g, &p, piscina)));
+
+    /* omnes aetates, clausae et apertae (parametra I et II) */
+    per (k = ZEPHYRUM; k < XII; k++)
+    {
+        genitor_petitio_ordinaria(g, &p);
+        p.semen = k;
+        si (strcmp(g->parametra[ZEPHYRUM].titulus, "aetas")
+            == ZEPHYRUM)
+        {
+            p.valores[ZEPHYRUM]  = (f32)(k % VI) * 0.2f;
+            p.valores[I]         = k < VI ? 0.0f : 1.0f;
+        }
+        a = genitor_gignere(g, &p, piscina);
+        CREDO_VERUM (a && _finita(a));
+    }
 }
 
 interior vacuum

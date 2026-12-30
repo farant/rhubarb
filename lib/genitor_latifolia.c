@@ -681,6 +681,9 @@ _caulem_vestire (
             + _inter(&o->figura, -0.3f, 0.3f);
         i32 r;
 
+        /* coma altissima (pinea) supra truncum exstat: rami summi ex
+         * apice eius oriuntur */
+        pars = pars > 1.0f ? 1.0f : pars;
         per (r = ZEPHYRUM; r < per_nodum; r++)
         {
             f32 a = versus + (f32)r * PI_NUMERUS;
