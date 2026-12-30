@@ -80,6 +80,7 @@ msvc_ambitum_capere "$EX/ambitus.txt" || exit 2
 # ceterorum systematum eas legant)
 PROPRIAE="tools/windows/probationes"
 : > "$EX/electae.txt"
+NOMINA_VACUA=0
 if [ "$#" -eq 0 ]; then
     ls probationes/probatio_*.c $PROPRIAE/probatio_*.c \
         >> "$EX/electae.txt"
@@ -91,10 +92,19 @@ else
             echo "$nomen_datum" >> "$EX/electae.txt"
             continue
         fi
-        ls probationes/probatio_*"$nomen_datum"*.c \
-            $PROPRIAE/probatio_*"$nomen_datum"*.c 2>/dev/null \
-            >> "$EX/electae.txt"
+        inventae="$(ls probationes/probatio_*"$nomen_datum"*.c \
+            $PROPRIAE/probatio_*"$nomen_datum"*.c 2>/dev/null)"
+        # nomen quod nihil invenit olim tacite praeteribatur: cursus
+        # viridis minus probabat quam nominatum erat
+        if [ -z "$inventae" ]; then
+            echo "probationes.sh: nomen '$nomen_datum' nullam" \
+                "probationem invenit" >&2
+            NOMINA_VACUA=1
+            continue
+        fi
+        echo "$inventae" >> "$EX/electae.txt"
     done
+    [ "$NOMINA_VACUA" -eq 0 ] || exit 2
 fi
 sort -u -o "$EX/electae.txt" "$EX/electae.txt"
 # facultas="fenestra": demonstrationes quas homo claudit (hic usque ad
