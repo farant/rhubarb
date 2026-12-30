@@ -26,6 +26,8 @@
 #define SAXORUM_FORMAE     VI
 #define PARVAE_LATUS       256u        /* pixela faciei longinquae */
 #define PARVAE_PER_QUADRUM II          /* sub velo */
+#define PERSONA_IUXTA      1.52f       /* a medio lapidis */
+#define PERSONA_EXTRA      0.85f       /* a margine imaginis */
 #define FLORUM_COLORES     V
 
 /* solum: reticulum circa hortum */
@@ -1414,9 +1416,18 @@ _personam_locare (
         StereometriaVector l = _locus_lapidis(p, p->spectatus);
         f32 t = _lenis(p->prope * 1.6f);
 
-        /* iuxta saxum, paulum retro: totus in margine imaginis et
-         * faciem umbra non tangit */
-        x += (l.x - 1.52f - x) * t;
+        f32 ratio  = p->altitudo > ZEPHYRUM ? (f32)p->latitudo
+            / (f32)p->altitudo : 1.6f;
+        f32 foris  = PERSONA_EXTRA + ratio
+            * (f32)tan((f64)(OCULI_CAMPUS * 0.5f * PI / 180.0f))
+            * (lapis_scaenae_distantia(OCULI_CAMPUS, ratio,
+                PARS_FACIEI) + 0.05f);
+        f32 latus  = foris + (PERSONA_IUXTA - foris) * p->retro;
+
+        /* dum ducitur extra imaginem tota, ne margo eam secet; littera
+         * perfecta ad saxum accedit, paulum retro: umbra faciem non
+         * tangit */
+        x += (l.x - latus - x) * t;
         z += (l.z - 0.05f - z) * t;
         a += (1.3f - a) * t;
     }
