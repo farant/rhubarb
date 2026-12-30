@@ -40,7 +40,7 @@ ambulator_dies_constitutio_instituere (
 
 vacuum
 ambulator_diem_scribere (
-       PossessionesTempus* tempus,
+        PossessionesTempus* tempus,
     constans AmbulatorDies* dies)
 {
     s32 minuta = (s32)(dies->hora * (f32)HORAE_MINUTAE);

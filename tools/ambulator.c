@@ -822,7 +822,7 @@ nomen structura {
                     f32 nix_coacta;
                     f32 hora;            /* 0 .. XXIV */
                     f32 dies_secundae;   /* 0: horologium stat */
-                    b32 dies_ex_tabula;      /* sine -dies, homo ludit */
+                    b32 dies_ex_tabula;      /* sine -dies; homo */
                     b32 tempora_ex_tabula;   /* sine -tempus-dies */
                     b32 dies_redditus;   /* dies personae apertae iam
                                           * positus est: nunc servari
@@ -4483,7 +4483,7 @@ _terrenum_parare (
     _limen_spirare(cursus);
     _saxa_parare(cursus);
     _limen_spirare(cursus);
-    cursus->tempus_anni = (i32)optiones->tempus_anni;
+    cursus->tempus_anni        = (i32)optiones->tempus_anni;
     cursus->tempora_ex_tabula  = optiones->tempus_dies < ZEPHYRUM;
     cursus->tempus_dies        = (i32)(cursus->tempora_ex_tabula
         ? (s64)cursus->constitutio.dies.tempori

@@ -228,7 +228,7 @@ _tempus_legere (
     linea[textus.mensura] = '\0';
     si (   sscanf(linea, "%d %d %d %d", &versio, &n[ZEPHYRUM], &n[I],
                &n[II]) != IV
-        || versio != I
+        || versio      != I
         || n[ZEPHYRUM] < ZEPHYRUM
         || n[ZEPHYRUM] >= (integer)POSSESSIONES_DIEI_MINUTAE
         || n[I] < ZEPHYRUM || n[I] >= IV

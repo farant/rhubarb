@@ -47,7 +47,7 @@ ambulator_dies_constitutio_instituere (
 
 vacuum
 ambulator_diem_scribere (
-       PossessionesTempus* tempus,
+        PossessionesTempus* tempus,
     constans AmbulatorDies* dies);
 
 /* FALSUM: nihil servatum est, @dies non tangitur */

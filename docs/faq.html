@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2428 questions in 645 units · quomodo 1352 · cur 335 · quid 338 · possumne 403</p>
+<p class="nota">2430 questions in 646 units · quomodo 1353 · cur 336 · quid 338 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -42,6 +42,7 @@
 <li><a href="#ambulator_castella">ambulator_castella</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_constitutio">ambulator_constitutio</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_defectus">ambulator_defectus</a> <span class="nota">3</span></li>
+<li><a href="#ambulator_dies">ambulator_dies</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_gigas">ambulator_gigas</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_hypogeum">ambulator_hypogeum</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
@@ -969,6 +970,15 @@
 <div class="responsum">Hidden, fixed step and windowless runs write none by default. Give the walker -defectus PATH; the folder must exist. -defectus - turns the log off in a normal run.<br><span class="nota">symbolum <code>ambulator_defectus_initiare</code></span></div></li>
 <li id="ambulator_defectus-3"><span class="status">quomodo</span>how do I log a new kind of limit?
 <div class="responsum">Add a value to AmbulatorDefectusGenus and its title in lib/ambulator_defectus.c. Call ambulator_defectum_videre every frame, also with zero left out, or the end is never seen. When it returns true, build the context text and call ambulator_defectum_scribere. For a counter that only grows use ambulator_defectus_summam_videre.<br><span class="nota">symbolum <code>ambulator_defectum_videre</code></span></div></li>
+</ol>
+
+<h2 id="ambulator_dies">ambulator_dies</h2>
+<p class="nota"><a href="../include/ambulator_dies.h"><code>include/ambulator_dies.h</code></a> · <a href="../lib/ambulator_dies.interrogationes.stml"><code>lib/ambulator_dies.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_dies-1"><span class="status">quomodo</span>how do I change how long a day or a season lasts in the walker?
+<div class="responsum">Settings dies.secundae (seconds a whole day lasts, 1200) and dies.tempori (days in each season, 3). For one run, -dies N and -tempus-dies N win over them; -dies 0 stops the clock. Without -dies the clock only runs by itself when a person plays in endless ground.<br><span class="nota">symbolum <code>ambulator_dies_mores_ordinarii</code></span></div></li>
+<li id="ambulator_dies-2"><span class="status">cur</span>why does the walker ignore -hora or -tempus-anni?
+<div class="responsum">The saved character has its own time of day, season and day, and they win. The two options are the start for a character that has none yet. In play, t and T move the clock and X changes the season. Runs with -passus never read the saved day.<br><span class="nota">symbolum <code>ambulator_diem_legere</code></span></div></li>
 </ol>
 
 <h2 id="ambulator_gigas">ambulator_gigas</h2>
