@@ -13,6 +13,8 @@
  *   gradu quoque (LX per secundam):
  *       exitus = ambulator_electio_curare(&e, &ligamina, tempus);
  *       AMBULATOR_ELECTIO_INTRAT: plagula e.via aperienda
+ *       AMBULATOR_ELECTIO_HORTUM_INTRAT: eadem, sed in hortum lapidum
+ *       (hortus_pictura.h), unde in indicem reditur
  *   post scaenam: ambulator_electio_pingere(&e, tabula, piscina);
  */
 #ifndef AMBULATOR_ELECTIO_H
@@ -42,13 +44,15 @@ nomen enumeratio {
     ELECTIO_ACTIO_REDIRE,
     ELECTIO_ACTIO_SEPONERE,
     ELECTIO_ACTIO_EXIRE,                  /* in indice: finis ludi */
+    ELECTIO_ACTIO_HORTUS,                 /* in indice: lapides eius */
     ELECTIO_ACTIONES
 } ElectioActio;
 
 nomen enumeratio {
     AMBULATOR_ELECTIO_MANET = ZEPHYRUM,
     AMBULATOR_ELECTIO_INTRAT,
-    AMBULATOR_ELECTIO_EXIT
+    AMBULATOR_ELECTIO_EXIT,
+    AMBULATOR_ELECTIO_HORTUM_INTRAT       /* e.via; hortus lapidum */
 } AmbulatorElectioExitus;
 
 nomen structura {

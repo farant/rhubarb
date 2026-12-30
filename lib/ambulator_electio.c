@@ -215,6 +215,7 @@ _in_creatione (
             e->modus = AMBULATOR_ELECTIO_INDEX;
             frange;
         casus ELECTIO_ACTIO_SEPONERE:
+        casus ELECTIO_ACTIO_HORTUS:
         casus ELECTIO_ACTIONES:
         ordinarius:
             frange;
@@ -289,6 +290,13 @@ _in_indice (
             frange;
         casus ELECTIO_ACTIO_EXIRE:
             redde AMBULATOR_ELECTIO_EXIT;
+        casus ELECTIO_ACTIO_HORTUS:
+            /* servatum quod ludi non potest nec hortum aperit; vetus
+             * figuram ante accipit */
+            redde _servatum(e)
+                && _lineam_eligere(e) == AMBULATOR_ELECTIO_INTRAT
+                ? AMBULATOR_ELECTIO_HORTUM_INTRAT
+                : AMBULATOR_ELECTIO_MANET;
         casus ELECTIO_ACTIO_PRIOR:
         casus ELECTIO_ACTIO_PROXIMA:
         casus ELECTIO_ACTIO_REDIRE:
@@ -446,6 +454,13 @@ ambulator_electio_curare (
             si (CLAVES[j].clavis == k)
             {
                 prima = CLAVES[j].actio;
+            }
+            /* Y, F, G: in creatione nomen, in indice hortus */
+            si (   e->modus == AMBULATOR_ELECTIO_INDEX
+                && (   k == (i32)HARENA_ACTIO_PERSONA
+                    || k == (i32)HARENA_ACTIO_PERSONA_PRIOR))
+            {
+                prima = ELECTIO_ACTIO_HORTUS;
             }
         }
     }
@@ -686,6 +701,23 @@ _monita_pingere (
     si (e->monitum)
     {
         _medium(p, SCAENAE_MEDIUM, 157, RUBER, e->monitum);
+    }
+    alioquin si (ambulator_electio_peculium(e))
+    {
+        character linea[LXXX];
+              i32 n = eruditio_signa_numerare(
+                  &_servatum(e)->visum.p.eruditio, LINGUA_IAPONICA);
+
+        si (n > ZEPHYRUM)
+        {
+            sprintf(linea, "%s stone garden: %u found", b ? "Y" : "G",
+                (insignatus integer)n);
+        }
+        alioquin
+        {
+            sprintf(linea, "%s stone garden", b ? "Y" : "G");
+        }
+        _medium(p, SCAENAE_MEDIUM, 157, CLARUS, linea);
     }
     _medium(p, SCAENAE_MEDIUM, 167, CLARUS, !_servatum(e)
         ? (b ? "A create   Menu quit" : "Enter create   Esc quit")

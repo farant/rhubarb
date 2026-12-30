@@ -216,7 +216,9 @@
  *                indice novissima earum luditur
  * -electio N     INITIUM LUDI: I index personarum servatarum ante
  *                mundum (persona nova ibi creatur; Menu aut Esc ex
- *                mundo eo redit); 0 statim in mundum. Ordinarie I si
+ *                mundo eo redit; G aut Y hortum lapidum eius aperit,
+ *                ubi litterae inventae iterum ducuntur); 0 statim in
+ *                mundum. Ordinarie I si
  *                homo ludit et nulla optio mundum eligit (tum mundus
  *                ordinarius est, vide _electionem_iudicare), aliter 0.
  *                Cum -occulta indicem monstrat solum si -possessiones
@@ -368,6 +370,7 @@
 #include "ambulator_electio.h"
 #include "ambulator_electio_scaena.h"
 #include "ambulator_hypogeum.h"
+#include "hortus_pictura.h"
 #include "praeda_pictura.h"
 #include "ambulator_officina.h"
 #include "ambulator_pugna.h"
@@ -887,6 +890,12 @@ nomen structura {
                       f32  electionis_mundi;
                       b32  in_electione;
                       b32  electio_intrat;     /* velum clauditur */
+    /* HORTUS LAPIDUM (hortus_pictura.h): ex indice aperitur, in
+     * indicem reditur. Dum in_horto et in_electione verum manet */
+                      b32  hortus_petitur;
+                      b32  in_horto;
+            HortusPictura* hortus;
+                 Eruditio  eruditio_horti;     /* cum -kana: ficta */
                       b32  electio_lusa;       /* mundus iam ab alia
                                                 * persona calcatus */
                       s32 electio_ponit;      /* sub velo nigro persona
@@ -1493,6 +1502,11 @@ _clavem_electionis (
     {
         redde FALSUM;
     }
+    si (cursus->in_horto)
+    {
+        hortus_eventum(cursus->hortus, e);
+        redde VERUM;
+    }
     si (e->genus == EVENTUS_CLAVIS_DEPRESSUS)
     {
         cursus->electio->per_moderamen = FALSUM;
@@ -1509,6 +1523,13 @@ _notitiam_electionis (
     si (!cursus->in_electione)
     {
         redde FALSUM;
+    }
+    si (cursus->in_horto)
+    {
+        hortus_notitia(cursus->hortus, n);
+        cursus->bulla_intus      = VERUM;
+        cursus->bullae_temporis  = n->lectio.bullae;
+        redde VERUM;
     }
     si (   n->genus         == MODERAMEN_NOTITIA_MUTATA
         && n->lectio.bullae != ZEPHYRUM)
@@ -6430,6 +6451,15 @@ _per_machinam_pingere (
     {
         redde FALSUM;
     }
+    si (cursus->in_horto)
+    {
+        i32 latitudo;
+        i32 altitudo;
+
+        pictrix_magnitudo(cursus->pro.pictrix, &latitudo, &altitudo);
+        redde hortum_pingere(cursus->hortus, cursus->pro.index,
+            latitudo, altitudo);
+    }
     si (cursus->in_electione)
     {
         redde _electionem_pingere(cursus);
@@ -7574,6 +7604,8 @@ _electionem_monstrare (
         ligamina_bullam_tacere(&cursus->artium.ligamina, k);
     }
     gradus_aequi_initiare(&cursus->electionis_aequi, LX, V);
+    cursus->hortus_petitur  = FALSUM;
+    cursus->in_horto        = FALSUM;
     cursus->electio_intrat  = FALSUM;
     cursus->velum           = 0.0f;
     cursus->veli_status     = VELUM_NULLUM;
@@ -7644,6 +7676,73 @@ _electum_intrare (
     _velum_electi_aperire(cursus);
 }
 
+/* sub velo nigro: servatum personae electae aperitur, hortus lapidum
+ * eius patet. Cum -kana hortus litteras quoque additas monstrat, sed
+ * tum nihil horti servatur */
+interior vacuum
+_hortum_intrare (
+    Cursus* cursus)
+{
+    character via[AMBULATOR_SERVATORUM_VIA];
+          i32 persona;
+
+    strcpy(via, cursus->electio->via);
+    persona = ambulator_electio_persona(cursus->electio);
+    si (!cursus->hortus)
+    {
+        cursus->hortus = hortus_picturam_creare(cursus->piscina,
+            cursus->pro.pictrix, cursus->pro.sp, &cursus->bibliotheca,
+            cursus->sonus.apertus ? &cursus->sonus : NIHIL,
+            SARCINA_LINGUAE "/iaponica.otf");
+    }
+    si (!cursus->hortus || !_servatum_aperire(cursus, via))
+    {
+        si (!cursus->hortus)
+        {
+            fprintf(stderr, "ambulator: hortus parari non potest\n");
+        }
+        _servatum_claudere(cursus);
+        _electionem_monstrare(cursus, via);
+        redde;
+    }
+    cursus->eruditio_horti = cursus->possessiones.eruditio;
+    eruditio_unire(&cursus->eruditio_horti, &cursus->eruditio_addita);
+    hortum_intrare(cursus->hortus,
+        eruditio_signa_numerare(&cursus->eruditio_addita,
+            LINGUA_IAPONICA) > ZEPHYRUM ? &cursus->eruditio_horti
+            : &cursus->possessiones.eruditio, persona);
+    cursus->electio_intrat  = FALSUM;
+    cursus->hortus_petitur  = FALSUM;
+    cursus->in_horto        = VERUM;
+    cursus->velum           = 0.0f;    /* hortus velum suum habet */
+    _notare(cursus, "hortus: intus");
+}
+
+interior vacuum
+_hortum_agere (
+    Cursus* cursus,
+       s64  ms)
+{
+    i32 latitudo;
+    i32 altitudo;
+    b32 intus;
+
+    pictrix_magnitudo(cursus->pro.pictrix, &latitudo, &altitudo);
+    intus = hortum_agere(cursus->hortus, ms, latitudo, altitudo);
+    si (hortum_mutatum(cursus->hortus))
+    {
+        _possessiones_condere(cursus);
+    }
+    si (intus)
+    {
+        redde;
+    }
+    _servatum_claudere(cursus);
+    _electionem_monstrare(cursus, cursus->electio->via);
+    cursus->velum = 1.0f;              /* _electionem_agere aperit */
+    _notare(cursus, "hortus: foras");
+}
+
 /* gradus quadri dum index patet; terra circa locum initii interim
  * struitur */
 interior vacuum
@@ -7665,6 +7764,11 @@ _electionem_agere (
         _fictam_agere(cursus);
     }
     _quietem_numerare(cursus, _terrenum_curare(cursus));
+    si (cursus->in_horto)
+    {
+        _hortum_agere(cursus, ms);
+        redde;
+    }
     cursus->electionis_mundi += (f32)ms / 1000.0f;
     si (cursus->electio_ponit != ZEPHYRUM)
     {
@@ -7678,11 +7782,24 @@ _electionem_agere (
     si (cursus->electio_intrat)
     {
         cursus->velum += (f32)ms / 1000.0f / ELECTIONIS_VELUM;
-        si (cursus->velum >= 1.0f)
+        si (cursus->velum >= 1.0f && cursus->hortus_petitur)
+        {
+            _hortum_intrare(cursus);
+        }
+        alioquin si (cursus->velum >= 1.0f)
         {
             _electum_intrare(cursus, optiones);
         }
         redde;
+    }
+    si (cursus->velum > 0.0f)
+    {
+        /* ex horto reditum est */
+        cursus->velum -= (f32)ms / 1000.0f / ELECTIONIS_VELUM;
+        si (cursus->velum < 0.0f)
+        {
+            cursus->velum = 0.0f;
+        }
     }
     per (gradus = gradus_aequi_quot(&cursus->electionis_aequi, ms);
          gradus > ZEPHYRUM && !cursus->electio_intrat; gradus--)
@@ -7691,7 +7808,10 @@ _electionem_agere (
             cursus->electio, &cursus->artium.ligamina,
             (s64)hora_hybrida_physica());
 
-        cursus->electio_intrat = exitus == AMBULATOR_ELECTIO_INTRAT;
+        cursus->hortus_petitur
+            = exitus == AMBULATOR_ELECTIO_HORTUM_INTRAT;
+        cursus->electio_intrat = cursus->hortus_petitur
+            || exitus == AMBULATOR_ELECTIO_INTRAT;
         si (exitus == AMBULATOR_ELECTIO_EXIT)
         {
             cursus->ambulator.exeundum = VERUM;
@@ -7877,6 +7997,10 @@ _finire (
         _terrenum_notare(cursus);
         _libras_solvere(cursus);
         sermo_mercatoris_claudere(&cursus->sermo);
+        si (cursus->hortus)
+        {
+            hortus_picturam_solvere(cursus->hortus);
+        }
         terrenum_vivum_claudere(&cursus->terra);
         relictae = proscaenium_pictricem_claudere(&cursus->pro);
         si (relictae > ZEPHYRUM)
