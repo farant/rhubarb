@@ -31,3 +31,32 @@ What helps the proper fix later: the profile is a plain function of height
 field, without looking at the mesh. What would make it harder: storing the
 cliff as a height map, or letting the terrain cladding assume one surface
 height per spot. Do neither.
+
+## 2026-12-29 (later): less even, then surface and color
+
+**Shape.** Faces carry broad ridges and hollows (`asperitas`). Every hard bed
+has its own cracks: `tofus_iuncturam_quaerere` takes the bed index, because
+cracks die in the soft bed between them (3.3.3). In about one stretch in five
+part of the front slab has fallen, along a slanting, wavy lip. At two in five,
+with straight lips, the wall looked like shelves.
+
+**Color** is one material per bed, and three tints for a hard bed (darker,
+normal, freshly fallen and paler), so a face has one color (10.1.4). The bed
+index picks it, never the seed. The two textures are nearly colorless; the
+material multiplies them. `color` = 0 keeps the plain gray shape.
+
+**Masks** use the weather weights that projected materials already have:
+exposure (darkens hollows and cracks, and here also the damp foot) and rain
+streaks. Only the topmost hard bed gets streaks, so none runs into a sheltered
+hollow (11.1.6). `bin/genitor pingere` reads these weights as texture
+coordinates and shows false stripes: judge color in the walker.
+
+**Tuning the masks in the walker.** The shader pales upward faces that have
+full exposure, so the soft slopes turned white like snow. Exposure is capped
+(0.62 hard, 0.38 soft) and the soft bed color is brighter to make up for it.
+Even streaks everywhere looked like tree bark; they now come in groups.
+
+**Shade.** Four photos and two Corot paintings, measured by another thread,
+all have warm dark brown shade, not the gray-violet of spec 10.1.3. Ours is
+lit by blue sky light and came out neutral gray, so the beds are more
+saturated than they would be otherwise.

@@ -44,17 +44,17 @@ strues_declivitas (
 
 /* foras a summo strati ad partem 'u' descensus (0 summum, 1 pes):
  * integrale declivitatis quae a pede ad summum quadratice mutatur, ut
- * pars ima diu eandem servet et summa sola recedat (3.2) */
+ * pars prima diu eandem servet et summa sola recedat (3.2) */
 interior f32
 _descensus (
     constans StruesStratum* s,
                        f32  u)
 {
-    f32 ima    = strues_declivitas(s->durities);
+    f32 prima  = strues_declivitas(s->durities);
     f32 summa  = strues_declivitas(s->durities + s->mutatio);
     f32 v      = 1.0f - u;
 
-    redde (s->summum - s->imum) * (ima * u + (summa - ima)
+    redde (s->summum - s->imum) * (prima * u + (summa - prima)
         * (1.0f - v * v * v) / 3.0f);
 }
 

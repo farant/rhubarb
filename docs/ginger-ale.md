@@ -595,6 +595,7 @@ Models made by code from a few parameters, a seed and a season.
 | Module | What it is for | Start with |
 |---|---|---|
 | `tofus` | The beds and upright cracks that all tuff things share. | `tofus_struem_parare(valores, altitudo, &strues)` |
+| `tofus_superficies` | The two tuff textures: speckled hard rock with pits, sandy soft rock with level lines. | `tofus_superficies_generare(&petitio, piscina, &textura)` |
 
 ### `polyhedrum`
 

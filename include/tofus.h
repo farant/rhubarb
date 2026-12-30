@@ -44,12 +44,25 @@
 #define TOFUS_MUTATIO          X         /* 3.1.4 */
 #define TOFUS_INCLINATIO       XI        /* 3.1.5, gradus */
 #define TOFUS_TONUS            XII       /* canus */
-#define TOFUS_PARAMETRA        XIII
+#define TOFUS_COLOR            XIII      /* 2.3 */
+#define TOFUS_PUMEX            XIV       /* 4.1 */
+#define TOFUS_STRIAE           XV        /* 8.1.3 */
+#define TOFUS_UMOR             XVI       /* 8.1.4 */
+#define TOFUS_PARAMETRA        XVII
 
 /* valores TOFUS_STRUES */
 #define TOFUS_MURUS            ZEPHYRUM
 #define TOFUS_PILEUS           I
 #define TOFUS_GRADUS           II
+
+/* valores TOFUS_COLOR */
+#define TOFUS_COLOR_CANUS      ZEPHYRUM  /* forma sola, sine textura */
+#define TOFUS_COLOR_AUREUS     I         /* Pitigliano */
+#define TOFUS_COLOR_FLAVUS     II        /* Orvieto */
+#define TOFUS_COLOR_RUBER      III       /* Orvieto */
+#define TOFUS_COLOR_LACTEUS    IV        /* Cappadocia */
+#define TOFUS_COLOR_CAERULEUS  V         /* Moat Range */
+#define TOFUS_COLORES          VI
 
 /* derivata */
 #define TOFUS_DERIVATUM_DURI     ZEPHYRUM  /* 2.1: gradus duritiei */
@@ -78,6 +91,21 @@ tofus_color (
              f32  color[III]);
 
 /*
+ * tofus_colorem_strati - color strati unius (2.3): sRGB 0 .. 255
+ *
+ * Strata vicina colore paulum, claritate clare differunt; durum
+ * calidius et obscurius, molle pallidius. Ex INDICE strati, numquam
+ * ex semine: stratum idem ubique colorem suum tenet (10.1.8).
+ * TOFUS_COLOR_CANUS: tofus_color. Argumenta NIHIL: nihil fit
+ */
+vacuum
+tofus_colorem_strati (
+    constans f32* valores,
+             s32  stratum,
+             b32  durum,
+             f32  color[III]);
+
+/*
  * tofus_struem_parare - struem ex parametris familiae
  *
  * @altitudo: tota, unitates mundi
@@ -91,7 +119,10 @@ tofus_struem_parare (
           Strues* strues);
 
 /*
- * tofus_iuncturam_quaerere - iunctura recta 'index' petrae
+ * tofus_iuncturam_quaerere - iunctura recta 'index' strati duri
+ *
+ * @stratum: index strati. Quodque durum iuncturas SUAS habet, quia
+ *     in molli moriuntur (3.3.3): supra et infra non congruunt
  *
  * Loci cum indice crescunt; ex ratione integra (fixus.h), ergo idem
  * campus omni rei quae hanc petram legit.
@@ -101,6 +132,7 @@ tofus_struem_parare (
 b32
 tofus_iuncturam_quaerere (
      constans f32* valores,
+              s32  stratum,
               s32  index,
     TofusIunctura* iunctura);
 

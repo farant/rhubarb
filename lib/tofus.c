@@ -5,6 +5,7 @@
 #define RIVUS_LOCI      613u
 #define RIVUS_FORMAE    617u
 #define RIVUS_HIATUUM   619u
+#define RIVUS_STRATI    661u
 
 /* iunctura impar ad priorem trahitur: par vicinum, deinde vacuum */
 #define TRACTUS_MAXIMUS     0.7f
@@ -15,7 +16,8 @@
 /* pars iuncturarum quae clausae manent */
 #define PARS_CLAUSA         0.4f
 
-hic_manens constans GenitorParametrum PARAMETRA_TOFI[TOFUS_PARAMETRA] = {
+hic_manens constans GenitorParametrum
+PARAMETRA_TOFI[TOFUS_PARAMETRA] = {
     { "strues", "3.4 stack: wall, cap or steps",
         0.0f, 2.0f, 0.0f, 1.0f },
     { "spatium", "3.3.2 crack spacing (ft, a guess)",
@@ -40,21 +42,34 @@ hic_manens constans GenitorParametrum PARAMETRA_TOFI[TOFUS_PARAMETRA] = {
     { "inclinatio", "3.1.5 tilt of the beds (deg)",
         0.0f, 40.0f, 0.0f, 1.0f },
     { "tonus", "gray: 0 = dark .. 1 = pale",
-        0.0f, 1.0f, 0.5f, 0.05f }
+        0.0f, 1.0f, 0.5f, 0.05f },
+    { "color", "2.3 color",
+        0.0f, 5.0f, 1.0f, 1.0f },
+    { "pumex", "4.1 pumice and pits", 0.0f, 1.0f, 0.5f, 0.05f },
+    { "striae", "8.1.3 rain streaks from the rim",
+        0.0f, 1.0f, 0.5f, 0.05f },
+    { "umor", "8.1.4 damp at the foot", 0.0f, 1.0f, 0.5f, 0.05f }
 };
 
-hic_manens constans GenitorCoetus COETUS_TOFI[III] = {
+hic_manens constans GenitorCoetus COETUS_TOFI[IV] = {
     { "3.4 stack, cracks", TOFUS_STRUES, IV },
     { "3.1 beds", TOFUS_STRATA, IV },
-    { "2.1 hardness, tilt, gray", TOFUS_DURITIES, V }
+    { "2.1 hardness, tilt, gray", TOFUS_DURITIES, V },
+    { "8. color and surface", TOFUS_COLOR, IV }
 };
 
 hic_manens constans character* constans GENERA_STRUIS[III] = {
     "wall", "cap over a hollow", "steps"
 };
 
-hic_manens constans GenitorOptiones OPTIONES_TOFI[I] = {
-    { TOFUS_STRUES, GENERA_STRUIS, III }
+hic_manens constans character* constans COLORES_TOFI[TOFUS_COLORES] = {
+    "plain gray (shape only)", "golden brown", "yellow", "red",
+    "cream to pink", "blue gray to pink"
+};
+
+hic_manens constans GenitorOptiones OPTIONES_TOFI[II] = {
+    { TOFUS_STRUES, GENERA_STRUIS, III },
+    { TOFUS_COLOR, COLORES_TOFI, TOFUS_COLORES }
 };
 
 hic_manens constans character* constans GRADUS_DURITIEI[IV] = {
@@ -88,8 +103,8 @@ _derivare (
 constans GenitorFamilia TOFUS_FAMILIA = {
     "tofus", "tuff: level beds of hardened ash, hard over soft",
     PARAMETRA_TOFI, TOFUS_PARAMETRA,
-    COETUS_TOFI, III,
-    OPTIONES_TOFI, I,
+    COETUS_TOFI, IV,
+    OPTIONES_TOFI, II,
     DERIVATA_TOFI, TOFUS_DERIVATA,
     _derivare
 };
@@ -133,6 +148,52 @@ tofus_color (
     color[II]        = 78.0f + 104.0f * tonus;
 }
 
+vacuum
+tofus_colorem_strati (
+    constans f32* valores,
+             s32  stratum,
+             b32  durum,
+             f32  color[III])
+{
+    /* durum, deinde molle */
+    hic_manens constans f32 COLORES[TOFUS_COLORES][II][III] = {
+        { {   0.0f,   0.0f,   0.0f }, {   0.0f,   0.0f,   0.0f } },
+        { { 226.0f, 170.0f, 104.0f }, { 248.0f, 206.0f, 142.0f } },
+        { { 232.0f, 204.0f, 138.0f }, { 242.0f, 226.0f, 182.0f } },
+        { { 206.0f, 136.0f, 102.0f }, { 226.0f, 182.0f, 146.0f } },
+        { { 228.0f, 200.0f, 182.0f }, { 246.0f, 234.0f, 214.0f } },
+        { { 172.0f, 170.0f, 178.0f }, { 208.0f, 184.0f, 178.0f } }
+    };
+    hic_manens constans f32 CLARITATES[III] = { 1.0f, 0.93f, 1.05f };
+    s32 genus;
+    f32 factor;
+    i32 k;
+
+    si (!valores || !color)
+    {
+        redde;
+    }
+    genus = (s32)(_valor(valores, TOFUS_COLOR) + 0.5f);
+    si (genus == TOFUS_COLOR_CANUS)
+    {
+        tofus_color(valores, color);
+        redde;
+    }
+    /* paria strata (durum cum molli suo) claritatem communem habent */
+    factor = CLARITATES[(i32)(stratum < ZEPHYRUM ? ZEPHYRUM : stratum
+        / II) % III] * (0.86f + 0.28f * _valor(valores, TOFUS_TONUS));
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        color[k] = COLORES[genus][durum ? ZEPHYRUM : I][k] * factor;
+        /* calor cum strato paulum mutatur */
+        si (k == II && stratum >= II)
+        {
+            color[k] *= 0.94f;
+        }
+        color[k] = color[k] > 255.0f ? 255.0f : color[k];
+    }
+}
+
 b32
 tofus_struem_parare (
     constans f32* valores,
@@ -169,6 +230,7 @@ _fortuna (
 b32
 tofus_iuncturam_quaerere (
      constans f32* valores,
+              s32  stratum,
               s32  index,
     TofusIunctura* iunctura)
 {
@@ -177,28 +239,33 @@ tofus_iuncturam_quaerere (
     f32 tractus = 0.0f;
     f32 modus;
     f32 fortuna;
+    i32 rivus;
 
     si (!valores || !iunctura)
     {
         redde FALSUM;
     }
     spatium   = tofus_unitates(_valor(valores, TOFUS_SPATIUM));
+    rivus     = fixus_dispersio((i32)stratum, ZEPHYRUM, RIVUS_STRATI);
     variatio  = _valor(valores, TOFUS_VARIATIO);
     si (index & I)
     {
-        fortuna = _fortuna(index, ZEPHYRUM, RIVUS_LOCI);
+        fortuna = _fortuna(index, ZEPHYRUM, rivus + RIVUS_LOCI);
         /* plerumque prope priorem, interdum paulum ultra medium */
         tractus = -TRACTUS_MAXIMUS + 0.95f * fortuna * fortuna;
     }
-    iunctura->locus = ((f32)index + variatio * (tractus + TREMOR
-        * (2.0f * _fortuna(index, I, RIVUS_LOCI) - 1.0f))) * spatium;
+    iunctura->locus = ((f32)index + _fortuna(stratum, I,
+        RIVUS_STRATI) + variatio * (tractus + TREMOR
+        * (2.0f * _fortuna(index, I, rivus + RIVUS_LOCI) - 1.0f)))
+        * spatium;
     /* iuncturae crebrae rectiores: aliter se secarent */
     modus = spatium < 5.0f ? spatium / 5.0f : 1.0f;
     iunctura->inclinatio = (2.0f * _fortuna(index, ZEPHYRUM,
-        RIVUS_FORMAE) - 1.0f) * INCLINATIO_MAXIMA * modus;
-    iunctura->obliquum = (2.0f * _fortuna(index, I, RIVUS_FORMAE)
-        - 1.0f) * OBLIQUUM_MAXIMUM * modus;
-    fortuna = (_fortuna(index, ZEPHYRUM, RIVUS_HIATUUM) - PARS_CLAUSA)
+        rivus + RIVUS_FORMAE) - 1.0f) * INCLINATIO_MAXIMA * modus;
+    iunctura->obliquum = (2.0f * _fortuna(index, I,
+        rivus + RIVUS_FORMAE) - 1.0f) * OBLIQUUM_MAXIMUM * modus;
+    fortuna = (_fortuna(index, ZEPHYRUM, rivus + RIVUS_HIATUUM)
+        - PARS_CLAUSA)
         / (1.0f - PARS_CLAUSA);
     iunctura->hiatus = fortuna > 0.0f ? (0.4f + 0.6f * fortuna
         * fortuna) * tofus_unitates(_valor(valores, TOFUS_HIATUS))

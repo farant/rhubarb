@@ -193,7 +193,8 @@
              utitur="fixus genitor superficies textura_genita"/>
     <familia titulus="strues" moduli="strues" utitur="fixus"
              descriptio="strata petrae iacentia, dura et mollia, et vultus rupis ex eis"/>
-    <familia titulus="tofus" moduli="tofus" utitur="fixus genitor strues"
+    <familia titulus="tofus" moduli="tofus tofus_superficies"
+             utitur="fixus genitor strues superficies textura_genita"
              descriptio="tofus: cinis induratus in stratis iacentibus"/>
     <familia titulus="solidum" moduli="solidum" utitur="fixus polyhedrum"/>
     <familia titulus="polyhedrum" moduli="polyhedrum"/>

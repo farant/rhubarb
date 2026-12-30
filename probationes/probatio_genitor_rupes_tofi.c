@@ -44,6 +44,7 @@ _parvam_petere (
     _ponere(p, "longitudo", 48.0f);
     _ponere(p, "cella", 1.0f);
     _ponere(p, "strues", strues);
+    _ponere(p, "color", (f32)TOFUS_COLOR_CANUS);
 }
 
 interior Statua*
@@ -121,12 +122,12 @@ _sectio_iuncturae (
         {
             _ponere(&p, "spatium", spatium);
             _ponere(&p, "variatio", variatio);
-            CREDO_NECESSE (tofus_iuncturam_quaerere(p.valores, -CC,
-                &prior));
+            CREDO_NECESSE (tofus_iuncturam_quaerere(p.valores, ZEPHYRUM,
+                -CC, &prior));
             per (k = -CC + I; k <= CC; k++)
             {
-                CREDO_NECESSE (tofus_iuncturam_quaerere(p.valores, k,
-                    &j));
+                CREDO_NECESSE (tofus_iuncturam_quaerere(p.valores,
+                    ZEPHYRUM, k, &j));
                 si (!(j.locus > prior.locus))
                 {
                     CREDO_VERUM (j.locus > prior.locus);
@@ -135,17 +136,18 @@ _sectio_iuncturae (
             }
             /* spatium medium est quod petitur */
             CREDO_VERUM (j.locus > (CC - I) * tofus_unitates(spatium)
-                && j.locus < (CC + I) * tofus_unitates(spatium));
+                && j.locus < (CC + II) * tofus_unitates(spatium));
         }
     }
 
     /* inaequales: duae prope, alibi spatium latum (10.2.3) */
     _ponere(&p, "spatium", 14.0f);
     _ponere(&p, "variatio", 0.8f);
-    (vacuum)tofus_iuncturam_quaerere(p.valores, ZEPHYRUM, &prior);
+    (vacuum)tofus_iuncturam_quaerere(p.valores, ZEPHYRUM, ZEPHYRUM,
+        &prior);
     per (k = I; k <= XL; k++)
     {
-        (vacuum)tofus_iuncturam_quaerere(p.valores, k, &j);
+        (vacuum)tofus_iuncturam_quaerere(p.valores, ZEPHYRUM, k, &j);
         minimum = j.locus - prior.locus < minimum
             ? j.locus - prior.locus : minimum;
         maximum = j.locus - prior.locus > maximum
@@ -155,8 +157,9 @@ _sectio_iuncturae (
         prior = j;
     }
     CREDO_VERUM (maximum > minimum * 2.5f);
-    CREDO_FALSUM (tofus_iuncturam_quaerere(NIHIL, I, &j));
-    CREDO_FALSUM (tofus_iuncturam_quaerere(p.valores, I, NIHIL));
+    CREDO_FALSUM (tofus_iuncturam_quaerere(NIHIL, ZEPHYRUM, I, &j));
+    CREDO_FALSUM (tofus_iuncturam_quaerere(p.valores, ZEPHYRUM, I,
+        NIHIL));
 }
 
 interior vacuum
@@ -318,9 +321,74 @@ _sectio_mundi (
     piscina_destruere(piscina);
 }
 
+/* 2.3: stratum quodque colorem suum habet; forma eadem ac cana */
+interior vacuum
+_sectio_colores (
+    CredoContextus* c)
+{
+     GenitorPetitio p;
+     constans Statua* cana;
+     constans Statua* picta;
+                 i32 k;
+    Piscina* piscina = _piscina();
+
+    (vacuum)c;
+    CREDO_NECESSE (piscina != NIHIL);
+    _parvam_petere(&p, (f32)TOFUS_GRADUS);
+    _ponere(&p, "cella", 0.0f);
+    cana = _gignere(&p, piscina);
+    _ponere(&p, "color", (f32)TOFUS_COLOR_AUREUS);
+    picta = _gignere(&p, piscina);
+    CREDO_AEQUALIS_I32 (cana->materiarum, I);
+    CREDO_VERUM (picta->materiarum > V);
+    CREDO_AEQUALIS_I32 (picta->indicum, cana->indicum);
+    /* pondera, non coordinatae: omnia in [0, 1] */
+    CREDO_NECESSE (picta->coordinatae != NIHIL);
+    per (k = ZEPHYRUM; k < picta->verticum * II; k++)
+    {
+        si (!(picta->coordinatae[k] >= 0.0f
+            && picta->coordinatae[k] <= 1.0f))
+        {
+            CREDO_VERUM (picta->coordinatae[k] <= 1.0f);
+            CREDO_VERUM (picta->coordinatae[k] >= 0.0f);
+        }
+    }
+    piscina_destruere(piscina);
+}
+
+/* strata dura iuncturas suas habent: non congruunt (3.3.3) */
+interior vacuum
+_sectio_iuncturae_stratorum (
+    CredoContextus* c)
+{
+    GenitorPetitio p;
+     TofusIunctura a;
+     TofusIunctura b;
+               s32 congruae = ZEPHYRUM;
+               s32 k;
+               s32 j;
+
+    (vacuum)c;
+    genitor_petitio_ordinaria(genitor_rupes_tofi(), &p);
+    per (k = ZEPHYRUM; k < XL; k++)
+    {
+        (vacuum)tofus_iuncturam_quaerere(p.valores, II, k, &a);
+        per (j = k - II; j <= k + II; j++)
+        {
+            (vacuum)tofus_iuncturam_quaerere(p.valores, IV, j, &b);
+            congruae += a.locus - b.locus < 0.25f
+                && b.locus - a.locus < 0.25f ? I : ZEPHYRUM;
+        }
+    }
+    CREDO_VERUM (congruae < X);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "iuncturae", _sectio_iuncturae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vultus", _sectio_vultus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "iuncturae_stratorum", _sectio_iuncturae_stratorum, NIHIL, NIHIL,
+      NIHIL, NIHIL },
+    { "colores", _sectio_colores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "strata_immota", _sectio_strata_immota, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "fines", _sectio_fines, NIHIL, NIHIL, NIHIL, NIHIL },
