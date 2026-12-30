@@ -1,11 +1,12 @@
 /* tools/incolae_specimen.c - bin/incolae_specimen: incolae
  * (incola.h) iuxta exemplar GLB, in plagulam PNG
  *
- * Usus: bin/incolae_specimen [-exemplar GLB] [-caput] [-decem]
+ * Usus: bin/incolae_specimen [-exemplar GLB] [-caput] [-decem] [-femina]
  *       [-magnitudo LxA] [-basis VIA] [-tabula VIA]
  *   ordines: exemplar (si datum), subuculatus, mercator, agricola
  *   columnae: frons, obliquus, latus, tergum
  *   -decem: decem oppidani, quini in ordine (sine -exemplar)
+ *   -femina: olitrix stans, deinde gradiens
  *   -caput: capita sola, prope
  *   -tabula: tabulae colorum quoque VIA_mercator.png, VIA_agricola.png
  * Fenestra semper occulta est; exitus VIA.png.
@@ -47,6 +48,7 @@ nomen structura {
                    i32  altitudo;
                    b32  caput;
                    b32  decem;
+                   b32  femina;
 } Optiones;
 
 nomen structura {
@@ -62,7 +64,7 @@ interior integer
 _usus (vacuum)
 {
     fprintf(stderr,
-        "usage: incolae_specimen [-exemplar GLB] [-caput] [-decem]"
+        "usage: incolae_specimen [-exemplar GLB] [-caput] [-decem] [-femina]"
         " [-magnitudo WxH]\n"
         "                        [-basis PATH] [-tabula PATH]\n"
         "Draws the townsfolk from four sides to PATH.png, below the"
@@ -92,6 +94,11 @@ _optiones_legere (
         si (strcmp(argv[k], "-caput") == ZEPHYRUM)
         {
             o->caput = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-femina") == ZEPHYRUM)
+        {
+            o->femina = VERUM;
             perge;
         }
         si (strcmp(argv[k], "-decem") == ZEPHYRUM)
@@ -131,6 +138,31 @@ _optiones_legere (
     redde VERUM;
 }
 
+/* passus medius: articuli stolae cum cruribus eunt */
+interior vacuum
+_gradum_ponere (
+    Statua* statua)
+{
+    hic_manens constans i32 QUI[VIII] = { INCOLAE_CRUS_SINISTRUM,
+        INCOLAE_CRUS_DEXTRUM, INCOLAE_STOLA_ANTERIOR,
+        INCOLAE_STOLA_POSTERIOR, INCOLAE_BRACCHIUM_SINISTRUM,
+        INCOLAE_BRACCHIUM_DEXTRUM, INCOLAE_MANUS_SINISTRA,
+        INCOLAE_MANUS_DEXTRA };
+    hic_manens constans f32 GRADUS_X[VIII] = { -24.0f, 24.0f, -11.0f,
+        11.0f, 9.0f, -9.0f, -7.0f, 7.0f };
+    i32 k;
+
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        StatuaNodus* nodus = &statua->nodi[QUI[k]];
+
+        nodus->rotatio = stereometria_quaternio_multiplicare(
+            stereometria_quaternio_ex_axe(stereometria_vector(1.0f,
+                0.0f, 0.0f), GRADUS_X[k] * PI / 180.0f),
+            nodus->rotatio);
+    }
+}
+
 interior b32
 _formas_parare (
                Cursus* cursus,
@@ -153,7 +185,8 @@ _formas_parare (
         }
         cursus->formarum++;
     }
-    per (k = ZEPHYRUM; k < (o->decem ? (i32)INCOLAE_OPPIDANI : (i32)III); k++)
+    per (k = ZEPHYRUM; k < (o->decem ? (i32)INCOLAE_OPPIDANI
+        : o->femina ? (i32)II : (i32)III); k++)
     {
          constans character* titulus;
         IncolaePraescriptum p;
@@ -163,6 +196,11 @@ _formas_parare (
         si (o->decem)
         {
             titulus = incola_oppidanus(&p, k);
+        }
+        alioquin si (o->femina)
+        {
+            titulus = k ? "olitrix_gradiens" : "olitrix";
+            incola_olitrix(&p);
         }
         alioquin si (k == ZEPHYRUM)
         {
@@ -180,6 +218,10 @@ _formas_parare (
             incola_agricola(&p);
         }
         statua = incola_struere(&p, cursus->piscina);
+        si (statua && o->femina && k)
+        {
+            _gradum_ponere(statua);
+        }
         si (!statua || !forma_locanda_facere(cursus->piscina, statua,
             &cursus->formae[cursus->formarum]))
         {

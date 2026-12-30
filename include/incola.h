@@ -37,6 +37,10 @@ nomen enumeratio {
     INCOLAE_CRUS_SINISTRUM,
     INCOLAE_CRUS_DEXTRUM,
     INCOLAE_CAUDA,
+    INCOLAE_MANUS_SINISTRA,    /* res gestae hic pendent */
+    INCOLAE_MANUS_DEXTRA,
+    INCOLAE_STOLA_ANTERIOR,    /* dimidiae stolae: cum cruribus movendae */
+    INCOLAE_STOLA_POSTERIOR,
     INCOLAE_ARTICULI
 } IncolaeArticulus;
 
@@ -54,6 +58,10 @@ nomen enumeratio {
     INCOLAE_OCREARUM,
     INCOLAE_BRACARUM,
     INCOLAE_COLOBII,
+    INCOLAE_STOLAE,
+    INCOLAE_SAGI_CAMPUS,
+    INCOLAE_SAGI_VIRGAE,
+    INCOLAE_LINTEI,
     INCOLAE_COLORES
 } IncolaeColor;
 
@@ -68,6 +76,16 @@ nomen enumeratio {
 #define INCOLAE_VESTIS_PILEOLUS       CCLVI    /* cum umbraculo */
 #define INCOLAE_VESTIS_FEMORALIA      DXII     /* sine pectorali */
 #define INCOLAE_VESTIS_COLOBIUM       MXXIV    /* sine manicis */
+#define INCOLAE_VESTIS_STOLA          2048u    /* ad talos */
+#define INCOLAE_VESTIS_SAGUM          4096u    /* apertum, supra alias */
+#define INCOLAE_VESTIS_LINTEUM        8192u    /* alte cinctum */
+#define INCOLAE_VESTIS_MITRA          16384u   /* rugata, auribus foris */
+#define INCOLAE_VESTIS_CALCEI         32768u   /* ligulis stricti */
+
+/* res in manu */
+#define INCOLAE_RES_NULLA     ZEPHYRUM
+#define INCOLAE_RES_CORBIS    I
+#define INCOLAE_RES_CAROTAE   II
 
 /* textura camisiae */
 #define INCOLAE_CAMISIA_VIRGATA   ZEPHYRUM  /* tessellata */
@@ -81,6 +99,11 @@ nomen structura {
     f32 caput;
     f32 rostrum;
     f32 fascia;      /* linea clara frontis */
+    f32 facies;      /* latitudo capitis et rostri */
+    f32 aures;
+    f32 nutus;       /* gradus: caput deorsum */
+    i32 laeva;       /* INCOLAE_RES_* */
+    i32 dextra;
     i32 semen;       /* grani pilorum */
     i32 vestes;      /* INCOLAE_VESTIS_* */
     i32 camisia;     /* INCOLAE_CAMISIA_* */
@@ -100,6 +123,11 @@ incola_agricola (
 /* corpus nudum in subucula cana, capite nudo */
 vacuum
 incola_subuculatus (
+    IncolaePraescriptum* p);
+
+/* femina cum corbe et carotis */
+vacuum
+incola_olitrix (
     IncolaePraescriptum* p);
 
 #define INCOLAE_OPPIDANI  X
