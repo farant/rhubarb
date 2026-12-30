@@ -646,6 +646,11 @@ For a world of small or thin things (coins, plates, cups) create it with
 `corpora_mores_minuti()` instead of `NIHIL`: stacks then keep their height,
 for about twice the step time.
 
+A heap has far more contacts than things that stand about. Give its world
+room for them (`capacitas.tactus`, about 32 for each solid part)
+and look at `paria_omissa` in `corpora_numeri`: it counts contacts that
+were left out, and nothing else tells you.
+
 `bin/corpora_specimen` draws two shapes and their contacts to a PNG. With
 `-scaena acervus -series build/pile` it runs a whole world and saves eight
 pictures; `-mensura` prints the time per step. `-scaena clivus -semen 3`
@@ -964,7 +969,9 @@ down, so `-solum 7` is the battlefield.
 A small game about rigid bodies: a hole in the ground is steered under
 things and grows with what falls in. It has five levels (meadow, orchard,
 sheepfold, market, quarry), chosen with keys, gamepad or a click, and
-keeps the best times. It cannot be lost.
+keeps the best times. The best run is shown as a ghost, and at the end
+everything swallowed falls into a heap in a cavern. It cannot be lost.
+Its sounds are made by the code; there are no sound files.
 
 | Module | What it is for | Start with |
 |---|---|---|
@@ -979,14 +986,19 @@ keeps the best times. It cannot be lost.
 | `vorago_regio` | What is around a level and never touched: ground, grass, trees, walls. One table row per look. | `vorago_regionem_struere(&campus, &regio, piscina)` |
 | `vorago_dux` | A player that plays itself, to prove the level can be finished. | `vorago_dux_voluntas(&dux, &ludus)` |
 | `vorago_acta` | Records and replays the player's steering and throws. | `vorago_acta_addere(&acta, &voluntas)` |
-| `vorago_pictura` | Draws the meadow, the hole and its shaft. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, NIHIL)` |
-| `vorago_oculus` | The camera that looks at the meadow. | `vorago_oculus(&mores, x, z, distantia)` |
+| `vorago_umbra` | The ghost: replays the recording of the best run in a game of its own and keeps only the path of the hole. A recording of another level or version is recognised and never shown. | `vorago_umbra_parare(&umbra, gradus)` |
+| `vorago_caverna` | The pile after a level: a second world into which everything swallowed falls, in the same order. | `vorago_caverna_creare(&caverna, &ludus, piscina)`, `vorago_caverna_gradi(&caverna, NIHIL)` |
+| `vorago_caverna_pictura` | Draws the cavern and the pile. | `vorago_caverna_pingere(p, index, sp, &caverna, &prior, pars, latitudo, altitudo, NIHIL)` |
+| `vorago_pictura` | Draws the level, the hole and its shaft, and the ghost. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, &umbra, lapsus, latitudo, altitudo, NIHIL)` |
+| `vorago_oculus` | The camera that looks at the level, falls through the hole and looks at the pile. | `vorago_oculus(&mores, x, z, distantia)` |
 | `vorago_sagitta` | An arrow at the edge of the screen to the last things, when none is in view. | `vorago_sagittam_quaerere(&ludus, &oculus, latitudo, altitudo, &area, &sagitta)` |
 | `vorago_fenestra` | The window and which key does what. | `vorago_fenestra_aperire(&f, piscina, "Vorago", latitudo, altitudo, FALSUM, VERUM)` |
-| `vorago_tabella` | The large buttons for choosing a level, pausing and going on: the same for a finger, the mouse, keys and gamepad. | `vorago_tabellam_electionis(&tabella, tituli, optima, numerus, campus)` |
-| `vorago_tempora` | Best time per level, kept in a saved game. | `vorago_tempora_addere(&tempora, campus, gradus, hora, &servatum)` |
+| `vorago_tabella` | The large buttons for choosing a level, pausing, ghost, sound and going on: the same for a finger, the mouse, keys and gamepad. | `vorago_tabellam_electionis(&tabella, tituli, optima, numerus, campus)` |
+| `vorago_tempora` | Best time per level, the recording of the best run, and the ghost and sound settings, kept in a saved game. | `vorago_tempora_addere(&tempora, campus, gradus, hora, acta, &servatum)` |
+| `vorago_soni` | Which sounds a step of the game makes, how loud and from which side, and the sounds themselves, made from numbers. Opens no sound device. | `vorago_soni_ludi(&auris, &ludus, iussa)` |
+| `vorago_sonus` | Plays them. Without a sound device the game goes on silently. | `vorago_sonum_aperire(&sonus, piscina, VORAGO_SONI_ORDINARIUM)` |
 | `tools/vorago` | The program: its options and loop. | `bin/vorago -dux` |
-| `tools/vorago_specimen` | Checks levels without a window: smallest holes, whether each can be finished, time per step. | `bin/vorago_specimen campus pomarium` |
+| `tools/vorago_specimen` | Checks levels without a window: smallest holes, whether each can be finished, time per step, length and loudness of the sounds. | `bin/vorago_specimen campus pomarium` |
 
 ### `mundi_vestigia`
 

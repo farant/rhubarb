@@ -161,6 +161,7 @@ vorago_ludus_incipere (
     l->iactus_x      = 0.0f;
     l->iactus_z      = -1.0f;
     l->reliquae      = l->campus->numerus;
+    l->ordinis       = ZEPHYRUM;
     vorago_grex_incipere(&l->grex, l->campus);
     fauces_incipere(&l->fauces, &l->mores.fauces, 0.0f,
         l->campus->foramen_x, l->campus->foramen_z);
@@ -333,6 +334,25 @@ _celeritas_iactus (
 }
 
 interior vacuum
+_ex_ordine_tollere (
+    VoragoLudus* l,
+            i32  res)
+{
+    i32 manent = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < l->ordinis; k++)
+    {
+        si (l->ordo[k] != res)
+        {
+            l->ordo[manent] = l->ordo[k];
+            manent++;
+        }
+    }
+    l->ordinis = manent;
+}
+
+interior vacuum
 _iactum_curare (
                 VoragoLudus* l,
     constans VoragoVoluntas* voluntas)
@@ -379,6 +399,7 @@ _iactum_curare (
     l->cibi[k].volumen    = 0.0f;
     l->iactus_morae       = IACTUS_MORAE;
     l->reliquae++;
+    _ex_ordine_tollere(l, k);
 }
 
 i32
@@ -408,6 +429,9 @@ vorago_ludus_gradi (
     si (numerus > ZEPHYRUM)
     {
         l->ultima = devorati[numerus - I] + I;
+        memcpy(&l->ordo[l->ordinis], devorati, numerus
+            * magnitudo(i32));
+        l->ordinis += numerus;
     }
     l->reliquae -= numerus;
 

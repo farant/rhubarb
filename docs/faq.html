@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2442 questions in 654 units · quomodo 1363 · cur 335 · quid 341 · possumne 403</p>
+<p class="nota">2454 questions in 660 units · quomodo 1366 · cur 336 · quid 348 · possumne 403 · quando 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -304,6 +304,7 @@
 <li><a href="#icones">icones</a> <span class="nota">4</span></li>
 <li><a href="#ictus">ictus</a> <span class="nota">1</span></li>
 <li><a href="#ignis">ignis</a> <span class="nota">3</span></li>
+<li><a href="#ignis_area">ignis_area</a> <span class="nota">1</span></li>
 <li><a href="#imago">imago</a> <span class="nota">6</span></li>
 <li><a href="#imago_collatio">imago_collatio</a> <span class="nota">4</span></li>
 <li><a href="#imago_deminutio">imago_deminutio</a> <span class="nota">3</span></li>
@@ -654,6 +655,8 @@
 <li><a href="#vorago_acta">vorago_acta</a> <span class="nota">1</span></li>
 <li><a href="#vorago_campi">vorago_campi</a> <span class="nota">1</span></li>
 <li><a href="#vorago_campus">vorago_campus</a> <span class="nota">2</span></li>
+<li><a href="#vorago_caverna">vorago_caverna</a> <span class="nota">2</span></li>
+<li><a href="#vorago_caverna_pictura">vorago_caverna_pictura</a> <span class="nota">1</span></li>
 <li><a href="#vorago_dux">vorago_dux</a> <span class="nota">1</span></li>
 <li><a href="#vorago_fenestra">vorago_fenestra</a> <span class="nota">1</span></li>
 <li><a href="#vorago_formae">vorago_formae</a> <span class="nota">1</span></li>
@@ -665,9 +668,12 @@
 <li><a href="#vorago_pictura">vorago_pictura</a> <span class="nota">1</span></li>
 <li><a href="#vorago_regio">vorago_regio</a> <span class="nota">1</span></li>
 <li><a href="#vorago_sagitta">vorago_sagitta</a> <span class="nota">1</span></li>
+<li><a href="#vorago_soni">vorago_soni</a> <span class="nota">3</span></li>
+<li><a href="#vorago_sonus">vorago_sonus</a> <span class="nota">2</span></li>
 <li><a href="#vorago_structurae">vorago_structurae</a> <span class="nota">1</span></li>
 <li><a href="#vorago_tabella">vorago_tabella</a> <span class="nota">1</span></li>
-<li><a href="#vorago_tempora">vorago_tempora</a> <span class="nota">2</span></li>
+<li><a href="#vorago_tempora">vorago_tempora</a> <span class="nota">3</span></li>
+<li><a href="#vorago_umbra">vorago_umbra</a> <span class="nota">2</span></li>
 <li><a href="#widget">widget</a> <span class="nota">6</span></li>
 <li><a href="#windows_imago">windows_imago</a> <span class="nota">1</span></li>
 <li><a href="#xar">xar</a> <span class="nota">5</span></li>
@@ -4156,6 +4162,13 @@
 <div class="responsum">Pass them as capsules (metae). The list of what was reached names each one with its strength from 0 to 1 and a direction; your game takes life and pushes them by its own rules.<br><span class="nota">symbolum <code>CorporaMeta</code> <code>ignes_gradi</code></span></div></li>
 <li id="ignis-3"><span class="status">cur</span>why does a row of barrels not go off all at once?
 <div class="responsum">A blast only shortens the fuse of its neighbours to mora_catenae steps, so the chain takes that long from one to the next. A larger number makes it slower.<br><span class="nota">symbolum <code>IgnisMores</code></span></div></li>
+</ol>
+
+<h2 id="ignis_area">ignis_area</h2>
+<p class="nota"><a href="../include/ignis_area.h"><code>include/ignis_area.h</code></a> · <a href="../lib/ignis_area.interrogationes.stml"><code>lib/ignis_area.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ignis_area-1"><span class="status">quid</span>how do I try the exploding barrels without the dungeon?
+<div class="responsum">In the demo yard: bin/ignis_specimen shows it in a window, and with -mensura it runs without one.<br><span class="nota">symbolum <code>ignis_aream_creare</code></span></div></li>
 </ol>
 
 <h2 id="imago">imago</h2>
@@ -8682,6 +8695,22 @@
 <div class="responsum">Describe it once in a &lt;copia id=&quot;...&quot;&gt; and place it with &lt;pone copia=&quot;...&quot; x=&quot;&quot; z=&quot;&quot; gradus=&quot;&quot;/&gt;. numerus and passus_x, passus_y, passus_z make a row or a stack of one thing.<br><span class="nota">symbolum <code>vorago_campus_legere</code></span></div></li>
 </ol>
 
+<h2 id="vorago_caverna">vorago_caverna</h2>
+<p class="nota"><a href="../include/vorago_caverna.h"><code>include/vorago_caverna.h</code></a> · <a href="../lib/vorago_caverna.interrogationes.stml"><code>lib/vorago_caverna.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_caverna-1"><span class="status">quomodo</span>how does everything the hole swallowed end up in a pile?
+<div class="responsum">When a level is finished, a second physics world is made: a round floor with sloping walls. Each step vorago_caverna_gradi drops the next thing, in the order of swallowing, as soon as its place above the pile is free.<br><span class="nota">symbolum <code>vorago_caverna_creare</code></span></div></li>
+<li id="vorago_caverna-2"><span class="status">quando</span>when does the pile of swallowed things come to rest?
+<div class="responsum">Mostly 2 to 6 seconds after the last thing. One thing rocking under a pile, too little to be seen, can keep its neighbours awake for longer, so do not wait for this function to end a scene.<br><span class="nota">symbolum <code>vorago_caverna_quiescit</code></span></div></li>
+</ol>
+
+<h2 id="vorago_caverna_pictura">vorago_caverna_pictura</h2>
+<p class="nota"><a href="../include/vorago_caverna_pictura.h"><code>include/vorago_caverna_pictura.h</code></a> · <a href="../lib/vorago_caverna_pictura.interrogationes.stml"><code>lib/vorago_caverna_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_caverna_pictura-1"><span class="status">quomodo</span>how do I draw the cavern under the hole with its pile?
+<div class="responsum">Make it once with vorago_caverna_pictura_creare from the cavern and the picture of the level, whose models it uses again. Call vorago_caverna_pictura_dimittere before its arena goes, so that the renderer lets go of the rock.<br><span class="nota">symbolum <code>vorago_caverna_pingere</code></span></div></li>
+</ol>
+
 <h2 id="vorago_dux">vorago_dux</h2>
 <p class="nota"><a href="../include/vorago_dux.h"><code>include/vorago_dux.h</code></a> · <a href="../lib/vorago_dux.interrogationes.stml"><code>lib/vorago_dux.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -8765,6 +8794,26 @@
 <div class="responsum">When no more than VoragoMores.sagittae_reliquae things are left and none of them is on the screen, an arrow at the edge points along the straight way from the hole to the nearest one. Set the number to 0 for no arrow.<br><span class="nota">symbolum <code>vorago_sagittam_quaerere</code> <code>VoragoMores</code></span></div></li>
 </ol>
 
+<h2 id="vorago_soni">vorago_soni</h2>
+<p class="nota"><a href="../include/vorago_soni.h"><code>include/vorago_soni.h</code></a> · <a href="../lib/vorago_soni.interrogationes.stml"><code>lib/vorago_soni.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_soni-1"><span class="status">quid</span>where do the sounds of the hole game come from?
+<div class="responsum">They are made by the code from a table of numbers when the game starts. There is no sound file and nothing was downloaded.<br><span class="nota">symbolum <code>vorago_soni_exempla</code></span></div></li>
+<li id="vorago_soni-2"><span class="status">quid</span>how do I check the sounds without playing them?
+<div class="responsum">It prints length, peak and loudness of each; with -basis PATH it also writes WAV files. Nothing is played.<br><span class="nota">imperium <code>bin/vorago_specimen soni</code></span></div></li>
+<li id="vorago_soni-3"><span class="status">quid</span>why does a big heap not turn into noise?
+<div class="responsum">The same kind of sound waits a few steps before it sounds again, and one step gives at most six sounds.<br><span class="nota">symbolum <code>VORAGO_SONI_GRADUS</code></span></div></li>
+</ol>
+
+<h2 id="vorago_sonus">vorago_sonus</h2>
+<p class="nota"><a href="../include/vorago_sonus.h"><code>include/vorago_sonus.h</code></a> · <a href="../lib/vorago_sonus.interrogationes.stml"><code>lib/vorago_sonus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_sonus-1"><span class="status">quid</span>what does the hole game do without a sound device?
+<div class="responsum">It says so in one line, stays silent and plays on. Sound never changes the state of the game.<br><span class="nota">symbolum <code>vorago_sonum_aperire</code></span></div></li>
+<li id="vorago_sonus-2"><span class="status">quid</span>how do I turn the sound of the hole game down or off?
+<div class="responsum">With the Sound button in the pause menu (off, low, middle, full) or with M. The choice is saved with the best times. -sonus 0..3 sets it for one run and -sine-sono opens no device.<br><span class="nota">symbolum <code>vorago_sonum_gradum_ponere</code></span></div></li>
+</ol>
+
 <h2 id="vorago_structurae">vorago_structurae</h2>
 <p class="nota"><a href="../include/vorago_structurae.h"><code>include/vorago_structurae.h</code></a> · <a href="../lib/vorago_structurae.interrogationes.stml"><code>lib/vorago_structurae.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -8786,6 +8835,17 @@
 <div class="responsum">In .rhubarb/servata/vorago/tempora.ludus in the home folder, or in the folder given with -servata. Each time is saved with the hash of its level, so a changed level starts without one.<br><span class="nota">symbolum <code>vorago_tempora_aperire</code></span></div></li>
 <li id="vorago_tempora-2"><span class="status">quid</span>what happens when the best times cannot be saved?
 <div class="responsum">The file stays as it is, the game goes on, and times are kept in memory until it is closed.<br><span class="nota">symbolum <code>vorago_tempora_addere</code></span></div></li>
+<li id="vorago_tempora-3"><span class="status">quid</span>which run is recorded for the ghost?
+<div class="responsum">The shortest one that has a recording. It can be slower than the best time, if that was set before recordings existed; then the ghost is the slower run until a faster one is recorded.<br><span class="nota">symbolum <code>vorago_tempora_addere</code></span></div></li>
+</ol>
+
+<h2 id="vorago_umbra">vorago_umbra</h2>
+<p class="nota"><a href="../include/vorago_umbra.h"><code>include/vorago_umbra.h</code></a> · <a href="../lib/vorago_umbra.interrogationes.stml"><code>lib/vorago_umbra.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_umbra-1"><span class="status">quomodo</span>how does the hole game show the best earlier run as a ghost?
+<div class="responsum">The steering of the best run is saved with its time. Before and during play it is replayed in a second game of its own, ahead of the player, and only the path of the hole is kept. The two games share nothing, so the ghost swallows and touches nothing.<br><span class="nota">symbolum <code>vorago_umbra_parare</code></span></div></li>
+<li id="vorago_umbra-2"><span class="status">cur</span>why is no ghost shown although a best time exists?
+<div class="responsum">The recording names its level by hash and ends with the hash of the finished game. If the level file differs, or the replay does not end at the same step with the same hash (another version of the game), the status is VORAGO_UMBRA_ALIENA and nothing is shown. Times saved before recordings existed have none.<br><span class="nota">symbolum <code>vorago_umbra_creare</code></span></div></li>
 </ol>
 
 <h2 id="widget">widget</h2>

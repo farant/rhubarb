@@ -1,0 +1,11 @@
+<interrogationes unitas="vorago_caverna_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw the cavern under the hole with its pile?
+    <responsum symbolum="vorago_caverna_pingere">Make it once with vorago_caverna_pictura_creare from the cavern
+      and the picture of the level, whose models it uses again. Call
+      vorago_caverna_pictura_dimittere before its arena goes, so that
+      the renderer lets go of the rock.</responsum>
+  </interrogatio>
+
+</interrogationes>
