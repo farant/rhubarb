@@ -497,6 +497,30 @@ nomen structura {
     s32 stationes;
 } Mensurae;
 
+interior f64
+_maximum (
+    f64 a,
+    f64 b)
+{
+    redde a > b ? a : b;
+}
+
+interior f64
+_minimum (
+    f64 a,
+    f64 b)
+{
+    redde a < b ? a : b;
+}
+
+interior s32
+_summum (
+    s32 a,
+    s32 b)
+{
+    redde a > b ? a : b;
+}
+
 interior integer
 _minor_prius (
     constans vacuum* a,
@@ -638,7 +662,7 @@ _unum_metiri (
             s32 i     = (k + I) & III;
             f64 longa = hypot((f64)(a->x[i] - a->x[k]),
                 (f64)(a->z[i] - a->z[k]));
-            f64 casus = fabs((f64)(oppidum_solum(o, a->x[i], a->z[i])
+            f64 descensus = fabs((f64)(oppidum_solum(o, a->x[i], a->z[i])
                 - oppidum_solum(o, a->x[k], a->z[k])));
 
             si (longa < (f64)U)
@@ -647,29 +671,29 @@ _unum_metiri (
             }
             si (m->clivorum < CLIVORUM)
             {
-                m->clivi[m->clivorum++] = casus / longa;
+                m->clivi[m->clivorum++] = descensus / longa;
             }
             longa /= (f64)U;
             si (k & I)
             {
-                m->longitudo_maxima = MAX(m->longitudo_maxima, longa);
+                m->longitudo_maxima = _maximum(m->longitudo_maxima, longa);
             }
             alioquin
             {
-                m->frons_minima = MIN(m->frons_minima, longa);
-                m->frons_maxima = MAX(m->frons_maxima, longa);
+                m->frons_minima = _minimum(m->frons_minima, longa);
+                m->frons_maxima = _maximum(m->frons_maxima, longa);
             }
-            m->paries_maximus = MAX(m->paries_maximus,
+            m->paries_maximus = _maximum(m->paries_maximus,
                 (f64)(a->cornix - a->pes[k]) / (f64)U);
         }
     }
-    m->domus_maximae = MAX(m->domus_maximae, o->aedificiorum);
+    m->domus_maximae = _summum(m->domus_maximae, o->aedificiorum);
     /* e valle: CC unitates a turri, oculus III supra solum */
     oculus[ZEPHYRUM]  = 0.0;
     oculus[II]        = 204.0 * U;
     oculus[I]         = (f64)oppidum_solum(o, ZEPHYRUM, 204 * U)
         + 9.0 * U;
-    m->e_valle        = MAX(m->e_valle, _visa(o, oculus));
+    m->e_valle        = _summum(m->e_valle, _visa(o, oculus));
     per (j = ZEPHYRUM; j < o->taeniarum; j++)
     {
         constans OppidumTaenia* t = &o->taeniae[j];
@@ -686,7 +710,7 @@ _unum_metiri (
             oculus[II]        = ((f64)t->a_z[k] + t->b_z[k]) / 2.0;
             oculus[I]         = (f64)t->y[k] + 3.0 * U;
             n                 = _visa(o, oculus);
-            m->e_via          = MAX(m->e_via, n);
+            m->e_via          = _summum(m->e_via, n);
             m->e_via_summa   += (f64)n;
             m->stationes++;
         }
