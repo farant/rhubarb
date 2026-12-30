@@ -75,18 +75,18 @@ _sectio_electio (
     /* res magna: in piscina, non in acervo */
                 Mundus* m = (Mundus*)piscina_allocare(c->piscina,
                     magnitudo(Mundus));
-    AmbulatorSedesMores mores;
-          CastellaSitus castella[MULTA];
-         AmbulatorSedes iterum;
+          AmbulatorSedesMores mores;
+                CastellaSitus castella[MULTA];
+               AmbulatorSedes iterum;
     hic_manens AmbulatorGigas gigas;
-    hic_manens Nidus gigantes[MULTA];
-                    i32 gigantum;
-                    i32 n      = ZEPHYRUM;
-                    i32 antra  = ZEPHYRUM;
-                    i32 k;
-                    i32 j;
-                    s32 a;
-                    s32 b;
+             hic_manens Nidus gigantes[MULTA];
+                          i32 gigantum;
+                          i32 n      = ZEPHYRUM;
+                          i32 antra  = ZEPHYRUM;
+                          i32 k;
+                          i32 j;
+                          s32 a;
+                          s32 b;
 
     CREDO_NECESSE(m != NIHIL);
     CREDO_NECESSE(_mundum_parare(m, VERUM));

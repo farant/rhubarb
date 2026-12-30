@@ -376,16 +376,16 @@ _gigantes_legere (
 {
     constans AmbulatorSedesGenus* g =
         &q->sedes->genera[TERRENUM_SEDES_GIGAS];
-                             i32  cellae = (i32)(g->semis * g->semis)
-        * IV;
+                             i32 cellae = (i32)(g->semis * g->semis)
+                                 * IV;
                            Nidus* nidi = (Nidus*)piscina_allocare(labor,
-        magnitudo(Nidus) * cellae);
+                               magnitudo(Nidus) * cellae);
                   AmbulatorGigas* gigas =
-        (AmbulatorGigas*)piscina_allocare_ordinatum(labor,
-        magnitudo(AmbulatorGigas), VIII);
-                             i32  numerus;
-                             i32  k;
-                             i32  j;
+                      (AmbulatorGigas*)piscina_allocare_ordinatum(labor,
+                      magnitudo(AmbulatorGigas), VIII);
+                             i32 numerus;
+                             i32 k;
+                             i32 j;
 
     q->numerus = ZEPHYRUM;
     si (!nidi || !gigas)
@@ -399,8 +399,8 @@ _gigantes_legere (
         cellae);
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-        Candidata* c      = &q->candidatae[q->numerus];
-              b32  procul = VERUM;
+        Candidata* c       = &q->candidatae[q->numerus];
+              b32  procul  = VERUM;
 
         c->cella_x  = nidi[k].cella_x;
         c->cella_z  = nidi[k].cella_z;
