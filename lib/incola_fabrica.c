@@ -53,9 +53,9 @@ incola_fabrica_creare (
         redde NIHIL;
     }
     memset(f, ZEPHYRUM, magnitudo(*f));
-    f->piscina    = piscina;
-    f->pictor     = pictor;
-    f->ctx        = ctx;
+    f->piscina  = piscina;
+    f->pictor   = pictor;
+    f->ctx      = ctx;
     f->triangula  = (Triangulum*)piscina_allocare_ordinatum(piscina,
         TRIANGULA_MAXIMA * magnitudo(Triangulum), VIII);
     f->pixela     = (i8*)piscina_allocare(piscina,
@@ -79,8 +79,8 @@ incola_fabrica_articulus (
 {
     Articulus* a;
 
-    si (f->articulorum >= INCOLA_ARTICULI_MAXIMI
-        || parens >= (s32)f->articulorum)
+    si (   f->articulorum >= INCOLA_ARTICULI_MAXIMI
+        || parens         >= (s32)f->articulorum)
     {
         f->fracta = VERUM;
         redde ZEPHYRUM;
@@ -110,7 +110,7 @@ _regionem_petere (
 
     si (f->pluteus_x + l > TABULAE_LATUS)
     {
-        f->pluteus_y        += f->pluteus_altitudo;
+        f->pluteus_y         += f->pluteus_altitudo;
         f->pluteus_x         = ZEPHYRUM;
         f->pluteus_altitudo  = ZEPHYRUM;
     }
@@ -123,7 +123,7 @@ _regionem_petere (
     regio->y         = f->pluteus_y + MARGO;
     regio->latitudo  = latitudo;
     regio->altitudo  = altitudo;
-    f->pluteus_x    += l;
+    f->pluteus_x     += l;
     si (a > f->pluteus_altitudo)
     {
         f->pluteus_altitudo = a;
@@ -158,8 +158,8 @@ _explicare (
     e->dimidia = 0.0f;
     per (o = ZEPHYRUM; o < c->ordines; o++)
     {
-        f32 longitudo = 0.0f;
-        f32 gradus    = 0.0f;
+        f32 longitudo  = 0.0f;
+        f32 gradus     = 0.0f;
 
         e->u[o][ZEPHYRUM] = 0.0f;
         per (k = I; k < c->columnae; k++)
@@ -215,14 +215,14 @@ _regionem_pingere (
             IncolaTexellum texellum;
                        f32 u = ((f32)x + 0.5f - (f32)r->latitudo * 0.5f)
                            / INCOLA_DENSITAS;
-                       f32 a = 0.0f;
-                       f32 b = 0.0f;
-                       f32 n;
-                       i32 k;
-                       i8* pixelum = f->pixela
-                           + ((memoriae_index)(((s32)r->y + y)
+                       f32  a = 0.0f;
+                       f32  b = 0.0f;
+                       f32  n;
+                       i32  k;
+                        i8* pixelum = f->pixela
+                            + ((memoriae_index)(((s32)r->y + y)
                                * (s32)TABULAE_LATUS + (s32)r->x + x))
-                           * IV;
+                            * IV;
 
             per (k = ZEPHYRUM; k + I < c->columnae; k++)
             {
@@ -240,8 +240,8 @@ _regionem_pingere (
                 c->puncta[o][k], c->puncta[o][k + I], n),
                 stereometria_miscere(c->puncta[o + I][k],
                     c->puncta[o + I][k + I], n), m);
-            texellum.x         = x - (s32)(r->latitudo / II);
-            texellum.y         = y;
+            texellum.x = x - (s32)(r->latitudo / II);
+            texellum.y = y;
             texellum.latitudo  = (s32)((e->u[o][c->columnae - I]
                 + (e->u[o + I][c->columnae - I]
                     - e->u[o][c->columnae - I]) * m) * 2.0f
@@ -339,8 +339,8 @@ incola_fabrica_cancellum (
 {
      Explicatio  e;
     IncolaRegio  propria;
-    IncolaRegio* r = regio ? regio : &propria;
-            b32  inversa = _inversus(c);
+    IncolaRegio* r        = regio ? regio : &propria;
+            b32  inversa  = _inversus(c);
             i32  o;
             i32  k;
 
@@ -391,10 +391,10 @@ incola_fabrica_cancellum (
             _triangulum(f, articulus, c->puncta[o][k],
                 c->puncta[o + I][k], c->puncta[o + I][k + I], st,
                 inversa);
-            st[II]        = u[III];
-            st[III]       = t[I];
-            st[IV]        = u[I];
-            st[V]         = t[ZEPHYRUM];
+            st[II]   = u[III];
+            st[III]  = t[I];
+            st[IV]   = u[I];
+            st[V]    = t[ZEPHYRUM];
             _triangulum(f, articulus, c->puncta[o][k],
                 c->puncta[o + I][k + I], c->puncta[o][k + I], st,
                 inversa);
@@ -419,7 +419,7 @@ incola_fabrica_anulos (
                    i32 o;
                    i32 k;
 
-    si (numerus > INCOLA_ORDINES_MAXIMI
+    si (   numerus > INCOLA_ORDINES_MAXIMI
         || latera + I > INCOLA_COLUMNAE_MAXIMAE)
     {
         f->fracta = VERUM;
@@ -466,17 +466,17 @@ incola_fabrica_capsam (
     per (k = ZEPHYRUM; k < VI; k++)
     {
            IncolaCancellus c;
-                       f32 signum = k % II ? -1.0f : 1.0f;
-        StereometriaVector n = k < II ? w : k < IV ? u : v;
-        StereometriaVector a = k < II ? u : k < IV ? w : u;
-        StereometriaVector b = k < II ? v : k < IV ? v : w;
+                       f32 signum  = k % II ? -1.0f : 1.0f;
+        StereometriaVector n       = k < II ? w : k < IV ? u : v;
+        StereometriaVector a       = k < II ? u : k < IV ? w : u;
+        StereometriaVector b       = k < II ? v : k < IV ? v : w;
         StereometriaVector m = stereometria_addere(centrum,
             stereometria_scalare(n, signum));
 
-        c.ordines                  = II;
-        c.columnae                 = II;
-        c.centra[ZEPHYRUM]         = centrum;
-        c.centra[I]                = centrum;
+        c.ordines           = II;
+        c.columnae          = II;
+        c.centra[ZEPHYRUM]  = centrum;
+        c.centra[I]         = centrum;
         c.puncta[ZEPHYRUM][ZEPHYRUM] = stereometria_addere(m,
             stereometria_subtrahere(b, a));
         c.puncta[ZEPHYRUM][I]      = stereometria_addere(m,
@@ -513,9 +513,9 @@ incola_fabrica_globum (
 
         anuli[o].centrum  = stereometria_addere(centrum,
             stereometria_scalare(v, (f32)cos((f64)a)));
-        anuli[o].u        = stereometria_scalare(u, r);
-        anuli[o].v        = stereometria_scalare(w, r);
-        anuli[o].dentes   = 0.0f;
+        anuli[o].u       = stereometria_scalare(u, r);
+        anuli[o].v       = stereometria_scalare(w, r);
+        anuli[o].dentes  = 0.0f;
     }
     incola_fabrica_anulos(f, articulus, genus, anuli, zonae + I, latera,
         -180.0f, 180.0f, regio);
@@ -546,9 +546,9 @@ _nodum_ponere (
                         i32  k,
                         f32  scala)
 {
-     constans Articulus* a     = &f->articuli[k];
-            StatuaNodus* nodus = &statua->nodi[k];
-     StereometriaVector  locus = a->locus;
+     constans Articulus* a      = &f->articuli[k];
+            StatuaNodus* nodus  = &statua->nodi[k];
+     StereometriaVector  locus  = a->locus;
 
     si (a->parens >= ZEPHYRUM)
     {
@@ -556,11 +556,11 @@ _nodum_ponere (
             f->articuli[a->parens].locus);
     }
     memset(nodus, ZEPHYRUM, magnitudo(*nodus));
-    nodus->parens       = a->parens;
-    nodus->rete         = (s32)k;
-    nodus->translatio   = stereometria_scalare(locus, scala);
-    nodus->rotatio      = a->rotatio;
-    nodus->scala        = stereometria_vector(1.0f, 1.0f, 1.0f);
+    nodus->parens      = a->parens;
+    nodus->rete        = (s32)k;
+    nodus->translatio  = stereometria_scalare(locus, scala);
+    nodus->rotatio     = a->rotatio;
+    nodus->scala       = stereometria_vector(1.0f, 1.0f, 1.0f);
 }
 
 interior vacuum
@@ -575,10 +575,10 @@ _articulum_implere (
            i32  t;
            i32  j;
 
-    statua->retia[k].pars_prima = k;
-    statua->retia[k].partium    = I;
-    pars->index_primus          = statua->verticum;
-    pars->materia               = ZEPHYRUM;
+    statua->retia[k].pars_prima  = k;
+    statua->retia[k].partium     = I;
+    pars->index_primus           = statua->verticum;
+    pars->materia                = ZEPHYRUM;
     per (t = ZEPHYRUM; t < f->triangulorum; t++)
     {
         constans Triangulum* o = &f->triangula[t];
@@ -589,21 +589,21 @@ _articulum_implere (
         }
         per (j = ZEPHYRUM; j < III; j++)
         {
-                           i32  n = statua->verticum++;
-            StereometriaVector  p = stereometria_scalare(
+                           i32 n = statua->verticum++;
+            StereometriaVector p = stereometria_scalare(
                 stereometria_subtrahere(o->p[j], f->articuli[k].locus),
                 scala);
                            f32* v = statua->positiones + n * III;
 
-            v[ZEPHYRUM]                         = p.x;
-            v[I]                                = p.y;
-            v[II]                               = p.z;
+            v[ZEPHYRUM]  = p.x;
+            v[I]         = p.y;
+            v[II]        = p.z;
             v                                   = statua->normales
                 + n * III;
-            v[ZEPHYRUM]                         = o->normalis.x;
-            v[I]                                = o->normalis.y;
-            v[II]                               = o->normalis.z;
-            statua->coordinatae[n * II]         = o->st[j * II];
+            v[ZEPHYRUM]                  = o->normalis.x;
+            v[I]                         = o->normalis.y;
+            v[II]                        = o->normalis.z;
+            statua->coordinatae[n * II]  = o->st[j * II];
             statua->coordinatae[n * II + I]     = o->st[j * II + I]
                 * plicatio;
             statua->indices[n]                  = n;
@@ -660,7 +660,7 @@ incola_fabrica_finire (
     s->materiae     = (StatuaMateria*)_vacuatum(p,
         magnitudo(StatuaMateria));
     s->texturae     = (Imago*)_vacuatum(p, magnitudo(Imago));
-    si (!s->nodi || !s->retia || !s->partes || !s->positiones
+    si (   !s->nodi || !s->retia || !s->partes || !s->positiones
         || !s->normales || !s->coordinatae || !s->indices
         || !s->materiae || !s->texturae)
     {

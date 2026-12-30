@@ -18,11 +18,17 @@
 #define CLAVES_MAXIMAE   CCLVI
 #define PROPRIETATES     III
 #define MINIMUM          0.0001f
+#define UMBELLAE_LONGITUDO  0.95f   /* a manu ad cuspidem */
+#define PREHENSIO_TEMPUS    0.50f   /* bucina a tergo in manum */
 
 nomen structura {
     f32 gyrus[INCOLAE_ARTICULI][III];
     f32 motus[INCOLAE_ARTICULI][III];
     f32 oculus;        /* I apertus, 0 clausus */
+    f32 bucina;        /* I in manu dextra, 0 a tergo */
+    /* bracchia ad locum datum ducta: rotationes contra parentem */
+                      f32 ductum[II];
+    StereometriaQuaternio membra[II][III];
 } Habitus;
 
 nomen structura {
@@ -38,6 +44,18 @@ nomen structura {
     f32 speculum;      /* I aut -I: latus quo primum spectat */
     f32 laeva;         /* quantum manus gestu utatur */
     f32 dextra;
+    /* puncta quietis in unitatibus corporis, a pedibus */
+    StereometriaVector coxa;
+    StereometriaVector umeri[II];
+    StereometriaVector cubitus;    /* ab umero */
+    StereometriaVector manus;      /* a cubito */
+    StereometriaVector collum;
+    StereometriaVector os;
+    StereometriaVector bucinae_origo;
+    StereometriaVector bucinae_axis;
+    f32 inclinatio;    /* bracchii quieti, radiani */
+    b32 umbella;       /* in laeva: terram pulsat */
+    b32 bucinator;
 } Natura;
 
 nomen vacuum (*Lex) (constans Natura* n, f32 tempus, Habitus* h);
@@ -90,8 +108,8 @@ _per_claves (
                 i32  numerus,
                 f32  celeritas)
 {
-    f32 a  = claves[numerus - I].tempus - duratio;
-    f32 va = claves[numerus - I].valor;
+    f32 a   = claves[numerus - I].tempus - duratio;
+    f32 va  = claves[numerus - I].valor;
     i32 k;
 
     per (k = ZEPHYRUM; k <= numerus; k++)
@@ -164,6 +182,96 @@ _nictare (
 }
 
 
+interior StereometriaQuaternio
+_quaternio (
+    constans f32* gyrus)
+{
+    StereometriaQuaternio x = stereometria_quaternio_ex_axe(
+        stereometria_vector(1.0f, 0.0f, 0.0f), gyrus[ZEPHYRUM]
+            * GRADUS);
+    StereometriaQuaternio y = stereometria_quaternio_ex_axe(
+        stereometria_vector(0.0f, 1.0f, 0.0f), gyrus[I] * GRADUS);
+    StereometriaQuaternio z = stereometria_quaternio_ex_axe(
+        stereometria_vector(0.0f, 0.0f, 1.0f), gyrus[II] * GRADUS);
+
+    redde stereometria_quaternio_multiplicare(y,
+        stereometria_quaternio_multiplicare(x, z));
+}
+
+/* ==================================================
+ * Bracchium ad locum ductum
+ * ================================================== */
+
+/* rotatio brevissima quae @a in @b fert (ambo longitudinis I) */
+interior StereometriaQuaternio
+_ab_ad (
+    StereometriaVector a,
+    StereometriaVector b)
+{
+    StereometriaVector c = stereometria_crux(a, b);
+    f32 d = stereometria_productum(a, b);
+
+    d = d > 1.0f ? 1.0f : d < -1.0f ? -1.0f : d;
+    redde stereometria_quaternio_ex_axe(c, (f32)acos((f64)d));
+}
+
+/* manus @latus in @locum corporis (a coxa) venit, @directio rei
+ * gestae rotatio in corpore. Si locus longius abest quam bracchium,
+ * res ipsa residuum it. @vis: 0 motus ceteri, I hic solus */
+interior vacuum
+_manum_ducere (
+                  Habitus* h,
+          constans Natura* n,
+                      i32  latus,
+       StereometriaVector  locus,
+    StereometriaQuaternio  directio,
+                      f32  vis)
+{
+       StereometriaVector umerus = stereometria_subtrahere(
+           n->umeri[latus], n->coxa);
+       StereometriaVector via = stereometria_subtrahere(locus, umerus);
+       StereometriaVector axis;
+       StereometriaVector latera;
+       StereometriaVector cubitus;
+       StereometriaVector residuum;
+    StereometriaQuaternio superius;
+    StereometriaQuaternio inferius;
+                      f32 a = stereometria_longitudo(n->cubitus);
+                      f32 b = stereometria_longitudo(n->manus);
+                      f32 d = stereometria_longitudo(via);
+                      f32 l;
+                      f32 c;
+
+    axis  = stereometria_normalizare(via);
+    l     = d > (a + b) * 0.998f ? (a + b) * 0.998f : d;
+    /* cubitus deorsum et extra flectitur */
+    latera  = stereometria_vector(latus ? -0.7f : 0.7f, -0.7f, -0.25f);
+    latera  = stereometria_normalizare(stereometria_subtrahere(latera,
+        stereometria_scalare(axis, stereometria_productum(latera,
+            axis))));
+    c        = (a * a + l * l - b * b) / (2.0f * a * l);
+    c        = c > 1.0f ? 1.0f : c < -1.0f ? -1.0f : c;
+    cubitus  = stereometria_addere(stereometria_scalare(axis, a * c),
+        stereometria_scalare(latera, a * (f32)sqrt((f64)(1.0f - c
+            * c))));
+    superius = _ab_ad(stereometria_normalizare(n->cubitus),
+        stereometria_normalizare(cubitus));
+    inferius = _ab_ad(stereometria_normalizare(n->manus),
+        stereometria_normalizare(stereometria_subtrahere(
+            stereometria_scalare(axis, l), cubitus)));
+    residuum = stereometria_quaternio_revertere(inferius,
+        stereometria_scalare(axis, (d - l) * vis));
+    h->ductum[latus]             = vis;
+    h->membra[latus][ZEPHYRUM]   = superius;
+    h->membra[latus][I]          = stereometria_quaternio_multiplicare(
+        stereometria_quaternio_coniugare(superius), inferius);
+    h->membra[latus][II]         = stereometria_quaternio_multiplicare(
+        stereometria_quaternio_coniugare(inferius), directio);
+    _movere(h, INCOLAE_MANUS_SINISTRA + latus, residuum.x, residuum.y,
+        residuum.z);
+}
+
+
 /* ==================================================
  * Gressus
  * ================================================== */
@@ -227,6 +335,122 @@ _pannum_sequi (
 }
 
 
+/* umbella ut baculum: semel per cyclum, cum pede dextro, cuspis terram
+ * tangit et ibi manet dum corpus praeterit. @p: phasis gressus */
+interior vacuum
+_umbellam_pulsare (
+             Habitus* h,
+    constans Natura* n,
+                f32  p)
+{
+    StereometriaQuaternio corpus = _quaternio(h->gyrus[INCOLAE_CORPUS]);
+    StereometriaQuaternio tilt;
+       StereometriaVector manus;
+                      f32 sursum = 0.0f;
+                      f32 z;
+                      f32 a;
+
+    p  = p + 0.5f;
+    p -= (f32)floor((f64)p);
+    si (p < 0.5f)
+    {
+        z = n->passus * (1.0f - 4.0f * p);
+    }
+    alioquin
+    {
+        f32 u = (p - 0.5f) * 2.0f;
+
+        z       = n->passus * (2.0f * _lenire(u) - 1.0f);
+        sursum  = 0.16f * _sin(u * 0.5f);
+    }
+    /* cuspis in @z + X partes, manus tardius it: umbella inclinatur */
+    a      = (f32)asin((f64)(z * 0.55f / UMBELLAE_LONGITUDO));
+    manus  = stereometria_vector(n->umeri[ZEPHYRUM].x
+        + (f32)sin((f64)n->inclinatio) * (stereometria_longitudo(
+            n->cubitus) + stereometria_longitudo(n->manus)) * 0.97f,
+        UMBELLAE_LONGITUDO * (f32)cos((f64)a) + sursum, 0.12f + z
+            * 0.45f);
+    tilt   = stereometria_quaternio_ex_axe(stereometria_vector(1.0f,
+        0.0f, 0.0f), -a);
+    /* ex mundo in corpus motum */
+    manus = stereometria_subtrahere(manus, n->coxa);
+    manus.x -= h->motus[INCOLAE_CORPUS][ZEPHYRUM];
+    manus.y -= h->motus[INCOLAE_CORPUS][I];
+    manus.z -= h->motus[INCOLAE_CORPUS][II];
+    manus = stereometria_quaternio_revertere(corpus, manus);
+    _manum_ducere(h, n, ZEPHYRUM, manus,
+        stereometria_quaternio_multiplicare(
+            stereometria_quaternio_coniugare(corpus), tilt), 1.0f);
+}
+
+
+/* ==================================================
+ * Bucina
+ * ================================================== */
+
+/* a tergo prehenditur, circa latus ad os venit, cantus brevis et
+ * longus, eadem via redit */
+interior vacuum
+_bucinam_canere (
+    constans Natura* n,
+                f32  t,
+            Habitus* h)
+{
+    StereometriaVector locus;
+    StereometriaVector axis;
+    StereometriaVector os;
+    StereometriaVector latus   = stereometria_vector(-1.02f, 1.85f,
+        0.35f);
+    StereometriaVector obliquus = stereometria_vector(-0.55f, 0.05f,
+        0.83f);
+    f32 r = t < n->duratio - t ? t : n->duratio - t;
+    f32 cantus = _ictus(t, 1.95f, 0.22f) + (t > 2.35f && t < 3.55f
+        ? _lenire(t < 2.50f ? (t - 2.35f) / 0.15f : t > 3.35f ? (3.55f
+            - t) / 0.20f : 1.0f) : 0.0f);
+    f32 u;
+
+    u = r < 0.75f ? 0.0f : r > 1.55f ? 1.0f : _lenire((r - 0.75f)
+        / 0.80f);
+    _gyrare(h, INCOLAE_CORPUS, -3.0f * u - 2.0f * cantus, -9.0f * u,
+        0.0f);
+    _gyrare(h, INCOLAE_CAPUT, -9.0f * u - 3.0f * cantus, -36.0f * u,
+        0.0f);
+    _gyrare(h, INCOLAE_MANDIBULA, 5.0f * u + 4.0f * cantus, 0.0f, 0.0f);
+    _gyrare(h, INCOLAE_STOLA_ANTERIOR, -2.0f * cantus, 0.0f, 0.0f);
+    h->bucina = r > PREHENSIO_TEMPUS ? 1.0f : 0.0f;
+    /* locus oris: cum capite vertitur */
+    os = stereometria_addere(stereometria_subtrahere(n->collum,
+        n->coxa), stereometria_quaternio_vertere(_quaternio(
+            h->gyrus[INCOLAE_CAPUT]), stereometria_subtrahere(n->os,
+                n->collum)));
+    axis = stereometria_quaternio_vertere(_quaternio(
+        h->gyrus[INCOLAE_CAPUT]), stereometria_vector(0.0f, 0.06f,
+            1.0f));
+    axis = stereometria_normalizare(axis);
+    latus = stereometria_subtrahere(latus, n->coxa);
+    si (r < 1.05f)
+    {
+        u = r < PREHENSIO_TEMPUS ? 0.0f : _lenire((r - PREHENSIO_TEMPUS)
+            / (1.05f - PREHENSIO_TEMPUS));
+        locus = stereometria_miscere(stereometria_subtrahere(
+            stereometria_addere(n->bucinae_origo,
+                stereometria_scalare(n->bucinae_axis,
+                    INCOLAE_BUCINAE_PREHENSIO)), n->coxa), latus, u);
+        axis = stereometria_miscere(n->bucinae_axis, obliquus, u);
+    }
+    alioquin
+    {
+        u = r > 1.55f ? 1.0f : _lenire((r - 1.05f) / 0.50f);
+        locus = stereometria_miscere(latus, stereometria_addere(os,
+            stereometria_scalare(axis, INCOLAE_BUCINAE_PREHENSIO)), u);
+        axis = stereometria_miscere(obliquus, axis, u);
+    }
+    _manum_ducere(h, n, I, locus, _ab_ad(stereometria_vector(0.0f, 0.0f,
+        1.0f), stereometria_normalizare(axis)), r < 0.45f ? _lenire(r
+            / 0.45f) : 1.0f);
+}
+
+
 /* ==================================================
  * Meles: gravis, lentus
  * ================================================== */
@@ -249,11 +473,11 @@ _meles_stans (
         { 0.3f, 1.3f }, { 3.2f, 1.3f }, { 4.4f, -1.3f }, { 7.0f, -1.3f }
     };
     hic_manens constans f32 NICTUS[] = { 0.9f, 3.4f, 3.75f, 6.2f };
-    f32 s        = n->speculum;
+    f32 s = n->speculum;
     f32 spiritus = _sin(2.0f * t / n->duratio);
     f32 inclinatio = PER_CLAVES(t, n, LATUS, 0.0f) * s;
-    f32 gyrus    = PER_CLAVES(t, n, GYRUS, 0.0f) * s;
-    f32 auris    = _ictus(t, 2.3f, 0.14f) + _ictus(t, 2.6f, 0.14f);
+    f32 gyrus = PER_CLAVES(t, n, GYRUS, 0.0f) * s;
+    f32 auris = _ictus(t, 2.3f, 0.14f) + _ictus(t, 2.6f, 0.14f);
 
     _gyrare(h, INCOLAE_CORPUS, spiritus * 0.7f, gyrus * 0.10f,
         inclinatio);
@@ -308,11 +532,11 @@ _meles_loquens (
         { 2.35f, 28.0f }, { 2.9f, 34.0f }, { 3.5f, 3.0f }
     };
     hic_manens constans f32 NICTUS[] = { 1.2f, 2.45f };
-    f32 nutus   = PER_CLAVES(t, n, NUTUS, 0.0f);
-    f32 gyrus   = PER_CLAVES(t, n, GYRUS, 0.0f);
-    f32 latus   = PER_CLAVES(t, n, LATUS, 0.0f);
-    f32 dextra  = PER_CLAVES(t, n, DEXTRA, 0.0f) * n->dextra;
-    f32 laeva   = PER_CLAVES(t, n, LAEVA, 0.0f) * n->laeva;
+    f32 nutus = PER_CLAVES(t, n, NUTUS, 0.0f);
+    f32 gyrus = PER_CLAVES(t, n, GYRUS, 0.0f);
+    f32 latus = PER_CLAVES(t, n, LATUS, 0.0f);
+    f32 dextra = PER_CLAVES(t, n, DEXTRA, 0.0f) * n->dextra;
+    f32 laeva = PER_CLAVES(t, n, LAEVA, 0.0f) * n->laeva;
 
     _gyrare(h, INCOLAE_CORPUS, 1.0f + nutus * 0.22f, gyrus * 0.3f, latus
         * 0.15f);
@@ -371,6 +595,10 @@ _meles_ambulans (
     _gyrare(h, INCOLAE_CAUDA, 3.0f * d, 10.0f * s, 0.0f);
     _gyrare(h, INCOLAE_SACCUS, 7.0f * _cos(p - 0.12f), 0.0f, 3.0f);
     _pannum_sequi(h, a, b, 0.42f);
+    si (n->umbella)
+    {
+        _umbellam_pulsare(h, n, p);
+    }
 }
 
 
@@ -398,9 +626,9 @@ _corvus_stans (
         { 4.4f, 6.0f }, { 4.7f, -6.0f }, { 5.4f, 0.0f }
     };
     hic_manens constans f32 NICTUS[] = { 0.62f, 1.95f, 3.02f, 5.0f };
-    f32 s        = n->speculum;
-    f32 spiritus = _sin(3.0f * t / n->duratio);
-    f32 gyrus    = PER_CLAVES(t, n, GYRUS, 0.13f) * s;
+                        f32 s = n->speculum;
+                        f32 spiritus = _sin(3.0f * t / n->duratio);
+                        f32 gyrus = PER_CLAVES(t, n, GYRUS, 0.13f) * s;
 
     _gyrare(h, INCOLAE_CORPUS, -2.0f + spiritus * 0.8f, gyrus * 0.10f,
         0.0f);
@@ -457,10 +685,10 @@ _corvus_loquens (
     };
     hic_manens constans f32 NICTUS[] = { 0.70f, 1.88f, 2.72f };
     f32 apertura = 0.0f;
-    f32 pronus   = PER_CLAVES(t, n, PRONUS, 0.22f);
-    f32 gyrus    = PER_CLAVES(t, n, GYRUS, 0.14f);
-    f32 latus    = PER_CLAVES(t, n, LATUS, 0.14f);
-    f32 dextra   = PER_CLAVES(t, n, DEXTRA, 0.16f) * n->dextra;
+    f32 pronus = PER_CLAVES(t, n, PRONUS, 0.22f);
+    f32 gyrus = PER_CLAVES(t, n, GYRUS, 0.14f);
+    f32 latus = PER_CLAVES(t, n, LATUS, 0.14f);
+    f32 dextra = PER_CLAVES(t, n, DEXTRA, 0.16f) * n->dextra;
     i32 k;
 
     per (k = ZEPHYRUM; k < (i32)(magnitudo(SYLLABAE)
@@ -522,6 +750,10 @@ _corvus_ambulans (
     _gyrare(h, INCOLAE_SACCUS, 9.0f * _cos(p - 0.11f), 0.0f, 3.0f + 2.0f
         * d);
     _pannum_sequi(h, a, b, 0.40f);
+    si (n->umbella)
+    {
+        _umbellam_pulsare(h, n, p);
+    }
 }
 
 
@@ -529,21 +761,6 @@ _corvus_ambulans (
  * Coctio
  * ================================================== */
 
-interior StereometriaQuaternio
-_quaternio (
-    constans f32* gyrus)
-{
-    StereometriaQuaternio x = stereometria_quaternio_ex_axe(
-        stereometria_vector(1.0f, 0.0f, 0.0f), gyrus[ZEPHYRUM]
-            * GRADUS);
-    StereometriaQuaternio y = stereometria_quaternio_ex_axe(
-        stereometria_vector(0.0f, 1.0f, 0.0f), gyrus[I] * GRADUS);
-    StereometriaQuaternio z = stereometria_quaternio_ex_axe(
-        stereometria_vector(0.0f, 0.0f, 1.0f), gyrus[II] * GRADUS);
-
-    redde stereometria_quaternio_multiplicare(y,
-        stereometria_quaternio_multiplicare(x, z));
-}
 
 interior b32
 _oculus (
@@ -551,6 +768,40 @@ _oculus (
 {
     redde articulus == INCOLAE_OCULUS_SINISTER || articulus
         == INCOLAE_OCULUS_DEXTER;
+}
+
+/* cuius bracchii sit articulus: 0 laevi, I dextri, II neutrius */
+interior i32
+_latus (
+    i32 articulus)
+{
+    commutatio (articulus)
+    {
+        casus INCOLAE_BRACCHIUM_SINISTRUM:
+        casus INCOLAE_ANTEBRACCHIUM_SINISTRUM:
+        casus INCOLAE_MANUS_SINISTRA:
+            redde ZEPHYRUM;
+        casus INCOLAE_BRACCHIUM_DEXTRUM:
+        casus INCOLAE_ANTEBRACCHIUM_DEXTRUM:
+        casus INCOLAE_MANUS_DEXTRA:
+            redde I;
+        ordinarius:
+            redde II;
+    }
+}
+
+/* 0 bracchium, I antebracchium, II manus */
+interior i32
+_membrum (
+    i32 articulus)
+{
+    si (   articulus == INCOLAE_BRACCHIUM_SINISTRUM
+        || articulus == INCOLAE_BRACCHIUM_DEXTRUM)
+    {
+        redde ZEPHYRUM;
+    }
+    redde articulus == INCOLAE_ANTEBRACCHIUM_SINISTRUM || articulus
+        == INCOLAE_ANTEBRACCHIUM_DEXTRUM ? I : II;
 }
 
 /* valores proprietatis unius ad clavem unam; redde numerum */
@@ -567,8 +818,16 @@ _valores (
 
     si (proprietas == STATUA_ROTATIO)
     {
+        i32 latus = _latus(articulus);
+
         q = stereometria_quaternio_multiplicare(_quaternio(
             h->gyrus[articulus]), nodus->rotatio);
+        si (latus < II && h->ductum[latus] > 0.0f)
+        {
+            q = stereometria_quaternio_slerp(q,
+                h->membra[latus][_membrum(articulus)],
+                    h->ductum[latus]);
+        }
         v[ZEPHYRUM]  = q.x;
         v[I]         = q.y;
         v[II]        = q.z;
@@ -589,6 +848,18 @@ _valores (
     v[I]         = nodus->scala.y * (_oculus(articulus) ? h->oculus
         : 1.0f);
     v[II]        = nodus->scala.z;
+    si (h->bucina > 0.0f && articulus == INCOLAE_MANUS_DEXTRA)
+    {
+        v[ZEPHYRUM]  = h->bucina;
+        v[I]         = h->bucina;
+        v[II]        = h->bucina;
+    }
+    si (h->bucina > 0.0f && articulus == INCOLAE_SACCUS)
+    {
+        v[ZEPHYRUM]  = 1.0f - h->bucina;
+        v[I]         = 1.0f - h->bucina;
+        v[II]        = 1.0f - h->bucina;
+    }
     redde III;
 }
 
@@ -597,13 +868,13 @@ interior b32
 _canalem_coquere (
                 Statua* statua,
           StatuaCyclus* cyclus,
-    constans Habitus* habitus,
-                 f32* tempora,
-                 i32  clavium,
-                 i32  articulus,
-    StatuaProprietas  proprietas,
-                 f32  scala,
-             Piscina* piscina)
+      constans Habitus* habitus,
+                   f32* tempora,
+                   i32  clavium,
+                   i32  articulus,
+      StatuaProprietas  proprietas,
+                   f32  scala,
+               Piscina* piscina)
 {
      Habitus  quies;
          f32  v[IV];
@@ -616,7 +887,8 @@ _canalem_coquere (
 
     memset(&quies, ZEPHYRUM, magnitudo(quies));
     quies.oculus = 1.0f;
-    n = _valores(&statua->nodi[articulus], &quies, articulus, proprietas,
+    n = _valores(&statua->nodi[articulus], &quies, articulus,
+        proprietas,
         scala, v);
     per (k = ZEPHYRUM; k < clavium && !movetur; k++)
     {
@@ -624,7 +896,8 @@ _canalem_coquere (
             articulus, proprietas, scala, w);
         per (j = ZEPHYRUM; j < n; j++)
         {
-            movetur = movetur || fabs((f64)(w[j] - v[j])) > (f64)MINIMUM;
+            movetur = movetur
+                || fabs((f64)(w[j] - v[j])) > (f64)MINIMUM;
         }
     }
     si (!movetur)
@@ -693,6 +966,11 @@ _cyclum_coquere (
         habitus[k].oculus  = 1.0f;
         /* clavis ultima prima est: sutura clausa */
         lex(natura, k + I < clavium ? tempora[k] : 0.0f, &habitus[k]);
+        si (natura->bucinator)
+        {
+            /* bucina sub cingulo fixa est, non ut pera pendet */
+            _gyrare(&habitus[k], INCOLAE_SACCUS, 0.0f, 0.0f, 0.0f);
+        }
     }
     per (k = ZEPHYRUM; k < (i32)INCOLAE_ARTICULI; k++)
     {
@@ -718,6 +996,37 @@ _corvus (
     constans IncolaePraescriptum* p)
 {
     redde p->genus == INCOLAE_GENUS_CORVUS;
+}
+
+/* puncta quietis ex nodis statuae: mensurae semel scribuntur, in
+ * incola.c */
+interior vacuum
+_puncta_legere (
+                      Natura* n,
+             constans Statua* statua,
+    constans IncolaeMensurae* m)
+{
+    constans StatuaNodus* nodi = statua->nodi;
+                     f32  s    = 1.0f / m->scala;
+                     i32  k;
+
+    n->coxa = stereometria_scalare(nodi[INCOLAE_CORPUS].translatio, s);
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        n->umeri[k] = stereometria_addere(n->coxa, stereometria_scalare(
+            nodi[INCOLAE_BRACCHIUM_SINISTRUM + II * k].translatio, s));
+    }
+    n->cubitus = stereometria_scalare(
+        nodi[INCOLAE_ANTEBRACCHIUM_SINISTRUM].translatio, s);
+    n->manus   = stereometria_scalare(
+        nodi[INCOLAE_MANUS_SINISTRA].translatio, s);
+    n->collum  = stereometria_addere(n->coxa, stereometria_scalare(
+        nodi[INCOLAE_CAPUT].translatio, s));
+    n->inclinatio = 2.0f * (f32)asin((f64)nodi[
+        INCOLAE_BRACCHIUM_SINISTRUM].rotatio.z);
+    n->os             = m->os;
+    n->bucinae_origo  = m->bucinae_origo;
+    n->bucinae_axis   = m->bucinae_axis;
 }
 
 /* parvi citius gradiuntur */
@@ -748,9 +1057,9 @@ incola_motus_celeritas (
 
 b32
 incola_motus_addere (
-                       Statua* statua,
+                          Statua* statua,
     constans IncolaePraescriptum* p,
-                      Piscina* piscina)
+                         Piscina* piscina)
 {
     hic_manens constans Lex LEGES[II][INCOLAE_CYCLI] = {
         { _meles_stans, _meles_loquens, _meles_ambulans },
@@ -771,18 +1080,23 @@ incola_motus_addere (
                 i32  genus = _corvus(p) ? (i32)I : (i32)ZEPHYRUM;
                 i32  k;
 
-    si (!statua || statua->nodorum != (i32)INCOLAE_ARTICULI
+    si (   !statua || statua->nodorum != (i32)INCOLAE_ARTICULI
         || statua->cyclorum)
     {
         redde FALSUM;
     }
     cycli = (StatuaCyclus*)piscina_allocare_ordinatum(piscina,
-        (memoriae_index)INCOLAE_CYCLI * magnitudo(StatuaCyclus), VIII);
+        (memoriae_index)(INCOLAE_CYCLI + I) * magnitudo(StatuaCyclus),
+        VIII);
     si (!cycli)
     {
         redde FALSUM;
     }
     incola_mensurae(p, &m);
+    memset(&n, ZEPHYRUM, magnitudo(n));
+    _puncta_legere(&n, statua, &m);
+    n.umbella    = p->laeva == INCOLAE_RES_UMBELLA;
+    n.bucinator  = (p->ornatus & INCOLAE_ORNATUS_BUCINA) != ZEPHYRUM;
     n.crus      = m.crus / m.scala;
     n.passus    = _passus(p);
     n.speculum  = p->semen % II ? 1.0f : -1.0f;
@@ -808,5 +1122,15 @@ incola_motus_addere (
     }
     statua->cycli     = cycli;
     statua->cyclorum  = (i32)INCOLAE_CYCLI;
+    si (n.bucinator)
+    {
+        n.duratio = 5.2f;
+        si (!_cyclum_coquere(statua, &cycli[INCOLAE_CYCLUS_BUCINA],
+            "horn", &n, _bucinam_canere, 24.0f, m.scala, piscina))
+        {
+            redde FALSUM;
+        }
+        statua->cyclorum++;
+    }
     redde statua_finire(statua, piscina);
 }

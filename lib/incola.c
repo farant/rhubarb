@@ -24,6 +24,12 @@
 #define UMERUS_X        0.47f
 #define UMERUS_Y        2.05f
 #define CUBITUS_Y       1.50f
+#define MANUS_Y         0.80f
+
+/* bucina a tergo, os deorsum et extra */
+#define BUCINAE_AXIS_X  -0.78f
+#define BUCINAE_AXIS_Y  -0.60f
+#define BUCINAE_AXIS_Z  -0.10f
 #define COXA_X          0.30f
 #define COXA_Y          0.62f
 #define INCLINATIO_BRACCHII  15.0f
@@ -55,7 +61,7 @@ nomen enumeratio {
 nomen structura {
     f32 y;
     f32 rx;
-    f32 rz;
+    f32 radius_z;
     f32 z;
 } Linea;
 
@@ -140,7 +146,8 @@ interior f32
 _umerus_x (
     constans IncolaePraescriptum* p)
 {
-    redde (_corvus(p) ? 0.40f : UMERUS_X) * (0.35f + 0.65f * p->ambitus);
+    redde (_corvus(p) ? 0.40f : UMERUS_X) * (0.35f
+        + 0.65f * p->ambitus);
 }
 
 interior StereometriaVector
@@ -151,7 +158,6 @@ _v (
 {
     redde stereometria_vector(x, y, z);
 }
-
 
 interior f32
 _modulus (
@@ -180,11 +186,11 @@ _sors (
 
 interior vacuum
 _ponere (
-    i8* rgb,
-    f32 r,
-    f32 g,
-    f32 b,
-    f32 lux)
+     i8* rgb,
+    f32  r,
+    f32  g,
+    f32  b,
+    f32  lux)
 {
     f32 c[III];
     i32 k;
@@ -202,7 +208,7 @@ _ponere (
 
 interior vacuum
 _colorem (
-                             i8* rgb,
+                              i8* rgb,
     constans IncolaePraescriptum* p,
                              i32  color,
                              f32  lux)
@@ -237,7 +243,7 @@ _granum (
 
 interior vacuum
 _virgatam (
-                             i8* rgb,
+                              i8* rgb,
     constans IncolaePraescriptum* p,
                              s32  x,
                              s32  y,
@@ -300,8 +306,8 @@ _obscurum_faciei (
     f32 a     = q.x < 0.0f ? -q.x : q.x;
     f32 intus = (q.y > 0.05f ? 0.125f + (q.y - 0.05f) * 0.16f : 0.125f
         + (0.05f - q.y) * 0.12f) * fascia;
-    f32 infra = -0.17f + (a - 0.12f) * 0.42f;
-    f32 gula  = -0.24f - (0.35f - q.z) * 0.28f;
+    f32 infra  = -0.17f + (a - 0.12f) * 0.42f;
+    f32 gula   = -0.24f - (0.35f - q.z) * 0.28f;
 
     si (q.y < (gula > -0.24f ? -0.24f : gula) + tremor * 1.6f)
     {
@@ -322,13 +328,14 @@ _capitis (
          constans IncolaTexellum* t,
                               i8* rgb)
 {
-    f32 k      = 1.0f / p->caput;
-    StereometriaVector q = _v(t->locus.x * k / p->facies, (t->locus.y - CAPUT_Y)
+                   f32 k      = 1.0f / p->caput;
+    StereometriaVector q = _v(t->locus.x * k / p->facies, (t->locus.y
+        - CAPUT_Y)
         * k, t->locus.z * k);
     f32 tremor = ((f32)_sors(t->x, t->y / III, p->semen + XVII)
         / 255.0f - 0.5f) * 0.05f;
-    f32 a      = q.x < 0.0f ? -q.x : q.x;
-    f32 lux    = _pili(t->x, t->y, p->semen);
+    f32 a    = q.x < 0.0f ? -q.x : q.x;
+    f32 lux  = _pili(t->x, t->y, p->semen);
     b32 obscurum;
 
     si (genus == P_ROSTRUM)
@@ -458,25 +465,25 @@ _telae (
          constans IncolaTexellum* t,
                               i8* rgb)
 {
-    s32 x    = t->x;
-    s32 y    = t->y;
-    s32 l    = t->latitudo / II;
-    s32 a    = t->altitudo;
-    s32 ax   = x < ZEPHYRUM ? -x : x;
-    f32 lux  = _obliqua(x, y);
-    b32 filum = FALSUM;
+    s32 x      = t->x;
+    s32 y      = t->y;
+    s32 l      = t->latitudo / II;
+    s32 a      = t->altitudo;
+    s32 mx     = x < ZEPHYRUM ? -x : x;
+    f32 lux    = _obliqua(x, y);
+    b32 filum  = FALSUM;
 
     commutatio (genus)
     {
         casus P_PECTORALE:
             /* limbus duplex, bullae in angulis summis */
-            filum = (y == III && _sutura(x)) || (ax == l - V
+            filum = (y == III && _sutura(x)) || (mx == l - V
                 && _sutura(y));
             si (y < II)
             {
                 lux *= 1.15f;
             }
-            si ((ax - l + VIII) * (ax - l + VIII) + (y - VI) * (y - VI)
+            si ((mx - l + VIII) * (mx - l + VIII) + (y - VI) * (y - VI)
                 <= III)
             {
                 _ponere(rgb, 176.0f, 122.0f, 74.0f, y < VI ? 1.2f
@@ -485,20 +492,20 @@ _telae (
             }
             frange;
         casus P_SACCULUS:
-            filum = (y == IV && _sutura(x)) || (ax == l - II
+            filum = (y == IV && _sutura(x)) || (mx == l - II
                 && _sutura(y)) || (y == a - III && _sutura(x));
             lux *= y < II ? 1.25f : y == V ? 0.8f : 1.06f;
-            si (y < II && ax > l - III)
+            si (y < II && mx > l - III)
             {
                 _ponere(rgb, 190.0f, 134.0f, 80.0f, 1.0f);
                 redde;
             }
             frange;
         casus P_LORUM:
-            filum = ax == l - II && _sutura(y);
+            filum = mx == l - II && _sutura(y);
             frange;
         casus P_LIMBUS:
-            filum = (y == a - IV && _sutura(x)) || (ax == l - III
+            filum = (y == a - IV && _sutura(x)) || (mx == l - III
                 && _sutura(y));
             si (y > a - III)
             {
@@ -510,7 +517,7 @@ _telae (
             }
             frange;
         casus P_CRUS_BRACAE:
-            filum = (ax == l / II || ax == l / II + II) && _sutura(y);
+            filum = (mx == l / II || mx == l / II + II) && _sutura(y);
             si (y > a - X)
             {
                 lux *= (x + 4096) % V < II ? 0.70f : 0.95f;
@@ -537,11 +544,11 @@ _corii (
          constans IncolaTexellum* t,
                               i8* rgb)
 {
-    s32 x   = t->x;
-    s32 y   = t->y;
-    s32 l   = t->latitudo / II;
-    s32 a   = t->altitudo;
-    s32 ax  = x < ZEPHYRUM ? -x : x;
+    s32 x = t->x;
+    s32 y = t->y;
+    s32 l = t->latitudo / II;
+    s32 a = t->altitudo;
+    s32 mx = x < ZEPHYRUM ? -x : x;
     f32 lux = 0.94f + 0.14f * (f32)_sors(x / III, y / II, XIX) / 255.0f;
 
     si (genus == P_CINGULUM)
@@ -569,11 +576,11 @@ _corii (
                 lux *= 1.35f;
             }
         }
-        si (ax >= l - I || y >= a - I)
+        si (mx >= l - I || y >= a - I)
         {
             lux *= 0.68f;
         }
-        si (ax <= I && y > lapsus - IV && y < lapsus + V)
+        si (mx <= I && y > lapsus - IV && y < lapsus + V)
         {
             lux = y == lapsus + II || y == lapsus + III ? 0.35f : 0.55f;
         }
@@ -608,9 +615,9 @@ _pillei (
     }
     {
         /* stramen textum: ordines concentrici, nodi alterni */
-        i32 o   = (i32)(y + 4096) / III;
-        i32 n   = (i32)(y + 4096) % III;
-        i32 c   = (i32)(x + 4096 + (s32)(o % II) * II) % IV;
+        i32 o = (i32)(y + 4096) / III;
+        i32 n = (i32)(y + 4096) % III;
+        i32 c = (i32)(x + 4096 + (s32)(o % II) * II) % IV;
         f32 lux = n == ZEPHYRUM ? 0.74f : c == ZEPHYRUM ? 0.84f : 1.06f;
 
         si (_sors(x / III, (s32)o, XXXI) < XL)
@@ -646,9 +653,9 @@ _camisiae (
          constans IncolaTexellum* t,
                               i8* rgb)
 {
-    s32 x   = t->x;
-    s32 y   = t->y;
-    f32 lux = 1.0f;
+    s32 x    = t->x;
+    s32 y    = t->y;
+    f32 lux  = 1.0f;
 
     /* tergum: virgae a media spina numerantur, ne obliquae currant */
     si (genus == P_CAMISIA && t->locus.z < 0.0f)
@@ -659,7 +666,7 @@ _camisiae (
     {
         lux = 0.8f;
     }
-    si (genus == P_CAMISIA && t->x == ZEPHYRUM && t->locus.z > 0.0f
+    si (   genus == P_CAMISIA && t->x == ZEPHYRUM && t->locus.z > 0.0f
         && p->camisia != INCOLAE_CAMISIA_FASCIATA)
     {
         si (y % X == IV)
@@ -744,17 +751,17 @@ _colobii (
          constans IncolaTexellum* t,
                               i8* rgb)
 {
-    s32 l   = t->latitudo / II;
-    s32 ax  = t->x < ZEPHYRUM ? -t->x : t->x;
-    f32 lux = _granum(t->x, t->y, XLVII);
+    s32 l    = t->latitudo / II;
+    s32 mx   = t->x < ZEPHYRUM ? -t->x : t->x;
+    f32 lux  = _granum(t->x, t->y, XLVII);
 
-    si (t->x < ZEPHYRUM && (ax == l - V || ax == l - VI)
+    si (   t->x < ZEPHYRUM && (mx == l - V || mx == l - VI)
         && t->locus.y < 1.72f && t->y % IX < II)
     {
         _ponere(rgb, 206.0f, 164.0f, 92.0f, 1.0f);
         redde;
     }
-    si (ax > l - III || t->y > t->altitudo - III)
+    si (mx > l - III || t->y > t->altitudo - III)
     {
         lux *= 0.76f;
     }
@@ -797,16 +804,16 @@ _feminae (
          constans IncolaTexellum* t,
                               i8* rgb)
 {
-    s32 x   = t->x;
-    s32 y   = t->y;
-    s32 l   = t->latitudo / II;
-    s32 ax  = x < ZEPHYRUM ? -x : x;
-    f32 lux = _granum(x, y, LXVII);
+    s32 x    = t->x;
+    s32 y    = t->y;
+    s32 l    = t->latitudo / II;
+    s32 mx   = x < ZEPHYRUM ? -x : x;
+    f32 lux  = _granum(x, y, LXVII);
 
     commutatio (genus)
     {
         casus P_STOLA:
-            si ((x + y) % II == ZEPHYRUM && !(p->vestes
+            si (   (x + y) % II == ZEPHYRUM && !(p->vestes
                 & INCOLAE_VESTIS_AMPLA))
             {
                 lux *= 0.90f;
@@ -816,7 +823,7 @@ _feminae (
                 /* plicae, limbus denticulatus */
                 f32 plica = _pars_plicae(t, XI);
 
-                si (t->locus.y < 0.355f || (t->locus.y < 0.385f && x
+                si (   t->locus.y < 0.355f || (t->locus.y < 0.385f && x
                     % IV))
                 {
                     _ponere(rgb, 34.0f, 30.0f, 34.0f, y % II && x % IV
@@ -834,13 +841,13 @@ _feminae (
             _colorem(rgb, p, INCOLAE_STOLAE, lux);
             redde;
         casus P_SAGUM:
-            si (x < ZEPHYRUM && ax == l - III && y % XIV == VIII)
+            si (x < ZEPHYRUM && mx == l - III && y % XIV == VIII)
             {
                 _ponere(rgb, 24.0f, 22.0f, 24.0f, 1.0f);
                 redde;
             }
             /* tergum in medio, frons ad margines */
-            _sagi(p, x, y, ax > l - II || y > t->altitudo - II ? 0.78f
+            _sagi(p, x, y, mx > l - II || y > t->altitudo - II ? 0.78f
                 : 1.0f, rgb);
             redde;
         casus P_LINTEUM:
@@ -860,7 +867,7 @@ _feminae (
             redde;
         casus P_CALCEUS:
             /* ligulae transversae in fronte */
-            si (ax < IV && t->locus.z > 0.05f && t->locus.y > 0.14f)
+            si (mx < IV && t->locus.z > 0.05f && t->locus.y > 0.14f)
             {
                 lux *= y % III == ZEPHYRUM ? 1.9f : 0.75f;
             }
@@ -896,12 +903,13 @@ _plumae (
          constans IncolaTexellum* t,
                               i8* rgb)
 {
-    i32 x     = (i32)(t->x + 4096);
-    i32 cella = x / III;
-    i32 y     = (i32)(t->y + 4096) + _sors((s32)cella, ZEPHYRUM, p->semen
+    i32 x      = (i32)(t->x + 4096);
+    i32 cella  = x / III;
+    i32 y     = (i32)(t->y + 4096) + _sors((s32)cella, ZEPHYRUM,
+        p->semen
         + XCVII) % IX;
-    i32 k     = _sors((s32)cella, (s32)(y / IX), p->semen + CI);
-    f32 lux   = k < LXX ? 0.84f : k < CXC ? 1.0f : 1.20f;
+    i32 k    = _sors((s32)cella, (s32)(y / IX), p->semen + CI);
+    f32 lux  = k < LXX ? 0.84f : k < CXC ? 1.0f : 1.20f;
 
     y %= IX;
     si (y == VIII || (y == VII && x % III != I))
@@ -946,11 +954,11 @@ _corvi (
          constans IncolaTexellum* t,
                               i8* rgb)
 {
-    s32 x   = t->x;
-    s32 y   = t->y;
-    s32 l   = t->latitudo / II;
-    s32 ax  = x < ZEPHYRUM ? -x : x;
-    f32 lux = _granum(x, y, CXIII);
+    s32 x    = t->x;
+    s32 y    = t->y;
+    s32 l    = t->latitudo / II;
+    s32 mx   = x < ZEPHYRUM ? -x : x;
+    f32 lux  = _granum(x, y, CXIII);
 
     commutatio (genus)
     {
@@ -962,18 +970,18 @@ _corvi (
             _ponere(rgb, 40.0f, 42.0f, 50.0f, y % III ? 1.15f : 0.75f);
             redde;
         casus P_PENNA:
-            _colorem(rgb, p, INCOLAE_PILUS_OBSCURUS, ax < I ? 1.5f
+            _colorem(rgb, p, INCOLAE_PILUS_OBSCURUS, mx < I ? 1.5f
                 : (x + y + 4096) % IV == ZEPHYRUM ? 0.72f : 1.0f);
             redde;
         casus P_LACERNA:
             /* limbus tritus, globuli in margine dextro */
-            si (x > ZEPHYRUM && ax >= l - VI && ax <= l - V
+            si (   x > ZEPHYRUM && mx >= l - VI && mx <= l - V
                 && t->locus.z > 0.0f && y % XV >= VII && y % XV < IX)
             {
                 _ponere(rgb, 178.0f, 128.0f, 66.0f, 1.1f);
                 redde;
             }
-            si ((ax >= l - I && t->locus.z > 0.05f) || (y >= t->altitudo
+            si ((mx >= l - I && t->locus.z > 0.05f) || (y >= t->altitudo
                 - I && t->locus.y < 1.0f))
             {
                 _colorem(rgb, p, INCOLAE_TRITURAE, 0.92f);
@@ -985,7 +993,7 @@ _corvi (
             _colorem(rgb, p, INCOLAE_FOCALIS, lux * 0.95f);
             redde;
         casus P_PERA:
-            si (l > VII && (ax == l - II || y == I || y == t->altitudo
+            si (l > VII && (mx == l - II || y == I || y == t->altitudo
                 - II))
             {
                 lux *= (x + y + 4096) % II ? 0.70f : 1.12f;
@@ -997,7 +1005,7 @@ _corvi (
             _colorem(rgb, p, INCOLAE_CORII, lux);
             redde;
         ordinarius:
-            _colorem(rgb, p, INCOLAE_CORII, lux * (ax >= l - I ? 0.66f
+            _colorem(rgb, p, INCOLAE_CORII, lux * (mx >= l - I ? 0.66f
                 : 0.86f));
             redde;
     }
@@ -1011,14 +1019,16 @@ _paenulae (
          constans IncolaTexellum* t,
                               i8* rgb)
 {
-    hic_manens constans f32 GLOBULI[IV] = { 1.92f, 1.68f, 1.20f, 0.98f };
-    f32 x    = t->locus.x;
-    f32 y    = t->locus.y;
-    f32 ax   = _modulus(x);
-    s32 l    = t->latitudo / II;
-    s32 e    = t->x < ZEPHYRUM ? -t->x : t->x;
+    hic_manens constans f32 GLOBULI[IV] = { 1.92f, 1.68f, 1.20f,
+        0.98f };
+    f32 x   = t->locus.x;
+    f32 y   = t->locus.y;
+    f32 mx  = _modulus(x);
+    s32 l   = t->latitudo / II;
+    s32 e   = t->x < ZEPHYRUM ? -t->x : t->x;
     f32 lux  = _granum(t->x, t->y, CXCIX) * ((i32)(t->x + t->y + 4096)
-        % II ? 1.0f : 0.86f) * (_sors(t->x, t->y / II, CCXI) < XL ? 1.16f
+        % II ? 1.0f : 0.86f) * (_sors(t->x, t->y / II, CCXI)
+        < XL ? 1.16f
             : 1.0f);
     b32 imum = t->y == t->altitudo - III && (genus == P_CUCULLIO || y
         < 0.45f);
@@ -1028,7 +1038,7 @@ _paenulae (
     {
         per (k = ZEPHYRUM; k < IV; k++)
         {
-            f32 u = ax - 0.13f;
+            f32 u = mx - 0.13f;
             f32 v = y - GLOBULI[k];
 
             si (u * u + v * v < 0.0016f)
@@ -1039,7 +1049,7 @@ _paenulae (
             }
         }
         /* sinus obliquus */
-        si (y < 1.16f && y > 0.86f && _modulus(ax - 0.42f - (1.16f - y)
+        si (y < 1.16f && y > 0.86f && _modulus(mx - 0.42f - (1.16f - y)
             * 0.55f) < 0.016f)
         {
             _colorem(rgb, p, INCOLAE_STOLAE, 0.50f);
@@ -1054,12 +1064,12 @@ _paenulae (
     }
     si (genus == P_PAENULA && t->locus.z < 0.0f)
     {
-        si (ax < 0.045f && y < 0.84f)
+        si (mx < 0.045f && y < 0.84f)
         {
             _colorem(rgb, p, INCOLAE_STOLAE, 0.22f);
             redde;
         }
-        si (ax < 0.10f && ax > 0.075f && y < 0.88f && _sutura(t->y))
+        si (mx < 0.10f && mx > 0.075f && y < 0.88f && _sutura(t->y))
         {
             _colorem(rgb, p, INCOLAE_STOLAE, 0.60f);
             redde;
@@ -1081,12 +1091,12 @@ _scribae_viduae (
          constans IncolaTexellum* t,
                               i8* rgb)
 {
-    s32 x   = t->x;
-    s32 y   = t->y;
-    s32 l   = t->latitudo / II;
-    s32 ax  = x < ZEPHYRUM ? -x : x;
-    i32 u   = (i32)(x + 4096);
-    f32 lux = _granum(x, y, CXLIX);
+    s32 x    = t->x;
+    s32 y    = t->y;
+    s32 l    = t->latitudo / II;
+    s32 mx   = x < ZEPHYRUM ? -x : x;
+    i32 u    = (i32)(x + 4096);
+    f32 lux  = _granum(x, y, CXLIX);
     i32 n;
 
     commutatio (genus)
@@ -1098,11 +1108,11 @@ _scribae_viduae (
                 lux *= 1.13f;
             }
             alioquin si (_sors(x, y / III, CLI) < LX || _sors(x / III,
-                y, CLVII) < L)
+                         y, CLVII) < L)
             {
                 lux *= 0.88f;
             }
-            si (genus == P_ZONA && (y == ZEPHYRUM || y == t->altitudo
+            si (   genus == P_ZONA && (y == ZEPHYRUM || y == t->altitudo
                 - I))
             {
                 lux *= 0.68f;
@@ -1111,12 +1121,12 @@ _scribae_viduae (
                 : INCOLAE_BRACARUM, lux);
             redde;
         casus P_RETINACULUM:
-            _colorem(rgb, p, INCOLAE_PRAECINCTORII, lux * (ax >= l
+            _colorem(rgb, p, INCOLAE_PRAECINCTORII, lux * (mx >= l
                 - I ? 0.80f : 1.05f));
             redde;
         casus P_BRACAE_BREVES:
             /* suturae coloris clari, pannus assutus margine lacero */
-            si (t->locus.z > 0.0f && t->locus.y < 0.76f && t->locus.y
+            si (   t->locus.z > 0.0f && t->locus.y < 0.76f && t->locus.y
                 > 0.545f)
             {
                 f32 a = _modulus(t->locus.x) - 0.33f;
@@ -1130,7 +1140,7 @@ _scribae_viduae (
                     redde;
                 }
             }
-            si ((t->locus.y < 0.52f && y == t->altitudo - IV
+            si (   (t->locus.y < 0.52f && y == t->altitudo - IV
                 && _sutura(x)) || (x == ZEPHYRUM && _sutura(y)))
             {
                 _ponere(rgb, 186.0f, 98.0f, 66.0f, 1.0f);
@@ -1148,15 +1158,16 @@ _scribae_viduae (
             redde;
         casus P_DIARIUM:
             /* titulus magnus, imago, columnae */
-            si (y > I && y < V && ax < l - I)
+            si (y > I && y < V && mx < l - I)
             {
                 lux = _sors(x / II, III, CLXXXI) < CXC ? 0.30f : 1.0f;
             }
-            alioquin si (y > VI && x < -I && ax < l - I && y < XIII)
+            alioquin si (y > VI && x < -I && mx < l - I && y < XIII)
             {
                 lux = _sors(x, y, CXCI) < C ? 0.52f : 0.70f;
             }
-            alioquin si (y > VI && ax < l - I && y % II && x != ZEPHYRUM)
+            alioquin si (   y > VI && mx < l - I && y % II
+                         && x != ZEPHYRUM)
             {
                 lux = _sors(x, y, CXCIII) < XL ? 1.0f : 0.68f;
             }
@@ -1182,7 +1193,7 @@ _scribae_viduae (
             redde;
         casus P_BALTEUS:
             /* fibula ferrea in fronte */
-            si (ax >= II && ax <= IV && t->locus.z > 0.0f)
+            si (mx >= II && mx <= IV && t->locus.z > 0.0f)
             {
                 _ponere(rgb, 128.0f, 124.0f, 118.0f, 1.0f);
                 redde;
@@ -1214,7 +1225,8 @@ _scribae_viduae (
                 _ponere(rgb, 30.0f, 28.0f, 32.0f, 1.0f);
                 redde;
             }
-            _ponere(rgb, 50.0f, 47.0f, 52.0f, (u + (i32)(y + 4096)) % III
+            _ponere(rgb, 50.0f, 47.0f, 52.0f, (u + (i32)(y + 4096))
+                % III
                 == ZEPHYRUM || (u + 4096 - (i32)y) % III == ZEPHYRUM
                     ? 0.62f : 1.35f);
             redde;
@@ -1237,10 +1249,11 @@ interior vacuum
 _pingere (
               constans vacuum* ctx,
                           i32  genus,
-     constans IncolaTexellum* t,
-                          i8* rgb)
+      constans IncolaTexellum* t,
+                           i8* rgb)
 {
-    constans IncolaePraescriptum* p = (constans IncolaePraescriptum*)ctx;
+    constans IncolaePraescriptum* p =
+        (constans IncolaePraescriptum*)ctx;
 
     commutatio (genus)
     {
@@ -1257,8 +1270,8 @@ _pingere (
             redde;
         casus P_AURIS:
             {
-                s32 y = t->y - t->altitudo / II;
-                b32 intus = t->x * t->x + y * y * II < XIV;
+                s32 y      = t->y - t->altitudo / II;
+                b32 intus  = t->x * t->x + y * y * II < XIV;
 
                 _colorem(rgb, p, intus ? INCOLAE_PILUS_OBSCURUS
                     : INCOLAE_PILUS_CLARUS, 1.0f + (_pili(t->x, t->y,
@@ -1309,13 +1322,13 @@ _pingere (
                 _paenulae(p, P_MANICA, t, rgb);
                 redde;
             }
-            si (genus != P_CAMISIA && p->vestes
+            si (   genus != P_CAMISIA && p->vestes
                 & INCOLAE_VESTIS_LACERNA)
             {
                 _lacernae(p, INCOLAE_LACERNAE, t, rgb);
                 redde;
             }
-            si (p->camisia == INCOLAE_CAMISIA_NULLA || (p->camisia
+            si (   p->camisia == INCOLAE_CAMISIA_NULLA || (p->camisia
                 == INCOLAE_CAMISIA_FASCIATA && genus == P_CAMISIA
                     && t->locus.y < 1.20f))
             {
@@ -1409,13 +1422,13 @@ _anulus (
     f32 y,
     f32 z,
     f32 rx,
-    f32 rz)
+    f32 radius_z)
 {
     IncolaAnulus a;
 
     a.centrum  = _v(x, y, z);
     a.u        = _v(rx, 0.0f, 0.0f);
-    a.v        = _v(0.0f, 0.0f, rz);
+    a.v        = _v(0.0f, 0.0f, radius_z);
     a.dentes   = 0.0f;
     redde a;
 }
@@ -1426,8 +1439,8 @@ _anulus_corporis (
                              f32  y,
                              f32  ultra)
 {
-    i32 k = ZEPHYRUM;
-    f32 m;
+               i32  k = ZEPHYRUM;
+               f32  m;
     constans Linea* a;
     constans Linea* b;
     constans Linea* l = _lineae_corporis(p);
@@ -1442,7 +1455,7 @@ _anulus_corporis (
     m = m < 0.0f ? 0.0f : m > 1.0f ? 1.0f : m;
     redde _anulus(0.0f, y, a->z + (b->z - a->z) * m,
         (a->rx + (b->rx - a->rx) * m) * p->ambitus + ultra,
-        (a->rz + (b->rz - a->rz) * m) * p->ambitus + ultra);
+        (a->radius_z + (b->radius_z - a->radius_z) * m) * p->ambitus + ultra);
 }
 
 interior StereometriaVector
@@ -1577,9 +1590,9 @@ _iubam (
       f32  signum)
 {
     hic_manens constans f32 LATA[IV] = { 0.985f, 1.035f, 1.05f, 0.80f };
-    IncolaCancellus c;
-                i32 o;
-                i32 k;
+            IncolaCancellus c;
+                        i32 o;
+                        i32 k;
 
     c.ordines   = IV;
     c.columnae  = XII;
@@ -1628,8 +1641,8 @@ _rostrum (
         { 0.83f, 0.0f, 0.0f, -0.155f }
     };
            IncolaAnulus a[VII];
-                    f32 c = f->p->caput;
-                    f32 apex = 0.30f + 0.51f * f->p->rostrum;
+                    f32 c     = f->p->caput;
+                    f32 apex  = 0.30f + 0.51f * f->p->rostrum;
                     i32 k;
 
     per (k = ZEPHYRUM; k < VII; k++)
@@ -1638,10 +1651,11 @@ _rostrum (
 
         z             = z > 0.30f ? 0.30f + (z - 0.30f) * f->p->rostrum
             : z;
-        a[k].centrum  = _caput_locare(f, 0.0f, ROSTRUM[k][III], z);
-        a[k].u        = _v(ROSTRUM[k][I] * c * f->p->facies, 0.0f, 0.0f);
-        a[k].v        = _v(0.0f, ROSTRUM[k][II] * c, 0.0f);
-        a[k].dentes   = 0.0f;
+        a[k].centrum = _caput_locare(f, 0.0f, ROSTRUM[k][III], z);
+        a[k].u = _v(ROSTRUM[k][I] * c * f->p->facies, 0.0f,
+            0.0f);
+        a[k].v       = _v(0.0f, ROSTRUM[k][II] * c, 0.0f);
+        a[k].dentes  = 0.0f;
     }
     incola_fabrica_anulos(f->f, INCOLAE_CAPUT, P_ROSTRUM, a, VII, X,
         -180.0f, 180.0f, NIHIL);
@@ -1672,10 +1686,10 @@ _perspicilla (
     Faber* f)
 {
             IncolaRegio regio;
-                    b32 corvus = _corvus(f->p);
-                    f32 c      = f->p->caput;
-                    f32 r      = (corvus ? 0.175f : 0.160f) * c;
-                    f32 g      = (corvus ? 37.0f : 22.0f) * GRADUS;
+                    b32 corvus  = _corvus(f->p);
+                    f32 c       = f->p->caput;
+                    f32 r       = (corvus ? 0.175f : 0.160f) * c;
+                    f32 g       = (corvus ? 37.0f : 22.0f) * GRADUS;
            IncolaAnulus a[XIII];
                     i32 k;
                     i32 j;
@@ -1683,7 +1697,7 @@ _perspicilla (
     memset(&regio, ZEPHYRUM, magnitudo(regio));
     per (k = ZEPHYRUM; k < II; k++)
     {
-        f32 s = k ? -1.0f : 1.0f;
+                       f32 s = k ? -1.0f : 1.0f;
         StereometriaVector n = _v(s * (f32)sin((f64)g), 0.0f,
             (f32)cos((f64)g));
         StereometriaVector l = _v(n.z, 0.0f, -n.x);
@@ -1694,16 +1708,16 @@ _perspicilla (
 
         per (j = ZEPHYRUM; j < XIII; j++)
         {
-            f32 h = (f32)j * 30.0f * GRADUS;
+                           f32 h = (f32)j * 30.0f * GRADUS;
             StereometriaVector d = stereometria_addere(
                 stereometria_scalare(l, (f32)cos((f64)h)),
                 _v(0.0f, (f32)sin((f64)h), 0.0f));
 
             a[j].centrum  = stereometria_addere(m,
                 stereometria_scalare(d, r));
-            a[j].u        = stereometria_scalare(d, 0.034f * c);
-            a[j].v        = stereometria_scalare(n, 0.036f * c);
-            a[j].dentes   = 0.0f;
+            a[j].u       = stereometria_scalare(d, 0.034f * c);
+            a[j].v       = stereometria_scalare(n, 0.036f * c);
+            a[j].dentes  = 0.0f;
         }
         incola_fabrica_anulos(f->f, INCOLAE_CAPUT, P_PERSPICILLUM, a,
             XIII, IV, -180.0f, 180.0f, &regio);
@@ -1722,15 +1736,17 @@ _perspicilla (
     per (j = ZEPHYRUM; j < V; j++)
     {
         StereometriaVector o = _oculum_locare(f, 1.0f);
-        f32 q = (f32)j * 0.5f - 1.0f;
-        f32 x = o.x - r * (f32)cos((f64)g) + 0.02f;
-        f32 z = o.z + r * (f32)sin((f64)g) + 0.02f;
+                       f32 q = (f32)j * 0.5f - 1.0f;
+                       f32 x = o.x
+                           - r * (f32)cos((f64)g) + 0.02f;
+                       f32 z = o.z
+                           + r * (f32)sin((f64)g) + 0.02f;
 
         a[j].centrum  = _v(q * x, o.y + 0.02f + 0.085f * c * (1.0f
             - q * q), z + 0.03f * (1.0f - q * q));
-        a[j].u        = _v(0.0f, 0.022f * c, 0.0f);
-        a[j].v        = _v(0.0f, 0.0f, 0.026f * c);
-        a[j].dentes   = 0.0f;
+        a[j].u       = _v(0.0f, 0.022f * c, 0.0f);
+        a[j].v       = _v(0.0f, 0.0f, 0.026f * c);
+        a[j].dentes  = 0.0f;
     }
     incola_fabrica_anulos(f->f, INCOLAE_CAPUT, P_PERSPICILLUM, a, V, IV,
         -180.0f, 180.0f, NIHIL);
@@ -1789,7 +1805,7 @@ _caput_corvi (
         f32 y = CAPUT_Y + CALVA_CORVI[k].y * c;
 
         a[k] = _anulus(0.0f, y < 2.14f ? 2.14f : y, CALVA_CORVI[k].z
-            * c, CALVA_CORVI[k].rx * c, CALVA_CORVI[k].rz * c);
+            * c, CALVA_CORVI[k].rx * c, CALVA_CORVI[k].radius_z * c);
     }
     incola_fabrica_anulos(f->f, INCOLAE_CAPUT, P_PILUS, a, ANULI_CALVAE,
         XVI, -180.0f, 180.0f, NIHIL);
@@ -1817,10 +1833,10 @@ _caput_corvi (
         f32 z = SUPERIUS[k][ZEPHYRUM];
 
         z = z > 0.4f ? 0.4f + (z - 0.4f) * f->p->rostrum : z;
-        a[k].centrum  = _caput_locare(f, 0.0f, SUPERIUS[k][III], z);
-        a[k].u        = _v(SUPERIUS[k][I] * c, 0.0f, 0.0f);
-        a[k].v        = _v(0.0f, SUPERIUS[k][II] * c, 0.0f);
-        a[k].dentes   = 0.0f;
+        a[k].centrum = _caput_locare(f, 0.0f, SUPERIUS[k][III], z);
+        a[k].u = _v(SUPERIUS[k][I] * c, 0.0f, 0.0f);
+        a[k].v = _v(0.0f, SUPERIUS[k][II] * c, 0.0f);
+        a[k].dentes = 0.0f;
     }
     incola_fabrica_anulos(f->f, INCOLAE_CAPUT, P_ROSTRUM_CORVI, a, VI,
         VIII, -180.0f, 180.0f, NIHIL);
@@ -1829,10 +1845,10 @@ _caput_corvi (
         f32 z = INFERIUS[k][ZEPHYRUM];
 
         z = z > 0.4f ? 0.4f + (z - 0.4f) * f->p->rostrum : z;
-        a[k].centrum  = _caput_locare(f, 0.0f, INFERIUS[k][III], z);
-        a[k].u        = _v(INFERIUS[k][I] * c, 0.0f, 0.0f);
-        a[k].v        = _v(0.0f, INFERIUS[k][II] * c, 0.0f);
-        a[k].dentes   = 0.0f;
+        a[k].centrum = _caput_locare(f, 0.0f, INFERIUS[k][III], z);
+        a[k].u = _v(INFERIUS[k][I] * c, 0.0f, 0.0f);
+        a[k].v = _v(0.0f, INFERIUS[k][II] * c, 0.0f);
+        a[k].dentes = 0.0f;
     }
     incola_fabrica_anulos(f->f, INCOLAE_MANDIBULA, P_ROSTRUM_CORVI, a,
         IV, VIII, -180.0f, 180.0f, NIHIL);
@@ -1846,7 +1862,7 @@ _caput_corvi (
     a[I].v               = _v(0.0f, 0.165f * c, 0.0f);
     a[I].dentes          = 0.12f;
     a[II]                = a[I];
-    a[II].centrum.z     -= 0.09f * c;
+    a[II].centrum.z      -= 0.09f * c;
     a[II].u.x            = 0.12f * c;
     a[II].v.y            = 0.10f * c;
     a[II].dentes         = 0.0f;
@@ -1881,7 +1897,8 @@ _crus_corvi (
         { 180.0f, 0.20f }
     };
     IncolaAnulus a[IV];
-             f32 x = (latus ? -COXA_CORVI_X : COXA_CORVI_X) * f->p->ambitus;
+             f32 x =
+                 (latus ? -COXA_CORVI_X : COXA_CORVI_X) * f->p->ambitus;
              s32 articulus = (s32)(INCOLAE_CRUS_SINISTRUM + latus);
              i32 k;
 
@@ -1920,8 +1937,8 @@ _crus_corvi (
                 ? 0.005f : 0.040f, d * (f32)cos((f64)g));
             a[j].u        = _v(CRASSUM[j] * (f32)cos((f64)g), 0.0f,
                 -CRASSUM[j] * (f32)sin((f64)g));
-            a[j].v        = _v(0.0f, CRASSUM[j], 0.0f);
-            a[j].dentes   = 0.0f;
+            a[j].v       = _v(0.0f, CRASSUM[j], 0.0f);
+            a[j].dentes  = 0.0f;
         }
         incola_fabrica_anulos(f->f, (s32)(INCOLAE_PES_SINISTER
             + latus), P_PES, a, IV, VI, -180.0f, 180.0f, &regiones[II]);
@@ -1976,7 +1993,8 @@ _caput (
      IncolaRegio auris;
              f32 c = f->p->caput;
              b32 nudum = !(f->p->vestes & (INCOLAE_VESTIS_PILLEUS
-                 | INCOLAE_VESTIS_STRAMINEUS | INCOLAE_VESTIS_PILEOLUS));
+                 | INCOLAE_VESTIS_STRAMINEUS
+                 | INCOLAE_VESTIS_PILEOLUS));
              b32 mitra = (f->p->vestes & INCOLAE_VESTIS_MITRA)
                  != ZEPHYRUM;
              f32 e = c * f->p->aures;
@@ -1989,7 +2007,7 @@ _caput (
         /* collum in collari desinit, quantumcumque caput */
         a[k] = _anulus(0.0f, y < 2.14f ? 2.14f : y, CALVA[k].z * c,
             CALVA[k].rx * c * (y < 2.36f ? 1.0f : f->p->facies),
-            CALVA[k].rz * c);
+            CALVA[k].radius_z * c);
     }
     incola_fabrica_anulos(f->f, INCOLAE_CAPUT, P_CALVA, a, ANULI_CALVAE,
         XVI, -180.0f, 180.0f, NIHIL);
@@ -2039,7 +2057,8 @@ _truncum (
     {
         per (k = ZEPHYRUM; k < III; k++)
         {
-            a[k] = _anulus_corporis(f->p, _lineae_corporis(f->p)[II - k].y,
+            a[k] = _anulus_corporis(f->p, _lineae_corporis(f->p)[II
+                - k].y,
                 0.0f);
         }
         a[III]    = _anulus(0.0f, 0.42f, 0.0f, 0.0f, 0.0f);
@@ -2076,9 +2095,9 @@ _caudam (
 
         a[k].centrum  = _v(0.0f, CAUDA[k][ZEPHYRUM], CAUDA[k][I]
             - (f->p->ambitus - 1.0f) * 0.5f);
-        a[k].u        = _v(r, 0.0f, 0.0f);
-        a[k].v        = _v(0.0f, r * i, -r * (1.0f - i * 0.4f));
-        a[k].dentes   = k > I ? -0.14f : 0.0f;
+        a[k].u       = _v(r, 0.0f, 0.0f);
+        a[k].v       = _v(0.0f, r * i, -r * (1.0f - i * 0.4f));
+        a[k].dentes  = k > I ? -0.14f : 0.0f;
     }
     incola_fabrica_anulos(f->f, INCOLAE_CAUDA, P_CAUDA, a, VI, X,
         -180.0f, 180.0f, NIHIL);
@@ -2107,13 +2126,13 @@ _ungues (
         a[ZEPHYRUM].u        = _v(0.028f, 0.0f, 0.0f);
         a[ZEPHYRUM].v        = deorsum ? _v(0.0f, 0.0f, 0.028f)
             : _v(0.0f, 0.028f, 0.0f);
-        a[ZEPHYRUM].dentes   = 0.0f;
-        a[I]                 = a[ZEPHYRUM];
+        a[ZEPHYRUM].dentes  = 0.0f;
+        a[I]                = a[ZEPHYRUM];
         a[I].centrum         = stereometria_addere(a[I].centrum,
             deorsum ? _v(0.0f, -0.10f, 0.02f) : _v(0.0f, -0.035f,
                 0.09f));
-        a[I].u               = _v(0.0f, 0.0f, 0.0f);
-        a[I].v               = a[I].u;
+        a[I].u = _v(0.0f, 0.0f, 0.0f);
+        a[I].v = a[I].u;
         incola_fabrica_anulos(f->f, articulus, P_UNGUIS, a, II, IV,
             -180.0f, 180.0f, NIHIL);
     }
@@ -2192,8 +2211,8 @@ _bracchium (
         nudum ? 0.175f : 0.25f, nudum ? 0.195f : 0.265f);
     si (collecta)
     {
-        a[II]        = _anulus(x, 1.20f, 0.02f, 0.255f + e, 0.27f + e);
-        a[III]       = _anulus(x, 1.10f, 0.02f, 0.19f, 0.205f);
+        a[II]   = _anulus(x, 1.20f, 0.02f, 0.255f + e, 0.27f + e);
+        a[III]  = _anulus(x, 1.10f, 0.02f, 0.19f, 0.205f);
     }
     incola_fabrica_anulos(f->f, inferior, P_MANICA, a, collecta ? IV
         : III, X, -180.0f, 180.0f, &regiones[I]);
@@ -2210,7 +2229,17 @@ _bracchium (
     }
     si (f->p->ornatus & INCOLAE_ORNATUS_SINUS)
     {
-        /* manus in sinibus: non finguntur, ne per paenulam emineant */
+        /* manus in sinibus: non finguntur, ne per paenulam emineant.
+         * Quae bucinam sublatura est carpum in manica habet */
+        si (latus && f->p->ornatus & INCOLAE_ORNATUS_BUCINA)
+        {
+            a[ZEPHYRUM]  = _anulus(x, 1.20f, 0.02f, 0.0f, 0.0f);
+            a[I]         = _anulus(x, 1.04f, 0.02f, 0.17f, 0.18f);
+            a[II]        = _anulus(x, 0.96f, 0.03f, 0.13f, 0.14f);
+            a[III]       = _anulus(x, 0.80f, 0.06f, 0.075f, 0.08f);
+            incola_fabrica_anulos(f->f, inferior, P_PILUS, a, IV, VIII,
+                -180.0f, 180.0f, &regiones[III]);
+        }
         redde;
     }
     /* antebracchium pilosum et manus */
@@ -2308,11 +2337,11 @@ _crus (
     }
     si (!(f->p->vestes & INCOLAE_VESTIS_OCREAE))
     {
-        a[ZEPHYRUM]  = _anulus(x, 0.66f, 0.0f, 0.20f, 0.20f);
-        a[I]         = _anulus(x, 0.44f, 0.0f, 0.25f, 0.25f);
-        a[II]        = _anulus(x, 0.24f, 0.01f, 0.235f, 0.24f);
-        a[II].dentes = 0.12f;
-        a[III]       = _anulus(x, 0.14f, 0.02f, 0.0f, 0.0f);
+        a[ZEPHYRUM]   = _anulus(x, 0.66f, 0.0f, 0.20f, 0.20f);
+        a[I]          = _anulus(x, 0.44f, 0.0f, 0.25f, 0.25f);
+        a[II]         = _anulus(x, 0.24f, 0.01f, 0.235f, 0.24f);
+        a[II].dentes  = 0.12f;
+        a[III]        = _anulus(x, 0.14f, 0.02f, 0.0f, 0.0f);
         incola_fabrica_anulos(f->f, articulus, P_PILUS, a, IV, X,
             -180.0f, 180.0f, &regiones[ZEPHYRUM]);
         a[ZEPHYRUM]  = _anulus(x, 0.30f, 0.0f, 0.18f, 0.18f);
@@ -2397,13 +2426,13 @@ _pannum (
 /* pannus utrimque visibilis; interior eadem pictura */
 interior vacuum
 _pannum_utrimque (
-              Faber* f,
-                s32  articulus,
-                i32  genus,
+                    Faber* f,
+                      s32  articulus,
+                      i32  genus,
     constans IncolaAnulus* a,
-                i32  numerus,
-                f32  angulus_a,
-                f32  angulus_b)
+                      i32  numerus,
+                      f32  angulus_a,
+                      f32  angulus_b)
 {
     IncolaRegio regio;
 
@@ -2480,7 +2509,8 @@ _collare (
             a[I]         = _anulus(0.0f, 2.31f, 0.0f, 0.53f * l, 0.46f
                 * l);
             a[II]        = _anulus_corporis(f->p, 2.08f, 0.13f);
-            _pannum_utrimque(f, INCOLAE_CORPUS, P_COLLARE, a, III, 36.0f,
+            _pannum_utrimque(f, INCOLAE_CORPUS, P_COLLARE, a, III,
+                36.0f,
                 324.0f);
         }
         redde;
@@ -2491,8 +2521,8 @@ _collare (
     si (a[II].u.x < 0.50f * l)
     {
         /* caput grande, corpus parvum: collare collum tegat */
-        a[II].u.x  = 0.50f * l;
-        a[II].v.z  = 0.43f * l;
+        a[II].u.x = 0.50f * l;
+        a[II].v.z = 0.43f * l;
     }
     incola_fabrica_anulos(f->f, INCOLAE_CORPUS, P_COLLARE, a, III, XVI,
         28.0f, 332.0f, NIHIL);
@@ -2502,13 +2532,13 @@ _collare (
         IncolaCancellus c;
                     f32 s = k ? -1.0f : 1.0f;
 
-        c.ordines                    = III;
-        c.columnae                   = II;
-        c.centra[ZEPHYRUM]           = _v(0.0f, 2.1f, 0.0f);
-        c.centra[I]                  = c.centra[ZEPHYRUM];
-        c.centra[II]                 = c.centra[ZEPHYRUM];
+        c.ordines = III;
+        c.columnae = II;
+        c.centra[ZEPHYRUM] = _v(0.0f, 2.1f, 0.0f);
+        c.centra[I] = c.centra[ZEPHYRUM];
+        c.centra[II] = c.centra[ZEPHYRUM];
         c.puncta[ZEPHYRUM][ZEPHYRUM] = _v(s * 0.03f, 2.20f, 0.43f * l);
-        c.puncta[ZEPHYRUM][I]        = _v(s * 0.24f, 2.295f, 0.39f * l);
+        c.puncta[ZEPHYRUM][I] = _v(s * 0.24f, 2.295f, 0.39f * l);
         c.puncta[I][ZEPHYRUM]        = _in_corpore(f->p, s * 12.0f,
             2.13f, 0.10f);
         c.puncta[I][I]               = _in_corpore(f->p, s * 44.0f,
@@ -2536,8 +2566,8 @@ _nodum (
     per (k = ZEPHYRUM; k < IV; k++)
     {
         IncolaAnulus a[III];
-                 f32 s = k % II ? -1.0f : 1.0f;
-                 b32 cauda = k > I;
+                 f32 s      = k % II ? -1.0f : 1.0f;
+                 b32 cauda  = k > I;
                  i32 j;
 
         per (j = ZEPHYRUM; j < III; j++)
@@ -2551,8 +2581,8 @@ _nodum (
                     0.0f));
             a[j].u        = cauda ? _v(r, 0.0f, 0.0f) : _v(0.0f, r,
                 0.0f);
-            a[j].v        = _v(0.0f, 0.0f, r * 0.45f);
-            a[j].dentes   = 0.0f;
+            a[j].v       = _v(0.0f, 0.0f, r * 0.45f);
+            a[j].dentes  = 0.0f;
         }
         incola_fabrica_anulos(f->f, INCOLAE_CORPUS, genus, a, III,
             VI, -180.0f, 180.0f, NIHIL);
@@ -2608,9 +2638,9 @@ _praecinctorium (
         0.075f);
     _lora(f, VERUM);
     /* pars ima: post aperta, crassa */
-    a[ZEPHYRUM]  = _anulus_corporis(f->p, CINGULUM_Y + 0.05f, 0.045f);
-    a[I]         = _anulus_corporis(f->p, 0.84f, 0.095f);
-    a[II]        = _anulus_corporis(f->p, 0.84f, 0.135f);
+    a[ZEPHYRUM] = _anulus_corporis(f->p, CINGULUM_Y + 0.05f, 0.045f);
+    a[I] = _anulus_corporis(f->p, 0.84f, 0.095f);
+    a[II] = _anulus_corporis(f->p, 0.84f, 0.135f);
     a[II].centrum.y = 0.44f;
     incola_fabrica_anulos(f->f, INCOLAE_CORPUS, P_LIMBUS, a, III, XVIII,
         -146.0f, 146.0f, NIHIL);
@@ -2644,7 +2674,7 @@ interior vacuum
 _cingulum (
     Faber* f)
 {
-    IncolaAnulus a[IV];
+          IncolaAnulus a[IV];
     StereometriaVector m;
 
     a[ZEPHYRUM]  = _anulus_corporis(f->p, CINGULUM_Y + 0.065f, 0.0f);
@@ -2729,10 +2759,10 @@ _bracas (
     a[I]         = _anulus_corporis(f->p, summum, ultra);
     a[II]        = _anulus_corporis(f->p, summum - 0.12f, ultra
         + 0.005f);
-    a[III]       = _anulus_corporis(f->p, 0.90f, ultra + 0.02f);
-    a[IV]        = _anulus_corporis(f->p, 0.66f, ultra + 0.015f);
-    a[V]         = _anulus(0.0f, 0.50f, 0.0f, 0.40f, 0.34f);
-    a[VI]        = _anulus(0.0f, 0.48f, 0.0f, 0.0f, 0.0f);
+    a[III]  = _anulus_corporis(f->p, 0.90f, ultra + 0.02f);
+    a[IV]   = _anulus_corporis(f->p, 0.66f, ultra + 0.015f);
+    a[V]    = _anulus(0.0f, 0.50f, 0.0f, 0.40f, 0.34f);
+    a[VI]   = _anulus(0.0f, 0.48f, 0.0f, 0.0f, 0.0f);
     incola_fabrica_anulos(f->f, INCOLAE_CORPUS, subucula ? P_SUBUCULA
         : pectorale ? P_TELA : P_BRACAE, a, VII, XVI,
         -180.0f, 180.0f, NIHIL);
@@ -2740,12 +2770,12 @@ _bracas (
     {
         f32 x = (k ? -COXA_X : COXA_X) * f->p->ambitus;
 
-        a[ZEPHYRUM]  = _anulus(x, 0.92f, 0.02f, 0.36f, 0.50f);
-        a[I]         = _anulus(x, 0.66f, 0.02f, 0.395f, 0.485f);
-        a[II]        = _anulus(x, 0.48f, 0.01f, 0.365f, 0.42f);
-        a[III]       = _anulus(x, 0.37f, 0.0f, 0.30f, 0.32f);
-        a[III].dentes = -0.07f;
-        a[IV]        = _anulus(x, 0.35f, 0.0f, 0.20f, 0.20f);
+        a[ZEPHYRUM]    = _anulus(x, 0.92f, 0.02f, 0.36f, 0.50f);
+        a[I]           = _anulus(x, 0.66f, 0.02f, 0.395f, 0.485f);
+        a[II]          = _anulus(x, 0.48f, 0.01f, 0.365f, 0.42f);
+        a[III]         = _anulus(x, 0.37f, 0.0f, 0.30f, 0.32f);
+        a[III].dentes  = -0.07f;
+        a[IV]          = _anulus(x, 0.35f, 0.0f, 0.20f, 0.20f);
         incola_fabrica_anulos(f->f, (s32)(INCOLAE_CRUS_SINISTRUM + k),
             subucula ? P_SUBUCULA_CRUS : P_CRUS_BRACAE, a, V, XII,
             -180.0f, 180.0f, regiones);
@@ -2824,7 +2854,8 @@ _pileolum (
             0.38f * c);
         a[I]         = _anulus(0.0f, y - 0.03f * c, 0.02f * c, 0.50f
             * c, 0.72f * c);
-        a[II]        = _anulus(0.0f, y - 0.06f * c, 0.02f * c, 0.50f * c, 0.72f
+        a[II]        = _anulus(0.0f, y - 0.06f * c, 0.02f * c,
+            0.50f * c, 0.72f
             * c);
         a[III]       = _anulus(0.0f, y + 0.02f * c, 0.0f, 0.38f * c,
             0.38f * c);
@@ -2933,7 +2964,6 @@ _pilleum (
 #define STOLA_Y        1.30f    /* cardo dimidiarum */
 #define LINTEUM_Y      1.64f
 #define STOLA_AMPLA_Y  1.52f
-#define MANUS_Y        0.80f
 
 /* STOLA: duae dimidiae ad coxam articulatae, in lateribus una alteram
  * tegit. Crus prorsum it, dimidia anterior cum eo; altera retro. */
@@ -2949,8 +2979,8 @@ _anulus_stolae (
     si (p->vestes & INCOLAE_VESTIS_AMPLA && y < STOLA_AMPLA_Y)
     {
         /* sub pectore statim diffunditur */
-        a.u.x  += (STOLA_AMPLA_Y - y) * 0.20f;
-        a.v.z  += (STOLA_AMPLA_Y - y) * 0.17f;
+        a.u.x += (STOLA_AMPLA_Y - y) * 0.20f;
+        a.v.z += (STOLA_AMPLA_Y - y) * 0.17f;
     }
     a.centrum.y = y;
     redde a;
@@ -2981,9 +3011,9 @@ _stolam (
             a[o].dentes = f->p->vestes & INCOLAE_VESTIS_AMPLA && o
                 ? 0.045f : 0.0f;
         }
-        a[V]           = a[IV];
-        a[V].u.x      -= 0.04f;
-        a[V].v.z      -= 0.04f;
+        a[V]      = a[IV];
+        a[V].u.x  -= 0.04f;
+        a[V].v.z  -= 0.04f;
         a[VI]          = _anulus(0.0f, a[IV].centrum.y + 0.04f, 0.0f,
             0.0f, 0.0f);
         incola_fabrica_anulos(f->f, (s32)(INCOLAE_STOLA_ANTERIOR + k),
@@ -3063,7 +3093,7 @@ _sagum (
         }
         si (f->p->vestes & INCOLAE_VESTIS_AMPLA)
         {
-            y  = 2.13f - (2.13f - y) * 0.82f;
+            y = 2.13f - (2.13f - y) * 0.82f;
             u += y < STOLA_AMPLA_Y ? (STOLA_AMPLA_Y - y) * 0.20f : 0.0f;
         }
 
@@ -3119,19 +3149,22 @@ _lacernam (
     a[III]       = _anulus_corporis(f->p, 1.40f, 0.135f);
     a[IV]        = _anulus_corporis(f->p, 1.20f, 0.15f);
     _pannum_utrimque(f, INCOLAE_CORPUS, P_LACERNA, a, V, 38.0f, 180.0f);
-    _pannum_utrimque(f, INCOLAE_CORPUS, P_LACERNA, a, V, -38.0f, -180.0f);
+    _pannum_utrimque(f, INCOLAE_CORPUS, P_LACERNA, a, V, -38.0f,
+        -180.0f);
     /* pars inferior: laciniae anteriores et tergum seorsum moventur */
     a[ZEPHYRUM]  = _anulus_corporis(f->p, 1.24f, 0.145f);
     a[I]         = _anulus_stolae(f->p, 0.95f, 0.16f);
     a[II]        = _anulus_stolae(f->p, 0.62f, 0.17f);
     a[III]       = _anulus_stolae(f->p, 0.32f, 0.17f);
-    _pannum_utrimque(f, INCOLAE_STOLA_ANTERIOR, P_LACERNA, a, IV, 38.0f, 112.0f);
-    _pannum_utrimque(f, INCOLAE_STOLA_ANTERIOR, P_LACERNA, a, IV, -38.0f,
+    _pannum_utrimque(f, INCOLAE_STOLA_ANTERIOR, P_LACERNA, a, IV, 38.0f,
+        112.0f);
+    _pannum_utrimque(f, INCOLAE_STOLA_ANTERIOR, P_LACERNA, a, IV,
+        -38.0f,
         -112.0f);
     per (k = ZEPHYRUM; k < IV; k++)
     {
-        a[k].u.x  -= 0.010f;
-        a[k].v.z  -= 0.010f;
+        a[k].u.x -= 0.010f;
+        a[k].v.z -= 0.010f;
     }
     _pannum(f, INCOLAE_STOLA_POSTERIOR, P_LACERNA, a, IV,
         84.0f, 276.0f, FALSUM, NIHIL);
@@ -3190,8 +3223,8 @@ _peram (
         { -140.0f, 2.04f }, { -172.0f, 1.78f }, { -206.0f, 1.50f },
         { -256.0f, 1.08f }
     };
-    f32 ultra = f->p->vestes & INCOLAE_VESTIS_LACERNA ? 0.185f : 0.04f;
-    f32 x     = _in_corpore(f->p, 90.0f, 1.05f, ultra).x + 0.10f;
+    f32 ultra  = f->p->vestes & INCOLAE_VESTIS_LACERNA ? 0.185f : 0.04f;
+    f32 x      = _in_corpore(f->p, 90.0f, 1.05f, ultra).x + 0.10f;
 
     _lorum(f, VIA, X, 1.0f, 0.045f, ultra, NIHIL, P_PERAE_LORUM);
     incola_fabrica_capsam(f->f, INCOLAE_SACCUS, P_PERA, P_PERA, _v(x,
@@ -3225,8 +3258,8 @@ _mitram (
         * c);
     a[III]       = _anulus(0.0f, y + 0.02f * c, z, 0.585f * l, 0.525f
         * c);
-    a[I].dentes  = 0.13f;
-    a[II].dentes = 0.13f;
+    a[I].dentes   = 0.13f;
+    a[II].dentes  = 0.13f;
     incola_fabrica_anulos(f->f, INCOLAE_PILLEUS, P_MITRA_ALA, a, IV,
         XXXII, -180.0f, 180.0f, NIHIL);
     /* saccus mollis, turgidus */
@@ -3266,11 +3299,11 @@ _corbem (
     };
     IncolaAnulus a[IX];
      IncolaRegio nux;
-             f32 s         = latus ? -1.0f : 1.0f;
-             f32 x         = _manus_x(f, latus) + s * 0.13f;
-             f32 z         = 0.10f;
-             f32 os        = MANUS_Y - 0.33f;
-             s32 articulus = (s32)(INCOLAE_MANUS_SINISTRA + latus);
+             f32 s          = latus ? -1.0f : 1.0f;
+             f32 x          = _manus_x(f, latus) + s * 0.13f;
+             f32 z          = 0.10f;
+             f32 os         = MANUS_Y - 0.33f;
+             s32 articulus  = (s32)(INCOLAE_MANUS_SINISTRA + latus);
              i32 k;
 
     /* extra, labrum, intra ad nuces */
@@ -3315,8 +3348,8 @@ _carotas (
     IncolaRegio folium;
             f32 x         = _manus_x(f, latus) + (latus ? -0.05f
                 : 0.05f);
-            f32 z         = 0.08f;
-            s32 articulus = (s32)(INCOLAE_MANUS_SINISTRA + latus);
+            f32 z          = 0.08f;
+            s32 articulus  = (s32)(INCOLAE_MANUS_SINISTRA + latus);
             i32 k;
 
     memset(&radix, ZEPHYRUM, magnitudo(radix));
@@ -3372,14 +3405,15 @@ _umbellam (
         { -0.82f, 0.0f, 0.0f }
     };
     IncolaAnulus a[VII];
-             f32 x         = _manus_x(f, latus);
-             f32 z         = 0.10f;
-             s32 articulus = (s32)(INCOLAE_MANUS_SINISTRA + latus);
+             f32 x          = _manus_x(f, latus);
+             f32 z          = 0.10f;
+             s32 articulus  = (s32)(INCOLAE_MANUS_SINISTRA + latus);
              i32 k;
 
     per (k = ZEPHYRUM; k < VII; k++)
     {
-        a[k] = _anulus(x, MANUS_Y + PANNUS[k][ZEPHYRUM], z, PANNUS[k][I],
+        a[k] = _anulus(x, MANUS_Y + PANNUS[k][ZEPHYRUM], z,
+            PANNUS[k][I],
             PANNUS[k][I]);
         a[k].dentes = PANNUS[k][II];
     }
@@ -3442,16 +3476,17 @@ _bracas_amplas (
     IncolaRegio* regiones)
 {
     IncolaAnulus a[VII];
-             f32 coxa = (_corvus(f->p) ? 0.28f : COXA_X) * f->p->ambitus;
-             f32 e    = _corvus(f->p) ? 0.0f : 0.05f;
+             f32 coxa =
+                 (_corvus(f->p) ? 0.28f : COXA_X) * f->p->ambitus;
+             f32 e = _corvus(f->p) ? 0.0f : 0.05f;
              i32 k;
 
-    a[ZEPHYRUM]  = _anulus_corporis(f->p, 1.46f, 0.02f);
-    a[I]         = _anulus_corporis(f->p, 1.30f, 0.055f);
-    a[II]        = _anulus_corporis(f->p, 1.05f, 0.075f);
-    a[III]       = _anulus_corporis(f->p, 0.80f, 0.055f - e);
-    a[IV]        = _anulus(0.0f, 0.60f, 0.02f, 0.44f + e, 0.36f + e);
-    a[V]         = _anulus(0.0f, 0.55f, 0.0f, 0.0f, 0.0f);
+    a[ZEPHYRUM]    = _anulus_corporis(f->p, 1.46f, 0.02f);
+    a[I]           = _anulus_corporis(f->p, 1.30f, 0.055f);
+    a[II]          = _anulus_corporis(f->p, 1.05f, 0.075f);
+    a[III]         = _anulus_corporis(f->p, 0.80f, 0.055f - e);
+    a[IV]          = _anulus(0.0f, 0.60f, 0.02f, 0.44f + e, 0.36f + e);
+    a[V]           = _anulus(0.0f, 0.55f, 0.0f, 0.0f, 0.0f);
     a[II].dentes   = 0.03f;
     a[III].dentes  = 0.03f;
     incola_fabrica_anulos(f->f, INCOLAE_CORPUS, P_BRACAE_AMPLAE, a, VI,
@@ -3467,8 +3502,8 @@ _bracas_amplas (
         _v(0.0f, 0.042f, 0.0f), _v(0.0f, 0.0f, 0.02f), VIII, NIHIL);
     per (k = ZEPHYRUM; k < II; k++)
     {
-        f32 x = k ? -coxa : coxa;
-        s32 crus = (s32)(INCOLAE_CRUS_SINISTRUM + k);
+        f32 x     = k ? -coxa : coxa;
+        s32 crus  = (s32)(INCOLAE_CRUS_SINISTRUM + k);
 
         a[ZEPHYRUM]  = _anulus(x, 1.06f, 0.04f, 0.235f + 2.2f * e,
             0.43f + 3.0f * e);
@@ -3476,8 +3511,8 @@ _bracas_amplas (
             0.455f + 3.0f * e);
         a[II]        = _anulus(x, 0.45f, 0.01f, 0.330f + 1.6f * e, 0.42f
             + 2.0f * e);
-        a[III]       = _anulus(x, 0.33f, 0.0f, 0.28f + e, 0.33f + e);
-        a[IV]        = _anulus(x, 0.26f, 0.0f, 0.185f + e, 0.20f + e);
+        a[III]         = _anulus(x, 0.33f, 0.0f, 0.28f + e, 0.33f + e);
+        a[IV]          = _anulus(x, 0.26f, 0.0f, 0.185f + e, 0.20f + e);
         a[II].dentes   = 0.05f;
         a[III].dentes  = 0.10f;
         incola_fabrica_anulos(f->f, crus, P_BRACAE_AMPLAE, a, V, XIV,
@@ -3497,8 +3532,9 @@ _bracas_breves (
     Faber* f)
 {
     IncolaAnulus a[VI];
-             f32 coxa = (_corvus(f->p) ? 0.27f : COXA_X) * f->p->ambitus;
-             f32 e    = _corvus(f->p) ? 0.0f : 0.06f;
+             f32 coxa =
+                 (_corvus(f->p) ? 0.27f : COXA_X) * f->p->ambitus;
+             f32 e = _corvus(f->p) ? 0.0f : 0.06f;
              i32 k;
 
     a[ZEPHYRUM]  = _anulus_corporis(f->p, 1.50f, 0.01f);
@@ -3517,9 +3553,9 @@ _bracas_breves (
             + 2.0f * e);
         a[I]         = _anulus(x, 0.76f, 0.02f, 0.265f + 1.6f * e, 0.41f
             + 1.6f * e);
-        a[II]        = _anulus(x, 0.42f, 0.01f, 0.285f + e, 0.39f + e);
-        a[III]       = _anulus(x, 0.42f, 0.01f, 0.25f + e, 0.35f + e);
-        a[IV]        = _anulus(x, 0.50f, 0.01f, 0.0f, 0.0f);
+        a[II]   = _anulus(x, 0.42f, 0.01f, 0.285f + e, 0.39f + e);
+        a[III]  = _anulus(x, 0.42f, 0.01f, 0.25f + e, 0.35f + e);
+        a[IV]   = _anulus(x, 0.50f, 0.01f, 0.0f, 0.0f);
         incola_fabrica_anulos(f->f, (s32)(INCOLAE_CRUS_SINISTRUM + k),
             P_BRACAE_BREVES, a, V, XIV, -180.0f, 180.0f, NIHIL);
     }
@@ -3539,7 +3575,7 @@ _cucupham (
     Faber* f)
 {
     hic_manens constans f32 SACCUS[VII][V] = {
-        /* y, z, rx, rz, vy */
+        /* y, z, rx, radius_z, vy */
         { 0.18f, -0.12f, 0.46f, 0.38f, 0.26f },
         { 0.27f, -0.15f, 0.52f, 0.42f, 0.26f },
         { 0.39f, -0.22f, 0.52f, 0.42f, 0.24f },
@@ -3557,15 +3593,15 @@ _cucupham (
     {
         a[k] = _anulus(0.0f, CAPUT_Y + SACCUS[k][ZEPHYRUM] * c,
             SACCUS[k][I] * c, SACCUS[k][II] * l, SACCUS[k][III] * c);
-        a[k].v.y = SACCUS[k][IV] * c;
-        a[k].dentes = k == III || k == IV ? 0.07f : 0.0f;
+        a[k].v.y     = SACCUS[k][IV] * c;
+        a[k].dentes  = k == III || k == IV ? 0.07f : 0.0f;
     }
     incola_fabrica_anulos(f->f, INCOLAE_PILLEUS, P_CUCUPHA, a, VII, XVI,
         -180.0f, 180.0f, NIHIL);
     per (k = ZEPHYRUM; k < IV; k++)
     {
-        b32 extra = k == I || k == II;
-        f32 y     = k < II ? 0.23f : 0.09f;
+        b32 extra  = k == I || k == II;
+        f32 y      = k < II ? 0.23f : 0.09f;
 
         a[k] = _anulus(0.0f, CAPUT_Y + y * c, (k < II ? -0.13f : -0.08f)
             * c, (extra ? 0.555f : 0.47f) * l, (extra ? 0.475f : 0.38f)
@@ -3587,7 +3623,7 @@ _saccum (
         { 128.0f, 1.90f }, { 124.0f, 1.50f }, { 114.0f, 1.02f }
     };
     hic_manens constans f32 FORMA[VI][III] = {
-        /* y, rx, rz */
+        /* y, rx, radius_z */
         { 1.10f, 0.09f, 0.34f }, { 0.94f, 0.16f, 0.42f },
         { 0.66f, 0.225f, 0.48f }, { 0.45f, 0.205f, 0.45f },
         { 0.36f, 0.12f, 0.34f }, { 0.36f, 0.0f, 0.0f }
@@ -3596,7 +3632,8 @@ _saccum (
      IncolaRegio charta;
              f32 ultra = f->p->vestes & INCOLAE_VESTIS_LAXA ? 0.215f
                  : 0.09f;
-             f32 x     = _in_corpore(f->p, 90.0f, 1.0f, ultra).x + 0.13f;
+             f32 x     = _in_corpore(f->p, 90.0f, 1.0f, ultra).x
+                 + 0.13f;
              i32 k;
 
     memset(&charta, ZEPHYRUM, magnitudo(charta));
@@ -3687,12 +3724,12 @@ _umbraculum (
     incola_fabrica_anulos(f->f, INCOLAE_PILLEUS, P_UMBRACULUM, a, IV,
         XVI, -180.0f, 180.0f, NIHIL);
     /* ala convexa: supra, margo, subter */
-    a[ZEPHYRUM]       = _taenia(f, 0.05f, 0.01f, 0.0f);
-    a[I]              = _taenia(f, 0.02f, 0.09f, 0.18f);
-    a[II]             = _taenia(f, -0.07f, 0.13f, 0.32f);
-    a[III]            = _taenia(f, -0.02f, 0.01f, 0.0f);
-    a[I].v.y          = 0.19f * f->p->caput;
-    a[II].v.y         = 0.17f * f->p->caput;
+    a[ZEPHYRUM]  = _taenia(f, 0.05f, 0.01f, 0.0f);
+    a[I]         = _taenia(f, 0.02f, 0.09f, 0.18f);
+    a[II]        = _taenia(f, -0.07f, 0.13f, 0.32f);
+    a[III]       = _taenia(f, -0.02f, 0.01f, 0.0f);
+    a[I].v.y     = 0.19f * f->p->caput;
+    a[II].v.y    = 0.17f * f->p->caput;
     incola_fabrica_anulos(f->f, INCOLAE_PILLEUS, P_UMBRACULUM, a, IV,
         XIV, -84.0f, 84.0f, NIHIL);
 }
@@ -3766,7 +3803,8 @@ _amiculum (
     a[II]        = _anulus_corporis(f->p, 1.80f, 0.19f);
     a[III]       = _anulus_corporis(f->p, 1.45f, 0.24f);
     a[IV]        = _anulus_corporis(f->p, 1.12f, 0.31f);
-    _pannum_utrimque(f, INCOLAE_CORPUS, P_AMICULUM, a, V, 40.0f, 180.0f);
+    _pannum_utrimque(f, INCOLAE_CORPUS, P_AMICULUM, a, V, 40.0f,
+        180.0f);
     _pannum_utrimque(f, INCOLAE_CORPUS, P_AMICULUM, a, V, -40.0f,
         -180.0f);
     memset(regiones, ZEPHYRUM, magnitudo(regiones));
@@ -3813,7 +3851,8 @@ _calauticam (
     hic_manens constans f32 TECTUM[VI][IV] = {
         /* z, rx, ry, y */
         { 0.06f, 0.46f, 0.46f, 0.00f }, { 0.20f, 0.50f, 0.50f, 0.01f },
-        { 0.14f, 0.555f, 0.55f, 0.01f }, { -0.14f, 0.56f, 0.56f, 0.02f },
+        { 0.14f, 0.555f, 0.55f, 0.01f }, { -0.14f, 0.56f, 0.56f,
+            0.02f },
         { -0.40f, 0.44f, 0.45f, 0.02f }, { -0.55f, 0.0f, 0.0f, 0.02f }
     };
 
@@ -3821,9 +3860,9 @@ _calauticam (
     {
         a[k].centrum  = _caput_locare(f, 0.0f, TECTUM[k][III],
             TECTUM[k][ZEPHYRUM]);
-        a[k].u        = _v(TECTUM[k][I] * l, 0.0f, 0.0f);
-        a[k].v        = _v(0.0f, TECTUM[k][II] * c, 0.0f);
-        a[k].dentes   = 0.0f;
+        a[k].u       = _v(TECTUM[k][I] * l, 0.0f, 0.0f);
+        a[k].v       = _v(0.0f, TECTUM[k][II] * c, 0.0f);
+        a[k].dentes  = 0.0f;
     }
     incola_fabrica_anulos(f->f, INCOLAE_PILLEUS, P_FOCALE, a, VI, XVIII,
         -180.0f, 180.0f, NIHIL);
@@ -3887,6 +3926,31 @@ _balteum (
 }
 
 
+/* quantum bracchium quietum a corpore absit: res gestae vestem non
+ * tangant */
+interior f32
+_gradus_bracchii (
+    constans IncolaePraescriptum* p)
+{
+    si (   p->vestes & INCOLAE_VESTIS_AMPLA
+        || p->ornatus & INCOLAE_ORNATUS_SINUS)
+    {
+        redde 29.0f;
+    }
+    redde p->laeva || p->dextra || p->vestes & INCOLAE_VESTIS_SACCUS
+        ? 23.0f : INCLINATIO_BRACCHII;
+}
+
+interior StereometriaQuaternio
+_inclinatio_quieta (
+    constans IncolaePraescriptum* p,
+                             i32  latus)
+{
+    redde stereometria_quaternio_ex_axe(_v(0.0f, 0.0f, 1.0f), (latus
+        ? -1.0f : 1.0f) * _gradus_bracchii(p) * GRADUS);
+}
+
+
 /* ==================================================
  * Vestes raedarii
  * ================================================== */
@@ -3928,13 +3992,64 @@ _paenulam (
         108.0f);
     per (k = ZEPHYRUM; k < IV; k++)
     {
-        a[k].u.x  -= 0.012f;
-        a[k].v.z  -= 0.012f;
+        a[k].u.x -= 0.012f;
+        a[k].v.z -= 0.012f;
     }
     _pannum_utrimque(f, INCOLAE_STOLA_POSTERIOR, P_PAENULA, a, IV,
         80.0f, 180.0f);
     _pannum_utrimque(f, INCOLAE_STOLA_POSTERIOR, P_PAENULA, a, IV,
         180.0f, 280.0f);
+}
+
+/* pars cucullionis cum bracchio dextro sublevanda: in quiete eadem
+ * superficies ac cetera */
+interior vacuum
+_lacinia (
+                 Faber* f,
+    constans IncolaAnulus* a,
+                   f32  angulus_a,
+                   f32  angulus_b)
+{
+          IncolaCancellus c;
+              IncolaRegio regio;
+    StereometriaQuaternio q = _inclinatio_quieta(f->p, I);
+       StereometriaVector s = _v(-_umerus_x(f->p), UMERUS_Y, 0.0f);
+                      f32 m = (angulus_a + angulus_b) * 0.5f * GRADUS;
+                      i32 facies;
+                      i32 o;
+                      i32 k;
+
+    memset(&regio, ZEPHYRUM, magnitudo(regio));
+    c.ordines   = IV;
+    c.columnae  = XIII;
+    per (facies = ZEPHYRUM; facies < II; facies++)
+    {
+        f32 r = facies ? 0.975f : 1.0f;
+
+        per (o = ZEPHYRUM; o < IV; o++)
+        {
+            StereometriaVector v = facies ? _v(CENTRUM_ULTRA
+                * (f32)sin((f64)m), a[o].centrum.y, CENTRUM_ULTRA
+                    * (f32)cos((f64)m)) : a[o].centrum;
+
+            c.centra[o] = stereometria_addere(s,
+                stereometria_quaternio_revertere(q,
+                    stereometria_subtrahere(v, s)));
+            per (k = ZEPHYRUM; k < XIII; k++)
+            {
+                f32 g = (angulus_a + (angulus_b - angulus_a) * (f32)k
+                    / 12.0f) * GRADUS;
+
+                v = _v(a[o].u.x * r * (f32)sin((f64)g), a[o].centrum.y,
+                    a[o].centrum.z + a[o].v.z * r * (f32)cos((f64)g));
+                c.puncta[o][k] = stereometria_addere(s,
+                    stereometria_quaternio_revertere(q,
+                        stereometria_subtrahere(v, s)));
+            }
+        }
+        incola_fabrica_cancellum(f->f, INCOLAE_BRACCHIUM_DEXTRUM,
+            P_CUCULLIO, &c, &regio);
+    }
 }
 
 /* bracchia tegit usque ad cubitos, ante aperta */
@@ -3956,6 +4071,15 @@ _cucullionem (
         + e) * g);
     _pannum_utrimque(f, INCOLAE_CORPUS, P_CUCULLIO, a, IV, 26.0f,
         180.0f);
+    si (f->p->ornatus & INCOLAE_ORNATUS_BUCINA)
+    {
+        _pannum_utrimque(f, INCOLAE_CORPUS, P_CUCULLIO, a, IV, -26.0f,
+            -52.0f);
+        _lacinia(f, a, -52.0f, -122.0f);
+        _pannum_utrimque(f, INCOLAE_CORPUS, P_CUCULLIO, a, IV, -122.0f,
+            -180.0f);
+        redde;
+    }
     _pannum_utrimque(f, INCOLAE_CORPUS, P_CUCULLIO, a, IV, -26.0f,
         -180.0f);
 }
@@ -3999,14 +4123,14 @@ _involucrum (
 
         a[k].centrum  = _v((0.36f + d * 0.72f) * l, 2.38f + d * 0.45f,
             (-0.36f - d * 0.60f) * l);
-        a[k].u        = _v(r * 0.64f, 0.0f, r * 0.77f);
-        a[k].v        = _v(-r * 0.3f, r * 0.9f, r * 0.25f);
-        a[k].dentes   = k == III ? 0.35f : 0.0f;
+        a[k].u       = _v(r * 0.64f, 0.0f, r * 0.77f);
+        a[k].v       = _v(-r * 0.3f, r * 0.9f, r * 0.25f);
+        a[k].dentes  = k == III ? 0.35f : 0.0f;
     }
-    a[IV]            = a[III];
-    a[IV].centrum    = a[II].centrum;
-    a[IV].u          = _v(0.0f, 0.0f, 0.0f);
-    a[IV].v          = a[IV].u;
+    a[IV]          = a[III];
+    a[IV].centrum  = a[II].centrum;
+    a[IV].u        = _v(0.0f, 0.0f, 0.0f);
+    a[IV].v        = a[IV].u;
     incola_fabrica_anulos(f->f, INCOLAE_CORPUS, P_FIMBRIA, a, V, X,
         -180.0f, 180.0f, NIHIL);
 }
@@ -4082,7 +4206,8 @@ _flagellum (
 
     memset(&regio, ZEPHYRUM, magnitudo(regio));
     _spiram(f, m, 0.105f, 0.25f, &regio);
-    _spiram(f, _v(m.x + 0.02f, m.y - 0.02f, m.z + 0.045f), 0.075f, 0.21f,
+    _spiram(f, _v(m.x + 0.02f, m.y - 0.02f, m.z + 0.045f), 0.075f,
+        0.21f,
         &regio);
     _spiram(f, _v(m.x - 0.02f, m.y - 0.03f, m.z - 0.04f), 0.125f, 0.24f,
         &regio);
@@ -4101,11 +4226,16 @@ _flagellum (
         -180.0f, 180.0f, NIHIL);
 }
 
-/* bucina raedaria: longa, gracilis, ore late patente. sub cingulo a tergo
- * iacet, os deorsum et extra */
+/* bucina raedaria: longa, gracilis, ore late patente. @u x @v = @axis */
 interior vacuum
-_bucinam (
-    Faber* f)
+_tubum (
+                 Faber* f,
+                   s32  articulus,
+    StereometriaVector  origo,
+    StereometriaVector  axis,
+    StereometriaVector  u,
+    StereometriaVector  v,
+           IncolaRegio* regio)
 {
     hic_manens constans f32 TUBUS[XIII][II] = {
         /* longitudo, radius */
@@ -4116,8 +4246,6 @@ _bucinam (
         { 1.27f, 0.150f }
     };
     IncolaAnulus a[XIV];
-             f32 g  = 0.35f + 0.65f * f->p->ambitus;
-             f32 z  = _corvus(f->p) ? 0.0f : -0.07f;
              i32 k;
 
     per (k = ZEPHYRUM; k < XIV; k++)
@@ -4125,14 +4253,45 @@ _bucinam (
         f32 d = k < XIII ? TUBUS[k][ZEPHYRUM] : 1.08f;
         f32 r = k < XIII ? TUBUS[k][I] : 0.0f;
 
-        a[k].centrum  = _v(0.10f * g - d * 0.78f, 1.66f - d * 0.60f,
-            -0.66f * g + z - d * 0.10f);
-        a[k].u        = _v(0.0f, 0.0f, r);
-        a[k].v        = _v(-0.61f * r, 0.79f * r, 0.0f);
+        a[k].centrum  = _v(origo.x + axis.x * d, origo.y + axis.y * d,
+            origo.z + axis.z * d);
+        a[k].u        = stereometria_scalare(u, r);
+        a[k].v        = stereometria_scalare(v, r);
         a[k].dentes   = 0.0f;
     }
-    incola_fabrica_anulos(f->f, INCOLAE_CORPUS, P_BUCINA, a, XIV, X,
-        -180.0f, 180.0f, NIHIL);
+    incola_fabrica_anulos(f->f, articulus, P_BUCINA, a, XIV, X, -180.0f,
+        180.0f, regio);
+}
+
+interior StereometriaVector
+_bucinae_origo (
+    constans IncolaePraescriptum* p)
+{
+    f32 g = 0.35f + 0.65f * p->ambitus;
+
+    redde _v(0.10f * g, 1.66f, -0.66f * g + (_corvus(p) ? 0.0f
+        : -0.07f));
+}
+
+/* bis fingitur: a tergo sub cingulo (SACCUS), et in manu dextra cum
+ * pugno. Altera semper scalam 0 habet (incola_struere, cyclus "horn") */
+interior vacuum
+_bucinam (
+    Faber* f)
+{
+           IncolaRegio regio;
+    StereometriaVector m = _v(-_umerus_x(f->p), MANUS_Y, 0.07f);
+
+    memset(&regio, ZEPHYRUM, magnitudo(regio));
+    _tubum(f, INCOLAE_SACCUS, _bucinae_origo(f->p), _v(BUCINAE_AXIS_X,
+        BUCINAE_AXIS_Y, BUCINAE_AXIS_Z), _v(0.0f, 0.0f, 1.0f),
+        _v(-0.61f, 0.79f, 0.0f), &regio);
+    _tubum(f, INCOLAE_MANUS_DEXTRA, _v(m.x, m.y, m.z
+        - INCOLAE_BUCINAE_PREHENSIO), _v(0.0f, 0.0f, 1.0f), _v(1.0f,
+            0.0f, 0.0f), _v(0.0f, 1.0f, 0.0f), &regio);
+    incola_fabrica_globum(f->f, INCOLAE_MANUS_DEXTRA, P_PILUS, m,
+        _v(0.125f, 0.0f, 0.0f), _v(0.0f, 0.135f, 0.0f), _v(0.0f, 0.0f,
+            0.115f), VIII, NIHIL);
 }
 
 /* calvaria rotunda, ala sursum revoluta */
@@ -4146,12 +4305,18 @@ _petasum (
              f32 y = CAPUT_Y + (_corvus(f->p) ? 0.30f : 0.34f) * c;
              f32 z = -0.03f * c;
 
-    a[ZEPHYRUM]  = _anulus(0.0f, y - 0.01f * c, z, 0.42f * l, 0.42f * c);
-    a[I]         = _anulus(0.0f, y - 0.05f * c, z, 0.57f * l, 0.60f * c);
-    a[II]        = _anulus(0.0f, y + 0.05f * c, z, 0.64f * l, 0.66f * c);
-    a[III]       = _anulus(0.0f, y + 0.13f * c, z, 0.63f * l, 0.65f * c);
-    a[IV]        = _anulus(0.0f, y + 0.04f * c, z, 0.56f * l, 0.59f * c);
-    a[V]         = _anulus(0.0f, y + 0.04f * c, z, 0.44f * l, 0.44f * c);
+    a[ZEPHYRUM] = _anulus(0.0f, y - 0.01f * c, z, 0.42f * l,
+        0.42f * c);
+    a[I] = _anulus(0.0f, y - 0.05f * c, z, 0.57f * l,
+        0.60f * c);
+    a[II] = _anulus(0.0f, y + 0.05f * c, z, 0.64f * l,
+        0.66f * c);
+    a[III] = _anulus(0.0f, y + 0.13f * c, z, 0.63f * l,
+        0.65f * c);
+    a[IV] = _anulus(0.0f, y + 0.04f * c, z, 0.56f * l,
+        0.59f * c);
+    a[V] = _anulus(0.0f, y + 0.04f * c, z, 0.44f * l,
+        0.44f * c);
     incola_fabrica_anulos(f->f, INCOLAE_PILLEUS, P_PILLEUS, a, VI, XX,
         -180.0f, 180.0f, NIHIL);
     a[ZEPHYRUM]  = _anulus(0.0f, y, z, 0.475f * l, 0.475f * c);
@@ -4159,11 +4324,13 @@ _petasum (
         * c);
     a[II]        = _anulus(0.0f, y + 0.46f * c, z, 0.410f * l, 0.410f
         * c);
-    a[III]       = _anulus(0.0f, y + 0.58f * c, z, 0.25f * l, 0.25f * c);
-    a[IV]        = _anulus(0.0f, y + 0.615f * c, z, 0.0f, 0.0f);
+    a[III]  = _anulus(0.0f, y + 0.58f * c, z, 0.25f * l,
+        0.25f * c);
+    a[IV]   = _anulus(0.0f, y + 0.615f * c, z, 0.0f, 0.0f);
     incola_fabrica_anulos(f->f, INCOLAE_PILLEUS, P_PILLEUS, a, V, XVIII,
         -180.0f, 180.0f, NIHIL);
-    a[ZEPHYRUM]  = _anulus(0.0f, y + 0.15f * c, z, 0.47f * l, 0.47f * c);
+    a[ZEPHYRUM]  = _anulus(0.0f, y + 0.15f * c, z, 0.47f * l,
+        0.47f * c);
     a[I]         = _anulus(0.0f, y + 0.14f * c, z, 0.495f * l, 0.495f
         * c);
     a[II]        = _anulus(0.0f, y + 0.03f * c, z, 0.495f * l, 0.495f
@@ -4208,24 +4375,19 @@ _ossa (
     };
        StereometriaVector loci[INCOLAE_ARTICULI];
     StereometriaQuaternio rotationes[INCOLAE_ARTICULI];
-    f32 c = f->p->caput;
     f32 x = _umerus_x(f->p);
     f32 g = f->p->ambitus;
     f32 l = (_corvus(f->p) ? COXA_CORVI_X : COXA_X) * g;
-    /* res gestae a veste absint */
-    f32 i = (f->p->vestes & INCOLAE_VESTIS_AMPLA
-        || f->p->ornatus & INCOLAE_ORNATUS_SINUS ? 29.0f : f->p->laeva || f->p->dextra || f->p->vestes
-        & INCOLAE_VESTIS_SACCUS ? 23.0f : INCLINATIO_BRACCHII)
-        * GRADUS;
+    f32 i = _gradus_bracchii(f->p) * GRADUS;
     i32 k;
 
     per (k = ZEPHYRUM; k < (i32)INCOLAE_ARTICULI; k++)
     {
         rotationes[k] = stereometria_quaternio_identitas();
     }
-    loci[INCOLAE_RADIX]            = _v(0.0f, 0.0f, 0.0f);
-    loci[INCOLAE_CORPUS]           = _v(0.0f, COXA_Y, 0.0f);
-    loci[INCOLAE_CAPUT]            = _v(0.0f, COLLUM_Y, 0.0f);
+    loci[INCOLAE_RADIX]   = _v(0.0f, 0.0f, 0.0f);
+    loci[INCOLAE_CORPUS]  = _v(0.0f, COXA_Y, 0.0f);
+    loci[INCOLAE_CAPUT]   = _v(0.0f, COLLUM_Y, 0.0f);
     loci[INCOLAE_PILLEUS]          = _caput_locare(f, 0.0f, 0.36f,
         -0.03f);
     loci[INCOLAE_OCULUS_SINISTER]  = _oculum_locare(f, 1.0f);
@@ -4234,19 +4396,19 @@ _ossa (
         -0.04f);
     loci[INCOLAE_AURIS_DEXTRA]     = _caput_locare(f, -0.47f, 0.22f,
         -0.04f);
-    loci[INCOLAE_BRACCHIUM_SINISTRUM]      = _v(x, UMERUS_Y, 0.0f);
-    loci[INCOLAE_ANTEBRACCHIUM_SINISTRUM]  = _v(x, CUBITUS_Y, 0.0f);
-    loci[INCOLAE_BRACCHIUM_DEXTRUM]        = _v(-x, UMERUS_Y, 0.0f);
-    loci[INCOLAE_ANTEBRACCHIUM_DEXTRUM]    = _v(-x, CUBITUS_Y, 0.0f);
-    loci[INCOLAE_CRUS_SINISTRUM]   = _v(l, COXA_Y, 0.0f);
-    loci[INCOLAE_CRUS_DEXTRUM]     = _v(-l, COXA_Y, 0.0f);
-    loci[INCOLAE_PES_SINISTER]     = _v(l, _talus_y(f->p), 0.0f);
-    loci[INCOLAE_PES_DEXTER]       = _v(-l, _talus_y(f->p), 0.0f);
-    loci[INCOLAE_CAUDA]            = _v(0.0f, 0.82f, -0.42f * g);
-    loci[INCOLAE_MANUS_SINISTRA]   = _v(x, MANUS_Y, 0.07f);
-    loci[INCOLAE_MANUS_DEXTRA]     = _v(-x, MANUS_Y, 0.07f);
-    loci[INCOLAE_STOLA_ANTERIOR]   = _v(0.0f, STOLA_Y, 0.0f);
-    loci[INCOLAE_STOLA_POSTERIOR]  = _v(0.0f, STOLA_Y, 0.0f);
+    loci[INCOLAE_BRACCHIUM_SINISTRUM] = _v(x, UMERUS_Y, 0.0f);
+    loci[INCOLAE_ANTEBRACCHIUM_SINISTRUM] = _v(x, CUBITUS_Y, 0.0f);
+    loci[INCOLAE_BRACCHIUM_DEXTRUM] = _v(-x, UMERUS_Y, 0.0f);
+    loci[INCOLAE_ANTEBRACCHIUM_DEXTRUM] = _v(-x, CUBITUS_Y, 0.0f);
+    loci[INCOLAE_CRUS_SINISTRUM] = _v(l, COXA_Y, 0.0f);
+    loci[INCOLAE_CRUS_DEXTRUM] = _v(-l, COXA_Y, 0.0f);
+    loci[INCOLAE_PES_SINISTER] = _v(l, _talus_y(f->p), 0.0f);
+    loci[INCOLAE_PES_DEXTER] = _v(-l, _talus_y(f->p), 0.0f);
+    loci[INCOLAE_CAUDA] = _v(0.0f, 0.82f, -0.42f * g);
+    loci[INCOLAE_MANUS_SINISTRA] = _v(x, MANUS_Y, 0.07f);
+    loci[INCOLAE_MANUS_DEXTRA] = _v(-x, MANUS_Y, 0.07f);
+    loci[INCOLAE_STOLA_ANTERIOR] = _v(0.0f, STOLA_Y, 0.0f);
+    loci[INCOLAE_STOLA_POSTERIOR] = _v(0.0f, STOLA_Y, 0.0f);
     loci[INCOLAE_MANDIBULA]        = _caput_locare(f, 0.0f, -0.09f,
         0.36f);
     loci[INCOLAE_SACCUS]           = _v(_in_corpore(f->p, 90.0f, 1.24f,
@@ -4275,7 +4437,8 @@ _ossa (
                         -24.0f * GRADUS));
         }
     }
-    rotationes[INCOLAE_PILLEUS] = f->p->ornatus & INCOLAE_ORNATUS_PETASUS
+    rotationes[INCOLAE_PILLEUS] =
+        f->p->ornatus & INCOLAE_ORNATUS_PETASUS
         ? stereometria_quaternio_ex_axe(_v(1.0f, 0.0f, 0.0f), -5.0f
             * GRADUS)
         : f->p->vestes
@@ -4517,8 +4680,8 @@ incola_olitrix (
     p->vestes   = INCOLAE_VESTIS_STOLA | INCOLAE_VESTIS_SAGUM
         | INCOLAE_VESTIS_LINTEUM | INCOLAE_VESTIS_MITRA
         | INCOLAE_VESTIS_CALCEI;
-    p->laeva    = INCOLAE_RES_CORBIS;
-    p->dextra   = INCOLAE_RES_CAROTAE;
+    p->laeva   = INCOLAE_RES_CORBIS;
+    p->dextra  = INCOLAE_RES_CAROTAE;
     _tingere(p, INCOLAE_PILUS_OBSCURUS, 46u, 43u, 44u);
     _tingere(p, INCOLAE_PILUS_CLARUS, 188u, 174u, 154u);
     _tingere(p, INCOLAE_PILLEI, 212u, 200u, 176u);
@@ -4662,12 +4825,13 @@ incola_struere (
     constans IncolaePraescriptum* p,
                          Piscina* piscina)
 {
+         Statua* statua;
           Faber f;
     IncolaRegio regiones[X];
             i32 k;
 
-    f.p  = p;
-    f.f  = incola_fabrica_creare(piscina, _pingere, p);
+    f.p = p;
+    f.f = incola_fabrica_creare(piscina, _pingere, p);
     si (!f.f)
     {
         redde NIHIL;
@@ -4682,7 +4846,7 @@ incola_struere (
         _caput(&f);
     }
     _truncum(&f);
-    si (p->vestes & INCOLAE_VESTIS_STOLA || p->ornatus
+    si (   p->vestes & INCOLAE_VESTIS_STOLA || p->ornatus
         & INCOLAE_ORNATUS_PAENULA)
     {
         /* cauda sub stola latet */
@@ -4701,7 +4865,7 @@ incola_struere (
         _bracchium(&f, k, regiones);
         _crus(&f, k, regiones + IV);
     }
-    si (p->camisia != INCOLAE_CAMISIA_NULLA && !(p->vestes
+    si (   p->camisia != INCOLAE_CAMISIA_NULLA && !(p->vestes
         & INCOLAE_VESTIS_LACERNA))
     {
         _collare(&f);
@@ -4839,7 +5003,13 @@ incola_struere (
     }
     _rem_ponere(&f, ZEPHYRUM, p->laeva);
     _rem_ponere(&f, I, p->dextra);
-    redde incola_fabrica_finire(f.f, SCALA_MUNDI * p->statura);
+    statua = incola_fabrica_finire(f.f, SCALA_MUNDI * p->statura);
+    si (statua && p->ornatus & INCOLAE_ORNATUS_BUCINA)
+    {
+        /* bucina in manu latet donec cyclus "horn" eam ostendat */
+        statua->nodi[INCOLAE_MANUS_DEXTRA].scala = _v(0.0f, 0.0f, 0.0f);
+    }
+    redde statua;
 }
 
 vacuum
@@ -4849,4 +5019,10 @@ incola_mensurae (
 {
     m->scala  = SCALA_MUNDI * p->statura;
     m->crus   = (COXA_Y - _talus_y(p)) * m->scala;
+    m->os     = _corvus(p) ? _v(0.0f, CAPUT_Y - 0.13f * p->caput, (0.4f
+        + 0.60f * p->rostrum) * p->caput) : _v(0.0f, CAPUT_Y - 0.17f
+            * p->caput, 0.86f * p->caput);
+    m->bucinae_origo  = _bucinae_origo(p);
+    m->bucinae_axis   = _v(BUCINAE_AXIS_X, BUCINAE_AXIS_Y,
+        BUCINAE_AXIS_Z);
 }

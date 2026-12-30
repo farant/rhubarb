@@ -42,7 +42,7 @@ nomen enumeratio {
     INCOLAE_STOLA_ANTERIOR,    /* dimidiae stolae: cum cruribus movendae */
     INCOLAE_STOLA_POSTERIOR,
     INCOLAE_MANDIBULA,
-    INCOLAE_SACCUS,            /* pera ad latus */
+    INCOLAE_SACCUS,            /* pera ad latus; bucina a tergo */
     INCOLAE_PES_SINISTER,      /* cardo in talo */
     INCOLAE_PES_DEXTER,
     INCOLAE_ARTICULI
@@ -118,6 +118,9 @@ nomen enumeratio {
 #define INCOLAE_ORNATUS_FLAGELLUM  XXXII    /* in cingulo convolutum */
 #define INCOLAE_ORNATUS_BUCINA     LXIV
 #define INCOLAE_ORNATUS_SINUS      CXXVIII  /* manus in sinibus */
+
+/* a summo bucinae ad pugnum */
+#define INCOLAE_BUCINAE_PREHENSIO  0.16f
 
 /* genus corporis: articuli iidem, partes aliae */
 #define INCOLAE_GENUS_MELES   ZEPHYRUM
@@ -226,6 +229,10 @@ incola_struere (
 nomen structura {
     f32 scala;     /* unitas corporis ordinarii in Statua */
     f32 crus;      /* a coxa ad talum */
+    /* in unitatibus corporis, a pedibus, statura quieta */
+    StereometriaVector os;             /* summum rostri */
+    StereometriaVector bucinae_origo;  /* a tergo */
+    StereometriaVector bucinae_axis;
 } IncolaeMensurae;
 
 vacuum

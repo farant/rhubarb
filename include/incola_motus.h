@@ -30,16 +30,19 @@ nomen enumeratio {
     INCOLAE_CYCLUS_QUIES = ZEPHYRUM,
     INCOLAE_CYCLUS_SERMO,
     INCOLAE_CYCLUS_GRESSUS,
-    INCOLAE_CYCLI
+    INCOLAE_CYCLI,             /* communes omnibus */
+    /* "horn": eis solis qui INCOLAE_ORNATUS_BUCINA ferunt. Manus
+     * dextra bucinam a tergo ad os fert, bis canit, reponit */
+    INCOLAE_CYCLUS_BUCINA = INCOLAE_CYCLI
 } IncolaeCyclus;
 
 /* @statua: ex incola_struere cum eodem @p, adhuc sine cyclis. FALSUM:
  * statua aliena aut memoria deest */
 b32
 incola_motus_addere (
-                       Statua* statua,
+                          Statua* statua,
     constans IncolaePraescriptum* p,
-                      Piscina* piscina);
+                         Piscina* piscina);
 
 /* unitates Statuae per secundam */
 f32

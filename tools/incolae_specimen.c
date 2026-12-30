@@ -125,8 +125,8 @@ _optiones_legere (
         }
         si (strcmp(argv[k], "-scriba") == ZEPHYRUM)
         {
-            o->scriba  = VERUM;
-            o->corvus  = VERUM;
+            o->scriba = VERUM;
+            o->corvus = VERUM;
             perge;
         }
         si (strcmp(argv[k], "-raedarius") == ZEPHYRUM)
@@ -237,6 +237,61 @@ _moventem_eligere (
     }
 }
 
+/* capsa staturae quietis: quantum spatii incola in ludo petat */
+interior vacuum
+_mensuras_scribere (
+    constans Statua* statua)
+{
+    StereometriaMatrix matrices[INCOLAE_ARTICULI];
+                   f32 minima[III];
+                   f32 maxima[III];
+                   i32 n;
+                   i32 k;
+                   i32 j;
+
+    per (j = ZEPHYRUM; j < III; j++)
+    {
+        minima[j]  = 1000.0f;
+        maxima[j]  = -1000.0f;
+    }
+    statua_positura(statua, -1, 0.0f, matrices);
+    per (n = ZEPHYRUM; n < statua->nodorum; n++)
+    {
+        constans StatuaRete* rete;
+                        i32  p;
+
+        si (statua->nodi[n].rete < ZEPHYRUM)
+        {
+            perge;
+        }
+        rete = &statua->retia[statua->nodi[n].rete];
+        per (p = ZEPHYRUM; p < rete->partium; p++)
+        {
+            constans StatuaPars* pars = &statua->partes[rete->pars_prima
+                + p];
+
+            per (k = ZEPHYRUM; k < pars->indicum; k++)
+            {
+                constans f32* v = statua->positiones + III
+                    * statua->indices[pars->index_primus + k];
+                constans f32* e = matrices[n].e;
+
+                per (j = ZEPHYRUM; j < III; j++)
+                {
+                    f32 q = e[j] * v[ZEPHYRUM] + e[IV + j] * v[I]
+                        + e[VIII + j] * v[II] + e[XII + j];
+
+                    minima[j]  = q < minima[j] ? q : minima[j];
+                    maxima[j]  = q > maxima[j] ? q : maxima[j];
+                }
+            }
+        }
+    }
+    imprimere("  latus %.2f altum %.2f profundum %.2f\n",
+        (duplex)(maxima[ZEPHYRUM] - minima[ZEPHYRUM]),
+        (duplex)maxima[I], (duplex)(maxima[II] - minima[II]));
+}
+
 interior vacuum
 _corvum_eligere (
     IncolaePraescriptum* p,
@@ -276,7 +331,7 @@ _formas_parare (
         StatuaFructus fructus = statua_glb_legere(filum_legere_totum(
             o->exemplar, cursus->piscina), cursus->piscina);
 
-        si (!fructus.successus || !forma_locanda_vestire(
+        si (   !fructus.successus || !forma_locanda_vestire(
             cursus->piscina, fructus.statua, ALTITUDO_EXEMPLARIS,
             &cursus->formae[cursus->formarum]))
         {
@@ -286,13 +341,14 @@ _formas_parare (
         }
         cursus->formarum++;
     }
-    per (k = ZEPHYRUM; k < (o->motus ? (i32)MOVENTES : o->decem ? (i32)INCOLAE_OPPIDANI
+    per (k = ZEPHYRUM; k
+        < (o->motus ? (i32)MOVENTES : o->decem ? (i32)INCOLAE_OPPIDANI
         : o->femina || o->corvus ? (i32)II : (i32)III); k++)
     {
          constans character* titulus;
-        IncolaePraescriptum p;
-                    Statua* statua;
-                  character via[CCLVI];
+        IncolaePraescriptum  p;
+                     Statua* statua;
+                  character  via[CCLVI];
 
         si (o->motus)
         {
@@ -310,8 +366,8 @@ _formas_parare (
         {
             titulus = incola_oppidanus(&p, k);
         }
-        alioquin si (o->scriba || o->vidua || o->diarius
-            || o->raedarius)
+        alioquin si (   o->scriba || o->vidua || o->diarius
+                     || o->raedarius)
         {
             titulus = o->scriba ? "scriba" : o->vidua ? "vidua"
                 : o->diarius ? "diarius" : "raedarius";
@@ -368,24 +424,26 @@ _formas_parare (
         {
             _gradum_ponere(statua);
         }
-        si (statua && !incola_motus_addere(statua, &p,
+        si (   statua && !incola_motus_addere(statua, &p,
             cursus->piscina))
         {
             statua = NIHIL;
         }
         cursus->celeritates[cursus->formarum] =
             incola_motus_celeritas(&p);
-        si (!statua || !forma_locanda_facere(cursus->piscina, statua,
+        si (   !statua || !forma_locanda_facere(cursus->piscina, statua,
             &cursus->formae[cursus->formarum]))
         {
             fprintf(stderr, "incolae_specimen: cannot build figure\n");
             redde FALSUM;
         }
-        imprimere("%s: triangula %u, articuli %u, tabula %ux%u\n", titulus,
+        imprimere("%s: triangula %u, articuli %u, tabula %ux%u\n",
+            titulus,
             (insignatus integer)(statua->indicum / III),
             (insignatus integer)statua->nodorum,
             (insignatus integer)statua->texturae->latitudo,
             (insignatus integer)statua->texturae->altitudo);
+        _mensuras_scribere(statua);
         si (o->tabula)
         {
             sprintf(via, "%.200s_%s.png", o->tabula, titulus);
@@ -419,13 +477,13 @@ _ordinem_pingere (
 {
     hic_manens constans f32 GYRI[COLUMNAE] = { 0.0f, 40.0f, 90.0f,
         180.0f };
-      StatuaPictrixLux lux    = statua_pictrix_lux_ordinaria();
-    StereometriaVector axis   = statua_oculi_axis(0.0f, 5.0f);
-                   i32 columnae = o->decem ? V : COLUMNAE;
+      StatuaPictrixLux lux       = statua_pictrix_lux_ordinaria();
+    StereometriaVector axis      = statua_oculi_axis(0.0f, 5.0f);
+                   i32 columnae  = o->decem ? V : COLUMNAE;
                    i32 altum  = o->altitudo / (o->decem ? II
                        : cursus->formarum);
-                   f32 visa   = o->caput ? 0.98f : 2.25f;
-                   f32 medium = o->caput ? 1.45f : 0.98f;
+                   f32 visa    = o->caput ? 0.98f : 2.25f;
+                   f32 medium  = o->caput ? 1.45f : 0.98f;
                    f32 passus = visa * (f32)o->latitudo / (f32)altum
                        / (f32)columnae;
                    f32 distantia = visa * 0.5f / (f32)tan((f64)(CAMPUS
@@ -444,7 +502,8 @@ _ordinem_pingere (
 
         forma_locanda_addere(cursus->pro.index, &cursus->formae[
             o->decem ? ordo * V + k : ordo], x, 0.0f, 0.0f, (o->decem
-                ? 25.0f : GYRI[k]) * (o->corvus ? -1.0f : 1.0f) * PI / 180.0f + g);
+                ? 25.0f : GYRI[k]) * (o->corvus ? -1.0f : 1.0f) * PI
+                    / 180.0f + g);
     }
     memset(&oculus, ZEPHYRUM, magnitudo(oculus));
     oculus.locus = stereometria_vector(-axis.x * distantia,
@@ -502,8 +561,8 @@ _quadrum_movere (
                 StatuaOculus oculus;
             StatuaPictrixLux lux  = statua_pictrix_lux_ordinaria();
                    character via[CCLVI];
-          StereometriaVector axis = statua_oculi_axis(0.0f, 8.0f);
-                         i32 actus = quadrum / ACTUS_QUADRA;
+          StereometriaVector axis   = statua_oculi_axis(0.0f, 8.0f);
+                         i32 actus  = quadrum / ACTUS_QUADRA;
                          f32 t = (f32)(quadrum % ACTUS_QUADRA)
                              / FREQUENTIA;
                          f32 distantia = 14.3f;
@@ -532,10 +591,13 @@ _quadrum_movere (
             g  = t * cursus->celeritates[k] / RADIUS_ORBIS + (f32)k
                 * 1.3f;
             x += RADIUS_ORBIS * (f32)sin((f64)g);
-            z  = RADIUS_ORBIS * (f32)cos((f64)g);
+            z = RADIUS_ORBIS * (f32)cos((f64)g);
             g += PI * 0.5f;
         }
-        statua_positura(f->statua, (s32)actus, t + (f32)k * 1.37f,
+        /* actus quartus: qui bucinam non habet, stat */
+        statua_positura(f->statua, actus < f->statua->cyclorum
+            ? (s32)actus : (s32)INCOLAE_CYCLUS_QUIES, actus
+                < (i32)INCOLAE_CYCLI ? t + (f32)k * 1.37f : t,
             f->matrices);
         forma_locanda_addere(cursus->pro.index, f, x, 0.0f, z, g);
     }
@@ -548,8 +610,9 @@ _quadrum_movere (
     oculus.lux              = stereometria_vector(-0.45f, 0.9f, 0.85f);
     lux.nebulae_densitas    = 0.0f;
     lux.umbrarum_distantia  = distantia + 6.0f;
-    si (statua_locatae_parare(cursus->pro.index, cursus->pro.sp)
-        != ZEPHYRUM || !statua_locatae_scaenam_pingere(cursus->pro.index,
+    si (   statua_locatae_parare(cursus->pro.index, cursus->pro.sp)
+        != ZEPHYRUM
+        || !statua_locatae_scaenam_pingere(cursus->pro.index,
             cursus->pro.sp, &oculus, ZEPHYRUM, ZEPHYRUM, o->latitudo,
             o->altitudo, &lux, NIHIL))
     {
@@ -575,10 +638,11 @@ _motus_pingere (
      * res suas tarde allocat */
     Piscina* piscina = piscina_generare_dynamicum("incolae_quadra",
         XVI << XX);
-        b32  bene = piscina != NIHIL;
-        i32  k;
+        b32 bene = piscina != NIHIL;
+        i32 k;
 
-    per (k = ZEPHYRUM; bene && k < (i32)INCOLAE_CYCLI * ACTUS_QUADRA;
+    per (k = ZEPHYRUM; bene && k < ((i32)INCOLAE_CYCLI
+        + (o->corvus ? (i32)I : (i32)ZEPHYRUM)) * ACTUS_QUADRA;
         k++)
     {
         bene = _quadrum_movere(cursus, o, piscina, k);

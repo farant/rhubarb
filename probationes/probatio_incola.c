@@ -13,7 +13,6 @@
 
 #define EXEMPLA_PROPRIA  VIII
 #define EXEMPLA          (EXEMPLA_PROPRIA + INCOLAE_OPPIDANI)
-#define PASSUS_TEMPORIS  XL
 
 interior vacuum
 _exemplum (
@@ -129,8 +128,8 @@ _cyclos_probare (
     (vacuum)c;
     per (cyclus = ZEPHYRUM; cyclus < (i32)INCOLAE_CYCLI; cyclus++)
     {
-        f32 maxima = 0.0f;
-        f32 t      = s->cycli[cyclus].duratio;
+        f32 maxima  = 0.0f;
+        f32 t       = s->cycli[cyclus].duratio;
 
         CREDO_VERUM(t > 0.0f);
         statua_positura(s, (s32)cyclus, 0.0f, prima);
@@ -152,53 +151,131 @@ _cyclos_probare (
     }
 }
 
-/* pes humilior in terra manet: retro it quantum persona procedit */
+/* dum pes stat, retro it quantum persona procedit. Margines partis
+ * stantis omittuntur: ibi clavis pedem iam levat */
 interior vacuum
 _gressum_probare (
-                CredoContextus* c,
-               constans Statua* s,
-  constans IncolaePraescriptum* p)
+                 CredoContextus* c,
+                constans Statua* s,
+   constans IncolaePraescriptum* p)
 {
     StereometriaMatrix m[INCOLAE_ARTICULI];
-       IncolaeMensurae mensurae;
-                   f32 dt      = s->cycli[INCOLAE_CYCLUS_GRESSUS].duratio
-                       / (f32)PASSUS_TEMPORIS;
+    StereometriaMatrix r[INCOLAE_ARTICULI];
+                   f32 duratio
+                       = s->cycli[INCOLAE_CYCLUS_GRESSUS].duratio;
+                   f32 dt      = 0.02f * duratio;
                    f32 via     = incola_motus_celeritas(p) * dt;
                    f32 lapsus  = 0.0f;
-                   f32 z[II];
-                   i32 stantes = ZEPHYRUM;
+                   f32 altum   = 0.0f;
                    i32 k;
                    i32 l;
 
     (vacuum)c;
-    incola_mensurae(p, &mensurae);
-    CREDO_VERUM(via > 0.0f && mensurae.crus > 0.0f);
-    z[ZEPHYRUM]  = 0.0f;
-    z[I]         = 0.0f;
-    per (k = ZEPHYRUM; k <= PASSUS_TEMPORIS; k++)
+    CREDO_VERUM(via > 0.0f);
+    per (l = ZEPHYRUM; l < II; l++)
     {
-        statua_positura(s, (s32)INCOLAE_CYCLUS_GRESSUS, (f32)k * dt, m);
-        per (l = ZEPHYRUM; l < II; l++)
+        per (k = ZEPHYRUM; k < XIX; k++)
         {
-            f32 novum = m[(i32)INCOLAE_PES_SINISTER + l].e[XIV];
+            i32 n = (i32)INCOLAE_PES_SINISTER + l;
+            f32 t = duratio * (0.05f + 0.02f * (f32)k + 0.5f * (f32)l);
+            f32 d;
 
-            /* retro it: stat */
-            si (k > ZEPHYRUM && novum < z[l] - via * 0.5f)
-            {
-                f32 d = (f32)fabs((f64)(z[l] - novum - via));
-
-                stantes++;
-                si (!(d <= lapsus))
-                {
-                    lapsus = d;
-                }
-            }
-            z[l] = novum;
+            statua_positura(s, (s32)INCOLAE_CYCLUS_GRESSUS, t, m);
+            statua_positura(s, (s32)INCOLAE_CYCLUS_GRESSUS, t + dt, r);
+            d       = (f32)fabs((f64)(m[n].e[XIV] - r[n].e[XIV] - via));
+            lapsus  = d <= lapsus ? lapsus : d;
+            d       = (f32)fabs((f64)(m[n].e[XIII] - r[n].e[XIII]));
+            altum   = d <= altum ? altum : d;
         }
     }
-    /* semper fere pes unus stat */
-    CREDO_VERUM(stantes >= PASSUS_TEMPORIS * IX / X);
-    CREDO_VERUM(lapsus < via * 0.35f);
+    CREDO_VERUM(lapsus < via * 0.10f);
+    CREDO_VERUM(altum < 0.004f);
+}
+
+/* cuspis umbellae in terra manet dum persona praeterit */
+interior vacuum
+_sectio_umbella (
+    CredoContextus* c)
+{
+    IncolaePraescriptum  p;
+     StereometriaMatrix  m[INCOLAE_ARTICULI];
+        IncolaeMensurae  mensurae;
+                 Statua* s;
+                    f32  duratio;
+                    f32  via;
+                    f32  prior  = 0.0f;
+                    f32  lapsus = 0.0f;
+                    f32  altum  = 0.0f;
+                    i32  k;
+
+    incola_vidua(&p);
+    incola_mensurae(&p, &mensurae);
+    s = incola_struere(&p, c->piscina);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_NECESSE(incola_motus_addere(s, &p, c->piscina));
+    duratio  = s->cycli[INCOLAE_CYCLUS_GRESSUS].duratio;
+    via      = incola_motus_celeritas(&p) * 0.02f * duratio;
+    per (k = ZEPHYRUM; k < XX; k++)
+    {
+        StereometriaVector cuspis;
+
+        statua_positura(s, (s32)INCOLAE_CYCLUS_GRESSUS, duratio * (0.55f
+            + 0.02f * (f32)k), m);
+        cuspis = stereometria_punctum_transformare(
+            m[INCOLAE_MANUS_SINISTRA], stereometria_vector(0.0f, -0.95f
+                * mensurae.scala, 0.03f * mensurae.scala), NIHIL);
+        altum = (f32)fabs((f64)cuspis.y) > altum
+            ? (f32)fabs((f64)cuspis.y) : altum;
+        si (k)
+        {
+            f32 d = (f32)fabs((f64)(prior - cuspis.z - via));
+
+            lapsus = d <= lapsus ? lapsus : d;
+        }
+        prior = cuspis.z;
+    }
+    CREDO_GRADUS("cuspis terram tangit nec labitur");
+    CREDO_VERUM(altum < 0.02f);
+    CREDO_VERUM(lapsus < via * 0.15f);
+}
+
+/* bucina ad os venit; aliter in manu non apparet */
+interior vacuum
+_sectio_bucina (
+    CredoContextus* c)
+{
+    IncolaePraescriptum  p;
+     StereometriaMatrix  m[INCOLAE_ARTICULI];
+        IncolaeMensurae  mensurae;
+     StereometriaVector  a;
+     StereometriaVector  b;
+                 Statua* s;
+
+    incola_raedarius(&p);
+    incola_mensurae(&p, &mensurae);
+    s = incola_struere(&p, c->piscina);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_NECESSE(incola_motus_addere(s, &p, c->piscina));
+
+    CREDO_GRADUS("cyclus quartus");
+    CREDO_AEQUALIS_I32(s->cyclorum, (i32)INCOLAE_CYCLUS_BUCINA + I);
+
+    CREDO_GRADUS("in gressu a tergo sola");
+    statua_positura(s, (s32)INCOLAE_CYCLUS_GRESSUS, 0.2f, m);
+    CREDO_VERUM(m[INCOLAE_MANUS_DEXTRA].e[ZEPHYRUM] == 0.0f);
+
+    CREDO_GRADUS("dum canit, summum bucinae ad os est");
+    statua_positura(s, (s32)INCOLAE_CYCLUS_BUCINA, 3.0f, m);
+    CREDO_VERUM(m[INCOLAE_SACCUS].e[ZEPHYRUM] == 0.0f);
+    a = stereometria_punctum_transformare(m[INCOLAE_MANUS_DEXTRA],
+        stereometria_vector(0.0f, 0.0f, -INCOLAE_BUCINAE_PREHENSIO
+            * mensurae.scala), NIHIL);
+    /* caput ad collum vertitur: 2.24 */
+    b = stereometria_punctum_transformare(m[INCOLAE_CAPUT],
+        stereometria_vector(0.0f, (mensurae.os.y - 2.24f)
+            * mensurae.scala, mensurae.os.z * mensurae.scala), NIHIL);
+    CREDO_VERUM(stereometria_longitudo(stereometria_subtrahere(a, b))
+        < 0.03f);
 }
 
 interior vacuum
@@ -226,6 +303,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "exempla", _sectio_exempla, NIHIL, NIHIL, NIHIL, NIHIL },
     { "constantia", _sectio_constantia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "motus", _sectio_motus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "umbella", _sectio_umbella, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "bucina", _sectio_bucina, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

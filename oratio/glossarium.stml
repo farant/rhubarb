@@ -2653,4 +2653,47 @@
   <vocabulum lemma="semilatus" lingua="latina" classis="substantivum" nota="dimidia latitudo (compositum domus: semi + latus); terrenum_umor.c 2026-12-30">
     <forma textus="semilatus" casus="nominativus" numerus="singularis" genus="neutrum"/>
   </vocabulum>
+  <vocabulum lemma="meles" lingua="latina" classis="substantivum" nota="Meles meles, bestia (Var., Plin.); incola.h 2026-12-30">
+    <forma textus="meles" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="nictus" lingua="latina" classis="substantivum" nota="oculi motus celer (Gell.); incola_motus.c 2026-12-30">
+    <forma textus="nictus" casus="nominativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="antebracchium" lingua="latina" classis="substantivum" nota="pars bracchii infra cubitum (anat.); incola.h 2026-12-30">
+    <forma textus="antebracchium" casus="nominativus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="olitrix" lingua="latina" classis="substantivum" nota="mulier holera vendens (olitor + -trix); incola.h 2026-12-30">
+    <forma textus="olitrix" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="subuculatus" lingua="latina" classis="adiectivum" nota="subucula vestitus (Hor. subucula); incola.h 2026-12-30">
+    <forma textus="subuculatus" casus="nominativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="praecinctorium" lingua="latina" classis="substantivum" nota="vestis quae praecingitur (Vulg.; Anglice 'apron'); incola.h 2026-12-30">
+    <forma textus="praecinctorium" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="praecinctorii" casus="genitivus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="cucupha" lingua="latina" classis="substantivum" nota="pileus medicatus mulierum (Latine nova; hic Anglice 'bonnet'); incola.h 2026-12-30">
+    <forma textus="cucupha" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="cucuphae" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="cucupham" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="pectorale" lingua="latina" classis="substantivum" nota="quod pectus tegit (Plin., Vulg.); incola.c 2026-12-30">
+    <forma textus="pectorale" casus="nominativus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="pileolus" lingua="latina" classis="substantivum" nota="pileus parvus (Hor.); incola.h 2026-12-30">
+    <forma textus="pileolus" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="pileolum" casus="accusativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="femorale" lingua="latina" classis="substantivum" nota="quod femora tegit (Vulg. femoralia); incola.c 2026-12-30">
+    <forma textus="femoralia" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="fascio" lingua="latina" classis="verbum" nota="fasciis involvo (Mart. fasciatus); incola.c 2026-12-30">
+    <forma textus="fasciata"/>
+  </vocabulum>
+  <vocabulum lemma="imus" lingua="latina" classis="adiectivum" nota="infimus (Cic.); incola.c 2026-12-30">
+    <forma textus="ima"/>
+  </vocabulum>
+  <vocabulum lemma="plicatio" lingua="latina" classis="substantivum" nota="actus plicandi (Vitr.); incola.c 2026-12-30">
+    <forma textus="plicatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
 </glossarium>
