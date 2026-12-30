@@ -639,8 +639,8 @@ _petram_sculpere (
         {
             per (i = ZEPHYRUM; i < s->lata; i++)
             {
-                         s32  index = k * s->lata + i;
-                         f32  d;
+                             s32  index = k * s->lata + i;
+                             f32  d;
                 constans Columna* binae[II];
 
                 d                = planum[(k + ultra) * n + i + ultra];

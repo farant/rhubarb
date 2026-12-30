@@ -781,7 +781,8 @@ terrenum_tofi_loci_ripa (
     }
     d = _proxima(locus, x, z);
 
-    redde (d < 0.0f ? -d : d) - LATA_DIMIDIA - 2.5f * _strepitus(x / 23.0f,
+    redde (d < 0.0f ? -d : d) - LATA_DIMIDIA - 2.5f * _strepitus(x
+        / 23.0f,
         z / 23.0f, RIVUS_LATI, locus->semen);
 }
 
