@@ -106,3 +106,6 @@ next, and how much the camera's pitch moves.
 - Getting on and off: the body travels on a small arc for 0.45 s and the drawn pose is mixed between walking and sitting per bone, in world space (`sessor_posituram_locare`, `sedet`).
 - Castle hills are steeper than 0.6 per unit, so a call there was refused although the grass was open. Order now: gentle dry spot, steep dry spot (up to 1.3), water. A refused call shows "No room here" for 1.8 s.
 - Facing: it stops facing where the camera looks, not where the walker faces, so the camera does not swing round when you get on.
+- Brake (tester's find): getting on at a beach rolled the machine 25 units into the sea with nobody steering. `mota` is FALSUM on mounting; until the first pedal or stick input the brake holds.
+- Getting off in deep water put the character inside the machine (no walkable cell beside it). `_exitum_eligere` now tries the same three sides again in water, 2.6 away.
+- A B that closes a workshop panel and is still held no longer counts as a new press for the machine.
