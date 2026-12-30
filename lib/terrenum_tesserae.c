@@ -107,6 +107,10 @@ nomen structura {
           TerrenumPetrae petrae;
                      b32 petrae_valent;
     TerrenumRupesMateria schistus[III];
+    /* tofus (terrenum_tofus.h): dura, mollis, solum nudum */
+           TerrenumTofus tofus;
+                     b32 tofus_valet;
+    TerrenumRupesMateria tofi[III];
                SaxiForma formae[TERRENUM_TESSERAE_SAXA_MAXIMA];
                      i32 formarum;
     /* formae arborum per genus (radius = truncus ad pedem) */
@@ -664,6 +668,13 @@ _gressum_implere (
                 perge;
             }
             h = terrenum_altitudo(regio, res.x, res.z);
+            /* saxa sparsa granitum sunt: in tofo nulla */
+            si (   res.genus == TERRENUM_RES_SAXUM && t->tofus_valet
+                && terrenum_tofus_confinium(&t->tofus,
+                    stereometria_vector(res.x, h, res.z)) > 0.0f)
+            {
+                perge;
+            }
             si (   res.genus == TERRENUM_RES_ARBOR
                 && res.arbor < ARBORUM_GENERA
                 && t->arborum[res.arbor] > ZEPHYRUM)
@@ -790,6 +801,8 @@ _soli_ingressum (
     ingressus->t_z    = t_z;
 }
 
+#define TOFI_NUDUM  II
+
 /* materia petrae valet (color et tegula adsunt) */
 interior b32
 _materia_adest (
@@ -805,6 +818,13 @@ _rupes_tesserae (
                    s32  tx,
                    s32  t_z)
 {
+    si (   t->tofus_valet && _materia_adest(&t->tofi[TOFI_NUDUM])
+        && terrenum_tofus_confinium(&t->tofus, stereometria_vector(
+               ((f32)tx + 0.5f) * TERRENUM_TESSERAE_LATUS, 0.0f,
+               ((f32)t_z + 0.5f) * TERRENUM_TESSERAE_LATUS)) > 0.0f)
+    {
+        redde &t->tofi[TOFI_NUDUM];
+    }
     si (   t->petrae_valent
         && _materia_adest(&t->schistus[TERRENUM_MOLES_FRACTURA])
         && terrenum_petrae_confinium(&t->petrae, stereometria_vector(
@@ -1146,6 +1166,8 @@ nomen structura {
                  i32 aperturarum;
       TerrenumPetrae petrae;
                  b32 petrae_valent;
+       TerrenumTofus tofus;
+                 b32 tofus_valet;
 } MolisIngressus;
 
 /* OPUS MOLIS (opifices.h): functio pura ingressus sui. Reticulum in
@@ -1167,6 +1189,7 @@ _molis_opus (
     forma.aperturae    = p->aperturae;
     forma.aperturarum  = p->aperturarum;
     forma.petrae       = p->petrae_valent ? &p->petrae : NIHIL;
+    forma.tofus        = p->tofus_valet ? &p->tofus : NIHIL;
     si (!moles)
     {
         redde NIHIL;
@@ -1192,6 +1215,8 @@ _molis_ingressum (
     ingressus->regio          = t->mores.regio;
     ingressus->petrae         = t->mores.petrae;
     ingressus->petrae_valent  = t->mores.petrae_valent;
+    ingressus->tofus          = t->mores.tofus;
+    ingressus->tofus_valet    = t->mores.tofus_valet;
     ingressus->x0             = (f32)q->tx * TERRENUM_TESSERAE_LATUS;
     ingressus->z0             = (f32)q->t_z * TERRENUM_TESSERAE_LATUS;
     per (k = ZEPHYRUM; k < t->aperturarum
@@ -1258,6 +1283,66 @@ _schisti_materia (
     redde materia;
 }
 
+/* TOFUS molis in structorem. Imagines ALIENAE manent (nulla copia):
+ * vocentur ultimae, ut _molem_recipere imagines priorum suis locis
+ * inveniat */
+#define TOFI_MIXTIO     5.3f
+#define TOFI_TEMPESTAS  1.0f
+
+interior b32
+_tofi_materias (
+                   StatuaStructor* structor,
+    constans TerrenumRupesMateria* tofi,
+                              s32  materiae[TERRENUM_TOFUS_GENERA])
+{
+    hic_manens constans f32 COLORES[TERRENUM_TOFUS_GENERA][III] = {
+        { 226.0f, 170.0f, 104.0f }, { 248.0f, 206.0f, 142.0f },
+        { 252.0f, 194.0f, 122.0f }, { 236.0f, 206.0f, 152.0f }
+    };
+    s32 facies[II];
+    i32 k;
+
+    statua_structor_texturas_alienas(structor, VERUM);
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        constans TerrenumRupesMateria* m = &tofi[k];
+
+        si (!_materia_adest(m) || !m->normales || !m->physica)
+        {
+            facies[k] = statua_structor_materia(structor, 255.0f,
+                255.0f, 255.0f, FALSUM);
+            perge;
+        }
+        facies[k] = statua_structor_materia_texturae(structor,
+            m->color);
+        si (   facies[k] < ZEPHYRUM
+            || !statua_structor_tabulam_normalium(structor, facies[k],
+                m->normales, 1.0f)
+            || !statua_structor_tabulam_physicam(structor, facies[k],
+                m->physica, 1.0f)
+            || !statua_structor_materiam_proicere(structor, facies[k],
+                m->tegula)
+            || !statua_structor_materiam_miscere(structor, facies[k],
+                TOFI_MIXTIO)
+            || !statua_structor_materiae_tempestatem(structor,
+                facies[k], TOFI_TEMPESTAS))
+        {
+            redde FALSUM;
+        }
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_TOFUS_GENERA; k++)
+    {
+        materiae[k] = statua_structor_materia_similis(structor,
+            facies[k == TERRENUM_TOFUS_DURUS ? ZEPHYRUM : I],
+            COLORES[k][ZEPHYRUM], COLORES[k][I], COLORES[k][II]);
+        si (materiae[k] < ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
 /* reticulum molis RECIPERE (in filo vocantis): statua in piscina
  * tesserae, materia rupis si data est, tabula gressus. Reticulum
  * NIHIL aut sine triangulis: tessera molem non habet. */
@@ -1272,6 +1357,8 @@ _molem_recipere (
                s32  materia;
                s32  petrae[III];
                b32  habet[III];
+               s32  tofi[TERRENUM_TOFUS_GENERA];
+               b32  tofus = FALSUM;
                i32  texturae = ZEPHYRUM;
                i32  k;
 
@@ -1319,6 +1406,11 @@ _molem_recipere (
     {
         i8 genus = _genus(moles, k);
 
+        si (genus >= TERRENUM_MOLES_TOFUS)
+        {
+            tofus = VERUM;
+            perge;
+        }
         habet[genus == TERRENUM_MOLES_CASUS ? TERRENUM_MOLES_FRACTURA
             : genus] = VERUM;
     }
@@ -1332,6 +1424,10 @@ _molem_recipere (
             petrae[k]  = materia;
             habet[k]   = FALSUM;
         }
+    }
+    si (tofus && structor)
+    {
+        tofus = _tofi_materias(structor, t->mores.tofi, tofi);
     }
     si (structor && materia >= ZEPHYRUM)
     {
@@ -1348,6 +1444,15 @@ _molem_recipere (
                          stereometria_subtrahere(a[I], a[ZEPHYRUM]),
                          stereometria_subtrahere(a[II], a[ZEPHYRUM]));
 
+            si (genus >= TERRENUM_MOLES_TOFUS)
+            {
+                statua_structor_triangulum(structor, tofus
+                    ? tofi[genus - TERRENUM_MOLES_TOFUS] : materia,
+                    a[ZEPHYRUM], a[I], a[II],
+                    stereometria_subtrahere(a[ZEPHYRUM], n),
+                    moles->pondera ? moles->pondera + k * VI : NIHIL);
+                perge;
+            }
             si (genus != TERRENUM_MOLES_GRANITUM)
             {
                 f32 tegula = t->mores.schistus[vestis].tegula;
@@ -2037,6 +2142,39 @@ terrenum_tesserae_petras_ponere (
     si (fractura)
     {
         t->mores.schistus[TERRENUM_MOLES_FRACTURA] = *fractura;
+    }
+}
+
+vacuum
+terrenum_tesserae_tofum_ponere (
+                 TerrenumTesserae* t,
+           constans TerrenumTofus* tofus,
+    constans TerrenumRupesMateria* dura,
+    constans TerrenumRupesMateria* mollis,
+    constans TerrenumRupesMateria* nuda)
+{
+    si (!t)
+    {
+        redde;
+    }
+    _opera_exspectare(t);
+    memset(t->mores.tofi, ZEPHYRUM, magnitudo(t->mores.tofi));
+    t->mores.tofus_valet = tofus != NIHIL;
+    si (tofus)
+    {
+        t->mores.tofus = *tofus;
+    }
+    si (dura)
+    {
+        t->mores.tofi[ZEPHYRUM] = *dura;
+    }
+    si (mollis)
+    {
+        t->mores.tofi[I] = *mollis;
+    }
+    si (nuda)
+    {
+        t->mores.tofi[TOFI_NUDUM] = *nuda;
     }
 }
 

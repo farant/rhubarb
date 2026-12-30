@@ -617,6 +617,11 @@ _granitum_est (
     constans TerrenumMolesForma* f,
              StereometriaVector  centrum)
 {
+    si (f->tofus && terrenum_tofus_confinium(f->tofus, centrum)
+        > CONFINII_LIMBUS)
+    {
+        redde FALSUM;
+    }
     redde !f->petrae || terrenum_petrae_confinium(f->petrae, centrum)
         < CONFINII_LIMBUS;
 }
@@ -1559,6 +1564,7 @@ terrenum_moles_forma_ordinaria (vacuum)
     f.aperturae    = NIHIL;
     f.aperturarum  = ZEPHYRUM;
     f.petrae       = NIHIL;
+    f.tofus        = NIHIL;
     /* infra dimidium cellae attritio nihil facit (solidum.h): in
      * gradu I nulla, facies iuncturarum acutae manent */
     f.rotunditas   = 0.0f;
@@ -1645,6 +1651,79 @@ _schistum_vestire (
     redde sanum;
 }
 
+
+/* tofus tesserae: triangula post cetera adduntur */
+interior b32
+_tofum_vestire (
+                 constans Campus* c,
+     constans TerrenumMolesForma* f,
+                             f32  x0,
+                             f32  z0,
+                             f32  latus,
+                         Piscina* labor,
+                         Piscina* piscina,
+          TerrenumMolesReticulum* exitus)
+{
+     TerrenumTofiCampus  campus;
+  TerrenumTofiReticulum  tofi;
+     StereometriaVector* anguli;
+                    f32* pondera;
+                     i8* genera;
+                    i32  omnia;
+                    i32  k;
+
+    campus.altitudines  = c->altitudines;
+    campus.n            = c->n;
+    campus.origo_x      = c->origo_x;
+    campus.origo_z      = c->origo_z;
+    si (!terrenum_tofum_struere(f->tofus, &campus, x0, z0, latus, labor,
+        labor, &tofi))
+    {
+        redde FALSUM;
+    }
+    si (tofi.triangula == ZEPHYRUM)
+    {
+        redde VERUM;
+    }
+    omnia   = exitus->triangula + tofi.triangula;
+    anguli  = (StereometriaVector*)piscina_allocare(piscina,
+        (memoriae_index)omnia * III * magnitudo(StereometriaVector));
+    genera   = (i8*)piscina_allocare(piscina, (memoriae_index)omnia);
+    pondera  = (f32*)piscina_allocare(piscina, (memoriae_index)omnia
+        * VI * magnitudo(f32));
+    si (!anguli || !genera || !pondera)
+    {
+        redde FALSUM;
+    }
+    memset(pondera, ZEPHYRUM, (memoriae_index)omnia * VI
+        * magnitudo(f32));
+    memset(genera, TERRENUM_MOLES_GRANITUM, (memoriae_index)omnia);
+    si (exitus->triangula)
+    {
+        memcpy(anguli, exitus->anguli, (memoriae_index)exitus->triangula
+            * III * magnitudo(StereometriaVector));
+        si (exitus->genera)
+        {
+            memcpy(genera, exitus->genera,
+                (memoriae_index)exitus->triangula);
+        }
+    }
+    memcpy(anguli + exitus->triangula * III, tofi.anguli,
+        (memoriae_index)tofi.triangula * III
+            * magnitudo(StereometriaVector));
+    memcpy(pondera + exitus->triangula * VI, tofi.pondera,
+        (memoriae_index)tofi.triangula * VI * magnitudo(f32));
+    per (k = ZEPHYRUM; k < tofi.triangula; k++)
+    {
+        genera[exitus->triangula + k] = (i8)(TERRENUM_MOLES_TOFUS
+            + tofi.genera[k]);
+    }
+    exitus->anguli     = anguli;
+    exitus->genera     = genera;
+    exitus->pondera    = pondera;
+    exitus->triangula  = omnia;
+    redde VERUM;
+}
 
 b32
 terrenum_molem_struere (
@@ -2124,6 +2203,12 @@ terrenum_molem_struere (
     }
     si (   f.petrae && !_schistum_vestire(&campus, &f, imum, summum, x0,
         z0, latus, labor, piscina, exitus))
+    {
+        piscina_destruere(labor);
+        redde FALSUM;
+    }
+    si (   f.tofus && !_tofum_vestire(&campus, &f, x0, z0, latus, labor,
+        piscina, exitus))
     {
         piscina_destruere(labor);
         redde FALSUM;
