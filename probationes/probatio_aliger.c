@@ -120,10 +120,16 @@ _probare_monetam (
     per (k = ZEPHYRUM; k < 60; k++)
     {
         _volare(&a, _iussum(0.0f, 1.0f, FALSUM), 0.1f);
+        /* ab imo itineris, non ab initio iussi: via flectenda est */
+        si (a.y < y)
+        {
+            y      = a.y;
+            summa  = a.y;
+        }
         summa = a.y > summa ? a.y : summa;
     }
     imprimere("  recuperatae: %.1f\n", (f64)(summa - y));
-    CREDO_VERUM(summa - y > 10.0f);
+    CREDO_VERUM(summa - y > 15.0f);
     /* numquam altius quam unde venit */
     CREDO_VERUM(summa < 2000.0f);
 }
@@ -148,7 +154,7 @@ _probare_tarditatem (
     imprimere("  prora semper sursum XXX s: %.1f, minima %.1f u/s,"
         " clivus imus %.1f\n", (f64)(a.y - 2000.0f), (f64)minima,
         (f64)imus);
-    CREDO_VERUM(a.y < 2000.0f);
+    CREDO_VERUM(a.y < 1975.0f);
     CREDO_VERUM(imus < 0.0f);
 }
 
@@ -169,7 +175,7 @@ _probare_vigorem (
     _volare(&a, _iussum(0.0f, 0.0f, VERUM), 2.0f);
     CREDO_VERUM(a.fessus);
     CREDO_VERUM(!a.quatit);
-    _volare(&a, _iussum(0.0f, 0.0f, FALSUM), 12.0f);
+    _volare(&a, _iussum(0.0f, 0.0f, FALSUM), 14.0f);
     CREDO_VERUM(!a.fessus);
     CREDO_VERUM(a.vigor > 0.99f);
 

@@ -13,6 +13,7 @@
 /* tarditas: infra eam prora ad CASUM cadit, supra PLENAM libera est */
 #define TARDITATIS_CASUS   -38.0f
 #define TARDITATIS_PLENA   1.45f
+#define TARDA              0.4f
 #define FRENI_TRACTUS      3.0f      /* in aere */
 #define VIGORIS_MORA       0.4f
 #define VIGORIS_REFECTUS   0.25f     /* fessus eousque quiescit */
@@ -104,11 +105,11 @@ aliger_mores_ordinarii (
     m.versura                 = 85.0f;
     m.versurae_tractus        = 0.8f;
     m.tarditas                = 7.0f;
-    m.impulsus                = 7.0f;
+    m.impulsus                = 6.5f;
     m.pedalis_ascensus        = 10.0f;
     m.ictus                   = 1.5f;
     m.vigoris_tempus          = 7.0f;
-    m.vigoris_reditus         = 9.0f;
+    m.vigoris_reditus         = 11.0f;
     m.lenitas                 = 1.0f;
     m.soli_celeritas          = 15.0f;
     m.soli_acceleratio        = 7.0f;
@@ -364,7 +365,9 @@ _clivus_petitus (
     redde meta < summus ? meta : summus;
 }
 
-/* tractus ita aptatus ut sine iussis celeritas ordinaria maneat */
+/* tractus ita aptatus ut sine iussis celeritas ordinaria maneat. Alae
+ * tardae plus trahunt (pars TARDA per quadratum inversum): aliter prora
+ * sublata lente volans paene nihil amitteret, et penderet */
 interior f32
 _tractus (
     constans Aliger* a)
@@ -373,7 +376,10 @@ _tractus (
                      f32  pars = a->celeritas / (m->celeritas > 1.0f
                          ? m->celeritas : 1.0f);
 
-    redde m->gravitas * _sinus(m->lapsus) * pars * pars;
+    pars *= pars;
+    pars = pars < 0.05f ? 0.05f : pars;
+    redde m->gravitas * _sinus(m->lapsus)
+        * ((1.0f - TARDA) * pars + TARDA / pars);
 }
 
 interior vacuum
