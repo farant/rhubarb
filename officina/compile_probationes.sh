@@ -232,6 +232,24 @@ if ! "$RADIX_DIR/silva/nexus.sh" -renovare > "$BUILD_DIR/nexus_renovatio.log" 2>
     echo "CAUTIO: index nexus non renovatus (officina/build/nexus_renovatio.log) - lanceatores et legatus contra tabulam veterem aut absentem currunt" >&2
 fi
 
+# ARCHIVUM RADICIS (build/probationes/libradix.a) ante probationes:
+# lanceatores portam cursoris vocant, quae per officina/captare.sh
+# contra id archivum nectit. Solus compile_tests.sh id struit; in clone
+# nova, ubi officina prior currebat, suita ergo rubra erat (2026-12-29).
+# Iudicium idem ac captare.sh: absens aut vetustius quam bibliotheca.
+ARCHIVUM_RADICIS="$RADIX_DIR/build/probationes/libradix.a"
+if [[ "probatio_officina_lanceatores" == *"$FILTER"* ]] \
+   && { [ ! -f "$ARCHIVUM_RADICIS" ] \
+        || [ -n "$(find "$RADIX_DIR/lib" "$RADIX_DIR/include" \
+               -newer "$ARCHIVUM_RADICIS" \
+               \( -name '*.c' -o -name '*.h' -o -name '*.m' \) | head -1)" ]; }; then
+    echo "  [archivum radicis] ./compile_tests.sh probatio_piscina"
+    if ! ( cd "$RADIX_DIR" && ./compile_tests.sh probatio_piscina ) \
+            > "$BUILD_DIR/archivum_radicis.log" 2>&1; then
+        echo "CAUTIO: archivum radicis non structum (officina/build/archivum_radicis.log) - porta cursoris in lanceatoribus frangetur" >&2
+    fi
+fi
+
 # ---- 4. discover, compile, run probationes ----
 # Probatio per compilatorem (obiectum in build/probationes/), nexus SOLUM
 # si signum nexus mutatum (tools/nexus_probationis.sh): olim omnis

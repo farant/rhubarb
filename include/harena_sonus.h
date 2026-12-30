@@ -67,9 +67,9 @@ nomen structura {
                  f32  rotarum_x[PUGNA_ATHLETAE];
                  i32  volatus[PUGNA_ATHLETAE];     /* gradus in aere */
          /* carrus in ferrum recidit: formae tres, una eligitur */
-         SonusBrevis  illisus[HARENA_SONUS_ILLISUS_VARIAE];
-                 i32  illisus_electus;
-        SonusMusicus  musica;
+         SonusBrevis illisus[HARENA_SONUS_ILLISUS_VARIAE];
+                 i32 illisus_electus;
+        SonusMusicus musica;
 } HarenaSonus;
 
 /* @res: radix bibliothecae aut NIHIL. @volumen 0 .. 1. Structura suo
@@ -128,11 +128,13 @@ harena_sonum_illisus_eligere (
     HarenaSonus* s,
             s32  forma);
 
-/* quoque gradu: carmen loci (sonus_musicus_petere), NIHIL: nullum */
+/* quoque gradu: carmen loci (harena_musica.h), NIHIL: nullum;
+ * @transitus: ms quibus prius evanescit */
 vacuum
 harena_sonum_musicae (
            HarenaSonus* s,
-    constans character* titulus);
+    constans character* titulus,
+                   s64  transitus);
 
 /* 0 .. 1, ex moribus (HarenaMores.musica) */
 vacuum

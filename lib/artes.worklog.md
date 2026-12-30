@@ -124,3 +124,25 @@ may have 35 characters at most (the test checks), they ran off the edge.
 - Version 3 (bow at the end of the same line) is read, never written. See
   `possessiones.worklog.md` for the reason.
 - `bin/harena` keeps the bow in `build/harena/arcus.txt` beside `artes.txt`.
+
+## 2026-12-29: one pool of points for all trees
+
+Fran: "i have to choose which tree i want to put skillpoint in". Until now each
+tree had every point to itself.
+
+- `artes_residua` subtracts the cost of all trees of the player, so buying,
+  recalling a build and the screen follow by themselves. A fourth tree raises
+  `ARTES_GENERA` (and needs its own saved line and a field in `ArtesServata`).
+- The most a player can hold is now all trees (84), not one (28). A line with
+  more than 28 earned points is refused, and kept word for word, by builds from
+  before this change.
+- The readers no longer drop skills that are too dear. `artes_conciliare`, after
+  the last line is read, empties all trees of a player who spent more than the
+  pool and sets a flag in `redditae`. The flag is shown as a note on the tree
+  pages and goes away with the first purchase. The same happens when the setting
+  `artes.puncta.initium` is lowered below what is spent.
+- The flag is a last number on the melee line, written only while it is set.
+  Older builds stop reading before it, so the save step did not change.
+- Recalling a build replaces all trees, since they compete for the same points;
+  too dear a build is taken as far as the points go, acorn first. The three
+  example builds are now one per tree.
