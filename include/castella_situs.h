@@ -35,6 +35,7 @@
 #include "castella.h"
 #include "castella_herbae.h"
 #include "muri_materia.h"
+#include "muri_statua.h"
 #include "statua.h"
 #include "statua_pictura.h"
 #include "stereometria.h"
@@ -87,7 +88,7 @@ nomen structura {
 /* locus indicis: situs cum castello structo et forma posita */
 /* quid statuae murorum gerant (castella_terra.h) */
 nomen structura {
-                         s32  lapis;     /* MURI_LAPIS_* */
+                 MuriColores  colores;   /* lapidis */
                          s32  rudera;    /* 0 .. C */
         constans MuriMateria* texturae;  /* aut NIHIL; vivant dum
                                           * statuae */

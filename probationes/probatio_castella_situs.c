@@ -622,7 +622,7 @@ _statuarum_praecepta (vacuum)
     CastellaSitusStatuaePraecepta p;
 
     memset(&p, ZEPHYRUM, magnitudo(p));
-    p.lapis   = MURI_LAPIS_GRANITUM;
+    (vacuum)muri_statua_colores(MURI_LAPIS_GRANITUM, &p.colores);
     p.rudera  = LV;
     redde p;
 }
@@ -663,7 +663,7 @@ _sectio_statuae (
     iuvenis.adest  = FALSUM;
     CREDO_VERUM(castella_situs_statuas_struere(c->piscina, &iuvenis,
         &p) == NIHIL);
-    p.lapis = MURI_LAPIDES;
+    p.colores.angulus[I] = 1.5;
     CREDO_VERUM(castella_situs_statuas_struere(c->piscina, &s, &p)
         == NIHIL);
     p = _statuarum_praecepta();
@@ -1158,6 +1158,7 @@ _sectio_longinqua (
                       s32  materia;
                       i32  facies  = ZEPHYRUM;
                       i32  supra   = ZEPHYRUM;
+              MuriColores  lapidis;
                       f32  imum    = 0.0f;
                       f32  summum  = 0.0f;
                       f32  humus;
@@ -1170,13 +1171,15 @@ _sectio_longinqua (
         CREDO_NECESSE_NON_NIHIL(castellum);
         CREDO_NECESSE_NON_NIHIL(structor);
         CREDO_NECESSE(castellum->porta);
+        CREDO_NECESSE(muri_statua_colores(MURI_LAPIS_GRANITUM,
+            &lapidis));
         materia = muri_statua_materia_longinqua(structor,
-            MURI_LAPIS_GRANITUM, NIHIL);
+            &lapidis, NIHIL);
         CREDO_VERUM(materia >= ZEPHYRUM);
         CREDO_AEQUALIS_S32(muri_statua_materia_longinqua(NIHIL,
-            MURI_LAPIS_GRANITUM, NIHIL), -I);
+            &lapidis, NIHIL), -I);
         CREDO_AEQUALIS_S32(muri_statua_materia_longinqua(structor,
-            MURI_LAPIDES, NIHIL), -I);
+            NIHIL, NIHIL), -I);
         CREDO_FALSUM(muri_statua_murum_longinquum_addere(NIHIL,
             materia, castellum->opera[ZEPHYRUM].murus, NIHIL));
         CREDO_FALSUM(muri_statua_murum_longinquum_addere(structor,

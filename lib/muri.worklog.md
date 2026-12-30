@@ -102,3 +102,17 @@ base 957d204f2: all 603 values of tools/mundi_vestigia equal; pictures see
 the commit's report. What is still a castle's in here, and becomes the
 caller's data next: the list of three stones, their strength, gate and
 arrow slits, battlements, tower height.
+
+## 2026-12-30 - the stone is the caller's data
+
+`MuriLapis` (length and strengths) gains `fascia` and `limen`, until now
+3300 and 3000 inside muri_struere. Colours are a record `MuriColores`
+(face, core, corner, band, brick, moss, lichen, how much of the last two,
+and whether the site's own rock sets the tone). Three stones stay ready
+made (`muri_lapis_*`, `muri_statua_colores`), any other can be written out
+by the caller; mixtures of 0 switch moss off. Castles now carry
+`colores` instead of a number from the list.
+
+Not offered, because nothing would come of it yet: the course height (one
+unit is one course everywhere: ground, windows, rubble, plants) and the
+tilt of stones (castella-spec C11 is not drawn).

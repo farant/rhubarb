@@ -658,6 +658,8 @@ muri_lapis_granitum (
     l.facies   = 2200;
     l.nucleus  = 1000;
     l.angulus  = 2900;
+    l.fascia   = 3300;
+    l.limen    = 3000;
     redde l;
 }
 
@@ -671,6 +673,8 @@ muri_lapis_arenarius (
     l.facies   = 1450;
     l.nucleus  = 900;
     l.angulus  = 1900;
+    l.fascia   = 3300;
+    l.limen    = 3000;
     redde l;
 }
 
@@ -684,6 +688,8 @@ muri_lapis_calcarius (
     l.facies   = 1800;
     l.nucleus  = 1050;
     l.angulus  = 2500;
+    l.fascia   = 3300;
+    l.limen    = 3000;
     redde l;
 }
 
@@ -1280,7 +1286,8 @@ _cellulas_ponere (
                 r = genus == MURI_NUCLEUS ? praecepta->lapis.nucleus
                     : genus == MURI_FACIES ? praecepta->lapis.facies
                     : genus == MURI_ANGULUS ? praecepta->lapis.angulus
-                    : genus == MURI_FASCIA ? 3300 : 3000;
+                    : genus == MURI_FASCIA ? praecepta->lapis.fascia
+                    : praecepta->lapis.limen;
                 si (h >= l->summum - pinnae)
                 {
                     r = r * VI / X;

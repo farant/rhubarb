@@ -106,26 +106,87 @@ _coordinatae (
  * Materiae
  * ================================================== */
 
-/* colores officinae (sRGB 0 .. 1): facies, nucleus, angulus, tabula */
-hic_manens constans f64 COLORES[MURI_LAPIDES][IV][III] = {
+/* colores officinae. Muscus et lichen: officina, linearis [.10 .15 .04]
+ * et [.42 .39 .18]; hic sRGB */
+#define LATER_ET_VITA \
+    { 0.55, 0.33, 0.26 }, { 0.35, 0.43, 0.22 }, { 0.68, 0.66, 0.46 }, \
+    { 0.38, 0.68 }, 0.40, 0.75
+hic_manens constans MuriColores COLORES[MURI_LAPIDES] = {
     { { 0.60, 0.60, 0.64 }, { 0.45, 0.42, 0.40 }, { 0.69, 0.69, 0.72 },
-        { 0.40, 0.41, 0.46 } },
+        { 0.40, 0.41, 0.46 }, LATER_ET_VITA, VERUM },
     { { 0.74, 0.54, 0.37 }, { 0.58, 0.42, 0.30 }, { 0.81, 0.62, 0.44 },
-        { 0.50, 0.31, 0.23 } },
+        { 0.50, 0.31, 0.23 }, LATER_ET_VITA, FALSUM },
     { { 0.80, 0.77, 0.67 }, { 0.62, 0.57, 0.47 }, { 0.88, 0.85, 0.76 },
-        { 0.55, 0.53, 0.49 } }
+        { 0.55, 0.53, 0.49 }, LATER_ET_VITA, FALSUM }
 };
 
-hic_manens constans f64 COLOR_LATERIS[III] = { 0.55, 0.33, 0.26 };
+b32
+muri_statua_colores (
+            s32  lapis,
+    MuriColores* colores)
+{
+    si (!colores || lapis < ZEPHYRUM || lapis >= MURI_LAPIDES)
+    {
+        redde FALSUM;
+    }
+    *colores = COLORES[lapis];
+    redde VERUM;
+}
 
-/* muscus et lichen (officina, linearis [.10 .15 .04] et
- * [.42 .39 .18]; hic sRGB 0 .. 1) et quantum color faciei ad eos
- * misceatur */
-hic_manens constans f64 COLOR_MUSCI[III]    = { 0.35, 0.43, 0.22 };
-hic_manens constans f64 COLOR_LICHENIS[III] = { 0.68, 0.66, 0.46 };
-hic_manens constans f64 MIXTIO_MUSCI[II]    = { 0.38, 0.68 };
-#define MIXTIO_LICHENIS  0.40
-#define MIXTIO_CACUMINIS 0.75
+/* non-numerus quoque cadit */
+interior b32
+_intra (
+    constans f64* valores,
+             s32  numerus)
+{
+    s32 u;
+
+    per (u = ZEPHYRUM; u < numerus; u++)
+    {
+        si (!(valores[u] >= 0.0 && valores[u] <= 1.0))
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+b32
+muri_statua_colores_valent (
+    constans MuriColores* colores)
+{
+    redde colores
+        && _intra(colores->facies, III) && _intra(colores->nucleus, III)
+        && _intra(colores->angulus, III) && _intra(colores->tabula, III)
+        && _intra(colores->later, III) && _intra(colores->muscus, III)
+        && _intra(colores->lichen, III)
+        && _intra(colores->muscus_mixtio, II)
+        && _intra(&colores->lichen_mixtio, I)
+        && _intra(&colores->cacumen_mixtio, I);
+}
+
+/* color faciei aut lapidis alterius, e_x petra loci si iubetur (facies
+ * nigra rationem non habet: suus manet) */
+interior vacuum
+_colorem_lapidis (
+    constans MuriColores* c,
+    constans MuriMateria* texturae,
+            constans f64* suus,
+                     f64* exitus)
+{
+    s32 u;
+
+    per (u = ZEPHYRUM; u < III; u++)
+    {
+        exitus[u] = suus[u];
+        si (   c->petra && texturae && texturae->petra
+            && c->facies[u] > 0.0)
+        {
+            exitus[u] = (f64)texturae->medius[u] / 255.0 * suus[u]
+                / c->facies[u];
+        }
+    }
+}
 
 interior vacuum
 _mixtus (
@@ -196,7 +257,7 @@ _exemplar (
 b32
 muri_statua_materias_parare (
               StatuaStructor* structor,
-                         s32  lapis,
+        constans MuriColores* colores,
                          b32  lateres,
         constans MuriMateria* texturae,
           MuriStatuaMateriae* materiae)
@@ -207,38 +268,28 @@ muri_statua_materias_parare (
     };
     hic_manens constans f64  UMBRAE_RUDERUM[III] = { 0.86, 0.97, 1.09 };
     hic_manens constans f64  UMBRAE_SAXORUM[III] = { 0.82, 0.95, 1.08 };
-                        f64  colores[IV][III];
+                        f64  facies[III];
+                        f64  nucleus[III];
+                        f64  angulus[III];
+                        f64  tabula[III];
                constans f64* generis[MURI_STATUA_GENERA];
                         s32  strata   = -I;
                         s32  rudis    = -I;
                         s32  solutus  = -I;
                         s32  genus;
                         s32  u;
-                        s32  k;
 
-    si (   !structor || !materiae || lapis < ZEPHYRUM
-        || lapis >= MURI_LAPIDES)
+    si (   !structor || !materiae
+        || !muri_statua_colores_valent(colores))
     {
         redde FALSUM;
     }
     memset(materiae, ZEPHYRUM, magnitudo(*materiae));
     materiae->lateres = lateres;
-    /* colores generis lapidis; granitum ex petra loci colorem medium
-     * eius sumit, rationibus officinae inter facies servatis */
-    per (k = ZEPHYRUM; k < IV; k++)
-    {
-        per (u = ZEPHYRUM; u < III; u++)
-        {
-            colores[k][u] = COLORES[lapis][k][u];
-            si (   texturae && texturae->petra
-                && lapis == MURI_LAPIS_GRANITUM)
-            {
-                colores[k][u] = (f64)texturae->medius[u] / 255.0
-                    * COLORES[lapis][k][u]
-                    / COLORES[lapis][ZEPHYRUM][u];
-            }
-        }
-    }
+    _colorem_lapidis(colores, texturae, colores->facies, facies);
+    _colorem_lapidis(colores, texturae, colores->nucleus, nucleus);
+    _colorem_lapidis(colores, texturae, colores->angulus, angulus);
+    _colorem_lapidis(colores, texturae, colores->tabula, tabula);
     si (texturae)
     {
         statua_structor_texturas_alienas(structor, VERUM);
@@ -263,17 +314,17 @@ muri_statua_materias_parare (
         commutatio (genus)
         {
             casus MURI_NUCLEUS:
-                color = colores[I];
+                color = nucleus;
                 frange;
             casus MURI_ANGULUS:
             casus MURI_LIMEN_SUPERUM:
-                color = colores[II];
+                color = angulus;
                 frange;
             casus MURI_FASCIA:
-                color = lateres ? COLOR_LATERIS : colores[III];
+                color = lateres ? colores->later : tabula;
                 frange;
             ordinarius:
-                color = colores[ZEPHYRUM];
+                color = facies;
                 frange;
         }
         per (u = ZEPHYRUM; u < MURI_STATUA_UMBRAE; u++)
@@ -293,17 +344,17 @@ muri_statua_materias_parare (
     }
     per (u = ZEPHYRUM; u < III; u++)
     {
-        materiae->rudera[u]  = _materia(structor, rudis, colores[I],
+        materiae->rudera[u]  = _materia(structor, rudis, nucleus,
             UMBRAE_RUDERUM[u]);
         materiae->saxa[u]    = _materia(structor, solutus,
-            colores[ZEPHYRUM], UMBRAE_SAXORUM[u]);
+            facies, UMBRAE_SAXORUM[u]);
         si (   materiae->rudera[u] < ZEPHYRUM
             || materiae->saxa[u] < ZEPHYRUM)
         {
             redde FALSUM;
         }
     }
-    materiae->later = _materia(structor, solutus, COLOR_LATERIS,
+    materiae->later = _materia(structor, solutus, colores->later,
         0.95);
     si (materiae->later < ZEPHYRUM)
     {
@@ -318,7 +369,8 @@ muri_statua_materias_parare (
 
         per (u = ZEPHYRUM; u < II; u++)
         {
-            _mixtus(generis[genus], COLOR_MUSCI, MIXTIO_MUSCI[u],
+            _mixtus(generis[genus], colores->muscus,
+                colores->muscus_mixtio[u],
                 mixtus);
             materiae->muscus[genus][u] = _materia(structor, strata,
                 mixtus, 0.95);
@@ -327,7 +379,8 @@ muri_statua_materias_parare (
                 redde FALSUM;
             }
         }
-        _mixtus(generis[genus], COLOR_LICHENIS, MIXTIO_LICHENIS,
+        _mixtus(generis[genus], colores->lichen,
+            colores->lichen_mixtio,
             mixtus);
         materiae->lichen[genus] = _materia(structor, strata, mixtus,
             1.0);
@@ -339,7 +392,8 @@ muri_statua_materias_parare (
     {
         f64 mixtus[III];
 
-        _mixtus(colores[I], COLOR_MUSCI, MIXTIO_CACUMINIS, mixtus);
+        _mixtus(nucleus, colores->muscus, colores->cacumen_mixtio,
+            mixtus);
         materiae->cacumen = _materia(structor, rudis, mixtus, 0.95);
     }
     redde materiae->cacumen >= ZEPHYRUM;
@@ -719,25 +773,16 @@ _columnae_spatia (
 s32
 muri_statua_materia_longinqua (
               StatuaStructor* structor,
-                         s32  lapis,
+        constans MuriColores* colores,
         constans MuriMateria* texturae)
 {
     f64 color[III];
-    s32 u;
 
-    si (!structor || lapis < ZEPHYRUM || lapis >= MURI_LAPIDES)
+    si (!structor || !muri_statua_colores_valent(colores))
     {
         redde -I;
     }
-    per (u = ZEPHYRUM; u < III; u++)
-    {
-        color[u] = COLORES[lapis][ZEPHYRUM][u];
-        si (   texturae && texturae->petra
-            && lapis == MURI_LAPIS_GRANITUM)
-        {
-            color[u] = (f64)texturae->medius[u] / 255.0;
-        }
-    }
+    _colorem_lapidis(colores, texturae, colores->facies, color);
     redde _materia(structor, -I, color, UMBRA_LONGINQUA);
 }
 

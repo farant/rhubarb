@@ -159,12 +159,15 @@ nomen structura {
               s32 greges;
 } MuriVia;
 
-/* lapis: omnia quae ab eo pendent */
+/* lapis: quam longus et quam firmus. Vocans suum dare potest: tres
+ * infra parati sunt */
 nomen structura {
     f64 cellula;        /* longitudo loci */
     s32 facies;         /* robur per genus */
     s32 nucleus;
     s32 angulus;
+    s32 fascia;         /* ordo aequans */
+    s32 limen;          /* trabs super aperturam */
 } MuriLapis;
 
 /* praecepta muri unius */

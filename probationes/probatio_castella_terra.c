@@ -299,10 +299,10 @@ _sectio_ponere (
     CREDO_VERUM(castella_terra_ponere(c->piscina, &p, &r, 0.0f, 0.0f)
         == NIHIL);
     p.aetas = X;
-    p.lapis = MURI_LAPIDES;
+    p.colores.facies[ZEPHYRUM] = -0.1;
     CREDO_VERUM(castella_terra_ponere(c->piscina, &p, &r, 0.0f, 0.0f)
         == NIHIL);
-    p.lapis   = ZEPHYRUM;
+    p.colores.facies[ZEPHYRUM] = 0.6;
     p.rudera  = CI;
     CREDO_VERUM(castella_terra_ponere(c->piscina, &p, &r, 0.0f, 0.0f)
         == NIHIL);
