@@ -2,6 +2,7 @@
 #include "genitor_pinnae_schisti.h"
 #include "fixus.h"
 #include "mathematica.h"
+#include "polyhedrum.h"
 #include "schistus.h"
 #include "schistus_moles.h"
 #include "schistus_petra.h"
@@ -16,16 +17,18 @@
 #define PAR_INTERVALLUM (SCHISTUS_PARAMETRA + IV)
 #define PAR_VARIETAS    (SCHISTUS_PARAMETRA + V)
 #define PAR_FRACTURA    (SCHISTUS_PARAMETRA + VI)
-#define PAR_DORSUM      (SCHISTUS_PARAMETRA + VII)
-#define PAR_FOLIA       (SCHISTUS_PARAMETRA + VIII)
-#define PAR_COMMISSURAE (SCHISTUS_PARAMETRA + IX)
-#define PAR_RUINA       (SCHISTUS_PARAMETRA + X)
-#define PAR_VESTIS      (SCHISTUS_PARAMETRA + XI)
-#define PAR_CELLA       (SCHISTUS_PARAMETRA + XII)
-#define PROPRIA         XIII
+#define PAR_ACUMEN      (SCHISTUS_PARAMETRA + VII)
+#define PAR_DORSUM      (SCHISTUS_PARAMETRA + VIII)
+#define PAR_FOLIA       (SCHISTUS_PARAMETRA + IX)
+#define PAR_COMMISSURAE (SCHISTUS_PARAMETRA + X)
+#define PAR_RUINA       (SCHISTUS_PARAMETRA + XI)
+#define PAR_VESTIS      (SCHISTUS_PARAMETRA + XII)
+#define PAR_CELLA       (SCHISTUS_PARAMETRA + XIII)
+#define PROPRIA         XIV
 
 #define RIVUS_PINNAE     601u
 #define RIVUS_CRISTAE    607u
+#define RIVUS_ACIEI      613u
 
 #define PINNAE_MAXIMAE   VIII
 #define INCLINATIO_MINIMA 50.0f
@@ -48,6 +51,8 @@ hic_manens constans GenitorParametrum PARAMETRA_PINNARUM[PROPRIA] = {
     { "varietas", "how unequal the fins are",
         0.0f, 1.0f, 0.6f, 0.05f },
     { "fractura", "jagged crest", 0.0f, 1.0f, 0.5f, 0.05f },
+    { "acumen", "crest: 0 = stepped .. 1 = pointed",
+        0.0f, 1.0f, 0.0f, 0.05f },
     { "dorsum", "bedrock between fins (ft)",
         0.0f, 12.0f, 2.0f, 0.5f },
     { "folia", "thin leaves split at the edges",
@@ -78,6 +83,7 @@ nomen structura {
               f32 dorsum;
               f32 lata;      /* dimidia, omnium */
               f32 fractura;
+              f32 acumen;    /* 0: gradus .. 1: acies obliquae */
 } Pinnae;
 
 interior f32
@@ -107,6 +113,35 @@ _gradatio (
     redde t * t * (3.0f - 2.0f * t);
 }
 
+/* tectum aciei unius fasciculi in loco l: ab apice primum lente, ad
+ * fines praeceps descendit */
+interior f32
+_tectum (
+    constans Pinnae* q,
+                s32  index,
+                s32  fasciculus,
+                f32  l,
+                f32* apex)
+{
+    constans Pinna* p = &q->pinnae[index];
+               f32  a = schistus_petrae_fortuna(&q->moles.petra,
+                   fasciculus, ZEPHYRUM, RIVUS_ACIEI);
+               f32  b = schistus_petrae_fortuna(&q->moles.petra,
+                   fasciculus, I, RIVUS_ACIEI);
+               f32  pars = p->apex + (a - 0.5f) * 0.7f;
+               f32  alta;
+               f32  t;
+
+    pars = _maior(-0.8f, _minor(0.8f, pars));
+    alta = p->alta * (p->finis - p->primus > I ? 1.0f - 0.45f * b
+        : 1.0f);
+    *apex  = p->medium + pars * p->longa;
+    t      = (l - *apex) / p->longa;
+    t      = t > 0.0f ? t / (1.0f - pars) : -t / (1.0f + pars);
+    redde alta * (1.0f - (0.3f + 0.5f * q->acumen) * t
+        * (0.45f + 0.55f * t));
+}
+
 /* altitudo cristae in loco l; fasciculi exteriores humiliores: pinna
  * sursum in laminam unam tenuatur */
 interior f32
@@ -116,11 +151,12 @@ _crista (
                 s32  fasciculus,
                 f32  l)
 {
-    constans Pinna* p = &q->pinnae[index];
-               f32  pars   = (l - p->medium) / p->longa;
+    constans Pinna* p     = &q->pinnae[index];
+               f32  pars  = (l - p->medium) / p->longa;
                f64  phasis = 6.283 * (f64)schistus_petrae_fortuna(
                    &q->moles.petra, index, IX, RIVUS_PINNAE);
-               f32  alta;
+               f32 alta;
+               f32 apex;
 
     si (pars > 1.0f || pars < -1.0f)
     {
@@ -136,6 +172,14 @@ _crista (
     alta  *= 1.0f - 0.4f * schistus_petrae_fortuna(&q->moles.petra,
         fasciculus, index, RIVUS_CRISTAE)
         * (p->finis - p->primus > I ? 1.0f : 0.0f);
+    /* acies: plana obliqua tabulas secabunt, ergo altius manent */
+    si (q->acumen > 0.0f)
+    {
+        f32 tectum = _tectum(q, index, fasciculus, l, &apex);
+
+        alta += (tectum + 0.5f * q->moles.transversa - alta)
+            * q->acumen;
+    }
     redde alta;
 }
 
@@ -168,6 +212,75 @@ _extra (
     redde p.y - summa;
 }
 
+/* quaeque columna inter iuncturas plano suo obliquo desinit, plerumque
+ * praecipitiore quam tectum: crista serrata. Columna apicis duo habet:
+ * cuspis */
+interior i32
+_sectio (
+     constans vacuum* contextus,
+                 s32  fasciculus,
+                 s32  iunctura,
+    PolyhedrumPlanum* plana)
+{
+           constans Pinnae* q = (constans Pinnae*)contextus;
+    constans SchistusPetra* petra = &q->moles.petra;
+                       f32  d[II];
+                       f32  apex;
+                       f32  casus_columnae;
+                       f32  vis;
+                       s32  k;
+                       s32  j;
+                       b32  cuspis;
+
+    per (k = ZEPHYRUM; k < q->numerus; k++)
+    {
+        si (   fasciculus >= q->pinnae[k].primus
+            && fasciculus < q->pinnae[k].finis)
+        {
+            frange;
+        }
+    }
+    si (k == q->numerus)
+    {
+        redde ZEPHYRUM;
+    }
+    per (j = ZEPHYRUM; j < II; j++)
+    {
+        d[j] = schistus_iuncturae_locus(&petra->campus, petra->basis
+            + fasciculus, iunctura + j);
+    }
+    (vacuum)_tectum(q, k, fasciculus, d[ZEPHYRUM], &apex);
+    cuspis = apex > d[ZEPHYRUM] && apex < d[I];
+    casus_columnae = cuspis ? 0.0f : schistus_petrae_fortuna(petra,
+        fasciculus, iunctura, RIVUS_ACIEI + I) * 0.2f * q->fractura
+        * q->pinnae[k].alta;
+    vis = 1.0f + 1.6f * q->fractura * schistus_petrae_fortuna(petra,
+        fasciculus, iunctura, RIVUS_ACIEI + II);
+    per (j = ZEPHYRUM; j < (cuspis ? II : I); j++)
+    {
+        /* linea per duo puncta tecti: fines columnae, aut apex et
+         * finis */
+                       f32 a = cuspis && j ? apex : d[ZEPHYRUM];
+                       f32 b = cuspis && !j ? apex : d[I];
+                       f32 ya = _tectum(q, k, fasciculus, a, &apex);
+                       f32 yb = _tectum(q, k, fasciculus, b, &apex);
+                       f32 clivus = (ya - yb) / _maior(0.1f, b - a)
+                           * vis;
+                       f32 locus = cuspis ? apex : (a + b) * 0.5f;
+                       f32 alta = (cuspis ? (j ? ya : yb)
+                           : (ya + yb) * 0.5f) - casus_columnae
+                           + (1.0f - q->acumen) * q->moles.transversa;
+        StereometriaVector n = stereometria_addere(
+            stereometria_vector(0.0f, 1.0f, 0.0f),
+            stereometria_scalare(q->moles.secundum, clivus));
+        f32 longitudo = stereometria_longitudo(n);
+
+        plana[j].normalis = stereometria_scalare(n, 1.0f / longitudo);
+        plana[j].distantia = (alta + clivus * locus) / longitudo;
+    }
+    redde cuspis ? II : I;
+}
+
 /* quae pinna ubi stet: loci fere aequales, in fasciculos versi */
 interior vacuum
 _pinnas_disponere (
@@ -193,20 +306,20 @@ _pinnas_disponere (
         Pinna* p = &q->pinnae[k];
           f32  a = schistus_petrae_fortuna(petra, k, ZEPHYRUM,
               RIVUS_PINNAE);
-          f32  b = schistus_petrae_fortuna(petra, k, I, RIVUS_PINNAE);
-          f32  c = schistus_petrae_fortuna(petra, k, II, RIVUS_PINNAE);
-          f32  d = schistus_petrae_fortuna(petra, k, III,
+          f32 b = schistus_petrae_fortuna(petra, k, I, RIVUS_PINNAE);
+          f32 c = schistus_petrae_fortuna(petra, k, II, RIVUS_PINNAE);
+          f32 d = schistus_petrae_fortuna(petra, k, III,
               RIVUS_PINNAE);
-          f32  n;
+          f32 n;
 
         p->locus = ((f32)k - (f32)(q->numerus - I) * 0.5f) * passus
             + (a - 0.5f) * passus * 0.5f * varietas;
         /* planum per locum in humo: n = w sin(inclinatio) */
         n = p->locus * petra->campus.sinus / petra->campus.fasciculus;
         p->primus = (s32)(n + 1000.5f) - M - fasciculi / II;
-        p->finis   = p->primus + fasciculi;
-        p->longa   = q->moles.longa * (1.0f - 0.55f * varietas * b);
-        p->medium  = (q->moles.longa - p->longa) * (2.0f * c - 1.0f);
+        p->finis = p->primus + fasciculi;
+        p->longa = q->moles.longa * (1.0f - 0.55f * varietas * b);
+        p->medium = (q->moles.longa - p->longa) * (2.0f * c - 1.0f);
         p->apex    = schistus_petrae_fortuna(petra, k, IV,
             RIVUS_PINNAE) - 0.5f;
         p->alta    = q->moles.alta * (k == maxima ? 1.0f
@@ -219,7 +332,7 @@ _pinnas_parare (
                       Pinnae* q,
     constans GenitorPetitio* petitio)
 {
-    constans f32* v = petitio->valores;
+               constans f32* v = petitio->valores;
     constans SchistusCampus* campus;
 
     memset(q, ZEPHYRUM, magnitudo(*q));
@@ -231,23 +344,25 @@ _pinnas_parare (
     {
         redde FALSUM;
     }
-    campus = &q->moles.petra.campus;
-    q->moles.secundum = campus->directio;
+    campus             = &q->moles.petra.campus;
+    q->moles.secundum  = campus->directio;
     /* laminae arduae: normalis fere iacet */
     q->moles.foras = stereometria_normalizare(stereometria_vector(
         campus->normalis.x, 0.0f, campus->normalis.z));
-    q->moles.longa       = schistus_unitates(v[PAR_LONGITUDO]) * 0.5f;
-    q->moles.alta        = schistus_unitates(v[PAR_ALTITUDO]);
-    q->fractura          = _maior(0.0f, _minor(1.0f, v[PAR_FRACTURA]));
-    q->moles.fractura    = q->fractura;
-    q->moles.transversa  = campus->spatium * TRANSVERSA_PARS;
-    q->moles.folia       = v[PAR_FOLIA];
-    q->moles.commissurae = v[PAR_COMMISSURAE];
-    q->moles.cella       = v[PAR_CELLA];
-    q->moles.extra       = _extra;
-    q->moles.contextus   = q;
-    q->dorsum            = schistus_unitates(v[PAR_DORSUM]);
-    q->moles.petra.longa = q->moles.longa + q->moles.alta;
+    q->moles.longa        = schistus_unitates(v[PAR_LONGITUDO]) * 0.5f;
+    q->moles.alta         = schistus_unitates(v[PAR_ALTITUDO]);
+    q->fractura           = _maior(0.0f, _minor(1.0f, v[PAR_FRACTURA]));
+    q->acumen             = _maior(0.0f, _minor(1.0f, v[PAR_ACUMEN]));
+    q->moles.fractura     = q->fractura * (1.0f - 0.7f * q->acumen);
+    q->moles.sectio       = q->acumen > 0.0f ? _sectio : NIHIL;
+    q->moles.transversa   = campus->spatium * TRANSVERSA_PARS;
+    q->moles.folia        = v[PAR_FOLIA];
+    q->moles.commissurae  = v[PAR_COMMISSURAE];
+    q->moles.cella        = v[PAR_CELLA];
+    q->moles.extra        = _extra;
+    q->moles.contextus    = q;
+    q->dorsum             = schistus_unitates(v[PAR_DORSUM]);
+    q->moles.petra.longa  = q->moles.longa + q->moles.alta;
     _pinnas_disponere(q, v);
     /* pinnae inclinatae: vertex versus -foras recumbit */
     q->moles.fines[ZEPHYRUM] = -q->lata * 1.15f - q->moles.alta

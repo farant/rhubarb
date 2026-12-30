@@ -109,9 +109,9 @@ _extra (
                    s32  fasciculus)
 {
     constans Rupes* r = (constans Rupes*)contextus;
-    f32 l     = stereometria_productum(p, r->moles.secundum);
-    f32 w     = stereometria_productum(p, r->moles.foras) + r->medium;
-    f32 pars  = l < 0.0f ? -l / r->moles.longa : l / r->moles.longa;
+    f32 l = stereometria_productum(p, r->moles.secundum);
+    f32 w = stereometria_productum(p, r->moles.foras) + r->medium;
+    f32 pars = l < 0.0f ? -l / r->moles.longa : l / r->moles.longa;
     f64 phasis = DUO_PI * (f64)schistus_petrae_fortuna(&r->moles.petra,
         ZEPHYRUM, ZEPHYRUM, RIVUS_SINUS);
     f32 alta;
@@ -154,7 +154,8 @@ _rupem_parare (
     directio                       += directio < 0.0f ? 360.0f : 0.0f;
     directio                       -= directio > 360.0f ? 360.0f : 0.0f;
     r->familia[SCHISTUS_DIRECTIO]  = directio;
-    si (!schistus_petram_parare(r->familia, petitio->semen, &r->moles.petra))
+    si (!schistus_petram_parare(r->familia, petitio->semen,
+        &r->moles.petra))
     {
         redde FALSUM;
     }
@@ -164,11 +165,12 @@ _rupem_parare (
         (f32)sinus);
     r->moles.secundum    = stereometria_vector((f32)sinus, 0.0f,
         -(f32)cosinus);
-    r->moles.longa       = schistus_unitates(v[PAR_LONGITUDO]) * 0.5f;
-    r->moles.alta        = schistus_unitates(v[PAR_ALTITUDO]);
-    r->crassa      = schistus_unitates(v[PAR_CRASSITUDO]);
-    r->moles.fractura    = _maior(0.0f, _minor(1.0f, v[PAR_FRACTURA]));
-    r->moles.transversa  = r->moles.petra.campus.spatium * TRANSVERSA_PARS;
+    r->moles.longa     = schistus_unitates(v[PAR_LONGITUDO]) * 0.5f;
+    r->moles.alta      = schistus_unitates(v[PAR_ALTITUDO]);
+    r->crassa          = schistus_unitates(v[PAR_CRASSITUDO]);
+    r->moles.fractura  = _maior(0.0f, _minor(1.0f, v[PAR_FRACTURA]));
+    r->moles.transversa =
+        r->moles.petra.campus.spatium * TRANSVERSA_PARS;
     /* frons petita; sed ubi laminae foras cadunt et lapsui satis
      * arduae sunt, clivus lamina ipsa est */
     mathematica_sinus_cosinus((f64)_maior(45.0f, _minor(90.0f,
@@ -183,15 +185,15 @@ _rupem_parare (
     r->cursus  = recta + _maior(0.0f, lapsa - recta) * labens;
     r->flexus  = _maior(0.0f, _minor(1.0f, v[PAR_SINUS])) * 1.8f
         * (1.0f - labens);
-    r->medium       = (r->moles.alta * r->cursus - r->crassa) * 0.5f;
-    r->moles.fines[ZEPHYRUM]  = -r->crassa - r->medium;
+    r->medium = (r->moles.alta * r->cursus - r->crassa) * 0.5f;
+    r->moles.fines[ZEPHYRUM] = -r->crassa - r->medium;
     r->moles.fines[I]         = r->moles.alta * r->cursus + r->flexus
         - r->medium;
-    r->moles.folia            = v[PAR_FOLIA];
-    r->moles.commissurae      = v[PAR_COMMISSURAE];
-    r->moles.cella            = v[PAR_CELLA];
-    r->moles.extra            = _extra;
-    r->moles.contextus        = r;
+    r->moles.folia        = v[PAR_FOLIA];
+    r->moles.commissurae  = v[PAR_COMMISSURAE];
+    r->moles.cella        = v[PAR_CELLA];
+    r->moles.extra        = _extra;
+    r->moles.contextus    = r;
     r->moles.petra.longa  = r->moles.longa + r->moles.alta;
     redde VERUM;
 }
@@ -210,7 +212,8 @@ _ruinam_addere (
         redde;
     }
     /* paulum sub murum: acervus eum tangit */
-    ruina.pes = stereometria_scalare(r->moles.foras, r->moles.alta * r->cursus
+    ruina.pes = stereometria_scalare(r->moles.foras,
+        r->moles.alta * r->cursus
         - r->medium - 0.6f - r->moles.alta * r->cursus * 0.3f * pars
             * _gradatio(0.4f, 0.9f, r->cursus));
     ruina.secundum  = r->moles.secundum;
@@ -251,7 +254,8 @@ _gignere (
                 !(r.v[PAR_VESTIS] >= 0.5f), structor, labor, &vestis);
     si (bene)
     {
-        schistus_petram_pingere(&r.moles.petra, &vestis, structor, anguli,
+        schistus_petram_pingere(&r.moles.petra, &vestis, structor,
+            anguli,
             triangula, r.moles.primus, r.moles.ultimus);
         _ruinam_addere(&r, &vestis, structor);
     }

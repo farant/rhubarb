@@ -5,8 +5,11 @@
  * Fasciculi duri manent, molles inter eos ablati sunt: quaeque pinna
  * unus aut pauci fasciculi est, ceteri humiles manent (dorsum petrae).
  * Omnes eadem inclinatione stant et secundum directionem currunt; a
- * latere visae murus longus sunt, a fine laminae tenues. Crista per
- * iuncturas in gradus frangitur, numquam per petram secatur.
+ * latere visae murus longus sunt, a fine laminae tenues.
+ *
+ * Crista: "acumen" 0 per iuncturas in gradus frangitur, tabulae
+ * integrae; 1 obliqua ad cuspidem ascendit, quaeque columna inter
+ * iuncturas plano suo secta.
  *
  * Pinnae ex laminis arduis solum fiunt (documentum Frani, 3.3.3):
  * 'inclinatio' infra L gradus pro L habetur. Mensurae in PEDIBUS.

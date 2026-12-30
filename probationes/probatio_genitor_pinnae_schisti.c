@@ -113,8 +113,8 @@ _sectio_tenuis (
             Statua* s;
             Statua* t;
           Extensio  e;
-               f32  alta = schistus_unitates(20.0f);
-           Piscina* piscina = _piscina();
+               f32  alta     = schistus_unitates(20.0f);
+           Piscina* piscina  = _piscina();
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
@@ -179,11 +179,37 @@ _sectio_arduae (
     piscina_destruere(piscina);
 }
 
+/* acumen: crista eadem fere altitudine, sed ad fines descendit */
+interior vacuum
+_sectio_acumen (
+    CredoContextus* c)
+{
+    GenitorPetitio  p;
+          Extensio  gradus;
+          Extensio  acies;
+               f32  alta = schistus_unitates(20.0f);
+           Piscina* piscina = _piscina();
+
+    (vacuum)c;
+    CREDO_NECESSE (piscina != NIHIL);
+    _unam_petere(&p);
+    _ponere(&p, "fractura", 0.0f);
+    gradus = _extendere(_gignere(&p, piscina), 0.65f * alta);
+    _ponere(&p, "acumen", 1.0f);
+    acies = _extendere(_gignere(&p, piscina), 0.65f * alta);
+    CREDO_VERUM (acies.summus[I] > 0.8f * alta);
+    CREDO_VERUM (acies.summus[I] < 1.1f * alta);
+    CREDO_VERUM (acies.summus[ZEPHYRUM] - acies.imus[ZEPHYRUM]
+        < 0.9f * (gradus.summus[ZEPHYRUM] - gradus.imus[ZEPHYRUM]));
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "index", _sectio_index, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tenuis", _sectio_tenuis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "plures", _sectio_plures, NIHIL, NIHIL, NIHIL, NIHIL },
     { "arduae", _sectio_arduae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "acumen", _sectio_acumen, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

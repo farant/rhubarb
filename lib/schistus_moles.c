@@ -48,7 +48,7 @@ _pavimentum (
 interior StereometriaVector
 _in_petram (
         constans SchistusMoles* m,
-    StereometriaVector  p)
+            StereometriaVector  p)
 {
     redde stereometria_vector(
         stereometria_productum(p, m->petra.campus.ascensus),
@@ -59,7 +59,7 @@ _in_petram (
 interior StereometriaVector
 _in_mundum (
         constans SchistusMoles* m,
-    StereometriaVector  p)
+            StereometriaVector  p)
 {
     redde stereometria_addere(
         stereometria_scalare(m->petra.campus.ascensus, p.x),
@@ -72,8 +72,8 @@ _in_mundum (
 interior f32
 _transversa (
     constans SchistusMoles* m,
-               s32  fasciculus,
-               s32  index)
+                       s32  fasciculus,
+                       s32  index)
 {
     redde ((f32)index + schistus_petrae_fortuna(&m->petra, fasciculus,
         -I, RIVUS_TRANSVERSA) + 0.6f * (schistus_petrae_fortuna(
@@ -84,9 +84,9 @@ _transversa (
 interior i32
 _clavis (
     constans SchistusMoles* m,
-               s32  fasciculus,
-               s32  iunctura,
-               s32  ordo)
+                       s32  fasciculus,
+                       s32  iunctura,
+                       s32  ordo)
 {
     redde (i32)(((fasciculus - m->primus) * m->iuncturae + iunctura
         - m->iunctura) * m->ordines + ordo - m->ordo);
@@ -95,9 +95,9 @@ _clavis (
 interior b32
 _adest (
     constans SchistusMoles* m,
-               s32  fasciculus,
-               s32  iunctura,
-               s32  ordo)
+                       s32  fasciculus,
+                       s32  iunctura,
+                       s32  ordo)
 {
     si (   fasciculus < m->primus || fasciculus > m->ultimus
         || iunctura < m->iunctura
@@ -114,12 +114,12 @@ _adest (
 interior vacuum
 _fines (
     constans SchistusMoles* m,
-               s32  fasciculus,
-               s32  iunctura,
-               s32  ordo,
-               f32  n[II],
-               f32  d[II],
-               f32  t[II])
+                       s32  fasciculus,
+                       s32  iunctura,
+                       s32  ordo,
+                       f32  n[II],
+                       f32  d[II],
+                       f32  t[II])
 {
     s32 campi = m->petra.basis + fasciculus;
     s32 k;
@@ -155,7 +155,8 @@ _tabulas_eligere (
                     f * CCLVI + i, o, RIVUS_CASUS);
 
                 _fines(m, f, i, o, n, d, t);
-                m->adsunt[_clavis(m, f, i, o)] = m->extra(m->contextus, _in_mundum(
+                m->adsunt[_clavis(m, f, i, o)] = m->extra(m->contextus,
+                    _in_mundum(
                     m, stereometria_vector((t[ZEPHYRUM] + t[I]) * 0.5f,
                         (n[ZEPHYRUM] + n[I]) * 0.5f,
                         (d[ZEPHYRUM] + d[I]) * 0.5f)), f)
@@ -223,10 +224,10 @@ _planum (
 interior vacuum
 _tabulam_struere (
     constans SchistusMoles* m,
-           Solidum* solidum,
-               s32  fasciculus,
-               s32  iunctura,
-               s32  ordo)
+                   Solidum* solidum,
+                       s32  fasciculus,
+                       s32  iunctura,
+                       s32  ordo)
 {
     f32 gradus    = m->petra.gradus;
     f32 extensio  = gradus * EXTENSIO_CELLAE;
@@ -257,13 +258,15 @@ _tabulam_struere (
         RIVUS_FOLIORUM + I) - 0.5f) * 0.7f * m->fractura;
     per (q = ZEPHYRUM; q < folia; q++)
     {
-          PolyhedrumPlanum plana[PLANA_TABULAE];
+          PolyhedrumPlanum plana[PLANA_TABULAE
+              + SCHISTUS_SECTIONES_MAXIMAE];
         StereometriaVector imum;
         StereometriaVector summum;
         StereometriaVector medium;
                        f32 recessus[IV];
                        f32 fn[II];
                        f32 laxum;
+                       i32 numerus;
                        s32 k;
 
         per (k = ZEPHYRUM; k < IV; k++)
@@ -300,13 +303,23 @@ _tabulam_struere (
             libera[III] ? obliquum * 0.6f : 0.0f, 0.0f, 1.0f),
             stereometria_vector(medium.x, 0.0f, d[I]
                 - recessus[III]));
+        numerus = PLANA_TABULAE;
+        si (m->sectio)
+        {
+            numerus += m->sectio(m->contextus, fasciculus, iunctura,
+                plana + PLANA_TABULAE);
+            per (k = PLANA_TABULAE; k < (s32)numerus; k++)
+            {
+                plana[k].normalis = _in_petram(m, plana[k].normalis);
+            }
+        }
         laxum = gradus * 3.0f + extensio + (t[I] - t[ZEPHYRUM] + d[I]
             - d[ZEPHYRUM]) * 0.2f;
         imum = stereometria_vector(t[ZEPHYRUM] - laxum, fn[ZEPHYRUM]
             - laxum, d[ZEPHYRUM] - laxum);
         summum = stereometria_vector(t[I] + laxum, fn[I] + laxum, d[I]
             + laxum);
-        solidum_addere_in_capsa(solidum, plana, PLANA_TABULAE, imum,
+        solidum_addere_in_capsa(solidum, plana, numerus, imum,
             summum);
     }
 }
@@ -315,9 +328,9 @@ _tabulam_struere (
 interior Solidum*
 _craticulam_creare (
                  SchistusMoles* m,
-               Piscina* labor,
-    StereometriaVector* imum,
-    StereometriaVector* summum)
+                       Piscina* labor,
+            StereometriaVector* imum,
+            StereometriaVector* summum)
 {
     hic_manens constans f32 GRADUS[IV] = { 0.5f, 0.35f, 0.25f, 0.18f };
                         s32 k;
@@ -377,9 +390,9 @@ _craticulam_creare (
 interior b32
 _indices_parare (
                  SchistusMoles* m,
-               Piscina* labor,
-    StereometriaVector  imum,
-    StereometriaVector  summum)
+                       Piscina* labor,
+            StereometriaVector  imum,
+            StereometriaVector  summum)
 {
     constans SchistusCampus* campus = &m->petra.campus;
              memoriae_index  numerus;
@@ -403,8 +416,8 @@ _indices_parare (
 interior vacuum
 _commissuras_aperire (
      constans SchistusMoles* m,
-            Solidum* solidum,
-    constans Solidum* corpus)
+                    Solidum* solidum,
+           constans Solidum* corpus)
 {
     f32 latitudo = _maior(m->petra.gradus * 1.6f, 0.34f);
     s32 k;
@@ -425,17 +438,17 @@ _commissuras_aperire (
 
 b32
 schistus_molem_sculpere (
-         SchistusMoles* m,
-               Piscina* labor,
+         SchistusMoles*  m,
+               Piscina*  labor,
     StereometriaVector** anguli,
-                   i32* triangula)
+                   i32*  triangula)
 {
-    StereometriaVector imum;
-    StereometriaVector summum;
+    StereometriaVector  imum;
+    StereometriaVector  summum;
                Solidum* solidum;
-                   s32 f;
-                   s32 i;
-                   s32 o;
+                   s32  f;
+                   s32  i;
+                   s32  o;
 
     si (!m || !labor || !anguli || !triangula || !m->extra)
     {

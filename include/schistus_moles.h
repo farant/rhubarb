@@ -22,8 +22,11 @@
 
 #include "latina.h"
 #include "piscina.h"
+#include "polyhedrum.h"
 #include "schistus_petra.h"
 #include "stereometria.h"
+
+#define SCHISTUS_SECTIONES_MAXIMAE  IV
 
 /* quantum @punctum mundi EXTRA corpus sit, unitates (negativum:
  * intus); fasciculus: cuius tabula rogatur */
@@ -32,21 +35,30 @@ nomen f32 (*SchistusCorpus)(
     StereometriaVector  punctum,
                    s32  fasciculus);
 
+/* plana quibus tabula insuper secatur, in axibus MUNDI: 'plana'
+ * locum SCHISTUS_SECTIONES_MAXIMAE habent. Redde: numerus */
+nomen i32 (*SchistusSectio)(
+     constans vacuum* contextus,
+                 s32  fasciculus,
+                 s32  iunctura,
+    PolyhedrumPlanum* plana);
+
 nomen structura {
     /* a vocante ponuntur */
-         SchistusPetra  petra;
-    StereometriaVector  foras;       /* unitarius, iacens */
-    StereometriaVector  secundum;    /* unitarius, iacens */
-                   f32  fines[II];   /* capsae secundum 'foras' */
-                   f32  longa;       /* dimidia, per 'secundum' */
-                   f32  alta;
-                   f32  transversa;  /* spatium iuncturarum per
+         SchistusPetra petra;
+    StereometriaVector foras;       /* unitarius, iacens */
+    StereometriaVector secundum;    /* unitarius, iacens */
+                   f32 fines[II];   /* capsae secundum 'foras' */
+                   f32 longa;       /* dimidia, per 'secundum' */
+                   f32 alta;
+                   f32 transversa;  /* spatium iuncturarum per
                                       * ascensum */
                    f32  fractura;    /* 0 .. 1: ora inaequalis */
                    f32  folia;       /* 0 .. 1: margines soluti */
                    f32  commissurae; /* pars commissurarum aperta */
                    f32  cella;       /* 0 .. 3 */
         SchistusCorpus  extra;
+        SchistusSectio  sectio;      /* aut NIHIL: tabulae integrae */
        constans vacuum* contextus;
     /* a bibliotheca ponuntur */
                    s32  primus;      /* fasciculi */
