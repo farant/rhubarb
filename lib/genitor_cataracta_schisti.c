@@ -637,8 +637,8 @@ _aquam_pingere (
                 /* via per casum quoque crescit */
                 fluxus[k][I] = c->origo_w + (f32)a * AQUAE_CELLA
                     - y;
-                summa  = _maior(summa, y);
-                infima = _minor(infima, y);
+                summa   = _maior(summa, y);
+                infima  = _minor(infima, y);
             }
             /* aqua in humo: stagnum eam iam habet */
             si (   madidae == ZEPHYRUM || summa > PLENA * 0.5f
