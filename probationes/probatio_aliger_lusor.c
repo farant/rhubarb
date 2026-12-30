@@ -196,6 +196,7 @@ nomen structura {
     f32 murus;
     f32 aqua;
     f32 insula;     /* > 0: extra hunc radium circa 0 abyssus -40 */
+    f32 clivus;     /* altitudo per unitatem versus +x */
 } Terra;
 
 interior b32
@@ -208,7 +209,7 @@ _terra (
 {
     constans Terra* t = (constans Terra*)datum;
 
-    *y     = x > t->murus ? 30.0f : 0.0f;
+    *y     = x > t->murus ? 30.0f : x * t->clivus;
     *aqua  = z < t->aqua;
     si (t->insula > 0.0f && x * x + z * z > t->insula * t->insula)
     {
@@ -299,6 +300,7 @@ _sectio_vocatio (
         terra.murus   = 1000.0f;
         terra.aqua    = -1000.0f;
         terra.insula  = 0.0f;
+        terra.clivus  = 0.0f;
         r             = _advocare(&terra, 0.0f, 0.0f, dt, &a, &z);
         imprimere("  planum %.1f s, %.1f u/s, ad %.2f %.2f\n",
             (f64)r.secundae, (f64)r.saltus, (f64)a.x, (f64)a.z);
@@ -313,6 +315,22 @@ _sectio_vocatio (
             (f64)r.saltus);
         CREDO_VERUM(r.advenit);
         CREDO_VERUM(a.x * a.x + (a.z - z) * (a.z - z) < 30.0f);
+
+        CREDO_GRADUS("in clivo arduo: iuxta personam in clivo stat");
+        terra.clivus  = 1.1f;
+        r             = _advocare(&terra, 0.0f, 0.0f, dt, &a, &z);
+        imprimere("  arduum %.1f s, %.1f u/s, ad %.2f %.2f %.2f\n",
+            (f64)r.secundae, (f64)r.saltus, (f64)a.x, (f64)a.y,
+            (f64)a.z);
+        CREDO_VERUM(r.advenit && r.secundae < 8.0f && !a.volat);
+        CREDO_VERUM(a.x * a.x + a.z * a.z < 9.0f);
+        CREDO_VERUM(a.y < 2.5f && a.y > -2.5f && r.infra > -0.01f);
+
+        CREDO_GRADUS("in praecipitio: non venit");
+        terra.clivus  = 3.0f;
+        r             = _advocare(&terra, 0.0f, 0.0f, dt, &a, &z);
+        CREDO_VERUM(!r.advenit && r.secundae == 0.0f);
+        terra.clivus  = 0.0f;
 
         CREDO_GRADUS("aqua a tergo: super eam allabitur");
         terra.aqua  = -4.0f;

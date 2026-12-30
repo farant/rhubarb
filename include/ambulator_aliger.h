@@ -53,6 +53,8 @@ nomen structura {
              SonusAmbiens* ambiens;      /* NIHIL: silentium */
               SonusBrevis  soni[AMBULATOR_ALIGERI_SONI];
                       f32  aurae_mora;
+                      f32  negata;       /* s: quamdiu signum negatae
+                                          * vocationis manet */
              ArborumComae  comae;
                       f32  sub_mora;     /* s ad inspectionem soli sub
                                           * machina */
@@ -146,7 +148,8 @@ ambulator_aligerum_arbores (
     constans StatuaLocata* arbores,
                       i32  numerus);
 
-/* "[A] Ride" ubi persona ascendere potest */
+/* "[A] Ride" ubi persona ascendere potest; "No room here" paulisper
+ * ubi machina vocata locum non invenit */
 vacuum
 ambulator_aligerum_signum_pingere (
     constans AmbulatorAliger* a,

@@ -12,6 +12,10 @@
 #define META_LONGIOR      5.0f
 #define META_ALTITUDO     1.5f      /* supra aut infra personam */
 #define META_CLIVUS       0.6f      /* altitudo per unitatem */
+/* si planum prope non est, in clivo arduo stat (infra altitudinem unde
+ * persona eam attingit, vide PROPE_ALTITUDO in aliger_lusor.c) */
+#define ARDUI_ALTITUDO    2.4f
+#define ARDUI_CLIVUS      1.3f
 #define META_MORA         3.0f      /* persona tantum mota: meta nova */
 /* unde veniat */
 #define VIAE_SPATIUM      20.0f
@@ -70,16 +74,19 @@ _locus_aptus (
                       f32  z,
                       f32  y_personae,
                       b32  aquam_licet,
+                      b32  arduum_licet,
                       f32* y)
 {
     hic_manens constans f32 PUNCTA[IV][II] = {
         { 1.0f, 0.0f }, { -1.0f, 0.0f }, { 0.0f, 1.0f }, { 0.0f, -1.0f }
     };
+    f32 altitudo  = arduum_licet ? ARDUI_ALTITUDO : META_ALTITUDO;
+    f32 clivus    = arduum_licet ? ARDUI_CLIVUS : META_CLIVUS;
     b32 aqua;
     i32 k;
 
     si (   !_solum(c, x, z, y, &aqua) || (aqua && !aquam_licet)
-        || _abs(*y - y_personae) > META_ALTITUDO)
+        || _abs(*y - y_personae) > altitudo)
     {
         redde FALSUM;
     }
@@ -89,7 +96,7 @@ _locus_aptus (
 
         si (   !_solum(c, x + PUNCTA[k][ZEPHYRUM], z + PUNCTA[k][I], &h,
                    &aqua)
-            || (aqua && !aquam_licet) || _abs(h - *y) > META_CLIVUS)
+            || (aqua && !aquam_licet) || _abs(h - *y) > clivus)
         {
             redde FALSUM;
         }
@@ -109,11 +116,11 @@ _metam_eligere (
     hic_manens constans f32 ANGULI[VIII] = {
         145.0f, -145.0f, 180.0f, 90.0f, -90.0f, 45.0f, -45.0f, 0.0f
     };
-    i32 aqua;
+    i32 ordo;       /* planum siccum, arduum siccum, aqua */
     i32 longius;
     i32 k;
 
-    per (aqua = ZEPHYRUM; aqua < II; aqua++)
+    per (ordo = ZEPHYRUM; ordo < III; ordo++)
     {
         per (longius = ZEPHYRUM; longius < II; longius++)
         {
@@ -125,7 +132,7 @@ _metam_eligere (
                 f32 m_z  = z + r * (f32)cos(w);
                 f32 m_y;
 
-                si (_locus_aptus(c, m_x, m_z, y, aqua != ZEPHYRUM,
+                si (_locus_aptus(c, m_x, m_z, y, ordo == II, ordo == I,
                     &m_y))
                 {
                     v->meta_x       = m_x;
@@ -375,6 +382,11 @@ _volvere (
         f32 d = _differentia(v->meta_facies, a->facies);
         f32 g = VERSURA * dt;
 
+        /* ultimus passus quoque solum sequitur */
+        si (_solum(campus, a->x, a->z, &h, &aqua))
+        {
+            a->y = h;
+        }
         si (_abs(d) > g)
         {
             a->facies += d > 0.0f ? g : -g;

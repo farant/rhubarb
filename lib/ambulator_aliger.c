@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#define NEGATAE_MORA      1.8f      /* s: signum negatae vocationis */
 #define AURAE_MORA        0.42f
 #define AURAE_CELERITAS   19.0f     /* ab hac aura sibilat */
 #define CORPUS_RADIUS     0.7f
@@ -113,6 +114,7 @@ _sonos_curare (
     constans Aliger* m = &a->lusor.machina;
                 f32  vis;
 
+    a->negata = a->negata > secundae ? a->negata - secundae : 0.0f;
     si (   !a->lusor.vehitur
         && a->lusor.vocatio.modus == ALIGER_VOCATIO_QUIETA)
     {
@@ -211,7 +213,22 @@ ambulator_aligerum_vocare (
     AmbulatorAliger* a,
         MundusLusor* lusor)
 {
-    redde a->statua && aliger_lusor_vocare(&a->lusor, lusor);
+    si (!a->statua)
+    {
+        redde FALSUM;
+    }
+    si (aliger_lusor_vocare(&a->lusor, lusor))
+    {
+        a->negata = 0.0f;
+        redde VERUM;
+    }
+    /* iam veniens aut iam propinqua non negatur */
+    si (   a->lusor.vocatio.modus == ALIGER_VOCATIO_QUIETA
+        && !aliger_lusor_prope(&a->lusor, lusor))
+    {
+        a->negata = NEGATAE_MORA;
+    }
+    redde FALSUM;
 }
 
 b32
@@ -240,12 +257,20 @@ ambulator_aligerum_signum_pingere (
 {
     character linea[XXXII];
         Fines f;
+          b32 prope = aliger_lusor_prope(&a->lusor, lusor);
 
-    si (!a->statua || !aliger_lusor_prope(&a->lusor, lusor))
+    si (!a->statua || (!prope && a->negata <= 0.0f))
     {
         redde;
     }
-    sprintf(linea, "%s Ride", bulla);
+    si (prope)
+    {
+        sprintf(linea, "%s Ride", bulla);
+    }
+    alioquin
+    {
+        sprintf(linea, "No room here");
+    }
     f.latitudo  = (s32)strlen(linea) * SIGNI_LITTERA + VIII;
     f.altitudo  = SIGNI_LINEA + II;
     f.x         = x + (latitudo - f.latitudo) / II;

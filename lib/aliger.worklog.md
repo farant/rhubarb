@@ -104,3 +104,5 @@ next, and how much the camera's pitch moves.
 - A button that got you on must be released before it beats the wings (`saltus_tacet`), and the pad button is hidden from the walker until then.
 - Getting off in the air is refused, so the machine is never lost by hand any more. It still disappears when the player is carried elsewhere while riding (`purgare`).
 - Getting on and off: the body travels on a small arc for 0.45 s and the drawn pose is mixed between walking and sitting per bone, in world space (`sessor_posituram_locare`, `sedet`).
+- Castle hills are steeper than 0.6 per unit, so a call there was refused although the grass was open. Order now: gentle dry spot, steep dry spot (up to 1.3), water. A refused call shows "No room here" for 1.8 s.
+- Facing: it stops facing where the camera looks, not where the walker faces, so the camera does not swing round when you get on.
