@@ -152,20 +152,28 @@ _sectio_discere (
 {
     SermoMercatoris s;
         SermoStatus q = _status(3.0f);
+           Eruditio e;
 
     CREDO_FALSUM(sermo_mercatoris_incipere(&s, "linguae/nulla",
         c->piscina));
     sermo_mercatoris_gradui(&s, &q, C);
     CREDO_VERUM(s.linea == SERMO_NULLA);
     CREDO_NECESSE(sermo_mercatoris_incipere(&s, SARCINA, c->piscina));
-    CREDO_VERUM(sermo_verba_discere(&s, "glans,emere"));
-    CREDO_FALSUM(sermo_verba_discere(&s, "glans,nihil"));
+    eruditio_incipere(&e);
+    CREDO_VERUM(eruditio_verbum_discere(&e, LINGUA_IAPONICA,
+        chorda_ex_literis("glans", c->piscina)));
+    CREDO_VERUM(eruditio_signum_discere(&e, LINGUA_IAPONICA, V));
+    sermo_eruditionem_ponere(&s, &e);
+    CREDO_VERUM(s.componenda);
+    s.componenda = FALSUM;
+    sermo_eruditionem_ponere(&s, &e);
+    CREDO_FALSUM(s.componenda);
     CREDO_VERUM(s.dicta.verba[dicta_verbum_invenire(&s.dicta,
         chorda_ex_literis("glans", c->piscina))].inventum);
     CREDO_FALSUM(s.dicta.verba[dicta_verbum_invenire(&s.dicta,
         chorda_ex_literis("melis", c->piscina))].inventum);
-    sermo_kana_discere(&s, "\xE3\x81\x8C");              /* ga */
-    CREDO_VERUM(s.kana.partes[ZEPHYRUM] != ZEPHYRUM);
+    CREDO_VERUM(kana_scita(&s.kana, V));
+    CREDO_FALSUM(kana_scita(&s.kana, VI));
     sermo_mercatoris_claudere(&s);
 }
 

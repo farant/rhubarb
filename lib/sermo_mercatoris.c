@@ -97,27 +97,26 @@ sermo_mercatoris_claudere (
     s->linea = SERMO_NULLA;
 }
 
-b32
-sermo_verba_discere (
-       SermoMercatoris* s,
-    constans character* indices)
-{
-    chorda malum;
-
-    s->componenda = VERUM;
-    redde s->valet && dicta_verba_discere(&s->dicta, indices, &malum);
-}
-
 vacuum
-sermo_kana_discere (
-       SermoMercatoris* s,
-    constans character* litterae)
+sermo_eruditionem_ponere (
+      SermoMercatoris* s,
+    constans Eruditio* eruditio)
 {
-    chorda textus;
+    i32 k;
 
-    textus.datum    = (i8*)(memoriae_index)litterae;
-    textus.mensura  = (i32)strlen(litterae);
-    kana_textum_discere(&s->kana, textus);
+    si (   !s->valet
+        || memcmp(eruditio, &s->eruditio, magnitudo(*eruditio))
+            == ZEPHYRUM)
+    {
+        redde;
+    }
+    s->eruditio  = *eruditio;
+    s->kana      = eruditio_kana(eruditio);
+    per (k = ZEPHYRUM; k < s->dicta.verborum; k++)
+    {
+        s->dicta.verba[k].inventum = eruditio_verbum_notum(eruditio,
+            LINGUA_IAPONICA, s->dicta.verba[k].id);
+    }
     s->componenda = VERUM;
 }
 

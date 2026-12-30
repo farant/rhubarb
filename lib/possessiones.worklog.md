@@ -71,3 +71,12 @@ Test: section `quarta` in probatio_possessiones.c.
 points handed back count as a change and the next save writes them. Closing
 without a save loses nothing: the same happens at the next opening. The step
 stays V. Test: section `communia`.
+
+## 2026-12-30: learned letters and words (`eruditio`, step VII)
+
+- Two text values per language: letters in the order they were found with
+  how often each was practised (`5:3,17`), and word ids. The sign numbers
+  of `kana.h` are part of the save from now on.
+- Step VI belongs to the hour and season of a character
+  (`claude/project-thread-om6otm`), which is not in this branch. When the
+  two are joined, keep VII and both fields.
