@@ -1,0 +1,18 @@
+<interrogationes unitas="incola_motus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a villager stand, talk and walk?
+    <responsum symbolum="incola_motus_addere IncolaeCyclus">Call
+      incola_motus_addere once on the Statua from incola_struere, with the
+      same recipe. Then pose it with statua_positura and an index from
+      IncolaeCyclus.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how fast must a walking villager move so the feet do not slide?
+    <responsum symbolum="incola_motus_celeritas">Move it forward at
+      incola_motus_celeritas, in statue units per second. If you scale the
+      statue, scale the speed with it.</responsum>
+  </interrogatio>
+
+</interrogationes>
