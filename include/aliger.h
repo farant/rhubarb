@@ -117,6 +117,7 @@ nomen structura {
             f32 aeris_tempus;
             f32 mollis_mora;       /* secundae ex molli: idem tactus */
             f32 titubatio;         /* secundae post impulsum rupis */
+            f32 muri_latus;        /* in solo haerens quo vertatur; 0 */
             f32 tempus_residuum;
             f32 latus;             /* iussa lenita, picturae */
             f32 altitudo;          /* supra solum */

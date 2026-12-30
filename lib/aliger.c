@@ -30,6 +30,7 @@
 #define PROPE_MINIMUM      1.4f      /* descensus licitus iuxta solum */
 #define PROPE_ALTITUDO     2.4f      /* additus per unitatem altitudinis */
 #define PROPE_LENITAS      9.0f
+#define MURI_VERSURA       100.0f    /* gradus per s, in solo haerens */
 #define MURI_ANTE          1.1f      /* unitates ante rotas */
 #define MURI_ALTITUDO      1.25f     /* tantum surgens murus est */
 #define MURI_CELERITAS     0.5f      /* pars quae post ictum manet */
@@ -258,6 +259,24 @@ _murum_curare (
     si (!a->volat && a->celeritas <= CELERITAS_MINIMA)
     {
         a->celeritas = 0.0f;
+        si (a->quatit)
+        {
+            /* pedes instant: rota prior ad latus humilius vertitur,
+             * donec via pateat; aliter machina ante saxum haereret */
+            f32 l = _solum(a, campus,
+                a->x + _sinus(a->facies - 50.0f) * MURI_ANTE,
+                a->z + _cosinus(a->facies - 50.0f) * MURI_ANTE, NIHIL);
+            f32 r = _solum(a, campus,
+                a->x + _sinus(a->facies + 50.0f) * MURI_ANTE,
+                a->z + _cosinus(a->facies + 50.0f) * MURI_ANTE, NIHIL);
+
+            si (a->muri_latus == 0.0f)
+            {
+                a->muri_latus = l < r ? -1.0f : 1.0f;
+            }
+            a->facies = _in_gyro(a->facies + a->muri_latus * MURI_VERSURA
+                * ALIGER_GRADUS);
+        }
         redde VERUM;
     }
     /* celeritas in murum ex parte tertia redit: machina secundum rupem
@@ -669,6 +688,10 @@ _volvere (
     si (_murum_curare(a, campus))
     {
         redde;
+    }
+    si (a->celeritas > CELERITAS_MINIMA)
+    {
+        a->muri_latus = 0.0f;
     }
     planum     = a->celeritas * _cosinus(clivus) * dt;
     a->rotae   += a->celeritas * dt;

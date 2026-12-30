@@ -8,6 +8,9 @@
 #define AURAE_CELERITAS   19.0f     /* ab hac aura sibilat */
 #define CORPUS_RADIUS     0.7f
 #define TACTUS_PLENUS     8.0f
+#define SUB_MORA        0.5f      /* secundae inter inspectiones soli */
+#define SUB_SICCUM      0.3f      /* solum tantum supra aquam */
+#define SUB_CLIVUS      0.5f      /* altitudo per unitatem */
 
 hic_manens constans structura {
      constans character* titulus;
@@ -231,6 +234,62 @@ ambulator_aliger_tenet (
     redde a->lusor.vehitur;
 }
 
+/* solum sub machina semel per dimidiam secundam inspicitur */
+interior vacuum
+_solum_sub_se_legere (
+    AmbulatorAliger* a,
+                f32  secundae)
+{
+    constans Aliger* m = &a->lusor.machina;
+                f32  y;
+                f32  d_x;
+                f32  d_z;
+
+    si (!a->lusor.vehitur)
+    {
+        a->sub_valet  = FALSUM;
+        a->sub_mora   = 0.0f;
+        redde;
+    }
+    a->sub_mora -= secundae;
+    si (!a->regio || a->sub_mora > 0.0f)
+    {
+        redde;
+    }
+    a->sub_mora = SUB_MORA;
+    y = terrenum_altitudo(a->regio, m->x, m->z);
+    si (terrenum_aqua_loci(a->regio, m->x, m->z) > y - SUB_SICCUM)
+    {
+        redde;
+    }
+    d_x  = terrenum_altitudo(a->regio, m->x + 1.0f, m->z)
+        - terrenum_altitudo(a->regio, m->x - 1.0f, m->z);
+    d_z  = terrenum_altitudo(a->regio, m->x, m->z + 1.0f)
+        - terrenum_altitudo(a->regio, m->x, m->z - 1.0f);
+    si (d_x * d_x + d_z * d_z > 4.0f * SUB_CLIVUS * SUB_CLIVUS)
+    {
+        redde;
+    }
+    a->sub_x      = m->x;
+    a->sub_z      = m->z;
+    a->sub_valet  = VERUM;
+}
+
+b32
+ambulator_aliger_solum_tutum (
+    constans AmbulatorAliger* a,
+                         f32* x,
+                         f32* z)
+{
+    si (!a->sub_valet || !a->lusor.vehitur)
+    {
+        redde FALSUM;
+    }
+    *x  = a->sub_x;
+    *z  = a->sub_z;
+    redde VERUM;
+}
+
 vacuum
 ambulator_aligerum_purgare (
     AmbulatorAliger* a,
@@ -258,6 +317,7 @@ ambulator_aligerum_curare (
     a->lusor.mores  = *mores;
     agitur          = aliger_lusor_curare(&a->lusor, lusor, secundae);
     _sonos_curare(a, secundae);
+    _solum_sub_se_legere(a, secundae);
     aliger_statuam_gradui(a->statua, &a->lusor.machina, secundae);
     redde agitur;
 }

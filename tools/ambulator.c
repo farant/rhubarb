@@ -6787,10 +6787,11 @@ _possessiones_condere (
 /* locus personae cum possessionibus servandus */
 interior vacuum
 _locum_notare (
-    Cursus* cursus)
+    Cursus* cursus,
+       f32  x,
+       f32  z)
 {
     constans MundusLatusMontatio* m = &cursus->ambulator.latus;
-           constans MundusCorpus* c = &m->lusor.corpus;
                PossessionesLocus* l = &cursus->possessiones.locus;
 
     si (!cursus->mundus_communis || !cursus->servatae)
@@ -6800,29 +6801,35 @@ _locum_notare (
     l->notus     = I;
     l->terrenum  = MUNDI_COMMUNIS_SEMEN;
     l->orbis     = MUNDI_COMMUNIS_LATUS;
-    l->x         = (s32)floor((f64)c->x * 100.0 + 0.5);
-    l->z         = (s32)floor((f64)c->z * 100.0 + 0.5);
+    l->x         = (s32)floor((f64)x * 100.0 + 0.5);
+    l->z         = (s32)floor((f64)z * 100.0 + 0.5);
     l->gyrus     = (s32)m->lusor.oculi_gyrus;
 }
 
 /* quoque quadro, ubi persona in solo stat. In aere, muro, aqua, antro:
- * locus prior manet */
+ * locus prior manet; qui volat solum tutum sub se notat */
 interior vacuum
 _locum_curare (
     Cursus* cursus)
 {
     constans MundusLatusMontatio* m = &cursus->ambulator.latus;
            constans MundusCorpus* c = &m->lusor.corpus;
+                             f32  x = c->x;
+                             f32  z = c->z;
 
-    si (   _in_terra(cursus) && !mundus_latus_intus(m)
-        && !cursus->in_electione && !cursus->in_hypogeo
-        && !cursus->intrandum && !cursus->saltus_pendet
-        && !ambulator_aliger_tenet(&cursus->aliger)
-        && (   c->status == MUNDUS_STATUS_QUIES
+    si (   !_in_terra(cursus) || mundus_latus_intus(m)
+        || cursus->in_electione || cursus->in_hypogeo
+        || cursus->intrandum || cursus->saltus_pendet)
+    {
+        redde;
+    }
+    si (ambulator_aliger_tenet(&cursus->aliger)
+        ? ambulator_aliger_solum_tutum(&cursus->aliger, &x, &z)
+        : (   c->status == MUNDUS_STATUS_QUIES
             || c->status == MUNDUS_STATUS_AMBULAT
             || c->status == MUNDUS_STATUS_CURRIT))
     {
-        _locum_notare(cursus);
+        _locum_notare(cursus, x, z);
     }
 }
 
@@ -6872,7 +6879,8 @@ _hypogeum_intrare (
     cursus->longe_tenta  = FALSUM;
     /* qui intus desinit ante os incipit, non in ipso ore */
     _ante_os_ponere(cursus);
-    _locum_notare(cursus);
+    _locum_notare(cursus, cursus->ambulator.latus.lusor.corpus.x,
+        cursus->ambulator.latus.lusor.corpus.z);
     cursus->in_hypogeo   = VERUM;
     cursus->velum        = 0.0f;       /* hypogeum ex tenebris venit */
     cursus->veli_status  = VELUM_NULLUM;

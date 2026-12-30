@@ -260,6 +260,7 @@ _sectio_copia (
                         i32  structae;
                         s32  dx;
                         s32  d_z;
+                        f32  quadratum[IV];
                         i32  vivae     = ZEPHYRUM;
                         i32  integrae  = ZEPHYRUM;
 
@@ -298,7 +299,16 @@ _sectio_copia (
     CREDO_NECESSE (t != NIHIL);
     terrenum_longinqua_dimissionem_ponere(t, _dimissio, &auditor);
     CREDO_FALSUM (terrenum_longinqua_vivit(t, ZEPHYRUM, ZEPHYRUM));
+    CREDO_FALSUM (terrenum_longinqua_quadratum_vivum(NIHIL, 10.0f,
+        10.0f, quadratum));
+    CREDO_FALSUM (terrenum_longinqua_quadratum_vivum(t, 10.0f, 10.0f,
+        quadratum));
     CREDO_AEQUALIS_I32 (terrenum_longinqua_curare(t, 10.0f, 10.0f), I);
+    /* media sola: anulus primus nondum plenus */
+    CREDO_VERUM (terrenum_longinqua_quadratum_vivum(t, 10.0f, 10.0f,
+        quadratum));
+    CREDO_VERUM (quadratum[ZEPHYRUM] == 0.0f && quadratum[I] == 0.0f);
+    CREDO_VERUM (quadratum[II] == LATUS && quadratum[III] == LATUS);
     CREDO_VERUM (terrenum_longinqua_vivit(t, ZEPHYRUM, ZEPHYRUM));
     terrenum_longinqua_numeri(t, &n);
     CREDO_AEQUALIS_I32 (n.vivae, I);
@@ -310,6 +320,12 @@ _sectio_copia (
         structae += terrenum_longinqua_curare(t, 10.0f, 10.0f);
     }
     CREDO_AEQUALIS_I32 (structae, IX);
+    CREDO_VERUM (terrenum_longinqua_quadratum_vivum(t, 10.0f, 10.0f,
+        quadratum));
+    CREDO_VERUM (quadratum[ZEPHYRUM] == -LATUS
+        && quadratum[I] == -LATUS);
+    CREDO_VERUM (quadratum[II] == 2.0f * LATUS
+        && quadratum[III] == 2.0f * LATUS);
     per (d_z = -I; d_z <= I; d_z++)
     {
         per (dx = -I; dx <= I; dx++)

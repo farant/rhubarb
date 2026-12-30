@@ -24,7 +24,7 @@ animated in code; nothing was bought.
 - Bone finding is copied from `unda_positura`. A third pose module should
   turn it into a shared one.
 
-Known limits: the machine goes through tree crowns (only trunks are
+Known limits: the machine brushes off tree crowns (only trunks are
 solid), and the tired state is only visible as the wings stopping.
 
 ## 2026-12-29 - slow-flight drag (two mistakes in one evening)
@@ -64,3 +64,17 @@ rule is gone and its test is turned around.
   the stick held back.
 - Tree crowns are soft (`arborum_comae`): the path is turned along the
   leaves and the machine is pressed out, at most 9 units per second.
+
+## 2026-12-29 - three finds after free climbing
+
+- Quitting in the air: the saved place is now the last dry, gentle ground
+  the machine flew over (looked at twice a second), in the same saved line
+  as before. Loading already moves the character to the nearest cell they
+  can stand on.
+- On the ground, pedalling straight at a boulder held the machine there
+  forever. It now turns towards the lower side until the way is free.
+- "Pale patches with straight edges in the sea" was not the sea: the
+  opening of the horizon ring was a fixed square, so while the distant
+  tiles were still being built a gap showed the sky below the horizon.
+  `terrenum_vivum` now keeps the opening inside the square of tiles that
+  exist. Settled pictures are byte for byte the same.

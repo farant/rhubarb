@@ -52,6 +52,11 @@ nomen structura {
               SonusBrevis  soni[AMBULATOR_ALIGERI_SONI];
                       f32  aurae_mora;
              ArborumComae  comae;
+                      f32  sub_mora;     /* secundae usque ad inspectionem
+                                          * soli sub machina */
+                      f32  sub_x;
+                      f32  sub_z;
+                      b32  sub_valet;
 } AmbulatorAliger;
 
 /* @regio non movenda. FALSUM si statua machinae deest: tunc machina
@@ -93,6 +98,15 @@ ambulator_aligerum_personae (
 b32
 ambulator_aliger_tenet (
     constans AmbulatorAliger* a);
+
+/* solum sub machina ubi persona tuto stet: siccum et fere planum,
+ * ultimum quod transvolavit. Qui in aere ludum relinquit ibi incipit.
+ * FALSUM: nemo vehitur aut nullum tale adhuc (locus prior maneat) */
+b32
+ambulator_aliger_solum_tutum (
+    constans AmbulatorAliger* a,
+                         f32* x,
+                         f32* z);
 
 /* persona alio lata est: qui volat machinam amittit; stans in mundo
  * manet */

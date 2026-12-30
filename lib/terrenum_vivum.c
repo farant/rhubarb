@@ -184,16 +184,43 @@ terrenum_vivum_longe_curare (
     si (v->horizon)
     {
         /* foramen horizontis: quadratum tesserarum longinquarum circa
-         * focum, una tessera contractum (ibi terra longinqua fere
-         * semper iam vivit) */
+         * focum, media tessera contractum; ubi terra longinqua adhuc
+         * struitur (initio, aut volanti) quadrato VIVO coercetur, ne
+         * inter eam et horizontem hiatus pateat */
         f32 radius = ((f32)v->longinquae_radius - 0.5f)
             * TERRENUM_LONGINQUA_LATUS;
+        f32 dimidia = 0.5f * TERRENUM_LONGINQUA_LATUS;
+        f32 vivum[IV];
+        i32 k;
 
         (vacuum)terrenum_longinqua_curare(v->horizon, x, z);
         v->foramen_horizontis[ZEPHYRUM]  = x - radius;
         v->foramen_horizontis[I]         = z - radius;
         v->foramen_horizontis[II]        = x + radius;
         v->foramen_horizontis[III]       = z + radius;
+        si (!terrenum_longinqua_quadratum_vivum(v->longinqua, x, z,
+            vivum))
+        {
+            memset(v->foramen_horizontis, ZEPHYRUM,
+                magnitudo(v->foramen_horizontis));
+        }
+        alioquin
+        {
+            per (k = ZEPHYRUM; k < II; k++)
+            {
+                f32 minimum  = vivum[k] + dimidia;
+                f32 maximum  = vivum[k + II] - dimidia;
+
+                si (v->foramen_horizontis[k] < minimum)
+                {
+                    v->foramen_horizontis[k] = minimum;
+                }
+                si (v->foramen_horizontis[k + II] > maximum)
+                {
+                    v->foramen_horizontis[k + II] = maximum;
+                }
+            }
+        }
     }
     ms                = v->metrum() - v->initium_ms;
     v->ms_longinquae  += ms;

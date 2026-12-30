@@ -196,6 +196,22 @@ terrenum_longinqua_vivit (
                            s32  tx,
                            s32  t_z);
 
+/*
+ * terrenum_longinqua_quadratum_vivum - quadratum MAXIMUM tesserarum
+ * circa tesseram puncti (x, z) cuius OMNES tesserae vivunt, in
+ * unitatibus mundi (x0 z0 x1 z1), ut terrenum_tesserae_quadratum_vivum.
+ * Hospes inde foramen HORIZONTIS ponit: ubi terra longinqua adhuc
+ * struitur, horizon pingendus manet, ne hiatus pateat.
+ *
+ * Redde: FALSUM si tessera media non vivit (exitus non scribitur)
+ */
+b32
+terrenum_longinqua_quadratum_vivum (
+    constans TerrenumLonginqua* t,
+                           f32  x,
+                           f32  z,
+                           f32  quadratum[IV]);
+
 /* tesserae vivae ut locatae (locatio identitas: statua unitates
  * mundi tenet). Redde: numerus scriptarum */
 i32

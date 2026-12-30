@@ -390,6 +390,29 @@ _probare_murum (
     CREDO_VERUM(a.x < 495.0f);
 }
 
+/* in solo recta contra murum pedalans non haeret: vertitur et abit */
+interior vacuum
+_probare_murum_in_solo (
+    CredoContextus* c)
+{
+    AligerCampus campus = _campus();
+     AligerMores mores  = aliger_mores_ordinarii();
+          Aliger a;
+             i32 k;
+
+    (vacuum)c;
+    aliger_initiare(&a, &mores);
+    aliger_ponere(&a, 497.0f, 0.0f, 0.0f, 90.0f);
+    per (k = ZEPHYRUM; k < 480; k++)
+    {
+        AligerVoluntas v = _iussum(0.0f, 0.0f, VERUM);
+
+        aliger_gradi(&a, &campus, &v, PASSUS);
+        CREDO_VERUM(a.x < 501.0f);
+    }
+    CREDO_VERUM(fabs((f64)(a.x - 497.0f)) + fabs((f64)a.z) > 20.0);
+}
+
 /* eadem iussa, passus alii: idem volatus */
 /* sphaera mollis, media (0, 2000, 40), radius VIII */
 interior b32
@@ -499,6 +522,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "versura", _probare_versuram, NIHIL, NIHIL, NIHIL, NIHIL },
     { "solum", _probare_solum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "murus", _probare_murum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "murus_in_solo", _probare_murum_in_solo, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { "mollia", _probare_mollia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "constantia", _probare_constantiam, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
