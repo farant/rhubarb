@@ -1562,7 +1562,9 @@ _notitiam_lapidis (
         redde FALSUM;
     }
     ambulator_stelae_notitia(&cursus->stelae, notitia);
-    cursus->bullae_temporis = notitia->lectio.bullae;
+    /* A quae ultima lapidem clausit foris tacet donec solvitur */
+    cursus->bulla_intus      = VERUM;
+    cursus->bullae_temporis  = notitia->lectio.bullae;
     memset(&notitia->lectio, ZEPHYRUM, magnitudo(notitia->lectio));
     ambulator_notitiam_accipere(&cursus->ambulator, notitia);
     redde VERUM;
@@ -5963,6 +5965,12 @@ _clavem_premere (
     {
         e.genus = EVENTUS_CLAVIS_LIBERATUS;
         (vacuum)_clavem_electionis(cursus, &e);
+        redde;
+    }
+    si (_clavem_lapidis(cursus, &e))
+    {
+        e.genus = EVENTUS_CLAVIS_LIBERATUS;
+        (vacuum)_clavem_lapidis(cursus, &e);
         redde;
     }
     si (_clavem_artium(cursus, &e))
