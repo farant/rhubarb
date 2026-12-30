@@ -396,7 +396,7 @@ _sectio_onus (
 /* rupem altam @mensa cum onere @onus scandit. Redde: quantum supra
  * eam surgat; *@longe: quam procul a crepidine in summo arcu sit */
 interior f32
-_rampam_temptare (
+_aggerem_temptare (
     CredoContextus* c,
                f32  mensa,
                f32  onus,
@@ -432,8 +432,79 @@ _rampam_temptare (
     redde t->summa - mensa;
 }
 
+/* bulla per @tenet gradus tenetur et @post gradus post crepidinem
+ * dimittitur (minus: ante). Redde: quantum supra rupem surgat */
+interior f32
+_manu_temptare (
+    CredoContextus* c,
+               f32  mensa,
+               s32  tenet,
+               s32  post)
+{
+    Theatrum* t       = _theatrum_altum(c, mensa);
+         s32  labrum  = ZEPHYRUM;
+         s32  k;
+         s32  n;
+
+    per (n = ZEPHYRUM; n < (s32)II; n++)
+    {
+        /* prior cursus sine onere: quando crepido superetur */
+        _ponere(t, 20.0f, 28.0f, 180.0f);
+        CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+        t->u.z          = 39.0f;
+        t->u.celeritas  = t->u.mores.celeritas;
+        t->summa        = 0.0f;
+        t->descensus    = ZEPHYRUM;
+        per (k = I; k < (s32)CD && t->descensus == ZEPHYRUM
+            && t->u.z > 0.5f; k++)
+        {
+            b32 prius = t->l.saltus_manus;
+
+            t->l.saltus_manus        = n && k >= labrum + post - tenet
+                && k < labrum + post;
+            t->l.corpus.salire_vult  = t->l.saltus_manus && !prius;
+            _gradi(t, I);
+            si (!n && t->u.emissa && labrum == ZEPHYRUM)
+            {
+                labrum = k;
+            }
+        }
+        t->l.saltus_manus = FALSUM;
+        unda_lusor_purgare(&t->u, &t->l);
+    }
+    redde t->summa - mensa;
+}
+
 interior vacuum
-_sectio_rampae (
+_sectio_manus (
+    CredoContextus* c)
+{
+    hic_manens constans f32 ALTITUDINES[] = { 3.0f, MENSA };
+                        f32 dimidia;
+                        f32 plena;
+                        f32 longa;
+                        i32 k;
+                        s32 post;
+
+    CREDO_GRADUS("manus praecox aut sera: onus plenius semper altius");
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        per (post = -(s32)XXX; post <= (s32)XXIV; post += (s32)VI)
+        {
+            dimidia  = _manu_temptare(c, ALTITUDINES[k], (s32)XXIV,
+                post);
+            plena    = _manu_temptare(c, ALTITUDINES[k], (s32)L, post);
+            longa    = _manu_temptare(c, ALTITUDINES[k], (s32)LXX,
+                post);
+            CREDO_VERUM(plena > dimidia + 2.0f);
+            CREDO_VERUM(plena > 10.0f);
+            CREDO_F32_PROXIMUS(longa, plena, 1.0f);
+        }
+    }
+}
+
+interior vacuum
+_sectio_aggeris (
     CredoContextus* c)
 {
     hic_manens constans f32 ALTITUDINES[] = { 3.0f, 4.0f, MENSA };
@@ -446,9 +517,9 @@ _sectio_rampae (
     CREDO_GRADUS("onus emissum: rupes, etiam humilis, sursum iacit");
     per (k = ZEPHYRUM; k < III; k++)
     {
-        sine   = _rampam_temptare(c, ALTITUDINES[k], 0.0f, &longe);
-        media  = _rampam_temptare(c, ALTITUDINES[k], 0.5f, &longe);
-        plena  = _rampam_temptare(c, ALTITUDINES[k], 1.0f, &longe);
+        sine   = _aggerem_temptare(c, ALTITUDINES[k], 0.0f, &longe);
+        media  = _aggerem_temptare(c, ALTITUDINES[k], 0.5f, &longe);
+        plena  = _aggerem_temptare(c, ALTITUDINES[k], 1.0f, &longe);
         CREDO_VERUM(longe < 0.6f * plena);
         CREDO_VERUM(media > sine + 1.5f);
         CREDO_VERUM(plena > media + 3.0f);
@@ -456,7 +527,7 @@ _sectio_rampae (
         CREDO_VERUM(plena < 26.0f);
     }
     CREDO_GRADUS("saxum humile nihil iacit");
-    plena = _rampam_temptare(c, 1.0f, 1.0f, &longe);
+    plena = _aggerem_temptare(c, 1.0f, 1.0f, &longe);
     CREDO_VERUM(plena < 4.0f);
 }
 
@@ -972,7 +1043,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "saltus_et_oculus", _sectio_saltus_et_oculus, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "onus", _sectio_onus, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "rampae", _sectio_rampae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "manus", _sectio_manus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "aggeris", _sectio_aggeris, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gyri", _sectio_gyri, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sectio", _sectio_sectionis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "elatio", _sectio_elationis, NIHIL, NIHIL, NIHIL, NIHIL },

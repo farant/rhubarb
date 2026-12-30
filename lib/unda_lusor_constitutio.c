@@ -41,8 +41,8 @@ hic_manens constans ConstitutioMos MORES[] = {
       "0", "40", "1",
       "Earth surfing: highest upward speed when flying off a cliff "
       "top" },
-    { "unda.rampa", CONSTITUTIO_FRACTUS,
-      offsetof(UndaLusorMores, rampa),
+    { "unda.agger", CONSTITUTIO_FRACTUS,
+      offsetof(UndaLusorMores, agger),
       "0", "1", "0.1",
       "Earth surfing: how much a charged ride up a cliff turns upward, "
       "0 = it flies on over the top" },

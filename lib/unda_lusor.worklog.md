@@ -119,16 +119,28 @@
 - Why short walls threw the rider forward: `vy` is smoothed over 0.1 s of
   way, so a wall of 3 units is over before `vy` has grown, and `planum` never
   fell below half the speed.
-- `rampa` = charge released by hand on the ground (or released in the air and
+- `agger` = charge released by hand on the ground (or released in the air and
   bursting on landing). It holds 0.8 s, and stands still while on a wall.
-  `murus` = height climbed steeply just now. At the top `_rampam_flectere`
+  `murus` = height climbed steeply just now. At the top `_aggerem_flectere`
   bends the ordinary launch towards 105 % of the speed up and 15 % forward,
   by charge x wall height (0.7 .. 1.7 units, after `tegit`).
 - Released up to 0.25 s after the edge, or up to 2.5 units past a wall that
   did not throw: it still counts.
-- `_rampa_patet`: on a ledge with more wall ahead nothing is launched, or the
+- `_agger_patet`: on a ledge with more wall ahead nothing is launched, or the
   arc would hit the wall and lose everything.
-- Spins and carving burst too, but never set `rampa`; without a charge the
+- Spins and carving burst too, but never set `agger`; without a charge the
   ride is unchanged (same end point in three hidden runs).
 - Seed 7, 344 -590 gyrus 180: 18 units above the edge instead of 2.4.
-- Setting `unda.rampa` 0..1; 0 = as before.
+- Setting `unda.agger` 0..1; 0 = as before.
+
+## 2026-12-29 - hands are not exact
+
+- A charge released 0.25 s after the edge used to do nothing, so holding
+  longer could be worse. Now the edge throws in full until 0.4 s after it and
+  fades to nothing at 0.8 s; before the wall a released charge holds 0.8 s and
+  fades until 1.5 s. Later than that the charge is kept for the landing.
+- Section `manus` of the suite releases from 0.5 s before to 0.4 s after the
+  edge: a full charge is always clearly higher than half a charge, and holding
+  on after it is full costs nothing.
+- `rampa` is now called `agger` (setting `unda.agger`): a real Latin word, so
+  the word check knows it.
