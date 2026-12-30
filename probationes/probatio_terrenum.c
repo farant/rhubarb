@@ -1718,7 +1718,7 @@ _sectio_formulae_plenae (
 /* SPECIES a ludo datae: tabula alia quam ambulatoris */
 #define SINE_VIS  FALSUM, FALSUM, FALSUM, 0, FALSUM, 0, 0, 40.0f, \
     -0.4f, 0.4f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, \
-    0.0f, 0.0f, FALSUM
+    0.0f, 0.0f, TERRENUM_POSCIT_NIHIL, 0.0f, 0.0f
 
 hic_manens constans TerrenumSpecies QUERCUS = {
     "quercus", NIHIL, SINE_VIS, 0.0f, 0.0f, 1.0f, 0.0f,
