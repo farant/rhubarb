@@ -11,6 +11,7 @@
 #include "genitor_lapis.h"
 #include "genitor_latifolia.h"
 #include "genitor_rupes_schisti.h"
+#include "genitor_rupes_tofi.h"
 #include "genitor_saxum.h"
 #include "genitor_schistus.h"
 #include "genitor_scopulus.h"
@@ -42,7 +43,8 @@ hic_manens constans GenitorNominator ORDINARII[] = {
     genitor_polystichum,
     genitor_fagus,
     genitor_fraxinus,
-    genitor_tilia
+    genitor_tilia,
+    genitor_rupes_tofi
 };
 
 b32

@@ -162,7 +162,10 @@ _sectio_plantae (
     p.schistus  = 1.0f;
     schistus    = _numerare(&r);
     silva       = schistus.numeri[ZEPHYRUM] + schistus.numeri[I];
-    CREDO_MAIOR_I32 (schistus.numeri[I], II * nulla.numeri[I]);
+    /* PARS, non numerus: silva in schisto laxior est */
+    CREDO_VERUM ((f32)schistus.numeri[I] / (f32)silva
+        > 2.0f * (f32)nulla.numeri[I]
+            / (f32)(nulla.numeri[ZEPHYRUM] + nulla.numeri[I]));
     CREDO_MINOR_I32 (silva, granitum.numeri[ZEPHYRUM]);
     CREDO_MAIOR_I32 (silva, granitum.numeri[ZEPHYRUM] / II);
     CREDO_VERUM (schistus.aetas / (f32)silva

@@ -44,6 +44,7 @@
 #include "statua_pictura.h"
 #include "mundus_solum.h"
 #include "terrenum_petra.h"
+#include "terrenum_tofus.h"
 #include "terrenum.h"
 #include "gramen.h"
 #include "opifices.h"
@@ -133,6 +134,25 @@ terrenum_tesserae_petras_ponere (
           constans TerrenumPetrae* petrae,
     constans TerrenumRupesMateria* lamina,
     constans TerrenumRupesMateria* fractura);
+
+/*
+ * terrenum_tesserae_tofum_ponere - TOFUM in rupibus vestitis
+ * tesserarum POSTHAC structarum admittere (terrenum_tofus.h)
+ *
+ * @tofus: copiatur; NIHIL: nusquam, ut initio
+ * @dura, @mollis: superficies tofi (tofus_superficies.h), coloribus
+ *         strati hic tinctae; tabulas tres habeant, aliter colores
+ *         plani
+ * @nuda: quod solum praeruptum nudum in tofo induit (iam tincta);
+ *         NIHIL: ut alibi
+ */
+vacuum
+terrenum_tesserae_tofum_ponere (
+                 TerrenumTesserae* t,
+           constans TerrenumTofus* tofus,
+    constans TerrenumRupesMateria* dura,
+    constans TerrenumRupesMateria* mollis,
+    constans TerrenumRupesMateria* nuda);
 
 /*
  * terrenum_tesserae_vestitum_ponere - rupes VESTITAE (terrenum_moles.h)

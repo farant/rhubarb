@@ -8,7 +8,7 @@
  *        terrenum -imago VIA -obliquus [-semen N] [-cx X] [-c_z Z]
  *                [-spatium U] [-gyrus G] [-declinatio G]
  *                [-passus U] [-pixela P] [-sine-rebus]
- *                [-vestita] [-schistus P] [-sine-solo]
+ *                [-vestita] [-schistus P] [-tofus P] [-sine-solo]
  *
  *   -obliquus    prospectus obliquus desuper (oculus sine
  *                perspectiva), solo in facies planas secto, cum
@@ -25,6 +25,10 @@
  *                (terrenum_petra.h): plantas regit; in tabula solum
  *                caeruleum, arbores per petram numerantur; cum
  *                -vestita rupes quoque
+ *   -tofus P     cum -vestita: pars P terrae (0 .. 1) tofus est
+ *                (terrenum_tofus.h)
+ *   -locus-tofi  mundus probationis: vallis | lingua
+ *                (terrenum_tofi_loca.h)
  *   -sine-solo   solum non pingitur (moles sola)
  *
  *        terrenum -condere VOLUMEN [-titulus T] [-semen N]
@@ -59,6 +63,7 @@
 #include "muri.h"
 #include "terrenum_statua.h"
 #include "terrenum_moles.h"
+#include "terrenum_tofi_loca.h"
 #include "chorda.h"
 #include "volumen.h"
 #include "statua.h"
@@ -109,9 +114,15 @@ nomen structura {
                    b32  vestita;      /* rupes vestitae (moles) */
                    f32  schistus;     /* cum -vestita: pars; < 0:
                                        * granitum solum */
+                   f32  tofus;        /* idem; < 0: nullus */
+    TerrenumTofiLocus* locus;         /* sedes loci tofi */
+                   i32  locus_genus;  /* TERRENUM_TOFI_* */
                    b32 sine_solo;    /* cum -vestita: solum omissum */
                    b32 castella;     /* situs castellorum notati */
 } Optiones;
+
+/* regio locum monstrat dum programma vivit */
+hic_manens TerrenumTofiLocus LOCUS_TOFI;
 
 nomen structura {
     f32 x;
@@ -167,6 +178,9 @@ _optiones_legere (
     o->passus      = 1.0f;
     o->vestita     = FALSUM;
     o->schistus    = -1.0f;
+    o->tofus       = -1.0f;
+    o->locus       = &LOCUS_TOFI;
+    o->locus_genus = TERRENUM_TOFI_LOCORUM;
     o->sine_solo   = FALSUM;
     per (k = I; k < argc; k++)
     {
@@ -193,6 +207,22 @@ _optiones_legere (
         {
             k++;
             o->schistus = (f32)atof(argv[k]);
+            perge;
+        }
+        si (strcmp(argv[k], "-locus-tofi") == ZEPHYRUM && k + I < argc)
+        {
+            k++;
+            o->locus_genus = terrenum_tofi_locus_ex_titulo(argv[k]);
+            si (o->locus_genus >= TERRENUM_TOFI_LOCORUM)
+            {
+                redde FALSUM;
+            }
+            perge;
+        }
+        si (strcmp(argv[k], "-tofus") == ZEPHYRUM && k + I < argc)
+        {
+            k++;
+            o->tofus = (f32)atof(argv[k]);
             perge;
         }
         si (strcmp(argv[k], "-vestita") == ZEPHYRUM)
@@ -491,6 +521,12 @@ _regionem_parare (
     si (o->sine_minore)
     {
         regio.minorum_numerus = ZEPHYRUM;
+    }
+    si (   o->locus_genus < TERRENUM_TOFI_LOCORUM
+        && !terrenum_tofi_locum_ponere(o->locus_genus, &regio,
+               o->locus))
+    {
+        fprintf(stderr, "terrenum: locus tofi poni non potuit\n");
     }
     redde regio;
 }
@@ -1249,6 +1285,21 @@ _faciem_soli (
         (a.y + b.y + c.y) / 3.0f, clivus));
 }
 
+/* color trianguli tofi; NIHIL: petra alia */
+interior constans Tinctura*
+_tofi_tinctus (
+    constans TerrenumMolesReticulum* moles,
+                                i32  q)
+{
+    hic_manens constans Tinctura COLORES[TERRENUM_TOFUS_GENERA] = {
+        { 214.0f, 160.0f, 98.0f }, { 236.0f, 202.0f, 146.0f },
+        { 226.0f, 186.0f, 126.0f }, { 240.0f, 222.0f, 178.0f }
+    };
+
+    redde moles->genera && moles->genera[q] >= TERRENUM_MOLES_TOFUS
+        ? &COLORES[moles->genera[q] - TERRENUM_MOLES_TOFUS] : NIHIL;
+}
+
 interior b32
 _obliquum_pingere (
     constans Optiones* o,
@@ -1408,7 +1459,13 @@ _obliquum_pingere (
         TerrenumPetrae petrae = terrenum_petrae_ordinariae(
             regio.semen);
         TerrenumMolesForma forma = terrenum_moles_forma_ordinaria();
+        TerrenumTofus tofus = terrenum_tofus_ordinarius(regio.semen);
 
+        si (o->tofus >= 0.0f)
+        {
+            tofus.pars   = o->tofus;
+            forma.tofus  = &tofus;
+        }
         si (o->schistus >= 0.0f)
         {
             petrae.schistus  = o->schistus;
@@ -1491,7 +1548,9 @@ _obliquum_pingere (
                             t[ZEPHYRUM].z),
                         _punctum(t[I].x, t[I].y, t[I].z),
                         _punctum(t[II].x, t[II].y, t[II].z),
-                        !moles.genera || moles.genera[q]
+                        _tofi_tinctus(&moles, q) ? *_tofi_tinctus(
+                            &moles, q)
+                        : !moles.genera || moles.genera[q]
                                 == TERRENUM_MOLES_GRANITUM
                             ? _tinctura(moles.genera ? 196.0f : 150.0f,
                                 moles.genera ? 176.0f : 146.0f,
