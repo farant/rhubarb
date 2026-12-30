@@ -982,6 +982,24 @@ lapis_faciem_minuere (
     }
 }
 
+vacuum
+lapis_faciei_signum_lucens (
+    constans LapisFacies* f,
+                     i32  limen,
+                      i8* pixela)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < LAPIS_LUCIS_LATUS * LAPIS_LUCIS_LATUS; k++,
+        pixela += IV)
+    {
+        pixela[ZEPHYRUM]  = (i8)255;
+        pixela[I]         = (i8)196;
+        pixela[II]        = (i8)92;
+        pixela[III]       = (i8)(f->lux[k] >> XXIV > limen ? 255 : 0);
+    }
+}
+
 constans i32*
 lapis_faciei_lux (
     LapisFacies* f,

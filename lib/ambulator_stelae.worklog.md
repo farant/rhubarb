@@ -27,3 +27,18 @@
   kana neither: such a stone gives one acorn.
 - Key words are shown in kana, because the font subset lacks most of
   their kanji.
+
+## 2026-12-30: after the first pictures on the MacBook
+
+- A spruce 1.8 m to the side of a stone covered its face: the rule only
+  knew trunks. Branches at eye height reach up to about 4.5 m (measured
+  from the generated forms), so trees now keep 4.2 m from the line
+  between the stone and the camera, bushes 2.5 m.
+- A boulder stood where the fox waits. A boulder's real radius (0.5 to
+  6 m) comes from its cell; `terrenum_saxi_radius` now gives it to
+  everyone, and `terrenum_tesserae` uses the same function.
+- From afar the background blur smeared a finished letter to nothing.
+  Beyond 6 m a second plate with the bare letter, wider and emissive,
+  stands 2 cm before the face. Closer, the carved grooves are enough.
+- Longest step while looking for a place: 19 ms, in `antrum_cellae`
+  itself (was already so); beside a camp 6 to 10 ms, once per camp.

@@ -53,6 +53,14 @@ lapis_faciem_parvam_struere (
     constans Imago* imago,
       FormaLocanda* forma);
 
+/* littera lucens super faciem, ex lapis_faciei_signum_lucens: nocte et
+ * procul legitur */
+b32
+lapis_signum_lucens_struere (
+           Piscina* piscina,
+    constans Imago* imago,
+      FormaLocanda* forma);
+
 /* facies iam creata; pixela eius per vitam statuae maneant. FALSUM:
  * memoria deest */
 b32

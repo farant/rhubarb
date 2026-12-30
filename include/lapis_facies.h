@@ -129,6 +129,15 @@ lapis_faciem_minuere (
                      i32  latus,
                       i8* pixela);
 
+/* littera sola e longinquo legenda: pixela lucis sulcorum firmorum
+ * ultra @limen (0 .. 255; minus: tractus latiores) auro implentur,
+ * cetera pellucida. LAPIS_LUCIS_LATUS quadrata, IV octeti */
+vacuum
+lapis_faciei_signum_lucens (
+    constans LapisFacies* f,
+                     i32  limen,
+                      i8* pixela);
+
 /* Tegulas mutatas repingere, ad summum @maxima (ceterae quadro
  * proximo). mutatae[II]: bitus tegulae (ordo * LAPIS_TEGULAE +
  * columna). Redde: quot repictae */

@@ -51,6 +51,44 @@ _distantia (
     redde sqrt(d_x * d_x + d_z * d_z);
 }
 
+/* arbores et saxa quae inter oculum et faciem pendeant */
+interior i32
+_impedimenta (
+    constans TerrenumRegio* regio,
+            constans Stela* s)
+{
+    s32 cx     = (s32)floor((f64)(s->x / TERRENUM_CELLA));
+    s32 c_z    = (s32)floor((f64)((s->z + 2.0f) / TERRENUM_CELLA));
+    i32 mala   = ZEPHYRUM;
+    s32 i;
+    s32 j;
+
+    per (j = -III; j <= III; j++)
+    {
+        per (i = -III; i <= III; i++)
+        {
+            TerrenumRes res;
+                    f64 d_x;
+                    f64 d_z;
+                    f64 d;
+
+            si (!terrenum_res_cellae(regio, cx + i, c_z + j, &res))
+            {
+                perge;
+            }
+            d_x  = (f64)(res.x - s->x);
+            d_z  = (f64)(res.z - s->z) - 2.0;
+            d    = res.genus == TERRENUM_RES_SAXUM ? 0.9
+                + (f64)terrenum_saxi_radius(regio, cx + i, c_z + j,
+                    res.scala) : res.genus == TERRENUM_RES_ARBOR
+                && terrenum_species(regio, res.arbor)->procul
+                ? 4.0 : 0.0;
+            mala += d_x * d_x + d_z * d_z < d * d ? I : ZEPHYRUM;
+        }
+    }
+    redde mala;
+}
+
 /* loca: apta, in cella sua, eadem semper, a castris procul */
 interior vacuum
 probare_loca (
@@ -64,6 +102,7 @@ probare_loca (
               i32 castrorum   = ZEPHYRUM;
               i32 iuxta       = ZEPHYRUM;
               i32 mala        = ZEPHYRUM;
+              i32 impedita    = ZEPHYRUM;
               i32 inaequalia  = ZEPHYRUM;
               s32 i;
               s32 j;
@@ -92,6 +131,7 @@ probare_loca (
             {
                 numerus++;
                 locorum[s.locus]++;
+                impedita += _impedimenta(&regio, &s);
                 mala += !stelae_locus_aptus(&regio, s.x, s.z, &y)
                     || y != s.y || s.castrorum
                     || floor((f64)(s.x / STELARUM_CELLA)) != (f64)i
@@ -109,6 +149,7 @@ probare_loca (
                 f64 d = _distantia(&s, &castra);
 
                 iuxta++;
+                impedita += _impedimenta(&regio, &s);
                 mala += !s.castrorum || s.locus != STELAE_AD_CASTRA
                     || d < 6.3 || d > 10.9 ? I : ZEPHYRUM;
             }
@@ -121,6 +162,7 @@ probare_loca (
         locorum[STELAE_AD_CASTELLUM], locorum[STELAE_AD_ANTRUM],
         castrorum, iuxta);
     CREDO_AEQUALIS_I32(mala, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(impedita, ZEPHYRUM);
     CREDO_AEQUALIS_I32(inaequalia, ZEPHYRUM);
     CREDO_VERUM(numerus >= XXX);
     CREDO_VERUM(numerus <= LVI);

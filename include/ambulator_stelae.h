@@ -68,6 +68,8 @@ nomen structura {
              b32 parata;
     FormaLocanda forma;
            Imago imago;
+    FormaLocanda lucens;             /* littera sola, e longinquo */
+           Imago signum;
 } AmbulatorStelaeFacies;
 
 nomen structura {

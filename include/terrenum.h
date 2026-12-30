@@ -653,6 +653,15 @@ terrenum_faciei_altitudo (
     f32* g_x,
     f32* g_z);
 
+/* radius in plano saxi quod in cella (cx, c_z) iacet; @scala: rei
+ * (TerrenumRes.scala). Parva saepius quam magna */
+f32
+terrenum_saxi_radius (
+    constans TerrenumRegio* regio,
+                       s32  cx,
+                       s32  c_z,
+                       f32  scala);
+
 /* res cellae (cx, c_z): cella quadratum TERRENUM_CELLA unitatum est,
  * angulo in (cx * CELLA, c_z * CELLA). VERUM si res ibi nascitur. */
 b32

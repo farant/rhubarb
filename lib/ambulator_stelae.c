@@ -17,6 +17,9 @@
 #define VIDENTUR          170.0f     /* saxum inter opera */
 #define FACIES_LONGE      75.0f
 #define FACIES_ANTE       110.0f     /* tum paratur */
+#define SIGNUM_LUCET_AB   6.0f       /* propius sulci ipsi sufficiunt */
+#define SIGNI_LIMEN       58u        /* tractus fere duplo latiores */
+#define SIGNI_ANTE        0.02f      /* a facie */
 #define VOX_LONGE         9.0f
 #define TANGITUR          3.0f       /* a medio saxi */
 #define A_TERGO           (-0.5f)    /* z: post faciem non tangitur */
@@ -200,6 +203,22 @@ _parvam_struere (
         f->imago.pixela);
     (vacuum)lapis_faciem_parvam_struere(a->piscina, &f->imago,
         &f->forma);
+    si (f == &a->muscus)
+    {
+        redde;
+    }
+    f->signum.latitudo  = LAPIS_LUCIS_LATUS;
+    f->signum.altitudo  = LAPIS_LUCIS_LATUS;
+    f->signum.pixela    = (i8*)piscina_allocare_ordinatum(a->piscina,
+        LAPIS_LUCIS_LATUS * LAPIS_LUCIS_LATUS * IV, VIII);
+    si (!f->signum.pixela)
+    {
+        redde;
+    }
+    lapis_faciei_signum_lucens(a->lapis.facies, SIGNI_LIMEN,
+        f->signum.pixela);
+    (vacuum)lapis_signum_lucens_struere(a->piscina, &f->signum,
+        &f->lucens);
 }
 
 b32
@@ -907,6 +926,11 @@ ambulator_stelas_locare (
         {
             forma_locanda_addere(index, &f->forma, s->x, s->y, s->z,
                 0.0f);
+        }
+        si (f->lucens.statua && _distantia(a, s) > SIGNUM_LUCET_AB)
+        {
+            forma_locanda_addere(index, &f->lucens, s->x, s->y, s->z
+                + SIGNI_ANTE, 0.0f);
         }
     }
     si (a->modus != AMBULATOR_STELAE_QUIES)

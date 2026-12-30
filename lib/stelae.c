@@ -13,16 +13,21 @@
 #define CELLAE_LATUS       III
 #define ORA                14.0f     /* a margine cellae */
 #define CONATUS            XLVIII    /* per gradum */
-#define CONATUS_CASTRORUM  LXIV
+#define CONATUS_CASTRORUM  CC
 #define SICCUM             0.45f     /* supra aquam */
 #define PEDIS_RADIUS       1.1f
 #define PLANUM_PEDIS       0.24f
 #define FRONS_LONGE        5.0f      /* spatium oculo ante faciem */
 #define FRONS_SURSUM       0.40f
 #define FRONS_DEORSUM      0.95f
-#define SAXI_VACUUM        1.7f      /* nulla res omnino */
-#define SAXI_ARBOR         2.8f      /* nec arbor nec saxum */
+#define OCULUS_LONGE       4.6f      /* finito ludo a facie recedit */
 #define SEMITAE_DIMIDIUM   1.5f
+#define FLORIS_SPATIUM     1.7f
+#define ARBORIS_SPATIUM    4.2f      /* rami, ad altitudinem oculi */
+#define FRUTICIS_SPATIUM   2.5f
+#define SAXI_SPATIUM       1.1f      /* praeter radium saxi */
+#define RES_LONGE          7.0f
+#define PERSONA_IUXTA      1.52f     /* ubi viator exspectat */
 #define RUPES_LONGE        9.0f
 #define RUPES_ALTA         4.0f      /* paries: ibi os antri esse
                                       * possit, aut umbra faciem
@@ -67,42 +72,88 @@ _siccum (
     redde y >= terrenum_aqua_loci(r, x, z) + SICCUM;
 }
 
-/* nec sub saxo nec in semita oculi res ulla */
+/* quadratum distantiae a via oculi: a lapide usque ad OCULUS_LONGE */
+interior f32
+_a_via_oculi (
+    f32 d_x,
+    f32 d_z)
+{
+    f32 ultra = d_z < 0.0f ? d_z : d_z > OCULUS_LONGE
+        ? d_z - OCULUS_LONGE : 0.0f;
+
+    redde d_x * d_x + ultra * ultra;
+}
+
+/* quantum res a via oculi abesse debeat. Rami arborum longe ultra
+ * truncum exeunt; saxum radium suum habet */
+interior f32
+_spatium_rei (
+    constans TerrenumRegio* r,
+      constans TerrenumRes* res,
+                       s32  cx,
+                       s32  c_z)
+{
+    constans TerrenumSpecies* species;
+
+    commutatio (res->genus)
+    {
+        casus TERRENUM_RES_SAXUM:
+            redde SAXI_SPATIUM + terrenum_saxi_radius(r, cx, c_z,
+                res->scala);
+        casus TERRENUM_RES_ARBOR:
+            species = terrenum_species(r, res->arbor);
+            redde species && !species->procul ? FRUTICIS_SPATIUM
+                : ARBORIS_SPATIUM;
+        casus TERRENUM_RES_HARUNDO:
+            redde FRUTICIS_SPATIUM;
+        ordinarius:
+            redde 0.0f;
+    }
+}
+
+/* nec sub lapide, nec inter oculum et faciem, nec ubi viator stat res
+ * ulla */
 interior b32
 _area_vacua (
     constans TerrenumRegio* r,
                        f32  x,
                        f32  z)
 {
-    s32 media_x = (s32)floor((f64)(x / TERRENUM_CELLA));
-    s32 media_z = (s32)floor((f64)(z / TERRENUM_CELLA));
-    s32 longe   = (s32)ceil((f64)((FRONS_LONGE + 1.0f)
+    s32 x0 = (s32)floor((f64)((x - RES_LONGE) / TERRENUM_CELLA));
+    s32 x1 = (s32)floor((f64)((x + RES_LONGE) / TERRENUM_CELLA));
+    s32 z0 = (s32)floor((f64)((z - RES_LONGE) / TERRENUM_CELLA));
+    s32 z1 = (s32)floor((f64)((z + OCULUS_LONGE + RES_LONGE)
         / TERRENUM_CELLA));
-    s32 i;
-    s32 j;
+    s32 cx;
+    s32 c_z;
 
-    per (j = -II; j <= longe; j++)
+    per (c_z = z0; c_z <= z1; c_z++)
     {
-        per (i = -II; i <= II; i++)
+        per (cx = x0; cx <= x1; cx++)
         {
             TerrenumRes res;
                     f32 d_x;
                     f32 d_z;
                     f32 d;
-                    b32 magna;
 
-            si (!terrenum_res_cellae(r, media_x + i, media_z + j, &res))
+            si (!terrenum_res_cellae(r, cx, c_z, &res))
             {
                 perge;
             }
-            d_x    = res.x - x;
-            d_z    = res.z - z;
-            d      = d_x * d_x + d_z * d_z;
-            magna  = res.genus != TERRENUM_RES_FLOS;
-            si (   d < SAXI_VACUUM * SAXI_VACUUM
-                || (magna && d < SAXI_ARBOR * SAXI_ARBOR)
-                || (magna && d_z > 0.0f && d_z < FRONS_LONGE + 0.8f
-                    && fabs((f64)d_x) < (f64)SEMITAE_DIMIDIUM))
+            d_x  = res.x - x;
+            d_z  = res.z - z;
+            si (d_x * d_x + d_z * d_z < FLORIS_SPATIUM * FLORIS_SPATIUM)
+            {
+                redde FALSUM;
+            }
+            d = _spatium_rei(r, &res, cx, c_z);
+            si (_a_via_oculi(d_x, d_z) < d * d)
+            {
+                redde FALSUM;
+            }
+            d_x += PERSONA_IUXTA;
+            si (   res.genus == TERRENUM_RES_SAXUM
+                && d_x * d_x + d_z * d_z < d * d)
             {
                 redde FALSUM;
             }

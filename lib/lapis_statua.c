@@ -319,6 +319,25 @@ lapis_faciem_parvam_struere (
 }
 
 b32
+lapis_signum_lucens_struere (
+           Piscina* piscina,
+    constans Imago* imago,
+      FormaLocanda* forma)
+{
+    i32 k;
+
+    si (!lapis_faciem_parvam_struere(piscina, imago, forma))
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < forma->statua->materiarum; k++)
+    {
+        forma->statua->materiae[k].emissiva = VERUM;
+    }
+    redde VERUM;
+}
+
+b32
 lapis_statuam_creare (
     LapisStatua* l,
         Piscina* piscina,
