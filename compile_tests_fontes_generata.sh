@@ -508,6 +508,7 @@ declare -a SOURCE_FILES=(
     "lib/muri_arcus.c"
     "lib/muri_aureum.c"
     "lib/muri_materia.c"
+    "lib/muri_pes.c"
     "lib/muri_statua.c"
     "lib/musicxml.c"
     "lib/musicxml_carmen.c"

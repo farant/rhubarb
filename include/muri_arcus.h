@@ -37,7 +37,8 @@ enumeratio {
     MURI_LATUS_POSTERIUS,
     MURI_LATUS_ANULI,           /* cellula: cuneus 'cuneus'; cuneus:
                                  * murus super anulum */
-    MURI_LATUS_APERTURAE        /* intrados: semper patet */
+    MURI_LATUS_APERTURAE,       /* intrados: semper patet */
+    MURI_LATUS_HUMI             /* ad clivum sectum: sub humo */
 };
 
 /* polygonum convexum, contra horologium (s dextrorsum, y sursum).
