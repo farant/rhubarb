@@ -5,7 +5,7 @@
  * ergo cum statura et ambitu mutantur. Figurae eiusdem generis
  * articulos eosdem ordine eodem habent: motus unus omnibus convenit.
  *
- * Adhuc genus unum: meles, vestibus variis.
+ * Genera duo: meles, corvus.
  *
  * USUS:
  *   incola_ordinarius(&p);
@@ -41,6 +41,8 @@ nomen enumeratio {
     INCOLAE_MANUS_DEXTRA,
     INCOLAE_STOLA_ANTERIOR,    /* dimidiae stolae: cum cruribus movendae */
     INCOLAE_STOLA_POSTERIOR,
+    INCOLAE_MANDIBULA,
+    INCOLAE_SACCUS,            /* pera ad latus */
     INCOLAE_ARTICULI
 } IncolaeArticulus;
 
@@ -62,6 +64,8 @@ nomen enumeratio {
     INCOLAE_SAGI_CAMPUS,
     INCOLAE_SAGI_VIRGAE,
     INCOLAE_LINTEI,
+    INCOLAE_LACERNAE,
+    INCOLAE_TRITURAE,          /* lacerna ubi trita est */
     INCOLAE_COLORES
 } IncolaeColor;
 
@@ -81,6 +85,13 @@ nomen enumeratio {
 #define INCOLAE_VESTIS_LINTEUM        8192u    /* alte cinctum */
 #define INCOLAE_VESTIS_MITRA          16384u   /* rugata, auribus foris */
 #define INCOLAE_VESTIS_CALCEI         32768u   /* ligulis stricti */
+#define INCOLAE_VESTIS_SUDARIUM       65536u   /* circum collum */
+#define INCOLAE_VESTIS_LACERNA        131072u  /* longa, aperta */
+#define INCOLAE_VESTIS_PERA           262144u  /* loro transverso */
+
+/* genus corporis: articuli iidem, partes aliae */
+#define INCOLAE_GENUS_MELES   ZEPHYRUM
+#define INCOLAE_GENUS_CORVUS  I
 
 /* res in manu */
 #define INCOLAE_RES_NULLA     ZEPHYRUM
@@ -91,9 +102,12 @@ nomen enumeratio {
 #define INCOLAE_CAMISIA_VIRGATA   ZEPHYRUM  /* tessellata */
 #define INCOLAE_CAMISIA_SIMPLEX   I
 #define INCOLAE_CAMISIA_LINEATA   II
+#define INCOLAE_CAMISIA_FASCIATA  III       /* lanea, ad coxam */
+#define INCOLAE_CAMISIA_NULLA     IV
 
 /* mensurae: I = ordinaria */
 nomen structura {
+    i32 genus;       /* INCOLAE_GENUS_* */
     f32 statura;
     f32 ambitus;
     f32 caput;
@@ -129,6 +143,12 @@ incola_subuculatus (
 vacuum
 incola_olitrix (
     IncolaePraescriptum* p);
+
+/* corvus: sine vestibus, aut lacerna et pera vestitus */
+vacuum
+incola_corvus (
+    IncolaePraescriptum* p,
+                    b32  vestitus);
 
 #define INCOLAE_OPPIDANI  X
 
