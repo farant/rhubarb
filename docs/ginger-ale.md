@@ -933,7 +933,8 @@ down, so `-solum 7` is the battlefield.
 A small game about rigid bodies: a hole in the ground is steered under
 things and grows with what falls in. It has five levels (meadow, orchard,
 sheepfold, market, quarry), chosen with keys, gamepad or a click, and
-keeps the best times. It cannot be lost.
+keeps the best times. The best run is shown as a ghost, and at the end
+everything swallowed falls into a heap in a cavern. It cannot be lost.
 
 | Module | What it is for | Start with |
 |---|---|---|
@@ -948,12 +949,15 @@ keeps the best times. It cannot be lost.
 | `vorago_regio` | What is around a level and never touched: ground, grass, trees, walls. One table row per look. | `vorago_regionem_struere(&campus, &regio, piscina)` |
 | `vorago_dux` | A player that plays itself, to prove the level can be finished. | `vorago_dux_voluntas(&dux, &ludus)` |
 | `vorago_acta` | Records and replays the player's steering and throws. | `vorago_acta_addere(&acta, &voluntas)` |
-| `vorago_pictura` | Draws the meadow, the hole and its shaft. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, NIHIL)` |
-| `vorago_oculus` | The camera that looks at the meadow. | `vorago_oculus(&mores, x, z, distantia)` |
+| `vorago_umbra` | The ghost: replays the recording of the best run in a game of its own and keeps only the path of the hole. A recording of another level or version is recognised and never shown. | `vorago_umbra_parare(&umbra, gradus)` |
+| `vorago_caverna` | The pile after a level: a second world into which everything swallowed falls, in the same order. | `vorago_caverna_creare(&caverna, &ludus, piscina)`, `vorago_caverna_gradi(&caverna, NIHIL)` |
+| `vorago_caverna_pictura` | Draws the cavern and the pile. | `vorago_caverna_pingere(p, index, sp, &caverna, &prior, pars, latitudo, altitudo, NIHIL)` |
+| `vorago_pictura` | Draws the level, the hole and its shaft, and the ghost. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, &umbra, lapsus, latitudo, altitudo, NIHIL)` |
+| `vorago_oculus` | The camera that looks at the level, falls through the hole and looks at the pile. | `vorago_oculus(&mores, x, z, distantia)` |
 | `vorago_sagitta` | An arrow at the edge of the screen to the last things, when none is in view. | `vorago_sagittam_quaerere(&ludus, &oculus, latitudo, altitudo, &area, &sagitta)` |
 | `vorago_fenestra` | The window and which key does what. | `vorago_fenestra_aperire(&f, piscina, "Vorago", latitudo, altitudo, FALSUM, VERUM)` |
 | `vorago_tabella` | The large buttons for choosing a level, pausing and going on: the same for a finger, the mouse, keys and gamepad. | `vorago_tabellam_electionis(&tabella, tituli, optima, numerus, campus)` |
-| `vorago_tempora` | Best time per level, kept in a saved game. | `vorago_tempora_addere(&tempora, campus, gradus, hora, &servatum)` |
+| `vorago_tempora` | Best time per level and the recording of the best run, kept in a saved game. | `vorago_tempora_addere(&tempora, campus, gradus, hora, acta, &servatum)` |
 | `tools/vorago` | The program: its options and loop. | `bin/vorago -dux` |
 | `tools/vorago_specimen` | Checks levels without a window: smallest holes, whether each can be finished, time per step. | `bin/vorago_specimen campus pomarium` |
 

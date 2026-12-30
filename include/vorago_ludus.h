@@ -59,9 +59,12 @@ nomen structura {
          CorporaManubrium  corpora[VORAGO_RES_MAXIMAE];
               FaucesCibus  cibi[VORAGO_RES_MAXIMAE];   /* ordo rerum */
                       i32  reliquae;
-                   Fauces  fauces;
-                      i32  haerentes[VORAGO_RES_MAXIMAE];
-                      f32  hiatus;         /* metra radio addita */
+                      i32  ordo[VORAGO_RES_MAXIMAE];   /* res quo
+                                 * ordine devoratae sint; eiecta exit */
+                      i32 ordinis;
+                   Fauces fauces;
+                      i32 haerentes[VORAGO_RES_MAXIMAE];
+                      f32 hiatus;         /* metra radio addita */
     /* iactus */
                       i32 ultima;         /* res + I; ZEPHYRUM: nulla */
                       i32 iactus_morae;   /* gradus usque ad proximum */

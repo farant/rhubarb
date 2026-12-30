@@ -12,6 +12,8 @@
 #include <stdio.h>
 #include <string.h>
 
+hic_manens constans chorda NULLA = { ZEPHYRUM, NIHIL };
+
 interior b32
 _aperire (
           CredoContextus* c,
@@ -54,19 +56,25 @@ _sectio_circuitus (
     CREDO_AEQUALIS_I32(t.optima[ZEPHYRUM], ZEPHYRUM);
 
     CREDO_GRADUS("solum melius optimum mutat");
-    CREDO_VERUM(vorago_tempora_addere(&t, I, 6000u, I, &servatum));
+    CREDO_VERUM(vorago_tempora_addere(&t, I, 6000u, I,
+        NULLA, &servatum));
     CREDO_VERUM(servatum);
-    CREDO_FALSUM(vorago_tempora_addere(&t, I, 6000u, II, &servatum));
-    CREDO_FALSUM(vorago_tempora_addere(&t, I, 7000u, III, &servatum));
-    CREDO_VERUM(vorago_tempora_addere(&t, I, 5000u, IV, &servatum));
-    CREDO_VERUM(vorago_tempora_addere(&t, IV, 3000u, V, &servatum));
+    CREDO_FALSUM(vorago_tempora_addere(&t, I, 6000u, II,
+        NULLA, &servatum));
+    CREDO_FALSUM(vorago_tempora_addere(&t, I, 7000u, III,
+        NULLA, &servatum));
+    CREDO_VERUM(vorago_tempora_addere(&t, I, 5000u, IV,
+        NULLA, &servatum));
+    CREDO_VERUM(vorago_tempora_addere(&t, IV, 3000u, V,
+        NULLA, &servatum));
     CREDO_VERUM(servatum);
     CREDO_AEQUALIS_I32(t.optima[I], 5000u);
 
     CREDO_GRADUS("ludus alter plagulam occupatam non tangit");
     CREDO_FALSUM(_aperire(c, &altera, via, &n));
     CREDO_VERUM(n.status == LUDUS_SERVATUS_OCCUPATUS);
-    CREDO_VERUM(vorago_tempora_addere(&altera, I, 100u, VI, &servatum));
+    CREDO_VERUM(vorago_tempora_addere(&altera, I, 100u, VI,
+        NULLA, &servatum));
     CREDO_VERUM(servatum);
     CREDO_AEQUALIS_I32(altera.optima[I], 100u);
     _claudere(&altera);
@@ -82,7 +90,7 @@ _sectio_circuitus (
 
     CREDO_GRADUS("campus extra seriem ignoratur");
     CREDO_FALSUM(vorago_tempora_addere(&t, vorago_campi_numerus(), I,
-        VI, &servatum));
+        VI, NULLA, &servatum));
     _claudere(&t);
     _claudere(&t);
 }
@@ -99,7 +107,8 @@ _sectio_damni (
     sprintf(via, "%.300s/laesa.ludus", credo_area(c));
     CREDO_NECESSE(filum_scribere_literis(via, "non est ludus"));
     CREDO_FALSUM(_aperire(c, &t, via, &n));
-    CREDO_VERUM(vorago_tempora_addere(&t, ZEPHYRUM, 10u, I, NIHIL));
+    CREDO_VERUM(vorago_tempora_addere(&t, ZEPHYRUM, 10u, I,
+        NULLA, NIHIL));
     CREDO_AEQUALIS_I32(filum_legere_totum(via, c->piscina).mensura,
         XIII);
     _claudere(&t);
@@ -120,7 +129,7 @@ _sectio_campi_mutati (
 
     sprintf(via, "%.300s/mutatus.ludus", credo_area(c));
     CREDO_NECESSE(_aperire(c, &t, via, &n));
-    CREDO_VERUM(vorago_tempora_addere(&t, I, 5000u, I, NIHIL));
+    CREDO_VERUM(vorago_tempora_addere(&t, I, 5000u, I, NULLA, NIHIL));
     grex = ludus_servatus_gregem_incipere(t.s, "", II, c->piscina);
     constitutio_grex_campum_ponere(grex, id, "sigillum",
         constitutio_valor_crudus(chorda_ex_literis("aliud",
@@ -134,14 +143,91 @@ _sectio_campi_mutati (
     CREDO_NECESSE(_aperire(c, &t, via, &n));
     CREDO_AEQUALIS_I32(t.optima[I], ZEPHYRUM);
     CREDO_AEQUALIS_I32(t.victoriae[I], I);
-    CREDO_VERUM(vorago_tempora_addere(&t, I, 9000u, III, NIHIL));
+    CREDO_VERUM(vorago_tempora_addere(&t, I, 9000u, III, NULLA, NIHIL));
     _claudere(&t);
+}
+
+interior chorda
+_acta (
+    CredoContextus* c,
+               i32  gradus,
+               i32  linearum)
+{
+     character* textus = (character*)piscina_allocare(c->piscina,
+         CXXVIII + linearum * XII);
+           i32 n = (i32)sprintf(textus, "# umbra 1 x %u abc\n",
+               gradus);
+           i32 k;
+
+    per (k = ZEPHYRUM; k < linearum; k++)
+    {
+        n += (i32)sprintf(textus + n, "1 %d -%d\n",
+            (integer)(k % C), (integer)(k % XC));
+    }
+    redde chorda_ex_literis(textus, c->piscina);
+}
+
+/* acta umbrae cum tempore servantur: cursus brevissimus manet */
+interior vacuum
+_sectio_actorum (
+    CredoContextus* c)
+{
+           VoragoTempora t;
+    LudusServatusNotitia n;
+               character via[DXII];
+                  chorda magna   = _acta(c, 5000u, 40000u);
+                  chorda melior  = _acta(c, 4000u, III);
+
+    sprintf(via, "%.300s/acta.ludus", credo_area(c));
+    CREDO_GRADUS("acta longa integra redeunt");
+    CREDO_NECESSE(_aperire(c, &t, via, &n));
+    CREDO_VERUM(t.umbra);
+    CREDO_AEQUALIS_I32(t.acta[I].mensura, ZEPHYRUM);
+    CREDO_VERUM(vorago_tempora_addere(&t, I, 5000u, I, magna, NIHIL));
+    CREDO_FALSUM(vorago_tempora_addere(&t, I, 6000u, II,
+        _acta(c, 6000u, II), NIHIL));
+    CREDO_VERUM(vorago_tempora_umbram_ponere(&t, FALSUM, III));
+    _claudere(&t);
+    CREDO_NECESSE(_aperire(c, &t, via, &n));
+    CREDO_VERUM(chorda_aequalis(t.acta[I], magna));
+    CREDO_AEQUALIS_I32(t.actorum_gradus[I], 5000u);
+    CREDO_FALSUM(t.umbra);
+
+    CREDO_GRADUS("cursus melior acta mutat; sine actis priora manent");
+    CREDO_VERUM(vorago_tempora_addere(&t, I, 4000u, IV, melior,
+        NIHIL));
+    CREDO_VERUM(vorago_tempora_addere(&t, I, 3000u, V, NULLA, NIHIL));
+    CREDO_VERUM(vorago_tempora_umbram_ponere(&t, VERUM, VI));
+    _claudere(&t);
+    CREDO_NECESSE(_aperire(c, &t, via, &n));
+    CREDO_VERUM(chorda_aequalis(t.acta[I], melior));
+    CREDO_AEQUALIS_I32(t.optima[I], 3000u);
+    CREDO_VERUM(t.umbra);
+
+    CREDO_GRADUS("aliena abiecta cursui proximo cedunt, etiam lento");
+    vorago_tempora_acta_abicere(&t, I);
+    CREDO_FALSUM(vorago_tempora_addere(&t, I, 5000u, VII, magna,
+        NIHIL));
+    _claudere(&t);
+    CREDO_NECESSE(_aperire(c, &t, via, &n));
+    CREDO_VERUM(chorda_aequalis(t.acta[I], magna));
+    CREDO_AEQUALIS_I32(t.optima[I], 3000u);
+    _claudere(&t);
+
+    CREDO_GRADUS("sine plagula: in memoria");
+    vorago_tempora_vacare(&t, c->piscina);
+    CREDO_VERUM(vorago_tempora_addere(&t, II, 4000u, I, melior,
+        NIHIL));
+    CREDO_VERUM(chorda_aequalis(t.acta[II], melior));
+    CREDO_VERUM(vorago_tempora_umbram_ponere(&t, FALSUM, II));
+    CREDO_FALSUM(t.umbra);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "circuitus", _sectio_circuitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "campus mutatus", _sectio_campi_mutati, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "acta umbrae", _sectio_actorum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "damnum", _sectio_damni, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

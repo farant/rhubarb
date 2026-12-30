@@ -179,3 +179,30 @@ the speed and the camera feel right has to be judged by hand.
   check said nothing about words at all. The Mac script filtered that
   message away. Redone from the three sources. A check that prints
   nothing has not passed: look at its exit code.
+
+## 2026-12-30 the ghost of the best run
+
+- The best run is saved as its steering, not as a path: about 13 to 22 KB
+  per level. The replay gives the same bits, so its last step and the hash
+  of the game there prove that level and game are unchanged. Both must
+  agree before the ghost is shown for the first time, so the whole run is
+  replayed first: up to 400 ms when a level starts, the rest at 40 steps
+  a frame.
+- Compare finished games only: the hash includes the step counter, so the
+  waiting before the first move belongs to the recording too.
+
+## 2026-12-30 the pile
+
+- Everything is let in one thing at a time as soon as its place is free
+  (at most one every second step). All at once would start overlapping.
+- The sheepfold's pile left out 23558 contacts with the ordinary contact
+  capacity. A pile needs far more than a level: 32 per solid part here.
+  Watch CorporaNumeri.paria_omissa, nothing else tells you.
+- Mean per step 0.4 to 1.3 ms, worst step 2.1 ms (Alienware, one thread).
+- The meadow's pile, dropped in the order of the level file, never falls
+  asleep: one fence post under the heap rocks at less than 4 cm/s and
+  keeps 78 things awake. It cannot be seen. The game does not wait for
+  sleep, and the test measures speed instead.
+- Tests that give an arena back with piscina_reficere must open credo on
+  ANOTHER arena: credo keeps its results there, and they were overwritten
+  (33694 false failures without a line saying which).

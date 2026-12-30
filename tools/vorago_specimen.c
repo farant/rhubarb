@@ -34,6 +34,7 @@
 #include "vorago_acta.h"
 #include "vorago_campi.h"
 #include "vorago_campus.h"
+#include "vorago_caverna.h"
 #include "vorago_dux.h"
 #include "vorago_formae.h"
 #include "vorago_ludus.h"
@@ -49,6 +50,7 @@ externus constans ProvenientiaRelatio provenientia_vorago_specimen;
 #define RES_PAGINAE    (COLUMNAE * ORDINES / II)
 #define CIRCULI        XLVIII
 #define GRADUS_DUCIS   36000u
+#define ACERVI_GRADUS  3600u
 #define PARS_COSTAE    0.004f    /* crassitudo per extensionem */
 
 interior integer
@@ -441,6 +443,62 @@ _ducem_ludere (
     redde ludus->vicit;
 }
 
+/* acervus rerum devoratarum: quam diu cadat, quanti gradus constent */
+interior b32
+_acervum_probare (
+    constans VoragoLudus* ludus,
+                 Piscina* piscina)
+{
+    VoragoCaverna* c;
+    CorporaNumeri  numeri;
+              f64  summa     = 0.0;
+              f64  pessimus  = 0.0;
+              f64  secunda   = 0.0;
+              f64  pessima   = 0.0;
+              i32  supra     = ZEPHYRUM;
+              i32  missae    = ZEPHYRUM;
+              i32  vigiles   = ZEPHYRUM;
+
+    c = (VoragoCaverna*)piscina_allocare_ordinatum(piscina,
+        magnitudo(*c), VIII);
+    si (!vorago_caverna_creare(c, ludus, piscina))
+    {
+        fprintf(stderr, "  the cavern could not be built\n");
+        redde FALSUM;
+    }
+    dum (!vorago_caverna_quiescit(c) && c->gradus < ACERVI_GRADUS)
+    {
+        f64 initium = tempus_nunc();
+
+        vorago_caverna_gradi(c, NIHIL);
+        initium   = (tempus_nunc() - initium) * 1000.0;
+        summa     += initium;
+        pessimus  = initium > pessimus ? initium : pessimus;
+        supra     += initium > 4.0 ? I : ZEPHYRUM;
+        secunda   += initium;
+        si (c->gradus % LX == ZEPHYRUM)
+        {
+            pessima = secunda > pessima ? secunda : pessima;
+            secunda = 0.0;
+        }
+        corpora_numeri(c->mundus, &numeri);
+        vigiles  = numeri.vigilantia > vigiles ? numeri.vigilantia
+            : vigiles;
+        missae   = c->missa == c->numerus && missae == ZEPHYRUM
+            ? c->gradus : missae;
+    }
+    corpora_numeri(c->mundus, &numeri);
+    imprimere("  pile: floor %.1f m, top %.1f m; all in after %.1f s,"
+        " at rest after %.1f s, %u awake; at most %u awake\n",
+        (f64)c->radius, (f64)c->culmen, (f64)missae / 60.0,
+        (f64)c->gradus / 60.0, numeri.vigilantia, vigiles);
+    imprimere("  pile step: mean %.3f ms, worst %.2f ms, %u over 4 ms,"
+        " worst second %.1f ms; contacts left out %u, end %08x\n",
+        summa / (f64)c->gradus, pessimus, supra, pessima,
+        numeri.paria_omissa, vorago_caverna_sigillum(c));
+    redde c->missa == c->numerus;
+}
+
 interior b32
 _campum_probare (
     constans character* titulus)
@@ -511,7 +569,8 @@ _campum_probare (
             campus->formae[campus->res[v->artissima_res].forma].titulus,
             (f64)v->artissima);
     }
-    bene = _ducem_ludere(ludus) && v->semper;
+    bene = _ducem_ludere(ludus) && v->semper
+        && _acervum_probare(ludus, piscina);
     piscina_destruere(piscina);
     redde bene;
 }

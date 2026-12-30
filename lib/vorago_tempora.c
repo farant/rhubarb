@@ -4,6 +4,7 @@
 #include "chorda.h"
 #include "sigillum.h"
 #include "vorago_campi.h"
+#include "vorago_umbra.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -12,13 +13,22 @@
 
 hic_manens constans LudusServatusForma FORMA = { "vorago", I, NIHIL };
 
+#define VALOR_UMBRAE  "vorago.umbra"
+
+hic_manens constans ConstitutioDeclaratio VALORES[] = {
+    { VALOR_UMBRAE, CONSTITUTIO_VERITAS, "verum", NIHIL, NIHIL, NIHIL,
+      NIHIL, "Show the ghost of the best run", NIHIL, I, VERUM }
+};
+
 hic_manens constans ConstitutioDeclaratio CAMPI[] = {
     { "optimum", CONSTITUTIO_NUMERUS, "0", "0", NIHIL, NIHIL, NIHIL,
       "Best time, in steps of the game", NIHIL, I, VERUM },
     { "victoriae", CONSTITUTIO_NUMERUS, "0", "0", NIHIL, NIHIL, NIHIL,
       "Times finished", NIHIL, I, VERUM },
     { "sigillum", CONSTITUTIO_TEXTUS, "", NIHIL, "64", NIHIL, NIHIL,
-      "Which version of the level", NIHIL, I, VERUM }
+      "Which version of the level", NIHIL, I, VERUM },
+    { "acta", CONSTITUTIO_TEXTUS, "", NIHIL, "600000", NIHIL, NIHIL,
+      "Steering of the best run, for the ghost", NIHIL, I, VERUM }
 };
 
 b32
@@ -36,6 +46,9 @@ vorago_tempora_declarare (
         / magnitudo(CAMPI[ZEPHYRUM]));
     g.progreditur  = VERUM;
     redde constitutio_modulum_instituere(tabula, "vorago", I, causa)
+        && constitutio_valores_declarare(tabula, "vorago", VALORES,
+            (i32)(magnitudo(VALORES) / magnitudo(VALORES[ZEPHYRUM])),
+            causa)
         && constitutio_genus_declarare(tabula, "vorago", &g, causa);
 }
 
@@ -59,8 +72,8 @@ _id (
     redde _ch(id);
 }
 
-interior chorda
-_sigillum_campi (
+chorda
+vorago_tempora_sigillum_campi (
           i32 k,
     character hex[SIGILLUM_HEX_MENSURA])
 {
@@ -92,6 +105,26 @@ _ansa (
         CONSTITUTIO_NULLUM, NIHIL));
 }
 
+interior vacuum
+_acta_ponere (
+    VoragoTempora* t,
+              i32  k,
+           chorda  acta)
+{
+    t->actorum_gradus[k]  = vorago_umbra_gradus(acta);
+    t->acta[k]            = chorda_transcribere(acta, t->piscina);
+}
+
+vacuum
+vorago_tempora_vacare (
+    VoragoTempora* t,
+          Piscina* piscina)
+{
+    memset(t, ZEPHYRUM, magnitudo(*t));
+    t->piscina  = piscina;
+    t->umbra    = VERUM;
+}
+
 b32
 vorago_tempora_aperire (
            VoragoTempora* t,
@@ -103,7 +136,7 @@ vorago_tempora_aperire (
     character hex[SIGILLUM_HEX_MENSURA];
           i32 k;
 
-    memset(t, ZEPHYRUM, magnitudo(*t));
+    vorago_tempora_vacare(t, piscina);
     t->tabula  = tabula;
     t->s       = ludus_servatus_aperire(via, &FORMA, tabula, piscina,
         notitia);
@@ -117,12 +150,16 @@ vorago_tempora_aperire (
         t->victoriae[k] = (i32)constitutio_numerus(tabula, _ansa(t, k,
             "victoriae"));
         si (chorda_aequalis(constitutio_textus(tabula, _ansa(t, k,
-            "sigillum")), _sigillum_campi(k, hex)))
+            "sigillum")), vorago_tempora_sigillum_campi(k, hex)))
         {
             t->optima[k] = (i32)constitutio_numerus(tabula, _ansa(t, k,
                 "optimum"));
+            _acta_ponere(t, k, constitutio_textus(tabula, _ansa(t, k,
+                "acta")));
         }
     }
+    t->umbra = constitutio_veritas(tabula, constitutio_ansa(tabula,
+        VALOR_UMBRAE, CONSTITUTIO_VERITAS, NIHIL));
     redde VERUM;
 }
 
@@ -156,8 +193,15 @@ _scribere (
         constitutio_valor_numerus((s32)t->optima[k]));
     constitutio_grex_campum_ponere(grex, id, "victoriae",
         constitutio_valor_numerus((s32)t->victoriae[k]));
+    si (!chorda_aequalis(t->acta[k], constitutio_textus(t->tabula,
+        _ansa(t, k, "acta"))))
+    {
+        constitutio_grex_campum_ponere(grex, id, "acta",
+            constitutio_valor_textus(t->acta[k]));
+    }
     constitutio_grex_campum_ponere(grex, id, "sigillum",
-        constitutio_valor_crudus(_sigillum_campi(k, hex)));
+        constitutio_valor_crudus(vorago_tempora_sigillum_campi(k,
+        hex)));
     per (j = ZEPHYRUM; j < VORAGO_TEMPORA_MAXIMA; j++)
     {
         perfecti += t->optima[j] > ZEPHYRUM ? I : ZEPHYRUM;
@@ -179,6 +223,7 @@ vorago_tempora_addere (
               i32  k,
               i32  gradus,
               s64  tempus,
+           chorda  acta,
               b32* servatum)
 {
     b32 novum;
@@ -194,11 +239,58 @@ vorago_tempora_addere (
     novum         = t->optima[k] == ZEPHYRUM || gradus < t->optima[k];
     t->optima[k]  = novum ? gradus : t->optima[k];
     t->victoriae[k]++;
+    si (   acta.mensura > ZEPHYRUM && (gradus < t->actorum_gradus[k]
+        || t->actorum_gradus[k] == ZEPHYRUM))
+    {
+        _acta_ponere(t, k, acta);
+    }
     si (t->s && !_scribere(t, k, tempus) && servatum)
     {
         *servatum = FALSUM;
     }
     redde novum;
+}
+
+vacuum
+vorago_tempora_acta_abicere (
+    VoragoTempora* t,
+              i32  k)
+{
+    si (k < VORAGO_TEMPORA_MAXIMA)
+    {
+        t->actorum_gradus[k]  = ZEPHYRUM;
+        t->acta[k].mensura    = ZEPHYRUM;
+    }
+}
+
+b32
+vorago_tempora_umbram_ponere (
+    VoragoTempora* t,
+              b32  umbra,
+              s64  tempus)
+{
+    LudusServatusIndex  index;
+               Piscina* piscina;
+       ConstitutioGrex* grex;
+                   b32  factum;
+
+    t->umbra = umbra;
+    si (!t->s)
+    {
+        redde VERUM;
+    }
+    piscina  = piscina_generare_dynamicum("vorago_mores", LXIV * M);
+    grex     = ludus_servatus_gregem_incipere(t->s, "", tempus,
+        piscina);
+    constitutio_grex_ponere(grex, VALOR_UMBRAE,
+        constitutio_valor_veritas(umbra));
+    index.campus = _ch("");
+    index.sigillum = _ch("");
+    index.summa = _ch("settings");
+    index.tempus = tempus;
+    factum = ludus_servatus_committere(t->s, grex, &index, NIHIL);
+    piscina_destruere(piscina);
+    redde factum;
 }
 
 vacuum

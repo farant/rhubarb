@@ -271,10 +271,12 @@
              plagulae="tools/harena.c"/>
     <familia titulus="vorago"
              descriptio="ludus quartus: foramen res devorat, campis ex plagulis; ambulatorem et saltatorem nescit"
-             moduli="vorago_acta vorago_campi vorago_campus vorago_dux vorago_fenestra
+             moduli="vorago_acta vorago_campi vorago_campus vorago_caverna
+                     vorago_caverna_pictura vorago_dux vorago_fenestra
                      vorago_formae vorago_grex vorago_ludus vorago_mensurae vorago_mores
                      vorago_oculus vorago_pictura vorago_regio
-                     vorago_sagitta vorago_structurae vorago_tabella vorago_tempora"
+                     vorago_sagitta vorago_structurae vorago_tabella vorago_tempora
+                     vorago_umbra"
              plagulae="tools/vorago.c tools/vorago_specimen.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"

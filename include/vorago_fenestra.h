@@ -19,6 +19,7 @@ nomen enumeratio {
     VORAGO_ACTIO_DEORSUM,
     VORAGO_ACTIO_PAUSA,
     VORAGO_ACTIO_ITERUM,
+    VORAGO_ACTIO_UMBRA,          /* videatur aut non */
     VORAGO_ACTIO_ELIGE,          /* iacit; in tabella: bulla */
     /* baculus in tabellis: cruce et clavibus additur */
     VORAGO_ACTIO_BACULUS_DEXTRORSUM,
