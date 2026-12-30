@@ -46,8 +46,8 @@
   <interrogatio genus="quomodo">
     <quaestio! (>how do I get a 3D model of a ruined wall?
     <responsum symbolum="muri_statua_materias_parare muri_statua_murum_addere" via="include/muri_statua.h">create
-      a statua_structor, call muri_statua_materias_parare once for
-      the stone kind, then muri_statua_murum_addere for each wall
+      a statua_structor, call muri_statua_materias_parare once with
+      the colours of the stone, then muri_statua_murum_addere for each wall
       (it draws the wall at its present age and its rubble), then
       statua_structor_finire. The generator "turris" does exactly this
       for one tower. Colours are flat; lean is not drawn yet.</responsum>

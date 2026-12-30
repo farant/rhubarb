@@ -116,3 +116,24 @@ by the caller; mixtures of 0 switch moss off. Castles now carry
 Not offered, because nothing would come of it yet: the course height (one
 unit is one course everywhere: ground, windows, rubble, plants) and the
 tilt of stones (castella-spec C11 is not drawn).
+
+## 2026-12-30 - openings, gate, battlements and bands are data
+
+`muri_praecepta_ordinaria` still gives the castle's values; everything can
+be changed by the caller:
+
+- gate: half width, lintel overhang, height (was 2.9, 2.3, 6);
+- slits: a list for corner towers and one for a lone tower, as parts of
+  the arc, width in places (was fixed inside muri_viam_ducere);
+- doors and windows in straight runs: `MuriConsilium.fenestrae`, width in
+  units. One outside its run, or a seventh in one run, makes muri_struere
+  return NIHIL instead of leaving it out in silence;
+- battlement gaps every n-th place (0 or 1: none), extra courses on corner
+  towers, bands every n-th course.
+
+`probatio_muri` section "domus" is a small house: four corners, no towers,
+thin walls, a door and two windows. It stands and falls by the same rules.
+
+Only straight lintels exist, so there is no setting for arches. The bond
+(half a stone's shift) stays inside: `MuriLocus.sub` is the only place
+that would have to know another one.
