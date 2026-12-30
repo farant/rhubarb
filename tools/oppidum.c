@@ -4,6 +4,7 @@
  *       oppidum pingere -o VIA.png [optiones]
  *       oppidum enumerare [optiones]
  *       oppidum iudicare [-semina N] [optiones]
+ *       oppidum metiri [-semina N] [optiones]
  *
  *   pingere    situs desuper visus: humus (umbra, lineae aequae
  *              altitudinis per IV unitates), viae, scalae, area, tecta,
@@ -11,6 +12,8 @@
  *   enumerare  numeri: domus per seriem, scalae, muri, arcus, tempus
  *   iudicare   vitia (oppidum_iudicium.h) N seminum deinceps; exitus I
  *              si quod vitium est
+ *   metiri     clivus sub parietibus, latera domuum, domus simul visae e
+ *              valle et e viis: N seminum deinceps
  *
  * Optiones:
  *       -semen N       semen oppidi et collis (ordinarium I)
@@ -28,6 +31,7 @@
 #include "oppidum.h"
 #include "oppidum_clivus.h"
 #include "oppidum_iudicium.h"
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -477,6 +481,264 @@ _optiones_legere (
     redde k == argc;
 }
 
+#define CLIVORUM  2048
+
+nomen structura {
+    f64 clivi[CLIVORUM];    /* per latus domus: casus soli per unitatem */
+    s32 clivorum;
+    f64 frons_minima;
+    f64 frons_maxima;
+    f64 longitudo_maxima;
+    f64 paries_maximus;     /* a pede ad cornicem */
+    s32 domus_maximae;
+    s32 e_valle;            /* domus visae, maximum seminum */
+    s32 e_via;
+    f64 e_via_summa;
+    s32 stationes;
+} Mensurae;
+
+interior integer
+_minor_prius (
+    constans vacuum* a,
+    constans vacuum* b)
+{
+    f64 u = *(constans f64*)a;
+    f64 v = *(constans f64*)b;
+
+    redde u < v ? -1 : u > v ? 1 : 0;
+}
+
+interior b32
+_in_aedificio (
+    constans OppidumAedificium* a,
+                           f64  x,
+                           f64  z)
+{
+    s32 k;
+    s32 dextra   = ZEPHYRUM;
+    s32 sinistra = ZEPHYRUM;
+
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        s32 j = (k + I) & III;
+        f64 c = ((f64)a->x[j] - a->x[k]) * (z - a->z[k])
+            - ((f64)a->z[j] - a->z[k]) * (x - a->x[k]);
+
+        si (c > 0.0)
+        {
+            dextra++;
+        }
+        si (c < 0.0)
+        {
+            sinistra++;
+        }
+    }
+    redde !dextra || !sinistra;
+}
+
+/* linea recta ab oculo ad punctum domus 'propria' libera? Domus obstant
+ * usque ad cornicem et dimidium fastigium, solum quoque */
+interior b32
+_libera (
+    constans Oppidum* o,
+        constans f64* oculus,
+        constans f64* punctum,
+                 s32  propria)
+{
+    f64 d_x   = punctum[ZEPHYRUM] - oculus[ZEPHYRUM];
+    f64 d_y   = punctum[I] - oculus[I];
+    f64 d_z   = punctum[II] - oculus[II];
+    f64 longa = sqrt(d_x * d_x + d_z * d_z);
+    s32 n     = (s32)(longa / (f64)U) + I;
+    s32 k;
+    s32 j;
+
+    per (k = I; k < n; k++)
+    {
+        f64 t = (f64)k / (f64)n;
+        f64 x = oculus[ZEPHYRUM] + d_x * t;
+        f64 y = oculus[I] + d_y * t;
+        f64 z = oculus[II] + d_z * t;
+
+        si (y < (f64)oppidum_solum(o, (s32)x, (s32)z))
+        {
+            redde FALSUM;
+        }
+        per (j = ZEPHYRUM; j < o->aedificiorum; j++)
+        {
+            constans OppidumAedificium* a = &o->aedificia[j];
+
+            si (   j != propria
+                && y < (f64)(a->cornix + a->fastigium / II)
+                && _in_aedificio(a, x, z))
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    redde VERUM;
+}
+
+/* quot aedificia ex oculo videantur: anguli et media latera, sub
+ * cornice et medio pariete, paulum extra parietem */
+interior s32
+_visa (
+    constans Oppidum* o,
+        constans f64* oculus)
+{
+    s32 summa = ZEPHYRUM;
+    s32 j;
+
+    per (j = ZEPHYRUM; j < o->aedificiorum; j++)
+    {
+        constans OppidumAedificium* a = &o->aedificia[j];
+        f64 m_x = (f64)(a->x[0] + a->x[1] + a->x[2] + a->x[3]) / 4.0;
+        f64 m_z = (f64)(a->z[0] + a->z[1] + a->z[2] + a->z[3]) / 4.0;
+        s32 k;
+        b32 visum = FALSUM;
+
+        per (k = ZEPHYRUM; k < XVI && !visum; k++)
+        {
+            s32 i = (k >> I) & III;
+            s32 l = (i + (k & I)) & III;
+            f64 punctum[III];
+
+            punctum[ZEPHYRUM]  = ((f64)a->x[i] + a->x[l]) / 2.0;
+            punctum[II]        = ((f64)a->z[i] + a->z[l]) / 2.0;
+            punctum[ZEPHYRUM] += (punctum[ZEPHYRUM] - m_x) * 0.05;
+            punctum[II]       += (punctum[II] - m_z) * 0.05;
+            punctum[I]         = k < VIII ? (f64)a->cornix
+                : ((f64)a->cornix + a->limen_inferum) / 2.0;
+            visum = _libera(o, oculus, punctum, j);
+        }
+        summa += visum ? I : ZEPHYRUM;
+    }
+    redde summa;
+}
+
+interior vacuum
+_unum_metiri (
+    constans Oppidum* o,
+            Mensurae* m)
+{
+    f64 oculus[III];
+    s32 j;
+    s32 k;
+
+    per (j = ZEPHYRUM; j < o->aedificiorum; j++)
+    {
+        constans OppidumAedificium* a = &o->aedificia[j];
+
+        si (a->genus != OPPIDUM_DOMUS)
+        {
+            perge;
+        }
+        per (k = ZEPHYRUM; k < IV; k++)
+        {
+            s32 i     = (k + I) & III;
+            f64 longa = hypot((f64)(a->x[i] - a->x[k]),
+                (f64)(a->z[i] - a->z[k]));
+            f64 casus = fabs((f64)(oppidum_solum(o, a->x[i], a->z[i])
+                - oppidum_solum(o, a->x[k], a->z[k])));
+
+            si (longa < (f64)U)
+            {
+                perge;
+            }
+            si (m->clivorum < CLIVORUM)
+            {
+                m->clivi[m->clivorum++] = casus / longa;
+            }
+            longa /= (f64)U;
+            si (k & I)
+            {
+                m->longitudo_maxima = MAX(m->longitudo_maxima, longa);
+            }
+            alioquin
+            {
+                m->frons_minima = MIN(m->frons_minima, longa);
+                m->frons_maxima = MAX(m->frons_maxima, longa);
+            }
+            m->paries_maximus = MAX(m->paries_maximus,
+                (f64)(a->cornix - a->pes[k]) / (f64)U);
+        }
+    }
+    m->domus_maximae = MAX(m->domus_maximae, o->aedificiorum);
+    /* e valle: CC unitates a turri, oculus III supra solum */
+    oculus[ZEPHYRUM]  = 0.0;
+    oculus[II]        = 204.0 * U;
+    oculus[I]         = (f64)oppidum_solum(o, ZEPHYRUM, 204 * U)
+        + 9.0 * U;
+    m->e_valle        = MAX(m->e_valle, _visa(o, oculus));
+    per (j = ZEPHYRUM; j < o->taeniarum; j++)
+    {
+        constans OppidumTaenia* t = &o->taeniae[j];
+
+        si (t->genus != OPPIDUM_VIA)
+        {
+            perge;
+        }
+        per (k = VI; k < t->puncta; k += XII)
+        {
+            s32 n;
+
+            oculus[ZEPHYRUM]  = ((f64)t->a_x[k] + t->b_x[k]) / 2.0;
+            oculus[II]        = ((f64)t->a_z[k] + t->b_z[k]) / 2.0;
+            oculus[I]         = (f64)t->y[k] + 3.0 * U;
+            n                 = _visa(o, oculus);
+            m->e_via          = MAX(m->e_via, n);
+            m->e_via_summa   += (f64)n;
+            m->stationes++;
+        }
+    }
+}
+
+interior b32
+_metiri (
+     Piscina* piscina,
+    Optiones* q)
+{
+    Mensurae* m = (Mensurae*)piscina_allocare(piscina,
+        magnitudo(Mensurae));
+    s32 k;
+
+    memset(m, 0, magnitudo(Mensurae));
+    m->frons_minima = 1.0e9;
+    per (k = ZEPHYRUM; k < q->semina; k++)
+    {
+        PiscinaNotatio ante = piscina_notare(piscina);
+        Oppidum*       o    = oppidum_struere(piscina, &q->praecepta,
+            oppidum_clivi_altitudo, &q->clivus);
+
+        si (!o)
+        {
+            redde FALSUM;
+        }
+        _unum_metiri(o, m);
+        q->praecepta.semen++;
+        q->clivus.semen++;
+        piscina_reficere(piscina, ante);
+    }
+    si (!m->clivorum || !m->stationes)
+    {
+        redde FALSUM;
+    }
+    qsort(m->clivi, (memoriae_index)m->clivorum, magnitudo(f64),
+        _minor_prius);
+    printf("clivus sub pariete: medius %.2f  nonaginta centesimae %.2f  "
+        "maximus %.2f  (latera %d)\n", m->clivi[m->clivorum / II],
+        m->clivi[m->clivorum * 9 / 10], m->clivi[m->clivorum - I],
+        (integer)m->clivorum);
+    printf("frontes %.1f .. %.1f  latera usque ad %.1f  parietes usque "
+        "ad %.1f\n", m->frons_minima, m->frons_maxima,
+        m->longitudo_maxima, m->paries_maximus);
+    printf("aedificia usque ad %d  visa: e valle %d, e via usque ad %d, "
+        "fere %.1f (stationes %d)\n", (integer)m->domus_maximae,
+        (integer)m->e_valle, (integer)m->e_via,
+        m->e_via_summa / (f64)m->stationes, (integer)m->stationes);
+    redde VERUM;
+}
+
 /* Redde: summa vitiorum */
 interior s32
 _iudicare (
@@ -538,9 +800,10 @@ principale (
 
     si (   argc < II || !_optiones_legere(argc, argv, &q)
         || (strcmp(argv[I], "pingere") && strcmp(argv[I], "enumerare")
-            && strcmp(argv[I], "iudicare")))
+            && strcmp(argv[I], "iudicare")
+            && strcmp(argv[I], "metiri")))
     {
-        fprintf(stderr, "usus: oppidum pingere -o VIA.png | enumerare | iudicare "
+        fprintf(stderr, "usus: oppidum pingere -o VIA.png | enumerare | iudicare | metiri "
             "[-semen N] [-collis N] [-latitudo N] [-longitudo N] "
             "[-viae N] [-turris N] [-suburbium N] [-gradus N] "
             "[-scala N]\n");
@@ -556,6 +819,12 @@ principale (
     si (strcmp(argv[I], "iudicare") == ZEPHYRUM)
     {
         exitus = _iudicare(piscina, &q) ? I : ZEPHYRUM;
+        piscina_destruere(piscina);
+        redde exitus;
+    }
+    si (strcmp(argv[I], "metiri") == ZEPHYRUM)
+    {
+        exitus = _metiri(piscina, &q) ? ZEPHYRUM : I;
         piscina_destruere(piscina);
         redde exitus;
     }
