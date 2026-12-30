@@ -4904,6 +4904,14 @@ _sectio_qualitas (
         _sine_corpore(c);
         redde;
     }
+    /* textura alba: colorem non mutat */
+    q->texturae                        = (Imago*)_locus(c, magnitudo(Imago));
+    q->texturarum                      = I;
+    q->texturae[ZEPHYRUM].latitudo     = XVI;
+    q->texturae[ZEPHYRUM].altitudo     = XVI;
+    q->texturae[ZEPHYRUM].pixela       = (i8*)_locus(c, CCLVI * IV);
+    memset(q->texturae[ZEPHYRUM].pixela, 255, CCLVI * IV);
+    q->materiae[ZEPHYRUM].textura      = ZEPHYRUM;
     CREDO_NECESSE(statua_finire(q, c->piscina));
     CREDO_VERUM(statua_pictrix_parare(s.sp, q));
     l              = _locatas(c, &q, NIHIL, I, VERUM);
@@ -4935,6 +4943,16 @@ _sectio_qualitas (
     CREDO_AEQUALIS_I32(parca.metae, 256u * 256u * IV + VIII
         + LATA * ALTA / IV * (VIII + IV));
     CREDO_AEQUALIS_I32(parca.vertices, plena.vertices);
+
+    CREDO_GRADUS("textura statuae iam paratae statim minuitur");
+    qualitas = statua_pictrix_qualitas_ordinaria();
+    qualitas.texturae_latus = IV;
+    statua_pictrix_qualitatem_ponere(s.sp, &qualitas);
+    pictrix_memoria(s.pictrix, &parca);
+    CREDO_MINOR_I32(parca.texturae, plena.texturae);
+    CREDO_VERUM(statua_pictrix_parata(s.sp, q));
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &n));
+    CREDO_VERUM(_prope(MEDIUM(&s), medium));
 
     CREDO_GRADUS("umbrator simplex lucem ambientem eandem dat");
     qualitas = statua_pictrix_qualitas_ordinaria();
@@ -4976,6 +4994,7 @@ _sectio_qualitas (
     CREDO_VERUM(memcmp(prior, s.quadrum, octeti) == ZEPHYRUM);
     pictrix_memoria(s.pictrix, &parca);
     CREDO_AEQUALIS_I32(parca.metae, plena.metae);
+    CREDO_AEQUALIS_I32(parca.texturae, plena.texturae);
     _scaenam_claudere(&s);
 }
 

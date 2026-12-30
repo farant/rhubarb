@@ -1118,3 +1118,9 @@ Traps:
 - "Skip tiny" first judged single parts by radius/distance. The dungeon camera is far away with a narrow field, so hero, enemies, doors and wall pieces vanished. Now the whole statue is judged, with the field of view, and anything with animation cycles is always drawn.
 - Long run minus short run is NOT a frame time in the first hundreds of frames: the world is still being built. Use "cauda" after 400 frames.
 - Textures at 64 lose the mushroom's spots; 128 keeps them.
+
+## 2026-12-29 - "Potato" as a setting
+
+`pictura.tuber` (include/pictura_constitutio.h), off by default. Walker: F3 anywhere, or left/right in the character list; `harena`: first line of the Tab list; runs without a person: `-tuber 120,300` flips it at those frames. `-qualitas` on the command line wins over the setting. The setting can change while statues are prepared, so `statua_pictrix_qualitatem_ponere` now remakes the textures of prepared statues when their size limit changes: anything that later drops CPU pixels after upload must keep a way to do this.
+
+The dungeon memory puzzle (smallest preset 355 MiB, potato 195) was the measurement, not the preset. On the Mac mini Metal grows its own pool of working memory (IOAccelerator, ~20 MB to ~200 MB) while hidden runs draw frames without a pause. Without shadows more frames per second go by, so the short run already caught the grown pool; a 60,000 frame potato run reaches 424 MiB as well, then the pool turns "reclaimable". Our own accounted memory is lower without shadows (metae 1.8 against 5.9 MB). For dungeon memory compare `footprint` of runs long enough, or the "onus" line.

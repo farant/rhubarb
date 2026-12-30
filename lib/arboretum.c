@@ -5,6 +5,7 @@
 #include "arboretum.h"
 #include "genitor.h"
 #include "genitor_saxum.h"
+#include "statua_copia.h"
 
 #include <math.h>
 #include <string.h>
@@ -36,6 +37,30 @@ _formam_aptare (
         f->apertura);
     redde s->truncus[ZEPHYRUM]
         + (s->truncus[I] - s->truncus[ZEPHYRUM]) * f->aetas;
+}
+
+/* genitor multum allocat quod forma finita non eget (formae per ludum
+ * totum vivunt): in piscina laboris gignitur, compacta copiatur */
+#define PISCINA_LABORIS  ((memoriae_index)MXXIV * MXXIV)
+
+interior Statua*
+_gignere (
+           constans Genitor* genitor,
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+    Piscina* labor = piscina_generare_dynamicum("arboretum",
+        PISCINA_LABORIS);
+     Statua* statua;
+
+    si (!labor)
+    {
+        redde genitor_gignere(genitor, petitio, piscina);
+    }
+    statua = statua_copiare(genitor_gignere(genitor, petitio, labor),
+        NIHIL, ZEPHYRUM, piscina);
+    piscina_destruere(labor);
+    redde statua;
 }
 
 interior f32
@@ -292,7 +317,7 @@ arboretum_genus_gignere (
         exitus->truncus        = s->aptare
             ? s->aptare(&f) : _formam_aptare(s, &f);
         exitus->ventosa = f.ventosa;
-        statua = genitor_gignere(f.genitor, &f.petitio, piscina);
+        statua = _gignere(f.genitor, &f.petitio, piscina);
         si (statua)
         {
             exitus->statua = statua;
@@ -343,7 +368,7 @@ arboretum_saxa_gignere (
             (f32)(k % V) - 2.0f);
         (vacuum)genitor_valorem_ponere(g, &petitio,
             genitor_parametrum_invenire(g, "tabula"), 2.0f);
-        statua = genitor_gignere(g, &petitio, piscina);
+        statua = _gignere(g, &petitio, piscina);
         si (statua)
         {
             a->saxa[numerus++] = statua;

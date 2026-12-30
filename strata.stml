@@ -66,7 +66,7 @@
              moduli="proscaenium ligamina"/>
     <familia titulus="statua"
              moduli="statua statua_pictura statua_glb statua_glb_scriptor
-                     statua_structor statua_mensura statua_iunctio statua_locatae statua_pictrix
+                     statua_structor statua_mensura statua_iunctio statua_copia statua_locatae statua_pictrix
                      statua_pictrix_umbratores stereometria"/>
     <familia titulus="particulae" moduli="particulae"/>
     <familia titulus="auditus" moduli="mixtura auditus"/>
@@ -111,6 +111,8 @@
              descriptio="mundus latus terram generatam regit"
              utitur="orbis terrenum"/>
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
+    <familia titulus="pictura_qualitas" moduli="pictura_qualitas pictura_constitutio"
+             descriptio="quantum operae pictura poscat: optio lineae et pictura simplex tabulae communis"/>
     <familia titulus="acies" moduli="acies_visus acies_visus_constitutio"
              descriptio="acies visus circa personam: quid acutum maneat"/>
     <familia titulus="arboretum" moduli="arboretum" utitur="genitor terrenum"/>

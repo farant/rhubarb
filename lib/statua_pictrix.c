@@ -1456,19 +1456,90 @@ _simplices_parare (
     redde VERUM;
 }
 
+/* texturae statuae inscriptae; quae defit SINE_INDICE est */
+interior b32
+_texturas_tenere (
+      StatuaPictrix* sp,
+         Inscriptio* in,
+    constans Statua* statua)
+{
+    b32 bene = VERUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; bene && k < statua->texturarum; k++)
+    {
+        /* tabula (relevum, asperitas) leniter legitur: gradus
+         * minores accipit; textura coloris pixelum proximum, nisi
+         * materiae proiectae est (leniter et ea legitur) */
+        b32 tabula = FALSUM;
+        i32 m;
+
+        per (m = ZEPHYRUM; m < statua->materiarum; m++)
+        {
+            si (   statua->materiae[m].tabula_normalium == k + I
+                || statua->materiae[m].tabula_physica   == k + I
+                || (   statua->materiae[m].proiecta > 0.0f
+                    && statua->materiae[m].textura == (s32)k))
+            {
+                tabula = VERUM;
+            }
+        }
+        in->texturae[k] = _texturam_tenere(sp, &statua->texturae[k],
+            tabula);
+        bene = in->texturae[k] >= ZEPHYRUM;
+    }
+    redde bene;
+}
+
+/* mensura texturarum mutata est: omnes solvuntur, deinde denuo fiunt
+ * (primum omnes, nam statuae plures eandem tenent). Quae fieri nequit
+ * dimittitur et in pictione proxima iterum paratur */
+interior vacuum
+_texturas_renovare (
+    StatuaPictrix* sp)
+{
+    Inscriptio* in;
+           i32  j;
+           i32  k;
+
+    per (k = ZEPHYRUM; k < STATUA_PICTRIX_STATUAE_MAXIMAE; k++)
+    {
+        in = &sp->inscriptiones[k];
+        per (j = ZEPHYRUM; in->statua && j < in->texturarum; j++)
+        {
+            _texturam_dimittere(sp, in->texturae[j]);
+            in->texturae[j] = SINE_INDICE;
+        }
+    }
+    per (k = ZEPHYRUM; k < STATUA_PICTRIX_STATUAE_MAXIMAE; k++)
+    {
+        in = &sp->inscriptiones[k];
+        si (in->statua && !_texturas_tenere(sp, in, in->statua))
+        {
+            statua_pictrix_dimittere(sp, in->statua);
+        }
+    }
+}
+
 vacuum
 statua_pictrix_qualitatem_ponere (
                      StatuaPictrix* sp,
     constans StatuaPictrixQualitas* qualitas)
 {
     i32 latus;
+    i32 texturae_latus;
 
     si (!sp || !sp->ordo)
     {
         redde;
     }
-    sp->qualitas = qualitas ? *qualitas
+    texturae_latus  = sp->qualitas.texturae_latus;
+    sp->qualitas    = qualitas ? *qualitas
         : statua_pictrix_qualitas_ordinaria();
+    si (sp->qualitas.texturae_latus != texturae_latus)
+    {
+        _texturas_renovare(sp);
+    }
     si (sp->qualitas.umbrator_simplex && !_simplices_parare(sp))
     {
         sp->qualitas.umbrator_simplex = FALSUM;
@@ -1555,31 +1626,10 @@ statua_pictrix_parare (
             redde FALSUM;
         }
     }
-    per (k = ZEPHYRUM; k < statua->texturarum; k++)
+    si (!_texturas_tenere(sp, in, statua))
     {
-        /* tabula (relevum, asperitas) leniter legitur: gradus
-         * minores accipit; textura coloris pixelum proximum, nisi
-         * materiae proiectae est (leniter et ea legitur) */
-        b32 tabula = FALSUM;
-        i32 m;
-
-        per (m = ZEPHYRUM; m < statua->materiarum; m++)
-        {
-            si (   statua->materiae[m].tabula_normalium == k + I
-                || statua->materiae[m].tabula_physica   == k + I
-                || (   statua->materiae[m].proiecta > 0.0f
-                    && statua->materiae[m].textura == (s32)k))
-            {
-                tabula = VERUM;
-            }
-        }
-        in->texturae[k] = _texturam_tenere(sp, &statua->texturae[k],
-            tabula);
-        si (in->texturae[k] < ZEPHYRUM)
-        {
-            statua_pictrix_dimittere(sp, statua);
-            redde FALSUM;
-        }
+        statua_pictrix_dimittere(sp, statua);
+        redde FALSUM;
     }
     redde VERUM;
 }

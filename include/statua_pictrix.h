@@ -121,8 +121,8 @@ nomen structura {
     f32 umbrarum_ratio;     /* distantia umbrarum per hanc
                              * multiplicatur */
     i32 texturae_latus;     /* textura maior per dimidia minuitur;
-                             * ZEPHYRUM: numquam. Statuas iam paratas
-                             * non mutat */
+                             * ZEPHYRUM: numquam. Mutata: texturae
+                             * statuarum paratarum denuo fiunt */
     f32 res_minima;         /* statua tota omittitur si radius eius
                              * in pictura hac parte dimidiae
                              * altitudinis minor est; 0: nulla. Quae

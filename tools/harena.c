@@ -109,6 +109,7 @@
 #include "horologium_ludi.h"
 #include "hypogeum_constitutio.h"
 #include "lectiones.h"
+#include "pictura_constitutio.h"
 #include "pictura_qualitas.h"
 #include "piscina.h"
 #include "provenientia.h"
@@ -201,6 +202,9 @@ nomen structura {
                  Pugna  prior;
             PugnaMores  mores;
            HarenaMores  visus;
+          PicturaMores  picturae;
+                   b32  tuber;           /* pictura simplex nunc valet */
+                   b32  qualitas_data;   /* -qualitas vincit */
          HypogeumMores  incolarum;
                    b32  in_hypogeo;     /* pro conclavi */
        HarenaDescensus  descensus;
@@ -601,6 +605,7 @@ _tabulam_parare (
     causa.textus[ZEPHYRUM]  = '\0';
     cursus->mores           = pugna_mores_ordinarii();
     cursus->visus           = harena_mores_ordinarii();
+    cursus->picturae        = pictura_mores_ordinarii();
     cursus->incolarum       = hypogeum_mores_ordinarii();
     cursus->in_hypogeo      = o->hypogeum;
     cursus->gigantis        = gigas_mores_ordinarii();
@@ -620,6 +625,8 @@ _tabulam_parare (
     cursus->tabula        = constitutio_creare(cursus->piscina);
     si (   !cursus->tabula
         /* prima: ordine declarationis in tabella stant */
+        || !pictura_constitutio_instituere(cursus->tabula,
+            &cursus->picturae, &causa)
         || !artes_mores_instituere(cursus->tabula, &cursus->artium,
             &causa)
         || !harena_iactus_mores_instituere(cursus->tabula,
@@ -641,11 +648,13 @@ _tabulam_parare (
         || !vehiculum_constitutio_instituere(cursus->tabula,
             &cursus->vehiculorum, &causa)
         || !constitutio_tabella_initiare(&cursus->tabella,
-            cursus->tabula, o->circus ? "vehiculum harena"
+            cursus->tabula, o->circus ? "pictura vehiculum harena"
             : o->hypogeum
-            ? "artes iactus elementa pugna harena hypogeum merces"
-            : (o->trucum ? "trux pugna harena" : o->gigas
-            ? "gigas pugna harena" : "pugna harena")))
+            ? "pictura artes iactus elementa pugna harena hypogeum"
+              " merces"
+            : (o->trucum ? "pictura trux pugna harena" : o->gigas
+            ? "pictura gigas pugna harena" : "pictura pugna harena")))
+
     {
         fprintf(stderr, "harena: %s\n", causa.textus);
         redde FALSUM;
@@ -2069,6 +2078,23 @@ _defectus_curare (
 }
 
 /* @pars: ubi inter gradum priorem et praesentem */
+/* numerus "pictura.tuber" mutatus in pictricem; ludus idem manet */
+interior vacuum
+_picturam_curare (
+    Cursus* cursus)
+{
+    StatuaPictrixQualitas qualitas = pictura_tuberis_qualitas();
+
+    si (   cursus->qualitas_data
+        || cursus->tuber == cursus->picturae.tuber)
+    {
+        redde;
+    }
+    cursus->tuber = cursus->picturae.tuber;
+    statua_pictrix_qualitatem_ponere(cursus->fenestra.pro.sp,
+        cursus->tuber ? &qualitas : NIHIL);
+}
+
 interior vacuum
 _pingere (
     Cursus* cursus,
@@ -2081,6 +2107,7 @@ _pingere (
             i32 altitudo;
     HarenaMores visus = _visus(cursus);
 
+    _picturam_curare(cursus);
     si (!pictrix_quadrum_incipere(cursus->fenestra.pro.pictrix,
         RGB(X, XVI, XX)))
     {
@@ -3052,6 +3079,7 @@ _ludere (
             " graphics card\n");
         redde I;
     }
+    cursus->qualitas_data = o->qualitas != NIHIL;
     si (!pictura_qualitatem_legere(o->qualitas, &qualitas))
     {
         (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
