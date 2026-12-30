@@ -15,7 +15,10 @@
 # aedificatur. In Windows solae bibliothecae sine vocatione
 # systematis adhuc currunt (piscina, chorda).
 
+# 'via -- verba...' = argumenta programmatis (M6 III.1).
+
 # ---- scripta ad hoc scripta ----
+officina/probationes/fixa/scripta/argumenta_programmatis.c -- -n 3 salve --munde
 officina/probationes/fixa/scripta/bibliothecae_domus.c
 officina/probationes/fixa/scripta/fila_domus.c
 officina/probationes/fixa/scripta/magnitudines_hospitis.c

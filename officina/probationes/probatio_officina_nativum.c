@@ -8026,7 +8026,74 @@ _sectio_pura_altera (
 
 }
 
+/* functio initialis NATIVA argumenta accipit: integra in x, fluitans
+ * in d (currere_cum), et 'main' argc/argv programmatis */
+interior vacuum
+_sectio_initium_cum_argumentis (
+    CredoContextus* c)
+{
+    constans character* textus_literis =
+        "modulus \"probatio/initium.medulla\"\n"
+        "\n"
+        "functio $mixta (s32 %a, f64 %x, s32 %b) -> s32\n"
+        "@initium:\n"
+        "    %i = integrare.f64.s32 %x\n"
+        "    %s = addere.s32 %a, %i\n"
+        "    %t = subtrahere.s32 %s, %b\n"
+        "    redde %t\n"
+        "\n"
+        "functio $main (s32 %argc, i64 %argv) -> s32\n"
+        "@initium:\n"
+        "    %l = addere.i64 %argv, 8\n"
+        "    %v = legere.i64 %l\n"
+        "    %o = legere.i8 %v\n"
+        "    %s = addere.s32 %o, %argc\n"
+        "    redde %s\n";
+    constans character* datae[II];
+             Machinula* m;
+       MachinulaExitus  exitus;
+                chorda  causa;
+                   i64  argumenta[III];
+                   i32  k;
+    unio { f64 f; i64 v; } u;
+
+    CREDO_NECESSE (_parare(c->piscina));
+    m = _machinulam_parare(c->piscina, textus_literis);
+    CREDO_NECESSE_NON_NIHIL (m);
+    u.f                  = 12.75;
+    argumenta[ZEPHYRUM]  = XL;
+    argumenta[I]         = u.v;
+    argumenta[II]        = X;
+    datae[ZEPHYRUM]      = "programma";
+    datae[I]             = "(";       /* 40 */
+    CREDO_VERUM (machinula_argumenta_programmatis_ponere(m, II,
+        datae));
+    /* cursus I interpretatus, cursus II nativus */
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        exitus = machinula_currere_cum(m, _ch("mixta"), argumenta,
+            III);
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+        CREDO_VERUM (exitus.codex == (s64)XLII);
+        exitus = machinula_currere(m, _ch("main"));
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+        CREDO_VERUM (exitus.codex == (s64)XLII);
+        exitus = machinula_currere_cum(m, _ch("mixta"), argumenta,
+            II);
+        CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+        si (k == ZEPHYRUM)
+        {
+            CREDO_VERUM (machinula_nativum_compilare(m, _ch("mixta"),
+                &causa));
+            CREDO_VERUM (machinula_nativum_compilare(m, _ch("main"),
+                &causa));
+        }
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "initium cum argumentis", _sectio_initium_cum_argumentis,
+        _sectionem_parare, _sectionem_purgare, NIHIL, NIHIL },
     { "parare", _sectio_parare, _sectionem_parare, _sectionem_purgare,
         NIHIL,
         NIHIL },

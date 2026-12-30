@@ -65,7 +65,6 @@ _sectio_primum (
               chorda ante;
               chorda post;
 
-    _locum_parare(c);
 
     /* nihil adhuc */
     CREDO_VERUM(ambulator_servata_legere(&s, PRIMA));
@@ -102,7 +101,6 @@ _sectio_plura (
      LudusServatusStatus  status;
     PossessionesServatae* tentum;
 
-    _locum_parare(c);
     CREDO_VERUM(_scribere(PRIMA, "", "", CXXIII, C, c->piscina));
     _viam(via, "persona-2.volumen");
     CREDO_VERUM(_scribere(via, "fox", "Hazel", VII, CC, c->piscina));
@@ -140,7 +138,6 @@ _sectio_seponere (
     AmbulatorServata s;
            character via[DCCC];
 
-    _locum_parare(c);
     _viam(via, "persona-2.volumen");
     CREDO_VERUM(_scribere(PRIMA, "", "", CXXIII, C, c->piscina));
     CREDO_VERUM(_scribere(via, "fox", "Hazel", VII, CC, c->piscina));
@@ -178,7 +175,6 @@ _sectio_plenum (
            character longa[AMBULATOR_SERVATORUM_VIA + I];
                  i32 k;
 
-    _locum_parare(c);
     per (k = ZEPHYRUM; k < AMBULATOR_SERVATA_MAXIMA; k++)
     {
         CREDO_VERUM(ambulator_servata_legere(&s, PRIMA));
@@ -199,10 +195,11 @@ _sectio_plenum (
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
-    { "primum", _sectio_primum, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "plura", _sectio_plura, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "seponere", _sectio_seponere, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "plenum", _sectio_plenum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "primum", _sectio_primum, _locum_parare, NIHIL, NIHIL, NIHIL },
+    { "plura", _sectio_plura, _locum_parare, NIHIL, NIHIL, NIHIL },
+    { "seponere", _sectio_seponere, _locum_parare, NIHIL, NIHIL,
+        NIHIL },
+    { "plenum", _sectio_plenum, _locum_parare, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

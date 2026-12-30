@@ -530,6 +530,14 @@ void machinula_ansas_claudere(Machinula* machinula);
 int machinula_est_proles(const Machinula* machinula);
 MachinulaExitus machinula_currere(Machinula* machinula,
     OfficinaChorda titulus_functionis);
+/* idem cum valoribus: verba canonica LXIV ordine parametrorum;
+ * numerus dispar = halitus VITIUM */
+MachinulaExitus machinula_currere_cum(Machinula* machinula,
+    OfficinaChorda titulus_functionis,
+    const unsigned long long* argumenta, int numerus);
+/* argc et argv functionis 'main' (textus in regionem copiantur) */
+int machinula_argumenta_programmatis_ponere(Machinula* machinula,
+    unsigned int numerus, const char* const* argumenta);
 unsigned long long machinula_numerus_instructionum(
     const Machinula* machinula);
 unsigned long long machinula_numerus_op(const Machinula* machinula,
