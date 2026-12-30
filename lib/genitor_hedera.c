@@ -138,6 +138,8 @@ _hederam_gignere (
                            f32 pars = ((f32)j + 1.0f) / (f32)folia;
             StereometriaVector novum;
             StereometriaVector basis;
+                           f32 gyrus;
+                           f32 nutus;
                            f32 latus = j & I ? 1.0f : -1.0f;
                            f32 m = v[PAR_FOLIUM] * (1.1f - 0.4f * pars)
                                * _inter(&sors, 0.8f, 1.2f);
@@ -155,9 +157,12 @@ _hederam_gignere (
             punctum  = novum;
             basis    = novum;
             basis.y  += 0.03f + 0.04f * sors_f32(&sors);
-            _folium_struere(structor, materiae[genus], basis,
-                versus + latus * _inter(&sors, 0.5f, 1.3f),
-                _inter(&sors, -0.1f, 0.35f), m);
+            /* sortes ante vocationem: ordo argumentorum in machinis
+             * differt */
+            gyrus  = versus + latus * _inter(&sors, 0.5f, 1.3f);
+            nutus  = _inter(&sors, -0.1f, 0.35f);
+            _folium_struere(structor, materiae[genus], basis, gyrus,
+                nutus, m);
         }
     }
     redde statua_structor_finire(structor);

@@ -156,8 +156,11 @@ _cupressum_gignere (
                 r * (f32)sin((f64)a));
         }
     }
-    apex = stereometria_vector(_inter(&sors, -0.1f, 0.1f), altitudo,
-        _inter(&sors, -0.1f, 0.1f));
+    /* sortes singulae, singulis sententiis: ordo argumentorum in
+     * machinis differt */
+    apex    = stereometria_vector(0.0f, altitudo, 0.0f);
+    apex.x  = _inter(&sors, -0.1f, 0.1f);
+    apex.z  = _inter(&sors, -0.1f, 0.1f);
     per (k = ZEPHYRUM; k < ANULI; k++)
     {
         per (j = ZEPHYRUM; j < LATERA; j++)
