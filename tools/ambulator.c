@@ -4382,7 +4382,6 @@ _sermonem_parare (
 {
     si (   !sermo_mercatoris_incipere(&cursus->sermo, SARCINA_LINGUAE,
             cursus->piscina)
-        || !cursus->pro.pictrix
         || !sermo_machinam_ligare(&cursus->sermo, cursus->pro.pictrix))
     {
         fprintf(stderr, "ambulator: mercator tacet (" SARCINA_LINGUAE
@@ -4412,7 +4411,6 @@ _castra_parare (
 
     (vacuum)ambulator_castra_incipere(&cursus->castra, cursus->piscina,
         (i64)optiones->terrenum, mercator.statua);
-    _sermonem_parare(cursus, optiones);
     si (!cursus->asseclarum_pictura)
     {
         _asseclas_parare(cursus);
@@ -7193,6 +7191,10 @@ _pictricem_parare (
     {
         (vacuum)cadentia_viva_initiare(&cursus->cadentia,
             cursus->piscina);
+    }
+    si (cursus->castra.valet && cursus->pro.pictrix)
+    {
+        _sermonem_parare(cursus, optiones);
     }
     _notare(cursus, !cursus->pro.pictrix ? "pictrix: deest"
         : cursus->pro.sp ? "pictrix: parata"
