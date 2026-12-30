@@ -49,4 +49,13 @@ oppidum_loci_solum (
                       f32  x,
                       f32  z);
 
+/* punctum oppidi (oppidum.h, oppidum_rete.h) in mundo: x, y, z */
+vacuum
+oppidum_retis_locus (
+    constans OppidumLocus* locus,
+                      s32  x,
+                      s32  y,
+                      s32  z,
+                      f32* mundi);
+
 #endif /* OPPIDUM_LOCUS_H */

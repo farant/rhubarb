@@ -183,3 +183,21 @@ oppidum_loci_solum (
         - OPPIDUM_LOCUS_X), _partes(z - OPPIDUM_LOCUS_Z))
             / (f32)OPPIDUM_UNITAS;
 }
+
+vacuum
+oppidum_retis_locus (
+    constans OppidumLocus* locus,
+                      s32  x,
+                      s32  y,
+                      s32  z,
+                      f32* mundi)
+{
+    si (locus && mundi)
+    {
+        mundi[ZEPHYRUM]  = (f32)x / (f32)OPPIDUM_UNITAS
+            + OPPIDUM_LOCUS_X;
+        mundi[I]         = (f32)y / (f32)OPPIDUM_UNITAS + locus->libra;
+        mundi[II]        = (f32)z / (f32)OPPIDUM_UNITAS
+            + OPPIDUM_LOCUS_Z;
+    }
+}
