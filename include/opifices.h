@@ -58,6 +58,10 @@
  *                    scriptibilis, nullum malloc praeter piscinam
  *                    datam, nulla impressio. Imagines et statuae in
  *                    ingressu LEGUNTUR solum.
+ *   statua_copia, terrenum_petra, terrenum_umor, terrenum_hedera
+ *                    2026-12-30: lectae; nulla variabilis communis
+ *                    scriptibilis, memoria ex piscina data, nulla
+ *                    impressio.
  *
  * NON licet sine opere: internamentum (tabula communis), filum et
  * lectiones (canalis), pictrix et quidquid machinam graphicam
