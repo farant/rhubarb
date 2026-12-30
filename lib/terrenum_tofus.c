@@ -174,6 +174,7 @@ terrenum_tofus_ordinarius (
     t.unda     = 170.0f;
     t.spatium  = 14.0f;
     t.ruina    = 0.6f;
+    t.color    = TOFUS_COLOR_AUREUS;
     redde t;
 }
 

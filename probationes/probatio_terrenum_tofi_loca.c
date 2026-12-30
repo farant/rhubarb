@@ -5,6 +5,7 @@
 #include "piscina.h"
 #include "credo.h"
 #include "terrenum_tofi_loca.h"
+#include <string.h>
 
 #define SEMINA  V
 
@@ -204,6 +205,63 @@ _sectio_cava (
     }
 }
 
+/* coni: in valle, inter se distantes; stratum pileorum planitiei
+ * proximum et longe supra solum; ordo idem quacumque capacitate */
+interior vacuum
+_sectio_coni (
+    CredoContextus* c)
+{
+    i32 semen;
+
+    (vacuum)c;
+    per (semen = I; semen <= SEMINA; semen++)
+    {
+        TerrenumRegio     regio = terrenum_regio(semen,
+            TERRENUM_PLAGA_PINETUM);
+        TerrenumTofiLocus l;
+        TerrenumTofiConus p[TERRENUM_TOFI_CONI_MAXIMI];
+        TerrenumTofiConus q[X];
+        f32               planities;
+        i32               n;
+        i32               k;
+        i32               j;
+
+        CREDO_VERUM (terrenum_tofi_locum_ponere(TERRENUM_TOFI_CONI,
+            &regio, &l));
+        planities  = terrenum_altitudo(&regio, 200.0f, 0.0f);
+        n          = terrenum_tofi_loci_coni(&l, p,
+            TERRENUM_TOFI_CONI_MAXIMI);
+        CREDO_VERUM (n >= XXX);
+        per (k = ZEPHYRUM; k < n; k++)
+        {
+            f32 h = terrenum_altitudo(&regio, p[k].x, p[k].z);
+            f32 longa = 0.5f * terrenum_tofi_coni_forma(p[k].forma)
+                .altitudo;
+
+            CREDO_VERUM (terrenum_tofi_loci_ripa(&l, p[k].x, p[k].z)
+                < 0.0f);
+            CREDO_VERUM (p[k].libra - h > 20.0f);
+            /* pes sub humo latet */
+            CREDO_VERUM (p[k].libra - longa < h);
+            CREDO_VERUM (planities - p[k].libra < 4.0f
+                && p[k].libra - planities < 1.0f);
+            CREDO_VERUM (p[k].forma < TERRENUM_TOFI_CONI_FORMAE);
+            per (j = ZEPHYRUM; j < k; j++)
+            {
+                f32 dx   = p[k].x - p[j].x;
+                f32 d_z  = p[k].z - p[j].z;
+
+                CREDO_VERUM (dx * dx + d_z * d_z > 64.0f);
+            }
+        }
+        CREDO_AEQUALIS_I32 (terrenum_tofi_loci_coni(&l, q, X), X);
+        CREDO_VERUM (memcmp(p, q, magnitudo(q)) == ZEPHYRUM);
+        l.genus = TERRENUM_TOFI_VALLIS;
+        CREDO_AEQUALIS_I32 (terrenum_tofi_loci_coni(&l, q, X),
+            ZEPHYRUM);
+    }
+}
+
 /* terra propinqua et longinqua (nuda) eadem: aliter spinae procul */
 interior vacuum
 _sectio_terra (
@@ -243,6 +301,8 @@ _sectio_nihil (
         TERRENUM_TOFI_MONS);
     CREDO_AEQUALIS_I32 (terrenum_tofi_locus_ex_titulo("cava"),
         TERRENUM_TOFI_CAVA);
+    CREDO_AEQUALIS_I32 (terrenum_tofi_locus_ex_titulo("coni"),
+        TERRENUM_TOFI_CONI);
     CREDO_AEQUALIS_I32 (terrenum_tofi_locus_ex_titulo("roma"),
         TERRENUM_TOFI_LOCORUM);
     CREDO_AEQUALIS_I32 (terrenum_tofi_locus_ex_titulo(NIHIL),
@@ -258,6 +318,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "lingua", _sectio_lingua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mons", _sectio_mons, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cava", _sectio_cava, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "coni", _sectio_coni, NIHIL, NIHIL, NIHIL, NIHIL },
     { "terra", _sectio_terra, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nihil", _sectio_nihil, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

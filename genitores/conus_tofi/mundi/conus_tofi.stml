@@ -1,0 +1,4 @@
+<mundus titulus="one tuff cone: every setting is live, height first" latus="110" tumuli="0" semen="1" tempus="1">
+  <vacuum x="-20" z="36" radius="3"/>
+  <res genitor="conus_tofi" x="0" z="-4" obstaculum="8" forma="1"><par titulus="color" valor="4"/></res>
+</mundus>

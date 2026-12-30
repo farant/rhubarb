@@ -178,7 +178,7 @@
     <familia titulus="grex" moduli="grex grex_constitutio"/>
     <familia titulus="genitor"
              moduli="genitor genitores genitores_ordinarii genitor_acer genitor_betula genitor_cautes
-                     genitor_conifera genitor_culmus genitor_cupressus
+                     genitor_conifera genitor_conus_tofi genitor_culmus genitor_cupressus
                      genitor_electa genitor_electum
                      genitor_filix genitor_frutex genitor_granitum genitor_hedera genitor_lapis
                      genitor_latifolia genitor_lectio genitor_moles

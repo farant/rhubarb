@@ -19,6 +19,7 @@
 /* <aedilis corpus="lib/terrenum_tofus.c"/> */
 
 #include "latina.h"
+#include "tofus.h"
 #include "piscina.h"
 #include "stereometria.h"
 
@@ -28,6 +29,7 @@ nomen structura {
     f32 unda;      /* latitudo arearum, in unitatibus */
     f32 spatium;   /* inter iuncturas rectas, pedes (3.3.2) */
     f32 ruina;     /* 0 .. 1: arena et moles ad pedem */
+    i32 color;     /* TOFUS_COLOR_* (tofus.h): lacteus aut aureus */
 } TerrenumTofus;
 
 /* genera triangulorum */

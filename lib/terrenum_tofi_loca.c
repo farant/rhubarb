@@ -39,6 +39,15 @@
 #define CAVAE_PLANA     120.0f   /* iter fere planum, altissimum */
 #define CAVAE_LONGA     250.0f   /* hic planitiem attingit */
 
+/* coni: vallis lata circa z = 0, utrimque in forram coit */
+#define CONORUM_STRATUM 29.0f    /* pilei, supra aquam */
+#define CONORUM_SUMMUM  30.5f
+#define CONORUM_CAMPUS  3.4f
+#define CONORUM_FORRA   12.0f
+#define CONORUM_LATA    66.0f
+#define CONORUM_CELLA   21.0f
+#define RIVUS_CONORUM   839u
+
 /* loca (indices ponderum) */
 #define LOCUS_AGRI      ZEPHYRUM
 #define LOCUS_UDUS      I
@@ -462,6 +471,162 @@ _cavae_altitudo (
             semi + scamnum + PARIES * 0.8f, d)));
 }
 
+/* ==================================================
+ * Coni
+ * ================================================== */
+
+TerrenumTofiConiForma
+terrenum_tofi_coni_forma (
+    i32 index)
+{
+    /* altitudo LX: pes II aut III unitates sub humo */
+    hic_manens constans TerrenumTofiConiForma
+        FORMAE[TERRENUM_TOFI_CONI_FORMAE] = {
+        { 60.0f, 38.0f, 14.0f, 0.62f, 2.4f, 1.0f },
+        { 60.0f, 33.0f, 11.0f, 0.70f, 1.8f, 1.0f },
+        { 60.0f, 20.0f, 13.0f, 0.52f, 0.9f, 1.0f },
+        { 60.0f, 46.0f, 12.0f, 0.60f, 2.2f, 3.0f },
+        { 60.0f, 40.0f, 10.0f, 0.62f, 1.6f, 2.0f },
+        { 60.0f, 36.0f,  0.0f, 0.60f, 2.4f, 1.0f },
+        { 60.0f, 30.0f,  0.0f, 0.60f, 1.6f, 1.0f },
+        { 60.0f, 44.0f,  0.0f, 0.60f, 2.6f, 2.0f }
+    };
+
+    redde FORMAE[index < TERRENUM_TOFI_CONI_FORMAE ? index
+        : TERRENUM_TOFI_CONI_FORMAE - I];
+}
+
+interior f32
+_conorum_medium (
+    constans TerrenumTofiLocus* l,
+                           f32  z)
+{
+    redde 16.0f * _strepitus(z / 90.0f, 30.5f, RIVUS_CURSUS, l->semen);
+}
+
+/* supra 0 in planitie, infra 0 in valle */
+interior f32
+_conorum_ripa (
+    constans TerrenumTofiLocus* l,
+                           f32  x,
+                           f32  z)
+{
+    f32 d = x - _conorum_medium(l, z);
+    f32 t = z < 0.0f ? -z : z;
+
+    d = d < 0.0f ? -d : d;
+    redde d - CONORUM_FORRA - (CONORUM_LATA - CONORUM_FORRA) * (1.0f
+        - _gradatio(65.0f, 150.0f, t))
+        - 9.0f * _strepitus(x / 31.0f, z / 31.0f, RIVUS_LATI, l->semen)
+        - 2.5f * _strepitus(x / 9.0f, z / 9.0f, RIVUS_LATI + I,
+            l->semen);
+}
+
+interior f32
+_conorum_altitudo (
+    constans TerrenumTofiLocus* l,
+                           f32  x,
+                           f32  z)
+{
+    f32 ripa    = _conorum_ripa(l, x, z);
+    f32 summum  = CONORUM_SUMMUM + 1.2f * _strepitus(x / 60.0f,
+        z / 60.0f, RIVUS_PLANITIEI, l->semen);
+    f32 campus  = CONORUM_CAMPUS + 1.5f * _strepitus(x / 27.0f,
+        z / 27.0f, RIVUS_FUNDI, l->semen) + 0.35f * _strepitus(
+            x / 8.0f, z / 8.0f, RIVUS_FUNDI + I, l->semen)
+        + 3.0f * _gradatio(-22.0f, 0.0f, ripa);
+
+    redde campus + (summum - campus) * _gradatio(0.0f, PARIES, ripa);
+}
+
+/* conus cellae unius; FALSUM si vacua */
+interior b32
+_conum_cellae (
+    constans TerrenumTofiLocus* l,
+                           s32  i,
+                           s32  k,
+             TerrenumTofiConus* c)
+{
+    f32 genus = _fortuna(i, k, RIVUS_CONORUM + I, l->semen);
+
+    si (_fortuna(i, k, RIVUS_CONORUM, l->semen) > 0.82f)
+    {
+        redde FALSUM;
+    }
+    /* series alternae: ne ordines recti sint */
+    c->x      = ((f32)i + (k & I ? 0.5f : 0.0f) + 0.5f
+        * (_fortuna(i, k, RIVUS_CONORUM + II, l->semen) - 0.5f))
+        * CONORUM_CELLA;
+    c->z      = ((f32)k + 0.5f * (_fortuna(i, k, RIVUS_CONORUM + III,
+        l->semen) - 0.5f)) * CONORUM_CELLA;
+    c->libra  = l->aqua + CONORUM_STRATUM;
+    c->gyrus  = CIRCULUS * _fortuna(i, k, RIVUS_CONORUM + IV, l->semen);
+    c->forma  = (i32)(genus * 0.999f
+        * (f32)TERRENUM_TOFI_CONI_FORMAE);
+    redde _conorum_ripa(l, c->x, c->z) < -10.0f;
+}
+
+i32
+terrenum_tofi_loci_coni (
+    constans TerrenumTofiLocus* locus,
+             TerrenumTofiConus* exitus,
+                           i32  capacitas)
+{
+    i32 numerus = ZEPHYRUM;
+    s32 ordo;
+    s32 k;
+    s32 i;
+
+    si (!locus || !exitus || locus->genus != TERRENUM_TOFI_CONI)
+    {
+        redde ZEPHYRUM;
+    }
+    /* a medio extra: si capacitas deficit, extremi desunt */
+    per (ordo = ZEPHYRUM; ordo < XII; ordo++)
+    {
+        k = ordo & I ? -(ordo + I) / II : ordo / II;
+        per (i = -VI; i <= VI && numerus < capacitas; i++)
+        {
+            si (_conum_cellae(locus, i, k, &exitus[numerus]))
+            {
+                numerus++;
+            }
+        }
+    }
+    redde numerus;
+}
+
+/* quam prope conos: I iuxta, 0 longe */
+interior f32
+_iuxta_conos (
+    constans TerrenumTofiLocus* l,
+                           f32  x,
+                           f32  z)
+{
+    s32 k0       = (s32)floor((f64)(z / CONORUM_CELLA));
+    s32 i0       = (s32)floor((f64)(x / CONORUM_CELLA));
+    f32 proxima  = 1000.0f;
+    s32 i;
+    s32 k;
+
+    per (k = k0 - I; k <= k0 + II; k++)
+    {
+        per (i = i0 - II; i <= i0 + II; i++)
+        {
+            TerrenumTofiConus c;
+
+            si (_conum_cellae(l, i, k, &c))
+            {
+                proxima = _minor(proxima, (x - c.x) * (x - c.x)
+                    + (z - c.z) * (z - c.z));
+            }
+        }
+    }
+    redde 1.0f - _gradatio(10.5f, 14.5f, (f32)sqrt((f64)proxima)
+        + 1.8f * _strepitus(x / 6.0f, z / 6.0f, RIVUS_GRADUS,
+            l->semen));
+}
+
 f32
 terrenum_tofi_loci_ripa (
     constans TerrenumTofiLocus* locus,
@@ -470,6 +635,10 @@ terrenum_tofi_loci_ripa (
 {
     f32 d;
 
+    si (locus->genus == TERRENUM_TOFI_CONI)
+    {
+        redde _conorum_ripa(locus, x, z);
+    }
     si (locus->genus == TERRENUM_TOFI_MONS)
     {
         redde _montis_ora(locus, x, z);
@@ -510,6 +679,10 @@ terrenum_tofi_loci_altitudo (
     si (l->genus == TERRENUM_TOFI_CAVA)
     {
         redde l->aqua + _cavae_altitudo(l, x, z);
+    }
+    si (l->genus == TERRENUM_TOFI_CONI)
+    {
+        redde l->aqua + _conorum_altitudo(l, x, z);
     }
     ripa       = terrenum_tofi_loci_ripa(l, x, z);
     d          = _proxima(l, x, z);
@@ -582,6 +755,19 @@ _loca (
     }
     pondera[LOCUS_UDUS]  = 0.0f;
     pondera[LOCUS_VIAE]  = 0.0f;
+    si (l->genus == TERRENUM_TOFI_CONI)
+    {
+        /* circum conos pulvis nudus; inter eos gramen; silva in forris
+         * et in maculis paucis planitiei */
+        f32 silva = _gradatio(0.35f, 0.6f, _strepitus(x / 47.0f,
+            z / 47.0f, RIVUS_GRADUS, l->semen));
+
+        pondera[LOCUS_VIAE] = ripa > 0.0f ? 0.0f
+            : _maior(_iuxta_conos(l, x, z), _gradatio(-5.0f, -2.0f,
+                ripa));
+        pondera[LOCUS_AGRI] = 1.0f - (ripa > 4.0f ? silva : 0.0f);
+        redde;
+    }
     si (l->genus == TERRENUM_TOFI_MONS)
     {
         f32 stagnum;
@@ -604,7 +790,7 @@ terrenum_tofi_locus_ex_titulo (
 {
     hic_manens constans character* constans
         TITULI[TERRENUM_TOFI_LOCORUM] = {
-        "vallis", "lingua", "mons", "cava"
+        "vallis", "lingua", "mons", "cava", "coni"
     };
     i32 k;
 
@@ -626,7 +812,14 @@ terrenum_tofi_locum_ponere (
 {
     hic_manens constans f32 SAXUM[III] = { 184.0f, 140.0f, 92.0f };
     hic_manens constans f32 VIA[III]   = { 206.0f, 176.0f, 134.0f };
-                        i32 k;
+    /* Cappadocia: lacteus et roseus */
+    hic_manens constans f32 PALLIDUM[III] = { 224.0f, 196.0f, 164.0f };
+    hic_manens constans f32 PULVIS[III] = { 220.0f, 200.0f, 168.0f };
+           constans f32* saxum = genus == TERRENUM_TOFI_CONI
+               ? PALLIDUM : SAXUM;
+           constans f32* via   = genus == TERRENUM_TOFI_CONI ? PULVIS
+               : VIA;
+                    i32  k;
 
     si (!regio || !exitus || genus >= TERRENUM_TOFI_LOCORUM)
     {
@@ -650,7 +843,8 @@ terrenum_tofi_locum_ponere (
         || (   genus == TERRENUM_TOFI_MONS
             && !terrenum_minorem_loci_addere(regio,
                 TERRENUM_LOCUS_PALUS, LOCUS_UDUS))
-        || (   genus == TERRENUM_TOFI_CAVA
+        || (   (   genus == TERRENUM_TOFI_CAVA
+                || genus == TERRENUM_TOFI_CONI)
             && !terrenum_minorem_loci_addere(regio,
                 TERRENUM_LOCUS_RUPES, LOCUS_VIAE)))
     {
@@ -658,25 +852,30 @@ terrenum_tofi_locum_ponere (
     }
     /* petra tota tofus est: etiam procul, ubi non vestitur */
     regio->rupes_procul = VERUM;
-    memcpy(regio->formula.colores.saxum, SAXUM, magnitudo(SAXUM));
+    memcpy(regio->formula.colores.saxum, saxum,
+        magnitudo(SAXUM));
     per (k = ZEPHYRUM; k < regio->minorum_numerus; k++)
     {
-        memcpy(regio->minores[k].formula.colores.saxum, SAXUM,
-            magnitudo(SAXUM));
+        memcpy(regio->minores[k].formula.colores.saxum, saxum,
+        magnitudo(SAXUM));
     }
-    si (genus == TERRENUM_TOFI_CAVA)
+    si (genus == TERRENUM_TOFI_CAVA || genus == TERRENUM_TOFI_CONI)
     {
         TerrenumColores* c = &regio->minores[regio->minorum_numerus
             - I].formula.colores;
 
-        memcpy(c->harena, VIA, magnitudo(VIA));
-        memcpy(c->gramen, VIA, magnitudo(VIA));
-        memcpy(c->pratum, VIA, magnitudo(VIA));
-        memcpy(c->siccum, VIA, magnitudo(VIA));
+        memcpy(c->harena, via, magnitudo(VIA));
+        memcpy(c->gramen, via, magnitudo(VIA));
+        memcpy(c->pratum, via, magnitudo(VIA));
+        memcpy(c->siccum, via, magnitudo(VIA));
         regio->locus_nudus  = LOCUS_VIAE + I;
-        /* silva ad oras densa et continua: comae supra viam coeunt */
-        regio->formula.limen_silvae  = -1.0f;
-        regio->formula.copia_silvae  = 0.9f;
+        si (genus == TERRENUM_TOFI_CAVA)
+        {
+            /* silva ad oras densa et continua: comae supra viam
+             * coeunt */
+            regio->formula.limen_silvae  = -1.0f;
+            regio->formula.copia_silvae  = 0.9f;
+        }
     }
     redde VERUM;
 }

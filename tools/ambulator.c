@@ -15,7 +15,7 @@
  *              [-calor 0..100: arbores circa mare
  *               medium; cum -orbis finis per insulam it, 50 per
  *               medium, meridies calida]
- *              [-locus-tofi vallis|lingua|mons|cava]
+ *              [-locus-tofi vallis|lingua|mons|cava|coni]
  *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
  *              [-pulvis 0|1]
  *              [-pugna 0|1]
@@ -348,6 +348,7 @@
 #include "granitum_superficies.h"
 #include "genitor.h"
 #include "genitor_cautes.h"
+#include "genitor_conus_tofi.h"
 #include "genitor_schistus.h"
 #include "tofus.h"
 #include "tofus_superficies.h"
@@ -940,7 +941,7 @@ usum_imprimere (vacuum)
         "                [-terrenum SEMEN [-plaga P] [-radius N]\n"
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-schistus 0..100] [-tofus 0..100] [-calor 0..100]\n"
-        "                 [-locus-tofi vallis|lingua|mons|cava]\n"
+        "                 [-locus-tofi vallis|lingua|mons|cava|coni]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-castra 0|1]"
@@ -2207,6 +2208,7 @@ _tofum_parare (
     TofusSuperficiesPetitio petitio;
        TerrenumRupesMateria facies[TOFUS_FACIERUM + I];
               TerrenumTofus tofus;
+                        b32 pallidus;
                         f32 valores[TOFUS_PARAMETRA];
                         f32 color[III];
                          i8* pixela;
@@ -2220,6 +2222,12 @@ _tofum_parare (
     per (k = ZEPHYRUM; k < TOFUS_PARAMETRA; k++)
     {
         valores[k] = TOFUS_FAMILIA.parametra[k].initialis;
+    }
+    pallidus = cursus->locus_tofi_valet
+        && cursus->locus_tofi.genus == TERRENUM_TOFI_CONI;
+    si (pallidus)
+    {
+        valores[TOFUS_COLOR] = (f32)TOFUS_COLOR_LACTEUS;
     }
     petitio.valores  = valores;
     petitio.semen    = (i32)optiones->terrenum;
@@ -2259,6 +2267,10 @@ _tofum_parare (
     facies[TOFUS_FACIERUM].color      = &cursus->tofi_nudum;
     tofus       = terrenum_tofus_ordinarius((i32)optiones->terrenum);
     tofus.pars  = (f32)optiones->tofus * 0.01f;
+    si (pallidus)
+    {
+        tofus.color = TOFUS_COLOR_LACTEUS;
+    }
     /* via cava trita est: ruinae amotae */
     si (   cursus->locus_tofi_valet
         && cursus->locus_tofi.genus == TERRENUM_TOFI_CAVA)
@@ -2577,6 +2589,105 @@ _arbores_parare (
                 (longus)(fenestra_tempus_ms() - ante));
         }
     }
+}
+
+/* CONI tofi (-locus-tofi coni): formae paucae saepius positae, quaeque
+ * a strato pileorum pendens. Opera fixa sunt: ante tesseras */
+interior vacuum
+_conos_parare (
+    Cursus* cursus)
+{
+     constans Genitor* g = genitor_conus_tofi();
+      TerrenumTofiConus* coni;
+    TerrenumTesseraeOpus* opera;
+                 Statua* formae[TERRENUM_TOFI_CONI_FORMAE];
+         GenitorPetitio  petitio;
+                    s64  ante = fenestra_tempus_ms();
+                    i32  numerus;
+                    i32  posita = ZEPHYRUM;
+                    i32  k;
+                    i32  i;
+                    i32  j;
+
+    si (   !cursus->locus_tofi_valet
+        || cursus->locus_tofi.genus != TERRENUM_TOFI_CONI)
+    {
+        redde;
+    }
+    coni   = (TerrenumTofiConus*)piscina_allocare(cursus->piscina,
+        TERRENUM_TOFI_CONI_MAXIMI * magnitudo(TerrenumTofiConus));
+    opera  = (TerrenumTesseraeOpus*)piscina_allocare(cursus->piscina,
+        TERRENUM_TOFI_CONI_MAXIMI * magnitudo(TerrenumTesseraeOpus));
+    si (!coni || !opera)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_TOFI_CONI_FORMAE; k++)
+    {
+        TerrenumTofiConiForma f = terrenum_tofi_coni_forma(k);
+
+        genitor_petitio_ordinaria(g, &petitio);
+        petitio.semen                    = k * XXIX + VII;
+        petitio.valores[TOFUS_COLOR]     = (f32)TOFUS_COLOR_LACTEUS;
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "altitudo"), f.altitudo);
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "latitudo"), f.latitudo);
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "pileus"), f.pileus);
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "collum"), f.collum);
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "sulci"), f.sulci);
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "cacumina"), f.cacumina);
+        formae[k] = genitor_gignere(g, &petitio, cursus->piscina);
+        /* texturae omnibus eaedem: pictor eas semel oneret */
+        per (i = ZEPHYRUM; k > ZEPHYRUM && formae[k] && formae[ZEPHYRUM]
+            && i < formae[k]->texturarum
+            && i < formae[ZEPHYRUM]->texturarum; i++)
+        {
+            constans Imago* a = &formae[ZEPHYRUM]->texturae[i];
+                     Imago* b = &formae[k]->texturae[i];
+
+            si (   a->latitudo == b->latitudo
+                && a->altitudo == b->altitudo
+                && memcmp(a->pixela, b->pixela,
+                    (memoriae_index)a->latitudo * a->altitudo * IV)
+                        == ZEPHYRUM)
+            {
+                b->pixela = a->pixela;
+            }
+        }
+    }
+    numerus = terrenum_tofi_loci_coni(&cursus->locus_tofi, coni,
+        TERRENUM_TOFI_CONI_MAXIMI);
+    per (j = ZEPHYRUM; j < numerus; j++)
+    {
+         constans TerrenumTofiConus* c = &coni[j];
+              StereometriaQuaternio  rotatio;
+
+        si (!formae[c->forma])
+        {
+            perge;
+        }
+        rotatio.x  = 0.0f;
+        rotatio.y  = (f32)sin((f64)(c->gyrus * 0.5f));
+        rotatio.z  = 0.0f;
+        rotatio.w  = (f32)cos((f64)(c->gyrus * 0.5f));
+        opera[posita].pictura  = formae[c->forma];
+        opera[posita].gressus  = formae[c->forma];
+        opera[posita].locatio  = stereometria_ex_trs(
+            stereometria_vector(c->x, c->libra - tofus_unitates(
+                terrenum_tofi_coni_forma(c->forma).altitudo), c->z),
+            rotatio, stereometria_vector(1.0f, 1.0f, 1.0f));
+        posita++;
+    }
+    (vacuum)terrenum_tesserae_opera_ponere(cursus->terra.tesserae,
+        opera, posita);
+    imprimere("ambulator: coni tofi: %u, %ld ms\n",
+        (insignatus integer)posita,
+        (longus)(fenestra_tempus_ms() - ante));
 }
 
 /* si nullum saxum gignitur, saxa terreni ut antea manent */
@@ -4742,6 +4853,7 @@ _terrenum_parare (
     _rupem_parare(cursus);
     _schistum_parare(cursus, optiones);
     _tofum_parare(cursus, optiones);
+    _conos_parare(cursus);
     _limen_spirare(cursus);
     _saxa_parare(cursus);
     _limen_spirare(cursus);
@@ -8178,6 +8290,13 @@ _passum_iudicare (
 {
     constans character* causa = NIHIL;
 
+    /* coni tofi opera tesserarum sola tenent (_conos_parare): portae
+     * antrorum et castra ea tollerent */
+    si (optiones->locus_tofi == TERRENUM_TOFI_CONI)
+    {
+        optiones->antra   = ZEPHYRUM;
+        optiones->castra  = ZEPHYRUM;
+    }
     si (optiones->antra < ZEPHYRUM)
     {
         optiones->antra = optiones->passus.activus ? ZEPHYRUM : I;
