@@ -45,7 +45,7 @@
                      thema fons fons_6x8 delineare delineare_mandata modulus exemplaria
                      runae runae_tabulae"/>
     <familia titulus="fenestrae"
-             moduli="fenestra fenestra_tempus windows_nuntii claves_physicae
+             moduli="fenestra fenestra_tempus tempus windows_nuntii claves_physicae
                      eventus eventus_cauda fasti mandatum"/>
     <familia titulus="soni"
              descriptio="sonitus et tibia a musica quoque adhibentur (cantor, carmen, tintinnabulum)"
@@ -206,6 +206,9 @@
                      corpora_solutor corpora_solutor_interna
                      corpora_tactus corpora_tactus_interna
                      corpora_vector_interna corpora_vis"/>
+    <familia titulus="compages_rerum" utitur="corpora"
+             descriptio="res ex partibus: statua et solida ex eisdem punctis"
+             moduli="compages"/>
     <familia titulus="fauces" utitur="corpora"
              descriptio="foramen quod ducitur, res devorat, crescit; puteus eius"
              moduli="fauces fauces_pictura"/>
@@ -268,11 +271,12 @@
                      harena_vorago_voces insidiae"
              plagulae="tools/harena.c"/>
     <familia titulus="vorago"
-             descriptio="ludus quartus: foramen in prato res devorat; ambulatorem et saltatorem nescit"
-             moduli="vorago_acta vorago_campus vorago_dux vorago_fenestra
-                     vorago_ludus vorago_mores vorago_oculus vorago_pictura
-                     vorago_sagitta"
-             plagulae="tools/vorago.c"/>
+             descriptio="ludus quartus: foramen res devorat, campis ex plagulis; ambulatorem et saltatorem nescit"
+             moduli="vorago_acta vorago_campi vorago_campus vorago_dux vorago_fenestra
+                     vorago_formae vorago_grex vorago_ludus vorago_mensurae vorago_mores
+                     vorago_oculus vorago_pictura vorago_regio
+                     vorago_sagitta vorago_structurae vorago_tabella vorago_tempora"
+             plagulae="tools/vorago.c tools/vorago_specimen.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_silva

@@ -6,8 +6,8 @@
 #include "moderamen.h"
 #include <string.h>
 
-#define PICTIONES_MAXIMAE  1024u
-#define LOCATAE_MAXIMAE    CCLVI
+#define PICTIONES_MAXIMAE  4096u
+#define LOCATAE_MAXIMAE    (VORAGO_RES_MAXIMAE + VIII)
 
 hic_manens constans Ligamen LIGAMINA[] = {
     { VORAGO_ACTIO_DEXTRORSUM, LIGAMEN_CLAVIS, CLAVIS_DEXTER },
@@ -34,6 +34,11 @@ hic_manens constans Ligamen LIGAMINA[] = {
     { VORAGO_ACTIO_ELIGE, LIGAMEN_CLAVIS, CLAVIS_SPATIUM },
     { VORAGO_ACTIO_ELIGE, LIGAMEN_CLAVIS, CLAVIS_REDITUS },
     { VORAGO_ACTIO_ELIGE, LIGAMEN_BULLA, MODERAMEN_BULLA_INFERA },
+    { VORAGO_ACTIO_BACULUS_DEXTRORSUM, LIGAMEN_BACULUS_DEXTRORSUM, LX },
+    { VORAGO_ACTIO_BACULUS_SINISTRORSUM, LIGAMEN_BACULUS_SINISTRORSUM,
+      LX },
+    { VORAGO_ACTIO_BACULUS_SURSUM, LIGAMEN_BACULUS_SURSUM, LX },
+    { VORAGO_ACTIO_BACULUS_DEORSUM, LIGAMEN_BACULUS_DEORSUM, LX },
     { VORAGO_ACTIO_EXI, LIGAMEN_RUNA, 'q' }
 };
 
@@ -91,6 +96,42 @@ vorago_fenestra_aperire (
     redde VERUM;
 }
 
+interior vacuum
+_tactum_accipere (
+      VoragoFenestra* f,
+    constans Eventus* e)
+{
+    i32 latitudo;
+    i32 altitudo;
+    f32 x;
+    f32 y;
+
+    si (   e->datum.mus.botton != MUS_SINISTER
+        || (e->genus != EVENTUS_MUS_DEPRESSUS
+            && e->genus != EVENTUS_MUS_LIBERATUS))
+    {
+        redde;
+    }
+    fenestra_obtinere_magnitudinem(f->pro.fenestra, &latitudo,
+        &altitudo);
+    si (latitudo == ZEPHYRUM || altitudo == ZEPHYRUM)
+    {
+        redde;
+    }
+    x = (f32)e->datum.mus.x / (f32)latitudo;
+    y = (f32)e->datum.mus.y / (f32)altitudo;
+    si (e->genus == EVENTUS_MUS_DEPRESSUS)
+    {
+        f->pressum    = VERUM;
+        f->pressum_x  = x;
+        f->pressum_y  = y;
+        redde;
+    }
+    f->solutum    = VERUM;
+    f->solutum_x  = x;
+    f->solutum_y  = y;
+}
+
 b32
 vorago_fenestra_curare (
     VoragoFenestra* f)
@@ -99,6 +140,8 @@ vorago_fenestra_curare (
     ModeramenNotitia notitia;
                  b32 manet = VERUM;
 
+    f->pressum = FALSUM;
+    f->solutum = FALSUM;
     fenestra_perscrutari_eventus(f->pro.fenestra);
     dum (fenestra_obtinere_eventus(f->pro.fenestra, &e))
     {
@@ -113,6 +156,7 @@ vorago_fenestra_curare (
         si (f->initus)
         {
             (vacuum)ligamina_eventum_accipere(&f->ligamina, &e);
+            _tactum_accipere(f, &e);
         }
     }
     proscaenium_moderamen_colligere(&f->pro);
@@ -121,6 +165,34 @@ vorago_fenestra_curare (
         ligamina_notitiam_accipere(&f->ligamina, &notitia);
     }
     redde manet && !fenestra_debet_claudere(f->pro.fenestra);
+}
+
+interior s32
+_ictus (
+    VoragoFenestra* f,
+       VoragoActio  prima,
+       VoragoActio  altera)
+{
+    b32 a = ligamina_ictum(&f->ligamina, prima);
+    b32 b = ligamina_ictum(&f->ligamina, altera);
+
+    redde a || b ? 1 : 0;
+}
+
+vacuum
+vorago_fenestra_passus (
+    VoragoFenestra* f,
+               s32* dextrorsum,
+               s32* deorsum)
+{
+    *dextrorsum = _ictus(f, VORAGO_ACTIO_DEXTRORSUM,
+        VORAGO_ACTIO_BACULUS_DEXTRORSUM);
+    *dextrorsum -= _ictus(f, VORAGO_ACTIO_SINISTRORSUM,
+        VORAGO_ACTIO_BACULUS_SINISTRORSUM);
+    *deorsum = _ictus(f, VORAGO_ACTIO_DEORSUM,
+        VORAGO_ACTIO_BACULUS_DEORSUM);
+    *deorsum -= _ictus(f, VORAGO_ACTIO_SURSUM,
+        VORAGO_ACTIO_BACULUS_SURSUM);
 }
 
 VoragoVoluntas
@@ -134,5 +206,6 @@ vorago_fenestra_voluntas (
         VORAGO_ACTIO_DEXTRORSUM, baculus.dextrorsum);
     v.z = ligamina_axis(&f->ligamina, VORAGO_ACTIO_SURSUM,
         VORAGO_ACTIO_DEORSUM, -baculus.sursum);
+    v.iacit = FALSUM;
     redde v;
 }

@@ -1,0 +1,108 @@
+<!-- pratum - campus primus voraginis (canon vorago.canon): saxa, trunci
+     secti, pali. Parva prope medium, magna procul. Numeri novem
+     digitorum f32 exacte reddunt: ludus idem est qui ante plagulam. -->
+<campus titulus="The meadow" aspectus="pratum" radius="21">
+  <foramen x="0" z="0" radius="0.5" incrementum="0.5"/>
+  <oculus distantia="9" recessus="5.5" inclinatio="54" angulus="38"/>
+
+  <res forma="palus" mensura="0.917838573" x="-8.875" z="-5.99589157"/>
+  <res forma="palus" mensura="0.988789678" x="-7.625" z="-5.96148539"/>
+  <res forma="palus" mensura="0.890782833" x="-6.375" z="-6.09863138"/>
+  <res forma="palus" mensura="0.857245982" x="-5.125" z="-6.06278086"/>
+  <res forma="palus" mensura="0.945614874" x="-3.875" z="-6.09430981"/>
+  <res forma="palus" mensura="0.862186313" x="-2.625" z="-5.99605083"/>
+  <res forma="palus" mensura="0.949055433" x="-1.375" z="-5.99637508"/>
+  <res forma="palus" mensura="1.03970194" x="-0.125" z="-6.03270435"/>
+  <res forma="palus" mensura="0.973517597" x="1.125" z="-5.90176582"/>
+  <res forma="palus" mensura="0.893715978" x="2.375" z="-6.04004288"/>
+  <res forma="palus" mensura="0.914383054" x="3.625" z="-5.96982193"/>
+  <res forma="palus" mensura="0.882656336" x="4.875" z="-5.97092581"/>
+  <res forma="palus" mensura="1.02950001" x="10.5387983" z="-3.875"/>
+  <res forma="palus" mensura="0.897778511" x="10.5173731" z="-2.625"/>
+  <res forma="palus" mensura="1.04879677" x="10.5789948" z="-1.375"/>
+  <res forma="palus" mensura="1.02650571" x="10.5306816" z="-0.125"/>
+  <res forma="palus" mensura="0.966360033" x="10.4197769" z="1.125"/>
+  <res forma="palus" mensura="0.920677006" x="10.5904655" z="2.375"/>
+  <res forma="palus" mensura="1.0132246" x="10.5169239" z="3.625"/>
+  <res forma="palus" mensura="0.910088718" x="10.5688314" z="4.875"/>
+  <res forma="palus" mensura="1.03672028" x="10.4798613" z="6.125"/>
+  <res forma="palus" mensura="0.890733957" x="10.5975542" z="7.375"/>
+  <res forma="palus" mensura="0.954272687" x="10.504076" z="8.625"/>
+  <res forma="palus" mensura="0.871231973" x="10.4109917" z="9.875"/>
+  <res forma="saxum_8" mensura="4.06322718" x="11.6848488" z="-6.64993715" versio_y="-0.444537789" versio_w="-0.895760059"/>
+  <res forma="saxum_2" mensura="3.28538465" x="-2.9156816" z="13.8639822" versio_y="0.0263460092" versio_w="-0.999652863"/>
+  <res forma="saxum_5" mensura="3.57395768" x="-5.9207077" z="-12.3039999" versio_y="0.792619467" versio_w="-0.609716594"/>
+  <res forma="saxum_4" mensura="3.297755" x="3.14157009" z="17.0009098" versio_y="-0.0777675658" versio_w="-0.996971548"/>
+  <res forma="saxum_9" mensura="3.93785429" x="9.82997513" z="16.1982193" versio_y="0.224300832" versio_w="-0.974519908"/>
+  <res forma="saxum_6" mensura="1.6007117" x="5.75964212" z="-16.514801" versio_y="-0.756459117" versio_w="-0.654040873"/>
+  <res forma="saxum_1" mensura="2.06353927" x="-10.7703571" z="9.18848801" versio_y="-0.531979561" versio_w="-0.846757233"/>
+  <res forma="saxum_3" mensura="2.4479754" x="15.5935383" z="3.22735786" versio_y="0.253880799" versio_w="0.967235506"/>
+  <res forma="saxum_9" mensura="2.1118679" x="-2.29221106" z="8.68684006" versio_y="0.659998834" versio_w="-0.751266718"/>
+  <res forma="saxum_5" mensura="1.80187535" x="-1.81182384" z="-18.396904" versio_y="0.283550084" versio_w="-0.958957434"/>
+  <res forma="saxum_0" mensura="1.63380718" x="7.21099138" z="4.97509718" versio_y="0.669218302" versio_w="-0.743065834"/>
+  <res forma="saxum_7" mensura="2.4543519" x="-2.38254547" z="-8.34077072" versio_y="-0.546851397" versio_w="-0.837229729"/>
+  <res forma="saxum_5" mensura="1.67619336" x="11.8221569" z="12.1195507" versio_y="-0.82219249" versio_w="0.569209635"/>
+  <res forma="saxum_9" mensura="2.16777062" x="-5.5038929" z="16.657198" versio_y="-0.918592036" versio_w="0.395207107"/>
+  <res forma="saxum_1" mensura="1.83417535" x="-12.45014" z="3.72234344" versio_y="0.878373802" versio_w="-0.477974355"/>
+  <res forma="saxum_6" mensura="2.2314446" x="-15.6825047" z="11.6070414" versio_y="0.999740601" versio_w="-0.0227759797"/>
+  <res forma="saxum_1" mensura="1.0448482" x="-7.04926252" z="8.46217632" versio_y="0.175956786" versio_w="-0.984397888"/>
+  <res forma="saxum_1" mensura="0.993781328" x="0.993783474" z="-14.2321396" versio_y="-0.965926945" versio_w="0.258814931"/>
+  <res forma="saxum_5" mensura="1.03863871" x="-7.02240229" z="1.65993929" versio_y="-0.900689542" versio_w="-0.434463441"/>
+  <res forma="saxum_7" mensura="1.17507768" x="11.626873" z="5.70622683" versio_y="0.595816553" versio_w="0.803120613"/>
+  <res forma="saxum_7" mensura="0.821814954" x="-5.16609907" z="9.35498428" versio_y="0.550457537" versio_w="-0.834863126"/>
+  <res forma="saxum_8" mensura="1.03967845" x="8.6505127" z="-15.0783014" versio_y="-0.910173178" versio_w="0.414227903"/>
+  <res forma="saxum_5" mensura="1.09103107" x="-5.15664577" z="6.78017855" versio_y="0.773922443" versio_w="0.633280337"/>
+  <res forma="saxum_7" mensura="1.34198475" x="-15.7955122" z="-10.4820518" versio_y="-0.967539907" versio_w="-0.252718061"/>
+  <res forma="saxum_7" mensura="1.00834608" x="-7.47485399" z="-3.20757151" versio_y="-0.813212276" versio_w="-0.581967115"/>
+  <res forma="saxum_0" mensura="0.990548134" x="-11.2919254" z="-6.22890949" versio_y="-0.895794213" versio_w="0.444469184"/>
+  <res forma="saxum_1" mensura="1.16731691" x="3.74471426" z="-15.4341583" versio_y="-0.220530957" versio_w="0.975380063"/>
+  <res forma="saxum_4" mensura="1.19007921" x="-11.534481" z="13.4133167" versio_y="-0.445844561" versio_w="-0.895110369"/>
+  <res forma="saxum_0" mensura="0.842085958" x="-5.81887007" z="10.8142662" versio_y="-0.0810912028" versio_w="-0.996706724"/>
+  <res forma="saxum_0" mensura="1.29893827" x="14.6361494" z="10.0138836" versio_y="-0.943433464" versio_w="0.331561893"/>
+  <res forma="saxum_8" mensura="1.23926806" x="-17.3290157" z="-4.30190563" versio_y="0.999760509" versio_w="-0.0218820851"/>
+  <res forma="saxum_5" mensura="1.26652908" x="17.0597153" z="9.12546635" versio_y="0.356360584" versio_w="0.934348464"/>
+  <res forma="saxum_0" mensura="1.09440005" x="-10.9935236" z="-16.2216835" versio_y="0.875588298" versio_w="-0.483058125"/>
+  <res forma="saxum_7" mensura="1.09564495" x="-14.1355562" z="6.81548834" versio_y="-0.22138527" versio_w="0.975186467"/>
+  <res forma="truncus_humilis" mensura="0.504696667" x="3.03315997" z="-14.1797867" versio_y="0.958110929" versio_w="0.286397189"/>
+  <res forma="truncus_altus" mensura="0.779041469" x="5.49330616" z="-12.1578827" versio_y="0.999325991" versio_w="0.0367091671"/>
+  <res forma="truncus_altus" mensura="0.729226232" x="14.6117039" z="-11.9991722" versio_y="0.997183263" versio_w="-0.0750031695"/>
+  <res forma="truncus_humilis" mensura="0.717236519" x="-17.5335388" z="2.93640852" versio_y="0.506745696" versio_w="-0.862095594"/>
+  <res forma="truncus_medius" mensura="0.751536965" x="17.1612949" z="4.74259901" versio_y="0.942210734" versio_w="-0.33502093"/>
+  <res forma="truncus_humilis" mensura="0.799952984" x="-0.698443651" z="-10.8153839" versio_y="0.959527552" versio_w="0.2816149"/>
+  <res forma="truncus_altus" mensura="0.762032866" x="-16.2305183" z="5.62646294" versio_y="-0.412573755" versio_w="0.910924196"/>
+  <res forma="truncus_altus" mensura="0.623710632" x="9.70094681" z="8.46715164" versio_y="-0.602939844" versio_w="0.797786653"/>
+  <res forma="truncus_altus" mensura="0.611479163" x="0.609119296" z="-15.5172043" versio_y="-0.275556266" versio_w="0.961284935"/>
+  <res forma="truncus_altus" mensura="0.748873055" x="-4.14090872" z="-3.00105977" versio_y="-0.966132998" versio_w="0.25804469"/>
+  <res forma="truncus_medius" mensura="0.760648847" x="-6.97799969" z="-18.0378647" versio_y="-0.259851545" versio_w="0.965648592"/>
+  <res forma="truncus_altus" mensura="0.531306744" x="18.5292416" z="-2.68086505" versio_y="-0.5732705" versio_w="-0.819366157"/>
+  <res forma="truncus_altus" mensura="0.696633339" x="-12.2221336" z="-13.0701294" versio_y="0.332976431" versio_w="-0.942935169"/>
+  <res forma="truncus_altus" mensura="0.775468707" x="17.6553535" z="-5.91817665" versio_y="-0.539426267" versio_w="0.842032909"/>
+  <res forma="truncus_altus" mensura="0.694496989" x="16.9742661" z="5.99777031" versio_y="-0.296324402" versio_w="-0.955087304"/>
+  <res forma="truncus_humilis" mensura="0.670548558" x="-10.3653536" z="-8.58995533" versio_y="-0.94495368" versio_w="0.327204108"/>
+  <res forma="saxum_2" mensura="0.527339697" x="-10.8237839" z="6.57016182" versio_y="0.227384076" versio_w="0.973805189"/>
+  <res forma="saxum_8" mensura="0.460653394" x="3.9815197" z="6.63356638" versio_y="-0.713694036" versio_w="-0.700457513"/>
+  <res forma="saxum_3" mensura="0.486708105" x="-11.7573271" z="-2.76252151" versio_y="0.444933742" versio_w="0.895563483"/>
+  <res forma="saxum_1" mensura="0.559400856" x="-8.56412983" z="8.47810173" versio_y="-0.817946851" versio_w="0.575293779"/>
+  <res forma="saxum_4" mensura="0.519750178" x="5.02322578" z="-7.68385887" versio_y="-0.267692447" versio_w="-0.963504434"/>
+  <res forma="saxum_0" mensura="0.632790804" x="-8.29447079" z="4.21961594" versio_y="-0.955270946" versio_w="0.295731932"/>
+  <res forma="saxum_2" mensura="0.689644396" x="4.6342802" z="12.8692284" versio_y="-0.200639069" versio_w="0.979665279"/>
+  <res forma="saxum_8" mensura="0.431660831" x="8.42943382" z="1.26053619" versio_y="-0.520949244" versio_w="-0.853587627"/>
+  <res forma="saxum_2" mensura="0.579139531" x="7.96209621" z="-5.64775753" versio_y="-0.891033053" versio_w="0.453938365"/>
+  <res forma="saxum_9" mensura="0.528241754" x="-10.4246998" z="2.0867517" versio_y="0.867263854" versio_w="-0.497848719"/>
+  <res forma="saxum_3" mensura="0.516838729" x="4.40445137" z="11.3584394" versio_y="-0.947746813" versio_w="-0.319023341"/>
+  <res forma="saxum_2" mensura="0.51788789" x="-1.95478773" z="1.27564335" versio_y="0.869851887" versio_w="-0.493312895"/>
+  <res forma="saxum_8" mensura="0.52900809" x="-10.6406536" z="5.09452581" versio_y="-0.934263885" versio_w="-0.356582582"/>
+  <res forma="saxum_0" mensura="0.562676668" x="-13.4666653" z="0.728494644" versio_y="-0.31767872" versio_w="-0.948198318"/>
+  <res forma="saxum_4" mensura="0.584204733" x="12.5959177" z="0.0283184052" versio_y="0.98352319" versio_w="0.180782005"/>
+  <res forma="saxum_4" mensura="0.518933535" x="7.10859394" z="0.858016968" versio_y="-0.677822649" versio_w="-0.735225439"/>
+  <res forma="saxum_7" mensura="0.534351945" x="-11.1666527" z="1.1624999" versio_y="0.91371733" versio_w="0.406350344"/>
+  <res forma="saxum_5" mensura="0.671067357" x="6.98671055" z="9.12969303" versio_y="-0.766763985" versio_w="0.64192915"/>
+  <res forma="saxum_7" mensura="0.671247363" x="5.64129925" z="2.46429205" versio_y="-0.441794246" versio_w="0.897116482"/>
+  <res forma="saxum_7" mensura="0.643253744" x="-6.12235165" z="4.20373774" versio_y="0.999240816" versio_w="-0.0389561579"/>
+  <res forma="saxum_1" mensura="0.473593205" x="-6.82157993" z="-0.668259621" versio_y="-0.996935964" versio_w="-0.0782214552"/>
+  <res forma="saxum_4" mensura="0.627548158" x="2.90553379" z="-4.36059189" versio_y="0.554782271" versio_w="0.831995606"/>
+  <res forma="saxum_1" mensura="0.699430108" x="3.08539772" z="2.74997783" versio_y="0.985888302" versio_w="-0.167404354"/>
+  <res forma="saxum_6" mensura="0.617094219" x="2.31792021" z="-9.02501297" versio_y="-0.0415096842" versio_w="0.999138117"/>
+  <res forma="saxum_5" mensura="0.551903725" x="-9.53352547" z="3.12084746" versio_y="0.372909993" versio_w="-0.927867591"/>
+  <res forma="saxum_9" mensura="0.65177381" x="-0.0096347332" z="-12.685894" versio_y="0.928262055" versio_w="-0.371926725"/>
+</campus>

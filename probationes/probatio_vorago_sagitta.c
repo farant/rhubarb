@@ -5,6 +5,7 @@
 #include "credo.h"
 #include "piscina.h"
 #include "vorago_acta.h"
+#include "vorago_campi.h"
 #include "vorago_campus.h"
 #include "vorago_dux.h"
 #include "vorago_ludus.h"
@@ -290,7 +291,8 @@ _sectio_ludi (
 
     imprimere("--- ludus ---\n");
     memset(&dux, ZEPHYRUM, magnitudo(dux));
-    CREDO_NECESSE (vorago_campus_struere(&campus, I, piscina));
+    CREDO_NECESSE (vorago_campus_legere(vorago_campi_textus(ZEPHYRUM),
+        &campus, piscina));
     CREDO_NECESSE (vorago_ludus_creare(&ludus, &campus, NIHIL,
         piscina));
     CREDO_AEQUALIS_I32 (ludus.mores.sagittae_reliquae, V);
