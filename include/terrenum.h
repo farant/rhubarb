@@ -408,6 +408,9 @@ nomen structura {
 nomen structura {
     TerrenumPetraQuota  quota;    /* NIHIL: tofus nihil mutat */
        constans vacuum* datum;
+    /* locus udus iuxta fontes et rivos eorum, 0 .. 1; NIHIL: nullus */
+    TerrenumPetraQuota  udum;
+       constans vacuum* udi_datum;
 } TerrenumTofiSoli;
 
 /* species regioni addita, seminibus et parente iam inventis */

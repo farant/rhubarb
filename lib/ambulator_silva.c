@@ -563,7 +563,7 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         FALSUM, FALSUM, FALSUM, 0, FALSUM,
         0, 0, 17.0f, -0.35f, 0.45f,
         0.6f, 0.4f, 0.0f, 0.2f, 0.0f,
-        0.0f, 0.0f, TERRENUM_POSCIT_TOFUM, 0.0f, -0.9f,
+        0.0f, 0.0f, TERRENUM_POSCIT_TOFUM, 0.1f, -0.9f,
         0.2f, 200.0f,
         0.0f, 0.0f,
         { COPIA(PINETUM, 0.22f), COPIA(LUCUS, 0.24f),

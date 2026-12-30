@@ -511,6 +511,7 @@ _regionem_parare (
 {
     hic_manens TerrenumPetrae petrae;
     hic_manens TerrenumTofus tofus;
+    hic_manens TerrenumTofiFontes fontes;
                 TerrenumRegio regio = ambulator_regio(o->semen,
                     o->plaga);
 
@@ -535,6 +536,11 @@ _regionem_parare (
                o->locus))
     {
         fprintf(stderr, "terrenum: locus tofi poni non potuit\n");
+    }
+    alioquin si (o->locus_genus < TERRENUM_TOFI_LOCORUM
+        && regio.tofus.quota)
+    {
+        terrenum_tofi_fontes_dare(o->locus, &regio, &fontes);
     }
     redde regio;
 }

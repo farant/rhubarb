@@ -731,6 +731,7 @@ nomen structura {
             TexturaGenita  schisti_tabulae[SCHISTUS_FACIERUM];
            TerrenumPetrae  petrae;          /* -schistus N */
             TerrenumTofus  tofus;           /* -tofus N */
+       TerrenumTofiFontes  fontes_tofi;     /* terra uda circa eos */
             TexturaGenita  tofi_tabulae[TOFUS_FACIERUM];
                     Imago  tofi_nudum;     /* dura iam tincta */
         TerrenumTofiLocus  locus_tofi;     /* regio eum monstrat */
@@ -4669,6 +4670,11 @@ _terrenum_parare (
             (i32)optiones->terrenum);
         cursus->tofus.pars  = (f32)optiones->tofus * 0.01f;
         terrenum_tofi_regioni_dare(&cursus->tofus, &regio);
+        si (optiones->locus_tofi < TERRENUM_TOFI_LOCORUM)
+        {
+            terrenum_tofi_fontes_dare(&cursus->locus_tofi, &regio,
+                &cursus->fontes_tofi);
+        }
     }
     cursus->aquae_altitudo        = regio.aqua;
     cursus->pulveris_regio        = regio;
