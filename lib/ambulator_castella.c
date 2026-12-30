@@ -5,7 +5,7 @@
 #include "ambulator_castella.h"
 #include "ambulator_silva.h"
 #include "castella_herbae.h"
-#include "castella_statua.h"
+#include "muri_statua.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -104,7 +104,7 @@ ambulator_castella_tegulas_generare (
                   f32  tegula,
                   i32  semen)
 {
-    si (!castella_materia_generare(c->piscina, petra, tegula, semen,
+    si (!muri_materia_generare(c->piscina, petra, tegula, semen,
         &c->materia))
     {
         redde FALSUM;
@@ -129,11 +129,11 @@ ambulator_castella_unum_ponere (
     p.praecepta.genus  = praecepta->genus;
     p.aetas            = praecepta->aetas;
     p.lapis            = praecepta->lapis;
-    si (p.lapis == CASTELLA_LAPIS_ARENARIUS)
+    si (p.lapis == MURI_LAPIS_ARENARIUS)
     {
         p.praecepta.muri.lapis = muri_lapis_arenarius();
     }
-    alioquin si (p.lapis == CASTELLA_LAPIS_CALCARIUS)
+    alioquin si (p.lapis == MURI_LAPIS_CALCARIUS)
     {
         p.praecepta.muri.lapis = muri_lapis_calcarius();
     }
@@ -222,7 +222,7 @@ ambulator_castella_situs_parare (
     c->situs = castella_situs_index_creare(c->piscina, regio, NIHIL);
     /* muri: granitum loci; opus unum per situm */
     memset(&sp, ZEPHYRUM, magnitudo(sp));
-    sp.lapis     = CASTELLA_LAPIS_GRANITUM;
+    sp.lapis     = MURI_LAPIS_GRANITUM;
     sp.rudera    = LV;
     sp.texturae  = c->texturae;
     (vacuum)castella_situs_index_statuas_parare(c->situs, &sp,
@@ -291,7 +291,7 @@ ambulator_castella_longe_parare (
         redde;
     }
     memset(&sl, ZEPHYRUM, magnitudo(sl));
-    sl.lapis      = CASTELLA_LAPIS_GRANITUM;
+    sl.lapis      = MURI_LAPIS_GRANITUM;
     sl.rudera     = LV;
     sl.texturae   = c->texturae;
     sl.longinqua  = VERUM;
@@ -334,8 +334,8 @@ ambulator_castella_opera_dare (
                 s32  n        = c->situs
                         ? castella_situs_index_numerus(c->situs)
                         : ZEPHYRUM;
-                s32  numerus  = ZEPHYRUM;
-                s32  k;
+                s32 numerus  = ZEPHYRUM;
+                s32 k;
 
     c->operum_petita = ZEPHYRUM;
     /* castellum unum iussum: opus eius iam positum manet */

@@ -1,5 +1,5 @@
-/* probatio_castella_materia.c - texturae operis lapidei castellorum
- * (castella_materia.h): tegulae strata, rudis, lapis; lapis loci ex
+/* probatio_muri_materia.c - texturae operis lapidei castellorum
+ * (muri_materia.h): tegulae strata, rudis, lapis; lapis loci ex
  * imagine petrae.
  *
  * Octeti bis iidem exiguntur; iuncturae obscuriores lapidibus;
@@ -7,7 +7,7 @@
 
 #include "latina.h"
 #include "credo.h"
-#include "castella_materia.h"
+#include "muri_materia.h"
 #include "imago.h"
 #include "piscina.h"
 #include "textura_genita.h"
@@ -100,28 +100,28 @@ _sectio_argumenta (
 {
             Piscina* p = piscina_generare_dynamicum("materia",
                 XXXII * MCXXIV * MCXXIV);
-    CastellaMateria m;
+        MuriMateria m;
               Imago vacua;
 
     (vacuum)c;
     CREDO_NECESSE_NON_NIHIL(p);
     memset(&vacua, ZEPHYRUM, magnitudo(vacua));
-    CREDO_FALSUM(castella_materia_generare(NIHIL, NIHIL, 0.0f, I, &m));
-    CREDO_FALSUM(castella_materia_generare(p, NIHIL, 0.0f, I, NIHIL));
+    CREDO_FALSUM(muri_materia_generare(NIHIL, NIHIL, 0.0f, I, &m));
+    CREDO_FALSUM(muri_materia_generare(p, NIHIL, 0.0f, I, NIHIL));
     CREDO_GRADUS("petra sine pixelis, tegula prava");
-    CREDO_FALSUM(castella_materia_generare(p, &vacua, 2.0f, I, &m));
+    CREDO_FALSUM(muri_materia_generare(p, &vacua, 2.0f, I, &m));
     vacua.latitudo = IV;
     vacua.altitudo = IV;
-    CREDO_FALSUM(castella_materia_generare(p, &vacua, 2.0f, I, &m));
+    CREDO_FALSUM(muri_materia_generare(p, &vacua, 2.0f, I, &m));
     {
         i8 pixela[IV * IV * IV];
 
         memset(pixela, CC, magnitudo(pixela));
         vacua.pixela = pixela;
-        CREDO_FALSUM(castella_materia_generare(p, &vacua, 0.0f, I, &m));
-        CREDO_FALSUM(castella_materia_generare(p, &vacua, -1.0f, I,
+        CREDO_FALSUM(muri_materia_generare(p, &vacua, 0.0f, I, &m));
+        CREDO_FALSUM(muri_materia_generare(p, &vacua, -1.0f, I,
             &m));
-        CREDO_VERUM(castella_materia_generare(p, &vacua, 2.0f, I, &m));
+        CREDO_VERUM(muri_materia_generare(p, &vacua, 2.0f, I, &m));
     }
     piscina_destruere(p);
 }
@@ -132,25 +132,25 @@ _sectio_tegulae (
 {
             Piscina* p = piscina_generare_dynamicum("materia",
                 XXXII * MCXXIV * MCXXIV);
-    CastellaMateria a;
-    CastellaMateria b;
-    CastellaMateria alia;
+        MuriMateria a;
+        MuriMateria b;
+        MuriMateria alia;
                 f64 iunctura;
                 f64 lapis;
 
     (vacuum)c;
     CREDO_NECESSE_NON_NIHIL(p);
-    CREDO_NECESSE(castella_materia_generare(p, NIHIL, 0.0f, VII, &a));
-    CREDO_NECESSE(castella_materia_generare(p, NIHIL, 0.0f, VII, &b));
-    CREDO_NECESSE(castella_materia_generare(p, NIHIL, 0.0f, VIII,
+    CREDO_NECESSE(muri_materia_generare(p, NIHIL, 0.0f, VII, &a));
+    CREDO_NECESSE(muri_materia_generare(p, NIHIL, 0.0f, VII, &b));
+    CREDO_NECESSE(muri_materia_generare(p, NIHIL, 0.0f, VIII,
         &alia));
 
     CREDO_GRADUS("mensurae et tres imagines cuiusque tegulae");
-    CREDO_AEQUALIS_I32(a.strata.color.latitudo, CASTELLA_MATERIA_LATUS);
-    CREDO_AEQUALIS_I32(a.strata.color.altitudo, CASTELLA_MATERIA_LATUS);
-    CREDO_AEQUALIS_I32(a.rudis.color.latitudo, CASTELLA_MATERIA_LATUS);
+    CREDO_AEQUALIS_I32(a.strata.color.latitudo, MURI_MATERIA_LATUS);
+    CREDO_AEQUALIS_I32(a.strata.color.altitudo, MURI_MATERIA_LATUS);
+    CREDO_AEQUALIS_I32(a.rudis.color.latitudo, MURI_MATERIA_LATUS);
     CREDO_AEQUALIS_I32(a.lapis.color.latitudo,
-        CASTELLA_MATERIA_LAPIDIS_LATUS);
+        MURI_MATERIA_LAPIDIS_LATUS);
     CREDO_VERUM(a.strata.normales.pixela != NIHIL);
     CREDO_VERUM(a.strata.physica.pixela != NIHIL);
     CREDO_VERUM(a.rudis.normales.pixela != NIHIL);
@@ -172,9 +172,9 @@ _sectio_tegulae (
     CREDO_GRADUS("strata: iunctura inter ordines obscurior lapide");
     {
         i32 r;
-        i32 altus = CASTELLA_MATERIA_LATUS / CASTELLA_MATERIA_ORDINES;
+        i32 altus = MURI_MATERIA_LATUS / MURI_MATERIA_ORDINES;
 
-        per (r = ZEPHYRUM; r < CASTELLA_MATERIA_ORDINES; r++)
+        per (r = ZEPHYRUM; r < MURI_MATERIA_ORDINES; r++)
         {
             iunctura  = _medium_ordinis(&a.strata.color, r * altus, I);
             lapis     = _medium_ordinis(&a.strata.color,
@@ -190,8 +190,8 @@ _sectio_tegulae (
 
     CREDO_GRADUS("rudis: calx et caementa (clara et obscura)");
     {
-        memoriae_index n = (memoriae_index)CASTELLA_MATERIA_LATUS
-            * CASTELLA_MATERIA_LATUS;
+        memoriae_index n = (memoriae_index)MURI_MATERIA_LATUS
+            * MURI_MATERIA_LATUS;
         memoriae_index i;
                    i32 clara    = ZEPHYRUM;
                    i32 obscura  = ZEPHYRUM;
@@ -223,10 +223,10 @@ _sectio_petra (
                 XXXII * MCXXIV * MCXXIV);
                  i8* pixela;
               Imago  petra;
-    CastellaMateria  m;
-    CastellaMateria  sine;
-                i32  medius_ordo = CASTELLA_MATERIA_LATUS
-                    / CASTELLA_MATERIA_ORDINES / II;
+        MuriMateria  m;
+        MuriMateria  sine;
+                i32  medius_ordo = MURI_MATERIA_LATUS
+                    / MURI_MATERIA_ORDINES / II;
                 f64 rubrum;
                 f64 viride;
                 f64 caeruleum;
@@ -237,8 +237,8 @@ _sectio_petra (
         (memoriae_index)PETRAE_LATUS * PETRAE_LATUS * IV);
     CREDO_NECESSE_NON_NIHIL(pixela);
     _petram_pingere(&petra, pixela);
-    CREDO_NECESSE(castella_materia_generare(p, &petra, 2.0f, VII, &m));
-    CREDO_NECESSE(castella_materia_generare(p, NIHIL, 0.0f, VII,
+    CREDO_NECESSE(muri_materia_generare(p, &petra, 2.0f, VII, &m));
+    CREDO_NECESSE(muri_materia_generare(p, NIHIL, 0.0f, VII,
         &sine));
 
     CREDO_GRADUS("medius color petrae redditur");
@@ -274,5 +274,5 @@ hic_manens constans CredoSectio SECTIONES[] = {
 s32
 principale (vacuum)
 {
-    redde credo_suitam_currere("castella_materia", SECTIONES);
+    redde credo_suitam_currere("muri_materia", SECTIONES);
 }

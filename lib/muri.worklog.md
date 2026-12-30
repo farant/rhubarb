@@ -87,3 +87,18 @@ by its layer; three smoothing passes over neighbours (wrapping on a
 closed wall); height = min(8, sqrt(sum * 2 * 1.35 * copia/100 * 0.7)).
 Used by castella_statua for the heaps. Tested in
 `probatio_castella_statua.c` (section rudera).
+
+## 2026-12-30 - the walls become a kit of their own
+
+Stratum `supellex`, family `muri`: `muri`, `muri_aureum`, and, renamed,
+`muri_statua` (was `castella_statua`) and `muri_materia` (was
+`castella_materia`), with all their names (`MuriStatua...`,
+`MURI_LAPIS_...`). Entries before this date use the old names. Family
+`castella` (stratum `ludus`) keeps what only a castle needs: plan, sites,
+ground, plants.
+
+A pure move: no line of behaviour changed. Checked against the untouched
+base 957d204f2: all 603 values of tools/mundi_vestigia equal; pictures see
+the commit's report. What is still a castle's in here, and becomes the
+caller's data next: the list of three stones, their strength, gate and
+arrow slits, battlements, tower height.

@@ -12,7 +12,7 @@
 #include "castella.h"
 #include "castella_herbae.h"
 #include "castella_situs.h"
-#include "castella_statua.h"
+#include "muri_statua.h"
 #include "castella_terra.h"
 #include "mundus_solum.h"
 #include "piscina.h"
@@ -622,7 +622,7 @@ _statuarum_praecepta (vacuum)
     CastellaSitusStatuaePraecepta p;
 
     memset(&p, ZEPHYRUM, magnitudo(p));
-    p.lapis   = CASTELLA_LAPIS_GRANITUM;
+    p.lapis   = MURI_LAPIS_GRANITUM;
     p.rudera  = LV;
     redde p;
 }
@@ -663,7 +663,7 @@ _sectio_statuae (
     iuvenis.adest  = FALSUM;
     CREDO_VERUM(castella_situs_statuas_struere(c->piscina, &iuvenis,
         &p) == NIHIL);
-    p.lapis = CASTELLA_LAPIDES;
+    p.lapis = MURI_LAPIDES;
     CREDO_VERUM(castella_situs_statuas_struere(c->piscina, &s, &p)
         == NIHIL);
     p = _statuarum_praecepta();
@@ -1170,22 +1170,22 @@ _sectio_longinqua (
         CREDO_NECESSE_NON_NIHIL(castellum);
         CREDO_NECESSE_NON_NIHIL(structor);
         CREDO_NECESSE(castellum->porta);
-        materia = castella_statua_materia_longinqua(structor,
-            CASTELLA_LAPIS_GRANITUM, NIHIL);
+        materia = muri_statua_materia_longinqua(structor,
+            MURI_LAPIS_GRANITUM, NIHIL);
         CREDO_VERUM(materia >= ZEPHYRUM);
-        CREDO_AEQUALIS_S32(castella_statua_materia_longinqua(NIHIL,
-            CASTELLA_LAPIS_GRANITUM, NIHIL), -I);
-        CREDO_AEQUALIS_S32(castella_statua_materia_longinqua(structor,
-            CASTELLA_LAPIDES, NIHIL), -I);
-        CREDO_FALSUM(castella_statua_murum_longinquum_addere(NIHIL,
+        CREDO_AEQUALIS_S32(muri_statua_materia_longinqua(NIHIL,
+            MURI_LAPIS_GRANITUM, NIHIL), -I);
+        CREDO_AEQUALIS_S32(muri_statua_materia_longinqua(structor,
+            MURI_LAPIDES, NIHIL), -I);
+        CREDO_FALSUM(muri_statua_murum_longinquum_addere(NIHIL,
             materia, castellum->opera[ZEPHYRUM].murus, NIHIL));
-        CREDO_FALSUM(castella_statua_murum_longinquum_addere(structor,
+        CREDO_FALSUM(muri_statua_murum_longinquum_addere(structor,
             materia, NIHIL, NIHIL));
-        CREDO_FALSUM(castella_statua_murum_longinquum_addere(structor,
+        CREDO_FALSUM(muri_statua_murum_longinquum_addere(structor,
             -I, castellum->opera[ZEPHYRUM].murus, NIHIL));
         per (i = ZEPHYRUM; i < castellum->opera_numerus; i++)
         {
-            CREDO_VERUM(castella_statua_murum_longinquum_addere(
+            CREDO_VERUM(muri_statua_murum_longinquum_addere(
                 structor, materia, castellum->opera[i].murus, &facies));
         }
         f = statua_structor_finire(structor);

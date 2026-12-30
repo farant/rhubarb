@@ -1,6 +1,6 @@
 /* genitor_turris.c - vide genitor_turris.h */
 #include "genitor_turris.h"
-#include "castella_statua.h"
+#include "muri_statua.h"
 #include "muri.h"
 #include "statua_structor.h"
 #include <string.h>
@@ -64,7 +64,7 @@ _gignere (
 {
               constans f32* v = petitio->valores;
             StatuaStructor* s = statua_structor_creare(piscina);
-    CastellaStatuaMateriae  materiae;
+        MuriStatuaMateriae  materiae;
              MuriConsilium  consilium;
              MuriPraecepta  praecepta = muri_praecepta_ordinaria();
                      Murus* m;
@@ -81,11 +81,11 @@ _gignere (
     consilium.clausus        = VERUM;
     consilium.rotundum       = VERUM;
     consilium.turris.radius  = (f64)v[PAR_RADIUS];
-    si (lapis == CASTELLA_LAPIS_ARENARIUS)
+    si (lapis == MURI_LAPIS_ARENARIUS)
     {
         praecepta.lapis = muri_lapis_arenarius();
     }
-    alioquin si (lapis == CASTELLA_LAPIS_CALCARIUS)
+    alioquin si (lapis == MURI_LAPIS_CALCARIUS)
     {
         praecepta.lapis = muri_lapis_calcarius();
     }
@@ -111,9 +111,9 @@ _gignere (
             redde NIHIL;
         }
     }
-    si (   !castella_statua_materias_parare(s, lapis, fasciae == I,
+    si (   !muri_statua_materias_parare(s, lapis, fasciae == I,
             NIHIL, &materiae)
-        || !castella_statua_murum_addere(piscina, s, &materiae, m,
+        || !muri_statua_murum_addere(piscina, s, &materiae, m,
             _integer(v[PAR_RUDERA]), (f64)v[PAR_RADIUS], _humus, NIHIL,
             NIHIL))
     {

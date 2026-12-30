@@ -812,7 +812,7 @@ castella_herbae_dumi_struere (
     per (i = ZEPHYRUM; i < castellum->opera_numerus; i++)
     {
                constans Murus* m = castellum->opera[i].murus;
-        CastellaStatuaAcervus* acervi;
+            MuriStatuaAcervus* acervi;
                           s32  k;
                           s32  q;
 
@@ -820,7 +820,7 @@ castella_herbae_dumi_struere (
         {
             perge;
         }
-        acervi = castella_statua_acervi(piscina, m, rudera,
+        acervi = muri_statua_acervi(piscina, m, rudera,
             castellum->opera[i].praecepta.turris, castella_altitudo,
             &castellum->solum);
         si (!acervi)
@@ -947,7 +947,7 @@ castella_herbae_arbores (
         && i < castellum->opera_numerus; i++)
     {
                constans Murus* m = castellum->opera[i].murus;
-        CastellaStatuaAcervus* acervi;
+            MuriStatuaAcervus* acervi;
                           s32  k;
                           s32  q;
 
@@ -955,7 +955,7 @@ castella_herbae_arbores (
         {
             perge;
         }
-        acervi = castella_statua_acervi(piscina, m, rudera,
+        acervi = muri_statua_acervi(piscina, m, rudera,
             castellum->opera[i].praecepta.turris, castella_altitudo,
             &castellum->solum);
         si (!acervi)

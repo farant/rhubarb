@@ -1,5 +1,5 @@
 /*
- * castella_statua.h - murum dirutum in statuam vertere
+ * muri_statua.h - murum dirutum in statuam vertere
  *
  * muri.h dicit QUAE cellulae stent; haec bibliotheca eas PINGIT, nihil
  * de eo decernit quid stet. Ex muro ad aetatem suam triangula in
@@ -14,7 +14,7 @@
  *            in eis.
  *
  * MATERIAE: sine texturis materia una coloris plani per genus lapidis
- * et gradum umbrae. Cum texturis (castella_materia.h; gradus V operis
+ * et gradum umbrae. Cum texturis (muri_materia.h; gradus V operis
  * castellorum) facies muri tegulam STRATAM ferunt, coordinatis
  * secundum viam et altitudinem (ordo tegulae ordo muri est; fasciae
  * latericiae mensura minore), cetera - nucleus, summa, latera,
@@ -27,34 +27,34 @@
  * Mensurae: unitas muri = unitas statuae; y sursum.
  */
 
-#ifndef CASTELLA_STATUA_H
-#define CASTELLA_STATUA_H
+#ifndef MURI_STATUA_H
+#define MURI_STATUA_H
 
-/* <aedilis corpus="lib/castella_statua.c"/> */
+/* <aedilis corpus="lib/muri_statua.c"/> */
 
 #include "latina.h"
-#include "castella_materia.h"
+#include "muri_materia.h"
 #include "muri.h"
 #include "piscina.h"
 #include "statua_structor.h"
 
-#define CASTELLA_STATUA_UMBRAE  IV    /* gradus umbrae per genus;
+#define MURI_STATUA_UMBRAE  IV    /* gradus umbrae per genus;
                                        * primus pes muri et subtus */
-#define CASTELLA_STATUA_GENERA  V     /* MURI_FACIES .. LIMEN_SUPERUM */
+#define MURI_STATUA_GENERA  V     /* MURI_FACIES .. LIMEN_SUPERUM */
 
 enumeratio {
-    CASTELLA_LAPIS_GRANITUM = ZEPHYRUM,
-    CASTELLA_LAPIS_ARENARIUS,
-    CASTELLA_LAPIS_CALCARIUS,
-    CASTELLA_LAPIDES
+    MURI_LAPIS_GRANITUM = ZEPHYRUM,
+    MURI_LAPIS_ARENARIUS,
+    MURI_LAPIS_CALCARIUS,
+    MURI_LAPIDES
 };
 
 /* materiae in structore, semel paratae, omnibus muris communes */
 nomen structura {
-    s32 genera[CASTELLA_STATUA_GENERA][CASTELLA_STATUA_UMBRAE];
+    s32 genera[MURI_STATUA_GENERA][MURI_STATUA_UMBRAE];
     /* eadem, tegula RUDI: omnes facies praeter frontem et tergum
      * muri (sine texturis eaedem ac genera) */
-    s32 rudia[CASTELLA_STATUA_GENERA][CASTELLA_STATUA_UMBRAE];
+    s32 rudia[MURI_STATUA_GENERA][MURI_STATUA_UMBRAE];
     s32 rudera[III];
     s32 saxa[III];
     s32 later;          /* saxum solutum latericium */
@@ -62,14 +62,14 @@ nomen structura {
      * facies frontis et tergi muri musco tinctae, duo gradus (levis,
      * densus), et LICHEN pallidus in faciebus siccis; summa fracta
      * muscosa (tegula rudis) */
-    s32 muscus[CASTELLA_STATUA_GENERA][II];
-    s32 lichen[CASTELLA_STATUA_GENERA];
+    s32 muscus[MURI_STATUA_GENERA][II];
+    s32 lichen[MURI_STATUA_GENERA];
     s32 cacumen;
     b32 lateres;
     b32 texturae;       /* triangula coordinatas texturae ferunt */
     b32 gressus;        /* VERUM: superficies AMBULANDA, non pictura
-                         * (castella_statua_materias_gressus) */
-} CastellaStatuaMateriae;
+                         * (muri_statua_materias_gressus) */
+} MuriStatuaMateriae;
 
 /* numeri de eo quod additum est */
 nomen structura {
@@ -80,12 +80,12 @@ nomen structura {
     i32 muscosae;       /* cellulae musco tinctae */
     i32 lichenosae;     /* cellulae lichene tinctae */
     i32 cacumina;       /* summa fracta muscosa */
-} CastellaStatuaSumma;
+} MuriStatuaSumma;
 
 /*
- * castella_statua_materias_parare - materias muri addere
+ * muri_statua_materias_parare - materias muri addere
  *
- * @lapis:    CASTELLA_LAPIS_*
+ * @lapis:    MURI_LAPIS_*
  * @lateres:  fasciae latericiae (VERUM) aut lapidis loci
  * @texturae: tegulae operis lapidei, aut NIHIL (colores plani).
  *            Imagines NON transcribuntur (castella-spec C20): vivere
@@ -96,18 +96,18 @@ nomen structura {
  *        materias non capit
  */
 b32
-castella_statua_materias_parare (
+muri_statua_materias_parare (
               StatuaStructor* structor,
                          s32  lapis,
                          b32  lateres,
-    constans CastellaMateria* texturae,
-      CastellaStatuaMateriae* materiae);
+        constans MuriMateria* texturae,
+          MuriStatuaMateriae* materiae);
 
 /*
- * castella_statua_materias_gressus - materiae ad SUPERFICIEM AMBULANDAM
+ * muri_statua_materias_gressus - materiae ad SUPERFICIEM AMBULANDAM
  * (castella-spec C21), non ad picturam: una materia cinerea.
  *
- * Cum his materiis castella_statua_murum_addere dat solum:
+ * Cum his materiis muri_statua_murum_addere dat solum:
  * - summa cellularum stantium quibus nihil incumbit (murus scanditur,
  *   summum eius ambulatur), NISI humus in eo loco per tres ordines
  *   patet (porta, ostium, ruina ad pedem): ibi humus vincit et arcus
@@ -118,12 +118,12 @@ castella_statua_materias_parare (
  * Redde: FALSUM si argumentum NIHIL aut structor materiam non capit
  */
 b32
-castella_statua_materias_gressus (
+muri_statua_materias_gressus (
             StatuaStructor* structor,
-    CastellaStatuaMateriae* materiae);
+        MuriStatuaMateriae* materiae);
 
 /*
- * castella_statua_murum_addere - murum ad aetatem suam pingere
+ * muri_statua_murum_addere - murum ad aetatem suam pingere
  *
  * @piscina:  memoria operis (series ruderum)
  * @rudera:   0 .. C, quantum ruderum relictum (0: nulla)
@@ -135,16 +135,16 @@ castella_statua_materias_gressus (
  *        deficit
  */
 b32
-castella_statua_murum_addere (
+muri_statua_murum_addere (
                             Piscina* piscina,
                      StatuaStructor* structor,
-    constans CastellaStatuaMateriae* materiae,
+        constans MuriStatuaMateriae* materiae,
                      constans Murus* murus,
                                 s32  rudera,
                                 f64  turris,
                        MuriAltitudo  altitudo,
                              vacuum* datum,
-                CastellaStatuaSumma* summa);
+                    MuriStatuaSumma* summa);
 
 /*
  * MURUS LONGINQUUS (longinqua-spec gradus IV): forma simplex muri
@@ -156,23 +156,23 @@ castella_statua_murum_addere (
  * vacuum pendet). Ordines impares dimidia cellula non moventur.
  * Materia una coloris plani.
  *
- * castella_statua_materia_longinqua: color medius lapidis (aut
- * petrae loci, ut castella_statua_materias_parare). Redde: index
+ * muri_statua_materia_longinqua: color medius lapidis (aut
+ * petrae loci, ut muri_statua_materias_parare). Redde: index
  * materiae, aut -I.
  *
- * castella_statua_murum_longinquum_addere:
+ * muri_statua_murum_longinquum_addere:
  * @facies: aut NIHIL; quadrata addita ADDUNTUR
  * Redde: FALSUM si argumentum NIHIL, materia negativa aut murus sine
  *        via
  */
 s32
-castella_statua_materia_longinqua (
+muri_statua_materia_longinqua (
               StatuaStructor* structor,
                          s32  lapis,
-    constans CastellaMateria* texturae);
+        constans MuriMateria* texturae);
 
 b32
-castella_statua_murum_longinquum_addere (
+muri_statua_murum_longinquum_addere (
     StatuaStructor* structor,
                s32  materia,
     constans Murus* murus,
@@ -180,27 +180,27 @@ castella_statua_murum_longinquum_addere (
 
 /* sectio acervi ruderum trans murum in loco uno: septem puncta a
  * pede exteriore (0) per summum muri (III) ad pedem interiorem (VI),
- * in spatio muri. Eadem puncta quibus castella_statua_murum_addere
+ * in spatio muri. Eadem puncta quibus muri_statua_murum_addere
  * acervos pingit. */
-#define CASTELLA_STATUA_ACERVI_PUNCTA VII
+#define MURI_STATUA_ACERVI_PUNCTA VII
 
 nomen structura {
-    f64 x[CASTELLA_STATUA_ACERVI_PUNCTA];
-    f64 y[CASTELLA_STATUA_ACERVI_PUNCTA];
-    f64 z[CASTELLA_STATUA_ACERVI_PUNCTA];
+    f64 x[MURI_STATUA_ACERVI_PUNCTA];
+    f64 y[MURI_STATUA_ACERVI_PUNCTA];
+    f64 z[MURI_STATUA_ACERVI_PUNCTA];
     b32 adest;      /* acervus hic iacet */
-} CastellaStatuaAcervus;
+} MuriStatuaAcervus;
 
 /*
- * castella_statua_acervi - sectiones acervorum muri, una per locum
+ * muri_statua_acervi - sectiones acervorum muri, una per locum
  * (murus->loci), sine pictura. Argumenta ut
- * castella_statua_murum_addere.
+ * muri_statua_murum_addere.
  *
  * Redde: NIHIL si argumentum NIHIL, rudera non maiora ZEPHYRO, murus
  *        sine via aut memoria deficit
  */
-CastellaStatuaAcervus*
-castella_statua_acervi (
+MuriStatuaAcervus*
+muri_statua_acervi (
            Piscina* piscina,
     constans Murus* murus,
                s32  rudera,
@@ -208,4 +208,4 @@ castella_statua_acervi (
       MuriAltitudo  altitudo,
             vacuum* datum);
 
-#endif /* CASTELLA_STATUA_H */
+#endif /* MURI_STATUA_H */

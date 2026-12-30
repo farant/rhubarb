@@ -3,7 +3,7 @@
 #include "castella_situs.h"
 #include "statua_copia.h"
 #include "castella_herbae.h"
-#include "castella_statua.h"
+#include "muri_statua.h"
 #include "castella_terra.h"
 #include "fixus.h"
 #include "muri.h"
@@ -769,7 +769,7 @@ castella_situs_index_statuas_parare (
 {
     si (   !index || !praecepta || !piscina || index->statuae
         || praecepta->lapis < ZEPHYRUM
-        || praecepta->lapis >= CASTELLA_LAPIDES
+        || praecepta->lapis >= MURI_LAPIDES
         || praecepta->rudera < ZEPHYRUM || praecepta->rudera > C)
     {
         redde FALSUM;
