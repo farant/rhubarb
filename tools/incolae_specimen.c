@@ -10,7 +10,7 @@
  *   -corvus: corvus vestitus, deinde nudus
  *   -motus: quinque incolae stantes, loquentes, ambulantes; quadra
  *       VIA_0000.png ... ad pelliculam (ffmpeg -framerate 30)
- *   -scriba, -vidua, -diarius: corvus, deinde meles eisdem vestibus
+ *   -scriba, -vidua, -diarius, -raedarius: corvus, deinde meles eisdem vestibus
  *   -motus -corvus: item, corvi (et meles vidua)
  *   -caput: capita sola, prope
  *   -tabula: tabulae colorum quoque VIA_mercator.png, VIA_agricola.png
@@ -64,6 +64,7 @@ nomen structura {
                    b32  scriba;
                    b32  vidua;
                    b32  diarius;
+                   b32  raedarius;
 } Optiones;
 
 nomen structura {
@@ -80,7 +81,7 @@ interior integer
 _usus (vacuum)
 {
     fprintf(stderr,
-        "usage: incolae_specimen [-exemplar GLB] [-caput] [-decem] [-femina] [-corvus] [-scriba] [-vidua] [-diarius] [-motus]"
+        "usage: incolae_specimen [-exemplar GLB] [-caput] [-decem] [-femina] [-corvus] [-scriba] [-vidua] [-diarius] [-raedarius] [-motus]"
         " [-magnitudo WxH]\n"
         "                        [-basis PATH] [-tabula PATH]\n"
         "Draws the townsfolk from four sides to PATH.png, below the"
@@ -126,6 +127,12 @@ _optiones_legere (
         {
             o->scriba  = VERUM;
             o->corvus  = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-raedarius") == ZEPHYRUM)
+        {
+            o->raedarius  = VERUM;
+            o->corvus     = VERUM;
             perge;
         }
         si (strcmp(argv[k], "-diarius") == ZEPHYRUM)
@@ -240,19 +247,19 @@ _corvum_eligere (
         casus ZEPHYRUM:
             incola_scriba(p);
             redde;
-        casus I: casus III:
+        casus I:
             incola_vidua(p);
-            si (index == III)
-            {
-                p->genus    = INCOLAE_GENUS_MELES;
-                p->rostrum  = 1.0f;
-            }
+            redde;
+        casus III:
+            incola_raedarius(p);
             redde;
         casus II:
             incola_diarius(p);
             redde;
         ordinarius:
-            incola_corvus(p, VERUM);
+            incola_vidua(p);
+            p->genus    = INCOLAE_GENUS_MELES;
+            p->rostrum  = 1.0f;
             redde;
     }
 }
@@ -303,10 +310,11 @@ _formas_parare (
         {
             titulus = incola_oppidanus(&p, k);
         }
-        alioquin si (o->scriba || o->vidua || o->diarius)
+        alioquin si (o->scriba || o->vidua || o->diarius
+            || o->raedarius)
         {
             titulus = o->scriba ? "scriba" : o->vidua ? "vidua"
-                : "diarius";
+                : o->diarius ? "diarius" : "raedarius";
             si (o->scriba)
             {
                 incola_scriba(&p);
@@ -315,9 +323,13 @@ _formas_parare (
             {
                 incola_vidua(&p);
             }
-            alioquin
+            alioquin si (o->diarius)
             {
                 incola_diarius(&p);
+            }
+            alioquin
+            {
+                incola_raedarius(&p);
             }
             si (k)
             {

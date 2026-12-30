@@ -71,6 +71,7 @@ nomen enumeratio {
     INCOLAE_PERSPICILLORUM,
     INCOLAE_AMICULI,
     INCOLAE_OCULORUM,          /* corvi */
+    INCOLAE_AERIS,             /* bucinae */
     INCOLAE_COLORES
 } IncolaeColor;
 
@@ -106,6 +107,17 @@ nomen enumeratio {
 #define INCOLAE_VESTIS_BRACAE_BREVES  536870912u /* ad genua, sartae */
 #define INCOLAE_VESTIS_SACCUS         1073741824u /* mollis, diaria */
 #define INCOLAE_VESTIS_LAXA           2147483648u /* sagum nimis amplum */
+
+/* ORNATUS: vestium numerus alter (primus XXXII plenus est) */
+#define INCOLAE_ORNATUS_PETASUS    I        /* durus, rotundus */
+#define INCOLAE_ORNATUS_PAENULA    II       /* clausa, ad talos, retro
+                                             * fissa */
+#define INCOLAE_ORNATUS_CUCULLIO   IV       /* super umeros */
+#define INCOLAE_ORNATUS_INVOLUCRUM VIII     /* collum alte involutum */
+#define INCOLAE_ORNATUS_CINGULUM   XVI      /* cum marsupiis */
+#define INCOLAE_ORNATUS_FLAGELLUM  XXXII    /* in cingulo convolutum */
+#define INCOLAE_ORNATUS_BUCINA     LXIV
+#define INCOLAE_ORNATUS_SINUS      CXXVIII  /* manus in sinibus */
 
 /* genus corporis: articuli iidem, partes aliae */
 #define INCOLAE_GENUS_MELES   ZEPHYRUM
@@ -143,6 +155,7 @@ nomen structura {
     i32 dextra;
     i32 semen;       /* grani pilorum */
     i32 vestes;      /* INCOLAE_VESTIS_* */
+    i32 ornatus;     /* INCOLAE_ORNATUS_* */
     i32 camisia;     /* INCOLAE_CAMISIA_* */
      i8 colores[INCOLAE_COLORES][III];
 } IncolaePraescriptum;
@@ -181,6 +194,11 @@ incola_scriba (
 /* corvus puer diaria vendens: cucupha, sagum laxum, bracae breves */
 vacuum
 incola_diarius (
+    IncolaePraescriptum* p);
+
+/* corvus raedarius: petasus, paenula cum cucullione, flagellum, bucina */
+vacuum
+incola_raedarius (
     IncolaePraescriptum* p);
 
 /* corvus vidua: calautica cum velo, amiculum, stola ampla, umbella */

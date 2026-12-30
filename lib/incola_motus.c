@@ -790,6 +790,12 @@ incola_motus_addere (
     /* diarium ostentatur */
     n.dextra    = p->dextra && p->dextra != INCOLAE_RES_DIARIUM ? 0.3f
         : 1.0f;
+    si (p->ornatus & INCOLAE_ORNATUS_SINUS)
+    {
+        /* manus e sinibus non exeunt */
+        n.laeva   = 0.10f;
+        n.dextra  = 0.10f;
+    }
     per (k = ZEPHYRUM; k < (i32)INCOLAE_CYCLI; k++)
     {
         n.duratio = k == (i32)INCOLAE_CYCLUS_GRESSUS
