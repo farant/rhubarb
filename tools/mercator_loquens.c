@@ -20,6 +20,7 @@
 #include "captura.h"
 #include "chorda.h"
 #include "delineare_mandata.h"
+#include "fenestra_tempus.h"
 #include "dicta_tabula.h"
 #include "filum.h"
 #include "forma_locanda.h"
@@ -46,6 +47,8 @@ externus constans ProvenientiaRelatio provenientia_mercator_loquens;
 #define COLLECTIO          "assets__harena"
 #define PICTIONES_MAXIMAE  4096u
 #define LOCATAE_MAXIMAE    LXIV
+#define HOROLOGIUM_TABULAE ZEPHYRUM   /* machinae: bulla */
+#define MORA_NOTABILIS     XX         /* ms: quadrum schirmi omissum */
 #define PI                 3.14159265f
 
 /* scaena: mercator in medio, focus a dextra, tentorium post eum */
@@ -95,7 +98,33 @@ nomen structura {
                    i32  quadra;        /* 0: sine fine */
                    b32  occulta;
                    b32  fixus;
+                   b32  mensura;
 } Optiones;
+
+/* partes quadri, ad -mensura */
+nomen enumeratio {
+    PARS_SCAENA = ZEPHYRUM,       /* positura, statuae, mandata */
+    PARS_LITTERAE,                /* dispositio et pictura bullae */
+    PARS_TABULA,                  /* bulla ad machinam missa */
+    PARS_PRAESENTATIO,
+    PARTES
+} Pars;
+
+nomen structura {
+    s64 partes[PARTES];           /* ms, summae */
+    s64 nota;                     /* horologium partis currentis */
+    s64 quadrum_prius;
+    s64 intervalla;               /* ms inter quadra, summa */
+    s64 maximum;
+    i32 numerus;
+    i32 tarda;                    /* ultra MORAM_NOTABILEM */
+    i32 bullae_pictae;
+    i32 passus_motus;             /* quadra quibus tempus motus
+                                   * mutatum est */
+    f32 mundi;
+    f64 machinae;                 /* ms, statuae */
+    f64 machinae_tabulae;
+} Mensurae;
 
 nomen structura {
             Piscina* piscina;
@@ -115,6 +144,7 @@ nomen structura {
                 i32  quadra;
                 b32  componenda;       /* linea aut verba mutata */
                 b32  fractum;
+           Mensurae  mensurae;
 } Cursus;
 
 
@@ -129,10 +159,11 @@ _usus (vacuum)
         "usage: mercator_loquens [-linea N] [-nota ID,ID|all]\n"
         "                [-res DIR] [-magnitudo WxH] [-occulta]\n"
         "                [-fixus] [-quadra N] [-capturae A,B]\n"
-        "                [-basis PATH]\n"
+        "                [-basis PATH] [-mensura]\n"
         "The merchant speaks Japanese; found words get English\n"
         "below them. -nota starts with words already found.\n"
-        "-fixus gives the same frames twice.\n");
+        "-fixus gives the same frames twice. -mensura prints\n"
+        "where the time of a frame went.\n");
     redde II;
 }
 
@@ -217,6 +248,10 @@ _optiones_legere (
         alioquin si (strcmp(argv[k], "-fixus") == ZEPHYRUM)
         {
             o->fixus = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-mensura") == ZEPHYRUM)
+        {
+            o->mensura = VERUM;
         }
         alioquin si (   k + I < argc
                      && _optionem_legere(o, argv[k], argv[k + I]))
@@ -323,6 +358,91 @@ _verbum_invenire (
             cursus->componenda                    = VERUM;
             redde;
         }
+    }
+}
+
+
+/* ==================================================
+ * Mensurae
+ * ================================================== */
+
+/* Horologium ms integras dat: summae per multa quadra tamen rectae
+ * sunt, quadrum unum non est */
+interior vacuum
+_partem_notare (
+    Cursus* cursus,
+       i32  pars)
+{
+    s64 nunc = fenestra_tempus_ms();
+
+    cursus->mensurae.partes[pars]  += nunc - cursus->mensurae.nota;
+    cursus->mensurae.nota          = nunc;
+}
+
+interior vacuum
+_quadrum_notare (
+    Cursus* cursus,
+       f32  mundi)
+{
+    Mensurae* m         = &cursus->mensurae;
+         s64  intervallum;
+
+    m->nota = fenestra_tempus_ms();
+    si (m->quadrum_prius > ZEPHYRUM)
+    {
+        intervallum     = m->nota - m->quadrum_prius;
+        m->intervalla  += intervallum;
+        m->maximum      = intervallum > m->maximum ? intervallum
+            : m->maximum;
+        m->tarda        += intervallum > MORA_NOTABILIS ? I : ZEPHYRUM;
+        m->passus_motus += mundi != m->mundi ? I : ZEPHYRUM;
+        m->numerus++;
+    }
+    m->quadrum_prius  = m->nota;
+    m->mundi          = mundi;
+}
+
+interior vacuum
+_mensuras_scribere (
+    constans Cursus* cursus)
+{
+    constans Mensurae* m      = &cursus->mensurae;
+                  f64  n      = m->numerus > ZEPHYRUM
+        ? (f64)m->numerus : 1.0;
+                  i32  latitudo;
+                  i32  altitudo;
+
+    pictrix_magnitudo(cursus->pro.pictrix, &latitudo, &altitudo);
+    imprimere("mensura: %ux%u, %u frames\n"
+        "  frame to frame: %.2f ms, longest %d, over %d ms: %u\n"
+        "  animation moved in %u of them\n"
+        "  processor, ms per frame: scene %.2f, letters %.2f"
+        " (drawn %u times), bubble upload %.2f, present %.2f\n"
+        "  graphics card, ms per frame: scene %.2f, bubble %.2f\n",
+        latitudo, altitudo, m->numerus, (f64)m->intervalla / n,
+        (integer)m->maximum, (integer)MORA_NOTABILIS, m->tarda,
+        m->passus_motus, (f64)m->partes[PARS_SCAENA] / n,
+        (f64)m->partes[PARS_LITTERAE] / n, m->bullae_pictae,
+        (f64)m->partes[PARS_TABULA] / n,
+        (f64)m->partes[PARS_PRAESENTATIO] / n, m->machinae / n,
+        m->machinae_tabulae / n);
+}
+
+/* horologia machinae aliquot quadra post veniunt: summa tamen recta */
+interior vacuum
+_machinam_notare (
+    Cursus* cursus)
+{
+    PictrixOrdo* ordo = statua_pictrix_ordo(cursus->pro.sp);
+            f64  ms   = pictrix_horologium_ms(cursus->pro.pictrix,
+                HOROLOGIUM_TABULAE);
+            i32  k;
+
+    cursus->mensurae.machinae_tabulae += ms > 0.0 ? ms : 0.0;
+    per (k = ZEPHYRUM; ordo && k < PICTRIX_ORDO_TRANSITUS_MAXIMI; k++)
+    {
+        ms                         = pictrix_ordo_transitus_ms(ordo, k);
+        cursus->mensurae.machinae  += ms > 0.0 ? ms : 0.0;
     }
 }
 
@@ -570,9 +690,15 @@ _colloquium_pingere (
         tabula_pixelorum_vacare(cursus->schirmus, ZEPHYRUM);
         loquela_pingere(&cursus->loquela, cursus->schirmus, x, y);
         _claves_pingere(cursus);
+        cursus->mensurae.bullae_pictae++;
     }
+    _partem_notare(cursus, PARS_LITTERAE);
+    pictrix_horologium_incipere(cursus->pro.pictrix,
+        HOROLOGIUM_TABULAE);
     (vacuum)pictrix_tabulam_pingere(cursus->pro.pictrix,
         cursus->schirmus, VERUM);
+    pictrix_horologium_finire(cursus->pro.pictrix, HOROLOGIUM_TABULAE);
+    _partem_notare(cursus, PARS_TABULA);
 }
 
 interior b32
@@ -603,6 +729,7 @@ _pingere (
     {
         redde;       /* fenestra minuta */
     }
+    _quadrum_notare(cursus, mundi);
     piscina_vacare(cursus->quadri);
     pictrix_magnitudo(cursus->pro.pictrix, &latitudo, &altitudo);
     lux.umbrarum_distantia  = 24.0f;
@@ -626,6 +753,7 @@ _pingere (
     {
         cursus->fractum = VERUM;
     }
+    _partem_notare(cursus, PARS_SCAENA);
     _colloquium_pingere(cursus, &oculus, latitudo, altitudo);
     si (captura_indicis_curare(&cursus->captura, &cursus->tempus.passus,
         _capere, cursus) == CAPTURA_FRACTA)
@@ -633,6 +761,8 @@ _pingere (
         cursus->fractum = VERUM;
     }
     (vacuum)pictrix_praesentare(cursus->pro.pictrix);
+    _partem_notare(cursus, PARS_PRAESENTATIO);
+    _machinam_notare(cursus);
 }
 
 
@@ -736,7 +866,10 @@ _fenestram_parare (
         (vacuum)proscaenium_moderamen_aperire(&cursus->pro,
             cursus->piscina);
         fenestra_monstrare(cursus->pro.fenestra);
-        fenestra_focus(cursus->pro.fenestra);
+        si (!o->mensura)
+        {
+            fenestra_focus(cursus->pro.fenestra);
+        }
     }
     redde VERUM;
 }
@@ -802,6 +935,10 @@ _agere (
     imprimere("mercator_loquens: finis: quadra %u linea %u glyphae"
         " pictae %u\n", cursus->quadra, cursus->linea + I,
         cursus->loquela.glyphae.pictae);
+    si (o->mensura)
+    {
+        _mensuras_scribere(cursus);
+    }
     relictae = proscaenium_claudere(&cursus->pro);
     si (relictae > ZEPHYRUM)
     {

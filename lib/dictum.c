@@ -30,6 +30,8 @@ nomen structura {
                       Res* res;
                       i32  rerum;
                        i8* rupturae;
+                   chorda* mutati;     /* per octetum: sonus notatus
+                                        * post eum; mensura 0 nullus */
                       s32  basis;      /* a summo lineae */
                       s32  gradus;     /* inter lineas basis */
 } Opus;
@@ -48,6 +50,9 @@ _mensura (
                      i32  genus)
 {
     redde (genus == DICTUM_SCRIPTURA ? forma->pixela
+        : genus == DICTUM_SONUS ? forma->pixela_soni
+        : genus == DICTUM_SONUS_LECTIONIS
+            ? forma->pixela_lectionis * III / V
         : genus == DICTUM_LECTIO ? forma->pixela_lectionis
         : forma->pixela_glossae) * ATRAMENTUM_PIXELUM;
 }
@@ -161,18 +166,40 @@ _verbum_quaerere (
     redde -I;
 }
 
-interior vacuum
+/* c in textum nudum; {sonus} excerpitur. FALSUM: '{' non clauditur */
+interior b32
 _nudum_addere (
       Opus* o,
     chorda  c)
 {
-    memcpy(o->d->nudus.datum + o->d->nudus.mensura, c.datum,
-        (memoriae_index)c.mensura);
-    o->d->nudus.mensura += c.mensura;
+    chorda* nudus = &o->d->nudus;
+       i32  k;
+
+    per (k = ZEPHYRUM; k < c.mensura; k++)
+    {
+        si (c.datum[k] == '{')
+        {
+            i32 j = k + I;
+
+            dum (j < c.mensura && c.datum[j] != '}')
+            {
+                j++;
+            }
+            si (j == c.mensura)
+            {
+                redde FALSUM;
+            }
+            o->mutati[nudus->mensura] = _pars(c, k + I, j);
+            k = j;
+            perge;
+        }
+        nudus->datum[nudus->mensura++] = c.datum[k];
+    }
+    redde VERUM;
 }
 
 /* id|scriptura|lectio */
-interior vacuum
+interior b32
 _verbum_addere (
       Opus* o,
     chorda  nota)
@@ -207,8 +234,12 @@ _verbum_addere (
     memset(r, ZEPHYRUM, magnitudo(*r));
     r->initium  = d->nudus.mensura;
     r->locus    = (s32)d->locorum;
-    _nudum_addere(o, campi[I]);
+    si (!_nudum_addere(o, campi[I]))
+    {
+        redde FALSUM;
+    }
     r->finis    = d->nudus.mensura;
+    campi[I]    = _pars(d->nudus, r->initium, r->finis);
     r->sub      = campi[I].mensura;
     si (campi[II].mensura > ZEPHYRUM)
     {
@@ -239,29 +270,38 @@ _verbum_addere (
     r->latitudo  = _latitudo(&d->forma, DICTUM_SCRIPTURA,
         _pars(d->nudus, r->initium, r->finis));
     r->latitudo += supra > sub ? supra - sub : ZEPHYRUM;
+    redde VERUM;
 }
 
-interior vacuum
+interior b32
 _simplicia_addere (
       Opus* o,
     chorda  c)
 {
-    constans i8* q     = c.datum;
-    constans i8* finis = c.datum + c.mensura;
+             i32  locus = o->d->nudus.mensura;
+    constans i8* finis;
 
-    dum (q < finis)
+    si (!_nudum_addere(o, c))
     {
-        constans i8* prius = q;
-                Res* r     = &o->res[o->rerum];
-                s32  runa  = utf8_decodere(&q, finis);
-             chorda  pars  = _pars(c, (i32)(prius - c.datum),
-                 (i32)(q - c.datum));
+        redde FALSUM;
+    }
+    finis = o->d->nudus.datum + o->d->nudus.mensura;
+    dum (locus < o->d->nudus.mensura)
+    {
+        constans i8* q    = o->d->nudus.datum + locus;
+                Res* r    = &o->res[o->rerum];
+                s32  runa = utf8_decodere(&q, finis);
+          KanaUnitas unitas;
+             chorda  pars;
 
         memset(r, ZEPHYRUM, magnitudo(*r));
-        r->initium   = o->d->nudus.mensura;
+        r->initium   = locus;
         r->locus     = -I;
-        _nudum_addere(o, pars);
-        r->finis     = o->d->nudus.mensura;
+        r->finis     = kana_unitas(o->d->nudus, locus, &unitas)
+            ? locus + unitas.mensura
+            : (i32)(q - o->d->nudus.datum);
+        locus        = r->finis;
+        pars         = _pars(o->d->nudus, r->initium, r->finis);
         r->spatium   = runa == ' ' || runa == '\n' || runa == 0x3000;
         r->numerus   = runa >= '0' && runa <= '9';
         r->interpunctum = r->spatium || runa == 0x3001
@@ -270,6 +310,7 @@ _simplicia_addere (
             : _latitudo(&o->d->forma, DICTUM_SCRIPTURA, pars);
         o->rerum++;
     }
+    redde VERUM;
 }
 
 interior b32
@@ -293,7 +334,10 @@ _notas_legere (
             {
                 redde FALSUM;
             }
-            _verbum_addere(o, _pars(textus, k + I, j));
+            si (!_verbum_addere(o, _pars(textus, k + I, j)))
+            {
+                redde FALSUM;
+            }
             k = j + I;
             perge;
         }
@@ -301,7 +345,10 @@ _notas_legere (
         {
             j++;
         }
-        _simplicia_addere(o, _pars(textus, k, j));
+        si (!_simplicia_addere(o, _pars(textus, k, j)))
+        {
+            redde FALSUM;
+        }
         k = j;
     }
     redde VERUM;
@@ -348,6 +395,93 @@ _glyphas_ponere (
             g->x = x + tota - _scalare(summa, mensura, f->unitates);
         }
         d->glypharum++;
+    }
+}
+
+/* soni super kana partis [initium, finis) quae in x iacet, linea basis
+ * litterarum y. Unitas extra partem exiens praetermittitur. */
+interior vacuum
+_sonos_ponere (
+      Opus* o,
+       i32  genus,
+    chorda  textus,
+       i32  initium,
+       i32  finis,
+       s32  x,
+       s32  y,
+       i32  linea,
+       i32  apparet)     /* ZEPHYRUM: quaeque post octetos suos */
+{
+                  Dictum* d      = o->d;
+    constans DictumForma* forma  = &d->forma;
+                     b32  lectio = genus == DICTUM_LECTIO;
+                     i32  g      = lectio ? DICTUM_SONUS_LECTIONIS
+        : DICTUM_SONUS;
+                     i32  locus  = initium;
+                     s32  supra;
+
+    si (   !forma->kana || forma->sinistrorsum
+        || (lectio && !forma->soni_lectionis))
+    {
+        redde;
+    }
+    supra = y - (s32)(_mensura(forma, genus) / ATRAMENTUM_PIXELUM
+        * XXIII / XXV);
+    dum (locus < finis)
+    {
+        DictumSonus* s = &d->soni[d->sonorum];
+         KanaUnitas  u;
+                i32  post;
+                s32  sinistra;
+                s32  dextra;
+
+        si (!kana_unitas(textus, locus, &u))
+        {
+            constans i8* q = textus.datum + locus;
+
+            (vacuum)utf8_decodere(&q, textus.datum + textus.mensura);
+            locus = (i32)(q - textus.datum);
+            perge;
+        }
+        post = locus + u.mensura;
+        si (post > finis)
+        {
+            redde;
+        }
+        si (!lectio && o->mutati[post].mensura > ZEPHYRUM)
+        {
+            s->sonus = o->mutati[post];
+        }
+        alioquin
+        {
+            s->sonus.mensura  = (i32)strlen(u.sonus);
+            s->sonus.datum    = (i8*)piscina_allocare(o->piscina,
+                (memoriae_index)s->sonus.mensura + I);
+            memcpy(s->sonus.datum, u.sonus,
+                (memoriae_index)s->sonus.mensura);
+        }
+        sinistra      = x + _latitudo(forma, genus, _pars(textus,
+            initium, locus));
+        dextra        = x + _latitudo(forma, genus, _pars(textus,
+            initium, post));
+        s->initium    = locus;
+        s->mensura    = u.mensura;
+        s->index      = u.index;
+        s->lectionis  = lectio;
+        s->linea      = linea;
+        s->x          = sinistra / P;
+        s->latitudo   = (i32)((dextra - sinistra + P - I) / P);
+        s->y          = supra
+            - (s32)(_mensura(forma, g) / ATRAMENTUM_PIXELUM);
+        s->altitudo   = (i32)(y - s->y);
+        si (kana_scita(forma->kana, u.index))
+        {
+            _glyphas_ponere(o, g, s->sonus, (sinistra + dextra
+                - _latitudo(forma, g, s->sonus)) / II, supra,
+                apparet > ZEPHYRUM ? apparet : post);
+        }
+        d->sonorum++;
+        locus = post;
     }
 }
 
@@ -419,6 +553,8 @@ _rem_ponere (
         si (!r->spatium)
         {
             _glyphas_ponere(o, DICTUM_SCRIPTURA, tota, x, y, ZEPHYRUM);
+            _sonos_ponere(o, DICTUM_SCRIPTURA, d->nudus, r->initium,
+                r->finis, x, y, linea, ZEPHYRUM);
         }
         redde;
     }
@@ -455,17 +591,28 @@ _rem_ponere (
     per (k = ZEPHYRUM; k < III; k++)
     {
         /* sinistrorsum: pars prima dextra stat */
-        i32 j = d->forma.sinistrorsum ? II - k : k;
+        i32 j       = d->forma.sinistrorsum ? II - k : k;
+        s32 partis  = x + (latitudines[j] - _latitudo(&d->forma,
+            DICTUM_SCRIPTURA, partes[j])) / II;
+        i32 initium = (i32)(partes[j].datum - d->nudus.datum);
 
-        _glyphas_ponere(o, DICTUM_SCRIPTURA, partes[j], x
-            + (latitudines[j] - _latitudo(&d->forma, DICTUM_SCRIPTURA,
-                partes[j])) / II, y, ZEPHYRUM);
-        si (j == I)
+        _glyphas_ponere(o, DICTUM_SCRIPTURA, partes[j], partis, y,
+            ZEPHYRUM);
+        si (j == I && r->lectio.mensura > ZEPHYRUM)
         {
-            _glyphas_ponere(o, DICTUM_LECTIO, r->lectio, x
-                + (latitudines[j] - supra) / II,
-                y - (s32)(d->forma.pixela * XXIII / XXV),
-                r->finis);
+            s32 lectionis = x + (latitudines[j] - supra) / II;
+            s32 y_supra   = y - (s32)(d->forma.pixela * XXIII / XXV);
+
+            _glyphas_ponere(o, DICTUM_LECTIO, r->lectio, lectionis,
+                y_supra, r->finis);
+            _sonos_ponere(o, DICTUM_LECTIO, r->lectio, ZEPHYRUM,
+                r->lectio.mensura, lectionis, y_supra, linea, r->finis);
+        }
+        alioquin
+        {
+            _sonos_ponere(o, DICTUM_SCRIPTURA, d->nudus, initium,
+                initium + partes[j].mensura, partis, y, linea,
+                ZEPHYRUM);
         }
         x += latitudines[j];
     }
@@ -592,7 +739,9 @@ dictum_componere (
 {
               Opus o;
     memoriae_index capax = (memoriae_index)textus.mensura + I;
-    memoriae_index glyphae = capax;
+    /* sonus unitatis III octetorum IV litteras summum habet; notatus
+     * in textu ipso stat */
+    memoriae_index glyphae = capax * IV;
                i32 k;
 
     memset(d, ZEPHYRUM, magnitudo(*d));
@@ -609,11 +758,20 @@ dictum_componere (
     o.res           = (Res*)piscina_allocare(piscina,
         capax * magnitudo(Res));
     o.rupturae      = (i8*)piscina_allocare(piscina, capax);
+    o.mutati        = (chorda*)piscina_allocare(piscina,
+        capax * magnitudo(chorda));
+    d->soni         = (DictumSonus*)piscina_allocare(piscina,
+        capax * magnitudo(DictumSonus));
     o.basis         = (s32)(forma->pixela_lectionis * VI / V
         + forma->pixela * XXII / XXV);
+    si (forma->kana && forma->soni_lectionis)
+    {
+        o.basis += (s32)(forma->pixela_lectionis * III / IV);
+    }
     o.gradus        = o.basis + (s32)(forma->pixela / V
         + forma->pixela_glossae * VII / V);
     memset(d->loci, ZEPHYRUM, capax * magnitudo(DictumLocus));
+    memset(o.mutati, ZEPHYRUM, capax * magnitudo(chorda));
     si (!_notas_legere(&o, textus))
     {
         redde FALSUM;

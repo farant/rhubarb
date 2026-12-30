@@ -14,7 +14,7 @@
 #define LINEAE_QUADRATA  XVII
 
 hic_manens constans i32 COLORES[DICTUM_GENERUM] = {
-    0x1D1A16u, 0x5B5348u, 0x9A3B26u
+    0x1D1A16u, 0x5B5348u, 0x9A3B26u, 0x1F6F78u, 0x1F6F78u
 };
 
 b32
@@ -82,6 +82,9 @@ loquela_dicere (
         ? LITTERA_MINIMA : forma.pixela;
     forma.pixela_lectionis  = forma.pixela * XI / XXV;
     forma.pixela_glossae    = forma.pixela * XIII / XXV;
+    forma.pixela_soni       = forma.pixela * V / XII;
+    forma.kana              = l->kana;
+    forma.soni_lectionis    = l->soni_lectionis;
     forma.latitudo          = forma.pixela * LINEAE_QUADRATA;
     /* margines schirmi et bullae */
     spatium                 = forma.pixela * III;

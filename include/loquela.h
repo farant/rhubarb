@@ -47,6 +47,9 @@ nomen structura {
           Bulla  bulla;             /* ut ultimo picta est */
             s32  dictum_x;          /* angulus dicti in schirmo */
             s32  dictum_y;
+    /* vocans ponit post initiare; ante loquela_dicere mutet */
+ constans KanaScita* kana;          /* soni super kana; NIHIL nulli */
+            b32  soni_lectionis;
             i32  altitudo;          /* schirmi lineae compositae */
             i64  tempus;            /* ms ex quo linea incepit */
             b32  patet;

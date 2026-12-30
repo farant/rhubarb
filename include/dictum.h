@@ -11,8 +11,14 @@
  *   [emere|買います|かいます]
  * か super 買 solum ponit.
  *
- * LINEA NON MOVETUR cum verbum invenitur: spatium glossae semper
- * servatur, inventae an non.
+ * SONI (kana.h): super kana quae lusor didicit sonus stat, ubi lectio
+ * super kanji: eadem zona, numquam eodem loco, ergo cum glossa quae
+ * infra est non concurrunt. Particulam aliter lectam scriptor notat:
+ *   ここは{wa}
+ * dat sonum "wa" unitati priori (は didicisse satis est).
+ *
+ * LINEA NON MOVETUR cum verbum aut littera discitur: spatium glossae
+ * et soni semper servatur.
  *
  * Quid verbum significet et an inventum sit vocans dicit
  * (DictumVerbum): hic nihil servatur. Linea rumpitur ubi Unicode
@@ -35,6 +41,7 @@
 #include "piscina.h"
 #include "fusura.h"
 #include "glyphotheca.h"
+#include "kana.h"
 
 nomen structura {
     chorda id;
@@ -49,13 +56,18 @@ nomen structura {
                 i32  pixela_lectionis;
                 i32  pixela_glossae;
                 i32  latitudo;         /* maxima, pixela */
-                b32  sinistrorsum;
+                b32  sinistrorsum;     /* sine sonis */
+  constans KanaScita* kana;            /* NIHIL: soni nulli */
+                i32  pixela_soni;
+                b32  soni_lectionis;   /* et super lectiones, minores */
 } DictumForma;
 
 nomen enumeratio {
     DICTUM_SCRIPTURA = ZEPHYRUM,
     DICTUM_LECTIO,
     DICTUM_GLOSSA,
+    DICTUM_SONUS,
+    DICTUM_SONUS_LECTIONIS,
     DICTUM_GENERUM
 } DictumGenus;
 
@@ -79,12 +91,28 @@ nomen structura {
        i32 altitudo;
 } DictumLocus;
 
+/* unitas kana (kana.h), scita an non */
+nomen structura {
+       i32 initium;      /* in textu nudo, aut in lectione */
+       i32 mensura;
+       i32 index;
+    chorda sonus;
+       b32 lectionis;
+       i32 linea;
+       s32 x;            /* pixela, littera ipsa cum sono */
+       s32 y;
+       i32 latitudo;
+       i32 altitudo;
+} DictumSonus;
+
 nomen structura {
             chorda  nudus;             /* textus sine notis */
       DictumGlypha* glyphae;
                i32  glypharum;
        DictumLocus* loci;
                i32  locorum;
+       DictumSonus* soni;              /* ordine lectionis */
+               i32  sonorum;
                i32  linearum;
                i32  latitudo;          /* pixela vere occupata */
                i32  altitudo;
@@ -92,7 +120,8 @@ nomen structura {
        DictumForma  forma;
 } Dictum;
 
-/* Omnia in piscinam. FALSUM: nota non clauditur ('[' sine ']') */
+/* Omnia in piscinam. FALSUM: nota non clauditur ('[' sine ']', '{'
+ * sine '}') */
 b32
 dictum_componere (
                    Dictum* d,
