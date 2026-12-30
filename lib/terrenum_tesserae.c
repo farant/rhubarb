@@ -2780,6 +2780,13 @@ terrenum_tesserae_numeri (
     si (t && numeri)
     {
         *numeri = t->numeri;
+        si (t->opifices)
+        {
+            OpificesNumeri operum;
+
+            opifices_numeri(t->opifices, &operum);
+            numeri->relicta = operum.relicta;
+        }
         per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
         {
             si (t->tesserae[k].vivit)

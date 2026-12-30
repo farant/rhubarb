@@ -4068,8 +4068,9 @@ _castella_parare (
     }
 }
 
-/* cellae et muri prope focum et personam; formae mutatae regiones
- * ovium et soni sequuntur */
+/* cellae et muri prope focum et personam. OMNIS regio quae formas
+ * castellorum tenet hic sequi debet (oves; sonus; limaces, castra,
+ * corvi, antra): quae omittitur castella deleta monstrat */
 interior vacuum
 _castella_curare (
     Cursus* cursus,
@@ -4078,13 +4079,14 @@ _castella_curare (
        f32  alter_x,
        f32  alter_z)
 {
-    TerrenumRegio* regiones[II];
+    TerrenumRegio* regiones[III];
               s64  ante = fenestra_tempus_ms();
 
     regiones[ZEPHYRUM]  = &cursus->regio_ovium;
     regiones[I]         = &cursus->sonus_terrae.regio;
+    regiones[II]        = &cursus->regio_limacum;
     si (ambulator_castella_cellas_curare(&cursus->castella,
-        cursus->tempus_anni, x, z, alter_x, alter_z, regiones, II))
+        cursus->tempus_anni, x, z, alter_x, alter_z, regiones, III))
     {
         imprimere("ambulator: castella: situs mutati (%ld ms)\n",
             (longus)(fenestra_tempus_ms() - ante));
