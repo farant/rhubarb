@@ -16,6 +16,9 @@
  *               medium; cum -orbis finis per insulam it, 50 per
  *               medium, meridies calida]
  *              [-locus-tofi vallis|lingua|mons|cava|coni]
+ *              [-insula 0|1: cum -orbis N, N >= 256: insula ex ordine
+ *               saxorum (orbis_insula.h), schistus et tofus ubi ea
+ *               ponit]
  *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
  *              [-pulvis 0|1]
  *              [-pugna 0|1]
@@ -552,6 +555,7 @@ nomen structura {
                    s64  calor;      /* centesimae: 0 frigida, C calida */
                    s64  tofus;      /* idem */
                    i32  locus_tofi; /* TERRENUM_TOFI_*; LOCORUM: non */
+                   s64  insula;     /* I: orbis ex ordine saxorum */
                    /* fila operaria molibus rupium: -1 = quot nuclei
                     * minus unus; 0 = nulla (moles in quadro ipso) */
                    s64 operarii;
@@ -1002,6 +1006,7 @@ usum_imprimere (vacuum)
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-schistus 0..100] [-tofus 0..100] [-calor 0..100]\n"
         "                 [-locus-tofi vallis|lingua|mons|cava|coni]\n"
+        "                 [-orbis N [-insula 0|1]]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-castra 0|1]"
@@ -2585,8 +2590,8 @@ _tofum_parare (
     cursus->tofi_nudum.pixela         = pixela;
     facies[TOFUS_FACIERUM]            = facies[ZEPHYRUM];
     facies[TOFUS_FACIERUM].color      = &cursus->tofi_nudum;
-    tofus       = terrenum_tofus_ordinarius((i32)optiones->terrenum);
-    tofus.pars  = (f32)optiones->tofus * 0.01f;
+    /* idem quod plantas regit (_terrenum_parare) */
+    tofus = cursus->tofus;
     si (pallidus)
     {
         tofus.color = TOFUS_COLOR_LACTEUS;
@@ -5175,7 +5180,11 @@ _orbem_parare (
     {
         redde FALSUM;
     }
-    o = orbis_terrenum_parare(piscina, &mundus, latus, regio, &vitium);
+    /* insula ex saxis: mare circa eam quoque computatur */
+    o = optiones->insula > ZEPHYRUM
+        ? orbis_terrenum_insulam_parare(piscina, &mundus, latus
+              + latus / XVI * II, regio, &vitium)
+        : orbis_terrenum_parare(piscina, &mundus, latus, regio, &vitium);
     si (!o)
     {
         fprintf(stderr, "ambulator: %s\n", vitium);
@@ -5338,12 +5347,24 @@ _terrenum_parare (
         cursus->petrae           = terrenum_petrae_ordinariae(
             (i32)optiones->terrenum);
         cursus->petrae.schistus  = (f32)optiones->schistus * 0.01f;
+        si (cursus->orbis && cursus->orbis->insula)
+        {
+            cursus->tofus = terrenum_tofus_ordinarius(
+                (i32)optiones->terrenum);
+            (vacuum)orbis_terrenum_saxa_dare(cursus->orbis,
+                &cursus->petrae, &cursus->tofus);
+            printf("insula: laminae schisti ad %.0f gradus cadunt\n",
+                (f64)cursus->petrae.directio);
+        }
         terrenum_petrae_regioni_dare(&cursus->petrae, &regio);
     }
     si (optiones->tofus > ZEPHYRUM)
     {
-        cursus->tofus       = terrenum_tofus_ordinarius(
-            (i32)optiones->terrenum);
+        si (!cursus->tofus.tabula)
+        {
+            cursus->tofus = terrenum_tofus_ordinarius(
+                (i32)optiones->terrenum);
+        }
         cursus->tofus.pars  = (f32)optiones->tofus * 0.01f;
         terrenum_tofi_regioni_dare(&cursus->tofus, &regio);
         si (optiones->locus_tofi < TERRENUM_TOFI_LOCORUM)
@@ -9049,6 +9070,19 @@ _passum_iudicare (
         optiones->antra   = ZEPHYRUM;
         optiones->castra  = ZEPHYRUM;
     }
+    si (optiones->insula > ZEPHYRUM)
+    {
+        si (   optiones->terrenum < ZEPHYRUM
+            || optiones->orbis < ORBIS_INSULAE_LATUS_MINIMUM
+            || optiones->locus_tofi < TERRENUM_TOFI_LOCORUM)
+        {
+            causa = "-insula -terrenum et -orbis non minorem quam 256"
+                " poscit, sine -locus-tofi";
+        }
+        /* ubi quodque saxum sit insula ipsa dicit */
+        optiones->schistus  = C;
+        optiones->tofus     = C;
+    }
     si (optiones->antra < ZEPHYRUM)
     {
         optiones->antra = optiones->passus.activus ? ZEPHYRUM : I;
@@ -9558,6 +9592,11 @@ _optiones_legere (
             bene = _numerum_legere(valor, ZEPHYRUM, 4096,
                 &optiones->orbis);
         }
+        alioquin si (strcmp(argv[k], "-insula") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, I,
+                &optiones->insula);
+        }
         alioquin si (strcmp(argv[k], "-plaga") == ZEPHYRUM)
         {
             bene = VERUM;
@@ -9870,8 +9909,9 @@ _defectus_parare (
     {
         redde;
     }
-    sprintf(additum, "terrenum %ld, orbis %ld, initium %ld %ld",
+    sprintf(additum, "terrenum %ld, orbis %ld%s, initium %ld %ld",
         (longus)optiones->terrenum, (longus)optiones->orbis,
+        optiones->insula > ZEPHYRUM ? " insula" : "",
         (longus)optiones->initium_x, (longus)optiones->initium_z);
     si (!ambulator_defectus_notare(&cursus->defectus,
         "CURSUS NOVUS", additum))
@@ -10246,7 +10286,8 @@ principale (
         _possessiones_parare(cursus, &optiones);
         cursus->mundus_communis
             = optiones.terrenum == MUNDI_COMMUNIS_SEMEN
-            && optiones.orbis == MUNDI_COMMUNIS_LATUS;
+            && optiones.orbis == MUNDI_COMMUNIS_LATUS
+            && optiones.insula == ZEPHYRUM;
         bene = _currere(cursus, &optiones);
         _servatum_claudere(cursus);
     }
