@@ -6,8 +6,9 @@
        bin/voces_audire musica/voces_avium.stml -via x.wav
 
      Altitudines ex notitia communi avium sunt, non ex inscriptionibus
-     mensuratae. Turdus et garrulus a Frano probati (2026-12-30): sonus
-     eorum in probatione fixus est (probatio_aves_voces). -->
+     mensuratae. VOCES OMNES a Frano probatae (2026-12-30): noli mutare
+     nisi rogatus. Turdus et garrulus in probatione quoque fixi sunt
+     (probatio_aves_voces). -->
 <voces>
 
   <!-- TURDUS MIGRATORIUS -->
