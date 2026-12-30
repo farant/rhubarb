@@ -12,7 +12,7 @@
  *             [-terrenum SEMEN [-plaga P] [-radius N]
  *              [-initium-x X] [-initium-z Z] [-vestita]
  *              [-schistus 0..100] [-tofus 0..100]
- *              [-locus-tofi vallis|lingua]
+ *              [-locus-tofi vallis|lingua|mons|cava]
  *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
  *              [-pulvis 0|1]
  *              [-pugna 0|1]
@@ -731,6 +731,7 @@ nomen structura {
             TexturaGenita  tofi_tabulae[TOFUS_FACIERUM];
                     Imago  tofi_nudum;     /* dura iam tincta */
         TerrenumTofiLocus  locus_tofi;     /* regio eum monstrat */
+                      b32  locus_tofi_valet;
                       f32  rupis_tegula;    /* latus eius in unitatibus;
                                            * ZEPHYRUM nondum genita */
                     s64 iter;         /* centrum tesserarum orientem
@@ -929,7 +930,7 @@ usum_imprimere (vacuum)
         "                [-terrenum SEMEN [-plaga P] [-radius N]\n"
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-schistus 0..100] [-tofus 0..100]\n"
-        "                 [-locus-tofi vallis|lingua]\n"
+        "                 [-locus-tofi vallis|lingua|mons|cava]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-castra 0|1]"
@@ -2251,6 +2252,12 @@ _tofum_parare (
     facies[TOFUS_FACIERUM].color      = &cursus->tofi_nudum;
     tofus       = terrenum_tofus_ordinarius((i32)optiones->terrenum);
     tofus.pars  = (f32)optiones->tofus * 0.01f;
+    /* via cava trita est: ruinae amotae */
+    si (   cursus->locus_tofi_valet
+        && cursus->locus_tofi.genus == TERRENUM_TOFI_CAVA)
+    {
+        tofus.ruina = 0.12f;
+    }
     terrenum_tesserae_tofum_ponere(cursus->terra.tesserae, &tofus,
         &facies[TOFUS_FACIES_DURA], &facies[TOFUS_FACIES_MOLLIS],
         &facies[TOFUS_FACIERUM]);
@@ -4273,12 +4280,13 @@ _lapsus_parare (
  * numerorum tantum hic vivit. Deest: flumina sine aqua picta sunt */
 interior vacuum
 _flumina_parare (
-    Cursus* cursus)
+                   Cursus* cursus,
+    constans OrbisFlumina* flumina)
 {
          Piscina* p = piscina_generare_dynamicum("ambulator_flumina",
              (memoriae_index)IV * MXXIV * MXXIV);
     OrbisTaeniae* t = p ? orbis_taenias_facere(p,
-        cursus->orbis->flumina) : NIHIL;
+        flumina) : NIHIL;
 
     si (t && t->indicum > ZEPHYRUM)
     {
@@ -4291,14 +4299,80 @@ _flumina_parare (
             PICTRIX_COPIA_INDICUM, t->indices,
             t->indicum * (i32)magnitudo(i32), FALSUM);
         cursus->fluminum_indicum = t->indicum;
-        _lapsus_parare(cursus);
+        si (cursus->orbis)
+        {
+            _lapsus_parare(cursus);
+        }
         printf("orbis: flumina %d, triangula aquae %u\n",
-            cursus->orbis->flumina->cursuum, t->indicum / III);
+            flumina->cursuum, t->indicum / III);
     }
     si (p)
     {
         piscina_destruere(p);
     }
+}
+
+/* rivos ex fontibus loci tofi (terrenum_tofi_loca.h) taeniis pingere;
+ * locus sine rivis nihil mutat */
+interior vacuum
+_rivos_tofi_ponere (
+              Cursus* cursus,
+    StatuaPictrixLux* lux)
+{
+    TerrenumTofiFons     fontes[TERRENUM_TOFI_RIVI_PUNCTA];
+    OrbisFluminisPunctum puncta[TERRENUM_TOFI_RIVI
+        * TERRENUM_TOFI_RIVI_PUNCTA];
+    OrbisCursus          rivi[TERRENUM_TOFI_RIVI];
+    OrbisFlumina         flumina;
+    i32                  r;
+    i32                  k;
+
+    si (!cursus->fluminum_vertices.ansa)
+    {
+        memset(&flumina, ZEPHYRUM, magnitudo(flumina));
+        flumina.puncta  = puncta;
+        flumina.cursus  = rivi;
+        per (r = ZEPHYRUM; r < TERRENUM_TOFI_RIVI; r++)
+        {
+                     i32  numerus = terrenum_tofi_loci_rivus(
+                         &cursus->locus_tofi, r, fontes);
+             OrbisCursus* c       = &rivi[flumina.cursuum];
+
+            si (numerus < II)
+            {
+                perge;
+            }
+            c->primum     = flumina.punctorum;
+            c->numerus    = (s32)numerus;
+            c->origo      = ORBIS_FINIS_CAPUT;
+            c->finis      = ORBIS_FINIS_LACUS;
+            c->in_cursum  = -I;
+            per (k = ZEPHYRUM; k < numerus; k++)
+            {
+                OrbisFluminisPunctum* p
+                    = &puncta[flumina.punctorum++];
+
+                p->x         = (s32)(fontes[k].x
+                    * (f32)ORBIS_FLUMINIS_UNITAS);
+                p->z         = (s32)(fontes[k].z
+                    * (f32)ORBIS_FLUMINIS_UNITAS);
+                p->libra     = (s32)(fontes[k].libra
+                    * (f32)FIXUS_UNUM);
+                p->latitudo  = (s32)(fontes[k].latitudo
+                    * (f32)FIXUS_UNUM);
+                p->lapsus    = ZEPHYRUM;
+            }
+            flumina.cursuum++;
+        }
+        si (flumina.cursuum < I)
+        {
+            redde;
+        }
+        _flumina_parare(cursus, &flumina);
+    }
+    lux->fluminum_vertices  = cursus->fluminum_vertices;
+    lux->fluminum_indices   = cursus->fluminum_indices;
+    lux->fluminum_indicum   = cursus->fluminum_indicum;
 }
 
 /* libram aquae loci personae ponere (gressus, pulvis) et pictori
@@ -4314,6 +4388,11 @@ _aquam_loci_ponere (
 
     si (!l)
     {
+        si (   cursus->locus_tofi_valet && cursus->pro.pictrix
+            && cursus->locus_tofi.genus == TERRENUM_TOFI_MONS)
+        {
+            _rivos_tofi_ponere(cursus, lux);
+        }
         redde;
     }
     cursus->aquae_altitudo = orbis_terrenum_aqua_in(cursus->orbis,
@@ -4353,7 +4432,7 @@ _aquam_loci_ponere (
     }
     si (!cursus->fluminum_vertices.ansa && cursus->pro.pictrix)
     {
-        _flumina_parare(cursus);
+        _flumina_parare(cursus, cursus->orbis->flumina);
     }
     lux->fluminum_vertices  = cursus->fluminum_vertices;
     lux->fluminum_indices   = cursus->fluminum_indices;
@@ -4552,7 +4631,9 @@ _terrenum_parare (
         redde FALSUM;
     }
 
-    si (   optiones->locus_tofi < TERRENUM_TOFI_LOCORUM
+    cursus->locus_tofi_valet = optiones->locus_tofi
+        < TERRENUM_TOFI_LOCORUM;
+    si (   cursus->locus_tofi_valet
         && !terrenum_tofi_locum_ponere(optiones->locus_tofi, &regio,
                &cursus->locus_tofi))
     {

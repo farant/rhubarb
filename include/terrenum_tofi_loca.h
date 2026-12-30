@@ -5,6 +5,13 @@
  *            silva et rivus in imo
  *   LINGUA   duae valles confluentes; inter eas lingua terrae cum
  *            cervice una angusta (Pitigliano)
+ *   MONS     tabula alta parietibus rectis super clivos argillae
+ *            lenes (Urbs Vetus); fontes in linea inter ambos, rivi
+ *            in stagna deorsum; ascensus unus incisus
+ *
+ *   CAVA     via cava: iter angustum XXXII unitates (LXV pedes) in
+ *            planitiem incisum, a valle paulatim ascendens; silva
+ *            utrimque supra eam coit
  *
  * Locus altitudinem finalem regionis dat (TerrenumFundamentum) et pratum in
  * planitie ponit (TerrenumLoca); petram ipsam terrenum_tofus.h
@@ -26,6 +33,8 @@
 enumeratio {
     TERRENUM_TOFI_VALLIS = 0,
     TERRENUM_TOFI_LINGUA,
+    TERRENUM_TOFI_MONS,
+    TERRENUM_TOFI_CAVA,
     TERRENUM_TOFI_LOCORUM
 };
 
@@ -35,7 +44,18 @@ nomen structura {
     f32 aqua;      /* libra rivi */
 } TerrenumTofiLocus;
 
-/* genus ex titulo ("vallis", "lingua"); TERRENUM_TOFI_LOCORUM si
+/* rivus a fonte deorsum: punctum aquae */
+nomen structura {
+    f32 x;
+    f32 z;
+    f32 libra;      /* superficies aquae */
+    f32 latitudo;
+} TerrenumTofiFons;
+
+#define TERRENUM_TOFI_RIVI          V
+#define TERRENUM_TOFI_RIVI_PUNCTA   XL
+
+/* genus ex titulo ("vallis", "lingua", "mons", "cava"); TERRENUM_TOFI_LOCORUM si
  * ignotus */
 i32
 terrenum_tofi_locus_ex_titulo (
@@ -54,6 +74,14 @@ terrenum_tofi_loci_ripa (
     constans TerrenumTofiLocus* locus,
                            f32  x,
                            f32  z);
+
+/* puncta rivi in exitum (TERRENUM_TOFI_RIVI_PUNCTA); numerus eorum, 0
+ * si locus rivos ex fontibus non habet aut rivus ultra numerum est */
+i32
+terrenum_tofi_loci_rivus (
+    constans TerrenumTofiLocus* locus,
+                           i32  rivus,
+              TerrenumTofiFons* exitus);
 
 /*
  * terrenum_tofi_locum_ponere - regionem in locum vertere, sine fine:

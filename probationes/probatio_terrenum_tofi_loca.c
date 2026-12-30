@@ -110,6 +110,100 @@ _sectio_lingua (
     }
 }
 
+/* tabula alta, planities humilis; rivi semper descendunt et in aqua
+ * iacent, a pede montis ad stagnum */
+interior vacuum
+_sectio_mons (
+    CredoContextus* c)
+{
+    i32 semen;
+
+    (vacuum)c;
+    per (semen = I; semen <= SEMINA; semen++)
+    {
+        TerrenumRegio     regio = terrenum_regio(semen,
+            TERRENUM_PLAGA_PINETUM);
+        TerrenumTofiLocus l;
+        TerrenumTofiFons  p[TERRENUM_TOFI_RIVI_PUNCTA];
+        i32               r;
+
+        CREDO_VERUM (terrenum_tofi_locum_ponere(TERRENUM_TOFI_MONS,
+            &regio, &l));
+        CREDO_VERUM (terrenum_altitudo(&regio, 0.0f, -20.0f) - l.aqua
+            > 44.0f);
+        CREDO_VERUM (terrenum_altitudo(&regio, 400.0f, 90.0f) - l.aqua
+            < 5.0f);
+        per (r = ZEPHYRUM; r < TERRENUM_TOFI_RIVI; r++)
+        {
+            i32 n = terrenum_tofi_loci_rivus(&l, r, p);
+            i32 k;
+
+            CREDO_AEQUALIS_I32 (n, TERRENUM_TOFI_RIVI_PUNCTA);
+            CREDO_VERUM (p[ZEPHYRUM].libra - l.aqua > 14.0f);
+            CREDO_VERUM (p[n - I].libra - l.aqua < 0.5f);
+            per (k = ZEPHYRUM; k < n; k++)
+            {
+                f32 h = terrenum_altitudo(&regio, p[k].x, p[k].z);
+
+                CREDO_VERUM (h < p[k].libra);
+                CREDO_VERUM (h > p[k].libra - 1.5f);
+                CREDO_VERUM (k == ZEPHYRUM
+                    || p[k].libra <= p[k - I].libra);
+            }
+        }
+        CREDO_AEQUALIS_I32 (terrenum_tofi_loci_rivus(&l,
+            TERRENUM_TOFI_RIVI, p), ZEPHYRUM);
+        l.genus = TERRENUM_TOFI_VALLIS;
+        CREDO_AEQUALIS_I32 (terrenum_tofi_loci_rivus(&l, ZEPHYRUM, p),
+            ZEPHYRUM);
+    }
+}
+
+/* via cava: ab ostio ad planitiem sine gradu ascenditur; ubi plana
+ * est, plus XXVIII unitates infra planitiem */
+interior vacuum
+_sectio_cava (
+    CredoContextus* c)
+{
+    i32 semen;
+
+    (vacuum)c;
+    per (semen = I; semen <= SEMINA; semen++)
+    {
+        TerrenumRegio     regio = terrenum_regio(semen,
+            TERRENUM_PLAGA_PINETUM);
+        TerrenumTofiLocus l;
+        f32               prior = -1.0f;
+        f32               z;
+
+        CREDO_VERUM (terrenum_tofi_locum_ponere(TERRENUM_TOFI_CAVA,
+            &regio, &l));
+        per (z = 0.0f; z > -215.0f; z -= 2.0f)
+        {
+            f32 imum = 1000.0f;
+            f32 x;
+
+            per (x = -40.0f; x <= 40.0f; x += 0.5f)
+            {
+                f32 h = terrenum_altitudo(&regio, x, z);
+
+                imum = h < imum ? h : imum;
+            }
+            si (prior >= 0.0f)
+            {
+                CREDO_VERUM (imum - prior < 1.2f);
+                CREDO_VERUM (imum - prior > -0.4f);
+            }
+            prior = imum;
+            si (z > -85.0f)
+            {
+                CREDO_VERUM (terrenum_altitudo(&regio, 45.0f, z) - imum
+                    > 28.0f);
+            }
+        }
+    }
+}
+
 /* terra propinqua et longinqua (nuda) eadem: aliter spinae procul */
 interior vacuum
 _sectio_terra (
@@ -146,6 +240,10 @@ _sectio_nihil (
     CREDO_AEQUALIS_I32 (terrenum_tofi_locus_ex_titulo("lingua"),
         TERRENUM_TOFI_LINGUA);
     CREDO_AEQUALIS_I32 (terrenum_tofi_locus_ex_titulo("mons"),
+        TERRENUM_TOFI_MONS);
+    CREDO_AEQUALIS_I32 (terrenum_tofi_locus_ex_titulo("cava"),
+        TERRENUM_TOFI_CAVA);
+    CREDO_AEQUALIS_I32 (terrenum_tofi_locus_ex_titulo("roma"),
         TERRENUM_TOFI_LOCORUM);
     CREDO_AEQUALIS_I32 (terrenum_tofi_locus_ex_titulo(NIHIL),
         TERRENUM_TOFI_LOCORUM);
@@ -158,6 +256,8 @@ _sectio_nihil (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "vallis", _sectio_vallis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lingua", _sectio_lingua, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "mons", _sectio_mons, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "cava", _sectio_cava, NIHIL, NIHIL, NIHIL, NIHIL },
     { "terra", _sectio_terra, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nihil", _sectio_nihil, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

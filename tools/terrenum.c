@@ -25,7 +25,7 @@
  *                cetera granitum (terrenum_petra.h)
  *   -tofus P     cum -vestita: pars P terrae (0 .. 1) tofus est
  *                (terrenum_tofus.h)
- *   -locus-tofi  mundus probationis: vallis | lingua
+ *   -locus-tofi  mundus probationis: vallis | lingua | mons | cava
  *                (terrenum_tofi_loca.h)
  *   -sine-solo   solum non pingitur (moles sola)
  *

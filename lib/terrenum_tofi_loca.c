@@ -18,6 +18,32 @@
 #define LINGUA_VENTER   46.0f    /* semidistantia vallium ad ventrem */
 #define LINGUA_CERVIX   19.0f
 
+/* mons: altitudines supra aquam, mensurae in solo */
+#define MONS_SUMMUS     47.0f
+#define MONS_PES        21.0f    /* linea fontium */
+#define MONS_CAMPUS     2.6f     /* planities infra clivos */
+#define MONS_RADIUS     66.0f
+#define MONS_LONGIOR    1.3f     /* ad orientem et occidentem */
+#define MONS_CLIVI      120.0f
+#define ASCENSUS        58.0f
+#define ASCENSUS_SEMI   4.5f
+#define RIVI_FINIS      128.0f
+#define STAGNI_RADIUS   9.0f
+#define CIRCULUS        6.2831853f
+
+/* cava: ostium ad meridiem (z = CAVAE_OSTIUM), iter ad -z ascendit */
+#define CAVAE_OSTIUM    30.0f
+#define CAVAE_SUMMUM    37.0f
+#define CAVAE_CAMPUS    3.0f
+#define CAVAE_SEMI      3.5f
+#define CAVAE_PLANA     120.0f   /* iter fere planum, altissimum */
+#define CAVAE_LONGA     250.0f   /* hic planitiem attingit */
+
+/* loca (indices ponderum) */
+#define LOCUS_AGRI      ZEPHYRUM
+#define LOCUS_UDUS      I
+#define LOCUS_VIAE      II
+
 interior f32
 _minor (
     f32 a,
@@ -143,13 +169,320 @@ _proxima (
     redde (a < 0.0f ? -a : a) < (b < 0.0f ? -b : b) ? a : b;
 }
 
+/* ==================================================
+ * Mons
+ * ================================================== */
+
+/* radius tabulae ad angulum, mensura x contracta */
+interior f32
+_montis_radius (
+    constans TerrenumTofiLocus* l,
+                           f32  angulus)
+{
+    f32 a = (f32)cos((f64)angulus);
+    f32 b = (f32)sin((f64)angulus);
+
+    redde MONS_RADIUS * (1.0f + 0.13f * _strepitus(1.6f * a + 40.5f,
+        1.6f * b + 9.5f, RIVUS_LATI, l->semen)
+        + 0.05f * _strepitus(5.0f * a + 60.5f, 5.0f * b + 9.5f,
+            RIVUS_LATI, l->semen));
+}
+
+/* distantia ab ora tabulae: intus supra 0 */
+interior f32
+_montis_ora (
+    constans TerrenumTofiLocus* l,
+                           f32  x,
+                           f32  z)
+{
+    f32 u = x / MONS_LONGIOR;
+    f32 r = (f32)sqrt((f64)(u * u + z * z));
+
+    redde _montis_radius(l, r > 0.01f ? (f32)atan2((f64)z, (f64)u)
+        : 0.0f) - r;
+}
+
+/* clivi et campus, sine rivis */
+interior f32
+_montis_clivus (
+    constans TerrenumTofiLocus* l,
+                           f32  x,
+                           f32  z,
+                           f32  ora)
+{
+    f32 t = _maior(0.0f, _minor(1.0f, -ora / MONS_CLIVI));
+    f32 s = 1.0f - t;
+
+    /* concavus: summus clivus circa 0.27 */
+    redde MONS_CAMPUS + (MONS_PES - MONS_CAMPUS) * s * (0.45f + 0.55f
+        * s) + 1.1f * _strepitus(x / 41.0f, z / 41.0f, RIVUS_IMI,
+            l->semen) * _gradatio(0.0f, 0.2f, t);
+}
+
+interior f32
+_rivi_angulus (
+    constans TerrenumTofiLocus* l,
+                           i32  k)
+{
+    /* rivi circum montem; ad meridiem (+z) ascensus vacuus manet */
+    redde CIRCULUS * (0.25f + ((f32)k + 0.8f + 0.4f * _fortuna((s32)k,
+        ZEPHYRUM, RIVUS_GRADUS, l->semen))
+            / (f32)(TERRENUM_TOFI_RIVI + I));
+}
+
+/* punctum rivi tam longe ab ora tabulae */
+interior vacuum
+_rivi_punctum (
+    constans TerrenumTofiLocus* l,
+                           i32  k,
+                           f32  via,
+                           f32* x,
+                           f32* z)
+{
+    f32 a = _rivi_angulus(l, k);
+    f32 r;
+
+    r   = _montis_radius(l, a) + via;
+    a   += 7.0f * _gradatio(4.0f, 40.0f, via) * _strepitus(via / 26.0f,
+        (f32)k * 3.0f + 0.5f, RIVUS_CURSUS, l->semen) / r;
+    *x  = r * (f32)cos((f64)a) * MONS_LONGIOR;
+    *z  = r * (f32)sin((f64)a);
+}
+
+/* quam longe a rivo proximo et stagno eius. via: ab ora deorsum */
+interior f32
+_a_rivo (
+    constans TerrenumTofiLocus* l,
+                           f32  x,
+                           f32  z,
+                           f32  via,
+                           f32* stagnum)
+{
+    f32 proxima = 1000.0f;
+    i32 k;
+
+    *stagnum = 1000.0f;
+    per (k = ZEPHYRUM; k < TERRENUM_TOFI_RIVI; k++)
+    {
+        f32 a_x;
+        f32 a_z;
+        f32 b_x;
+        f32 b_z;
+        f32 d;
+        f32 q;
+
+        _rivi_punctum(l, k, RIVI_FINIS, &a_x, &a_z);
+        d = (f32)sqrt((f64)((x - a_x) * (x - a_x) + (z - a_z)
+            * (z - a_z)));
+        *stagnum = _minor(*stagnum, d);
+        si (via < 0.0f || via > RIVI_FINIS)
+        {
+            perge;
+        }
+        /* distantia a recta tangente ad eandem viam */
+        _rivi_punctum(l, k, via, &a_x, &a_z);
+        _rivi_punctum(l, k, via + 1.0f, &b_x, &b_z);
+        b_x  -= a_x;
+        b_z  -= a_z;
+        q    = (f32)sqrt((f64)(b_x * b_x + b_z * b_z));
+        si ((x - a_x) * a_x + (z - a_z) * a_z < -0.5f * (a_x * a_x
+            + a_z * a_z))
+        {
+            perge;    /* ex altera parte montis */
+        }
+        d = ((x - a_x) * b_z - (z - a_z) * b_x) / q;
+        proxima = _minor(proxima, d < 0.0f ? -d : d);
+    }
+    redde proxima;
+}
+
+#define RIVI_ALTUM   0.95f    /* alveus sub clivo */
+#define RIVI_LIBRA   0.60f    /* aqua sub clivo */
+
+interior f32
+_fontis_latum (
+    f32 via)
+{
+    redde 1.0f + 0.9f * (1.0f - _gradatio(5.0f, 14.0f, via));
+}
+
+interior f32
+_montis_altitudo (
+    constans TerrenumTofiLocus* l,
+                           f32  x,
+                           f32  z)
+{
+    f32 ora = _montis_ora(l, x, z);
+    f32 summa;
+    f32 h;
+    f32 stagnum;
+    f32 rivus;
+    f32 latum;
+
+    si (ora > 0.0f)
+    {
+        f32 latus = x - 5.0f * _strepitus(z / 27.0f, 5.5f,
+            RIVUS_CURSUS, l->semen);
+
+        summa  = MONS_SUMMUS + 1.8f * _strepitus(x / 45.0f, z / 45.0f,
+            RIVUS_PLANITIEI, l->semen);
+        h      = MONS_PES + (summa - MONS_PES) * _gradatio(0.0f,
+            PARIES, ora);
+        latus  = latus < 0.0f ? -latus : latus;
+        si (z > 0.0f && ora < ASCENSUS && latus < ASCENSUS_SEMI + 2.0f)
+        {
+            f32 via = MONS_PES + (summa - MONS_PES) * ora / ASCENSUS;
+
+            h = _minor(h, via + (h - via) * _gradatio(ASCENSUS_SEMI,
+                ASCENSUS_SEMI + PARIES, latus));
+        }
+        redde h;
+    }
+    h        = _montis_clivus(l, x, z, ora);
+    si (ora < -RIVI_FINIS - 3.0f * STAGNI_RADIUS)
+    {
+        redde h;
+    }
+    rivus    = _a_rivo(l, x, z, -ora, &stagnum);
+    h        = -1.3f + (h + 1.3f) * _gradatio(STAGNI_RADIUS - 6.0f,
+        STAGNI_RADIUS + 9.0f, stagnum);
+    latum    = _fontis_latum(-ora);
+    redde h - RIVI_ALTUM * (1.0f - _gradatio(0.4f * latum, 3.0f * latum,
+        rivus)) * _gradatio(2.0f, 5.0f, -ora) * _gradatio(-0.4f, 0.8f,
+            h);
+}
+
+i32
+terrenum_tofi_loci_rivus (
+    constans TerrenumTofiLocus* locus,
+                           i32  rivus,
+              TerrenumTofiFons* exitus)
+{
+    f32 prior = 1.0e6f;
+    i32 k;
+
+    si (   !locus || !exitus || locus->genus != TERRENUM_TOFI_MONS
+        || rivus >= TERRENUM_TOFI_RIVI)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_TOFI_RIVI_PUNCTA; k++)
+    {
+        TerrenumTofiFons* p    = &exitus[k];
+                     f32  via  = 5.0f + (RIVI_FINIS - 9.0f) * (f32)k
+                         / (f32)(TERRENUM_TOFI_RIVI_PUNCTA - I);
+
+        _rivi_punctum(locus, rivus, via, &p->x, &p->z);
+        p->libra     = _maior(0.0f, _montis_altitudo(locus, p->x, p->z)
+            + RIVI_ALTUM - RIVI_LIBRA);
+        /* aqua numquam ascendit */
+        p->libra     = _minor(p->libra, prior);
+        prior        = p->libra;
+        p->libra     += locus->aqua;
+        p->latitudo  = 2.4f * _fontis_latum(via);
+    }
+    redde TERRENUM_TOFI_RIVI_PUNCTA;
+}
+
+/* ==================================================
+ * Cava
+ * ================================================== */
+
+interior f32
+_cavae_medium (
+    constans TerrenumTofiLocus* l,
+                           f32  z)
+{
+    redde 13.0f * _strepitus(z / 52.0f, 70.5f, RIVUS_CURSUS, l->semen)
+        + 3.5f * _strepitus(z / 19.0f, 80.5f, RIVUS_CURSUS, l->semen);
+}
+
+/* distantia a media via */
+interior f32
+_a_cava (
+    constans TerrenumTofiLocus* l,
+                           f32  x,
+                           f32  z)
+{
+    f32 clivus  = 0.5f * (_cavae_medium(l, z + 1.0f)
+        - _cavae_medium(l, z - 1.0f));
+    f32 d       = (x - _cavae_medium(l, z))
+        / (f32)sqrt((f64)(1.0f + clivus * clivus));
+
+    redde d < 0.0f ? -d : d;
+}
+
+/* ab ora planitiei: supra 0 in planitie */
+interior f32
+_cavae_ora (
+    constans TerrenumTofiLocus* l,
+                           f32  x,
+                           f32  z)
+{
+    redde CAVAE_OSTIUM - z + 9.0f * _strepitus(x / 40.0f, 12.5f,
+        RIVUS_LATI, l->semen) + 2.0f * _strepitus(x / 13.0f, 15.5f,
+            RIVUS_LATI, l->semen);
+}
+
+interior f32
+_cavae_altitudo (
+    constans TerrenumTofiLocus* l,
+                           f32  x,
+                           f32  z)
+{
+    f32 ora     = _cavae_ora(l, x, z);
+    f32 d       = _a_cava(l, x, z);
+    f32 t       = CAVAE_OSTIUM - z;
+    f32 campus  = CAVAE_CAMPUS + 1.0f * _strepitus(x / 33.0f,
+        z / 33.0f, RIVUS_IMI, l->semen) * _gradatio(0.0f, 20.0f, -ora);
+    f32 summum  = CAVAE_SUMMUM + 1.5f * _strepitus(x / 60.0f,
+        z / 60.0f, RIVUS_PLANITIEI, l->semen);
+    f32 semi    = CAVAE_SEMI + 0.7f * _strepitus(x / 9.0f, z / 9.0f,
+        RIVUS_LATI + I, l->semen);
+    f32 h       = campus + (summum - campus) * _gradatio(0.0f, PARIES,
+        ora);
+    f32 via;
+    f32 scamnum;
+
+    si (t <= 0.0f || t >= CAVAE_LONGA || d > 12.0f)
+    {
+        redde h;
+    }
+    via = CAVAE_CAMPUS + 0.02f * t;
+    si (t > CAVAE_PLANA)
+    {
+        via += (summum - via) * (t - CAVAE_PLANA)
+            / (CAVAE_LONGA - CAVAE_PLANA);
+    }
+    /* via vetus in latiore: scamnum alicubi supra medium parietem */
+    scamnum = 3.2f * _maior(0.0f, _strepitus(z / 24.0f, x < 0.0f ? 2.5f
+        : 6.5f, RIVUS_GRADUS, l->semen) - 0.1f);
+    redde _minor(h, via + (h - via) * (0.6f * _gradatio(semi,
+        semi + PARIES * 0.8f, d) + 0.4f * _gradatio(semi + scamnum,
+            semi + scamnum + PARIES * 0.8f, d)));
+}
+
 f32
 terrenum_tofi_loci_ripa (
     constans TerrenumTofiLocus* locus,
                            f32  x,
                            f32  z)
 {
-    f32 d = _proxima(locus, x, z);
+    f32 d;
+
+    si (locus->genus == TERRENUM_TOFI_MONS)
+    {
+        redde _montis_ora(locus, x, z);
+    }
+    si (locus->genus == TERRENUM_TOFI_CAVA)
+    {
+        f32 ora = _cavae_ora(locus, x, z);
+
+        d = _a_cava(locus, x, z) - CAVAE_SEMI;
+        redde z < CAVAE_OSTIUM && z > CAVAE_OSTIUM - CAVAE_LONGA
+            ? _minor(ora, d) : ora;
+    }
+    d = _proxima(locus, x, z);
 
     redde (d < 0.0f ? -d : d) - SEMILATA - 2.5f * _strepitus(x / 23.0f,
         z / 23.0f, RIVUS_LATI, locus->semen);
@@ -162,15 +495,25 @@ terrenum_tofi_loci_altitudo (
                 f32  z)
 {
     constans TerrenumTofiLocus* l = (constans TerrenumTofiLocus*)datum;
-                           f32  ripa = terrenum_tofi_loci_ripa(l, x, z);
-                           f32  d    = _proxima(l, x, z);
+                           f32  ripa;
+                           f32  d;
                            f32  planities;
                            f32  imum;
                            f32  rivus;
                            f32  scamnum;
                            f32  pars;
 
-    planities = PLANITIES + 2.5f * _strepitus(x / 80.0f, z / 80.0f,
+    si (l->genus == TERRENUM_TOFI_MONS)
+    {
+        redde l->aqua + _montis_altitudo(l, x, z);
+    }
+    si (l->genus == TERRENUM_TOFI_CAVA)
+    {
+        redde l->aqua + _cavae_altitudo(l, x, z);
+    }
+    ripa       = terrenum_tofi_loci_ripa(l, x, z);
+    d          = _proxima(l, x, z);
+    planities  = PLANITIES + 2.5f * _strepitus(x / 80.0f, z / 80.0f,
         RIVUS_PLANITIEI, l->semen) + 0.5f * _strepitus(x / 19.0f,
             z / 19.0f, RIVUS_PLANITIEI + I, l->semen);
     si (ripa > 12.0f)
@@ -209,7 +552,8 @@ _libra_altissima (
     redde 1.0e6f;
 }
 
-/* pratum in planitie; silva (formula principalis) in imo et ad oram */
+/* pratum in planitie; silva (formula principalis) in imo et ad oram.
+ * Mons: silva ad pedem et sparsim, palus iuxta rivos et stagna */
 interior vacuum
 _loca (
     constans vacuum* datum,
@@ -217,8 +561,41 @@ _loca (
                 f32  z,
                 f32* pondera)
 {
-    pondera[ZEPHYRUM] = _gradatio(3.0f, 8.0f, terrenum_tofi_loci_ripa(
-        (constans TerrenumTofiLocus*)datum, x, z));
+    constans TerrenumTofiLocus* l    = (constans TerrenumTofiLocus*)
+        datum;
+                           f32  ripa = terrenum_tofi_loci_ripa(l, x, z);
+
+    pondera[LOCUS_AGRI] = _gradatio(3.0f, 8.0f, ripa);
+    si (l->genus == TERRENUM_TOFI_CAVA)
+    {
+        f32 d = _a_cava(l, x, z);
+
+        /* silva utrimque iuxta viam; extra, agri. In via nihil crescit:
+         * tofus tritus */
+        pondera[LOCUS_AGRI]  = _maior(_gradatio(13.0f, 20.0f, d),
+            _gradatio(6.0f, 14.0f, -_cavae_ora(l, x, z)));
+        pondera[LOCUS_UDUS]  = 0.0f;
+        pondera[LOCUS_VIAE]  = z > CAVAE_OSTIUM + 40.0f
+                || z < CAVAE_OSTIUM - CAVAE_LONGA - 20.0f ? 0.0f
+            : 1.0f - _gradatio(CAVAE_SEMI - 0.6f, CAVAE_SEMI + 0.9f, d);
+        redde;
+    }
+    pondera[LOCUS_UDUS]  = 0.0f;
+    pondera[LOCUS_VIAE]  = 0.0f;
+    si (l->genus == TERRENUM_TOFI_MONS)
+    {
+        f32 stagnum;
+        f32 rivus = _a_rivo(l, x, z, -ripa, &stagnum);
+
+        pondera[LOCUS_AGRI] = _maior(pondera[LOCUS_AGRI],
+            _gradatio(4.0f, 9.0f, -ripa) * _gradatio(-0.7f, -0.45f,
+                _strepitus(x / 52.0f, z / 52.0f, RIVUS_GRADUS,
+                    l->semen)));
+        pondera[LOCUS_UDUS] = ripa > 0.0f ? 0.0f
+            : _maior(1.0f - _gradatio(2.5f, 6.0f, rivus),
+                1.0f - _gradatio(STAGNI_RADIUS + 3.0f,
+                    STAGNI_RADIUS + 9.0f, stagnum));
+    }
 }
 
 i32
@@ -226,7 +603,7 @@ terrenum_tofi_locus_ex_titulo (
     constans character* titulus)
 {
     hic_manens constans character* constans
-        TITULI[TERRENUM_TOFI_LOCORUM] = { "vallis", "lingua" };
+        TITULI[TERRENUM_TOFI_LOCORUM] = { "vallis", "lingua", "mons", "cava" };
     i32 k;
 
     per (k = ZEPHYRUM; titulus && k < TERRENUM_TOFI_LOCORUM; k++)
@@ -245,6 +622,10 @@ terrenum_tofi_locum_ponere (
             TerrenumRegio* regio,
         TerrenumTofiLocus* exitus)
 {
+    hic_manens constans f32 SAXUM[III] = { 184.0f, 140.0f, 92.0f };
+    hic_manens constans f32 VIA[III]   = { 206.0f, 176.0f, 134.0f };
+                        i32 k;
+
     si (!regio || !exitus || genus >= TERRENUM_TOFI_LOCORUM)
     {
         redde FALSUM;
@@ -262,6 +643,38 @@ terrenum_tofi_locum_ponere (
     regio->loca.pondera     = _loca;
     regio->loca.datum       = exitus;
     regio->loca.flexus      = 1.5f;
-    redde terrenum_minorem_loci_addere(regio, TERRENUM_LOCUS_PRATUM,
-        ZEPHYRUM);
+    si (   !terrenum_minorem_loci_addere(regio, TERRENUM_LOCUS_PRATUM,
+               LOCUS_AGRI)
+        || (   genus == TERRENUM_TOFI_MONS
+            && !terrenum_minorem_loci_addere(regio, TERRENUM_LOCUS_PALUS,
+                LOCUS_UDUS))
+        || (   genus == TERRENUM_TOFI_CAVA
+            && !terrenum_minorem_loci_addere(regio, TERRENUM_LOCUS_RUPES,
+                LOCUS_VIAE)))
+    {
+        redde FALSUM;
+    }
+    /* petra tota tofus est: etiam procul, ubi non vestitur */
+    regio->rupes_procul = VERUM;
+    memcpy(regio->formula.colores.saxum, SAXUM, magnitudo(SAXUM));
+    per (k = ZEPHYRUM; k < regio->minorum_numerus; k++)
+    {
+        memcpy(regio->minores[k].formula.colores.saxum, SAXUM,
+            magnitudo(SAXUM));
+    }
+    si (genus == TERRENUM_TOFI_CAVA)
+    {
+        TerrenumColores* c = &regio->minores[regio->minorum_numerus
+            - I].formula.colores;
+
+        memcpy(c->harena, VIA, magnitudo(VIA));
+        memcpy(c->gramen, VIA, magnitudo(VIA));
+        memcpy(c->pratum, VIA, magnitudo(VIA));
+        memcpy(c->siccum, VIA, magnitudo(VIA));
+        regio->locus_nudus  = LOCUS_VIAE + I;
+        /* silva ad oras densa et continua: comae supra viam coeunt */
+        regio->formula.limen_silvae  = -1.0f;
+        regio->formula.copia_silvae  = 0.9f;
+    }
+    redde VERUM;
 }
