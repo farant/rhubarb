@@ -425,7 +425,9 @@ _tabulam_struere (
             folium.n[ZEPHYRUM]));
         plana[I] = _planum(_punctum(0.0f, 0.0f, 1.0f), _punctum(0.0f,
             0.0f, folium.n[I]));
-        plana[II] = _planum(stereometria_scalare(schistus_petrae_iunctura(&s->petra, t->fasciculus, t->iunctura), -1.0f),
+        plana[II] = _planum(stereometria_scalare(
+            schistus_petrae_iunctura(&s->petra, t->fasciculus,
+                t->iunctura), -1.0f),
             _punctum(folium.d[ZEPHYRUM], cardo, 0.0f));
         plana[III] = _planum(schistus_petrae_iunctura(&s->petra, t->fasciculus,
             t->iunctura + I), _punctum(folium.d[I], cardo, 0.0f));

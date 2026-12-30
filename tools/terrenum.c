@@ -105,7 +105,7 @@ nomen structura {
                    f32  declinatio;   /* gradus deorsum */
                    f32  passus;       /* latus faciei soli */
                    b32  vestita;      /* rupes vestitae (moles) */
-                   f32  schistus;     /* cum -vestita: pars schisti; < 0:
+                   f32  schistus;     /* cum -vestita: pars; < 0:
                                        * granitum solum */
                    b32  sine_solo;    /* cum -vestita: solum omissum */
                    b32  castella;     /* situs castellorum notati */
@@ -1339,7 +1339,8 @@ _obliquum_pingere (
         i32 remotae         = ZEPHYRUM;
         i32 tenues          = ZEPHYRUM;
         i32 pendentes       = ZEPHYRUM;
-        TerrenumPetrae petrae = terrenum_petrae_ordinariae(regio.semen);
+        TerrenumPetrae petrae = terrenum_petrae_ordinariae(
+            regio.semen);
         TerrenumMolesForma forma = terrenum_moles_forma_ordinaria();
 
         si (o->schistus >= 0.0f)
