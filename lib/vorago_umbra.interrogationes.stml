@@ -17,4 +17,12 @@
       Times saved before recordings existed have none.</responsum>
   </interrogatio>
 
+  <interrogatio genus="cur">
+    <quaestio! (>why are the rings of the ghost missing at the start of a level?
+    <responsum symbolum="vorago_umbra_cedere">Both holes start at the same place, and the rings would cover the
+      player's own hole. So they shrink with the distance to its edge
+      and are not drawn when they touch it. Only the picture changes:
+      the ghost itself, the game and the recording do not.</responsum>
+  </interrogatio>
+
 </interrogationes>
