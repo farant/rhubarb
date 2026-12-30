@@ -280,7 +280,8 @@ _lata (
     redde s && s->lata;
 }
 
-/* FLOS: caulis e duobus triangulis decussatis, folia duo ad pedem,
+/* FLOS: caulis e duobus triangulis decussatis (acumen in solo, ne
+ * sub corolla procul evanescat), folia duo ad pedem,
  * corolla petalorum singulorum triangulorum, umbilicus. Altitudo eadem
  * quae coni prioris (dimidium scalae). Color florem ipsum eligit */
 nomen structura {
@@ -363,12 +364,13 @@ _flos (
         /* k = 0: secundum inclinationem; k = 1: transversum */
         f32 dx  = k == ZEPHYRUM ? cos_g : -sin_g;
         f32 d_z = k == ZEPHYRUM ? sin_g : cos_g;
-        f32 l   = 0.028f * m;
+        f32 l   = 0.026f * m;
         f32 q   = k == ZEPHYRUM ? 1.0f : -1.0f;
 
         _triangulum(s, ACERVUS_FLOS_CAULIS,
-            _punctum(x - l * dx, y - 0.04f, z - l * d_z),
-            _punctum(x + l * dx, y - 0.04f, z + l * d_z), medium,
+            _punctum(medium.x - l * dx, medium.y, medium.z - l * d_z),
+            _punctum(medium.x + l * dx, medium.y, medium.z + l * d_z),
+            _punctum(x, y - 0.12f, z),
             _punctum(x + d_z, y, z - dx));
         /* folium: a pede foras et sursum */
         _triangulum(s, ACERVUS_FLOS_CAULIS,
@@ -1122,6 +1124,8 @@ _statuam_struere (
         /* comae, harundines, flores: tergum quoque (coni aperti) */
         m->bilateralis = k >= ACERVUS_PINUS_INFRA
             && k != ACERVUS_RUPES;
+        m->translucida = k >= ACERVUS_FLOS_ALBUS
+            && k <= ACERVUS_FLOS_CAULIS;
         si (k >= ACERVUS_LONGE)
         {
             constans TerrenumArborLonginqua* g
