@@ -454,6 +454,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/mercator_loquens" provenientia="relatio"/>
   </actio>
+  <!-- lapis_scriptus: littera sub musco in lapide, quam lusor
+       sequendo discit (lapis_ludus, scalprum) -->
+  <actio titulus="lapis_scriptus" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/lapis_scriptus_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/lapis_scriptus"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/lapis_scriptus/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/lapis_scriptus_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/lapis_scriptus" provenientia="relatio"/>
+  </actio>
   <!-- corpora_specimen: duae formae et tactus earum in pictura -->
   <actio titulus="corpora_specimen" genus="institutio">
     <mandatum>
