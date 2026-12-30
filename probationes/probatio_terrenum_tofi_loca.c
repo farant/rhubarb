@@ -17,9 +17,9 @@ _valles (
                            f32  z,
                            f32* inter)
 {
-    b32 in_valle   = FALSUM;
-    i32 numerus    = ZEPHYRUM;
-    f32 exitus     = 0.0f;
+    b32 in_valle  = FALSUM;
+    i32 numerus   = ZEPHYRUM;
+    f32 exitus    = 0.0f;
     f32 x;
 
     *inter = 0.0f;
@@ -53,11 +53,11 @@ _sectio_vallis (
     (vacuum)c;
     per (semen = I; semen <= SEMINA; semen++)
     {
-        TerrenumRegio     regio = terrenum_regio(semen,
+        TerrenumRegio regio = terrenum_regio(semen,
             TERRENUM_PLAGA_PINETUM);
         TerrenumTofiLocus l;
-        f32               z;
-        f32               inter;
+                      f32 z;
+                      f32 inter;
 
         CREDO_VERUM (terrenum_tofi_locum_ponere(TERRENUM_TOFI_VALLIS,
             &regio, &l));
@@ -69,8 +69,8 @@ _sectio_vallis (
             CREDO_AEQUALIS_I32 (_valles(&l, z, &inter), I);
             per (x = -90.0f; x <= 90.0f; x += 0.5f)
             {
-                f32 h    = terrenum_altitudo(&regio, x, z) - l.aqua;
-                f32 ripa = terrenum_tofi_loci_ripa(&l, x, z);
+                f32 h     = terrenum_altitudo(&regio, x, z) - l.aqua;
+                f32 ripa  = terrenum_tofi_loci_ripa(&l, x, z);
 
                 aqua = aqua || h < 0.0f;
                 /* planities alta et fere plana; imum humile */
@@ -92,12 +92,12 @@ _sectio_lingua (
     (vacuum)c;
     per (semen = I; semen <= SEMINA; semen++)
     {
-        TerrenumRegio     regio = terrenum_regio(semen,
+        TerrenumRegio regio = terrenum_regio(semen,
             TERRENUM_PLAGA_PINETUM);
         TerrenumTofiLocus l;
-        f32               cervix;
-        f32               venter;
-        f32               inter;
+                      f32 cervix;
+                      f32 venter;
+                      f32 inter;
 
         CREDO_VERUM (terrenum_tofi_locum_ponere(TERRENUM_TOFI_LINGUA,
             &regio, &l));
@@ -122,11 +122,11 @@ _sectio_mons (
     (vacuum)c;
     per (semen = I; semen <= SEMINA; semen++)
     {
-        TerrenumRegio     regio = terrenum_regio(semen,
+        TerrenumRegio regio = terrenum_regio(semen,
             TERRENUM_PLAGA_PINETUM);
         TerrenumTofiLocus l;
-        TerrenumTofiFons  p[TERRENUM_TOFI_RIVI_PUNCTA];
-        i32               r;
+         TerrenumTofiFons p[TERRENUM_TOFI_RIVI_PUNCTA];
+                      i32 r;
 
         CREDO_VERUM (terrenum_tofi_locum_ponere(TERRENUM_TOFI_MONS,
             &regio, &l));
@@ -179,11 +179,11 @@ _sectio_cava (
     (vacuum)c;
     per (semen = I; semen <= SEMINA; semen++)
     {
-        TerrenumRegio     regio = terrenum_regio(semen,
+        TerrenumRegio regio = terrenum_regio(semen,
             TERRENUM_PLAGA_PINETUM);
         TerrenumTofiLocus l;
-        f32               prior = -1.0f;
-        f32               z;
+                      f32 prior = -1.0f;
+                      f32 z;
 
         CREDO_VERUM (terrenum_tofi_locum_ponere(TERRENUM_TOFI_CAVA,
             &regio, &l));
@@ -224,15 +224,15 @@ _sectio_coni (
     (vacuum)c;
     per (semen = I; semen <= SEMINA; semen++)
     {
-        TerrenumRegio     regio = terrenum_regio(semen,
+        TerrenumRegio regio = terrenum_regio(semen,
             TERRENUM_PLAGA_PINETUM);
         TerrenumTofiLocus l;
         TerrenumTofiConus p[TERRENUM_TOFI_CONI_MAXIMI];
         TerrenumTofiConus q[X];
-        f32               planities;
-        i32               n;
-        i32               k;
-        i32               j;
+                      f32 planities;
+                      i32 n;
+                      i32 k;
+                      i32 j;
 
         CREDO_VERUM (terrenum_tofi_locum_ponere(TERRENUM_TOFI_CONI,
             &regio, &l));
@@ -275,10 +275,10 @@ interior vacuum
 _sectio_terra (
     CredoContextus* c)
 {
-    TerrenumRegio     regio = terrenum_regio(VII,
+    TerrenumRegio regio = terrenum_regio(VII,
         TERRENUM_PLAGA_PINETUM);
     TerrenumTofiLocus l;
-    f32               x;
+                  f32 x;
 
     (vacuum)c;
     CREDO_VERUM (terrenum_tofi_locum_ponere(TERRENUM_TOFI_LINGUA,
@@ -296,7 +296,7 @@ interior vacuum
 _sectio_nihil (
     CredoContextus* c)
 {
-    TerrenumRegio     regio = terrenum_regio(I,
+    TerrenumRegio regio = terrenum_regio(I,
         TERRENUM_PLAGA_PINETUM);
     TerrenumTofiLocus l;
 
