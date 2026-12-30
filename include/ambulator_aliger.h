@@ -55,8 +55,8 @@ nomen structura {
                       f32  aurae_mora;
                       f32  negata;       /* s: quamdiu signum negatae
                                           * vocationis manet */
-             ArborumComae  comae;
-                      f32  sub_mora;     /* s ad inspectionem soli sub
+             ArborumComae comae;
+                      f32 sub_mora;     /* s ad inspectionem soli sub
                                           * machina */
                       f32 sub_x;
                       f32 sub_z;

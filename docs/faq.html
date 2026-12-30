@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2460 questions in 664 units · quomodo 1371 · cur 337 · quid 349 · possumne 403</p>
+<p class="nota">2465 questions in 665 units · quomodo 1375 · cur 338 · quid 349 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -402,7 +402,7 @@
 <li><a href="#mundus_ostia">mundus_ostia</a> <span class="nota">4</span></li>
 <li><a href="#mundus_pictura">mundus_pictura</a> <span class="nota">5</span></li>
 <li><a href="#mundus_solum">mundus_solum</a> <span class="nota">8</span></li>
-<li><a href="#muri">muri</a> <span class="nota">5</span></li>
+<li><a href="#muri">muri</a> <span class="nota">7</span></li>
 <li><a href="#musicxml">musicxml</a> <span class="nota">3</span></li>
 <li><a href="#musicxml_carmen">musicxml_carmen</a> <span class="nota">3</span></li>
 <li><a href="#natura">natura</a> <span class="nota">4</span></li>
@@ -658,7 +658,7 @@
 <li><a href="#volumen">volumen</a> <span class="nota">10</span></li>
 <li><a href="#vorago_acta">vorago_acta</a> <span class="nota">1</span></li>
 <li><a href="#vorago_campi">vorago_campi</a> <span class="nota">1</span></li>
-<li><a href="#vorago_campus">vorago_campus</a> <span class="nota">2</span></li>
+<li><a href="#vorago_campus">vorago_campus</a> <span class="nota">3</span></li>
 <li><a href="#vorago_caverna">vorago_caverna</a> <span class="nota">2</span></li>
 <li><a href="#vorago_caverna_pictura">vorago_caverna_pictura</a> <span class="nota">1</span></li>
 <li><a href="#vorago_dux">vorago_dux</a> <span class="nota">1</span></li>
@@ -668,6 +668,7 @@
 <li><a href="#vorago_ludus">vorago_ludus</a> <span class="nota">3</span></li>
 <li><a href="#vorago_mensurae">vorago_mensurae</a> <span class="nota">2</span></li>
 <li><a href="#vorago_mores">vorago_mores</a> <span class="nota">1</span></li>
+<li><a href="#vorago_murus">vorago_murus</a> <span class="nota">2</span></li>
 <li><a href="#vorago_oculus">vorago_oculus</a> <span class="nota">1</span></li>
 <li><a href="#vorago_pictura">vorago_pictura</a> <span class="nota">1</span></li>
 <li><a href="#vorago_regio">vorago_regio</a> <span class="nota">1</span></li>
@@ -1688,7 +1689,7 @@
 <li id="castella-5"><span class="status">quid</span>which site kinds exist?
 <div class="responsum">ring on a knoll, spur, crag, shore fort and lone watchtower, plus a test kind (a straight wall with one tower). CASTELLA_QUODLIBET lets the seed choose among the five.<br><span class="nota">symbolum <code>castella_genus</code> <code>castella_genus_titulus</code> · via <a href="../include/castella.h"><code>include/castella.h</code></a></span></div></li>
 <li id="castella-6"><span class="status">quomodo</span>how do I get a 3D model of a ruined wall?
-<div class="responsum">create a statua_structor, call muri_statua_materias_parare once for the stone kind, then muri_statua_murum_addere for each wall (it draws the wall at its present age and its rubble), then statua_structor_finire. The generator &quot;turris&quot; does exactly this for one tower. Colours are flat; lean is not drawn yet.<br><span class="nota">symbolum <code>muri_statua_materias_parare</code> <code>muri_statua_murum_addere</code> · via <a href="../include/muri_statua.h"><code>include/muri_statua.h</code></a></span></div></li>
+<div class="responsum">create a statua_structor, call muri_statua_materias_parare once with the colours of the stone, then muri_statua_murum_addere for each wall (it draws the wall at its present age and its rubble), then statua_structor_finire. The generator &quot;turris&quot; does exactly this for one tower. Colours are flat; lean is not drawn yet.<br><span class="nota">symbolum <code>muri_statua_materias_parare</code> <code>muri_statua_murum_addere</code> · via <a href="../include/muri_statua.h"><code>include/muri_statua.h</code></a></span></div></li>
 <li id="castella-7"><span class="status">quomodo</span>how do I put a castle ruin onto generated terrain?
 <div class="responsum">fill CastellaTerraPraecepta (castella_terra_praecepta_ordinaria, then kind, seed, age), and call castella_terra_ponere with the region and a centre BEFORE the region is copied anywhere: it sets the site's hill into the region (TerrenumRegio.forma) and returns one picture model and one walking model per wall plus the transform that places them. Hand those to terrenum_tesserae_opera_ponere before any chunk is built. The walker does this for &quot;-castellum SEED&quot;.<br><span class="nota">symbolum <code>castella_terra_ponere</code> <code>terrenum_tesserae_opera_ponere</code> · via <a href="../include/castella_terra.h"><code>include/castella_terra.h</code></a></span></div></li>
 <li id="castella-8"><span class="status">cur</span>why are there no trees inside the castle walls?
@@ -5477,6 +5478,10 @@
 <div class="responsum">they were written by the JavaScript workbench whose look was approved. The library must give the same states after every round, byte for byte, so a change to any rule shows as a failing wall. muri_digestum is the same hash the files carry.<br><span class="nota">symbolum <code>muri_digestum</code> · via <a href="../probationes/probatio_muri.c"><code>probationes/probatio_muri.c</code></a></span></div></li>
 <li id="muri-5"><span class="status">quomodo</span>how do I build a wall from a plan?
 <div class="responsum">fill a MuriConsilium with corners (a corner with a radius gets a tower) or one round tower, take muri_praecepta_ordinaria, and call muri_struere with a ground-height callback. The wall comes back ready for muri_incipere.<br><span class="nota">symbolum <code>muri_struere</code> <code>muri_viam_ducere</code> <code>muri_praecepta_ordinaria</code> · via <a href="../lib/muri.c"><code>lib/muri.c</code></a></span></div></li>
+<li id="muri-6"><span class="status">quomodo</span>how do I build a house wall with a door and windows?
+<div class="responsum">give the MuriConsilium corners without a radius and fill fenestrae: which run, how far from its first corner, first and last course, half width. A door is a window whose first course is negative. Lintels are laid for you. In MuriPraecepta set pinnae to 0 and fasciae to FALSUM for a plain top. The section &quot;domus&quot; of the test does exactly this.<br><span class="nota">symbolum <code>muri_struere</code> <code>MuriFenestra</code> <code>MuriPraecepta</code> · via <a href="../probationes/probatio_muri.c"><code>probationes/probatio_muri.c</code></a></span></div></li>
+<li id="muri-7"><span class="status">quomodo</span>how do I use a stone that is not granite, sandstone or limestone?
+<div class="responsum">write a MuriLapis (length of a piece, strength of face, core, corner, band and lintel) into MuriPraecepta.lapis, and a MuriColores for the model; muri_statua_colores gives a ready one to start from. Mixtures of 0 switch moss and lichen off. Castles carry the colours in CastellaTerraPraecepta.colores.<br><span class="nota">symbolum <code>MuriLapis</code> <code>MuriColores</code> <code>muri_statua_colores</code> · via <a href="../include/muri_statua.h"><code>include/muri_statua.h</code></a></span></div></li>
 </ol>
 
 <h2 id="musicxml">musicxml</h2>
@@ -8729,6 +8734,8 @@
 <div class="responsum">Write an STML file like campi/vorago/pratum.stml: where each thing stands, how large it is, the size and growth of the hole, the camera. Try it with bin/vorago -campus FILE. A mistake is refused with its line and the reason. To build it into the program, add its name to tools/vorago_campos_infigere.sh.<br><span class="nota">symbolum <code>vorago_campus_legere</code></span></div></li>
 <li id="vorago_campus-2"><span class="status">quomodo</span>how do I put the same stack of things in a level several times?
 <div class="responsum">Describe it once in a &lt;copia id=&quot;...&quot;&gt; and place it with &lt;pone copia=&quot;...&quot; x=&quot;&quot; z=&quot;&quot; gradus=&quot;&quot;/&gt;. numerus and passus_x, passus_y, passus_z make a row or a stack of one thing.<br><span class="nota">symbolum <code>vorago_campus_legere</code></span></div></li>
+<li id="vorago_campus-3"><span class="status">quomodo</span>how do I put a wall, a tower or a castle in a hole game level?
+<div class="responsum">Write &lt;murus x=&quot;&quot; z=&quot;&quot; radius=&quot;&quot; ordines=&quot;&quot;/&gt; for a round tower, or give x_finis and z_finis instead of radius for a straight wall; porta is the width of a gate. Every stone becomes a thing of the level. It stands still until the hole takes its support away. See campi/vorago/castrum.stml.<br><span class="nota">symbolum <code>vorago_campus_legere</code></span></div></li>
 </ol>
 
 <h2 id="vorago_caverna">vorago_caverna</h2>
@@ -8800,6 +8807,15 @@
 <ol class="quaestiones">
 <li id="vorago_mores-1"><span class="status">quomodo</span>how do I change how fast the hole moves or grows?
 <div class="responsum">Take vorago_mores_ordinarii, change fauces.celeritas or fauces.incrementum, and give the struct to vorago_ludus_creare. The gravity and the camera are in the same struct.<br><span class="nota">symbolum <code>vorago_mores_ordinarii</code> <code>VoragoMores</code></span></div></li>
+</ol>
+
+<h2 id="vorago_murus">vorago_murus</h2>
+<p class="nota"><a href="../include/vorago_murus.h"><code>include/vorago_murus.h</code></a> · <a href="../lib/vorago_murus.interrogationes.stml"><code>lib/vorago_murus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_murus-1"><span class="status">quomodo</span>how do I make a wall fall down stone by stone in the hole game?
+<div class="responsum">Build it with vorago_murum_struere, make a state with vorago_muri_statum_creare, and tell it each step where the hole is. Stones whose status turned to MURI_LAPSA have lost their support. vorago_ludus does all this for a &lt;murus&gt; in a level.<br><span class="nota">symbolum <code>vorago_murum_subruere</code></span></div></li>
+<li id="vorago_murus-2"><span class="status">cur</span>why does a small hole under a wall bring down so few stones?
+<div class="responsum">Stones lean on their neighbours, so a narrow gap is bridged like an arch. vorago_muri_minimum gives the hole that brings the whole wall down when it is drawn along it.<br><span class="nota">symbolum <code>muri_sustinere</code></span></div></li>
 </ol>
 
 <h2 id="vorago_oculus">vorago_oculus</h2>
