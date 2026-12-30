@@ -173,6 +173,26 @@ _libera (
     redde iudicium->numerus < campus->numerus;
 }
 
+/* foramen quod murum totum solvit et lapidem quemque eius capit */
+interior f32
+_murus_certum (
+    constans VoragoCampus* c,
+                      i32  murus,
+             constans f32* certa)
+{
+    constans VoragoMurus* m = &c->muri[murus];
+                     f32  certum = vorago_muri_minimum(m);
+                     i32  k;
+
+    per (k = m->prima; k < m->prima + m->numerus; k++)
+    {
+        f32 lapidis = certa[c->res[k].forma];
+
+        certum = lapidis > certum ? lapidis : certum;
+    }
+    redde certum;
+}
+
 vacuum
 vorago_campum_iudicare (
     constans VoragoLudus* ludus,
@@ -183,6 +203,7 @@ vorago_campum_iudicare (
             VoragoMensura  m;
                       f32  certa[VORAGO_FORMAE_MAXIMAE];
                       b32  devorata[VORAGO_RES_MAXIMAE];
+                      i32  numerus;
                       i32  k;
 
     memset(v, ZEPHYRUM, magnitudo(*v));
@@ -202,13 +223,30 @@ vorago_campum_iudicare (
 
         per (k = ZEPHYRUM; k < c->numerus; k++)
         {
-            f32 certum = certa[c->res[k].forma] * c->res[k].mensura;
+            f32 certum;
+
+            /* lapides infra, murus quisque simul */
+            si (c->res[k].murus > ZEPHYRUM)
+            {
+                perge;
+            }
+            certum = certa[c->res[k].forma] * c->res[k].mensura;
 
             si (   !devorata[k] && certum < minimum
                 && _libera(c, v, devorata, k))
             {
                 minimum  = certum;
                 minima   = k;
+            }
+        }
+        per (k = ZEPHYRUM; k < c->murorum; k++)
+        {
+            f32 certum = _murus_certum(c, k, certa);
+
+            si (!devorata[c->muri[k].prima] && certum < minimum)
+            {
+                minimum  = certum;
+                minima   = c->muri[k].prima;
             }
         }
         si (minima == c->numerus)
@@ -224,9 +262,14 @@ vorago_campum_iudicare (
         {
             frange;
         }
-        devorata[minima]       = VERUM;
-        fauces.volumen         += ludus->cibi[minima].volumen;
-        v->ordo[v->numerus++]  = minima;
+        numerus = c->res[minima].murus > ZEPHYRUM
+            ? c->muri[c->res[minima].murus - I].numerus : I;
+        per (k = minima; k < minima + numerus; k++)
+        {
+            devorata[k]            = VERUM;
+            fauces.volumen         += ludus->cibi[k].volumen;
+            v->ordo[v->numerus++]  = k;
+        }
     }
     v->radius_finis  = fauces_radius_petitus(&fauces);
     v->semper        = v->numerus == c->numerus;

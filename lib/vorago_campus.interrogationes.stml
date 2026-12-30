@@ -16,4 +16,13 @@
       passus_y, passus_z make a row or a stack of one thing.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a wall, a tower or a castle in a hole game level?
+    <responsum symbolum="vorago_campus_legere">Write &lt;murus x="" z="" radius="" ordines=""/> for a
+      round tower, or give x_finis and z_finis instead of radius for a
+      straight wall; porta is the width of a gate. Every stone becomes a
+      thing of the level. It stands still until the hole takes its support
+      away. See campi/vorago/castrum.stml.</responsum>
+  </interrogatio>
+
 </interrogationes>

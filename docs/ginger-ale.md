@@ -961,8 +961,8 @@ down, so `-solum 7` is the battlefield.
 ### `vorago`
 
 A small game about rigid bodies: a hole in the ground is steered under
-things and grows with what falls in. It has five levels (meadow, orchard,
-sheepfold, market, quarry), chosen with keys, gamepad or a click, and
+things and grows with what falls in. It has seven levels (meadow, orchard,
+sheepfold, market, quarry, tower, castle), chosen with keys, gamepad or a click, and
 keeps the best times. The best run is shown as a ghost, and at the end
 everything swallowed falls into a heap in a cavern. It cannot be lost.
 Its sounds are made by the code; there are no sound files.
@@ -976,6 +976,7 @@ Its sounds are made by the code; there are no sound files.
 | `vorago_formae` | The things a hole can swallow, by name: their solid shape and their model. | `vorago_formam_struere("saxum_3", &forma, piscina)` |
 | `vorago_structurae` | The things that are more than one block: trees, baskets, carts. One table row each. | `vorago_structuram_struere("malus", &forma, piscina)` |
 | `vorago_mensurae` | The smallest hole a shape fits through, and whether a level can always be finished. | `vorago_campum_iudicare(&ludus, &iudicium)` |
+| `vorago_murus` | A wall or a round tower of the wall kit (`muri`) whose stones the hole can swallow. It says which stones lose their support when the hole passes under it. | `vorago_murum_struere(&praecepta, &murus, piscina)`, `vorago_murum_subruere(&murus, status, x, z, radius)` |
 | `vorago_grex` | Sheep that graze, wander and run from the hole, and become ordinary tumbling bodies when the ground goes. | `vorago_grex_gradi(&grex, &campus, mundus, corpora, cibi, &fauces, dt)` |
 | `vorago_regio` | What is around a level and never touched: ground, grass, trees, walls. One table row per look. | `vorago_regionem_struere(&campus, &regio, piscina)` |
 | `vorago_dux` | A player that plays itself, to prove the level can be finished. | `vorago_dux_voluntas(&dux, &ludus)` |

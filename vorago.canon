@@ -16,6 +16,7 @@
     <liberum nomen="oculus" maximum="1"/>
     <liberum nomen="copia"/>
     <liberum nomen="pone"/>
+    <liberum nomen="murus"/>
     <liberum nomen="res"/>
     <attributum nomen="titulus"  genus="textus" necessarium="verum"/>
     <attributum nomen="aspectus" genus="electio" necessarium="verum"
@@ -25,6 +26,8 @@
       <optio>ovile</optio>
       <optio>forum</optio>
       <optio>lapicidina</optio>
+      <optio>turris</optio>
+      <optio>castrum</optio>
     </attributum>
     <attributum nomen="radius"   genus="numerus" fractio="verum"
       necessarium="verum" nota="res et foramen intra hunc manent"/>
@@ -82,6 +85,41 @@
     <attributum nomen="passus_x" genus="numerus" fractio="verum"/>
     <attributum nomen="passus_y" genus="numerus" fractio="verum"/>
     <attributum nomen="passus_z" genus="numerus" fractio="verum"/>
+  </elementum>
+
+  <elementum nomen="murus"
+    nota="lapides ex muri.h: turris cum radio, aliter murus rectus">
+    <attributum nomen="x"              genus="numerus" fractio="verum"/>
+    <attributum nomen="z"              genus="numerus" fractio="verum"/>
+    <attributum nomen="x_finis"        genus="numerus" fractio="verum"/>
+    <attributum nomen="z_finis"        genus="numerus" fractio="verum"/>
+    <attributum nomen="radius"         genus="numerus" fractio="verum"/>
+    <attributum nomen="crassitudo"     genus="numerus" fractio="verum"
+      nota="strata tria simul"/>
+    <attributum nomen="altitudo"       genus="numerus" fractio="verum"
+      nota="ordinis unius"/>
+    <attributum nomen="passus"         genus="numerus" fractio="verum"
+      nota="longitudo lapidis, circiter"/>
+    <attributum nomen="ordines"        genus="numerus"/>
+    <attributum nomen="pinnae"         genus="numerus"/>
+    <attributum nomen="porta"          genus="numerus" fractio="verum"
+      nota="latitudo tota; absens: nulla"/>
+    <attributum nomen="portae_ordines" genus="numerus"/>
+    <attributum nomen="fenestrae"      genus="electio">
+      <optio>verum</optio>
+      <optio>falsum</optio>
+    </attributum>
+    <attributum nomen="fasciae"        genus="electio">
+      <optio>verum</optio>
+      <optio>falsum</optio>
+    </attributum>
+    <attributum nomen="incrementum"    genus="numerus" fractio="verum"
+      nota="pars voluminis lapidum quae foramen alit, 0 .. 1"/>
+    <attributum nomen="lapis"          genus="electio">
+      <optio>granitum</optio>
+      <optio>arenarius</optio>
+      <optio>calcarius</optio>
+    </attributum>
   </elementum>
 
 </canon>

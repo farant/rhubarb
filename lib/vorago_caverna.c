@@ -22,6 +22,7 @@
 #define DISPERSIO         0.55f    /* radii fundi */
 #define ANGULUS_AUREUS    2.39996323
 #define MORAE             II
+#define VICES_LAPIDUM     II
 #define SPATIUM           0.05f
 /* pondera acervi: palus XII chiliogrammatum sub saxo trium milium
  * premitur donec saxum totum eum transit, nec umquam quiescit. Hic
@@ -155,6 +156,39 @@ _levamen (
     redde VERUM;
 }
 
+/* res solutae omnes, lapidum pars */
+interior vacuum
+_ordinem_eligere (
+           VoragoCaverna* c,
+    constans VoragoLudus* ludus)
+{
+    i32 lapides = ZEPHYRUM;
+    i32 visi    = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < ludus->ordinis; k++)
+    {
+        lapides += c->campus->res[ludus->ordo[k]].murus ? I : ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < ludus->ordinis; k++)
+    {
+        i32 res = ludus->ordo[k];
+
+        si (   c->campus->res[res].murus
+            && lapides > VORAGO_CAVERNAE_LAPIDES)
+        {
+            i32 prior = visi * VORAGO_CAVERNAE_LAPIDES / lapides;
+
+            visi++;
+            si (visi * VORAGO_CAVERNAE_LAPIDES / lapides == prior)
+            {
+                perge;
+            }
+        }
+        c->ordo[c->numerus++] = res;
+    }
+}
+
 b32
 vorago_caverna_creare (
            VoragoCaverna* c,
@@ -173,8 +207,7 @@ vorago_caverna_creare (
 
     memset(c, ZEPHYRUM, magnitudo(*c));
     c->campus   = ludus->campus;
-    c->numerus  = ludus->ordinis;
-    memcpy(c->ordo, ludus->ordo, c->numerus * magnitudo(i32));
+    _ordinem_eligere(c, ludus);
     per (k = ZEPHYRUM; k < c->numerus; k++)
     {
         si (!_volumen_metiri(c->campus, c->ordo[k], &volumen))
@@ -314,8 +347,12 @@ vorago_caverna_gradi (
                    f64 cosinus;
                    f32 r;
 
+    /* campus cum muris: sine mora, plures simul */
+    i32 vices = c->campus->murorum ? VICES_LAPIDUM : I;
+
     c->morae -= c->morae > ZEPHYRUM ? I : ZEPHYRUM;
-    si (c->missa < c->numerus && c->morae == ZEPHYRUM)
+    per (; vices > ZEPHYRUM && c->missa < c->numerus
+        && c->morae == ZEPHYRUM; vices--)
     {
         mathematica_sinus_cosinus((f64)c->missa * ANGULUS_AUREUS,
             &sinus, &cosinus);
@@ -327,7 +364,7 @@ vorago_caverna_gradi (
         {
             (vacuum)_rem_mittere(c, c->ordo[c->missa], locus);
             c->missa++;
-            c->morae = MORAE;
+            c->morae = c->campus->murorum ? ZEPHYRUM : MORAE;
         }
     }
     corpora_gradi(c->mundus, opifices);

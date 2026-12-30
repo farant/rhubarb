@@ -120,6 +120,16 @@ compages_trabem (
                    f32  latitudo,
                    f32  crassitudo);
 
+/* moles octo angulorum convexa, faciebus planis. @puncta k: I latus
+ * alterum primi axis, II secundi, IV tertii; angulus VII primo
+ * oppositus est */
+vacuum
+compages_molem (
+               CompagesStructor* s,
+                  CompagesModus  modus,
+                            s32  materia,
+    constans StereometriaVector* puncta);
+
 /* conus truncatus utrimque clausus; radius ZEPHYRUM: cuspis. @latera
  * III .. COMPAGES_LATERA_MAXIMA */
 vacuum

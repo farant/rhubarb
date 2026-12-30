@@ -8,6 +8,10 @@
  * Res paulatim cadunt: proxima cum locus eius liber est. Sic nec plures
  * simul vigilant quam necesse est, nec in eodem loco duae nascuntur.
  *
+ * LAPIDES murorum plures sunt quam quos gradus celer ferat: ex eis
+ * VORAGO_CAVERNAE_LAPIDES cadunt, per ordinem aequaliter electi. Res
+ * ceterae omnes cadunt.
+ *
  * USUS:
  *   vorago_caverna_creare(&caverna, &ludus, piscina);
  *   quoque gradu: vorago_caverna_gradi(&caverna, NIHIL);
@@ -27,6 +31,7 @@
 #include "vorago_ludus.h"
 
 #define VORAGO_CAVERNAE_LATERA  XVI
+#define VORAGO_CAVERNAE_LAPIDES 400u
 
 nomen structura {
     constans VoragoCampus* campus;

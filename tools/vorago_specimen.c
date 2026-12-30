@@ -11,6 +11,7 @@
  *       campus infixus aut plagula: res, partes, triangula; num semper
  *       perfici possit; deinde dux eum ludit et tempora graduum dicit.
  *       Sine nomine: campi infixi omnes.
+ *       Ambitus FILA=N: gradus cum N operariis.
  *
  *   soni [-basis VIA]
  *       soni ludi: longitudo, apex, sonoritas. Cum -basis plagulae
@@ -28,6 +29,7 @@
 #include "imago_png.h"
 #include "imago_typus.h"
 #include "mathematica.h"
+#include "opifices.h"
 #include "piscina.h"
 #include "provenientia.h"
 #include "sonoritas.h"
@@ -49,6 +51,7 @@
 #include "vorago_soni.h"
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 externus constans ProvenientiaRelatio provenientia_vorago_specimen;
@@ -423,6 +426,9 @@ _formas_monstrare (
  * Campi
  * ================================================== */
 
+/* NIHIL: filum unum */
+hic_manens Opifices* opifices = NIHIL;
+
 interior b32
 _ducem_ludere (
     VoragoLudus* ludus)
@@ -439,7 +445,7 @@ _ducem_ludere (
             &dux, ludus));
                    f64 initium = tempus_nunc();
 
-        (vacuum)vorago_ludus_gradi(ludus, &v, NIHIL);
+        (vacuum)vorago_ludus_gradi(ludus, &v, opifices);
         initium   = (tempus_nunc() - initium) * 1000.0;
         summa     += initium;
         pessimus  = initium > pessimus ? initium : pessimus;
@@ -481,7 +487,7 @@ _acervum_probare (
     {
         f64 initium = tempus_nunc();
 
-        vorago_caverna_gradi(c, NIHIL);
+        vorago_caverna_gradi(c, opifices);
         initium   = (tempus_nunc() - initium) * 1000.0;
         summa     += initium;
         pessimus  = initium > pessimus ? initium : pessimus;
@@ -594,6 +600,11 @@ _campos_probare (
     b32 bene = VERUM;
     i32 k;
 
+    si (getenv("FILA"))
+    {
+        opifices = opifices_creare((s32)atoi(getenv("FILA")),
+            piscina_generare_dynamicum("fila", M * M));
+    }
     si (argc > II)
     {
         redde _campum_probare(argv[II]) ? ZEPHYRUM : I;

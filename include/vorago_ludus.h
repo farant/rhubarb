@@ -13,6 +13,11 @@
  * Deinde iterum devoranda est, sed foramen iterum non auget. Numquam
  * necesse est: campus solo ductu perficitur (vorago_mensurae.h).
  *
+ * MURI (vorago_murus.h): lapides stantes corpora FIXA sunt et nihil
+ * constant. Foramen fundamentum tollit; lapides qui iam non
+ * sustinentur ab imo solvuntur, non plures quam VORAGO_LAXATI per
+ * gradum: tunc corpora mobilia sunt ut res ceterae.
+ *
  * NIHIL EVADIT: foramen in campo manet, sed si res extra campum
  * voluta est, finis cum ea recedit; ergo quidque attingi potest.
  *
@@ -42,6 +47,7 @@
 #include "vorago_mores.h"
 
 #define VORAGO_GRADUS_PER_SECUNDAM  LX
+#define VORAGO_LAXATI               XXIV
 #define VORAGO_DT                   (1.0f / 60.0f)
 
 /* -1 .. 1: x dextrorsum, z ad spectatorem */
@@ -59,6 +65,11 @@ nomen structura {
          CorporaManubrium  corpora[VORAGO_RES_MAXIMAE];
               FaucesCibus  cibi[VORAGO_RES_MAXIMAE];   /* ordo rerum */
                       i32  reliquae;
+                       i8  stantes[VORAGO_RES_MAXIMAE];   /* lapis in
+                                 * muro, nondum solutus */
+                    Murus* muri[VORAGO_MURI_MAXIMI];
+                      i32  labentes;    /* lapides qui iam solvi
+                                 * debent */
                       i32  ordo[VORAGO_RES_MAXIMAE];   /* res quo
                                  * ordine devoratae sint; eiecta exit */
                       i32 ordinis;
