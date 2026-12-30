@@ -9020,7 +9020,8 @@ _possessionum_via (
     constans character* domus;
                    i32  k;
 
-    si (!_homo_ludit(optiones))
+    /* officina genitoris servatum lusoris non aperit nec mutat */
+    si (!_homo_ludit(optiones) || optiones->genitor)
     {
         redde FALSUM;
     }

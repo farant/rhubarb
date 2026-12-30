@@ -125,6 +125,10 @@ terrenum_tesserae_rupem_ponere (
  * @lamina, @fractura: superficies schisti (schistus_superficies.h);
  *         structurae copiantur, imagines non. NIHIL: colores plani
  *
+ * SAXA quae in schisto iacent (terrenum_tesserae_saxa_ponere) tabulae
+ * planae fiunt, singulae aut in acervulis: petra soluta eadem est ac
+ * rupes vicina.
+ *
  * Solum praeruptum nudum tesserae cuius medium in schisto iacet
  * fracturam induit, ne inter tabulas granitum appareat.
  */

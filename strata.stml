@@ -107,9 +107,8 @@
     <familia titulus="terrenum"
              moduli="terrenum terrenum_hedera terrenum_longinqua terrenum_moles terrenum_petra
                      terrenum_statua terrenum_tesserae terrenum_tofi_loca
-                     terrenum_tofi_solum
-                     terrenum_tofus terrenum_umor terrenum_vivum"
-             utitur="fixus gramen granitum polyhedrum solidum tofus"/>
+                     terrenum_tofi_solum terrenum_tofus terrenum_umor terrenum_vivum"
+             utitur="fixus gramen granitum polyhedrum schistus solidum tofus"/>
     <familia titulus="orbis_terrenum" moduli="orbis_terrenum"
              descriptio="mundus latus terram generatam regit"
              utitur="orbis terrenum"/>
