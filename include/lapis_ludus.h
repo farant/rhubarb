@@ -11,6 +11,9 @@
  *               monstrat
  *   DISCITUR    littera didicta est, et manet
  *
+ * EXERCITIUM (lapis_ludum_exercere): lapis iam didictus; a tertio
+ * gradu incipit, et scintilla solum otioso monstrat.
+ *
  * MANUS: indicator (mus: pressus trahitur; aut ICTU BREVI in initio
  * incipit et sine pressione ducitur, ut tabella tactilis facile
  * sit) aut baculus (dum bulla tenetur).
@@ -105,6 +108,13 @@ nomen structura {
 /* FALSUM: runa ductus non habet (ductus.h) */
 b32
 lapis_ludum_incipere (
+     LapisLudus* l,
+    LapisFacies* facies,
+            i32  runa);
+
+/* littera iam didicta iterum ducenda: sine musco, sine monstratione */
+b32
+lapis_ludum_exercere (
      LapisLudus* l,
     LapisFacies* facies,
             i32  runa);

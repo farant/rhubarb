@@ -107,6 +107,28 @@ lapis_faciei_notas (
     LapisFacies* f,
             i32  notae);
 
+/* muscus totus abest, sine nuntio: lapis iam inventus */
+vacuum
+lapis_faciei_muscum_tollere (
+    LapisFacies* f);
+
+/* littera quae iam didicta est: omnes tractus firmi, sine musco. Lux
+ * eorum quoque adest */
+vacuum
+lapis_faciei_perficere (
+              LapisFacies* f,
+    constans DuctusLittera* littera);
+
+/* facies tota minuta, quadrata @latus (LAPIS_LATUS per potentiam II
+ * divisum), pro lapidibus longinquis. Post
+ * lapis_faciem_renovare(f, LAPIS_TEGULARUM, ...). @pixela: a vocante,
+ * latus * latus * IV octeti */
+vacuum
+lapis_faciem_minuere (
+    constans LapisFacies* f,
+                     i32  latus,
+                      i8* pixela);
+
 /* Tegulas mutatas repingere, ad summum @maxima (ceterae quadro
  * proximo). mutatae[II]: bitus tegulae (ordo * LAPIS_TEGULAE +
  * columna). Redde: quot repictae */

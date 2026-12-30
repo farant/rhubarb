@@ -22,12 +22,16 @@ _fors (
     redde (f32)((*status >> VIII) & 0xFFFFu) / 65536.0f;
 }
 
-/* ora frontis: quadratum rotundatum, supra angustius, infra latius */
+/* ora frontis: quadratum rotundatum, supra angustius, infra latius;
+ * summum in latus unum surgit, ut saxum e monte sit, non opus fabri */
 interior vacuum
 _oram_facere (
                    i32* status,
     StereometriaVector* ora)
 {
+    f32 latus   = _fors(status) < 0.5f ? -1.0f : 1.0f;
+    f32 clivus  = 0.16f + 0.34f * _fors(status);
+    f32 vertex  = 0.1f + 0.5f * _fors(status);
     i32 k;
 
     per (k = ZEPHYRUM; k < ORA; k++)
@@ -43,6 +47,13 @@ _oram_facere (
         x *= 0.79f * r * (1.0f - 0.10f * y);
         y  = y > 0.0f ? y * 0.90f * (0.96f + 0.12f * _fors(status))
             : y * 1.2f;
+        si (y > 0.5f)
+        {
+            f32 d = x * latus + 0.45f;
+
+            y += d > 0.0f ? clivus * (d < 0.45f + vertex ? d
+                : 0.45f + vertex - (d - 0.45f - vertex) * 1.6f) : 0.0f;
+        }
         ora[k] = stereometria_vector(x, LAPIS_FACIEI_Y + y, 0.0f);
     }
 }
@@ -116,11 +127,11 @@ _granum_facere (
     redde imago->pixela != NIHIL;
 }
 
-interior b32
-_saxum_struere (
-    LapisStatua* l,
-        Piscina* piscina,
-            i32  semen)
+b32
+lapis_saxum_struere (
+         Piscina* piscina,
+             i32  semen,
+    FormaLocanda* saxum)
 {
     /* frons paulum intra faciem: tegulae ei superstant */
     hic_manens constans f32 AUGMENTA[ORDINES]  = { 0.93f, 1.05f, 1.03f,
@@ -218,35 +229,43 @@ _saxum_struere (
             }
         }
     }
-    redde forma_locanda_finire(piscina, s, &l->saxum);
+    /* saxa minora ad pedem, extra faciem */
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        f32 l = k == I ? -1.0f : 1.0f;
+        f32 r = 0.17f + 0.16f * _fors(&status);
+
+        statua_structor_gleba(s, materiae[k], stereometria_vector(l
+            * (0.80f + 0.22f * _fors(&status)), r * 0.3f, -0.12f
+            + 0.36f * _fors(&status)), stereometria_vector(r * 1.25f, r,
+            r * 1.1f), 0.4f, status);
+    }
+    redde forma_locanda_finire(piscina, s, saxum);
 }
 
+/* quadratum faciei; imago tota in eo */
 interior b32
-_tegulam_struere (
-    LapisStatua* l,
-        Piscina* piscina,
-            i32  index)
+_quadratum_struere (
+           Piscina* piscina,
+    constans Imago* imago,
+               f32  x,
+               f32  y,
+               f32  latus,
+      FormaLocanda* forma)
 {
-        StatuaStructor* s = statua_structor_creare(piscina);
-    StereometriaVector  a[IV];
-    StereometriaVector  intus = stereometria_vector(0.0f,
-        LAPIS_FACIEI_Y, 0.0f);
-                   f32  latus = LAPIS_FACIEI_LATUS
-        / (f32)LAPIS_TEGULAE;
-                   f32  x = -0.5f * LAPIS_FACIEI_LATUS + latus
-        * (f32)(index % LAPIS_TEGULAE);
-                   f32  y = LAPIS_FACIEI_Y + 0.5f * LAPIS_FACIEI_LATUS
-        - latus * (f32)(index / LAPIS_TEGULAE);
-                   s32  m;
-                   i32  k;
     hic_manens constans f32 PRIMUM[VI]  = { 0.0f, 0.0f, 1.0f, 0.0f,
         1.0f, 1.0f };
     hic_manens constans f32 ALTERUM[VI] = { 0.0f, 0.0f, 1.0f, 1.0f,
         0.0f, 1.0f };
+        StatuaStructor* s = statua_structor_creare(piscina);
+    StereometriaVector  a[IV];
+    StereometriaVector  intus = stereometria_vector(0.0f,
+        LAPIS_FACIEI_Y, 0.0f);
+                   s32  m;
+                   i32  k;
 
     statua_structor_texturas_alienas(s, VERUM);
-    m             = statua_structor_materia_texturae(s,
-        lapis_faciei_tegula(l->facies, index));
+    m             = statua_structor_materia_texturae(s, imago);
     a[ZEPHYRUM]   = stereometria_vector(x, y, LAPIS_FACIEI_Z);
     a[I]          = stereometria_vector(x + latus, y, LAPIS_FACIEI_Z);
     a[II]         = stereometria_vector(x + latus, y - latus,
@@ -256,15 +275,13 @@ _tegulam_struere (
         PRIMUM);
     statua_structor_triangulum(s, m, a[ZEPHYRUM], a[II], a[III], intus,
         ALTERUM);
-    si (m < ZEPHYRUM || !forma_locanda_finire(piscina, s,
-        &l->tegulae[index]))
+    si (m < ZEPHYRUM || !forma_locanda_finire(piscina, s, forma))
     {
         redde FALSUM;
     }
-    per (k = ZEPHYRUM; k < l->tegulae[index].statua->materiarum; k++)
+    per (k = ZEPHYRUM; k < forma->statua->materiarum; k++)
     {
-        StatuaMateria* materia
-            = &l->tegulae[index].statua->materiae[k];
+        StatuaMateria* materia = &forma->statua->materiae[k];
 
         materia->limen_alpha  = 0.5f;
         materia->repetit_s    = FALSUM;
@@ -273,6 +290,32 @@ _tegulam_struere (
         materia->nivalis      = FALSUM;
     }
     redde VERUM;
+}
+
+interior b32
+_tegulam_struere (
+    LapisStatua* l,
+        Piscina* piscina,
+            i32  index)
+{
+    f32 latus = LAPIS_FACIEI_LATUS / (f32)LAPIS_TEGULAE;
+
+    redde _quadratum_struere(piscina, lapis_faciei_tegula(l->facies,
+        index), -0.5f * LAPIS_FACIEI_LATUS + latus * (f32)(index
+        % LAPIS_TEGULAE), LAPIS_FACIEI_Y + 0.5f * LAPIS_FACIEI_LATUS
+        - latus * (f32)(index / LAPIS_TEGULAE), latus,
+        &l->tegulae[index]);
+}
+
+b32
+lapis_faciem_parvam_struere (
+           Piscina* piscina,
+    constans Imago* imago,
+      FormaLocanda* forma)
+{
+    redde _quadratum_struere(piscina, imago, -0.5f * LAPIS_FACIEI_LATUS,
+        LAPIS_FACIEI_Y + 0.5f * LAPIS_FACIEI_LATUS, LAPIS_FACIEI_LATUS,
+        forma);
 }
 
 b32
@@ -286,7 +329,7 @@ lapis_statuam_creare (
 
     memset(l, ZEPHYRUM, magnitudo(*l));
     l->facies = facies;
-    si (!facies || !_saxum_struere(l, piscina, semen))
+    si (!facies || !lapis_saxum_struere(piscina, semen, &l->saxum))
     {
         redde FALSUM;
     }
@@ -331,9 +374,21 @@ lapis_statuam_locare (
                      f32  z,
                      f32  angulus)
 {
+    forma_locanda_addere(index, &l->saxum, x, y, z, angulus);
+    lapis_statuae_tegulas_locare(l, index, x, y, z, angulus);
+}
+
+vacuum
+lapis_statuae_tegulas_locare (
+    constans LapisStatua* l,
+           StatuaLocatae* index,
+                     f32  x,
+                     f32  y,
+                     f32  z,
+                     f32  angulus)
+{
     i32 k;
 
-    forma_locanda_addere(index, &l->saxum, x, y, z, angulus);
     per (k = ZEPHYRUM; k < LAPIS_TEGULARUM; k++)
     {
         forma_locanda_addere(index, &l->tegulae[k], x, y, z, angulus);

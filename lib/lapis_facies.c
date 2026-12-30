@@ -426,8 +426,8 @@ lapis_faciei_notas (
     si (notae > ZEPHYRUM)
     {
         _sordidare(f, (s32)(x - NOTAE_RADIUS),
-            (s32)(NOTAE_Y - 6.0f - NOTAE_RADIUS), (s32)(x + NOTAE_SPATIUM
-            * (f32)(notae - I) + NOTAE_RADIUS),
+            (s32)(NOTAE_Y - 6.0f - NOTAE_RADIUS),
+            (s32)(x + NOTAE_SPATIUM * (f32)(notae - I) + NOTAE_RADIUS),
             (s32)(NOTAE_Y + 6.0f + NOTAE_RADIUS));
     }
 }
@@ -758,6 +758,46 @@ lapis_faciei_litteram (
     _cellas_numerare(f, ZEPHYRUM, ZEPHYRUM, LATUS - I, LATUS - I);
 }
 
+vacuum
+lapis_faciei_muscum_tollere (
+    LapisFacies* f)
+{
+    memset(f->muscus, ZEPHYRUM, AREA);
+    f->sordidae[ZEPHYRUM] = f->sordidae[I] = 0xFFFFFFFFu;
+    _cellas_numerare(f, ZEPHYRUM, ZEPHYRUM, LATUS - I, LATUS - I);
+}
+
+vacuum
+lapis_faciei_perficere (
+               LapisFacies* f,
+    constans DuctusLittera* littera)
+{
+    i32 k;
+    i32 j;
+
+    lapis_faciei_litteram(f, littera);
+    lapis_faciei_muscum_tollere(f);
+    per (k = ZEPHYRUM; littera && k < littera->numerus; k++)
+    {
+        constans DuctusTractus* t
+            = &ductus_tractus[littera->primus + k];
+                           f32  ax;
+                           f32  ay;
+                           f32  bx;
+                           f32  by;
+
+        ductus_punctum(t, ZEPHYRUM, &ax, &ay);
+        per (j = I; j < t->numerus; j++)
+        {
+            ductus_punctum(t, j, &bx, &by);
+            lapis_faciem_incidere(f, ax, ay, bx, by);
+            ax = bx;
+            ay = by;
+        }
+        lapis_faciei_sulcum_firmare(f);
+    }
+}
+
 
 /* ==================================================
  * Pictura
@@ -899,6 +939,47 @@ lapis_faciei_tegula (
                      i32  index)
 {
     redde index < LAPIS_TEGULARUM ? &f->tegulae[index] : NIHIL;
+}
+
+vacuum
+lapis_faciem_minuere (
+    constans LapisFacies* f,
+                     i32  latus,
+                      i8* pixela)
+{
+    i32 partes = (i32)LATUS / latus;
+    i32 x;
+    i32 y;
+    i32 c;
+
+    per (y = ZEPHYRUM; y < latus; y++)
+    {
+        per (x = ZEPHYRUM; x < latus; x++, pixela += IV)
+        {
+            i32 summae[IV] = { ZEPHYRUM, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM };
+            i32 i;
+            i32 j;
+
+            per (j = y * partes; j < (y + I) * partes; j++)
+            {
+                per (i = x * partes; i < (x + I) * partes; i++)
+                {
+                    constans i8* p = f->tegulae[j / TEGULA
+                        * LAPIS_TEGULAE + i / TEGULA].pixela
+                        + (j % TEGULA * TEGULA + i % TEGULA) * IV;
+
+                    per (c = ZEPHYRUM; c < IV; c++)
+                    {
+                        summae[c] += p[c];
+                    }
+                }
+            }
+            per (c = ZEPHYRUM; c < IV; c++)
+            {
+                pixela[c] = (i8)(summae[c] / (partes * partes));
+            }
+        }
+    }
 }
 
 constans i32*

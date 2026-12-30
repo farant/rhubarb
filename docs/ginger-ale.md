@@ -335,7 +335,9 @@ A character in a level.
 ### `lapides scripti`
 
 Stones with one character under moss: brush, watch, trace, learn. Try
-it with `bin/lapis_scriptus`.
+it with `bin/lapis_scriptus`. G goes to the garden, where every stone
+found so far stands and can be traced again (`-hortus -nota all` shows
+it full).
 
 | Module | What it is for | Start with |
 |---|---|---|
@@ -345,6 +347,11 @@ it with `bin/lapis_scriptus`.
 | `lapis_facies` | The face of the stone as pixels: moss, grooves, glow. | `lapis_faciem_creare(piscina, semen)` |
 | `lapis_statua` | The stone as models in a scene, and which character unit is under the mouse. | `lapis_statuam_creare(&l, piscina, facies, semen)` |
 | `lapis_ludus` | The course of play: moss, watching, tracing, learned. Reports events for sound and sparks. | `lapis_ludum_incipere(&l, facies, runa)` |
+| `lapis_scaena` | One stone in play in a scene, at any place: light in the strokes, sparks, sounds, the rising syllable. | `lapis_scaenam_incipere(&s, runa, FALSUM, origo)` |
+| `lapis_natura` | Grass, trees, rocks and clods around the stones, and their light. | `natura_locare(index, &forma, x, y, z, angulus, scala)` |
+| `tituli_schirmi` | Smooth text labels over the picture, with a dark band behind them. | `titulum_schirmi_parare(&tituli, &t, "ka", px)` |
+| `hortus` | The rules of the garden: where each of the 92 stones stands, walking, choosing one, practice. No pictures. | `hortus_gradi(...)`; see `probatio_hortus.c` |
+| `hortus_pictura` | The whole garden for any game that opens and closes it. | `hortum_intrare(p, &eruditio, persona)` |
 
 ### `aspergo`
 

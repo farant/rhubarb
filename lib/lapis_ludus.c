@@ -79,6 +79,21 @@ lapis_ludum_incipere (
     redde VERUM;
 }
 
+b32
+lapis_ludum_exercere (
+     LapisLudus* l,
+    LapisFacies* facies,
+            i32  runa)
+{
+    si (!lapis_ludum_incipere(l, facies, runa))
+    {
+        redde FALSUM;
+    }
+    lapis_faciei_muscum_tollere(facies);
+    _gradum_ponere(l, LAPIS_DUCITUR);
+    redde VERUM;
+}
+
 interior vacuum
 _tergere (
     LapisLudus* l,

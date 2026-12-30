@@ -126,9 +126,10 @@
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>
     <familia titulus="cadentia" moduli="cadentia cadentia_constitutio cadentia_viva"/>
     <familia titulus="diurnum" moduli="diurnum"/>
-    <familia titulus="lapides scripti" utitur="mercator_pictura"
+    <familia titulus="lapides scripti" utitur="mercator_pictura sonus_loci personae_ludi genitor"
              descriptio="lapis sub musco, littera in eo, quam lusor sequendo discit"
-             moduli="ductus ductus_tabula scalprum lapis_facies lapis_statua lapis_ludus"/>
+             moduli="ductus ductus_tabula scalprum lapis_facies lapis_statua lapis_ludus
+                     tituli_schirmi lapis_natura lapis_scaena hortus hortus_pictura"/>
     <familia titulus="pugna"
              descriptio="certamen in plano: ictus, fuga, impressio, creaturae, undae; sine pictura"
              moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_elementa pugna_solum

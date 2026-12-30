@@ -37,6 +37,22 @@ nomen structura {
     FormaLocanda  tegulae[LAPIS_TEGULARUM];
 } LapisStatua;
 
+/* saxum solum, sine facie: lapides multi formas paucas communes
+ * habent */
+b32
+lapis_saxum_struere (
+         Piscina* piscina,
+             i32  semen,
+    FormaLocanda* saxum);
+
+/* facies tota ex imagine UNA (lapis_faciem_minuere): lapis longinquus.
+ * Pixela a vocante, per vitam formae maneant */
+b32
+lapis_faciem_parvam_struere (
+          Piscina* piscina,
+    constans Imago* imago,
+      FormaLocanda* forma);
+
 /* facies iam creata; pixela eius per vitam statuae maneant. FALSUM:
  * memoria deest */
 b32
@@ -56,6 +72,16 @@ lapis_statuae_tegulas_ferre (
 
 vacuum
 lapis_statuam_locare (
+    constans LapisStatua* l,
+           StatuaLocatae* index,
+                     f32  x,
+                     f32  y,
+                     f32  z,
+                     f32  angulus);
+
+/* facies sola, sine saxo */
+vacuum
+lapis_statuae_tegulas_locare (
     constans LapisStatua* l,
            StatuaLocatae* index,
                      f32  x,
