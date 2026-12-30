@@ -43,15 +43,16 @@
  * (ramo solo, ante iunctionem); IV: locus; V: ictus
  * (possessiones.ictus) iuncti: plagula IV sine ictu esse potest; VI:
  * tempus; VII: eruditio; VIII: lapides scripti mundi
- * (possessiones.stelae) */
-#define POSSESSIONES_GRADUS  VIII
+ * (possessiones.stelae); IX: locus in insula nova
+ * (possessiones.locus_insulae) */
+#define POSSESSIONES_GRADUS  IX
 
 /* ubi lusor in mundo ultimum stetit. Centesimae et gradus integri: idem
  * locus eandem lineam dat */
 nomen structura {
     s32 notus;       /* ZEPHYRUM: nullus, cetera nihil valent */
     s32 terrenum;    /* semen mundi */
-    s32 orbis;       /* latus insulae */
+    s32 orbis;       /* latus insulae (stelae_orbis_clavis) */
     s32 x;           /* centesimae */
     s32 z;
     s32 gyrus;       /* oculi, gradus 0..359 */
@@ -82,6 +83,8 @@ nomen structura {
    PossessionesTempus tempus;
              Eruditio eruditio;    /* litterae et verba linguarum */
           StelaeNotae stelae;      /* quae littera in quo lapide */
+    PossessionesLocus locus_insulae;   /* in insula nova; locus: in
+                            * vetere (ambulator_mundi.h) */
 } Possessiones;
 
 nomen structura PossessionesServatae PossessionesServatae;   /* opacum */

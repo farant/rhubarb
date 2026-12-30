@@ -16,9 +16,10 @@
  *               medium; cum -orbis finis per insulam it, 50 per
  *               medium, meridies calida]
  *              [-locus-tofi vallis|lingua|mons|cava|coni]
- *              [-insula 0|1: cum -orbis N, N >= 256: insula ex ordine
- *               saxorum (orbis_insula.h), schistus et tofus ubi ea
- *               ponit]
+ *              [-insula 0|1: sola insulam communem veterem aut novam
+ *               eligit (ambulator_mundi.h); cum -terrenum et -orbis N,
+ *               N >= 256: insula ex ordine saxorum (orbis_insula.h),
+ *               schistus et tofus ubi ea ponit; sine ea 0]
  *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
  *              [-pulvis 0|1]
  *              [-pugna 0|1]
@@ -414,12 +415,14 @@
 #include "ambulator_electio.h"
 #include "ambulator_electio_scaena.h"
 #include "ambulator_hypogeum.h"
+#include "ambulator_mundi.h"
 #include "hortus_pictura.h"
 #include "praeda_pictura.h"
 #include "ambulator_officina.h"
 #include "ambulator_pugna.h"
 #include "ambulator_pugna_pictura.h"
 #include "ambulator_pugna_sonus.h"
+#include "ambulator_sedes.h"
 #include "gigas_pictura.h"
 #include "gigas_sonus.h"
 #include "personae_ludi.h"
@@ -542,15 +545,7 @@
 #define EDITIONUM_DIRECTORIUM   "build/ambulator"
 #define EDITIONUM_VIA           "build/ambulator/editiones.volumen"
 /* in domo hominis: aedificia omnia idem servatum legunt */
-/* mundus hominis qui nullum nominat (_electionem_iudicare): insula cum
- * campo aperto, silva et mari prope */
-#define ORDINARII_INITIUM_X  129
-#define ORDINARII_INITIUM_Z  1386
-#define ORDINARII_GYRUS      327
 #define ELECTIONIS_VELUM     0.35f      /* secundae */
-/* mundus qui sine optionibus luditur: loca lusorum huius servantur */
-#define MUNDI_COMMUNIS_SEMEN  VII
-#define MUNDI_COMMUNIS_LATUS  CCLVI
 
 #define POSSESSIONUM_VIA \
     ".rhubarb/servata/ambulator/possessiones.volumen"
@@ -784,6 +779,7 @@ nomen structura {
        * -orbis sola. Textura librarum pictori semel fit */
       constans OrbisLibra* orbis_libra;      /* aut NIHIL */
    constans OrbisTerrenum* orbis;            /* aut NIHIL */
+          AmbulatorSedes  sedes;            /* insula nova sola */
                 OrbisClima clima;            /* -calor N in insula */
              PictrixCopia  fluminum_vertices;
              PictrixCopia  fluminum_indices;
@@ -1007,7 +1003,7 @@ nomen structura {
                                                 * ad locum suum it (I)
                                                 * aut ad initium (II);
                                                 * ZEPHYRUM: neutrum */
-                      b32 mundus_communis;    /* mundus hominis: ibi
+          AmbulatorMundus mundus_communis;    /* mundus hominis: ibi
                                                 * solum locus lusoris
                                                 * servatur */
                       b32 fenestra_clausa;
@@ -1048,7 +1044,7 @@ usum_imprimere (vacuum)
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-schistus 0..100] [-tofus 0..100] [-calor 0..100]\n"
         "                 [-locus-tofi vallis|lingua|mons|cava|coni]\n"
-        "                 [-orbis N [-insula 0|1]]\n"
+        "                 [-orbis N] [-insula 0|1]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-castra 0|1]"
@@ -5665,6 +5661,14 @@ _terrenum_parare (
     cursus->aquae_altitudo        = regio.aqua;
     cursus->pulveris_regio        = regio;
     cursus->pulveris_regio_valet  = VERUM;
+    /* antequam quidquam cellas quaerit; sine insula nihil agitur */
+    {
+        AmbulatorSedesMores mores = ambulator_sedes_mores_ordinarii(
+            (s32)optiones->terrenum, (s32)optiones->orbis);
+
+        (vacuum)ambulator_sedes_parare(&cursus->sedes,
+            cursus->piscina, cursus->orbis, &mores, &regio);
+    }
     _castella_parare(cursus, optiones, &regio);
 
     si (!terrenum_vivum_parare(&cursus->terra, &regio,
@@ -8010,18 +8014,13 @@ _locum_notare (
        f32  z)
 {
     constans MundusLatusMontatio* m = &cursus->ambulator.latus;
-               PossessionesLocus* l = &cursus->possessiones.locus;
 
     si (!cursus->mundus_communis || !cursus->servatae)
     {
         redde;
     }
-    l->notus     = I;
-    l->terrenum  = MUNDI_COMMUNIS_SEMEN;
-    l->orbis     = MUNDI_COMMUNIS_LATUS;
-    l->x         = (s32)floor((f64)x * 100.0 + 0.5);
-    l->z         = (s32)floor((f64)z * 100.0 + 0.5);
-    l->gyrus     = (s32)m->lusor.oculi_gyrus;
+    ambulator_mundi_locum_notare(cursus->mundus_communis,
+        &cursus->possessiones, x, z, (s32)m->lusor.oculi_gyrus);
 }
 
 /* quoque quadro, ubi persona in solo stat. In aere, muro, aqua, antro:
@@ -8946,12 +8945,8 @@ interior b32
 _locus_valet (
     constans Cursus* cursus)
 {
-    constans PossessionesLocus* l = &cursus->possessiones.locus;
-
-    redde l->notus && cursus->mundus_communis
-        && l->terrenum == MUNDI_COMMUNIS_SEMEN
-        && l->orbis == MUNDI_COMMUNIS_LATUS
-        && l->gyrus >= ZEPHYRUM && l->gyrus < 360;
+    redde ambulator_mundi_locus_valet(cursus->mundus_communis,
+        &cursus->possessiones);
 }
 
 /* saltus sub velo nigro (_saltum_curare): tesserae loci longinqui per
@@ -8964,8 +8959,11 @@ _positionem_incipere (
     constans Optiones* optiones,
                   s32  quo)
 {
-    constans PossessionesLocus* l = &cursus->possessiones.locus;
+    constans PossessionesLocus* l = ambulator_mundi_locus(
+        cursus->mundus_communis, &cursus->possessiones);
 
+    /* sine loco: initium */
+    quo                     = l ? quo : II;
     cursus->electio_ponit   = quo;
     cursus->saltus_x        = quo == I ? (f32)l->x / 100.0f
         : (f32)optiones->initium_x;
@@ -8984,7 +8982,8 @@ _positionem_curare (
     constans Optiones* optiones)
 {
     s32 gyrus = cursus->electio_ponit == I
-        ? cursus->possessiones.locus.gyrus : (s32)optiones->gyrus;
+        ? ambulator_mundi_locus(cursus->mundus_communis,
+            &cursus->possessiones)->gyrus : (s32)optiones->gyrus;
 
     _saltum_curare(cursus);
     si (cursus->saltus_pendet)
@@ -9628,6 +9627,17 @@ _magnitudinem_legere (
         && *altitudo <= PICTRIX_META_FIXA_MAXIMA;
 }
 
+/* homo aut mandatum mundum ipse nominat? -insula sola non nominat */
+interior b32
+_mundus_dictus (
+    constans Optiones* optiones)
+{
+    redde optiones->terrenum >= ZEPHYRUM || optiones->genitor
+        || optiones->mundus || optiones->castellum >= ZEPHYRUM
+        || optiones->via_voluminis || optiones->ad_castellum
+        || optiones->sine_machina || optiones->machina_plana;
+}
+
 /* optiones passus fixi inter se: sine -passus ceterae nihil valent,
  * et quae tempus verum aut fila poscunt cum eo recusantur (causa
  * nominatur). VERUM si concordant */
@@ -9646,8 +9656,12 @@ _passum_iudicare (
     }
     si (optiones->insula > ZEPHYRUM)
     {
-        si (   optiones->terrenum < ZEPHYRUM
-            || optiones->orbis < ORBIS_INSULAE_LATUS_MINIMUM
+        /* sola: mundus communis novus (_electionem_iudicare) */
+        b32 sola = !_mundus_dictus(optiones)
+            && optiones->orbis == ZEPHYRUM;
+
+        si (   (!sola && (optiones->terrenum < ZEPHYRUM
+                || optiones->orbis < ORBIS_INSULAE_LATUS_MINIMUM))
             || optiones->locus_tofi < TERRENUM_TOFI_LOCORUM)
         {
             causa = "-insula -terrenum et -orbis non minorem quam 256"
@@ -9746,6 +9760,7 @@ _optiones_legere (
     optiones->umbratores          = "build/umbratores";
     optiones->terrenum            = -I;
     optiones->orbis               = ZEPHYRUM;
+    optiones->insula              = AMBULATOR_INSULA_TACITA;
     optiones->locus_tofi          = TERRENUM_TOFI_LOCORUM;
     optiones->tempus              = I;
     optiones->hora                = -I;
@@ -10627,10 +10642,9 @@ interior vacuum
 _electionem_iudicare (
     Optiones* optiones)
 {
-    b32 dictus = optiones->terrenum >= ZEPHYRUM || optiones->genitor
-        || optiones->mundus || optiones->castellum >= ZEPHYRUM
-        || optiones->via_voluminis || optiones->ad_castellum
-        || optiones->sine_machina || optiones->machina_plana;
+    b32 dictus         = _mundus_dictus(optiones);
+    b32 insula_petita = optiones->insula >= ZEPHYRUM;
+    constans AmbulatorMundusDatum* d;
 
     si (optiones->electio < ZEPHYRUM)
     {
@@ -10640,21 +10654,33 @@ _electionem_iudicare (
     }
     /* -electio I cursus occulti eundem mundum accipit: sic via hominis
      * sine fenestra probatur */
-    si (optiones->electio == ZEPHYRUM || dictus)
+    si (dictus || (optiones->electio == ZEPHYRUM && !insula_petita))
     {
+        /* mundus nominatus sine -insula: vetus, ut semper */
+        optiones->insula = insula_petita ? optiones->insula : ZEPHYRUM;
         redde;
     }
-    optiones->terrenum     = MUNDI_COMMUNIS_SEMEN;
-    optiones->orbis        = MUNDI_COMMUNIS_LATUS;
+    d = ambulator_mundus_datum(ambulator_mundus_petitus(
+        optiones->insula));
+    optiones->terrenum     = d->semen;
+    optiones->orbis        = d->latus;
+    optiones->insula       = d->ex_saxis ? I : ZEPHYRUM;
+    optiones->calor        = optiones->calor > ZEPHYRUM
+        ? optiones->calor : d->calor;
+    si (d->ex_saxis)
+    {
+        optiones->schistus  = C;
+        optiones->tofus     = C;
+    }
     optiones->vestita      = VERUM;
     optiones->machina      = VERUM;
     optiones->visus_liber  = VERUM;
     optiones->hora         = optiones->hora >= ZEPHYRUM
         ? optiones->hora : XI;
-    optiones->initium_x = ORDINARII_INITIUM_X;
-    optiones->initium_z = ORDINARII_INITIUM_Z;
+    optiones->initium_x = d->initium_x;
+    optiones->initium_z = d->initium_z;
     optiones->gyrus        = optiones->gyrus >= ZEPHYRUM
-        ? optiones->gyrus : ORDINARII_GYRUS;
+        ? optiones->gyrus : d->gyrus;
 }
 
 /* servatum hominis, solum si homo ludit. FALSUM: hoc cursu nullum */
@@ -10888,9 +10914,8 @@ principale (
     {
         _possessiones_parare(cursus, &optiones);
         cursus->mundus_communis
-            = optiones.terrenum == MUNDI_COMMUNIS_SEMEN
-            && optiones.orbis == MUNDI_COMMUNIS_LATUS
-            && optiones.insula == ZEPHYRUM;
+            = ambulator_mundus_notus(optiones.terrenum,
+                optiones.orbis, optiones.insula > ZEPHYRUM);
         bene = _currere(cursus, &optiones);
         _servatum_claudere(cursus);
     }

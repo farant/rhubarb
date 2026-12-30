@@ -157,6 +157,8 @@ orbis_terrenum_parare (
     alioquin
     {
         o->insula  = NIHIL;
+        o->loca    = NIHIL;
+        o->locorum = ZEPHYRUM;
         o->aqua    = aqua;
         o->solum   = orbis_solum_computare(piscina, mundus, aqua);
         /* lacus libram suam habent: libra per locum terreno et
@@ -240,8 +242,9 @@ orbis_terrenum_insulam_parare (
       OrbisInsula* insula;
     OrbisTerrenum* o;
         OrbisAqua* aqua;
- OrbisInsulaLocus  loca[ORBIS_INSULAE_LOCA_MAXIMA];
+OrbisInsulaLocus* loca;
               s32  n;
+              s32  s;
 
     si (vitium)
     {
@@ -255,6 +258,12 @@ orbis_terrenum_insulam_parare (
     meus.campus  = NIHIL;
     insula       = orbis_insulam_creare(piscina, &meus, latus);
     si (!insula)
+    {
+        redde NIHIL;
+    }
+    loca = (OrbisInsulaLocus*)piscina_allocare(piscina,
+        magnitudo(OrbisInsulaLocus) * ORBIS_INSULAE_LOCA_MAXIMA * II);
+    si (!loca)
     {
         redde NIHIL;
     }
@@ -272,7 +281,14 @@ orbis_terrenum_insulam_parare (
     o = orbis_terrenum_parare(piscina, &meus, latus, regio, vitium);
     si (o)
     {
+        /* circi primi manent; schisti post eos */
+        n = orbis_insulae_loca_graniti(insula, o->aqua, loca, n,
+            ORBIS_INSULAE_LOCA_MAXIMA);
+        s = orbis_insulae_loca_schisti(insula, o->aqua, loca + n,
+            ORBIS_INSULAE_LOCA_MAXIMA);
         o->insula            = insula;
+        o->loca              = loca;
+        o->locorum           = n + s;
         regio->loca.pondera  = _loca_insulae;
         regio->loca.datum    = o;
     }

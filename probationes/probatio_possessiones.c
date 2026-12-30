@@ -105,6 +105,12 @@ _implere (
     p->locus.x         = -12345;
     p->locus.z         = 138612;
     p->locus.gyrus     = CCCLIX;
+    p->locus_insulae           = p->locus;
+    p->locus_insulae.terrenum  = I;
+    p->locus_insulae.orbis     = -512;
+    p->locus_insulae.x         = 17400;
+    p->locus_insulae.z         = 173500;
+    p->locus_insulae.gyrus     = CCCXXX;
     p->tempus.notus    = I;
     p->tempus.minuta   = 1439;
     p->tempus.anni     = III;
@@ -408,7 +414,11 @@ _lineam_crudam (
         { "possessiones.artes", CONSTITUTIO_TEXTUS, "", NIHIL, "255",
           NIHIL, NIHIL, "The skill tree", NIHIL, I, VERUM },
         { "possessiones.tempus", CONSTITUTIO_TEXTUS, "", NIHIL, "95",
-          NIHIL, NIHIL, "The hour", NIHIL, I, VERUM }
+          NIHIL, NIHIL, "The hour", NIHIL, I, VERUM },
+        { "possessiones.locus_insulae", CONSTITUTIO_TEXTUS, "", NIHIL,
+          "95", NIHIL, NIHIL, "The place", NIHIL, I, VERUM },
+        { "possessiones.locus", CONSTITUTIO_TEXTUS, "", NIHIL, "95",
+          NIHIL, NIHIL, "The place", NIHIL, I, VERUM }
     };
       LudusServatusForma  forma;
     LudusServatusNotitia  notitia;
@@ -427,7 +437,7 @@ _lineam_crudam (
         I,
         NIHIL));
     CREDO_VERUM(constitutio_valores_declarare(tabula, "possessiones",
-        VALORES, II, NIHIL));
+        VALORES, IV, NIHIL));
     s = ludus_servatus_aperire(via, &forma, tabula, c->piscina,
         &notitia);
     CREDO_NECESSE(s != NIHIL);
@@ -653,6 +663,65 @@ _sectio_tempus (
     }
 }
 
+/* loci duo, insula vetus et nova: neuter alterum tangit, et
+ * aedificatio gradus VIII novum nec legit nec delet */
+interior vacuum
+_sectio_loci (
+    CredoContextus* c)
+{
+    hic_manens constans character* constans PRAVAE[] = {
+        "laesum", "2 1 -512 17400 173500 330", "1 1 -512 17400", ""
+    };
+             character* via = _via(c, "loci.volumen");
+          Possessiones  data;
+          Possessiones  lecta;
+   LudusServatusStatus  status;
+  PossessionesServatae* s;
+             character  linea[CCLVI];
+                   i32  k;
+
+    CREDO_GRADUS("lineae ambae");
+    s = possessiones_aperire(via, c->piscina, &data, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_AEQUALIS_S32(data.locus_insulae.notus, ZEPHYRUM);
+    _implere(&data);
+    CREDO_VERUM(possessiones_servare(s, &data, (s64)M));
+    possessiones_claudere(s);
+    _lineam_crudam(c, via, "possessiones.locus", NIHIL, linea);
+    CREDO_LITERAE_AEQUALES(linea, "1 7 256 -12345 138612 359");
+    _lineam_crudam(c, via, "possessiones.locus_insulae", NIHIL, linea);
+    CREDO_LITERAE_AEQUALES(linea, "1 1 -512 17400 173500 330");
+
+    CREDO_GRADUS("aedificatio VIII locum suum scribit: novus manet");
+    _lineam_crudam(c, via, "possessiones.locus", "1 7 256 5 6 7", linea);
+    s = possessiones_aperire(via, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_AEQUALIS_S32(lecta.locus.x, (s32)V);
+    CREDO_VERUM(memcmp(&lecta.locus_insulae, &data.locus_insulae,
+        magnitudo(data.locus_insulae)) == ZEPHYRUM);
+
+    CREDO_GRADUS("in insula nova ambulatur: locus vetus manet");
+    lecta.locus_insulae.x = C;
+    CREDO_VERUM(possessiones_servare(s, &lecta, (s64)M));
+    possessiones_claudere(s);
+    _lineam_crudam(c, via, "possessiones.locus", NIHIL, linea);
+    CREDO_LITERAE_AEQUALES(linea, "1 7 256 5 6 7");
+
+    CREDO_GRADUS("linea prava: locus nullus, cetera manent");
+    per (k = ZEPHYRUM; k < (i32)(magnitudo(PRAVAE)
+        / magnitudo(PRAVAE[ZEPHYRUM])); k++)
+    {
+        _lineam_crudam(c, via, "possessiones.locus_insulae", PRAVAE[k],
+            linea);
+        s = possessiones_aperire(via, c->piscina, &lecta, &status);
+        CREDO_NECESSE(s != NIHIL);
+        CREDO_AEQUALIS_S32(lecta.locus_insulae.notus, ZEPHYRUM);
+        CREDO_AEQUALIS_S32(lecta.locus.x, (s32)V);
+        CREDO_AEQUALIS_S32(lecta.peculium.nummi, data.peculium.nummi);
+        possessiones_claudere(s);
+    }
+}
+
 /* plagulae ramorum duorum, alter alterum nescit: aedificatio iuncta
  * utramque aperit, nihil perit, quod deest vacuum est */
 interior vacuum
@@ -687,8 +756,9 @@ _sectio_iuncta (
         CREDO_AEQUALIS_I32(eruditio_signa_numerare(&lecta.eruditio,
             LINGUA_IAPONICA), k ? II : ZEPHYRUM);
         CREDO_AEQUALIS_I32(lecta.stelae.numerus, k ? I : ZEPHYRUM);
+        CREDO_AEQUALIS_S32(lecta.locus_insulae.notus, ZEPHYRUM);
         CREDO_VERUM(filum_existit(_via(c, k ? "octava.volumen.ante-1"
-            : "sexta.volumen.ante-1")) == (k == ZEPHYRUM));
+            : "sexta.volumen.ante-1")));
 
         CREDO_GRADUS("omnia simul servantur");
         lecta.tempus.notus   = I;
@@ -941,6 +1011,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
       NIHIL, NIHIL },
     { "quarta", _sectio_quarta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tempus", _sectio_tempus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "loci", _sectio_loci, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iuncta", _sectio_iuncta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "communia", _sectio_puncta_communia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "circuitus", _sectio_circuitus, NIHIL, NIHIL, NIHIL, NIHIL },

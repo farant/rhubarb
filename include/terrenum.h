@@ -428,6 +428,32 @@ nomen vacuum (*TerrenumColorSaxi)(
                 f32  z,
                 f32* rgb);
 
+/* SEDES operum hominum (castella, castra, antra) ex insula tota electae,
+ * ne quaeque cella suum sine vicinis poscat, et spatia aliis servata
+ * (ambulator_sedes.h). Vocationes PURAE sint, datum non mutetur dum
+ * regio vivit. NIHIL: cella quaeque licet, terra tota vacat */
+enumeratio {
+    TERRENUM_SEDES_CASTELLUM = 0,
+    TERRENUM_SEDES_CASTRA,
+    TERRENUM_SEDES_ANTRUM,
+    TERRENUM_SEDIUM_GENERA
+};
+
+/* cella secundum latus generis sui (CASTELLA_SITUS_CELLA,
+ * CASTRA_CELLA, ANTRUM_CELLA) */
+nomen b32 (*TerrenumSedesLicet)(
+    constans vacuum* datum,
+                i32  genus,
+                s32  cella_x,
+                s32  cella_z);
+
+nomen structura {
+       TerrenumSedesLicet  licet;
+    /* spatium a proximo loco servato, infra 0 intra eum */
+    TerrenumFormaAltitudo  servatum;
+          constans vacuum* datum;
+} TerrenumOpera;
+
 /* species regioni addita, seminibus et parente iam inventis */
 nomen structura {
     constans TerrenumSpecies* species;
@@ -487,6 +513,7 @@ nomen structura {
     /* prope, procul, in horizonte idem; NIHIL: color formularum */
      TerrenumColorSaxi  color_saxi;
        constans vacuum* color_saxi_datum;
+            TerrenumOpera  opera;
 } TerrenumRegio;
 
 enumeratio {
@@ -582,6 +609,22 @@ terrenum_minorem_loci_addere (
     TerrenumRegio* regio,
               i32  genus,
               i32  locus);
+
+/* opus generis (TERRENUM_SEDES_*) in cella stare licet? */
+b32
+terrenum_sedes_licet (
+    constans TerrenumRegio* regio,
+                       i32  genus,
+                       s32  cella_x,
+                       s32  cella_z);
+
+/* circulus nulli loco servato incidit? */
+b32
+terrenum_sedes_vacat (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32  radius);
 
 /* superficies aquae quae in puncto valet: regio.aqua, aut cum
  * fundamento quod libram loci dat (fundamentum.aqua) libra eius */
