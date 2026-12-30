@@ -1,6 +1,7 @@
 /* muri_arcus.c - arcus muri et formae lapidum: vide muri_arcus.h */
 #include "muri_arcus.h"
 #include "muri_anguli.h"
+#include "muri_pes.h"
 #include "mathematica.h"
 #include <math.h>
 #include <string.h>
@@ -917,6 +918,7 @@ muri_arcus_ponere (
                 a->y - m->ordo_altitudo * 0.5, ZEPHYRUM);
         }
     }
+    muri_pedem_ponere(m);
     _fulcra_ponere(m);
     redde VERUM;
 }
@@ -1041,8 +1043,8 @@ _per_segmenta (
     redde numerus;
 }
 
-s32
-muri_lapidis_partes (
+interior s32
+_partes_integrae (
     constans Murus* m,
                s32  cellula,
           MuriPars* partes,
@@ -1091,4 +1093,30 @@ muri_lapidis_partes (
     }
     redde _per_segmenta(m, s0, s1, _altitudo(m, h), _altitudo(m, h + I),
         partes, maximum);
+}
+
+s32
+muri_lapidis_partes (
+    constans Murus* m,
+               s32  cellula,
+          MuriPars* partes,
+               s32  maximum)
+{
+    s32 n       = _partes_integrae(m, cellula, partes, maximum);
+    s32 manent  = ZEPHYRUM;
+    s32 i;
+
+    si (n == ZEPHYRUM || !m->humi)
+    {
+        redde n;
+    }
+    per (i = ZEPHYRUM; i < n; i++)
+    {
+        muri_partem_ad_humum(m, cellula % MURI_STRATA, &partes[i]);
+        si (partes[i].vertices > ZEPHYRUM)
+        {
+            partes[manent++] = partes[i];
+        }
+    }
+    redde manent;
 }

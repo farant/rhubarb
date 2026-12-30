@@ -49,7 +49,8 @@ muri_angulos_ponere (
 /*
  * muri_partis_solidum - corpus partis (muri_lapidis_partes) in strato.
  * Ad angulum strata interiora secundum bisectricem finiuntur, ut
- * corpora cursuum duorum eundem locum non teneant.
+ * corpora cursuum duorum eundem locum non teneant. Lapis ad clivum
+ * sectus (muri_pes.h) super humum ipsam incipit, non infra eam.
  *
  * @contractio: quantum quodque latus intro cedat
  *

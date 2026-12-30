@@ -1,10 +1,13 @@
 /* muri_anguli.c - vide muri_anguli.h */
 
 #include "muri_anguli.h"
+#include "muri_pes.h"
 #include <math.h>
 #include <string.h>
 
 #define TENUE           1e-6
+/* corpus ad humum sectum hoc altius super eam manet */
+#define CORPUS_MINIMUM  0.02
 /* residuum minus hac parte loci lapis non est */
 #define PARS_MINIMA     0.35
 /* trabs ultra aperturam iacet, si vocans non dicit: pars loci */
@@ -926,6 +929,112 @@ _linea_media (
     redde VERUM;
 }
 
+/* humus in puncto plani:  secundum cursum,  introrsum */
+interior f64
+_humus_in (
+            constans Murus* m,
+    constans MuriSegmentum* g,
+                       s32  stratum,
+                       f64  s,
+                       f64  q)
+{
+    f64 q0  = _intro(g, stratum);
+    f64 q1  = _intro(g, stratum + I);
+    f64 a   = muri_humus(m, stratum, g->s0 + s);
+    f64 b   = muri_humus(m, stratum + I, g->s0 + s);
+
+    redde a + (b - a) * (q - q0) / (q1 - q0);
+}
+
+interior vacuum
+_columnam_scribere (
+    constans MuriSegmentum* g,
+                       f64  s,
+                       f64  q,
+                       f64  imum,
+                       f64  summum,
+               MuriSolidum* exitus)
+{
+    f64 x;
+    f64 z;
+    f64 n_x;
+    f64 n_z;
+    s32 j;
+
+    /* rectus etiam ultra fines suos (bisectrix) */
+    si (g->arcus)
+    {
+        muri_in_via(g, s, &x, &z, &n_x, &n_z);
+    }
+    alioquin
+    {
+        x    = g->p_x + g->d_x * s;
+        z    = g->p_z + g->d_z * s;
+        n_x  = -g->d_z;
+        n_z  = g->d_x;
+    }
+    per (j = ZEPHYRUM; j < II && exitus->puncta < MURI_SOLIDI_PUNCTA;
+         j++)
+    {
+        s32 n = exitus->puncta++;
+
+        exitus->x[n] = x + n_x * q;
+        exitus->z[n] = z + n_z * q;
+        exitus->y[n] = j ? summum : imum;
+    }
+}
+
+/* capsa super polygonum  (s, introrsum).  >= 0: imum tantum
+ * super humum manet, et pars quae tota sub humo est abscinditur */
+interior b32
+_capsam_scribere (
+            constans Murus* m,
+    constans MuriSegmentum* g,
+         constans MuriPars* p,
+                       s32  stratum,
+                       f64  imum,
+                       f64  summum,
+                       f64  super,
+               MuriSolidum* exitus)
+{
+    b32 patet = FALSUM;
+    s32 i;
+
+    per (i = ZEPHYRUM; i < p->vertices; i++)
+    {
+        s32 j = (i + I) % p->vertices;
+        f64 a = imum;
+        f64 b = imum;
+        f64 d0;
+        f64 d1;
+
+        si (super >= 0.0)
+        {
+            f64 u = _humus_in(m, g, stratum, p->s[i], p->y[i]) + super;
+            f64 v = _humus_in(m, g, stratum, p->s[j], p->y[j]) + super;
+
+            a = u > a ? u : a;
+            b = v > b ? v : b;
+        }
+        d0 = summum - CORPUS_MINIMUM - a;
+        d1 = summum - CORPUS_MINIMUM - b;
+        si (d0 >= 0.0)
+        {
+            patet = VERUM;
+            _columnam_scribere(g, p->s[i], p->y[i], a, summum, exitus);
+        }
+        si ((d0 > 0.0 && d1 < 0.0) || (d0 < 0.0 && d1 > 0.0))
+        {
+            f64 t = d0 / (d0 - d1);
+
+            _columnam_scribere(g, p->s[i] + (p->s[j] - p->s[i]) * t,
+                p->y[i] + (p->y[j] - p->y[i]) * t,
+                summum - CORPUS_MINIMUM, summum, exitus);
+        }
+    }
+    redde patet;
+}
+
 b32
 muri_partis_solidum (
        constans Murus* m,
@@ -948,7 +1057,8 @@ muri_partis_solidum (
                        f64  k1 = 0.0;
                        b32  a0;
                        b32  a1;
-                       b32  rectum = VERUM;
+                       b32  rectum    = VERUM;
+                       b32  ad_humum  = FALSUM;
                        s32  i;
                        s32  j;
 
@@ -985,12 +1095,22 @@ muri_partis_solidum (
             frange;
         }
     }
+    si (m->humi)
+    {
+        /* in clivo: capsa cuius imum humum sequitur */
+        ad_humum = rectum;
+        per (i = ZEPHYRUM; i < pars->vertices; i++)
+        {
+            ad_humum = ad_humum || pars->latera[i] == MURI_LATUS_HUMI;
+        }
+        rectum = rectum || ad_humum;
+    }
     q0              = _intro(g, stratum);
     q1              = _intro(g, stratum + I);
     a0              = rectum && _linea_media(m, g, FALSUM, &k0);
     a1              = rectum && _linea_media(m, g, VERUM, &k1);
     exitus->puncta  = ZEPHYRUM;
-    si (a0 || a1)
+    si (a0 || a1 || ad_humum)
     {
         f64 l      = g->longitudo;
         f64 ultra  = g->crassitudo * 8.0;
@@ -1026,20 +1146,8 @@ muri_partis_solidum (
         {
             redde FALSUM;
         }
-        per (i = ZEPHYRUM; i < minor.vertices; i++)
-        {
-            per (j = ZEPHYRUM; j < II; j++)
-            {
-                s32 n = exitus->puncta++;
-
-                exitus->x[n] = g->p_x + g->d_x * minor.s[i]
-                    - g->d_z * minor.y[i];
-                exitus->z[n] = g->p_z + g->d_z * minor.s[i]
-                    + g->d_x * minor.y[i];
-                exitus->y[n] = j ? y1 - contractio : y0 + contractio;
-            }
-        }
-        redde VERUM;
+        redde _capsam_scribere(m, g, &minor, stratum, y0 + contractio,
+            y1 - contractio, ad_humum ? contractio : -1.0, exitus);
     }
     si (   !muri_partem_contrahere(pars, contractio, &minor)
         || q1 - q0 <= II * contractio)

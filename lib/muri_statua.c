@@ -1090,7 +1090,8 @@ _latus_tectum (
     s32 c;
     s32 locus;
 
-    si (p->latera[i] == MURI_LATUS_INTERNUM || l < 1e-6)
+    si (   p->latera[i] == MURI_LATUS_INTERNUM
+        || p->latera[i] == MURI_LATUS_HUMI || l < 1e-6)
     {
         redde VERUM;
     }
@@ -1478,6 +1479,8 @@ _sectum_addere (
         tres[ZEPHYRUM]     = partes[i];
         tegulae[ZEPHYRUM]  = tegula;
         si (   materiae->lapides && partes[i].vertices == IV
+            && fabs(partes[i].y[ZEPHYRUM] - partes[i].y[I]) < 1e-6
+            && fabs(partes[i].s[ZEPHYRUM] - partes[i].s[III]) < 1e-6
             && q->arcus < ZEPHYRUM
             && fabs(q->s1 - q->s0 - m->passus) > m->passus * 0.15)
         {

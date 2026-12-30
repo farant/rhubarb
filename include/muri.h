@@ -231,6 +231,16 @@ nomen structura {
                          * bibliotheca eligit */
 } MuriAngulares;
 
+/* pes in clivo (muri_pes.h); omnia 0: murus in ordinibus integris
+ * incipit */
+nomen structura {
+    b32 sequitur;       /* lapides imi ad humum secantur */
+    f64 mersio;         /* quantum infra humum; 0: dimidius ordo */
+    b32 libratus;       /* cursus omnes eundem ordinem primum habent,
+                         * ergo idem summum, qualiscumque humus: */
+    f64 y;              /* ... altitudinem hanc (ordo proximus) */
+} MuriPes;
+
 /* praecepta muri unius */
 nomen structura {
     MuriLapis lapis;
@@ -240,6 +250,7 @@ nomen structura {
                                 * initium extenduntur, ne finis
                                 * dentatus sit */
           MuriAngulares angulares;
+          MuriPes pes;
           f64 crassitudo;
           f64 turris;          /* radius turrium castelli */
           s32 pinnae;
@@ -344,13 +355,17 @@ nomen structura {
                                  * basis * ordo_altitudo incipit */
            f64 ordo_altitudo;
 
-    /* a muri_struere, si arcus, anguli aut fines recti petuntur (aliter
+    /* a muri_struere, si arcus, anguli, pes aut fines recti
+     * petuntur (aliter
      * NIHIL / 0) */
               s32  arcus_numerus;
  MuriArcusPositus* arcus;
               s32  cunei_numerus;
        MuriCuneus* cunei;
        MuriSectio* sectiones;   /* ordo * loci + locus */
+              f64* humi;        /* muri_pes.h: lineae IV */
+              s32  humi_puncta;
+              f64  mersio;
               s32* fulcra;      /* bina per idem: cellula (stratum 0);
                                  * -I nulla, -II ut altera */
 } Murus;
