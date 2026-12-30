@@ -172,18 +172,19 @@ constans CorporaIctus* ictus   = corpora_ictus(l->mundus, &ictuum);
 
     per (k = ZEPHYRUM; k < ictuum; k++)
     {
-        VoragoSonusGenus genus = VORAGO_SONUS_ICTUS;
         f32 dx         = ictus[k].locus.x - l->fauces.x;
         f32 d_z        = ictus[k].locus.z - l->fauces.z;
         f32 distantia  = (f32)sqrt((f64)(dx * dx + d_z * d_z));
         f32 lucrum     = ictus[k].velocitas / ICTUS_PLENUS;
         i32 res;
+        VoragoSonusGenus genus;
 
         si (ictus[k].velocitas < ICTUS_MINIMUS)
         {
             perge;
         }
-        res = _rem_quaerere(l, ictus[k].b);
+        genus  = VORAGO_SONUS_ICTUS;
+        res    = _rem_quaerere(l, ictus[k].b);
         si (   ictus[k].a.generatio == ZEPHYRUM && distantia
             < l->fauces.radius + ORAE_LATITUDO)
         {

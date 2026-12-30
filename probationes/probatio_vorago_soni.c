@@ -144,25 +144,25 @@ interior vacuum
 _sectio_campi (
     CredoContextus* c)
 {
-    hic_manens VoragoCampus  campus;
-    hic_manens  VoragoLudus  ludus;
-    hic_manens VoragoCaverna caverna;
-        VoragoSonusIussum  iussa[VORAGO_SONI_GRADUS];
-              VoragoAuris  auris;
-                VoragoDux  dux;
-             constans f32* exempla[VORAGO_SONI][VORAGO_SONI_VARIAE];
-                      i32  mensurae[VORAGO_SONI][VORAGO_SONI_VARIAE];
-                      i32  census[VORAGO_SONI];
-                      f32* alveus;
-                      i32  capacitas;
-                      i32  k = vorago_campi_quaerere("forum");
-                      i32  g;
-                      i32  v;
-                      i32  n;
-                      i32  t = ZEPHYRUM;
-                      i32  j;
-                      i32  plurima  = ZEPHYRUM;
-                      f64  apex     = 0.0;
+     hic_manens VoragoCampus  campus;
+     hic_manens  VoragoLudus  ludus;
+    hic_manens VoragoCaverna  caverna;
+           VoragoSonusIussum  iussa[VORAGO_SONI_GRADUS];
+                 VoragoAuris  auris;
+                   VoragoDux  dux;
+                constans f32* exempla[VORAGO_SONI][VORAGO_SONI_VARIAE];
+                         i32  mensurae[VORAGO_SONI][VORAGO_SONI_VARIAE];
+                         i32  census[VORAGO_SONI];
+                         f32* alveus;
+                         i32  capacitas;
+                         i32  k = vorago_campi_quaerere("forum");
+                         i32  g;
+                         i32  v;
+                         i32  n;
+                         i32  t = ZEPHYRUM;
+                         i32  j;
+                         i32  plurima  = ZEPHYRUM;
+                         f64  apex     = 0.0;
 
     CREDO_NECESSE (k < vorago_campi_numerus());
     CREDO_NECESSE (_parare(c, k, &campus, &ludus, &auris));
