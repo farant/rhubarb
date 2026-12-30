@@ -461,8 +461,14 @@ terrenum_umorem_struere (
             {
                 perge;
             }
-            _vittam_struere(&c, &iuncturae, &e, t, n,
-                0.14f * e.semilatus, AQUA_ANTE, TERRENUM_UMOR_AQUA);
+            /* filum in facie praerupta sola: supra tabulas iacentes
+             * oblique curreret et totum serratum videretur */
+            si (n.y < 0.5f)
+            {
+                _vittam_struere(&c, &iuncturae, &e, t, n,
+                    0.14f * e.semilatus, AQUA_ANTE,
+                    TERRENUM_UMOR_AQUA);
+            }
             /* pes: infimum filum prope solum lacunam facit, semel */
             si (   distantia < e.semilatus
                 && lacunarum < LACUNAE_MAXIMAE)
