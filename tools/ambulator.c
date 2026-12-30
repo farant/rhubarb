@@ -722,6 +722,7 @@ nomen structura {
                       f32  transitus;      /* ora foraminis; 0 dura */
             TexturaGenita  rupis_tabulae;   /* tegula rupium terreni */
             TexturaGenita  schisti_tabulae[SCHISTUS_FACIERUM];
+           TerrenumPetrae  petrae;          /* -schistus N */
                       f32  rupis_tegula;    /* latus eius in unitatibus;
                                            * ZEPHYRUM nondum genita */
                     s64 iter;         /* centrum tesserarum orientem
@@ -2147,7 +2148,6 @@ _schistum_parare (
                GenitorPetitio ordinaria;
     SchistusSuperficiesPetitio petitio;
           TerrenumRupesMateria facies[SCHISTUS_FACIERUM];
-                TerrenumPetrae petrae;
                            i32 k;
 
     si (optiones->schistus <= ZEPHYRUM)
@@ -2172,10 +2172,8 @@ _schistum_parare (
         facies[k].physica   = &cursus->schisti_tabulae[k].physica;
         facies[k].tegula    = SCHISTUS_SUPERFICIES_TEGULA / 24.0f;
     }
-    petrae           = terrenum_petrae_ordinariae(
-        (i32)optiones->terrenum);
-    petrae.schistus  = (f32)optiones->schistus * 0.01f;
-    terrenum_tesserae_petras_ponere(cursus->terra.tesserae, &petrae,
+    terrenum_tesserae_petras_ponere(cursus->terra.tesserae,
+        &cursus->petrae,
         &facies[SCHISTUS_FACIES_LAMINA],
         &facies[SCHISTUS_FACIES_FRACTURA]);
 }
@@ -4481,6 +4479,14 @@ _terrenum_parare (
      * planum aquae non ferunt. Pictor planus ergo lacus siccos
      * monstrat */
     regio.sine_plano_aquae        = VERUM;
+    /* petra ante tesseras primas: plantas quoque regit */
+    si (optiones->schistus > ZEPHYRUM)
+    {
+        cursus->petrae           = terrenum_petrae_ordinariae(
+            (i32)optiones->terrenum);
+        cursus->petrae.schistus  = (f32)optiones->schistus * 0.01f;
+        terrenum_petrae_regioni_dare(&cursus->petrae, &regio);
+    }
     cursus->aquae_altitudo        = regio.aqua;
     cursus->pulveris_regio        = regio;
     cursus->pulveris_regio_valet  = VERUM;

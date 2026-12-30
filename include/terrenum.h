@@ -125,7 +125,8 @@ nomen structura {
  * D densitas silvae in loco (0 .. 1), A altitudo supra aquam (0 ad I
  * unitatem, 1 ad IX), H prope aquam (1 ad I unitatem, 0 ad VII).
  * TURMA (0 .. 2, media I): campus lentus speciei proprius, ut arbores
- * eiusdem speciei una stent. 'ora' in ora silvae (1 - D) additur. */
+ * eiusdem speciei una stent. 'ora' in ora silvae (1 - D) additur.
+ * Denique petra loci numerum mutat (in_schisto, in_granito). */
 nomen structura {
     constans character* titulus;    /* unicus: "acer" */
     /* species cuius arbores pro parte haec fiunt; ANTE hanc addita.
@@ -156,6 +157,15 @@ nomen structura {
     f32 altum;
     f32 humidum;
     f32 ora;
+
+    /* PETRA sub solo (TerrenumRegio.petra): quanto plures in schisto,
+     * quanto in granito. 0: idem numerus; I: duplo plures; -0.5:
+     * dimidia pars; -I: nulla. In confinio miscentur. Regio sine
+     * petra ea neglegit */
+    f32 in_schisto;
+    f32 in_granito;
+    b32 petram_poscit;  /* VERUM: in regione sine petra non crescit
+                         * (mundi priores immutati manent) */
 
     /* modus COPIA: altitudo soli supra aquam unde et quousque
      * crescat; negativa: in vado. Ambo 0: a 0.2 sursum sine fine */
@@ -358,6 +368,30 @@ nomen structura {
                     f32  flexus;
 } TerrenumLoca;
 
+/* PETRA SUB SOLO: quae petra in puncto superficiei iaceat, 0 granitum
+ * .. 1 schistus, in confinio leniter (terrenum_petrae_quota,
+ * terrenum_petra.h). Solum ex schisto divitius et altius est: arbores
+ * maiores, species aliae (TerrenumSpecies.in_schisto).
+ * Granitum silvam ordinariam fert.
+ *
+ * Vocatio PURA sit et datum non mutetur dum regio vivit (ut formae
+ * positae). */
+nomen f32 (*TerrenumPetraQuota)(
+    constans vacuum* datum,
+                f32  x,
+                f32  y,
+                f32  z);
+
+nomen structura {
+    TerrenumPetraQuota  quota;    /* NIHIL: petra nihil mutat */
+       constans vacuum* datum;
+                   f32  copia;    /* quanto densior silva in schisto
+                                   * (0.2: quinta parte plures;
+                                   * negativum: pauciores) */
+                   f32  aetas;    /* aetati arborum in schisto
+                                   * additur */
+} TerrenumPetraSoli;
+
 /* species regioni addita, seminibus et parente iam inventis */
 nomen structura {
     constans TerrenumSpecies* species;
@@ -395,6 +429,7 @@ nomen structura {
           TerrenumForma formae[TERRENUM_FORMAE_MAXIMAE];
     TerrenumFundamentum fundamentum;
            TerrenumLoca loca;
+      TerrenumPetraSoli petra;
     /* species arborum: terrenum_speciem_addere sola scribit */
                    i32 specierum;
          TerrenumArbor species[TERRENUM_ARBORES_MAXIMAE];

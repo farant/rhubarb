@@ -21,8 +21,10 @@
  *   -vestita     rupes vestitae (terrenum_moles.h): moles cuiusque
  *                tesserae pingitur; tempus structionis et numerus
  *                triangulorum cuiusque imprimuntur
- *   -schistus P  cum -vestita: pars P terrae (0 .. 1) schistus est,
- *                cetera granitum (terrenum_petra.h)
+ *   -schistus P  pars P terrae (0 .. 1) schistus est, cetera granitum
+ *                (terrenum_petra.h): plantas regit; in tabula solum
+ *                caeruleum, arbores per petram numerantur; cum
+ *                -vestita rupes quoque
  *   -sine-solo   solum non pingitur (moles sola)
  *
  *        terrenum -condere VOLUMEN [-titulus T] [-semen N]
@@ -449,12 +451,43 @@ _lata (
     redde s && s->lata;
 }
 
+/* species latae colore distinctae, ut petra eas regens appareat */
+interior Tinctura
+_color_speciei (
+    constans TerrenumRegio* regio,
+                       i32  arbor)
+{
+    constans character* t = terrenum_species(regio, arbor)->titulus;
+
+    si (strcmp(t, "betula") == ZEPHYRUM)
+    {
+        redde _tinctura(240.0f, 240.0f, 226.0f);
+    }
+    si (strcmp(t, "acer") == ZEPHYRUM)
+    {
+        redde _tinctura(226.0f, 104.0f, 40.0f);
+    }
+    si (strcmp(t, "betula_lutea") == ZEPHYRUM)
+    {
+        redde _tinctura(236.0f, 196.0f, 56.0f);
+    }
+    redde _tinctura(150.0f, 190.0f, 70.0f);
+}
+
 interior TerrenumRegio
 _regionem_parare (
     constans Optiones* o)
 {
-    TerrenumRegio regio = ambulator_regio(o->semen, o->plaga);
+    hic_manens TerrenumPetrae petrae;
+                TerrenumRegio regio = ambulator_regio(o->semen,
+                    o->plaga);
 
+    si (o->schistus >= 0.0f)
+    {
+        petrae           = terrenum_petrae_ordinariae(regio.semen);
+        petrae.schistus  = o->schistus;
+        terrenum_petrae_regioni_dare(&petrae, &regio);
+    }
     si (o->sine_minore)
     {
         regio.minorum_numerus = ZEPHYRUM;
@@ -545,6 +578,8 @@ _pingere (
                 f32 passus      = o->latus / (f32)n;
                 f32 minima      = 1.0e9f;
                 f32 maxima      = -1.0e9f;
+    /* arbores per petram (0 granitum, I schistus) et speciem */
+                i32 census[II][TERRENUM_ARBORES_MAXIMAE];
                 i32 aquae       = ZEPHYRUM;
                 i32 arbores     = ZEPHYRUM;
                 i32 saxa        = ZEPHYRUM;
@@ -560,6 +595,7 @@ _pingere (
     {
         tegmen[q] = ZEPHYRUM;
     }
+    memset(census, ZEPHYRUM, magnitudo(census));
     imago.latitudo = n;
     imago.altitudo = n;
     imago.pixela   = (i8*)piscina_allocare(piscina,
@@ -731,6 +767,13 @@ _pingere (
                         255.0f), 0.28f);
                 }
             }
+            /* schistus subter: solum caeruleum */
+            si (regio.petra.quota)
+            {
+                t = _miscere(t, _tinctura(96.0f, 120.0f, 190.0f), 0.45f
+                    * regio.petra.quota(regio.petra.datum, w_x, h,
+                        w_z));
+            }
             _pixelum_ponere(&imago, (s32)x, (s32)y, t);
         }
     }
@@ -753,11 +796,22 @@ _pingere (
                 }
                 si (res.genus == TERRENUM_RES_ARBOR)
                 {
+                    b32 in_schisto = regio.petra.quota
+                        && regio.petra.quota(regio.petra.datum, res.x,
+                            terrenum_altitudo(&regio, res.x, res.z),
+                            res.z) >= 0.5f;
+
                     arbores++;
+                    census[in_schisto][res.arbor]++;
                     _discum_pingere(&imago, res.x / passus,
                         res.z / passus,
-                        1.25f * res.scala / passus + 0.5f,
-                        _lata(&regio, res.arbor)
+                        (terrenum_species(&regio, res.arbor)->procul
+                            ? 1.25f : 0.45f) * res.scala / passus
+                            + 0.5f,
+                        regio.petra.quota
+                            && _lata(&regio, res.arbor)
+                            ? _color_speciei(&regio, res.arbor)
+                        : _lata(&regio, res.arbor)
                             ? _tinctura(104.0f, 152.0f, 60.0f)
                             : _tinctura(52.0f, 104.0f, 58.0f),
                         _lata(&regio, res.arbor)
@@ -837,6 +891,18 @@ _pingere (
         (f64)o->latus, (f64)minima, (f64)maxima,
         100.0 * (f64)aquae / ((f64)n * (f64)n), (insignatus)arbores,
         (insignatus)saxa);
+    per (q = ZEPHYRUM; q < regio.specierum; q++)
+    {
+        si (census[ZEPHYRUM][q] + census[I][q] > ZEPHYRUM)
+        {
+            printf(regio.petra.quota
+                ? "  %-20s granitum %5u  schistus %5u\n"
+                : "  %-20s %5u\n",
+                terrenum_species(&regio, q)->titulus,
+                (insignatus)census[ZEPHYRUM][q],
+                (insignatus)census[I][q]);
+        }
+    }
     printf("plaga %s  harundines %u  flores %u\n",
         terrenum_plagae_titulus(regio.plaga),
         (insignatus)harundines, (insignatus)flores);

@@ -6,6 +6,7 @@
 #include "genitor_betula.h"
 #include "genitor_conifera.h"
 #include "genitor_culmus.h"
+#include "genitor_filix.h"
 #include "genitor_frutex.h"
 
 /* forma una luteae (aetate provecta) SUPER SAXUM nata est */
@@ -193,6 +194,26 @@ _vaccinium_aptare (
     redde 0.0f;
 }
 
+interior f32
+_athyrium_aptare (
+    ArboretumForma* f)
+{
+    _ponere(f, "altitudo", 0.75f + 0.45f * f->aetas);
+    _ponere(f, "frondes", 6.0f + 6.0f * f->aetas);
+    _ponere(f, "patentia", 0.25f + 0.05f * (f32)((f->index * III)
+        % V));
+    redde 0.0f;
+}
+
+interior f32
+_polystichum_aptare (
+    ArboretumForma* f)
+{
+    _ponere(f, "altitudo", 0.70f + 0.45f * f->aetas);
+    _ponere(f, "frondes", 7.0f + 7.0f * f->aetas);
+    redde 0.0f;
+}
+
 /* tapes montanus */
 interior f32
 _vaccinium_montanum_aptare (
@@ -209,9 +230,9 @@ _vaccinium_montanum_aptare (
  *
  * Ordo: titulus, ex; lata, nuda_hieme, procul, folium, varium;
  * turmae semen, sors, unda, infra, supra; favor: basis, densitas,
- * altum, humidum, ora; aqua supra, infra; area nova, vetus; sedes.
- * Deinde genitor, aetates, gradus, seminis passus et initium,
- * truncus, aptare.
+ * altum, humidum, ora; in schisto, in granito, petram poscit;
+ * aqua supra, infra; area nova, vetus; sedes. Deinde genitor, aetates,
+ * gradus, seminis passus et initium, truncus, aptare.
  * ================================================== */
 
 #define DOMINANS(f)    { TERRENUM_FORMULA_##f, \
@@ -227,6 +248,7 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         FALSUM, FALSUM, VERUM, 0, FALSUM,
         0, 0, 60.0f, -0.4f, 0.4f,
         1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, FALSUM,
         0.0f, 0.0f,
         0.45f, 0.0f,
         { DOMINANS(PINETUM), DOMINANS(LUCUS), DOMINANS(PRATUM),
@@ -240,6 +262,7 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         VERUM, VERUM, VERUM, 0, FALSUM,
         6000, VIII, 55.0f, -0.35f, 0.45f,
         1.0f, 0.0f, 0.0f, 0.0f, 0.8f,
+        2.5f, 0.0f, FALSUM,
         0.0f, 0.0f,
         0.55f, 0.25f,
         { PARS(PINETUM, 0.18f), PARS(LUCUS, 0.22f),
@@ -255,6 +278,7 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         VERUM, VERUM, VERUM, II, VERUM,
         8000, X, 70.0f, -0.4f, 0.4f,
         0.45f, 0.75f, 0.0f, 0.0f, 0.0f,
+        0.5f, -0.5f, FALSUM,
         0.0f, 0.0f,
         0.0f, 0.45f,
         { PARS(PINETUM, 0.5f), PARS(LUCUS, 0.92f),
@@ -268,6 +292,7 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         FALSUM, FALSUM, VERUM, 0, FALSUM,
         9000, XI, 90.0f, -0.4f, 0.4f,
         0.35f, 0.45f, 0.45f, 0.0f, 0.0f,
+        -0.6f, 0.5f, FALSUM,
         0.0f, 0.0f,
         0.0f, 0.30f,
         { PARS(PINETUM, 0.6f), PARS(LUCUS, 0.85f),
@@ -282,6 +307,7 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         VERUM, VERUM, VERUM, I, FALSUM,
         10000, XII, 80.0f, -0.4f, 0.4f,
         0.25f, 0.6f, 0.0f, 0.5f, 0.0f,
+        2.5f, -0.4f, FALSUM,
         0.0f, 0.0f,
         0.0f, 0.0f,
         { PARS(PINETUM, 0.40f), PARS(LUCUS, 0.55f),
@@ -295,6 +321,7 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         FALSUM, FALSUM, VERUM, 0, FALSUM,
         0, 0, 70.0f, -0.4f, 0.4f,
         0.5f, 0.2f, 0.3f, 0.2f, 0.0f,
+        -0.4f, 0.2f, FALSUM,
         0.0f, 0.0f,
         0.0f, 0.15f,
         { PARS(SILVA_ALTA, 0.65f), PARS(PINETUM, 0.2f),
@@ -307,6 +334,7 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         FALSUM, FALSUM, FALSUM, 0, FALSUM,
         0, 0, 26.0f, -0.1f, 0.6f,
         1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, FALSUM,
         0.0f, 0.0f,
         0.0f, 0.0f,
         { COPIA(ALPINA, 0.16f), COPIA(RUPES, 0.03f) } },
@@ -318,6 +346,7 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         FALSUM, VERUM, FALSUM, 0, FALSUM,
         0, 0, 18.0f, -0.35f, 0.45f,
         1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, FALSUM,
         0.7f, 200.0f,
         0.0f, 0.0f,
         { COPIA(LITUS, 0.42f) } },
@@ -329,6 +358,7 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         FALSUM, VERUM, FALSUM, 0, FALSUM,
         0, 0, 20.0f, -0.4f, 0.4f,
         1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, FALSUM,
         -0.7f, 0.25f,
         0.0f, 0.0f,
         { COPIA(PALUS, 0.45f), COPIA(HARUNDINETUM, 0.3f),
@@ -342,6 +372,7 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         VERUM, VERUM, FALSUM, 0, FALSUM,
         0, 0, 25.0f, -0.4f, 0.4f,
         1.0f, 0.0f, 0.0f, 0.5f, 0.0f,
+        -0.6f, 1.0f, FALSUM,
         0.3f, 200.0f,
         0.0f, 0.0f,
         { COPIA(PRATUM, 0.06f), COPIA(PALUS, 0.08f),
@@ -355,12 +386,42 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         VERUM, VERUM, FALSUM, 0, FALSUM,
         0, 0, 22.0f, -0.4f, 0.4f,
         1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        -0.5f, 0.6f, FALSUM,
         0.5f, 200.0f,
         0.0f, 0.0f,
         { COPIA(ALPINA, 0.22f), COPIA(SAXETUM, 0.08f),
           COPIA(RUPES, 0.05f), COPIA(SILVA_ALTA, 0.04f) } },
       genitor_vaccinium, VI, I, XLI, XXV,
-      { 0.0f, 0.0f }, _vaccinium_montanum_aptare }
+      { 0.0f, 0.0f }, _vaccinium_montanum_aptare },
+
+    /* ATHYRIUM: filix alta sub arboribus latis, solum udum et
+     * pingue amat */
+    { { "athyrium", NIHIL,
+        FALSUM, VERUM, FALSUM, 0, FALSUM,
+        0, 0, 16.0f, -0.35f, 0.45f,
+        0.1f, 0.8f, 0.0f, 0.5f, 0.0f,
+        1.5f, -0.6f, VERUM,
+        0.4f, 200.0f,
+        0.0f, 0.0f,
+        { COPIA(LUCUS, 0.45f), COPIA(PINETUM, 0.30f),
+          COPIA(ULIGO, 0.40f), COPIA(SILVA_ALTA, 0.25f),
+          COPIA(PRATUM, 0.04f) } },
+      genitor_athyrium, VI, I, XXIX, XXI,
+      { 0.0f, 0.0f }, _athyrium_aptare },
+
+    /* POLYSTICHUM: filix semper viridis inter saxa et in clivis */
+    { { "polystichum", NIHIL,
+        FALSUM, FALSUM, FALSUM, 0, FALSUM,
+        0, 0, 20.0f, -0.4f, 0.4f,
+        0.4f, 0.6f, 0.0f, 0.0f, 0.0f,
+        1.2f, -0.6f, VERUM,
+        0.8f, 200.0f,
+        0.0f, 0.0f,
+        { COPIA(SAXETUM, 0.09f), COPIA(PINETUM, 0.14f),
+          COPIA(LUCUS, 0.20f), COPIA(SILVA_ALTA, 0.12f),
+          COPIA(RUPES, 0.05f) } },
+      genitor_polystichum, VI, I, XXXI, XXVII,
+      { 0.0f, 0.0f }, _polystichum_aptare }
 };
 
 constans i32 AMBULATOR_SPECIERUM = (i32)(magnitudo(AMBULATOR_SPECIES)

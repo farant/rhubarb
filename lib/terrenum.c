@@ -1606,8 +1606,27 @@ nomen structura {
     f32 densitas;   /* silvae: 0 ora aut apertum .. 1 */
     f32 altum;      /* altitudo supra aquam */
     f32 humidum;
+    f32 schistus;   /* petra: 0 granitum .. 1 schistus */
+    b32 petra_nota; /* FALSUM: regio petram non dat */
     i32 h;          /* sors cellae */
 } LocusArboris;
+
+/* quotiens plures species in petra loci crescat; I si petra ignota */
+interior f32
+_favor_petrae (
+    constans TerrenumSpecies* s,
+       constans LocusArboris* q)
+{
+    f32 favor;
+
+    si (!q->petra_nota)
+    {
+        redde s->petram_poscit ? 0.0f : 1.0f;
+    }
+    favor = 1.0f + s->in_granito + (s->in_schisto - s->in_granito)
+        * q->schistus;
+    redde favor > 0.0f ? favor : 0.0f;
+}
 
 /* an species a in loco nascatur, si pars eius 'pars' est
  * (TerrenumSpecies: favor, turma, ora) */
@@ -1640,6 +1659,7 @@ _species_nascitur (
     {
         pars = pars * favor * 2.0f * turma;
     }
+    pars *= _favor_petrae(s, q);
     redde _unitas(_miscere(q->h, a->sors, a->sors + I)) < pars;
 }
 
@@ -1682,8 +1702,22 @@ _locus_arboris (
     q.densitas  = _gradus_lenis(0.15f, 0.6f, silva);
     q.altum     = _gradus_lenis(1.0f, 9.0f, supra_aquam);
     q.humidum   = 1.0f - _gradus_lenis(1.0f, 7.0f, supra_aquam);
-    q.h         = h;
+    q.schistus    = 0.0f;
+    q.petra_nota  = FALSUM;
+    q.h           = h;
     redde q;
+}
+
+/* pars schisti sub puncto superficiei; 0 si petra ignota est */
+interior f32
+_schistus_loci (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  y,
+                       f32  z)
+{
+    redde regio->petra.quota
+        ? regio->petra.quota(regio->petra.datum, x, y, z) : 0.0f;
 }
 
 /* aetas arboris: cohors loci (campus lentus) et sors sua */
@@ -1693,11 +1727,14 @@ _aetas_arboris (
     constans TerrenumFormula* f,
                          f32  x,
                          f32  z,
+                         f32  schistus,
                          i32  h)
 {
     f32 cohors = _undae(x / 45.0f, z / 45.0f, regio->semen + 7000U, II);
     f32 aetas  = f->aetas_arborum + 0.30f * cohors
         + 0.5f * (_unitas(_miscere(h, IX, X)) - 0.5f);
+
+    aetas += regio->petra.aetas * schistus;
 
     redde aetas < 0.0f ? 0.0f : (aetas > 1.0f ? 1.0f : aetas);
 }
@@ -1740,7 +1777,8 @@ _copiam_nasci (
         res->arbor     = k;
         res->scala     = scala;
         res->apertura  = 1.0f - q->densitas;
-        res->aetas     = _aetas_arboris(regio, f, q->x, q->z, q->h);
+        res->aetas     = _aetas_arboris(regio, f, q->x, q->z,
+            q->schistus, q->h);
         redde VERUM;
     }
     redde FALSUM;
@@ -1761,6 +1799,8 @@ terrenum_res_cellae (
     f32 x    = ((f32)cx + 0.15f + 0.70f * jx) * TERRENUM_CELLA;
     f32 z    = ((f32)c_z + 0.15f + 0.70f * j_z) * TERRENUM_CELLA;
     f32 y;
+    f32 summum;
+    f32 schistus;
     f32 silva;
     f32 saxa;
     f32 scala;
@@ -1779,8 +1819,8 @@ terrenum_res_cellae (
 
     f      = _formula_loci(regio, x, z);
     scala  = (0.75f + 0.6f * m) * f->scala_arborum;
-    y = terrenum_altitudo_regulae(regio, x, z,
-        terrenum_altitudo(regio, x, z));
+    summum = terrenum_altitudo(regio, x, z);
+    y      = terrenum_altitudo_regulae(regio, x, z, summum);
 
     /* forma posita: nihil in opere nec iuxta; in area eius solae
      * arbores areae desertae */
@@ -1825,7 +1865,9 @@ terrenum_res_cellae (
     }
     silva = f->arbor == TERRENUM_ARBOR_NULLA ? 0.0f
         : _silva_formulae(regio, f, x, z);
-    si (u < silva * f->copia_silvae)
+    schistus = _schistus_loci(regio, x, summum, z);
+    si (u < silva * f->copia_silvae
+        * (1.0f + regio->petra.copia * schistus))
     {
         si (_praeruptum(regio, x, z))
         {
@@ -1834,13 +1876,18 @@ terrenum_res_cellae (
         res->genus  = TERRENUM_RES_ARBOR;
         res->scala  = scala;
         q           = _locus_arboris(x, z, silva, y - regio->aqua, h);
+        q.schistus    = schistus;
+        q.petra_nota  = regio->petra.quota != NIHIL;
         /* apertura: densitas silvae loci inversa */
         res->apertura  = 1.0f - q.densitas;
         res->arbor     = _speciem_eligere(regio, f, &q);
-        res->aetas     = _aetas_arboris(regio, f, x, z, h);
+        res->aetas     = _aetas_arboris(regio, f, x, z,
+            schistus, h);
         redde VERUM;
     }
     q = _locus_arboris(x, z, silva, y - regio->aqua, h);
+    q.schistus    = schistus;
+    q.petra_nota  = regio->petra.quota != NIHIL;
     si (_copiam_nasci(regio, f, &q, y - regio->aqua, scala, res))
     {
         redde VERUM;

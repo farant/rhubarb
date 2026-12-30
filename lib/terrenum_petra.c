@@ -3,6 +3,7 @@
 #include "fixus.h"
 #include "mathematica.h"
 #include <math.h>
+#include <string.h>
 
 #define GRADUS_IN_RADIANTES  0.01745329252
 
@@ -228,5 +229,40 @@ terrenum_petrae_coordinatas (
     {
         coordinatae[k * II]      = stereometria_productum(anguli[k], s);
         coordinatae[k * II + I]  = stereometria_productum(anguli[k], t);
+    }
+}
+
+f32
+terrenum_petrae_quota (
+    constans vacuum* datum,
+                f32  x,
+                f32  y,
+                f32  z)
+{
+    f32 s = terrenum_petrae_confinium((constans TerrenumPetrae*)datum,
+        stereometria_vector(x, y, z));
+    f32 t = 0.5f + 0.5f * s / TERRENUM_PETRAE_SOLUM;
+
+    t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+    redde t * t * (3.0f - 2.0f * t);
+}
+
+/* silva in schisto: solum pingue arbores MAIORES alit, ergo paulo
+ * pauciores (truncis laxatis filices locum habent) */
+#define SILVA_COPIA  -0.25f
+#define SILVA_AETAS   0.15f
+
+vacuum
+terrenum_petrae_regioni_dare (
+    constans TerrenumPetrae* petrae,
+              TerrenumRegio* regio)
+{
+    memset(&regio->petra, ZEPHYRUM, magnitudo(regio->petra));
+    si (petrae)
+    {
+        regio->petra.quota  = terrenum_petrae_quota;
+        regio->petra.datum  = petrae;
+        regio->petra.copia  = SILVA_COPIA;
+        regio->petra.aetas  = SILVA_AETAS;
     }
 }

@@ -209,12 +209,14 @@ _loca (
 hic_manens constans ArboretumSpecies PLANTAE[] = {
     { { "acer", NIHIL, VERUM, VERUM, VERUM, II, VERUM,
         0, 0, 50.0f, -0.4f, 0.4f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, FALSUM,
         0.0f, 0.0f, 1.0f, 1.0f,
         { SEDES(PINETUM, DOMINANS, 0.0f) } },
       genitor_acer, IV, II, VII, III, { 0.15f, 0.45f }, NIHIL },
 
     { { "abies", "acer", FALSUM, FALSUM, VERUM, 0, FALSUM,
         0, 0, 60.0f, -0.4f, 0.4f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, FALSUM,
         0.0f, 0.0f, 0.0f, 1.0f,
         { SEDES(PINETUM, PARS, 0.35f),
           SEDES(SILVA_ALTA, DOMINANS, 0.0f) } },
@@ -223,18 +225,21 @@ hic_manens constans ArboretumSpecies PLANTAE[] = {
     /* plantae sine trunco: corpus eas transit */
     { { "typha", NIHIL, FALSUM, FALSUM, FALSUM, 0, FALSUM,
         0, 0, 18.0f, -0.6f, 0.2f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, FALSUM,
         -0.9f, 0.3f, 0.0f, 0.0f,
         { SEDES(PALUS, COPIA, 0.9f), SEDES(PRATUM, COPIA, 0.5f) } },
       genitor_typha, IV, I, VII, I, { 0.0f, 0.0f }, NIHIL },
 
     { { "vaccinium", NIHIL, VERUM, VERUM, FALSUM, 0, FALSUM,
         0, 0, 25.0f, -0.5f, 0.3f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, FALSUM,
         0.5f, 200.0f, 0.0f, 0.0f,
         { SEDES(PRATUM, COPIA, 0.12f), SEDES(PALUS, COPIA, 0.2f) } },
       genitor_vaccinium, IV, I, VII, II, { 0.0f, 0.0f }, NIHIL },
 
     { { "ammophila", NIHIL, FALSUM, FALSUM, FALSUM, 0, FALSUM,
         0, 0, 20.0f, -0.5f, 0.3f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, FALSUM,
         0.8f, 8.0f, 0.0f, 0.0f,
         { SEDES(LITUS, COPIA, 0.6f) } },
       genitor_ammophila, IV, I, VII, IV, { 0.0f, 0.0f }, NIHIL }
