@@ -42,6 +42,9 @@
 #define EXTENSIO_CELLAE  1.5f
 /* petra infra humum: cellae */
 #define INFRA_CELLAE     3.0f
+/* craticula maxima: infra SOLIDUM_PUNCTA_MAXIMA, ne scopulus ingens
+ * cella minima plus CC MiB laboris poscat */
+#define PUNCTA_MAXIMA    1500000.0f
 
 #define DUO_PI           6.283185307179586
 
@@ -671,7 +674,7 @@ _craticulam_creare (
         alta     = (s->pes * sinus + s->alta * cosinus + margo
             - n_imum) / s->gradus + 2.0f;
         longa    = 2.0f * (s->longa + margo) / s->gradus + 2.0f;
-        si (lata * alta * longa < (f32)SOLIDUM_PUNCTA_MAXIMA * 0.95f)
+        si (lata * alta * longa < PUNCTA_MAXIMA)
         {
             redde solidum_creare(labor, (s32)lata, (s32)alta,
                 (s32)longa, s->gradus, _punctum(-s->longa - margo,

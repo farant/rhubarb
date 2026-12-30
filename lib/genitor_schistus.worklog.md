@@ -17,3 +17,10 @@
   without softening their edges.
 - `reliquiae` (slabs left lying on the bare slope) only shows at middle
   tilts.
+
+## 2026-12-29 - own grid limit
+
+- 60 x 40 x 40 ft at the finest detail needed 432 MiB while carving
+  (credo limit 256). `PUNCTA_MAXIMA` is now below the limit of
+  `solidum`: such a rock gets a coarser grid. Ordinary sizes are far
+  below it and do not change.
