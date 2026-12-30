@@ -1,6 +1,7 @@
 /* terrenum_tesserae.c - vide terrenum_tesserae.h */
 #include "terrenum_tesserae.h"
 #include "terrenum_statua.h"
+#include "terrenum_hedera.h"
 #include "terrenum_moles.h"
 #include "terrenum_umor.h"
 #include "statua_structor.h"
@@ -1213,6 +1214,11 @@ _molis_opus (
         (vacuum)terrenum_umorem_struere(&p->regio, forma.petrae,
             &exitus->moles, piscina, &exitus->umor);
     }
+    si (forma.tofus)
+    {
+        (vacuum)terrenum_hederam_struere(&p->regio, &exitus->moles,
+            forma.tofus->semen, piscina, &exitus->umor);
+    }
     redde exitus;
 }
 
@@ -1304,7 +1310,10 @@ hic_manens constans f32 COLOR_UMORIS[TERRENUM_UMOR_GENERA][IV] = {
     { 62.0f, 96.0f, 40.0f, 0.0f },
     { 128.0f, 134.0f, 140.0f, 0.75f },
     { 118.0f, 124.0f, 130.0f, 0.75f },
-    { 118.0f, 146.0f, 160.0f, 0.90f }
+    { 118.0f, 146.0f, 160.0f, 0.90f },
+    { 104.0f, 146.0f, 66.0f, 0.10f },
+    { 62.0f, 108.0f, 54.0f, 0.10f },
+    { 46.0f, 84.0f, 46.0f, 0.10f }
 };
 
 /* MUSCUS et AQUA (terrenum_umor.h) in statuam rupis. Mador materiam

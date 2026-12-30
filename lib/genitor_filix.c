@@ -41,6 +41,19 @@ PARAMETRA_POLYSTICHI[PARAMETRA] = {
         0.05f }
 };
 
+/* lingua indivisa: 'pinnae' hic partes laminae sunt */
+hic_manens constans GenitorParametrum
+PARAMETRA_PHYLLITIDIS[PARAMETRA] = {
+    { "altitudo", "frond length scale", 0.4f, 1.6f, 1.0f, 0.05f },
+    { "frondes", "fronds", 3.0f, 18.0f, 10.0f, 1.0f },
+    { "pinnae", "segments per frond", 5.0f, 20.0f, 7.0f, 1.0f },
+    { "latitudo", "frond width scale", 0.5f, 1.8f, 1.0f, 0.05f },
+    { "arcus", "arch (stiff 0 .. drooping 1)", 0.0f, 1.0f, 0.45f,
+        0.05f },
+    { "patentia", "spread (upright 0 .. flat 1)", 0.0f, 1.0f, 0.15f,
+        0.05f }
+};
+
 #define GRADUS_IN_RADIOS   0.01745329252f
 #define GYRUS_AUREUS       2.39996f
 #define RIVUS_STRUCTURAE   CIII
@@ -52,13 +65,14 @@ nomen structura {
     f32 forma;             /* ubi latissima sit: 1 media, minor infra */
     f32 plenitudo;         /* latitudo pinnae, pars intervalli */
     f32 hieme_iacet;       /* 0 .. 1: quantum frondes hieme cadant */
+    b32 indivisa;          /* lamina una, sine pinnis */
     f32 clara[IV][III];    /* ver, aestas, autumnus, hiems */
     f32 obscura[IV][III];
     f32 caulis[IV][III];
 } Species;
 
 hic_manens constans Species ATHYRIUM = {
-    1.10f, 0.23f, 0.16f, 0.80f, 0.92f, 1.0f,
+    1.10f, 0.23f, 0.16f, 0.80f, 0.92f, 1.0f, FALSUM,
     { { 150.0f, 196.0f, 84.0f },  { 110.0f, 164.0f, 70.0f },
       { 206.0f, 176.0f, 80.0f },  { 142.0f, 104.0f, 66.0f } },
     { { 118.0f, 170.0f, 68.0f },  { 90.0f, 146.0f, 60.0f },
@@ -68,13 +82,24 @@ hic_manens constans Species ATHYRIUM = {
 };
 
 hic_manens constans Species POLYSTICHUM = {
-    0.80f, 0.15f, 0.14f, 0.72f, 0.80f, 0.6f,
+    0.80f, 0.15f, 0.14f, 0.72f, 0.80f, 0.6f, FALSUM,
     { { 92.0f, 142.0f, 66.0f },   { 62.0f, 112.0f, 58.0f },
       { 58.0f, 102.0f, 56.0f },   { 60.0f, 96.0f, 60.0f } },
     { { 66.0f, 114.0f, 54.0f },   { 50.0f, 96.0f, 50.0f },
       { 48.0f, 90.0f, 50.0f },    { 42.0f, 72.0f, 48.0f } },
     { { 116.0f, 112.0f, 70.0f },  { 92.0f, 90.0f, 56.0f },
       { 92.0f, 82.0f, 54.0f },    { 88.0f, 78.0f, 56.0f } }
+};
+
+/* semper viridis, nitida, clare viridis */
+hic_manens constans Species PHYLLITIS = {
+    0.62f, 0.10f, 0.12f, 0.0f, 0.0f, 0.15f, VERUM,
+    { { 140.0f, 190.0f, 74.0f },  { 96.0f, 158.0f, 62.0f },
+      { 88.0f, 144.0f, 60.0f },   { 82.0f, 128.0f, 60.0f } },
+    { { 108.0f, 164.0f, 60.0f },  { 72.0f, 132.0f, 54.0f },
+      { 66.0f, 120.0f, 52.0f },   { 62.0f, 106.0f, 52.0f } },
+    { { 128.0f, 116.0f, 66.0f },  { 104.0f, 92.0f, 54.0f },
+      { 96.0f, 82.0f, 50.0f },    { 88.0f, 76.0f, 50.0f } }
 };
 
 nomen structura {
@@ -239,6 +264,79 @@ _frondem_struere (
     }
 }
 
+/* lingua: lamina una, basi cordata, marginibus undosis; pars dextra
+ * et sinistra paulum surgunt (costa imum sulci est) */
+interior vacuum
+_linguam_struere (
+    Opus* o,
+     f32  versus,
+     f32  elevatio,
+     f32  lapsus,
+     f32  longitudo,
+     f32  latitudo,
+     i32  partes)
+{
+    StereometriaVector transversum = stereometria_vector(
+        -(f32)sin((f64)versus), 0.0f, (f32)cos((f64)versus));
+    StereometriaVector radix = stereometria_vector(
+        0.03f * (f32)cos((f64)versus), -0.03f,
+        0.03f * (f32)sin((f64)versus));
+    StereometriaVector punctum  = radix;
+    StereometriaVector dextra   = radix;
+    StereometriaVector sinistra = radix;
+                   f32 petiolus = o->species->petiolus;
+                   i32 k;
+
+    per (k = ZEPHYRUM; k <= partes; k++)
+    {
+        f32 pars   = (f32)k / (f32)partes;
+        f32 t      = petiolus + (1.0f - petiolus) * pars;
+        f32 e      = elevatio - lapsus * t;
+        f32 gradus = longitudo * (k == ZEPHYRUM ? petiolus
+            : (1.0f - petiolus) / (f32)partes);
+        f32 lata   = k == partes ? 0.0f : 0.5f * longitudo * latitudo
+            * (k == ZEPHYRUM ? 0.85f : 1.0f - 0.55f * pars * pars
+                * pars)
+            * _inter(&o->figura, 0.90f, 1.10f);
+        f32 unda   = (k & I ? 0.012f : -0.006f)
+            * _inter(&o->figura, 0.6f, 1.4f);
+        StereometriaVector novum;
+        StereometriaVector d;
+        StereometriaVector s;
+        StereometriaVector infra;
+
+        novum     = _ultra(punctum, stereometria_vector(
+            (f32)cos((f64)e) * (f32)cos((f64)versus),
+            (f32)sin((f64)e),
+            (f32)cos((f64)e) * (f32)sin((f64)versus)), gradus);
+        d         = _ultra(novum, transversum, lata);
+        s         = _ultra(novum, transversum, -lata);
+        d.y      += lata * 0.35f + (k == partes ? 0.0f : unda);
+        s.y      += lata * 0.35f - (k == partes ? 0.0f : unda);
+        infra     = novum;
+        infra.y  -= 1.0f;
+        si (k == ZEPHYRUM)
+        {
+            statua_structor_tubus(o->structor, o->caulis, punctum,
+                0.012f, novum, 0.009f, III, 0.0f, 1.0f, FALSUM);
+        }
+        alioquin
+        {
+            statua_structor_triangulum(o->structor, o->clara,
+                punctum, dextra, d, infra, NIHIL);
+            statua_structor_triangulum(o->structor, o->clara,
+                punctum, d, novum, infra, NIHIL);
+            statua_structor_triangulum(o->structor, o->obscura,
+                punctum, novum, s, infra, NIHIL);
+            statua_structor_triangulum(o->structor, o->obscura,
+                punctum, s, sinistra, infra, NIHIL);
+        }
+        punctum   = novum;
+        dextra    = d;
+        sinistra  = s;
+    }
+}
+
 interior Statua*
 _filicem_gignere (
            constans Species* species,
@@ -292,6 +390,13 @@ _filicem_gignere (
         longa     *= 1.0f - 0.25f * vernum;
         elevatio  += (12.0f - elevatio) * iacet;
         lapsus    += (22.0f - lapsus) * iacet;
+        si (species->indivisa)
+        {
+            _linguam_struere(&o, versus, elevatio * GRADUS_IN_RADIOS,
+                lapsus * GRADUS_IN_RADIOS, longa,
+                1.5f * species->latitudo * v[PAR_LATITUDO], pinnae);
+            perge;
+        }
         _frondem_struere(&o, versus, elevatio * GRADUS_IN_RADIOS,
             lapsus * GRADUS_IN_RADIOS, longa,
             species->latitudo * v[PAR_LATITUDO], pinnae);
@@ -313,6 +418,14 @@ _polystichum_gignere (
                     Piscina* piscina)
 {
     redde _filicem_gignere(&POLYSTICHUM, petitio, piscina);
+}
+
+interior Statua*
+_phyllitidem_gignere (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+    redde _filicem_gignere(&PHYLLITIS, petitio, piscina);
 }
 
 constans Genitor*
@@ -337,3 +450,15 @@ genitor_polystichum (vacuum)
 
     redde &GENITOR;
 }
+constans Genitor*
+genitor_phyllitis (vacuum)
+{
+    hic_manens constans Genitor GENITOR = {
+        "phyllitis", "hart's-tongue fern (evergreen)",
+        PARAMETRA_PHYLLITIDIS, PARAMETRA, _phyllitidem_gignere,
+        NIHIL, NIHIL, FALSUM
+    };
+
+    redde &GENITOR;
+}
+

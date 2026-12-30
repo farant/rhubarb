@@ -1,4 +1,5 @@
-/* probatio_genitor_latifolia.c - fagus, fraxinus, tilia et filices:
+/* probatio_genitor_latifolia.c - fagus, fraxinus, tilia, corylus,
+ * hedera et filices:
  * statua determinata, structura per annum eadem, folia hieme retenta,
  * mensurae cum aetate crescunt. */
 
@@ -6,6 +7,7 @@
 #include "credo.h"
 #include "piscina.h"
 #include "genitor_filix.h"
+#include "genitor_hedera.h"
 #include "genitor_latifolia.h"
 #include "genitores.h"
 #include "genitores_ordinarii.h"
@@ -143,6 +145,9 @@ _sectio_filices (
     CREDO_NECESSE (piscina != NIHIL);
     _determinatum_probare(genitor_athyrium(), piscina);
     _determinatum_probare(genitor_polystichum(), piscina);
+    _determinatum_probare(genitor_phyllitis(), piscina);
+    _determinatum_probare(genitor_hedera(), piscina);
+    _determinatum_probare(genitor_corylus(), piscina);
     piscina_destruere(piscina);
 }
 

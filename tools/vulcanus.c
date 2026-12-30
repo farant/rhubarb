@@ -209,14 +209,14 @@ _loca (
 hic_manens constans ArboretumSpecies PLANTAE[] = {
     { { "acer", NIHIL, VERUM, VERUM, VERUM, II, VERUM,
         0, 0, 50.0f, -0.4f, 0.4f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, FALSUM,
+        0.0f, 0.0f, TERRENUM_POSCIT_NIHIL, 0.0f, 0.0f,
         0.0f, 0.0f, 1.0f, 1.0f,
         { SEDES(PINETUM, DOMINANS, 0.0f) } },
       genitor_acer, IV, II, VII, III, { 0.15f, 0.45f }, NIHIL },
 
     { { "abies", "acer", FALSUM, FALSUM, VERUM, 0, FALSUM,
         0, 0, 60.0f, -0.4f, 0.4f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, FALSUM,
+        0.0f, 0.0f, TERRENUM_POSCIT_NIHIL, 0.0f, 0.0f,
         0.0f, 0.0f, 0.0f, 1.0f,
         { SEDES(PINETUM, PARS, 0.35f),
           SEDES(SILVA_ALTA, DOMINANS, 0.0f) } },

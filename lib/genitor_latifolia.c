@@ -52,6 +52,8 @@ hic_manens constans GenitorParametrum PARAMETRA_FRAXINI[PARAMETRA]
     = PARAMETRA_COMMUNIA(16.0f, 44.0f, 1.0f, 0.05f, 1.0f, 0.0f);
 hic_manens constans GenitorParametrum PARAMETRA_TILIAE[PARAMETRA]
     = PARAMETRA_COMMUNIA(16.0f, 52.0f, 1.0f, 0.05f, 2.0f, 0.0f);
+hic_manens constans GenitorParametrum PARAMETRA_CORYLI[PARAMETRA]
+    = PARAMETRA_COMMUNIA(12.0f, 34.0f, 0.8f, 0.0f, 5.0f, 0.0f);
 
 #define TRUNCI_PARTES     VII
 #define TRUNCI_LATERA     VII
@@ -124,6 +126,17 @@ hic_manens constans Species TILIA = {
     { { 140.0f, 186.0f, 84.0f },  { 60.0f, 114.0f, 54.0f },
       { 200.0f, 178.0f, 76.0f },  { 120.0f, 100.0f, 64.0f } },
     { 0.75f, 1.08f, 1.0f, 0.0f }, { 0.08f, 0.0f, 0.22f, 1.0f }
+};
+
+hic_manens constans Species CORYLUS = {
+    1.5f, 2.4f, 0.035f, 0.05f,
+    { 0.10f, 0.05f }, { 0.50f, 0.58f }, 0.65f,
+    FALSUM, CORTEX_LEVIS, { 138.0f, 112.0f, 84.0f },
+    { { 168.0f, 204.0f, 92.0f },  { 104.0f, 156.0f, 70.0f },
+      { 224.0f, 190.0f, 78.0f },  { 130.0f, 110.0f, 70.0f } },
+    { { 142.0f, 184.0f, 78.0f },  { 76.0f, 128.0f, 58.0f },
+      { 198.0f, 158.0f, 66.0f },  { 120.0f, 100.0f, 64.0f } },
+    { 0.70f, 1.0f, 0.92f, 0.0f }, { 0.08f, 0.0f, 0.25f, 1.0f }
 };
 
 /* folia hieme retenta: tantum infra hanc partem comae (iuvenis tota) */
@@ -784,6 +797,14 @@ _tiliam_gignere (
     redde _gignere(&TILIA, petitio, piscina);
 }
 
+interior Statua*
+_corylum_gignere (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+    redde _gignere(&CORYLUS, petitio, piscina);
+}
+
 vacuum
 genitor_fagus_mensurae (
       constans GenitorPetitio* petitio,
@@ -840,3 +861,15 @@ genitor_tilia (vacuum)
 
     redde &GENITOR;
 }
+
+constans Genitor*
+genitor_corylus (vacuum)
+{
+    hic_manens constans Genitor GENITOR = {
+        "corylus", "hazel (shrub)", PARAMETRA_CORYLI, PARAMETRA,
+        _corylum_gignere, NIHIL, NIHIL, FALSUM
+    };
+
+    redde &GENITOR;
+}
+

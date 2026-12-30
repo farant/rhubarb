@@ -1369,6 +1369,39 @@ _silva_formulae (
     redde v;
 }
 
+/* SITUS: altitudo loci contra mediam orbis circa eum. Duo orbes, ut
+ * vallis angusta et latior sentiantur */
+#define SITUS_ALTITUDO  5.0f
+
+f32
+terrenum_situs (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    hic_manens constans f32 ORBIS[VIII][II] = {
+        { 1.0f, 0.0f }, { 0.707f, 0.707f }, { 0.0f, 1.0f },
+        { -0.707f, 0.707f }, { -1.0f, 0.0f }, { -0.707f, -0.707f },
+        { 0.0f, -1.0f }, { 0.707f, -0.707f }
+    };
+    f32 y     = terrenum_altitudo(regio, x, z);
+    f32 supra = 0.0f;
+    f32 situs;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        f32 r = (k & I) ? 10.0f : 20.0f;
+        f32 d = (terrenum_altitudo(regio, x + r * ORBIS[k][ZEPHYRUM],
+            z + r * ORBIS[k][I]) - y) / SITUS_ALTITUDO;
+
+        /* paries unus altus vallem non facit */
+        supra += d < -1.5f ? -1.5f : (d > 1.5f ? 1.5f : d);
+    }
+    situs = -0.5f + 1.7f * supra / (f32)VIII;
+    redde situs < -1.0f ? -1.0f : (situs > 1.0f ? 1.0f : situs);
+}
+
 f32
 terrenum_silva (
     constans TerrenumRegio* regio,
@@ -1599,6 +1632,10 @@ _arbor_areae (
     redde VERUM;
 }
 
+/* silva in tofo: quanto densior in valle, quanto rarior in tabula */
+#define TOFI_SILVA_VALLIS    0.10f
+#define TOFI_SILVA_TABULAE  -0.45f
+
 /* locus arboris: quod speciebus de eo sciendum est */
 nomen structura {
     f32 x;
@@ -1608,8 +1645,20 @@ nomen structura {
     f32 humidum;
     f32 schistus;   /* petra: 0 granitum .. 1 schistus */
     b32 petra_nota; /* FALSUM: regio petram non dat */
+    f32 tofus;      /* 0 .. 1 */
+    f32 situs;      /* terrenum_situs, ubi tofus est */
     i32 h;          /* sors cellae */
 } LocusArboris;
+
+/* 0 in clivo aut valle .. 1 in planitie aperta et supra eam */
+interior f32
+_siccitas (
+    f32 situs)
+{
+    f32 s = situs * -2.0f;
+
+    redde s < 0.0f ? 0.0f : (s > 1.0f ? 1.0f : s);
+}
 
 /* quotiens plures species in petra loci crescat; I si petra ignota */
 interior f32
@@ -1617,15 +1666,28 @@ _favor_petrae (
     constans TerrenumSpecies* s,
        constans LocusArboris* q)
 {
-    f32 favor;
+    f32 favor = 1.0f;
+    f32 tofi;
 
-    si (!q->petra_nota)
+    si (   s->petram_poscit == TERRENUM_POSCIT_TOFUM
+        || (!q->petra_nota && s->petram_poscit))
     {
-        redde s->petram_poscit ? 0.0f : 1.0f;
+        favor = 0.0f;
     }
-    favor = 1.0f + s->in_granito + (s->in_schisto - s->in_granito)
-        * q->schistus;
-    redde favor > 0.0f ? favor : 0.0f;
+    alioquin si (q->petra_nota)
+    {
+        favor  = 1.0f + s->in_granito
+            + (s->in_schisto - s->in_granito) * q->schistus;
+        favor  = favor > 0.0f ? favor : 0.0f;
+    }
+    si (q->tofus > 0.0f)
+    {
+        tofi   = 1.0f + (q->situs > 0.0f ? s->in_valle * q->situs
+            : s->in_tabula * _siccitas(q->situs));
+        tofi   = tofi > 0.0f ? tofi : 0.0f;
+        favor += (tofi - favor) * q->tofus;
+    }
+    redde favor;
 }
 
 /* an species a in loco nascatur, si pars eius 'pars' est
@@ -1704,6 +1766,8 @@ _locus_arboris (
     q.humidum   = 1.0f - _gradus_lenis(1.0f, 7.0f, supra_aquam);
     q.schistus    = 0.0f;
     q.petra_nota  = FALSUM;
+    q.tofus       = 0.0f;
+    q.situs       = 0.0f;
     q.h           = h;
     redde q;
 }
@@ -1718,6 +1782,27 @@ _schistus_loci (
 {
     redde regio->petra.quota
         ? regio->petra.quota(regio->petra.datum, x, y, z) : 0.0f;
+}
+
+/* tofus sub loco, et quod inde sequitur: imum vallis udum, tabula
+ * sicca */
+interior vacuum
+_tofum_loci_ponere (
+    constans TerrenumRegio* regio,
+                       f32  tofus,
+                       f32  situs,
+              LocusArboris* q)
+{
+    f32 udum;
+
+    si (!regio->tofus.quota || !(tofus > 0.0f))
+    {
+        redde;
+    }
+    q->tofus    = tofus;
+    q->situs    = situs;
+    udum        = situs > 0.0f ? situs : 0.0f;
+    q->humidum += (udum - q->humidum) * tofus;
 }
 
 /* aetas arboris: cohors loci (campus lentus) et sors sua */
@@ -1801,6 +1886,8 @@ terrenum_res_cellae (
     f32 y;
     f32 summum;
     f32 schistus;
+    f32 tofus = 0.0f;
+    f32 situs = 0.0f;
     f32 silva;
     f32 saxa;
     f32 scala;
@@ -1866,8 +1953,15 @@ terrenum_res_cellae (
     silva = f->arbor == TERRENUM_ARBOR_NULLA ? 0.0f
         : _silva_formulae(regio, f, x, z);
     schistus = _schistus_loci(regio, x, summum, z);
+    si (regio->tofus.quota)
+    {
+        tofus = regio->tofus.quota(regio->tofus.datum, x, summum, z);
+        situs = tofus > 0.0f ? terrenum_situs(regio, x, z) : 0.0f;
+    }
     si (u < silva * f->copia_silvae
-        * (1.0f + regio->petra.copia * schistus))
+        * (1.0f + regio->petra.copia * schistus)
+        * (1.0f + tofus * (situs > 0.0f ? TOFI_SILVA_VALLIS * situs
+            : TOFI_SILVA_TABULAE * _siccitas(situs))))
     {
         si (_praeruptum(regio, x, z))
         {
@@ -1878,6 +1972,7 @@ terrenum_res_cellae (
         q           = _locus_arboris(x, z, silva, y - regio->aqua, h);
         q.schistus    = schistus;
         q.petra_nota  = regio->petra.quota != NIHIL;
+        _tofum_loci_ponere(regio, tofus, situs, &q);
         /* apertura: densitas silvae loci inversa */
         res->apertura  = 1.0f - q.densitas;
         res->arbor     = _speciem_eligere(regio, f, &q);
@@ -1888,6 +1983,7 @@ terrenum_res_cellae (
     q = _locus_arboris(x, z, silva, y - regio->aqua, h);
     q.schistus    = schistus;
     q.petra_nota  = regio->petra.quota != NIHIL;
+    _tofum_loci_ponere(regio, tofus, situs, &q);
     si (_copiam_nasci(regio, f, &q, y - regio->aqua, scala, res))
     {
         redde VERUM;

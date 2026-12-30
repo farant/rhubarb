@@ -64,6 +64,7 @@
 #include "terrenum_statua.h"
 #include "terrenum_moles.h"
 #include "terrenum_tofi_loca.h"
+#include "terrenum_tofi_solum.h"
 #include "chorda.h"
 #include "volumen.h"
 #include "statua.h"
@@ -509,6 +510,7 @@ _regionem_parare (
     constans Optiones* o)
 {
     hic_manens TerrenumPetrae petrae;
+    hic_manens TerrenumTofus tofus;
                 TerrenumRegio regio = ambulator_regio(o->semen,
                     o->plaga);
 
@@ -517,6 +519,12 @@ _regionem_parare (
         petrae           = terrenum_petrae_ordinariae(regio.semen);
         petrae.schistus  = o->schistus;
         terrenum_petrae_regioni_dare(&petrae, &regio);
+    }
+    si (o->tofus >= 0.0f)
+    {
+        tofus       = terrenum_tofus_ordinarius(regio.semen);
+        tofus.pars  = o->tofus;
+        terrenum_tofi_regioni_dare(&tofus, &regio);
     }
     si (o->sine_minore)
     {

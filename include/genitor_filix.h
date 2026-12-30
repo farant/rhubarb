@@ -30,4 +30,9 @@ genitor_athyrium (vacuum);
 constans Genitor*
 genitor_polystichum (vacuum);
 
+/* PHYLLITIS (Asplenium scolopendrium): frondes indivisae, linguae
+ * similes; vallium umbrosarum, semper viridis */
+constans Genitor*
+genitor_phyllitis (vacuum);
+
 #endif /* GENITOR_FILIX_H */

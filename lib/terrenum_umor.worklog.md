@@ -15,3 +15,9 @@
 - The rock's own triangles are clipped and laid slightly in front. The
   rock mesh and the walking table do not change.
 - `casus` is a macro (case). The field is called `descensus`.
+
+## 2026-12-30 ivy genera
+
+The struct now also carries ivy leaves (HEDERA_*), written by
+terrenum_hedera.c on tuff walls. One struct, so the cliff job and
+_umorem_vestire did not need a second path.

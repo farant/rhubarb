@@ -248,10 +248,12 @@ A character in a level.
 | Module | What it is for | Start with |
 |---|---|---|
 | `terrenum` | Generated ground from a seed: height, material and colour at any point. | `terrenum_regio(semen, plaga)` |
+| `terrenum_hedera` | Ivy and moss on tuff walls, only in closed, shady ravines. | `terrenum_hederam_struere(&regio, &moles, semen, piscina, &umor)` |
 | `terrenum_longinqua` | The far land around the near tiles, in less detail. | `terrenum_longinqua_creare(&regio, radius, piscina)` |
 | `terrenum_moles` | Solid rock faces on steep ground. | `terrenum_molem_struere(&regio, x0, z0, latus, &forma, piscina, &exitus)` |
 | `terrenum_statua` | A piece of ground as a model. | `terrenum_statuam_struere(&regio, x0, z0, latus, passus, piscina)` |
 | `terrenum_tesserae` | Endless ground: builds tiles near a point and drops distant ones. | `terrenum_tesserae_creare(&regio, pictura, gressus, piscina)` |
+| `terrenum_tofi_solum` | Lets tuff decide what grows: dry tops, damp ravine floors. | `terrenum_tofi_regioni_dare(&tofus, &regio)` |
 | `terrenum_umor` | Moss in the gaps of schist cliffs, wet streaks, and small springs. | `terrenum_umorem_struere(&regio, &petrae, &moles, piscina, &umor)` |
 | `terrenum_vivum` | Keeps near tiles, far land and horizon ready around a moving player. | `terrenum_vivum_parare(&v, &regio, radius)` |
 
@@ -547,11 +549,12 @@ Models made by code from a few parameters, a seed and a season.
 | `genitor_culmus` | Dune grass and cattails. | `genitor_ammophila()` |
 | `genitor_electa` | The folder of saved favourites of a generator. | `genitor_electa_servare(radix, &electum, clavis)` |
 | `genitor_electum` | One saved favourite: parameters and seed as a file. | `genitor_electum_legere(&index, textus, piscina, &electum, causa)` |
-| `genitor_filix` | Ferns: tall lady ferns that turn gold, and low evergreen Christmas ferns. | `genitor_athyrium()` |
+| `genitor_filix` | Ferns: tall lady ferns that turn gold, and low evergreen Christmas ferns, and hart's-tongue ferns. | `genitor_athyrium()` |
 | `genitor_frutex` | Blueberry shrubs, from a low heath mat to a tall bush. | `genitor_vaccinium()` |
 | `genitor_granitum` | A block that shows the granite surface. | `genitor_granitum()` |
+| `genitor_hedera` | Ivy as a mat on the ground. | `genitor_hedera()` |
 | `genitor_lapis` | A block that shows a generated stone texture. | `genitor_lapis()` |
-| `genitor_latifolia` | Beeches, white ashes and basswoods. | `genitor_fagus()` |
+| `genitor_latifolia` | Beeches, white ashes, basswoods and hazel shrubs. | `genitor_fagus()` |
 | `genitor_lectio` | Reads generator parameters from a file, strictly. | `genitor_lectio_parametra(causa, nodus, g, &petitio, dispersiones, fixa, FALSUM)` |
 | `genitor_moles` | Adds the plain block that the two block generators use. | `genitor_moles_addere(s, materia, latitudo, altitudo, crassitudo, tegula)` |
 | `genitor_rupes_schisti` | A schist cliff with fallen slabs at its foot; one setting picks how the sheets lean. | `genitor_rupes_schisti()` |

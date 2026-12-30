@@ -44,6 +44,11 @@ genitor_fraxinus (vacuum);
 constans Genitor*
 genitor_tilia (vacuum);
 
+/* CORYLUS (Corylus avellana): frutex, caules multi ex pede uno,
+ * autumno flavus */
+constans Genitor*
+genitor_corylus (vacuum);
+
 /* mensurae arboris ex petitione (genitor_acer_mensurae): truncus
  * solidus in tabula gressus. Argumentum NIHIL: nihil fit */
 vacuum

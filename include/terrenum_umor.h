@@ -33,7 +33,11 @@
 #define TERRENUM_UMOR_MADOR_LAMINAE     II    /* super planum laminae */
 #define TERRENUM_UMOR_MADOR_FRACTURAE   III   /* super marginem fractum */
 #define TERRENUM_UMOR_AQUA              IV
-#define TERRENUM_UMOR_GENERA            V
+/* folia parietum tofi (terrenum_hedera.h) */
+#define TERRENUM_UMOR_HEDERA_CLARA      V
+#define TERRENUM_UMOR_HEDERA            VI
+#define TERRENUM_UMOR_HEDERA_OBSCURA    VII
+#define TERRENUM_UMOR_GENERA            VIII
 
 nomen structura {
     StereometriaVector* anguli;   /* tres per triangulum, in mundo;

@@ -117,6 +117,11 @@ nomen structura {
 
 #define TERRENUM_SEDES_MAXIMAE XII
 
+/* quam regulam species poscat */
+#define TERRENUM_POSCIT_NIHIL   ZEPHYRUM
+#define TERRENUM_POSCIT_PETRAM  I     /* schistus aut tofus notus sit */
+#define TERRENUM_POSCIT_TOFUM   II    /* in tofo ipso solum crescit */
+
 /* SPECIES una arborum. Series ludi viva maneat quamdiu regio (et
  * copiae ex ea factae) vivit.
  *
@@ -164,8 +169,13 @@ nomen structura {
      * petra ea neglegit */
     f32 in_schisto;
     f32 in_granito;
-    b32 petram_poscit;  /* VERUM: in regione sine petra non crescit
-                         * (mundi priores immutati manent) */
+    /* TERRENUM_POSCIT_*: sine regula sua non crescit, ergo mundi
+     * priores immutati manent */
+    i32 petram_poscit;
+    /* TOFUS (TerrenumRegio.tofus): quanto plures in imo vallis clausae
+     * et umbrosae, quanto in tabula sicca supra eam; ut in_schisto */
+    f32 in_valle;
+    f32 in_tabula;
 
     /* modus COPIA: altitudo soli supra aquam unde et quousque
      * crescat; negativa: in vado. Ambo 0: a 0.2 sursum sine fine */
@@ -392,6 +402,14 @@ nomen structura {
                                    * additur */
 } TerrenumPetraSoli;
 
+/* TOFUS SUB SOLO: petra porosa aquam bibit. Tabula supra ergo sicca
+ * est, imum vallis clausae frigidum, umbrosum, udum (terrenum_situs).
+ * 'quota' 0 .. 1 ut TerrenumPetraSoli (terrenum_tofi_solum.h) */
+nomen structura {
+    TerrenumPetraQuota  quota;    /* NIHIL: tofus nihil mutat */
+       constans vacuum* datum;
+} TerrenumTofiSoli;
+
 /* species regioni addita, seminibus et parente iam inventis */
 nomen structura {
     constans TerrenumSpecies* species;
@@ -430,6 +448,7 @@ nomen structura {
     TerrenumFundamentum fundamentum;
            TerrenumLoca loca;
       TerrenumPetraSoli petra;
+       TerrenumTofiSoli tofus;
     /* species arborum: terrenum_speciem_addere sola scribit */
                    i32 specierum;
          TerrenumArbor species[TERRENUM_ARBORES_MAXIMAE];
@@ -640,6 +659,15 @@ terrenum_color_altitudinis (
 /* clivus: ascensus per unitatem itineris (0 planum, 1 = XLV gradus) */
 f32
 terrenum_clivus (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
+/* SITUS: quam clausus locus sit. I imum vallis angustae, -0.5
+ * planities aperta, -I ora aut vertex. Ex altitudine orbis circa
+ * punctum */
+f32
+terrenum_situs (
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);

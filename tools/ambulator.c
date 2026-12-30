@@ -349,6 +349,7 @@
 #include "tofus.h"
 #include "tofus_superficies.h"
 #include "terrenum_tofi_loca.h"
+#include "terrenum_tofi_solum.h"
 #include "genitor_turris.h"
 #include "genitores.h"
 #include "genitores_ordinarii.h"
@@ -729,6 +730,7 @@ nomen structura {
             TexturaGenita  rupis_tabulae;   /* tegula rupium terreni */
             TexturaGenita  schisti_tabulae[SCHISTUS_FACIERUM];
            TerrenumPetrae  petrae;          /* -schistus N */
+            TerrenumTofus  tofus;           /* -tofus N */
             TexturaGenita  tofi_tabulae[TOFUS_FACIERUM];
                     Imago  tofi_nudum;     /* dura iam tincta */
         TerrenumTofiLocus  locus_tofi;     /* regio eum monstrat */
@@ -2525,8 +2527,11 @@ _arbores_parare (
         i32 numerus;
 
         /* sine regula petrae species eam poscentes numquam nascuntur */
-        si (   AMBULATOR_SPECIES[k].terra.petram_poscit
-            && cursus->petrae.schistus <= 0.0f)
+        si (   cursus->tofus.pars <= 0.0f
+            && (AMBULATOR_SPECIES[k].terra.petram_poscit
+                    == TERRENUM_POSCIT_TOFUM
+                || (AMBULATOR_SPECIES[k].terra.petram_poscit
+                    && cursus->petrae.schistus <= 0.0f)))
         {
             perge;
         }
@@ -4576,6 +4581,13 @@ _terrenum_parare (
             (i32)optiones->terrenum);
         cursus->petrae.schistus  = (f32)optiones->schistus * 0.01f;
         terrenum_petrae_regioni_dare(&cursus->petrae, &regio);
+    }
+    si (optiones->tofus > ZEPHYRUM)
+    {
+        cursus->tofus       = terrenum_tofus_ordinarius(
+            (i32)optiones->terrenum);
+        cursus->tofus.pars  = (f32)optiones->tofus * 0.01f;
+        terrenum_tofi_regioni_dare(&cursus->tofus, &regio);
     }
     cursus->aquae_altitudo        = regio.aqua;
     cursus->pulveris_regio        = regio;
