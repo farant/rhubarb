@@ -2293,8 +2293,8 @@ terrenum_tesserae_rupem_ponere (
     }
 }
 
-/* forma ad ponendum: radius in plano, positura, sphaerae. FALSUM: statua
- * inutilis aut memoria */
+/* forma ad ponendum: radius in plano, positura, sphaerae. FALSUM:
+ * statua inutilis aut memoria */
 interior b32
 _formam_parare (
     TerrenumTesserae* t,

@@ -2491,6 +2491,7 @@
     <forma textus="schistus" casus="nominativus" numerus="singularis" genus="masculinum"/>
     <forma textus="schisti" casus="genitivus" numerus="singularis" genus="masculinum"/>
     <forma textus="schistum" casus="accusativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="schisto" casus="ablativus" numerus="singularis" genus="masculinum"/>
   </vocabulum>
   <vocabulum lemma="tofus" lingua="latina" classis="substantivum" nota="Latina (tofus, -i, m.; Vergilius, Plinius): cinis igneus induratus (Anglice 'tuff'); familia tofi, tofus.h 2026-12-29">
     <forma textus="tofus" casus="nominativus" numerus="singularis" genus="masculinum"/>
