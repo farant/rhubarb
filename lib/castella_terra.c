@@ -17,7 +17,7 @@ castella_terra_praecepta_ordinaria (
     p.praecepta  = castella_praecepta_ordinaria();
     p.aetas      = X;
     p.rudera     = LV;
-    p.lapis      = MURI_LAPIS_GRANITUM;
+    (vacuum)muri_statua_colores(MURI_LAPIS_GRANITUM, &p.colores);
     redde p;
 }
 
@@ -133,7 +133,7 @@ _statua (
     }
     si (gressus
         ? !muri_statua_materias_gressus(s, &materiae)
-        : !muri_statua_materias_parare(s, praecepta->lapis,
+        : !muri_statua_materias_parare(s, &praecepta->colores,
             o->praecepta.fasciae && o->praecepta.lateres,
             praecepta->texturae, &materiae))
     {
@@ -167,7 +167,7 @@ _statua_longinqua (
     {
         redde NIHIL;
     }
-    materia = muri_statua_materia_longinqua(s, praecepta->lapis,
+    materia = muri_statua_materia_longinqua(s, &praecepta->colores,
         praecepta->texturae);
     si (materia < ZEPHYRUM)
     {
@@ -250,8 +250,7 @@ castella_terra_struere (
     si (   !piscina || !praecepta
         || praecepta->aetas < ZEPHYRUM
         || praecepta->aetas > MURI_AETATES
-        || praecepta->lapis < ZEPHYRUM
-        || praecepta->lapis >= MURI_LAPIDES
+        || !muri_statua_colores_valent(&praecepta->colores)
         || praecepta->rudera < ZEPHYRUM || praecepta->rudera > C)
     {
         redde NIHIL;

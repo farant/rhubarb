@@ -65,6 +65,7 @@ _gignere (
               constans f32* v = petitio->valores;
             StatuaStructor* s = statua_structor_creare(piscina);
         MuriStatuaMateriae  materiae;
+               MuriColores  colores;
              MuriConsilium  consilium;
              MuriPraecepta  praecepta = muri_praecepta_ordinaria();
                      Murus* m;
@@ -111,7 +112,8 @@ _gignere (
             redde NIHIL;
         }
     }
-    si (   !muri_statua_materias_parare(s, lapis, fasciae == I,
+    si (   !muri_statua_colores(lapis, &colores)
+        || !muri_statua_materias_parare(s, &colores, fasciae == I,
             NIHIL, &materiae)
         || !muri_statua_murum_addere(piscina, s, &materiae, m,
             _integer(v[PAR_RUDERA]), (f64)v[PAR_RADIUS], _humus, NIHIL,

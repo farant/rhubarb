@@ -128,12 +128,12 @@ ambulator_castella_unum_ponere (
     p.praecepta.semen  = praecepta->semen;
     p.praecepta.genus  = praecepta->genus;
     p.aetas            = praecepta->aetas;
-    p.lapis            = praecepta->lapis;
-    si (p.lapis == MURI_LAPIS_ARENARIUS)
+    (vacuum)muri_statua_colores(praecepta->lapis, &p.colores);
+    si (praecepta->lapis == MURI_LAPIS_ARENARIUS)
     {
         p.praecepta.muri.lapis = muri_lapis_arenarius();
     }
-    alioquin si (p.lapis == MURI_LAPIS_CALCARIUS)
+    alioquin si (praecepta->lapis == MURI_LAPIS_CALCARIUS)
     {
         p.praecepta.muri.lapis = muri_lapis_calcarius();
     }
@@ -222,7 +222,7 @@ ambulator_castella_situs_parare (
     c->situs = castella_situs_index_creare(c->piscina, regio, NIHIL);
     /* muri: granitum loci; opus unum per situm */
     memset(&sp, ZEPHYRUM, magnitudo(sp));
-    sp.lapis     = MURI_LAPIS_GRANITUM;
+    (vacuum)muri_statua_colores(MURI_LAPIS_GRANITUM, &sp.colores);
     sp.rudera    = LV;
     sp.texturae  = c->texturae;
     (vacuum)castella_situs_index_statuas_parare(c->situs, &sp,
@@ -291,7 +291,7 @@ ambulator_castella_longe_parare (
         redde;
     }
     memset(&sl, ZEPHYRUM, magnitudo(sl));
-    sl.lapis      = MURI_LAPIS_GRANITUM;
+    (vacuum)muri_statua_colores(MURI_LAPIS_GRANITUM, &sl.colores);
     sl.rudera     = LV;
     sl.texturae   = c->texturae;
     sl.longinqua  = VERUM;

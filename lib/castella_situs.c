@@ -507,7 +507,7 @@ _statuas_gignere (
     p.praecepta.genus  = situs->genus;
     p.praecepta.semen  = situs->semen;
     p.aetas            = situs->aetas;
-    p.lapis            = praecepta->lapis;
+    p.colores          = praecepta->colores;
     p.rudera           = praecepta->rudera;
     p.texturae         = praecepta->texturae;
     p.longinqua        = praecepta->longinqua;
@@ -768,8 +768,7 @@ castella_situs_index_statuas_parare (
                                    Piscina* piscina)
 {
     si (   !index || !praecepta || !piscina || index->statuae
-        || praecepta->lapis < ZEPHYRUM
-        || praecepta->lapis >= MURI_LAPIDES
+        || !muri_statua_colores_valent(&praecepta->colores)
         || praecepta->rudera < ZEPHYRUM || praecepta->rudera > C)
     {
         redde FALSUM;

@@ -42,6 +42,25 @@
                                        * primus pes muri et subtus */
 #define MURI_STATUA_GENERA  V     /* MURI_FACIES .. LIMEN_SUPERUM */
 
+/* colores lapidis unius, sRGB 0 .. 1. Vocans suos dare potest; tres
+ * parati sunt (muri_statua_colores) */
+nomen structura {
+    f64 facies[III];
+    f64 nucleus[III];          /* et rudera */
+    f64 angulus[III];          /* et limen superum */
+    f64 tabula[III];           /* fascia sine lateribus */
+    f64 later[III];            /* fascia latericia */
+    f64 muscus[III];
+    f64 lichen[III];
+    f64 muscus_mixtio[II];     /* quantum ad muscum: levis, densus */
+    f64 lichen_mixtio;
+    f64 cacumen_mixtio;        /* summa fracta */
+    b32 petra;                 /* VERUM: si texturae petram loci
+                                * habent, facies colorem medium eius
+                                * sumit, ceteri lapides pro rata */
+} MuriColores;
+
+/* lapides parati */
 enumeratio {
     MURI_LAPIS_GRANITUM = ZEPHYRUM,
     MURI_LAPIS_ARENARIUS,
@@ -83,22 +102,38 @@ nomen structura {
 } MuriStatuaSumma;
 
 /*
+ * muri_statua_colores - colores lapidis parati
+ *
+ * @lapis: MURI_LAPIS_*
+ *
+ * Redde: FALSUM si lapis ignotus aut colores NIHIL
+ */
+b32
+muri_statua_colores (
+            s32  lapis,
+    MuriColores* colores);
+
+/* sintne colores et mixtiones omnes intra 0 .. 1? */
+b32
+muri_statua_colores_valent (
+    constans MuriColores* colores);
+
+/*
  * muri_statua_materias_parare - materias muri addere
  *
- * @lapis:    MURI_LAPIS_*
+ * @colores:  lapidis
  * @lateres:  fasciae latericiae (VERUM) aut lapidis loci
  * @texturae: tegulae operis lapidei, aut NIHIL (colores plani).
  *            Imagines NON transcribuntur (castella-spec C20): vivere
- *            debent dum statua vivit. Si petra loci in eis est et
- *            lapis granitum, color muri color medius petrae est
+ *            debent dum statua vivit
  *
- * Redde: FALSUM si argumentum NIHIL, lapis ignotus aut structor
+ * Redde: FALSUM si argumentum NIHIL, colores extra fines aut structor
  *        materias non capit
  */
 b32
 muri_statua_materias_parare (
               StatuaStructor* structor,
-                         s32  lapis,
+        constans MuriColores* colores,
                          b32  lateres,
         constans MuriMateria* texturae,
           MuriStatuaMateriae* materiae);
@@ -168,7 +203,7 @@ muri_statua_murum_addere (
 s32
 muri_statua_materia_longinqua (
               StatuaStructor* structor,
-                         s32  lapis,
+        constans MuriColores* colores,
         constans MuriMateria* texturae);
 
 b32
