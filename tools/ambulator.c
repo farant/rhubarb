@@ -55,9 +55,11 @@
  *                DIR/petitio apparet, quadrum in DIR/ambulator.png
  *                scribitur et petitio deletur
  * -machina       pictor machinae graphicae cum luce ab initio (vide
- *                infra)
+ *                infra). ORDINARIUS ubi homo ludit, cum -liber;
+ *                cursibus occultis, passu fixo et -imago petendus
  * -machina-plana pictor machinae sine luce (pictura programmatis)
  * -sine-machina  machina graphica non creatur: via vetus tota
+ *                (tabula tremore puncti)
  * -terrenum N    SOLUM SINE FINE ex semine N (terrenum_tesserae.h):
  *                locus voluminis non legitur; tesserae circa personam
  *                struuntur (una per quadrum) et procul dimittuntur.
@@ -8772,6 +8774,23 @@ _homo_ludit (
         && optiones->fumus == ZEPHYRUM && !optiones->passus.activus;
 }
 
+/* homo mundum LUCE pictum et oculo libero accipit: tabula tremore
+ * puncti (via vetus) solum petita datur (-sine-machina, aut clavis P).
+ * Cursus occulti, passus fixi et imagines scriptae ut dicti manent */
+interior vacuum
+_pictorem_iudicare (
+    Optiones* optiones)
+{
+    si (   !_homo_ludit(optiones) || optiones->via_imaginis
+        || optiones->machina || optiones->machina_plana
+        || optiones->sine_machina)
+    {
+        redde;
+    }
+    optiones->machina      = VERUM;
+    optiones->visus_liber  = VERUM;
+}
+
 /* an index personarum ante mundum pateat. Homo qui nihil de mundo
  * dicit mundum ordinarium accipit; quaevis optio mundi recta ducit */
 interior vacuum
@@ -8988,6 +9007,7 @@ principale (
         redde usum_imprimere();
     }
     _electionem_iudicare(&optiones);
+    _pictorem_iudicare(&optiones);
     si (optiones.ad_castellum && optiones.terrenum >= ZEPHYRUM)
     {
         TerrenumRegio regio = ambulator_regio((i32)optiones.terrenum,

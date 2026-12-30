@@ -15,6 +15,7 @@
 #define RIVUS_LAMINAE      VI
 #define RIVUS_NITORIS      VII
 #define RIVUS_CATERVAE     VIII
+#define RIVUS_MICAE        IX
 
 #define STRIAE_MINIMAE   IV
 #define STRIAE_MAXIMAE   CXXVIII
@@ -189,11 +190,17 @@ _fracturam_pingere (
     s32 tonus;
     s32 granum;
     s32 constantia;
+    s32 vis;
     s32 factor;
     s32 color[III];
     i32 k;
     i32 c;
 
+    /* striae alibi clarae, alibi fere nullae: aequales ubique lignum
+     * essent */
+    vis = fixus_duc(lapis->vis, UNUM / V + (fixus_gradatio(
+        (UNUM * XXX) / C, (UNUM * LXX) / C, fixus_moles(u, v, III, II,
+            lapis->semen + RIVUS_CATERVAE)) * IV) / V);
     /* flexus lenis: striae undant, sed numquam se secant */
     flexus = fixus_moles(u, v, II, II, lapis->semen + RIVUS_FLEXUS)
         - DIMIDIUM;
@@ -217,10 +224,10 @@ _fracturam_pingere (
     granum = _granum(lapis, u, t, XX);
     tonus  = fixus_misce(DIMIDIUM, lapis->toni[k], constantia);
     /* tonus striae +- XXX centesimae, granum +- IV, rima ad LX */
-    factor = UNUM + fixus_duc(lapis->vis, fixus_duc(tonus - DIMIDIUM,
+    factor = UNUM + fixus_duc(vis, fixus_duc(tonus - DIMIDIUM,
         (UNUM * LX) / C));
     factor += fixus_duc(granum - DIMIDIUM, (UNUM * VIII) / C);
-    factor = fixus_duc(factor, UNUM - fixus_duc(lapis->vis,
+    factor = fixus_duc(factor, UNUM - fixus_duc(vis,
         fixus_duc(rima, (UNUM * LX) / C)));
     /* margo fractus obscurior: ad dimidium cum plena obscuritate */
     factor = fixus_duc(factor, UNUM - lapis->obscuritas / II);
@@ -231,9 +238,9 @@ _fracturam_pingere (
     superficies_miscere(s, x, y, color,
         fixus_misce(DIMIDIUM, fixus_coge(lapis->altitudines[k]
             + (granum - DIMIDIUM) / VIII - rima / II, ZEPHYRUM, UNUM),
-            lapis->vis),
+            vis),
         (UNUM * XCIV) / C,
-        UNUM - fixus_duc(lapis->vis, rima / II), UNUM);
+        UNUM - fixus_duc(vis, rima / II), UNUM);
 }
 
 interior vacuum
@@ -252,6 +259,12 @@ _laminam_pingere (
     s32 macula;
     s32 granum;
     s32 factor;
+    s32 mica;
+    s32 prima;
+    s32 secunda;
+    s32 a_x;
+    s32 a_y;
+    i32 signum;
     s32 asperitas;
     s32 color[III];
     i32 c;
@@ -278,6 +291,17 @@ _laminam_pingere (
     asperitas = (UNUM * XC) / C - fixus_duc(lapis->nitor, fixus_duc(
         UNUM / IV + (fixus_gradatio(UNUM / III, (UNUM * II) / III,
             macula) * III) / IV, (UNUM * LX) / C));
+    /* squamae micae: rarae, in maculis nitidis solis (10.2.6) */
+    fixus_cellulae(u, v, LXXX, lapis->semen + RIVUS_MICAE, &prima,
+        &secunda, &signum, &a_x, &a_y);
+    mica = fixus_fortuitum(signum, I, lapis->semen + RIVUS_MICAE)
+            < fixus_duc(macula, UNUM / III) && prima < UNUM / III
+        ? lapis->nitor : ZEPHYRUM;
+    per (c = ZEPHYRUM; c < III; c++)
+    {
+        color[c] = fixus_duc(color[c], UNUM + mica / IV);
+    }
+    asperitas = fixus_misce(asperitas, (UNUM * XXII) / C, mica);
     superficies_miscere(s, x, y, color,
         fixus_coge((gradus * II * UNUM) / (GRADUS_LAMINAE * III)
             + fixus_duc(UNUM - margo, UNUM / X)

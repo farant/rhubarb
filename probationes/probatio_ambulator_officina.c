@@ -317,6 +317,7 @@ _sectio_schistus (
 {
                          Orbis* w = _orbem(c, "officina_schistus");
     AmbulatorOfficinaPraecepta  p;
+                     character  linea[GENITOR_TABELLA_LINEA_MAXIMA];
                            f32  ante;
                            s32  k;
 
@@ -326,9 +327,23 @@ _sectio_schistus (
     p.mundus   = "inclinationes";
     CREDO_NECESSE (ambulator_officina_parare(&w->o, &p));
     CREDO_VERUM (w->o.scaena != NIHIL);
+
+    CREDO_GRADUS("inclinatio a mundo tenetur: tabella id dicit");
+    CREDO_VERUM (w->o.tabella.fixa[ZEPHYRUM]);
+    CREDO_FALSUM (w->o.tabella.fixa[I]);
+    w->o.tabella.aperta   = VERUM;
+    w->o.tabella.electus  = ZEPHYRUM;
+    CREDO_FALSUM (genitor_tabella_mutare(&w->o.tabella, I));
+    CREDO_FALSUM (genitor_tabella_dispersionem_mutare(&w->o.tabella,
+        I));
+    CREDO_VERUM (genitor_tabella_lineam(&w->o.tabella, ZEPHYRUM,
+        linea));
+    CREDO_VERUM (strstr(linea, "set by world") != NIHIL);
+    w->o.tabella.aperta = FALSUM;
     p.mundus = "schistus";
     CREDO_NECESSE (ambulator_officina_parare(&w->o, &p));
     CREDO_VERUM (w->o.scaena != NIHIL);
+    CREDO_FALSUM (w->o.tabella.fixa[ZEPHYRUM]);
 
     CREDO_GRADUS("inclinatio inter ordines primos est et rem mutat");
     CREDO_VERUM (_clavem(w, EVENTUS_CODEX_TABULA));

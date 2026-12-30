@@ -42,3 +42,6 @@
 - Changing the schist changes `probationes/fixa/mundi_vestigia.txt`.
   A queued Windows run builds the tree as it is when its turn comes,
   not as it was when queued: do not edit while one waits.
+- Fran liked the direction but not the wood look. `striae` now varies in
+  strength over the face (strong patches, nearly bare patches), default
+  0.6, and shiny patches of the sheet faces carry a few mica flecks.

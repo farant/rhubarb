@@ -304,6 +304,10 @@ genitor_tabella_mutare (
         t->versio++;
         redde VERUM;
     }
+    si (t->fixa[t->electus])
+    {
+        redde FALSUM;
+    }
     ante = t->petitio.valores[t->electus];
     (vacuum)genitor_valorem_gradi(t->genitor, &t->petitio, t->electus,
         gradus);
@@ -326,6 +330,10 @@ genitor_tabella_dispersionem_mutare (
 
     si (   !t || !t->genitor || !t->aperta || gradus == ZEPHYRUM
         || t->electus >= (s32)genitor_parametra_numerus(t->genitor))
+    {
+        redde FALSUM;
+    }
+    si (t->fixa[t->electus])
     {
         redde FALSUM;
     }
@@ -491,6 +499,14 @@ genitor_tabella_lineam (
             (i32)ordo, t->petitio.valores[ordo]);
 
         descriptio = p->descriptio;
+        si (t->fixa[ordo])
+        {
+            sprintf(linea, "%-*.*s %*s", COLUMNAE_DESCRIPTIONIS,
+                COLUMNAE_DESCRIPTIONIS, descriptio,
+                COLUMNAE_VALORIS + I + COLUMNAE_DISPERSIONIS,
+                "set by world");
+            redde VERUM;
+        }
         si (optio)
         {
             /* nomen breve in columna valoris; longum sine
@@ -698,7 +714,9 @@ genitor_tabella_pingere (
         }
         alioquin
         {
-            _textum(md, x + LIMBUS, ly, linea, COLOR_TEXT);
+            _textum(md, x + LIMBUS, ly, linea, visi[k]
+                < (s32)genitor_parametra_numerus(t->genitor)
+                && t->fixa[visi[k]] ? COLOR_TEXT_DIM : COLOR_TEXT);
         }
         ly += LINEA_ALTITUDO;
     }

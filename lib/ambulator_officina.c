@@ -129,8 +129,10 @@ _scaenam_describere (
                      AmbulatorOfficina* o,
                GenitorScaenaDescriptio* d)
 {
-    constans GenitorTabella* t = &o->tabella;
+    GenitorTabella* t = &o->tabella;
 
+    genitor_scaena_plagula_fixa(o->plagula_valet ? &o->plagula : NIHIL,
+        t->genitor, t->fixa);
     si (o->plagula_valet)
     {
         genitor_scaena_plagula_applicare(&o->plagula, t->genitor,

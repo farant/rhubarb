@@ -31,13 +31,13 @@ hic_manens constans GenitorParametrum PARAMETRA_SCHISTI[
     { "tonus", "2.2 gray: 0 = slate .. 1 = pale",
         0.0f, 1.0f, 0.45f, 0.05f },
     { "striae", "8.1.2 stripes on broken edges",
-        0.0f, 1.0f, 0.7f, 0.05f },
+        0.0f, 1.0f, 0.6f, 0.05f },
     { "stria_crassa", "8.1.2 stripe thickness (in)",
         0.75f, 12.0f, 3.0f, 0.25f },
     { "obscuritas", "10.2.1 darker broken edges",
         0.0f, 1.0f, 0.3f, 0.05f },
     { "nitor", "8.1.1 sheen on the sheet faces",
-        0.0f, 1.0f, 0.5f, 0.05f }
+        0.0f, 1.0f, 0.65f, 0.05f }
 };
 
 hic_manens constans GenitorCoetus COETUS_SCHISTI[IV] = {

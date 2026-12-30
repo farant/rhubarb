@@ -41,6 +41,9 @@ nomen structura {
     constans Genitor* genitor;
       GenitorPetitio  petitio;
                  f32  dispersiones[GENITOR_PARAMETRA_MAXIMA];
+                 b32  fixa[GENITOR_PARAMETRA_MAXIMA]; /* mundus valorem
+                                        * tenet: non mutatur, et
+                                        * linea id dicit */
                  b32  aperta;
                  s32  electus;   /* ordo: 0 .. ordines - I */
                  s32  coetus;    /* coetus monstratus */
