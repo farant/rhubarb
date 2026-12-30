@@ -1,5 +1,6 @@
 #include "orbis_terrenum.h"
 #include "mathematica.h"
+#include "orbis_insulae_loca.h"
 
 /* unitates a ripa ubi solum subtile solum latum non mutat (ex toto
  * prope aquam, paulatim ultra) */
@@ -238,6 +239,9 @@ orbis_terrenum_insulam_parare (
       OrbisMundus  meus;
       OrbisInsula* insula;
     OrbisTerrenum* o;
+        OrbisAqua* aqua;
+ OrbisInsulaLocus  loca[ORBIS_INSULAE_LOCA_MAXIMA];
+              s32  n;
 
     si (vitium)
     {
@@ -255,6 +259,16 @@ orbis_terrenum_insulam_parare (
         redde NIHIL;
     }
     meus.campus = &insula->campus;
+    /* sinus montis: terra cavatur, deinde aqua denuo computatur */
+    aqua = orbis_aquam_computare(piscina, &meus, -latus / II,
+        -latus / II, latus);
+    si (!aqua)
+    {
+        redde NIHIL;
+    }
+    n = orbis_insulae_loca_circorum(insula, aqua, loca,
+        ORBIS_INSULAE_LOCA_MAXIMA);
+    orbis_insulae_circos_fodere(insula, loca, n);
     o = orbis_terrenum_parare(piscina, &meus, latus, regio, vitium);
     si (o)
     {
