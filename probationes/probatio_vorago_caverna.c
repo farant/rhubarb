@@ -17,12 +17,13 @@
 
 #define GRADUS_CASUS   900u       /* omnia missa: secundae XV */
 #define GRADUS_QUIETIS 1200u      /* post ultimam */
+#define ORDINES       XII
 #define CELERITAS_MAXIMA 0.1f     /* m/s: oculo quiescit */
 
 /* status post D gradus */
 hic_manens constans i32 SIGILLA[] = {
-    (i32)0xa5b7962fu, (i32)0x0fdf987du, (i32)0x3e6379a0u,
-    (i32)0x67d15ab7u, (i32)0x7917fbe2u
+    (i32)0xa7176cb4u, (i32)0x60feec61u, (i32)0x270c2df9u,
+    (i32)0x7c31156cu, (i32)0x0adf119cu
 };
 
 hic_manens  VoragoCampus campus;
@@ -129,11 +130,51 @@ _sectio_camporum (
         imprimere("  missae post %u, finis %u, vigilant %u, celerrima"
             " %.4f\n", missae, caverna.gradus, numeri.vigilantia,
             (f64)_celerrima());
+        CREDO_AEQUALIS_I32 (numeri.vigilantia, ZEPHYRUM);
         CREDO_VERUM (_celerrima() < CELERITAS_MAXIMA);
         CREDO_VERUM (missae > ZEPHYRUM && missae <= GRADUS_CASUS);
         CREDO_AEQUALIS_I32 (_extra(), ZEPHYRUM);
         CREDO_AEQUALIS_I32 (numeri.paria_omissa, ZEPHYRUM);
         CREDO_AEQUALIS_I32 (numeri.corpora, campus.numerus + I);
+        piscina_reficere(piscina, nota);
+    }
+}
+
+/* pratum ordinibus permixtis: ponderibus veris (vide PONDUS_MEDIUM in
+ * vorago_caverna.c) palus sub saxo acervum fere quartum quemque
+ * vigilem tenebat */
+interior vacuum
+_sectio_ordinum (
+    Piscina* piscina)
+{
+     i32 ordo;
+     i32 j;
+    Sors sors;
+
+    imprimere("--- pratum permixtum ---\n");
+    per (ordo = ZEPHYRUM; ordo < ORDINES; ordo++)
+    {
+        PiscinaNotatio nota = piscina_notare(piscina);
+
+        _parare(ZEPHYRUM, piscina);
+        sors_seminare(&sors, ordo + I, ZEPHYRUM);
+        per (j = caverna.numerus - I; j > ZEPHYRUM; j--)
+        {
+            i32 alter  = (i32)(sors_f32(&sors) * (f32)(j + I));
+            i32 res    = caverna.ordo[j];
+
+            alter                = alter > j ? j : alter;
+            caverna.ordo[j]      = caverna.ordo[alter];
+            caverna.ordo[alter]  = res;
+        }
+        dum (   !vorago_caverna_quiescit(&caverna)
+             && caverna.gradus < GRADUS_CASUS + GRADUS_QUIETIS)
+        {
+            vorago_caverna_gradi(&caverna, NIHIL);
+        }
+        imprimere("  ordo %u: finis %u, celerrima %.4f\n", ordo,
+            caverna.gradus, (f64)_celerrima());
+        CREDO_VERUM (vorago_caverna_quiescit(&caverna));
         piscina_reficere(piscina, nota);
     }
 }
@@ -184,6 +225,7 @@ principale (vacuum)
     credo_aperire(iudicis);
     CREDO_NECESSE (piscina != NIHIL);
     _sectio_camporum(piscina);
+    _sectio_ordinum(piscina);
     _sectio_vacua(piscina);
     _sectio_oculi();
     credo_imprimere_compendium();

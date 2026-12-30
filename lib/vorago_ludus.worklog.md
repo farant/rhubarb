@@ -219,3 +219,13 @@ the speed and the camera feel right has to be judged by hand.
   that is how to check the device part without disturbing anyone.
 - sonus_brevis needs an open sonus_ambiens, and that refuses to open
   without a layer. vorago_sonus gives it one that never sounds.
+
+## 2026-12-30 - the pit evens out weights
+
+A thing in the pit weighs 100 kg (m / 100 kg)^(1/3): a 12 kg post 49 kg, a
+3.8 t rock 336 kg. With real weights a rock sinks right through a post
+under it and the pile never rests (lib/corpora_solutor.worklog.md). The
+meadow's pile in level order rested never, now after 11 s. Test:
+_sectio_ordinum in probatio_vorago_caverna, 12 shuffled meadow piles, 6 of
+them restless with real weights, none now. The levels themselves keep real
+weights; recorded ghosts and best times are not touched.

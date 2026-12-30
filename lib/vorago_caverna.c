@@ -23,6 +23,11 @@
 #define ANGULUS_AUREUS    2.39996323
 #define MORAE             II
 #define SPATIUM           0.05f
+/* pondera acervi: palus XII chiliogrammatum sub saxo trium milium
+ * premitur donec saxum totum eum transit, nec umquam quiescit. Hic
+ * ergo pondus fit PONDUS_MEDIUM (m / PONDUS_MEDIUM)^(1/3) */
+#define PONDUS_MEDIUM     100.0f   /* chiliogrammata */
+#define PONDERIS_POTENTIA (1.0 / 3.0)
 
 interior i32
 _maior (
@@ -117,6 +122,36 @@ _volumen_metiri (
         }
         *volumen += moles.moles;
     }
+    redde VERUM;
+}
+
+/* per quantum densitas rei in caverna multiplicatur */
+interior b32
+_levamen (
+    constans VoragoCampus* campus,
+                      i32  res,
+                      f32* levamen)
+{
+    constans VoragoForma* f = &campus->formae[campus->res[res].forma];
+         CorporaConvexum  convexum;
+            CorporaForma  forma;
+            CorporaMoles  moles;
+                     f32  pondus = 0.0f;
+                     i32  j;
+
+    per (j = ZEPHYRUM; j < f->partium; j++)
+    {
+        si (   vorago_rei_pars(campus, res, j, &convexum, &forma)
+               != CORPORA_CONVEXUM_BONUM
+            || !corpora_moles_formae(&forma, f->densitas
+                * f->partes[j].densitas, &moles))
+        {
+            redde FALSUM;
+        }
+        pondus += moles.moles;
+    }
+    *levamen = (f32)mathematica_potentia((f64)(pondus / PONDUS_MEDIUM),
+        PONDERIS_POTENTIA - 1.0);
     redde VERUM;
 }
 
@@ -237,8 +272,13 @@ _rem_mittere (
           CorporaMateria  materia = corpora_materia_ordinaria();
             CorporaSitus  situs;
       StereometriaVector  gyrus;
+                     f32  levamen;
                      i32  j;
 
+    si (!_levamen(c->campus, res, &levamen))
+    {
+        redde FALSUM;
+    }
     situs.positio      = locus;
     situs.versio       = r->versio;
     materia.frictio    = f->frictio;
@@ -247,7 +287,8 @@ _rem_mittere (
         &situs);
     per (j = ZEPHYRUM; j < f->partium; j++)
     {
-        materia.densitas = f->densitas * f->partes[j].densitas;
+        materia.densitas = f->densitas * f->partes[j].densitas
+            * levamen;
         si (   vorago_rei_pars(c->campus, res, j, &convexum, &forma)
                != CORPORA_CONVEXUM_BONUM
             || !corpora_formam_addere(c->mundus, c->corpora[res],

@@ -126,7 +126,8 @@ fauces_petere (
               f32  dt);
 
 /* post gradum mundi. Devoratum est quod totum infra solum est; semel
- * nuntiatur. Quae infra profunditatem sunt e mundo tolluntur.
+ * nuntiatur. Quae infra profunditatem sunt e mundo tolluntur, et
+ * quae devorata per os redire incipiunt: nihil bis apparet.
  *
  * @devorati: indices in @cibi, tot quot @numerus; NIHIL licet
  *
