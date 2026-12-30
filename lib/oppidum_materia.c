@@ -131,7 +131,7 @@ _opus_generare (
     constans Imago* petra,
                i32  semen,
      TexturaGenita* exitus,
-              s32** relevum)
+              s32** eminentiae)
 {
     Superficies* s = superficies_creare(piscina, LATUS);
             s32  medius[III];
@@ -247,7 +247,7 @@ _opus_generare (
                 FIXUS_UNUM, tegit);
         }
     }
-    *relevum = s->altitudo;
+    *eminentiae = s->altitudo;
     redde superficies_finire(s, FIXUS_UNUM * V / M, piscina, exitus);
 }
 
@@ -255,13 +255,13 @@ _opus_generare (
  * Tectorium: calx super opus, passim lapsa
  * ================================================== */
 
-/* relevum: altitudines in partibus FIXUS_UNUM ut operis (iunctura
+/* eminentiae: altitudines in partibus FIXUS_UNUM ut operis (iunctura
  * 0.30, lapis 0.56 .. 0.85); calx crassitudinem suam supra lapidem
  * habet. Declivitas per eundem factorem ac superficies_finire operi
  * dat, ergo lapides nudi iidem intra et extra calcem videntur */
 #define CALCIS_SUMMUM      C_PARTES(130)
 #define CALCIS_UNDA        C_PARTES(70)
-#define RELEVI_FACTOR      (FIXUS_UNUM * V / M * (LATUS / II))
+#define EMINENTIAE_FACTOR      (FIXUS_UNUM * V / M * (LATUS / II))
 
 /* CAMPUS LENTUS: strepitus latus in craticula (pixelum quartum quodque)
  * computatus, inter puncta linearis: pars magna temporis servatur */
@@ -317,7 +317,7 @@ interior b32
 _tectorium_generare (
                 Piscina* labor,
          constans Imago* opus,
-           constans s32* relevum,
+           constans s32* eminentiae,
                     i32  semen,
                 Piscina* piscina,
          OppidumMateria* exitus)
@@ -397,7 +397,7 @@ _tectorium_generare (
             s32 apertura;
             i8* f = exitus->tectorium_physica.pixela + locus * IV;
 
-            altitudo[locus] = fixus_misce(relevum[lapis],
+            altitudo[locus] = fixus_misce(eminentiae[lapis],
                 CALCIS_SUMMUM + fixus_duc(CALCIS_UNDA, unda)
                     + fixus_duc(C_PARTES(6), granum), calx);
             per (k = ZEPHYRUM; k < OPPIDUM_TECTORII_COLORES; k++)
@@ -446,9 +446,9 @@ _tectorium_generare (
                 % OPPIDUM_TECTORII_LATITUDO);
             /* ut superficies_finire: viride sursum */
             s32 nx = -fixus_duc(altitudo[medius + d]
-                - altitudo[medius + s], RELEVI_FACTOR);
+                - altitudo[medius + s], EMINENTIAE_FACTOR);
             s32 ny = fixus_duc(altitudo[post + i] - altitudo[ante + i],
-                RELEVI_FACTOR);
+                EMINENTIAE_FACTOR);
             s32 longitudo = (s32)fixus_radix((i64)((s64)nx * nx
                 + (s64)ny * ny + (s64)FIXUS_UNUM * FIXUS_UNUM));
             i8* n = exitus->tectorium_normales.pixela
@@ -671,7 +671,7 @@ oppidum_materiam_generare (
 {
     TexturaGenita  opus;
     MuriMateriaQuadrata  arcuum;
-    s32* relevum = NIHIL;
+    s32* eminentiae = NIHIL;
     TexturaGenita  t;
           Piscina* labor;
               b32  bene;
@@ -691,13 +691,13 @@ oppidum_materiam_generare (
     arcuum.cellula        = 1.0;
     arcuum.ordo_altitudo  = 0.5;
     arcuum.inaequalitas   = 0.6;
-    bene = _opus_generare(labor, petra, semen, &opus, &relevum)
+    bene = _opus_generare(labor, petra, semen, &opus, &eminentiae)
         && _texturam_transcribere(piscina, &opus, &exitus->opus)
         && muri_materia_quadrata_generare(piscina, petra,
             petra ? 4.0f : 0.0f, semen, &arcuum, &exitus->arcuum)
         && _viam_generare(piscina, &opus.color, semen,
             &exitus->via);
-    bene = bene && _tectorium_generare(labor, &opus.color, relevum,
+    bene = bene && _tectorium_generare(labor, &opus.color, eminentiae,
         semen, piscina, exitus);
     bene = bene && _tegulas_generare(labor, semen, &t)
         && _texturam_transcribere(piscina, &t, &exitus->tegulae)
