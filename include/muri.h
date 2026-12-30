@@ -120,7 +120,8 @@ nomen structura {
 /* apertura in cursu recto: fenestra aut ostium. Limen superum
  * bibliotheca ipsa ponit. Lapides integri tolluntur, non secantur:
  * latera dentata sunt, et spatium liberum usque ad cellulam unam
- * angustius esse potest quam II * latitudo */
+ * angustius esse potest quam II * latitudo. Latera recta:
+ * MuriPraecepta.angulares.aperturae */
 nomen structura {
     s32 cursus;         /* index anguli unde cursus incipit */
     f64 s;              /* medium: distantia ab eo angulo */
@@ -219,6 +220,27 @@ nomen structura {
     s32 limen;          /* trabs super aperturam */
 } MuriLapis;
 
+/* lapides angulares (muri_anguli.h): maiores, per ordines longi et
+ * breves; 0: nulli */
+nomen structura {
+    f64 longior;        /* ab angulo, in facie una ... */
+    f64 brevior;        /* ... et in altera */
+    b32 aperturae;      /* et ad latera fenestrarum et arcuum: latera
+                         * recta, limen superum trabs una */
+    f64 trabs;          /* quantum trabs utrimque iaceat; 0:
+                         * bibliotheca eligit */
+} MuriAngulares;
+
+/* pes in clivo (muri_pes.h); omnia 0: murus in ordinibus integris
+ * incipit */
+nomen structura {
+    b32 sequitur;       /* lapides imi ad humum secantur */
+    f64 mersio;         /* quantum infra humum; 0: dimidius ordo */
+    b32 libratus;       /* cursus omnes eundem ordinem primum habent,
+                         * ergo idem summum, qualiscumque humus: */
+    f64 y;              /* ... altitudinem hanc (ordo proximus) */
+} MuriPes;
+
 /* praecepta muri unius */
 nomen structura {
     MuriLapis lapis;
@@ -227,6 +249,8 @@ nomen structura {
           b32 fines_recti;     /* via aperta: ordines impares ad
                                 * initium extenduntur, ne finis
                                 * dentatus sit */
+          MuriAngulares angulares;
+          MuriPes pes;
           f64 crassitudo;
           f64 turris;          /* radius turrium castelli */
           s32 pinnae;
@@ -292,6 +316,8 @@ nomen structura {
     s32 arcus;          /* a cuius anulo secatur; -I: a nullo */
     b32 mutata;         /* non cellula tota: forma e_x muri_arcus.h */
     b32 absumpta;       /* residuum minimum: cuneus id fert */
+    b32 angularis;      /* lapis maior (muri_anguli.h) */
+    b32 trabs;          /* fine utroque iacet, aut cadit */
 } MuriSectio;
 
 nomen structura {
@@ -329,13 +355,17 @@ nomen structura {
                                  * basis * ordo_altitudo incipit */
            f64 ordo_altitudo;
 
-    /* a muri_struere, si arcus aut fines recti petuntur (aliter
+    /* a muri_struere, si arcus, anguli, pes aut fines recti
+     * petuntur (aliter
      * NIHIL / 0) */
               s32  arcus_numerus;
  MuriArcusPositus* arcus;
               s32  cunei_numerus;
        MuriCuneus* cunei;
        MuriSectio* sectiones;   /* ordo * loci + locus */
+              f64* humi;        /* muri_pes.h: lineae IV */
+              s32  humi_puncta;
+              f64  mersio;
               s32* fulcra;      /* bina per idem: cellula (stratum 0);
                                  * -I nulla, -II ut altera */
 } Murus;

@@ -37,7 +37,8 @@ enumeratio {
     MURI_LATUS_POSTERIUS,
     MURI_LATUS_ANULI,           /* cellula: cuneus 'cuneus'; cuneus:
                                  * murus super anulum */
-    MURI_LATUS_APERTURAE        /* intrados: semper patet */
+    MURI_LATUS_APERTURAE,       /* intrados: semper patet */
+    MURI_LATUS_HUMI             /* ad clivum sectum: sub humo */
 };
 
 /* polygonum convexum, contra horologium (s dextrorsum, y sursum).
@@ -61,14 +62,15 @@ muri_arcus_cuneos_numerare (
  * apertas tollere, sectiones et fulcra computare
  *
  * Redde: FALSUM si memoria deficit aut arcus stare non potest: cursus
- *        nullus, apertura cellula angustior, nimis prope angulum
+ *        nullus, apertura cellula angustior, nimis prope angulum;
+ *        aut anguli pravi (muri_anguli.h)
  */
 b32
 muri_arcus_ponere (
                    Piscina* piscina,
                      Murus* m,
     constans MuriConsilium* consilium,
-                       b32  fines_recti);
+    constans MuriPraecepta* praecepta);
 
 /*
  * muri_lapidis_partes - forma lapidis in cellula, sive ordinis sive

@@ -256,7 +256,9 @@ Stone walls that fall into ruin. They know nothing of castles.
 |---|---|---|
 | `muri` | One wall, stone by stone, and how it falls down over the ages. | `muri_struere(piscina, &consilium, &praecepta, altitudo, datum)` |
 | `muri_arcus` | Round arches of wedge stones over doors, windows and lanes, and the exact shape of every cut stone. Off unless the plan asks for them. | fill `MuriConsilium.arcus`; `muri_lapidis_partes(murus, cellula, partes, maximum)` |
-| `muri_statua` | Turns a ruined wall into a model. | `muri_statua_murum_longinquum_addere(s, materia, murus, &facies)` |
+| `muri_anguli` | Corner stones that alternate long and short, straight sides at doors and windows, and a solid shape per stone. Off unless asked for. | set `MuriPraecepta.angulares`; `muri_partis_solidum(murus, &pars, stratum, contractio, &solidum)` |
+| `muri_pes` | Walls on a slope: level courses, foot stones cut to the ground on each side of the wall, one level top if asked. Off unless asked for. | set `MuriPraecepta.pes`; `muri_humus(murus, linea, s)` |
+| `muri_statua` | Turns a ruined wall into a model. A house nobody enters can leave out what is never seen (`MuriStatuaMateriae.clausura`): about a quarter of the triangles. | `muri_statua_murum_longinquum_addere(s, materia, murus, &facies)` |
 | `muri_materia` | The stone and brick textures. | `muri_materia_generare(piscina, petra, tegula, semen, &materia)` |
 | `muri_aureum` | Reads the reference walls that the tests compare with. | `muri_aureum_legere(piscina, via, &aureum)` |
 
