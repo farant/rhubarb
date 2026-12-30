@@ -123,3 +123,8 @@ games is open. A running job is left alone.
 
 Mixed copies: every runner decides with the program it was started with, so
 trees with an older `ordo` do not hold.
+
+Same day: **off by default.** Fran does not mind the load; the question about
+the short freeze was whether something was wrong with the game. The watch
+stays for days when it matters: `touch ~/.rhubarb/ordo/ludus.observa` for all
+jobs, `ORDO_LUDUS=1` for one.

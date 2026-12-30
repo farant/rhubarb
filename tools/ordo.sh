@@ -31,14 +31,15 @@
 # exitus). Custos mortuus: arbor processuum cum eo moritur, ordo liber
 # est (exitus 137). Servantur C recentissimi.
 #
-# LUDUS APERTUS (Windows): dum ludus noster fenestram VISIBILEM habet,
-# cursus novus non incipit; qui currit pergit; ludo clauso ordo sponte
-# pergit. Ludus qui XV minutas in fronte non fuit, ludus occultus
-# (-occulta) et fenestra cursus ipsius neminem tenent. Solum spectatur:
-# focus, claves, nuntii nulli. -quis dicit quid et ex quo teneat.
-# DESINERE:  touch ~/.rhubarb/ordo/ludus.neglege   omnibus, statim
-#            (rm eiusdem iterum incipit)
-#            ORDO_LUDUS=0 ./tools/ordo.sh ...      cursui uni
+# LUDUS APERTUS (Windows; ORDINARIE NON OBSERVATUR). Si observatur:
+# dum ludus noster fenestram VISIBILEM habet, cursus novus non incipit;
+# qui currit pergit; ludo clauso ordo sponte pergit. Ludus qui XV minutas
+# in fronte non fuit, ludus occultus (-occulta) et fenestra cursus ipsius
+# neminem tenent. Solum spectatur: focus, claves, nuntii nulli. -quis
+# dicit quid et ex quo teneat.
+# OBSERVARE:  touch ~/.rhubarb/ordo/ludus.observa   omnibus, statim
+#             (rm eiusdem desinit)
+#             ORDO_LUDUS=1 (aut 0) ./tools/ordo.sh ...   cursui uni
 #
 # stdin mandati VACUUS est. Processus qui post finem mandati supersunt
 # occiduntur. Cursus intra cursum statim currit (ORDO_INTUS).

@@ -323,8 +323,10 @@ _ludus_tenet (
               character  hora[XVI];
               character  programma[ORDO_PROGRAMMA_MAXIMUM];
 
-    si (   _ex_ambitu("ORDO_LUDUS", I) == ZEPHYRUM
-        || ordo_ludus_neglegitur(c->sedes, piscina))
+    /* ordinarie non quaeritur; ambitus plagulae praestat */
+    si (_ex_ambitu("ORDO_LUDUS",
+            ordo_ludus_observatur(c->sedes, piscina) ? I : ZEPHYRUM)
+        == ZEPHYRUM)
     {
         redde FALSUM;
     }
@@ -864,7 +866,7 @@ _mittere (
     redde _sequi(sedes, numerus, o.tace);
 }
 
-/* versus de ludo: cur nihil novi incipiat, aut quod non quaeritur */
+/* versus de ludo: cur nihil novi incipiat */
 interior vacuum
 _ludum_nuntiare (
     constans character* sedes,
@@ -874,12 +876,6 @@ _ludum_nuntiare (
     OrdoLudus ludus;
     character hora[XVI];
 
-    si (ordo_ludus_neglegitur(sedes, piscina))
-    {
-        imprimere("LUDUS     non quaeritur (%s/ludus.neglege adest)\n",
-            sedes);
-        redde;
-    }
     ordo_ludum_legere(sedes, &ludus, piscina);
     si (   nunc - ludus.visum > ORDO_LUDUS_LACUNA_S
         || !ordo_ludus_tenet(&ludus, nunc,
@@ -888,7 +884,7 @@ _ludum_nuntiare (
         redde;
     }
     imprimere("LUDUS     %s apertus ab %s (%s): nihil novi incipit donec"
-        " clauditur. Neglegere: touch %s/ludus.neglege\n",
+        " clauditur. Desinere: rm %s/ludus.observa\n",
         ludus.programma, _horam_scribere(ludus.ab, hora),
         ordo_mora_scribere(nunc - ludus.ab, piscina), sedes);
 }

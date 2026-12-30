@@ -24,8 +24,8 @@
 # XI.   sera vetus (ubi python): tenens vetus novum tenet, gravis et
 #       levis novi veterem tenent, vetus intra novum statim currit
 # XII.  ludus apertus (Windows): fenestra visibilis cursus novos tenet,
-#       occulta aut cursus ipsius non; oblitus, ORDO_LUDUS=0 et
-#       ludus.neglege solvunt
+#       occulta aut cursus ipsius non; oblitus et ORDO_LUDUS=0
+#       solvunt; sine ludus.observa et ORDO_LUDUS non quaeritur
 # Greges VI simul currunt (A I IX X, B II IV XI, C III, D V VI, E VII
 # VIII, F XII); argumentum unum gregem solum currit.
 # Exitus 0 sanum | 1 FRACTUM.
@@ -279,11 +279,12 @@ else
     ! quis_habet LUDUS; credo $? "-quis tacet ludo clauso"
 
     ludere 120
-    n1="$(ORDO_LUDUS=0 mittere a true)"; intra "$n1" 15; credo $? "ORDO_LUDUS=0: cursus incipit"
-    n1="$(mittere a true)"; sleep 4; ! finitus "$n1"; credo $? "sine eo exspectat"
-    : > "$ORDO_SEDES/ludus.neglege"; intra "$n1" 15; credo $? "ludus.neglege: exspectans incipit"
-    "$O" -quis | grep -q "non quaeritur"; credo $? "-quis id dicit"
-    rm "$ORDO_SEDES/ludus.neglege"
+    unset ORDO_LUDUS
+    n1="$(mittere a true)"; intra "$n1" 15; credo $? "ordinarie non observatur: cursus incipit"
+    : > "$ORDO_SEDES/ludus.observa"; n1="$(mittere a true)"; sleep 4; ! finitus "$n1"; credo $? "ludus.observa: exspectat"
+    n2="$(ORDO_LUDUS=0 mittere b true)"; rm "$ORDO_SEDES/ludus.observa"; intra "$n1" 15; credo $? "ea sublata exspectans incipit"
+    : > "$ORDO_SEDES/ludus.observa"; intra "$n2" 15; n1="$(ORDO_LUDUS=0 mittere a true)"; intra "$n1" 15; credo $? "ORDO_LUDUS=0 plagulae praestat"
+    rm "$ORDO_SEDES/ludus.observa"; export ORDO_LUDUS=1
     n1="$(ORDO_LUDUS_OBLITUS_S=6 mittere a true)"; intra "$n1" 25; credo $? "ludus oblitus neminem tenet"
     desinere; n1="$(mittere a true)"; intra "$n1" 15
 

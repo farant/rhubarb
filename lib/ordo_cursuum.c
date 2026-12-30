@@ -1035,10 +1035,10 @@ ordo_ludum_scribere (
 }
 
 b32
-ordo_ludus_neglegitur (
+ordo_ludus_observatur (
     constans character* sedes,
                Piscina* piscina)
 {
     redde filum_existit(
-        _iungere(sedes, "/ludus.neglege", "", piscina));
+        _iungere(sedes, "/ludus.observa", "", piscina));
 }

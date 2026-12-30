@@ -423,11 +423,11 @@ _sectio_ludus (
     m = ordo_ludum_promovere(&m, FALSUM, FALSUM, "", t + 9015, 900);
     CREDO_FALSUM (ordo_ludus_tenet(&m, t + 9015, 900));
     /* clavis */
-    CREDO_FALSUM (ordo_ludus_neglegitur(sedes, p));
+    CREDO_FALSUM (ordo_ludus_observatur(sedes, p));
     via = (character*)piscina_allocare(p, strlen(sedes) + XXXII);
-    sprintf(via, "%s/ludus.neglege", sedes);
+    sprintf(via, "%s/ludus.observa", sedes);
     CREDO_VERUM (ordo_plagulam_scribere(via, "", p));
-    CREDO_VERUM (ordo_ludus_neglegitur(sedes, p));
+    CREDO_VERUM (ordo_ludus_observatur(sedes, p));
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

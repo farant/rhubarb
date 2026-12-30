@@ -17,7 +17,7 @@
  *   cursus/<n>/         tessera, status, ultimum, argumenta,
  *                       effusio.txt, erratum.txt, exitus
  *   ludus               ludus apertus qui ordinem tenet (OrdoLudus)
- *   ludus.neglege       si adest, ludi non quaeruntur
+ *   ludus.observa       si adest, ludi quaeruntur (aliter non)
  *
  * Hic tabula et regulae solae; processus et serae in ordo_hospes.h,
  * ansae in tools/ordo.c, usus in tools/ordo.sh. */
@@ -82,9 +82,10 @@ nomen structura {
      constans character* fixae;
 } OrdoPondus;
 
-/* LUDUS APERTUS (Windows solum). Franciscus in machina ludit in qua
- * probationes currunt: dum ludus domus fenestram visibilem habet,
- * cursus novus non incipit; qui currit pergit. Ludus oblitus, qui
+/* LUDUS APERTUS (Windows solum). Ordinarie NON observatur: onus
+ * Francisco non obstat (2026-12-30). Ubi observatur: dum ludus domus
+ * fenestram visibilem habet, cursus novus non incipit; qui currit
+ * pergit. Ludus oblitus, qui
  * ORDO_LUDUS_OBLITUS_S in fronte non fuit, neminem tenet. */
 #define ORDO_LUDUS_OBLITUS_S 900
 
@@ -302,9 +303,9 @@ ordo_ludum_scribere (
     constans OrdoLudus* ludus,
                Piscina* piscina);
 
-/* Plagula sedes/ludus.neglege adest? Tum ludi omnino non quaeruntur. */
+/* Plagula sedes/ludus.observa adest? Aliter ludi non quaeruntur. */
 b32
-ordo_ludus_neglegitur (
+ordo_ludus_observatur (
     constans character* sedes,
                Piscina* piscina);
 
