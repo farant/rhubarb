@@ -79,7 +79,7 @@ _sectio_aqua (
             Statua* sicca;
             Statua* madida;
                f32  summa  = 0.0f;
-               f32  ima    = 1000.0f;
+               f32  infima  = 1000.0f;
                f32  retro  = 0.0f;
                f32  ante   = 0.0f;
                i32  k;
@@ -100,8 +100,8 @@ _sectio_aqua (
     {
         constans f32* v = madida->positiones + k * III;
 
-        summa  = v[I] > summa ? v[I] : summa;
-        ima    = v[I] < ima ? v[I] : ima;
+        summa   = v[I] > summa ? v[I] : summa;
+        infima  = v[I] < infima ? v[I] : infima;
         si (v[II] < -4.0f && v[I] > retro)
         {
             retro = v[I];
@@ -113,7 +113,7 @@ _sectio_aqua (
     }
     /* a labro summo (VIII unitates) ad stagnum pedis */
     CREDO_VERUM (summa > 5.0f && summa < 12.0f);
-    CREDO_VERUM (ima > 0.0f && ima < 0.5f);
+    CREDO_VERUM (infima > 0.0f && infima < 0.5f);
     CREDO_VERUM (retro > ante + 2.0f);
     piscina_destruere(piscina);
 }
