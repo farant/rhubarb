@@ -95,6 +95,8 @@ terrenum_petrae_ordinariae (
     p.unda      = 160.0f;
     p.venae     = 0.6f;
     p.zona      = 22.0f;
+    p.tabula    = NIHIL;
+    p.tabulae_datum = NIHIL;
     redde p;
 }
 
@@ -106,6 +108,11 @@ terrenum_petrae_confinium (
     f32 unda = petrae->unda > 1.0f ? petrae->unda : 1.0f;
     f32 v;
 
+    si (petrae->tabula)
+    {
+        redde petrae->tabula(petrae->tabulae_datum, punctum.x,
+            punctum.z);
+    }
     si (!(petrae->schistus > 0.0f))
     {
         redde -unda;

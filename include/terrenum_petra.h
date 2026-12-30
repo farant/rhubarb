@@ -27,6 +27,12 @@ nomen structura {
     f32 unda;         /* latitudo arearum petrae, in unitatibus */
     f32 venae;        /* 0 .. 1: densitas venarum prope confinium */
     f32 zona;         /* quousque venae a granito perveniant */
+    /* TABULA petrae alibi facta (ut insula, orbis_insula.h): distantia
+     * signata in unitatibus, supra 0 schistus. Pro formula TOTA valet
+     * (schistus, unda, altitudo puncti neglegitur); NIHIL: formula.
+     * Pura sit, datum vivat et maneat dum regio vivit */
+    TerrenumFormaAltitudo  tabula;
+          constans vacuum* tabulae_datum;
 } TerrenumPetrae;
 
 /* inclinatio et directio ex semine, dimidia pars schistus */
