@@ -192,9 +192,9 @@ nomen structura {
          OppidumArcus  arcus[OPPIDUM_ARCUS_MAXIMI];
           OppidumArea  area;
     /* +I: porta inferior ad dextram (x crescens), -I ad sinistram */
-                  s32  latus_portae;
-                  s32  cellarum;
-         OppidumCella  cellae[OPPIDUM_CELLAE_MAXIMAE];
+                  s32 latus_portae;
+                  s32 cellarum;
+         OppidumCella cellae[OPPIDUM_CELLAE_MAXIMAE];
     /* SOLUM: altitudines punctorum, ordo z primus; spatium ad opus
      * proximum (negativum intra opus) */
                   s32* altitudines;

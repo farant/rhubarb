@@ -55,8 +55,8 @@ nomen structura {
 } Optiones;
 
 nomen structura {
-      Imago  imago;
-        s32  scala;
+      Imago imago;
+        s32 scala;
 } Tabula;
 
 interior vacuum
@@ -119,7 +119,7 @@ _humum_pingere (
             s32 l = 168 + (h - e) * XXXII / U - (h - a) * XXXII / U
                 + h / U / II;
 
-            si (h / (IV * U) != e / (IV * U) || h / (IV * U) != a
+            si (   h / (IV * U) != e / (IV * U) || h / (IV * U) != a
                 / (IV * U))
             {
                 l -= XXV;
@@ -153,19 +153,19 @@ _quadrangulum (
 
     per (k = ZEPHYRUM; k < IV; k++)
     {
-        p_x[k] = _ad_x(t, x[k]);
-        p_y[k] = _ad_y(t, z[k]);
-        a = p_x[k] < a ? p_x[k] : a;
-        u = p_x[k] > u ? p_x[k] : u;
-        s = p_y[k] < s ? p_y[k] : s;
-        m = p_y[k] > m ? p_y[k] : m;
+        p_x[k]  = _ad_x(t, x[k]);
+        p_y[k]  = _ad_y(t, z[k]);
+        a       = p_x[k] < a ? p_x[k] : a;
+        u       = p_x[k] > u ? p_x[k] : u;
+        s       = p_y[k] < s ? p_y[k] : s;
+        m       = p_y[k] > m ? p_y[k] : m;
     }
     per (j = s; j <= m; j++)
     {
         per (i = a; i <= u; i++)
         {
-            b32 sinister = VERUM;
-            b32 dexter   = VERUM;
+            b32 sinister  = VERUM;
+            b32 dexter    = VERUM;
 
             per (k = ZEPHYRUM; k < IV; k++)
             {
@@ -270,8 +270,8 @@ _aedificium_pingere (
                         Tabula* t,
     constans OppidumAedificium* a)
 {
-    s32 x[IV];
-    s32 z[IV];
+        s32 x[IV];
+        s32 z[IV];
     integer l = 150 + (integer)((a->cornix - a->limen_superum) / U)
         * III;
 
@@ -367,9 +367,9 @@ _enumerare (
                  f64  tempus)
 {
     s32 series[OPPIDUM_VIARUM_MAXIMUM + II];
-    s32 domus     = ZEPHYRUM;
-    s32 scalae    = ZEPHYRUM;
-    s32 altissima = ZEPHYRUM;
+    s32 domus      = ZEPHYRUM;
+    s32 scalae     = ZEPHYRUM;
+    s32 altissima  = ZEPHYRUM;
     s32 k;
 
     memset(series, ZEPHYRUM, magnitudo(series));
@@ -410,9 +410,9 @@ _enumerare (
 
 interior b32
 _optiones_legere (
-        integer  argc,
-     character** argv,
-       Optiones* q)
+        integer   argc,
+      character** argv,
+       Optiones*  q)
 {
     integer k;
 
@@ -425,7 +425,7 @@ _optiones_legere (
     per (k = II; k + I < argc; k += II)
     {
         constans character* n = argv[k];
-        s32 v                 = (s32)atoi(argv[k + I]);
+                       s32  v = (s32)atoi(argv[k + I]);
 
         si (strcmp(n, "-o") == ZEPHYRUM)
         {
@@ -468,8 +468,8 @@ _optiones_legere (
         {
             q->gradus = (i32)v;
         }
-        alioquin si (strcmp(n, "-scala") == ZEPHYRUM && v > ZEPHYRUM
-            && v <= XX)
+        alioquin si (   strcmp(n, "-scala") == ZEPHYRUM && v > ZEPHYRUM
+                     && v                   <= XX)
         {
             q->scala = v;
         }
@@ -750,10 +750,11 @@ _iudicare (
 
     per (k = ZEPHYRUM; k < q->semina; k++)
     {
-        PiscinaNotatio   ante = piscina_notare(piscina);
+         PiscinaNotatio  ante = piscina_notare(piscina);
         OppidumIudicium  i;
-        Oppidum*         o    = oppidum_struere(piscina, &q->praecepta,
-            oppidum_clivi_altitudo, &q->clivus);
+                Oppidum* o    = oppidum_struere(piscina,
+                    &q->praecepta,
+                    oppidum_clivi_altitudo, &q->clivus);
 
         si (!o || !oppidum_iudicare(piscina, o, &i))
         {
@@ -791,19 +792,21 @@ principale (
       integer  argc,
     character** argv)
 {
-    Piscina* piscina;
-    Oppidum* o;
-    Optiones q;
-    clock_t initium;
-    b32 pingit;
-    integer exitus = ZEPHYRUM;
+     Piscina* piscina;
+     Oppidum* o;
+    Optiones  q;
+     clock_t  initium;
+         b32  pingit;
+     integer  exitus = ZEPHYRUM;
 
     si (   argc < II || !_optiones_legere(argc, argv, &q)
         || (strcmp(argv[I], "pingere") && strcmp(argv[I], "enumerare")
             && strcmp(argv[I], "iudicare")
             && strcmp(argv[I], "metiri")))
     {
-        fprintf(stderr, "usus: oppidum pingere -o VIA.png | enumerare | iudicare | metiri "
+        fprintf(stderr,
+            "usus: oppidum pingere -o VIA.png | enumerare | iudicare | "
+            "metiri "
             "[-semen N] [-collis N] [-latitudo N] [-longitudo N] "
             "[-viae N] [-turris N] [-suburbium N] [-gradus N] "
             "[-scala N]\n");

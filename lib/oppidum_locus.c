@@ -53,10 +53,10 @@ _loca (
                 f32* pondera)
 {
     constans OppidumLocus* l = (constans OppidumLocus*)datum;
-    s32 p_x    = _partes(x - OPPIDUM_LOCUS_X);
-    s32 p_z    = _partes(z - OPPIDUM_LOCUS_Z);
-    s32 d      = oppidum_clivi_descensus(&l->clivus, p_x, p_z);
-    s32 latus  = p_x < ZEPHYRUM ? -p_x : p_x;
+    s32 p_x = _partes(x - OPPIDUM_LOCUS_X);
+    s32 p_z = _partes(z - OPPIDUM_LOCUS_Z);
+    s32 d = oppidum_clivi_descensus(&l->clivus, p_x, p_z);
+    s32 latus = p_x < ZEPHYRUM ? -p_x : p_x;
     s32 agri   = fixus_duc(fixus_gradatio(-XL * OPPIDUM_UNITAS, -XXV
         * OPPIDUM_UNITAS, d), FIXUS_UNUM - fixus_gradatio(170
             * OPPIDUM_UNITAS, 200 * OPPIDUM_UNITAS, latus));
@@ -64,8 +64,9 @@ _loca (
     f32 tritum = (f32)oppidum_tritum(l->oppidum, p_x, p_z)
         / (f32)FIXUS_UNUM;
 
-    pondera[LOCUS_AGRI]  = (f32)agri / (f32)FIXUS_UNUM * (1.0f - tritum);
-    pondera[LOCUS_VIAE]  = tritum;
+    pondera[LOCUS_AGRI] = (f32)agri / (f32)FIXUS_UNUM * (1.0f
+        - tritum);
+    pondera[LOCUS_VIAE] = tritum;
 }
 
 /* forma posita: puncta a centro eius */
@@ -101,11 +102,11 @@ oppidum_locum_ponere (
                 TerrenumRegio* regio,
                  OppidumLocus* locus)
 {
-    hic_manens constans f32 SAXUM[III] = { 184.0f, 140.0f, 92.0f };
-    hic_manens constans f32 VIA[III]   = { 206.0f, 176.0f, 134.0f };
-    TerrenumColores* c;
-    TerrenumForma* f = NIHIL;
-    i32 k;
+    hic_manens constans f32  SAXUM[III]  = { 184.0f, 140.0f, 92.0f };
+    hic_manens constans f32  VIA[III]    = { 206.0f, 176.0f, 134.0f };
+            TerrenumColores* c;
+              TerrenumForma* f = NIHIL;
+                        i32  k;
 
     si (!piscina || !praecepta || !regio || !locus)
     {

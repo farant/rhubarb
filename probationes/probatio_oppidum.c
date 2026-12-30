@@ -33,7 +33,7 @@ _sectio_argumenta (
     Piscina* piscina      = piscina_generare_dynamicum("oppidum",
         M * M);
     OppidumPraecepta q    = oppidum_praecepta_ordinaria();
-    OppidumClivus clivus;
+       OppidumClivus clivus;
 
     (vacuum)c;
     clivus.semen = I;
@@ -54,11 +54,11 @@ _sectio_idem_semen (
 {
     Piscina* piscina = piscina_generare_dynamicum("oppidum",
         M * M);
-    OppidumClivus clivus;
-    Oppidum* a = _struere(piscina, &clivus, III);
-    Oppidum* b = _struere(piscina, &clivus, III);
-    Oppidum* d = _struere(piscina, &clivus, IV);
-    memoriae_index n = (memoriae_index)(OPPIDUM_SOLI_LATITUDO
+     OppidumClivus  clivus;
+           Oppidum* a = _struere(piscina, &clivus, III);
+           Oppidum* b = _struere(piscina, &clivus, III);
+           Oppidum* d = _struere(piscina, &clivus, IV);
+    memoriae_index  n = (memoriae_index)(OPPIDUM_SOLI_LATITUDO
         * OPPIDUM_SOLI_LONGITUDO) * magnitudo(s32);
 
     (vacuum)c;
@@ -180,18 +180,18 @@ _sectio_statuae (
 {
     Piscina* piscina = piscina_generare_dynamicum("oppidum",
         M * M);
-    OppidumPars partes[OPPIDUM_PARTES_MAXIMAE];
-    OppidumClivus clivus;
-    Oppidum* o = _struere(piscina, &clivus, I);
-    i32 prior  = ZEPHYRUM;
-    i32 gradus;
+      OppidumPars  partes[OPPIDUM_PARTES_MAXIMAE];
+    OppidumClivus  clivus;
+          Oppidum* o      = _struere(piscina, &clivus, I);
+              i32  prior  = ZEPHYRUM;
+              i32  gradus;
 
     (vacuum)c;
     /* oppidum crescit: quisque gradus plus triangulorum */
     per (gradus = OPPIDUM_GRADUS_TURRIS; gradus < OPPIDUM_GRADUUM;
          gradus++)
     {
-        i32 n     = oppidum_statuas_struere(piscina, o, gradus, partes);
+        i32 n = oppidum_statuas_struere(piscina, o, gradus, partes);
         i32 summa = ZEPHYRUM;
         i32 k;
 
@@ -217,8 +217,8 @@ _sectio_locus (
 {
     Piscina* piscina    = piscina_generare_dynamicum("oppidum",
         M * M);
-    OppidumPraecepta q  = oppidum_praecepta_ordinaria();
-    TerrenumRegio regio = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+    OppidumPraecepta q   = oppidum_praecepta_ordinaria();
+    TerrenumRegio regio  = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
     OppidumLocus l;
     s32 k;
 

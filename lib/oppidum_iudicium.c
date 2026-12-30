@@ -46,17 +46,17 @@ _intra (
              s32  p_z,
              s32  margo)
 {
-    b32 dexter   = VERUM;
-    b32 sinister = VERUM;
+    b32 dexter    = VERUM;
+    b32 sinister  = VERUM;
     s32 k;
 
     per (k = ZEPHYRUM; k < IV; k++)
     {
-        s32 j   = (k + I) & III;
-        s64 d_x = x[j] - x[k];
-        s64 d_z = z[j] - z[k];
-        s64 l   = (s64)fixus_radix((i64)(d_x * d_x + d_z * d_z));
-        s64 c   = d_x * (p_z - z[k]) - d_z * (p_x - x[k]);
+        s32 j    = (k + I) & III;
+        s64 d_x  = x[j] - x[k];
+        s64 d_z  = z[j] - z[k];
+        s64 l    = (s64)fixus_radix((i64)(d_x * d_x + d_z * d_z));
+        s64 c    = d_x * (p_z - z[k]) - d_z * (p_x - x[k]);
 
         si (l == ZEPHYRUM)
         {
@@ -86,17 +86,17 @@ _quadrangulum (
     s32 i;
     s32 k;
 
-    a  = _maior(ZEPHYRUM, (a - SINISTRA) / CELLA - I);
-    b  = _minor(LATA - I, (b - SINISTRA) / CELLA + I);
-    c  = _maior(ZEPHYRUM, (c - SUMMUM) / CELLA - I);
-    d  = _minor(LONGA - I, (d - SUMMUM) / CELLA + I);
+    a = _maior(ZEPHYRUM, (a - SINISTRA) / CELLA - I);
+    b = _minor(LATA - I, (b - SINISTRA) / CELLA + I);
+    c = _maior(ZEPHYRUM, (c - SUMMUM) / CELLA - I);
+    d = _minor(LONGA - I, (d - SUMMUM) / CELLA + I);
     per (k = c; k <= d; k++)
     {
         per (i = a; i <= b; i++)
         {
-            s32 p_x = SINISTRA + i * CELLA + CELLA / II;
-            s32 p_z = SUMMUM + k * CELLA + CELLA / II;
-            s32 q   = k * LATA + i;
+            s32 p_x  = SINISTRA + i * CELLA + CELLA / II;
+            s32 p_z  = SUMMUM + k * CELLA + CELLA / II;
+            s32 q    = k * LATA + i;
 
             si (!_intra(x, z, p_x, p_z, margo))
             {
@@ -126,15 +126,15 @@ _quadrangulum (
 interior vacuum
 _murum (
                       Opus* p,
-    constans OppidumMurus* m)
+     constans OppidumMurus* m)
 {
     s32 d_x = m->x[I] - m->x[ZEPHYRUM];
     s32 d_z = m->z[I] - m->z[ZEPHYRUM];
     s32 l   = _maior(I, (s32)fixus_radix((i64)((s64)d_x * d_x + (s64)d_z
         * d_z)));
-    s32 semi = m->crassitudo / II;
-    s32 nx   = (s32)((s64)-d_z * semi / l);
-    s32 n_z  = (s32)((s64)d_x * semi / l);
+    s32 semi  = m->crassitudo / II;
+    s32 nx    = (s32)((s64)-d_z * semi / l);
+    s32 n_z   = (s32)((s64)d_x * semi / l);
     s32 x[IV];
     s32 z[IV];
 
@@ -152,7 +152,7 @@ _murum (
 interior vacuum
 _portam (
                            Opus* p,
-    constans OppidumAedificium* a)
+     constans OppidumAedificium* a)
 {
     s32 medium = (a->z[ZEPHYRUM] + a->z[II]) / II;
     s32 z[IV];
@@ -213,9 +213,9 @@ _ambulare (
     Opus* p,
      s32  initium)
 {
-    hic_manens constans s32 PASSUS[IV] = { -1, 1, -LATA, LATA };
-    s32 caput = ZEPHYRUM;
-    s32 cauda = ZEPHYRUM;
+    hic_manens constans s32 PASSUS[IV]  = { -1, 1, -LATA, LATA };
+                        s32 caput       = ZEPHYRUM;
+                        s32 cauda       = ZEPHYRUM;
 
     si (!_patet(p, initium))
     {
@@ -284,15 +284,15 @@ _aedificia_iudicare (
     OppidumIudicium* e)
 {
     constans Oppidum* o = p->o;
-    s32 k;
-    s32 j;
-    s32 i;
+                 s32  k;
+                 s32  j;
+                 s32  i;
 
     per (k = ZEPHYRUM; k < o->aedificiorum; k++)
     {
-        constans OppidumAedificium* a = &o->aedificia[k];
-        b32 pendet   = FALSUM;
-        b32 sepulta  = FALSUM;
+        constans OppidumAedificium* a        = &o->aedificia[k];
+                               b32  pendet   = FALSUM;
+                               b32  sepulta  = FALSUM;
 
         per (i = ZEPHYRUM; i < IV; i++)
         {
@@ -314,9 +314,10 @@ _aedificia_iudicare (
         e->sepultae   += sepulta ? I : ZEPHYRUM;
         per (j = k + I; j < o->aedificiorum; j++)
         {
-            constans OppidumAedificium* b = &o->aedificia[j];
-            b32 secat = FALSUM;
-            s32 m;
+            constans OppidumAedificium* b     = &o->aedificia[j];
+                                   b32  secat  =
+                                       FALSUM;
+                                   s32 m;
 
             /* turriculae et portae muris inseruntur, series inter
              * se non */
@@ -331,10 +332,10 @@ _aedificia_iudicare (
             {
                 per (m = ZEPHYRUM; m <= XVI; m++)
                 {
-                    s64 u  = (s64)(XVI - i) * (XVI - m);
-                    s64 v  = (s64)i * (XVI - m);
-                    s64 w  = (s64)i * m;
-                    s64 q  = (s64)(XVI - i) * m;
+                    s64 u = (s64)(XVI - i) * (XVI - m);
+                    s64 v = (s64)i * (XVI - m);
+                    s64 w = (s64)i * m;
+                    s64 q = (s64)(XVI - i) * m;
 
                     secat = secat || _intra(b->x, b->z, (s32)((a->x[
                         ZEPHYRUM] * u + a->x[I] * v + a->x[II] * w
@@ -380,10 +381,10 @@ oppidum_iudicare (
     constans Oppidum* o,
      OppidumIudicium* exitus)
 {
-    Opus p;
+              Opus p;
     memoriae_index n = (memoriae_index)LATA * LONGA;
-    s32 k;
-    s32 i;
+               s32 k;
+               s32 i;
 
     si (!piscina || !o || !exitus)
     {
@@ -430,7 +431,8 @@ oppidum_iudicare (
                 (z[ZEPHYRUM] + z[II]) / II) > _minor(t->y[i],
                     t->y[i + I]))
             {
-                si (exitus->viae_clausae == ZEPHYRUM && exitus->viae_obrutae == ZEPHYRUM)
+                si (   exitus->viae_clausae == ZEPHYRUM
+                    && exitus->viae_obrutae == ZEPHYRUM)
                 {
                     exitus->clausa_x = (x[ZEPHYRUM] + x[II]) / II;
                     exitus->clausa_z = (z[ZEPHYRUM] + z[II]) / II;

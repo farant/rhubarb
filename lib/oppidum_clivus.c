@@ -41,8 +41,8 @@ _strepitus (
 
     fixus_cellam(x, latus, &i, &u);
     fixus_cellam(z, latus, &k, &v);
-    u  = fixus_gradatio(ZEPHYRUM, FIXUS_UNUM, u);
-    v  = fixus_gradatio(ZEPHYRUM, FIXUS_UNUM, v);
+    u = fixus_gradatio(ZEPHYRUM, FIXUS_UNUM, u);
+    v = fixus_gradatio(ZEPHYRUM, FIXUS_UNUM, v);
     a  = fixus_misce(fixus_fortuitum((i32)i, (i32)k, semen + rivus),
         fixus_fortuitum((i32)(i + I), (i32)k, semen + rivus), u);
     b  = fixus_misce(fixus_fortuitum((i32)i, (i32)(k + I),
@@ -84,8 +84,8 @@ _clivus_supra (
                        s32  z,
                        s32  d)
 {
-    s32 ad_humerum = x * _latus_humeri(c);
-    s32 latus      = x < ZEPHYRUM ? -x : x;
+    s32 ad_humerum  = x * _latus_humeri(c);
+    s32 latus       = x < ZEPHYRUM ? -x : x;
     s32 e_x;
     s32 e_z;
     s32 radius;
@@ -137,13 +137,15 @@ oppidum_clivi_altitudo (
                 s32  x,
                 s32  z)
 {
-    constans OppidumClivus* c = (constans OppidumClivus*)datum;
-    s32 d     = oppidum_clivi_descensus(c, x, z);
-    s32 latus = x < ZEPHYRUM ? -x : x;
-    s32 ora;
-    s32 imum;
-    s32 evanescit;
-    s32 h;
+    constans OppidumClivus* c     = (constans OppidumClivus*)datum;
+                       s32  d      =
+                           oppidum_clivi_descensus(c, x, z);
+                       s32 latus  = x
+                           < ZEPHYRUM ? -x : x;
+                       s32 ora;
+                       s32 imum;
+                       s32 evanescit;
+                       s32 h;
 
     /* imum vallis cum rivo flexuoso; trans vallem collis lenis */
     h     = d - UNITATES(RIPA_RIVI) + fixus_duc(UNITATES(5),
@@ -158,7 +160,8 @@ oppidum_clivi_altitudo (
     si (h > ZEPHYRUM)
     {
         imum += fixus_duc(fixus_duc(UNITATES(26), h), FIXUS_UNUM
-            - fixus_gradatio(UNITATES(RUPES - II), UNITATES(RUPES + XVIII),
+            - fixus_gradatio(UNITATES(RUPES - II), UNITATES(RUPES
+            + XVIII),
                 d));
     }
     imum += fixus_duc(UNITATES(24), fixus_gradatio(UNITATES(
