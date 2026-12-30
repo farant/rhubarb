@@ -352,7 +352,7 @@ sizes, clothes and colours.
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `incola` | Builds a villager from a recipe: `oppidanus`, `scriba`, `vidua` and more. | `incola_struere(&p, piscina)` |
+| `incola` | Builds a villager from a recipe: townsman, clerk, widow and more. | `incola_struere(&p, piscina)` |
 | `incola_fabrica` | The rings, cloths and painted patches of which villagers are made. | `incola_fabrica_creare(piscina, pingere, res)` |
 | `incola_motus` | Standing, talking, walking, and the coachman's horn. | `incola_motus_addere(statua, &p, piscina)` |
 
