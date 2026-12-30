@@ -513,6 +513,14 @@ _minimum (
     redde a < b ? a : b;
 }
 
+interior f64
+_longitudo_plana (
+    f64 x,
+    f64 z)
+{
+    redde sqrt(x * x + z * z);
+}
+
 interior s32
 _summum (
     s32 a,
@@ -539,8 +547,8 @@ _in_aedificio (
                            f64  z)
 {
     s32 k;
-    s32 dextra   = ZEPHYRUM;
-    s32 sinistra = ZEPHYRUM;
+    s32 dextra    = ZEPHYRUM;
+    s32 sinistra  = ZEPHYRUM;
 
     per (k = ZEPHYRUM; k < IV; k++)
     {
@@ -569,11 +577,11 @@ _libera (
         constans f64* punctum,
                  s32  propria)
 {
-    f64 d_x   = punctum[ZEPHYRUM] - oculus[ZEPHYRUM];
-    f64 d_y   = punctum[I] - oculus[I];
-    f64 d_z   = punctum[II] - oculus[II];
-    f64 longa = sqrt(d_x * d_x + d_z * d_z);
-    s32 n     = (s32)(longa / (f64)U) + I;
+    f64 d_x    = punctum[ZEPHYRUM] - oculus[ZEPHYRUM];
+    f64 d_y    = punctum[I] - oculus[I];
+    f64 d_z    = punctum[II] - oculus[II];
+    f64 longa  = sqrt(d_x * d_x + d_z * d_z);
+    s32 n      = (s32)(longa / (f64)U) + I;
     s32 k;
     s32 j;
 
@@ -629,8 +637,8 @@ _visa (
 
             punctum[ZEPHYRUM]  = ((f64)a->x[i] + a->x[l]) / 2.0;
             punctum[II]        = ((f64)a->z[i] + a->z[l]) / 2.0;
-            punctum[ZEPHYRUM] += (punctum[ZEPHYRUM] - m_x) * 0.05;
-            punctum[II]       += (punctum[II] - m_z) * 0.05;
+            punctum[ZEPHYRUM]  += (punctum[ZEPHYRUM] - m_x) * 0.05;
+            punctum[II]        += (punctum[II] - m_z) * 0.05;
             punctum[I]         = k < VIII ? (f64)a->cornix
                 : ((f64)a->cornix + a->limen_inferum) / 2.0;
             visum = _libera(o, oculus, punctum, j);
@@ -660,9 +668,10 @@ _unum_metiri (
         per (k = ZEPHYRUM; k < IV; k++)
         {
             s32 i     = (k + I) & III;
-            f64 longa = hypot((f64)(a->x[i] - a->x[k]),
+            f64 longa = _longitudo_plana((f64)(a->x[i] - a->x[k]),
                 (f64)(a->z[i] - a->z[k]));
-            f64 descensus = fabs((f64)(oppidum_solum(o, a->x[i], a->z[i])
+            f64 descensus = fabs((f64)(oppidum_solum(o, a->x[i],
+                a->z[i])
                 - oppidum_solum(o, a->x[k], a->z[k])));
 
             si (longa < (f64)U)
@@ -676,7 +685,8 @@ _unum_metiri (
             longa /= (f64)U;
             si (k & I)
             {
-                m->longitudo_maxima = _maximum(m->longitudo_maxima, longa);
+                m->longitudo_maxima = _maximum(m->longitudo_maxima,
+                    longa);
             }
             alioquin
             {
@@ -711,7 +721,7 @@ _unum_metiri (
             oculus[I]         = (f64)t->y[k] + 3.0 * U;
             n                 = _visa(o, oculus);
             m->e_via          = _summum(m->e_via, n);
-            m->e_via_summa   += (f64)n;
+            m->e_via_summa    += (f64)n;
             m->stationes++;
         }
     }
@@ -730,9 +740,10 @@ _metiri (
     m->frons_minima = 1.0e9;
     per (k = ZEPHYRUM; k < q->semina; k++)
     {
-        PiscinaNotatio ante = piscina_notare(piscina);
-        Oppidum*       o    = oppidum_struere(piscina, &q->praecepta,
-            oppidum_clivi_altitudo, &q->clivus);
+        PiscinaNotatio  ante = piscina_notare(piscina);
+               Oppidum* o    = oppidum_struere(piscina,
+                   &q->praecepta,
+                   oppidum_clivi_altitudo, &q->clivus);
 
         si (!o)
         {

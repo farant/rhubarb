@@ -218,8 +218,8 @@ interior s32
 _calor (
     constans Imago* imago)
 {
-    i32 n     = imago->latitudo * imago->altitudo;
-    s64 summa = ZEPHYRUM;
+    i32 n      = imago->latitudo * imago->altitudo;
+    s64 summa  = ZEPHYRUM;
     i32 k;
 
     per (k = ZEPHYRUM; k < n; k++)
@@ -234,7 +234,8 @@ interior vacuum
 _sectio_materia (
     CredoContextus* c)
 {
-           Piscina* piscina = piscina_generare_dynamicum("materia", M * M);
+           Piscina* piscina = piscina_generare_dynamicum("materia",
+               M * M);
      OppidumClivus  clivus;
            Oppidum* o       = _struere(piscina, &clivus, I);
     OppidumMateria  m;

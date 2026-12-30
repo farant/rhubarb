@@ -1845,8 +1845,10 @@ _punctum_incidere (
                 + RIVUS_VIAE_TRITAE);
             y    -= fossa + U / V - fixus_duc(U / V, fixus_gradatio(
                 ZEPHYRUM, semi, optima));
-            h     = fixus_misce(y, h, fixus_gradatio(semi, semi + VIII * U
-                + fixus_duc(VI * U, fixus_strepitus(x, z, LXIV, p->semen)),
+            h     = fixus_misce(y, h, fixus_gradatio(semi, semi
+                + VIII * U
+                + fixus_duc(VI * U, fixus_strepitus(x, z, LXIV,
+                p->semen)),
                 optima));
             *tritum = _maior(*tritum, FIXUS_UNUM - fixus_gradatio(semi
                 - U * III / IV, semi + U * III / IV + fixus_duc(U,

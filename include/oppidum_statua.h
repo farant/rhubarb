@@ -44,11 +44,11 @@ nomen structura {
  */
 i32
 oppidum_statuas_struere (
-             Piscina* piscina,
-    constans Oppidum* o,
+                    Piscina* piscina,
+           constans Oppidum* o,
     constans OppidumMateria* materia,
      constans TexturaGenita* rupes,
-                 i32  gradus,
-         OppidumPars* partes);
+                        i32  gradus,
+                OppidumPars* partes);
 
 #endif /* OPPIDUM_STATUA_H */

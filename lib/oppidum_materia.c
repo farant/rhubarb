@@ -330,6 +330,7 @@ _tectorium_generare (
     redde superficies_finire(s, FIXUS_UNUM * IV / M, piscina, exitus);
 }
 
+
 /* ==================================================
  * Tegulae: imbrices convexi, inter eos canales
  * ================================================== */
@@ -344,11 +345,11 @@ _tegulas_generare (
         { 208, 126, 82 }, { 184, 98, 62 }, { 224, 164, 116 },
         { 196, 140, 104 }
     };
-    hic_manens constans s32 LICHEN[III] = { 176, 164, 132 };
-    Superficies* s = superficies_creare(piscina, LATUS);
-            s32  x;
-            s32  y;
-            s32  c;
+    hic_manens constans s32  LICHEN[III] = { 176, 164, 132 };
+                Superficies* s = superficies_creare(piscina, LATUS);
+                        s32  x;
+                        s32  y;
+                        s32  c;
 
     si (!s)
     {
@@ -358,8 +359,8 @@ _tegulas_generare (
     {
         per (x = ZEPHYRUM; x < LATUS; x++)
         {
-            s32 columna  = x >> VI;
-            s32 a_medio  = (x & LXIII) - XXXII;
+            s32 columna = x >> VI;
+            s32 a_medio = (x & LXIII) - XXXII;
             s32 convexus;
             s32 mota;
             s32 ordo;
@@ -382,8 +383,8 @@ _tegulas_generare (
             si (!convexus)
             {
                 /* canalis: ordines dimidio moti */
-                mota = (y + LXIV) & (LATUS - I);
-                v    = mota & (CXXVIII - I);
+                mota  = (y + LXIV) & (LATUS - I);
+                v     = mota & (CXXVIII - I);
             }
             ordo    = mota >> VII;
             signum  = fixus_dispersio((i32)(columna * II + convexus),
@@ -408,7 +409,8 @@ _tegulas_generare (
             /* sub labro tegulae superioris umbra */
             si (v < XIV)
             {
-                tonus = fixus_duc(tonus, C_PARTES(56) + v * C_PARTES(3));
+                tonus = fixus_duc(tonus, C_PARTES(56)
+                    + v * C_PARTES(3));
             }
             per (c = ZEPHYRUM; c < III; c++)
             {
@@ -431,6 +433,7 @@ _tegulas_generare (
     }
     redde superficies_finire(s, FIXUS_UNUM * XXVI / M, piscina, exitus);
 }
+
 
 /* ==================================================
  * Via et lignum
@@ -497,9 +500,10 @@ _lignum_generare (
         per (x = ZEPHYRUM; x < LIGNI_LATUS; x++)
         {
             /* octo asseres in tegula */
-            s32 asser  = x >> V;
-            s32 in_eo  = x & XXXI;
-            s32 vena   = (fixus_strepitus(x * (FIXUS_UNUM / LIGNI_LATUS),
+            s32 asser = x >> V;
+            s32 in_eo = x & XXXI;
+            s32 vena   = (fixus_strepitus(x * (FIXUS_UNUM
+                / LIGNI_LATUS),
                 ZEPHYRUM, CXXVIII, semen + RIVUS_LIGNI) + fixus_moles(x
                     * (FIXUS_UNUM / LIGNI_LATUS), y * (FIXUS_UNUM
                         / LIGNI_LATUS), IV, III, semen + RIVUS_LIGNI))

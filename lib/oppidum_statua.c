@@ -155,27 +155,27 @@ _v (
  * continuatur */
 interior vacuum
 _coordinatas_ponere (
-                   s32  materia,
-    StereometriaVector  a,
-    StereometriaVector  b,
-    StereometriaVector  c,
-    StereometriaVector  d,
-    StereometriaVector  intus,
-                   f32  st[IV][II])
+                   s32 materia,
+    StereometriaVector a,
+    StereometriaVector b,
+    StereometriaVector c,
+    StereometriaVector d,
+    StereometriaVector intus,
+                   f32 st[IV][II])
 {
     StereometriaVector p[IV];
-    f32 u_x  = c.x - a.x;
-    f32 u_y  = c.y - a.y;
-    f32 u_z  = c.z - a.z;
-    f32 v_x  = d.x - b.x;
-    f32 v_y  = d.y - b.y;
-    f32 v_z  = d.z - b.z;
-    f32 n_x  = u_y * v_z - u_z * v_y;
-    f32 n_y  = u_z * v_x - u_x * v_z;
-    f32 n_z  = u_x * v_y - u_y * v_x;
-    f32 longa = (f32)sqrt((f64)(n_x * n_x + n_y * n_y + n_z * n_z));
-    f32 h_x = 1.0f;
-    f32 h_z = 0.0f;
+    f32 u_x    = c.x - a.x;
+    f32 u_y    = c.y - a.y;
+    f32 u_z    = c.z - a.z;
+    f32 v_x    = d.x - b.x;
+    f32 v_y    = d.y - b.y;
+    f32 v_z    = d.z - b.z;
+    f32 n_x    = u_y * v_z - u_z * v_y;
+    f32 n_y    = u_z * v_x - u_x * v_z;
+    f32 n_z    = u_x * v_y - u_y * v_x;
+    f32 longa  = (f32)sqrt((f64)(n_x * n_x + n_y * n_y + n_z * n_z));
+    f32 h_x    = 1.0f;
+    f32 h_z    = 0.0f;
     f32 plana;
     s32 k;
 
@@ -185,14 +185,14 @@ _coordinatas_ponere (
     {
         longa = -longa;
     }
-    n_x   /= longa;
-    n_y   /= longa;
-    n_z   /= longa;
+    n_x    /= longa;
+    n_y    /= longa;
+    n_z    /= longa;
     plana  = (f32)sqrt((f64)(n_x * n_x + n_z * n_z));
     si (plana > 0.02f)
     {
-        h_x  = n_z / plana;
-        h_z  = -n_x / plana;
+        h_x = n_z / plana;
+        h_z = -n_x / plana;
     }
     p[ZEPHYRUM]  = a;
     p[I]         = b;
@@ -232,8 +232,10 @@ _quadrangulum_textum (
         c_ii[II + k]  = st[II][k];
         c_ii[IV + k]  = st[III][k];
     }
-    statua_structor_triangulum(s, FONTIUM + materia, a, b, c, intus, c_i);
-    statua_structor_triangulum(s, FONTIUM + materia, a, c, d, intus, c_ii);
+    statua_structor_triangulum(s, FONTIUM + materia, a, b, c, intus,
+        c_i);
+    statua_structor_triangulum(s, FONTIUM + materia, a, c, d, intus,
+        c_ii);
 }
 
 interior vacuum
@@ -374,9 +376,9 @@ _tabulam (
                f32  y1,
                f32  ante)
 {
-    f32 d    = _longitudo(a, b);
-    f32 nx   = -(b.z - a.z) / d;
-    f32 n_z  = (b.x - a.x) / d;
+      f32 d    = _longitudo(a, b);
+      f32 nx   = -(b.z - a.z) / d;
+      f32 n_z  = (b.x - a.x) / d;
     Locus p;
     Locus q;
 
@@ -385,8 +387,8 @@ _tabulam (
         nx   = -nx;
         n_z  = -n_z;
     }
-    p     = _inter(a, b, medium - latitudo * 0.5f / d);
-    q     = _inter(a, b, medium + latitudo * 0.5f / d);
+    p    = _inter(a, b, medium - latitudo * 0.5f / d);
+    q    = _inter(a, b, medium + latitudo * 0.5f / d);
     p.x  += nx * ante;
     p.z  += n_z * ante;
     q.x  += nx * ante;
@@ -452,7 +454,7 @@ _faciem_pingere (
     /* alia domus multas fenestras habet, alia paucas */
     f32 copia   = 0.42f + 0.4f * _fors(semen, RIVUS_FENESTRAE, 9000);
     /* valvae: dimidia fere pars domuum, color unus cuique */
-    b32 valvata = _fors(semen, RIVUS_VALVAE, ZEPHYRUM) < 0.55f;
+    b32 habet_valvas = _fors(semen, RIVUS_VALVAE, ZEPHYRUM) < 0.55f;
     s32 lignum  = COLOR_LIGNUM + (_fors(semen, RIVUS_VALVAE, I) < 0.55f
         ? ZEPHYRUM : I);
     f32 d       = lata > 0.01f ? lata : 0.01f;
@@ -495,7 +497,7 @@ _faciem_pingere (
                     RIVUS_FENESTRAE, n + 2000);
 
                 _foramen(s, a, b, intus, t, 0.85f, imum, imum + alta);
-                si (valvata && alta > 1.0f
+                si (   habet_valvas && alta > 1.0f
                     && _fors(semen, RIVUS_VALVAE, n + C) < 0.7f)
                 {
                     _tabulam(s, lignum, a, b, intus, t - 0.66f / d,
@@ -576,10 +578,11 @@ _fastigium (
     StereometriaVector p = _v(a, cornix);
     StereometriaVector q = _v(b, cornix);
     StereometriaVector r = _v(c, culmen);
-    f32 st[IV][II];
+                   f32 st[IV][II];
 
     _coordinatas_ponere(materia, p, q, r, p, _v(intus, cornix), st);
-    statua_structor_triangulum(s, FONTIUM + materia, p, q, r, _v(intus, cornix),
+    statua_structor_triangulum(s, FONTIUM + materia, p, q, r, _v(intus,
+        cornix),
         &st[ZEPHYRUM][ZEPHYRUM]);
 }
 
@@ -715,7 +718,7 @@ _loca_legere (
  * pars fere tectorio tincta */
 interior s32
 _parietem_eligere (
-    constans Oppidum* o,
+              constans Oppidum* o,
     constans OppidumAedificium* a)
 {
     f32 locus  = _f(a->x[ZEPHYRUM] + a->x[II]) / 44.0f + 64.0f;
@@ -731,7 +734,7 @@ _parietem_eligere (
         redde COLOR_TECTORIUM + (s32)(_fors(a->semen, RIVUS_COLORUM,
             IV) * ((f32)OPPIDUM_TECTORII_COLORES - 0.01f));
     }
-    tonus  += (_fors(a->semen, RIVUS_COLORUM, I) - 0.5f) * 0.45f;
+    tonus   += (_fors(a->semen, RIVUS_COLORUM, I) - 0.5f) * 0.45f;
     gradus  = (s32)(tonus * (f32)PARIETUM_GRADUS);
     gradus  = gradus < ZEPHYRUM ? ZEPHYRUM : gradus;
     gradus  = gradus >= PARIETUM_GRADUS ? PARIETUM_GRADUS - I : gradus;
@@ -743,38 +746,39 @@ _parietem_eligere (
 interior vacuum
 _pedem_rupis (
                            Opus* p,
-    constans OppidumAedificium* a,
-                constans Locus* l,
-                         Locus  intus)
+     constans OppidumAedificium* a,
+                 constans Locus* l,
+                          Locus  intus)
 {
     s32 k;
 
     per (k = I; k < IV; k++)
     {
-        Locus u     = l[k];
-        Locus v     = l[(k + I) & III];
-        f32 longa   = _longitudo(u, v);
-        f32 n_x     = (v.z - u.z) / longa;
-        f32 n_z     = -(v.x - u.x) / longa;
-        f32 imum_u  = _f(a->pes[k]);
-        f32 imum_v  = _f(a->pes[(k + I) & III]);
-        s32 n       = (s32)(longa / 1.2f) + I;
-        f32 priora[II];
-        s32 i;
+        Locus u       = l[k];
+        Locus v       = l[(k + I) & III];
+          f32 longa   = _longitudo(u, v);
+          f32 n_x     = (v.z - u.z) / longa;
+          f32 n_z     = -(v.x - u.x) / longa;
+          f32 imum_u  = _f(a->pes[k]);
+          f32 imum_v  = _f(a->pes[(k + I) & III]);
+          s32 n       = (s32)(longa / 1.2f) + I;
+          f32 priora[II];
+          s32 i;
 
         si ((intus.x - u.x) * n_x + (intus.z - u.z) * n_z > 0.0f)
         {
-            n_x  = -n_x;
-            n_z  = -n_z;
+            n_x = -n_x;
+            n_z = -n_z;
         }
         priora[ZEPHYRUM] = priora[I] = 0.0f;
         per (i = ZEPHYRUM; i <= n; i++)
         {
-            f32 t    = (f32)i / (f32)n;
-            Locus q  = _inter(u, v, t);
-            f32 y    = _f(oppidum_solum(p->oppidum, (s32)((q.x + n_x
-                * 0.5f) * (f32)OPPIDUM_UNITAS), (s32)((q.z + n_z * 0.5f)
-                * (f32)OPPIDUM_UNITAS)));
+              f32 t = (f32)i / (f32)n;
+            Locus q = _inter(u, v, t);
+              f32 y    = _f(oppidum_solum(p->oppidum, (s32)((q.x + n_x
+                  * 0.5f) * (f32)OPPIDUM_UNITAS), (s32)((q.z
+                      + n_z * 0.5f)
+                  * (f32)OPPIDUM_UNITAS)));
             f32 imum = imum_u + (imum_v - imum_u) * t;
             f32 extra = _f(oppidum_solum(p->oppidum, (s32)((q.x + n_x
                 * 1.1f) * (f32)OPPIDUM_UNITAS), (s32)((q.z + n_z * 1.1f)
@@ -811,10 +815,10 @@ _domum (
     Locus l[IV];
       f32 imum[IV];
       f32 summum[IV];
-      f32 cornix  = _f(a->cornix);
-      s32 paries   = _parietem_eligere(p->oppidum, a);
-    s32 tegulae = COLOR_TECTUM + (s32)(_fors(a->semen, RIVUS_COLORUM,
-        II) * ((f32)TECTORUM_GRADUS - 0.01f));
+      f32 cornix = _f(a->cornix);
+      s32 paries = _parietem_eligere(p->oppidum, a);
+      s32 tegulae = COLOR_TECTUM + (s32)(_fors(a->semen, RIVUS_COLORUM,
+          II) * ((f32)TECTORUM_GRADUS - 0.01f));
     Locus intus;
       s32 k;
 
@@ -871,7 +875,7 @@ _domum (
         Locus c = _inter(_inter(l[ZEPHYRUM], l[I], 0.25f + 0.5f
             * _fors(a->semen, RIVUS_CAMINI, I)), intus, 0.45f);
 
-        f32 caput = cornix + _f(a->fastigium) + 1.5f;
+          f32 caput = cornix + _f(a->fastigium) + 1.5f;
         Locus q[IV];
 
         _trabs_loca(_locus(c.x - 0.45f, c.z), _locus(c.x + 0.45f, c.z),
@@ -904,7 +908,8 @@ _sacellum (
     _prisma(p->gressus, ZEPHYRUM, l, imum, summum);
     _tectum(p->pictura, COLOR_TECTUM + I, COLOR_TECTORIUM, l,
         _f(a->cornix), _f(a->fastigium), a->tectum, 0.35f);
-    _ostium(p->pictura, COLOR_LIGNUM + II, l[III], l[II], _inter(l[ZEPHYRUM], l[II],
+    _ostium(p->pictura, COLOR_LIGNUM + II, l[III], l[II],
+        _inter(l[ZEPHYRUM], l[II],
         0.5f), 0.5f, 1.5f, limen - 0.4f, limen + 3.2f);
 }
 
@@ -944,7 +949,8 @@ _ecclesiam (
     f0      = a->frons < ZEPHYRUM ? l[ZEPHYRUM] : l[I];
     f1      = a->frons < ZEPHYRUM ? l[III] : l[II];
     medium  = _inter(f0, f1, 0.5f);
-    _ostium(p->pictura, COLOR_LIGNUM + II, f0, f1, intus, 0.5f, 2.2f, limen - 0.2f, limen
+    _ostium(p->pictura, COLOR_LIGNUM + II, f0, f1, intus, 0.5f, 2.2f,
+        limen - 0.2f, limen
         + 4.2f);
     _foramen(p->pictura, f0, f1, intus, 0.5f, 1.5f, limen + 7.2f, limen
         + 8.7f);
@@ -1048,7 +1054,8 @@ _turrim (
     {
         f32 limen = _f(a->limen_inferum);
 
-        _ostium(p->pictura, COLOR_LIGNUM + II, l[III], l[II], intus, 0.5f, 1.6f, limen
+        _ostium(p->pictura, COLOR_LIGNUM + II, l[III], l[II], intus,
+            0.5f, 1.6f, limen
             - 0.5f, limen + 3.2f);
         per (k = I; k < IV; k++)
         {
@@ -1124,7 +1131,7 @@ _taeniam (
     b32 gradus   = t->genus == OPPIDUM_SCALAE;
     f32 limbus   = gradus ? 1.6f : 1.3f;
     s32 materia  = gradus ? COLOR_SCALAE : COLOR_VIA;
-    f32 t_via = 0.0f;
+    f32 t_via    = 0.0f;
     s32 k;
 
     per (k = ZEPHYRUM; k + I < t->strata; k++)
@@ -1154,11 +1161,11 @@ _taeniam (
                 : 0.5f);
             f32 st[IV][II];
 
-            st[ZEPHYRUM][ZEPHYRUM] = st[III][ZEPHYRUM] = 0.0f;
-            st[I][ZEPHYRUM]        = st[II][ZEPHYRUM] = 1.0f;
-            st[ZEPHYRUM][I]        = st[I][I] = t_via;
-            t_via += longa;
-            st[II][I]              = st[III][I] = t_via;
+            st[ZEPHYRUM][ZEPHYRUM]  = st[III][ZEPHYRUM] = 0.0f;
+            st[I][ZEPHYRUM]         = st[II][ZEPHYRUM] = 1.0f;
+            st[ZEPHYRUM][I]         = st[I][I] = t_via;
+            t_via                   += longa;
+            st[II][I]               = st[III][I] = t_via;
             _latera(p->pictura, materia, l, imum, summum);
             _quadrangulum_textum(p->pictura, materia, _v(l[ZEPHYRUM],
                 summum[ZEPHYRUM]), _v(l[I], summum[I]), _v(l[II],
@@ -1259,7 +1266,8 @@ _cellam (
     l[III]       = _locus(x - 1.9f, z + 1.6f);
     _prisma_planum(p->pictura, COLOR_MOENIA, l, y - 2.0f, y + 4.4f);
     _prisma_planum(p->gressus, ZEPHYRUM, l, y - 2.0f, y + 4.4f);
-    _ostium(p->pictura, COLOR_LIGNUM + II, l[III], l[II], _locus(x, z), 0.5f, 2.2f, y
+    _ostium(p->pictura, COLOR_LIGNUM + II, l[III], l[II], _locus(x, z),
+        0.5f, 2.2f, y
         - 0.6f, y + 3.3f);
 }
 
@@ -1358,9 +1366,9 @@ _colores (
         petitiones[FONS_OPUS].color    = &t->opus.color;
         petitiones[FONS_MOENIA].color  = &t->opus.color;
         /* moenia asperiora, via trita */
-        petitiones[FONS_MOENIA].vis    = 1.7f;
-        petitiones[FONS_VIA].color     = &t->via;
-        petitiones[FONS_VIA].vis       = 0.7f;
+        petitiones[FONS_MOENIA].vis  = 1.7f;
+        petitiones[FONS_VIA].color   = &t->via;
+        petitiones[FONS_VIA].vis     = 0.7f;
         per (k = ZEPHYRUM; k < OPPIDUM_TECTORII_COLORES; k++)
         {
             Fons* f = &petitiones[FONS_TECTORIUM + k];
@@ -1393,8 +1401,8 @@ _colores (
     }
     per (k = ZEPHYRUM; k < COLORUM; k++)
     {
-        constans f32* c = TINCTURAE[k].color;
-        s32 fons = TINCTURAE[k].fons;
+        constans f32* c  = TINCTURAE[k].color;
+        s32 fons         = TINCTURAE[k].fons;
         s32 m    = fons != FONS_NULLUS && petitiones[fons].color
             ? statua_structor_materia_similis(s, fons, c[ZEPHYRUM],
                 c[I], c[II])
@@ -1423,12 +1431,12 @@ _opus (
 
 i32
 oppidum_statuas_struere (
-             Piscina* piscina,
-    constans Oppidum* o,
+                    Piscina* piscina,
+           constans Oppidum* o,
     constans OppidumMateria* materia,
      constans TexturaGenita* rupes,
-                 i32  gradus,
-         OppidumPars* partes)
+                        i32  gradus,
+                OppidumPars* partes)
 {
     Opus opera[II * (OPPIDUM_VIARUM_MAXIMUM + II)];
      i32 numerus = ZEPHYRUM;
