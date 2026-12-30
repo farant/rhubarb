@@ -526,7 +526,7 @@ _rostrum (
                 * (f32)mathematica_cosinus((f64)flexus));
         StereometriaVector summa   = _ad(c, 0.0f, -0.010f
             + l * crassum, initium - 0.004f);
-        StereometriaVector basis     = _ad(c, 0.0f, -0.010f, initium);
+        StereometriaVector basis   = _ad(c, 0.0f, -0.010f, initium);
         StereometriaVector dextra  = _ad(c, -crassum, -0.010f, initium);
         StereometriaVector laeva   = _ad(c, crassum, -0.010f, initium);
 
@@ -603,8 +603,8 @@ _cristam (
     StereometriaVector frons   = _ad(c, 0.0f, 0.082f, 0.070f);
     StereometriaVector apex    = _ad(c, 0.0f, 0.125f + 0.105f * erecta,
         -0.165f + 0.055f * erecta);
-    StereometriaVector cervix = _ad(c, 0.0f, 0.020f, -0.115f);
-    StereometriaVector intus = _ad(c, 0.0f, 0.040f, -0.030f);
+    StereometriaVector cervix  = _ad(c, 0.0f, 0.020f, -0.115f);
+    StereometriaVector intus   = _ad(c, 0.0f, 0.040f, -0.030f);
                    s32 l;
 
     per (l = -I; l <= I; l += II)
@@ -808,16 +808,16 @@ _alas (
                   f32  extremus,
                   f32  retro)
 {
-    constans Species* s        = f->species;
-                 b32  turdus   = f->genus == AVIS_TURDUS;
-                 f32  b        = s->brachium;
-                 f32  m        = b + s->manus;
-                 f32  frons    = 0.17f;
-                 f32  medium   = frons - s->ala_lata * 0.42f;
-                 f32  tergum   = frons - s->ala_lata;
+    constans Species* s       = f->species;
+                 b32  turdus  = f->genus == AVIS_TURDUS;
+                 f32  b       = s->brachium;
+                 f32  m       = b + s->manus;
+                 f32  frons   = 0.17f;
+                 f32  medium  = frons - s->ala_lata * 0.42f;
+                 f32  tergum  = frons - s->ala_lata;
                Color  tegmen  = turdus ? T_ALA : G_ALA;
-               Color  pinna    = turdus ? T_PINNA : EXEMPLUM_ALAE;
-               Color  infra    = turdus ? T_ALA_INFRA : G_ALA_INFRA;
+               Color  pinna   = turdus ? T_PINNA : EXEMPLUM_ALAE;
+               Color  infra   = turdus ? T_ALA_INFRA : G_ALA_INFRA;
                Color  pinnae_infra = turdus ? T_PINNA_INFRA
                    : G_ALA_INFRA;
                  s32 l;

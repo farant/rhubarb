@@ -90,7 +90,7 @@ aves_ramos_metiri (
                   AvesRamiForma* forma)
 {
     f32 errores[AVIUM_RAMI_PER];
-    f32 infima     = 1.0e9f;
+    f32 infima  = 1.0e9f;
     f32 summa   = -1.0e9f;
     f32 radius  = 0.0f;
     i32 transitus;
@@ -148,7 +148,7 @@ aves_ramos_metiri (
                     }
                     /* vertex primus sufficit */
                     r       = (f32)sqrt((f64)(a.x * a.x + a.z * a.z));
-                    infima     = a.y < infima ? a.y : infima;
+                    infima  = a.y < infima ? a.y : infima;
                     summa   = a.y > summa ? a.y : summa;
                     radius  = r > radius ? r : radius;
                 }

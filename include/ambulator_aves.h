@@ -53,7 +53,7 @@ nomen structura {
                       Aves aves;
                AvesPictura pictura;
                   AvesRami rami;
-                       s32 ramorum_mora;   /* quadra ante collectionem */
+                       s32 ramorum_mora;   /* quadra usque ad novos */
     constans TerrenumRegio* regio;
                  AvisLocus persona;
                        b32 persona_nota;

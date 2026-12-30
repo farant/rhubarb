@@ -222,8 +222,8 @@ _humum_eligere (
 
     per (k = ZEPHYRUM; k < TEMPTATIONES; k++)
     {
-        f32 u   = angulus + _inter(a, -latus, latus);
-        f32 r   = _inter(a, imum, summum);
+        f32 u        = angulus + _inter(a, -latus, latus);
+        f32 r        = _inter(a, imum, summum);
         f32 locus_x  = x + (f32)mathematica_sinus((f64)u) * r;
         f32 locus_z  = z + (f32)mathematica_cosinus((f64)u) * r;
 
@@ -312,11 +312,11 @@ _evolare (
              AvisLocus  ad,
                    b32  in_ramum)
 {
-    f32 d_x    = ad.x - avis->x;
-    f32 d_z    = ad.z - avis->z;
-    f32 d      = _planum(d_x, d_z) + 0.001f;
+    f32 d_x       = ad.x - avis->x;
+    f32 d_z       = ad.z - avis->z;
+    f32 d         = _planum(d_x, d_z) + 0.001f;
     f32 obliquum  = _inter(a, -0.22f, 0.22f) * d;
-    f32 altum  = _cogere(d * 0.14f, 0.5f, 3.5f);
+    f32 altum     = _cogere(d * 0.14f, 0.5f, 3.5f);
     i32 k;
 
     avis->ab.x      = avis->x;
@@ -679,7 +679,7 @@ _turdus_in_ramo (
     constans AvesLocus* l,
                   Avis* avis)
 {
-    hic_manens constans f32 CANTUS[IV]  = { 0.40f, 0.28f, 0.08f, 0.0f };
+    hic_manens constans f32 CANTUS[IV]  = { 0.4f, 0.28f, 0.08f, 0.0f };
           b32 chorus                    = _chorus(l->hora);
           f32 pars                      = 0.0f;
     AvisLocus ad;
