@@ -1,5 +1,5 @@
 /* probatio_orbis_insulae_loca.c - pinnae, iuga, cataractae, acus,
- * tholi, strues: loca ex insula ipsa electa */
+ * tholi, strues, circi: loca ex insula ipsa electa */
 
 #include "latina.h"
 #include "credo.h"
@@ -7,6 +7,7 @@
 #include "orbis_insula.h"
 #include "orbis_insulae_loca.h"
 #include "piscina.h"
+#include <math.h>
 #include <string.h>
 
 #define LATUS_INSULAE    DXII
@@ -149,7 +150,7 @@ _montes_scrutari (
 
     CREDO_NECESSE(o != NIHIL);
     memset(numeri, ZEPHYRUM, magnitudo(numeri));
-    n = orbis_insulae_loca_graniti(o, a, loca,
+    n = orbis_insulae_loca_graniti(o, a, loca, ZEPHYRUM,
         ORBIS_INSULAE_LOCA_MAXIMA);
     per (i = ZEPHYRUM; i < n; i++)
     {
@@ -214,6 +215,100 @@ _sectio_montes (
     _montes_scrutari(c, VII);
 }
 
+/* sinus: in crista, distans, et post fossam lacus ad libram dictam
+ * stat, intra sinum totus, fundo sub aqua vadoso */
+interior vacuum
+_circos_scrutari (
+    CredoContextus* c,
+               s64  semen)
+{
+         OrbisMundus  mundus = orbis_mundus(semen);
+           OrbisAqua* a      = NIHIL;
+           OrbisAqua* b;
+         OrbisInsula* o = _insulam_parare(c->piscina, semen, &a);
+    OrbisInsulaLocus  loca[ORBIS_INSULAE_LOCA_MAXIMA];
+                 s32  pravi      = ZEPHYRUM;
+                 s32  effusi     = ZEPHYRUM;
+                 s32  depressi   = ZEPHYRUM;
+                 s32  conferti   = ZEPHYRUM;
+                 s32  n;
+                 s32  summa;
+                 s32  i;
+                 s32  j;
+
+    CREDO_NECESSE(o != NIHIL);
+    n = orbis_insulae_loca_circorum(o, a, loca,
+        ORBIS_INSULAE_LOCA_MAXIMA);
+    CREDO_MAIOR_AUT_AEQUALIS_S32(n, II);
+    orbis_insulae_circos_fodere(o, loca, n);
+    mundus.formula.insulae_latus = LATUS_INSULAE;
+    mundus.campus = &o->campus;
+    b = orbis_aquam_computare(c->piscina, &mundus, a->x0, a->z0,
+        a->latus);
+    CREDO_NECESSE(b != NIHIL);
+    per (i = ZEPHYRUM; i < n; i++)
+    {
+        constans OrbisInsulaLocus* l   = &loca[i];
+                              s32  c_x = (s32)floor((f64)l->x
+            / (f64)ORBIS_CELLA) - a->x0;
+                              s32  c_z = (s32)floor((f64)l->z
+            / (f64)ORBIS_CELLA) - a->z0;
+                              s32  k   = c_z * a->latus + c_x;
+                              f32  d   = (f32)b->aqua[k]
+            / (f32)FIXUS_UNUM - l->imum;
+
+        pravi += l->genus == ORBIS_LOCUS_CIRCUS
+            && (s32)o->saxum[k] == ORBIS_SAXUM_GRANITUM
+            && b->lacus[k] > ZEPHYRUM && d > -0.05f && d < 0.05f
+            && b->aqua[k] - b->altitudo[k] > VII * FIXUS_UNUM
+            ? ZEPHYRUM : I;
+        per (j = ZEPHYRUM; j < b->latus * b->latus; j++)
+        {
+            s32 d_x = j % b->latus - c_x;
+            s32 d_z = j / b->latus - c_z;
+
+            effusi += b->lacus[j] == b->lacus[k] && d_x * d_x + d_z
+                * d_z > XLII ? I : ZEPHYRUM;
+        }
+        /* murus a tergo solum latum celat: crista supra id */
+        depressi += _libra(b, l, -96.0f) < l->imum + l->altitudo * 0.6f
+            ? ZEPHYRUM : I;
+    }
+    CREDO_AEQUALIS_S32(pravi, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(effusi, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(depressi, ZEPHYRUM);
+
+    /* moles ceterae: circi primi manent, novae ab eis distant */
+    summa = orbis_insulae_loca_graniti(o, b, loca, n,
+        ORBIS_INSULAE_LOCA_MAXIMA);
+    CREDO_MAIOR_S32(summa, n + XX);
+    CREDO_MINOR_S32(summa, ORBIS_INSULAE_LOCA_MAXIMA);
+    per (i = n; i < summa; i++)
+    {
+        per (j = ZEPHYRUM; j < n; j++)
+        {
+            f32 d_x = loca[i].x - loca[j].x;
+            f32 d_z = loca[i].z - loca[j].z;
+
+            conferti += d_x * d_x + d_z * d_z < 190.0f * 190.0f
+                || loca[i].genus == ORBIS_LOCUS_CIRCUS ? I : ZEPHYRUM;
+        }
+    }
+    CREDO_AEQUALIS_S32(conferti, ZEPHYRUM);
+}
+
+interior vacuum
+_sectio_circi (
+    CredoContextus* c)
+{
+    CREDO_GRADUS("semen I");
+    _circos_scrutari(c, I);
+    CREDO_GRADUS("semen II");
+    _circos_scrutari(c, II);
+    CREDO_GRADUS("semen VII");
+    _circos_scrutari(c, VII);
+}
+
 interior vacuum
 _sectio_constantia (
     CredoContextus* c)
@@ -254,8 +349,9 @@ _sectio_constantia (
     CREDO_AEQUALIS_S32(orbis_insulae_loca_schisti(o, &aliena, prima, X),
         ZEPHYRUM);
     CREDO_AEQUALIS_S32(orbis_insulae_loca_graniti(o, &aliena, prima,
-        X), ZEPHYRUM);
-    CREDO_AEQUALIS_S32(orbis_insulae_loca_graniti(NIHIL, a, prima, X),
+        ZEPHYRUM, X), ZEPHYRUM);
+    CREDO_AEQUALIS_S32(orbis_insulae_loca_graniti(NIHIL, a, prima,
+        ZEPHYRUM, X),
         ZEPHYRUM);
     CREDO_VERUM(orbis_loci_titulus(ORBIS_LOCUS_IUGUM) != NIHIL);
     CREDO_VERUM(orbis_loci_titulus(ORBIS_LOCORUM_GENERA) == NIHIL);
@@ -264,6 +360,7 @@ _sectio_constantia (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "loca", _sectio_loca, NIHIL, NIHIL, NIHIL, NIHIL },
     { "montes", _sectio_montes, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "circi", _sectio_circi, NIHIL, NIHIL, NIHIL, NIHIL },
     { "constantia", _sectio_constantia, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

@@ -2,13 +2,17 @@
 
   <interrogatio genus="quomodo">
     <quaestio! (>how do I find where schist fins, waterfalls, granite domes and spires stand on the island?
-    <responsum symbolum="orbis_insulae_loca_schisti orbis_insulae_loca_graniti OrbisInsulaLocus" via="include/orbis_insulae_loca.h">Call
+    <responsum symbolum="orbis_insulae_loca_schisti orbis_insulae_loca_graniti orbis_insulae_loca_circorum orbis_insulae_circos_fodere OrbisInsulaLocus" via="include/orbis_insulae_loca.h">Call
       orbis_insulae_loca_schisti (fins, ridges, waterfalls) or
       orbis_insulae_loca_graniti (spires, half domes, domes, tors) with
       the island and its water. Each
       place has a kind, a middle point, a direction (along the layers;
-      downstream for a waterfall, toward the valley for a half dome), a length, a height and a seed for the
-      generator that makes the shape.</responsum>
+      downstream for a waterfall, toward the valley for a half dome or a mountain bowl), a length,
+      a height and a seed for the generator that makes the shape.
+      Mountain bowls change the land: find them first with
+      orbis_insulae_loca_circorum, dig their hollows with
+      orbis_insulae_circos_fodere, compute the water again, and only
+      then look for the other places.</responsum>
   </interrogatio>
 
 </interrogationes>
