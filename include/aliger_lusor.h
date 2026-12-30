@@ -67,6 +67,9 @@ nomen structura {
                    f32 stans_facies;
                    b32 saltus_tacet; /* bulla ascendendi alas non
                                       * agit donec solvitur */
+                   b32 mota;         /* sessor iam pedalavit aut
+                                      * baculum movit: ante id frenum
+                                      * tenet, ne in clivo sponte eat */
     /* signa gradus ultimi */
                    b32 incepit;
                    b32 finita;

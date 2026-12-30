@@ -400,6 +400,86 @@ _sectio_vocata (
     CREDO_VERUM(aliger_lusor_prope(&t->u, &t->l));
 }
 
+/* locus solus: solum clivosum aut aqua, x et z in [0, 40] */
+interior Theatrum*
+_theatrum_loci (
+    CredoContextus* c,
+               f32  y0,
+               f32  y1,
+               i32  signa)
+{
+              Theatrum* t = _theatrum(c);
+    LociFictiQuadratum  q[I];
+
+    q[ZEPHYRUM] = loci_ficti_quadratum(0.0f, 40.0f, 0.0f, 40.0f, y0, y1,
+        signa);
+    mundus_lusor_solum_ponere(&t->l,
+        mundus_solum_struere(loci_ficti_statua(c, q, I), c->piscina));
+    (vacuum)mundus_lusor_ponere(&t->l, 20.0f, 20.0f);
+    redde t;
+}
+
+/* FRENUM: sine iussis machina in clivo stat; primum iussum id solvit */
+interior vacuum
+_sectio_frenum (
+    CredoContextus* c)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        /* clivus deorsum versus +x, quo machina spectat */
+        Theatrum* t = _theatrum_loci(c, 20.0f, 0.0f,
+            LOCI_FICTI_GRESSIBILE);
+             f32 x;
+
+        t->l.corpus.facies = 90.0f;
+        CREDO_GRADUS("in clivo sine iussis: non movetur");
+        CREDO_VERUM(aliger_lusor_evocare(&t->u, &t->l));
+        x = t->u.machina.x;
+        _gradi(t, CCC);
+        CREDO_VERUM(aliger_lusor_vehitur(&t->u) && !t->u.machina.volat);
+        CREDO_VERUM(fabs((f64)(t->u.machina.x - x)) < 0.05);
+
+        CREDO_GRADUS("iussum primum solvit: deinde clivus eam ducit");
+        t->l.manus_dextrorsum  = k == ZEPHYRUM ? 0.5f : 0.0f;
+        t->l.manus_sursum      = k == I ? 1.0f : 0.0f;
+        t->l.saltus_manus      = k == II;
+        _gradi(t, VI);
+        t->l.manus_dextrorsum  = 0.0f;
+        t->l.manus_sursum      = 0.0f;
+        t->l.saltus_manus      = FALSUM;
+        _gradi(t, 40);
+        CREDO_VERUM(t->u.machina.x > x + 0.5f);
+    }
+}
+
+interior vacuum
+_sectio_aqua (
+    CredoContextus* c)
+{
+    Theatrum* t = _theatrum_loci(c, 0.0f, 0.0f, STATUA_SIGNUM_AQUA);
+         f64  dx;
+         f64  d_z;
+
+    CREDO_GRADUS("in aqua: persona iuxta machinam natat, non sub ea");
+    t->l.corpus.x  = 20.0f;
+    t->l.corpus.y  = 0.0f;
+    t->l.corpus.z  = 20.0f;
+    t->l.positum   = VERUM;
+    CREDO_VERUM(aliger_lusor_evocare(&t->u, &t->l));
+    _gradi(t, X);
+    CREDO_VERUM(t->u.machina.in_aqua);
+    CREDO_VERUM(aliger_lusor_descendere(&t->u));
+    _gradi(t, 60);
+    CREDO_VERUM(!aliger_lusor_vehitur(&t->u) && t->u.adest);
+    dx = (f64)(t->l.corpus.x - t->u.machina.x);
+    d_z = (f64)(t->l.corpus.z - t->u.machina.z);
+    imprimere("  in aqua ad %.2f a machina\n", sqrt(dx * dx + d_z * d_z));
+    CREDO_VERUM(sqrt(dx * dx + d_z * d_z) > 2.0);
+    CREDO_VERUM(aliger_lusor_prope(&t->u, &t->l));
+}
+
 interior vacuum
 _sectio_oculi (
     CredoContextus* c)
@@ -659,6 +739,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "descensus", _sectio_descensus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vocatio", _sectio_vocatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vocata", _sectio_vocata, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "frenum", _sectio_frenum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "oculi", _sectio_oculi, NIHIL, NIHIL, NIHIL, NIHIL },
     { "oculus_quietus", _sectio_oculus_quietus, NIHIL, NIHIL, NIHIL,
         NIHIL },
