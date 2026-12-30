@@ -114,6 +114,34 @@ _ad_umerum (
         libera));
 }
 
+/* y scopi: pars altitudinis supra pedes; natantis supra aquam, pro
+ * parte qua pedes infra vadum demersi sunt */
+interior f32
+_libra_scopi (
+     constans MundusSolum* solum,
+    constans MundusCorpus* c,
+                      f32  altitudo)
+{
+    f32 y            = c->y + altitudo * MUNDUS_OCULI_SCOPUS;
+    f32 superficies  = 0.0f;
+    f32 deest;
+    f32 pars;
+
+    si (   !solum
+        || !mundus_solum_aqua(solum, c->x, c->z, &superficies, NIHIL))
+    {
+        redde y;
+    }
+    deest  = superficies + MUNDUS_OCULI_SUPRA_AQUAM - y;
+    pars   = (superficies - c->y - MUNDUS_VADUM)
+        / (MUNDUS_NATANDI_PROFUNDUM - MUNDUS_VADUM);
+    si (!(deest > 0.0f) || !(pars > 0.0f))
+    {
+        redde y;
+    }
+    redde y + deest * (pars < 1.0f ? pars : 1.0f);
+}
+
 /* scopus et axis lineae oculi; inclinatio LINEAE (inter IMAM et
  * MAXIMAM) redditur */
 interior f32
@@ -136,7 +164,7 @@ _lineam_parare (
         inclinatio = MUNDUS_OCULI_INCLINATIO_INFIMA;
     }
     *scopus  = _ad_umerum(solum, stereometria_vector(c->x,
-        c->y + altitudo * MUNDUS_OCULI_SCOPUS, c->z), situs);
+        _libra_scopi(solum, c, altitudo), c->z), situs);
     *axis    = statua_oculi_axis(situs->gyrus, inclinatio);
     redde inclinatio;
 }
