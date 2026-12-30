@@ -209,7 +209,7 @@ loquela_pingere (
     b->cauda_y     = os_y;
     b->color       = 0xFBF8F1u;
     b->color_orae  = 0x3A2A1Cu;
-    b->opacitas    = 244u;
+    b->opacitas    = 252u;
     l->dictum_x    = b->x + intus_x;
     l->dictum_y    = b->y + intus_y;
     piscina_vacare(l->officina);

@@ -54,7 +54,7 @@ externus constans ProvenientiaRelatio provenientia_mercator_loquens;
 #define OCULUS_Z           6.6f
 #define OCULI_INCLINATIO   3.0f
 #define OCULI_CAMPUS       40.0f
-#define CAPUT_Y            2.0f
+#define CAPUT_Y            1.88f
 #define SOLI_RADIUS        46.0f
 #define SOLI_PARTES        XXXVI
 #define SOLI_ANULI         XII

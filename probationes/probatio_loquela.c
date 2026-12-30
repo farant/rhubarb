@@ -18,7 +18,7 @@
 #define PIXELA    (LATITUDO * ALTITUDO)
 
 /* pictura spectata et probata 2026-12-30 */
-#define DIGESTUM  0xB306FCC9u
+#define DIGESTUM  0xFCFF713Fu
 
 hic_manens             i32  pixela[PIXELA];
 hic_manens             i32  altera[PIXELA];
