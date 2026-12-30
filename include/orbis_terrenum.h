@@ -69,13 +69,15 @@ orbis_terrenum_insulam_parare (
       constans character** vitium);
 
 /* SAXA insulae: schistus et tofus ubi insula ea ponit, laminae schisti
- * secundum iugum medium, a iugo ad meridiem cadentes. Redde: FALSUM
+ * secundum iugum medium, a iugo ad meridiem cadentes; saxum nudum
+ * regionis colorem petrae suae habet, etiam procul. Redde: FALSUM
  * (nihil mutatum) si insula deest */
 b32
 orbis_terrenum_saxa_dare (
     constans OrbisTerrenum* o,
             TerrenumPetrae* petrae,
-             TerrenumTofus* tofus);
+             TerrenumTofus* tofus,
+             TerrenumRegio* regio);
 
 /* superficies aquae in puncto: lacus, maris aut fluminis (quae
  * altior); infra -100: nulla. Eadem quam regio terreno dicit */

@@ -323,6 +323,10 @@ _sectio_insula (
                s32 schisti = ZEPHYRUM;
                s32 tofi    = ZEPHYRUM;
                s32 ambo    = ZEPHYRUM;
+               s32 venae   = ZEPHYRUM;
+               s32 alienae = ZEPHYRUM;
+               s32 colores = ZEPHYRUM;
+   TerrenumColores col;
      OrbisTerrenum* o;
          OrbisRipa  ripa;
                f32  directio = petrae.directio;
@@ -337,7 +341,9 @@ _sectio_insula (
         &altera, NIHIL);
     CREDO_NECESSE (o != NIHIL);
     CREDO_NIHIL (o->insula);
-    CREDO_FALSUM (orbis_terrenum_saxa_dare(o, &petrae, &tofus));
+    CREDO_FALSUM (orbis_terrenum_saxa_dare(o, &petrae, &tofus,
+        &altera));
+    CREDO_VERUM (altera.color_saxi == NIHIL && !altera.rupes_procul);
     CREDO_VERUM (petrae.tabula == NIHIL && tofus.tabula == NIHIL);
     CREDO_VERUM (petrae.directio == directio);
 
@@ -346,7 +352,8 @@ _sectio_insula (
     o = orbis_terrenum_insulam_parare(c->piscina, &mundus,
         ORBIS_INSULAE_LATUS_MINIMUM + XXXII, &regio, NIHIL);
     CREDO_NECESSE (o != NIHIL && o->insula != NIHIL);
-    CREDO_VERUM (orbis_terrenum_saxa_dare(o, &petrae, &tofus));
+    CREDO_VERUM (orbis_terrenum_saxa_dare(o, &petrae, &tofus,
+        &regio));
     CREDO_VERUM (petrae.directio > 0.0f && petrae.directio < 180.0f);
 
     CREDO_GRADUS ("saxa ex tabula, faucium parietes erecti");
@@ -369,6 +376,30 @@ _sectio_insula (
             schisti  += s > 0.0f ? I : ZEPHYRUM;
             tofi     += t > 0.0f ? I : ZEPHYRUM;
             ambo     += s > 0.0f && t > 0.0f ? I : ZEPHYRUM;
+            /* venae solum ubi granitum propius est quam tofus */
+            si (terrenum_petrae_venae(&petrae, p) < 100.0f)
+            {
+                venae++;
+                alienae += t >= -s ? I : ZEPHYRUM;
+            }
+            terrenum_colores(&regio, x, z, &col);
+            si (t > 6.0f)
+            {
+                f32 w[ORBIS_PLAGAE_NUMERUS];
+
+                regio.loca.pondera(regio.loca.datum, x, z, w);
+                colores += w[ORBIS_PLAGA_RUPES] != 0.0f ? I : ZEPHYRUM;
+            }
+            /* tofus fulvus, schistus canus paulum viridis */
+            si (t > 6.0f)
+            {
+                colores += col.saxum[ZEPHYRUM] < 190.0f ? I : ZEPHYRUM;
+            }
+            alioquin si (s > 6.0f && t < -6.0f)
+            {
+                colores += col.saxum[I] <= col.saxum[ZEPHYRUM]
+                    ? I : ZEPHYRUM;
+            }
             parietes += solum > latum + 1.0f ? I : ZEPHYRUM;
             si (!orbis_ripam_quaerere(o->alvei, x, z, &ripa))
             {
@@ -380,6 +411,9 @@ _sectio_insula (
     }
     CREDO_AEQUALIS_S32 (mali, ZEPHYRUM);
     CREDO_AEQUALIS_S32 (ambo, ZEPHYRUM);
+    CREDO_MAIOR_S32 (venae, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (alienae, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (colores, ZEPHYRUM);
     CREDO_MAIOR_S32 (schisti, C);
     CREDO_MAIOR_S32 (tofi, C);
     CREDO_MAIOR_S32 (parietes, ZEPHYRUM);

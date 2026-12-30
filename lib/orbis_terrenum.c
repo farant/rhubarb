@@ -195,6 +195,38 @@ orbis_terrenum_parare (
     redde o;
 }
 
+/* colores saxi et plagae: confinium leniter transitur */
+#define CONFINIUM_COLORIS  6.0f
+
+interior f32
+_pars_coloris (
+    f32 distantia)
+{
+    f32 t = 0.5f + 0.5f * distantia / CONFINIUM_COLORIS;
+
+    redde t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+}
+
+/* in tofo tabulae supra fauces planae sunt, etsi cella eorum ardua:
+ * pratum siccum ferunt, non saxum nudum (parietes ipsi ex clivo
+ * saxum sunt) */
+interior vacuum
+_loca_insulae (
+    constans vacuum* datum,
+                f32  x,
+                f32  z,
+                f32* pondera)
+{
+    constans OrbisTerrenum* o = (constans OrbisTerrenum*)datum;
+                       f32  motum;
+
+    _loca(o->solum, x, z, pondera);
+    motum = pondera[ORBIS_PLAGA_RUPES]
+        * _pars_coloris(orbis_insulae_tofus_in(o->insula, x, z));
+    pondera[ORBIS_PLAGA_RUPES]   -= motum;
+    pondera[ORBIS_PLAGA_PRATUM]  += motum;
+}
+
 OrbisTerrenum*
 orbis_terrenum_insulam_parare (
                  Piscina*  piscina,
@@ -226,7 +258,9 @@ orbis_terrenum_insulam_parare (
     o = orbis_terrenum_parare(piscina, &meus, latus, regio, vitium);
     si (o)
     {
-        o->insula = insula;
+        o->insula           = insula;
+        regio->loca.pondera  = _loca_insulae;
+        regio->loca.datum    = o;
     }
     redde o;
 }
@@ -249,20 +283,46 @@ _tofi_tabula (
     redde orbis_insulae_tofus_in((constans OrbisInsula*)datum, x, z);
 }
 
+/* colores saxi nudi (sRGB): ut rupes vestitae prope videntur */
+interior vacuum
+_color_saxi (
+    constans vacuum* datum,
+                f32  x,
+                f32  z,
+                f32* rgb)
+{
+    hic_manens constans f32 SCHISTUS[III] = { 118.0f, 122.0f, 117.0f };
+    hic_manens constans f32 TOFUS[III]    = { 196.0f, 152.0f, 102.0f };
+       constans OrbisInsula* insula = (constans OrbisInsula*)datum;
+                        f32  t;
+                        f32  s;
+                        i32  k;
+
+    t  = _pars_coloris(orbis_insulae_tofus_in(insula, x, z));
+    s  = _pars_coloris(orbis_insulae_schistus_in(insula, x, z));
+    s  = s < 1.0f - t ? s : 1.0f - t;
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        rgb[k] += (SCHISTUS[k] - rgb[k]) * s
+            + (TOFUS[k] - rgb[k]) * t;
+    }
+}
+
 #define GRADUS_IN_RADIANTE  57.29577951308232
 
 b32
 orbis_terrenum_saxa_dare (
     constans OrbisTerrenum* o,
             TerrenumPetrae* petrae,
-             TerrenumTofus* tofus)
+             TerrenumTofus* tofus,
+             TerrenumRegio* regio)
 {
     constans OrbisInsula* insula = o ? o->insula : NIHIL;
                      f32  summa_x = 0.0f;
                      f32  summa_z = 0.0f;
                      s32  k;
 
-    si (!insula || !petrae || !tofus)
+    si (!insula || !petrae || !tofus || !regio)
     {
         redde FALSUM;
     }
@@ -270,6 +330,12 @@ orbis_terrenum_saxa_dare (
     petrae->tabulae_datum  = insula;
     tofus->tabula          = _tofi_tabula;
     tofus->tabulae_datum   = insula;
+    petrae->aliena           = _tofi_tabula;
+    petrae->alienae_datum    = insula;
+    regio->color_saxi        = _color_saxi;
+    regio->color_saxi_datum  = insula;
+    /* parietes tofi angustiores sunt quam pixela procul */
+    regio->rupes_procul      = VERUM;
     /* in ipso iugo cursus incertus est (distantia ab axe ibi minima):
      * in utroque latere quaeritur */
     per (k = -III; k <= III; k++)

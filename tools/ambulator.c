@@ -5352,7 +5352,7 @@ _terrenum_parare (
             cursus->tofus = terrenum_tofus_ordinarius(
                 (i32)optiones->terrenum);
             (vacuum)orbis_terrenum_saxa_dare(cursus->orbis,
-                &cursus->petrae, &cursus->tofus);
+                &cursus->petrae, &cursus->tofus, &regio);
             printf("insula: laminae schisti ad %.0f gradus cadunt\n",
                 (f64)cursus->petrae.directio);
         }
