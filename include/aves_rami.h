@@ -29,9 +29,9 @@
 #define AVIUM_RAMI_MAXIMI   MMXLVIII
 
 nomen structura {
-      constans Statua* statua;
-    StereometriaVector loca[AVIUM_RAMI_PER];
-                   i32 numerus;
+       constans Statua* statua;
+    StereometriaVector  loca[AVIUM_RAMI_PER];
+                   i32  numerus;
 } AvesRamiForma;
 
 nomen structura {

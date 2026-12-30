@@ -14,11 +14,11 @@
 #define TEMPTATIONES      X
 #define NASCENDI_MORA     0.6f
 #define DIMISSIO          1.7f      /* pars radii */
-#define PROPE_TURDI       0.30f     /* partes radii inter quas nascuntur */
+#define PROPE_TURDI       0.30f     /* partes radii: ubi nascuntur */
 #define PROCUL_TURDI      0.65f
 #define PROPE_GARRULI     0.32f
 #define PROCUL_GARRULI    0.75f
-#define CURSUS_PERSONAE   6.0f      /* haec celeritas plenum metum dat */
+#define CURSUS_PERSONAE   6.0f      /* celeritas pleni metus */
 #define PRATUM            0.5f      /* bonitas quam turdus poscit */
 #define SOLUM_ULLUM       0.1f      /* quam garrulus */
 #define TURDI_CURSUS      3.0f      /* unitates per secundam */
@@ -101,7 +101,7 @@ aves_petitae (
                    f32  hora)
 {
     hic_manens constans f32 TURDORUM[IV] = { 1.0f, 1.0f, 0.7f, 0.2f };
-    f32 n;
+                        f32 n;
 
     si (_nox(hora))
     {
@@ -157,7 +157,7 @@ _vocare (
     {
         redde;
     }
-    v = &a->voces[(a->vocis_prima + a->vocum) % AVIUM_VOCES];
+    v           = &a->voces[(a->vocis_prima + a->vocum) % AVIUM_VOCES];
     v->genus    = genus;
     v->locus.x  = avis->x;
     v->locus.y  = avis->y;
@@ -222,18 +222,18 @@ _humum_eligere (
 
     per (k = ZEPHYRUM; k < TEMPTATIONES; k++)
     {
-        f32 u  = angulus + _inter(a, -latus, latus);
-        f32 r  = _inter(a, imum, summum);
-        f32 px = x + (f32)mathematica_sinus((f64)u) * r;
-        f32 pz = z + (f32)mathematica_cosinus((f64)u) * r;
+        f32 u   = angulus + _inter(a, -latus, latus);
+        f32 r   = _inter(a, imum, summum);
+        f32 locus_x  = x + (f32)mathematica_sinus((f64)u) * r;
+        f32 locus_z  = z + (f32)mathematica_cosinus((f64)u) * r;
 
-        si (_bonitas(l, px, pz) < bonitas)
+        si (_bonitas(l, locus_x, locus_z) < bonitas)
         {
             perge;
         }
-        locus->x = px;
-        locus->z = pz;
-        locus->y = _altitudo(l, px, pz);
+        locus->x = locus_x;
+        locus->z = locus_z;
+        locus->y = _altitudo(l, locus_x, locus_z);
         redde VERUM;
     }
     redde FALSUM;
@@ -249,10 +249,10 @@ _ramus_occupatus (
 
     per (k = ZEPHYRUM; k < AVIUM_MAXIMAE; k++)
     {
-        constans Avis* b     = &a->aves[k];
-                  f32  b_x   = b->sedes == AVIS_VOLAT ? b->ad.x : b->x;
-                  f32  b_y   = b->sedes == AVIS_VOLAT ? b->ad.y : b->y;
-                  f32  b_z   = b->sedes == AVIS_VOLAT ? b->ad.z : b->z;
+        constans Avis* b    = &a->aves[k];
+                  f32  b_x  = b->sedes == AVIS_VOLAT ? b->ad.x : b->x;
+                  f32  b_y  = b->sedes == AVIS_VOLAT ? b->ad.y : b->y;
+                  f32  b_z  = b->sedes == AVIS_VOLAT ? b->ad.z : b->z;
 
         si (   b->vivit && _planum(b_x - r->x, b_z - r->z) < 0.7f
             && fabs((f64)(b_y - r->y)) < 0.8)
@@ -312,26 +312,26 @@ _evolare (
              AvisLocus  ad,
                    b32  in_ramum)
 {
-    f32 d_x   = ad.x - avis->x;
-    f32 d_z   = ad.z - avis->z;
-    f32 d     = _planum(d_x, d_z) + 0.001f;
-    f32 obliq = _inter(a, -0.22f, 0.22f) * d;
-    f32 altum = _cogere(d * 0.14f, 0.5f, 3.5f);
+    f32 d_x    = ad.x - avis->x;
+    f32 d_z    = ad.z - avis->z;
+    f32 d      = _planum(d_x, d_z) + 0.001f;
+    f32 obliquum  = _inter(a, -0.22f, 0.22f) * d;
+    f32 altum  = _cogere(d * 0.14f, 0.5f, 3.5f);
     i32 k;
 
     avis->ab.x      = avis->x;
     avis->ab.y      = avis->y;
     avis->ab.z      = avis->z;
     avis->ad        = ad;
-    avis->medium.x  = avis->x + d_x * 0.5f + d_z / d * obliq;
+    avis->medium.x  = avis->x + d_x * 0.5f + d_z / d * obliquum;
     avis->medium.y  = (avis->y + ad.y) * 0.5f;
-    avis->medium.z  = avis->z + d_z * 0.5f - d_x / d * obliq;
+    avis->medium.z  = avis->z + d_z * 0.5f - d_x / d * obliquum;
 
     /* terra inter ambo: arcus supra eam surgat */
     per (k = I; k < VI; k++)
     {
-        f32 u      = (f32)k / 6.0f;
-        f32 w      = 1.0f - u;
+        f32 u = (f32)k / 6.0f;
+        f32 w = 1.0f - u;
         f32 x      = w * w * avis->ab.x + 2.0f * u * w * avis->medium.x
             + u * u * ad.x;
         f32 z      = w * w * avis->ab.z + 2.0f * u * w * avis->medium.z
@@ -343,18 +343,18 @@ _evolare (
         altum = opus > altum ? opus : altum;
     }
     avis->altum       = altum;
-    avis->via         = d + 0.5f * (f32)fabs((f64)obliq)
+    avis->via         = d + 0.5f * (f32)fabs((f64)obliquum)
         + 0.3f * (f32)fabs((f64)(ad.y - avis->y));
-    avis->emensa      = 0.0f;
-    avis->in_ramum    = in_ramum;
-    avis->sedes       = AVIS_VOLAT;
-    avis->actus       = AVIS_QUIESCIT;
-    avis->caput       = ZEPHYRUM;
-    avis->quatit      = VERUM;
-    avis->ala         = 0.0f;
-    avis->pavor       = 0.0f;
-    avis->iter_mora   = 0.0f;
-    avis->mora        = _inter(a, 0.8f, 1.5f);
+    avis->emensa     = 0.0f;
+    avis->in_ramum   = in_ramum;
+    avis->sedes      = AVIS_VOLAT;
+    avis->actus      = AVIS_QUIESCIT;
+    avis->caput      = ZEPHYRUM;
+    avis->quatit     = VERUM;
+    avis->ala        = 0.0f;
+    avis->pavor      = 0.0f;
+    avis->iter_mora  = 0.0f;
+    avis->mora       = _inter(a, 0.8f, 1.5f);
 }
 
 /* longe abit et ibi dimittitur */
@@ -368,9 +368,9 @@ _abire (
 {
     AvisLocus ad;
 
-    ad.x  = avis->x + (f32)mathematica_sinus((f64)angulus) * longe;
-    ad.z  = avis->z + (f32)mathematica_cosinus((f64)angulus) * longe;
-    ad.y  = _altitudo(l, ad.x, ad.z) + 7.0f;
+    ad.x = avis->x + (f32)mathematica_sinus((f64)angulus) * longe;
+    ad.z = avis->z + (f32)mathematica_cosinus((f64)angulus) * longe;
+    ad.y = _altitudo(l, ad.x, ad.z) + 7.0f;
     _evolare(a, l, avis, ad, FALSUM);
     avis->abit = VERUM;
 }
@@ -403,16 +403,16 @@ _volare (
     Avis* avis,
      f32  dt)
 {
-    b32 turdus     = avis->genus == AVIS_TURDUS;
-    f32 restat     = avis->via - avis->emensa;
-    f32 pars       = _cogere(0.40f + avis->emensa * 0.30f, 0.0f, 1.0f);
-    f32 finis      = _cogere(0.30f + restat * 0.20f, 0.0f, 1.0f);
+    b32 turdus  = avis->genus == AVIS_TURDUS;
+    f32 restat  = avis->via - avis->emensa;
+    f32 pars    = _cogere(0.40f + avis->emensa * 0.30f, 0.0f, 1.0f);
+    f32 finis   = _cogere(0.30f + restat * 0.20f, 0.0f, 1.0f);
     f32 celeritas  = (turdus ? TURDI_VOLATUS : GARRULI_VOLATUS)
         * (pars < finis ? pars : finis);
-    f32 prior_x    = avis->x;
-    f32 prior_y    = avis->y;
-    f32 prior_z    = avis->z;
-    f32 angulus    = avis->angulus;
+    f32 prior_x = avis->x;
+    f32 prior_y = avis->y;
+    f32 prior_z = avis->z;
+    f32 angulus = avis->angulus;
     f32 u;
     f32 w;
     f32 planum;
@@ -429,8 +429,8 @@ _volare (
         _considere(a, avis);
         redde;
     }
-    u        = avis->emensa / avis->via;
-    w        = 1.0f - u;
+    u = avis->emensa / avis->via;
+    w = 1.0f - u;
     avis->x  = w * w * avis->ab.x + 2.0f * u * w * avis->medium.x
         + u * u * avis->ad.x;
     avis->z  = w * w * avis->ab.z + 2.0f * u * w * avis->medium.z
@@ -451,7 +451,8 @@ _volare (
     avis->inclinatio += (flexus - avis->inclinatio)
         * _cogere(5.0f * dt, 0.0f, 1.0f);
     avis->elatio += (_cogere((f32)mathematica_arcus_tangens(
-        (f64)(avis->y - prior_y), (f64)(planum + 0.0001f)) * 0.7f, -0.7f,
+        (f64)(avis->y - prior_y), (f64)(planum + 0.0001f)) * 0.7f,
+        -0.7f,
         0.8f) + (restat < 1.5f ? 0.5f : 0.0f) - avis->elatio)
         * _cogere(7.0f * dt, 0.0f, 1.0f);
 
@@ -527,10 +528,10 @@ _timere (
                   Avis* avis,
                    f32  dt)
 {
-    f32 d_x    = avis->x - l->persona.x;
-    f32 d_y    = avis->y - l->persona.y;
-    f32 d_z    = avis->z - l->persona.z;
-    f32 d      = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z));
+    f32 d_x  = avis->x - l->persona.x;
+    f32 d_y  = avis->y - l->persona.y;
+    f32 d_z  = avis->z - l->persona.z;
+    f32 d    = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z));
     f32 metus  = (avis->genus == AVIS_TURDUS ? m->metus_turdi
         : m->metus_garruli) * (0.45f + 0.55f * _cogere(l->celeritas
         / CURSUS_PERSONAE, 0.0f, 2.0f));
@@ -560,9 +561,9 @@ _timere (
         /* primum pedibus recedit */
         avis->angulus  = (f32)mathematica_arcus_tangens((f64)d_x,
             (f64)d_z) + _inter(a, -0.6f, 0.6f);
-        avis->actus    = AVIS_CURRIT;
-        avis->caput    = ZEPHYRUM;
-        avis->mora     = _inter(a, 0.4f, 0.9f);
+        avis->actus  = AVIS_CURRIT;
+        avis->caput  = ZEPHYRUM;
+        avis->mora   = _inter(a, 0.4f, 0.9f);
     }
     redde FALSUM;
 }
@@ -621,9 +622,9 @@ _currere (
     }
     avis->angulus  = (f32)mathematica_arcus_tangens(
         (f64)(ad.x - avis->x), (f64)(ad.z - avis->z));
-    avis->actus    = AVIS_CURRIT;
-    avis->mora     = mora;
-    avis->caput    = ZEPHYRUM;
+    avis->actus  = AVIS_CURRIT;
+    avis->mora   = mora;
+    avis->caput  = ZEPHYRUM;
     redde VERUM;
 }
 
@@ -643,7 +644,7 @@ _turdus_in_humo (
         avis->mora   = _inter(a, 0.9f, 2.2f);
         redde;
     }
-    si (avis->actus == AVIS_CURRIT || avis->actus == AVIS_PETIT
+    si (   avis->actus == AVIS_CURRIT || avis->actus == AVIS_PETIT
         || avis->actus == AVIS_TRAHIT)
     {
         /* currit, tum subito stat: mos turdi */
@@ -664,8 +665,9 @@ _turdus_in_humo (
         avis->mora   = _inter(a, 0.25f, 0.45f);
         avis->caput  = ZEPHYRUM;
     }
-    alioquin si (!_accidit(a, 0.8f)
-        || !_currere(a, l, avis, PRATUM * 0.6f, _inter(a, 0.3f, 0.95f)))
+    alioquin si (   !_accidit(a, 0.8f)
+                 || !_currere(a, l, avis, PRATUM * 0.6f, _inter(a, 0.3f,
+                 0.95f)))
     {
         _quiescere(a, avis, 0.5f, 1.6f);
     }
@@ -677,12 +679,15 @@ _turdus_in_ramo (
     constans AvesLocus* l,
                   Avis* avis)
 {
-    hic_manens constans f32 CANTUS[IV] = { 0.40f, 0.28f, 0.08f, 0.0f };
-          b32 chorus = _chorus(l->hora);
-          f32 pars = l->tempestas ? 0.0f : CANTUS[l->tempus_anni % IV]
-              * (chorus ? 2.0f : 1.0f);
+    hic_manens constans f32 CANTUS[IV]  = { 0.40f, 0.28f, 0.08f, 0.0f };
+          b32 chorus                    = _chorus(l->hora);
+          f32 pars                      = 0.0f;
     AvisLocus ad;
 
+    si (!l->tempestas)
+    {
+        pars = CANTUS[l->tempus_anni % IV] * (chorus ? 2.0f : 1.0f);
+    }
     si (avis->actus == AVIS_CLAMAT)
     {
         _quiescere(a, avis, 0.7f, 2.0f);
@@ -833,9 +838,9 @@ _sedere (
         f32 z = avis->z + (f32)mathematica_cosinus((f64)avis->angulus)
             * passus;
 
-        avis->x  = x;
-        avis->z  = z;
-        avis->y  = _altitudo(l, x, z);
+        avis->x = x;
+        avis->z = z;
+        avis->y = _altitudo(l, x, z);
     }
     avis->labor  -= dt;
     avis->mora   -= dt;
@@ -920,11 +925,11 @@ _nasci (
     constans AvesLocus* l,
              AvisGenus  genus)
 {
-             Avis* avis  = NIHIL;
-         AvisLocus ad;
-               b32 inventus;
-               f32 d;
-               i32 k;
+              Avis* avis  = NIHIL;
+         AvisLocus  ad;
+               b32  inventus;
+               f32  d;
+               i32  k;
 
     per (k = ZEPHYRUM; k < AVIUM_MAXIMAE && !avis; k++)
     {
@@ -985,9 +990,9 @@ _nasci (
             : _accidit(a, 0.5f) ? 1.0f : -1.0f;
         f32 longe = m->radius * 1.5f;
 
-        avis->x  = l->persona.x + l->ante_z * latus * longe;
-        avis->z  = l->persona.z - l->ante_x * latus * longe;
-        avis->y  = _altitudo(l, avis->x, avis->z) + 6.0f;
+        avis->x = l->persona.x + l->ante_z * latus * longe;
+        avis->z = l->persona.z - l->ante_x * latus * longe;
+        avis->y = _altitudo(l, avis->x, avis->z) + 6.0f;
         _evolare(a, l, avis, ad, genus == AVIS_GARRULUS);
         redde VERUM;
     }
@@ -1054,7 +1059,7 @@ _copiam_curare (
     {
         Avis* avis = &a->aves[k];
 
-        si (avis->vivit && _planum(avis->x - l->persona.x,
+        si (   avis->vivit && _planum(avis->x - l->persona.x,
             avis->z - l->persona.z) > m->radius * DIMISSIO)
         {
             avis->vivit = FALSUM;

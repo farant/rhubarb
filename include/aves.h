@@ -128,17 +128,17 @@ nomen structura {
 } AvesTerra;
 
 nomen structura {
-             AvisLocus  persona;
-                   f32  celeritas;     /* personae, per secundam */
-                   f32  ante_x;        /* quo oculus spectat, I */
-                   f32  ante_z;
-                   f32  hora;          /* 0 .. XXIV; negativa: dies */
-                   i32  tempus_anni;   /* 0 ver .. III hiems */
-                   f32  umor;          /* soli, 0 .. 1 */
-                   b32  tempestas;     /* pluvia fortis: nemo cantat */
-              AvesTerra terra;
-    constans AvisLocus* rami;          /* ubi in arboribus sedeant */
-                   i32  ramorum;
+              AvisLocus  persona;
+                    f32  celeritas;     /* personae, per secundam */
+                    f32  ante_x;        /* quo oculus spectat, I */
+                    f32  ante_z;
+                    f32  hora;          /* 0 .. XXIV; negativa: dies */
+                    i32  tempus_anni;   /* 0 ver .. III hiems */
+                    f32  umor;          /* soli, 0 .. 1 */
+                    b32  tempestas;     /* pluvia fortis: nemo cantat */
+              AvesTerra  terra;
+     constans AvisLocus* rami;          /* ubi in arboribus sedeant */
+                    i32  ramorum;
 } AvesLocus;
 
 nomen structura {
@@ -167,7 +167,7 @@ aves_incipere (
 /* @dt: ad 0.1 cogitur */
 vacuum
 aves_gradi (
-                 Aves* a,
+                  Aves* a,
     constans AvesMores* mores,
     constans AvesLocus* locus,
                    f32  dt);

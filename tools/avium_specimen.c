@@ -1,7 +1,8 @@
 /* tools/avium_specimen.c - bin/avium_specimen: aves parvae
  * (aves_pictura.h) in plagulam PNG
  *
- * Usus: bin/avium_specimen [-series] [-gyrus GRADUS] [-inclinatio GRADUS]
+ * Usus: bin/avium_specimen [-series] [-gyrus GRADUS]
+ *       [-inclinatio GRADUS]
  *           [-visa UNITATES] [-magnitudo LxA] [-basis VIA]
  *   sine -series: turdus et garrulus stantes, prope
  *   -series:      positurae omnes, ordo unus vel plures per genus
@@ -53,7 +54,8 @@ interior integer
 _usus (vacuum)
 {
     fprintf(stderr,
-        "usage: avium_specimen [-series] [-gyrus DEG] [-inclinatio DEG]\n"
+        "usage: avium_specimen [-series] [-gyrus DEG]\n"
+        "       [-inclinatio DEG]\n"
         "                      [-visa UNITS] [-magnitudo WxH]"
         " [-basis PATH]\n"
         "Draws the robin and the blue jay to PATH.png, with a hidden"
@@ -102,11 +104,11 @@ _optiones_legere (
             o->latitudo = (i32)l;
             o->altitudo = (i32)a;
         }
-        alioquin si (!(   (strcmp(argv[k], "-gyrus")      == ZEPHYRUM
+        alioquin si (!(   (strcmp(argv[k], "-gyrus") == ZEPHYRUM
                            && sscanf(valor, "%lf", &o->gyrus) == I)
                        || (strcmp(argv[k], "-inclinatio") == ZEPHYRUM
                            && sscanf(valor, "%lf", &o->inclinatio) == I)
-                       || (strcmp(argv[k], "-visa")       == ZEPHYRUM
+                       || (strcmp(argv[k], "-visa") == ZEPHYRUM
                            && sscanf(valor, "%lf", &o->visa) == I)))
         {
             redde FALSUM;
@@ -125,7 +127,8 @@ _locum_struere (
     Cursus* cursus)
 {
     StatuaStructor* s = statua_structor_creare(cursus->piscina);
-               s32  m = statua_structor_materia(s, 108.0f, 128.0f, 74.0f,
+               s32  m = statua_structor_materia(s, 108.0f, 128.0f,
+                   74.0f,
                    FALSUM);
 
     statua_structor_capsa(s, m, stereometria_vector(0.0f, -1.0f, 0.0f),
@@ -134,10 +137,11 @@ _locum_struere (
     {
         redde FALSUM;
     }
-    s  = statua_structor_creare(cursus->piscina);
-    m  = statua_structor_materia(s, 112.0f, 98.0f, 82.0f, FALSUM);
+    s = statua_structor_creare(cursus->piscina);
+    m = statua_structor_materia(s, 112.0f, 98.0f, 82.0f, FALSUM);
     statua_structor_tubus(s, m, stereometria_vector(-0.42f, -0.10f,
-        0.02f), 0.05f, stereometria_vector(0.42f, -0.08f, 0.02f), 0.036f,
+        0.02f), 0.05f, stereometria_vector(0.42f, -0.08f, 0.02f),
+        0.036f,
         VII, 0.0f, 1.0f, VERUM);
     redde forma_locanda_finire(cursus->piscina, s, &cursus->ramus);
 }

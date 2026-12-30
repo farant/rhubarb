@@ -52,24 +52,24 @@ _addere (
     Syllaba* y = &p->syllabae[p->numerus];
 
     memset(y, ZEPHYRUM, magnitudo(*y));
-    y->initium                 = initium;
-    y->mora                    = mora;
-    y->ab                      = ab;
-    y->medium                  = medium;
-    y->ad                      = ad;
-    y->vis                     = vis;
-    y->harmonicae[ZEPHYRUM]    = 1.0f;
-    y->harmonicae[I]           = 0.10f;
+    y->initium               = initium;
+    y->mora                  = mora;
+    y->ab                    = ab;
+    y->medium                = medium;
+    y->ad                    = ad;
+    y->vis                   = vis;
+    y->harmonicae[ZEPHYRUM]  = 1.0f;
+    y->harmonicae[I]         = 0.10f;
     p->numerus++;
     p->longa = initium + mora + 0.02f;
     redde y;
 }
 
 interior vacuum
-_phrasin_struere (
-    AvisVoxGenus genus,
-             i32 varietas,
-        Phrasis* p)
+_phrasis_struere (
+    AvisVoxGenus  genus,
+             i32  varietas,
+         Phrasis* p)
 {
     Sors s;
      f32 t = 0.01f;
@@ -83,10 +83,10 @@ _phrasin_struere (
         casus VOX_TURDI_CANTUS:
             per (k = ZEPHYRUM; k < VII; k++)
             {
-                f32 mora    = _inter(&s, 0.13f, 0.22f);
-                f32 imum    = _inter(&s, 1900.0f, 2400.0f);
-                f32 summum  = _inter(&s, 2700.0f, 3500.0f);
-                b32 surgit  = (k + varietas) % II == ZEPHYRUM;
+                    f32  mora    = _inter(&s, 0.13f, 0.22f);
+                    f32  imum    = _inter(&s, 1900.0f, 2400.0f);
+                    f32  summum  = _inter(&s, 2700.0f, 3500.0f);
+                    b32  surgit  = (k + varietas) % II == ZEPHYRUM;
                 Syllaba* y  = _addere(p, t, mora,
                     surgit ? imum : summum,
                     surgit ? summum : imum,
@@ -107,13 +107,13 @@ _phrasin_struere (
 
                 y->harmonicae[I]   = 0.45f;
                 y->harmonicae[II]  = 0.25f;
-                t += _inter(&s, 0.12f, 0.19f);
+                t                  += _inter(&s, 0.12f, 0.19f);
             }
             frange;
         casus VOX_GARRULI_CLAMOR:
             per (k = ZEPHYRUM; k < II; k++)
             {
-                f32 f       = _inter(&s, 1000.0f, 1130.0f);
+                    f32  f       = _inter(&s, 1000.0f, 1130.0f);
                 Syllaba* y  = _addere(p, t, _inter(&s, 0.27f, 0.36f),
                     f * 0.92f, f, f * 0.74f, 0.6f);
 
@@ -133,13 +133,13 @@ _phrasin_struere (
         ordinarius:
             per (k = ZEPHYRUM; k < III; k++)
             {
-                f32 f       = k == I ? 1500.0f : 2050.0f;
+                    f32  f       = k == I ? 1500.0f : 2050.0f;
                 Syllaba* y  = _addere(p, t, k == II ? 0.20f : 0.12f, f,
                     f * 1.03f, f * 0.97f, 0.7f);
 
                 y->harmonicae[I]   = 0.30f;
                 y->harmonicae[II]  = 0.12f;
-                t += y->mora + 0.025f;
+                t                  += y->mora + 0.025f;
             }
             frange;
     }
@@ -195,7 +195,7 @@ _syllabam_reddere (
         phasis += BIS_PI * f / frequentia;
         per (j = ZEPHYRUM; j < HARMONICAE; j++)
         {
-            si (y->harmonicae[j] > 0.0f
+            si (   y->harmonicae[j] > 0.0f
                 && f * (f64)(j + I) < SUMMA_FREQUENTIA)
             {
                 v += (f64)y->harmonicae[j] * sin(phasis * (f64)(j + I)
@@ -205,8 +205,8 @@ _syllabam_reddere (
         v *= (1.0 - (f64)y->raucitas * (0.5 + 0.5
             * sin(BIS_PI * 85.0 * t))) * _vis(u, (f64)y->mora)
             * (f64)y->vis / summa;
-        v = v > 1.0 ? 1.0 : v < -1.0 ? -1.0 : v;
-        exempla[primum + k] = (f32)v;
+        v                    = v > 1.0 ? 1.0 : v < -1.0 ? -1.0 : v;
+        exempla[primum + k]  = (f32)v;
     }
 }
 
@@ -217,7 +217,7 @@ aves_vocis_longitudo (
 {
     Phrasis p;
 
-    _phrasin_struere(genus, varietas, &p);
+    _phrasis_struere(genus, varietas, &p);
     redde (i32)((f64)p.longa * (f64)SONUS_FREQUENTIA);
 }
 
@@ -232,7 +232,7 @@ aves_vocem_reddere (
         i32 n;
         i32 k;
 
-    _phrasin_struere(genus, varietas, &p);
+    _phrasis_struere(genus, varietas, &p);
     n = (i32)((f64)p.longa * (f64)SONUS_FREQUENTIA);
     n = n > capacitas ? capacitas : n;
     memset(exempla, ZEPHYRUM, (memoriae_index)n * magnitudo(f32));

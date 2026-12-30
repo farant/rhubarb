@@ -26,9 +26,9 @@ aves_vocis_longitudo (
 /* Redde: exempla scripta (@capacitas non exceditur) */
 i32
 aves_vocem_reddere (
-    AvisVoxGenus genus,
-             i32 varietas,
-            f32* exempla,
-             i32 capacitas);
+    AvisVoxGenus  genus,
+             i32  varietas,
+             f32* exempla,
+             i32  capacitas);
 
 #endif /* AVES_VOCES_H */

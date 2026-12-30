@@ -12,7 +12,7 @@
 #define COLLIGENDI_QUADRA  XXX       /* inter collectiones ramorum */
 #define SALTUS_LONGUS      30.0f     /* persona translata est */
 #define OCULO_NIMIS_PROPE  1.2f      /* avis ante oculum non pingitur */
-#define SILVA_DENSA        0.85f     /* pars bonitatis quam silva tollit */
+#define SILVA_DENSA        0.85f     /* quantum silva tollat */
 #define CLIVUS_SUMMUS      0.7f
 #define SAXETUM_SUMMUM     0.5f
 #define TEMPESTAS          0.35f     /* pluvia: nemo cantat */
@@ -143,7 +143,7 @@ ambulator_aves_sonare (
 
 vacuum
 ambulator_aves_arbores (
-           AmbulatorAves* a,
+            AmbulatorAves* a,
     constans StatuaLocata* arbores,
                       i32  numerus)
 {
@@ -250,19 +250,19 @@ ambulator_aves_gradui (
     }
     a->celeritas += (d / secundae - a->celeritas)
         * (secundae > 0.2f ? 1.0f : secundae * 5.0f);
-    a->persona.x  = x;
-    a->persona.y  = y;
-    a->persona.z  = z;
+    a->persona.x = x;
+    a->persona.y = y;
+    a->persona.z = z;
 
     memset(&l, ZEPHYRUM, magnitudo(l));
-    l.persona          = a->persona;
-    l.celeritas        = a->celeritas;
-    l.ante_x           = a->ante_x;
-    l.ante_z           = a->ante_z;
-    l.hora             = tempus->hora;
-    l.tempus_anni      = tempus->tempus_anni;
-    l.umor             = tempus->umor;
-    l.tempestas        = tempus->pluvia > TEMPESTAS;
+    l.persona      = a->persona;
+    l.celeritas    = a->celeritas;
+    l.ante_x       = a->ante_x;
+    l.ante_z       = a->ante_z;
+    l.hora         = tempus->hora;
+    l.tempus_anni  = tempus->tempus_anni;
+    l.umor         = tempus->umor;
+    l.tempestas    = tempus->pluvia > TEMPESTAS;
     /* regio non mutatur; contextus communis constans non est */
     a->regio           = regio;
     l.terra.contextus  = (vacuum*)(memoriae_index)a->regio;

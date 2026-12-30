@@ -54,12 +54,12 @@ _locus (vacuum)
     per (k = ZEPHYRUM; k < RAMORUM; k++)
     {
         /* X arbores, senis ramis */
-        f32 u  = (f32)(k / VI) * 0.628f;
-        f32 v  = (f32)(k % VI) * 1.047f;
-        f32 r  = 18.0f + 5.0f * (f32)((k / VI) % IV);
+        f32 u = (f32)(k / VI) * 0.628f;
+        f32 v = (f32)(k % VI) * 1.047f;
+        f32 r = 18.0f + 5.0f * (f32)((k / VI) % IV);
 
-        rami[k].x  = r * (f32)sin((f64)u) + 1.8f * (f32)sin((f64)v);
-        rami[k].z  = r * (f32)cos((f64)u) + 1.8f * (f32)cos((f64)v);
+        rami[k].x = r * (f32)sin((f64)u) + 1.8f * (f32)sin((f64)v);
+        rami[k].z = r * (f32)cos((f64)u) + 1.8f * (f32)cos((f64)v);
         rami[k].y  = _altitudo(NIHIL, rami[k].x, rami[k].z) + 5.0f
             + 0.4f * (f32)(k % VI);
     }
@@ -146,13 +146,15 @@ _currere (
 }
 
 interior vacuum
-_sectio_mores (vacuum)
+_sectio_mores (
+    CredoContextus* c)
 {
           Aves a;
      AvesMores m = aves_mores_ordinarii();
      AvesLocus l = _locus();
    Testimonium t;
 
+    (vacuum)c;
     CREDO_GRADUS("copia statim plena");
     aves_incipere(&a, SEMEN);
     (vacuum)_currere(&a, &m, &l, II);
@@ -178,7 +180,8 @@ _sectio_mores (vacuum)
 }
 
 interior vacuum
-_sectio_metus (vacuum)
+_sectio_metus (
+    CredoContextus* c)
 {
           Aves a;
      AvesMores m = aves_mores_ordinarii();
@@ -187,6 +190,7 @@ _sectio_metus (vacuum)
            i32 prope;
            f32 d;
 
+    (vacuum)c;
     CREDO_GRADUS("persona ad turdum currit: evolat et alibi considit");
     aves_incipere(&a, SEMEN);
     m.garruli = ZEPHYRUM;
@@ -199,10 +203,10 @@ _sectio_metus (vacuum)
         }
     }
     CREDO_VERUM(k < AVIUM_MAXIMAE);
-    l.persona.x  = a.aves[k].x + 2.0f;
-    l.persona.y  = a.aves[k].y;
-    l.persona.z  = a.aves[k].z;
-    l.celeritas  = 6.0f;
+    l.persona.x = a.aves[k].x + 2.0f;
+    l.persona.y = a.aves[k].y;
+    l.persona.z = a.aves[k].z;
+    l.celeritas = 6.0f;
     (vacuum)_currere(&a, &m, &l, XXX);
     CREDO_AEQUALIS_I32((i32)a.aves[k].sedes, (i32)AVIS_VOLAT);
     (vacuum)_currere(&a, &m, &l, X * LX);
@@ -230,7 +234,8 @@ _sectio_metus (vacuum)
 }
 
 interior vacuum
-_sectio_tempora (vacuum)
+_sectio_tempora (
+    CredoContextus* c)
 {
           Aves a;
      AvesMores m = aves_mores_ordinarii();
@@ -240,6 +245,7 @@ _sectio_tempora (vacuum)
    Testimonium siccum;
    Testimonium madidum;
 
+    (vacuum)c;
     CREDO_GRADUS("hieme pauci turdi, garruli manent");
     CREDO_VERUM(aves_petitae(&m, AVIS_TURDUS, III, 12.0f) < III);
     CREDO_AEQUALIS_I32(aves_petitae(&m, AVIS_GARRULUS, III, 12.0f),
@@ -265,8 +271,8 @@ _sectio_tempora (vacuum)
     CREDO_GRADUS("post pluviam plures vermes");
     l.umor = 0.0f;
     aves_incipere(&a, SEMEN);
-    siccum  = _currere(&a, &m, &l, X * MINUTUM);
-    l.umor  = 1.0f;
+    siccum = _currere(&a, &m, &l, X * MINUTUM);
+    l.umor = 1.0f;
     aves_incipere(&a, SEMEN);
     madidum = _currere(&a, &m, &l, X * MINUTUM);
     CREDO_VERUM(madidum.actus[AVIS_TRAHIT]
@@ -274,13 +280,15 @@ _sectio_tempora (vacuum)
 }
 
 interior vacuum
-_sectio_loca (vacuum)
+_sectio_loca (
+    CredoContextus* c)
 {
           Aves a;
      AvesMores m = aves_mores_ordinarii();
      AvesLocus l = _locus();
            i32 k;
 
+    (vacuum)c;
     CREDO_GRADUS("sine ramis nulli garruli");
     l.ramorum = ZEPHYRUM;
     aves_incipere(&a, SEMEN);
@@ -300,13 +308,15 @@ _sectio_loca (vacuum)
 }
 
 interior vacuum
-_sectio_determinatae (vacuum)
+_sectio_determinatae (
+    CredoContextus* c)
 {
-    Aves a;
-    Aves b;
+         Aves a;
+         Aves b;
     AvesMores m = aves_mores_ordinarii();
     AvesLocus l = _locus();
 
+    (vacuum)c;
     aves_incipere(&a, SEMEN);
     aves_incipere(&b, SEMEN);
     (vacuum)_currere(&a, &m, &l, MINUTUM);
@@ -315,11 +325,13 @@ _sectio_determinatae (vacuum)
 }
 
 interior vacuum
-_sectio_forma (vacuum)
+_sectio_forma (
+    CredoContextus* c)
 {
     Avis a;
      i32 k;
 
+    (vacuum)c;
     CREDO_GRADUS("ictus alarum omnes formas percurrit");
     memset(&a, ZEPHYRUM, magnitudo(a));
     a.sedes   = AVIS_VOLAT;
@@ -341,7 +353,8 @@ _sectio_forma (vacuum)
 
 /* rami ex betula vera, et in mundo ubi arbor stat */
 interior vacuum
-_sectio_rami (vacuum)
+_sectio_rami (
+    CredoContextus* c)
 {
                Piscina* piscina = piscina_generare_dynamicum("aves",
                    (memoriae_index)MXXIV * MXXIV);
@@ -355,6 +368,7 @@ _sectio_rami (vacuum)
                    i32  k;
                    b32  in_coma = VERUM;
 
+    (vacuum)c;
     CREDO_NECESSE(piscina && g);
     genitor_petitio_ordinaria(g, &petitio);
     s = genitor_gignere(g, &petitio, piscina);
@@ -376,10 +390,10 @@ _sectio_rami (vacuum)
     memset(arbores, ZEPHYRUM, magnitudo(arbores));
     per (k = ZEPHYRUM; k < II; k++)
     {
-        arbores[k].statua    = s;
-        arbores[k].matrices  = matrices;
-        arbores[k].locatio   = stereometria_identitas();
-        arbores[k].locatio.e[XII] = k == I ? 500.0f : 10.0f;
+        arbores[k].statua          = s;
+        arbores[k].matrices        = matrices;
+        arbores[k].locatio         = stereometria_identitas();
+        arbores[k].locatio.e[XII]  = k == I ? 500.0f : 10.0f;
     }
     aves_ramos_initiare(r);
     aves_ramos_colligere(r, arbores, II, 0.0f, 0.0f, 60.0f);
@@ -391,7 +405,8 @@ _sectio_rami (vacuum)
 }
 
 interior vacuum
-_sectio_voces (vacuum)
+_sectio_voces (
+    CredoContextus* c)
 {
     Piscina* piscina = piscina_generare_dynamicum("voces",
         (memoriae_index)MXXIV * MXXIV);
@@ -402,6 +417,7 @@ _sectio_voces (vacuum)
         f32  summum;
         f32  saltus;
 
+    (vacuum)c;
     e = (f32*)piscina_allocare(piscina,
         (memoriae_index)144000 * magnitudo(f32));
     CREDO_NECESSE(e != NIHIL);
@@ -443,11 +459,12 @@ _via_nulla (
 /* modulus ambulatoris in terra vera: voces parantur, exitus clausus
  * manet, quaeque avis pingitur */
 interior vacuum
-_sectio_ambulator (vacuum)
+_sectio_ambulator (
+    CredoContextus* c)
 {
                 Piscina* piscina = piscina_generare_dynamicum("ambul",
                     (memoriae_index)MXXIV * MXXIV);
-          TerrenumRegio  regio = ambulator_regio(VII,
+          TerrenumRegio regio = ambulator_regio(VII,
               TERRENUM_PLAGA_PINETUM);
      AmbulatorAvesMores  m = ambulator_aves_mores_ordinarii();
     AmbulatorAvesTempus  tempus;
@@ -459,6 +476,7 @@ _sectio_ambulator (vacuum)
                     i32  k;
                     b32  adsunt = FALSUM;
 
+    (vacuum)c;
     CREDO_NECESSE(piscina != NIHIL);
     a = (AmbulatorAves*)piscina_allocare_ordinatum(piscina,
         magnitudo(*a), VIII);

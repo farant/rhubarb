@@ -41,9 +41,11 @@ nomen enumeratio {
 
 hic_manens constans i8 RGB_COLORUM[COLORES][III] = {
     { 0, 0, 0 },
-    { 104, 96, 88 }, { 46, 43, 45 }, { 222, 104, 46 }, { 226, 220, 210 },
+    { 104, 96, 88 }, { 46, 43, 45 }, { 222, 104, 46 }, { 226, 220,
+        210 },
     { 232, 228, 218 }, { 92, 85, 79 }, { 62, 57, 55 }, { 196, 104, 58 },
-    { 132, 124, 118 }, { 52, 49, 51 }, { 232, 176, 52 }, { 104, 76, 58 },
+    { 132, 124, 118 }, { 52, 49, 51 }, { 232, 176, 52 }, { 104, 76,
+        58 },
     { 96, 122, 186 }, { 74, 106, 196 }, { 232, 234, 238 },
     { 26, 27, 36 }, { 190, 192, 202 }, { 236, 238, 242 },
     { 48, 104, 206 }, { 158, 166, 186 }, { 172, 180, 200 },
@@ -187,8 +189,8 @@ _tabulam_pingere (
     i32 x;
     i32 y;
 
-    tabula->latitudo  = TABULAE_LATUS;
-    tabula->altitudo  = TABULAE_LATUS;
+    tabula->latitudo = TABULAE_LATUS;
+    tabula->altitudo = TABULAE_LATUS;
     tabula->pixela    = (i8*)piscina_allocare(piscina,
         (memoriae_index)(TABULAE_LATUS * TABULAE_LATUS * IV));
     si (!tabula->pixela)
@@ -236,8 +238,8 @@ _vertex (
         v.v = 0.5f + 0.5f / (f32)TABULAE_LATUS + b * pars;
         redde v;
     }
-    v.u  = ((f32)((i32)color % CELLARUM) + 0.5f) / (f32)CELLARUM;
-    v.v  = ((f32)((i32)color / CELLARUM) + 0.5f) / (f32)CELLARUM;
+    v.u = ((f32)((i32)color % CELLARUM) + 0.5f) / (f32)CELLARUM;
+    v.v = ((f32)((i32)color / CELLARUM) + 0.5f) / (f32)CELLARUM;
     redde v;
 }
 
@@ -338,8 +340,8 @@ _filum (
 
     per (k = ZEPHYRUM; k < III; k++)
     {
-        f32 u = (f32)k * 2.0f * PI / 3.0f;
-        f32 v = (f32)(k + I) * 2.0f * PI / 3.0f;
+                       f32 u = (f32)k * 2.0f * PI / 3.0f;
+                       f32 v = (f32)(k + I) * 2.0f * PI / 3.0f;
         StereometriaVector m = stereometria_vector(
             (f32)mathematica_sinus((f64)u), 0.0f,
             (f32)mathematica_cosinus((f64)u));
@@ -361,18 +363,18 @@ _filum (
  * Fusi: corpus et caput
  * ================================================== */
 
-/* punctum in circulo; @theta 0 in dorso, PI in ventre */
+/* punctum in circulo; @gyrus 0 in dorso, PI in ventre */
 interior StereometriaVector
 _in_circulo (
     constans Compages* c,
     constans Circulus* k,
-                  f32  theta,
+                  f32  gyrus,
                   f32  auctus)
 {
     redde _ad(c, (k->latus + auctus)
-        * (f32)mathematica_sinus((f64)theta),
+        * (f32)mathematica_sinus((f64)gyrus),
         k->sursum + (k->altum + auctus)
-        * (f32)mathematica_cosinus((f64)theta), k->locus);
+        * (f32)mathematica_cosinus((f64)gyrus), k->locus);
 }
 
 /* circulus fusi corporis in loco quolibet */
@@ -427,7 +429,7 @@ _color_corporis (
     }
     si (circulus >= V)
     {
-        /* torques niger a nucha ad pectus */
+        /* torques niger a cervix ad pectus */
         redde gradus < 40.0f ? G_DORSUM : G_TORQUES;
     }
     si (gradus < 80.0f)
@@ -504,8 +506,8 @@ _rostrum (
     constans Species* s      = f->species;
                Color  color  = f->genus == AVIS_TURDUS ? T_ROSTRUM
                    : G_ROSTRUM;
-                 f32  crassum  = s->rostri_crassitudo;
-                 f32  initium  = 0.106f;
+                   f32 crassum = s->rostri_crassitudo;
+                   f32 initium = 0.106f;
     StereometriaVector apex   = _ad(c, 0.0f, -0.018f, initium
         + s->rostri_longitudo);
                   s32 k;
@@ -524,7 +526,7 @@ _rostrum (
                 * (f32)mathematica_cosinus((f64)flexus));
         StereometriaVector summa   = _ad(c, 0.0f, -0.010f
             + l * crassum, initium - 0.004f);
-        StereometriaVector ima     = _ad(c, 0.0f, -0.010f, initium);
+        StereometriaVector basis     = _ad(c, 0.0f, -0.010f, initium);
         StereometriaVector dextra  = _ad(c, -crassum, -0.010f, initium);
         StereometriaVector laeva   = _ad(c, crassum, -0.010f, initium);
 
@@ -537,7 +539,7 @@ _rostrum (
         _triangulum(f, _vertex(dextra, OS_INTUS, 0.0f, 0.0f),
             _vertex(laeva, OS_INTUS, 0.0f, 0.0f),
             _vertex(finis, OS_INTUS, 0.0f, 0.0f),
-            stereometria_addere(ima, stereometria_scalare(c->sursum,
+            stereometria_addere(basis, stereometria_scalare(c->sursum,
                 l)));
     }
     redde apex;
@@ -550,7 +552,7 @@ _oculos (
     constans Compages* c)
 {
     constans Circulus* k = &f->species->caput[II];
-    s32 l;
+                  s32  l;
 
     per (l = -I; l <= I; l += II)
     {
@@ -577,11 +579,13 @@ _oculos (
 
                 _triangulum(f, _vertex(apex, color, 0.0f, 0.0f),
                     _vertex(_ad(c, b, 0.030f + radius
-                        * (f32)mathematica_sinus((f64)u), 0.036f + radius
+                        * (f32)mathematica_sinus((f64)u), 0.036f
+                            + radius
                         * (f32)mathematica_cosinus((f64)u)), color,
                         0.0f, 0.0f),
                     _vertex(_ad(c, b, 0.030f + radius
-                        * (f32)mathematica_sinus((f64)v), 0.036f + radius
+                        * (f32)mathematica_sinus((f64)v), 0.036f
+                            + radius
                         * (f32)mathematica_cosinus((f64)v)), color,
                         0.0f, 0.0f), intus);
             }
@@ -589,7 +593,7 @@ _oculos (
     }
 }
 
-/* crista: tectum acutum a fronte ad nucham; @erecta 0 .. 1 */
+/* crista: tectum acutum a fronte ad cervicem; @erecta 0 .. 1 */
 interior vacuum
 _cristam (
                 Faber* f,
@@ -599,8 +603,8 @@ _cristam (
     StereometriaVector frons   = _ad(c, 0.0f, 0.082f, 0.070f);
     StereometriaVector apex    = _ad(c, 0.0f, 0.125f + 0.105f * erecta,
         -0.165f + 0.055f * erecta);
-    StereometriaVector nucha   = _ad(c, 0.0f, 0.020f, -0.115f);
-    StereometriaVector intus   = _ad(c, 0.0f, 0.040f, -0.030f);
+    StereometriaVector cervix = _ad(c, 0.0f, 0.020f, -0.115f);
+    StereometriaVector intus = _ad(c, 0.0f, 0.040f, -0.030f);
                    s32 l;
 
     per (l = -I; l <= I; l += II)
@@ -612,7 +616,7 @@ _cristam (
             _vertex(latus, G_CRISTA, 0.0f, 0.0f),
             _vertex(apex, G_CRISTA, 0.0f, 0.0f), intus);
         _triangulum(f, _vertex(latus, G_CRISTA, 0.0f, 0.0f),
-            _vertex(nucha, G_TORQUES, 0.0f, 0.0f),
+            _vertex(cervix, G_TORQUES, 0.0f, 0.0f),
             _vertex(apex, G_CRISTA, 0.0f, 0.0f), intus);
     }
 }
@@ -633,19 +637,19 @@ _caudam (
     constans Species* s   = f->species;
                Color  color  = f->genus == AVIS_TURDUS ? T_CAUDA
                    : EXEMPLUM_CAUDAE;
-               Color  infra  = f->genus == AVIS_TURDUS ? T_CAUDA
+               Color infra  = f->genus == AVIS_TURDUS ? T_CAUDA
                    : G_CAUDA_INFRA;
-                 f32  sinus  = (f32)mathematica_sinus((f64)(flexus
+                 f32 sinus  = (f32)mathematica_sinus((f64)(flexus
                      * GRADUS));
-                 f32  cosinus = (f32)mathematica_cosinus((f64)(flexus
+                 f32 cosinus = (f32)mathematica_cosinus((f64)(flexus
                      * GRADUS));
-                 s32  l;
+                 s32 l;
 
     per (l = -I; l <= I; l += II)
     {
-        f32 radix  = (f32)l * 0.036f;
-        f32 finis  = (f32)l * s->caudae_latitudo * patens;
-        f32 longa  = s->cauda;
+        f32 radix = (f32)l * 0.036f;
+        f32 finis = (f32)l * s->caudae_latitudo * patens;
+        f32 longa = s->cauda;
 
         /* latera paulum declivia: dorsum caudae carinatum */
         _folium(f, color, infra, _ad(c, 0.0f, 0.040f, -0.27f),
@@ -683,7 +687,7 @@ _alas_complicatas (
         -0.22f, -0.42f };
     hic_manens constans f32 SUMMI[V]   = { 62.0f, 44.0f, 36.0f, 26.0f,
         20.0f };
-    hic_manens constans f32 IMI[V]     = { 84.0f, 112.0f, 112.0f,
+    hic_manens constans f32 INFIMI[V]     = { 84.0f, 112.0f, 112.0f,
         98.0f, 40.0f };
     StereometriaVector p[V][IV];
                    s32 l;
@@ -704,7 +708,7 @@ _alas_complicatas (
             }
             per (j = ZEPHYRUM; j < IV; j++)
             {
-                f32 gradus = SUMMI[k] + (IMI[k] - SUMMI[k]) * (f32)j
+                f32 gradus = SUMMI[k] + (INFIMI[k] - SUMMI[k]) * (f32)j
                     / 3.0f;
 
                 p[k][j] = _in_circulo(c, &r, (f32)l * gradus * GRADUS,
@@ -737,8 +741,8 @@ _alas_complicatas (
 
                 /* exemplum fasciatum per totam alam currit */
                 {
-                    f32 a = (f32)(k - I) / 3.0f;
-                    f32 b = (f32)k / 3.0f;
+                       f32 a = (f32)(k - I) / 3.0f;
+                       f32 b = (f32)k / 3.0f;
                     Vertex v_a = _vertex(p[k][j], EXEMPLUM_ALAE, a,
                         0.0f);
                     Vertex v_b = _vertex(p[k][j + I], EXEMPLUM_ALAE, a,
@@ -811,13 +815,13 @@ _alas (
                  f32  frons    = 0.17f;
                  f32  medium   = frons - s->ala_lata * 0.42f;
                  f32  tergum   = frons - s->ala_lata;
-               Color  tectrix  = turdus ? T_ALA : G_ALA;
+               Color  tegmen  = turdus ? T_ALA : G_ALA;
                Color  pinna    = turdus ? T_PINNA : EXEMPLUM_ALAE;
                Color  infra    = turdus ? T_ALA_INFRA : G_ALA_INFRA;
                Color  pinnae_infra = turdus ? T_PINNA_INFRA
                    : G_ALA_INFRA;
-                 s32  l;
-                 i32  j;
+                 s32 l;
+                 i32 j;
 
     flexus    *= GRADUS;
     extremus  *= GRADUS;
@@ -826,10 +830,10 @@ _alas (
         f32 x = (f32)l;
 
 #define ALA(longe, ante) _in_ala(f, c, x, flexus, extremus, longe, ante)
-        _folium(f, tectrix, infra, ALA(-0.03f, frons - 0.02f),
+        _folium(f, tegmen, infra, ALA(-0.03f, frons - 0.02f),
             ALA(b, frons + 0.035f), ALA(b, medium + 0.02f),
             ALA(-0.03f, medium), c->sursum);
-        _folium(f, tectrix, infra, ALA(b, frons + 0.035f),
+        _folium(f, tegmen, infra, ALA(b, frons + 0.035f),
             ALA(m, frons - 0.035f - retro * 0.4f),
             ALA(m, medium - retro * 0.4f), ALA(b, medium + 0.02f),
             c->sursum);
@@ -887,8 +891,8 @@ _crura (
 
     per (l = -I; l <= I; l += II)
     {
-                       f32 x     = (f32)l * 0.062f;
-                       f32 z     = (f32)l * passus;
+                       f32 x = (f32)l * 0.062f;
+                       f32 z = (f32)l * passus;
         StereometriaVector coxa  = stereometria_vector(x,
             c->medium.y - 0.075f, c->medium.z - 0.02f);
         StereometriaVector genu  = stereometria_vector(x,
@@ -902,8 +906,8 @@ _crura (
         per (k = -I; k <= II; k++)
         {
             /* digiti III ante, unus retro */
-            f32 angulus = k == II ? PI : (f32)k * 0.42f;
-            f32 extensio = k == II ? 0.055f : 0.085f;
+            f32 angulus   = k == II ? PI : (f32)k * 0.42f;
+            f32 extensio  = k == II ? 0.055f : 0.085f;
 
             _filum(f, color, talus, stereometria_vector(talus.x
                 + (f32)mathematica_sinus((f64)angulus) * extensio,
@@ -927,10 +931,10 @@ _compages (
                    f32 gyrus)
 {
     Compages c;
-         f32 s_a  = (f32)mathematica_sinus((f64)(axis * GRADUS));
-         f32 c_a  = (f32)mathematica_cosinus((f64)(axis * GRADUS));
-         f32 s_g  = (f32)mathematica_sinus((f64)(gyrus * GRADUS));
-         f32 c_g  = (f32)mathematica_cosinus((f64)(gyrus * GRADUS));
+         f32 s_a = (f32)mathematica_sinus((f64)(axis * GRADUS));
+         f32 c_a = (f32)mathematica_cosinus((f64)(axis * GRADUS));
+         f32 s_g = (f32)mathematica_sinus((f64)(gyrus * GRADUS));
+         f32 c_g = (f32)mathematica_cosinus((f64)(gyrus * GRADUS));
 
     c.medium  = medium;
     c.ante    = stereometria_vector(c_a * s_g, s_a, c_a * c_g);
@@ -995,17 +999,17 @@ _stantem (
         Faber* f,
     AvisForma  forma)
 {
-    constans Species* s       = f->species;
-                 f32  axis    = s->erectus;
-                 f32  elatio  = 2.0f;
-                 f32  gyrus   = 0.0f;
-                 f32  hiatus  = 0.0f;
-                 f32  crista  = 0.45f;
-                 f32  altum   = s->crus;
-                 f32  passus  = 0.0f;
-                 f32  cauda   = -4.0f;
-            Compages  c;
-    StereometriaVector apex;
+      constans Species* s       = f->species;
+                   f32  axis    = s->erectus;
+                   f32  elatio  = 2.0f;
+                   f32  gyrus   = 0.0f;
+                   f32  hiatus  = 0.0f;
+                   f32  crista  = 0.45f;
+                   f32  altum   = s->crus;
+                   f32  passus  = 0.0f;
+                   f32  cauda   = -4.0f;
+              Compages  c;
+    StereometriaVector  apex;
 
     commutatio (forma)
     {
@@ -1067,7 +1071,7 @@ _stantem (
 interior b32
 _fabrum_parare (
              Faber* f,
-          Piscina* piscina,
+           Piscina* piscina,
     constans Imago* colores,
          AvisGenus  genus)
 {
@@ -1089,10 +1093,10 @@ _fabrum_parare (
 
 interior b32
 _finire (
-              Faber* f,
-            Piscina* piscina,
-       FormaLocanda* forma,
-     StatuaSphaera** sphaerae)
+              Faber*  f,
+            Piscina*  piscina,
+       FormaLocanda*  forma,
+      StatuaSphaera** sphaerae)
 {
     si (!forma_locanda_finire(piscina, f->s, forma))
     {

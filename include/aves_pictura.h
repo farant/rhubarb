@@ -53,10 +53,10 @@ nomen structura {
      FormaLocanda  formae[AVIUM_GENERA][AVIUM_FORMAE];
     StatuaSphaera* sphaerae[AVIUM_GENERA][AVIUM_FORMAE];
     /* apex rostri in quaque positura: ubi glans tenetur */
-    StereometriaVector rostra[AVIUM_GENERA][AVIUM_FORMAE];
-     FormaLocanda  glans;
-    StatuaSphaera* glandis_sphaera;
-            Imago  colores;
+    StereometriaVector  rostra[AVIUM_GENERA][AVIUM_FORMAE];
+          FormaLocanda  glans;
+         StatuaSphaera* glandis_sphaera;
+                 Imago  colores;
 } AvesPictura;
 
 /* FALSUM: memoria deest */

@@ -93,7 +93,7 @@ ambulator_aves_sonare (
  * debetur */
 vacuum
 ambulator_aves_arbores (
-           AmbulatorAves* a,
+            AmbulatorAves* a,
     constans StatuaLocata* arbores,
                       i32  numerus);
 

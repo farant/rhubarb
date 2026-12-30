@@ -5,10 +5,10 @@
 #include <math.h>
 #include <string.h>
 
-#define SECTORES         V
-#define TABULATA         (AVIUM_RAMI_PER / SECTORES)
+#define PARTES_GYRI         V
+#define TABULATA         (AVIUM_RAMI_PER / PARTES_GYRI)
 #define ALTITUDO_MINIMA  3.0f    /* humilior frutex est */
-#define IMA_SEDES        2.4f    /* supra radicem: infra nemo sedet */
+#define INFIMA_SEDES     2.4f    /* supra radicem: infra nemo sedet */
 #define SUMMA_SEDES      9.5f    /* altius oculus aves non videt */
 #define SUMMA_PARS       0.94f   /* altitudinis: cacumen vacat */
 #define FORIS            0.88f   /* pars radii quam petimus: foris,
@@ -39,20 +39,20 @@ _vertex (
 /* triangulum in sectorem suum, si melius est quam quod ibi iam est */
 interior vacuum
 _eligere (
-        AvesRamiForma* forma,
-                  f32  errores[AVIUM_RAMI_PER],
-                  f32  ima,
-                  f32  summa,
-                  f32  radius,
-    StereometriaVector a,
-    StereometriaVector b,
-    StereometriaVector c)
+         AvesRamiForma* forma,
+                   f32  errores[AVIUM_RAMI_PER],
+                   f32  infima,
+                   f32  summa,
+                   f32  radius,
+    StereometriaVector  a,
+    StereometriaVector  b,
+    StereometriaVector  c)
 {
     StereometriaVector n = stereometria_crux(
         stereometria_subtrahere(b, a), stereometria_subtrahere(c, a));
     StereometriaVector m;
-                   f32 l = stereometria_longitudo(n);
-                   f32 finis = ima + (summa - ima) * SUMMA_PARS;
+                   f32 l      = stereometria_longitudo(n);
+                   f32 finis  = infima + (summa - infima) * SUMMA_PARS;
                    f32 pars;
                    f32 r;
                    f32 error;
@@ -61,18 +61,20 @@ _eligere (
 
     m     = stereometria_vector((a.x + b.x + c.x) / 3.0f,
         (a.y + b.y + c.y) / 3.0f, (a.z + b.z + c.z) / 3.0f);
-    finis = finis > ima + SUMMA_SEDES ? ima + SUMMA_SEDES : finis;
-    pars  = (m.y - ima - IMA_SEDES) / (finis - ima - IMA_SEDES);
-    r     = (f32)sqrt((f64)(m.x * m.x + m.z * m.z)) / radius;
+    finis  = finis > infima + SUMMA_SEDES ? infima + SUMMA_SEDES
+        : finis;
+    pars   = (m.y - infima - INFIMA_SEDES)
+        / (finis - infima - INFIMA_SEDES);
+    r      = (f32)sqrt((f64)(m.x * m.x + m.z * m.z)) / radius;
     si (   l < 1.0e-7f || n.y / l < SURSUM || pars < 0.0f
         || pars > 1.0f || r < TRUNCUS)
     {
         redde;
     }
     sector = (i32)(((f32)mathematica_arcus_tangens((f64)m.x, (f64)m.z)
-        / (2.0f * PI) + 0.5f) * (f32)SECTORES) % SECTORES;
+        / (2.0f * PI) + 0.5f) * (f32)PARTES_GYRI) % PARTES_GYRI;
     k = sector + (pars > 0.5f
-        ? SECTORES : ZEPHYRUM);
+        ? PARTES_GYRI : ZEPHYRUM);
     error = (f32)fabs((f64)(r - FORIS));
     si (error < errores[k])
     {
@@ -88,9 +90,9 @@ aves_ramos_metiri (
                   AvesRamiForma* forma)
 {
     f32 errores[AVIUM_RAMI_PER];
-    f32 ima       = 1.0e9f;
-    f32 summa     = -1.0e9f;
-    f32 radius    = 0.0f;
+    f32 infima     = 1.0e9f;
+    f32 summa   = -1.0e9f;
+    f32 radius  = 0.0f;
     i32 transitus;
     i32 n;
     i32 k;
@@ -109,7 +111,7 @@ aves_ramos_metiri (
     /* transitus 0: fines totius arboris; 1: facies */
     per (transitus = ZEPHYRUM; transitus < II; transitus++)
     {
-        si (transitus == I && (summa - ima < ALTITUDO_MINIMA
+        si (   transitus == I && (summa - infima < ALTITUDO_MINIMA
             || radius < 0.4f))
         {
             redde FALSUM;
@@ -136,7 +138,8 @@ aves_ramos_metiri (
 
                     si (transitus == I)
                     {
-                        _eligere(forma, errores, ima, summa, radius, a,
+                        _eligere(forma, errores, infima, summa,
+                            radius, a,
                             _vertex(statua, &matrices[n],
                                 p->index_primus + j + I),
                             _vertex(statua, &matrices[n],
@@ -145,7 +148,7 @@ aves_ramos_metiri (
                     }
                     /* vertex primus sufficit */
                     r       = (f32)sqrt((f64)(a.x * a.x + a.z * a.z));
-                    ima     = a.y < ima ? a.y : ima;
+                    infima     = a.y < infima ? a.y : infima;
                     summa   = a.y > summa ? a.y : summa;
                     radius  = r > radius ? r : radius;
                 }
@@ -215,9 +218,9 @@ aves_ramos_colligere (
     r->deest    = FALSUM;
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-         constans StatuaLocata* l     = &arbores[k];
-                           f32  d_x   = l->locatio.e[XII] - x;
-                           f32  d_z   = l->locatio.e[XIV] - z;
+         constans StatuaLocata* l    = &arbores[k];
+                           f32  d_x  = l->locatio.e[XII] - x;
+                           f32  d_z  = l->locatio.e[XIV] - z;
         constans AvesRamiForma* forma;
 
         si (   !l->statua || !l->matrices
@@ -232,9 +235,9 @@ aves_ramos_colligere (
             StereometriaVector p = stereometria_punctum_transformare(
                 l->locatio, forma->loca[j], NIHIL);
 
-            r->rami[r->numerus].x  = p.x;
-            r->rami[r->numerus].y  = p.y;
-            r->rami[r->numerus].z  = p.z;
+            r->rami[r->numerus].x = p.x;
+            r->rami[r->numerus].y = p.y;
+            r->rami[r->numerus].z = p.z;
             r->numerus++;
         }
     }
