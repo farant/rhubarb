@@ -1,5 +1,5 @@
-/* probatio_orbis_insulae_loca.c - pinnae, iuga, cataractae: loca ex
- * insula ipsa electa */
+/* probatio_orbis_insulae_loca.c - pinnae, iuga, cataractae, acus,
+ * tholi, strues: loca ex insula ipsa electa */
 
 #include "latina.h"
 #include "credo.h"
@@ -129,6 +129,91 @@ _sectio_loca (
     _insulam_scrutari(c, VII);
 }
 
+/* saxum, siccitas, solum imum, crista et vallis cuiusque formae */
+interior vacuum
+_montes_scrutari (
+    CredoContextus* c,
+               s64  semen)
+{
+           OrbisAqua* a = NIHIL;
+         OrbisInsula* o = _insulam_parare(c->piscina, semen, &a);
+    OrbisInsulaLocus  loca[ORBIS_INSULAE_LOCA_MAXIMA];
+                 s32  numeri[ORBIS_LOCORUM_GENERA];
+                 s32  pravi     = ZEPHYRUM;
+                 s32  humiles   = ZEPHYRUM;
+                 s32  conferti  = ZEPHYRUM;
+                 s32  aversi    = ZEPHYRUM;
+                 s32  n;
+                 s32  i;
+                 s32  j;
+
+    CREDO_NECESSE(o != NIHIL);
+    memset(numeri, ZEPHYRUM, magnitudo(numeri));
+    n = orbis_insulae_loca_graniti(o, a, loca,
+        ORBIS_INSULAE_LOCA_MAXIMA);
+    per (i = ZEPHYRUM; i < n; i++)
+    {
+        constans OrbisInsulaLocus* l = &loca[i];
+                              s32  c_x = (s32)(l->x
+            / (f32)ORBIS_CELLA - (f32)a->x0);
+                              s32  c_z = (s32)(l->z
+            / (f32)ORBIS_CELLA - (f32)a->z0);
+                              s32  k   = c_z * a->latus + c_x;
+                              f32  hic = (f32)a->altitudo[k]
+            / (f32)FIXUS_UNUM;
+
+        numeri[l->genus]++;
+        pravi += (s32)o->saxum[k] == (l->genus == ORBIS_LOCUS_STRUES
+                ? ORBIS_SAXUM_FUNDUS : ORBIS_SAXUM_GRANITUM)
+            && a->lacus[k] == ZEPHYRUM ? ZEPHYRUM : I;
+        /* forma supra solum medium eminet, etiam pede in imo stante */
+        humiles += l->imum <= hic && l->imum + l->altitudo
+            > hic + 9.0f ? ZEPHYRUM : I;
+        si (l->genus == ORBIS_LOCUS_DIMIDIUS)
+        {
+            s32 s;
+            b32 infra = FALSUM;
+
+            /* planum ad vallem: secundum cursum terra alte descendit */
+            per (s = I; s <= XI; s++)
+            {
+                infra = infra || _libra(a, l, (f32)(s * ORBIS_CELLA))
+                    < hic - 60.0f;
+            }
+            aversi += infra ? ZEPHYRUM : I;
+        }
+        per (j = ZEPHYRUM; j < i; j++)
+        {
+            f32 d_x = l->x - loca[j].x;
+            f32 d_z = l->z - loca[j].z;
+
+            conferti += d_x * d_x + d_z * d_z < 190.0f * 190.0f ? I
+                : ZEPHYRUM;
+        }
+    }
+    CREDO_MAIOR_AUT_AEQUALIS_S32(numeri[ORBIS_LOCUS_ACUS], III);
+    CREDO_MAIOR_AUT_AEQUALIS_S32(numeri[ORBIS_LOCUS_DIMIDIUS], III);
+    CREDO_MAIOR_AUT_AEQUALIS_S32(numeri[ORBIS_LOCUS_THOLUS], III);
+    CREDO_MAIOR_AUT_AEQUALIS_S32(numeri[ORBIS_LOCUS_STRUES], XV);
+    CREDO_MINOR_S32(n, ORBIS_INSULAE_LOCA_MAXIMA);
+    CREDO_AEQUALIS_S32(pravi, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(humiles, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(aversi, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(conferti, ZEPHYRUM);
+}
+
+interior vacuum
+_sectio_montes (
+    CredoContextus* c)
+{
+    CREDO_GRADUS("semen I");
+    _montes_scrutari(c, I);
+    CREDO_GRADUS("semen II");
+    _montes_scrutari(c, II);
+    CREDO_GRADUS("semen VII");
+    _montes_scrutari(c, VII);
+}
+
 interior vacuum
 _sectio_constantia (
     CredoContextus* c)
@@ -168,12 +253,17 @@ _sectio_constantia (
     aliena.x0 += I;
     CREDO_AEQUALIS_S32(orbis_insulae_loca_schisti(o, &aliena, prima, X),
         ZEPHYRUM);
+    CREDO_AEQUALIS_S32(orbis_insulae_loca_graniti(o, &aliena, prima,
+        X), ZEPHYRUM);
+    CREDO_AEQUALIS_S32(orbis_insulae_loca_graniti(NIHIL, a, prima, X),
+        ZEPHYRUM);
     CREDO_VERUM(orbis_loci_titulus(ORBIS_LOCUS_IUGUM) != NIHIL);
     CREDO_VERUM(orbis_loci_titulus(ORBIS_LOCORUM_GENERA) == NIHIL);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "loca", _sectio_loca, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "montes", _sectio_montes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "constantia", _sectio_constantia, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
