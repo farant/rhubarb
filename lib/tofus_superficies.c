@@ -167,7 +167,7 @@ _duram_pingere (
     s32 color[III];
     i32 signum;
 
-    _canum(_centesimae(LXXX)
+    _canum(_centesimae(LXXXVI)
         + fixus_duc(macula - DIMIDIUM, _centesimae(XXII))
         + fixus_duc(granum - DIMIDIUM, _centesimae(XVI)), macula,
         color);
@@ -243,7 +243,7 @@ _mollem_pingere (
         _centesimae(XXXV) + fixus_duc(fixus_gradatio(
             _centesimae(XXX), _centesimae(LXV), macula),
             _centesimae(LXV))));
-    _canum(_centesimae(LXXXIII)
+    _canum(_centesimae(LXXXIX)
         + fixus_duc(macula - DIMIDIUM, _centesimae(XIV))
         + fixus_duc(arena - DIMIDIUM, _centesimae(X))
         + fixus_duc(linea, _centesimae(LX)), macula, color);

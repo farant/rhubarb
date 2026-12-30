@@ -56,12 +56,14 @@
 #define TEMPESTAS_VIS      1.0f
 /* humus umida tam alte ascendit, unitates */
 #define UMOR_ALTE        2.6f
-/* stria a labro tam alte descendit */
-#define STRIA_ALTE       18.0f
-/* expositio plena: infra 0.62 umbrator obscurat, supra facies sursum
- * versas albescere facit - in molli id nix videretur */
-#define EXPOSITIO_DURI   0.62f
-#define EXPOSITIO_MOLLIS 0.38f
+/* striae pluviae: una summum per cellulam muri (8.1.3) */
+#define STRIA_CELLA      2.4f
+#define STRIA_VIS        0.95f
+#define STRIA_PALLIDA    0.6f
+/* expositio plena: infra 0.62 umbrator obscurat, supra 0.2 facies
+ * sursum versas maculis albescere facit - in molli pruina videretur */
+#define EXPOSITIO_DURI   0.36f
+#define EXPOSITIO_MOLLIS 0.27f
 /* orae molles: acies plena rimas tenues lacerat */
 #define ACIES            0.0f
 #define PERIODUS_UNDAE   6.5f
@@ -694,6 +696,11 @@ _colores_parare (
                       Colores* c)
 {
     hic_manens constans f32 TINCTUUM[TINCTUS] = { 0.95f, 1.0f, 1.1f };
+    /* mollis in umbra calidior: lux caeli sola eum canum faceret */
+    hic_manens constans f32 UMBRARUM[TINCTUS][III] = {
+        { 1.0f, 1.0f, 1.0f }, { 1.01f, 0.96f, 0.90f },
+        { 1.03f, 0.92f, 0.80f }
+    };
     s32 facies[TOFUS_FACIERUM];
     f32 color[III];
     s32 k;
@@ -723,16 +730,11 @@ _colores_parare (
                 c->materiae[k][t] = c->materiae[ZEPHYRUM][ZEPHYRUM];
                 perge;
             }
-            si (c->picta && !_durum(r, k) && t > ZEPHYRUM)
-            {
-                c->materiae[k][t] = c->materiae[k][ZEPHYRUM];
-                perge;
-            }
             tofus_colorem_strati(r->v, k, _durum(r, k), color);
-            per (a = ZEPHYRUM; a < III && c->picta && _durum(r, k);
-                a++)
+            per (a = ZEPHYRUM; a < III && c->picta; a++)
             {
-                color[a] = _minor(255.0f, color[a] * TINCTUUM[t]);
+                color[a] = _minor(255.0f, color[a]
+                    * (_durum(r, k) ? TINCTUUM[t] : UMBRARUM[t][a]));
             }
             c->materiae[k][t] = c->picta
                 ? statua_structor_materia_similis(structor, facies[f],
@@ -780,19 +782,56 @@ _stratum_loci (
 }
 
 /*
- * pondera verticis (StatuaMateria.tempestas): [0] expositio, quam
- * cava et umor pedis minuunt; [1] stria pluviae
- *
- * Stria a LABRO SUMMO descendit, numquam in cavum tectum (11.1.6):
- * stratum summum solum eam habet.
+ * stria pluviae in loco, [-1, 1]: obscura positiva, pallida negativa;
+ * paucae, longae, margine molli, a labro summo defluunt et tenuantur
+ * (8.1.3)
  */
-interior vacuum
-_pondera (
-         constans Rupes* r,
-       constans Solidum* s,
-     StereometriaVector  p,
-                    s32  stratum,
-                    f32  pondera[II])
+interior f32
+_striam (
+       constans Rupes* r,
+    StereometriaVector p)
+{
+    f32 descensus = _maior(0.0f, r->alta - p.y);
+    s32 cella     = _pavimentum(p.x / STRIA_CELLA);
+    f32 summa     = 0.0f;
+    s32 n;
+
+    per (n = cella - I; n <= cella + I; n++)
+    {
+        f32 pars;
+        f32 medium;
+        f32 semilata;
+        f32 vis;
+
+        si (_fortuna(r, n, ZEPHYRUM, RIVUS_STRIARUM)
+            >= r->v[TOFUS_STRIAE] * 1.2f)
+        {
+            perge;
+        }
+        pars      = descensus / (6.0f + 11.0f * _fortuna(r, n, I,
+            RIVUS_STRIARUM));
+        medium    = ((f32)n + 0.2f + 0.6f * _fortuna(r, n, II,
+            RIVUS_STRIARUM)) * STRIA_CELLA
+            + 0.3f * _strepitus(r, p.y / 3.5f, VIII + n,
+                RIVUS_STRIARUM);
+        semilata  = (0.45f + 0.8f * _fortuna(r, n, III,
+            RIVUS_STRIARUM)) * (1.0f - 0.4f * _minor(1.0f, pars));
+        vis       = (0.6f + 0.4f * _fortuna(r, n, IV, RIVUS_STRIARUM))
+            * (1.0f - _gradatio(0.3f, 1.0f, pars))
+            * (1.0f - _gradatio(0.1f, 1.0f, _absolutum(p.x - medium)
+                / semilata));
+        /* pars tertia fere pallida */
+        summa    += _fortuna(r, n, V, RIVUS_STRIARUM) < 0.3f ? -vis
+            : vis;
+    }
+    redde _maior(-1.0f, _minor(1.0f, summa));
+}
+
+/* quanta pars caeli e loco videatur, [0, 1] */
+interior f32
+_aperturam (
+      constans Solidum* s,
+    StereometriaVector  p)
 {
     hic_manens constans f32 RADII[V][III] = {
         { 0.0f, 0.94f, 0.34f }, { 0.0f, 0.7f, 0.7f },
@@ -803,9 +842,6 @@ _pondera (
         0.5f, 1.0f, 1.8f, 2.8f, 4.0f
     };
     f32 aperti = 0.0f;
-    f32 umor;
-    f32 culmen;
-    f32 stria;
     i32 a;
     i32 k;
 
@@ -828,6 +864,27 @@ _pondera (
         }
         aperti += pars / 5.0f;
     }
+    redde aperti;
+}
+
+/*
+ * pondera verticis (StatuaMateria.tempestas): [0] expositio, quam
+ * cava et umor pedis minuunt; [1] stria pluviae
+ *
+ * Stria a LABRO SUMMO descendit, numquam in cavum tectum (11.1.6):
+ * stratum summum solum eam habet.
+ */
+interior vacuum
+_pondera (
+         constans Rupes* r,
+       constans Solidum* s,
+     StereometriaVector  p,
+                    s32  stratum,
+                    f32  pondera[II])
+{
+    f32 aperti = _aperturam(s, p);
+    f32 umor;
+
     /* pes umidus: margo eius secundum murum undat (8.1.4) */
     umor = r->v[TOFUS_UMOR] * (1.0f - _gradatio(0.2f, UMOR_ALTE
         * (1.0f + 0.5f * _strepitus(r, p.x / 2.7f, ZEPHYRUM,
@@ -835,21 +892,16 @@ _pondera (
     pondera[ZEPHYRUM] = (_durum(r, stratum) ? EXPOSITIO_DURI
         : EXPOSITIO_MOLLIS) * _maior(0.0f, _minor(1.0f, 0.12f + 0.9f
             * aperti)) * (1.0f - 0.9f * umor);
-    pondera[I] = 0.0f;
     si (stratum + I == (s32)r->strues.numerus && _durum(r, stratum))
     {
-        culmen  = r->alta - 0.4f;
-        stria   = 1.0f - (culmen - p.y) / STRIA_ALTE;
-        stria   = _maior(0.0f, _minor(1.0f, stria));
-        si (r->v[TOFUS_STRIAE] > 0.0f)
-        {
-            /* catervatim: ubique aequales cortex arboris essent */
-            pondera[I] = stria * (2.0f - stria) * (0.35f + 0.5f
-                * r->v[TOFUS_STRIAE]) * (0.5f + 0.5f * _gradatio(-0.1f,
-                    0.6f, _strepitus(r, p.x / 2.2f, ZEPHYRUM,
-                        RIVUS_STRIARUM)));
-        }
+        f32 stria = _striam(r, p);
+
+        pondera[ZEPHYRUM] *= 1.0f - stria * (stria > 0.0f ? STRIA_VIS
+            : STRIA_PALLIDA);
     }
+    /* striae umbratoris breves et densae sunt, ut cortex: nostras
+     * expositio fert */
+    pondera[I] = 0.0f;
 }
 
 interior b32
@@ -897,6 +949,13 @@ _pingere (
                     q[I], q[II])), 1.0f / 3.0f), &columna);
             tinctus = r->series[stratum].tractus[
                 r->series[stratum].index[columna]].tinctus;
+            si (!_durum(r, stratum))
+            {
+                f32 aperti = _aperturam(s, q[ZEPHYRUM]);
+
+                tinctus = aperti < 0.8f ? II : aperti < 0.95f ? I
+                    : ZEPHYRUM;
+            }
         }
         per (a = ZEPHYRUM; a < III; a++)
         {

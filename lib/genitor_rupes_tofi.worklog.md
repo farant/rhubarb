@@ -60,3 +60,12 @@ Even streaks everywhere looked like tree bark; they now come in groups.
 all have warm dark brown shade, not the gray-violet of spec 10.1.3. Ours is
 lit by blue sky light and came out neutral gray, so the beds are more
 saturated than they would be otherwise.
+
+**Frost and bark (second look).** The shader's own rain streaks are short
+and dense by design (noise with a fixed scale), so on a pale rock they read
+as bark. The tuff now writes none of them (second weight 0) and carries its
+streaks in the exposure weight instead: few, 1 to 2.5 units wide, from the
+rim down, a third of them pale. Exposure must stay at or below about 0.36,
+or upward faces get white patches; the textures are brighter to compensate.
+Soft beds get three materials by how much sky a triangle sees, the darkest
+warmest, because sky light alone turned the shade under the cap gray.

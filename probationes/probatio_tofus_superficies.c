@@ -13,7 +13,7 @@
 
 /* digestum utriusque faciei, valores ordinarii, latus CXXVIII, semen
  * VII; idem in Windows et macOS */
-#define DIGESTUM_FIXUM  3074592878u
+#define DIGESTUM_FIXUM  510880507u
 
 interior vacuum
 _ordinarii (
