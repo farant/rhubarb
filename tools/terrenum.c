@@ -8,7 +8,7 @@
  *        terrenum -imago VIA -obliquus [-semen N] [-cx X] [-c_z Z]
  *                [-spatium U] [-gyrus G] [-declinatio G]
  *                [-passus U] [-pixela P] [-sine-rebus]
- *                [-vestita] [-schistus P] [-sine-solo]
+ *                [-vestita] [-schistus P] [-tofus P] [-sine-solo]
  *
  *   -obliquus    prospectus obliquus desuper (oculus sine
  *                perspectiva), solo in facies planas secto, cum
@@ -21,8 +21,15 @@
  *   -vestita     rupes vestitae (terrenum_moles.h): moles cuiusque
  *                tesserae pingitur; tempus structionis et numerus
  *                triangulorum cuiusque imprimuntur
- *   -schistus P  cum -vestita: pars P terrae (0 .. 1) schistus est,
- *                cetera granitum (terrenum_petra.h)
+ *   -schistus P  pars P terrae (0 .. 1) schistus est, cetera granitum
+ *                (terrenum_petra.h): plantas regit; in tabula solum
+ *                caeruleum, arbores per petram numerantur; cum
+ *                -vestita rupes quoque
+ *   -tofus P     cum -vestita: pars P terrae (0 .. 1) tofus est
+ *                (terrenum_tofus.h)
+ *   -calor P     0 .. 1: regio calida, arbores circa mare medium
+ *   -locus-tofi  mundus probationis: vallis | lingua | mons | cava
+ *                (terrenum_tofi_loca.h)
  *   -sine-solo   solum non pingitur (moles sola)
  *
  *        terrenum -condere VOLUMEN [-titulus T] [-semen N]
@@ -57,6 +64,8 @@
 #include "muri.h"
 #include "terrenum_statua.h"
 #include "terrenum_moles.h"
+#include "terrenum_tofi_loca.h"
+#include "terrenum_tofi_solum.h"
 #include "chorda.h"
 #include "volumen.h"
 #include "statua.h"
@@ -107,9 +116,16 @@ nomen structura {
                    b32  vestita;      /* rupes vestitae (moles) */
                    f32  schistus;     /* cum -vestita: pars; < 0:
                                        * granitum solum */
-                   b32 sine_solo;    /* cum -vestita: solum omissum */
-                   b32 castella;     /* situs castellorum notati */
+                   f32  calor;        /* 0 frigida .. 1 calida */
+                   f32  tofus;        /* idem; < 0: nullus */
+     TerrenumTofiLocus* locus;         /* sedes loci tofi */
+                   i32  locus_genus;  /* TERRENUM_TOFI_* */
+                   b32  sine_solo;    /* cum -vestita: solum omissum */
+                   b32  castella;     /* situs castellorum notati */
 } Optiones;
+
+/* regio locum monstrat dum programma vivit */
+hic_manens TerrenumTofiLocus LOCUS_TOFI;
 
 nomen structura {
     f32 x;
@@ -154,18 +170,21 @@ _optiones_legere (
     integer k;
 
     memset(o, ZEPHYRUM, magnitudo(*o));
-    o->semen       = I;
-    o->latus       = 256.0f;
-    o->pixela      = MXXIV;
-    o->centrum_x   = 128.0f;
-    o->centrum_z   = 128.0f;
-    o->spatium     = 96.0f;
-    o->gyrus       = 30.0f;
-    o->declinatio  = 40.0f;
-    o->passus      = 1.0f;
-    o->vestita     = FALSUM;
-    o->schistus    = -1.0f;
-    o->sine_solo   = FALSUM;
+    o->semen        = I;
+    o->latus        = 256.0f;
+    o->pixela       = MXXIV;
+    o->centrum_x    = 128.0f;
+    o->centrum_z    = 128.0f;
+    o->spatium      = 96.0f;
+    o->gyrus        = 30.0f;
+    o->declinatio   = 40.0f;
+    o->passus       = 1.0f;
+    o->vestita      = FALSUM;
+    o->schistus     = -1.0f;
+    o->tofus        = -1.0f;
+    o->locus        = &LOCUS_TOFI;
+    o->locus_genus  = TERRENUM_TOFI_LOCORUM;
+    o->sine_solo    = FALSUM;
     per (k = I; k < argc; k++)
     {
         constans character* valor = k + I < argc ? argv[k + I]
@@ -191,6 +210,28 @@ _optiones_legere (
         {
             k++;
             o->schistus = (f32)atof(argv[k]);
+            perge;
+        }
+        si (strcmp(argv[k], "-locus-tofi") == ZEPHYRUM && k + I < argc)
+        {
+            k++;
+            o->locus_genus = terrenum_tofi_locus_ex_titulo(argv[k]);
+            si (o->locus_genus >= TERRENUM_TOFI_LOCORUM)
+            {
+                redde FALSUM;
+            }
+            perge;
+        }
+        si (strcmp(argv[k], "-calor") == ZEPHYRUM && k + I < argc)
+        {
+            k++;
+            o->calor = (f32)atof(argv[k]);
+            perge;
+        }
+        si (strcmp(argv[k], "-tofus") == ZEPHYRUM && k + I < argc)
+        {
+            k++;
+            o->tofus = (f32)atof(argv[k]);
             perge;
         }
         si (strcmp(argv[k], "-vestita") == ZEPHYRUM)
@@ -449,15 +490,66 @@ _lata (
     redde s && s->lata;
 }
 
+/* species latae colore distinctae, ut petra eas regens appareat */
+interior Tinctura
+_color_speciei (
+    constans TerrenumRegio* regio,
+                       i32  arbor)
+{
+    constans character* t = terrenum_species(regio, arbor)->titulus;
+
+    si (strcmp(t, "betula") == ZEPHYRUM)
+    {
+        redde _tinctura(240.0f, 240.0f, 226.0f);
+    }
+    si (strcmp(t, "acer") == ZEPHYRUM)
+    {
+        redde _tinctura(226.0f, 104.0f, 40.0f);
+    }
+    si (strcmp(t, "betula_lutea") == ZEPHYRUM)
+    {
+        redde _tinctura(236.0f, 196.0f, 56.0f);
+    }
+    redde _tinctura(150.0f, 190.0f, 70.0f);
+}
+
 interior TerrenumRegio
 _regionem_parare (
     constans Optiones* o)
 {
-    TerrenumRegio regio = ambulator_regio(o->semen, o->plaga);
+        hic_manens TerrenumPetrae petrae;
+         hic_manens TerrenumTofus tofus;
+    hic_manens TerrenumTofiFontes fontes;
+                    TerrenumRegio regio = ambulator_regio(o->semen,
+                        o->plaga);
 
+    si (o->schistus >= 0.0f)
+    {
+        petrae           = terrenum_petrae_ordinariae(regio.semen);
+        petrae.schistus  = o->schistus;
+        terrenum_petrae_regioni_dare(&petrae, &regio);
+    }
+    regio.calor = o->calor;
+    si (o->tofus >= 0.0f)
+    {
+        tofus       = terrenum_tofus_ordinarius(regio.semen);
+        tofus.pars  = o->tofus;
+        terrenum_tofi_regioni_dare(&tofus, &regio);
+    }
     si (o->sine_minore)
     {
         regio.minorum_numerus = ZEPHYRUM;
+    }
+    si (   o->locus_genus < TERRENUM_TOFI_LOCORUM
+        && !terrenum_tofi_locum_ponere(o->locus_genus, &regio,
+               o->locus))
+    {
+        fprintf(stderr, "terrenum: locus tofi poni non potuit\n");
+    }
+    alioquin si (   o->locus_genus < TERRENUM_TOFI_LOCORUM
+                 && regio.tofus.quota)
+    {
+        terrenum_tofi_fontes_dare(o->locus, &regio, &fontes);
     }
     redde regio;
 }
@@ -540,11 +632,13 @@ _pingere (
     /* situs castellorum in tabula (-castella): primi formam humi in
      * regionem ponunt, omnes notantur */
  CastellaSitusLocus situs[LXIV];
-                s32 situum      = ZEPHYRUM;
-                i32 n           = o->pixela;
-                f32 passus      = o->latus / (f32)n;
-                f32 minima      = 1.0e9f;
-                f32 maxima      = -1.0e9f;
+                s32 situum  = ZEPHYRUM;
+                i32 n       = o->pixela;
+                f32 passus  = o->latus / (f32)n;
+                f32 minima  = 1.0e9f;
+                f32 maxima  = -1.0e9f;
+    /* arbores per petram (0 granitum, I schistus) et speciem */
+                i32 census[II][TERRENUM_ARBORES_MAXIMAE];
                 i32 aquae       = ZEPHYRUM;
                 i32 arbores     = ZEPHYRUM;
                 i32 saxa        = ZEPHYRUM;
@@ -560,6 +654,7 @@ _pingere (
     {
         tegmen[q] = ZEPHYRUM;
     }
+    memset(census, ZEPHYRUM, magnitudo(census));
     imago.latitudo = n;
     imago.altitudo = n;
     imago.pixela   = (i8*)piscina_allocare(piscina,
@@ -731,6 +826,13 @@ _pingere (
                         255.0f), 0.28f);
                 }
             }
+            /* schistus subter: solum caeruleum */
+            si (regio.petra.quota)
+            {
+                t = _miscere(t, _tinctura(96.0f, 120.0f, 190.0f), 0.45f
+                    * regio.petra.quota(regio.petra.datum, w_x, h,
+                        w_z));
+            }
             _pixelum_ponere(&imago, (s32)x, (s32)y, t);
         }
     }
@@ -753,11 +855,22 @@ _pingere (
                 }
                 si (res.genus == TERRENUM_RES_ARBOR)
                 {
+                    b32 in_schisto = regio.petra.quota
+                        && regio.petra.quota(regio.petra.datum, res.x,
+                            terrenum_altitudo(&regio, res.x, res.z),
+                            res.z) >= 0.5f;
+
                     arbores++;
+                    census[in_schisto][res.arbor]++;
                     _discum_pingere(&imago, res.x / passus,
                         res.z / passus,
-                        1.25f * res.scala / passus + 0.5f,
-                        _lata(&regio, res.arbor)
+                        (terrenum_species(&regio, res.arbor)->procul
+                            ? 1.25f : 0.45f) * res.scala / passus
+                            + 0.5f,
+                        regio.petra.quota
+                            && _lata(&regio, res.arbor)
+                            ? _color_speciei(&regio, res.arbor)
+                        : _lata(&regio, res.arbor)
                             ? _tinctura(104.0f, 152.0f, 60.0f)
                             : _tinctura(52.0f, 104.0f, 58.0f),
                         _lata(&regio, res.arbor)
@@ -837,6 +950,18 @@ _pingere (
         (f64)o->latus, (f64)minima, (f64)maxima,
         100.0 * (f64)aquae / ((f64)n * (f64)n), (insignatus)arbores,
         (insignatus)saxa);
+    per (q = ZEPHYRUM; q < regio.specierum; q++)
+    {
+        si (census[ZEPHYRUM][q] + census[I][q] > ZEPHYRUM)
+        {
+            printf(regio.petra.quota
+                ? "  %-20s granitum %5u  schistus %5u\n"
+                : "  %-20s %5u\n",
+                terrenum_species(&regio, q)->titulus,
+                (insignatus)census[ZEPHYRUM][q],
+                (insignatus)census[I][q]);
+        }
+    }
     printf("plaga %s  harundines %u  flores %u\n",
         terrenum_plagae_titulus(regio.plaga),
         (insignatus)harundines, (insignatus)flores);
@@ -1183,6 +1308,21 @@ _faciem_soli (
         (a.y + b.y + c.y) / 3.0f, clivus));
 }
 
+/* color trianguli tofi; NIHIL: petra alia */
+interior constans Tinctura*
+_tofi_tinctus (
+    constans TerrenumMolesReticulum* moles,
+                                i32  q)
+{
+    hic_manens constans Tinctura COLORES[TERRENUM_TOFUS_GENERA] = {
+        { 214.0f, 160.0f, 98.0f }, { 236.0f, 202.0f, 146.0f },
+        { 226.0f, 186.0f, 126.0f }, { 240.0f, 222.0f, 178.0f }
+    };
+
+    redde moles->genera && moles->genera[q] >= TERRENUM_MOLES_TOFUS
+        ? &COLORES[moles->genera[q] - TERRENUM_MOLES_TOFUS] : NIHIL;
+}
+
 interior b32
 _obliquum_pingere (
     constans Optiones* o,
@@ -1342,7 +1482,13 @@ _obliquum_pingere (
         TerrenumPetrae petrae = terrenum_petrae_ordinariae(
             regio.semen);
         TerrenumMolesForma forma = terrenum_moles_forma_ordinaria();
+        TerrenumTofus tofus = terrenum_tofus_ordinarius(regio.semen);
 
+        si (o->tofus >= 0.0f)
+        {
+            tofus.pars   = o->tofus;
+            forma.tofus  = &tofus;
+        }
         si (o->schistus >= 0.0f)
         {
             petrae.schistus  = o->schistus;
@@ -1425,7 +1571,9 @@ _obliquum_pingere (
                             t[ZEPHYRUM].z),
                         _punctum(t[I].x, t[I].y, t[I].z),
                         _punctum(t[II].x, t[II].y, t[II].z),
-                        !moles.genera || moles.genera[q]
+                        _tofi_tinctus(&moles, q) ? *_tofi_tinctus(
+                            &moles, q)
+                        : !moles.genera || moles.genera[q]
                                 == TERRENUM_MOLES_GRANITUM
                             ? _tinctura(moles.genera ? 196.0f : 150.0f,
                                 moles.genera ? 176.0f : 146.0f,

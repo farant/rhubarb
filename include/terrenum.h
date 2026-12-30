@@ -117,6 +117,12 @@ nomen structura {
 
 #define TERRENUM_SEDES_MAXIMAE XII
 
+/* quam regulam species poscat */
+#define TERRENUM_POSCIT_NIHIL   ZEPHYRUM
+#define TERRENUM_POSCIT_PETRAM  I     /* schistus aut tofus notus sit */
+#define TERRENUM_POSCIT_TOFUM   II    /* in tofo ipso solum crescit */
+#define TERRENUM_POSCIT_CALOREM III   /* in regione calida solum */
+
 /* SPECIES una arborum. Series ludi viva maneat quamdiu regio (et
  * copiae ex ea factae) vivit.
  *
@@ -125,7 +131,8 @@ nomen structura {
  * D densitas silvae in loco (0 .. 1), A altitudo supra aquam (0 ad I
  * unitatem, 1 ad IX), H prope aquam (1 ad I unitatem, 0 ad VII).
  * TURMA (0 .. 2, media I): campus lentus speciei proprius, ut arbores
- * eiusdem speciei una stent. 'ora' in ora silvae (1 - D) additur. */
+ * eiusdem speciei una stent. 'ora' in ora silvae (1 - D) additur.
+ * Denique petra loci numerum mutat (in_schisto, in_granito). */
 nomen structura {
     constans character* titulus;    /* unicus: "acer" */
     /* species cuius arbores pro parte haec fiunt; ANTE hanc addita.
@@ -156,6 +163,25 @@ nomen structura {
     f32 altum;
     f32 humidum;
     f32 ora;
+
+    /* PETRA sub solo (TerrenumRegio.petra): quanto plures in schisto,
+     * quanto in granito. 0: idem numerus; I: duplo plures; -0.5:
+     * dimidia pars; -I: nulla. In confinio miscentur. Regio sine
+     * petra ea neglegit */
+    f32 in_schisto;
+    f32 in_granito;
+    /* TERRENUM_POSCIT_*: sine regula sua non crescit, ergo mundi
+     * priores immutati manent */
+    i32 petram_poscit;
+    /* TOFUS (TerrenumRegio.tofus): quanto plures in imo vallis clausae
+     * et umbrosae, quanto in tabula sicca supra eam; ut in_schisto */
+    f32 in_valle;
+    f32 in_tabula;
+    /* REGIO CALIDA (TerrenumRegio.calor): idem; -I: calore evanescit */
+    f32 in_calido;
+    /* parens alter in regione calida, ubi 'ex' ipse evanuit; NIHIL:
+     * nullus */
+    constans character* ex_calido;
 
     /* modus COPIA: altitudo soli supra aquam unde et quousque
      * crescat; negativa: in vado. Ambo 0: a 0.2 sursum sine fine */
@@ -358,10 +384,55 @@ nomen structura {
                     f32  flexus;
 } TerrenumLoca;
 
+/* PETRA SUB SOLO: quae petra in puncto superficiei iaceat, 0 granitum
+ * .. 1 schistus, in confinio leniter (terrenum_petrae_quota,
+ * terrenum_petra.h). Solum ex schisto divitius et altius est: arbores
+ * maiores, species aliae (TerrenumSpecies.in_schisto).
+ * Granitum silvam ordinariam fert.
+ *
+ * Vocatio PURA sit et datum non mutetur dum regio vivit (ut formae
+ * positae). */
+nomen f32 (*TerrenumPetraQuota)(
+    constans vacuum* datum,
+                f32  x,
+                f32  y,
+                f32  z);
+
+nomen structura {
+    TerrenumPetraQuota  quota;    /* NIHIL: petra nihil mutat */
+       constans vacuum* datum;
+                   f32  copia;    /* quanto densior silva in schisto
+                                   * (0.2: quinta parte plures;
+                                   * negativum: pauciores) */
+                   f32 aetas;    /* aetati arborum in schisto
+                                   * additur */
+} TerrenumPetraSoli;
+
+/* TOFUS SUB SOLO: petra porosa aquam bibit. Tabula supra ergo sicca
+ * est, imum vallis clausae frigidum, umbrosum, udum (terrenum_situs).
+ * 'quota' 0 .. 1 ut TerrenumPetraSoli (terrenum_tofi_solum.h) */
+nomen structura {
+    TerrenumPetraQuota  quota;    /* NIHIL: tofus nihil mutat */
+       constans vacuum* datum;
+    /* locus udus iuxta fontes et rivos eorum, 0 .. 1; NIHIL: nullus */
+    TerrenumPetraQuota  udum;
+       constans vacuum* udi_datum;
+} TerrenumTofiSoli;
+
+/* COLOR SAXI NUDI per locum (petra alia, color alius): 'rgb' colorem
+ * saxi regionis (sRGB 0 .. 255) tenet, vocatio eum mutat aut relinquit.
+ * PURA sit, datum non mutetur dum regio vivit */
+nomen vacuum (*TerrenumColorSaxi)(
+    constans vacuum* datum,
+                f32  x,
+                f32  z,
+                f32* rgb);
+
 /* species regioni addita, seminibus et parente iam inventis */
 nomen structura {
     constans TerrenumSpecies* species;
                          i32  ex;     /* aut TERRENUM_ARBOR_NULLA */
+                         i32  ex_calido;    /* idem */
                          i32  semen;
                          i32  sors;
 } TerrenumArbor;
@@ -395,9 +466,27 @@ nomen structura {
           TerrenumForma formae[TERRENUM_FORMAE_MAXIMAE];
     TerrenumFundamentum fundamentum;
            TerrenumLoca loca;
+      TerrenumPetraSoli petra;
+       TerrenumTofiSoli tofus;
+                    /* 0 frigida (ut semper) .. 1 circa mare
+                     * medium: arbores semper virides pro betulis */
+                    f32 calor;
+    /* CLIMA: calor per locum (0 .. 1); ubi datur, pro calore valet.
+     * Vocatio PURA sit, datum non mutetur dum regio vivit */
+    TerrenumFormaAltitudo  clima;
+          constans vacuum* climatis_datum;
     /* species arborum: terrenum_speciem_addere sola scribit */
                    i32 specierum;
          TerrenumArbor species[TERRENUM_ARBORES_MAXIMAE];
+    /* VERUM: in terra longinqua facies praerupta tota saxum est
+     * (rupes recta angustior est quam pixelum eius) */
+                   b32 rupes_procul;
+    /* locus (TerrenumLoca) ubi gramen non crescit, ut in via trita:
+     * index eius + I; 0: nullus */
+                   i32 locus_nudus;
+    /* prope, procul, in horizonte idem; NIHIL: color formularum */
+     TerrenumColorSaxi  color_saxi;
+       constans vacuum* color_saxi_datum;
 } TerrenumRegio;
 
 enumeratio {
@@ -605,6 +694,22 @@ terrenum_color_altitudinis (
 /* clivus: ascensus per unitatem itineris (0 planum, 1 = XLV gradus) */
 f32
 terrenum_clivus (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
+/* SITUS: quam clausus locus sit. I imum vallis angustae, -0.5
+ * planities aperta, -I ora aut vertex. Ex altitudine orbis circa
+ * punctum */
+f32
+terrenum_situs (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
+/* calor loci: clima hospitis, fine strepitu flexo, aut calor regionis */
+f32
+terrenum_calor_in (
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);

@@ -17,6 +17,7 @@
 #include "latina.h"
 #include "granitum_iuncturae.h"
 #include "stereometria.h"
+#include "terrenum.h"
 
 nomen structura {
     i32 semen;
@@ -26,6 +27,17 @@ nomen structura {
     f32 unda;         /* latitudo arearum petrae, in unitatibus */
     f32 venae;        /* 0 .. 1: densitas venarum prope confinium */
     f32 zona;         /* quousque venae a granito perveniant */
+    /* TABULA petrae alibi facta (ut insula, orbis_insula.h): distantia
+     * signata in unitatibus, supra 0 schistus. Pro formula TOTA valet
+     * (schistus, unda, altitudo puncti neglegitur); NIHIL: formula.
+     * Pura sit, datum vivat et maneat dum regio vivit */
+    TerrenumFormaAltitudo  tabula;
+          constans vacuum* tabulae_datum;
+    /* cum tabula: PETRA ALIENA super schistum (tofus), distantia
+     * signata ut supra. Venae e granito veniunt: ubi aliena propior
+     * est quam granitum, nullae sunt. NIHIL: aliena nulla */
+    TerrenumFormaAltitudo  aliena;
+          constans vacuum* alienae_datum;
 } TerrenumPetrae;
 
 /* inclinatio et directio ex semine, dimidia pars schistus */
@@ -74,5 +86,36 @@ terrenum_petrae_coordinatas (
                              i8  facies,
     constans StereometriaVector* anguli,
                             f32  coordinatae[VI]);
+
+/*
+ * terrenum_petrae_quota - petra sub SOLO: 0 granitum .. 1 schistus
+ *
+ * @datum: constans TerrenumPetrae*
+ *
+ * Forma TerrenumPetraQuota (terrenum.h): regula eadem quae rupes
+ * partitur plantas regit. Petra ipsa acute mutatur, solum supra eam
+ * leniter (TERRENUM_PETRAE_SOLUM unitates utrimque).
+ */
+#define TERRENUM_PETRAE_SOLUM  12.0f
+
+f32
+terrenum_petrae_quota (
+    constans vacuum* datum,
+                f32  x,
+                f32  y,
+                f32  z);
+
+/*
+ * terrenum_petrae_regioni_dare - petra plantas REGIONIS regere incipit
+ *
+ * Species quaeque in schisto et in granito alia copia crescit
+ * (TerrenumSpecies.in_schisto); silva in schisto vetustior et
+ * laxior est. Petrae vivae et immutatae maneant dum regio (aut transcriptio
+ * eius) vivit. NIHIL: petra nihil mutat, ut initio.
+ */
+vacuum
+terrenum_petrae_regioni_dare (
+    constans TerrenumPetrae* petrae,
+              TerrenumRegio* regio);
 
 #endif /* TERRENUM_PETRA_H */

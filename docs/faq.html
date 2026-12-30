@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2466 questions in 665 units · quomodo 1375 · cur 339 · quid 349 · possumne 403</p>
+<p class="nota">2468 questions in 666 units · quomodo 1377 · cur 339 · quid 349 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -433,6 +433,7 @@
 <li><a href="#orbis">orbis</a> <span class="nota">11</span></li>
 <li><a href="#orbis_alveus">orbis_alveus</a> <span class="nota">2</span></li>
 <li><a href="#orbis_flumen">orbis_flumen</a> <span class="nota">3</span></li>
+<li><a href="#orbis_insula">orbis_insula</a> <span class="nota">2</span></li>
 <li><a href="#orbis_taenia">orbis_taenia</a> <span class="nota">2</span></li>
 <li><a href="#orbis_terrenum">orbis_terrenum</a> <span class="nota">3</span></li>
 <li><a href="#ordo_cursuum">ordo_cursuum</a> <span class="nota">2</span></li>
@@ -5848,6 +5849,15 @@
 <div class="responsum">A point with lapsus above 0 drops that far to the next point, about one unit away. Between falls the water never descends faster than fluminis_clivus (per 10000 units of path). lapsus_minimus and lapsus_maximus set the falls on gentle ground, lapsus_summus how much drop is gathered into one fall on steep ground.<br><span class="nota">symbolum <code>OrbisFluminisPunctum</code> <code>OrbisFormula</code></span></div></li>
 <li id="orbis_flumen-3"><span class="status">quomodo</span>how do I look at the rivers of a world?
 <div class="responsum">bin/orbis -imago out.png -semen 7 -latus 2048 -margo 0 -stratum flumina draws the map with rivers at their true width and falls of 2 units or more in white. -stratum decursus draws the side view of the river with the greatest descent; -ab and -spatium choose a stretch of it. For a close view keep the whole island computed with a large -margo.<br><span class="nota">symbolum <code>orbis_flumina_computare</code> · via <a href="../tools/orbis.c"><code>tools/orbis.c</code></a></span></div></li>
+</ol>
+
+<h2 id="orbis_insula">orbis_insula</h2>
+<p class="nota"><a href="../include/orbis_insula.h"><code>include/orbis_insula.h</code></a> · <a href="../lib/orbis_insula.interrogationes.stml"><code>lib/orbis_insula.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="orbis_insula-1"><span class="status">quomodo</span>how do I make an island with a volcano and tuff ravines?
+<div class="responsum">Set formula.insulae_latus (512 is the size it was drawn for, 256 the smallest), call orbis_insulam_creare, then point mundus.campus at insula-&gt;campus. Every later orbis call (water, soil, rivers) uses the island's land.<br><span class="nota">symbolum <code>orbis_insulam_creare</code> <code>OrbisInsula</code> <code>OrbisCampus</code> · via <a href="../include/orbis_insula.h"><code>include/orbis_insula.h</code></a></span></div></li>
+<li id="orbis_insula-2"><span class="status">quomodo</span>how do I find out which rock is at a point?
+<div class="responsum">orbis_insulae_saxum_in gives the rock. The schistus and tofus functions give the signed distance to the contact in world units, positive inside.<br><span class="nota">symbolum <code>orbis_insulae_saxum_in</code> <code>orbis_insulae_schistus_in</code> <code>orbis_insulae_tofus_in</code> · via <a href="../include/orbis_insula.h"><code>include/orbis_insula.h</code></a></span></div></li>
 </ol>
 
 <h2 id="orbis_taenia">orbis_taenia</h2>

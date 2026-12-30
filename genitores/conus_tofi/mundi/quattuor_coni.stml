@@ -1,0 +1,7 @@
+<mundus titulus="tuff cones: capped, bare, slim pillar, three together" latus="110" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="46" radius="3"/>
+  <res genitor="conus_tofi" x="-39" z="-6" obstaculum="8" forma="1"><par titulus="color" valor="4"/></res>
+  <res genitor="conus_tofi" x="-13" z="-6" obstaculum="8" forma="1"><par titulus="color" valor="4"/><par titulus="pileus" valor="0"/><par titulus="latitudo" valor="32"/></res>
+  <res genitor="conus_tofi" x="11" z="-6" obstaculum="8" forma="1"><par titulus="color" valor="4"/><par titulus="latitudo" valor="18"/><par titulus="pileus" valor="14"/><par titulus="collum" valor="0.5"/><par titulus="sulci" valor="0.8"/></res>
+  <res genitor="conus_tofi" x="38" z="-6" obstaculum="8" forma="1"><par titulus="color" valor="4"/><par titulus="cacumina" valor="3"/><par titulus="latitudo" valor="46"/><par titulus="pileus" valor="11"/></res>
+</mundus>

@@ -102,9 +102,22 @@ nomen structura {
                                * nudum */
 } OrbisFormula;
 
+/* CAMPUS: altitudines alibi factae (e.g. orbis_insula.h) pro formula.
+ * Ordine [z * latus + x]; extra fenestram mare altum. */
 nomen structura {
-             s64 semen;
-    OrbisFormula formula;
+             s32  x0;
+             s32  z0;
+             s32  latus;
+    constans s32* altitudo;   /* unitates * FIXUS_UNUM; mare infra 0 */
+    constans s32* summum;     /* per cellam: aqua stans numquam
+                               * profundior (unitates); NIHIL aut 0:
+                               * formula.lacus_summum */
+} OrbisCampus;
+
+nomen structura {
+                     s64  semen;
+            OrbisFormula  formula;
+    constans OrbisCampus* campus;   /* NIHIL: formula ipsa */
 } OrbisMundus;
 
 /* tegula: ORBIS_TEGULA_LATUS x ORBIS_TEGULA_LATUS cellae, ordine
@@ -189,6 +202,16 @@ nomen structura {
 OrbisMundus
 orbis_mundus (
     s64 semen);
+
+/* STREPITUS LATUS: summa octavarum in plano sine fine (latus
+ * dimidiatur, pondus dimidiatur): 0 .. FIXUS_UNUM */
+s32
+orbis_moles (
+    s32 x,
+    s32 z,
+    s32 latus,
+    s32 octavae,
+    i32 semen);
 
 /* ELEVATIO cellae: 0 (planum) .. FIXUS_UNUM (crista summa) */
 s32

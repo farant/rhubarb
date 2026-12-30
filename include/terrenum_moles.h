@@ -27,6 +27,7 @@
 #include "stereometria.h"
 #include "terrenum.h"
 #include "terrenum_petra.h"
+#include "terrenum_tofus.h"
 
 nomen structura {
     f32 cella;        /* gradus craticulae, in unitatibus (0.5) */
@@ -48,6 +49,9 @@ nomen structura {
                           i32  aperturarum;
     /* quae petra ubi sit (terrenum_petra.h); NIHIL: granitum ubique */
       constans TerrenumPetrae* petrae;
+    /* ubi tofus sit (terrenum_tofus.h): ibi nec granitum nec schistus.
+     * NIHIL: nusquam */
+       constans TerrenumTofus* tofus;
 } TerrenumMolesForma;
 
 /* genera triangulorum */
@@ -56,7 +60,9 @@ nomen structura {
 #define TERRENUM_MOLES_FRACTURA  II      /* schistus: margo fractus */
 #define TERRENUM_MOLES_VENA      III     /* vena graniti in schisto */
 #define TERRENUM_MOLES_CASUS     IV      /* margo tabulae DELAPSAE */
-#define TERRENUM_MOLES_GENERA    V
+/* tofus: TERRENUM_MOLES_TOFUS + TERRENUM_TOFUS_* */
+#define TERRENUM_MOLES_TOFUS     V
+#define TERRENUM_MOLES_GENERA    IX
 
 nomen structura {
     StereometriaVector* anguli;     /* tres per triangulum, in
@@ -65,6 +71,8 @@ nomen structura {
                     i8* genera;     /* TERRENUM_MOLES_*, unum per
                                      * triangulum; NIHIL: granitum
                                      * omnia (forma sine petris) */
+                   f32* pondera;    /* VI per triangulum, tofo solo
+                                     * vera; NIHIL: forma sine tofo */
                    i32 triangula;
                    i32 puncta;     /* puncta craticulae laboris */
                    i32 cellulae;   /* cellulae iuncturarum servatae */

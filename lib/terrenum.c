@@ -458,7 +458,8 @@ terrenum_speciem_addere (
     constans TerrenumSpecies* species)
 {
     TerrenumArbor* a;
-              i32  ex = TERRENUM_ARBOR_NULLA;
+              i32  ex         = TERRENUM_ARBOR_NULLA;
+              i32  ex_calido  = TERRENUM_ARBOR_NULLA;
               i32  k;
 
     si (   !regio || !species || !species->titulus
@@ -478,6 +479,11 @@ terrenum_speciem_addere (
         {
             ex = k;
         }
+        si (   species->ex_calido
+            && strcmp(t, species->ex_calido) == ZEPHYRUM)
+        {
+            ex_calido = k;
+        }
     }
     si (species->ex && ex == TERRENUM_ARBOR_NULLA)
     {
@@ -496,10 +502,11 @@ terrenum_speciem_addere (
             redde FALSUM;
         }
     }
-    k           = regio->specierum++;
-    a           = &regio->species[k];
-    a->species  = species;
-    a->ex       = ex;
+    k             = regio->specierum++;
+    a             = &regio->species[k];
+    a->species    = species;
+    a->ex         = ex;
+    a->ex_calido  = ex_calido;
     a->semen    = species->turmae_semen
         ? species->turmae_semen : _semen_tituli(species->titulus);
     a->sors     = species->turmae_sors
@@ -1334,6 +1341,11 @@ terrenum_colores (
         _colores_addere(colores, &regio->minores[k].formula.colores,
             pondera[k + I]);
     }
+    si (regio->color_saxi)
+    {
+        regio->color_saxi(regio->color_saxi_datum, x, z,
+            colores->saxum);
+    }
 }
 
 
@@ -1369,6 +1381,39 @@ _silva_formulae (
     redde v;
 }
 
+/* SITUS: altitudo loci contra mediam orbis circa eum. Duo orbes, ut
+ * vallis angusta et latior sentiantur */
+#define SITUS_ALTITUDO  5.0f
+
+f32
+terrenum_situs (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    hic_manens constans f32 ORBIS[VIII][II] = {
+        { 1.0f, 0.0f }, { 0.707f, 0.707f }, { 0.0f, 1.0f },
+        { -0.707f, 0.707f }, { -1.0f, 0.0f }, { -0.707f, -0.707f },
+        { 0.0f, -1.0f }, { 0.707f, -0.707f }
+    };
+    f32 y      = terrenum_altitudo(regio, x, z);
+    f32 supra  = 0.0f;
+    f32 situs;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        f32 r = (k & I) ? 10.0f : 20.0f;
+        f32 d = (terrenum_altitudo(regio, x + r * ORBIS[k][ZEPHYRUM],
+            z + r * ORBIS[k][I]) - y) / SITUS_ALTITUDO;
+
+        /* paries unus altus vallem non facit */
+        supra += d < -1.5f ? -1.5f : (d > 1.5f ? 1.5f : d);
+    }
+    situs = -0.5f + 1.7f * supra / (f32)VIII;
+    redde situs < -1.0f ? -1.0f : (situs > 1.0f ? 1.0f : situs);
+}
+
 f32
 terrenum_silva (
     constans TerrenumRegio* regio,
@@ -1397,6 +1442,19 @@ terrenum_saxetum (
     /* in clivis, et sparsim in terra alta */
     v = _gradus_lenis(0.50f, 1.00f, c);
     v += 0.35f * _gradus_lenis(8.0f, 16.0f, h);
+    si (   regio->locus_nudus > ZEPHYRUM && regio->loca.pondera
+        && regio->locus_nudus <= TERRENUM_LOCI_MAXIMI)
+    {
+        f32 loca[TERRENUM_LOCI_MAXIMI];
+        i32 k;
+
+        per (k = ZEPHYRUM; k < TERRENUM_LOCI_MAXIMI; k++)
+        {
+            loca[k] = 0.0f;
+        }
+        regio->loca.pondera(regio->loca.datum, x, z, loca);
+        v += loca[regio->locus_nudus - I];
+    }
     redde v > 1.0f ? 1.0f : v;
 }
 
@@ -1599,6 +1657,15 @@ _arbor_areae (
     redde VERUM;
 }
 
+/* silva in tofo: quanto densior in valle, quanto rarior in tabula */
+#define TOFI_SILVA_VALLIS    0.10f
+#define TOFI_SILVA_TABULAE  -0.45f
+/* quotiens plures plantae vallium in ipso fonte */
+#define UDUM_COPIA           6.0f
+/* finis climatis: unitates quas flectitur, et latitudo flexuum */
+#define CLIMATIS_FLEXUS     70.0f
+#define CLIMATIS_LATITUDO  190.0f
+
 /* locus arboris: quod speciebus de eo sciendum est */
 nomen structura {
     f32 x;
@@ -1606,8 +1673,81 @@ nomen structura {
     f32 densitas;   /* silvae: 0 ora aut apertum .. 1 */
     f32 altum;      /* altitudo supra aquam */
     f32 humidum;
+    f32 schistus;   /* petra: 0 granitum .. 1 schistus */
+    b32 petra_nota; /* FALSUM: regio petram non dat */
+    f32 tofus;      /* 0 .. 1 */
+    f32 situs;      /* terrenum_situs, ubi tofus est */
+    f32 udum;       /* iuxta fontem aut rivum eius, 0 .. 1 */
+    f32 calor;
     i32 h;          /* sors cellae */
 } LocusArboris;
+
+/* 0 in clivo aut valle .. 1 in planitie aperta et supra eam */
+interior f32
+_siccitas (
+    f32 situs)
+{
+    f32 s = situs * -2.0f;
+
+    redde s < 0.0f ? 0.0f : (s > 1.0f ? 1.0f : s);
+}
+
+/* quotiens plures species in petra loci crescat; I si petra ignota */
+interior f32
+_favor_petrae (
+    constans TerrenumSpecies* s,
+       constans LocusArboris* q)
+{
+    f32 favor = 1.0f;
+    f32 tofi;
+
+    si (   s->petram_poscit == TERRENUM_POSCIT_TOFUM
+        || (!q->petra_nota
+            && s->petram_poscit == TERRENUM_POSCIT_PETRAM))
+    {
+        favor = 0.0f;
+    }
+    alioquin si (q->petra_nota)
+    {
+        favor  = 1.0f + s->in_granito
+            + (s->in_schisto - s->in_granito) * q->schistus;
+        favor  = favor > 0.0f ? favor : 0.0f;
+    }
+    si (q->tofus > 0.0f)
+    {
+        tofi   = 1.0f + (q->situs > 0.0f ? s->in_valle * q->situs
+            : s->in_tabula * _siccitas(q->situs));
+        tofi   = tofi > 0.0f ? tofi : 0.0f;
+        /* plantae vallium circa fontem etiam in prato abundant */
+        si (s->in_valle > 0.0f)
+        {
+            tofi *= 1.0f + UDUM_COPIA * q->udum;
+        }
+        favor += (tofi - favor) * q->tofus;
+    }
+    tofi   = 1.0f + s->in_calido * q->calor;
+    favor  *= tofi > 0.0f ? tofi : 0.0f;
+    si (s->petram_poscit == TERRENUM_POSCIT_CALOREM)
+    {
+        favor *= q->calor;
+    }
+    redde favor;
+}
+
+f32
+terrenum_calor_in (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    si (!regio->clima)
+    {
+        redde regio->calor;
+    }
+    redde regio->clima(regio->climatis_datum, x, z + CLIMATIS_FLEXUS
+        * _undae(x / CLIMATIS_LATITUDO, z / CLIMATIS_LATITUDO,
+            regio->semen + 9100U, II));
+}
 
 /* an species a in loco nascatur, si pars eius 'pars' est
  * (TerrenumSpecies: favor, turma, ora) */
@@ -1640,6 +1780,7 @@ _species_nascitur (
     {
         pars = pars * favor * 2.0f * turma;
     }
+    pars *= _favor_petrae(s, q);
     redde _unitas(_miscere(q->h, a->sors, a->sors + I)) < pars;
 }
 
@@ -1656,7 +1797,9 @@ _speciem_eligere (
 
     per (k = ZEPHYRUM; k < regio->specierum; k++)
     {
-        si (   regio->species[k].ex == arbor
+        si (   (regio->species[k].ex == arbor
+                || (q->calor > 0.0f && arbor < regio->specierum
+                    && regio->species[k].ex_calido == arbor))
             && _species_nascitur(regio, &regio->species[k], q,
                 f->partes[k]))
         {
@@ -1677,13 +1820,55 @@ _locus_arboris (
 {
     LocusArboris q;
 
-    q.x         = x;
-    q.z         = z;
-    q.densitas  = _gradus_lenis(0.15f, 0.6f, silva);
-    q.altum     = _gradus_lenis(1.0f, 9.0f, supra_aquam);
-    q.humidum   = 1.0f - _gradus_lenis(1.0f, 7.0f, supra_aquam);
-    q.h         = h;
+    q.x           = x;
+    q.z           = z;
+    q.densitas    = _gradus_lenis(0.15f, 0.6f, silva);
+    q.altum       = _gradus_lenis(1.0f, 9.0f, supra_aquam);
+    q.humidum     = 1.0f - _gradus_lenis(1.0f, 7.0f, supra_aquam);
+    q.schistus    = 0.0f;
+    q.petra_nota  = FALSUM;
+    q.tofus       = 0.0f;
+    q.situs       = 0.0f;
+    q.udum        = 0.0f;
+    q.calor       = 0.0f;
+    q.h           = h;
     redde q;
+}
+
+/* pars schisti sub puncto superficiei; 0 si petra ignota est */
+interior f32
+_schistus_loci (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  y,
+                       f32  z)
+{
+    redde regio->petra.quota
+        ? regio->petra.quota(regio->petra.datum, x, y, z) : 0.0f;
+}
+
+/* tofus sub loco, et quod inde sequitur: imum vallis udum, tabula
+ * sicca */
+interior vacuum
+_tofum_loci_ponere (
+    constans TerrenumRegio* regio,
+                       f32  tofus,
+                       f32  situs,
+                       f32  fons,
+              LocusArboris* q)
+{
+    f32 udum;
+
+    q->calor = terrenum_calor_in(regio, q->x, q->z);
+    si (!regio->tofus.quota || !(tofus > 0.0f))
+    {
+        redde;
+    }
+    q->tofus    = tofus;
+    q->situs    = situs;
+    q->udum     = fons;
+    udum        = situs > 0.0f ? situs : 0.0f;
+    q->humidum  += (udum - q->humidum) * tofus;
 }
 
 /* aetas arboris: cohors loci (campus lentus) et sors sua */
@@ -1693,11 +1878,14 @@ _aetas_arboris (
     constans TerrenumFormula* f,
                          f32  x,
                          f32  z,
+                         f32  schistus,
                          i32  h)
 {
     f32 cohors = _undae(x / 45.0f, z / 45.0f, regio->semen + 7000U, II);
     f32 aetas  = f->aetas_arborum + 0.30f * cohors
         + 0.5f * (_unitas(_miscere(h, IX, X)) - 0.5f);
+
+    aetas += regio->petra.aetas * schistus;
 
     redde aetas < 0.0f ? 0.0f : (aetas > 1.0f ? 1.0f : aetas);
 }
@@ -1740,7 +1928,8 @@ _copiam_nasci (
         res->arbor     = k;
         res->scala     = scala;
         res->apertura  = 1.0f - q->densitas;
-        res->aetas     = _aetas_arboris(regio, f, q->x, q->z, q->h);
+        res->aetas     = _aetas_arboris(regio, f, q->x, q->z,
+            q->schistus, q->h);
         redde VERUM;
     }
     redde FALSUM;
@@ -1761,6 +1950,11 @@ terrenum_res_cellae (
     f32 x    = ((f32)cx + 0.15f + 0.70f * jx) * TERRENUM_CELLA;
     f32 z    = ((f32)c_z + 0.15f + 0.70f * j_z) * TERRENUM_CELLA;
     f32 y;
+    f32 summum;
+    f32 schistus;
+    f32 tofus  = 0.0f;
+    f32 situs  = 0.0f;
+    f32 fons   = 0.0f;
     f32 silva;
     f32 saxa;
     f32 scala;
@@ -1777,10 +1971,10 @@ terrenum_res_cellae (
     res->aetas     = 0.5f;
     res->apertura  = 0.5f;
 
-    f      = _formula_loci(regio, x, z);
-    scala  = (0.75f + 0.6f * m) * f->scala_arborum;
-    y = terrenum_altitudo_regulae(regio, x, z,
-        terrenum_altitudo(regio, x, z));
+    f       = _formula_loci(regio, x, z);
+    scala   = (0.75f + 0.6f * m) * f->scala_arborum;
+    summum  = terrenum_altitudo(regio, x, z);
+    y       = terrenum_altitudo_regulae(regio, x, z, summum);
 
     /* forma posita: nihil in opere nec iuxta; in area eius solae
      * arbores areae desertae */
@@ -1825,22 +2019,44 @@ terrenum_res_cellae (
     }
     silva = f->arbor == TERRENUM_ARBOR_NULLA ? 0.0f
         : _silva_formulae(regio, f, x, z);
-    si (u < silva * f->copia_silvae)
+    schistus = _schistus_loci(regio, x, summum, z);
+    si (regio->tofus.quota)
+    {
+        tofus = regio->tofus.quota(regio->tofus.datum, x, summum, z);
+        situs = tofus > 0.0f ? terrenum_situs(regio, x, z) : 0.0f;
+        si (tofus > 0.0f && regio->tofus.udum)
+        {
+            fons   = regio->tofus.udum(regio->tofus.udi_datum, x,
+                summum, z);
+            situs  = fons > 0.0f && fons > situs ? fons : situs;
+        }
+    }
+    si (u < silva * f->copia_silvae
+        * (1.0f + regio->petra.copia * schistus)
+        * (1.0f + tofus * (situs > 0.0f ? TOFI_SILVA_VALLIS * situs
+            : TOFI_SILVA_TABULAE * _siccitas(situs))))
     {
         si (_praeruptum(regio, x, z))
         {
             redde FALSUM;
         }
-        res->genus  = TERRENUM_RES_ARBOR;
-        res->scala  = scala;
-        q           = _locus_arboris(x, z, silva, y - regio->aqua, h);
+        res->genus    = TERRENUM_RES_ARBOR;
+        res->scala    = scala;
+        q             = _locus_arboris(x, z, silva, y - regio->aqua, h);
+        q.schistus    = schistus;
+        q.petra_nota  = regio->petra.quota != NIHIL;
+        _tofum_loci_ponere(regio, tofus, situs, fons, &q);
         /* apertura: densitas silvae loci inversa */
         res->apertura  = 1.0f - q.densitas;
         res->arbor     = _speciem_eligere(regio, f, &q);
-        res->aetas     = _aetas_arboris(regio, f, x, z, h);
+        res->aetas     = _aetas_arboris(regio, f, x, z,
+            schistus, h);
         redde VERUM;
     }
-    q = _locus_arboris(x, z, silva, y - regio->aqua, h);
+    q             = _locus_arboris(x, z, silva, y - regio->aqua, h);
+    q.schistus    = schistus;
+    q.petra_nota  = regio->petra.quota != NIHIL;
+    _tofum_loci_ponere(regio, tofus, situs, fons, &q);
     si (_copiam_nasci(regio, f, &q, y - regio->aqua, scala, res))
     {
         redde VERUM;
@@ -1966,6 +2182,7 @@ terrenum_color_altitudinis (
         }
     }
 }
+
 
 /* ==================================================
  * Aperturae

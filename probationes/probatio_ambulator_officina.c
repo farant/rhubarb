@@ -277,6 +277,10 @@ _sectio_mundus (
     (vacuum)_clavem(w, EVENTUS_CODEX_SAGITTA_SURSUM);
     CREDO_AEQUALIS_S32 (w->o.index.electus,
         (s32)genitores_numerus(&index_domus));
+    CREDO_AEQUALIS_I32 (w->o.index.numerus,
+        genitores_numerus(&index_domus) + I);
+    CREDO_VERUM (strcmp(w->o.index.ordines[w->o.index.electus],
+        "back to the world") == ZEPHYRUM);
     CREDO_AEQUALIS_I32 (w->reditus, ZEPHYRUM);
     (vacuum)_clavem(w, EVENTUS_CODEX_REDITUS);
     CREDO_AEQUALIS_I32 (w->reditus, I);

@@ -296,6 +296,7 @@ Stone walls that fall into ruin. They know nothing of castles.
 | `orbis` | The coarse shape of a generated world: land, sea, height, rivers, lakes. | `orbis_mundus(semen)` |
 | `orbis_alveus` | River beds and banks: how a river shapes the ground near it. | `orbis_alveos_parare(piscina, aqua, libra, flumina)` |
 | `orbis_flumen` | Rivers as smooth lines with a width and a water level, with stepped falls. | `orbis_flumina_computare(piscina, &mundus, aqua)` |
+| `orbis_insula` | A whole island built in the order the rocks formed: granite range, schist flanks, one volcano with a crater lake, tuff ravines. Says which rock is where. | `orbis_insulam_creare(piscina, &mundus, latus)` |
 | `orbis_taenia` | The river water as triangles for the renderer. | `orbis_taenias_facere(piscina, flumina)` |
 
 ### `terrenum`
@@ -303,18 +304,23 @@ Stone walls that fall into ruin. They know nothing of castles.
 | Module | What it is for | Start with |
 |---|---|---|
 | `terrenum` | Generated ground from a seed: height, material and colour at any point. | `terrenum_regio(semen, plaga)` |
+| `terrenum_hedera` | Ivy and moss on tuff walls, only in closed, shady ravines. | `terrenum_hederam_struere(&regio, &moles, semen, piscina, &umor)` |
 | `terrenum_longinqua` | The far land around the near tiles, in less detail. | `terrenum_longinqua_creare(&regio, radius, piscina)` |
 | `terrenum_moles` | Solid rock faces on steep ground. | `terrenum_molem_struere(&regio, x0, z0, latus, &forma, piscina, &exitus)` |
 | `terrenum_petra` | Which rock is at a place, schist or granite. Plants and water can ask it too. | `terrenum_petrae_confinium(&petrae, punctum)` |
 | `terrenum_statua` | A piece of ground as a model. | `terrenum_statuam_struere(&regio, x0, z0, latus, passus, piscina)` |
 | `terrenum_tesserae` | Endless ground: builds tiles near a point and drops distant ones. | `terrenum_tesserae_creare(&regio, pictura, gressus, piscina)` |
+| `terrenum_tofi_loca` | Test lands that tuff makes: a ravine, a spur, a slab hill with springs, a sunken road. | `terrenum_tofi_locum_ponere(TERRENUM_TOFI_VALLIS, &regio, &locus)` |
+| `terrenum_tofi_solum` | Lets tuff decide what grows: dry tops, damp ravine floors. | `terrenum_tofi_regioni_dare(&tofus, &regio)` |
+| `terrenum_tofus` | Tuff on steep ground: level hard and soft beds, fallen blocks, sand at the foot. | `terrenum_tofum_struere(&tofus, &campus, x0, z0, latus, labor, piscina, &exitus)` |
+| `terrenum_umor` | Moss in the gaps of schist cliffs, wet streaks, and small springs. | `terrenum_umorem_struere(&regio, &petrae, &moles, piscina, &umor)` |
 | `terrenum_vivum` | Keeps near tiles, far land and horizon ready around a moving player. | `terrenum_vivum_parare(&v, &regio, radius)` |
 
 ### `orbis_terrenum`
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes, rivers and biomes. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
+| `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes, rivers and biomes. Also gives an island its climate: warm south coast, cool north and mountains. `orbis_terrenum_insulam_parare` takes the shape from `orbis_insula` instead, and `orbis_terrenum_saxa_dare` then puts schist and tuff where that island has them. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
 
 ### `pictura_qualitas`
 
@@ -637,18 +643,24 @@ Models made by code from a few parameters, a seed and a season.
 | `genitor_betula` | White birches, yellow birches, and birches growing on rock. | `genitor_betula()` |
 | `genitor_cautes` | A granite outcrop carved as one solid mass. | `genitor_cautes()` |
 | `genitor_conifera` | Red spruces, white pines, and balsam firs (upright or wind-stunted). | `genitor_picea()` |
+| `genitor_conus_tofi` | A tuff cone or pillar, bare and pointed or under a hard cap. | `genitor_conus_tofi()` |
 | `genitor_culmus` | Dune grass and cattails. | `genitor_ammophila()` |
+| `genitor_cupressus` | Italian cypress, a dark flame-shaped column. | `genitor_cupressus()` |
 | `genitor_electa` | The folder of saved favourites of a generator. | `genitor_electa_servare(radix, &electum, clavis)` |
 | `genitor_electum` | One saved favourite: parameters and seed as a file. | `genitor_electum_legere(&index, textus, piscina, &electum, causa)` |
+| `genitor_filix` | Ferns: tall lady ferns that turn gold, and low evergreen Christmas ferns, and hart's-tongue ferns. | `genitor_athyrium()` |
 | `genitor_frutex` | Blueberry shrubs, from a low heath mat to a tall bush. | `genitor_vaccinium()` |
 | `genitor_granitum` | A block that shows the granite surface. | `genitor_granitum()` |
 | `genitor_cataracta_schisti` | A stream falling over stepped schist ledges, with still water in the pools. | `genitor_cataracta_schisti()` |
 | `genitor_iugum_schisti` | A lopsided schist ridge: a smooth ramp on one side, broken ledges on the other. | `genitor_iugum_schisti()` |
+| `genitor_hedera` | Ivy as a mat on the ground. | `genitor_hedera()` |
 | `genitor_lapis` | A block that shows a generated stone texture. | `genitor_lapis()` |
+| `genitor_latifolia` | Beeches, white ashes, basswoods, hazel, sweet chestnut, holm oak, umbrella pine and broom. | `genitor_fagus()` |
 | `genitor_lectio` | Reads generator parameters from a file, strictly. | `genitor_lectio_parametra(causa, nodus, g, &petitio, dispersiones, fixa, FALSUM)` |
 | `genitor_moles` | Adds the plain block that the two block generators use. | `genitor_moles_addere(s, materia, latitudo, altitudo, crassitudo, tegula)` |
 | `genitor_pinnae_schisti` | Schist fins: thin walls of rock standing in a row. | `genitor_pinnae_schisti()` |
 | `genitor_rupes_schisti` | A schist cliff with fallen slabs at its foot; one setting picks how the sheets lean. | `genitor_rupes_schisti()` |
+| `genitor_rupes_tofi` | A tuff cliff: a plain wall, a hard cap over a hollow, or steps. | `genitor_rupes_tofi()` |
 | `genitor_saxum` | Granite boulders. | `genitor_saxum()` |
 | `genitor_scaena` | A small test place with generated things standing in it. | `genitor_scaena_struere(&descriptio, piscina)` |
 | `genitor_scaena_plagula` | Reads such a test place from a file. | `genitor_scaena_plagula_legere(&index, textus, piscina, quaesitor, ctx, &plagula)` |
@@ -680,6 +692,19 @@ Models made by code from a few parameters, a seed and a season.
 | Module | What it is for | Start with |
 |---|---|---|
 | `solidum` | A solid that can be added to, cut and worn down, then turned into a mesh. | `solidum_creare(piscina, lata, alta, longa, gradus, origo)` |
+
+### `strues`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `strues` | A stack of level rock beds, hard and soft in turn, and the cliff outline they give. | `strues_alternare(&strues, altitudo, 2, 0.5f, 0.55f, 0.2f, -0.2f, 3.0f)` |
+
+### `tofus`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `tofus` | The beds and upright cracks that all tuff things share. | `tofus_struem_parare(valores, altitudo, &strues)` |
+| `tofus_superficies` | The two tuff textures: speckled hard rock with pits, sandy soft rock with level lines. | `tofus_superficies_generare(&petitio, piscina, &textura)` |
 
 ### `polyhedrum`
 

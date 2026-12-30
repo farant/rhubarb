@@ -116,12 +116,14 @@
     <familia titulus="muri" moduli="muri muri_aureum muri_materia muri_statua"
              descriptio="murus lapideus per cellulas: ruina per aetates, statua, texturae; castellum nescit"
              utitur="fixus superficies textura_genita"/>
-    <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_taenia" utitur="fixus"
+    <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_insula orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
-             moduli="terrenum terrenum_longinqua terrenum_moles terrenum_petra
-                     terrenum_statua terrenum_tesserae terrenum_vivum"
-             utitur="fixus gramen granitum polyhedrum schistus solidum"/>
+             moduli="terrenum terrenum_hedera terrenum_longinqua terrenum_moles
+                     terrenum_petra
+                     terrenum_statua terrenum_tesserae terrenum_tofi_loca
+                     terrenum_tofi_solum terrenum_tofus terrenum_umor terrenum_vivum"
+             utitur="fixus gramen granitum polyhedrum schistus solidum tofus"/>
     <familia titulus="orbis_terrenum" moduli="orbis_terrenum"
              descriptio="mundus latus terram generatam regit"
              utitur="orbis terrenum"/>
@@ -199,13 +201,16 @@
     <familia titulus="grex" moduli="grex grex_constitutio"/>
     <familia titulus="genitor"
              moduli="genitor genitores genitores_ordinarii genitor_acer genitor_betula genitor_cautes
-                     genitor_conifera genitor_culmus genitor_electa genitor_electum
-                     genitor_frutex genitor_granitum genitor_cataracta_schisti genitor_iugum_schisti genitor_lapis genitor_lectio genitor_moles
-                     genitor_pinnae_schisti genitor_rupes_schisti
+                     genitor_cataracta_schisti genitor_conifera genitor_conus_tofi
+                     genitor_culmus genitor_cupressus genitor_electa genitor_electum
+                     genitor_filix genitor_frutex genitor_granitum genitor_hedera
+                     genitor_iugum_schisti genitor_lapis genitor_latifolia genitor_lectio
+                     genitor_moles genitor_pinnae_schisti genitor_rupes_schisti
+                     genitor_rupes_tofi
                      genitor_saxum genitor_scaena genitor_scaena_plagula
                      genitor_schistus genitor_scopulus genitor_tentorium"
-             utitur="fixus granitum polyhedrum schistus solidum superficies
-                     textura_genita"/>
+             utitur="fixus granitum polyhedrum schistus solidum strues superficies
+                     textura_genita tofus"/>
     <familia titulus="granitum"
              moduli="granitum granitum_campus granitum_iuncturae
                      granitum_superficies"
@@ -214,6 +219,11 @@
                      schistus_superficies"
              descriptio="schistus: laminae quae omnes eodem inclinantur"
              utitur="fixus genitor polyhedrum solidum superficies textura_genita"/>
+    <familia titulus="strues" moduli="strues" utitur="fixus"
+             descriptio="strata petrae iacentia, dura et mollia, et vultus rupis ex eis"/>
+    <familia titulus="tofus" moduli="tofus tofus_superficies"
+             utitur="fixus genitor strues superficies textura_genita"
+             descriptio="tofus: cinis induratus in stratis iacentibus"/>
     <familia titulus="solidum" moduli="solidum" utitur="fixus polyhedrum"/>
     <familia titulus="polyhedrum" moduli="polyhedrum"/>
     <familia titulus="vehiculum"
