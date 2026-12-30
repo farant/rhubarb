@@ -9,6 +9,7 @@
  *   CASTELLA  ex situ ipso (castella_situs.h): terra aptissima prima
  *   ANTRA     ubi terra maxime surgit
  *   CASTRA    apud castella electa, deinde ex semine
+ *   GIGANTES  ubi rupes plurimae locum cingunt, procul a castellis
  *
  * SERVATA: ubi formae graniti et schisti stabunt et in circis (loca
  * insulae, orbis_insulae_loca.h) nihil horum stat, ne quid moveatur cum
@@ -61,7 +62,8 @@ nomen structura {
     constans OrbisTerrenum* orbis;
 } AmbulatorSedes;
 
-/* circiter XXV castella, XL castra, CLXXX antra in insula DXII; in insula
+/* circiter XXV castella, XL castra, CLXXX antra, LX gigantes in
+ * insula DXII; in insula
  * communi nova (ambulator_mundi.h) etiam quae prope initium stant */
 AmbulatorSedesMores
 ambulator_sedes_mores_ordinarii (

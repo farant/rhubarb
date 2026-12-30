@@ -2,6 +2,7 @@
  * (ambulator_sedes.h): distantia, loca servata, semen idem, et insula
  * vetus intacta */
 #include "latina.h"
+#include "ambulator_gigas.h"
 #include "ambulator_sedes.h"
 #include "ambulator_silva.h"
 #include "antrum.h"
@@ -47,6 +48,26 @@ _mundum_parare (
     redde m->orbis != NIHIL;
 }
 
+interior b32
+_gigas_stat (
+    vacuum* contextus,
+       f32  x,
+       f32  z)
+{
+    redde ambulator_gigantis_locus_aptus(
+        (constans TerrenumRegio*)contextus, x, z);
+}
+
+interior b32
+_procul (
+    f32 d_x,
+    f32 d_z,
+    f32 distantia)
+{
+    redde sqrt((f64)(d_x * d_x + d_z * d_z))
+        > (f64)distantia * 0.99;
+}
+
 interior vacuum
 _sectio_electio (
     CredoContextus* c)
@@ -57,6 +78,9 @@ _sectio_electio (
     AmbulatorSedesMores mores;
           CastellaSitus castella[MULTA];
          AmbulatorSedes iterum;
+    hic_manens AmbulatorGigas gigas;
+    hic_manens Nidus gigantes[MULTA];
+                    i32 gigantum;
                     i32 n      = ZEPHYRUM;
                     i32 antra  = ZEPHYRUM;
                     i32 k;
@@ -119,6 +143,29 @@ _sectio_electio (
         }
     }
     CREDO_VERUM(antra > ZEPHYRUM);
+
+    CREDO_GRADUS("gigantes rari: inter se et a castellis distant");
+    ambulator_gigas_incipere(&gigas, (i64)SEMEN);
+    gigas.nidi.mores.pars = ambulator_gigantes_mores_ordinarii().pars;
+    gigantum = nidi_quaerere(&gigas.nidi, 0.0f, 0.0f, 0.0f, 4096.0f,
+        _gigas_stat, &m->regio, gigantes, MULTA);
+    CREDO_VERUM(gigantum > ZEPHYRUM && gigantum < MULTA);
+    CREDO_AEQUALIS_S32((s32)gigantum, m->sedes.genera[
+        TERRENUM_SEDES_GIGAS].numerus);
+    per (k = ZEPHYRUM; k < gigantum; k++)
+    {
+        per (j = ZEPHYRUM; j < k; j++)
+        {
+            CREDO_VERUM(_procul(gigantes[k].x - gigantes[j].x,
+                gigantes[k].z - gigantes[j].z,
+                mores.distantia[TERRENUM_SEDES_GIGAS]));
+        }
+        per (j = ZEPHYRUM; j < n; j++)
+        {
+            CREDO_VERUM(_procul(gigantes[k].x - castella[j].x,
+                gigantes[k].z - castella[j].z, 149.0f));
+        }
+    }
 
     CREDO_GRADUS("in medio loci servati nihil vacat, procul vacat");
     CREDO_FALSUM(terrenum_sedes_vacat(&m->regio, m->orbis->loca[

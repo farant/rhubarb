@@ -428,19 +428,20 @@ nomen vacuum (*TerrenumColorSaxi)(
                 f32  z,
                 f32* rgb);
 
-/* SEDES operum hominum (castella, castra, antra) ex insula tota electae,
- * ne quaeque cella suum sine vicinis poscat, et spatia aliis servata
- * (ambulator_sedes.h). Vocationes PURAE sint, datum non mutetur dum
- * regio vivit. NIHIL: cella quaeque licet, terra tota vacat */
+/* SEDES operum hominum (castella, castra, antra) et gigantum ex insula
+ * tota electae, ne quaeque cella suum sine vicinis poscat, et spatia
+ * aliis servata (ambulator_sedes.h). Vocationes PURAE sint, datum non
+ * mutetur dum regio vivit. NIHIL: cella quaeque licet, terra tota vacat */
 enumeratio {
     TERRENUM_SEDES_CASTELLUM = 0,
     TERRENUM_SEDES_CASTRA,
     TERRENUM_SEDES_ANTRUM,
+    TERRENUM_SEDES_GIGAS,
     TERRENUM_SEDIUM_GENERA
 };
 
 /* cella secundum latus generis sui (CASTELLA_SITUS_CELLA,
- * CASTRA_CELLA, ANTRUM_CELLA) */
+ * CASTRA_CELLA, ANTRUM_CELLA, AMBULATOR_GIGANTIS_CELLA) */
 nomen b32 (*TerrenumSedesLicet)(
     constans vacuum* datum,
                 i32  genus,

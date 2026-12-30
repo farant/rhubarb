@@ -1,6 +1,7 @@
 /* ambulator_sedes.c - vide ambulator_sedes.h */
 
 #include "ambulator_sedes.h"
+#include "ambulator_gigas.h"
 #include "ambulator_mundi.h"
 #include "antrum.h"
 #include "castella_situs.h"
@@ -17,6 +18,7 @@
 #define PARTES            256.0f
 #define SORTIS_CLAVIS     9101
 #define CASTRA_A_CASTELLO 260.0f   /* medium cellae apud castellum */
+#define GIGAS_A_CASTELLO  150.0f   /* forma castelli gigantem abigit */
 #define CATARACTAE_DIMIDIUM 16.0f  /* trans cursum */
 #define TENENDAE_ORDO     (-2147483647)
 #define ANTRI_PUNCTA      IV       /* quot per latus cellae */
@@ -58,6 +60,7 @@ ambulator_sedes_mores_ordinarii (
     m.distantia[TERRENUM_SEDES_CASTELLUM]  = 760.0f;
     m.distantia[TERRENUM_SEDES_CASTRA]     = 280.0f;
     m.distantia[TERRENUM_SEDES_ANTRUM]     = 150.0f;
+    m.distantia[TERRENUM_SEDES_GIGAS]      = 500.0f;
     si (semen == novus->semen && latus == novus->latus)
     {
         m.tenendarum = (i32)(magnitudo(TENENDAE)
@@ -349,6 +352,88 @@ _candidatas_legere (
     }
 }
 
+/* contextus nidorum: regio nuda */
+interior b32
+_gigas_stat (
+    vacuum* contextus,
+       f32  x,
+       f32  z)
+{
+    redde ambulator_gigantis_locus_aptus(
+        (constans TerrenumRegio*)contextus, x, z);
+}
+
+/* nidi gigantum qui ex semine nascuntur, sicut lusori: rupibus pluribus
+ * cincti prius, prope castella electa nulli */
+interior b32
+_gigantes_legere (
+                         Quaestor* q,
+     constans AmbulatorSedesMores* mores,
+                    TerrenumRegio* regio,
+                          Piscina* labor,
+               constans Candidata* castella,
+                              i32  castellorum)
+{
+    constans AmbulatorSedesGenus* g =
+        &q->sedes->genera[TERRENUM_SEDES_GIGAS];
+                             i32  cellae = (i32)(g->semis * g->semis)
+        * IV;
+                           Nidus* nidi = (Nidus*)piscina_allocare(labor,
+        magnitudo(Nidus) * cellae);
+                  AmbulatorGigas* gigas =
+        (AmbulatorGigas*)piscina_allocare_ordinatum(labor,
+        magnitudo(AmbulatorGigas), VIII);
+                             i32  numerus;
+                             i32  k;
+                             i32  j;
+
+    q->numerus = ZEPHYRUM;
+    si (!nidi || !gigas)
+    {
+        redde FALSUM;
+    }
+    ambulator_gigas_incipere(gigas, (i64)regio->semen);
+    gigas->nidi.mores.pars = ambulator_gigantes_mores_ordinarii().pars;
+    numerus = nidi_quaerere(&gigas->nidi, 0.0f, 0.0f, 0.0f,
+        (f32)g->semis * g->latus * 1.42f, _gigas_stat, regio, nidi,
+        cellae);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        Candidata* c      = &q->candidatae[q->numerus];
+              b32  procul = VERUM;
+
+        c->cella_x  = nidi[k].cella_x;
+        c->cella_z  = nidi[k].cella_z;
+        c->x        = nidi[k].x;
+        c->z        = nidi[k].z;
+        c->sors     = (s32)(fixus_dispersio((i32)c->cella_x,
+            (i32)c->cella_z, regio->semen + SORTIS_CLAVIS
+            + (i32)TERRENUM_SEDES_GIGAS) >> I);
+        c->ordo     = -(s32)ambulator_gigantis_locum_aestimare(regio,
+            c->x, c->z);
+        si (_tenenda(mores, (i32)TERRENUM_SEDES_GIGAS, g->latus,
+                c->cella_x, c->cella_z))
+        {
+            c->ordo = TENENDAE_ORDO;
+        }
+        per (j = ZEPHYRUM; j < castellorum && procul; j++)
+        {
+            f32 d_x = c->x - castella[j].x;
+            f32 d_z = c->z - castella[j].z;
+
+            procul = d_x * d_x + d_z * d_z >= GIGAS_A_CASTELLO
+                * GIGAS_A_CASTELLO;
+        }
+        si (   procul && c->cella_x >= -g->semis
+            && c->cella_x < g->semis && c->cella_z >= -g->semis
+            && c->cella_z < g->semis)
+        {
+            q->numerus++;
+        }
+    }
+    redde VERUM;
+}
+
 b32
 ambulator_sedes_parare (
                    AmbulatorSedes* sedes,
@@ -358,7 +443,8 @@ ambulator_sedes_parare (
                     TerrenumRegio* regio)
 {
     hic_manens constans f32 LATERA[TERRENUM_SEDIUM_GENERA] = {
-        CASTELLA_SITUS_CELLA, CASTRA_CELLA, ANTRUM_CELLA
+        CASTELLA_SITUS_CELLA, CASTRA_CELLA, ANTRUM_CELLA,
+        AMBULATOR_GIGANTIS_CELLA
     };
     AmbulatorSedesMores  m;
           TerrenumRegio  nuda;
@@ -432,6 +518,13 @@ ambulator_sedes_parare (
         castella, castellorum);
     _eligere(&q, (i32)TERRENUM_SEDES_CASTRA,
         m.distantia[TERRENUM_SEDES_CASTRA]);
+    si (!_gigantes_legere(&q, &m, &nuda, labor, castella, castellorum))
+    {
+        piscina_destruere(labor);
+        redde FALSUM;
+    }
+    _eligere(&q, (i32)TERRENUM_SEDES_GIGAS,
+        m.distantia[TERRENUM_SEDES_GIGAS]);
     piscina_destruere(labor);
     regio->opera        = nuda.opera;
     regio->opera.licet  = _licet;
