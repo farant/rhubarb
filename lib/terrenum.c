@@ -1341,6 +1341,11 @@ terrenum_colores (
         _colores_addere(colores, &regio->minores[k].formula.colores,
             pondera[k + I]);
     }
+    si (regio->color_saxi)
+    {
+        regio->color_saxi(regio->color_saxi_datum, x, z,
+            colores->saxum);
+    }
 }
 
 
