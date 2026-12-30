@@ -76,7 +76,8 @@ interior vacuum
 _sectio_communia (
     CredoContextus* c)
 {
-           StatuaStructor* structor = statua_structor_creare(c->piscina);
+           StatuaStructor* structor =
+               statua_structor_creare(c->piscina);
                        i8  pixela[LXIV];
               constans i8* communia[I];
                     Imago  imago;
@@ -90,7 +91,8 @@ _sectio_communia (
     imago.pixela    = pixela;
     imago.latitudo  = IV;
     imago.altitudo  = IV;
-    materia         = statua_structor_materia_texturae(structor, &imago);
+    materia = statua_structor_materia_texturae(structor,
+        &imago);
     CREDO_NECESSE(materia >= ZEPHYRUM);
     statua_structor_triangulum(structor, materia,
         stereometria_vector(0.0f, 0.0f, 0.0f),
@@ -101,8 +103,8 @@ _sectio_communia (
     a->texturae[ZEPHYRUM].pixela = pixela;
 
     CREDO_GRADUS("pixela nominata mutuantur, cetera copiantur");
-    communia[ZEPHYRUM] = pixela;
-    b = statua_copiare(a, communia, I, c->piscina);
+    communia[ZEPHYRUM]  = pixela;
+    b                   = statua_copiare(a, communia, I, c->piscina);
     CREDO_NECESSE(b != NIHIL);
     CREDO_VERUM(b->texturae[ZEPHYRUM].pixela == pixela);
     CREDO_VERUM(statua_copiae_mensura(a, communia, I)

@@ -1171,7 +1171,7 @@ _molis_opus (
     constans MolisIngressus* p = (constans MolisIngressus*)ingressus;
      TerrenumMolesReticulum* moles = (TerrenumMolesReticulum*)
          piscina_allocare(piscina, magnitudo(TerrenumMolesReticulum));
-         TerrenumMolesForma  forma = terrenum_moles_forma_ordinaria();
+         TerrenumMolesForma forma = terrenum_moles_forma_ordinaria();
 
     (vacuum)contextus;
     forma.aperturae    = p->aperturae;

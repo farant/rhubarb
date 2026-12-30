@@ -9,8 +9,8 @@ interior vacuum
 _sectio_tabula (
     CredoContextus* c)
 {
-          Constitutio* tabula = constitutio_creare(c->piscina);
-         PicturaMores  mores  = pictura_mores_ordinarii();
+          Constitutio* tabula  = constitutio_creare(c->piscina);
+         PicturaMores  mores   = pictura_mores_ordinarii();
     ConstitutioAuctor  a;
      ConstitutioCausa  causa;
 

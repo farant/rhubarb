@@ -31,11 +31,11 @@ _numerum (
 
 interior b32
 _verbum_ponere (
-     constans character* verbum,
+       constans character* verbum,
     StatuaPictrixQualitas* q)
 {
-    f64 v = 0.0;
-    b32 bene = VERUM;
+    f64 v     = 0.0;
+    b32 bene  = VERUM;
 
     si (strcmp(verbum, "sine-acie") == ZEPHYRUM)
     {
@@ -58,7 +58,7 @@ _verbum_ponere (
         q->umbrarum_latus = (i32)v;
     }
     alioquin si (_numerum(verbum, "umbrarum-ratio", 0.0, 1.0, &v,
-        &bene))
+                 &bene))
     {
         q->umbrarum_ratio = (f32)v;
     }
@@ -84,7 +84,7 @@ _verbum_ponere (
 b32
 pictura_qualitatem_legere (
         constans character* textus,
-    StatuaPictrixQualitas* qualitas)
+     StatuaPictrixQualitas* qualitas)
 {
     StatuaPictrixQualitas q = statua_pictrix_qualitas_ordinaria();
                 character verbum[VERBUM_MAXIMUM];

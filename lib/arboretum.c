@@ -316,8 +316,8 @@ arboretum_genus_gignere (
         f.petitio.tempus_anni  = (f32)tempus;
         exitus->truncus        = s->aptare
             ? s->aptare(&f) : _formam_aptare(s, &f);
-        exitus->ventosa = f.ventosa;
-        statua = _gignere(f.genitor, &f.petitio, piscina);
+        exitus->ventosa  = f.ventosa;
+        statua           = _gignere(f.genitor, &f.petitio, piscina);
         si (statua)
         {
             exitus->statua = statua;

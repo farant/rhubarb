@@ -15,7 +15,7 @@ nomen structura {
                        i8* basis;       /* NIHIL: numeratur solum */
            memoriae_index  usus;
     constans i8* constans* communia;
-                      i32  communium;
+                      i32 communium;
 } Scriptor;
 
 /* blocum fontis in locum proximum; NIHIL si nihil est aut numeratur */
@@ -32,7 +32,7 @@ _blocum (
         redde NIHIL;
     }
     locus    = s->basis ? s->basis + s->usus : NIHIL;
-    s->usus += (octeti + ORDINATIO - I) / ORDINATIO * ORDINATIO;
+    s->usus  += (octeti + ORDINATIO - I) / ORDINATIO * ORDINATIO;
     si (locus)
     {
         memcpy(locus, fons, octeti);
@@ -138,8 +138,8 @@ _cyclos (
 
             si (canales)
             {
-                canales[j].tempora  = tempora;
-                canales[j].valores  = valores;
+                canales[j].tempora = tempora;
+                canales[j].valores = valores;
             }
         }
     }
@@ -153,10 +153,10 @@ _describere (
     Statua* e = SERIES(Statua, fons, I);
     Statua  r = *fons;
 
-    r.nodi         = SERIES(StatuaNodus, fons->nodi, fons->nodorum);
-    r.ordo         = SERIES(i32, fons->ordo, fons->nodorum);
-    r.retia        = SERIES(StatuaRete, fons->retia, fons->retium);
-    r.partes       = SERIES(StatuaPars, fons->partes, fons->partium);
+    r.nodi    = SERIES(StatuaNodus, fons->nodi, fons->nodorum);
+    r.ordo    = SERIES(i32, fons->ordo, fons->nodorum);
+    r.retia   = SERIES(StatuaRete, fons->retia, fons->retium);
+    r.partes  = SERIES(StatuaPars, fons->partes, fons->partium);
     r.positiones   = SERIES(f32, fons->positiones,
         fons->verticum * III);
     r.normales     = SERIES(f32, fons->normales, fons->verticum * III);
@@ -165,8 +165,8 @@ _describere (
     r.indices      = SERIES(i32, fons->indices, fons->indicum);
     r.materiae     = SERIES(StatuaMateria, fons->materiae,
         fons->materiarum);
-    r.texturae     = SERIES(Imago, fons->texturae, fons->texturarum);
-    r.cycli        = SERIES(StatuaCyclus, fons->cycli, fons->cyclorum);
+    r.texturae  = SERIES(Imago, fons->texturae, fons->texturarum);
+    r.cycli     = SERIES(StatuaCyclus, fons->cycli, fons->cyclorum);
     _texturas(s, fons, r.texturae);
     _cyclos(s, fons, r.cycli);
     si (e)

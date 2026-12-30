@@ -32,6 +32,6 @@
 b32
 pictura_qualitatem_legere (
         constans character* textus,
-    StatuaPictrixQualitas* qualitas);
+     StatuaPictrixQualitas* qualitas);
 
 #endif /* PICTURA_QUALITAS_H */

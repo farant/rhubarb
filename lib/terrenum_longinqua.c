@@ -240,7 +240,7 @@ _opus (
         redde NIHIL;
     }
     q->statua  = statua_copiare(
-        terrenum_statuam_longinquam_arboream_struere(&p->regio, 
+        terrenum_statuam_longinquam_arboream_struere(&p->regio,
             (f32)p->tx * p->mensura.latus,
             (f32)p->t_z * p->mensura.latus, p->mensura.latus,
             p->mensura.facies, p->mensura.pixela, p->mensura.demissio,
