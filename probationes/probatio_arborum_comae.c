@@ -53,14 +53,15 @@ _arbor (
         * magnitudo(f32));
     s->indices     = (i32*)loci_ficti_memoria(c, VERTICES
         * magnitudo(i32));
-    s->verticum               = VERTICES;
-    s->indicum                = VERTICES;
+    s->verticum                  = VERTICES;
+    s->indicum                   = VERTICES;
     s->retia[ZEPHYRUM].partium   = I;
     s->partes[ZEPHYRUM].indicum  = VERTICES;
     s->partes[ZEPHYRUM].materia  = -I;
     s->nodi[ZEPHYRUM].parens     = -I;
     s->nodi[ZEPHYRUM].rotatio    = stereometria_quaternio_identitas();
-    s->nodi[ZEPHYRUM].scala      = stereometria_vector(1.0f, 1.0f, 1.0f);
+    s->nodi[ZEPHYRUM].scala = stereometria_vector(1.0f, 1.0f,
+        1.0f);
     per (k = ZEPHYRUM; k < VERTICES; k++)
     {
         s->indices[k] = k;
@@ -113,10 +114,10 @@ _sectio_tactus (
 {
     ArborumComae* comae = (ArborumComae*)loci_ficti_memoria(c,
         magnitudo(ArborumComae));
-    StereometriaMatrix  m = stereometria_identitas();
-    StereometriaVector  n;
-          StatuaLocata  l[II];
-                   f32  altum;
+    StereometriaMatrix m = stereometria_identitas();
+    StereometriaVector n;
+          StatuaLocata l[II];
+                   f32 altum;
 
     arborum_comae_initiare(comae);
     memset(l, ZEPHYRUM, magnitudo(l));

@@ -42,18 +42,20 @@ nomen structura {
     AligerMolleFunctio  molle;        /* comae; NIHIL: nullae */
                 vacuum* molle_datum;
                 Aliger  machina;
-                   b32  adest;        /* machina in mundo est */
-                   b32  vehitur;
-                   b32  finienda;
-                   b32  retro_tentus; /* tractus ante tactum: frenat,
+                Aliger  picta;        /* machina inter gradus: hanc
+                                       * pinge, hanc oculus sequitur */
+                   b32 adest;        /* machina in mundo est */
+                   b32 vehitur;
+                   b32 finienda;
+                   b32 retro_tentus; /* tractus ante tactum: frenat,
                                        * non iterum tollit */
-                   f32  libra;        /* y lenita: hinc pingitur */
-                   f32  recessus;     /* 0 .. 1 */
-                   f32  oculi_quies;
-                   f32  tempus;       /* secundae ex quo vehitur */
+                   f32 libra;        /* y lenita: hinc pingitur */
+                   f32 recessus;     /* 0 .. 1 */
+                   f32 oculi_quies;
+                   f32 tempus;       /* secundae ex quo vehitur */
     /* signa gradus ultimi */
-                   b32  incepit;
-                   b32  finita;
+                   b32 incepit;
+                   b32 finita;
 } AligerLusor;
 
 AligerLusorMores

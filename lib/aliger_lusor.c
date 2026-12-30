@@ -125,9 +125,9 @@ aliger_lusor_ponere (
     MundusLusor* l)
 {
     Terra t;
-      f32 r  = l->corpus.facies * STEREOMETRIA_PI / 180.0f;
-      f32 x  = l->corpus.x + (f32)sin((f64)r) * PONENDI_SPATIUM;
-      f32 z  = l->corpus.z + (f32)cos((f64)r) * PONENDI_SPATIUM;
+      f32 r = l->corpus.facies * STEREOMETRIA_PI / 180.0f;
+      f32 x = l->corpus.x + (f32)sin((f64)r) * PONENDI_SPATIUM;
+      f32 z = l->corpus.z + (f32)cos((f64)r) * PONENDI_SPATIUM;
       f32 y;
       b32 aqua;
 
@@ -149,8 +149,9 @@ aliger_lusor_ponere (
         }
     }
     aliger_ponere(&u->machina, x, y, z, l->corpus.facies);
-    u->libra  = y;
-    u->adest  = VERUM;
+    u->libra = y;
+    u->picta = u->machina;
+    u->adest = VERUM;
     redde VERUM;
 }
 
@@ -192,17 +193,17 @@ aliger_lusor_evocare (
     AligerLusor* u,
     MundusLusor* l)
 {
-    constans MundusCorpus* c     = &l->corpus;
-                      f32  celeritas = c->celeritas;
-                      b32  aer       = c->in_aere;
+    constans MundusCorpus* c          = &l->corpus;
+                      f32  celeritas  = c->celeritas;
+                      b32  aer        = c->in_aere;
 
     si (u->vehitur || !l->positum || c->fertur)
     {
         redde FALSUM;
     }
     aliger_ponere(&u->machina, c->x, c->y, c->z, c->facies);
-    u->libra  = c->y;
-    u->adest  = VERUM;
+    u->libra = c->y;
+    u->adest = VERUM;
     si (!aliger_lusor_ascendere(u, l))
     {
         u->adest = FALSUM;
@@ -245,8 +246,8 @@ _finire (
     MundusCorpus* c = &l->corpus;
 
     mundus_corpus_dimittere(c);
-    c->tempus_aeris  = 0.0f;
-    c->saltus_aeris  = ZEPHYRUM;
+    c->tempus_aeris = 0.0f;
+    c->saltus_aeris = ZEPHYRUM;
     c->celeritas     = u->machina.celeritas < EXITUS_CELERITAS
         ? u->machina.celeritas : EXITUS_CELERITAS;
     si (u->machina.volat)
@@ -265,6 +266,7 @@ _finire (
     u->machina.ictus       = 0.0f;
     u->machina.latus       = 0.0f;
     u->machina.volutatio   = 0.0f;
+    u->picta               = u->machina;
     u->vehitur             = FALSUM;
     u->finienda            = FALSUM;
     u->finita              = VERUM;
@@ -355,10 +357,10 @@ _oculum_ducere (
     }
     pars = 1.0f - (f32)exp(-(f64)(dt * u->mores.oculi_sequela));
     l->oculi_gyrus += _differentia(mundus_oculi_gyrus_post(
-        u->machina.facies), l->oculi_gyrus) * pars;
+        u->picta.facies), l->oculi_gyrus) * pars;
     l->oculi_gyrus -= 360.0f
         * (f32)floor((f64)(l->oculi_gyrus / 360.0f));
-    meta  = OCULI_BASIS - OCULI_CLIVUS * u->machina.clivus;
+    meta  = OCULI_BASIS - OCULI_CLIVUS * u->picta.clivus;
     meta  = meta < l->mores.oculi_inclinatio_minima
         ? l->mores.oculi_inclinatio_minima
         : meta > l->mores.oculi_inclinatio_maxima
@@ -371,12 +373,12 @@ _librare (
     AligerLusor* u,
             f32  dt)
 {
-    f32 d = u->libra - u->machina.y;
+    f32 d = u->libra - u->picta.y;
 
     d *= (f32)exp(-(f64)(dt * LIBRAE_LENITAS));
     d = d > LIBRAE_MORA ? LIBRAE_MORA : d < -LIBRAE_MORA ? -LIBRAE_MORA
         : d;
-    u->libra = u->machina.volat ? u->machina.y : u->machina.y + d;
+    u->libra = u->machina.volat ? u->picta.y : u->picta.y + d;
 }
 
 b32
@@ -398,9 +400,9 @@ aliger_lusor_curare (
         secundae = MUNDUS_LUSOR_GRADUS_OCULI;
     }
     /* initium inter gradus petitur: signum eius hoc gradu legitur */
-    u->incepit           = u->vehitur && u->tempus == 0.0f;
-    u->finita            = FALSUM;
-    u->machina.mores     = u->mores.motus;
+    u->incepit        = u->vehitur && u->tempus == 0.0f;
+    u->finita         = FALSUM;
+    u->machina.mores  = u->mores.motus;
     u->recessus += ((u->vehitur ? 1.0f : 0.0f) - u->recessus)
         * (1.0f - (f32)exp(-(f64)(secundae * RECESSUS_LENITAS)));
     si (!u->vehitur)
@@ -413,11 +415,11 @@ aliger_lusor_curare (
         _finire(u, l);
         redde VERUM;
     }
-    v              = _voluntas(u, l);
-    terra.u        = u;
-    terra.solum    = l->mundus.solum;
-    campus.terra   = _terra;
-    campus.datum   = &terra;
+    v                   = _voluntas(u, l);
+    terra.u             = u;
+    terra.solum         = l->mundus.solum;
+    campus.terra        = _terra;
+    campus.datum        = &terra;
     campus.molle        = u->molle;
     campus.molle_datum  = u->molle_datum;
     aliger_gradi(&u->machina, &campus, &v, secundae);
@@ -425,9 +427,10 @@ aliger_lusor_curare (
     {
         u->retro_tentus = VERUM;
     }
+    aliger_pingendam_implere(&u->machina, &u->picta);
     _librare(u, secundae);
-    mundus_corpus_ferre(&l->corpus, u->machina.x, u->libra,
-        u->machina.z, u->machina.facies, MUNDUS_STATUS_QUIES, secundae);
+    mundus_corpus_ferre(&l->corpus, u->picta.x, u->libra,
+        u->picta.z, u->picta.facies, MUNDUS_STATUS_QUIES, secundae);
     _oculum_ducere(u, l, secundae);
     redde VERUM;
 }

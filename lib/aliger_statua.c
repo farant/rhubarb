@@ -7,7 +7,8 @@
 
 #define NODI_MAXIMI      CCLVI
 #define SCALA            2.1f
-#define RADIANI          (STEREOMETRIA_PI / 180.0f)
+#define NUTUS            0.10f     /* unitates: corpus cum alis */
+#define IN_RADIANTES          (STEREOMETRIA_PI / 180.0f)
 /* mensurae statuae, in unitatibus eius */
 #define ALAE_CARDO_X     0.08f
 #define ALAE_CARDO_Y     0.72f
@@ -109,8 +110,8 @@ _filum_metiri (
                             s32  rete,
                            Pars* pars)
 {
-    f32 minimus  = 1000.0f;
-    f32 maximus  = -1000.0f;
+    f32 minimus = 1000.0f;
+    f32 maximus = -1000.0f;
     f32 numeri[II];
     i32 gradus;
     i32 k;
@@ -118,8 +119,8 @@ _filum_metiri (
 
     numeri[ZEPHYRUM]  = 0.0f;
     numeri[I]         = 0.0f;
-    pars->radix = stereometria_vector(0.0f, 0.0f, 0.0f);
-    pars->finis = pars->radix;
+    pars->radix       = stereometria_vector(0.0f, 0.0f, 0.0f);
+    pars->finis       = pars->radix;
     si (rete < ZEPHYRUM)
     {
         redde;
@@ -152,8 +153,8 @@ _filum_metiri (
                 }
                 alioquin si (x > maximus - 0.02f)
                 {
-                    pars->finis = stereometria_addere(pars->finis, w);
-                    numeri[I] += 1.0f;
+                    pars->finis  = stereometria_addere(pars->finis, w);
+                    numeri[I]    += 1.0f;
                 }
             }
         }
@@ -192,13 +193,13 @@ aliger_statuam_creare (
         redde NIHIL;
     }
     memset(p, ZEPHYRUM, magnitudo(*p));
-    p->statua  = statua;
-    p->corpus  = stereometria_identitas();
+    p->statua = statua;
+    p->corpus = stereometria_identitas();
     statua_positura(statua, -I, 0.0f, p->quies);
     per (n = ZEPHYRUM; n < statua->nodorum; n++)
     {
-          Pars* pars = &p->partes[n];
-        chorda  t    = tituli[n];
+          Pars* pars  = &p->partes[n];
+        chorda  t     = tituli[n];
 
         /* "titulus~x": speculum, latus x negativum */
         pars->latus = t.mensura > II && t.datum[t.mensura - II] == '~'
@@ -248,7 +249,7 @@ aliger_statuam_gradui (
     meta = a->volat ? (a->prora - p->prora_prior) / secundae
         * CAUDAE_CLIVUS : 0.0f;
     meta = meta > 22.0f ? 22.0f : meta < -22.0f ? -22.0f : meta;
-    p->cauda       += (meta - p->cauda) * _pars_lenis(8.0f, secundae);
+    p->cauda += (meta - p->cauda) * _pars_lenis(8.0f, secundae);
     p->prora_prior = a->prora;
 }
 
@@ -266,7 +267,7 @@ _circa (
     redde stereometria_multiplicare(stereometria_translatio(cardo),
         stereometria_multiplicare(stereometria_ex_trs(
             stereometria_vector(0.0f, 0.0f, 0.0f),
-            stereometria_quaternio_ex_axe(axis, gradus * RADIANI),
+            stereometria_quaternio_ex_axe(axis, gradus * IN_RADIANTES),
             stereometria_vector(1.0f, 1.0f, 1.0f)),
             stereometria_translatio(stereometria_vector(-cardo.x,
                 -cardo.y, -cardo.z))));
@@ -279,13 +280,18 @@ _ala (
           constans Aliger* a,
                       i32  latus)
 {
-    f64 phasis  = (f64)(2.0f * STEREOMETRIA_PI * a->ictus);
-    f32 unda    = (f32)cos(phasis);
-    f32 signum  = latus == ZEPHYRUM ? 1.0f : -1.0f;
-    f32 sursum;
-    f32 torsio;
-    StereometriaVector cardo = stereometria_vector(signum
-        * ALAE_CARDO_X, ALAE_CARDO_Y, 0.0f);
+                   f64 phasis;
+                   f32 unda;
+                   f32 signum;
+                   f32 sursum;
+                   f32 torsio;
+    StereometriaVector cardo;
+
+    phasis  = (f64)(2.0f * STEREOMETRIA_PI * a->ictus);
+    unda    = (f32)cos(phasis);
+    signum  = latus == ZEPHYRUM ? 1.0f : -1.0f;
+    cardo   = stereometria_vector(signum * ALAE_CARDO_X, ALAE_CARDO_Y,
+        0.0f);
 
     sursum = a->alarum_vis * (unda > 0.0f ? ALAE_SURSUM * unda
         : ALAE_DEORSUM * unda);
@@ -304,7 +310,7 @@ _ala (
 /* filum: radix manet, finis alam sequitur; medium lineare */
 interior StereometriaMatrix
 _filum (
-              constans Pars* f,
+                  constans Pars* f,
     constans StereometriaMatrix* ala)
 {
     StereometriaVector prius  = stereometria_subtrahere(f->finis,
@@ -312,9 +318,9 @@ _filum (
     StereometriaVector novum  = stereometria_subtrahere(
         stereometria_punctum_transformare(*ala, f->finis, NIHIL),
         f->radix);
-    StereometriaVector d      = stereometria_subtrahere(novum, prius);
-    StereometriaMatrix m      = stereometria_identitas();
-                   f32 q      = stereometria_productum(prius, prius);
+    StereometriaVector d = stereometria_subtrahere(novum, prius);
+    StereometriaMatrix m = stereometria_identitas();
+                   f32 q = stereometria_productum(prius, prius);
 
     si (q < 0.0001f)
     {
@@ -342,8 +348,8 @@ _ansae (
     f32 versio)
 {
     StereometriaVector axis = stereometria_vector(0.0f,
-        (f32)cos((f64)(CAPITIS_CLIVUS * RADIANI)),
-        (f32)sin((f64)(CAPITIS_CLIVUS * RADIANI)));
+        (f32)cos((f64)(CAPITIS_CLIVUS * IN_RADIANTES)),
+        (f32)sin((f64)(CAPITIS_CLIVUS * IN_RADIANTES)));
 
     redde _circa(stereometria_vector(0.0f, CAPUT_Y, CAPUT_Z), axis,
         versio);
@@ -356,7 +362,7 @@ _pedale (
                       i32  latus)
 {
     f64 r = (f64)((p->pedale + (latus == ZEPHYRUM ? 0.0f : 180.0f))
-        * RADIANI);
+        * IN_RADIANTES);
     f32 y = -0.07f;
     f32 z = 0.02f;
 
@@ -371,19 +377,20 @@ _partes_ponere (
     constans Aliger* a)
 {
     StereometriaMatrix alae[II];
-    StereometriaMatrix ansae  = _ansae(p->versio_ansarum);
-    StereometriaVector axis_x = stereometria_vector(1.0f, 0.0f, 0.0f);
-                   f32 rotae  = a->rotae / SCALA;
+    StereometriaMatrix ansae   = _ansae(p->versio_ansarum);
+    StereometriaVector axis_x  = stereometria_vector(1.0f, 0.0f, 0.0f);
+                   f32 rotae   = a->rotae / SCALA;
                    i32 n;
 
     alae[ZEPHYRUM]  = _ala(p, a, ZEPHYRUM);
     alae[I]         = _ala(p, a, I);
     per (n = ZEPHYRUM; n < p->statua->nodorum; n++)
     {
-            constans Pars* f      = &p->partes[n];
-        StereometriaMatrix m      = stereometria_identitas();
-        StereometriaVector locus  = stereometria_vector(
-            p->quies[n].e[XII], p->quies[n].e[XIII], p->quies[n].e[XIV]);
+             constans Pars* f = &p->partes[n];
+        StereometriaMatrix  m = stereometria_identitas();
+        StereometriaVector  locus  = stereometria_vector(
+            p->quies[n].e[XII], p->quies[n].e[XIII],
+            p->quies[n].e[XIV]);
 
         commutatio (f->genus)
         {
@@ -399,11 +406,11 @@ _partes_ponere (
             casus PARS_ROTA_PRIOR:
                 m = stereometria_multiplicare(ansae, _circa(locus,
                     axis_x, (f32)fmod((f64)(rotae / 0.14f), 6.283185307)
-                        / RADIANI));
+                        / IN_RADIANTES));
                 frange;
             casus PARS_ROTA_POSTERIOR:
                 m = _circa(locus, axis_x, (f32)fmod((f64)(rotae
-                    / 0.21f), 6.283185307) / RADIANI);
+                    / 0.21f), 6.283185307) / IN_RADIANTES);
                 frange;
             casus PARS_ROTULA:
                 m = _circa(locus, axis_x, p->pedale);
@@ -440,17 +447,20 @@ aliger_statuam_locare (
                 f32  y,
        StatuaLocata* locata)
 {
-    f32 medium = MEDIUM_Y * SCALA * p->aer;
+                   f32 medium = MEDIUM_Y * SCALA * p->aer;
     StereometriaMatrix m;
 
     p->pedale          = a->pedale;
     p->vis             = a->quatit ? 1.0f : a->alarum_vis;
     p->versio_ansarum  = -a->latus * ANSAE_VERSIO;
     _partes_ponere(p, a);
+    /* ictus deorsum corpus tollit: in pictura sola, via aequabilis */
+    y -= NUTUS * p->aer * a->alarum_vis
+        * (f32)cos((f64)(2.0f * STEREOMETRIA_PI * a->ictus));
     /* rotatio dextra: -x descendit; prora sursum: circa x negative */
     m = stereometria_multiplicare(
-        stereometria_rotatio_y(a->facies * RADIANI),
-        stereometria_rotatio_x(-a->prora * RADIANI));
+        stereometria_rotatio_y(a->facies * IN_RADIANTES),
+        stereometria_rotatio_x(-a->prora * IN_RADIANTES));
     m = stereometria_multiplicare(m, _circa(
         stereometria_vector(0.0f, 0.0f, 0.0f),
         stereometria_vector(0.0f, 0.0f, 1.0f), a->volutatio));
@@ -501,5 +511,5 @@ aliger_statuae_sedes (
     }
     sedes->pronum  = 8.0f + 6.0f * p->vis;
     sedes->nutus   = 5.0f * p->vis * (f32)sin((f64)(p->pedale
-        * RADIANI));
+        * IN_RADIANTES));
 }

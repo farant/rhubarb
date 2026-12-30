@@ -45,18 +45,18 @@ nomen structura {
              AligerStatua* statua;       /* NIHIL: machina non pingitur
                                           * et non vocatur */
            SessorPositura* positura;     /* NIHIL: habitus nullus */
-         constans Statua* persona;
+          constans Statua* persona;
                       i32  generatio;
    constans TerrenumRegio* regio;
              SonusAmbiens* ambiens;      /* NIHIL: silentium */
               SonusBrevis  soni[AMBULATOR_ALIGERI_SONI];
                       f32  aurae_mora;
              ArborumComae  comae;
-                      f32  sub_mora;     /* secundae usque ad inspectionem
-                                          * soli sub machina */
-                      f32  sub_x;
-                      f32  sub_z;
-                      b32  sub_valet;
+                      f32  sub_mora;     /* s ad inspectionem soli sub
+                                          * machina */
+                      f32 sub_x;
+                      f32 sub_z;
+                      b32 sub_valet;
 } AmbulatorAliger;
 
 /* @regio non movenda. FALSUM si statua machinae deest: tunc machina
@@ -135,7 +135,7 @@ ambulator_aligerum_arbores (
 vacuum
 ambulator_aligerum_locare (
     AmbulatorAliger* a,
-     StatuaLocatae* index);
+      StatuaLocatae* index);
 
 /* POST locare: persona vehens in sella ponitur; aliter nihil mutatur */
 vacuum

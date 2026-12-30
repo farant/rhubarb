@@ -5,7 +5,6 @@
 #include <math.h>
 #include <string.h>
 
-#define PI_A               3.14159265f
 #define TEMPUS_MAXIMUM     0.25f
 #define CELERITAS_MINIMA   3.0f      /* in aere */
 #define CELERITAS_MAXIMA   60.0f
@@ -24,12 +23,12 @@
 #define VIGORIS_MORA       0.4f
 #define VIGORIS_REFECTUS   0.25f     /* fessus eousque quiescit */
 #define ALARUM_LENITAS     7.0f
-#define NUTATIO            0.9f      /* unitates per s: corpus cum alis
-                                      * surgit et subsidit */
-#define PROPE_TEMPUS       0.45f     /* secundae ante: solum quaeritur */
+#define PROPE_TEMPUS       0.45f     /* secundae ante: solum */
 #define PROPE_MINIMUM      1.4f      /* descensus licitus iuxta solum */
-#define PROPE_ALTITUDO     2.4f      /* additus per unitatem altitudinis */
+#define PROPE_ALTITUDO     2.4f      /* additus per unitatem alti */
 #define PROPE_LENITAS      9.0f
+#define PI_A               3.14159265f
+#define MURI_LATERIS_GRADUS 45.0f
 #define MURI_VERSURA       100.0f    /* gradus per s, in solo haerens */
 #define MURI_ANTE          1.1f      /* unitates ante rotas */
 #define MURI_ALTITUDO      1.25f     /* tantum surgens murus est */
@@ -38,7 +37,7 @@
 #define MURI_CLIVUS        8.0f
 #define MOLLIS_MEDIUM      1.0f      /* unitates supra rotas */
 #define MOLLIS_REDITUS     0.15f     /* pars celeritatis quae resilit */
-#define MOLLIS_IMPULSUS    9.0f      /* unitates per s: foras premitur */
+#define MOLLIS_IMPULSUS    9.0f      /* unitates per s: foras */
 #define MOLLIS_TRACTUS     0.8f      /* per s, dum folia raduntur */
 #define MOLLIS_MORA        0.35f
 #define MOLLIS_CLIVUS      45.0f
@@ -182,8 +181,8 @@ _solum (
                       f32  z,
                       b32* aqua)
 {
-    f32 y  = a->y;
-    b32 q  = FALSUM;
+    f32 y = a->y;
+    b32 q = FALSUM;
 
     si (!campus->terra(campus->datum, x, z, &y, &q))
     {
@@ -218,9 +217,9 @@ _murum_curare (
                    Aliger* a,
     constans AligerCampus* campus)
 {
-    f32 dx       = _sinus(a->facies);
-    f32 d_z      = _cosinus(a->facies);
-    f32 clivus   = a->clivus > 0.0f ? a->clivus : 0.0f;
+    f32 dx      = _sinus(a->facies);
+    f32 d_z     = _cosinus(a->facies);
+    f32 clivus  = a->clivus > 0.0f ? a->clivus : 0.0f;
     f32 summum   = a->y + MURI_ALTITUDO + MURI_ANTE * _sinus(clivus)
         / _cosinus(clivus);
     f32 n_x;
@@ -274,20 +273,21 @@ _murum_curare (
             {
                 a->muri_latus = l < r ? -1.0f : 1.0f;
             }
-            a->facies = _in_gyro(a->facies + a->muri_latus * MURI_VERSURA
+            a->facies = _in_gyro(a->facies
+                + a->muri_latus * MURI_VERSURA
                 * ALIGER_GRADUS);
         }
         redde VERUM;
     }
     /* celeritas in murum ex parte tertia redit: machina secundum rupem
      * potius labitur quam ab ea resilit */
-    dx         -= 1.35f * contra * n_x;
-    d_z        -= 1.35f * contra * n_z;
-    a->facies  = _in_gyro(_arcus(dx, d_z));
-    a->x       += n_x * 0.25f;
-    a->z       += n_z * 0.25f;
-    a->celeritas *= 1.0f - (1.0f - MURI_CELERITAS) * -contra;
-    a->titubatio = MURI_MORA;
+    dx            -= 1.35f * contra * n_x;
+    d_z           -= 1.35f * contra * n_z;
+    a->facies     = _in_gyro(_arcus(dx, d_z));
+    a->x          += n_x * 0.25f;
+    a->z          += n_z * 0.25f;
+    a->celeritas  *= 1.0f - (1.0f - MURI_CELERITAS) * -contra;
+    a->titubatio  = MURI_MORA;
     si (a->volat)
     {
         a->celeritas = a->celeritas < CELERITAS_MINIMA
@@ -308,8 +308,8 @@ _pedes_curare (
     constans AligerVoluntas* v,
                         f32  dt)
 {
-    constans AligerMores* m = &a->mores;
-                     b32  prius = a->quatit;
+    constans AligerMores* m      = &a->mores;
+                     b32  prius  = a->quatit;
                      f32  ictus;
 
     a->quatit = v->pedalat && !a->fessus;
@@ -321,7 +321,7 @@ _pedes_curare (
     }
     alioquin si (a->quatit && a->volat)
     {
-        a->vigor        -= dt / m->vigoris_tempus;
+        a->vigor         -= dt / m->vigoris_tempus;
         a->vigoris_mora  = VIGORIS_MORA;
         si (a->vigor <= 0.0f)
         {
@@ -360,8 +360,8 @@ _pedes_curare (
             ictus      -= 1.0f;
             a->pulsat  = VERUM;
         }
-        a->ictus  = ictus;
-        a->pedale = _in_gyro(a->pedale + 360.0f * m->ictus * dt);
+        a->ictus   = ictus;
+        a->pedale  = _in_gyro(a->pedale + 360.0f * m->ictus * dt);
     }
     alioquin si (a->ictus != 0.0f)
     {
@@ -402,8 +402,8 @@ _clivus_petitus (
 }
 
 /* tractus ita aptatus ut sine iussis celeritas ordinaria maneat. Alae
- * tardae SURSUM TRACTAE (baculo aut via ipsa) plus trahunt: aliter prora
- * sublata lente volans sine pedibus paene nihil amitteret, et
+ * tardae SURSUM TRACTAE (baculo aut via ipsa) plus trahunt: aliter
+ * prora sublata lente volans sine pedibus paene nihil amitteret, et
  * penderet. In clivo lapsus ipso additur nihil: ibi tractus infra
  * celeritatem ordinariam semper minor est quam pondus, ergo qui baculum
  * dimittit SEMPER ad celeritatem redit */
@@ -415,13 +415,14 @@ _tractus (
     constans AligerMores* m = &a->mores;
                      f32  pars = a->celeritas / (m->celeritas > 1.0f
                          ? m->celeritas : 1.0f);
-                     f32  tarda;
-                     f32  sursum = (a->clivus + m->lapsus) / TARDAE_CLIVUS;
+                     f32 tarda;
+                     f32 sursum = (a->clivus + m->lapsus)
+                         / TARDAE_CLIVUS;
 
     sursum = v->prora / TARDAE_PRORA > sursum
         ? v->prora / TARDAE_PRORA : sursum;
-    pars   *= pars;
-    pars   = pars < 0.05f ? 0.05f : pars;
+    pars *= pars;
+    pars = pars < 0.05f ? 0.05f : pars;
     tarda  = pars < 1.0f && !a->quatit
         ? _cogere(TARDA * (1.0f / pars - pars), 0.0f, TARDAE_MAXIMA)
         * _cogere(sursum, 0.0f, 1.0f)
@@ -559,16 +560,16 @@ _volare (
     /* via flectitur */
     d      = (_clivus_petitus(a, v) - a->clivus)
         * _pars(m->alacritas, dt);
-    finis  = CLIVI_CELERITAS * dt;
-    a->clivus += _cogere(d, -finis, finis);
+    finis      = CLIVI_CELERITAS * dt;
+    a->clivus  += _cogere(d, -finis, finis);
     y      = _solum(a, campus,
         a->x + _sinus(a->facies) * a->celeritas * PROPE_TEMPUS,
         a->z + _cosinus(a->facies) * a->celeritas * PROPE_TEMPUS,
         NIHIL);
-    prope  = _solum(a, campus, a->x, a->z, NIHIL);
-    prope  = a->y - (y > prope ? y : prope);
-    prope  = prope > 0.0f ? prope : 0.0f;
-    minimus = PROPE_MINIMUM + PROPE_ALTITUDO * prope;
+    prope    = _solum(a, campus, a->x, a->z, NIHIL);
+    prope    = a->y - (y > prope ? y : prope);
+    prope    = prope > 0.0f ? prope : 0.0f;
+    minimus  = PROPE_MINIMUM + PROPE_ALTITUDO * prope;
     si (minimus < a->celeritas)
     {
         minimus = -_arcus(minimus, (f32)sqrt((f64)(a->celeritas
@@ -587,14 +588,14 @@ _volare (
     {
         d -= FRENI_TRACTUS;
     }
-    si (a->quatit && a->ictus < 0.5f)
+    si (a->quatit)
     {
-        /* ala deorsum sola propellit: media vis = impulsus. Pedes
-         * POTENTIAM dant: tarda alis plus trahitur quam cita, ergo et
-         * ascensus et cursus planus celeritatem suam inveniunt */
-        d += m->impulsus * PI_A * _sinus(360.0f * a->ictus)
-            * _cogere(m->celeritas / a->celeritas, IMPULSUS_MINIMUS,
-                IMPULSUS_MAXIMUS);
+        /* pedes POTENTIAM dant: tarda alis plus trahitur quam cita,
+         * ergo et ascensus et cursus planus celeritatem suam
+         * inveniunt. Vis AEQUABILIS est: ictus alarum in pictura sola pulsat
+         * (aliger_statua), ne oculus viam sequens tremat */
+        d += m->impulsus * _cogere(m->celeritas / a->celeritas,
+            IMPULSUS_MINIMUS, IMPULSUS_MAXIMUS);
     }
     a->celeritas = _cogere(a->celeritas + d * dt, CELERITAS_MINIMA,
         CELERITAS_MAXIMA);
@@ -607,11 +608,6 @@ _volare (
         a->z += _cosinus(a->facies) * planum;
     }
     a->y += a->celeritas * _sinus(a->clivus) * dt;
-    si (a->ictus > 0.0f)
-    {
-        a->y += NUTATIO * a->alarum_vis * _sinus(360.0f * a->ictus)
-            * dt;
-    }
     _mollia_curare(a, campus, dt);
     y            = _solum(a, campus, a->x, a->z, &aqua);
     a->altitudo  = a->y - y;
@@ -654,9 +650,9 @@ _volvere (
     constans AligerVoluntas* v,
                         f32  dt)
 {
-    constans AligerMores* m = &a->mores;
-                     f32  clivus = _soli_clivus(a, campus);
-                     f32  d      = -m->gravitas * _sinus(clivus);
+    constans AligerMores* m       = &a->mores;
+                     f32  clivus  = _soli_clivus(a, campus);
+                     f32  d       = -m->gravitas * _sinus(clivus);
                      f32  tenet;
                      f32  planum;
                      f32  y;
@@ -689,15 +685,31 @@ _volvere (
     {
         redde;
     }
-    si (a->celeritas > CELERITAS_MINIMA)
+    si (a->muri_latus != 0.0f)
     {
-        a->muri_latus = 0.0f;
+        /* a muro discedens vertitur donec etiam LATUS eius pateat: sic
+         * non iterum statim tangitur */
+        f32 gradus = a->facies - a->muri_latus * MURI_LATERIS_GRADUS;
+
+        si (_solum(a, campus,
+            a->x + _sinus(gradus) * MURI_ANTE * 2.0f,
+            a->z + _cosinus(gradus) * MURI_ANTE * 2.0f, NIHIL)
+            > a->y + MURI_ALTITUDO + 1.0f)
+        {
+            a->facies = _in_gyro(a->facies
+                + a->muri_latus * MURI_VERSURA
+                * dt);
+        }
+        alioquin
+        {
+            a->muri_latus = 0.0f;
+        }
     }
-    planum     = a->celeritas * _cosinus(clivus) * dt;
-    a->rotae   += a->celeritas * dt;
-    a->x       += _sinus(a->facies) * planum;
-    a->z       += _cosinus(a->facies) * planum;
-    y          = _solum(a, campus, a->x, a->z, &aqua);
+    planum    = a->celeritas * _cosinus(clivus) * dt;
+    a->rotae  += a->celeritas * dt;
+    a->x      += _sinus(a->facies) * planum;
+    a->z      += _cosinus(a->facies) * planum;
+    y         = _solum(a, campus, a->x, a->z, &aqua);
     si (y < a->y + a->celeritas * _sinus(clivus) * dt - HIATUS)
     {
         a->y         += a->celeritas * _sinus(clivus) * dt;
@@ -752,6 +764,22 @@ _gradus (
     a->prora += (meta - a->prora) * _pars(10.0f, dt);
 }
 
+interior vacuum
+_priorem_notare (
+    Aliger* a)
+{
+    a->prior.x          = a->x;
+    a->prior.y          = a->y;
+    a->prior.z          = a->z;
+    a->prior.facies     = a->facies;
+    a->prior.clivus     = a->clivus;
+    a->prior.prora      = a->prora;
+    a->prior.volutatio  = a->volutatio;
+    a->prior.ictus      = a->ictus;
+    a->prior.pedale     = a->pedale;
+    a->prior.valet      = VERUM;
+}
+
 vacuum
 aliger_gradi (
                     Aliger* a,
@@ -771,13 +799,74 @@ aliger_gradi (
     {
         redde;
     }
-    v.latus            = _cogere(v.latus, -1.0f, 1.0f);
-    v.prora            = _cogere(v.prora, -1.0f, 1.0f);
+    v.latus = _cogere(v.latus, -1.0f, 1.0f);
+    v.prora = _cogere(v.prora, -1.0f, 1.0f);
     a->tempus_residuum += secundae > TEMPUS_MAXIMUM ? TEMPUS_MAXIMUM
         : secundae;
     dum (a->tempus_residuum >= ALIGER_GRADUS)
     {
         a->tempus_residuum -= ALIGER_GRADUS;
+        _priorem_notare(a);
         _gradus(a, campus, &v, ALIGER_GRADUS);
     }
+}
+
+interior f32
+_inter (
+    f32 ab,
+    f32 ad,
+    f32 pars)
+{
+    redde ab + (ad - ab) * pars;
+}
+
+/* circulo clauso (gradus 360, phasis 1) via brevior */
+interior f32
+_inter_circulo (
+    f32 ab,
+    f32 ad,
+    f32 pars,
+    f32 circulus)
+{
+    f32 d = ad - ab;
+
+    si (d > circulus * 0.5f)
+    {
+        d -= circulus;
+    }
+    si (d < -circulus * 0.5f)
+    {
+        d += circulus;
+    }
+    d = ab + d * pars;
+    redde d < 0.0f ? d + circulus : d >= circulus ? d - circulus : d;
+}
+
+vacuum
+aliger_pingendam_implere (
+    constans Aliger* a,
+             Aliger* picta)
+{
+    constans AligerPrior* p = &a->prior;
+                     f32  pars;
+
+    *picta = *a;
+    si (!p->valet)
+    {
+        redde;
+    }
+    pars              = _cogere(a->tempus_residuum / ALIGER_GRADUS,
+        0.0f,
+        1.0f);
+    picta->x          = _inter(p->x, a->x, pars);
+    picta->y          = _inter(p->y, a->y, pars);
+    picta->z          = _inter(p->z, a->z, pars);
+    picta->clivus     = _inter(p->clivus, a->clivus, pars);
+    picta->prora      = _inter(p->prora, a->prora, pars);
+    picta->volutatio  = _inter(p->volutatio, a->volutatio, pars);
+    picta->facies     = _inter_circulo(p->facies, a->facies, pars,
+        360.0f);
+    picta->pedale     = _inter_circulo(p->pedale, a->pedale, pars,
+        360.0f);
+    picta->ictus      = _inter_circulo(p->ictus, a->ictus, pars, 1.0f);
 }

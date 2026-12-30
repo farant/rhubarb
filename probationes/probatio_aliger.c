@@ -24,8 +24,8 @@ _terra (
        b32* aqua)
 {
     (vacuum)datum;
-    *aqua = FALSUM;
-    *y    = x > 500.0f ? 300.0f : z < 100.0f ? ALTUM : 0.0f;
+    *aqua  = FALSUM;
+    *y     = x > 500.0f ? 300.0f : z < 100.0f ? ALTUM : 0.0f;
     redde VERUM;
 }
 
@@ -35,8 +35,8 @@ _campus (
 {
     AligerCampus c;
 
-    c.terra = _terra;
-    c.datum = NIHIL;
+    c.terra        = _terra;
+    c.datum        = NIHIL;
     c.molle        = NIHIL;
     c.molle_datum  = NIHIL;
     redde c;
@@ -46,13 +46,13 @@ interior AligerVoluntas
 _iussum (
     f32 latus,
     f32 prora,
-    b32 pedalat)
+    b32 agit)
 {
     AligerVoluntas v;
 
     v.latus    = latus;
     v.prora    = prora;
-    v.pedalat  = pedalat;
+    v.pedalat  = agit;
     v.frenat   = FALSUM;
     redde v;
 }
@@ -171,8 +171,8 @@ _probare_ascensum (
             summus  = a.clivus > summus ? a.clivus : summus;
             imus    = a.clivus < imus ? a.clivus : imus;
         }
-        y  = (a.y - y) / 160.0f;
-        z  = (a.z - z) / 160.0f;
+        y = (a.y - y) / 160.0f;
+        z = (a.z - z) / 160.0f;
         imprimere("  prora %.1f: sursum %.1f, ante %.1f u/s, minima"
             " %.1f, clivus %.0f .. %.0f\n", (f64)prora, (f64)y, (f64)z,
             (f64)minima, (f64)imus, (f64)summus);
@@ -192,8 +192,8 @@ interior vacuum
 _probare_pondus (
     CredoContextus* c)
 {
-    AligerCampus campus = _campus();
-          Aliger a      = _in_aere(20.0f);
+    AligerCampus campus  = _campus();
+          Aliger a       = _in_aere(20.0f);
              i32 k;
 
     (vacuum)c;
@@ -286,8 +286,8 @@ _probare_vigorem (
     CREDO_VERUM(a.quatit);
     CREDO_VERUM(a.vigor == 1.0f);
 
-    a = _in_aere(16.0f);
-    a.mores.vigoris_tempus = 7.0f;
+    a                       = _in_aere(16.0f);
+    a.mores.vigoris_tempus  = 7.0f;
     _volare(&a, _iussum(0.0f, 0.0f, VERUM), 6.0f);
     CREDO_VERUM(a.y > 2002.0f);
     CREDO_VERUM(a.vigor < 0.3f);
@@ -368,8 +368,8 @@ interior vacuum
 _probare_murum (
     CredoContextus* c)
 {
-    AligerCampus campus = _campus();
-          Aliger a      = _in_aere(20.0f);
+    AligerCampus campus  = _campus();
+          Aliger a       = _in_aere(20.0f);
              i32 k;
              b32 tacta = FALSUM;
 
@@ -395,14 +395,14 @@ interior vacuum
 _probare_murum_in_solo (
     CredoContextus* c)
 {
-    AligerCampus campus = _campus();
-     AligerMores mores  = aliger_mores_ordinarii();
+    AligerCampus campus  = _campus();
+     AligerMores mores   = aliger_mores_ordinarii();
           Aliger a;
              i32 k;
 
     (vacuum)c;
     aliger_initiare(&a, &mores);
-    aliger_ponere(&a, 497.0f, 0.0f, 0.0f, 90.0f);
+    aliger_ponere(&a, 499.3f, ALTUM, 0.0f, 90.0f);
     per (k = ZEPHYRUM; k < 480; k++)
     {
         AligerVoluntas v = _iussum(0.0f, 0.0f, VERUM);
@@ -410,7 +410,7 @@ _probare_murum_in_solo (
         aliger_gradi(&a, &campus, &v, PASSUS);
         CREDO_VERUM(a.x < 501.0f);
     }
-    CREDO_VERUM(fabs((f64)(a.x - 497.0f)) + fabs((f64)a.z) > 20.0);
+    CREDO_VERUM(fabs((f64)(a.x - 499.3f)) + fabs((f64)a.z) > 20.0);
 }
 
 /* eadem iussa, passus alii: idem volatus */
@@ -439,7 +439,7 @@ _sphaera (
     normalis[ZEPHYRUM]  /= d;
     normalis[I]         /= d;
     normalis[II]        /= d;
-    *altum = 8.0f - d;
+    *altum              = 8.0f - d;
     redde VERUM;
 }
 
@@ -493,9 +493,9 @@ interior vacuum
 _probare_constantiam (
     CredoContextus* c)
 {
-    AligerCampus campus = _campus();
-          Aliger a      = _in_aere(16.0f);
-          Aliger b      = _in_aere(16.0f);
+    AligerCampus campus  = _campus();
+          Aliger a       = _in_aere(16.0f);
+          Aliger b       = _in_aere(16.0f);
              i32 k;
 
     (vacuum)c;

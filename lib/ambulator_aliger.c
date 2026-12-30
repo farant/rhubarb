@@ -134,11 +134,11 @@ _sonos_curare (
         _sonare(a, AMBULATOR_ALIGERI_FRONDES, 0.3f + 0.7f * m->frondes);
     }
     a->aurae_mora -= secundae;
-    si (m->volat && a->aurae_mora <= 0.0f
+    si (   m->volat && a->aurae_mora <= 0.0f
         && m->celeritas > AURAE_CELERITAS)
     {
-        vis = (m->celeritas - AURAE_CELERITAS) / 16.0f;
-        a->aurae_mora = AURAE_MORA;
+        vis            = (m->celeritas - AURAE_CELERITAS) / 16.0f;
+        a->aurae_mora  = AURAE_MORA;
         _sonare(a, AMBULATOR_ALIGERI_AURA, 0.25f + (vis > 1.0f ? 1.0f
             : vis));
     }
@@ -256,8 +256,8 @@ _solum_sub_se_legere (
     {
         redde;
     }
-    a->sub_mora = SUB_MORA;
-    y = terrenum_altitudo(a->regio, m->x, m->z);
+    a->sub_mora  = SUB_MORA;
+    y            = terrenum_altitudo(a->regio, m->x, m->z);
     si (terrenum_aqua_loci(a->regio, m->x, m->z) > y - SUB_SICCUM)
     {
         redde;
@@ -285,8 +285,8 @@ ambulator_aliger_solum_tutum (
     {
         redde FALSUM;
     }
-    *x  = a->sub_x;
-    *z  = a->sub_z;
+    *x = a->sub_x;
+    *z = a->sub_z;
     redde VERUM;
 }
 
@@ -335,7 +335,7 @@ ambulator_aligerum_arbores (
 vacuum
 ambulator_aligerum_locare (
     AmbulatorAliger* a,
-     StatuaLocatae* index)
+      StatuaLocatae* index)
 {
     StatuaLocata l;
 
@@ -343,7 +343,7 @@ ambulator_aligerum_locare (
     {
         redde;
     }
-    aliger_statuam_locare(a->statua, &a->lusor.machina, a->lusor.libra,
+    aliger_statuam_locare(a->statua, &a->lusor.picta, a->lusor.libra,
         &l);
     (vacuum)statua_locatae_seriem_addere(index, &l, I);
 }

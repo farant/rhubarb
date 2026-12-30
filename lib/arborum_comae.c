@@ -184,12 +184,12 @@ arborum_comae_colligere (
 
     c->locatarum = ZEPHYRUM;
     per (k = ZEPHYRUM; k < numerus
-        && c->locatarum < ARBORUM_COMAE_PROXIMAE; k++)
+        && c->locatarum < ARBORUM_COMAE_MAXIMAE; k++)
     {
-        constans StatuaLocata* l   = &locatae[k];
-            ArborumComaLocata* q   = &c->locatae[c->locatarum];
-                          f32  dx  = l->locatio.e[XII] - x;
-                          f32  d_z = l->locatio.e[XIV] - z;
+        constans StatuaLocata* l    = &locatae[k];
+            ArborumComaLocata* q    = &c->locatae[c->locatarum];
+                          f32  dx   = l->locatio.e[XII] - x;
+                          f32  d_z  = l->locatio.e[XIV] - z;
 
         si (   !l->statua || !l->matrices
             || dx * dx + d_z * d_z > ARBORUM_COMAE_SPATIUM
@@ -202,9 +202,9 @@ arborum_comae_colligere (
         {
             perge;
         }
-        q->x      = l->locatio.e[XII];
-        q->y      = l->locatio.e[XIII];
-        q->z      = l->locatio.e[XIV];
+        q->x = l->locatio.e[XII];
+        q->y = l->locatio.e[XIII];
+        q->z = l->locatio.e[XIV];
         q->scala  = stereometria_longitudo(stereometria_vector(
             l->locatio.e[IV], l->locatio.e[V], l->locatio.e[VI]));
         c->locatarum++;
@@ -245,27 +245,27 @@ arborum_comae_tangere (
     *altum = 0.0f;
     per (k = ZEPHYRUM; k < c->locatarum; k++)
     {
-        constans ArborumComaLocata* q = &c->locatae[k];
-         constans ArborumComaForma* f = &c->formae[q->forma];
-                               f32  dx        = x - q->x;
-                               f32  d_z       = z - q->z;
+        constans ArborumComaLocata* q    = &c->locatae[k];
+         constans ArborumComaForma* f    = &c->formae[q->forma];
+                               f32  dx   = x - q->x;
+                               f32  d_z  = z - q->z;
                                f32  d         = (f32)sqrt((f64)(dx * dx
                                    + d_z * d_z));
-                               f32  tabulatum = (f->summa - f->ima)
+                               f32 tabulatum = (f->summa - f->ima)
                                    * q->scala
                                    / (f32)ARBORUM_COMAE_TABULATA;
-                               f32  h;
-                               f32  r;
-                               f32  clivus;
-                               f32  n;
+                               f32 h;
+                               f32 r;
+                               f32 clivus;
+                               f32 n;
 
         si (   d >= f->latissima * q->scala + corpus
             || !(tabulatum > 0.0f))
         {
             perge;
         }
-        h  = (y - q->y - f->ima * q->scala) / tabulatum;
-        r  = _radius(f, h) * q->scala;
+        h = (y - q->y - f->ima * q->scala) / tabulatum;
+        r = _radius(f, h) * q->scala;
         si (r <= 0.0f || d >= r + corpus)
         {
             perge;

@@ -93,6 +93,20 @@ nomen structura {
     f32 levatio;             /* hac celeritate a solo surgit */
 } AligerMores;
 
+/* status gradus prioris, ut quadrum inter gradus pingatur */
+nomen structura {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 facies;
+    f32 clivus;
+    f32 prora;
+    f32 volutatio;
+    f32 ictus;
+    f32 pedale;
+    b32 valet;
+} AligerPrior;
+
 nomen structura {
     AligerMores mores;
             f32 x;
@@ -119,6 +133,7 @@ nomen structura {
             f32 titubatio;         /* secundae post impulsum rupis */
             f32 muri_latus;        /* in solo haerens quo vertatur; 0 */
             f32 tempus_residuum;
+    AligerPrior prior;
             f32 latus;             /* iussa lenita, picturae */
             f32 altitudo;          /* supra solum */
     /* signa vocationis ultimae */
@@ -138,7 +153,7 @@ aliger_mores_ordinarii (
 /* @mores: NIHIL = ordinarii */
 vacuum
 aliger_initiare (
-               Aliger* a,
+                  Aliger* a,
     constans AligerMores* mores);
 
 /* stans in solo, vigore pleno; mores manent */
@@ -163,5 +178,14 @@ aliger_gradi (
      constans AligerCampus* campus,
    constans AligerVoluntas* voluntas,
                        f32  secundae);
+
+/* MACHINA PINGENDA: gradus fixi (ALIGER_GRADUS) cum quadris non
+ * congruunt, ergo quadrum status inter gradum priorem et ultimum
+ * pingit; aliter via saltibus iret et oculus tremeret. Signa et
+ * cetera ut in @a. @picta alia quam @a sit */
+vacuum
+aliger_pingendam_implere (
+    constans Aliger* a,
+             Aliger* picta);
 
 #endif /* ALIGER_H */

@@ -78,3 +78,20 @@ rule is gone and its test is turned around.
   tiles were still being built a gap showed the sky below the horizon.
   `terrenum_vivum` now keeps the opening inside the square of tiles that
   exist. Settled pictures are byte for byte the same.
+
+## 2026-12-29 - the camera shook while climbing and flapping (Fran)
+
+Measured in `probatio_aliger_lusor` (section oculus_quietus): in a steady
+climb, how much the camera target's velocity changes from one frame to the
+next, and how much the camera's pitch moves.
+
+- Each wing beat pushed the machine, so its speed and (stick full back)
+  its climb angle went up and down with the beat: 2.6 degrees of camera
+  nod. The push is now even with the same mean; the beat is only drawn
+  (`aliger_statuam_locare` lifts body and rider by 0.1 with the wings).
+- Physics runs in fixed steps of 1/120 s, frames do not. With 16/17 ms
+  frames some frames got one step and others two: jumps of up to the whole
+  flight speed. `aliger_pingendam_implere` gives the state between the last
+  two steps, and picture, rider and camera all use that (`picta`).
+- After: at most 0.010 u/s per frame and 0.000 degrees, at 30, 60 and
+  about 150 frames per second and two uneven patterns.

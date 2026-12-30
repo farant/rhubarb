@@ -208,8 +208,8 @@ terrenum_vivum_longe_curare (
         {
             per (k = ZEPHYRUM; k < II; k++)
             {
-                f32 minimum  = vivum[k] + dimidia;
-                f32 maximum  = vivum[k + II] - dimidia;
+                f32 minimum = vivum[k] + dimidia;
+                f32 maximum = vivum[k + II] - dimidia;
 
                 si (v->foramen_horizontis[k] < minimum)
                 {

@@ -8,7 +8,7 @@
 #include <math.h>
 #include <string.h>
 
-#define RADIANI            (STEREOMETRIA_PI / 180.0f)
+#define IN_RADIANTES            (STEREOMETRIA_PI / 180.0f)
 #define EXTENSIO_MINIMA    0.6f     /* artus unius ossis */
 #define EXTENSIO_MAXIMA    1.35f
 #define QUADRUPEDIS_CLIVUS -38.0f   /* gradus: pectus tollitur */
@@ -110,15 +110,15 @@ _sub_nodo (
 
 /* finis artus sine osse extremo: vertex a radice remotissimus */
 interior StereometriaVector
-_remotissimum (
+_longissime (
     constans SessorPositura* p,
                         s32  radix)
 {
-     constans Statua* s     = p->statua;
-    StereometriaVector r    = _locus(&p->quies[radix]);
-    StereometriaVector optimum = r;
-                   f32 summa = 0.0f;
-                   i32 n;
+       constans Statua* s        = p->statua;
+    StereometriaVector  r        = _locus(&p->quies[radix]);
+    StereometriaVector  optimum  = r;
+                   f32  summa    = 0.0f;
+                   i32  n;
 
     per (n = ZEPHYRUM; n < s->nodorum; n++)
     {
@@ -177,14 +177,14 @@ _artum_addere (
         inferius, superius) ? inferius : -I;
     a->extremum  = extremum >= ZEPHYRUM && _sub_nodo(p->statua,
         extremum, superius) ? extremum : -I;
-    a->crus      = crus;
-    a->radix     = _locus(&p->quies[superius]);
-    a->latus     = a->radix.x >= 0.0f ? ZEPHYRUM : I;
+    a->crus   = crus;
+    a->radix  = _locus(&p->quies[superius]);
+    a->latus  = a->radix.x >= 0.0f ? ZEPHYRUM : I;
     a->medium    = a->inferius >= ZEPHYRUM
         ? _locus(&p->quies[a->inferius]) : a->radix;
     a->finis     = a->extremum >= ZEPHYRUM
         ? _locus(&p->quies[a->extremum])
-        : _remotissimum(p, superius);
+        : _longissime(p, superius);
 }
 
 /* quadrupes: ossa "leg_*" summa; posteriora crura, priora brachia */
@@ -363,8 +363,8 @@ _nunc (
          StereometriaVector  v)
 {
     /* inversa quietis: rotatio et scala aequa */
-    constans StereometriaMatrix* q = &p->quies[nodus];
-              StereometriaVector d = stereometria_subtrahere(v,
+     constans StereometriaMatrix* q = &p->quies[nodus];
+              StereometriaVector  d = stereometria_subtrahere(v,
                   _locus(q));
     f32 s = q->e[ZEPHYRUM] * q->e[ZEPHYRUM] + q->e[I] * q->e[I]
         + q->e[II] * q->e[II];
@@ -389,20 +389,20 @@ _dirigere (
                    f32  minima,
                    f32  maxima)
 {
-    StereometriaVector a  = stereometria_subtrahere(finis, c);
-    StereometriaVector b  = stereometria_subtrahere(meta, c);
-                   f32 l  = stereometria_longitudo(a);
-                   f32 m  = stereometria_longitudo(b);
+    StereometriaVector a = stereometria_subtrahere(finis, c);
+    StereometriaVector b = stereometria_subtrahere(meta, c);
+                   f32 l = stereometria_longitudo(a);
+                   f32 m = stereometria_longitudo(b);
                    f32 k;
 
     si (l < 0.0001f || m < 0.0001f)
     {
         redde;
     }
-    a  = stereometria_scalare(a, 1.0f / l);
-    b  = stereometria_scalare(b, 1.0f / m);
-    k  = m / l;
-    k  = k < minima ? minima : k > maxima ? maxima : k;
+    a = stereometria_scalare(a, 1.0f / l);
+    b = stereometria_scalare(b, 1.0f / m);
+    k = m / l;
+    k = k < minima ? minima : k > maxima ? maxima : k;
     _applicare(p, nodus, _circa(c, stereometria_multiplicare(
         _extensio(b, k), _inter_directiones(a, b))));
 }
@@ -461,8 +461,8 @@ _artum_ponere (
         a->medium, a->radix));
     inferior  = stereometria_longitudo(stereometria_subtrahere(
         a->finis, a->medium));
-    d         = stereometria_subtrahere(meta, c);
-    l         = stereometria_longitudo(d);
+    d = stereometria_subtrahere(meta, c);
+    l = stereometria_longitudo(d);
     si (l < 0.0001f)
     {
         redde;
@@ -472,8 +472,8 @@ _artum_ponere (
         + inferior) : l;
     x  = (superior * superior - inferior * inferior + l * l)
         / (2.0f * l);
-    h  = superior * superior - x * x;
-    h  = h > 0.0f ? (f32)sqrt((f64)h) : 0.0f;
+    h = superior * superior - x * x;
+    h = h > 0.0f ? (f32)sqrt((f64)h) : 0.0f;
     /* genu ante et sursum, cubitus deorsum et extra */
     polus = a->crus
         ? stereometria_vector(a->latus == ZEPHYRUM ? 0.2f : -0.2f, 0.6f,
@@ -549,16 +549,17 @@ sessor_posituram_locare (
     forma.e[XIII]  = 0.0f;
     forma.e[XIV]   = 0.0f;
     forma = stereometria_multiplicare(stereometria_rotatio_y(-facies
-        * RADIANI), forma);
+        * IN_RADIANTES), forma);
     si (p->quadrupes)
     {
         forma = stereometria_multiplicare(stereometria_rotatio_x(
-            QUADRUPEDIS_CLIVUS * RADIANI), forma);
+            QUADRUPEDIS_CLIVUS * IN_RADIANTES), forma);
     }
-    forma           = stereometria_multiplicare(sedes->vehiculum, forma);
-    forma.e[XII]    = sedes->sella.x;
-    forma.e[XIII]   = sedes->sella.y;
-    forma.e[XIV]    = sedes->sella.z;
+    forma          = stereometria_multiplicare(sedes->vehiculum,
+        forma);
+    forma.e[XII]   = sedes->sella.x;
+    forma.e[XIII]  = sedes->sella.y;
+    forma.e[XIV]   = sedes->sella.z;
     forma           = stereometria_multiplicare(forma,
         stereometria_translatio(stereometria_vector(-coxa.x, -coxa.y,
             -coxa.z)));
@@ -576,7 +577,8 @@ sessor_posituram_locare (
             inversa.e[k * IV + j] = forma.e[j * IV + k] / s;
         }
     }
-    inversa = stereometria_multiplicare(inversa, stereometria_translatio(
+    inversa = stereometria_multiplicare(inversa,
+        stereometria_translatio(
         stereometria_vector(-forma.e[XII], -forma.e[XIII],
             -forma.e[XIV])));
 
@@ -588,16 +590,16 @@ sessor_posituram_locare (
         _applicare(p, p->truncus, _circa(
             _locus(&p->quies[p->truncus]),
             stereometria_multiplicare(
-                stereometria_rotatio_y(sedes->nutus * RADIANI),
-                stereometria_rotatio_x(sedes->pronum * RADIANI))));
+                stereometria_rotatio_y(sedes->nutus * IN_RADIANTES),
+                stereometria_rotatio_x(sedes->pronum * IN_RADIANTES))));
     }
     si (!p->quadrupes && p->caput >= ZEPHYRUM)
     {
         _applicare(p, p->caput, _circa(
             _locus(&p->matrices[p->caput]),
             stereometria_multiplicare(
-                stereometria_rotatio_x(-sedes->pronum * RADIANI),
-                stereometria_rotatio_y(-sedes->nutus * RADIANI))));
+                stereometria_rotatio_x(-sedes->pronum * IN_RADIANTES),
+                stereometria_rotatio_y(-sedes->nutus * IN_RADIANTES))));
     }
     per (k = ZEPHYRUM; k < p->numerus; k++)
     {
@@ -607,6 +609,6 @@ sessor_posituram_locare (
             a->crus ? sedes->pedes[a->latus] : sedes->manus[a->latus],
             NIHIL));
     }
-    locata->matrices  = p->matrices;
-    locata->sphaerae  = NIHIL;
+    locata->matrices = p->matrices;
+    locata->sphaerae = NIHIL;
 }

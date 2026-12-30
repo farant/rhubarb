@@ -23,7 +23,7 @@
 
 #define ARBORUM_COMAE_TABULATA  XVI
 #define ARBORUM_COMAE_FORMAE    CLXXX
-#define ARBORUM_COMAE_PROXIMAE  CXXVIII
+#define ARBORUM_COMAE_MAXIMAE  CXXVIII
 #define ARBORUM_COMAE_SPATIUM   16.0f   /* unitates circa volantem */
 
 nomen structura {
@@ -31,8 +31,8 @@ nomen structura {
                 f32  ima;
                 f32  summa;
                 /* 0: in tabulato truncus solus aut nihil */
-                f32  radii[ARBORUM_COMAE_TABULATA];
-                f32  latissima;
+                f32 radii[ARBORUM_COMAE_TABULATA];
+                f32 latissima;
 } ArborumComaForma;
 
 nomen structura {
@@ -47,7 +47,7 @@ nomen structura {
      ArborumComaForma formae[ARBORUM_COMAE_FORMAE];
                   i32 formarum;
                   i32 proxima_forma;  /* plenis: vetustissima cedit */
-    ArborumComaLocata locatae[ARBORUM_COMAE_PROXIMAE];
+    ArborumComaLocata locatae[ARBORUM_COMAE_MAXIMAE];
                   i32 locatarum;
 } ArborumComae;
 

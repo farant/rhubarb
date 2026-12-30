@@ -1258,7 +1258,7 @@ _ferire (
         ? &cursus->pugna.pugna.athletae[ZEPHYRUM].vita : NIHIL;
     b32 emptum;
 
-    si (_vehitur(cursus) || !ambulator_castra_emere(&cursus->castra,
+    si (   _vehitur(cursus) || !ambulator_castra_emere(&cursus->castra,
         &cursus->possessiones.peculium,
         &cursus->constitutio.mercium.peculium, vita, plena, &emptum))
     {

@@ -19,6 +19,7 @@
 #include "stereometria.h"
 
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 #define GRADUS    0.0166667f
@@ -42,8 +43,8 @@ _procul (
     (vacuum)datum;
     (vacuum)x;
     (vacuum)z;
-    *y    = 0.0f;
-    *aqua = FALSUM;
+    *y     = 0.0f;
+    *aqua  = FALSUM;
     redde VERUM;
 }
 
@@ -108,8 +109,8 @@ _sectio_volatus (
     CREDO_VERUM(t->emissae >= I);
     CREDO_VERUM(t->l.corpus.y > 1.0f);
     CREDO_VERUM(t->l.corpus.z > 40.0f);
-    CREDO_F32_PROXIMUS(t->l.corpus.x, t->u.machina.x, 0.001f);
-    CREDO_F32_PROXIMUS(t->l.corpus.z, t->u.machina.z, 0.001f);
+    CREDO_F32_PROXIMUS(t->l.corpus.x, t->u.picta.x, 0.001f);
+    CREDO_F32_PROXIMUS(t->l.corpus.z, t->u.picta.z, 0.001f);
     CREDO_VERUM(aliger_lusor_recessus(&t->u) > 1.4f);
 
     CREDO_GRADUS("extra tabulam non dimittitur");
@@ -175,6 +176,87 @@ _sectio_oculi (
     CREDO_VERUM(t->u.machina.clivus < -5.0f);
 }
 
+/* OCULUS QUIETUS (Franciscus: ascendenti et quatienti oculus tremebat).
+ * In ascensu aequabili corpus, quod oculus sequitur, linea recta et
+ * celeritate una eat, inclinatio oculi stet: ictus alarum et tempora
+ * quadrorum inaequalia in oculum non perveniant */
+interior vacuum
+_sectio_oculus_quietus (
+    CredoContextus* c)
+{
+    hic_manens constans f32 TEMPORA[V][III] = {
+        { 0.0333333f, 0.0333333f, 0.0333333f },
+        { 0.0166667f, 0.0166667f, 0.0166667f },
+        { 0.0160000f, 0.0170000f, 0.0170000f },
+        { 0.0070000f, 0.0070000f, 0.0060000f },
+        { 0.0160000f, 0.0330000f, 0.0170000f }
+    };
+    hic_manens constans f32 BACULI[III] = { 0.0f, 0.45f, 1.0f };
+                        i32 b;
+                        i32 q;
+
+    per (b = ZEPHYRUM; b < III; b++)
+    {
+        per (q = ZEPHYRUM; q < V; q++)
+        {
+            Theatrum* t             = _theatrum(c);
+                 f32  tempus        = 0.0f;
+                 f32  tremor        = 0.0f;
+                 f32  saltus        = 0.0f;
+                 f32  imus          = 90.0f;
+                 f32  summus        = -90.0f;
+                 f32  prior_planum  = 0.0f;
+                 f32  prior_sursum  = 0.0f;
+                 i32  k;
+
+            CREDO_VERUM(aliger_lusor_evocare(&t->u, &t->l));
+            t->u.machina.y = 60.0f;
+            aliger_emittere(&t->u.machina, 14.0f);
+            t->l.manus_sursum = -BACULI[b];
+            t->l.saltus_manus = VERUM;
+            per (k = ZEPHYRUM; tempus < 26.0f; k++)
+            {
+                f32 dt  = TEMPORA[q][k % III];
+                f32 y   = t->l.corpus.y;
+                f32 z   = t->l.corpus.z;
+                f32 planum;
+                f32 sursum;
+
+                (vacuum)aliger_lusor_curare(&t->u, &t->l, dt);
+                mundus_lusor_gradi(&t->l, dt);
+                tempus += dt;
+                planum = (t->l.corpus.z - z) / dt;
+                sursum = (t->l.corpus.y - y) / dt;
+                si (tempus > 20.0f)
+                {
+                    f32 d = (f32)fabs((f64)(planum - prior_planum));
+                    f32 e = (f32)fabs((f64)(sursum - prior_sursum));
+
+                    tremor = d > tremor ? d : tremor;
+                    saltus = e > saltus ? e : saltus;
+                    summus   = t->l.oculi_inclinatio > summus
+                        ? t->l.oculi_inclinatio : summus;
+                    imus     = t->l.oculi_inclinatio < imus
+                        ? t->l.oculi_inclinatio : imus;
+                }
+                prior_planum = planum;
+                prior_sursum = sursum;
+            }
+            imprimere("  baculus %.2f, dt %.1f/%.1f/%.1f ms: ante"
+                " +-%.3f, sursum +-%.3f u/s per quadrum, inclinatio"
+                " %.3f gradus\n", (f64)BACULI[b],
+                (f64)(TEMPORA[q][ZEPHYRUM] * 1000.0f),
+                (f64)(TEMPORA[q][I] * 1000.0f),
+                (f64)(TEMPORA[q][II] * 1000.0f), (f64)tremor,
+                (f64)saltus, (f64)(summus - imus));
+            CREDO_VERUM(t->u.machina.volat && t->u.machina.quatit);
+            CREDO_VERUM(tremor < 0.1f);
+            CREDO_VERUM(saltus < 0.1f);
+            CREDO_VERUM(summus - imus < 0.2f);
+        }
+    }
+}
+
 interior vacuum
 _sectio_constitutio (
     CredoContextus* c)
@@ -229,12 +311,12 @@ _persona (
     s->nodorum  = NODI;
     per (n = ZEPHYRUM; n < NODI; n++)
     {
-        s->nodi[n].parens       = OSSA[n].parens;
-        s->nodi[n].rete         = -I;
+        s->nodi[n].parens  = OSSA[n].parens;
+        s->nodi[n].rete    = -I;
         s->nodi[n].translatio   = stereometria_vector(OSSA[n].x,
             OSSA[n].y, OSSA[n].z);
-        s->nodi[n].rotatio      = stereometria_quaternio_identitas();
-        s->nodi[n].scala        = stereometria_vector(1.0f, 1.0f, 1.0f);
+        s->nodi[n].rotatio = stereometria_quaternio_identitas();
+        s->nodi[n].scala = stereometria_vector(1.0f, 1.0f, 1.0f);
         tituli[n] = chorda_ex_literis(OSSA[n].titulus, c->piscina);
     }
     CREDO_VERUM(statua_finire(s, c->piscina));
@@ -266,8 +348,8 @@ _sectio_sessor (
            SessorSedes  sedes;
           StatuaLocata  l;
     StereometriaMatrix  quies[NODI];
-                   f32  facies = 35.0f;
-                   f32  r      = facies * STEREOMETRIA_PI / 180.0f;
+                   f32  facies  = 35.0f;
+                   f32  r       = facies * STEREOMETRIA_PI / 180.0f;
                    i32  k;
 
     CREDO_VERUM(p != NIHIL);
@@ -280,8 +362,8 @@ _sectio_sessor (
         stereometria_vector(5.0f, 3.0f, 7.0f)),
         stereometria_rotatio_y(r));
     memset(&sedes, ZEPHYRUM, magnitudo(sedes));
-    sedes.vehiculum = l.locatio;
-    sedes.pronum    = 10.0f;
+    sedes.vehiculum  = l.locatio;
+    sedes.pronum     = 10.0f;
     sedes.sella     = stereometria_punctum_transformare(l.locatio,
         stereometria_vector(0.0f, 1.2f, 0.0f), NIHIL);
     per (k = ZEPHYRUM; k < II; k++)
@@ -310,6 +392,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "volatus", _sectio_volatus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "descensus", _sectio_descensus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "oculi", _sectio_oculi, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "oculus_quietus", _sectio_oculus_quietus, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { "constitutio", _sectio_constitutio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sessor", _sectio_sessor, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
