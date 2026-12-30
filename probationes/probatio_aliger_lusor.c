@@ -460,7 +460,7 @@ _sectio_aqua (
 {
     Theatrum* t = _theatrum_loci(c, 0.0f, 0.0f, STATUA_SIGNUM_AQUA);
          f64  dx;
-         f64  dz;
+         f64  d_z;
 
     CREDO_GRADUS("in aqua: persona iuxta machinam natat, non sub ea");
     t->l.corpus.x  = 20.0f;
@@ -474,9 +474,9 @@ _sectio_aqua (
     _gradi(t, 60);
     CREDO_VERUM(!aliger_lusor_vehitur(&t->u) && t->u.adest);
     dx = (f64)(t->l.corpus.x - t->u.machina.x);
-    dz = (f64)(t->l.corpus.z - t->u.machina.z);
-    imprimere("  in aqua ad %.2f a machina\n", sqrt(dx * dx + dz * dz));
-    CREDO_VERUM(sqrt(dx * dx + dz * dz) > 2.0);
+    d_z = (f64)(t->l.corpus.z - t->u.machina.z);
+    imprimere("  in aqua ad %.2f a machina\n", sqrt(dx * dx + d_z * d_z));
+    CREDO_VERUM(sqrt(dx * dx + d_z * d_z) > 2.0);
     CREDO_VERUM(aliger_lusor_prope(&t->u, &t->l));
 }
 
