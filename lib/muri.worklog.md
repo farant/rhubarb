@@ -143,3 +143,15 @@ sides are toothed by half a stone, as at the castle gate. In a wall of
 1.2 unit stones a door two units wide looks ragged, and the clear width
 can be one stone less than asked for. Straight sides need cut half stones
 at the opening (cells, support and model); not built.
+
+## 2026-12-30: round arches, course height, squared tuff
+
+`MuriConsilium.arcus` (off by default) opens round arches; see
+`muri_arcus.h` and its worklog. `MuriPraecepta.ordo_altitudo` sets the
+height of a course (0: one unit as before) and `fines_recti` makes the
+ends of an open wall straight. `muri_materia_quadrata_generare` makes a
+tile of even squared blocks in which every drawn block is one real cell,
+with the joint width as a parameter.
+
+Round openings have straight sides: their stones are cut. Windows with
+lintels still take whole stones and stay toothed.

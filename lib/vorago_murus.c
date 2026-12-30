@@ -3,6 +3,7 @@
 #include "vorago_murus.h"
 #include "compages.h"
 #include "mathematica.h"
+#include "muri_arcus.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -162,7 +163,8 @@ vorago_murum_struere (
         || p->ordines > C || p->pinnae > X
         || (i32)p->lapis >= VORAGO_LAPIS_NUMERUS
         || (p->rotunda ? !(p->radius > p->crassitudo)
-            : !(_cursus(p).longitudo > (f64)p->passus)))
+            : !(_cursus(p).longitudo > (f64)p->passus))
+        || (p->arcus && (p->rotunda || !(p->porta > 0.0f))))
     {
         redde FALSUM;
     }
@@ -185,6 +187,19 @@ vorago_murum_struere (
         c->vertices[I].x     = _cursus(p).longitudo / u;
         c->porta             = p->porta > 0.0f;
         c->porta_x           = c->vertices[I].x * 0.5;
+    }
+    si (p->arcus)
+    {
+        MuriArcus* a = &c->arcus[ZEPHYRUM];
+
+        c->porta          = FALSUM;
+        c->arcus_numerus  = I;
+        a->s              = c->vertices[I].x * 0.5;
+        a->latitudo       = (f64)p->porta * 0.5 / u;
+        a->imum           = -I;
+        a->ortus          = (s32)p->portae_ordines;
+        a->crassitudo     = (f64)p->altitudo * 1.2 / u;
+        q.fines_recti     = VERUM;
     }
     q.lapis.cellula   = (f64)p->passus / u;
     q.crassitudo      = (f64)p->crassitudo / u;
@@ -246,6 +261,94 @@ _tonus (
     }
 }
 
+/* murus cum arcu: partes lapidis in cellula, media basis eius (unitates
+ * muri). Redde: quot partes */
+interior s32
+_partes (
+    constans VoragoMurus* m,
+                     i32  cellula,
+                MuriPars* partes,
+                     f64* medium,
+                     f64* imum)
+{
+    s32 n     = muri_lapidis_partes(m->murus, (s32)cellula, partes,
+        MURI_PARTES_MAXIMAE);
+    f64 s0 = 1e9;
+    f64 s1 = -1e9;
+    s32 i;
+    s32 j;
+
+    *imum = 1e9;
+    per (i = ZEPHYRUM; i < n; i++)
+    {
+        per (j = ZEPHYRUM; j < partes[i].vertices; j++)
+        {
+            s0     = partes[i].s[j] < s0 ? partes[i].s[j] : s0;
+            s1     = partes[i].s[j] > s1 ? partes[i].s[j] : s1;
+            *imum  = partes[i].y[j] < *imum ? partes[i].y[j] : *imum;
+        }
+    }
+    *medium = (s0 + s1) * 0.5;
+    redde n;
+}
+
+/* forma sua cuique lapidi secto; integri unam communem habent */
+interior b32
+_sectus (
+    constans VoragoMurus* m,
+                     i32  cellula)
+{
+    constans Murus* w      = m->murus;
+               i32  locus  = cellula / MURI_STRATA;
+
+    redde w->sectiones && (locus >= (i32)(w->ordines * w->loci)
+        || w->sectiones[locus].mutata);
+}
+
+interior i32
+_lapides_arcuati (
+    constans VoragoMurus* m,
+             VoragoLapis* lapides,
+                     i32  maximum)
+{
+    MuriPars partes[MURI_PARTES_MAXIMAE];
+         i32 numerus = ZEPHYRUM;
+         i32 c;
+
+    per (c = ZEPHYRUM; c < (i32)muri_cellulae(m->murus); c++)
+    {
+        VoragoLapis l;
+                f64 medium;
+                f64 imum;
+
+        si (   m->murus->status[c]                   != MURI_STANS
+            || _partes(m, c, partes, &medium, &imum) == ZEPHYRUM)
+        {
+            perge;
+        }
+        l.cellula   = c;
+        l.stratum   = c % MURI_STRATA;
+        l.dimidius  = FALSUM;
+        l.tonus     = _tonus(m, c);
+        si (_sectus(m, c))
+        {
+            /* formae paucae maneant: tonus unus sectis */
+            l.tonus = c / MURI_STRATA
+                >= (i32)(m->murus->ordines * m->murus->loci)
+                ? TONUS_LIMINIS : ZEPHYRUM;
+        }
+        _locare(m, medium / m->murus->passus, l.stratum,
+            (f32)(imum * (f64)m->praecepta.altitudo), &l.positio,
+            &l.versio);
+        si (numerus < maximum)
+        {
+            lapides[numerus] = l;
+        }
+        numerus++;
+    }
+    redde numerus;
+}
+
 i32
 vorago_muri_lapides (
     constans VoragoMurus* m,
@@ -260,6 +363,10 @@ vorago_muri_lapides (
                i32  d;
                i32  pars;
 
+    si (w->sectiones)
+    {
+        redde _lapides_arcuati(m, lapides, maximum);
+    }
     per (h = I; h < (i32)w->ordines; h++)
     {
         per (k = ZEPHYRUM; k < n; k++)
@@ -305,12 +412,87 @@ vorago_lapidis_titulus (
 {
     constans VoragoMurusPraecepta* p = &m->praecepta;
 
+    si (_sectus(m, l->cellula))
+    {
+        /* murus idem: numeri qui formam faciunt */
+        i32 signum = (i32)(m->passus * 1000.0f + 0.5f);
+
+        signum = signum * 31u + (i32)(p->porta * 1000.0f + 0.5f);
+        signum = signum * 31u + (i32)(p->altitudo * 1000.0f + 0.5f);
+        signum = signum * 31u + (i32)(p->crassitudo * 1000.0f + 0.5f);
+        signum = signum * 31u + p->portae_ordines * 64u
+            + (i32)m->murus->loci;
+        signum = signum * 31u + (i32)m->murus->ordines;
+        sprintf(titulus, "lapis_a%u%08x_%u", (i32)p->lapis, signum,
+            l->cellula / MURI_STRATA);
+        redde;
+    }
     /* recti strata omnia pares sunt */
     sprintf(titulus, "lapis_%u_%u_%u%u%u%u",
         p->rotunda ? (i32)(p->radius * 100.0f + 0.5f) % 10000u
         : ZEPHYRUM, (i32)(m->passus * 1000.0f + 0.5f) % 10000u,
         p->rotunda ? l->stratum : ZEPHYRUM, l->dimidius ? I : ZEPHYRUM,
         l->tonus, (i32)p->lapis);
+}
+
+/* partes secti per crassitudinem strati: quadrangula, medio basis
+ * origo. In spatio lapidis x viae adversus est (_locare) */
+interior vacuum
+_sectum_struere (
+    constans VoragoMurus* m,
+    constans VoragoLapis* l,
+        CompagesStructor* s,
+                     s32  materia)
+{
+    MuriPars partes[MURI_PARTES_MAXIMAE];
+         f64 u  = (f64)m->praecepta.altitudo;
+         f32 t  = m->praecepta.crassitudo / (f32)MURI_STRATA * 0.5f
+             - HIATUS;
+         f64 medium;
+         f64 imum;
+         s32 n = _partes(m, l->cellula, partes, &medium, &imum);
+         s32 i;
+         s32 j;
+
+    per (i = ZEPHYRUM; i < n; i++)
+    {
+        MuriPars minor;
+
+        si (!muri_partem_contrahere(&partes[i], (f64)HIATUS / u,
+            &minor))
+        {
+            perge;
+        }
+        per (j = I; j + I < minor.vertices; j += II)
+        {
+            /* a, b, d, c; triangulum ultimum: d in medio lateris */
+            StereometriaVector puncta[VIII];
+                           s32 quattuor[IV];
+                           b32 tria = j + II >= minor.vertices;
+                           s32 k;
+
+            quattuor[ZEPHYRUM]  = ZEPHYRUM;
+            quattuor[I]         = j;
+            quattuor[II]        = tria ? ZEPHYRUM : j + II;
+            quattuor[III]       = j + I;
+            per (k = ZEPHYRUM; k < VIII; k++)
+            {
+                s32 q = quattuor[k & III];
+                f64 a = minor.s[q];
+                f64 b = minor.y[q];
+
+                si (tria && (k & III) == II)
+                {
+                    a = (a + minor.s[j + I]) * 0.5;
+                    b = (b + minor.y[j + I]) * 0.5;
+                }
+                puncta[k] = stereometria_vector(
+                    (f32)((medium - a) * u), (f32)((b - imum) * u),
+                    k & IV ? t : -t);
+            }
+            compages_molem(s, COMPAGES_UTRUMQUE, materia, puncta);
+        }
+    }
 }
 
 b32
@@ -353,7 +535,7 @@ vorago_lapidis_formam_struere (
         foris *= 0.5f;
         intus *= 0.5f;
     }
-    per (k = ZEPHYRUM; k < VIII; k++)
+    per (k = ZEPHYRUM; k < VIII && !_sectus(m, l->cellula); k++)
     {
         f32 x = (k & II ? foris : intus) - HIATUS;
 
@@ -361,8 +543,16 @@ vorago_lapidis_formam_struere (
             k & IV ? p->altitudo - HIATUS : 0.0f,
             (t * 0.5f - HIATUS) * (k & II ? 1.0f : -1.0f));
     }
-    compages_molem(&s, COMPAGES_UTRUMQUE, compages_materia(&s,
-        color[ZEPHYRUM], color[I], color[II]), puncta);
+    si (_sectus(m, l->cellula))
+    {
+        _sectum_struere(m, l, &s, compages_materia(&s,
+            color[ZEPHYRUM], color[I], color[II]));
+    }
+    alioquin
+    {
+        compages_molem(&s, COMPAGES_UTRUMQUE, compages_materia(&s,
+            color[ZEPHYRUM], color[I], color[II]), puncta);
+    }
     si (!compages_finire(&s, &c))
     {
         redde FALSUM;
@@ -386,7 +576,7 @@ interior i32
 _cellulae (
     constans Murus* m)
 {
-    redde (i32)m->loci * (i32)m->ordines * MURI_STRATA;
+    redde (i32)muri_cellulae(m);
 }
 
 Murus*

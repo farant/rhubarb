@@ -509,6 +509,7 @@ declare -a SOURCE_FILES=(
     "lib/mundus_pictura.c"
     "lib/mundus_solum.c"
     "lib/muri.c"
+    "lib/muri_arcus.c"
     "lib/muri_aureum.c"
     "lib/muri_materia.c"
     "lib/muri_statua.c"
