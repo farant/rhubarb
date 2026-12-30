@@ -640,6 +640,7 @@ declare -a SOURCE_FILES=(
     "lib/scaena_titulus.c"
     "lib/schirmata.c"
     "lib/schistus.c"
+    "lib/schistus_superficies.c"
     "lib/scriba_actiones.c"
     "lib/scriba_applicatio.c"
     "lib/scriba_componentia.c"

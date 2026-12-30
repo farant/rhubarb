@@ -183,7 +183,7 @@ _fracturam_pingere (
 {
     s32 flexus;
     s32 t;
-    s32 ima;
+    s32 imum;
     s32 lata;
     s32 rima;
     s32 margo;
@@ -210,8 +210,8 @@ _fracturam_pingere (
     {
         k++;
     }
-    ima   = lapis->limites[k];
-    lata  = lapis->limites[k + I] - ima;
+    imum   = lapis->limites[k];
+    lata  = lapis->limites[k + I] - imum;
     /* stria alicubi evanescit: linea infinita lignum esset */
     constantia = fixus_gradatio((UNUM * XXII) / C, (UNUM * LX) / C,
         fixus_strepitus(u, (s32)((k * 9973u) & 65535u), IV,
@@ -219,7 +219,7 @@ _fracturam_pingere (
     /* limes imus: rima tenuis inter laminas */
     margo = fixus_coge(lata / III, UNUM / CCLVI, UNUM / LXIV);
     rima  = fixus_duc(fixus_duc(UNUM - fixus_gradatio(ZEPHYRUM, margo,
-        t - ima), lapis->rimae[k]), UNUM / IV + (constantia * III)
+        t - imum), lapis->rimae[k]), UNUM / IV + (constantia * III)
             / IV);
     granum = _granum(lapis, u, t, XX);
     tonus  = fixus_misce(DIMIDIUM, lapis->toni[k], constantia);

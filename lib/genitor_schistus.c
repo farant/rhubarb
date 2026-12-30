@@ -1,10 +1,9 @@
 /* genitor_schistus.c - vide genitor_schistus.h */
 #include "genitor_schistus.h"
 #include "fixus.h"
-#include "mathematica.h"
 #include "polyhedrum.h"
 #include "schistus.h"
-#include "schistus_superficies.h"
+#include "schistus_petra.h"
 #include "solidum.h"
 #include "statua_structor.h"
 
@@ -21,21 +20,14 @@
 #define PAR_CELLA       (SCHISTUS_PARAMETRA + X)
 #define PROPRIA         XI
 
-#define RIVUS_LOCI         431u
 #define RIVUS_CULMINIS     433u
 #define RIVUS_FINIS        439u
 #define RIVUS_FOLIORUM     443u
 #define RIVUS_COMMISSURAE  449u
 #define RIVUS_IUNCTURAE    457u
-#define RIVUS_UNDAE        461u
 #define RIVUS_LATERIS      463u
-#define RIVUS_VESTIS       467u
 
 #define PLANA_TABULAE    VI
-/* toni materiarum per faciem */
-#define TONI             III
-/* cosinus: facies magis quam hoc ad normalem versa LAMINA est */
-#define PLANUM_LAMINAE   0.72f
 #define FOLIA_MAXIMA     IV
 /* fasciculi et tabulae numerandi: fines parametrorum pauciores dant */
 #define FASCICULI_MAXIMI CCLVI
@@ -51,8 +43,6 @@
 /* craticula maxima: infra SOLIDUM_PUNCTA_MAXIMA, ne scopulus ingens
  * cella minima plus CC MiB laboris poscat */
 #define PUNCTA_MAXIMA    1500000.0f
-
-#define DUO_PI           6.283185307179586
 
 #define PISCINA_LABORIS  ((memoriae_index)XVI * MXXIV * MXXIV)
 
@@ -89,15 +79,10 @@ hic_manens constans GenitorParametrum PARAMETRA_SCHISTI[PROPRIA] = {
  * vertuntur */
 nomen structura {
       constans f32* v;
-    SchistusCampus  campus;
-               i32  semen;
-               s32  basis;        /* fasciculus campi in origine */
-               f32  locus_basis;
+     SchistusPetra  petra;
                f32  longa;        /* dimidia */
                f32  lata;         /* dimidia */
                f32  alta;
-               f32  gradus;
-               f32  imum;         /* y infima */
                f32  fractura;
                f32  posticum;     /* quantum latus posticum recumbit */
                f32  frons;
@@ -165,9 +150,7 @@ _fortuna (
                   s32  b,
                   i32  rivus)
 {
-    redde (f32)fixus_fortuitum((i32)a, (i32)b,
-        fixus_dispersio(rivus, s->semen, ZEPHYRUM))
-        / (f32)FIXUS_UNUM;
+    redde schistus_petrae_fortuna(&s->petra, a, b, rivus);
 }
 
 /* locus faciei imae fasciculi, ab origine scopuli numerati */
@@ -176,8 +159,7 @@ _locus (
     constans Scopulus* s,
                   s32  fasciculus)
 {
-    redde schistus_fasciculi_locus(&s->campus, s->basis + fasciculus)
-        - s->locus_basis;
+    redde schistus_petrae_locus(&s->petra, fasciculus);
 }
 
 /* punctum solidi ex coordinatis petrae */
@@ -208,8 +190,8 @@ interior vacuum
 _regimen (
     Scopulus* s)
 {
-    f32 sinus    = s->campus.sinus;
-    f32 cosinus  = s->campus.cosinus;
+    f32 sinus    = s->petra.campus.sinus;
+    f32 cosinus  = s->petra.campus.cosinus;
 
     /* sinus: 0.26 = XV gradus, 0.42 = XXV, 0.77 = L, 0.88 = LXII */
     s->arduum = _gradatio(0.68f, 0.88f, sinus);
@@ -235,7 +217,7 @@ _culmen (
 {
     f32 fortuna  = _fortuna(s, fasciculus, ZEPHYRUM, RIVUS_CULMINIS);
     f32 pars     = d < 0.0f ? -d / s->longa : d / s->longa;
-    f32 ultra    = (n - s->culmen_n) / s->campus.fasciculus;
+    f32 ultra    = (n - s->culmen_n) / s->petra.campus.fasciculus;
     f32 culmen   = s->alta;
 
     si (ultra > 0.05f)
@@ -271,8 +253,8 @@ _porrigere (
     constans Scopulus* s,
                Tabula* t)
 {
-    f32 sinus    = s->campus.sinus;
-    f32 cosinus  = s->campus.cosinus;
+    f32 sinus    = s->petra.campus.sinus;
+    f32 cosinus  = s->petra.campus.cosinus;
     f32 n        = (t->n[ZEPHYRUM] + t->n[I]) * 0.5f;
     f32 d        = (t->d[ZEPHYRUM] + t->d[I]) * 0.5f;
     f32 culmen   = _culmen(s, t->fasciculus, n, d);
@@ -285,10 +267,10 @@ _porrigere (
     si (sinus > 0.02f)
     {
         summus  = (culmen - t->n[I] * cosinus) / sinus;
-        imus    = (s->imum - t->n[I] * cosinus) / sinus
-            - s->gradus * 2.0f;
+        imus    = (s->petra.imum - t->n[I] * cosinus) / sinus
+            - s->petra.gradus * 2.0f;
     }
-    alioquin si (t->n[I] > culmen + s->campus.fasciculus * 0.3f)
+    alioquin si (t->n[I] > culmen + s->petra.campus.fasciculus * 0.3f)
     {
         redde FALSUM;
     }
@@ -321,7 +303,7 @@ _porrigere (
     t->t[I]         = summus;
     /* mica: aut brevior quam crassa, aut tota sub humo */
     redde summus - imus > (t->n[I] - t->n[ZEPHYRUM]) * 0.8f
-        && t->n[I] * cosinus + summus * sinus > s->gradus;
+        && t->n[I] * cosinus + summus * sinus > s->petra.gradus;
 }
 
 /* solidum convexum addere, capsa ex angulis suis laxatis */
@@ -334,7 +316,7 @@ _solidum_addere (
 {
     StereometriaVector imum;
     StereometriaVector summum;
-                   f32 laxum = s->gradus * 3.0f + (t->d[I]
+                   f32 laxum = s->petra.gradus * 3.0f + (t->d[I]
                        - t->d[ZEPHYRUM]) * 0.3f + (t->n[I]
                        - t->n[ZEPHYRUM]) * 0.3f;
                    i32 k;
@@ -364,19 +346,6 @@ _solidum_addere (
         summum);
 }
 
-/* normalis iuncturae: directio, paulum in lamina gyrata (numquam
- * recta: murus esse videretur, 10.1.5) */
-interior StereometriaVector
-_normalis_iuncturae (
-    constans Scopulus* s,
-                  s32  fasciculus,
-                  s32  iunctura)
-{
-    f32 obliquum = (_fortuna(s, fasciculus, iunctura, RIVUS_LATERIS
-        + I) - 0.5f) * 0.5f;
-
-    redde stereometria_normalizare(_punctum(1.0f, obliquum, 0.0f));
-}
 
 /* GRADUS I: tabula, in folia prope fines soluta */
 interior vacuum
@@ -385,15 +354,15 @@ _tabulam_struere (
               Solidum* solidum,
       constans Tabula* t)
 {
-    f32 extensio  = s->gradus * EXTENSIO_CELLAE;
+    f32 extensio  = s->petra.gradus * EXTENSIO_CELLAE;
     f32 crassa    = t->n[I] - t->n[ZEPHYRUM];
     f32 soluta    = _maior(0.0f, _minor(1.0f, s->v[PAR_FOLIA]));
     s32 folia     = soluta > 0.0f ? fixus_coge((s32)(crassa
-        / (s->gradus * FOLIUM_CELLAE)), I, FOLIA_MAXIMA) : I;
+        / (s->petra.gradus * FOLIUM_CELLAE)), I, FOLIA_MAXIMA) : I;
     s32 integrum;     /* folium quod ad finem pertinet */
     s32 clavis = t->fasciculus * LXIV + t->iunctura;
     /* cardo iuncturarum obliquarum: media altitudo scopuli */
-    f32 cardo = s->alta * 0.5f * s->campus.sinus;
+    f32 cardo = s->alta * 0.5f * s->petra.campus.sinus;
     f32 obliquum;
     s32 q;
 
@@ -440,8 +409,8 @@ _tabulam_struere (
                     q + XLVIII, RIVUS_FOLIORUM);
             }
         }
-        si (   folium.t[I] - folium.t[ZEPHYRUM] < s->gradus * 2.0f
-            || folium.d[I] - folium.d[ZEPHYRUM] < s->gradus * 2.0f)
+        si (   folium.t[I] - folium.t[ZEPHYRUM] < s->petra.gradus * 2.0f
+            || folium.d[I] - folium.d[ZEPHYRUM] < s->petra.gradus * 2.0f)
         {
             perge;
         }
@@ -456,10 +425,9 @@ _tabulam_struere (
             folium.n[ZEPHYRUM]));
         plana[I] = _planum(_punctum(0.0f, 0.0f, 1.0f), _punctum(0.0f,
             0.0f, folium.n[I]));
-        plana[II] = _planum(stereometria_scalare(_normalis_iuncturae(
-            s, t->fasciculus, t->iunctura), -1.0f),
+        plana[II] = _planum(stereometria_scalare(schistus_petrae_iunctura(&s->petra, t->fasciculus, t->iunctura), -1.0f),
             _punctum(folium.d[ZEPHYRUM], cardo, 0.0f));
-        plana[III] = _planum(_normalis_iuncturae(s, t->fasciculus,
+        plana[III] = _planum(schistus_petrae_iunctura(&s->petra, t->fasciculus,
             t->iunctura + I), _punctum(folium.d[I], cardo, 0.0f));
         plana[IV] = _planum(_punctum(0.0f, -1.0f, 0.0f),
             _punctum(0.0f, folium.t[ZEPHYRUM], 0.0f));
@@ -477,7 +445,7 @@ _fasciculum_struere (
               Solidum* solidum,
                   s32  fasciculus)
 {
-       s32 campi = s->basis + fasciculus;
+       s32 campi = s->petra.basis + fasciculus;
        f32 longa = s->longa * (1.0f - 0.35f * s->fractura * _fortuna(s,
            fasciculus, I, RIVUS_CULMINIS));
     Tabula tabulae[TABULAE_MAXIMAE];
@@ -487,7 +455,7 @@ _fasciculum_struere (
        s32 structae = ZEPHYRUM;
 
     /* index primus cuius iunctura ante finem est */
-    prima = -(s32)(longa / s->campus.spatium) - III;
+    prima = -(s32)(longa / s->petra.campus.spatium) - III;
     per (k = ZEPHYRUM; k < TABULAE_MAXIMAE; k++)
     {
         Tabula* t = &tabulae[k];
@@ -497,9 +465,9 @@ _fasciculum_struere (
         t->iunctura     = prima + k;
         t->n[ZEPHYRUM]  = _locus(s, fasciculus);
         t->n[I]         = _locus(s, fasciculus + I);
-        t->d[ZEPHYRUM] = schistus_iuncturae_locus(&s->campus, campi,
+        t->d[ZEPHYRUM] = schistus_iuncturae_locus(&s->petra.campus, campi,
             prima + k);
-        t->d[I] = schistus_iuncturae_locus(&s->campus, campi,
+        t->d[I] = schistus_iuncturae_locus(&s->petra.campus, campi,
             prima + k + I);
         medium = (t->d[ZEPHYRUM] + t->d[I]) * 0.5f;
         /* tabula cuius medium intra est; et quae originem tegit
@@ -538,7 +506,7 @@ _commissuras_aperire (
 {
     f32 profundum = schistus_unitates(_maior(0.0f, _minor(3.0f,
         s->v[PAR_HIATUS])));
-    f32 latitudo = _maior(s->gradus * 1.6f, 0.34f);
+    f32 latitudo = _maior(s->petra.gradus * 1.6f, 0.34f);
     s32 k;
 
     si (!(profundum > 0.0f))
@@ -555,9 +523,9 @@ _commissuras_aperire (
         /* supra faciem communem: dorsum fasciculi inferioris (clivus)
          * integrum manet */
         solidum_sulcare(solidum, corpus, _punctum(0.0f, 0.0f, 1.0f),
-            _locus(s, k) + latitudo * 0.5f + s->gradus * 0.5f,
+            _locus(s, k) + latitudo * 0.5f + s->petra.gradus * 0.5f,
             latitudo, profundum, 0.5f, 5.0f, fixus_dispersio((i32)k,
-            RIVUS_COMMISSURAE, s->semen));
+            RIVUS_COMMISSURAE, s->petra.semen));
     }
 }
 
@@ -571,8 +539,8 @@ _iuncturas_aperire (
 {
     f32 profundum = schistus_unitates(_maior(0.0f, _minor(3.0f,
         s->v[PAR_HIATUS]))) * 0.6f;
-    f32 latitudo  = _maior(s->gradus * 1.5f, 0.25f);
-    f32 cardo     = s->alta * 0.5f * s->campus.sinus;
+    f32 latitudo  = _maior(s->petra.gradus * 1.5f, 0.25f);
+    f32 cardo     = s->alta * 0.5f * s->petra.campus.sinus;
     s32 k;
     s32 i;
 
@@ -582,14 +550,14 @@ _iuncturas_aperire (
     }
     per (k = primus; k <= ultimus; k++)
     {
-        s32 prima = -(s32)(s->longa / s->campus.spatium) - III;
+        s32 prima = -(s32)(s->longa / s->petra.campus.spatium) - III;
 
         per (i = ZEPHYRUM; i < TABULAE_MAXIMAE; i++)
         {
               PolyhedrumPlanum plana[IV];
             StereometriaVector normalis;
                            f32 d = schistus_iuncturae_locus(
-                               &s->campus, s->basis + k, prima + i);
+                               &s->petra.campus, s->petra.basis + k, prima + i);
 
             si (d > s->longa)
             {
@@ -600,13 +568,13 @@ _iuncturas_aperire (
             {
                 perge;
             }
-            normalis = _normalis_iuncturae(s, k, prima + i);
+            normalis = schistus_petrae_iunctura(&s->petra, k, prima + i);
             plana[ZEPHYRUM] = _planum(normalis, _punctum(d
                 + latitudo * 0.5f, cardo, 0.0f));
             plana[I] = _planum(stereometria_scalare(normalis, -1.0f),
                 _punctum(d - latitudo * 0.5f, cardo, 0.0f));
             plana[II] = _planum(_punctum(0.0f, 0.0f, 1.0f), _punctum(
-                0.0f, 0.0f, _locus(s, k + I) + s->gradus));
+                0.0f, 0.0f, _locus(s, k + I) + s->petra.gradus));
             plana[III] = _planum(_punctum(0.0f, 0.0f, -1.0f), _punctum(
                 0.0f, 0.0f, _locus(s, k)));
             solidum_demere(solidum, plana, IV, stereometria_vector(
@@ -615,38 +583,6 @@ _iuncturas_aperire (
     }
 }
 
-/* GRADUS V: undae lenes, et punctum solidi in mundum versum. Vertex
- * secundum normalem laminarum movetur, omnes fasciculi simul:
- * commissurae parallelae manent */
-interior StereometriaVector
-_in_mundum (
-      constans Scopulus* s,
-     StereometriaVector  p)
-{
-    f32 alta = _maior(0.0f, s->v[SCHISTUS_UNDA_ALTA])
-        / (12.0f * SCHISTUS_PEDES_PER_UNITATEM);
-    f64 longa = (f64)schistus_unitates(_maior(0.5f,
-        s->v[SCHISTUS_UNDA_LONGA]));
-    f64 d = (f64)p.z;
-    f64 t = (f64)p.x;
-    f64 phasis = DUO_PI * (f64)_fortuna(s, ZEPHYRUM, ZEPHYRUM,
-        RIVUS_UNDAE);
-    f64 altera = DUO_PI * (f64)_fortuna(s, I, ZEPHYRUM, RIVUS_UNDAE);
-    f64 unda;
-
-    /* unda princeps secundum ascensum, altera longior secundum
-     * directionem; summa in [-1, 1] */
-    unda = 0.6 * mathematica_sinus(DUO_PI * t / longa + phasis
-            + 0.8 * mathematica_sinus(DUO_PI * d / (longa * 2.3)))
-        + 0.4 * mathematica_sinus(DUO_PI * d / (longa * 1.7)
-            + altera);
-    redde stereometria_addere(
-        stereometria_scalare(s->campus.directio, p.z),
-        stereometria_addere(
-            stereometria_scalare(s->campus.ascensus, p.x),
-            stereometria_scalare(s->campus.normalis, p.y + alta
-                * (f32)unda)));
-}
 
 /* craticula scopulum totum tenens; cella crescit donec capitur */
 interior Solidum*
@@ -656,187 +592,39 @@ _craticulam_creare (
 {
     hic_manens constans f32 GRADUS[IV]  = { 0.5f, 0.35f, 0.25f, 0.18f };
                         f32 sinus       =
-                            s->campus.sinus;
+                            s->petra.campus.sinus;
                         f32 cosinus     =
-                            s->campus.cosinus;
+                            s->petra.campus.cosinus;
                         s32 conatus;
 
-    s->gradus = GRADUS[_numerus(s->v[PAR_CELLA], ZEPHYRUM, III)];
+    s->petra.gradus = GRADUS[_numerus(s->v[PAR_CELLA], ZEPHYRUM, III)];
     per (conatus = ZEPHYRUM; conatus < XVI; conatus++)
     {
         /* sectio: capsa (u, y) in axes petrae versa */
-        f32 margo = 0.5f + II * s->gradus;
+        f32 margo = 0.5f + II * s->petra.gradus;
         f32 t_imum;
         f32 n_imum;
         f32 lata;
         f32 alta;
         f32 longa;
 
-        s->imum  = -INFRA_CELLAE * s->gradus;
-        t_imum   = -s->pes * cosinus + s->imum * sinus - margo;
-        n_imum   = -s->lata * sinus + s->imum * cosinus - margo;
+        s->petra.imum  = -INFRA_CELLAE * s->petra.gradus;
+        t_imum   = -s->pes * cosinus + s->petra.imum * sinus - margo;
+        n_imum   = -s->lata * sinus + s->petra.imum * cosinus - margo;
         lata     = (s->lata * cosinus + s->alta * sinus + margo
-            - t_imum) / s->gradus + 2.0f;
+            - t_imum) / s->petra.gradus + 2.0f;
         alta     = (s->pes * sinus + s->alta * cosinus + margo
-            - n_imum) / s->gradus + 2.0f;
-        longa    = 2.0f * (s->longa + margo) / s->gradus + 2.0f;
+            - n_imum) / s->petra.gradus + 2.0f;
+        longa    = 2.0f * (s->longa + margo) / s->petra.gradus + 2.0f;
         si (lata * alta * longa < PUNCTA_MAXIMA)
         {
             redde solidum_creare(labor, (s32)lata, (s32)alta,
-                (s32)longa, s->gradus, _punctum(-s->longa - margo,
+                (s32)longa, s->petra.gradus, _punctum(-s->longa - margo,
                 t_imum, n_imum));
         }
-        s->gradus *= 1.15f;
+        s->petra.gradus *= 1.15f;
     }
     redde NIHIL;
-}
-
-/* materiae scopuli: TONI per faciem. Fasciculus et tabula tonum
- * suum habent (2.1.2), textura eadem */
-nomen structura {
-    s32 indices[SCHISTUS_FACIERUM][TONI];
-    s32 primus;       /* fasciculus primus et ultimus loci noti */
-    s32 ultimus;
-    f32 loci[FASCICULI_MAXIMI + III];
-} Vestis;
-
-interior b32
-_vestire (
-      constans Scopulus* s,
-         StatuaStructor* structor,
-                Piscina* labor,
-                    s32  primus,
-                    s32  ultimus,
-                 Vestis* vestis)
-{
-    hic_manens constans f32 GRADUS_TONI[TONI] = { 255.0f, 238.0f,
-        220.0f };
-    SchistusSuperficiesPetitio petitio;
-                           i32 facies;
-                           s32 k;
-
-    petitio.valores  = s->v;
-    petitio.semen    = s->semen;
-    petitio.latus    = SCHISTUS_SUPERFICIES_LATUS;
-    per (facies = ZEPHYRUM; facies < SCHISTUS_FACIERUM; facies++)
-    {
-        TexturaGenita tabulae;
-                  s32 materia;
-
-        petitio.facies = facies;
-        si (!schistus_superficies_generare(&petitio, labor, &tabulae))
-        {
-            redde FALSUM;
-        }
-        materia = statua_structor_materia_texturae(structor,
-            &tabulae.color);
-        si (   materia < ZEPHYRUM
-            || !statua_structor_tabulam_normalium(structor, materia,
-                &tabulae.normales, 1.0f)
-            || !statua_structor_tabulam_physicam(structor, materia,
-                &tabulae.physica, 1.0f))
-        {
-            redde FALSUM;
-        }
-        vestis->indices[facies][ZEPHYRUM] = materia;
-        per (k = I; k < TONI; k++)
-        {
-            vestis->indices[facies][k]
-                = statua_structor_materia_similis(structor, materia,
-                    GRADUS_TONI[k], GRADUS_TONI[k], GRADUS_TONI[k]);
-            si (vestis->indices[facies][k] < ZEPHYRUM)
-            {
-                redde FALSUM;
-            }
-        }
-    }
-    vestis->primus   = primus;
-    vestis->ultimus  = ultimus;
-    per (k = primus; k <= ultimus + I; k++)
-    {
-        vestis->loci[k - primus] = _locus(s, k);
-    }
-    redde VERUM;
-}
-
-/*
- * triangulum (in axibus petrae: x ascensus, y normalis, z directio)
- * materiam et coordinatas accipit; redde materiam.
- *
- * Planum laminae: s directio, t ascensus. Margo fractus: s secundum
- * faciem, t NORMALIS: striae ergo laminas sequuntur, quaecumque
- * inclinatio est, et cum unda flectuntur. Quaeque tabula t suum movet:
- * striae in iuncturis franguntur (10.2.4).
- */
-interior s32
-_triangulum_vestire (
-              constans Scopulus* s,
-                constans Vestis* vestis,
-    constans StereometriaVector* p,
-                            f32  coordinatae[VI])
-{
-    f32 tegula  = SCHISTUS_SUPERFICIES_TEGULA
-        / (12.0f * SCHISTUS_PEDES_PER_UNITATEM);
-    f32 cardo   = s->alta * 0.5f * s->campus.sinus;
-    StereometriaVector n = stereometria_normalizare(
-        stereometria_crux(stereometria_subtrahere(p[I], p[ZEPHYRUM]),
-            stereometria_subtrahere(p[II], p[ZEPHYRUM])));
-    /* medium, paulum in petram motum: tabula CUIUS facies est */
-    StereometriaVector m = stereometria_subtrahere(
-        stereometria_scalare(stereometria_addere(p[ZEPHYRUM],
-            stereometria_addere(p[I], p[II])), 1.0f / 3.0f),
-        stereometria_scalare(n, s->gradus * 0.6f));
-    s32 fasciculus  = vestis->primus;
-    s32 iunctura;
-    s32 clavis;
-    s32 tonus;
-    i32 facies = n.y > PLANUM_LAMINAE || n.y < -PLANUM_LAMINAE
-        ? SCHISTUS_FACIES_LAMINA : SCHISTUS_FACIES_FRACTURA;
-    b32 lateralis = n.x * n.x < n.z * n.z;
-    f32 motus_s;
-    f32 motus_t;
-    i32 k;
-
-    dum (fasciculus < vestis->ultimus && vestis->loci[fasciculus + I
-        - vestis->primus] <= m.y)
-    {
-        fasciculus++;
-    }
-    iunctura = -(s32)(s->longa / s->campus.spatium) - III;
-    per (k = ZEPHYRUM; k < TABULAE_MAXIMAE; k++)
-    {
-        StereometriaVector normalis = _normalis_iuncturae(s,
-            fasciculus, iunctura + I);
-        f32 d = schistus_iuncturae_locus(&s->campus,
-            s->basis + fasciculus, iunctura + I);
-
-        si (normalis.z * (m.z - d) + normalis.x * (m.x - cardo)
-            < 0.0f)
-        {
-            frange;
-        }
-        iunctura++;
-    }
-    clavis   = fasciculus * LXIV + iunctura;
-    motus_s  = _fortuna(s, clavis, ZEPHYRUM, RIVUS_VESTIS);
-    motus_t  = _fortuna(s, clavis, I, RIVUS_VESTIS);
-    tonus = fixus_coge((s32)(_fortuna(s, clavis, II, RIVUS_VESTIS)
-        * (f32)TONI), ZEPHYRUM, TONI - I);
-    per (k = ZEPHYRUM; k < III; k++)
-    {
-        si (facies == SCHISTUS_FACIES_LAMINA)
-        {
-            coordinatae[k * II]      = p[k].z / tegula + motus_s;
-            coordinatae[k * II + I]  = p[k].x / tegula + motus_t;
-        }
-        alioquin
-        {
-            coordinatae[k * II] = (lateralis ? p[k].x : p[k].z)
-                / tegula + motus_s;
-            coordinatae[k * II + I] = p[k].y / tegula + motus_t;
-        }
-    }
-    redde vestis->indices[facies][tonus];
 }
 
 interior Statua*
@@ -851,29 +639,25 @@ _gignere (
      StereometriaVector* anguli;
                Scopulus  s;
                     f32  fines[II];
-                 Vestis  vestis;
-                    f32  coordinatae[VI];
+          SchistusVestis vestis;
                     f32  rotunditas;
-                    s32  materia;
                     s32  primus;
                     s32  ultimus;
                     s32  k;
                     i32  triangula;
-                    i32  i;
 
-    si (!structor || !schistus_campum_parare(v, &s.campus))
+    si (   !structor
+        || !schistus_petram_parare(v, petitio->semen, &s.petra))
     {
         redde NIHIL;
     }
     s.v         = v;
-    s.semen     = petitio->semen;
     s.longa     = schistus_unitates(v[PAR_LONGITUDO]) * 0.5f;
     s.lata      = schistus_unitates(v[PAR_LATITUDO]) * 0.5f;
     s.alta      = schistus_unitates(v[PAR_ALTITUDO]);
     s.fractura  = _maior(0.0f, _minor(1.0f, v[PAR_FRACTURA]));
-    s.basis = (s32)(fixus_dispersio(s.semen, I, RIVUS_LOCI) & 1023u)
-        - DXII;
-    s.locus_basis  = schistus_fasciculi_locus(&s.campus, s.basis);
+    s.petra.longa  = s.longa;
+    s.petra.cardo  = s.alta * 0.5f * s.petra.campus.sinus;
     _regimen(&s);
     labor = piscina_generare_dynamicum("genitor_schistus",
         PISCINA_LABORIS);
@@ -889,11 +673,11 @@ _gignere (
     }
     /* fasciculi qui scopulum tangere possunt: ab angulo postico imo
      * ad angulum anticum summum */
-    fines[ZEPHYRUM] = -s.lata * s.campus.sinus
-        + s.imum * s.campus.cosinus;
-    fines[I]  = s.pes * s.campus.sinus + s.alta * s.campus.cosinus;
-    primus    = -I - (s32)(-fines[ZEPHYRUM] / s.campus.fasciculus);
-    ultimus   = (s32)(fines[I] / s.campus.fasciculus) + I;
+    fines[ZEPHYRUM] = -s.lata * s.petra.campus.sinus
+        + s.petra.imum * s.petra.campus.cosinus;
+    fines[I]  = s.pes * s.petra.campus.sinus + s.alta * s.petra.campus.cosinus;
+    primus    = -I - (s32)(-fines[ZEPHYRUM] / s.petra.campus.fasciculus);
+    ultimus   = (s32)(fines[I] / s.petra.campus.fasciculus) + I;
     si (ultimus - primus > FASCICULI_MAXIMI)
     {
         ultimus = primus + FASCICULI_MAXIMI;
@@ -913,7 +697,7 @@ _gignere (
         redde NIHIL;
     }
     (vacuum)solidum_purgare_ad_planum(solidum, stereometria_vector(
-        s.campus.sinus, s.campus.cosinus, 0.0f), 0.0f);
+        s.petra.campus.sinus, s.petra.campus.cosinus, 0.0f), 0.0f);
     si (   !solidum_reticulum_acutum(solidum, labor, 1.0f, &anguli,
                &triangula)
         || triangula < I)
@@ -921,31 +705,14 @@ _gignere (
         piscina_destruere(labor);
         redde NIHIL;
     }
-    si (!_vestire(&s, structor, labor, primus, ultimus, &vestis))
+    si (!schistus_vestem_parare(&s.petra, FALSUM, structor, labor,
+            &vestis))
     {
         piscina_destruere(labor);
         redde NIHIL;
     }
-    per (i = ZEPHYRUM; i < triangula; i++)
-    {
-        StereometriaVector a = _in_mundum(&s, anguli[i * III]);
-        StereometriaVector b = _in_mundum(&s, anguli[i * III + I]);
-        StereometriaVector c = _in_mundum(&s, anguli[i * III + II]);
-        StereometriaVector n;
-
-        /* alte sub humo nihil videtur */
-        si (a.y < s.imum && b.y < s.imum && c.y < s.imum)
-        {
-            perge;
-        }
-        materia = _triangulum_vestire(&s, &vestis, &anguli[i * III],
-            coordinatae);
-        n = stereometria_normalizare(stereometria_crux(
-            stereometria_subtrahere(b, a), stereometria_subtrahere(c,
-            a)));
-        statua_structor_triangulum(structor, materia, a, b, c,
-            stereometria_subtrahere(a, n), coordinatae);
-    }
+    schistus_petram_pingere(&s.petra, &vestis, structor, anguli,
+        triangula, primus, ultimus);
     piscina_destruere(labor);
     redde statua_structor_triangula(structor) > ZEPHYRUM
         ? statua_structor_finire(structor) : NIHIL;

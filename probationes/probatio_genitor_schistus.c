@@ -300,6 +300,7 @@ _sectio_parametra (
     };
     constans Genitor* g        = genitor_schistus();
              Piscina* piscina  = _piscina();
+             Piscina* labor    = _piscina();
            Genitores  index;
       GenitorPetitio  p;
       GenitorPetitio  q;
@@ -332,7 +333,8 @@ _sectio_parametra (
         {
             CREDO_VERUM (genitor_valorem_gradi(g, &q, i, IV));
         }
-        CREDO_FALSUM (_aequales(a, _gignere(&q, piscina)));
+        CREDO_FALSUM (_aequales(a, _gignere(&q, labor)));
+        piscina_vacare(labor);
     }
 
     CREDO_GRADUS("reliquiae clivum mutant, sed non laminas planas");
@@ -350,6 +352,7 @@ _sectio_parametra (
     q              = p;
     q.tempus_anni  = GENITOR_HIEMS;
     CREDO_VERUM (_aequales(a, _gignere(&q, piscina)));
+    piscina_destruere(labor);
     piscina_destruere(piscina);
 }
 

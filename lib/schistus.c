@@ -89,9 +89,9 @@ schistus_color (
     }
     tonus = valores[SCHISTUS_TONUS];
     tonus = !(tonus > 0.0f) ? 0.0f : tonus > 1.0f ? 1.0f : tonus;
-    color[ZEPHYRUM]  = 70.0f + 110.0f * tonus;
-    color[I]         = 73.0f + 109.0f * tonus;
-    color[II]        = 78.0f + 106.0f * tonus;
+    color[ZEPHYRUM] = 70.0f + 110.0f * tonus;
+    color[I] = 73.0f + 109.0f * tonus;
+    color[II] = 78.0f + 106.0f * tonus;
 }
 
 f32

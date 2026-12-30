@@ -45,3 +45,5 @@
 - Fran liked the direction but not the wood look. `striae` now varies in
   strength over the face (strong patches, nearly bare patches), default
   0.6, and shiny patches of the sheet faces carry a few mica flecks.
+- Shared parts moved to `schistus_petra` (rock axes, joints, waves,
+  textures). Outcrop pictures before and after are byte-identical.

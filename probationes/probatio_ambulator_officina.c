@@ -339,8 +339,8 @@ _sectio_schistus (
     CREDO_VERUM (genitor_tabella_lineam(&w->o.tabella, ZEPHYRUM,
         linea));
     CREDO_VERUM (strstr(linea, "set by world") != NIHIL);
-    w->o.tabella.aperta = FALSUM;
-    p.mundus = "schistus";
+    w->o.tabella.aperta  = FALSUM;
+    p.mundus             = "schistus";
     CREDO_NECESSE (ambulator_officina_parare(&w->o, &p));
     CREDO_VERUM (w->o.scaena != NIHIL);
     CREDO_FALSUM (w->o.tabella.fixa[ZEPHYRUM]);

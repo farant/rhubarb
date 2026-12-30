@@ -1,0 +1,6 @@
+<mundus titulus="three kinds of schist cliff: leaning out, from the side, leaning back" latus="128" tumuli="0" semen="1" tempus="1">
+  <vacuum x="-38" z="30" radius="3"/>
+  <res genitor="rupes_schisti" x="-38" z="-6" obstaculum="8" forma="1"><par titulus="nutus" valor="0"/><par titulus="inclinatio" valor="45"/><par titulus="longitudo" valor="48"/></res>
+  <res genitor="rupes_schisti" x="0" z="-6" obstaculum="8" forma="1"><par titulus="nutus" valor="90"/><par titulus="inclinatio" valor="45"/><par titulus="longitudo" valor="48"/></res>
+  <res genitor="rupes_schisti" x="38" z="-6" obstaculum="8" forma="1"><par titulus="nutus" valor="180"/><par titulus="inclinatio" valor="45"/><par titulus="longitudo" valor="48"/></res>
+</mundus>
