@@ -1267,10 +1267,10 @@ _sectio_statua_florum (
               i32  flores[III]   = { ZEPHYRUM, ZEPHYRUM, ZEPHYRUM };
               i32  vertices[IV]  = { ZEPHYRUM, ZEPHYRUM, ZEPHYRUM,
                   ZEPHYRUM };
-              i32  pravi         = ZEPHYRUM;
-              i32  k;
-              s32  cx;
-              s32  c_z;
+              i32 pravi         = ZEPHYRUM;
+              i32 k;
+              s32 cx;
+              s32 c_z;
 
     (vacuum)c;
     CREDO_VERUM (piscina != NIHIL);
@@ -1285,8 +1285,8 @@ _sectio_statua_florum (
         {
             si (   terrenum_res_cellae(&r, cx, c_z, &res)
                 && res.genus == TERRENUM_RES_FLOS
-                && res.x >= 0.0f && res.x < 64.0f
-                && res.z >= 0.0f && res.z < 64.0f)
+                && res.x     >= 0.0f && res.x < 64.0f
+                && res.z     >= 0.0f && res.z < 64.0f)
             {
                 flores[res.arbor]++;
             }
@@ -1312,8 +1312,9 @@ _sectio_statua_florum (
             memoriae_index v = (memoriae_index)statua->indices[
                 pars->index_primus + q] * III;
                        f32 supra = statua->positiones[v + I]
-                - terrenum_altitudo(&r, statua->positiones[v],
-                    statua->positiones[v + II]);
+                           - terrenum_altitudo(&r,
+                           statua->positiones[v],
+                           statua->positiones[v + II]);
 
             /* flos humilis stat, etiam in clivo summo quem fert
              * (1.2): scala 1.3, corolla 0.3 a caule deorsum pendens */

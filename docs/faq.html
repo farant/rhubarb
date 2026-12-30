@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2488 questions in 673 units · quomodo 1392 · cur 341 · quid 352 · possumne 403</p>
+<p class="nota">2492 questions in 674 units · quomodo 1395 · cur 341 · quid 353 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -408,6 +408,7 @@
 <li><a href="#muri">muri</a> <span class="nota">7</span></li>
 <li><a href="#muri_anguli">muri_anguli</a> <span class="nota">3</span></li>
 <li><a href="#muri_arcus">muri_arcus</a> <span class="nota">5</span></li>
+<li><a href="#muri_pes">muri_pes</a> <span class="nota">4</span></li>
 <li><a href="#musicxml">musicxml</a> <span class="nota">3</span></li>
 <li><a href="#musicxml_carmen">musicxml_carmen</a> <span class="nota">3</span></li>
 <li><a href="#natura">natura</a> <span class="nota">4</span></li>
@@ -5541,6 +5542,19 @@
 <div class="responsum">muri_lapidis_partes gives convex outlines in the face of the wall; run each through the depth of its layer. The model draws the same outlines, so what falls is what stood. vorago_murus.c turns them into bodies.<br><span class="nota">symbolum <code>muri_lapidis_partes</code> <code>muri_partem_contrahere</code> · via <a href="../lib/vorago_murus.c"><code>lib/vorago_murus.c</code></a></span></div></li>
 <li id="muri_arcus-5"><span class="status">cur</span>why does taking one stone bring the whole arch down?
 <div class="responsum">a ring only stands closed. When a wedge, the keystone or a support is gone, only the lowest wedges within thirty degrees of a standing springing stay, as they would by friction, and the wall above the ring loses its bed.<br><span class="nota">symbolum <code>muri_sustinere</code> · via <a href="../lib/muri.c"><code>lib/muri.c</code></a></span></div></li>
+</ol>
+
+<h2 id="muri_pes">muri_pes</h2>
+<p class="nota"><a href="../include/muri_pes.h"><code>include/muri_pes.h</code></a> · <a href="../lib/muri_pes.interrogationes.stml"><code>lib/muri_pes.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="muri_pes-1"><span class="status">quid</span>what does muri_pes add to the wall kit?
+<div class="responsum">walls on a slope. Courses stay level, each stone begins where the ground meets it, and the foot stones are cut to the slope a little below the ground. Off while pes.sequitur is 0.<br><span class="nota">symbolum <code>MuriPes</code> <code>muri_pedem_ponere</code> · via <a href="../include/muri_pes.h"><code>include/muri_pes.h</code></a></span></div></li>
+<li id="muri_pes-2"><span class="status">quomodo</span>how do I put a house on a slope with one level top?
+<div class="responsum">set pes.sequitur and pes.libratus, and pes.y to the height of the floor: courses count from there on every side. Give enough ordines for the wall above that height; the courses below it are added down to the ground. Doors and windows count from the same height.<br><span class="nota">symbolum <code>MuriPes</code> <code>MuriPraecepta</code> · via <a href="../tools/muri_specimen.c"><code>tools/muri_specimen.c</code></a></span></div></li>
+<li id="muri_pes-3"><span class="status">quomodo</span>how steep may the ground be?
+<div class="responsum">tested up to 3.5 units of rise per unit. Give enough ordines for the wall to reach over its highest ground: at 3.5 a house of ten units needs about 70 courses.<br><span class="nota">symbolum <code>MuriPraecepta</code> · via <a href="../probationes/probatio_muri_pes.c"><code>probationes/probatio_muri_pes.c</code></a></span></div></li>
+<li id="muri_pes-4"><span class="status">quomodo</span>how deep does the wall go into the ground?
+<div class="responsum">pes.mersio below the ground, half a course if 0. The ground is read along four lines through the thickness, so the uphill and the downhill face each have their own foot.<br><span class="nota">symbolum <code>muri_humus</code> <code>MuriPes</code> · via <a href="../lib/muri_pes.c"><code>lib/muri_pes.c</code></a></span></div></li>
 </ol>
 
 <h2 id="musicxml">musicxml</h2>
