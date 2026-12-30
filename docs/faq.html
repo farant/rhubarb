@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2466 questions in 665 units · quomodo 1375 · cur 339 · quid 349 · possumne 403</p>
+<p class="nota">2467 questions in 665 units · quomodo 1376 · cur 339 · quid 349 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -304,7 +304,7 @@
 <li><a href="#ianua">ianua</a> <span class="nota">3</span></li>
 <li><a href="#icones">icones</a> <span class="nota">4</span></li>
 <li><a href="#ictus">ictus</a> <span class="nota">1</span></li>
-<li><a href="#ignis">ignis</a> <span class="nota">3</span></li>
+<li><a href="#ignis">ignis</a> <span class="nota">4</span></li>
 <li><a href="#ignis_area">ignis_area</a> <span class="nota">1</span></li>
 <li><a href="#imago">imago</a> <span class="nota">6</span></li>
 <li><a href="#imago_collatio">imago_collatio</a> <span class="nota">4</span></li>
@@ -4176,6 +4176,8 @@
 <div class="responsum">Pass them as capsules (metae). The list of what was reached names each one with its strength from 0 to 1 and a direction; your game takes life and pushes them by its own rules.<br><span class="nota">symbolum <code>CorporaMeta</code> <code>ignes_gradi</code></span></div></li>
 <li id="ignis-3"><span class="status">cur</span>why does a row of barrels not go off all at once?
 <div class="responsum">A blast only shortens the fuse of its neighbours to mora_catenae steps, so the chain takes that long from one to the next. A larger number makes it slower.<br><span class="nota">symbolum <code>IgnisMores</code></span></div></li>
+<li id="ignis-4"><span class="status">quomodo</span>how do I make a barrel body that rolls well after a blast?
+<div class="responsum">ignis_dolium_ordinarium gives weight, friction and rolling resistance for a radius and height; change a field if you need to. ignis_dolium_struere makes the sixteen-sided solid and its material. Raise mores.limen so weakly hit barrels roll instead of catching fire.<br><span class="nota">symbolum <code>IgnisDolium</code> <code>ignis_dolium_ordinarium</code> <code>ignis_dolium_struere</code></span></div></li>
 </ol>
 
 <h2 id="ignis_area">ignis_area</h2>
