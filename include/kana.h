@@ -27,6 +27,8 @@
 
 #define KANA_PER_SCRIPTURAM   96u
 #define KANA_SIGNA            (II * KANA_PER_SCRIPTURAM)
+/* numeri signorum in plagulis hominum servantur (eruditio.h): numquam
+ * mutentur */
 /* intra scripturam: 0 .. 85 litterae ab ぁ ordine Unicode */
 #define KANA_PRODUCTIO        87u
 #define KANA_PUNCTA           90u

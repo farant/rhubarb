@@ -110,6 +110,7 @@ under the words a player has found and sounds over the letters learned.
 | `dictum` | Lays out one marked line (`[id\|written\|reading]`). Learning a word never moves the line. | `dictum_componere(&d, text, words, n, &form, piscina)` |
 | `dicta_tabula` | Reads words and lines from two TSV files. | `dicta_tabulam_legere(&t, words, lines, &bad, piscina)` |
 | `kana` | Hiragana and katakana: which letters make one sound, and what a player has learned of them. | `kana_unitas(text, at, &known, &unit)` |
+| `eruditio` | The one list of letters and words a player has learned, per language, with the order letters were found and how often each was practised. Saved in `possessiones`. | `eruditio_signum_discere(&e, LINGUA_IAPONICA, sign)`, `eruditio_verbum_discere(&e, LINGUA_IAPONICA, id)` |
 | `bulla` | Draws the speech bubble and its tail. | `bulla_pingere(&b, pixels, w, h, piscina)` |
 | `glyphotheca` | Keeps drawn letters for reuse. | `glyphotheca_initiare(&g, piscina, n, bytes)` |
 | `runae_linea` | Where a line of any script may break (Unicode). | See `runae_linea.h` |

@@ -5,8 +5,8 @@
  * mercem pretium VERUM dicit, pauperi consilium dat, vendito gratias
  * agit; otioso interdum aliquid narrat. Textus ex sarcina linguae
  * leguntur (linguae/iaponica/mercator.tsv, ordine SermoLinea).
- * Glossam solum habent verba et litterae quae lusor invenit: quomodo
- * inveniat ludus dicit (sermo_verba_discere, sermo_kana_discere).
+ * Glossam solum habent verba et litterae quae lusor didicit
+ * (eruditio.h, index unus ludi): ludus indicem quoque gradu dat.
  *
  * Bulla in tabula parva pingitur cum mutatur; dum oculus aut mercator
  * movetur, lamina sola locum mutat, nihil denuo pingitur.
@@ -14,7 +14,8 @@
  * USUS:
  *   sermo_mercatoris_incipere(&s, "linguae/iaponica", piscina);
  *   sermo_machinam_ligare(&s, pictrix);        (sine ea: nihil pingit)
- *   quoque gradu: sermo_mercatoris_gradui(&s, &status, ms);
+ *   quoque gradu: sermo_eruditionem_ponere(&s, &eruditio);
+ *       sermo_mercatoris_gradui(&s, &status, ms);
  *   post scaenam: sermo_mercatoris_pingere(&s, &oculus, x, y,
  *       latitudo, altitudo);
  *   sermo_mercatoris_claudere(&s);             (ante pictricem)
@@ -28,6 +29,7 @@
 #include "latina.h"
 #include "chorda.h"
 #include "dicta_tabula.h"
+#include "eruditio.h"
 #include "kana.h"
 #include "lamina.h"
 #include "loquela.h"
@@ -71,6 +73,7 @@ nomen structura {
             Piscina* officina;
         DictaTabula  dicta;
             Loquela  loquela;
+           Eruditio  eruditio;       /* ut ultimo data est */
           KanaScita  kana;
              Lamina  lamina;
                 b32  machina;
@@ -112,17 +115,12 @@ vacuum
 sermo_mercatoris_claudere (
     SermoMercatoris* s);
 
-/* FALSUM: verbum ignotum in "id,id,..." */
-b32
-sermo_verba_discere (
-       SermoMercatoris* s,
-    constans character* indices);
-
-/* litterae ipsae UTF-8, aut "all" */
+/* quid lusor didicerit; idem index iterum datus nihil mutat. Linea
+ * quae nunc dicitur statim explicatur */
 vacuum
-sermo_kana_discere (
-       SermoMercatoris* s,
-    constans character* litterae);
+sermo_eruditionem_ponere (
+      SermoMercatoris* s,
+    constans Eruditio* eruditio);
 
 vacuum
 sermo_mercatoris_gradui (

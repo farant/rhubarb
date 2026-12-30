@@ -25,6 +25,38 @@ _via (
         c->piscina);
 }
 
+/* omnia signa saepissime exercita, verba usque ad finem: maximum quod
+ * servari potest */
+interior vacuum
+_eruditionem_implere (
+    Eruditio* e)
+{
+    character id[XXXII];
+       chorda c;
+          i32 k;
+          i32 j;
+
+    per (k = ZEPHYRUM; k < ERUDITIO_SIGNA; k++)
+    {
+        i32 signum = (k * 77u + 5u) % ERUDITIO_SIGNA;
+
+        (vacuum)eruditio_signum_discere(e, LINGUA_IAPONICA, signum);
+        per (j = ZEPHYRUM; j < CCC; j++)
+        {
+            (vacuum)eruditio_signum_exercere(e, LINGUA_IAPONICA,
+                signum);
+        }
+    }
+    (vacuum)eruditio_signum_discere(e, LINGUA_GRAECA, III);
+    c.datum = (i8*)id;
+    per (k = ZEPHYRUM; k < M; k++)
+    {
+        c.mensura = (i32)sprintf(id, "verbum-%u",
+            (insignatus integer)k);
+        (vacuum)eruditio_verbum_discere(e, LINGUA_IAPONICA, c);
+    }
+}
+
 interior vacuum
 _implere (
     Possessiones* p)
@@ -50,6 +82,7 @@ _implere (
     p->locus.x         = -12345;
     p->locus.z         = 138612;
     p->locus.gyrus     = CCCLIX;
+    _eruditionem_implere(&p->eruditio);
 }
 
 interior vacuum

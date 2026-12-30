@@ -861,6 +861,8 @@ nomen structura {
     /* CASTRA MERCATORUM (-castra); cum portis antrorum traduntur */
           AmbulatorCastra castra;
            SermoMercatoris sermo;
+    /* -verba, -kana: ad inspiciendum; non servantur */
+                  Eruditio eruditio_addita;
     /* CORVI SUPRA ORA (-corvi) */
            AmbulatorCorvi  corvi;
              StatuaLocata  aliena[ANTRA_VICINA + CASTRA_VICINA];
@@ -4374,6 +4376,48 @@ _aliena_tradere (
         cursus->tempus_anni);
 }
 
+/* -verba "id,id" aut "all", -kana litterae aut "all": supra ea quae
+ * lusor didicit */
+interior vacuum
+_eruditionem_addere (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+       KanaScita  scita;
+     DictaTabula* dicta = &cursus->sermo.dicta;
+          chorda  malum;
+             i32  k;
+
+    si (   optiones->verba
+        && !dicta_verba_discere(dicta, optiones->verba, &malum))
+    {
+        fprintf(stderr, "ambulator: -verba: unknown word %.*s\n",
+            (integer)malum.mensura, (constans character*)malum.datum);
+    }
+    per (k = ZEPHYRUM; k < dicta->verborum; k++)
+    {
+        si (dicta->verba[k].inventum)
+        {
+            (vacuum)eruditio_verbum_discere(&cursus->eruditio_addita,
+                LINGUA_IAPONICA, dicta->verba[k].id);
+        }
+    }
+    memset(&scita, ZEPHYRUM, magnitudo(scita));
+    si (optiones->kana)
+    {
+        kana_textum_discere(&scita, chorda_ex_literis(optiones->kana,
+            cursus->piscina));
+    }
+    per (k = ZEPHYRUM; k < KANA_SIGNA; k++)
+    {
+        si (kana_scita(&scita, k))
+        {
+            (vacuum)eruditio_signum_discere(&cursus->eruditio_addita,
+                LINGUA_IAPONICA, k);
+        }
+    }
+}
+
 /* sarcina linguae absens: mercator tacet, taberna patet */
 interior vacuum
 _sermonem_parare (
@@ -4388,16 +4432,7 @@ _sermonem_parare (
             ")\n");
         redde;
     }
-    si (   optiones->verba
-        && !sermo_verba_discere(&cursus->sermo, optiones->verba))
-    {
-        fprintf(stderr, "ambulator: -verba: unknown word in %s\n",
-            optiones->verba);
-    }
-    si (optiones->kana)
-    {
-        sermo_kana_discere(&cursus->sermo, optiones->kana);
-    }
+    _eruditionem_addere(cursus, optiones);
 }
 
 interior vacuum
@@ -7285,6 +7320,13 @@ _castra_curare (
             &cursus->constitutio.mercium.peculium, &status);
         status.pluit = cursus->aura_valet
             && aura_effectus(&cursus->aura).pluvia > PLUVIA_SERMONIS;
+    }
+    si (cursus->sermo.valet)
+    {
+        Eruditio e = cursus->possessiones.eruditio;
+
+        eruditio_unire(&e, &cursus->eruditio_addita);
+        sermo_eruditionem_ponere(&cursus->sermo, &e);
     }
     sermo_mercatoris_gradui(&cursus->sermo, &status, (i32)ms);
     si (!adsunt)

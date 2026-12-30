@@ -69,7 +69,7 @@
     <familia titulus="textus"
              descriptio="fons in lineamenta et pixela, linea composita cum lectione, glossa, sono; bulla loquentis"
              moduli="fusura lineamenta atramentum glyphotheca runae_linea runae_linea_tabulae
-                     kana dictum dicta_tabula bulla loquela"/>
+                     kana dictum dicta_tabula eruditio bulla loquela"/>
     <familia titulus="statua"
              moduli="statua statua_pictura statua_glb statua_glb_scriptor
                      statua_structor statua_mensura statua_iunctio statua_locatae statua_pictrix

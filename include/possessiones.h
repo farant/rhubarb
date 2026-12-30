@@ -26,6 +26,7 @@
 /* <aedilis corpus="lib/possessiones.c"/> */
 
 #include "artes.h"
+#include "eruditio.h"
 #include "latina.h"
 #include "ludus_servatus.h"
 #include "peculium.h"
@@ -39,8 +40,9 @@
  * fieri non potuit, possessiones_aperire NIHIL reddit.
  * I: arcus (possessiones.arcus); II: persona et titulus; III: ictus
  * (ramo solo, ante iunctionem); IV: locus; V: ictus
- * (possessiones.ictus) iuncti: plagula IV sine ictu esse potest */
-#define POSSESSIONES_GRADUS  V
+ * (possessiones.ictus) iuncti: plagula IV sine ictu esse potest; VI:
+ * tempus (ramo alio, nondum hic); VII: eruditio */
+#define POSSESSIONES_GRADUS  VII
 
 /* ubi lusor in mundo ultimum stetit. Centesimae et gradus integri: idem
  * locus eandem lineam dat */
@@ -64,6 +66,7 @@ nomen structura {
    character titulus[POSSESSIONES_TITULUS_MENSURA];  /* nomen lusoris;
                             * vacuum licet */
     PossessionesLocus locus;
+             Eruditio eruditio;    /* litterae et verba linguarum */
 } Possessiones;
 
 nomen structura PossessionesServatae PossessionesServatae;   /* opacum */

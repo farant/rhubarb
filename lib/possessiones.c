@@ -18,6 +18,14 @@
 #define ARCUS_TITULUS    "possessiones.arcus"
 #define ICTUS_TITULUS    "possessiones.ictus"
 #define GRADUS_TITULUS   "possessiones.gradus"
+#define SIGNA_IAPONICA   "possessiones.signa_iaponica"
+#define SIGNA_LATINA     "possessiones.signa_latina"
+#define SIGNA_HEBRAICA   "possessiones.signa_hebraica"
+#define SIGNA_GRAECA     "possessiones.signa_graeca"
+#define VERBA_IAPONICA   "possessiones.verba_iaponica"
+#define VERBA_LATINA     "possessiones.verba_latina"
+#define VERBA_HEBRAICA   "possessiones.verba_hebraica"
+#define VERBA_GRAECA     "possessiones.verba_graeca"
 #define EXEMPLARIA_MAXIMA  CXXVIII
 #define SCHEDA           LXIV
 #define VIA_MENSURA      (LUDUS_SERVATUS_VIA_MAXIMA + XXXII)
@@ -45,6 +53,14 @@ hic_manens constans ConstitutioDeclaratio VALORES[] = {
     VALOR_TEXTUS(LOCI_TITULUS, "95", "Where the player last stood"),
     VALOR_TEXTUS(ARCUS_TITULUS, "255", "The bow's skill tree"),
     VALOR_TEXTUS(ICTUS_TITULUS, "255", "The melee skill tree"),
+    VALOR_TEXTUS(SIGNA_IAPONICA, "2048", "Japanese letters learned"),
+    VALOR_TEXTUS(SIGNA_LATINA, "2048", "Latin letters learned"),
+    VALOR_TEXTUS(SIGNA_HEBRAICA, "2048", "Hebrew letters learned"),
+    VALOR_TEXTUS(SIGNA_GRAECA, "2048", "Greek letters learned"),
+    VALOR_TEXTUS(VERBA_IAPONICA, "4095", "Japanese words found"),
+    VALOR_TEXTUS(VERBA_LATINA, "4095", "Latin words found"),
+    VALOR_TEXTUS(VERBA_HEBRAICA, "4095", "Hebrew words found"),
+    VALOR_TEXTUS(VERBA_GRAECA, "4095", "Greek words found"),
     VALOR_NUMERUS(GRADUS_TITULUS, "Which additions this save has seen")
 };
 
@@ -61,6 +77,14 @@ hic_manens constans ResServata RES[] = {
     { "possessiones.calcei",    PECULIUM_CALCEI },
     { "possessiones.asseclae",  PECULIUM_ASSECLA },
     { "possessiones.fauces",    PECULIUM_FAUCES }
+};
+
+/* ordine Lingua */
+hic_manens constans character* constans SIGNA_TITULI[LINGUAE] = {
+    SIGNA_IAPONICA, SIGNA_LATINA, SIGNA_HEBRAICA, SIGNA_GRAECA
+};
+hic_manens constans character* constans VERBA_TITULI[LINGUAE] = {
+    VERBA_IAPONICA, VERBA_LATINA, VERBA_HEBRAICA, VERBA_GRAECA
 };
 
 #define RERUM    ((i32)(magnitudo(RES) / magnitudo(RES[ZEPHYRUM])))
@@ -286,6 +310,13 @@ _legere (
     _textum_ponere(p->titulus, POSSESSIONES_TITULUS_MENSURA,
         (constans character*)t.datum, t.mensura);
     _locum_legere(&p->locus, _textus(s, LOCI_TITULUS));
+    per (k = ZEPHYRUM; k < (i32)LINGUAE; k++)
+    {
+        eruditio_signa_legere(&p->eruditio, (Lingua)k, _textus(s,
+            SIGNA_TITULI[k]));
+        eruditio_verba_legere(&p->eruditio, (Lingua)k, _textus(s,
+            VERBA_TITULI[k]));
+    }
     artes      = _textus(s, ARTES_TITULUS);
     arcus      = _textus(s, ARCUS_TITULUS);
     ictus      = _textus(s, ICTUS_TITULUS);
@@ -557,6 +588,7 @@ possessiones_servare (
               character  arcus[ARTES_LINEA_MAXIMA];
               character  ictus[ARTES_LINEA_MAXIMA];
               character  locus[LOCI_MENSURA];
+              character  signa[LINGUAE][ERUDITIO_LITTERAE];
               character  summa[CXXVIII];
                     b32  factum;
                     i32  k;
@@ -592,6 +624,16 @@ possessiones_servare (
     _locum_scribere(&p->locus, locus);
     constitutio_grex_ponere(grex, LOCI_TITULUS,
         constitutio_valor_crudus(_ch(locus)));
+    /* grex textus tenet donec committitur: linguae cuique suus */
+    per (k = ZEPHYRUM; k < (i32)LINGUAE; k++)
+    {
+        eruditio_signa_scribere(&p->eruditio, (Lingua)k, signa[k]);
+        constitutio_grex_ponere(grex, SIGNA_TITULI[k],
+            constitutio_valor_crudus(_ch(signa[k])));
+        constitutio_grex_ponere(grex, VERBA_TITULI[k],
+            constitutio_valor_crudus(_ch(p->eruditio.linguae[k]
+                .verba)));
+    }
     si (!possessiones_artes_ignotae(s))
     {
         artes_arcum_scribere(&p->artes, arcus);
