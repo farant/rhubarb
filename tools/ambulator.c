@@ -65,7 +65,7 @@
  * -plaga P       pinetum (ordinarium) aut palus
  * -radius N      tesserae pictae in quamque partem (I .. V; V)
  * -hora H        DIES ET NOX (diurnum.h): hora diei initio (0 ..
- *                XXIII); sine -dies horologium stat. Pictor lucis
+ *                XXIII); horologium currit ut -dies dicit. Pictor lucis
  *                solus diem et noctem videt. Claves t et T horam
  *                unam promovent et reducunt (et horologium, si non
  *                datum, a meridie incipiunt)
@@ -73,8 +73,15 @@
  *                materiarum) tollit et reddit.
  *                Clavis m TABULAS materiarum (relevum,
  *                asperitas, occlusio) tollit et reddit.
- * -dies N        dies totus N secundas durat; sine -hora ab hora
- *                IX incipit
+ *                Persona servata horam suam, tempus anni et dies in
+ *                eo secum habet (mundus ordinarius): haec -hora et
+ *                -tempus-anni vincunt, quae solum personae sine die
+ *                servato initium dant. Cum -passus nihil horum
+ *                legitur nec scribitur
+ * -dies N        dies totus N secundas durat (0: horologium stat);
+ *                sine -hora ab hora IX incipit. Ordinarie, cum homo
+ *                in terra infinita ludit, "dies.secundae" tabulae
+ *                communis (1200); in cursibus sine homine 0
  * -qualitas S    pictura simplicior (include/pictura_qualitas.h), ut
  *                "scala=0.5,umbrae=1024,simplex"; mundus idem manet
  * -tuber S       PICTURA SIMPLEX ("potato"): S est series quadrorum
@@ -607,8 +614,9 @@ nomen structura {
                    s64 sonus;       /* -sonus: volumen centesimis (0
                                      * tacet, ordinarium C, ad CC) */
                    s64 tempus_dies; /* -tempus-dies: dies per tempus
-                                     * anni (ordinarius III; 0: solo
-                                     * iussu mutatur) */
+                                     * anni (0: solo iussu mutatur;
+                                     * -I: "dies.tempori" tabulae
+                                     * communis, III) */
                    s64 transitus;   /* -transitus: ora foraminis in
                                      * unitatibus; 0: margo durus */
                    s64 specula;     /* -specula: unitates; oculus
@@ -629,7 +637,7 @@ nomen structura {
                    s64 hora;       /* -I: non data */
                    s64 nix;        /* centesimae; -I: non data
                                      * (nix plagulae mundi valet) */
-                   s64 dies;       /* secundae; 0: non datae */
+                   s64 dies;       /* secundae; -I: non datae */
                    i32 plaga;
                    s64 initium_x;  /* ubi persona in solo sine fine
                                      * incipit */
@@ -835,6 +843,11 @@ nomen structura {
                     f32 nix_coacta;
                     f32 hora;            /* 0 .. XXIV */
                     f32 dies_secundae;   /* 0: horologium stat */
+                    b32 dies_ex_tabula;      /* sine -dies; homo */
+                    b32 tempora_ex_tabula;   /* sine -tempus-dies */
+                    b32 dies_redditus;   /* dies personae apertae iam
+                                          * positus est: nunc servari
+                                          * licet */
                     f32 aquae_altitudo;  /* soli generati */
     /* tabella, index projectorum, mundi probationis (-genitor) */
               Genitores genitores;
@@ -3555,6 +3568,14 @@ _constitutionem_curare (
     Cursus* cursus)
 {
     (vacuum)ambulator_constitutionem_applicare(&cursus->constitutio);
+    si (cursus->dies_ex_tabula)
+    {
+        cursus->dies_secundae = (f32)cursus->constitutio.dies.secundae;
+    }
+    si (cursus->tempora_ex_tabula)
+    {
+        cursus->tempus_dies = (i32)cursus->constitutio.dies.tempori;
+    }
     castra_mores_ponere(&cursus->castra.index,
         &cursus->constitutio.castra);
     cursus->ambulator.latus.lusor.mores  = cursus->constitutio.lusor;
@@ -4615,8 +4636,11 @@ _terrenum_parare (
     _limen_spirare(cursus);
     _saxa_parare(cursus);
     _limen_spirare(cursus);
-    cursus->tempus_anni = (i32)optiones->tempus_anni;
-    cursus->tempus_dies = (i32)optiones->tempus_dies;
+    cursus->tempus_anni        = (i32)optiones->tempus_anni;
+    cursus->tempora_ex_tabula  = optiones->tempus_dies < ZEPHYRUM;
+    cursus->tempus_dies        = (i32)(cursus->tempora_ex_tabula
+        ? (s64)cursus->constitutio.dies.tempori
+        : optiones->tempus_dies);
     /* plantae castellorum iam acceptorum tempus anni discant */
     ambulator_castella_opera_dare(&cursus->castella,
         cursus->tempus_anni);
@@ -6828,6 +6852,35 @@ _locum_curare (
     }
 }
 
+/* quoque quadro, postquam dies personae positus est: dies mundi in
+ * possessiones. Velo moto exspectatur: tempus anni nondum mutatum est.
+ * Dies novus aut tempus novum statim in plagulam it */
+interior vacuum
+_diem_curare (
+    Cursus* cursus)
+{
+    PossessionesTempus* t = &cursus->possessiones.tempus;
+    PossessionesTempus  prior;
+         AmbulatorDies  dies;
+
+    si (   !cursus->dies_redditus || !cursus->horologium
+        || !cursus->servatae || !_in_terra(cursus)
+        || cursus->veli_status != VELUM_NULLUM)
+    {
+        redde;
+    }
+    prior             = *t;
+    dies.hora         = cursus->hora;
+    dies.tempus_anni  = cursus->tempus_anni;
+    dies.dies_acti    = cursus->dies_acti;
+    ambulator_diem_scribere(t, &dies);
+    si (   prior.notus
+        && (prior.dies != t->dies || prior.anni != t->anni))
+    {
+        _possessiones_condere(cursus);
+    }
+}
+
 interior vacuum
 _hypogeum_intrare (
     Cursus* cursus)
@@ -7124,6 +7177,24 @@ _tabulam_parare (
     redde cursus->tabula && _aedificare(cursus);
 }
 
+interior b32
+_homo_ludit (
+    constans Optiones* optiones)
+{
+    redde optiones->occulta_latitudo == ZEPHYRUM && !optiones->ficta
+        && optiones->secundae == ZEPHYRUM
+        && optiones->fumus == ZEPHYRUM && !optiones->passus.activus;
+}
+
+/* hora qua incipit persona sine die servato */
+interior f32
+_hora_initii (
+    constans Optiones* optiones)
+{
+    redde optiones->hora >= ZEPHYRUM
+        ? (f32)optiones->hora + (f32)optiones->minuta / 60.0f : 9.0f;
+}
+
 /* mores ex optionibus: aura, ventus, umbrae, hora */
 interior vacuum
 _mores_ponere (
@@ -7161,12 +7232,15 @@ _mores_ponere (
     moderamen_fictum_ponere(&cursus->fictum, optiones->ficta);
     cursus->nix_coacta = optiones->nix >= ZEPHYRUM
         ? (f32)optiones->nix / 100.0f : -1.0f;
-    si (optiones->hora >= ZEPHYRUM || optiones->dies > ZEPHYRUM)
+    cursus->dies_ex_tabula = optiones->dies < ZEPHYRUM
+        && optiones->terrenum >= ZEPHYRUM && _homo_ludit(optiones);
+    si (   optiones->hora >= ZEPHYRUM || optiones->dies > ZEPHYRUM
+        || cursus->dies_ex_tabula)
     {
-        _horam_ponere(cursus, optiones->hora >= ZEPHYRUM
-            ? (f32)optiones->hora + (f32)optiones->minuta / 60.0f
-            : 9.0f);
-        cursus->dies_secundae  = (f32)optiones->dies;
+        _horam_ponere(cursus, _hora_initii(optiones));
+        cursus->dies_secundae = cursus->dies_ex_tabula
+            ? (f32)cursus->constitutio.dies.secundae
+            : optiones->dies > ZEPHYRUM ? (f32)optiones->dies : 0.0f;
     }
 }
 
@@ -7500,6 +7574,7 @@ _servatum_claudere (
         cursus->piscina_servati = NIHIL;
     }
     possessiones_incipere(&cursus->possessiones);
+    cursus->dies_redditus = FALSUM;
 }
 
 /* plagula tenta aut laesa manet ut est: hoc cursu nihil servatur */
@@ -7610,8 +7685,53 @@ _positionem_curare (
     redde VERUM;
 }
 
-/* mundus ut initio: limaces, vita, tabernae. Tempus anni et hora
- * manent */
+/* dies personae apertae in mundum: servatus, aut dies initii. Passus
+ * fixus eum nescit: imagines comparandae eaedem manent */
+interior vacuum
+_diem_reddere (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    AmbulatorDies dies;
+              b32 servatus;
+        character linea[CXXVIII];
+
+    si (   !cursus->mundus_communis || !cursus->terra.tesserae
+        || cursus->tempus.passus.activus)
+    {
+        redde;
+    }
+    dies.hora         = _hora_initii(optiones);
+    dies.tempus_anni  = (i32)optiones->tempus_anni % IV;
+    dies.dies_acti    = ZEPHYRUM;
+    servatus = ambulator_diem_legere(&cursus->possessiones.tempus,
+        &dies);
+    si (servatus || cursus->horologium)
+    {
+        _horam_ponere(cursus, dies.hora);
+    }
+    si (dies.tempus_anni != cursus->tempus_anni)
+    {
+        _tempus_anni_ponere(cursus, dies.tempus_anni);
+        cursus->quadra_quieta = ZEPHYRUM;
+    }
+    cursus->dies_acti = dies.dies_acti;
+    si (!cursus->aura_coacta)
+    {
+        cursus->aura_valet = FALSUM;     /* aura diei statim plena */
+    }
+    cursus->dies_redditus = VERUM;
+    ambulator_pingendum_ponere(&cursus->ambulator);
+    sprintf(linea, "dies personae %s: hora %.2f, tempus anni %u,"
+        " dies %u", servatus ? "servatus" : "initii",
+        (duplex)dies.hora, (insignatus integer)dies.tempus_anni,
+        (insignatus integer)dies.dies_acti);
+    _notare(cursus, linea);
+    imprimere("ambulator: %s\n", linea);
+}
+
+/* mundus ut initio: limaces, vita, tabernae. Diem _diem_reddere
+ * ponit */
 interior vacuum
 _mundum_renovare (
                Cursus* cursus,
@@ -7703,6 +7823,7 @@ _electum_intrare (
         _mundum_renovare(cursus, optiones);
     }
     _personam_ludi_ponere(cursus, cursus->possessiones.persona);
+    _diem_reddere(cursus, optiones);
     si (cursus->terra.tesserae && _locus_valet(cursus))
     {
         _positionem_incipere(cursus, optiones, I);
@@ -7912,6 +8033,7 @@ _gradum_facere (
     eventa = _undam_curare(cursus, ms) || eventa;
     _personam_promovere(cursus);
     _locum_curare(cursus);
+    _diem_curare(cursus);
     eventa = _os_curare(cursus) || eventa;
     redde eventa;
 }
@@ -7994,6 +8116,10 @@ _vivere (
     _personam_ludi_ponere(cursus, optiones->persona ? optiones->persona
         : cursus->possessiones.persona);
     _electionem_incipere(cursus);
+    si (!cursus->in_electione)
+    {
+        _diem_reddere(cursus, optiones);
+    }
     /* platforma sine fonte: claves manent. Passus fixus moderamen
      * verum non legit, nec cursus occultus aut fictus */
     si (   !cursus->tempus.passus.activus
@@ -8166,6 +8292,7 @@ _optiones_legere (
     optiones->orbis               = ZEPHYRUM;
     optiones->tempus              = I;
     optiones->hora                = -I;
+    optiones->dies                = -I;
     optiones->gyrus               = -I;
     optiones->inclinatio          = INCLINATIO_NULLA;
     optiones->argumentorum        = argc;
@@ -8199,7 +8326,7 @@ _optiones_legere (
     optiones->ventus              = XVI;
     optiones->lactea              = C;
     optiones->tempus_anni         = I;
-    optiones->tempus_dies         = III;
+    optiones->tempus_dies         = -I;
     optiones->sonus               = C;
     optiones->via_sonorum         = NIHIL;
     optiones->via_liminis         = "tools/ambulator_limen.png";
@@ -8339,7 +8466,7 @@ _optiones_legere (
         }
         alioquin si (strcmp(argv[k], "-dies") == ZEPHYRUM)
         {
-            bene = _numerum_legere(valor, I, 1000000,
+            bene = _numerum_legere(valor, ZEPHYRUM, 1000000,
                 &optiones->dies);
         }
         alioquin si (strcmp(argv[k], "-iter") == ZEPHYRUM)
@@ -8965,15 +9092,6 @@ _servati_causa (
         ordinarius:
             redde "legi aut scribi non potest";
     }
-}
-
-interior b32
-_homo_ludit (
-    constans Optiones* optiones)
-{
-    redde optiones->occulta_latitudo == ZEPHYRUM && !optiones->ficta
-        && optiones->secundae == ZEPHYRUM
-        && optiones->fumus == ZEPHYRUM && !optiones->passus.activus;
 }
 
 /* an index personarum ante mundum pateat. Homo qui nihil de mundo
