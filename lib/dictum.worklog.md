@@ -41,3 +41,16 @@
   after 3 days a float holds only steps of 1/32 s, after 12 days 1/8 s,
   and the animation jumps although every frame is drawn. Count from the
   start of the run. Pictures made with `-fixus` cannot show this.
+
+## 2026-12-30: the bubble is sent to the graphics card once (`lamina`)
+
+- Measured on a MacBook (M2, 2560x1440, other builds running): letters
+  0.2 to 0.4 ms per frame, but `pictrix_tabulam_pingere` with a table as
+  large as the screen 2 to 5 ms of processor time and 3 ms or more of
+  graphics time, every frame, although the bubble changes only while a
+  line is being spoken.
+- `lamina` keeps one rectangle on the card. `loquela_area` says which
+  rectangle the bubble touched. The table in memory stays as large as
+  the screen; only the changed part travels, only when it changed.
+- `probatio_lamina` compares it with `pictrix_tabulam_pingere` pixel by
+  pixel; it needs a real graphics card (macOS, Windows).

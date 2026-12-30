@@ -7,8 +7,9 @@
  * apparet. Ludus verborum colligendorum HIC NON EST: tantum videtur
  * quomodo colloquium legatur.
  *
- * Bulla in tabula magnitudinis schirmi pingitur, una cum quadro
- * (pictrix_tabulam_pingere): pictrix nihil de textu scit.
+ * Bulla in tabula magnitudinis schirmi pingitur cum mutatur, et
+ * lamina (lamina.h) partem eius ad machinam TUM SOLUM mittit: pictrix
+ * nihil de textu scit.
  *
  * Usus: bin/mercator_loquens (-usus). Claves in fenestra scriptae sunt.
  */
@@ -16,6 +17,7 @@
 /* <aedilis obiectum="build/fabrica/provenientia/mercator_loquens.c"/> */
 
 #include "latina.h"
+#include "lamina.h"
 #include "bibliotheca_rerum.h"
 #include "captura.h"
 #include "chorda.h"
@@ -137,7 +139,7 @@ nomen structura {
 nomen structura {
             Piscina* piscina;
             Piscina* quadri;
-            Piscina* tabulae;          /* cum schirmus mutatur vacatur */
+            Piscina* tabulae;          /* cum schirmus mutatur */
         Proscaenium  pro;
            Ligamina  ligamina;
      HorologiumLudi  tempus;
@@ -146,6 +148,8 @@ nomen structura {
             Loquela  loquela;
           KanaScita  kana;             /* signa quae lusor didicit */
     TabulaPixelorum* schirmus;
+             Lamina  bulla;
+             Lamina  claves;
        FormaLocanda  solum;
        FormaLocanda  tentorium;
     MercatorPictura  mercator;
@@ -707,11 +711,12 @@ _schirmum_parare (
     cursus->schirmus    = tabula_pixelorum_creare_nuda(cursus->tabulae,
         latitudo, altitudo);
     cursus->componenda  = VERUM;
+    lamina_vacare(&cursus->claves);
     redde cursus->schirmus != NIHIL;
 }
 
 /* claves: eodem fonte, sine glossis */
-interior vacuum
+interior b32
 _claves_pingere (
     Cursus* cursus)
 {
@@ -735,7 +740,7 @@ _claves_pingere (
     si (!dictum_componere(&d, chorda_ex_literis(CLAVES, cursus->quadri),
         NIHIL, ZEPHYRUM, &f, cursus->quadri))
     {
-        redde;
+        redde FALSUM;
     }
     y = (s32)t->altitudo - (s32)d.altitudo - (s32)f.pixela / II;
     dictum_pingere(&d, &cursus->loquela.glyphae, (i8*)t->pixela,
@@ -744,6 +749,8 @@ _claves_pingere (
     dictum_pingere(&d, &cursus->loquela.glyphae, (i8*)t->pixela,
         t->latitudo, t->altitudo, (s32)f.pixela, y, LUX,
         d.nudus.mensura);
+    redde lamina_renovare(&cursus->claves, t, ZEPHYRUM, y,
+        t->latitudo, t->altitudo - (i32)y, cursus->quadri);
 }
 
 interior vacuum
@@ -755,6 +762,10 @@ _colloquium_pingere (
 {
     s32 x;
     s32 y;
+    s32 sinistra;
+    s32 summa;
+    i32 lata;
+    i32 alta;
 
     si (!_schirmum_parare(cursus, latitudo, altitudo))
     {
@@ -779,14 +790,29 @@ _colloquium_pingere (
     {
         tabula_pixelorum_vacare(cursus->schirmus, ZEPHYRUM);
         loquela_pingere(&cursus->loquela, cursus->schirmus, x, y);
-        _claves_pingere(cursus);
+        si (!loquela_area(&cursus->loquela, &sinistra, &summa, &lata,
+            &alta))
+        {
+            lamina_vacare(&cursus->bulla);
+        }
+        alioquin si (!lamina_renovare(&cursus->bulla, cursus->schirmus,
+            sinistra, summa, lata, alta, cursus->quadri))
+        {
+            cursus->fractum = VERUM;
+        }
+        /* claves semel, cum schirmus novus est */
+        si (   !lamina_plena(&cursus->claves)
+            && !_claves_pingere(cursus))
+        {
+            cursus->fractum = VERUM;
+        }
         cursus->mensurae.bullae_pictae++;
     }
     _partem_notare(cursus, PARS_LITTERAE);
     pictrix_horologium_incipere(cursus->pro.pictrix,
         HOROLOGIUM_TABULAE);
-    (vacuum)pictrix_tabulam_pingere(cursus->pro.pictrix,
-        cursus->schirmus, VERUM);
+    lamina_pingere(&cursus->bulla);
+    lamina_pingere(&cursus->claves);
     pictrix_horologium_finire(cursus->pro.pictrix, HOROLOGIUM_TABULAE);
     _partem_notare(cursus, PARS_TABULA);
 }
@@ -967,7 +993,9 @@ _fenestram_parare (
         || !proscaenium_fenestram_aperire(&cursus->pro, cursus->piscina,
             &configuratio)
         || !proscaenium_pictricem_aperire(&cursus->pro, cursus->piscina,
-            &optiones))
+            &optiones)
+        || !lamina_initiare(&cursus->bulla, cursus->pro.pictrix)
+        || !lamina_initiare(&cursus->claves, cursus->pro.pictrix))
     {
         redde FALSUM;
     }
@@ -1028,7 +1056,8 @@ _agere (
         redde _usus();
     }
     /* mora minima: schirmus ipse quadra dat (praesentatio exspectat).
-     * Mora XVI cum schirmo LX per secundam certaret et quadra perderet */
+     * Mora XVI cum schirmo LX per secundam certaret et quadra
+     * perderet */
     horologium_ludi_initiare(&cursus->tempus, &passus, MORA_MINIMA,
         NIHIL);
     cursus->captura.basis = o->basis;
@@ -1053,6 +1082,8 @@ _agere (
     {
         _mensuras_scribere(cursus);
     }
+    lamina_solvere(&cursus->bulla);
+    lamina_solvere(&cursus->claves);
     relictae = proscaenium_claudere(&cursus->pro);
     si (relictae > ZEPHYRUM)
     {

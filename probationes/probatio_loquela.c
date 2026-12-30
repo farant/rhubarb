@@ -168,6 +168,41 @@ _probare_picturam (
     loquela_destruere(&l);
 }
 
+/* area tegit quidquid pictum est, etiam cauda in margine */
+interior vacuum
+_probare_aream (
+    Loquela* l)
+{
+    hic_manens constans s32 CAPITA[V][II] = {
+        { 640, 400 }, { 3, 500 }, { 1277, 500 }, { 640, 5 },
+        { -200, 710 }
+    };
+    TabulaPixelorum t;
+                s32 x;
+                s32 y;
+                i32 latitudo;
+                i32 altitudo;
+                i32 k;
+                i32 j;
+                i32 extra = ZEPHYRUM;
+
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        t = _tabula(pixela);
+        loquela_pingere(l, &t, CAPITA[k][ZEPHYRUM], CAPITA[k][I]);
+        CREDO_VERUM(loquela_area(l, &x, &y, &latitudo, &altitudo));
+        per (j = ZEPHYRUM; j < PIXELA; j++)
+        {
+            s32 px = (s32)(j % LATITUDO);
+            s32 py = (s32)(j / LATITUDO);
+
+            extra += pixela[j] != ZEPHYRUM && (px < x || py < y
+                || px >= x + (s32)latitudo || py >= y + (s32)altitudo);
+        }
+    }
+    CREDO_AEQUALIS_I32(extra, ZEPHYRUM);
+}
+
 interior vacuum
 _probare_usum (
     CredoContextus* c)
@@ -178,6 +213,8 @@ _probare_usum (
                     i32  k;
                     s32  x;
                     s32  y;
+                    i32  latitudo;
+                    i32  altitudo;
                     i32  mali = ZEPHYRUM;
 
     CREDO_VERUM(loquela_initiare(&l, fons, c->piscina));
@@ -220,6 +257,7 @@ _probare_usum (
             + (s32)q->altitudo / II) == q);
     }
     CREDO_NIHIL(loquela_locus(&l, l.bulla.x, l.bulla.y));
+    _probare_aream(&l);
 
     CREDO_VERUM(loquela_dicere(&l, dicta.lineae[I].textus, dicta.verba,
         dicta.verborum, CLX, XC));
@@ -232,6 +270,7 @@ _probare_usum (
     CREDO_VERUM(loquela_mutata(&l, LXXX, XL));
     loquela_pingere(&l, &t, LXXX, XL);
     CREDO_FALSUM(loquela_mutata(&l, LXXX, XL));
+    CREDO_FALSUM(loquela_area(&l, &x, &y, &latitudo, &altitudo));
     CREDO_VERUM(loquela_finita(&l));
     loquela_destruere(&l);
     CREDO_FALSUM(loquela_initiare(&l, dicta.lineae[ZEPHYRUM].textus,

@@ -18,7 +18,11 @@
  *     si (loquela_mutata(&l, caput_x, caput_y))
  *         tabula_pixelorum_vacare(tabula, ZEPHYRUM);
  *         loquela_pingere(&l, tabula, caput_x, caput_y);
- *     pictrix_tabulam_pingere(pictrix, tabula, VERUM);
+ *         si (loquela_area(&l, &x, &y, &latitudo, &altitudo))
+ *             lamina_renovare(&lamina, tabula, x, y, latitudo,
+ *                 altitudo, piscina);
+ *         alioquin lamina_vacare(&lamina);
+ *     lamina_pingere(&lamina);
  */
 
 #ifndef LOQUELA_H
@@ -117,6 +121,17 @@ loquela_mutata (
     constans Loquela* l,
                  s32  os_x,
                  s32  os_y);
+
+/* Rectangulum schirmi quod loquela_pingere ultimo tetigit, cauda
+ * inclusa; partem extra schirmum habere potest. FALSUM: nihil pictum
+ * est */
+b32
+loquela_area (
+    constans Loquela* l,
+                 s32* x,
+                 s32* y,
+                 i32* latitudo,
+                 i32* altitudo);
 
 /* verbum notatum in puncto schirmi (mus); NIHIL si nullum. Valet post
  * loquela_pingere */
