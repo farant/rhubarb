@@ -473,9 +473,10 @@ _sectio_aqua (
     CREDO_VERUM(aliger_lusor_descendere(&t->u));
     _gradi(t, 60);
     CREDO_VERUM(!aliger_lusor_vehitur(&t->u) && t->u.adest);
-    dx = (f64)(t->l.corpus.x - t->u.machina.x);
-    d_z = (f64)(t->l.corpus.z - t->u.machina.z);
-    imprimere("  in aqua ad %.2f a machina\n", sqrt(dx * dx + d_z * d_z));
+    dx   = (f64)(t->l.corpus.x - t->u.machina.x);
+    d_z  = (f64)(t->l.corpus.z - t->u.machina.z);
+    imprimere("  in aqua ad %.2f a machina\n", sqrt(dx * dx
+        + d_z * d_z));
     CREDO_VERUM(sqrt(dx * dx + d_z * d_z) > 2.0);
     CREDO_VERUM(aliger_lusor_prope(&t->u, &t->l));
 }

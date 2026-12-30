@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2465 questions in 665 units · quomodo 1375 · cur 338 · quid 349 · possumne 403</p>
+<p class="nota">2466 questions in 665 units · quomodo 1375 · cur 339 · quid 349 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -678,7 +678,7 @@
 <li><a href="#vorago_structurae">vorago_structurae</a> <span class="nota">1</span></li>
 <li><a href="#vorago_tabella">vorago_tabella</a> <span class="nota">1</span></li>
 <li><a href="#vorago_tempora">vorago_tempora</a> <span class="nota">3</span></li>
-<li><a href="#vorago_umbra">vorago_umbra</a> <span class="nota">2</span></li>
+<li><a href="#vorago_umbra">vorago_umbra</a> <span class="nota">3</span></li>
 <li><a href="#widget">widget</a> <span class="nota">6</span></li>
 <li><a href="#windows_imago">windows_imago</a> <span class="nota">1</span></li>
 <li><a href="#xar">xar</a> <span class="nota">5</span></li>
@@ -8898,6 +8898,8 @@
 <div class="responsum">The steering of the best run is saved with its time. Before and during play it is replayed in a second game of its own, ahead of the player, and only the path of the hole is kept. The two games share nothing, so the ghost swallows and touches nothing.<br><span class="nota">symbolum <code>vorago_umbra_parare</code></span></div></li>
 <li id="vorago_umbra-2"><span class="status">cur</span>why is no ghost shown although a best time exists?
 <div class="responsum">The recording names its level by hash and ends with the hash of the finished game. If the level file differs, or the replay does not end at the same step with the same hash (another version of the game), the status is VORAGO_UMBRA_ALIENA and nothing is shown. Times saved before recordings existed have none.<br><span class="nota">symbolum <code>vorago_umbra_creare</code></span></div></li>
+<li id="vorago_umbra-3"><span class="status">cur</span>why are the rings of the ghost missing at the start of a level?
+<div class="responsum">Both holes start at the same place, and the rings would cover the player's own hole. So they shrink with the distance to its edge and are not drawn when they touch it. Only the picture changes: the ghost itself, the game and the recording do not.<br><span class="nota">symbolum <code>vorago_umbra_cedere</code></span></div></li>
 </ol>
 
 <h2 id="widget">widget</h2>
