@@ -80,6 +80,7 @@ _texturam_transcribere (
             &exitus->physica);
 }
 
+
 /* ==================================================
  * Opus: lapides secti iuncturis tenuibus
  *
@@ -170,8 +171,8 @@ _opus_generare (
     }
     per (y = ZEPHYRUM; y < LATUS; y++)
     {
-        s32 ordo = y / ORDO_ALTUS;
-        s32 v    = y % ORDO_ALTUS;
+        s32 ordo  = y / ORDO_ALTUS;
+        s32 v     = y % ORDO_ALTUS;
         s32 fines[LAPIDES + I];
         s32 motus = (s32)(fixus_dispersio((i32)ordo, XCIX, semen
             + RIVUS_LAPIDUM) % XL) + (ordo & I ? XLII : ZEPHYRUM);
@@ -188,8 +189,8 @@ _opus_generare (
         }
         per (x = ZEPHYRUM; x < LATUS; x++)
         {
-            s32 u     = (x + motus) & (LATUS - I);
-            s32 lapis = ZEPHYRUM;
+            s32 u      = (x + motus) & (LATUS - I);
+            s32 lapis  = ZEPHYRUM;
             s32 ora;
             s32 semi;
             s32 tegit;
@@ -208,8 +209,8 @@ _opus_generare (
              * detritus, ora strepitu mota */
             ora     = _minor(u - fines[lapis], fines[lapis + I] - I
                 - u) * VIII + IV;
-            semi    = _minor(v, ORDO_ALTUS - I - v) * VIII + IV;
-            c       = _minor(ora, semi);
+            semi  = _minor(v, ORDO_ALTUS - I - v) * VIII + IV;
+            c     = _minor(ora, semi);
             si (ora < LVI && semi < LVI)
             {
                 c = _minor(c, (ora + semi) / II - X);
@@ -250,6 +251,7 @@ _opus_generare (
     *eminentiae = s->altitudo;
     redde superficies_finire(s, FIXUS_UNUM * V / M, piscina, exitus);
 }
+
 
 /* ==================================================
  * Tectorium: calx super opus, passim lapsa
@@ -329,27 +331,29 @@ _tectorium_generare (
     /* opus nudum sub calce: tofus */
     hic_manens constans s32 TOFUS[III] = { 224, 170, 108 };
              memoriae_index pixela
-        = (memoriae_index)(OPPIDUM_TECTORII_LATITUDO
-        * OPPIDUM_TECTORII_ALTITUDO);
-                       s32* altitudo;
-                       s32* sordida;
-                       s32* undae;
+                 = (memoriae_index)(OPPIDUM_TECTORII_LATITUDO
+                 * OPPIDUM_TECTORII_ALTITUDO);
+                        s32* altitudo;
+                        s32* sordida;
+                        s32* undae;
                       Imago* imagines[OPPIDUM_TECTORII_COLORES + II];
-                       s32  x;
-                       s32  y;
-                       s32  k;
-                       s32  c;
+                        s32  x;
+                        s32  y;
+                        s32  k;
+                        s32  c;
 
     per (k = ZEPHYRUM; k < OPPIDUM_TECTORII_COLORES; k++)
     {
         imagines[k] = &exitus->tectorium[k];
     }
-    imagines[OPPIDUM_TECTORII_COLORES]      = &exitus->tectorium_normales;
-    imagines[OPPIDUM_TECTORII_COLORES + I]  = &exitus->tectorium_physica;
+    imagines[OPPIDUM_TECTORII_COLORES] =
+        &exitus->tectorium_normales;
+    imagines[OPPIDUM_TECTORII_COLORES + I] =
+        &exitus->tectorium_physica;
     per (k = ZEPHYRUM; k < OPPIDUM_TECTORII_COLORES + II; k++)
     {
-        imagines[k]->latitudo  = OPPIDUM_TECTORII_LATITUDO;
-        imagines[k]->altitudo  = OPPIDUM_TECTORII_ALTITUDO;
+        imagines[k]->latitudo = OPPIDUM_TECTORII_LATITUDO;
+        imagines[k]->altitudo = OPPIDUM_TECTORII_ALTITUDO;
         imagines[k]->pixela    = (i8*)piscina_allocare(piscina,
             pixela * IV);
         si (!imagines[k]->pixela)
@@ -357,9 +361,9 @@ _tectorium_generare (
             redde FALSUM;
         }
     }
-    sordida  = _campum_struere(labor, IV, IV, semen + RIVUS_SORDIUM);
-    undae    = _campum_struere(labor, XVI, II, semen + RIVUS_UNDARUM);
-    altitudo = (s32*)piscina_allocare(labor, pixela * magnitudo(s32));
+    sordida   = _campum_struere(labor, IV, IV, semen + RIVUS_SORDIUM);
+    undae     = _campum_struere(labor, XVI, II, semen + RIVUS_UNDARUM);
+    altitudo  = (s32*)piscina_allocare(labor, pixela * magnitudo(s32));
     si (!altitudo || !sordida || !undae)
     {
         redde FALSUM;
@@ -375,7 +379,7 @@ _tectorium_generare (
             memoriae_index lapis = (memoriae_index)(y % LATUS) * LATUS
                 + (memoriae_index)(x % LATUS);
             constans i8* p = opus->pixela + lapis * IV;
-            s32 u       = x * (FIXUS_UNUM / OPPIDUM_TECTORII_LATITUDO);
+            s32 u = x * (FIXUS_UNUM / OPPIDUM_TECTORII_LATITUDO);
             s32 lapsus  = fixus_moles(u, v, III, VI,
                 semen + RIVUS_LAPSUS);
             /* calx ubi lapsus parvus est; ora acuta */
@@ -394,8 +398,8 @@ _tectorium_generare (
                 sordes) + fixus_duc(C_PARTES(8), stria)
                     - fixus_duc(C_PARTES(9), ora)
                     + fixus_duc(C_PARTES(5), granum);
-            s32 apertura;
-            i8* f = exitus->tectorium_physica.pixela + locus * IV;
+            s32  apertura;
+             i8* f = exitus->tectorium_physica.pixela + locus * IV;
 
             altitudo[locus] = fixus_misce(eminentiae[lapis],
                 CALCIS_SUMMUM + fixus_duc(CALCIS_UNDA, unda)
@@ -669,12 +673,12 @@ oppidum_materiam_generare (
                 i32  semen,
      OppidumMateria* exitus)
 {
-    TexturaGenita  opus;
+          TexturaGenita  opus;
     MuriMateriaQuadrata  arcuum;
-    s32* eminentiae = NIHIL;
-    TexturaGenita  t;
-          Piscina* labor;
-              b32  bene;
+                    s32* eminentiae = NIHIL;
+          TexturaGenita  t;
+                Piscina* labor;
+                    b32  bene;
 
     si (!piscina || !exitus)
     {

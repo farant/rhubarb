@@ -2653,4 +2653,7 @@
   <vocabulum lemma="semilatus" lingua="latina" classis="substantivum" nota="dimidia latitudo (compositum domus: semi + latus); terrenum_umor.c 2026-12-30">
     <forma textus="semilatus" casus="nominativus" numerus="singularis" genus="neutrum"/>
   </vocabulum>
+  <vocabulum lemma="carrarius" lingua="latina" classis="adiectivum" nota="ad carros pertinens (Latinum medium): via carraria = via qua carri vehuntur (Anglice 'cart road'); oppidum_rete.h 2026-12-30">
+    <forma textus="carraria" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
 </glossarium>
