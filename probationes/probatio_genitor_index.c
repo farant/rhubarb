@@ -227,7 +227,7 @@ _sectio_volubilis (
     CredoContextus* c)
 {
     hic_manens constans s32 ALTITUDINES[] = {
-        90, 240, 540, 900, 1440
+        93, 240, 540, 900, 1440
     };
     GenitorIndex x;
              i32 j;

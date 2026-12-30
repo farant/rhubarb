@@ -171,9 +171,10 @@ genitor_index_primus (
     }
     visi       = (s32)(_visi(x) - _fixi(x));
     volubiles  = (s32)(x->numerus - _fixi(x));
+
     /* electus in medio, nisi ad fines */
-    primus     = x->electus - visi / II;
-    primus     = primus > volubiles - visi ? volubiles - visi : primus;
+    primus = x->electus - visi / II;
+    primus = primus > volubiles - visi ? volubiles - visi : primus;
     redde primus < ZEPHYRUM ? ZEPHYRUM : (i32)primus;
 }
 
@@ -279,6 +280,7 @@ genitor_index_pingere (
     primus     = genitor_index_primus(x);
     visi       = _visi(x);
     volubiles  = visi - _fixi(x);
+
     ly = LIMBUS;
     _textum(md, LIMBUS, ly, x->titulus, COLOR_TEXT);
     si (visi < x->numerus)
