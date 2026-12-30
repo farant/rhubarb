@@ -246,9 +246,9 @@ ambulator_aligerum_locare (
 
 vacuum
 ambulator_aligeri_personam (
-    AmbulatorAliger* a,
-                f32  facies,
-       StatuaLocata* locata)
+    constans AmbulatorAliger* a,
+                         f32  facies,
+                StatuaLocata* locata)
 {
     SessorSedes sedes;
 

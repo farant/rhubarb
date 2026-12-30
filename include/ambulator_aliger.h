@@ -115,8 +115,8 @@ ambulator_aligerum_locare (
 /* POST locare: persona vehens in sella ponitur; aliter nihil mutatur */
 vacuum
 ambulator_aligeri_personam (
-    AmbulatorAliger* a,
-                f32  facies,
-       StatuaLocata* locata);
+    constans AmbulatorAliger* a,
+                         f32  facies,
+                StatuaLocata* locata);
 
 #endif /* AMBULATOR_ALIGER_H */
