@@ -53,7 +53,7 @@ nomen structura {
                     i8* genera;    /* TERRENUM_TOFUS_* */
                    f32* pondera;   /* VI per triangulum:
                                     * StatuaMateria.tempestas */
-                   i32  triangula;
+                   i32 triangula;
 } TerrenumTofiReticulum;
 
 /* semper eadem ex semine; dimidia pars terrae tofus */

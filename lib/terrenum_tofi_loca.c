@@ -8,7 +8,7 @@
 #define RIVUS_LATI      821u
 #define RIVUS_PLANITIEI 823u
 #define RIVUS_GRADUS    827u
-#define RIVUS_IMI       829u
+#define RIVUS_FUNDI       829u
 
 #define PLANITIES       31.0f    /* supra aquam */
 #define IMUM            1.3f
@@ -215,7 +215,7 @@ _montis_clivus (
 
     /* concavus: summus clivus circa 0.27 */
     redde MONS_CAMPUS + (MONS_PES - MONS_CAMPUS) * s * (0.45f + 0.55f
-        * s) + 1.1f * _strepitus(x / 41.0f, z / 41.0f, RIVUS_IMI,
+        * s) + 1.1f * _strepitus(x / 41.0f, z / 41.0f, RIVUS_FUNDI,
             l->semen) * _gradatio(0.0f, 0.2f, t);
 }
 
@@ -433,8 +433,8 @@ _cavae_altitudo (
     f32 ora     = _cavae_ora(l, x, z);
     f32 d       = _a_cava(l, x, z);
     f32 t       = CAVAE_OSTIUM - z;
-    f32 campus  = CAVAE_CAMPUS + 1.0f * _strepitus(x / 33.0f,
-        z / 33.0f, RIVUS_IMI, l->semen) * _gradatio(0.0f, 20.0f, -ora);
+    f32 campus  = CAVAE_CAMPUS + _gradatio(0.0f, 20.0f, -ora)
+        * _strepitus(x / 33.0f, z / 33.0f, RIVUS_FUNDI, l->semen);
     f32 summum  = CAVAE_SUMMUM + 1.5f * _strepitus(x / 60.0f,
         z / 60.0f, RIVUS_PLANITIEI, l->semen);
     f32 semi    = CAVAE_SEMI + 0.7f * _strepitus(x / 9.0f, z / 9.0f,
@@ -522,11 +522,11 @@ terrenum_tofi_loci_altitudo (
     }
     /* imum: ad parietes ascendit; rivus in eo errat */
     pars   = _gradatio(-6.0f, 0.0f, ripa);
-    rivus  = d - 3.0f * _strepitus(z / 14.0f, 3.5f, RIVUS_IMI,
+    rivus  = d - 3.0f * _strepitus(z / 14.0f, 3.5f, RIVUS_FUNDI,
         l->semen);
     rivus  = rivus < 0.0f ? -rivus : rivus;
     imum   = IMUM + 2.4f * pars + 0.5f * _strepitus(x / 7.0f, z / 7.0f,
-        RIVUS_IMI + I, l->semen);
+        RIVUS_FUNDI + I, l->semen);
     imum   = imum * _gradatio(1.0f, 6.8f, rivus) - 0.8f * (1.0f
         - _gradatio(0.6f, 5.2f, rivus));
     /* scamnum medio pariete, alibi latum, alibi nullum */
@@ -603,7 +603,9 @@ terrenum_tofi_locus_ex_titulo (
     constans character* titulus)
 {
     hic_manens constans character* constans
-        TITULI[TERRENUM_TOFI_LOCORUM] = { "vallis", "lingua", "mons", "cava" };
+        TITULI[TERRENUM_TOFI_LOCORUM] = {
+        "vallis", "lingua", "mons", "cava"
+    };
     i32 k;
 
     per (k = ZEPHYRUM; titulus && k < TERRENUM_TOFI_LOCORUM; k++)
@@ -646,11 +648,11 @@ terrenum_tofi_locum_ponere (
     si (   !terrenum_minorem_loci_addere(regio, TERRENUM_LOCUS_PRATUM,
                LOCUS_AGRI)
         || (   genus == TERRENUM_TOFI_MONS
-            && !terrenum_minorem_loci_addere(regio, TERRENUM_LOCUS_PALUS,
-                LOCUS_UDUS))
+            && !terrenum_minorem_loci_addere(regio,
+                TERRENUM_LOCUS_PALUS, LOCUS_UDUS))
         || (   genus == TERRENUM_TOFI_CAVA
-            && !terrenum_minorem_loci_addere(regio, TERRENUM_LOCUS_RUPES,
-                LOCUS_VIAE)))
+            && !terrenum_minorem_loci_addere(regio,
+                TERRENUM_LOCUS_RUPES, LOCUS_VIAE)))
     {
         redde FALSUM;
     }

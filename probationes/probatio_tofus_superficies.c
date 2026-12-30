@@ -170,8 +170,8 @@ _sectio_determinatio (
     _ordinarii(valores);
     per (k = ZEPHYRUM; k < TOFUS_FACIERUM; k++)
     {
-        t  = _generata(c->piscina, valores, k);
-        h  = _digestum(&t, h);
+        t = _generata(c->piscina, valores, k);
+        h = _digestum(&t, h);
     }
     CREDO_AEQUALIS_I32 (h, DIGESTUM_FIXUM);
 }

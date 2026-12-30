@@ -286,8 +286,8 @@ tofus_superficies_generare (
     cinis.pumex    = _fixum(_valor(petitio->valores, TOFUS_PUMEX));
     cinis.laminae  = _fixum(_valor(petitio->valores, TOFUS_LAMINAE));
     /* 4.2.2: rotunda ad 0.4, sexies latior ad 0.9 */
-    cinis.planities = UNUM + X * _fixum(durities - 0.4f);
-    passus = UNUM / (s32)petitio->latus;
+    cinis.planities  = UNUM + X * _fixum(durities - 0.4f);
+    passus           = UNUM / (s32)petitio->latus;
     per (y = ZEPHYRUM; y < petitio->latus; y++)
     {
         per (x = ZEPHYRUM; x < petitio->latus; x++)

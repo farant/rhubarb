@@ -1358,8 +1358,8 @@ _molem_recipere (
                s32  petrae[III];
                b32  habet[III];
                s32  tofi[TERRENUM_TOFUS_GENERA];
-               b32  tofus = FALSUM;
-               i32  texturae = ZEPHYRUM;
+               b32  tofus     = FALSUM;
+               i32  texturae  = ZEPHYRUM;
                i32  k;
 
     si (!moles || moles->triangula < I)
