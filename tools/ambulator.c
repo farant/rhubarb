@@ -3094,7 +3094,7 @@ _oppidum_parare (
     materia = (OppidumMateria*)piscina_allocare(cursus->piscina,
         magnitudo(OppidumMateria));
     si (!materia || !oppidum_materiam_generare(cursus->piscina, rupes
-        ? &rupes->color : NIHIL, TOFUS_SUPERFICIES_TEGULA,
+        ? &rupes->color : NIHIL,
         cursus->oppidum.oppidum->praecepta.semen, materia))
     {
         redde;

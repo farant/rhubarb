@@ -245,11 +245,11 @@ _sectio_materia (
                i32  k;
 
     (vacuum)c;
-    CREDO_VERUM (oppidum_materiam_generare(piscina, NIHIL, 4.0f, VII,
+    CREDO_VERUM (oppidum_materiam_generare(piscina, NIHIL, VII,
         &m));
-    CREDO_VERUM (oppidum_materiam_generare(piscina, NIHIL, 4.0f, VII,
+    CREDO_VERUM (oppidum_materiam_generare(piscina, NIHIL, VII,
         &iterum));
-    CREDO_FALSUM (oppidum_materiam_generare(NIHIL, NIHIL, 4.0f, VII,
+    CREDO_FALSUM (oppidum_materiam_generare(NIHIL, NIHIL, VII,
         &m));
     per (k = ZEPHYRUM; k < OPPIDUM_TECTORII_COLORES; k++)
     {

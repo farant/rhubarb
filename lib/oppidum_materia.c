@@ -1,7 +1,6 @@
 /* oppidum_materia.c - vide oppidum_materia.h */
 #include "oppidum_materia.h"
 #include "fixus.h"
-#include "muri_materia.h"
 #include "superficies.h"
 #include <string.h>
 
@@ -9,6 +8,11 @@
 #define PIXELUM        (FIXUS_UNUM / LATUS)
 #define LIGNI_LATUS    CCLVI
 
+#define ORDINES        VIII    /* ordines lapidum in tegula */
+#define ORDO_ALTUS     (LATUS / ORDINES)
+#define LAPIDES        VI      /* per ordinem */
+
+#define RIVUS_LAPIDUM  97u
 #define RIVUS_LAPSUS   101u
 #define RIVUS_SORDIUM  103u
 #define RIVUS_TEGULAE  107u
@@ -18,6 +22,22 @@
 
 /* pars centesima FIXUS_UNUM */
 #define C_PARTES(n)    ((s32)(n) * FIXUS_UNUM / C)
+
+interior s32
+_minor (
+    s32 a,
+    s32 b)
+{
+    redde a < b ? a : b;
+}
+
+interior s32
+_maior (
+    s32 a,
+    s32 b)
+{
+    redde a > b ? a : b;
+}
 
 /* sRGB 0 .. 255 in punctum fixum */
 interior s32
@@ -60,6 +80,175 @@ _texturam_transcribere (
 }
 
 /* ==================================================
+ * Opus: lapides secti iuncturis tenuibus
+ *
+ * muri_materia.h idem facit, sed iuncturam latam et calcem canam habet
+ * (granitum); tofus serra sectus paene sine calce iacet.
+ * ================================================== */
+
+/* petra loci ad medium I normalizata, contrarietas dimidia; sine petra
+ * strepitus */
+interior vacuum
+_petram_legere (
+    constans Imago* petra,
+      constans s32* medius,
+               s32  x,
+               s32  y,
+               i32  signum,
+               s32* color)
+{
+    s32 c;
+
+    si (!petra)
+    {
+        s32 g = C_PARTES(94) + fixus_moles(x * PIXELUM, y * PIXELUM,
+            XVI, III, signum & VII) / VIII;
+
+        color[ZEPHYRUM] = color[I] = color[II] = g;
+        redde;
+    }
+    {
+        /* s tegulae sesquialter est: tot pixela petrae plura */
+        i32 p_x = ((i32)(x * III / II) + (signum & 0x3FFu))
+            % petra->latitudo;
+        i32 p_y = ((i32)y + ((signum >> X) & 0x3FFu))
+            % petra->altitudo;
+        constans i8* p = petra->pixela + ((memoriae_index)p_y
+            * petra->latitudo + p_x) * IV;
+
+        per (c = ZEPHYRUM; c < III; c++)
+        {
+            color[c] = FIXUS_DIMIDIUM + (s32)p[c] * FIXUS_DIMIDIUM
+                / medius[c];
+        }
+    }
+}
+
+interior b32
+_opus_generare (
+           Piscina* piscina,
+    constans Imago* petra,
+               i32  semen,
+     TexturaGenita* exitus)
+{
+    Superficies* s = superficies_creare(piscina, LATUS);
+            s32  medius[III];
+            s32  x;
+            s32  y;
+            s32  c;
+
+    si (!s)
+    {
+        redde FALSUM;
+    }
+    medius[ZEPHYRUM] = medius[I] = medius[II] = CC;
+    si (petra)
+    {
+        memoriae_index n = (memoriae_index)petra->latitudo
+            * petra->altitudo;
+        memoriae_index k;
+                   s64 summa[III];
+
+        si (!petra->pixela || n == ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+        summa[ZEPHYRUM] = summa[I] = summa[II] = ZEPHYRUM;
+        per (k = ZEPHYRUM; k < n * IV; k++)
+        {
+            si ((k & III) != III)
+            {
+                summa[k & III] += (s64)petra->pixela[k];
+            }
+        }
+        per (c = ZEPHYRUM; c < III; c++)
+        {
+            medius[c] = _maior((s32)(summa[c] / (s64)n), I);
+        }
+    }
+    per (y = ZEPHYRUM; y < LATUS; y++)
+    {
+        s32 ordo = y / ORDO_ALTUS;
+        s32 v    = y % ORDO_ALTUS;
+        s32 fines[LAPIDES + I];
+        s32 motus = (s32)(fixus_dispersio((i32)ordo, XCIX, semen
+            + RIVUS_LAPIDUM) % XL) + (ordo & I ? XLII : ZEPHYRUM);
+
+        /* fines lapidum: aequales, quisque suo motu */
+        per (c = ZEPHYRUM; c <= LAPIDES; c++)
+        {
+            fines[c] = c * LATUS / LAPIDES;
+            si (c > ZEPHYRUM && c < LAPIDES)
+            {
+                fines[c] += (s32)(fixus_dispersio((i32)ordo, (i32)c,
+                    semen + RIVUS_LAPIDUM) % XXXVI) - XVIII;
+            }
+        }
+        per (x = ZEPHYRUM; x < LATUS; x++)
+        {
+            s32 u     = (x + motus) & (LATUS - I);
+            s32 lapis = ZEPHYRUM;
+            s32 ora;
+            s32 semi;
+            s32 tegit;
+            s32 tonus;
+            s32 calor;
+            s32 color[III];
+            i32 signum;
+
+            dum (lapis < LAPIDES - I && u >= fines[lapis + I])
+            {
+                lapis++;
+            }
+            signum  = fixus_dispersio((i32)(ordo * C + lapis), VII,
+                semen + RIVUS_LAPIDUM);
+            /* distantia ab ora, octavae pixeli; angulus paulum
+             * detritus, ora strepitu mota */
+            ora     = _minor(u - fines[lapis], fines[lapis + I] - I
+                - u) * VIII + IV;
+            semi    = _minor(v, ORDO_ALTUS - I - v) * VIII + IV;
+            c       = _minor(ora, semi);
+            si (ora < LVI && semi < LVI)
+            {
+                c = _minor(c, (ora + semi) / II - X);
+            }
+            c      -= fixus_moles(x * PIXELUM, y * PIXELUM, XXIV, II,
+                semen + RIVUS_LAPIDUM) * XIV / FIXUS_UNUM;
+            tegit   = fixus_gradatio(II, XIV, c);
+            tonus   = C_PARTES(80) + (s32)((signum >> XX) & 0xFFFu)
+                * III;
+            calor   = C_PARTES(94) + (s32)((signum >> XII) & 0xFFu)
+                * XX;
+            _petram_legere(petra, medius, x, y, signum, color);
+            per (c = ZEPHYRUM; c < III; c++)
+            {
+                color[c] = fixus_duc(color[c], tonus);
+            }
+            color[II] = fixus_duc(color[II], calor);
+            {
+                /* iunctura: eiusdem coloris, paulo obscurior */
+                s32 calx[III];
+
+                calx[ZEPHYRUM]  = C_PARTES(74);
+                calx[I]         = C_PARTES(69);
+                calx[II]        = C_PARTES(64);
+                superficies_miscere(s, (i32)x, (i32)y, calx,
+                    C_PARTES(30), FIXUS_UNUM, C_PARTES(80), FIXUS_UNUM);
+            }
+            per (c = ZEPHYRUM; c < III; c++)
+            {
+                color[c] = _minor(color[c], FIXUS_UNUM);
+            }
+            superficies_miscere(s, (i32)x, (i32)y, color, C_PARTES(56)
+                + tegit / VIII + (color[ZEPHYRUM] - tonus) / IV
+                + (s32)((signum >> IV) & 0xFFu) * XX, C_PARTES(95),
+                FIXUS_UNUM, tegit);
+        }
+    }
+    redde superficies_finire(s, FIXUS_UNUM * V / M, piscina, exitus);
+}
+
+/* ==================================================
  * Tectorium: calx super opus, passim lapsa
  * ================================================== */
 
@@ -73,10 +262,10 @@ _tectorium_generare (
 {
     /* lacteus, ochra, rosa pallida */
     hic_manens constans s32 COLORES[OPPIDUM_TECTORII_COLORES][III] = {
-        { 236, 216, 176 }, { 226, 176, 100 }, { 222, 164, 128 }
+        { 224, 198, 150 }, { 214, 162, 92 }, { 210, 150, 116 }
     };
     /* opus nudum sub calce: tofus */
-    hic_manens constans s32 TOFUS[III] = { 226, 168, 102 };
+    hic_manens constans s32 TOFUS[III] = { 224, 170, 108 };
     Superficies* s = superficies_creare(piscina, LATUS);
             s32  x;
             s32  y;
@@ -90,12 +279,11 @@ _tectorium_generare (
     {
         per (x = ZEPHYRUM; x < LATUS; x++)
         {
-            /* tegula operis bis in tegulam tectorii it: quattuor
-             * pixela unum fiunt */
-            constans i8* p = opus->pixela + ((memoriae_index)((y * II)
+            /* tegula operis bis in latitudinem, quater in altitudinem
+             * tegulae tectorii it: octo pixela unum fiunt */
+            constans i8* p = opus->pixela + ((memoriae_index)((y * IV)
                 % LATUS) * LATUS + (memoriae_index)((x * II) % LATUS))
                     * IV;
-            constans i8* q = p + LATUS * IV;
             s32 lapsus  = fixus_moles(x * PIXELUM, y * PIXELUM, III, V,
                 semen + RIVUS_LAPSUS);
             /* calx ubi lapsus parvus est; ora fere acuta */
@@ -106,7 +294,8 @@ _tectorium_generare (
                 lapsus);
             s32 sordes  = fixus_moles(x * PIXELUM, y * PIXELUM, IV, IV,
                 semen + RIVUS_SORDIUM);
-            s32 stria   = fixus_strepitus(x * PIXELUM, ZEPHYRUM, LXIV, semen + RIVUS_SORDIUM);
+            s32 stria   = fixus_strepitus(x * PIXELUM, ZEPHYRUM, LXIV,
+                semen + RIVUS_SORDIUM);
             s32 nudus[III];
             s32 tinctus[III];
             s32 tonus   = C_PARTES(82) + fixus_duc(C_PARTES(22),
@@ -115,8 +304,15 @@ _tectorium_generare (
 
             per (c = ZEPHYRUM; c < III; c++)
             {
-                s32 medius = ((s32)p[c] + (s32)p[c + IV] + (s32)q[c]
-                    + (s32)q[c + IV]) / IV;
+                s32 medius = ZEPHYRUM;
+                s32 k;
+
+                per (k = ZEPHYRUM; k < IV; k++)
+                {
+                    medius += (s32)p[k * LATUS * IV + c]
+                        + (s32)p[k * LATUS * IV + c + IV];
+                }
+                medius /= VIII;
 
                 nudus[c]    = _octetus(medius * TOFUS[c] / CCLV);
                 tinctus[c]  = fixus_coge(fixus_duc(_octetus(
@@ -330,11 +526,10 @@ b32
 oppidum_materiam_generare (
             Piscina* piscina,
      constans Imago* petra,
-                f32  tegula,
                 i32  semen,
      OppidumMateria* exitus)
 {
-      MuriMateria  muri;
+    TexturaGenita  opus;
     TexturaGenita  t;
           Piscina* labor;
               b32  bene;
@@ -350,15 +545,13 @@ oppidum_materiam_generare (
     {
         redde FALSUM;
     }
-    bene = muri_materia_generare(labor, petra, tegula, semen, &muri)
-        && muri.strata.color.latitudo == LATUS
-        && muri.strata.color.altitudo == LATUS
-        && _texturam_transcribere(piscina, &muri.strata, &exitus->opus)
-        && _viam_generare(piscina, &muri.strata.color, semen,
+    bene = _opus_generare(labor, petra, semen, &opus)
+        && _texturam_transcribere(piscina, &opus, &exitus->opus)
+        && _viam_generare(piscina, &opus.color, semen,
             &exitus->via);
     per (k = ZEPHYRUM; bene && k < OPPIDUM_TECTORII_COLORES; k++)
     {
-        bene = _tectorium_generare(labor, &muri.strata.color, semen, k,
+        bene = _tectorium_generare(labor, &opus.color, semen, k,
             &t)
             && _imaginem_transcribere(piscina, &t.color,
                 &exitus->tectorium[k]);

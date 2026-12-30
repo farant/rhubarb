@@ -826,7 +826,34 @@ _domum (
     }
     intus = _inter(_inter(l[ZEPHYRUM], l[I], 0.5f), _inter(l[III],
         l[II], 0.5f), 0.5f);
-    _prisma(p->pictura, paries, l, imum, summum);
+    si (a->series == p->oppidum->praecepta.viae)
+    {
+        f32 medium[IV];
+
+        /* infra summam rupem paries petra est: sub labro rupis apparet */
+        per (k = ZEPHYRUM; k < IV; k++)
+        {
+            f32 rupes = imum[k];
+            s32 i;
+
+            per (i = ZEPHYRUM; i < III; i++)
+            {
+                Locus q  = _inter(l[k], intus, 0.12f * (f32)i);
+                f32 y    = _f(oppidum_solum(p->oppidum, (s32)(q.x
+                    * (f32)OPPIDUM_UNITAS), (s32)(q.z
+                    * (f32)OPPIDUM_UNITAS))) - 0.7f;
+
+                rupes = y > rupes ? y : rupes;
+            }
+            medium[k] = rupes < cornix - 1.0f ? rupes : cornix - 1.0f;
+        }
+        _latera(p->pictura, COLOR_RUPES, l, imum, medium);
+        _prisma(p->pictura, paries, l, medium, summum);
+    }
+    alioquin
+    {
+        _prisma(p->pictura, paries, l, imum, summum);
+    }
     _prisma(p->gressus, ZEPHYRUM, l, imum, summum);
     _tectum(p->pictura, tegulae, paries, l, cornix, _f(a->fastigium),
         a->tectum, 0.12f);
@@ -1291,12 +1318,12 @@ _colores (
      constans TexturaGenita* rupes)
 {
     hic_manens constans Tinctura TINCTURAE[COLORUM] = {
-        { FONS_OPUS, { 214.0f, 142.0f, 84.0f } },
-        { FONS_OPUS, { 224.0f, 156.0f, 94.0f } },
-        { FONS_OPUS, { 234.0f, 170.0f, 104.0f } },
-        { FONS_OPUS, { 242.0f, 184.0f, 116.0f } },
-        { FONS_OPUS, { 249.0f, 199.0f, 131.0f } },
-        { FONS_OPUS, { 255.0f, 214.0f, 146.0f } },
+        { FONS_OPUS, { 208.0f, 146.0f, 92.0f } },
+        { FONS_OPUS, { 216.0f, 157.0f, 101.0f } },
+        { FONS_OPUS, { 224.0f, 169.0f, 111.0f } },
+        { FONS_OPUS, { 232.0f, 181.0f, 121.0f } },
+        { FONS_OPUS, { 240.0f, 194.0f, 132.0f } },
+        { FONS_OPUS, { 248.0f, 206.0f, 144.0f } },
         { FONS_TECTORIUM, { 255.0f, 255.0f, 255.0f } },
         { FONS_TECTORIUM + I, { 255.0f, 255.0f, 255.0f } },
         { FONS_TECTORIUM + II, { 255.0f, 255.0f, 255.0f } },
@@ -1305,8 +1332,8 @@ _colores (
         { FONS_TEGULAE, { 255.0f, 238.0f, 214.0f } },
         { FONS_TEGULAE, { 224.0f, 214.0f, 206.0f } },
         { FONS_TEGULAE, { 246.0f, 246.0f, 232.0f } },
-        { FONS_VIA, { 226.0f, 202.0f, 168.0f } },
-        { FONS_VIA, { 234.0f, 208.0f, 172.0f } },
+        { FONS_VIA, { 204.0f, 170.0f, 128.0f } },
+        { FONS_VIA, { 212.0f, 178.0f, 134.0f } },
         { FONS_MOENIA, { 210.0f, 154.0f, 94.0f } },
         { FONS_NULLUS, { 34.0f, 26.0f, 20.0f } },
         { FONS_NULLUS, { 206.0f, 176.0f, 132.0f } },
@@ -1314,7 +1341,7 @@ _colores (
         { FONS_LIGNUM, { 84.0f, 112.0f, 78.0f } },
         { FONS_LIGNUM, { 116.0f, 138.0f, 142.0f } },
         { FONS_LIGNUM, { 142.0f, 104.0f, 70.0f } },
-        { FONS_OPUS, { 206.0f, 184.0f, 154.0f } }
+        { FONS_OPUS, { 196.0f, 164.0f, 124.0f } }
     };
     Fons petitiones[FONTIUM];
     s32 k;

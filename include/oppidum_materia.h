@@ -2,8 +2,8 @@
  * oppidum_materia.h - texturae oppidi: opus quadratum e tofo,
  * tectorium vetus, tegulae, strata viarum, lignum
  *
- * OPUS e muri_materia.h fit (lapides in octo ordinibus, petra loci
- * impleti); cetera hic:
+ * OPUS: lapides secti in octo ordinibus, iuncturis tenuibus, petra loci
+ * impleti. Cetera:
  *
  *   TECTORIUM  calx tincta, passim lapsa: sub ea idem opus apparet.
  *              Colores tres (lacteus, ochra, rosa pallida), relevum
@@ -38,7 +38,7 @@
 #define OPPIDUM_OPERIS_TEGULA_S     6.0f   /* lapides I x 0.5 */
 #define OPPIDUM_OPERIS_TEGULA_T     4.0f
 #define OPPIDUM_TECTORII_TEGULA_S   12.0f
-#define OPPIDUM_TECTORII_TEGULA_T   8.0f
+#define OPPIDUM_TECTORII_TEGULA_T   16.0f
 #define OPPIDUM_TEGULARUM_TEGULA_S  4.0f   /* octo imbrices */
 #define OPPIDUM_TEGULARUM_TEGULA_T  3.2f   /* quattuor ordines */
 #define OPPIDUM_LIGNI_TEGULA        2.0f
@@ -56,9 +56,8 @@ nomen structura {
 /*
  * oppidum_materiam_generare - texturas omnes in piscina facere
  *
- * @petra:  imago coloris petrae loci (repetens), aut NIHIL (lapis
- *          cinereus granosus)
- * @tegula: latus imaginis petrae in unitatibus mundi
+ * @petra:  imago coloris petrae loci (repetens, IV unitates per
+ *          latus), aut NIHIL (lapis granosus)
  *
  * Redde: FALSUM si argumentum NIHIL, petra prava aut memoria deficit
  */
@@ -66,7 +65,6 @@ b32
 oppidum_materiam_generare (
             Piscina* piscina,
      constans Imago* petra,
-                f32  tegula,
                 i32  semen,
      OppidumMateria* exitus);
 
