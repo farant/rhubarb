@@ -429,6 +429,22 @@ _formas_monstrare (
 /* NIHIL: filum unum */
 hic_manens Opifices* opifices = NIHIL;
 
+/* lapides soluti nondum devorati */
+interior i32
+_lapides_soluti (
+    constans VoragoLudus* ludus)
+{
+    i32 summa = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < ludus->campus->numerus; k++)
+    {
+        summa += ludus->campus->res[k].murus && !ludus->stantes[k]
+            && !ludus->cibi[k].devoratus ? I : ZEPHYRUM;
+    }
+    redde summa;
+}
+
 interior b32
 _ducem_ludere (
     VoragoLudus* ludus)
@@ -437,12 +453,16 @@ _ducem_ludere (
           f64 summa     = 0.0;
           f64 pessimus  = 0.0;
           i32 supra     = ZEPHYRUM;
+          i32 vigiles   = ZEPHYRUM;
+          i32 soluti    = ZEPHYRUM;
 
     memset(&dux, ZEPHYRUM, magnitudo(dux));
     dum (!ludus->vicit && ludus->gradus < GRADUS_DUCIS)
     {
         VoragoVoluntas v = vorago_acta_rotundare(vorago_dux_voluntas(
             &dux, ludus));
+         CorporaNumeri numeri;
+                   i32 laxi    = _lapides_soluti(ludus);
                    f64 initium = tempus_nunc();
 
         (vacuum)vorago_ludus_gradi(ludus, &v, opifices);
@@ -450,6 +470,10 @@ _ducem_ludere (
         summa     += initium;
         pessimus  = initium > pessimus ? initium : pessimus;
         supra     += initium > 4.0 ? I : ZEPHYRUM;
+        corpora_numeri(ludus->mundus, &numeri);
+        vigiles   = numeri.vigilantia > vigiles ? numeri.vigilantia
+            : vigiles;
+        soluti    = laxi > soluti ? laxi : soluti;
     }
     imprimere("  scripted hole: %s after %.1f s, %u left, hole %.2f m,"
         " end %08x\n", ludus->vicit ? "finished" : "NOT finished",
@@ -457,6 +481,8 @@ _ducem_ludere (
         (f64)ludus->fauces.radius, vorago_ludus_sigillum(ludus));
     imprimere("  step: mean %.3f ms, worst %.2f ms, %u over 4 ms\n",
         summa / (f64)ludus->gradus, pessimus, supra);
+    imprimere("  at once: at most %u things awake, %u stones loose\n",
+        vigiles, soluti);
     redde ludus->vicit;
 }
 
