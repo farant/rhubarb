@@ -1,5 +1,6 @@
 /* probatio_vorago_gradus.c - quisque campus infixus solo ductu
- * perficitur, eisdem bitis in omni machina; arbor subruta cadit */
+ * perficitur, eisdem bitis in omni machina; arbor subruta cadit;
+ * quod in ore haeret tandem cadit */
 
 #include "latina.h"
 #include "corpora.h"
@@ -16,6 +17,7 @@
 
 /* X minuta: dux multo citius finire debet */
 #define GRADUS_MAXIMI  36000u
+#define GRADUS_INCERTI 14000u
 
 /* status post quietem et in fine; pratum in probatio_vorago.c est */
 hic_manens constans structura {
@@ -24,8 +26,8 @@ hic_manens constans structura {
                    i32  finis;
 } CAMPI[] = {
     { "pratum", 0xEEAA0651u, 0x9B4250B6u },
-    { "pomarium", 0xCACD8866u, 0xF2AE1BB9u },
-    { "ovile", 0x169B6265u, 0x3AF9514Au },
+    { "pomarium", 0xCACD8866u, 0x5E8B66DAu },
+    { "ovile", 0x169B6265u, 0xF7F84602u },
     { "forum", 0x735AC830u, 0xA42D8C29u },
     { "lapicidina", 0x139064ADu, 0x1CD84135u }
 };
@@ -112,6 +114,66 @@ _sectio_arboris (
     CREDO_AEQUALIS_I32 (ludus.reliquae, I);
 }
 
+/* lusor manu incerta: hae viae olim numquam finiebantur, quia res in ore
+ * haerebant (arbor in coma; fons cum cistis) */
+interior i32
+_via_incerta (
+    i32 via)
+{
+    VoragoDux dux;
+          f32 error_x  = 0.0f;
+          f32 error_z  = 0.0f;
+          i32 alea     = via * 7919u + I;
+
+    memset(&dux, ZEPHYRUM, magnitudo(dux));
+    dum (!ludus.vicit && ludus.gradus < GRADUS_INCERTI)
+    {
+        VoragoVoluntas v = vorago_dux_voluntas(&dux, &ludus);
+
+        si (ludus.gradus % XXX == ZEPHYRUM)
+        {
+            alea     = alea * 1103515245u + 12345u;
+            error_x  = ((f32)((alea >> XVI) & 0x7fffu) / 32768.0f
+                - 0.5f) * 0.3f;
+            alea     = alea * 1103515245u + 12345u;
+            error_z  = ((f32)((alea >> XVI) & 0x7fffu) / 32768.0f
+                - 0.5f) * 0.3f;
+        }
+        v.x += error_x;
+        v.z += error_z;
+        v = vorago_acta_rotundare(v);
+        (vacuum)vorago_ludus_gradi(&ludus, &v, NIHIL);
+    }
+    redde ludus.gradus;
+}
+
+interior vacuum
+_sectio_haerentium (
+    Piscina* piscina)
+{
+    hic_manens constans i32 VIAE[][II] = {
+        { I, 16u }, { I, 154u }, { III, 27u }
+    };
+    i32 k;
+
+    imprimere("--- haerentia ---\n");
+    per (k = ZEPHYRUM; k < (i32)(magnitudo(VIAE)
+        / magnitudo(VIAE[ZEPHYRUM])); k++)
+    {
+        i32 gradus;
+
+        CREDO_NECESSE (vorago_campus_legere(vorago_campi_textus(
+            VIAE[k][ZEPHYRUM]), &campus, piscina));
+        CREDO_NECESSE (vorago_ludus_creare(&ludus, &campus, NIHIL,
+            piscina));
+        gradus = _via_incerta(VIAE[k][I]);
+        imprimere("  %s via %u: gradus %u, reliquae %u\n",
+            vorago_campi_titulus(VIAE[k][ZEPHYRUM]), VIAE[k][I],
+            gradus, ludus.reliquae);
+        CREDO_VERUM (ludus.vicit);
+    }
+}
+
 s32
 principale (vacuum)
 {
@@ -123,6 +185,7 @@ principale (vacuum)
     credo_aperire(piscina);
     _sectio_camporum(piscina);
     _sectio_arboris(piscina);
+    _sectio_haerentium(piscina);
     credo_imprimere_compendium();
     praeteritus = credo_omnia_praeterierunt();
     credo_claudere();

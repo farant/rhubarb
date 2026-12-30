@@ -266,12 +266,12 @@ _truncum_pingere (
         Piscina* piscina)
 {
     constans StereometriaVector* puncta = f->partes->puncta;
-    StatuaStructor* s = statua_structor_creare(piscina);
-               s32 cortex;
-               s32 radix;
-                   s32 lignum[II];
-    StereometriaVector medium = stereometria_vector(0.0f,
-        puncta[XII].y, 0.0f);
+                 StatuaStructor* s = statua_structor_creare(piscina);
+                            s32  cortex;
+                            s32  radix;
+                            s32  lignum[II];
+             StereometriaVector  medium = stereometria_vector(0.0f,
+                 puncta[XII].y, 0.0f);
     StereometriaVector intus = stereometria_vector(0.0f,
         medium.y * 0.5f, 0.0f);
                    i32 k;

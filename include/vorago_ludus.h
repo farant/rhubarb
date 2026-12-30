@@ -8,12 +8,18 @@
  * machina (vorago_ludus_sigillum); nihil hic de pictura aut clavibus.
  *
  * IACTUS (si campus eum habet): res ultima devorata e foramine redit,
- * quo foramen it, et alias deicit; si res alta prope hanc viam est, ad eam.
+ * quo foramen it, et alias deicit; si res alta prope hanc viam est, ad
+ * eam.
  * Deinde iterum devoranda est, sed foramen iterum non auget. Numquam
  * necesse est: campus solo ductu perficitur (vorago_mensurae.h).
  *
  * NIHIL EVADIT: foramen in campo manet, sed si res extra campum
  * voluta est, finis cum ea recedit; ergo quidque attingi potest.
+ *
+ * NIHIL IN ORE HAERET: si res quae per foramen capi potest quattuor
+ * secunda super eo pendet (plures se invicem tenent, aut res in ora
+ * vehitur), foramen lente dilatatur donec cadat, deinde ad radium suum
+ * redit.
  *
  * USUS:
  *   vorago_ludus_creare(&ludus, &campus, NIHIL, piscina);
@@ -54,6 +60,8 @@ nomen structura {
               FaucesCibus  cibi[VORAGO_RES_MAXIMAE];   /* ordo rerum */
                       i32  reliquae;
                    Fauces  fauces;
+                      i32 haerentes[VORAGO_RES_MAXIMAE];  /* gradus continui */
+                      f32 hiatus;         /* metra radio addita */
     /* iactus */
                       i32 ultima;         /* res + I; ZEPHYRUM: nulla */
                       i32 iactus_morae;   /* gradus usque ad proximum */
