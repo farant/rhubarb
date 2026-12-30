@@ -134,6 +134,49 @@ genitor_index_movere (
     x->electus  = ((x->electus + gradus) % n + n) % n;
 }
 
+/* quot ordines pinguntur */
+interior i32
+_visi (
+    constans GenitorIndex* x)
+{
+    si (!x)
+    {
+        redde ZEPHYRUM;
+    }
+    redde x->fenestra > ZEPHYRUM && x->fenestra < x->numerus
+        ? x->fenestra : x->numerus;
+}
+
+/* ordines fixi qui re vera adsunt et locum volubilibus relinquunt */
+interior i32
+_fixi (
+    constans GenitorIndex* x)
+{
+    i32 visi = _visi(x);
+
+    redde x->fixi < visi ? x->fixi : ZEPHYRUM;
+}
+
+i32
+genitor_index_primus (
+    constans GenitorIndex* x)
+{
+    s32 visi;
+    s32 volubiles;
+    s32 primus;
+
+    si (!x || _visi(x) == x->numerus)
+    {
+        redde ZEPHYRUM;
+    }
+    visi       = (s32)(_visi(x) - _fixi(x));
+    volubiles  = (s32)(x->numerus - _fixi(x));
+    /* electus in medio, nisi ad fines */
+    primus     = x->electus - visi / II;
+    primus     = primus > volubiles - visi ? volubiles - visi : primus;
+    redde primus < ZEPHYRUM ? ZEPHYRUM : (i32)primus;
+}
+
 vacuum
 genitor_index_mensura (
     constans GenitorIndex* x,
@@ -151,7 +194,7 @@ genitor_index_mensura (
     si (altitudo)
     {
         /* titulus, spatium dimidium, ordines, linea auxilii */
-        *altitudo = (((x ? (s32)x->numerus : ZEPHYRUM) + III)
+        *altitudo = (((s32)_visi(x) + III)
             * LINEA_ALTITUDO + II * LIMBUS) * s;
     }
 }
@@ -176,6 +219,32 @@ genitor_index_scala (
     redde scala;
 }
 
+i32
+genitor_index_aptare (
+    GenitorIndex* x,
+             s32  altitudo_picturae,
+             s32  margo,
+             i32  scala_summa)
+{
+    i32 scala;
+    s32 capit;
+    s32 minimum;
+
+    si (!x)
+    {
+        redde I;
+    }
+    x->fenestra  = GENITOR_INDEX_COMMODI;
+    scala        = genitor_index_scala(x, altitudo_picturae, margo);
+    scala        = scala > scala_summa ? scala_summa : scala;
+    scala        = scala < I ? I : scala;
+    capit        = ((altitudo_picturae - II * margo) / (s32)scala
+        - II * LIMBUS) / LINEA_ALTITUDO - III;
+    minimum      = (s32)x->fixi + III;
+    x->fenestra  = (i32)(capit < minimum ? minimum : capit);
+    redde scala;
+}
+
 vacuum
 genitor_index_pingere (
     constans GenitorIndex* x,
@@ -189,6 +258,9 @@ genitor_index_pingere (
     s32 ly;
     i32 coetus;
     i32 k;
+    i32 primus;
+    i32 visi;
+    i32 volubiles;
 
     si (!x || !x->apertus || !md)
     {
@@ -204,21 +276,38 @@ genitor_index_pingere (
         altitudo), figura_color_thematis(COLOR_BACKGROUND), VERUM);
     mandata_rectangulum(md, _fines(ZEPHYRUM, ZEPHYRUM, latitudo,
         altitudo), figura_color_thematis(COLOR_TEXT), FALSUM);
+    primus     = genitor_index_primus(x);
+    visi       = _visi(x);
+    volubiles  = visi - _fixi(x);
     ly = LIMBUS;
     _textum(md, LIMBUS, ly, x->titulus, COLOR_TEXT);
-    ly += LINEA_ALTITUDO + LINEA_ALTITUDO / II;
-    per (k = ZEPHYRUM; k < x->numerus; k++)
+    si (visi < x->numerus)
     {
-        si ((s32)k == x->electus)
+        /* index volvitur: quotus ex quot */
+        character numeri[XXXII];
+
+        sprintf(numeri, "%d/%u", x->electus + I,
+            (insignatus integer)x->numerus);
+        _textum(md, latitudo - LIMBUS
+            - (s32)strlen(numeri) * LITTERA_LATITUDO, ly, numeri,
+            COLOR_TEXT_DIM);
+    }
+    ly += LINEA_ALTITUDO + LINEA_ALTITUDO / II;
+    per (k = ZEPHYRUM; k < visi; k++)
+    {
+        i32 ordo = k < volubiles ? primus + k
+            : x->numerus - visi + k;
+
+        si ((s32)ordo == x->electus)
         {
             mandata_rectangulum(md, _fines(LIMBUS - II, ly - II,
                 latitudo - II * LIMBUS + IV, LINEA_ALTITUDO),
                 figura_color_thematis(COLOR_TEXT), VERUM);
-            _textum(md, LIMBUS, ly, x->ordines[k], COLOR_BACKGROUND);
+            _textum(md, LIMBUS, ly, x->ordines[ordo], COLOR_BACKGROUND);
         }
         alioquin
         {
-            _textum(md, LIMBUS, ly, x->ordines[k], COLOR_TEXT);
+            _textum(md, LIMBUS, ly, x->ordines[ordo], COLOR_TEXT);
         }
         ly += LINEA_ALTITUDO;
     }
