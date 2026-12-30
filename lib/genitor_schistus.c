@@ -79,23 +79,23 @@ hic_manens constans GenitorParametrum PARAMETRA_SCHISTI[PROPRIA] = {
  * rectae manent, quaecumque inclinatio; vertices demum in mundum
  * vertuntur */
 nomen structura {
-     constans f32* v;
-    SchistusCampus campus;
-               i32 semen;
-               s32 basis;        /* fasciculus campi in origine */
-               f32 locus_basis;
-               f32 longa;        /* dimidia */
-               f32 lata;         /* dimidia */
-               f32 alta;
-               f32 gradus;
-               f32 imum;         /* y infima */
-               f32 fractura;
-               f32 posticum;     /* quantum latus posticum recumbit */
-               f32 frons;
-               f32 pes;          /* u infima quam clivus attingit */
-               f32 clivus;       /* 0 .. 1: regimen inclinatum */
-               f32 arduum;       /* 0 .. 1: regimen arduum */
-               f32 culmen_n;     /* lamina quae cristam tangit */
+      constans f32* v;
+    SchistusCampus  campus;
+               i32  semen;
+               s32  basis;        /* fasciculus campi in origine */
+               f32  locus_basis;
+               f32  longa;        /* dimidia */
+               f32  lata;         /* dimidia */
+               f32  alta;
+               f32  gradus;
+               f32  imum;         /* y infima */
+               f32  fractura;
+               f32  posticum;     /* quantum latus posticum recumbit */
+               f32  frons;
+               f32  pes;          /* u infima quam clivus attingit */
+               f32  clivus;       /* 0 .. 1: regimen inclinatum */
+               f32  arduum;       /* 0 .. 1: regimen arduum */
+               f32  culmen_n;     /* lamina quae cristam tangit */
 } Scopulus;
 
 /* tabula una: pars fasciculi inter duas iuncturas */
@@ -203,8 +203,8 @@ _regimen (
     f32 cosinus  = s->campus.cosinus;
 
     /* sinus: 0.26 = XV gradus, 0.42 = XXV, 0.77 = L, 0.88 = LXII */
-    s->arduum  = _gradatio(0.68f, 0.88f, sinus);
-    s->clivus  = _gradatio(0.22f, 0.40f, sinus) * (1.0f - s->arduum);
+    s->arduum = _gradatio(0.68f, 0.88f, sinus);
+    s->clivus = _gradatio(0.22f, 0.40f, sinus) * (1.0f - s->arduum);
     /* posticum: prope rectum ubi laminae iacent; ubi stant crista
      * in medio est et latera utrimque descendunt */
     s->posticum  = 0.15f + 0.45f * s->arduum;
@@ -224,10 +224,10 @@ _culmen (
                   f32  n,
                   f32  d)
 {
-    f32 fortuna = _fortuna(s, fasciculus, ZEPHYRUM, RIVUS_CULMINIS);
-    f32 pars = d < 0.0f ? -d / s->longa : d / s->longa;
-    f32 ultra = (n - s->culmen_n) / s->campus.fasciculus;
-    f32 culmen = s->alta;
+    f32 fortuna  = _fortuna(s, fasciculus, ZEPHYRUM, RIVUS_CULMINIS);
+    f32 pars     = d < 0.0f ? -d / s->longa : d / s->longa;
+    f32 ultra    = (n - s->culmen_n) / s->campus.fasciculus;
+    f32 culmen   = s->alta;
 
     si (ultra > 0.05f)
     {
@@ -440,7 +440,7 @@ _tabulam_struere (
         folium.n[ZEPHYRUM]  -= extensio;
         folium.d[ZEPHYRUM]  -= t->aperta[ZEPHYRUM] ? 0.0f : extensio;
         folium.d[I]         += t->aperta[I] ? 0.0f : extensio;
-        medium = (folium.d[ZEPHYRUM] + folium.d[I]) * 0.5f;
+        medium              = (folium.d[ZEPHYRUM] + folium.d[I]) * 0.5f;
 
         plana[ZEPHYRUM] = _planum(_punctum(0.0f, 0.0f, -1.0f),
             _punctum(0.0f, 0.0f,
@@ -562,8 +562,8 @@ _iuncturas_aperire (
 {
     f32 profundum = schistus_unitates(_maior(0.0f, _minor(3.0f,
         s->v[PAR_HIATUS]))) * 0.6f;
-    f32 latitudo = _maior(s->gradus * 1.5f, 0.25f);
-    f32 cardo = s->alta * 0.5f * s->campus.sinus;
+    f32 latitudo  = _maior(s->gradus * 1.5f, 0.25f);
+    f32 cardo     = s->alta * 0.5f * s->campus.sinus;
     s32 k;
     s32 i;
 
@@ -612,7 +612,7 @@ _iuncturas_aperire (
 interior StereometriaVector
 _in_mundum (
       constans Scopulus* s,
-    StereometriaVector  p)
+     StereometriaVector  p)
 {
     f32 alta = _maior(0.0f, s->v[SCHISTUS_UNDA_ALTA])
         / (12.0f * SCHISTUS_PEDES_PER_UNITATEM);
@@ -645,10 +645,12 @@ _craticulam_creare (
     Scopulus* s,
      Piscina* labor)
 {
-    hic_manens constans f32 GRADUS[IV] = { 0.5f, 0.35f, 0.25f, 0.18f };
-    f32 sinus    = s->campus.sinus;
-    f32 cosinus  = s->campus.cosinus;
-    s32 conatus;
+    hic_manens constans f32 GRADUS[IV]  = { 0.5f, 0.35f, 0.25f, 0.18f };
+                        f32 sinus       =
+                            s->campus.sinus;
+                        f32 cosinus     =
+                            s->campus.cosinus;
+                        s32 conatus;
 
     s->gradus = GRADUS[_numerus(s->v[PAR_CELLA], ZEPHYRUM, III)];
     per (conatus = ZEPHYRUM; conatus < XVI; conatus++)
@@ -685,8 +687,8 @@ _gignere (
     constans GenitorPetitio* petitio,
                     Piscina* piscina)
 {
-           constans f32* v = petitio->valores;
-         StatuaStructor* structor = statua_structor_creare(piscina);
+           constans f32* v         = petitio->valores;
+         StatuaStructor* structor  = statua_structor_creare(piscina);
                 Piscina* labor;
                 Solidum* solidum;
      StereometriaVector* anguli;
@@ -705,12 +707,12 @@ _gignere (
     {
         redde NIHIL;
     }
-    s.v            = v;
-    s.semen        = petitio->semen;
-    s.longa        = schistus_unitates(v[PAR_LONGITUDO]) * 0.5f;
-    s.lata         = schistus_unitates(v[PAR_LATITUDO]) * 0.5f;
-    s.alta         = schistus_unitates(v[PAR_ALTITUDO]);
-    s.fractura     = _maior(0.0f, _minor(1.0f, v[PAR_FRACTURA]));
+    s.v         = v;
+    s.semen     = petitio->semen;
+    s.longa     = schistus_unitates(v[PAR_LONGITUDO]) * 0.5f;
+    s.lata      = schistus_unitates(v[PAR_LATITUDO]) * 0.5f;
+    s.alta      = schistus_unitates(v[PAR_ALTITUDO]);
+    s.fractura  = _maior(0.0f, _minor(1.0f, v[PAR_FRACTURA]));
     s.basis = (s32)(fixus_dispersio(s.semen, I, RIVUS_LOCI) & 1023u)
         - DXII;
     s.locus_basis  = schistus_fasciculi_locus(&s.campus, s.basis);

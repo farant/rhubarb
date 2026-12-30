@@ -102,9 +102,9 @@ _pars_versa (
         n = stereometria_crux(stereometria_subtrahere(p[I],
             p[ZEPHYRUM]), stereometria_subtrahere(p[II],
             p[ZEPHYRUM]));
-        area   = stereometria_longitudo(n);
-        tota  += area;
-        si (area > 0.0f && stereometria_productum(n, directio)
+        area = stereometria_longitudo(n);
+        tota += area;
+        si (   area > 0.0f && stereometria_productum(n, directio)
             > 0.99f * area)
         {
             versa += area;
@@ -119,9 +119,9 @@ _sectio_campus (
 {
          GenitorPetitio p;
          SchistusCampus campus;
-    StereometriaVector  n;
-                    f32 tenuissimus  = 1000.0f;
-                    f32 crassissimus = 0.0f;
+     StereometriaVector n;
+                    f32 tenuissimus   = 1000.0f;
+                    f32 crassissimus  = 0.0f;
                     f32 derivata[GENITOR_DERIVATA_MAXIMA];
                     s32 k;
 
@@ -186,13 +186,13 @@ interior vacuum
 _sectio_inclinatio (
     CredoContextus* c)
 {
-    hic_manens constans f32 GRADUS[III] = { 10.0f, 35.0f, 65.0f };
-           Piscina* piscina = _piscina();
-    GenitorPetitio  p;
-    SchistusCampus  campi[III];
-               i32  semen;
-               i32  k;
-               i32  m;
+    hic_manens constans f32  GRADUS[III]  = { 10.0f, 35.0f, 65.0f };
+                    Piscina* piscina      = _piscina();
+             GenitorPetitio  p;
+             SchistusCampus  campi[III];
+                        i32  semen;
+                        i32  k;
+                        i32  m;
 
     (vacuum)c;
     genitor_petitio_ordinaria(genitor_schistus(), &p);
@@ -272,7 +272,7 @@ _sectio_parametra (
         /* duo gradus ab ordinario: uterque sensus sufficit */
         CREDO_VERUM (genitor_valorem_gradi(g, &q, i, -II)
             || genitor_valorem_gradi(g, &q, i, II));
-        si (q.valores[i] >= p.valores[i]
+        si (   q.valores[i] >= p.valores[i]
             && q.valores[i] <= p.valores[i])
         {
             CREDO_VERUM (genitor_valorem_gradi(g, &q, i, IV));

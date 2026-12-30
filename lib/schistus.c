@@ -112,8 +112,8 @@ schistus_campum_parare (
         -(f32)cosinus);
     mathematica_sinus_cosinus((f64)_valor(valores,
         SCHISTUS_INCLINATIO) * GRADUS_IN_RADIANTES, &sinus, &cosinus);
-    exitus->sinus     = (f32)sinus;
-    exitus->cosinus   = (f32)cosinus;
+    exitus->sinus    = (f32)sinus;
+    exitus->cosinus  = (f32)cosinus;
     exitus->ascensus  = stereometria_vector(
         -iacens_x * exitus->cosinus, exitus->sinus,
         -iacens_z * exitus->cosinus);
