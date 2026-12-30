@@ -239,6 +239,43 @@ _sectio_claudere (
     redde summa;
 }
 
+/* ora dum clauditur rem iam devoratam sursum pellebat: in his duobus
+ * casibus devorata rursus in solo stetit */
+interior vacuum
+_sectio_redeuntium (
+     Scaena* s,
+    Piscina* piscina)
+{
+    hic_manens constans i32 LOCI[II]   = { XIX, XXIV };
+    hic_manens constans i32 MORAE[II]  = { XXXII, XXVIII };
+                        i32 exemplum;
+                        i32 k;
+
+    imprimere("--- devoratum non redit ---\n");
+    per (exemplum = ZEPHYRUM; exemplum < II; exemplum++)
+    {
+        _initiare(s, piscina, 0.0f, 0.0f);
+        s->fauces.mores.radius_initialis = 1.2f;
+        _cibum_addere(s, 0.1f + 0.004f * (f32)LOCI[exemplum], ALTITUDO,
+            0.0f, 0.4f);
+        _cibum_addere(s, 1.1f, ALTITUDO, 0.2f, 0.4f);
+        _cibum_addere(s, -1.0f, ALTITUDO, -0.9f, 0.4f);
+        _cibum_addere(s, 0.2f, ALTITUDO, 1.5f, 0.6f);
+        _gradi(s, 0.0f, 0.0f, XXX);
+        fauces_aperire(&s->fauces);
+        _gradi(s, 0.0f, 0.0f, MORAE[exemplum]);
+        fauces_claudere(&s->fauces);
+        _gradi(s, 0.0f, 0.0f, DC);
+        CREDO_VERUM (fauces_clausae(&s->fauces));
+        CREDO_VERUM (s->cibi[ZEPHYRUM].devoratus);
+        per (k = ZEPHYRUM; k < s->numerus; k++)
+        {
+            CREDO_VERUM (s->cibi[k].devoratus
+                != corpora_vivit(s->mundus, s->cibi[k].corpus));
+        }
+    }
+}
+
 /* murus fixus, in eo capsa; foramen sub muro transit */
 interior i32
 _sectio_muri (
@@ -357,6 +394,7 @@ principale (vacuum)
         digesta[k]   = digesta[k] * XXXI + _sectio_muri(s, piscina);
         digesta[k]   = digesta[k] * XXXI + _sectio_personae(s, piscina);
     }
+    _sectio_redeuntium(s, piscina);
     opifices_destruere(s->opifices);
     imprimere("    digestum 0x%08X\n", digesta[ZEPHYRUM]);
     CREDO_AEQUALIS_I32 (digesta[I], digesta[ZEPHYRUM]);
