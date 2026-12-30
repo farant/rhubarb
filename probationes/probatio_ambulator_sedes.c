@@ -38,7 +38,7 @@ _mundum_parare (
         redde FALSUM;
     }
     mundus.formula.insulae_latus = LATUS;
-    m->regio  = ambulator_regio(SEMEN, TERRENUM_PLAGA_PINETUM);
+    m->regio = ambulator_regio(SEMEN, TERRENUM_PLAGA_PINETUM);
     m->orbis  = nova
         ? orbis_terrenum_insulam_parare(m->piscina, &mundus,
               LATUS + LATUS / VIII, &m->regio, &vitium)
@@ -57,8 +57,8 @@ _sectio_electio (
     AmbulatorSedesMores mores;
           CastellaSitus castella[MULTA];
          AmbulatorSedes iterum;
-                    i32 n     = ZEPHYRUM;
-                    i32 antra = ZEPHYRUM;
+                    i32 n      = ZEPHYRUM;
+                    i32 antra  = ZEPHYRUM;
                     i32 k;
                     i32 j;
                     s32 a;
@@ -77,7 +77,7 @@ _sectio_electio (
     {
         per (a = -X; a < X; a++)
         {
-            si (castella_situs_quaerere(&m->regio, NIHIL, a, b,
+            si (   castella_situs_quaerere(&m->regio, NIHIL, a, b,
                 &castella[n]) && n < MULTA - I)
             {
                 n++;
@@ -144,10 +144,10 @@ _sectio_electio (
     CREDO_NECESSE(n > ZEPHYRUM);
     {
         CastellaSitus situs;
-        TerrenumRegio libera = m->regio;
-                  s32 t_a = ZEPHYRUM;
-                  s32 t_b = ZEPHYRUM;
-                  b32 inventa = FALSUM;
+        TerrenumRegio libera   = m->regio;
+                  s32 t_a      = ZEPHYRUM;
+                  s32 t_b      = ZEPHYRUM;
+                  b32 inventa  = FALSUM;
 
         libera.opera.licet = NIHIL;
         per (b = -X; b < X && !inventa; b++)
@@ -166,8 +166,8 @@ _sectio_electio (
             }
         }
         CREDO_NECESSE(inventa);
-        mores.tenendarum = I;
-        mores.tenendae[ZEPHYRUM].genus = TERRENUM_SEDES_CASTELLUM;
+        mores.tenendarum                = I;
+        mores.tenendae[ZEPHYRUM].genus  = TERRENUM_SEDES_CASTELLUM;
         mores.tenendae[ZEPHYRUM].x = ((f32)t_a + 0.5f)
             * CASTELLA_SITUS_CELLA;
         mores.tenendae[ZEPHYRUM].z = ((f32)t_b + 0.5f)
@@ -186,7 +186,7 @@ _sectio_vetus (
 {
                  Mundus* m = (Mundus*)piscina_allocare(c->piscina,
                      magnitudo(Mundus));
-    AmbulatorSedesMores  mores = ambulator_sedes_mores_ordinarii(
+    AmbulatorSedesMores mores = ambulator_sedes_mores_ordinarii(
         (s32)SEMEN, (s32)LATUS);
     TerrenumRegio* prior = (TerrenumRegio*)piscina_allocare(c->piscina,
         magnitudo(TerrenumRegio));

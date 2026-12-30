@@ -565,6 +565,7 @@ declare -a SOURCE_FILES=(
     "lib/orbis_alveus.c"
     "lib/orbis_flumen.c"
     "lib/orbis_insula.c"
+    "lib/orbis_insulae_loca.c"
     "lib/orbis_taenia.c"
     "lib/orbis_terrenum.c"
     "lib/ordo_cursuum.c"

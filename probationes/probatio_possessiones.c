@@ -99,22 +99,22 @@ _implere (
     (vacuum)artes_invenire(&p->artes, ARTES_CONCURSUS_VAPOR);
     artes_servare(&p->artes, ZEPHYRUM, V);
     possessiones_nominare(p, "fox", "Crazy Hazel");
-    p->locus.notus     = I;
-    p->locus.terrenum  = VII;
-    p->locus.orbis     = CCLVI;
-    p->locus.x         = -12345;
-    p->locus.z         = 138612;
-    p->locus.gyrus     = CCCLIX;
+    p->locus.notus             = I;
+    p->locus.terrenum          = VII;
+    p->locus.orbis             = CCLVI;
+    p->locus.x                 = -12345;
+    p->locus.z                 = 138612;
+    p->locus.gyrus             = CCCLIX;
     p->locus_insulae           = p->locus;
     p->locus_insulae.terrenum  = I;
     p->locus_insulae.orbis     = -512;
     p->locus_insulae.x         = 17400;
     p->locus_insulae.z         = 173500;
     p->locus_insulae.gyrus     = CCCXXX;
-    p->tempus.notus    = I;
-    p->tempus.minuta   = 1439;
-    p->tempus.anni     = III;
-    p->tempus.dies     = II;
+    p->tempus.notus            = I;
+    p->tempus.minuta           = 1439;
+    p->tempus.anni             = III;
+    p->tempus.dies             = II;
     _eruditionem_implere(&p->eruditio);
     _stelas_implere(p);
 }
@@ -693,7 +693,8 @@ _sectio_loci (
     CREDO_LITERAE_AEQUALES(linea, "1 1 -512 17400 173500 330");
 
     CREDO_GRADUS("aedificatio VIII locum suum scribit: novus manet");
-    _lineam_crudam(c, via, "possessiones.locus", "1 7 256 5 6 7", linea);
+    _lineam_crudam(c, via, "possessiones.locus", "1 7 256 5 6 7",
+        linea);
     s = possessiones_aperire(via, c->piscina, &lecta, &status);
     CREDO_NECESSE(s != NIHIL);
     CREDO_AEQUALIS_S32(lecta.locus.x, (s32)V);
@@ -729,7 +730,7 @@ _sectio_iuncta (
     CredoContextus* c)
 {
     hic_manens constans i32 GRADUS[] = { VI, VIII };
-    i32 k;
+                        i32 k;
 
     per (k = ZEPHYRUM; k < II; k++)
     {

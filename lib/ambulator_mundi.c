@@ -41,8 +41,8 @@ ambulator_mundus_notus (
     per (k = (i32)AMBULATOR_MUNDUS_VETUS; k < (i32)AMBULATORIS_MUNDI;
         k++)
     {
-        si (   semen == (s64)MUNDI[k].semen
-            && latus == (s64)MUNDI[k].latus
+        si (   semen                == (s64)MUNDI[k].semen
+            && latus                == (s64)MUNDI[k].latus
             && (ex_saxis != FALSUM) == (MUNDI[k].ex_saxis != FALSUM))
         {
             redde (AmbulatorMundus)k;
@@ -139,8 +139,8 @@ ambulator_mundi_solum_tutum (
         {
             f64 angulus  = (f64)k * 2.0 * 3.14159265358979
                 / (f64)DIRECTIONES;
-            f32 p_x      = *x + (f32)sin(angulus) * radius;
-            f32 p_z      = *z + (f32)cos(angulus) * radius;
+            f32 p_x = *x + (f32)sin(angulus) * radius;
+            f32 p_z = *z + (f32)cos(angulus) * radius;
 
             si (_tutum(regio, p_x, p_z, SICCUM, CLIVUS_QUAESITI))
             {

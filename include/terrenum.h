@@ -448,7 +448,7 @@ nomen b32 (*TerrenumSedesLicet)(
                 s32  cella_z);
 
 nomen structura {
-       TerrenumSedesLicet  licet;
+       TerrenumSedesLicet licet;
     /* spatium a proximo loco servato, infra 0 intra eum */
     TerrenumFormaAltitudo  servatum;
           constans vacuum* datum;
@@ -511,8 +511,8 @@ nomen structura {
      * index eius + I; 0: nullus */
                    i32 locus_nudus;
     /* prope, procul, in horizonte idem; NIHIL: color formularum */
-     TerrenumColorSaxi  color_saxi;
-       constans vacuum* color_saxi_datum;
+        TerrenumColorSaxi  color_saxi;
+          constans vacuum* color_saxi_datum;
             TerrenumOpera  opera;
 } TerrenumRegio;
 

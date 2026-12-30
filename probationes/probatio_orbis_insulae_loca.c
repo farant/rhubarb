@@ -15,8 +15,8 @@
 
 interior OrbisInsula*
 _insulam_parare (
-      Piscina* piscina,
-          s64  semen,
+      Piscina*  piscina,
+          s64   semen,
     OrbisAqua** aqua)
 {
     OrbisMundus  m = orbis_mundus(semen);
@@ -75,9 +75,9 @@ _insulam_scrutari (
     {
         constans OrbisInsulaLocus* l = &loca[i];
                               f32  unitas = l->cursus_x * l->cursus_x
-            + l->cursus_z * l->cursus_z;
-                              f32  x;
-                              f32  z;
+                                  + l->cursus_z * l->cursus_z;
+                              f32 x;
+                              f32 z;
 
         numeri[l->genus]++;
         extra += orbis_insulae_saxum_in(o, l->x, l->z)
@@ -156,12 +156,12 @@ _montes_scrutari (
     {
         constans OrbisInsulaLocus* l = &loca[i];
                               s32  c_x = (s32)(l->x
-            / (f32)ORBIS_CELLA - (f32)a->x0);
-                              s32  c_z = (s32)(l->z
-            / (f32)ORBIS_CELLA - (f32)a->z0);
-                              s32  k   = c_z * a->latus + c_x;
-                              f32  hic = (f32)a->altitudo[k]
-            / (f32)FIXUS_UNUM;
+                                  / (f32)ORBIS_CELLA - (f32)a->x0);
+                              s32 c_z = (s32)(l->z
+                                  / (f32)ORBIS_CELLA - (f32)a->z0);
+                              s32 k   = c_z * a->latus + c_x;
+                              f32 hic = (f32)a->altitudo[k]
+                                  / (f32)FIXUS_UNUM;
 
         numeri[l->genus]++;
         pravi += (s32)o->saxum[k] == (l->genus == ORBIS_LOCUS_STRUES
@@ -222,15 +222,15 @@ _circos_scrutari (
     CredoContextus* c,
                s64  semen)
 {
-         OrbisMundus  mundus = orbis_mundus(semen);
-           OrbisAqua* a      = NIHIL;
+         OrbisMundus  mundus  = orbis_mundus(semen);
+           OrbisAqua* a       = NIHIL;
            OrbisAqua* b;
          OrbisInsula* o = _insulam_parare(c->piscina, semen, &a);
     OrbisInsulaLocus  loca[ORBIS_INSULAE_LOCA_MAXIMA];
-                 s32  pravi      = ZEPHYRUM;
-                 s32  effusi     = ZEPHYRUM;
-                 s32  depressi   = ZEPHYRUM;
-                 s32  conferti   = ZEPHYRUM;
+                 s32  pravi     = ZEPHYRUM;
+                 s32  effusi    = ZEPHYRUM;
+                 s32  depressi  = ZEPHYRUM;
+                 s32  conferti  = ZEPHYRUM;
                  s32  n;
                  s32  summa;
                  s32  i;
@@ -241,8 +241,8 @@ _circos_scrutari (
         ORBIS_INSULAE_LOCA_MAXIMA);
     CREDO_MAIOR_AUT_AEQUALIS_S32(n, II);
     orbis_insulae_circos_fodere(o, loca, n);
-    mundus.formula.insulae_latus = LATUS_INSULAE;
-    mundus.campus = &o->campus;
+    mundus.formula.insulae_latus  = LATUS_INSULAE;
+    mundus.campus                 = &o->campus;
     b = orbis_aquam_computare(c->piscina, &mundus, a->x0, a->z0,
         a->latus);
     CREDO_NECESSE(b != NIHIL);
@@ -250,12 +250,12 @@ _circos_scrutari (
     {
         constans OrbisInsulaLocus* l   = &loca[i];
                               s32  c_x = (s32)floor((f64)l->x
-            / (f64)ORBIS_CELLA) - a->x0;
-                              s32  c_z = (s32)floor((f64)l->z
-            / (f64)ORBIS_CELLA) - a->z0;
-                              s32  k   = c_z * a->latus + c_x;
-                              f32  d   = (f32)b->aqua[k]
-            / (f32)FIXUS_UNUM - l->imum;
+                                  / (f64)ORBIS_CELLA) - a->x0;
+                              s32 c_z = (s32)floor((f64)l->z
+                                  / (f64)ORBIS_CELLA) - a->z0;
+                              s32 k   = c_z * a->latus + c_x;
+                              f32 d   = (f32)b->aqua[k]
+                                  / (f32)FIXUS_UNUM - l->imum;
 
         pravi += l->genus == ORBIS_LOCUS_CIRCUS
             && (s32)o->saxum[k] == ORBIS_SAXUM_GRANITUM
@@ -345,7 +345,7 @@ _sectio_constantia (
     CREDO_AEQUALIS_S32(orbis_insulae_loca_schisti(o, a, prima,
         ZEPHYRUM), ZEPHYRUM);
     aliena     = *a;
-    aliena.x0 += I;
+    aliena.x0  += I;
     CREDO_AEQUALIS_S32(orbis_insulae_loca_schisti(o, &aliena, prima, X),
         ZEPHYRUM);
     CREDO_AEQUALIS_S32(orbis_insulae_loca_graniti(o, &aliena, prima,

@@ -51,13 +51,13 @@ nomen structura {
 nomen structura {
     f32  latus;        /* cellae, unitates */
     s32  semis;        /* cellae -semis .. semis - 1 */
-    i8*  licet;
+     i8* licet;
     s32  numerus;      /* quot liceant */
 } AmbulatorSedesGenus;
 
 /* vivat quamdiu regio et transcripta */
 nomen structura {
-      AmbulatorSedesGenus  genera[TERRENUM_SEDIUM_GENERA];
+       AmbulatorSedesGenus  genera[TERRENUM_SEDIUM_GENERA];
     constans OrbisTerrenum* orbis;
 } AmbulatorSedes;
 

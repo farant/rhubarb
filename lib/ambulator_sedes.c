@@ -101,15 +101,16 @@ _servatum (
                 f32  x,
                 f32  z)
 {
-    constans OrbisTerrenum* o = ((constans AmbulatorSedes*)datum)->orbis;
-                       f32  optimum = PROCUL;
-                       s32  k;
+    constans OrbisTerrenum* o =
+        ((constans AmbulatorSedes*)datum)->orbis;
+                       f32 optimum = PROCUL;
+                       s32 k;
 
     per (k = ZEPHYRUM; k < o->locorum; k++)
     {
-        constans OrbisInsulaLocus* l = &o->loca[k];
-        f32 d_x    = x - l->x;
-        f32 d_z    = z - l->z;
+        constans OrbisInsulaLocus* l  = &o->loca[k];
+        f32 d_x                       = x - l->x;
+        f32 d_z                       = z - l->z;
         f32 lata   = l->genus == ORBIS_LOCUS_CATARACTA
             ? CATARACTAE_DIMIDIUM : l->latitudo * 0.5f;
         f32 secus  = (f32)fabs((f64)(d_x * l->cursus_x
@@ -173,7 +174,7 @@ _tenenda (
     {
         constans AmbulatorSedesTenenda* t = &mores->tenendae[k];
 
-        si (   t->genus == genus
+        si (   t->genus                        == genus
             && (s32)floor((f64)(t->x / latus)) == cella_x
             && (s32)floor((f64)(t->z / latus)) == cella_z)
         {
@@ -199,8 +200,8 @@ _eligere (
     q->electarum = ZEPHYRUM;
     per (k = ZEPHYRUM; k < q->numerus; k++)
     {
-        constans Candidata* c = &q->candidatae[k];
-        b32 distat = VERUM;
+        constans Candidata* c       = &q->candidatae[k];
+                       b32  distat  = VERUM;
 
         /* tenendae omnes manent, etsi inter se propinquae */
         per (j = ZEPHYRUM; c->ordo != TENENDAE_ORDO && distat
@@ -281,14 +282,14 @@ _candidatas_legere (
                   f32  altum;
                   i32  k;
 
-            c->cella_x  = a;
-            c->cella_z  = b;
+            c->cella_x = a;
+            c->cella_z = b;
             c->sors     = (s32)(fixus_dispersio((i32)a, (i32)b,
                 regio->semen + SORTIS_CLAVIS + genus) >> I);
             /* punctum cellae suum, ne craticula in electis appareat */
-            c->x        = ((f32)a + _pars(c->sors, I)) * g->latus;
-            c->z        = ((f32)b + _pars(c->sors, II)) * g->latus;
-            altum = _ascensus(regio, g->latus, a, b);
+            c->x   = ((f32)a + _pars(c->sors, I)) * g->latus;
+            c->z   = ((f32)b + _pars(c->sors, II)) * g->latus;
+            altum  = _ascensus(regio, g->latus, a, b);
             si (!(altum > 0.0f))
             {
                 perge;
@@ -297,7 +298,8 @@ _candidatas_legere (
             {
                 CastellaSitus situs;
 
-                si (!castella_situs_quaerere(regio, NIHIL, a, b, &situs))
+                si (!castella_situs_quaerere(regio, NIHIL, a, b,
+                    &situs))
                 {
                     perge;
                 }
@@ -367,7 +369,7 @@ ambulator_sedes_parare (
                     i32  capacitas = ZEPHYRUM;
                     i32  g;
 
-    si (!sedes || !piscina || !orbis || !orbis->insula || !mores
+    si (   !sedes || !piscina || !orbis || !orbis->insula || !mores
         || !regio)
     {
         redde FALSUM;

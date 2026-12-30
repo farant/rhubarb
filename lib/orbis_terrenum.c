@@ -156,11 +156,11 @@ orbis_terrenum_parare (
     }
     alioquin
     {
-        o->insula  = NIHIL;
-        o->loca    = NIHIL;
-        o->locorum = ZEPHYRUM;
-        o->aqua    = aqua;
-        o->solum   = orbis_solum_computare(piscina, mundus, aqua);
+        o->insula   = NIHIL;
+        o->loca     = NIHIL;
+        o->locorum  = ZEPHYRUM;
+        o->aqua     = aqua;
+        o->solum    = orbis_solum_computare(piscina, mundus, aqua);
         /* lacus libram suam habent: libra per locum terreno et
          * pictori */
         libra       = orbis_libram_computare(piscina, aqua, o->solum);
@@ -242,7 +242,7 @@ orbis_terrenum_insulam_parare (
       OrbisInsula* insula;
     OrbisTerrenum* o;
         OrbisAqua* aqua;
-OrbisInsulaLocus* loca;
+ OrbisInsulaLocus* loca;
               s32  n;
               s32  s;
 

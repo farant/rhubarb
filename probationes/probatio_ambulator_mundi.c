@@ -126,8 +126,8 @@ _sectio_tutum (
 
     CREDO_NECESSE(r != NIHIL);
     *r = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
-    r->fundamentum.altitudo  = _solum_ficti;
-    r->aqua                  = 20.0f;
+    r->fundamentum.altitudo = _solum_ficti;
+    r->aqua = 20.0f;
 
     CREDO_GRADUS("solum bonum: locus ad litteram manet");
     x = -80.25f;
@@ -152,9 +152,9 @@ _sectio_tutum (
         + (z - 200.0f) * (z - 200.0f) < 900.0f);
 
     CREDO_GRADUS("mare undique: nihil, locus intactus");
-    r->aqua = 1000.0f;
-    x = 3.0f;
-    z = 4.0f;
+    r->aqua  = 1000.0f;
+    x        = 3.0f;
+    z        = 4.0f;
     CREDO_FALSUM(ambulator_mundi_solum_tutum(r, &x, &z));
     CREDO_VERUM(x == 3.0f && z == 4.0f);
 }

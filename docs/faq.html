@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2468 questions in 666 units · quomodo 1377 · cur 339 · quid 349 · possumne 403</p>
+<p class="nota">2469 questions in 667 units · quomodo 1378 · cur 339 · quid 349 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -434,6 +434,7 @@
 <li><a href="#orbis_alveus">orbis_alveus</a> <span class="nota">2</span></li>
 <li><a href="#orbis_flumen">orbis_flumen</a> <span class="nota">3</span></li>
 <li><a href="#orbis_insula">orbis_insula</a> <span class="nota">2</span></li>
+<li><a href="#orbis_insulae_loca">orbis_insulae_loca</a> <span class="nota">1</span></li>
 <li><a href="#orbis_taenia">orbis_taenia</a> <span class="nota">2</span></li>
 <li><a href="#orbis_terrenum">orbis_terrenum</a> <span class="nota">3</span></li>
 <li><a href="#ordo_cursuum">ordo_cursuum</a> <span class="nota">2</span></li>
@@ -5858,6 +5859,13 @@
 <div class="responsum">Set formula.insulae_latus (512 is the size it was drawn for, 256 the smallest), call orbis_insulam_creare, then point mundus.campus at insula-&gt;campus. Every later orbis call (water, soil, rivers) uses the island's land.<br><span class="nota">symbolum <code>orbis_insulam_creare</code> <code>OrbisInsula</code> <code>OrbisCampus</code> · via <a href="../include/orbis_insula.h"><code>include/orbis_insula.h</code></a></span></div></li>
 <li id="orbis_insula-2"><span class="status">quomodo</span>how do I find out which rock is at a point?
 <div class="responsum">orbis_insulae_saxum_in gives the rock. The schistus and tofus functions give the signed distance to the contact in world units, positive inside.<br><span class="nota">symbolum <code>orbis_insulae_saxum_in</code> <code>orbis_insulae_schistus_in</code> <code>orbis_insulae_tofus_in</code> · via <a href="../include/orbis_insula.h"><code>include/orbis_insula.h</code></a></span></div></li>
+</ol>
+
+<h2 id="orbis_insulae_loca">orbis_insulae_loca</h2>
+<p class="nota"><a href="../include/orbis_insulae_loca.h"><code>include/orbis_insulae_loca.h</code></a> · <a href="../lib/orbis_insulae_loca.interrogationes.stml"><code>lib/orbis_insulae_loca.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="orbis_insulae_loca-1"><span class="status">quomodo</span>how do I find where schist fins, waterfalls, granite domes and spires stand on the island?
+<div class="responsum">Call orbis_insulae_loca_schisti (fins, ridges, waterfalls) or orbis_insulae_loca_graniti (spires, half domes, domes, tors) with the island and its water. Each place has a kind, a middle point, a direction (along the layers; downstream for a waterfall, toward the valley for a half dome or a mountain bowl), a length, a height and a seed for the generator that makes the shape. Mountain bowls change the land: find them first with orbis_insulae_loca_circorum, dig their hollows with orbis_insulae_circos_fodere, compute the water again, and only then look for the other places.<br><span class="nota">symbolum <code>orbis_insulae_loca_schisti</code> <code>orbis_insulae_loca_graniti</code> <code>orbis_insulae_loca_circorum</code> <code>orbis_insulae_circos_fodere</code> <code>OrbisInsulaLocus</code> · via <a href="../include/orbis_insulae_loca.h"><code>include/orbis_insulae_loca.h</code></a></span></div></li>
 </ol>
 
 <h2 id="orbis_taenia">orbis_taenia</h2>

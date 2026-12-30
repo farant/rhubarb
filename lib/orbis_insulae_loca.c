@@ -112,6 +112,7 @@ _uda (
         || a->area[k] >= RIVI_AREA;
 }
 
+
 /* ==================================================
  * Cataractae
  * ================================================== */
@@ -131,9 +132,9 @@ _supra (
     {
         per (d_x = -I; d_x <= I; d_x++)
         {
-            s32 c_x = k % q->latus + d_x;
-            s32 c_z = k / q->latus + d_z;
-            s32 v   = c_z * q->latus + c_x;
+            s32 c_x  = k % q->latus + d_x;
+            s32 c_z  = k / q->latus + d_z;
+            s32 v    = c_z * q->latus + c_x;
             s32 e_x;
             s32 e_z;
 
@@ -144,7 +145,7 @@ _supra (
                 perge;
             }
             orbis_fluxus_vicinus((s32)a->fluxus[v], &e_x, &e_z);
-            si (   e_x == -d_x && e_z == -d_z
+            si (   e_x        == -d_x && e_z == -d_z
                 && a->area[v] >= RIVI_AREA
                 && (optima < ZEPHYRUM || a->area[v] > a->area[optima]))
             {
@@ -169,7 +170,7 @@ _viam_legere (
     {
         si (   k < ZEPHYRUM
             || (s32)q->insula->saxum[k] != ORBIS_SAXUM_SCHISTUS
-            || q->aqua->lacus[k] != ZEPHYRUM)
+            || q->aqua->lacus[k]        != ZEPHYRUM)
         {
             redde FALSUM;
         }
@@ -214,7 +215,7 @@ _aestimare (
                    s32  via[FENESTRA_CASUS];
                    s32  imum;
                    s32  med;
-                   s32  summ;
+                   s32  apex;
                    s64  lapsus;
                    f32  d_x;
                    f32  d_z;
@@ -226,10 +227,10 @@ _aestimare (
     }
     imum    = via[ZEPHYRUM];
     med     = via[FENESTRA_CASUS / II];
-    summ    = via[FENESTRA_CASUS - I];
-    lapsus  = (s64)a->aqua[summ] - a->aqua[imum];
-    d_x     = (f32)(imum % q->latus - summ % q->latus);
-    d_z     = (f32)(imum / q->latus - summ / q->latus);
+    apex    = via[FENESTRA_CASUS - I];
+    lapsus  = (s64)a->aqua[apex] - a->aqua[imum];
+    d_x     = (f32)(imum % q->latus - apex % q->latus);
+    d_z     = (f32)(imum / q->latus - apex / q->latus);
     d       = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
     l->x    = _mundi(a->x0, med % q->latus);
     l->z    = _mundi(a->z0, med / q->latus);
@@ -260,21 +261,21 @@ interior vacuum
 _cataractam_fluminis (
     Quaestor* q)
 {
-    constans OrbisAqua* a       = q->aqua;
-                   s64  optimum = ZEPHYRUM;
+    constans OrbisAqua* a        = q->aqua;
+                   s64  optimum  = ZEPHYRUM;
                    s32  medium_x = q->insula->forma.flumen[II].x
                        / ORBIS_INSULAE_MINUTA - a->x0;
-                   s32  medium_z = q->insula->forma.flumen[II].z
+                   s32 medium_z = q->insula->forma.flumen[II].z
                        / ORBIS_INSULAE_MINUTA - a->z0;
-                   s32  k       = -I;
-                   s32  gressus = ZEPHYRUM;
-                   s32  i;
+                   s32 k        = -I;
+                   s32 gressus  = ZEPHYRUM;
+                   s32 i;
 
     per (i = ZEPHYRUM; i < FLUMINIS_LATUS * FLUMINIS_LATUS; i++)
     {
-        s32 c_x = medium_x + i % FLUMINIS_LATUS - FLUMINIS_LATUS / II;
-        s32 c_z = medium_z + i / FLUMINIS_LATUS - FLUMINIS_LATUS / II;
-        s32 v   = c_z * q->latus + c_x;
+        s32 c_x  = medium_x + i % FLUMINIS_LATUS - FLUMINIS_LATUS / II;
+        s32 c_z  = medium_z + i / FLUMINIS_LATUS - FLUMINIS_LATUS / II;
+        s32 v    = c_z * q->latus + c_x;
 
         si (   _intra(q, c_x, c_z) && a->lacus[v] != ORBIS_MARE
             && (k < ZEPHYRUM || a->area[v] > a->area[k]))
@@ -330,6 +331,7 @@ _cataractas_quaerere (
     }
 }
 
+
 /* ==================================================
  * Pinnae et iuga
  * ================================================== */
@@ -341,8 +343,8 @@ _eminentia (
                   s32  c_x,
                   s32  c_z)
 {
-    s64 summa   = ZEPHYRUM;
-    s32 numerus = ZEPHYRUM;
+    s64 summa    = ZEPHYRUM;
+    s32 numerus  = ZEPHYRUM;
     s32 d_x;
     s32 d_z;
 
@@ -378,9 +380,9 @@ _area_idonea (
                           f32  lata,
                           f32  discrimen)
 {
-    f32 dimidia = l->longitudo * 0.5f;
-    f32 imum    = 0.0f;
-    f32 summum  = 0.0f;
+    f32 dimidia  = l->longitudo * 0.5f;
+    f32 imum     = 0.0f;
+    f32 summum   = 0.0f;
     s32 i;
     s32 j;
 
@@ -388,10 +390,10 @@ _area_idonea (
     {
         per (j = -I; j <= I; j++)
         {
-            f32 s   = dimidia * (f32)i * 0.5f;
-            f32 t   = lata * (f32)j;
-            f32 x   = l->x + l->cursus_x * s - l->cursus_z * t;
-            f32 z   = l->z + l->cursus_z * s + l->cursus_x * t;
+            f32 s = dimidia * (f32)i * 0.5f;
+            f32 t = lata * (f32)j;
+            f32 x = l->x + l->cursus_x * s - l->cursus_z * t;
+            f32 z = l->z + l->cursus_z * s + l->cursus_x * t;
             s32 c_x = (s32)floor((f64)x / (f64)ORBIS_CELLA)
                 - q->aqua->x0;
             s32 c_z = (s32)floor((f64)z / (f64)ORBIS_CELLA)
@@ -464,15 +466,15 @@ _stantia_quaerere (
         {
             perge;
         }
-        c_x           = optima % q->latus;
-        c_z           = optima / q->latus;
+        c_x = optima % q->latus;
+        c_z = optima / q->latus;
         magnitudinis  = (f32)fixus_fortuitum((i32)c_x, (i32)c_z,
             q->semen)
             / (f32)FIXUS_UNUM;
-        l.x           = _mundi(q->aqua->x0, c_x);
-        l.z           = _mundi(q->aqua->z0, c_z);
-        l.area        = ZEPHYRUM;
-        l.semen       = q->semen + (i32)optima;
+        l.x      = _mundi(q->aqua->x0, c_x);
+        l.z      = _mundi(q->aqua->z0, c_z);
+        l.area   = ZEPHYRUM;
+        l.semen  = q->semen + (i32)optima;
         /* rara: forma quaeque nota loci est, non tapete */
         si (fixus_fortuitum((i32)c_x, (i32)c_z, q->semen + I)
             > (eminentia >= DORSI_MINIMUM * FIXUS_UNUM
@@ -517,8 +519,8 @@ _quaestorem_parare (
                      s32  capacitas)
 {
     si (   !insula || !aqua || !loca || capacitas <= ZEPHYRUM
-        || aqua->x0 != insula->campus.x0
-        || aqua->z0 != insula->campus.z0
+        || aqua->x0    != insula->campus.x0
+        || aqua->z0    != insula->campus.z0
         || aqua->latus != insula->campus.latus)
     {
         redde FALSUM;
@@ -550,6 +552,7 @@ orbis_insulae_loca_schisti (
     _stantia_quaerere(&q);
     redde q.numerus;
 }
+
 
 /* ==================================================
  * Granitum
@@ -585,8 +588,8 @@ _discum_legere (
             }
             si (   !_intra(q, c_x + d_x, c_z + d_z)
                 || (s32)q->insula->saxum[v] != saxum
-                || a->lacus[v] != ZEPHYRUM
-                || a->area[v] >= FLUMINIS_AREA)
+                || a->lacus[v]              != ZEPHYRUM
+                || a->area[v]               >= FLUMINIS_AREA)
             {
                 redde FALSUM;
             }
@@ -608,9 +611,9 @@ _vallem_quaerere (
                   f32* cursus_x,
                   f32* cursus_z)
 {
-    constans OrbisAqua* a       = q->aqua;
-                   s32  hic     = a->altitudo[c_z * q->latus + c_x];
-                   s32  optimum = VALLIS_RADIUS * VALLIS_RADIUS + I;
+    constans OrbisAqua* a        = q->aqua;
+                   s32  hic      = a->altitudo[c_z * q->latus + c_x];
+                   s32  optimum  = VALLIS_RADIUS * VALLIS_RADIUS + I;
                    s32  d_x;
                    s32  d_z;
 
@@ -657,8 +660,8 @@ _cursum_fortuitum (
         z = 0.0f;
         d = 1.0f;
     }
-    *cursus_x  = x / d;
-    *cursus_z  = z / d;
+    *cursus_x = x / d;
+    *cursus_z = z / d;
 }
 
 /* cacumen montis: quae moles hic naturaliter stat? */
@@ -667,7 +670,7 @@ _montem_formare (
     constans Quaestor* q,
                   s32  c_x,
                   s32  c_z,
-                  f32  relevum,
+                  f32  moles,
      OrbisInsulaLocus* l)
 {
     s32 k   = c_z * q->latus + c_x;
@@ -682,12 +685,12 @@ _montem_formare (
         l->genus      = ORBIS_LOCUS_ACUS;
         l->latitudo   = pes * (0.55f + 0.2f * m);
         l->longitudo  = l->latitudo * 1.4f;
-        l->altitudo   = relevum + 60.0f + 50.0f * m;
+        l->altitudo   = moles + 60.0f + 50.0f * m;
         redde;
     }
     l->latitudo   = pes * (0.9f + 0.25f * m);
     l->longitudo  = l->latitudo * 1.25f;
-    l->altitudo   = relevum + 32.0f + 30.0f * m;
+    l->altitudo   = moles + 32.0f + 30.0f * m;
     si (_vallem_quaerere(q, c_x, c_z, &l->cursus_x, &l->cursus_z))
     {
         /* planum sectum altum esse decet */
@@ -701,7 +704,7 @@ _montem_formare (
 
 interior vacuum
 _collem_formare (
-                 f32  relevum,
+                 f32  moles,
     OrbisInsulaLocus* l)
 {
     f32 m = (f32)fixus_fortuitum(l->semen, 13u, 17u) / (f32)FIXUS_UNUM;
@@ -709,7 +712,7 @@ _collem_formare (
     l->genus      = ORBIS_LOCUS_STRUES;
     l->longitudo  = 24.0f + 26.0f * m;
     l->latitudo   = 10.0f + 9.0f * m;
-    l->altitudo   = relevum + 11.0f + 9.0f * m;
+    l->altitudo   = moles + 11.0f + 9.0f * m;
     _cursum_fortuitum(l->semen, &l->cursus_x, &l->cursus_z);
 }
 
@@ -743,9 +746,9 @@ _cacumina_quaerere (
 
         per (i = ZEPHYRUM; i < series * series; i++)
         {
-            s32 c_x = (k % quadrata) * quadratum + margo + i % series;
-            s32 c_z = (k / quadrata) * quadratum + margo + i / series;
-            s32 v   = c_z * q->latus + c_x;
+            s32 c_x  = (k % quadrata) * quadratum + margo + i % series;
+            s32 c_z  = (k / quadrata) * quadratum + margo + i / series;
+            s32 v    = c_z * q->latus + c_x;
             s32 e;
 
             si (   (s32)q->insula->saxum[v] != saxum
@@ -794,6 +797,7 @@ _cacumina_quaerere (
         }
     }
 }
+
 
 /* ==================================================
  * Circi
@@ -848,14 +852,14 @@ _circum_aestimare (
                   s32* limen,
                   s32* tergum)
 {
-    constans s32* h             = q->aqua->altitudo;
-             s32  ultra         = CIRCI_RADIUS + CIRCI_TERGUM;
-             s64  summa         = ZEPHYRUM;
-             s64  summa_ultra   = ZEPHYRUM;
-             s32  numerus       = ZEPHYRUM;
-             s32  numerus_ultra = ZEPHYRUM;
-             s32  latera        = CAELUM;
-             s32  ante          = CAELUM;
+    constans s32* h              = q->aqua->altitudo;
+             s32  ultra          = CIRCI_RADIUS + CIRCI_TERGUM;
+             s64  summa          = ZEPHYRUM;
+             s64  summa_ultra    = ZEPHYRUM;
+             s32  numerus        = ZEPHYRUM;
+             s32  numerus_ultra  = ZEPHYRUM;
+             s32  latera         = CAELUM;
+             s32  ante           = CAELUM;
              s32  exitus;
              s32  medium;
              s32  altior;
@@ -870,8 +874,8 @@ _circum_aestimare (
     {
         per (d_x = -ultra; d_x <= ultra; d_x++)
         {
-            s32 rr = d_x * d_x + d_z * d_z;
-            s32 s  = d_x * VENTI[v][ZEPHYRUM] + d_z * VENTI[v][I];
+            s32 rr  = d_x * d_x + d_z * d_z;
+            s32 s   = d_x * VENTI[v][ZEPHYRUM] + d_z * VENTI[v][I];
             s32 hic;
 
             si (   rr <= (CIRCI_RADIUS - I) * (CIRCI_RADIUS - I)
@@ -939,8 +943,8 @@ orbis_insulae_loca_circorum (
     dum (q.numerus < q.capacitas && q.numerus < CIRCORUM_SUMMA)
     {
         OrbisInsulaLocus l;
-                     s32 pretium = ZEPHYRUM;
-                     s32 margo   = CIRCI_RADIUS + CIRCI_TERGUM;
+                     s32 pretium  = ZEPHYRUM;
+                     s32 margo    = CIRCI_RADIUS + CIRCI_TERGUM;
                      s32 k;
 
         per (k = ZEPHYRUM; k < q.latus * q.latus; k++)
@@ -973,17 +977,17 @@ orbis_insulae_loca_circorum (
                 {
                     perge;
                 }
-                pretium     = p;
-                l.genus     = ORBIS_LOCUS_CIRCUS;
-                l.x         = _mundi(aqua->x0, c_x);
-                l.z         = _mundi(aqua->z0, c_z);
-                l.semen     = q.semen + (i32)k;
-                l.cursus_x  = (f32)VENTI[v][ZEPHYRUM] / 1000.0f;
-                l.cursus_z  = (f32)VENTI[v][I] / 1000.0f;
-                l.longitudo = (f32)(CIRCI_RADIUS * II * ORBIS_CELLA);
-                l.latitudo  = l.longitudo;
-                l.imum      = (f32)limen / (f32)FIXUS_UNUM;
-                l.area      = ZEPHYRUM;
+                pretium      = p;
+                l.genus      = ORBIS_LOCUS_CIRCUS;
+                l.x          = _mundi(aqua->x0, c_x);
+                l.z          = _mundi(aqua->z0, c_z);
+                l.semen      = q.semen + (i32)k;
+                l.cursus_x   = (f32)VENTI[v][ZEPHYRUM] / 1000.0f;
+                l.cursus_z   = (f32)VENTI[v][I] / 1000.0f;
+                l.longitudo  = (f32)(CIRCI_RADIUS * II * ORBIS_CELLA);
+                l.latitudo   = l.longitudo;
+                l.imum       = (f32)limen / (f32)FIXUS_UNUM;
+                l.area       = ZEPHYRUM;
                 m = (f32)fixus_fortuitum(l.semen, 13u, 17u)
                     / (f32)FIXUS_UNUM;
                 /* crista supra montem a tergo eminet */
@@ -1013,14 +1017,14 @@ orbis_insulae_circos_fodere (
 
     per (i = ZEPHYRUM; insula && loca && i < numerus; i++)
     {
-        constans OrbisInsulaLocus* l = &loca[i];
-        s32 latus  = insula->campus.latus;
+        constans OrbisInsulaLocus* l  = &loca[i];
+        s32 latus                     = insula->campus.latus;
         s32 c_x    = (s32)floor((f64)l->x / (f64)ORBIS_CELLA)
             - insula->campus.x0;
         s32 c_z    = (s32)floor((f64)l->z / (f64)ORBIS_CELLA)
             - insula->campus.z0;
-        s32 libra  = (s32)(l->imum * (f32)FIXUS_UNUM);
-        s32 ultra  = CIRCI_RADIUS + CIRCI_AGGER;
+        s32 libra = (s32)(l->imum * (f32)FIXUS_UNUM);
+        s32 ultra = CIRCI_RADIUS + CIRCI_AGGER;
         s32 d_x;
         s32 d_z;
 
@@ -1032,10 +1036,10 @@ orbis_insulae_circos_fodere (
         {
             per (d_x = -ultra; d_x <= ultra; d_x++)
             {
-                s32  rr = d_x * d_x + d_z * d_z;
-                f32  s  = (f32)d_x * l->cursus_x + (f32)d_z
+                s32 rr = d_x * d_x + d_z * d_z;
+                f32 s  = (f32)d_x * l->cursus_x + (f32)d_z
                     * l->cursus_z;
-                f32  t  = (f32)d_z * l->cursus_x - (f32)d_x
+                f32 t  = (f32)d_z * l->cursus_x - (f32)d_x
                     * l->cursus_z;
                 s32* h;
 
@@ -1050,30 +1054,30 @@ orbis_insulae_circos_fodere (
                     /* pelvis plana: aqua nusquam nimis alta */
                     *h = libra - CIRCI_PROFUNDUM * FIXUS_UNUM;
                 }
-                alioquin si (s > 0.0f || rr <= (CIRCI_RADIUS + I)
-                    * (CIRCI_RADIUS + I))
+                alioquin si (   s > 0.0f || rr <= (CIRCI_RADIUS + I)
+                             * (CIRCI_RADIUS + I))
                 {
                     /* limen paulum supra aquam, in axe ad libram ipsam
                      * (exitus); foris AGGER lente cadit, ne terra
                      * praeceps limen secum trahat */
-                    s32 gradus = ZEPHYRUM;
-                    s32 ora    = libra;
-                    b32 axis   = s > 0.0f && t * t <= 0.51f;
+                    s32 gradus  = ZEPHYRUM;
+                    s32 ora     = libra;
+                    b32 axis    = s > 0.0f && t * t <= 0.51f;
 
                     dum (rr > (CIRCI_RADIUS + I + gradus)
                         * (CIRCI_RADIUS + I + gradus))
                     {
                         gradus++;
                     }
-                    ora -= gradus * AGGERIS_CLIVUS * FIXUS_UNUM;
-                    ora += axis ? ZEPHYRUM : FIXUS_UNUM * III / II;
-                    *h  = _maior(*h, ora);
+                    ora  -= gradus * AGGERIS_CLIVUS * FIXUS_UNUM;
+                    ora  += axis ? ZEPHYRUM : FIXUS_UNUM * III / II;
+                    *h   = _maior(*h, ora);
                     si (axis)
                     {
                         *h = _minor(*h, libra);
                     }
-                    alioquin si (gradus == ZEPHYRUM && s > 0.0f
-                        && s * s > (f32)rr * 0.5f)
+                    alioquin si (   gradus == ZEPHYRUM && s > 0.0f
+                                 && s * s > (f32)rr * 0.5f)
                     {
                         *h = ora;
                     }
