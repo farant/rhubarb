@@ -171,7 +171,11 @@ ambulator_corvi_curare (
         AntrumCella* c = _cella(a, a->quaestio.cella_x,
             a->quaestio.cella_z);
 
-        si (!antrum_quaestionem_gradui(&a->quaestio, regio, puncta))
+        /* regio data altitudines docet, haec loca */
+        regio = castella_loca_cellae(a->sedes, regio, ANTRUM_CELLA,
+            a->quaestio.cella_x, a->quaestio.cella_z);
+        si (   !regio
+            || !antrum_quaestionem_gradui(&a->quaestio, regio, puncta))
         {
             redde VERUM;
         }
