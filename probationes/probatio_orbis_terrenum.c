@@ -361,19 +361,19 @@ _sectio_insula (
     {
         per (k = -LXXX; k <= LXXX; k++)
         {
-            f32 x      = (f32)k * 25.0f;
-            f32 z      = (f32)j * 25.0f;
+                           f32 x = (f32)k * 25.0f;
+                           f32 z = (f32)j * 25.0f;
             StereometriaVector p;
-            f32 latum;
-            f32 solum;
-            f32 s;
-            f32 t;
+                           f32 latum;
+                           f32 solum;
+                           f32 s;
+                           f32 t;
 
-            latum = orbis_aquae_solum_in(o->aqua, x, z);
-            solum = orbis_insulae_solum_in(o->insula, x, z, latum);
-            p = stereometria_vector(x, 77.0f, z);
-            s = terrenum_petrae_confinium(&petrae, p);
-            t = terrenum_tofus_confinium(&tofus, p);
+            latum  = orbis_aquae_solum_in(o->aqua, x, z);
+            solum  = orbis_insulae_solum_in(o->insula, x, z, latum);
+            p      = stereometria_vector(x, 77.0f, z);
+            s      = terrenum_petrae_confinium(&petrae, p);
+            t      = terrenum_tofus_confinium(&tofus, p);
 
             mali += s != orbis_insulae_schistus_in(o->insula, x, z)
                 || t != orbis_insulae_tofus_in(o->insula, x, z)
