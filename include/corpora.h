@@ -28,8 +28,8 @@
  * 132 mm; milies gravior totam transit, et acervus numquam quiescit. In
  * acervo ergo pondera ne ultra decuplum distent (vide
  * vorago_caverna.c). Sic quoque unus vel duo e centenis acervis
- * moventur: qui quietem poscit, tempus suum ponat neque corpora_numeri solum exspectet.
- * Mensurae:
+ * moventur: qui quietem poscit, tempus suum ponat neque
+ * corpora_numeri solum exspectet. Mensurae:
  * lib/corpora_solutor.worklog.md.
  *
  * CERTITUDO: idem initium et eaedem vocationes eadem bita dant, in

@@ -8,8 +8,8 @@
  *
  * LAPIDES eiusdem muri formas paucas communes habent: turris tria
  * strata, murus rectus integrum et dimidium, quaeque tonis suis. Murus
- * rectus utroque fine planus est: ordo impar a dimidio lapide incipit et
- * in dimidium desinit.
+ * rectus utroque fine planus est: ordo impar a dimidio lapide incipit
+ * et in dimidium desinit.
  *
  * CERTITUDO: loci lapidum hic sine <math.h> (praeter radicem) fiunt;
  * ordines et sustentatio ex muri.h veniunt.
