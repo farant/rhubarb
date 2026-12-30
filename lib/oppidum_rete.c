@@ -1,5 +1,6 @@
 /* oppidum_rete.c - vide oppidum_rete.h */
 #include "oppidum_rete.h"
+#include "oppidum_supellex.h"
 #include "fixus.h"
 #include <string.h>
 
@@ -65,8 +66,8 @@ _longitudo (
     redde (s32)fixus_radix((i64)((s64)d_x * d_x + (s64)d_z * d_z));
 }
 
-interior s32
-_a_segmento (
+s32
+oppidum_a_segmento (
     s32 x,
     s32 z,
     s32 x0,
@@ -109,10 +110,72 @@ _a_quadrangulo (
 
         sinister  = sinister && c >= ZEPHYRUM;
         dexter    = dexter && c <= ZEPHYRUM;
-        optima    = _minor(optima, _a_segmento(x, z, q_x[k], q_z[k],
+        optima    = _minor(optima, oppidum_a_segmento(x, z, q_x[k], q_z[k],
             q_x[j], q_z[j]));
     }
     redde sinister || dexter ? ZEPHYRUM : optima;
+}
+
+vacuum
+oppidum_puteum_locare (
+    constans Oppidum* o,
+                 s32* x,
+                 s32* z)
+{
+    constans OppidumArea* a = &o->area;
+
+    *x  = (VI * (a->x[ZEPHYRUM] + a->x[I]) + XIX * (a->x[II]
+        + a->x[III])) / L;
+    *z  = (VI * (a->z[ZEPHYRUM] + a->z[I]) + XIX * (a->z[II]
+        + a->z[III])) / L;
+}
+
+s32
+oppidum_in_aedificio (
+    constans Oppidum* o,
+                 s32  x,
+                 s32  z)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; o && k < o->aedificiorum; k++)
+    {
+        constans OppidumAedificium* a = &o->aedificia[k];
+
+        si (   _absolutum(x - a->x[ZEPHYRUM]) < XL * U
+            && _absolutum(z - a->z[ZEPHYRUM]) < XL * U
+            && _a_quadrangulo(x, z, a->x, a->z) == ZEPHYRUM)
+        {
+            redde k;
+        }
+    }
+    redde -I;
+}
+
+/* distantia a capsa punctorum minor vera non est maior: longinqua sic
+ * sine radice praetereuntur */
+interior s32
+_a_capsa (
+             s32  x,
+             s32  z,
+    constans s32* q_x,
+    constans s32* q_z,
+             s32  numerus)
+{
+    s32 x0 = q_x[ZEPHYRUM];
+    s32 x1 = x0;
+    s32 z0 = q_z[ZEPHYRUM];
+    s32 z1 = z0;
+    s32 k;
+
+    per (k = I; k < numerus; k++)
+    {
+        x0  = _minor(x0, q_x[k]);
+        x1  = _maior(x1, q_x[k]);
+        z0  = _minor(z0, q_z[k]);
+        z1  = _maior(z1, q_z[k]);
+    }
+    redde _maior(_maior(x0 - x, x - x1), _maior(z0 - z, z - z1));
 }
 
 s32
@@ -128,12 +191,20 @@ oppidum_obstaculum (
     {
         redde ZEPHYRUM;
     }
+    si (o->area.adest)
+    {
+        s32 p_x;
+        s32 p_z;
+
+        oppidum_puteum_locare(o, &p_x, &p_z);
+        optima = _maior(ZEPHYRUM, _longitudo(x - p_x, z - p_z)
+            - OPPIDUM_PUTEI_RADIUS);
+    }
     per (k = ZEPHYRUM; k < o->aedificiorum; k++)
     {
         constans OppidumAedificium* a = &o->aedificia[k];
 
-        si (   _absolutum(x - a->x[ZEPHYRUM]) > XL * U
-            || _absolutum(z - a->z[ZEPHYRUM]) > XL * U)
+        si (_a_capsa(x, z, a->x, a->z, IV) >= optima)
         {
             perge;
         }
@@ -143,12 +214,12 @@ oppidum_obstaculum (
             s32 medium = (a->z[ZEPHYRUM] + a->z[II]) / II;
             s32 q_z[IV];
 
-            q_z[ZEPHYRUM]  = q_z[I] = a->z[ZEPHYRUM];
-            q_z[II]        = q_z[III] = medium - a->hiatus / II;
-            optima  = _minor(optima, _a_quadrangulo(x, z, a->x, q_z));
-            q_z[ZEPHYRUM]  = q_z[I] = medium + a->hiatus / II;
-            q_z[II]        = q_z[III] = a->z[II];
-            optima  = _minor(optima, _a_quadrangulo(x, z, a->x, q_z));
+            q_z[ZEPHYRUM] = q_z[I] = a->z[ZEPHYRUM];
+            q_z[II] = q_z[III] = medium - a->hiatus / II;
+            optima = _minor(optima, _a_quadrangulo(x, z, a->x, q_z));
+            q_z[ZEPHYRUM] = q_z[I] = medium + a->hiatus / II;
+            q_z[II] = q_z[III] = a->z[II];
+            optima = _minor(optima, _a_quadrangulo(x, z, a->x, q_z));
         }
         alioquin
         {
@@ -159,7 +230,12 @@ oppidum_obstaculum (
     {
         constans OppidumMurus* m = &o->muri[k];
 
-        optima = _minor(optima, _maior(ZEPHYRUM, _a_segmento(x, z,
+        si (_a_capsa(x, z, m->x, m->z, II) - m->crassitudo / II
+            >= optima)
+        {
+            perge;
+        }
+        optima = _minor(optima, _maior(ZEPHYRUM, oppidum_a_segmento(x, z,
             m->x[ZEPHYRUM], m->z[ZEPHYRUM], m->x[I], m->z[I])
                 - m->crassitudo / II));
     }
@@ -208,8 +284,10 @@ oppidum_sub_arcu (
     per (k = ZEPHYRUM; o && k < o->arcuum; k++)
     {
         constans OppidumArcus* a = &o->arcus[k];
-        s32 z0 = (a->z[ZEPHYRUM] + a->z[I]) / II - U;
-        s32 z1 = (a->z[II] + a->z[III]) / II + U;
+                          s32  z0 = (a->z[ZEPHYRUM]
+                              + a->z[I]) / II - U;
+                          s32 z1 = (a->z[II]
+                              + a->z[III]) / II + U;
 
         /* pes cuneorum: radius fere dimidia latitudo viae */
         si (   x > a->x[ZEPHYRUM] - semi && x < a->x[I] + semi
@@ -230,9 +308,9 @@ oppidum_ianuam_locare (
                            b32  superior,
              OppidumIanuaSitus* exitus)
 {
-    s32 i      = superior ? ZEPHYRUM : III;
-    s32 j      = superior ? I : II;
-    i32 facies = superior ? II : I;
+    s32 i       = superior ? ZEPHYRUM : III;
+    s32 j       = superior ? I : II;
+    i32 facies  = superior ? II : I;
     s32 limen;
     s32 d_x;
     s32 d_z;
@@ -271,8 +349,8 @@ oppidum_ianuam_locare (
             + (fixus_fortuitum(facies * C + (i32)c + 1001u,
                 RIVUS_IANUARUM, a->semen) - FIXUS_DIMIDIUM) * XXI / L)
             / exitus->columnae;
-        exitus->x  = a->x[i] + fixus_duc(d_x, exitus->pars);
-        exitus->z  = a->z[i] + fixus_duc(d_z, exitus->pars);
+        exitus->x = a->x[i] + fixus_duc(d_x, exitus->pars);
+        exitus->z = a->z[i] + fixus_duc(d_z, exitus->pars);
         /* ante ianuam stari possit: nec porta nec pluteus obstet */
         si (   (k >= exitus->columnae
                    || !oppidum_sub_arcu(o, exitus->x, exitus->z, U,
@@ -327,34 +405,35 @@ _iter (
      s32  lata)
 {
        OppidumRetisIter* e;
-    OppidumRetisPunctum* q  = &p->r->puncta[a];
-    OppidumRetisPunctum* s  = &p->r->puncta[b];
+    OppidumRetisPunctum* q = &p->r->puncta[a];
+    OppidumRetisPunctum* s = &p->r->puncta[b];
                     s32  plana = _maior(I, _longitudo(s->x - q->x,
                         s->z - q->z));
-                    s32  k;
+                    s32 k;
 
     si (p->r->iterum >= ITINERA_MAXIMA)
     {
         p->plenum = VERUM;
         redde NIHIL;
     }
-    e            = &p->r->itinera[p->r->iterum++];
-    e->a         = a;
-    e->b         = b;
-    e->genus     = genus;
-    e->longitudo = _longitudo(plana, s->y - q->y);
-    q->latitudo  = _minor(q->latitudo, lata);
-    s->latitudo  = _minor(s->latitudo, lata);
+    e             = &p->r->itinera[p->r->iterum++];
+    e->a          = a;
+    e->b          = b;
+    e->genus      = genus;
+    e->longitudo  = _longitudo(plana, s->y - q->y);
+    q->latitudo   = _minor(q->latitudo, lata);
+    s->latitudo   = _minor(s->latitudo, lata);
     e->latitudo  = _minor(lata, II * _angustiae(p->o, q->x, q->z, s->x,
         s->z, ZEPHYRUM));
-    e->clivus    = (s32)((s64)(s->y - q->y) * 1024 / plana);
-    e->caput     = ZEPHYRUM;
-    e->gradus_altitudo = ZEPHYRUM;
+    e->clivus           = (s32)((s64)(s->y - q->y) * 1024 / plana);
+    e->caput            = ZEPHYRUM;
+    e->gradus_altitudo  = ZEPHYRUM;
     per (k = ZEPHYRUM; genus == OPPIDUM_ITER_VIA && k < p->o->arcuum;
         k++)
     {
-        constans OppidumArcus* c = &p->o->arcus[k];
-        s32 z = (q->z + s->z) / II;
+        constans OppidumArcus* c  = &p->o->arcus[k];
+                          s32  z   = (q->z + s->z)
+                              / II;
 
         si (   _maior(q->x, s->x) > c->x[ZEPHYRUM]
             && _minor(q->x, s->x) < c->x[I] && z > c->z[ZEPHYRUM]
@@ -391,7 +470,7 @@ _viam (
 
     per (i = ZEPHYRUM; i < o->taeniarum; i++)
     {
-        si (   o->taeniae[i].genus == OPPIDUM_VIA
+        si (   o->taeniae[i].genus  == OPPIDUM_VIA
             && o->taeniae[i].series == k)
         {
             redde &o->taeniae[i];
@@ -417,12 +496,34 @@ _in_via (
     {
         i++;
     }
-    x0    = t->a_x[i];
-    x1    = _maior(x0 + I, t->a_x[i + I]);
+    x0 = t->a_x[i];
+    x1 = _maior(x0 + I, t->a_x[i + I]);
     pars  = fixus_coge((s32)((s64)(x - x0) * FIXUS_UNUM / (x1 - x0)),
         ZEPHYRUM, FIXUS_UNUM);
-    *y    = fixus_misce(t->y[i], t->y[i + I], pars);
-    *z    = fixus_misce(_medium_z(t, i), _medium_z(t, i + I), pars);
+    *y = fixus_misce(t->y[i], t->y[i + I], pars);
+    *z = fixus_misce(_medium_z(t, i), _medium_z(t, i + I), pars);
+}
+
+b32
+oppidum_viam_legere (
+    constans Oppidum* o,
+                 s32  via,
+                 s32  x,
+                 s32  z,
+                 s32* y)
+{
+    constans OppidumTaenia* t = o && y && via >= ZEPHYRUM ? _viam(o,
+        via) : NIHIL;
+    s32 medium;
+
+    si (   !t || t->puncta < II || x < t->a_x[ZEPHYRUM] + U
+        || x > t->a_x[t->puncta - I] - U)
+    {
+        redde FALSUM;
+    }
+    _in_via(t, x, y, &medium);
+    redde _absolutum(z - medium) <= _absolutum(t->b_z[ZEPHYRUM]
+        - t->a_z[ZEPHYRUM]) / II;
 }
 
 /* punctum viae k proximum ad x */
@@ -483,8 +584,9 @@ _viam_ponere (
     constans OppidumTaenia* t     = _viam(o, k);
                        s32  viae  = o->praecepta.viae;
                        s32  porta = k == viae - I ? o->latus_portae
-        : k == _maior(ZEPHYRUM, viae - III) ? -o->latus_portae
-        : ZEPHYRUM;
+                           : k == _maior(ZEPHYRUM, viae
+                               - III) ? -o->latus_portae
+                           : ZEPHYRUM;
     s32 eventa[EVENTA_MAXIMA];
     s32 numerus = ZEPHYRUM;
     s32 x0;
@@ -552,7 +654,7 @@ _viam_ponere (
     per (i = ZEPHYRUM; i < o->aedificiorum; i++)
     {
         constans OppidumAedificium* a = &o->aedificia[i];
-        OppidumIanuaSitus s;
+                 OppidumIanuaSitus  s;
 
         si (   (a->series == k
                    && oppidum_ianuam_locare(o, a, FALSUM, &s))
@@ -625,8 +727,8 @@ _per_solum (
 
     per (i = I; i <= partes; i++)
     {
-        s32 x      = q.x + (s.x - q.x) * i / partes;
-        s32 z      = q.z + (s.z - q.z) * i / partes;
+        s32 x = q.x + (s.x - q.x) * i / partes;
+        s32 z = q.z + (s.z - q.z) * i / partes;
         s32 novum  = i == partes ? b : _punctum(p, x,
             oppidum_solum(p->o, x, z), z, gradus);
 
@@ -723,7 +825,7 @@ _foras_ponere (
             {
                 constans OppidumAedificium* a = &p->o->aedificia[j];
 
-                si (   a->genus == OPPIDUM_PORTA
+                si (   a->genus                    == OPPIDUM_PORTA
                     && (a->x[ZEPHYRUM] > ZEPHYRUM) == (latus > ZEPHYRUM)
                     && z > a->z[ZEPHYRUM] && z < a->z[II])
                 {
@@ -756,7 +858,7 @@ _proximum (
     per (i = ZEPHYRUM; i < p->r->punctorum; i++)
     {
         constans OppidumRetisPunctum* q = &p->r->puncta[i];
-        s32 d;
+                                 s32  d;
 
         si (   _absolutum(q->x - x) >= minima
             || _absolutum(q->z - z) >= minima
@@ -765,7 +867,7 @@ _proximum (
             perge;
         }
         d = _longitudo(q->x - x, q->z - z);
-        si (d < minima && _angustiae(p->o, q->x, q->z, x, z, omissum)
+        si (   d < minima && _angustiae(p->o, q->x, q->z, x, z, omissum)
             >= CORPUS)
         {
             minima   = d;
@@ -807,9 +909,8 @@ _ianuam_addere (
     e->altitudo    = altitudo;
 }
 
-/* an circulus scalas tangat */
-interior b32
-_in_scalis (
+b32
+oppidum_in_scalis (
     constans Oppidum* o,
                  s32  x,
                  s32  z,
@@ -820,9 +921,9 @@ _in_scalis (
     per (k = ZEPHYRUM; k < o->taeniarum; k++)
     {
         constans OppidumTaenia* t = &o->taeniae[k];
-        s32 n = t->puncta - I;
-        s32 q_x[IV];
-        s32 q_z[IV];
+                           s32  n = t->puncta - I;
+                           s32  q_x[IV];
+                           s32  q_z[IV];
 
         si (t->genus != OPPIDUM_SCALAE)
         {
@@ -863,7 +964,7 @@ _stationem (
 
     si (   p->r->stationum >= STATIONES_MAXIMAE
         || oppidum_obstaculum(p->o, x, z) < radius
-        || _in_scalis(p->o, x, z, radius)
+        || oppidum_in_scalis(p->o, x, z, radius)
         || (genus == OPPIDUM_STATIO_ECCLESIA
                && _a_quadrangulo(x, z, p->o->area.x, p->o->area.z)
                    > ZEPHYRUM))
@@ -913,7 +1014,7 @@ _viam_relinquit (
         constans OppidumRetisIter* e = &p->r->itinera[k];
         constans OppidumRetisPunctum* a = &p->r->puncta[e->a];
         constans OppidumRetisPunctum* b = &p->r->puncta[e->b];
-        s32 d = _a_segmento(x, z, a->x, a->z, b->x, b->z);
+        s32 d = oppidum_a_segmento(x, z, a->x, a->z, b->x, b->z);
 
         /* ab ora stantis ad murum adversum: d + latitudo / II */
         si (   d < e->latitudo / II + radius
@@ -965,11 +1066,11 @@ _ianuas_ponere (
         }
         si (a->genus == OPPIDUM_ECCLESIA && o->area.adest)
         {
-            s32 i = a->frons < ZEPHYRUM ? ZEPHYRUM : I;
-            s32 j = a->frons < ZEPHYRUM ? III : II;
-            s32 d_x = a->x[j] - a->x[i];
-            s32 d_z = a->z[j] - a->z[i];
-            s32 l   = _maior(I, _longitudo(d_x, d_z));
+            s32 i    = a->frons < ZEPHYRUM ? ZEPHYRUM : I;
+            s32 j    = a->frons < ZEPHYRUM ? III : II;
+            s32 d_x  = a->x[j] - a->x[i];
+            s32 d_z  = a->z[j] - a->z[i];
+            s32 l    = _maior(I, _longitudo(d_x, d_z));
 
             _ianuam_addere(p, k, (a->x[i] + a->x[j]) / II, o->area.y,
                 (a->z[i] + a->z[j]) / II, (s32)((s64)d_z * a->frons
@@ -979,9 +1080,9 @@ _ianuas_ponere (
         }
         si (a->genus == OPPIDUM_TURRIS || a->genus == OPPIDUM_SACELLUM)
         {
-            s32 d_x = a->x[II] - a->x[III];
-            s32 d_z = a->z[II] - a->z[III];
-            s32 l   = _maior(I, _longitudo(d_x, d_z));
+            s32 d_x  = a->x[II] - a->x[III];
+            s32 d_z  = a->z[II] - a->z[III];
+            s32 l    = _maior(I, _longitudo(d_x, d_z));
 
             d_x = (s32)((s64)d_x * OPPIDUM_RETIS_DIRECTIO / l);
             d_z = (s32)((s64)d_z * OPPIDUM_RETIS_DIRECTIO / l);
@@ -1007,11 +1108,12 @@ _stationes_ponere (
     {
         constans OppidumArea* a = &o->area;
 
-        /* paria colloquentium: quartae partes areae */
+        /* paria colloquentium: ad latera areae, puteus medius */
         per (n = I; n < IV; n += II)
         {
-            s32 x = ((a->x[ZEPHYRUM] + a->x[III]) * (IV - n) + (a->x[I]
-                + a->x[II]) * n) / VIII;
+            s32 pars = n == I ? XVIII : 82;   /* centesimae */
+            s32 x = ((a->x[ZEPHYRUM] + a->x[III]) * (C - pars)
+                + (a->x[I] + a->x[II]) * pars) / CC;
             s32 z = (a->z[ZEPHYRUM] + a->z[I] + III * (a->z[II]
                 + a->z[III])) / VIII;
             s32 i = _stationem(p, OPPIDUM_STATIO_AREA, x - U * IV / V,
@@ -1027,12 +1129,29 @@ _stationes_ponere (
             }
         }
     }
+    si (o->area.adest)
+    {
+        /* ad puteum: aquam haurientes */
+        s32 x;
+        s32 z;
+
+        oppidum_puteum_locare(o, &x, &z);
+        per (n = -I; n <= I; n++)
+        {
+            s32 d_x = n * (OPPIDUM_PUTEI_RADIUS + U * II / III);
+            s32 d_z = n ? ZEPHYRUM : OPPIDUM_PUTEI_RADIUS + U * II
+                / III;
+
+            (vacuum)_stationem(p, OPPIDUM_STATIO_PUTEUS, x + d_x,
+                o->area.y, z + d_z, -d_x, -d_z, CORPUS);
+        }
+    }
     per (k = ZEPHYRUM; k < p->r->ianuarum; k++)
     {
         constans OppidumRetisIanua* e = &p->r->ianuae[k];
         s32 genus = (s32)o->aedificia[e->aedificium].genus;
         s32 iuxta = e->latitudo / II + U * IV / V;
-        s32 ante  = U * III / V;
+        s32 ante = U * III / V;
 
         si (genus != OPPIDUM_DOMUS && genus != OPPIDUM_ECCLESIA)
         {
@@ -1065,7 +1184,7 @@ _stationes_ponere (
                         && _viam(o, via))
                     {
                         constans OppidumTaenia* t = _viam(o, via);
-                        s32 medium;
+                                           s32  medium;
 
                         /* ultra puncta viae pavimentum portae est */
                         si (   x < p->r->puncta[p->primum[via]].x
@@ -1099,14 +1218,20 @@ _stationes_ponere (
     /* specula: plutei ad vallem */
     per (k = ZEPHYRUM; k < o->murorum; k++)
     {
-        constans OppidumMurus* m = &o->muri[k];
-        s32 x     = (m->x[ZEPHYRUM] + m->x[I]) / II;
-        s32 z     = (m->z[ZEPHYRUM] + m->z[I]) / II;
-        s32 d_x   = m->x[I] - m->x[ZEPHYRUM];
-        s32 d_z   = m->z[I] - m->z[ZEPHYRUM];
-        s32 l     = _maior(I, _longitudo(d_x, d_z));
-        s32 ante  = m->crassitudo / II + CORPUS + II;
-        s32 via;
+        constans OppidumMurus* m    = &o->muri[k];
+                          s32  x     = (m->x[ZEPHYRUM]
+                              + m->x[I]) / II;
+                          s32 z     = (m->z[ZEPHYRUM]
+                              + m->z[I]) / II;
+                          s32 d_x   = m->x[I]
+                              - m->x[ZEPHYRUM];
+                          s32 d_z   = m->z[I]
+                              - m->z[ZEPHYRUM];
+                          s32 l     = _maior(I,
+                              _longitudo(d_x, d_z));
+                          s32 ante  = m->crassitudo / II
+                              + CORPUS + II;
+                          s32 via;
 
         si (m->genus != OPPIDUM_PLUTEUS || l < U * III / II)
         {
@@ -1130,7 +1255,7 @@ _stationes_ponere (
             }
             _in_via(_viam(o, via), x, &y, &medium);
             /* via supra murum: hic ad vallem spectat */
-            si (z > medium && z < medium + III * U
+            si (   z > medium && z < medium + III * U
                 && _viam_relinquit(p, x, z, CORPUS))
             {
                 (vacuum)_stationem(p, OPPIDUM_STATIO_SPECULA, x, y, z,
@@ -1178,7 +1303,7 @@ _vicinos_ponere (
     per (k = ZEPHYRUM; k < r->punctorum; k++)
     {
         r->puncta[k].primus   = summa;
-        summa                += r->puncta[k].numerus;
+        summa                 += r->puncta[k].numerus;
         r->puncta[k].numerus  = ZEPHYRUM;
     }
     per (k = ZEPHYRUM; k < r->iterum; k++)
@@ -1242,7 +1367,7 @@ _aream_ponere (
 }
 
 OppidumRete*
-oppidum_rete_struere (
+oppidum_rete_nudum_struere (
              Piscina* piscina,
     constans Oppidum* o)
 {
@@ -1331,6 +1456,45 @@ oppidum_rete_struere (
 }
 
 
+OppidumRete*
+oppidum_rete_struere (
+             Piscina* piscina,
+    constans Oppidum* o)
+{
+        OppidumRete* r = oppidum_rete_nudum_struere(piscina, o);
+    OppidumSupellex* s = oppidum_supellectilem_struere(piscina, o, r);
+                s32  k;
+
+    si (!r || !s)
+    {
+        redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < r->punctorum; k++)
+    {
+        OppidumRetisPunctum* q = &r->puncta[k];
+
+        q->latitudo = _minor(q->latitudo, II
+            * oppidum_supellex_obstat(s, q->x, q->z));
+    }
+    per (k = ZEPHYRUM; k < r->iterum; k++)
+    {
+        OppidumRetisIter* e = &r->itinera[k];
+        constans OppidumRetisPunctum* a = &r->puncta[e->a];
+        constans OppidumRetisPunctum* b = &r->puncta[e->b];
+        s32 n = _maior(I, e->longitudo * IV / U);
+        s32 t;
+
+        per (t = ZEPHYRUM; t <= n; t++)
+        {
+            e->latitudo = _minor(e->latitudo, II
+                * oppidum_supellex_obstat(s, a->x + (b->x - a->x) * t
+                / n, a->z + (b->z - a->z) * t / n));
+        }
+    }
+    redde r;
+}
+
+
 /* ==================================================
  * Iudicium
  * ================================================== */
@@ -1360,8 +1524,8 @@ oppidum_rete_iudicare (
 {
      i8* attacta;
     s32* acies;
-    s32  caput  = ZEPHYRUM;
-    s32  cauda  = ZEPHYRUM;
+    s32  caput = ZEPHYRUM;
+    s32  cauda = ZEPHYRUM;
     s32  k;
     s32  i;
 
@@ -1389,8 +1553,9 @@ oppidum_rete_iudicare (
     }
     dum (caput < cauda)
     {
-        constans OppidumRetisPunctum* q = &r->puncta[acies[caput]];
-        s32 hic_ = acies[caput++];
+        constans OppidumRetisPunctum* q    = &r->puncta[acies[caput]];
+                                 s32  hic_  =
+                                     acies[caput++];
 
         per (i = ZEPHYRUM; i < q->numerus; i++)
         {
@@ -1400,8 +1565,8 @@ oppidum_rete_iudicare (
 
             si (!attacta[alter])
             {
-                attacta[alter]  = I;
-                acies[cauda++]  = alter;
+                attacta[alter] = I;
+                acies[cauda++] = alter;
             }
         }
     }

@@ -20,13 +20,13 @@
 #include "piscina.h"
 #include "statua.h"
 
-#define OPPIDUM_PARTES_MAXIMAE  XVI
+#define OPPIDUM_PARTES_MAXIMAE  XVIII
 
 nomen structura {
     Statua* pictura;
     Statua* gressus;    /* aut NIHIL */
        i32  triangula;  /* picturae */
-    i32 arcus_simplices;   /* arcus quos muri.h recusavit: forma
+       i32  arcus_simplices;   /* arcus quos muri.h recusavit: forma
                             * plana pinguntur */
 } OppidumPars;
 

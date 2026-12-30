@@ -150,7 +150,58 @@ oppidum_sub_arcu (
                  s32  imum,
                  s32  summum);
 
-/* distantia a muro aut aedificio proximo ambulanti obstante; 0: intra */
+/* viae solae, sine rebus minoribus (oppidum_supellex.h): latitudines
+ * nondum ab eis minutae */
+OppidumRete*
+oppidum_rete_nudum_struere (
+             Piscina* piscina,
+    constans Oppidum* o);
+
+/* puteus in area: circulus OPPIDUM_PUTEI_RADIUS; area adsit */
+#define OPPIDUM_PUTEI_RADIUS     LXIV
+
+vacuum
+oppidum_puteum_locare (
+    constans Oppidum* o,
+                 s32* x,
+                 s32* z);
+
+/* distantia puncti (x, z) a segmento */
+s32
+oppidum_a_segmento (
+    s32 x,
+    s32 z,
+    s32 x0,
+    s32 z0,
+    s32 x1,
+    s32 z1);
+
+/* an circulus scalas tangat */
+b32
+oppidum_in_scalis (
+    constans Oppidum* o,
+                 s32  x,
+                 s32  z,
+                 s32  radius);
+
+/* index aedificii quod punctum tenet; -I: nullum */
+s32
+oppidum_in_aedificio (
+    constans Oppidum* o,
+                 s32  x,
+                 s32  z);
+
+/* altitudo pavimenti viae 'via'; FALSUM si (x, z) extra eam */
+b32
+oppidum_viam_legere (
+    constans Oppidum* o,
+                 s32  via,
+                 s32  x,
+                 s32  z,
+                 s32* y);
+
+/* distantia a muro, aedificio aut puteo proximo ambulanti obstante; 0:
+ * intra */
 s32
 oppidum_obstaculum (
     constans Oppidum* o,

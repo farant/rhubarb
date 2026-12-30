@@ -266,7 +266,8 @@
     <familia titulus="oppidum"
              descriptio="oppidum in clivo: consilium ex semine et terra, statuae, texturae, iudicium, mundus probationis"
              moduli="oppidum oppidum_clivus oppidum_iudicium oppidum_locus
-                     oppidum_materia oppidum_rete oppidum_statua"
+                     oppidum_materia oppidum_rete oppidum_statua oppidum_supellex
+                     oppidum_supellex_statua"
              plagulae="tools/oppidum.c"/>
     <familia titulus="castra" moduli="castra"
              descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>

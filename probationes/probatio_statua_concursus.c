@@ -22,8 +22,8 @@ _quadratum (
         * latus, z);
     StereometriaVector d = stereometria_vector(x + latus, y + clivus
         * latus, z + latus);
-    StereometriaVector e = stereometria_vector(x, y, z + latus);
-    StereometriaVector infra = stereometria_vector(x, y - 1000.0f, z);
+    StereometriaVector e      = stereometria_vector(x, y, z + latus);
+    StereometriaVector infra  = stereometria_vector(x, y - 1000.0f, z);
 
     statua_structor_triangulum(s, materia, a, b, d, infra,
         NIHIL);
@@ -42,15 +42,15 @@ _numerare (
         i32* tecti)
 {
         StatuaStructor* s = statua_structor_creare(piscina);
-                   s32 prima = statua_structor_materia(s, 10.0f, 10.0f,
+                   s32  prima = statua_structor_materia(s, 10.0f, 10.0f,
                        10.0f, FALSUM);
                    s32 altera = statua_structor_materia(s, 90.0f, 90.0f,
                        90.0f, FALSUM);
-       constans Statua* statuae[I];
-        StatuaConcursus r[XVI];
-                   b32 memoria;
-                   i32 n;
-                   i32 k;
+        constans Statua* statuae[I];
+        StatuaConcursus  r[XVI];
+                    b32  memoria;
+                    i32  n;
+                    i32  k;
 
     _quadratum(s, prima, 0.0f, 0.0f, 2.0f, 5.0f, 0.0f);
     _quadratum(s, altera, 1.0f, 1.0f, 2.0f, 5.0f + altitudo, clivus);
@@ -81,8 +81,8 @@ _sectio_area (
     CredoContextus* c)
 {
     Piscina* piscina = piscina_generare_dynamicum("concursus", M * M);
-    f32 area;
-    i32 tecti;
+        f32  area;
+        i32  tecti;
 
     (vacuum)c;
     CREDO_VERUM (_numerare(piscina, 0.01f, 0.0f, FALSUM, &area, &tecti)
@@ -104,9 +104,9 @@ _sectio_tecti (
     CredoContextus* c)
 {
     Piscina* piscina = piscina_generare_dynamicum("concursus", M * M);
-    f32 area;
-    i32 tecti;
-    i32 n;
+        f32  area;
+        i32  tecti;
+        i32  n;
 
     (vacuum)c;
     n = _numerare(piscina, 0.01f, 0.0f, VERUM, &area, &tecti);

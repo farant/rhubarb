@@ -31,6 +31,7 @@
 #include "imago_png.h"
 #include "oppidum.h"
 #include "oppidum_statua.h"
+#include "oppidum_supellex.h"
 #include "oppidum_clivus.h"
 #include "oppidum_iudicium.h"
 #include "oppidum_rete.h"
@@ -634,8 +635,8 @@ _clivum_addere (
                  s32  b_z,
                  f64* maximus)
 {
-    f64 longa = _longitudo_plana((f64)(b_x - a_x), (f64)(b_z - a_z));
-    s32 n     = (s32)(longa / (f64)U) + I;
+    f64 longa  = _longitudo_plana((f64)(b_x - a_x), (f64)(b_z - a_z));
+    s32 n      = (s32)(longa / (f64)U) + I;
     f64 clivus;
     s32 k;
 
@@ -898,6 +899,7 @@ _iudicare (
     redde summa;
 }
 
+
 /* ==================================================
  * Rete: vitia, et altitudines contra superficiem quae calcatur
  * ================================================== */
@@ -926,8 +928,8 @@ _calcata (
             constans f32* a = &s->positiones[III * s->indices[i]];
             constans f32* b = &s->positiones[III * s->indices[i + I]];
             constans f32* c = &s->positiones[III * s->indices[i + II]];
-            f32 d = (b[0] - a[0]) * (c[2] - a[2])
-                - (c[0] - a[0]) * (b[2] - a[2]);
+                     f32  d = (b[0] - a[0]) * (c[2] - a[2])
+                         - (c[0] - a[0]) * (b[2] - a[2]);
             f32 u;
             f32 v;
             f32 h;
@@ -961,14 +963,17 @@ _rete (
 {
     s32 summa      = ZEPHYRUM;
     s32 stationes[VI];
-    s32 angusta    = ZEPHYRUM;
-    s32 malae      = ZEPHYRUM;
-    s32 mensurae   = ZEPHYRUM;
-    f64 pessima    = 0.0;
+    s32 res[OPPIDUM_RERUM_GENERA];
+    s32 obstantes = ZEPHYRUM;
+    s32 angusta   = ZEPHYRUM;
+    s32 malae     = ZEPHYRUM;
+    s32 mensurae  = ZEPHYRUM;
+    f64 pessima   = 0.0;
     s32 k;
     s32 i;
 
     memset(stationes, ZEPHYRUM, magnitudo(stationes));
+    memset(res, ZEPHYRUM, magnitudo(res));
     per (k = ZEPHYRUM; k < q->semina; k++)
     {
               PiscinaNotatio  ante = piscina_notare(piscina);
@@ -1024,12 +1029,26 @@ _rete (
         {
             stationes[r->stationes[i].genus]++;
         }
+        {
+            OppidumSupellex* t = oppidum_supellectilem_struere(piscina,
+                o, oppidum_rete_nudum_struere(piscina, o));
+
+            si (!t)
+            {
+                redde I;
+            }
+            obstantes += oppidum_supellectilem_iudicare(r, t);
+            per (i = ZEPHYRUM; i < t->rerum; i++)
+            {
+                res[t->res[i].genus]++;
+            }
+        }
         numerus = oppidum_statuas_struere(piscina, o, NIHIL, NIHIL,
             OPPIDUM_GRADUUM, partes);
         per (i = ZEPHYRUM; i < r->punctorum + r->stationum; i++)
         {
-            b32 statio = i >= r->punctorum;
-            s32 j      = statio ? i - r->punctorum : i;
+            b32 statio  = i >= r->punctorum;
+            s32 j       = statio ? i - r->punctorum : i;
             f32 x = (f32)(statio ? r->stationes[j].x : r->puncta[j].x)
                 / (f32)U;
             f32 y = (f32)(statio ? r->stationes[j].y : r->puncta[j].y)
@@ -1069,8 +1088,14 @@ _rete (
         (integer)stationes[I], (integer)stationes[II],
         (integer)stationes[III], (integer)stationes[IV],
         (integer)stationes[V]);
-    redde summa + malae;
+    printf("res: ollae %d  scamna %d  strues %d  hederae %d  cupressi "
+        "%d  putei %d  lintea %d; obstantes %d\n",
+        (integer)res[ZEPHYRUM], (integer)res[I], (integer)res[II],
+        (integer)res[III], (integer)res[IV], (integer)res[V],
+        (integer)res[VI], (integer)obstantes);
+    redde summa + malae + obstantes;
 }
+
 
 /* ==================================================
  * Concursus: facies fere coplanares (pixela vacillantia)
@@ -1092,10 +1117,10 @@ _concursus (
     hic_manens StatuaConcursus prima[MATERIARUM_MAXIMUM]
         [MATERIARUM_MAXIMUM][III];
     hic_manens s32 semina[MATERIARUM_MAXIMUM][MATERIARUM_MAXIMUM][III];
-    s32 summa = ZEPHYRUM;
-    s32 a;
-    s32 b;
-    s32 k;
+               s32 summa = ZEPHYRUM;
+               s32 a;
+               s32 b;
+               s32 k;
 
     per (k = ZEPHYRUM; k < q->semina; k++)
     {
@@ -1105,9 +1130,9 @@ _concursus (
         StatuaConcursus* c;
                 Oppidum* o = oppidum_struere(piscina, &q->praecepta,
                     oppidum_clivi_altitudo, &q->clivus);
-                    b32  memoria;
-                    i32  n;
-                    i32  i;
+                    b32 memoria;
+                    i32 n;
+                    i32 i;
 
         c = (StatuaConcursus*)piscina_allocare(piscina,
             CONCURSUUM_MAXIMUM * magnitudo(StatuaConcursus));
@@ -1159,7 +1184,7 @@ _concursus (
             }
             a = m[ZEPHYRUM] < m[I] ? m[ZEPHYRUM] : m[I];
             b = m[ZEPHYRUM] < m[I] ? m[I] : m[ZEPHYRUM];
-            si (numeri[a][b][c[i].axis]++ == ZEPHYRUM
+            si (   numeri[a][b][c[i].axis]++ == ZEPHYRUM
                 || c[i].area > prima[a][b][c[i].axis].area)
             {
                 prima[a][b][c[i].axis]   = c[i];

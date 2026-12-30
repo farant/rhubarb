@@ -32,8 +32,8 @@ _sectio_argumenta (
                  Piscina* piscina = piscina_generare_dynamicum("rete",
                      I << XX);
            OppidumClivus  clivus;
-                 Oppidum* o       = _oppidum(piscina, I, &clivus);
-             OppidumRete* r       = oppidum_rete_struere(piscina, o);
+                 Oppidum* o = _oppidum(piscina, I, &clivus);
+             OppidumRete* r = oppidum_rete_struere(piscina, o);
     OppidumRetisIudicium  e;
 
     (vacuum)c;
@@ -55,9 +55,9 @@ _sectio_idem_semen (
           Piscina* piscina = piscina_generare_dynamicum("rete", I
               << XX);
     OppidumClivus  clivus;
-          Oppidum* o       = _oppidum(piscina, V, &clivus);
-      OppidumRete* a       = oppidum_rete_struere(piscina, o);
-      OppidumRete* b       = oppidum_rete_struere(piscina, o);
+          Oppidum* o = _oppidum(piscina, V, &clivus);
+      OppidumRete* a = oppidum_rete_struere(piscina, o);
+      OppidumRete* b = oppidum_rete_struere(piscina, o);
 
     (vacuum)c;
     CREDO_NON_NIHIL(a);
@@ -84,10 +84,10 @@ _formam_probare (
         constans Oppidum* o,
     constans OppidumRete* r)
 {
-    s32 mali     = ZEPHYRUM;
-    s32 altae    = ZEPHYRUM;
-    s32 portae   = ZEPHYRUM;
-    s32 rhedarii = ZEPHYRUM;
+    s32 mali      = ZEPHYRUM;
+    s32 altae     = ZEPHYRUM;
+    s32 portae    = ZEPHYRUM;
+    s32 aurigae  = ZEPHYRUM;
     s32 k;
     s32 i;
 
@@ -103,7 +103,7 @@ _formam_probare (
                 &r->itinera[r->vicini[q->primus + i]];
 
             mali     += e->a != k && e->b != k;
-            in_area   = in_area && e->genus == OPPIDUM_ITER_AREA;
+            in_area  = in_area && e->genus == OPPIDUM_ITER_AREA;
         }
         /* area plana supra clivum exstat: altitudo eius ipsa; cetera
          * pavimenta paulum supra solum sunt, numquam infra */
@@ -126,7 +126,7 @@ _formam_probare (
     {
         constans OppidumRetisStatio* s = &r->stationes[k];
 
-        rhedarii  += s->genus == OPPIDUM_STATIO_PORTA;
+        aurigae  += s->genus == OPPIDUM_STATIO_PORTA;
         mali      += s->par >= r->stationum || (s->par >= ZEPHYRUM
             && r->stationes[s->par].par != k);
         mali      += (s->genus == OPPIDUM_STATIO_AREA) != (s->par
@@ -135,7 +135,7 @@ _formam_probare (
     CREDO_AEQUALIS_S32(mali, ZEPHYRUM);
     CREDO_AEQUALIS_S32(altae, ZEPHYRUM);
     CREDO_AEQUALIS_S32(portae, IV);
-    CREDO_AEQUALIS_S32(rhedarii, I);
+    CREDO_AEQUALIS_S32(aurigae, I);
 }
 
 interior vacuum
@@ -179,8 +179,8 @@ _sectio_iudex (
                  Piscina* piscina = piscina_generare_dynamicum("rete",
                      I << XX);
            OppidumClivus  clivus;
-                 Oppidum* o       = _oppidum(piscina, II, &clivus);
-             OppidumRete* r       = oppidum_rete_struere(piscina, o);
+                 Oppidum* o = _oppidum(piscina, II, &clivus);
+             OppidumRete* r = oppidum_rete_struere(piscina, o);
     OppidumRetisIudicium  e;
                      s32  numerus;
                      s32  x;
@@ -202,8 +202,8 @@ _sectio_iudex (
         + o->aedificia[ZEPHYRUM].z[II]) / II;
     CREDO_VERUM(oppidum_rete_iudicare(piscina, o, r, &e));
     CREDO_VERUM(e.in_muro > ZEPHYRUM);
-    r->puncta[X].x  = x;
-    r->puncta[X].z  = k;
+    r->puncta[X].x = x;
+    r->puncta[X].z = k;
     /* rete sine vicinis disiunctum est */
     numerus = r->puncta[r->itinera[ZEPHYRUM].a].numerus;
     per (k = ZEPHYRUM; k < r->punctorum; k++)

@@ -96,9 +96,9 @@ _triangulum_legere (
     t->positiva = a > 0.0;
     per (k = ZEPHYRUM; k < III; k++)
     {
-        t->u[k]  = p[k][(t->axis + I) % III];
-        t->v[k]  = p[k][(t->axis + II) % III];
-        t->d[k]  = p[k][t->axis];
+        t->u[k] = p[k][(t->axis + I) % III];
+        t->v[k] = p[k][(t->axis + II) % III];
+        t->d[k] = p[k][t->axis];
     }
     per (c = ZEPHYRUM; c < III; c++)
     {
@@ -129,10 +129,10 @@ _secare (
 
     per (k = ZEPHYRUM; k < n && m + II <= ANGULI_MAXIMI; k++)
     {
-        Punctum e  = p[k];
-        Punctum f  = p[(k + I) % n];
-            f64 g  = a * e.u + b * e.v + c;
-            f64 h  = a * f.u + b * f.v + c;
+        Punctum e = p[k];
+        Punctum f = p[(k + I) % n];
+            f64 g = a * e.u + b * e.v + c;
+            f64 h = a * f.u + b * f.v + c;
 
         si (g >= 0.0)
         {
@@ -140,8 +140,8 @@ _secare (
         }
         si ((g >= 0.0) != (h >= 0.0))
         {
-            q[m].u  = e.u + (f.u - e.u) * g / (g - h);
-            q[m].v  = e.v + (f.v - e.v) * g / (g - h);
+            q[m].u = e.u + (f.u - e.u) * g / (g - h);
+            q[m].v = e.v + (f.v - e.v) * g / (g - h);
             m++;
         }
     }
@@ -191,17 +191,17 @@ _concurrere (
 
     per (k = ZEPHYRUM; k < III; k++)
     {
-        p[k].u  = (f64)a->u[k];
-        p[k].v  = (f64)a->v[k];
+        p[k].u = (f64)a->u[k];
+        p[k].v = (f64)a->v[k];
     }
     signum = ((f64)(b->u[I] - b->u[ZEPHYRUM]) * (f64)(b->v[II]
         - b->v[ZEPHYRUM]) - (f64)(b->v[I] - b->v[ZEPHYRUM])
         * (f64)(b->u[II] - b->u[ZEPHYRUM])) > 0.0 ? 1.0 : -1.0;
     per (k = ZEPHYRUM; k < III && n > II; k++)
     {
-        s32 m   = (k + I) % III;
-        f64 e_u = (f64)(b->u[m] - b->u[k]);
-        f64 e_v = (f64)(b->v[m] - b->v[k]);
+        s32 m    = (k + I) % III;
+        f64 e_u  = (f64)(b->u[m] - b->u[k]);
+        f64 e_v  = (f64)(b->v[m] - b->v[k]);
 
         n = _secare(p, n, -e_v * signum, e_u * signum, signum
             * (e_v * (f64)b->u[k] - e_u * (f64)b->v[k]));
@@ -237,8 +237,8 @@ _concurrere (
     {
         redde FALSUM;
     }
-    u  /= area;
-    v  /= area;
+    u /= area;
+    v /= area;
     d  = plana[ZEPHYRUM][ZEPHYRUM] * u + plana[ZEPHYRUM][I] * v
         + plana[ZEPHYRUM][II];
     locus[a->axis]               = (f32)d;
@@ -246,15 +246,15 @@ _concurrere (
     locus[(a->axis + II) % III]  = (f32)v;
     exitus->locus      = stereometria_vector(locus[ZEPHYRUM], locus[I],
         locus[II]);
-    exitus->area       = (f32)area;
-    exitus->distantia  = (f32)fabs(g[ZEPHYRUM] * u + g[I] * v + g[II]);
-    exitus->axis       = a->axis;
-    exitus->positiva   = a->positiva;
-    exitus->statuae[ZEPHYRUM]   = a->statua;
-    exitus->statuae[I]          = b->statua;
-    exitus->materiae[ZEPHYRUM]  = a->materia;
-    exitus->materiae[I]         = b->materia;
-    exitus->tectus              = FALSUM;
+    exitus->area = (f32)area;
+    exitus->distantia = (f32)fabs(g[ZEPHYRUM] * u + g[I] * v + g[II]);
+    exitus->axis = a->axis;
+    exitus->positiva = a->positiva;
+    exitus->statuae[ZEPHYRUM] = a->statua;
+    exitus->statuae[I] = b->statua;
+    exitus->materiae[ZEPHYRUM] = a->materia;
+    exitus->materiae[I] = b->materia;
+    exitus->tectus = FALSUM;
     redde VERUM;
 }
 
@@ -276,17 +276,17 @@ _capsae_tangunt (
  * spectans)? */
 interior b32
 _tectus_est (
-    constans Triangulum* triangula,
-         constans Nodus* nodi,
-           constans i32* capita,
+     constans Triangulum* triangula,
+          constans Nodus* nodi,
+            constans i32* capita,
 constans StatuaConcursus* c,
-                    f32  distantia)
+                     f32  distantia)
 {
-    constans f32* p = &c->locus.x;
-             f64 u = (f64)p[(c->axis + I) % III];
-             f64 v = (f64)p[(c->axis + II) % III];
-             f64 signum   = c->positiva ? 1.0 : -1.0;
-             f64 initium  = (f64)p[c->axis] * signum
+    constans f32* p       = &c->locus.x;
+             f64  u       = (f64)p[(c->axis + I) % III];
+             f64  v       = (f64)p[(c->axis + II) % III];
+             f64  signum  = c->positiva ? 1.0 : -1.0;
+             f64  initium  = (f64)p[c->axis] * signum
                  + (f64)distantia * 1.5;
              f64 proxima  = 1e30;
              b32 tectus   = FALSUM;
@@ -302,16 +302,16 @@ constans StatuaConcursus* c,
         per (; sequens != ZEPHYRUM;
              sequens = nodi[sequens - I].proximus)
         {
-            constans Nodus*      q      = &nodi[sequens - I];
-            constans Triangulum* t      = &triangula[q->triangulum];
-            b32 positiva  = FALSUM;
-            b32 negativa  = FALSUM;
-            f64 plana[III];
-            f64 d;
-            s32 k;
+                 constans Nodus* q         = &nodi[sequens - I];
+            constans Triangulum* t         = &triangula[q->triangulum];
+                            b32  positiva  = FALSUM;
+                            b32  negativa  = FALSUM;
+                            f64  plana[III];
+                            f64  d;
+                            s32  k;
 
             si (   q->cella_u != cella_u || q->cella_v != cella_v
-                || t->axis != c->axis || t->positiva != modus)
+                || t->axis    != c->axis || t->positiva != modus)
             {
                 perge;
             }
@@ -321,8 +321,8 @@ constans StatuaConcursus* c,
                 f64 e = (f64)(t->u[m] - t->u[k]) * (v - (f64)t->v[k])
                     - (f64)(t->v[m] - t->v[k]) * (u - (f64)t->u[k]);
 
-                positiva  = positiva || e > 0.0;
-                negativa  = negativa || e < 0.0;
+                positiva = positiva || e > 0.0;
+                negativa = negativa || e < 0.0;
             }
             si (positiva && negativa)
             {
@@ -419,8 +419,8 @@ statua_concursus_quaerere (
     per (k = ZEPHYRUM; k < n; k++)
     {
         constans Triangulum* t = &triangula[k];
-        s32 u;
-        s32 v;
+                        s32  u;
+                        s32  v;
 
         per (u = _cella(t->minimum[ZEPHYRUM]);
              u <= _cella(t->maximum[ZEPHYRUM]); u++)
@@ -434,14 +434,14 @@ statua_concursus_quaerere (
                 per (sequens = capita[clavis]; sequens != ZEPHYRUM;
                      sequens = nodi[sequens - I].proximus)
                 {
-                    constans Nodus*      q  = &nodi[sequens - I];
-                    constans Triangulum* a  = &triangula[q->triangulum];
-                    StatuaConcursus      r;
+                         constans Nodus* q = &nodi[sequens - I];
+                    constans Triangulum* a = &triangula[q->triangulum];
+                        StatuaConcursus  r;
 
                     /* par in cella una sola numeratur: ubi capsa
                      * communis incipit */
-                    si (   q->cella_u != u || q->cella_v != v
-                        || a->axis != t->axis
+                    si (   q->cella_u  != u || q->cella_v != v
+                        || a->axis     != t->axis
                         || a->positiva != t->positiva
                         || !_capsae_tangunt(a, t, distantia)
                         || _cella(a->minimum[ZEPHYRUM]

@@ -336,7 +336,7 @@ _sectio_pavimenta (
             b32 solum_i   = r[k].statuae[ZEPHYRUM] == n;
             b32 solum_ii  = r[k].statuae[I] == n;
 
-            si (r[k].tectus || r[k].axis != I
+            si (   r[k].tectus || r[k].axis != I
                 || (!solum_i && !_stratum_est(r[k].materiae[ZEPHYRUM]))
                 || (!solum_ii && !_stratum_est(r[k].materiae[I])))
             {
