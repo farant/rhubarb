@@ -39,8 +39,8 @@ incola_vitae_picturam_creare (
         constans IncolaePraescriptum* q
             = &vita->incolae[k].praescriptum;
 
-        p->paratae[k]  = FALSUM;
-        p->statuae[k]  = incola_struere(q, piscina);
+        p->paratae[k] = FALSUM;
+        p->statuae[k] = incola_struere(q, piscina);
         si (   !p->statuae[k]
             || !incola_motus_addere(p->statuae[k], q, piscina))
         {
@@ -68,11 +68,12 @@ incola_vitam_locare (
     per (k = 0; k < p->vita->incolarum; k++)
     {
         constans VitaIncola* a = &p->vita->incolae[k];
-         StereometriaMatrix* m = p->matrices + k * (s32)INCOLAE_ARTICULI;
-               StatuaLocata  l;
-                        f32  dx = a->x - oculi_x;
-                        f32  dz = a->z - oculi_z;
-                        f32  d = (f32)sqrt((f64)(dx * dx + dz * dz));
+         StereometriaMatrix* m = p->matrices
+             + k * (s32)INCOLAE_ARTICULI;
+               StatuaLocata l;
+                        f32 d_x  = a->x - oculi_x;
+                        f32 d_z  = a->z - oculi_z;
+                        f32 d   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
 
         si (d > INCOLA_VITAE_VISUS)
         {

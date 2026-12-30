@@ -417,6 +417,7 @@ declare -a SOURCE_FILES=(
     "lib/incola.c"
     "lib/incola_fabrica.c"
     "lib/incola_motus.c"
+    "lib/incola_vita.c"
     "lib/indagatio.c"
     "lib/indagatio_genera.c"
     "lib/indagatio_visus.c"

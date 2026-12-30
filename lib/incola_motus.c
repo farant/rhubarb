@@ -1146,9 +1146,9 @@ incola_caput_vertere (
         INCOLAE_OCULUS_DEXTER, INCOLAE_AURIS_SINISTRA,
         INCOLAE_AURIS_DEXTRA, INCOLAE_MANDIBULA
     };
-    constans f32* e = matrices[INCOLAE_CAPUT].e;
-    StereometriaMatrix gyrus;
-    i32 k;
+          constans f32* e = matrices[INCOLAE_CAPUT].e;
+    StereometriaMatrix  gyrus;
+                   i32  k;
 
     si (angulus < 0.001f && angulus > -0.001f)
     {

@@ -19,10 +19,10 @@ _inter_duos (
     constans VitaIncola* a,
     constans VitaIncola* b)
 {
-    f32 dx = a->x - b->x;
-    f32 dz = a->z - b->z;
+    f32 d_x = a->x - b->x;
+    f32 d_z = a->z - b->z;
 
-    redde (f32)sqrt((f64)(dx * dx + dz * dz));
+    redde (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
 }
 
 /* semen idem, homines iidem et mores iidem */
@@ -104,19 +104,19 @@ _sectio_mores (
     {
         per (k = 0; k < INCOLARUM; k++)
         {
-            x[k]  = v->incolae[k].x;
-            z[k]  = v->incolae[k].z;
+            x[k] = v->incolae[k].x;
+            z[k] = v->incolae[k].z;
         }
         incola_vitam_agere(v, DT, NIHIL);
         per (k = 0; k < INCOLARUM; k++)
         {
             constans VitaIncola* a = &v->incolae[k];
-            f32 dx = a->x - x[k];
-            f32 dz = a->z - z[k];
-            f32 d  = (f32)sqrt((f64)(dx * dx + dz * dz));
+            f32 d_x = a->x - x[k];
+            f32 d_z = a->z - z[k];
+            f32 d = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
 
-            viae[k]     += d;
-            saltus      = d / DT > saltus ? d / DT : saltus;
+            viae[k]  += d;
+            saltus   = d / DT > saltus ? d / DT : saltus;
             extra       = fabs((f64)a->x) > (f64)extra
                 ? (f32)fabs((f64)a->x) : extra;
             loquentes   += a->status == VITA_LOQUITUR ? (i32)I
@@ -175,10 +175,10 @@ _sectio_persona (
          VitaRete  rete;
     VitaSpectator  persona;
        IncolaVita* v;
-              f32  proxima  = 1.0e9f;
-              f32  maximum  = 0.0f;
-              i32  transitus = ZEPHYRUM;
-              i32  intra    = ZEPHYRUM;
+              f32  proxima    = 1.0e9f;
+              f32  maximum    = 0.0f;
+              i32  transitus  = ZEPHYRUM;
+              i32  intra      = ZEPHYRUM;
               s32  q;
               s32  k;
 

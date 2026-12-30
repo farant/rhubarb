@@ -160,15 +160,15 @@ nomen structura {
 } VitaSpectator;
 
 nomen structura {
-      VitaRete  rete;
-           s32  incolarum;
-    VitaIncola* incolae;
-           s32* occupatae;    /* stationis incola; -I vacua */
-           f32* distantiae;
-           s32* sequentes;
-           s32* ordo;
-           s32  clausum;      /* punctum vitandum; -I nullum */
-           Sors sors;
+       VitaRete  rete;
+            s32  incolarum;
+     VitaIncola* incolae;
+            s32* occupatae;    /* stationis incola; -I vacua */
+            f32* distantiae;
+            s32* sequentes;
+            s32* ordo;
+            s32  clausum;      /* punctum vitandum; -I nullum */
+           Sors  sors;
 } IncolaVita;
 
 /*

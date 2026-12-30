@@ -75,10 +75,10 @@ _distantia (
                     f32  x,
                     f32  z)
 {
-    f32 dx = x - a->x;
-    f32 dz = z - a->z;
+    f32 d_x = x - a->x;
+    f32 d_z = z - a->z;
 
-    redde (f32)sqrt((f64)(dx * dx + dz * dz));
+    redde (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
 }
 
 interior f32
@@ -101,8 +101,8 @@ _variare (
     IncolaePraescriptum* p,
                    Sors* s)
 {
-    p->statura *= _inter(s, 0.95f, 1.05f);
-    p->ambitus *= _inter(s, 0.93f, 1.07f);
+    p->statura  *= _inter(s, 0.95f, 1.05f);
+    p->ambitus  *= _inter(s, 0.93f, 1.07f);
     p->semen    = sors_proximum(s) % M + I;
 }
 
@@ -161,8 +161,8 @@ incola_vitae_praescriptum (
                 {
                     /* corvus veste oppidani: vestes omnibus aptae */
                     incola_oppidanus(p, vestitus[(i32)index % X]);
-                    p->genus   = INCOLAE_GENUS_CORVUS;
-                    p->rostrum = 1.18f;
+                    p->genus    = INCOLAE_GENUS_CORVUS;
+                    p->rostrum  = 1.18f;
                 }
                 alioquin
                 {
@@ -199,13 +199,13 @@ _pretium (
                     s32  iter)
 {
     constans VitaIter* i = &v->rete.itinera[iter];
-    i32 h;
+                  i32  h;
 
     si (i->latitudo < INCOLA_VITAE_ANGUSTUM)
     {
         redde INFINITUM;
     }
-    h  = (i32)(index + I) * 2654435761u ^ (i32)(iter + I) * 40503u;
+    h = (i32)(index + I) * 2654435761u ^ (i32)(iter + I) * 40503u;
     h ^= h >> XIII;
     redde i->longitudo * (1.0f + 0.5f * (f32)(h % C) * 0.01f)
         + (i->a == v->clausum || i->b == v->clausum ? 80.0f : 0.0f);
@@ -218,29 +218,29 @@ _vias_computare (
            s32  index,
            s32  finis)
 {
-    s32 n     = v->rete.punctorum;
-    s32 caput = 0;
-    s32 cauda = 0;
+    s32 n      = v->rete.punctorum;
+    s32 caput  = 0;
+    s32 cauda  = 0;
     s32 k;
 
     /* ordo anulus est capacitatis n + I; punctum in eo semel est:
      * signum in sequentibus non sufficit, ergo distantiae solae */
     per (k = 0; k < n; k++)
     {
-        v->distantiae[k]     = INFINITUM;
-        v->sequentes[k]      = -1;
-        v->ordo[n + 1 + k]   = 0;
+        v->distantiae[k]    = INFINITUM;
+        v->sequentes[k]     = -1;
+        v->ordo[n + 1 + k]  = 0;
     }
-    v->distantiae[finis]          = 0.0f;
-    v->ordo[cauda++]              = finis;
-    v->ordo[n + 1 + finis]        = 1;
+    v->distantiae[finis]    = 0.0f;
+    v->ordo[cauda++]        = finis;
+    v->ordo[n + 1 + finis]  = 1;
     dum (caput != cauda)
     {
-                        s32  p = v->ordo[caput];
+                         s32  p = v->ordo[caput];
         constans VitaPunctum* q = &v->rete.puncta[p];
 
-        caput                = caput == n ? 0 : caput + 1;
-        v->ordo[n + 1 + p]   = 0;
+        caput               = caput == n ? 0 : caput + 1;
+        v->ordo[n + 1 + p]  = 0;
         per (k = 0; k < q->numerus; k++)
         {
             s32 i = v->rete.vicini[q->primus + k];
@@ -255,7 +255,7 @@ _vias_computare (
                 {
                     v->ordo[n + 1 + r]  = 1;
                     v->ordo[cauda]      = r;
-                    cauda = cauda == n ? 0 : cauda + 1;
+                    cauda               = cauda == n ? 0 : cauda + 1;
                 }
             }
         }
@@ -382,7 +382,7 @@ _stationem_eligere (
      IncolaVita* v,
             s32  index)
 {
-    VitaIncola* a = &v->incolae[index];
+    VitaIncola* a        = &v->incolae[index];
            s32  optima   = -1;
            f32  pretium  = -1.0f;
            s32  k;
@@ -393,7 +393,7 @@ _stationem_eligere (
                         f32  g;
 
         si (   v->occupatae[k] >= 0
-            || s->genus == VITA_STATIO_PORTA
+            || s->genus        == VITA_STATIO_PORTA
             || (a->munus == VITA_MUNUS_DIARIUS && s->genus
                 != VITA_STATIO_AREA && s->genus != VITA_STATIO_PUTEUS))
         {
@@ -432,7 +432,7 @@ _punctum_eligere (
             s32 finis = b->status == VITA_AMBULAT && b->viae
                 ? b->via[b->viae - 1].punctum : -1;
 
-            si (finis == p || _distantia(b, v->rete.puncta[p].x,
+            si (   finis == p || _distantia(b, v->rete.puncta[p].x,
                 v->rete.puncta[p].z) < 1.6f)
             {
                 frange;
@@ -454,9 +454,9 @@ _stare (
 {
     VitaIncola* a = &v->incolae[index];
 
-    a->status = VITA_STAT;
-    a->mora   = mora;
-    a->socius = -1;
+    a->status  = VITA_STAT;
+    a->mora    = mora;
+    a->socius  = -1;
     _cyclum_mutare(a, INCOLAE_CYCLUS_QUIES);
 }
 
@@ -472,8 +472,8 @@ _proficisci (
     a->statio = _stationem_eligere(v, index);
     si (a->statio >= 0)
     {
-        v->occupatae[a->statio] = index;
-        finis = v->rete.stationes[a->statio].punctum;
+        v->occupatae[a->statio]  = index;
+        finis                    = v->rete.stationes[a->statio].punctum;
     }
     alioquin
     {
@@ -550,9 +550,9 @@ _loqui (
            s32  index,
            f32  dt)
 {
-    VitaIncola* a = &v->incolae[index];
-    VitaIncola* b = &v->incolae[a->socius];
-           s32  socius = a->socius;
+    VitaIncola* a       = &v->incolae[index];
+    VitaIncola* b       = &v->incolae[a->socius];
+           s32  socius  = a->socius;
 
     si (index > socius)
     {
@@ -568,9 +568,9 @@ _loqui (
     }
     si (a->vices <= 0.0f)
     {
-        a->vices  = _inter(&v->sors, 2.5f, 5.5f);
-        a->dicit  = !a->dicit;
-        b->dicit  = !a->dicit;
+        a->vices = _inter(&v->sors, 2.5f, 5.5f);
+        a->dicit = !a->dicit;
+        b->dicit = !a->dicit;
         _cyclum_mutare(a, a->dicit ? INCOLAE_CYCLUS_SERMO
             : INCOLAE_CYCLUS_QUIES);
         _cyclum_mutare(b, b->dicit ? INCOLAE_CYCLUS_SERMO
@@ -612,8 +612,8 @@ _obviam (
             _colloqui(v, index, j, _inter(&v->sors, 9.0f, 22.0f));
             redde VERUM;
         }
-        a->taciturnus  = 10.0f;
-        b->taciturnus  = 10.0f;
+        a->taciturnus = 10.0f;
+        b->taciturnus = 10.0f;
         redde FALSUM;
     }
     redde FALSUM;
@@ -641,14 +641,14 @@ _normalis (
     {
         si (j >= 0 && j + 1 < a->viae)
         {
-            f32 dx = a->via[j + 1].x - a->via[j].x;
-            f32 dz = a->via[j + 1].z - a->via[j].z;
-            f32 l  = (f32)sqrt((f64)(dx * dx + dz * dz));
+            f32 d_x  = a->via[j + 1].x - a->via[j].x;
+            f32 d_z  = a->via[j + 1].z - a->via[j].z;
+            f32 l   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
 
             si (l > 0.0001f)
             {
-                x -= dz / l;
-                z += dx / l;
+                x -= d_z / l;
+                z += d_x / l;
             }
         }
     }
@@ -656,8 +656,8 @@ _normalis (
         f32 l = (f32)sqrt((f64)(x * x + z * z));
 
         /* retro flexus: nulla media */
-        *n_x  = l > 0.2f ? x / l : 0.0f;
-        *n_z  = l > 0.2f ? z / l : 0.0f;
+        *n_x = l > 0.2f ? x / l : 0.0f;
+        *n_z = l > 0.2f ? z / l : 0.0f;
     }
 }
 
@@ -666,11 +666,11 @@ _partis_longitudo (
     constans VitaIncola* a,
                     s32  k)
 {
-    f32 dx = a->via[k + 1].x - a->via[k].x;
-    f32 dy = a->via[k + 1].y - a->via[k].y;
-    f32 dz = a->via[k + 1].z - a->via[k].z;
+    f32 d_x = a->via[k + 1].x - a->via[k].x;
+    f32 d_y = a->via[k + 1].y - a->via[k].y;
+    f32 d_z = a->via[k + 1].z - a->via[k].z;
 
-    redde (f32)sqrt((f64)(dx * dx + dy * dy + dz * dz)) + 0.0001f;
+    redde (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z)) + 0.0001f;
 }
 
 interior f32
@@ -694,12 +694,12 @@ _situm_ponere (
     constans VitaLocus* q = p + 1;
                    f32  t = a->progressus / _partis_longitudo(a,
                        a->locus);
-                   f32  u;
-                   f32  w;
-                   f32  n_x;
-                   f32  n_z;
-                   f32  m_x;
-                   f32  m_z;
+                   f32 u;
+                   f32 w;
+                   f32 n_x;
+                   f32 n_z;
+                   f32 m_x;
+                   f32 m_z;
 
     _normalis(a, a->locus, &n_x, &n_z);
     _normalis(a, a->locus + 1, &m_x, &m_z);
@@ -721,9 +721,9 @@ _cavere (
                     f32* celeritas,
                     s32* impedit)
 {
-    constans VitaIncola* a = &v->incolae[index];
-                    f32  s = (f32)sin((f64)a->angulus);
-                    f32  c = (f32)cos((f64)a->angulus);
+    constans VitaIncola* a        = &v->incolae[index];
+                    f32  s        = (f32)sin((f64)a->angulus);
+                    f32  c        = (f32)cos((f64)a->angulus);
                     f32  spatium  = _spatium(a);
                     f32  proxima  = PROSPECTUS;
                     s32  j;
@@ -733,8 +733,8 @@ _cavere (
     {
         constans VitaIncola* b = j < v->incolarum ? &v->incolae[j]
             : NIHIL;
-        f32 dx;
-        f32 dz;
+        f32 d_x;
+        f32 d_z;
         f32 f;
         f32 l;
         f32 obstans;
@@ -746,10 +746,10 @@ _cavere (
         {
             perge;
         }
-        dx  = (b ? b->x : spectator->x) - a->x;
-        dz  = (b ? b->z : spectator->z) - a->z;
-        f   = dx * s + dz * c;
-        l   = dz * s - dx * c;    /* ad dextram + */
+        d_x  = (b ? b->x : spectator->x) - a->x;
+        d_z  = (b ? b->z : spectator->z) - a->z;
+        f   = d_x * s + d_z * c;
+        l   = d_z * s - d_x * c;    /* ad dextram + */
         si (f < 0.05f || f > proxima || _modulus(l) > INTERVALLUM)
         {
             perge;
@@ -817,15 +817,15 @@ _quem_premat (
 
         si (j < v->incolarum)
         {
-            o_x  = v->incolae[j].x;
-            o_y  = v->incolae[j].y;
-            o_z  = v->incolae[j].z;
+            o_x = v->incolae[j].x;
+            o_y = v->incolae[j].y;
+            o_z = v->incolae[j].z;
         }
         alioquin si (spectator && spectator->adest)
         {
-            o_x  = spectator->x;
-            o_y  = spectator->y;
-            o_z  = spectator->z;
+            o_x = spectator->x;
+            o_y = spectator->y;
+            o_z = spectator->z;
         }
         alioquin
         {
@@ -851,7 +851,7 @@ _vitare (
                        s32  index,
     constans VitaSpectator* spectator)
 {
-    VitaIncola* a = &v->incolae[index];
+    VitaIncola* a         = &v->incolae[index];
            s32  proximum  = a->punctum;
            s32  optimum   = a->punctum;
            f32  minimum   = INFINITUM;
@@ -872,16 +872,16 @@ _vitare (
         {
             s32 q = j < 0 ? p : _alter(&v->rete.itinera[
                 v->rete.vicini[v->rete.puncta[p].primus + j]], p);
-            f32 dx = v->rete.puncta[q].x - a->x;
-            f32 dz = v->rete.puncta[q].z - a->z;
-            f32 l  = (f32)sqrt((f64)(dx * dx + dz * dz)) + 0.001f;
-            f32 g  = (dx * (a->x - spectator->x) + dz * (a->z
+            f32 d_x  = v->rete.puncta[q].x - a->x;
+            f32 d_z  = v->rete.puncta[q].z - a->z;
+            f32 l   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) + 0.001f;
+            f32 g  = (d_x * (a->x - spectator->x) + d_z * (a->z
                 - spectator->z)) / l - 0.03f * l;
             f32 d;
 
-            dx  = v->rete.puncta[q].x - spectator->x;
-            dz  = v->rete.puncta[q].z - spectator->z;
-            d   = dx * dx + dz * dz;
+            d_x  = v->rete.puncta[q].x - spectator->x;
+            d_z  = v->rete.puncta[q].z - spectator->z;
+            d   = d_x * d_x + d_z * d_z;
             si (d < minimum)
             {
                 minimum   = d;
@@ -894,8 +894,8 @@ _vitare (
             }
         }
     }
-    a->punctum  = optimum;
-    v->clausum  = proximum == optimum ? -1 : proximum;
+    a->punctum = optimum;
+    v->clausum = proximum == optimum ? -1 : proximum;
     _proficisci(v, index);
     v->clausum  = -1;
 }
@@ -940,7 +940,7 @@ _ambulare (
                        f32  dt,
     constans VitaSpectator* spectator)
 {
-    VitaIncola* a = &v->incolae[index];
+    VitaIncola* a          = &v->incolae[index];
            f32  celeritas  = a->celeritas;
            f32  latus;
            f32  x;
@@ -961,7 +961,7 @@ _ambulare (
     progressus_prior  = a->progressus;
     latus_prior       = a->latus;
     a->latus          = _appropinquare(a->latus, latus, 0.9f * dt);
-    a->progressus    += celeritas * dt;
+    a->progressus     += celeritas * dt;
     a->progressus     = _cogere(a->progressus, 0.0f,
         _partis_longitudo(a, a->locus) + 0.05f);
     si (a->progressus < _partis_longitudo(a, a->locus))
@@ -1035,7 +1035,7 @@ _ambulare (
             VERTIGO * dt));
     }
     d          = (f32)sqrt((f64)(d * d + (y - a->y) * (y - a->y)));
-    a->tempus += d * a->cadentia;
+    a->tempus  += d * a->cadentia;
     a->x       = x;
     a->y       = y;
     a->z       = z;
@@ -1091,9 +1091,9 @@ _spectare (
                        f32  dt,
     constans VitaSpectator* spectator)
 {
-    VitaIncola* a = &v->incolae[index];
-           f32  caput  = 0.0f;
-           f32  corpus = a->angulus;
+    VitaIncola* a       = &v->incolae[index];
+           f32  caput   = 0.0f;
+           f32  corpus  = a->angulus;
            f32  d      = spectator && spectator->adest
                && _modulus(spectator->y - a->y) < 3.0f
                ? _distantia(a, spectator->x, spectator->z) : INFINITUM;
@@ -1148,7 +1148,7 @@ _rete_sanum (
     s32 k;
     s32 j;
 
-    si (!r || r->punctorum <= 0 || !r->puncta || r->iterum < 0
+    si (   !r || r->punctorum <= 0 || !r->puncta || r->iterum < 0
         || r->stationum < 0 || (r->iterum && (!r->itinera
             || !r->vicini)) || (r->stationum && !r->stationes))
     {
@@ -1215,14 +1215,14 @@ incola_vitae_rete_nectere (
     }
     per (j = 0; j < r->iterum; j++)
     {
-        VitaIter* i = &r->itinera[j];
-        constans VitaPunctum* a = &r->puncta[i->a];
-        constans VitaPunctum* b = &r->puncta[i->b];
-        f32 dx = b->x - a->x;
-        f32 dy = b->y - a->y;
-        f32 dz = b->z - a->z;
+                    VitaIter* i   = &r->itinera[j];
+        constans VitaPunctum* a   = &r->puncta[i->a];
+        constans VitaPunctum* b   = &r->puncta[i->b];
+                         f32  d_x  = b->x - a->x;
+                         f32  d_y  = b->y - a->y;
+                         f32  d_z  = b->z - a->z;
 
-        i->longitudo  = (f32)sqrt((f64)(dx * dx + dy * dy + dz * dz));
+        i->longitudo  = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z));
         i->latitudo   = a->latitudo < b->latitudo ? a->latitudo
             : b->latitudo;
     }
@@ -1274,8 +1274,8 @@ incola_vitae_exemplar (
         redde FALSUM;
     }
     memset(r->puncta, ZEPHYRUM, XXIX * magnitudo(VitaPunctum));
-    r->punctorum  = 29;
-    r->stationum  = 16;
+    r->punctorum = 29;
+    r->stationum = 16;
     per (k = 0; k < 9; k++)
     {
         r->puncta[k].x         = 3.5f * (f32)(k % 3 - 1);
@@ -1283,13 +1283,13 @@ incola_vitae_exemplar (
         r->puncta[k].latitudo  = 3.4f;
         per (j = 0; j < k; j++)
         {
-            s32 dx = k % 3 - j % 3;
-            s32 dz = k / 3 - j / 3;
+            s32 d_x = k % 3 - j % 3;
+            s32 d_z = k / 3 - j / 3;
 
-            si (dx * dx + dz * dz == 1)
+            si (d_x * d_x + d_z * d_z == 1)
             {
-                r->itinera[r->iterum].a  = j;
-                r->itinera[r->iterum].b  = k;
+                r->itinera[r->iterum].a = j;
+                r->itinera[r->iterum].b = k;
                 r->iterum++;
             }
         }
@@ -1304,9 +1304,9 @@ incola_vitae_exemplar (
             s32 n = 9 + k * 4 + j;
             f32 d = 5.5f + 2.17f * (f32)j;
 
-            r->puncta[n].x         = k == 0 ? d : k == 1 ? -d : 0.0f;
-            r->puncta[n].z         = k == 2 ? d : k == 3 ? -d : 0.0f;
-            r->puncta[n].latitudo  = LATITUDINES[k];
+            r->puncta[n].x           = k == 0 ? d : k == 1 ? -d : 0.0f;
+            r->puncta[n].z           = k == 2 ? d : k == 3 ? -d : 0.0f;
+            r->puncta[n].latitudo    = LATITUDINES[k];
             r->itinera[r->iterum].a  = j ? n - 1 : initium;
             r->itinera[r->iterum].b  = n;
             r->iterum++;
@@ -1325,8 +1325,8 @@ incola_vitae_exemplar (
         r->puncta[n].latitudo  = 2.6f;
         per (j = 0; j < 2; j++)
         {
-            r->itinera[r->iterum].a  = VIAE[k][j];
-            r->itinera[r->iterum].b  = n;
+            r->itinera[r->iterum].a = VIAE[k][j];
+            r->itinera[r->iterum].b = n;
             r->iterum++;
         }
     }
@@ -1382,14 +1382,14 @@ _collocare (
     {
         constans VitaStatio* s = &v->rete.stationes[k];
 
-        a->statio         = k;
-        v->occupatae[k]   = index;
-        a->punctum        = s->punctum;
-        a->x              = s->x;
-        a->y              = s->y;
-        a->z              = s->z;
-        a->angulus        = _directio(s->d_x, s->d_z);
-        a->mora           = _inter(&v->sors, 2.0f, 16.0f);
+        a->statio        = k;
+        v->occupatae[k]  = index;
+        a->punctum       = s->punctum;
+        a->x             = s->x;
+        a->y             = s->y;
+        a->z             = s->z;
+        a->angulus       = _directio(s->d_x, s->d_z);
+        a->mora          = _inter(&v->sors, 2.0f, 16.0f);
         redde;
     }
     a->punctum  = _punctum_eligere(v);
