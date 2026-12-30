@@ -1,0 +1,185 @@
+<!-- voces_avium.stml - voces avium ut syllabae et ictus (grammatica:
+     include/sonus_phrasis_liber.h), in binarium infixae per
+     tools/voces_avium_infigere.sh.
+
+     Audire sine aedificatione:
+       bin/voces_audire musica/voces_avium.stml -via x.wav
+
+     Altitudines ex notitia communi avium sunt, non ex inscriptionibus
+     mensuratae. Turdus et garrulus a Frano probati (2026-12-30): sonus
+     eorum in probatione fixus est (probatio_aves_voces). -->
+<voces>
+
+  <!-- TURDUS MIGRATORIUS -->
+
+  <vox titulus="turdi_cantus" semen="42208" amplitudo="0.30">
+    <iteratio numerus="7">
+      <numerus titulus="m" est="0.13..0.22"/>
+      <numerus titulus="imum" est="1900..2400"/>
+      <numerus titulus="summum" est="2700..3500"/>
+      <syllaba vice="0/2" mora="m" altitudo="imum summum summum*0.88"
+          vis="0.6..0.85" tremor="0.02" tremoris="22..34"
+          harmonicae="1 0.10"/>
+      <syllaba vice="1/2" mora="m" altitudo="summum imum imum*1.25"
+          vis="0.6..0.85" tremor="0.02" tremoris="22..34"
+          harmonicae="1 0.10"/>
+      <silentium ordo="2/3" mora="0.17"/>
+      <silentium nisi="2/3" mora="0.04..0.09"/>
+    </iteratio>
+  </vox>
+
+  <vox titulus="turdi_metus" semen="42209" amplitudo="0.30">
+    <iteratio numerus="3">
+      <syllaba mora="0.055" altitudo="2500 1900 1500" vis="0.8"
+          harmonicae="1 0.45 0.25"/>
+      <silentium passus="0.12..0.19"/>
+    </iteratio>
+  </vox>
+
+  <!-- GARRULUS CAERULEUS -->
+
+  <vox titulus="garruli_clamor" semen="42210" amplitudo="0.34">
+    <iteratio numerus="2">
+      <numerus titulus="f" est="1000..1130"/>
+      <syllaba mora="0.27..0.36" altitudo="f*0.92 f f*0.74" vis="0.6"
+          raucitas="0.35"
+          harmonicae="0.45 0.95 1 0.75 0.45 0.30 0.18 0.12 0.07 0.04"/>
+      <silentium mora="0.10..0.16"/>
+    </iteratio>
+  </vox>
+
+  <vox titulus="garruli_campana" semen="42211" amplitudo="0.26">
+    <iteratio numerus="3">
+      <numerus titulus="f" est="2050" nisi="1/3"/>
+      <numerus titulus="f" est="1500" ordo="1/3"/>
+      <numerus titulus="m" est="0.12" nisi="2/3"/>
+      <numerus titulus="m" est="0.20" ordo="2/3"/>
+      <syllaba mora="m" altitudo="f f*1.03 f*0.97" vis="0.7"
+          harmonicae="1 0.30 0.12"/>
+      <silentium mora="0.025"/>
+    </iteratio>
+  </vox>
+
+  <!-- CARDINALIS: "cheer cheer cheer" longe deorsum lapsum, deinde
+       "birdie birdie" sursum, celerius -->
+
+  <vox titulus="cardinalis_cantus" semen="101" amplitudo="0.30">
+    <numerus titulus="summum" est="3700..4300"/>
+    <numerus titulus="imum" est="1750..2000"/>
+    <iteratio numerus="3" vis_ratio="1.08">
+      <syllaba mora="0.36..0.40" vis="0.66" impetus="0.03"
+          altitudo="summum summum*0.80@0.25 imum*1.15@0.75 imum"
+          harmonicae="1 0.07 0.02"/>
+      <silentium mora="0.09..0.11"/>
+    </iteratio>
+    <silentium mora="0.06"/>
+    <iteratio numerus="6" mora_ratio="0.97">
+      <syllaba mora="0.115..0.125" vis="0.72" impetus="0.015"
+          altitudo="imum*0.95 imum*1.25@0.4 summum*0.80"
+          harmonicae="1 0.07 0.02"/>
+      <silentium mora="0.055..0.065"/>
+    </iteratio>
+  </vox>
+
+  <!-- CARDUELIS TRISTIS: "po-ta-to-chip" in volatu undante -->
+
+  <vox titulus="carduelis_volatus" semen="102" amplitudo="0.26">
+    <iteratio numerus="2">
+      <numerus titulus="f" est="3300..3600"/>
+      <syllaba mora="0.075" altitudo="f*0.92 f*1.12 f" vis="0.55"
+          harmonicae="1 0.06"/>
+      <silentium mora="0.045"/>
+      <syllaba mora="0.06" altitudo="f*1.20 f*1.30 f*1.10" vis="0.7"
+          harmonicae="1 0.06"/>
+      <silentium mora="0.04"/>
+      <syllaba mora="0.06" altitudo="f*1.15 f*1.25 f*1.05" vis="0.65"
+          harmonicae="1 0.06"/>
+      <silentium mora="0.045"/>
+      <syllaba mora="0.13" altitudo="f*0.95 f*1.18@0.35 f*0.82"
+          vis="0.75" harmonicae="1 0.06"/>
+      <silentium mora="0.42..0.55"/>
+    </iteratio>
+  </vox>
+
+  <!-- PARUS ATRICAPILLUS: sibilus "fee-bee", et "chick-a-dee-dee":
+       "dee" duae voces cum raucitate et spiritu -->
+
+  <vox titulus="pari_cantus" semen="103" amplitudo="0.28">
+    <numerus titulus="f" est="3850..4100"/>
+    <syllaba mora="0.40" altitudo="f*1.03 f@0.3 f*0.985" vis="0.7"
+        impetus="0.035" cadens="0.25" harmonicae="1 0.02"/>
+    <silentium mora="0.11"/>
+    <syllaba mora="0.20" altitudo="f*0.86 f*0.855" vis="0.7"
+        impetus="0.03" cadens="0.4" harmonicae="1 0.02"/>
+    <silentium mora="0.015"/>
+    <syllaba mora="0.25" altitudo="f*0.855 f*0.845" vis="0.7"
+        impetus="0.025" harmonicae="1 0.02"/>
+  </vox>
+
+  <vox titulus="pari_vocatio" semen="104" amplitudo="0.28">
+    <syllaba mora="0.05" altitudo="5600..6000 7000 6300" vis="0.55"
+        impetus="0.006" harmonicae="1"/>
+    <silentium mora="0.025"/>
+    <syllaba mora="0.055" altitudo="6900 5400 4300" vis="0.6"
+        impetus="0.006" harmonicae="1 0.05"/>
+    <silentium mora="0.05"/>
+    <numerus titulus="d" est="3500..3650"/>
+    <iteratio numerus="4" vis_ratio="0.95" altitudo_ratio="0.992">
+      <syllaba mora="0.145" altitudo="d d*1.02 d*0.97" vis="0.42"
+          raucitas="0.55" raucitatis="210" spiritus="0.12"
+          spiritus_acumen="3" harmonicae="1 0.10"/>
+      <syllaba simul="verum" mora="0.145"
+          altitudo="d*0.80 d*0.82 d*0.78" vis="0.36" raucitas="0.55"
+          raucitatis="210" harmonicae="1 0.16"/>
+      <silentium mora="0.045..0.06"/>
+    </iteratio>
+  </vox>
+
+  <!-- LARUS ARGENTATUS: clamor longus - primae notae protractae,
+       deinde "kyow-kyow" citius et debilius -->
+
+  <vox titulus="lari_clamor" semen="105" amplitudo="0.42">
+    <numerus titulus="f" est="820..900"/>
+    <iteratio numerus="2">
+      <syllaba mora="0.52..0.60" vis="0.62" impetus="0.04"
+          altitudo="f*0.80 f*1.45@0.25 f*1.40@0.6 f*0.95"
+          raucitas="0.12" raucitas_mutatio="0.25" raucitatis="62"
+          spiritus="0.06" spiritus_mutatio="0.10"
+          spiritus_frequentia="2600" spiritus_acumen="1.2"
+          harmonicae="0.6 1 0.8 0.45 0.3 0.16 0.08 0.05"/>
+      <silentium mora="0.12"/>
+    </iteratio>
+    <iteratio numerus="6" vis_ratio="0.93" mora_ratio="0.93"
+        altitudo_ratio="0.985">
+      <syllaba mora="0.24..0.27" vis="0.66" impetus="0.02"
+          altitudo="f*0.95 f*1.50@0.2 f*0.90" raucitas="0.20"
+          raucitas_mutatio="0.20" raucitatis="62" spiritus="0.08"
+          spiritus_frequentia="2600" spiritus_acumen="1.2"
+          harmonicae="0.6 1 0.8 0.45 0.3 0.16 0.08 0.05"/>
+      <silentium mora="0.10"/>
+    </iteratio>
+  </vox>
+
+  <!-- PICUS PILEATUS: tympanum in ligno cavo, citius et debilius ad
+       finem; vocatio "kuk kuk kuk" -->
+
+  <vox titulus="pici_tympanum" semen="106" amplitudo="0.85">
+    <iteratio numerus="20" mora_ratio="0.972" vis_ratio="0.955">
+      <ictus vis="0.80..0.90" altitudo_ratio="0.985..1.015"
+          modi="410:0.8:0.13 760:1:0.09 1240:0.55:0.05 2150:0.3:0.025"
+          spiritus="0.5" spiritus_frequentia="2600"
+          spiritus_acumen="0.8" impetus="0.002"/>
+      <silentium passus="0.078..0.082"/>
+    </iteratio>
+  </vox>
+
+  <vox titulus="pici_vocatio" semen="107" amplitudo="0.34">
+    <numerus titulus="f" est="1250..1400"/>
+    <iteratio numerus="9" altitudo_ratio="1.008">
+      <syllaba mora="0.075" altitudo="f*0.85 f*1.12 f*0.92" vis="0.7"
+          impetus="0.008" raucitas="0.12" harmonicae="1 0.55 0.3 0.12"/>
+      <silentium passus="0.135..0.15"/>
+    </iteratio>
+  </vox>
+
+</voces>

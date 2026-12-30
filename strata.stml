@@ -49,7 +49,7 @@
                      eventus eventus_cauda fasti mandatum"/>
     <familia titulus="soni"
              descriptio="sonitus et tibia a musica quoque adhibentur (cantor, carmen, tintinnabulum)"
-             moduli="sonus sonus_wav sonitus sonoritas tibia"/>
+             moduli="sonus sonus_wav sonus_phrasis sonus_phrasis_liber sonitus sonoritas tibia"/>
   </stratum>
 
   <stratum titulus="nucleus" conspectus="docs/ginger-ale.md"
@@ -169,7 +169,7 @@
     <familia titulus="corvi" moduli="corvi corvi_duces corvi_pictura"
              utitur="mercator_pictura"
              descriptio="aves quae supra locum gyrant et iuxta eum sedent, et forma earum"/>
-    <familia titulus="aves" moduli="aves aves_pictura aves_rami aves_voces"
+    <familia titulus="aves" moduli="aves aves_pictura aves_rami aves_voces voces_avium_infixum"
              utitur="mercator_pictura"
              descriptio="turdi et garruli circa personam: mores, forma, rami arborum, voces"/>
     <familia titulus="antrum" moduli="antrum antrum_statua"

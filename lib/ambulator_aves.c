@@ -25,11 +25,6 @@ hic_manens constans character* constans VOCUM_TITULI[VOCUM_AVIUM] = {
     "avis_garruli_campana"
 };
 
-/* quam fortiter quaeque inter se sonent */
-hic_manens constans f32 VOCUM_VIRES[VOCUM_AVIUM] = {
-    0.30f, 0.30f, 0.34f, 0.26f
-};
-
 hic_manens constans ConstitutioMos MORES[] = {
     { "aves.turdi", CONSTITUTIO_NUMERUS,
       offsetof(AmbulatorAvesMores, aves.turdi),
@@ -112,6 +107,7 @@ ambulator_aves_sonare (
         redde;
     }
     a->ambiens = ambiens;
+    (vacuum)aves_voces_aperire(&a->liber_vocum, ambiens->piscina);
     per (genus = ZEPHYRUM; genus < (i32)VOCUM_AVIUM; genus++)
     {
         per (k = ZEPHYRUM; k < AVIUM_VARIETATES; k++)
@@ -127,15 +123,16 @@ ambulator_aves_sonare (
             {
                 perge;
             }
-            n = aves_vocis_longitudo((AvisVoxGenus)genus, k);
+            n = aves_vocis_longitudo(&a->liber_vocum,
+                (AvisVoxGenus)genus, k);
             exempla = (f32*)piscina_allocare(ambiens->piscina,
                 ((memoriae_index)n + I) * magnitudo(f32));
             si (!exempla)
             {
                 perge;
             }
-            s->longitudo  = aves_vocem_reddere((AvisVoxGenus)genus, k,
-                exempla, n);
+            s->longitudo  = aves_vocem_reddere(&a->liber_vocum,
+                (AvisVoxGenus)genus, k, exempla, n);
             s->exempla    = exempla;
         }
     }
@@ -215,7 +212,9 @@ _voces_sonare (
         (vacuum)sonus_brevis_sonare(a->ambiens,
             &a->voces[vox.genus][(a->vocum_ordo * VII)
                 % AVIUM_VARIETATES],
-            lucrum * mores->vox * VOCUM_VIRES[vox.genus], positio);
+            lucrum * mores->vox
+                * aves_vocis_amplitudo(&a->liber_vocum, vox.genus),
+            positio);
     }
 }
 

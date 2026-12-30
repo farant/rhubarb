@@ -61,6 +61,7 @@ nomen structura {
                        f32 ante_x;
                        f32 ante_z;
               SonusAmbiens* ambiens;
+                AviumVoces liber_vocum;
                SonusBrevis voces[VOCUM_AVIUM][AVIUM_VARIETATES];
                        i32 vocum_ordo;
 } AmbulatorAves;
