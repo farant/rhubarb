@@ -116,8 +116,8 @@ interior vacuum
 _sulcum_sequi (
     LapisLudus* l)
 {
-    constans Scalprum* s = &l->scalprum;
-                  i32  prior = l->picta;
+    constans Scalprum* s      = &l->scalprum;
+                  i32  prior  = l->picta;
 
     dum (l->picta < s->incisorum)
     {
@@ -142,9 +142,9 @@ _tractum_firmare (
     LapisLudus* l,
            i32  tractus)
 {
-    constans Scalprum* s = &l->scalprum;
-                  f32  ax = 0.0f;
-                  f32  ay = 0.0f;
+    constans Scalprum* s   = &l->scalprum;
+                  f32  ax  = 0.0f;
+                  f32  ay  = 0.0f;
                   f32  x;
                   f32  y;
                   i32  k;
@@ -250,8 +250,8 @@ lapis_ludi_indicator (
            b32  pressus,
            b32  solutus)
 {
-    f32 dx    = x - l->manus_x;
-    f32 dy    = y - l->manus_y;
+    f32 dx = x - l->manus_x;
+    f32 dy = y - l->manus_y;
     i32 prior;
 
     si (l->gradus == LAPIS_MUSCUS)
@@ -346,7 +346,7 @@ lapis_ludi_baculus (
         l->baculo    = VERUM;
         redde;
     }
-    si (!tenet || !movet || (l->gradus != LAPIS_MONSTRATUR
+    si (   !tenet || !movet || (l->gradus != LAPIS_MONSTRATUR
         && l->gradus != LAPIS_DUCITUR))
     {
         redde;
@@ -369,7 +369,7 @@ _muscum_gradi (
     f32 x;
     f32 y;
 
-    si (l->cadendum <= 0.0f && lapis_faciei_nudum(l->facies)
+    si (   l->cadendum <= 0.0f && lapis_faciei_nudum(l->facies)
         < LAPIS_LUDI_NUDUM)
     {
         redde;
@@ -378,7 +378,7 @@ _muscum_gradi (
     dum (l->cadendum > 1.0f)
     {
         l->cadendum  -= 1.0f;
-        l->sors    = l->sors * 1664525u + 1013904223u;
+        l->sors      = l->sors * 1664525u + 1013904223u;
         si (!lapis_faciei_tectum(l->facies, l->sors >> VIII, &x, &y))
         {
             /* reliquiae tenues sub littera non maneant */
@@ -439,8 +439,8 @@ lapis_ludum_gradi (
     LapisLudus* l,
            f32  secundae)
 {
-    l->tempus     += secundae;
-    l->pressa     += secundae;
+    l->tempus += secundae;
+    l->pressa += secundae;
     l->admonitio   = _cogere(l->admonitio - secundae * 1.4f, 0.0f,
         1.0f);
     commutatio (l->gradus)
@@ -537,11 +537,11 @@ lapis_manum_gradi (
         f32 pars;
 
         m->via  += secundae * MANUS_TERGENS;
-        ordo     = (f32)floor((f64)(m->via / lata));
-        pars     = m->via - ordo * lata;
-        x        = (i32)ordo % II == ZEPHYRUM ? pars : lata - pars;
-        y        = 4.0f + ordo * MANUS_ORDO + pars / lata * MANUS_ORDO;
-        y        = (f32)fmod((f64)y, (f64)lata);
+        ordo    = (f32)floor((f64)(m->via / lata));
+        pars    = m->via - ordo * lata;
+        x       = (i32)ordo % II == ZEPHYRUM ? pars : lata - pars;
+        y       = 4.0f + ordo * MANUS_ORDO + pars / lata * MANUS_ORDO;
+        y       = (f32)fmod((f64)y, (f64)lata);
         lapis_ludi_indicator(l, x, y, FALSUM, FALSUM);
         m->tempus  = 0.0f;
         redde;
@@ -571,8 +571,8 @@ lapis_manum_gradi (
     {
         /* tractus finitus aut evanuit */
         lapis_ludi_indicator(l, 0.0f, 0.0f, FALSUM, VERUM);
-        m->premit  = FALSUM;
-        m->tempus  = 0.0f;
+        m->premit = FALSUM;
+        m->tempus = 0.0f;
         redde;
     }
     m->via += secundae * MANUS_INCIDENS;

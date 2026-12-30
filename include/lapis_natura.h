@@ -32,9 +32,9 @@ natura_fors (
 
 f32
 natura_inter (
-    i32* status,
-     f32 minimum,
-     f32 maximum);
+     i32* status,
+     f32  minimum,
+     f32  maximum);
 
 b32
 lapis_naturam_struere (

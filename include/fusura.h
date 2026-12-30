@@ -55,32 +55,32 @@ nomen structura {
 } FusuraIndexCff;
 
 nomen structura {
-      FusuraTabula  tabula;
-    FusuraIndexCff  litterae;       /* CharStrings */
-    FusuraIndexCff  communes;       /* subroutinae globales */
-    FusuraIndexCff  propriae;       /* fons sine CID: subroutinae */
-    FusuraIndexCff  partes;         /* CID: FDArray */
-      FusuraTabula  electio;        /* CID: FDSelect ad finem tabulae */
-               b32  cid;
+      FusuraTabula tabula;
+    FusuraIndexCff litterae;       /* CharStrings */
+    FusuraIndexCff communes;       /* subroutinae globales */
+    FusuraIndexCff propriae;       /* fons sine CID: subroutinae */
+    FusuraIndexCff partes;         /* CID: FDArray */
+      FusuraTabula electio;        /* CID: FDSelect ad finem tabulae */
+               b32 cid;
 } FusuraCff;
 
 /* Omnia aperta: instrumenta sequentia intus legere licet */
 nomen structura {
-      FusuraTabula  plagula;
-               i32  glyphae;        /* numerus glypharum */
-               i32  unitates;       /* unitates per quadratum */
-               s32  ascensus;       /* supra lineam basis, positivus */
-               s32  descensus;      /* infra, NEGATIVUS (ut hhea) */
-               s32  intervallum;    /* inter lineas additum */
-               i32  metricae;       /* paria in hmtx */
-  FusuraLineamenta  genus;
-               b32  loca_longa;
-      FusuraTabula  hmtx;
-      FusuraTabula  loca;
-      FusuraTabula  glyf;
-      FusuraTabula  cmap;           /* subtabula electa */
-               i32  cmap_forma;     /* IV, VI aut XII */
-         FusuraCff  cff;
+      FusuraTabula plagula;
+               i32 glyphae;        /* numerus glypharum */
+               i32 unitates;       /* unitates per quadratum */
+               s32 ascensus;       /* supra lineam basis, positivus */
+               s32 descensus;      /* infra, NEGATIVUS (ut hhea) */
+               s32 intervallum;    /* inter lineas additum */
+               i32 metricae;       /* paria in hmtx */
+  FusuraLineamenta genus;
+               b32 loca_longa;
+      FusuraTabula hmtx;
+      FusuraTabula loca;
+      FusuraTabula glyf;
+      FusuraTabula cmap;           /* subtabula electa */
+               i32 cmap_forma;     /* IV, VI aut XII */
+         FusuraCff cff;
 } Fusura;
 
 /* Quot fontes in plagula: TTC > I, plagula simplex I, mala ZEPHYRUM */
@@ -106,8 +106,8 @@ fusura_status_nomen (
 /* Tabula per signum IV litterarum; mensura ZEPHYRUM si abest */
 FusuraTabula
 fusura_tabula (
-      constans Fusura* f,
-                  i32  ordo,
+       constans Fusura* f,
+                   i32  ordo,
     constans character* signum);
 
 /* Glypha runae; ZEPHYRUM (.notdef) si fons eam non habet */

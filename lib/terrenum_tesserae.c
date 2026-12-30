@@ -591,8 +591,8 @@ _saxum_locare (
     in_schisto  = t->tabularum > ZEPHYRUM && _schistus_adest(t, res);
     exitus->forma = in_schisto ? TERRENUM_TESSERAE_SAXA_MAXIMA
         + h % t->tabularum : h % t->formarum;
-    gyrus  = (f32)((h >> VIII) & 0xFFFFu) / 65536.0f * 6.2831853f;
-    radius = terrenum_saxi_radius(&t->regio, cx, c_z, res->scala);
+    gyrus      = (f32)((h >> VIII) & 0xFFFFu) / 65536.0f * 6.2831853f;
+    radius     = terrenum_saxi_radius(&t->regio, cx, c_z, res->scala);
     scala      = radius / t->formae[exitus->forma].radius;
     rotatio.x  = 0.0f;
     rotatio.y  = (f32)sin((f64)(gyrus * 0.5f));

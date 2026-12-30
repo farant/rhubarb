@@ -47,7 +47,7 @@ interior vacuum
 probare_ludum (
     Piscina* piscina)
 {
-     TerrenumRegio  regio  = ambulator_regio(VII,
+     TerrenumRegio regio  = ambulator_regio(VII,
          TERRENUM_PLAGA_PINETUM);
        CastraIndex  castra;
      StatuaLocatae* index   = statua_locatae_creare(piscina, CCLVI);
@@ -72,9 +72,9 @@ probare_ludum (
     ambulator_stelae_omnes(&A, &regio, &castra, 40.0f, 40.0f);
     p = stela_proxima(&A.index, 40.0f, 40.0f);
     CREDO_VERUM(p != NIHIL);
-    s  = *p;
-    x  = s.x + 0.2f;
-    z  = s.z + 1.6f;
+    s = *p;
+    x = s.x + 0.2f;
+    z = s.z + 1.6f;
     (vacuum)ambulator_stelae_curare(&A, &regio, &castra, x, z);
     CREDO_VERUM(A.numerus > ZEPHYRUM);
     CREDO_VERUM(A.gressus[ZEPHYRUM] == A.solidum);
@@ -117,16 +117,16 @@ probare_ludum (
     CREDO_VERUM(fabs((f64)o.gyrus) < 1.0
         && fabs((f64)o.inclinatio) < 1.0);
     memset(&corpus, ZEPHYRUM, magnitudo(corpus));
-    corpus.locatio.e[XII]  = x;
-    corpus.locatio.e[XIV]  = z;
+    corpus.locatio.e[XII] = x;
+    corpus.locatio.e[XIV] = z;
     ambulator_stelae_seponere(&A, &corpus, I);
     CREDO_VERUM(corpus.locatio.e[XII] < s.x - 2.0f);
     {
         Eventus e;
 
         memset(&e, ZEPHYRUM, magnitudo(e));
-        e.genus               = EVENTUS_CLAVIS_DEPRESSUS;
-        e.datum.clavis.clavis = CLAVIS_EFFUGIUM;
+        e.genus                = EVENTUS_CLAVIS_DEPRESSUS;
+        e.datum.clavis.clavis  = CLAVIS_EFFUGIUM;
         ambulator_stelae_eventum(&A, &e);
     }
     CREDO_AEQUALIS_I32(_ludere(x, z, CCC), ZEPHYRUM);
@@ -167,9 +167,9 @@ probare_facies (
     Piscina* piscina)
 {
     TerrenumRegio regio = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
-          Stela s;
-       StelaeId id;
-            i32 signum;
+            Stela s;
+         StelaeId id;
+              i32 signum;
 
     stelae_notas_incipere(&NOTAE);
     eruditio_incipere(&ERUDITIO);
@@ -177,12 +177,12 @@ probare_facies (
     ambulator_stelae_omnes(&A, &regio, NIHIL, 40.0f, 40.0f);
     CREDO_VERUM(ambulator_stelas_machinae_ligare(&A, NIHIL, NIHIL,
         FONS, NIHIL));
-    s             = *stela_proxima(&A.index, 40.0f, 40.0f);
-    id.terrenum   = VII;
-    id.orbis      = ZEPHYRUM;
-    id.cella_x    = s.cella_x;
-    id.cella_z    = s.cella_z;
-    id.castrorum  = ZEPHYRUM;
+    s = *stela_proxima(&A.index, 40.0f, 40.0f);
+    id.terrenum = VII;
+    id.orbis = ZEPHYRUM;
+    id.cella_x = s.cella_x;
+    id.cella_z = s.cella_z;
+    id.castrorum = ZEPHYRUM;
     signum = stelam_aperire(&NOTAE, &ERUDITIO, &id, s.locus)->signum;
     (vacuum)stelam_perficere(&NOTAE, &ERUDITIO, &id);
     (vacuum)ambulator_stelae_curare(&A, &regio, NIHIL, s.x, s.z

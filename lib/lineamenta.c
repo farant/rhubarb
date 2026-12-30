@@ -205,9 +205,9 @@ _rotundare (
     s64 a,
     i32 k)
 {
-    s64 unum = (s64)I << k;
-    s64 b    = a + unum / II;
-    s64 q    = b / unum;
+    s64 unum  = (s64)I << k;
+    s64 b     = a + unum / II;
+    s64 q     = b / unum;
 
     si (q * unum > b)
     {
@@ -237,9 +237,9 @@ _crudum (
         l->cruda_vexilla    = (i8*)_ampliare(l, l->cruda_vexilla,
             l->cruda_numerus, l->cruda_capacitas, I);
     }
-    l->cruda[l->cruda_numerus].x         = x;
-    l->cruda[l->cruda_numerus].y         = y;
-    l->cruda_vexilla[l->cruda_numerus]   = (i8)vexilla;
+    l->cruda[l->cruda_numerus].x        = x;
+    l->cruda[l->cruda_numerus].y        = y;
+    l->cruda_vexilla[l->cruda_numerus]  = (i8)vexilla;
     l->cruda_numerus++;
 }
 
@@ -265,9 +265,9 @@ _glyf_octeti (
     {
         locus.locus  = glypha * IV;
         initium      = _par(&locus) << XVI;
-        initium     |= _par(&locus);
+        initium      |= _par(&locus);
         finis        = _par(&locus) << XVI;
-        finis       |= _par(&locus);
+        finis        |= _par(&locus);
     }
     alioquin
     {
@@ -292,10 +292,10 @@ _simplex (
         Cursor* c,
            i32  contorni)
 {
-    i32 basis   = l->cruda_numerus;
-    i32 fines   = c->locus;
-    i32 numerus = ZEPHYRUM;
-    i32 prior   = ZEPHYRUM;
+    i32 basis    = l->cruda_numerus;
+    i32 fines    = c->locus;
+    i32 numerus  = ZEPHYRUM;
+    i32 prior    = ZEPHYRUM;
     i32 k;
     s32 v;
 
@@ -316,12 +316,12 @@ _simplex (
     {
         redde FALSUM;
     }
-    c->locus += k;
-    k = ZEPHYRUM;
+    c->locus  += k;
+    k         = ZEPHYRUM;
     dum (k < numerus)
     {
-        i32 vexillum = _octetus(c);
-        i32 vices    = I;
+        i32 vexillum  = _octetus(c);
+        i32 vices     = I;
 
         si (vexillum & PUNCTUM_ITERATUM)
         {
@@ -549,8 +549,8 @@ _glyf_cruda (
     {
         redde VERUM;
     }
-    contorni = _par_signatum(&c);
-    c.locus  = X;      /* capsa glyphae */
+    contorni  = _par_signatum(&c);
+    c.locus   = X;      /* capsa glyphae */
     si (c.mensura < X)
     {
         redde FALSUM;
@@ -593,8 +593,8 @@ _contornum_emittere (
 {
     LineamentaPunctum initium;
     LineamentaPunctum moderator;
-                  i32 numerus = ultimum - primum + I;
-                  i32 saltus  = ZEPHYRUM;
+                  i32 numerus  = ultimum - primum + I;
+                  i32 saltus   = ZEPHYRUM;
                   i32 k;
                   b32 pendet  = FALSUM;
 
@@ -857,7 +857,7 @@ _curvae_alternae (
                 ultimus);
         }
         horizontalis  = (b32)!horizontalis;
-        k            += IV;
+        k             += IV;
     }
 }
 
@@ -1018,8 +1018,8 @@ _programma_agere (
 interior vacuum
 _vocare (
                    Interpres* t,
-    constans FusuraIndexCff* ix,
-                        i32  profunditas)
+     constans FusuraIndexCff* ix,
+                         i32  profunditas)
 {
     s32 ordo;
     s32 propensio = ix->numerus < 1240u ? 107
@@ -1120,8 +1120,8 @@ _programma_agere (
         si (b == XIV)
         {
             /* operandi IV (aut V cum latitudine): accentus veteres */
-            t->fractus  = (b32)(t->numerus >= IV);
-            t->finitus  = VERUM;
+            t->fractus = (b32)(t->numerus >= IV);
+            t->finitus = VERUM;
             redde;
         }
         si (   b == I || b == III || b == XVIII || b == XXIII

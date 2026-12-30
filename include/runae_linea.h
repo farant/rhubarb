@@ -36,9 +36,9 @@ nomen enumeratio {
  * textus implicitus est (LB3), non scribitur. */
 vacuum
 runae_linea_rupturae (
-          constans i8* textus,
-                  i32  mensura,
-    RunaeLineaPolitica politica,
-                   i8* rupturae);
+           constans i8* textus,
+                   i32  mensura,
+    RunaeLineaPolitica  politica,
+                    i8* rupturae);
 
 #endif /* RUNAE_LINEA_H */

@@ -37,7 +37,7 @@ structura LapisFacies {
            i32  sordidae[II];
            i32  cellae[LAPIS_CELLARUM / XXXII];   /* tectae */
     /* fines sulci currentis, pixela */
-           s32  fines[IV];
+           s32 fines[IV];
 };
 
 interior f32
@@ -117,10 +117,10 @@ _strepitus (
     i32 c      = _sors(cx, cy + I, semen) & 0xFFu;
     i32 d      = _sors(cx + I, cy + I, semen) & 0xFFu;
 
-    fx = (fx * fx * (768u - II * fx)) >> XVI;
-    fy = (fy * fy * (768u - II * fy)) >> XVI;
-    a  = a * (256u - fx) + b * fx;
-    c  = c * (256u - fx) + d * fx;
+    fx  = (fx * fx * (768u - II * fx)) >> XVI;
+    fy  = (fy * fy * (768u - II * fy)) >> XVI;
+    a   = a * (256u - fx) + b * fx;
+    c   = c * (256u - fx) + d * fx;
     redde (a * (256u - fy) + c * fy) >> XVI;
 }
 
@@ -195,7 +195,7 @@ _quadratum (
 {
     f32 u = ((x - ax) * dx + (y - ay) * dy) * inversum;
 
-    u  = u < 0.0f ? 0.0f : u > 1.0f ? 1.0f : u;
+    u = u < 0.0f ? 0.0f : u > 1.0f ? 1.0f : u;
     x -= ax + dx * u;
     y -= ay + dy * u;
     redde x * x + y * y;
@@ -328,12 +328,12 @@ interior vacuum
 _lucem_addere (
     LapisFacies* f)
 {
-    integer partes = LATUS / LAPIS_LUCIS_LATUS;
-        s32 radius = (s32)LUCIS_RADIUS;
-        s32 x0     = f->fines[0] / partes;
-        s32 y0     = f->fines[1] / partes;
-        s32 x1     = f->fines[2] / partes;
-        s32 y1     = f->fines[3] / partes;
+    integer partes  = LATUS / LAPIS_LUCIS_LATUS;
+        s32 radius  = (s32)LUCIS_RADIUS;
+        s32 x0      = f->fines[0] / partes;
+        s32 y0      = f->fines[1] / partes;
+        s32 x1      = f->fines[2] / partes;
+        s32 y1      = f->fines[3] / partes;
         s32 x;
         s32 y;
 
@@ -345,7 +345,7 @@ _lucem_addere (
             s32 j;
 
             /* medium sulci solum lucet: pauca puncta */
-            si (f->currens[(y * partes + I) * LATUS + x * partes + I]
+            si (   f->currens[(y * partes + I) * LATUS + x * partes + I]
                 < CCXL || ((x + y) & I) != 0)
             {
                 perge;
@@ -354,14 +354,14 @@ _lucem_addere (
             {
                 per (i = -radius; i <= radius; i++)
                 {
-                    s32 px = x + i;
-                    s32 py = y + j;
-                    f32 h;
-                    i32 v;
+                    s32  px = x + i;
+                    s32  py = y + j;
+                    f32  h;
+                    i32  v;
                     i32* p;
 
                     si (   px < 0 || py < 0 || px >= LAPIS_LUCIS_LATUS
-                        || py >= LAPIS_LUCIS_LATUS
+                        || py            >= LAPIS_LUCIS_LATUS
                         || i * i + j * j >= radius * radius)
                     {
                         perge;
@@ -452,8 +452,8 @@ _cellas_numerare (
     {
         per (cx = x0 / CELLA; cx <= x1 / CELLA; cx++)
         {
-            i32 k      = (i32)(cy * LAPIS_CELLAE + cx);
-            i32 tectae = ZEPHYRUM;
+            i32 k       = (i32)(cy * LAPIS_CELLAE + cx);
+            i32 tectae  = ZEPHYRUM;
             s32 i;
             s32 j;
 
@@ -502,7 +502,7 @@ lapis_faciem_tergere (
     ay        = ay * LAPIS_SCALA + LAPIS_ORIGO_Y;
     dx        = bx * LAPIS_SCALA + LAPIS_ORIGO_X - ax;
     dy        = by * LAPIS_SCALA + LAPIS_ORIGO_Y - ay;
-    radius   *= LAPIS_SCALA;
+    radius    *= LAPIS_SCALA;
     rr        = radius * radius;
     inversum  = _inversum(dx, dy);
     si (!_capsa(ax, ay, ax + dx, ay + dy, radius, LATUS, c))
@@ -561,8 +561,8 @@ f32
 lapis_faciei_nudum (
     constans LapisFacies* f)
 {
-    i32 nudae  = ZEPHYRUM;
-    i32 omnes  = ZEPHYRUM;
+    i32 nudae = ZEPHYRUM;
+    i32 omnes = ZEPHYRUM;
     i32 cx;
     i32 cy;
 
@@ -653,8 +653,8 @@ _saxum_facere (
                 + (s32)(_strepitus(u, v, V, semen + I) >> IV)
                 + (s32)(_strepitus(u, v, III, semen + II) >> IV)
                 + (s32)(_strepitus(u, v, I, semen + III) >> IV);
-            grana = (s32)(_sors(u >> I, v >> I, semen + IV) & 0xFFu);
-            h    += 116 + (grana > 246 ? 22 : grana < 12 ? -26 : 0);
+            grana  = (s32)(_sors(u >> I, v >> I, semen + IV) & 0xFFu);
+            h      += 116 + (grana > 246 ? 22 : grana < 12 ? -26 : 0);
             /* recessus: umbra a sinistra superiore, lux contra */
             si (d < ORAE_LATITUDO)
             {
@@ -683,9 +683,9 @@ lapis_faciem_creare (
 {
     LapisFacies* f = (LapisFacies*)piscina_allocare_ordinatum(piscina,
         magnitudo(*f), VIII);
-             i8* octeti;
+              i8* octeti;
              i32* pixela;
-             i32 k;
+             i32  k;
 
     octeti = (i8*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)AREA * (VII + II), VIII);
@@ -737,10 +737,10 @@ lapis_faciei_litteram (
     {
         constans DuctusTractus* t
             = &ductus_tractus[littera->primus + k];
-                           f32  ax;
-                           f32  ay;
-                           f32  bx;
-                           f32  by;
+                           f32 ax;
+                           f32 ay;
+                           f32 bx;
+                           f32 by;
 
         ductus_punctum(t, ZEPHYRUM, &ax, &ay);
         per (j = I; j < t->numerus; j++)
@@ -781,10 +781,10 @@ lapis_faciei_perficere (
     {
         constans DuctusTractus* t
             = &ductus_tractus[littera->primus + k];
-                           f32  ax;
-                           f32  ay;
-                           f32  bx;
-                           f32  by;
+                           f32 ax;
+                           f32 ay;
+                           f32 bx;
+                           f32 by;
 
         ductus_punctum(t, ZEPHYRUM, &ax, &ay);
         per (j = I; j < t->numerus; j++)
@@ -808,25 +808,25 @@ _tegulam_pingere (
     LapisFacies* f,
             i32  index)
 {
-    s32  tx     = (s32)(index % LAPIS_TEGULAE) * TEGULA;
-    s32  ty     = (s32)(index / LAPIS_TEGULAE) * TEGULA;
-     i8* exitus = f->tegulae[index].pixela;
+    s32  tx      = (s32)(index % LAPIS_TEGULAE) * TEGULA;
+    s32  ty      = (s32)(index / LAPIS_TEGULAE) * TEGULA;
+     i8* exitus  = f->tegulae[index].pixela;
     s32  x;
     s32  y;
 
     per (y = ty; y < ty + TEGULA; y++)
     {
-        s32 sursum  = (y < II ? 0 : y - II) * LATUS;
-        s32 deorsum = (y > LATUS - III ? LATUS - I : y + II) * LATUS;
-        s32 umbra   = (y < VI ? 0 : y - VI) * LATUS;
-        s32 linea   = y * LATUS;
+        s32 sursum   = (y < II ? 0 : y - II) * LATUS;
+        s32 deorsum  = (y > LATUS - III ? LATUS - I : y + II) * LATUS;
+        s32 umbra    = (y < VI ? 0 : y - VI) * LATUS;
+        s32 linea    = y * LATUS;
 
         per (x = tx; x < tx + TEGULA; x++, exitus += IV)
         {
-            s32 p  = linea + x;
-            s32 s  = x < II ? 0 : II;                 /* sinistrorsum */
-            s32 d  = x > LATUS - III ? 0 : II;
-            s32 m  = (s32)f->muscus[p];
+            s32 p = linea + x;
+            s32 s = x < II ? 0 : II;                 /* sinistrorsum */
+            s32 d = x > LATUS - III ? 0 : II;
+            s32 m = (s32)f->muscus[p];
             s32 r;
             s32 g;
             s32 b;
@@ -849,11 +849,11 @@ _tegulam_pingere (
             }
             alioquin
             {
-                s32 firmum     = (s32)f->firmus[p];
-                s32 cur        = (s32)f->currens[p];
-                s32 adumbratum = (s32)f->adumbratio[p];
-                s32 v          = (s32)f->saxum[p];
-                s32 cal        = (s32)f->calor[p] - 128;
+                s32 firmum      = (s32)f->firmus[p];
+                s32 cur         = (s32)f->currens[p];
+                s32 adumbratum  = (s32)f->adumbratio[p];
+                s32 v           = (s32)f->saxum[p];
+                s32 cal         = (s32)f->calor[p] - 128;
 
                 si (firmum + cur > 0)
                 {
@@ -873,10 +873,10 @@ _tegulam_pingere (
 
                     v += vis * 44 >> VIII;
                 }
-                v  = _cogere(v, 10, 240);
-                r  = v + 6 + (cal >> V);
-                g  = v + 1;
-                b  = v - 9 - (cal >> V);
+                v = _cogere(v, 10, 240);
+                r = v + 6 + (cal >> V);
+                g = v + 1;
+                b = v - 9 - (cal >> V);
                 si (firmum > 0)
                 {
                     /* pallidum calidum in fundo */
@@ -926,8 +926,8 @@ lapis_faciem_renovare (
         si (f->sordidae[k / XXXII] & bitus)
         {
             _tegulam_pingere(f, k);
-            f->sordidae[k / XXXII] &= ~bitus;
-            mutatae[k / XXXII]     |= bitus;
+            f->sordidae[k / XXXII]  &= ~bitus;
+            mutatae[k / XXXII]      |= bitus;
             numerus++;
         }
     }

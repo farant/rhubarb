@@ -66,8 +66,8 @@ scalprum_tractus_longitudo (
     constans DuctusLittera* littera,
                        i32  tractus)
 {
-    constans DuctusTractus* t     = _tractus(littera, tractus);
-                       f32  summa = 0.0f;
+    constans DuctusTractus* t      = _tractus(littera, tractus);
+                       f32  summa  = 0.0f;
                        f32  ax;
                        f32  ay;
                        f32  bx;
@@ -78,9 +78,9 @@ scalprum_tractus_longitudo (
     per (k = I; k < t->numerus; k++)
     {
         ductus_punctum(t, k, &bx, &by);
-        summa += _distantia(ax, ay, bx, by);
-        ax = bx;
-        ay = by;
+        summa  += _distantia(ax, ay, bx, by);
+        ax     = bx;
+        ay     = by;
     }
     redde summa;
 }
@@ -224,7 +224,7 @@ _notae_tractus (
 {
     constans f32* limites = s->directus ? s->mores.elegans_directus
         : s->mores.elegans_liber;
-             f32  medium  = s->pondus > 0.0f ? s->summa / s->pondus
+             f32 medium  = s->pondus > 0.0f ? s->summa / s->pondus
                  : 0.0f;
 
     redde medium < limites[I] ? III : medium < limites[ZEPHYRUM] ? II
@@ -280,17 +280,17 @@ _proximum (
                   f32  y,
                   f32* via)
 {
-    constans DuctusTractus* t        = _tractus(s->littera, s->tractus);
-                       f32  finis    = s->via + s->mores.fenestra;
-                       f32  a        = s->via;
-                       f32  optima   = -1.0f;
+    constans DuctusTractus* t       = _tractus(s->littera, s->tractus);
+                       f32  finis   = s->via + s->mores.fenestra;
+                       f32  a       = s->via;
+                       f32  optima  = -1.0f;
                        f32  ax;
                        f32  ay;
 
     finis = finis > s->longitudo ? s->longitudo : finis;
     _viae_punctum(t, s->passus, a, &ax, &ay);
-    *via = a;
-    optima = _distantia(x, y, ax, ay);
+    *via    = a;
+    optima  = _distantia(x, y, ax, ay);
     dum (a < finis)
     {
         f32 b = a + s->passus > finis ? finis : a + s->passus;
@@ -374,7 +374,7 @@ _sequi (
     }
     s->summa   += d * (via - s->via);
     s->pondus  += via - s->via;
-    s->via      = via;
+    s->via     = via;
     trahit      = s->experimenta >= SCALPRUM_EXPERIMENTA
         ? s->mores.attractio_auxilii : s->mores.attractio;
     /* in capite et in fine linea in punctum verum cogitur */
@@ -409,8 +409,8 @@ scalprum_premere (
         redde SCALPRUM_LONGE;
     }
     _incipere(s, FALSUM);
-    s->aberratio_x  = 0.0f;
-    s->aberratio_y  = 0.0f;
+    s->aberratio_x = 0.0f;
+    s->aberratio_y = 0.0f;
     _aberrationem_discere(s, (x - ax) / ABERRATIO_CITA,
         (y - ay) / ABERRATIO_CITA);
     s->manus_x = x;
@@ -434,13 +434,13 @@ scalprum_movere (
     {
         redde SCALPRUM_NIHIL;
     }
-    d       = _distantia(ax, ay, x, y);
-    partes  = d > 4000.0f ? 4000u : (i32)(d / GRADUS_MANUS) + I;
-    s->manus_x = x;
-    s->manus_y = y;
+    d           = _distantia(ax, ay, x, y);
+    partes      = d > 4000.0f ? 4000u : (i32)(d / GRADUS_MANUS) + I;
+    s->manus_x  = x;
+    s->manus_y  = y;
     per (k = I; k <= partes; k++)
     {
-        f32 u = (f32)k / (f32)partes;
+                    f32 u = (f32)k / (f32)partes;
         ScalprumEventus e = _sequi(s, ax + (x - ax) * u,
             ay + (y - ay) * u);
 

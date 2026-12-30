@@ -1909,8 +1909,8 @@ interior vacuum
 _sectio_saxa (
     CredoContextus* c)
 {
-    TerrenumRegio regio  = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
-              i32 aliena = ZEPHYRUM;
+    TerrenumRegio regio   = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+              i32 aliena  = ZEPHYRUM;
               s32 cx;
               s32 c_z;
 
@@ -1927,12 +1927,12 @@ _sectio_saxa (
             f32 radius;
             f32 nova;
 
-            h ^= h >> XIII;
-            h *= 0x5bd1e995u;
-            h ^= h >> XV;
-            pars = (f32)((h >> XXIV) & 0xFFu) / 255.0f;
-            radius = (0.45f + 1.6f * pars * pars) * scala;
-            nova = terrenum_saxi_radius(&regio, cx, c_z, scala);
+            h       ^= h >> XIII;
+            h       *= 0x5bd1e995u;
+            h       ^= h >> XV;
+            pars    = (f32)((h >> XXIV) & 0xFFu) / 255.0f;
+            radius  = (0.45f + 1.6f * pars * pars) * scala;
+            nova    = terrenum_saxi_radius(&regio, cx, c_z, scala);
             aliena += memcmp(&radius, &nova, magnitudo(nova))
                 != ZEPHYRUM ? I : ZEPHYRUM;
         }

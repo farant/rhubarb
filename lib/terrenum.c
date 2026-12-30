@@ -2242,10 +2242,10 @@ terrenum_saxi_radius (
         ^ regio->semen * 83492791u;
     f32 pars;
 
-    h ^= h >> XIII;
-    h *= 0x5bd1e995u;
-    h ^= h >> XV;
-    pars = (f32)((h >> XXIV) & 0xFFu) / 255.0f;
+    h     ^= h >> XIII;
+    h     *= 0x5bd1e995u;
+    h     ^= h >> XV;
+    pars  = (f32)((h >> XXIV) & 0xFFu) / 255.0f;
     redde (SAXI_RADIUS_MINIMUS + SAXI_RADIUS_AUCTUS * pars * pars)
         * scala;
 }

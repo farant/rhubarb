@@ -72,8 +72,8 @@ _lineam_legere (
           Sectio* s,
              b32* plena)
 {
-    i32 campus  = ZEPHYRUM;
-    i32 initium = ZEPHYRUM;
+    i32 campus   = ZEPHYRUM;
+    i32 initium  = ZEPHYRUM;
     i32 k;
 
     *plena = FALSUM;
@@ -88,7 +88,7 @@ _lineam_legere (
                 /* chorda textum non mutat: solum legitur */
                 memcpy(&s->campi[campus].datum, &datum,
                     magnitudo(datum));
-                s->campi[campus].datum   += initium;
+                s->campi[campus].datum    += initium;
                 s->campi[campus].mensura  = k - initium;
                 /* CRLF toleratur */
                 si (   finis && k > initium && datum[k - I] == '\r')
@@ -128,9 +128,9 @@ _latitudo (
              chorda  textus,
                 i32  pixela)
 {
-    constans i8* q     = textus.datum;
-    constans i8* finis = textus.datum + textus.mensura;
-            s64  summa = ZEPHYRUM;
+    constans i8* q      = textus.datum;
+    constans i8* finis  = textus.datum + textus.mensura;
+            s64  summa  = ZEPHYRUM;
 
     dum (q < finis)
     {
@@ -155,14 +155,14 @@ _lineam_pingere (
                 s32  y,
                 i32  color)
 {
-    constans i8* q        = textus.datum;
-    constans i8* finis    = textus.datum + textus.mensura;
+    constans i8* q      = textus.datum;
+    constans i8* finis  = textus.datum + textus.mensura;
             i32* glyphae  = (i32*)piscina_allocare(p->piscina,
-        ((memoriae_index)textus.mensura + I) * magnitudo(i32));
-            s32  latitudo = _latitudo(f, textus, pixela);
-            i32  numerus  = ZEPHYRUM;
-            s64  summa    = ZEPHYRUM;
-            i32  k;
+                ((memoriae_index)textus.mensura + I) * magnitudo(i32));
+            s32 latitudo  = _latitudo(f, textus, pixela);
+            i32 numerus   = ZEPHYRUM;
+            s64 summa     = ZEPHYRUM;
+            i32 k;
 
     dum (q < finis)
     {
@@ -184,7 +184,8 @@ _lineam_pingere (
         {
             atramentum_miscere(&a, p->imago->pixela, p->imago->latitudo,
                 p->imago->altitudo,
-                x + (s32)(calamus / ATRAMENTUM_PIXELUM), y, color, CCLV);
+                x + (s32)(calamus / ATRAMENTUM_PIXELUM), y, color,
+                CCLV);
         }
         piscina_vacare(p->glypharum);
         summa += fusura_progressus(f, glypha);
@@ -198,17 +199,17 @@ _usque (
     chorda* residuum,
        i32  c)
 {
-    chorda pars = *residuum;
-       i32 k    = ZEPHYRUM;
+    chorda pars  = *residuum;
+       i32 k     = ZEPHYRUM;
 
     dum (k < residuum->mensura && (i32)residuum->datum[k] != c)
     {
         k++;
     }
-    pars.mensura = k;
+    pars.mensura       = k;
     k                  = k < residuum->mensura ? k + I : k;
-    residuum->datum   += k;
-    residuum->mensura -= k;
+    residuum->datum    += k;
+    residuum->mensura  -= k;
     redde pars;
 }
 
@@ -268,8 +269,8 @@ _sectionem_pingere (
     constans Fusura* fons_titulorum,
                 s32  y)
 {
-    s32 margo = s->sinistrorsum ? PAGINA_LATITUDO - MARGO : MARGO;
-    s32 x     = margo;
+    s32 margo  = s->sinistrorsum ? PAGINA_LATITUDO - MARGO : MARGO;
+    s32 x      = margo;
     i32 k;
 
     (vacuum)_lineam_pingere(p, fons_titulorum, s->campi[II], XVI,
@@ -295,11 +296,11 @@ _sectionem_pingere (
 
 interior b32
 _sectiones_legere (
-     constans character* directorium,
-                 Sectio* sectiones,
-                    i32* numerus,
-    constans character** causa,
-                Piscina* piscina)
+     constans character*  directorium,
+                 Sectio*  sectiones,
+                    i32*  numerus,
+     constans character** causa,
+                Piscina*  piscina)
 {
     character via[VIA_MAXIMA];
        chorda index;
@@ -356,24 +357,24 @@ _sectiones_legere (
 
 b32
 pagina_exemplaris_pingere (
-     constans character* directorium,
-                  Imago* imago,
-    constans character** causa,
-                Piscina* piscina)
+     constans character*  directorium,
+                  Imago*  imago,
+     constans character** causa,
+                Piscina*  piscina)
 {
     Pagina  p;
     Sectio* sectiones = (Sectio*)piscina_allocare(piscina,
         SECTIONES_MAXIMAE * magnitudo(Sectio));
-       i32  numerus;
-       i32  k;
+       i32 numerus;
+       i32 k;
 
     si (!_sectiones_legere(directorium, sectiones, &numerus, causa,
             piscina))
     {
         redde FALSUM;
     }
-    imago->latitudo  = PAGINA_LATITUDO;
-    imago->altitudo  = numerus * SECTIO_ALTITUDO + II * MARGO;
+    imago->latitudo = PAGINA_LATITUDO;
+    imago->altitudo = numerus * SECTIO_ALTITUDO + II * MARGO;
     imago->pixela    = (i8*)piscina_allocare(piscina,
         (memoriae_index)imago->latitudo * imago->altitudo * IV);
     per (k = ZEPHYRUM; k < imago->latitudo * imago->altitudo; k++)
@@ -384,8 +385,8 @@ pagina_exemplaris_pingere (
         imago->pixela[k * IV + II]   = (i8)(COLOR_CHARTAE & 0xFFu);
         imago->pixela[k * IV + III]  = CCLV;
     }
-    p.imago      = imago;
-    p.piscina    = piscina;
+    p.imago    = imago;
+    p.piscina  = piscina;
     p.glypharum  = piscina_generare_dynamicum("glyphae specimenis",
         MXXIV * MXXIV);
     si (!p.glypharum)

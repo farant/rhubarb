@@ -71,8 +71,8 @@ lamina_renovare (
      i32  linea;
 
     lamina_vacare(l);
-    x       = x < ZEPHYRUM ? ZEPHYRUM : x;
-    y       = y < ZEPHYRUM ? ZEPHYRUM : y;
+    x = x < ZEPHYRUM ? ZEPHYRUM : x;
+    y = y < ZEPHYRUM ? ZEPHYRUM : y;
     dextra  = dextra > (s32)tabula->latitudo ? (s32)tabula->latitudo
         : dextra;
     imum    = imum > (s32)tabula->altitudo ? (s32)tabula->altitudo
@@ -110,8 +110,8 @@ lamina_locare (
        i32  x,
        i32  y)
 {
-    l->x  = x;
-    l->y  = y;
+    l->x = x;
+    l->y = y;
 }
 
 vacuum
@@ -126,9 +126,9 @@ lamina_pingere (
         redde;
     }
     memset(&p, ZEPHYRUM, magnitudo(p));
-    fenestra.ansa    = ZEPHYRUM;
-    p.apparatus      = l->apparatus;
-    p.numerus        = III;
+    fenestra.ansa         = ZEPHYRUM;
+    p.apparatus           = l->apparatus;
+    p.numerus             = III;
     p.texturae[ZEPHYRUM]  = l->textura;
     p.captores[ZEPHYRUM]  = PICTRIX_CAPTOR_PUNCTUM;
     si (!pictrix_metam_ponere(l->pictrix, fenestra, fenestra, NIHIL,

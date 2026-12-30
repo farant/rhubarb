@@ -660,7 +660,7 @@ _sectio_iuncta (
     CredoContextus* c)
 {
     hic_manens constans i32 GRADUS[] = { VI, VIII };
-    i32 k;
+                        i32 k;
 
     per (k = ZEPHYRUM; k < II; k++)
     {

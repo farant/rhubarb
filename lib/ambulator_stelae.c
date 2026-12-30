@@ -207,8 +207,8 @@ _parvam_struere (
     {
         redde;
     }
-    f->signum.latitudo  = LAPIS_LUCIS_LATUS;
-    f->signum.altitudo  = LAPIS_LUCIS_LATUS;
+    f->signum.latitudo = LAPIS_LUCIS_LATUS;
+    f->signum.altitudo = LAPIS_LUCIS_LATUS;
     f->signum.pixela    = (i8*)piscina_allocare_ordinatum(a->piscina,
         LAPIS_LUCIS_LATUS * LAPIS_LUCIS_LATUS * IV, VIII);
     si (!f->signum.pixela)
@@ -328,10 +328,10 @@ _colligere (
         per (j = ZEPHYRUM; j < a->index.cellae[k].numerus; j++)
         {
               constans Stela* s = &a->index.cellae[k].stelae[j];
-               StatuaLocata* l = &a->picturae[a->numerus];
-             AmbulatorStela* p = &a->prope_stantes[a->numerus];
-                        i32  n = (i32)((s->semen >> VII)
-                            % AMBULATOR_STELAE_SAXA);
+                StatuaLocata* l = &a->picturae[a->numerus];
+              AmbulatorStela* p = &a->prope_stantes[a->numerus];
+                         i32  n = (i32)((s->semen >> VII)
+                             % AMBULATOR_STELAE_SAXA);
           StereometriaMatrix locatio;
 
             si ((s->x - x) * (s->x - x) + (s->z - z) * (s->z - z)
@@ -342,7 +342,7 @@ _colligere (
             locatio = forma_locanda_locatio(&a->saxa[n], s->x, s->y,
                 s->z, 0.0f);
             si (   a->numerus >= prior
-                || l->statua != a->saxa[n].statua
+                || l->statua  != a->saxa[n].statua
                 || memcmp(&l->locatio, &locatio, magnitudo(locatio))
                     != ZEPHYRUM)
             {
@@ -460,16 +460,16 @@ _facies_fabricare (
 
 interior vacuum
 _notas_renovare (
-        AmbulatorStelae* a,
+         AmbulatorStelae* a,
     constans StelaeNotae* notae)
 {
     i32 k;
 
     per (k = ZEPHYRUM; k < a->numerus; k++)
     {
-               AmbulatorStela* p  = &a->prope_stantes[k];
-                     StelaeId  id = _id(a, &p->stela);
-          constans StelaeNota* n  = stelae_nota(notae, &id);
+               AmbulatorStela* p   = &a->prope_stantes[k];
+                     StelaeId  id  = _id(a, &p->stela);
+          constans StelaeNota* n   = stelae_nota(notae, &id);
 
         p->notata = n != NIHIL;
         si (n)
@@ -556,14 +556,14 @@ ambulator_stelam_aperire (
     {
         redde FALSUM;
     }
-    p          = &a->prope_stantes[a->ad_lapidem];
-    id         = _id(a, &p->stela);
-    p->nota    = *stelam_aperire(notae, eruditio, &id, p->stela.locus);
-    p->notata  = VERUM;
-    runa       = stelae_runa_signi(p->nota.signum);
-    a->ludenda     = *p;
-    a->exercet     = p->nota.perfecta != ZEPHYRUM;
-    a->fabricanda  = KANA_SIGNA;
+    p = &a->prope_stantes[a->ad_lapidem];
+    id = _id(a, &p->stela);
+    p->nota = *stelam_aperire(notae, eruditio, &id, p->stela.locus);
+    p->notata = VERUM;
+    runa = stelae_runa_signi(p->nota.signum);
+    a->ludenda = *p;
+    a->exercet = p->nota.perfecta != ZEPHYRUM;
+    a->fabricanda = KANA_SIGNA;
     bene = a->exercet
         ? lapis_scaenam_ostendere(&a->lapis, runa, _origo(a))
         : lapis_scaenam_incipere(&a->lapis, runa, FALSUM, _origo(a));
@@ -672,12 +672,12 @@ _iussa_curare (
              Ligamina* l = &a->ligamina;
     ModeramenIntentum  b = ligamina_baculus(l);
                   f32  x = ligamina_axis(l, ACTIO_SINISTRORSUM,
-        ACTIO_DEXTRORSUM, b.dextrorsum);
-                  f32  y = ligamina_axis(l, ACTIO_SURSUM, ACTIO_DEORSUM,
-        -b.sursum);
-                  b32  age    = ligamina_ictum(l, ACTIO_AGE);
-                  b32  iterum = ligamina_ictum(l, ACTIO_ITERUM);
-                  b32  redi   = ligamina_ictum(l, ACTIO_REDI);
+                      ACTIO_DEXTRORSUM, b.dextrorsum);
+                  f32 y = ligamina_axis(l, ACTIO_SURSUM, ACTIO_DEORSUM,
+                      -b.sursum);
+                  b32 age     = ligamina_ictum(l, ACTIO_AGE);
+                  b32 iterum  = ligamina_ictum(l, ACTIO_ITERUM);
+                  b32 redi    = ligamina_ictum(l, ACTIO_REDI);
 
     si (b.dextrorsum * b.dextrorsum + b.sursum * b.sursum > 0.0625f)
     {
@@ -721,9 +721,9 @@ _perficere (
 {
     StelaeId id = _id(a, &a->ludenda.stela);
 
-    a->perfecta                = VERUM;
-    a->fructus                 = stelam_perficere(notae, eruditio, &id);
-    a->ludenda.nota.perfecta   = I;
+    a->perfecta               = VERUM;
+    a->fructus                = stelam_perficere(notae, eruditio, &id);
+    a->ludenda.nota.perfecta  = I;
     _notas_renovare(a, notae);
     commutatio (a->fructus)
     {
@@ -779,9 +779,9 @@ _oculum_movere (
     a->retro = a->retro < 0.0f ? 0.0f : a->retro;
     si (a->modus == AMBULATOR_STELAE_RECEDIT && a->prope < 0.004f)
     {
-        a->modus  = AMBULATOR_STELAE_QUIES;
-        a->prope  = 0.0f;
-        a->retro  = 0.0f;
+        a->modus = AMBULATOR_STELAE_QUIES;
+        a->prope = 0.0f;
+        a->retro = 0.0f;
     }
 }
 
@@ -789,8 +789,8 @@ interior vacuum
 _proximum_quaerere (
     AmbulatorStelae* a)
 {
-    f32 minima = TANGITUR;
-    i32 prior  = a->ad_lapidem;
+    f32 minima  = TANGITUR;
+    i32 prior   = a->ad_lapidem;
     i32 k;
 
     a->ad_lapidem = AMBULATOR_STELAE_MAXIMAE;
@@ -820,8 +820,8 @@ ambulator_stelae_agere (
                 f32  z,
                 s64  ms)
 {
-    AmbulatorStelaeExitus exitus   = AMBULATOR_STELAE_NIHIL;
-                      f32 secundae = (f32)ms / 1000.0f;
+    AmbulatorStelaeExitus exitus    = AMBULATOR_STELAE_NIHIL;
+                      f32 secundae  = (f32)ms / 1000.0f;
 
     si (!a->valet)
     {
@@ -829,7 +829,7 @@ ambulator_stelae_agere (
     }
     secundae      = secundae > PASSUS_MAXIMUS ? PASSUS_MAXIMUS
         : secundae;
-    a->mundi     += secundae;
+    a->mundi      += secundae;
     a->persona_x  = x;
     a->persona_z  = z;
     si (a->modus == AMBULATOR_STELAE_QUIES)
@@ -907,8 +907,8 @@ ambulator_stelas_locare (
     }
     per (k = ZEPHYRUM; k < a->numerus; k++)
     {
-         constans AmbulatorStela* p = &a->prope_stantes[k];
-                  constans Stela* s = &p->stela;
+           constans AmbulatorStela* p = &a->prope_stantes[k];
+                    constans Stela* s = &p->stela;
     constans AmbulatorStelaeFacies* f = &a->muscus;
 
         si (   (a->modus != AMBULATOR_STELAE_QUIES
@@ -953,17 +953,17 @@ ambulator_stelae_seponere (
                 StatuaLocata* locatae,
                          i32  numerus)
 {
-    constans Stela* s     = &a->ludenda.stela;
-               f32  t     = _lenis(a->prope * 1.6f);
+    constans Stela* s = &a->ludenda.stela;
+               f32  t = _lenis(a->prope * 1.6f);
                f32  ratio = a->altitudo > ZEPHYRUM ? (f32)a->latitudo
                    / (f32)a->altitudo : 1.6f;
-               f32  foris;
-               f32  x;
-               f32  z;
-               f32  d_x;
-               f32  d_y;
-               f32  d_z;
-               i32  k;
+               f32 foris;
+               f32 x;
+               f32 z;
+               f32 d_x;
+               f32 d_y;
+               f32 d_z;
+               i32 k;
 
     si (a->modus == AMBULATOR_STELAE_QUIES || a->prope <= 0.0f)
     {
@@ -973,10 +973,10 @@ ambulator_stelae_seponere (
         * (f32)tan((f64)(OCULI_CAMPUS * 0.5f * PI / 180.0f))
         * (lapis_scaenae_distantia(OCULI_CAMPUS, ratio, PARS_FACIEI)
             + 0.05f);
-    x      = s->x - foris - (PERSONA_IUXTA - foris) * a->retro;
-    z      = s->z - 0.05f;
-    d_x    = (x - a->persona_x) * t;
-    d_z    = (z - a->persona_z) * t;
+    x    = s->x - foris - (PERSONA_IUXTA - foris) * a->retro;
+    z    = s->z - 0.05f;
+    d_x  = (x - a->persona_x) * t;
+    d_z  = (z - a->persona_z) * t;
     d_y    = a->regio ? (terrenum_altitudo(a->regio, x, z)
         - terrenum_altitudo(a->regio, a->persona_x, a->persona_z)) * t
         : 0.0f;
@@ -1005,11 +1005,11 @@ ambulator_stelae_oculum_ponere (
     constans Stela* s     = &a->ludenda.stela;
                f32  ratio = altitudo > ZEPHYRUM ? (f32)latitudo
                    / (f32)altitudo : 1.6f;
-               f32  r     = ratio < 1.0f ? ratio : 1.0f;
-               f32  t     = _lenis(a->prope);
-               f32  longe;
-               f32  g;
-               f32  i;
+                   f32 r = ratio < 1.0f ? ratio : 1.0f;
+                   f32 t = _lenis(a->prope);
+                   f32 longe;
+                   f32 g;
+                   f32 i;
     StereometriaVector locus;
     StereometriaVector meta;
     StereometriaVector petita;
@@ -1020,8 +1020,8 @@ ambulator_stelae_oculum_ponere (
         redde;
     }
     /* quo oculus mundi spectet: punctum tam longe quam persona */
-    g      = o->gyrus * PI / 180.0f;
-    i      = o->inclinatio * PI / 180.0f;
+    g = o->gyrus * PI / 180.0f;
+    i = o->inclinatio * PI / 180.0f;
     d      = stereometria_subtrahere(_v(a->persona_x, s->y + 1.0f,
         a->persona_z), o->locus);
     longe  = (f32)sqrt((f64)(d.x * d.x + d.y * d.y + d.z * d.z));
@@ -1036,10 +1036,10 @@ ambulator_stelae_oculum_ponere (
     petita = stereometria_miscere(_v(s->x, s->y + LAPIS_FACIEI_Y,
         s->z), _v(s->x, s->y + 1.42f, s->z), a->retro);
 
-    o->locus       = stereometria_miscere(o->locus, locus, t);
-    meta           = stereometria_miscere(meta, petita, t);
-    d              = stereometria_subtrahere(meta, o->locus);
-    o->gyrus       = (f32)atan2((f64)d.x, (f64)-d.z) * 180.0f / PI;
+    o->locus  = stereometria_miscere(o->locus, locus, t);
+    meta      = stereometria_miscere(meta, petita, t);
+    d         = stereometria_subtrahere(meta, o->locus);
+    o->gyrus  = (f32)atan2((f64)d.x, (f64)-d.z) * 180.0f / PI;
     o->inclinatio  = (f32)atan2((f64)-d.y, sqrt((f64)(d.x * d.x
         + d.z * d.z))) * 180.0f / PI;
     o->campus     += (OCULI_CAMPUS - o->campus) * t;
@@ -1073,7 +1073,7 @@ ambulator_stelae_lucem_ponere (
     deest = 0.62f - claritas;
     si (deest > 0.0f && lux->expositio > 0.0f)
     {
-        deest *= t / lux->expositio;
+        deest                  *= t / lux->expositio;
         lux->caelum[ZEPHYRUM]  += deest * 1.06f;
         lux->caelum[I]         += deest;
         lux->caelum[II]        += deest * 0.86f;
@@ -1196,9 +1196,9 @@ _verbum_pingere (
 {
     constans StelaeVerbum* v = stelae_verbum(stelae_runa_signi(
         a->ludenda.nota.signum));
-                      f32  vis = _lenis((a->lapis.ludus.tempus - 1.0f)
-        / 0.8f);
-                      f32  y   = (f32)a->altitudo * 0.80f;
+                      f32 vis = _lenis((a->lapis.ludus.tempus - 1.0f)
+                          / 0.8f);
+                      f32 y   = (f32)a->altitudo * 0.80f;
 
     si (!v || !a->perfecta)
     {

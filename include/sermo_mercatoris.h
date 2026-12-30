@@ -78,15 +78,15 @@ nomen structura {
              Lamina  lamina;
                 b32  machina;
     /* sermo */
-         SermoLinea  linea;          /* NULLA: tacet */
-        SermoStatus  status;         /* ultimus */
-                i64  tempus;         /* ms ex quo linea finita est, aut
+         SermoLinea linea;          /* NULLA: tacet */
+        SermoStatus status;         /* ultimus */
+                i64 tempus;         /* ms ex quo linea finita est, aut
                                       * ex quo tacet */
-                b32  salutatum;
-                i32  consilia;       /* quot iam narrata */
-                s32  pretium;        /* quod linea dicit */
-          character  textus[II][SERMONIS_LITTERAE];
-                i32  textus_currens;
+                b32 salutatum;
+                i32 consilia;       /* quot iam narrata */
+                s32 pretium;        /* quod linea dicit */
+          character textus[II][SERMONIS_LITTERAE];
+                i32 textus_currens;
     /* pictura */
     TabulaPixelorum* tabula;
                 b32  componenda;

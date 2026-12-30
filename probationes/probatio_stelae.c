@@ -57,9 +57,9 @@ _impedimenta (
     constans TerrenumRegio* regio,
             constans Stela* s)
 {
-    s32 cx     = (s32)floor((f64)(s->x / TERRENUM_CELLA));
-    s32 c_z    = (s32)floor((f64)((s->z + 2.0f) / TERRENUM_CELLA));
-    i32 mala   = ZEPHYRUM;
+    s32 cx    = (s32)floor((f64)(s->x / TERRENUM_CELLA));
+    s32 c_z   = (s32)floor((f64)((s->z + 2.0f) / TERRENUM_CELLA));
+    i32 mala  = ZEPHYRUM;
     s32 i;
     s32 j;
 
@@ -76,8 +76,8 @@ _impedimenta (
             {
                 perge;
             }
-            d_x  = (f64)(res.x - s->x);
-            d_z  = (f64)(res.z - s->z) - 2.0;
+            d_x = (f64)(res.x - s->x);
+            d_z = (f64)(res.z - s->z) - 2.0;
             d    = res.genus == TERRENUM_RES_SAXUM ? 0.9
                 + (f64)terrenum_saxi_radius(regio, cx + i, c_z + j,
                     res.scala) : res.genus == TERRENUM_RES_ARBOR
@@ -94,8 +94,8 @@ interior vacuum
 probare_loca (
     vacuum)
 {
-    TerrenumRegio regio  = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
-      StelaeMores mores  = stelae_mores_ordinarii();
+    TerrenumRegio regio = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
+      StelaeMores mores = stelae_mores_ordinarii();
       CastraMores mercatorum = castra_mores_ordinarii();
               i32 locorum[STELAE_LOCI];
               i32 numerus     = ZEPHYRUM;
@@ -204,9 +204,9 @@ probare_index (
         per (k = ZEPHYRUM; k < STELARUM_VICINA; k++)
         {
             StelaeCella* c = &index.cellae[k];
-                 Castra sua;
-                  Stela s;
-                    b32 adsunt = castra_cellae(VII, castra.mores,
+                 Castra  sua;
+                  Stela  s;
+                    b32  adsunt = castra_cellae(VII, castra.mores,
                         &regio, c->cella_x, c->cella_z, &sua);
                     b32 inventa = stela_cellae(VII, index.mores, &regio,
                         adsunt ? &sua : NIHIL, c->cella_x, c->cella_z,
@@ -215,7 +215,7 @@ probare_index (
             j = inventa ? I : ZEPHYRUM;
             mala += inventa && memcmp(&s, &c->stelae[ZEPHYRUM],
                 magnitudo(s)) != ZEPHYRUM ? I : ZEPHYRUM;
-            si (adsunt && stela_castrorum(&regio, &sua, c->cella_x,
+            si (   adsunt && stela_castrorum(&regio, &sua, c->cella_x,
                 c->cella_z, &s))
             {
                 mala += memcmp(&s, &c->stelae[j], magnitudo(s))
@@ -256,7 +256,7 @@ probare_electio (
                    StelaeId  id    = _id((s32)k, -(s32)k, k % II);
         constans StelaeNota* nota  = stelam_aperire(&n, &e, &id,
             (StelaeLocus)(k % STELAE_LOCI));
-                       i32  signum = nota->signum;
+                       i32 signum = nota->signum;
 
         CREDO_FALSUM(eruditio_signum_notum(&e, LINGUA_IAPONICA,
             signum));
@@ -309,12 +309,12 @@ probare_plena (
     vacuum)
 {
     hic_manens character textus[STELAE_NOTAE_LITTERAE];
-    StelaeNotae n;
-    StelaeNotae lectae;
-       Eruditio e;
-       StelaeId id;
-         chorda t;
-            i32 k;
+             StelaeNotae n;
+             StelaeNotae lectae;
+                Eruditio e;
+                StelaeId id;
+                  chorda t;
+                     i32 k;
 
     stelae_notas_incipere(&n);
     eruditio_incipere(&e);
@@ -346,7 +346,7 @@ interior vacuum
 probare_textus (
     vacuum)
 {
-    character   textus[] = "7:256:-3:12:0:5:1,x,7:256:1,"
+    character textus[] = "7:256:-3:12:0:5:1,x,7:256:1,"
         "7:256:9:9:0:255:1,7:256:9:9:2:5:1,,7:256:-3:12:0:7:1,"
         "7:0:4:-5:1:7:0,99999999999:0:0:0:0:5:1,7:256:1:1:0:5";
     StelaeNotae n;
@@ -372,12 +372,12 @@ probare_insulas (
     vacuum)
 {
     hic_manens constans character VETUS[] = "7:256:0:5:0:5:1,";
-        character textus[CXXVIII];
-      StelaeNotae n;
-      StelaeNotae lectae;
-         Eruditio e;
-         StelaeId id = _id(ZEPHYRUM, V, ZEPHYRUM);
-           chorda t;
+                        character textus[CXXVIII];
+                      StelaeNotae n;
+                      StelaeNotae lectae;
+                         Eruditio e;
+                         StelaeId id = _id(ZEPHYRUM, V, ZEPHYRUM);
+                           chorda t;
 
     CREDO_AEQUALIS_S32(stelae_orbis_clavis(CCLVI, FALSUM), CCLVI);
     CREDO_AEQUALIS_S32(stelae_orbis_clavis(CCLVI, VERUM),
@@ -409,13 +409,13 @@ probare_verba (
     vacuum)
 {
     i32 k;
-    i32 numerus = ZEPHYRUM;
-    i32 mala    = ZEPHYRUM;
+    i32 numerus  = ZEPHYRUM;
+    i32 mala     = ZEPHYRUM;
 
     per (k = ZEPHYRUM; k < ductus_litterarum; k++)
     {
-                          i32  runa = ductus_litterae[k].runa;
-        constans StelaeVerbum* v    = stelae_verbum(runa);
+                          i32  runa  = ductus_litterae[k].runa;
+        constans StelaeVerbum* v     = stelae_verbum(runa);
                        chorda  c;
 
         mala += stelae_runa_signi(_signum(runa)) != runa ? I : ZEPHYRUM;

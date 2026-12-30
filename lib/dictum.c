@@ -32,8 +32,8 @@ nomen structura {
                        i8* rupturae;
                    chorda* mutati;     /* per octetum: sonus notatus
                                         * post eum; mensura 0 nullus */
-                      s32  basis;      /* a summo lineae */
-                      s32  gradus;     /* inter lineas basis */
+                      s32 basis;      /* a summo lineae */
+                      s32 gradus;     /* inter lineas basis */
 } Opus;
 
 interior constans Fusura*
@@ -78,10 +78,10 @@ _latitudo (
                      i32  genus,
                   chorda  textus)
 {
-    constans Fusura* f     = _fons(forma, genus);
-        constans i8* q     = textus.datum;
-        constans i8* finis = textus.datum + textus.mensura;
-                s64  summa = ZEPHYRUM;
+    constans Fusura* f      = _fons(forma, genus);
+        constans i8* q      = textus.datum;
+        constans i8* finis  = textus.datum + textus.mensura;
+                s64  summa  = ZEPHYRUM;
 
     dum (q < finis)
     {
@@ -99,7 +99,7 @@ _pars (
 {
     chorda p = c;
 
-    p.datum   += initium;
+    p.datum    += initium;
     p.mensura  = finis - initium;
     redde p;
 }
@@ -141,8 +141,8 @@ _initium_commune (
     {
         n++;
     }
-    dum (n > ZEPHYRUM && n < a.mensura
-        && utf8_est_continuatio(a.datum[n]))
+    dum (   n > ZEPHYRUM && n < a.mensura
+         && utf8_est_continuatio(a.datum[n]))
     {
         n--;
     }
@@ -189,8 +189,8 @@ _nudum_addere (
             {
                 redde FALSUM;
             }
-            o->mutati[nudus->mensura] = _pars(c, k + I, j);
-            k = j;
+            o->mutati[nudus->mensura]  = _pars(c, k + I, j);
+            k                          = j;
             perge;
         }
         nudus->datum[nudus->mensura++] = c.datum[k];
@@ -208,8 +208,8 @@ _verbum_addere (
          Res* r = &o->res[o->rerum];
  DictumLocus* l = &d->loci[d->locorum];
       chorda  campi[III];
-         i32  campus  = ZEPHYRUM;
-         i32  initium = ZEPHYRUM;
+         i32  campus   = ZEPHYRUM;
+         i32  initium  = ZEPHYRUM;
          i32  k;
          s32  sub;
          s32  supra;
@@ -238,18 +238,18 @@ _verbum_addere (
     {
         redde FALSUM;
     }
-    r->finis    = d->nudus.mensura;
-    campi[I]    = _pars(d->nudus, r->initium, r->finis);
-    r->sub      = campi[I].mensura;
+    r->finis  = d->nudus.mensura;
+    campi[I]  = _pars(d->nudus, r->initium, r->finis);
+    r->sub    = campi[I].mensura;
     si (campi[II].mensura > ZEPHYRUM)
     {
         i32 post = _finis_communis(campi[I], campi[II]);
 
-        campi[I].mensura  -= post;
+        campi[I].mensura -= post;
         campi[II].mensura -= post;
-        r->ante    = _initium_commune(campi[I], campi[II]);
-        r->sub     = campi[I].mensura - r->ante;
-        r->lectio  = _pars(campi[II], r->ante, campi[II].mensura);
+        r->ante = _initium_commune(campi[I], campi[II]);
+        r->sub = campi[I].mensura - r->ante;
+        r->lectio = _pars(campi[II], r->ante, campi[II].mensura);
     }
     l->id      = campi[ZEPHYRUM];
     l->verbum  = _verbum_quaerere(o, l->id);
@@ -279,7 +279,7 @@ _simplicia_addere (
     chorda  c)
 {
              i32  locus = o->d->nudus.mensura;
-    constans i8* finis;
+     constans i8* finis;
 
     si (!_nudum_addere(o, c))
     {
@@ -288,23 +288,23 @@ _simplicia_addere (
     finis = o->d->nudus.datum + o->d->nudus.mensura;
     dum (locus < o->d->nudus.mensura)
     {
-        constans i8* q    = o->d->nudus.datum + locus;
-                Res* r    = &o->res[o->rerum];
-                s32  runa = utf8_decodere(&q, finis);
-          KanaUnitas unitas;
-             chorda  pars;
+         constans i8* q     = o->d->nudus.datum + locus;
+                 Res* r     = &o->res[o->rerum];
+                 s32  runa  = utf8_decodere(&q, finis);
+          KanaUnitas  unitas;
+              chorda  pars;
 
         memset(r, ZEPHYRUM, magnitudo(*r));
-        r->initium   = locus;
-        r->locus     = -I;
+        r->initium  = locus;
+        r->locus    = -I;
         r->finis     = kana_unitas(o->d->nudus, locus, NIHIL,
             &unitas)
             ? locus + unitas.mensura
             : (i32)(q - o->d->nudus.datum);
-        locus        = r->finis;
-        pars         = _pars(o->d->nudus, r->initium, r->finis);
-        r->spatium   = runa == ' ' || runa == '\n' || runa == 0x3000;
-        r->numerus   = runa >= '0' && runa <= '9';
+        locus       = r->finis;
+        pars        = _pars(o->d->nudus, r->initium, r->finis);
+        r->spatium  = runa == ' ' || runa == '\n' || runa == 0x3000;
+        r->numerus  = runa >= '0' && runa <= '9';
         r->interpunctum = r->spatium || runa == 0x3001
             || runa == 0x3002 || runa == 0xFF01 || runa == 0xFF1F;
         r->latitudo  = runa == '\n' ? ZEPHYRUM
@@ -369,15 +369,15 @@ _glyphas_ponere (
        s32  y,
        i32  finis)      /* ZEPHYRUM: quaeque post octetos suos */
 {
-             Dictum* d       = o->d;
-    constans Fusura* f       = _fons(&d->forma, genus);
-                i32  mensura = _mensura(&d->forma, genus);
-        constans i8* q       = textus.datum;
-        constans i8* ultimum = textus.datum + textus.mensura;
-                s64  summa   = ZEPHYRUM;
+             Dictum* d        = o->d;
+    constans Fusura* f        = _fons(&d->forma, genus);
+                i32  mensura  = _mensura(&d->forma, genus);
+        constans i8* q        = textus.datum;
+        constans i8* ultimum  = textus.datum + textus.mensura;
+                s64  summa    = ZEPHYRUM;
                 b32  verte   = d->forma.sinistrorsum
-        && genus != DICTUM_GLOSSA;
-                s32  tota    = verte ? _latitudo(&d->forma, genus,
+                    && genus != DICTUM_GLOSSA;
+                s32 tota    = verte ? _latitudo(&d->forma, genus,
                     textus) : ZEPHYRUM;
 
     dum (q < ultimum)
@@ -389,8 +389,8 @@ _glyphas_ponere (
         g->y       = y;
         g->finis   = finis > ZEPHYRUM ? finis
             : (i32)(q - d->nudus.datum);
-        g->x       = x + _scalare(summa, mensura, f->unitates);
-        summa     += fusura_progressus(f, g->glypha);
+        g->x   = x + _scalare(summa, mensura, f->unitates);
+        summa  += fusura_progressus(f, g->glypha);
         si (verte)
         {
             g->x = x + tota - _scalare(summa, mensura, f->unitates);
@@ -413,13 +413,13 @@ _sonos_ponere (
        i32  linea,
        i32  apparet)     /* ZEPHYRUM: quaeque post octetos suos */
 {
-                  Dictum* d      = o->d;
-    constans DictumForma* forma  = &d->forma;
-                     b32  lectio = genus == DICTUM_LECTIO;
+                  Dictum* d       = o->d;
+    constans DictumForma* forma   = &d->forma;
+                     b32  lectio  = genus == DICTUM_LECTIO;
                      i32  g      = lectio ? DICTUM_SONUS_LECTIONIS
-        : DICTUM_SONUS;
-                     i32  locus  = initium;
-                     s32  supra;
+                         : DICTUM_SONUS;
+                     i32 locus  = initium;
+                     s32 supra;
 
     si (   !forma->kana || forma->sinistrorsum
         || (lectio && !forma->soni_lectionis))
@@ -547,8 +547,8 @@ _rem_ponere (
              s32  y,
              i32  linea)
 {
-          Dictum* d       = o->d;
-          chorda  tota    = _pars(d->nudus, r->initium, r->finis);
+          Dictum* d     = o->d;
+          chorda  tota  = _pars(d->nudus, r->initium, r->finis);
           chorda  partes[III];
      DictumLocus* l;
              s32  latitudines[III];
@@ -566,7 +566,7 @@ _rem_ponere (
         }
         redde;
     }
-    l           = &d->loci[r->locus];
+    l                 = &d->loci[r->locus];
     partes[ZEPHYRUM]  = _pars(tota, ZEPHYRUM, r->ante);
     partes[I]         = _pars(tota, r->ante, r->ante + r->sub);
     partes[II]        = _pars(tota, r->ante + r->sub, tota.mensura);
@@ -608,8 +608,8 @@ _rem_ponere (
             ZEPHYRUM);
         si (j == I && r->lectio.mensura > ZEPHYRUM)
         {
-            s32 lectionis = x + (latitudines[j] - supra) / II;
-            s32 y_supra   = y - (s32)(d->forma.pixela * XXIII / XXV);
+            s32 lectionis  = x + (latitudines[j] - supra) / II;
+            s32 y_supra    = y - (s32)(d->forma.pixela * XXIII / XXV);
 
             _glyphas_ponere(o, DICTUM_LECTIO, r->lectio, lectionis,
                 y_supra, r->finis);
@@ -633,9 +633,9 @@ _lineam_ponere (
      i32  prima,
      i32  finis)
 {
-    Dictum* d    = o->d;
-       s32  tota = (s32)d->forma.latitudo * P;
-       s32  y    = o->basis + (s32)d->linearum * o->gradus;
+    Dictum* d     = o->d;
+       s32  tota  = (s32)d->forma.latitudo * P;
+       s32  y     = o->basis + (s32)d->linearum * o->gradus;
     Status  status;
        i32  k;
 
@@ -673,8 +673,8 @@ _locutio_finitur (
     constans Opus* o,
               i32  k)
 {
-    constans Res* prior = &o->res[k - I];
-    constans Res* r     = &o->res[k];
+    constans Res* prior  = &o->res[k - I];
+    constans Res* r      = &o->res[k];
 
     redde prior->interpunctum || (!prior->numerus
         && (r->locus >= ZEPHYRUM || r->numerus));
@@ -695,9 +695,9 @@ _lineas_facere (
     status.glossa  = -I;
     dum (k < o->rerum)
     {
-        constans Res* r       = &o->res[k];
-                 i32  ruptura = (i32)o->rupturae[r->initium];
-                 b32  rumpe   = FALSUM;
+        constans Res* r        = &o->res[k];
+                 i32  ruptura  = (i32)o->rupturae[r->initium];
+                 b32  rumpe    = FALSUM;
                  s32  x;
                  s32  glossa;
 
@@ -759,10 +759,10 @@ dictum_componere (
     d->nudus.datum  = (i8*)piscina_allocare(piscina, capax);
     d->loci         = (DictumLocus*)piscina_allocare(piscina,
         capax * magnitudo(DictumLocus));
-    o.d             = d;
-    o.piscina       = piscina;
-    o.verba         = verba;
-    o.verborum      = verborum;
+    o.d         = d;
+    o.piscina   = piscina;
+    o.verba     = verba;
+    o.verborum  = verborum;
     o.res           = (Res*)piscina_allocare(piscina,
         capax * magnitudo(Res));
     o.rupturae      = (i8*)piscina_allocare(piscina, capax);
