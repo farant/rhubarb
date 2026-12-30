@@ -63,11 +63,11 @@ nomen structura {
 } AmbulatorGrexCorvorum;
 
 nomen structura {
-                       b32  valet;
-                       i64  semen;
-               AntrumCella  cellae[AMBULATOR_CORVI_CELLAE];
-            AntrumQuaestio  quaestio;
-                       b32  quaeritur;
+                       b32 valet;
+                       i64 semen;
+               AntrumCella cellae[AMBULATOR_CORVI_CELLAE];
+            AntrumQuaestio quaestio;
+                       b32 quaeritur;
     /* castella ex semine: loca ab itinere non pendent (aut NIHIL:
      * regio data ipsa) */
               CastellaLoca* sedes;

@@ -85,7 +85,7 @@ antra_cellam_petere (
  * obliviscuntur. VERUM: os novum patet */
 b32
 antra_curare (
-                    Antra* a,
+                     Antra* a,
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);
@@ -125,7 +125,7 @@ antrum_quaestionem_incipere (
 /* VERUM: finita */
 b32
 antrum_quaestionem_gradui (
-           AntrumQuaestio* q,
+            AntrumQuaestio* q,
     constans TerrenumRegio* regio,
                        i32  puncta);
 

@@ -28,8 +28,8 @@ ambulator_antra_incipere (
         {
             redde FALSUM;
         }
-        a->formae[k]    = s.pictura;
-        a->solida[k]    = s.gressus;
+        a->formae[k] = s.pictura;
+        a->solida[k] = s.gressus;
         a->matrices[k]  = (StereometriaMatrix*)piscina_allocare(piscina,
             (memoriae_index)s.pictura->nodorum
                 * magnitudo(StereometriaMatrix));
@@ -87,7 +87,7 @@ _colligere (
 /* cellam unam examinare, si castella eius iam nota sunt */
 interior vacuum
 _cellam_curare (
-           AmbulatorAntra* a,
+            AmbulatorAntra* a,
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z)
@@ -109,7 +109,7 @@ _cellam_curare (
 
 vacuum
 ambulator_antra_omnia (
-           AmbulatorAntra* a,
+            AmbulatorAntra* a,
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z)
@@ -127,7 +127,7 @@ ambulator_antra_omnia (
 
 b32
 ambulator_antra_curare (
-           AmbulatorAntra* a,
+            AmbulatorAntra* a,
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z)
@@ -182,9 +182,9 @@ ambulator_antra_propinquum (
     {
         redde NIHIL;
     }
-    d_x  = x - os->x;
-    d_y  = y - os->y;
-    d_z  = z - os->z;
+    d_x = x - os->x;
+    d_y = y - os->y;
+    d_z = z - os->z;
     si (   d_x * d_x + d_z * d_z > LIMINIS_RADIUS * LIMINIS_RADIUS
         || d_y > LIMINIS_ALTUM || d_y < -LIMINIS_ALTUM)
     {
@@ -208,8 +208,8 @@ ambulator_antra_transitum (
     {
         redde NIHIL;
     }
-    foras  = (x - os->x) * os->foras_x + (z - os->z) * os->foras_z;
-    latus  = (x - os->x) * os->foras_z - (z - os->z) * os->foras_x;
+    foras = (x - os->x) * os->foras_x + (z - os->z) * os->foras_z;
+    latus = (x - os->x) * os->foras_z - (z - os->z) * os->foras_x;
     redde foras < TRANSITUS_INTUS && latus < TRANSITUS_LATUS
         && latus > -TRANSITUS_LATUS ? os : NIHIL;
 }

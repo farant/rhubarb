@@ -28,8 +28,8 @@
 #define AMBULATOR_ANTRA_FORMAE  III
 
 nomen structura {
-                    b32  valet;
-                  Antra  antra;
+                    b32 valet;
+                  Antra antra;
     /* castella ex semine: loca ab itinere non pendent (aut NIHIL:
      * regio data ipsa) */
            CastellaLoca* sedes;
@@ -39,9 +39,9 @@ nomen structura {
     StereometriaMatrix* matrices[AMBULATOR_ANTRA_FORMAE];
          StatuaSphaera* sphaerae[AMBULATOR_ANTRA_FORMAE];
     /* ora quae nunc patent */
-          StatuaLocata  picturae[ANTRA_VICINA];
-       constans Statua* gressus[ANTRA_VICINA];
-                    i32 numerus;
+           StatuaLocata  picturae[ANTRA_VICINA];
+        constans Statua* gressus[ANTRA_VICINA];
+                    i32  numerus;
 } AmbulatorAntra;
 
 /* FALSUM: memoria deest, ora nulla */
@@ -54,7 +54,7 @@ ambulator_antra_incipere (
 /* cellas omnes circa (x, z) statim examinare */
 vacuum
 ambulator_antra_omnia (
-           AmbulatorAntra* a,
+            AmbulatorAntra* a,
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);
@@ -62,7 +62,7 @@ ambulator_antra_omnia (
 /* cellam unam. VERUM: ora mutata sunt, opera denuo danda */
 b32
 ambulator_antra_curare (
-           AmbulatorAntra* a,
+            AmbulatorAntra* a,
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);
