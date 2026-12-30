@@ -21,6 +21,7 @@
 
 #include "latina.h"
 #include "possessiones.h"
+#include "terrenum.h"
 
 nomen enumeratio {
     AMBULATOR_MUNDUS_ALIUS = 0,      /* nominatus, sine loco servato */
@@ -81,5 +82,17 @@ ambulator_mundi_locum_notare (
                 f32  x,
                 f32  z,
                 s32  gyrus);
+
+/* locus servatus postquam terra mutata est: si nunc sub aqua aut in
+ * praerupto est, ad solum siccum planumque proximum movetur; aliter
+ * intactus manet. FALSUM: intra AMBULATOR_MUNDI_TUTUM nullum, nihil
+ * mutatur. Res positas (saxa, muros) gressus ipse vitat */
+#define AMBULATOR_MUNDI_TUTUM  320.0f
+
+b32
+ambulator_mundi_solum_tutum (
+    constans TerrenumRegio* regio,
+                       f32* x,
+                       f32* z);
 
 #endif /* AMBULATOR_MUNDI_H */

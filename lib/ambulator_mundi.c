@@ -4,6 +4,12 @@
 #include "stelae_notae.h"
 #include <math.h>
 
+#define CLIVUS_TUTUS     0.9f    /* ubi stetit, ibi manet nisi rupes */
+#define CLIVUS_QUAESITI  0.5f
+#define SICCUM           0.5f
+#define ANULI_PASSUS     4.0f
+#define DIRECTIONES      XVI
+
 /* VETUS: campus apertus, silva et mare prope. NOVUS: labrum tofi,
  * castellum et castra in conspectu */
 hic_manens constans AmbulatorMundusDatum MUNDI[AMBULATORIS_MUNDI] = {
@@ -98,4 +104,51 @@ ambulator_mundi_locum_notare (
     l->x         = (s32)floor((f64)x * 100.0 + 0.5);
     l->z         = (s32)floor((f64)z * 100.0 + 0.5);
     l->gyrus     = gyrus;
+}
+
+interior b32
+_tutum (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32  siccum,
+                       f32  clivus)
+{
+    redde terrenum_altitudo(regio, x, z)
+            >= terrenum_aqua_loci(regio, x, z) + siccum
+        && terrenum_clivus(regio, x, z) <= clivus;
+}
+
+b32
+ambulator_mundi_solum_tutum (
+    constans TerrenumRegio* regio,
+                       f32* x,
+                       f32* z)
+{
+    f32 radius;
+    i32 k;
+
+    si (_tutum(regio, *x, *z, 0.0f, CLIVUS_TUTUS))
+    {
+        redde VERUM;
+    }
+    per (radius = ANULI_PASSUS; radius <= AMBULATOR_MUNDI_TUTUM;
+         radius += ANULI_PASSUS)
+    {
+        per (k = ZEPHYRUM; k < DIRECTIONES; k++)
+        {
+            f64 angulus  = (f64)k * 2.0 * 3.14159265358979
+                / (f64)DIRECTIONES;
+            f32 p_x      = *x + (f32)sin(angulus) * radius;
+            f32 p_z      = *z + (f32)cos(angulus) * radius;
+
+            si (_tutum(regio, p_x, p_z, SICCUM, CLIVUS_QUAESITI))
+            {
+                *x = p_x;
+                *z = p_z;
+                redde VERUM;
+            }
+        }
+    }
+    redde FALSUM;
 }

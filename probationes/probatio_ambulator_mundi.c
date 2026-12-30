@@ -2,6 +2,7 @@
  * (ambulator_mundi.h): optio, numeri, locus in quaque insula suus */
 #include "latina.h"
 #include "ambulator_mundi.h"
+#include "ambulator_silva.h"
 #include "credo.h"
 #include "possessiones.h"
 
@@ -97,9 +98,71 @@ _sectio_locus (
         &p));
 }
 
+/* terra probationis: planum altum X, lacus circa originem radii L
+ * (libra XX), rupes ab x C ad x CX */
+interior f32
+_solum_ficti (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    (vacuum)datum;
+    si (x * x + z * z < 2500.0f)
+    {
+        redde 2.0f;
+    }
+    redde x < 100.0f ? 22.0f : x > 110.0f ? 122.0f
+        : 22.0f + (x - 100.0f) * 10.0f;
+}
+
+interior vacuum
+_sectio_tutum (
+    CredoContextus* c)
+{
+    TerrenumRegio* r = (TerrenumRegio*)piscina_allocare(c->piscina,
+        magnitudo(TerrenumRegio));
+    f32 x;
+    f32 z;
+
+    CREDO_NECESSE(r != NIHIL);
+    *r = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
+    r->fundamentum.altitudo  = _solum_ficti;
+    r->aqua                  = 20.0f;
+
+    CREDO_GRADUS("solum bonum: locus ad litteram manet");
+    x = -80.25f;
+    z = 7.5f;
+    CREDO_VERUM(ambulator_mundi_solum_tutum(r, &x, &z));
+    CREDO_VERUM(x == -80.25f && z == 7.5f);
+
+    CREDO_GRADUS("nunc lacus: ad ripam proximam");
+    x = 30.0f;
+    z = 0.0f;
+    CREDO_VERUM(ambulator_mundi_solum_tutum(r, &x, &z));
+    CREDO_VERUM(x * x + z * z >= 2500.0f);
+    CREDO_VERUM((x - 30.0f) * (x - 30.0f) + z * z < 900.0f);
+    CREDO_VERUM(terrenum_altitudo(r, x, z) > r->aqua);
+
+    CREDO_GRADUS("nunc in rupe media, in aere: ad planum proximum");
+    x = 105.0f;
+    z = 200.0f;
+    CREDO_VERUM(ambulator_mundi_solum_tutum(r, &x, &z));
+    CREDO_VERUM(terrenum_clivus(r, x, z) <= 0.5f);
+    CREDO_VERUM((x - 105.0f) * (x - 105.0f)
+        + (z - 200.0f) * (z - 200.0f) < 900.0f);
+
+    CREDO_GRADUS("mare undique: nihil, locus intactus");
+    r->aqua = 1000.0f;
+    x = 3.0f;
+    z = 4.0f;
+    CREDO_FALSUM(ambulator_mundi_solum_tutum(r, &x, &z));
+    CREDO_VERUM(x == 3.0f && z == 4.0f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "optio", _sectio_optio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "locus", _sectio_locus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "tutum", _sectio_tutum, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

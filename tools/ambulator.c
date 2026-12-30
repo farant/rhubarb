@@ -6391,8 +6391,10 @@ _terrenum_curare (
                              f32  gressus_z;
                              b32  aliena;
 
+    /* saltus fractus personam sine loco reliquit: saltus sequens metam
+     * suam tamen struit, ne velum in aeternum maneat */
     si (   !_in_terra(cursus)
-        || !mundus_latus_focus(m, &x, &z))
+        || (!mundus_latus_focus(m, &x, &z) && !cursus->saltus_pendet))
     {
         redde FALSUM;
     }
@@ -8969,6 +8971,15 @@ _positionem_incipere (
         : (f32)optiones->initium_x;
     cursus->saltus_z        = quo == I ? (f32)l->z / 100.0f
         : (f32)optiones->initium_z;
+    /* terra ex quo servatum est mutari potuit */
+    si (   quo == I
+        && !ambulator_mundi_solum_tutum(&cursus->regio_limacum,
+               &cursus->saltus_x, &cursus->saltus_z))
+    {
+        cursus->electio_ponit  = II;
+        cursus->saltus_x       = (f32)optiones->initium_x;
+        cursus->saltus_z       = (f32)optiones->initium_z;
+    }
     cursus->saltus_initium  = _nunc(cursus);
     cursus->saltus_pendet   = VERUM;
     cursus->saltus_fractus  = FALSUM;
