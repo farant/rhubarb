@@ -178,11 +178,11 @@
              moduli="genitor genitores genitores_ordinarii genitor_acer genitor_betula genitor_cautes
                      genitor_conifera genitor_culmus genitor_electa genitor_electum
                      genitor_frutex genitor_granitum genitor_lapis genitor_lectio genitor_moles
-                     genitor_rupes_schisti
+                     genitor_rupes_schisti genitor_rupes_tofi
                      genitor_saxum genitor_scaena genitor_scaena_plagula
                      genitor_schistus genitor_scopulus genitor_tentorium"
-             utitur="fixus granitum polyhedrum schistus solidum superficies
-                     textura_genita"/>
+             utitur="fixus granitum polyhedrum schistus solidum strues superficies
+                     textura_genita tofus"/>
     <familia titulus="granitum"
              moduli="granitum granitum_campus granitum_iuncturae
                      granitum_superficies"
@@ -191,6 +191,10 @@
                      schistus_superficies"
              descriptio="schistus: laminae quae omnes eodem inclinantur"
              utitur="fixus genitor superficies textura_genita"/>
+    <familia titulus="strues" moduli="strues" utitur="fixus"
+             descriptio="strata petrae iacentia, dura et mollia, et vultus rupis ex eis"/>
+    <familia titulus="tofus" moduli="tofus" utitur="fixus genitor strues"
+             descriptio="tofus: cinis induratus in stratis iacentibus"/>
     <familia titulus="solidum" moduli="solidum" utitur="fixus polyhedrum"/>
     <familia titulus="polyhedrum" moduli="polyhedrum"/>
     <familia titulus="vehiculum"

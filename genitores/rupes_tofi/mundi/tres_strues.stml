@@ -1,0 +1,6 @@
+<mundus titulus="three kinds of tuff cliff: wall, cap over a hollow, steps" latus="128" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="36" radius="3"/>
+  <res genitor="rupes_tofi" x="-38" z="-6" obstaculum="8" forma="1"><par titulus="strues" valor="0"/><par titulus="longitudo" valor="72"/></res>
+  <res genitor="rupes_tofi" x="0" z="-6" obstaculum="8" forma="1"><par titulus="strues" valor="1"/><par titulus="longitudo" valor="72"/></res>
+  <res genitor="rupes_tofi" x="38" z="-6" obstaculum="8" forma="1"><par titulus="strues" valor="2"/><par titulus="longitudo" valor="72"/></res>
+</mundus>

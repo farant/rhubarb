@@ -552,6 +552,7 @@ Models made by code from a few parameters, a seed and a season.
 | `genitor_lectio` | Reads generator parameters from a file, strictly. | `genitor_lectio_parametra(causa, nodus, g, &petitio, dispersiones, fixa, FALSUM)` |
 | `genitor_moles` | Adds the plain block that the two block generators use. | `genitor_moles_addere(s, materia, latitudo, altitudo, crassitudo, tegula)` |
 | `genitor_rupes_schisti` | A schist cliff with fallen slabs at its foot; one setting picks how the sheets lean. | `genitor_rupes_schisti()` |
+| `genitor_rupes_tofi` | A tuff cliff: a plain wall, a hard cap over a hollow, or steps. | `genitor_rupes_tofi()` |
 | `genitor_saxum` | Granite boulders. | `genitor_saxum()` |
 | `genitor_scaena` | A small test place with generated things standing in it. | `genitor_scaena_struere(&descriptio, piscina)` |
 | `genitor_scaena_plagula` | Reads such a test place from a file. | `genitor_scaena_plagula_legere(&index, textus, piscina, quaesitor, ctx, &plagula)` |
@@ -582,6 +583,18 @@ Models made by code from a few parameters, a seed and a season.
 | Module | What it is for | Start with |
 |---|---|---|
 | `solidum` | A solid that can be added to, cut and worn down, then turned into a mesh. | `solidum_creare(piscina, lata, alta, longa, gradus, origo)` |
+
+### `strues`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `strues` | A stack of level rock beds, hard and soft in turn, and the cliff outline they give. | `strues_alternare(&strues, altitudo, 2, 0.5f, 0.55f, 0.2f, -0.2f, 3.0f)` |
+
+### `tofus`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `tofus` | The beds and upright cracks that all tuff things share. | `tofus_struem_parare(valores, altitudo, &strues)` |
 
 ### `polyhedrum`
 
