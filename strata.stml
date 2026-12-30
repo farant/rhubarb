@@ -109,7 +109,7 @@
     <familia titulus="muri" moduli="muri muri_aureum muri_materia muri_statua"
              descriptio="murus lapideus per cellulas: ruina per aetates, statua, texturae; castellum nescit"
              utitur="fixus superficies textura_genita"/>
-    <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_taenia" utitur="fixus"
+    <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_insula orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
              moduli="terrenum terrenum_hedera terrenum_longinqua terrenum_moles
