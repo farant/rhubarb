@@ -38,8 +38,11 @@ reading the code; items marked CHECK are not yet confirmed.
   callback in `TerrenumRegio`, "nothing grows here", NULL everywhere
   else. Shared file `terrenum.h/.c`; the present island's recorded
   fingerprints (`mundi_vestigia`) must stay the same.
-- **Far away.** First version: near only. The far ground does not show
-  them, so they fade in with the tiles. Look at that in the pictures.
+- **Far away.** First version: near only. Second step: section 3.
+- **Beside flatter cliffs.** Real schist steepens in tight folds near the
+  granite, so 75 degrees is fine. If a fin group right next to a cliff
+  with flatter layers looks wrong in the pictures: report it, and the
+  choice of places will prefer the granite side.
 - **New module** `ambulator_schisti` (choose, build, hand over, drop),
   tested without a window: no gap at the foot, crest height kept, same
   bytes with 0, 1 and 3 workers, slots never exceeded.
@@ -54,3 +57,27 @@ reading the code; items marked CHECK are not yet confirmed.
   only one. The bed under the fall must then follow the steps. That
   needs a change in shared river code (`orbis_alveus`, `orbis_taenia`):
   write the proposal and stop there.
+- Hard condition for that proposal: no change in any world without
+  `-insula 1`, and the recorded fingerprints (`mundi_vestigia`) stay the
+  same.
+
+## 3. Seen from far away (second step, needed before this is finished)
+
+Fins (up to 44 ft) and ridges (up to 38 ft) are landmarks: popping in is
+not a finished state.
+
+- A coarse model of the SAME shape: same settings and seed, generator
+  setting `cella` 0 (0.5 unit cells), without leaves and fallen slabs.
+  CHECK its triangle count; if still too many, a simpler hull.
+- It belongs to the distant ground, like the simple models of distant
+  castles: material flag `longinqua`, not drawn inside the near window,
+  casts no shadow. The near model takes over through the transition
+  that already exists (dithered). CHECK that both stand on the same
+  foot height, or the crest will jump.
+- Base height from the same sampling as the near model, computed once
+  per place and kept, never from the coarser distant ground.
+- All 78 places can be candidates at once: build on worker threads, a
+  few per frame, share textures or use a plain colour. Measure memory
+  and triangles before and after.
+- New models only, for the new island only. Existing distant models are
+  not touched.
