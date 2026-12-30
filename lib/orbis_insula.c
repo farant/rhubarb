@@ -1,5 +1,6 @@
 /* orbis_insula.c - insula ex ordine saxorum; vide orbis_insula.h */
 #include "orbis_insula.h"
+#include "opifices.h"
 #include <math.h>
 #include <string.h>
 
@@ -35,6 +36,10 @@
 #define INCISIONES_MONTIS  IV
 #define INCISIONES_TOFI    III
 /* quanta pars fluminis in formula iam extra montem sit */
+/* taeniae ordinum quas operarii faciunt */
+#define TAENIAE_ORDINES    XVI
+#define TAENIAE_MAXIMAE    LXIV
+#define TAENIAE_CAMPI      VII
 #define FLUMEN_EXIENS      ((UNUM * XXII) / C)
 
 /* PARIES: clivus latus (XXXVII gradus) a tecto usque ad PARIETIS_IMUM
@@ -443,11 +448,25 @@ _elevatio_iugi (
     redde fixus_duc(_minor(e, UNUM), vis);
 }
 
+/* sex campi solius formulae in ordinibus ab .. ad - I: cella quaeque
+ * ex loco suo solo pendet, ergo ordines a quolibet operario fiunt */
+nomen structura {
+    s32* interius;
+    s32* granum;
+    s32* costa;
+    s32* gradus;
+    s32* fluminis_via;
+    s32* fluminis_pars;
+    s32* altitudo;
+} Taenia;
+
 interior vacuum
-_terram_facere (
+_ordines_facere (
     constans OrbisMundus* mundus,
-             OrbisInsula* o,
-                   Labor* w)
+    constans OrbisInsula* o,
+                     s32  ab,
+                     s32  ad,
+                  Taenia* t)
 {
     constans OrbisInsulaForma* f      = &o->forma;
                           s32  latus  = o->campus.latus;
@@ -460,11 +479,11 @@ _terram_facere (
                           s32 j;
                           s32 k;
 
-    per (j = ZEPHYRUM; j < latus; j++)
+    per (j = ab; j < ad; j++)
     {
         per (k = ZEPHYRUM; k < latus; k++)
         {
-            s32 q    = j * latus + k;
+            s32 q    = (j - ab) * latus + k;
             s32 c_x  = o->campus.x0 + k;
             s32 c_z  = o->campus.z0 + j;
             s32 x    = c_x * MINUTA + MINUTA / II;
@@ -500,20 +519,20 @@ _terram_facere (
             }
             e                   = fixus_duc(e, fixus_gradatio(
                 IV * MINUTA, XLV * MINUTA, intra));
-            w->interius[q]  = intra;
-            w->granum[q]    = e;
-            o->costa[q]     = (s32)((s64)d * UNUM / MINUTA);
-            w->gradus[q]        = UNUM * VI / V
+            t->interius[q]  = intra;
+            t->granum[q]    = e;
+            t->costa[q]     = (s32)((s64)d * UNUM / MINUTA);
+            t->gradus[q]        = UNUM * VI / V
                 + _maior(cellae, ZEPHYRUM) / C * XVI;
-            w->fluminis_via[q]  = _a_linea(x + fx / II
+            t->fluminis_via[q]  = _a_linea(x + fx / II
                 + _strepitus_medius(mundus, SEMEN_FLUMINIS, c_x, c_z,
                 XXXVI * modus / LATUS_NORMAE, II, flexus),
                 z + f_z / II,
-                f->flumen, VI, &w->fluminis_pars[q]);
+                f->flumen, VI, &t->fluminis_pars[q]);
             si (intra <= ZEPHYRUM)
             {
                 /* fundus maris: in litore paulum infra 0 */
-                o->altitudo[q] = _maior((s32)((s64)cellae * VI / V),
+                t->altitudo[q] = _maior((s32)((s64)cellae * VI / V),
                     -mundus->formula.maris_profundum * UNUM) - I;
                 perge;
             }
@@ -524,26 +543,205 @@ _terram_facere (
                 XL * MINUTA, intra));
             h += _montis_solum(e);
             /* VALLIS fluminis veteris */
-            si (w->fluminis_via[q] < XXX * MINUTA)
+            si (t->fluminis_via[q] < XXX * MINUTA)
             {
-                s32 via    = w->fluminis_via[q];
+                s32 via    = t->fluminis_via[q];
                 s32 pars   = via * UNUM / (XXX * MINUTA);
                 s32 prope  = UNUM - fixus_duc(pars, pars);
-                s32 fons   = _maior(UNUM - IV * w->fluminis_pars[q],
+                s32 fons   = _maior(UNUM - IV * t->fluminis_pars[q],
                     ZEPHYRUM);
-                s32 imum   = w->gradus[q] + fixus_duc(fons, fons) * CC
+                s32 imum   = t->gradus[q] + fixus_duc(fons, fons) * CC
                     + (s32)((s64)via * UNUM / MINUTA * VI / X);
 
                 prope  = fixus_duc(fixus_duc(prope, prope),
                     fixus_gradatio(ZEPHYRUM, UNUM / X,
-                    w->fluminis_pars[q]));
+                    t->fluminis_pars[q]));
                 h      = fixus_misce(h, _minor(imum, h), prope);
             }
             h += _strepitus_medius(mundus, SEMEN_ASPERITATIS, c_x, c_z,
                 III, I, II * UNUM);
-            o->altitudo[q] = _maior(h, UNUM / II);
+            t->altitudo[q] = _maior(h, UNUM / II);
         }
     }
+}
+
+interior s32*
+_campum_allocare (
+    Piscina* piscina,
+        s32  cellae)
+{
+    s32* c = (s32*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)cellae * magnitudo(s32), VIII);
+    s32 q;
+
+    per (q = ZEPHYRUM; c && q < cellae; q++)
+    {
+        c[q] = ZEPHYRUM;
+    }
+    redde c;
+}
+
+/* campi taeniae ex memoria una */
+interior b32
+_taeniam_parare (
+    Piscina* piscina,
+        s32  cellae,
+     Taenia* t)
+{
+    s32* m = _campum_allocare(piscina, cellae * TAENIAE_CAMPI);
+
+    si (!m)
+    {
+        redde FALSUM;
+    }
+    t->interius       = m;
+    t->granum         = m + cellae;
+    t->costa          = m + cellae * II;
+    t->gradus         = m + cellae * III;
+    t->fluminis_via   = m + cellae * IV;
+    t->fluminis_pars  = m + cellae * V;
+    t->altitudo       = m + cellae * VI;
+    redde VERUM;
+}
+
+/* mundus copiatur; campus eius hic non legitur (NIHIL) */
+nomen structura {
+         OrbisMundus mundus;
+    OrbisInsulaForma forma;
+         OrbisCampus campus;
+                 s32 ab;
+                 s32 ad;
+} TaeniaeIngressus;
+
+/* opus: ingressus lectus, taenia nova in piscina propria */
+interior vacuum*
+_taeniam_operari (
+               constans vacuum* ingressus,
+                       Piscina* piscina,
+    constans OpificisContextus* contextus)
+{
+    constans TaeniaeIngressus* i =
+        (constans TaeniaeIngressus*)ingressus;
+                  OrbisInsula  o;
+                       Taenia* t = (Taenia*)piscina_allocare_ordinatum(
+        piscina, magnitudo(Taenia), VIII);
+
+    si (   !t || opificis_abruptum(contextus)
+        || !_taeniam_parare(piscina, (i->ad - i->ab) * i->campus.latus,
+               t))
+    {
+        redde NIHIL;
+    }
+    memset(&o, ZEPHYRUM, magnitudo(o));
+    o.forma   = i->forma;
+    o.campus  = i->campus;
+    _ordines_facere(&i->mundus, &o, i->ab, i->ad, t);
+    redde t;
+}
+
+interior vacuum
+_taeniam_reponere (
+    constans Taenia* t,
+                s32  ab,
+                s32  ad,
+        OrbisInsula* o,
+              Labor* w)
+{
+               s32 q = ab * o->campus.latus;
+    memoriae_index n = (memoriae_index)((ad - ab) * o->campus.latus)
+        * magnitudo(s32);
+
+    memcpy(w->interius + q, t->interius, n);
+    memcpy(w->granum + q, t->granum, n);
+    memcpy(o->costa + q, t->costa, n);
+    memcpy(w->gradus + q, t->gradus, n);
+    memcpy(w->fluminis_via + q, t->fluminis_via, n);
+    memcpy(w->fluminis_pars + q, t->fluminis_pars, n);
+    memcpy(o->altitudo + q, t->altitudo, n);
+}
+
+/* terra per taenias ab operariis fit et ordine suo reponitur. Taenia
+ * quae defecit (memoria, ordo plenus) hic sine operario fit: insula
+ * eadem est quotquot operarii sunt */
+interior b32
+_terram_facere (
+    constans OrbisMundus* mundus,
+             OrbisInsula* o,
+                   Labor* w,
+                     s32  operarii)
+{
+     OpificisTessera  tesserae[TAENIAE_MAXIMAE];
+    TaeniaeIngressus  ingressus;
+             Piscina* piscina = piscina_generare_dynamicum(
+                 "insulae_opifices", 65536u);
+            Opifices* opifices;
+                 s32  latus      = o->campus.latus;
+                 s32  altitudo   = _maior(TAENIAE_ORDINES,
+                     (latus + TAENIAE_MAXIMAE - I) / TAENIAE_MAXIMAE);
+                 s32  numerus    = (latus + altitudo - I) / altitudo;
+                 s32  k;
+
+    opifices = piscina ? opifices_creare(operarii, piscina) : NIHIL;
+    si (!opifices)
+    {
+        si (piscina)
+        {
+            piscina_destruere(piscina);
+        }
+        redde FALSUM;
+    }
+    memset(&ingressus, ZEPHYRUM, magnitudo(ingressus));
+    ingressus.mundus         = *mundus;
+    ingressus.mundus.campus  = NIHIL;
+    ingressus.forma          = o->forma;
+    ingressus.campus         = o->campus;
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        ingressus.ab  = k * altitudo;
+        ingressus.ad  = _minor(latus, ingressus.ab + altitudo);
+        tesserae[k]   = opifices_mittere(opifices, _taeniam_operari,
+            &ingressus, magnitudo(ingressus),
+            (memoriae_index)((ingressus.ad - ingressus.ab) * latus)
+            * magnitudo(s32) * TAENIAE_CAMPI + 4096u);
+    }
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+         vacuum* exitus   = NIHIL;
+        Piscina* propria  = NIHIL;
+            s32  ab       = k * altitudo;
+            s32  ad       = _minor(latus, ab + altitudo);
+         Taenia  hic;
+
+        si (tesserae[k])
+        {
+            (vacuum)opifices_exspectare(opifices, tesserae[k],
+                ZEPHYRUM);
+            (vacuum)opifices_metere(opifices, tesserae[k], &exitus,
+                &propria);
+        }
+        si (exitus)
+        {
+            _taeniam_reponere((constans Taenia*)exitus, ab, ad, o, w);
+        }
+        alioquin
+        {
+            hic.interius       = w->interius + ab * latus;
+            hic.granum         = w->granum + ab * latus;
+            hic.costa          = o->costa + ab * latus;
+            hic.gradus         = w->gradus + ab * latus;
+            hic.fluminis_via   = w->fluminis_via + ab * latus;
+            hic.fluminis_pars  = w->fluminis_pars + ab * latus;
+            hic.altitudo       = o->altitudo + ab * latus;
+            _ordines_facere(mundus, o, ab, ad, &hic);
+        }
+        si (propria)
+        {
+            piscina_destruere(propria);
+        }
+    }
+    opifices_destruere(opifices);
+    piscina_destruere(piscina);
+    redde VERUM;
 }
 
 /* aquam in terra praesenti ducere; piscina laboris ante vacatur */
@@ -1019,27 +1217,12 @@ _saxa_ponere (
     _lenire(o->fauces, w->opus_b, latus, I);
 }
 
-interior s32*
-_campum_allocare (
-    Piscina* piscina,
-        s32  cellae)
-{
-    s32* c = (s32*)piscina_allocare_ordinatum(piscina,
-        (memoriae_index)cellae * magnitudo(s32), VIII);
-    s32 q;
-
-    per (q = ZEPHYRUM; c && q < cellae; q++)
-    {
-        c[q] = ZEPHYRUM;
-    }
-    redde c;
-}
-
 OrbisInsula*
-orbis_insulam_creare (
+orbis_insulam_ab_operariis_creare (
                  Piscina* piscina,
     constans OrbisMundus* mundus,
-                     s32  latus)
+                     s32  latus,
+                     s32  operarii)
 {
     OrbisInsula* o;
           Labor  w;
@@ -1108,8 +1291,8 @@ orbis_insulam_creare (
     }
     si (bene)
     {
-        _terram_facere(mundus, o, &w);
-        bene = _montes_incidere(labor, mundus, o, &w);
+        bene = _terram_facere(mundus, o, &w, operarii)
+            && _montes_incidere(labor, mundus, o, &w);
     }
     si (bene)
     {
@@ -1130,6 +1313,16 @@ orbis_insulam_creare (
         piscina_destruere(labor);
     }
     redde bene ? o : NIHIL;
+}
+
+OrbisInsula*
+orbis_insulam_creare (
+                 Piscina* piscina,
+    constans OrbisMundus* mundus,
+                     s32  latus)
+{
+    redde orbis_insulam_ab_operariis_creare(piscina, mundus, latus,
+        ZEPHYRUM);
 }
 
 
