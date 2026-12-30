@@ -2446,8 +2446,16 @@ _arbores_parare (
 
     per (k = ZEPHYRUM; k < cursus->arboretum.specierum; k++)
     {
-        s64 ante     = fenestra_tempus_ms();
-        i32 numerus  = arboretum_genus_gignere(&cursus->arboretum,
+        s64 ante = fenestra_tempus_ms();
+        i32 numerus;
+
+        /* sine regula petrae species eam poscentes numquam nascuntur */
+        si (   AMBULATOR_SPECIES[k].terra.petram_poscit
+            && cursus->petrae.schistus <= 0.0f)
+        {
+            perge;
+        }
+        numerus = arboretum_genus_gignere(&cursus->arboretum,
             cursus->piscina, k, tempus);
 
         si (tempus == cursus->tempus_anni)

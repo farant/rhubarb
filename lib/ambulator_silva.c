@@ -3,6 +3,7 @@
 
 #include "ambulator_silva.h"
 #include "genitor_acer.h"
+#include "genitor_latifolia.h"
 #include "genitor_betula.h"
 #include "genitor_conifera.h"
 #include "genitor_culmus.h"
@@ -108,6 +109,44 @@ _acer_aptare (
     _ponere(f, "aetas", f->aetas);
     _ponere(f, "apertura", f->apertura);
     genitor_acer_mensurae(&f->petitio, &mensurae);
+    redde mensurae.radius_trunci;
+}
+
+/* fagus, fraxinus, tilia: aetas et apertura omnia dant */
+interior f32
+_fagum_aptare (
+    ArboretumForma* f)
+{
+    GenitorLatifoliaMensurae mensurae;
+
+    _ponere(f, "aetas", f->aetas);
+    _ponere(f, "apertura", f->apertura);
+    genitor_fagus_mensurae(&f->petitio, &mensurae);
+    redde mensurae.radius_trunci;
+}
+
+interior f32
+_fraxinum_aptare (
+    ArboretumForma* f)
+{
+    GenitorLatifoliaMensurae mensurae;
+
+    _ponere(f, "aetas", f->aetas);
+    _ponere(f, "apertura", f->apertura);
+    genitor_fraxinus_mensurae(&f->petitio, &mensurae);
+    redde mensurae.radius_trunci;
+}
+
+interior f32
+_tiliam_aptare (
+    ArboretumForma* f)
+{
+    GenitorLatifoliaMensurae mensurae;
+
+    _ponere(f, "aetas", f->aetas);
+    _ponere(f, "apertura", f->apertura);
+    _ponere(f, "trunci", 1.0f + (f32)(f->index % III));
+    genitor_tilia_mensurae(&f->petitio, &mensurae);
     redde mensurae.radius_trunci;
 }
 
@@ -421,7 +460,47 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
           COPIA(LUCUS, 0.20f), COPIA(SILVA_ALTA, 0.12f),
           COPIA(RUPES, 0.05f) } },
       genitor_polystichum, VI, I, XXXI, XXVII,
-      { 0.0f, 0.0f }, _polystichum_aptare }
+      { 0.0f, 0.0f }, _polystichum_aptare },
+
+    /* FAGUS: umbram fert ut acer, cum quo crescit */
+    { { "fagus", "acer",
+        FALSUM, VERUM, VERUM, 0, FALSUM,
+        9000, XI, 65.0f, -0.4f, 0.4f,
+        0.4f, 0.7f, 0.0f, 0.0f, 0.0f,
+        0.3f, -0.3f, VERUM,
+        0.0f, 0.0f,
+        0.0f, 0.0f,
+        { PARS(PINETUM, 0.32f), PARS(LUCUS, 0.35f),
+          PARS(PRATUM, 0.10f), PARS(SAXETUM, 0.25f),
+          PARS(SILVA_ALTA, 0.30f) } },
+      genitor_fagus, VIII, II, XLI, XXIX,
+      { 0.0f, 0.0f }, _fagum_aptare },
+
+    /* FRAXINUS: solum pingue et udum, supra schistum solum */
+    { { "fraxinus", "acer",
+        FALSUM, VERUM, VERUM, 0, FALSUM,
+        0, 0, 75.0f, -0.4f, 0.4f,
+        0.6f, 0.2f, 0.0f, 0.5f, 0.0f,
+        0.5f, -1.0f, VERUM,
+        0.0f, 0.0f,
+        0.0f, 0.0f,
+        { PARS(PINETUM, 0.18f), PARS(LUCUS, 0.20f),
+          PARS(PRATUM, 0.20f), PARS(SAXETUM, 0.12f) } },
+      genitor_fraxinus, VIII, II, XXXI, XXXIII,
+      { 0.0f, 0.0f }, _fraxinum_aptare },
+
+    /* TILIA: eadem loca, rarior, in turmis */
+    { { "tilia", "acer",
+        FALSUM, VERUM, VERUM, 0, FALSUM,
+        7000, IX, 60.0f, -0.4f, 0.4f,
+        0.5f, 0.5f, 0.0f, 0.2f, 0.0f,
+        0.5f, -1.0f, VERUM,
+        0.0f, 0.0f,
+        0.0f, 0.0f,
+        { PARS(PINETUM, 0.12f), PARS(LUCUS, 0.18f),
+          PARS(SAXETUM, 0.10f) } },
+      genitor_tilia, VIII, II, XXXVII, XXXV,
+      { 0.0f, 0.0f }, _tiliam_aptare }
 };
 
 constans i32 AMBULATOR_SPECIERUM = (i32)(magnitudo(AMBULATOR_SPECIES)

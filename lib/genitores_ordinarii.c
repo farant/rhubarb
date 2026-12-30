@@ -9,6 +9,7 @@
 #include "genitor_frutex.h"
 #include "genitor_granitum.h"
 #include "genitor_lapis.h"
+#include "genitor_latifolia.h"
 #include "genitor_rupes_schisti.h"
 #include "genitor_saxum.h"
 #include "genitor_schistus.h"
@@ -38,7 +39,10 @@ hic_manens constans GenitorNominator ORDINARII[] = {
     genitor_schistus,
     genitor_rupes_schisti,
     genitor_athyrium,
-    genitor_polystichum
+    genitor_polystichum,
+    genitor_fagus,
+    genitor_fraxinus,
+    genitor_tilia
 };
 
 b32
