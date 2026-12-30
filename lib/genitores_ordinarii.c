@@ -7,6 +7,7 @@
 #include "genitor_culmus.h"
 #include "genitor_frutex.h"
 #include "genitor_granitum.h"
+#include "genitor_iugum_schisti.h"
 #include "genitor_lapis.h"
 #include "genitor_pinnae_schisti.h"
 #include "genitor_rupes_schisti.h"
@@ -37,7 +38,8 @@ hic_manens constans GenitorNominator ORDINARII[] = {
     genitor_tentorium,
     genitor_schistus,
     genitor_rupes_schisti,
-    genitor_pinnae_schisti
+    genitor_pinnae_schisti,
+    genitor_iugum_schisti
 };
 
 b32

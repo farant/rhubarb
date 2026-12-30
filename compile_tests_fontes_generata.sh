@@ -284,6 +284,7 @@ declare -a SOURCE_FILES=(
     "lib/genitor_frutex.c"
     "lib/genitor_granitum.c"
     "lib/genitor_index.c"
+    "lib/genitor_iugum_schisti.c"
     "lib/genitor_lapis.c"
     "lib/genitor_lectio.c"
     "lib/genitor_moles.c"

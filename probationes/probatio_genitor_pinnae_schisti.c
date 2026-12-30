@@ -52,6 +52,7 @@ _unam_petere (
     /* pinna secundum x currit, foras z */
     _ponere(p, "directio", 90.0f);
     _ponere(p, "dorsum", 0.0f);
+    _ponere(p, "acumen", 0.0f);
     _ponere(p, "ruina", 0.0f);
 }
 

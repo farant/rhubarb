@@ -52,7 +52,7 @@ hic_manens constans GenitorParametrum PARAMETRA_PINNARUM[PROPRIA] = {
         0.0f, 1.0f, 0.6f, 0.05f },
     { "fractura", "jagged crest", 0.0f, 1.0f, 0.5f, 0.05f },
     { "acumen", "crest: 0 = stepped .. 1 = pointed",
-        0.0f, 1.0f, 0.0f, 0.05f },
+        0.0f, 1.0f, 0.5f, 0.05f },
     { "dorsum", "bedrock between fins (ft)",
         0.0f, 12.0f, 2.0f, 0.5f },
     { "folia", "thin leaves split at the edges",
@@ -60,7 +60,7 @@ hic_manens constans GenitorParametrum PARAMETRA_PINNARUM[PROPRIA] = {
     { "commissurae", "share of seams standing open",
         0.0f, 1.0f, 0.4f, 0.05f },
     { "ruina", "fallen slabs at the foot", 0.0f, 1.0f, 0.4f, 0.05f },
-    { "vestis", "surface: 0 = plain gray", 0.0f, 1.0f, 0.0f, 1.0f },
+    { "vestis", "surface: 0 = plain gray", 0.0f, 1.0f, 1.0f, 1.0f },
     { "cella", "mesh cell: 0 = 0.5 .. 3 = 0.18 units",
         0.0f, 3.0f, 2.0f, 1.0f }
 };
