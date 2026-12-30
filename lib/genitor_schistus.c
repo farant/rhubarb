@@ -4,6 +4,7 @@
 #include "mathematica.h"
 #include "polyhedrum.h"
 #include "schistus.h"
+#include "schistus_superficies.h"
 #include "solidum.h"
 #include "statua_structor.h"
 
@@ -28,8 +29,13 @@
 #define RIVUS_IUNCTURAE    457u
 #define RIVUS_UNDAE        461u
 #define RIVUS_LATERIS      463u
+#define RIVUS_VESTIS       467u
 
 #define PLANA_TABULAE    VI
+/* toni materiarum per faciem */
+#define TONI             III
+/* cosinus: facies magis quam hoc ad normalem versa LAMINA est */
+#define PLANUM_LAMINAE   0.72f
 #define FOLIA_MAXIMA     IV
 /* fasciculi et tabulae numerandi: fines parametrorum pauciores dant */
 #define FASCICULI_MAXIMI CCLVI
@@ -685,6 +691,154 @@ _craticulam_creare (
     redde NIHIL;
 }
 
+/* materiae scopuli: TONI per faciem. Fasciculus et tabula tonum
+ * suum habent (2.1.2), textura eadem */
+nomen structura {
+    s32 indices[SCHISTUS_FACIERUM][TONI];
+    s32 primus;       /* fasciculus primus et ultimus loci noti */
+    s32 ultimus;
+    f32 loci[FASCICULI_MAXIMI + III];
+} Vestis;
+
+interior b32
+_vestire (
+      constans Scopulus* s,
+         StatuaStructor* structor,
+                Piscina* labor,
+                    s32  primus,
+                    s32  ultimus,
+                 Vestis* vestis)
+{
+    hic_manens constans f32 GRADUS_TONI[TONI] = { 255.0f, 238.0f,
+        220.0f };
+    SchistusSuperficiesPetitio petitio;
+                           i32 facies;
+                           s32 k;
+
+    petitio.valores  = s->v;
+    petitio.semen    = s->semen;
+    petitio.latus    = SCHISTUS_SUPERFICIES_LATUS;
+    per (facies = ZEPHYRUM; facies < SCHISTUS_FACIERUM; facies++)
+    {
+        TexturaGenita tabulae;
+                  s32 materia;
+
+        petitio.facies = facies;
+        si (!schistus_superficies_generare(&petitio, labor, &tabulae))
+        {
+            redde FALSUM;
+        }
+        materia = statua_structor_materia_texturae(structor,
+            &tabulae.color);
+        si (   materia < ZEPHYRUM
+            || !statua_structor_tabulam_normalium(structor, materia,
+                &tabulae.normales, 1.0f)
+            || !statua_structor_tabulam_physicam(structor, materia,
+                &tabulae.physica, 1.0f))
+        {
+            redde FALSUM;
+        }
+        vestis->indices[facies][ZEPHYRUM] = materia;
+        per (k = I; k < TONI; k++)
+        {
+            vestis->indices[facies][k]
+                = statua_structor_materia_similis(structor, materia,
+                    GRADUS_TONI[k], GRADUS_TONI[k], GRADUS_TONI[k]);
+            si (vestis->indices[facies][k] < ZEPHYRUM)
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    vestis->primus   = primus;
+    vestis->ultimus  = ultimus;
+    per (k = primus; k <= ultimus + I; k++)
+    {
+        vestis->loci[k - primus] = _locus(s, k);
+    }
+    redde VERUM;
+}
+
+/*
+ * triangulum (in axibus petrae: x ascensus, y normalis, z directio)
+ * materiam et coordinatas accipit; redde materiam.
+ *
+ * Planum laminae: s directio, t ascensus. Margo fractus: s secundum
+ * faciem, t NORMALIS: striae ergo laminas sequuntur, quaecumque
+ * inclinatio est, et cum unda flectuntur. Quaeque tabula t suum movet:
+ * striae in iuncturis franguntur (10.2.4).
+ */
+interior s32
+_triangulum_vestire (
+              constans Scopulus* s,
+                constans Vestis* vestis,
+    constans StereometriaVector* p,
+                            f32  coordinatae[VI])
+{
+    f32 tegula  = SCHISTUS_SUPERFICIES_TEGULA
+        / (12.0f * SCHISTUS_PEDES_PER_UNITATEM);
+    f32 cardo   = s->alta * 0.5f * s->campus.sinus;
+    StereometriaVector n = stereometria_normalizare(
+        stereometria_crux(stereometria_subtrahere(p[I], p[ZEPHYRUM]),
+            stereometria_subtrahere(p[II], p[ZEPHYRUM])));
+    /* medium, paulum in petram motum: tabula CUIUS facies est */
+    StereometriaVector m = stereometria_subtrahere(
+        stereometria_scalare(stereometria_addere(p[ZEPHYRUM],
+            stereometria_addere(p[I], p[II])), 1.0f / 3.0f),
+        stereometria_scalare(n, s->gradus * 0.6f));
+    s32 fasciculus  = vestis->primus;
+    s32 iunctura;
+    s32 clavis;
+    s32 tonus;
+    i32 facies = n.y > PLANUM_LAMINAE || n.y < -PLANUM_LAMINAE
+        ? SCHISTUS_FACIES_LAMINA : SCHISTUS_FACIES_FRACTURA;
+    b32 lateralis = n.x * n.x < n.z * n.z;
+    f32 motus_s;
+    f32 motus_t;
+    i32 k;
+
+    dum (fasciculus < vestis->ultimus && vestis->loci[fasciculus + I
+        - vestis->primus] <= m.y)
+    {
+        fasciculus++;
+    }
+    iunctura = -(s32)(s->longa / s->campus.spatium) - III;
+    per (k = ZEPHYRUM; k < TABULAE_MAXIMAE; k++)
+    {
+        StereometriaVector normalis = _normalis_iuncturae(s,
+            fasciculus, iunctura + I);
+        f32 d = schistus_iuncturae_locus(&s->campus,
+            s->basis + fasciculus, iunctura + I);
+
+        si (normalis.z * (m.z - d) + normalis.x * (m.x - cardo)
+            < 0.0f)
+        {
+            frange;
+        }
+        iunctura++;
+    }
+    clavis   = fasciculus * LXIV + iunctura;
+    motus_s  = _fortuna(s, clavis, ZEPHYRUM, RIVUS_VESTIS);
+    motus_t  = _fortuna(s, clavis, I, RIVUS_VESTIS);
+    tonus = fixus_coge((s32)(_fortuna(s, clavis, II, RIVUS_VESTIS)
+        * (f32)TONI), ZEPHYRUM, TONI - I);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        si (facies == SCHISTUS_FACIES_LAMINA)
+        {
+            coordinatae[k * II]      = p[k].z / tegula + motus_s;
+            coordinatae[k * II + I]  = p[k].x / tegula + motus_t;
+        }
+        alioquin
+        {
+            coordinatae[k * II] = (lateralis ? p[k].x : p[k].z)
+                / tegula + motus_s;
+            coordinatae[k * II + I] = p[k].y / tegula + motus_t;
+        }
+    }
+    redde vestis->indices[facies][tonus];
+}
+
 interior Statua*
 _gignere (
     constans GenitorPetitio* petitio,
@@ -697,7 +851,8 @@ _gignere (
      StereometriaVector* anguli;
                Scopulus  s;
                     f32  fines[II];
-                    f32  tonus;
+                 Vestis  vestis;
+                    f32  coordinatae[VI];
                     f32  rotunditas;
                     s32  materia;
                     s32  primus;
@@ -766,10 +921,12 @@ _gignere (
         piscina_destruere(labor);
         redde NIHIL;
     }
-    tonus = _maior(0.0f, _minor(1.0f, v[SCHISTUS_TONUS]));
-    materia = statua_structor_materia(structor, 70.0f + 110.0f * tonus,
-        73.0f + 109.0f * tonus, 78.0f + 106.0f * tonus, FALSUM);
-    per (i = ZEPHYRUM; i < triangula && materia >= ZEPHYRUM; i++)
+    si (!_vestire(&s, structor, labor, primus, ultimus, &vestis))
+    {
+        piscina_destruere(labor);
+        redde NIHIL;
+    }
+    per (i = ZEPHYRUM; i < triangula; i++)
     {
         StereometriaVector a = _in_mundum(&s, anguli[i * III]);
         StereometriaVector b = _in_mundum(&s, anguli[i * III + I]);
@@ -781,11 +938,13 @@ _gignere (
         {
             perge;
         }
+        materia = _triangulum_vestire(&s, &vestis, &anguli[i * III],
+            coordinatae);
         n = stereometria_normalizare(stereometria_crux(
             stereometria_subtrahere(b, a), stereometria_subtrahere(c,
             a)));
         statua_structor_triangulum(structor, materia, a, b, c,
-            stereometria_subtrahere(a, n), NIHIL);
+            stereometria_subtrahere(a, n), coordinatae);
     }
     piscina_destruere(labor);
     redde statua_structor_triangula(structor) > ZEPHYRUM
@@ -796,7 +955,7 @@ constans Genitor*
 genitor_schistus (vacuum)
 {
     hic_manens constans Genitor SCHISTUS = {
-        "schistus", "schist outcrop (tilted sheets, shape only)",
+        "schistus", "schist outcrop (tilted sheets)",
         PARAMETRA_SCHISTI, PROPRIA, _gignere, &SCHISTUS_FAMILIA,
         "6.2 outcrop", VERUM
     };

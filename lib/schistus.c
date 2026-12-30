@@ -29,13 +29,22 @@ hic_manens constans GenitorParametrum PARAMETRA_SCHISTI[
     { "unda_longa", "3.1.6 waviness length (ft)",
         0.5f, 20.0f, 12.0f, 0.5f },
     { "tonus", "2.2 gray: 0 = slate .. 1 = pale",
-        0.0f, 1.0f, 0.45f, 0.05f }
+        0.0f, 1.0f, 0.45f, 0.05f },
+    { "striae", "8.1.2 stripes on broken edges",
+        0.0f, 1.0f, 0.7f, 0.05f },
+    { "stria_crassa", "8.1.2 stripe thickness (in)",
+        0.75f, 12.0f, 3.0f, 0.25f },
+    { "obscuritas", "10.2.1 darker broken edges",
+        0.0f, 1.0f, 0.3f, 0.05f },
+    { "nitor", "8.1.1 sheen on the sheet faces",
+        0.0f, 1.0f, 0.5f, 0.05f }
 };
 
-hic_manens constans GenitorCoetus COETUS_SCHISTI[III] = {
+hic_manens constans GenitorCoetus COETUS_SCHISTI[IV] = {
     { "3.1 sheets", SCHISTUS_INCLINATIO, IV },
     { "3.4 joints, waviness", SCHISTUS_SPATIUM, III },
-    { "2.2 colour", SCHISTUS_TONUS, I }
+    { "2.2 colour", SCHISTUS_TONUS, I },
+    { "8.1 surface", SCHISTUS_STRIAE, IV }
 };
 
 hic_manens constans character* constans REGIMINA[III] = {
@@ -61,11 +70,29 @@ _derivare (
 constans GenitorFamilia SCHISTUS_FAMILIA = {
     "schistus", "schist: thin sheets that all tilt one way",
     PARAMETRA_SCHISTI, SCHISTUS_PARAMETRA,
-    COETUS_SCHISTI, III,
+    COETUS_SCHISTI, IV,
     NIHIL, ZEPHYRUM,
     DERIVATA_SCHISTI, SCHISTUS_DERIVATA,
     _derivare
 };
+
+vacuum
+schistus_color (
+    constans f32* valores,
+             f32  color[III])
+{
+    f32 tonus;
+
+    si (!valores || !color)
+    {
+        redde;
+    }
+    tonus = valores[SCHISTUS_TONUS];
+    tonus = !(tonus > 0.0f) ? 0.0f : tonus > 1.0f ? 1.0f : tonus;
+    color[ZEPHYRUM]  = 70.0f + 110.0f * tonus;
+    color[I]         = 73.0f + 109.0f * tonus;
+    color[II]        = 78.0f + 106.0f * tonus;
+}
 
 f32
 schistus_unitates (

@@ -9,6 +9,7 @@
 #include "genitores.h"
 #include "genitores_ordinarii.h"
 #include "schistus.h"
+#include "schistus_superficies.h"
 #include "stereometria.h"
 #include <string.h>
 
@@ -113,6 +114,60 @@ _pars_versa (
     redde tota > 0.0f ? versa / tota : 0.0f;
 }
 
+/* in margine fracto t cum normali laminarum crescit, quaecumque
+ * inclinatio est: striae laminas sequuntur. Materiae: III laminae,
+ * deinde III fracturae */
+interior vacuum
+_striae_laminas_sequuntur (
+          constans Statua* s,
+       StereometriaVector  normalis)
+{
+    f32 tegula = SCHISTUS_SUPERFICIES_TEGULA
+        / (12.0f * SCHISTUS_PEDES_PER_UNITATEM);
+    i32 laminae    = ZEPHYRUM;
+    i32 fracturae  = ZEPHYRUM;
+    i32 errores    = ZEPHYRUM;
+    i32 p;
+    i32 k;
+
+    per (p = ZEPHYRUM; p < s->partium; p++)
+    {
+        constans StatuaPars* pars = &s->partes[p];
+
+        si (pars->materia < III)
+        {
+            laminae += pars->indicum;
+            perge;
+        }
+        fracturae += pars->indicum;
+        per (k = ZEPHYRUM; k + I < pars->indicum; k++)
+        {
+            i32 a = s->indices[pars->index_primus + k];
+            i32 b = s->indices[pars->index_primus + k + I];
+            f32 trans;
+            f32 t;
+
+            si (k % III == II)
+            {
+                perge;
+            }
+            trans = stereometria_productum(normalis,
+                stereometria_vector(
+                    s->positiones[b * III] - s->positiones[a * III],
+                    s->positiones[b * III + I]
+                        - s->positiones[a * III + I],
+                    s->positiones[b * III + II]
+                        - s->positiones[a * III + II])) / tegula;
+            t = s->coordinatae[b * II + I] - s->coordinatae[a * II + I];
+            errores += t - trans > 0.001f || trans - t > 0.001f
+                ? I : ZEPHYRUM;
+        }
+    }
+    CREDO_MAIOR_I32 (laminae, ZEPHYRUM);
+    CREDO_MAIOR_I32 (fracturae, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (errores, ZEPHYRUM);
+}
+
 interior vacuum
 _sectio_campus (
     CredoContextus* c)
@@ -214,8 +269,8 @@ _sectio_inclinatio (
             _ponere(&p, "inclinatio", GRADUS[k]);
             s = _gignere(&p, piscina);
             CREDO_VERUM (_aequales(s, _gignere(&p, piscina)));
-            CREDO_AEQUALIS_I32 (s->materiarum, I);
-            CREDO_AEQUALIS_I32 (s->texturarum, ZEPHYRUM);
+            CREDO_AEQUALIS_I32 (s->materiarum, VI);
+            _striae_laminas_sequuntur(s, campi[k].normalis);
             CREDO_VERUM (_pars_versa(s, campi[k].normalis) > 0.15f);
             per (m = ZEPHYRUM; m < III; m++)
             {
@@ -289,9 +344,9 @@ _sectio_parametra (
     q = p;
     _ponere(&q, "tonus", 0.0f);
     CREDO_VERUM (_aequales(a, _gignere(&q, piscina)));
-    CREDO_VERUM (memcmp(a->materiae[ZEPHYRUM].color,
-        _gignere(&q, piscina)->materiae[ZEPHYRUM].color,
-        magnitudo(a->materiae[ZEPHYRUM].color)) != ZEPHYRUM);
+    CREDO_VERUM (memcmp(a->texturae[ZEPHYRUM].pixela,
+        _gignere(&q, piscina)->texturae[ZEPHYRUM].pixela,
+        MXXIV) != ZEPHYRUM);
     q              = p;
     q.tempus_anni  = GENITOR_HIEMS;
     CREDO_VERUM (_aequales(a, _gignere(&q, piscina)));

@@ -24,3 +24,21 @@
   (credo limit 256). `PUNCTA_MAXIMA` is now below the limit of
   `solidum`: such a rock gets a coarser grid. Ordinary sizes are far
   below it and do not change.
+
+## 2026-12-29 - surface: two faces, stripes in the rock's own axes
+
+- The projected granite material blends by world axes, so it cannot
+  follow a tilt. No renderer change was needed: each corner's place in
+  the rock's axes is known before the mesh is turned, so every triangle
+  gets real texture coordinates. On a broken edge t is the distance
+  across the sheets. Waviness then bends stripes and shape together.
+- A triangle is a sheet face or a broken edge by its normal in rock
+  axes (`PLANUM_LAMINAE`). Two textures, three tints each; the tint and
+  the texture shift belong to one slab, so stripes break at joints.
+- First edge darkness (0.6) was nearly black in shade; 0.3 is enough
+  because the edges are mostly in shade already.
+- Long streaks inside a stripe read as wood grain. Weaker, shorter
+  streaks and stripes that fade out along their length help.
+- Changing the schist changes `probationes/fixa/mundi_vestigia.txt`.
+  A queued Windows run builds the tree as it is when its turn comes,
+  not as it was when queued: do not edit while one waits.

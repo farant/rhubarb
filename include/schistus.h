@@ -43,7 +43,11 @@
 #define SCHISTUS_UNDA_ALTA      V         /* 3.1.5, pollices */
 #define SCHISTUS_UNDA_LONGA     VI        /* 3.1.6, pedes */
 #define SCHISTUS_TONUS          VII       /* 2.2, canus */
-#define SCHISTUS_PARAMETRA      VIII
+#define SCHISTUS_STRIAE         VIII      /* 8.1.2 */
+#define SCHISTUS_STRIA_CRASSA   IX        /* pollices */
+#define SCHISTUS_OBSCURITAS     X         /* 10.2.1 */
+#define SCHISTUS_NITOR          XI        /* 8.1.1, 2.3.1 */
+#define SCHISTUS_PARAMETRA      XII
 
 /* derivata */
 #define SCHISTUS_DERIVATUM_REGIMEN  ZEPHYRUM  /* 3.3: 0 planum, I
@@ -68,6 +72,13 @@ nomen structura {
 f32
 schistus_unitates (
     f32 pedes);
+
+/* color canus petrae ex SCHISTUS_TONUS: sRGB 0 .. 255. Argumenta
+ * NIHIL: nihil fit */
+vacuum
+schistus_color (
+    constans f32* valores,
+             f32  color[III]);
 
 /*
  * schistus_campum_parare - campum ex parametris familiae

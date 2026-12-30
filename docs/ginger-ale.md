@@ -572,6 +572,7 @@ Models made by code from a few parameters, a seed and a season.
 | Module | What it is for | Start with |
 |---|---|---|
 | `schistus` | The tilt, sheets and cracks that all schist things share. | `schistus_campum_parare(valores, &campus)` |
+| `schistus_superficies` | The two schist textures: pale sheet faces, dark striped edges. | `schistus_superficies_generare(&petitio, piscina, &textura)` |
 
 ### `solidum`
 

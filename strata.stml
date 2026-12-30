@@ -186,9 +186,9 @@
              moduli="granitum granitum_campus granitum_iuncturae
                      granitum_superficies"
              utitur="fixus genitor polyhedrum superficies textura_genita"/>
-    <familia titulus="schistus" moduli="schistus"
+    <familia titulus="schistus" moduli="schistus schistus_superficies"
              descriptio="schistus: laminae quae omnes eodem inclinantur"
-             utitur="fixus genitor"/>
+             utitur="fixus genitor superficies textura_genita"/>
     <familia titulus="solidum" moduli="solidum" utitur="fixus polyhedrum"/>
     <familia titulus="polyhedrum" moduli="polyhedrum"/>
     <familia titulus="vehiculum"
