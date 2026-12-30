@@ -11,7 +11,7 @@
 #include <math.h>
 #include <string.h>
 
-#define EXEMPLA_PROPRIA  VIII
+#define EXEMPLA_PROPRIA  IX
 #define EXEMPLA          (EXEMPLA_PROPRIA + INCOLAE_OPPIDANI)
 
 interior vacuum
@@ -29,6 +29,7 @@ _exemplum (
         casus V:         incola_corvus(p, VERUM);       redde;
         casus VI:        incola_scriba(p);              redde;
         casus VII:       incola_vidua(p);               redde;
+        casus VIII:      incola_sarcinatrix(p);         redde;
         ordinarius:
             (vacuum)incola_oppidanus(p, k - EXEMPLA_PROPRIA);
             redde;

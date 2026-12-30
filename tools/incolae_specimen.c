@@ -10,7 +10,7 @@
  *   -corvus: corvus vestitus, deinde nudus
  *   -motus: quinque incolae stantes, loquentes, ambulantes; quadra
  *       VIA_0000.png ... ad pelliculam (ffmpeg -framerate 30)
- *   -scriba, -vidua, -diarius, -raedarius: corvus, deinde meles eisdem vestibus
+ *   -scriba, -vidua, -diarius, -raedarius, -sarcinatrix: corvus, deinde meles eisdem vestibus
  *   -motus -corvus: item, corvi (et meles vidua)
  *   -caput: capita sola, prope
  *   -tabula: tabulae colorum quoque VIA_mercator.png, VIA_agricola.png
@@ -68,6 +68,7 @@ nomen structura {
                    b32  vidua;
                    b32  diarius;
                    b32  raedarius;
+                   b32  sarcinatrix;
 } Optiones;
 
 nomen structura {
@@ -84,7 +85,7 @@ interior integer
 _usus (vacuum)
 {
     fprintf(stderr,
-        "usage: incolae_specimen [-exemplar GLB] [-caput] [-decem] [-femina] [-corvus] [-scriba] [-vidua] [-diarius] [-raedarius] [-motus] [-vicus]"
+        "usage: incolae_specimen [-exemplar GLB] [-caput] [-decem] [-femina] [-corvus] [-scriba] [-vidua] [-diarius] [-raedarius] [-sarcinatrix] [-motus] [-vicus]"
         " [-magnitudo WxH]\n"
         "                        [-basis PATH] [-tabula PATH]\n"
         "Draws the townsfolk from four sides to PATH.png, below the"
@@ -141,6 +142,12 @@ _optiones_legere (
         {
             o->raedarius  = VERUM;
             o->corvus     = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-sarcinatrix") == ZEPHYRUM)
+        {
+            o->sarcinatrix  = VERUM;
+            o->corvus       = VERUM;
             perge;
         }
         si (strcmp(argv[k], "-diarius") == ZEPHYRUM)
@@ -320,9 +327,7 @@ _corvum_eligere (
             incola_diarius(p);
             redde;
         ordinarius:
-            incola_vidua(p);
-            p->genus    = INCOLAE_GENUS_MELES;
-            p->rostrum  = 1.0f;
+            incola_sarcinatrix(p);
             redde;
     }
 }
@@ -375,10 +380,11 @@ _formas_parare (
             titulus = incola_oppidanus(&p, k);
         }
         alioquin si (   o->scriba || o->vidua || o->diarius
-                     || o->raedarius)
+                     || o->raedarius || o->sarcinatrix)
         {
             titulus = o->scriba ? "scriba" : o->vidua ? "vidua"
-                : o->diarius ? "diarius" : "raedarius";
+                : o->diarius ? "diarius" : o->sarcinatrix
+                ? "sarcinatrix" : "raedarius";
             si (o->scriba)
             {
                 incola_scriba(&p);
@@ -386,6 +392,10 @@ _formas_parare (
             alioquin si (o->vidua)
             {
                 incola_vidua(&p);
+            }
+            alioquin si (o->sarcinatrix)
+            {
+                incola_sarcinatrix(&p);
             }
             alioquin si (o->diarius)
             {

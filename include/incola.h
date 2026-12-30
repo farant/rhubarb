@@ -42,7 +42,8 @@ nomen enumeratio {
     INCOLAE_STOLA_ANTERIOR,    /* dimidiae stolae: cum cruribus movendae */
     INCOLAE_STOLA_POSTERIOR,
     INCOLAE_MANDIBULA,
-    INCOLAE_SACCUS,            /* pera ad latus; bucina a tergo */
+    INCOLAE_SACCUS,            /* pera ad latus; bucina a tergo;
+                                * taenia mensoria a collo */
     INCOLAE_PES_SINISTER,      /* cardo in talo */
     INCOLAE_PES_DEXTER,
     INCOLAE_ARTICULI
@@ -118,6 +119,12 @@ nomen enumeratio {
 #define INCOLAE_ORNATUS_FLAGELLUM  XXXII    /* in cingulo convolutum */
 #define INCOLAE_ORNATUS_BUCINA     LXIV
 #define INCOLAE_ORNATUS_SINUS      CXXVIII  /* manus in sinibus */
+#define INCOLAE_ORNATUS_TUNICULA   256u     /* sagum brevissimum, eadem
+                                             * tela qua stola */
+#define INCOLAE_ORNATUS_MITELLA    512u     /* nodo a tergo, floribus */
+#define INCOLAE_ORNATUS_ZONA       1024u    /* loco baltei, pendens */
+#define INCOLAE_ORNATUS_MENSORIA   2048u    /* taenia circa collum */
+#define INCOLAE_ORNATUS_MONILE     4096u    /* bacae et bulla */
 
 /* a summo bucinae ad pugnum */
 #define INCOLAE_BUCINAE_PREHENSIO  0.16f
@@ -207,6 +214,11 @@ incola_raedarius (
 /* corvus vidua: calautica cum velo, amiculum, stola ampla, umbella */
 vacuum
 incola_vidua (
+    IncolaePraescriptum* p);
+
+/* corvus sarcinatrix: mitella, tunicula, zona, taenia mensoria */
+vacuum
+incola_sarcinatrix (
     IncolaePraescriptum* p);
 
 #define INCOLAE_OPPIDANI  X

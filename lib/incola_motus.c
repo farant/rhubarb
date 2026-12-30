@@ -55,6 +55,7 @@ nomen structura {
     StereometriaVector bucinae_axis;
                    f32 inclinatio;    /* bracchii quieti, radiani */
                    b32 umbella;       /* in laeva: terram pulsat */
+                   b32 mensoria;      /* taenia a collo pendens */
                    b32 bucinator;
 } Natura;
 
@@ -972,6 +973,14 @@ _cyclum_coquere (
             /* bucina sub cingulo fixa est, non ut pera pendet */
             _gyrare(&habitus[k], INCOLAE_SACCUS, 0.0f, 0.0f, 0.0f);
         }
+        si (natura->mensoria)
+        {
+            /* in veste iacet: prorsum sola movetur, latius in latera */
+            f32* g = habitus[k].gyrus[INCOLAE_SACCUS];
+
+            _gyrare(&habitus[k], INCOLAE_SACCUS, -4.0f - 0.45f
+                * g[ZEPHYRUM], 0.0f, 0.6f * g[ZEPHYRUM]);
+        }
     }
     per (k = ZEPHYRUM; k < (i32)INCOLAE_ARTICULI; k++)
     {
@@ -1097,6 +1106,7 @@ incola_motus_addere (
     memset(&n, ZEPHYRUM, magnitudo(n));
     _puncta_legere(&n, statua, &m);
     n.umbella    = p->laeva == INCOLAE_RES_UMBELLA;
+    n.mensoria   = (p->ornatus & INCOLAE_ORNATUS_MENSORIA) != ZEPHYRUM;
     n.bucinator  = (p->ornatus & INCOLAE_ORNATUS_BUCINA) != ZEPHYRUM;
     n.crus       = m.crus / m.scala;
     n.passus     = _passus(p);

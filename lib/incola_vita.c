@@ -153,6 +153,9 @@ incola_vitae_praescriptum (
         casus 5:
             incola_agricola(p);
             frange;
+        casus 6:
+            incola_sarcinatrix(p);
+            frange;
         ordinarius:
             /* corvus sextus quisque; ceteri meles */
             si (index % VI == IV)
