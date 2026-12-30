@@ -1,0 +1,6 @@
+<mundus titulus="granite tors: ordinary, very round, square castle" latus="96" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="34" radius="4"/>
+  <res genitor="strues_graniti" x="0" z="6" obstaculum="8" forma="0"/>
+  <res genitor="strues_graniti" x="-26" z="-22" obstaculum="8" forma="2"><par titulus="rotunditas" valor="1"/><par titulus="erosio" valor="0.7"/></res>
+  <res genitor="strues_graniti" x="24" z="-22" obstaculum="8" forma="4"><par titulus="rotunditas" valor="0.15"/><par titulus="longitudo" valor="84"/><par titulus="pilae" valor="4"/></res>
+</mundus>

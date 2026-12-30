@@ -1,0 +1,4 @@
+<mundus titulus="small granite mountain bowl with a lake (real ones are far bigger)" latus="128" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="60" radius="4"/>
+  <res genitor="circus_graniti" x="0" z="-14" obstaculum="8" forma="7"><par titulus="latitudo" valor="120"/><par titulus="murus" valor="76"/><par titulus="limen" valor="10"/></res>
+</mundus>
