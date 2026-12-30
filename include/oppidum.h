@@ -81,7 +81,8 @@ enumeratio {
     OPPIDUM_ECCLESIA,
     OPPIDUM_TURRIS,
     OPPIDUM_PORTA,
-    OPPIDUM_TURRICULA    /* angulus moenium */
+    OPPIDUM_TURRICULA,   /* angulus moenium */
+    OPPIDUM_SACELLUM     /* in fine semitae */
 };
 
 enumeratio {
@@ -126,6 +127,8 @@ nomen structura {
     i32 gradus;
     s32 series;          /* via: index; scalae: series quam secant */
     s32 puncta;
+    s32 strata;          /* puncta lapide strata; ultra ea via TRITA
+                          * est: solum ipsum, nullum pavimentum */
     s32 a_x[OPPIDUM_TAENIAE_PUNCTA];
     s32 a_z[OPPIDUM_TAENIAE_PUNCTA];
     s32 b_x[OPPIDUM_TAENIAE_PUNCTA];
@@ -196,6 +199,8 @@ nomen structura {
      * proximum (negativum intra opus) */
                   s32* altitudines;
                   s32* spatia;
+    /* via trita: 0 .. FIXUS_UNUM, oris mollibus */
+                  s32* trita;
       OppidumAltitudo  altitudo;
       constans vacuum* datum;
 } Oppidum;
@@ -232,6 +237,13 @@ oppidum_solum (
 /* distantia ad opus proximum; magna extra craticulam */
 s32
 oppidum_spatium (
+    constans Oppidum* o,
+                 s32  x,
+                 s32  z);
+
+/* quantum via trita punctum teneat: 0 .. FIXUS_UNUM */
+s32
+oppidum_tritum (
     constans Oppidum* o,
                  s32  x,
                  s32  z);

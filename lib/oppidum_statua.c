@@ -533,6 +533,31 @@ _domum (
 }
 
 interior vacuum
+_sacellum (
+                           Opus* p,
+    constans OppidumAedificium* a)
+{
+    Locus l[IV];
+    f32 imum[IV];
+    f32 summum[IV];
+    f32 limen = _f(a->limen_inferum);
+    s32 k;
+
+    _loca_legere(a->x, a->z, l);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        imum[k]    = _f(a->pes[k]);
+        summum[k]  = _f(a->cornix);
+    }
+    _prisma(p->pictura, COLOR_PARIES + III, l, imum, summum);
+    _prisma(p->gressus, ZEPHYRUM, l, imum, summum);
+    _tectum(p->pictura, COLOR_TECTUM + I, COLOR_PARIES + III, l,
+        _f(a->cornix), _f(a->fastigium), a->tectum, 0.35f);
+    _foramen(p->pictura, l[III], l[II], _inter(l[ZEPHYRUM], l[II],
+        0.5f), 0.5f, 1.5f, limen - 0.4f, limen + 3.2f);
+}
+
+interior vacuum
 _ecclesiam (
                            Opus* p,
     constans OppidumAedificium* a)
@@ -748,7 +773,7 @@ _taeniam (
     s32 materia = gradus ? COLOR_SCALAE : COLOR_VIA;
     s32 k;
 
-    per (k = ZEPHYRUM; k + I < t->puncta; k++)
+    per (k = ZEPHYRUM; k + I < t->strata; k++)
     {
         Locus l[IV];
         f32 imum[IV];
@@ -944,6 +969,9 @@ oppidum_statuas_struere (
                 frange;
             casus OPPIDUM_ECCLESIA:
                 _ecclesiam(p, a);
+                frange;
+            casus OPPIDUM_SACELLUM:
+                _sacellum(p, a);
                 frange;
             casus OPPIDUM_PORTA:
                 _portam(p, a);

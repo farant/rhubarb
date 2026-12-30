@@ -10,6 +10,7 @@
 
 /* loca (indices ponderum) */
 #define LOCUS_AGRI  ZEPHYRUM
+#define LOCUS_VIAE  I
 
 interior s32
 _partes (
@@ -60,7 +61,11 @@ _loca (
         * OPPIDUM_UNITAS, d), FIXUS_UNUM - fixus_gradatio(170
             * OPPIDUM_UNITAS, 200 * OPPIDUM_UNITAS, latus));
 
-    pondera[LOCUS_AGRI] = (f32)agri / (f32)FIXUS_UNUM;
+    f32 tritum = (f32)oppidum_tritum(l->oppidum, p_x, p_z)
+        / (f32)FIXUS_UNUM;
+
+    pondera[LOCUS_AGRI]  = (f32)agri / (f32)FIXUS_UNUM * (1.0f - tritum);
+    pondera[LOCUS_VIAE]  = tritum;
 }
 
 /* forma posita: puncta a centro eius */
@@ -97,6 +102,8 @@ oppidum_locum_ponere (
                  OppidumLocus* locus)
 {
     hic_manens constans f32 SAXUM[III] = { 184.0f, 140.0f, 92.0f };
+    hic_manens constans f32 VIA[III]   = { 206.0f, 176.0f, 134.0f };
+    TerrenumColores* c;
     TerrenumForma* f = NIHIL;
     i32 k;
 
@@ -126,9 +133,12 @@ oppidum_locum_ponere (
     regio->fundamentum.aqua         = NIHIL;
     regio->loca.pondera             = _loca;
     regio->loca.datum               = locus;
-    regio->loca.flexus              = 1.5f;
-    si (!terrenum_minorem_loci_addere(regio, TERRENUM_LOCUS_PRATUM,
-        LOCUS_AGRI))
+    regio->loca.flexus              = 0.5f;
+    regio->locus_nudus              = LOCUS_VIAE + I;
+    si (   !terrenum_minorem_loci_addere(regio, TERRENUM_LOCUS_PRATUM,
+               LOCUS_AGRI)
+        || !terrenum_minorem_loci_addere(regio, TERRENUM_LOCUS_RUPES,
+               LOCUS_VIAE))
     {
         redde FALSUM;
     }
@@ -136,6 +146,13 @@ oppidum_locum_ponere (
     memcpy(regio->formula.colores.saxum, SAXUM, magnitudo(SAXUM));
     memcpy(regio->minores[ZEPHYRUM].formula.colores.saxum, SAXUM,
         magnitudo(SAXUM));
+    /* via trita: terra calcata (ut in terrenum_tofi_loca.c) */
+    c = &regio->minores[I].formula.colores;
+    memcpy(c->saxum, VIA, magnitudo(VIA));
+    memcpy(c->harena, VIA, magnitudo(VIA));
+    memcpy(c->gramen, VIA, magnitudo(VIA));
+    memcpy(c->pratum, VIA, magnitudo(VIA));
+    memcpy(c->siccum, VIA, magnitudo(VIA));
 
     memset(f, ZEPHYRUM, magnitudo(*f));
     f->altitudo          = _formae_altitudo;

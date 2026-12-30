@@ -410,7 +410,8 @@ oppidum_iudicare (
     {
         constans OppidumTaenia* t = &o->taeniae[k];
 
-        per (i = ZEPHYRUM; i + I < t->puncta; i++)
+        /* via trita solum ipsum est */
+        per (i = ZEPHYRUM; i + I < t->strata; i++)
         {
             s32 x[IV];
             s32 z[IV];
@@ -429,6 +430,11 @@ oppidum_iudicare (
                 (z[ZEPHYRUM] + z[II]) / II) > _minor(t->y[i],
                     t->y[i + I]))
             {
+                si (exitus->viae_clausae == ZEPHYRUM && exitus->viae_obrutae == ZEPHYRUM)
+                {
+                    exitus->clausa_x = (x[ZEPHYRUM] + x[II]) / II;
+                    exitus->clausa_z = (z[ZEPHYRUM] + z[II]) / II;
+                }
                 exitus->viae_obrutae++;
             }
         }

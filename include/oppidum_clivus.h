@@ -1,11 +1,12 @@
 /* oppidum_clivus.h - CLIVUS PROBATIONIS: collis tofi in quo oppidum
  * stet (oppidum.h), numeris integris
  *
- * Nasus collis ad vallem spectat: tuber in summo (turris), clivus
- * dimidius (XXVI gradus) XC unitatum, deinde rupes recta ad imum
- * vallis cum rivo. Rupes ad latera in clivum evanescit: ibi via
- * carraria ascendit. Trans vallem collis lenis, unde oppidum totum
- * videtur.
+ * Collis inaequalis ad vallem spectat: tuber in summo (turris), post
+ * id sella et mons; clivus circa XXVI gradus XC unitatum, deinde
+ * rupes ora flexuosa ad imum vallis cum rivo. Lateri uni (ex semine)
+ * HUMERUS adest, quo semita ducit, et inter eum et oppidum fossa; ex
+ * altero latere rupes in clivum evanescit: ibi via carraria ascendit.
+ * Trans vallem collis lenis, unde oppidum totum videtur.
  *
  * Cur mundus proprius: in ceteris locis tofi (terrenum_tofi_loca.h)
  * petra aut plana aut recta est; clivus medius SUPRA rupem deest.

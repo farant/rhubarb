@@ -508,7 +508,7 @@ _iudicare (
                 (integer)i.depressae, (integer)i.viae_clausae,
                 (integer)i.inattingibiles, (integer)i.portae_clausae,
                 (integer)i.viae_obrutae, (integer)i.arcus_humiles);
-            si (i.viae_clausae)
+            si (i.viae_clausae + i.viae_obrutae > ZEPHYRUM)
             {
                 printf("    prima clausa: %.1f, %.1f\n", (f64)i.clausa_x
                     / (f64)U, (f64)i.clausa_z / (f64)U);
