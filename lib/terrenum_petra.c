@@ -19,6 +19,7 @@
 #define SPATIUM_FASCICULI    1.1f
 #define SPATIUM_VENARUM      7.0f
 #define VENA_NULLA           1000.0f
+#define VENA_MINIMA          0.06f
 
 interior f32
 _fortuna (
@@ -164,8 +165,13 @@ terrenum_petrae_venae (
         }
         medium = ((f32)k + 0.2f + 0.6f * _fortuna(k, I, RIVUS_VENAE,
             petrae->semen)) * SPATIUM_VENARUM;
-        dimidia = (0.25f + 0.75f * _fortuna(k, II, RIVUS_VENAE,
+        dimidia = (0.12f + 0.24f * _fortuna(k, II, RIVUS_VENAE,
             petrae->semen)) * pars;
+        /* vena desinit, non in punctum infinitum tenuatur */
+        si (dimidia < VENA_MINIMA)
+        {
+            perge;
+        }
         distantia  = locus > medium ? locus - medium : medium - locus;
         distantia -= dimidia;
         s = distantia < s ? distantia : s;
@@ -185,4 +191,42 @@ terrenum_petrae_iuncturae (
     exitus->spatia[II]        = SPATIUM_FASCICULI;
     exitus->variatio          = 0.7f;
     exitus->semen             = petrae->semen + 7151u;
+}
+
+vacuum
+terrenum_petrae_coordinatas (
+       constans TerrenumPetrae* petrae,
+                            i8  facies,
+    constans StereometriaVector* anguli,
+                           f32  coordinatae[VI])
+{
+    StereometriaVector n;
+    StereometriaVector a;
+    StereometriaVector d;
+    StereometriaVector s;
+    StereometriaVector t;
+                   i32 k;
+
+    _axes(petrae, &n, &a, &d);
+    s  = d;
+    t  = a;
+    si (facies != TERRENUM_PETRAE_LAMINA)
+    {
+        StereometriaVector normalis = stereometria_crux(
+            stereometria_subtrahere(anguli[I], anguli[ZEPHYRUM]),
+            stereometria_subtrahere(anguli[II], anguli[ZEPHYRUM]));
+        f32 fd = stereometria_productum(normalis, d);
+        f32 fa = stereometria_productum(normalis, a);
+
+        /* axis petrae in facie iacens: ille cui facies minus
+         * adversa est (tabulae duos margines habent) */
+        s  = fd * fd > fa * fa ? a : d;
+        t  = facies == TERRENUM_PETRAE_DELAPSA
+            ? stereometria_vector(0.0f, 1.0f, 0.0f) : n;
+    }
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        coordinatae[k * II]      = stereometria_productum(anguli[k], s);
+        coordinatae[k * II + I]  = stereometria_productum(anguli[k], t);
+    }
 }

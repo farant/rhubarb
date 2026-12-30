@@ -1429,6 +1429,8 @@ _obliquum_pingere (
                             ? _tinctura(moles.genera ? 196.0f : 150.0f,
                                 moles.genera ? 176.0f : 146.0f,
                                 moles.genera ? 160.0f : 140.0f)
+                            : moles.genera[q] == TERRENUM_MOLES_VENA
+                                ? _tinctura(226.0f, 214.0f, 204.0f)
                             : moles.genera[q] == TERRENUM_MOLES_LAMINA
                                 ? _tinctura(140.0f, 146.0f, 156.0f)
                                 : _tinctura(100.0f, 105.0f, 114.0f));

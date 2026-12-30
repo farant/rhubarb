@@ -54,6 +54,10 @@ nomen structura {
 #define TERRENUM_MOLES_GRANITUM  ZEPHYRUM
 #define TERRENUM_MOLES_LAMINA    I       /* schistus: planum laminae */
 #define TERRENUM_MOLES_FRACTURA  II      /* schistus: margo fractus */
+#define TERRENUM_MOLES_VENA      III     /* vena graniti in schisto */
+#define TERRENUM_MOLES_CASUS     IV      /* margo tabulae DELAPSAE: in humo
+                                          * iacet, laminae eius libratae */
+#define TERRENUM_MOLES_GENERA    V
 
 nomen structura {
     StereometriaVector* anguli;     /* tres per triangulum, in
