@@ -365,6 +365,44 @@ probare_textus (
     CREDO_AEQUALIS_I32(n.numerus, ZEPHYRUM);
 }
 
+/* insula vetus et nova, idem semen et latus: lapis in cella eadem
+ * alius est; nota vetus servata adhuc valet */
+interior vacuum
+probare_insulas (
+    vacuum)
+{
+    hic_manens constans character VETUS[] = "7:256:0:5:0:5:1,";
+        character textus[CXXVIII];
+      StelaeNotae n;
+      StelaeNotae lectae;
+         Eruditio e;
+         StelaeId id = _id(ZEPHYRUM, V, ZEPHYRUM);
+           chorda t;
+
+    CREDO_AEQUALIS_S32(stelae_orbis_clavis(CCLVI, FALSUM), CCLVI);
+    CREDO_AEQUALIS_S32(stelae_orbis_clavis(CCLVI, VERUM),
+        -(s32)CCLVI);
+    CREDO_AEQUALIS_S32(stelae_orbis_clavis(ZEPHYRUM, FALSUM), ZEPHYRUM);
+    strcpy(textus, VETUS);
+    t.datum    = (i8*)textus;
+    t.mensura  = (i32)strlen(textus);
+    stelae_notas_legere(&n, t);
+    eruditio_incipere(&e);
+    id.orbis = stelae_orbis_clavis(CCLVI, FALSUM);
+    CREDO_NON_NIHIL(stelae_nota(&n, &id));
+    id.orbis = stelae_orbis_clavis(CCLVI, VERUM);
+    CREDO_NIHIL(stelae_nota(&n, &id));
+    (vacuum)stelam_aperire(&n, &e, &id, STELAE_IN_PRATO);
+    (vacuum)stelam_perficere(&n, &e, &id);
+    CREDO_AEQUALIS_I32(n.numerus, II);
+    stelae_notas_scribere(&n, textus);
+    CREDO_NON_NIHIL(strstr(textus, VETUS));
+    CREDO_NON_NIHIL(strstr(textus, "7:-256:0:5:0:"));
+    t.mensura = (i32)strlen(textus);
+    stelae_notas_legere(&lectae, t);
+    CREDO_VERUM(memcmp(&n, &lectae, magnitudo(n)) == ZEPHYRUM);
+}
+
 /* verbum quodque a littera sua incipit */
 interior vacuum
 probare_verba (
@@ -410,6 +448,7 @@ principale (
     probare_reservata();
     probare_plena();
     probare_textus();
+    probare_insulas();
     probare_verba();
     credo_imprimere_compendium();
     praeteritus = credo_omnia_praeterierunt();

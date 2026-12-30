@@ -151,7 +151,7 @@ ambulator_stelae_constitutio_instituere (
          StelaeMores* mores,
     ConstitutioCausa* causa);
 
-/* @terrenum semen mundi, @orbis latus insulae. FALSUM: lapides nulli */
+/* @terrenum semen mundi, @orbis: stelae_orbis_clavis. FALSUM: lapides nulli */
 b32
 ambulator_stelas_incipere (
     AmbulatorStelae* a,

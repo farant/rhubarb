@@ -50,3 +50,11 @@
   becomes a jump.
 - A key given through the query port goes to the stone while one is being
   traced, like a key from the window.
+
+## 2026-12-30: two islands, one seed
+
+The old and the new island (`-insula 1`) share seed and size, but their
+stones stand elsewhere. In the save the new island's size is written
+negative (`7:-256:...`, `stelae_orbis_clavis`). Stones read on the old
+island keep their key, so nothing in existing saves changes, and builds
+from before this rule read the line without trouble.

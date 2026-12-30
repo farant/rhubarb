@@ -463,3 +463,11 @@ stelae_notas_legere (
         }
     }
 }
+
+s32
+stelae_orbis_clavis (
+    s32 latus,
+    b32 ex_saxis)
+{
+    redde ex_saxis ? -latus : latus;
+}

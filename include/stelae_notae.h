@@ -44,7 +44,7 @@ nomen enumeratio {
 /* quis lapis: mundus (semen et orbis), cella, suus an castrorum */
 nomen structura {
     s32 terrenum;
-    s32 orbis;
+    s32 orbis;                 /* stelae_orbis_clavis */
     s32 cella_x;
     s32 cella_z;
     i32 castrorum;             /* 0 aut I */
@@ -130,5 +130,13 @@ vacuum
 stelae_notas_legere (
     StelaeNotae* n,
          chorda  textus);
+
+/* StelaeId.orbis: insulae duae eodem semine et latere lapides alios
+ * habent. Vetus (@ex_saxis FALSUM) latus ipsum fert, ut servata prima;
+ * insula ex ordine saxorum (orbis_insula.h) latus NEGATIVUM */
+s32
+stelae_orbis_clavis (
+    s32 latus,
+    b32 ex_saxis);
 
 #endif /* STELAE_NOTAE_H */

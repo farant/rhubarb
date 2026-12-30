@@ -5547,7 +5547,8 @@ _stelas_parare (
     constans Stela* proxima;
 
     si (!ambulator_stelas_incipere(&cursus->stelae, cursus->piscina,
-        (s32)optiones->terrenum, (s32)optiones->orbis))
+        (s32)optiones->terrenum, stelae_orbis_clavis(
+            (s32)optiones->orbis, optiones->insula > ZEPHYRUM)))
     {
         redde;
     }
