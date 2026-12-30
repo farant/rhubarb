@@ -50,6 +50,30 @@
 #define MONTIUM_SPATIUM    XX
 #define COLLIUM_SPATIUM    XII
 
+/* CIRCI. Cellae: radius cristae, cavum fundi */
+#define CIRCI_RADIUS       VI
+#define CIRCI_FUNDUS       V
+#define CIRCORUM_SUMMA     IV
+#define CIRCORUM_SPATIUM   XL
+/* unitates: murus a tergo supra limen; fundus infra lacum (minus quam
+ * lacus_summum formulae); quanto solum ante limen cadere possit */
+#define CIRCI_MURUS        XXXVI
+#define CIRCI_PROFUNDUM    VIII
+#define CIRCI_CASUS        XXV
+/* usque ad hoc murus altior melior est */
+#define CIRCI_ALTISSIMUS   LXXX
+/* crista ipsa numquam altior: genitor plus non dat */
+#define CIRCI_CRISTA       120.0f
+/* cellae extra cristam: mons a tergo aestimatur; agger ante limen */
+#define CIRCI_TERGUM       VI
+#define CIRCI_AGGER        IV
+/* unitates per cellam: minus quam vallis_clivus formulae */
+#define AGGERIS_CLIVUS     X
+/* unitates: quantum umbra valet cum loca comparantur */
+#define CIRCI_UMBRA        XII
+/* supra omnem montem */
+#define CAELUM             (4000 * FIXUS_UNUM)
+
 nomen structura {
     constans OrbisInsula* insula;
       constans OrbisAqua* aqua;
@@ -771,8 +795,136 @@ _cacumina_quaerere (
     }
 }
 
+/* ==================================================
+ * Circi
+ * ================================================== */
+
+/* octo cursus, unitates M: sine functionibus angulorum */
+hic_manens constans s32 VENTI[VIII][II] = {
+    { 0, -1000 }, { 707, -707 }, { 1000, 0 }, { 707, 707 },
+    { 0, 1000 }, { -707, 707 }, { -1000, 0 }, { -707, -707 }
+};
+
+interior s32
+_maior (
+    s32 a,
+    s32 b)
+{
+    redde a > b ? a : b;
+}
+
+interior s32
+_minor (
+    s32 a,
+    s32 b)
+{
+    redde a < b ? a : b;
+}
+
+/* altitudo soli in axe venti, tot cellas a medio */
+interior s32
+_in_axe (
+    constans Quaestor* q,
+                  s32  c_x,
+                  s32  c_z,
+                  s32  v,
+                  s32  cellae)
+{
+    s32 d_x = VENTI[v][ZEPHYRUM] * cellae / M;
+    s32 d_z = VENTI[v][I] * cellae / M;
+
+    redde q->aqua->altitudo[(c_z + d_z) * q->latus + c_x + d_x];
+}
+
+/* sinus circa cellam, ad ventum 'v' apertus: pretium eius, aut
+ * negativum si hic nullus esse potest. Limen (cella in axe) et tergum
+ * (solum altissimum sub crista posteriore) scribuntur */
+interior s32
+_circum_aestimare (
+    constans Quaestor* q,
+                  s32  c_x,
+                  s32  c_z,
+                  s32  v,
+                  s32* limen,
+                  s32* tergum)
+{
+    constans s32* h             = q->aqua->altitudo;
+             s32  ultra         = CIRCI_RADIUS + CIRCI_TERGUM;
+             s64  summa         = ZEPHYRUM;
+             s64  summa_ultra   = ZEPHYRUM;
+             s32  numerus       = ZEPHYRUM;
+             s32  numerus_ultra = ZEPHYRUM;
+             s32  latera        = CAELUM;
+             s32  ante          = CAELUM;
+             s32  exitus;
+             s32  medium;
+             s32  altior;
+             s32  d_x;
+             s32  d_z;
+
+    *limen   = _in_axe(q, c_x, c_z, v, CIRCI_RADIUS);
+    /* ultra aggerem solum infra lacum sit, ne exitus obstruatur */
+    exitus   = _in_axe(q, c_x, c_z, v, CIRCI_RADIUS + CIRCI_AGGER + I);
+    *tergum  = ZEPHYRUM;
+    per (d_z = -ultra; d_z <= ultra; d_z++)
+    {
+        per (d_x = -ultra; d_x <= ultra; d_x++)
+        {
+            s32 rr = d_x * d_x + d_z * d_z;
+            s32 s  = d_x * VENTI[v][ZEPHYRUM] + d_z * VENTI[v][I];
+            s32 hic;
+
+            si (   rr <= (CIRCI_RADIUS - I) * (CIRCI_RADIUS - I)
+                || rr > ultra * ultra)
+            {
+                perge;
+            }
+            hic = h[(c_z + d_z) * q->latus + c_x + d_x];
+            si (rr > (CIRCI_RADIUS + III) * (CIRCI_RADIUS + III))
+            {
+                /* mons a tergo post cristam cadat, non altius surgat */
+                si (s * X < -M * ultra * VII)
+                {
+                    summa_ultra += hic;
+                    numerus_ultra++;
+                }
+            }
+            alioquin si (rr > CIRCI_RADIUS * (CIRCI_RADIUS + I))
+            {
+                ante = s > ZEPHYRUM ? _minor(ante, hic) : ante;
+            }
+            alioquin si (s * II < -M * CIRCI_RADIUS)
+            {
+                summa += hic;
+                numerus++;
+                *tergum = _maior(*tergum, hic);
+            }
+            alioquin
+            {
+                latera = _minor(latera, hic);
+            }
+        }
+    }
+    si (   numerus == ZEPHYRUM || numerus_ultra == ZEPHYRUM
+        || exitus > *limen - II * FIXUS_UNUM
+        || latera < *limen - AGGERIS_CLIVUS * FIXUS_UNUM
+        || ante < *limen - CIRCI_CASUS * FIXUS_UNUM)
+    {
+        redde -I;
+    }
+    medium = (s32)(summa / numerus) - *limen;
+    altior = (s32)(summa_ultra / numerus_ultra) - *limen - medium;
+    si (medium < CIRCI_MURUS * FIXUS_UNUM)
+    {
+        redde -I;
+    }
+    redde _minor(medium, CIRCI_ALTISSIMUS * FIXUS_UNUM)
+        - _maior(altior, ZEPHYRUM)
+        - VENTI[v][I] * (CIRCI_UMBRA * FIXUS_UNUM / M);
+}
+
 s32
-orbis_insulae_loca_graniti (
+orbis_insulae_loca_circorum (
     constans OrbisInsula* insula,
       constans OrbisAqua* aqua,
         OrbisInsulaLocus* loca,
@@ -784,6 +936,169 @@ orbis_insulae_loca_graniti (
     {
         redde ZEPHYRUM;
     }
+    dum (q.numerus < q.capacitas && q.numerus < CIRCORUM_SUMMA)
+    {
+        OrbisInsulaLocus l;
+                     s32 pretium = ZEPHYRUM;
+                     s32 margo   = CIRCI_RADIUS + CIRCI_TERGUM;
+                     s32 k;
+
+        per (k = ZEPHYRUM; k < q.latus * q.latus; k++)
+        {
+            s32 c_x = k % q.latus;
+            s32 c_z = k / q.latus;
+            s32 imum;
+            s32 summum;
+            s32 v;
+
+            si (   (s32)insula->saxum[k] != ORBIS_SAXUM_GRANITUM
+                || c_x < margo || c_z < margo
+                || c_x >= q.latus - margo || c_z >= q.latus - margo
+                || _vicina(&q, _mundi(aqua->x0, c_x),
+                    _mundi(aqua->z0, c_z), CIRCORUM_SPATIUM)
+                || !_discum_legere(&q, c_x, c_z, CIRCI_RADIUS,
+                    ORBIS_SAXUM_GRANITUM, &imum, &summum))
+            {
+                perge;
+            }
+            per (v = ZEPHYRUM; v < VIII; v++)
+            {
+                s32 limen;
+                s32 tergum;
+                s32 p = _circum_aestimare(&q, c_x, c_z, v, &limen,
+                    &tergum);
+                f32 m;
+
+                si (p <= pretium)
+                {
+                    perge;
+                }
+                pretium     = p;
+                l.genus     = ORBIS_LOCUS_CIRCUS;
+                l.x         = _mundi(aqua->x0, c_x);
+                l.z         = _mundi(aqua->z0, c_z);
+                l.semen     = q.semen + (i32)k;
+                l.cursus_x  = (f32)VENTI[v][ZEPHYRUM] / 1000.0f;
+                l.cursus_z  = (f32)VENTI[v][I] / 1000.0f;
+                l.longitudo = (f32)(CIRCI_RADIUS * II * ORBIS_CELLA);
+                l.latitudo  = l.longitudo;
+                l.imum      = (f32)limen / (f32)FIXUS_UNUM;
+                l.area      = ZEPHYRUM;
+                m = (f32)fixus_fortuitum(l.semen, 13u, 17u)
+                    / (f32)FIXUS_UNUM;
+                /* crista supra montem a tergo eminet */
+                l.altitudo  = (f32)(tergum - limen) / (f32)FIXUS_UNUM
+                    + 20.0f + 18.0f * m;
+                l.altitudo  = l.altitudo > CIRCI_CRISTA * (0.8f + 0.2f
+                    * m) ? CIRCI_CRISTA * (0.8f + 0.2f * m)
+                    : l.altitudo;
+            }
+        }
+        si (pretium == ZEPHYRUM)
+        {
+            frange;
+        }
+        loca[q.numerus++] = l;
+    }
+    redde q.numerus;
+}
+
+vacuum
+orbis_insulae_circos_fodere (
+                  OrbisInsula* insula,
+    constans OrbisInsulaLocus* loca,
+                          s32  numerus)
+{
+    s32 i;
+
+    per (i = ZEPHYRUM; insula && loca && i < numerus; i++)
+    {
+        constans OrbisInsulaLocus* l = &loca[i];
+        s32 latus  = insula->campus.latus;
+        s32 c_x    = (s32)floor((f64)l->x / (f64)ORBIS_CELLA)
+            - insula->campus.x0;
+        s32 c_z    = (s32)floor((f64)l->z / (f64)ORBIS_CELLA)
+            - insula->campus.z0;
+        s32 libra  = (s32)(l->imum * (f32)FIXUS_UNUM);
+        s32 ultra  = CIRCI_RADIUS + CIRCI_AGGER;
+        s32 d_x;
+        s32 d_z;
+
+        si (l->genus != ORBIS_LOCUS_CIRCUS)
+        {
+            perge;
+        }
+        per (d_z = -ultra; d_z <= ultra; d_z++)
+        {
+            per (d_x = -ultra; d_x <= ultra; d_x++)
+            {
+                s32  rr = d_x * d_x + d_z * d_z;
+                f32  s  = (f32)d_x * l->cursus_x + (f32)d_z
+                    * l->cursus_z;
+                f32  t  = (f32)d_z * l->cursus_x - (f32)d_x
+                    * l->cursus_z;
+                s32* h;
+
+                si (   c_x + d_x < ZEPHYRUM || c_z + d_z < ZEPHYRUM
+                    || c_x + d_x >= latus || c_z + d_z >= latus)
+                {
+                    perge;
+                }
+                h = &insula->altitudo[(c_z + d_z) * latus + c_x + d_x];
+                si (rr <= CIRCI_FUNDUS * CIRCI_FUNDUS)
+                {
+                    /* pelvis plana: aqua nusquam nimis alta */
+                    *h = libra - CIRCI_PROFUNDUM * FIXUS_UNUM;
+                }
+                alioquin si (s > 0.0f || rr <= (CIRCI_RADIUS + I)
+                    * (CIRCI_RADIUS + I))
+                {
+                    /* limen paulum supra aquam, in axe ad libram ipsam
+                     * (exitus); foris AGGER lente cadit, ne terra
+                     * praeceps limen secum trahat */
+                    s32 gradus = ZEPHYRUM;
+                    s32 ora    = libra;
+                    b32 axis   = s > 0.0f && t * t <= 0.51f;
+
+                    dum (rr > (CIRCI_RADIUS + I + gradus)
+                        * (CIRCI_RADIUS + I + gradus))
+                    {
+                        gradus++;
+                    }
+                    ora -= gradus * AGGERIS_CLIVUS * FIXUS_UNUM;
+                    ora += axis ? ZEPHYRUM : FIXUS_UNUM * III / II;
+                    *h  = _maior(*h, ora);
+                    si (axis)
+                    {
+                        *h = _minor(*h, libra);
+                    }
+                    alioquin si (gradus == ZEPHYRUM && s > 0.0f
+                        && s * s > (f32)rr * 0.5f)
+                    {
+                        *h = ora;
+                    }
+                }
+            }
+        }
+    }
+}
+
+s32
+orbis_insulae_loca_graniti (
+    constans OrbisInsula* insula,
+      constans OrbisAqua* aqua,
+        OrbisInsulaLocus* loca,
+                     s32  posita,
+                     s32  capacitas)
+{
+    Quaestor q;
+
+    si (   posita < ZEPHYRUM || posita > capacitas
+        || !_quaestorem_parare(&q, insula, aqua, loca, capacitas))
+    {
+        redde ZEPHYRUM;
+    }
+    q.numerus = posita;
     /* rariores prius: tholi, ubique apti, locum eorum ne occupent */
     _cacumina_quaerere(&q, ORBIS_SAXUM_GRANITUM, QUADRATUM_MONTIS,
         PES_MONTIS, DORSI_MINIMUM, ORBIS_LOCUS_ACUS, ACUUM_PARS,
@@ -806,7 +1121,7 @@ orbis_loci_titulus (
 {
     hic_manens constans character* constans TITULI[] = {
         "cataracta", "pinnae", "iugum", "acus", "dimidius", "tholus",
-        "strues"
+        "strues", "circus"
     };
 
     redde genus < ORBIS_LOCORUM_GENERA ? TITULI[genus] : NIHIL;

@@ -18,6 +18,18 @@
  *   THOLUS     cacumina cetera: petra tota, iuncturae rarae
  *   STRUES     in collibus graniti VETERIS (fundi) planitiei: ibi petra
  *              diu sub terra rosa est, deinde nudata
+ *   CIRCUS     sinus sub crista, ubi vallis oritur: murus arduus a
+ *              tergo, lacus parvus in fundo, limen ad vallem apertum.
+ *              Umbrosi (ad septentriones, z minus) praeferuntur
+ *
+ * CIRCI terram ipsam mutant: solum latum sub eis cavandum est, ne per
+ * fundum formae emineat. Ordo ergo:
+ *   aqua   = orbis_aquam_computare(...)
+ *   n      = orbis_insulae_loca_circorum(insula, aqua, loca, cap)
+ *   orbis_insulae_circos_fodere(insula, loca, n)
+ *   aqua   = orbis_aquam_computare(...) iterum: lacus iam in sinu stat
+ *   n      = orbis_insulae_loca_graniti(insula, aqua, loca, n, cap)
+ * Sine circis n = ZEPHYRUM et aqua prima manet.
  *
  * Loci soli: formae ipsae genitorum sunt (genitor_pinnae_schisti.h,
  * genitor_tholus_graniti.h et sorores). Locus quisque totus in saxo suo
@@ -49,6 +61,7 @@ enumeratio {
     ORBIS_LOCUS_DIMIDIUS,
     ORBIS_LOCUS_THOLUS,
     ORBIS_LOCUS_STRUES,
+    ORBIS_LOCUS_CIRCUS,
     ORBIS_LOCORUM_GENERA
 };
 
@@ -58,16 +71,16 @@ nomen structura {
     f32 z;
     /* vector unitarius: pinnis et iugo secundum strata, cataractae
      * quo aqua fluit, tholo dimidio quo planum spectat, acubus
-     * secundum iugum, tholo et strui ex semine */
+     * secundum iugum, circo ad apertum, tholo et strui ex semine */
     f32 cursus_x;
     f32 cursus_z;
     f32 longitudo;   /* secundum cursum */
     f32 latitudo;    /* trans cursum; cataractae ZEPHYRUM (vide area) */
     /* cataracta: casus aquae. Pinnae et iuga: supra solum medium.
      * Granitum: supra 'imum', ergo quod solum sub pede differt
-     * iam includit */
+     * iam includit; circus: crista supra lacum */
     f32 altitudo;
-    f32 imum;        /* solum infimum sub pede; aqua infra */
+    f32 imum;        /* solum infimum sub pede; circi lacus */
     s32 area;        /* cataractae: cellae collectae, ex quibus
                       * latitudo aquae; ceteris ZEPHYRUM */
     i32 semen;       /* genitori dandum */
@@ -91,15 +104,47 @@ orbis_insulae_loca_schisti (
                      s32  capacitas);
 
 /*
+ * orbis_insulae_loca_circorum - ubi sinus montis iacere possint,
+ * optimus primus, pauci (IV summum). Terra nondum mutatur
+ */
+s32
+orbis_insulae_loca_circorum (
+    constans OrbisInsula* insula,
+      constans OrbisAqua* aqua,
+        OrbisInsulaLocus* loca,
+                     s32  capacitas);
+
+/*
+ * orbis_insulae_circos_fodere - terram insulae sub circis cavat: fundus
+ * infra lacum, limen ad libram lacus, exitus in apertum. Aqua POSTEA
+ * iterum computanda est. Genera cetera in 'loca' neglegit
+ *
+ * Lacus tum ad 'imum' stat, nisi pelvis superior per sinum exhauritur
+ * (fauces, orbis.h): rarissime. Ibi circus SICCUS est, sicut multi in
+ * montibus veris: genitori lacus nullus petendus
+ */
+vacuum
+orbis_insulae_circos_fodere (
+                  OrbisInsula* insula,
+    constans OrbisInsulaLocus* loca,
+                          s32  numerus);
+
+/*
  * orbis_insulae_loca_graniti - loca graniti, ut supra. Ordo: acus,
  * tholi dimidii, tholi, strues. Formae magnae inter se distant ut mons
  * ipse inter eas videatur
+ *
+ * @posita:  tot loca in 'loca' iam scripta sunt (circi): manent, et
+ *           nova ab eis quoque distant
+ *
+ * Redde: numerus omnium, positis numeratis
  */
 s32
 orbis_insulae_loca_graniti (
     constans OrbisInsula* insula,
       constans OrbisAqua* aqua,
         OrbisInsulaLocus* loca,
+                     s32  posita,
                      s32  capacitas);
 
 /* titulus generis ("pinnae"...); NIHIL si ignotum */
