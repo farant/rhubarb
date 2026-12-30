@@ -1250,7 +1250,94 @@ _pars_materiae (
     redde NIHIL;
 }
 
-#define MATERIA_RUPIS XII
+#define MATERIA_RUPIS XIII
+
+/* flores prati: forma quisque coloris sui, eodem loco quo res nascitur */
+#define MATERIA_FLORIS  IX
+
+interior vacuum
+_sectio_statua_florum (
+    CredoContextus* c)
+{
+          Piscina* piscina = piscina_generare_dynamicum(
+              "terrenum_flores", (memoriae_index)XVI * MXXIV * MXXIV);
+    TerrenumRegio  r = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+           Statua* statua;
+      TerrenumRes  res;
+              i32  flores[III]   = { ZEPHYRUM, ZEPHYRUM, ZEPHYRUM };
+              i32  vertices[IV]  = { ZEPHYRUM, ZEPHYRUM, ZEPHYRUM,
+                  ZEPHYRUM };
+              i32  pravi         = ZEPHYRUM;
+              i32  k;
+              s32  cx;
+              s32  c_z;
+
+    (vacuum)c;
+    CREDO_VERUM (piscina != NIHIL);
+    si (!piscina)
+    {
+        redde;
+    }
+    r.formula.copia_florum = 0.45f;
+    per (c_z = -I; c_z < XL; c_z++)
+    {
+        per (cx = -I; cx < XL; cx++)
+        {
+            si (   terrenum_res_cellae(&r, cx, c_z, &res)
+                && res.genus == TERRENUM_RES_FLOS
+                && res.x >= 0.0f && res.x < 64.0f
+                && res.z >= 0.0f && res.z < 64.0f)
+            {
+                flores[res.arbor]++;
+            }
+        }
+    }
+    statua = terrenum_statuam_struere(&r, 0.0f, 0.0f, 64.0f, 1.0f,
+        piscina);
+    CREDO_VERUM (statua != NIHIL);
+    per (k = ZEPHYRUM; statua && k < statua->partium; k++)
+    {
+        constans StatuaPars* pars = &statua->partes[k];
+                        i32  q;
+
+        si (   pars->materia < (s32)MATERIA_FLORIS
+            || pars->materia > (s32)MATERIA_FLORIS + III)
+        {
+            perge;
+        }
+        vertices[pars->materia - (s32)MATERIA_FLORIS] = pars->indicum;
+        CREDO_VERUM (statua->materiae[pars->materia].bilateralis);
+        per (q = ZEPHYRUM; q < pars->indicum; q++)
+        {
+            memoriae_index v = (memoriae_index)statua->indices[
+                pars->index_primus + q] * III;
+                       f32 supra = statua->positiones[v + I]
+                - terrenum_altitudo(&r, statua->positiones[v],
+                    statua->positiones[v + II]);
+
+            /* flos humilis stat, etiam in clivo summo quem fert
+             * (1.2): scala 1.3, corolla 0.3 a caule deorsum pendens */
+            si (supra < -0.15f || supra > 1.0f)
+            {
+                pravi++;
+            }
+        }
+    }
+    CREDO_MAIOR_I32 (flores[ZEPHYRUM], X);
+    CREDO_MAIOR_I32 (flores[I], X);
+    CREDO_MAIOR_I32 (flores[II], X);
+    /* bellis VI petala; lychnis V et umbilicus albus; ranunculus V;
+     * bellidis umbilicus flavus; cuique caulis et folia: IV */
+    CREDO_AEQUALIS_I32 (vertices[ZEPHYRUM],
+        (flores[ZEPHYRUM] * VI + flores[II] * III) * III);
+    CREDO_AEQUALIS_I32 (vertices[I],
+        (flores[I] * V + flores[ZEPHYRUM] * III) * III);
+    CREDO_AEQUALIS_I32 (vertices[II], flores[II] * V * III);
+    CREDO_AEQUALIS_I32 (vertices[III],
+        (flores[ZEPHYRUM] + flores[I] + flores[II]) * IV * III);
+    CREDO_AEQUALIS_I32 (pravi, ZEPHYRUM);
+    piscina_destruere(piscina);
+}
 
 interior vacuum
 _sectio_statua_rupis (
@@ -1964,6 +2051,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "colores mixtos", _sectio_colores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statuam", _sectio_statua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rupes", _sectio_rupes, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "statuam florum", _sectio_statua_florum, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { "statuam rupis", _sectio_statua_rupis, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

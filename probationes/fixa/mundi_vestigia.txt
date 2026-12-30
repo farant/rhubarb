@@ -31,13 +31,13 @@ terra/insula/7/res_genera	A8CE886F3BB38012	16384
 terra/insula/7/res_loca	D511DD465F3DE0E9	13377
 solum/pinetum/7/numeri	C8DBEE9092A818C1	26325
 solum/pinetum/7/figura	2D3CFC1B65E5C359	78966
-solum/pinetum/7/facies	9264384732699D84	131662
+solum/pinetum/7/facies	478BCBE21ADF807B	131666
 solum/pinetum/7/textura	CCADD51DC65FF36F	65536
 rupes/pinetum/7/numeri	0B1974DBC961B803	2
 rupes/pinetum/7/figura	05182073622F5B88	34875
 solum/palus/7/numeri	D334B7D6A9B7AA54	43695
 solum/palus/7/figura	6EB19EA8C57ADA7B	131076
-solum/palus/7/facies	AD577838D3221CDA	218512
+solum/palus/7/facies	ACD3A8E827FA31A1	218516
 solum/palus/7/textura	ABD057F9F1626639	65536
 gramen/palus/7/numeri	C20ECEF95EA9CE8E	3018
 gramen/palus/7/figura	146A1DF26E3118F5	9045
