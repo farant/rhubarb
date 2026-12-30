@@ -143,7 +143,7 @@ _sectio_nummi (
     CredoContextus* contextus)
 {
     (vacuum)contextus;
-    _iudicare("quinque nummi", 0.06f, V, 0x4A2C69ABu);
+    _iudicare("quinque nummi", 0.06f, V, 0x08526FE6u);
 }
 
 interior vacuum
@@ -151,7 +151,7 @@ _sectio_nummi_decem (
     CredoContextus* contextus)
 {
     (vacuum)contextus;
-    _iudicare("decem nummi", 0.06f, X, 0x59B1D155u);
+    _iudicare("decem nummi", 0.06f, X, 0x833F433Eu);
 }
 
 interior vacuum
@@ -159,7 +159,7 @@ _sectio_catini (
     CredoContextus* contextus)
 {
     (vacuum)contextus;
-    _iudicare("quattuor catini", 0.11f, IV, 0xD8686B53u);
+    _iudicare("quattuor catini", 0.11f, IV, 0x68DF6CC2u);
 }
 
 /* tres tantum mutantur: ceteri ut ordinarii */

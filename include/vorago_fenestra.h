@@ -19,7 +19,12 @@ nomen enumeratio {
     VORAGO_ACTIO_DEORSUM,
     VORAGO_ACTIO_PAUSA,
     VORAGO_ACTIO_ITERUM,
-    VORAGO_ACTIO_ELIGE,          /* post finem: iterum */
+    VORAGO_ACTIO_ELIGE,          /* iacit; in tabella: bulla */
+    /* baculus in tabellis: cruce et clavibus additur */
+    VORAGO_ACTIO_BACULUS_DEXTRORSUM,
+    VORAGO_ACTIO_BACULUS_SINISTRORSUM,
+    VORAGO_ACTIO_BACULUS_SURSUM,
+    VORAGO_ACTIO_BACULUS_DEORSUM,
     VORAGO_ACTIO_EXI,
     VORAGO_ACTIONES
 } VoragoActio;
@@ -29,6 +34,12 @@ nomen structura {
        Ligamina ligamina;
             b32 focus_amissus;   /* ab ultima lectione */
             b32 initus;          /* FALSUM: claves negleguntur */
+            b32 pressum;         /* mus sinister aut digitus */
+            b32 solutum;
+            f32 pressum_x;       /* partes fenestrae, 0 .. 1 */
+            f32 pressum_y;
+            f32 solutum_x;
+            f32 solutum_y;
 } VoragoFenestra;
 
 /* @occulta: fenestra non monstratur et imago mensuram datam exacte
@@ -47,6 +58,13 @@ vorago_fenestra_aperire (
 b32
 vorago_fenestra_curare (
     VoragoFenestra* f);
+
+/* cursor tabellae: -1, 0, 1 ex ictibus novis (semper hauriuntur) */
+vacuum
+vorago_fenestra_passus (
+    VoragoFenestra* f,
+               s32* dextrorsum,
+               s32* deorsum);
 
 /* claves et crux plene, baculus gradatim */
 VoragoVoluntas

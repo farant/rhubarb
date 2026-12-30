@@ -1,5 +1,5 @@
 /* vorago_acta.h - voluntas voraginis in actis ludi (acta_ludi.h): axes
- * duo ad centesimas, nulla actio */
+ * duo ad centesimas, actio "iacit" */
 
 #ifndef VORAGO_ACTA_H
 #define VORAGO_ACTA_H

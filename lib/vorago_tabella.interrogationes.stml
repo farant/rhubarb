@@ -1,0 +1,12 @@
+<interrogationes unitas="vorago_tabella">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I handle a click or tap on a button of the hole game?
+    <responsum symbolum="vorago_tabellam_premere vorago_tabellam_solvere">Give the press to vorago_tabellam_premere and the
+      release to vorago_tabellam_solvere, both in pixels of the 320 x 180
+      table. The release answers the button only if it is the one that
+      was pressed. Keys use vorago_tabellam_movere and
+      vorago_tabellae_electa.</responsum>
+  </interrogatio>
+
+</interrogationes>
