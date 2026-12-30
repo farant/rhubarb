@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2469 questions in 667 units · quomodo 1378 · cur 339 · quid 349 · possumne 403</p>
+<p class="nota">2471 questions in 669 units · quomodo 1380 · cur 339 · quid 349 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -46,10 +46,12 @@
 <li><a href="#ambulator_gigas">ambulator_gigas</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_hypogeum">ambulator_hypogeum</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
+<li><a href="#ambulator_mundi">ambulator_mundi</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_officina">ambulator_officina</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_pugna">ambulator_pugna</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_pictura">ambulator_pugna_pictura</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_sonus">ambulator_pugna_sonus</a> <span class="nota">1</span></li>
+<li><a href="#ambulator_sedes">ambulator_sedes</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_visor">ambulator_visor</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_visor_pictura">ambulator_visor_pictura</a> <span class="nota">1</span></li>
 <li><a href="#ansae">ansae</a> <span class="nota">2</span></li>
@@ -1029,6 +1031,13 @@
 <div class="responsum">So that the transition can be watched: aura N sets the target and the weather moves to it at its normal rate. aura N 1 fills it at once, as the start option -aura does. aura -1 hands the weather back to the seed, and it drifts to the natural state.<br><span class="nota">symbolum <code>ambulator_iussum_legere</code></span></div></li>
 </ol>
 
+<h2 id="ambulator_mundi">ambulator_mundi</h2>
+<p class="nota"><a href="../include/ambulator_mundi.h"><code>include/ambulator_mundi.h</code></a> · <a href="../lib/ambulator_mundi.interrogationes.stml"><code>lib/ambulator_mundi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_mundi-1"><span class="status">quomodo</span>how do I change which island the walker starts on, or ask for the old one?
+<div class="responsum">The line AMBULATOR_MUNDUS_ORDINARIUS names the island used when no option is given. The walker's option -insula 0 always picks the old island and -insula 1 the new one. Each island keeps its own place in the save; a world named by seed and size neither reads nor writes a place.<br><span class="nota">symbolum <code>AMBULATOR_MUNDUS_ORDINARIUS</code> <code>ambulator_mundus_petitus</code> <code>ambulator_mundus_datum</code> <code>ambulator_mundi_locus</code> · via <a href="../include/ambulator_mundi.h"><code>include/ambulator_mundi.h</code></a></span></div></li>
+</ol>
+
 <h2 id="ambulator_officina">ambulator_officina</h2>
 <p class="nota"><a href="../include/ambulator_officina.h"><code>include/ambulator_officina.h</code></a> · <a href="../lib/ambulator_officina.interrogationes.stml"><code>lib/ambulator_officina.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -1059,6 +1068,13 @@
 <ol class="quaestiones">
 <li id="ambulator_pugna_sonus-1"><span class="status">quomodo</span>how do combat events make a sound in the walker?
 <div class="responsum">ambulator_pugna_sonum_parare builds the short sounds for an ambient sound that is already started; ambulator_pugna_sonum_gradui after each fight step plays one per kind of event, quieter with distance.<br><span class="nota">symbolum <code>ambulator_pugna_sonum_parare</code> <code>ambulator_pugna_sonum_gradui</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="ambulator_sedes">ambulator_sedes</h2>
+<p class="nota"><a href="../include/ambulator_sedes.h"><code>include/ambulator_sedes.h</code></a> · <a href="../lib/ambulator_sedes.interrogationes.stml"><code>lib/ambulator_sedes.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_sedes-1"><span class="status">quomodo</span>how do I change how many castles, camps and caves the new island has?
+<div class="responsum">Change the smallest distances in ambulator_sedes_mores_ordinarii: one number for each kind, in world units. The best sites are taken first, then every other site far enough from those already taken, so all regions keep some. Places listed there as held are always kept, and the spots reserved for granite and schist shapes stay free. The old island is not touched.<br><span class="nota">symbolum <code>ambulator_sedes_mores_ordinarii</code> <code>ambulator_sedes_parare</code> <code>AmbulatorSedesMores</code> · via <a href="../include/ambulator_sedes.h"><code>include/ambulator_sedes.h</code></a></span></div></li>
 </ol>
 
 <h2 id="ambulator_visor">ambulator_visor</h2>
