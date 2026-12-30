@@ -29,14 +29,14 @@ interior vacuum
 _rectangulum (
     Lineamenta* l,
            s32  xa,
-           s32  ya,
+           s32  y_a,
            s32  xb,
-           s32  yb)
+           s32  y_b)
 {
-    lineamenta_movere(l, xa, ya);
-    lineamenta_rectam(l, xb, ya);
-    lineamenta_rectam(l, xb, yb);
-    lineamenta_rectam(l, xa, yb);
+    lineamenta_movere(l, xa, y_a);
+    lineamenta_rectam(l, xb, y_a);
+    lineamenta_rectam(l, xb, y_b);
+    lineamenta_rectam(l, xa, y_b);
 }
 
 interior s32
@@ -140,9 +140,9 @@ _probare_exacta (
 
 nomen structura {
     f64 xa;
-    f64 ya;
+    f64 y_a;
     f64 xb;
-    f64 yb;
+    f64 y_b;
 } Linea;
 
 interior f64
@@ -196,9 +196,9 @@ _lineas_facere (
         si (iussum == LINEAMENTA_MOTUS)
         {
             lineae[numerus].xa = x;
-            lineae[numerus].ya = y;
+            lineae[numerus].y_a = y;
             lineae[numerus].xb = ix;
-            lineae[numerus].yb = iy;
+            lineae[numerus].y_b = iy;
             numerus++;
             si (k == l->iussa_numerus)
             {
@@ -224,11 +224,11 @@ _lineas_facere (
             f64 t = (f64)j / (f64)SEGMENTA;
 
             lineae[numerus].xa = x;
-            lineae[numerus].ya = y;
+            lineae[numerus].y_a = y;
             x                  = _bezier(px, gradus, t);
             y                  = _bezier(py, gradus, t);
             lineae[numerus].xb = x;
-            lineae[numerus].yb = y;
+            lineae[numerus].y_b = y;
             numerus++;
         }
     }
@@ -263,17 +263,17 @@ _versum_lente (
                        f64  x;
                        s32  locus;
 
-            si ((n->ya <= y) == (n->yb <= y))
+            si ((n->y_a <= y) == (n->y_b <= y))
             {
                 perge;
             }
-            x = n->xa + (y - n->ya) * (n->xb - n->xa) / (n->yb - n->ya);
+            x = n->xa + (y - n->y_a) * (n->xb - n->xa) / (n->y_b - n->y_a);
             /* exemplum primum cuius centrum dextra lineae est */
             x      = (x - (f64)x_picturae) * (f64)EXEMPLA + 0.5;
             locus  = x < 0.0 ? ZEPHYRUM : (s32)x;
             si (locus < 4096)
             {
-                flexus[locus] += n->yb > n->ya ? I : -I;
+                flexus[locus] += n->y_b > n->y_a ? I : -I;
             }
         }
         per (j = ZEPHYRUM; j < latitudo * EXEMPLA && j < 4096; j++)

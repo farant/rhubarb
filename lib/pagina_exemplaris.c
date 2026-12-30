@@ -109,7 +109,7 @@ _lineam_legere (
 }
 
 interior s64
-_progressus_scalatus (
+_progressus_pixelis (
     constans Fusura* f,
                 s64  summa,
                 i32  pixela)
@@ -137,7 +137,7 @@ _latitudo (
         summa += fusura_progressus(f, fusura_glypha(f,
             utf8_decodere(&q, finis)));
     }
-    redde (s32)((_progressus_scalatus(f, summa, pixela)
+    redde (s32)((_progressus_pixelis(f, summa, pixela)
         + ATRAMENTUM_PIXELUM - I) / ATRAMENTUM_PIXELUM);
 }
 
@@ -174,7 +174,7 @@ _lineam_pingere (
     per (k = ZEPHYRUM; k < numerus; k++)
     {
                i32 glypha = glyphae[sinistrorsum ? numerus - I - k : k];
-               s64 calamus = _progressus_scalatus(f, summa, pixela);
+               s64 calamus = _progressus_pixelis(f, summa, pixela);
         Atramentum a;
 
         si (   lineamenta_glyphae(&p->semita, f, glypha)

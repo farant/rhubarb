@@ -199,11 +199,11 @@ _in_numero (
         redde VERUM;
     }
     si (   s->numerus != NUMERUS_NULLUS
-        && (c == LINEA_PO || c == LINEA_PR))
+        && (c == LINEA_POST || c == LINEA_PR))
     {
         redde VERUM;
     }
-    si ((p == LINEA_PO || p == LINEA_PR) && (c == LINEA_NU
+    si ((p == LINEA_POST || p == LINEA_PR) && (c == LINEA_NU
         || ((_aperit(c) || c == LINEA_HY) && sequens == LINEA_NU)))
     {
         redde VERUM;
@@ -253,9 +253,9 @@ _cohaerent (
         || (_littera(p) && c == LINEA_NU)
         || (p == LINEA_NU && _littera(c))                /* LB23 */
         || (p == LINEA_PR && _ideographica(c))
-        || (_ideographica(p) && c == LINEA_PO)           /* LB23a */
-        || ((p == LINEA_PR || p == LINEA_PO) && _littera(c))
-        || (_littera(p) && (c == LINEA_PR || c == LINEA_PO))
+        || (_ideographica(p) && c == LINEA_POST)           /* LB23a */
+        || ((p == LINEA_PR || p == LINEA_POST) && _littera(c))
+        || (_littera(p) && (c == LINEA_PR || c == LINEA_POST))
                                                          /* LB24 */
         || _in_numero(s, c, sequens)                     /* LB25 */
         || (p == LINEA_JL && _hangul(c) && c != LINEA_JT)
@@ -263,7 +263,7 @@ _cohaerent (
             && (c == LINEA_JV || c == LINEA_JT))
         || ((p == LINEA_JT || p == LINEA_H3) && c == LINEA_JT)
                                                          /* LB26 */
-        || (_hangul(p) && c == LINEA_PO)
+        || (_hangul(p) && c == LINEA_POST)
         || (p == LINEA_PR && _hangul(c))                 /* LB27 */
         || (_littera(p) && _littera(c))                  /* LB28 */
         || _in_aksara(s, c, sequens)                     /* LB28a */

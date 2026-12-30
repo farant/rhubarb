@@ -39,20 +39,20 @@ _proximum (
  * Linea in cellulas
  * ================================================== */
 
-/* Segmentum intra versum unum. x in PARTIBUS, ya et yb intra versum */
+/* Segmentum in versu uno. x in PARTIBUS, y_a et y_b intra versum */
 interior vacuum
 _versum (
     Tabula* t,
        s32  versus,
        s32  xa,
-       s32  ya,
+       s32  y_a,
        s32  xb,
-       s32  yb)
+       s32  y_b)
 {
     s32 ca = xa / PARS;
     s32 cb = xb / PARS;
-    s32 dy = yb - ya;
-    s32 y  = ya;
+    s32 dy = y_b - y_a;
+    s32 y  = y_a;
     s32 passus;
     s32 cellula;
 
@@ -78,8 +78,8 @@ _versum (
             : (passus > ZEPHYRUM ? cellula : cellula + I) * PARS;
         s32 x_finis   = cellula == cb ? xb
             : (passus > ZEPHYRUM ? cellula + I : cellula) * PARS;
-        s32 y_finis   = cellula == cb ? yb
-            : ya + (s32)_proximum((s64)dy * (x_finis - xa)
+        s32 y_finis   = cellula == cb ? y_b
+            : y_a + (s32)_proximum((s64)dy * (x_finis - xa)
                 * (xb > xa ? I : -I), xb > xa ? xb - xa : xa - xb);
         s32 h         = y_finis - y;
 
@@ -104,15 +104,15 @@ interior vacuum
 _lineam (
     Tabula* t,
        s32  xa,
-       s32  ya,
+       s32  y_a,
        s32  xb,
-       s32  yb)
+       s32  y_b)
 {
-    s32 va = ya / PARS;
-    s32 vb = yb / PARS;
-    s32 dy = yb - ya;
+    s32 va = y_a / PARS;
+    s32 vb = y_b / PARS;
+    s32 dy = y_b - y_a;
     s32 x  = xa;
-    s32 y  = ya;
+    s32 y  = y_a;
     s32 passus;
     s32 versus;
 
@@ -120,21 +120,21 @@ _lineam (
     {
         redde;
     }
-    si (dy < ZEPHYRUM && ya % PARS == ZEPHYRUM)
+    si (dy < ZEPHYRUM && y_a % PARS == ZEPHYRUM)
     {
         va--;
     }
-    si (dy > ZEPHYRUM && yb % PARS == ZEPHYRUM)
+    si (dy > ZEPHYRUM && y_b % PARS == ZEPHYRUM)
     {
         vb--;
     }
     passus = dy > ZEPHYRUM ? I : -I;
     per (versus = va; ; versus += passus)
     {
-        s32 y_finis = versus == vb ? yb
+        s32 y_finis = versus == vb ? y_b
             : (passus > ZEPHYRUM ? versus + I : versus) * PARS;
         s32 x_finis = versus == vb ? xb
-            : xa + (s32)_proximum((s64)(xb - xa) * (y_finis - ya)
+            : xa + (s32)_proximum((s64)(xb - xa) * (y_finis - y_a)
                 * passus, (s64)dy * passus);
 
         _versum(t, versus, x, y - versus * PARS, x_finis,
@@ -294,16 +294,16 @@ _cubicam (
 
     per (k = I; k < n; k++)
     {
-        s64 u  = n - k;
-        s64 wa = u * u * u;
-        s64 wb = III * u * u * k;
-        s64 wc = III * u * k * k;
-        s64 wd = k * k * k;
+        s64 u   = n - k;
+        s64 w_a = u * u * u;
+        s64 w_b = III * u * u * k;
+        s64 w_c = III * u * k * k;
+        s64 w_d = k * k * k;
 
         _ducere(s,
-            (s32)_proximum(ox * wa + a.x * wb + b.x * wc + f.x * wd,
+            (s32)_proximum(ox * w_a + a.x * w_b + b.x * w_c + f.x * w_d,
                 n * n * n),
-            (s32)_proximum(oy * wa + a.y * wb + b.y * wc + f.y * wd,
+            (s32)_proximum(oy * w_a + a.y * w_b + b.y * w_c + f.y * w_d,
                 n * n * n));
     }
     _ducere(s, f.x, f.y);
@@ -403,7 +403,7 @@ atramentum_pingere (
                s32 sinistra;
                s32 summa;
                s32 dextra;
-               s32 ima;
+               s32 imum;
 
     memset(a, ZEPHYRUM, magnitudo(*a));
     memset(&s, ZEPHYRUM, magnitudo(s));
@@ -423,13 +423,13 @@ atramentum_pingere (
     sinistra  = (s32)_pavimentum(s.minimum_x, PARS);
     summa     = (s32)_pavimentum(s.minimum_y, PARS);
     dextra    = -(s32)_pavimentum(-(s64)s.maximum_x, PARS);
-    ima       = -(s32)_pavimentum(-(s64)s.maximum_y, PARS);
-    si (   !s.aliquid || dextra <= sinistra || ima <= summa)
+    imum      = -(s32)_pavimentum(-(s64)s.maximum_y, PARS);
+    si (   !s.aliquid || dextra <= sinistra || imum <= summa)
     {
         redde VERUM;
     }
     t.latitudo  = dextra - sinistra;
-    t.altitudo  = ima - summa;
+    t.altitudo  = imum - summa;
     si (   (i32)t.latitudo > ATRAMENTUM_LATUS_MAXIMUM
         || (i32)t.altitudo > ATRAMENTUM_LATUS_MAXIMUM)
     {

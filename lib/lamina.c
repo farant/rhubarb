@@ -66,7 +66,7 @@ lamina_renovare (
                      Piscina* officina)
 {
      s32  dextra  = x + (s32)latitudo;
-     s32  ima     = y + (s32)altitudo;
+     s32  imum    = y + (s32)altitudo;
      i32* pixela;
      i32  linea;
 
@@ -75,15 +75,16 @@ lamina_renovare (
     y       = y < ZEPHYRUM ? ZEPHYRUM : y;
     dextra  = dextra > (s32)tabula->latitudo ? (s32)tabula->latitudo
         : dextra;
-    ima     = ima > (s32)tabula->altitudo ? (s32)tabula->altitudo : ima;
-    si (dextra <= x || ima <= y)
+    imum    = imum > (s32)tabula->altitudo ? (s32)tabula->altitudo
+        : imum;
+    si (dextra <= x || imum <= y)
     {
         redde VERUM;
     }
     l->x         = (i32)x;
     l->y         = (i32)y;
     l->latitudo  = (i32)(dextra - x);
-    l->altitudo  = (i32)(ima - y);
+    l->altitudo  = (i32)(imum - y);
     pixela       = (i32*)piscina_allocare_ordinatum(officina,
         (memoriae_index)l->latitudo * l->altitudo * magnitudo(i32),
         VIII);

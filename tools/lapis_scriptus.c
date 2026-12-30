@@ -819,15 +819,15 @@ _gradi (
     Cursus* cursus,
        f32  secundae)
 {
-    LapisLudus* l       = &cursus->lapis.ludus;
-           b32  discta  = l->gradus == LAPIS_DISCITUR;
+    LapisLudus* l        = &cursus->lapis.ludus;
+           b32  discitur = l->gradus == LAPIS_DISCITUR;
            i32  gradus;
            i32  k;
 
     /* passus parvi: elastra et particulae in quadro tardo stabiles */
     /* statim cum didicta est, non cum volatus finitur: claudenti
      * quoque manet */
-    si (discta && eruditio_signum_discere(
+    si (discitur && eruditio_signum_discere(
         &cursus->possessiones.eruditio, LINGUA_IAPONICA,
         hortus_signum_runae(cursus->collectae[cursus->currens].runa)))
     {
@@ -840,11 +840,11 @@ _gradi (
 
         _ad_metam(&cursus->prope, &cursus->prope_celeritas, 1.0f, 2.1f,
             t);
-        _ad_metam(&cursus->retro, &cursus->retro_celeritas, discta
+        _ad_metam(&cursus->retro, &cursus->retro_celeritas, discitur
             && l->tempus > 0.35f ? 1.0f : 0.0f, 2.6f, t);
     }
     lapis_scaenam_gradi(&cursus->lapis, secundae);
-    si (discta && !cursus->collectae[cursus->currens].collecta
+    si (discitur && !cursus->collectae[cursus->currens].collecta
         && l->tempus > VOLATUS_MORA + VOLATUS_TEMPUS)
     {
         cursus->collectae[cursus->currens].collecta = VERUM;

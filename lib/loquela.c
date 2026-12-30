@@ -233,7 +233,7 @@ loquela_area (
 {
     constans Bulla* b       = &l->bulla;
                s32  dextra  = b->x + (s32)b->latitudo;
-               s32  ima     = b->y + (s32)b->altitudo;
+               s32  imum    = b->y + (s32)b->altitudo;
 
     si (!l->patet || !l->picta || b->latitudo == ZEPHYRUM)
     {
@@ -242,12 +242,12 @@ loquela_area (
     *x         = b->cauda_x < b->x ? b->cauda_x : b->x;
     *y         = b->cauda_y < b->y ? b->cauda_y : b->y;
     dextra     = b->cauda_x > dextra ? b->cauda_x : dextra;
-    ima        = b->cauda_y > ima ? b->cauda_y : ima;
+    imum       = b->cauda_y > imum ? b->cauda_y : imum;
     /* I: margo litterarum lenitarum */
     *x        -= I;
     *y        -= I;
     *latitudo  = (i32)(dextra + I - *x);
-    *altitudo  = (i32)(ima + I - *y);
+    *altitudo  = (i32)(imum + I - *y);
     redde VERUM;
 }
 

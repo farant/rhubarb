@@ -5,7 +5,7 @@
 
 #define SIGNUM_TRUETYPE  0x00010000u
 #define SIGNUM_TRUE      0x74727565u   /* 'true' (Apple) */
-#define SIGNUM_OTTO      0x4F54544Fu   /* 'OTTO' */
+#define SIGNUM_CFF       0x4F54544Fu   /* 'OTTO' */
 #define SIGNUM_TTCF      0x74746366u   /* 'ttcf' */
 
 #define DIRECTORII_CAPUT  XII
@@ -798,7 +798,7 @@ fusura_aperire (
     si (_directorium(f->plagula, ordo, &initium))
     {
         signum = _b32(octeti + initium);
-        si (   signum != SIGNUM_TRUETYPE && signum != SIGNUM_OTTO
+        si (   signum != SIGNUM_TRUETYPE && signum != SIGNUM_CFF
             && signum != SIGNUM_TRUE)
         {
             status = FUSURA_FORMA_IGNOTA;

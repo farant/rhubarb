@@ -849,26 +849,27 @@ _tegulam_pingere (
             }
             alioquin
             {
-                s32 fir = (s32)f->firmus[p];
-                s32 cur = (s32)f->currens[p];
-                s32 adu = (s32)f->adumbratio[p];
-                s32 v   = (s32)f->saxum[p];
-                s32 cal = (s32)f->calor[p] - 128;
+                s32 firmum     = (s32)f->firmus[p];
+                s32 cur        = (s32)f->currens[p];
+                s32 adumbratum = (s32)f->adumbratio[p];
+                s32 v          = (s32)f->saxum[p];
+                s32 cal        = (s32)f->calor[p] - 128;
 
-                si (fir + cur > 0)
+                si (firmum + cur > 0)
                 {
-                    constans i8* q = fir > cur ? f->firmus : f->currens;
-                            s32 h = fir > cur ? fir : cur;
-                            s32 cli = (s32)q[p + d] - (s32)q[p - s]
+                    constans i8* q = firmum > cur ? f->firmus
+                                : f->currens;
+                            s32 h = firmum > cur ? firmum : cur;
+                            s32 clivus = (s32)q[p + d] - (s32)q[p - s]
                                 + (s32)q[deorsum + x]
                                 - (s32)q[sursum + x];
 
                     /* paries luci propior in umbra est */
-                    v += -(cli * 5 >> III) - (h * 74 >> VIII);
+                    v += -(clivus * 5 >> III) - (h * 74 >> VIII);
                 }
-                alioquin si (adu > 0)
+                alioquin si (adumbratum > 0)
                 {
-                    s32 vis = adu > 150 ? 150 : adu;
+                    s32 vis = adumbratum > 150 ? 150 : adumbratum;
 
                     v += vis * 44 >> VIII;
                 }
@@ -876,10 +877,10 @@ _tegulam_pingere (
                 r  = v + 6 + (cal >> V);
                 g  = v + 1;
                 b  = v - 9 - (cal >> V);
-                si (fir > 0)
+                si (firmum > 0)
                 {
                     /* pallidum calidum in fundo */
-                    s32 vis = _cogere(fir * 2 - 190, 0, 235);
+                    s32 vis = _cogere(firmum * 2 - 190, 0, 235);
 
                     r += (254 - r) * vis >> VIII;
                     g += (232 - g) * vis >> VIII;
