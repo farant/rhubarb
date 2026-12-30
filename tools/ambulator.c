@@ -356,6 +356,7 @@
 #include "grex.h"
 #include "particulae.h"
 #include "ambulator_antra.h"
+#include "castella_loca.h"
 #include "ambulator_artes.h"
 #include "ambulator_castella.h"
 #include "ambulator_castra.h"
@@ -846,6 +847,8 @@ nomen structura {
                       s32  gigantis_vita;     /* linea picta; -1 */
                       b32  gigantis_apertus;
             TerrenumRegio  regio_limacum;
+    /* loca antrorum, castrorum, corvorum; NIHIL sine sitibus */
+             CastellaLoca* castella_loca;
                       f32  personae_portata;    /* ad vulpem addita */
                       b32  corda_picta;
                       s32  cordum_pictorum;
@@ -4587,6 +4590,7 @@ _castra_parare (
 
     (vacuum)ambulator_castra_incipere(&cursus->castra, cursus->piscina,
         (i64)optiones->terrenum, mercator.statua);
+    cursus->castra.sedes = cursus->castella_loca;
     si (!cursus->asseclarum_pictura)
     {
         _asseclas_parare(cursus);
@@ -4616,6 +4620,7 @@ _corvos_parare (
     {
         redde;
     }
+    cursus->corvi.sedes = cursus->castella_loca;
     dum (ambulator_corvi_curare(&cursus->corvi, &cursus->regio_limacum,
         &cursus->antra.antra, x, z, C))
     {
@@ -4711,10 +4716,16 @@ _terrenum_parare (
                 ALIGERI_STATUA);
         }
     }
+    si (cursus->castella.situs)
+    {
+        cursus->castella_loca = castella_loca_creare(cursus->piscina,
+            &regio);
+    }
     si (optiones->antra > ZEPHYRUM && !cursus->castella.castellum)
     {
         (vacuum)ambulator_antra_incipere(&cursus->antra,
             cursus->piscina, (i64)optiones->terrenum);
+        cursus->antra.sedes = cursus->castella_loca;
         /* portae ante tesseras primas adsint (gressus) */
         ambulator_antra_omnia(&cursus->antra, &cursus->regio_limacum,
             (f32)optiones->initium_x, (f32)optiones->initium_z);
@@ -8044,6 +8055,8 @@ _finire (
     terrenum_vivum_claudere(&cursus->terra);
     /* statuae scaenae: machina iam destructa */
     ambulator_officina_claudere(&cursus->officina);
+    castella_loca_destruere(cursus->castella_loca);
+    cursus->castella_loca = NIHIL;
     sonus_ambiens_claudere(&cursus->sonus);
 }
 

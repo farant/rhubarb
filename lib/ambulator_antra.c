@@ -84,6 +84,29 @@ _colligere (
     redde mutata || a->numerus != prior;
 }
 
+/* cellam unam examinare, si castella eius iam nota sunt */
+interior vacuum
+_cellam_curare (
+           AmbulatorAntra* a,
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    s32 c_x;
+    s32 c_z;
+
+    si (!antra_cellam_petere(&a->antra, x, z, &c_x, &c_z))
+    {
+        redde;
+    }
+    regio = castella_loca_cellae(a->sedes, regio, ANTRUM_CELLA, c_x,
+        c_z);
+    si (regio)
+    {
+        (vacuum)antra_curare(&a->antra, regio, x, z);
+    }
+}
+
 vacuum
 ambulator_antra_omnia (
            AmbulatorAntra* a,
@@ -93,11 +116,11 @@ ambulator_antra_omnia (
 {
     i32 k;
 
-    per (k = ZEPHYRUM; a->valet && k < ANTRA_VICINA
+    /* cella una per vocatum, aut castellum unum ante eam */
+    per (k = ZEPHYRUM; a->valet && k < ANTRA_VICINA * V
         && !antra_quieta(&a->antra); k++)
     {
-        /* cella una per vocatum */
-        (vacuum)antra_curare(&a->antra, regio, x, z);
+        _cellam_curare(a, regio, x, z);
     }
     (vacuum)_colligere(a);
 }
@@ -113,7 +136,7 @@ ambulator_antra_curare (
     {
         redde FALSUM;
     }
-    (vacuum)antra_curare(&a->antra, regio, x, z);
+    _cellam_curare(a, regio, x, z);
     redde _colligere(a);
 }
 

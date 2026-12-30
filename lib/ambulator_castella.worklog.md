@@ -35,3 +35,14 @@ a `TerrenumRegio` with shapes in it must be refreshed or dead before
    count at once, but the job may still be running and reading the shape.
    `OpificesNumeri.relicta` now counts thrown-away jobs that still run,
    and nothing is freed until it is 0.
+
+## 2026-12-30: places come from the seed, not from the loaded castles
+
+Refreshing `regio_limacum` made the search for caves, crow flocks and
+camps see whichever castles happened to be loaded when a cell came near,
+so a place would have depended on the way the player came. (Before, it
+depended on the castles loaded at the start of the session.) The three
+searches now ask `castella_loca` for a region whose shapes are all the
+castles of the castle cells they touch, built from world and cell only.
+The refreshed copy is for heights. `probatio_castella_loca` compares
+places reached from two sides, with and without loaded castles.
