@@ -37,8 +37,9 @@ nomen structura {
 } Theatrum;
 
 interior Theatrum*
-_theatrum (
-    CredoContextus* c)
+_theatrum_altum (
+    CredoContextus* c,
+               f32  mensa)
 {
               Theatrum* t = (Theatrum*)loci_ficti_memoria(c,
                   magnitudo(Theatrum));
@@ -48,7 +49,7 @@ _theatrum (
     (vacuum)loci_ficti_locus;
     per (k = ZEPHYRUM; k < TEGULAE; k++)
     {
-        f32 y = k / IV == ZEPHYRUM ? MENSA : 0.0f;
+        f32 y = k / IV == ZEPHYRUM ? mensa : 0.0f;
 
         q[k] = loci_ficti_quadratum((f32)(k % IV) * 10.0f,
             (f32)(k % IV) * 10.0f + 10.0f, (f32)(k / IV) * 10.0f,
@@ -63,6 +64,13 @@ _theatrum (
     t->l.oculus_liber    = VERUM;
     t->l.forma.altitudo  = 2.0f;
     redde t;
+}
+
+interior Theatrum*
+_theatrum (
+    CredoContextus* c)
+{
+    redde _theatrum_altum(c, MENSA);
 }
 
 interior vacuum
@@ -383,6 +391,144 @@ _sectio_onus (
     CREDO_VERUM(t->summa > sine + 3.0f);
     CREDO_VERUM(t->summa < MENSA + 25.0f);
     unda_lusor_purgare(&t->u, &t->l);
+}
+
+/* rupem altam @mensa cum onere @onus scandit. Redde: quantum supra
+ * eam surgat; *@longe: quam procul a crepidine in summo arcu sit */
+interior f32
+_aggerem_temptare (
+    CredoContextus* c,
+               f32  mensa,
+               f32  onus,
+               f32* longe)
+{
+    Theatrum* t = _theatrum_altum(c, mensa);
+         i32  k;
+
+    _ponere(t, 20.0f, 28.0f, 180.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    per (k = ZEPHYRUM; k < CC && t->u.z > 16.0f; k++)
+    {
+        _gradi(t, I);
+    }
+    si (onus > 0.0f)
+    {
+        t->u.onerat         = VERUM;
+        t->u.onus           = onus;
+        t->u.oneris_tempus  = 1.0f;
+    }
+    t->summa      = 0.0f;
+    t->descensus  = ZEPHYRUM;
+    *longe        = 0.0f;
+    per (k = ZEPHYRUM; k < CC && t->descensus == ZEPHYRUM
+        && t->u.z > 0.5f; k++)
+    {
+        f32 prior = t->summa;
+
+        _gradi(t, I);
+        *longe = t->summa > prior ? 10.0f - t->u.z : *longe;
+    }
+    unda_lusor_purgare(&t->u, &t->l);
+    redde t->summa - mensa;
+}
+
+/* bulla per @tenet gradus tenetur et @post gradus post crepidinem
+ * dimittitur (minus: ante). Redde: quantum supra rupem surgat */
+interior f32
+_manu_temptare (
+    CredoContextus* c,
+               f32  mensa,
+               s32  tenet,
+               s32  post)
+{
+    Theatrum* t       = _theatrum_altum(c, mensa);
+         s32  labrum  = ZEPHYRUM;
+         s32  k;
+         s32  n;
+
+    per (n = ZEPHYRUM; n < (s32)II; n++)
+    {
+        /* prior cursus sine onere: quando crepido superetur */
+        _ponere(t, 20.0f, 28.0f, 180.0f);
+        CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+        t->u.z          = 39.0f;
+        t->u.celeritas  = t->u.mores.celeritas;
+        t->summa        = 0.0f;
+        t->descensus    = ZEPHYRUM;
+        per (k = I; k < (s32)CD && t->descensus == ZEPHYRUM
+            && t->u.z > 0.5f; k++)
+        {
+            b32 prius = t->l.saltus_manus;
+
+            t->l.saltus_manus        = n && k >= labrum + post - tenet
+                && k < labrum + post;
+            t->l.corpus.salire_vult  = t->l.saltus_manus && !prius;
+            _gradi(t, I);
+            si (!n && t->u.emissa && labrum == ZEPHYRUM)
+            {
+                labrum = k;
+            }
+        }
+        t->l.saltus_manus = FALSUM;
+        unda_lusor_purgare(&t->u, &t->l);
+    }
+    redde t->summa - mensa;
+}
+
+interior vacuum
+_sectio_manus (
+    CredoContextus* c)
+{
+    hic_manens constans f32 ALTITUDINES[] = { 3.0f, MENSA };
+                        f32 dimidia;
+                        f32 plena;
+                        f32 longa;
+                        i32 k;
+                        s32 post;
+
+    CREDO_GRADUS("manus praecox aut sera: onus plenius semper altius");
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        per (post = -(s32)XXX; post <= (s32)XXIV; post += (s32)VI)
+        {
+            dimidia  = _manu_temptare(c, ALTITUDINES[k], (s32)XXIV,
+                post);
+            plena    = _manu_temptare(c, ALTITUDINES[k], (s32)L, post);
+            longa    = _manu_temptare(c, ALTITUDINES[k], (s32)LXX,
+                post);
+            CREDO_VERUM(plena > dimidia + 2.0f);
+            CREDO_VERUM(plena > 10.0f);
+            CREDO_F32_PROXIMUS(longa, plena, 1.0f);
+        }
+    }
+}
+
+interior vacuum
+_sectio_aggeris (
+    CredoContextus* c)
+{
+    hic_manens constans f32 ALTITUDINES[] = { 3.0f, 4.0f, MENSA };
+                        f32 longe;
+                        f32 sine;
+                        f32 media;
+                        f32 plena;
+                        i32 k;
+
+    CREDO_GRADUS("onus emissum: rupes, etiam humilis, sursum iacit");
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        sine   = _aggerem_temptare(c, ALTITUDINES[k], 0.0f, &longe);
+        media  = _aggerem_temptare(c, ALTITUDINES[k], 0.5f, &longe);
+        plena  = _aggerem_temptare(c, ALTITUDINES[k], 1.0f, &longe);
+        CREDO_VERUM(longe < 0.6f * plena);
+        CREDO_VERUM(media > sine + 1.5f);
+        CREDO_VERUM(plena > media + 3.0f);
+        CREDO_VERUM(plena > 11.0f);
+        CREDO_VERUM(plena < 26.0f);
+    }
+    CREDO_GRADUS("saxum humile nihil iacit");
+    plena = _aggerem_temptare(c, 1.0f, 1.0f, &longe);
+    CREDO_VERUM(plena < 4.0f);
 }
 
 /* ex summa rupe alte emissa, @n gradus in latus intendens */
@@ -897,6 +1043,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "saltus_et_oculus", _sectio_saltus_et_oculus, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "onus", _sectio_onus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "manus", _sectio_manus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "aggeris", _sectio_aggeris, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gyri", _sectio_gyri, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sectio", _sectio_sectionis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "elatio", _sectio_elationis, NIHIL, NIHIL, NIHIL, NIHIL },
