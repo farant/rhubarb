@@ -103,6 +103,7 @@ What a game opens at the start, and its controls.
 | `statua_structor` | Builds a model from triangles, boxes and other shapes in code. | `statua_structor_capsa(s, materia, imum, mensura)` |
 | `statua_mensura` | Measures a model, scales it to a height and finds an animation by name. | `statua_cyclum_invenire(statua, "run", NIHIL)` |
 | `statua_iunctio` | Joins several models into one. | `statua_coniungere(basis, addendae, n, piscina)` |
+| `statua_copia` | Copies a finished model into one compact block, so the memory its builder used can be freed. | `statua_copiare(statua, communia, n, piscina)` |
 | `statua_locatae` | The list of everything to draw this frame. | `statua_locatae_addere(l, &locata)` |
 | `statua_pictrix` | Draws placed models with the graphics card: light, shadows, sky, fog, water. | `statua_pictrix_creare(piscina, pictrix, pictiones)` |
 | `statua_pictrix_umbratores` | The shader text for models. Generated. | `UMBRATOR_PLANUS_HLSL` |
@@ -259,6 +260,13 @@ A character in a level.
 | Module | What it is for | Start with |
 |---|---|---|
 | `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes, rivers and biomes. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
+
+### `pictura_qualitas`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pictura_qualitas` | Reads one line of words into rendering quality: picture scale, shadow size, texture size and so on. For the tools' `-qualitas`. | `pictura_qualitatem_legere(textus, &qualitas)` |
+| `pictura_constitutio` | The "Potato" picture as one shared setting, off by default: a simpler picture for slow machines, same game. | `pictura_constitutio_instituere(tabula, &mores, &causa)` |
 
 ### `gramen`
 

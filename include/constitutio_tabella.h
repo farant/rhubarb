@@ -25,8 +25,19 @@
 
 #define CONSTITUTIO_TABELLA_MAXIMA  CCLVI
 
+/* INSCRIPTIO valoris pro lusore: verba Anglica pro nomine et (veritas)
+ * pro valoribus. NIHIL: ut in tabula communi */
+nomen structura {
+    constans character* titulus;       /* "pictura.tuber" */
+    constans character* inscriptio;    /* "Picture" */
+    constans character* negatum;       /* "full" */
+    constans character* affirmatum;    /* "potato" */
+} ConstitutioTabellaInscriptio;
+
 nomen structura {
     Constitutio* tabula;
+    constans ConstitutioTabellaInscriptio* inscriptiones;
+            i32  inscriptionum;
             i32  ansae[CONSTITUTIO_TABELLA_MAXIMA];
             i32  numerus;
             i32  electa;
@@ -42,6 +53,14 @@ constitutio_tabella_initiare (
      ConstitutioTabella* t,
             Constitutio* tabula,
      constans character* possessores);
+
+/* verba lusoris quibus valores nominati pinguntur; series vivat
+ * quamdiu tabella. Nomina et acta tabulae communis non mutantur */
+vacuum
+constitutio_tabella_inscribere (
+                      ConstitutioTabella* t,
+    constans ConstitutioTabellaInscriptio* inscriptiones,
+                                     i32  numerus);
 
 /* electionem per @gradus movere; in finibus sistit */
 vacuum
@@ -72,7 +91,8 @@ constitutio_tabella_ordinare (
                    s64  tempus,
                Piscina* piscina);
 
-/* lineas @linearum circa electam, et descriptionem eius, pingere */
+/* lineas @linearum circa electam, et descriptionem eius, pingere;
+ * descriptio longa inter verba in lineas dividitur */
 vacuum
 constitutio_tabella_pingere (
     ConstitutioTabella* t,

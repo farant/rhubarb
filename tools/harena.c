@@ -139,6 +139,11 @@ externus constans ProvenientiaRelatio provenientia_harena;
 #define GRADUS_PER_SECUNDAM   LX
 #define GRADUS_PER_QUADRUM    V
 #define TABELLAE_LINEAE       XIII
+
+/* quae lusor in tabella Anglice legit */
+hic_manens constans ConstitutioTabellaInscriptio INSCRIPTIONES[] = {
+    { PICTURA_TUBERIS_VALOR, "Picture", "full", "potato" }
+};
 #define IUSSUM_MAXIMUM        CC
 /* post finem: tot gradus antequam bulla iterum incipiat */
 #define FINIS_GRADUS          XLV
@@ -660,6 +665,9 @@ _tabulam_parare (
         fprintf(stderr, "harena: %s\n", causa.textus);
         redde FALSUM;
     }
+    constitutio_tabella_inscribere(&cursus->tabella, INSCRIPTIONES,
+        (i32)(magnitudo(INSCRIPTIONES)
+            / magnitudo(INSCRIPTIONES[ZEPHYRUM])));
     (vacuum)constitutio_ligata_scribere(cursus->tabula, VERUM);
     redde VERUM;
 }

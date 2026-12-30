@@ -11,7 +11,7 @@ hic_manens constans ConstitutioMos MORES[] = {
     { PICTURA_TUBERIS_VALOR, CONSTITUTIO_VERITAS,
       offsetof(PicturaMores, tuber),
       NIHIL, NIHIL, NIHIL,
-      "Potato: a simpler picture for slow machines; same game" }
+      "Potato is simpler, for slow machines; same game" }
 };
 
 PicturaMores
