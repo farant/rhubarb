@@ -41,4 +41,24 @@ schistus_ruinam_struere (
     constans SchistusVestis* vestis,
              StatuaStructor* structor);
 
+/*
+ * schistus_tabulas_struere - tabula una soluta aut acervulus parvus
+ *
+ * Tabulae prope origine iacent, fere libratae, infima paulum sub
+ * y = 0; quaeque sequens brevior super priorem, paulum mota.
+ *
+ * @longa: longitudo infimae, unitates
+ * @numerus: tabulae (I ..)
+ *
+ * Redde: numerus tabularum; ZEPHYRUM si argumenta prava
+ */
+i32
+schistus_tabulas_struere (
+    constans SchistusVestis* vestis,
+             StatuaStructor* structor,
+                        i32  semen,
+                        f32  longa,
+                        i32  numerus);
+
 #endif /* SCHISTUS_RUINA_H */
+

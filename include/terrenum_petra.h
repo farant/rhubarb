@@ -64,7 +64,8 @@ terrenum_petrae_iuncturae (
  *
  * @facies: TERRENUM_PETRAE_*. Planum laminae: s secundum directionem,
  * t secundum ascensum. Margo fractus: s secundum faciem,
- * t NORMALEM laminarum - striae ergo laminas sequuntur, non axes mundi (11.3.3).
+ * t NORMALEM laminarum - striae ergo laminas sequuntur, non axes
+ * mundi (11.3.3).
  * Tabula delapsa: t altitudo ipsa (laminae eius fere libratae).
  */
 vacuum

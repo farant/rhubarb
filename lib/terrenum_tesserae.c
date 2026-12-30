@@ -2,6 +2,8 @@
 #include "terrenum_tesserae.h"
 #include "terrenum_statua.h"
 #include "terrenum_moles.h"
+#include "schistus_petra.h"
+#include "schistus_ruina.h"
 #include "statua_structor.h"
 #include "stereometria.h"
 #include <math.h>
@@ -17,6 +19,11 @@
 /* formae arborum notae: quattuor tempora anni per genus */
 #define FORMAE_NOTAE  (IV * ARBORUM_GENERA \
     * TERRENUM_TESSERAE_ARBORES_MAXIMAE)
+
+/* formae tabularum schisti solutarum, longitudo infimae */
+#define TABULARUM_FORMAE  X
+#define TABULAE_LONGA     2.0f
+#define RIVUS_TABULARUM   6121u
 
 /* forma saxi (terrenum_tesserae_saxa_ponere) */
 nomen structura {
@@ -107,8 +114,12 @@ nomen structura {
           TerrenumPetrae petrae;
                      b32 petrae_valent;
     TerrenumRupesMateria schistus[III];
-               SaxiForma formae[TERRENUM_TESSERAE_SAXA_MAXIMA];
+    /* saxa, deinde tabulae schisti: hae in schisto pro saxis
+     * iacent, si saxa ulla posita sunt */
+               SaxiForma formae[TERRENUM_TESSERAE_SAXA_MAXIMA
+                   + TABULARUM_FORMAE];
                      i32 formarum;
+                     i32 tabularum;
     /* formae arborum per genus (radius = truncus ad pedem) */
                SaxiForma arbores[ARBORUM_GENERA]
                    [TERRENUM_TESSERAE_ARBORES_MAXIMAE];
@@ -505,6 +516,43 @@ _arborem_locare (
     *truncus = t->arbores[res->arbor][index].radius * scala;
 }
 
+/* res in schisto stat (regula eadem quae rupes dividit) */
+interior b32
+_schistus_adest (
+      constans SoliMores* t,
+    constans TerrenumRes* res)
+{
+    redde t->petrae_valent && terrenum_petrae_confinium(&t->petrae,
+        stereometria_vector(res->x, terrenum_altitudo(&t->regio,
+            res->x, res->z), res->z)) > 0.0f;
+}
+
+/* rotatio quae y in normalem soli vertit */
+interior StereometriaQuaternio
+_in_clivum (
+      constans SoliMores* t,
+    constans TerrenumRes* res)
+{
+    StereometriaQuaternio q;
+                      f32 d  = 0.6f;
+                      f32 nx = terrenum_altitudo(&t->regio, res->x - d,
+                          res->z) - terrenum_altitudo(&t->regio,
+                          res->x + d, res->z);
+                      f32 n_z = terrenum_altitudo(&t->regio, res->x,
+                          res->z - d) - terrenum_altitudo(&t->regio,
+                          res->x, res->z + d);
+                      f32 ny  = 2.0f * d;
+                      f32 longitudo = (f32)sqrt((f64)(nx * nx + ny * ny
+                          + n_z * n_z));
+
+    /* medium inter y et normalem: (0, 1, 0) x n et 1 + n.y */
+    q.x      = n_z / longitudo;
+    q.y      = 0.0f;
+    q.z      = -nx / longitudo;
+    q.w      = 1.0f + ny / longitudo;
+    redde stereometria_quaternio_normalizare(q);
+}
+
 /* SAXUM POSITUM: forma, gyrus et magnitudo ex cella rerum et semine
  * regionis (eadem semper eodem loco). Radius saxi in plano
  * SAXI_RADIUS_MINIMUS .. + SAXI_RADIUS_AUCTUS per scalam rei, parva
@@ -529,11 +577,14 @@ _saxum_locare (
                       f32 pars;
                       f32 radius;
                       f32 scala;
+                      b32 schistosum;
 
     h ^= h >> XIII;
     h *= 0x5bd1e995u;
     h ^= h >> XV;
-    exitus->forma = h % t->formarum;
+    schistosum = t->tabularum > ZEPHYRUM && _schistus_adest(t, res);
+    exitus->forma = schistosum ? TERRENUM_TESSERAE_SAXA_MAXIMA
+        + h % t->tabularum : h % t->formarum;
     gyrus = (f32)((h >> VIII) & 0xFFFFu) / 65536.0f * 6.2831853f;
     pars = (f32)((h >> XXIV) & 0xFFu) / 255.0f;
     radius = (SAXI_RADIUS_MINIMUS + SAXI_RADIUS_AUCTUS * pars * pars)
@@ -543,10 +594,17 @@ _saxum_locare (
     rotatio.y  = (f32)sin((f64)(gyrus * 0.5f));
     rotatio.z  = 0.0f;
     rotatio.w  = (f32)cos((f64)(gyrus * 0.5f));
+    si (schistosum)
+    {
+        /* tabula plana in clivo iacet, non in libra */
+        rotatio = stereometria_quaternio_multiplicare(
+            _in_clivum(t, res), rotatio);
+    }
     exitus->locatio = stereometria_ex_trs(
         stereometria_vector(res->x,
             terrenum_altitudo(&t->regio, res->x, res->z)
-                - SAXI_SEPULTURA * radius, res->z),
+                - (schistosum ? 0.0f : SAXI_SEPULTURA * radius),
+            res->z),
         rotatio, stereometria_vector(scala, scala, scala));
 }
 
@@ -2012,6 +2070,121 @@ terrenum_tesserae_rupem_ponere (
     }
 }
 
+/* forma ad ponendum: radius in plano, positura, sphaerae. FALSUM: statua
+ * inutilis aut memoria */
+interior b32
+_formam_parare (
+    TerrenumTesserae* t,
+     constans Statua* s,
+           SaxiForma* f)
+{
+    f32 maximum = 0.0f;
+    i32 j;
+
+    si (   !s || !s->positiones || !s->indices || s->indicum < III
+        || s->verticum < III)
+    {
+        redde FALSUM;
+    }
+    per (j = ZEPHYRUM; j < s->verticum; j++)
+    {
+        constans f32* v = &s->positiones[(memoriae_index)j * III];
+                 f32  d = v[ZEPHYRUM] * v[ZEPHYRUM] + v[II] * v[II];
+
+        maximum = d > maximum ? d : maximum;
+    }
+    si (!(maximum > 1.0e-8f))
+    {
+        redde FALSUM;
+    }
+    f->statua = s;
+    f->radius = (f32)sqrt((f64)maximum);
+    f->matrices = (StereometriaMatrix*)piscina_allocare(t->piscina,
+        ((memoriae_index)s->nodorum + I)
+            * magnitudo(StereometriaMatrix));
+    f->sphaerae = statua_sphaerae_partium(s, t->piscina);
+    si (!f->matrices || !f->sphaerae)
+    {
+        redde FALSUM;
+    }
+    statua_positura(s, -I, 0.0f, f->matrices);
+    redde VERUM;
+}
+
+/* TABULAE SOLUTAE schisti: formae paucae, singulae aut acervuli duarum
+ * triumve. Imagines vere dantur sicut moli (_schisti_materia) */
+interior vacuum
+_tabulas_solutas_parare (
+    TerrenumTesserae* t)
+{
+    i32 k;
+
+    t->mores.tabularum = ZEPHYRUM;
+    per (k = ZEPHYRUM; t->mores.petrae_valent && k < TABULARUM_FORMAE;
+        k++)
+    {
+        StatuaStructor* structor = statua_structor_creare(t->piscina);
+                Statua* statua;
+        SchistusVestis  vestis;
+                   i32  genus;
+                   i32  j        = ZEPHYRUM;
+
+        si (!structor)
+        {
+            redde;
+        }
+        vestis.plana = !_materia_adest(&t->mores.schistus[
+            TERRENUM_MOLES_LAMINA]);
+        per (genus = TERRENUM_MOLES_LAMINA;
+            genus <= TERRENUM_MOLES_FRACTURA; genus++)
+        {
+            s32 materia = _schisti_materia(structor,
+                &t->mores.schistus[genus], COLOR_SCHISTI[genus]);
+            i32 tonus;
+
+            si (materia < ZEPHYRUM)
+            {
+                redde;
+            }
+            per (tonus = ZEPHYRUM; tonus < SCHISTUS_PETRAE_TONI;
+                tonus++)
+            {
+                vestis.indices[genus == TERRENUM_MOLES_LAMINA
+                    ? SCHISTUS_FACIES_LAMINA
+                    : SCHISTUS_FACIES_FRACTURA][tonus] = materia;
+            }
+        }
+        (vacuum)schistus_tabulas_struere(&vestis, structor,
+            RIVUS_TABULARUM + k, TABULAE_LONGA,
+            k % V < III ? I : k % V - I);
+        statua = statua_structor_finire(structor);
+        si (!statua)
+        {
+            redde;
+        }
+        per (genus = TERRENUM_MOLES_LAMINA;
+            genus <= TERRENUM_MOLES_FRACTURA; genus++)
+        {
+            constans TerrenumRupesMateria* m = &t->mores.schistus[genus];
+
+            si (   !_materia_adest(m) || !m->normales || !m->physica
+                || j + SCHISTI_TABULAE > statua->texturarum)
+            {
+                perge;
+            }
+            statua->texturae[j++] = *m->color;
+            statua->texturae[j++] = *m->normales;
+            statua->texturae[j++] = *m->physica;
+        }
+        si (!_formam_parare(t, statua, &t->mores.formae[
+            TERRENUM_TESSERAE_SAXA_MAXIMA + t->mores.tabularum]))
+        {
+            redde;
+        }
+        t->mores.tabularum++;
+    }
+}
+
 vacuum
 terrenum_tesserae_petras_ponere (
                  TerrenumTesserae* t,
@@ -2038,6 +2211,7 @@ terrenum_tesserae_petras_ponere (
     {
         t->mores.schistus[TERRENUM_MOLES_FRACTURA] = *fractura;
     }
+    _tabulas_solutas_parare(t);
 }
 
 vacuum
@@ -2155,39 +2329,11 @@ terrenum_tesserae_saxa_ponere (
     per (k = ZEPHYRUM; saxa && k < numerus
         && t->mores.formarum < TERRENUM_TESSERAE_SAXA_MAXIMA; k++)
     {
-              SaxiForma* f        = &t->mores.formae[t->mores.formarum];
-        constans Statua* s        = saxa[k];
-                    f32  maximum  = 0.0f;
-                    i32  j;
-
-        si (   !s || !s->positiones || !s->indices || s->indicum < III
-            || s->verticum < III)
+        si (_formam_parare(t, saxa[k],
+            &t->mores.formae[t->mores.formarum]))
         {
-            perge;
+            t->mores.formarum++;
         }
-        per (j = ZEPHYRUM; j < s->verticum; j++)
-        {
-            constans f32* v = &s->positiones[(memoriae_index)j * III];
-                     f32  d = v[ZEPHYRUM] * v[ZEPHYRUM] + v[II] * v[II];
-
-            maximum = d > maximum ? d : maximum;
-        }
-        si (!(maximum > 1.0e-8f))
-        {
-            perge;
-        }
-        f->statua = s;
-        f->radius = (f32)sqrt((f64)maximum);
-        f->matrices  = (StereometriaMatrix*)piscina_allocare(
-            t->piscina, ((memoriae_index)s->nodorum + I)
-                * magnitudo(StereometriaMatrix));
-        f->sphaerae  = statua_sphaerae_partium(s, t->piscina);
-        si (!f->matrices || !f->sphaerae)
-        {
-            perge;
-        }
-        statua_positura(s, -I, 0.0f, f->matrices);
-        t->mores.formarum++;
     }
     t->mores.regio.sine_saxis = t->mores.formarum > ZEPHYRUM;
     redde t->mores.formarum;

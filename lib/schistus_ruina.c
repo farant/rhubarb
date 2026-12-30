@@ -2,6 +2,7 @@
 #include "schistus_ruina.h"
 #include "fixus.h"
 #include "mathematica.h"
+#include <string.h>
 
 #define DUO_PI            6.283185307179586
 /* tangens declivitatis: XXXIII gradus fere */
@@ -352,4 +353,42 @@ schistus_ruinam_struere (
         }
     }
     redde n;
+}
+
+i32
+schistus_tabulas_struere (
+    constans SchistusVestis* vestis,
+             StatuaStructor* structor,
+                        i32  semen,
+                        f32  longa,
+                        i32  numerus)
+{
+    SchistusRuina r;
+              f32 y = 0.03f * longa;
+              i32 k;
+
+    si (!vestis || !structor || !(longa > 0.0f))
+    {
+        redde ZEPHYRUM;
+    }
+    memset(&r, ZEPHYRUM, magnitudo(r));
+    r.semen = semen;
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        f32 brevior = longa * (k ? 0.72f - 0.12f * (f32)(k - I) : 1.0f);
+        f32 motus_x  = _fortuna(&r, (s32)k, ZEPHYRUM, RIVUS_LOCI) - 0.5f;
+        f32 motus_z  = _fortuna(&r, (s32)k, I, RIVUS_LOCI) - 0.5f;
+        f32 nutus_x  = _fortuna(&r, (s32)k, ZEPHYRUM, RIVUS_SITUS) - 0.5f;
+        f32 nutus_z  = _fortuna(&r, (s32)k, I, RIVUS_SITUS) - 0.5f;
+        f32 vis      = k ? 0.4f : 0.0f;
+
+        _tabulam_ponere(&r, vestis, structor,
+            stereometria_vector(motus_x * longa * vis, y,
+                motus_z * longa * vis),
+            stereometria_normalizare(stereometria_vector(
+                nutus_x * 0.3f, 1.0f, nutus_z * 0.3f)),
+            (s32)k, brevior);
+        y += 0.13f * longa;
+    }
+    redde numerus;
 }
