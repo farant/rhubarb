@@ -265,6 +265,10 @@ structura Machinula {
      * programma tenet; indices attributorum parati */
        NodusWindows* ansae_windows;
        NodusWindows* indices_windows;
+    /* argumenta programmatis (argc; argv in globalibus regionis);
+     * vector NIHIL = non posita */
+                i32  programmatis_numerus;
+             vacuum* programmatis_vector;
 };
 
 interior FILE*
@@ -8341,11 +8345,42 @@ machinula_nativum_compilare (
     redde VERUM;
 }
 
-b32
-machinula_aperire (
-    Machinula* m,
-       chorda  titulus_functionis)
+/* verba argumentorum contra parametra functionis initialis. FALSUM +
+ * halitus si numerus dispar */
+interior b32
+_argumenta_initii_probare (
+                  Machinula* m,
+    constans MedullaFunctio* functio,
+                        s32  numerus)
 {
+    si (numerus != (s32)xar_numerus(functio->parametra))
+    {
+        _vitium(m, "initium: numerus argumentorum dispar");
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+/* argumenta NIHIL = parametra zephyro implentur; 'main' tunc
+ * argumenta programmatis accipit, si posita sunt */
+interior b32
+_aperire_cum (
+       Machinula* m,
+          chorda  titulus_functionis,
+    constans i64* argumenta,
+             s32  numerus)
+{
+    i64 programmatis[II];
+    b32 est_programma = argumenta == NIHIL
+        && m->programmatis_vector != NIHIL
+        && chorda_aequalis_literis(titulus_functionis, "main");
+
+    si (est_programma)
+    {
+        programmatis[ZEPHYRUM]  = (i64)m->programmatis_numerus;
+        programmatis[I]         = (i64)(memoriae_index)
+            m->programmatis_vector;
+    }
     /* status purgatus - aperire iterabile */
     xar_truncare(m->tabulata, ZEPHYRUM);
     m->tabulatum_summum         = NIHIL;
@@ -8403,25 +8438,107 @@ machinula_aperire (
                     {
                         _vitium(m, "initium: nativa sine definitore");
                     }
-                    alioquin si (_nativum_vocare(m, descriptor->index,
-                                 NIHIL, NIHIL, ZEPHYRUM, FALSUM,
-                                 functio->typus_reditus, &fructus))
+                    alioquin si (   argumenta == NIHIL
+                                 || _argumenta_initii_probare(m,
+                                        functio, numerus))
                     {
-                        _halitum_ponere(m, MACHINULA_BENE,
-                            (s64)fructus, NIHIL);
+                        MedullaTypusLiminis typi[ARGUMENTA_MAXIMA];
+                                        s32 k;
+
+                        si (est_programma)
+                        {
+                            argumenta  = programmatis;
+                            numerus    =
+                                xar_numerus(functio->parametra) < II
+                                ? (s32)xar_numerus(functio->parametra)
+                                : II;
+                        }
+                        per (k = ZEPHYRUM; k < numerus
+                            && k < (s32)ARGUMENTA_MAXIMA; k++)
+                        {
+                            typi[k] = ((constans MedullaParametrum*)
+                                xar_obtinere(functio->parametra,
+                                    (i32)k))->limen;
+                        }
+                        si (numerus > (s32)ARGUMENTA_MAXIMA)
+                        {
+                            _vitium(m, "initium: argumenta nimia");
+                        }
+                        alioquin si (_nativum_vocare(m,
+                                     descriptor->index, typi, argumenta,
+                                     numerus, FALSUM,
+                                     functio->typus_reditus, &fructus))
+                        {
+                            _halitum_ponere(m, MACHINULA_BENE,
+                                (s64)fructus, NIHIL);
+                        }
                     }
                     redde FALSUM;   /* iam finita - non gradibilis */
                 }
                 nexa = conexio_functionem_obtinere(m->conexio,
                     descriptor->index);
-                (vacuum)_tabulatum_impellere(m, nexa->functio,
-                    &m->planae[descriptor->index],
-                    nexa->modulus_index, -I, NIHIL, ZEPHYRUM);
+                si (   argumenta == NIHIL
+                    || _argumenta_initii_probare(m, nexa->functio,
+                           numerus))
+                {
+                    /* impellere parametra declarata sola implet: main
+                     * sine parametris argumenta neglegit */
+                    (vacuum)_tabulatum_impellere(m, nexa->functio,
+                        &m->planae[descriptor->index],
+                        nexa->modulus_index, -I,
+                        est_programma ? programmatis : argumenta,
+                        est_programma ? II : numerus);
+                }
             }
         }
     }
 
     redde m->currens;
+}
+
+b32
+machinula_aperire (
+    Machinula* m,
+       chorda  titulus_functionis)
+{
+    redde _aperire_cum(m, titulus_functionis, NIHIL, ZEPHYRUM);
+}
+
+b32
+machinula_argumenta_programmatis_ponere (
+                      Machinula* m,
+                            i32  numerus,
+    constans character* constans* argumenta)
+{
+     character** vector;
+           i32   i;
+
+    si (m == NIHIL || argumenta == NIHIL)
+    {
+        redde FALSUM;
+    }
+    vector = (character**)regio_globalia_allocare(m->regio,
+        ((memoriae_index)numerus + I) * magnitudo(character*), XVI);
+    si (vector == NIHIL)
+    {
+        redde FALSUM;
+    }
+    per (i = ZEPHYRUM; i < numerus; i++)
+    {
+        memoriae_index mensura = strlen(argumenta[i]) + I;
+
+        vector[i] = (character*)regio_globalia_allocare(m->regio,
+            mensura, I);
+        si (vector[i] == NIHIL)
+        {
+            redde FALSUM;
+        }
+        memcpy(vector[i], argumenta[i], mensura);
+    }
+    vector[numerus]          = NIHIL;
+    m->programmatis_numerus  = numerus;
+    m->programmatis_vector   = vector;
+    redde VERUM;
 }
 
 /* instructio UNA - corpus ansae dispensationis extractum (M3 chunk
@@ -9589,16 +9706,18 @@ machinula_anulum_inspicere (constans Machinula* machinula,
     redde VERUM;
 }
 
-MachinulaExitus
-machinula_currere (
-    Machinula* m,
-       chorda  titulus_functionis)
+interior MachinulaExitus
+_currere_cum (
+       Machinula* m,
+          chorda  titulus_functionis,
+    constans i64* argumenta,
+             s32  numerus)
 {
     MachinulaExitus exitus;
 
     memset(&exitus, ZEPHYRUM, magnitudo(MachinulaExitus));
     exitus.genus = MACHINULA_VITIUM;
-    si (machinula_aperire(m, titulus_functionis))
+    si (_aperire_cum(m, titulus_functionis, argumenta, numerus))
     {
         (vacuum)machinula_pergere(m);
     }
@@ -9610,6 +9729,29 @@ machinula_currere (
     exitus.codex    = m->halitus_codex;
     exitus.nuntius  = m->halitus_nuntius;
     redde exitus;
+}
+
+MachinulaExitus
+machinula_currere (
+    Machinula* m,
+       chorda  titulus_functionis)
+{
+    redde _currere_cum(m, titulus_functionis, NIHIL, ZEPHYRUM);
+}
+
+MachinulaExitus
+machinula_currere_cum (
+       Machinula* m,
+          chorda  titulus_functionis,
+    constans i64* argumenta,
+             s32  numerus)
+{
+    i64 nullum = ZEPHYRUM;
+
+    /* NIHIL intus "zephyro implenda" significat: hic numerus semper
+     * probatur */
+    redde _currere_cum(m, titulus_functionis,
+        argumenta != NIHIL ? argumenta : &nullum, numerus);
 }
 
 

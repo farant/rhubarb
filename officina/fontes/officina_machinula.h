@@ -134,6 +134,30 @@ machinula_currere (
     Machinula* machinula,
        chorda  titulus_functionis);
 
+/* idem cum VALORIBUS datis: verba canonica LXIV, ordine parametrorum
+ * (f64 ut figura bitorum; f32 ut figura XXXII bitorum). 'numerus'
+ * numero parametrorum aequalis sit - aliter halitus VITIUM. Mundus
+ * inter cursus manet: hospes functionem eandem saepe vocare potest. */
+MachinulaExitus
+machinula_currere_cum (
+       Machinula* machinula,
+          chorda  titulus_functionis,
+    constans i64* argumenta,
+             s32  numerus);
+
+/* ARGUMENTA PROGRAMMATIS: posthac 'main', quotiens currit aut
+ * aperitur, argc = numerus et argv = vectorem textuum accipit, fine
+ * NIHIL (C89 5.1.2.2.1). Textus in globalia regionis copiantur:
+ * programma eos mutare potest, liberare non potest. Vector semel hic
+ * conditur - cursus alter eiusdem mundi mutata videt. Sine hac
+ * vocatione argc et argv zephyra sunt. argumenta[0] titulus
+ * programmatis sit. FALSUM si spatium deest (priora manent). */
+b32
+machinula_argumenta_programmatis_ponere (
+                      Machinula* machinula,
+                            i32  numerus,
+    constans character* constans* argumenta);
+
 /* M5 T6: functionem nominatam in signum NATIVUM vertit - vocationes
  * eius (directae et per monstratorem) ad introitum datum per
  * officina_effugium eunt; FALSUM si titulus ignotus aut non functio.

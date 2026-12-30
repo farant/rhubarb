@@ -250,6 +250,13 @@ When narrowing scope: name the deferred use case and the path back.
     Suite there: `officina/probationes_windows.sh` (omitted suites
     printed with their cause and counted). Test:
     probatio_officina_proles (all hosts).
+  - Program arguments (M6 III.1): `interpretare -cursus <via>... --
+    a b c` gives argv = {via, a, b, c}; without `--` argc is 1. Same
+    `--` in vindex.sh; a line `via -- a b` in scripta_paria.txt runs
+    both sides with them. From C:
+    `machinula_argumenta_programmatis_ponere`, then `main` gets them.
+    `machinula_currere_cum(m, titulus, argumenta, numerus)` runs any
+    function with given values, as often as wanted on one world.
   - Programs end to end (M6 II.8): `./officina/scripta_paria.sh`
     (every host, run by hand, not a gate) builds each program in
     officina/probationes/fixa/scripta_paria.txt natively, runs it
