@@ -37,8 +37,8 @@
                      provenientia"/>
     <familia titulus="ordo" moduli="ordo_cursuum ordo_hospes"
              descriptio="cursus probationum per machinam: quis nunc currat"/>
-    <familia titulus="venditum" aliena descriptio="vendor/: extra lib et include"
-             moduli="sqlite3"/>
+    <familia titulus="venditum" aliena descriptio="vendor/, officina/, silva/: extra lib et include"
+             moduli="sqlite3 officina silva"/>
     <familia titulus="imagines"
              moduli="imago imago_forma imago_jpeg imago_png imago_png_lector
                      imago_typus imago_opus tabula_pixelorum dithering color
@@ -83,7 +83,7 @@
     <familia titulus="collisio" moduli="collisio"
              descriptio="capsae mobiles inter capsas: geometria sola"/>
     <familia titulus="opera" moduli="opifices stamen auscultator captura passus_fixus
-                     horologium_ludi acta_ludi rogationes"/>
+                     horologium_ludi acta_ludi rogationes scriptum_ludi"/>
     <familia titulus="res" descriptio="ubi plagulae extra git sint, et index earum"
              moduli="bibliotheca_rerum bibliotheca_rerum_index"/>
   </stratum>
@@ -259,7 +259,7 @@
                      harena_merces harena_merces_pictura harena_merces_scriptura harena_mores
                      harena_musica
                      harena_pictura harena_saltus harena_saltus_campus
-                     harena_saltus_pictura harena_scriptura harena_sedes harena_semitae
+                     harena_saltus_pictura harena_scriptum harena_scriptura harena_sedes harena_semitae
                      harena_sonus
                      harena_vorago harena_vorago_aula harena_vorago_campus
                      harena_vorago_pictura harena_vorago_scaena

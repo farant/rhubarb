@@ -84,6 +84,22 @@ static const char* AUREUM =
     "    octeti 01020304 05060708\n"
     "    relocatio 0 $externa\n";
 
+static int
+porta_vacua (
+                   Machinula* machinula,
+                        void* contextus,
+    const unsigned long long* argumenta,
+                         int  numerus,
+          unsigned long long* fructus)
+{
+    (void)machinula;
+    (void)contextus;
+    (void)argumenta;
+    (void)numerus;
+    (void)fructus;
+    return 0;
+}
+
 int main(void)
 {
     OfficinaPiscina* piscina;
@@ -569,6 +585,27 @@ int main(void)
                     ch("main"), NULL, 0);
                 proba(fructus_m.genus == MACHINULA_BENE
                     && fructus_m.codex == 42, "machinula currere cum");
+            }
+            /* porta hospitis: programma eam non vocat */
+            {
+                unsigned long long verbum = 0;
+                OfficinaChorda     via;
+                unsigned int       linea = 0;
+
+                machinula_modum_ponere(machinula, 100000ULL);
+                proba(!machinula_portam_ponere(machinula, ch("main"),
+                          porta_vacua, NULL),
+                    "machinula porta");
+                proba(!machinula_locum_inspicere(machinula, 99, &via,
+                          &linea), "machinula locus");
+                proba(!machinula_memoriam_legere(machinula, 8, &verbum,
+                          sizeof(verbum))
+                    && !machinula_memoriam_scribere(machinula, 8,
+                           &verbum, sizeof(verbum))
+                    && machinula_textum_legere(machinula, 8) == NULL,
+                    "machinula memoria hospitis");
+                machinula_vitium_ponere(machinula, "probatio");
+                machinula_modum_ponere(machinula, 0);
             }
             /* M3 chunk 4: gressus + puncta + inspectio */
             {

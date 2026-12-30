@@ -538,6 +538,26 @@ MachinulaExitus machinula_currere_cum(Machinula* machinula,
 /* argc et argv functionis 'main' (textus in regionem copiantur) */
 int machinula_argumenta_programmatis_ponere(Machinula* machinula,
     unsigned int numerus, const char* const* argumenta);
+/* cursus quisque post tot instructiones halitu sistitur (0 = sine) */
+void machinula_modum_ponere(Machinula* machinula,
+    unsigned long long instructiones);
+/* PORTA HOSPITIS: functio quam programma declarat et vocat, hospes
+ * dat (0 si programma eam non vocat aut ipsum definit). Memoriam
+ * programmatis per functiones sequentes solas tangat: monstrator
+ * pravus halitum ponit et 0 (NULL) redditur; tum porta 0 reddat. */
+typedef int (*MachinulaPorta)(Machinula* machinula, void* contextus,
+    const unsigned long long* argumenta, int numerus,
+    unsigned long long* fructus);
+int machinula_portam_ponere(Machinula* machinula,
+    OfficinaChorda titulus, MachinulaPorta porta, void* contextus);
+void machinula_vitium_ponere(Machinula* machinula,
+    const char* nuntius);
+int machinula_memoriam_legere(Machinula* machinula,
+    unsigned long long inscriptio, void* finis, size_t numerus);
+int machinula_memoriam_scribere(Machinula* machinula,
+    unsigned long long inscriptio, const void* fons, size_t numerus);
+const char* machinula_textum_legere(Machinula* machinula,
+    unsigned long long inscriptio);
 unsigned long long machinula_numerus_instructionum(
     const Machinula* machinula);
 unsigned long long machinula_numerus_op(const Machinula* machinula,
@@ -567,6 +587,9 @@ unsigned int machinula_tabulata_numerus(const Machinula* machinula);
 int machinula_positionem_inspicere(const Machinula* machinula,
     unsigned int tabulatum_index, int* functio_index_out,
     unsigned int* instructio_out);
+int machinula_locum_inspicere(const Machinula* machinula,
+    unsigned int tabulatum_index, OfficinaChorda* via_out,
+    unsigned int* linea_out);
 int machinula_registrum_legere(const Machinula* machinula,
     unsigned int tabulatum_index, unsigned int index_registri,
     unsigned long long* valor_out);

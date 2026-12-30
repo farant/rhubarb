@@ -165,26 +165,46 @@ nomen structura {
                                           * vacuum */
 } HarenaMachinaeDuctum;
 
-nomen structura {
-              HarenaValva valvae[HARENA_MACHINAE_VALVAE];
-                      i32 valvarum;
-            HarenaLucerna lucernae[HARENA_MACHINAE_LUCERNAE];
-                      i32 lucernarum;
-              HarenaPegma pegmata[HARENA_MACHINAE_PEGMATA];
-                      i32 pegmatum;
-               HarenaMola molae[HARENA_MACHINAE_MOLAE];
-                      i32 molarum;
-     HarenaMachinaeDuctum ducta[HARENA_MACHINAE_DUCTA];
-    HarenaMachinaeEventus eventus[HARENA_MACHINAE_EVENTUS];
-                      i32 eventuum;      /* gradus huius */
-                      i32 structa;       /* harena_dolia_structa */
-                      s32 partes;        /* quibus structae sunt */
-} HarenaMachinae;
+/* REGIMEN MOLAE alienum (harena_scriptum.h): quoque gradu quo athleta
+ * prope est, mola quaque velocitatem petitam (radiantes per secundam)
+ * dicit. FALSUM: mola ut solet agit */
+nomen structura HarenaMachinae HarenaMachinae;
+nomen b32 (*HarenaMolaeRegimen)(
+                    vacuum* contextus,
+    constans HarenaMachinae* m,
+                       i32  mola,
+            constans Pugna* pugna,
+                       f32* velocitas);
+
+structura HarenaMachinae {
+              HarenaValva  valvae[HARENA_MACHINAE_VALVAE];
+                      i32  valvarum;
+            HarenaLucerna  lucernae[HARENA_MACHINAE_LUCERNAE];
+                      i32  lucernarum;
+              HarenaPegma  pegmata[HARENA_MACHINAE_PEGMATA];
+                      i32  pegmatum;
+               HarenaMola  molae[HARENA_MACHINAE_MOLAE];
+                      i32  molarum;
+     HarenaMachinaeDuctum  ducta[HARENA_MACHINAE_DUCTA];
+    HarenaMachinaeEventus  eventus[HARENA_MACHINAE_EVENTUS];
+                      i32  eventuum;      /* gradus huius */
+                      i32  structa;       /* harena_dolia_structa */
+                      s32  partes;        /* quibus structae sunt */
+       HarenaMolaeRegimen  regimen;       /* NIHIL: nullum */
+                   vacuum* regimen_contextus;
+};
 
 /* NIHIL si memoria deficit */
 HarenaMachinae*
 harena_machinae_creare (
     Piscina* piscina);
+
+/* solo mutato manet; NIHIL tollit */
+vacuum
+harena_machinae_regimen_ponere (
+        HarenaMachinae* m,
+    HarenaMolaeRegimen  regimen,
+                vacuum* contextus);
 
 /* ante harena_hypogeum_gradi. @partes: centesimae ostiorum quae valvas
  * habeant, et pulpitorum pontiumque quae pegma aut molam; 0: nulla

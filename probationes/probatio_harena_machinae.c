@@ -6,6 +6,7 @@
 #include "harena_dolia.h"
 #include "harena_hypogeum.h"
 #include "harena_machinae.h"
+#include "harena_scriptum.h"
 #include "piscina.h"
 #include "pugna.h"
 #include "pugna_elementa.h"
@@ -694,6 +695,76 @@ _sectio_molae (
     }
 }
 
+/* mola a scripto recta: e longinquo lente, prope sistit, deinde contra
+ * lusorem celeriter; scripto sublato ut solet */
+interior vacuum
+_sectio_scriptum (
+    CredoContextus* c)
+{
+    HarenaScriptum* hs;
+      PugnaAthleta* a     = &_ludus.p.athletae[ZEPHYRUM];
+        HarenaMola* r;
+     CorporaMundus* mundus;
+               f64  maxima  = 0.0;
+               i32  stat    = ZEPHYRUM;
+               i64  vocationes;
+               i64  instructiones;
+               i32  k;
+
+    (vacuum)c;
+    CREDO_NECESSE(_cum_machina(&_ludus, VERUM));
+    r       = &_ludus.machinae->molae[ZEPHYRUM];
+    mundus  = harena_dolia_mundus(_ludus.h.corpora_doliorum);
+    hs      = harena_scriptum_creare(_piscina, _ludus.machinae,
+        "scripta/mola_insidians.c");
+    CREDO_NECESSE_NON_NIHIL(hs);
+
+    CREDO_GRADUS("procul: lente, ut sine scripto");
+    a->x = r->x + 8.0f;
+    a->z = r->z;
+    _gradus(&_ludus, C);
+    CREDO_VERUM(fabs((f64)(corpora_velocitas_angularis(mundus,
+        r->corpus).y - r->signum * 0.9f)) < 0.05);
+
+    CREDO_GRADUS("prope: sistit, deinde celeriter");
+    a->x = r->x + 1.8f;
+    a->z = r->z + 1.2f;
+    a->y = 1.2f;
+    per (k = ZEPHYRUM; k < CL; k++)
+    {
+        f64 celeritas;
+
+        _gradus(&_ludus, I);
+        celeritas = fabs((f64)corpora_velocitas_angularis(mundus,
+            r->corpus).y);
+        stat    += maxima < 2.0 && celeritas < 0.1 ? I : ZEPHYRUM;
+        maxima  = celeritas > maxima ? celeritas : maxima;
+    }
+    harena_scriptum_census(hs, &vocationes, &instructiones);
+    imprimere("mola insidians: stat %u gradus, maxima %.2f; %u"
+        " vocationes, %u instructiones\n", stat, maxima,
+        (i32)vocationes, (i32)instructiones);
+    CREDO_VERUM(stat >= XX);
+    CREDO_VERUM(maxima > 2.5 && maxima < 3.5);
+    CREDO_VERUM(vocationes >= (i64)CC);
+
+    CREDO_GRADUS("scripto sublato mola ut solet agit");
+    harena_scriptum_destruere(hs);
+    _gradus(&_ludus, C);
+    CREDO_VERUM(fabs((f64)(corpora_velocitas_angularis(mundus,
+        r->corpus).y - r->signum * 0.9f)) < 0.05);
+
+    CREDO_GRADUS("scriptum quod deest ludum non mutat");
+    hs = harena_scriptum_creare(_piscina, _ludus.machinae,
+        "scripta/nusquam.c");
+    CREDO_NECESSE_NON_NIHIL(hs);
+    CREDO_VERUM(strlen(harena_scriptum_nuntius(hs)) > ZEPHYRUM);
+    _gradus(&_ludus, X);
+    CREDO_VERUM(fabs((f64)(corpora_velocitas_angularis(mundus,
+        r->corpus).y - r->signum * 0.9f)) < 0.05);
+    harena_scriptum_destruere(hs);
+}
+
 /* ludus totus ab automato actus, cum machinis et sine */
 interior i32
 _cursus (
@@ -764,6 +835,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "lucernae", _sectio_lucernae, _parare, _purgare, NIHIL, NIHIL },
     { "pegmata",  _sectio_pegmatis, _parare, _purgare, NIHIL, NIHIL },
     { "molae",    _sectio_molae,    _parare, _purgare, NIHIL, NIHIL },
+    { "scriptum", _sectio_scriptum, _parare, _purgare, NIHIL, NIHIL },
     { "cursus",   _sectio_cursus,   _parare, _purgare, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

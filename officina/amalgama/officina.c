@@ -596,6 +596,26 @@ MachinulaExitus machinula_currere_cum(Machinula* machinula,
 /* argc et argv functionis 'main' (textus in regionem copiantur) */
 int machinula_argumenta_programmatis_ponere(Machinula* machinula,
     unsigned int numerus, const char* const* argumenta);
+/* cursus quisque post tot instructiones halitu sistitur (0 = sine) */
+void machinula_modum_ponere(Machinula* machinula,
+    unsigned long long instructiones);
+/* PORTA HOSPITIS: functio quam programma declarat et vocat, hospes
+ * dat (0 si programma eam non vocat aut ipsum definit). Memoriam
+ * programmatis per functiones sequentes solas tangat: monstrator
+ * pravus halitum ponit et 0 (NULL) redditur; tum porta 0 reddat. */
+typedef int (*MachinulaPorta)(Machinula* machinula, void* contextus,
+    const unsigned long long* argumenta, int numerus,
+    unsigned long long* fructus);
+int machinula_portam_ponere(Machinula* machinula,
+    OfficinaChorda titulus, MachinulaPorta porta, void* contextus);
+void machinula_vitium_ponere(Machinula* machinula,
+    const char* nuntius);
+int machinula_memoriam_legere(Machinula* machinula,
+    unsigned long long inscriptio, void* finis, size_t numerus);
+int machinula_memoriam_scribere(Machinula* machinula,
+    unsigned long long inscriptio, const void* fons, size_t numerus);
+const char* machinula_textum_legere(Machinula* machinula,
+    unsigned long long inscriptio);
 unsigned long long machinula_numerus_instructionum(
     const Machinula* machinula);
 unsigned long long machinula_numerus_op(const Machinula* machinula,
@@ -625,6 +645,9 @@ unsigned int machinula_tabulata_numerus(const Machinula* machinula);
 int machinula_positionem_inspicere(const Machinula* machinula,
     unsigned int tabulatum_index, int* functio_index_out,
     unsigned int* instructio_out);
+int machinula_locum_inspicere(const Machinula* machinula,
+    unsigned int tabulatum_index, OfficinaChorda* via_out,
+    unsigned int* linea_out);
 int machinula_registrum_legere(const Machinula* machinula,
     unsigned int tabulatum_index, unsigned int index_registri,
     unsigned long long* valor_out);
@@ -6625,6 +6648,43 @@ machinula_argumenta_programmatis_ponere (
                             i32  numerus,
     constans character* constans* argumenta);
 
+/* MODUS: cursus quisque (currere, currere_cum, pergere) post tot
+ * instructiones halitu VITIUM sistitur; numero, non tempore, ergo
+ * cursus iteratus idem manet. ZEPHYRUM (ordinarius) = sine modo.
+ * Functio nativa non numeratur. */
+vacuum
+machinula_modum_ponere (
+    Machinula* machinula,
+          i64  instructiones);
+
+b32
+machinula_portam_ponere (
+         Machinula* machinula,
+            OfficinaChorda  titulus,
+    MachinulaPorta  porta,
+            vacuum* contextus);
+vacuum
+machinula_vitium_ponere (
+             Machinula* machinula,
+    constans character* nuntius);
+b32
+machinula_memoriam_legere (
+         Machinula* machinula,
+               i64  inscriptio,
+            vacuum* finis,
+    memoriae_index  numerus);
+b32
+machinula_memoriam_scribere (
+          Machinula* machinula,
+                i64  inscriptio,
+    constans vacuum* fons,
+     memoriae_index  numerus);
+/* catena NUL finita, in memoria programmatis ipsa */
+constans character*
+machinula_textum_legere (
+    Machinula* machinula,
+          i64  inscriptio);
+
 /* M5 T6: functionem nominatam in signum NATIVUM vertit - vocationes
  * eius (directae et per monstratorem) ad introitum datum per
  * officina_effugium eunt; FALSUM si titulus ignotus aut non functio.
@@ -6759,6 +6819,14 @@ machinula_positionem_inspicere (
                    i32  tabulatum_index,
                    s32* functio_index_out,
                    i32* instructio_out);
+/* via et linea fontis ubi tabulatum stat (post halitum quoque);
+ * FALSUM si lineae non praebitae aut ignotae */
+b32
+machinula_locum_inspicere (
+    constans Machinula* machinula,
+                   i32  tabulatum_index,
+                OfficinaChorda* via_out,
+                   i32* linea_out);
 b32
 machinula_registrum_legere (
     constans Machinula* machinula,
@@ -15840,6 +15908,11 @@ structura Machinula {
      * vector NIHIL = non posita */
                 i32  programmatis_numerus;
              vacuum* programmatis_vector;
+    /* porta hospitis (machinula_portam_ponere); modus = instructiones
+     * per cursum licitae, ZEPHYRUM = sine modo */
+    MachinulaPorta  porta;
+            vacuum* porta_contextus;
+               i64  modus;
 };
 
 interior FILE*
@@ -22139,6 +22212,23 @@ _aed_memoria_processus_windows (
 #endif
 }
 
+/* porta hospitis: functio quam hospes ipse dedit */
+interior b32
+_aed_porta (
+       Machinula* m,
+    constans i64* argumenta,
+             s32  numerus,
+             i64* fructus)
+{
+    si (m->porta == NIHIL)
+    {
+        _vitium(m, "porta hospitis abest");
+        redde FALSUM;
+    }
+    *fructus = ZEPHYRUM;
+    redde m->porta(m, m->porta_contextus, argumenta, numerus, fructus);
+}
+
 nomen vacuum (*AedificatumPurum)(vacuum);
 
 /* purum != NIHIL: aedificatum PURUM (D11) - pons statum machinulae
@@ -22151,7 +22241,12 @@ nomen structura {
       AedificatumPurum  purum;
 } AedificatumNota;
 
+/* PORTAE titulus nullius programmatis nomen esse potest (spatium):
+ * per machinula_portam_ponere sola ligatur */
+#define PORTAE_TITULUS  "porta hospitis"
+
 interior constans AedificatumNota AEDIFICATA[] = {
+    { PORTAE_TITULUS, _aed_porta, NIHIL },
     { "malloc", _aed_malloc, NIHIL },
     { "free", _aed_free, NIHIL },
     { "realloc", _aed_realloc, NIHIL },
@@ -25157,11 +25252,176 @@ machinula_pergere (
     {
         redde MACHINULA_VITIUM;
     }
+    si (m->modus > ZEPHYRUM)
+    {
+        i64 finis = m->summa_instructionum + m->modus;
+
+        dum (machinula_gradus(m))
+        {
+            si (m->summa_instructionum >= finis)
+            {
+                _vitium(m, "modus instructionum superatus");
+            }
+        }
+        redde m->halitus_genus;
+    }
     /* resumptio ex pausa in gradu ipso vivit - ansa nuda */
     dum (machinula_gradus(m))
     {
     }
     redde m->halitus_genus;
+}
+
+vacuum
+machinula_modum_ponere (
+    Machinula* m,
+          i64  instructiones)
+{
+    m->modus = instructiones;
+}
+
+
+/* ==================================================
+ * Porta hospitis
+ * ================================================== */
+
+b32
+machinula_portam_ponere (
+         Machinula* m,
+            OfficinaChorda  titulus,
+    MachinulaPorta  porta,
+            vacuum* contextus)
+{
+                         s32  index;
+    constans ConexioSymbolum* symbolum;
+           ConexioDescriptor* descriptor;
+
+    si (m == NIHIL || porta == NIHIL)
+    {
+        redde FALSUM;
+    }
+    index = conexio_symbolum_quaerere(m->conexio, titulus);
+    si (index < ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    symbolum = conexio_symbolum_obtinere(m->conexio, index);
+    si (symbolum->genus != CONEXIO_SYMBOLUM_DECIPULA)
+    {
+        redde FALSUM;
+    }
+    descriptor          = (ConexioDescriptor*)symbolum->sedes;
+    descriptor->signum  = CONEXIO_SIGNUM_AEDIFICATUM;
+    descriptor->index   = (s64)machinula_aedificatum_quaerere(
+        officina_chorda_ex_literis(PORTAE_TITULUS, m->piscina));
+    m->porta            = porta;
+    m->porta_contextus  = contextus;
+    redde VERUM;
+}
+
+vacuum
+machinula_vitium_ponere (
+             Machinula* m,
+    constans character* nuntius)
+{
+    _vitium(m, nuntius);
+}
+
+b32
+machinula_memoriam_legere (
+         Machinula* m,
+               i64  inscriptio,
+            vacuum* finis,
+    memoriae_index  numerus)
+{
+    si (!_octetos_probare(m, inscriptio, numerus))
+    {
+        redde FALSUM;
+    }
+    memcpy(finis, (constans vacuum*)(memoriae_index)inscriptio,
+        numerus);
+    redde VERUM;
+}
+
+b32
+machinula_memoriam_scribere (
+          Machinula* m,
+                i64  inscriptio,
+    constans vacuum* fons,
+     memoriae_index  numerus)
+{
+    si (!_octetos_probare(m, inscriptio, numerus))
+    {
+        redde FALSUM;
+    }
+    memcpy((vacuum*)(memoriae_index)inscriptio, fons, numerus);
+    redde VERUM;
+}
+
+constans character*
+machinula_textum_legere (
+    Machinula* m,
+          i64  inscriptio)
+{
+    memoriae_index k;
+
+    /* octetus quisque ante lectionem probatur: catena sine fine ad
+     * finem regionis halitu sistitur */
+    per (k = ZEPHYRUM; ; k++)
+    {
+        si (!_memoriam_probare(m, inscriptio + (i64)k, I))
+        {
+            redde NIHIL;
+        }
+        si (((constans character*)(memoriae_index)inscriptio)[k]
+            == '\0')
+        {
+            redde (constans character*)(memoriae_index)inscriptio;
+        }
+    }
+}
+
+b32
+machinula_locum_inspicere (
+    constans Machinula* m,
+                   i32  tabulatum_index,
+                OfficinaChorda* via_out,
+                   i32* linea_out)
+{
+              constans Tabulatum*  t;
+      constans MedullaInstructio*  instructio;
+                   MedullaLineae** lineae;
+                             i32   sedes;
+
+    si (m == NIHIL)
+    {
+        redde FALSUM;
+    }
+    t = (constans Tabulatum*)officina_xar_obtinere_s(m->tabulata,
+        (s32)tabulatum_index);
+    si (t == NIHIL || t->plana == NIHIL)
+    {
+        redde FALSUM;
+    }
+    /* tabulatum quod vocavit iam ad instructionem SEQUENTEM stat
+     * (resumptio post redde): locus eius vocatio ipsa est */
+    sedes = t->instructio;
+    si (   tabulatum_index + I < officina_xar_numerus(m->tabulata)
+        && sedes > ZEPHYRUM)
+    {
+        sedes--;
+    }
+    si (sedes >= t->plana->numerus)
+    {
+        redde FALSUM;
+    }
+    instructio  = &t->plana->instructiones[sedes];
+    lineae      = (MedullaLineae**)officina_xar_obtinere_s(m->lineae_modulorum,
+        t->modulus_index);
+    redde instructio->origo != NIHIL && lineae != NIHIL
+        && *lineae != NIHIL
+        && medulla_lineam_quaerere(*lineae, instructio->origo, via_out,
+               linea_out);
 }
 
 s64

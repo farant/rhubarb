@@ -60,6 +60,11 @@
  * signum defendendum (lib/harena_bellum.c; numerus
  * harena.bellum.per).
  *
+ * -scriptum VIA (in hypogeo): plagula C89, ut
+ * scripta/mola_insidians.c, trabes pontium regit; mutata et servata
+ * dum luditur statim valet (lib/harena_scriptum.c). Trabes:
+ * -hypogeum -cubiculum bridges.
+ *
  * -gigas: hostis unus ingens in conclavi suo (lib/gigas.c, pictura in
  * harena_gigas_pictura): saxa vita, undas transsili, fessum feri.
  * -truces N: truces unus ad tres ibidem (lib/gigantes.c)
@@ -100,6 +105,7 @@
 #include "harena_gigas_pictura.h"
 #include "harena_descensus.h"
 #include "harena_descensus_pictura.h"
+#include "harena_scriptum.h"
 #include "harena_scriptura.h"
 #include "harena_mores.h"
 #include "personae_ludi.h"
@@ -185,6 +191,7 @@ nomen structura {
                    s32  fauces;
                    b32  formae;
     constans character* cubiculum;     /* ubi incipiendum; NIHIL */
+    constans character* scriptum;      /* molarum; NIHIL */
     constans character* modi;          /* iactus */
                    i32  artes;         /* vexilla; 0: nullae */
                    i32  arcus;         /* idem, arcus */
@@ -239,6 +246,7 @@ HarenaDescensusPictura  descensus_pictura;
                     i32  omissae_priores;  /* summa quadri prioris */
           HarenaPictura* pictura;
             HarenaSonus  sonus;
+         HarenaScriptum* scriptum;       /* NIHIL: nullum */
                ActaLudi  acta;
                     b32  acta_dantur;
                ActaLudi  inscripta;
@@ -301,7 +309,9 @@ _usus (vacuum)
         "                frost,fire,electric,frost-barrels]\n"
         "               [-artes SKILLS] [-arcus SKILLS]\n"
         "               [-ictus SKILLS] [-pagina 1|2|3|4|5]\n"
-        "               [-asseclae N [-formae]]]\n");
+        "               [-asseclae N [-formae]]\n"
+        "               [-scriptum FILE.c (moves the bridge beams)]]"
+        "\n");
     fprintf(stderr,
         "              [-gigas [-duo]] [-truces 1..3 [-duo]]\n"
         "       harena -rogare WORDS\n"
@@ -319,7 +329,7 @@ _textus_optionis (
                    structura {
         constans character*  titulus;
         constans character** locus;
-    } tabula[X];
+    } tabula[XI];
     i32 k;
 
     tabula[ZEPHYRUM].titulus  = "-persona";
@@ -342,7 +352,9 @@ _textus_optionis (
     tabula[VIII].locus        = &o->cubiculum;
     tabula[IX].titulus        = "-modi";
     tabula[IX].locus          = &o->modi;
-    per (k = ZEPHYRUM; k < X; k++)
+    tabula[X].titulus         = "-scriptum";
+    tabula[X].locus           = &o->scriptum;
+    per (k = ZEPHYRUM; k < XI; k++)
     {
         si (strcmp(titulus, tabula[k].titulus) == ZEPHYRUM)
         {
@@ -1958,6 +1970,24 @@ _scripturam_pingere (
             cursus->fenestra.pro.pictrix, s);
     }
     _statum_scribere(cursus);
+    si (   cursus->scriptum && !cursus->arbor.patet
+        && !cursus->tabella_patet)
+    {
+        constans character* nuntius = harena_scriptum_nuntius(
+            cursus->scriptum);
+        character linea[LII + I];
+
+        /* causa longa in lineas duas */
+        sprintf(linea, "%.52s", nuntius);
+        harena_scriptura_linea(s, XLVI, FALSUM, RGB(CCLV, CCXX, CXX),
+            linea);
+        si (strlen(nuntius) > LII)
+        {
+            sprintf(linea, "%.52s", nuntius + LII);
+            harena_scriptura_linea(s, LVII, FALSUM,
+                RGB(CCLV, CCXX, CXX), linea);
+        }
+    }
     si (cursus->arbor.patet)
     {
         harena_arborem_pingere(&cursus->arbor, &cursus->artes, s);
@@ -2493,6 +2523,10 @@ _gradum_agere (
     {
         i32 inventa = cursus->artes.inventa;
 
+        si (cursus->scriptum)
+        {
+            harena_scriptum_curare(cursus->scriptum);
+        }
         _descensum_agere(cursus, voluntates);
         si (   !cursus->fractum && !cursus->descensus.in_saltu
             && !cursus->descensus.in_carro
@@ -3061,6 +3095,11 @@ _ludere (
         {
             cursus->fractum = VERUM;
         }
+        alioquin si (o->scriptum)
+        {
+            cursus->scriptum = harena_scriptum_creare(cursus->piscina,
+                cursus->descensus.machinae, o->scriptum);
+        }
     }
     si (   !cursus->pictura || !cursus->scriptura || cursus->fractum)
     {
@@ -3125,6 +3164,18 @@ _ludere (
         quadrorum_census_medium_praesentationis(&cursus->census),
         (longus)cursus->census.ms_maximum,
         cursus->census.quadrum_maximum);
+    si (cursus->scriptum)
+    {
+        i64 vocationes;
+        i64 instructiones;
+
+        harena_scriptum_census(cursus->scriptum, &vocationes,
+            &instructiones);
+        imprimere("harena: scriptum: vocationes %lu instructiones"
+            " %lu\n", (insignatus longus)vocationes,
+            (insignatus longus)instructiones);
+        harena_scriptum_destruere(cursus->scriptum);
+    }
     si (cursus->in_hypogeo)
     {
         imprimere("harena: solum %d casus %d glandes %d\n",

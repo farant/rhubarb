@@ -9301,3 +9301,18 @@ Cursor gate 229 on the Mac, Linux list 234.
 - Mac: officina 24/24, cursor gate 229, hospes 83/83. In
   probatio_officina_legatus the expected callee of machinula_currere
   changed (it now goes through `_currere_cum`).
+
+## 2026-12-29 - M6 III.2: a host function (gate) and a step limit
+
+- For the first game script (lib/scriptum_ludi.worklog.md). The spec
+  of the engine wanted one gate function between script and game.
+- `machinula_portam_ponere`: turns the trap of an undefined external
+  into a call of the host's function. One gate per machinula. Row 0
+  of the built-in table, under a title no program can write.
+- `machinula_modum_ponere`: a run halts after N instructions. Only
+  `pergere` with a limit counts; without one the loop is as before.
+- `machinula_locum_inspicere`: a calling frame already points at the
+  instruction AFTER the call, so its line comes from the one before.
+  (The printed halt report still shows the later one, without line.)
+- The public type list in instrumenta/principalia/amalgamator.c must
+  name a new public type, or the amalgam defines it twice.

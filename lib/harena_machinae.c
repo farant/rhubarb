@@ -101,6 +101,16 @@ harena_machinae_creare (
     redde m;
 }
 
+vacuum
+harena_machinae_regimen_ponere (
+        HarenaMachinae* m,
+    HarenaMolaeRegimen  regimen,
+                vacuum* contextus)
+{
+    m->regimen            = regimen;
+    m->regimen_contextus  = contextus;
+}
+
 interior vacuum
 _nuntiare (
                 HarenaMachinae* m,
@@ -441,10 +451,14 @@ _struere (
                s32  partes,
     HarenaHypogeum* h)
 {
-    CorporaMundus* mundus = harena_dolia_mundus(h->corpora_doliorum);
-              i32  k;
+         CorporaMundus* mundus = harena_dolia_mundus(
+             h->corpora_doliorum);
+    HarenaMolaeRegimen  regimen    = m->regimen;
+                vacuum* contextus  = m->regimen_contextus;
+                   i32  k;
 
     memset(m, ZEPHYRUM, magnitudo(*m));
+    harena_machinae_regimen_ponere(m, regimen, contextus);
     m->structa  = harena_dolia_structa(h->corpora_doliorum);
     m->partes   = partes;
     si (partes <= ZEPHYRUM)
@@ -836,14 +850,16 @@ _pegma_agere (
 /* nemine prope frictio sola: trabs stat, mundus dormit */
 interior vacuum
 _molam_impellere (
-        constans HarenaMola* r,
+    constans HarenaMachinae* m,
+                        i32  index,
               CorporaMundus* mundus,
     constans HarenaHypogeum* h,
              constans Pugna* pugna)
 {
-    CorporaArticulusRegimen regimen;
-                        b32 prope = FALSUM;
-                        i32 k;
+        constans HarenaMola* r = &m->molae[index];
+    CorporaArticulusRegimen  regimen;
+                        b32  prope = FALSUM;
+                        i32  k;
 
     per (k = ZEPHYRUM; k < pugna->athletarum; k++)
     {
@@ -856,6 +872,11 @@ _molam_impellere (
     regimen.vis_impulsoris  = MOLAE_VIS;
     regimen.velocitas       = prope ? r->signum * MOLAE_CELERITAS
         : 0.0f;
+    si (prope && m->regimen)
+    {
+        (vacuum)m->regimen(m->regimen_contextus, m, index, pugna,
+            &regimen.velocitas);
+    }
     (vacuum)corpora_articulum_regere(mundus, r->articulus, &regimen);
     si (prope)
     {
@@ -1035,7 +1056,7 @@ harena_machinae_ante (
     }
     per (k = ZEPHYRUM; k < m->molarum; k++)
     {
-        _molam_impellere(&m->molae[k], mundus, h, pugna);
+        _molam_impellere(m, k, mundus, h, pugna);
     }
     si (m->valvarum == ZEPHYRUM && m->lucernarum == ZEPHYRUM)
     {

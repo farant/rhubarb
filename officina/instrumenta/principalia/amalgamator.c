@@ -51,7 +51,8 @@ interior constans character* constans CADENDA_TYPEDEF[] = {
     "Regio",
     "ConexioSymbolumGenus", "ConexioDescriptor", "ConexioSymbolum",
     "ConexioFunctioNexa", "Conexio",
-    "MachinulaExitusGenus", "MachinulaExitus", "Machinula", NIHIL
+    "MachinulaExitusGenus", "MachinulaExitus", "Machinula",
+    "MachinulaPorta", NIHIL
 };
 
 interior constans character* constans CADENDA_DEFINITIO[] = {

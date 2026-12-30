@@ -196,7 +196,8 @@ hic_manens constans character* constans SINE_MONSTRATORIBUS[] = {
     "isupper", "isspace", "iscntrl", "tolower", "toupper", "sin", "cos",
     "sqrt", "floor", "pow", "fmod", "ldexp", "clock", "getpid",
     "_exit", "exp", "ceil", "fgetc", "close", "dup2", "calloc",
-    "ungetc", "tmpfile", "log", "log10", "atan2", "ferror", "strerror"
+    "ungetc", "tmpfile", "log", "log10", "atan2", "ferror", "strerror",
+    "porta hospitis"   /* argumenta hospes per machinulam probat */
 #ifndef _WIN32
     /* in Windows absunt (tabula aedificatorum: '#ifndef _WIN32') */
 , "readdir", "closedir", "fork", "kill", "WIFEXITED",

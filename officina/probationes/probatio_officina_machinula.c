@@ -2843,6 +2843,111 @@ _sectio_currere_cum (
     regio_destruere(regio);
 }
 
+/* porta hospitis: decipula nominata functionem hospitis vocat; hospes
+ * memoriam per machinulam solam tangit; modus ansam infinitam sistit */
+interior b32
+_porta_probationis (
+      Machinula* m,
+         vacuum* contextus,
+    constans i64* argumenta,
+            s32  numerus,
+            i64* fructus)
+{
+                   i32* vocata  = (i32*)contextus;
+    constans character* textus;
+                   s32  par[II];
+
+    (*vocata)++;
+    si (numerus != II)
+    {
+        machinula_vitium_ponere(m, "porta: numerus");
+        redde FALSUM;
+    }
+    textus = machinula_textum_legere(m, argumenta[ZEPHYRUM]);
+    si (   textus == NIHIL
+        || !machinula_memoriam_legere(m, argumenta[I], par,
+               magnitudo(par)))
+    {
+        redde FALSUM;
+    }
+    *fructus  = (i64)(strcmp(textus, "summa") == ZEPHYRUM
+        ? par[ZEPHYRUM] + par[I] : ZEPHYRUM);
+    par[I]    = VII;
+    redde machinula_memoriam_scribere(m, argumenta[I], par,
+        magnitudo(par));
+}
+
+interior vacuum
+_sectio_porta_hospitis (
+    CredoContextus* c)
+{
+    constans character* textus_literis =
+        "modulus \"fixa/porta\"\n"
+        "externum $porta (i64, i64) -> s32\n"
+        "datum $titulus magnitudo 6 ordinatio 1\n"
+        "    octeti 73756d6d 6100\n"
+        "datum $par magnitudo 8 ordinatio 4\n"
+        "    octeti 28000000 02000000\n"
+        "\n"
+        "functio $bona () -> s32\n"
+        "@initium:\n"
+        "    %t = vocare.s32 $porta, i64 $titulus, i64 $par\n"
+        "    redde %t\n"
+        "\n"
+        "functio $prava () -> s32\n"
+        "@initium:\n"
+        "    %t = vocare.s32 $porta, i64 $titulus, i64 64\n"
+        "    redde %t\n"
+        "\n"
+        "functio $infinita () -> s32\n"
+        "@initium:\n"
+        "    salire @ansa\n"
+        "@ansa:\n"
+        "    salire @ansa\n";
+              Regio* regio = NIHIL;
+          Machinula* m = _machinulam_parare(c->piscina,
+                              _ch(textus_literis), &regio);
+    MachinulaExitus  exitus;
+                i64  prior;
+                i32  vocata = ZEPHYRUM;
+
+    CREDO_NECESSE_NON_NIHIL (m);
+    regio_custodiam_ponere(regio, VERUM);
+
+    /* sine porta: decipula nominata, ut semper */
+    exitus = machinula_currere(m, _ch("bona"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_DECIPULA);
+    CREDO_FALSUM (machinula_portam_ponere(m, _ch("ignota"),
+        _porta_probationis, &vocata));
+    CREDO_FALSUM (machinula_portam_ponere(m, _ch("bona"),
+        _porta_probationis, &vocata));
+
+    CREDO_VERUM (machinula_portam_ponere(m, _ch("porta"),
+        _porta_probationis, &vocata));
+    exitus = machinula_currere(m, _ch("bona"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)XLII);
+    /* hospes in memoriam programmatis scripsit: XL + VII */
+    exitus = machinula_currere(m, _ch("bona"));
+    CREDO_VERUM (exitus.codex == (s64)47);
+    CREDO_AEQUALIS_I32 (vocata, II);
+
+    exitus = machinula_currere(m, _ch("prava"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_CHORDA_CONTINET (exitus.nuntius, _ch("memoria"));
+
+    machinula_modum_ponere(m, M);
+    prior   = machinula_numerus_instructionum(m);
+    exitus  = machinula_currere(m, _ch("infinita"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_CHORDA_CONTINET (exitus.nuntius, _ch("modus"));
+    CREDO_VERUM (machinula_numerus_instructionum(m) - prior == (i64)M);
+    /* modus per cursum est, non per vitam */
+    exitus = machinula_currere(m, _ch("bona"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    regio_destruere(regio);
+}
+
 /* argumenta programmatis: 'main' argc et argv accipit; aliae
  * functiones non mutantur; 'main' sine parametris etiam currit */
 interior vacuum
@@ -2898,6 +3003,8 @@ _sectio_argumenta_programmatis (
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "porta hospitis", _sectio_porta_hospitis, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { "currere cum argumentis", _sectio_currere_cum, NIHIL, NIHIL,
         NIHIL, NIHIL },
     { "argumenta programmatis", _sectio_argumenta_programmatis, NIHIL,

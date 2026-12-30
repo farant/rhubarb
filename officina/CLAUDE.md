@@ -257,6 +257,14 @@ When narrowing scope: name the deferred use case and the path back.
     `machinula_argumenta_programmatis_ponere`, then `main` gets them.
     `machinula_currere_cum(m, titulus, argumenta, numerus)` runs any
     function with given values, as often as wanted on one world.
+  - Embedding in a game (M6 III.2): `machinula_portam_ponere` binds a
+    function the program declares and calls but nobody defines to a
+    host function. The host touches program memory only through
+    `machinula_memoriam_legere` / `_scribere` / `_textum_legere`
+    (a bad pointer halts the program). `machinula_modum_ponere` = a
+    limit of instructions per run. `machinula_locum_inspicere` =
+    file and line of a frame after a halt. User: lib/scriptum_ludi.c
+    (game scripts, scripta/), linked by bin/harena.
   - Programs end to end (M6 II.8): `./officina/scripta_paria.sh`
     (every host, run by hand, not a gate) builds each program in
     officina/probationes/fixa/scripta_paria.txt natively, runs it

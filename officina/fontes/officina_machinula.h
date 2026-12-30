@@ -158,6 +158,59 @@ machinula_argumenta_programmatis_ponere (
                             i32  numerus,
     constans character* constans* argumenta);
 
+/* MODUS: cursus quisque (currere, currere_cum, pergere) post tot
+ * instructiones halitu VITIUM sistitur; numero, non tempore, ergo
+ * cursus iteratus idem manet. ZEPHYRUM (ordinarius) = sine modo.
+ * Functio nativa non numeratur. */
+vacuum
+machinula_modum_ponere (
+    Machinula* machinula,
+          i64  instructiones);
+
+/* PORTA HOSPITIS: programma functionem @titulus declarat et vocat,
+ * nemo definit; hospes eam hic dat. FALSUM si programma eam non vocat
+ * aut ipsum definit. Porta UNA per machinulam (titulus alter eandem
+ * novissimam vocat).
+ * Porta argumenta ut verba canonica LXIV accipit; memoriam programmatis
+ * per functiones infra SOLAS tangat, quae monstratorem pravum halitu
+ * sistunt et FALSUM (NIHIL) reddunt. Reddat FALSUM post halitum -
+ * alienum aut per machinula_vitium_ponere. Custodia regionis
+ * (regio_custodiam_ponere) posita sit si programmati non credis. */
+nomen b32 (*MachinulaPorta)(
+       Machinula* machinula,
+          vacuum* contextus,
+    constans i64* argumenta,
+             s32  numerus,
+             i64* fructus);
+
+b32
+machinula_portam_ponere (
+         Machinula* machinula,
+            chorda  titulus,
+    MachinulaPorta  porta,
+            vacuum* contextus);
+vacuum
+machinula_vitium_ponere (
+             Machinula* machinula,
+    constans character* nuntius);
+b32
+machinula_memoriam_legere (
+         Machinula* machinula,
+               i64  inscriptio,
+            vacuum* finis,
+    memoriae_index  numerus);
+b32
+machinula_memoriam_scribere (
+          Machinula* machinula,
+                i64  inscriptio,
+    constans vacuum* fons,
+     memoriae_index  numerus);
+/* catena NUL finita, in memoria programmatis ipsa */
+constans character*
+machinula_textum_legere (
+    Machinula* machinula,
+          i64  inscriptio);
+
 /* M5 T6: functionem nominatam in signum NATIVUM vertit - vocationes
  * eius (directae et per monstratorem) ad introitum datum per
  * officina_effugium eunt; FALSUM si titulus ignotus aut non functio.
@@ -292,6 +345,14 @@ machinula_positionem_inspicere (
                    i32  tabulatum_index,
                    s32* functio_index_out,
                    i32* instructio_out);
+/* via et linea fontis ubi tabulatum stat (post halitum quoque);
+ * FALSUM si lineae non praebitae aut ignotae */
+b32
+machinula_locum_inspicere (
+    constans Machinula* machinula,
+                   i32  tabulatum_index,
+                chorda* via_out,
+                   i32* linea_out);
 b32
 machinula_registrum_legere (
     constans Machinula* machinula,

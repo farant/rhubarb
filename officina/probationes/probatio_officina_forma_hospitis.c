@@ -428,7 +428,7 @@ hic_manens constans character* constans PROPRIA_WINDOWS[] = {
     ((s32)(magnitudo(PROPRIA_WINDOWS) \
         / magnitudo(PROPRIA_WINDOWS[0])))
 
-#define TABULA_PLENA_POSIX    124
+#define TABULA_PLENA_POSIX    125
 #define TABULA_PLENA_WINDOWS \
     (TABULA_PLENA_POSIX - ABSENTIA_NUMERUS + PROPRIA_NUMERUS)
 
