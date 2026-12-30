@@ -1,0 +1,10 @@
+<interrogationes unitas="aves_voces">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a bird call without a sound file?
+    <responsum symbolum="aves_vocis_longitudo aves_vocem_reddere" via="probationes/probatio_aves.c">Ask
+      aves_vocis_longitudo for the number of samples of one call and variant,
+      allocate that many f32, and let aves_vocem_reddere fill them. They are
+      mono, at SONUS_FREQUENTIA, within -1 to 1.</responsum>
+  </interrogatio>
+</interrogationes>

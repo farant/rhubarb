@@ -162,6 +162,9 @@
  *                cum -passus 0) supra quodque os grex gyrat et e
  *                longinquo viam ad hypogeum monstrat; pauci in porta
  *                sedent, nocte omnes. Mores: corvi.*. 0 nulli.
+ * -aves N        TURDI ET GARRULI: I (ordinarium; cum -passus 0) turdi
+ *                in prato currunt, garruli in arboribus clamant.
+ *                Mores: aves.*. 0 nulli.
  * -pugna N       LIMACES ET CERTAMEN in terra infinita: I
  *                (ordinarium) limaces caeruleae in locis apertis
  *                habitant et personam petunt; cetera animalia ictus
@@ -393,6 +396,7 @@
 #include "ambulator_artes.h"
 #include "ambulator_castella.h"
 #include "ambulator_castra.h"
+#include "ambulator_aves.h"
 #include "ambulator_corvi.h"
 #include "ambulator_electio.h"
 #include "ambulator_electio_scaena.h"
@@ -494,6 +498,7 @@
                               + GIGANTIS_LOCATAE \
                               + I \
                               + AMBULATOR_CORVI_LOCATAE \
+                              + AMBULATOR_AVES_LOCATAE \
                               + ARBORES_LOCATAE_MAXIMAE \
                               + GREX_ANIMALIA_MAXIMA \
                               + TERRENUM_TESSERAE_OPERA_MAXIMA \
@@ -583,6 +588,8 @@ nomen structura {
                                      * passus fixus */
                    s64 aliger;      /* -aliger 1: volans incipit */
                    s64 corvi;       /* -corvi: 0 nulli; -I: I nisi
+                                     * passus fixus */
+                   s64 aves;        /* -aves: 0 nullae; -I: I nisi
                                      * passus fixus */
                    s64 pugna;       /* -pugna: 0 nulla, I limaces;
                                       * -I: I nisi passus fixus */
@@ -933,6 +940,8 @@ nomen structura {
           AmbulatorCastra castra;
     /* CORVI SUPRA ORA (-corvi) */
            AmbulatorCorvi  corvi;
+    /* TURDI ET GARRULI (-aves) */
+            AmbulatorAves  aves;
              StatuaLocata  aliena[ANTRA_VICINA + CASTRA_VICINA];
           constans Statua* alienorum_gressus[ANTRA_VICINA
                                        + CASTRA_VICINA];
@@ -1005,7 +1014,8 @@ usum_imprimere (vacuum)
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-castra 0|1]"
-        " [-corvi 0|1] [-aliger 0|1]\n"
+        " [-corvi 0|1] [-aves 0|1]\n"
+        "                 [-aliger 0|1]\n"
         "                 [-moderamen 0|1]\n"
         "                 [-pulvis 0|1] [-cadentia 0|1]"
         " [-aura 0..4] [-nubes 0..100]\n"
@@ -5454,6 +5464,11 @@ _terrenum_parare (
     {
         _castra_parare(cursus, optiones);
     }
+    si (optiones->aves > ZEPHYRUM)
+    {
+        (vacuum)ambulator_aves_incipere(&cursus->aves, cursus->piscina,
+            (i64)optiones->terrenum);
+    }
     terrenum_tesserae_vestitum_ponere(cursus->terra.tesserae,
         optiones->vestita);
     cursus->graminis_mores   = gramen_mores_ordinarii();
@@ -5471,6 +5486,7 @@ _terrenum_parare (
     {
         ambulator_undam_sonare(&cursus->unda, &cursus->sonus);
         ambulator_aligerum_sonare(&cursus->aliger, &cursus->sonus);
+        ambulator_aves_sonare(&cursus->aves, &cursus->sonus);
     }
     _limen_spirare(cursus);
     solum = terrenum_vivum_solum_circa(&cursus->terra,
@@ -6211,6 +6227,16 @@ _terrenum_notare (
         imprimere("ambulator: corvi: greges %u\n", (insignatus integer)
             ambulator_corvi_greges(&cursus->corvi));
     }
+    si (cursus->aves.valet)
+    {
+        imprimere("ambulator: aves: turdi %u, garruli %u, rami %u\n",
+            (insignatus integer)aves_numerus(&cursus->aves.aves,
+                AVIS_TURDUS),
+            (insignatus integer)aves_numerus(&cursus->aves.aves,
+                AVIS_GARRULUS),
+            (insignatus integer)cursus->aves.rami.numerus);
+        ambulator_aves_imprimere(&cursus->aves);
+    }
     si (cursus->oves)
     {
         i32 numerus = ZEPHYRUM;
@@ -6725,6 +6751,14 @@ _terram_locare (
         ambulator_aligerum_arbores(&cursus->aliger, index + (omnes - k),
             k);
     }
+    {
+        i32 omnes;
+
+        constans StatuaLocata* index = statua_locatae_omnes(
+            cursus->pro.index, &omnes);
+
+        ambulator_aves_arbores(&cursus->aves, index + (omnes - k), k);
+    }
     _partem_finire(cursus, PARS_ARBORES);
     locus = statua_locatae_spatium(cursus->pro.index,
         GREX_ANIMALIA_MAXIMA, &liberae);
@@ -6812,6 +6846,8 @@ _scaenam_implere (
             scaena->oculus.locus);
         ambulator_corvi_locare(&cursus->corvi,
             &cursus->constitutio.corvi, scaena->oculus.locus, l);
+        ambulator_aves_locare(&cursus->aves,
+            &cursus->constitutio.aves, scaena->oculus.locus, l);
     }
     _partem_finire(cursus, PARS_PARTICULAE);
     si (cursus->pugna_valet && _in_terra(cursus))
@@ -8381,6 +8417,33 @@ _corvos_curare (
     redde VERUM;
 }
 
+/* turdi et garruli circa personam */
+interior b32
+_aves_curare (
+    Cursus* cursus,
+       s64  ms)
+{
+    constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
+      AmbulatorAvesTempus tempus;
+
+    tempus.tempus_anni  = cursus->tempus_anni;
+    tempus.hora         = cursus->horologium ? cursus->hora : -1.0f;
+    tempus.umor         = cursus->aura_valet
+        ? cursus->aura.status.umor : 0.0f;
+    tempus.pluvia       = cursus->aura_valet
+        ? aura_effectus(&cursus->aura).pluvia : 0.0f;
+    si (   !_in_terra(cursus)
+        || !ambulator_aves_gradui(&cursus->aves,
+               &cursus->constitutio.aves, &tempus,
+               &cursus->regio_limacum, c->x, c->y, c->z,
+               (f32)ms / 1000.0f))
+    {
+        redde FALSUM;
+    }
+    ambulator_pingendum_ponere(&cursus->ambulator);
+    redde VERUM;
+}
+
 
 /* ==================================================
  * Initium ludi (ambulator_electio.h)
@@ -8859,6 +8922,7 @@ _gradum_facere (
     _auctus_ferre(cursus);
     eventa = _castra_curare(cursus, ms) || eventa;
     eventa = _corvos_curare(cursus, ms) || eventa;
+    eventa = _aves_curare(cursus, ms) || eventa;
     victus = cursus->pugna.gigas.victus;
     eventa = _pugnam_curare(cursus, ms) || eventa;
     eventa = _victoriam_curare(cursus, victus, ms) || eventa;
@@ -9061,6 +9125,10 @@ _passum_iudicare (
     {
         optiones->corvi = optiones->passus.activus ? ZEPHYRUM : I;
     }
+    si (optiones->aves < ZEPHYRUM)
+    {
+        optiones->aves = optiones->passus.activus ? ZEPHYRUM : I;
+    }
     si (optiones->pugna < ZEPHYRUM)
     {
         /* imagines comparandae sine limacibus manent */
@@ -9147,6 +9215,7 @@ _optiones_legere (
     optiones->antra               = -I;
     optiones->castra              = -I;
     optiones->corvi               = -I;
+    optiones->aves                = -I;
     optiones->pugna               = -I;
     optiones->moderamen           = -I;
     optiones->pulvis              = I;
@@ -9527,6 +9596,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, I,
                 &optiones->corvi);
+        }
+        alioquin si (strcmp(argv[k], "-aves") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, I,
+                &optiones->aves);
         }
         alioquin si (strcmp(argv[k], "-pugna") == ZEPHYRUM)
         {

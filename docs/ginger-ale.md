@@ -482,6 +482,19 @@ new modifier needs no new code. `missilia` makes the thrown things fly.
 | `corvi_duces` | Three crows that come from behind the player, pass low overhead and fly ahead to a place, so that the way there is seen without looking up. | `corvi_duces_evocare(&d, semen, x, z, solum, &meta)`, then `corvi_duces_gradi(&d, &mores, dt, sola, x, y, z)` while `d.numerus` |
 | `corvi_pictura` | The crow itself, built in code: twelve wing poses, gliding, sitting, pecking. Drawn at any distance and never blurred. | `corvi_picturam_struere(&p, piscina)`, then `corvi_picturam_locare(&p, &avis, scala, index)` |
 
+### `aves`
+
+Small birds that live around the player and nowhere else: they appear out of
+sight, go about their business, fly off when somebody runs up and settle
+again. They never circle; circling belongs to the crows and means a dungeon.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `aves` | Robins that run, stop, peck, pull worms (more after rain) and sing at dawn and dusk, and one party of blue jays that moves from tree to tree and buries acorns. Knows no ground: the caller gives height, how good a spot is, and the perches. | `aves_incipere(&a, semen)`, then `aves_gradi(&a, &mores, &locus, dt)` each step |
+| `aves_pictura` | Both birds, built in code: eight wing poses, gliding, standing, running, pecking, tugging, singing. One draw per bird. | `aves_picturam_struere(&p, piscina)`, then `aves_picturam_locare(&p, genus, aves_forma(&avis), aves_locatio(...), glans, index)` |
+| `aves_rami` | Where a bird can sit in a tree, found from the tree model itself, so it works for every species. | `aves_ramos_colligere(&r, trees, n, x, z, radius)`, then `r.rami`, `r.numerus` |
+| `aves_voces` | Their songs and calls, made from numbers; four variants of each. | `aves_vocem_reddere(VOX_TURDI_CANTUS, 0, samples, capacity)` |
+
 ### `trames`
 
 The first of four parts of a tower defence map (with `caterva`, `turres` and
@@ -867,6 +880,7 @@ The walker itself.
 | `ambulator_praeda` | Acorns from beaten creatures in the overworld: a few from slimes, many from the rare golem, with amounts in the settings panel. | `ambulator_praedam_gradui(&a, &mores, &gigas, &pugna, dt)` after each fight step |
 | `ambulator_castra` | The merchant camps near the walking player: a tent of its own shape for each, the badger, fire and crate, three tables with wares to buy, and boxes that stop the walker. | `ambulator_castra_curare(&a, &regio, x, z)` each frame, then `ambulator_castra_locare(&a, index)` |
 | `ambulator_corvi` | A flock of crows over every dungeon entrance and nowhere else, up to 700 units away, so that an entrance is found by looking at the sky. | `ambulator_corvi_curare(&a, &regio, &antra.antra, x, z, puncta)`, `ambulator_corvi_gradui(&a, &mores, x, z, hora, secundae)`, then `ambulator_corvi_locare` |
+| `ambulator_aves` | Robins and blue jays around the walking player: feeds them the ground, the branches of the trees in the picture, the season, hour and rain, draws them and plays their calls from where they are. | `ambulator_aves_gradui(&a, &mores, &tempus, &regio, x, y, z, secundae)`, then `ambulator_aves_locare`; `ambulator_aves_arbores` with the trees of the frame |
 | `ambulator_dies` | The time of day, season and day that each saved character keeps, and how fast days go by. | `ambulator_diem_scribere(&p.tempus, &dies)`, `ambulator_diem_legere(&p.tempus, &dies)` |
 | `ambulator_hypogeum` | The whole dungeon game inside the walker: give it keys and time, draw it instead of the world, until it says the player is outside again. | `ambulator_hypogeum_intrare(h, os->semen, player)` |
 | `ambulator_constitutio` | The walker's settings table, with its plugins and edits. | `ambulator_constitutionem_creare(&a, &optiones, piscina, &vitia)` |

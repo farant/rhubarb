@@ -24,6 +24,8 @@
 #define CELLARUM        VIII      /* per ordinem tabulae */
 #define EXEMPLI_LATUS   XXXII     /* alae fasciatae et caudae */
 #define PINNAE          V
+#define PASSUUM         11.0f     /* per secundam */
+#define SYLLABARUM      9.0f
 
 nomen enumeratio {
     COLOR_NULLUS = ZEPHYRUM,
@@ -1081,7 +1083,8 @@ _fabrum_parare (
     statua_structor_texturas_alienas(f->s, VERUM);
     f->materia = statua_structor_materia_texturae(f->s, colores);
     redde f->materia >= 0
-        && statua_structor_materia_nivalis(f->s, f->materia, FALSUM);
+        && statua_structor_materia_nivalis(f->s, f->materia, FALSUM)
+        && statua_structor_materia_ubique(f->s, f->materia, VERUM);
 }
 
 interior b32
@@ -1178,6 +1181,38 @@ aves_picturam_struere (
         }
     }
     redde VERUM;
+}
+
+i32
+aves_forma (
+    constans Avis* a)
+{
+    si (a->sedes == AVIS_VOLAT)
+    {
+        redde a->quatit ? (i32)(a->ala * (f32)AVIS_ICTUS) % AVIS_ICTUS
+            : (i32)AVIS_LABENS;
+    }
+    commutatio (a->actus)
+    {
+        casus AVIS_CURRIT:
+            redde (i32)(a->aetas * PASSUUM) % II
+                ? (i32)AVIS_CURRENS_SINISTRO
+                : (i32)AVIS_CURRENS_DEXTRO;
+        casus AVIS_PETIT:
+            redde (i32)AVIS_PRONA;
+        casus AVIS_TRAHIT:
+            /* vicibus trahit et recuperat */
+            redde (i32)(a->aetas * 3.0f) % III == II ? (i32)AVIS_PRONA
+                : (i32)AVIS_TRAHENS;
+        casus AVIS_CLAMAT:
+            redde (i32)(a->aetas * SYLLABARUM) % III == II
+                ? (i32)AVIS_STANS : (i32)AVIS_CANTANS;
+        casus AVIS_QUIESCIT:
+        ordinarius:
+            frange;
+    }
+    redde a->caput > 0 ? (i32)AVIS_STANS_SINISTRORSUM
+        : a->caput < 0 ? (i32)AVIS_STANS_DEXTRORSUM : (i32)AVIS_STANS;
 }
 
 StereometriaMatrix

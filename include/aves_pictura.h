@@ -25,6 +25,7 @@
 /* <aedilis corpus="lib/aves_pictura.c"/> */
 
 #include "latina.h"
+#include "aves.h"
 #include "forma_locanda.h"
 #include "imago_typus.h"
 #include "piscina.h"
@@ -33,12 +34,6 @@
 #include "stereometria.h"
 
 #define AVIS_ICTUS  VIII   /* positurae ictus alarum unius */
-
-nomen enumeratio {
-    AVIS_TURDUS = ZEPHYRUM,   /* American robin */
-    AVIS_GARRULUS,            /* blue jay */
-    AVIUM_GENERA
-} AvisGenus;
 
 nomen enumeratio {
     /* ZEPHYRUM .. AVIS_ICTUS - I: ictus alarum, phasis 0 summae */
@@ -81,6 +76,11 @@ aves_locatio (
     f32 elatio,
     f32 inclinatio,
     f32 scala);
+
+/* positura quam avis nunc habet */
+i32
+aves_forma (
+    constans Avis* a);
 
 /* @glans: VERUM si avis glandem in rostro fert */
 vacuum
