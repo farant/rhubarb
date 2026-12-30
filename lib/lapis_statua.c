@@ -12,7 +12,6 @@
 #define MATERIAE       III
 #define GRANI_LATUS    256u      /* pixela tegulae saxi */
 #define GRANI_TEGULA   0.36f     /* unitates: densitas ut in facie */
-#define TUMULI_ORAE    XXX
 
 /* fors in [0, 1) */
 interior f32
@@ -218,24 +217,6 @@ _saxum_struere (
                     0.35f, status);
             }
         }
-    }
-    /* muscus in margine: facies quasi e musco crescenti nudatur, non
-     * tabula imposita */
-    per (k = ZEPHYRUM; k < TUMULI_ORAE; k++)
-    {
-        /* duo greges in angulis oppositis, non corona */
-        f32 a = (k % III == ZEPHYRUM ? 0.80f : 3.88f) + 0.62f
-            * (_fors(&status) - 0.5f);
-        f32 c = (f32)cos((f64)a);
-        f32 v = (f32)sin((f64)a);
-        f32 m = (f32)fabs((f64)c) > (f32)fabs((f64)v)
-            ? (f32)fabs((f64)c) : (f32)fabs((f64)v);
-        f32 r = 0.022f + 0.045f * _fors(&status);
-        f32 d = (0.5f * LAPIS_FACIEI_LATUS + r * 0.8f) / m;
-
-        statua_structor_gleba(s, musci[k % II], stereometria_vector(c
-            * d, LAPIS_FACIEI_Y + v * d, PROFUNDA[ZEPHYRUM]),
-            stereometria_vector(r * 1.4f, r, 0.022f), 0.4f, status);
     }
     redde forma_locanda_finire(piscina, s, &l->saxum);
 }
