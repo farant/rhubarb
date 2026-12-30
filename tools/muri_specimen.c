@@ -6,12 +6,17 @@
  *
  * Usus: muri_specimen [-o VIA] [-aetas N] [-gyrus G] [-inclinatio G]
  *                     [-propius F] [-clavis] [-planus]
- *                     [-anguli] [-clivus N]
+ *                     [-anguli] [-clivus N] [-tectum] [-clausa]
+ *                     [-murus N] [-nudus]
  *   -aetas N   ruina, 0 .. XVI
  *   -clavis    clavis portae tollitur: quod ea tenuit cadit
  *   -anguli    lapides angulares, et fenestrae limine recto
  *   -clivus N  humus ascendit N centesimas per unitatem (muri_pes.h)
  *   -planus    colores plani sine texturis
+ *   -tectum    tectum planum super domos
+ *   -clausa    domus quas nemo intrat (MuriStatuaClausura)
+ *   -murus N   murus N solus (0, 2 domus; I arcus viae)
+ *   -nudus     sine solo: triangula muri sola numerantur
  *
  * In Windows: ./tools/windows/instrumentum_struere.sh muri_specimen */
 /* <aedilis obiectum="build/fabrica/provenientia/muri_specimen.c"/> */
@@ -202,6 +207,41 @@ _solum_addere (
     }
 }
 
+/* tectum planum, ultra muros eminens: summa et interiora tegit */
+interior vacuum
+_tectum_addere (
+            StatuaStructor* s,
+                       s32  materia,
+    constans MuriConsilium* c,
+                       f64  y)
+{
+         StereometriaVector p[VIII];
+    hic_manens constans s32 QUADRATA[VI][IV] = {
+        { 0, 1, 3, 2 }, { 4, 5, 7, 6 }, { 0, 1, 5, 4 },
+        { 2, 3, 7, 6 }, { 0, 2, 6, 4 }, { 1, 3, 7, 5 }
+    };
+                   f32 x0 = (f32)c->vertices[ZEPHYRUM].x - 0.4f;
+                   f32 x1 = (f32)c->vertices[I].x + 0.4f;
+                   f32 z0 = (f32)c->vertices[ZEPHYRUM].z - 0.4f;
+                   f32 z1 = (f32)c->vertices[II].z + 0.4f;
+    StereometriaVector medium = stereometria_vector((x0 + x1) * 0.5f,
+        (f32)y + 0.15f, (z0 + z1) * 0.5f);
+    s32 i;
+
+    per (i = ZEPHYRUM; i < VIII; i++)
+    {
+        p[i] = stereometria_vector(i & I ? x1 : x0,
+            (f32)y + (i & IV ? 0.3f : 0.0f), i & II ? z1 : z0);
+    }
+    per (i = ZEPHYRUM; i < VI; i++)
+    {
+        statua_structor_triangulum(s, materia, p[QUADRATA[i][ZEPHYRUM]],
+            p[QUADRATA[i][I]], p[QUADRATA[i][II]], medium, NIHIL);
+        statua_structor_triangulum(s, materia, p[QUADRATA[i][ZEPHYRUM]],
+            p[QUADRATA[i][II]], p[QUADRATA[i][III]], medium, NIHIL);
+    }
+}
+
 interior b32
 _addere (
                   StatuaStructor* s,
@@ -211,6 +251,7 @@ _addere (
                           vacuum* clivus,
                              s32  aetas,
                              b32  clavis,
+                             s32  imbrex,
                  MuriStatuaSumma* summa,
                          Piscina* piscina)
 {
@@ -238,6 +279,11 @@ _addere (
         }
         printf("clavis sublata: %u lapides ceciderunt\n",
             muri_sustinere(m));
+    }
+    si (imbrex >= ZEPHYRUM)
+    {
+        _tectum_addere(s, imbrex, consilium, (f64)(m->basis
+            + m->locus[ZEPHYRUM][ZEPHYRUM].summum) * m->ordo_altitudo);
     }
     redde muri_statua_murum_addere(piscina, s, materiae, m,
         aetas > ZEPHYRUM ? LV : ZEPHYRUM, 0.0, _humus, clivus, summa);
@@ -336,6 +382,10 @@ principale (
                     b32  clavis      = FALSUM;
                     b32  planus      = FALSUM;
                     b32  anguli      = FALSUM;
+                    b32  clausa      = FALSUM;
+                    b32  tectum      = FALSUM;
+                    b32  nudus       = FALSUM;
+                    s32  solus       = -I;
                     f64  clivus      = 0.0;
                 Piscina* piscina;
          StatuaStructor* s;
@@ -347,6 +397,7 @@ principale (
           MuriPraecepta  p = _praecepta();
                  Statua* statua;
                     s32  humus;
+                    s32  imbrex;
                     s32  i;
 
     per (i = I; i < argc; i++)
@@ -358,6 +409,23 @@ principale (
         alioquin si (strcmp(argv[i], "-anguli") == ZEPHYRUM)
         {
             anguli = VERUM;
+        }
+        alioquin si (strcmp(argv[i], "-clausa") == ZEPHYRUM)
+        {
+            clausa = VERUM;
+        }
+        alioquin si (strcmp(argv[i], "-tectum") == ZEPHYRUM)
+        {
+            tectum = VERUM;
+        }
+        alioquin si (strcmp(argv[i], "-nudus") == ZEPHYRUM)
+        {
+            nudus = VERUM;
+        }
+        alioquin si (   i + I < argc
+                     && strcmp(argv[i], "-murus") == ZEPHYRUM)
+        {
+            solus = (s32)atoi(argv[++i]);
         }
         alioquin si (strcmp(argv[i], "-planus") == ZEPHYRUM)
         {
@@ -397,7 +465,8 @@ principale (
             fprintf(stderr,
                 "usus: muri_specimen [-anguli] [-clivus N] [-o VIA] "
                 "[-aetas N] [-gyrus G] [-inclinatio G] [-propius F] "
-                "[-clavis] [-planus]\n");
+                "[-clavis] [-planus] [-clausa] [-tectum] [-nudus] "
+                "[-murus N]\n");
             redde II;
         }
     }
@@ -424,12 +493,28 @@ principale (
         redde I;
     }
     humus = statua_structor_materia(s, 128.0f, 140.0f, 98.0f, VERUM);
-    _solum_addere(s, humus, &clivus);
+    si (!nudus)
+    {
+        _solum_addere(s, humus, &clivus);
+    }
+    si (clausa)
+    {
+        materiae.clausura.strata  = II;
+        materiae.clausura.tecta   = tectum;
+        materiae.clausura.iuncta  = VERUM;
+        materiae.clausura.tabula  = statua_structor_materia(s, 34.0f,
+            27.0f, 22.0f, VERUM);
+    }
+    imbrex = statua_structor_materia(s, 150.0f, 84.0f, 58.0f, VERUM);
     memset(&numeri, ZEPHYRUM, magnitudo(numeri));
     per (i = ZEPHYRUM; i < III; i++)
     {
         MuriPraecepta q = p;
 
+        si (solus >= ZEPHYRUM && solus != i)
+        {
+            perge;
+        }
         si (i == I)
         {
             _transitus(c, 10.0, 4.0);
@@ -468,7 +553,7 @@ principale (
             _in_clivum(c, &q, &clivus, i != I);
         }
         si (!_addere(s, &materiae, c, &q, &clivus, aetas,
-            clavis && !i, &numeri,
+            clavis && !i, tectum && i != I ? imbrex : -I, &numeri,
             piscina))
         {
             fprintf(stderr, "muri_specimen: murus %d fractus\n", i);
