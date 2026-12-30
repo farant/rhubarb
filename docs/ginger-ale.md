@@ -359,6 +359,7 @@ sizes, clothes and colours.
 | `incola_motus` | Standing, talking, walking, and the coachman's horn. | `incola_motus_addere(statua, &p, piscina)` |
 | `incola_vita` | Where villagers go, when they stop, step aside and chat. Draws nothing. | `incola_vitam_creare(piscina, &rete, semen, 20)` |
 | `incola_vita_pictura` | Puts the villagers of `incola_vita` into the scene. | `incola_vitam_locare(pictura, index, x, z)` |
+| `ambulator_vicani` | Puts villagers into the hill town of the walker (`-vicani 20` with `-oppidum 1`). | `ambulator_vicanos_parare(&v, piscina, &locus, semen, 20)` |
 
 ### `pulvis`
 
