@@ -406,6 +406,7 @@
 #include "genitor_electa.h"
 #include "iter_directoria.h"
 #include "diurnum.h"
+#include "ductus.h"
 #include "provenientia.h"
 #include "opifices.h"
 #include "grex.h"
@@ -1105,7 +1106,8 @@ usum_imprimere (vacuum)
         "                [-passus MS [-quadra N] [-capturae N,N,..\n"
         "                 -capturae-via BASIS]]\n"
         "      ambulator -fumus N [-volumen V] [-altitudo N]\n"
-        "                [-imago VIA] [-acta DIR]\n");
+        "                [-imago VIA] [-acta DIR]\n"
+        "%s\n", DUCTUS_AUCTOR);
     redde II;
 }
 
@@ -8718,6 +8720,10 @@ _pictricem_parare (
     {
         fprintf(stderr, "ambulator: lapides scripti ludi non"
             " possunt\n");
+    }
+    si (cursus->stelae.valet)
+    {
+        imprimere("ambulator: %s\n", DUCTUS_AUCTOR);
     }
     _notare(cursus, !cursus->pro.pictrix ? "pictrix: deest"
         : cursus->pro.sp ? "pictrix: parata"

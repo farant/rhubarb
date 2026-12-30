@@ -1162,3 +1162,19 @@ Its sounds are made by the code; there are no sound files.
 |---|---|---|
 | `mundi_vestigia` | Hashes of the parts of a generated world, to compare two machines. | `mundi_vestigia_computare("terra", &auditor)` |
 | `tools/mundi_vestigia` | The program: prints the hashes, one line for each part. | `bin/mundi_vestigia -sectio castella` |
+
+## Credits and licences
+
+Material by other people that lies in this repository and that these
+modules use. Files in the separate asset library have their own list
+(`bibliotheca_rerum_index`).
+
+| What | Where | From | Licence |
+|---|---|---|---|
+| Stroke data for hiragana and katakana | `lib/ductus_tabula.c` | KanjiVG, (C) 2009-2011 Ulrich Apel, <http://kanjivg.tagaini.net>; adapted: curves turned into evenly spaced points | Creative Commons Attribution-Share Alike 3.0, <http://creativecommons.org/licenses/by-sa/3.0/>. That file stays under this licence, and a program that uses it has to name the author (`DUCTUS_AUCTOR`). |
+| Japanese font for the walker | `linguae/iaponica/iaponica.otf` | Noto Sans JP, (C) 2014-2021 Adobe, cut to the characters in use | SIL Open Font License 1.1, `linguae/iaponica/OFL-iaponica.txt` |
+| Fonts for the tests | `probationes/fixa/fusura` | Cardo and Noto, listed in `LEGE_ME.md` there | SIL Open Font License 1.1, texts beside the fonts |
+
+`lib/ductus_tabula.c` can't be generated again from this repository,
+because the KanjiVG files aren't in it. `./tools/ductus_generare.sh
+-probare` checks its SHA-256, so that a change by hand shows.
