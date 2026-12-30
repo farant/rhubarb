@@ -371,6 +371,7 @@ declare -a SOURCE_FILES=(
     "lib/horreum_cliens.c"
     "lib/horreum_probatio.c"
     "lib/horreum_vocatio.c"
+    "lib/hortus.c"
     "lib/hospitium.c"
     "lib/hpack.c"
     "lib/hpack_huffman.c"
