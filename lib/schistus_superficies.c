@@ -92,11 +92,11 @@ _lapidem_parare (
                                   Lapis* lapis)
 {
     f32 color[III];
-    s64 summa = ZEPHYRUM;
-    s64 locus = ZEPHYRUM;
-    i32 semen = p->semen * 7919u;
-    i32 caterva = ZEPHYRUM;
-    s32 tonus_catervae = DIMIDIUM;
+    s64 summa           = ZEPHYRUM;
+    s64 locus           = ZEPHYRUM;
+    i32 semen           = p->semen * 7919u;
+    i32 caterva         = ZEPHYRUM;
+    s32 tonus_catervae  = DIMIDIUM;
     i32 k;
     i32 s;
 
@@ -108,9 +108,9 @@ _lapidem_parare (
     lapis->vis         = _fixum(_valor(p->valores, SCHISTUS_STRIAE));
     lapis->obscuritas  = _fixum(_valor(p->valores,
         SCHISTUS_OBSCURITAS));
-    lapis->nitor       = _fixum(_valor(p->valores, SCHISTUS_NITOR));
-    lapis->semen       = semen;
-    lapis->numerus     = schistus_superficies_striae(p->valores);
+    lapis->nitor    = _fixum(_valor(p->valores, SCHISTUS_NITOR));
+    lapis->semen    = semen;
+    lapis->numerus  = schistus_superficies_striae(p->valores);
     /* latitudines I ad VIII et ultra: paucae crassae, multae tenues */
     per (k = ZEPHYRUM; k < lapis->numerus; k++)
     {
@@ -118,12 +118,12 @@ _lapidem_parare (
 
         f                  = fixus_duc(fixus_duc(f, f), f);
         lapis->limites[k]  = UNUM / VI + f;
-        summa             += lapis->limites[k];
+        summa              += lapis->limites[k];
     }
     per (k = ZEPHYRUM; k < lapis->numerus; k++)
     {
-        s32 lata = lapis->limites[k];
-        s32 proprius = fixus_fortuitum(k, I, semen + RIVUS_TONI);
+        s32 lata      = lapis->limites[k];
+        s32 proprius  = fixus_fortuitum(k, I, semen + RIVUS_TONI);
 
         /* CATERVA: striae aliquot vicinae tonum communem habent, ne
          * procul omnes in canum unum confluant */
@@ -136,15 +136,15 @@ _lapidem_parare (
         }
         caterva--;
         lapis->limites[k]  = (s32)((locus * UNUM) / summa);
-        locus             += lata;
-        lapis->toni[k] = (proprius + tonus_catervae) / II;
+        locus              += lata;
+        lapis->toni[k]     = (proprius + tonus_catervae) / II;
         /* stria clara (quarzosa) dura est et eminet (2.1.2) */
         lapis->altitudines[k] = UNUM / IV + lapis->toni[k] / II;
         proprius = fixus_fortuitum(k, I, semen + RIVUS_LIMITIS);
         lapis->rimae[k] = fixus_duc(proprius, proprius);
     }
-    lapis->limites[lapis->numerus] = UNUM;
-    s = ZEPHYRUM;
+    lapis->limites[lapis->numerus]  = UNUM;
+    s                               = ZEPHYRUM;
     per (k = ZEPHYRUM; k < INDEX_STRIARUM; k++)
     {
         s32 t = (s32)(k * (i32)(UNUM / INDEX_STRIARUM));
@@ -204,14 +204,14 @@ _fracturam_pingere (
     /* flexus lenis: striae undant, sed numquam se secant */
     flexus = fixus_moles(u, v, II, II, lapis->semen + RIVUS_FLEXUS)
         - DIMIDIUM;
-    t  = (v + flexus / XVI + UNUM) & (UNUM - I);
-    k  = lapis->index[(i32)t / (i32)(UNUM / INDEX_STRIARUM)];
+    t = (v + flexus / XVI + UNUM) & (UNUM - I);
+    k = lapis->index[(i32)t / (i32)(UNUM / INDEX_STRIARUM)];
     dum (k + I < lapis->numerus && lapis->limites[k + I] <= t)
     {
         k++;
     }
-    imum   = lapis->limites[k];
-    lata  = lapis->limites[k + I] - imum;
+    imum = lapis->limites[k];
+    lata = lapis->limites[k + I] - imum;
     /* stria alicubi evanescit: linea infinita lignum esset */
     constantia = fixus_gradatio((UNUM * XXII) / C, (UNUM * LX) / C,
         fixus_strepitus(u, (s32)((k * 9973u) & 65535u), IV,
@@ -221,8 +221,8 @@ _fracturam_pingere (
     rima  = fixus_duc(fixus_duc(UNUM - fixus_gradatio(ZEPHYRUM, margo,
         t - imum), lapis->rimae[k]), UNUM / IV + (constantia * III)
             / IV);
-    granum = _granum(lapis, u, t, XX);
-    tonus  = fixus_misce(DIMIDIUM, lapis->toni[k], constantia);
+    granum  = _granum(lapis, u, t, XX);
+    tonus   = fixus_misce(DIMIDIUM, lapis->toni[k], constantia);
     /* tonus striae +- XXX centesimae, granum +- IV, rima ad LX */
     factor = UNUM + fixus_duc(vis, fixus_duc(tonus - DIMIDIUM,
         (UNUM * LX) / C));
@@ -271,11 +271,11 @@ _laminam_pingere (
 
     /* gradus: campus lentus in plana sectus, ut laminae tenues
      * alia super aliam defractae */
-    campus = fixus_moles(u, v, III, IV, lapis->semen + RIVUS_LAMINAE);
-    gradus = (campus * GRADUS_LAMINAE) / UNUM;
-    pars   = campus * GRADUS_LAMINAE - gradus * UNUM;
-    margo  = UNUM - fixus_gradatio(ZEPHYRUM, UNUM / X, pars);
-    macula = fixus_moles(u, v, V, III, lapis->semen + RIVUS_NITORIS);
+    campus  = fixus_moles(u, v, III, IV, lapis->semen + RIVUS_LAMINAE);
+    gradus  = (campus * GRADUS_LAMINAE) / UNUM;
+    pars    = campus * GRADUS_LAMINAE - gradus * UNUM;
+    margo   = UNUM - fixus_gradatio(ZEPHYRUM, UNUM / X, pars);
+    macula  = fixus_moles(u, v, V, III, lapis->semen + RIVUS_NITORIS);
     granum = fixus_strepitus(u, v, CXXVIII,
         lapis->semen + RIVUS_GRANI);
     factor = (UNUM * CV) / C

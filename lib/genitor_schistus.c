@@ -410,7 +410,8 @@ _tabulam_struere (
             }
         }
         si (   folium.t[I] - folium.t[ZEPHYRUM] < s->petra.gradus * 2.0f
-            || folium.d[I] - folium.d[ZEPHYRUM] < s->petra.gradus * 2.0f)
+            || folium.d[I] - folium.d[ZEPHYRUM]
+                < s->petra.gradus * 2.0f)
         {
             perge;
         }
@@ -429,7 +430,8 @@ _tabulam_struere (
             schistus_petrae_iunctura(&s->petra, t->fasciculus,
                 t->iunctura), -1.0f),
             _punctum(folium.d[ZEPHYRUM], cardo, 0.0f));
-        plana[III] = _planum(schistus_petrae_iunctura(&s->petra, t->fasciculus,
+        plana[III] = _planum(schistus_petrae_iunctura(&s->petra,
+            t->fasciculus,
             t->iunctura + I), _punctum(folium.d[I], cardo, 0.0f));
         plana[IV] = _planum(_punctum(0.0f, -1.0f, 0.0f),
             _punctum(0.0f, folium.t[ZEPHYRUM], 0.0f));
@@ -467,7 +469,8 @@ _fasciculum_struere (
         t->iunctura     = prima + k;
         t->n[ZEPHYRUM]  = _locus(s, fasciculus);
         t->n[I]         = _locus(s, fasciculus + I);
-        t->d[ZEPHYRUM] = schistus_iuncturae_locus(&s->petra.campus, campi,
+        t->d[ZEPHYRUM] = schistus_iuncturae_locus(&s->petra.campus,
+            campi,
             prima + k);
         t->d[I] = schistus_iuncturae_locus(&s->petra.campus, campi,
             prima + k + I);
@@ -559,7 +562,8 @@ _iuncturas_aperire (
               PolyhedrumPlanum plana[IV];
             StereometriaVector normalis;
                            f32 d = schistus_iuncturae_locus(
-                               &s->petra.campus, s->petra.basis + k, prima + i);
+                               &s->petra.campus, s->petra.basis + k,
+                               prima + i);
 
             si (d > s->longa)
             {
@@ -570,7 +574,8 @@ _iuncturas_aperire (
             {
                 perge;
             }
-            normalis = schistus_petrae_iunctura(&s->petra, k, prima + i);
+            normalis = schistus_petrae_iunctura(&s->petra, k, prima
+                + i);
             plana[ZEPHYRUM] = _planum(normalis, _punctum(d
                 + latitudo * 0.5f, cardo, 0.0f));
             plana[I] = _planum(stereometria_scalare(normalis, -1.0f),
@@ -610,9 +615,9 @@ _craticulam_creare (
         f32 alta;
         f32 longa;
 
-        s->petra.imum  = -INFRA_CELLAE * s->petra.gradus;
-        t_imum   = -s->pes * cosinus + s->petra.imum * sinus - margo;
-        n_imum   = -s->lata * sinus + s->petra.imum * cosinus - margo;
+        s->petra.imum = -INFRA_CELLAE * s->petra.gradus;
+        t_imum = -s->pes * cosinus + s->petra.imum * sinus - margo;
+        n_imum = -s->lata * sinus + s->petra.imum * cosinus - margo;
         lata     = (s->lata * cosinus + s->alta * sinus + margo
             - t_imum) / s->petra.gradus + 2.0f;
         alta     = (s->pes * sinus + s->alta * cosinus + margo
@@ -634,30 +639,30 @@ _gignere (
     constans GenitorPetitio* petitio,
                     Piscina* piscina)
 {
-           constans f32* v         = petitio->valores;
-         StatuaStructor* structor  = statua_structor_creare(piscina);
-                Piscina* labor;
-                Solidum* solidum;
-     StereometriaVector* anguli;
-               Scopulus  s;
-                    f32  fines[II];
-          SchistusVestis vestis;
-                    f32  rotunditas;
-                    s32  primus;
-                    s32  ultimus;
-                    s32  k;
-                    i32  triangula;
+            constans f32* v         = petitio->valores;
+          StatuaStructor* structor  = statua_structor_creare(piscina);
+                 Piscina* labor;
+                 Solidum* solidum;
+      StereometriaVector* anguli;
+                Scopulus  s;
+                     f32  fines[II];
+          SchistusVestis  vestis;
+                     f32  rotunditas;
+                     s32  primus;
+                     s32  ultimus;
+                     s32  k;
+                     i32  triangula;
 
     si (   !structor
         || !schistus_petram_parare(v, petitio->semen, &s.petra))
     {
         redde NIHIL;
     }
-    s.v         = v;
-    s.longa     = schistus_unitates(v[PAR_LONGITUDO]) * 0.5f;
-    s.lata      = schistus_unitates(v[PAR_LATITUDO]) * 0.5f;
-    s.alta      = schistus_unitates(v[PAR_ALTITUDO]);
-    s.fractura  = _maior(0.0f, _minor(1.0f, v[PAR_FRACTURA]));
+    s.v            = v;
+    s.longa        = schistus_unitates(v[PAR_LONGITUDO]) * 0.5f;
+    s.lata         = schistus_unitates(v[PAR_LATITUDO]) * 0.5f;
+    s.alta         = schistus_unitates(v[PAR_ALTITUDO]);
+    s.fractura     = _maior(0.0f, _minor(1.0f, v[PAR_FRACTURA]));
     s.petra.longa  = s.longa;
     s.petra.cardo  = s.alta * 0.5f * s.petra.campus.sinus;
     _regimen(&s);
@@ -677,9 +682,11 @@ _gignere (
      * ad angulum anticum summum */
     fines[ZEPHYRUM] = -s.lata * s.petra.campus.sinus
         + s.petra.imum * s.petra.campus.cosinus;
-    fines[I]  = s.pes * s.petra.campus.sinus + s.alta * s.petra.campus.cosinus;
-    primus    = -I - (s32)(-fines[ZEPHYRUM] / s.petra.campus.fasciculus);
-    ultimus   = (s32)(fines[I] / s.petra.campus.fasciculus) + I;
+    fines[I] = s.pes * s.petra.campus.sinus
+        + s.alta * s.petra.campus.cosinus;
+    primus = -I - (s32)(-fines[ZEPHYRUM]
+        / s.petra.campus.fasciculus);
+    ultimus = (s32)(fines[I] / s.petra.campus.fasciculus) + I;
     si (ultimus - primus > FASCICULI_MAXIMI)
     {
         ultimus = primus + FASCICULI_MAXIMI;

@@ -63,15 +63,15 @@ terrenum_petrae_iuncturae (
  * terrenum_petrae_coordinatas - s et t trium angulorum, in unitatibus
  *
  * @facies: TERRENUM_PETRAE_*. Planum laminae: s secundum directionem,
- * t secundum ascensum. Margo fractus: s secundum faciem, t NORMALEM laminarum -
- * striae ergo laminas sequuntur, non axes mundi (11.3.3).
+ * t secundum ascensum. Margo fractus: s secundum faciem,
+ * t NORMALEM laminarum - striae ergo laminas sequuntur, non axes mundi (11.3.3).
  * Tabula delapsa: t altitudo ipsa (laminae eius fere libratae).
  */
 vacuum
 terrenum_petrae_coordinatas (
-       constans TerrenumPetrae* petrae,
-                            i8  facies,
+        constans TerrenumPetrae* petrae,
+                             i8  facies,
     constans StereometriaVector* anguli,
-                           f32  coordinatae[VI]);
+                            f32  coordinatae[VI]);
 
 #endif /* TERRENUM_PETRA_H */

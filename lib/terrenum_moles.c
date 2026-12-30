@@ -743,13 +743,13 @@ _extrema_computare (
             Piscina* labor,
                 b32  suprema)
 {
-    memoriae_index numerus = (memoriae_index)(c->n * c->n);
-     constans f32* fons    = c->altitudines;
-              f32* exitus  = NIHIL;
-              s32  transitus;
-              s32  i;
-              s32  k;
-              s32  d;
+    memoriae_index  numerus  = (memoriae_index)(c->n * c->n);
+      constans f32* fons     = c->altitudines;
+               f32* exitus   = NIHIL;
+               s32  transitus;
+               s32  i;
+               s32  k;
+               s32  d;
 
     per (transitus = ZEPHYRUM; transitus < II; transitus++)
     {
@@ -945,9 +945,9 @@ _triangulum_secare (
         }
     }
     {
-        s32 altera = (solus + I) % III;
-        s32 tertia = (solus + II) % III;
-        StereometriaVector a = t[solus];
+                       s32 altera  = (solus + I) % III;
+                       s32 tertia  = (solus + II) % III;
+        StereometriaVector a       = t[solus];
         StereometriaVector e = stereometria_addere(a,
             stereometria_scalare(stereometria_subtrahere(t[altera], a),
                 v[solus] / (v[solus] - v[altera])));
@@ -977,13 +977,13 @@ _triangulum_secare (
  * @partes NIHIL: numeratur solum */
 interior i32
 _venam_secare (
-          constans TerrenumPetrae* petrae,
-                               i8  schistus,
-      constans StereometriaVector* t,
-                     constans f32* v,
-                               s32 altitudo,
-               StereometriaVector* partes,
-                               i8* genera)
+           constans TerrenumPetrae* petrae,
+                                i8  schistus,
+       constans StereometriaVector* t,
+                      constans f32* v,
+                               s32  altitudo,
+                StereometriaVector* partes,
+                                i8* genera)
 {
     StereometriaVector m[III];
     StereometriaVector quarta[III];
@@ -1050,7 +1050,7 @@ _schistum_addere (
                              f32  x0,
                              f32  z0,
                              f32  latus,
-                 ExitusSchisti* e)
+                   ExitusSchisti* e)
 {
     i32 k;
     i32 i;
@@ -1119,7 +1119,8 @@ _extensum (
     f32 d,
     f32 dimidium_d)
 {
-    redde (a < 0.0f ? -a : a) * dimidium_a + (b < 0.0f ? -b : b) * dimidium_b
+    redde (a < 0.0f ? -a : a) * dimidium_a + (b
+        < 0.0f ? -b : b) * dimidium_b
         + (d < 0.0f ? -d : d) * dimidium_d;
 }
 
@@ -1146,8 +1147,8 @@ _schistum_struere (
                Solidum* solidum;
                 Tabula  tabula;
                    i32  triangula;
-                   f32  cella = SCHISTI_CELLA;
-                   f32  vis = SCHISTI_VIS * SCHISTI_CELLA;
+                   f32  cella  = SCHISTI_CELLA;
+                   f32  vis    = SCHISTI_VIS * SCHISTI_CELLA;
                    f32  dimidia_alta;
                    s32  indices[GRANITUM_IUNCTURAE_ORDINES];
                    s32  a;
@@ -1160,11 +1161,11 @@ _schistum_struere (
     terrenum_petrae_iuncturae(f->petrae, &iuncturae);
     dimidia_alta = 0.5f * (iuncturae.normales[I].y * iuncturae.spatia[I]
         + iuncturae.normales[II].y * iuncturae.spatia[II]);
-    minima  = stereometria_vector(1.0e9f, 1.0e9f, 1.0e9f);
-    maxima  = stereometria_vector(-1.0e9f, -1.0e9f, -1.0e9f);
+    minima = stereometria_vector(1.0e9f, 1.0e9f, 1.0e9f);
+    maxima = stereometria_vector(-1.0e9f, -1.0e9f, -1.0e9f);
     /* capsa tesserae ipsius (margo tabulae unius ultra eam) */
-    imum.x    = imum.x > x0 - 2.0f ? imum.x : x0 - 2.0f;
-    imum.z    = imum.z > z0 - 2.0f ? imum.z : z0 - 2.0f;
+    imum.x = imum.x > x0 - 2.0f ? imum.x : x0 - 2.0f;
+    imum.z = imum.z > z0 - 2.0f ? imum.z : z0 - 2.0f;
     summum.x  = summum.x < x0 + latus + 2.0f ? summum.x
         : x0 + latus + 2.0f;
     summum.z = summum.z < z0 + latus + 2.0f ? summum.z
@@ -1182,12 +1183,12 @@ _schistum_struere (
         f32 y = stereometria_productum(p, iuncturae.normales[II]);
         f32 z = stereometria_productum(p, iuncturae.normales[ZEPHYRUM]);
 
-        minima.x  = x < minima.x ? x : minima.x;
-        minima.y  = y < minima.y ? y : minima.y;
-        minima.z  = z < minima.z ? z : minima.z;
-        maxima.x  = x > maxima.x ? x : maxima.x;
-        maxima.y  = y > maxima.y ? y : maxima.y;
-        maxima.z  = z > maxima.z ? z : maxima.z;
+        minima.x = x < minima.x ? x : minima.x;
+        minima.y = y < minima.y ? y : minima.y;
+        minima.z = z < minima.z ? z : minima.z;
+        maxima.x = x > maxima.x ? x : maxima.x;
+        maxima.y = y > maxima.y ? y : maxima.y;
+        maxima.z = z > maxima.z ? z : maxima.z;
     }
     per (o = ZEPHYRUM; o < GRANITUM_IUNCTURAE_ORDINES; o++)
     {
@@ -1209,8 +1210,8 @@ _schistum_struere (
     {
         redde FALSUM;
     }
-    minima  = stereometria_vector(1.0e9f, 1.0e9f, 1.0e9f);
-    maxima  = stereometria_vector(-1.0e9f, -1.0e9f, -1.0e9f);
+    minima = stereometria_vector(1.0e9f, 1.0e9f, 1.0e9f);
+    maxima = stereometria_vector(-1.0e9f, -1.0e9f, -1.0e9f);
     per (l = ZEPHYRUM; l < tabula.numeri[II]; l++)
     {
         per (b = ZEPHYRUM; b < tabula.numeri[I]; b++)
@@ -1237,9 +1238,9 @@ _schistum_struere (
                 dimidia = stereometria_scalare(
                     stereometria_subtrahere(q, p), 0.5f);
                 /* capsa tabulae in mundo, cum motu marginum */
-                dimidia.x  += EXTENSIO;
-                dimidia.y  += EXTENSIO;
-                dimidia.z  += EXTENSIO;
+                dimidia.x += EXTENSIO;
+                dimidia.y += EXTENSIO;
+                dimidia.z += EXTENSIO;
                 latum_x  = _extensum(iuncturae.normales[I].x, dimidia.x,
                     iuncturae.normales[II].x, dimidia.y,
                     iuncturae.normales[ZEPHYRUM].x, dimidia.z) + vis;
@@ -1267,7 +1268,7 @@ _schistum_struere (
                         + vis;
                     /* tota sub solo: status valet, sed nihil eius
                      * videtur, ergo non sculpitur */
-                    si (!longe && medium.y + alta > _extremum(c,
+                    si (   !longe && medium.y + alta > _extremum(c,
                         c->infima, medium.x, medium.z) - SEPULTURA)
                     {
                         status = TABULA_SCULPENDA;
@@ -1383,7 +1384,7 @@ _schistum_struere (
                     p.y - cella * III, p.z - cella * III);
                 capsa_summum = stereometria_vector(q.x + cella * III,
                     q.y + cella * III, q.z + cella * III);
-                solidum_addere_in_capsa(solidum, plana, planorum,
+                solidum_addere_in_capsa(solidum, plana, (i32)planorum,
                     capsa_imum, capsa_summum);
                 exitus->cellulae++;
             }
@@ -1394,7 +1395,8 @@ _schistum_struere (
     {
         redde FALSUM;
     }
-    exitus->puncta += solidum->lata * solidum->alta * solidum->longa;
+    exitus->puncta += (i32)(solidum->lata * solidum->alta
+        * solidum->longa);
     redde _schistum_addere(c, f, &iuncturae, anguli, triangula, x0, z0,
         latus, e);
 }
@@ -1468,16 +1470,16 @@ _ruinam_struere (
                              f32  latus,
                    ExitusSchisti* e)
 {
-                   s32  a0 = (s32)floor((f64)(x0 / RUINAE_CELLA));
-                   s32  b0 = (s32)floor((f64)(z0 / RUINAE_CELLA));
-                   s32  n = (s32)(latus / RUINAE_CELLA) + II;
-                   i32  semen = f->petrae->semen;
-                   s32  i;
+                   s32 a0     = (s32)floor((f64)(x0 / RUINAE_CELLA));
+                   s32 b0     = (s32)floor((f64)(z0 / RUINAE_CELLA));
+                   s32 n      = (s32)(latus / RUINAE_CELLA) + II;
+                   i32 semen  = f->petrae->semen;
+                   s32 i;
 
     per (i = ZEPHYRUM; i < n * n; i++)
     {
-        s32 a      = a0 + i % n;
-        s32 b      = b0 + i / n;
+        s32 a = a0 + i % n;
+        s32 b = b0 + i / n;
         f32 x      = ((f32)a + _fortuna(a, b, I, RIVUS_RUINAE, semen))
             * RUINAE_CELLA;
         f32 z      = ((f32)b + _fortuna(a, b, II, RIVUS_RUINAE, semen))
@@ -1693,9 +1695,9 @@ terrenum_molem_struere (
     {
         redde FALSUM;
     }
-    campus.regio = regio;
-    campus.infima = NIHIL;
-    campus.suprema = NIHIL;
+    campus.regio    = regio;
+    campus.infima   = NIHIL;
+    campus.suprema  = NIHIL;
     si (!_campum_parare(&campus, labor, x0, z0, latus, &ulla))
     {
         piscina_destruere(labor);
@@ -2120,7 +2122,7 @@ terrenum_molem_struere (
             III * magnitudo(StereometriaVector));
         exitus->triangula++;
     }
-    si (f.petrae && !_schistum_vestire(&campus, &f, imum, summum, x0,
+    si (   f.petrae && !_schistum_vestire(&campus, &f, imum, summum, x0,
         z0, latus, labor, piscina, exitus))
     {
         piscina_destruere(labor);

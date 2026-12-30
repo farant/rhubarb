@@ -981,10 +981,10 @@ _declivitas_transitus (
                  f64  g[III])
 {
     constans f32* medius;
-         longus passus[III];
-            b32 intra;
-    s32 e[III];
-    s32 transversus;
+          longus  passus[III];
+             b32  intra;
+             s32  e[III];
+             s32  transversus;
 
     e[ZEPHYRUM]  = axis == ZEPHYRUM ? I : ZEPHYRUM;
     e[I]         = axis == I ? I : ZEPHYRUM;

@@ -390,20 +390,20 @@ _sectio_schistus (
 {
                   Piscina* piscina = piscina_generare_dynamicum(
                       "probatio_moles_schisti", M * M);
-            TerrenumRegio  regio   = ambulator_regio(VII,
+            TerrenumRegio regio   = ambulator_regio(VII,
                 TERRENUM_PLAGA_PINETUM);
-           TerrenumPetrae  petrae;
-       TerrenumMolesForma  forma = terrenum_moles_forma_ordinaria();
-   TerrenumMolesReticulum  granitum;
-   TerrenumMolesReticulum  moles;
-   TerrenumMolesReticulum  iterum;
-        GranitumIuncturae  iuncturae;
-                      f32  x0 = 0.0f;
-                      f32  z0 = 0.0f;
-                      i32  numeri[TERRENUM_MOLES_GENERA];
-                      i32  sursum   = ZEPHYRUM;
-                      i32  deorsum  = ZEPHYRUM;
-                      i32  k;
+           TerrenumPetrae petrae;
+       TerrenumMolesForma forma = terrenum_moles_forma_ordinaria();
+   TerrenumMolesReticulum granitum;
+   TerrenumMolesReticulum moles;
+   TerrenumMolesReticulum iterum;
+        GranitumIuncturae iuncturae;
+                      f32 x0 = 0.0f;
+                      f32 z0 = 0.0f;
+                      i32 numeri[TERRENUM_MOLES_GENERA];
+                      i32 sursum   = ZEPHYRUM;
+                      i32 deorsum  = ZEPHYRUM;
+                      i32 k;
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);

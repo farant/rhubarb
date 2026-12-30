@@ -88,10 +88,11 @@ schistus_petrae_locus (
 StereometriaVector
 schistus_petrae_iunctura (
     constans SchistusPetra* s,
-                  s32  fasciculus,
-                  s32  iunctura)
+                       s32  fasciculus,
+                       s32  iunctura)
 {
-    f32 obliquum = (schistus_petrae_fortuna(s, fasciculus, iunctura, RIVUS_LATERIS
+    f32 obliquum = (schistus_petrae_fortuna(s, fasciculus, iunctura,
+        RIVUS_LATERIS
         + I) - 0.5f) * 0.5f;
 
     redde stereometria_normalizare(_punctum(1.0f, obliquum, 0.0f));
@@ -103,7 +104,7 @@ schistus_petrae_iunctura (
 StereometriaVector
 schistus_petrae_in_mundum (
       constans SchistusPetra* s,
-     StereometriaVector  p)
+          StereometriaVector  p)
 {
     f32 alta = _maior(0.0f, s->valores[SCHISTUS_UNDA_ALTA])
         / (12.0f * SCHISTUS_PEDES_PER_UNITATEM);
@@ -111,9 +112,11 @@ schistus_petrae_in_mundum (
         s->valores[SCHISTUS_UNDA_LONGA]));
     f64 d = (f64)p.z;
     f64 t = (f64)p.x;
-    f64 phasis = DUO_PI * (f64)schistus_petrae_fortuna(s, ZEPHYRUM, ZEPHYRUM,
+    f64 phasis = DUO_PI * (f64)schistus_petrae_fortuna(s, ZEPHYRUM,
+        ZEPHYRUM,
         RIVUS_UNDAE);
-    f64 altera = DUO_PI * (f64)schistus_petrae_fortuna(s, I, ZEPHYRUM, RIVUS_UNDAE);
+    f64 altera = DUO_PI * (f64)schistus_petrae_fortuna(s, I, ZEPHYRUM,
+        RIVUS_UNDAE);
     f64 unda;
 
     /* unda princeps secundum ascensum, altera longior secundum
@@ -211,11 +214,11 @@ schistus_vestem_parare (
  */
 interior s32
 _triangulum_vestire (
-              constans SchistusPetra* s,
+                 constans SchistusPetra* s,
                 constans SchistusVestis* vestis,
-                constans Fasciculi* fines,
-    constans StereometriaVector* p,
-                            f32  coordinatae[VI])
+                     constans Fasciculi* fines,
+            constans StereometriaVector* p,
+                                    f32  coordinatae[VI])
 {
     f32 tegula  = SCHISTUS_SUPERFICIES_TEGULA
         / (12.0f * SCHISTUS_PEDES_PER_UNITATEM);
@@ -238,7 +241,7 @@ _triangulum_vestire (
     f32 motus_t;
     i32 k;
 
-    dum (fasciculus < fines->ultimus && fines->loci[fasciculus + I
+    dum (   fasciculus < fines->ultimus && fines->loci[fasciculus + I
         - fines->primus] <= m.y)
     {
         fasciculus++;
@@ -258,11 +261,14 @@ _triangulum_vestire (
         }
         iunctura++;
     }
-    clavis   = fasciculus * LXIV + iunctura;
-    motus_s  = schistus_petrae_fortuna(s, clavis, ZEPHYRUM, RIVUS_VESTIS);
-    motus_t  = schistus_petrae_fortuna(s, clavis, I, RIVUS_VESTIS);
-    tonus = fixus_coge((s32)(schistus_petrae_fortuna(s, clavis, II, RIVUS_VESTIS)
-        * (f32)SCHISTUS_PETRAE_TONI), ZEPHYRUM, SCHISTUS_PETRAE_TONI - I);
+    clavis = fasciculus * LXIV + iunctura;
+    motus_s = schistus_petrae_fortuna(s, clavis, ZEPHYRUM,
+        RIVUS_VESTIS);
+    motus_t = schistus_petrae_fortuna(s, clavis, I, RIVUS_VESTIS);
+    tonus = fixus_coge((s32)(schistus_petrae_fortuna(s, clavis, II,
+        RIVUS_VESTIS)
+        * (f32)SCHISTUS_PETRAE_TONI), ZEPHYRUM, SCHISTUS_PETRAE_TONI
+            - I);
     per (k = ZEPHYRUM; k < III; k++)
     {
         si (facies == SCHISTUS_FACIES_LAMINA)

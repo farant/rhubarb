@@ -121,13 +121,13 @@ _sectio_nutus (
      * margines fracti XXX gradus ab eo absunt, non eodem */
     StereometriaVector lamina = stereometria_normalizare(
         stereometria_vector(0.0f, 0.5f, 0.8660254f));
-        GenitorPetitio p;
-               Statua* s;
-               Statua* t;
-                   f32 foras;
-                   f32 latus;
-                   f32 intus;
-    Piscina* piscina = _piscina();
+        GenitorPetitio  p;
+                Statua* s;
+                Statua* t;
+                   f32  foras;
+                   f32  latus;
+                   f32  intus;
+               Piscina* piscina = _piscina();
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
@@ -143,7 +143,8 @@ _sectio_nutus (
     latus = _pars_frontis(_gignere(&p, piscina), lamina);
     _parvam_petere(&p, 180.0f);
     intus = _pars_frontis(_gignere(&p, piscina), lamina);
-    printf("PARTES %f %f %f\n", (double)foras, (double)latus, (double)intus);
+    printf("PARTES %f %f %f\n", (double)foras, (double)latus,
+        (double)intus);
     /* foras: clivus lamina ipsa; alibi eo nihil fere spectat */
     CREDO_VERUM (foras > 0.25f);
     CREDO_VERUM (foras > 3.0f * latus);
@@ -155,11 +156,11 @@ interior vacuum
 _sectio_vestis (
     CredoContextus* c)
 {
-    GenitorPetitio p;
-           Statua* nuda;
-           Statua* cum_ruina;
-           Statua* vestita;
-    Piscina* piscina = _piscina();
+    GenitorPetitio  p;
+            Statua* nuda;
+            Statua* cum_ruina;
+            Statua* vestita;
+           Piscina* piscina = _piscina();
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
@@ -180,14 +181,14 @@ interior vacuum
 _sectio_ruina (
     CredoContextus* c)
 {
-    constans Genitor* g = genitor_rupes_schisti();
-       GenitorPetitio p;
-        SchistusPetra petra;
-       SchistusVestis vestis;
-        SchistusRuina ruina;
+     constans Genitor* g = genitor_rupes_schisti();
+       GenitorPetitio  p;
+        SchistusPetra  petra;
+       SchistusVestis  vestis;
+        SchistusRuina  ruina;
        StatuaStructor* structor;
-                 i32  n;
-    Piscina* piscina = _piscina();
+                  i32  n;
+              Piscina* piscina = _piscina();
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
@@ -196,13 +197,13 @@ _sectio_ruina (
     structor = statua_structor_creare(piscina);
     CREDO_VERUM (schistus_vestem_parare(&petra, VERUM, structor,
         piscina, &vestis));
-    ruina.pes       = stereometria_vector(0.0f, 0.0f, 0.0f);
-    ruina.secundum  = stereometria_vector(1.0f, 0.0f, 0.0f);
-    ruina.foras     = stereometria_vector(0.0f, 0.0f, 1.0f);
-    ruina.longa     = 10.0f;
-    ruina.alta      = 3.0f;
-    ruina.tabula    = 3.0f;
-    ruina.semen     = I;
+    ruina.pes = stereometria_vector(0.0f, 0.0f, 0.0f);
+    ruina.secundum = stereometria_vector(1.0f, 0.0f, 0.0f);
+    ruina.foras = stereometria_vector(0.0f, 0.0f, 1.0f);
+    ruina.longa = 10.0f;
+    ruina.alta = 3.0f;
+    ruina.tabula = 3.0f;
+    ruina.semen = I;
     n = schistus_ruinam_struere(&ruina, &vestis, structor);
     CREDO_VERUM (n > XX);
     CREDO_VERUM (statua_structor_triangula(structor) > n * XX);
