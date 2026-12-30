@@ -1,5 +1,6 @@
 /* oppidum_statua.c - vide oppidum_statua.h */
 #include "oppidum_statua.h"
+#include "oppidum_rete.h"
 #include "fixus.h"
 #include "muri.h"
 #include "muri_statua.h"
@@ -831,8 +832,7 @@ _ostium (
 }
 
 /* fenestrae et ianua faciei a ad b, a limine ad cornicem */
-/* an apertura muri in situ q, altitudinibus imum..summum, arcum viae
- * tangat: pes eius et conclave supra parietem operiunt */
+/* an apertura in situ q arcum viae tangat (oppidum_rete.h) */
 interior b32
 _sub_arcu (
     constans Oppidum* o,
@@ -841,30 +841,16 @@ _sub_arcu (
                  f32  imum,
                  f32  summum)
 {
-    s32 k;
+    f32 u = (f32)OPPIDUM_UNITAS;
 
-    per (k = ZEPHYRUM; k < o->arcuum; k++)
-    {
-        constans OppidumArcus* a = &o->arcus[k];
-          f32 x0 = _f(a->x[ZEPHYRUM]) - semi;
-          f32 x1 = _f(a->x[I]) + semi;
-          f32 z0 = (_f(a->z[ZEPHYRUM]) + _f(a->z[I])) * 0.5f - 1.0f;
-          f32 z1 = (_f(a->z[II]) + _f(a->z[III])) * 0.5f + 1.0f;
-
-        /* pes cuneorum: radius fere dimidia latitudo viae */
-        si (   q.x > x0 && q.x < x1 && q.z > z0 && q.z < z1
-            && summum > _f(a->imum) - (z1 - z0) * 0.5f - 0.5f
-            && imum < _f(a->summum) + 0.8f)
-        {
-            redde VERUM;
-        }
-    }
-    redde FALSUM;
+    redde oppidum_sub_arcu(o, (s32)(q.x * u), (s32)(q.z * u),
+        (s32)(semi * u), (s32)(imum * u), (s32)(summum * u));
 }
 
 interior vacuum
 _faciem_pingere (
      constans Oppidum* o,
+ constans OppidumAedificium* a_domus,
     StatuaStructor* s,
              Locus  a,
              Locus  b,
@@ -879,6 +865,7 @@ _faciem_pingere (
     s32 columnae  = (s32)(lata / 2.9f);
     s32 tabulata  = (s32)((cornix - limen + 0.8f) / TABULATUM);
     s32 locus_ianuae;
+    OppidumIanuaSitus situs;
     /* alia domus multas fenestras habet, alia paucas */
     f32 copia   = 0.42f + 0.4f * _fors(semen, RIVUS_FENESTRAE, 9000);
     /* valvae: dimidia fere pars domuum, color unus cuique */
@@ -897,21 +884,14 @@ _faciem_pingere (
     {
         tabulata = I;
     }
-    locus_ianuae = (s32)(_fors(semen, RIVUS_FENESTRAE, facies * C)
-        * (f32)columnae);
-    /* ianua arcum vitat, si columna alia vacat */
-    per (i = ZEPHYRUM; ianua && i < columnae; i++)
+    /* ianua ex consilio: eadem quam incolae petunt */
+    ianua = ianua && oppidum_ianuam_locare(o, a_domus, facies == II,
+        &situs);
+    si (ianua)
     {
-        s32 c = (locus_ianuae + i) % columnae;
-        f32 t = ((f32)c + 0.5f + 0.42f * (_fors(semen, RIVUS_FENESTRAE,
-            facies * C + (i32)c + I + 1000) - 0.5f)) / (f32)columnae;
-
-        si (!_sub_arcu(o, _inter(a, b, t), 1.0f, limen, limen + 3.3f))
-        {
-            locus_ianuae = c;
-            frange;
-        }
+        columnae = situs.columnae;
     }
+    locus_ianuae = ianua ? situs.columna : -I;
     per (k = ZEPHYRUM; k < tabulata; k++)
     {
         /* tabulata sursum dividuntur: summum sub cornice */
@@ -926,7 +906,8 @@ _faciem_pingere (
             si (k == ZEPHYRUM && ianua && i == locus_ianuae)
             {
                 _ostium(s, _fors(semen, RIVUS_VALVAE, II) < 0.6f
-                    ? COLOR_LIGNUM + II : lignum, a, b, intus, t, 1.5f,
+                    ? COLOR_LIGNUM + II : lignum, a, b, intus,
+                    (f32)situs.pars / (f32)FIXUS_UNUM, 1.5f,
                     limen - 0.3f, limen + 3.0f);
             }
             alioquin si (_fors(semen, RIVUS_FENESTRAE, n)
@@ -1460,9 +1441,9 @@ _domum (
     _prisma(p->gressus, ZEPHYRUM, l, imum, summum);
     _tectum(p->pictura, tegulae, paries, l, cornix, _f(a->fastigium),
         a->tectum, 0.12f);
-    _faciem_pingere(p->oppidum, p->pictura, l[III], l[II], intus,
+    _faciem_pingere(p->oppidum, a, p->pictura, l[III], l[II], intus,
         _f(a->limen_inferum), cornix, a->ianua_inferior, a->semen, I);
-    _faciem_pingere(p->oppidum, p->pictura, l[ZEPHYRUM], l[I], intus,
+    _faciem_pingere(p->oppidum, a, p->pictura, l[ZEPHYRUM], l[I], intus,
         _f(a->limen_superum), cornix, a->ianua_superior, a->semen, II);
     si (a->series == p->oppidum->praecepta.viae)
     {

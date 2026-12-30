@@ -33,6 +33,7 @@
 #include "oppidum_statua.h"
 #include "oppidum_clivus.h"
 #include "oppidum_iudicium.h"
+#include "oppidum_rete.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -750,7 +751,6 @@ _unum_metiri (
     per (j = ZEPHYRUM; j < o->aedificiorum; j++)
     {
         constans OppidumAedificium* a = &o->aedificia[j];
-        s32 k;
 
         per (k = ZEPHYRUM; k < IV; k++)
         {
@@ -899,6 +899,180 @@ _iudicare (
 }
 
 /* ==================================================
+ * Rete: vitia, et altitudines contra superficiem quae calcatur
+ * ================================================== */
+
+/* altitudo tabulae gressus (aut soli) ad (x, z), quae ad y proxima */
+interior f32
+_calcata (
+    constans OppidumPars* partes,
+                     i32  numerus,
+        constans Oppidum* o,
+                     f32  x,
+                     f32  z,
+                     f32  y)
+{
+    f32 optima = (f32)oppidum_solum(o, (s32)(x * (f32)U), (s32)(z
+        * (f32)U)) / (f32)U;
+    i32 k;
+    i32 i;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        constans Statua* s = partes[k].gressus;
+
+        per (i = ZEPHYRUM; s && i + II < s->indicum; i += III)
+        {
+            constans f32* a = &s->positiones[III * s->indices[i]];
+            constans f32* b = &s->positiones[III * s->indices[i + I]];
+            constans f32* c = &s->positiones[III * s->indices[i + II]];
+            f32 d = (b[0] - a[0]) * (c[2] - a[2])
+                - (c[0] - a[0]) * (b[2] - a[2]);
+            f32 u;
+            f32 v;
+            f32 h;
+
+            si (fabs((f64)d) < 1e-6)
+            {
+                perge;
+            }
+            u = ((x - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (z
+                - a[2])) / d;
+            v = ((b[0] - a[0]) * (z - a[2]) - (x - a[0]) * (b[2]
+                - a[2])) / d;
+            si (u < 0.0f || v < 0.0f || u + v > 1.0f)
+            {
+                perge;
+            }
+            h = a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1]);
+            si (fabs((f64)(h - y)) < fabs((f64)(optima - y)))
+            {
+                optima = h;
+            }
+        }
+    }
+    redde optima;
+}
+
+interior s32
+_rete (
+     Piscina* piscina,
+    Optiones* q)
+{
+    s32 summa      = ZEPHYRUM;
+    s32 stationes[VI];
+    s32 angusta    = ZEPHYRUM;
+    s32 malae      = ZEPHYRUM;
+    s32 mensurae   = ZEPHYRUM;
+    f64 pessima    = 0.0;
+    s32 k;
+    s32 i;
+
+    memset(stationes, ZEPHYRUM, magnitudo(stationes));
+    per (k = ZEPHYRUM; k < q->semina; k++)
+    {
+              PiscinaNotatio  ante = piscina_notare(piscina);
+                 OppidumPars  partes[OPPIDUM_PARTES_MAXIMAE];
+                         i32  numerus;
+        OppidumRetisIudicium  e;
+                 OppidumRete* r;
+                     Oppidum* o = oppidum_struere(piscina,
+                         &q->praecepta, oppidum_clivi_altitudo,
+                         &q->clivus);
+
+        r = o ? oppidum_rete_struere(piscina, o) : NIHIL;
+        si (!r || !oppidum_rete_iudicare(piscina, o, r, &e))
+        {
+            printf("semen %u: rete nullum\n",
+                (insignatus integer)q->praecepta.semen);
+            redde I;
+        }
+        si (e.vitia || q->semina <= X)
+        {
+            printf("semen %u: puncta %d  itinera %d  ianuae %d  "
+                "stationes %d | disiuncta %d  turris %d  ianuae "
+                "clausae %d  in muro %d  stationes malae %d  angusta "
+                "%d  (%.1f, %.1f)\n",
+                (insignatus integer)q->praecepta.semen,
+                (integer)r->punctorum, (integer)r->iterum,
+                (integer)r->ianuarum, (integer)r->stationum,
+                (integer)e.disiuncta, (integer)e.turres_clausae,
+                (integer)e.ianuae_clausae, (integer)e.in_muro,
+                (integer)e.stationes_malae, (integer)e.angusta, (f64)e.x
+                / (f64)U, (f64)e.z / (f64)U);
+        }
+        per (i = ZEPHYRUM; i < r->ianuarum; i++)
+        {
+            constans OppidumRetisIanua* d = &r->ianuae[i];
+
+            si (d->punctum < ZEPHYRUM)
+            {
+                printf("    ianua clausa: domus %d series %d (%.1f, "
+                    "%.1f, %.1f) versus (%d, %d), ante eam %.2f\n",
+                    (integer)d->aedificium,
+                    (integer)o->aedificia[d->aedificium].series,
+                    (f64)d->x / (f64)U, (f64)d->y / (f64)U, (f64)d->z
+                    / (f64)U, (integer)d->d_x, (integer)d->d_z,
+                    (f64)oppidum_obstaculum(o, d->x + d->d_x * U
+                    / OPPIDUM_RETIS_DIRECTIO, d->z + d->d_z * U
+                    / OPPIDUM_RETIS_DIRECTIO) / (f64)U);
+            }
+        }
+        summa    += e.vitia;
+        angusta  += e.angusta;
+        per (i = ZEPHYRUM; i < r->stationum; i++)
+        {
+            stationes[r->stationes[i].genus]++;
+        }
+        numerus = oppidum_statuas_struere(piscina, o, NIHIL, NIHIL,
+            OPPIDUM_GRADUUM, partes);
+        per (i = ZEPHYRUM; i < r->punctorum + r->stationum; i++)
+        {
+            b32 statio = i >= r->punctorum;
+            s32 j      = statio ? i - r->punctorum : i;
+            f32 x = (f32)(statio ? r->stationes[j].x : r->puncta[j].x)
+                / (f32)U;
+            f32 y = (f32)(statio ? r->stationes[j].y : r->puncta[j].y)
+                / (f32)U;
+            f32 z = (f32)(statio ? r->stationes[j].z : r->puncta[j].z)
+                / (f32)U;
+            f64 d = fabs((f64)(_calcata(partes, numerus, o, x, z, y)
+                - y));
+
+            mensurae++;
+            pessima = d > pessima ? d : pessima;
+            si (d > 0.35)
+            {
+                si (malae < XL)
+                {
+                    printf("    altitudo: semen %u (%.1f, %.1f, %.1f) "
+                        "differt %.2f %s genus %d calcata %.2f solum %.2f\n",
+                        (insignatus integer)q->praecepta.semen, (f64)x,
+                        (f64)y, (f64)z, d, statio ? "statio" : "",
+                        statio ? (integer)r->stationes[j].genus : -1,
+                        (f64)_calcata(partes, numerus, o, x, z, y),
+                        (f64)oppidum_solum(o, (s32)(x * (f32)U),
+                        (s32)(z * (f32)U)) / (f64)U);
+                }
+                malae++;
+            }
+        }
+        q->praecepta.semen++;
+        q->clivus.semen++;
+        piscina_reficere(piscina, ante);
+    }
+    printf("semina %d, vitia %d, itinera angusta %d; altitudines %d, "
+        "malae %d, pessima %.2f\n", (integer)q->semina, (integer)summa,
+        (integer)angusta, (integer)mensurae, (integer)malae, pessima);
+    printf("stationes: area %d  ianua %d  ecclesia %d  specula %d  "
+        "puteus %d  porta %d\n", (integer)stationes[ZEPHYRUM],
+        (integer)stationes[I], (integer)stationes[II],
+        (integer)stationes[III], (integer)stationes[IV],
+        (integer)stationes[V]);
+    redde summa + malae;
+}
+
+/* ==================================================
  * Concursus: facies fere coplanares (pixela vacillantia)
  * ================================================== */
 
@@ -1042,11 +1216,12 @@ principale (
         || (strcmp(argv[I], "pingere") && strcmp(argv[I], "enumerare")
             && strcmp(argv[I], "iudicare")
             && strcmp(argv[I], "metiri")
-            && strcmp(argv[I], "concursus")))
+            && strcmp(argv[I], "concursus")
+            && strcmp(argv[I], "rete")))
     {
         fprintf(stderr,
             "usus: oppidum pingere -o VIA.png | enumerare | iudicare | "
-            "metiri | concursus "
+            "metiri | concursus | rete "
             "[-semen N] [-collis N] [-latitudo N] [-longitudo N] "
             "[-viae N] [-turris N] [-suburbium N] [-gradus N] "
             "[-scala N]\n");
@@ -1068,6 +1243,12 @@ principale (
     si (strcmp(argv[I], "metiri") == ZEPHYRUM)
     {
         exitus = _metiri(piscina, &q) ? ZEPHYRUM : I;
+        piscina_destruere(piscina);
+        redde exitus;
+    }
+    si (strcmp(argv[I], "rete") == ZEPHYRUM)
+    {
+        exitus = _rete(piscina, &q) == ZEPHYRUM ? ZEPHYRUM : I;
         piscina_destruere(piscina);
         redde exitus;
     }

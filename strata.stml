@@ -66,8 +66,9 @@
              moduli="proscaenium ligamina"/>
     <familia titulus="statua"
              moduli="statua statua_pictura statua_glb statua_glb_scriptor
-                     statua_structor statua_concursus statua_mensura statua_iunctio statua_copia statua_locatae statua_pictrix
-                     statua_pictrix_umbratores stereometria"/>
+                     statua_structor statua_concursus statua_mensura
+                     statua_iunctio statua_copia statua_locatae
+                     statua_pictrix statua_pictrix_umbratores stereometria"/>
     <familia titulus="particulae" moduli="particulae"/>
     <familia titulus="auditus" moduli="mixtura auditus"/>
     <familia titulus="musica" moduli="concentus cantor carmen carmina_infixum cantus comitatus acordum"
@@ -265,7 +266,7 @@
     <familia titulus="oppidum"
              descriptio="oppidum in clivo: consilium ex semine et terra, statuae, texturae, iudicium, mundus probationis"
              moduli="oppidum oppidum_clivus oppidum_iudicium oppidum_locus
-                     oppidum_materia oppidum_statua"
+                     oppidum_materia oppidum_rete oppidum_statua"
              plagulae="tools/oppidum.c"/>
     <familia titulus="castra" moduli="castra"
              descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>
