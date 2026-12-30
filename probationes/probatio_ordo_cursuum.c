@@ -296,10 +296,12 @@ _sectio_tabula (
     t.petita    = MMXXVI;
     t.terminus  = LX;
     t.petitum   = "abc";
+    t.mensura   = VERUM;
     n           = ordo_tesseram_creare(sedes, &t, p);
     CREDO_AEQUALIS_I32 (n, I);
     CREDO_NECESSE (ordo_tesseram_legere(sedes, n, &lecta, p));
     CREDO_VERUM (lecta.gravis);
+    CREDO_VERUM (lecta.mensura);
     CREDO_AEQUALIS_S64 (lecta.petita, MMXXVI);
     CREDO_AEQUALIS_S64 (lecta.terminus, LX);
     CREDO_VERUM (strcmp(lecta.arbor, "/arbor cum spatio") == ZEPHYRUM);

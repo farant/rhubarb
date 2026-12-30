@@ -743,11 +743,12 @@ ordo_tesseram_creare (
     }
     sprintf(textus,
         "gravis=%d\npetita=%lld\nterminus=%lld\narbor=%s\nscopus=%s\n"
-        "fixae=%s\ntransit=1\npetitum=%s\n", (integer)forma->gravis,
+        "fixae=%s\ntransit=1\nmensura=%d\npetitum=%s\n",
+        (integer)forma->gravis,
         forma->petita,
         forma->terminus, _versum_facere(forma->arbor, piscina),
         _versum_facere(forma->scopus, piscina), forma->fixae,
-        forma->petitum);
+        (integer)forma->mensura, forma->petitum);
     si (!ordo_plagulam_scribere(
             ordo_via(sedes, "cursus", n, "tessera", piscina), textus,
             piscina))
@@ -789,6 +790,8 @@ ordo_tesseram_legere (
             piscina), piscina),
         "coeptum", piscina);
     tessera->transit = _campum_legere(t, "transit", piscina)[0]
+        == '1';
+    tessera->mensura = _campum_legere(t, "mensura", piscina)[0]
         == '1';
     tessera->coepta    = _numerum_legere(
         _campum_legere(s, "coepta", piscina));

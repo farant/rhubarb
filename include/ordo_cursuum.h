@@ -67,7 +67,11 @@ nomen structura {
      constans character* fixae;       /* suitae quae "/tmp/" manu
                                       * scribunt: ' a b ' aut "" */
      constans character* causa;       /* cur exspectet */
-                    b32  transit;    /* custos eius transitum novit;
+                    b32  mensura;    /* tempora metitur: gravis, et
+                                      * aedificationes ei cedunt
+                                      * (ordo.sh -quies); programma
+                                      * prius: FALSUM */
+                    b32 transit;    /* custos eius transitum novit;
                                       * programma prius: FALSUM */
     constans character* petitum;    /* commissum cum petita est; "" =
                                       * ignotum */
