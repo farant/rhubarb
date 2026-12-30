@@ -53,9 +53,9 @@ nomen structura {
     StereometriaVector os;
     StereometriaVector bucinae_origo;
     StereometriaVector bucinae_axis;
-    f32 inclinatio;    /* bracchii quieti, radiani */
-    b32 umbella;       /* in laeva: terram pulsat */
-    b32 bucinator;
+                   f32 inclinatio;    /* bracchii quieti, radiani */
+                   b32 umbella;       /* in laeva: terram pulsat */
+                   b32 bucinator;
 } Natura;
 
 nomen vacuum (*Lex) (constans Natura* n, f32 tempus, Habitus* h);
@@ -198,6 +198,7 @@ _quaternio (
         stereometria_quaternio_multiplicare(x, z));
 }
 
+
 /* ==================================================
  * Bracchium ad locum ductum
  * ================================================== */
@@ -209,7 +210,7 @@ _ab_ad (
     StereometriaVector b)
 {
     StereometriaVector c = stereometria_crux(a, b);
-    f32 d = stereometria_productum(a, b);
+                   f32 d = stereometria_productum(a, b);
 
     d = d > 1.0f ? 1.0f : d < -1.0f ? -1.0f : d;
     redde stereometria_quaternio_ex_axe(c, (f32)acos((f64)d));
@@ -249,8 +250,8 @@ _manum_ducere (
     latera  = stereometria_normalizare(stereometria_subtrahere(latera,
         stereometria_scalare(axis, stereometria_productum(latera,
             axis))));
-    c        = (a * a + l * l - b * b) / (2.0f * a * l);
-    c        = c > 1.0f ? 1.0f : c < -1.0f ? -1.0f : c;
+    c = (a * a + l * l - b * b) / (2.0f * a * l);
+    c = c > 1.0f ? 1.0f : c < -1.0f ? -1.0f : c;
     cubitus  = stereometria_addere(stereometria_scalare(axis, a * c),
         stereometria_scalare(latera, a * (f32)sqrt((f64)(1.0f - c
             * c))));
@@ -261,8 +262,8 @@ _manum_ducere (
             stereometria_scalare(axis, l), cubitus)));
     residuum = stereometria_quaternio_revertere(inferius,
         stereometria_scalare(axis, (d - l) * vis));
-    h->ductum[latus]             = vis;
-    h->membra[latus][ZEPHYRUM]   = superius;
+    h->ductum[latus]            = vis;
+    h->membra[latus][ZEPHYRUM]  = superius;
     h->membra[latus][I]          = stereometria_quaternio_multiplicare(
         stereometria_quaternio_coniugare(superius), inferius);
     h->membra[latus][II]         = stereometria_quaternio_multiplicare(
@@ -334,23 +335,22 @@ _pannum_sequi (
         ? posterius : 0.0f), obliquum, 0.0f);
 }
 
-
 /* umbella ut baculum: semel per cyclum, cum pede dextro, cuspis terram
  * tangit et ibi manet dum corpus praeterit. @p: phasis gressus */
 interior vacuum
 _umbellam_pulsare (
              Habitus* h,
-    constans Natura* n,
-                f32  p)
+     constans Natura* n,
+                 f32  p)
 {
     StereometriaQuaternio corpus = _quaternio(h->gyrus[INCOLAE_CORPUS]);
-    StereometriaQuaternio tilt;
+    StereometriaQuaternio declinatio;
        StereometriaVector manus;
                       f32 sursum = 0.0f;
                       f32 z;
                       f32 a;
 
-    p  = p + 0.5f;
+    p = p + 0.5f;
     p -= (f32)floor((f64)p);
     si (p < 0.5f)
     {
@@ -370,17 +370,19 @@ _umbellam_pulsare (
             n->cubitus) + stereometria_longitudo(n->manus)) * 0.97f,
         UMBELLAE_LONGITUDO * (f32)cos((f64)a) + sursum, 0.12f + z
             * 0.45f);
-    tilt   = stereometria_quaternio_ex_axe(stereometria_vector(1.0f,
+    declinatio   =
+        stereometria_quaternio_ex_axe(stereometria_vector(1.0f,
         0.0f, 0.0f), -a);
     /* ex mundo in corpus motum */
-    manus = stereometria_subtrahere(manus, n->coxa);
-    manus.x -= h->motus[INCOLAE_CORPUS][ZEPHYRUM];
-    manus.y -= h->motus[INCOLAE_CORPUS][I];
-    manus.z -= h->motus[INCOLAE_CORPUS][II];
-    manus = stereometria_quaternio_revertere(corpus, manus);
+    manus    = stereometria_subtrahere(manus, n->coxa);
+    manus.x  -= h->motus[INCOLAE_CORPUS][ZEPHYRUM];
+    manus.y  -= h->motus[INCOLAE_CORPUS][I];
+    manus.z  -= h->motus[INCOLAE_CORPUS][II];
+    manus    = stereometria_quaternio_revertere(corpus, manus);
     _manum_ducere(h, n, ZEPHYRUM, manus,
         stereometria_quaternio_multiplicare(
-            stereometria_quaternio_coniugare(corpus), tilt), 1.0f);
+            stereometria_quaternio_coniugare(corpus), declinatio),
+            1.0f);
 }
 
 
@@ -426,8 +428,8 @@ _bucinam_canere (
     axis = stereometria_quaternio_vertere(_quaternio(
         h->gyrus[INCOLAE_CAPUT]), stereometria_vector(0.0f, 0.06f,
             1.0f));
-    axis = stereometria_normalizare(axis);
-    latus = stereometria_subtrahere(latus, n->coxa);
+    axis   = stereometria_normalizare(axis);
+    latus  = stereometria_subtrahere(latus, n->coxa);
     si (r < 1.05f)
     {
         u = r < PREHENSIO_TEMPUS ? 0.0f : _lenire((r - PREHENSIO_TEMPUS)
@@ -761,7 +763,6 @@ _corvus_ambulans (
  * Coctio
  * ================================================== */
 
-
 interior b32
 _oculus (
     i32 articulus)
@@ -1006,8 +1007,8 @@ _puncta_legere (
              constans Statua* statua,
     constans IncolaeMensurae* m)
 {
-    constans StatuaNodus* nodi = statua->nodi;
-                     f32  s    = 1.0f / m->scala;
+    constans StatuaNodus* nodi  = statua->nodi;
+                     f32  s     = 1.0f / m->scala;
                      i32  k;
 
     n->coxa = stereometria_scalare(nodi[INCOLAE_CORPUS].translatio, s);
@@ -1097,10 +1098,10 @@ incola_motus_addere (
     _puncta_legere(&n, statua, &m);
     n.umbella    = p->laeva == INCOLAE_RES_UMBELLA;
     n.bucinator  = (p->ornatus & INCOLAE_ORNATUS_BUCINA) != ZEPHYRUM;
-    n.crus      = m.crus / m.scala;
-    n.passus    = _passus(p);
-    n.speculum  = p->semen % II ? 1.0f : -1.0f;
-    n.laeva     = p->laeva ? 0.3f : 1.0f;
+    n.crus       = m.crus / m.scala;
+    n.passus     = _passus(p);
+    n.speculum   = p->semen % II ? 1.0f : -1.0f;
+    n.laeva      = p->laeva ? 0.3f : 1.0f;
     /* diarium ostentatur */
     n.dextra    = p->dextra && p->dextra != INCOLAE_RES_DIARIUM ? 0.3f
         : 1.0f;

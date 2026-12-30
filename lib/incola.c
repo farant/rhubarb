@@ -1455,7 +1455,8 @@ _anulus_corporis (
     m = m < 0.0f ? 0.0f : m > 1.0f ? 1.0f : m;
     redde _anulus(0.0f, y, a->z + (b->z - a->z) * m,
         (a->rx + (b->rx - a->rx) * m) * p->ambitus + ultra,
-        (a->radius_z + (b->radius_z - a->radius_z) * m) * p->ambitus + ultra);
+        (a->radius_z + (b->radius_z - a->radius_z) * m) * p->ambitus
+            + ultra);
 }
 
 interior StereometriaVector
@@ -3925,7 +3926,6 @@ _balteum (
         -180.0f, 180.0f, NIHIL);
 }
 
-
 /* quantum bracchium quietum a corpore absit: res gestae vestem non
  * tangant */
 interior f32
@@ -4255,9 +4255,9 @@ _tubum (
 
         a[k].centrum  = _v(origo.x + axis.x * d, origo.y + axis.y * d,
             origo.z + axis.z * d);
-        a[k].u        = stereometria_scalare(u, r);
-        a[k].v        = stereometria_scalare(v, r);
-        a[k].dentes   = 0.0f;
+        a[k].u       = stereometria_scalare(u, r);
+        a[k].v       = stereometria_scalare(v, r);
+        a[k].dentes  = 0.0f;
     }
     incola_fabrica_anulos(f->f, articulus, P_BUCINA, a, XIV, X, -180.0f,
         180.0f, regio);
@@ -4826,9 +4826,9 @@ incola_struere (
                          Piscina* piscina)
 {
          Statua* statua;
-          Faber f;
-    IncolaRegio regiones[X];
-            i32 k;
+          Faber  f;
+    IncolaRegio  regiones[X];
+            i32  k;
 
     f.p = p;
     f.f = incola_fabrica_creare(piscina, _pingere, p);

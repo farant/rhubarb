@@ -251,8 +251,8 @@ _mensuras_scribere (
 
     per (j = ZEPHYRUM; j < III; j++)
     {
-        minima[j]  = 1000.0f;
-        maxima[j]  = -1000.0f;
+        minima[j] = 1000.0f;
+        maxima[j] = -1000.0f;
     }
     statua_positura(statua, -1, 0.0f, matrices);
     per (n = ZEPHYRUM; n < statua->nodorum; n++)
@@ -281,8 +281,8 @@ _mensuras_scribere (
                     f32 q = e[j] * v[ZEPHYRUM] + e[IV + j] * v[I]
                         + e[VIII + j] * v[II] + e[XII + j];
 
-                    minima[j]  = q < minima[j] ? q : minima[j];
-                    maxima[j]  = q > maxima[j] ? q : maxima[j];
+                    minima[j] = q < minima[j] ? q : minima[j];
+                    maxima[j] = q > maxima[j] ? q : maxima[j];
                 }
             }
         }

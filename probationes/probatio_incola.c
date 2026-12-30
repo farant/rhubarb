@@ -203,9 +203,9 @@ _sectio_umbella (
                  Statua* s;
                     f32  duratio;
                     f32  via;
-                    f32  prior  = 0.0f;
-                    f32  lapsus = 0.0f;
-                    f32  altum  = 0.0f;
+                    f32  prior   = 0.0f;
+                    f32  lapsus  = 0.0f;
+                    f32  altum   = 0.0f;
                     i32  k;
 
     incola_vidua(&p);
