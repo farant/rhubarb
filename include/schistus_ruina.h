@@ -61,4 +61,3 @@ schistus_tabulas_struere (
                         i32  numerus);
 
 #endif /* SCHISTUS_RUINA_H */
-

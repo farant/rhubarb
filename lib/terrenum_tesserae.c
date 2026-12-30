@@ -546,10 +546,10 @@ _in_clivum (
                           + n_z * n_z));
 
     /* medium inter y et normalem: (0, 1, 0) x n et 1 + n.y */
-    q.x      = n_z / longitudo;
-    q.y      = 0.0f;
-    q.z      = -nx / longitudo;
-    q.w      = 1.0f + ny / longitudo;
+    q.x = n_z / longitudo;
+    q.y = 0.0f;
+    q.z = -nx / longitudo;
+    q.w = 1.0f + ny / longitudo;
     redde stereometria_quaternio_normalizare(q);
 }
 
@@ -577,16 +577,16 @@ _saxum_locare (
                       f32 pars;
                       f32 radius;
                       f32 scala;
-                      b32 schistosum;
+                      b32 in_schisto;
 
-    h ^= h >> XIII;
-    h *= 0x5bd1e995u;
-    h ^= h >> XV;
-    schistosum = t->tabularum > ZEPHYRUM && _schistus_adest(t, res);
-    exitus->forma = schistosum ? TERRENUM_TESSERAE_SAXA_MAXIMA
+    h           ^= h >> XIII;
+    h           *= 0x5bd1e995u;
+    h           ^= h >> XV;
+    in_schisto  = t->tabularum > ZEPHYRUM && _schistus_adest(t, res);
+    exitus->forma = in_schisto ? TERRENUM_TESSERAE_SAXA_MAXIMA
         + h % t->tabularum : h % t->formarum;
-    gyrus = (f32)((h >> VIII) & 0xFFFFu) / 65536.0f * 6.2831853f;
-    pars = (f32)((h >> XXIV) & 0xFFu) / 255.0f;
+    gyrus  = (f32)((h >> VIII) & 0xFFFFu) / 65536.0f * 6.2831853f;
+    pars   = (f32)((h >> XXIV) & 0xFFu) / 255.0f;
     radius = (SAXI_RADIUS_MINIMUS + SAXI_RADIUS_AUCTUS * pars * pars)
         * res->scala;
     scala      = radius / t->formae[exitus->forma].radius;
@@ -594,7 +594,7 @@ _saxum_locare (
     rotatio.y  = (f32)sin((f64)(gyrus * 0.5f));
     rotatio.z  = 0.0f;
     rotatio.w  = (f32)cos((f64)(gyrus * 0.5f));
-    si (schistosum)
+    si (in_schisto)
     {
         /* tabula plana in clivo iacet, non in libra */
         rotatio = stereometria_quaternio_multiplicare(
@@ -603,7 +603,7 @@ _saxum_locare (
     exitus->locatio = stereometria_ex_trs(
         stereometria_vector(res->x,
             terrenum_altitudo(&t->regio, res->x, res->z)
-                - (schistosum ? 0.0f : SAXI_SEPULTURA * radius),
+                - (in_schisto ? 0.0f : SAXI_SEPULTURA * radius),
             res->z),
         rotatio, stereometria_vector(scala, scala, scala));
 }
@@ -2165,7 +2165,8 @@ _tabulas_solutas_parare (
         per (genus = TERRENUM_MOLES_LAMINA;
             genus <= TERRENUM_MOLES_FRACTURA; genus++)
         {
-            constans TerrenumRupesMateria* m = &t->mores.schistus[genus];
+            constans TerrenumRupesMateria* m =
+                &t->mores.schistus[genus];
 
             si (   !_materia_adest(m) || !m->normales || !m->physica
                 || j + SCHISTI_TABULAE > statua->texturarum)

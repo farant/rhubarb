@@ -376,9 +376,11 @@ schistus_tabulas_struere (
     per (k = ZEPHYRUM; k < numerus; k++)
     {
         f32 brevior = longa * (k ? 0.72f - 0.12f * (f32)(k - I) : 1.0f);
-        f32 motus_x  = _fortuna(&r, (s32)k, ZEPHYRUM, RIVUS_LOCI) - 0.5f;
-        f32 motus_z  = _fortuna(&r, (s32)k, I, RIVUS_LOCI) - 0.5f;
-        f32 nutus_x  = _fortuna(&r, (s32)k, ZEPHYRUM, RIVUS_SITUS) - 0.5f;
+        f32 motus_x = _fortuna(&r, (s32)k, ZEPHYRUM, RIVUS_LOCI)
+            - 0.5f;
+        f32 motus_z = _fortuna(&r, (s32)k, I, RIVUS_LOCI) - 0.5f;
+        f32 nutus_x = _fortuna(&r, (s32)k, ZEPHYRUM, RIVUS_SITUS)
+            - 0.5f;
         f32 nutus_z  = _fortuna(&r, (s32)k, I, RIVUS_SITUS) - 0.5f;
         f32 vis      = k ? 0.4f : 0.0f;
 
