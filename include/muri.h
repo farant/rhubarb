@@ -53,7 +53,8 @@
 #define MURI_STRATA            III
 #define MURI_VERTICES_MAXIMI   LXIV
 #define MURI_SEGMENTA_MAXIMA   CCLVI
-#define MURI_FORAMINA_MAXIMA   VI
+#define MURI_FORAMINA_MAXIMA   VI      /* per segmentum */
+#define MURI_FENESTRAE_MAXIMAE XXXII   /* per consilium */
 
 /* status cellulae */
 enumeratio {
@@ -108,6 +109,17 @@ nomen structura {
     f64 radius;
 } MuriVertex;
 
+/* apertura in cursu recto: fenestra aut ostium. Limen superum
+ * bibliotheca ipsa ponit */
+nomen structura {
+    s32 cursus;         /* index anguli unde cursus incipit */
+    f64 s;              /* medium: distantia ab eo angulo */
+    s32 imum;           /* ordines supra ordinem cursus, inclusi;
+                         * ostium: negativum, ut humum attingat */
+    s32 summum;
+    f64 latitudo;       /* dimidia */
+} MuriFenestra;
+
 /* consilium viae unius */
 nomen structura {
            b32 clausus;
@@ -118,14 +130,18 @@ nomen structura {
     MuriVertex turris;
            s32 vertices_numerus;
     MuriVertex vertices[MURI_VERTICES_MAXIMI];
+             s32 fenestrae_numerus;
+    MuriFenestra fenestrae[MURI_FENESTRAE_MAXIMAE];
 } MuriConsilium;
 
-/* apertura in segmento: fenestra aut ostium */
+/* apertura in segmento: fenestra aut ostium. In praeceptis turrium s
+ * PARS longitudinis est (0 .. 1) */
 nomen structura {
     f64 s;              /* medium, a principio segmenti */
     s32 imum;           /* ordines supra ordinem cursus, inclusi */
     s32 summum;
-    f64 latitudo;       /* dimidia, in locis */
+    f64 loci;           /* dimidia latitudo: tot loci ... */
+    f64 latitudo;       /* ... et tot unitates */
 } MuriForamen;
 
 /* pars viae: recta aut arcus */
@@ -184,6 +200,15 @@ nomen structura {
           s32 ruinae;
           i32 semen;
           f64 facilis;         /* angulus accessus lenissimi */
+    /* porta (MuriConsilium.porta) */
+          f64 porta_latitudo;  /* dimidia */
+          f64 porta_limen;     /* quantum trabs ultra eam pateat */
+          s32 porta_ordines;   /* altitudo; muro humili minor */
+    /* fenestrae turrium (s: pars arcus); numerus 0: nullae */
+          s32 turris_foramina_numerus;       /* turris in angulo */
+  MuriForamen turris_foramina[MURI_FORAMINA_MAXIMA];
+          s32 sola_foramina_numerus;         /* turris sola */
+  MuriForamen sola_foramina[MURI_FORAMINA_MAXIMA];
 } MuriPraecepta;
 
 /* altitudo humi in puncto */
@@ -273,7 +298,8 @@ muri_praecepta_ordinaria (
  * totus cum ostio et fenestris.
  *
  * Redde: FALSUM si argumentum NIHIL, vertices pauciores quam II aut
- *        plures quam MURI_VERTICES_MAXIMI, aut segmenta non capiunt
+ *        plures quam MURI_VERTICES_MAXIMI, fenestra in cursu qui non est
+ *        aut extra eum, aut segmenta (foramina) non capiunt
  */
 b32
 muri_viam_ducere (
