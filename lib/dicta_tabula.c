@@ -133,3 +133,38 @@ dicta_verbum_invenire (
     }
     redde -I;
 }
+
+b32
+dicta_verba_discere (
+           DictaTabula* t,
+    constans character* indices,
+                chorda* malum)
+{
+    i32 k;
+
+    si (strcmp(indices, "all") == ZEPHYRUM)
+    {
+        per (k = ZEPHYRUM; k < t->verborum; k++)
+        {
+            t->verba[k].inventum = VERUM;
+        }
+        redde VERUM;
+    }
+    dum (*indices)
+    {
+        i32 mensura = (i32)strcspn(indices, ",");
+        s32 verbum;
+
+        malum->datum    = (i8*)(memoriae_index)indices;
+        malum->mensura  = mensura;
+        verbum          = dicta_verbum_invenire(t, *malum);
+        si (verbum < ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+        t->verba[verbum].inventum  = VERUM;
+        indices                    += mensura;
+        indices                    += *indices == ',' ? I : ZEPHYRUM;
+    }
+    redde VERUM;
+}

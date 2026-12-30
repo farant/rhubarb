@@ -54,3 +54,16 @@
   the screen; only the changed part travels, only when it changed.
 - `probatio_lamina` compares it with `pictrix_tabulam_pingere` pixel by
   pixel; it needs a real graphics card (macOS, Windows).
+
+## 2026-12-30: the outdoor merchant speaks (`sermo_mercatoris`)
+
+- The language pack moved to `linguae/iaponica` (it was a test fixture).
+- In the walker the head moves on the screen all the time. Redrawing the
+  bubble for that would cost milliseconds per frame, so it is drawn into
+  a small table of its own and `lamina_locare` only moves it. At a
+  screen edge the bubble stays inside and its tail no longer reaches the
+  head; accepted, because redrawing would be needed otherwise.
+- `loquela` compares the new text with the old one to keep letters that
+  are already spoken. Lines with a price are written into two buffers in
+  turn, or the comparison would look at the same memory twice.
+- How a player learns words is not here. `-verba` and `-kana` stand in.

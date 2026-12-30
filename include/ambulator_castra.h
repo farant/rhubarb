@@ -36,6 +36,7 @@
 #include "merces_pictura.h"
 #include "mercator_pictura.h"
 #include "peculium.h"
+#include "sermo_mercatoris.h"
 #include "piscina.h"
 #include "statua.h"
 #include "statua_locatae.h"
@@ -165,6 +166,15 @@ ambulator_castra_pingere (
                          s32  latitudo,
                          s32  altitudo,
           constans character* bulla);
+
+/* quod mercator proximus de lusore videt, post ambulator_castra_gradui;
+ * nullus prope: locus 0. pluit vocans addit */
+vacuum
+ambulator_castra_sermo (
+    constans AmbulatorCastra* a,
+           constans Peculium* peculium,
+      constans PeculiumMores* mores,
+                 SermoStatus* status);
 
 /* mercatores, foci, cistae, mensae in conspectu */
 vacuum

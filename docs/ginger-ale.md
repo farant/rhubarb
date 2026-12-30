@@ -90,6 +90,34 @@ What a game opens at the start, and its controls.
 | `proscaenium` | Opens window, graphics and gamepad in the right order, and closes them again. | `proscaenium_fenestram_aperire(&p, piscina, &configuratio)` |
 | `ligamina` | Binds keys and buttons to named actions: held, or just pressed. | `ligamina_ictum(&l, ACTIO_SALIT)` |
 
+### `lamina`
+
+A picture that stays on the screen.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `lamina` | Keeps one rectangle of a pixel table on the graphics card and draws it each frame. It is sent again only when you say it changed; moving it costs nothing. | `lamina_initiare(&l, pictrix)`, `lamina_renovare(&l, table, x, y, w, h, piscina)` on a change, then `lamina_pingere(&l)` each frame |
+| `lamina_umbratores` | Its shader text. Generated. | `UMBRATOR_LAMINA_HLSL` |
+
+### `textus`
+
+Text from real font files, in Japanese first, with readings, English
+under the words a player has found and sounds over the letters learned.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `loquela` | A character speaks: one line in a bubble over the head, letter by letter. | `loquela_dicere(&l, text, words, n, w, h)`, then `loquela_gradui` and `loquela_pingere` |
+| `dictum` | Lays out one marked line (`[id\|written\|reading]`). Learning a word never moves the line. | `dictum_componere(&d, text, words, n, &form, piscina)` |
+| `dicta_tabula` | Reads words and lines from two TSV files. | `dicta_tabulam_legere(&t, words, lines, &bad, piscina)` |
+| `kana` | Hiragana and katakana: which letters make one sound, and what a player has learned of them. | `kana_unitas(text, at, &known, &unit)` |
+| `bulla` | Draws the speech bubble and its tail. | `bulla_pingere(&b, pixels, w, h, piscina)` |
+| `glyphotheca` | Keeps drawn letters for reuse. | `glyphotheca_initiare(&g, piscina, n, bytes)` |
+| `runae_linea` | Where a line of any script may break (Unicode). | See `runae_linea.h` |
+| `runae_linea_tabulae` | Its tables. Generated. | |
+| `fusura` | Reads OpenType and TrueType fonts. | See `fusura.h` |
+| `lineamenta` | Outlines made of lines and curves. | See `lineamenta.h` |
+| `atramentum` | Fills outlines with exact coverage, the same bits on every computer. | `atramentum_pingere(&a, &outline, num, den, 0, piscina)` |
+
 ### `statua`
 
 3D models and drawing them.
@@ -489,6 +517,14 @@ The first of four parts of a tower defence map (with `caterva`, `turres` and
 | `mercator_pictura` | The merchant badger, the campfire and the crate, for any game: he greets, looks at the player and nods. | `mercator_picturam_struere(&p, piscina)`, then `mercator_actum_gradui` and `mercator_locare` |
 | `praeda_pictura` | Dropped acorns as models that spin on the ground and fly to you, smooth between fight steps. | `praedae_picturam_struere(&p, piscina)`, then `praedam_locare` each frame |
 | `merces_pictura` | The wares as models (crystal, boots, feather, shoes, berry), with a rug and a small table to lie on. | `merces_picturam_struere(&p, piscina)`, then `mercem_locare` |
+
+### `sermo_mercatoris`
+
+What a merchant says and when, in his own language.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `sermo_mercatoris` | He greets, names the real price, advises a poor customer, gives thanks, and talks when idle. Words and letters get English and sounds only once learned. Text comes from a language pack (`linguae/iaponica`). | `sermo_mercatoris_incipere(&s, "linguae/iaponica", piscina)`, `sermo_mercatoris_gradui(&s, &status, ms)`, then `sermo_mercatoris_pingere` after the scene |
 
 ### `nidi`
 

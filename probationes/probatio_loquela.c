@@ -12,7 +12,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define SEDES     "probationes/fixa/dictum/"
+#define SEDES     "linguae/iaponica/"
 #define LATITUDO  1280u
 #define ALTITUDO  720u
 #define PIXELA    (LATITUDO * ALTITUDO)

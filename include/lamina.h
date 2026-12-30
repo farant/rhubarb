@@ -55,6 +55,14 @@ lamina_renovare (
                          i32  altitudo,
                      Piscina* officina);
 
+/* picturam eandem alio loco: nihil ad machinam mittitur. Pictura tota
+ * intra schirmum maneat */
+vacuum
+lamina_locare (
+    Lamina* l,
+       i32  x,
+       i32  y);
+
 vacuum
 lamina_vacare (
     Lamina* l);

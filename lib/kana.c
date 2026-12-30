@@ -372,3 +372,37 @@ kana_signum_alterum (
 {
     redde (signum + KANA_PER_SCRIPTURAM) % KANA_SIGNA;
 }
+
+vacuum
+kana_textum_discere (
+    KanaScita* s,
+       chorda  textus)
+{
+    KanaUnitas u;
+           i32 locus = ZEPHYRUM;
+           i32 k;
+
+    si (textus.mensura == III && memcmp(textus.datum, "all", III)
+        == ZEPHYRUM)
+    {
+        per (k = ZEPHYRUM; k < KANA_SIGNA; k++)
+        {
+            kana_discere(s, k);
+        }
+        redde;
+    }
+    dum (kana_unitas(textus, locus, NIHIL, &u))
+    {
+        per (k = ZEPHYRUM; k < u.signorum; k++)
+        {
+            i32 intra = u.signa[k] % KANA_PER_SCRIPTURAM;
+
+            kana_discere(s, u.signa[k]);
+            si (intra == KANA_PUNCTA || intra == KANA_CIRCULUS)
+            {
+                kana_discere(s, kana_signum_alterum(u.signa[k]));
+            }
+        }
+        locus += u.mensura;
+    }
+}
