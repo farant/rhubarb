@@ -17,7 +17,8 @@
 #
 # Index (officina/probationes/fixa/scripta_paria.txt): via per lineam;
 # '#' commentarium; '!via | causa' = EXCLUSUM nominatum (numeratur et
-# dicitur, non curritur).
+# dicitur, non curritur); 'via -- verba...' = eadem argumenta
+# programmatis lateri utrique (verba spatiis divisa; M6 III.1).
 #
 # Per programma:
 #   I.   nativum aedificatur (clang -std=c89 | cl /TC) et currit;
@@ -136,7 +137,11 @@ while IFS= read -r linea || [ -n "$linea" ]; do
         exclusa=$((exclusa + 1))
         continue
     fi
-    via="$linea"
+    via="${linea%% -- *}"
+    declare -a VERBA=()
+    if [ "$via" != "$linea" ]; then
+        read -r -a VERBA <<< "${linea#* -- }"
+    fi
     if [ -n "$FILTRUM" ] && [[ "$via" != *"$FILTRUM"* ]]; then
         continue
     fi
@@ -170,10 +175,10 @@ while IFS= read -r linea || [ -n "$linea" ]; do
         imparia=$((imparia + 1))
         continue
     fi
-    "./$basis$NATIVI_SUFFIXUM" > "$basis.nat.txt" 2> "$basis.nat.err" < /dev/null
+    "./$basis$NATIVI_SUFFIXUM" ${VERBA[@]+"${VERBA[@]}"} > "$basis.nat.txt" 2> "$basis.nat.err" < /dev/null
     codex_nativus=$?
     "$INTERPRES" -mora "$MORA" -cursus "$via" \
-        > "$basis.int.txt" 2> "$basis.int.err" < /dev/null
+        ${VERBA[@]+-- "${VERBA[@]}"} > "$basis.int.txt" 2> "$basis.int.err" < /dev/null
     # versus TABULAE: via in initio lineae (lineae vestigii eam in
     # medio ferunt)
     versus="$(tr -d '\r' < "$basis.int.err" | grep -a -F "$via" \

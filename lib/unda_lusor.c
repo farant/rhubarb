@@ -55,6 +55,18 @@
 #define LABRI_ANTE        0.3f      /* secundae ante crepidinem */
 #define LABRI_POST        0.15f
 #define LABRI_VIS         1.25f
+/* agger: onus emissum rupem in altum vertit, non super eam */
+#define AGGERIS_TEMPUS    1.5f      /* secundae post onus; in muro stant */
+#define AGGERIS_OCCASUS   0.7f      /* ultimis his paulatim cedit */
+#define AGGERIS_POST      0.4f      /* secundae post crepidinem: totus */
+#define AGGERIS_SERO      0.8f      /* eo usque paulatim minus */
+#define AGGERIS_MEMORIA    2.5f      /* unitates post murum */
+#define AGGERIS_PRAERUPTUM 1.2f      /* ascensus per unitatem: murus */
+#define AGGERIS_MINIMA     0.7f      /* murus humilior nihil iacit */
+#define AGGERIS_PLENA      1.7f      /* altior totum iacit */
+#define AGGERIS_SURSUM     1.05f     /* pars celeritatis */
+#define AGGERIS_PLANUM     0.15f
+#define AGGERIS_PROSPECTUS V         /* unitates ante: arcus liber */
 #define IMPETUS_OCCASUS   0.6f      /* per s: quod ultra ordinariam est */
 #define PROCLIVITAS       14.0f     /* unitates per s per s, recta deorsum */
 #define FESTINATIONIS_LENITAS 4.0f
@@ -93,6 +105,7 @@ unda_lusor_mores_ordinarii (
     m.tegit            = 1.3f;
     m.saltus           = 17.0f;
     m.volatus          = 13.0f;
+    m.agger            = 1.0f;
     m.onerandi_tempus  = 0.8f;
     m.impetus          = 16.0f;
     m.summa            = 40.0f;
@@ -627,10 +640,92 @@ _deseritur (
         > (u->ascensus < ASCENSUS_BREVIS ? HIATUS_SAXI : HIATUS);
 }
 
+/* quanta pars celeritatis sursum verti debeat (0..1): onus emissum et
+ * murus modo superatus */
+interior f32
+_aggeris_pars (
+    constans UndaLusor* u,
+                   f32  onus)
+{
+    f32 pars = (u->murus - AGGERIS_MINIMA)
+        / (AGGERIS_PLENA - AGGERIS_MINIMA);
+
+    pars = pars < 0.0f ? 0.0f : pars > 1.0f ? 1.0f : pars;
+    pars *= onus * u->mores.agger;
+    redde pars > 1.0f ? 1.0f : pars;
+}
+
+/* onus aggeris quod nunc valet: vetus paulatim cedit */
+interior f32
+_agger_praesens (
+    constans UndaLusor* u)
+{
+    f32 pars = u->aggeris_tempus / AGGERIS_OCCASUS;
+
+    redde u->agger * (pars < 0.0f ? 0.0f : pars > 1.0f ? 1.0f : pars);
+}
+
+/* @vy et @planum emissionis ordinariae ad rectum flectit */
+interior vacuum
+_aggerem_flectere (
+    constans UndaLusor* u,
+                   f32  pars,
+                   f32* vy,
+                   f32* planum)
+{
+    f32 sursum = AGGERIS_SURSUM * u->celeritas;
+    f32 tardum = AGGERIS_PLANUM * u->celeritas;
+
+    si (sursum > *vy)
+    {
+        *vy += (sursum - *vy) * pars;
+    }
+    si (tardum < *planum)
+    {
+        *planum += (tardum - *planum) * pars;
+    }
+}
+
+/* in summo muro cum onere emisso: arcus aggeris ante undam liber est?
+ * In gradu rupis, ubi murus pergit, nondum emittitur */
+interior b32
+_agger_patet (
+      constans UndaLusor* u,
+    constans MundusSolum* s,
+                     f32  dx,
+                     f32  d_z)
+{
+    f32 pars    = _aggeris_pars(u, _agger_praesens(u));
+    f32 vy      = u->vy > 0.0f ? u->vy : 0.0f;
+    f32 planum  = u->celeritas;
+    i32 k;
+
+    si (!(pars > 0.0f))
+    {
+        redde FALSUM;
+    }
+    _aggerem_flectere(u, pars, &vy, &planum);
+    per (k = I; k <= AGGERIS_PROSPECTUS; k++)
+    {
+        f32 t = (f32)k / planum;
+        f32 y;
+        b32 aqua;
+
+        si (   unda_lusor_superficies(u, s, u->x + dx * (f32)k,
+                   u->z + d_z * (f32)k, &y, &aqua)
+            && u->y + vy * t - 0.5f * MUNDUS_GRAVITAS * t * t < y)
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
 interior vacuum
 _emittere (
     UndaLusor* u)
 {
+    f32 agger    = _aggeris_pars(u, _agger_praesens(u));
     f32 planum   = u->celeritas * u->celeritas - u->vy * u->vy;
     f32 volatus  = _volatus_summus(u);
 
@@ -643,6 +738,12 @@ _emittere (
         u->vy     *= LABRI_VIS;
         u->labro  = VERUM;
     }
+    si (agger > 0.0f)
+    {
+        _aggerem_flectere(u, agger, &u->vy, &u->planum);
+        u->labro = VERUM;
+    }
+    u->agger         = 0.0f;
     u->labrum        = 0.0f;
     u->aeris_tempus  = 0.0f;
     u->volat         = VERUM;
@@ -704,12 +805,16 @@ _repere (
         dy           = pondus * h < dy ? pondus * h : dy;
         u->y         += dy;
         u->ascensus  += dy;
+        u->murus     += dy;
+        u->a_muro    = 0.0f;
         _impetum_lenire(u, u->celeritas * pondus, h);
         redde h;
     }
     via = (f32)sqrt((f64)(h * h + dy * dy));
-    si (   (dy < 0.0f || u->vy > SURSUM_MINIMUM)
-        && _deseritur(u, s, dx, d_z))
+    si (   ((dy < 0.0f || u->vy > SURSUM_MINIMUM)
+            && _deseritur(u, s, dx, d_z))
+        || (dy < AGGERIS_PRAERUPTUM * h
+            && _agger_patet(u, s, dx, d_z)))
     {
         _emittere(u);
         redde 0.0f;
@@ -728,6 +833,16 @@ _repere (
     u->ascensus += dy > 0.0f ? dy : II * dy;
     u->ascensus = u->ascensus * (1.0f - 0.1f * h);
     u->ascensus = u->ascensus < 0.0f ? 0.0f : u->ascensus;
+    si (dy >= AGGERIS_PRAERUPTUM * h)
+    {
+        u->murus   += dy;
+        u->a_muro  = 0.0f;
+    }
+    alioquin
+    {
+        u->a_muro  += h;
+        u->murus   = u->a_muro > AGGERIS_MEMORIA ? 0.0f : u->murus;
+    }
     _impetum_lenire(u, u->celeritas * dy / via, via);
     u->in_aqua  = aqua;
     redde via;
@@ -813,6 +928,7 @@ _volare (
         u->in_aqua    = aqua;
         u->descendit  = VERUM;
         u->ascensus   = 0.0f;
+        u->murus      = 0.0f;
         redde;
     }
 }
@@ -888,11 +1004,25 @@ interior vacuum
 _onus_purgare (
     UndaLusor* u)
 {
-    u->onerat         = FALSUM;
-    u->onus           = 0.0f;
-    u->oneris_tempus  = 0.0f;
-    u->onus_servatum  = 0.0f;
-    u->labrum         = 0.0f;
+    u->onerat          = FALSUM;
+    u->onus            = 0.0f;
+    u->oneris_tempus   = 0.0f;
+    u->onus_servatum   = 0.0f;
+    u->labrum          = 0.0f;
+    u->agger           = 0.0f;
+    u->aggeris_tempus  = 0.0f;
+    u->murus           = 0.0f;
+    u->a_muro          = 0.0f;
+}
+
+/* onus manu dimissum in solo: rupes proxima agger fit */
+interior vacuum
+_aggerem_parare (
+    UndaLusor* u,
+          f32  onus)
+{
+    u->agger           = onus;
+    u->aggeris_tempus  = AGGERIS_TEMPUS;
 }
 
 interior vacuum
@@ -916,6 +1046,7 @@ _onus_dimittere (
 {
     f32 onus    = u->onus;
     b32 tactus  = u->oneris_tempus < TACTUS_TEMPUS;
+    f32 pars;
 
     u->onerat         = FALSUM;
     u->onus           = 0.0f;
@@ -936,6 +1067,23 @@ _onus_dimittere (
     si (!u->volat)
     {
         _erumpere(u, onus);
+        _aggerem_parare(u, onus);
+        redde;
+    }
+    pars = _aggeris_pars(u, onus);
+    si (u->aeris_tempus > AGGERIS_POST)
+    {
+        pars *= (AGGERIS_SERO - u->aeris_tempus)
+            / (AGGERIS_SERO - AGGERIS_POST);
+    }
+    si (pars > 0.0f)
+    {
+        /* manus sero dimisit: crepido adhuc iacit */
+        _erumpere(u, onus);
+        _aggerem_flectere(u, pars, &u->vy, &u->planum);
+        u->labrum  = 0.0f;
+        u->murus   = 0.0f;
+        u->labro   = VERUM;
         redde;
     }
     si (   u->aeris_tempus < LABRI_POST && onus >= LABRI_ONUS
@@ -1020,6 +1168,15 @@ _onus_curare (
     b32 tenta = l->saltus_manus || l->saltus_clavis;
 
     u->labrum -= dt;
+    si (u->a_muro > 0.0f || !(u->murus > 0.0f))
+    {
+        /* in muro tempus stat */
+        u->aggeris_tempus -= dt;
+    }
+    si (u->aggeris_tempus <= 0.0f)
+    {
+        u->agger = 0.0f;
+    }
     si (l->corpus.salire_vult)
     {
         /* bulla undae est: mundus non salit */
@@ -1430,6 +1587,7 @@ unda_lusor_curare (
     si (u->descendit && u->onus_servatum > 0.0f)
     {
         _erumpere(u, u->onus_servatum);
+        _aggerem_parare(u, u->onus_servatum);
         u->onus_servatum = 0.0f;
     }
     planum = u->volat ? u->planum

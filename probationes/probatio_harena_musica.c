@@ -24,6 +24,14 @@ nomen structura {
 
 hic_manens Ludus _ludus;               /* magnus: non in acervo */
 
+interior vacuum
+_ludum_vacare (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    memset(&_ludus, ZEPHYRUM, magnitudo(_ludus));
+}
+
 interior Ludus*
 _ludum_parare (
     CredoContextus* c,
@@ -241,9 +249,9 @@ _sectio_custos (
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
-    { "sola", _sectio_sola, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "alia", _sectio_alia, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "custos", _sectio_custos, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sola", _sectio_sola, _ludum_vacare, NIHIL, NIHIL, NIHIL },
+    { "alia", _sectio_alia, _ludum_vacare, NIHIL, NIHIL, NIHIL },
+    { "custos", _sectio_custos, _ludum_vacare, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

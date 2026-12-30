@@ -6,7 +6,7 @@
  * reclusa, sola auctoritas).
  *
  * Usus: ./officina/vindex.sh <suita.c> [-plagulae a,b,c]
- *           [-imago <via>:<linea>]
+ *           [-imago <via>:<linea>] [-- argumenta programmatis...]
  *   -plagulae: filtra lib/ (defalta: totus lib/ - lentior)
  *   -imago:    sine terminale - punctum pone, curre ad pausam,
  *              effigiem unam pinge et ut textum in stdout funde
@@ -950,6 +950,8 @@ principale (
     constans character* plagulae[PLAGULAE_MAXIMAE];
     i32 numerus_plagularum                = ZEPHYRUM;
     constans character* imago_argumentum  = NIHIL;
+    constans character** argumenta_programmatis;
+    integer primum_programmatis = argc;   /* index post '--' */
     integer a;
     s32 halitus_novissimus = (s32)4;   /* PAUSA initio */
 
@@ -960,6 +962,11 @@ principale (
     v.fd_capturae    = -1;
     per (a = 1; a < argc; a++)
     {
+        si (strcmp(argv[a], "--") == 0)
+        {
+            primum_programmatis = a + 1;
+            frange;
+        }
         si (strcmp(argv[a], "-plagulae") == 0 && a + 1 < argc)
         {
             character* cursor = argv[++a];
@@ -993,7 +1000,7 @@ principale (
     si (via_suitae == NIHIL)
     {
         fprintf(stderr, "usus: vindex.sh <suita.c> [-plagulae"
-            " a,b,c] [-imago via:linea]\n");
+            " a,b,c] [-imago via:linea] [-- argumenta...]\n");
         redde II;
     }
 
@@ -1109,6 +1116,22 @@ principale (
         redde II;
     }
     v.lector = vindex_onerator_lector(v.onerator);
+    /* argv programmatis: via suitae, deinde quod post '--' stat */
+    argumenta_programmatis = (constans character**)piscina_allocare(
+        v.piscina_perpetua, (memoriae_index)(argc + 1)
+        * magnitudo(constans character*));
+    si (argumenta_programmatis != NIHIL)
+    {
+        argumenta_programmatis[0] = via_suitae;
+        per (a = primum_programmatis; a < argc; a++)
+        {
+            argumenta_programmatis[a - primum_programmatis + 1] =
+                argv[a];
+        }
+        (vacuum)machinula_argumenta_programmatis_ponere(v.machinula,
+            (insignatus integer)(argc - primum_programmatis + 1),
+            argumenta_programmatis);
+    }
     si (!machinula_aperire(v.machinula, _och(_ch("main"))))
     {
         fprintf(stderr, "vindex: main non inventum\n");

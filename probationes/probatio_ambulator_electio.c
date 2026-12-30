@@ -60,7 +60,7 @@ _sectio_creatio (
 {
     PossessionesConspectus visum;
 
-    _locum_parare(c);
+    (vacuum)c;
     CREDO_GRADUS("sine servatis: creatio statim patet");
     CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
     CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_CREATIO);
@@ -127,7 +127,6 @@ _sectio_vetus (
     PossessionesConspectus  visum;
          constans Peculium* p;
 
-    _locum_parare(c);
     CREDO_VERUM(_vetus_scribere(c));
     CREDO_GRADUS("servatum vetus integrum monstratur");
     CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
@@ -173,7 +172,6 @@ _sectio_seponere (
      LudusServatusStatus  status;
     PossessionesServatae* tentum;
 
-    _locum_parare(c);
     CREDO_VERUM(_vetus_scribere(c));
     CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
     CREDO_GRADUS("sine assensu nihil fit");
@@ -236,7 +234,6 @@ _sectio_claves (
         magnitudo(*l), VIII);
          i32 k;
 
-    _locum_parare(c);
     memset(l, ZEPHYRUM, magnitudo(*l));
     harena_ligamina_initiare(l);
     CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
@@ -275,7 +272,6 @@ _sectio_pictura (
         CLXXX);
                 i32 k;
 
-    _locum_parare(c);
     CREDO_VERUM(_vetus_scribere(c));
     CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
     /* modi omnes, claves et bullae */
@@ -306,11 +302,12 @@ _sectio_pictura (
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
-    { "creatio", _sectio_creatio, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "vetus", _sectio_vetus, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "seponere", _sectio_seponere, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "claves", _sectio_claves, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "pictura", _sectio_pictura, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "creatio", _sectio_creatio, _locum_parare, NIHIL, NIHIL, NIHIL },
+    { "vetus", _sectio_vetus, _locum_parare, NIHIL, NIHIL, NIHIL },
+    { "seponere", _sectio_seponere, _locum_parare, NIHIL, NIHIL,
+        NIHIL },
+    { "claves", _sectio_claves, _locum_parare, NIHIL, NIHIL, NIHIL },
+    { "pictura", _sectio_pictura, _locum_parare, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

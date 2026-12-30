@@ -261,6 +261,7 @@
                      harena_fauces_pictura harena_fenestra
                      harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura
                      harena_iactus harena_iactus_pictura harena_ictus_pictura
+                     harena_insidiae harena_insidiae_pictura
                      harena_lateris_formae
                      harena_machinae harena_machinae_pictura
                      harena_merces harena_merces_pictura harena_merces_scriptura harena_mores
@@ -271,7 +272,7 @@
                      harena_vorago harena_vorago_aula harena_vorago_campus
                      harena_vorago_pictura harena_vorago_scaena
                      harena_vorago_sermones sermones
-                     harena_vorago_voces"
+                     harena_vorago_voces insidiae"
              plagulae="tools/harena.c"/>
     <familia titulus="vorago"
              descriptio="ludus quartus: foramen res devorat, campis ex plagulis; ambulatorem et saltatorem nescit"

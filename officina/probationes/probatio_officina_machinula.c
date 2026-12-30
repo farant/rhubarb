@@ -2797,7 +2797,111 @@ _sectio_datum_absens (
     regio_destruere(regio);
 }
 
+/* functio cum valoribus datis currit (currere_cum), saepius super
+ * eodem mundo; numerus dispar halitus honestus est */
+interior vacuum
+_sectio_currere_cum (
+    CredoContextus* c)
+{
+    constans character* textus_literis =
+        "modulus \"fixa/cum\"\n"
+        "\n"
+        "functio $differentia (s32 %a, s32 %b) -> s32\n"
+        "@initium:\n"
+        "    %t = subtrahere.s32 %a, %b\n"
+        "    redde %t\n";
+              Regio* regio = NIHIL;
+          Machinula* m = _machinulam_parare(c->piscina,
+                              _ch(textus_literis), &regio);
+    MachinulaExitus  exitus;
+                i64  argumenta[III];
+
+    CREDO_NECESSE_NON_NIHIL (m);
+    argumenta[ZEPHYRUM]  = L;
+    argumenta[I]         = VIII;
+    argumenta[II]        = I;
+    exitus = machinula_currere_cum(m, _ch("differentia"), argumenta,
+        II);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)XLII);
+    argumenta[I] = XL;
+    exitus = machinula_currere_cum(m, _ch("differentia"), argumenta,
+        II);
+    CREDO_VERUM (exitus.codex == (s64)X);
+
+    exitus = machinula_currere_cum(m, _ch("differentia"), argumenta,
+        III);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+    CREDO_CHORDA_CONTINET (exitus.nuntius, _ch("numerus argumentorum"));
+    exitus = machinula_currere_cum(m, _ch("differentia"), argumenta, I);
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_VITIUM);
+
+    /* currere vetus: parametra zephyro implentur, ut semper */
+    exitus = machinula_currere(m, _ch("differentia"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == ZEPHYRUM);
+    regio_destruere(regio);
+}
+
+/* argumenta programmatis: 'main' argc et argv accipit; aliae
+ * functiones non mutantur; 'main' sine parametris etiam currit */
+interior vacuum
+_sectio_argumenta_programmatis (
+    CredoContextus* c)
+{
+    constans character* textus_literis =
+        "modulus \"fixa/argumenta\"\n"
+        "\n"
+        "functio $main (s32 %argc, i64 %argv) -> s32\n"
+        "@initium:\n"
+        "    %l = addere.i64 %argv, 8\n"
+        "    %v = legere.i64 %l\n"
+        "    %o = legere.i8 %v\n"
+        "    %f = addere.i64 %argv, 16\n"
+        "    %z = legere.i64 %f\n"
+        "    %n = amputare.i64.s32 %z\n"
+        "    %s = addere.s32 %o, %argc\n"
+        "    %t = addere.s32 %s, %n\n"
+        "    redde %t\n"
+        "\n"
+        "functio $alia (s32 %x) -> s32\n"
+        "@initium:\n"
+        "    redde %x\n";
+    constans character* datae[II];
+              Regio* regio = NIHIL;
+          Machinula* m = _machinulam_parare(c->piscina,
+                              _ch(textus_literis), &regio);
+    MachinulaExitus  exitus;
+
+    CREDO_NECESSE_NON_NIHIL (m);
+    datae[ZEPHYRUM]  = "programma";
+    datae[I]         = "(";       /* 40 */
+    CREDO_VERUM (machinula_argumenta_programmatis_ponere(m, II,
+        datae));
+    exitus = machinula_currere(m, _ch("main"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)XLII);
+    exitus = machinula_currere(m, _ch("alia"));
+    CREDO_VERUM (exitus.codex == ZEPHYRUM);
+    regio_destruere(regio);
+
+    m = _machinulam_parare(c->piscina, _ch(
+        "modulus \"fixa/sine\"\n\nfunctio $main () -> s32\n"
+        "@initium:\n    redde 42\n"), &regio);
+    CREDO_NECESSE_NON_NIHIL (m);
+    CREDO_VERUM (machinula_argumenta_programmatis_ponere(m, II,
+        datae));
+    exitus = machinula_currere(m, _ch("main"));
+    CREDO_AEQUALIS_S32 (exitus.genus, MACHINULA_BENE);
+    CREDO_VERUM (exitus.codex == (s64)XLII);
+    regio_destruere(regio);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "currere cum argumentis", _sectio_currere_cum, NIHIL, NIHIL,
+        NIHIL, NIHIL },
+    { "argumenta programmatis", _sectio_argumenta_programmatis, NIHIL,
+        NIHIL, NIHIL, NIHIL },
     { "fixturas (exsecutio -> 42)", _sectio_prima, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { "sistere exsecutum", _sectio_secunda, NIHIL, NIHIL, NIHIL,
