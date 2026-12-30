@@ -1985,6 +1985,10 @@ _pictionem_componere (
         {
             propria->varia[1] = 1.0f;
         }
+        alioquin si (materia->translucida)
+        {
+            propria->varia[1] = 0.25f;
+        }
         propria->involutio[0] = materia->repetit_s ? 1.0f : 0.0f;
         propria->involutio[1] = materia->repetit_t ? 1.0f : 0.0f;
         propria->involutio[2] = materia->speculat_s ? 1.0f : 0.0f;
