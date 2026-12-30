@@ -150,3 +150,24 @@ the speed and the camera feel right has to be judged by hand.
   up to six, or nine and more, do not. Found with a scene of its own:
   lib/corpora_solum.worklog.md on branch ginger-ale/corpora-tactus-stabilis.
 - Whether the plank on barrels has the same cause was not examined.
+
+## 2026-12-29 things wedged in the hole
+
+- Each level was played 60 times by the scripted player with a little
+  random error in its steering. Two of 300 runs never ended: a crown of a
+  tree sat in a hole narrower than itself; a fountain and crates held each
+  other up. They then travelled along with the hole, and pushed other
+  things out of the field ahead of it.
+- Cure: a thing that has hung over the hole for four seconds (sunk below
+  the ground, or small enough to fall and touching nothing high) makes the
+  hole widen by a quarter metre a second, by 0.6 m at most, until it
+  falls; then the hole goes back to its size. The volume swallowed and so
+  the growth is untouched.
+- Counting PER THING matters: one counter for all of them ran on while
+  different small things passed over, and widened the hole for nothing.
+- After it 1000 of 1000 runs end. Mean times: meadow 120.9 s (before
+  120.7), orchard 94.8 (99.2), sheepfold 83.1 (82.7), market 59.6 (66.0),
+  quarry 55.4 (56.4). The pinned runs of meadow, market and quarry keep
+  their bits; orchard and sheepfold changed.
+- The scripted player alone does not show this: it takes ONE path. Test a
+  level with many slightly different paths.

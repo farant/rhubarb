@@ -17,6 +17,11 @@
 #define IACTUS_ALTITUDO     0.05f
 #define IACTUS_ROTATIO      0.6f
 #define IACTUS_MORAE        XX
+/* quod in ore haeret: gradus, metra, metra per secundam */
+#define HAERENS_MAXIMA      CCXL
+#define HAERENS_ALTITUDO    0.1f
+#define HIATUS_MAXIMUS      0.6f
+#define HIATUS_CELERITAS    0.25f
 
 interior f32
 _minor (
@@ -149,6 +154,8 @@ vorago_ludus_incipere (
             .moles / l->campus->formae[l->campus->res[k].forma]
             .densitas;
     }
+    memset(l->haerentes, ZEPHYRUM, magnitudo(l->haerentes));
+    l->hiatus        = 0.0f;
     l->ultima        = ZEPHYRUM;
     l->iactus_morae  = ZEPHYRUM;
     l->iactus_x      = 0.0f;
@@ -206,6 +213,68 @@ _in_campo_retinere (
     {
         l->fauces.x *= limes / longitudo;
         l->fauces.z *= limes / longitudo;
+    }
+}
+
+/* res eadem diu super foramine pendet? Latior foramine tantum si iam
+ * infra solum est (arbor in coma haerens). Quae in alia re alte stat non
+ * numeratur: cum ea cadet */
+interior b32
+_haeretne (
+    VoragoLudus* l)
+{
+    f32 r       = l->fauces.radius;
+    b32 haeret  = FALSUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < l->campus->numerus; k++)
+    {
+                       f32 ambitus = vorago_rei_ambitus(l->campus, k);
+        StereometriaVector p;
+
+        si (l->cibi[k].devoratus)
+        {
+            l->haerentes[k] = ZEPHYRUM;
+            perge;
+        }
+        p    = vorago_ludus_rei_locus(l, k);
+        p.x  -= l->fauces.x;
+        p.z  -= l->fauces.z;
+        l->haerentes[k] = p.x * p.x + p.z * p.z < r * r
+            && (p.y < 0.0f || (ambitus <= r
+            && p.y < ambitus + HAERENS_ALTITUDO))
+            ? l->haerentes[k] + I : ZEPHYRUM;
+        haeret = haeret || l->haerentes[k] > HAERENS_MAXIMA;
+    }
+    redde haeret;
+}
+
+interior vacuum
+_hiatum_curare (
+    VoragoLudus* l)
+{
+    f32 basis   = l->mores.fauces.radius_initialis;
+    f32 passus  = HIATUS_CELERITAS * VORAGO_DT;
+    f32 petitus;
+
+    si (_haeretne(l))
+    {
+        l->hiatus = _minor(l->hiatus + passus, HIATUS_MAXIMUS);
+    }
+    alioquin si (l->hiatus > 0.0f)
+    {
+        l->hiatus = l->hiatus > passus ? l->hiatus - passus : 0.0f;
+    }
+    alioquin
+    {
+        redde;
+    }
+    l->fauces.mores.radius_initialis = basis;
+    si (l->hiatus > 0.0f)
+    {
+        petitus = fauces_radius_petitus(&l->fauces);
+        l->fauces.mores.radius_initialis = (f32)sqrt((f64)(basis
+            * basis + l->hiatus * (2.0f * petitus + l->hiatus)));
     }
 }
 
@@ -329,6 +398,7 @@ vorago_ludus_gradi (
     _iactum_curare(l, voluntas);
     fauces_ducere(&l->fauces, voluntas->x, voluntas->z, VORAGO_DT);
     _in_campo_retinere(l, distantia);
+    _hiatum_curare(l);
     (vacuum)fauces_petere(&l->fauces, l->mundus, VORAGO_DT);
     vorago_grex_gradi(&l->grex, l->campus, l->mundus, l->corpora,
         l->cibi, &l->fauces, VORAGO_DT);
@@ -409,6 +479,12 @@ vorago_ludus_sigillum (
         summa = _miscere(summa, l->grex.oves, l->grex.numerus
             * (i32)magnitudo(VoragoOvis));
         summa = _miscere(summa, &l->grex.sors, (i32)magnitudo(Sors));
+    }
+    si (l->hiatus > 0.0f)
+    {
+        summa = _miscere(summa, &l->hiatus, IV);
+        summa = _miscere(summa, l->haerentes, l->campus->numerus
+            * (i32)magnitudo(i32));
     }
     si (l->mores.iactus > 0.0f)
     {
