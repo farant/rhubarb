@@ -53,9 +53,9 @@ _insulam_scrutari (
          LATUS_FENESTRAE);
        OrbisAqua* a;
              s32  numeri[ORBIS_SAXORUM_NUMERUS];
-             s32  terrae  = ZEPHYRUM;
-             s32  orae    = ZEPHYRUM;
-             s32  duplices = ZEPHYRUM;
+             s32  terrae    = ZEPHYRUM;
+             s32  orae      = ZEPHYRUM;
+             s32  duplices  = ZEPHYRUM;
              s32  ignifer;
              s32  fons    = ZEPHYRUM;
              s32  fauces  = ZEPHYRUM;
@@ -70,8 +70,8 @@ _insulam_scrutari (
     CREDO_NECESSE(a != NIHIL);
     per (k = ZEPHYRUM; k < ORBIS_SAXORUM_NUMERUS; k++)
     {
-        numeri[k]  = ZEPHYRUM;
-        tactum[k]  = FALSUM;
+        numeri[k] = ZEPHYRUM;
+        tactum[k] = FALSUM;
     }
     per (k = ZEPHYRUM; k < LATUS_FENESTRAE * LATUS_FENESTRAE; k++)
     {
@@ -198,7 +198,7 @@ _sectio_ordo (
     CredoContextus* c)
 {
     hic_manens constans s64 SEMINA[V] = { 1, 3, 5, 7, 11 };
-    s32 k;
+                        s32 k;
 
     per (k = ZEPHYRUM; k < V; k++)
     {
@@ -268,18 +268,18 @@ _sectio_puncta (
     CREDO_GRADUS("parietes faucium ardui, solum numquam depressum");
     per (k = ZEPHYRUM; k < 60000; k++)
     {
-        f32 x   = (f32)(k * 7919 % 8192 - 4096);
-        f32 z   = (f32)(k * 1049 % 4000);
-        f32 s   = orbis_aquae_solum_in(a, x, z);
-        f32 h   = orbis_insulae_solum_in(o, x, z, s);
-        f32 s_b = orbis_aquae_solum_in(a, x + 1.0f, z);
-        f32 h_b = orbis_insulae_solum_in(o, x + 1.0f, z, s_b);
-        f32 d   = s_b > s ? s_b - s : s - s_b;
+        f32 x    = (f32)(k * 7919 % 8192 - 4096);
+        f32 z    = (f32)(k * 1049 % 4000);
+        f32 s    = orbis_aquae_solum_in(a, x, z);
+        f32 h    = orbis_insulae_solum_in(o, x, z, s);
+        f32 s_b  = orbis_aquae_solum_in(a, x + 1.0f, z);
+        f32 h_b  = orbis_insulae_solum_in(o, x + 1.0f, z, s_b);
+        f32 d    = s_b > s ? s_b - s : s - s_b;
 
         inferiora  += h < s ? I : ZEPHYRUM;
         mutata     += h > s ? I : ZEPHYRUM;
         ante       += d > 1.6f ? I : ZEPHYRUM;
-        d           = h_b > h ? h_b - h : h - h_b;
+        d          = h_b > h ? h_b - h : h - h_b;
         ardua      += d > 1.6f ? I : ZEPHYRUM;
     }
     imprimere("    mutata %d, ardua %d ante, %d post\n",

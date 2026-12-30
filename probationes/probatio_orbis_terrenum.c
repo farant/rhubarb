@@ -315,18 +315,18 @@ _sectio_insula (
        OrbisMundus mundus  = orbis_mundus(VII);
      TerrenumRegio regio   = terrenum_regio(VII,
          TERRENUM_PLAGA_PINETUM);
-     TerrenumRegio altera  = regio;
-    TerrenumPetrae petrae  = terrenum_petrae_ordinariae(VII);
-     TerrenumTofus tofus   = terrenum_tofus_ordinarius(VII);
-               s32 mali    = ZEPHYRUM;
-               s32 parietes = ZEPHYRUM;
-               s32 schisti = ZEPHYRUM;
-               s32 tofi    = ZEPHYRUM;
-               s32 ambo    = ZEPHYRUM;
-               s32 venae   = ZEPHYRUM;
-               s32 alienae = ZEPHYRUM;
-               s32 colores = ZEPHYRUM;
-   TerrenumColores col;
+     TerrenumRegio  altera    = regio;
+    TerrenumPetrae  petrae    = terrenum_petrae_ordinariae(VII);
+     TerrenumTofus  tofus     = terrenum_tofus_ordinarius(VII);
+               s32  mali      = ZEPHYRUM;
+               s32  parietes  = ZEPHYRUM;
+               s32  schisti   = ZEPHYRUM;
+               s32  tofi      = ZEPHYRUM;
+               s32  ambo      = ZEPHYRUM;
+               s32  venae     = ZEPHYRUM;
+               s32  alienae   = ZEPHYRUM;
+               s32  colores   = ZEPHYRUM;
+   TerrenumColores  col;
      OrbisTerrenum* o;
          OrbisRipa  ripa;
                f32  directio = petrae.directio;
@@ -361,14 +361,19 @@ _sectio_insula (
     {
         per (k = -LXXX; k <= LXXX; k++)
         {
-              f32 x      = (f32)k * 25.0f;
-              f32 z      = (f32)j * 25.0f;
-              f32 latum  = orbis_aquae_solum_in(o->aqua, x, z);
-              f32 solum  = orbis_insulae_solum_in(o->insula, x, z,
-                  latum);
-            StereometriaVector p    = stereometria_vector(x, 77.0f, z);
-              f32 s      = terrenum_petrae_confinium(&petrae, p);
-              f32 t      = terrenum_tofus_confinium(&tofus, p);
+            f32 x      = (f32)k * 25.0f;
+            f32 z      = (f32)j * 25.0f;
+            StereometriaVector p;
+            f32 latum;
+            f32 solum;
+            f32 s;
+            f32 t;
+
+            latum = orbis_aquae_solum_in(o->aqua, x, z);
+            solum = orbis_insulae_solum_in(o->insula, x, z, latum);
+            p = stereometria_vector(x, 77.0f, z);
+            s = terrenum_petrae_confinium(&petrae, p);
+            t = terrenum_tofus_confinium(&tofus, p);
 
             mali += s != orbis_insulae_schistus_in(o->insula, x, z)
                 || t != orbis_insulae_tofus_in(o->insula, x, z)

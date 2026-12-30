@@ -377,16 +377,16 @@ orbis_altitudo (
 {
     constans OrbisFormula* f = &mundus->formula;
                       s32  terra;
-                      s32 elevatio;
-                      s32 colles;
-                      s32 solidum;
-                      s64 h;
+                      s32  elevatio;
+                      s32  colles;
+                      s32  solidum;
+                      s64  h;
 
     si (mundus->campus)
     {
-        constans OrbisCampus* campus = mundus->campus;
-                         s32  c_x    = cella_x - campus->x0;
-                         s32  c_z    = cella_z - campus->z0;
+        constans OrbisCampus* campus  = mundus->campus;
+                         s32  c_x     = cella_x - campus->x0;
+                         s32  c_z     = cella_z - campus->z0;
 
         redde c_x < ZEPHYRUM || c_z < ZEPHYRUM || c_x >= campus->latus
             || c_z >= campus->latus

@@ -92,14 +92,14 @@ terrenum_petrae_ordinariae (
     p.semen       = semen;
     p.inclinatio  = 35.0f + 20.0f * _fortuna(I, ZEPHYRUM, RIVUS_SITUS,
         semen);
-    p.directio  = 360.0f * _fortuna(II, ZEPHYRUM, RIVUS_SITUS, semen);
-    p.schistus  = 0.5f;
-    p.unda      = 160.0f;
-    p.venae     = 0.6f;
-    p.zona      = 22.0f;
-    p.tabula    = NIHIL;
+    p.directio = 360.0f * _fortuna(II, ZEPHYRUM, RIVUS_SITUS, semen);
+    p.schistus = 0.5f;
+    p.unda = 160.0f;
+    p.venae = 0.6f;
+    p.zona = 22.0f;
+    p.tabula = NIHIL;
     p.tabulae_datum = NIHIL;
-    p.aliena    = NIHIL;
+    p.aliena = NIHIL;
     p.alienae_datum = NIHIL;
     redde p;
 }

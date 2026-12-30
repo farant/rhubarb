@@ -169,14 +169,14 @@ terrenum_tofus_ordinarius (
 {
     TerrenumTofus t;
 
-    t.semen    = semen;
-    t.pars     = 0.5f;
-    t.unda     = 170.0f;
-    t.spatium  = 14.0f;
-    t.ruina    = 0.6f;
-    t.color    = TOFUS_COLOR_AUREUS;
-    t.tabula   = NIHIL;
-    t.tabulae_datum = NIHIL;
+    t.semen          = semen;
+    t.pars           = 0.5f;
+    t.unda           = 170.0f;
+    t.spatium        = 14.0f;
+    t.ruina          = 0.6f;
+    t.color          = TOFUS_COLOR_AUREUS;
+    t.tabula         = NIHIL;
+    t.tabulae_datum  = NIHIL;
     redde t;
 }
 

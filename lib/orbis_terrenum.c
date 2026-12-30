@@ -155,9 +155,9 @@ orbis_terrenum_parare (
     }
     alioquin
     {
-        o->insula = NIHIL;
-        o->aqua   = aqua;
-        o->solum  = orbis_solum_computare(piscina, mundus, aqua);
+        o->insula  = NIHIL;
+        o->aqua    = aqua;
+        o->solum   = orbis_solum_computare(piscina, mundus, aqua);
         /* lacus libram suam habent: libra per locum terreno et
          * pictori */
         libra       = orbis_libram_computare(piscina, aqua, o->solum);
@@ -254,11 +254,11 @@ orbis_terrenum_insulam_parare (
     {
         redde NIHIL;
     }
-    meus.campus  = &insula->campus;
+    meus.campus = &insula->campus;
     o = orbis_terrenum_parare(piscina, &meus, latus, regio, vitium);
     si (o)
     {
-        o->insula           = insula;
+        o->insula            = insula;
         regio->loca.pondera  = _loca_insulae;
         regio->loca.datum    = o;
     }
@@ -291,16 +291,16 @@ _color_saxi (
                 f32  z,
                 f32* rgb)
 {
-    hic_manens constans f32 SCHISTUS[III] = { 118.0f, 122.0f, 117.0f };
-    hic_manens constans f32 TOFUS[III]    = { 196.0f, 152.0f, 102.0f };
+    hic_manens constans f32  SCHISTUS[III] = { 118.0f, 122.0f, 117.0f };
+    hic_manens constans f32  TOFUS[III] = { 196.0f, 152.0f, 102.0f };
        constans OrbisInsula* insula = (constans OrbisInsula*)datum;
                         f32  t;
                         f32  s;
                         i32  k;
 
-    t  = _pars_coloris(orbis_insulae_tofus_in(insula, x, z));
-    s  = _pars_coloris(orbis_insulae_schistus_in(insula, x, z));
-    s  = s < 1.0f - t ? s : 1.0f - t;
+    t = _pars_coloris(orbis_insulae_tofus_in(insula, x, z));
+    s = _pars_coloris(orbis_insulae_schistus_in(insula, x, z));
+    s = s < 1.0f - t ? s : 1.0f - t;
     per (k = ZEPHYRUM; k < III; k++)
     {
         rgb[k] += (SCHISTUS[k] - rgb[k]) * s
@@ -317,19 +317,19 @@ orbis_terrenum_saxa_dare (
              TerrenumTofus* tofus,
              TerrenumRegio* regio)
 {
-    constans OrbisInsula* insula = o ? o->insula : NIHIL;
-                     f32  summa_x = 0.0f;
-                     f32  summa_z = 0.0f;
+    constans OrbisInsula* insula   = o ? o->insula : NIHIL;
+                     f32  summa_x  = 0.0f;
+                     f32  summa_z  = 0.0f;
                      s32  k;
 
     si (!insula || !petrae || !tofus || !regio)
     {
         redde FALSUM;
     }
-    petrae->tabula         = _schisti_tabula;
-    petrae->tabulae_datum  = insula;
-    tofus->tabula          = _tofi_tabula;
-    tofus->tabulae_datum   = insula;
+    petrae->tabula           = _schisti_tabula;
+    petrae->tabulae_datum    = insula;
+    tofus->tabula            = _tofi_tabula;
+    tofus->tabulae_datum     = insula;
     petrae->aliena           = _tofi_tabula;
     petrae->alienae_datum    = insula;
     regio->color_saxi        = _color_saxi;
@@ -346,13 +346,13 @@ orbis_terrenum_saxa_dare (
         f32 c_x;
         f32 c_z;
 
-        si (k != ZEPHYRUM && orbis_insulae_cursus_in(insula,
+        si (   k != ZEPHYRUM && orbis_insulae_cursus_in(insula,
             (f32)p->x * cella, (f32)p->z * cella + (f32)k * 0.02f
                 * (f32)(insula->campus.latus * ORBIS_CELLA),
             &c_x, &c_z))
         {
-            summa_x  += c_x;
-            summa_z  += c_z;
+            summa_x += c_x;
+            summa_z += c_z;
         }
     }
     si (summa_x * summa_x + summa_z * summa_z > 0.01f)

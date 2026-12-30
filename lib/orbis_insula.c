@@ -60,6 +60,7 @@ nomen structura {
      i8* unda;
 } Labor;
 
+
 /* ==================================================
  * Numeri
  * ================================================== */
@@ -117,7 +118,7 @@ _casus_exponens (
     {
         redde ZEPHYRUM;
     }
-    n  = (s64)UNUM + v + v * v / (II * UNUM);
+    n = (s64)UNUM + v + v * v / (II * UNUM);
     n += v * v / UNUM * v / (VI * UNUM);
     redde (s32)((s64)UNUM * UNUM / n);
 }
@@ -168,7 +169,7 @@ interior s32
 _a_linea (
                              s32  x,
                              s32  z,
-    constans OrbisInsulaPunctum*  linea,
+     constans OrbisInsulaPunctum* linea,
                              s32  nodi,
                              s32* pars)
 {
@@ -179,11 +180,12 @@ _a_linea (
 
     per (k = ZEPHYRUM; k + I < nodi; k++)
     {
-        s64 dx    = linea[k + I].x - linea[k].x;
-        s64 d_z   = linea[k + I].z - linea[k].z;
-        s64 quad  = dx * dx + d_z * d_z;
-        s64 t     = quad > ZEPHYRUM ? (((s64)x - linea[k].x) * dx
-            + ((s64)z - linea[k].z) * d_z) * UNUM / quad : ZEPHYRUM;
+        s64 dx         = linea[k + I].x - linea[k].x;
+        s64 d_z        = linea[k + I].z - linea[k].z;
+        s64 quadratum  = dx * dx + d_z * d_z;
+        s64 t     = quadratum > ZEPHYRUM ? (((s64)x - linea[k].x) * dx
+            + ((s64)z - linea[k].z) * d_z) * UNUM
+                / quadratum : ZEPHYRUM;
         s32 longa = _longitudo(dx, d_z);
         s32 d;
 
@@ -276,6 +278,7 @@ _maximum_vicinum (
     redde summum;
 }
 
+
 /* ==================================================
  * Forma: ubi quid sit
  * ================================================== */
@@ -303,10 +306,10 @@ orbis_insulae_forma (
     versus    = _sors(mundus, 1u, ZEPHYRUM, UNUM) < FIXUS_DIMIDIUM
         ? -I : I;
     /* iugum ad XVIII gradus versum, sine sinu: t = tan (anguli / 2) */
-    t          = _sors(mundus, 2u, -(UNUM * XVI) / C, (UNUM * XVI) / C);
-    n          = (s64)UNUM * UNUM + (s64)t * t;
-    dx         = (s32)(((s64)UNUM * UNUM - (s64)t * t) / (n / UNUM));
-    d_z        = (s32)((s64)II * t * UNUM / (n / UNUM));
+    t    = _sors(mundus, 2u, -(UNUM * XVI) / C, (UNUM * XVI) / C);
+    n    = (s64)UNUM * UNUM + (s64)t * t;
+    dx   = (s32)(((s64)UNUM * UNUM - (s64)t * t) / (n / UNUM));
+    d_z  = (s32)((s64)II * t * UNUM / (n / UNUM));
     centrum_z  = -fixus_duc(r, _sors(mundus, 3u, (UNUM * XXVIII) / C,
         (UNUM * XXXVIII) / C));
     dimidium   = fixus_duc(r, _sors(mundus, 4u, (UNUM * LXX) / C,
@@ -360,9 +363,9 @@ orbis_insulae_forma (
     {
         s32 praeter = f.ignifer.x - versus * fixus_duc(r,
             _sors(mundus, 12u, (UNUM * XXVIII) / C, (UNUM * XL) / C));
-        s32 fons    = ZEPHYRUM;
-        s32 petitum = praeter - versus * r / X;
-        s32 finis   = (s32)((s64)r * CXIV / C);
+        s32 fons     = ZEPHYRUM;
+        s32 petitum  = praeter - versus * r / X;
+        s32 finis    = (s32)((s64)r * CXIV / C);
 
         per (k = I; k < ORBIS_INSULAE_NODI; k++)
         {
@@ -390,6 +393,7 @@ orbis_insulae_forma (
     }
     redde f;
 }
+
 
 /* ==================================================
  * Terra ante ignem
@@ -445,10 +449,10 @@ _terram_facere (
              OrbisInsula* o,
                    Labor* w)
 {
-    constans OrbisInsulaForma* f = &o->forma;
-                          s32 latus   = o->campus.latus;
-                          s32 modus   = mundus->formula.insulae_latus;
-                          s32 flexus  = (s32)((s64)XLIV * MINUTA
+    constans OrbisInsulaForma* f      = &o->forma;
+                          s32  latus  = o->campus.latus;
+                          s32  modus  = mundus->formula.insulae_latus;
+                          s32  flexus  = (s32)((s64)XLIV * MINUTA
                               * modus / LATUS_NORMAE);
                           s32 latitudo = _maior((s32)((s64)LXXXIV
                               * MINUTA * modus / LATUS_NORMAE),
@@ -460,11 +464,11 @@ _terram_facere (
     {
         per (k = ZEPHYRUM; k < latus; k++)
         {
-            s32 q      = j * latus + k;
-            s32 c_x    = o->campus.x0 + k;
-            s32 c_z    = o->campus.z0 + j;
-            s32 x      = c_x * MINUTA + MINUTA / II;
-            s32 z      = c_z * MINUTA + MINUTA / II;
+            s32 q    = j * latus + k;
+            s32 c_x  = o->campus.x0 + k;
+            s32 c_z  = o->campus.z0 + j;
+            s32 x    = c_x * MINUTA + MINUTA / II;
+            s32 z    = c_z * MINUTA + MINUTA / II;
             s32 fx     = _strepitus_medius(mundus, SEMEN_FLEXUS_X, c_x,
                 c_z, LX * modus / LATUS_NORMAE, IV, flexus);
             s32 f_z    = _strepitus_medius(mundus, SEMEN_FLEXUS_Z, c_x,
@@ -496,9 +500,9 @@ _terram_facere (
             }
             e                   = fixus_duc(e, fixus_gradatio(
                 IV * MINUTA, XLV * MINUTA, intra));
-            w->interius[q]      = intra;
-            w->granum[q]        = e;
-            o->costa[q]         = (s32)((s64)d * UNUM / MINUTA);
+            w->interius[q]  = intra;
+            w->granum[q]    = e;
+            o->costa[q]     = (s32)((s64)d * UNUM / MINUTA);
             w->gradus[q]        = UNUM * VI / V
                 + _maior(cellae, ZEPHYRUM) / C * XVI;
             w->fluminis_via[q]  = _a_linea(x + fx / II
@@ -523,8 +527,8 @@ _terram_facere (
             si (w->fluminis_via[q] < XXX * MINUTA)
             {
                 s32 via    = w->fluminis_via[q];
-                s32 prope  = UNUM - fixus_duc(via * UNUM / (XXX * MINUTA)
-                    , via * UNUM / (XXX * MINUTA));
+                s32 pars   = via * UNUM / (XXX * MINUTA);
+                s32 prope  = UNUM - fixus_duc(pars, pars);
                 s32 fons   = _maior(UNUM - IV * w->fluminis_pars[q],
                     ZEPHYRUM);
                 s32 imum   = w->gradus[q] + fixus_duc(fons, fons) * CC
@@ -594,7 +598,7 @@ _montes_incidere (
 
                 (vacuum)orbis_fluxus_vicinus(v, &gx, &g_z);
                 si (   q % latus + gx < ZEPHYRUM
-                    || q % latus + gx >= latus
+                    || q % latus + gx  >= latus
                     || q / latus + g_z < ZEPHYRUM
                     || q / latus + g_z >= latus)
                 {
@@ -638,6 +642,7 @@ _montes_incidere (
     redde VERUM;
 }
 
+
 /* ==================================================
  * Mons ignifer
  * ================================================== */
@@ -648,10 +653,10 @@ _cinerem_fundere (
              OrbisInsula* o,
                    Labor* w)
 {
-    constans OrbisInsulaForma* f = &o->forma;
-                          s32 latus   = o->campus.latus;
-                          s32 cellae  = latus * latus;
-                          s32 modus   = mundus->formula.insulae_latus;
+    constans OrbisInsulaForma* f       = &o->forma;
+                          s32  latus   = o->campus.latus;
+                          s32  cellae  = latus * latus;
+                          s32  modus   = mundus->formula.insulae_latus;
                           /* minuta normae -> minuta huius insulae */
                           s32 norma   = (s32)((s64)MINUTA * modus
                               / LATUS_NORMAE);
@@ -680,11 +685,11 @@ _cinerem_fundere (
     labrum = fundus + (CINERIS_ALTITUDO - CRATERIS_CAVUM) * UNUM;
     per (q = ZEPHYRUM; q < cellae; q++)
     {
-        s32 c_x     = o->campus.x0 + q % latus;
-        s32 c_z     = o->campus.z0 + q / latus;
-        s32 x       = c_x * MINUTA + MINUTA / II - f->ignifer.x;
-        s32 z       = c_z * MINUTA + MINUTA / II - f->ignifer.z;
-        s32 ignis   = _longitudo(x, z);
+        s32 c_x    = o->campus.x0 + q % latus;
+        s32 c_z    = o->campus.z0 + q / latus;
+        s32 x      = c_x * MINUTA + MINUTA / II - f->ignifer.x;
+        s32 z      = c_z * MINUTA + MINUTA / II - f->ignifer.z;
+        s32 ignis  = _longitudo(x, z);
         s32 longe;
         s32 tectum;
         s32 crassum = ZEPHYRUM;
@@ -719,7 +724,7 @@ _cinerem_fundere (
                 UNUM - fixus_gradatio(XCII * norma, CXVIII * norma,
                 longe));
         }
-        w->tofus[q]      = crassum;
+        w->tofus[q]     = crassum;
         o->altitudo[q]  += crassum;
         si (ignis < w->crater[q] + VI * norma)
         {
@@ -786,8 +791,8 @@ _tofum_incidere (
         }
         per (q = ZEPHYRUM; q < cellae; q++)
         {
-            s32 altum = w->opus_a[q];
-            s32 h     = o->altitudo[q];
+            s32 altum  = w->opus_a[q];
+            s32 h      = o->altitudo[q];
             s32 novum;
 
             si (   w->tofus[q] <= V * UNUM
@@ -846,13 +851,14 @@ _lacum_fodere (
         {
             perge;
         }
-        imum = libra - LACUS_PROFUNDUM * (UNUM - fixus_gradatio(ora / II,
-            ora, w->ignis[q])) - UNUM / II;
-        o->altitudo[q]  = _minor(o->altitudo[q], imum);
-        o->summum[q]    = II * LACUS_PROFUNDUM;
+        imum = fixus_gradatio(ora / II, ora, w->ignis[q]);
+        imum = libra - LACUS_PROFUNDUM * (UNUM - imum) - UNUM / II;
+        o->altitudo[q] = _minor(o->altitudo[q], imum);
+        o->summum[q] = II * LACUS_PROFUNDUM;
     }
     redde VERUM;
 }
+
 
 /* ==================================================
  * Saxa
@@ -865,9 +871,9 @@ interior vacuum
 _confinium_facere (
     constans OrbisInsula* o,
                      s32  saxum,
-                    s32*  confinium,
-                    s32*  opus_a,
-                    s32*  opus_b)
+                     s32* confinium,
+                     s32* opus_a,
+                     s32* opus_b)
 {
     s32 latus   = o->campus.latus;
     s32 cellae  = latus * latus;
@@ -903,7 +909,7 @@ _confinium_facere (
 
                     (vacuum)orbis_fluxus_vicinus(v, &gx, &g_z);
                     si (   c % latus + gx < ZEPHYRUM
-                        || c % latus + gx >= latus
+                        || c % latus + gx  >= latus
                         || c / latus + g_z < ZEPHYRUM
                         || c / latus + g_z >= latus)
                     {
@@ -1020,7 +1026,7 @@ _campum_allocare (
 {
     s32* c = (s32*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)cellae * magnitudo(s32), VIII);
-    s32  q;
+    s32 q;
 
     per (q = ZEPHYRUM; c && q < cellae; q++)
     {
@@ -1055,13 +1061,13 @@ orbis_insulam_creare (
     {
         redde NIHIL;
     }
-    o->semen     = _semen_insulae(mundus, SEMEN_CONTACTUS);
-    o->forma     = orbis_insulae_forma(mundus);
-    o->altitudo  = _campum_allocare(piscina, cellae);
-    o->summum    = _campum_allocare(piscina, cellae);
-    o->granum    = _campum_allocare(piscina, cellae);
-    o->tofus     = _campum_allocare(piscina, cellae);
-    o->costa     = _campum_allocare(piscina, cellae);
+    o->semen              = _semen_insulae(mundus, SEMEN_CONTACTUS);
+    o->forma              = orbis_insulae_forma(mundus);
+    o->altitudo           = _campum_allocare(piscina, cellae);
+    o->summum             = _campum_allocare(piscina, cellae);
+    o->granum             = _campum_allocare(piscina, cellae);
+    o->tofus              = _campum_allocare(piscina, cellae);
+    o->costa              = _campum_allocare(piscina, cellae);
     o->tectum             = _campum_allocare(piscina, cellae);
     o->fauces             = _campum_allocare(piscina, cellae);
     o->confinium_schisti  = _campum_allocare(piscina, cellae);
@@ -1097,8 +1103,8 @@ orbis_insulam_creare (
         w.unda           = (i8*)piscina_allocare(campi,
             (memoriae_index)cellae);
         bene = w.interius && w.gradus && w.granum && w.fluminis_via
-            && w.fluminis_pars && w.ignis && w.crater && w.tofus && w.tectum
-            && w.opus_a && w.opus_b && w.unda;
+            && w.fluminis_pars && w.ignis && w.crater && w.tofus
+            && w.tectum && w.opus_a && w.opus_b && w.unda;
     }
     si (bene)
     {
@@ -1125,6 +1131,7 @@ orbis_insulam_creare (
     }
     redde bene ? o : NIHIL;
 }
+
 
 /* ==================================================
  * In puncto mundi
@@ -1156,8 +1163,8 @@ _misce_in (
     c_x  = (s32)u;
     c_z  = (s32)w;
     q    = c_z * latus + c_x;
-    u   -= (f32)c_x;
-    w   -= (f32)c_z;
+    u    -= (f32)c_x;
+    w    -= (f32)c_z;
     a    = (f32)campus[q] * (1.0f - u) + (f32)campus[q + I] * u;
     b    = (f32)campus[q + latus] * (1.0f - u)
         + (f32)campus[q + latus + I] * u;
@@ -1280,8 +1287,8 @@ orbis_insulae_solum_in (
     {
         redde solum;
     }
-    pondus  = (fauces - FAUCES_MINIMAE) / FAUCES_MINIMAE;
-    pondus  = pondus > 1.0f ? 1.0f : pondus;
+    pondus = (fauces - FAUCES_MINIMAE) / FAUCES_MINIMAE;
+    pondus = pondus > 1.0f ? 1.0f : pondus;
     pars    = ((tectum - solum) / fauces - PARIETIS_SUMMUM)
         / (PARIETIS_IMUM - PARIETIS_SUMMUM);
     si (pars >= 1.0f)
@@ -1318,14 +1325,14 @@ orbis_insulae_cursus_in (
     }
     b      -= a;
     d      -= c;
-    longa   = (f32)sqrt((f64)(b * b + d * d));
+    longa  = (f32)sqrt((f64)(b * b + d * d));
     si (longa < 0.01f)
     {
         redde FALSUM;
     }
     /* cursus ad gradientem costae rectus; semper in orientem */
-    *cursus_x  = (d < 0.0f ? -d : d) / longa;
-    *cursus_z  = (d < 0.0f ? b : -b) / longa;
+    *cursus_x = (d < 0.0f ? -d : d) / longa;
+    *cursus_z = (d < 0.0f ? b : -b) / longa;
     redde VERUM;
 }
 
