@@ -61,7 +61,8 @@
                      constitutio_rogatio constitutio_tabella ludus_servatus"/>
     <familia titulus="pictrix"
              moduli="pictrix pictrix_ordo pictrix_ordo_umbratores
-                     umbratores_conditi"/>
+                     umbratores_conditi imagines_schirmi
+                     imagines_schirmi_umbratores"/>
     <familia titulus="scaena ludi"
              moduli="proscaenium ligamina"/>
     <familia titulus="statua"
@@ -119,6 +120,9 @@
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>
     <familia titulus="cadentia" moduli="cadentia cadentia_constitutio cadentia_viva"/>
     <familia titulus="diurnum" moduli="diurnum"/>
+    <familia titulus="lapides scripti"
+             descriptio="lapis sub musco, littera in eo, quam lusor sequendo discit"
+             moduli="ductus ductus_tabula scalprum lapis_facies lapis_statua lapis_ludus"/>
     <familia titulus="pugna"
              descriptio="certamen in plano: ictus, fuga, impressio, creaturae, undae; sine pictura"
              moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_elementa pugna_solum
