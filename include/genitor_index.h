@@ -16,7 +16,7 @@
 #define GENITOR_INDEX_ORDINES   CXXVIII
 /* tot ordines simul visi sufficiunt: index longior volvitur, non
  * minuitur */
-#define GENITOR_INDEX_COMMODI   XXIV
+#define GENITOR_INDEX_COMMODI   XVI
 #define GENITOR_INDEX_COLUMNAE  XL
 
 nomen structura {
