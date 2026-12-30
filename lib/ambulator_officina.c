@@ -292,6 +292,7 @@ _scaenam_aperire (
     _scaenam_solvere(o);
     o->scaenae_piscina  = piscina;
     o->scaena           = nova;
+    o->scaenarum++;
     o->scaenae_versio   = o->tabella.versio;
     /* latus tabulam gressus STABILEM et locum vacuum tenet: scaena
      * ipsa cum parametris mutatis denuo struitur */
@@ -792,6 +793,7 @@ _scaenam_denuo_struere (
     piscina_destruere(o->scaenae_piscina);
     o->scaenae_piscina  = piscina;
     o->scaena           = nova;
+    o->scaenarum++;
     _personam_liberare(o);
     _statum_scribere(o);
     redde VERUM;

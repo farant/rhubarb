@@ -423,6 +423,7 @@
 #include "arboretum.h"
 #include "cadentia_viva.h"
 #include "aspergo.h"
+#include "statua_fluentum.h"
 #include "pulvis_mundus.h"
 #include "aura.h"
 #include "aura_lux.h"
@@ -759,6 +760,16 @@ nomen structura {
                       i32  fluminum_indicum;
            PictrixTextura  aquae_librae;
                       f32  aquae_maris;
+      /* aqua scaenae probationis (statua_fluentum.h); fontes terrae
+       * servantur dum scaena sua habet */
+             PictrixCopia  scaenae_vertices;
+             PictrixCopia  scaenae_indices;
+                      i32  scaenae_indicum;
+                      i32  scaenae_numerus;  /* officina.scaenarum;
+                                              * 0 nulla */
+                  Piscina* scaenae_aqua;     /* fontes eius */
+     constans AspergoFons* terrae_fontes;
+                      i32  terrae_fontium;
                       f32  transitus;      /* ora foraminis; 0 dura */
             TexturaGenita  rupis_tabulae;   /* tegula rupium terreni */
             TexturaGenita  schisti_tabulae[SCHISTUS_FACIERUM];
@@ -4793,6 +4804,8 @@ _castella_curare (
 
 /* distantia qua caligo horizontis LXIII centesimas tollit */
 #define HORIZONTIS_CALIGO    6000.0f
+/* libra infra omnem scaenam: planum aquae non videtur */
+#define AQUA_NULLA           (-4000.0f)
 
 /* lapsus fluminum aspergini fontes dare; cum processu vivunt ut
  * insula */
@@ -4830,7 +4843,10 @@ _lapsus_parare (
         fontes[k].latitudo   = lapsus[k].latitudo;
         fontes[k].altitudo   = lapsus[k].altitudo;
         fontes[k].proiectum  = lapsus[k].proiectum;
+        fontes[k].raritas    = 0.0f;
     }
+    cursus->terrae_fontes   = fontes;
+    cursus->terrae_fontium  = numerus;
     aspergo_fontes_ponere(&cursus->aspergo, fontes, numerus);
 }
 
@@ -4933,6 +4949,85 @@ _rivos_tofi_ponere (
     lux->fluminum_indicum   = cursus->fluminum_indicum;
 }
 
+/* aquam scaenae probationis solvere; fontes terrae redeunt */
+interior vacuum
+_scaenae_aquam_solvere (
+    Cursus* cursus)
+{
+    si (cursus->scaenae_numerus == ZEPHYRUM)
+    {
+        redde;
+    }
+    aspergo_fontes_ponere(&cursus->aspergo, cursus->terrae_fontes,
+        cursus->terrae_fontium);
+    si (cursus->scaenae_vertices.ansa && cursus->pro.pictrix)
+    {
+        pictrix_copiam_solvere(cursus->pro.pictrix,
+            cursus->scaenae_vertices);
+        pictrix_copiam_solvere(cursus->pro.pictrix,
+            cursus->scaenae_indices);
+    }
+    si (cursus->scaenae_aqua)
+    {
+        piscina_destruere(cursus->scaenae_aqua);
+    }
+    cursus->scaenae_vertices.ansa  = ZEPHYRUM;
+    cursus->scaenae_indices.ansa   = ZEPHYRUM;
+    cursus->scaenae_indicum        = ZEPHYRUM;
+    cursus->scaenae_numerus        = ZEPHYRUM;
+    cursus->scaenae_aqua           = NIHIL;
+}
+
+/* scaena nova: aqua rerum eius (lapsus genitus) in copias fluminum,
+ * lapsus in fontes aspersionis */
+interior vacuum
+_scaenae_aquam_parare (
+    Cursus* cursus)
+{
+    StatuaLocata* locatae;
+             i32  numerus;
+  StatuaFluentum* f = NIHIL;
+
+    si (cursus->scaenae_numerus == cursus->officina.scaenarum)
+    {
+        redde;
+    }
+    _scaenae_aquam_solvere(cursus);
+    cursus->scaenae_numerus  = cursus->officina.scaenarum;
+    cursus->scaenae_aqua     = piscina_generare_dynamicum(
+        "ambulator_scaenae_aqua", (memoriae_index)MXXIV * MXXIV);
+    locatae = cursus->scaenae_aqua ? (StatuaLocata*)piscina_allocare(
+        cursus->scaenae_aqua, (GENITOR_SCAENA_RES_MAXIMAE + I)
+        * magnitudo(StatuaLocata)) : NIHIL;
+    si (!locatae)
+    {
+        redde;
+    }
+    numerus = genitor_scaena_locatas(cursus->officina.scaena, locatae,
+        GENITOR_SCAENA_RES_MAXIMAE + I);
+    f = statua_fluentum_legere(cursus->scaenae_aqua, locatae, numerus);
+    si (!f || f->indicum == ZEPHYRUM || !cursus->pro.pictrix)
+    {
+        redde;
+    }
+    cursus->scaenae_vertices = pictrix_copiam_creare(
+        cursus->pro.pictrix, "scaena: aquae vertices",
+        PICTRIX_COPIA_VERTICUM, f->vertices, f->verticum
+            * STATUA_PICTRIX_FLUMINUM_GRESSUS, FALSUM);
+    cursus->scaenae_indices = pictrix_copiam_creare(
+        cursus->pro.pictrix, "scaena: aquae indices",
+        PICTRIX_COPIA_INDICUM, f->indices, f->indicum
+            * (i32)magnitudo(i32), FALSUM);
+    cursus->scaenae_indicum = f->indicum;
+    si (cursus->aspergo.particulae)
+    {
+        aspergo_fontes_ponere(&cursus->aspergo, f->fontes, f->fontium);
+    }
+    imprimere("ambulator: aqua scaenae: triangula %u, lapsus %u\n",
+        (insignatus integer)(f->indicum / III),
+        (insignatus integer)f->fontium);
+}
+
 /* libram aquae loci personae ponere (gressus, pulvis) et pictori
  * tabulam librarum dare; textura prima vocatione fit. Sine orbe
  * nihil mutat */
@@ -5014,6 +5109,7 @@ interior vacuum
 _libras_solvere (
     Cursus* cursus)
 {
+    _scaenae_aquam_solvere(cursus);
     si (cursus->aquae_librae.ansa && cursus->pro.pictrix)
     {
         pictrix_texturam_solvere(cursus->pro.pictrix,
@@ -5032,6 +5128,8 @@ _libras_solvere (
     cursus->fluminum_indicum        = ZEPHYRUM;
     cursus->orbis                   = NIHIL;
     cursus->orbis_libra             = NIHIL;
+    cursus->terrae_fontes           = NIHIL;
+    cursus->terrae_fontium          = ZEPHYRUM;
     aspergo_fontes_ponere(&cursus->aspergo, NIHIL, ZEPHYRUM);
 }
 
@@ -6416,6 +6514,25 @@ _aquam_in_lucem (
         lux->ventus[0]   = 0.8f * cursus->ventus;
         lux->ventus[1]   = 0.6f * cursus->ventus;
         lux->via_lactea  *= cursus->lactea;
+        _scaenae_aquam_solvere(cursus);
+    }
+    alioquin si (cursus->officina.scaena)
+    {
+        _scaenae_aquam_parare(cursus);
+        si (cursus->scaenae_indicum > ZEPHYRUM)
+        {
+            /* flumina sola: planum aquae sub omni re iacet */
+            lux->aqua               = 1.0f;
+            lux->aquae_altitudo     = AQUA_NULLA;
+            lux->fluminum_vertices  = cursus->scaenae_vertices;
+            lux->fluminum_indices   = cursus->scaenae_indices;
+            lux->fluminum_indicum   = cursus->scaenae_indicum;
+            lux->vapores            = cursus->vapores;
+            lux->vaporum            = aspergo_vapores(
+                &cursus->aspergo, cursus->vapores, ASPERGO_MAXIMA);
+            lux->tempus             = (f32)((f64)(_nunc(cursus)
+                - cursus->tempus.ludi_initium) / 1000.0);
+        }
     }
 }
 

@@ -1,0 +1,6 @@
+<mundus titulus="schist fins: one blade, a group, a tilted row" latus="128" tumuli="0" semen="1" tempus="1">
+  <vacuum x="-38" z="18" radius="3"/>
+  <res genitor="pinnae_schisti" x="-28" z="-6" obstaculum="5" forma="2"><par titulus="spatium" valor="5"/><par titulus="inclinatio" valor="85"/><par titulus="numerus" valor="1"/><par titulus="longitudo" valor="34"/><par titulus="dorsum" valor="1"/></res>
+  <res genitor="pinnae_schisti" x="-2" z="-6" obstaculum="8" forma="1"><par titulus="spatium" valor="5"/><par titulus="inclinatio" valor="80"/></res>
+  <res genitor="pinnae_schisti" x="28" z="-6" obstaculum="8" forma="3"><par titulus="spatium" valor="5"/><par titulus="inclinatio" valor="62"/><par titulus="numerus" valor="6"/><par titulus="intervallum" valor="5"/></res>
+</mundus>

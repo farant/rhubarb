@@ -22,6 +22,7 @@ _fons (vacuum)
     f.latitudo   = 6.0f;
     f.altitudo   = 4.0f;
     f.proiectum  = 1.0f;
+    f.raritas    = 0.0f;
     redde f;
 }
 
@@ -136,6 +137,7 @@ _sectio_copia (
      AspergoFons  lata     = f;
      AspergoFons  humilis  = f;
      AspergoFons  alta     = f;
+     AspergoFons  rara     = f;
      AspergoFons* multi;
          Aspergo  a;
              i32  prope;
@@ -151,6 +153,12 @@ _sectio_copia (
     CREDO_MAIOR_I32 (_vivae(c, &lata, 10.0f, 30.0f) * II, prope * III);
     CREDO_MAIOR_I32 (_vivae(c, &alta, 10.0f, 30.0f) * V, prope * VI);
     CREDO_AEQUALIS_I32 (_vivae(c, &humilis, 10.0f, 30.0f), ZEPHYRUM);
+
+    CREDO_GRADUS ("nebula rarior: pauciores, guttae manent");
+    rara.raritas  = 1.0f;
+    k             = _vivae(c, &rara, 10.0f, 30.0f);
+    CREDO_MAIOR_I32 (k, ZEPHYRUM);
+    CREDO_MINOR_I32 (k, prope);
 
     CREDO_GRADUS ("procul minus, longissime nihil");
     medium = _vivae(c, &f, 10.0f, 20.0f + 0.8f * ASPERGO_PROCUL);

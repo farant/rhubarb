@@ -232,6 +232,19 @@ statua_structor_materia_ubique (
                b32  ubique);
 
 /*
+ * statua_structor_materia_fluens - AQUA quae fluit
+ * (StatuaMateria.fluens). Coordinatae triangulorum eius unitates
+ * sunt: s trans cursum, t via secundum cursum.
+ *
+ * Redde: FALSUM si structor NIHIL aut materia extra fines
+ */
+b32
+statua_structor_materia_fluens (
+    StatuaStructor* s,
+               s32  materia,
+               b32  fluens);
+
+/*
  * statua_structor_materiam_ventilare - quantum materia VENTO
  * moveatur (StatuaMateria.ventosa, .tremula; ZEPHYRUM utrumque: stat,
  * ut omnis materia structoris initio). Negativa ut ZEPHYRUM.

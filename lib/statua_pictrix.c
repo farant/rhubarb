@@ -144,17 +144,19 @@ StatuaPictrixQualitas  qualitas;
                  f32* matrices_ordinatae;
                  i32  pictionum_maximum;
                  /* quadrum lucis currens (transitus ea legunt) */
-                 i32  pictionum;
-                 i32  pictae;
-                 i32  umbrantium;
-        PropriaCaeli  propria_caeli;
-      PropriaNebulae  propria_nebulae;
-        PropriaAquae  propria_aquae;
-                 b32  aqua_adest;
-      PictrixTextura  aquae_librae;
-        PictrixCopia  fluminum_vertices;
-        PictrixCopia  fluminum_indices;
-                 i32  fluminum_indicum;
+                 i32 pictionum;
+                 i32 pictae;
+                 i32 umbrantium;
+        PropriaCaeli propria_caeli;
+      PropriaNebulae propria_nebulae;
+        PropriaAquae propria_aquae;
+                 b32 aqua_adest;
+      PictrixTextura aquae_librae;
+        PictrixCopia fluminum_vertices;
+        PictrixCopia fluminum_indices;
+                 i32 fluminum_indicum;
+                 b32 fluentia;     /* aqua fluens ut flumen
+                                     * pingitur, non ut statua */
         PictrixCopia  vaporum_vertices;    /* nostrae */
         PictrixCopia  vaporum_indices;
                  f32* vaporum_numeri;      /* vertices quadri */
@@ -2375,6 +2377,12 @@ _colligere (
                 {
                     perge;
                 }
+                /* aqua fluens ut flumen pingitur; umbram non iacit */
+                si (   materia && materia->fluens
+                    && (c->umbrans || sp->fluentia))
+                {
+                    perge;
+                }
                 /* gramen umbram non iacit */
                 si (   c->umbrans && materia
                     && materia->herbosa > 0.0f)
@@ -2455,6 +2463,7 @@ _pictiones_parare (
     sp->pictionum   = ZEPHYRUM;
     sp->pictae      = ZEPHYRUM;
     sp->umbrantium  = ZEPHYRUM;
+    sp->fluentia    = lucida && sp->fluentia;
     memset(truncus, ZEPHYRUM, magnitudo(*truncus));
     memset(&c, ZEPHYRUM, magnitudo(c));
     c.pictiones   = sp->pictiones;
@@ -2895,6 +2904,8 @@ statua_pictrix_scaenam_pingere (
     {
         sp->sine_tabulis = (lux && lux->sine_tabulis)
             || sp->qualitas.sine_tabulis;
+        sp->fluentia      = lux && lux->aqua > 0.0f
+            && lux->fluminum_indicum > ZEPHYRUM;
     }
     si (   !_argumenta_valent(sp, locatae, numerus, oculus, latitudo,
                altitudo)

@@ -126,7 +126,7 @@
     <familia titulus="acies" moduli="acies_visus acies_visus_constitutio"
              descriptio="acies visus circa personam: quid acutum maneat"/>
     <familia titulus="arboretum" moduli="arboretum" utitur="genitor terrenum"/>
-    <familia titulus="aspergo" moduli="aspergo"/>
+    <familia titulus="aspergo" moduli="aspergo statua_fluentum"/>
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>
     <familia titulus="cadentia" moduli="cadentia cadentia_constitutio cadentia_viva"/>
     <familia titulus="diurnum" moduli="diurnum"/>
@@ -187,11 +187,12 @@
     <familia titulus="grex" moduli="grex grex_constitutio"/>
     <familia titulus="genitor"
              moduli="genitor genitores genitores_ordinarii genitor_acer genitor_betula genitor_cautes
-                     genitor_conifera genitor_conus_tofi genitor_culmus genitor_cupressus
-                     genitor_electa genitor_electum
-                     genitor_filix genitor_frutex genitor_granitum genitor_hedera genitor_lapis
-                     genitor_latifolia genitor_lectio genitor_moles
-                     genitor_rupes_schisti genitor_rupes_tofi
+                     genitor_cataracta_schisti genitor_conifera genitor_conus_tofi
+                     genitor_culmus genitor_cupressus genitor_electa genitor_electum
+                     genitor_filix genitor_frutex genitor_granitum genitor_hedera
+                     genitor_iugum_schisti genitor_lapis genitor_latifolia genitor_lectio
+                     genitor_moles genitor_pinnae_schisti genitor_rupes_schisti
+                     genitor_rupes_tofi
                      genitor_saxum genitor_scaena genitor_scaena_plagula
                      genitor_schistus genitor_scopulus genitor_tentorium"
              utitur="fixus granitum polyhedrum schistus solidum strues superficies
@@ -200,10 +201,10 @@
              moduli="granitum granitum_campus granitum_iuncturae
                      granitum_superficies"
              utitur="fixus genitor polyhedrum superficies textura_genita"/>
-    <familia titulus="schistus" moduli="schistus schistus_petra schistus_ruina
+    <familia titulus="schistus" moduli="schistus schistus_moles schistus_petra schistus_ruina
                      schistus_superficies"
              descriptio="schistus: laminae quae omnes eodem inclinantur"
-             utitur="fixus genitor superficies textura_genita"/>
+             utitur="fixus genitor polyhedrum solidum superficies textura_genita"/>
     <familia titulus="strues" moduli="strues" utitur="fixus"
              descriptio="strata petrae iacentia, dura et mollia, et vultus rupis ex eis"/>
     <familia titulus="tofus" moduli="tofus tofus_superficies"

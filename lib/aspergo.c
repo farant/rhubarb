@@ -127,7 +127,8 @@ _copia (
     constans AspergoFons* f,
                      s32  genus)
 {
-    redde COPIAE[genus] * f->latitudo * VIRES[_classis(f->altitudo)];
+    redde COPIAE[genus] * f->latitudo * VIRES[_classis(f->altitudo)]
+        * (genus == ASPERGO_NEBULA ? 1.0f - f->raritas : 1.0f);
 }
 
 b32

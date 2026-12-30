@@ -343,6 +343,7 @@ Stone walls that fall into ruin. They know nothing of castles.
 | Module | What it is for | Start with |
 |---|---|---|
 | `aspergo` | Mist and droplets at waterfalls. | `aspergo_curare(&a, x, z, ventus, ms)` |
+| `statua_fluentum` | Reads the flowing water of placed models as river water plus mist sources. | `statua_fluentum_legere(piscina, locatae, numerus)` |
 
 ### `pulvis`
 
@@ -588,11 +589,14 @@ Models made by code from a few parameters, a seed and a season.
 | `genitor_filix` | Ferns: tall lady ferns that turn gold, and low evergreen Christmas ferns, and hart's-tongue ferns. | `genitor_athyrium()` |
 | `genitor_frutex` | Blueberry shrubs, from a low heath mat to a tall bush. | `genitor_vaccinium()` |
 | `genitor_granitum` | A block that shows the granite surface. | `genitor_granitum()` |
+| `genitor_cataracta_schisti` | A stream falling over stepped schist ledges, with still water in the pools. | `genitor_cataracta_schisti()` |
+| `genitor_iugum_schisti` | A lopsided schist ridge: a smooth ramp on one side, broken ledges on the other. | `genitor_iugum_schisti()` |
 | `genitor_hedera` | Ivy as a mat on the ground. | `genitor_hedera()` |
 | `genitor_lapis` | A block that shows a generated stone texture. | `genitor_lapis()` |
 | `genitor_latifolia` | Beeches, white ashes, basswoods, hazel, sweet chestnut, holm oak, umbrella pine and broom. | `genitor_fagus()` |
 | `genitor_lectio` | Reads generator parameters from a file, strictly. | `genitor_lectio_parametra(causa, nodus, g, &petitio, dispersiones, fixa, FALSUM)` |
 | `genitor_moles` | Adds the plain block that the two block generators use. | `genitor_moles_addere(s, materia, latitudo, altitudo, crassitudo, tegula)` |
+| `genitor_pinnae_schisti` | Schist fins: thin walls of rock standing in a row. | `genitor_pinnae_schisti()` |
 | `genitor_rupes_schisti` | A schist cliff with fallen slabs at its foot; one setting picks how the sheets lean. | `genitor_rupes_schisti()` |
 | `genitor_rupes_tofi` | A tuff cliff: a plain wall, a hard cap over a hollow, or steps. | `genitor_rupes_tofi()` |
 | `genitor_saxum` | Granite boulders. | `genitor_saxum()` |
@@ -616,6 +620,7 @@ Models made by code from a few parameters, a seed and a season.
 | Module | What it is for | Start with |
 |---|---|---|
 | `schistus` | The tilt, sheets and cracks that all schist things share. | `schistus_campum_parare(valores, &campus)` |
+| `schistus_moles` | Carves a body of schist out of whole slabs; the caller says where the body is. | `schistus_molem_sculpere(&m, labor, &anguli, &triangula)` |
 | `schistus_petra` | What every schist generator shares: rock axes, gentle waves, and putting the surface on. | `schistus_petram_parare(valores, semen, &petra)` |
 | `schistus_ruina` | A pile of fallen flat slabs at the foot of a wall. | `schistus_ruinam_struere(&ruina, &vestis, structor)` |
 | `schistus_superficies` | The two schist textures: pale sheet faces, dark striped edges. | `schistus_superficies_generare(&petitio, piscina, &textura)` |
