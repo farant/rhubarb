@@ -209,6 +209,34 @@ _sectio_scripturae (
         _ch(SIGILLUM, piscina), piscina).mensura, ZEPHYRUM);
 }
 
+/* circuli foramen lusoris numquam tegunt */
+interior vacuum
+_sectio_cedentis (vacuum)
+{
+    i32 k;
+
+    imprimere("--- cedit ---\n");
+    per (k = ZEPHYRUM; k < CC; k++)
+    {
+        VoragoUmbraLocus locus;
+                     f32 longe = (f32)k * 0.05f;
+                     b32 adest;
+
+        locus.x       = 2.0f + longe * 0.6f;
+        locus.z       = -1.0f + longe * 0.8f;
+        locus.radius  = 1.5f;
+        adest         = vorago_umbra_cedere(&locus, 2.0f, -1.0f, 0.5f);
+        CREDO_VERUM (locus.radius <= 1.5f);
+        si (adest)
+        {
+            CREDO_VERUM (locus.radius + 0.5f < longe);
+        }
+        /* prope nulla, procul tota */
+        CREDO_VERUM (longe > 0.6f || !adest);
+        CREDO_VERUM (longe < 2.1f || (adest && locus.radius == 1.5f));
+    }
+}
+
 s32
 principale (vacuum)
 {
@@ -224,6 +252,7 @@ principale (vacuum)
     _sectio_camporum(piscina);
     _sectio_alienorum(piscina);
     _sectio_scripturae(piscina);
+    _sectio_cedentis();
     credo_imprimere_compendium();
     praeteritus = credo_omnia_praeterierunt();
     credo_claudere();

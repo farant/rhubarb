@@ -2,8 +2,13 @@
 
 #include "vorago_umbra.h"
 #include "vorago_acta.h"
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
+
+/* metra, in pictura */
+#define CIRCULI_SPATIUM   0.05f
+#define CIRCULUS_MINIMUS  0.12f
 
 /* linea prima: actis ludi commentum est, ergo textus per -acta quoque
  * agi potest */
@@ -199,4 +204,20 @@ vorago_umbra_locus (
     locus->z       = a->z + (b->z - a->z) * pars;
     locus->radius  = a->radius + (b->radius - a->radius) * pars;
     redde VERUM;
+}
+
+b32
+vorago_umbra_cedere (
+    VoragoUmbraLocus* locus,
+                 f32  x,
+                 f32  z,
+                 f32  radius)
+{
+    f32 ad_x = locus->x - x;
+    f32 ad_z = locus->z - z;
+    f32 spatium  = (f32)sqrt((f64)(ad_x * ad_x + ad_z * ad_z)) - radius
+        - CIRCULI_SPATIUM;
+
+    locus->radius = spatium < locus->radius ? spatium : locus->radius;
+    redde locus->radius > CIRCULUS_MINIMUS;
 }

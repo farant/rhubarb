@@ -96,4 +96,14 @@ vorago_umbra_locus (
                      f32  pars,
         VoragoUmbraLocus* locus);
 
+/* circulos umbrae ita minuit ut foramen lusoris (@x, @z, @radius)
+ * numquam tegant: prope id crescunt dum recedit. Ad picturam solam;
+ * FALSUM si nihil videndum restat */
+b32
+vorago_umbra_cedere (
+    VoragoUmbraLocus* locus,
+                 f32  x,
+                 f32  z,
+                 f32  radius);
+
 #endif /* VORAGO_UMBRA_H */

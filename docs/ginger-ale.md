@@ -1013,7 +1013,7 @@ Its sounds are made by the code; there are no sound files.
 | `vorago_regio` | What is around a level and never touched: ground, grass, trees, walls. One table row per look. | `vorago_regionem_struere(&campus, &regio, piscina)` |
 | `vorago_dux` | A player that plays itself, to prove the level can be finished. | `vorago_dux_voluntas(&dux, &ludus)` |
 | `vorago_acta` | Records and replays the player's steering and throws. | `vorago_acta_addere(&acta, &voluntas)` |
-| `vorago_umbra` | The ghost: replays the recording of the best run in a game of its own and keeps only the path of the hole. A recording of another level or version is recognised and never shown. | `vorago_umbra_parare(&umbra, gradus)` |
+| `vorago_umbra` | The ghost: replays the recording of the best run in a game of its own and keeps only the path of the hole. Its rings shrink when they come near the player's own hole, so they never cover it. A recording of another level or version is recognised and never shown. | `vorago_umbra_parare(&umbra, gradus)` |
 | `vorago_caverna` | The pile after a level: a second world into which everything swallowed falls, in the same order. | `vorago_caverna_creare(&caverna, &ludus, piscina)`, `vorago_caverna_gradi(&caverna, NIHIL)` |
 | `vorago_caverna_pictura` | Draws the cavern and the pile. | `vorago_caverna_pingere(p, index, sp, &caverna, &prior, pars, latitudo, altitudo, NIHIL)` |
 | `vorago_pictura` | Draws the level, the hole and its shaft, and the ghost. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, &umbra, lapsus, latitudo, altitudo, NIHIL)` |

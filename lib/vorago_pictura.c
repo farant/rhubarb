@@ -306,6 +306,8 @@ vorago_pictura_pingere (
         StatuaOculus oculus;
          VoragoVisus nunc;
     StatuaPictrixLux lux;
+    VoragoUmbraLocus cedens;
+                 b32 adest = FALSUM;
                  f32 x;
                  f32 z;
                  f32 radius;
@@ -329,10 +331,15 @@ vorago_pictura_pingere (
         radius));
     si (umbra)
     {
+        cedens  = *umbra;
+        adest   = vorago_umbra_cedere(&cedens, x, z, radius);
+    }
+    si (adest)
+    {
         _figuram_locare(index, &p->umbra, stereometria_ex_trs(
-            _v(umbra->x, UMBRAE_ALTITUDO, umbra->z),
+            _v(cedens.x, UMBRAE_ALTITUDO, cedens.z),
             stereometria_quaternio_identitas(),
-            _v(umbra->radius, 1.0f, umbra->radius)));
+            _v(cedens.radius, 1.0f, cedens.radius)));
     }
     per (k = ZEPHYRUM; k < p->campus->numerus; k++)
     {

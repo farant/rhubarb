@@ -1270,22 +1270,35 @@ _finem_scribere (
     Cursus* cursus)
 {
     character textus[CXXVIII];
+    character optimum[XXXII];
           i32 k = cursus->index_campi;
+          i32 latitudo;
 
     sprintf(textus, "%s is empty!  ", cursus->campus.titulus);
     vorago_tempus_scribere(cursus->ludus.gradus_ludi,
         textus + strlen(textus));
-    _scribere(cursus, V, VERUM, textus);
+    optimum[ZEPHYRUM] = '\0';
     si (cursus->novum_optimum)
     {
-        _scribere(cursus, XX, VERUM, "Your best time!");
+        strcpy(optimum, "Your best time!");
     }
     alioquin si (   k < vorago_campi_numerus()
                  && cursus->tempora.optima[k] > ZEPHYRUM)
     {
-        strcpy(textus, "Best ");
-        vorago_tempus_scribere(cursus->tempora.optima[k], textus + V);
-        _scribere(cursus, XX, VERUM, textus);
+        strcpy(optimum, "Best ");
+        vorago_tempus_scribere(cursus->tempora.optima[k], optimum + V);
+    }
+
+    /* taenia fusca: super solo quolibet legitur */
+    latitudo = (i32)(strlen(textus) > strlen(optimum) ? strlen(textus)
+        : strlen(optimum)) * VI + XVI;
+    delineare_rectangulum_rotundum_plenum(cursus->stilus,
+        (TABULAE_LATITUDO - latitudo) / II, I, latitudo,
+        optimum[ZEPHYRUM] ? XXX : XV, IV, color_ex_rgb(XX, XXV, XXXV));
+    _scribere(cursus, V, VERUM, textus);
+    si (optimum[ZEPHYRUM])
+    {
+        _scribere(cursus, XX, VERUM, optimum);
     }
 }
 
