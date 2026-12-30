@@ -418,6 +418,8 @@ aliger_lusor_curare (
     terra.solum    = l->mundus.solum;
     campus.terra   = _terra;
     campus.datum   = &terra;
+    campus.molle        = u->molle;
+    campus.molle_datum  = u->molle_datum;
     aliger_gradi(&u->machina, &campus, &v, secundae);
     si (u->machina.descendit)
     {

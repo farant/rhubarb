@@ -31,6 +31,12 @@
 #define MURI_CELERITAS     0.5f      /* pars quae post ictum manet */
 #define MURI_MORA          0.7f      /* secundae titubationis */
 #define MURI_CLIVUS        8.0f
+#define MOLLIS_MEDIUM      1.0f      /* unitates supra rotas */
+#define MOLLIS_REDITUS     0.15f     /* pars celeritatis quae resilit */
+#define MOLLIS_IMPULSUS    9.0f      /* unitates per s: foras premitur */
+#define MOLLIS_TRACTUS     0.8f      /* per s, dum folia raduntur */
+#define MOLLIS_MORA        0.35f
+#define MOLLIS_CLIVUS      45.0f
 #define TACTUS_DURUS       8.0f      /* sic tangens resilit */
 #define EMISSAE_MORA       0.25f     /* secundae sine tactu novo */
 #define EMISSAE_CLIVUS     12.0f
@@ -422,6 +428,74 @@ _tangere (
     a->clivus   = clivus;
 }
 
+/* MOLLIA (comae): via secundum superficiem flectitur, machina foras
+ * premitur, folia celeritatem parum minuunt. Oblique tacta vix nocent;
+ * recta petita paene sistunt */
+interior vacuum
+_mollia_curare (
+                   Aliger* a,
+    constans AligerCampus* campus,
+                      f32  dt)
+{
+    f32 n[III];
+    f32 v[III];
+    f32 altum;
+    f32 contra;
+    f32 planum;
+    f32 tota;
+    i32 k;
+
+    a->mollis_mora -= a->mollis_mora > 0.0f ? dt : 0.0f;
+    si (   !campus->molle
+        || !campus->molle(campus->molle_datum, a->x, a->y
+            + MOLLIS_MEDIUM, a->z, n, &altum))
+    {
+        redde;
+    }
+    planum       = a->celeritas * _cosinus(a->clivus);
+    v[ZEPHYRUM]  = _sinus(a->facies) * planum;
+    v[I]         = a->celeritas * _sinus(a->clivus);
+    v[II]        = _cosinus(a->facies) * planum;
+    contra       = v[ZEPHYRUM] * n[ZEPHYRUM] + v[I] * n[I]
+        + v[II] * n[II];
+    si (contra < 0.0f)
+    {
+        per (k = ZEPHYRUM; k < III; k++)
+        {
+            v[k] -= (1.0f + MOLLIS_REDITUS) * contra * n[k];
+        }
+        si (!(a->mollis_mora > 0.0f))
+        {
+            a->frondes = _cogere(-contra / 10.0f, 0.1f, 1.0f);
+        }
+        planum  = (f32)sqrt((f64)(v[ZEPHYRUM] * v[ZEPHYRUM] + v[II]
+            * v[II]));
+        tota    = (f32)sqrt((f64)(planum * planum + v[I] * v[I]));
+        si (planum > 0.05f)
+        {
+            a->facies = _in_gyro(_arcus(v[ZEPHYRUM], v[II]));
+        }
+        si (tota > 0.05f)
+        {
+            a->clivus = _cogere(_arcus(v[I], planum), -MOLLIS_CLIVUS,
+                MOLLIS_CLIVUS);
+        }
+        si (-contra > 0.4f * a->celeritas)
+        {
+            a->titubatio = MURI_MORA;
+        }
+        a->celeritas = tota;
+    }
+    a->mollis_mora  = MOLLIS_MORA;
+    a->celeritas    = _cogere(a->celeritas * (1.0f - MOLLIS_TRACTUS
+        * dt), CELERITAS_MINIMA, CELERITAS_MAXIMA);
+    altum           = altum < MOLLIS_IMPULSUS * dt ? altum
+        : MOLLIS_IMPULSUS * dt;
+    a->x += n[ZEPHYRUM] * altum;
+    a->y += n[I] * altum;
+    a->z += n[II] * altum;
+}
+
 interior vacuum
 _volare (
                      Aliger* a,
@@ -499,6 +573,7 @@ _volare (
         a->y += NUTATIO * a->alarum_vis * _sinus(360.0f * a->ictus)
             * dt;
     }
+    _mollia_curare(a, campus, dt);
     y            = _solum(a, campus, a->x, a->z, &aqua);
     a->altitudo  = a->y - y;
     si (a->y > y)
@@ -647,6 +722,7 @@ aliger_gradi (
     a->descendit      = FALSUM;
     a->descensus_vis  = 0.0f;
     a->repulsa        = FALSUM;
+    a->frondes        = 0.0f;
     a->pulsat         = FALSUM;
     si (!(secundae > 0.0f))
     {

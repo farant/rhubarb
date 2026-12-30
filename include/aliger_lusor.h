@@ -39,6 +39,8 @@ nomen structura {
       AligerLusorMores  mores;
     AligerTerraFunctio  procul;       /* extra tabulam; NIHIL: nihil */
                 vacuum* procul_datum;
+    AligerMolleFunctio  molle;        /* comae; NIHIL: nullae */
+                vacuum* molle_datum;
                 Aliger  machina;
                    b32  adest;        /* machina in mundo est */
                    b32  vehitur;

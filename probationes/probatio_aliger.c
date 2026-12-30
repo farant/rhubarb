@@ -37,6 +37,8 @@ _campus (
 
     c.terra = _terra;
     c.datum = NIHIL;
+    c.molle        = NIHIL;
+    c.molle_datum  = NIHIL;
     redde c;
 }
 
@@ -395,6 +397,81 @@ _probare_murum (
 }
 
 /* eadem iussa, passus alii: idem volatus */
+/* sphaera mollis, media (0, 2000, 40), radius VIII */
+interior b32
+_sphaera (
+    vacuum* datum,
+       f32  x,
+       f32  y,
+       f32  z,
+       f32  normalis[III],
+       f32* altum)
+{
+    f32 d;
+
+    (vacuum)datum;
+    normalis[ZEPHYRUM]  = x;
+    normalis[I]         = y - 2000.0f;
+    normalis[II]        = z - 40.0f;
+    d = (f32)sqrt((f64)(normalis[ZEPHYRUM] * normalis[ZEPHYRUM]
+        + normalis[I] * normalis[I] + normalis[II] * normalis[II]));
+    si (d >= 8.0f || d < 0.001f)
+    {
+        redde FALSUM;
+    }
+    normalis[ZEPHYRUM]  /= d;
+    normalis[I]         /= d;
+    normalis[II]        /= d;
+    *altum = 8.0f - d;
+    redde VERUM;
+}
+
+/* coma: numquam penetratur; oblique tacta parum nocet, recta tardat;
+ * folia semel sonant, non in quoque gradu */
+interior vacuum
+_probare_mollia (
+    CredoContextus* c)
+{
+    AligerCampus campus = _campus();
+             i32 k;
+             i32 j;
+
+    (vacuum)c;
+    campus.molle = _sphaera;
+    per (j = ZEPHYRUM; j < IV; j++)
+    {
+        Aliger a        = _in_aere(16.0f);
+           f32 propior  = 100.0f;
+           f32 minima   = 100.0f;
+           i32 tactus   = ZEPHYRUM;
+
+        a.z = 15.0f;
+        a.x = (f32)j * 2.3f;
+        a.y = 2002.0f;
+        per (k = ZEPHYRUM; k < 300; k++)
+        {
+            AligerVoluntas v = _iussum(0.0f, 0.0f, FALSUM);
+                       f32 dy;
+                       f32 d;
+
+            aliger_gradi(&a, &campus, &v, PASSUS);
+            dy       = a.y + 1.0f - 2000.0f;
+            d        = (f32)sqrt((f64)(a.x * a.x + dy * dy
+                + (a.z - 40.0f) * (a.z - 40.0f)));
+            propior  = d < propior ? d : propior;
+            minima   = a.celeritas < minima ? a.celeritas : minima;
+            tactus   += a.frondes > 0.0f ? I : ZEPHYRUM;
+        }
+        imprimere("  coma, latus %.1f: propior %.2f, minima %.1f u/s,"
+            " %u tactus, tum %.1f u/s\n", (f64)((f32)j * 2.3f),
+            (f64)propior, (f64)minima, tactus, (f64)a.celeritas);
+        CREDO_VERUM(propior > 7.5f);
+        CREDO_VERUM(tactus >= I && tactus <= III);
+        CREDO_VERUM(a.volat);
+        CREDO_VERUM(a.celeritas > 12.0f);
+    }
+}
+
 interior vacuum
 _probare_constantiam (
     CredoContextus* c)
@@ -427,6 +504,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "versura", _probare_versuram, NIHIL, NIHIL, NIHIL, NIHIL },
     { "solum", _probare_solum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "murus", _probare_murum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "mollia", _probare_mollia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "constantia", _probare_constantiam, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

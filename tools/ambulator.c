@@ -1239,6 +1239,15 @@ interior vacuum
 _possessiones_condere (
     Cursus* cursus);
 
+/* in unda aut in machina volante: nec emit nec mercem spectat */
+interior b32
+_vehitur (
+    constans Cursus* cursus)
+{
+    redde ambulator_unda_tenet(&cursus->unda)
+        || ambulator_aliger_tenet(&cursus->aliger);
+}
+
 /* bulla ictus: apud mercem emit, alibi ferit */
 interior vacuum
 _ferire (
@@ -1249,7 +1258,7 @@ _ferire (
         ? &cursus->pugna.pugna.athletae[ZEPHYRUM].vita : NIHIL;
     b32 emptum;
 
-    si (!ambulator_castra_emere(&cursus->castra,
+    si (_vehitur(cursus) || !ambulator_castra_emere(&cursus->castra,
         &cursus->possessiones.peculium,
         &cursus->constitutio.mercium.peculium, vita, plena, &emptum))
     {
@@ -2885,7 +2894,7 @@ _superiora_pingere (
 
     ambulator_officina_pingere(&cursus->officina, mandata, x, y,
         latitudo, altitudo);
-    si (_in_terra(cursus))
+    si (_in_terra(cursus) && !_vehitur(cursus))
     {
         nummi = ambulator_castra_pingere(&cursus->castra,
             &cursus->possessiones.peculium,
@@ -5871,6 +5880,16 @@ _terram_locare (
     si (k > cursus->arbores_maximae)
     {
         cursus->arbores_maximae = k;
+    }
+    si (cursus->aliger_valet)
+    {
+        i32 omnes;
+
+        constans StatuaLocata* index = statua_locatae_omnes(
+            cursus->pro.index, &omnes);
+
+        ambulator_aligerum_arbores(&cursus->aliger, index + (omnes - k),
+            k);
     }
     _partem_finire(cursus, PARS_ARBORES);
     locus = statua_locatae_spatium(cursus->pro.index,

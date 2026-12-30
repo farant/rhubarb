@@ -22,6 +22,7 @@
 #include "latina.h"
 #include "aliger_lusor.h"
 #include "aliger_statua.h"
+#include "arborum_comae.h"
 #include "piscina.h"
 #include "sessor_positura.h"
 #include "sonus_ambiens.h"
@@ -35,6 +36,7 @@ nomen enumeratio {
     AMBULATOR_ALIGERI_TANGIT,
     AMBULATOR_ALIGERI_PULSUS,
     AMBULATOR_ALIGERI_AURA,
+    AMBULATOR_ALIGERI_FRONDES,
     AMBULATOR_ALIGERI_SONI
 } AmbulatorAligeriSonus;
 
@@ -49,6 +51,7 @@ nomen structura {
              SonusAmbiens* ambiens;      /* NIHIL: silentium */
               SonusBrevis  soni[AMBULATOR_ALIGERI_SONI];
                       f32  aurae_mora;
+             ArborumComae  comae;
 } AmbulatorAliger;
 
 /* @regio non movenda. FALSUM si statua machinae deest: tunc machina
@@ -107,6 +110,14 @@ ambulator_aligerum_curare (
                           f32  secundae);
 
 /* machinam in indicem addere */
+/* arbores pictae huius quadri: dum quis vehitur, proximae servantur ut
+ * in comas incidat */
+vacuum
+ambulator_aligerum_arbores (
+          AmbulatorAliger* a,
+    constans StatuaLocata* arbores,
+                      i32  numerus);
+
 vacuum
 ambulator_aligerum_locare (
     AmbulatorAliger* a,

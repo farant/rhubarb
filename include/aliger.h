@@ -45,9 +45,21 @@ nomen b32 (*AligerTerraFunctio) (
        f32* y,
        b32* aqua);
 
+/* MOLLE (coma arboris) circa punctum: normalis unitaria foras, *altum
+ * quantum intus sit. FALSUM: nihil tangitur */
+nomen b32 (*AligerMolleFunctio) (
+    vacuum* datum,
+       f32  x,
+       f32  y,
+       f32  z,
+       f32  normalis[III],
+       f32* altum);
+
 nomen structura {
     AligerTerraFunctio  terra;
                 vacuum* datum;
+    AligerMolleFunctio  molle;         /* NIHIL: nihil molle */
+                vacuum* molle_datum;
 } AligerCampus;
 
 nomen structura {
@@ -103,6 +115,7 @@ nomen structura {
             f32 pedale;            /* gradus pedalium */
             f32 rotae;             /* unitates a rotis volutae */
             f32 aeris_tempus;
+            f32 mollis_mora;       /* secundae ex molli: idem tactus */
             f32 titubatio;         /* secundae post impulsum rupis */
             f32 tempus_residuum;
             f32 latus;             /* iussa lenita, picturae */
@@ -111,7 +124,9 @@ nomen structura {
             b32 emissa;            /* solum reliquit */
             b32 descendit;
             f32 descensus_vis;     /* celeritas deorsum in tactu */
-            b32 repulsa;           /* rupem aut arborem tetigit */
+            b32 repulsa;           /* rupem aut truncum tetigit */
+            f32 frondes;           /* 0 .. 1: vis qua mollia nunc
+                                    * primum tacta sunt; 0 nihil */
             b32 pulsat;            /* ala deorsum ire incipit */
 } Aliger;
 

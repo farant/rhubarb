@@ -6,6 +6,7 @@
 
 #define AURAE_MORA        0.42f
 #define AURAE_CELERITAS   19.0f     /* ab hac aura sibilat */
+#define CORPUS_RADIUS     0.7f
 #define TACTUS_PLENUS     8.0f
 
 hic_manens constans structura {
@@ -27,7 +28,10 @@ hic_manens constans structura {
         1100.0f, 0.0f, 0.0f, 0.0f, 0.90f, 0.1f } },
     { "aliger_aura", 0.22f, { 4.0f, 0.22f, 0.15f, 0.0f, 0.40f, 420.0f,
         0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 1300.0f, 260.0f,
-        0.0f, 0.0f, 0.70f, 0.25f } }
+        0.0f, 0.0f, 0.70f, 0.25f } },
+    { "aliger_frondes", 0.55f, { 4.0f, 0.02f, 0.18f, 0.2f, 0.35f,
+        900.0f, -1.2f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.5f, 0.0f,
+        3200.0f, 500.0f, 0.0f, 0.0f, 0.75f, 0.35f } }
 };
 
 /* extra tabulam gressus: generator ipse */
@@ -53,6 +57,29 @@ _procul (
     {
         *y = libra;
     }
+    redde VERUM;
+}
+
+interior b32
+_molle (
+    vacuum* datum,
+       f32  x,
+       f32  y,
+       f32  z,
+       f32  normalis[III],
+       f32* altum)
+{
+    constans AmbulatorAliger* a = (constans AmbulatorAliger*)datum;
+          StereometriaVector  n;
+
+    si (!arborum_comae_tangere(&a->comae, x, y, z, CORPUS_RADIUS, &n,
+        altum))
+    {
+        redde FALSUM;
+    }
+    normalis[ZEPHYRUM]  = n.x;
+    normalis[I]         = n.y;
+    normalis[II]        = n.z;
     redde VERUM;
 }
 
@@ -99,6 +126,10 @@ _sonos_curare (
     {
         _sonare(a, AMBULATOR_ALIGERI_PULSUS, 1.0f);
     }
+    si (m->frondes > 0.0f)
+    {
+        _sonare(a, AMBULATOR_ALIGERI_FRONDES, 0.3f + 0.7f * m->frondes);
+    }
     a->aurae_mora -= secundae;
     si (m->volat && a->aurae_mora <= 0.0f
         && m->celeritas > AURAE_CELERITAS)
@@ -123,6 +154,9 @@ ambulator_aligerum_initiare (
     a->regio               = regio;
     a->lusor.procul        = _procul;
     a->lusor.procul_datum  = a;
+    a->lusor.molle         = _molle;
+    a->lusor.molle_datum   = a;
+    arborum_comae_initiare(&a->comae);
     a->statua    = aliger_statuam_creare(piscina, statua, tituli);
     a->positura  = sessor_posituram_creare(piscina);
     redde a->statua != NIHIL;
@@ -226,6 +260,16 @@ ambulator_aligerum_curare (
     _sonos_curare(a, secundae);
     aliger_statuam_gradui(a->statua, &a->lusor.machina, secundae);
     redde agitur;
+}
+
+vacuum
+ambulator_aligerum_arbores (
+          AmbulatorAliger* a,
+    constans StatuaLocata* arbores,
+                      i32  numerus)
+{
+    arborum_comae_colligere(&a->comae, arbores, a->lusor.vehitur
+        ? numerus : ZEPHYRUM, a->lusor.machina.x, a->lusor.machina.z);
 }
 
 vacuum
