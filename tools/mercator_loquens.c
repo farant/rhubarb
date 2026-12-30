@@ -48,6 +48,7 @@ externus constans ProvenientiaRelatio provenientia_mercator_loquens;
 #define PICTIONES_MAXIMAE  4096u
 #define LOCATAE_MAXIMAE    LXIV
 #define HOROLOGIUM_TABULAE ZEPHYRUM   /* machinae: bulla */
+#define MORA_MINIMA        I          /* ms inter quadra */
 #define MORA_NOTABILIS     XX         /* ms: quadrum schirmi omissum */
 #define PI                 3.14159265f
 
@@ -712,6 +713,17 @@ _capere (
         cursus->pro.pictrix, cursus->piscina, via);
 }
 
+/* Secundae AB INITIO CURSUS. Horologium ipsum ab initio machinae
+ * numerat: post dies aliquot f32 gradus partis XVI secundae solum
+ * tenet, et motus saltaret. */
+interior f32
+_mundi (
+    constans Cursus* cursus)
+{
+    redde (f32)(horologium_ludi_nunc(&cursus->tempus)
+        - cursus->tempus.ludi_initium + (s64)M) / 1000.0f;
+}
+
 interior vacuum
 _pingere (
     Cursus* cursus)
@@ -719,8 +731,7 @@ _pingere (
        StatuaLocatae* index  = cursus->pro.index;
     StatuaPictrixLux  lux    = statua_pictrix_lux_ordinaria();
         StatuaOculus  oculus = _oculus();
-                 f32  mundi  = (f32)horologium_ludi_nunc(
-                     &cursus->tempus) / 1000.0f;
+                 f32  mundi  = _mundi(cursus);
                  i32  latitudo;
                  i32  altitudo;
 
@@ -916,7 +927,10 @@ _agere (
     {
         redde _usus();
     }
-    horologium_ludi_initiare(&cursus->tempus, &passus, XVI, NIHIL);
+    /* mora minima: schirmus ipse quadra dat (praesentatio exspectat).
+     * Mora XVI cum schirmo LX per secundam certaret et quadra perderet */
+    horologium_ludi_initiare(&cursus->tempus, &passus, MORA_MINIMA,
+        NIHIL);
     cursus->captura.basis = o->basis;
     si (!_dicta_parare(cursus, o))
     {
