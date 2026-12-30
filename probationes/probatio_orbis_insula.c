@@ -12,9 +12,9 @@
 #define LATUS_FENESTRAE 576
 #define PARVA           CCLVI
 /* insula parva seminis VII; muta solum si forma consulto mutatur */
-#define AUREUS_ALTITUDINIS 1900874773u
-#define AUREUS_TOFI        2498121299u
-#define AUREUS_SCHISTI     3818223844u
+#define AUREUS_ALTITUDINIS 1216028929u
+#define AUREUS_TOFI        3305543226u
+#define AUREUS_SCHISTI     681526950u
 
 interior OrbisMundus
 _mundum_parare (
@@ -126,6 +126,19 @@ _insulam_scrutari (
     CREDO_MAIOR_S32(a->altitudo[ignifer], ZEPHYRUM);
     CREDO_MAIOR_S32((s32)o->saxum[ignifer + o->forma.crater
         / ORBIS_INSULAE_MINUTA + X], II);
+
+    CREDO_GRADUS("labrum supra lacum eminet");
+    {
+        s32 summum = ZEPHYRUM;
+        s32 d;
+
+        per (d = ZEPHYRUM; d < L; d++)
+        {
+            summum = a->altitudo[ignifer - d] > summum
+                ? a->altitudo[ignifer - d] : summum;
+        }
+        CREDO_MAIOR_S32(summum - a->aqua[ignifer], XXX * FIXUS_UNUM);
+    }
 
     CREDO_GRADUS("flumen a granito per schistum et tofum in mare");
     /* fons: cella granit proxima capiti fluminis; inde per fluxum */

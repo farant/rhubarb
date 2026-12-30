@@ -27,6 +27,9 @@
 /* unitates */
 #define MONTIS_ALTITUDO    430
 #define CINERIS_ALTITUDO   54
+/* conus supra tabulam cineris: labrum crateris supra lacum eminet */
+#define CONI_ALTITUDO      58
+#define CONI_CASUS         XVI     /* cellae normae */
 #define CRATERIS_CAVUM     28
 #define LACUS_PROFUNDUM    XL
 #define INCISIONES_MONTIS  IV
@@ -38,8 +41,8 @@
  * profunditatis in rupem colligitur; infra manet talus. Fauces
  * minores quam FAUCES_MINIMAE (unitates) vallis lenis manent */
 #define FAUCES_MINIMAE     5.0f
-#define PARIETIS_SUMMUM    0.52f
-#define PARIETIS_IMUM      0.62f
+#define PARIETIS_SUMMUM    0.76f
+#define PARIETIS_IMUM      0.88f
 
 /* campi laboris: unus per notionem, omnes latus x latus */
 nomen structura {
@@ -665,6 +668,15 @@ _cinerem_fundere (
     _lenire(w->opus_a, w->opus_b, latus, II);
     fundus = w->opus_a[(f->ignifer.z / MINUTA - o->campus.z0) * latus
         + f->ignifer.x / MINUTA - o->campus.x0];
+    /* ultra flumen terra altior esse potest: cinis et ibi alte iaceat,
+     * ut fauces fluminis ab utroque latere parietes habeant */
+    {
+        s32 ultra_x = f->flumen[III].x + versus * f->radius / VIII;
+        s32 ultra   = w->opus_a[(f->flumen[III].z / MINUTA
+            - o->campus.z0) * latus + ultra_x / MINUTA - o->campus.x0];
+
+        fundus = fixus_coge(ultra, fundus, fundus + XV * UNUM);
+    }
     labrum = fundus + (CINERIS_ALTITUDO - CRATERIS_CAVUM) * UNUM;
     per (q = ZEPHYRUM; q < cellae; q++)
     {
@@ -696,17 +708,23 @@ _cinerem_fundere (
                 * UNUM / (XLVIII * norma)))
                 - (s32)((s64)longe * UNUM / norma / X)
                 + _strepitus_medius(mundus, SEMEN_TECTI, c_x, c_z, XVI,
-                III, III * UNUM);
+                III, III * UNUM)
+                /* labrum inaequale: aqua per imum eius exit */
+                + CONI_ALTITUDO * fixus_duc(_casus_exponens((s32)(
+                (s64)(ignis - w->crater[q] - VI * norma) * UNUM
+                / (CONI_CASUS * norma))), (UNUM * IX) / X
+                + _strepitus_medius(mundus, SEMEN_CRATERIS, c_x, c_z,
+                XXII * modus / LATUS_NORMAE, II, UNUM / II));
             crassum = fixus_duc(_maior(tectum - w->opus_a[q], ZEPHYRUM),
                 UNUM - fixus_gradatio(XCII * norma, CXVIII * norma,
                 longe));
         }
         w->tofus[q]      = crassum;
         o->altitudo[q]  += crassum;
-        si (ignis < w->crater[q] + IX * norma)
+        si (ignis < w->crater[q] + VI * norma)
         {
             s32 intus = UNUM - fixus_gradatio(w->crater[q],
-                w->crater[q] + IX * norma, ignis);
+                w->crater[q] + VI * norma, ignis);
 
             o->altitudo[q] = fixus_misce(o->altitudo[q],
                 _minor(o->altitudo[q], labrum), intus);
@@ -715,9 +733,9 @@ _cinerem_fundere (
         /* FLUMEN VETUS: dum cinis cadit, alveum suum incidit */
         si (   crassum > ZEPHYRUM && w->fluminis_pars[q] > FLUMEN_EXIENS
             && ignis > w->crater[q] + VII * norma
-            && w->fluminis_via[q] < XVI * MINUTA / V)
+            && w->fluminis_via[q] < XIII * MINUTA / V)
         {
-            s32 imum = w->fluminis_via[q] < XVII * MINUTA / X
+            s32 imum = w->fluminis_via[q] < XIV * MINUTA / X
                 ? w->gradus[q] - IV * UNUM / V : w->gradus[q] + IX
                 * UNUM;
             s32 h = _minor(o->altitudo[q], _maior(imum, UNUM / II));
@@ -759,8 +777,7 @@ _tofum_incidere (
             si (   w->tofus[q] > V * UNUM
                 && w->ignis[q] > w->crater[q] + VII * norma)
             {
-                altum = _logarithmus(_maximum_vicinum(a->area, latus,
-                    q, FALSUM)) - UNUM * XLVI / X;
+                altum = _logarithmus(a->area[q]) - UNUM * XLVI / X;
                 altum = fixus_coge(altum / X * XXIII, ZEPHYRUM,
                     XVII * UNUM);
                 altum = _minor(altum, w->tofus[q] / V * IV);
