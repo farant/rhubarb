@@ -2,9 +2,18 @@
 
   <interrogatio genus="quomodo">
     <quaestio! (>how do I get a bird call without a sound file?
-    <responsum symbolum="aves_vocis_longitudo aves_vocem_reddere" via="probationes/probatio_aves.c">Ask
-      aves_vocis_longitudo for the number of samples of one call and variant,
-      allocate that many f32, and let aves_vocem_reddere fill them. They are
-      mono, at SONUS_FREQUENTIA, within -1 to 1.</responsum>
+    <responsum symbolum="aves_voces_aperire aves_vocis_longitudo aves_vocem_reddere" via="probationes/probatio_aves_voces.c">Open
+      the calls once with aves_voces_aperire, ask aves_vocis_longitudo for the
+      number of samples of one call and variant, allocate that many f32, and let
+      aves_vocem_reddere fill them. They are mono, at SONUS_FREQUENTIA, within
+      -1 to 1.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change or add a bird call?
+    <responsum via="musica/voces_avium.stml">Edit musica/voces_avium.stml and
+      listen with bin/voces_audire. Then run tools/voces_avium_infigere.sh so
+      that programs carry the new sheet. probatio_aves_voces keeps the robin and
+      the jay exactly as Fran approved them, so it fails if those change.</responsum>
   </interrogatio>
 </interrogationes>

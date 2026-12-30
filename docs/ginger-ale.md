@@ -497,7 +497,15 @@ again. They never circle; circling belongs to the crows and means a dungeon.
 | `aves` | Robins that run, stop, peck, pull worms (more after rain) and sing at dawn and dusk, and one party of blue jays that moves from tree to tree and buries acorns. Knows no ground: the caller gives height, how good a spot is, and the perches. | `aves_incipere(&a, semen)`, then `aves_gradi(&a, &mores, &locus, dt)` each step |
 | `aves_pictura` | Both birds, built in code: eight wing poses, gliding, standing, running, pecking, tugging, singing. One draw per bird. | `aves_picturam_struere(&p, piscina)`, then `aves_picturam_locare(&p, genus, aves_forma(&avis), aves_locatio(...), glans, index)` |
 | `aves_rami` | Where a bird can sit in a tree, found from the tree model itself, so it works for every species. | `aves_ramos_colligere(&r, trees, n, x, z, radius)`, then `r.rami`, `r.numerus` |
-| `aves_voces` | Their songs and calls, made from numbers; four variants of each. | `aves_vocem_reddere(VOX_TURDI_CANTUS, 0, samples, capacity)` |
+| `aves_voces` | Their songs and calls, from the sheet `musica/voces_avium.stml`; four variants of each. The sheet also holds a cardinal, goldfinch, chickadee, gull and woodpecker, which no bird in the world uses yet. | `aves_voces_aperire(&v, piscina)`, then `aves_vocem_reddere(&v, VOX_TURDI_CANTUS, 0, samples, capacity)` |
+| `voces_avium_infixum` | That sheet, built into the program. Generated: edit the sheet, then run `tools/voces_avium_infigere.sh`. | `voces_avium_infixum_textus(piscina)` |
+
+To write a new call, edit the sheet and listen with
+`bin/voces_audire musica/voces_avium.stml -vox NAME -via x.wav`; nothing has to
+be compiled. Two general libraries of the `systema` layer read the sheet and
+make the sound; they serve any creature or knock, not only birds. The header
+of `sonus_phrasis` explains syllables, breath, two voices and struck wood, the
+header of `sonus_phrasis_liber` the text format.
 
 ### `trames`
 

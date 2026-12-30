@@ -410,24 +410,26 @@ _sectio_voces (
 {
     Piscina* piscina = piscina_generare_dynamicum("voces",
         (memoriae_index)MXXIV * MXXIV);
-        f32* e;
-        i32  genus;
-        i32  n;
-        i32  k;
-        f32  summum;
-        f32  saltus;
+    AviumVoces  v;
+           f32* e;
+           i32  genus;
+           i32  n;
+           i32  k;
+           f32  summum;
+           f32  saltus;
 
     (vacuum)c;
     e = (f32*)piscina_allocare(piscina,
         (memoriae_index)144000 * magnitudo(f32));
     CREDO_NECESSE(e != NIHIL);
+    CREDO_NECESSE(aves_voces_aperire(&v, piscina));
     CREDO_GRADUS("quaeque vox sonat, intra fines, sine crepitu");
     per (genus = ZEPHYRUM; genus < (i32)VOCUM_AVIUM; genus++)
     {
-        n = aves_vocis_longitudo((AvisVoxGenus)genus, I);
+        n = aves_vocis_longitudo(&v, (AvisVoxGenus)genus, I);
         CREDO_VERUM(n > 4800 && n < 144000);
-        CREDO_AEQUALIS_I32(aves_vocem_reddere((AvisVoxGenus)genus, I, e,
-            144000), n);
+        CREDO_AEQUALIS_I32(aves_vocem_reddere(&v,
+            (AvisVoxGenus)genus, I, e, 144000), n);
         summum = 0.0f;
         per (k = ZEPHYRUM; k < n; k++)
         {
