@@ -541,13 +541,13 @@ _domum_parare (
     MuriPraecepta* praecepta)
 {
     memset(consilium, ZEPHYRUM, magnitudo(*consilium));
-    consilium->clausus           = VERUM;
-    consilium->vertices_numerus  = IV;
-    consilium->vertices[I].x     = 16.0;
-    consilium->vertices[II].x    = 16.0;
-    consilium->vertices[II].z    = 10.0;
-    consilium->vertices[III].z   = 10.0;
-    consilium->fenestrae_numerus = III;
+    consilium->clausus                       = VERUM;
+    consilium->vertices_numerus              = IV;
+    consilium->vertices[I].x                 = 16.0;
+    consilium->vertices[II].x                = 16.0;
+    consilium->vertices[II].z                = 10.0;
+    consilium->vertices[III].z               = 10.0;
+    consilium->fenestrae_numerus             = III;
     consilium->fenestrae[ZEPHYRUM].s         = 8.0;
     consilium->fenestrae[ZEPHYRUM].imum      = -I;
     consilium->fenestrae[ZEPHYRUM].summum    = III;
@@ -556,10 +556,10 @@ _domum_parare (
     consilium->fenestrae[I].imum             = II;
     consilium->fenestrae[I].summum           = III;
     consilium->fenestrae[I].latitudo         = 0.8;
-    consilium->fenestrae[II]    = consilium->fenestrae[I];
-    consilium->fenestrae[II].s  = 12.5;
+    consilium->fenestrae[II]                 = consilium->fenestrae[I];
+    consilium->fenestrae[II].s               = 12.5;
 
-    *praecepta = muri_praecepta_ordinaria();
+    *praecepta                = muri_praecepta_ordinaria();
     praecepta->lapis.cellula  = 1.2;
     praecepta->lapis.facies   = 1500;
     praecepta->lapis.nucleus  = 900;
@@ -665,16 +665,16 @@ _sectio_domus (
         nova.stantes);
 
     CREDO_GRADUS("fenestrae pravae murum negant");
-    prava                          = consilium;
-    prava.fenestrae[I].cursus      = IV;
+    prava                      = consilium;
+    prava.fenestrae[I].cursus  = IV;
     CREDO_NIHIL(muri_struere(c->piscina, &prava, &praecepta, _planum,
         NIHIL));
-    prava                          = consilium;
-    prava.fenestrae[II].s          = 15.5;
+    prava                  = consilium;
+    prava.fenestrae[II].s  = 15.5;
     CREDO_NIHIL(muri_struere(c->piscina, &prava, &praecepta, _planum,
         NIHIL));
-    prava                          = consilium;
-    prava.fenestrae_numerus        = VII;
+    prava                    = consilium;
+    prava.fenestrae_numerus  = VII;
     per (i = III; i < VII; i++)
     {
         prava.fenestrae[i] = prava.fenestrae[I];

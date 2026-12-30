@@ -709,19 +709,19 @@ muri_praecepta_ordinaria (
               s32 i;
 
     memset(&p, ZEPHYRUM, magnitudo(p));
-    p.lapis       = muri_lapis_granitum();
-    p.ordines     = XII;
-    p.crassitudo  = 5.0;
-    p.turris      = 6.0;
-    p.pinnae      = II;
+    p.lapis           = muri_lapis_granitum();
+    p.ordines         = XII;
+    p.crassitudo      = 5.0;
+    p.turris          = 6.0;
+    p.pinnae          = II;
     p.pinnae_passus   = III;
     p.turris_ordines  = III;
-    p.fasciae     = VERUM;
+    p.fasciae         = VERUM;
     p.fasciae_passus  = V;
-    p.lateres     = VERUM;
-    p.aqua        = XLV;
-    p.rapina      = XXX;
-    p.ruinae      = IV;
+    p.lateres         = VERUM;
+    p.aqua            = XLV;
+    p.rapina          = XXX;
+    p.ruinae          = IV;
     p.porta_latitudo  = 2.9;
     p.porta_limen     = 2.3;
     p.porta_ordines   = VI;
@@ -929,8 +929,8 @@ muri_viam_ducere (
         g->crassitudo  = praecepta->crassitudo;
         g->turris      = VERUM;
         g->s1          = longitudo;
-        via->summa   = longitudo;
-        via->greges  = I;
+        via->summa     = longitudo;
+        via->greges    = I;
         redde _foramina_addere(g, praecepta->sola_foramina,
             praecepta->sola_foramina_numerus);
     }
@@ -1301,7 +1301,8 @@ _cellulas_ponere (
                 {
                     status = MURI_SEPULTA;
                 }
-                si (   praecepta->fasciae && praecepta->fasciae_passus > I
+                si (   praecepta->fasciae
+                    && praecepta->fasciae_passus > I
                     && (h + II) % praecepta->fasciae_passus
                         == ZEPHYRUM
                     && h < l->summum - pinnae - I)
@@ -1315,7 +1316,8 @@ _cellulas_ponere (
                 }
                 si (m->porta && !g->turris)
                 {
-                    si (l->porta_distantia < porta && supra < portae_alt)
+                    si (   l->porta_distantia < porta
+                        && supra < portae_alt)
                     {
                         si (status == MURI_STANS)
                         {
