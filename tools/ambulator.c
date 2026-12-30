@@ -1688,6 +1688,7 @@ _bullas_aligeri (
         && ambulator_aliger_tenet(&cursus->aliger);
 
     cursus->aligeri_bullae &= bullae;
+    pressae ^= pressae & cursus->aligeri_bullae;
     si (   !vehitur && (pressae & BITUM(INFERA))
         && _aligerum_agere(cursus))
     {
@@ -2241,8 +2242,9 @@ _moderamina_haurire (
 
     dum (proscaenium_notitiam_haurire(&cursus->pro, &notitia))
     {
-        i32 bullae  = notitia.lectio.bullae;
-        b32 capta   = FALSUM;
+        i32 bullae   = notitia.lectio.bullae;
+        b32 capta    = FALSUM;
+        i32 aligeri  = ZEPHYRUM;
 
         si (cursus->in_hypogeo)
         {
@@ -2257,6 +2259,16 @@ _moderamina_haurire (
             perge;
         }
         _bullam_intus_tentam_tacere(cursus, &notitia);
+        si (cursus->aliger_valet)
+        {
+            /* vehens B, iuxta machinam stans A machinae est */
+            aligeri = notitia.lectio.bullae
+                & (ambulator_aliger_tenet(&cursus->aliger)
+                    ? BITUM(DEXTRA)
+                    : ambulator_aliger_propinquus(&cursus->aliger,
+                        &cursus->ambulator.latus.lusor)
+                    ? BITUM(INFERA) : ZEPHYRUM);
+        }
         si (ambulator_officina_moderari(&cursus->officina, &notitia))
         {
             /* tabella notitiam cepit: ambulator lectionem vacuam
@@ -2265,12 +2277,19 @@ _moderamina_haurire (
                 magnitudo(notitia.lectio));
             capta = VERUM;
         }
+        alioquin
+        {
+            aligeri = ZEPHYRUM;
+        }
         _bullam_temporis_capere(cursus, &notitia);
         si (capta)
         {
             ambulator_undam_exitum_tacere(&cursus->unda, (bullae
                 & ((i32)I << MODERAMEN_BULLA_DEXTRA)) != ZEPHYRUM);
         }
+        /* bulla quae tabellam clausit et adhuc tenetur nova non est:
+         * nec vehentem dimittit nec ascendere iubet */
+        cursus->aligeri_bullae |= aligeri;
         cursus->longe_tenta
             = notitia.genus == MODERAMEN_NOTITIA_MUTATA
             && (notitia.lectio.trahens_sinister > TRAHENS_TENTUS

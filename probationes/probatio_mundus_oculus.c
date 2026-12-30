@@ -144,6 +144,85 @@ _scopus_in_medio (
     CREDO_F32_PROXIMUS (py, 32.0f, 0.01f);
 }
 
+/* NATANS: scopus supra aquam, ergo distantia plena; in vado et in
+ * solo oculus idem ac sine aqua */
+interior vacuum
+_sectio_natans (
+    CredoContextus* c)
+{
+            Theatrum* t      = _theatrum(c, 20.0f, 10.0f);
+            Theatrum* sicca  = _theatrum(c, 20.0f, 10.0f);
+         MundusSolum* solum;
+    MundusOculiSitus  s  = mundus_oculi_situs(180.0f);
+        StatuaOculus  a;
+        StatuaOculus  b;
+                 f32  prior   = 0.0f;
+                 f32  saltus  = 0.0f;
+                 i32  cellae;
+                 i32  k;
+
+    /* aqua ubique: superficies 0, fundus -5 */
+    solum = mundus_solum_struere(t->locus, c->piscina);
+    cellae = solum->latitudo * solum->altitudo;
+    t->mundus.solum = solum;
+    solum->fundi = (f32*)loci_ficti_memoria(c, cellae * magnitudo(f32));
+    per (k = ZEPHYRUM; k < cellae; k++)
+    {
+        si (solum->genera[k] == MUNDUS_SOLUM_GRESSIBILE)
+        {
+            solum->genera[k]  = MUNDUS_SOLUM_AQUA;
+            solum->fundi[k]   = -5.0f;
+        }
+    }
+
+    CREDO_GRADUS("natans: distantia plena, etiam paulum sursum");
+    t->corpus.y = -MUNDUS_NATANDI_PROFUNDUM;
+    CREDO_F32_PROXIMUS (mundus_oculi_distantia_libera(&t->mundus,
+        ZEPHYRUM, 2.0f, &s), MUNDUS_OCULI_DISTANTIA, 0.0001f);
+    CREDO_VERUM (mundus_oculum_ponere(&t->mundus, ZEPHYRUM, 2.0f, &s,
+        &a));
+    _scopus_in_medio(c, &a, 20.0f, MUNDUS_OCULI_SUPRA_AQUAM, 10.0f);
+    s.inclinatio = MUNDUS_OCULI_INCLINATIO_INFIMA;
+    CREDO_VERUM (mundus_oculi_distantia_libera(&t->mundus, ZEPHYRUM,
+        2.0f, &s) > 5.0f);
+    s.inclinatio = MUNDUS_OCULI_INCLINATIO;
+
+    CREDO_GRADUS("altus scopus non tollitur");
+    CREDO_VERUM (mundus_oculum_ponere(&t->mundus, ZEPHYRUM, 4.0f, &s,
+        &a));
+    _scopus_in_medio(c, &a, 20.0f, 3.0f - MUNDUS_NATANDI_PROFUNDUM,
+        10.0f);
+
+    CREDO_GRADUS("usque ad vadum idem ac in solo; inde sine saltu");
+    per (k = ZEPHYRUM; k <= 130; k++)
+    {
+        f32 y = -(f32)k * 0.01f;
+
+        t->corpus.y      = y;
+        sicca->corpus.y  = y;
+        CREDO_VERUM (mundus_oculum_ponere(&t->mundus, ZEPHYRUM, 2.0f,
+            &s, &a));
+        CREDO_VERUM (mundus_oculum_ponere(&sicca->mundus, ZEPHYRUM,
+            2.0f, &s, &b));
+        si (k < 90)
+        {
+            CREDO_VERUM (   a.locus.x == b.locus.x
+                && a.locus.y == b.locus.y && a.locus.z == b.locus.z
+                && a.inclinatio == b.inclinatio);
+        }
+        si (k > ZEPHYRUM)
+        {
+            f32 d = (f32)fabs((f64)(a.locus.y - prior));
+
+            saltus = d > saltus ? d : saltus;
+        }
+        prior = a.locus.y;
+    }
+    imprimere("    natans: saltus maximus %.4f per 0.01 profundi\n",
+        (f64)saltus);
+    CREDO_VERUM (saltus < 0.05f);
+}
+
 interior vacuum
 _sectio_ponere (
     CredoContextus* c)
@@ -658,6 +737,7 @@ _sectio_quadrum (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "situs", _sectio_situs, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ponere", _sectio_ponere, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "natans", _sectio_natans, NIHIL, NIHIL, NIHIL, NIHIL },
     { "quadrum", _sectio_quadrum, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

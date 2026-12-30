@@ -47,6 +47,9 @@
 #define MUNDUS_OCULI_SCOPUS            0.75f
 /* oculus tantum supra superficiem cellae suae manet */
 #define MUNDUS_OCULI_SUPRA_SOLUM       0.5f
+/* scopus corporis NATANTIS saltem tantum supra aquam: ipse ad eam
+ * demersus linearum omnium initium impediret */
+#define MUNDUS_OCULI_SUPRA_AQUAM       1.0f
 /* propius scopo oculus non trahitur: tunc tollitur */
 #define MUNDUS_OCULI_DISTANTIA_MINIMA  2.0f
 /* gradus quo linea a scopo ad oculum probatur (unitates) */
@@ -92,6 +95,11 @@ mundus_oculi_gyrus_post (
  * quam MUNDUS_OCULI_DISTANTIA_MINIMA est, oculus ad distantiam
  * minimam manet et SUPRA superficiem tollitur; inclinatio tunc ad
  * scopum denuo dirigitur (ad MAXIMAM coacta).
+ *
+ * NATANTIS scopus ad MUNDUS_OCULI_SUPRA_AQUAM supra aquam tollitur,
+ * si humilior est: continue dum pedes a MUNDUS_VADO ad
+ * MUNDUS_NATANDI_PROFUNDUM descendunt. In solo et in vado nihil
+ * mutatur.
  *
  * SURSUM: infra MUNDUS_OCULI_INCLINATIO_INFIMAM locus idem ac ad IMAM
  * est, et visus solus attollitur: scopus per imum picturae exit.

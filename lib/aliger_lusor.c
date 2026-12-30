@@ -25,6 +25,8 @@
 #define DESCENDENTIS       2.5f      /* celerior non dimittit */
 #define LATUS_SPATIUM      1.7f
 #define LATUS_ALTITUDO     1.2f
+#define LATUS_AQUAE        2.6f      /* natans extra alas emergit */
+#define MANUS_MOTA         0.2f
 
 nomen structura {
     constans AligerLusor* u;
@@ -270,6 +272,7 @@ aliger_lusor_ascendere (
     u->transitus     = TRANSITUS_TEMPUS;
     u->descendit     = FALSUM;
     u->saltus_tacet  = VERUM;
+    u->mota          = FALSUM;
     u->stans_x       = l->corpus.x;
     u->stans_y       = l->corpus.y;
     u->stans_z       = l->corpus.z;
@@ -338,7 +341,7 @@ aliger_lusor_purgare (
 }
 
 /* iuxta machinam ubi persona stet: latus sinistrum, dextrum, tergum;
- * si nullum patet, ubi machina est */
+ * si nullum patet, eadem in aqua; aliter ubi machina est */
 interior vacuum
 _exitum_eligere (
     AligerLusor* u,
@@ -352,16 +355,20 @@ _exitum_eligere (
     u->stans_y       = u->machina.y;
     u->stans_z       = u->machina.z;
     u->stans_facies  = u->machina.facies;
-    per (k = ZEPHYRUM; s && k < III; k++)
+    per (k = ZEPHYRUM; s && k < VI; k++)
     {
-        f64 r = (f64)((u->machina.facies + ANGULI[k]) * STEREOMETRIA_PI
-            / 180.0f);
-        f32 x = u->machina.x + LATUS_SPATIUM * (f32)sin(r);
-        f32 z = u->machina.z + LATUS_SPATIUM * (f32)cos(r);
+        b32 aqua     = k >= III;
+        f32 spatium  = aqua ? LATUS_AQUAE : LATUS_SPATIUM;
+        f64 r = (f64)((u->machina.facies + ANGULI[k % III])
+            * STEREOMETRIA_PI / 180.0f);
+        f32 x = u->machina.x + spatium * (f32)sin(r);
+        f32 z = u->machina.z + spatium * (f32)cos(r);
         f32 y;
         f32 d;
 
-        si (!mundus_solum_altitudo(s, x, z, &y))
+        si (aqua ? mundus_solum_genus(s, x, z) != MUNDUS_SOLUM_AQUA
+                || !mundus_solum_summum(s, x, z, &y)
+            : !mundus_solum_altitudo(s, x, z, &y))
         {
             perge;
         }
@@ -441,7 +448,8 @@ _voluntas (
     }
     si (u->machina.volat)
     {
-        u->finienda = FALSUM;
+        u->finienda  = FALSUM;
+        u->mota      = VERUM;
         redde v;
     }
     si (u->finienda || u->transitus > 0.0f)
@@ -450,6 +458,16 @@ _voluntas (
         v.prora    = 0.0f;
         v.pedalat  = FALSUM;
         v.frenat   = VERUM;
+        redde v;
+    }
+    u->mota = u->mota || v.pedalat
+        || v.latus > MANUS_MOTA || v.latus < -MANUS_MOTA
+        || sursum > MANUS_MOTA || sursum < -MANUS_MOTA;
+    si (!u->mota)
+    {
+        v.latus   = 0.0f;
+        v.prora   = 0.0f;
+        v.frenat  = VERUM;
         redde v;
     }
     /* in solo ut birota: ante it, retro frenat */
