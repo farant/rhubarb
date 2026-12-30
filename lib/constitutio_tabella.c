@@ -63,6 +63,35 @@ constitutio_tabella_initiare (
 }
 
 vacuum
+constitutio_tabella_inscribere (
+                       ConstitutioTabella* t,
+               constans TabellaInscriptio* inscriptiones,
+                                      i32  numerus)
+{
+    t->inscriptiones = inscriptiones;
+    t->inscriptionum = inscriptiones ? numerus : ZEPHYRUM;
+}
+
+/* inscriptio valoris @titulus, aut NIHIL */
+interior constans TabellaInscriptio*
+_inscriptio (
+    constans ConstitutioTabella* t,
+                         chorda  titulus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < t->inscriptionum; k++)
+    {
+        si (chorda_aequalis_literis(titulus,
+            t->inscriptiones[k].titulus))
+        {
+            redde &t->inscriptiones[k];
+        }
+    }
+    redde NIHIL;
+}
+
+vacuum
 constitutio_tabella_movere (
     ConstitutioTabella* t,
                    s32  gradus)
@@ -285,6 +314,79 @@ _scribere (
     tabula_pixelorum_pingere_chordam(pixela, x, y, textus, color);
 }
 
+/* quod lusor pro nomine legit; @f NIHIL: nomen ipsum */
+interior chorda
+_titulus_lusoris (
+               constans TabellaInscriptio* f,
+                                   chorda  titulus,
+                                  Piscina* piscina)
+{
+    redde f && f->inscriptio ? chorda_ex_literis(f->inscriptio, piscina)
+        : titulus;
+}
+
+/* quod lusor pro valore legit: verba solum veritatis mutantur */
+interior chorda
+_valor_lusoris (
+               constans TabellaInscriptio* f,
+                constans ConstitutioValor* v,
+                                  Piscina* piscina)
+{
+    si (   f && f->negatum && f->affirmatum
+        && v->genus == CONSTITUTIO_VERITAS)
+    {
+        redde chorda_ex_literis(v->numerus ? f->affirmatum : f->negatum,
+            piscina);
+    }
+    redde constitutio_valorem_scribere(v, piscina);
+}
+
+/* @textum in lineas inter verba dividere, ab @y deorsum; verbum linea
+ * longius ipsum secatur */
+interior vacuum
+_scribere_divisum (
+    TabulaPixelorum* pixela,
+                i32  y,
+             chorda  textus,
+                i32  color)
+{
+    i32 spatium = (i32)pixela->latitudo > II * MARGO
+        ? (i32)pixela->latitudo - II * MARGO : I;
+
+    dum (textus.mensura > ZEPHYRUM)
+    {
+        chorda linea    = textus;
+           i32 divisio  = textus.mensura;
+           i32 sequens;
+
+        dum (   linea.mensura > I
+             && fons_latitudo_chordae(linea, I) > spatium)
+        {
+            linea.mensura--;
+        }
+        si (linea.mensura < textus.mensura)
+        {
+            divisio = linea.mensura;
+            dum (divisio > ZEPHYRUM && textus.datum[divisio] != ' ')
+            {
+                divisio--;
+            }
+            divisio = divisio > ZEPHYRUM ? divisio : linea.mensura;
+        }
+        linea.mensura = divisio;
+        _scribere(pixela, MARGO, y, linea, color);
+        sequens = divisio;
+        dum (   sequens < textus.mensura
+             && textus.datum[sequens] == ' ')
+        {
+            sequens++;
+        }
+        textus.datum    += sequens;
+        textus.mensura  -= sequens;
+        y               += LINEA;
+    }
+}
+
 vacuum
 constitutio_tabella_pingere (
     ConstitutioTabella* t,
@@ -322,13 +424,16 @@ constitutio_tabella_pingere (
         color = k == t->electa ? ELECTUS
             : (constitutio_valores_aequales(&v, &d.praestitutum)
                 ? SOLITUS : MUTATUS);
-        _scribere(pixela, MARGO, linea, d.titulus, color);
+        _scribere(pixela, MARGO, linea,
+            _titulus_lusoris(_inscriptio(t, d.titulus), d.titulus,
+            piscina), color);
         _scribere(pixela, COLUMNA, linea,
-            constitutio_valorem_scribere(&v, piscina), color);
+            _valor_lusoris(_inscriptio(t, d.titulus), &v, piscina),
+            color);
     }
     si (constitutio_describere(t->tabula, t->ansae[t->electa], &d))
     {
-        _scribere(pixela, MARGO, y + linearum * LINEA + III,
+        _scribere_divisum(pixela, y + linearum * LINEA + I,
             d.descriptio, ELECTUS);
     }
 }

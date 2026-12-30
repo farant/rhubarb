@@ -107,6 +107,8 @@ structura StatuaPictrix {
              Piscina* piscina;
     PictrixApparatus  plani[FACIES_NUMERUS];
     PictrixApparatus  lucidi[FACIES_NUMERUS];
+    PictrixApparatus  simplices[FACIES_NUMERUS];  /* cum primum
+                                 * qualitas eos petit creantur */
     PictrixApparatus  umbrosi[FACIES_NUMERUS];
     PictrixApparatus  herbosi[FACIES_NUMERUS];
     PictrixApparatus  caelum;
@@ -117,6 +119,7 @@ structura StatuaPictrix {
     PictrixApparatus  tonus;
     PictrixApparatus  acies;
          PictrixOrdo* ordo;
+StatuaPictrixQualitas  qualitas;
         PictrixCopia  truncus;
         PictrixCopia  instantiae;
         PictrixCopia  truncus_umbrarum;
@@ -363,6 +366,78 @@ _geometriam_dimittere (
     }
 }
 
+/* pixela RGBA per dimidia minuere donec latus utrumque maximum non
+ * superat: medium IV pixelorum, color per alpha ponderatus (pixela
+ * vacua colorem non dant). Redde: pixela nova (vocans per free
+ * solvit) et mensuras novas; NIHIL si memoria deficit (mensurae tum
+ * manent) */
+interior i32*
+_pixela_minuere (
+    constans i32* pixela,
+             i32* latitudo,
+             i32* altitudo,
+             i32  maximum)
+{
+              i32  l = *latitudo;
+              i32  a = *altitudo;
+    constans i32* fons = pixela;
+              i32* meta = (i32*)malloc((memoriae_index)l * a
+                  * magnitudo(i32));
+
+    si (!meta)
+    {
+        redde NIHIL;
+    }
+    dum (l > maximum || a > maximum)
+    {
+        i32 nova_l = l > I ? l / II : I;
+        i32 nova_a = a > I ? a / II : I;
+        i32 gressus_x = l > I ? II : I;
+        i32 gressus_y = a > I ? II : I;
+        i32 x;
+        i32 y;
+
+        /* meta numquam ultra fontem currit: in eadem serie licet */
+        per (y = ZEPHYRUM; y < nova_a; y++)
+        {
+            per (x = ZEPHYRUM; x < nova_l; x++)
+            {
+                i32 summa[III];
+                i32 alpha = ZEPHYRUM;
+                i32 k;
+                i32 c;
+
+                memset(summa, ZEPHYRUM, magnitudo(summa));
+                per (k = ZEPHYRUM; k < IV; k++)
+                {
+                    i32 p = fons[(y * gressus_y + (k >> I)
+                        * (gressus_y - I)) * l + x * gressus_x
+                        + (k & I) * (gressus_x - I)];
+                    i32 q = p >> XXIV;
+
+                    alpha += q;
+                    per (c = ZEPHYRUM; c < III; c++)
+                    {
+                        summa[c] += ((p >> (c * VIII)) & 0xffu) * q;
+                    }
+                }
+                meta[y * nova_l + x] = (alpha / IV) << XXIV;
+                per (c = ZEPHYRUM; c < III && alpha; c++)
+                {
+                    meta[y * nova_l + x] |= (summa[c] / alpha)
+                        << (c * VIII);
+                }
+            }
+        }
+        l     = nova_l;
+        a     = nova_a;
+        fons  = meta;
+    }
+    *latitudo  = l;
+    *altitudo  = a;
+    redde meta;
+}
+
 /* textura contenti dati: inventa aut creata; SINE_INDICE si negata */
 interior s32
 _texturam_tenere (
@@ -370,7 +445,10 @@ _texturam_tenere (
     constans Imago* imago,
                b32  gradus)
 {
-    Clavis clavis;
+    constans i32* pixela;
+             i32  latitudo = imago->latitudo;
+             i32  altitudo = imago->altitudo;
+          Clavis clavis;
        s32 liber = SINE_INDICE;
        s32 k;
 
@@ -401,10 +479,25 @@ _texturam_tenere (
     {
         redde SINE_INDICE;
     }
-    sp->texturae[liber].textura = pictrix_texturam_creare(sp->pictrix,
-        "statua: textura", imago->latitudo, imago->altitudo,
-        PICTRIX_TEXTURA_RGBA8, gradus,
-        (constans i32*)(constans vacuum*)imago->pixela);
+    pixela = (constans i32*)(constans vacuum*)imago->pixela;
+    si (   sp->qualitas.texturae_latus > ZEPHYRUM
+        && (latitudo > sp->qualitas.texturae_latus
+            || altitudo > sp->qualitas.texturae_latus))
+    {
+        i32* minuta = _pixela_minuere(pixela, &latitudo, &altitudo,
+            sp->qualitas.texturae_latus);
+
+        sp->texturae[liber].textura = pictrix_texturam_creare(
+            sp->pictrix, "statua: textura minuta", latitudo, altitudo,
+            PICTRIX_TEXTURA_RGBA8, gradus, minuta ? minuta : pixela);
+        free(minuta);
+    }
+    alioquin
+    {
+        sp->texturae[liber].textura = pictrix_texturam_creare(
+            sp->pictrix, "statua: textura", latitudo, altitudo,
+            PICTRIX_TEXTURA_RGBA8, gradus, pixela);
+    }
     si (sp->texturae[liber].textura.ansa == ZEPHYRUM)
     {
         redde SINE_INDICE;
@@ -843,7 +936,9 @@ _transitus_toni (
     pictio.numerus    = III;
     pictio.texturae[0]      = t->lectae[sp->acies_picta ? I
         : ZEPHYRUM];
-    pictio.captores[0]      = PICTRIX_CAPTOR_PUNCTUM;
+    /* pictura minuta leniter amplificatur; plena pixelum ad pixelum */
+    pictio.captores[0]      = sp->qualitas.scala < 1.0f
+        ? PICTRIX_CAPTOR_LINEARIS : PICTRIX_CAPTOR_PUNCTUM;
     pictio.propria          = &sp->propria_toni;
     pictio.propria_mensura  = (i32)magnitudo(sp->propria_toni);
     (vacuum)pictrix_pingere(t->pictrix, &pictio, I);
@@ -1180,6 +1275,7 @@ statua_pictrix_creare (
     sp->pictrix            = pictrix;
     sp->piscina            = piscina;
     sp->pictionum_maximum  = pictionum_maximum;
+    sp->qualitas           = statua_pictrix_qualitas_ordinaria();
     sp->pictiones = (PictrixPictio*)piscina_allocare_ordinatum(piscina,
         n * magnitudo(PictrixPictio), VIII);
     sp->propria = (Propria*)piscina_allocare_ordinatum(piscina,
@@ -1293,6 +1389,10 @@ statua_pictrix_destruere (
     {
         pictrix_apparatum_solvere(sp->pictrix, sp->plani[k]);
         pictrix_apparatum_solvere(sp->pictrix, sp->lucidi[k]);
+        si (sp->simplices[k].ansa != ZEPHYRUM)
+        {
+            pictrix_apparatum_solvere(sp->pictrix, sp->simplices[k]);
+        }
         pictrix_apparatum_solvere(sp->pictrix, sp->umbrosi[k]);
         pictrix_apparatum_solvere(sp->pictrix, sp->herbosi[k]);
     }
@@ -1310,6 +1410,149 @@ statua_pictrix_destruere (
     pictrix_copiam_solvere(sp->pictrix, sp->truncus);
     pictrix_copiam_solvere(sp->pictrix, sp->instantiae);
     sp->pictrix = NIHIL;
+}
+
+StatuaPictrixQualitas
+statua_pictrix_qualitas_ordinaria (
+    vacuum)
+{
+    StatuaPictrixQualitas q;
+
+    memset(&q, ZEPHYRUM, magnitudo(q));
+    q.scala           = 1.0f;
+    q.umbrarum_latus  = STATUA_PICTRIX_UMBRARUM_MENSURA;
+    q.umbrarum_ratio  = 1.0f;
+    redde q;
+}
+
+/* FALSUM si machina negat (via plena tum manet) */
+interior b32
+_simplices_parare (
+    StatuaPictrix* sp)
+{
+    hic_manens constans character* constans TITULI[FACIES_NUMERUS] = {
+        "statua simplex: anterior", "statua simplex: posterior",
+        "statua simplex: bilateralis"
+    };
+    hic_manens constans i32 FACIES[FACIES_NUMERUS] = {
+        PICTRIX_FACIES_ANTERIOR, PICTRIX_FACIES_POSTERIOR,
+        PICTRIX_FACIES_AMBAE
+    };
+    i32 k;
+
+    per (k = ZEPHYRUM; k < FACIES_NUMERUS; k++)
+    {
+        si (sp->simplices[k].ansa == ZEPHYRUM)
+        {
+            sp->simplices[k] = _apparatum(sp, TITULI[k],
+                UMBRATOR_SIMPLEX_HLSL, UMBRATOR_SIMPLEX_METAL,
+                FACIES[k], FALSUM);
+        }
+        si (sp->simplices[k].ansa == ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+/* texturae statuae inscriptae; quae defit SINE_INDICE est */
+interior b32
+_texturas_tenere (
+      StatuaPictrix* sp,
+         Inscriptio* in,
+    constans Statua* statua)
+{
+    b32 bene = VERUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; bene && k < statua->texturarum; k++)
+    {
+        /* tabula (relevum, asperitas) leniter legitur: gradus
+         * minores accipit; textura coloris pixelum proximum, nisi
+         * materiae proiectae est (leniter et ea legitur) */
+        b32 tabula = FALSUM;
+        i32 m;
+
+        per (m = ZEPHYRUM; m < statua->materiarum; m++)
+        {
+            si (   statua->materiae[m].tabula_normalium == k + I
+                || statua->materiae[m].tabula_physica   == k + I
+                || (   statua->materiae[m].proiecta > 0.0f
+                    && statua->materiae[m].textura == (s32)k))
+            {
+                tabula = VERUM;
+            }
+        }
+        in->texturae[k] = _texturam_tenere(sp, &statua->texturae[k],
+            tabula);
+        bene = in->texturae[k] >= ZEPHYRUM;
+    }
+    redde bene;
+}
+
+/* mensura texturarum mutata est: omnes solvuntur, deinde denuo fiunt
+ * (primum omnes, nam statuae plures eandem tenent). Quae fieri nequit
+ * dimittitur et in pictione proxima iterum paratur */
+interior vacuum
+_texturas_renovare (
+    StatuaPictrix* sp)
+{
+    Inscriptio* in;
+           i32  j;
+           i32  k;
+
+    per (k = ZEPHYRUM; k < STATUA_PICTRIX_STATUAE_MAXIMAE; k++)
+    {
+        in = &sp->inscriptiones[k];
+        per (j = ZEPHYRUM; in->statua && j < in->texturarum; j++)
+        {
+            _texturam_dimittere(sp, in->texturae[j]);
+            in->texturae[j] = SINE_INDICE;
+        }
+    }
+    per (k = ZEPHYRUM; k < STATUA_PICTRIX_STATUAE_MAXIMAE; k++)
+    {
+        in = &sp->inscriptiones[k];
+        si (in->statua && !_texturas_tenere(sp, in, in->statua))
+        {
+            statua_pictrix_dimittere(sp, in->statua);
+        }
+    }
+}
+
+vacuum
+statua_pictrix_qualitatem_ponere (
+                     StatuaPictrix* sp,
+    constans StatuaPictrixQualitas* qualitas)
+{
+    i32 latus;
+    i32 texturae_latus;
+
+    si (!sp || !sp->ordo)
+    {
+        redde;
+    }
+    texturae_latus  = sp->qualitas.texturae_latus;
+    sp->qualitas    = qualitas ? *qualitas
+        : statua_pictrix_qualitas_ordinaria();
+    si (sp->qualitas.texturae_latus != texturae_latus)
+    {
+        _texturas_renovare(sp);
+    }
+    si (sp->qualitas.umbrator_simplex && !_simplices_parare(sp))
+    {
+        sp->qualitas.umbrator_simplex = FALSUM;
+    }
+    /* meta quae non legitur minima fit, non abest: ordo eam poscit */
+    latus = sp->qualitas.umbrarum_latus > ZEPHYRUM
+        ? sp->qualitas.umbrarum_latus : I;
+    pictrix_ordo_scalam_ponere(sp->ordo, sp->qualitas.scala);
+    (vacuum)pictrix_ordo_metam_mensurare(sp->ordo,
+        STATUA_PICTRIX_META_UMBRARUM, latus, latus);
+    latus = sp->qualitas.sine_acie ? I : ZEPHYRUM;
+    (vacuum)pictrix_ordo_metam_mensurare(sp->ordo,
+        STATUA_PICTRIX_META_ACIEI, latus, latus);
 }
 
 PictrixOrdo*
@@ -1383,31 +1626,10 @@ statua_pictrix_parare (
             redde FALSUM;
         }
     }
-    per (k = ZEPHYRUM; k < statua->texturarum; k++)
+    si (!_texturas_tenere(sp, in, statua))
     {
-        /* tabula (relevum, asperitas) leniter legitur: gradus
-         * minores accipit; textura coloris pixelum proximum, nisi
-         * materiae proiectae est (leniter et ea legitur) */
-        b32 tabula = FALSUM;
-        i32 m;
-
-        per (m = ZEPHYRUM; m < statua->materiarum; m++)
-        {
-            si (   statua->materiae[m].tabula_normalium == k + I
-                || statua->materiae[m].tabula_physica   == k + I
-                || (   statua->materiae[m].proiecta > 0.0f
-                    && statua->materiae[m].textura == (s32)k))
-            {
-                tabula = VERUM;
-            }
-        }
-        in->texturae[k] = _texturam_tenere(sp, &statua->texturae[k],
-            tabula);
-        si (in->texturae[k] < ZEPHYRUM)
-        {
-            statua_pictrix_dimittere(sp, statua);
-            redde FALSUM;
-        }
+        statua_pictrix_dimittere(sp, statua);
+        redde FALSUM;
     }
     redde VERUM;
 }
@@ -1697,6 +1919,10 @@ nomen structura {
                           f32 margo;
                           b32 perforans;   /* umbrantium: puteus
                                             * apertus est */
+                          f32 minima;      /* radius per distantiam:
+                                            * infra omittitur; 0
+                                            * nihil */
+           StereometriaVector oculus;      /* in spatio 'visus' */
 } Collectio;
 
 nomen structura {
@@ -1705,6 +1931,8 @@ nomen structura {
     i32 praeteritae;
     i32 imparatae;
     i32 nimiae;
+    i32 parvae;
+    i32 indicum;
 } Summa;
 
 /* partes eiusdem clavis in pictionem unam */
@@ -1952,6 +2180,92 @@ _latera_visus_ponere (
     c->latera[IV][III] -= oculus->prope;
 }
 
+/* pars dimidiae altitudinis picturae -> radius per distantiam: oculus
+ * artus (campus parvus) res longinquas magnas videt */
+interior f32
+_limen_parvarum (
+    constans StatuaOculus* oculus,
+                      f32  minima)
+{
+    redde minima * (f32)tan((f64)(oculus->campus * STEREOMETRIA_PI
+        / 360.0f));
+}
+
+/* statua TOTA minor videtur quam qualitas pingi iubet. De parte sola
+ * numquam iudicatur: paries frustis careret, persona membris. Quod
+ * cyclos habet (persona, bestia) semper pingitur, ne hostis lateat */
+interior b32
+_nimis_parva (
+        constans Collectio* c,
+     constans StatuaLocata* locata,
+        StereometriaMatrix  basis)
+{
+        constans Statua* s = locata->statua;
+     StereometriaVector  medium;
+                    f32  ambitus = 0.0f;
+                    f32  x;
+                    f32  y;
+                    f32  z;
+                    b32  inventa = FALSUM;
+                    i32  nodus;
+                    i32  j;
+
+    si (c->minima <= 0.0f || !locata->sphaerae || s->cyclorum > ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    medium = stereometria_vector(0.0f, 0.0f, 0.0f);
+    per (nodus = ZEPHYRUM; nodus < s->nodorum; nodus++)
+    {
+        constans StatuaRete* rete;
+         StereometriaMatrix  m;
+                        f32  amplificatio;
+
+        si (s->nodi[nodus].rete < ZEPHYRUM)
+        {
+            perge;
+        }
+        rete          = &s->retia[s->nodi[nodus].rete];
+        m             = stereometria_multiplicare(basis,
+            locata->matrices[nodus]);
+        amplificatio  = statua_amplificatio(m);
+        per (j = ZEPHYRUM; j < rete->partium; j++)
+        {
+            constans StatuaSphaera* sphaera
+                = &locata->sphaerae[rete->pars_prima + j];
+                StereometriaVector  centrum;
+                               f32  extensio;
+
+            centrum = stereometria_punctum_transformare(m,
+                stereometria_vector(sphaera->x, sphaera->y,
+                    sphaera->z), NIHIL);
+            si (!inventa)
+            {
+                medium   = centrum;
+                inventa  = VERUM;
+            }
+            x         = centrum.x - medium.x;
+            y         = centrum.y - medium.y;
+            z         = centrum.z - medium.z;
+            extensio  = (f32)sqrt((f64)(x * x + y * y + z * z))
+                + sphaera->radius * amplificatio;
+            si (extensio > ambitus)
+            {
+                ambitus = extensio;
+            }
+        }
+    }
+    si (!inventa)
+    {
+        redde FALSUM;
+    }
+    x  = medium.x - c->oculus.x;
+    y  = medium.y - c->oculus.y;
+    z  = medium.z - c->oculus.z;
+    redde ambitus * ambitus
+        < c->minima * c->minima * (x * x + y * y + z * z);
+}
+
 /* partes intra visum collectionis colligere, ordinare, in pictiones
  * coacervare et matrices instantiarum mittere */
 interior b32
@@ -1990,6 +2304,11 @@ _colligere (
             perge;
         }
         basis = stereometria_multiplicare(c->visus, locata->locatio);
+        si (_nimis_parva(c, locata, basis))
+        {
+            summa->parvae++;
+            perge;
+        }
         per (nodus = ZEPHYRUM; nodus < s->nodorum; nodus++)
         {
             b32 speculum;
@@ -2085,6 +2404,7 @@ _colligere (
                 sp->visae[summa->partes].ordo = summa->partes;
                 memcpy(sp->matrices + summa->partes * XVI, m.e,
                     INSTANTIA_OCTETI);
+                summa->indicum += pars->indicum;
                 summa->partes++;
             }
         }
@@ -2140,7 +2460,10 @@ _pictiones_parare (
     c.propria      = sp->propria;
     c.instantiae   = sp->instantiae;
     c.truncus      = sp->truncus;
-    c.apparatus    = lucida ? sp->lucidi : sp->plani;
+    c.apparatus    = !lucida ? sp->plani
+        : sp->qualitas.umbrator_simplex ? sp->simplices : sp->lucidi;
+    c.minima       = lucida ? _limen_parvarum(oculus,
+        sp->qualitas.res_minima) : 0.0f;
     c.visus        = statua_oculi_matrix(oculus);
     c.cribrum      = statua_cribrum(oculus, latitudo, altitudo);
     c.illuminatum  = oculus->illuminatum;
@@ -2166,6 +2489,8 @@ _pictiones_parare (
     n->praeteritae  = summa.praeteritae;
     n->imparatae    = summa.imparatae;
     n->nimiae       = summa.nimiae;
+    n->trianguli    = summa.indicum / III;
+    n->parvae       = summa.parvae;
     sp->pictionum   = summa.coacervatae;
     redde VERUM;
 }
@@ -2442,7 +2767,7 @@ _umbras_parare (
     StereometriaVector sursum;
     StereometriaVector medium;
                    f32 pixelum = radius * 2.0f
-                       / (f32)STATUA_PICTRIX_UMBRARUM_MENSURA;
+                       / (f32)sp->qualitas.umbrarum_latus;
                    f32 prope;
                    f32 procul;
 
@@ -2497,6 +2822,11 @@ _umbras_parare (
     c.ventus       = (f32)sqrt((f64)(lux->ventus[0] * lux->ventus[0]
         + lux->ventus[I] * lux->ventus[I]));
     c.margo        = pixelum * 8.0f;
+    c.minima       = _limen_parvarum(oculus,
+        sp->qualitas.umbra_minima);
+    c.oculus       = stereometria_punctum_transformare(visus,
+        stereometria_vector(inversa.e[XII], inversa.e[XIII],
+            inversa.e[XIV]), NIHIL);
     _latera_visus_ponere(&c, oculus, ratio,
         stereometria_multiplicare(visus, inversa));
     memset(&truncus_solis, ZEPHYRUM, magnitudo(truncus_solis));
@@ -2518,6 +2848,8 @@ _umbras_parare (
     sp->umbrantium  = summa.coacervatae;
     n->umbrantes    = summa.partes;
     n->nimiae       += summa.nimiae;
+    n->trianguli_umbrarum  = summa.indicum / III;
+    n->parvae              += summa.parvae;
     m = stereometria_multiplicare(proiectio,
         stereometria_multiplicare(visus, inversa));
     memcpy(truncus->umbrae_matrix, m.e, magnitudo(m.e));
@@ -2525,7 +2857,7 @@ _umbras_parare (
     truncus->umbrae_modus[1] = pixelum;
     truncus->umbrae_modus[2] = pixelum * UMBRARUM_INCLINATIO
         / (prope - procul);
-    truncus->umbrae_modus[3] = (f32)STATUA_PICTRIX_UMBRARUM_MENSURA;
+    truncus->umbrae_modus[3] = (f32)sp->qualitas.umbrarum_latus;
     redde VERUM;
 }
 
@@ -2549,6 +2881,8 @@ statua_pictrix_scaenam_pingere (
      StereometriaMatrix inversa;
      StereometriaVector sol;
                     f32 tangens;
+                    i32 tabulae_latitudo;
+                    i32 tabulae_altitudo;
                     i32 k;
 
     memset(&n, ZEPHYRUM, magnitudo(n));
@@ -2558,7 +2892,8 @@ statua_pictrix_scaenam_pingere (
     }
     si (sp)
     {
-        sp->sine_tabulis = lux && lux->sine_tabulis;
+        sp->sine_tabulis = (lux && lux->sine_tabulis)
+            || sp->qualitas.sine_tabulis;
     }
     si (   !_argumenta_valent(sp, locatae, numerus, oculus, latitudo,
                altitudo)
@@ -2568,6 +2903,15 @@ statua_pictrix_scaenam_pingere (
         redde FALSUM;
     }
     l = lux ? *lux : statua_pictrix_lux_ordinaria();
+    l.umbrarum_distantia = sp->qualitas.umbrarum_latus > ZEPHYRUM
+        ? l.umbrarum_distantia * sp->qualitas.umbrarum_ratio : 0.0f;
+    si (sp->qualitas.sine_acie)
+    {
+        l.acies_radius = 0.0f;
+    }
+    /* pictura ante amplificationem: ratio laterum ex fenestra manet */
+    tabulae_latitudo  = pictrix_ordo_ad_scalam(sp->ordo, latitudo);
+    tabulae_altitudo  = pictrix_ordo_ad_scalam(sp->ordo, altitudo);
     _tria_ponere(truncus.sol, l.sol, l.nitor > 0.0f ? l.nitor : 0.0f);
     _tria_ponere(truncus.caelum, l.caelum,
         l.nix > 0.0f ? (l.nix < 1.0f ? l.nix : 1.0f) : 0.0f);
@@ -2582,8 +2926,8 @@ statua_pictrix_scaenam_pingere (
     truncus.foraminis_lati_ora[ZEPHYRUM] = l.foraminis_horizontis_ora;
     _tria_ponere(truncus.horizontis_caligo, l.horizon,
         l.horizontis_caligo > 0.0f ? 1.0f / l.horizontis_caligo : 0.0f);
-    truncus.tabula[ZEPHYRUM]  = (f32)latitudo;
-    truncus.tabula[I]         = (f32)altitudo;
+    truncus.tabula[ZEPHYRUM]  = (f32)tabulae_latitudo;
+    truncus.tabula[I]         = (f32)tabulae_altitudo;
     truncus.sursum[3]         = l.emissio;
     /* axes oculi in mundo sunt columnae inversae visus; directio ad
      * solem ex spatio oculi in mundum redit */
@@ -2744,7 +3088,7 @@ statua_pictrix_scaenam_pingere (
             ? l.acies_fasciae_transitus : 0.25f;
         a->visus[0] = oculus->prope;
         a->visus[1] = (f32)altitudo / (f32)latitudo;
-        a->visus[2] = 1.0f / (f32)altitudo;
+        a->visus[2] = 1.0f / (f32)tabulae_altitudo;
     }
     si (!pictrix_ordo_currere(sp->ordo, x, y, latitudo, altitudo,
         NIHIL))

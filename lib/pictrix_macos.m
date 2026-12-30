@@ -79,6 +79,7 @@ nomen structura {
               i32  altitudo;
               i32  color;      /* COLOR_*; metae coloris tantum */
               b32  profundum;  /* meta profunditatis */
+              i32  octeti;     /* pictrix_memoria */
 } Textura;
 
 nomen structura {
@@ -1563,6 +1564,77 @@ pictrix_copiam_solvere (
     (vacuum)ansae_solvere(&p->ansae_copiarum, copia.ansa);
 }
 
+/* octeti texturae RGBA8, cum gradibus minoribus si petuntur */
+interior i32
+_octeti_texturae (
+    i32 latitudo,
+    i32 altitudo,
+    b32 gradus)
+{
+    i32 summa = latitudo * altitudo * IV;
+
+    dum (gradus && (latitudo > I || altitudo > I))
+    {
+        latitudo  = latitudo > I ? latitudo / II : I;
+        altitudo  = altitudo > I ? altitudo / II : I;
+        summa     += latitudo * altitudo * IV;
+    }
+    redde summa;
+}
+
+vacuum
+pictrix_memoria (
+    constans Pictrix* p,
+      PictrixMemoria* m)
+{
+    i32 k;
+
+    si (!m)
+    {
+        redde;
+    }
+    memset(m, ZEPHYRUM, magnitudo(*m));
+    si (!p || !p->copiae || !p->texturae)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < COPIAE_MAXIMAE; k++)
+    {
+        constans Copia* c = &p->copiae[k];
+
+        si (!c->res)
+        {
+            perge;
+        }
+        si (c->mutabilis || c->genus == PICTRIX_COPIA_PARAMETRORUM)
+        {
+            m->mutabiles += c->mensura;
+        }
+        alioquin si (c->genus == PICTRIX_COPIA_INDICUM)
+        {
+            m->indices += c->mensura;
+        }
+        alioquin
+        {
+            m->vertices += c->mensura;
+        }
+    }
+    per (k = ZEPHYRUM; k < TEXTURAE_MAXIMAE; k++)
+    {
+        constans Textura* t = &p->texturae[k];
+
+        si (t->latitudo > ZEPHYRUM)
+        {
+            m->metae += t->octeti;
+        }
+        alioquin
+        {
+            m->texturae += t->octeti;
+        }
+    }
+    m->fenestrae = p->latitudo * p->altitudo * XII;
+}
+
 PictrixTextura
 pictrix_texturam_creare (
                Pictrix* p,
@@ -1638,6 +1710,7 @@ pictrix_texturam_creare (
         textura.ansa = ZEPHYRUM;
         redde textura;
     }
+    t->octeti = _octeti_texturae(latitudo, altitudo, gradus);
     redde textura;
 }
 
@@ -2233,6 +2306,8 @@ pictrix_metam_creare (
     }
     t->latitudo   = latitudo;
     t->altitudo   = altitudo;
+    t->octeti     = latitudo * altitudo
+        * (forma == PICTRIX_META_RGBA16F ? VIII : IV);
     t->profundum  = forma == PICTRIX_META_PROFUNDITAS;
     t->color      = forma == PICTRIX_META_PROFUNDITAS ? COLOR_NULLUS
         : forma == PICTRIX_META_RGBA16F ? COLOR_RGBA16F : COLOR_RGBA8;

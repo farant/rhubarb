@@ -37,6 +37,7 @@
 #include "harena_mores.h"
 #include "hypogeum.h"
 #include "mundus_lusor.h"
+#include "pictura_constitutio.h"
 #include "pugna_mores.h"
 #include "tormentum_lusor.h"
 #include "unda_lusor.h"
@@ -73,6 +74,7 @@ nomen structura {
        AmbulatorCorviMores corvi;         /* supra ora antrorum */
        AmbulatorVisorMores visor;         /* telum sub caelo */
            AciesVisusMores acies;         /* quoque quadro lecti */
+              PicturaMores pictura;        /* pictura simplex */
                 ArtesMores artes;         /* item, etiam in antris */
     /* hypogea: 'pugna', 'gigantis' et 'artes' supra eadem sunt */
                HarenaMores visus;

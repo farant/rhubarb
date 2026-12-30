@@ -193,3 +193,7 @@ value is written with `constitutio_valor_crudus`: the table reads the text
 by the declared form. `constitutio_plagulas_onerare` was
 `constitutio_plagulas_instituere` with NIHIL as the last argument; only
 tests used it, and they now call the latter.
+
+## 2026-12-29 - player words in constitutio_tabella
+
+`constitutio_tabella_inscribere` gives a list its player-facing words (label, off word, on word) for named settings. Only the drawing changes: the setting's own name still goes into recordings and "pone" lines, so old recordings replay. Settings without words draw exactly as before. A description wider than the canvas now wraps between words.
