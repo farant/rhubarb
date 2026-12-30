@@ -592,7 +592,7 @@ _volare (
     {
         /* pedes POTENTIAM dant: tarda alis plus trahitur quam cita,
          * ergo et ascensus et cursus planus celeritatem suam
-         * inveniunt. Vis AEQUABILIS est: ictus alarum in pictura sola pulsat
+         * AEQUABILIS est: ictus alarum in pictura sola pulsat
          * (aliger_statua), ne oculus viam sequens tremat */
         d += m->impulsus * _cogere(m->celeritas / a->celeritas,
             IMPULSUS_MINIMUS, IMPULSUS_MAXIMUS);
