@@ -8,6 +8,7 @@
 #include "ludus_servatus.h"
 #include "piscina.h"
 #include "vorago_campi.h"
+#include "vorago_soni.h"
 #include "vorago_tempora.h"
 #include <stdio.h>
 #include <string.h>
@@ -187,22 +188,27 @@ _sectio_actorum (
     CREDO_FALSUM(vorago_tempora_addere(&t, I, 6000u, II,
         _acta(c, 6000u, II), NIHIL));
     CREDO_VERUM(vorago_tempora_umbram_ponere(&t, FALSUM, III));
+    CREDO_AEQUALIS_I32(t.sonus, II);
+    CREDO_VERUM(vorago_tempora_sonum_ponere(&t, ZEPHYRUM, III));
     _claudere(&t);
     CREDO_NECESSE(_aperire(c, &t, via, &n));
     CREDO_VERUM(chorda_aequalis(t.acta[I], magna));
     CREDO_AEQUALIS_I32(t.actorum_gradus[I], 5000u);
     CREDO_FALSUM(t.umbra);
+    CREDO_AEQUALIS_I32(t.sonus, ZEPHYRUM);
 
     CREDO_GRADUS("cursus melior acta mutat; sine actis priora manent");
     CREDO_VERUM(vorago_tempora_addere(&t, I, 4000u, IV, melior,
         NIHIL));
     CREDO_VERUM(vorago_tempora_addere(&t, I, 3000u, V, NULLA, NIHIL));
     CREDO_VERUM(vorago_tempora_umbram_ponere(&t, VERUM, VI));
+    CREDO_VERUM(vorago_tempora_sonum_ponere(&t, III, VI));
     _claudere(&t);
     CREDO_NECESSE(_aperire(c, &t, via, &n));
     CREDO_VERUM(chorda_aequalis(t.acta[I], melior));
     CREDO_AEQUALIS_I32(t.optima[I], 3000u);
     CREDO_VERUM(t.umbra);
+    CREDO_AEQUALIS_I32(t.sonus, III);
 
     CREDO_GRADUS("aliena abiecta cursui proximo cedunt, etiam lento");
     vorago_tempora_acta_abicere(&t, I);
@@ -221,6 +227,9 @@ _sectio_actorum (
     CREDO_VERUM(chorda_aequalis(t.acta[II], melior));
     CREDO_VERUM(vorago_tempora_umbram_ponere(&t, FALSUM, II));
     CREDO_FALSUM(t.umbra);
+    CREDO_AEQUALIS_I32(t.sonus, VORAGO_SONI_ORDINARIUM);
+    CREDO_VERUM(vorago_tempora_sonum_ponere(&t, I, II));
+    CREDO_AEQUALIS_I32(t.sonus, I);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

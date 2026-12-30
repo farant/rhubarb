@@ -786,6 +786,7 @@ declare -a SOURCE_FILES=(
     "lib/vorago_mores.c"
     "lib/vorago_oculus.c"
     "lib/vorago_sagitta.c"
+    "lib/vorago_soni.c"
     "lib/vorago_structurae.c"
     "lib/vorago_tabella.c"
     "lib/vorago_tempora.c"

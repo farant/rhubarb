@@ -4,6 +4,7 @@
 #include "chorda.h"
 #include "sigillum.h"
 #include "vorago_campi.h"
+#include "vorago_soni.h"
 #include "vorago_umbra.h"
 #include <stdio.h>
 #include <string.h>
@@ -14,10 +15,13 @@
 hic_manens constans LudusServatusForma FORMA = { "vorago", I, NIHIL };
 
 #define VALOR_UMBRAE  "vorago.umbra"
+#define VALOR_SONI    "vorago.sonus"
 
 hic_manens constans ConstitutioDeclaratio VALORES[] = {
     { VALOR_UMBRAE, CONSTITUTIO_VERITAS, "verum", NIHIL, NIHIL, NIHIL,
-      NIHIL, "Show the ghost of the best run", NIHIL, I, VERUM }
+      NIHIL, "Show the ghost of the best run", NIHIL, I, VERUM },
+    { VALOR_SONI, CONSTITUTIO_NUMERUS, "2", "0", "3", NIHIL,
+      NIHIL, "How loud: 0 is off, 3 is full", NIHIL, I, VERUM }
 };
 
 hic_manens constans ConstitutioDeclaratio CAMPI[] = {
@@ -123,6 +127,7 @@ vorago_tempora_vacare (
     memset(t, ZEPHYRUM, magnitudo(*t));
     t->piscina  = piscina;
     t->umbra    = VERUM;
+    t->sonus    = VORAGO_SONI_ORDINARIUM;
 }
 
 b32
@@ -160,6 +165,8 @@ vorago_tempora_aperire (
     }
     t->umbra = constitutio_veritas(tabula, constitutio_ansa(tabula,
         VALOR_UMBRAE, CONSTITUTIO_VERITAS, NIHIL));
+    t->sonus = (i32)constitutio_numerus(tabula, constitutio_ansa(
+        tabula, VALOR_SONI, CONSTITUTIO_NUMERUS, NIHIL));
     redde VERUM;
 }
 
@@ -263,18 +270,18 @@ vorago_tempora_acta_abicere (
     }
 }
 
-b32
-vorago_tempora_umbram_ponere (
-    VoragoTempora* t,
-              b32  umbra,
-              s64  tempus)
+interior b32
+_morem_scribere (
+          VoragoTempora* t,
+     constans character* titulus,
+       ConstitutioValor  valor,
+                    s64  tempus)
 {
     LudusServatusIndex  index;
                Piscina* piscina;
        ConstitutioGrex* grex;
                    b32  factum;
 
-    t->umbra = umbra;
     si (!t->s)
     {
         redde VERUM;
@@ -282,8 +289,7 @@ vorago_tempora_umbram_ponere (
     piscina  = piscina_generare_dynamicum("vorago_mores", LXIV * M);
     grex     = ludus_servatus_gregem_incipere(t->s, "", tempus,
         piscina);
-    constitutio_grex_ponere(grex, VALOR_UMBRAE,
-        constitutio_valor_veritas(umbra));
+    constitutio_grex_ponere(grex, titulus, valor);
     index.campus = _ch("");
     index.sigillum = _ch("");
     index.summa = _ch("settings");
@@ -291,6 +297,28 @@ vorago_tempora_umbram_ponere (
     factum = ludus_servatus_committere(t->s, grex, &index, NIHIL);
     piscina_destruere(piscina);
     redde factum;
+}
+
+b32
+vorago_tempora_umbram_ponere (
+    VoragoTempora* t,
+              b32  umbra,
+              s64  tempus)
+{
+    t->umbra = umbra;
+    redde _morem_scribere(t, VALOR_UMBRAE,
+        constitutio_valor_veritas(umbra), tempus);
+}
+
+b32
+vorago_tempora_sonum_ponere (
+    VoragoTempora* t,
+              i32  sonus,
+              s64  tempus)
+{
+    t->sonus = sonus;
+    redde _morem_scribere(t, VALOR_SONI,
+        constitutio_valor_numerus((s32)sonus), tempus);
 }
 
 vacuum

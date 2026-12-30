@@ -206,3 +206,16 @@ the speed and the camera feel right has to be judged by hand.
 - Tests that give an arena back with piscina_reficere must open credo on
   ANOTHER arena: credo keeps its results there, and they were overwritten
   (33694 false failures without a line saying which).
+
+## 2026-12-30 sounds
+
+- Made by sonitus from a table of numbers, checked by measurement only
+  (bin/vorago_specimen soni; probatio_vorago_soni mixes the whole market
+  level and its pile at full volume and looks for samples over 1).
+  Nobody had listened to them when this was written.
+- vorago_soni decides what sounds and is pure; vorago_sonus owns the
+  device. Runs without a person (-fixus, -occulta, -quadra, -acta) open no
+  device unless -sonus is given. -sonus 0 opens it and plays nothing:
+  that is how to check the device part without disturbing anyone.
+- sonus_brevis needs an open sonus_ambiens, and that refuses to open
+  without a layer. vorago_sonus gives it one that never sounds.

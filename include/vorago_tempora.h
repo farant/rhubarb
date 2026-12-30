@@ -30,6 +30,7 @@ nomen structura {
            chorda  acta[VORAGO_TEMPORA_MAXIMA];      /* vacua: nulla */
               i32  actorum_gradus[VORAGO_TEMPORA_MAXIMA];
               b32  umbra;           /* videatur */
+              i32  sonus;           /* volumen: 0 .. III */
           Piscina* piscina;
 } VoragoTempora;
 
@@ -78,6 +79,13 @@ b32
 vorago_tempora_umbram_ponere (
     VoragoTempora* t,
               b32  umbra,
+              s64  tempus);
+
+/* idem de volumine (vorago_soni.h) */
+b32
+vorago_tempora_sonum_ponere (
+    VoragoTempora* t,
+              i32  sonus,
               s64  tempus);
 
 /* sigillum plagulae campi infixi @k */

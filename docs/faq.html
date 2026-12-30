@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2448 questions in 657 units · quomodo 1366 · cur 336 · quid 342 · possumne 403 · quando 1</p>
+<p class="nota">2454 questions in 660 units · quomodo 1366 · cur 336 · quid 348 · possumne 403 · quando 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -304,6 +304,7 @@
 <li><a href="#icones">icones</a> <span class="nota">4</span></li>
 <li><a href="#ictus">ictus</a> <span class="nota">1</span></li>
 <li><a href="#ignis">ignis</a> <span class="nota">3</span></li>
+<li><a href="#ignis_area">ignis_area</a> <span class="nota">1</span></li>
 <li><a href="#imago">imago</a> <span class="nota">6</span></li>
 <li><a href="#imago_collatio">imago_collatio</a> <span class="nota">4</span></li>
 <li><a href="#imago_deminutio">imago_deminutio</a> <span class="nota">3</span></li>
@@ -667,6 +668,8 @@
 <li><a href="#vorago_pictura">vorago_pictura</a> <span class="nota">1</span></li>
 <li><a href="#vorago_regio">vorago_regio</a> <span class="nota">1</span></li>
 <li><a href="#vorago_sagitta">vorago_sagitta</a> <span class="nota">1</span></li>
+<li><a href="#vorago_soni">vorago_soni</a> <span class="nota">3</span></li>
+<li><a href="#vorago_sonus">vorago_sonus</a> <span class="nota">2</span></li>
 <li><a href="#vorago_structurae">vorago_structurae</a> <span class="nota">1</span></li>
 <li><a href="#vorago_tabella">vorago_tabella</a> <span class="nota">1</span></li>
 <li><a href="#vorago_tempora">vorago_tempora</a> <span class="nota">3</span></li>
@@ -4159,6 +4162,13 @@
 <div class="responsum">Pass them as capsules (metae). The list of what was reached names each one with its strength from 0 to 1 and a direction; your game takes life and pushes them by its own rules.<br><span class="nota">symbolum <code>CorporaMeta</code> <code>ignes_gradi</code></span></div></li>
 <li id="ignis-3"><span class="status">cur</span>why does a row of barrels not go off all at once?
 <div class="responsum">A blast only shortens the fuse of its neighbours to mora_catenae steps, so the chain takes that long from one to the next. A larger number makes it slower.<br><span class="nota">symbolum <code>IgnisMores</code></span></div></li>
+</ol>
+
+<h2 id="ignis_area">ignis_area</h2>
+<p class="nota"><a href="../include/ignis_area.h"><code>include/ignis_area.h</code></a> · <a href="../lib/ignis_area.interrogationes.stml"><code>lib/ignis_area.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ignis_area-1"><span class="status">quid</span>how do I try the exploding barrels without the dungeon?
+<div class="responsum">In the demo yard: bin/ignis_specimen shows it in a window, and with -mensura it runs without one.<br><span class="nota">symbolum <code>ignis_aream_creare</code></span></div></li>
 </ol>
 
 <h2 id="imago">imago</h2>
@@ -8782,6 +8792,26 @@
 <ol class="quaestiones">
 <li id="vorago_sagitta-1"><span class="status">quomodo</span>how does the player find the last things in the meadow?
 <div class="responsum">When no more than VoragoMores.sagittae_reliquae things are left and none of them is on the screen, an arrow at the edge points along the straight way from the hole to the nearest one. Set the number to 0 for no arrow.<br><span class="nota">symbolum <code>vorago_sagittam_quaerere</code> <code>VoragoMores</code></span></div></li>
+</ol>
+
+<h2 id="vorago_soni">vorago_soni</h2>
+<p class="nota"><a href="../include/vorago_soni.h"><code>include/vorago_soni.h</code></a> · <a href="../lib/vorago_soni.interrogationes.stml"><code>lib/vorago_soni.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_soni-1"><span class="status">quid</span>where do the sounds of the hole game come from?
+<div class="responsum">They are made by the code from a table of numbers when the game starts. There is no sound file and nothing was downloaded.<br><span class="nota">symbolum <code>vorago_soni_exempla</code></span></div></li>
+<li id="vorago_soni-2"><span class="status">quid</span>how do I check the sounds without playing them?
+<div class="responsum">It prints length, peak and loudness of each; with -basis PATH it also writes WAV files. Nothing is played.<br><span class="nota">imperium <code>bin/vorago_specimen soni</code></span></div></li>
+<li id="vorago_soni-3"><span class="status">quid</span>why does a big heap not turn into noise?
+<div class="responsum">The same kind of sound waits a few steps before it sounds again, and one step gives at most six sounds.<br><span class="nota">symbolum <code>VORAGO_SONI_GRADUS</code></span></div></li>
+</ol>
+
+<h2 id="vorago_sonus">vorago_sonus</h2>
+<p class="nota"><a href="../include/vorago_sonus.h"><code>include/vorago_sonus.h</code></a> · <a href="../lib/vorago_sonus.interrogationes.stml"><code>lib/vorago_sonus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="vorago_sonus-1"><span class="status">quid</span>what does the hole game do without a sound device?
+<div class="responsum">It says so in one line, stays silent and plays on. Sound never changes the state of the game.<br><span class="nota">symbolum <code>vorago_sonum_aperire</code></span></div></li>
+<li id="vorago_sonus-2"><span class="status">quid</span>how do I turn the sound of the hole game down or off?
+<div class="responsum">With the Sound button in the pause menu (off, low, middle, full) or with M. The choice is saved with the best times. -sonus 0..3 sets it for one run and -sine-sono opens no device.<br><span class="nota">symbolum <code>vorago_sonum_gradum_ponere</code></span></div></li>
 </ol>
 
 <h2 id="vorago_structurae">vorago_structurae</h2>

@@ -65,14 +65,20 @@ _sectio_locorum (vacuum)
         CREDO_AEQUALIS_I32 (t.numerus, k);
         _bullae_sanae(&t, 90, 40);
     }
-    vorago_tabellam_pausae(&t, VERUM);
-    CREDO_AEQUALIS_I32 (t.numerus, IV);
+    vorago_tabellam_pausae(&t, VERUM, II);
+    CREDO_AEQUALIS_I32 (t.numerus, V);
     _bullae_sanae(&t, 90, 24);
     CREDO_AEQUALIS_S32 (strcmp(t.bullae[III].textus, "Ghost: on"),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (strcmp(t.bullae[IV].textus, "Sound: middle"),
         ZEPHYRUM);
     vorago_tabellam_movere(&t, 0, 1);
     CREDO_VERUM (vorago_tabellae_electa(&t)->iussum
         == VORAGO_IUSSUM_UMBRA);
+    vorago_tabellam_movere(&t, 1, 0);
+    CREDO_VERUM (vorago_tabellae_electa(&t)->iussum
+        == VORAGO_IUSSUM_SONUS);
+    vorago_tabellam_movere(&t, -1, 0);
     vorago_tabellam_movere(&t, 0, -1);
     CREDO_VERUM (vorago_tabellae_electa(&t)->iussum
         == VORAGO_IUSSUM_PERGE);

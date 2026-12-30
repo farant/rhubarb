@@ -154,7 +154,8 @@ vorago_tabellam_victoriae (
 vacuum
 vorago_tabellam_pausae (
     VoragoTabella* t,
-              b32  umbra)
+              b32  umbra,
+              i32  volumen)
 {
     hic_manens constans VoragoIussum IUSSA[] = {
         VORAGO_IUSSUM_PERGE, VORAGO_IUSSUM_ITERUM, VORAGO_IUSSUM_ELECTIO
@@ -162,11 +163,17 @@ vorago_tabellam_pausae (
     hic_manens constans character* constans TEXTUS[] = {
         "Go on", "Start again", "All levels"
     };
+    hic_manens constans character* constans VOLUMINA[] = {
+        "Sound: off", "Sound: low", "Sound: middle", "Sound: full"
+    };
 
     _actiones_ponere(t, IUSSA, TEXTUS, III, ACTIONIS_Y);
     (vacuum)_addere(t, SPATIUM, MORUM_Y, _latitudo_bullae(III),
         MORUM_ALTITUDO, VORAGO_IUSSUM_UMBRA,
         umbra ? "Ghost: on" : "Ghost: off");
+    (vacuum)_addere(t, SPATIUM + _latitudo_bullae(III) + SPATIUM,
+        MORUM_Y, _latitudo_bullae(III), MORUM_ALTITUDO,
+        VORAGO_IUSSUM_SONUS, VOLUMINA[volumen <= III ? volumen : III]);
 }
 
 vacuum

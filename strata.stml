@@ -49,7 +49,7 @@
                      eventus eventus_cauda fasti mandatum"/>
     <familia titulus="soni"
              descriptio="sonitus et tibia a musica quoque adhibentur (cantor, carmen, tintinnabulum)"
-             moduli="sonus sonus_wav sonitus tibia"/>
+             moduli="sonus sonus_wav sonitus sonoritas tibia"/>
   </stratum>
 
   <stratum titulus="nucleus" conspectus="docs/ginger-ale.md"
@@ -275,7 +275,8 @@
                      vorago_caverna_pictura vorago_dux vorago_fenestra
                      vorago_formae vorago_grex vorago_ludus vorago_mensurae vorago_mores
                      vorago_oculus vorago_pictura vorago_regio
-                     vorago_sagitta vorago_structurae vorago_tabella vorago_tempora
+                     vorago_sagitta vorago_soni vorago_sonus
+                     vorago_structurae vorago_tabella vorago_tempora
                      vorago_umbra"
              plagulae="tools/vorago.c tools/vorago_specimen.c"/>
     <familia titulus="ambulator"

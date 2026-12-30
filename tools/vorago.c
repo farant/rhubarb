@@ -9,6 +9,7 @@
  *              [-basis VIA] [-campus TITULUS|VIA]
  *              [-electio] [-servata DIR] [-sine-servatis]
  *              [-sine-umbra] [-caverna] [-sine-caverna]
+ *              [-sine-sono | -sonus 0..3]
  *   bin/vorago -mensura [-campus TITULUS|VIA]
  *                            ludus totus per ducem, sine fenestra:
  *                            tempora graduum
@@ -17,7 +18,7 @@
  * iterum; spatium quod ultimum devoratum est sursum iacit (si campus
  * iactum habet). In tabellis (electio campi, pausa, finis) sagittae et
  * spatium bullam eligunt, Q exit. Mus aut digitus bullam premit. G
- * umbram cursus optimi ostendit aut celat.
+ * umbram cursus optimi ostendit aut celat, M sonum tollit aut reddit.
  * Moderamen: baculus aut crux, initium, selectio, bulla infera, bulla
  * supera (umbra).
  *
@@ -30,6 +31,10 @@
  * devoratum est iacet (vorago_caverna.h); spatium aut ictus id
  * praeterit. -sine-caverna: numquam. Cum -fixus, -occulta et -acta
  * solum si -caverna datur.
+ *
+ * Soni ex numeris fiunt (vorago_soni.h). -sonus N volumen huius cursus
+ * dat (0 tacet, 3 plenum). Sine homine (-fixus, -occulta, -quadra,
+ * -acta) instrumentum soni non aperitur nisi -sonus datur.
  *
  * -campus: unus ex infixis (vorago_campi.h), aut plagula campi in
  * disco (campi/vorago/pratum.stml) dum scribitur. Absens:
@@ -69,6 +74,8 @@
 #include "vorago_ludus.h"
 #include "vorago_pictura.h"
 #include "vorago_sagitta.h"
+#include "vorago_soni.h"
+#include "vorago_sonus.h"
 #include "vorago_tabella.h"
 #include "vorago_tempora.h"
 #include "vorago_umbra.h"
@@ -122,6 +129,8 @@ nomen structura {
                    b32  sine_umbra;
                    b32  caverna;       /* etiam sine homine */
                    b32  sine_caverna;
+                   b32  sine_sono;
+                   i32  volumen;       /* + I; ZEPHYRUM: ex servatis */
 } Optiones;
 
 nomen enumeratio {
@@ -157,6 +166,10 @@ nomen structura {
        VoragoTabella  tabella;
                  i32  modi_quadra;   /* ex quo modus coepit */
        VoragoTempora  tempora;
+         VoragoSonus  sonus;
+                 b32  sonat;         /* instrumentum apertum est */
+                 i32  volumen;
+                 i32  volumen_prius; /* quod M reddit */
              Piscina* piscina_umbrae;
          VoragoUmbra  umbra;
              Piscina* piscina_cavernae;
@@ -190,6 +203,7 @@ _usus (vacuum)
         "              [-campus NAME|FILE]\n"
         "              [-electio] [-servata DIR] [-sine-servatis]\n"
         "              [-sine-umbra] [-caverna] [-sine-caverna]\n"
+        "              [-sine-sono | -sonus 0..3]\n"
         "       vorago -mensura [-campus NAME|FILE]\n");
     redde II;
 }
@@ -232,6 +246,13 @@ _cum_valore (
     {
         o->servata = valor;
         redde VERUM;
+    }
+    si (strcmp(titulus, "-sonus") == ZEPHYRUM)
+    {
+        latitudo    = atoi(valor);
+        o->volumen  = (i32)latitudo + I;
+        redde latitudo >= 0 && latitudo < (integer)VORAGO_SONI_VOLUMINA
+            && valor[ZEPHYRUM] >= '0' && valor[ZEPHYRUM] <= '9';
     }
     si (strcmp(titulus, "-quadra") == ZEPHYRUM)
     {
@@ -297,6 +318,10 @@ _optiones_legere (
         {
             o->sine_caverna = VERUM;
         }
+        alioquin si (strcmp(argv[k], "-sine-sono") == ZEPHYRUM)
+        {
+            o->sine_sono = VERUM;
+        }
         alioquin si (strcmp(argv[k], "-mensura") == ZEPHYRUM)
         {
             o->mensura = VERUM;
@@ -348,7 +373,7 @@ _modum_ponere (
             frange;
         casus MODUS_PAUSAE:
             vorago_tabellam_pausae(&cursus->tabella,
-                cursus->tempora.umbra);
+                cursus->tempora.umbra, cursus->volumen);
             frange;
         casus MODUS_FINIS:
             vorago_tabellam_victoriae(&cursus->tabella,
@@ -523,6 +548,56 @@ _umbram_mutare (
     }
 }
 
+interior vacuum
+_volumen_ponere (
+    Cursus* cursus,
+       i32  volumen)
+{
+    constans character* constans NUNTII[VORAGO_SONI_VOLUMINA] = {
+        "Sound: off", "Sound: low", "Sound: middle", "Sound: full"
+    };
+
+    si (cursus->volumen > ZEPHYRUM)
+    {
+        cursus->volumen_prius = cursus->volumen;
+    }
+    cursus->volumen = volumen;
+    vorago_sonum_gradum_ponere(&cursus->sonus, volumen);
+    si (   cursus->servantur && !vorago_tempora_sonum_ponere(
+        &cursus->tempora, volumen, (s64)hora_hybrida_physica()))
+    {
+        _nuntiare(cursus, "Could not save. Is the disk full?");
+    }
+    alioquin
+    {
+        _nuntiare(cursus, cursus->sonat || volumen == ZEPHYRUM
+            ? NUNTII[volumen] : "No sound device was found");
+    }
+}
+
+/* post servata: volumen ex eis aut ex optione. Instrumentum homini
+ * soli aperitur, nisi aperte petitur; sine eo ludus tacet et pergit */
+interior vacuum
+_sonum_parare (
+               Cursus* cursus,
+    constans Optiones* o)
+{
+    b32 homo = !o->fixus && !o->occulta && !o->acta
+        && o->quadra == ZEPHYRUM;
+
+    cursus->volumen = o->volumen > ZEPHYRUM ? o->volumen - I
+        : cursus->servantur ? cursus->tempora.sonus
+        : VORAGO_SONI_ORDINARIUM;
+    cursus->volumen_prius = cursus->volumen > ZEPHYRUM ? cursus->volumen
+        : VORAGO_SONI_ORDINARIUM;
+    si (!o->sine_sono && (homo || o->volumen > ZEPHYRUM))
+    {
+        cursus->sonat = vorago_sonum_aperire(&cursus->sonus,
+            cursus->piscina, cursus->volumen);
+        vorago_sonum_incipere(&cursus->sonus, &cursus->ludus);
+    }
+}
+
 interior b32
 _picturam_parare (
     Cursus* cursus)
@@ -666,6 +741,10 @@ _incipere (
         cursus->umbra_nova = FALSUM;
         _umbram_parare(cursus);
     }
+    si (cursus->sonat)
+    {
+        vorago_sonum_incipere(&cursus->sonus, &cursus->ludus);
+    }
     _modum_ponere(cursus, MODUS_LUDI);
 }
 
@@ -703,6 +782,10 @@ _gradum_agere (
     }
     vorago_visus_capere(&cursus->ludus, &cursus->prior);
     (vacuum)vorago_ludus_gradi(&cursus->ludus, &v, NIHIL);
+    si (cursus->sonat)
+    {
+        vorago_sonum_ludi(&cursus->sonus, &cursus->ludus);
+    }
     redde VERUM;
 }
 
@@ -731,6 +814,10 @@ _gradi (
     }
     vorago_cavernae_visus_capere(c, &cursus->cavernae_prior);
     vorago_caverna_gradi(c, NIHIL);
+    si (cursus->sonat)
+    {
+        vorago_sonum_cavernae(&cursus->sonus, c);
+    }
     si (c->missa < c->numerus)
     {
         cursus->lapsus = ZEPHYRUM;
@@ -824,6 +911,12 @@ _bullam_agere (
             frange;
         casus VORAGO_IUSSUM_UMBRA:
             _umbram_mutare(cursus);
+            _modum_ponere(cursus, MODUS_PAUSAE);
+            cursus->tabella.cursor = cursus->tabella.numerus - II;
+            frange;
+        casus VORAGO_IUSSUM_SONUS:
+            _volumen_ponere(cursus, (cursus->volumen + I)
+                % VORAGO_SONI_VOLUMINA);
             _modum_ponere(cursus, MODUS_PAUSAE);
             cursus->tabella.cursor = cursus->tabella.numerus - I;
             frange;
@@ -976,6 +1069,15 @@ _iussa_curare (
     si (ligamina_ictum(l, VORAGO_ACTIO_UMBRA))
     {
         _umbram_mutare(cursus);
+        si (cursus->modus == MODUS_PAUSAE)
+        {
+            _modum_ponere(cursus, MODUS_PAUSAE);
+        }
+    }
+    si (ligamina_ictum(l, VORAGO_ACTIO_SONUS))
+    {
+        _volumen_ponere(cursus, cursus->volumen > ZEPHYRUM ? ZEPHYRUM
+            : cursus->volumen_prius);
         si (cursus->modus == MODUS_PAUSAE)
         {
             _modum_ponere(cursus, MODUS_PAUSAE);
@@ -1376,6 +1478,11 @@ _ansa_fixa (
             frange;
         }
         (vacuum)passus_fixus_promovere(&cursus->passus);
+        si (cursus->sonat)
+        {
+            vorago_sonum_curare(&cursus->sonus, (s64)(1000u
+                / VORAGO_GRADUS_PER_SECUNDAM));
+        }
         _pingere(cursus, o, 1.0f);
         si (!_quadra_restant(cursus, o))
         {
@@ -1420,6 +1527,10 @@ _ansa_vera (
             && cursus->modus == MODUS_LUDI); gradus--)
         {
             (vacuum)_gradi(cursus, o);
+        }
+        si (cursus->sonat)
+        {
+            vorago_sonum_curare(&cursus->sonus, ms);
         }
         _pingere(cursus, o, _quiescit(cursus) ? 1.0f
             : gradus_aequi_pars(&aequi));
@@ -1521,6 +1632,7 @@ _ludere (
     }
     _incipere(cursus);
     _servata_parare(cursus, o);
+    _sonum_parare(cursus, o);
     _umbram_parare(cursus);
     si (   o->electio || (!o->campus && !o->fixus && !o->dux && !o->acta
         && !o->inscribe && !o->occulta))
@@ -1543,7 +1655,8 @@ _ludere (
     }
     imprimere("vorago: finis: campus %u gradus %u quadra %u vicit %d "
         "reliquae %u radius %.2f sigillum %08x quadrum_medium_ms %.2f"
-        " (praesentatio %.2f) maximum %ld umbra %d acervus %u\n",
+        " (praesentatio %.2f) maximum %ld umbra %d acervus %u"
+        " soni %u\n",
         cursus->index_campi,
         cursus->ludus.gradus, cursus->quadra, cursus->ludus.vicit,
         cursus->ludus.reliquae,
@@ -1553,7 +1666,12 @@ _ludere (
         quadrorum_census_medium_praesentationis(&cursus->census),
         (longus)cursus->census.ms_maximum,
         (integer)cursus->umbra.status,
-        cursus->caverna ? cursus->caverna->missa : ZEPHYRUM);
+        cursus->caverna ? cursus->caverna->missa : ZEPHYRUM,
+        cursus->sonus.sonati);
+    si (cursus->sonat)
+    {
+        vorago_sonum_claudere(&cursus->sonus);
+    }
     vorago_tempora_claudere(&cursus->tempora);
     si (cursus->tempora.tabula)
     {
