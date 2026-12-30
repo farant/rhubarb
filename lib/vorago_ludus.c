@@ -43,7 +43,8 @@ interior b32
 _rem_addere (
               VoragoLudus* l,
                       i32  k,
-    constans CorporaSitus* situs)
+    constans CorporaSitus* situs,
+     CorporaCorporisGenus  genus)
 {
       constans VoragoRes* r = &l->campus->res[k];
     constans VoragoForma* f = &l->campus->formae[r->forma];
@@ -54,8 +55,7 @@ _rem_addere (
 
     materia.frictio    = f->frictio;
     materia.volutatio  = l->mores.volutatio;
-    l->corpora[k]      = corpora_addere(l->mundus, CORPORA_MOBILE,
-        situs);
+    l->corpora[k]      = corpora_addere(l->mundus, genus, situs);
     per (j = ZEPHYRUM; j < f->partium; j++)
     {
         materia.densitas = f->densitas * f->partes[j].densitas;
@@ -113,11 +113,21 @@ vorago_ludus_creare (
 
         situs.positio  = stereometria_vector(r->x, r->y, r->z);
         situs.versio   = r->versio;
-        si (!_rem_addere(l, k, &situs))
+        si (!_rem_addere(l, k, &situs, r->murus ? CORPORA_FIXUM
+            : CORPORA_MOBILE))
         {
             redde FALSUM;
         }
         l->initiales[k] = l->corpora[k];
+    }
+    per (k = ZEPHYRUM; k < campus->murorum; k++)
+    {
+        l->muri[k] = vorago_muri_statum_creare(&campus->muri[k],
+            piscina);
+        si (!l->muri[k])
+        {
+            redde FALSUM;
+        }
     }
     fac
     {
@@ -137,6 +147,26 @@ vorago_ludus_creare (
     redde VERUM;
 }
 
+/* corpus FIXUM molem non habet */
+interior f32
+_volumen_lapidis (
+    constans VoragoLudus* l,
+                     i32  k)
+{
+    CorporaConvexum convexum;
+       CorporaForma forma;
+       CorporaMoles moles;
+
+    si (   vorago_rei_pars(l->campus, k, ZEPHYRUM, &convexum, &forma)
+           != CORPORA_CONVEXUM_BONUM
+        || !corpora_moles_formae(&forma, 1.0f, &moles))
+    {
+        redde 0.0f;
+    }
+    redde moles.moles * l->campus->muri[l->campus->res[k].murus - I]
+        .praecepta.incrementum;
+}
+
 vacuum
 vorago_ludus_incipere (
     VoragoLudus* l)
@@ -150,10 +180,16 @@ vorago_ludus_incipere (
         l->corpora[k]         = l->initiales[k];
         l->cibi[k].corpus     = l->corpora[k];
         l->cibi[k].devoratus  = FALSUM;
-        l->cibi[k].volumen = corpora_moles(l->mundus, l->corpora[k])
-            .moles / l->campus->formae[l->campus->res[k].forma]
-            .densitas;
+        l->stantes[k]         = l->campus->res[k].murus > ZEPHYRUM;
+        l->cibi[k].volumen = l->stantes[k] ? _volumen_lapidis(l, k)
+            : corpora_moles(l->mundus, l->corpora[k]).moles
+                / l->campus->formae[l->campus->res[k].forma].densitas;
     }
+    per (k = ZEPHYRUM; k < l->campus->murorum; k++)
+    {
+        vorago_muri_statum_integrare(&l->campus->muri[k], l->muri[k]);
+    }
+    l->labentes = ZEPHYRUM;
     memset(l->haerentes, ZEPHYRUM, magnitudo(l->haerentes));
     l->hiatus        = 0.0f;
     l->ultima        = ZEPHYRUM;
@@ -233,7 +269,7 @@ _haeretne (
                        f32 ambitus = vorago_rei_ambitus(l->campus, k);
         StereometriaVector p;
 
-        si (l->cibi[k].devoratus)
+        si (l->cibi[k].devoratus || l->stantes[k])
         {
             l->haerentes[k] = ZEPHYRUM;
             perge;
@@ -386,7 +422,7 @@ _iactum_curare (
         l->fauces.z);
     situs.versio  = l->campus->res[k].versio;
     l->ultima     = ZEPHYRUM;
-    si (!_rem_addere(l, k, &situs))
+    si (!_rem_addere(l, k, &situs, CORPORA_MOBILE))
     {
         /* locus in mundo idem est quem modo tenuit: non accidit; res
          * devorata manet */
@@ -400,6 +436,65 @@ _iactum_curare (
     l->iactus_morae       = IACTUS_MORAE;
     l->reliquae++;
     _ex_ordine_tollere(l, k);
+}
+
+/* foramen ubi nunc est fundamenta tollit; lapides labentes ab imo
+ * solvuntur */
+interior vacuum
+_muros_subruere (
+    VoragoLudus* l)
+{
+    constans VoragoCampus* c      = l->campus;
+           CorporaForamen  f;
+                      i32  laxati = ZEPHYRUM;
+                      i32  j;
+                      i32  k;
+
+    si (c->murorum == ZEPHYRUM)
+    {
+        redde;
+    }
+    f = corpora_foramen(l->mundus);
+    per (j = ZEPHYRUM; j < c->murorum; j++)
+    {
+        constans VoragoMurus* m = &c->muri[j];
+
+        si (vorago_murum_subruere(m, l->muri[j], f.x, f.z, f.radius)
+            > ZEPHYRUM)
+        {
+            l->labentes = VERUM;
+        }
+    }
+    si (!l->labentes)
+    {
+        redde;
+    }
+    per (j = ZEPHYRUM; j < c->murorum; j++)
+    {
+        constans VoragoMurus* m = &c->muri[j];
+
+        per (k = m->prima; k < m->prima + m->numerus; k++)
+        {
+            CorporaSitus situs;
+
+            si (   !l->stantes[k] || l->muri[j]->status[
+                   c->res[k].cellula] != MURI_LAPSA)
+            {
+                perge;
+            }
+            si (laxati == VORAGO_LAXATI)
+            {
+                redde;
+            }
+            situs = corpora_situs(l->mundus, l->corpora[k]);
+            (vacuum)corpora_tollere(l->mundus, l->corpora[k]);
+            /* locus idem modo vacuus est */
+            (vacuum)_rem_addere(l, k, &situs, CORPORA_MOBILE);
+            l->stantes[k] = FALSUM;
+            laxati++;
+        }
+    }
+    l->labentes = FALSUM;
 }
 
 i32
@@ -423,6 +518,7 @@ vorago_ludus_gradi (
     (vacuum)fauces_petere(&l->fauces, l->mundus, VORAGO_DT);
     vorago_grex_gradi(&l->grex, l->campus, l->mundus, l->corpora,
         l->cibi, &l->fauces, VORAGO_DT);
+    _muros_subruere(l);
     corpora_gradi(l->mundus, opifices);
     numerus = fauces_devorare(&l->fauces, l->mundus, l->cibi,
         l->campus->numerus, devorati);
@@ -487,6 +583,7 @@ vorago_ludus_sigillum (
 {
     f32 numeri[IX];
     i32 summa = corpora_digestum(l->mundus);
+    i32 k;
 
     numeri[ZEPHYRUM]  = l->fauces.x;
     numeri[I]         = l->fauces.z;
@@ -498,6 +595,11 @@ vorago_ludus_sigillum (
     numeri[VII]       = l->oculus_z;
     numeri[VIII]      = l->oculus_distantia;
     summa             = _miscere(summa, numeri, (i32)magnitudo(numeri));
+    per (k = ZEPHYRUM; k < l->campus->murorum; k++)
+    {
+        summa ^= muri_digestum(l->muri[k]);
+        summa *= FACTOR_SIGILLI;
+    }
     si (l->grex.numerus > ZEPHYRUM)
     {
         summa = _miscere(summa, l->grex.oves, l->grex.numerus

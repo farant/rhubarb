@@ -11,6 +11,7 @@
  *       campus infixus aut plagula: res, partes, triangula; num semper
  *       perfici possit; deinde dux eum ludit et tempora graduum dicit.
  *       Sine nomine: campi infixi omnes.
+ *       Ambitus FILA=N: gradus cum N operariis.
  *
  *   soni [-basis VIA]
  *       soni ludi: longitudo, apex, sonoritas. Cum -basis plagulae
@@ -28,6 +29,7 @@
 #include "imago_png.h"
 #include "imago_typus.h"
 #include "mathematica.h"
+#include "opifices.h"
 #include "piscina.h"
 #include "provenientia.h"
 #include "sonoritas.h"
@@ -49,6 +51,7 @@
 #include "vorago_soni.h"
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 externus constans ProvenientiaRelatio provenientia_vorago_specimen;
@@ -423,6 +426,25 @@ _formas_monstrare (
  * Campi
  * ================================================== */
 
+/* NIHIL: filum unum */
+hic_manens Opifices* opifices = NIHIL;
+
+/* lapides soluti nondum devorati */
+interior i32
+_lapides_soluti (
+    constans VoragoLudus* ludus)
+{
+    i32 summa = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < ludus->campus->numerus; k++)
+    {
+        summa += ludus->campus->res[k].murus && !ludus->stantes[k]
+            && !ludus->cibi[k].devoratus ? I : ZEPHYRUM;
+    }
+    redde summa;
+}
+
 interior b32
 _ducem_ludere (
     VoragoLudus* ludus)
@@ -431,19 +453,27 @@ _ducem_ludere (
           f64 summa     = 0.0;
           f64 pessimus  = 0.0;
           i32 supra     = ZEPHYRUM;
+          i32 vigiles   = ZEPHYRUM;
+          i32 soluti    = ZEPHYRUM;
 
     memset(&dux, ZEPHYRUM, magnitudo(dux));
     dum (!ludus->vicit && ludus->gradus < GRADUS_DUCIS)
     {
         VoragoVoluntas v = vorago_acta_rotundare(vorago_dux_voluntas(
             &dux, ludus));
-                   f64 initium = tempus_nunc();
+         CorporaNumeri numeri;
+                   i32 laxi     = _lapides_soluti(ludus);
+                   f64 initium  = tempus_nunc();
 
-        (vacuum)vorago_ludus_gradi(ludus, &v, NIHIL);
+        (vacuum)vorago_ludus_gradi(ludus, &v, opifices);
         initium   = (tempus_nunc() - initium) * 1000.0;
         summa     += initium;
         pessimus  = initium > pessimus ? initium : pessimus;
         supra     += initium > 4.0 ? I : ZEPHYRUM;
+        corpora_numeri(ludus->mundus, &numeri);
+        vigiles   = numeri.vigilantia > vigiles ? numeri.vigilantia
+            : vigiles;
+        soluti    = laxi > soluti ? laxi : soluti;
     }
     imprimere("  scripted hole: %s after %.1f s, %u left, hole %.2f m,"
         " end %08x\n", ludus->vicit ? "finished" : "NOT finished",
@@ -451,6 +481,8 @@ _ducem_ludere (
         (f64)ludus->fauces.radius, vorago_ludus_sigillum(ludus));
     imprimere("  step: mean %.3f ms, worst %.2f ms, %u over 4 ms\n",
         summa / (f64)ludus->gradus, pessimus, supra);
+    imprimere("  at once: at most %u things awake, %u stones loose\n",
+        vigiles, soluti);
     redde ludus->vicit;
 }
 
@@ -481,7 +513,7 @@ _acervum_probare (
     {
         f64 initium = tempus_nunc();
 
-        vorago_caverna_gradi(c, NIHIL);
+        vorago_caverna_gradi(c, opifices);
         initium   = (tempus_nunc() - initium) * 1000.0;
         summa     += initium;
         pessimus  = initium > pessimus ? initium : pessimus;
@@ -594,6 +626,11 @@ _campos_probare (
     b32 bene = VERUM;
     i32 k;
 
+    si (getenv("FILA"))
+    {
+        opifices = opifices_creare((s32)atoi(getenv("FILA")),
+            piscina_generare_dynamicum("fila", M * M));
+    }
     si (argc > II)
     {
         redde _campum_probare(argv[II]) ? ZEPHYRUM : I;

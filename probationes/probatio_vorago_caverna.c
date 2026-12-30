@@ -23,7 +23,8 @@
 /* status post D gradus */
 hic_manens constans i32 SIGILLA[] = {
     (i32)0xa7176cb4u, (i32)0x60feec61u, (i32)0x270c2df9u,
-    (i32)0x7c31156cu, (i32)0x0adf119cu
+    (i32)0x7c31156cu, (i32)0x0adf119cu,
+    (i32)0x46484336u, (i32)0x67e237a4u
 };
 
 hic_manens  VoragoCampus campus;
@@ -94,6 +95,22 @@ _celerrima (vacuum)
     redde celerrima;
 }
 
+/* res solutae omnes, lapidum VORAGO_CAVERNAE_LAPIDES */
+interior i32
+_casurae (vacuum)
+{
+    i32 lapides = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < campus.murorum; k++)
+    {
+        lapides += campus.muri[k].numerus;
+    }
+    redde lapides > VORAGO_CAVERNAE_LAPIDES
+        ? campus.numerus - lapides + VORAGO_CAVERNAE_LAPIDES
+        : campus.numerus;
+}
+
 interior vacuum
 _sectio_camporum (
     Piscina* piscina)
@@ -110,7 +127,7 @@ _sectio_camporum (
                    i32 missae = ZEPHYRUM;
 
         _parare(k, piscina);
-        CREDO_AEQUALIS_I32 (caverna.numerus, campus.numerus);
+        CREDO_AEQUALIS_I32 (caverna.numerus, _casurae());
         dum (   !vorago_caverna_quiescit(&caverna)
              && caverna.gradus < GRADUS_CASUS + GRADUS_QUIETIS)
         {
@@ -135,7 +152,7 @@ _sectio_camporum (
         CREDO_VERUM (missae > ZEPHYRUM && missae <= GRADUS_CASUS);
         CREDO_AEQUALIS_I32 (_extra(), ZEPHYRUM);
         CREDO_AEQUALIS_I32 (numeri.paria_omissa, ZEPHYRUM);
-        CREDO_AEQUALIS_I32 (numeri.corpora, campus.numerus + I);
+        CREDO_AEQUALIS_I32 (numeri.corpora, _casurae() + I);
         piscina_reficere(piscina, nota);
     }
 }

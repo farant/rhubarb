@@ -134,8 +134,8 @@ compages_triangulum (
 }
 
 /* octo anguli: bit I latus primum, II alterum, IV finis */
-interior vacuum
-_molem_addere (
+vacuum
+compages_molem (
                CompagesStructor* s,
                   CompagesModus  modus,
                             s32  materia,
@@ -182,7 +182,7 @@ compages_capsam (
             imum.y + (k & IV ? mensura.y : 0.0f),
             imum.z + (k & II ? 0.5f : -0.5f) * mensura.z);
     }
-    _molem_addere(s, modus, materia, p);
+    compages_molem(s, modus, materia, p);
 }
 
 vacuum
@@ -213,7 +213,7 @@ compages_trabem (
         p[k] = stereometria_addere(p[k], stereometria_scalare(w,
             k & II ? 1.0f : -1.0f));
     }
-    _molem_addere(s, modus, materia, p);
+    compages_molem(s, modus, materia, p);
 }
 
 /* anulus circa punctum; cuspis punctum unum est */

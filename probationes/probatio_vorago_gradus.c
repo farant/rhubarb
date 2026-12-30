@@ -29,7 +29,9 @@ hic_manens constans structura {
     { "pomarium", 0x8AAD01F0u, 0xC63AB3DAu },
     { "ovile", 0xA0433C07u, 0xF26969BEu },
     { "forum", 0x68F4E696u, 0xC61603ABu },
-    { "lapicidina", 0x89C51DB8u, 0xC9DA0E69u }
+    { "lapicidina", 0x89C51DB8u, 0xC9DA0E69u },
+    { "turris", 0xA9D84B35u, 0x53EE0C55u },
+    { "castrum", 0xCC123A98u, 0x3204CECAu }
 };
 
 hic_manens VoragoCampus campus;

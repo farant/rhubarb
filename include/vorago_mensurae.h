@@ -14,6 +14,10 @@
  * prima res huius ordinis quae restat semper et libera est et intrat.
  * Una directio foraminis sufficit: nihil iacitur, nihil pellitur.
  *
+ * MURUS (vorago_murus.h) totus una res est: foramen quod duo loca
+ * vicina tota crassitudine simul tollit et lapidem maximum capit, per
+ * murum ductum, ordinem imum totum solvit, ergo omnes.
+ *
  * Quod probatio non videt: rem quae ruens super rem maiorem iacet. Hoc
  * cursus ducis (vorago_dux.h) probat.
  */

@@ -15,7 +15,8 @@
 #define ERROR_VERSIONIS  0.0001f
 
 hic_manens constans character* constans ASPECTUS[] = {
-    "pratum", "pomarium", "ovile", "forum", "lapicidina", NIHIL
+    "pratum", "pomarium", "ovile", "forum", "lapicidina", "turris",
+    "castrum", NIHIL
 };
 hic_manens constans character* constans LICITA_CAMPI[] = {
     "titulus", "aspectus", "radius", NIHIL
@@ -25,6 +26,16 @@ hic_manens constans character* constans LICITA_FORAMINIS[] = {
 };
 hic_manens constans character* constans LICITA_OCULI[] = {
     "distantia", "recessus", "inclinatio", "angulus", NIHIL
+};
+hic_manens constans character* constans LICITA_MURI[] = {
+    "x", "z", "x_finis", "z_finis", "radius", "crassitudo",
+    "altitudo", "passus", "ordines", "pinnae", "porta",
+    "portae_ordines", "fenestrae", "fasciae", "lapis",
+    "incrementum", NIHIL
+};
+/* ordine VoragoLapisGenus */
+hic_manens constans character* constans LAPIDES[] = {
+    "granitum", "arenarius", "calcarius", NIHIL
 };
 hic_manens constans character* constans LICITA_COPIAE[] = {
     "id", NIHIL
@@ -228,6 +239,8 @@ _rem_legere (
         r           = &c->res[c->numerus];
         r->forma    = forma;
         r->mensura  = mensura;
+        r->murus    = ZEPHYRUM;
+        r->cellula  = ZEPHYRUM;
         r->versio   = locus.versio;
         si (basis)
         {
@@ -347,6 +360,199 @@ _copiam_probare (
     redde VERUM;
 }
 
+/* absens: *exitus manet */
+interior b32
+_integer_legere (
+                Lector* l,
+    constans StmlNodus* nodus,
+    constans character* titulus,
+                   f32  maximum,
+                   i32* exitus)
+{
+    f32 numerus = (f32)*exitus;
+
+    si (!_numerus(l, nodus, titulus, 0.0f, maximum, &numerus))
+    {
+        redde FALSUM;
+    }
+    *exitus = (i32)numerus;
+    si ((f32)*exitus != numerus)
+    {
+        redde _recusare(l, nodus, "needs a whole number", titulus);
+    }
+    redde VERUM;
+}
+
+interior b32
+_veritatem_legere (
+                Lector* l,
+    constans StmlNodus* nodus,
+    constans character* titulus,
+                   b32* exitus)
+{
+    character textus[VIII];
+
+    si (!stml_attributum_habet(nodus, titulus))
+    {
+        redde VERUM;
+    }
+    (vacuum)stml_stricte_textus_integer(nodus, titulus, textus, VIII);
+    *exitus = strcmp(textus, "verum") == ZEPHYRUM;
+    si (!*exitus && strcmp(textus, "falsum") != ZEPHYRUM)
+    {
+        redde _recusare(l, nodus, "must be verum or falsum", titulus);
+    }
+    redde VERUM;
+}
+
+interior b32
+_praecepta_muri_legere (
+                   Lector* l,
+       constans StmlNodus* nodus,
+     VoragoMurusPraecepta* p)
+{
+    character lapis[XXXII];
+          i32 k;
+
+    p->rotunda = stml_attributum_habet(nodus, "radius");
+    si (   !_numerus(l, nodus, "x", -LOCUS_MAXIMUS, LOCUS_MAXIMUS,
+            &p->x)
+        || !_numerus(l, nodus, "z", -LOCUS_MAXIMUS, LOCUS_MAXIMUS,
+            &p->z)
+        || !_numerus(l, nodus, "x_finis", -LOCUS_MAXIMUS,
+            LOCUS_MAXIMUS, &p->x_finis)
+        || !_numerus(l, nodus, "z_finis", -LOCUS_MAXIMUS,
+            LOCUS_MAXIMUS, &p->z_finis)
+        || !_numerus(l, nodus, "radius", 1.0f, 20.0f, &p->radius)
+        || !_numerus(l, nodus, "crassitudo", 0.3f, 6.0f,
+            &p->crassitudo)
+        || !_numerus(l, nodus, "altitudo", 0.2f, 2.0f, &p->altitudo)
+        || !_numerus(l, nodus, "passus", 0.3f, 4.0f, &p->passus)
+        || !_integer_legere(l, nodus, "ordines", 40.0f, &p->ordines)
+        || !_integer_legere(l, nodus, "pinnae", 4.0f, &p->pinnae)
+        || !_numerus(l, nodus, "porta", 0.0f, 10.0f, &p->porta)
+        || !_numerus(l, nodus, "incrementum", 0.0f, 1.0f,
+            &p->incrementum)
+        || !_integer_legere(l, nodus, "portae_ordines", 20.0f,
+            &p->portae_ordines)
+        || !_veritatem_legere(l, nodus, "fenestrae", &p->fenestrae)
+        || !_veritatem_legere(l, nodus, "fasciae", &p->fasciae))
+    {
+        redde FALSUM;
+    }
+    si (!stml_attributum_habet(nodus, "lapis"))
+    {
+        redde VERUM;
+    }
+    (vacuum)stml_stricte_textus_integer(nodus, "lapis", lapis, XXXII);
+    per (k = ZEPHYRUM; LAPIDES[k]; k++)
+    {
+        si (strcmp(LAPIDES[k], lapis) == ZEPHYRUM)
+        {
+            p->lapis = (VoragoLapisGenus)k;
+            redde VERUM;
+        }
+    }
+    redde _recusare(l, nodus, "unknown lapis", lapis);
+}
+
+/* index formae lapidis; VORAGO_FORMAE_MAXIMAE si recusatur */
+interior i32
+_formam_lapidis (
+                  Lector* l,
+      constans StmlNodus* nodus,
+    constans VoragoMurus* murus,
+    constans VoragoLapis* lapis)
+{
+    VoragoCampus* c = l->campus;
+       character  titulus[VORAGO_FORMAE_TITULUS];
+             i32  k;
+
+    vorago_lapidis_titulus(murus, lapis, titulus);
+    per (k = ZEPHYRUM; k < c->formarum; k++)
+    {
+        si (strcmp(c->formae[k].titulus, titulus) == ZEPHYRUM)
+        {
+            redde k;
+        }
+    }
+    si (   c->formarum == VORAGO_FORMAE_MAXIMAE
+        || !vorago_lapidis_formam_struere(murus, lapis,
+            &c->formae[c->formarum], l->piscina))
+    {
+        (vacuum)_recusare(l, nodus, "one shape of stone too many",
+            titulus);
+        redde VORAGO_FORMAE_MAXIMAE;
+    }
+    redde c->formarum++;
+}
+
+interior b32
+_murum_legere (
+                Lector* l,
+    constans StmlNodus* nodus)
+{
+            VoragoCampus* c = l->campus;
+             VoragoMurus* m;
+             VoragoLapis* lapides;
+    VoragoMurusPraecepta  p = vorago_muri_praecepta();
+                     i32  k;
+
+    si (   !stml_stricte_attributa_licita(c->causa, nodus, LICITA_MURI)
+        || !_praecepta_muri_legere(l, nodus, &p))
+    {
+        redde FALSUM;
+    }
+    si (c->murorum == VORAGO_MURI_MAXIMI)
+    {
+        redde _recusare(l, nodus, "one wall too many", NIHIL);
+    }
+    m = &c->muri[c->murorum];
+    si (!vorago_murum_struere(&p, m, l->piscina))
+    {
+        redde _recusare(l, nodus, "this wall cannot be built", NIHIL);
+    }
+    m->prima    = c->numerus;
+    m->numerus  = vorago_muri_lapides(m, NIHIL, ZEPHYRUM);
+    si (m->numerus > VORAGO_RES_MAXIMAE - c->numerus)
+    {
+        redde _recusare(l, nodus, "too many stones", NIHIL);
+    }
+    lapides = (VoragoLapis*)piscina_allocare_ordinatum(l->piscina,
+        m->numerus * magnitudo(*lapides), VIII);
+    si (!lapides)
+    {
+        redde _recusare(l, nodus, "out of memory", NIHIL);
+    }
+    (vacuum)vorago_muri_lapides(m, lapides, m->numerus);
+    per (k = ZEPHYRUM; k < m->numerus; k++)
+    {
+                   VoragoRes* r = &c->res[c->numerus];
+        constans VoragoLapis* q = &lapides[k];
+
+        r->forma = _formam_lapidis(l, nodus, m, q);
+        si (r->forma == VORAGO_FORMAE_MAXIMAE)
+        {
+            redde FALSUM;
+        }
+        r->mensura  = 1.0f;
+        r->x        = q->positio.x;
+        r->y        = q->positio.y;
+        r->z        = q->positio.z;
+        r->versio   = q->versio;
+        r->murus    = c->murorum + I;
+        r->cellula  = q->cellula;
+        si (r->x * r->x + r->z * r->z > c->radius * c->radius)
+        {
+            redde _recusare(l, nodus, "stands outside the radius of"
+                " the level", NIHIL);
+        }
+        c->numerus++;
+    }
+    c->murorum++;
+    redde VERUM;
+}
+
 interior b32
 _radicem_legere (
     Lector* l)
@@ -406,6 +612,10 @@ _nodum_legere (
     si (stml_stricte_elementum_est(n, "res"))
     {
         redde _rem_legere(l, n, NIHIL, origo);
+    }
+    si (stml_stricte_elementum_est(n, "murus"))
+    {
+        redde _murum_legere(l, n);
     }
     si (stml_stricte_elementum_est(n, "pone"))
     {
