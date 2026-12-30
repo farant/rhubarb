@@ -31,6 +31,7 @@
 #include "imago_png.h"
 #include "oppidum.h"
 #include "oppidum_statua.h"
+#include "oppidum_supellex.h"
 #include "oppidum_clivus.h"
 #include "oppidum_iudicium.h"
 #include "oppidum_rete.h"
@@ -962,6 +963,8 @@ _rete (
 {
     s32 summa      = ZEPHYRUM;
     s32 stationes[VI];
+    s32 res[OPPIDUM_RERUM_GENERA];
+    s32 obstantes = ZEPHYRUM;
     s32 angusta   = ZEPHYRUM;
     s32 malae     = ZEPHYRUM;
     s32 mensurae  = ZEPHYRUM;
@@ -970,6 +973,7 @@ _rete (
     s32 i;
 
     memset(stationes, ZEPHYRUM, magnitudo(stationes));
+    memset(res, ZEPHYRUM, magnitudo(res));
     per (k = ZEPHYRUM; k < q->semina; k++)
     {
               PiscinaNotatio  ante = piscina_notare(piscina);
@@ -1025,6 +1029,20 @@ _rete (
         {
             stationes[r->stationes[i].genus]++;
         }
+        {
+            OppidumSupellex* t = oppidum_supellectilem_struere(piscina,
+                o, oppidum_rete_nudum_struere(piscina, o));
+
+            si (!t)
+            {
+                redde I;
+            }
+            obstantes += oppidum_supellectilem_iudicare(r, t);
+            per (i = ZEPHYRUM; i < t->rerum; i++)
+            {
+                res[t->res[i].genus]++;
+            }
+        }
         numerus = oppidum_statuas_struere(piscina, o, NIHIL, NIHIL,
             OPPIDUM_GRADUUM, partes);
         per (i = ZEPHYRUM; i < r->punctorum + r->stationum; i++)
@@ -1070,7 +1088,12 @@ _rete (
         (integer)stationes[I], (integer)stationes[II],
         (integer)stationes[III], (integer)stationes[IV],
         (integer)stationes[V]);
-    redde summa + malae;
+    printf("res: ollae %d  scamna %d  strues %d  hederae %d  cupressi "
+        "%d  putei %d  lintea %d; obstantes %d\n",
+        (integer)res[ZEPHYRUM], (integer)res[I], (integer)res[II],
+        (integer)res[III], (integer)res[IV], (integer)res[V],
+        (integer)res[VI], (integer)obstantes);
+    redde summa + malae + obstantes;
 }
 
 

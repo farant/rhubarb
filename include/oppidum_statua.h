@@ -20,7 +20,7 @@
 #include "piscina.h"
 #include "statua.h"
 
-#define OPPIDUM_PARTES_MAXIMAE  XVI
+#define OPPIDUM_PARTES_MAXIMAE  XVIII
 
 nomen structura {
     Statua* pictura;

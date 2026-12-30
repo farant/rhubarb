@@ -1,6 +1,8 @@
 /* oppidum_statua.c - vide oppidum_statua.h */
 #include "oppidum_statua.h"
 #include "oppidum_rete.h"
+#include "oppidum_supellex.h"
+#include "oppidum_supellex_statua.h"
 #include "fixus.h"
 #include "muri.h"
 #include "muri_statua.h"
@@ -2233,6 +2235,64 @@ oppidum_solum_statua (
     redde statua_structor_finire(s);
 }
 
+/* res minores: partes duae (sinistra, dextra) post opera; FALSUM si
+ * memoria deficit */
+interior b32
+_supellectilem_addere (
+             Piscina* piscina,
+    constans Oppidum* o,
+         OppidumPars* partes,
+                 i32* numerus)
+{
+    OppidumRete* rete = oppidum_rete_nudum_struere(piscina, o);
+    OppidumSupellex* t = oppidum_supellectilem_struere(piscina, o,
+        rete);
+    s32 latus;
+    s32 k;
+
+    si (!t)
+    {
+        redde FALSUM;
+    }
+    per (latus = ZEPHYRUM; latus < II; latus++)
+    {
+        StatuaStructor* pictura  = statua_structor_creare(piscina);
+        StatuaStructor* gressus  = statua_structor_creare(piscina);
+        OppidumPars* p           = &partes[*numerus];
+        s32 materia              = pictura
+            ? oppidum_supellectilis_colores(pictura) : -I;
+
+        si (   materia < ZEPHYRUM || !gressus
+            || statua_structor_materia(gressus, 200.0f, 200.0f, 200.0f,
+                   FALSUM) != ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+        per (k = ZEPHYRUM; k < t->rerum; k++)
+        {
+            si ((t->res[k].x >= ZEPHYRUM) == latus)
+            {
+                oppidum_rem_pingere(pictura, materia, gressus,
+                    &t->res[k]);
+            }
+        }
+        p->triangula        = statua_structor_triangula(pictura);
+        p->arcus_simplices  = ZEPHYRUM;
+        si (p->triangula == ZEPHYRUM)
+        {
+            perge;
+        }
+        p->pictura  = statua_structor_finire(pictura);
+        p->gressus  = statua_structor_finire(gressus);
+        si (!p->pictura)
+        {
+            redde FALSUM;
+        }
+        (*numerus)++;
+    }
+    redde VERUM;
+}
+
 i32
 oppidum_statuas_struere (
                     Piscina* piscina,
@@ -2372,6 +2432,11 @@ oppidum_statuas_struere (
             redde ZEPHYRUM;
         }
         numerus++;
+    }
+    si (   gradus >= OPPIDUM_GRADUS_SUBURBIUM
+        && !_supellectilem_addere(piscina, o, partes, &numerus))
+    {
+        redde ZEPHYRUM;
     }
     redde numerus;
 }
