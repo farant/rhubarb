@@ -643,7 +643,7 @@ _normalis (
         {
             f32 d_x  = a->via[j + 1].x - a->via[j].x;
             f32 d_z  = a->via[j + 1].z - a->via[j].z;
-            f32 l   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+            f32 l    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
 
             si (l > 0.0001f)
             {
@@ -748,8 +748,8 @@ _cavere (
         }
         d_x  = (b ? b->x : spectator->x) - a->x;
         d_z  = (b ? b->z : spectator->z) - a->z;
-        f   = d_x * s + d_z * c;
-        l   = d_z * s - d_x * c;    /* ad dextram + */
+        f    = d_x * s + d_z * c;
+        l    = d_z * s - d_x * c;    /* ad dextram + */
         si (f < 0.05f || f > proxima || _modulus(l) > INTERVALLUM)
         {
             perge;
@@ -874,14 +874,14 @@ _vitare (
                 v->rete.vicini[v->rete.puncta[p].primus + j]], p);
             f32 d_x  = v->rete.puncta[q].x - a->x;
             f32 d_z  = v->rete.puncta[q].z - a->z;
-            f32 l   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) + 0.001f;
+            f32 l    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) + 0.001f;
             f32 g  = (d_x * (a->x - spectator->x) + d_z * (a->z
                 - spectator->z)) / l - 0.03f * l;
             f32 d;
 
             d_x  = v->rete.puncta[q].x - spectator->x;
             d_z  = v->rete.puncta[q].z - spectator->z;
-            d   = d_x * d_x + d_z * d_z;
+            d    = d_x * d_x + d_z * d_z;
             si (d < minimum)
             {
                 minimum   = d;
@@ -1215,14 +1215,15 @@ incola_vitae_rete_nectere (
     }
     per (j = 0; j < r->iterum; j++)
     {
-                    VitaIter* i   = &r->itinera[j];
-        constans VitaPunctum* a   = &r->puncta[i->a];
-        constans VitaPunctum* b   = &r->puncta[i->b];
+                    VitaIter* i    = &r->itinera[j];
+        constans VitaPunctum* a    = &r->puncta[i->a];
+        constans VitaPunctum* b    = &r->puncta[i->b];
                          f32  d_x  = b->x - a->x;
                          f32  d_y  = b->y - a->y;
                          f32  d_z  = b->z - a->z;
 
-        i->longitudo  = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z));
+        i->longitudo  = (f32)sqrt((f64)(d_x * d_x + d_y * d_y
+            + d_z * d_z));
         i->latitudo   = a->latitudo < b->latitudo ? a->latitudo
             : b->latitudo;
     }

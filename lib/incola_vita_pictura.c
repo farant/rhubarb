@@ -71,9 +71,10 @@ incola_vitam_locare (
          StereometriaMatrix* m = p->matrices
              + k * (s32)INCOLAE_ARTICULI;
                StatuaLocata l;
-                        f32 d_x  = a->x - oculi_x;
-                        f32 d_z  = a->z - oculi_z;
-                        f32 d   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+                        f32 d_x = a->x - oculi_x;
+                        f32 d_z = a->z - oculi_z;
+                        f32 d = (f32)sqrt((f64)(d_x * d_x
+                            + d_z * d_z));
 
         si (d > INCOLA_VITAE_VISUS)
         {
