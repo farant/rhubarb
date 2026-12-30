@@ -344,6 +344,12 @@ _campum_parare (
                 {
                     praerupta = FALSUM;
                 }
+                si (   !posita && c->regio->nudum
+                    && c->regio->nudum(c->regio->nudi_datum, p_x, p_z)
+                        < TERRENUM_NUDUM_RUPIS)
+                {
+                    praerupta = FALSUM;
+                }
             }
             praeruptae[k * facies + i] = (i8)praerupta;
         }

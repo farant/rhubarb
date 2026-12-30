@@ -145,6 +145,12 @@ gramen_copia (
         {
             redde 0.0f;
         }
+        si (   !posita && regio->nudum
+            && regio->nudum(regio->nudi_datum, x, z)
+                < TERRENUM_NUDUM_GRAMINIS)
+        {
+            redde 0.0f;
+        }
     }
     redde c * _copia_larvarum(terrenum_saxetum(regio, x, z),
         terrenum_silva(regio, x, z));

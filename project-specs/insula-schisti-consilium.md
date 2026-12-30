@@ -38,7 +38,7 @@ reading the code; items marked CHECK are not yet confirmed.
   callback in `TerrenumRegio`, "nothing grows here", NULL everywhere
   else. Shared file `terrenum.h/.c`; the present island's recorded
   fingerprints (`mundi_vestigia`) must stay the same.
-- **Far away.** First version: near only. Second step: section 3.
+- **Far away.** Section 3, built 2026-12-30.
 - **Beside flatter cliffs.** Real schist steepens in tight folds near the
   granite, so 75 degrees is fine. If a fin group right next to a cliff
   with flatter layers looks wrong in the pictures: report it, and the

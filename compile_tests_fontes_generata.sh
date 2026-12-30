@@ -58,6 +58,7 @@ declare -a SOURCE_FILES=(
     "lib/ambulator_praeda.c"
     "lib/ambulator_pugna.c"
     "lib/ambulator_pugna_pictura.c"
+    "lib/ambulator_schisti.c"
     "lib/ambulator_sedes.c"
     "lib/ambulator_servata.c"
     "lib/ambulator_silva.c"

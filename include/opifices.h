@@ -68,6 +68,13 @@
  *                    variabilis communis scriptibilis, nullum malloc.
  *                    Forma et campus in ingressu COPIANTUR.
  *
+ *   genitor, genitor_pinnae_schisti, genitor_iugum_schisti,
+ *   schistus (moles, petra, ruina, superficies), textura_genita,
+ *   superficies, mathematica
+ *                    2026-12-30: lectae; nulla variabilis communis
+ *                    scriptibilis, nullum malloc praeter piscinam
+ *                    datam, nulla impressio. Petitio copiatur.
+ *
  * NON licet sine opere: internamentum (tabula communis), filum et
  * lectiones (canalis), pictrix et quidquid machinam graphicam
  * tangit, assertiones credo (in filo domini, post messem),

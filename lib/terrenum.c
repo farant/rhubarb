@@ -2020,6 +2020,11 @@ terrenum_res_cellae (
             redde FALSUM;
         }
     }
+    alioquin si (regio->nudum && regio->nudum(regio->nudi_datum, x, z)
+                 < TERRENUM_NUDUM_RERUM)
+    {
+        redde FALSUM;
+    }
 
     /* harundines: in ora, paulum sub aqua aut supra */
     si (   f->copia_harundinum > 0.0f && y > regio->aqua - 0.45f
