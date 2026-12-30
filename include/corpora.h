@@ -21,6 +21,13 @@
  * secundam vix mota sunt. Quiescentia fere nihil constant. Ictus,
  * impulsus, fulcrum sublatum ea excitant.
  *
+ * LIMITES NOTI: non omnis acervus quiescit. Asser super duobus doliis
+ * cum ollis in XIII positionibus e XXIV lente repit (circa 4 mm per
+ * secundam); acervorum rerum diversarum circa vicesimus quisque post
+ * minutam adhuc movetur. Qui quietem poscit, tempus suum ponat neque
+ * corpora_numeri solum exspectet. Remedium temptatum et mensurae:
+ * lib/corpora_solutor.worklog.md.
+ *
  * CERTITUDO: idem initium et eaedem vocationes eadem bita dant, in
  * omni machina, cum operariis quotlibet aut nullis. corpora_servare
  * totum statum octetis tradit.
