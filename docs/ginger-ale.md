@@ -759,6 +759,11 @@ reached into damage by its own rules.
 W A S D walk, F lights the nearest barrel, E lifts and throws, R starts
 again. `-dux` plays a script, `-mensura` runs it without a window.
 
+A neighbour close to a blast catches fire; one farther off is thrown,
+and a barrel on its side then rolls for three to five seconds.
+`ignis_dolium_struere` makes such a barrel; its weight, friction and
+rolling resistance are plain numbers in `IgnisDolium`.
+
 ### `fixus`
 
 | Module | What it is for | Start with |
