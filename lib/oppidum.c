@@ -1805,7 +1805,7 @@ _punctum_incidere (
             s32 d;
             s32 c_x = (t->a_x[i] + t->b_x[i]) / II;
 
-            si (_absolutum(x - c_x) > XII * U)
+            si (_absolutum(x - c_x) > XXIV * U)
             {
                 perge;
             }
@@ -1822,17 +1822,16 @@ _punctum_incidere (
                         pars) : ZEPHYRUM;
             }
         }
-        si (optima < semi + X * U)
+        si (optima < semi + XVI * U)
         {
-            /* orae inaequales; medium pedibus et rotis cavatum */
-            fors  = fixus_strepitus(x * (FIXUS_UNUM / U) / IV, z
-                * (FIXUS_UNUM / U) / IV, LXIV, p->semen
-                    + RIVUS_VIAE_TRITAE);
+            /* strepitus: LXIV cellae per tegulam, ergo cellae IV et XVI
+             * unitatum. orae inaequales; medium pedibus et rotis cavatum */
+            fors  = fixus_strepitus(x * IV, z * IV, LXIV, p->semen
+                + RIVUS_VIAE_TRITAE);
             y    -= fossa + U / V - fixus_duc(U / V, fixus_gradatio(
                 ZEPHYRUM, semi, optima));
-            h     = fixus_misce(y, h, fixus_gradatio(semi, semi + VII * U
-                + fixus_duc(III * U, fixus_strepitus(x * (FIXUS_UNUM / U)
-                    / XIV, z * (FIXUS_UNUM / U) / XIV, LXIV, p->semen)),
+            h     = fixus_misce(y, h, fixus_gradatio(semi, semi + VIII * U
+                + fixus_duc(VI * U, fixus_strepitus(x, z, LXIV, p->semen)),
                 optima));
             *tritum = _maior(*tritum, FIXUS_UNUM - fixus_gradatio(semi
                 - U * III / IV, semi + U * III / IV + fixus_duc(U, fors),
