@@ -264,7 +264,7 @@ A character in a level.
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes, rivers and biomes. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
+| `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes, rivers and biomes. Also gives an island its climate: warm south coast, cool north and mountains. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
 
 ### `gramen`
 
