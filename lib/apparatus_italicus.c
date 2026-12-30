@@ -221,6 +221,35 @@ _struem (
     }
 }
 
+/* folium pendens: rhombus fractus, mucro deorsum et foras */
+interior vacuum
+_folium (
+    constans Forma* f,
+               s32  color,
+               f32  t,
+               f32  y,
+               f32  d,
+               f32  r,
+               i32  sors)
+{
+    f32 volutus = 1.4f * (_fors(f->semen, sors) - 0.5f);
+    f32 c  = (f32)cos(volutus);
+    f32 s  = (f32)sin(volutus);
+    f32 ante = d + r * (0.25f + 0.5f * _fors(f->semen, sors + I));
+    StereometriaVector intus = _ad(f, t, y, d - 1.0f);
+    StereometriaVector supra = _ad(f, t - s * r * 0.8f, y + c * r
+        * 0.8f, d);
+    StereometriaVector infra = _ad(f, t + s * r * 1.2f, y - c * r
+        * 1.2f, ante);
+    StereometriaVector a = _ad(f, t - c * r, y - s * r, d + r * 0.12f);
+    StereometriaVector b = _ad(f, t + c * r, y + s * r, d + r * 0.12f);
+
+    statua_structor_triangulum(f->s, color, supra, a, infra, intus,
+        NIHIL);
+    statua_structor_triangulum(f->s, color, supra, infra, b, intus,
+        NIHIL);
+}
+
 interior vacuum
 _hederam (
     constans Forma* f,
@@ -228,7 +257,7 @@ _hederam (
                f32  radius,
                f32  altitudo)
 {
-    s32 n = (s32)(altitudo * 3.0f) + II;
+    s32 n = (s32)(altitudo * 17.0f) + VIII;
     s32 k;
 
     statua_structor_tubus(f->s, f->materia + TINCTA_CORTEX, _ad(f, 0.0f,
@@ -236,19 +265,19 @@ _hederam (
         -radius), 0.03f, V, 0.0f, 1.0f, FALSUM);
     per (k = ZEPHYRUM; k < n; k++)
     {
-        i32 q = (i32)k * III + X;
+        i32 q = (i32)k * V + X;
         f32 y = altitudo * ((f32)k + 0.4f) / (f32)n;
         /* angusta ad pedem, lata in medio */
         f32 lata = semi * (0.35f + 1.1f * y / altitudo * (1.3f - y
             / altitudo));
-        f32 r = 0.3f + 0.25f * _fors(f->semen, q);
-        /* gleba plana axes mundi sequitur: tenuis in d si paries fere
-         * secundum x iacet, ut omnes domus */
-        statua_structor_gleba(f->s, f->materia + TINCTA_FOLIA + (s32)(
-            _fors(f->semen, q + I) * 2.99f), _ad(f, lata * (2.0f
-            * _fors(f->semen, q + II) - 1.0f), y, -radius * 0.4f),
-            stereometria_vector(r, r * 0.85f, 0.15f), 0.6f, f->semen
-            + q);
+        /* folia media densa, extrema rara */
+        f32 t = lata * (_fors(f->semen, q + II) + _fors(f->semen, q
+            + III) - 1.0f);
+
+        _folium(f, f->materia + TINCTA_FOLIA + (s32)(_fors(f->semen, q
+            + I) * 2.99f), t, y, -radius + 0.03f + 0.14f
+            * _fors(f->semen, q + IV), 0.15f + 0.12f * _fors(f->semen,
+            q), q + 5000u);
     }
 }
 
@@ -439,14 +468,17 @@ _capparim (
 {
     s32 k;
 
-    per (k = ZEPHYRUM; k < III; k++)
+    per (k = ZEPHYRUM; k < XVI; k++)
     {
-        f32 t = semi * 1.4f * (_fors(f->semen, X + (i32)k) - 0.5f);
-        f32 r = 0.17f + 0.09f * _fors(f->semen, XX + (i32)k);
+        i32 q = X + (i32)k * V;
+        f32 pars = (f32)k / 16.0f;
 
-        statua_structor_gleba(f->s, f->materia + TINCTA_FOLIA + II,
-            _ad(f, t, 0.55f - 0.2f * (f32)k, 0.02f),
-            stereometria_vector(r, r, 0.14f), 0.6f, f->semen + (i32)k);
+        /* e iunctura exit, deorsum pendet */
+        _folium(f, f->materia + TINCTA_FOLIA + (s32)(_fors(f->semen, q)
+            * 2.99f), semi * (1.0f - 0.5f * pars) * 1.5f
+            * (_fors(f->semen, q + I) - 0.5f), 0.7f - 0.75f * pars,
+            -0.1f + 0.18f * _fors(f->semen, q + II), 0.1f + 0.07f
+            * _fors(f->semen, q + III), q + 5000u);
     }
     statua_structor_gleba(f->s, f->materia + TINCTA_FLOS + II, _ad(f,
         0.05f, 0.45f, 0.14f), stereometria_vector(0.07f, 0.07f, 0.06f),
