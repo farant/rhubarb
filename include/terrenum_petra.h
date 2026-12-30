@@ -33,6 +33,11 @@ nomen structura {
      * Pura sit, datum vivat et maneat dum regio vivit */
     TerrenumFormaAltitudo  tabula;
           constans vacuum* tabulae_datum;
+    /* cum tabula: PETRA ALIENA super schistum (tofus), distantia
+     * signata ut supra. Venae e granito veniunt: ubi aliena propior
+     * est quam granitum, nullae sunt. NIHIL: aliena nulla */
+    TerrenumFormaAltitudo  aliena;
+          constans vacuum* alienae_datum;
 } TerrenumPetrae;
 
 /* inclinatio et directio ex semine, dimidia pars schistus */

@@ -21,6 +21,8 @@
 #define SPATIUM_VENARUM      7.0f
 #define VENA_NULLA           1000.0f
 #define VENA_MINIMA          0.06f
+/* ubi petra aliena propior fit, venae intra hoc spatium tenuantur */
+#define SPATIUM_ALIENAE      4.0f
 
 interior f32
 _fortuna (
@@ -97,6 +99,8 @@ terrenum_petrae_ordinariae (
     p.zona      = 22.0f;
     p.tabula    = NIHIL;
     p.tabulae_datum = NIHIL;
+    p.aliena    = NIHIL;
+    p.alienae_datum = NIHIL;
     redde p;
 }
 
@@ -151,6 +155,19 @@ terrenum_petrae_venae (
         redde VENA_NULLA;
     }
     pars  = s > 0.0f ? 1.0f - s / petrae->zona : 1.0f;
+    si (petrae->aliena)
+    {
+        /* tabula min(granitum, aliena) est: ubi eadem distantia est,
+         * confinium proximum alienae est */
+        f32 t = (-petrae->aliena(petrae->alienae_datum, punctum.x,
+            punctum.z) - s) / SPATIUM_ALIENAE;
+
+        si (!(t > 0.0f))
+        {
+            redde VENA_NULLA;
+        }
+        pars *= t < 1.0f ? t : 1.0f;
+    }
     s     = VENA_NULLA;
     _axes(petrae, &n, &a, &d);
     /* venae laminas TRANSEUNT, directione earum fere recta sed paulum
