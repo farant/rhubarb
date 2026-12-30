@@ -253,6 +253,8 @@ A character in a level.
 | `terrenum_petra` | Which rock is at a place, schist or granite. Plants and water can ask it too. | `terrenum_petrae_confinium(&petrae, punctum)` |
 | `terrenum_statua` | A piece of ground as a model. | `terrenum_statuam_struere(&regio, x0, z0, latus, passus, piscina)` |
 | `terrenum_tesserae` | Endless ground: builds tiles near a point and drops distant ones. | `terrenum_tesserae_creare(&regio, pictura, gressus, piscina)` |
+| `terrenum_tofi_loca` | Test lands that tuff makes: a ravine, a spur, a slab hill with springs, a sunken road. | `terrenum_tofi_locum_ponere(TERRENUM_TOFI_VALLIS, &regio, &locus)` |
+| `terrenum_tofus` | Tuff on steep ground: level hard and soft beds, fallen blocks, sand at the foot. | `terrenum_tofum_struere(&tofus, &campus, x0, z0, latus, labor, piscina, &exitus)` |
 | `terrenum_vivum` | Keeps near tiles, far land and horizon ready around a moving player. | `terrenum_vivum_parare(&v, &regio, radius)` |
 
 ### `orbis_terrenum`
