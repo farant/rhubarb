@@ -11,6 +11,7 @@
 #include "mundus_lusor_constitutio.h"
 #include "pugna_constitutio.h"
 #include "tormentum_lusor_constitutio.h"
+#include "aliger_constitutio.h"
 #include "unda_lusor_constitutio.h"
 #include "constitutio_additamenta.h"
 
@@ -75,6 +76,7 @@ ambulator_constitutionem_creare (
     a->lusor        = mundus_lusor_mores_ordinarii();
     a->tormentum    = tormentum_lusor_mores_ordinarii();
     a->unda         = unda_lusor_mores_ordinarii();
+    a->aliger       = aliger_lusor_mores_ordinarii();
     a->pugna        = pugna_mores_ordinarii();
     a->gigantis     = gigas_mores_ordinarii();
     a->gigantes     = ambulator_gigantes_mores_ordinarii();
@@ -137,6 +139,12 @@ ambulator_constitutionem_creare (
             &causa))
     {
         constitutio_vitium_addere(*vitia, piscina, "unda",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!aliger_constitutio_instituere(a->tabula, &a->aliger, &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "aliger",
             causa.textus);
         redde FALSUM;
     }

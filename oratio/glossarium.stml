@@ -2617,4 +2617,8 @@
     <forma textus="lapicidinam" casus="accusativus" numerus="singularis" genus="femininum"/>
     <forma textus="lapicidinae" casus="genitivus" numerus="singularis" genus="femininum"/>
   </vocabulum>
+  <vocabulum lemma="sessor" lingua="latina" classis="substantivum" nota="qui sedet (Hor., Suet.): persona in vehiculo; sessor_positura.h 2026-12-29">
+    <forma textus="sessor" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="sessoris" casus="genitivus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
 </glossarium>

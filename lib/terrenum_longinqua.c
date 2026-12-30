@@ -842,6 +842,58 @@ terrenum_longinqua_vivit (
     redde FALSUM;
 }
 
+b32
+terrenum_longinqua_quadratum_vivum (
+    constans TerrenumLonginqua* t,
+                           f32  x,
+                           f32  z,
+                           f32  quadratum[IV])
+{
+    /* tesserae vivae cuiusque anuli: plenus si VIII * d */
+    s32 anuli[TERRENUM_LONGINQUA_RADIUS_MAXIMUS + I];
+    s32 tx;
+    s32 t_z;
+    s32 r = ZEPHYRUM;
+    i32 k;
+
+    si (!t || !quadratum)
+    {
+        redde FALSUM;
+    }
+    memset(anuli, ZEPHYRUM, magnitudo(anuli));
+    tx   = (s32)floor((f64)(x / t->mensura.latus));
+    t_z  = (s32)floor((f64)(z / t->mensura.latus));
+    per (k = ZEPHYRUM; k < TERRENUM_LONGINQUA_MAXIMAE; k++)
+    {
+        constans Longinqua* q = &t->tesserae[k];
+                       s32  d;
+
+        si (!q->vivit)
+        {
+            perge;
+        }
+        d = _distantia(q->tx - tx, q->t_z - t_z);
+        si (d <= (s32)t->radius)
+        {
+            anuli[d]++;
+        }
+    }
+    si (anuli[ZEPHYRUM] == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    dum (   r < (s32)t->radius
+         && anuli[r + I] == (s32)VIII * (r + I))
+    {
+        r++;
+    }
+    quadratum[ZEPHYRUM]  = (f32)(tx - r) * t->mensura.latus;
+    quadratum[I]         = (f32)(t_z - r) * t->mensura.latus;
+    quadratum[II]        = (f32)(tx + r + I) * t->mensura.latus;
+    quadratum[III]       = (f32)(t_z + r + I) * t->mensura.latus;
+    redde VERUM;
+}
+
 i32
 terrenum_longinqua_locatas (
     constans TerrenumLonginqua* t,
