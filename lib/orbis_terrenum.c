@@ -256,8 +256,8 @@ orbis_terrenum_insulam_parare (
     }
     meus         = *mundus;
     meus.campus  = NIHIL;
-    insula       = orbis_insulam_ab_operariis_creare(piscina, &meus, latus,
-        -I);
+    insula       = orbis_insulam_ab_operariis_creare(piscina, &meus,
+        latus, -I);
     si (!insula)
     {
         redde NIHIL;

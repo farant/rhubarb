@@ -624,7 +624,7 @@ _taeniam_operari (
         (constans TaeniaeIngressus*)ingressus;
                   OrbisInsula  o;
                        Taenia* t = (Taenia*)piscina_allocare_ordinatum(
-        piscina, magnitudo(Taenia), VIII);
+                           piscina, magnitudo(Taenia), VIII);
 
     si (   !t || opificis_abruptum(contextus)
         || !_taeniam_parare(piscina, (i->ad - i->ab) * i->campus.latus,
@@ -678,8 +678,8 @@ _terram_facere (
                  s32  latus      = o->campus.latus;
                  s32  altitudo   = _maior(TAENIAE_ORDINES,
                      (latus + TAENIAE_MAXIMAE - I) / TAENIAE_MAXIMAE);
-                 s32  numerus    = (latus + altitudo - I) / altitudo;
-                 s32  k;
+                 s32 numerus    = (latus + altitudo - I) / altitudo;
+                 s32 k;
 
     opifices = piscina ? opifices_creare(operarii, piscina) : NIHIL;
     si (!opifices)
@@ -697,8 +697,8 @@ _terram_facere (
     ingressus.campus         = o->campus;
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-        ingressus.ab  = k * altitudo;
-        ingressus.ad  = _minor(latus, ingressus.ab + altitudo);
+        ingressus.ab = k * altitudo;
+        ingressus.ad = _minor(latus, ingressus.ab + altitudo);
         tesserae[k]   = opifices_mittere(opifices, _taeniam_operari,
             &ingressus, magnitudo(ingressus),
             (memoriae_index)((ingressus.ad - ingressus.ab) * latus)
