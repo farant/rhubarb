@@ -58,9 +58,9 @@ constitutio_tabella_initiare (
  * quamdiu tabella. Nomina et acta tabulae communis non mutantur */
 vacuum
 constitutio_tabella_inscribere (
-                      ConstitutioTabella* t,
+                       ConstitutioTabella* t,
     constans ConstitutioTabellaInscriptio* inscriptiones,
-                                     i32  numerus);
+                                      i32  numerus);
 
 /* electionem per @gradus movere; in finibus sistit */
 vacuum

@@ -64,12 +64,12 @@ constitutio_tabella_initiare (
 
 vacuum
 constitutio_tabella_inscribere (
-                      ConstitutioTabella* t,
+                       ConstitutioTabella* t,
     constans ConstitutioTabellaInscriptio* inscriptiones,
-                                     i32  numerus)
+                                      i32  numerus)
 {
-    t->inscriptiones  = inscriptiones;
-    t->inscriptionum  = inscriptiones ? numerus : ZEPHYRUM;
+    t->inscriptiones = inscriptiones;
+    t->inscriptionum = inscriptiones ? numerus : ZEPHYRUM;
 }
 
 /* inscriptio valoris @titulus, aut NIHIL */
@@ -314,6 +314,33 @@ _scribere (
     tabula_pixelorum_pingere_chordam(pixela, x, y, textus, color);
 }
 
+/* quod lusor pro nomine legit; @f NIHIL: nomen ipsum */
+interior chorda
+_titulus_lusoris (
+    constans ConstitutioTabellaInscriptio* f,
+                                   chorda  titulus,
+                                  Piscina* piscina)
+{
+    redde f && f->inscriptio ? chorda_ex_literis(f->inscriptio, piscina)
+        : titulus;
+}
+
+/* quod lusor pro valore legit: verba solum veritatis mutantur */
+interior chorda
+_valor_lusoris (
+    constans ConstitutioTabellaInscriptio* f,
+                constans ConstitutioValor* v,
+                                  Piscina* piscina)
+{
+    si (   f && f->negatum && f->affirmatum
+        && v->genus == CONSTITUTIO_VERITAS)
+    {
+        redde chorda_ex_literis(v->numerus ? f->affirmatum : f->negatum,
+            piscina);
+    }
+    redde constitutio_valorem_scribere(v, piscina);
+}
+
 /* @textum in lineas inter verba dividere, ab @y deorsum; verbum linea
  * longius ipsum secatur */
 interior vacuum
@@ -328,12 +355,12 @@ _scribere_divisum (
 
     dum (textus.mensura > ZEPHYRUM)
     {
-        chorda linea     = textus;
-           i32 divisio   = textus.mensura;
+        chorda linea    = textus;
+           i32 divisio  = textus.mensura;
            i32 sequens;
 
         dum (   linea.mensura > I
-            && fons_latitudo_chordae(linea, I) > spatium)
+             && fons_latitudo_chordae(linea, I) > spatium)
         {
             linea.mensura--;
         }
@@ -350,7 +377,7 @@ _scribere_divisum (
         _scribere(pixela, MARGO, y, linea, color);
         sequens = divisio;
         dum (   sequens < textus.mensura
-            && textus.datum[sequens] == ' ')
+             && textus.datum[sequens] == ' ')
         {
             sequens++;
         }
@@ -389,9 +416,6 @@ constitutio_tabella_pingere (
             t->ansae[k]);
                      i32 linea = y + (k - t->prima) * LINEA;
                      i32 color;
-        constans ConstitutioTabellaInscriptio* f;
-                  chorda titulus;
-                  chorda valor;
 
         si (!constitutio_describere(t->tabula, t->ansae[k], &d))
         {
@@ -400,21 +424,12 @@ constitutio_tabella_pingere (
         color = k == t->electa ? ELECTUS
             : (constitutio_valores_aequales(&v, &d.praestitutum)
                 ? SOLITUS : MUTATUS);
-        f        = _inscriptio(t, d.titulus);
-        titulus  = f && f->inscriptio
-            ? chorda_ex_literis(f->inscriptio, piscina) : d.titulus;
-        si (   f && f->negatum && f->affirmatum
-            && d.forma.genus == CONSTITUTIO_VERITAS)
-        {
-            valor = chorda_ex_literis(v.numerus ? f->affirmatum
-                : f->negatum, piscina);
-        }
-        alioquin
-        {
-            valor = constitutio_valorem_scribere(&v, piscina);
-        }
-        _scribere(pixela, MARGO, linea, titulus, color);
-        _scribere(pixela, COLUMNA, linea, valor, color);
+        _scribere(pixela, MARGO, linea,
+            _titulus_lusoris(_inscriptio(t, d.titulus), d.titulus,
+            piscina), color);
+        _scribere(pixela, COLUMNA, linea,
+            _valor_lusoris(_inscriptio(t, d.titulus), &v, piscina),
+            color);
     }
     si (constitutio_describere(t->tabula, t->ansae[t->electa], &d))
     {

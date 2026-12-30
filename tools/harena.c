@@ -209,7 +209,7 @@ nomen structura {
             PugnaMores  mores;
            HarenaMores  visus;
           PicturaMores  picturae;
-                   b32  tuber;           /* pictura simplex nunc valet */
+                   b32  tuber;           /* pictura simplex valet */
                    b32  qualitas_data;   /* -qualitas vincit */
          HypogeumMores  incolarum;
                    b32  in_hypogeo;     /* pro conclavi */
@@ -3039,7 +3039,7 @@ _machinam_nuntiare (
 {
     constans StatuaPictrixNumeri* n = harena_picturae_numeri(
         cursus->pictura);
-                  PictrixMemoria  m;
+                  PictrixMemoria m;
 
     pictrix_memoria(cursus->fenestra.pro.pictrix, &m);
     imprimere("harena: onus: trianguli %u, umbrarum %u, pictiones %u,"

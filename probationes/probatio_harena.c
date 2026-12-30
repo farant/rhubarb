@@ -248,7 +248,7 @@ _sectio_tabella (
             c->piscina, CCCXX, CLXXX);
         TabulaPixelorum* post  = tabula_pixelorum_creare_nuda(
             c->piscina, CCCXX, CLXXX);
-        memoriae_index   octeti  = (memoriae_index)CCCXX * CLXXX
+        memoriae_index octeti  = (memoriae_index)CCCXX * CLXXX
             * magnitudo(i32);
 
         CREDO_NECESSE(ante && post);
