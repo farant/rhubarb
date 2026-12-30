@@ -22,7 +22,7 @@
     "<res forma=\"pila\" z=\"-4\"/>" \
     "<res forma=\"quadra\" y=\"1.01\" z=\"-4\"/></campus>"
 
-#define SIGILLUM_IACTUUM  0x6FB76096u
+#define SIGILLUM_IACTUUM  0xD8ADBD82u
 #define GRADUS_MAXIMI     36000u
 
 hic_manens VoragoCampus campus;

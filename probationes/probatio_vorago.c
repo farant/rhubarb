@@ -17,8 +17,8 @@
 /* X minuta: dux multo citius finire debet */
 #define GRADUS_MAXIMI  36000u
 /* status idem in omni machina */
-#define SIGILLUM_INITII  0xEEAA0651u
-#define SIGILLUM_FINIS   0x9B4250B6u
+#define SIGILLUM_INITII  0xF7CB721Cu
+#define SIGILLUM_FINIS   0xFE122F9Bu
 
 hic_manens VoragoCampus campus;
 hic_manens  VoragoLudus ludus;

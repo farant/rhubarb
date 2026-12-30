@@ -20,7 +20,7 @@
 #define PI               3.14159265f
 #define GRADUS_MAXIMI    36000u
 /* idem ac in probatio_vorago.c: sagitta ludum non mutat */
-#define SIGILLUM_FINIS   0x9B4250B6u
+#define SIGILLUM_FINIS   0xFE122F9Bu
 
 hic_manens        VoragoCampus campus;
 hic_manens         VoragoLudus ludus;
