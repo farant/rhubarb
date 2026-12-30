@@ -17,7 +17,8 @@
 # VII.  vocans occisus (exspectans et currens): cursus pergit, -sequi
 #       effusionem et exitum reddit
 # VIII. -terminus 124, -exspecta 2, -tolle 143 cum prole; aliena arbor
-#       tollere non potest
+#       tollere non potest; -mensura gravis et signata, -quies illi soli
+#       cedit (limes, custos occisus, sedes absens aut fracta)
 # IX.   proles relicta post finem occiditur; cursus intra cursum statim
 # X.    -quis: currens, exspectans, silentium; finiti veteres delentur,
 #       vivi numquam; commissum petitum et coeptum
@@ -199,6 +200,27 @@ n1="$(mittere a -gravis bash -c 'sleep 60 & sleep 60')"; donec quis_habet "CURRI
 "$O" -tace -exspecta 0 -gravis touch "$T/numquam" 2>/dev/null; [ $? -eq 2 ] && [ ! -e "$T/numquam" ]; credo $? "-exspecta 0: 2, nihil cucurrit"
 in_arbore b -tolle "$n1" 2>/dev/null; [ $? -eq 2 ] && quis_habet "CURRIT    $n1"; credo $? "arbor aliena tollere non potest"
 in_arbore a -tolle "$n1" > /dev/null; "$O" -tace -sequi "$n1"; [ $? -eq 143 ]; credo $? "-tolle: 143"
+
+echo "VIII bis. -mensura et -quies"
+# quies: exitus, mora (s), effusio in $T/q
+quies () { local s=$SECONDS; "$O" -quies "$@" > "$T/q" 2>&1; echo "$? $((SECONDS - s))"; }
+brevis () { [ "${1% *}" -eq 0 ] && [ "${1#* }" -le "${2:-4}" ] && [ ! -s "$T/q" ]; }
+r="$(quies)"; brevis "$r"; credo $? "nihil currit: statim et tacite ($r)"
+r="$(ORDO_SEDES="$T/nusquam" quies)"; brevis "$r" && [ ! -e "$T/nusquam" ]; credo $? "sedes absens: statim, nec creatur"
+mkdir -p "$T/clausa/viva"; echo 'x' > "$T/clausa/viva/7"; [ $WINDOWS = 1 ] || chmod 000 "$T/clausa"
+r="$(ORDO_SEDES="$T/clausa" quies)"; brevis "$r"; credo $? "sedes fracta aut clausa: statim ($r)"
+chmod 700 "$T/clausa"
+"$O" -quies x 2>/dev/null; [ $? -eq 2 ]; credo $? "numerus fractus: 2"
+n1="$(mittere a -gravis sleep $((LONGA * 2)))"; n2="$(mittere b -mensura -levis -scopus tempora sleep $((LONGA + 4)))"
+donec quis_habet "CURRIT    $n1 gravis "; quis_habet "EXSPECTAT $n2 gravis MENSURA "; credo $? "-mensura semper gravis; -quis: $("$O" -quis | grep "$n2 " | cut -d'(' -f1)"
+r="$(quies)"; brevis "$r" && ! finitus "$n1"; credo $? "cursus sine signo currit, mensura exspectat: statim ($r)"
+donec quis_habet "CURRIT    $n2 gravis MENSURA "; r="$(quies && echo x > "$T/post")"
+[ "${r% *}" = 0 ] && finitus "$n2" && [ "$(wc -l < "$T/q")" -eq 1 ] && grep -q "mensura $n2 currit iam .*tempora.*ad summum 10m00s" "$T/q"; credo $? "mensura currente exspectat donec finitur (${r#* } s): $(cat "$T/q")"
+n1="$(mittere a -mensura sleep 60)"; donec quis_habet "CURRIT    $n1 "
+r="$("$O" -quies 2 2> "$T/q" && echo pergit)"; [ "$r" = pergit ] && ! finitus "$n1" && grep -q "mensura $n1 adhuc currit, sed limes exspectandi (2s)" "$T/q"; credo $? "limes: $(tail -1 "$T/q")"
+"$O" -quies > "$T/q2" 2>&1 & p1=$!; donec grep -q "mensura $n1 currit" "$T/q2"
+custodem_occidere "$n1"; s=$SECONDS; wait $p1; [ $? -eq 0 ] && [ $((SECONDS - s)) -lt 20 ] && [ "$(wc -l < "$T/q2")" -eq 1 ]; credo $? "mensura mortua (custos occisus) neminem tenet ($((SECONDS - s)) s)"
+s=$SECONDS; [ "$("$O" -tace -mensura bash -c '"$1" -quies && echo struitur' _ "$O" 2>&1)" = struitur ] && [ $((SECONDS - s)) -lt 30 ]; credo $? "mensura quae ipsa aedificat se non exspectat ($((SECONDS - s)) s)"
 
 fi; if grex A; then
 echo "IX. proles relicta, cursus intra cursum"
