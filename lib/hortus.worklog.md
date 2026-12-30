@@ -19,3 +19,8 @@
 - `lapis_ludum_gradi` needs an open stone (it reads the face). In the
   garden there is none before the first practice, so `lapis_scaenam_gradi`
   skips it. This crashed once when the faces finished loading.
+- Vowels run outward from the path on both sides, so the characters
+  learned first (a, ka, shi, te) are in view at the entrance even when
+  only four are found. On the left that reads right to left.
+- About 45 slow frames at the start are the stone faces being carved,
+  two per frame, under the black veil: not visible.

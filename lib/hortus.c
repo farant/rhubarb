@@ -89,9 +89,11 @@ hortus_incipere (
                 n++;
                 l->runa       = TABULA[o][c] + s * KATAKANA;
                 l->signum     = hortus_signum_runae(l->runa);
-                l->x          = s == ZEPHYRUM ? -HORTUS_SEMITA
-                    - HORTUS_GRADUS_X * (f32)(COLUMNAE - I - c)
-                    : HORTUS_SEMITA + HORTUS_GRADUS_X * (f32)c;
+                /* a semita foras: A utrimque semitae proxima, ergo
+                 * quae primae discuntur statim videntur */
+                l->x          = HORTUS_SEMITA
+                    + HORTUS_GRADUS_X * (f32)c;
+                l->x          = s == ZEPHYRUM ? -l->x : l->x;
                 l->z          = -HORTUS_GRADUS_Z * (f32)o;
                 /* non ordo militum: quisque paulum e loco */
                 l->x         += PALATIO_X * _palatio(l->runa, I);

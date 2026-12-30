@@ -459,10 +459,11 @@ _res_disponere (
         f32  t = ((f32)k + 0.6f * natura_fors(&status))
             / (f32)ARBORUM;
 
-        /* a sinistra, a tergo, a dextra; ab oculo nihil */
+        /* a sinistra, a tergo, a dextra; ab oculo nihil. Sol humilis
+         * a sinistra: arbores ibi longius, ne litterae in umbra sint */
         si (t < 0.36f)
         {
-            r->x = -21.0f - 6.0f * natura_fors(&status);
+            r->x = -31.0f - 6.0f * natura_fors(&status);
             r->z = 6.0f - 66.0f * t / 0.36f;
         }
         alioquin si (t < 0.64f)
@@ -1409,9 +1410,11 @@ _personam_locare (
         StereometriaVector l = _locus_lapidis(p, p->spectatus);
         f32 t = _lenis(p->prope * 1.6f);
 
-        x += (l.x - 1.42f - x) * t;
-        z += (l.z + 0.62f - z) * t;
-        a += (2.2f - a) * t;
+        /* iuxta saxum, paulum retro: totus in margine imaginis et
+         * faciem umbra non tangit */
+        x += (l.x - 1.52f - x) * t;
+        z += (l.z - 0.05f - z) * t;
+        a += (1.3f - a) * t;
     }
     c = c > 1.0f ? 1.0f : c;
     statua_positura_mixta(g->forma.statua, g->quies, p->cursus,

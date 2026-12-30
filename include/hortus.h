@@ -2,7 +2,7 @@
  * sit, quando exerceatur, quid floreat
  *
  * Lapis quisque locum SUUM habet, ut in tabula kana: vocales a i u e o
- * dextrorsum, consonantes procul; hiragana a sinistra semitae, katakana
+ * a semita foras, consonantes procul; hiragana a sinistra, katakana
  * a dextra. Nondum inventi locus humi patet. Omnes ad +z spectant, unde
  * lusor venit: oculus qui numquam gyratur litteras semper videt.
  *
