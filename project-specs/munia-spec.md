@@ -1,0 +1,58 @@
+# munia: what the places of a village are for
+
+Status: first slice (well and bakery in the hill town), December 2026.
+
+## The idea
+
+A village looks lived in when its things are where they are for a reason.
+So the reason comes first and the look comes last:
+
+1. **What a place is** (`munia.h`) is plain data: what it needs, what it
+   gives, where it wants to stand, which parts it has, who stands where and
+   does what with which tool, and which traces the work leaves (soot, ash,
+   damp ground).
+2. **Where it can stand** comes from the village (`oppidum_munia.h` for the
+   hill town): house fronts with a door on the lane, the free square, and how
+   far each is from the square, the well, a crossing, a gate.
+3. **How it looks** is a style (`oppidum_munia_statua.h`): it says how much
+   room each part takes and draws it.
+
+`munia` includes neither of the other two. A badger farmstead or a crow
+quarter is a new pair of (2) and (3); (1) stays the same.
+
+## The flow of goods
+
+It is worked out once, from the seed, when the village is made. Every need of
+every place must have a source. If no place gives it, a place that does is
+added when there is a spot for it; otherwise the good comes from outside,
+through the gate. Single loaves are never counted.
+
+    well    gives water
+    bakery  needs flour, firewood, water     gives bread, ash
+
+In the hill town today flour and firewood come through the gate. In about one
+town in fifty no house front is long enough for the oven; there bread comes
+from outside too (4 of the first 200 seeds).
+
+**Errands** fall out of the flow: every link from a place to another, or to a
+house, is something somebody carries, with a start, an end, a tool and an
+hour. The villagers read them.
+
+## Open question for Fran
+
+Can the player change the flow? If the bridge is out, does the bakery stop,
+the counter empty and the smoke go away? The logic can already do it while a
+game runs (`munia_accendere` for a place, `munia_aliunde` for a good from
+outside, `munia_pars_apparet` for what is then seen). No game uses it yet.
+
+## Rules a style must keep
+
+- Parts stand on the ground and keep the lane open: two people can still pass.
+- Nothing stands before a door, on stairs or under an arch.
+- Every work spot is reachable from the walkways.
+
+`oppidum_munia_iudicare` counts breaches; it is zero for 200 seeds.
+
+## Next
+
+Smithy, tavern, farmyard. Smoke from the chimney. Villagers doing the work.

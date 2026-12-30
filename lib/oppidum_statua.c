@@ -850,6 +850,33 @@ _sub_arcu (
         (s32)(semi * u), (s32)(imum * u), (s32)(summum * u));
 }
 
+/* an apertura faciei ab alio modulo occupata sit (Oppidum.occupata) */
+interior b32
+_occupatur (
+              constans Oppidum* o,
+    constans OppidumAedificium* a,
+                           b32  superior,
+                           f32  medium,
+                           f32  semi,
+                           f32  imum)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < o->occupatorum; k++)
+    {
+        constans OppidumOccupatum* e = &o->occupata[k];
+
+        si (   e->aedificium >= ZEPHYRUM
+            && &o->aedificia[e->aedificium] == a
+            && !e->superior == !superior && imum < _f(e->altitudo)
+            && medium + semi > _f(e->t0) && medium - semi < _f(e->t1))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
 interior vacuum
 _faciem_pingere (
            constans Oppidum* o,
@@ -921,8 +948,10 @@ _faciem_pingere (
                 f32 imum = y + 1.5f + 0.5f * _fors(semen,
                     RIVUS_FENESTRAE, n + 2000);
 
-                si (_sub_arcu(o, _inter(a, b, t), habet_valvas ? 1.2f
-                    : 0.7f, imum, imum + alta))
+                si (   _sub_arcu(o, _inter(a, b, t), habet_valvas ? 1.2f
+                    : 0.7f, imum, imum + alta)
+                    || _occupatur(o, a_domus, facies == II, t * d,
+                           habet_valvas ? 0.95f : 0.65f, imum - limen))
                 {
                     perge;
                 }
@@ -2235,6 +2264,58 @@ oppidum_solum_statua (
     redde statua_structor_finire(s);
 }
 
+/* an res loco cedat quem alius modulus occupavit (Oppidum.occupata):
+ * puteus alienus, aut quod ante partem occupatam faciei staret */
+interior b32
+_res_cedit (
+       constans Oppidum* o,
+    constans OppidumRes* e)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < o->occupatorum; k++)
+    {
+         constans OppidumOccupatum* q = &o->occupata[k];
+        constans OppidumAedificium* a;
+                               f32  a_x;
+                               f32  a_z;
+                               f32  d_x;
+                               f32  d_z;
+                               f32  l;
+                               f32  t;
+                               f32  d;
+
+        si (q->aedificium < ZEPHYRUM)
+        {
+            si (e->genus == OPPIDUM_RES_PUTEUS)
+            {
+                redde VERUM;
+            }
+            perge;
+        }
+        si (e->genus == OPPIDUM_RES_LINTEA || q->superior)
+        {
+            perge;
+        }
+        a    = &o->aedificia[q->aedificium];
+        a_x  = _f(a->x[III]);
+        a_z  = _f(a->z[III]);
+        d_x  = _f(a->x[II]) - a_x;
+        d_z  = _f(a->z[II]) - a_z;
+        l    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+        t    = ((_f(e->x) - a_x) * d_x + (_f(e->z) - a_z) * d_z) / l;
+        d    = ((_f(e->x) - a_x) * d_z - (_f(e->z) - a_z) * d_x) / l;
+        si (   fabs((f64)d) < (f64)(_f(q->profunditas) + _f(e->radius))
+            && fabs((f64)(_f(e->y) - _f(a->limen_inferum))) < 2.0
+            && t + _f(e->semi) > _f(q->t0)
+            && t - _f(e->semi) < _f(q->t1))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
 /* res minores: partes duae (sinistra, dextra) post opera; FALSUM si
  * memoria deficit */
 interior b32
@@ -2244,7 +2325,7 @@ _supellectilem_addere (
          OppidumPars* partes,
                  i32* numerus)
 {
-    OppidumRete* rete = oppidum_rete_nudum_struere(piscina, o);
+        OppidumRete* rete = oppidum_rete_nudum_struere(piscina, o);
     OppidumSupellex* t = oppidum_supellectilem_struere(piscina, o,
         rete);
     s32 latus;
@@ -2258,9 +2339,9 @@ _supellectilem_addere (
     {
         StatuaStructor* pictura  = statua_structor_creare(piscina);
         StatuaStructor* gressus  = statua_structor_creare(piscina);
-        OppidumPars* p           = &partes[*numerus];
-        s32 materia              = pictura
-            ? oppidum_supellectilis_colores(pictura) : -I;
+           OppidumPars* p        = &partes[*numerus];
+                   s32  materia              = pictura
+                       ? oppidum_supellectilis_colores(pictura) : -I;
 
         si (   materia < ZEPHYRUM || !gressus
             || statua_structor_materia(gressus, 200.0f, 200.0f, 200.0f,
@@ -2270,7 +2351,8 @@ _supellectilem_addere (
         }
         per (k = ZEPHYRUM; k < t->rerum; k++)
         {
-            si ((t->res[k].x >= ZEPHYRUM) == latus)
+            si (   (t->res[k].x >= ZEPHYRUM) == latus
+                && !_res_cedit(o, &t->res[k]))
             {
                 oppidum_rem_pingere(pictura, materia, gressus,
                     &t->res[k]);
@@ -2282,8 +2364,8 @@ _supellectilem_addere (
         {
             perge;
         }
-        p->pictura  = statua_structor_finire(pictura);
-        p->gressus  = statua_structor_finire(gressus);
+        p->pictura = statua_structor_finire(pictura);
+        p->gressus = statua_structor_finire(gressus);
         si (!p->pictura)
         {
             redde FALSUM;

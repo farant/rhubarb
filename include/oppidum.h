@@ -180,6 +180,20 @@ nomen structura {
     s32 y;
 } OppidumCella;
 
+/* pars faciei ab alio modulo occupata: t0 .. t1 ab angulo sinistro (0
+ * superioris, III inferioris), altitudo a limine. aedificium -I: puteus
+ * alibi pingitur */
+#define OPPIDUM_OCCUPATA_MAXIMA     XVI
+
+nomen structura {
+    s32 aedificium;
+    b32 superior;
+    s32 t0;
+    s32 t1;
+    s32 altitudo;
+    s32 profunditas;
+} OppidumOccupatum;
+
 nomen structura {
      OppidumPraecepta  praecepta;
                   s32  aedificiorum;
@@ -203,6 +217,9 @@ nomen structura {
                   s32* trita;
       OppidumAltitudo  altitudo;
       constans vacuum* datum;
+    /* vacua post oppidum_struere; vocans implet */
+                  s32 occupatorum;
+     OppidumOccupatum occupata[OPPIDUM_OCCUPATA_MAXIMA];
 } Oppidum;
 
 /* CX x XC, viae IV, frontes VI .. X, turris XXX, suburbium III */

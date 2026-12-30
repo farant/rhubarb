@@ -1,0 +1,554 @@
+/* oppidum_munia.c - vide oppidum_munia.h */
+#include "oppidum_munia.h"
+#include "fixus.h"
+#include <string.h>
+
+#define U              OPPIDUM_UNITAS
+#define LONGINQUUM     (1000 * U)
+#define VIA_LIBERA     LXXVII      /* semilatitudo: duo praetereunt */
+#define PASSUS_FACIEI  XVI
+#define SUB_ARCU       (U * XIX / V)
+#define PARIETES       IV          /* sedes liberae: directiones */
+
+
+/* ==================================================
+ * Numeri
+ * ================================================== */
+
+interior s32
+_minor (
+    s32 a,
+    s32 b)
+{
+    redde a < b ? a : b;
+}
+
+interior s32
+_maior (
+    s32 a,
+    s32 b)
+{
+    redde a > b ? a : b;
+}
+
+interior s32
+_absolutum (
+    s32 v)
+{
+    redde v < ZEPHYRUM ? -v : v;
+}
+
+interior s32
+_longitudo (
+    s32 d_x,
+    s32 d_z)
+{
+    redde (s32)fixus_radix((i64)((s64)d_x * d_x + (s64)d_z * d_z));
+}
+
+/* distantia a via media proxima eiusdem fere altitudinis */
+interior s32
+_a_viis (
+    constans OppidumRete* r,
+                     s32  x,
+                     s32  y,
+                     s32  z)
+{
+    s32 optima = LONGINQUUM;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < r->iterum; k++)
+    {
+        constans OppidumRetisPunctum* a = &r->puncta[r->itinera[k].a];
+        constans OppidumRetisPunctum* b = &r->puncta[r->itinera[k].b];
+
+        si (_minor(_absolutum(a->y - y), _absolutum(b->y - y)) < II * U)
+        {
+            optima = _minor(optima, oppidum_a_segmento(x, z, a->x, a->z,
+                b->x, b->z));
+        }
+    }
+    redde optima;
+}
+
+interior s32
+_punctum_proximum (
+    constans OppidumRete* r,
+                     s32  x,
+                     s32  y,
+                     s32  z)
+{
+    s32 minima   = X * U;
+    s32 optimum  = -I;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < r->punctorum; k++)
+    {
+        s32 d = _longitudo(r->puncta[k].x - x, r->puncta[k].z - z);
+
+        si (d < minima && _absolutum(r->puncta[k].y - y) < II * U)
+        {
+            minima   = d;
+            optimum  = k;
+        }
+    }
+    redde optimum;
+}
+
+
+/* ==================================================
+ * Sedes
+ * ================================================== */
+
+interior vacuum
+_distantias_implere (
+        constans Oppidum* o,
+    constans OppidumRete* r,
+              MuniaSedes* s,
+                     s32  x,
+                     s32  z)
+{
+    s32 p_x;
+    s32 p_z;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < MUNIA_DISTANTIARUM; k++)
+    {
+        s->distantiae[k] = LONGINQUUM;
+    }
+    si (o->area.adest)
+    {
+        constans OppidumArea* a = &o->area;
+
+        s->distantiae[MUNIA_AB_AREA] = _longitudo((a->x[ZEPHYRUM]
+            + a->x[I] + a->x[II] + a->x[III]) / IV - x,
+            (a->z[ZEPHYRUM] + a->z[I] + a->z[II] + a->z[III]) / IV - z);
+        oppidum_puteum_locare(o, &p_x, &p_z);
+        s->distantiae[MUNIA_AB_AQUA] = _longitudo(p_x - x, p_z - z);
+    }
+    per (k = ZEPHYRUM; k < o->aedificiorum; k++)
+    {
+        constans OppidumAedificium* a = &o->aedificia[k];
+
+        si (a->genus == OPPIDUM_PORTA)
+        {
+            s->distantiae[MUNIA_A_PORTA] = _minor(
+                s->distantiae[MUNIA_A_PORTA], _longitudo(
+                (a->x[ZEPHYRUM] + a->x[II]) / II - x, (a->z[ZEPHYRUM]
+                + a->z[II]) / II - z));
+        }
+    }
+    per (k = ZEPHYRUM; k < r->punctorum; k++)
+    {
+        si (r->puncta[k].numerus > II)
+        {
+            s->distantiae[MUNIA_A_COMPITO] = _minor(
+                s->distantiae[MUNIA_A_COMPITO], _longitudo(
+                r->puncta[k].x - x, r->puncta[k].z - z));
+        }
+    }
+}
+
+/* facies inferior domus ut sedes; FALSUM si scalae, arcus, via
+ * deficiens aut nulla ianua ibi est */
+interior b32
+_faciem_legere (
+        constans Oppidum* o,
+    constans OppidumRete* r,
+                     s32  aedificium,
+              MuniaSedes* s)
+{
+    constans OppidumAedificium* a = &o->aedificia[aedificium];
+             OppidumIanuaSitus  ianua;
+                           s32  d_x = a->x[II] - a->x[III];
+                           s32  d_z = a->z[II] - a->z[III];
+                           s32  medium;
+                           s32  t;
+
+    si (   a->series < ZEPHYRUM
+        || !oppidum_ianuam_locare(o, a, FALSUM, &ianua))
+    {
+        redde FALSUM;
+    }
+    memset(s, ZEPHYRUM, magnitudo(*s));
+    s->genus            = MUNIA_SEDES_PARIES;
+    s->x                = a->x[III];
+    s->z                = a->z[III];
+    s->y                = a->limen_inferum;
+    s->d_x              = ianua.d_x;
+    s->d_z              = ianua.d_z;
+    s->longitudo        = _longitudo(d_x, d_z);
+    s->altitudo         = a->cornix - a->limen_inferum;
+    medium              = _longitudo(ianua.x - s->x, ianua.z - s->z);
+    s->ianua[ZEPHYRUM]  = medium - U * III / IV;
+    s->ianua[I]         = medium + U * III / IV;
+    s->profunditas      = LONGINQUUM;
+    per (t = PASSUS_FACIEI / II; t < s->longitudo; t += PASSUS_FACIEI)
+    {
+        s32 x;
+        s32 y;
+        s32 z;
+
+        munia_ad_mundum(s, t, XXXII, &x, &z);
+        si (   !oppidum_viam_legere(o, a->series, x, z, &y)
+            || _absolutum(y - a->limen_inferum) > U
+            || oppidum_in_scalis(o, x, z, XXXII)
+            || oppidum_sub_arcu(o, x, z, PASSUS_FACIEI, y, y
+                + SUB_ARCU))
+        {
+            redde FALSUM;
+        }
+        munia_ad_mundum(s, t, ZEPHYRUM, &x, &z);
+        s->profunditas = _minor(s->profunditas, _a_viis(r, x, y, z)
+            - VIA_LIBERA);
+    }
+    munia_ad_mundum(s, s->longitudo / II, ZEPHYRUM, &t, &medium);
+    _distantias_implere(o, r, s, t, medium);
+    redde VERUM;
+}
+
+
+/* ==================================================
+ * Partes et stationes
+ * ================================================== */
+
+/* partes quae ipsae in solo stant et transitum impediunt */
+interior b32
+_stat (
+    constans MuniaPositura* p)
+{
+    redde p->genus == MUNIA_PARS_CAPUT_PUTEI || p->genus
+        == MUNIA_PARS_ALVEUS || p->genus == MUNIA_PARS_SITULA
+        || p->genus == MUNIA_PARS_FURNUS || p->genus == MUNIA_PARS_MENSA
+        || p->genus == MUNIA_PARS_LIGNA || p->genus
+               == MUNIA_PARS_SACCI;
+}
+
+/* an pars libere in area stet: viis, muris, colloquentibus cedit */
+interior b32
+_in_area_vacat (
+          constans Oppidum* o,
+      constans OppidumRete* r,
+       constans MuniaSedes* s,
+    constans MuniaPositura* p)
+{
+    s32 n;
+    s32 k;
+
+    per (n = -I; n <= I; n++)
+    {
+        s32 x;
+        s32 z;
+
+        munia_ad_mundum(s, p->t + n * p->semi, p->d, &x, &z);
+        si (_a_viis(r, x, s->y, z) < VIA_LIBERA + p->profunditas / II)
+        {
+            redde FALSUM;
+        }
+        /* oppidum_obstaculum puteum ipsum numerat: muri ergo solum
+         * ultra eum quaeruntur */
+        si (   p->genus != MUNIA_PARS_CAPUT_PUTEI
+            && oppidum_obstaculum(o, x, z) < II && oppidum_in_aedificio(
+                   o, x, z) >= ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+        per (k = ZEPHYRUM; k < r->stationum; k++)
+        {
+            constans OppidumRetisStatio* e = &r->stationes[k];
+
+            si (   e->genus != OPPIDUM_STATIO_PUTEUS
+                && _longitudo(e->x - x, e->z - z) < e->radius
+                       + p->profunditas / II)
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    redde VERUM;
+}
+
+/* directio qua plurimae partes putei stant */
+interior vacuum
+_aream_legere (
+        constans Oppidum* o,
+    constans OppidumRete* r,
+     constans MuniaForma* formae,
+              MuniaSedes* s)
+{
+    hic_manens constans s32 DIRECTIONES[PARIETES][II] = {
+        { 0, MUNIA_DIRECTIO }, { MUNIA_DIRECTIO, 0 },
+        { -MUNIA_DIRECTIO, 0 }, { 0, -MUNIA_DIRECTIO }
+    };
+    MuniaPositura partes[MUNIA_PARTES_MAXIMAE];
+              s32 optima  = ZEPHYRUM;
+              s32 summa   = -I;
+              s32 k;
+              s32 i;
+
+    memset(s, ZEPHYRUM, magnitudo(*s));
+    s->genus        = MUNIA_SEDES_LIBERA;
+    s->y            = o->area.y;
+    s->longitudo    = OPPIDUM_PUTEI_RADIUS;
+    s->profunditas  = OPPIDUM_PUTEI_RADIUS;
+    s->altitudo     = LONGINQUUM;
+    oppidum_puteum_locare(o, &s->x, &s->z);
+    _distantias_implere(o, r, s, s->x, s->z);
+    per (k = ZEPHYRUM; k < PARIETES; k++)
+    {
+        s32 n;
+        s32 bonae = ZEPHYRUM;
+
+        s->d_x = DIRECTIONES[k][ZEPHYRUM];
+        s->d_z = DIRECTIONES[k][I];
+        n = munia_partes_disponere(MUNIA_PUTEUS, s, formae, ZEPHYRUM,
+            partes);
+        per (i = ZEPHYRUM; i < n; i++)
+        {
+            bonae += _in_area_vacat(o, r, s, &partes[i]);
+        }
+        si (bonae > summa)
+        {
+            summa   = bonae;
+            optima  = k;
+        }
+    }
+    s->d_x = DIRECTIONES[optima][ZEPHYRUM];
+    s->d_z = DIRECTIONES[optima][I];
+}
+
+interior s32
+_altitudo (
+         constans Oppidum* o,
+    constans OppidumMunia* m,
+                      s32  sedes,
+                      s32  x,
+                      s32  z)
+{
+    s32 y = m->sedes[sedes].y;
+
+    si (m->aedificia[sedes] >= ZEPHYRUM)
+    {
+        (vacuum)oppidum_viam_legere(o,
+            o->aedificia[m->aedificia[sedes]].series, x, z, &y);
+    }
+    redde y;
+}
+
+interior vacuum
+_locum_transferre (
+        constans Oppidum* o,
+    constans OppidumRete* r,
+            OppidumMunia* m,
+                     s32  locus)
+{
+             MuniaLocus* l      = &m->munia->loci[locus];
+    constans MuniaSedes* s      = &m->sedes[l->sedes];
+                    s32  prima  = m->rerum;
+                    s32  k;
+                    s32  i;
+
+    per (k = ZEPHYRUM; k < l->partium; k++)
+    {
+        constans MuniaPositura* p = &l->partes[k];
+               OppidumMuniaRes* e = &m->res[m->rerum];
+
+        si (   s->genus == MUNIA_SEDES_LIBERA && _stat(p)
+            && p->genus != MUNIA_PARS_CAPUT_PUTEI
+            && !_in_area_vacat(o, r, s, p))
+        {
+            perge;
+        }
+        e->locus     = locus;
+        e->positura  = *p;
+        e->d_x       = s->d_x;
+        e->d_z       = s->d_z;
+        munia_ad_mundum(s, p->t, p->d, &e->x, &e->z);
+        e->y = _altitudo(o, m, l->sedes, e->x + s->d_x * XVI
+            / MUNIA_DIRECTIO, e->z + s->d_z * XVI / MUNIA_DIRECTIO);
+        m->rerum++;
+    }
+    per (k = ZEPHYRUM; k < l->stationum; k++)
+    {
+        OppidumMuniaStatio* e       = &m->stationes[m->stationum++];
+               MuniaStatio* q       = &l->stationes[k];
+                       s32  minima  = LONGINQUUM;
+
+        q->y        = _altitudo(o, m, l->sedes, q->x, q->z);
+        e->locus    = locus;
+        e->pars     = -I;
+        e->radius   = OPPIDUM_MUNIA_CORPUS;
+        e->punctum  = _punctum_proximum(r, q->x, q->y, q->z);
+        e->statio   = *q;
+        per (i = prima; i < m->rerum; i++)
+        {
+            s32 d = _longitudo(m->res[i].x - q->x, m->res[i].z - q->z);
+
+            si (_stat(&m->res[i].positura) && d < minima)
+            {
+                minima   = d;
+                e->pars  = i;
+            }
+        }
+    }
+}
+
+
+/* ==================================================
+ * Publica
+ * ================================================== */
+
+OppidumMunia*
+oppidum_munia_struere (
+                 Piscina* piscina,
+        constans Oppidum* o,
+    constans OppidumRete* rete,
+     constans MuniaForma* formae)
+{
+    OppidumMunia* m;
+    MuniaPetitio  p;
+             s32  k;
+
+    si (!piscina || !o || !rete || !formae)
+    {
+        redde NIHIL;
+    }
+    m = (OppidumMunia*)piscina_conari_allocare(piscina, magnitudo(*m));
+    si (!m)
+    {
+        redde NIHIL;
+    }
+    memset(m, ZEPHYRUM, magnitudo(*m));
+    m->sedes = (MuniaSedes*)piscina_conari_allocare(piscina,
+        (OPPIDUM_AEDIFICIA_MAXIMA + I) * magnitudo(MuniaSedes));
+    m->aedificia = (s32*)piscina_conari_allocare(piscina,
+        (OPPIDUM_AEDIFICIA_MAXIMA + I) * magnitudo(s32));
+    m->res = (OppidumMuniaRes*)piscina_conari_allocare(piscina,
+        MUNIA_LOCI_MAXIMI * MUNIA_PARTES_MAXIMAE
+        * magnitudo(OppidumMuniaRes));
+    m->stationes = (OppidumMuniaStatio*)piscina_conari_allocare(piscina,
+        MUNIA_LOCI_MAXIMI * MUNIA_STATIONES_MAXIMAE
+        * magnitudo(OppidumMuniaStatio));
+    si (!m->sedes || !m->aedificia || !m->res || !m->stationes)
+    {
+        redde NIHIL;
+    }
+    si (o->area.adest)
+    {
+        _aream_legere(o, rete, formae, &m->sedes[ZEPHYRUM]);
+        m->aedificia[ZEPHYRUM]  = -I;
+        m->sedium               = I;
+    }
+    per (k = ZEPHYRUM; k < o->aedificiorum; k++)
+    {
+        si (_faciem_legere(o, rete, k, &m->sedes[m->sedium]))
+        {
+            m->aedificia[m->sedium++] = k;
+        }
+    }
+    per (k = ZEPHYRUM; k < rete->ianuarum; k++)
+    {
+        si (   m->domuum < OPPIDUM_MUNIA_DOMUS_MAXIMAE
+            && rete->ianuae[k].punctum >= ZEPHYRUM
+            && o->aedificia[rete->ianuae[k].aedificium].genus
+                   == OPPIDUM_DOMUS)
+        {
+            m->ianuae[m->domuum++] = k;
+        }
+    }
+    memset(&p, ZEPHYRUM, magnitudo(p));
+    p.semen                   = o->praecepta.semen;
+    p.sedium                  = m->sedium;
+    p.sedes                   = m->sedes;
+    p.formae                  = formae;
+    p.copia[MUNIA_PUTEUS]     = o->area.adest ? I : ZEPHYRUM;
+    p.copia[MUNIA_PISTRINUM]  = I;
+    p.domuum                  = m->domuum;
+    m->munia                  = munia_struere(piscina, &p);
+    si (!m->munia)
+    {
+        redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < m->munia->locorum; k++)
+    {
+        _locum_transferre(o, rete, m, k);
+    }
+    redde m;
+}
+
+vacuum
+oppidum_munia_occupare (
+                  Oppidum* o,
+    constans OppidumMunia* m)
+{
+    s32 k;
+
+    si (!o || !m)
+    {
+        redde;
+    }
+    o->occupatorum = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < m->rerum
+         && o->occupatorum < OPPIDUM_OCCUPATA_MAXIMA; k++)
+    {
+        constans MuniaPositura* p = &m->res[k].positura;
+        s32 sedes = m->munia->loci[m->res[k].locus].sedes;
+        s32 domus = m->aedificia[sedes];
+        OppidumOccupatum* e = &o->occupata[o->occupatorum];
+
+        si (   !_stat(p)
+            || (domus < ZEPHYRUM && p->genus != MUNIA_PARS_CAPUT_PUTEI))
+        {
+            perge;
+        }
+        memset(e, ZEPHYRUM, magnitudo(*e));
+        e->aedificium   = domus;
+        e->superior     = FALSUM;
+        e->t0           = domus < ZEPHYRUM ? ZEPHYRUM : p->t - p->semi;
+        e->t1           = domus < ZEPHYRUM ? ZEPHYRUM : p->t + p->semi;
+        e->altitudo     = p->altitudo;
+        e->profunditas  = p->profunditas;
+        o->occupatorum++;
+    }
+}
+
+s32
+oppidum_munia_iudicare (
+         constans Oppidum* o,
+     constans OppidumRete* rete,
+    constans OppidumMunia* m)
+{
+    s32 vitia = ZEPHYRUM;
+    s32 k;
+
+    si (!o || !rete || !m)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < m->rerum; k++)
+    {
+        constans OppidumMuniaRes* e = &m->res[k];
+
+        si (!_stat(&e->positura))
+        {
+            perge;
+        }
+        vitia += _a_viis(rete, e->x, e->y, e->z) < VIA_LIBERA
+            + e->positura.profunditas / II - II;
+        vitia += oppidum_in_aedificio(o, e->x, e->z) >= ZEPHYRUM;
+        vitia += oppidum_in_scalis(o, e->x, e->z,
+            e->positura.profunditas
+            / II);
+    }
+    per (k = ZEPHYRUM; k < m->stationum; k++)
+    {
+        constans MuniaStatio* e = &m->stationes[k].statio;
+
+        vitia += m->stationes[k].punctum < ZEPHYRUM;
+        vitia += oppidum_obstaculum(o, e->x, e->z)
+            < OPPIDUM_MUNIA_CORPUS - II;
+        vitia += oppidum_in_scalis(o, e->x, e->z, OPPIDUM_MUNIA_CORPUS
+            / II);
+    }
+    redde _maior(vitia, ZEPHYRUM);
+}
