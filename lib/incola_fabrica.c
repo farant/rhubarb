@@ -5,6 +5,7 @@
 #include <string.h>
 
 #define TABULAE_LATUS        DXII
+#define TABULAE_ALTITUDO     MXXIV    /* summa; quanta opus est servatur */
 #define TRIANGULA_MAXIMA     8192u
 #define MARGO                II
 #define GRADUS               (STEREOMETRIA_PI / 180.0f)
@@ -58,13 +59,13 @@ incola_fabrica_creare (
     f->triangula  = (Triangulum*)piscina_allocare_ordinatum(piscina,
         TRIANGULA_MAXIMA * magnitudo(Triangulum), VIII);
     f->pixela     = (i8*)piscina_allocare(piscina,
-        (memoriae_index)(TABULAE_LATUS * TABULAE_LATUS * IV));
+        (memoriae_index)(TABULAE_LATUS * TABULAE_ALTITUDO * IV));
     si (!f->triangula || !f->pixela)
     {
         redde NIHIL;
     }
     memset(f->pixela, CCLV, (memoriae_index)(TABULAE_LATUS
-        * TABULAE_LATUS * IV));
+        * TABULAE_ALTITUDO * IV));
     redde f;
 }
 
@@ -113,7 +114,7 @@ _regionem_petere (
         f->pluteus_x         = ZEPHYRUM;
         f->pluteus_altitudo  = ZEPHYRUM;
     }
-    si (l > TABULAE_LATUS || f->pluteus_y + a > TABULAE_LATUS)
+    si (l > TABULAE_LATUS || f->pluteus_y + a > TABULAE_ALTITUDO)
     {
         f->fracta = VERUM;
         redde FALSUM;

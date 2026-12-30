@@ -8,6 +8,10 @@
  *   -decem: decem oppidani, quini in ordine (sine -exemplar)
  *   -femina: olitrix stans, deinde gradiens
  *   -corvus: corvus vestitus, deinde nudus
+ *   -motus: quinque incolae stantes, loquentes, ambulantes; quadra
+ *       VIA_0000.png ... ad pelliculam (ffmpeg -framerate 30)
+ *   -scriba, -vidua, -diarius: corvus, deinde meles eisdem vestibus
+ *   -motus -corvus: item, corvi (et meles vidua)
  *   -caput: capita sola, prope
  *   -tabula: tabulae colorum quoque VIA_mercator.png, VIA_agricola.png
  * Fenestra semper occulta est; exitus VIA.png.
@@ -22,6 +26,7 @@
 #include "forma_locanda.h"
 #include "imago_png.h"
 #include "incola.h"
+#include "incola_motus.h"
 #include "piscina.h"
 #include "proscaenium.h"
 #include "provenientia.h"
@@ -40,6 +45,10 @@ externus constans ProvenientiaRelatio provenientia_incolae_specimen;
 #define ALTITUDO_EXEMPLARIS  1.85f
 #define ORDINES       X
 #define COLUMNAE      IV
+#define MOVENTES      V
+#define FREQUENTIA    30.0f     /* quadra per secundam */
+#define RADIUS_ORBIS  0.62f
+#define ACTUS_QUADRA  CC        /* quadra per actum */
 
 nomen structura {
     constans character* exemplar;
@@ -51,6 +60,10 @@ nomen structura {
                    b32  decem;
                    b32  femina;
                    b32  corvus;
+                   b32  motus;
+                   b32  scriba;
+                   b32  vidua;
+                   b32  diarius;
 } Optiones;
 
 nomen structura {
@@ -59,6 +72,7 @@ nomen structura {
          Captura  captura;
     FormaLocanda  formae[ORDINES];
              i32  formarum;
+             f32  celeritates[ORDINES];
     FormaLocanda  humus;
 } Cursus;
 
@@ -66,7 +80,7 @@ interior integer
 _usus (vacuum)
 {
     fprintf(stderr,
-        "usage: incolae_specimen [-exemplar GLB] [-caput] [-decem] [-femina] [-corvus]"
+        "usage: incolae_specimen [-exemplar GLB] [-caput] [-decem] [-femina] [-corvus] [-scriba] [-vidua] [-diarius] [-motus]"
         " [-magnitudo WxH]\n"
         "                        [-basis PATH] [-tabula PATH]\n"
         "Draws the townsfolk from four sides to PATH.png, below the"
@@ -101,6 +115,29 @@ _optiones_legere (
         si (strcmp(argv[k], "-femina") == ZEPHYRUM)
         {
             o->femina = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-motus") == ZEPHYRUM)
+        {
+            o->motus = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-scriba") == ZEPHYRUM)
+        {
+            o->scriba  = VERUM;
+            o->corvus  = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-diarius") == ZEPHYRUM)
+        {
+            o->diarius  = VERUM;
+            o->corvus   = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-vidua") == ZEPHYRUM)
+        {
+            o->vidua   = VERUM;
+            o->corvus  = VERUM;
             perge;
         }
         si (strcmp(argv[k], "-corvus") == ZEPHYRUM)
@@ -170,6 +207,56 @@ _gradum_ponere (
     }
 }
 
+/* qui in pellicula moventur */
+interior vacuum
+_moventem_eligere (
+    IncolaePraescriptum* p,
+                    i32  index)
+{
+    hic_manens constans i32 QUI[MOVENTES] = { I, ZEPHYRUM, ZEPHYRUM, II,
+        ZEPHYRUM };
+
+    si (index == II)
+    {
+        incola_olitrix(p);
+    }
+    alioquin si (index == IV)
+    {
+        incola_corvus(p, VERUM);
+    }
+    alioquin
+    {
+        incola_oppidanus(p, QUI[index]);
+    }
+}
+
+interior vacuum
+_corvum_eligere (
+    IncolaePraescriptum* p,
+                    i32  index)
+{
+    commutatio (index)
+    {
+        casus ZEPHYRUM:
+            incola_scriba(p);
+            redde;
+        casus I: casus III:
+            incola_vidua(p);
+            si (index == III)
+            {
+                p->genus    = INCOLAE_GENUS_MELES;
+                p->rostrum  = 1.0f;
+            }
+            redde;
+        casus II:
+            incola_diarius(p);
+            redde;
+        ordinarius:
+            incola_corvus(p, VERUM);
+            redde;
+    }
+}
+
 interior b32
 _formas_parare (
                Cursus* cursus,
@@ -192,7 +279,7 @@ _formas_parare (
         }
         cursus->formarum++;
     }
-    per (k = ZEPHYRUM; k < (o->decem ? (i32)INCOLAE_OPPIDANI
+    per (k = ZEPHYRUM; k < (o->motus ? (i32)MOVENTES : o->decem ? (i32)INCOLAE_OPPIDANI
         : o->femina || o->corvus ? (i32)II : (i32)III); k++)
     {
          constans character* titulus;
@@ -200,9 +287,44 @@ _formas_parare (
                     Statua* statua;
                   character via[CCLVI];
 
-        si (o->decem)
+        si (o->motus)
+        {
+            titulus = "movens";
+            si (o->corvus)
+            {
+                _corvum_eligere(&p, k);
+            }
+            alioquin
+            {
+                _moventem_eligere(&p, k);
+            }
+        }
+        alioquin si (o->decem)
         {
             titulus = incola_oppidanus(&p, k);
+        }
+        alioquin si (o->scriba || o->vidua || o->diarius)
+        {
+            titulus = o->scriba ? "scriba" : o->vidua ? "vidua"
+                : "diarius";
+            si (o->scriba)
+            {
+                incola_scriba(&p);
+            }
+            alioquin si (o->vidua)
+            {
+                incola_vidua(&p);
+            }
+            alioquin
+            {
+                incola_diarius(&p);
+            }
+            si (k)
+            {
+                /* eaedem vestes in mele */
+                p.genus    = INCOLAE_GENUS_MELES;
+                p.rostrum  = 1.0f;
+            }
         }
         alioquin si (o->corvus)
         {
@@ -234,6 +356,13 @@ _formas_parare (
         {
             _gradum_ponere(statua);
         }
+        si (statua && !incola_motus_addere(statua, &p,
+            cursus->piscina))
+        {
+            statua = NIHIL;
+        }
+        cursus->celeritates[cursus->formarum] =
+            incola_motus_celeritas(&p);
         si (!statua || !forma_locanda_facere(cursus->piscina, statua,
             &cursus->formae[cursus->formarum]))
         {
@@ -349,6 +478,111 @@ _pingere (
     redde bene;
 }
 
+/* actus tres: stare, loqui, in orbem ambulare; quadrum quodque
+ * plagula propria */
+interior b32
+_quadrum_movere (
+               Cursus* cursus,
+    constans Optiones* o,
+              Piscina* piscina,
+                  i32  quadrum)
+{
+                StatuaOculus oculus;
+            StatuaPictrixLux lux  = statua_pictrix_lux_ordinaria();
+                   character via[CCLVI];
+          StereometriaVector axis = statua_oculi_axis(0.0f, 8.0f);
+                         i32 actus = quadrum / ACTUS_QUADRA;
+                         f32 t = (f32)(quadrum % ACTUS_QUADRA)
+                             / FREQUENTIA;
+                         f32 distantia = 14.3f;
+                         i32 k;
+
+    si (!pictrix_quadrum_incipere(cursus->pro.pictrix, RGB(CXX, CL,
+        CLXXX)))
+    {
+        redde FALSUM;
+    }
+    memset(&oculus, ZEPHYRUM, magnitudo(oculus));
+    statua_locatae_vacare(cursus->pro.index);
+    forma_locanda_addere(cursus->pro.index, &cursus->humus, 0.0f, 0.0f,
+        0.0f, 0.0f);
+    per (k = ZEPHYRUM; k < MOVENTES; k++)
+    {
+        FormaLocanda* f = &cursus->formae[k];
+                 f32  x = ((f32)k - 2.0f) * 1.72f;
+                 f32  z = 0.0f;
+                 f32  g = (k < II ? 18.0f : k > II ? -18.0f : 0.0f) * PI
+                     / 180.0f;
+
+        si (actus == (i32)INCOLAE_CYCLUS_GRESSUS)
+        {
+            /* in orbem, pes stans non labatur */
+            g  = t * cursus->celeritates[k] / RADIUS_ORBIS + (f32)k
+                * 1.3f;
+            x += RADIUS_ORBIS * (f32)sin((f64)g);
+            z  = RADIUS_ORBIS * (f32)cos((f64)g);
+            g += PI * 0.5f;
+        }
+        statua_positura(f->statua, (s32)actus, t + (f32)k * 1.37f,
+            f->matrices);
+        forma_locanda_addere(cursus->pro.index, f, x, 0.0f, z, g);
+    }
+    oculus.locus = stereometria_vector(0.0f, 0.88f - axis.y
+        * distantia, -axis.z * distantia);
+    oculus.inclinatio       = 8.0f;
+    oculus.campus           = CAMPUS;
+    oculus.prope            = 0.2f;
+    oculus.illuminatum      = VERUM;
+    oculus.lux              = stereometria_vector(-0.45f, 0.9f, 0.85f);
+    lux.nebulae_densitas    = 0.0f;
+    lux.umbrarum_distantia  = distantia + 6.0f;
+    si (statua_locatae_parare(cursus->pro.index, cursus->pro.sp)
+        != ZEPHYRUM || !statua_locatae_scaenam_pingere(cursus->pro.index,
+            cursus->pro.sp, &oculus, ZEPHYRUM, ZEPHYRUM, o->latitudo,
+            o->altitudo, &lux, NIHIL))
+    {
+        redde FALSUM;
+    }
+    sprintf(via, "%.230s_%04u.png", o->basis, (insignatus integer)
+        quadrum);
+    si (!captura_quadrum_scribere(&cursus->captura, cursus->pro.pictrix,
+        piscina, via))
+    {
+        redde FALSUM;
+    }
+    (vacuum)pictrix_praesentare(cursus->pro.pictrix);
+    redde VERUM;
+}
+
+interior b32
+_motus_pingere (
+               Cursus* cursus,
+    constans Optiones* o)
+{
+    /* imagines captae hic, non in piscina pictricis: illa inter quadra
+     * res suas tarde allocat */
+    Piscina* piscina = piscina_generare_dynamicum("incolae_quadra",
+        XVI << XX);
+        b32  bene = piscina != NIHIL;
+        i32  k;
+
+    per (k = ZEPHYRUM; bene && k < (i32)INCOLAE_CYCLI * ACTUS_QUADRA;
+        k++)
+    {
+        bene = _quadrum_movere(cursus, o, piscina, k);
+        piscina_vacare(piscina);
+        /* quadrum relectum in eadem piscina iacebat */
+        cursus->captura.relectum           = NIHIL;
+        cursus->captura.relecti_capacitas  = ZEPHYRUM;
+    }
+    si (piscina)
+    {
+        piscina_destruere(piscina);
+    }
+    imprimere("incolae_specimen: %u quadra\n", (insignatus integer)k);
+    redde bene;
+}
+
 interior b32
 _aperire (
                Cursus* cursus,
@@ -409,7 +643,8 @@ principale (
     }
     alioquin si (_formas_parare(cursus, &o) && _humum_struere(cursus))
     {
-        bene = _pingere(cursus, &o);
+        bene = o.motus ? _motus_pingere(cursus, &o) : _pingere(cursus,
+            &o);
     }
     (vacuum)proscaenium_claudere(&cursus->pro);
     piscina_destruere(piscina);

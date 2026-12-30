@@ -43,6 +43,8 @@ nomen enumeratio {
     INCOLAE_STOLA_POSTERIOR,
     INCOLAE_MANDIBULA,
     INCOLAE_SACCUS,            /* pera ad latus */
+    INCOLAE_PES_SINISTER,      /* cardo in talo */
+    INCOLAE_PES_DEXTER,
     INCOLAE_ARTICULI
 } IncolaeArticulus;
 
@@ -66,6 +68,9 @@ nomen enumeratio {
     INCOLAE_LINTEI,
     INCOLAE_LACERNAE,
     INCOLAE_TRITURAE,          /* lacerna ubi trita est */
+    INCOLAE_PERSPICILLORUM,
+    INCOLAE_AMICULI,
+    INCOLAE_OCULORUM,          /* corvi */
     INCOLAE_COLORES
 } IncolaeColor;
 
@@ -88,6 +93,19 @@ nomen enumeratio {
 #define INCOLAE_VESTIS_SUDARIUM       65536u   /* circum collum */
 #define INCOLAE_VESTIS_LACERNA        131072u  /* longa, aperta */
 #define INCOLAE_VESTIS_PERA           262144u  /* loro transverso */
+#define INCOLAE_VESTIS_BRACAE_AMPLAE  524288u  /* infra collectae */
+#define INCOLAE_VESTIS_FASCIOLAE      1048576u /* manicas tenent */
+#define INCOLAE_VESTIS_RETINACULA     2097152u /* in tergo decussata */
+#define INCOLAE_VESTIS_PERSPICILLA    4194304u /* vitro claro */
+#define INCOLAE_VESTIS_UMBRACULUM     8388608u /* vertice nudo */
+#define INCOLAE_VESTIS_AMPLA          16777216u  /* stola plicata */
+#define INCOLAE_VESTIS_FIBULA         33554432u  /* sub collo */
+#define INCOLAE_VESTIS_AMICULUM       67108864u  /* super bracchia */
+#define INCOLAE_VESTIS_CALAUTICA      134217728u /* cum velo */
+#define INCOLAE_VESTIS_CUCUPHA        268435456u /* lanea, laxa */
+#define INCOLAE_VESTIS_BRACAE_BREVES  536870912u /* ad genua, sartae */
+#define INCOLAE_VESTIS_SACCUS         1073741824u /* mollis, diaria */
+#define INCOLAE_VESTIS_LAXA           2147483648u /* sagum nimis amplum */
 
 /* genus corporis: articuli iidem, partes aliae */
 #define INCOLAE_GENUS_MELES   ZEPHYRUM
@@ -97,6 +115,8 @@ nomen enumeratio {
 #define INCOLAE_RES_NULLA     ZEPHYRUM
 #define INCOLAE_RES_CORBIS    I
 #define INCOLAE_RES_CAROTAE   II
+#define INCOLAE_RES_UMBELLA   III    /* clausa, ad terram */
+#define INCOLAE_RES_DIARIUM   IV     /* plicatum, ostentandum */
 
 /* textura camisiae */
 #define INCOLAE_CAMISIA_VIRGATA   ZEPHYRUM  /* tessellata */
@@ -104,6 +124,8 @@ nomen enumeratio {
 #define INCOLAE_CAMISIA_LINEATA   II
 #define INCOLAE_CAMISIA_FASCIATA  III       /* lanea, ad coxam */
 #define INCOLAE_CAMISIA_NULLA     IV
+#define INCOLAE_CAMISIA_STRIATA   V         /* manicis simplicibus,
+                                            * ad manum longis */
 
 /* mensurae: I = ordinaria */
 nomen structura {
@@ -116,6 +138,7 @@ nomen structura {
     f32 facies;      /* latitudo capitis et rostri */
     f32 aures;
     f32 nutus;       /* gradus: caput deorsum */
+    f32 cauda;       /* corvi: longitudo ventilabri */
     i32 laeva;       /* INCOLAE_RES_* */
     i32 dextra;
     i32 semen;       /* grani pilorum */
@@ -150,6 +173,21 @@ incola_corvus (
     IncolaePraescriptum* p,
                     b32  vestitus);
 
+/* corvus scriba: umbraculum, perspicilla, retinacula, bracae amplae */
+vacuum
+incola_scriba (
+    IncolaePraescriptum* p);
+
+/* corvus puer diaria vendens: cucupha, sagum laxum, bracae breves */
+vacuum
+incola_diarius (
+    IncolaePraescriptum* p);
+
+/* corvus vidua: calautica cum velo, amiculum, stola ampla, umbella */
+vacuum
+incola_vidua (
+    IncolaePraescriptum* p);
+
 #define INCOLAE_OPPIDANI  X
 
 /* decem meles varii, exempla praescripti. Redde: titulus artis, NIHIL
@@ -165,6 +203,17 @@ Statua*
 incola_struere (
     constans IncolaePraescriptum* p,
                          Piscina* piscina);
+
+/* mensurae ad motum computandum, in unitatibus Statuae */
+nomen structura {
+    f32 scala;     /* unitas corporis ordinarii in Statua */
+    f32 crus;      /* a coxa ad talum */
+} IncolaeMensurae;
+
+vacuum
+incola_mensurae (
+    constans IncolaePraescriptum* p,
+                 IncolaeMensurae* m);
 
 /* titulus articuli; NIHIL extra fines */
 constans character*
