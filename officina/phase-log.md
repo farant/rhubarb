@@ -9283,3 +9283,21 @@ Cursor gate 229 on the Mac, Linux list 234.
   before the fix). The number is NOT masked in the comparison: an
   `area non deleta` line means a file was left open.
 - After both: 233 sane, 0 regressed.
+
+## 2026-12-29 - M6 III.1: program arguments (argc, argv)
+
+- The gap named at the end of 2b: an interpreted `main` got 0 and a
+  null argv on every host. The frame push could take arguments since
+  M2; the entry path always passed none.
+- New: `machinula_argumenta_programmatis_ponere` copies the texts
+  into the region's globals (the program may write to them, cannot
+  free them) and `main` gets them each time it is started.
+  `machinula_currere_cum` runs any function with given values; a
+  wrong count is a halt. Both also when the function is native.
+- `interpretare -cursus via -- a b`: everything after `--` belongs to
+  the program. The cursor and the debugger set argv[0] = the suite.
+- main without parameters runs as before; `machinula_currere` still
+  fills other functions' parameters with zeros.
+- Mac: officina 24/24, cursor gate 229, hospes 83/83. In
+  probatio_officina_legatus the expected callee of machinula_currere
+  changed (it now goes through `_currere_cum`).

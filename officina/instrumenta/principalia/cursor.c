@@ -1424,6 +1424,15 @@ principale (
                     um.c                  = "main";
                     titulus_main.datum    = um.mm;
                     titulus_main.mensura  = IV;
+                    /* argv[0] = via suitae, ut nativa titulum suum
+                     * habet */
+                    {
+                        constans character* titulus_programmatis =
+                            suita;
+
+                        (vacuum)machinula_argumenta_programmatis_ponere(
+                            machinula, I, &titulus_programmatis);
+                    }
                     fructus = machinula_currere(machinula,
                         titulus_main);
                 }

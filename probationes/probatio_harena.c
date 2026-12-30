@@ -305,23 +305,32 @@ _sectio_personae (
     constitutio_destruere(tabula);
 }
 
+hic_manens HarenaSonus _sonus;
+hic_manens Pugna _pugna;
+
+interior vacuum
+_tacitam_parare (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    memset(&_sonus, ZEPHYRUM, magnitudo(_sonus));
+    memset(&_pugna, ZEPHYRUM, magnitudo(_pugna));
+}
+
 /* ludus sine sono: exitus numquam apertus omnia tacens accipit */
 interior vacuum
 _sectio_tacita (
     CredoContextus* c)
 {
-    hic_manens HarenaSonus sonus;
-    hic_manens       Pugna pugna;
-
     (vacuum)c;
     CREDO_GRADUS("sonus non apertus tacet nec ruit");
-    pugna.eventuum = I;
-    harena_sonum_rei(&sonus, HARENA_SONUS_ASPERGO);
-    harena_sonum_gradui(&sonus, &pugna);
-    harena_sonum_claudere(&sonus);
-    CREDO_FALSUM(harena_sonum_in_alieno(&sonus, NIHIL));
-    harena_sonum_rei(&sonus, HARENA_SONUS_NUMMUS);
-    CREDO_FALSUM(sonus.proprius.apertus);
+    _pugna.eventuum = I;
+    harena_sonum_rei(&_sonus, HARENA_SONUS_ASPERGO);
+    harena_sonum_gradui(&_sonus, &_pugna);
+    harena_sonum_claudere(&_sonus);
+    CREDO_FALSUM(harena_sonum_in_alieno(&_sonus, NIHIL));
+    harena_sonum_rei(&_sonus, HARENA_SONUS_NUMMUS);
+    CREDO_FALSUM(_sonus.proprius.apertus);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
@@ -329,7 +338,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "acta", _sectio_acta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tabella", _sectio_tabella, NIHIL, NIHIL, NIHIL, NIHIL },
     { "personae", _sectio_personae, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "sonum tacitum", _sectio_tacita, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sonum tacitum", _sectio_tacita, _tacitam_parare, NIHIL, NIHIL,
+        NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
