@@ -104,7 +104,7 @@
                       unda_scintillae"/>
     <familia titulus="aliger" utitur="mundus"
              descriptio="persona machina alata pedibus acta volat"
-             moduli="aliger aliger_constitutio aliger_lusor aliger_statua sessor_positura
+             moduli="aliger aliger_constitutio aliger_lusor aliger_statua aliger_vocatio sessor_positura
                       arborum_comae"/>
     <familia titulus="muri" moduli="muri muri_aureum muri_materia muri_statua"
              descriptio="murus lapideus per cellulas: ruina per aetates, statua, texturae; castellum nescit"

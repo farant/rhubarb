@@ -114,8 +114,8 @@ _sectio_volatus (
     CREDO_VERUM(aliger_lusor_recessus(&t->u) > 1.4f);
 
     CREDO_GRADUS("extra tabulam non dimittitur");
-    aliger_lusor_descendere(&t->u);
-    _gradi(t, V);
+    CREDO_VERUM(!aliger_lusor_descendere(&t->u));
+    _gradi(t, XXX);
     CREDO_VERUM(aliger_lusor_vehitur(&t->u));
 }
 
@@ -125,27 +125,279 @@ _sectio_descensus (
 {
     Theatrum* t = _theatrum(c);
 
-    CREDO_GRADUS("in solo: machina manet, persona prope est");
+    CREDO_GRADUS("in solo: persona saltat iuxta machinam, haec manet");
     CREDO_VERUM(aliger_lusor_evocare(&t->u, &t->l));
     _gradi(t, X);
-    aliger_lusor_descendere(&t->u);
-    _gradi(t, II);
+    CREDO_VERUM(aliger_lusor_descendere(&t->u));
+    _gradi(t, V);
+    CREDO_VERUM(aliger_lusor_vehitur(&t->u));
+    CREDO_VERUM(aliger_lusor_sedet(&t->u) < 1.0f);
+    _gradi(t, XL);
+    CREDO_VERUM(fabs((f64)(t->l.corpus.x - t->u.machina.x)) > 1.0);
+    CREDO_VERUM(t->l.corpus.y < 0.01f);
     CREDO_VERUM(!aliger_lusor_vehitur(&t->u));
     CREDO_VERUM(!t->l.corpus.fertur);
     CREDO_VERUM(t->u.adest);
     CREDO_VERUM(aliger_lusor_prope(&t->u, &t->l));
     CREDO_VERUM(aliger_lusor_ascendere(&t->u, &t->l));
 
-    CREDO_GRADUS("in aere: desilit, machina evanescit");
+    CREDO_GRADUS("ascendens nec saltu subito nec alis ex eadem bulla");
+    t->l.saltus_manus = VERUM;
+    {
+        f32 maximus = 0.0f;
+        i32 k;
+
+        per (k = ZEPHYRUM; k < 60; k++)
+        {
+            f32 x = t->l.corpus.x;
+            f32 y = t->l.corpus.y;
+            f32 d;
+
+            _gradi(t, I);
+            d = (f32)sqrt((f64)((t->l.corpus.x - x)
+                * (t->l.corpus.x - x) + (t->l.corpus.y - y)
+                * (t->l.corpus.y - y)));
+            maximus = d > maximus ? d : maximus;
+        }
+        CREDO_VERUM(maximus < 0.25f);
+    }
+    CREDO_F32_PROXIMUS(aliger_lusor_sedet(&t->u), 1.0f, 0.001f);
+    CREDO_VERUM(!t->u.machina.quatit && !t->u.machina.volat);
+    t->l.saltus_manus = FALSUM;
+    _gradi(t, II);
+    t->l.saltus_manus = VERUM;
+    _gradi(t, XX);
+    CREDO_VERUM(t->u.machina.quatit);
+    t->l.saltus_manus = FALSUM;
+
+    CREDO_GRADUS("in aere: ante descendendum est, iussum non manet");
     t->u.machina.y = 9.0f;
     aliger_emittere(&t->u.machina, 12.0f);
     _gradi(t, II);
     CREDO_VERUM(t->u.machina.volat);
-    aliger_lusor_descendere(&t->u);
+    CREDO_VERUM(!aliger_lusor_descendere(&t->u));
+    _gradi(t, XL);
+    CREDO_VERUM(aliger_lusor_vehitur(&t->u));
+
+    CREDO_GRADUS("celeriter volvens frenat, deinde dimittit");
+    t = _theatrum(c);
+    CREDO_VERUM(aliger_lusor_evocare(&t->u, &t->l));
+    t->u.machina.celeritas = 9.0f;
     _gradi(t, II);
-    CREDO_VERUM(!aliger_lusor_vehitur(&t->u));
-    CREDO_VERUM(!t->u.adest);
-    CREDO_VERUM(t->l.corpus.y > 5.0f);
+    CREDO_VERUM(aliger_lusor_descendere(&t->u));
+    _gradi(t, III);
+    CREDO_VERUM(aliger_lusor_vehitur(&t->u));
+    _gradi(t, 240);
+    CREDO_VERUM(!aliger_lusor_vehitur(&t->u) && t->u.adest);
+}
+
+/* terra ficta vocationis: murus altus x > murus, aqua z < aqua */
+nomen structura {
+    f32 murus;
+    f32 aqua;
+    f32 insula;     /* > 0: extra hunc radium circa 0 abyssus -40 */
+    f32 clivus;     /* altitudo per unitatem versus +x */
+} Terra;
+
+interior b32
+_terra (
+    vacuum* datum,
+       f32  x,
+       f32  z,
+       f32* y,
+       b32* aqua)
+{
+    constans Terra* t = (constans Terra*)datum;
+
+    *y     = x > t->murus ? 30.0f : x * t->clivus;
+    *aqua  = z < t->aqua;
+    si (t->insula > 0.0f && x * x + z * z > t->insula * t->insula)
+    {
+        *y = -40.0f;
+    }
+    redde VERUM;
+}
+
+nomen structura {
+    b32 advenit;
+    b32 volvit;
+    b32 labitur;
+    f32 secundae;
+    f32 saltus;      /* motus maximus per s */
+    f32 infra;       /* altitudo minima supra solum */
+} Adventus;
+
+/* persona a (0, 0) celeritate @celeritas versus +z it per @it s */
+interior Adventus
+_advocare (
+    Terra* terra,
+      f32  celeritas,
+      f32  it,
+      f32  dt,
+   Aliger* a,
+      f32* z)
+{
+    AligerVocatio v;
+     AligerCampus campus;
+         Adventus r;
+              f32 y;
+              b32 aqua;
+
+    memset(&r, ZEPHYRUM, magnitudo(r));
+    memset(&campus, ZEPHYRUM, magnitudo(campus));
+    campus.terra = _terra;
+    campus.datum = terra;
+    aliger_initiare(a, NIHIL);
+    *z = 0.0f;
+    si (!aliger_vocationem_incipere(&v, a, FALSUM, &campus, 0.0f, 0.0f,
+        0.0f, 0.0f, 180.0f))
+    {
+        redde r;
+    }
+    dum (r.secundae < 30.0f && !r.advenit)
+    {
+        f32 x_prior = a->x;
+        f32 y_prior = a->y;
+        f32 z_prior = a->z;
+        f32 d;
+
+        *z  += r.secundae < it ? celeritas * dt : 0.0f;
+        r.advenit = !aliger_vocationem_gradi(&v, a, &campus, 0.0f, 0.0f,
+            *z, dt);
+        r.secundae  += dt;
+        r.volvit    = r.volvit
+            || v.modus == ALIGER_VOCATIO_VOLVITUR;
+        r.labitur   = r.labitur || v.modus == ALIGER_VOCATIO_LABITUR;
+        d = (f32)sqrt((f64)((a->x - x_prior) * (a->x - x_prior)
+            + (a->y - y_prior) * (a->y - y_prior)
+            + (a->z - z_prior) * (a->z - z_prior))) / dt;
+        r.saltus = d > r.saltus ? d : r.saltus;
+        (vacuum)_terra(terra, a->x, a->z, &y, &aqua);
+        r.infra = a->y - y < r.infra ? a->y - y : r.infra;
+    }
+    redde r;
+}
+
+interior vacuum
+_sectio_vocatio (
+    CredoContextus* c)
+{
+    hic_manens constans f32 GRADUS_VARII[III] = {
+        0.0083333f, 0.0166667f, 0.0333333f
+    };
+    Adventus r;
+       Terra terra;
+      Aliger a;
+         f32 z;
+         i32 k;
+
+    (vacuum)c;
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        f32 dt = GRADUS_VARII[k];
+
+        CREDO_GRADUS("planum: a tergo volvitur et iuxta personam stat");
+        terra.murus   = 1000.0f;
+        terra.aqua    = -1000.0f;
+        terra.insula  = 0.0f;
+        terra.clivus  = 0.0f;
+        r             = _advocare(&terra, 0.0f, 0.0f, dt, &a, &z);
+        imprimere("  planum %.1f s, %.1f u/s, ad %.2f %.2f\n",
+            (f64)r.secundae, (f64)r.saltus, (f64)a.x, (f64)a.z);
+        CREDO_VERUM(r.advenit && r.volvit && !r.labitur);
+        CREDO_VERUM(r.secundae < 4.0f && r.saltus < 16.0f);
+        CREDO_VERUM(a.x * a.x + a.z * a.z < 9.0f);
+        CREDO_VERUM(a.z < 0.0f && a.celeritas == 0.0f && !a.volat);
+
+        CREDO_GRADUS("persona currens: machina eam assequitur");
+        r = _advocare(&terra, 9.0f, 5.0f, dt, &a, &z);
+        imprimere("  currens %.1f s, %.1f u/s\n", (f64)r.secundae,
+            (f64)r.saltus);
+        CREDO_VERUM(r.advenit);
+        CREDO_VERUM(a.x * a.x + (a.z - z) * (a.z - z) < 30.0f);
+
+        CREDO_GRADUS("in clivo arduo: iuxta personam in clivo stat");
+        terra.clivus  = 1.1f;
+        r             = _advocare(&terra, 0.0f, 0.0f, dt, &a, &z);
+        imprimere("  arduum %.1f s, %.1f u/s, ad %.2f %.2f %.2f\n",
+            (f64)r.secundae, (f64)r.saltus, (f64)a.x, (f64)a.y,
+            (f64)a.z);
+        CREDO_VERUM(r.advenit && r.secundae < 8.0f && !a.volat);
+        CREDO_VERUM(a.x * a.x + a.z * a.z < 9.0f);
+        CREDO_VERUM(a.y < 2.5f && a.y > -2.5f && r.infra > -0.01f);
+
+        CREDO_GRADUS("in praecipitio: non venit");
+        terra.clivus  = 3.0f;
+        r             = _advocare(&terra, 0.0f, 0.0f, dt, &a, &z);
+        CREDO_VERUM(!r.advenit && r.secundae == 0.0f);
+        terra.clivus  = 0.0f;
+
+        CREDO_GRADUS("aqua a tergo: super eam allabitur");
+        terra.aqua  = -4.0f;
+        r           = _advocare(&terra, 0.0f, 0.0f, dt, &a, &z);
+        imprimere("  aqua %.1f s, %.1f u/s\n", (f64)r.secundae,
+            (f64)r.saltus);
+        CREDO_VERUM(r.advenit && r.secundae < 8.0f);
+        CREDO_VERUM(!a.volat && !a.in_aqua && r.infra > -0.01f);
+
+        CREDO_GRADUS("in cacumine parvo: allabitur, in summo stat");
+        terra.aqua    = -1000.0f;
+        terra.insula  = 5.0f;
+        r             = _advocare(&terra, 0.0f, 0.0f, dt, &a, &z);
+        imprimere("  cacumen %.1f s, %.1f u/s\n", (f64)r.secundae,
+            (f64)r.saltus);
+        CREDO_VERUM(r.advenit && r.labitur && r.secundae < 8.0f);
+        CREDO_F32_PROXIMUS(a.y, 0.0f, 0.001f);
+        CREDO_VERUM(r.infra > -0.01f && r.saltus < 40.0f);
+
+        CREDO_GRADUS("in mari: in aqua iuxta personam natat");
+        terra.insula  = 0.0f;
+        terra.aqua    = 1000.0f;
+        r             = _advocare(&terra, 0.0f, 0.0f, dt, &a, &z);
+        CREDO_VERUM(r.advenit && a.in_aqua && !a.volat);
+
+        CREDO_GRADUS("in columna: locus nullus, non venit");
+        terra.aqua    = -1000.0f;
+        terra.insula  = 0.5f;
+        r             = _advocare(&terra, 0.0f, 0.0f, dt, &a, &z);
+        CREDO_VERUM(!r.advenit && r.secundae == 0.0f);
+    }
+}
+
+interior vacuum
+_sectio_vocata (
+    CredoContextus* c)
+{
+    Theatrum* t = _theatrum(c);
+         i32  k;
+
+    CREDO_GRADUS("vocata venit, persona interim libera est");
+    CREDO_VERUM(aliger_lusor_vocare(&t->u, &t->l));
+    CREDO_VERUM(!aliger_lusor_vocare(&t->u, &t->l));
+    CREDO_VERUM(t->u.adest && !aliger_lusor_vehitur(&t->u));
+    per (k = ZEPHYRUM; k < 600
+        && t->u.vocatio.modus != ALIGER_VOCATIO_QUIETA; k++)
+    {
+        _gradi(t, I);
+        CREDO_VERUM(!t->l.corpus.fertur);
+    }
+    CREDO_VERUM(k < 300);
+    CREDO_VERUM(aliger_lusor_prope(&t->u, &t->l));
+    CREDO_VERUM(!aliger_lusor_vocare(&t->u, &t->l));
+
+    CREDO_GRADUS("ascenditur, manet ubi relicta est, iterum vocatur");
+    CREDO_VERUM(aliger_lusor_ascendere(&t->u, &t->l));
+    _gradi(t, XL);
+    CREDO_VERUM(t->l.corpus.fertur);
+    CREDO_VERUM(aliger_lusor_descendere(&t->u));
+    _gradi(t, XL);
+    CREDO_VERUM(!t->l.corpus.fertur && t->u.adest);
+    (vacuum)mundus_lusor_ponere(&t->l, 20.0f, 30.0f);
+    _gradi(t, 120);
+    CREDO_VERUM(!aliger_lusor_prope(&t->u, &t->l));
+    CREDO_VERUM(aliger_lusor_vocare(&t->u, &t->l));
+    _gradi(t, 480);
+    CREDO_VERUM(aliger_lusor_prope(&t->u, &t->l));
 }
 
 interior vacuum
@@ -376,7 +628,21 @@ _sectio_sessor (
         sedes.manus[k] = stereometria_punctum_transformare(l.locatio,
             stereometria_vector(x * 1.5f, 1.5f, 0.45f), NIHIL);
     }
-    sessor_posituram_locare(p, &sedes, facies, &l);
+    CREDO_GRADUS("mixtio: 0 nihil mutat, paulum paene nihil");
+    {
+        StatuaLocata m = l;
+        StatuaLocata n = l;
+
+        sessor_posituram_locare(p, &sedes, facies, 0.0f, &m);
+        CREDO_VERUM(m.matrices == l.matrices);
+        sessor_posituram_locare(p, &sedes, facies, 0.001f, &n);
+        CREDO_VERUM(_distantia(&n, III,
+            stereometria_punctum_transformare(
+            l.locatio, stereometria_vector(quies[III].e[XII],
+                quies[III].e[XIII], quies[III].e[XIV]), NIHIL))
+                    < 0.01f);
+    }
+    sessor_posituram_locare(p, &sedes, facies, 1.0f, &l);
 
     CREDO_GRADUS("pedes in pedalibus, manus in ansis");
     CREDO_VERUM(_distantia(&l, III, sedes.pedes[ZEPHYRUM]) < 0.02f);
@@ -391,6 +657,8 @@ _sectio_sessor (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "volatus", _sectio_volatus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "descensus", _sectio_descensus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "vocatio", _sectio_vocatio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "vocata", _sectio_vocata, NIHIL, NIHIL, NIHIL, NIHIL },
     { "oculi", _sectio_oculi, NIHIL, NIHIL, NIHIL, NIHIL },
     { "oculus_quietus", _sectio_oculus_quietus, NIHIL, NIHIL, NIHIL,
         NIHIL },

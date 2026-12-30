@@ -39,6 +39,7 @@ declare -a SOURCE_FILES=(
     "lib/aliger.c"
     "lib/aliger_constitutio.c"
     "lib/aliger_lusor.c"
+    "lib/aliger_vocatio.c"
     "lib/ambulator.c"
     "lib/ambulator_antra.c"
     "lib/ambulator_artes.c"

@@ -519,16 +519,20 @@ sessor_posituram_locare (
           SessorPositura* p,
     constans SessorSedes* sedes,
                      f32  facies,
+                     f32  sedet,
             StatuaLocata* locata)
 {
-    StereometriaMatrix forma;
-    StereometriaMatrix inversa;
-    StereometriaVector coxa;
-                   f32 s;
-                   i32 k;
-                   i32 j;
+             StereometriaMatrix  forma;
+             StereometriaMatrix  inversa;
+             StereometriaMatrix  prior    = locata->locatio;
+    constans StereometriaMatrix* stantis  = locata->matrices;
+             StereometriaVector  coxa;
+                            f32  s;
+                            i32  k;
+                            i32  j;
 
-    si (!p->statua || p->statua != locata->statua)
+    si (   !p->statua || p->statua != locata->statua
+        || !(sedet > 0.0f))
     {
         redde;
     }
@@ -608,6 +612,22 @@ sessor_posituram_locare (
         _artum_ponere(p, a, stereometria_punctum_transformare(inversa,
             a->crus ? sedes->pedes[a->latus] : sedes->manus[a->latus],
             NIHIL));
+    }
+    si (sedet < 1.0f && stantis)
+    {
+        /* miscetur in mundo, deinde in spatium sedentis redit */
+        prior = stereometria_multiplicare(inversa, prior);
+        per (k = ZEPHYRUM; k < p->statua->nodorum; k++)
+        {
+            StereometriaMatrix m = stereometria_multiplicare(prior,
+                stantis[k]);
+
+            per (j = ZEPHYRUM; j < XVI; j++)
+            {
+                p->matrices[k].e[j] = m.e[j] + (p->matrices[k].e[j]
+                    - m.e[j]) * sedet;
+            }
+        }
     }
     locata->matrices = p->matrices;
     locata->sphaerae = NIHIL;

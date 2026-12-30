@@ -8,7 +8,8 @@
  * USUS:
  *   ambulator_aligerum_initiare(&a, piscina, &regio, statua, tituli);
  *   ambulator_aligerum_sonare(&a, &ambiens);      (sine: silentium)
- *   bulla: ambulator_aligerum_premere(&a, &lusor);
+ *   bullae: ambulator_aligerum_vocare(&a, &lusor);
+ *           ambulator_aligerum_agere(&a, &lusor);
  *   gradu quoque ante mundum:
  *     ambulator_aligerum_personae(&a, persona, tituli, generatio);
  *     ambulator_aligerum_curare(&a, &lusor, &mores, dt);
@@ -23,6 +24,7 @@
 #include "aliger_lusor.h"
 #include "aliger_statua.h"
 #include "arborum_comae.h"
+#include "delineare_mandata.h"
 #include "piscina.h"
 #include "sessor_positura.h"
 #include "sonus_ambiens.h"
@@ -51,6 +53,8 @@ nomen structura {
              SonusAmbiens* ambiens;      /* NIHIL: silentium */
               SonusBrevis  soni[AMBULATOR_ALIGERI_SONI];
                       f32  aurae_mora;
+                      f32  negata;       /* s: quamdiu signum negatae
+                                          * vocationis manet */
              ArborumComae  comae;
                       f32  sub_mora;     /* s ad inspectionem soli sub
                                           * machina */
@@ -74,14 +78,26 @@ ambulator_aligerum_sonare (
     AmbulatorAliger* a,
        SonusAmbiens* ambiens);
 
-/* bulla: qui vehitur descendit; machina prope stans ascenditur; aliter
- * machina ad personam venit */
+/* machina statim sub persona est et vehit (-aliger 1) */
 vacuum
-ambulator_aligerum_premere (
+ambulator_aligerum_evocare (
     AmbulatorAliger* a,
         MundusLusor* lusor);
 
-/* premere personam ad machinam aut ab ea ferret sine evocatione */
+/* machina a tergo ad personam venit. FALSUM: venire non potest */
+b32
+ambulator_aligerum_vocare (
+    AmbulatorAliger* a,
+        MundusLusor* lusor);
+
+/* bulla agendi: prope stans ascendit, vehens in solo descendit.
+ * VERUM: bulla consumpta */
+b32
+ambulator_aligerum_agere (
+    AmbulatorAliger* a,
+        MundusLusor* lusor);
+
+/* persona nunc ascendere potest */
 b32
 ambulator_aliger_propinquus (
     constans AmbulatorAliger* a,
@@ -131,6 +147,19 @@ ambulator_aligerum_arbores (
           AmbulatorAliger* a,
     constans StatuaLocata* arbores,
                       i32  numerus);
+
+/* "[A] Ride" ubi persona ascendere potest; "No room here" paulisper
+ * ubi machina vocata locum non invenit */
+vacuum
+ambulator_aligerum_signum_pingere (
+    constans AmbulatorAliger* a,
+        constans MundusLusor* lusor,
+                     Mandata* md,
+                         s32  x,
+                         s32  y,
+                         s32  latitudo,
+                         s32  altitudo,
+          constans character* bulla);
 
 vacuum
 ambulator_aligerum_locare (

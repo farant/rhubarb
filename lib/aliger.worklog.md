@@ -95,3 +95,14 @@ next, and how much the camera's pitch moves.
   two steps, and picture, rider and camera all use that (`picta`).
 - After: at most 0.010 u/s per frame and 0.000 degrees, at 30, 60 and
   about 150 frames per second and two uneven patterns.
+
+## 2026-12-30: the machine as a mount
+
+- D-pad right (key G) calls it, A (E) gets on, B (E) gets off. D-pad left stays free, d-pad down stays the cannon. LT + left stick click is gone.
+- `aliger_vocatio` drives the empty machine kinematically, not through `aliger_gradi`: arriving is a promise, flight physics is not. It rolls if a straight line of ground samples is dry and gentle (seven directions behind the camera are tried), otherwise it flies in; a rolling machine that gets stuck or takes 7 s takes off. Branches do not stop it.
+- The place next to the player is chosen again when they walk 3 units on. Water counts only when nothing dry is near. No place at all: the call is refused and nothing changes.
+- A button that got you on must be released before it beats the wings (`saltus_tacet`), and the pad button is hidden from the walker until then.
+- Getting off in the air is refused, so the machine is never lost by hand any more. It still disappears when the player is carried elsewhere while riding (`purgare`).
+- Getting on and off: the body travels on a small arc for 0.45 s and the drawn pose is mixed between walking and sitting per bone, in world space (`sessor_posituram_locare`, `sedet`).
+- Castle hills are steeper than 0.6 per unit, so a call there was refused although the grass was open. Order now: gentle dry spot, steep dry spot (up to 1.3), water. A refused call shows "No room here" for 1.8 s.
+- Facing: it stops facing where the camera looks, not where the walker faces, so the camera does not swing round when you get on.
