@@ -25,13 +25,16 @@ the layers below it, never one above.
    everything. Each has only what it needs itself.
 
 Each header starts with its purpose and, for most modules, a block
-called `USUS` with a longer example. Four small programs show whole
+called `USUS` with a longer example. Five small programs show whole
 games without the walker:
 
 - `tools/iactator.c`: a character, its controls and camera, and throwing.
 - `tools/vulcanus.c`: terrain on its own height function, with its own lake
   and its own list of plants.
 - `tools/tempestas.c`: sky, weather, light and ambient sound.
+- `tools/personae_specimen.c`: figures of the asset library standing,
+  talking and walking. `tools/aves_movere.py` gives the crow and the owl
+  their joints and movement.
 - `probationes/probatio_statua_locatae.c`, section `pictura`: the
   smallest drawing of a scene.
 

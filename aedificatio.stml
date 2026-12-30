@@ -426,6 +426,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/tempestas" provenientia="relatio"/>
   </actio>
+  <!-- personae_specimen: personae cum cyclis suis spectandae
+       (sine ludo) -->
+  <actio titulus="personae_specimen" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/personae_specimen_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/personae_specimen"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/personae_specimen/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/personae_specimen_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/personae_specimen" provenientia="relatio"/>
+  </actio>
   <!-- iactator: demonstratio personae, clavium, oculi, iactus
        (machina Ginger Ale sine ambulatore) -->
   <actio titulus="iactator" genus="institutio">
