@@ -1279,7 +1279,7 @@ hic_manens constans f32 COLOR_UMORIS[TERRENUM_UMOR_GENERA][IV] = {
     { 62.0f, 96.0f, 40.0f, 0.0f },
     { 128.0f, 134.0f, 140.0f, 0.75f },
     { 118.0f, 124.0f, 130.0f, 0.75f },
-    { 150.0f, 178.0f, 190.0f, 0.90f }
+    { 118.0f, 146.0f, 160.0f, 0.90f }
 };
 
 /* MUSCUS et AQUA (terrenum_umor.h) in statuam rupis. Mador materiam

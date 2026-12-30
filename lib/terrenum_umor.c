@@ -20,8 +20,8 @@
 /* exitus aquae: columnae secundum directionem, quota pars rimarum in
  * columna stillet, quota pars earum fons sit; casus longissimus */
 #define COLUMNA         6.5f
-#define PARS_STILLANS   0.20f
-#define PARS_FONTIUM    0.45f
+#define PARS_STILLANS   0.10f
+#define PARS_FONTIUM    0.40f
 #define CASUS_MAXIMUS   7.0f
 
 /* angulus tabulae iacentis: ibi tapes, non linea */
@@ -340,8 +340,8 @@ _rimas_vestire (
     {
         f32 locus     = granitum_iuncturae_locus(iuncturae, II, j);
         f32 copia     = _strepitus(s * 0.55f, (f32)j * 7.31f,
-            RIVUS_MUSCI, semen) - (1.0f - 0.85f * humor);
-        f32 latitudo  = 0.05f + 0.45f * copia;
+            RIVUS_MUSCI, semen) - (1.0f - 0.62f * humor);
+        f32 latitudo  = 0.04f + 0.30f * copia;
         StereometriaVector p[ANGULI_MAXIMI];
         i32 numerus = III;
 
@@ -451,7 +451,7 @@ terrenum_umorem_struere (
                 perge;
             }
             /* iuxta aquam muscus densior */
-            humor += 0.35f * _fascia(1.0f - (distantia - e.semilatus)
+            humor += 0.45f * _fascia(1.0f - (distantia - e.semilatus)
                 / 1.8f);
             _vittam_struere(&c, &iuncturae, &e, t, n, e.semilatus,
                 MADOR_ANTE, (i8)(genus == TERRENUM_MOLES_LAMINA
@@ -462,7 +462,7 @@ terrenum_umorem_struere (
                 perge;
             }
             _vittam_struere(&c, &iuncturae, &e, t, n,
-                0.22f * e.semilatus, AQUA_ANTE, TERRENUM_UMOR_AQUA);
+                0.14f * e.semilatus, AQUA_ANTE, TERRENUM_UMOR_AQUA);
             /* pes: infimum filum prope solum lacunam facit, semel */
             si (   distantia < e.semilatus
                 && lacunarum < LACUNAE_MAXIMAE)
@@ -487,11 +487,13 @@ terrenum_umorem_struere (
             }
         }
         humor = _fascia(humor);
-        si (n.y > IACENS)
+        /* planum laminae rimis parallelum est: tapes solus */
+        si (n.y > IACENS || genus == TERRENUM_MOLES_LAMINA)
         {
             /* tapes supra tabulam eminentem */
-            si (_strepitus(medium.x * 0.8f, medium.z * 0.8f,
-                RIVUS_MUSCI, semen) > 1.0f - 0.65f * humor)
+            si (n.y > IACENS && _strepitus(medium.x * 0.8f,
+                medium.z * 0.8f, RIVUS_MUSCI, semen)
+                > 1.0f - 0.42f * humor)
             {
                 _polygonum_addere(&c, t, III, stereometria_scalare(n,
                     MUSCUS_ANTE), (i8)(_fortuna((s32)floor(
