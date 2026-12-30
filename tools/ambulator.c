@@ -3084,8 +3084,8 @@ _vallis_spirat (
  * tofi */
 interior vacuum
 _graniti_moles_parare (
-                 Cursus* cursus,
-     constans Optiones* optiones)
+               Cursus* cursus,
+    constans Optiones* optiones)
 {
     s64 ante = fenestra_tempus_ms();
 
