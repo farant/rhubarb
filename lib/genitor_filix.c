@@ -103,12 +103,12 @@ hic_manens constans Species PHYLLITIS = {
 };
 
 nomen structura {
-     StatuaStructor* structor;
+      StatuaStructor* structor;
     constans Species* species;
-               Sors  figura;
-                s32  clara;
-                s32  obscura;
-                s32  caulis;
+                Sors  figura;
+                 s32  clara;
+                 s32  obscura;
+                 s32  caulis;
 } Opus;
 
 interior f32
@@ -180,13 +180,13 @@ _pinnam_struere (
     StereometriaVector infra;
 
     medium    = _ultra(origo, d, longitudo * 0.36f);
-    medium.y += longitudo * 0.07f;
+    medium.y  += longitudo * 0.07f;
     a         = _ultra(medium, costa, latitudo * 0.5f);
     b         = _ultra(medium, costa, latitudo * -0.5f);
     apex      = _ultra(origo, d, longitudo);
-    apex.y   -= longitudo * 0.10f;
+    apex.y    -= longitudo * 0.10f;
     infra     = medium;
-    infra.y  -= 1.0f;
+    infra.y   -= 1.0f;
     statua_structor_triangulum(o->structor, materia, origo, a, b,
         infra, NIHIL);
     statua_structor_triangulum(o->structor, materia, a, apex, b,
@@ -210,18 +210,18 @@ _frondem_struere (
     StereometriaVector punctum     = stereometria_vector(
         0.04f * (f32)cos((f64)versus), -0.03f,
         0.04f * (f32)sin((f64)versus));
-                   f32 petiolus    = o->species->petiolus;
-                   f32 gradus      = (1.0f - petiolus) / (f32)pinnae;
-                   f32 prior       = 0.0f;
-    StereometriaVector nodus       = punctum;
+                   f32 petiolus  = o->species->petiolus;
+                   f32 gradus    = (1.0f - petiolus) / (f32)pinnae;
+                   f32 prior     = 0.0f;
+    StereometriaVector nodus     = punctum;
                    i32 k;
 
     per (k = ZEPHYRUM; k <= pinnae; k++)
     {
-        f32 t     = petiolus + gradus * (f32)k;
-        f32 e     = elevatio - lapsus * (prior + t) * 0.5f;
+        f32 t       = petiolus + gradus * (f32)k;
+        f32 e       = elevatio - lapsus * (prior + t) * 0.5f;
         f32 planum  = (f32)cos((f64)e);
-        f32 pars  = (f32)k / (f32)pinnae;
+        f32 pars    = (f32)k / (f32)pinnae;
         f32 forma;
         f32 longa;
 
@@ -281,17 +281,17 @@ _linguam_struere (
     StereometriaVector radix = stereometria_vector(
         0.03f * (f32)cos((f64)versus), -0.03f,
         0.03f * (f32)sin((f64)versus));
-    StereometriaVector punctum  = radix;
-    StereometriaVector dextra   = radix;
-    StereometriaVector sinistra = radix;
-                   f32 petiolus = o->species->petiolus;
+    StereometriaVector punctum   = radix;
+    StereometriaVector dextra    = radix;
+    StereometriaVector sinistra  = radix;
+                   f32 petiolus  = o->species->petiolus;
                    i32 k;
 
     per (k = ZEPHYRUM; k <= partes; k++)
     {
-        f32 pars   = (f32)k / (f32)partes;
-        f32 t      = petiolus + (1.0f - petiolus) * pars;
-        f32 e      = elevatio - lapsus * t;
+        f32 pars  = (f32)k / (f32)partes;
+        f32 t     = petiolus + (1.0f - petiolus) * pars;
+        f32 e     = elevatio - lapsus * t;
         f32 gradus = longitudo * (k == ZEPHYRUM ? petiolus
             : (1.0f - petiolus) / (f32)partes);
         f32 lata   = k == partes ? 0.0f : 0.5f * longitudo * latitudo
@@ -309,11 +309,11 @@ _linguam_struere (
             (f32)cos((f64)e) * (f32)cos((f64)versus),
             (f32)sin((f64)e),
             (f32)cos((f64)e) * (f32)sin((f64)versus)), gradus);
-        d         = _ultra(novum, transversum, lata);
-        s         = _ultra(novum, transversum, -lata);
+        d        = _ultra(novum, transversum, lata);
+        s        = _ultra(novum, transversum, -lata);
         d.y      += lata * 0.35f + (k == partes ? 0.0f : unda);
         s.y      += lata * 0.35f - (k == partes ? 0.0f : unda);
-        infra     = novum;
+        infra    = novum;
         infra.y  -= 1.0f;
         si (k == ZEPHYRUM)
         {
@@ -361,8 +361,8 @@ _filicem_gignere (
     }
     genitor_temporum_pondera(petitio->tempus_anni, pondera);
     /* vere breviores et rectiores; hieme humi iacent */
-    vernum     = pondera[ZEPHYRUM];
-    iacet      = pondera[III] * species->hieme_iacet;
+    vernum  = pondera[ZEPHYRUM];
+    iacet   = pondera[III] * species->hieme_iacet;
     o.clara    = _materiam_temporis(o.structor, species->clara,
         pondera);
     o.obscura  = _materiam_temporis(o.structor, species->obscura,
@@ -450,6 +450,7 @@ genitor_polystichum (vacuum)
 
     redde &GENITOR;
 }
+
 constans Genitor*
 genitor_phyllitis (vacuum)
 {
@@ -461,4 +462,3 @@ genitor_phyllitis (vacuum)
 
     redde &GENITOR;
 }
-

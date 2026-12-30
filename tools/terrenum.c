@@ -118,10 +118,10 @@ nomen structura {
                                        * granitum solum */
                    f32  calor;        /* 0 frigida .. 1 calida */
                    f32  tofus;        /* idem; < 0: nullus */
-    TerrenumTofiLocus* locus;         /* sedes loci tofi */
+     TerrenumTofiLocus* locus;         /* sedes loci tofi */
                    i32  locus_genus;  /* TERRENUM_TOFI_* */
-                   b32 sine_solo;    /* cum -vestita: solum omissum */
-                   b32 castella;     /* situs castellorum notati */
+                   b32  sine_solo;    /* cum -vestita: solum omissum */
+                   b32  castella;     /* situs castellorum notati */
 } Optiones;
 
 /* regio locum monstrat dum programma vivit */
@@ -170,21 +170,21 @@ _optiones_legere (
     integer k;
 
     memset(o, ZEPHYRUM, magnitudo(*o));
-    o->semen       = I;
-    o->latus       = 256.0f;
-    o->pixela      = MXXIV;
-    o->centrum_x   = 128.0f;
-    o->centrum_z   = 128.0f;
-    o->spatium     = 96.0f;
-    o->gyrus       = 30.0f;
-    o->declinatio  = 40.0f;
-    o->passus      = 1.0f;
-    o->vestita     = FALSUM;
-    o->schistus    = -1.0f;
-    o->tofus       = -1.0f;
-    o->locus       = &LOCUS_TOFI;
-    o->locus_genus = TERRENUM_TOFI_LOCORUM;
-    o->sine_solo   = FALSUM;
+    o->semen        = I;
+    o->latus        = 256.0f;
+    o->pixela       = MXXIV;
+    o->centrum_x    = 128.0f;
+    o->centrum_z    = 128.0f;
+    o->spatium      = 96.0f;
+    o->gyrus        = 30.0f;
+    o->declinatio   = 40.0f;
+    o->passus       = 1.0f;
+    o->vestita      = FALSUM;
+    o->schistus     = -1.0f;
+    o->tofus        = -1.0f;
+    o->locus        = &LOCUS_TOFI;
+    o->locus_genus  = TERRENUM_TOFI_LOCORUM;
+    o->sine_solo    = FALSUM;
     per (k = I; k < argc; k++)
     {
         constans character* valor = k + I < argc ? argv[k + I]
@@ -517,11 +517,11 @@ interior TerrenumRegio
 _regionem_parare (
     constans Optiones* o)
 {
-    hic_manens TerrenumPetrae petrae;
-    hic_manens TerrenumTofus tofus;
+        hic_manens TerrenumPetrae petrae;
+         hic_manens TerrenumTofus tofus;
     hic_manens TerrenumTofiFontes fontes;
-                TerrenumRegio regio = ambulator_regio(o->semen,
-                    o->plaga);
+                    TerrenumRegio regio = ambulator_regio(o->semen,
+                        o->plaga);
 
     si (o->schistus >= 0.0f)
     {
@@ -546,8 +546,8 @@ _regionem_parare (
     {
         fprintf(stderr, "terrenum: locus tofi poni non potuit\n");
     }
-    alioquin si (o->locus_genus < TERRENUM_TOFI_LOCORUM
-        && regio.tofus.quota)
+    alioquin si (   o->locus_genus < TERRENUM_TOFI_LOCORUM
+                 && regio.tofus.quota)
     {
         terrenum_tofi_fontes_dare(o->locus, &regio, &fontes);
     }
@@ -632,11 +632,11 @@ _pingere (
     /* situs castellorum in tabula (-castella): primi formam humi in
      * regionem ponunt, omnes notantur */
  CastellaSitusLocus situs[LXIV];
-                s32 situum      = ZEPHYRUM;
-                i32 n           = o->pixela;
-                f32 passus      = o->latus / (f32)n;
-                f32 minima      = 1.0e9f;
-                f32 maxima      = -1.0e9f;
+                s32 situum  = ZEPHYRUM;
+                i32 n       = o->pixela;
+                f32 passus  = o->latus / (f32)n;
+                f32 minima  = 1.0e9f;
+                f32 maxima  = -1.0e9f;
     /* arbores per petram (0 granitum, I schistus) et speciem */
                 i32 census[II][TERRENUM_ARBORES_MAXIMAE];
                 i32 aquae       = ZEPHYRUM;

@@ -79,7 +79,7 @@ nomen structura {
                    f32  semilatus;   /* unitates a medio ad oram */
                    f32  quota;       /* 0 frigida tota; 0.5 finis per
                                       * medium; I tota praeter montes */
-                   f32  altitudinis; /* tot unitates calorem totum
+                   f32 altitudinis; /* tot unitates calorem totum
                                       * tollunt */
 } OrbisClima;
 

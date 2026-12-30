@@ -26,8 +26,8 @@ terrenum_tofi_regioni_dare (
     memset(&regio->tofus, ZEPHYRUM, magnitudo(regio->tofus));
     si (tofus)
     {
-        regio->tofus.quota  = terrenum_tofi_quota;
-        regio->tofus.datum  = tofus;
+        regio->tofus.quota = terrenum_tofi_quota;
+        regio->tofus.datum = tofus;
     }
 }
 
@@ -44,9 +44,10 @@ terrenum_tofi_udum (
                 f32  y,
                 f32  z)
 {
-    constans TerrenumTofiFontes* f = (constans TerrenumTofiFontes*)datum;
-                            f32  udum = 0.0f;
-                            i32  k;
+    constans TerrenumTofiFontes* f =
+        (constans TerrenumTofiFontes*)datum;
+                            f32 udum = 0.0f;
+                            i32 k;
 
     (vacuum)y;
     per (k = ZEPHYRUM; k < f->numerus; k++)
@@ -54,17 +55,17 @@ terrenum_tofi_udum (
         constans TerrenumTofiFons* p = &f->puncta[k];
         constans TerrenumTofiFons* caput = &f->puncta[k
             - k % TERRENUM_TOFI_RIVI_PUNCTA];
-                              f32  dx  = p->x - x;
-                              f32  dz  = p->z - z;
-                              f32  vx  = p->x - caput->x;
-                              f32  vz  = p->z - caput->z;
-                              f32  via = (f32)sqrt((f64)(vx * vx
+                              f32 dx = p->x - x;
+                              f32 dz = p->z - z;
+                              f32 vx = p->x - caput->x;
+                              f32 vz = p->z - caput->z;
+                              f32 via = (f32)sqrt((f64)(vx * vx
                                   + vz * vz)) / UDUM_VIA;
-                              f32  radius = UDUM_RIVI
+                              f32 radius = UDUM_RIVI
                                   + (UDUM_FONTIS - UDUM_RIVI)
                                       * (via < 1.0f ? 1.0f - via
                                           : 0.0f);
-                              f32  u;
+                              f32 u;
 
         si (dx * dx + dz * dz >= radius * radius)
         {

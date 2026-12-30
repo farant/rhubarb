@@ -1249,7 +1249,7 @@ _molis_opus (
     constans MolisIngressus* p = (constans MolisIngressus*)ingressus;
                 MolisExitus* exitus = (MolisExitus*)piscina_allocare(
                     piscina, magnitudo(MolisExitus));
-         TerrenumMolesForma  forma = terrenum_moles_forma_ordinaria();
+         TerrenumMolesForma forma = terrenum_moles_forma_ordinaria();
 
     (vacuum)contextus;
     forma.aperturae    = p->aperturae;
@@ -1393,21 +1393,21 @@ _umorem_vestire (
     }
     per (k = ZEPHYRUM; k < umor->triangula; k++)
     {
-                                 i8  genus = umor->genera[k];
-        constans StereometriaVector* a = umor->anguli + k * III;
+                                 i8  genus  = umor->genera[k];
+        constans StereometriaVector* a      = umor->anguli + k * III;
                  StereometriaVector  n = stereometria_crux(
                      stereometria_subtrahere(a[I], a[ZEPHYRUM]),
                      stereometria_subtrahere(a[II], a[ZEPHYRUM]));
-                                b32  madet = genus
+                                b32 madet = genus
                                     == TERRENUM_UMOR_MADOR_LAMINAE
                                     || genus
                                     == TERRENUM_UMOR_MADOR_FRACTURAE;
-                                 i8  petra = genus
+                                 i8 petra = genus
                                      == TERRENUM_UMOR_MADOR_LAMINAE
                                      ? TERRENUM_MOLES_LAMINA
                                      : TERRENUM_MOLES_FRACTURA;
-                                f32  coordinatae[VI];
-                                i32  j;
+                                f32 coordinatae[VI];
+                                i32 j;
 
         si (materiae[genus] < ZEPHYRUM)
         {

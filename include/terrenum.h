@@ -404,7 +404,7 @@ nomen structura {
                    f32  copia;    /* quanto densior silva in schisto
                                    * (0.2: quinta parte plures;
                                    * negativum: pauciores) */
-                   f32  aetas;    /* aetati arborum in schisto
+                   f32 aetas;    /* aetati arborum in schisto
                                    * additur */
 } TerrenumPetraSoli;
 
@@ -464,8 +464,8 @@ nomen structura {
                     f32 calor;
     /* CLIMA: calor per locum (0 .. 1); ubi datur, pro calore valet.
      * Vocatio PURA sit, datum non mutetur dum regio vivit */
-    TerrenumFormaAltitudo clima;
-         constans vacuum* climatis_datum;
+    TerrenumFormaAltitudo  clima;
+          constans vacuum* climatis_datum;
     /* species arborum: terrenum_speciem_addere sola scribit */
                    i32 specierum;
          TerrenumArbor species[TERRENUM_ARBORES_MAXIMAE];

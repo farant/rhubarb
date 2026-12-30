@@ -104,8 +104,8 @@ _cupressum_gignere (
     constans GenitorPetitio* petitio,
                     Piscina* piscina)
 {
-          constans f32* v        = petitio->valores;
-        StatuaStructor* structor = statua_structor_creare(piscina);
+          constans f32* v         = petitio->valores;
+        StatuaStructor* structor  = statua_structor_creare(piscina);
     StereometriaVector  anuli[ANULI][LATERA];
     StereometriaVector  apex;
                   Sors  sors;
@@ -125,8 +125,8 @@ _cupressum_gignere (
         redde NIHIL;
     }
     genitor_temporum_pondera(petitio->tempus_anni, pondera);
-    clara     = _materia(structor, CLARA, pondera);
-    obscura   = _materia(structor, OBSCURA, pondera);
+    clara    = _materia(structor, CLARA, pondera);
+    obscura  = _materia(structor, OBSCURA, pondera);
     cortex    = statua_structor_materia(structor, 112.0f, 96.0f, 80.0f,
         FALSUM);
     altitudo  = (3.0f + 11.0f * (f32)pow((f64)v[PAR_AETAS], 0.8))
@@ -162,7 +162,7 @@ _cupressum_gignere (
     {
         per (j = ZEPHYRUM; j < LATERA; j++)
         {
-            i32 l = (j + I) % LATERA;
+                           i32 l = (j + I) % LATERA;
             StereometriaVector intus = stereometria_vector(0.0f,
                 anuli[k][j].y, 0.0f);
 
@@ -202,14 +202,14 @@ _cupressum_gignere (
     {
         f32 t = 0.04f + 0.86f * ((f32)k + sors_f32(&sors))
             / (f32)cristae;
-        f32 a = 2.39996f * (f32)k + _inter(&sors, -0.3f, 0.3f);
-        f32 r = radius * _flamma(t);
-        f32 longa = altitudo * _inter(&sors, 0.10f, 0.17f);
-        f32 lata  = radius * _inter(&sors, 0.22f, 0.36f);
-        f32 summa = t + longa / (altitudo - pes);
-        f32 c = (f32)cos((f64)a);
-        f32 s = (f32)sin((f64)a);
-        f32 y = pes + (altitudo - pes) * t;
+        f32 a      = 2.39996f * (f32)k + _inter(&sors, -0.3f, 0.3f);
+        f32 r      = radius * _flamma(t);
+        f32 longa  = altitudo * _inter(&sors, 0.10f, 0.17f);
+        f32 lata   = radius * _inter(&sors, 0.22f, 0.36f);
+        f32 summa  = t + longa / (altitudo - pes);
+        f32 c      = (f32)cos((f64)a);
+        f32 s      = (f32)sin((f64)a);
+        f32 y      = pes + (altitudo - pes) * t;
         f32 p = radius * _flamma(summa > 0.97f ? 0.97f : summa)
             * 1.06f;
         StereometriaVector intus = stereometria_vector(0.0f, y, 0.0f);

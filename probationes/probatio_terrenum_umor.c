@@ -50,7 +50,7 @@ _murum_facere (
         per (j = ZEPHYRUM; j < ALTUS_MURI; j++)
         {
             StereometriaVector p[IV];
-                          i32 k;
+                           i32 k;
 
             per (k = ZEPHYRUM; k < IV; k++)
             {
@@ -104,17 +104,17 @@ _sectio_umor (
                    Piscina* piscina = _piscina();
              TerrenumRegio  regio = terrenum_regio(VII,
                                 ZEPHYRUM);
-            TerrenumPetrae  petrae;
-    TerrenumMolesReticulum  humida;
-    TerrenumMolesReticulum  sicca;
-    TerrenumMolesReticulum  granitum;
-              TerrenumUmor  u;
-              TerrenumUmor  iterum;
-              f32  musci[II]   = { 0.0f, 0.0f };
-              f32  aquae[II]   = { 0.0f, 0.0f };
-              b32  prope       = VERUM;
-              i32  semen;
-              i32  k;
+            TerrenumPetrae petrae;
+    TerrenumMolesReticulum humida;
+    TerrenumMolesReticulum sicca;
+    TerrenumMolesReticulum granitum;
+              TerrenumUmor u;
+              TerrenumUmor iterum;
+                       f32 musci[II]  = { 0.0f, 0.0f };
+                       f32 aquae[II]  = { 0.0f, 0.0f };
+                       b32 prope      = VERUM;
+                       i32 semen;
+                       i32 k;
 
     (vacuum)contextus;
     CREDO_NECESSE (piscina != NIHIL);

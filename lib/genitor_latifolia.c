@@ -248,8 +248,8 @@ _trunci_punctum (
     constans Truncus* t,
                  f32  pars)
 {
-    f32 curva  = t->curva * (f32)sin((f64)(PI_NUMERUS * pars));
-    f32 supra  = t->altitudo * pars;
+    f32 curva = t->curva * (f32)sin((f64)(PI_NUMERUS * pars));
+    f32 supra = t->altitudo * pars;
 
     redde stereometria_vector(
         t->pes.x + t->latus.x * curva + t->nutus.x * supra,
@@ -342,7 +342,7 @@ _pixelum (
 {
      i8* p = imago->pixela + ((memoriae_index)y * imago->latitudo
          + (memoriae_index)x) * IV;
-    i32  c;
+    i32 c;
 
     per (c = ZEPHYRUM; c < III; c++)
     {
@@ -387,8 +387,8 @@ _corticem_pingere (
      s32 y;
      i32 k;
 
-    imago->latitudo  = TEXTURA_LATITUDO;
-    imago->altitudo  = TEXTURA_ALTITUDO;
+    imago->latitudo = TEXTURA_LATITUDO;
+    imago->altitudo = TEXTURA_ALTITUDO;
     imago->pixela    = (i8*)piscina_allocare(piscina,
         (memoriae_index)TEXTURA_LATITUDO * TEXTURA_ALTITUDO * IV);
     si (!imago->pixela)
@@ -446,8 +446,8 @@ _corticem_pingere (
                     + (f32)y * 0.25f, 0.0f, 16.0f);
                 f32 b  = _circuli_distantia((f32)x + flexus
                     - (f32)y * 0.25f, 8.0f, 16.0f);
-                f32 d  = a < b ? a : b;
-                f32 profunda = 0.20f + 0.32f * aetas;
+                f32 d         = a < b ? a : b;
+                f32 profunda  = 0.20f + 0.32f * aetas;
 
                 lux += costae[x];
                 lux += d < 1.2f ? -profunda : (d < 2.4f
@@ -486,10 +486,10 @@ _glebam_foliorum (
                    b32  exterior,
                    b32  in_ramo)
 {
-    f32 m       = mensura * _inter(&o->figura, 0.8f, 1.2f);
-    b32 versa   = sors_f32(&o->figura) < 0.25f;
-    i32 semen   = (i32)sors_intra(&o->figura, 1000000);
-    f32 fatum   = sors_f32(&o->lapsus);
+    f32 m      = mensura * _inter(&o->figura, 0.8f, 1.2f);
+    b32 versa  = sors_f32(&o->figura) < 0.25f;
+    i32 semen  = (i32)sors_intra(&o->figura, 1000000);
+    f32 fatum  = sors_f32(&o->lapsus);
     b32 manet   = fatum >= o->lapsa || (in_ramo
         && fatum < o->retenta && centrum.y < o->retenta_summa);
 
@@ -552,8 +552,8 @@ _ramum_struere (
         longitudo += passus;
     }
     longitudo *= _inter(&o->figura, 0.82f, 1.08f);
-    longitudo  = longitudo < 2.0f * passus ? 2.0f * passus : longitudo;
-    gradus     = longitudo / (f32)RAMI_PARTES;
+    longitudo = longitudo < 2.0f * passus ? 2.0f * passus : longitudo;
+    gradus = longitudo / (f32)RAMI_PARTES;
     puncta[ZEPHYRUM] = origo;
     per (k = ZEPHYRUM; k < RAMI_PARTES; k++)
     {
@@ -568,8 +568,8 @@ _ramum_struere (
             radius * (1.0f - 0.8f * pars_b), IV,
             (f32)k * gradus / TEXTURA_UNITATES,
             (f32)(k + I) * gradus / TEXTURA_UNITATES, FALSUM);
-        directio.y += arcus;
-        directio   = stereometria_normalizare(directio);
+        directio.y  += arcus;
+        directio    = stereometria_normalizare(directio);
     }
     _glebam_foliorum(o, puncta[RAMI_PARTES], gleba * 1.05f,
         o->planities, VERUM, VERUM);
@@ -674,8 +674,8 @@ _caulem_vestire (
     {
         f32 locus   = 0.02f + 0.88f * ((f32)k
             + _inter(&o->figura, 0.0f, 0.5f)) / (f32)nodi;
-        f32 altum   = coma->initium + locus * coma->altitudo;
-        f32 pars    = (altum - t->pes.y) / t->altitudo;
+        f32 altum  = coma->initium + locus * coma->altitudo;
+        f32 pars   = (altum - t->pes.y) / t->altitudo;
         f32 versus = gyrus + (f32)k * (s->oppositi
             ? 0.5f * PI_NUMERUS : 2.39996f)
             + _inter(&o->figura, -0.3f, 0.3f);
@@ -740,7 +740,7 @@ _gignere (
     _mensurare(s, petitio, &mensurae);
     trunci      = trunci < I ? I : trunci;
     o.structor  = statua_structor_creare(piscina);
-    si (!o.structor || !_corticem_pingere(&cortex, s, aetas,
+    si (   !o.structor || !_corticem_pingere(&cortex, s, aetas,
         petitio->semen, piscina))
     {
         redde NIHIL;
@@ -792,8 +792,8 @@ _gignere (
     {
         f32 versus = gyrus + 2.0f * PI_NUMERUS * (f32)k / (f32)trunci
             + _inter(&o.figura, -0.3f, 0.3f);
-        f32 c        = (f32)cos((f64)versus);
-        f32 z        = (f32)sin((f64)versus);
+        f32 c = (f32)cos((f64)versus);
+        f32 z = (f32)sin((f64)versus);
         f32 scala    = trunci > I
             ? _inter(&o.figura, 0.82f, 1.0f) : 1.0f;
         f32 radius   = mensurae.radius_trunci
@@ -981,7 +981,6 @@ genitor_corylus (vacuum)
     redde &GENITOR;
 }
 
-
 constans Genitor*
 genitor_castanea (vacuum)
 {
@@ -1019,7 +1018,8 @@ constans Genitor*
 genitor_genista (vacuum)
 {
     hic_manens constans Genitor GENITOR = {
-        "genista", "broom (yellow in spring)", PARAMETRA_GENISTA, PARAMETRA,
+        "genista", "broom (yellow in spring)", PARAMETRA_GENISTA,
+            PARAMETRA,
         _genista_gignere, NIHIL, NIHIL, FALSUM
     };
 

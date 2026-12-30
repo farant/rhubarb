@@ -64,7 +64,7 @@ _folium_struere (
     };
     StereometriaVector p[VII];
     StereometriaVector infra = basis;
-    i32 k;
+                   i32 k;
 
     infra.y -= 1.0f;
     per (k = ZEPHYRUM; k < VII; k++)
@@ -88,16 +88,16 @@ _hederam_gignere (
     constans GenitorPetitio* petitio,
                     Piscina* piscina)
 {
-       constans f32* v = petitio->valores;
-    StatuaStructor* structor = statua_structor_creare(piscina);
-               Sors sors;
-                f32 pondera[IV];
-                s32 materiae[MATERIAE_FOLII];
-                s32 caulis;
-                i32 rami   = (i32)(v[PAR_RAMI] + 0.5f);
-                i32 folia  = (i32)(v[PAR_FOLIA] + 0.5f);
-                i32 k;
-                i32 j;
+       constans f32* v         = petitio->valores;
+     StatuaStructor* structor  = statua_structor_creare(piscina);
+               Sors  sors;
+                f32  pondera[IV];
+                s32  materiae[MATERIAE_FOLII];
+                s32  caulis;
+                i32  rami   = (i32)(v[PAR_RAMI] + 0.5f);
+                i32  folia  = (i32)(v[PAR_FOLIA] + 0.5f);
+                i32  k;
+                i32  j;
 
     si (!structor)
     {
@@ -135,25 +135,25 @@ _hederam_gignere (
 
         per (j = ZEPHYRUM; j < folia; j++)
         {
-            f32 pars = ((f32)j + 1.0f) / (f32)folia;
+                           f32 pars = ((f32)j + 1.0f) / (f32)folia;
             StereometriaVector novum;
             StereometriaVector basis;
-            f32 latus = j & I ? 1.0f : -1.0f;
-            f32 m = v[PAR_FOLIUM] * (1.1f - 0.4f * pars)
-                * _inter(&sors, 0.8f, 1.2f);
+                           f32 latus = j & I ? 1.0f : -1.0f;
+                           f32 m = v[PAR_FOLIUM] * (1.1f - 0.4f * pars)
+                               * _inter(&sors, 0.8f, 1.2f);
             i32 genus = pars > 0.8f ? ZEPHYRUM
                 : (sors_f32(&sors) < 0.5f ? I : II);
 
-            versus  += _inter(&sors, -0.35f, 0.35f);
+            versus   += _inter(&sors, -0.35f, 0.35f);
             novum    = punctum;
-            novum.x += (f32)cos((f64)versus) * longa / (f32)folia;
-            novum.z += (f32)sin((f64)versus) * longa / (f32)folia;
+            novum.x  += (f32)cos((f64)versus) * longa / (f32)folia;
+            novum.z  += (f32)sin((f64)versus) * longa / (f32)folia;
             novum.y  = v[PAR_ALTITUDO] * (1.0f - 0.8f * pars)
                 * _inter(&sors, 0.6f, 1.3f) + 0.02f;
             statua_structor_tubus(structor, caulis, punctum, 0.012f,
                 novum, 0.009f, III, 0.0f, 1.0f, FALSUM);
-            punctum   = novum;
-            basis     = novum;
+            punctum  = novum;
+            basis    = novum;
             basis.y  += 0.03f + 0.04f * sors_f32(&sors);
             _folium_struere(structor, materiae[genus], basis,
                 versus + latus * _inter(&sors, 0.5f, 1.3f),

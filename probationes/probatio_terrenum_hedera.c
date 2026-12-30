@@ -192,14 +192,14 @@ _sectio_hedera (
               Piscina* piscina = piscina_generare_dynamicum(
                   "probatio_terrenum_hedera", (memoriae_index)XVI
                       * MXXIV * MXXIV);
-        TerrenumRegio  regio = ambulator_regio(SEMEN,
+        TerrenumRegio regio = ambulator_regio(SEMEN,
             TERRENUM_PLAGA_PINETUM);
-    TerrenumTofiLocus  locus;
-        TerrenumTofus  tofus = _tofus();
-         TerrenumUmor  a;
-         TerrenumUmor  b;
-                  i32  n = ZEPHYRUM;
-                  s32  t;
+    TerrenumTofiLocus locus;
+        TerrenumTofus tofus = _tofus();
+         TerrenumUmor a;
+         TerrenumUmor b;
+                  i32 n = ZEPHYRUM;
+                  s32 t;
 
     (vacuum)contextus;
     CREDO_NECESSE (piscina != NIHIL);

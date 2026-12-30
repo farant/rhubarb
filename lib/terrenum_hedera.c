@@ -72,8 +72,8 @@ _strepitus (
     f32 d    = _fortuna(ix, i_z + I, rivus, semen);
     f32 e    = _fortuna(ix + I, i_z + I, rivus, semen);
 
-    u  = u * u * (3.0f - 2.0f * u);
-    v  = v * v * (3.0f - 2.0f * v);
+    u = u * u * (3.0f - 2.0f * u);
+    v = v * v * (3.0f - 2.0f * v);
     a += (b - a) * u;
     d += (e - d) * u;
     redde a + (d - a) * v;
@@ -159,10 +159,10 @@ _triangulum_addere (
     {
         redde;
     }
-    t            = o->exitus->anguli + o->exitus->triangula * III;
-    t[ZEPHYRUM]  = a;
-    t[I]         = b;
-    t[II]        = c;
+    t = o->exitus->anguli + o->exitus->triangula * III;
+    t[ZEPHYRUM] = a;
+    t[I] = b;
+    t[II] = c;
     o->exitus->genera[o->exitus->triangula++] = genus;
 }
 
@@ -191,14 +191,14 @@ _folium_struere (
                    f32 sors   = _fortuna(a, b, RIVUS_FOLII, o->semen);
                    f32 gyrus  = 1.6f * (_fortuna(b, a, RIVUS_FOLII,
                        o->semen) - 0.5f);
-                   f32 c      = (f32)cos((f64)gyrus);
-                   f32 s      = (f32)sin((f64)gyrus);
-                   f32 m      = FOLIUM * (0.70f + 0.65f * sors);
-                   i8  genus  = (i8)(sors > 0.84f
-                       ? TERRENUM_UMOR_HEDERA_CLARA
-                       : _fortuna(a + b, a - b, RIVUS_FOLII, o->semen)
+                   f32 c = (f32)cos((f64)gyrus);
+                   f32 s = (f32)sin((f64)gyrus);
+                   f32 m = FOLIUM * (0.70f + 0.65f * sors);
+                    i8 genus  = (i8)(sors > 0.84f
+                        ? TERRENUM_UMOR_HEDERA_CLARA
+                        : _fortuna(a + b, a - b, RIVUS_FOLII, o->semen)
                            < 0.55f ? TERRENUM_UMOR_HEDERA
-                       : TERRENUM_UMOR_HEDERA_OBSCURA);
+                        : TERRENUM_UMOR_HEDERA_OBSCURA);
                    i32 k;
 
     si (infra.y > 0.0f)
@@ -254,9 +254,9 @@ _densitas (
     {
         redde 0.0f;
     }
-    px        = p.x + n.x / l * PES;
-    pz        = p.z + n.z / l * PES;
-    clausum   = _clausum(o, px, pz);
+    px       = p.x + n.x / l * PES;
+    pz       = p.z + n.z / l * PES;
+    clausum  = _clausum(o, px, pz);
     si (clausum < 0.05f)
     {
         redde 0.0f;
@@ -268,13 +268,13 @@ _densitas (
     campus    = (campus - 0.28f) / 0.14f;
     ascensus  = ASCENSUS * (0.15f + 0.85f * _strepitus(p.x / 2.3f,
         p.z / 2.3f, RIVUS_ASCENSUS, o->semen));
-    supra     = p.y - terrenum_altitudo(o->regio, px, pz);
-    campus    = campus > 1.0f ? 1.0f : campus;
+    supra   = p.y - terrenum_altitudo(o->regio, px, pz);
+    campus  = campus > 1.0f ? 1.0f : campus;
     si (campus <= 0.0f)
     {
         redde 0.0f;
     }
-    ascensus *= campus * clausum;
+    ascensus  *= campus * clausum;
     supra     = (ascensus - supra) / 2.0f;
     redde supra < 0.0f ? 0.0f : (supra > 1.0f ? 1.0f : supra);
 }
@@ -354,9 +354,9 @@ terrenum_hederam_struere (
                             Piscina* piscina,
                        TerrenumUmor* exitus)
 {
-            Opus  o;
-    TerrenumUmor  prior;
-             i32  k;
+            Opus o;
+    TerrenumUmor prior;
+             i32 k;
 
     si (!regio || !moles || !piscina || !exitus)
     {

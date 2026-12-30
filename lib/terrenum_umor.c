@@ -74,8 +74,8 @@ _strepitus (
     f32 d    = _fortuna(ix, i_z + I, rivus, semen);
     f32 e    = _fortuna(ix + I, i_z + I, rivus, semen);
 
-    u  = u * u * (3.0f - 2.0f * u);
-    v  = v * v * (3.0f - 2.0f * v);
+    u = u * u * (3.0f - 2.0f * u);
+    v = v * v * (3.0f - 2.0f * v);
     a += (b - a) * u;
     d += (e - d) * u;
     redde a + (d - a) * v;
@@ -118,10 +118,10 @@ interior b32
 _spatium (
     Collector* c)
 {
-    TerrenumUmor* e = c->exitus;
-             i32  nova;
+          TerrenumUmor* e = c->exitus;
+                   i32  nova;
     StereometriaVector* anguli;
-              i8* genera;
+                    i8* genera;
 
     si (c->fracta)
     {
@@ -168,9 +168,9 @@ _polygonum_addere (
         StereometriaVector* t = c->exitus->anguli
             + c->exitus->triangula * III;
 
-        t[ZEPHYRUM]  = stereometria_addere(p[ZEPHYRUM], ante);
-        t[I]         = stereometria_addere(p[k], ante);
-        t[II]        = stereometria_addere(p[k + I], ante);
+        t[ZEPHYRUM] = stereometria_addere(p[ZEPHYRUM], ante);
+        t[I] = stereometria_addere(p[k], ante);
+        t[II] = stereometria_addere(p[k + I], ante);
         c->exitus->genera[c->exitus->triangula++] = genus;
     }
 }
@@ -191,8 +191,8 @@ _secare (
     {
         StereometriaVector a  = p[k];
         StereometriaVector b  = p[(k + I) % numerus];
-        f32 da = stereometria_productum(a, axis) - limes;
-        f32 d_b = stereometria_productum(b, axis) - limes;
+        f32 da                = stereometria_productum(a, axis) - limes;
+        f32 d_b               = stereometria_productum(b, axis) - limes;
 
         si (da >= 0.0f && n < ANGULI_MAXIMI)
         {
@@ -247,10 +247,10 @@ _vittam_struere (
                              i8  genus)
 {
     StereometriaVector p[ANGULI_MAXIMI];
-    StereometriaVector n  = iuncturae->normales[II];
-    StereometriaVector d  = iuncturae->normales[ZEPHYRUM];
-                   f32 k  = 0.45f * semilatus / e->descensus;
-                   i32 numerus = III;
+    StereometriaVector n        = iuncturae->normales[II];
+    StereometriaVector d        = iuncturae->normales[ZEPHYRUM];
+                   f32 k        = 0.45f * semilatus / e->descensus;
+                   i32 numerus  = III;
 
     memcpy(p, t, III * magnitudo(StereometriaVector));
     numerus  = _secare(p, numerus, n, e->summum - e->descensus);
@@ -286,9 +286,9 @@ _lacunam_struere (
         f32 r = 0.75f + 0.7f * _fortuna(columna, (s32)k, RIVUS_LOCI,
             semen);
 
-        p[k].x  = centrum.x + r * (f32)cos(a);
-        p[k].z  = centrum.z + r * (f32)sin(a);
-        p[k].y  = terrenum_altitudo(regio, p[k].x, p[k].z) + 0.05f;
+        p[k].x = centrum.x + r * (f32)cos(a);
+        p[k].z = centrum.z + r * (f32)sin(a);
+        p[k].y = terrenum_altitudo(regio, p[k].x, p[k].z) + 0.05f;
     }
     medium    = centrum;
     medium.y  = terrenum_altitudo(regio, centrum.x, centrum.z) + 0.05f;
@@ -316,7 +316,7 @@ _rimas_vestire (
                             f32  humor,
                             i32  semen)
 {
-    StereometriaVector n = iuncturae->normales[II];
+    StereometriaVector n       = iuncturae->normales[II];
                    f32 imum    = 1.0e9f;
                    f32 summum  = -1.0e9f;
                    f32 s = stereometria_productum(medium,
@@ -341,9 +341,9 @@ _rimas_vestire (
         f32 locus     = granitum_iuncturae_locus(iuncturae, II, j);
         f32 copia     = _strepitus(s * 0.55f, (f32)j * 7.31f,
             RIVUS_MUSCI, semen) - (1.0f - 0.62f * humor);
-        f32 latitudo  = 0.04f + 0.30f * copia;
+                       f32 latitudo  = 0.04f + 0.30f * copia;
         StereometriaVector p[ANGULI_MAXIMI];
-        i32 numerus = III;
+                       i32 numerus = III;
 
         si (   copia <= 0.0f || locus - latitudo > summum
             || locus + 0.04f < imum)
@@ -394,8 +394,8 @@ terrenum_umorem_struere (
     lapsus = _lapsus(&iuncturae);
     per (k = ZEPHYRUM; moles->genera && k < moles->triangula; k++)
     {
-        constans StereometriaVector* t = moles->anguli + k * III;
-                                 i8  genus = moles->genera[k];
+        constans StereometriaVector* t      = moles->anguli + k * III;
+                                 i8  genus  = moles->genera[k];
                  StereometriaVector  n;
                  StereometriaVector  medium;
                                 f32  spectat;
@@ -497,7 +497,7 @@ terrenum_umorem_struere (
         si (n.y > IACENS || genus == TERRENUM_MOLES_LAMINA)
         {
             /* tapes supra tabulam eminentem */
-            si (n.y > IACENS && _strepitus(medium.x * 0.8f,
+            si (   n.y > IACENS && _strepitus(medium.x * 0.8f,
                 medium.z * 0.8f, RIVUS_MUSCI, semen)
                 > 1.0f - 0.42f * humor)
             {

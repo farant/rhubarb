@@ -272,9 +272,9 @@ _sectio_clima (
     TerrenumRegio regio  = terrenum_regio(VII,
         TERRENUM_PLAGA_PINETUM);
     OrbisTerrenum* o;
-       OrbisClima clima;
-              f32 ora;
-              s32 k;
+       OrbisClima  clima;
+              f32  ora;
+              s32  k;
 
     CREDO_GRADUS ("clima: sine eo frigida ubique");
     mundus.formula.insulae_latus = LATUS_INSULAE;

@@ -312,7 +312,7 @@ orbis_terrenum_calor (
     t      = 2.0f * c->quota - 0.5f + 0.5f * z / c->semilatus;
     t      = t > 1.0f ? 1.0f : t;
     solum  = orbis_aquae_solum_in(c->aqua, x, z) - CLIMATIS_COLLES;
-    t     -= (solum > 0.0f ? solum : 0.0f) / c->altitudinis;
+    t      -= (solum > 0.0f ? solum : 0.0f) / c->altitudinis;
     t      = (t - CLIMATIS_IMUM) / (CLIMATIS_SUMMUM - CLIMATIS_IMUM);
     t      = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
     redde t * t * (3.0f - 2.0f * t);
