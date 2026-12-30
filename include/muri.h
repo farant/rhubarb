@@ -193,7 +193,12 @@ nomen structura {
           f64 crassitudo;
           f64 turris;          /* radius turrium castelli */
           s32 pinnae;
-          b32 fasciae;         /* ordines aequantes quinto quoque */
+          s32 pinnae_passus;   /* intervallum quoto quoque loco; 0:
+                                * lorica continua */
+          s32 turris_ordines;  /* quot ordines turris in angulo murum
+                                * superet */
+          b32 fasciae;         /* ordines aequantes ... */
+          s32 fasciae_passus;  /* ... quoto quoque ordine */
           b32 lateres;         /* fasciae latericiae */
           s32 aqua;
           s32 rapina;

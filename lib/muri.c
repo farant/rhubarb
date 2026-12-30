@@ -714,7 +714,10 @@ muri_praecepta_ordinaria (
     p.crassitudo  = 5.0;
     p.turris      = 6.0;
     p.pinnae      = II;
+    p.pinnae_passus   = III;
+    p.turris_ordines  = III;
     p.fasciae     = VERUM;
+    p.fasciae_passus  = V;
     p.lateres     = VERUM;
     p.aqua        = XLV;
     p.rapina      = XXX;
@@ -1221,8 +1224,8 @@ _locos_ponere (
                 l->humus = ZEPHYRUM;
             }
             summum = cursus + praecepta->ordines
-                + ((g->turris && !consilium->rotundum) ? III
-                    : ZEPHYRUM);
+                + ((g->turris && !consilium->rotundum)
+                    ? praecepta->turris_ordines : ZEPHYRUM);
             si (summum < l->humus + IV)
             {
                 summum = l->humus + IV;
@@ -1288,7 +1291,9 @@ _cellulas_ponere (
                     status = MURI_NULLA;
                 }
                 alioquin si (   pinnae && h == l->summum - I
-                             && k % III == ZEPHYRUM)
+                             && praecepta->pinnae_passus > I
+                             && k % praecepta->pinnae_passus
+                                 == ZEPHYRUM)
                 {
                     status = MURI_NULLA;        /* intervalla */
                 }
@@ -1296,7 +1301,9 @@ _cellulas_ponere (
                 {
                     status = MURI_SEPULTA;
                 }
-                si (   praecepta->fasciae && h % V == III
+                si (   praecepta->fasciae && praecepta->fasciae_passus > I
+                    && (h + II) % praecepta->fasciae_passus
+                        == ZEPHYRUM
                     && h < l->summum - pinnae - I)
                 {
                     genus = MURI_FASCIA;
