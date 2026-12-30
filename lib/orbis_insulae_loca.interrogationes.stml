@@ -1,0 +1,12 @@
+<interrogationes unitas="orbis_insulae_loca">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find where schist fins, ridges and waterfalls stand on the island?
+    <responsum symbolum="orbis_insulae_loca_schisti OrbisInsulaLocus" via="include/orbis_insulae_loca.h">Call
+      orbis_insulae_loca_schisti with the island and its water. Each
+      place has a kind, a middle point, a direction (along the layers;
+      downstream for a waterfall), a length, a height and a seed for the
+      generator that makes the shape.</responsum>
+  </interrogatio>
+
+</interrogationes>
