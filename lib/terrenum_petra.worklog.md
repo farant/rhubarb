@@ -30,3 +30,24 @@
   the painter recognises a texture by its pixel pointer.
 - Cost: a schist tile takes 0.5 to 0.9 s on average and up to 2.4 s,
   against about 0.1 s for granite. It is built by the workers.
+
+## 2026-12-30: build time, and loose slabs
+
+- Four changes took a schist tile (Windows, busy machine) from about
+  1050 ms to about 190 ms on average, picture unchanged: slabs that are
+  wholly under the lowest ground nearby, or cannot reach their part of
+  the tile, still count as neighbours but are not carved; the vein
+  distance is computed once per corner instead of once per triangle
+  per level; triangles are written once into a growing buffer instead
+  of counted first and copied nine times; the normal at a crossing
+  reads straight strides when it is inside the grid (solidum, same
+  bits).
+- Measured with all cliffs schist, seven workers, moving in a straight
+  line: at 9 and 18 units/s every cliff arrives over 150 units away,
+  at 40 units/s the nearest arrives 99 units away. Before, at 40, one
+  arrived 1 unit away.
+- Loose stones on schist ground are flat slabs. terrenum_tesserae
+  makes the shapes itself when it gets the rock rule, so a caller does
+  nothing. They lie along the slope, unlike boulders.
+- The workshop cliff has a default strike of 25 degrees. A test that
+  compares normals with the sheet must set "directio" to 0.

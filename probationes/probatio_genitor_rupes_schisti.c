@@ -12,7 +12,6 @@
 #include "schistus_ruina.h"
 #include "statua_structor.h"
 #include "stereometria.h"
-#include <stdio.h>
 #include <string.h>
 
 interior Piscina*
@@ -49,6 +48,9 @@ _parvam_petere (
     _ponere(p, "inclinatio", 60.0f);
     _ponere(p, "ruina", 0.0f);
     _ponere(p, "nutus", nutus);
+    /* rupes ordinaria paulum obliqua stat: hic recta, ut normalis nota
+     * sit */
+    _ponere(p, "directio", 0.0f);
 }
 
 interior Statua*
@@ -143,10 +145,8 @@ _sectio_nutus (
     latus = _pars_frontis(_gignere(&p, piscina), lamina);
     _parvam_petere(&p, 180.0f);
     intus = _pars_frontis(_gignere(&p, piscina), lamina);
-    printf("PARTES %f %f %f\n", (double)foras, (double)latus,
-        (double)intus);
     /* foras: clivus lamina ipsa; alibi eo nihil fere spectat */
-    CREDO_VERUM (foras > 0.25f);
+    CREDO_VERUM (foras > 0.5f);
     CREDO_VERUM (foras > 3.0f * latus);
     CREDO_VERUM (foras > 3.0f * intus);
     piscina_destruere(piscina);
