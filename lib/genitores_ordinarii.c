@@ -4,6 +4,7 @@
 #include "genitor_conifera.h"
 #include "genitor_betula.h"
 #include "genitor_cautes.h"
+#include "genitor_conus_tofi.h"
 #include "genitor_culmus.h"
 #include "genitor_frutex.h"
 #include "genitor_granitum.h"
@@ -37,7 +38,8 @@ hic_manens constans GenitorNominator ORDINARII[] = {
     genitor_tentorium,
     genitor_schistus,
     genitor_rupes_schisti,
-    genitor_rupes_tofi
+    genitor_rupes_tofi,
+    genitor_conus_tofi
 };
 
 b32

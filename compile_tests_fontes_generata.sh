@@ -278,6 +278,7 @@ declare -a SOURCE_FILES=(
     "lib/genitor_betula.c"
     "lib/genitor_cautes.c"
     "lib/genitor_conifera.c"
+    "lib/genitor_conus_tofi.c"
     "lib/genitor_culmus.c"
     "lib/genitor_electa.c"
     "lib/genitor_electum.c"

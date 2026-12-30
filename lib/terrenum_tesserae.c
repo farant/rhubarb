@@ -1351,12 +1351,22 @@ interior b32
 _tofi_materias (
                    StatuaStructor* structor,
     constans TerrenumRupesMateria* tofi,
+                              i32  color,
                               s32  materiae[TERRENUM_TOFUS_GENERA])
 {
-    hic_manens constans f32 COLORES[TERRENUM_TOFUS_GENERA][III] = {
-        { 226.0f, 170.0f, 104.0f }, { 248.0f, 206.0f, 142.0f },
-        { 252.0f, 194.0f, 122.0f }, { 236.0f, 206.0f, 152.0f }
+    /* aureus, deinde lacteus */
+    hic_manens constans f32 COLORES[II][TERRENUM_TOFUS_GENERA][III] = {
+        {
+            { 226.0f, 170.0f, 104.0f }, { 248.0f, 206.0f, 142.0f },
+            { 252.0f, 194.0f, 122.0f }, { 236.0f, 206.0f, 152.0f }
+        },
+        {
+            { 234.0f, 196.0f, 160.0f }, { 246.0f, 216.0f, 176.0f },
+            { 242.0f, 204.0f, 168.0f }, { 232.0f, 210.0f, 174.0f }
+        }
     };
+    constans f32 (*colores)[III] = COLORES[color == TOFUS_COLOR_LACTEUS
+        ? I : ZEPHYRUM];
     s32 facies[II];
     i32 k;
 
@@ -1392,7 +1402,7 @@ _tofi_materias (
     {
         materiae[k] = statua_structor_materia_similis(structor,
             facies[k == TERRENUM_TOFUS_DURUS ? ZEPHYRUM : I],
-            COLORES[k][ZEPHYRUM], COLORES[k][I], COLORES[k][II]);
+            colores[k][ZEPHYRUM], colores[k][I], colores[k][II]);
         si (materiae[k] < ZEPHYRUM)
         {
             redde FALSUM;
@@ -1485,7 +1495,8 @@ _molem_recipere (
     }
     si (tofus && structor)
     {
-        tofus = _tofi_materias(structor, t->mores.tofi, tofi);
+        tofus = _tofi_materias(structor, t->mores.tofi,
+            t->mores.tofus.color, tofi);
     }
     si (structor && materia >= ZEPHYRUM)
     {

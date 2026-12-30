@@ -13,8 +13,12 @@
  *            planitiem incisum, a valle paulatim ascendens; silva
  *            utrimque supra eam coit
  *
- * Locus altitudinem finalem regionis dat (TerrenumFundamentum) et pratum in
- * planitie ponit (TerrenumLoca); petram ipsam terrenum_tofus.h
+ *   CONI     vallis lata conis plena (Cappadocia): stratum durum
+ *            planitiei idem est quod pileos conorum dat, ergo
+ *            cacumina omnia pileata in eadem libra stant
+ *
+ * Locus altitudinem finalem regionis dat (TerrenumFundamentum) et
+ * pratum in planitie ponit (TerrenumLoca); petram ipsam terrenum_tofus.h
  * sculpit. Functiones purae sunt.
  *
  * USUS:
@@ -35,6 +39,7 @@ enumeratio {
     TERRENUM_TOFI_LINGUA,
     TERRENUM_TOFI_MONS,
     TERRENUM_TOFI_CAVA,
+    TERRENUM_TOFI_CONI,
     TERRENUM_TOFI_LOCORUM
 };
 
@@ -55,8 +60,31 @@ nomen structura {
 #define TERRENUM_TOFI_RIVI          V
 #define TERRENUM_TOFI_RIVI_PUNCTA   XL
 
-/* genus ex titulo ("vallis", "lingua", "mons", "cava"); TERRENUM_TOFI_LOCORUM si
- * ignotus */
+/* conus ponendus (genitor_conus_tofi.h). Formae ordine: quot
+ * primae pileatae, deinde nudae et graciles - vide
+ * terrenum_tofi_coni_forma */
+nomen structura {
+    f32 x;
+    f32 z;
+    f32 libra;     /* stratum pileorum, libra mundi */
+    f32 gyrus;     /* radiantes */
+    i32 forma;     /* 0 .. TERRENUM_TOFI_CONI_FORMAE - I */
+} TerrenumTofiConus;
+
+nomen structura {
+    f32 altitudo;  /* pedes, omnibus eadem: pes sub humo latet */
+    f32 latitudo;
+    f32 pileus;    /* 0 nudus */
+    f32 collum;
+    f32 sulci;
+    f32 cacumina;
+} TerrenumTofiConiForma;
+
+#define TERRENUM_TOFI_CONI_MAXIMI  LXIV
+#define TERRENUM_TOFI_CONI_FORMAE  VIII
+
+/* genus ex titulo ("vallis", "lingua", "mons", "cava", "coni");
+ * TERRENUM_TOFI_LOCORUM si ignotus */
 i32
 terrenum_tofi_locus_ex_titulo (
     constans character* titulus);
@@ -82,6 +110,19 @@ terrenum_tofi_loci_rivus (
     constans TerrenumTofiLocus* locus,
                            i32  rivus,
               TerrenumTofiFons* exitus);
+
+/* mensurae formae (index extra fines: ultima) */
+TerrenumTofiConiForma
+terrenum_tofi_coni_forma (
+    i32 index);
+
+/* coni loci in exitum (non plus capacitate); numerus eorum, 0 si
+ * genus non CONI est */
+i32
+terrenum_tofi_loci_coni (
+    constans TerrenumTofiLocus* locus,
+             TerrenumTofiConus* exitus,
+                           i32  capacitas);
 
 /*
  * terrenum_tofi_locum_ponere - regionem in locum vertere, sine fine:
