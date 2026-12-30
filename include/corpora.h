@@ -23,9 +23,11 @@
  *
  * LIMITES NOTI: non omnis acervus quiescit. Asser super duobus doliis
  * cum ollis in XIII positionibus e XXIV lente repit (circa 4 mm per
- * secundam); acervorum rerum diversarum circa vicesimus quisque post
- * minutam adhuc movetur. Qui quietem poscit, tempus suum ponat neque
- * corpora_numeri solum exspectet. Remedium temptatum et mensurae:
+ * secundam). Rem levem sub gravissima (palum XII chiliogrammatum sub
+ * saxo trium milium) onus totam transit, et numquam quiescit: in acervo
+ * pondera ne ultra decuplum distent (vide vorago_caverna.c). Sic quoque
+ * unus vel duo e centenis acervis moventur: qui quietem poscit, tempus
+ * suum ponat neque corpora_numeri solum exspectet. Mensurae:
  * lib/corpora_solutor.worklog.md.
  *
  * CERTITUDO: idem initium et eaedem vocationes eadem bita dant, in
