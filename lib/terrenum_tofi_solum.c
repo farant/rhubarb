@@ -55,10 +55,10 @@ terrenum_tofi_udum (
         constans TerrenumTofiFons* p = &f->puncta[k];
         constans TerrenumTofiFons* caput = &f->puncta[k
             - k % TERRENUM_TOFI_RIVI_PUNCTA];
-                              f32 d_x = p->x - x;
-                              f32 d_z = p->z - z;
-                              f32 vx = p->x - caput->x;
-                              f32 vz = p->z - caput->z;
+                              f32 d_x  = p->x - x;
+                              f32 d_z  = p->z - z;
+                              f32 vx   = p->x - caput->x;
+                              f32 vz   = p->z - caput->z;
                               f32 via = (f32)sqrt((f64)(vx * vx
                                   + vz * vz)) / UDUM_VIA;
                               f32 radius = UDUM_RIVI

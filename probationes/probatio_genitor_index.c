@@ -260,8 +260,8 @@ _sectio_volubilis (
     x.fixi = I;
     per (j = ZEPHYRUM; j < V; j++)
     {
-        i32 scala = genitor_index_aptare(&x, ALTITUDINES[j], II, IV);
-        s32 alta  = ZEPHYRUM;
+        i32 scala  = genitor_index_aptare(&x, ALTITUDINES[j], II, IV);
+        s32 alta   = ZEPHYRUM;
 
         genitor_index_mensura(&x, scala, NIHIL, &alta);
         CREDO_VERUM (alta + IV <= ALTITUDINES[j]);

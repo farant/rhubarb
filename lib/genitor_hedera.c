@@ -159,8 +159,8 @@ _hederam_gignere (
             basis.y  += 0.03f + 0.04f * sors_f32(&sors);
             /* sortes ante vocationem: ordo argumentorum in machinis
              * differt */
-            gyrus  = versus + latus * _inter(&sors, 0.5f, 1.3f);
-            nutus  = _inter(&sors, -0.1f, 0.35f);
+            gyrus = versus + latus * _inter(&sors, 0.5f, 1.3f);
+            nutus = _inter(&sors, -0.1f, 0.35f);
             _folium_struere(structor, materiae[genus], basis, gyrus,
                 nutus, m);
         }

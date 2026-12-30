@@ -95,7 +95,7 @@ interior vacuum
 _sectio_quota (
     CredoContextus* c)
 {
-    TerrenumPetrae p = terrenum_petrae_ordinariae(VII);
+    TerrenumPetrae p          = terrenum_petrae_ordinariae(VII);
                i32 granita    = ZEPHYRUM;
                i32 schisti    = ZEPHYRUM;
                i32 dissensus  = ZEPHYRUM;
@@ -111,14 +111,14 @@ _sectio_quota (
 
         per (i = ZEPHYRUM; i < CD; i++)
         {
-            f32 x  = (f32)i;
-            f32 z  = (f32)j * 9.0f;
-            f32 q  = terrenum_petrae_quota(&p, x, 3.0f, z);
+            f32 x = (f32)i;
+            f32 z = (f32)j * 9.0f;
+            f32 q = terrenum_petrae_quota(&p, x, 3.0f, z);
             f32 s  = terrenum_petrae_confinium(&p,
                 stereometria_vector(x, 3.0f, z));
 
-            granita    += q <= 0.0f ? I : ZEPHYRUM;
-            schisti    += q >= 1.0f ? I : ZEPHYRUM;
+            granita += q <= 0.0f ? I : ZEPHYRUM;
+            schisti += q >= 1.0f ? I : ZEPHYRUM;
             dissensus  += q < 0.0f || q > 1.0f
                 || (q > 0.5f) != (s > 0.0f) ? I : ZEPHYRUM;
             si (prior >= 0.0f && (q - prior > 0.4f || prior - q > 0.4f))
@@ -138,9 +138,9 @@ interior vacuum
 _sectio_plantae (
     CredoContextus* c)
 {
-     TerrenumRegio r   = _regio();
-    TerrenumPetrae p   = terrenum_petrae_ordinariae(VII);
-            Census nulla = _numerare(&r);
+     TerrenumRegio r      = _regio();
+    TerrenumPetrae p      = terrenum_petrae_ordinariae(VII);
+            Census nulla  = _numerare(&r);
             Census ablata;
             Census granitum;
             Census schistus;

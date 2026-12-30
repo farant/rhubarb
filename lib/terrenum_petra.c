@@ -260,9 +260,9 @@ terrenum_petrae_regioni_dare (
     memset(&regio->petra, ZEPHYRUM, magnitudo(regio->petra));
     si (petrae)
     {
-        regio->petra.quota  = terrenum_petrae_quota;
-        regio->petra.datum  = petrae;
-        regio->petra.copia  = SILVA_COPIA;
-        regio->petra.aetas  = SILVA_AETAS;
+        regio->petra.quota = terrenum_petrae_quota;
+        regio->petra.datum = petrae;
+        regio->petra.copia = SILVA_COPIA;
+        regio->petra.aetas = SILVA_AETAS;
     }
 }

@@ -97,7 +97,8 @@ _clausum (
         q->z      = q_z;
         q->plena  = VERUM;
         q->situs  = terrenum_situs(o->regio,
-            ((f32)q_x + 0.5f) * QUADRATUM, ((f32)q_z + 0.5f) * QUADRATUM);
+            ((f32)q_x + 0.5f) * QUADRATUM, ((f32)q_z
+                + 0.5f) * QUADRATUM);
         q->situs  = q->situs < 0.0f ? 0.0f : q->situs;
     }
     redde q->situs;
@@ -254,8 +255,8 @@ _densitas (
     {
         redde 0.0f;
     }
-    p_x       = p.x + n.x / l * PES;
-    p_z       = p.z + n.z / l * PES;
+    p_x      = p.x + n.x / l * PES;
+    p_z      = p.z + n.z / l * PES;
     clausum  = _clausum(o, p_x, p_z);
     si (clausum < 0.05f)
     {

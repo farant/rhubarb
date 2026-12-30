@@ -31,7 +31,7 @@ nomen structura {
     constans Genitor* genitores[GENITORES_MAXIMI];
                  i32  numerus;
     /* petitiones additionis, etiam recusatae */
-                 i32  petiti;
+                 i32 petiti;
 } Genitores;
 
 vacuum
