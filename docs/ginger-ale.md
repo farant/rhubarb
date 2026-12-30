@@ -289,7 +289,7 @@ Stone walls that fall into ruin. They know nothing of castles.
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes, rivers and biomes. Also gives an island its climate: warm south coast, cool north and mountains. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
+| `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes, rivers and biomes. Also gives an island its climate: warm south coast, cool north and mountains. `orbis_terrenum_insulam_parare` takes the shape from `orbis_insula` instead, and `orbis_terrenum_saxa_dare` then puts schist and tuff where that island has them. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
 
 ### `pictura_qualitas`
 

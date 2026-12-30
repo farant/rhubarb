@@ -307,10 +307,89 @@ _sectio_clima (
     CREDO_VERUM (orbis_terrenum_calor(&clima, 0.0f, ora) == 0.0f);
 }
 
+/* insula ex saxis (orbis_insula.h): faucium parietes, saxa ex tabula */
+interior vacuum
+_sectio_insula (
+    CredoContextus* c)
+{
+       OrbisMundus mundus  = orbis_mundus(VII);
+     TerrenumRegio regio   = terrenum_regio(VII,
+         TERRENUM_PLAGA_PINETUM);
+     TerrenumRegio altera  = regio;
+    TerrenumPetrae petrae  = terrenum_petrae_ordinariae(VII);
+     TerrenumTofus tofus   = terrenum_tofus_ordinarius(VII);
+               s32 mali    = ZEPHYRUM;
+               s32 parietes = ZEPHYRUM;
+               s32 schisti = ZEPHYRUM;
+               s32 tofi    = ZEPHYRUM;
+               s32 ambo    = ZEPHYRUM;
+     OrbisTerrenum* o;
+         OrbisRipa  ripa;
+               f32  directio = petrae.directio;
+               s32  j;
+               s32  k;
+
+    CREDO_GRADUS ("sine insula: saxa non mutantur");
+    mundus.formula.insulae_latus = LATUS_INSULAE;
+    CREDO_NIHIL (orbis_terrenum_insulam_parare(c->piscina, &mundus,
+        LATUS_INSULAE, &altera, NIHIL));
+    o = orbis_terrenum_parare(c->piscina, &mundus, LATUS_INSULAE,
+        &altera, NIHIL);
+    CREDO_NECESSE (o != NIHIL);
+    CREDO_NIHIL (o->insula);
+    CREDO_FALSUM (orbis_terrenum_saxa_dare(o, &petrae, &tofus));
+    CREDO_VERUM (petrae.tabula == NIHIL && tofus.tabula == NIHIL);
+    CREDO_VERUM (petrae.directio == directio);
+
+    CREDO_GRADUS ("insula: laminae a iugo ad meridiem cadunt");
+    mundus.formula.insulae_latus = ORBIS_INSULAE_LATUS_MINIMUM;
+    o = orbis_terrenum_insulam_parare(c->piscina, &mundus,
+        ORBIS_INSULAE_LATUS_MINIMUM + XXXII, &regio, NIHIL);
+    CREDO_NECESSE (o != NIHIL && o->insula != NIHIL);
+    CREDO_VERUM (orbis_terrenum_saxa_dare(o, &petrae, &tofus));
+    CREDO_VERUM (petrae.directio > 0.0f && petrae.directio < 180.0f);
+
+    CREDO_GRADUS ("saxa ex tabula, faucium parietes erecti");
+    per (j = -LXXX; j <= LXXX; j++)
+    {
+        per (k = -LXXX; k <= LXXX; k++)
+        {
+              f32 x      = (f32)k * 25.0f;
+              f32 z      = (f32)j * 25.0f;
+              f32 latum  = orbis_aquae_solum_in(o->aqua, x, z);
+              f32 solum  = orbis_insulae_solum_in(o->insula, x, z,
+                  latum);
+            StereometriaVector p    = stereometria_vector(x, 77.0f, z);
+              f32 s      = terrenum_petrae_confinium(&petrae, p);
+              f32 t      = terrenum_tofus_confinium(&tofus, p);
+
+            mali += s != orbis_insulae_schistus_in(o->insula, x, z)
+                || t != orbis_insulae_tofus_in(o->insula, x, z)
+                ? I : ZEPHYRUM;
+            schisti  += s > 0.0f ? I : ZEPHYRUM;
+            tofi     += t > 0.0f ? I : ZEPHYRUM;
+            ambo     += s > 0.0f && t > 0.0f ? I : ZEPHYRUM;
+            parietes += solum > latum + 1.0f ? I : ZEPHYRUM;
+            si (!orbis_ripam_quaerere(o->alvei, x, z, &ripa))
+            {
+                mali += regio.fundamentum.altitudo(
+                    regio.fundamentum.datum, x, z) != solum
+                    ? I : ZEPHYRUM;
+            }
+        }
+    }
+    CREDO_AEQUALIS_S32 (mali, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (ambo, ZEPHYRUM);
+    CREDO_MAIOR_S32 (schisti, C);
+    CREDO_MAIOR_S32 (tofi, C);
+    CREDO_MAIOR_S32 (parietes, ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "clima", _sectio_clima, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iuncturam", _sectio_iunctura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "flumina", _sectio_flumina, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "insulam", _sectio_insula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "plagas", _sectio_plagae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vitia", _sectio_vitia, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

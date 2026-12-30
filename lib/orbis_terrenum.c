@@ -1,4 +1,5 @@
 #include "orbis_terrenum.h"
+#include "mathematica.h"
 
 /* unitates a ripa ubi solum subtile solum latum non mutat (ex toto
  * prope aquam, paulatim ultra) */
@@ -15,6 +16,10 @@ _fundamentum (
                        f32  solum = orbis_aquae_solum_in(o->aqua, x, z);
                  OrbisRipa  ripa;
 
+    si (o->insula)
+    {
+        solum = orbis_insulae_solum_in(o->insula, x, z, solum);
+    }
     si (!orbis_ripam_quaerere(o->alvei, x, z, &ripa))
     {
         redde solum;
@@ -150,6 +155,7 @@ orbis_terrenum_parare (
     }
     alioquin
     {
+        o->insula = NIHIL;
         o->aqua   = aqua;
         o->solum  = orbis_solum_computare(piscina, mundus, aqua);
         /* lacus libram suam habent: libra per locum terreno et
@@ -187,6 +193,112 @@ orbis_terrenum_parare (
     regio->fundamentum.libra        = regio->aqua;
     regio->aqua                     = 0.0f;
     redde o;
+}
+
+OrbisTerrenum*
+orbis_terrenum_insulam_parare (
+                 Piscina*  piscina,
+    constans OrbisMundus*  mundus,
+                     s32   latus,
+           TerrenumRegio*  regio,
+      constans character** vitium)
+{
+      OrbisMundus  meus;
+      OrbisInsula* insula;
+    OrbisTerrenum* o;
+
+    si (vitium)
+    {
+        *vitium = "insula computari non potest";
+    }
+    si (!piscina || !mundus || !regio)
+    {
+        redde NIHIL;
+    }
+    meus         = *mundus;
+    meus.campus  = NIHIL;
+    insula       = orbis_insulam_creare(piscina, &meus, latus);
+    si (!insula)
+    {
+        redde NIHIL;
+    }
+    meus.campus  = &insula->campus;
+    o = orbis_terrenum_parare(piscina, &meus, latus, regio, vitium);
+    si (o)
+    {
+        o->insula = insula;
+    }
+    redde o;
+}
+
+interior f32
+_schisti_tabula (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    redde orbis_insulae_schistus_in((constans OrbisInsula*)datum, x, z);
+}
+
+interior f32
+_tofi_tabula (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    redde orbis_insulae_tofus_in((constans OrbisInsula*)datum, x, z);
+}
+
+#define GRADUS_IN_RADIANTE  57.29577951308232
+
+b32
+orbis_terrenum_saxa_dare (
+    constans OrbisTerrenum* o,
+            TerrenumPetrae* petrae,
+             TerrenumTofus* tofus)
+{
+    constans OrbisInsula* insula = o ? o->insula : NIHIL;
+                     f32  summa_x = 0.0f;
+                     f32  summa_z = 0.0f;
+                     s32  k;
+
+    si (!insula || !petrae || !tofus)
+    {
+        redde FALSUM;
+    }
+    petrae->tabula         = _schisti_tabula;
+    petrae->tabulae_datum  = insula;
+    tofus->tabula          = _tofi_tabula;
+    tofus->tabulae_datum   = insula;
+    /* in ipso iugo cursus incertus est (distantia ab axe ibi minima):
+     * in utroque latere quaeritur */
+    per (k = -III; k <= III; k++)
+    {
+        constans OrbisInsulaPunctum* p =
+            &insula->forma.iugum[ORBIS_INSULAE_NODI / II];
+        f32 cella  = (f32)ORBIS_CELLA / (f32)ORBIS_INSULAE_MINUTA;
+        f32 c_x;
+        f32 c_z;
+
+        si (k != ZEPHYRUM && orbis_insulae_cursus_in(insula,
+            (f32)p->x * cella, (f32)p->z * cella + (f32)k * 0.02f
+                * (f32)(insula->campus.latus * ORBIS_CELLA),
+            &c_x, &c_z))
+        {
+            summa_x  += c_x;
+            summa_z  += c_z;
+        }
+    }
+    si (summa_x * summa_x + summa_z * summa_z > 0.01f)
+    {
+        /* cursus (x, z), semper in orientem; lapsus ad dextram eius:
+         * (-z, x), ergo ad meridiem */
+        f32 g = (f32)(mathematica_arcus_tangens((f64)summa_x,
+            -(f64)summa_z) * GRADUS_IN_RADIANTE);
+
+        petrae->directio = g < 0.0f ? g + 360.0f : g;
+    }
+    redde VERUM;
 }
 
 /* quot cellae viciniae (7 x 7) cellae q eiusdem plagae sint; 0 si
