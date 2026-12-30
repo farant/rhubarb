@@ -184,7 +184,7 @@ _lineam_pingere (
         {
             atramentum_miscere(&a, p->imago->pixela, p->imago->latitudo,
                 p->imago->altitudo,
-                x + (s32)(calamus / ATRAMENTUM_PIXELUM), y, color);
+                x + (s32)(calamus / ATRAMENTUM_PIXELUM), y, color, CCLV);
         }
         piscina_vacare(p->glypharum);
         summa += fusura_progressus(f, glypha);

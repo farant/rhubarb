@@ -439,6 +439,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/iactator" provenientia="relatio"/>
   </actio>
+  <!-- mercator_loquens: mercator Iaponice loquitur, verba inventa
+       glossam habent (loquela, dictum) -->
+  <actio titulus="mercator_loquens" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/mercator_loquens_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/mercator_loquens"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/mercator_loquens/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/mercator_loquens_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/mercator_loquens" provenientia="relatio"/>
+  </actio>
   <!-- corpora_specimen: duae formae et tactus earum in pictura -->
   <actio titulus="corpora_specimen" genus="institutio">
     <mandatum>

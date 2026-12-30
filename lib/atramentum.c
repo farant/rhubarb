@@ -457,6 +457,36 @@ atramentum_pingere (
     redde VERUM;
 }
 
+/* color (alpha a) super pixelum p; pixelum opacum formula simpliciore */
+interior vacuum
+_pixelum_miscere (
+     i8* p,
+    i32  color,
+    i32  a)
+{
+    i32 sub   = (i32)p[III];
+    i32 manet = sub * (CCLV - a);      /* subiecti pondus, CCLV^II */
+    i32 summa = a * CCLV + manet;
+    i32 j;
+
+    per (j = ZEPHYRUM; j < III; j++)
+    {
+        i32 novus = (color >> (XVI - VIII * j)) & 0xFFu;
+
+        si (sub == CCLV)
+        {
+            p[j] = (i8)(((i32)p[j] * (CCLV - a) + novus * a + 127u)
+                / CCLV);
+        }
+        alioquin
+        {
+            p[j] = (i8)(((i32)p[j] * manet + novus * a * CCLV
+                + summa / II) / summa);
+        }
+    }
+    p[III] = (i8)((summa + 127u) / CCLV);
+}
+
 vacuum
 atramentum_miscere (
     constans Atramentum* a,
@@ -465,11 +495,11 @@ atramentum_miscere (
                     i32  altitudo,
                     s32  x,
                     s32  y,
-                    i32  color)
+                    i32  color,
+                    i32  opacitas)
 {
     i32 versus;
     i32 k;
-    i32 j;
 
     per (versus = ZEPHYRUM; versus < a->altitudo; versus++)
     {
@@ -481,24 +511,16 @@ atramentum_miscere (
         }
         per (k = ZEPHYRUM; k < a->latitudo; k++)
         {
-            s32 px  = x + a->x + (s32)k;
-            i32 alpha = (i32)a->tectura[versus * a->latitudo + k];
-            i8* p;
+            s32 px    = x + a->x + (s32)k;
+            i32 alpha = ((i32)a->tectura[versus * a->latitudo + k]
+                * opacitas + 127u) / CCLV;
 
-            si (alpha == ZEPHYRUM || px < ZEPHYRUM
-                || px >= (s32)latitudo)
+            si (   alpha > ZEPHYRUM && px >= ZEPHYRUM
+                && px < (s32)latitudo)
             {
-                perge;
+                _pixelum_miscere(pixela + ((i32)py * latitudo
+                    + (i32)px) * IV, color, alpha);
             }
-            p = pixela + ((i32)py * latitudo + (i32)px) * IV;
-            per (j = ZEPHYRUM; j < III; j++)
-            {
-                i32 novus = (color >> (XVI - VIII * j)) & 0xFFu;
-
-                p[j] = (i8)(((i32)p[j] * (CCLV - alpha) + novus * alpha
-                    + 127u) / CCLV);
-            }
-            p[III] = CCLV;
         }
     }
 }

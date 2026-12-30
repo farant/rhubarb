@@ -1,0 +1,11 @@
+# Merchant lines for dictum and its demonstration
+
+- `dicta.tsv`: marked line, English meaning. `[id|written|reading]` is a
+  word that can be found, `[|written|reading]` only has a reading.
+- `verba.tsv`: word id, English gloss.
+- `iaponica.otf`: Noto Sans JP (SIL Open Font License 1.1,
+  `OFL-iaponica.txt`) cut to all kana, ASCII and the kanji of these lines
+  with `pyftsubset`, 2026-12-30.
+
+Lines and words are from the design "Words as loot" (Fran's project,
+2026-12-30). A fluent speaker should read them before a release.

@@ -51,7 +51,9 @@ atramentum_pingere (
                 Piscina* piscina);
 
 /* Tecturam colore super imaginem RGBA miscere; (x, y) = calamus in
- * linea basis. color: 0x00RRGGBB. Extra imaginem praeciditur. */
+ * linea basis. color: 0x00RRGGBB; opacitas 0-255. Imago opaca aut
+ * perspicua esse potest (alpha non praemultiplicata, ut pictrix eam
+ * miscet). Extra imaginem praeciditur. */
 vacuum
 atramentum_miscere (
     constans Atramentum* a,
@@ -60,6 +62,7 @@ atramentum_miscere (
                     i32  altitudo,
                     s32  x,
                     s32  y,
-                    i32  color);
+                    i32  color,
+                    i32  opacitas);
 
 #endif /* ATRAMENTUM_H */

@@ -1,0 +1,120 @@
+/* dictum.h - dictum personae: verba quae sciuntur glossam habent
+ *
+ * Linea colloquii in lingua aliena. Verba manu notata sunt:
+ *
+ *   [corvus|カラス]の下に、[antrum|洞窟|どうくつ]がありますよ。
+ *
+ * [id|scriptura|lectio]: lectio (furigana) supra scripturam, glossa
+ * infra SI verbum inventum est. Lectio abesse potest; id vacuum: lectio
+ * sola, verbum quod colligi non potest. Kana communia in initio et fine
+ * scripturae et lectionis sublata sunt:
+ *   [emere|買います|かいます]
+ * か super 買 solum ponit.
+ *
+ * LINEA NON MOVETUR cum verbum invenitur: spatium glossae semper
+ * servatur, inventae an non.
+ *
+ * Quid verbum significet et an inventum sit vocans dicit
+ * (DictumVerbum): hic nihil servatur. Linea rumpitur ubi Unicode
+ * permittit (runae_linea.h), numquam intra verbum notatum, et si fieri
+ * potest ubi locutio finitur: post interpunctum aut ante verbum
+ * notatum.
+ *
+ * Positiones in LXIV partibus pixeli, integrae: dispositio eadem in
+ * omni machina. NONDUM: conformatio (accentus separati, ligaturae) et
+ * textus mixtus bidirectionalis; sinistrorsum lineam TOTAM vertit.
+ */
+
+#ifndef DICTUM_H
+#define DICTUM_H
+
+/* <aedilis corpus="lib/dictum.c"/> */
+
+#include "latina.h"
+#include "chorda.h"
+#include "piscina.h"
+#include "fusura.h"
+#include "glyphotheca.h"
+
+nomen structura {
+    chorda id;
+    chorda sensus;       /* glossa */
+       b32 inventum;
+} DictumVerbum;
+
+nomen structura {
+    constans Fusura* fons;
+    constans Fusura* fons_glossae;
+                i32  pixela;           /* per quadratum: scriptura */
+                i32  pixela_lectionis;
+                i32  pixela_glossae;
+                i32  latitudo;         /* maxima, pixela */
+                b32  sinistrorsum;
+} DictumForma;
+
+nomen enumeratio {
+    DICTUM_SCRIPTURA = ZEPHYRUM,
+    DICTUM_LECTIO,
+    DICTUM_GLOSSA,
+    DICTUM_GENERUM
+} DictumGenus;
+
+nomen structura {
+    i32 genus;           /* DictumGenus */
+    i32 glypha;
+    s32 x;               /* LXIV partes pixeli */
+    s32 y;               /* linea basis, pixela */
+    i32 finis;           /* octeti textus nudi post quos apparet */
+} DictumGlypha;
+
+/* ubi verbum notatum iacet: ad monstrandum, tangendum */
+nomen structura {
+    chorda id;
+       s32 verbum;       /* index in verbis vocantis; -I ignotum */
+       b32 inventum;
+       i32 linea;
+       s32 x;            /* pixela, scriptura cum lectione */
+       s32 y;
+       i32 latitudo;
+       i32 altitudo;
+} DictumLocus;
+
+nomen structura {
+            chorda  nudus;             /* textus sine notis */
+      DictumGlypha* glyphae;
+               i32  glypharum;
+       DictumLocus* loci;
+               i32  locorum;
+               i32  linearum;
+               i32  latitudo;          /* pixela vere occupata */
+               i32  altitudo;
+               b32  totum_notum;       /* verba (cum id) inventa */
+       DictumForma  forma;
+} Dictum;
+
+/* Omnia in piscinam. FALSUM: nota non clauditur ('[' sine ']') */
+b32
+dictum_componere (
+                   Dictum* d,
+                   chorda  textus,
+    constans DictumVerbum* verba,
+                      i32  verborum,
+     constans DictumForma* forma,
+                  Piscina* piscina);
+
+/* In imaginem RGBA, (x, y) = angulus sinister summus. colores[genus]:
+ * 0x00RRGGBB. usque: octeti textus nudi iam dicti (textus gradatim
+ * apparet); d->nudus.mensura = totum. */
+vacuum
+dictum_pingere (
+    constans Dictum* d,
+        Glyphotheca* g,
+                 i8* pixela,
+                i32  latitudo,
+                i32  altitudo,
+                s32  x,
+                s32  y,
+       constans i32* colores,
+                i32  usque);
+
+#endif /* DICTUM_H */
