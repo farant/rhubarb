@@ -683,9 +683,9 @@ _consilia_facere (
                s32  i;
 
     memset(&o, ZEPHYRUM, magnitudo(o));
-    o.porta_ad  = -I;
-    o.radius    = radius;
-    o.porta_latitudo = praecepta->muri.porta_latitudo;
+    o.porta_ad        = -I;
+    o.radius          = radius;
+    o.porta_latitudo  = praecepta->muri.porta_latitudo;
     commutatio (castellum->genus)
     {
         casus CASTELLA_PROBA:

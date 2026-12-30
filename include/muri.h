@@ -124,14 +124,14 @@ nomen structura {
 
 /* consilium viae unius */
 nomen structura {
-           b32 clausus;
-           b32 porta;          /* medium portae datum */
-           f64 porta_x;
-           f64 porta_z;
-           b32 rotundum;       /* turris sola: circulus totus */
-    MuriVertex turris;
-           s32 vertices_numerus;
-    MuriVertex vertices[MURI_VERTICES_MAXIMI];
+             b32 clausus;
+             b32 porta;          /* medium portae datum */
+             f64 porta_x;
+             f64 porta_z;
+             b32 rotundum;       /* turris sola: circulus totus */
+      MuriVertex turris;
+             s32 vertices_numerus;
+      MuriVertex vertices[MURI_VERTICES_MAXIMI];
              s32 fenestrae_numerus;
     MuriFenestra fenestrae[MURI_FENESTRAE_MAXIMAE];
 } MuriConsilium;

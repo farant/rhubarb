@@ -507,7 +507,7 @@ _statuas_gignere (
     p.praecepta.genus  = situs->genus;
     p.praecepta.semen  = situs->semen;
     p.aetas            = situs->aetas;
-    p.colores            = praecepta->colores;
+    p.colores          = praecepta->colores;
     p.rudera           = praecepta->rudera;
     p.texturae         = praecepta->texturae;
     p.longinqua        = praecepta->longinqua;

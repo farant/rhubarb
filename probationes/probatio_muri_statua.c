@@ -1303,15 +1303,15 @@ _robur_generis (
                i32  genus,
                s32  robur)
 {
-    i32 numerus = ZEPHYRUM;
-    i32 cadunt  = ZEPHYRUM;
+    i32 numerus  = ZEPHYRUM;
+    i32 cadunt   = ZEPHYRUM;
     i32 i;
 
     (vacuum)c;
     per (i = ZEPHYRUM; i < (i32)(m->loci * m->ordines * MURI_STRATA);
         i++)
     {
-        si (   m->status[i] != MURI_STANS
+        si (   m->status[i]      != MURI_STANS
             || (i32)m->genera[i] != genus)
         {
             perge;
@@ -1330,17 +1330,17 @@ interior vacuum
 _sectio_lapis_alienus (
     CredoContextus* c)
 {
-        MuriConsilium  consilium;
-        MuriPraecepta  praecepta = muri_praecepta_ordinaria();
-          MuriColores  colores;
-          MuriColores  pravi;
-       StatuaStructor* s = statua_structor_creare(c->piscina);
+         MuriConsilium  consilium;
+         MuriPraecepta  praecepta = muri_praecepta_ordinaria();
+           MuriColores  colores;
+           MuriColores  pravi;
+        StatuaStructor* s = statua_structor_creare(c->piscina);
     MuriStatuaMateriae  materiae;
-                Murus* granitum;
-                Murus* alienus;
-               Statua* statua;
-         constans f32* facies;
-         constans f32* muscus;
+                 Murus* granitum;
+                 Murus* alienus;
+                Statua* statua;
+          constans f32* facies;
+          constans f32* muscus;
 
     memset(&consilium, ZEPHYRUM, magnitudo(consilium));
     consilium.clausus        = VERUM;
@@ -1376,13 +1376,13 @@ _sectio_lapis_alienus (
     CREDO_FALSUM(muri_statua_colores(MURI_LAPIDES, &colores));
     CREDO_FALSUM(muri_statua_colores(ZEPHYRUM, NIHIL));
     CREDO_NECESSE(muri_statua_colores(MURI_LAPIS_GRANITUM, &colores));
-    colores.facies[ZEPHYRUM]        = 0.2;
-    colores.facies[I]               = 0.6;
-    colores.facies[II]              = 0.3;
-    colores.muscus_mixtio[ZEPHYRUM] = 0.0;
-    colores.muscus_mixtio[I]        = 0.0;
-    pravi             = colores;
-    pravi.muscus[II]  = 1.01;
+    colores.facies[ZEPHYRUM]         = 0.2;
+    colores.facies[I]                = 0.6;
+    colores.facies[II]               = 0.3;
+    colores.muscus_mixtio[ZEPHYRUM]  = 0.0;
+    colores.muscus_mixtio[I]         = 0.0;
+    pravi                            = colores;
+    pravi.muscus[II]                 = 1.01;
     CREDO_VERUM(muri_statua_colores_valent(&colores));
     CREDO_FALSUM(muri_statua_colores_valent(&pravi));
     CREDO_FALSUM(muri_statua_colores_valent(NIHIL));
@@ -1394,8 +1394,8 @@ _sectio_lapis_alienus (
         alienus, ZEPHYRUM, RADIUS, _planum, NIHIL, NIHIL));
     statua = statua_structor_finire(s);
     CREDO_NECESSE_NON_NIHIL(statua);
-    facies  = statua->materiae[materiae.genera[MURI_FACIES][II]].color;
-    muscus  = statua->materiae[materiae.muscus[MURI_FACIES][I]].color;
+    facies = statua->materiae[materiae.genera[MURI_FACIES][II]].color;
+    muscus = statua->materiae[materiae.muscus[MURI_FACIES][I]].color;
     CREDO_VERUM(facies[I] > facies[ZEPHYRUM] * 2.0f);
     CREDO_VERUM(facies[I] > facies[II] * 1.5f);
     CREDO_VERUM(muscus[I] > muscus[ZEPHYRUM] * 2.0f);
