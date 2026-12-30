@@ -171,3 +171,11 @@ the speed and the camera feel right has to be judged by hand.
   their bits; orchard and sheepfold changed.
 - The scripted player alone does not show this: it takes ONE path. Test a
   level with many slightly different paths.
+
+## 2026-12-29 correction: the merge had broken the glossary
+
+- Resolving the conflict in oratio/glossarium.stml in 1e5e79337 cut a
+  heading line in two, so the glossary could not be read and the word
+  check said nothing about words at all. The Mac script filtered that
+  message away. Redone from the three sources. A check that prints
+  nothing has not passed: look at its exit code.

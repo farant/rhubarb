@@ -1,6 +1,6 @@
 <glossarium versio="1" nota="glossarium domus: fons primus quaesitionis (oratio-spec par. IV); canon oratio/grammatica/glossarium.canon; iudicium bin/canon_examen oratio/glossarium.stml">
 
-  <!-- ================= LATINA ==========  </vocabulum>
+  <!-- ================= LATINA =================
        Formae explicitae cum accidentibus universalibus (spec par. V):
        persona I II III, numerus singularis/pluralis, tempus, modus, vox.
        Formae plicatae ut in tabula WORDS (minusculae, u/v, i/j) quaeruntur. -->
@@ -2588,11 +2588,6 @@
     <forma textus="nymphaeae" casus="nominativus" numerus="pluralis" genus="femininum"/>
     <forma textus="nymphaeas" casus="accusativus" numerus="pluralis" genus="femininum"/>
   </vocabulum>
-  <vocabulum lemma="lapicidina" lingua="latina" classis="substantivum" nota="locus unde lapides caeduntur; campus voraginis 2026-12-29">
-    <forma textus="lapicidina" casus="nominativus" numerus="singularis" genus="femininum"/>
-    <forma textus="lapicidinam" casus="accusativus" numerus="singularis" genus="femininum"/>
-    <forma textus="lapicidinae" casus="genitivus" numerus="singularis" genus="femininum"/>
-=======
   <vocabulum lemma="modiolus" lingua="latina" classis="substantivum" nota="media rotae pars (Vitr.); harena_circus_pictura.c 2026-12-29">
     <forma textus="modiolus" casus="nominativus" numerus="singularis" genus="masculinum"/>
   </vocabulum>
@@ -2616,5 +2611,10 @@
   </vocabulum>
   <vocabulum lemma="tardatio" lingua="latina" classis="substantivum" nota="actus tardandi (ex tardare; Cic. tarditas); saltator_lusor.c 2026-12-29">
     <forma textus="tardatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="lapicidina" lingua="latina" classis="substantivum" nota="locus unde lapides caeduntur; campus voraginis 2026-12-29">
+    <forma textus="lapicidina" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="lapicidinam" casus="accusativus" numerus="singularis" genus="femininum"/>
+    <forma textus="lapicidinae" casus="genitivus" numerus="singularis" genus="femininum"/>
   </vocabulum>
 </glossarium>
