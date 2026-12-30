@@ -552,6 +552,7 @@ Models made by code from a few parameters, a seed and a season.
 | `genitor_lapis` | A block that shows a generated stone texture. | `genitor_lapis()` |
 | `genitor_lectio` | Reads generator parameters from a file, strictly. | `genitor_lectio_parametra(causa, nodus, g, &petitio, dispersiones, fixa, FALSUM)` |
 | `genitor_moles` | Adds the plain block that the two block generators use. | `genitor_moles_addere(s, materia, latitudo, altitudo, crassitudo, tegula)` |
+| `genitor_pinnae_schisti` | Schist fins: thin walls of rock standing in a row. | `genitor_pinnae_schisti()` |
 | `genitor_rupes_schisti` | A schist cliff with fallen slabs at its foot; one setting picks how the sheets lean. | `genitor_rupes_schisti()` |
 | `genitor_saxum` | Granite boulders. | `genitor_saxum()` |
 | `genitor_scaena` | A small test place with generated things standing in it. | `genitor_scaena_struere(&descriptio, piscina)` |
@@ -574,6 +575,7 @@ Models made by code from a few parameters, a seed and a season.
 | Module | What it is for | Start with |
 |---|---|---|
 | `schistus` | The tilt, sheets and cracks that all schist things share. | `schistus_campum_parare(valores, &campus)` |
+| `schistus_moles` | Carves a body of schist out of whole slabs; the caller says where the body is. | `schistus_molem_sculpere(&m, labor, &anguli, &triangula)` |
 | `schistus_petra` | What every schist generator shares: rock axes, gentle waves, and putting the surface on. | `schistus_petram_parare(valores, semen, &petra)` |
 | `schistus_ruina` | A pile of fallen flat slabs at the foot of a wall. | `schistus_ruinam_struere(&ruina, &vestis, structor)` |
 | `schistus_superficies` | The two schist textures: pale sheet faces, dark striped edges. | `schistus_superficies_generare(&petitio, piscina, &textura)` |
