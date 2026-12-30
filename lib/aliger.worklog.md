@@ -26,3 +26,22 @@ animated in code; nothing was bought.
 
 Known limits: the machine goes through tree crowns (only trunks are
 solid), and the tired state is only visible as the wings stopping.
+
+## 2026-12-29 - slow-flight drag (two mistakes in one evening)
+
+First version: with the nose held up and pedals always turning it climbed
+for ever (+67 units per minute). Adding drag that grows as the wings slow
+(`TARDA`, inverse square) stopped that, but below about 13 u/s the drag at
+the resting slope was then larger than the pull: a slow machine stayed at
+8 u/s and never recovered. The Mac run of `lapsus` caught it.
+
+Now the extra drag is charged only for asking the wings to lift: when the
+stick is pulled back, or when the path is above the resting slope. With
+the stick at rest it is zero at the resting slope, so the drag there is
+always below the pull and the speed comes back from any start.
+
+`probatio_aliger` checks both sides: `reditus` starts at every speed from
+3 to 30, `ascensus` sweeps stick positions for "always pedalling" and for
+"pedal, rest, pedal". On a finer grid the best rhythm just keeps its height
+(-0.2 units per minute). Raising `impulsus` to 6.5 opens a climb again
+(+14 per minute).

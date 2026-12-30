@@ -101,6 +101,112 @@ _probare_lapsum (
     CREDO_VERUM(fabs((f64)(a.clivus + 7.0f)) < 0.5);
 }
 
+/* baculum dimissum: ab omni celeritate, et post ascensum exhaustum, ad
+ * lapsum ordinarium reditur */
+interior vacuum
+_probare_reditum (
+    CredoContextus* c)
+{
+    Aliger a;
+       i32 k;
+
+    (vacuum)c;
+    per (k = III; k <= 30; k++)
+    {
+        a = _in_aere((f32)k);
+        _volare(&a, _iussum(0.0f, 0.0f, FALSUM), 20.0f);
+        si (fabs((f64)(a.celeritas - 16.0f)) >= 1.0)
+        {
+            imprimere("  ab %u u/s: %.2f u/s, clivus %.2f\n", k,
+                (f64)a.celeritas, (f64)a.clivus);
+        }
+        CREDO_VERUM(fabs((f64)(a.celeritas - 16.0f)) < 1.0);
+        CREDO_VERUM(fabs((f64)(a.clivus + 7.0f)) < 0.5);
+    }
+    per (k = I; k <= XX; k++)
+    {
+        a = _in_aere(16.0f);
+        _volare(&a, _iussum(0.0f, (f32)(k % V) * 0.25f,
+            (k & I) ? VERUM : FALSUM), (f32)k);
+        _volare(&a, _iussum(0.0f, 0.0f, FALSUM), 20.0f);
+        CREDO_VERUM(fabs((f64)(a.celeritas - 16.0f)) < 1.0);
+        CREDO_VERUM(fabs((f64)(a.clivus + 7.0f)) < 0.5);
+    }
+}
+
+/* altitudo per minutum: pedalat donec fessa est (aut semper), deinde
+ * quiescit donec recreata est; prora altera pedibus, altera quieti */
+interior f32
+_ascensus (
+    f32 prora_pedum,
+    f32 prora_quietis,
+    b32 semper)
+{
+    AligerCampus campus = _campus();
+          Aliger a      = _in_aere(16.0f);
+             f32 y      = a.y;
+             b32 quies  = FALSUM;
+             i32 k;
+
+    per (k = ZEPHYRUM; k < 180 * 60; k++)
+    {
+        AligerVoluntas v;
+
+        si (k == 60 * 60)
+        {
+            y = a.y;
+        }
+        quies = quies ? a.vigor < 0.99f : a.fessus;
+        v = _iussum(0.0f, quies ? prora_quietis : prora_pedum,
+            semper || !quies);
+        aliger_gradi(&a, &campus, &v, PASSUS);
+    }
+    redde (a.y - y) * 0.5f;
+}
+
+interior vacuum
+_probare_ascensum (
+    CredoContextus* c)
+{
+    f32 optimus  = -1000.0f;
+    f32 rhythmus = -1000.0f;
+    f32 prora_o  = 0.0f;
+    f32 prora_p  = 0.0f;
+    f32 prora_q  = 0.0f;
+    i32 i;
+    i32 j;
+
+    (vacuum)c;
+    per (i = ZEPHYRUM; i <= X; i++)
+    {
+        f32 p = (f32)i * 0.1f;
+        f32 h = _ascensus(p, p, VERUM);
+
+        si (h > optimus)
+        {
+            optimus  = h;
+            prora_o  = p;
+        }
+        per (j = ZEPHYRUM; j <= X; j++)
+        {
+            f32 q = (f32)j * 0.15f - 0.75f;
+
+            h = _ascensus(p, q, FALSUM);
+            si (h > rhythmus)
+            {
+                rhythmus  = h;
+                prora_p   = p;
+                prora_q   = q;
+            }
+        }
+    }
+    imprimere("  optimus per minutum: semper %+.1f (prora %.1f),"
+        " per vices %+.1f (prora %.1f, quies %.2f)\n", (f64)optimus,
+        (f64)prora_o, (f64)rhythmus, (f64)prora_p, (f64)prora_q);
+    CREDO_VERUM(optimus < 0.0f);
+    CREDO_VERUM(rhythmus < 0.0f);
+}
+
 interior vacuum
 _probare_monetam (
     CredoContextus* c)
@@ -313,6 +419,8 @@ _probare_constantiam (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "lapsus", _probare_lapsum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "reditus", _probare_reditum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ascensus", _probare_ascensum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "moneta", _probare_monetam, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tarditas", _probare_tarditatem, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vigor", _probare_vigorem, NIHIL, NIHIL, NIHIL, NIHIL },

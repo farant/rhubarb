@@ -13,7 +13,9 @@
 /* tarditas: infra eam prora ad CASUM cadit, supra PLENAM libera est */
 #define TARDITATIS_CASUS   -38.0f
 #define TARDITATIS_PLENA   1.45f
-#define TARDA              0.4f
+#define TARDA              0.6f
+#define TARDAE_CLIVUS      7.0f      /* gradus supra lapsum: tota */
+#define TARDAE_PRORA       0.1f      /* baculum ad se tractum: tota */
 #define FRENI_TRACTUS      3.0f      /* in aere */
 #define VIGORIS_MORA       0.4f
 #define VIGORIS_REFECTUS   0.25f     /* fessus eousque quiescit */
@@ -105,7 +107,7 @@ aliger_mores_ordinarii (
     m.versura                 = 85.0f;
     m.versurae_tractus        = 0.8f;
     m.tarditas                = 7.0f;
-    m.impulsus                = 6.5f;
+    m.impulsus                = 6.0f;
     m.pedalis_ascensus        = 10.0f;
     m.ictus                   = 1.5f;
     m.vigoris_tempus          = 7.0f;
@@ -366,20 +368,30 @@ _clivus_petitus (
 }
 
 /* tractus ita aptatus ut sine iussis celeritas ordinaria maneat. Alae
- * tardae plus trahunt (pars TARDA per quadratum inversum): aliter prora
- * sublata lente volans paene nihil amitteret, et penderet */
+ * tardae SURSUM TRACTAE (baculo aut via ipsa) plus trahunt: aliter prora
+ * sublata lente volans paene nihil amitteret, et pedibus sine fine
+ * ascenderet. In clivo lapsus ipso additur nihil: ibi tractus infra
+ * celeritatem ordinariam semper minor est quam pondus, ergo qui baculum
+ * dimittit SEMPER ad celeritatem redit */
 interior f32
 _tractus (
-    constans Aliger* a)
+            constans Aliger* a,
+    constans AligerVoluntas* v)
 {
     constans AligerMores* m = &a->mores;
                      f32  pars = a->celeritas / (m->celeritas > 1.0f
                          ? m->celeritas : 1.0f);
+                     f32  tarda;
+                     f32  sursum = (a->clivus + m->lapsus) / TARDAE_CLIVUS;
 
-    pars *= pars;
-    pars = pars < 0.05f ? 0.05f : pars;
-    redde m->gravitas * _sinus(m->lapsus)
-        * ((1.0f - TARDA) * pars + TARDA / pars);
+    sursum = v->prora / TARDAE_PRORA > sursum
+        ? v->prora / TARDAE_PRORA : sursum;
+    pars   *= pars;
+    pars   = pars < 0.05f ? 0.05f : pars;
+    tarda  = pars < 1.0f ? TARDA * (1.0f / pars - pars)
+        * _cogere(sursum, 0.0f, 1.0f)
+        : 0.0f;
+    redde m->gravitas * _sinus(m->lapsus) * (pars + tarda);
 }
 
 interior vacuum
@@ -460,7 +472,7 @@ _volare (
     }
 
     /* celeritas */
-    d = -m->gravitas * _sinus(a->clivus) - _tractus(a) * (1.0f
+    d = -m->gravitas * _sinus(a->clivus) - _tractus(a, v) * (1.0f
         + m->versurae_tractus * versio * versio);
     si (v->frenat)
     {
