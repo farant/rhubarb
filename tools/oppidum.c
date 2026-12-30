@@ -481,10 +481,16 @@ _optiones_legere (
     redde k == argc;
 }
 
-#define CLIVORUM  2048
+#define CLIVORUM  262144
 
 nomen structura {
-    f64 clivi[CLIVORUM];    /* per latus domus: casus soli per unitatem */
+    f64 clivi[CLIVORUM];    /* per murum: casus soli per unitatem */
+    s32 omissi;             /* ultra CLIVORUM: numquam taciti */
+    f64 maximus_domus;
+    f64 maximus_portae;
+    f64 maximus_moenium;
+    f64 maximus_intra;      /* per unitatem quamque muri cuiusvis */
+    i32 semen_maximi;
     s32 clivorum;
     f64 frons_minima;
     f64 frons_maxima;
@@ -613,6 +619,55 @@ _libera (
 
 /* quot aedificia ex oculo videantur: anguli et media latera, sub
  * cornice et medio pariete, paulum extra parietem */
+/* pes muri ab a ad b: casus totus per longitudinem, et maximus per
+ * singulas unitates. maximus generis augetur */
+interior vacuum
+_clivum_addere (
+    constans Oppidum* o,
+            Mensurae* m,
+                 s32  a_x,
+                 s32  a_z,
+                 s32  b_x,
+                 s32  b_z,
+                 f64* maximus)
+{
+    f64 longa = _longitudo_plana((f64)(b_x - a_x), (f64)(b_z - a_z));
+    s32 n     = (s32)(longa / (f64)U) + I;
+    f64 clivus;
+    s32 k;
+
+    si (longa < (f64)U)
+    {
+        redde;
+    }
+    clivus = fabs((f64)(oppidum_solum(o, b_x, b_z)
+        - oppidum_solum(o, a_x, a_z))) / longa;
+    si (m->clivorum < CLIVORUM)
+    {
+        m->clivi[m->clivorum++] = clivus;
+    }
+    alioquin
+    {
+        m->omissi++;
+    }
+    *maximus = _maximum(*maximus, clivus);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        s32 u_x = a_x + (b_x - a_x) * k / n;
+        s32 u_z = a_z + (b_z - a_z) * k / n;
+        s32 v_x = a_x + (b_x - a_x) * (k + I) / n;
+        s32 v_z = a_z + (b_z - a_z) * (k + I) / n;
+        f64 casus_unus = fabs((f64)(oppidum_solum(o, v_x, v_z)
+            - oppidum_solum(o, u_x, u_z))) * (f64)n / longa;
+
+        si (casus_unus > m->maximus_intra)
+        {
+            m->maximus_intra  = casus_unus;
+            m->semen_maximi   = o->praecepta.semen;
+        }
+    }
+}
+
 interior s32
 _visa (
     constans Oppidum* o,
@@ -670,17 +725,10 @@ _unum_metiri (
             s32 i     = (k + I) & III;
             f64 longa = _longitudo_plana((f64)(a->x[i] - a->x[k]),
                 (f64)(a->z[i] - a->z[k]));
-            f64 descensus = fabs((f64)(oppidum_solum(o, a->x[i],
-                a->z[i])
-                - oppidum_solum(o, a->x[k], a->z[k])));
 
             si (longa < (f64)U)
             {
                 perge;
-            }
-            si (m->clivorum < CLIVORUM)
-            {
-                m->clivi[m->clivorum++] = descensus / longa;
             }
             longa /= (f64)U;
             si (k & I)
@@ -696,6 +744,27 @@ _unum_metiri (
             m->paries_maximus = _maximum(m->paries_maximus,
                 (f64)(a->cornix - a->pes[k]) / (f64)U);
         }
+    }
+    per (j = ZEPHYRUM; j < o->aedificiorum; j++)
+    {
+        constans OppidumAedificium* a = &o->aedificia[j];
+        s32 k;
+
+        per (k = ZEPHYRUM; k < IV; k++)
+        {
+            s32 i = (k + I) & III;
+
+            _clivum_addere(o, m, a->x[k], a->z[k], a->x[i], a->z[i],
+                a->genus == OPPIDUM_DOMUS ? &m->maximus_domus
+                    : &m->maximus_portae);
+        }
+    }
+    per (j = ZEPHYRUM; j < o->murorum; j++)
+    {
+        constans OppidumMurus* w = &o->muri[j];
+
+        _clivum_addere(o, m, w->x[ZEPHYRUM], w->z[ZEPHYRUM], w->x[I],
+            w->z[I], &m->maximus_moenium);
     }
     m->domus_maximae = _summum(m->domus_maximae, o->aedificiorum);
     /* e valle: CC unitates a turri, oculus III supra solum */
@@ -761,9 +830,14 @@ _metiri (
     qsort(m->clivi, (memoriae_index)m->clivorum, magnitudo(f64),
         _minor_prius);
     printf("clivus sub pariete: medius %.2f  nonaginta centesimae %.2f  "
-        "maximus %.2f  (latera %d)\n", m->clivi[m->clivorum / II],
+        "maximus %.2f  (muri %d)\n", m->clivi[m->clivorum / II],
         m->clivi[m->clivorum * 9 / 10], m->clivi[m->clivorum - I],
         (integer)m->clivorum);
+    printf("maximi: domus %.2f  turris, ecclesia, portae %.2f  moenia "
+        "%.2f; per unitatem unam %.2f (semen %u); omissi %d\n",
+        m->maximus_domus, m->maximus_portae, m->maximus_moenium,
+        m->maximus_intra, (insignatus integer)m->semen_maximi,
+        (integer)m->omissi);
     printf("frontes %.1f .. %.1f  latera usque ad %.1f  parietes usque "
         "ad %.1f\n", m->frons_minima, m->frons_maxima,
         m->longitudo_maxima, m->paries_maximus);
