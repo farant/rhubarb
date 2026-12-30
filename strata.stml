@@ -234,7 +234,7 @@
 
   <stratum titulus="ludus" conspectus="docs/ginger-ale.md" descriptio="ambulator: ludus unus et quae eius sola sunt">
     <familia titulus="castella"
-             moduli="castella castella_herbae castella_materia castella_situs
+             moduli="castella castella_herbae castella_loca castella_materia castella_situs
                      castella_statua castella_terra muri muri_aureum
                      genitor_turris"/>
     <familia titulus="castra" moduli="castra"

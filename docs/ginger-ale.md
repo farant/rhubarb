@@ -764,6 +764,7 @@ Ruined castles.
 | `castella_herbae` | Turf, ferns, climbers and shrubs on the ruins. | `castella_herbae_struere(piscina, castellum, aetas, semen, &numeri)` |
 | `castella_materia` | The stone and brick textures. | `castella_materia_generare(piscina, petra, tegula, semen, &materia)` |
 | `castella_situs` | Decides where castles stand in endless ground. | `castella_situs_quaerere(&regio, &praecepta, cella_x, cella_z, &situs)` |
+| `castella_loca` | Gives the castles around a spot from the seed, so cave and camp places never depend on which castles are loaded. | `castella_loca_regio(loca, x0, z0, x1, z1)` |
 | `castella_statua` | Turns a ruined wall into a model. | `castella_statua_murum_longinquum_addere(s, materia, murus, &facies)` |
 | `castella_terra` | Sets a castle into generated ground. | `castella_terra_ponere(piscina, &praecepta, &regio, x, z)` |
 | `muri` | One wall, stone by stone, and how it falls down over the ages. | `muri_creare(piscina, loci, ordines)` |

@@ -8,6 +8,8 @@
 #include "credo.h"
 #include "ambulator_silva.h"
 #include "ambulator_castella.h"
+#include "opifices.h"
+#include "stamen.h"
 #include <string.h>
 
 /* dimissiones numerare */
@@ -18,6 +20,35 @@ _dimissa (
 {
     (vacuum)statua;
     (*(i32*)contextus)++;
+}
+
+/* opus quod currit donec porta aperitur */
+nomen structura {
+      StamenSera* sera;
+    StamenSignum* signum;
+             b32  intravit;    /* sub sera */
+             b32  aperta;      /* sub sera */
+} Porta;
+
+interior vacuum*
+_opus_tardum (
+               constans vacuum* ingressus,
+                       Piscina* piscina,
+    constans OpificisContextus* contextus)
+{
+    Porta* p = *(Porta* constans*)ingressus;
+
+    (vacuum)piscina;
+    (vacuum)contextus;
+    stamen_sera_claudere(p->sera);
+    p->intravit = VERUM;
+    stamen_signum_omnes(p->signum);
+    dum (!p->aperta)
+    {
+        (vacuum)stamen_signum_exspectare(p->signum, p->sera, ZEPHYRUM);
+    }
+    stamen_sera_aperire(p->sera);
+    redde NIHIL;
 }
 
 interior TerrenumRegio
@@ -66,6 +97,10 @@ _sectio_situs (
           Arboretum* arbores = (Arboretum*)piscina_allocare(c->piscina,
               magnitudo(Arboretum));
    TerrenumTesserae* tesserae;
+           Opifices* opifices;
+    OpificisTessera  opus;
+              Porta  porta;
+              Porta* portae;
                 i32  dimissae  = ZEPHYRUM;
                 s64  x         = ZEPHYRUM;
                 s64  z         = ZEPHYRUM;
@@ -102,6 +137,37 @@ _sectio_situs (
         II));
     CREDO_VERUM (memcmp(ovium.formae, soni.formae,
         magnitudo(ovium.formae)) == ZEPHYRUM);
+
+    CREDO_GRADUS("opus abiectum adhuc currit: nihil deletur");
+    porta.sera      = stamen_sera_creare();
+    porta.signum    = stamen_signum_creare();
+    porta.intravit  = FALSUM;
+    porta.aperta    = FALSUM;
+    portae          = &porta;
+    opifices        = opifices_creare(I, c->piscina);
+    CREDO_NECESSE (porta.sera && porta.signum && opifices);
+    terrenum_tesserae_opifices_ponere(tesserae, opifices);
+    opus = opifices_mittere(opifices, _opus_tardum, &portae,
+        magnitudo(portae), MXXIV);
+    stamen_sera_claudere(porta.sera);
+    dum (!porta.intravit)
+    {
+        (vacuum)stamen_signum_exspectare(porta.signum, porta.sera,
+            ZEPHYRUM);
+    }
+    stamen_sera_aperire(porta.sera);
+    opifices_abicere(opifices, opus);
+    (vacuum)ambulator_castella_muros_curare(&k, I, (f32)x + 4096.0f,
+        (f32)z, (f32)x + 4096.0f, (f32)z);
+    CREDO_AEQUALIS_I32 (dimissae, ZEPHYRUM);
+    stamen_sera_claudere(porta.sera);
+    porta.aperta = VERUM;
+    stamen_signum_omnes(porta.signum);
+    stamen_sera_aperire(porta.sera);
+    terrenum_tesserae_opifices_ponere(tesserae, NIHIL);
+    opifices_destruere(opifices);
+    stamen_signum_destruere(porta.signum);
+    stamen_sera_destruere(porta.sera);
 
     CREDO_GRADUS("cellae dimissae: statuae hospiti nuntiantur");
     CREDO_AEQUALIS_I32 (dimissae, ZEPHYRUM);

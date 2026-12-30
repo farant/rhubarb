@@ -72,6 +72,15 @@ antra_incipere (
     Antra* a,
       i64  semen);
 
+/* cella quam antra_curare nunc examinaret. FALSUM: omnes lectae */
+b32
+antra_cellam_petere (
+    constans Antra* a,
+               f32  x,
+               f32  z,
+               s32* cella_x,
+               s32* cella_z);
+
 /* cellam unam nondum lectam circa (x, z) examinare; longinquae
  * obliviscuntur. VERUM: os novum patet */
 b32
