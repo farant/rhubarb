@@ -113,10 +113,10 @@ nomen structura {
                    f32  schistus;     /* cum -vestita: pars; < 0:
                                        * granitum solum */
                    f32  tofus;        /* idem; < 0: nullus */
-    TerrenumTofiLocus* locus;         /* sedes loci tofi */
+     TerrenumTofiLocus* locus;         /* sedes loci tofi */
                    i32  locus_genus;  /* TERRENUM_TOFI_* */
-                   b32 sine_solo;    /* cum -vestita: solum omissum */
-                   b32 castella;     /* situs castellorum notati */
+                   b32  sine_solo;    /* cum -vestita: solum omissum */
+                   b32  castella;     /* situs castellorum notati */
 } Optiones;
 
 /* regio locum monstrat dum programma vivit */
@@ -165,21 +165,21 @@ _optiones_legere (
     integer k;
 
     memset(o, ZEPHYRUM, magnitudo(*o));
-    o->semen       = I;
-    o->latus       = 256.0f;
-    o->pixela      = MXXIV;
-    o->centrum_x   = 128.0f;
-    o->centrum_z   = 128.0f;
-    o->spatium     = 96.0f;
-    o->gyrus       = 30.0f;
-    o->declinatio  = 40.0f;
-    o->passus      = 1.0f;
-    o->vestita     = FALSUM;
-    o->schistus    = -1.0f;
-    o->tofus       = -1.0f;
-    o->locus       = &LOCUS_TOFI;
-    o->locus_genus = TERRENUM_TOFI_LOCORUM;
-    o->sine_solo   = FALSUM;
+    o->semen        = I;
+    o->latus        = 256.0f;
+    o->pixela       = MXXIV;
+    o->centrum_x    = 128.0f;
+    o->centrum_z    = 128.0f;
+    o->spatium      = 96.0f;
+    o->gyrus        = 30.0f;
+    o->declinatio   = 40.0f;
+    o->passus       = 1.0f;
+    o->vestita      = FALSUM;
+    o->schistus     = -1.0f;
+    o->tofus        = -1.0f;
+    o->locus        = &LOCUS_TOFI;
+    o->locus_genus  = TERRENUM_TOFI_LOCORUM;
+    o->sine_solo    = FALSUM;
     per (k = I; k < argc; k++)
     {
         constans character* valor = k + I < argc ? argv[k + I]
