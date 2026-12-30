@@ -36,6 +36,9 @@ hic_manens Piscina* _piscina;
 hic_manens Ludus    _ludus;
 hic_manens Pugna    _ante;
 
+/* credo indicem gradus servat, non textum: manere debet */
+hic_manens character _vestigium[LXIV];
+
 interior vacuum
 _parare (
     CredoContextus* c)
@@ -45,6 +48,7 @@ _parare (
     (vacuum)c;
     _piscina = piscina_generare_dynamicum("fauces", CDXCIX * M);
     memset(&_ante, ZEPHYRUM, magnitudo(_ante));
+    memset(_vestigium, ZEPHYRUM, magnitudo(_vestigium));
     memset(l, ZEPHYRUM, magnitudo(*l));
     l->pugnae           = pugna_mores_ordinarii();
     l->incolarum        = hypogeum_mores_ordinarii();
@@ -681,6 +685,7 @@ _sectio_scalae (
     CREDO_AEQUALIS_I32(f->usus[ZEPHYRUM], ZEPHYRUM);
 }
 
+
 /* foramen apertum in solo @profunditas, scala, deinde solum proprium
  * @locus; ibi bulla premitur si @petit. Redde: signatura finis */
 interior i32
@@ -695,11 +700,8 @@ _in_proprium (
                  i64  semen;
                  i32  k;
                  b32  patet = FALSUM;
-    /* credo indicem gradus servat, non textum: buffer manere debet */
-    hic_manens character vestigium[LXIV];
-
-    sprintf(vestigium, "locus %u ex solo %d", (i32)locus, profunditas);
-    CREDO_GRADUS(vestigium);
+    sprintf(_vestigium, "locus %u ex solo %d", (i32)locus, profunditas);
+    CREDO_GRADUS(_vestigium);
     per (semen = I; semen < XL && !patet; semen++)
     {
         s32 c;
