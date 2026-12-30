@@ -48,21 +48,21 @@ nomen structura {
 } AmbulatorAvesTempus;
 
 nomen structura {
-                       b32 valet;
-                       i64 semen;
-                      Aves aves;
-               AvesPictura pictura;
-                  AvesRami rami;
-                       s32 ramorum_mora;   /* quadra usque ad novos */
+                       b32  valet;
+                       i64  semen;
+                      Aves  aves;
+               AvesPictura  pictura;
+                  AvesRami  rami;
+                       s32  ramorum_mora;   /* quadra usque ad novos */
     constans TerrenumRegio* regio;
-                 AvisLocus persona;
-                       b32 persona_nota;
-                       f32 celeritas;
-                       f32 ante_x;
-                       f32 ante_z;
+                 AvisLocus  persona;
+                       b32  persona_nota;
+                       f32  celeritas;
+                       f32  ante_x;
+                       f32  ante_z;
               SonusAmbiens* ambiens;
-               SonusBrevis voces[VOCUM_AVIUM][AVIUM_VARIETATES];
-                       i32 vocum_ordo;
+               SonusBrevis  voces[VOCUM_AVIUM][AVIUM_VARIETATES];
+                       i32  vocum_ordo;
 } AmbulatorAves;
 
 AmbulatorAvesMores
