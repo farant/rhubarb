@@ -31,6 +31,7 @@
 #include "ludus_servatus.h"
 #include "peculium.h"
 #include "piscina.h"
+#include "stelae_notae.h"
 
 #define POSSESSIONES_PERSONA_MENSURA  XLVIII  /* cum fine */
 #define POSSESSIONES_TITULUS_MENSURA  XXXII
@@ -41,8 +42,9 @@
  * I: arcus (possessiones.arcus); II: persona et titulus; III: ictus
  * (ramo solo, ante iunctionem); IV: locus; V: ictus
  * (possessiones.ictus) iuncti: plagula IV sine ictu esse potest; VI:
- * tempus (ramo alio, nondum hic); VII: eruditio */
-#define POSSESSIONES_GRADUS  VII
+ * tempus (ramo alio, nondum hic); VII: eruditio; VIII: lapides scripti
+ * mundi (possessiones.stelae) */
+#define POSSESSIONES_GRADUS  VIII
 
 /* ubi lusor in mundo ultimum stetit. Centesimae et gradus integri: idem
  * locus eandem lineam dat */
@@ -67,6 +69,7 @@ nomen structura {
                             * vacuum licet */
     PossessionesLocus locus;
              Eruditio eruditio;    /* litterae et verba linguarum */
+          StelaeNotae stelae;      /* quae littera in quo lapide */
 } Possessiones;
 
 nomen structura PossessionesServatae PossessionesServatae;   /* opacum */

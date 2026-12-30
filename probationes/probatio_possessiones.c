@@ -10,6 +10,7 @@
 #include "ludus_servatus.h"
 #include "piscina.h"
 #include "possessiones.h"
+#include "stelae_notae.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -57,6 +58,28 @@ _eruditionem_implere (
     }
 }
 
+/* tabula plena: textus longissimus */
+interior vacuum
+_stelas_implere (
+    Possessiones* p)
+{
+    StelaeId id;
+         i32 k;
+
+    memset(&id, ZEPHYRUM, magnitudo(id));
+    per (k = ZEPHYRUM; k < STELAE_NOTARUM; k++)
+    {
+        id.terrenum   = -2147483647;
+        id.orbis      = CCLVI;
+        id.cella_x    = -2000000000 + (s32)k;
+        id.cella_z    = (s32)k;
+        id.castrorum  = k % II;
+        (vacuum)stelam_aperire(&p->stelae, &p->eruditio, &id,
+            STELAE_IN_PRATO);
+        (vacuum)stelam_perficere(&p->stelae, &p->eruditio, &id);
+    }
+}
+
 interior vacuum
 _implere (
     Possessiones* p)
@@ -83,6 +106,7 @@ _implere (
     p->locus.z         = 138612;
     p->locus.gyrus     = CCCLIX;
     _eruditionem_implere(&p->eruditio);
+    _stelas_implere(p);
 }
 
 interior vacuum

@@ -26,6 +26,7 @@
 #define VERBA_LATINA     "possessiones.verba_latina"
 #define VERBA_HEBRAICA   "possessiones.verba_hebraica"
 #define VERBA_GRAECA     "possessiones.verba_graeca"
+#define STELARUM_TITULUS "possessiones.stelae"
 #define EXEMPLARIA_MAXIMA  CXXVIII
 #define SCHEDA           LXIV
 #define VIA_MENSURA      (LUDUS_SERVATUS_VIA_MAXIMA + XXXII)
@@ -61,6 +62,8 @@ hic_manens constans ConstitutioDeclaratio VALORES[] = {
     VALOR_TEXTUS(VERBA_LATINA, "4095", "Latin words found"),
     VALOR_TEXTUS(VERBA_HEBRAICA, "4095", "Hebrew words found"),
     VALOR_TEXTUS(VERBA_GRAECA, "4095", "Greek words found"),
+    VALOR_TEXTUS(STELARUM_TITULUS, "32767",
+        "Which letter each carved stone in the world holds"),
     VALOR_NUMERUS(GRADUS_TITULUS, "Which additions this save has seen")
 };
 
@@ -317,6 +320,7 @@ _legere (
         eruditio_verba_legere(&p->eruditio, (Lingua)k, _textus(s,
             VERBA_TITULI[k]));
     }
+    stelae_notas_legere(&p->stelae, _textus(s, STELARUM_TITULUS));
     artes      = _textus(s, ARTES_TITULUS);
     arcus      = _textus(s, ARCUS_TITULUS);
     ictus      = _textus(s, ICTUS_TITULUS);
@@ -589,6 +593,7 @@ possessiones_servare (
               character  ictus[ARTES_LINEA_MAXIMA];
               character  locus[LOCI_MENSURA];
               character  signa[LINGUAE][ERUDITIO_LITTERAE];
+              character* stelae;
               character  summa[CXXVIII];
                     b32  factum;
                     i32  k;
@@ -600,6 +605,13 @@ possessiones_servare (
     scheda = piscina_generare_dynamicum("possessiones", SCHEDA * M);
     si (!scheda)
     {
+        redde FALSUM;
+    }
+    stelae = (character*)piscina_allocare(scheda,
+        STELAE_NOTAE_LITTERAE);
+    si (!stelae)
+    {
+        piscina_destruere(scheda);
         redde FALSUM;
     }
     grex = ludus_servatus_gregem_incipere(s->s, "", tempus, scheda);
@@ -634,6 +646,9 @@ possessiones_servare (
             constitutio_valor_crudus(_ch(p->eruditio.linguae[k]
                 .verba)));
     }
+    stelae_notas_scribere(&p->stelae, stelae);
+    constitutio_grex_ponere(grex, STELARUM_TITULUS,
+        constitutio_valor_crudus(_ch(stelae)));
     si (!possessiones_artes_ignotae(s))
     {
         artes_arcum_scribere(&p->artes, arcus);

@@ -332,7 +332,7 @@ A character in a level.
 |---|---|---|
 | `diurnum` | Day and night: sun, sky and light for an hour of the day. | `diurnum_status(hora)` |
 
-### `lapides scripti`
+### `lapides_scripti`
 
 Stones with one character under moss: brush, watch, trace, learn. Try
 it with `bin/lapis_scriptus`. G goes to the garden, where every stone
@@ -351,6 +351,7 @@ it full).
 | `lapis_natura` | Grass, trees, rocks and clods around the stones, and their light. | `natura_locare(index, &forma, x, y, z, angulus, scala)` |
 | `tituli_schirmi` | Smooth text labels over the picture, with a dark band behind them. | `titulum_schirmi_parare(&tituli, &t, "ka", px)` |
 | `hortus` | The rules of the garden: where each of the 92 stones stands, walking, choosing one, practice. No pictures. | `hortus_gradi(...)`; see `probatio_hortus.c` |
+| `stelae_notae` | Which character each stone of a world holds in this save, how the game picks one for an untouched stone, and the key word that ties a character to its place. | `stelam_aperire(&notae, &eruditio, &id, locus)` |
 | `hortus_pictura` | The whole garden for any game that opens and closes it. | `hortum_intrare(p, &eruditio, persona)` |
 
 ### `aspergo`
@@ -836,6 +837,12 @@ Ruined castles.
 |---|---|---|
 | `castra` | Where travelling merchants camp in a generated world, from the seed: under a castle, in front of a cave, on a lake shore, now and then in a meadow. Rules only. | `castra_indicem_curare(&index, &regio, x, z)` each frame, then `castra_proxima(&index, x, z)` |
 
+### `stelae`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `stelae` | Where carved stones stand in a generated world, from the seed: by water, on hilltops, at the edge of woods, near castles and caves, in meadows, and one beside every merchant's camp. Rules only. | `stelarum_indicem_curare(&index, &regio, &castra, x, z)` each frame, then `stela_proxima(&index, x, z)` |
+
 ### `ambulator`
 
 The walker itself.
@@ -852,6 +859,7 @@ The walker itself.
 | `ambulator_asseclae` | The pets bought in the dungeon, following and fighting in the overworld: they wait ashore while you swim and leap back to you. | `ambulator_asseclas_gradui(&a, &peculium, &pugna, &mores, speed, licet, dt)` after each fight step |
 | `ambulator_praeda` | Acorns from beaten creatures in the overworld: a few from slimes, many from the rare golem, with amounts in the settings panel. | `ambulator_praedam_gradui(&a, &mores, &gigas, &pugna, dt)` after each fight step |
 | `ambulator_castra` | The merchant camps near the walking player: a tent of its own shape for each, the badger, fire and crate, three tables with wares to buy, and boxes that stop the walker. | `ambulator_castra_curare(&a, &regio, x, z)` each frame, then `ambulator_castra_locare(&a, index)` |
+| `ambulator_stelae` | The carved stones near the walking player: mossy or lit, solid, and the tracing game at one of them while the world stands still. | `ambulator_stelae_curare(&a, &regio, &castra, x, z)` and `ambulator_stelae_agere(&a, &notae, &eruditio, x, z, ms)` each frame |
 | `ambulator_corvi` | A flock of crows over every dungeon entrance and nowhere else, up to 700 units away, so that an entrance is found by looking at the sky. | `ambulator_corvi_curare(&a, &regio, &antra.antra, x, z, puncta)`, `ambulator_corvi_gradui(&a, &mores, x, z, hora, secundae)`, then `ambulator_corvi_locare` |
 | `ambulator_hypogeum` | The whole dungeon game inside the walker: give it keys and time, draw it instead of the world, until it says the player is outside again. | `ambulator_hypogeum_intrare(h, os->semen, player)` |
 | `ambulator_constitutio` | The walker's settings table, with its plugins and edits. | `ambulator_constitutionem_creare(&a, &optiones, piscina, &vitia)` |
