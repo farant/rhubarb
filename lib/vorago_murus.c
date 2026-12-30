@@ -108,8 +108,8 @@ _locare (
                               f64  profunditas = ((f64)stratum + 0.5)
                                   * (f64)p->crassitudo
                                   / (f64)MURI_STRATA;
-                              f64  sinus;
-                              f64  cosinus;
+                              f64 sinus;
+                              f64 cosinus;
 
     *versio     = stereometria_quaternio_identitas();
     positio->y  = y;
@@ -126,8 +126,8 @@ _locare (
     }
     alioquin
     {
-        Cursus c = _cursus(p);
-           f64 longe = s * (f64)m->passus;
+        Cursus c      = _cursus(p);
+           f64 longe  = s * (f64)m->passus;
 
         /* a media crassitudine foras: (z, -x) */
         profunditas  = (f64)p->crassitudo * 0.5 - profunditas;
@@ -265,8 +265,8 @@ vorago_muri_lapides (
         per (k = ZEPHYRUM; k < n; k++)
         {
             /* fines muri recti in ordine impari */
-            b32 primus = !w->clausus && (h & I) && k == ZEPHYRUM;
-            b32 ultimus = !w->clausus && (h & I) && k == n - I;
+            b32 primus   = !w->clausus && (h & I) && k == ZEPHYRUM;
+            b32 ultimus  = !w->clausus && (h & I) && k == n - I;
 
             per (d = ZEPHYRUM; d < MURI_STRATA; d++)
             {
@@ -278,10 +278,10 @@ vorago_muri_lapides (
                     VoragoLapis l;
                             f64 s = (f64)k + 0.5 + (h & I ? 0.5 : 0.0);
 
-                    l.cellula   = c;
-                    l.stratum   = d;
-                    l.dimidius  = pars == I || ultimus;
-                    l.tonus     = _tonus(m, c);
+                    l.cellula = c;
+                    l.stratum = d;
+                    l.dimidius = pars == I || ultimus;
+                    l.tonus = _tonus(m, c);
                     s = pars == I ? 0.25 : ultimus ? (f64)n - 0.25 : s;
                     _locare(m, s, d, m->praecepta.altitudo
                         * (f32)(h - I), &l.positio, &l.versio);
@@ -321,13 +321,13 @@ vorago_lapidis_formam_struere (
                  Piscina* piscina)
 {
     constans VoragoMurusPraecepta* p = &m->praecepta;
-              CompagesStructor  s;
-                      Compages  c;
-            StereometriaVector  puncta[VIII];
-                           f32  t       = p->crassitudo
-                               / (f32)MURI_STRATA;
-                           f32  foris   = m->passus * 0.5f;
-                           f32  intus   = foris;
+                 CompagesStructor  s;
+                         Compages  c;
+               StereometriaVector  puncta[VIII];
+                              f32  t       = p->crassitudo
+                                  / (f32)MURI_STRATA;
+                           f32  foris = m->passus * 0.5f;
+                           f32  intus = foris;
                            i32  k;
                   constans f32* color   = COLORES[p->lapis][l->tonus];
 
@@ -368,17 +368,17 @@ vorago_lapidis_formam_struere (
         redde FALSUM;
     }
     vorago_lapidis_titulus(m, l, f->titulus);
-    f->genus      = VORAGO_COMPOSITA;
-    f->partes     = c.partes;
-    f->partium    = c.partium;
-    f->latitudo   = c.latitudo;
-    f->extensio   = c.extensio;
-    f->medium     = c.medium;
-    f->ambitus    = c.ambitus;
-    f->statua     = c.statua;
-    f->scala      = 1.0f;
-    f->densitas   = DENSITAS;
-    f->frictio    = FRICTIO;
+    f->genus     = VORAGO_COMPOSITA;
+    f->partes    = c.partes;
+    f->partium   = c.partium;
+    f->latitudo  = c.latitudo;
+    f->extensio  = c.extensio;
+    f->medium    = c.medium;
+    f->ambitus   = c.ambitus;
+    f->statua    = c.statua;
+    f->scala     = 1.0f;
+    f->densitas  = DENSITAS;
+    f->frictio   = FRICTIO;
     redde VERUM;
 }
 
@@ -440,8 +440,8 @@ vorago_murum_subruere (
                            (s32)(k % MURI_STRATA));
                        i8 status;
 
-        p.x     -= x;
-        p.z     -= z;
+        p.x -= x;
+        p.z -= z;
         status  = (i8)(p.x * p.x + p.z * p.z < radius * radius
             ? MURI_NULLA : MURI_SEPULTA);
         /* quod redit nihil deicit */
@@ -457,8 +457,8 @@ vorago_muri_minimum (
     constans VoragoMurus* m)
 {
     /* sex fundamenta simul: duo vicina, in stratis omnibus */
-    f32 longe  = m->passus * 0.5f;
-    f32 lateri = m->praecepta.crassitudo / (f32)MURI_STRATA;
+    f32 longe   = m->passus * 0.5f;
+    f32 lateri  = m->praecepta.crassitudo / (f32)MURI_STRATA;
 
     redde (f32)sqrt((f64)(longe * longe + lateri * lateri)) * LAXITAS;
 }

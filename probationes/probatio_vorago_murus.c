@@ -162,12 +162,12 @@ interior vacuum
 _sectio_subruti (
     Piscina* piscina)
 {
-         i32 omnes;
-         i32 initium;
-         i32 prima;
-         i32 prope  = ZEPHYRUM;
-         i32 longe  = ZEPHYRUM;
-         i32 k;
+             i32 omnes;
+             i32 initium;
+             i32 prima;
+             i32 prope = ZEPHYRUM;
+             i32 longe = ZEPHYRUM;
+             i32 k;
     CorporaSitus situs;
 
     imprimere("--- subruitur ---\n");
@@ -236,9 +236,9 @@ _sectio_minimi (
     {
         constans VoragoMurus* m = &campus.muri[j];
                        Murus* s = vorago_muri_statum_creare(m, piscina);
-                         f32  radius   = vorago_muri_minimum(m);
-                         i32  lapsi    = ZEPHYRUM;
-                         i32  summa    = ZEPHYRUM;
+                         f32  radius = vorago_muri_minimum(m);
+                         i32  lapsi = ZEPHYRUM;
+                         i32  summa = ZEPHYRUM;
                          i32  loci;
                          i32  k;
 

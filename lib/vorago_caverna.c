@@ -162,8 +162,8 @@ _ordinem_eligere (
            VoragoCaverna* c,
     constans VoragoLudus* ludus)
 {
-    i32 lapides = ZEPHYRUM;
-    i32 visi    = ZEPHYRUM;
+    i32 lapides  = ZEPHYRUM;
+    i32 visi     = ZEPHYRUM;
     i32 k;
 
     per (k = ZEPHYRUM; k < ludus->ordinis; k++)

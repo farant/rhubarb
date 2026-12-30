@@ -527,7 +527,7 @@ _murum_legere (
     (vacuum)vorago_muri_lapides(m, lapides, m->numerus);
     per (k = ZEPHYRUM; k < m->numerus; k++)
     {
-             VoragoRes* r = &c->res[c->numerus];
+                   VoragoRes* r = &c->res[c->numerus];
         constans VoragoLapis* q = &lapides[k];
 
         r->forma = _formam_lapidis(l, nodus, m, q);

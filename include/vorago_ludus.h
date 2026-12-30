@@ -70,7 +70,7 @@ nomen structura {
                     Murus* muri[VORAGO_MURI_MAXIMI];
                       i32  labentes;    /* lapides qui iam solvi
                                  * debent */
-                      i32  ordo[VORAGO_RES_MAXIMAE];   /* res quo
+                      i32 ordo[VORAGO_RES_MAXIMAE];   /* res quo
                                  * ordine devoratae sint; eiecta exit */
                       i32 ordinis;
                    Fauces fauces;

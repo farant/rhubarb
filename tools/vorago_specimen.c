@@ -462,8 +462,8 @@ _ducem_ludere (
         VoragoVoluntas v = vorago_acta_rotundare(vorago_dux_voluntas(
             &dux, ludus));
          CorporaNumeri numeri;
-                   i32 laxi    = _lapides_soluti(ludus);
-                   f64 initium = tempus_nunc();
+                   i32 laxi     = _lapides_soluti(ludus);
+                   f64 initium  = tempus_nunc();
 
         (vacuum)vorago_ludus_gradi(ludus, &v, opifices);
         initium   = (tempus_nunc() - initium) * 1000.0;

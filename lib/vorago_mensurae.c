@@ -180,8 +180,8 @@ _murus_certum (
                       i32  murus,
              constans f32* certa)
 {
-    constans VoragoMurus* m = &c->muri[murus];
-                     f32  certum = vorago_muri_minimum(m);
+    constans VoragoMurus* m       = &c->muri[murus];
+                     f32  certum  = vorago_muri_minimum(m);
                      i32  k;
 
     per (k = m->prima; k < m->prima + m->numerus; k++)

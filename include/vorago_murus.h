@@ -6,10 +6,10 @@
  * corpora fiunt quae moventur (vorago_ludus.h). Ceteri stant, nec
  * quidquam constant.
  *
- * LAPIDES eiusdem muri formas paucas communes habent: turris tria strata,
- * murus rectus integrum et dimidium, quaeque tonis suis. Murus rectus
- * utroque fine planus est: ordo impar a dimidio lapide incipit et in
- * dimidium desinit.
+ * LAPIDES eiusdem muri formas paucas communes habent: turris tria
+ * strata, murus rectus integrum et dimidium, quaeque tonis suis. Murus
+ * rectus utroque fine planus est: ordo impar a dimidio lapide incipit et
+ * in dimidium desinit.
  *
  * CERTITUDO: loci lapidum hic sine <math.h> (praeter radicem) fiunt;
  * ordines et sustentatio ex muri.h veniunt.
@@ -64,12 +64,12 @@ nomen structura {
 } VoragoMurusPraecepta;
 
 nomen structura {
-    VoragoMurusPraecepta praecepta;
+    VoragoMurusPraecepta  praecepta;
                    Murus* murus;         /* integer; numquam mutatur */
-                     f32 passus;         /* verus */
+                     f32  passus;         /* verus */
       StereometriaVector* fundamenta;    /* loci x MURI_STRATA */
-                     i32 prima;          /* res campi */
-                     i32 numerus;
+                     i32  prima;          /* res campi */
+                     i32  numerus;
 } VoragoMurus;
 
 nomen structura {

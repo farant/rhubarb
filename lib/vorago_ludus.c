@@ -180,7 +180,7 @@ vorago_ludus_incipere (
         l->corpora[k]         = l->initiales[k];
         l->cibi[k].corpus     = l->corpora[k];
         l->cibi[k].devoratus  = FALSUM;
-        l->stantes[k] = l->campus->res[k].murus > ZEPHYRUM;
+        l->stantes[k]         = l->campus->res[k].murus > ZEPHYRUM;
         l->cibi[k].volumen = l->stantes[k] ? _volumen_lapidis(l, k)
             : corpora_moles(l->mundus, l->corpora[k]).moles
                 / l->campus->formae[l->campus->res[k].forma].densitas;
